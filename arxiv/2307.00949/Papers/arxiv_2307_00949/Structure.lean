@@ -749,8 +749,7 @@ theorem optValleyJobsCount_none {J : Type*} [Fintype J] {I : Instance J} (S : Sc
 /-- `optValleyJobsCount` on `some V` is `(valleyJobs S V).card`. -/
 theorem optValleyJobsCount_some {J : Type*} [Fintype J] {I : Instance J} (S : Schedule I)
     (V : TimeInterval I.horizon) :
-    optValleyJobsCount S (some V) = (valleyJobs S V).card := by
-  rfl
+    optValleyJobsCount S (some V) = (valleyJobs S V).card := by rfl
 
 /-- At every slot `t ∈ V`, the number of busy processors in a schedule `S` is at least `|J(V)|`.
 -/
@@ -1288,6 +1287,14 @@ theorem lemma_valley {J : Type*} [Fintype J] (I : Instance J)
       have hcard_ins := Finset.card_le_card hsub_ins
       rw [Finset.card_insert_of_notMem hj₀_not, hJuv_eq] at hcard_ins
       omega
+
+attribute [nolint defsWithUnderscore]
+  CriticalSetFamily.IsValley CriticalSetFamily.instDecidableIsValley
+  CriticalSetFamily.IsValleyOf CriticalSetFamily.instDecidableIsValleyOf
+  CriticalSetFamily.IsChildValley CriticalSetFamily.instDecidableIsChildValley
+  CriticalSetFamily.childValleys CriticalSetFamily.IsSection
+  CriticalSetFamily.leftValley CriticalSetFamily.rightValley
+  valleyJobs optValleyJobsCount
 
 end Papers.arxiv_2307_00949
 

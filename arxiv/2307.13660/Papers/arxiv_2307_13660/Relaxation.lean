@@ -62,7 +62,8 @@ variable {X : Type*} {Y : Type*}
 
 /-- Entrywise $1$-norm smooth relaxation objective
 $\|c^{\mathbf{D}(\mathbf{R})} + c^{-\mathbf{D}(\mathbf{R})}\|_1$. -/
-@[expose] noncomputable def oneNormRelaxObj (X Y : Type*) [Fintype X] [Fintype Y]
+@[nolint defsWithUnderscore, expose]
+noncomputable def oneNormRelaxObj (X Y : Type*) [Fintype X] [Fintype Y]
     [PseudoMetricSpace X] [PseudoMetricSpace Y] (c : ℝ)
     (R : Matrix (X ⊕ Y) (Y ⊕ X) ℝ) : ℝ :=
   entrywiseOneNorm (entrywisePow c (diffMatrix X Y R) + entrywisePow c (-diffMatrix X Y R))

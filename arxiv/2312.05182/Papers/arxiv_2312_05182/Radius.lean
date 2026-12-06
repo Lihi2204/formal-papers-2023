@@ -9,7 +9,6 @@ module
    no endorsement by the original author is implied.
 -/
 
-public import Papers.arxiv_2312_05182.Asymptotics
 public import Papers.arxiv_2312_05182.LeavesScaling
 
 import Mathlib.Probability.BorelCantelli
@@ -52,10 +51,10 @@ Theorem 1.1 are formalized in `Papers.arxiv_2312_05182.RadiusGrowth`.
 ## Source correspondence
 
 - `random_tree_mprf_revised.tex` (`arXiv:2312.05182`):
-  Section 4.1 (`\label{sec:radius}`, lines 337–354).
+  Section 4.1 (lines 337–354).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -70,7 +69,7 @@ section RadiusBasic
 
 /-- Radius $\mathcal{R}(t) = \sup_{x \in \mathcal{T}(t)} \|x\|$ of the Euclidean Yule tree
 started at the origin at time `t`. -/
-def yuleTreeRadius {D : ℕ} (t : ℝ) (ω : YuleSampleSpace D) : ℝ :=
+@[expose] def yuleTreeRadius {D : ℕ} (t : ℝ) (ω : YuleSampleSpace D) : ℝ :=
   sSup (norm '' yuleTreeSet 0 t ω)
 
 theorem yuleTreeRadius_def {D : ℕ} (t : ℝ) (ω : YuleSampleSpace D) :
@@ -1206,7 +1205,7 @@ private lemma yuleMeasure_map_scale_invariant (D : ℕ) [NeZero D]
   rw [← mul_div_cancel₀ lam₂ hlam₁.ne', ← (measurePreserving_scaleYuleSample D hlam₁.le hs).map_eq,
     Measure.map_map hf (measurable_scaleYuleSample s), hinv hs]
 
-/-- **Corollary 4.3** (`\label{cor:limits_independent_of_intensity}`, `liminf` part): for `D ≥ 1`,
+/-- **Corollary 4.3** (`liminf` part): for `D ≥ 1`,
 `0 < lam₁`, and `0 < lam₂`, the law of $\liminf_{t \to \infty} \mathcal{R}_\lambda(t) / t$ is
 independent of $\lambda$. -/
 theorem yuleMeasure_map_liminf_yuleTreeRadius_div (D : ℕ) [NeZero D] {lam₁ lam₂ : ℝ}
@@ -1244,7 +1243,7 @@ theorem yuleMeasure_map_liminf_yuleTreeRadius_div (D : ℕ) [NeZero D] {lam₁ l
           ha2 hbd.1)).mono fun t ht ↦ ht.le
     linarith [le_liminf_of_le hcb_s.2 hev]
 
-/-- **Corollary 4.3** (`\label{cor:limits_independent_of_intensity}`, `limsup` part): for `D ≥ 1`,
+/-- **Corollary 4.3** (`limsup` part): for `D ≥ 1`,
 `0 < lam₁`, and `0 < lam₂`, the law of $\limsup_{t \to \infty} \mathcal{R}_\lambda(t) / t$ is
 independent of $\lambda$. -/
 theorem yuleMeasure_map_limsup_yuleTreeRadius_div (D : ℕ) [NeZero D] {lam₁ lam₂ : ℝ}

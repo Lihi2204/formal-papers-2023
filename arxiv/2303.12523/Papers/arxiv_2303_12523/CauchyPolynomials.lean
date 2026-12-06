@@ -40,7 +40,7 @@ All declarations reside in `Papers.arxiv_2303_12523` and rely only on standard L
 * `cauchyE2`, `cauchyE2_eq_factorization`, `cauchyE2_eq_sum`, `cauchyH3`, `cauchyE3`,
   `cauchyH3_eq_mul_cauchyE3`, `cauchyE3_eq_cauchyE2_add_X_mul`, `cauchyE3_fraction_single_sums`,
   `cauchyE3_fraction_double_sums`: bivariate and trivariate quotients and rational forms.
-* `cauchyE3_bPoly`, `cauchyE3_bCoeff`, `cauchyE3_bCoeff_last_add_mul`, `cauchyE2_second_coeff`,
+* `cauchyE3BPoly`, `cauchyE3BCoeff`, `cauchyE3_bCoeff_last_add_mul`, `cauchyE2_second_coeff`,
   `cauchyE3_bCoeff_penult_first_coeff`: monic degree-`(p - 3)/2` expansion in `b = z(x + y + z)`.
 
 ## Source correspondence
@@ -1192,29 +1192,29 @@ theorem granvilleMap_cauchyE3 {p : ℕ} (hp : p.Prime) (hp3 : 3 < p) :
           rw [← cauchyH3_eq_mul_cauchyE3 hp hp3, hH]
 
 /-- Polynomial `G(Y) ∈ ℤ[x, y][Y]` with `E_{3,p} = G(z(x + y + z))` (`main.tex:75–76, 84–85`). -/
-noncomputable def cauchyE3_bPoly (p : ℕ) : Polynomial (MvPolynomial (Fin 2) ℤ) :=
+noncomputable def cauchyE3BPoly (p : ℕ) : Polynomial (MvPolynomial (Fin 2) ℤ) :=
   if h : p.Prime ∧ 3 < p then
     Classical.choose ((granville_invariant_iff_exists_comp ℤ (cauchyE3 p)).mp
       (granvilleMap_cauchyE3 h.1 h.2))
   else 0
-theorem cauchyE3_bPoly_def (p : ℕ) : cauchyE3_bPoly p =
+theorem cauchyE3_bPoly_def (p : ℕ) : cauchyE3BPoly p =
     if h : p.Prime ∧ 3 < p then
       Classical.choose ((granville_invariant_iff_exists_comp ℤ (cauchyE3 p)).mp
         (granvilleMap_cauchyE3 h.1 h.2))
     else 0 := by rfl
 
-/-- Evaluation of `cauchyE3_bPoly p` at `b = z(x + y + z)` yields `E_{3,p}` (`main.tex:75`). -/
+/-- Evaluation of `cauchyE3BPoly p` at `b = z(x + y + z)` yields `E_{3,p}` (`main.tex:75`). -/
 theorem cauchyE3_bPoly_spec {p : ℕ} (hp : p.Prime) (hp3 : 3 < p) :
-    ((cauchyE3_bPoly p).map (MvPolynomial.rename (Fin.last 2).succAbove).toRingHom).eval
+    ((cauchyE3BPoly p).map (MvPolynomial.rename (Fin.last 2).succAbove).toRingHom).eval
         (granvilleGenerator ℤ) = cauchyE3 p := by
   rw [cauchyE3_bPoly_def]; split_ifs with h
   · exact Classical.choose_spec ((granville_invariant_iff_exists_comp ℤ (cauchyE3 p)).mp
       (granvilleMap_cauchyE3 h.1 h.2))
   · exact absurd ⟨hp, hp3⟩ h
 
-/-- Composition form `(cauchyE3_bPoly p).comp (mvEquiv ℤ 2 b) = mvEquiv ℤ 2 E_{3,p}`. -/
+/-- Composition form `(cauchyE3BPoly p).comp (mvEquiv ℤ 2 b) = mvEquiv ℤ 2 E_{3,p}`. -/
 theorem cauchyE3_bPoly_comp {p : ℕ} (hp : p.Prime) (hp3 : 3 < p) :
-    (cauchyE3_bPoly p).comp (mvEquiv ℤ 2 (granvilleGenerator ℤ)) = mvEquiv ℤ 2 (cauchyE3 p) := by
+    (cauchyE3BPoly p).comp (mvEquiv ℤ 2 (granvilleGenerator ℤ)) = mvEquiv ℤ 2 (cauchyE3 p) := by
   rw [← mvEquiv_eval_map_rename, cauchyE3_bPoly_spec hp hp3]
 private lemma mvEquiv_granvilleGenerator_eq :
     mvEquiv ℤ 2 (granvilleGenerator ℤ) =
@@ -1283,9 +1283,9 @@ private lemma poly_X_add_C_pow_sub_coeff {S : Type*} [CommRing S] (s c : S) {p :
       rw [Polynomial.coeff_sub, Polynomial.coeff_sub, Polynomial.coeff_eq_zero_of_natDegree_lt hlt,
         Polynomial.coeff_X_pow, ite_eq_right_iff.mpr (fun h ↦ absurd h hne), sub_zero,
         Polynomial.coeff_C, ite_eq_right_iff.mpr (fun h ↦ by omega), sub_zero]
-/-- Degree `(p - 3) / 2` and monicity (`a_0 = 1`) of `cauchyE3_bPoly p` (`main.tex:75–76`). -/
+/-- Degree `(p - 3) / 2` and monicity (`a_0 = 1`) of `cauchyE3BPoly p` (`main.tex:75–76`). -/
 theorem cauchyE3_bPoly_natDegree_and_monic {p : ℕ} (hp : p.Prime) (hp3 : 3 < p) :
-    (cauchyE3_bPoly p).natDegree = (p - 3) / 2 ∧ (cauchyE3_bPoly p).Monic := by
+    (cauchyE3BPoly p).natDegree = (p - 3) / 2 ∧ (cauchyE3BPoly p).Monic := by
   set x : MvPolynomial (Fin 2) ℤ := MvPolynomial.X 0
   set y : MvPolynomial (Fin 2) ℤ := MvPolynomial.X 1
   set s : MvPolynomial (Fin 2) ℤ := x + y
@@ -1321,33 +1321,33 @@ theorem cauchyE3_bPoly_natDegree_and_monic {p : ℕ} (hp : p.Prime) (hp3 : 3 < p
   set b₁ := mvEquiv ℤ 2 (granvilleGenerator ℤ)
   obtain ⟨hb₁_monic, hb₁_deg⟩ : b₁.Monic ∧ b₁.natDegree = 2 := by
     simpa [b₁, mvEquiv_granvilleGenerator_eq, s, x, y] using monic_and_natDegree_quad s 0
-  have hcomp : (cauchyE3_bPoly p).comp b₁ = f := cauchyE3_bPoly_comp hp hp3
+  have hcomp : (cauchyE3BPoly p).comp b₁ = f := cauchyE3_bPoly_comp hp hp3
   refine ⟨?_, ?_⟩
   · have hd := congrArg Polynomial.natDegree hcomp
     rw [Polynomial.natDegree_comp, hb₁_deg, hf_deg] at hd; omega
   · have hlc := congrArg Polynomial.leadingCoeff hcomp
     rw [Polynomial.leadingCoeff_comp (by omega : b₁.natDegree ≠ 0), hb₁_monic.leadingCoeff,
       one_pow, mul_one, hf_monic.leadingCoeff] at hlc; exact hlc
-/-- Constant term `(cauchyE3_bPoly p).coeff 0 = cauchyE2 p` (`a_n = E_{2,p}`, `main.tex:76`). -/
+/-- Constant term `(cauchyE3BPoly p).coeff 0 = cauchyE2 p` (`a_n = E_{2,p}`, `main.tex:76`). -/
 theorem cauchyE3_bPoly_coeff_zero {p : ℕ} (hp : p.Prime) (hp3 : 3 < p) :
-    (cauchyE3_bPoly p).coeff 0 = cauchyE2 p := by
+    (cauchyE3BPoly p).coeff 0 = cauchyE2 p := by
   have hev := congrArg (fun g : Polynomial _ ↦ g.eval 0) (cauchyE3_bPoly_comp hp hp3)
   rw [Polynomial.eval_comp, show (mvEquiv ℤ 2 (granvilleGenerator ℤ)).eval 0 = 0 by
       rw [mvEquiv_granvilleGenerator_eq]; simp,
     ← Polynomial.coeff_zero_eq_eval_zero, ← Polynomial.coeff_zero_eq_eval_zero] at hev
   exact hev.trans (mvEquiv_cauchyE3_coeff_zero hp hp3)
 /-- Coefficients `a_k ∈ ℤ[x, y]` in `E_{3,p} = b^n + a_1 b^{n-1} + ⋯ + a_n` (`main.tex:75`). -/
-noncomputable def cauchyE3_bCoeff (p k : ℕ) : MvPolynomial (Fin 2) ℤ :=
-  (cauchyE3_bPoly p).coeff ((p - 3) / 2 - k)
+noncomputable def cauchyE3BCoeff (p k : ℕ) : MvPolynomial (Fin 2) ℤ :=
+  (cauchyE3BPoly p).coeff ((p - 3) / 2 - k)
 theorem cauchyE3_bCoeff_def (p k : ℕ) :
-    cauchyE3_bCoeff p k = (cauchyE3_bPoly p).coeff ((p - 3) / 2 - k) := by rfl
+    cauchyE3BCoeff p k = (cauchyE3BPoly p).coeff ((p - 3) / 2 - k) := by rfl
 @[simp]
-theorem cauchyE3_bCoeff_zero {p : ℕ} (hp : p.Prime) (hp3 : 3 < p) : cauchyE3_bCoeff p 0 = 1 := by
+theorem cauchyE3_bCoeff_zero {p : ℕ} (hp : p.Prime) (hp3 : 3 < p) : cauchyE3BCoeff p 0 = 1 := by
   obtain ⟨hdeg, hmonic⟩ := cauchyE3_bPoly_natDegree_and_monic hp hp3
   rw [cauchyE3_bCoeff_def, Nat.sub_zero, ← hdeg]; exact hmonic.leadingCoeff
 @[simp]
 theorem cauchyE3_bCoeff_last {p : ℕ} (hp : p.Prime) (hp3 : 3 < p) :
-    cauchyE3_bCoeff p ((p - 3) / 2) = cauchyE2 p := by
+    cauchyE3BCoeff p ((p - 3) / 2) = cauchyE2 p := by
   rw [cauchyE3_bCoeff_def, Nat.sub_self]; exact cauchyE3_bPoly_coeff_zero hp hp3
 private lemma comp_X_sq_add_C_mul_X_coeff_one {S : Type*} [CommRing S] (G : Polynomial S) (s : S) :
     (G.comp (Polynomial.X ^ 2 + Polynomial.C s * Polynomial.X)).coeff 1 = s * G.coeff 1 := by
@@ -1373,8 +1373,8 @@ private lemma comp_X_sq_add_C_mul_X_coeff_one {S : Type*} [CommRing S] (G : Poly
     simp
 /-- Correspondent's identity `a_n + x y a_{n-1} = (x + y)^{p - 3}` (`main.tex:78`). -/
 theorem cauchyE3_bCoeff_last_add_mul {p : ℕ} (hp : p.Prime) (hp3 : 3 < p) :
-    cauchyE3_bCoeff p ((p - 3) / 2) +
-        (MvPolynomial.X 0 * MvPolynomial.X 1) * cauchyE3_bCoeff p ((p - 3) / 2 - 1) =
+    cauchyE3BCoeff p ((p - 3) / 2) +
+        (MvPolynomial.X 0 * MvPolynomial.X 1) * cauchyE3BCoeff p ((p - 3) / 2 - 1) =
       (MvPolynomial.X 0 + MvPolynomial.X 1) ^ (p - 3) := by
   have hp5 : 5 ≤ p := by obtain ⟨r, rfl⟩ := hp.odd_of_ne_two (by omega); omega
   set x : MvPolynomial (Fin 2) ℤ := MvPolynomial.X 0
@@ -1399,14 +1399,14 @@ theorem cauchyE3_bCoeff_last_add_mul {p : ℕ} (hp : p.Prime) (hp3 : 3 < p) :
       show s ^ (p - 1) = s * s ^ (p - 2) by rw [← pow_succ']; congr 1; omega]; ring
   rw [hlhs, hrhs] at hrel
   have hsf : s * f.coeff 0 + x * y * f.coeff 1 = s ^ (p - 2) := mul_left_cancel₀ hps_ne hrel
-  have hf1 : f.coeff 1 = s * cauchyE3_bCoeff p ((p - 3) / 2 - 1) := by
+  have hf1 : f.coeff 1 = s * cauchyE3BCoeff p ((p - 3) / 2 - 1) := by
     have hcomp := congrArg (fun g : Polynomial _ ↦ g.coeff 1) (cauchyE3_bPoly_comp hp hp3)
     rw [mvEquiv_granvilleGenerator_eq, comp_X_sq_add_C_mul_X_coeff_one] at hcomp
     rw [cauchyE3_bCoeff_def, show (p - 3) / 2 - ((p - 3) / 2 - 1) = 1 by omega]; exact hcomp.symm
   rw [hf1] at hsf
   rw [cauchyE3_bCoeff_last hp hp3, ← mvEquiv_cauchyE3_coeff_zero hp hp3]
   apply mul_left_cancel₀ (mvPoly2_X_add_X_ne_zero : s ≠ 0)
-  calc s * (f.coeff 0 + x * y * cauchyE3_bCoeff p ((p - 3) / 2 - 1))
+  calc s * (f.coeff 0 + x * y * cauchyE3BCoeff p ((p - 3) / 2 - 1))
       = s ^ (p - 2) := by linear_combination hsf
     _ = s * s ^ (p - 3) := by rw [← pow_succ']; congr 1; omega
 private lemma monom_two_coeff (c : ℤ) (a b : ℕ) (d : Fin 2 →₀ ℕ) :
@@ -1450,7 +1450,7 @@ theorem cauchyE2_second_coeff {p : ℕ} (hp : p.Prime) (hp3 : 3 < p) :
     show (p - 3) / 2 = r - 1 by omega]
 /-- Equality `a_{n-1}^{(1)} = a_n^{(2)} = (p - 3) / 2` (`main.tex:82`). -/
 theorem cauchyE3_bCoeff_penult_first_coeff {p : ℕ} (hp : p.Prime) (hp3 : 3 < p) :
-    (cauchyE3_bCoeff p ((p - 3) / 2 - 1)).coeff (Finsupp.single 0 (p - 5)) =
+    (cauchyE3BCoeff p ((p - 3) / 2 - 1)).coeff (Finsupp.single 0 (p - 5)) =
       (((p - 3) / 2 : ℕ) : ℤ) := by
   obtain ⟨r, hr⟩ := hp.odd_of_ne_two (by omega)
   have hp5 : 5 ≤ p := by omega

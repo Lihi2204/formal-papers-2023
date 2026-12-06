@@ -93,6 +93,7 @@ section MinMaxFairTraining
 /-- Empirical $M$-sample variational $F$-divergence estimator
 $\hat{D}_f^{(w,\theta)}(\pi_i, \pi_j) = \frac{1}{M} (\sum_{m=1}^M T(x_i^{(m)}) -
 \sum_{m=1}^M f^*(T(x_j^{(m)})))$ (Equation (7)  and lines 177–178). -/
+@[nolint defsWithUnderscore]
 noncomputable def empVarDivEst {α ι_M : Type*} [Fintype ι_M]
     (f : ℝ → ℝ) (T : α → ℝ) (x_i x_j : ι_M → α) : ℝ :=
   ((∑ m : ι_M, T (x_i m)) - (∑ m : ι_M, fenchelConjNonneg f (T (x_j m)))) /
@@ -185,6 +186,7 @@ theorem integral_empVarDivEst_eq_varDivObj
 `main.tex:151`):
 $\frac{1}{N} \sum_{n=1}^N L_w(\hat{y}_n; y_n) +
 \lambda \sum_{i \ne j} D_f^{(w)}(\pi_i \parallel \pi_j)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def fairRegObj {α W G : Type*} [MeasurableSpace α] [Fintype G]
     (f : ℝ → ℝ) (empLoss : W → ℝ) (law : W → G → Measure α) (lam : ℝ) (w : W) : ℝ :=
   empLoss w + lam * ∑ i : G, ∑ j ∈ @Finset.filter G (· ≠ i) (Classical.decPred _) Finset.univ,
@@ -200,6 +202,7 @@ theorem fairRegObj_def {α W G : Type*} [MeasurableSpace α] [Fintype G]
 /-- Regularized fair training objective **OPT** instantiated on the Demographic Parity
 group-conditional prediction distributions $\pi_i \sim \pi(\hat{Y} \mid Z = i)$
 (`condPredMeasure`, Figure 1 and `main.tex:171`). -/
+@[nolint defsWithUnderscore]
 noncomputable def fairRegObjDP {Ω α W G : Type*} [MeasurableSpace Ω] [Fintype G]
     (f : ℝ → ℝ) (empLoss : W → ℝ) (μ : Measure Ω) (X : Ω → α) (Z : Ω → G)
     (c : W → α → ℝ) (hc : ∀ w, IsProbClassifier (c w)) (lam : ℝ) (w : W) : ℝ :=
@@ -215,6 +218,7 @@ theorem fairRegObjDP_def {Ω α W G : Type*} [MeasurableSpace Ω] [Fintype G]
 /-- Regularized fair training objective **OPT** instantiated on the Equalized Odds
 group-and-label-conditional prediction distributions $\pi_i \sim \pi(\hat{Y} \mid Z = i, Y = 1)$
 (`condLabelPredMeasure`, Figure 1 and `main.tex:171`). -/
+@[nolint defsWithUnderscore]
 noncomputable def fairRegObjEO {Ω α W G : Type*} [MeasurableSpace Ω] [Fintype G]
     (f : ℝ → ℝ) (empLoss : W → ℝ) (μ : Measure Ω) (X : Ω → α) (Y : Ω → Bool) (Z : Ω → G)
     (c : W → α → ℝ) (hc : ∀ w, IsProbClassifier (c w)) (lam : ℝ) (w : W) : ℝ :=
@@ -247,6 +251,7 @@ theorem empLoss_le_fairRegObj {α W G : Type*} [MeasurableSpace α] [Fintype G]
 /-- Empirical min-max variational surrogate objective **MIN-MAX-OPT** (`main.tex:177–178`):
 $\frac{1}{N} \sum_{n=1}^N \mathcal{L}_w(\hat{y}_n; y_n) +
 \lambda \sum_{i \ne j} \hat{D}_f^{(w, \theta_{i,j})}(\pi_i, \pi_j)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def minMaxSurrogateObj {α W G Θ ι_M : Type*} [Fintype G] [Fintype ι_M]
     (f : ℝ → ℝ) (empLoss : W → ℝ) (T : Θ → α → ℝ) (samples : W → G → ι_M → α)
     (lam : ℝ) (w : W) (θ : G → G → Θ) : ℝ :=
@@ -272,6 +277,7 @@ theorem minMaxSurrogateObj_zero_lam {α W G Θ ι_M : Type*} [Fintype G] [Fintyp
 
 /-- Population min-max variational objective replacing each pairwise $F$-divergence in **OPT** by
 its parametric variational lower-bound objective `varDivObj f (π w i) (π w j) (T (θ i j))`. -/
+@[nolint defsWithUnderscore]
 noncomputable def popMinMaxObj {α W G Θ : Type*} [MeasurableSpace α] [Fintype G]
     (f : ℝ → ℝ) (empLoss : W → ℝ) (law : W → G → Measure α) (T : Θ → α → ℝ)
     (lam : ℝ) (w : W) (θ : G → G → Θ) : ℝ :=
@@ -348,6 +354,7 @@ section Activations
 /-- Scaled Exponential Linear Unit (SeLU) activation function
 $\mathrm{SeLU}(x) = \text{scale} \times \max(0, x) + \min(0, \alpha (e^x - 1))$
 (`main.tex:381`). -/
+@[nolint defsWithUnderscore]
 noncomputable def selu (scale α x : ℝ) : ℝ :=
   scale * max 0 x + min 0 (α * (Real.exp x - 1))
 
@@ -399,6 +406,7 @@ theorem strictMono_selu {scale α : ℝ} (hscale : 0 < scale) (hα : 0 < α) :
 
 /-- Standard logistic sigmoid activation $\sigma(x) = (1 + e^{-x})^{-1}$ used for classifier
 probability outputs and divergence estimator layers (`main.tex:343, 381, 416`). -/
+@[nolint defsWithUnderscore]
 noncomputable def sigmoid (x : ℝ) : ℝ :=
   (1 + Real.exp (-x))⁻¹
 
@@ -447,6 +455,7 @@ section AlternativeEstimators
 
 /-- Conventional binary plug-in $F$-divergence estimator **CON** (Equation (9), `main.tex:439`):
 $\sum_{u \in \{0, 1\}} \hat{\pi}_j(u) f(\hat{\pi}_i(u) / \hat{\pi}_j(u))$. -/
+@[nolint defsWithUnderscore]
 noncomputable def conDivEst (f : ℝ → ℝ) (p q : Bool → ℝ) : ℝ :=
   ∑ u : Bool, q u * f (p u / q u)
 
@@ -556,6 +565,7 @@ theorem conDivEst_eq_fDiv_bernoulliMeasure {f : ℝ → ℝ} (hf : ConvexOn ℝ 
 
 /-- Density ratio estimation $F$-divergence estimator **DRE** (Equation (10), `main.tex:446`):
 $\frac{1}{M} \sum_{m=1}^M f(\hat{r}(x_j^{(m)}))$. -/
+@[nolint defsWithUnderscore]
 noncomputable def dreDivEst {α ι_M : Type*} [Fintype ι_M]
     (f : ℝ → ℝ) (rHat : α → ℝ) (x_j : ι_M → α) : ℝ :=
   (∑ m : ι_M, f (rHat (x_j m))) / (Fintype.card ι_M : ℝ)

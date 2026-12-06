@@ -17,12 +17,11 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 /-!
 # Asymptotically (Almost) Optimal Algorithms in $\chi_{noneq}$ and $\chi_{eq}$ (Section 4.3)
 
-This module formalizes Section 4.3 (`\label{sec:optimal_alg}`, Theorem 3 `\label{th:AC_final}`,
-equations `(39)`–`(42)`, and Remarks 6–7) of Łukasz Stępień, *Adaptive step-size control for global
-approximation of SDEs driven by countably dimensional Wiener process* (`arXiv:2303.13171v1`,
-submitted 2023-03-23) under standard Lean axioms:
+This module formalizes Section 4.3 (Theorem 3, equations `(49)`–`(52)`, and Remarks 7–8) of Łukasz
+Stępień, *Adaptive step-size control for global approximation of SDEs driven by countably
+dimensional Wiener process* (`arXiv:2303.13171v1`, submitted 2023-03-23) under standard Lean axioms:
 
-1. **General lower bounds (`\label{th:final_AC}`, eq. `(39)`)**: proves monotonicity
+1. **General lower bounds (Eq. `(49)`)**: proves monotonicity
    and divergence of $\delta^{-1}(n^{-1/2})$, strict domination
    $\delta^{-1}(n^{-1/2}) < M_n$ eventually for every $M \in \mathcal{G}_\delta$
    (`eventually_decayInv_lt_of_mem_admissibleTruncations`), non-attainability of
@@ -30,19 +29,21 @@ submitted 2023-03-23) under standard Lean axioms:
    (`not_asympEq_decayInv_of_mem_admissibleTruncations`), and the general lower bounds
    `th_final_AC_noneq_lower` and `th_final_AC_eq_lower` across all $\overline{X} \in \chi_{noneq}$
    and $\overline{X} \in \chi_{eq}$ when $\sigma \not\equiv 0$ on $[0, T]$.
-2. **Logarithmic-decay counterexample to unrestricted second clause (`main.tex:700-701`)**: proves
-   `not_exists_littleO_admissibleTruncations_logDecay` on genuine countably-infinite-dimensional SDE
-   data with $\delta(k) = 1 / \log(k + 2)$ and $M_n = (n + 1)(\lceil e^{\sqrt{n}} \rceil + 1)$,
-   showing $\delta^{-1}(n^{-1/2}) = o(M_n)$ while no $M^* \in \mathcal{G}_\delta$ can satisfy
-   $M_n^* = o(M_n)$.
-3. **Sharp almost-optimal construction (`th_AC_final_almost_optimal`, eqs. `(40)`–`(41)`) and
-   Remark 6 (`remark_asymptotic_benefit`)**: introduces `IsScalingDecaySeq` (proved for all power
-   decays $(k + 1)^{-q}$, $q > 0$, in `isScalingDecaySeq_rpow`), constructs for every sequence $M$
-   with $\delta^{-1}(n^{-1/2}) = o(M_n)$ an admissible sequence $M^* \in \mathcal{G}_\delta$ with
-   $M_n^* = o(M_n)$ (and unbounded gain $(M_n / M_n^*)^{1/2} \to +\infty$, Remark 6) such that
-   `adaptiveEulerMethod` and `equidistantEulerMethod` satisfy `(40)`
-   and `(41)`, together with the logarithmic divisor construction
-   `\label{eq:gamma_seq}` (`logDivTruncation_mem_admissibleTruncations`).
+2. **Logarithmic-decay counterexample (`main.tex:700-701`) and exact necessary-and-sufficient
+   characterization**: proves `not_exists_littleO_admissibleTruncations_logDecay` on genuine
+   countably-infinite-dimensional SDE data with $\delta(k) = 1 / \log(k + 2)$ and
+   $M_n = (n + 1)(\lceil e^{\sqrt{n}} \rceil + 1)$ showing $\delta^{-1}(n^{-1/2}) = o(M_n)$ while
+   no $M^* \in \mathcal{G}_\delta$ satisfies $M_n^* = o(M_n)$, and proves the sharp unconstrained
+   characterization `exists_admissibleTruncation_littleO_iff` (`(∃ M^* ∈ G_δ, M^* = o(M)) ↔
+   ∀ c > 0, √n δ(⌊c M_n⌋) → 0`) yielding `th_AC_final_almost_optimal_of_tendsto`.
+3. **Scaling-decay almost-optimal construction (`th_AC_final_almost_optimal`, eqs. `(50)`–`(51)`)
+   and Remark 7 (`remark_asymptotic_benefit`)**: introduces `IsScalingDecaySeq` (proved for all
+   power decays $(k + 1)^{-q}$, $q > 0$, in `isScalingDecaySeq_rpow`), constructs for every
+   sequence $M$ with $\delta^{-1}(n^{-1/2}) = o(M_n)$ an admissible sequence
+   $M^* \in \mathcal{G}_\delta$ with $M_n^* = o(M_n)$ (and unbounded gain
+   $(M_n / M_n^*)^{1/2} \to +\infty$, Remark 7) such that `adaptiveEulerMethod` and
+   `equidistantEulerMethod` satisfy `(50)` and `(51)`, together with the logarithmic divisor
+   construction Eq. (52) (`logDivTruncation_mem_admissibleTruncations`).
 
 ## Main declarations
 
@@ -57,29 +58,35 @@ submitted 2023-03-23) under standard Lean axioms:
 * `Papers.arxiv_2303_13171.not_exists_littleO_admissibleTruncations_logDecay`
 * `Papers.arxiv_2303_13171.exists_admissibleTruncation_littleO`,
   `Papers.arxiv_2303_13171.th_AC_final_almost_optimal`,
+  `Papers.arxiv_2303_13171.exists_admissibleTruncation_littleO_iff`,
+  `Papers.arxiv_2303_13171.th_AC_final_almost_optimal_of_tendsto`,
   `Papers.arxiv_2303_13171.remark_asymptotic_benefit`,
   `Papers.arxiv_2303_13171.logDivTruncation_mem_admissibleTruncations`
 
 ## Source correspondence
 
 * `main.tex` (`arXiv:2303.13171v1`, lines 687–746):
-  * Theorem 3:
+  * Theorem 3 (eq. `(49)`):
     `th_final_AC_noneq_lower`, `th_final_AC_eq_lower`.
-  * Theorem 3:
+  * Theorem 3 (eqs. `(50)`–`(51)`):
     `exists_admissibleTruncation_littleO`, `th_AC_final_almost_optimal`,
+    `exists_admissibleTruncation_littleO_iff`, `th_AC_final_almost_optimal_of_tendsto`,
     `not_exists_littleO_admissibleTruncations_logDecay`.
-  * `\label{eq:gamma_seq}` and Remark 6 (`main.tex:721-741`):
+  * Eq. `(52)` and Remark 7 (`main.tex:721-741`):
     `logDivTruncation_mem_admissibleTruncations`, `remark_asymptotic_benefit`.
 
 ## Formalization Notes
 
 See `README.md#formalization-notes` for Theorem 3 (`main.tex:696, 700-713`):
-(1) when $\sigma \equiv 0$, both sides of `(39)`–`(41)` vanish (`methodCost = 0`,
+(1) when $\sigma \equiv 0$, both sides of `(49)`–`(51)` vanish (`methodCost = 0`,
 $\mathcal{C}_\diamond = 0$), so asymptotic ratio relations hold under $\sigma \not\equiv 0$;
 (2) for slowly decaying $\delta(k) = 1 / \log(k + 2)$, $\delta^{-1}(n^{-1/2}) = o(M_n)$ alone does
 not guarantee the existence of $M^* \in \mathcal{G}_\delta$ with $M_n^* = o(M_n)$
-(`not_exists_littleO_admissibleTruncations_logDecay`), whereas `IsScalingDecaySeq δ` suffices for
-every $M$ with $\delta^{-1}(n^{-1/2}) = o(M_n)$ (`th_AC_final_almost_optimal`).
+(`not_exists_littleO_admissibleTruncations_logDecay`); `IsScalingDecaySeq δ` suffices for every $M$
+with $\delta^{-1}(n^{-1/2}) = o(M_n)$ (`th_AC_final_almost_optimal`), while for arbitrary
+`IsDecaySeq δ` without scaling assumptions the exact necessary-and-sufficient condition is
+`∀ c > 0, √n * δ(⌊c * M n⌋₊) → 0` (`exists_admissibleTruncation_littleO_iff`,
+`th_AC_final_almost_optimal_of_tendsto`).
 -/
 
 public section
@@ -89,7 +96,7 @@ open scoped ENNReal NNReal
 
 namespace Papers.arxiv_2303_13171
 
-/-! ### Section 1: Generalized inverse asymptotics and Theorem 3 general lower bounds (`(39)`) -/
+/-! ### Section 1: Generalized inverse asymptotics and Theorem 3 general lower bounds (`(49)`) -/
 
 section GeneralLowerBounds
 
@@ -227,7 +234,7 @@ private lemma asympLe_of_eventually_le_left {a₁ a₂ b : ℕ → ℝ}
   filter_upwards [h.1, hle, h.2 c hc] with n hb ha12 h2c
   exact (div_le_div_of_nonneg_right ha12 hb.le).trans_lt h2c
 
-/-- **Theorem 3 (`\label{th:AC_final}`, `\label{th:final_AC}` for $\chi_{noneq}$, `main.tex:696`)**:
+/-- **Theorem 3 (Eq. `(49)` for $\chi_{noneq}$, `main.tex:696`)**:
 for every admissible method `alg ∈ \chi_{noneq}` and non-degenerate `σ ≢ 0` on `[0, T]`,
 `(decayInv δ (n^(-1/2)))^(1/2) * constNoneq T σ ⪅
   (methodCost T σ alg n)^(1/2) * ‖X - alg.eval n‖₂`. -/
@@ -246,7 +253,7 @@ theorem th_final_AC_noneq_lower {Ω : Type*} {mΩ : MeasurableSpace Ω}
   exact mul_le_mul_of_nonneg_right (Real.sqrt_le_sqrt (Nat.cast_le.mpr hle))
     (constNoneq_nonneg hσ.pos_T.le σ)
 
-/-- **Theorem 3 (`\label{th:AC_final}`, `\label{th:final_AC}` for $\chi_{eq}$, `main.tex:696`)**:
+/-- **Theorem 3 (Eq. `(49)` for $\chi_{eq}$, `main.tex:696`)**:
 for every equidistant admissible method `alg ∈ \chi_{eq}` and non-degenerate `σ ≢ 0` on `[0, T]`,
 `(decayInv δ (n^(-1/2)))^(1/2) * constEq T σ ⪅ (methodCost T σ alg n)^(1/2) * ‖X - alg.eval n‖₂`. -/
 theorem th_final_AC_eq_lower {Ω : Type*} {mΩ : MeasurableSpace Ω}
@@ -576,7 +583,7 @@ theorem not_exists_littleO_admissibleTruncations_logDecay :
 
 end LogDecayCounterexample
 
-/-! ### Section 3: Scaling decay sequences, sharp Theorem 3 `(40)`–`(41)`, and Remark 6 -/
+/-! ### Section 3: Scaling decay sequences, sharp Theorem 3 `(50)`–`(51)`, and Remark 7 -/
 
 section AlmostOptimalAlgorithms
 
@@ -588,7 +595,7 @@ def IsScalingDecaySeq (δ : ℕ → ℝ) : Prop :=
   IsDecaySeq δ ∧ ∀ η : ℝ, 0 < η → ∃ C : ℕ, 1 ≤ C ∧ ∀ᶠ k : ℕ in atTop, δ (C * k) ≤ η * δ k
 
 /-- Characterization of `IsScalingDecaySeq`. -/
-@[simp, grind =]
+@[grind =]
 theorem isScalingDecaySeq_iff {δ : ℕ → ℝ} :
     IsScalingDecaySeq δ ↔
       IsDecaySeq δ ∧ ∀ η : ℝ, 0 < η → ∃ C : ℕ, 1 ≤ C ∧ ∀ᶠ k : ℕ in atTop, δ (C * k) ≤ η * δ k :=
@@ -801,14 +808,13 @@ theorem exists_admissibleTruncation_littleO {δ : ℕ → ℝ} (hδ : IsScalingD
   exact ⟨M_star, mem_admissibleTruncations_iff.mpr ⟨hMs_mono, hMs_top, hMs_prod_lim⟩,
     hMs_pos, hMs_o⟩
 
-/-- **Theorem 3 (`\label{th:AC_final}`,
-`main.tex:700-713` — sharp repaired second clause)**: under `IsScalingDecaySeq δ` and
-non-degenerate `σ ≢ 0` on `[0, T]`, for every sequence `M : ℕ → ℕ` with
-`decayInv δ (n^(-1/2)) = o(M_n)`, there exists `M^* ∈ admissibleTruncations δ` with
+/-- **Theorem 3 (`main.tex:700-713`, repaired second clause under `IsScalingDecaySeq`)**:
+under `IsScalingDecaySeq δ` and non-degenerate `σ ≢ 0` on `[0, T]`, for every sequence `M : ℕ → ℕ`
+with `decayInv δ (n^(-1/2)) = o(M_n)`, there exists `M^* ∈ admissibleTruncations δ` with
 `M^*_n = o(M_n)` such that:
-(a) `adaptiveEulerMethod ... M^*` lies in $\chi_{noneq}$ and attains `(40)` (`AsympEq`, hence
+(a) `adaptiveEulerMethod ... M^*` lies in $\chi_{noneq}$ and attains `(50)` (`AsympEq`, hence
     `AsympLe`);
-(b) `equidistantEulerMethod ... M^*` lies in $\chi_{eq}$ and attains `(41)` (`AsympEq`, hence
+(b) `equidistantEulerMethod ... M^*` lies in $\chi_{eq}$ and attains `(51)` (`AsympEq`, hence
     `AsympLe`). -/
 theorem th_AC_final_almost_optimal {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {ℱ : Filtration ℝ≥0 mΩ} {W : ℕ → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
@@ -842,7 +848,242 @@ theorem th_AC_final_almost_optimal {Ω : Type*} {mΩ : MeasurableSpace Ω}
   exact ⟨M_star, hM_star, hMs_o, ⟨hnoneq, hnoneq.asympLe⟩,
     ⟨isEquidistant_equidistantEulerMethod hW ha hσ x₀ M_star hM_star, heq, heq.asympLe⟩⟩
 
-/-- **Remark 6 (`main.tex:739-741`)**: for any `M_star` satisfying `M_star n ≥ 1` eventually and
+/-- Exact necessary-and-sufficient characterization of when a sequence `M : ℕ → ℕ` admits an
+admissible truncation sequence `M_star ∈ admissibleTruncations δ` with `M_star = o(M)`, valid for
+**every** decay sequence `δ` (`IsDecaySeq δ`, including slow logarithmic decays) and every
+sequence `M`:
+`(∃ M_star ∈ admissibleTruncations δ, LittleO M_star M) ↔
+  ∀ c > 0, Tendsto (fun n ↦ Real.sqrt (n : ℝ) * δ ⌊c * (M n : ℝ)⌋₊) atTop (𝓝 0)`. -/
+theorem exists_admissibleTruncation_littleO_iff {δ : ℕ → ℝ} (hδ : IsDecaySeq δ)
+    {M : ℕ → ℕ} :
+    (∃ M_star ∈ admissibleTruncations δ,
+      LittleO (fun n ↦ (M_star n : ℝ)) (fun n ↦ (M n : ℝ))) ↔
+      ∀ c : ℝ, 0 < c →
+        Tendsto (fun n : ℕ ↦ Real.sqrt (n : ℝ) * δ ⌊c * (M n : ℝ)⌋₊) atTop (𝓝 0) := by
+  constructor
+  · rintro ⟨M_star, hMs_adm, hMs_o⟩ c hc
+    rw [littleO_iff] at hMs_o
+    have hMs_le : ∀ᶠ n : ℕ in atTop, M_star n ≤ ⌊c * (M n : ℝ)⌋₊ := by
+      filter_upwards [hMs_o.1, hMs_o.2.eventually (Iio_mem_nhds hc)] with n hMp hq
+      exact Nat.le_floor ((div_lt_iff₀ hMp).mp hq).le
+    refine squeeze_zero'
+      (Eventually.of_forall fun n ↦ mul_nonneg (Real.sqrt_nonneg _) (hδ.pos _).le) ?_
+      (mem_admissibleTruncations_iff.mp hMs_adm).2.2
+    filter_upwards [hMs_le] with n hn
+    exact mul_le_mul_of_nonneg_left (hδ.strictAnti.antitone hn) (Real.sqrt_nonneg _)
+  · intro hcond
+    let M_inf (n : ℕ) : ℕ := sInf (Set.range fun j : ℕ ↦ M (n + j))
+    have hM_inf_mem (n : ℕ) : ∃ j ≥ n, M_inf n = M j := by
+      obtain ⟨k, hk⟩ := Nat.sInf_mem (Set.range_nonempty fun j : ℕ ↦ M (n + j))
+      exact ⟨n + k, Nat.le_add_right n k, hk.symm⟩
+    have hM_inf_le (n : ℕ) : M_inf n ≤ M n :=
+      Nat.sInf_le ⟨0, by simp⟩
+    have hM_inf_mono : Monotone M_inf := by
+      intro a b hab
+      obtain ⟨k, hk⟩ := Nat.sInf_mem (Set.range_nonempty fun j : ℕ ↦ M (b + j))
+      refine Nat.sInf_le ⟨(b - a) + k, ?_⟩
+      have hMb : M_inf b = M (b + k) := hk.symm
+      dsimp only; rw [hMb, ← Nat.add_assoc, Nat.add_sub_cancel' hab]
+    have hcond_inf (c : ℝ) (hc : 0 < c) :
+        Tendsto (fun n : ℕ ↦ Real.sqrt (n : ℝ) * δ ⌊c * (M_inf n : ℝ)⌋₊) atTop (𝓝 0) := by
+      rw [Metric.tendsto_atTop]
+      intro ε hε
+      obtain ⟨N, hN⟩ := Metric.tendsto_atTop.mp (hcond c hc) ε hε
+      refine ⟨N, fun n hn ↦ ?_⟩
+      obtain ⟨j, hj, hMj⟩ := hM_inf_mem n
+      have hjN : N ≤ j := hn.trans hj
+      have hdist := hN j hjN
+      rw [Real.dist_eq, sub_zero, abs_of_nonneg (mul_nonneg (Real.sqrt_nonneg _) (hδ.pos _).le)]
+        at hdist
+      have hle : Real.sqrt (n : ℝ) * δ ⌊c * (M_inf n : ℝ)⌋₊ ≤
+          Real.sqrt (j : ℝ) * δ ⌊c * (M j : ℝ)⌋₊ := by
+        rw [hMj]
+        exact mul_le_mul_of_nonneg_right
+          (Real.sqrt_le_sqrt (Nat.cast_le.mpr hj)) (hδ.pos _).le
+      rw [Real.dist_eq, sub_zero, abs_of_nonneg (mul_nonneg (Real.sqrt_nonneg _) (hδ.pos _).le)]
+      exact hle.trans_lt hdist
+    have hM_inf_top : Tendsto M_inf atTop atTop := by
+      rw [tendsto_atTop_atTop]
+      intro K
+      have h1 := hcond_inf 1 zero_lt_one
+      simp only [one_mul, Nat.floor_natCast] at h1
+      obtain ⟨N, hN⟩ := eventually_atTop.mp
+        ((h1.eventually (Iio_mem_nhds (hδ.pos K))).and (eventually_ge_atTop 1))
+      refine ⟨N, fun n hn ↦ ?_⟩
+      obtain ⟨hlt, hn1⟩ := hN n hn
+      have hsq1 : (1 : ℝ) ≤ Real.sqrt (n : ℝ) := by
+        simpa using Real.sqrt_le_sqrt (by exact_mod_cast hn1 : (1 : ℝ) ≤ (n : ℝ))
+      have hδ_lt : δ (M_inf n) < δ K :=
+        (le_mul_of_one_le_left (hδ.pos _).le hsq1).trans_lt hlt
+      exact le_of_not_gt fun hlt ↦ hδ_lt.not_ge (hδ.strictAnti.antitone hlt.le)
+    have hN_ex : ∀ r : ℕ, ∃ N : ℕ, ∀ n ≥ N,
+        Real.sqrt (n : ℝ) * δ ⌊(1 / ((r : ℝ) + 1)) * (M_inf n : ℝ)⌋₊ ≤ 1 / ((r : ℝ) + 1) ∧
+          1 ≤ M_inf n := by
+      intro r
+      exact eventually_atTop.mp
+        (((hcond_inf (1 / ((r : ℝ) + 1)) (by positivity)).eventually
+          (Iic_mem_nhds (by positivity : (0 : ℝ) < 1 / ((r : ℝ) + 1)))).and
+          (hM_inf_top.eventually_ge_atTop 1))
+    choose N_raw hN_raw using hN_ex
+    let N_seq : ℕ → ℕ := Nat.rec 0 fun r prev ↦ max (prev + 1) (N_raw (r + 1))
+    have hN_ge_raw (r : ℕ) (hr : 1 ≤ r) : N_raw r ≤ N_seq r := by
+      cases r with
+      | zero => omega
+      | succ m => exact le_max_right _ _
+    let stepFn (m r : ℕ) : ℕ := cond (Nat.ble (N_seq r) m) r 0
+    let r_of (n : ℕ) : ℕ := (Finset.range (n + 1)).sup (stepFn n)
+    have hr_spec (n : ℕ) : N_seq (r_of n) ≤ n := by
+      obtain ⟨r, _, hr_eq⟩ := Finset.exists_mem_eq_sup (Finset.range (n + 1))
+        ⟨0, Finset.mem_range.mpr (Nat.succ_pos n)⟩ (stepFn n)
+      change N_seq ((Finset.range (n + 1)).sup (stepFn n)) ≤ n
+      rw [hr_eq]
+      dsimp only [stepFn]
+      rcases le_or_gt (N_seq r) n with hrn | hrn
+      · rwa [Nat.ble_eq_true_of_le hrn]
+      · rw [Bool.eq_false_iff.mpr (mt Nat.le_of_ble_eq_true hrn.not_ge)]
+        exact Nat.zero_le n
+    have hr_top : Tendsto r_of atTop atTop := by
+      rw [tendsto_atTop_atTop]
+      intro R
+      refine ⟨max R (N_seq R), fun n hn ↦ ?_⟩
+      have hR_n : R ≤ n := (le_max_left _ _).trans hn
+      have hNR_n : N_seq R ≤ n := (le_max_right _ _).trans hn
+      have hle := Finset.le_sup (f := stepFn n)
+        (Finset.mem_range.mpr (Nat.lt_succ_of_le hR_n))
+      dsimp only [stepFn] at hle
+      rwa [Nat.ble_eq_true_of_le hNR_n] at hle
+    let term (j : ℕ) : ℕ := max 1 ⌊(1 / ((r_of j : ℝ) + 1)) * (M_inf j : ℝ)⌋₊
+    let M_star (n : ℕ) : ℕ := (Finset.range (n + 1)).sup term
+    have hMs_mono : Monotone M_star := fun i j hij ↦
+      Finset.sup_mono (Finset.range_mono (Nat.add_le_add_right hij 1))
+    have hinv_r_lim : Tendsto (fun n : ℕ ↦ 1 / ((r_of n : ℝ) + 1)) atTop (𝓝 0) := by
+      simp only [one_div]
+      exact (tendsto_inv_atTop_zero.comp
+        ((tendsto_natCast_atTop_atTop.comp hr_top).atTop_add tendsto_const_nhds)).congr
+          fun _ ↦ rfl
+    have hMs_prod_lim : Tendsto (fun n : ℕ ↦ Real.sqrt (n : ℝ) * δ (M_star n)) atTop (𝓝 0) := by
+      refine squeeze_zero'
+        (Eventually.of_forall fun n ↦ mul_nonneg (Real.sqrt_nonneg _) (hδ.pos _).le)
+        ?_ hinv_r_lim
+      filter_upwards [hr_top.eventually_ge_atTop 1] with n hr1
+      have hn_raw : N_raw (r_of n) ≤ n := (hN_ge_raw (r_of n) hr1).trans (hr_spec n)
+      have hbd := (hN_raw (r_of n) n hn_raw).1
+      have hle_Ms : ⌊(1 / ((r_of n : ℝ) + 1)) * (M_inf n : ℝ)⌋₊ ≤ M_star n :=
+        (le_max_right _ _).trans (Finset.le_sup (f := term)
+          (Finset.mem_range.mpr (Nat.lt_succ_self n)))
+      exact (mul_le_mul_of_nonneg_left (hδ.strictAnti.antitone hle_Ms)
+        (Real.sqrt_nonneg _)).trans hbd
+    have hMs_top : Tendsto M_star atTop atTop := by
+      rw [tendsto_atTop_atTop]
+      intro K
+      obtain ⟨N, hN⟩ := eventually_atTop.mp
+        ((hMs_prod_lim.eventually (Iio_mem_nhds (hδ.pos K))).and (eventually_ge_atTop 1))
+      refine ⟨N, fun n hn ↦ ?_⟩
+      obtain ⟨hlt, hn1⟩ := hN n hn
+      have hsq1 : (1 : ℝ) ≤ Real.sqrt (n : ℝ) := by
+        simpa using Real.sqrt_le_sqrt (by exact_mod_cast hn1 : (1 : ℝ) ≤ (n : ℝ))
+      have hδ_lt : δ (M_star n) < δ K :=
+        (le_mul_of_one_le_left (hδ.pos _).le hsq1).trans_lt hlt
+      exact le_of_not_gt fun hlt ↦ hδ_lt.not_ge (hδ.strictAnti.antitone hlt.le)
+    have hMs_o : LittleO (fun n ↦ (M_star n : ℝ)) (fun n ↦ (M n : ℝ)) := by
+      rw [littleO_iff]
+      have hM_pos : ∀ᶠ n : ℕ in atTop, (0 : ℝ) < (M n : ℝ) := by
+        filter_upwards [hM_inf_top.eventually_ge_atTop 1] with n hn
+        exact Nat.cast_pos.mpr (lt_of_lt_of_le Nat.zero_lt_one (hn.trans (hM_inf_le n)))
+      refine ⟨hM_pos, Metric.tendsto_atTop.mpr fun η hη ↦ ?_⟩
+      obtain ⟨R, hR⟩ := exists_nat_gt (3 / η)
+      obtain ⟨N₁, hN₁⟩ := eventually_atTop.mp (hr_top.eventually_ge_atTop R)
+      let C₁ : ℝ := (M_star N₁ : ℝ) + 1
+      obtain ⟨N, hN⟩ := eventually_atTop.mp
+        ((hM_inf_top.eventually_ge_atTop ⌈3 * C₁ / η⌉₊).and (eventually_ge_atTop (N₁ + 1)))
+      refine ⟨N, fun n hn ↦ ?_⟩
+      obtain ⟨hMn_ceil, hNn⟩ := hN n hn
+      have hMn_pos : (0 : ℝ) < (M n : ℝ) :=
+        Nat.cast_pos.mpr (lt_of_lt_of_le Nat.zero_lt_one (by
+          have h1 : 1 ≤ ⌈3 * C₁ / η⌉₊ := Nat.ceil_pos.mpr (by dsimp [C₁]; positivity)
+          exact (h1.trans hMn_ceil).trans (hM_inf_le n)))
+      have hC₁_le : C₁ ≤ (η / 3) * (M n : ℝ) := by
+        have h1 : 3 * C₁ / η ≤ (M_inf n : ℝ) := (Nat.ceil_le.mp hMn_ceil)
+        have h2 : 3 * C₁ / η ≤ (M n : ℝ) := h1.trans (Nat.cast_le.mpr (hM_inf_le n))
+        have h3 := (div_le_iff₀ hη).mp h2
+        linarith
+      have hterm_le : ∀ j ≤ n, (term j : ℝ) ≤ (η / 3) * (M n : ℝ) := by
+        intro j hj
+        by_cases hjN : j ≤ N₁
+        · have hle_N₁ : term j ≤ M_star N₁ :=
+            Finset.le_sup (f := term) (Finset.mem_range.mpr (Nat.lt_succ_of_le hjN))
+          have h1 : (term j : ℝ) ≤ C₁ := by
+            dsimp only [C₁]
+            linarith [show (term j : ℝ) ≤ (M_star N₁ : ℝ) by exact_mod_cast hle_N₁]
+          exact h1.trans hC₁_le
+        · push Not at hjN
+          have hr_ge : R ≤ r_of j := hN₁ j hjN.le
+          have hr_gt : 3 / η < (r_of j : ℝ) + 1 := by
+            linarith [show (R : ℝ) ≤ (r_of j : ℝ) by exact_mod_cast hr_ge]
+          have hinv_le : 1 / ((r_of j : ℝ) + 1) ≤ η / 3 := by
+            rw [one_div]
+            simpa [one_div] using inv_anti₀ (div_pos (by norm_num) hη) hr_gt.le
+          have hMj_le : (M_inf j : ℝ) ≤ (M n : ℝ) :=
+            Nat.cast_le.mpr ((hM_inf_mono hj).trans (hM_inf_le n))
+          have hfloor_le :
+              (⌊(1 / ((r_of j : ℝ) + 1)) * (M_inf j : ℝ)⌋₊ : ℝ) ≤ (η / 3) * (M n : ℝ) := by
+            refine (Nat.floor_le (by positivity)).trans ?_
+            exact mul_le_mul hinv_le hMj_le (Nat.cast_nonneg _) (by positivity)
+          have h1_le : (1 : ℝ) ≤ (η / 3) * (M n : ℝ) := by
+            have : (1 : ℝ) ≤ C₁ := by
+              dsimp only [C₁]; linarith [Nat.cast_nonneg (α := ℝ) (M_star N₁)]
+            exact this.trans hC₁_le
+          dsimp only [term]
+          push_cast [max_def]
+          split_ifs <;> linarith
+      obtain ⟨j₀, hj₀_mem, hj₀_eq⟩ := Finset.exists_mem_eq_sup (Finset.range (n + 1))
+        ⟨0, Finset.mem_range.mpr (Nat.succ_pos n)⟩ term
+      have hMs_le_rhs : (M_star n : ℝ) ≤ (η / 3) * (M n : ℝ) := by
+        change (((Finset.range (n + 1)).sup term : ℕ) : ℝ) ≤ _
+        rw [hj₀_eq]
+        exact hterm_le j₀ (Nat.lt_succ_iff.mp (Finset.mem_range.mp hj₀_mem))
+      have hdiv_le : (M_star n : ℝ) / (M n : ℝ) ≤ η / 3 := (div_le_iff₀ hMn_pos).mpr hMs_le_rhs
+      rw [Real.dist_eq, sub_zero, abs_of_nonneg (div_nonneg (Nat.cast_nonneg _) hMn_pos.le)]
+      linarith
+    exact ⟨M_star, mem_admissibleTruncations_iff.mpr ⟨hMs_mono, hMs_top, hMs_prod_lim⟩, hMs_o⟩
+
+/-- **Theorem 3 (`main.tex:700-713` — exact unconstrained characterization)**: without any extra
+scaling restriction on `δ`, whenever `M` satisfies the sharp
+necessary-and-sufficient condition `∀ c > 0, Tendsto (fun n ↦ √n * δ ⌊c * M n⌋₊) atTop (𝓝 0)`,
+there exists `M^* ∈ admissibleTruncations δ` with `M^*_n = o(M_n)` attaining `(50)` and `(51)`. -/
+theorem th_AC_final_almost_optimal_of_tendsto {Ω : Type*} {mΩ : MeasurableSpace Ω}
+    {ℱ : Filtration ℝ≥0 mΩ} {W : ℕ → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
+    (hW : IsNormalCylindricalBrownian ℱ W P) {T C₁ C₂ : ℝ} {δ : ℕ → ℝ}
+    {a : ℝ → ℝ → ℝ} {σ : ℝ → SeqL2} (ha : DriftHypotheses T C₁ a)
+    (hσ : DiffusionHypotheses T C₂ δ σ) (x₀ : ℝ) (hσ_ne : ∃ t ∈ Icc 0 T, σ t ≠ 0)
+    {ε : ℕ → ℝ} (hε : IsStepControlSeq ε) {M : ℕ → ℕ}
+    (hcond : ∀ c : ℝ, 0 < c →
+      Tendsto (fun n : ℕ ↦ Real.sqrt (n : ℝ) * δ ⌊c * (M n : ℝ)⌋₊) atTop (𝓝 0)) :
+    ∃ (M_star : ℕ → ℕ) (hM_star : M_star ∈ admissibleTruncations δ),
+      LittleO (fun n ↦ (M_star n : ℝ)) (fun n ↦ (M n : ℝ)) ∧
+      (let alg_noneq := adaptiveEulerMethod hW ha hσ x₀ hε M_star hM_star
+       AsympEq (fun n ↦ Real.sqrt (methodCost T σ alg_noneq n) *
+           l2ProcessNorm P T (fun t ω ↦ sol ℱ W P T a σ x₀ t ω - alg_noneq.eval n t ω))
+         (fun n ↦ Real.sqrt (M_star n : ℝ) * constNoneq T σ) ∧
+       AsympLe (fun n ↦ Real.sqrt (methodCost T σ alg_noneq n) *
+           l2ProcessNorm P T (fun t ω ↦ sol ℱ W P T a σ x₀ t ω - alg_noneq.eval n t ω))
+         (fun n ↦ Real.sqrt (M_star n : ℝ) * constNoneq T σ)) ∧
+      (let alg_eq := equidistantEulerMethod hW ha hσ x₀ M_star hM_star
+       alg_eq.IsEquidistant hσ.pos_T ∧
+       AsympEq (fun n ↦ Real.sqrt (methodCost T σ alg_eq n) *
+           l2ProcessNorm P T (fun t ω ↦ sol ℱ W P T a σ x₀ t ω - alg_eq.eval n t ω))
+         (fun n ↦ Real.sqrt (M_star n : ℝ) * constEq T σ) ∧
+       AsympLe (fun n ↦ Real.sqrt (methodCost T σ alg_eq n) *
+           l2ProcessNorm P T (fun t ω ↦ sol ℱ W P T a σ x₀ t ω - alg_eq.eval n t ω))
+         (fun n ↦ Real.sqrt (M_star n : ℝ) * constEq T σ)) := by
+  obtain ⟨M_star, hM_star, hMs_o⟩ :=
+    (exists_admissibleTruncation_littleO_iff hσ.decay).mpr hcond
+  have hnoneq := adaptiveEulerMethod_asympEq hW ha hσ x₀ hσ_ne hε M_star hM_star
+  have heq := equidistantEulerMethod_asympEq hW ha hσ x₀ hσ_ne M_star hM_star
+  exact ⟨M_star, hM_star, hMs_o, ⟨hnoneq, hnoneq.asympLe⟩,
+    ⟨isEquidistant_equidistantEulerMethod hW ha hσ x₀ M_star hM_star, heq, heq.asympLe⟩⟩
+
+/-- **Remark 7 (`main.tex:739-741`)**: for any `M_star` satisfying `M_star n ≥ 1` eventually and
 `LittleO M_star M`, the asymptotic cost-error improvement factor `(M_n / M_star_n)^(1/2)` diverges
 to `+∞` as `n → +∞`. -/
 theorem remark_asymptotic_benefit {M M_star : ℕ → ℕ}
@@ -866,7 +1107,7 @@ theorem remark_asymptotic_benefit {M M_star : ℕ → ℕ}
     _ = Real.sqrt (B' ^ 2) := (Real.sqrt_sq hB'_pos.le).symm
     _ ≤ Real.sqrt ((M n : ℝ) / (M_star n : ℝ)) := Real.sqrt_le_sqrt h1
 
-/-- Explicit logarithmic divisor construction `\label{eq:gamma_seq}` (`main.tex:721-725`) for
+/-- Explicit logarithmic divisor construction Eq. `(52)` (`main.tex:721-725`) for
 truncation sequences `M` dominating `log(n + 2) * decayInv δ (n^(-1/2))` (such as every polynomial
 over-truncation `M_n = Θ(n^r)` in Section 5.2): under `IsScalingDecaySeq δ`, if `M` is monotone and
 `n ↦ ⌈M n / log(n + 3)⌉₊` is monotone (or replaced by its running maximum), let us construct
@@ -874,6 +1115,12 @@ over-truncation `M_n = Θ(n^r)` in Section 5.2): under `IsScalingDecaySeq δ`, i
 `logDivTruncation M ∈ admissibleTruncations δ` and `LittleO (logDivTruncation M) M`. -/
 noncomputable def logDivTruncation (M : ℕ → ℕ) (n : ℕ) : ℕ :=
   (Finset.range (n + 1)).sup (fun j ↦ ⌈(M j : ℝ) / Real.log ((j : ℝ) + 3)⌉₊)
+
+/-- Definition unfolding lemma for `logDivTruncation`. -/
+theorem logDivTruncation_eq (M : ℕ → ℕ) (n : ℕ) :
+    logDivTruncation M n =
+      (Finset.range (n + 1)).sup (fun j ↦ ⌈(M j : ℝ) / Real.log ((j : ℝ) + 3)⌉₊) := by
+  rw [logDivTruncation]
 
 /-- When `M` is monotone and `Real.log (n + 3) * (decayInv δ (n^(-1/2)) + 1) = o(M_n)` under
 `IsScalingDecaySeq δ`, `logDivTruncation M` belongs to `admissibleTruncations δ` and satisfies

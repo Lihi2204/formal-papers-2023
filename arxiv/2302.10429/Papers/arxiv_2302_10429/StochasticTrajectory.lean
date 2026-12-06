@@ -41,7 +41,8 @@ Verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`
   integrability across rounds and local steps.
 
 ## Source correspondence
-* `\label{bounded_stochastic_gradient}`: `roundFiltration`, `HasBoundedStochasticGrad`.
+* Assumption 4.2 (`text/convergence_analysis.tex:8-10`):
+  `roundFiltration`, `HasBoundedStochasticGrad`.
 -/
 
 public section

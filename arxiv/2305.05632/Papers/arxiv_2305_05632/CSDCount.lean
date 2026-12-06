@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Benedek Kovács, Zoltán Lóránt Nagy,
-   "Avoiding intersections of given size in finite affine spaces AG(n,2)", arXiv:2305.05632,
+   "Avoiding intersections of given size in finite affine spaces AG(n,2)", arXiv:2305.05632v3,
    https://arxiv.org/abs/2305.05632, DOI: https://doi.org/10.1016/j.jcta.2024.105959. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -41,10 +41,10 @@ CSD-weight integers in $[1, 2^n]$ and $[0, 2^n]$ under standard Lean axioms.
 
 ## Source correspondence
 
-* `th_signed` (`main.tex`, lines 446–452):
+* Proposition 3.10 (`th_signed`, `main.tex`, lines 468–474):
   `card_csdWeight_one_Icc`, `two_mul_card_csdWeight_eq_Icc`, `card_csdWeight_lt_Icc_real`.
-* `combination_addition` / `combin_diff` (`main.tex`, lines
-  461, 487): `two_pow_lt_of_csdWeight_ge_two`, `csdWeight_le_ceil_half_log_add_one`.
+* Theorems 3.11–3.12 (`combination_addition` / `combin_diff`, `main.tex`, lines
+  482–513): `two_pow_lt_of_csdWeight_ge_two`, `csdWeight_le_ceil_half_log_add_one`.
 
 ## Formalization Notes
 

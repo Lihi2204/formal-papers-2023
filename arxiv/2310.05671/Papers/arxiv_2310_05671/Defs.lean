@@ -29,133 +29,125 @@ dated 2023-10-09).
 
 ## Main declarations
 
-- **Probability mass function**: `ProbabilityTheory.poissonOrderPMF`,
-  `ProbabilityTheory.poissonOrderPMF_def`, `ProbabilityTheory.poissonOrderPMF_nonneg`,
-  `ProbabilityTheory.poissonOrderPMF_pos`, `ProbabilityTheory.poissonOrderPMF_zero`,
-  `ProbabilityTheory.poissonOrderPMF_one`, `ProbabilityTheory.poissonOrderPMF_one_eq`,
-  `ProbabilityTheory.poissonOrderPMF_eq_partition_sum`.
-- **Scaled PMF polynomials and recurrence**: `ProbabilityTheory.poissonOrderScaledPMF`,
-  `ProbabilityTheory.poissonOrderScaledPMF_def`,
-  `ProbabilityTheory.poissonOrderScaledPMF_eq_exp_mul_pmf`,
-  `ProbabilityTheory.poissonOrderPMF_eq_exp_neg_mul_scaledPMF`,
-  `ProbabilityTheory.poissonOrderScaledPMF_zero`,
-  `ProbabilityTheory.poissonOrderScaledPMF_eval_zero`,
-  `ProbabilityTheory.poissonOrderScaledPMF_one`,
-  `ProbabilityTheory.mul_poissonOrderScaledPMF_succ`,
-  `ProbabilityTheory.poissonOrderScaledPMF_pos`,
-  `ProbabilityTheory.poissonOrderScaledPMF_nonneg`,
-  `ProbabilityTheory.poissonOrderScaledPMF_strictMonoOn`.
-- **Mean-weight parameter and critical roots**: `ProbabilityTheory.poissonOrderKappa`,
-  `ProbabilityTheory.poissonOrderKappa_def`, `ProbabilityTheory.poissonOrderKappa_cast`,
-  `ProbabilityTheory.poissonOrderKappa_pos`, `ProbabilityTheory.poissonOrderLevelOneRoot`,
-  `ProbabilityTheory.poissonOrderLevelOneRoot_pos`,
-  `ProbabilityTheory.poissonOrderLevelOneRoot_scaledPMF_eq`,
-  `ProbabilityTheory.poissonOrderLevelOneRoot_unique`,
-  `ProbabilityTheory.poissonOrderLevelTwoRoot`,
-  `ProbabilityTheory.poissonOrderLevelTwoRoot_pos`,
-  `ProbabilityTheory.poissonOrderLevelTwoRoot_scaledPMF_eq`,
-  `ProbabilityTheory.poissonOrderLevelTwoRoot_unique`,
-  `ProbabilityTheory.poissonOrderLevelOneRoot_lt_levelTwoRoot`,
-  `ProbabilityTheory.poissonOrderLevelTwoRoot_two_eq`.
-- **Monotone-tail supremum and upper bound**: `ProbabilityTheory.poissonOrderDecSup`,
-  `ProbabilityTheory.poissonOrderDecSup_def`, `ProbabilityTheory.poissonOrderDecSup_nonneg`,
-  `ProbabilityTheory.lt_four_div_succ_of_strictAnti_tail`,
-  `ProbabilityTheory.poissonOrderDecSup_eq_pointwise_sSup`,
-  `ProbabilityTheory.poissonOrderDecSup_le_four_div_succ`.
-- **Backward finite differences**: `ProbabilityTheory.poissonOrderBackwardDiff`,
-  `ProbabilityTheory.poissonOrderBackwardDiff_def`,
-  `ProbabilityTheory.poissonOrderBackwardDiff_zero`,
-  `ProbabilityTheory.poissonOrderBackwardDiff_one`,
-  `ProbabilityTheory.poissonOrderBackwardDiff_two`,
-  `ProbabilityTheory.poissonOrderBackwardDiff_succ`,
-  `ProbabilityTheory.poissonOrderBackwardDiff_eq_iterate_fwdDiff`.
+- **Probability mass function**: `Papers.arxiv_2310_05671.poissonOrderPMF`,
+  `Papers.arxiv_2310_05671.poissonOrderPMF_def`, `Papers.arxiv_2310_05671.poissonOrderPMF_nonneg`,
+  `Papers.arxiv_2310_05671.poissonOrderPMF_pos`, `Papers.arxiv_2310_05671.poissonOrderPMF_zero`,
+  `Papers.arxiv_2310_05671.poissonOrderPMF_one`, `Papers.arxiv_2310_05671.poissonOrderPMF_one_eq`,
+  `Papers.arxiv_2310_05671.poissonOrderPMF_eq_partition_sum`.
+- **Scaled PMF polynomials and recurrence**: `Papers.arxiv_2310_05671.poissonOrderScaledPMF`,
+  `Papers.arxiv_2310_05671.poissonOrderScaledPMF_def`,
+  `Papers.arxiv_2310_05671.poissonOrderScaledPMF_eq_exp_mul_pmf`,
+  `Papers.arxiv_2310_05671.poissonOrderPMF_eq_exp_neg_mul_scaledPMF`,
+  `Papers.arxiv_2310_05671.poissonOrderScaledPMF_zero`,
+  `Papers.arxiv_2310_05671.poissonOrderScaledPMF_eval_zero`,
+  `Papers.arxiv_2310_05671.poissonOrderScaledPMF_one`,
+  `Papers.arxiv_2310_05671.mul_poissonOrderScaledPMF_succ`,
+  `Papers.arxiv_2310_05671.poissonOrderScaledPMF_pos`,
+  `Papers.arxiv_2310_05671.poissonOrderScaledPMF_nonneg`,
+  `Papers.arxiv_2310_05671.poissonOrderScaledPMF_strictMonoOn`.
+- **Mean-weight parameter and critical roots**: `Papers.arxiv_2310_05671.poissonOrderKappa`,
+  `Papers.arxiv_2310_05671.poissonOrderKappa_def`, `Papers.arxiv_2310_05671.poissonOrderKappa_cast`,
+  `Papers.arxiv_2310_05671.poissonOrderKappa_pos`,
+  `Papers.arxiv_2310_05671.poissonOrderLevelOneRoot`,
+  `Papers.arxiv_2310_05671.poissonOrderLevelOneRoot_pos`,
+  `Papers.arxiv_2310_05671.poissonOrderLevelOneRoot_scaledPMF_eq`,
+  `Papers.arxiv_2310_05671.poissonOrderLevelOneRoot_unique`,
+  `Papers.arxiv_2310_05671.poissonOrderLevelTwoRoot`,
+  `Papers.arxiv_2310_05671.poissonOrderLevelTwoRoot_pos`,
+  `Papers.arxiv_2310_05671.poissonOrderLevelTwoRoot_scaledPMF_eq`,
+  `Papers.arxiv_2310_05671.poissonOrderLevelTwoRoot_unique`,
+  `Papers.arxiv_2310_05671.poissonOrderLevelOneRoot_lt_levelTwoRoot`,
+  `Papers.arxiv_2310_05671.poissonOrderLevelTwoRoot_two_eq`.
+- **Monotone-tail supremum and upper bound**: `Papers.arxiv_2310_05671.poissonOrderDecSup`,
+  `Papers.arxiv_2310_05671.poissonOrderDecSup_def`,
+  `Papers.arxiv_2310_05671.poissonOrderDecSup_nonneg`,
+  `Papers.arxiv_2310_05671.lt_four_div_succ_of_strictAnti_tail`,
+  `Papers.arxiv_2310_05671.poissonOrderDecSup_eq_pointwise_sSup`,
+  `Papers.arxiv_2310_05671.poissonOrderDecSup_le_four_div_succ`.
+- **Backward finite differences**: `Papers.arxiv_2310_05671.poissonOrderBackwardDiff`,
+  `Papers.arxiv_2310_05671.poissonOrderBackwardDiff_def`,
+  `Papers.arxiv_2310_05671.poissonOrderBackwardDiff_zero`,
+  `Papers.arxiv_2310_05671.poissonOrderBackwardDiff_one`,
+  `Papers.arxiv_2310_05671.poissonOrderBackwardDiff_two`,
+  `Papers.arxiv_2310_05671.poissonOrderBackwardDiff_succ`,
+  `Papers.arxiv_2310_05671.poissonOrderBackwardDiff_eq_iterate_fwdDiff`.
 - **Low-order explicit validations ($k = 2$ and $k = 3$)**:
-  `ProbabilityTheory.poissonOrderScaledPMF_two_zero`,
-  `ProbabilityTheory.poissonOrderScaledPMF_two_one`,
-  `ProbabilityTheory.poissonOrderScaledPMF_two_two`,
-  `ProbabilityTheory.poissonOrderScaledPMF_two_three`,
-  `ProbabilityTheory.poissonOrderScaledPMF_two_four`,
-  `ProbabilityTheory.poissonOrderScaledPMF_two_five`,
-  `ProbabilityTheory.poissonOrderScaledPMF_two_six`,
-  `ProbabilityTheory.poissonOrderScaledPMF_two_seven`,
-  `ProbabilityTheory.poissonOrderScaledPMF_two_eight`,
-  `ProbabilityTheory.poissonOrderScaledPMF_three_four`,
-  `ProbabilityTheory.poissonOrderScaledPMF_three_five`,
-  `ProbabilityTheory.poissonOrderScaledPMF_three_six`,
-  `ProbabilityTheory.poissonOrderScaledPMF_three_five_sub_four`,
-  `ProbabilityTheory.poissonOrderScaledPMF_three_six_sub_five`,
-  `ProbabilityTheory.poissonOrderScaledPMF_three_second_diff_six`,
-  `ProbabilityTheory.poissonOrderScaledPMF_three_five_sub_four_neg`,
-  `ProbabilityTheory.poissonOrderScaledPMF_three_six_sub_five_neg`,
-  `ProbabilityTheory.poissonOrderScaledPMF_three_second_diff_six_neg`,
-  `ProbabilityTheory.poissonOrderScaledPMF_three_second_diff_six_pos`,
-  `ProbabilityTheory.existsUnique_poissonOrderScaledPMF_three_second_diff_six_eq_zero`.
+  `Papers.arxiv_2310_05671.poissonOrderScaledPMF_two_zero`,
+  `Papers.arxiv_2310_05671.poissonOrderScaledPMF_two_one`,
+  `Papers.arxiv_2310_05671.poissonOrderScaledPMF_two_two`,
+  `Papers.arxiv_2310_05671.poissonOrderScaledPMF_two_three`,
+  `Papers.arxiv_2310_05671.poissonOrderScaledPMF_two_four`,
+  `Papers.arxiv_2310_05671.poissonOrderScaledPMF_two_five`,
+  `Papers.arxiv_2310_05671.poissonOrderScaledPMF_two_six`,
+  `Papers.arxiv_2310_05671.poissonOrderScaledPMF_two_seven`,
+  `Papers.arxiv_2310_05671.poissonOrderScaledPMF_two_eight`,
+  `Papers.arxiv_2310_05671.poissonOrderScaledPMF_three_four`,
+  `Papers.arxiv_2310_05671.poissonOrderScaledPMF_three_five`,
+  `Papers.arxiv_2310_05671.poissonOrderScaledPMF_three_six`,
+  `Papers.arxiv_2310_05671.poissonOrderScaledPMF_three_five_sub_four`,
+  `Papers.arxiv_2310_05671.poissonOrderScaledPMF_three_six_sub_five`,
+  `Papers.arxiv_2310_05671.poissonOrderScaledPMF_three_second_diff_six`,
+  `Papers.arxiv_2310_05671.poissonOrderScaledPMF_three_five_sub_four_neg`,
+  `Papers.arxiv_2310_05671.poissonOrderScaledPMF_three_six_sub_five_neg`,
+  `Papers.arxiv_2310_05671.poissonOrderScaledPMF_three_second_diff_six_neg`,
+  `Papers.arxiv_2310_05671.poissonOrderScaledPMF_three_second_diff_six_pos`,
+  `Papers.arxiv_2310_05671.existsUnique_poissonOrderScaledPMF_three_second_diff_six_eq_zero`.
 
 ## Source correspondence
 
 - `CC23_8.tex` (arXiv:2310.05671, dated 2023-10-09):
-  - `\label{def:pmf_Poisson_order_k}`, `\label{eq:pmf_Poisson_order_k}`:
-    `ProbabilityTheory.poissonOrderPMF`, `ProbabilityTheory.poissonOrderPMF_one`,
-    `ProbabilityTheory.poissonOrderPMF_eq_partition_sum`.
-  - `\label{sec:definitions}`, `\label{eq:KM_rechk}`:
-    `ProbabilityTheory.poissonOrderScaledPMF`, `ProbabilityTheory.mul_poissonOrderScaledPMF_succ`,
-    `ProbabilityTheory.poissonOrderKappa`, `ProbabilityTheory.poissonOrderLevelOneRoot`,
-    `ProbabilityTheory.poissonOrderLevelTwoRoot`, `ProbabilityTheory.poissonOrderDecSup`.
-  - `\label{sec:validation}`, `\label{eq:poly_k2}`:
-    `ProbabilityTheory.poissonOrderScaledPMF_two_zero` through
-    `ProbabilityTheory.poissonOrderScaledPMF_two_eight`.
-  - `\label{eq:Delta_m_def}`, `\label{eq:fd_1_2}`:
-    `ProbabilityTheory.poissonOrderBackwardDiff`,
-    `ProbabilityTheory.poissonOrderBackwardDiff_zero`,
-    `ProbabilityTheory.poissonOrderBackwardDiff_one`,
-    `ProbabilityTheory.poissonOrderBackwardDiff_two`,
-    `ProbabilityTheory.poissonOrderBackwardDiff_eq_iterate_fwdDiff`.
-  - `\label{sec:block_kp1_2k}` (first examples for $k = 3$ and $t_2$ at $k = 2$):
-    `ProbabilityTheory.poissonOrderScaledPMF_three_four`,
-    `ProbabilityTheory.poissonOrderScaledPMF_three_five`,
-    `ProbabilityTheory.poissonOrderScaledPMF_three_six`,
-    `ProbabilityTheory.poissonOrderScaledPMF_three_five_sub_four`,
-    `ProbabilityTheory.poissonOrderScaledPMF_three_six_sub_five`,
-    `ProbabilityTheory.poissonOrderScaledPMF_three_second_diff_six`,
-    `ProbabilityTheory.poissonOrderScaledPMF_three_five_sub_four_neg`,
-    `ProbabilityTheory.poissonOrderScaledPMF_three_six_sub_five_neg`,
-    `ProbabilityTheory.poissonOrderScaledPMF_three_second_diff_six_neg`,
-    `ProbabilityTheory.poissonOrderScaledPMF_three_second_diff_six_pos`,
-    `ProbabilityTheory.existsUnique_poissonOrderScaledPMF_three_second_diff_six_eq_zero`,
-    `ProbabilityTheory.poissonOrderLevelTwoRoot_two_eq`,
-    `ProbabilityTheory.poissonOrderDecSup_le_four_div_succ`.
+  - Section 1, Definition 1.1 and eq. (1.1) (`CC23_8.tex:164-172`):
+    `Papers.arxiv_2310_05671.poissonOrderPMF`, `Papers.arxiv_2310_05671.poissonOrderPMF_one`,
+    `Papers.arxiv_2310_05671.poissonOrderPMF_eq_partition_sum`.
+  - Section 2.1 and eq. (2.1) (`CC23_8.tex:204-224`):
+    `Papers.arxiv_2310_05671.poissonOrderScaledPMF`,
+    `Papers.arxiv_2310_05671.mul_poissonOrderScaledPMF_succ`,
+    `Papers.arxiv_2310_05671.poissonOrderKappa`,
+    `Papers.arxiv_2310_05671.poissonOrderLevelOneRoot`,
+    `Papers.arxiv_2310_05671.poissonOrderLevelTwoRoot`,
+    `Papers.arxiv_2310_05671.poissonOrderDecSup`.
+  - Section 2.2 and eqs. (2.4a)–(2.4h) (`CC23_8.tex:255-425`):
+    `Papers.arxiv_2310_05671.poissonOrderScaledPMF_two_zero` through
+    `Papers.arxiv_2310_05671.poissonOrderScaledPMF_two_eight`.
+  - Section 3, eq. (3.2) and eqs. (3.3a)–(3.3b) (`CC23_8.tex:444-458`):
+    `Papers.arxiv_2310_05671.poissonOrderBackwardDiff` through
+    `Papers.arxiv_2310_05671.poissonOrderBackwardDiff_eq_iterate_fwdDiff`.
+  - Section 4 (`CC23_8.tex:559-796`, first examples for $k = 3$ and $t_2$ at $k = 2$):
+    `Papers.arxiv_2310_05671.poissonOrderScaledPMF_three_four` through
+    `Papers.arxiv_2310_05671.existsUnique_poissonOrderScaledPMF_three_second_diff_six_eq_zero`,
+    `Papers.arxiv_2310_05671.poissonOrderLevelTwoRoot_two_eq`,
+    `Papers.arxiv_2310_05671.poissonOrderDecSup_le_four_div_succ`.
 
 ## Formalization Notes
 
 - In `CC23_8.tex` (arXiv:2310.05671, dated 2023-10-09):
-  - Eq. `\label{eq:Delta_m_def}` (and the induction display in Proposition
-    `\label{prop:monotone_m}`) writes `(-1)^{j-1}` in
-    `\sum_{j=0}^m \binom{m}{j} (-1)^{j-1} p_{n-j}`, which gives the negated backward difference
-    `-(p_n - p_{n-1})` at `m = 1` rather than `p_n - p_{n-1}` in eq. `\label{eq:fd_1_2}`;
-    `ProbabilityTheory.poissonOrderBackwardDiff` uses the intended alternating factor `(-1)^j`.
+  - Eq. (3.2) (`CC23_8.tex:446`) and the induction display in Proposition 3.1
+    (`CC23_8.tex:514`) write `(-1)^{j-1}` in `\sum_{j=0}^m \binom{m}{j} (-1)^{j-1} p_{n-j}`,
+    giving `-(p_n - p_{n-1})` at `m = 1` rather than `p_n - p_{n-1}` in eqs. (3.3a)–(3.3b);
+    `Papers.arxiv_2310_05671.poissonOrderBackwardDiff` uses `(-1)^j`.
   - In the first display of the $k = 3$ second-difference calculation (`p_6 + p_4 - 2 p_5`) in
-    Section `\label{sec:block_kp1_2k}`, the coefficient of `\lambda^4` is written `7 / 24` in
+    Section 4 (`CC23_8.tex:623`), the coefficient of `\lambda^4` is written `7 / 24` in
     place of `1 / 8` (the factored expression immediately following it correctly uses
     `\lambda / 8`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
 open MeasureTheory ProbabilityTheory Real
 open scoped BigOperators Nat NNReal
 
-namespace ProbabilityTheory
+namespace Papers.arxiv_2310_05671
 
 /-! ### Probability mass function `poissonOrderPMF` -/
 
 /-- The probability mass function `f_k(n; r) = (poissonOrderMeasure k r).real {n}` of the Poisson
 distribution of order `k` with rate parameter `r : ℝ≥0`. -/
-def poissonOrderPMF (k : ℕ) (r : ℝ≥0) (n : ℕ) : ℝ :=
+@[expose] def poissonOrderPMF (k : ℕ) (r : ℝ≥0) (n : ℕ) : ℝ :=
   (poissonOrderMeasure k r).real {n}
 
-/-- Definitional unfolding of `ProbabilityTheory.poissonOrderPMF`. -/
+/-- Definitional unfolding of `Papers.arxiv_2310_05671.poissonOrderPMF`. -/
 lemma poissonOrderPMF_def (k : ℕ) (r : ℝ≥0) (n : ℕ) :
     poissonOrderPMF k r n = (poissonOrderMeasure k r).real {n} :=
   rfl
@@ -202,10 +194,10 @@ theorem poissonOrderPMF_eq_partition_sum (k : ℕ) (r : ℝ≥0) (n : ℕ) :
 
 /-- The scaled probability mass function `h_k(n; r) = (poissonOrderPoly k n).eval r` of order `k`
 at real argument `r : ℝ`. -/
-def poissonOrderScaledPMF (k : ℕ) (r : ℝ) (n : ℕ) : ℝ :=
+@[expose] def poissonOrderScaledPMF (k : ℕ) (r : ℝ) (n : ℕ) : ℝ :=
   (poissonOrderPoly k n).eval r
 
-/-- Definitional unfolding of `ProbabilityTheory.poissonOrderScaledPMF`. -/
+/-- Definitional unfolding of `Papers.arxiv_2310_05671.poissonOrderScaledPMF`. -/
 lemma poissonOrderScaledPMF_def (k : ℕ) (r : ℝ) (n : ℕ) :
     poissonOrderScaledPMF k r n = (poissonOrderPoly k n).eval r :=
   rfl
@@ -277,10 +269,10 @@ theorem poissonOrderScaledPMF_strictMonoOn {k n : ℕ} (hk : 1 ≤ k) (hn : 1 �
 /-! ### Mean-weight parameter `poissonOrderKappa` and critical roots `r_k`, `t_k` -/
 
 /-- The mean-weight triangular sum `κ = k * (k + 1) / 2` for order `k`. -/
-def poissonOrderKappa (k : ℕ) : ℕ :=
+@[expose] def poissonOrderKappa (k : ℕ) : ℕ :=
   k * (k + 1) / 2
 
-/-- Definitional unfolding of `ProbabilityTheory.poissonOrderKappa`. -/
+/-- Definitional unfolding of `Papers.arxiv_2310_05671.poissonOrderKappa`. -/
 lemma poissonOrderKappa_def (k : ℕ) : poissonOrderKappa k = k * (k + 1) / 2 :=
   rfl
 
@@ -601,11 +593,11 @@ theorem existsUnique_poissonOrderScaledPMF_three_second_diff_six_eq_zero :
 
 /-- The supremum threshold `λ_k^{\mathrm{dec}}` of positive bounds `Λ` such that for every rate
 `r ∈ (0, Λ)`, the PMF `n ↦ poissonOrderPMF k r n` decreases strictly for all `n ≥ k`. -/
-def poissonOrderDecSup (k : ℕ) : ℝ :=
+@[expose] def poissonOrderDecSup (k : ℕ) : ℝ :=
   sSup {Λ : ℝ | 0 < Λ ∧ ∀ ⦃r : ℝ≥0⦄, 0 < r → (r : ℝ) < Λ →
     ∀ n : ℕ, k ≤ n → poissonOrderPMF k r (n + 1) < poissonOrderPMF k r n}
 
-/-- Definitional unfolding of `ProbabilityTheory.poissonOrderDecSup`. -/
+/-- Definitional unfolding of `Papers.arxiv_2310_05671.poissonOrderDecSup`. -/
 lemma poissonOrderDecSup_def (k : ℕ) :
     poissonOrderDecSup k =
       sSup {Λ : ℝ | 0 < Λ ∧ ∀ ⦃r : ℝ≥0⦄, 0 < r → (r : ℝ) < Λ →
@@ -1410,10 +1402,10 @@ theorem poissonOrderDecSup_le_four_div_succ (k : ℕ) :
 
 /-- The `m`-th backward finite difference of `n ↦ poissonOrderScaledPMF k r n`:
 `Δ_m(n) = ∑ j ∈ Finset.range (m + 1), (-1)^j * (m.choose j) * h_k(n - j; r)`. -/
-def poissonOrderBackwardDiff (k : ℕ) (r : ℝ) (m n : ℕ) : ℝ :=
+@[expose] def poissonOrderBackwardDiff (k : ℕ) (r : ℝ) (m n : ℕ) : ℝ :=
   ∑ j ∈ Finset.range (m + 1), (-1 : ℝ) ^ j * (m.choose j : ℝ) * poissonOrderScaledPMF k r (n - j)
 
-/-- Definitional unfolding of `ProbabilityTheory.poissonOrderBackwardDiff`. -/
+/-- Definitional unfolding of `Papers.arxiv_2310_05671.poissonOrderBackwardDiff`. -/
 lemma poissonOrderBackwardDiff_def (k : ℕ) (r : ℝ) (m n : ℕ) :
     poissonOrderBackwardDiff k r m n =
       ∑ j ∈ Finset.range (m + 1),
@@ -1495,4 +1487,4 @@ theorem poissonOrderBackwardDiff_eq_iterate_fwdDiff (k : ℕ) (r : ℝ) {m n : �
         show n - m + (m - j) * 1 = n - j by omega, zsmul_eq_mul]
       push_cast; ring)
 
-end ProbabilityTheory
+end Papers.arxiv_2310_05671

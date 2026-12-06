@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Roberto Cominetti, Valerio Dose, Marco
-   Scarsini, "Monotonicity of Equilibria in Nonatomic Congestion Games", arXiv:2308.00434 (v1),
+   Scarsini, "Monotonicity of Equilibria in Nonatomic Congestion Games", arXiv:2308.00434 (v2),
    https://arxiv.org/abs/2308.00434, DOI: https://doi.org/10.1016/j.ejor.2024.01.050. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -21,10 +21,10 @@ import Mathlib.Topology.Constructions
 # Continuity and Monotonicity of Equilibrium Costs, Invertible Costs, and Fisk's Network Paradox
 
 This module formalizes Proposition 1 (and its proof in Appendix A via the optimal Beckmann
-potential value function), Remark 1 (uniqueness and continuity of equilibrium loads under strictly
-increasing resource costs), and Fisk's three-commodity network paradox (Figure 1) from
+potential value function), Remark 2 (uniqueness and continuity of equilibrium loads under strictly
+increasing resource costs), and Fisk's three-commodity network paradox (Figure 1, Example 3) from
 Roberto Cominetti, Valerio Dose, and Marco Scarsini,
-*"Monotonicity of Equilibria in Nonatomic Congestion Games"* (`arXiv:2308.00434v1`).
+*"Monotonicity of Equilibria in Nonatomic Congestion Games"* (`arXiv:2308.00434v2`).
 
 ## Main declarations
 
@@ -74,10 +74,10 @@ Roberto Cominetti, Valerio Dose, and Marco Scarsini,
   `minBeckmannValue_eq_of_isEquilibriumLoad`, `sum_eqCost_mul_sub_le_minBeckmannValue_sub`,
   `convexOn_minBeckmannValue`, `continuousOn_eqResourceCost`, `continuousOn_eqCost`,
   `continuousOn_eqCost_pi`, `continuousOn_socialCost`.
-- Remark 1:
+- Remark 2:
   `eq_of_isEquilibriumLoad_of_strictMonoOn`, `eqLoad_eq_of_isEquilibriumLoad_of_strictMonoOn`,
   `continuousOn_eqLoad_of_strictMonoOn`, `continuousOn_eqLoad_apply_of_strictMonoOn`.
-- Section 1, Figure 1:
+- Section 2, Example 3 (Figure 1):
   `fiskGame`, `fiskDemand1`, `fiskDemand2`, `fiskGame_eqCost_demand1`, `fiskGame_eqCost_demand2`,
   `fiskGame_paradox`, `fiskGame_not_hasMES`.
 -/
@@ -576,7 +576,7 @@ theorem continuousOn_socialCost [Finite R] [Fintype H] [DecidableEq R]
   refine continuousOn_sum Finset.univ _ fun h _ ↦ ?_
   exact ((continuous_apply h).continuousOn).mul (G.continuousOn_eqCost h)
 
-/-! ### Remark 1: Uniqueness and Continuity of Equilibrium Loads under Strictly Increasing Costs -/
+/-! ### Remark 2: Uniqueness and Continuity of Equilibrium Loads under Strictly Increasing Costs -/
 
 /-- When all resource cost functions `c_r` are strictly increasing on `[0, ∞)`, the equilibrium
 load profile is unique for every demand `μ`. -/
@@ -706,6 +706,10 @@ def fiskGame : CongestionGame (Fin 3) (Fin 3) where
   strategies_nonempty := by
     intro h
     fin_cases h <;> simp
+  strategy_nonempty := by
+    intro h s hs
+    fin_cases h <;> simp only [fiskStrategies, Finset.mem_insert, Finset.mem_singleton] at hs <;>
+      rcases hs with rfl | rfl <;> simp
 
 @[simp]
 theorem fiskGame_cost : fiskGame.cost = fiskCost := by rfl
@@ -931,5 +935,8 @@ theorem fiskGame_not_hasMES : ¬ fiskGame.HasMES := by
   have hle := hx.monotone isDemand_fiskDemand1 isDemand_fiskDemand2 fiskDemand1_le_fiskDemand2 1
   rw [hx1, hx2] at hle
   norm_num at hle
+
+attribute [nolint defsWithUnderscore] CongestionGame.minBeckmannValue
+  fiskCost fiskStrategies fiskGame fiskDemand1 fiskDemand2 fiskFlow1 fiskFlow2
 
 end Papers.arxiv_2308_00434

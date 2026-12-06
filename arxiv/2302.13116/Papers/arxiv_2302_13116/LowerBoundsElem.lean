@@ -183,7 +183,7 @@ theorem wellMatched_cdReduces_eqLang {α : Type*} (V : VPAlphabet α) (Eα : Alp
           toUnboundedOracle).comp (Circuit.pi checkQ)
       let fullC : Circuit unboundedOracleSignature n 1 :=
         Unbounded.binCircuit toUnboundedOracle (.and 2) rfl validC andC
-      refine ⟨fullC, fun x => ?_, ?_, ?_, ?_⟩
+      refine ⟨fullC, fun x => ?_, ?_, ?_, ?_, ?_⟩
       · funext o; rw [Subsingleton.elim o 0, single_apply, Bool.eq_iff_iff]
         simp only [fullC, Unbounded.eval_binCircuit_and, Bool.and_eq_true,
           Language.slice_eq_true_iff]
@@ -398,9 +398,18 @@ theorem wellMatched_cdReduces_eqLang {α : Type*} (V : VPAlphabet α) (Eα : Alp
             (oracleArityAtMost_mapOp _ _)
         · exact oracleArityAtMost_comp (oracleArityAtMost_oneGate_query _ _ (by omega))
             (oracleArityAtMost_mapOp _ _)
+      · refine noOracleToOraclePath_binCircuit (.and 2) rfl (noOracleToOraclePath_mapOp _) ?_
+        refine noOracleToOraclePath_comp_right (oracleFree_mapOp _)
+          (noOracleToOraclePath_pi fun idx => ?_)
+        dsimp only [checkQ]; split_ifs with hlt
+        · exact noOracleToOraclePath_comp_left (noOracleToOraclePath_oneGate_query _ _)
+            (oracleFree_mapOp _)
+        · exact noOracleToOraclePath_comp_left (noOracleToOraclePath_oneGate_query _ _)
+            (oracleFree_mapOp _)
     · refine ⟨Unbounded.constCircuit toUnboundedOracle false, fun x => ?_,
         (Unbounded.depth_constCircuit_le false).trans (by decide),
-        by rw [Unbounded.size_constCircuit]; dsimp only; omega, oracleArityAtMost_mapOp _ _⟩
+        by rw [Unbounded.size_constCircuit]; dsimp only; omega, oracleArityAtMost_mapOp _ _,
+        noOracleToOraclePath_mapOp _⟩
       funext o; rw [Subsingleton.elim o 0, single_apply, Unbounded.eval_constCircuit]
       symm; rw [Bool.eq_false_iff]; intro hmem
       rw [Language.slice_eq_true_iff, mem_encodeLang_iff] at hmem

@@ -9,8 +9,9 @@ https://creativecommons.org/licenses/by/4.0/legalcode), provided without warrant
 Modifications: mathematical statements and proofs translated and formalized in Lean 4;
 the original authors have not reviewed this adaptation (no endorsement implied). -/
 
-public import Papers.arxiv_2306_09779.KeyLemmas
+public import PaperLib.RingTheory.CoreInverse.EP
 
+import Papers.arxiv_2306_09779.KeyLemmas
 import Mathlib.Algebra.Order.Star.Rat
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NoncommRing

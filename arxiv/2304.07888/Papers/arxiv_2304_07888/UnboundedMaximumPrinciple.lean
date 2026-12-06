@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wenxiong Chen, Lingwei Ma, "Gibbons'
-   conjecture for entire solutions of master equations", arXiv:2304.07888,
+   conjecture for entire solutions of master equations", arXiv:2304.07888 (v1),
    https://arxiv.org/abs/2304.07888, DOI: https://doi.org/10.1142/s0219199724500305. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -35,22 +35,21 @@ import Mathlib.Topology.Semicontinuity.Basic
 
 This module formalizes Theorem 1.4 (`maximum_principle_unbounded_domain`) and Corollary 1.5
 (`vertSlideDiff_neg_upperHalfSpace`, `monotonicity_upperHalfSpace`) from Sections 1 and 3 of
-`arXiv:2304.07888`, proved under standard Lean axioms.
+`arXiv:2304.07888v1`, proved under standard Lean axioms.
 
 ## Main declarations
 
-* `Papers.«arxiv-2304.07888».maximum_principle_unbounded_domain`: maximum principle on arbitrary
+* `Papers.arxiv_2304_07888.maximum_principle_unbounded_domain`: maximum principle on arbitrary
   (possibly unbounded and disconnected) open sets `Ω ⊂ ℝ^n` satisfying
   `HasUniformExteriorDensity Ω cBar`.
-* `Papers.«arxiv-2304.07888».vertSlideDiff_neg_upperHalfSpace`,
-  `Papers.«arxiv-2304.07888».monotonicity_upperHalfSpace`: Corollary 1.5 establishing strict
+* `Papers.arxiv_2304_07888.vertSlideDiff_neg_upperHalfSpace`,
+  `Papers.arxiv_2304_07888.monotonicity_upperHalfSpace`: Corollary 1.5 establishing strict
   vertical monotonicity `u(x, t) < u(x + λ e_n, t)` on `ℝ^n_+ × ℝ`.
 
 ## Source correspondence
 
-* Theorem 1.4 (`\label{MPUB}`, `\eqref{MPUB1}`–`\eqref{MPUB3}`): `main.tex:544-565`, `838-938`.
-* Corollary 1.5 (`\label{Application}`, `\eqref{AP1}`–`\eqref{AP3}`): `main.tex:590-606`,
-  `943-993`.
+* Theorem 1.4 (Eq. (1.16)–Eq. (1.18)): `main.tex:544-565`, `838-938`.
+* Corollary 1.5 (Eq. (1.19), Eq. (4.9)–Eq. (4.10)): `main.tex:590-606`, `943-993`.
 
 ## Formalization notes
 

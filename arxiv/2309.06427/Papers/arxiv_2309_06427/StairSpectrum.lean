@@ -34,12 +34,12 @@ preconditioners (`tex/4_stair.tex`):
    `Papers.«arxiv-2309.06427».evenBlockVec_inv_stairRightMatrix_sub_mul_stairRightSplit`,
    `Papers.«arxiv-2309.06427».evenBlockVec_inv_blockDiagPart_mul_stairRightSplit`, and
    `Papers.«arxiv-2309.06427».oddBlockVec_inv_blockDiagPart_mul_stairRightSplit`.
-2. **Lemma 3.1 (`\label{lemma}`, first)**: characteristic-polynomial and spectrum equality
+2. **Lemma 3.1**: characteristic-polynomial and spectrum equality
    `Papers.«arxiv-2309.06427».charpoly_stairLeftIter_eq_stairRightIter`,
    `Papers.«arxiv-2309.06427».spectrum_stairLeftIter_eq_stairRightIter`, singularity
    `Papers.«arxiv-2309.06427».not_isUnit_stairRightSplit`, and `0` in the spectrum
    `Papers.«arxiv-2309.06427».zero_mem_spectrum_stairLeftIter`.
-3. **Lemma 3.2 (`\label{lemma}`, second)**: left/right splitting equations
+3. **Lemma 3.2**: left/right splitting equations
    `Papers.«arxiv-2309.06427».inv_stairLeftMatrix_sub_mul_stairLeftSplit_eq`,
    `Papers.«arxiv-2309.06427».inv_blockDiagPart_mul_stairLeftSplit_eq`,
    `Papers.«arxiv-2309.06427».inv_stairRightMatrix_sub_mul_stairRightSplit_eq`,
@@ -62,17 +62,16 @@ preconditioners (`tex/4_stair.tex`):
    `Papers.«arxiv-2309.06427».oddRightNullLinearMap`,
    `Papers.«arxiv-2309.06427».oddRightNullLinearMap_mem_ker_stairRightSplit`,
    `Papers.«arxiv-2309.06427».finrank_oddBlockVec_ker_stairRightIter_ge_of_odd`).
-5. **Theorem 3.3 (`\label{thm}`)**: unit eigenvalues of `\Phi_{add}^{-1} S` from type-2 zero
-   eigenvectors
+5. **Theorem 3.3**: unit eigenvalues of `\Phi_{add}^{-1} S` from type-2 zero eigenvectors
    (`Papers.«arxiv-2309.06427».IsEigenpair.addStairPrecondInv_mul_of_stairLeftIter_zero`,
    `Papers.«arxiv-2309.06427».IsEigenpair.addStairPrecondInv_mul_of_stairRightIter_zero`).
-6. **Theorem 3.4 (`\label{thm3.4}`)**: closed-form eigenpairs
+6. **Theorem 3.4**: closed-form eigenpairs
    `(1 - (\lambda \pm r)/2, v_e \pm r v_o)` of `\Phi_{add}^{-1} S` over any field with `2 ≠ 0`
    and specialized to `ℝ` and `ℂ`
    (`Papers.«arxiv-2309.06427».IsEigenpair.addStairPrecondInv_mul_of_sq`,
    `Papers.«arxiv-2309.06427».IsEigenpair.addStairPrecondInv_mul_real_sqrt`,
    `Papers.«arxiv-2309.06427».IsEigenpair.addStairPrecondInv_mul_complex_sqrt`).
-7. **Theorem 3.5 (`\label{thm3.5}`)**: positive definiteness of `\Psi_l + \Psi_r`,
+7. **Theorem 3.5**: positive definiteness of `\Psi_l + \Psi_r`,
    `\Phi_{add}^{-1}`, and positivity and reality of all eigenvalues of `\Phi_{add}^{-1} S`
    for symmetric positive-definite block-tridiagonal `S`
    (`Papers.«arxiv-2309.06427».posDef_block_of_posDef`,
@@ -123,12 +122,12 @@ preconditioners (`tex/4_stair.tex`):
 
 ## Source correspondence
 
-- `tex/4_stair.tex` (Lemmas 3.1–3.2, `\eqref{eq:split_1}`–
-  `\eqref{eq:rve}`, Subsection 3.1 zero-eigenvalue multiplicity analysis, Theorems 3.3, 3.4, and
+- `tex/4_stair.tex` (Section 3, Lemmas 3.1–3.2, Eqs. (16)–(31),
+  Subsection 3.1 zero-eigenvalue multiplicity analysis, Theorems 3.3, 3.4, and
   3.5; `tex/4_stair.tex:189` misprints "Lemma 4.1" for Lemma 3.1).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2309_06427
 
@@ -805,11 +804,11 @@ def evenBlockVecLinearMap : (Fin n × Fin m → K) →ₗ[K] (Fin n × Fin m →
 
 theorem evenBlockVecLinearMap_def :
     (evenBlockVecLinearMap (n := n) (m := m) (K := K)) =
-      { toFun := evenBlockVec, map_add' := evenBlockVec_add, map_smul' := evenBlockVec_smul } :=
+      { toFun := evenBlockVec, map_add' := evenBlockVec_add, map_smul' := evenBlockVec_smul } := by
   rfl
 
 @[simp, grind =] theorem evenBlockVecLinearMap_apply (v : Fin n × Fin m → K) :
-    evenBlockVecLinearMap v = evenBlockVec v := rfl
+    evenBlockVecLinearMap v = evenBlockVec v := by rfl
 
 /-- Backward recurrence solving `P_r u_o = 0` from the last 1-based odd block `n - 1`. -/
 noncomputable def oddRightNullSolveDown (S : Matrix (Fin n × Fin m) (Fin n × Fin m) K)
@@ -844,7 +843,7 @@ theorem oddRightNullSolveDown_def (S : Matrix (Fin n × Fin m) (Fin n × Fin m) 
 
 @[simp, grind =] theorem oddRightNullSolveDown_zero
     (S : Matrix (Fin n × Fin m) (Fin n × Fin m) K) (w : Fin m → K) :
-    oddRightNullSolveDown S w 0 = w := rfl
+    oddRightNullSolveDown S w 0 = w := by rfl
 
 private lemma oddRightNullSolveDown_add (S : Matrix (Fin n × Fin m) (Fin n × Fin m) K)
     (w₁ w₂ : Fin m → K) (s : ℕ) :
@@ -889,7 +888,7 @@ theorem oddRightNullLinearMap_def (S : Matrix (Fin n × Fin m) (Fin n × Fin m) 
           split_ifs <;> simp [oddRightNullSolveDown_add]
         map_smul' := fun c w ↦ blockVec_ext_iff.mpr fun i ↦ by
           simp only [RingHom.id_apply, blockVec_fromBlockVec, blockVec_smul]
-          split_ifs <;> simp [oddRightNullSolveDown_smul] } := rfl
+          split_ifs <;> simp [oddRightNullSolveDown_smul] } := by rfl
 
 @[simp, grind =] theorem oddRightNullLinearMap_apply
     (S : Matrix (Fin n × Fin m) (Fin n × Fin m) K) (w : Fin m → K) (p : Fin n × Fin m) :

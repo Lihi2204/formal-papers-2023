@@ -70,15 +70,13 @@ def initActionEvent [MeasurableSpace 𝔸] [Nonempty 𝔸] (A : ControlPolicy �
 /-- Definitional formula for `initActionEvent`. -/
 theorem initActionEvent_def [MeasurableSpace 𝔸] [Nonempty 𝔸] (A : ControlPolicy 𝓧 𝔸) (w : ℕ)
     (a : ℕ → 𝔸) :
-    initActionEvent A w a = {ω | ∀ j ∈ Finset.Icc 1 w, A.act j ω = a j} := by
-  rfl
+    initActionEvent A w a = {ω | ∀ j ∈ Finset.Icc 1 w, A.act j ω = a j} := by rfl
 
 /-- Membership characterization for `initActionEvent`. -/
 @[simp]
 theorem initActionEvent_apply [MeasurableSpace 𝔸] [Nonempty 𝔸] (A : ControlPolicy 𝓧 𝔸)
     (w : ℕ) (a : ℕ → 𝔸) (ω : PathSpace 𝓧) :
-    ω ∈ initActionEvent A w a ↔ ∀ j ∈ Finset.Icc 1 w, A.act j ω = a j := by
-  rfl
+    ω ∈ initActionEvent A w a ↔ ∀ j ∈ Finset.Icc 1 w, A.act j ω = a j := by rfl
 
 /-- `initActionEvent A w a` is measurable with respect to `preRandSigma 𝓧 w`. -/
 theorem measurableSet_initActionEvent_preRandSigma [MeasurableSpace 𝔸] [Nonempty 𝔸]
@@ -153,7 +151,7 @@ theorem Ppost_initActionEvent_wccPolicy_pos [Nonempty 𝓧] [Fintype 𝔸] [None
     [MeasurableSpace 𝔸] [DiscreteMeasurableSpace 𝔸] [Fintype Θ] [Nonempty Θ]
     (M : DensityModel lam 𝔸 Θ) (ν : ℕ) (θ : Θ) (w : ℕ) (𝒩 : Set ℕ) (a : ℕ → 𝔸) :
     0 < Ppost M ν θ (wccPolicy M w 𝒩) (initActionEvent (wccPolicy M w 𝒩) w a) := by
-  rw [Ppost_initActionEvent_wccPolicy]
+  rw [Ppost_initActionEvent_wccPolicy M]
   exact ENNReal.pow_pos (ENNReal.inv_pos.mpr (ENNReal.natCast_ne_top _)) _
 
 /-- `Ppost M ν θ (wccPolicy M w 𝒩) (initActionEvent (wccPolicy M w 𝒩) w a)` is finite. -/
@@ -161,7 +159,7 @@ theorem Ppost_initActionEvent_wccPolicy_lt_top [Nonempty 𝓧] [Fintype 𝔸] [N
     [MeasurableSpace 𝔸] [DiscreteMeasurableSpace 𝔸] [Fintype Θ] [Nonempty Θ]
     (M : DensityModel lam 𝔸 Θ) (ν : ℕ) (θ : Θ) (w : ℕ) (𝒩 : Set ℕ) (a : ℕ → 𝔸) :
     Ppost M ν θ (wccPolicy M w 𝒩) (initActionEvent (wccPolicy M w 𝒩) w a) < ⊤ :=
-  measure_lt_top _ _
+  measure_lt_top (Ppost M ν θ (wccPolicy M w 𝒩)) _
 
 end InitActionEvent
 
@@ -841,7 +839,8 @@ theorem exists_joint_wcc_asymptotic_witness :
     push_cast; field_simp [hn2]
   have h𝒩 : ∀ᶠ n in atTop,
       WindowExploreSet ((n + 2) ^ 2) (n + 2) (periodicExploreSet ((n + 2) ^ 2) (n + 2)) :=
-    Eventually.of_forall fun n ↦ periodicExploreSet_isWindowExploreSet (by nlinarith)
+    Eventually.of_forall fun n ↦
+      periodicExploreSet_isWindowExploreSet (Nat.one_le_pow 2 (n + 2) (by omega)) (by nlinarith)
   exact wcc_asymptotic_optimality hsupp hA1c hA2 hA3 hγ_top hq_top hw_top hq_o_w hw_o_log h𝒩
 
 end AsymptoticOptimality

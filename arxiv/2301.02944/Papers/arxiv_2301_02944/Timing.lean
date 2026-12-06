@@ -203,15 +203,16 @@ theorem tAssoc_le_of_le {m : ℕ} {tRep b M : ℝ} (ht : 0 ≤ tRep) {N : Fin m 
       _ ≤ (m : ℝ) * (b + M) * tRep := by
         exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hfloor_le hm_nonneg) ht
 
-/-- Exact z-score cancellation bounds on Eq. (8): when `N = weightZScore w` (`0 < l`, `0 < tRep`),
-since $\sum_i N_i = 0$ and $x - 1 < \lfloor x \rfloor \le x$, the total time satisfies
-$l (b - 1) T_{\mathrm{rep}} < T_{\mathrm{assoc}} \le l b T_{\mathrm{rep}}$. -/
-theorem tAssoc_weightZScore_bounds {l : ℕ} (hl : 0 < l) {tRep : ℝ} (ht : 0 < tRep)
-    (b : ℝ) (w : Fin l → ℝ) :
+/-- Exact z-score cancellation bounds on Eq. (8): when `N = weightZScore w` (`0 < weightStdDev w`,
+so `2 ≤ l`, and `0 < tRep`), since $\sum_i N_i = 0$ and $x - 1 < \lfloor x \rfloor \le x$, the
+total time satisfies $l (b - 1) T_{\mathrm{rep}} < T_{\mathrm{assoc}} \le l b T_{\mathrm{rep}}$. -/
+theorem tAssoc_weightZScore_bounds {l : ℕ} {tRep : ℝ} (ht : 0 < tRep)
+    (b : ℝ) (w : Fin l → ℝ) (hsd : 0 < weightStdDev w) :
     (l : ℝ) * (b - 1) * tRep < tAssoc tRep b (weightZScore w) ∧
       tAssoc tRep b (weightZScore w) ≤ (l : ℝ) * b * tRep := by
+  have hl : 0 < l := Nat.lt_of_lt_of_le (by omega) (two_le_of_weightStdDev_pos hsd)
   have hsum_id : ∑ i : Fin l, (b + weightZScore w i) = (l : ℝ) * b :=
-    sum_bias_add_weightZScore hl b w
+    sum_bias_add_weightZScore b w hsd
   have hlt : (l : ℝ) * (b - 1) < ∑ i : Fin l, (⌊b + weightZScore w i⌋ : ℝ) := by
     have h1 : (l : ℝ) * (b - 1) = ∑ i : Fin l, (b + weightZScore w i - 1) := by
       rw [Finset.sum_sub_distrib, hsum_id, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
@@ -247,8 +248,9 @@ $\max(N_i \mid |P|) = \frac{2}{|P|} \cdot \frac{T_2}{T_{\mathrm{rep}}} - \frac{|
 noncomputable def capacityMaxNPaper (t2 tRep p : ℝ) : ℝ :=
   (2 / p) * (t2 / tRep) - p / 2
 
-/-- Exact equivalence solving `main.tex:371` (`B - Sb = (p / 2) * M`) for `M` (`p ≠ 0`). -/
-theorem solve_L371_iff {t2 tRep p Sb M : ℝ} (hp : p ≠ 0) :
+/-- Exact equivalence solving `main.tex:371` (`B - Sb = (p / 2) * M`) for `M` (`p ≠ 0`,
+`tRep ≠ 0`). -/
+theorem solve_L371_iff {t2 tRep p Sb M : ℝ} (hp : p ≠ 0) (ht : tRep ≠ 0) :
     t2 / tRep - Sb = (p / 2) * M ↔ M = capacityMaxNTrueGeneral t2 tRep p Sb := by
   unfold capacityMaxNTrueGeneral
   constructor
@@ -258,38 +260,39 @@ theorem solve_L371_iff {t2 tRep p Sb M : ℝ} (hp : p ≠ 0) :
       _ = (2 / p) * (t2 / tRep - Sb) := by rw [← h]
   · intro h
     rw [h]
-    field_simp [hp]
+    field_simp [hp, ht]
 
 /-- Worst-case (`Sb = p / 2`) specialization of `solve_L371_iff`: the exact solution is
 `capacityMaxNTrue t2 tRep p = (2 / p) * (t2 / tRep) - 1`, NOT `(2 / p) * (t2 / tRep) - p / 2`. -/
-theorem solve_L371_worstCase_iff {t2 tRep p M : ℝ} (hp : p ≠ 0) :
+theorem solve_L371_worstCase_iff {t2 tRep p M : ℝ} (hp : p ≠ 0) (ht : tRep ≠ 0) :
     t2 / tRep - p / 2 = (p / 2) * M ↔ M = capacityMaxNTrue t2 tRep p := by
-  rw [solve_L371_iff hp]
+  rw [solve_L371_iff hp ht]
   have hEq : capacityMaxNTrueGeneral t2 tRep p (p / 2) = capacityMaxNTrue t2 tRep p := by
     unfold capacityMaxNTrueGeneral capacityMaxNTrue
-    field_simp [hp]
+    field_simp [hp, ht]
   rw [hEq]
 
 /-- Formal disproof of the algebraic step from `main.tex:371` to `main.tex:375`:
-the paper's `capacityMaxNPaperGeneral` agrees with the true solution `capacityMaxNTrueGeneral`
-iff `Sb = 0 ∨ p = 2`. -/
-theorem paper_L375_eq_true_iff {t2 tRep p Sb : ℝ} (hp : p ≠ 0) :
+for `p ≠ 0` and `tRep ≠ 0`, the paper's `capacityMaxNPaperGeneral` agrees with the true solution
+`capacityMaxNTrueGeneral` iff `Sb = 0 ∨ p = 2`. -/
+theorem paper_L375_eq_true_iff {t2 tRep p Sb : ℝ} (hp : p ≠ 0) (ht : tRep ≠ 0) :
     capacityMaxNPaperGeneral t2 tRep p Sb = capacityMaxNTrueGeneral t2 tRep p Sb ↔
       Sb = 0 ∨ p = 2 := by
   unfold capacityMaxNPaperGeneral capacityMaxNTrueGeneral
   have hdiff :
       ((2 / p) * (t2 / tRep) - Sb) - (2 / p) * (t2 / tRep - Sb) = Sb * (2 - p) / p := by
-    field_simp [hp]
+    field_simp [hp, ht]
     ring
   rw [← sub_eq_zero, hdiff, div_eq_zero_iff]
   simp only [hp, or_false, mul_eq_zero, sub_eq_zero, eq_comm (a := (2 : ℝ))]
 
 /-- Formal disproof of `main.tex:385` as a solution of `main.tex:371`: for every `p > 0` with
-`p ≠ 2`, substituting `capacityMaxNPaper` into `main.tex:371` fails. -/
-theorem paper_L385_not_solution_of_L371 {t2 tRep p : ℝ} (hp : 0 < p) (hp2 : p ≠ 2) :
+`p ≠ 2` and `tRep > 0`, substituting `capacityMaxNPaper` into `main.tex:371` fails. -/
+theorem paper_L385_not_solution_of_L371 {t2 tRep p : ℝ} (hp : 0 < p) (hp2 : p ≠ 2)
+    (ht : 0 < tRep) :
     t2 / tRep - p / 2 ≠ (p / 2) * capacityMaxNPaper t2 tRep p := by
   intro h
-  have hsol := (solve_L371_worstCase_iff hp.ne').mp h
+  have hsol := (solve_L371_worstCase_iff hp.ne' ht.ne').mp h
   have hne : capacityMaxNPaper t2 tRep p ≠ capacityMaxNTrue t2 tRep p := by
     have hdiff : capacityMaxNPaper t2 tRep p - capacityMaxNTrue t2 tRep p = (2 - p) / 2 := by
       unfold capacityMaxNPaper capacityMaxNTrue

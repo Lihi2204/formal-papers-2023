@@ -33,9 +33,8 @@ FOM–ROM consistency from Coale and Anistratov (`arXiv:2308.15375v1`, Sections 
 ## Source correspondence
 
 - `jmc-dya-nbte-podpg-Arxiv.tex` (`arXiv:2308.15375v1`):
-  - Section 7 (`\label{sec:loqd_disc}`, lines 1091–1160) and Section 8 (`\label{sec:rom}`,
-    lines 1167–1383): non-vacuity instantiation of `\label{podpg-nbte}`–`\label{eb-grey}`, and
-    `\label{alg:offline_alg}`.
+  - Section 7 (lines 1091–1160) and Section 8 (lines 1167–1383): non-vacuity instantiation of
+    Eqs. (97)–(104), and Algorithm 3.
 
 ## Source notes
 
@@ -156,8 +155,7 @@ theorem exists_nontrivial_coupled_scb_fv_rom_witness :
     rw [discreteQuadSumOp_apply, Fin.sum_univ_four]
     simp [Ibar, w, c₀]; field_simp [hpi.ne']; ring
   let off := computeOfflineRom (G := 2) w mesh.area Ω nΓPlus nΓMinus dt_snap A φ_hist 0
-  have hrank_le : off.rank ≤ 2 :=
-    (minimalPodRank_le_rank _ _).trans (min_le_right _ _)
+  have hrank_le : off.rank ≤ 2 := off.rank_le.trans (min_le_right _ _)
   obtain ⟨hthin, hU_orth, _, hΦ_eq, _, _, _⟩ :=
     computeOfflineRom_spec (G := 2) hw_pos hw_mesh.area_pos Ω nΓPlus nΓMinus dt_snap A φ_hist 0
   have hsvd := ((Matrix.CompactSVD.isOrderedThinSVD_iff off.svd

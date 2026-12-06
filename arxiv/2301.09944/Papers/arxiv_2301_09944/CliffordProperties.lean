@@ -12,6 +12,7 @@ module
 -/
 
 public import Papers.arxiv_2301_09944.Preliminaries
+public import PaperLib.GroupTheory.InverseSemigroup.CongruencePair
 
 /-!
 # Properties of Pentagon Solutions on Clifford Semigroups
@@ -20,14 +21,17 @@ This module formalizes Section 2 of `arXiv:2301.09944v1` (Mazzotta, Pérez-Calab
 Stefanelli, *Set-theoretical solutions of the pentagon equation on Clifford semigroups*, lines
 303–460):
 
-1. **General inverse-semigroup pentagon identities (Proposition 4,
-   )**: bundled identity `prop_properties_theta` on arbitrary inverse
-   semigroups, uniting $\theta_a(a^*) = (\theta_{a a^*}(a))^*$,
+1. **General inverse-semigroup pentagon identities (Proposition 4)**: bundled identity
+   `prop_properties_theta` on arbitrary inverse semigroups, using
+   `PaperLib.PentagonEquation.theta_star_self`, `PaperLib.PentagonEquation.theta_star_mul_self_eq`,
+   `PaperLib.PentagonEquation.theta_star_mul_self_mem_idempotents`, and
+   `PaperLib.PentagonEquation.theta_mul_star_self_eq_comp` to unite
+   $\theta_a(a^*) = (\theta_{a a^*}(a))^*$,
    $\theta_a(a^* a) = \theta_a(a^*) (\theta_a(a^*))^* \in E(S)$, and
    $\theta_{a a^*} = \theta_{\theta_{a^*}(a a^*)} \circ \theta_{a^*}$.
 2. **Kernel of a solution (Definition 5)**: `cliffordKernel`, consisting of all $a \in S$ such that
    $\theta_e(a) \in E(S)$ whenever $e \in E(S)$ and $e \le a$.
-3. **Idempotent preservation and inverse laws (Lemma 6, , and Corollary 7)**:
+3. **Idempotent preservation and inverse laws (Lemma 6 and Corollary 7)**:
    $\theta_a(e) \in E(S)$ for $a \le e$, $\theta_{e a}(k) \in E(S)$ for $k \in K$ with
    $e \le a, k$, and for $a \le b$ the semigroup inverse $(\theta_a(b))^* = \theta_{a b}(b^*)$,
    so $\theta_a(b) \in G_{\theta_a(b b^*)}$.
@@ -38,6 +42,8 @@ Stefanelli, *Set-theoretical solutions of the pentagon equation on Clifford semi
 
 ## Main declarations
 
+- `isCongruencePair_top_iff`, `conOfPair_rel`, `isGroupCongruence_conOfPair_iff`: preserved
+  congruence-pair bridges to `PaperLib.InverseSemigroup`.
 - `prop_properties_theta`: Proposition 4.
 - `cliffordKernel`, `mem_cliffordKernel_iff`: Definition 5.
 - `theta_mem_idempotents_of_cliffordLE`, `theta_idempotent_mul_mem_idempotents`: Lemma 6.
@@ -54,9 +60,12 @@ Stefanelli, *Set-theoretical solutions of the pentagon equation on Clifford semi
 ## Source correspondence
 
 References `main.tex` (`arXiv:2301.09944v1`, Section 2):
-- Proposition 4 (, lines 308–332): `prop_properties_theta`.
+- Proposition 4 (lines 308–332): `prop_properties_theta`,
+  `PaperLib.PentagonEquation.theta_star_self`, `PaperLib.PentagonEquation.theta_star_mul_self_eq`,
+  `PaperLib.PentagonEquation.theta_star_mul_self_mem_idempotents`,
+  `PaperLib.PentagonEquation.theta_mul_star_self_eq_comp`.
 - Definition 5 (lines 338–344): `cliffordKernel`.
-- Lemma 6 (, lines 350–376): `theta_mem_idempotents_of_cliffordLE`,
+- Lemma 6 (lines 350–376): `theta_mem_idempotents_of_cliffordLE`,
   `theta_idempotent_mul_mem_idempotents`.
 - Corollary 7 (lines 380–392): `isSemigroupInverse_theta_of_cliffordLE`,
   `star_theta_eq_of_cliffordLE`, `theta_mul_star_eq_of_cliffordLE`, `greenH_theta_of_cliffordLE`.
@@ -68,401 +77,70 @@ References `main.tex` (`arXiv:2301.09944v1`, Section 2):
 
 In `main.tex` (`arXiv:2301.09944v1`, Theorem 8 proof, lines
 403–430), the intermediate claim at line 411 that $\theta_e(a^{-1}) \in E(S)$ (and similarly
-$\theta_{e a^{-1} k}(a) \in E(S)$ at lines 428–429) cites Lemma 6(1) from $e \le a^{-1}$ rather
-than the required $a^{-1} \le e$, and fails in general (see
+$\theta_{e a^{-1} k}(a) \in E(S)$ at lines 428–429) cites Lemma 6(1) from $e \le a^{-1}$; however,
+Lemma 6(1) applies to $\theta_x(f)$ with $f \in E(S)$ and $x \le f$, rather than $\theta_f(x)$ with
+$f \le x$, and the claimed $\theta_e(a^{-1}) \in E(S)$ fails in general (see
 `clifford_idTheta_star_not_mem_idempotents` on
 `Semigroup.GroupAsInverseSemigroup (Multiplicative (ZMod 2))` with `idTheta`). The theorem
 statement itself remains true unconditionally, proved here via `conj_mem_cliffordKernel`.
 -/
 
-@[expose] public section
-
-namespace InverseSemigroup
-
-section CongruencePairs
-
-variable {S : Type*} [InverseSemigroup S]
-
-/-- A subset `K ⊆ S` of an inverse semigroup is a *normal subsemigroup* if it is a full,
-self-conjugate inverse subsemigroup. -/
-def IsNormalSubsemigroup (K : Set S) : Prop :=
-  IsInverseSubsemigroup K ∧ idempotents S ⊆ K ∧ ∀ a : S, ∀ ⦃k : S⦄, k ∈ K → star a * k * a ∈ K
-
-lemma IsNormalSubsemigroup.conj_star_mem {K : Set S} (hK : IsNormalSubsemigroup K)
-    (a : S) {k : S} (hk : k ∈ K) : a * k * star a ∈ K := by
-  simpa only [star_star] using hK.2.2 (star a) hk
-
-/-- A bundled normal subsemigroup of an inverse semigroup `S`. -/
-@[ext] structure NormalSubsemigroup (S : Type*) [InverseSemigroup S] where
-  /-- The underlying subset of `S`. -/
-  carrier : Set S
-  /-- Closure under multiplication. -/
-  mul_mem' : ∀ ⦃a b : S⦄, a ∈ carrier → b ∈ carrier → a * b ∈ carrier
-  /-- Closure under involution `star`. -/
-  star_mem' : ∀ ⦃a : S⦄, a ∈ carrier → star a ∈ carrier
-  /-- Containment of all idempotents. -/
-  idempotents_subset' : idempotents S ⊆ carrier
-  /-- Closure under conjugation $k \mapsto a^* k a$. -/
-  conj_mem' : ∀ a : S, ∀ ⦃k : S⦄, k ∈ carrier → star a * k * a ∈ carrier
-
-instance : SetLike (NormalSubsemigroup S) S where
-  coe K := K.carrier
-  coe_injective K₁ K₂ h := by cases K₁; cases K₂; cases h; rfl
-
-/-- Construct a bundled `NormalSubsemigroup` from a subset satisfying `IsNormalSubsemigroup`. -/
-def NormalSubsemigroup.ofSet {K : Set S} (hK : IsNormalSubsemigroup K) : NormalSubsemigroup S where
-  carrier := K
-  mul_mem' := hK.1.1
-  star_mem' := hK.1.2
-  idempotents_subset' := hK.2.1
-  conj_mem' := hK.2.2
-
-@[simp, grind =]
-lemma NormalSubsemigroup.coe_ofSet {K : Set S} (hK : IsNormalSubsemigroup K) :
-    (NormalSubsemigroup.ofSet hK : Set S) = K := rfl
-
-lemma NormalSubsemigroup.isNormalSubsemigroup (K : NormalSubsemigroup S) :
-    IsNormalSubsemigroup (K : Set S) :=
-  ⟨⟨K.mul_mem', K.star_mem'⟩, K.idempotents_subset', K.conj_mem'⟩
-
-/-- Commutative semigroup structure on `Semigroup.IdempotentPoset S` given by multiplication in `S`
-(equivalently, binary meet `⊓`). -/
-instance instCommSemigroupIdempotentPoset : CommSemigroup (Semigroup.IdempotentPoset S) where
-  mul e f := e ⊓ f
-  mul_assoc e f g := Semigroup.IdempotentPoset.ext (mul_assoc e.val f.val g.val)
-  mul_comm e f := Semigroup.IdempotentPoset.ext (comm_of_idempotent e.isIdempotent f.isIdempotent)
-
-lemma conj_idempotent_mem_idempotents (a : S) {e : S} (he : e ∈ idempotents S) :
-    star a * e * a ∈ idempotents S := by
-  rw [mem_idempotents_iff]
-  have haa : a * star a ∈ idempotents S := mul_star_self_mem_idempotents a
-  calc
-    (star a * e * a) * (star a * e * a)
-        = star a * (e * ((a * star a) * e)) * a := by simp only [mul_assoc]
-    _ = star a * (e * (e * (a * star a))) * a := by rw [comm_of_idempotent haa he]
-    _ = star a * ((e * e) * (a * star a)) * a := by simp only [mul_assoc]
-    _ = star a * (e * (a * star a)) * a := by rw [mem_idempotents_iff.mp he]
-    _ = star a * ((a * star a) * e) * a := by rw [comm_of_idempotent he haa]
-    _ = (star a * a * star a) * e * a := by simp only [mul_assoc]
-    _ = star a * e * a := by rw [star_mul_self_mul_star a]
-
-/-- A pair `(K, τ)` consisting of a subset `K ⊆ S` and a congruence `τ` on `IdempotentPoset S`
-is a *congruence pair* (Petrich–Howie) if `K` is a normal subsemigroup, `τ` is normal, and
-`(K, τ)` satisfies the two compatibility conditions. -/
-def IsCongruencePair (K : Set S) (τ : Con (Semigroup.IdempotentPoset S)) : Prop :=
-  IsNormalSubsemigroup K ∧
-    (∀ a : S, ∀ e f : Semigroup.IdempotentPoset S, τ e f →
-      τ ⟨star a * e.val * a, conj_idempotent_mem_idempotents a e.isIdempotent⟩
-        ⟨star a * f.val * a, conj_idempotent_mem_idempotents a f.isIdempotent⟩) ∧
-    (∀ a : S, ∀ e : Semigroup.IdempotentPoset S, a * e.val ∈ K →
-      τ e ⟨star a * a, star_mul_self_mem_idempotents a⟩ → a ∈ K) ∧
-    (∀ ⦃k : S⦄, k ∈ K →
-      τ ⟨k * star k, mul_star_self_mem_idempotents k⟩
-        ⟨star k * k, star_mul_self_mem_idempotents k⟩)
-
-theorem isCongruencePair_top_iff {K : Set S} :
-    IsCongruencePair K (⊤ : Con (Semigroup.IdempotentPoset S)) ↔
-      IsNormalSubsemigroup K ∧
-        ∀ a e : S, e ∈ idempotents S → a * e ∈ K → a ∈ K := by
-  constructor
-  · rintro ⟨hK, -, hcompat, -⟩
-    exact ⟨hK, fun a e he hae ↦ hcompat a ⟨e, he⟩ hae trivial⟩
-  · rintro ⟨hK, h⟩
-    exact ⟨hK, fun _ _ _ _ ↦ trivial, fun a e hae _ ↦ h a e.val e.isIdempotent hae,
-      fun _ _ ↦ trivial⟩
-
-/-- A bundled congruence pair `(ker, trace)` on an inverse semigroup `S`. -/
-structure CongruencePair (S : Type*) [InverseSemigroup S] where
-  /-- The kernel normal subsemigroup. -/
-  ker : NormalSubsemigroup S
-  /-- The trace congruence on the idempotent semilattice. -/
-  trace : Con (Semigroup.IdempotentPoset S)
-  /-- Normality of the trace congruence under conjugation. -/
-  trace_normal' : ∀ a : S, ∀ e f : Semigroup.IdempotentPoset S, trace e f →
-    trace ⟨star a * e.val * a, conj_idempotent_mem_idempotents a e.isIdempotent⟩
-      ⟨star a * f.val * a, conj_idempotent_mem_idempotents a f.isIdempotent⟩
-  /-- First compatibility axiom. -/
-  compat_ker' : ∀ a : S, ∀ e : Semigroup.IdempotentPoset S, a * e.val ∈ (ker : Set S) →
-    trace e ⟨star a * a, star_mul_self_mem_idempotents a⟩ → a ∈ (ker : Set S)
-  /-- Second compatibility axiom. -/
-  compat_trace' : ∀ ⦃k : S⦄, k ∈ (ker : Set S) →
-    trace ⟨k * star k, mul_star_self_mem_idempotents k⟩
-      ⟨star k * k, star_mul_self_mem_idempotents k⟩
-
-/-- Construct a `CongruencePair` with universal trace `⊤`. -/
-def CongruencePair.ofTopTrace (K : NormalSubsemigroup S)
-    (h : ∀ a e : S, e ∈ idempotents S → a * e ∈ (K : Set S) → a ∈ (K : Set S)) :
-    CongruencePair S where
-  ker := K
-  trace := ⊤
-  trace_normal' _ _ _ _ := trivial
-  compat_ker' a e hae _ := h a e.val e.isIdempotent hae
-  compat_trace' _ _ := trivial
-
-lemma conOfPair_trans (P : CongruencePair S) {a b c : S}
-    (hab_tr : P.trace ⟨star a * a, star_mul_self_mem_idempotents a⟩
-      ⟨star b * b, star_mul_self_mem_idempotents b⟩)
-    (hab_ker : a * star b ∈ (P.ker : Set S))
-    (hbc_ker : b * star c ∈ (P.ker : Set S)) :
-    a * star c ∈ (P.ker : Set S) := by
-  let x : S := a * star c
-  let e : Semigroup.IdempotentPoset S :=
-    ⟨star (star c) * (star b * b) * star c,
-      conj_idempotent_mem_idempotents (star c) (star_mul_self_mem_idempotents b)⟩
-  have hxe : x * e.val = (a * star b) * (b * star c) := by
-    have hcomm := comm_of_idempotent (star_mul_self_mem_idempotents c)
-      (star_mul_self_mem_idempotents b)
-    calc
-      x * e.val = a * ((star c * c) * (star b * b)) * star c := by
-            simp only [x, e, star_star, mul_assoc]
-      _ = a * ((star b * b) * (star c * c)) * star c := by rw [hcomm]
-      _ = a * (star b * b) * (star c * c * star c) := by simp only [mul_assoc]
-      _ = (a * star b) * (b * star c) := by
-            rw [star_mul_self_mul_star c]; simp only [mul_assoc]
-  have hmem : x * e.val ∈ (P.ker : Set S) := hxe ▸ P.ker.mul_mem' hab_ker hbc_ker
-  have htr_conj := P.trace_normal' (star c) _ _ (P.trace.symm hab_tr)
-  have hxx : (⟨star (star c) * (star a * a) * star c,
-      conj_idempotent_mem_idempotents (star c) (star_mul_self_mem_idempotents a)⟩ :
-      Semigroup.IdempotentPoset S) =
-      ⟨star x * x, star_mul_self_mem_idempotents x⟩ := by
-    apply Semigroup.IdempotentPoset.ext
-    simp only [x, star_mul, star_star, mul_assoc]
-  rw [hxx] at htr_conj
-  exact P.compat_ker' x e hmem htr_conj
-
-lemma conOfPair_mul_right (P : CongruencePair S) {a b : S} (c : S)
-    (hab_tr : P.trace ⟨star a * a, star_mul_self_mem_idempotents a⟩
-      ⟨star b * b, star_mul_self_mem_idempotents b⟩)
-    (hab_ker : a * star b ∈ (P.ker : Set S)) :
-    P.trace ⟨star (a * c) * (a * c), star_mul_self_mem_idempotents (a * c)⟩
-      ⟨star (b * c) * (b * c), star_mul_self_mem_idempotents (b * c)⟩ ∧
-      (a * c) * star (b * c) ∈ (P.ker : Set S) := by
-  refine ⟨?_, ?_⟩
-  · have htr := P.trace_normal' c _ _ hab_tr
-    have ha : (⟨star c * (star a * a) * c,
-        conj_idempotent_mem_idempotents c (star_mul_self_mem_idempotents a)⟩ :
-        Semigroup.IdempotentPoset S) =
-        ⟨star (a * c) * (a * c), star_mul_self_mem_idempotents (a * c)⟩ := by
-      apply Semigroup.IdempotentPoset.ext; simp only [star_mul, mul_assoc]
-    have hb : (⟨star c * (star b * b) * c,
-        conj_idempotent_mem_idempotents c (star_mul_self_mem_idempotents b)⟩ :
-        Semigroup.IdempotentPoset S) =
-        ⟨star (b * c) * (b * c), star_mul_self_mem_idempotents (b * c)⟩ := by
-      apply Semigroup.IdempotentPoset.ext; simp only [star_mul, mul_assoc]
-    rwa [ha, hb] at htr
-  · have hidem : a * (c * star c) * star a ∈ idempotents S := by
-      simpa only [star_star] using
-        conj_idempotent_mem_idempotents (star a) (mul_star_self_mem_idempotents c)
-    have heq : (a * c) * star (b * c) = (a * (c * star c) * star a) * (a * star b) := by
-      have hcomm := comm_of_idempotent (mul_star_self_mem_idempotents c)
-        (star_mul_self_mem_idempotents a)
-      calc
-        (a * c) * star (b * c) = (a * star a * a) * (c * star c) * star b := by
-              rw [mul_star_mul_self a]; simp only [star_mul, mul_assoc]
-        _ = a * ((star a * a) * (c * star c)) * star b := by simp only [mul_assoc]
-        _ = a * ((c * star c) * (star a * a)) * star b := by rw [← hcomm]
-        _ = (a * (c * star c) * star a) * (a * star b) := by simp only [mul_assoc]
-    rw [heq]
-    exact P.ker.mul_mem' (P.ker.idempotents_subset' hidem) hab_ker
-
-lemma conj_star_idempotent_mem_idempotents (a : S) {e : S} (he : e ∈ idempotents S) :
-    a * e * star a ∈ idempotents S := by
-  simpa only [star_star] using conj_idempotent_mem_idempotents (star a) he
-
-lemma conOfPair_mul_left (P : CongruencePair S) (c : S) {a b : S}
-    (hab_tr : P.trace ⟨star a * a, star_mul_self_mem_idempotents a⟩
-      ⟨star b * b, star_mul_self_mem_idempotents b⟩)
-    (hab_ker : a * star b ∈ (P.ker : Set S)) :
-    P.trace ⟨star (c * a) * (c * a), star_mul_self_mem_idempotents (c * a)⟩
-      ⟨star (c * b) * (c * b), star_mul_self_mem_idempotents (c * b)⟩ ∧
-      (c * a) * star (c * b) ∈ (P.ker : Set S) := by
-  refine ⟨?_, ?_⟩
-  · let e : Semigroup.IdempotentPoset S := ⟨star c * c, star_mul_self_mem_idempotents c⟩
-    let ea : Semigroup.IdempotentPoset S :=
-      ⟨star a * e.val * a, conj_idempotent_mem_idempotents a e.isIdempotent⟩
-    let eb : Semigroup.IdempotentPoset S :=
-      ⟨star b * e.val * b, conj_idempotent_mem_idempotents b e.isIdempotent⟩
-    let abb : Semigroup.IdempotentPoset S :=
-      ⟨a * (star b * b) * star a,
-        conj_star_idempotent_mem_idempotents a (star_mul_self_mem_idempotents b)⟩
-    let bb : Semigroup.IdempotentPoset S := ⟨b * star b, mul_star_self_mem_idempotents b⟩
-    let bea : Semigroup.IdempotentPoset S :=
-      ⟨b * ea.val * star b, conj_star_idempotent_mem_idempotents b ea.isIdempotent⟩
-    have hea_eq : (⟨star (c * a) * (c * a), star_mul_self_mem_idempotents (c * a)⟩ :
-        Semigroup.IdempotentPoset S) = ea := by
-      apply Semigroup.IdempotentPoset.ext; simp only [ea, e, star_mul, mul_assoc]
-    have heb_eq : (⟨star (c * b) * (c * b), star_mul_self_mem_idempotents (c * b)⟩ :
-        Semigroup.IdempotentPoset S) = eb := by
-      apply Semigroup.IdempotentPoset.ext; simp only [eb, e, star_mul, mul_assoc]
-    rw [hea_eq, heb_eq]
-    have hA : P.trace abb bb := by
-      have hk := P.compat_trace' hab_ker
-      have hk1 : (⟨(a * star b) * star (a * star b),
-          mul_star_self_mem_idempotents (a * star b)⟩ : Semigroup.IdempotentPoset S) = abb := by
-        apply Semigroup.IdempotentPoset.ext; simp only [abb, star_mul, star_star, mul_assoc]
-      have hk2 : (⟨star (a * star b) * (a * star b),
-          star_mul_self_mem_idempotents (a * star b)⟩ : Semigroup.IdempotentPoset S) =
-          ⟨star (star b) * (star a * a) * star b,
-            conj_idempotent_mem_idempotents (star b) (star_mul_self_mem_idempotents a)⟩ := by
-        apply Semigroup.IdempotentPoset.ext; simp only [star_mul, star_star, mul_assoc]
-      rw [hk1, hk2] at hk
-      have hnb := P.trace_normal' (star b) _ _ hab_tr
-      have hbb : (⟨star (star b) * (star b * b) * star b,
-          conj_idempotent_mem_idempotents (star b) (star_mul_self_mem_idempotents b)⟩ :
-          Semigroup.IdempotentPoset S) = bb := by
-        apply Semigroup.IdempotentPoset.ext
-        calc
-          star (star b) * (star b * b) * star b = (b * star b * b) * star b := by
-                simp only [star_star, mul_assoc]
-          _ = b * star b := by rw [mul_star_mul_self b]
-      rw [hbb] at hnb
-      exact P.trace.trans hk hnb
-    have hB := P.trace.mul (P.trace.refl e) hA
-    have hk₁_mem : e.val * (a * star b) ∈ (P.ker : Set S) :=
-      P.ker.mul_mem' (P.ker.idempotents_subset' e.isIdempotent) hab_ker
-    have hk₁ := P.compat_trace' hk₁_mem
-    have hk₁_l : (⟨(e.val * (a * star b)) * star (e.val * (a * star b)),
-        mul_star_self_mem_idempotents _⟩ : Semigroup.IdempotentPoset S) = e * abb := by
-      apply Semigroup.IdempotentPoset.ext
-      change (e.val * (a * star b)) * star (e.val * (a * star b)) = e.val * abb.val
-      calc
-        (e.val * (a * star b)) * star (e.val * (a * star b))
-            = e.val * (abb.val * e.val) := by
-              rw [star_mul, star_mul, star_star, star_eq_self_of_mem_idempotents e.isIdempotent]
-              simp only [abb, mul_assoc]
-        _ = (e.val * e.val) * abb.val := by
-              rw [comm_of_idempotent abb.isIdempotent e.isIdempotent]; simp only [mul_assoc]
-        _ = e.val * abb.val := by rw [mem_idempotents_iff.mp e.isIdempotent]
-    have hk₁_r : (⟨star (e.val * (a * star b)) * (e.val * (a * star b)),
-        star_mul_self_mem_idempotents _⟩ : Semigroup.IdempotentPoset S) = bea := by
-      apply Semigroup.IdempotentPoset.ext
-      change star (e.val * (a * star b)) * (e.val * (a * star b)) = b * ea.val * star b
-      rw [star_mul, star_mul, star_star, star_eq_self_of_mem_idempotents e.isIdempotent]
-      calc
-        b * star a * e.val * (e.val * (a * star b))
-            = b * star a * (e.val * e.val) * a * star b := by simp only [mul_assoc]
-        _ = b * ea.val * star b := by
-              rw [mem_idempotents_iff.mp e.isIdempotent]; simp only [ea, mul_assoc]
-    rw [hk₁_l, hk₁_r] at hk₁
-    have hC := P.trace.trans (P.trace.symm hk₁) hB
-    have hD := P.trace_normal' b _ _ hC
-    have hD_l : (⟨star b * bea.val * b,
-        conj_idempotent_mem_idempotents b bea.isIdempotent⟩ :
-        Semigroup.IdempotentPoset S) =
-        ea * ⟨star b * b, star_mul_self_mem_idempotents b⟩ := by
-      apply Semigroup.IdempotentPoset.ext
-      change star b * (b * ea.val * star b) * b = ea.val * (star b * b)
-      have hcomm := comm_of_idempotent (star_mul_self_mem_idempotents b) ea.isIdempotent
-      calc
-        star b * (b * ea.val * star b) * b
-            = ((star b * b) * ea.val) * (star b * b) := by simp only [mul_assoc]
-        _ = ea.val * ((star b * b) * (star b * b)) := by rw [hcomm]; simp only [mul_assoc]
-        _ = ea.val * (star b * b) := by
-              rw [mem_idempotents_iff.mp (star_mul_self_mem_idempotents b)]
-    have hD_r : (⟨star b * (e * bb).val * b,
-        conj_idempotent_mem_idempotents b (e * bb).isIdempotent⟩ :
-        Semigroup.IdempotentPoset S) = eb := by
-      apply Semigroup.IdempotentPoset.ext
-      change star b * (e.val * (b * star b)) * b = star b * e.val * b
-      calc
-        star b * (e.val * (b * star b)) * b
-            = star b * e.val * (b * star b * b) := by simp only [mul_assoc]
-        _ = star b * e.val * b := by rw [mul_star_mul_self b]
-    rw [hD_l, hD_r] at hD
-    have hE := P.trace.mul (P.trace.refl ea) hab_tr
-    have hE_l : ea * ⟨star a * a, star_mul_self_mem_idempotents a⟩ = ea := by
-      apply Semigroup.IdempotentPoset.ext
-      change ea.val * (star a * a) = ea.val
-      calc
-        (star a * e.val * a) * (star a * a)
-            = star a * e.val * (a * star a * a) := by simp only [mul_assoc]
-        _ = star a * e.val * a := by rw [mul_star_mul_self a]
-    rw [hE_l] at hE
-    exact P.trace.trans hE hD
-  · have heq : (c * a) * star (c * b) = c * (a * star b) * star c := by
-      simp only [star_mul, mul_assoc]
-    rw [heq]
-    exact P.ker.isNormalSubsemigroup.conj_star_mem c hab_ker
-
-/-- The multiplicative congruence on `S` induced by a congruence pair `P`. -/
-def conOfPair (P : CongruencePair S) : Con S where
-  r a b :=
-    P.trace ⟨star a * a, star_mul_self_mem_idempotents a⟩
-      ⟨star b * b, star_mul_self_mem_idempotents b⟩ ∧
-      a * star b ∈ (P.ker : Set S)
-  iseqv :=
-    { refl := fun a ↦ ⟨P.trace.refl _, P.ker.idempotents_subset' (mul_star_self_mem_idempotents a)⟩
-      symm := fun {a b} h ↦
-        ⟨P.trace.symm h.1, by
-          have hs : star (a * star b) ∈ (P.ker : Set S) := P.ker.star_mem' h.2
-          simpa only [star_mul, star_star] using hs⟩
-      trans := fun {_ _ _} hab hbc ↦
-        ⟨P.trace.trans hab.1 hbc.1, conOfPair_trans P hab.1 hab.2 hbc.2⟩ }
-  mul' := fun {a₁ a₂ b₁ b₂} h₁ h₂ ↦ by
-    have hr := conOfPair_mul_right P b₁ h₁.1 h₁.2
-    have hl := conOfPair_mul_left P a₂ h₂.1 h₂.2
-    exact ⟨P.trace.trans hr.1 hl.1, conOfPair_trans P hr.1 hr.2 hl.2⟩
-
-theorem conOfPair_rel (P : CongruencePair S) {a b : S} :
-    conOfPair P a b ↔
-      P.trace ⟨star a * a, star_mul_self_mem_idempotents a⟩
-        ⟨star b * b, star_mul_self_mem_idempotents b⟩ ∧
-        a * star b ∈ (P.ker : Set S) := Iff.rfl
-
-theorem isGroupCongruence_conOfPair_iff [Nonempty S] (P : CongruencePair S) :
-    (conOfPair P).IsGroupCongruence ↔ P.trace = ⊤ := by
-  rw [isGroupCongruence_iff_forall_idempotent_rel]
-  constructor
-  · intro h
-    ext e f
-    have hef := h e.val e.isIdempotent f.val f.isIdempotent
-    have htr := ((conOfPair_rel P).mp hef).1
-    have he_eq : (⟨star e.val * e.val, star_mul_self_mem_idempotents e.val⟩ :
-        Semigroup.IdempotentPoset S) = e := by
-      apply Semigroup.IdempotentPoset.ext
-      change star e.val * e.val = e.val
-      rw [star_eq_self_of_mem_idempotents e.isIdempotent, mem_idempotents_iff.mp e.isIdempotent]
-    have hf_eq : (⟨star f.val * f.val, star_mul_self_mem_idempotents f.val⟩ :
-        Semigroup.IdempotentPoset S) = f := by
-      apply Semigroup.IdempotentPoset.ext
-      change star f.val * f.val = f.val
-      rw [star_eq_self_of_mem_idempotents f.isIdempotent, mem_idempotents_iff.mp f.isIdempotent]
-    rw [he_eq, hf_eq] at htr
-    exact ⟨fun _ ↦ trivial, fun _ ↦ htr⟩
-  · intro htop e he f hf
-    refine (conOfPair_rel P).mpr ⟨by rw [htop]; trivial, ?_⟩
-    rw [star_eq_self_of_mem_idempotents hf]
-    exact P.ker.idempotents_subset' (mul_mem_idempotents he hf)
-
-end CongruencePairs
-
-end InverseSemigroup
+public section
 
 namespace Papers.arxiv_2301_09944
 
-open PentagonEquation
+open YangBaxter PaperLib.PentagonEquation
+
+section CongruencePairPreserved
+
+/-- Recalled characterization of `(K, ⊤)` as a congruence pair from `PaperLib.InverseSemigroup`.
+-/
+theorem isCongruencePair_top_iff {S : Type*} [InverseSemigroup S] {K : Set S} :
+    PaperLib.InverseSemigroup.IsCongruencePair K (⊤ : Con (Semigroup.IdempotentPoset S)) ↔
+      PaperLib.InverseSemigroup.IsNormalSubsemigroup K ∧
+        ∀ a e : S, e ∈ InverseSemigroup.idempotents S → a * e ∈ K → a ∈ K :=
+  PaperLib.InverseSemigroup.isCongruencePair_top_iff
+
+/-- Recalled elementwise relation characterization for `PaperLib.InverseSemigroup.conOfPair`. -/
+theorem conOfPair_rel {S : Type*} [InverseSemigroup S]
+    (P : PaperLib.InverseSemigroup.CongruencePair S) {a b : S} :
+    PaperLib.InverseSemigroup.conOfPair P a b ↔
+      P.trace ⟨star a * a, InverseSemigroup.star_mul_self_mem_idempotents a⟩
+        ⟨star b * b, InverseSemigroup.star_mul_self_mem_idempotents b⟩ ∧
+        a * star b ∈ (P.ker : Set S) :=
+  PaperLib.InverseSemigroup.conOfPair_rel P
+
+/-- Recalled characterization of group congruences via universal trace on
+`PaperLib.InverseSemigroup.conOfPair`. -/
+theorem isGroupCongruence_conOfPair_iff {S : Type*} [InverseSemigroup S] [Nonempty S]
+    (P : PaperLib.InverseSemigroup.CongruencePair S) :
+    (PaperLib.InverseSemigroup.conOfPair P).IsGroupCongruence ↔ P.trace = ⊤ :=
+  PaperLib.InverseSemigroup.isGroupCongruence_conOfPair_iff P
+
+end CongruencePairPreserved
 
 /-! ### 1. Proposition 4 and Kernel (Definition 5) -/
 
 section Prop4AndKernel
 
 /-- Combined inverse-semigroup pentagon identities: on any inverse semigroup `S` (not necessarily
-Clifford), every `IsSemigroupPentagon θ` satisfies
+Clifford), every `YangBaxter.IsPentagonTheta θ` satisfies
 (1) $\theta_a(a^*) = (\theta_{a a^*}(a))^*$,
 (2) $\theta_a(a^* a) = \theta_a(a^*) (\theta_a(a^*))^* \in E(S)$, and
 (3) $\theta_{a a^*} = \theta_{\theta_{a^*}(a a^*)} \circ \theta_{a^*}$. -/
 theorem prop_properties_theta {S : Type*} [InverseSemigroup S]
-    {θ : S → S → S} (hθ : IsSemigroupPentagon θ) (a : S) :
+    {θ : S → S → S} (hθ : IsPentagonTheta θ) (a : S) :
     θ a (star a) = star (θ (a * star a) a) ∧
       (θ a (star a * a) = θ a (star a) * star (θ a (star a)) ∧
         θ a (star a * a) ∈ InverseSemigroup.idempotents S) ∧
       θ (a * star a) = θ (θ (star a) (a * star a)) ∘ θ (star a) :=
-  ⟨hθ.theta_star_self a,
-    ⟨hθ.theta_star_mul_self_eq a, hθ.theta_star_mul_self_mem_idempotents a⟩,
-    hθ.theta_mul_star_self_eq_comp a⟩
+  ⟨theta_star_self hθ a,
+    ⟨theta_star_mul_self_eq hθ a, theta_star_mul_self_mem_idempotents hθ a⟩,
+    theta_mul_star_self_eq_comp hθ a⟩
 
 /-- The *kernel* $K = \{a \in S \mid \forall e \in E(S),\; e \le a \implies \theta_e(a) \in E(S)\}$
 of a semigroup pentagon family $\theta$ on an inverse semigroup `S`. -/
+@[nolint defsWithUnderscore]
 def cliffordKernel {S : Type*} [InverseSemigroup S] (θ : S → S → S) : Set S :=
   {a : S | ∀ e ∈ InverseSemigroup.idempotents S, cliffordLE e a →
     θ e a ∈ InverseSemigroup.idempotents S}
@@ -471,10 +149,10 @@ def cliffordKernel {S : Type*} [InverseSemigroup S] (θ : S → S → S) : Set S
 lemma cliffordKernel_def {S : Type*} [InverseSemigroup S] (θ : S → S → S) :
     cliffordKernel θ =
       {a : S | ∀ e ∈ InverseSemigroup.idempotents S, cliffordLE e a →
-        θ e a ∈ InverseSemigroup.idempotents S} := rfl
+        θ e a ∈ InverseSemigroup.idempotents S} := by rfl
 
 /-- Membership characterization for `cliffordKernel`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_cliffordKernel_iff {S : Type*} [InverseSemigroup S] {θ : S → S → S} {a : S} :
     a ∈ cliffordKernel θ ↔
       ∀ e ∈ InverseSemigroup.idempotents S, cliffordLE e a →
@@ -490,19 +168,19 @@ variable {S : Type*} [InverseSemigroup S] {θ : S → S → S}
 
 /-- On a Clifford semigroup `S`, if $e \in E(S)$ and $a \le e$, then $\theta_a(e) \in E(S)$. -/
 theorem theta_mem_idempotents_of_cliffordLE
-    (hC : Semigroup.IsCliffordSemigroup S) (hθ : IsSemigroupPentagon θ)
+    (hC : Semigroup.IsCliffordSemigroup S) (hθ : IsPentagonTheta θ)
     {a e : S} (he : e ∈ InverseSemigroup.idempotents S) (hle : cliffordLE a e) :
     θ a e ∈ InverseSemigroup.idempotents S := by
   have hae : a * e = a := (mul_idempotent_of_cliffordLE hC he hle).1
   have hee : e * e = e := InverseSemigroup.mem_idempotents_iff.mp he
-  have hp1 := hθ.theta_mul a e e
+  have hp1 := hθ.mul_theta_mul a e e
   rw [hae, hee] at hp1
   exact InverseSemigroup.mem_idempotents_iff.mpr hp1
 
 /-- On a Clifford semigroup `S`, if $k \in K$, $e \in E(S)$, $e \le a$, and $e \le k$, then
 $\theta_{e a}(k) \in E(S)$. -/
 theorem theta_idempotent_mul_mem_idempotents
-    (hC : Semigroup.IsCliffordSemigroup S) (hθ : IsSemigroupPentagon θ)
+    (hC : Semigroup.IsCliffordSemigroup S) (hθ : IsPentagonTheta θ)
     {a k e : S} (hk : k ∈ cliffordKernel θ) (he : e ∈ InverseSemigroup.idempotents S)
     (hea : cliffordLE e a) (hek : cliffordLE e k) :
     θ (e * a) k ∈ InverseSemigroup.idempotents S := by
@@ -511,7 +189,7 @@ theorem theta_idempotent_mul_mem_idempotents
     rw [← mul_assoc, ← hC e he (star a), mul_assoc, ← hC.mul_star_eq_star_mul a]
     exact (cliffordLE_idempotent_left_iff he).mp hea
   have hp2 : θ (e * a) k = θ (θ (star a) (e * a)) (θ e k) := by
-    have h := hθ.theta_theta (star a) (e * a) k
+    have h := hθ.theta_theta_eq (star a) (e * a) k
     rw [hstar_a_mul] at h
     exact h.symm
   have hea_k : (e * a) * (k * star k) = e * a := by
@@ -527,10 +205,10 @@ theorem theta_idempotent_mul_mem_idempotents
     calc
       θ (star a) (e * a) = θ (star a) ((e * a) * (k * star k)) := by rw [hea_k]
       _ = θ (star a) (e * a) * θ (star a * (e * a)) (k * star k) :=
-            (hθ.theta_mul (star a) (e * a) (k * star k)).symm
+            (hθ.mul_theta_mul (star a) (e * a) (k * star k)).symm
       _ = θ (star a) (e * a) * θ e (k * star k) := by rw [hstar_a_mul]
       _ = θ (star a) (e * a) * (θ e k * θ (e * k) (star k)) := by
-            rw [hθ.theta_mul e k (star k)]
+            rw [hθ.mul_theta_mul e k (star k)]
       _ = (θ (star a) (e * a) * θ e k) * θ (e * k) (star k) := (mul_assoc _ _ _).symm
       _ = (θ e k * θ (star a) (e * a)) * θ (e * k) (star k) := by
             rw [hC (θ e k) hθek (θ (star a) (e * a))]
@@ -545,7 +223,7 @@ theorem theta_idempotent_mul_mem_idempotents
 /-- On a Clifford semigroup `S`, if $a \le b$, then $\theta_{a b}(b^*)$ is the semigroup inverse
 of $\theta_a(b)$. -/
 theorem isSemigroupInverse_theta_of_cliffordLE
-    (hC : Semigroup.IsCliffordSemigroup S) (hθ : IsSemigroupPentagon θ)
+    (hC : Semigroup.IsCliffordSemigroup S) (hθ : IsPentagonTheta θ)
     {a b : S} (hle : cliffordLE a b) :
     IsSemigroupInverse (θ a b) (θ (a * b) (star b)) := by
   have hle_bb : cliffordLE a (b * star b) :=
@@ -557,22 +235,23 @@ theorem isSemigroupInverse_theta_of_cliffordLE
   refine ⟨?_, ?_⟩
   · calc
       θ a b * θ (a * b) (star b) * θ a b
-          = θ a (b * star b) * θ (a * b * star b) b := by rw [hθ.theta_mul a b (star b), hab_star]
+          = θ a (b * star b) * θ (a * b * star b) b := by
+            rw [hθ.mul_theta_mul a b (star b), hab_star]
       _ = θ a (b * star b) * θ (a * (b * star b)) b := by rw [mul_assoc]
-      _ = θ a ((b * star b) * b) := hθ.theta_mul a (b * star b) b
+      _ = θ a ((b * star b) * b) := hθ.mul_theta_mul a (b * star b) b
       _ = θ a b := by rw [InverseSemigroup.mul_star_mul_self b]
   · calc
       θ (a * b) (star b) * θ a b * θ (a * b) (star b)
           = θ (a * b) (star b) * θ (a * b * star b) b * θ (a * b) (star b) := by rw [hab_star]
       _ = θ (a * b) (star b * b) * θ ((a * b) * (star b * b)) (star b) := by
-            rw [hθ.theta_mul (a * b) (star b) b, mul_assoc a b (star b * b),
+            rw [hθ.mul_theta_mul (a * b) (star b) b, mul_assoc a b (star b * b),
               ← mul_assoc b (star b) b, InverseSemigroup.mul_star_mul_self b]
-      _ = θ (a * b) ((star b * b) * star b) := hθ.theta_mul (a * b) (star b * b) (star b)
+      _ = θ (a * b) ((star b * b) * star b) := hθ.mul_theta_mul (a * b) (star b * b) (star b)
       _ = θ (a * b) (star b) := by rw [InverseSemigroup.star_mul_self_mul_star b]
 
 /-- On a Clifford semigroup `S`, if $a \le b$, then $(\theta_a(b))^* = \theta_{a b}(b^*)$. -/
 theorem star_theta_eq_of_cliffordLE
-    (hC : Semigroup.IsCliffordSemigroup S) (hθ : IsSemigroupPentagon θ)
+    (hC : Semigroup.IsCliffordSemigroup S) (hθ : IsPentagonTheta θ)
     {a b : S} (hle : cliffordLE a b) :
     star (θ a b) = θ (a * b) (star b) :=
   ((InverseSemigroup.isSemigroupInverse_iff_eq_star (θ a b) (θ (a * b) (star b))).mp
@@ -581,14 +260,14 @@ theorem star_theta_eq_of_cliffordLE
 /-- On a Clifford semigroup `S`, if $a \le b$, then
 $\theta_a(b b^*) = \theta_a(b) (\theta_a(b))^*$. -/
 theorem theta_mul_star_eq_of_cliffordLE
-    (hC : Semigroup.IsCliffordSemigroup S) (hθ : IsSemigroupPentagon θ)
+    (hC : Semigroup.IsCliffordSemigroup S) (hθ : IsPentagonTheta θ)
     {a b : S} (hle : cliffordLE a b) :
     θ a (b * star b) = θ a b * star (θ a b) := by
-  rw [star_theta_eq_of_cliffordLE hC hθ hle, hθ.theta_mul a b (star b)]
+  rw [star_theta_eq_of_cliffordLE hC hθ hle, hθ.mul_theta_mul a b (star b)]
 
 /-- On a Clifford semigroup `S`, if $a \le b$, then $\theta_a(b) \in G_{\theta_a(b b^*)}$. -/
 theorem greenH_theta_of_cliffordLE
-    (hC : Semigroup.IsCliffordSemigroup S) (hθ : IsSemigroupPentagon θ)
+    (hC : Semigroup.IsCliffordSemigroup S) (hθ : IsPentagonTheta θ)
     {a b : S} (hle : cliffordLE a b) :
     Semigroup.GreenH (θ a b) (θ a (b * star b)) := by
   have he : θ a (b * star b) ∈ InverseSemigroup.idempotents S :=
@@ -607,24 +286,24 @@ variable {S : Type*} [InverseSemigroup S] {θ : S → S → S}
 
 /-- Every idempotent of a Clifford semigroup `S` lies in `cliffordKernel θ`. -/
 theorem idempotents_subset_cliffordKernel
-    (hC : Semigroup.IsCliffordSemigroup S) (hθ : IsSemigroupPentagon θ) :
+    (hC : Semigroup.IsCliffordSemigroup S) (hθ : IsPentagonTheta θ) :
     InverseSemigroup.idempotents S ⊆ cliffordKernel θ :=
   fun _ hk _ _ hek ↦ theta_mem_idempotents_of_cliffordLE hC hθ hk hek
 
 /-- On a Clifford semigroup `S`, `cliffordKernel θ` is closed under multiplication. -/
 theorem mul_mem_cliffordKernel
-    (hC : Semigroup.IsCliffordSemigroup S) (hθ : IsSemigroupPentagon θ)
+    (hC : Semigroup.IsCliffordSemigroup S) (hθ : IsPentagonTheta θ)
     {k h : S} (hk : k ∈ cliffordKernel θ) (hh : h ∈ cliffordKernel θ) :
     k * h ∈ cliffordKernel θ := by
   intro e he hekh
   obtain ⟨hek, heh⟩ := (cliffordLE_mul_iff hC).mp hekh
-  rw [← hθ.theta_mul e k h]
+  rw [← hθ.mul_theta_mul e k h]
   exact InverseSemigroup.mul_mem_idempotents (hk e he hek)
     (theta_idempotent_mul_mem_idempotents hC hθ hh he hek heh)
 
 /-- On a Clifford semigroup `S`, `cliffordKernel θ` is closed under `star`. -/
 theorem star_mem_cliffordKernel
-    (hC : Semigroup.IsCliffordSemigroup S) (hθ : IsSemigroupPentagon θ)
+    (hC : Semigroup.IsCliffordSemigroup S) (hθ : IsPentagonTheta θ)
     {k : S} (hk : k ∈ cliffordKernel θ) : star k ∈ cliffordKernel θ := by
   intro e he hek_star
   have hek : cliffordLE e k := (cliffordLE_star_right hC e k).mp hek_star
@@ -642,7 +321,7 @@ theorem star_mem_cliffordKernel
   let f : S := θ (e * star k) k
   have hf : f ∈ InverseSemigroup.idempotents S :=
     theta_idempotent_mul_mem_idempotents hC hθ hk he hek_star hek
-  have hθ_mul_f : θ e (star k) * f = g := hθ.theta_mul e (star k) k
+  have hθ_mul_f : θ e (star k) * f = g := hθ.mul_theta_mul e (star k) k
   have hgf : g * f = g := by
     calc
       g * f = (θ e (star k) * f) * f := by rw [hθ_mul_f]
@@ -661,7 +340,7 @@ theorem star_mem_cliffordKernel
 /-- Left-idempotent absorption for $\theta$ on kernel elements: if $k \in K$, $e \in E(S)$, and
 $e \le k$, then $\theta_{e k} = \theta_e$. -/
 theorem theta_idempotent_mul_eq_of_mem_cliffordKernel
-    (hC : Semigroup.IsCliffordSemigroup S) (hθ : IsSemigroupPentagon θ)
+    (hC : Semigroup.IsCliffordSemigroup S) (hθ : IsPentagonTheta θ)
     {k e : S} (hk : k ∈ cliffordKernel θ) (he : e ∈ InverseSemigroup.idempotents S)
     (hek : cliffordLE e k) : θ (e * k) = θ e := by
   have he_ker : e ∈ cliffordKernel θ := idempotents_subset_cliffordKernel hC hθ he
@@ -703,28 +382,28 @@ theorem theta_idempotent_mul_eq_of_mem_cliffordKernel
   have hθee_idem : θ e e ∈ InverseSemigroup.idempotents S :=
     theta_mem_idempotents_of_cliffordLE hC hθ he (cliffordLE_refl e)
   have h1 : θ e e * θ (e * star k) (e * k) = θ e e := by
-    have hp := hθ.theta_mul e (e * star k) (e * k)
+    have hp := hθ.mul_theta_mul e (e * star k) (e * k)
     have he_esq : e * (e * star k) = e * star k := by
       rw [← mul_assoc, InverseSemigroup.mem_idempotents_iff.mp he]
     rwa [he_esq, hθe_esk_eq, he_prod] at hp
   have h2 : θ (e * star k) (e * k) * θ e e = θ (e * star k) (e * k) := by
-    have hp := hθ.theta_mul (e * star k) (e * k) e
+    have hp := hθ.mul_theta_mul (e * star k) (e * k) e
     have hek_e : (e * k) * e = e * k := by
       rw [mul_assoc, ← hC e he k, ← mul_assoc, InverseSemigroup.mem_idempotents_iff.mp he]
     rwa [he_prod, hek_e] at hp
   have h_eq : θ (e * star k) (e * k) = θ e e := by
     rw [← h2, InverseSemigroup.comm_of_idempotent hθesk_ek_idem hθee_idem, h1]
   funext c
-  have hp_left := hθ.theta_theta (e * star k) (e * k) c
+  have hp_left := hθ.theta_theta_eq (e * star k) (e * k) c
   rw [h_eq, he_prod] at hp_left
-  have hp_right := hθ.theta_theta e e c
+  have hp_right := hθ.theta_theta_eq e e c
   rw [InverseSemigroup.mem_idempotents_iff.mp he] at hp_right
   exact hp_left.symm.trans hp_right
 
 /-- On a Clifford semigroup `S`, `cliffordKernel θ` is closed under conjugation
 `star a * k * a`. -/
 theorem conj_mem_cliffordKernel
-    (hC : Semigroup.IsCliffordSemigroup S) (hθ : IsSemigroupPentagon θ)
+    (hC : Semigroup.IsCliffordSemigroup S) (hθ : IsPentagonTheta θ)
     (a : S) {k : S} (hk : k ∈ cliffordKernel θ) : star a * k * a ∈ cliffordKernel θ := by
   intro e he he_conj
   have hconj_star :
@@ -768,7 +447,7 @@ theorem conj_mem_cliffordKernel
   have hea_e : (e * a) * e = e * a := by
     rw [mul_assoc, ← hC e he a, ← mul_assoc, InverseSemigroup.mem_idempotents_iff.mp he]
   have hp2 : θ e (star a * k * a) = θ f₁ (θ (e * a) (star a * k * a)) := by
-    have hp := hθ.theta_theta (e * a) e (star a * k * a)
+    have hp := hθ.theta_theta_eq (e * a) e (star a * k * a)
     rw [hea_e] at hp
     exact hp.symm
   have hθea_conj_eq :
@@ -781,9 +460,9 @@ theorem conj_mem_cliffordKernel
       θ (e * a) (star a * k * a)
           = θ (e * a) (star a * (k * a)) := by rw [mul_assoc]
       _ = θ (e * a) (star a) * θ ((e * a) * star a) (k * a) :=
-            (hθ.theta_mul (e * a) (star a) (k * a)).symm
+            (hθ.mul_theta_mul (e * a) (star a) (k * a)).symm
       _ = θ (e * a) (star a) * (θ e k * θ (e * k) a) := by
-            rw [hea_star_a, hθ.theta_mul e k a]
+            rw [hea_star_a, hθ.mul_theta_mul e k a]
       _ = star (θ e a) * (θ e k * θ e a) := by
             rw [← star_theta_eq_of_cliffordLE hC hθ hea,
               theta_idempotent_mul_eq_of_mem_cliffordKernel hC hθ hk he hek]
@@ -799,38 +478,39 @@ theorem conj_mem_cliffordKernel
         θ (e * a) (star a * k * a) *
             θ ((e * a) * (star a * k * a)) (star a * star k * a * e) = f₁ := by
       simpa only [f₁, he_conj_inv] using
-        hθ.theta_mul (e * a) (star a * k * a) (star a * star k * a * e)
+        hθ.mul_theta_mul (e * a) (star a * k * a) (star a * star k * a * e)
     exact (cliffordLE_iff_exists_mul hC).mpr ⟨_, Or.inr hp1.symm⟩
   rw [hp2]
   exact theta_mem_idempotents_of_cliffordLE hC hθ hθea_conj_idem hf₁_le
 
 /-- On any Clifford semigroup `S`, `cliffordKernel θ` is a normal inverse subsemigroup of `S`. -/
 theorem isNormalSubsemigroup_cliffordKernel
-    (hC : Semigroup.IsCliffordSemigroup S) (hθ : IsSemigroupPentagon θ) :
-    InverseSemigroup.IsNormalSubsemigroup (cliffordKernel θ) :=
+    (hC : Semigroup.IsCliffordSemigroup S) (hθ : IsPentagonTheta θ) :
+    PaperLib.InverseSemigroup.IsNormalSubsemigroup (cliffordKernel θ) :=
   ⟨⟨fun _ _ hk hh ↦ mul_mem_cliffordKernel hC hθ hk hh,
       fun _ hk ↦ star_mem_cliffordKernel hC hθ hk⟩,
     idempotents_subset_cliffordKernel hC hθ,
-    fun a _ hk ↦ conj_mem_cliffordKernel hC hθ a hk⟩
+    fun {a _} hk ↦ conj_mem_cliffordKernel hC hθ a hk⟩
 
 /-- Bundled normal inverse subsemigroup `cliffordKernelNormal` associated to a semigroup pentagon
 solution on a Clifford semigroup `S`. -/
+@[nolint defsWithUnderscore]
 def cliffordKernelNormal
-    (hC : Semigroup.IsCliffordSemigroup S) (hθ : IsSemigroupPentagon θ) :
-    InverseSemigroup.NormalSubsemigroup S :=
-  InverseSemigroup.NormalSubsemigroup.ofSet (isNormalSubsemigroup_cliffordKernel hC hθ)
+    (hC : Semigroup.IsCliffordSemigroup S) (hθ : IsPentagonTheta θ) :
+    PaperLib.InverseSemigroup.NormalSubsemigroup S :=
+  PaperLib.InverseSemigroup.NormalSubsemigroup.ofSet (isNormalSubsemigroup_cliffordKernel hC hθ)
 
 /-- Underlying carrier set of `cliffordKernelNormal`. -/
 @[simp, grind =]
 lemma coe_cliffordKernelNormal
-    (hC : Semigroup.IsCliffordSemigroup S) (hθ : IsSemigroupPentagon θ) :
-    (cliffordKernelNormal hC hθ : Set S) = cliffordKernel θ := rfl
+    (hC : Semigroup.IsCliffordSemigroup S) (hθ : IsPentagonTheta θ) :
+    (cliffordKernelNormal hC hθ : Set S) = cliffordKernel θ := by rfl
 
 /-- Membership in `cliffordKernelNormal`. -/
 @[simp, grind =]
 lemma mem_cliffordKernelNormal_iff
-    (hC : Semigroup.IsCliffordSemigroup S) (hθ : IsSemigroupPentagon θ) {a : S} :
-    a ∈ cliffordKernelNormal hC hθ ↔ a ∈ cliffordKernel θ := Iff.rfl
+    (hC : Semigroup.IsCliffordSemigroup S) (hθ : IsPentagonTheta θ) {a : S} :
+    a ∈ cliffordKernelNormal hC hθ ↔ a ∈ cliffordKernel θ := by exact Iff.rfl
 
 /-- Concrete witness on `Semigroup.GroupAsInverseSemigroup (Multiplicative (ZMod 2))` with
 `θ = idTheta S`, `e = 1`, `a = ⟨Multiplicative.ofAdd 1⟩`, and `k = 1`: `k ∈ cliffordKernel θ` and
@@ -841,7 +521,7 @@ theorem clifford_idTheta_star_not_mem_idempotents :
     let e : S := 1
     let a : S := ⟨Multiplicative.ofAdd (1 : ZMod 2)⟩
     let k : S := 1
-    Semigroup.IsCliffordSemigroup S ∧ IsSemigroupPentagon θ ∧
+    Semigroup.IsCliffordSemigroup S ∧ IsPentagonTheta θ ∧
       e ∈ InverseSemigroup.idempotents S ∧ k ∈ cliffordKernel θ ∧
       cliffordLE e (star a * k * a) ∧
       θ e (star a) ∉ InverseSemigroup.idempotents S := by
@@ -851,7 +531,7 @@ theorem clifford_idTheta_star_not_mem_idempotents :
   let a : S := ⟨Multiplicative.ofAdd (1 : ZMod 2)⟩
   let k : S := 1
   refine ⟨Semigroup.GroupAsInverseSemigroup.isCliffordSemigroup _,
-    isSemigroupPentagon_idTheta, ?_, ?_, ?_, ?_⟩
+    isPentagonTheta_idTheta, ?_, ?_, ?_, ?_⟩
   · exact InverseSemigroup.mem_idempotents_iff.mpr (mul_one (1 : S))
   · intro u _ _
     simpa only [θ, idTheta_apply, k] using
@@ -861,6 +541,8 @@ theorem clifford_idTheta_star_not_mem_idempotents :
       rw [mul_one, inv_mul_cancel]
     rw [hconj]
   · intro hidem
+    change idTheta _ _ _ ∈ _ at hidem
+    rw [idTheta_apply] at hidem
     have hmul := InverseSemigroup.mem_idempotents_iff.mp hidem
     have hstar : star a = a := by
       apply Semigroup.GroupAsInverseSemigroup.ext
@@ -884,16 +566,16 @@ section Proposition9CommCocomm
 
 variable {S : Type*} [InverseSemigroup S] {θ : S → S → S}
 
-/-- On a Clifford semigroup `S`, a pentagon solution `ofSemigroup θ` is commutative if and only if
-`S` is commutative and $\theta_a = \gamma$ for every $a \in S$, for a single idempotent semigroup
-endomorphism $\gamma : S \to_{\mathrm{n}*} S$. -/
+/-- On a Clifford semigroup `S`, a pentagon solution `YangBaxter.pentagonMap θ` is commutative if
+and only if `S` is commutative and $\theta_a = \gamma$ for every $a \in S$, for a single idempotent
+semigroup endomorphism $\gamma : S \to_{\mathrm{n}*} S$. -/
 theorem isCommutative_clifford_iff
-    (hC : Semigroup.IsCliffordSemigroup S) (hθ : IsSemigroupPentagon θ) :
-    YangBaxter.IsCommutative (ofSemigroup θ) ↔
+    (hC : Semigroup.IsCliffordSemigroup S) (hθ : IsPentagonTheta θ) :
+    YangBaxter.IsCommutative (pentagonMap θ) ↔
       (∀ a b : S, a * b = b * a) ∧
         ∃ γ : S →ₙ* S, (∀ x : S, γ (γ x) = γ x) ∧ ∀ a : S, θ a = γ := by
   classical
-  rw [isCommutative_ofSemigroup_iff]
+  rw [isCommutative_pentagonMap_iff]
   constructor
   · rintro ⟨hc1, hc2⟩
     have hmul_comm : ∀ b c : S, b * c = c * b := fun b c ↦ by
@@ -912,10 +594,10 @@ theorem isCommutative_clifford_iff
     · exact ⟨⟨fun x ↦ isEmptyElim x, fun x ↦ isEmptyElim x⟩,
         fun x ↦ isEmptyElim x, fun a ↦ isEmptyElim a⟩
     · refine ⟨⟨θ a₀, fun x y ↦ ?_⟩, fun x ↦ ?_, fun a ↦ hθ_const a a₀⟩
-      · have hp1 := hθ.theta_mul a₀ x y
+      · have hp1 := hθ.mul_theta_mul a₀ x y
         rw [hθ_const (a₀ * x) a₀] at hp1
         exact hp1.symm
-      · have hp2 := hθ.theta_theta a₀ a₀ x
+      · have hp2 := hθ.theta_theta_eq a₀ a₀ x
         change θ a₀ (θ a₀ x) = θ a₀ x
         rwa [hθ_const (θ a₀ a₀) a₀, hθ_const (a₀ * a₀) a₀] at hp2
   · rintro ⟨hmul_comm, γ, -, hθ_eq⟩
@@ -923,12 +605,13 @@ theorem isCommutative_clifford_iff
     · rw [mul_assoc, hmul_comm c b, mul_assoc]
     · rw [hθ_eq a, hθ_eq (a * b)]
 
-/-- On a Clifford semigroup `S`, `ofSemigroup θ` is cocommutative if and only if $\theta_a(b) = b$
-for all $a, b \in S$ (holding in particular for every semigroup pentagon solution on `S`). -/
+/-- On a Clifford semigroup `S`, `YangBaxter.pentagonMap θ` is cocommutative if and only if
+$\theta_a(b) = b$ for all $a, b \in S$ (holding in particular for every semigroup pentagon solution
+on `S`). -/
 theorem isCocommutative_clifford_iff
     (hC : Semigroup.IsCliffordSemigroup S) (θ : S → S → S) :
-    YangBaxter.IsCocommutative (ofSemigroup θ) ↔ ∀ a b : S, θ a b = b := by
-  rw [isCocommutative_ofSemigroup_iff]
+    YangBaxter.IsCocommutative (pentagonMap θ) ↔ ∀ a b : S, θ a b = b := by
+  rw [isCocommutative_pentagonMap_iff]
   constructor
   · rintro ⟨hcc1, -⟩ b c
     have h1 : (c * star c) * θ b c = c := by
@@ -958,24 +641,25 @@ theorem isCocommutative_clifford_iff
         hle1]
     rw [hθ_eq, he₀_eq, InverseSemigroup.mul_star_mul_self c]
   · intro h
-    have hθ_id : θ = idTheta S := funext fun a ↦ funext fun b ↦ h a b
+    have hθ_id : θ = idTheta S :=
+      funext fun a ↦ funext fun b ↦ (h a b).trans (idTheta_apply a b).symm
     rw [hθ_id]
-    exact (isCocommutative_ofSemigroup_iff (idTheta S)).mp isCocommutative_ofSemigroup_idTheta
+    exact (isCocommutative_pentagonMap_iff (idTheta S)).mp isCocommutative_pentagonMap_idTheta
 
-/-- On a Clifford semigroup `S`, `ofSemigroup θ` is cocommutative if and only if it equals
-`ofSemigroup (idTheta S)` ($\mathcal{I}(a, b) = (a b, b)$). -/
+/-- On a Clifford semigroup `S`, `YangBaxter.pentagonMap θ` is cocommutative if and only if it
+equals `YangBaxter.pentagonMap (PaperLib.PentagonEquation.idTheta S)`
+($\mathcal{I}(a, b) = (a b, b)$). -/
 theorem isCocommutative_clifford_iff_eq_idTheta
     (hC : Semigroup.IsCliffordSemigroup S) (θ : S → S → S) :
-    YangBaxter.IsCocommutative (ofSemigroup θ) ↔
-      ofSemigroup θ = ofSemigroup (idTheta S) := by
+    YangBaxter.IsCocommutative (pentagonMap θ) ↔
+      pentagonMap θ = pentagonMap (idTheta S) := by
   rw [isCocommutative_clifford_iff hC]
   constructor
   · intro h
-    ext ⟨a, b⟩
-    · rfl
-    · exact h a b
+    funext ⟨a, b⟩
+    simp only [pentagonMap_apply, idTheta_apply, h a b]
   · intro h a b
-    simpa only [ofSemigroup_apply, idTheta_apply] using congr_arg Prod.snd (congr_fun h (a, b))
+    simpa only [pentagonMap_apply, idTheta_apply] using congr_arg Prod.snd (congr_fun h (a, b))
 
 end Proposition9CommCocomm
 

@@ -11,8 +11,9 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2312_10086.Preliminaries
+public import PaperLib.Analysis.FractionalCalculus.WeightedGeneralized
 
+import Papers.arxiv_2312_10086.Preliminaries
 import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
 import Mathlib.Topology.MetricSpace.Thickening
@@ -23,17 +24,17 @@ import Mathlib.Topology.MetricSpace.Thickening
 Formalizes Section 3 of `arXiv:2312.10086v1` (*A Necessary Optimality
 Condition for Extended Weighted Generalized Fractional Optimal Control Problems*):
 
-- **EWGFOCP problem formulation** (`\label{P1}`, lines 279–352): admissible controls
+- **EWGFOCP problem formulation** (Eqs. (10)–(16), lines 279–352): admissible controls
   `IsAdmissibleControl`, admissible state–control
   trajectories `IsAdmissiblePair`, objective functional `ewgfocpObjective`, global minimizers
   `IsEWGFOCPMinimizer`, Hamiltonian `ewgfocpHamiltonian`, augmented functional
   `ewgfocpAugmentedObjective`, Hamiltonian system `SatisfiesHamiltonianSystem`,
   and stationary condition `SatisfiesStationaryCondition`.
-- **First variation of the augmented functional** (`\label{ogmented}`,
+- **First variation of the augmented functional** (Eq. (17),
   lines 354–381): `firstVariation_augmentedObjective_eq`.
-- **Main theorem (`\label{OC}`, lines 308–343)**: `necessary_optimality_ewgfocp` (weak Pontryagin
+- **Main theorem (Theorem 2, lines 308–343)**: `necessary_optimality_ewgfocp` (weak Pontryagin
   maximum principle under non-vanishing control sensitivity $\partial f / \partial u \ne 0$).
-- **Remark 2 specializations (`\label{rk}`, items 1–3, lines 399–447)**:
+- **Remark 2 specializations (Eqs. (20)–(22), items 1–3, lines 399–447)**:
   `necessary_optimality_caputoFabrizio`, `necessary_optimality_atanganaBaleanu`, and
   `necessary_optimality_weightedAtanganaBaleanu`.
 - **Intended-domain non-vacuity and singular-control counterexample**:
@@ -59,70 +60,75 @@ Condition for Extended Weighted Generalized Fractional Optimal Control Problems*
 
 ## Source correspondence
 
-- `main.tex` (`\label{sec:03}`, lines 276–447):
+- `main.tex` (Section 3, lines 276–447):
   - Admissible controls $U_{ad}$ (lines 282–285): `IsAdmissibleControl`.
-  - Cost functional (`\label{P1}`, line 291), state equation (`\label{P11}`, line 296), boundary
-    conditions (`\label{P111}`, line 303): `ewgfocpObjective`, `IsAdmissiblePair`,
+  - Cost functional (Eq. (10), line 291), state equation (Eq. (11), line 296), boundary
+    conditions (Eq. (12), line 303): `ewgfocpObjective`, `IsAdmissiblePair`,
     `IsEWGFOCPMinimizer`.
-  - Hamiltonian (`\label{P3}`, line 339) and augmented functional (`\label{aug}`, line 350):
+  - Hamiltonian (Eq. (15), line 339) and augmented functional (Eq. (16), line 350):
     `ewgfocpHamiltonian`, `ewgfocpAugmentedObjective`,
     `ewgfocpAugmentedObjective_eq_ewgfocpObjective`.
-  - Augmented first variation (`\label{ogmented}`, lines 354–381):
+  - Augmented first variation (Eqs. (17)–(19), lines 354–381):
     `firstVariation_augmentedObjective_eq`.
-  - Theorem 2 (`\label{OC}`, lines 308–343):
+  - Theorem 2 (lines 308–343):
     `necessary_optimality_ewgfocp`, `SatisfiesHamiltonianSystem`, `SatisfiesStationaryCondition`.
-  - Remark 2 (`\label{rk}`, items 1–3, lines 399–447): `necessary_optimality_caputoFabrizio`,
+  - Remark 2 (Eqs. (20)–(22), items 1–3, lines 399–447): `necessary_optimality_caputoFabrizio`,
     `necessary_optimality_atanganaBaleanu`, `necessary_optimality_weightedAtanganaBaleanu`.
 
 ## Formalization Notes
 
 - **Domain notation in Section 3 (line 283 vs. lines 291–350)**: Line 283 writes
-  $u : [0, T] \to U$, whereas equations `\label{P1}`–`\label{aug}` and Theorem 2 work on a
+  $u : [0, T] \to U$, whereas Eqs. (10)–(16) and Theorem 2 work on a
   general compact interval $[a, b]$. We formalize the general interval $[a, b]$ ($a < b$), which
   specializes to $[0, T]$ when $a = 0$ and $b = T$.
-- **Non-vanishing control sensitivity in Theorem 2 (`\label{OC}`, lines 308–343)**: Theorem 2
-  assumes the control system is controllable without imposing a regularity condition preventing
-  abnormal (singular) minimizers. When $\partial f / \partial u = 0$ along an optimal trajectory
-  (for example $f(t, x, u) = u^2$, $L(t, x, u) = u$ on $[0, 1]$ with $x(0) = x(1) = 0$), the
-  unique admissible trajectory $(0, 0)$ is a global minimizer yet $\partial \mathcal{H} / \partial u
-  = 1 \ne 0$ for every costate $\lambda$ (`counterexample_ewgfocp_singular_control`). Assuming
-  pointwise control sensitivity $\partial f / \partial u (t, x(t), u(t)) \ne 0$ on $[a, b]$ rules
-  out singular constraints and yields the costate $\lambda(t) = -(\partial L / \partial u) /
-  (\partial f / \partial u)$ satisfying both `\label{eq:HS}` and `\label{eq:SC}`.
+- **Regularity domain and control sensitivity in Theorem 2 (lines 308–343)**:
+  Section 3 assumes $U \subset \mathbb{R}$ is open (line 282), $L, f : [a, b] \times \mathbb{R}
+  \times \mathbb{R} \to \mathbb{R}$ are differentiable (lines 305–306, strengthened to
+  `ContDiffOn ℝ 1` on `[a, b] × ℝ × ℝ` to justify dominated convergence, the implicit function
+  theorem, and continuity of $\lambda$), and the dynamic system is `"assumed to be controllable"`
+  (line 300, informal and undefined). Because `IsEWGFOCPMinimizer` does not formalize
+  controllability, abnormal (singular) minimizers can arise when $\partial f / \partial u = 0$
+  along an optimal trajectory (for example $f(t, x, u) = u^2$, $L(t, x, u) = u$ on $[0, 1]$ with
+  $x(0) = x(1) = 0$, whose feasible set is the singleton $\{(0, 0)\}$, yet
+  $\partial \mathcal{H} / \partial u = 1 \ne 0$ for every $\lambda$, proved in
+  `counterexample_ewgfocp_singular_control`). Assuming pointwise non-vanishing control sensitivity
+  $\partial f / \partial u(t, x(t), u(t)) \ne 0$ on $[a, b]$ rules out singular controls and yields
+  the continuous costate $\lambda(t) = -(\partial L / \partial u) / (\partial f / \partial u)$
+  satisfying both Eq. (13) and Eq. (14).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set Topology
 open scoped ENNReal Topology
 
 namespace Papers.arxiv_2312_10086
 
-/-! ### EWGFOCP Problem Definitions (`\label{P1}`–`\label{aug}`) -/
+/-! ### EWGFOCP Problem Definitions (Eqs. (10)–(16)) -/
 
 section ProblemDefinitions
 
 /-- Admissible control predicate $u \in U_{ad}$ on $[a, b]$: $u$ is continuous on $[a, b]$ and
-takes values in $U$ throughout $[a, b]$ (`\label{sec:03}`, lines 282–285). -/
-def IsAdmissibleControl (U : Set ℝ) (a b : ℝ) (u : ℝ → ℝ) : Prop :=
+takes values in $U$ throughout $[a, b]$ (Section 3, lines 282–285). -/
+@[expose] def IsAdmissibleControl (U : Set ℝ) (a b : ℝ) (u : ℝ → ℝ) : Prop :=
   ContinuousOn u (Icc a b) ∧ ∀ t ∈ Icc a b, u t ∈ U
 
 /-- Definitional equivalence for `IsAdmissibleControl`. -/
-@[simp, grind =] theorem isAdmissibleControl_iff {U : Set ℝ} {a b : ℝ} {u : ℝ → ℝ} :
+@[grind =] theorem isAdmissibleControl_iff {U : Set ℝ} {a b : ℝ} {u : ℝ → ℝ} :
     IsAdmissibleControl U a b u ↔ ContinuousOn u (Icc a b) ∧ ∀ t ∈ Icc a b, u t ∈ U :=
   Iff.rfl
 
-/-- Admissible state–control pair $(x, u)$ for the EWGFOCP (`\label{P11}`,
+/-- Admissible state–control pair $(x, u)$ for the EWGFOCP (Eqs. (11)–(12),
 lines 294–304): $u \in U_{ad}$, $x \in H^1(a, b)$, ${}^R_{a, w} D^{\alpha, \beta} x(t) =
 f(t, x(t), u(t))$ on $[a, b]$, and $x(a) = x_a$, $x(b) = x_b$. -/
-def IsAdmissiblePair (B : ℝ → ℝ) (α β a b : ℝ) (w : ℝ → ℝ) (f : ℝ × ℝ × ℝ → ℝ)
+@[expose] def IsAdmissiblePair (B : ℝ → ℝ) (α β a b : ℝ) (w : ℝ → ℝ) (f : ℝ × ℝ × ℝ → ℝ)
     (U : Set ℝ) (x_a x_b : ℝ) (u x : ℝ → ℝ) : Prop :=
   IsAdmissibleControl U a b u ∧ MemIntervalH1 a b x ∧
     (∀ t ∈ Icc a b, leftWeightedGenFracDeriv B α β a b w x t = f (t, x t, u t)) ∧
     x a = x_a ∧ x b = x_b
 
 /-- Definitional equivalence for `IsAdmissiblePair`. -/
-@[simp, grind =] theorem isAdmissiblePair_iff {B : ℝ → ℝ} {α β a b : ℝ} {w : ℝ → ℝ}
+@[grind =] theorem isAdmissiblePair_iff {B : ℝ → ℝ} {α β a b : ℝ} {w : ℝ → ℝ}
     {f : ℝ × ℝ × ℝ → ℝ} {U : Set ℝ} {x_a x_b : ℝ} {u x : ℝ → ℝ} :
     IsAdmissiblePair B α β a b w f U x_a x_b u x ↔
       IsAdmissibleControl U a b u ∧ MemIntervalH1 a b x ∧
@@ -130,8 +136,8 @@ def IsAdmissiblePair (B : ℝ → ℝ) (α β a b : ℝ) (w : ℝ → ℝ) (f : 
         x a = x_a ∧ x b = x_b :=
   Iff.rfl
 
-/-- Cost functional $J[x, u] = \int_a^b L(t, x(t), u(t))\,dt$ (`\label{P1}`, line 291). -/
-noncomputable def ewgfocpObjective (L : ℝ × ℝ × ℝ → ℝ) (a b : ℝ) (x u : ℝ → ℝ) : ℝ :=
+/-- Cost functional $J[x, u] = \int_a^b L(t, x(t), u(t))\,dt$ (Eq. (10), line 291). -/
+@[expose] noncomputable def ewgfocpObjective (L : ℝ × ℝ × ℝ → ℝ) (a b : ℝ) (x u : ℝ → ℝ) : ℝ :=
   ∫ t in a..b, L (t, x t, u t)
 
 /-- Definitional unfolding of `ewgfocpObjective`. -/
@@ -139,17 +145,17 @@ lemma ewgfocpObjective_def (L : ℝ × ℝ × ℝ → ℝ) (a b : ℝ) (x u : �
     ewgfocpObjective L a b x u = ∫ t in a..b, L (t, x t, u t) :=
   rfl
 
-/-- Global minimizer predicate for the EWGFOCP (`\label{P1}`–`\label{P111}`, lines 311–312):
+/-- Global minimizer predicate for the EWGFOCP (Eqs. (10)–(12), lines 311–312):
 $(x, u)$ is an admissible pair and $J[x, u] \le J[x', u']$ for every admissible pair
 $(x', u')$. -/
-def IsEWGFOCPMinimizer (L : ℝ × ℝ × ℝ → ℝ) (B : ℝ → ℝ) (α β a b : ℝ) (w : ℝ → ℝ)
+@[expose] def IsEWGFOCPMinimizer (L : ℝ × ℝ × ℝ → ℝ) (B : ℝ → ℝ) (α β a b : ℝ) (w : ℝ → ℝ)
     (f : ℝ × ℝ × ℝ → ℝ) (U : Set ℝ) (x_a x_b : ℝ) (x u : ℝ → ℝ) : Prop :=
   IsAdmissiblePair B α β a b w f U x_a x_b u x ∧
     ∀ x' u', IsAdmissiblePair B α β a b w f U x_a x_b u' x' →
       ewgfocpObjective L a b x u ≤ ewgfocpObjective L a b x' u'
 
 /-- Definitional equivalence for `IsEWGFOCPMinimizer`. -/
-@[simp, grind =] theorem isEWGFOCPMinimizer_iff {L : ℝ × ℝ × ℝ → ℝ} {B : ℝ → ℝ} {α β a b : ℝ}
+@[grind =] theorem isEWGFOCPMinimizer_iff {L : ℝ × ℝ × ℝ → ℝ} {B : ℝ → ℝ} {α β a b : ℝ}
     {w : ℝ → ℝ} {f : ℝ × ℝ × ℝ → ℝ} {U : Set ℝ} {x_a x_b : ℝ} {x u : ℝ → ℝ} :
     IsEWGFOCPMinimizer L B α β a b w f U x_a x_b x u ↔
       IsAdmissiblePair B α β a b w f U x_a x_b u x ∧
@@ -157,9 +163,9 @@ def IsEWGFOCPMinimizer (L : ℝ × ℝ × ℝ → ℝ) (B : ℝ → ℝ) (α β 
           ewgfocpObjective L a b x u ≤ ewgfocpObjective L a b x' u' :=
   Iff.rfl
 
-/-- Hamiltonian $\mathcal{H}(t, x, \lambda, u) = L(t, x, u) + \lambda f(t, x, u)$ (`\label{P3}`,
+/-- Hamiltonian $\mathcal{H}(t, x, \lambda, u) = L(t, x, u) + \lambda f(t, x, u)$ (Eq. (15),
 lines 339–341). -/
-def ewgfocpHamiltonian (L f : ℝ × ℝ × ℝ → ℝ) (t x lam u : ℝ) : ℝ :=
+@[expose] def ewgfocpHamiltonian (L f : ℝ × ℝ × ℝ → ℝ) (t x lam u : ℝ) : ℝ :=
   L (t, x, u) + lam * f (t, x, u)
 
 /-- Definitional unfolding of `ewgfocpHamiltonian`. -/
@@ -167,10 +173,10 @@ lemma ewgfocpHamiltonian_def (L f : ℝ × ℝ × ℝ → ℝ) (t x lam u : ℝ)
     ewgfocpHamiltonian L f t x lam u = L (t, x, u) + lam * f (t, x, u) :=
   rfl
 
-/-- Augmented performance functional (`\label{aug}`, lines 350–351):
+/-- Augmented performance functional (Eq. (16), lines 350–351):
 $J_a[x, \lambda, u] = \int_a^b [\mathcal{H}(t, x(t), \lambda(t), u(t)) -
 \lambda(t) f(t, x(t), u(t))]\,dt$. -/
-noncomputable def ewgfocpAugmentedObjective (L f : ℝ × ℝ × ℝ → ℝ) (a b : ℝ)
+@[expose] noncomputable def ewgfocpAugmentedObjective (L f : ℝ × ℝ × ℝ → ℝ) (a b : ℝ)
     (x lam u : ℝ → ℝ) : ℝ :=
   ∫ t in a..b, (ewgfocpHamiltonian L f t (x t) (lam t) (u t) - lam t * f (t, x t, u t))
 
@@ -188,10 +194,12 @@ theorem ewgfocpAugmentedObjective_eq_ewgfocpObjective (L f : ℝ × ℝ × ℝ �
     add_sub_cancel_right]
 
 /-- Partial derivative $\partial F / \partial x (t, x, u)$. -/
+@[expose]
 noncomputable def partialX (F : ℝ × ℝ × ℝ → ℝ) (t x u : ℝ) : ℝ :=
   deriv (fun s ↦ F (t, s, u)) x
 
 /-- Partial derivative $\partial F / \partial u (t, x, u)$. -/
+@[expose]
 noncomputable def partialU (F : ℝ × ℝ × ℝ → ℝ) (t x u : ℝ) : ℝ :=
   deriv (fun v ↦ F (t, x, v)) u
 
@@ -207,18 +215,44 @@ noncomputable def hamiltonianPartialLam (L f : ℝ × ℝ × ℝ → ℝ) (t x l
 noncomputable def hamiltonianPartialU (L f : ℝ × ℝ × ℝ → ℝ) (t x lam u : ℝ) : ℝ :=
   deriv (fun v ↦ ewgfocpHamiltonian L f t x lam v) u
 
+private lemma hamiltonianPartialX_eq_of_diff {L f : ℝ × ℝ × ℝ → ℝ} {t x lam u : ℝ}
+    (hLx : DifferentiableAt ℝ (fun s ↦ L (t, s, u)) x)
+    (hfx : DifferentiableAt ℝ (fun s ↦ f (t, s, u)) x) :
+    hamiltonianPartialX L f t x lam u = partialX L t x u + lam * partialX f t x u := by
+  unfold hamiltonianPartialX partialX ewgfocpHamiltonian
+  rw [deriv_fun_add hLx (hfx.const_mul lam), deriv_const_mul lam hfx]
+
+private lemma hamiltonianPartialU_eq_of_diff {L f : ℝ × ℝ × ℝ → ℝ} {t x lam u : ℝ}
+    (hLu : DifferentiableAt ℝ (fun v ↦ L (t, x, v)) u)
+    (hfu : DifferentiableAt ℝ (fun v ↦ f (t, x, v)) u) :
+    hamiltonianPartialU L f t x lam u = partialU L t x u + lam * partialU f t x u := by
+  unfold hamiltonianPartialU partialU ewgfocpHamiltonian
+  rw [deriv_fun_add hLu (hfu.const_mul lam), deriv_const_mul lam hfu]
+
 /-- Evaluation of $\partial \mathcal{H} / \partial x$ for $C^1$ functions $L, f$. -/
 theorem hamiltonianPartialX_eq {L f : ℝ × ℝ × ℝ → ℝ} (hL : ContDiff ℝ 1 L) (hf : ContDiff ℝ 1 f)
     (t x lam u : ℝ) :
-    hamiltonianPartialX L f t x lam u = partialX L t x u + lam * partialX f t x u := by
-  have hLx : DifferentiableAt ℝ (fun s ↦ L (t, s, u)) x :=
-    (hL.differentiable one_ne_zero).differentiableAt.comp x
-      ((differentiableAt_const t).prodMk (differentiableAt_id.prodMk (differentiableAt_const u)))
-  have hfx : DifferentiableAt ℝ (fun s ↦ f (t, s, u)) x :=
-    (hf.differentiable one_ne_zero).differentiableAt.comp x
-      ((differentiableAt_const t).prodMk (differentiableAt_id.prodMk (differentiableAt_const u)))
-  unfold hamiltonianPartialX partialX ewgfocpHamiltonian
-  rw [deriv_fun_add hLx (hfx.const_mul lam), deriv_const_mul lam hfx]
+    hamiltonianPartialX L f t x lam u = partialX L t x u + lam * partialX f t x u :=
+  hamiltonianPartialX_eq_of_diff
+    ((hL.differentiable one_ne_zero).differentiableAt.comp x
+      ((differentiableAt_const t).prodMk (differentiableAt_id.prodMk (differentiableAt_const u))))
+    ((hf.differentiable one_ne_zero).differentiableAt.comp x
+      ((differentiableAt_const t).prodMk (differentiableAt_id.prodMk (differentiableAt_const u))))
+
+/-- Evaluation of $\partial \mathcal{H} / \partial x$ for functions $C^1$ on
+$[a, b] \times \mathbb{R} \times \mathbb{R}$. -/
+theorem hamiltonianPartialX_eq_of_contDiffOn {a b : ℝ} {L f : ℝ × ℝ × ℝ → ℝ}
+    (hL : ContDiffOn ℝ 1 L (Icc a b ×ˢ univ ×ˢ univ))
+    (hf : ContDiffOn ℝ 1 f (Icc a b ×ˢ univ ×ˢ univ))
+    {t : ℝ} (ht : t ∈ Icc a b) (x lam u : ℝ) :
+    hamiltonianPartialX L f t x lam u = partialX L t x u + lam * partialX f t x u :=
+  hamiltonianPartialX_eq_of_diff
+    (((hL.differentiableOn one_ne_zero).comp ((differentiable_const t).prodMk
+      (differentiable_id.prodMk (differentiable_const u))).differentiableOn
+      fun _ _ ↦ ⟨ht, mem_univ _, mem_univ _⟩).differentiableAt univ_mem)
+    (((hf.differentiableOn one_ne_zero).comp ((differentiable_const t).prodMk
+      (differentiable_id.prodMk (differentiable_const u))).differentiableOn
+      fun _ _ ↦ ⟨ht, mem_univ _, mem_univ _⟩).differentiableAt univ_mem)
 
 /-- Evaluation of $\partial \mathcal{H} / \partial \lambda = f(t, x, u)$. -/
 theorem hamiltonianPartialLam_eq (L f : ℝ × ℝ × ℝ → ℝ) (t x lam u : ℝ) :
@@ -231,19 +265,31 @@ theorem hamiltonianPartialLam_eq (L f : ℝ × ℝ × ℝ → ℝ) (t x lam u : 
 /-- Evaluation of $\partial \mathcal{H} / \partial u$ for $C^1$ functions $L, f$. -/
 theorem hamiltonianPartialU_eq {L f : ℝ × ℝ × ℝ → ℝ} (hL : ContDiff ℝ 1 L) (hf : ContDiff ℝ 1 f)
     (t x lam u : ℝ) :
-    hamiltonianPartialU L f t x lam u = partialU L t x u + lam * partialU f t x u := by
-  have hLu : DifferentiableAt ℝ (fun v ↦ L (t, x, v)) u :=
-    (hL.differentiable one_ne_zero).differentiableAt.comp u
-      ((differentiableAt_const t).prodMk ((differentiableAt_const x).prodMk differentiableAt_id))
-  have hfu : DifferentiableAt ℝ (fun v ↦ f (t, x, v)) u :=
-    (hf.differentiable one_ne_zero).differentiableAt.comp u
-      ((differentiableAt_const t).prodMk ((differentiableAt_const x).prodMk differentiableAt_id))
-  unfold hamiltonianPartialU partialU ewgfocpHamiltonian
-  rw [deriv_fun_add hLu (hfu.const_mul lam), deriv_const_mul lam hfu]
+    hamiltonianPartialU L f t x lam u = partialU L t x u + lam * partialU f t x u :=
+  hamiltonianPartialU_eq_of_diff
+    ((hL.differentiable one_ne_zero).differentiableAt.comp u
+      ((differentiableAt_const t).prodMk ((differentiableAt_const x).prodMk differentiableAt_id)))
+    ((hf.differentiable one_ne_zero).differentiableAt.comp u
+      ((differentiableAt_const t).prodMk ((differentiableAt_const x).prodMk differentiableAt_id)))
 
-/-- Hamiltonian system condition (`\label{eq:HS}`, lines 318–328). -/
-def SatisfiesHamiltonianSystem (L : ℝ × ℝ × ℝ → ℝ) (B : ℝ → ℝ) (α β a b : ℝ) (w : ℝ → ℝ)
-    (f : ℝ × ℝ × ℝ → ℝ) (x lam u : ℝ → ℝ) : Prop :=
+/-- Evaluation of $\partial \mathcal{H} / \partial u$ for functions $C^1$ on
+$[a, b] \times \mathbb{R} \times \mathbb{R}$. -/
+theorem hamiltonianPartialU_eq_of_contDiffOn {a b : ℝ} {L f : ℝ × ℝ × ℝ → ℝ}
+    (hL : ContDiffOn ℝ 1 L (Icc a b ×ˢ univ ×ˢ univ))
+    (hf : ContDiffOn ℝ 1 f (Icc a b ×ˢ univ ×ˢ univ))
+    {t : ℝ} (ht : t ∈ Icc a b) (x lam u : ℝ) :
+    hamiltonianPartialU L f t x lam u = partialU L t x u + lam * partialU f t x u :=
+  hamiltonianPartialU_eq_of_diff
+    (((hL.differentiableOn one_ne_zero).comp ((differentiable_const t).prodMk
+      ((differentiable_const x).prodMk differentiable_id)).differentiableOn
+      fun _ _ ↦ ⟨ht, mem_univ _, mem_univ _⟩).differentiableAt univ_mem)
+    (((hf.differentiableOn one_ne_zero).comp ((differentiable_const t).prodMk
+      ((differentiable_const x).prodMk differentiable_id)).differentiableOn
+      fun _ _ ↦ ⟨ht, mem_univ _, mem_univ _⟩).differentiableAt univ_mem)
+
+/-- Hamiltonian system condition (Eq. (13), lines 318–328). -/
+@[expose] def SatisfiesHamiltonianSystem (L : ℝ × ℝ × ℝ → ℝ) (B : ℝ → ℝ) (α β a b : ℝ)
+    (w : ℝ → ℝ) (f : ℝ × ℝ × ℝ → ℝ) (x lam u : ℝ → ℝ) : Prop :=
   ∀ t ∈ Icc a b,
     leftWeightedGenFracDeriv B α β a b w x t =
       hamiltonianPartialLam L f t (x t) (lam t) (u t) ∧
@@ -251,7 +297,7 @@ def SatisfiesHamiltonianSystem (L : ℝ × ℝ × ℝ → ℝ) (B : ℝ → ℝ)
       hamiltonianPartialX L f t (x t) (lam t) (u t)
 
 /-- Definitional equivalence for `SatisfiesHamiltonianSystem`. -/
-@[simp, grind =] theorem satisfiesHamiltonianSystem_iff {L : ℝ × ℝ × ℝ → ℝ} {B : ℝ → ℝ}
+@[grind =] theorem satisfiesHamiltonianSystem_iff {L : ℝ × ℝ × ℝ → ℝ} {B : ℝ → ℝ}
     {α β a b : ℝ} {w : ℝ → ℝ} {f : ℝ × ℝ × ℝ → ℝ} {x lam u : ℝ → ℝ} :
     SatisfiesHamiltonianSystem L B α β a b w f x lam u ↔
       ∀ t ∈ Icc a b,
@@ -261,12 +307,13 @@ def SatisfiesHamiltonianSystem (L : ℝ × ℝ × ℝ → ℝ) (B : ℝ → ℝ)
           hamiltonianPartialX L f t (x t) (lam t) (u t) :=
   Iff.rfl
 
-/-- Stationary condition (`\label{eq:SC}`, lines 331–334). -/
-def SatisfiesStationaryCondition (L f : ℝ × ℝ × ℝ → ℝ) (a b : ℝ) (x lam u : ℝ → ℝ) : Prop :=
+/-- Stationary condition (Eq. (14), lines 331–334). -/
+@[expose] def SatisfiesStationaryCondition (L f : ℝ × ℝ × ℝ → ℝ) (a b : ℝ)
+    (x lam u : ℝ → ℝ) : Prop :=
   ∀ t ∈ Icc a b, hamiltonianPartialU L f t (x t) (lam t) (u t) = 0
 
 /-- Definitional equivalence for `SatisfiesStationaryCondition`. -/
-@[simp, grind =] theorem satisfiesStationaryCondition_iff {L f : ℝ × ℝ × ℝ → ℝ} {a b : ℝ}
+@[grind =] theorem satisfiesStationaryCondition_iff {L f : ℝ × ℝ × ℝ → ℝ} {a b : ℝ}
     {x lam u : ℝ → ℝ} :
     SatisfiesStationaryCondition L f a b x lam u ↔
       ∀ t ∈ Icc a b, hamiltonianPartialU L f t (x t) (lam t) (u t) = 0 :=
@@ -274,40 +321,59 @@ def SatisfiesStationaryCondition (L f : ℝ × ℝ × ℝ → ℝ) (a b : ℝ) (
 
 end ProblemDefinitions
 
-/-! ### First Variation of the Augmented Functional (`\label{ogmented}`–`\label{varogmented}`) -/
+/-! ### First Variation of the Augmented Functional (Eqs. (17)–(19)) -/
 
 section FirstVariation
 
-private lemma continuous_partialX {F : ℝ × ℝ × ℝ → ℝ} (hF : ContDiff ℝ 1 F) :
-    Continuous fun p : ℝ × ℝ × ℝ ↦ partialX F p.1 p.2.1 p.2.2 := by
-  have hd : Continuous fun p : ℝ × ℝ × ℝ ↦ fderiv ℝ F p (0, 1, 0) :=
-    ((hF.continuous_fderiv one_ne_zero).clm_apply continuous_const)
-  refine hd.congr fun p ↦ ?_
-  have hcomp : HasDerivAt (fun s ↦ F (p.1, s, p.2.2)) (fderiv ℝ F p (0, 1, 0)) p.2.1 := by
-    have hp : HasDerivAt (fun s : ℝ ↦ (p.1, s, p.2.2)) (0, 1, 0) p.2.1 :=
-      (hasDerivAt_const p.2.1 p.1).prodMk
-        ((hasDerivAt_id' p.2.1).prodMk (hasDerivAt_const p.2.1 p.2.2))
-    exact (hF.differentiable one_ne_zero).differentiableAt.hasFDerivAt.comp_hasDerivAt p.2.1 hp
-  exact hcomp.deriv.symm
+private lemma uniqueDiffOn_Icc_prod_univ {a b : ℝ} (hab : a < b) :
+    UniqueDiffOn ℝ (Icc a b ×ˢ (univ : Set ℝ) ×ˢ (univ : Set ℝ)) :=
+  (uniqueDiffOn_Icc hab).prod (uniqueDiffOn_univ.prod uniqueDiffOn_univ)
 
-private lemma continuous_partialU {F : ℝ × ℝ × ℝ → ℝ} (hF : ContDiff ℝ 1 F) :
-    Continuous fun p : ℝ × ℝ × ℝ ↦ partialU F p.1 p.2.1 p.2.2 := by
-  have hd : Continuous fun p : ℝ × ℝ × ℝ ↦ fderiv ℝ F p (0, 0, 1) :=
-    ((hF.continuous_fderiv one_ne_zero).clm_apply continuous_const)
-  refine hd.congr fun p ↦ ?_
-  have hcomp : HasDerivAt (fun v ↦ F (p.1, p.2.1, v)) (fderiv ℝ F p (0, 0, 1)) p.2.2 := by
-    have hp : HasDerivAt (fun v : ℝ ↦ (p.1, p.2.1, v)) (0, 0, 1) p.2.2 :=
-      (hasDerivAt_const p.2.2 p.1).prodMk
-        ((hasDerivAt_const p.2.2 p.2.1).prodMk (hasDerivAt_id' p.2.2))
-    exact (hF.differentiable one_ne_zero).differentiableAt.hasFDerivAt.comp_hasDerivAt p.2.2 hp
-  exact hcomp.deriv.symm
+private lemma continuousOn_partialX_of_contDiffOn {a b : ℝ} (hab : a < b)
+    {F : ℝ × ℝ × ℝ → ℝ} (hF : ContDiffOn ℝ 1 F (Icc a b ×ˢ univ ×ˢ univ)) :
+    ContinuousOn (fun p : ℝ × ℝ × ℝ ↦ partialX F p.1 p.2.1 p.2.2) (Icc a b ×ˢ univ ×ˢ univ) := by
+  let S : Set (ℝ × ℝ × ℝ) := Icc a b ×ˢ univ ×ˢ univ
+  have hd : ContinuousOn (fun p : ℝ × ℝ × ℝ ↦ fderivWithin ℝ F S p (0, 1, 0)) S :=
+    (hF.continuousOn_fderivWithin (uniqueDiffOn_Icc_prod_univ hab) le_rfl).clm_apply
+      continuousOn_const
+  refine hd.congr fun p hp ↦ ?_
+  have hp_fderiv : HasFDerivWithinAt F (fderivWithin ℝ F S p) S p :=
+    ((hF.differentiableOn one_ne_zero) p hp).hasFDerivWithinAt
+  have hline : HasDerivAt (fun s : ℝ ↦ (p.1, s, p.2.2)) (0, 1, 0) p.2.1 :=
+    (hasDerivAt_const p.2.1 p.1).prodMk
+      ((hasDerivAt_id' p.2.1).prodMk (hasDerivAt_const p.2.1 p.2.2))
+  have hmaps : MapsTo (fun s : ℝ ↦ (p.1, s, p.2.2)) univ S :=
+    fun _ _ ↦ ⟨hp.1, mem_univ _, mem_univ _⟩
+  have hcomp : HasDerivAt (fun s : ℝ ↦ F (p.1, s, p.2.2)) (fderivWithin ℝ F S p (0, 1, 0)) p.2.1 :=
+    hasDerivWithinAt_univ.mp (hp_fderiv.comp_hasDerivWithinAt p.2.1 hline.hasDerivWithinAt hmaps)
+  exact hcomp.deriv
+
+private lemma continuousOn_partialU_of_contDiffOn {a b : ℝ} (hab : a < b)
+    {F : ℝ × ℝ × ℝ → ℝ} (hF : ContDiffOn ℝ 1 F (Icc a b ×ˢ univ ×ˢ univ)) :
+    ContinuousOn (fun p : ℝ × ℝ × ℝ ↦ partialU F p.1 p.2.1 p.2.2) (Icc a b ×ˢ univ ×ˢ univ) := by
+  let S : Set (ℝ × ℝ × ℝ) := Icc a b ×ˢ univ ×ˢ univ
+  have hd : ContinuousOn (fun p : ℝ × ℝ × ℝ ↦ fderivWithin ℝ F S p (0, 0, 1)) S :=
+    (hF.continuousOn_fderivWithin (uniqueDiffOn_Icc_prod_univ hab) le_rfl).clm_apply
+      continuousOn_const
+  refine hd.congr fun p hp ↦ ?_
+  have hp_fderiv : HasFDerivWithinAt F (fderivWithin ℝ F S p) S p :=
+    ((hF.differentiableOn one_ne_zero) p hp).hasFDerivWithinAt
+  have hline : HasDerivAt (fun v : ℝ ↦ (p.1, p.2.1, v)) (0, 0, 1) p.2.2 :=
+    (hasDerivAt_const p.2.2 p.1).prodMk
+      ((hasDerivAt_const p.2.2 p.2.1).prodMk (hasDerivAt_id' p.2.2))
+  have hmaps : MapsTo (fun v : ℝ ↦ (p.1, p.2.1, v)) univ S :=
+    fun _ _ ↦ ⟨hp.1, mem_univ _, mem_univ _⟩
+  have hcomp : HasDerivAt (fun v : ℝ ↦ F (p.1, p.2.1, v)) (fderivWithin ℝ F S p (0, 0, 1)) p.2.2 :=
+    hasDerivWithinAt_univ.mp (hp_fderiv.comp_hasDerivWithinAt p.2.2 hline.hasDerivWithinAt hmaps)
+  exact hcomp.deriv
 
 /-- Integration-by-parts transformation of the first variation $\delta J_a[x, \lambda, u]$
-(`\label{ogmented}` to `\label{varogmented}`, lines 354–381) for $x, \delta x \in H^1(a, b)$ and
+(Eqs. (17)–(19), lines 354–381) for $x, \delta x \in H^1(a, b)$ and
 $\lambda, \delta \lambda \in AC([a, b])$. -/
 theorem firstVariation_augmentedObjective_eq {L f : ℝ × ℝ × ℝ → ℝ} {B : ℝ → ℝ} {α β a b : ℝ}
     (hab : a < b) (hα : α ∈ Ico 0 1) (hβ : 0 < β) (hB : B α ≠ 0)
-    (hL : ContDiff ℝ 1 L) (hf : ContDiff ℝ 1 f)
+    (hL : ContDiffOn ℝ 1 L (Icc a b ×ˢ univ ×ˢ univ))
+    (hf : ContDiffOn ℝ 1 f (Icc a b ×ˢ univ ×ˢ univ))
     {w x lam u dx dlam du : ℝ → ℝ}
     (hw : ContDiffOn ℝ 1 w (Icc a b)) (hwpos : ∀ t ∈ Icc a b, 0 < w t)
     (hx : MemIntervalH1 a b x) (hlam : AbsolutelyContinuousOnInterval lam a b)
@@ -331,17 +397,19 @@ theorem firstVariation_augmentedObjective_eq {L f : ℝ × ℝ × ℝ → ℝ} {
   have hdlam_cont : ContinuousOn dlam (Icc a b) := uIcc_of_le hab.le ▸ hdlam.continuousOn
   have h_traj : ContinuousOn (fun t ↦ (t, x t, u t)) (Icc a b) :=
     continuousOn_id.prodMk (hx.continuousOn.prodMk hu)
+  have h_maps : MapsTo (fun t ↦ (t, x t, u t)) (Icc a b) (Icc a b ×ˢ univ ×ˢ univ) :=
+    fun _ ht ↦ ⟨ht, mem_univ _, mem_univ _⟩
   have hHx_c : ContinuousOn (fun t ↦ hamiltonianPartialX L f t (x t) (lam t) (u t)) (Icc a b) :=
-    (((continuous_partialX hL).comp_continuousOn h_traj).add
-      (hlam_cont.mul ((continuous_partialX hf).comp_continuousOn h_traj))).congr fun t _ ↦
-        hamiltonianPartialX_eq hL hf t (x t) (lam t) (u t)
+    (((continuousOn_partialX_of_contDiffOn hab hL).comp h_traj h_maps).add
+      (hlam_cont.mul ((continuousOn_partialX_of_contDiffOn hab hf).comp h_traj h_maps))).congr
+      fun t ht ↦ hamiltonianPartialX_eq_of_contDiffOn hL hf ht (x t) (lam t) (u t)
   have hHlam_c : ContinuousOn (fun t ↦ hamiltonianPartialLam L f t (x t) (lam t) (u t)) (Icc a b) :=
-    (hf.continuous.comp_continuousOn h_traj).congr fun t _ ↦
+    (hf.continuousOn.comp h_traj h_maps).congr fun t _ ↦
       hamiltonianPartialLam_eq L f t (x t) (lam t) (u t)
   have hHu_c : ContinuousOn (fun t ↦ hamiltonianPartialU L f t (x t) (lam t) (u t)) (Icc a b) :=
-    (((continuous_partialU hL).comp_continuousOn h_traj).add
-      (hlam_cont.mul ((continuous_partialU hf).comp_continuousOn h_traj))).congr fun t _ ↦
-        hamiltonianPartialU_eq hL hf t (x t) (lam t) (u t)
+    (((continuousOn_partialU_of_contDiffOn hab hL).comp h_traj h_maps).add
+      (hlam_cont.mul ((continuousOn_partialU_of_contDiffOn hab hf).comp h_traj h_maps))).congr
+      fun t ht ↦ hamiltonianPartialU_eq_of_contDiffOn hL hf ht (x t) (lam t) (u t)
   have hDx_c : ContinuousOn (leftWeightedGenFracDeriv B α β a b w x) (Icc a b) :=
     continuousOn_leftWeightedGenFracDeriv hab hβ hw.continuousOn hw0 hx.continuousOn
   have hDdx_c : ContinuousOn (leftWeightedGenFracDeriv B α β a b w dx) (Icc a b) :=
@@ -376,25 +444,32 @@ end FirstVariation
 
 section PontryaginMaximumPrinciple
 
-private lemma hasDerivAt_partialX {F : ℝ × ℝ × ℝ → ℝ} (hF : ContDiff ℝ 1 F) (t x u : ℝ) :
+private lemma hasDerivAt_partialX_of_contDiffOn {a b : ℝ} {F : ℝ × ℝ × ℝ → ℝ}
+    (hF : ContDiffOn ℝ 1 F (Icc a b ×ˢ univ ×ˢ univ)) {t : ℝ} (ht : t ∈ Icc a b) (x u : ℝ) :
     HasDerivAt (fun s ↦ F (t, s, u)) (partialX F t x u) x :=
-  (((hF.differentiable one_ne_zero).differentiableAt.comp x
-    ((differentiableAt_const t).prodMk
-      (differentiableAt_id.prodMk (differentiableAt_const u))))).hasDerivAt
+  (((hF.differentiableOn one_ne_zero).comp
+    ((differentiable_const t).prodMk
+      (differentiable_id.prodMk (differentiable_const u))).differentiableOn
+    fun _ _ ↦ ⟨ht, mem_univ _, mem_univ _⟩).differentiableAt univ_mem).hasDerivAt
 
-private lemma hasDerivAt_partialU {F : ℝ × ℝ × ℝ → ℝ} (hF : ContDiff ℝ 1 F) (t x u : ℝ) :
+private lemma hasDerivAt_partialU_of_contDiffOn {a b : ℝ} {F : ℝ × ℝ × ℝ → ℝ}
+    (hF : ContDiffOn ℝ 1 F (Icc a b ×ˢ univ ×ˢ univ)) {t : ℝ} (ht : t ∈ Icc a b) (x u : ℝ) :
     HasDerivAt (fun v ↦ F (t, x, v)) (partialU F t x u) u :=
-  (((hF.differentiable one_ne_zero).differentiableAt.comp u
-    ((differentiableAt_const t).prodMk
-      ((differentiableAt_const x).prodMk differentiableAt_id)))).hasDerivAt
+  (((hF.differentiableOn one_ne_zero).comp
+    ((differentiable_const t).prodMk
+      ((differentiable_const x).prodMk differentiable_id)).differentiableOn
+    fun _ _ ↦ ⟨ht, mem_univ _, mem_univ _⟩).differentiableAt univ_mem).hasDerivAt
 
-private lemma hasFDerivAt_pair_XU {F : ℝ × ℝ × ℝ → ℝ} (hF : ContDiff ℝ 1 F) (t x u : ℝ) :
+private lemma hasFDerivAt_pair_XU_of_contDiffOn {a b : ℝ} {F : ℝ × ℝ × ℝ → ℝ}
+    (hF : ContDiffOn ℝ 1 F (Icc a b ×ˢ univ ×ˢ univ)) {t : ℝ} (ht : t ∈ Icc a b) (x u : ℝ) :
     HasFDerivAt (fun q : ℝ × ℝ ↦ F (t, q.1, q.2))
       (partialX F t x u • ContinuousLinearMap.fst ℝ ℝ ℝ +
         partialU F t x u • ContinuousLinearMap.snd ℝ ℝ ℝ) (x, u) := by
   have hdiff : DifferentiableAt ℝ (fun q : ℝ × ℝ ↦ F (t, q.1, q.2)) (x, u) :=
-    (hF.differentiable one_ne_zero).differentiableAt.comp (x, u)
-      ((differentiableAt_const t).prodMk (differentiableAt_fst.prodMk differentiableAt_snd))
+    ((hF.differentiableOn one_ne_zero).comp
+      ((differentiable_const t).prodMk
+        (differentiable_fst.prodMk differentiable_snd)).differentiableOn
+      fun _ _ ↦ ⟨ht, mem_univ _, mem_univ _⟩).differentiableAt univ_mem
   convert hdiff.hasFDerivAt using 1
   ext
   · have hc : HasDerivAt (fun s : ℝ ↦ F (t, s, u))
@@ -406,7 +481,8 @@ private lemma hasFDerivAt_pair_XU {F : ℝ × ℝ × ℝ → ℝ} (hF : ContDiff
           (fderiv ℝ (fun q : ℝ × ℝ ↦ F (t, q.1, q.2)) (x, u))
             ((1 : ℝ) • (1 : ℝ), (1 : ℝ) • (0 : ℝ))
         simp
-    simpa [smul_eq_mul] using (hc.deriv.symm.trans (hasDerivAt_partialX hF t x u).deriv).symm
+    simpa [smul_eq_mul] using
+      (hc.deriv.symm.trans (hasDerivAt_partialX_of_contDiffOn hF ht x u).deriv).symm
   · have hc : HasDerivAt (fun v : ℝ ↦ F (t, x, v))
         (fderiv ℝ (fun q : ℝ × ℝ ↦ F (t, q.1, q.2)) (x, u) (0, 1)) u := by
       convert (hdiff.hasFDerivAt.comp u
@@ -416,7 +492,8 @@ private lemma hasFDerivAt_pair_XU {F : ℝ × ℝ × ℝ → ℝ} (hF : ContDiff
           (fderiv ℝ (fun q : ℝ × ℝ ↦ F (t, q.1, q.2)) (x, u))
             ((1 : ℝ) • (0 : ℝ), (1 : ℝ) • (1 : ℝ))
         simp
-    simpa [smul_eq_mul] using (hc.deriv.symm.trans (hasDerivAt_partialU hF t x u).deriv).symm
+    simpa [smul_eq_mul] using
+      (hc.deriv.symm.trans (hasDerivAt_partialU_of_contDiffOn hF ht x u).deriv).symm
 
 private lemma exists_sign_on_Icc {a b : ℝ} (hab : a ≤ b) {g : ℝ → ℝ}
     (hg : ContinuousOn g (Icc a b)) (hg0 : ∀ t ∈ Icc a b, g t ≠ 0) :
@@ -438,7 +515,7 @@ private lemma exists_sign_on_Icc {a b : ℝ} (hab : a ≤ b) {g : ℝ → ℝ}
       exact hg0 c ⟨hc.1, hc.2.trans ht.2⟩ hgc
 
 private lemma exists_implicit_control_pos {a b : ℝ} (hab : a < b) {U : Set ℝ} (hU : IsOpen U)
-    {f : ℝ × ℝ × ℝ → ℝ} (hf : ContDiff ℝ 1 f) {x u dx g : ℝ → ℝ}
+    {f : ℝ × ℝ × ℝ → ℝ} (hf : ContDiffOn ℝ 1 f (Icc a b ×ˢ univ ×ˢ univ)) {x u dx g : ℝ → ℝ}
     (hx : ContinuousOn x (Icc a b)) (hu : ContinuousOn u (Icc a b))
     (huU : ∀ t ∈ Icc a b, u t ∈ U)
     (hreg : ∀ t ∈ Icc a b, 0 < partialU f t (x t) (u t))
@@ -468,19 +545,17 @@ private lemma exists_implicit_control_pos {a b : ℝ} (hab : a < b) {U : Set ℝ
   have hMg_pos : 0 < Mg + 1 := by
     have : 0 ≤ Mg := (abs_nonneg _).trans (hMg a (left_mem_Icc.mpr hab.le))
     linarith
-  have hfu_cont : Continuous fun p : ℝ × ℝ × ℝ ↦ partialU f p.1 p.2.1 p.2.2 :=
-    continuous_partialU hf
-  have hfx_cont : Continuous fun p : ℝ × ℝ × ℝ ↦ partialX f p.1 p.2.1 p.2.2 :=
-    continuous_partialX hf
+  have hfu_cont : ContinuousOn (fun p : ℝ × ℝ × ℝ ↦ partialU f p.1 p.2.1 p.2.2)
+      (Icc a b ×ˢ univ ×ˢ univ) := continuousOn_partialU_of_contDiffOn hab hf
+  have hfx_cont : ContinuousOn (fun p : ℝ × ℝ × ℝ ↦ partialX f p.1 p.2.1 p.2.2)
+      (Icc a b ×ˢ univ ×ˢ univ) := continuousOn_partialX_of_contDiffOn hab hf
   have h_tub : ∀ t ∈ Icc a b, ∃ r > 0, ∀ s ∈ Icc a b, |s - t| < r →
       ∀ ξ v, |ξ - x s| ≤ r → |v - u s| ≤ r →
         partialU f t (x t) (u t) / 2 ≤ partialU f s ξ v := by
     intro t ht
     have hpos : 0 < partialU f t (x t) (u t) := hreg t ht
-    have hnhds : {p : ℝ × ℝ × ℝ | partialU f t (x t) (u t) / 2 < partialU f p.1 p.2.1 p.2.2} ∈
-        𝓝 (t, x t, u t) :=
-      hfu_cont.continuousAt.preimage_mem_nhds (Ioi_mem_nhds (by linarith))
-    obtain ⟨δ₁, hδ₁, hball⟩ := Metric.mem_nhds_iff.mp hnhds
+    obtain ⟨δ₁, hδ₁, hball⟩ := Metric.continuousOn_iff.mp hfu_cont (t, x t, u t)
+      ⟨ht, mem_univ _, mem_univ _⟩ (partialU f t (x t) (u t) / 2) (by linarith)
     obtain ⟨δ₂, hδ₂, hcx⟩ := Metric.continuousOn_iff.mp hx t ht (δ₁ / 3) (by linarith)
     obtain ⟨δ₃, hδ₃, hcu⟩ := Metric.continuousOn_iff.mp hu t ht (δ₁ / 3) (by linarith)
     refine ⟨min (min (δ₁ / 3) δ₂) δ₃, lt_min (lt_min (by linarith) hδ₂) hδ₃,
@@ -503,14 +578,17 @@ private lemma exists_implicit_control_pos {a b : ℝ} (hab : a < b) {U : Set ℝ
     have hp : dist (s, ξ, v) (t, x t, u t) < δ₁ := by
       rw [Prod.dist_eq, Prod.dist_eq]
       exact max_lt (by linarith) (max_lt (by linarith) (by linarith))
-    exact (hball hp).le
+    have hdist := hball (s, ξ, v) ⟨hs, mem_univ _, mem_univ _⟩ hp
+    rw [Real.dist_eq, abs_lt] at hdist
+    linarith [hdist.1]
   choose r hr_pos hr_bound using h_tub
   obtain ⟨T, hT_sub⟩ := hcomp_Icc.elim_finite_subcover
     (fun t : Icc a b ↦ Metric.ball t.1 (r t.1 t.2))
     (fun _ ↦ Metric.isOpen_ball)
     (fun t ht ↦ mem_iUnion.mpr ⟨⟨t, ht⟩, Metric.mem_ball_self (hr_pos t ht)⟩)
   have hcont_reg : ContinuousOn (fun t ↦ partialU f t (x t) (u t) / 2) (Icc a b) :=
-    ((hfu_cont.comp_continuousOn (continuousOn_id.prodMk (hx.prodMk hu))).div_const 2)
+    ((hfu_cont.comp (continuousOn_id.prodMk (hx.prodMk hu))
+      fun _ ht ↦ ⟨ht, mem_univ _, mem_univ _⟩).div_const 2)
   obtain ⟨t₀, ht₀, hmin_t₀⟩ := hcomp_Icc.exists_isMinOn hne_Icc hcont_reg
   set m := partialU f t₀ (x t₀) (u t₀) / 2
   have hm_pos : 0 < m := by dsimp [m]; linarith [hreg t₀ ht₀]
@@ -544,7 +622,8 @@ private lemma exists_implicit_control_pos {a b : ℝ} (hab : a < b) {U : Set ℝ
     exact ⟨(a, x a, u a), ha,
       ⟨by linarith [(abs_le.mp hMxa).1], by linarith [(abs_le.mp hMxa).2]⟩,
       ⟨by linarith [(abs_le.mp hMua).1], by linarith [(abs_le.mp hMua).2]⟩⟩
-  obtain ⟨Lx, hLx⟩ := hK_comp.exists_bound_of_continuousOn hfx_cont.continuousOn
+  obtain ⟨Lx, hLx⟩ := hK_comp.exists_bound_of_continuousOn
+    (hfx_cont.mono fun _ hp ↦ ⟨hp.1, mem_univ _, mem_univ _⟩)
   simp only [Real.norm_eq_abs] at hLx
   have hLx_pos : 0 < Lx + 1 := by
     obtain ⟨p₀, hp₀⟩ := hK_ne
@@ -569,16 +648,18 @@ private lemma exists_implicit_control_pos {a b : ℝ} (hab : a < b) {U : Set ℝ
     intro s hs ξ hξ v₁ v₂ hv₁ hv₂ hv12
     have hmono : MonotoneOn (fun v ↦ f (s, ξ, v) - m * v) (Icc (u s - r₀) (u s + r₀)) := by
       refine monotoneOn_of_deriv_nonneg (convex_Icc _ _)
-        (((hf.continuous.comp (continuous_const.prodMk
-          (continuous_const.prodMk continuous_id))).sub
+        (((hf.continuousOn.comp_continuous (continuous_const.prodMk
+          (continuous_const.prodMk continuous_id))
+          fun _ ↦ ⟨hs, mem_univ _, mem_univ _⟩).sub
           (continuous_const.mul continuous_id)).continuousOn)
-        (fun v _ ↦ ((hasDerivAt_partialU hf s ξ v).sub
+        (fun v _ ↦ ((hasDerivAt_partialU_of_contDiffOn hf hs ξ v).sub
           ((hasDerivAt_id' v).const_mul m)).differentiableAt.differentiableWithinAt)
         fun v hv ↦ ?_
       rw [interior_Icc] at hv
       have hvr : |v - u s| ≤ r₀ := abs_le.mpr ⟨by linarith [hv.1], by linarith [hv.2]⟩
       have hd : deriv (fun w ↦ f (s, ξ, w) - m * w) v = partialU f s ξ v - m :=
-        ((hasDerivAt_partialU hf s ξ v).sub (by simpa using (hasDerivAt_id' v).const_mul m)).deriv
+        ((hasDerivAt_partialU_of_contDiffOn hf hs ξ v).sub
+          (by simpa using (hasDerivAt_id' v).const_mul m)).deriv
       rw [hd]; linarith [hr₀_fu s hs ξ v hξ hvr]
     have hle := hmono hv₁ hv₂ hv12
     dsimp only at hle; linarith
@@ -609,7 +690,7 @@ private lemma exists_implicit_control_pos {a b : ℝ} (hab : a < b) {U : Set ℝ
         have hpK := h_memK t ht ξ (u t) hξr (by simp [hr₀_pos.le])
         rw [Real.norm_eq_abs]; linarith [hLx (t, ξ, u t) hpK]
       have hmvt := Convex.norm_image_sub_le_of_norm_hasDerivWithin_le
-        (fun ξ _ ↦ (hasDerivAt_partialX hf t ξ (u t)).hasDerivWithinAt) hbound
+        (fun ξ _ ↦ (hasDerivAt_partialX_of_contDiffOn hf ht ξ (u t)).hasDerivWithinAt) hbound
         (convex_Icc _ _) ⟨inf_le_left, le_sup_left⟩ ⟨inf_le_right, le_sup_right⟩
       rw [Real.norm_eq_abs, Real.norm_eq_abs] at hmvt
       have hdx_b : |dx t| ≤ Mdx + 1 := by linarith [hMdx t ht]
@@ -644,8 +725,9 @@ private lemma exists_implicit_control_pos {a b : ℝ} (hab : a < b) {U : Set ℝ
       linarith [h_step2, neg_le_abs (f (t, x t + ε * dx t, u t) - f (t, x t, u t)),
         le_abs_self (ε * g t), hrhs_lt]
     have hcont_v : ContinuousOn (fun v ↦ f (t, x t + ε * dx t, v)) (Icc (u t - r₀) (u t + r₀)) :=
-      (hf.continuous.comp (continuous_const.prodMk
-        (continuous_const.prodMk continuous_id))).continuousOn
+      (hf.continuousOn.comp_continuous (continuous_const.prodMk
+        (continuous_const.prodMk continuous_id))
+        fun _ ↦ ⟨ht, mem_univ _, mem_univ _⟩).continuousOn
     obtain ⟨v₀, hv₀_mem, hv₀_eq⟩ := intermediate_value_Icc (by linarith : u t - r₀ ≤ u t + r₀)
       hcont_v ⟨h_lower, h_upper⟩
     refine ⟨v₀, ⟨hv₀_mem, hv₀_eq⟩, fun v₁ ⟨hv₁_mem, hv₁_eq⟩ ↦ ?_⟩
@@ -697,7 +779,7 @@ private lemma exists_implicit_control_pos {a b : ℝ} (hab : a < b) {U : Set ℝ
         rw [Real.norm_eq_abs]
         linarith [hLx (t, ξ, u t) (h_memK t ht ξ (u t) hξr (by simp [hr₀_pos.le]))]
       have hmvt := Convex.norm_image_sub_le_of_norm_hasDerivWithin_le
-        (fun ξ _ ↦ (hasDerivAt_partialX hf t ξ (u t)).hasDerivWithinAt) hbound
+        (fun ξ _ ↦ (hasDerivAt_partialX_of_contDiffOn hf ht ξ (u t)).hasDerivWithinAt) hbound
         (convex_Icc _ _) (left_mem_Icc.mpr inf_le_sup) (right_mem_Icc.mpr inf_le_sup)
       rcases le_total (x t) (x t + ε * dx t) with hle | hge
       · rw [min_eq_left hle, max_eq_right hle, Real.norm_eq_abs, Real.norm_eq_abs,
@@ -767,9 +849,11 @@ private lemma exists_implicit_control_pos {a b : ℝ} (hab : a < b) {U : Set ℝ
         _ = r₀ := div_mul_cancel₀ _ hMdx_pos.ne'
     let ψ : ℝ → ℝ := fun s ↦ f (s, x s + ε * dx s, uε ε t) - (f (s, x s, u s) + ε * g s)
     have hψ_cont : ContinuousOn ψ (Icc a b) :=
-      ((hf.continuous.comp_continuousOn (continuousOn_id.prodMk
-        ((hx.add (continuousOn_const.mul hdx)).prodMk continuousOn_const))).sub
-        ((hf.continuous.comp_continuousOn (continuousOn_id.prodMk (hx.prodMk hu))).add
+      ((hf.continuousOn.comp (continuousOn_id.prodMk
+        ((hx.add (continuousOn_const.mul hdx)).prodMk continuousOn_const))
+        fun _ hs ↦ ⟨hs, mem_univ _, mem_univ _⟩).sub
+        ((hf.continuousOn.comp (continuousOn_id.prodMk (hx.prodMk hu))
+          fun _ hs ↦ ⟨hs, mem_univ _, mem_univ _⟩).add
           (continuousOn_const.mul hg)))
     have hψ_t : ψ t = 0 := by simp [ψ, heq_t]
     have hε_C : C * |ε| < r₀ := by
@@ -817,7 +901,7 @@ private lemma exists_implicit_control_pos {a b : ℝ} (hab : a < b) {U : Set ℝ
     intro t ht
     rw [hasDerivAt_iff_tendsto_slope_zero]
     have hfu_pos : 0 < partialU f t (x t) (u t) := hreg t ht
-    have hF_fd := hasFDerivAt_pair_XU hf t (x t) (u t)
+    have hF_fd := hasFDerivAt_pair_XU_of_contDiffOn hf ht (x t) (u t)
     have hF_lo := hF_fd.isLittleO
     have hq_tendsto : Tendsto (fun ε : ℝ ↦ (x t + ε * dx t, uε ε t)) (𝓝[≠] 0) (𝓝 (x t, u t)) := by
       rw [Metric.tendsto_nhdsWithin_nhds]
@@ -918,7 +1002,7 @@ private lemma exists_implicit_control_pos {a b : ℝ} (hab : a < b) {U : Set ℝ
   exact ⟨ε₀, C, uε, hε₀_pos, hC_pos, huε_zero, huε_cont, huε_props, huε_deriv⟩
 
 private lemma exists_implicit_control {a b : ℝ} (hab : a < b) {U : Set ℝ} (hU : IsOpen U)
-    {f : ℝ × ℝ × ℝ → ℝ} (hf : ContDiff ℝ 1 f) {x u dx g : ℝ → ℝ}
+    {f : ℝ × ℝ × ℝ → ℝ} (hf : ContDiffOn ℝ 1 f (Icc a b ×ˢ univ ×ˢ univ)) {x u dx g : ℝ → ℝ}
     (hx : ContinuousOn x (Icc a b)) (hu : ContinuousOn u (Icc a b))
     (huU : ∀ t ∈ Icc a b, u t ∈ U)
     (hreg : ∀ t ∈ Icc a b, partialU f t (x t) (u t) ≠ 0)
@@ -932,12 +1016,13 @@ private lemma exists_implicit_control {a b : ℝ} (hab : a < b) {U : Set ℝ} (h
       (∀ t ∈ Icc a b, HasDerivAt (fun ε ↦ uε ε t)
         ((g t - partialX f t (x t) (u t) * dx t) / partialU f t (x t) (u t)) 0) := by
   have hcont_fu : ContinuousOn (fun t ↦ partialU f t (x t) (u t)) (Icc a b) :=
-    (continuous_partialU hf).comp_continuousOn (continuousOn_id.prodMk (hx.prodMk hu))
+    (continuousOn_partialU_of_contDiffOn hab hf).comp
+      (continuousOn_id.prodMk (hx.prodMk hu)) fun _ ht ↦ ⟨ht, mem_univ _, mem_univ _⟩
   rcases exists_sign_on_Icc hab.le hcont_fu hreg with hpos | hneg
   · exact exists_implicit_control_pos hab hU hf hx hu huU hpos hdx hg
   · have hpos' : ∀ t ∈ Icc a b, 0 < partialU (-f) t (x t) (u t) := fun t ht ↦ by
       have hd : HasDerivAt (fun v ↦ (-f) (t, x t, v)) (-partialU f t (x t) (u t)) (u t) :=
-        (hasDerivAt_partialU hf t (x t) (u t)).neg
+        (hasDerivAt_partialU_of_contDiffOn hf ht (x t) (u t)).neg
       unfold partialU; rw [hd.deriv]; linarith [hneg t ht]
     obtain ⟨ε₀, C, uε, hε₀, hC, h0, hcont, hprops, hderiv⟩ :=
       exists_implicit_control_pos hab hU hf.neg hx hu huU hpos' hdx hg.neg
@@ -948,11 +1033,11 @@ private lemma exists_implicit_control {a b : ℝ} (hab : a < b) {U : Set ℝ} (h
       linarith
     · have hd_t := hderiv t ht
       have hpx : partialX (-f) t (x t) (u t) = -partialX f t (x t) (u t) := by
-        have hd := (hasDerivAt_partialX hf t (x t) (u t)).neg
+        have hd := (hasDerivAt_partialX_of_contDiffOn hf ht (x t) (u t)).neg
         unfold partialX
         simp [Pi.neg_apply]
       have hpu : partialU (-f) t (x t) (u t) = -partialU f t (x t) (u t) := by
-        have hd := (hasDerivAt_partialU hf t (x t) (u t)).neg
+        have hd := (hasDerivAt_partialU_of_contDiffOn hf ht (x t) (u t)).neg
         unfold partialU
         simp [Pi.neg_apply]
       have hquot : ((-g) t - partialX (-f) t (x t) (u t) * dx t) / partialU (-f) t (x t) (u t) =
@@ -964,15 +1049,19 @@ private lemma exists_implicit_control {a b : ℝ} (hab : a < b) {U : Set ℝ} (h
 
 /-- **Necessary optimality condition for the EWGFOCP (Theorem 2, lines 308–343)**:
 if $0 \le \alpha < 1$, $\beta > 0$, $B(\alpha) \ne 0$, $w \in C^1([a, b])$ is strictly positive,
-$U \subseteq \mathbb{R}$ is open, $L, f \in C^1(\mathbb{R}^3)$, $(x, u)$ is a minimizer of
-`\label{P1}`–`\label{P111}`, and the control sensitivity $\partial f / \partial u(t, x(t), u(t))$
-does not vanish on $[a, b]$, then there exists a continuous costate $\lambda$ on $[a, b]$
-satisfying the Hamiltonian system and the stationary condition. -/
+$U \subseteq \mathbb{R}$ is open (line 282), $L, f \in C^1([a, b] \times \mathbb{R} \times
+\mathbb{R})$ (strengthening differentiability at lines 305–306), $(x, u)$ is a minimizer of
+Eqs. (10)–(12), and the control sensitivity $\partial f / \partial u(t, x(t), u(t))$
+does not vanish on $[a, b]$ (substituting for the informal controllability assumption at line 300),
+then there exists a continuous costate $\lambda$ on $[a, b]$ satisfying the Hamiltonian system and
+the stationary condition. -/
 theorem necessary_optimality_ewgfocp {L f : ℝ × ℝ × ℝ → ℝ} {B : ℝ → ℝ} {α β a b x_a x_b : ℝ}
     {U : Set ℝ} {w x u : ℝ → ℝ}
     (hab : a < b) (hα : α ∈ Ico 0 1) (hβ : 0 < β) (hB : B α ≠ 0)
     (hw : ContDiffOn ℝ 1 w (Icc a b)) (hwpos : ∀ t ∈ Icc a b, 0 < w t)
-    (hU : IsOpen U) (hL : ContDiff ℝ 1 L) (hf : ContDiff ℝ 1 f)
+    (hU : IsOpen U)
+    (hL : ContDiffOn ℝ 1 L (Icc a b ×ˢ univ ×ˢ univ))
+    (hf : ContDiffOn ℝ 1 f (Icc a b ×ˢ univ ×ˢ univ))
     (hmin : IsEWGFOCPMinimizer L B α β a b w f U x_a x_b x u)
     (hreg : ∀ t ∈ Icc a b, partialU f t (x t) (u t) ≠ 0) :
     ∃ lam : ℝ → ℝ, ContinuousOn lam (Icc a b) ∧
@@ -983,13 +1072,23 @@ theorem necessary_optimality_ewgfocp {L f : ℝ × ℝ × ℝ → ℝ} {B : ℝ 
   let lam : ℝ → ℝ := fun t ↦ -partialU L t (x t) (u t) / partialU f t (x t) (u t)
   have h_traj : ContinuousOn (fun t ↦ (t, x t, u t)) (Icc a b) :=
     continuousOn_id.prodMk (hx_H1.continuousOn.prodMk hu_cont)
+  have h_maps : MapsTo (fun t ↦ (t, x t, u t)) (Icc a b) (Icc a b ×ˢ univ ×ˢ univ) :=
+    fun _ ht ↦ ⟨ht, mem_univ _, mem_univ _⟩
   have hlam_cont : ContinuousOn lam (Icc a b) :=
-    (((continuous_partialU hL).comp_continuousOn h_traj).neg).div
-      ((continuous_partialU hf).comp_continuousOn h_traj) hreg
+    (((continuousOn_partialU_of_contDiffOn hab hL).comp h_traj h_maps).neg).div
+      ((continuousOn_partialU_of_contDiffOn hab hf).comp h_traj h_maps) hreg
   have hSC : SatisfiesStationaryCondition L f a b x lam u := by
     intro t ht
-    rw [hamiltonianPartialU_eq hL hf]
+    rw [hamiltonianPartialU_eq_of_contDiffOn hL hf ht]
     dsimp [lam]; field_simp [hreg t ht]; ring
+  have hHx_cont : ContinuousOn (fun t ↦ hamiltonianPartialX L f t (x t) (lam t) (u t)) (Icc a b) :=
+    (((continuousOn_partialX_of_contDiffOn hab hL).comp h_traj h_maps).add
+      (hlam_cont.mul ((continuousOn_partialX_of_contDiffOn hab hf).comp h_traj h_maps))).congr
+        fun t ht ↦ hamiltonianPartialX_eq_of_contDiffOn hL hf ht (x t) (lam t) (u t)
+  have hDlam_cont : ContinuousOn
+      (rightWeightedGenFracDeriv B α β a b w (fun s ↦ lam s / w s ^ 2)) (Icc a b) :=
+    continuousOn_rightWeightedGenFracDeriv hab hβ hw.continuousOn hw0
+      (hlam_cont.div (hw.continuousOn.pow 2) fun t ht ↦ pow_ne_zero 2 (hw0 t ht))
   have h_orth : ∀ dx : ℝ → ℝ, ContDiff ℝ 1 dx → (∀ t ∉ Ioo a b, dx t = 0) →
       ∫ t in a..b, (hamiltonianPartialX L f t (x t) (lam t) (u t) -
         w t ^ 2 * rightWeightedGenFracDeriv B α β a b w (fun s ↦ lam s / w s ^ 2) t) *
@@ -1020,26 +1119,27 @@ theorem necessary_optimality_ewgfocp {L f : ℝ × ℝ × ℝ → ℝ} {B : ℝ 
         simp [xε, hdx_supp a this, hxa]
       · have : b ∉ Ioo a b := fun h ↦ lt_irrefl b h.2
         simp [xε, hdx_supp b this, hxb]
+    have h0eq : ewgfocpObjective L a b (xε 0) (uε 0) = ewgfocpObjective L a b x u :=
+      intervalIntegral.integral_congr fun t ht ↦ by
+        rw [uIcc_of_le hab.le] at ht
+        simp [xε, huε_zero t ht]
     have hloc_min : IsLocalMin (fun ε ↦ ewgfocpObjective L a b (xε ε) (uε ε)) 0 := by
       rw [IsLocalMin, IsMinFilter, eventually_nhds_iff]
       refine ⟨Metric.ball 0 ε₀, fun ε hε ↦ ?_, Metric.isOpen_ball, Metric.mem_ball_self hε₀⟩
       have hε' : |ε| < ε₀ := by simpa [Metric.mem_ball, Real.dist_eq] using hε
-      have h0eq : ewgfocpObjective L a b (xε 0) (uε 0) = ewgfocpObjective L a b x u :=
-        intervalIntegral.integral_congr fun t ht ↦ by
-          rw [uIcc_of_le hab.le] at ht
-          simp [xε, huε_zero t ht]
       rw [h0eq]
       exact hopt (xε ε) (uε ε) (hxε_adm ε hε')
     let du : ℝ → ℝ := fun t ↦ (g t - partialX f t (x t) (u t) * dx t) / partialU f t (x t) (u t)
     have hdu_cont : ContinuousOn du (Icc a b) :=
-      (hg_cont.sub (((continuous_partialX hf).comp_continuousOn h_traj).mul
+      (hg_cont.sub (((continuousOn_partialX_of_contDiffOn hab hf).comp h_traj h_maps).mul
         hdx_H1.continuousOn)).div
-        ((continuous_partialU hf).comp_continuousOn h_traj) hreg
+        ((continuousOn_partialU_of_contDiffOn hab hf).comp h_traj h_maps) hreg
     let ψ' : ℝ → ℝ := fun t ↦
       partialX L t (x t) (u t) * dx t + partialU L t (x t) (u t) * du t
     have hψ'_cont : ContinuousOn ψ' (Icc a b) :=
-      (((continuous_partialX hL).comp_continuousOn h_traj).mul hdx_H1.continuousOn).add
-        (((continuous_partialU hL).comp_continuousOn h_traj).mul hdu_cont)
+      (((continuousOn_partialX_of_contDiffOn hab hL).comp h_traj h_maps).mul
+        hdx_H1.continuousOn).add
+        (((continuousOn_partialU_of_contDiffOn hab hL).comp h_traj h_maps).mul hdu_cont)
     have h_deriv_obj : HasDerivAt (fun ε ↦ ewgfocpObjective L a b (xε ε) (uε ε))
         (∫ t in a..b, ψ' t) 0 := by
       rw [hasDerivAt_iff_tendsto_slope_zero]
@@ -1048,18 +1148,14 @@ theorem necessary_optimality_ewgfocp {L f : ℝ × ℝ × ℝ → ℝ} {B : ℝ 
             ewgfocpObjective L a b (xε 0) (uε 0)) =
           ∫ t in Ioc a b, ε⁻¹ * (L (t, xε ε t, uε ε t) - L (t, x t, u t)) := by
         intro ε hε
-        rw [zero_add, smul_eq_mul]
-        have h0 : ewgfocpObjective L a b (xε 0) (uε 0) = ewgfocpObjective L a b x u :=
-          intervalIntegral.integral_congr fun t ht ↦ by
-            rw [uIcc_of_le hab.le] at ht; simp [xε, huε_zero t ht]
-        rw [h0, ewgfocpObjective_def, ewgfocpObjective_def,
+        rw [zero_add, smul_eq_mul, h0eq, ewgfocpObjective_def, ewgfocpObjective_def,
           intervalIntegral.integral_of_le hab.le, intervalIntegral.integral_of_le hab.le,
           ← integral_sub, ← integral_const_mul]
-        · exact (((hL.continuous.comp_continuousOn (continuousOn_id.prodMk
+        · exact (((hL.continuousOn.comp (continuousOn_id.prodMk
             ((hx_H1.continuousOn.add (continuousOn_const.mul hdx_H1.continuousOn)).prodMk
-              (huε_cont ε hε)))).integrableOn_compact isCompact_Icc).mono_set
+              (huε_cont ε hε))) h_maps).integrableOn_compact isCompact_Icc).mono_set
             Ioc_subset_Icc_self)
-        · exact ((hL.continuous.comp_continuousOn h_traj).integrableOn_compact
+        · exact ((hL.continuousOn.comp h_traj h_maps).integrableOn_compact
             isCompact_Icc).mono_set Ioc_subset_Icc_self
       rw [intervalIntegral.integral_of_le hab.le]
       have h_ev_eq : (fun ε : ℝ ↦ ε⁻¹ • (ewgfocpObjective L a b (xε (0 + ε)) (uε (0 + ε)) -
@@ -1075,13 +1171,9 @@ theorem necessary_optimality_ewgfocp {L f : ℝ × ℝ × ℝ → ℝ} {B : ℝ 
         Icc (-(Mx + (|Mdx| + 1) * ε₀ + 1)) (Mx + (|Mdx| + 1) * ε₀ + 1) ×ˢ
         Icc (-(Mu + C * ε₀ + 1)) (Mu + C * ε₀ + 1)
       have hKL_comp : IsCompact KL := isCompact_Icc.prod (isCompact_Icc.prod isCompact_Icc)
+      have hKL_sub : KL ⊆ Icc a b ×ˢ univ ×ˢ univ := fun _ hp ↦ ⟨hp.1, mem_univ _, mem_univ _⟩
       obtain ⟨ML, hML⟩ := hKL_comp.exists_bound_of_continuousOn
-        ((hL.continuous_fderiv one_ne_zero).continuousOn)
-      have hML_nn : 0 ≤ ML := (norm_nonneg _).trans (hML (a, x a, u a) ⟨left_mem_Icc.mpr hab.le,
-        ⟨by have := (abs_le.mp (hMx a (left_mem_Icc.mpr hab.le))).1; nlinarith [abs_nonneg Mdx],
-         by have := (abs_le.mp (hMx a (left_mem_Icc.mpr hab.le))).2; nlinarith [abs_nonneg Mdx]⟩,
-        ⟨by have := (abs_le.mp (hMu a (left_mem_Icc.mpr hab.le))).1; nlinarith,
-         by have := (abs_le.mp (hMu a (left_mem_Icc.mpr hab.le))).2; nlinarith⟩⟩)
+        ((hL.continuousOn_fderivWithin (uniqueDiffOn_Icc_prod_univ hab) le_rfl).mono hKL_sub)
       let Bnd : ℝ := ML * ((|Mdx| + 1) + C)
       refine MeasureTheory.tendsto_integral_filter_of_dominated_convergence (fun _ ↦ Bnd) ?_ ?_
         (integrableOn_const (hs := measure_Ioc_lt_top.ne)) ?_
@@ -1089,9 +1181,9 @@ theorem necessary_optimality_ewgfocp {L f : ℝ × ℝ × ℝ → ℝ} {B : ℝ 
         have hε' : |ε| < ε₀ := by simpa [Metric.mem_ball, Real.dist_eq] using hε
         have hc : ContinuousOn
             (fun t ↦ ε⁻¹ * (L (t, xε ε t, uε ε t) - L (t, x t, u t))) (Icc a b) :=
-          continuousOn_const.mul ((hL.continuous.comp_continuousOn (continuousOn_id.prodMk
+          continuousOn_const.mul ((hL.continuousOn.comp (continuousOn_id.prodMk
             ((hx_H1.continuousOn.add (continuousOn_const.mul hdx_H1.continuousOn)).prodMk
-              (huε_cont ε hε')))).sub (hL.continuous.comp_continuousOn h_traj))
+              (huε_cont ε hε'))) h_maps).sub (hL.continuousOn.comp h_traj h_maps))
         exact (hc.mono Ioc_subset_Icc_self).aestronglyMeasurable measurableSet_Ioc
       · filter_upwards [inter_mem_nhdsWithin _ (Metric.ball_mem_nhds 0 hε₀)] with ε ⟨hε_ne, hε_b⟩
         have hε' : |ε| < ε₀ := by simpa [Metric.mem_ball, Real.dist_eq] using hε_b
@@ -1123,8 +1215,10 @@ theorem necessary_optimality_ewgfocp {L f : ℝ × ℝ × ℝ → ℝ} {B : ℝ 
               _ ≤ Mu + C * |ε| := add_le_add (hMu t ht) hlip_u
               _ ≤ Mu + C * ε₀ + 1 := by nlinarith
           exact ⟨ht, abs_le.mp h1, abs_le.mp h2⟩
-        have hlip_L := hconv.norm_image_sub_le_of_norm_fderiv_le
-          (fun p _ ↦ (hL.differentiable one_ne_zero).differentiableAt) hML hp0 hp1
+        have hlip_L := hconv.norm_image_sub_le_of_norm_hasFDerivWithin_le
+          (fun p hp ↦ ((hL.differentiableOn one_ne_zero p (hKL_sub hp)).hasFDerivWithinAt.mono
+            hKL_sub)) hML hp0 hp1
+        have hML_nn : 0 ≤ ML := (norm_nonneg _).trans (hML _ hp0)
         rw [Real.norm_eq_abs] at hlip_L
         rw [Real.norm_eq_abs, abs_mul, abs_inv]
         have hnorm_p : ‖(t, xε ε t, uε ε t) - (t, x t, u t)‖ ≤ ((|Mdx| + 1) + C) * |ε| := by
@@ -1155,7 +1249,7 @@ theorem necessary_optimality_ewgfocp {L f : ℝ × ℝ × ℝ → ℝ} {B : ℝ 
               (partialX L t (x t) (u t) • ContinuousLinearMap.fst ℝ ℝ ℝ +
                 partialU L t (x t) (u t) • ContinuousLinearMap.snd ℝ ℝ ℝ)
               (xε 0 t, uε 0 t) := by
-            simpa [xε, huε_zero t ht] using hasFDerivAt_pair_XU hL t (x t) (u t)
+            simpa [xε, huε_zero t ht] using hasFDerivAt_pair_XU_of_contDiffOn hL ht (x t) (u t)
           convert hfd.comp_hasDerivAt 0 hp using 1
           · rfl
           · dsimp [ψ']; simp [smul_eq_mul]
@@ -1166,39 +1260,30 @@ theorem necessary_optimality_ewgfocp {L f : ℝ × ℝ × ℝ → ℝ} {B : ℝ 
           lam t * leftWeightedGenFracDeriv B α β a b w dx t) := by
       refine intervalIntegral.integral_congr fun t ht ↦ ?_
       rw [uIcc_of_le hab.le] at ht
-      rw [hamiltonianPartialX_eq hL hf]
+      rw [hamiltonianPartialX_eq_of_contDiffOn hL hf ht]
       dsimp [ψ', du, lam, g]
       field_simp [hreg t ht]; ring
-    rw [hid_int, intervalIntegral.integral_sub,
+    have hHx_dx_int : IntervalIntegrable
+        (fun t ↦ hamiltonianPartialX L f t (x t) (lam t) (u t) * dx t) volume a b :=
+      ((hHx_cont.mul hdx_H1.continuousOn).mono (by rw [uIcc_of_le hab.le])).intervalIntegrable
+    have hlam_g_int : IntervalIntegrable
+        (fun t ↦ lam t * leftWeightedGenFracDeriv B α β a b w dx t) volume a b :=
+      ((hlam_cont.mul hg_cont).mono (by rw [uIcc_of_le hab.le])).intervalIntegrable
+    have hwDlam_int : IntervalIntegrable (fun t ↦
+        w t ^ 2 * dx t * rightWeightedGenFracDeriv B α β a b w (fun s ↦ lam s / w s ^ 2) t)
+        volume a b :=
+      ((((hw.continuousOn.pow 2).mul hdx_H1.continuousOn).mul hDlam_cont).mono
+        (by rw [uIcc_of_le hab.le])).intervalIntegrable
+    rw [hid_int, intervalIntegral.integral_sub hHx_dx_int hlam_g_int,
       integral_mul_leftWeightedGenFracDeriv_of_continuousOn hab hα hβ hB hw.continuousOn hw0
         hlam_cont hdx_H1.continuousOn,
-      ← intervalIntegral.integral_sub] at hzero_int
+      ← intervalIntegral.integral_sub hHx_dx_int hwDlam_int] at hzero_int
     · refine Eq.trans ?_ hzero_int
       exact intervalIntegral.integral_congr fun t _ ↦ by ring
-    · exact (((((continuous_partialX hL).comp_continuousOn h_traj).add
-        (hlam_cont.mul ((continuous_partialX hf).comp_continuousOn h_traj))).congr fun t _ ↦
-          hamiltonianPartialX_eq hL hf t (x t) (lam t) (u t)).mul hdx_H1.continuousOn |>.mono
-        (by rw [uIcc_of_le hab.le])).intervalIntegrable
-    · exact ((((hw.continuousOn.pow 2).mul hdx_H1.continuousOn).mul
-        (continuousOn_rightWeightedGenFracDeriv hab hβ hw.continuousOn hw0
-          (hlam_cont.div (hw.continuousOn.pow 2) fun t ht ↦ pow_ne_zero 2 (hw0 t ht)))).mono
-        (by rw [uIcc_of_le hab.le])).intervalIntegrable
-    · exact (((((continuous_partialX hL).comp_continuousOn h_traj).add
-        (hlam_cont.mul ((continuous_partialX hf).comp_continuousOn h_traj))).congr fun t _ ↦
-          hamiltonianPartialX_eq hL hf t (x t) (lam t) (u t)).mul hdx_H1.continuousOn |>.mono
-        (by rw [uIcc_of_le hab.le])).intervalIntegrable
-    · exact ((hlam_cont.mul
-        (continuousOn_leftWeightedGenFracDeriv hab hβ hw.continuousOn hw0 hdx_H1.continuousOn)).mono
-        (by rw [uIcc_of_le hab.le])).intervalIntegrable
   have h_adj_cont : ContinuousOn (fun t ↦
       hamiltonianPartialX L f t (x t) (lam t) (u t) -
         w t ^ 2 * rightWeightedGenFracDeriv B α β a b w (fun s ↦ lam s / w s ^ 2) t) (Icc a b) :=
-    ((((continuous_partialX hL).comp_continuousOn h_traj).add
-      (hlam_cont.mul ((continuous_partialX hf).comp_continuousOn h_traj))).congr fun t _ ↦
-        hamiltonianPartialX_eq hL hf t (x t) (lam t) (u t)).sub
-      (((hw.continuousOn.pow 2).mul
-        (continuousOn_rightWeightedGenFracDeriv hab hβ hw.continuousOn hw0
-          (hlam_cont.div (hw.continuousOn.pow 2) fun t ht ↦ pow_ne_zero 2 (hw0 t ht)))))
+    hHx_cont.sub ((hw.continuousOn.pow 2).mul hDlam_cont)
   have h_adj := eqOn_zero_Icc_of_integral_mul_contDiff_compactSupport hab h_adj_cont h_orth
   refine ⟨lam, hlam_cont, fun t ht ↦ ⟨?_, ?_⟩, hSC⟩
   · rw [hamiltonianPartialLam_eq]; exact hdyn t ht
@@ -1206,16 +1291,18 @@ theorem necessary_optimality_ewgfocp {L f : ℝ × ℝ × ℝ → ℝ} {B : ℝ 
 
 end PontryaginMaximumPrinciple
 
-/-! ### Remark 2 Specializations (`\label{rk}`, items 1–3) -/
+/-! ### Remark 2 Specializations (Eqs. (20)–(22), items 1–3) -/
 
 section Remark2Corollaries
 
-/-- **Remark 2(1) (`\label{rk}`, lines 405–417)**: weak Caputo–Fabrizio fractional Pontryagin's
+/-- **Remark 2(1) (Eq. (20), lines 405–417)**: weak Caputo–Fabrizio fractional Pontryagin's
 maximum principle ($w \equiv 1$ and $\beta = 1$). -/
 theorem necessary_optimality_caputoFabrizio {L f : ℝ × ℝ × ℝ → ℝ} {B : ℝ → ℝ} {α a b x_a x_b : ℝ}
     {U : Set ℝ} {x u : ℝ → ℝ}
     (hab : a < b) (hα : α ∈ Ico 0 1) (hB : B α ≠ 0)
-    (hU : IsOpen U) (hL : ContDiff ℝ 1 L) (hf : ContDiff ℝ 1 f)
+    (hU : IsOpen U)
+    (hL : ContDiffOn ℝ 1 L (Icc a b ×ˢ univ ×ˢ univ))
+    (hf : ContDiffOn ℝ 1 f (Icc a b ×ˢ univ ×ˢ univ))
     (hmin : IsEWGFOCPMinimizer L B α 1 a b (fun _ ↦ 1) f U x_a x_b x u)
     (hreg : ∀ t ∈ Icc a b, partialU f t (x t) (u t) ≠ 0) :
     ∃ lam : ℝ → ℝ, ContinuousOn lam (Icc a b) ∧
@@ -1230,12 +1317,14 @@ theorem necessary_optimality_caputoFabrizio {L f : ℝ × ℝ × ℝ → ℝ} {B
   refine ⟨lam, hlam_cont, fun t ht ↦ ⟨(hHS t ht).1, ?_⟩, hSC⟩
   simpa using (hHS t ht).2
 
-/-- **Remark 2(2) (`\label{rk}`, lines 419–431)**: weak Atangana–Baleanu fractional Pontryagin's
+/-- **Remark 2(2) (Eq. (21), lines 419–431)**: weak Atangana–Baleanu fractional Pontryagin's
 maximum principle ($w \equiv 1$ and $\beta = \alpha$, for $\alpha \in (0, 1)$). -/
 theorem necessary_optimality_atanganaBaleanu {L f : ℝ × ℝ × ℝ → ℝ} {B : ℝ → ℝ} {α a b x_a x_b : ℝ}
     {U : Set ℝ} {x u : ℝ → ℝ}
     (hab : a < b) (hα : α ∈ Ioo 0 1) (hB : B α ≠ 0)
-    (hU : IsOpen U) (hL : ContDiff ℝ 1 L) (hf : ContDiff ℝ 1 f)
+    (hU : IsOpen U)
+    (hL : ContDiffOn ℝ 1 L (Icc a b ×ˢ univ ×ˢ univ))
+    (hf : ContDiffOn ℝ 1 f (Icc a b ×ˢ univ ×ˢ univ))
     (hmin : IsEWGFOCPMinimizer L B α α a b (fun _ ↦ 1) f U x_a x_b x u)
     (hreg : ∀ t ∈ Icc a b, partialU f t (x t) (u t) ≠ 0) :
     ∃ lam : ℝ → ℝ, ContinuousOn lam (Icc a b) ∧
@@ -1250,13 +1339,15 @@ theorem necessary_optimality_atanganaBaleanu {L f : ℝ × ℝ × ℝ → ℝ} {
   refine ⟨lam, hlam_cont, fun t ht ↦ ⟨(hHS t ht).1, ?_⟩, hSC⟩
   simpa using (hHS t ht).2
 
-/-- **Remark 2(3) (`\label{rk}`, lines 433–445)**: weak weighted Atangana–Baleanu fractional
+/-- **Remark 2(3) (Eq. (22), lines 433–445)**: weak weighted Atangana–Baleanu fractional
 Pontryagin's maximum principle ($\beta = \alpha$, for $\alpha \in (0, 1)$). -/
 theorem necessary_optimality_weightedAtanganaBaleanu {L f : ℝ × ℝ × ℝ → ℝ} {B : ℝ → ℝ}
     {α a b x_a x_b : ℝ} {U : Set ℝ} {w x u : ℝ → ℝ}
     (hab : a < b) (hα : α ∈ Ioo 0 1) (hB : B α ≠ 0)
     (hw : ContDiffOn ℝ 1 w (Icc a b)) (hwpos : ∀ t ∈ Icc a b, 0 < w t)
-    (hU : IsOpen U) (hL : ContDiff ℝ 1 L) (hf : ContDiff ℝ 1 f)
+    (hU : IsOpen U)
+    (hL : ContDiffOn ℝ 1 L (Icc a b ×ˢ univ ×ˢ univ))
+    (hf : ContDiffOn ℝ 1 f (Icc a b ×ˢ univ ×ˢ univ))
     (hmin : IsEWGFOCPMinimizer L B α α a b w f U x_a x_b x u)
     (hreg : ∀ t ∈ Icc a b, partialU f t (x t) (u t) ≠ 0) :
     ∃ lam : ℝ → ℝ, ContinuousOn lam (Icc a b) ∧
@@ -1334,11 +1425,13 @@ theorem ewgfocp_minimizer_witness :
     have hd : HasDerivAt (fun v : ℝ ↦ f (t, x₀ t, v)) 1 (u₀ t) := hasDerivAt_id' (u₀ t)
     unfold partialU; rw [hd.deriv]; exact one_ne_zero
 
-/-- **Counterexample to Theorem 2 without control sensitivity**: on $[0, 1]$ with
+/-- **Necessity of control sensitivity when controllability is omitted**: on $[0, 1]$ with
 $B \equiv 1$, $\alpha = 1/2$, $\beta = 1$, $w \equiv 1$, $U = \mathbb{R}$, $f(t, x, u) = u^2$,
-$L(t, x, u) = u$, and $x_a = x_b = 0$, the trajectory $(0, 0)$ is a global minimizer of the
-EWGFOCP, yet no costate $\lambda : \mathbb{R} \to \mathbb{R}$ can satisfy the stationary condition
-`\label{eq:SC}`. -/
+$L(t, x, u) = u$, and $x_a = x_b = 0$, the feasible set is the singleton $\{(0, 0)\}$ (violating
+the informal controllability phrase at `main.tex`, line 300, which is not formalized inside
+`IsEWGFOCPMinimizer`), so $(0, 0)$ is trivially a global minimizer, yet no costate
+$\lambda : \mathbb{R} \to \mathbb{R}$ can satisfy Eq. (14). This witnesses why `hreg`
+cannot be dropped from `necessary_optimality_ewgfocp`. -/
 theorem counterexample_ewgfocp_singular_control :
     let L : ℝ × ℝ × ℝ → ℝ := fun p ↦ p.2.2
     let f : ℝ × ℝ × ℝ → ℝ := fun p ↦ p.2.2 ^ 2

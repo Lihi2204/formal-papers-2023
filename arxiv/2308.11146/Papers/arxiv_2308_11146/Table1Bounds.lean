@@ -365,6 +365,42 @@ theorem table1_sparse_exponents_strict :
     have hm : min (5 : ℝ) (min 5 6) = 5 := by norm_num
     norm_num at h hm ⊢; linarith
 
+/-- **Sharpened Table 1 sparse exponents (`ℓ = 10, 14`)**: `β(10) / 2 ≤ 3.875 < 3.976` and
+`β(14) / 2 ≤ 5.5 < 5.552`, covering the tighter `[GU18]`/`[ADW+25]` cutoffs unconditionally. -/
+theorem table1_sparse_ell10_ell14_sharpened :
+    beta ℝ 10 / 2 < 3.976 ∧ beta ℝ 14 / 2 < 5.552 := by
+  have h := table1_exponent_bounds_sharpened ℝ
+  exact ⟨by linarith, by linarith⟩
+
+/-- **Parametric `ℓ = 8` sparse bound**: any upper bound `ω(1, 2/3, 1) ≤ u` (so `β(8) ≤ 3 u`,
+e.g. `(3 / 2) * u < 3.199` from `[ADW+25]`) yields exact `K_8` counting in
+`O(m ^ ((3 * u + ε) / 2))` time via `eisenbrandGrandoni_sparse_clique_complexity`. -/
+theorem table1_ell8_parametric.{u} {u ε : ℝ} (hu : rectOmega ℝ 1 (2 / 3) 1 ≤ u) (hε : 0 < ε) :
+    ∃ C > (0 : ℝ), ∀ {V : Type u} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+      [DecidableRel G.Adj], 1 ≤ #G.edgeFinset →
+      let N := Nat.ceil (2 * Real.sqrt (#G.edgeFinset : ℝ))
+      ∃ (e₁ : Fin #(G.cliqueFinset 2) ≃ (G.cliqueFinset 2 : Set (Finset V)))
+        (e₂ : Fin #(G.cliqueFinset 3) ≃ (G.cliqueFinset 3 : Set (Finset V)))
+        (e₃ : Fin #(G.cliqueFinset 3) ≃ (G.cliqueFinset 3 : Set (Finset V)))
+        (circ : Circuit (arithSignature ℝ) (N ^ 2 * N ^ 3 + N ^ 3 * N ^ 3) (N ^ 2 * N ^ 3)),
+        #(G.cliqueFinset 2) ≤ N ^ 2 ∧ #(G.cliqueFinset 3) ≤ N ^ 3 ∧
+        #(G.cliqueFinset 3) ≤ N ^ 3 ∧ ComputesRectMatMul ℝ circ ∧
+        tripartiteCliqueTrace G e₁ e₂ e₃ circ =
+          (((8 : ℕ).choose 2 * (3 + 3).choose 3 * #(G.cliqueFinset 8) : ℕ) : ℝ) ∧
+        (((G.degeneracy ^ (2 - 2) + 1) * #G.edgeFinset +
+          (G.degeneracy ^ (3 - 2) + 1) * #G.edgeFinset +
+          (G.degeneracy ^ (3 - 2) + 1) * #G.edgeFinset +
+          circ.size + N ^ 2 * N ^ 3 : ℕ) : ℝ) ≤
+          C * (#G.edgeFinset : ℝ) ^ ((3 * u + ε) / 2) := by
+  obtain ⟨C, hC, hEG⟩ := eisenbrandGrandoni_sparse_clique_complexity.{u} (ℓ := 8) (by decide) hε
+  refine ⟨C, hC, fun {V} _ _ G _ hm ↦ ?_⟩
+  obtain ⟨e₁, e₂, e₃, circ, hP, hQ, hR, hCm, htr, hsz⟩ := hEG G hm
+  refine ⟨e₁, e₂, e₃, circ, hP, hQ, hR, hCm, htr, hsz.trans ?_⟩
+  have hβ8 : beta ℝ 8 ≤ 3 * u := by rw [beta_eight]; linarith
+  have hmR : (1 : ℝ) ≤ (#G.edgeFinset : ℝ) := by exact_mod_cast hm
+  exact mul_le_mul_of_nonneg_left
+    (Real.rpow_le_rpow_of_exponent_le hmR (by linarith)) hC.le
+
 /-- **Table 1 arboricity-sensitive & edge-count numerical exponents (`ℓ = 7..16`,
 `main.tex:821–830`)**: choosing `τ = 2.371` (valid unconditionally since `omega ℝ ≤ 9/4 < 2.371`)
 satisfies every Table 1 numerical exponent simultaneously (`ℓ = 7..16` general cases and `ℓ = 8,

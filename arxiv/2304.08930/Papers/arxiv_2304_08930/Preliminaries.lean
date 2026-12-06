@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Geanina Zaharia, Diana-Rodica Munteanu, "A Method for Solving quadratic Equations in Real
-Quaternion Algebra by using Scilab software", arXiv:2304.08930,
+Quaternion Algebra by using Scilab software", arXiv:2304.08930v2,
 https://arxiv.org/abs/2304.08930. Original paper copyright (c) 2023 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -14,11 +14,11 @@ public import PaperLib.Algebra.Quaternion.QuadraticEquation
 /-!
 # Preliminaries on Generalized Quaternion Algebras
 
-Formalization of Section 2 (`\section{PRELIMINARIES}`, lines 80–167 of
-`main.tex`, `arXiv:2304.08930`) on the generalized quaternion
+Formalization of Section 2 (`PRELIMINARIES`, lines 80–167 of
+`main.tex`, `arXiv:2304.08930v2`) on the generalized quaternion
 algebra `ℍ[K, α, β] = QuaternionAlgebra K α 0 β`:
 
-1. **Basis and multiplication table `\eqref{eq1}`**: basis coordinate identities, basis
+1. **Basis and multiplication table (Eq. (1))**: basis coordinate identities, basis
    linear-combination decomposition, generator product rules, and the full 16-entry table.
 2. **Conjugate and reduced norm**: coordinate and basis-expansion formulas for `star q`,
    characterizations of `normForm α 0 β q` via `q * star q`, and its diagonal coordinate form.
@@ -80,8 +80,8 @@ algebra `ℍ[K, α, β] = QuaternionAlgebra K α 0 β`:
 
 ## Source correspondence
 
-* `main.tex` (`\section{PRELIMINARIES}`, lines 80–167):
-  - Lines 94–108 (`\eqref{eq1}`): `basis_self_coords`, `eq_basis_lincomb`, `mul_table`.
+* `main.tex` (Section 2, `PRELIMINARIES`, lines 80–167):
+  - Lines 94–108 (Eq. (1)): `basis_self_coords`, `eq_basis_lincomb`, `mul_table`.
   - Lines 110–115: `star_coords`, `normForm_eq_re_mul_star`, `normForm_coords_eq`.
   - Lines 117–125: `IsDivisionQuat`, `IsSplitQuat`, `isDivisionQuat_of_neg`,
     `isSplitQuat_of_pos_left`, `isSplitQuat_of_pos_right`.

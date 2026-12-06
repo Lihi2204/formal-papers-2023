@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anthony Christiana, Huizheng Guo, Jozef H.
    Przytycki, "Using Fibonacci Numbers and Chebyshev Polynomials to Express Fox Coloring Groups
-   and Alexander-Burau-Fox Modules of Diagrams of Wheel Graphs", arXiv:2310.19979,
+   and Alexander-Burau-Fox Modules of Diagrams of Wheel Graphs", arXiv:2310.19979v2,
    https://arxiv.org/abs/2310.19979. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -13,22 +13,23 @@ module
 
 public import Papers.arxiv_2310_19979.FoxWheelPresentation
 public import Mathlib.Data.ZMod.Basic
-public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
 /-!
 # Fibonacci Structure of the Reduced Fox Coloring Group of Wheel Graphs
 
-Formalizes Section 2 and Theorem 1.6 of Christiana, Guo, and Przytycki (`arXiv:2310.19979`):
+Formalizes Section 2 and Theorem 1.6 of Christiana, Guo, and Przytycki (`arXiv:2310.19979v2`):
 - Lucas numbers `lucas n = F_{n-1} + F_{n+1}` and product-to-sum identities (Proposition 2.12,
   Remark 2.11),
 - Equivalence between the reduced Goeritz matrix of Przytycki and `A_{2n}` (Remark 2.10),
 - Unimodular column and row reduction of `A_{2n}` for odd and even `n` (Lemmas 2.8 and 2.9),
 - Main structure theorem `Col^{red}(D_n) ≃ ℤ_{F_{n-1}+F_{n+1}} ⊕ ℤ_{F_{n-1}+F_{n+1}}` (`n` odd)
-  and `ℤ_{5F_n} ⊕ ℤ_{F_n}` (`n` even) (Theorems 1.6 and 2.6), with `n = 2, ..., 7` specializations
-  and a torsion counterexample for the sum-all-generators quotient of Definition 1.5 on `D_2`.
+  and `ℤ_{5F_n} ⊕ ℤ_{F_n}` (`n` even) for all `n : ℕ` and arbitrary base arc generator
+  (Theorems 1.6 and 2.6), with `n = 2, ..., 7` specializations and a `ZMod 4` obstruction for
+  the literal 4-arc sum-zero quotient of Definition 1.5 on `D_2`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -61,9 +62,9 @@ theorem lucas_add_two (n : ℤ) : lucas (n + 2) = lucas (n + 1) + lucas n := by
 def signPow (n : ℤ) : ℤ :=
   if n % 2 = 0 then 1 else -1
 
-@[simp] theorem signPow_zero : signPow 0 = 1 := rfl
-@[simp] theorem signPow_one : signPow 1 = -1 := rfl
-@[simp] theorem signPow_neg_one : signPow (-1) = -1 := rfl
+@[simp] theorem signPow_zero : signPow 0 = 1 := by rfl
+@[simp] theorem signPow_one : signPow 1 = -1 := by rfl
+@[simp] theorem signPow_neg_one : signPow (-1) = -1 := by rfl
 
 theorem signPow_add_two (n : ℤ) : signPow (n + 2) = signPow n := by
   simp only [signPow]
@@ -485,13 +486,131 @@ end CokernelInvariance
 
 section MainTheorems
 
-/-- Structure of `Col^{red}(D_{2m+1})` for odd `n = 2m + 1` (Lemma 2.8). -/
-theorem reducedFoxColoringGroup_wheelDiagram_odd (m : ℕ) :
+/-- Structure of `Col^{red}(D_0)` for `n = 0` (`3` crossingless circle components), giving
+`ℤ × ℤ ≃ₗ[ℤ] ZMod 0 × ZMod 0` for any choice of base generator. -/
+theorem reducedFoxColoringGroup_wheelDiagram_zero
+    (base : FoxGen (wheelDiagram 0).toPDCode) :
+    Nonempty (ReducedFoxColoringGroup (wheelDiagram 0).toPDCode base ≃ₗ[ℤ] ZMod 0 × ZMod 0) := by
+  have hc : (wheelDiagram 0).toPDCode.crossinglessComponentCount = 3 :=
+    crossinglessComponentCount_wheelDiagram_zero
+  let c0 : Fin (wheelDiagram 0).toPDCode.crossinglessComponentCount := ⟨0, by omega⟩
+  let c1 : Fin (wheelDiagram 0).toPDCode.crossinglessComponentCount := ⟨1, by omega⟩
+  let c2 : Fin (wheelDiagram 0).toPDCode.crossinglessComponentCount := ⟨2, by omega⟩
+  let v : FoxGen (wheelDiagram 0).toPDCode → ℤ × ℤ
+    | .inl h => Fin.elim0 (by rw [length_wheelBraidWord] at h; exact h)
+    | .inr c => if c.1 = 1 then (1, 0) else if c.1 = 2 then (0, 1) else (0, 0)
+  let f0 : FoxColoringGroup (wheelDiagram 0).toPDCode →ₗ[ℤ] ℤ × ℤ :=
+    foxColoringLift (wheelDiagram 0).toPDCode v
+      (fun h ↦ Fin.elim0 (by rw [length_wheelBraidWord] at h; exact h))
+      (fun i _ _ ↦ Fin.elim0 (by rw [length_wheelBraidWord] at i; exact i))
+      (fun i _ _ ↦ Fin.elim0 (by rw [length_wheelBraidWord] at i; exact i))
+  let S0 : Submodule ℤ (FoxColoringGroup (wheelDiagram 0).toPDCode) :=
+    Submodule.span ℤ {foxColoringGenerator (wheelDiagram 0).toPDCode (.inr c0)}
+  let fwd : ReducedFoxColoringGroup (wheelDiagram 0).toPDCode (.inr c0) →ₗ[ℤ] ℤ × ℤ :=
+    S0.liftQ f0 ((Submodule.span_singleton_le_iff_mem _ _).2 (by
+      rw [LinearMap.mem_ker]
+      dsimp only [f0]
+      rw [foxColoringLift_foxColoringGenerator]
+      simp [v, c0]))
+  let qmk : FoxColoringGroup (wheelDiagram 0).toPDCode →ₗ[ℤ]
+      ReducedFoxColoringGroup (wheelDiagram 0).toPDCode (.inr c0) := S0.mkQ
+  let bwd : ℤ × ℤ →ₗ[ℤ] ReducedFoxColoringGroup (wheelDiagram 0).toPDCode (.inr c0) :=
+    { toFun := fun p ↦
+        p.1 • qmk (foxColoringGenerator _ (.inr c1)) +
+          p.2 • qmk (foxColoringGenerator _ (.inr c2))
+      map_add' := fun x y ↦ by
+        simp only [Prod.fst_add, Prod.snd_add, add_smul]
+        abel
+      map_smul' := fun r x ↦ by
+        simp only [Prod.smul_fst, Prod.smul_snd, smul_eq_mul, smul_add, mul_smul,
+          RingHom.id_apply] }
+  have hleft : Function.LeftInverse bwd fwd := fun x ↦ by
+    induction x using Submodule.Quotient.induction_on with
+    | H y =>
+      have hlin : (bwd.comp fwd).comp qmk = qmk := by
+        ext g
+        rcases g with h | ⟨idx, hidx⟩
+        · exact Fin.elim0 (by rw [length_wheelBraidWord] at h; exact h)
+        · have h3 : idx < 3 := hc ▸ hidx
+          interval_cases idx
+          · have hc0' : (⟨0, hidx⟩ : Fin (wheelDiagram 0).toPDCode.crossinglessComponentCount) =
+                c0 := rfl
+            have hq0 : qmk (foxColoringGenerator (wheelDiagram 0).toPDCode (.inr c0)) = 0 :=
+              (Submodule.Quotient.mk_eq_zero _).2 (Submodule.subset_span rfl)
+            rw [hc0']
+            change bwd (fwd (qmk (foxColoringGenerator _ (.inr c0)))) =
+              qmk (foxColoringGenerator _ (.inr c0))
+            rw [hq0, map_zero, map_zero]
+          · have hc1' : (⟨1, hidx⟩ : Fin (wheelDiagram 0).toPDCode.crossinglessComponentCount) =
+                c1 := rfl
+            rw [hc1']
+            change bwd (f0 (foxColoringGenerator _ (.inr c1))) =
+              qmk (foxColoringGenerator _ (.inr c1))
+            dsimp only [f0]
+            rw [foxColoringLift_foxColoringGenerator]
+            simp only [v, ↓reduceIte, c1, bwd, LinearMap.coe_mk, AddHom.coe_mk, one_smul,
+              zero_smul, add_zero]
+          · have hc2' : (⟨2, hidx⟩ : Fin (wheelDiagram 0).toPDCode.crossinglessComponentCount) =
+                c2 := rfl
+            rw [hc2']
+            change bwd (f0 (foxColoringGenerator _ (.inr c2))) =
+              qmk (foxColoringGenerator _ (.inr c2))
+            dsimp only [f0]
+            rw [foxColoringLift_foxColoringGenerator]
+            have hv2 : v (.inr c2) = (0, 1) := by simp [v, c2]
+            rw [hv2]
+            change (0 : ℤ) • qmk (foxColoringGenerator _ (.inr c1)) +
+              (1 : ℤ) • qmk (foxColoringGenerator _ (.inr c2)) =
+              qmk (foxColoringGenerator _ (.inr c2))
+            simp only [zero_smul, one_smul, zero_add]
+      exact LinearMap.congr_fun hlin y
+  have hright : Function.RightInverse bwd fwd := by
+    rintro ⟨a, b⟩
+    change fwd (a • qmk (foxColoringGenerator _ (.inr c1)) +
+      b • qmk (foxColoringGenerator _ (.inr c2))) = (a, b)
+    rw [map_add, map_smul, map_smul]
+    have hf1 : fwd (qmk (foxColoringGenerator _ (.inr c1))) = (1, 0) := by
+      change f0 (foxColoringGenerator _ (.inr c1)) = (1, 0)
+      dsimp only [f0]
+      rw [foxColoringLift_foxColoringGenerator]
+      simp [v, c1]
+    have hf2 : fwd (qmk (foxColoringGenerator _ (.inr c2))) = (0, 1) := by
+      change f0 (foxColoringGenerator _ (.inr c2)) = (0, 1)
+      dsimp only [f0]
+      rw [foxColoringLift_foxColoringGenerator]
+      simp [v, c2]
+    rw [hf1, hf2]
+    ext <;> simp
+  let e0 : ReducedFoxColoringGroup (wheelDiagram 0).toPDCode (.inr c0) ≃ₗ[ℤ] ℤ × ℤ :=
+    LinearEquiv.ofLinearMap fwd bwd (LinearMap.ext hright) (LinearMap.ext hleft)
+  let eVec : (ℤ × ℤ) ≃ₗ[ℤ] (Fin 2 → ℤ) :=
+    { toFun := fun p ↦ ![p.1, p.2]
+      invFun := fun w ↦ (w 0, w 1)
+      left_inv := fun ⟨_, _⟩ ↦ rfl
+      right_inv := fun w ↦ by ext i; fin_cases i <;> rfl
+      map_add' := fun _ _ ↦ by ext i; fin_cases i <;> rfl
+      map_smul' := fun _ _ ↦ by ext i; fin_cases i <;> rfl }
+  have hbot : matRowSpace !![(0 : ℤ), 0; 0, 0] = ⊥ :=
+    eq_bot_iff.2 (Submodule.span_le.2 (Set.range_subset_iff.2 fun i ↦ by
+      have hz : !![(0 : ℤ), 0; 0, 0] i = 0 := by
+        fin_cases i <;> ext j <;> fin_cases j <;> rfl
+      rw [hz]
+      exact Submodule.zero_mem _))
+  let eZ : (Fin 2 → ℤ) ≃ₗ[ℤ] ZMod 0 × ZMod 0 :=
+    (Submodule.quotEquivOfEqBot ⊥ rfl).symm.trans
+      ((Submodule.quotEquivOfEq _ _ hbot.symm).trans (diagonalCokernelEquiv 0 0))
+  exact ⟨(reducedFoxColoringGroupEquivOfBase _ base (.inr c0)).trans (e0.trans (eVec.trans eZ))⟩
+
+/-- Structure of `Col^{red}(D_{2m+1})` for odd `n = 2m + 1` (Lemma 2.8), independent of the
+chosen base generator. -/
+theorem reducedFoxColoringGroup_wheelDiagram_odd (m : ℕ)
+    (base : FoxGen (wheelDiagram (2 * m + 1)).toPDCode) :
     Nonempty
-      (ReducedFoxColoringGroup (wheelDiagram (2 * m + 1)).toPDCode (wheelBaseGen (by omega)) ≃ₗ[ℤ]
+      (ReducedFoxColoringGroup (wheelDiagram (2 * m + 1)).toPDCode base ≃ₗ[ℤ]
         ZMod (Nat.fib (2 * m) + Nat.fib (2 * m + 2)) ×
           ZMod (Nat.fib (2 * m) + Nat.fib (2 * m + 2))) := by
   obtain ⟨U, V, hU, hV, hUV⟩ := exists_gl2_foxMatrix_odd m
+  let e0 := reducedFoxColoringGroupEquivOfBase _ base (wheelBaseGen (by omega))
   let e1 := reducedFoxColoringGroupWheelEquivCokernel (by omega : 1 ≤ 2 * m + 1)
   have hrow_eq : foxRowSpace (2 * m + 1) = matRowSpace (U * foxMatrix (2 * m + 1)) :=
     (matRowSpace_mul_left_eq hU).symm
@@ -507,132 +626,140 @@ theorem reducedFoxColoringGroup_wheelDiagram_odd (m : ℕ) :
       have h2 : 2 * (m : ℤ) + 1 + 1 = ((2 * m + 2 : ℕ) : ℤ) := by push_cast; ring
       simp only [lucas, h1, h2, ← Int.fib_natCast, Nat.cast_add]
     rw [hl, Int.natAbs_natCast]
-  exact ⟨e1.trans (e2.trans (e3.trans (e4.trans (hnat ▸ e5))))⟩
+  exact ⟨e0.trans (e1.trans (e2.trans (e3.trans (e4.trans (hnat ▸ e5)))))⟩
 
-/-- Structure of `Col^{red}(D_{2m})` for even `n = 2m` with `1 ≤ m` (Lemma 2.9). -/
-theorem reducedFoxColoringGroup_wheelDiagram_even {m : ℕ} (hm : 1 ≤ m) :
+/-- Structure of `Col^{red}(D_{2m})` for even `n = 2m` (`m : ℕ`, Lemma 2.9), independent of the
+chosen base generator. -/
+theorem reducedFoxColoringGroup_wheelDiagram_even (m : ℕ)
+    (base : FoxGen (wheelDiagram (2 * m)).toPDCode) :
     Nonempty
-      (ReducedFoxColoringGroup (wheelDiagram (2 * m)).toPDCode (wheelBaseGen (by omega)) ≃ₗ[ℤ]
+      (ReducedFoxColoringGroup (wheelDiagram (2 * m)).toPDCode base ≃ₗ[ℤ]
         ZMod (5 * Nat.fib (2 * m)) × ZMod (Nat.fib (2 * m))) := by
-  obtain ⟨U, V, hU, hV, hUV⟩ := exists_gl2_foxMatrix_even m
-  let e1 := reducedFoxColoringGroupWheelEquivCokernel (by omega : 1 ≤ 2 * m)
-  have hrow_eq : foxRowSpace (2 * m) = matRowSpace (U * foxMatrix (2 * m)) :=
-    (matRowSpace_mul_left_eq hU).symm
-  let e2 := Submodule.quotEquivOfEq _ _ hrow_eq
-  let e3 := cokernelEquivMulRight (M := U * foxMatrix (2 * m)) hV
-  let e4 := Submodule.quotEquivOfEq _ _ (congrArg matRowSpace hUV)
-  let e5 := diagonalCokernelEquiv (5 * Int.fib (2 * (m : ℤ))) (Int.fib (2 * (m : ℤ)))
-  have hnat1 : (5 * Int.fib (2 * (m : ℤ))).natAbs = 5 * Nat.fib (2 * m) := by
-    have hf : 5 * Int.fib (2 * (m : ℤ)) = ((5 * Nat.fib (2 * m) : ℕ) : ℤ) := by
-      simp [← Int.fib_natCast]
-    rw [hf, Int.natAbs_natCast]
-  have hnat2 : (Int.fib (2 * (m : ℤ))).natAbs = Nat.fib (2 * m) := by
-    have hf : Int.fib (2 * (m : ℤ)) = ((Nat.fib (2 * m) : ℕ) : ℤ) := by
-      simp [← Int.fib_natCast]
-    rw [hf, Int.natAbs_natCast]
-  exact ⟨e1.trans (e2.trans (e3.trans (e4.trans (hnat1 ▸ hnat2 ▸ e5))))⟩
+  rcases Nat.eq_zero_or_pos m with rfl | hm
+  · exact reducedFoxColoringGroup_wheelDiagram_zero base
+  · obtain ⟨U, V, hU, hV, hUV⟩ := exists_gl2_foxMatrix_even m
+    let e0 := reducedFoxColoringGroupEquivOfBase _ base (wheelBaseGen (by omega))
+    let e1 := reducedFoxColoringGroupWheelEquivCokernel (by omega : 1 ≤ 2 * m)
+    have hrow_eq : foxRowSpace (2 * m) = matRowSpace (U * foxMatrix (2 * m)) :=
+      (matRowSpace_mul_left_eq hU).symm
+    let e2 := Submodule.quotEquivOfEq _ _ hrow_eq
+    let e3 := cokernelEquivMulRight (M := U * foxMatrix (2 * m)) hV
+    let e4 := Submodule.quotEquivOfEq _ _ (congrArg matRowSpace hUV)
+    let e5 := diagonalCokernelEquiv (5 * Int.fib (2 * (m : ℤ))) (Int.fib (2 * (m : ℤ)))
+    have hnat1 : (5 * Int.fib (2 * (m : ℤ))).natAbs = 5 * Nat.fib (2 * m) := by
+      have hf : 5 * Int.fib (2 * (m : ℤ)) = ((5 * Nat.fib (2 * m) : ℕ) : ℤ) := by
+        simp [← Int.fib_natCast]
+      rw [hf, Int.natAbs_natCast]
+    have hnat2 : (Int.fib (2 * (m : ℤ))).natAbs = Nat.fib (2 * m) := by
+      have hf : Int.fib (2 * (m : ℤ)) = ((Nat.fib (2 * m) : ℕ) : ℤ) := by
+        simp [← Int.fib_natCast]
+      rw [hf, Int.natAbs_natCast]
+    exact ⟨e0.trans (e1.trans (e2.trans (e3.trans (e4.trans (hnat1 ▸ hnat2 ▸ e5)))))⟩
 
-/-- Main structure theorem for `Col^{red}(D_n)` of wheel diagrams (`1 ≤ n`)
-(Theorems 1.6 and 2.6). -/
-theorem reducedFoxColoringGroup_wheelDiagram {n : ℕ} (hn : 1 ≤ n) :
+/-- Main structure theorem for `Col^{red}(D_n)` of wheel diagrams for all `n : ℕ` and arbitrary
+base generator (Theorems 1.6 and 2.6). -/
+theorem reducedFoxColoringGroup_wheelDiagram (n : ℕ)
+    (base : FoxGen (wheelDiagram n).toPDCode) :
     if n % 2 = 1 then
       Nonempty
-        (ReducedFoxColoringGroup (wheelDiagram n).toPDCode (wheelBaseGen hn) ≃ₗ[ℤ]
+        (ReducedFoxColoringGroup (wheelDiagram n).toPDCode base ≃ₗ[ℤ]
           ZMod (Nat.fib (n - 1) + Nat.fib (n + 1)) ×
             ZMod (Nat.fib (n - 1) + Nat.fib (n + 1)))
     else
       Nonempty
-        (ReducedFoxColoringGroup (wheelDiagram n).toPDCode (wheelBaseGen hn) ≃ₗ[ℤ]
+        (ReducedFoxColoringGroup (wheelDiagram n).toPDCode base ≃ₗ[ℤ]
           ZMod (5 * Nat.fib n) × ZMod (Nat.fib n)) := by
   split_ifs with hodd
   · obtain ⟨m, rfl⟩ : ∃ m, n = 2 * m + 1 := ⟨n / 2, by omega⟩
-    simpa [Nat.add_sub_cancel] using reducedFoxColoringGroup_wheelDiagram_odd m
+    simpa [Nat.add_sub_cancel] using reducedFoxColoringGroup_wheelDiagram_odd m base
   · obtain ⟨m, rfl⟩ : ∃ m, n = 2 * m := ⟨n / 2, by omega⟩
-    exact reducedFoxColoringGroup_wheelDiagram_even (by omega)
+    exact reducedFoxColoringGroup_wheelDiagram_even m base
 
 /-- Concrete specializations of Theorem 1.6 for `n = 2, 3, 4, 5, 6, 7`. -/
 theorem reducedFoxColoringGroup_wheelDiagram_two :
     Nonempty (ReducedFoxColoringGroup (wheelDiagram 2).toPDCode (wheelBaseGen (by omega)) ≃ₗ[ℤ]
       ZMod 5 × ZMod 1) := by
-  have h := reducedFoxColoringGroup_wheelDiagram_even (m := 1) (by omega)
+  have h := reducedFoxColoringGroup_wheelDiagram_even 1 (wheelBaseGen (by omega))
   rw [show Nat.fib (2 * 1) = 1 by decide] at h
   exact h
 
 theorem reducedFoxColoringGroup_wheelDiagram_three :
     Nonempty (ReducedFoxColoringGroup (wheelDiagram 3).toPDCode (wheelBaseGen (by omega)) ≃ₗ[ℤ]
       ZMod 4 × ZMod 4) := by
-  have h := reducedFoxColoringGroup_wheelDiagram_odd 1
+  have h := reducedFoxColoringGroup_wheelDiagram_odd 1 (wheelBaseGen (by omega))
   rw [show Nat.fib (2 * 1) + Nat.fib (2 * 1 + 2) = 4 by decide] at h
   exact h
 
 theorem reducedFoxColoringGroup_wheelDiagram_four :
     Nonempty (ReducedFoxColoringGroup (wheelDiagram 4).toPDCode (wheelBaseGen (by omega)) ≃ₗ[ℤ]
       ZMod 15 × ZMod 3) := by
-  have h := reducedFoxColoringGroup_wheelDiagram_even (m := 2) (by omega)
+  have h := reducedFoxColoringGroup_wheelDiagram_even 2 (wheelBaseGen (by omega))
   rw [show Nat.fib (2 * 2) = 3 by decide] at h
   exact h
 
 theorem reducedFoxColoringGroup_wheelDiagram_five :
     Nonempty (ReducedFoxColoringGroup (wheelDiagram 5).toPDCode (wheelBaseGen (by omega)) ≃ₗ[ℤ]
       ZMod 11 × ZMod 11) := by
-  have h := reducedFoxColoringGroup_wheelDiagram_odd 2
+  have h := reducedFoxColoringGroup_wheelDiagram_odd 2 (wheelBaseGen (by omega))
   rw [show Nat.fib (2 * 2) + Nat.fib (2 * 2 + 2) = 11 by decide] at h
   exact h
 
 theorem reducedFoxColoringGroup_wheelDiagram_six :
     Nonempty (ReducedFoxColoringGroup (wheelDiagram 6).toPDCode (wheelBaseGen (by omega)) ≃ₗ[ℤ]
       ZMod 40 × ZMod 8) := by
-  have h := reducedFoxColoringGroup_wheelDiagram_even (m := 3) (by omega)
+  have h := reducedFoxColoringGroup_wheelDiagram_even 3 (wheelBaseGen (by omega))
   rw [show Nat.fib (2 * 3) = 8 by decide] at h
   exact h
 
 theorem reducedFoxColoringGroup_wheelDiagram_seven :
     Nonempty (ReducedFoxColoringGroup (wheelDiagram 7).toPDCode (wheelBaseGen (by omega)) ≃ₗ[ℤ]
       ZMod 29 × ZMod 29) := by
-  have h := reducedFoxColoringGroup_wheelDiagram_odd 3
+  have h := reducedFoxColoringGroup_wheelDiagram_odd 3 (wheelBaseGen (by omega))
   rw [show Nat.fib (2 * 3) + Nat.fib (2 * 3 + 2) = 29 by decide] at h
   exact h
 
-/-- Counterexample to the sum-all-generators formulation in Definition 1.5: on `D_2 =
-wheelDiagram 2`, `sumZeroReducedFoxColoringGroup` admits a
-surjection onto `ZMod 16` (from `foxColoringAugmentation`), so it cannot be isomorphic (or even
-equinumerous) to `ZMod 5`. -/
+/-- Counterexample to the literal sum-of-all-arcs formulation in Definition 1.5: on `D_2 =
+wheelDiagram 2` (`4` distinct arcs), `sumZeroReducedFoxColoringGroup` admits a surjection onto
+`ZMod 4` (from `foxColoringAugmentation`), so `4 ∣ Nat.card (sumZeroReducedFoxColoringGroup D_2)`
+and it cannot be isomorphic (or even equinumerous) to `ZMod 5`. -/
 theorem sumZeroReducedFoxColoringGroup_wheelDiagram_two_not_equiv_zmod_five :
     ¬ Nonempty (sumZeroReducedFoxColoringGroup (wheelDiagram 2).toPDCode ≃ ZMod 5) := by
   rintro ⟨e⟩
   let S : Submodule ℤ (FoxColoringGroup (wheelDiagram 2).toPDCode) :=
-    Submodule.span ℤ ({∑ g : FoxGen (wheelDiagram 2).toPDCode,
-      foxColoringGenerator (wheelDiagram 2).toPDCode g} : Set _)
-  let mk16 : ℤ →ₗ[ℤ] ZMod 16 :=
+    Submodule.span ℤ {∑ a : PDArc (wheelDiagram 2).toPDCode,
+      foxColoringArcGenerator (wheelDiagram 2).toPDCode a}
+  let mk4 : ℤ →ₗ[ℤ] ZMod 4 :=
     { toFun := Int.cast
       map_add' := fun a b ↦ Int.cast_add a b
       map_smul' := fun r a ↦ by simp }
-  let aug16 : (FoxColoringGroup (wheelDiagram 2).toPDCode ⧸ S) →ₗ[ℤ] ZMod 16 :=
+  let aug4 : sumZeroReducedFoxColoringGroup (wheelDiagram 2).toPDCode →ₗ[ℤ] ZMod 4 :=
     S.liftQ
-      (mk16.comp (foxColoringAugmentation (wheelDiagram 2).toPDCode))
+      (mk4.comp (foxColoringAugmentation (wheelDiagram 2).toPDCode))
       ((Submodule.span_singleton_le_iff_mem _ _).2 (by
         rw [LinearMap.mem_ker, LinearMap.comp_apply,
-          foxColoringAugmentation_sum_all_wheelDiagram_two]
+          foxColoringAugmentation_sum_arcs_wheelDiagram_two]
         decide))
-  have hsurj : Function.Surjective aug16 := by
+  have hsurj : Function.Surjective aug4 := by
     intro c
     obtain ⟨k, rfl⟩ := ZMod.intCast_surjective c
     let g0 : FoxGen (wheelDiagram 2).toPDCode := wheelBaseGen (by omega)
     refine ⟨S.mkQ (k • foxColoringGenerator _ g0), ?_⟩
-    dsimp only [aug16]
+    dsimp only [aug4]
     rw [Submodule.mkQ_apply, Submodule.liftQ_apply, map_zsmul, LinearMap.comp_apply,
       foxColoringAugmentation_foxColoringGenerator]
-    simp [mk16]
-  have hfin : Finite (FoxColoringGroup (wheelDiagram 2).toPDCode ⧸ S) :=
-    Finite.of_equiv (ZMod 5) e.symm
-  let instFin : Fintype (FoxColoringGroup (wheelDiagram 2).toPDCode ⧸ S) :=
-    Fintype.ofFinite _
-  have hle : Fintype.card (ZMod 16) ≤
-      @Fintype.card (FoxColoringGroup (wheelDiagram 2).toPDCode ⧸ S) instFin :=
-    @Fintype.card_le_of_surjective _ _ instFin _ aug16 hsurj
-  have heq : @Fintype.card (FoxColoringGroup (wheelDiagram 2).toPDCode ⧸ S) instFin = 5 := by
-    simpa using @Fintype.card_congr _ _ instFin _ e
-  simp [heq] at hle
+    simp [mk4]
+  let K := aug4.toAddMonoidHom.ker
+  have hquot : (sumZeroReducedFoxColoringGroup (wheelDiagram 2).toPDCode ⧸ K) ≃+ ZMod 4 :=
+    QuotientAddGroup.quotientKerEquivOfSurjective aug4.toAddMonoidHom hsurj
+  have hmul : Nat.card (sumZeroReducedFoxColoringGroup (wheelDiagram 2).toPDCode ⧸ K) *
+      Nat.card K = Nat.card (sumZeroReducedFoxColoringGroup (wheelDiagram 2).toPDCode) := by
+    rw [← K.index_mul_card, AddSubgroup.index_eq_card]
+  have hdvd : 4 ∣ Nat.card (sumZeroReducedFoxColoringGroup (wheelDiagram 2).toPDCode) := by
+    refine ⟨Nat.card K, ?_⟩
+    rw [← hmul, Nat.card_congr hquot.toEquiv, Nat.card_zmod]
+  have hcard : Nat.card (sumZeroReducedFoxColoringGroup (wheelDiagram 2).toPDCode) = 5 := by
+    rw [Nat.card_congr e, Nat.card_zmod]
+  omega
 
 end MainTheorems
 

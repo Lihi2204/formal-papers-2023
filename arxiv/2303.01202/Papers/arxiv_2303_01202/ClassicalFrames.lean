@@ -44,12 +44,12 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 Corresponds to the second half of Section 2 (`Preliminaries`, `Main.tex:256-308`) of
 `Main.tex` (`arXiv:2303.01202v1`):
-- Theorem `\ref{rieszbasischar}` (`rieszBasis_of_frame_tfae_five`, `rieszBasis_of_frame_tfae`)
-- Theorem `\ref{sequenceschar}` (`sequences_char_bessel`, `sequences_char_frame`,
+- Theorem 7 (`rieszBasis_of_frame_tfae_five`, `rieszBasis_of_frame_tfae`)
+- Theorem 8 (`sequences_char_bessel`, `sequences_char_frame`,
   `sequences_char_rieszBasis`, and their general `ℓ²(I)` and separable infinite-dimensional forms)
-- Corollary `\ref{sequenceschar2}` (`isBesselFamily_comp_clm`, `exists_isBesselFamily_comp_clm`,
+- Corollary 1 (`isBesselFamily_comp_clm`, `exists_isBesselFamily_comp_clm`,
   `exists_isHilbertFrame_comp_clm_of_surjective`, `exists_isRieszBasis_comp_clm_of_bijective`)
-- Theorem `\ref{dualframechar}` and Eq. `\eqref{dual2}` (`dualframechar_iff`,
+- Theorem 9 and Eq. (6) (`dualframechar_iff`,
   `dualframechar_synthesisCLM_iff`)
 
 ## Formalization Notes

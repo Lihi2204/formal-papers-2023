@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tomoyuki Yamakami, "Power of Counting by
-   Nonuniform Families of Polynomial-Size Finite Automata", arXiv:2310.18965,
+   Nonuniform Families of Polynomial-Size Finite Automata", arXiv:2310.18965v1,
    https://arxiv.org/abs/2310.18965, DOI: https://doi.org/10.1016/j.ic.2025.105372. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -26,7 +26,7 @@ import Papers.arxiv_2310_18965.UniqueDisjointnessSep
 /-!
 # Section 5 (Part 2): Theorem 5.1, Corollary 5.2, and Lemma 5.3
 
-This module completes Section 5 of `arXiv:2310.18965`:
+This module completes Section 5 of `arXiv:2310.18965v1`:
 
 * Constant-size 1-turn 1dpda `revIpDPDA` solving reversed inner product mod 2 (`revIpMod2Family`).
 * **Theorem 5.1 (`theorem_5_1_onedpd_separation`)**: `(1) 1U ⊈ 1DPD` and `(2) 1DPD ⊈ 1P`.
@@ -61,7 +61,7 @@ namespace Papers.arxiv_2310_18965
   ⟨c.state, c.input, c.stack⟩
 
 lemma OneNPDA.ssc_flip {Sym : Type*} (M : OneNPDA Sym) : M.flip.ssc = M.ssc := by
-  simp [OneNPDA.ssc_eq, OneNPDA.flip]
+  rw [M.flip.ssc_eq, M.ssc_eq]; rfl
 
 lemma OneNPDA.steps_flip_iff {Sym : Type*} (M : OneNPDA Sym) (c d : Config M) :
     M.flip.Steps c.flip d.flip ↔ M.Steps c d := by
@@ -433,7 +433,7 @@ theorem corollary_5_2_1t1dpd_not_sub_1p :
   ⟨Fin 3, inferInstance, inferInstance,
     fun hsub ↦ revIpMod2Family_not_mem_Class1P (hsub revIpMod2Family_mem_Class1t1DPD)⟩
 
-/-- **Theorem 5.1 (`\label{onedpd-separation}`, line 1219)**:
+/-- **Theorem 5.1 (`counting-nfa-2023-web-posting-ver01.tex:1219`)**:
 `(1) 1U ⊈ 1DPD` and `(2) 1DPD ⊈ 1P`. -/
 theorem theorem_5_1_onedpd_separation :
     (∃ (Sym : Type) (_ : Fintype Sym) (_ : Nonempty Sym), ¬ (Class1U Sym ⊆ Class1DPD Sym)) ∧
@@ -569,7 +569,7 @@ private lemma OneNFA.toOneNPDA_rejects_iff {Sym : Type*} (M : OneNFA Sym) (x : L
     rcases h.mpr hp with ⟨q, hq, w', s', hst⟩
     exact ⟨q, hq, w', s', by rwa [OneNPDA.initial_eq_mk]⟩
 
-/-- **Lemma 5.3 (`\label{onen-vs-onenpd}`, line 1292)**: `1N ⊊ 1NPD`. -/
+/-- **Lemma 5.3 (`counting-nfa-2023-web-posting-ver01.tex:1292`)**: `1N ⊊ 1NPD`. -/
 theorem lemma_5_3_onen_vs_onenpd :
     (∀ (Sym : Type) [Fintype Sym] [Nonempty Sym], Class1N Sym ⊆ Class1NPD Sym) ∧
     (∃ (Sym : Type) (_ : Fintype Sym) (_ : Nonempty Sym), Class1N Sym ≠ Class1NPD Sym) := by

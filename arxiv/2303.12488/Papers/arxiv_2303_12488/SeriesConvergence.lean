@@ -22,10 +22,8 @@ import Mathlib.Analysis.SpecialFunctions.Gamma.BohrMollerup
 /-!
 # Series Convergence and Divergence Regimes (Corollary 1)
 
-This module formalizes Corollary 1, the threshold coordinate `x_\varepsilon^N`, the
-guaranteed-accuracy region `\lvert x \rvert \ge x_\varepsilon^N`, and the large-`N` asymptotics
-of
-`x_\varepsilon^N` across `\alpha < 1`, `\alpha = 1`, and `\alpha > 1`.
+This module formalizes Corollary 1 (Eqs. (14)–(16)) across `\alpha < 1`, `\alpha = 1`, and
+`\alpha > 1`, together with the `O(|x|^{-\alpha N})` asymptotic expansion for `1 < \alpha \le 2`.
 
 ## Main declarations
 
@@ -33,62 +31,72 @@ of
   series.
 * `Papers.arxiv_2303_12488.hasSum_one_sub_stableFormCCDF_of_lt_one`,
   `Papers.arxiv_2303_12488.hasSum_stableFormCCDF_of_lt_one`,
-  `stableFormCCDF_eq_tsum_of_lt_one`: Corollary 1 Item 1, proving global `x ≠ 0` convergence for
-  all `0 < α < 1` and all
-  `|θ| ≤ 1` (including the one-sided endpoints `θ = ±1`).
+  `Papers.arxiv_2303_12488.stableFormCCDF_eq_tsum_of_lt_one`: Corollary 1 Item 1, proving global
+  `x ≠ 0` convergence for all `0 < α < 1` and all `|θ| ≤ 1` (including the one-sided endpoints
+  `θ = ±1`).
 * `Papers.arxiv_2303_12488.hasSum_stableFormCCDF_one_eq_tsum`,
-  `not_summable_stableFormCCDFSeriesTerm_one`: Corollary 1 Item 2, convergence for `1 < |x|` and
-  divergence for `0 < |x| ≤ 1` when `|θ| < 1`.
-* `Papers.arxiv_2303_12488.not_summable_stableFormCCDFSeriesTerm_of_one_lt`,
-  `isBigO_stableFormCCDF_sub_approx`: Corollary 1 Item 3, divergence for `|θ| < 2 / α - 1` and
-  `O(|x|^{-α N})` asymptotic
-  expansion for all `1 < α ≤ 2` and `|θ| ≤ min 1 (2 / α - 1)`.
-* `Papers.arxiv_2303_12488.cdfThresholdCoord`,
-  `Papers.arxiv_2303_12488.stableFormCCDFRemainderBound_cdfThresholdCoord`,
-  `Papers.arxiv_2303_12488.cdfThresholdCoord_unique`: unique positive threshold coordinate
-  `x_\varepsilon^N` solving `\label{eq:x_eps_eq_cdf}`.
-* `Papers.arxiv_2303_12488.abs_stableFormCCDF_sub_approx_le_of_lt_one_threshold`,
-  `Papers.arxiv_2303_12488.abs_stableFormCCDF_sub_approx_le_one_threshold`,
-  `Papers.arxiv_2303_12488.abs_stableFormCCDF_sub_approx_le_eventually_threshold`:
-  explicit error bounds `\le \varepsilon` in `\lvert x \rvert \ge x_\varepsilon^N`.
-* `Papers.arxiv_2303_12488.tendsto_cdfThresholdCoord_of_lt_one`,
-  `Papers.arxiv_2303_12488.tendsto_cdfThresholdCoord_one`,
-  `Papers.arxiv_2303_12488.tendsto_cdfThresholdCoord_of_one_lt`: large-`N` limit of
-  `x_\varepsilon^N` (`0`, `1`, and `+\infty`).
+  `Papers.arxiv_2303_12488.tendsto_stableFormCCDFSeriesSum_one_of_abs_eq_one`,
+  `Papers.arxiv_2303_12488.not_tendsto_stableFormCCDFSeriesSum_one`,
+  `Papers.arxiv_2303_12488.not_tendsto_stableFormCCDFSeriesTerm_one`,
+  `Papers.arxiv_2303_12488.not_summable_stableFormCCDFSeriesTerm_one`: Corollary 1 Item 2,
+  convergence for `1 < |x|`, conditional partial-sum convergence on `|x| = 1`, and partial-sum
+  divergence / termwise non-vanishing for `0 < |x| < 1` when `|θ| < 1`.
+* `Papers.arxiv_2303_12488.tendsto_stableFormCCDFSeriesSum_of_one_lt_of_eq`,
+  `Papers.arxiv_2303_12488.summable_stableFormCCDFSeriesTerm_of_one_lt_of_eq`,
+  `Papers.arxiv_2303_12488.not_tendsto_stableFormCCDFSeriesTerm_of_one_lt_of_ne`,
+  `Papers.arxiv_2303_12488.not_tendsto_stableFormCCDFSeriesSum_of_one_lt_of_ne`,
+  `Papers.arxiv_2303_12488.not_tendsto_stableFormCCDFSeriesSum_of_one_lt_iff`,
+  `Papers.arxiv_2303_12488.not_tendsto_stableFormCCDFSeriesTerm_of_one_lt_iff`,
+  `Papers.arxiv_2303_12488.not_tendsto_stableFormCCDFSeriesSum_of_one_lt`,
+  `Papers.arxiv_2303_12488.not_tendsto_stableFormCCDFSeriesTerm_of_one_lt`,
+  `Papers.arxiv_2303_12488.not_summable_stableFormCCDFSeriesTerm_of_one_lt_of_ne`,
+  `Papers.arxiv_2303_12488.not_summable_stableFormCCDFSeriesTerm_of_one_lt_iff`,
+  `Papers.arxiv_2303_12488.not_summable_stableFormCCDFSeriesTerm_of_one_lt`,
+  `Papers.arxiv_2303_12488.isBigO_stableFormCCDF_sub_approx`: Corollary 1 Item 3, exact
+  partial-sum divergence criterion `θ * sign x ≠ 2 / α - 1`, endpoint vanishing at
+  `θ * sign x = 2 / α - 1`, and `O(|x|^{-α N})` asymptotic expansion for all `1 < α ≤ 2` and
+  `|θ| ≤ min 1 (2 / α - 1)`.
 
 ## Source correspondence
 
 * `cdf_x2inf_eng.tex` (`arXiv:2303.12488v1`):
-  * `\label{corol:cdfConverg}` Item 1:
+  * Section 2, Corollary 1 Item 1:
     `Papers.arxiv_2303_12488.hasSum_stableFormCCDF_of_lt_one`,
     `Papers.arxiv_2303_12488.stableFormCCDF_eq_tsum_of_lt_one`.
-  * `\label{corol:cdfConverg}` Item 2:
+  * Section 2, Corollary 1 Item 2:
     `Papers.arxiv_2303_12488.hasSum_stableFormCCDF_one_eq_tsum`,
+    `Papers.arxiv_2303_12488.tendsto_stableFormCCDFSeriesSum_one_of_abs_eq_one`,
+    `Papers.arxiv_2303_12488.not_tendsto_stableFormCCDFSeriesSum_one`,
+    `Papers.arxiv_2303_12488.not_tendsto_stableFormCCDFSeriesTerm_one`,
     `Papers.arxiv_2303_12488.not_summable_stableFormCCDFSeriesTerm_one`.
-  * `\label{corol:cdfConverg}` Item 3:
-    `Papers.arxiv_2303_12488.not_summable_stableFormCCDFSeriesTerm_of_one_lt`,
+  * Section 2, Corollary 1 Item 3:
+    `Papers.arxiv_2303_12488.not_tendsto_stableFormCCDFSeriesSum_of_one_lt`,
+    `Papers.arxiv_2303_12488.not_tendsto_stableFormCCDFSeriesSum_of_one_lt_of_ne`,
+    `Papers.arxiv_2303_12488.not_tendsto_stableFormCCDFSeriesSum_of_one_lt_iff`,
+    `Papers.arxiv_2303_12488.not_tendsto_stableFormCCDFSeriesTerm_of_one_lt_iff`,
+    `Papers.arxiv_2303_12488.tendsto_stableFormCCDFSeriesSum_of_one_lt_of_eq`,
+    `Papers.arxiv_2303_12488.summable_stableFormCCDFSeriesTerm_of_one_lt_of_eq`,
     `Papers.arxiv_2303_12488.isBigO_stableFormCCDF_sub_approx`.
-  * `\label{eq:x_eps_eq_cdf}`, `\label{eq:cdfCalcExpr}`:
-    `Papers.arxiv_2303_12488.cdfThresholdCoord`,
-    `Papers.arxiv_2303_12488.stableFormCCDFRemainderBound_cdfThresholdCoord`,
-    `Papers.arxiv_2303_12488.abs_stableFormCCDF_sub_approx_le_of_lt_one_threshold`,
-    `Papers.arxiv_2303_12488.abs_stableFormCCDF_sub_approx_le_one_threshold`,
-    `Papers.arxiv_2303_12488.abs_stableFormCCDF_sub_approx_le_eventually_threshold`.
-  * `\label{eq:x_eps_lim}`:
-    `Papers.arxiv_2303_12488.tendsto_cdfThresholdCoord_of_lt_one`,
-    `Papers.arxiv_2303_12488.tendsto_cdfThresholdCoord_one`,
-    `Papers.arxiv_2303_12488.tendsto_cdfThresholdCoord_of_one_lt`.
 
 ## Formalization Notes
 
-* In `\label{corol:cdfConverg}` Item 3 (`arXiv:2303.12488v1`, line 186), the series is stated
-  to diverge for any admissible `\theta` when `\alpha > 1`; at the upper skewness boundary
-  `\theta = 2 / \alpha - 1` (for `x > 0`, or `\theta = -(2 / \alpha - 1)` for `x < 0`),
+* In Corollary 1 Item 2 (`arXiv:2303.12488v1`, line 219), the proof claims divergence at
+  `|x| \le 1` when `\alpha = 1`, whereas at `|x| = 1` the partial sums converge via Dirichlet's
+  test (`tendsto_stableFormCCDFSeriesSum_one_of_abs_eq_one`); partial-sum divergence holds on
+  `0 < |x| < 1` (`not_tendsto_stableFormCCDFSeriesSum_one`).
+* In Corollary 1 Item 3 (`arXiv:2303.12488v1`, line 186), the series is stated to diverge for any
+  admissible `\theta` when `\alpha > 1`; at the upper skewness boundary
+  `\theta * \mathrm{sign}(x) = 2 / \alpha - 1` (i.e. `\theta = 2 / \alpha - 1` for `x > 0`,
+  `\theta = -(2 / \alpha - 1)` for `x < 0`, or `\alpha = 2, \theta = 0`),
   `\sin((\pi/2)\alpha n(1 + \theta^*)) = \sin(\pi n) = 0` for every `n`, so every term vanishes
-  identically. Divergence holds throughout the open skewness range `|\theta| < 2 / \alpha - 1`.
-* In `\label{eq:x_eps_eq_cdf}` (`arXiv:2303.12488v1`, line 385), the denominator prints `\alpha N!`
-  in place of `\pi N!` from `\label{eq:RG_NInf}` (line 81); `cdfThresholdCoord` uses the exact
-  `\pi N!` remainder bound `stableFormCCDFRemainderBound`.
+  identically and the partial sums converge to `0`
+  (`tendsto_stableFormCCDFSeriesSum_of_one_lt_of_eq`,
+  `summable_stableFormCCDFSeriesTerm_of_one_lt_of_eq`). Sequential partial-sum divergence (as well
+  as termwise non-vanishing and non-summability) holds if and only if
+  `\theta * \mathrm{sign}(x) \ne 2 / \alpha - 1`
+  (`not_tendsto_stableFormCCDFSeriesSum_of_one_lt_iff`), covering both `|\theta| < 2 / \alpha - 1`
+  and the opposite-sign endpoint `\theta * \mathrm{sign}(x) = -(2 / \alpha - 1)` for
+  `1 < \alpha < 2`.
 -/
 
 public section
@@ -102,7 +110,7 @@ namespace Papers.arxiv_2303_12488
 
 /-! ### Series terms and Gamma-to-factorial asymptotics -/
 
-/-- Individual `n`-th term of the large-`x` power series `\label{eq:G_NInf}` for the Form ``C''
+/-- Individual `n`-th term of the large-`x` power series (Eq. (5)) for the Form ``C''
 CDF. Note that the `n = 0` term vanishes identically because `\sin 0 = 0`. -/
 def stableFormCCDFSeriesTerm (x α θ : ℝ) (n : ℕ) : ℝ :=
   Real.pi⁻¹ * ((-1 : ℝ) ^ (n + 1) / (n.factorial : ℝ) *
@@ -775,15 +783,25 @@ private lemma tendsto_rpow_neg_div_nat_atTop {r : ℝ} (hr0 : 0 < r) (hr1 : r < 
       _ ≤ (r⁻¹) ^ n := pow_le_pow_right₀ hinv_gt.le (Nat.mul_div_le n M')
   exact div_le_div_of_nonneg_right hpow_le hn_pos.le
 
-/-- **Corollary 1, Item 2 (divergence on `0 < |x| < 1`)**: for
-`α = 1`, `|θ| < 1`, and `0 < |x| < 1`, the power series terms grow unboundedly and the series
-does not converge. -/
-theorem not_summable_stableFormCCDFSeriesTerm_one {θ x : ℝ} (hθ : |θ| < 1) (hx0 : x ≠ 0)
+private lemma tendsto_stableFormCCDFSeriesTerm_zero_of_tendsto_seriesSum {x α θ L : ℝ}
+    (hL : Tendsto (fun N : ℕ ↦ stableFormCCDFSeriesSum x α θ N) atTop (𝓝 L)) :
+    Tendsto (stableFormCCDFSeriesTerm x α θ) atTop (𝓝 0) := by
+  have hsub : Tendsto (fun N : ℕ ↦
+      stableFormCCDFSeriesSum x α θ (N + 1) - stableFormCCDFSeriesSum x α θ N)
+      atTop (𝓝 (L - L)) :=
+    (hL.comp (tendsto_add_atTop_nat 1)).sub hL
+  rw [sub_self] at hsub
+  refine hsub.congr fun N ↦ ?_
+  rw [stableFormCCDFSeriesSum_eq_sum_range, stableFormCCDFSeriesSum_eq_sum_range,
+    Finset.sum_range_succ, add_sub_cancel_left]
+
+/-- **Corollary 1, Item 2 (termwise non-vanishing on `0 < |x| < 1`)**: for
+`α = 1`, `|θ| < 1`, and `0 < |x| < 1`, the power series terms do not tend to `0` (in fact
+consecutive pairs `|term n| + |term (n + 1)|` eventually exceed `1`). -/
+theorem not_tendsto_stableFormCCDFSeriesTerm_one {θ x : ℝ} (hθ : |θ| < 1) (hx0 : x ≠ 0)
     (hx1 : |x| < 1) :
-    ¬ Summable (stableFormCCDFSeriesTerm |x| 1 (θ * Real.sign x)) := by
-  intro hsum
-  have h0 : Tendsto (stableFormCCDFSeriesTerm |x| 1 (θ * Real.sign x)) atTop (𝓝 0) :=
-    hsum.tendsto_atTop_zero
+    ¬ Tendsto (stableFormCCDFSeriesTerm |x| 1 (θ * Real.sign x)) atTop (𝓝 0) := by
+  intro h0
   let θ' : ℝ := θ * Real.sign x
   have hsign_abs : |Real.sign x| = 1 := by
     rcases hx0.lt_or_gt with hx' | hx' <;> simp [Real.sign_of_neg, Real.sign_of_pos, hx']
@@ -881,6 +899,25 @@ theorem not_summable_stableFormCCDFSeriesTerm_one {θ x : ℝ} (hθ : |θ| < 1) 
       _ ≤ _ := add_le_add h1 h2
   have hge1 : 1 ≤ (0 : ℝ) := ge_of_tendsto hlim_sum hev_ge
   linarith
+
+/-- **Corollary 1, Item 2 (partial-sum divergence on `0 < |x| < 1`)**: for
+`α = 1`, `|θ| < 1`, and `0 < |x| < 1`, the partial sums of the large-`x` power series
+do not converge to any finite limit as `N → ∞`. -/
+theorem not_tendsto_stableFormCCDFSeriesSum_one {θ x : ℝ} (hθ : |θ| < 1) (hx0 : x ≠ 0)
+    (hx1 : |x| < 1) :
+    ¬ ∃ L : ℝ, Tendsto (fun N : ℕ ↦ stableFormCCDFSeriesSum |x| 1 (θ * Real.sign x) N)
+      atTop (𝓝 L) := by
+  rintro ⟨L, hL⟩
+  exact not_tendsto_stableFormCCDFSeriesTerm_one hθ hx0 hx1
+    (tendsto_stableFormCCDFSeriesTerm_zero_of_tendsto_seriesSum hL)
+
+/-- **Corollary 1, Item 2 (non-summability on `0 < |x| < 1`)**: for
+`α = 1`, `|θ| < 1`, and `0 < |x| < 1`, the power series is not summable (implied by
+`not_tendsto_stableFormCCDFSeriesTerm_one`). -/
+theorem not_summable_stableFormCCDFSeriesTerm_one {θ x : ℝ} (hθ : |θ| < 1) (hx0 : x ≠ 0)
+    (hx1 : |x| < 1) :
+    ¬ Summable (stableFormCCDFSeriesTerm |x| 1 (θ * Real.sign x)) :=
+  fun hsum ↦ not_tendsto_stableFormCCDFSeriesTerm_one hθ hx0 hx1 hsum.tendsto_atTop_zero
 
 private lemma tendsto_sum_range_sin_nat_mul_div_nat {ψ : ℝ} (hψ0 : 0 < ψ) (hψ1 : ψ < 2 * Real.pi) :
     ∃ L : ℝ, Tendsto (fun N : ℕ ↦ ∑ n ∈ Finset.range N, Real.sin ((n : ℝ) * ψ) / (n : ℝ))
@@ -1112,34 +1149,71 @@ theorem tendsto_stableFormCCDFSeriesSum_one_of_abs_eq_one {θ x : ℝ} (hθ : |�
     rw [funext hsum_eq]
     exact hL₀.const_mul Real.pi⁻¹
 
-/-- **Corollary 1, Item 3 (divergence for `1 < α ≤ 2`,
-`|\theta| < 2 / α - 1`)**: for `1 < α ≤ 2`, `|\theta| < 2 / α - 1`, and `x ≠ 0`, the series terms
-grow unboundedly and the series diverges. -/
-theorem not_summable_stableFormCCDFSeriesTerm_of_one_lt {α θ x : ℝ} (hα : α ∈ Ioc 1 2)
-    (hθ : |θ| < 2 / α - 1) (hx : x ≠ 0) :
-    ¬ Summable (stableFormCCDFSeriesTerm |x| α (θ * Real.sign x)) := by
-  intro hsum
-  have h0 : Tendsto (stableFormCCDFSeriesTerm |x| α (θ * Real.sign x)) atTop (𝓝 0) :=
-    hsum.tendsto_atTop_zero
+/-- At the upper skewness boundary `θ * sign x = 2 / α - 1`, every term of the large-`x` CDF
+series vanishes identically because `sin((π / 2) * α * n * (1 + θ * sign x)) = sin(n * π) = 0`. -/
+theorem stableFormCCDFSeriesTerm_eq_zero_of_mul_sign_eq {α θ x : ℝ} (hα : α ≠ 0)
+    (heq : θ * Real.sign x = 2 / α - 1) (n : ℕ) :
+    stableFormCCDFSeriesTerm |x| α (θ * Real.sign x) n = 0 := by
+  rw [stableFormCCDFSeriesTerm_def, heq]
+  have harg : Real.pi / 2 * α * (n : ℝ) * (1 + (2 / α - 1)) = (n : ℝ) * Real.pi := by
+    field_simp [hα]
+    ring
+  rw [harg, Real.sin_nat_mul_pi]
+  simp
+
+/-- **Corollary 1, Item 3 (endpoint convergence at `θ * sign x = 2 / α - 1`)**: for `1 < α ≤ 2`
+and `θ * sign x = 2 / α - 1`, every series term vanishes identically, so the partial sums
+converge to `0` as `N → ∞`. -/
+theorem tendsto_stableFormCCDFSeriesSum_of_one_lt_of_eq {α θ x : ℝ} (hα : α ∈ Ioc 1 2)
+    (heq : θ * Real.sign x = 2 / α - 1) :
+    Tendsto (fun N : ℕ ↦ stableFormCCDFSeriesSum |x| α (θ * Real.sign x) N) atTop (𝓝 0) := by
+  have hzero : ∀ N : ℕ, stableFormCCDFSeriesSum |x| α (θ * Real.sign x) N = 0 := fun N ↦ by
+    rw [stableFormCCDFSeriesSum_eq_sum_range]
+    exact Finset.sum_eq_zero fun n _ ↦
+      stableFormCCDFSeriesTerm_eq_zero_of_mul_sign_eq (by linarith [hα.1]) heq n
+  simp_rw [hzero]
+  exact tendsto_const_nhds
+
+/-- **Corollary 1, Item 3 (endpoint summability at `θ * sign x = 2 / α - 1`)**: for `1 < α ≤ 2`
+and `θ * sign x = 2 / α - 1`, every series term vanishes identically, so the series is summable
+(with sum `0`). -/
+theorem summable_stableFormCCDFSeriesTerm_of_one_lt_of_eq {α θ x : ℝ} (hα : α ∈ Ioc 1 2)
+    (heq : θ * Real.sign x = 2 / α - 1) :
+    Summable (stableFormCCDFSeriesTerm |x| α (θ * Real.sign x)) := by
+  have hzero : stableFormCCDFSeriesTerm |x| α (θ * Real.sign x) = fun _ ↦ 0 :=
+    funext (stableFormCCDFSeriesTerm_eq_zero_of_mul_sign_eq (by linarith [hα.1]) heq)
+  rw [hzero]
+  exact summable_zero
+
+/-- **Corollary 1, Item 3 (sharp termwise non-vanishing for `1 < α ≤ 2`)**: for `1 < α ≤ 2`,
+any admissible `|θ| ≤ min 1 (2 / α - 1)`, `x ≠ 0`, and `θ * sign x ≠ 2 / α - 1`, the series terms
+do not tend to `0` (consecutive pairs `|term n| + |term (n + 1)|` eventually exceed `1`). This
+covers both `|θ| < 2 / α - 1` and the opposite-sign endpoint `θ * sign x = -(2 / α - 1)` when
+`1 < α < 2`. -/
+theorem not_tendsto_stableFormCCDFSeriesTerm_of_one_lt_of_ne {α θ x : ℝ} (hα : α ∈ Ioc 1 2)
+    (hθ : |θ| ≤ min 1 (2 / α - 1)) (hne : θ * Real.sign x ≠ 2 / α - 1) (hx : x ≠ 0) :
+    ¬ Tendsto (stableFormCCDFSeriesTerm |x| α (θ * Real.sign x)) atTop (𝓝 0) := by
+  intro h0
   let θ' : ℝ := θ * Real.sign x
   have hsign_abs : |Real.sign x| = 1 := by
     rcases hx.lt_or_gt with hx' | hx' <;> simp [Real.sign_of_neg, Real.sign_of_pos, hx']
-  have hθ' : |θ'| < 2 / α - 1 := by
-    dsimp [θ']; rw [abs_mul, hsign_abs, mul_one]; exact hθ
+  have hθ'_le : |θ'| ≤ 2 / α - 1 := by
+    dsimp [θ']; rw [abs_mul, hsign_abs, mul_one]; exact hθ.trans (min_le_right _ _)
   let φ : ℝ := Real.pi / 2 * α * (1 + θ')
   have hφ_pos : 0 < φ := by
     dsimp [φ]
     have hα0 : 0 < α := by linarith [hα.1]
-    have hlo : -(2 / α - 1) < θ' := (abs_lt.mp hθ').1
-    have h1 : 2 - 2 / α < 1 + θ' := by linarith
+    have hlo : -(2 / α - 1) ≤ θ' := (abs_le.mp hθ'_le).1
+    have h1 : 2 - 2 / α ≤ 1 + θ' := by linarith
     have h2 : 0 < 2 - 2 / α := by
       have : 2 / α < 2 := (div_lt_iff₀ hα0).mpr (by linarith [hα.1])
       linarith
-    have h1p : 0 < 1 + θ' := h2.trans h1
+    have h1p : 0 < 1 + θ' := h2.trans_le h1
     positivity
   have hφ_lt : φ < Real.pi := by
     dsimp [φ]
-    have hhi : θ' < 2 / α - 1 := (abs_lt.mp hθ').2
+    have hhi_le : θ' ≤ 2 / α - 1 := (abs_le.mp hθ'_le).2
+    have hhi : θ' < 2 / α - 1 := lt_of_le_of_ne hhi_le hne
     have h1 : α * (1 + θ') < 2 := by
       have hmul := mul_lt_mul_of_pos_left (show 1 + θ' < 2 / α by linarith)
         (by linarith [hα.1] : 0 < α)
@@ -1214,7 +1288,112 @@ theorem not_summable_stableFormCCDFSeriesTerm_of_one_lt {α θ x : ℝ} (hα : �
   have hge1 : 1 ≤ (0 : ℝ) := ge_of_tendsto hlim_sum hev_ge
   linarith
 
-/-- **Corollary 1, Item 3 (`\label{eq:G_a>1}`, asymptotic
+/-- **Corollary 1, Item 3 (sharp partial-sum divergence for `1 < α ≤ 2`)**: for `1 < α ≤ 2`,
+any admissible `|θ| ≤ min 1 (2 / α - 1)`, `x ≠ 0`, and `θ * sign x ≠ 2 / α - 1`, the partial sums
+of the large-`x` power series do not converge to any finite limit as `N → ∞`. This covers both
+`|θ| < 2 / α - 1` and the opposite-sign endpoint `θ * sign x = -(2 / α - 1)` when `1 < α < 2`. -/
+theorem not_tendsto_stableFormCCDFSeriesSum_of_one_lt_of_ne {α θ x : ℝ} (hα : α ∈ Ioc 1 2)
+    (hθ : |θ| ≤ min 1 (2 / α - 1)) (hne : θ * Real.sign x ≠ 2 / α - 1) (hx : x ≠ 0) :
+    ¬ ∃ L : ℝ, Tendsto (fun N : ℕ ↦ stableFormCCDFSeriesSum |x| α (θ * Real.sign x) N)
+      atTop (𝓝 L) := by
+  rintro ⟨L, hL⟩
+  exact not_tendsto_stableFormCCDFSeriesTerm_of_one_lt_of_ne hα hθ hne hx
+    (tendsto_stableFormCCDFSeriesTerm_zero_of_tendsto_seriesSum hL)
+
+/-- **Corollary 1, Item 3 (sharp non-summability for `1 < α ≤ 2`)**: for `1 < α ≤ 2`,
+any admissible `|θ| ≤ min 1 (2 / α - 1)`, `x ≠ 0`, and `θ * sign x ≠ 2 / α - 1`, the series is
+not summable (implied by `not_tendsto_stableFormCCDFSeriesTerm_of_one_lt_of_ne`). -/
+theorem not_summable_stableFormCCDFSeriesTerm_of_one_lt_of_ne {α θ x : ℝ} (hα : α ∈ Ioc 1 2)
+    (hθ : |θ| ≤ min 1 (2 / α - 1)) (hne : θ * Real.sign x ≠ 2 / α - 1) (hx : x ≠ 0) :
+    ¬ Summable (stableFormCCDFSeriesTerm |x| α (θ * Real.sign x)) :=
+  fun hsum ↦ not_tendsto_stableFormCCDFSeriesTerm_of_one_lt_of_ne hα hθ hne hx
+    hsum.tendsto_atTop_zero
+
+/-- **Corollary 1, Item 3 (complete partial-sum divergence iff characterization for `1 < α ≤ 2`)**:
+across the full closed admissible region `1 < α ≤ 2`, `|θ| ≤ min 1 (2 / α - 1)`, and `x ≠ 0`, the
+partial sums diverge as `N → ∞` if and only if `θ * sign x ≠ 2 / α - 1`. -/
+theorem not_tendsto_stableFormCCDFSeriesSum_of_one_lt_iff {α θ x : ℝ} (hα : α ∈ Ioc 1 2)
+    (hθ : |θ| ≤ min 1 (2 / α - 1)) (hx : x ≠ 0) :
+    (¬ ∃ L : ℝ, Tendsto (fun N : ℕ ↦ stableFormCCDFSeriesSum |x| α (θ * Real.sign x) N)
+      atTop (𝓝 L)) ↔ θ * Real.sign x ≠ 2 / α - 1 := by
+  constructor
+  · intro hdiv heq
+    exact hdiv ⟨0, tendsto_stableFormCCDFSeriesSum_of_one_lt_of_eq hα heq⟩
+  · intro hne
+    exact not_tendsto_stableFormCCDFSeriesSum_of_one_lt_of_ne hα hθ hne hx
+
+/-- **Corollary 1, Item 3 (complete termwise non-vanishing iff characterization for
+`1 < α ≤ 2`)**: across the full closed admissible region `1 < α ≤ 2`, `|θ| ≤ min 1 (2 / α - 1)`,
+and `x ≠ 0`, the series terms fail to tend to `0` if and only if `θ * sign x ≠ 2 / α - 1`. -/
+theorem not_tendsto_stableFormCCDFSeriesTerm_of_one_lt_iff {α θ x : ℝ} (hα : α ∈ Ioc 1 2)
+    (hθ : |θ| ≤ min 1 (2 / α - 1)) (hx : x ≠ 0) :
+    (¬ Tendsto (stableFormCCDFSeriesTerm |x| α (θ * Real.sign x)) atTop (𝓝 0)) ↔
+      θ * Real.sign x ≠ 2 / α - 1 := by
+  constructor
+  · intro hnt heq
+    have hzero : stableFormCCDFSeriesTerm |x| α (θ * Real.sign x) = fun _ ↦ 0 :=
+      funext (stableFormCCDFSeriesTerm_eq_zero_of_mul_sign_eq (by linarith [hα.1]) heq)
+    rw [hzero] at hnt
+    exact hnt tendsto_const_nhds
+  · intro hne
+    exact not_tendsto_stableFormCCDFSeriesTerm_of_one_lt_of_ne hα hθ hne hx
+
+/-- **Corollary 1, Item 3 (complete non-summability iff characterization for `1 < α ≤ 2`)**:
+across the full closed admissible region `1 < α ≤ 2`, `|θ| ≤ min 1 (2 / α - 1)`, and `x ≠ 0`, the
+series is not summable if and only if `θ * sign x ≠ 2 / α - 1`. -/
+theorem not_summable_stableFormCCDFSeriesTerm_of_one_lt_iff {α θ x : ℝ} (hα : α ∈ Ioc 1 2)
+    (hθ : |θ| ≤ min 1 (2 / α - 1)) (hx : x ≠ 0) :
+    ¬ Summable (stableFormCCDFSeriesTerm |x| α (θ * Real.sign x)) ↔
+      θ * Real.sign x ≠ 2 / α - 1 := by
+  constructor
+  · intro hns heq
+    exact hns (summable_stableFormCCDFSeriesTerm_of_one_lt_of_eq hα heq)
+  · intro hne
+    exact not_summable_stableFormCCDFSeriesTerm_of_one_lt_of_ne hα hθ hne hx
+
+private lemma mul_sign_ne_of_abs_lt {α θ x : ℝ} (hα : α ∈ Ioc 1 2)
+    (hθ : |θ| < 2 / α - 1) (hx : x ≠ 0) :
+    |θ| ≤ min 1 (2 / α - 1) ∧ θ * Real.sign x ≠ 2 / α - 1 := by
+  have hlt1 : 2 / α - 1 < 1 := by
+    have : 2 / α < 2 := (div_lt_iff₀ (by linarith [hα.1])).mpr (by linarith [hα.1])
+    linarith
+  refine ⟨le_min (hθ.trans hlt1).le hθ.le, ?_⟩
+  have hsign_abs : |Real.sign x| = 1 := by
+    rcases hx.lt_or_gt with hx' | hx' <;> simp [Real.sign_of_neg, Real.sign_of_pos, hx']
+  intro heq
+  have h1 : |θ * Real.sign x| = 2 / α - 1 := by
+    rw [heq, abs_of_nonneg]
+    exact (abs_nonneg θ).trans hθ.le
+  rw [abs_mul, hsign_abs, mul_one] at h1
+  linarith
+
+/-- **Corollary 1, Item 3 (partial-sum divergence for `1 < α ≤ 2`, `|\theta| < 2 / α - 1`)**:
+for `1 < α ≤ 2`, `|\theta| < 2 / α - 1`, and `x ≠ 0`, the partial sums of the large-`x` power
+series diverge as `N → ∞`. -/
+theorem not_tendsto_stableFormCCDFSeriesSum_of_one_lt {α θ x : ℝ} (hα : α ∈ Ioc 1 2)
+    (hθ : |θ| < 2 / α - 1) (hx : x ≠ 0) :
+    ¬ ∃ L : ℝ, Tendsto (fun N : ℕ ↦ stableFormCCDFSeriesSum |x| α (θ * Real.sign x) N)
+      atTop (𝓝 L) := by
+  obtain ⟨hθ_adm, hne⟩ := mul_sign_ne_of_abs_lt hα hθ hx
+  exact not_tendsto_stableFormCCDFSeriesSum_of_one_lt_of_ne hα hθ_adm hne hx
+
+/-- **Corollary 1, Item 3 (termwise non-vanishing for `1 < α ≤ 2`, `|\theta| < 2 / α - 1`)**:
+for `1 < α ≤ 2`, `|\theta| < 2 / α - 1`, and `x ≠ 0`, the series terms do not tend to `0`. -/
+theorem not_tendsto_stableFormCCDFSeriesTerm_of_one_lt {α θ x : ℝ} (hα : α ∈ Ioc 1 2)
+    (hθ : |θ| < 2 / α - 1) (hx : x ≠ 0) :
+    ¬ Tendsto (stableFormCCDFSeriesTerm |x| α (θ * Real.sign x)) atTop (𝓝 0) := by
+  obtain ⟨hθ_adm, hne⟩ := mul_sign_ne_of_abs_lt hα hθ hx
+  exact not_tendsto_stableFormCCDFSeriesTerm_of_one_lt_of_ne hα hθ_adm hne hx
+
+/-- **Corollary 1, Item 3 (non-summability for `1 < α ≤ 2`, `|\theta| < 2 / α - 1`)**:
+for `1 < α ≤ 2`, `|\theta| < 2 / α - 1`, and `x ≠ 0`, the series is not summable. -/
+theorem not_summable_stableFormCCDFSeriesTerm_of_one_lt {α θ x : ℝ} (hα : α ∈ Ioc 1 2)
+    (hθ : |θ| < 2 / α - 1) (hx : x ≠ 0) :
+    ¬ Summable (stableFormCCDFSeriesTerm |x| α (θ * Real.sign x)) := by
+  obtain ⟨hθ_adm, hne⟩ := mul_sign_ne_of_abs_lt hα hθ hx
+  exact not_summable_stableFormCCDFSeriesTerm_of_one_lt_of_ne hα hθ_adm hne hx
+
+/-- **Corollary 1, Item 3 (Eq. (16), asymptotic
 expansion)**: for `1 < α ≤ 2`, any admissible `θ`, and any `1 ≤ N`, the truncated approximation
 error `G(x, α, θ) - G_N(x, α, θ)` is `O(|x|^{-α N})` as `|x| → ∞` (`Filter.cocompact ℝ`). -/
 theorem isBigO_stableFormCCDF_sub_approx {α θ : ℝ} (hα : α ∈ Ioc 1 2)

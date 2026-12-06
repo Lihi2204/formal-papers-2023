@@ -49,30 +49,26 @@ uniqueness and pairwise disjointness of the right $\Gamma_\infty(3)$-coset cells
 
 ## Source correspondence
 
-* Subsection 2.2 (lines 687–914): `\label{equation: Delta 1}`,
-  `\label{equation: SL3 Disjoint Decomp}` -> `deltaOne`, `deltaTwo`, `deltaOneZero`, `deltaOneOne`,
-  `deltaOneZero_union_deltaOneOne_union_deltaTwo_eq_univ`; `\label{theorem: SL3 Existence}`,
-  `\label{equation: Existence Delta 2}` ->
+* Subsection 2.2 (Definition 2.5, Eqs. (2.11)–(2.15) & (2.18)–(2.20), Theorem 2.5, lines
+  687–914): Eqs. (2.11)–(2.15) -> `deltaOne`, `deltaTwo`, `deltaOneZero`, `deltaOneOne`,
+  `deltaOneZero_union_deltaOneOne_union_deltaTwo_eq_univ`; Theorem 2.5 & Eqs. (2.18)–(2.20) ->
   `exists_right_bruhat_decomposition`, `exists_right_bruhat_deltaOneZero`,
   `exists_right_bruhat_deltaTwo`.
-* Subsection 2.3 (lines 931–1272): `\label{lemma: Matrix Not Identity}` ->
-  `ne_one_of_right_bruhat_mem_deltaOne`, `ne_one_of_right_bruhat_mem_deltaOneOne`;
-  `\label{theorem: Uniqueness Delta 2}` -> `right_bruhat_deltaTwo_eq_iff`,
+* Subsection 2.3 (lines 931–1272): Lemma 2.7 -> `ne_one_of_right_bruhat_mem_deltaOne`,
+  `ne_one_of_right_bruhat_mem_deltaOneOne`; Theorem 2.9 -> `right_bruhat_deltaTwo_eq_iff`,
   `existsUnique_right_bruhat_deltaTwo`, `deltaTwo_eq_iUnion_rightCellDeltaTwo`,
-  `pairwiseDisjoint_rightCellDeltaTwo`; `\label{theorem: Uniqueness Delta 1 0}` ->
-  `right_bruhat_deltaOneZero_eq_iff`, `existsUnique_right_bruhat_deltaOneZero`,
-  `deltaOneZero_eq_iUnion_rightCellDeltaOneZero`, `pairwiseDisjoint_rightCellDeltaOneZero`;
-  `\label{theorem: Uniqueness Delta 1 1}` -> `right_bruhat_deltaOneOne_eq_iff`,
+  `pairwiseDisjoint_rightCellDeltaTwo`; Theorem 2.10 -> `right_bruhat_deltaOneZero_eq_iff`,
+  `existsUnique_right_bruhat_deltaOneZero`, `deltaOneZero_eq_iUnion_rightCellDeltaOneZero`,
+  `pairwiseDisjoint_rightCellDeltaOneZero`; Theorem 2.11 -> `right_bruhat_deltaOneOne_eq_iff`,
   `existsUnique_right_bruhat_deltaOneOne`, `deltaOneOne_eq_iUnion_rightCellDeltaOneOne`,
-  `pairwiseDisjoint_rightCellDeltaOneOne`; `\label{corollary: Bruhat Right}` ->
-  `bruhat_right_decomposition`.
+  `pairwiseDisjoint_rightCellDeltaOneOne`; Corollary 2.12 -> `bruhat_right_decomposition`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2306_12615
 
@@ -126,45 +122,45 @@ private lemma sl2_mul_inv_entry_one_zero {R : Type*} [CommRing R]
 /-! ### Subsection 2.2: Partition $\Delta_1, \Delta_2, \Delta_{1,0}, \Delta_{1,1}$ and Existence -/
 /-- Subset $\Delta_1 \subseteq \mathrm{SL}_3(\mathbb{Z}[\omega])$ with $A_{1,0} \ne 0$ or
 $A_{2,0} \ne 0$. -/
-def deltaOne : Set (SpecialLinearGroup (Fin 3) EisensteinInt) :=
+@[nolint defsWithUnderscore] def deltaOne : Set (SpecialLinearGroup (Fin 3) EisensteinInt) :=
   {A | (A : Matrix (Fin 3) (Fin 3) EisensteinInt) 1 0 ≠ 0 ∨
     (A : Matrix (Fin 3) (Fin 3) EisensteinInt) 2 0 ≠ 0}
 /-- Definitional formula for `Matrix.SpecialLinearGroup.deltaOne`. -/
 theorem deltaOne_def : deltaOne = {A : SpecialLinearGroup (Fin 3) EisensteinInt |
     (A : Matrix (Fin 3) (Fin 3) EisensteinInt) 1 0 ≠ 0 ∨
-      (A : Matrix (Fin 3) (Fin 3) EisensteinInt) 2 0 ≠ 0} := rfl
-@[simp, grind =] theorem mem_deltaOne_iff (A : SpecialLinearGroup (Fin 3) EisensteinInt) :
+      (A : Matrix (Fin 3) (Fin 3) EisensteinInt) 2 0 ≠ 0} := by rfl
+@[grind =] theorem mem_deltaOne_iff (A : SpecialLinearGroup (Fin 3) EisensteinInt) :
     A ∈ deltaOne ↔ (A : Matrix (Fin 3) (Fin 3) EisensteinInt) 1 0 ≠ 0 ∨
-      (A : Matrix (Fin 3) (Fin 3) EisensteinInt) 2 0 ≠ 0 := Iff.rfl
+      (A : Matrix (Fin 3) (Fin 3) EisensteinInt) 2 0 ≠ 0 := by rfl
 /-- Subset $\Delta_2 \subseteq \mathrm{SL}_3(\mathbb{Z}[\omega])$ with $A_{1,0} = A_{2,0} = 0$. -/
-def deltaTwo : Set (SpecialLinearGroup (Fin 3) EisensteinInt) :=
+@[nolint defsWithUnderscore] def deltaTwo : Set (SpecialLinearGroup (Fin 3) EisensteinInt) :=
   {A | (A : Matrix (Fin 3) (Fin 3) EisensteinInt) 1 0 = 0 ∧
     (A : Matrix (Fin 3) (Fin 3) EisensteinInt) 2 0 = 0}
 /-- Definitional formula for `Matrix.SpecialLinearGroup.deltaTwo`. -/
 theorem deltaTwo_def : deltaTwo = {A : SpecialLinearGroup (Fin 3) EisensteinInt |
     (A : Matrix (Fin 3) (Fin 3) EisensteinInt) 1 0 = 0 ∧
-      (A : Matrix (Fin 3) (Fin 3) EisensteinInt) 2 0 = 0} := rfl
-@[simp, grind =] theorem mem_deltaTwo_iff (A : SpecialLinearGroup (Fin 3) EisensteinInt) :
+      (A : Matrix (Fin 3) (Fin 3) EisensteinInt) 2 0 = 0} := by rfl
+@[grind =] theorem mem_deltaTwo_iff (A : SpecialLinearGroup (Fin 3) EisensteinInt) :
     A ∈ deltaTwo ↔ (A : Matrix (Fin 3) (Fin 3) EisensteinInt) 1 0 = 0 ∧
-      (A : Matrix (Fin 3) (Fin 3) EisensteinInt) 2 0 = 0 := Iff.rfl
+      (A : Matrix (Fin 3) (Fin 3) EisensteinInt) 2 0 = 0 := by rfl
 /-- Subset $\Delta_{1,0} \subseteq \Delta_1$ where $(\Lambda^2(A))_{2,0} = 0$. -/
-def deltaOneZero : Set (SpecialLinearGroup (Fin 3) EisensteinInt) :=
+@[nolint defsWithUnderscore] def deltaOneZero : Set (SpecialLinearGroup (Fin 3) EisensteinInt) :=
   {A | A ∈ deltaOne ∧ Matrix.wedgeTwo (A : Matrix (Fin 3) (Fin 3) EisensteinInt) 2 0 = 0}
 /-- Definitional formula for `Matrix.SpecialLinearGroup.deltaOneZero`. -/
 theorem deltaOneZero_def : deltaOneZero = {A : SpecialLinearGroup (Fin 3) EisensteinInt |
-    A ∈ deltaOne ∧ Matrix.wedgeTwo (A : Matrix (Fin 3) (Fin 3) EisensteinInt) 2 0 = 0} := rfl
-@[simp, grind =] theorem mem_deltaOneZero_iff (A : SpecialLinearGroup (Fin 3) EisensteinInt) :
+    A ∈ deltaOne ∧ Matrix.wedgeTwo (A : Matrix (Fin 3) (Fin 3) EisensteinInt) 2 0 = 0} := by rfl
+@[grind =] theorem mem_deltaOneZero_iff (A : SpecialLinearGroup (Fin 3) EisensteinInt) :
     A ∈ deltaOneZero ↔
-      A ∈ deltaOne ∧ Matrix.wedgeTwo (A : Matrix (Fin 3) (Fin 3) EisensteinInt) 2 0 = 0 := Iff.rfl
+      A ∈ deltaOne ∧ Matrix.wedgeTwo (A : Matrix (Fin 3) (Fin 3) EisensteinInt) 2 0 = 0 := by rfl
 /-- Subset $\Delta_{1,1} \subseteq \mathrm{SL}_3(\mathbb{Z}[\omega])$ where
 $(\Lambda^2(A))_{2,0} \ne 0$. -/
-def deltaOneOne : Set (SpecialLinearGroup (Fin 3) EisensteinInt) :=
+@[nolint defsWithUnderscore] def deltaOneOne : Set (SpecialLinearGroup (Fin 3) EisensteinInt) :=
   {A | Matrix.wedgeTwo (A : Matrix (Fin 3) (Fin 3) EisensteinInt) 2 0 ≠ 0}
 /-- Definitional formula for `Matrix.SpecialLinearGroup.deltaOneOne`. -/
 theorem deltaOneOne_def : deltaOneOne = {A : SpecialLinearGroup (Fin 3) EisensteinInt |
-    Matrix.wedgeTwo (A : Matrix (Fin 3) (Fin 3) EisensteinInt) 2 0 ≠ 0} := rfl
+    Matrix.wedgeTwo (A : Matrix (Fin 3) (Fin 3) EisensteinInt) 2 0 ≠ 0} := by rfl
 @[simp, grind =] theorem mem_deltaOneOne_iff (A : SpecialLinearGroup (Fin 3) EisensteinInt) :
-    A ∈ deltaOneOne ↔ Matrix.wedgeTwo (A : Matrix (Fin 3) (Fin 3) EisensteinInt) 2 0 ≠ 0 := Iff.rfl
+    A ∈ deltaOneOne ↔ Matrix.wedgeTwo (A : Matrix (Fin 3) (Fin 3) EisensteinInt) 2 0 ≠ 0 := by rfl
 /-- Every matrix with $(\Lambda^2(A))_{2,0} \ne 0$ lies in $\Delta_1$. -/
 theorem deltaOneOne_subset_deltaOne : deltaOneOne ⊆ deltaOne := by
   intro A hA; rw [mem_deltaOneOne_iff, Matrix.wedgeTwo_two_zero] at hA
@@ -172,16 +168,19 @@ theorem deltaOneOne_subset_deltaOne : deltaOneOne ⊆ deltaOne := by
   exact hA (by rw [h0.1, h0.2, zero_mul, mul_zero, sub_zero])
 /-- `deltaOneZero` and `deltaOneOne` are disjoint. -/
 theorem disjoint_deltaOneZero_deltaOneOne : Disjoint deltaOneZero deltaOneOne :=
-  Set.disjoint_left.mpr fun _ h0 h1 ↦ h1 h0.2
+  Set.disjoint_left.mpr fun _ h0 h1 ↦
+    (mem_deltaOneOne_iff _).mp h1 ((mem_deltaOneZero_iff _).mp h0).2
 /-- $\Delta_1$ splits as the union $\Delta_{1,0} \cup \Delta_{1,1}$. -/
 theorem deltaOne_eq_deltaOneZero_union_deltaOneOne : deltaOne = deltaOneZero ∪ deltaOneOne := by
   ext A; simp only [Set.mem_union, mem_deltaOneZero_iff, mem_deltaOneOne_iff]
   by_cases h : Matrix.wedgeTwo (A : Matrix (Fin 3) (Fin 3) EisensteinInt) 2 0 = 0
   · simp [h]
-  · exact ⟨fun _ ↦ Or.inr h, fun _ ↦ deltaOneOne_subset_deltaOne h⟩
+  · exact ⟨fun _ ↦ Or.inr h, fun _ ↦ deltaOneOne_subset_deltaOne ((mem_deltaOneOne_iff A).mpr h)⟩
 /-- `deltaOne` and `deltaTwo` are disjoint. -/
 theorem disjoint_deltaOne_deltaTwo : Disjoint deltaOne deltaTwo :=
-  Set.disjoint_left.mpr fun _ h1 h2 ↦ h1.elim (fun h ↦ h h2.1) (fun h ↦ h h2.2)
+  Set.disjoint_left.mpr fun A h1 h2 ↦ by
+    rw [mem_deltaOne_iff] at h1; rw [mem_deltaTwo_iff] at h2
+    exact h1.elim (fun h ↦ h h2.1) (fun h ↦ h h2.2)
 /-- $\Delta_1$ and $\Delta_2$ cover $\mathrm{SL}_3(\mathbb{Z}[\omega])$. -/
 theorem deltaOne_union_deltaTwo_eq_univ : deltaOne ∪ deltaTwo = Set.univ := by
   ext A
@@ -375,20 +374,21 @@ theorem ne_one_of_right_bruhat_mem_deltaOneOne {A : SpecialLinearGroup (Fin 3) E
       ((mem_deltaTwo_iff _).mp hM_d2).2
   exact (mem_deltaOneOne_iff A).mp hA hw20
 /-- Right coset cell $\varphi_2(y^{-1})\,d\,u\,\Gamma_\infty(3)$ in $\Delta_2$. -/
-def rightCellDeltaTwo (y : SpecialLinearGroup (Fin 2) EisensteinInt)
+@[nolint defsWithUnderscore] def rightCellDeltaTwo (y : SpecialLinearGroup (Fin 2) EisensteinInt)
     (d u : SpecialLinearGroup (Fin 3) EisensteinInt) :
     Set (SpecialLinearGroup (Fin 3) EisensteinInt) :=
   {A | ∃ C ∈ gammaInftyThree, A = phiTwo y⁻¹ * d * u * C}
 /-- Definitional formula for `Matrix.SpecialLinearGroup.rightCellDeltaTwo`. -/
 theorem rightCellDeltaTwo_def (y : SpecialLinearGroup (Fin 2) EisensteinInt)
     (d u : SpecialLinearGroup (Fin 3) EisensteinInt) :
-    rightCellDeltaTwo y d u = {A | ∃ C ∈ gammaInftyThree, A = phiTwo y⁻¹ * d * u * C} := rfl
-@[simp, grind =] theorem mem_rightCellDeltaTwo_iff (A : SpecialLinearGroup (Fin 3) EisensteinInt)
+    rightCellDeltaTwo y d u = {A | ∃ C ∈ gammaInftyThree, A = phiTwo y⁻¹ * d * u * C} := by rfl
+@[grind =] theorem mem_rightCellDeltaTwo_iff (A : SpecialLinearGroup (Fin 3) EisensteinInt)
     (y : SpecialLinearGroup (Fin 2) EisensteinInt)
     (d u : SpecialLinearGroup (Fin 3) EisensteinInt) :
-    A ∈ rightCellDeltaTwo y d u ↔ ∃ C ∈ gammaInftyThree, A = phiTwo y⁻¹ * d * u * C := Iff.rfl
+    A ∈ rightCellDeltaTwo y d u ↔ ∃ C ∈ gammaInftyThree, A = phiTwo y⁻¹ * d * u * C := by rfl
 /-- Right $\Gamma_\infty(3)$-coset cell
 $\varphi_2(y_1^{-1})\,\varphi_1(y_2^{-1})\,d\,u\,\Gamma_\infty(3)$ in $\Delta_{1,0}$. -/
+@[nolint defsWithUnderscore]
 def rightCellDeltaOneZero (y₁ y₂ : SpecialLinearGroup (Fin 2) EisensteinInt)
     (d u : SpecialLinearGroup (Fin 3) EisensteinInt) :
     Set (SpecialLinearGroup (Fin 3) EisensteinInt) :=
@@ -397,16 +397,17 @@ def rightCellDeltaOneZero (y₁ y₂ : SpecialLinearGroup (Fin 2) EisensteinInt)
 theorem rightCellDeltaOneZero_def (y₁ y₂ : SpecialLinearGroup (Fin 2) EisensteinInt)
     (d u : SpecialLinearGroup (Fin 3) EisensteinInt) :
     rightCellDeltaOneZero y₁ y₂ d u =
-      {A | ∃ C ∈ gammaInftyThree, A = phiTwo y₁⁻¹ * phiOne y₂⁻¹ * d * u * C} := rfl
-@[simp, grind =] theorem mem_rightCellDeltaOneZero_iff
+      {A | ∃ C ∈ gammaInftyThree, A = phiTwo y₁⁻¹ * phiOne y₂⁻¹ * d * u * C} := by rfl
+@[grind =] theorem mem_rightCellDeltaOneZero_iff
     (A : SpecialLinearGroup (Fin 3) EisensteinInt)
     (y₁ y₂ : SpecialLinearGroup (Fin 2) EisensteinInt)
     (d u : SpecialLinearGroup (Fin 3) EisensteinInt) :
     A ∈ rightCellDeltaOneZero y₁ y₂ d u ↔
-      ∃ C ∈ gammaInftyThree, A = phiTwo y₁⁻¹ * phiOne y₂⁻¹ * d * u * C := Iff.rfl
+      ∃ C ∈ gammaInftyThree, A = phiTwo y₁⁻¹ * phiOne y₂⁻¹ * d * u * C := by rfl
 /-- Right $\Gamma_\infty(3)$-coset cell
 $\varphi_2(y_1^{-1})\,\varphi_1(y_2^{-1})\,\varphi_2(y_3^{-1})\,d\,u\,\Gamma_\infty(3)$ in
 $\Delta_{1,1}$. -/
+@[nolint defsWithUnderscore]
 def rightCellDeltaOneOne (y₁ y₂ y₃ : SpecialLinearGroup (Fin 2) EisensteinInt)
     (d u : SpecialLinearGroup (Fin 3) EisensteinInt) :
     Set (SpecialLinearGroup (Fin 3) EisensteinInt) :=
@@ -415,13 +416,14 @@ def rightCellDeltaOneOne (y₁ y₂ y₃ : SpecialLinearGroup (Fin 2) Eisenstein
 theorem rightCellDeltaOneOne_def (y₁ y₂ y₃ : SpecialLinearGroup (Fin 2) EisensteinInt)
     (d u : SpecialLinearGroup (Fin 3) EisensteinInt) :
     rightCellDeltaOneOne y₁ y₂ y₃ d u =
-      {A | ∃ C ∈ gammaInftyThree, A = phiTwo y₁⁻¹ * phiOne y₂⁻¹ * phiTwo y₃⁻¹ * d * u * C} := rfl
-@[simp, grind =] theorem mem_rightCellDeltaOneOne_iff
+      {A | ∃ C ∈ gammaInftyThree, A = phiTwo y₁⁻¹ * phiOne y₂⁻¹ * phiTwo y₃⁻¹ * d * u * C} :=
+  by rfl
+@[grind =] theorem mem_rightCellDeltaOneOne_iff
     (A : SpecialLinearGroup (Fin 3) EisensteinInt)
     (y₁ y₂ y₃ : SpecialLinearGroup (Fin 2) EisensteinInt)
     (d u : SpecialLinearGroup (Fin 3) EisensteinInt) :
     A ∈ rightCellDeltaOneOne y₁ y₂ y₃ d u ↔
-      ∃ C ∈ gammaInftyThree, A = phiTwo y₁⁻¹ * phiOne y₂⁻¹ * phiTwo y₃⁻¹ * d * u * C := Iff.rfl
+      ∃ C ∈ gammaInftyThree, A = phiTwo y₁⁻¹ * phiOne y₂⁻¹ * phiTwo y₃⁻¹ * d * u * C := by rfl
 
 /-- For $y_2 \in Y(\mathfrak{o}) \setminus \{I_2\}$ and upper-triangular $B$,
 $\varphi_2(y_1^{-1})\,\varphi_1(y_2^{-1})\,B \in \Delta_{1,0}$. -/

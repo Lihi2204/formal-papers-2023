@@ -47,19 +47,19 @@ This module formalizes Appendices A.2 and B of Stålhammar and Morais Smith
 ## Source correspondence
 
 * `Main_Resub.tex` (`arXiv:2304.09188v1`):
-  - Appendix A.2, Eq. (A17) `\label{eq:unpertham}` & Fig. 7 `\label{fig:Perturbation}` ->
+  - Appendix A.2, Eq. (A17) & Fig. 7 ->
     `unperturbedMandelbrotHam`, `ptPreservingPerturbation`, `perturbedMandelbrotHam`,
     `affinePTPerturbation`, `constShiftMandelbrotHam`, `exists_affinePT_ep2_on_ray`,
     `exists_root_constShift_and_pocket`
-  - Appendix A.2, lines 528–535 & Eq. (A19) `\label{eq:gapped2}` ->
+  - Appendix A.2, lines 528–535 & Eq. (A19) ->
     `symmetryBreakingPerturbedHam`, `symmetryBreakingPerturbedHam_sq`,
     `symmetryBreakingPerturbedHam_ep_gapped`, `symmetryBreakingPerturbedHam_epLocus_eq_empty`
-  - Appendix B, Eqs. (B1)–(B3) `\label{eq:drxPT2dper}`, `\label{eq:dryPT2dper}` & Fig. 8
-    `\label{fig:PTper}` -> `periodicPTFractalHam2D`, `periodicPTFractalHam2D_periodic_kx`,
+  - Appendix B, Eqs. (B1)–(B3) & Fig. 8 ->
+    `periodicPTFractalHam2D`, `periodicPTFractalHam2D_periodic_kx`,
     `periodicPTFractalHam2D_periodic_ky`, `periodicPTFractalHam2D_ep2_iff`,
     `exists_periodicPTFractalEP2_diagonal`
 
-## Source notes and errata
+## Formalization Notes
 
 * In Fig. 7(a) and line 526, the text writes a "symmetry-preserving" perturbation as
   $10^{-1}(\alpha_i + \beta_i k_x + \gamma_i k_y)\sigma^i$ summed over $i = x, y, z$ with real
@@ -743,14 +743,47 @@ noncomputable def literalAffinePerturbation (α β γ : Fin 3 → ℝ) (kx ky : 
       (((10 : ℝ)⁻¹ * (α 1 + β 1 * kx + γ 1 * ky) : ℝ) : ℂ),
       (((10 : ℝ)⁻¹ * (α 2 + β 2 * kx + γ 2 * ky) : ℝ) : ℂ)]
 
+/-- Definitional unfolding of `literalAffinePerturbation`. -/
+theorem literalAffinePerturbation_def (α β γ : Fin 3 → ℝ) (kx ky : ℝ) :
+    literalAffinePerturbation α β γ kx ky =
+      Matrix.pauliVec
+        ![(((10 : ℝ)⁻¹ * (α 0 + β 0 * kx + γ 0 * ky) : ℝ) : ℂ),
+          (((10 : ℝ)⁻¹ * (α 1 + β 1 * kx + γ 1 * ky) : ℝ) : ℂ),
+          (((10 : ℝ)⁻¹ * (α 2 + β 2 * kx + γ 2 * ky) : ℝ) : ℂ)] := by
+  rw [literalAffinePerturbation.eq_1]
+
 /-- `literalAffinePerturbation` preserves $\mathcal{PT}$ symmetry (`M.map star = M`) iff the
 $\sigma^y$ coefficient vanishes; hence the $\mathcal{PT}$-preserving perturbation plotted in
 Fig. 7(a) carries $i$ on $\sigma^y$ as in `affinePTPerturbation`. -/
 theorem map_star_literalAffinePerturbation_iff (α β γ : Fin 3 → ℝ) (kx ky : ℝ) :
     (literalAffinePerturbation α β γ kx ky).map star = literalAffinePerturbation α β γ kx ky ↔
       α 1 + β 1 * kx + γ 1 * ky = 0 := by
-  rw [literalAffinePerturbation, ptSymmPauliVec_iff]
+  rw [literalAffinePerturbation_def, ptSymmPauliVec_iff]
   simp
+
+/-- Whenever $r \ne 0$ and $\alpha_1 + \beta_1 k_x + \gamma_1 k_y \ne 0$, the literal printed
+perturbation `literalAffinePerturbation` gaps out all EPs of `unperturbedMandelbrotHam`:
+$H^2 \ne 0$. -/
+theorem literalAffinePerturbation_ep_gapped (n : ℕ) {r : ℝ} (hr : r ≠ 0) (α β γ : Fin 3 → ℝ)
+    {kx ky : ℝ} (h1 : α 1 + β 1 * kx + γ 1 * ky ≠ 0) :
+    let H := unperturbedMandelbrotHam n r kx ky + literalAffinePerturbation α β γ kx ky
+    H * H ≠ 0 := by
+  intro H hsq
+  let d : Fin 3 → ℂ := ![((multibrotIter 2 n ((kx : ℂ) + (ky : ℂ) * Complex.I)).re +
+      (10 : ℝ)⁻¹ * (α 0 + β 0 * kx + γ 0 * ky) : ℝ),
+    ((10 : ℝ)⁻¹ * (α 1 + β 1 * kx + γ 1 * ky) : ℝ) + Complex.I * (r : ℂ),
+    ((multibrotIter 2 n ((kx : ℂ) + (ky : ℂ) * Complex.I)).im +
+      (10 : ℝ)⁻¹ * (α 2 + β 2 * kx + γ 2 * ky) : ℝ)]
+  have hH : H = Matrix.pauliVec d := by
+    simp only [H, unperturbedMandelbrotHam, literalAffinePerturbation, Matrix.pauliVec]
+    ext i j; fin_cases i <;> fin_cases j <;> simp [d] <;> ring
+  rw [hH, Matrix.pauliVec_sq_eq_zero_iff] at hsq
+  have him := congrArg Complex.im hsq
+  have him_eq : (d 0 ^ 2 + d 1 ^ 2 + d 2 ^ 2).im =
+      2 * ((10 : ℝ)⁻¹ * (α 1 + β 1 * kx + γ 1 * ky)) * r := by simp [d, pow_two]; ring
+  rw [him_eq, Complex.zero_im] at him
+  exact mul_ne_zero (mul_ne_zero two_ne_zero (mul_ne_zero (by norm_num : (10 : ℝ)⁻¹ ≠ 0) h1))
+    hr him
 
 /-- Unconditional existence of authentic defective EP2s in `Set.Ioo 0 3` along every ray for
 the Fig. 7(a) $\mathcal{PT}$-symmetric affine model with $r = 2$, $n \ge 2$, and
@@ -857,10 +890,17 @@ def constShiftMandelbrotSqEnergy (n : ℕ) (r δ kx ky : ℝ) : ℝ :=
   ((multibrotIter 2 n ((kx : ℂ) + (ky : ℂ) * Complex.I)).re + δ) ^ 2 +
     ((multibrotIter 2 n ((kx : ℂ) + (ky : ℂ) * Complex.I)).im) ^ 2 - r ^ 2
 
+/-- Definitional unfolding of `constShiftMandelbrotSqEnergy`. -/
+theorem constShiftMandelbrotSqEnergy_def (n : ℕ) (r δ kx ky : ℝ) :
+    constShiftMandelbrotSqEnergy n r δ kx ky =
+      ((multibrotIter 2 n ((kx : ℂ) + (ky : ℂ) * Complex.I)).re + δ) ^ 2 +
+        ((multibrotIter 2 n ((kx : ℂ) + (ky : ℂ) * Complex.I)).im) ^ 2 - r ^ 2 := by
+  rw [constShiftMandelbrotSqEnergy.eq_1]
+
 /-- At the origin $(0,0)$, $E_\delta(0,0)^2 = \delta^2 - r^2$. -/
 theorem constShiftMandelbrotSqEnergy_zero (n : ℕ) (r δ : ℝ) :
     constShiftMandelbrotSqEnergy n r δ 0 0 = δ ^ 2 - r ^ 2 := by
-  simp [constShiftMandelbrotSqEnergy.eq_1, multibrotIter_zero (by omega : 1 ≤ 2)]
+  simp [constShiftMandelbrotSqEnergy_def, multibrotIter_zero (by omega : 1 ≤ 2)]
 
 /-- The origin $(0,0)$ lies strictly inside the Fermi surface ($E_\delta(0,0)^2 < 0$) if and only
 if $|\delta| < |r|$ (e.g., $\delta = 1, 1.5$ with $r = 2$ in Fig. 7(b)–(c)). -/
@@ -964,20 +1004,9 @@ theorem exists_root_constShift_and_pocket {n : ℕ} (hn : 1 ≤ n) {r : ℝ} (hr
   let g : ℝ → ℝ := fun t ↦
     constShiftMandelbrotSqEnergy n r δ (cstar.re + t * Real.cos θ) (cstar.im + t * Real.sin θ)
   have hc_path := continuous_multibrotIter_line 2 n cstar.re cstar.im (Real.cos θ) (Real.sin θ)
-  have hg_cont : Continuous g := by
-    have hre : Continuous fun t : ℝ ↦
-        (multibrotIter 2 n (((cstar.re + t * Real.cos θ : ℝ) : ℂ) +
-          ((cstar.im + t * Real.sin θ : ℝ) : ℂ) * Complex.I)).re + δ :=
-      (Complex.continuous_re.comp hc_path).add continuous_const
-    have him := Complex.continuous_im.comp hc_path
-    have hg_eq : g = fun t ↦
-        ((multibrotIter 2 n (((cstar.re + t * Real.cos θ : ℝ) : ℂ) +
-          ((cstar.im + t * Real.sin θ : ℝ) : ℂ) * Complex.I)).re + δ) ^ 2 +
-        (multibrotIter 2 n (((cstar.re + t * Real.cos θ : ℝ) : ℂ) +
-          ((cstar.im + t * Real.sin θ : ℝ) : ℂ) * Complex.I)).im ^ 2 - r ^ 2 := by
-      ext t; rfl
-    rw [hg_eq]
-    exact ((hre.pow 2).add (him.pow 2)).sub continuous_const
+  have hg_cont : Continuous g :=
+    ((((Complex.continuous_re.comp hc_path).add continuous_const).pow 2).add
+      ((Complex.continuous_im.comp hc_path).pow 2)).sub continuous_const
   obtain ⟨t, ht_mem, ht0⟩ := intermediate_value_Icc hT_pos.le hg_cont.continuousOn
     ⟨le_of_lt (by simpa [g] using hE0_lt), hET⟩
   have ht_pos : 0 < t := lt_of_le_of_ne ht_mem.1 fun hz ↦ by
@@ -1327,18 +1356,12 @@ theorem periodicPTFractalHam2D_ep2_iff (d n : ℕ) (kx ky : ℝ) :
 ($E^2 = -4 < 0$). -/
 theorem periodicPTFractalSqEnergy_zero_zero {d : ℕ} (hd : 1 ≤ d) (n : ℕ) :
     periodicPTFractalSqEnergy d n 0 0 = -4 := by
-  simp only [periodicPTFractalSqEnergy.eq_1, Real.sin_zero, Real.cos_zero, Complex.ofReal_zero,
-    zero_mul, add_zero, multibrotIter_zero hd, norm_zero, ne_eq, OfNat.ofNat_ne_zero,
-    not_false_eq_true, zero_pow, zero_sub]
-  norm_num
+  simp [periodicPTFractalSqEnergy.eq_1, multibrotIter_zero hd]; norm_num
 
 /-- At $(\pi, \pi)$, for $d \ge 1$, $E^2(\pi, \pi) = -4 < 0$. -/
 theorem periodicPTFractalSqEnergy_pi_pi {d : ℕ} (hd : 1 ≤ d) (n : ℕ) :
     periodicPTFractalSqEnergy d n Real.pi Real.pi = -4 := by
-  simp only [periodicPTFractalSqEnergy.eq_1, Real.sin_pi, Real.cos_pi, Complex.ofReal_zero,
-    zero_mul, add_zero, multibrotIter_zero hd, norm_zero, ne_eq, OfNat.ofNat_ne_zero,
-    not_false_eq_true, zero_pow, zero_sub]
-  norm_num
+  simp [periodicPTFractalSqEnergy.eq_1, multibrotIter_zero hd]; norm_num
 
 /-- At $(0, \pi)$, for $d \ge 1$, `periodicPTFractalHam2D d n 0 Real.pi = 0` (a nondefective
 zero-matrix degeneracy, visible as pinch points in Fig. 8). -/
@@ -1416,12 +1439,9 @@ theorem periodicPTFractalSqEnergy_pi_div_two {d n : ℕ} (hd : 1 ≤ d) (hn : 1 
     2 ≤ periodicPTFractalSqEnergy d n (Real.pi / 2) (Real.pi / 2) ∧
       0 < periodicPTFractalSqEnergy d n (Real.pi / 2) (Real.pi / 2) := by
   have hge := norm_multibrotIter_one_add_I_sq_ge_two hd hn
-  have hval :
-      periodicPTFractalSqEnergy d n (Real.pi / 2) (Real.pi / 2) =
-        ‖multibrotIter d n (1 + Complex.I)‖ ^ 2 := by
-    simp only [periodicPTFractalSqEnergy.eq_1, Real.sin_pi_div_two, Real.cos_pi_div_two,
-      Complex.ofReal_one, one_mul, add_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true,
-      zero_pow, sub_zero]
+  have hval : periodicPTFractalSqEnergy d n (Real.pi / 2) (Real.pi / 2) =
+      ‖multibrotIter d n (1 + Complex.I)‖ ^ 2 := by
+    simp [periodicPTFractalSqEnergy.eq_1]
   rw [hval]
   exact ⟨hge, by linarith⟩
 
@@ -1437,22 +1457,15 @@ theorem exists_periodicPTFractalEP2_diagonal {d n : ℕ} (hd : 1 ≤ d) (hn : 1 
       ¬ ∃ (P : (Matrix (Fin 2) (Fin 2) ℂ)ˣ) (D : Fin 2 → ℂ),
         periodicPTFractalHam2D d n t t = P.val * Matrix.diagonal D * P.inv := by
   let g : ℝ → ℝ := fun t ↦ periodicPTFractalSqEnergy d n t t
-  have hg_eq : g = fun t ↦
-      (multibrotIter d n ((Real.sin t : ℂ) + (Real.sin t : ℂ) * Complex.I)).re ^ 2 +
-        (multibrotIter d n ((Real.sin t : ℂ) + (Real.sin t : ℂ) * Complex.I)).im ^ 2 -
-        (Real.cos t + Real.cos t) ^ 2 := by
-    ext t; exact periodicPTFractalSqEnergy_eq_re_sq_add_im_sq d n t t
   have hc_path : Continuous fun t : ℝ ↦
       multibrotIter d n ((Real.sin t : ℂ) + (Real.sin t : ℂ) * Complex.I) :=
     (continuous_multibrotIter d n).comp
       ((Complex.continuous_ofReal.comp Real.continuous_sin).add
         ((Complex.continuous_ofReal.comp Real.continuous_sin).mul continuous_const))
   have hg_cont : Continuous g := by
-    rw [hg_eq]
-    have hre := Complex.continuous_re.comp hc_path
-    have him := Complex.continuous_im.comp hc_path
-    have hcos := Real.continuous_cos.add Real.continuous_cos
-    exact ((hre.pow 2).add (him.pow 2)).sub (hcos.pow 2)
+    change Continuous fun t ↦ ‖multibrotIter d n ((Real.sin t : ℂ) +
+      (Real.sin t : ℂ) * Complex.I)‖ ^ 2 - (Real.cos t + Real.cos t) ^ 2
+    exact ((hc_path.norm.pow 2).sub ((Real.continuous_cos.add Real.continuous_cos).pow 2))
   have hpi2 : 0 < Real.pi / 2 := by linarith [Real.pi_pos]
   have hg0 : g 0 < 0 := by
     change periodicPTFractalSqEnergy d n 0 0 < 0
@@ -1463,13 +1476,12 @@ theorem exists_periodicPTFractalEP2_diagonal {d n : ℕ} (hd : 1 ≤ d) (hn : 1 
   have ht_cos_pos : 0 < Real.cos t :=
     Real.cos_pos_of_mem_Ioo ⟨by linarith [ht_mem.1, Real.pi_pos], ht_mem.2⟩
   have hcos_ne : Real.cos t + Real.cos t ≠ 0 := by linarith
-  have hep :
-      periodicPTFractalHam2D d n t t * periodicPTFractalHam2D d n t t = 0 ∧
-        periodicPTFractalHam2D d n t t ≠ 0 := by
+  have hep : periodicPTFractalHam2D d n t t * periodicPTFractalHam2D d n t t = 0 ∧
+      periodicPTFractalHam2D d n t t ≠ 0 := by
     rw [periodicPTFractalHam2D_ep2_iff]
     refine ⟨?_, hcos_ne⟩
-    have ht_eq : periodicPTFractalSqEnergy d n t t = 0 := ht0
-    rw [periodicPTFractalSqEnergy.eq_1] at ht_eq; linarith
+    have h : periodicPTFractalSqEnergy d n t t = 0 := ht0
+    rw [periodicPTFractalSqEnergy.eq_1] at h; linarith
   exact ⟨t, ht_mem, ht0, hcos_ne, hep.1, hep.2,
     not_diagonalizable_of_sq_eq_zero_of_ne_zero hep.1 hep.2⟩
 

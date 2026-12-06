@@ -59,12 +59,12 @@ identities, and uniform spatial grid interaction bounds from Difonzo, Lopez, and
 
 ## Source correspondence
 
-Formalized from `peridynamicPinn.tex` (`arXiv:2312.11316`):
-- Section 1, `\eqref{eq:periPDE}`: `peridynamicOp`, `IsPeridynamicSolution`.
-- Section 1, `\eqref{eq:Ceven}`: `IsEvenKernel`.
-- Section 1, `\eqref{eq:integral_assump}`: `IsDispersiveKernel`.
-- Section 1, `\eqref{eq:Climit}`: `HasAsymptoticDecay`.
-- Section 1, `\eqref{eq:periPDEsupport}`: `HasFiniteHorizon`, `peridynamicOp_eq_setIntegral_ball`,
+Formalized from `peridynamicPinn.tex` (`arXiv:2312.11316v1`):
+- Section 1, Eq. (1.1): `peridynamicOp`, `IsPeridynamicSolution`.
+- Section 1, Eq. (1.2): `IsEvenKernel`.
+- Section 1, Eq. (1.3): `IsDispersiveKernel`.
+- Section 1, Eq. (1.4): `HasAsymptoticDecay`.
+- Section 1, Eq. (1.5): `HasFiniteHorizon`, `peridynamicOp_eq_setIntegral_ball`,
   `peridynamicOp_eq_intervalIntegral`, `hasAsymptoticDecay_of_hasFiniteHorizon`.
 - Section 4 (convolution reformulation, uniform spatial discretization, and continuous Fourier
   analysis): `peridynamicOp_eq_sub_convolution`, `uniformGrid_dist_lt_iff_int`,
@@ -73,10 +73,10 @@ Formalized from `peridynamicPinn.tex` (`arXiv:2312.11316`):
 
 ## Formalization notes
 
-1. **Sign of the nonlocal integral in `\eqref{eq:periPDE}` (`peridynamicPinn.tex`, Section 1,
+1. **Sign of the nonlocal integral in Eq. (1.1) (`peridynamicPinn.tex`, Section 1,
    line 189)**: The preprint writes
    `∂_{tt} θ(x, t) = ∫_ℝ C(|x - y|) [θ(x, t) - θ(y, t)] dy`
-   for a nonnegative even kernel `C ≥ 0` satisfying `\eqref{eq:integral_assump}` and states that
+   for a nonnegative even kernel `C ≥ 0` satisfying Eq. (1.3) and states that
    as `δ → 0` this reduces to the wave equation `∂_{tt} θ - ∂_{xx} θ = 0` with dispersive
    oscillatory solutions. However, for `C ≥ 0`, the operator
    `(L_C u)(x) := ∫_ℝ C(|x - y|) [u(x) - u(y)] dy` (`peridynamicOp C u x`) is positive
@@ -89,17 +89,17 @@ Formalized from `peridynamicPinn.tex` (`arXiv:2312.11316`):
    `∂_{tt} θ(x, t) = ∫_ℝ C(|x - y|) [θ(y, t) - θ(x, t)] dy = -(L_C θ(·, t))(x)`
    (`IsPeridynamicWaveSolution`), for which `cos (k * x) * cos (ω(k) * t)` is an exact solution
    (`isPeridynamicWaveSolution_standingWave`).
-2. **Implication direction between finite horizon `\eqref{eq:periPDEsupport}` and asymptotic decay
-   `\eqref{eq:Climit}` (`peridynamicPinn.tex`, Section 1, lines 220–225)**: After introducing
-   compact support `[-δ, δ]` for `C` in `\eqref{eq:periPDEsupport}`, the preprint remarks that
-   *"such condition is less restrictive than `\eqref{eq:Climit}`"*. In fact, finite horizon is
+2. **Implication direction between finite horizon (Eq. (1.5)) and asymptotic decay
+   (Eq. (1.4)) (`peridynamicPinn.tex`, Section 1, lines 220–225)**: After introducing
+   compact support `[-δ, δ]` for `C` in Eq. (1.5), the preprint remarks that
+   *"such condition is less restrictive than Eq. (1.4)"*. In fact, finite horizon is
    strictly *more* restrictive: every finite-horizon kernel satisfies `lim_{ξ → ±∞} C(ξ) = 0`
    (`hasAsymptoticDecay_of_hasFiniteHorizon`), whereas strictly positive integrable kernels such as
-   `C(ξ) = (1 + ξ^2)⁻¹` satisfy all admissibility conditions including `\eqref{eq:Climit}` without
+   `C(ξ) = (1 + ξ^2)⁻¹` satisfy all admissibility conditions including Eq. (1.4) without
    having finite horizon for any `δ > 0` (`exists_isAdmissibleMicromodulus_not_hasFiniteHorizon`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2312_11316
 
@@ -109,7 +109,7 @@ open MeasureTheory Filter Topology
 
 /-- The one-dimensional linear peridynamic integral operator associated with micromodulus `C`,
 mapping a displacement field `u : ℝ → ℝ` to `x ↦ ∫ y, C |x - y| * (u x - u y)`. -/
-noncomputable def peridynamicOp (C : ℝ → ℝ) (u : ℝ → ℝ) (x : ℝ) : ℝ :=
+@[expose] noncomputable def peridynamicOp (C : ℝ → ℝ) (u : ℝ → ℝ) (x : ℝ) : ℝ :=
   ∫ y, C |x - y| * (u x - u y)
 
 /-- Definitional unfolding lemma for `peridynamicOp`. -/
@@ -125,7 +125,7 @@ theorem peridynamicOp_apply (C : ℝ → ℝ) (u : ℝ → ℝ) (x : ℝ) :
 
 /-- Predicate stating that `θ : ℝ → ℝ → ℝ` is twice continuously differentiable in time and
 satisfies `∂_{tt} θ(x, t) = peridynamicOp C (θ · t) x`. -/
-def IsPeridynamicSolution (C : ℝ → ℝ) (θ : ℝ → ℝ → ℝ) : Prop :=
+@[expose] def IsPeridynamicSolution (C : ℝ → ℝ) (θ : ℝ → ℝ → ℝ) : Prop :=
   (∀ x : ℝ, ContDiff ℝ 2 fun t ↦ θ x t) ∧
     ∀ x t : ℝ, iteratedDeriv 2 (fun τ ↦ θ x τ) t = peridynamicOp C (fun y ↦ θ y t) x
 
@@ -147,7 +147,7 @@ theorem isPeridynamicSolution_iff (C : ℝ → ℝ) (θ : ℝ → ℝ → ℝ) :
 /-- Predicate stating that `θ : ℝ → ℝ → ℝ` is twice continuously differentiable in time and
 satisfies the physical peridynamic wave equation
 `∂_{tt} θ(x, t) = -peridynamicOp C (θ · t) x = ∫ y, C |x - y| * (θ y t - θ x t)`. -/
-def IsPeridynamicWaveSolution (C : ℝ → ℝ) (θ : ℝ → ℝ → ℝ) : Prop :=
+@[expose] def IsPeridynamicWaveSolution (C : ℝ → ℝ) (θ : ℝ → ℝ → ℝ) : Prop :=
   (∀ x : ℝ, ContDiff ℝ 2 fun t ↦ θ x t) ∧
     ∀ x t : ℝ, iteratedDeriv 2 (fun τ ↦ θ x τ) t = -peridynamicOp C (fun y ↦ θ y t) x
 
@@ -167,7 +167,7 @@ theorem isPeridynamicWaveSolution_iff (C : ℝ → ℝ) (θ : ℝ → ℝ → �
   Iff.rfl
 
 /-- Symmetry condition requiring the micromodulus kernel `C : ℝ → ℝ` to be an even function. -/
-def IsEvenKernel (C : ℝ → ℝ) : Prop :=
+@[expose] def IsEvenKernel (C : ℝ → ℝ) : Prop :=
   Function.Even C
 
 /-- Definitional equivalence for `IsEvenKernel`. -/
@@ -190,7 +190,7 @@ theorem IsEvenKernel.apply_abs {C : ℝ → ℝ} (hC : IsEvenKernel C) (ξ : ℝ
 
 /-- Dispersive positivity condition `0 < ∫ ξ, (1 - Real.cos (k * ξ)) * C ξ` for every nonzero
 wavenumber `k : ℝ`. -/
-def IsDispersiveKernel (C : ℝ → ℝ) : Prop :=
+@[expose] def IsDispersiveKernel (C : ℝ → ℝ) : Prop :=
   ∀ k : ℝ, k ≠ 0 → 0 < ∫ ξ, (1 - Real.cos (k * ξ)) * C ξ
 
 /-- Definitional equivalence for `IsDispersiveKernel`. -/
@@ -205,7 +205,7 @@ theorem isDispersiveKernel_iff (C : ℝ → ℝ) :
   Iff.rfl
 
 /-- Asymptotic decay of the micromodulus kernel `C` to `0` as `ξ → ±∞`. -/
-def HasAsymptoticDecay (C : ℝ → ℝ) : Prop :=
+@[expose] def HasAsymptoticDecay (C : ℝ → ℝ) : Prop :=
   Filter.Tendsto C Filter.atTop (nhds 0) ∧ Filter.Tendsto C Filter.atBot (nhds 0)
 
 /-- Definitional equivalence for `HasAsymptoticDecay`. -/
@@ -223,7 +223,7 @@ theorem hasAsymptoticDecay_iff (C : ℝ → ℝ) :
 
 /-- Finite-horizon condition with positive interaction radius `δ > 0`: `C ξ = 0` whenever
 `δ < |ξ|`. -/
-def HasFiniteHorizon (C : ℝ → ℝ) (δ : ℝ) : Prop :=
+@[expose] def HasFiniteHorizon (C : ℝ → ℝ) (δ : ℝ) : Prop :=
   0 < δ ∧ ∀ ξ : ℝ, δ < |ξ| → C ξ = 0
 
 /-- Definitional equivalence for `HasFiniteHorizon`. -/
@@ -239,7 +239,7 @@ theorem hasFiniteHorizon_iff (C : ℝ → ℝ) (δ : ℝ) :
 
 /-- Full admissibility bundle for a one-dimensional peridynamic micromodulus kernel `C`:
 integrability, nonnegativity, evenness, dispersivity, and asymptotic decay at `±∞`. -/
-def IsAdmissibleMicromodulus (C : ℝ → ℝ) : Prop :=
+@[expose] def IsAdmissibleMicromodulus (C : ℝ → ℝ) : Prop :=
   MeasureTheory.Integrable C ∧ (∀ ξ : ℝ, 0 ≤ C ξ) ∧ IsEvenKernel C ∧
     IsDispersiveKernel C ∧ HasAsymptoticDecay C
 
@@ -536,7 +536,7 @@ theorem neg_peridynamicOp_sin {C : ℝ → ℝ} (hC : MeasureTheory.Integrable C
 
 /-- The peridynamic dispersion frequency `ω(k) = √(∫ ξ, (1 - Real.cos (k * ξ)) * C ξ)` at
 wavenumber `k`. -/
-noncomputable def dispersionFreq (C : ℝ → ℝ) (k : ℝ) : ℝ :=
+@[expose] noncomputable def dispersionFreq (C : ℝ → ℝ) (k : ℝ) : ℝ :=
   Real.sqrt (∫ ξ, (1 - Real.cos (k * ξ)) * C ξ)
 
 /-- Definitional unfolding lemma for `dispersionFreq`. -/

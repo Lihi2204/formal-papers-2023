@@ -33,66 +33,68 @@ $k = 2$, $k = 3$, and $k = 10$.
 
 ## Main declarations
 
-- `ProbabilityTheory.poissonOrderScaledPMF_succ_lt_of_strictAnti`,
-  `ProbabilityTheory.poissonOrderPMF_succ_lt_of_strictAnti`,
-  `ProbabilityTheory.poissonOrderScaledPMF_strictAnti_Ici_of_Icc`,
-  `ProbabilityTheory.poissonOrderPMF_strictAnti_Ici_of_Icc`.
-- `ProbabilityTheory.poissonOrderScaledPMF_secondBlock_eq`,
-  `ProbabilityTheory.poissonOrderBackwardDiff_one_secondBlock`,
-  `ProbabilityTheory.poissonOrderBackwardDiff_two_secondBlock`,
-  `ProbabilityTheory.poissonOrderBackwardDiff_one_secondBlock_expansion`,
-  `ProbabilityTheory.poissonOrderBackwardDiff_two_secondBlock_expansion`.
-- `ProbabilityTheory.poissonOrderScaledPMF_succ_lt_of_le_two`,
-  `ProbabilityTheory.poissonOrderScaledPMF_succ_lt_of_le_levelTwoRoot`,
-  `ProbabilityTheory.poissonOrderScaledPMF_succ_lt_of_le_levelOneRoot`,
-  `ProbabilityTheory.exists_pos_strictAntiOn_Icc_two_mul`,
-  `ProbabilityTheory.exists_pos_strictAntiOn_secondBlock`,
-  `ProbabilityTheory.exists_pos_concave_secondBlock`,
-  `ProbabilityTheory.poissonOrderDecSup_pos`.
-- `ProbabilityTheory.poissonOrderAdjPoly`, `ProbabilityTheory.poissonOrderAdjPoly_def`,
-  `ProbabilityTheory.eval_poissonOrderAdjPoly_zero`,
-  `ProbabilityTheory.strictMonoOn_eval_poissonOrderAdjPoly`,
-  `ProbabilityTheory.poissonOrderScaledPMF_add_two_sub_add_one`,
-  `ProbabilityTheory.existsUnique_poissonOrderAdjRoot`, `ProbabilityTheory.poissonOrderAdjRoot`,
-  `ProbabilityTheory.poissonOrderAdjRoot_pos`, `ProbabilityTheory.poissonOrderAdjRoot_eq`,
-  `ProbabilityTheory.poissonOrderAdjRoot_unique`,
-  `ProbabilityTheory.poissonOrderAdjRoot_adjPoly_eq_zero`,
-  `ProbabilityTheory.poissonOrderScaledPMF_add_two_lt_add_one_iff`,
-  `ProbabilityTheory.poissonOrderAdjRoot_lt_five_div_two_mul`,
-  `ProbabilityTheory.poissonOrderAdjRoot_two_lt_thirteen_tenths`.
-- `ProbabilityTheory.poissonOrderAdjRoot_two_eq`,
-  `ProbabilityTheory.poissonOrderLevelTwoRoot_two_lt_adjRoot_two`,
-  `ProbabilityTheory.two_lt_poissonOrderScaledPMF_two_two_adjRoot`,
-  `ProbabilityTheory.poissonOrderScaledPMF_two_three_lt_two_adjRoot`,
-  `ProbabilityTheory.poissonOrderAdjRoot_three_cubic`,
-  `ProbabilityTheory.poissonOrderAdjRoot_three_bounds`,
-  `ProbabilityTheory.poissonOrderAdjRoot_three_eq_cardano`,
-  `ProbabilityTheory.poissonOrderScaledPMF_three_three_lt_two_adjRoot`,
-  `ProbabilityTheory.poissonOrderScaledPMF_three_four_lt_three_adjRoot`,
-  `ProbabilityTheory.poissonOrderScaledPMF_ten_one_fifth_strictAntiOn`,
-  `ProbabilityTheory.poissonOrderBackwardDiff_two_ten_one_fifth_neg`,
-  `ProbabilityTheory.poissonOrderBackwardDiff_two_ten_three_tenths_neg`,
-  `ProbabilityTheory.poissonOrderScaledPMF_ten_three_tenths_local_peak`.
+- `Papers.arxiv_2310_05671.poissonOrderScaledPMF_succ_lt_of_strictAnti`,
+  `Papers.arxiv_2310_05671.poissonOrderPMF_succ_lt_of_strictAnti`,
+  `Papers.arxiv_2310_05671.poissonOrderScaledPMF_strictAnti_Ici_of_Icc`,
+  `Papers.arxiv_2310_05671.poissonOrderPMF_strictAnti_Ici_of_Icc`.
+- `Papers.arxiv_2310_05671.poissonOrderScaledPMF_secondBlock_eq`,
+  `Papers.arxiv_2310_05671.poissonOrderBackwardDiff_one_secondBlock`,
+  `Papers.arxiv_2310_05671.poissonOrderBackwardDiff_two_secondBlock`,
+  `Papers.arxiv_2310_05671.poissonOrderBackwardDiff_one_secondBlock_expansion`,
+  `Papers.arxiv_2310_05671.poissonOrderBackwardDiff_two_secondBlock_expansion`.
+- `Papers.arxiv_2310_05671.poissonOrderScaledPMF_succ_lt_of_le_two`,
+  `Papers.arxiv_2310_05671.poissonOrderScaledPMF_succ_lt_of_le_levelTwoRoot`,
+  `Papers.arxiv_2310_05671.poissonOrderScaledPMF_succ_lt_of_le_levelOneRoot`,
+  `Papers.arxiv_2310_05671.exists_pos_strictAntiOn_Icc_two_mul`,
+  `Papers.arxiv_2310_05671.exists_pos_strictAntiOn_secondBlock`,
+  `Papers.arxiv_2310_05671.exists_pos_concave_secondBlock`,
+  `Papers.arxiv_2310_05671.poissonOrderDecSup_pos`.
+- `Papers.arxiv_2310_05671.poissonOrderAdjPoly`, `Papers.arxiv_2310_05671.poissonOrderAdjPoly_def`,
+  `Papers.arxiv_2310_05671.eval_poissonOrderAdjPoly_zero`,
+  `Papers.arxiv_2310_05671.strictMonoOn_eval_poissonOrderAdjPoly`,
+  `Papers.arxiv_2310_05671.poissonOrderScaledPMF_add_two_sub_add_one`,
+  `Papers.arxiv_2310_05671.existsUnique_poissonOrderAdjRoot`,
+  `Papers.arxiv_2310_05671.poissonOrderAdjRoot`,
+  `Papers.arxiv_2310_05671.poissonOrderAdjRoot_pos`,
+  `Papers.arxiv_2310_05671.poissonOrderAdjRoot_eq`,
+  `Papers.arxiv_2310_05671.poissonOrderAdjRoot_unique`,
+  `Papers.arxiv_2310_05671.poissonOrderAdjRoot_adjPoly_eq_zero`,
+  `Papers.arxiv_2310_05671.poissonOrderScaledPMF_add_two_lt_add_one_iff`,
+  `Papers.arxiv_2310_05671.poissonOrderAdjRoot_lt_five_div_two_mul`,
+  `Papers.arxiv_2310_05671.poissonOrderAdjRoot_two_lt_thirteen_tenths`.
+- `Papers.arxiv_2310_05671.poissonOrderAdjRoot_two_eq`,
+  `Papers.arxiv_2310_05671.poissonOrderLevelTwoRoot_two_lt_adjRoot_two`,
+  `Papers.arxiv_2310_05671.two_lt_poissonOrderScaledPMF_two_two_adjRoot`,
+  `Papers.arxiv_2310_05671.poissonOrderScaledPMF_two_three_lt_two_adjRoot`,
+  `Papers.arxiv_2310_05671.poissonOrderAdjRoot_three_cubic`,
+  `Papers.arxiv_2310_05671.poissonOrderAdjRoot_three_bounds`,
+  `Papers.arxiv_2310_05671.poissonOrderAdjRoot_three_eq_cardano`,
+  `Papers.arxiv_2310_05671.poissonOrderScaledPMF_three_three_lt_two_adjRoot`,
+  `Papers.arxiv_2310_05671.poissonOrderScaledPMF_three_four_lt_three_adjRoot`,
+  `Papers.arxiv_2310_05671.poissonOrderScaledPMF_ten_one_fifth_strictAntiOn`,
+  `Papers.arxiv_2310_05671.poissonOrderBackwardDiff_two_ten_one_fifth_neg`,
+  `Papers.arxiv_2310_05671.poissonOrderBackwardDiff_two_ten_three_tenths_neg`,
+  `Papers.arxiv_2310_05671.poissonOrderScaledPMF_ten_three_tenths_local_peak`.
 
 ## Source correspondence
 
 - `CC23_8.tex` (arXiv:2310.05671, dated 2023-10-09):
-  - `\label{prop:inductionproof}`: `ProbabilityTheory.poissonOrderScaledPMF_succ_lt_of_strictAnti`
-    through `ProbabilityTheory.poissonOrderPMF_strictAnti_Ici_of_Icc`.
+  - Proposition 4.1 (`CC23_8.tex:564-569`):
+    `Papers.arxiv_2310_05671.poissonOrderScaledPMF_succ_lt_of_strictAnti`
+    through `Papers.arxiv_2310_05671.poissonOrderPMF_strictAnti_Ici_of_Icc`.
   - Line 211 and lines 577–582, 717, 736:
-    `ProbabilityTheory.poissonOrderScaledPMF_succ_lt_of_le_two`,
-    `ProbabilityTheory.poissonOrderScaledPMF_succ_lt_of_le_levelTwoRoot`,
-    `ProbabilityTheory.poissonOrderScaledPMF_succ_lt_of_le_levelOneRoot`,
-    `ProbabilityTheory.poissonOrderDecSup_pos`.
-  - `\label{eq:KM_block_kp1_2k}` (lines 656–711):
-    `ProbabilityTheory.poissonOrderScaledPMF_secondBlock_eq` through
-    `ProbabilityTheory.exists_pos_concave_secondBlock`.
-  - `\label{def:def_lam_pk1k2}`: `ProbabilityTheory.poissonOrderAdjPoly` through
-    `ProbabilityTheory.poissonOrderAdjRoot_two_lt_thirteen_tenths`.
-  - Lines 631–640 and
-    738–756:
-    `ProbabilityTheory.poissonOrderAdjRoot_two_eq` through
-    `ProbabilityTheory.poissonOrderScaledPMF_ten_three_tenths_local_peak`.
+    `Papers.arxiv_2310_05671.poissonOrderScaledPMF_succ_lt_of_le_two`,
+    `Papers.arxiv_2310_05671.poissonOrderScaledPMF_succ_lt_of_le_levelTwoRoot`,
+    `Papers.arxiv_2310_05671.poissonOrderScaledPMF_succ_lt_of_le_levelOneRoot`,
+    `Papers.arxiv_2310_05671.poissonOrderDecSup_pos`.
+  - Eq. (4.5) (`CC23_8.tex:656-711`):
+    `Papers.arxiv_2310_05671.poissonOrderScaledPMF_secondBlock_eq` through
+    `Papers.arxiv_2310_05671.exists_pos_concave_secondBlock`.
+  - Definition 4.2 (`CC23_8.tex:721-724`): `Papers.arxiv_2310_05671.poissonOrderAdjPoly` through
+    `Papers.arxiv_2310_05671.poissonOrderAdjRoot_two_lt_thirteen_tenths`.
+  - Lines 631–640 and 738–756:
+    `Papers.arxiv_2310_05671.poissonOrderAdjRoot_two_eq` through
+    `Papers.arxiv_2310_05671.poissonOrderScaledPMF_ten_three_tenths_local_peak`.
 
 ## Formalization Notes
 
@@ -105,14 +107,14 @@ $k = 2$, $k = 3$, and $k = 10$.
     `2(\sqrt{7} - 2)` is the exact positive root of `p_4 - p_3 = 0`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
 open MeasureTheory ProbabilityTheory Real
 open scoped BigOperators Nat NNReal
 
-namespace ProbabilityTheory
+namespace Papers.arxiv_2310_05671
 
 /-! ### Private helpers -/
 
@@ -697,12 +699,12 @@ theorem poissonOrderDecSup_pos {k : ℕ} (hk : 2 ≤ k) : 0 < poissonOrderDecSup
 
 /-- Normalized polynomial `poissonOrderAdjPoly k` whose evaluation satisfies
 `h_k(k + 2; r) - h_k(k + 1; r) = r ^ 2 * (poissonOrderAdjPoly k).eval r`. -/
-def poissonOrderAdjPoly (k : ℕ) : Polynomial ℝ :=
+@[expose] def poissonOrderAdjPoly (k : ℕ) : Polynomial ℝ :=
   ∑ m ∈ Finset.range (k + 1),
     if m = 0 then Polynomial.C (-1 / 2)
     else Polynomial.C ((k.choose m : ℝ) / ((m + 2)! : ℝ)) * Polynomial.X ^ m
 
-/-- Definitional unfolding of `ProbabilityTheory.poissonOrderAdjPoly`. -/
+/-- Definitional unfolding of `Papers.arxiv_2310_05671.poissonOrderAdjPoly`. -/
 lemma poissonOrderAdjPoly_def (k : ℕ) :
     poissonOrderAdjPoly k =
       ∑ m ∈ Finset.range (k + 1),
@@ -1360,4 +1362,4 @@ theorem poissonOrderScaledPMF_ten_three_tenths_local_peak :
   refine ⟨(mul_lt_mul_iff_right₀ hpos15).mp (by rw [hpow15, hfac15] at *; linarith),
     (mul_lt_mul_iff_right₀ hpos16).mp (by rw [hpow16, hfac16] at *; linarith)⟩
 
-end ProbabilityTheory
+end Papers.arxiv_2310_05671

@@ -108,13 +108,14 @@ def augmentedHybridScore {n : Type*} (w : ℝ) (hybScore : n → ℝ) (st : GMIH
 theorem augmentedHybridScore_def {n : Type*} (w : ℝ) (hybScore : n → ℝ)
     (st : GMIHistoryState n) (i : n) :
     augmentedHybridScore w hybScore st i = hybScore i + w * st.lastNormEff i := by
-  unfold augmentedHybridScore; rfl
+  unfold augmentedHybridScore
+  exact (rfl : hybScore i + w * st.lastNormEff i = hybScore i + w * st.lastNormEff i)
 
 /-- Zero GMI history weight recovers the base hybrid score `hybScore i`. -/
 @[simp, grind =]
 theorem augmentedHybridScore_zero {n : Type*} (hybScore : n → ℝ) (st : GMIHistoryState n)
     (i : n) : augmentedHybridScore 0 hybScore st i = hybScore i := by
-  rw [augmentedHybridScore_def, zero_mul, add_zero]
+  rw [augmentedHybridScore_def 0 hybScore st i, zero_mul, add_zero]
 
 /-- Under a normalized GMI history state `st`, any uninitialized variable `i ∉ st.initialized`
 receives zero GMI augmentation, so `augmentedHybridScore w hybScore st i = hybScore i`. -/
@@ -137,7 +138,9 @@ theorem isAugmentedHybridChoice_def {n : Type*} (cands : Finset n) (w : ℝ) (hy
     IsAugmentedHybridChoice cands w hybScore st i =
       (i ∈ cands ∧ ∀ j ∈ cands,
         augmentedHybridScore w hybScore st j ≤ augmentedHybridScore w hybScore st i) := by
-  unfold IsAugmentedHybridChoice; rfl
+  unfold IsAugmentedHybridChoice
+  exact (rfl : (i ∈ cands ∧ ∀ j ∈ cands,
+    augmentedHybridScore w hybScore st j ≤ augmentedHybridScore w hybScore st i) = _)
 
 /-- Logical equivalence characterization of `IsAugmentedHybridChoice`. -/
 @[simp, grind =]

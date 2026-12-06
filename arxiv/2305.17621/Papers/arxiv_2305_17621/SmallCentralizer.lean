@@ -21,7 +21,7 @@ import Papers.arxiv_2305_17621.SubgroupIsoclinism
 /-!
 # Section 3 (Part 2): Small Centralizer Counts ($n \in \{4, 5, 6, 7, 8, 9\}$)
 
-Formalization of Theorem `\label{c1}`, Proposition `\label{ppp1}`, and the derived-subgroup
+Formalization of Theorem 3.9, Proposition 3.10, and the derived-subgroup
 isomorphism remark for $n \in \{4, 5, 6, 7, 8, 9\}$ from Section 3 of S. J. Baishya,
 *On groups with same number of centralizers* (`arXiv:2305.17621`),
 `main.tex` (lines 351–402).
@@ -44,9 +44,9 @@ Concrete sharpness counterexamples are formalized in `Papers/arxiv_2305_17621/Ex
 
 `main.tex` (`arXiv:2305.17621`):
 
-* `\label{c1}` (lines 351–359): `thm_small_centralizer_subgroup`.
-* `\label{ppp1}` (lines 388–390): `prop_small_centralizer_commutator_card`.
-* Section 3 prose remark (line 401): `rem_small_centralizer_commutator_mulEquiv`.
+* Theorem 3.9 (`main.tex:351-359`): `thm_small_centralizer_subgroup`.
+* Proposition 3.10 (`main.tex:388-390`): `prop_small_centralizer_commutator_card`.
+* Section 3 prose remark (`main.tex:401`): `rem_small_centralizer_commutator_mulEquiv`.
 
 ## Formalization Notes
 

@@ -1,0 +1,21 @@
+✖ [6608/6639] Running Mathlib.FieldTheory.Adjoin
+error: no such file or directory (error code: 2)
+  file: /paperlib/.lake/packages/mathlib/Mathlib/FieldTheory/Adjoin.lean
+✖ [6610/6639] Running Papers.arxiv_2306_11331.SimplestCubicUnits
+error: Papers/arxiv_2306_11331/SimplestCubicUnits.lean: bad import 'Mathlib.FieldTheory.Adjoin'
+✔ [6616/6639] Built TauCeti.Data.Int.Round (2.3s)
+✔ [6618/6639] Built TauCeti.Data.Int.Progression (2.7s)
+✔ [6620/6639] Built TauCeti.RingTheory.Polynomial.GaussLemma (2.9s)
+✔ [6622/6639] Built TauCeti.RingTheory.PowerBasis (2.9s)
+✔ [6624/6639] Built TauCeti.RingTheory.Polynomial.RootEnumeration (3.3s)
+✔ [6626/6639] Built TauCeti.RingTheory.Polynomial.Resultant.Basic (3.8s)
+✔ [6628/6639] Built TauCeti.Algebra.QuadraticDiscriminant (3.6s)
+✔ [6630/6639] Built TauCeti.Algebra.Polynomial.QuadraticDiscriminant (3.9s)
+✔ [6632/6639] Built TauCeti.RingTheory.Polynomial.Resultant.Discriminant (12s)
+✔ [6634/6639] Built TauCeti.Algebra.Polynomial.SpecificDegree (3.6s)
+✔ [6636/6639] Built TauCeti.RingTheory.Polynomial.Monic.Irreducible (2.2s)
+✔ [6638/6639] Built PaperLib.NumberTheory.NumberField.SimplestCubic.Basic (4.1s)
+Some required targets logged failures:
+- Mathlib.FieldTheory.Adjoin
+- Papers.arxiv_2306_11331.SimplestCubicUnits
+error: build failed

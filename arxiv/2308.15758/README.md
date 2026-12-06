@@ -23,8 +23,7 @@ are formally verified to satisfy the hypotheses of the performance guarantee.
 
 ## Module Structure
 
-All declarations live inside `namespace Papers.arxiv_2308_15758` and are exported via
-`Papers/arxiv_2308_15758.lean`.
+All declarations live inside `namespace Papers.arxiv_2308_15758` across the four modules below.
 
 - `Papers/arxiv_2308_15758/Defs.lean`: Strings (`List α`), discrete derivatives `discreteDeriv`,
   feasibility `IsFeasible`, string submodularity `IsStringSubmodularOn` (forward monotonicity and
@@ -73,9 +72,9 @@ All declarations live inside `namespace Papers.arxiv_2308_15758` and are exporte
 | Definition 5 (`main.tex:349-356`) | `curvatureSumS`, `curvatureUpperBoundS` |
 | Lemma 4 (`main.tex:361-367`) | `eval_le_curvatureUpperBoundS`, `eval_le_curvatureUpperBoundS_setMatroid`, `eval_le_curvatureUpperBoundS_uniform` |
 | Definition 6 & `R` bound (`main.tex:371-379`) | `IsTopSingletons`, `singletonUpperBoundR`, `eval_le_singletonUpperBoundR_of_nodup`, `eval_le_singletonUpperBoundR_setMatroid`, `uniformSingletonUpperBoundR` |
-| Definition 7 & Remark 9 (`main.tex:383-393`) | `combinedUpperBoundB`, `stageBeta`, `minBeta`, `combinedUpperBoundB_eq_sum_inv_stageBeta`, `eval_le_combinedUpperBoundB_setMatroid`, `combinedUpperBoundB_le_mul_first` |
+| Definition 7 & Remark 9 (`main.tex:383-393`) | `combinedUpperBoundB`, `stageBeta`, `minBeta`, `combinedUpperBoundB_eq_sum_inv_stageBeta`, `setMatroid_topSingleton_pos_of_greedy_deriv_ne_zero`, `eval_le_combinedUpperBoundB_setMatroid`, `combinedUpperBoundB_le_mul_first`, `eval_le_uniformSingletonUpperBoundR`, `eval_le_uniformCombinedUpperBoundB` |
 | Theorem 2 (`main.tex:397-419`) | `theorem2_setMatroid`, `theorem2_uniform_nodup`, `theorem2_uniform`, `theorem2_of_componentFeasible_nodup` |
-| Section V sensor coverage (`main.tex:461-490`) | `sensorCoverageObj`, `monotone_sensorCoverageObj`, `isSubmodular_sensorCoverageObj`, `isTauCetiSubmodular_sensorCoverageObj`, `sensorMatroid`, `theorem2_sensorCoverage`, `conforti_cornuejols_sensorCoverage`, `rectMissionSpace`, `rectEventMass`, `exists_sensorCoverage_strict_improvement_witness`, `exists_uniform_orderDependent_strict_improvement_witness` |
+| Section V sensor coverage (`main.tex:461-490`) | `sensorCoverageObj`, `monotone_sensorCoverageObj`, `isSubmodular_sensorCoverageObj`, `isTauCetiSubmodular_sensorCoverageObj`, `sensorMatroid`, `theorem2_sensorCoverage`, `conforti_cornuejols_sensorCoverage`, `rectMissionSpace`, `rectEventMass`, `exists_sensorCoverage_strict_improvement_witness`, `exists_uniform_orderDependent_strict_improvement_witness`, `exists_setMatroid_literal_def7_zero_increment_gap` |
 
 ## Upstream Library Reuse
 
@@ -123,8 +122,9 @@ set matroids.
      `R_unif = K · ρ_{g_1}(∅)` (`Papers.arxiv_2308_15758.uniformSingletonUpperBoundR`) and
      `B_unif = min(S(G_K, α), K · ρ_{g_1}(∅))`
      (`Papers.arxiv_2308_15758.uniformCombinedUpperBoundB`), for which `f(O) ≤ B_unif ≤ K · ρ_{g_1}(∅)`
-     and Theorem 2 hold unconditionally for all uniform string matroids and all string submodular
-     functions (`Papers.arxiv_2308_15758.theorem2_uniform`), as does Theorem 1
+     (`Papers.arxiv_2308_15758.eval_le_uniformCombinedUpperBoundB`) and Theorem 2 hold unconditionally
+     for all uniform string matroids and all string submodular functions
+     (`Papers.arxiv_2308_15758.theorem2_uniform`), as does Theorem 1
      (`Papers.arxiv_2308_15758.conforti_cornuejols_bound_uniform`).
 
 ### Combined bound `B = min(S(G_K, α), R)` and zero greedy increments
@@ -133,6 +133,11 @@ Following the paper's stated construction (`main.tex:338` and `main.tex:381`),
 `Papers.arxiv_2308_15758.combinedUpperBoundB` defines `B` directly as `min(S(G_K, α), R)` (equal
 to `R` when `α = 0` and `S(G_K, α) = ∞`). This avoids an indeterminate `0 / 0` term in the
 piecewise representation `∑ (1 / β_i) ρ_{g_i}(G_{i-1})` of Definition 7 (`main.tex:384-388`) when
-`R < S(G_K, α)` and some greedy increment `ρ_{g_i}(G_{i-1})` vanishes, while agreeing identically
-with that sum whenever `R ≥ S(G_K, α)` or all greedy increments are nonzero
-(`Papers.arxiv_2308_15758.combinedUpperBoundB_eq_sum_inv_stageBeta`).
+`R < S(G_K, α)` and some greedy increment `ρ_{g_i}(G_{i-1})` vanishes (which under Lean's
+totalized division would evaluate that summand to `0` rather than `ρ_{r_i}(∅)`, strictly
+underestimating `f̃(O)` as witnessed by
+`Papers.arxiv_2308_15758.exists_setMatroid_literal_def7_zero_increment_gap`), while agreeing
+identically with that sum whenever `R ≥ S(G_K, α)` or all greedy increments are nonzero
+(`Papers.arxiv_2308_15758.combinedUpperBoundB_eq_sum_inv_stageBeta`, with
+`Papers.arxiv_2308_15758.setMatroid_topSingleton_pos_of_greedy_deriv_ne_zero` guaranteeing
+`f̃([r_i]) > 0` whenever `ρ_{g_i}(G_{i-1}) ≠ 0` on a set matroid).

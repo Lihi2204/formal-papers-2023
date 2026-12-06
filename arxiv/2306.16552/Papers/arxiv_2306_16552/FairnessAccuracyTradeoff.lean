@@ -99,6 +99,7 @@ variable {Ω α : Type*}
 /-- Pointwise conditional prediction agreement $\Pr(\hat{Y} = Y \mid X = X(\omega), Y = Y(\omega))$
 of a randomized binary classifier `c : α → ℝ`: equals `c (X ω)` when `Y ω = true` and
 `1 - c (X ω)` when `Y ω = false`. -/
+@[nolint defsWithUnderscore]
 def predAgreement (X : Ω → α) (Y : Ω → Bool) (c : α → ℝ) (ω : Ω) : ℝ :=
   if Y ω then c (X ω) else 1 - c (X ω)
 
@@ -152,6 +153,7 @@ theorem predAgreement_sum {ι : Type*} (s : Finset ι) (X : Ω → α) (Y : Ω �
 
 /-- A randomized binary classifier `c : α → ℝ` is measurable on `(Ω, μ, X)` when `c` takes values
 in `[0, 1]` and `ω ↦ c (X ω)` is `μ`-almost-everywhere measurable. -/
+@[nolint defsWithUnderscore]
 def IsMeasurableProbClassifier [MeasurableSpace Ω] (μ : Measure Ω) (X : Ω → α)
     (c : α → ℝ) : Prop :=
   IsProbClassifier c ∧ AEMeasurable (fun ω ↦ c (X ω)) μ
@@ -211,6 +213,7 @@ theorem integrable_predAgreement [MeasurableSpace Ω] {μ : Measure Ω} [IsFinit
 
 /-- **Classifier accuracy** $\mathrm{Acc}(\pi) = \Pr(\hat{Y} = Y)$ (`main.tex:231`): expected
 conditional prediction agreement $\int_\Omega \mathrm{predAgreement}\, X\, Y\, c\, d\mu$. -/
+@[nolint defsWithUnderscore]
 noncomputable def classifierAcc [MeasurableSpace Ω] (μ : Measure Ω) (X : Ω → α)
     (Y : Ω → Bool) (c : α → ℝ) : ℝ :=
   ∫ ω, predAgreement X Y c ω ∂μ
@@ -281,6 +284,7 @@ variable {Ω α G : Type*} [MeasurableSpace Ω] [Fintype G]
 /-- **Achievability w.r.t. Demographic Parity (Definition 4, `main.tex:233–234`)**: a pair
 `(ε, a)` is achievable w.r.t. DP if there exists a valid measurable probability classifier `c`
 with `classifierAcc μ X Y c ≥ a` and `deltaDP μ X Z c ≤ ε`. -/
+@[nolint defsWithUnderscore]
 def IsAchievableDP (μ : Measure Ω) (X : Ω → α) (Y : Ω → Bool) (Z : Ω → G)
     (ε a : ℝ) : Prop :=
   ∃ c : α → ℝ, IsMeasurableProbClassifier μ X c ∧
@@ -296,6 +300,7 @@ theorem isAchievableDP_def (μ : Measure Ω) (X : Ω → α) (Y : Ω → Bool) (
 /-- **Achievability w.r.t. Equalized Odds (Definition 4, `main.tex:233–234`)**: a pair
 `(ε, a)` is achievable w.r.t. EO if there exists a valid measurable probability classifier `c`
 with `classifierAcc μ X Y c ≥ a` and `deltaEO μ X Y Z c ≤ ε`. -/
+@[nolint defsWithUnderscore]
 def IsAchievableEO (μ : Measure Ω) (X : Ω → α) (Y : Ω → Bool) (Z : Ω → G)
     (ε a : ℝ) : Prop :=
   ∃ c : α → ℝ, IsMeasurableProbClassifier μ X c ∧
@@ -436,6 +441,7 @@ theorem isAchievableEO_sum {ι : Type*} (s : Finset ι) (μ : Measure Ω) [IsFin
 /-- **Fairness–Accuracy Receiver Operating Characteristic w.r.t. Demographic Parity**
 (`main.tex:309`): $\mathrm{FA\text{-}ROC}_{\mathrm{DP}} = \{(\epsilon, a) : (\epsilon, a) \text{ is
 achievable w.r.t. DP}\}$. -/
+@[nolint defsWithUnderscore]
 def faRocDP (μ : Measure Ω) (X : Ω → α) (Y : Ω → Bool) (Z : Ω → G) : Set (ℝ × ℝ) :=
   {p : ℝ × ℝ | IsAchievableDP μ X Y Z p.1 p.2}
 
@@ -452,6 +458,7 @@ theorem mem_faRocDP_iff {μ : Measure Ω} {X : Ω → α} {Y : Ω → Bool} {Z :
 /-- **Fairness–Accuracy Receiver Operating Characteristic w.r.t. Equalized Odds**
 (`main.tex:310`): $\mathrm{FA\text{-}ROC}_{\mathrm{EO}} = \{(\epsilon, a) : (\epsilon, a) \text{ is
 achievable w.r.t. EO}\}$. -/
+@[nolint defsWithUnderscore]
 def faRocEO (μ : Measure Ω) (X : Ω → α) (Y : Ω → Bool) (Z : Ω → G) : Set (ℝ × ℝ) :=
   {p : ℝ × ℝ | IsAchievableEO μ X Y Z p.1 p.2}
 
@@ -517,6 +524,7 @@ theorem convexHull_subset_faRocEO (μ : Measure Ω) [IsFiniteMeasure μ] (X : Ω
 
 /-- **Low-bias FA-ROC w.r.t. Demographic Parity (`main.tex:314`)**: all DP-achievable
 fairness–accuracy pairs `(ε, a)` with bias at most the unconstrained threshold `ζ` (`ε ≤ ζ`). -/
+@[nolint defsWithUnderscore]
 def lowBiasFaRocDP (μ : Measure Ω) (X : Ω → α) (Y : Ω → Bool) (Z : Ω → G)
     (ζ : ℝ) : Set (ℝ × ℝ) :=
   {p ∈ faRocDP μ X Y Z | p.1 ≤ ζ}
@@ -533,6 +541,7 @@ theorem mem_lowBiasFaRocDP_iff {μ : Measure Ω} {X : Ω → α} {Y : Ω → Boo
 
 /-- **Low-bias FA-ROC w.r.t. Equalized Odds (`main.tex:314`)**: all EO-achievable
 fairness–accuracy pairs `(ε, a)` with bias at most the unconstrained threshold `ζ` (`ε ≤ ζ`). -/
+@[nolint defsWithUnderscore]
 def lowBiasFaRocEO (μ : Measure Ω) (X : Ω → α) (Y : Ω → Bool) (Z : Ω → G)
     (ζ : ℝ) : Set (ℝ × ℝ) :=
   {p ∈ faRocEO μ X Y Z | p.1 ≤ ζ}
@@ -578,6 +587,7 @@ section FaRocFrontierAndAuc
 /-- Upper accuracy frontier
 $f_{\mathrm{ROC}}(\epsilon) = \sup \{a \in \mathbb{R} : (\epsilon, a) \in S\}$ of a
 fairness–accuracy tradeoff set `S : Set (ℝ × ℝ)` at bias level `ε : ℝ` (Figure 2(a)). -/
+@[nolint defsWithUnderscore]
 noncomputable def faRocFrontier (S : Set (ℝ × ℝ)) (ε : ℝ) : ℝ :=
   sSup {a : ℝ | (ε, a) ∈ S}
 
@@ -662,6 +672,7 @@ theorem faRocFrontier_eq_of_ge {S : Set (ℝ × ℝ)} {ζ a_unc ε : ℝ}
 /-- **Area under the Fairness–Accuracy ROC curve (`FA-AUC`, Figure 2(a))**: normalized area
 $\frac{1}{B} \int_0^B f_{\mathrm{ROC}}(\epsilon)\, d\epsilon$ over the bias range `[0, B]`
 (with `B = 1` in normalized binary-group plots). -/
+@[nolint defsWithUnderscore]
 noncomputable def faAuc (S : Set (ℝ × ℝ)) (B : ℝ) : ℝ :=
   (∫ ε in (0 : ℝ)..B, faRocFrontier S ε) / B
 
@@ -672,6 +683,7 @@ theorem faAuc_def (S : Set (ℝ × ℝ)) (B : ℝ) :
 /-- **Low-bias FA-AUC (`main.tex:314`, Figure 2(a))**: normalized area
 $\frac{1}{\zeta} \int_0^\zeta f_{\mathrm{ROC}}(\epsilon)\, d\epsilon$ over the low-bias region
 `[0, ζ]`, equal to $\mathrm{Area}(A) / \mathrm{Area}(A + C)$ in Figure 2(a). -/
+@[nolint defsWithUnderscore]
 noncomputable def lowBiasFaAuc (S : Set (ℝ × ℝ)) (ζ : ℝ) : ℝ :=
   (∫ ε in (0 : ℝ)..ζ, faRocFrontier S ε) / ζ
 
@@ -802,6 +814,7 @@ section BenchmarkWitness
 /-- Correlated joint distribution on `Ω = Bool × Bool` (feature `X = id`, label `Y = Prod.fst`,
 sensitive group `Z = Prod.snd`) with weights `5/16` on `(true, true)` and `(false, false)` and
 `3/16` on `(false, true)` and `(true, false)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def benchmarkJointMeasure : Measure (Bool × Bool) :=
   (5 / 16 : ℝ≥0∞) • Measure.dirac (true, true) +
     (3 / 16 : ℝ≥0∞) • Measure.dirac (false, true) +

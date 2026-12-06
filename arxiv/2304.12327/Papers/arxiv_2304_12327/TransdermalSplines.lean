@@ -42,8 +42,8 @@ application and `ParamBox` witness live in `TransdermalApplication.lean`.)
 
 ## Source correspondence
 
-* Asserian, Luczak, and Rosen (2023), Section 6 (`\label{sec:6}`, condition **C1**) and
-  Section 7 (`\label{sec:7}`, linear spline discretization on $(0, 1)$).
+* Asserian, Luczak, and Rosen (2023), Section 6 (condition **C1**) and
+  Section 7 (linear spline discretization on $(0, 1)$).
 
 ## Formalization Notes
 

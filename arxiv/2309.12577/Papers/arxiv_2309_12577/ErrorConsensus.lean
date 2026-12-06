@@ -34,8 +34,8 @@ and Euclidean norm bounds from `Optimal-Consensus0922.tex` (`arXiv:2309.12577v1`
   `Papers.arxiv_2309_12577.distributedErrorAgentTraj`,
   `Papers.arxiv_2309_12577.distributedErrorObsTraj`.
 - `Papers.arxiv_2309_12577.errorObsTilde`, `Papers.arxiv_2309_12577.stackErrorObsTilde`,
-  `Papers.arxiv_2309_12577.tildeA_ec`, `Papers.arxiv_2309_12577.omega_e`,
-  `Papers.arxiv_2309_12577.barA_ec`, `Papers.arxiv_2309_12577.augErrorVec`.
+  `Papers.arxiv_2309_12577.tildeAEc`, `Papers.arxiv_2309_12577.omegaE`,
+  `Papers.arxiv_2309_12577.barAEc`, `Papers.arxiv_2309_12577.augErrorVec`.
 - `Papers.arxiv_2309_12577.theorem1_errorObserver_tendsto`,
   `Papers.arxiv_2309_12577.achievesConsensus_of_preconnected_of_edge_tendsto`,
   `Papers.arxiv_2309_12577.theorem1_errorConsensus`,
@@ -51,25 +51,22 @@ and Euclidean norm bounds from `Optimal-Consensus0922.tex` (`arXiv:2309.12577v1`
 
 ## Source correspondence
 
-- `Optimal-Consensus0922.tex` Section 2.1 `\eqref{general-controller}` (L643–647).
-- `Optimal-Consensus0922.tex` Section 3.1 `\eqref{error-controller}`, `\eqref{observer-2}`,
-  Theorem 1 (`\label{main-result-2}`, L750–895, `\eqref{A_ec}`,
-  `\eqref{observer-error-vector-error-form}`, `\eqref{gloabl-error-closed-loop-system}`,
-  `\eqref{observer-error-systems-gloabl}`, `\eqref{closed-loop-error-system-1}`), and LMI
-  `\eqref{Lmi}`–`\eqref{choose-gamma}` (L897–918).
-- `Optimal-Consensus0922.tex` Section 3.2 `\eqref{norm-estimator-error}` (L1155–1200) and Theorem 2
+- `Optimal-Consensus0922.tex` Section 2.1 Eq. (4) (L643–647).
+- `Optimal-Consensus0922.tex` Section 3.1 Eq. (13), Eq. (14), Theorem 1 (L750–895, Eq. (15),
+  Eq. (16), Eq. (18), Eq. (19), Eq. (21)), and LMIs (22)–(23) (L897–918).
+- `Optimal-Consensus0922.tex` Section 3.2 Eq. (30) (L1155–1200) and Theorem 2
   geometric bound (L1058–1067).
 
 ## Formalization Notes
 
-- In Theorem 1 (`\label{main-result-2}`, L817, L888), under `Q ⪰ 0` alone, existence of `P_e ≻ 0`
-  solving the error DARE does not force Schur stability of `\tilde{A} + \bar{B} K_e` unless `P_e`
-  is stabilizing (e.g. unique positive definite DARE solution as in Lemma 1, or under `Q.PosDef`).
-- In `\eqref{Lmi}`–`\eqref{choose-gamma}` (L901–917), `L901` writes `ρ > 0` without `ρ < 1`;
-  feasibility of `\eqref{Lmi}` certifies Schur stability of `\tilde{A}_{ec}` when `ρ < 1`.
-- Equation `\eqref{norm-estimator-error}` (L1161–1169) bounds the one-step Euclidean norm by
-  `\rho(\bar{A}_{ec})`; because `\bar{A}_{ec}` has off-diagonal block `\Omega_e`, the sharp one-step
-  factor is `‖toEuclideanCLM barA_ec‖`, while `\rho(\bar{A}_{ec}) < 1` yields multi-step decay.
+- In Theorem 1 (L817, L888), under `Q ⪰ 0` alone, existence of `P_e ≻ 0` solving the error DARE
+  does not force Schur stability of `\tilde{A} + \bar{B} K_e` unless `P_e` is stabilizing (e.g.,
+  unique positive definite DARE solution as in Lemma 1, or under `Q.PosDef`).
+- In LMIs (22)–(23) (L901–917), `L901` writes `ρ > 0` without `ρ < 1`; feasibility of LMI (22)
+  certifies Schur stability of `\tilde{A}_{ec}` when `ρ < 1`.
+- Eq. (30) (L1161–1169) bounds the one-step Euclidean norm by `\rho(\bar{A}_{ec})`; because
+  `\bar{A}_{ec}` has off-diagonal block `\Omega_e`, the sharp one-step factor is
+  `‖toEuclideanCLM barAEc‖`, while `\rho(\bar{A}_{ec}) < 1` yields multi-step decay.
 -/
 
 public section
@@ -85,6 +82,7 @@ section ObserverGainLMI
 variable {d : Type*}
 
 /-- Symmetric block matrix `fromBlocks (-(ρ • 1)) Mᵀ M (-1)` encoding `Mᵀ M ⪯ ρ I` as an LMI. -/
+@[nolint defsWithUnderscore]
 def observerGainLMI [DecidableEq d] (M : Matrix d d ℝ) (ρ : ℝ) : Matrix (d ⊕ d) (d ⊕ d) ℝ :=
   Matrix.fromBlocks (-(ρ • (1 : Matrix d d ℝ))) Mᵀ M (-(1 : Matrix d d ℝ))
 lemma observerGainLMI_def [DecidableEq d] (M : Matrix d d ℝ) (ρ : ℝ) : observerGainLMI M ρ =
@@ -181,6 +179,7 @@ section ControlLaw
 variable {G : Digraph V} [Fintype V] [DecidableRel G.Adj] [Fintype n]
   (Ke : Matrix (Σ i : V, m i) (ErrorEdge G × n) ℝ) (eHat : V → ErrorEdge G × n → ℝ)
 /-- Distributed relative-error feedback control `u_i*(k) = K_{ei} \hat{e}_i(k)` for agent `i`. -/
+@[nolint defsWithUnderscore]
 def distributedErrorControl (i : V) : m i → ℝ := errFeedbackBlock Ke i *ᵥ eHat i
 lemma distributedErrorControl_def (i : V) :
     distributedErrorControl Ke eHat i = errFeedbackBlock Ke i *ᵥ eHat i := Eq.symm rfl
@@ -196,12 +195,12 @@ end ControlLaw
 theorem barB_agent_add_sum_erase_mulVec [Fintype V] [DecidableEq V] (G : Digraph V)
     [DecidableRel G.Adj] [Fintype n] [∀ i, Fintype (m i)] (B : ∀ i : V, Matrix n (m i) ℝ)
     (Ke : Matrix (Σ i : V, m i) (ErrorEdge G × n) ℝ) (eHat : V → ErrorEdge G × n → ℝ) (i : V) :
-    barB_agent G B i *ᵥ distributedErrorControl Ke eHat i +
-        (∑ j ∈ Finset.univ.erase i, (barB_agent G B j * errFeedbackBlock Ke j) *ᵥ eHat i) =
+    barBAgent G B i *ᵥ distributedErrorControl Ke eHat i +
+        (∑ j ∈ Finset.univ.erase i, (barBAgent G B j * errFeedbackBlock Ke j) *ᵥ eHat i) =
       (barB G B * Ke) *ᵥ eHat i := by
   rw [distributedErrorControl_def, Matrix.mulVec_mulVec,
     Finset.add_sum_erase Finset.univ
-      (fun j ↦ (barB_agent G B j * errFeedbackBlock Ke j) *ᵥ eHat i) (Finset.mem_univ i),
+      (fun j ↦ (barBAgent G B j * errFeedbackBlock Ke j) *ᵥ eHat i) (Finset.mem_univ i),
     barB_mul_eq_sum]; ext r
   simp only [Finset.sum_apply, Matrix.mulVec, dotProduct, Matrix.sum_apply, Finset.sum_mul]
   exact Finset.sum_comm
@@ -217,16 +216,17 @@ section OmegaCoupling
 variable [DecidableEq V] (G : Digraph V) [∀ i, Fintype (m i)] (B : ∀ i : V, Matrix n (m i) ℝ)
   (Ke : Matrix (Σ i : V, m i) (ErrorEdge G × n) ℝ)
 /-- Row-block coupling matrix `\Omega_e = [-\bar{B}_1 K_{e1} ⋯ -\bar{B}_N K_{eN}]`. -/
-def omega_e : Matrix (ErrorEdge G × n) (V × (ErrorEdge G × n)) ℝ :=
-  Matrix.of fun r c ↦ -(barB_agent G B c.1 * errFeedbackBlock Ke c.1) r c.2
-lemma omega_e_def : omega_e G B Ke =
-    Matrix.of fun r c ↦ -(barB_agent G B c.1 * errFeedbackBlock Ke c.1) r c.2 := Eq.symm rfl
+@[nolint defsWithUnderscore]
+def omegaE : Matrix (ErrorEdge G × n) (V × (ErrorEdge G × n)) ℝ :=
+  Matrix.of fun r c ↦ -(barBAgent G B c.1 * errFeedbackBlock Ke c.1) r c.2
+lemma omega_e_def : omegaE G B Ke =
+    Matrix.of fun r c ↦ -(barBAgent G B c.1 * errFeedbackBlock Ke c.1) r c.2 := Eq.symm rfl
 @[simp] lemma omega_e_apply (r : ErrorEdge G × n) (j : V) (c : ErrorEdge G × n) :
-    omega_e G B Ke r (j, c) = -(barB_agent G B j * errFeedbackBlock Ke j) r c := Eq.symm rfl
-/-- Action of `omega_e` on a stacked vector decomposes into `- ∑ j, (\bar{B}_j K_{ej}) v_j`. -/
+    omegaE G B Ke r (j, c) = -(barBAgent G B j * errFeedbackBlock Ke j) r c := Eq.symm rfl
+/-- Action of `omegaE` on a stacked vector decomposes into `- ∑ j, (\bar{B}_j K_{ej}) v_j`. -/
 theorem omega_e_mulVec [Fintype V] [DecidableRel G.Adj] [Fintype n]
-    (v : V × (ErrorEdge G × n) → ℝ) : omega_e G B Ke *ᵥ v =
-      ∑ j : V, -((barB_agent G B j * errFeedbackBlock Ke j) *ᵥ fun c ↦ v (j, c)) := by
+    (v : V × (ErrorEdge G × n) → ℝ) : omegaE G B Ke *ᵥ v =
+      ∑ j : V, -((barBAgent G B j * errFeedbackBlock Ke j) *ᵥ fun c ↦ v (j, c)) := by
   ext r; simp [Matrix.mulVec, dotProduct, Fintype.sum_prod_type]
 end OmegaCoupling
 end DistributedControlAndCoupling
@@ -241,29 +241,31 @@ variable {V n : Type*} {m p : V → Type*} [Fintype V] [DecidableEq V] (G : Digr
 /-- Global observer-error transition matrix `\tilde{A}_{ec}` with diagonal blocks
 `\Theta_i = \tilde{A} + \bar{B} K_e - \bar{B}_i K_{ei} - \Upsilon_i H_i` and off-diagonal blocks
 `-\bar{B}_j K_{ej}`. -/
-def tildeA_ec : Matrix (V × (ErrorEdge G × n)) (V × (ErrorEdge G × n)) ℝ :=
+@[nolint defsWithUnderscore]
+def tildeAEc : Matrix (V × (ErrorEdge G × n)) (V × (ErrorEdge G × n)) ℝ :=
   Matrix.of fun r c ↦ (if r.1 = c.1 then
-      tildeA_err G A + barB G B * Ke - barB_agent G B r.1 * errFeedbackBlock Ke r.1 -
+      tildeAErr G A + barB G B * Ke - barBAgent G B r.1 * errFeedbackBlock Ke r.1 -
         Upsilon r.1 * H r.1
-    else -(barB_agent G B c.1 * errFeedbackBlock Ke c.1)) r.2 c.2
-lemma tildeA_ec_def : tildeA_ec G A B Ke H Upsilon = Matrix.of fun r c ↦ (if r.1 = c.1 then
-      tildeA_err G A + barB G B * Ke - barB_agent G B r.1 * errFeedbackBlock Ke r.1 -
+    else -(barBAgent G B c.1 * errFeedbackBlock Ke c.1)) r.2 c.2
+lemma tildeA_ec_def : tildeAEc G A B Ke H Upsilon = Matrix.of fun r c ↦ (if r.1 = c.1 then
+      tildeAErr G A + barB G B * Ke - barBAgent G B r.1 * errFeedbackBlock Ke r.1 -
         Upsilon r.1 * H r.1
-    else -(barB_agent G B c.1 * errFeedbackBlock Ke c.1)) r.2 c.2 := Eq.symm rfl
+    else -(barBAgent G B c.1 * errFeedbackBlock Ke c.1)) r.2 c.2 := Eq.symm rfl
 @[simp] lemma tildeA_ec_apply (i j : V) (r c : ErrorEdge G × n) :
-    tildeA_ec G A B Ke H Upsilon (i, r) (j, c) = (if i = j then
-        tildeA_err G A + barB G B * Ke - barB_agent G B i * errFeedbackBlock Ke i -
+    tildeAEc G A B Ke H Upsilon (i, r) (j, c) = (if i = j then
+        tildeAErr G A + barB G B * Ke - barBAgent G B i * errFeedbackBlock Ke i -
           Upsilon i * H i
-      else -(barB_agent G B j * errFeedbackBlock Ke j)) r c := Eq.symm rfl
+      else -(barBAgent G B j * errFeedbackBlock Ke j)) r c := Eq.symm rfl
 
 /-- Block upper-triangular closed-loop transition matrix `\bar{A}_{ec}` for `(e(k), \tilde{e}(k))`.
 -/
-def barA_ec : Matrix ((ErrorEdge G × n) ⊕ (V × (ErrorEdge G × n)))
+@[nolint defsWithUnderscore]
+def barAEc : Matrix ((ErrorEdge G × n) ⊕ (V × (ErrorEdge G × n)))
     ((ErrorEdge G × n) ⊕ (V × (ErrorEdge G × n))) ℝ :=
-  Matrix.fromBlocks (tildeA_err G A + barB G B * Ke) (omega_e G B Ke)
-    0 (tildeA_ec G A B Ke H Upsilon)
-lemma barA_ec_def : barA_ec G A B Ke H Upsilon = Matrix.fromBlocks
-    (tildeA_err G A + barB G B * Ke) (omega_e G B Ke) 0 (tildeA_ec G A B Ke H Upsilon) :=
+  Matrix.fromBlocks (tildeAErr G A + barB G B * Ke) (omegaE G B Ke)
+    0 (tildeAEc G A B Ke H Upsilon)
+lemma barA_ec_def : barAEc G A B Ke H Upsilon = Matrix.fromBlocks
+    (tildeAErr G A + barB G B * Ke) (omegaE G B Ke) 0 (tildeAEc G A B Ke H Upsilon) :=
   Eq.symm rfl
 end ErrorMatrices
 
@@ -280,18 +282,21 @@ variable {V n : Type*} {m p : V → Type*} [Fintype V] [DecidableEq V] (G : Digr
 
 /-- Coupled discrete-time recursion `(x(k), \hat{e}(k))` driven by `u_i*(k) = K_{ei} \hat{e}_i(k)`
 and the distributed global-error observer with measurement matrices `H_i` and gains `Upsilon_i`. -/
+@[nolint defsWithUnderscore]
 def distributedErrorSys : ℕ → (V → n → ℝ) × (V → ErrorEdge G × n → ℝ)
   | 0 => (x₀, eHat₀)
   | k + 1 =>
     let s := distributedErrorSys k; let u := distributedErrorControl Ke s.2
     (fun i ↦ A *ᵥ s.1 i + B i *ᵥ u i,
-     fun i ↦ tildeA_err G A *ᵥ s.2 i + barB_agent G B i *ᵥ u i +
-       (∑ j ∈ Finset.univ.erase i, (barB_agent G B j * errFeedbackBlock Ke j) *ᵥ s.2 i) +
+     fun i ↦ tildeAErr G A *ᵥ s.2 i + barBAgent G B i *ᵥ u i +
+       (∑ j ∈ Finset.univ.erase i, (barBAgent G B j * errFeedbackBlock Ke j) *ᵥ s.2 i) +
        Upsilon i *ᵥ (H i *ᵥ errorVector G s.1 - H i *ᵥ s.2 i))
 /-- Agent state trajectory projection `x(k)` of the coupled distributed error-observer system. -/
+@[nolint defsWithUnderscore]
 def distributedErrorAgentTraj (k : ℕ) : V → n → ℝ :=
   (distributedErrorSys G A B Ke H Upsilon x₀ eHat₀ k).1
 /-- Per-agent observer estimate trajectory projection `\hat{e}(k)`. -/
+@[nolint defsWithUnderscore]
 def distributedErrorObsTraj (k : ℕ) : V → ErrorEdge G × n → ℝ :=
   (distributedErrorSys G A B Ke H Upsilon x₀ eHat₀ k).2
 lemma distributedErrorAgentTraj_def (k : ℕ) : distributedErrorAgentTraj G A B Ke H Upsilon x₀
@@ -319,10 +324,10 @@ theorem distributedErrorAgentTraj_eq_agentTrajectory (k : ℕ) :
     distributedErrorObsTraj G A B Ke H Upsilon x₀ eHat₀ 0 = eHat₀ := Eq.symm rfl
 @[simp] lemma distributedErrorObsTraj_succ (k : ℕ) (i : V) :
     distributedErrorObsTraj G A B Ke H Upsilon x₀ eHat₀ (k + 1) i =
-      tildeA_err G A *ᵥ distributedErrorObsTraj G A B Ke H Upsilon x₀ eHat₀ k i +
-        barB_agent G B i *ᵥ distributedErrorControl Ke
+      tildeAErr G A *ᵥ distributedErrorObsTraj G A B Ke H Upsilon x₀ eHat₀ k i +
+        barBAgent G B i *ᵥ distributedErrorControl Ke
           (distributedErrorObsTraj G A B Ke H Upsilon x₀ eHat₀ k) i +
-        (∑ j ∈ Finset.univ.erase i, (barB_agent G B j * errFeedbackBlock Ke j) *ᵥ
+        (∑ j ∈ Finset.univ.erase i, (barBAgent G B j * errFeedbackBlock Ke j) *ᵥ
           distributedErrorObsTraj G A B Ke H Upsilon x₀ eHat₀ k i) +
         Upsilon i *ᵥ (H i *ᵥ errorVector G
           (distributedErrorAgentTraj G A B Ke H Upsilon x₀ eHat₀ k) -
@@ -332,15 +337,16 @@ theorem distributedErrorAgentTraj_eq_agentTrajectory (k : ℕ) :
 `\hat{e}_i(k+1) = (\tilde{A} + \bar{B} K_e)\hat{e}_i(k) + \Upsilon_i H_i \tilde{e}_i(k)`. -/
 theorem distributedErrorObsTraj_succ_simplified (k : ℕ) (i : V) :
     distributedErrorObsTraj G A B Ke H Upsilon x₀ eHat₀ (k + 1) i =
-      (tildeA_err G A + barB G B * Ke) *ᵥ
+      (tildeAErr G A + barB G B * Ke) *ᵥ
           distributedErrorObsTraj G A B Ke H Upsilon x₀ eHat₀ k i +
         Upsilon i *ᵥ (H i *ᵥ
           (errorVector G (distributedErrorAgentTraj G A B Ke H Upsilon x₀ eHat₀ k) -
             distributedErrorObsTraj G A B Ke H Upsilon x₀ eHat₀ k i)) := by
-  rw [distributedErrorObsTraj_succ, add_assoc (tildeA_err G A *ᵥ _),
+  rw [distributedErrorObsTraj_succ, add_assoc (tildeAErr G A *ᵥ _),
     barB_agent_add_sum_erase_mulVec, ← Matrix.add_mulVec, ← Matrix.mulVec_sub]
 
 /-- Per-agent observer estimation error `\tilde{e}_i(k) = e(k) - \hat{e}_i(k)`. -/
+@[nolint defsWithUnderscore]
 def errorObsTilde (k : ℕ) (i : V) : ErrorEdge G × n → ℝ :=
   errorVector G (distributedErrorAgentTraj G A B Ke H Upsilon x₀ eHat₀ k) -
     distributedErrorObsTraj G A B Ke H Upsilon x₀ eHat₀ k i
@@ -351,6 +357,7 @@ lemma errorObsTilde_def (k : ℕ) (i : V) : errorObsTilde G A B Ke H Upsilon x�
     errorObsTilde G A B Ke H Upsilon x₀ eHat₀ 0 i = errorVector G x₀ - eHat₀ i := Eq.symm rfl
 
 /-- Stacked global observer error vector `\tilde{e}(k)` indexed by `V × (ErrorEdge G × n)`. -/
+@[nolint defsWithUnderscore]
 def stackErrorObsTilde (k : ℕ) : V × (ErrorEdge G × n) → ℝ :=
   fun q ↦ errorObsTilde G A B Ke H Upsilon x₀ eHat₀ k q.1 q.2
 lemma stackErrorObsTilde_def (k : ℕ) : stackErrorObsTilde G A B Ke H Upsilon x₀ eHat₀ k =
@@ -360,6 +367,7 @@ lemma stackErrorObsTilde_def (k : ℕ) : stackErrorObsTilde G A B Ke H Upsilon x
       errorObsTilde G A B Ke H Upsilon x₀ eHat₀ k i r := Eq.symm rfl
 
 /-- Augmented error state `Sum.elim (e(k)) (\tilde{e}(k))`. -/
+@[nolint defsWithUnderscore]
 def augErrorVec (k : ℕ) : (ErrorEdge G × n) ⊕ (V × (ErrorEdge G × n)) → ℝ :=
   Sum.elim (errorVector G (distributedErrorAgentTraj G A B Ke H Upsilon x₀ eHat₀ k))
     (stackErrorObsTilde G A B Ke H Upsilon x₀ eHat₀ k)
@@ -377,23 +385,23 @@ lemma augErrorVec_def (k : ℕ) : augErrorVec G A B Ke H Upsilon x₀ eHat₀ k 
 `e(k+1) = (\tilde{A}_{\mathrm{err}} + \bar{B} K_e) e(k) + \Omega_e \tilde{e}(k)`. -/
 theorem errorVector_distributed_succ (k : ℕ) :
     errorVector G (distributedErrorAgentTraj G A B Ke H Upsilon x₀ eHat₀ (k + 1)) =
-      (tildeA_err G A + barB G B * Ke) *ᵥ
+      (tildeAErr G A + barB G B * Ke) *ᵥ
           errorVector G (distributedErrorAgentTraj G A B Ke H Upsilon x₀ eHat₀ k) +
-        omega_e G B Ke *ᵥ stackErrorObsTilde G A B Ke H Upsilon x₀ eHat₀ k := by
+        omegaE G B Ke *ᵥ stackErrorObsTilde G A B Ke H Upsilon x₀ eHat₀ k := by
   let x := distributedErrorAgentTraj G A B Ke H Upsilon x₀ eHat₀
   let eHat := distributedErrorObsTraj G A B Ke H Upsilon x₀ eHat₀
   let u : ℕ → ∀ i : V, m i → ℝ := fun j ↦ distributedErrorControl Ke (eHat j)
   have hx1 := distributedErrorAgentTraj_eq_agentTrajectory G A B Ke H Upsilon x₀ eHat₀ (k + 1)
   have hx0 := distributedErrorAgentTraj_eq_agentTrajectory G A B Ke H Upsilon x₀ eHat₀ k
   have hstep : errorVector G (x (k + 1)) =
-      tildeA_err G A *ᵥ errorVector G (x k) + barB G B *ᵥ stackInput (u k) := by
+      tildeAErr G A *ᵥ errorVector G (x k) + barB G B *ᵥ stackInput (u k) := by
     rw [show x (k + 1) = _ from hx1, errorVector_agentTrajectory_eq_controlTrajectory,
       Matrix.controlTrajectory_succ, ← errorVector_agentTrajectory_eq_controlTrajectory, ← hx0]
   rw [show distributedErrorAgentTraj G A B Ke H Upsilon x₀ eHat₀ = x from rfl, hstep,
     barB_mulVec_stackInput, omega_e_mulVec, Matrix.add_mulVec, add_assoc]; congr 1
-  have hterm : ∀ j : V, barB_agent G B j *ᵥ u k j =
-      (barB_agent G B j * errFeedbackBlock Ke j) *ᵥ errorVector G (x k) +
-        -((barB_agent G B j * errFeedbackBlock Ke j) *ᵥ
+  have hterm : ∀ j : V, barBAgent G B j *ᵥ u k j =
+      (barBAgent G B j * errFeedbackBlock Ke j) *ᵥ errorVector G (x k) +
+        -((barBAgent G B j * errFeedbackBlock Ke j) *ᵥ
           errorObsTilde G A B Ke H Upsilon x₀ eHat₀ k j) := fun j ↦ by
     have heHat : eHat k j = errorVector G (x k) - errorObsTilde G A B Ke H Upsilon x₀ eHat₀ k j :=
       by simp [eHat, x, errorObsTilde_def]
@@ -406,21 +414,21 @@ theorem errorVector_distributed_succ (k : ℕ) :
 /-- Autonomous linear evolution `\tilde{e}(k+1) = \tilde{A}_{ec} \tilde{e}(k)` of `\tilde{e}`. -/
 theorem stackErrorObsTilde_succ (k : ℕ) :
     stackErrorObsTilde G A B Ke H Upsilon x₀ eHat₀ (k + 1) =
-      tildeA_ec G A B Ke H Upsilon *ᵥ stackErrorObsTilde G A B Ke H Upsilon x₀ eHat₀ k := by
+      tildeAEc G A B Ke H Upsilon *ᵥ stackErrorObsTilde G A B Ke H Upsilon x₀ eHat₀ k := by
   ext ⟨i, r⟩; rw [stackErrorObsTilde_apply, errorObsTilde_def, errorVector_distributed_succ,
     distributedErrorObsTraj_succ_simplified]
   have hsub := (errorObsTilde_def G A B Ke H Upsilon x₀ eHat₀ k i).symm
-  have hblock : ∀ (j : V) (c : ErrorEdge G × n), tildeA_ec G A B Ke H Upsilon (i, r) (j, c) =
-      (if i = j then (tildeA_err G A + barB G B * Ke - Upsilon i * H i) r c else 0) -
-        (barB_agent G B j * errFeedbackBlock Ke j) r c := fun j c ↦ by
+  have hblock : ∀ (j : V) (c : ErrorEdge G × n), tildeAEc G A B Ke H Upsilon (i, r) (j, c) =
+      (if i = j then (tildeAErr G A + barB G B * Ke - Upsilon i * H i) r c else 0) -
+        (barBAgent G B j * errFeedbackBlock Ke j) r c := fun j c ↦ by
     rw [tildeA_ec_apply]; split_ifs with hij
     · subst hij; simp only [Matrix.sub_apply]; ring
     · simp
-  have hrhs : (tildeA_ec G A B Ke H Upsilon *ᵥ
+  have hrhs : (tildeAEc G A B Ke H Upsilon *ᵥ
       stackErrorObsTilde G A B Ke H Upsilon x₀ eHat₀ k) (i, r) =
-      ((tildeA_err G A + barB G B * Ke - Upsilon i * H i) *ᵥ
+      ((tildeAErr G A + barB G B * Ke - Upsilon i * H i) *ᵥ
           errorObsTilde G A B Ke H Upsilon x₀ eHat₀ k i) r +
-        (omega_e G B Ke *ᵥ stackErrorObsTilde G A B Ke H Upsilon x₀ eHat₀ k) r := by
+        (omegaE G B Ke *ᵥ stackErrorObsTilde G A B Ke H Upsilon x₀ eHat₀ k) r := by
     simp only [Matrix.mulVec, dotProduct, Fintype.sum_prod_type, hblock, omega_e_apply,
       stackErrorObsTilde_apply, sub_mul, neg_mul, Finset.sum_sub_distrib, Finset.sum_neg_distrib]
     rw [sub_eq_add_neg]; congr 1; rw [Finset.sum_eq_single i]
@@ -433,7 +441,7 @@ theorem stackErrorObsTilde_succ (k : ℕ) :
 /-- One-step augmented evolution `augErrorVec (k + 1) = \bar{A}_{ec} *ᵥ augErrorVec k`. -/
 theorem augErrorVec_succ (k : ℕ) :
     augErrorVec G A B Ke H Upsilon x₀ eHat₀ (k + 1) =
-      barA_ec G A B Ke H Upsilon *ᵥ augErrorVec G A B Ke H Upsilon x₀ eHat₀ k := by
+      barAEc G A B Ke H Upsilon *ᵥ augErrorVec G A B Ke H Upsilon x₀ eHat₀ k := by
   rw [augErrorVec_def, augErrorVec_def, barA_ec_def, Matrix.fromBlocks_mulVec,
     Sum.elim_comp_inl, Sum.elim_comp_inr, Matrix.zero_mulVec, zero_add,
     errorVector_distributed_succ, stackErrorObsTilde_succ]
@@ -469,15 +477,15 @@ variable {V n : Type*} {m p : V → Type*} [Fintype V] [DecidableEq V] (G : Digr
 /-- `\bar{A}_{ec}` is Schur stable iff both `\tilde{A}_{\mathrm{err}} + \bar{B} K_e` and
 `\tilde{A}_{ec}` are Schur stable. -/
 theorem isSchurStable_barA_ec_iff :
-    (barA_ec G A B Ke H Upsilon).IsSchurStable ↔
-      (tildeA_err G A + barB G B * Ke).IsSchurStable ∧
-        (tildeA_ec G A B Ke H Upsilon).IsSchurStable := by
+    (barAEc G A B Ke H Upsilon).IsSchurStable ↔
+      (tildeAErr G A + barB G B * Ke).IsSchurStable ∧
+        (tildeAEc G A B Ke H Upsilon).IsSchurStable := by
   rw [barA_ec_def]; exact Matrix.isSchurStable_fromBlocks_zero₂₁ _ _ _
 
 /-- Matrix-power formula `\tilde{e}(k) = (\tilde{A}_{ec} ^ k) \tilde{e}(0)`. -/
 theorem stackErrorObsTilde_eq_pow (x₀ : V → n → ℝ) (eHat₀ : V → ErrorEdge G × n → ℝ) (k : ℕ) :
     stackErrorObsTilde G A B Ke H Upsilon x₀ eHat₀ k =
-      (tildeA_ec G A B Ke H Upsilon ^ k) *ᵥ stackErrorObsTilde G A B Ke H Upsilon x₀ eHat₀ 0 := by
+      (tildeAEc G A B Ke H Upsilon ^ k) *ᵥ stackErrorObsTilde G A B Ke H Upsilon x₀ eHat₀ 0 := by
   induction k with
   | zero => simp
   | succ k ih => rw [stackErrorObsTilde_succ, ih, Matrix.mulVec_mulVec, ← pow_succ']
@@ -485,19 +493,19 @@ theorem stackErrorObsTilde_eq_pow (x₀ : V → n → ℝ) (eHat₀ : V → Erro
 /-- Matrix-power formula `augErrorVec k = (\bar{A}_{ec} ^ k) *ᵥ augErrorVec 0`. -/
 theorem augErrorVec_eq_pow (x₀ : V → n → ℝ) (eHat₀ : V → ErrorEdge G × n → ℝ) (k : ℕ) :
     augErrorVec G A B Ke H Upsilon x₀ eHat₀ k =
-      (barA_ec G A B Ke H Upsilon ^ k) *ᵥ augErrorVec G A B Ke H Upsilon x₀ eHat₀ 0 := by
+      (barAEc G A B Ke H Upsilon ^ k) *ᵥ augErrorVec G A B Ke H Upsilon x₀ eHat₀ 0 := by
   induction k with
   | zero => simp
   | succ k ih => rw [augErrorVec_succ, ih, Matrix.mulVec_mulVec, ← pow_succ']
 
 /-- Sharp one-step Euclidean `ℓ²` operator-norm bound:
-`‖augErrorVec (k + 1)‖₂ ≤ ‖toEuclideanCLM barA_ec‖ * ‖augErrorVec k‖₂`. -/
+`‖augErrorVec (k + 1)‖₂ ≤ ‖toEuclideanCLM barAEc‖ * ‖augErrorVec k‖₂`. -/
 theorem norm_augErrorVec_succ_le (x₀ : V → n → ℝ) (eHat₀ : V → ErrorEdge G × n → ℝ) (k : ℕ) :
     ‖WithLp.toLp 2 (augErrorVec G A B Ke H Upsilon x₀ eHat₀ (k + 1))‖ ≤
-      ‖Matrix.toEuclideanCLM (𝕜 := ℝ) (barA_ec G A B Ke H Upsilon)‖ *
+      ‖Matrix.toEuclideanCLM (𝕜 := ℝ) (barAEc G A B Ke H Upsilon)‖ *
         ‖WithLp.toLp 2 (augErrorVec G A B Ke H Upsilon x₀ eHat₀ k)‖ := by
   rw [augErrorVec_succ, ← Matrix.toEuclideanCLM_toLp]
-  exact (Matrix.toEuclideanCLM (𝕜 := ℝ) (barA_ec G A B Ke H Upsilon)).le_opNorm _
+  exact (Matrix.toEuclideanCLM (𝕜 := ℝ) (barAEc G A B Ke H Upsilon)).le_opNorm _
 end PowersAndSeparation
 
 section ErrorConsensusTheorems
@@ -510,7 +518,7 @@ variable {V n : Type*} {m p : V → Type*} [Fintype V] [DecidableEq V] (G : Digr
 
 /-- If `\tilde{A}_{ec}` is Schur stable, every agent's distributed observer estimate `\hat{e}_i(k)`
 converges to `e(k)` both coordinatewise and in Euclidean `ℓ²` norm. -/
-theorem theorem1_errorObserver_tendsto (hAec : (tildeA_ec G A B Ke H Upsilon).IsSchurStable)
+theorem theorem1_errorObserver_tendsto (hAec : (tildeAEc G A B Ke H Upsilon).IsSchurStable)
     (x₀ : V → n → ℝ) (eHat₀ : V → ErrorEdge G × n → ℝ) (i : V) :
     Tendsto (fun k ↦ distributedErrorObsTraj G A B Ke H Upsilon x₀ eHat₀ k i -
         errorVector G (distributedErrorAgentTraj G A B Ke H Upsilon x₀ eHat₀ k)) atTop (𝓝 0) ∧
@@ -532,7 +540,7 @@ theorem theorem1_errorObserver_tendsto (hAec : (tildeA_ec G A B Ke H Upsilon).Is
   exact tendsto_zero_iff_norm_tendsto_zero.mp hlp
 
 /-- Uniform geometric Euclidean `ℓ²` decay of `augErrorVec` when `\bar{A}_{ec}` is Schur stable. -/
-theorem exists_augError_geometric_bound (hbar : (barA_ec G A B Ke H Upsilon).IsSchurStable) :
+theorem exists_augError_geometric_bound (hbar : (barAEc G A B Ke H Upsilon).IsSchurStable) :
     ∃ a > 0, ∃ γ ∈ Set.Ioo (0 : ℝ) 1,
       ∀ (x₀ : V → n → ℝ) (eHat₀ : V → ErrorEdge G × n → ℝ) (k : ℕ),
         ‖WithLp.toLp 2 (augErrorVec G A B Ke H Upsilon x₀ eHat₀ k)‖ ≤
@@ -549,17 +557,17 @@ variable [DecidableEq (Σ i, m i)] {Q : Matrix n n ℝ} {R : ∀ i : V, Matrix (
 `\tilde{A}_{ec}`: `\bar{A}_{ec}` is Schur stable, `e(k) → 0`, and consensus holds whenever
 `G.toSimpleGraphInclusive` is preconnected (in particular when `G.IsStronglyConnected`). -/
 theorem theorem1_errorConsensus
-    (hDARE : Matrix.IsStabilizingDARE (tildeA_err G A) (barB G B) (tildeQ_err G Q) (R_diag R) Pe)
+    (hDARE : Matrix.IsStabilizingDARE (tildeAErr G A) (barB G B) (tildeQErr G Q) (rDiag R) Pe)
     (hKe : Ke = centralizedErrorGain G A B R Pe)
-    (hAec : (tildeA_ec G A B Ke H Upsilon).IsSchurStable) :
-    (barA_ec G A B Ke H Upsilon).IsSchurStable ∧
+    (hAec : (tildeAEc G A B Ke H Upsilon).IsSchurStable) :
+    (barAEc G A B Ke H Upsilon).IsSchurStable ∧
       (∀ x₀ eHat₀, Tendsto (fun k ↦ errorVector G
         (distributedErrorAgentTraj G A B Ke H Upsilon x₀ eHat₀ k)) atTop (𝓝 0)) ∧
       (G.toSimpleGraphInclusive.Preconnected → ∀ x₀ eHat₀,
         AchievesConsensus (distributedErrorAgentTraj G A B Ke H Upsilon x₀ eHat₀)) ∧
       (G.IsStronglyConnected → ∀ x₀ eHat₀,
         AchievesConsensus (distributedErrorAgentTraj G A B Ke H Upsilon x₀ eHat₀)) := by
-  have hcl : (tildeA_err G A + barB G B * Ke).IsSchurStable := by
+  have hcl : (tildeAErr G A + barB G B * Ke).IsSchurStable := by
     rw [hKe, centralizedErrorGain_def, add_mul_dareFeedbackGain]
     exact (Matrix.isStabilizingDARE_iff.mp hDARE).2.2
   have hbar := (isSchurStable_barA_ec_iff G A B Ke H Upsilon).mpr ⟨hcl, hAec⟩
@@ -581,12 +589,12 @@ positive definite solution of the error DARE (`Q ⪰ 0`, `R_i ≻ 0`), and `\til
 stable. -/
 theorem theorem1_errorConsensus_unique_posDef
     (hG : G.IsStronglyConnected) (hQ : Q.PosSemidef) (hR : ∀ i, (R i).PosDef) (hPe : Pe.PosDef)
-    (hdare : Matrix.riccatiStep (tildeA_err G A) (barB G B) (tildeQ_err G Q) (R_diag R) Pe = Pe)
+    (hdare : Matrix.riccatiStep (tildeAErr G A) (barB G B) (tildeQErr G Q) (rDiag R) Pe = Pe)
     (huniq : ∀ P' : Matrix (ErrorEdge G × n) (ErrorEdge G × n) ℝ, P'.PosDef →
-      Matrix.riccatiStep (tildeA_err G A) (barB G B) (tildeQ_err G Q) (R_diag R) P' = P' → P' = Pe)
+      Matrix.riccatiStep (tildeAErr G A) (barB G B) (tildeQErr G Q) (rDiag R) P' = P' → P' = Pe)
     (hKe : Ke = centralizedErrorGain G A B R Pe)
-    (hAec : (tildeA_ec G A B Ke H Upsilon).IsSchurStable) :
-    (barA_ec G A B Ke H Upsilon).IsSchurStable ∧
+    (hAec : (tildeAEc G A B Ke H Upsilon).IsSchurStable) :
+    (barAEc G A B Ke H Upsilon).IsSchurStable ∧
       (∀ x₀ eHat₀,
         (∀ i : V, Tendsto (fun k ↦ distributedErrorObsTraj G A B Ke H Upsilon x₀ eHat₀ k i -
             errorVector G (distributedErrorAgentTraj G A B Ke H Upsilon x₀ eHat₀ k)) atTop (𝓝 0)) ∧
@@ -604,11 +612,11 @@ automatically stabilizing without a separate uniqueness hypothesis, yielding obs
 and consensus when `\tilde{A}_{ec}` is Schur stable and `G` is strongly connected. -/
 theorem theorem1_errorConsensus_posDef_Q
     (hG : G.IsStronglyConnected) (hQ : Q.PosDef) (hR : ∀ i, (R i).PosDef) (hPe : Pe.PosDef)
-    (hdare : Matrix.riccatiStep (tildeA_err G A) (barB G B) (tildeQ_err G Q) (R_diag R) Pe = Pe)
+    (hdare : Matrix.riccatiStep (tildeAErr G A) (barB G B) (tildeQErr G Q) (rDiag R) Pe = Pe)
     (hKe : Ke = centralizedErrorGain G A B R Pe)
-    (hAec : (tildeA_ec G A B Ke H Upsilon).IsSchurStable) :
-    Matrix.IsStabilizingDARE (tildeA_err G A) (barB G B) (tildeQ_err G Q) (R_diag R) Pe ∧
-      (barA_ec G A B Ke H Upsilon).IsSchurStable ∧
+    (hAec : (tildeAEc G A B Ke H Upsilon).IsSchurStable) :
+    Matrix.IsStabilizingDARE (tildeAErr G A) (barB G B) (tildeQErr G Q) (rDiag R) Pe ∧
+      (barAEc G A B Ke H Upsilon).IsSchurStable ∧
       (∀ x₀ eHat₀,
         (∀ i : V, Tendsto (fun k ↦ distributedErrorObsTraj G A B Ke H Upsilon x₀ eHat₀ k i -
             errorVector G (distributedErrorAgentTraj G A B Ke H Upsilon x₀ eHat₀ k)) atTop (𝓝 0)) ∧
@@ -622,12 +630,12 @@ theorem theorem1_errorConsensus_posDef_Q
     herr x₀ eHat₀, hcons hG x₀ eHat₀⟩⟩
 
 /-- Distributed relative-error consensus certified via the observer gain LMI
-`(-observerGainLMI (tildeA_ec G A B Ke H Upsilon) ρ).PosSemidef` with `ρ < 1`. -/
+`(-observerGainLMI (tildeAEc G A B Ke H Upsilon) ρ).PosSemidef` with `ρ < 1`. -/
 theorem theorem1_errorConsensus_of_observerGainLMI {ρ : ℝ}
-    (hDARE : Matrix.IsStabilizingDARE (tildeA_err G A) (barB G B) (tildeQ_err G Q) (R_diag R) Pe)
+    (hDARE : Matrix.IsStabilizingDARE (tildeAErr G A) (barB G B) (tildeQErr G Q) (rDiag R) Pe)
     (hKe : Ke = centralizedErrorGain G A B R Pe) (hρ : ρ < 1)
-    (hlmi : (-observerGainLMI (tildeA_ec G A B Ke H Upsilon) ρ).PosSemidef) :
-    (barA_ec G A B Ke H Upsilon).IsSchurStable ∧
+    (hlmi : (-observerGainLMI (tildeAEc G A B Ke H Upsilon) ρ).PosSemidef) :
+    (barAEc G A B Ke H Upsilon).IsSchurStable ∧
       (G.IsStronglyConnected → ∀ x₀ eHat₀,
         AchievesConsensus (distributedErrorAgentTraj G A B Ke H Upsilon x₀ eHat₀)) := by
   obtain ⟨hbar, -, -, hcons⟩ :=
@@ -647,12 +655,12 @@ variable {V n : Type*} {m : V → Type*} [Fintype V] [DecidableEq V] (G : Digrap
 /-- Specialization of distributed relative-error consensus to `neighborErrorMeas G`. -/
 theorem theorem1_errorConsensus_neighborErrorMeas
     (hG : G.IsStronglyConnected) (hQ : Q.PosSemidef) (hR : ∀ i, (R i).PosDef) (hPe : Pe.PosDef)
-    (hdare : Matrix.riccatiStep (tildeA_err G A) (barB G B) (tildeQ_err G Q) (R_diag R) Pe = Pe)
+    (hdare : Matrix.riccatiStep (tildeAErr G A) (barB G B) (tildeQErr G Q) (rDiag R) Pe = Pe)
     (huniq : ∀ P' : Matrix (ErrorEdge G × n) (ErrorEdge G × n) ℝ, P'.PosDef →
-      Matrix.riccatiStep (tildeA_err G A) (barB G B) (tildeQ_err G Q) (R_diag R) P' = P' → P' = Pe)
+      Matrix.riccatiStep (tildeAErr G A) (barB G B) (tildeQErr G Q) (rDiag R) P' = P' → P' = Pe)
     (hKe : Ke = centralizedErrorGain G A B R Pe)
-    (hAec : (tildeA_ec G A B Ke (neighborErrorMeas G) Upsilon).IsSchurStable) :
-    (barA_ec G A B Ke (neighborErrorMeas G) Upsilon).IsSchurStable ∧
+    (hAec : (tildeAEc G A B Ke (neighborErrorMeas G) Upsilon).IsSchurStable) :
+    (barAEc G A B Ke (neighborErrorMeas G) Upsilon).IsSchurStable ∧
       ∀ x₀ eHat₀, AchievesConsensus
         (distributedErrorAgentTraj G A B Ke (neighborErrorMeas G) Upsilon x₀ eHat₀) := by
   obtain ⟨hbar, htraj⟩ := theorem1_errorConsensus_unique_posDef G hG hQ hR hPe hdare huniq hKe hAec
@@ -665,6 +673,7 @@ section ComparisonAndRates
 variable {V n m₀ : Type*} {m p : V → Type*}
 
 /-- Classical weighted neighbor-difference consensus `u_i(k) = F ∑_j W_{ij} (x_j(k) - x_i(k))`. -/
+@[nolint defsWithUnderscore]
 def traditionalConsensusControl [Fintype V] [Fintype n]
     (W : Matrix V V ℝ) (F : Matrix m₀ n ℝ) (x : V → n → ℝ) (i : V) : m₀ → ℝ :=
   F *ᵥ ∑ j : V, W i j • (x j - x i)
@@ -725,9 +734,9 @@ theorem spectralRadius_barA_ec [Fintype V] [DecidableEq V] (G : Digraph V)
     (Ke : Matrix (Σ i : V, m i) (ErrorEdge G × n) ℝ)
     (H : ∀ i : V, Matrix (p i) (ErrorEdge G × n) ℝ)
     (Upsilon : ∀ i : V, Matrix (ErrorEdge G × n) (p i) ℝ) :
-    spectralRadius ℂ ((barA_ec G A B Ke H Upsilon).map Complex.ofRealHom) =
-      max (spectralRadius ℂ ((tildeA_err G A + barB G B * Ke).map Complex.ofRealHom))
-        (spectralRadius ℂ ((tildeA_ec G A B Ke H Upsilon).map Complex.ofRealHom)) := by
+    spectralRadius ℂ ((barAEc G A B Ke H Upsilon).map Complex.ofRealHom) =
+      max (spectralRadius ℂ ((tildeAErr G A + barB G B * Ke).map Complex.ofRealHom))
+        (spectralRadius ℂ ((tildeAEc G A B Ke H Upsilon).map Complex.ofRealHom)) := by
   rw [barA_ec_def]; exact spectralRadius_fromBlocks_zero₂₁ _ _ _
 end ComparisonAndRates
 

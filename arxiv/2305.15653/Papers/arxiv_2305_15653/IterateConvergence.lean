@@ -1,15 +1,5 @@
 module
 
-/- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Hui Ouyang, "Alternating Subgradient
-   Methods for Convex-Concave Saddle-Point Problems", arXiv:2305.15653,
-   https://arxiv.org/abs/2305.15653. Original paper copyright (c) 2023 the author(s), licensed
-   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-   statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
--/
-
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Hui Ouyang,
@@ -23,8 +13,8 @@ endorsement by the original author is implied. See README.md.
 -/
 
 public import Papers.arxiv_2305_15653.AlternatingSubgradient
-public import Papers.arxiv_2305_15653.Preliminaries
 
+import Papers.arxiv_2305_15653.Preliminaries
 import Mathlib.Analysis.Normed.Group.Bounded
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Topology.Algebra.InfiniteSum.Order
@@ -72,7 +62,7 @@ Anchored to `ccspp_subgradient.tex` (`arXiv:2305.15653v1`):
 None in the sections covered by this module.
 -/
 
-@[expose] public section
+public section
 
 open Set BigOperators Filter Optimization
 open scoped InnerProductSpace Topology
@@ -100,7 +90,7 @@ theorem asm_inner_sub_saddlePoint_nonneg {X : Set H₁} {Y : Set H₂} {f : H₁
       WithLp.toLp 2 (g k, h k)⟫_ℝ :=
   inner_saddleSubdiffOn_sub_saddlePoint_nonneg hxStar hyStar hsp
     (htraj.mem_left hX_closed hX_conv k) (htraj.mem_right hY_closed hY_conv k)
-    (htraj.2.2.1 k) (htraj.2.2.2.1 k)
+    ((isAsmTraj_iff.mp htraj).2.2.1 k) ((isAsmTraj_iff.mp htraj).2.2.2.1 k)
 
 /-! ### 2. Lemma 3.4: Boundedness of the sequence `((x_k, y_k))_{k ∈ ℕ}` -/
 
@@ -118,14 +108,14 @@ theorem asm_iterate_step_dist_sq_le {X : Set H₁} {Y : Set H₂} {f : H₁ → 
         (t k) ^ 2 * ‖WithLp.toLp 2 (g k, h k)‖ ^ 2 := by
   have hx_proj : ‖x (k + 1) - xStar‖ ^ 2 ≤ ‖x k - t k • g k - xStar‖ ^ 2 := by
     have hnorm : ‖x (k + 1) - xStar‖ ≤ ‖x k - t k • g k - xStar‖ := by
-      rw [htraj.2.2.2.2.1 k]
+      rw [(isAsmTraj_iff.mp htraj).2.2.2.2.1 k]
       conv_lhs => rw [← metricProj_eq_self hxStar]
       simpa [dist_eq_norm] using
         (lipschitzWith_one_metricProj X).dist_le_mul (x k - t k • g k) xStar
     exact pow_le_pow_left₀ (norm_nonneg _) hnorm 2
   have hy_proj : ‖y (k + 1) - yStar‖ ^ 2 ≤ ‖y k - t k • h k - yStar‖ ^ 2 := by
     have hnorm : ‖y (k + 1) - yStar‖ ≤ ‖y k - t k • h k - yStar‖ := by
-      rw [htraj.2.2.2.2.2 k]
+      rw [(isAsmTraj_iff.mp htraj).2.2.2.2.2 k]
       conv_lhs => rw [← metricProj_eq_self hyStar]
       simpa [dist_eq_norm] using
         (lipschitzWith_one_metricProj Y).dist_le_mul (y k - t k • h k) yStar
@@ -601,6 +591,7 @@ theorem exists_nontrivial_asm_convergence_witness :
   have hY_closed : IsClosed Y := isClosed_Icc
   have hY_conv : Convex ℝ Y := convex_Icc _ _
   have htraj : IsAsmTraj X Y f t x g y h := by
+    rw [isAsmTraj_iff]
     refine ⟨by norm_num [X, x, seq], by norm_num [Y, y, seq], ?_, ?_, fun _ ↦ rfl, fun _ ↦ rfl⟩
     · intro k
       have hxk : x k ∈ X := by

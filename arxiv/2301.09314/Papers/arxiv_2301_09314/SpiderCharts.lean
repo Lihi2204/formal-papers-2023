@@ -143,8 +143,7 @@ theorem orientSign_def {A B C : Plane} {a₁ b₁ a₂ b₂ a₃ b₃ : ℝ}
     orientSign c =
       signBool (crossSignBool (EuclideanGeometry.planarCross (c.X - A) (c.P - A))) *
       signBool (crossSignBool (EuclideanGeometry.planarCross (c.X - B) (c.Q - B))) *
-      signBool (crossSignBool (EuclideanGeometry.planarCross (c.X - C) (c.R - C))) := by
-  rfl
+      signBool (crossSignBool (EuclideanGeometry.planarCross (c.X - C) (c.R - C))) := by rfl
 
 theorem orientSign_rotateConfig {A B C : Plane} {a₁ b₁ a₂ b₂ a₃ b₃ : ℝ}
     (c : SpiderConfiguration A B C a₁ b₁ a₂ b₂ a₃ b₃) :
@@ -169,7 +168,7 @@ section RotateChart
 theorem rotateConfig_cube {A B C : Plane} {a₁ b₁ a₂ b₂ a₃ b₃ : ℝ}
     (c : SpiderConfiguration A B C a₁ b₁ a₂ b₂ a₃ b₃) :
     rotateConfig (rotateConfig (rotateConfig c)) = c := by
-  ext <;> simp
+  cases c; ext <;> simp
 
 /-- Cyclic $C_3$ leg-rotation pull-back of a chart on `SpiderConfiguration`. -/
 def rotateChart {A B C : Plane} {a₁ b₁ a₂ b₂ a₃ b₃ : ℝ}
@@ -213,8 +212,7 @@ theorem rotateChart_target {A B C : Plane} {a₁ b₁ a₂ b₂ a₃ b₃ : ℝ}
 theorem rotateChart_apply {A B C : Plane} {a₁ b₁ a₂ b₂ a₃ b₃ : ℝ}
     (e : OpenPartialHomeomorph (SpiderConfiguration B C A a₂ b₂ a₃ b₃ a₁ b₁) Plane)
     (c : SpiderConfiguration A B C a₁ b₁ a₂ b₂ a₃ b₃) :
-    rotateChart e c = e (rotateConfig c) := by
-  rfl
+    rotateChart e c = e (rotateConfig c) := by rfl
 
 @[simp]
 theorem rotateChart_symm_apply {A B C : Plane} {a₁ b₁ a₂ b₂ a₃ b₃ : ℝ}
@@ -500,8 +498,7 @@ theorem interiorChart_apply (A B C : Plane) {a₁ b₁ a₂ b₂ a₃ b₃ : ℝ
     [Nonempty (SpiderConfiguration A B C a₁ b₁ a₂ b₂ a₃ b₃)]
     (c : SpiderConfiguration A B C a₁ b₁ a₂ b₂ a₃ b₃) :
     interiorChart A B C ha₁ hb₁ ha₂ hb₂ ha₃ hb₃ s₁ s₂ s₃ c =
-      orientReflect (xor s₁ (xor s₂ s₃)) c.X := by
-  rfl
+      orientReflect (xor s₁ (xor s₂ s₃)) c.X := by rfl
 
 theorem interiorChart_symm_toProd (A B C : Plane) {a₁ b₁ a₂ b₂ a₃ b₃ : ℝ}
     (ha₁ : 0 ≤ a₁) (hb₁ : 0 ≤ b₁) (ha₂ : 0 ≤ a₂) (hb₂ : 0 ≤ b₂)
@@ -1043,8 +1040,7 @@ theorem foldLeg1Chart_apply (A B C : Plane) {a₁ b₁ a₂ b₂ a₃ b₃ : ℝ
     foldLeg1Chart A B C ha₁ hb₁ ha₂ hb₂ ha₃ hb₃ u₁ hu₁ ε₁ s₂ s₃ c =
       orientReflect (!(xor s₂ s₃))
         (⟪c.P - A, EuclideanGeometry.rot90 u₁⟫ • planeBasisVec0 +
-          ⟪c.X - c.P, EuclideanGeometry.rot90 (signBool ε₁ • u₁)⟫ • planeBasisVec1) := by
-  rfl
+          ⟪c.X - c.P, EuclideanGeometry.rot90 (signBool ε₁ • u₁)⟫ • planeBasisVec1) := by rfl
 
 theorem foldLeg1Chart_symm_toProd (A B C : Plane) {a₁ b₁ a₂ b₂ a₃ b₃ : ℝ}
     (ha₁ : 0 < a₁) (hb₁ : 0 < b₁) (ha₂ : 0 ≤ a₂) (hb₂ : 0 ≤ b₂)

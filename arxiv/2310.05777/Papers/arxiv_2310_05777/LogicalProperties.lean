@@ -86,12 +86,11 @@ Explicit countermodels, invalidities, and the Proposition 10 analysis and repair
 ## Source correspondence
 
 - `Unknown_Truths_and_Unknowable_Truths.tex`
-  (`\label{sec.logicalproperties}`, lines 269–534):
+  (Section 3, *Logical properties*, lines 269–534):
   - Table of Similarities (lines 278–300), Propositions 4–7 (lines 320–392), Remark 8
     (lines 400–403), and conjunction splitting for $\bullet_i$ (line 430).
-  - Section 3.2 Interactions: Proposition 12 first part (`\label{prop.unknowabletounknown}`,
-    lines 456–461), Proposition 13 (`\label{prop.unknowntruthsareunknowable}`, lines 479–487),
-    consequence on line 491, Propositions 15–17 (`\label{prop.validityisknowable}`, lines 507–530).
+  - Section 3.2 Interactions: Proposition 12 first part (lines 456–461), Proposition 13
+    (lines 479–487), consequence on line 491, Propositions 15–17 (lines 507–530).
 
 ## Formalization Notes
 
@@ -99,7 +98,7 @@ None in the validities proved in this module; see `README.md#formalization-notes
 `Papers.arxiv_2310_05777.Countermodels` for Proposition 10.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2310_05777
 

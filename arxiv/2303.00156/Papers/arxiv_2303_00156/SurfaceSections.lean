@@ -89,8 +89,22 @@ theorem sliceCoord_eq_of_subset {s : SurfacePieceSection 𝒱} {c : ℝ × ℝ}
     (hc : s.surface ⊆ affineSlice s.frame c) : s.sliceCoord = c :=
   (mem_affineSlice_iff s.frame c _).mp (hc s.isRect.nonempty.some_mem)
 
-theorem measurableSet (s : SurfacePieceSection 𝒱) : MeasurableSet s.surface :=
-  s.isRect.measurableSet
+theorem exists_measurable_ae_eq (s : SurfacePieceSection 𝒱) :
+    ∃ S₀ : Set Spacetime, S₀ ⊆ s.surface ∧ MeasurableSet S₀ ∧
+      ∀ (F : SpacelikeFrame) (c : ℝ × ℝ),
+        planeMeasure F c (s.surface \ S₀) = 0 ∧
+        (s.surface : Set Spacetime) =ᵐ[planeMeasure F c] S₀ :=
+  s.isRect.exists_measurable_ae_eq
+
+theorem measurableSet (s : SurfacePieceSection 𝒱) {μ : MeasureTheory.Measure Spacetime}
+    (hμ : ∀ (x v : Spacetime),
+      μ ((fun t ↦ x + t) '' (Submodule.span ℝ {v} : Set Spacetime)) = 0) :
+    MeasureTheory.NullMeasurableSet s.surface μ :=
+  s.isRect.measurableSet hμ
+
+theorem nullMeasurableSet (s : SurfacePieceSection 𝒱) (F : SpacelikeFrame) (c : ℝ × ℝ) :
+    MeasureTheory.NullMeasurableSet s.surface (planeMeasure F c) :=
+  s.isRect.nullMeasurableSet F c
 
 /-- Zero-extended field $\tilde{f}(p) = f(p)$ for $p \in S$, $0$ otherwise (`main.tex:286`). -/
 def extField (s : SurfacePieceSection 𝒱) :
@@ -103,12 +117,12 @@ theorem extField_def (s : SurfacePieceSection 𝒱) :
 @[simp]
 theorem extField_of_mem (s : SurfacePieceSection 𝒱) {x : Spacetime} (hx : x ∈ s.surface) :
     s.extField x = s.field x := by
-  rw [extField_def, Set.indicator_of_mem hx]
+  rw [extField_def s, Set.indicator_of_mem hx]
 
 @[simp]
 theorem extField_of_notMem (s : SurfacePieceSection 𝒱) {x : Spacetime} (hx : x ∉ s.surface) :
     s.extField x = 0 := by
-  rw [extField_def, Set.indicator_of_notMem hx]
+  rw [extField_def s, Set.indicator_of_notMem hx]
 
 /-- Zero section over a given space-like rectangular piece `(F, S)`. -/
 def zero (F : SpacelikeFrame) (S : Set Spacetime) (hS : IsSpacelikeRectSet F S) :
@@ -144,7 +158,7 @@ def constRect (F : SpacelikeFrame) (Λ : LorentzGroup4)
   surface := rectParam Λ a₀ a b₂ b₃ '' unitSquare
   isRect := by
     rw [isSpacelikeRectSet_def]
-    refine ⟨Λ, a₀, a, b₂, b₃, unitSquare, ha0, ha1, hb₂, hb₃, measurableSet_unitSquare,
+    refine ⟨Λ, a₀, a, b₂, b₃, unitSquare, ha0, ha1, hb₂, hb₃,
       openUnitSquare_subset_unitSquare, Set.Subset.rfl, h₀, h₁, ?_⟩
     rw [Set.image_image]
     simp only [rectParam_apply]
@@ -321,7 +335,7 @@ theorem ofPiece_n (s : SurfacePieceSection 𝒱) : (ofPiece s).surface.n = 1 := 
 @[simp]
 theorem ofPiece_piece (s : SurfacePieceSection 𝒱) (u : Fin 1) :
     (ofPiece s).piece u = s :=
-  SurfacePieceSection.ext rfl rfl rfl
+  SurfacePieceSection.ext rfl rfl (rfl : ((ofPiece s).piece u).field = s.field)
 
 /-- Zero multi-piece section over a `SpacelikeSurface`. -/
 @[expose] def zero (S : SpacelikeSurface) : SurfaceSection 𝒱 where

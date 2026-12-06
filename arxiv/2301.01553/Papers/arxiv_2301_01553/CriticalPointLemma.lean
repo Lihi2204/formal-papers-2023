@@ -22,7 +22,7 @@ import TauCeti.Analysis.Convex.SchauderFixedPoint
 /-!
 # Critical Point and Topologically Critical Point Lemma (Lemma 2.3)
 
-This module formalizes Lemma 2.3 (`\label{thm:critical}`) of Shunsuke Ichiki,
+This module formalizes Lemma 2.3 of Shunsuke Ichiki,
 *"Non-density of $C^0$-stable mappings on non-compact manifolds"* (`arXiv:2301.01553v1`),
 together with Euclidean Hessian matrix and bilinear-form positivity helpers used in the
 construction of the open neighborhood $\mathscr{U}$ in Section 3.
@@ -42,7 +42,7 @@ construction of the open neighborhood $\mathscr{U}$ in Section 3.
 ## Source correspondence
 
 - `main.tex`:
-  - `\label{thm:critical}` (Lemma 2.3): `Papers.«arxiv-2301.01553».lemma_2_3`.
+  - Lemma 2.3 (`main.tex:281-294`): `Papers.«arxiv-2301.01553».lemma_2_3`.
 -/
 
 public section
@@ -457,7 +457,7 @@ theorem isTopologicallyCriticalPoint_of_fderiv_eq_zero_of_hessianMatrix_posDef {
       ((hessianMatrix_posDef_iff hgp_c2).mp hpos)
   exact Manifold.isTopologicallyCriticalPoint_of_eventually_le_euclidean idx hmin
 
-/-- **Lemma 2.3 (`\label{thm:critical}`).** Let $f = (f_1, \dots, f_p) : B^n(0, r) \to \mathbb{R}^p$
+/-- **Lemma 2.3.** Let $f = (f_1, \dots, f_p) : B^n(0, r) \to \mathbb{R}^p$
 ($p \ge 1$, $r > 0$) satisfy $f_p(x) = \frac{1}{2}\sum_{i=1}^n x_i^2 + a$ on $B^n(0, r)$. If
 $g = (g_1, \dots, g_p) : B^n(0, r) \to \mathbb{R}^p$ is smooth and satisfies
 $$\sqrt{\sum_{i=1}^n \left(\frac{\partial f_p}{\partial x_i}(x) -

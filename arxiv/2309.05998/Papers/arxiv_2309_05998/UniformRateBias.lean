@@ -12,19 +12,20 @@ module
 -/
 
 public import Papers.arxiv_2309_05998.UniformAncestral
+public import TauCeti.Probability.Distributions.Exponential.Basic
 
 import PaperLib.Probability.BranchingProcess.BellmanHarrisMarkov
+import Papers.arxiv_2309_05998.ConditionedMarker
 import TauCeti.Probability.Independence.InfinitePi
 
 /-!
 # Marginal Mixture, Rate Bias, and Specializations of Uniform Ancestral Sampling
 
 Formalization of Corollary 2.2, the ancestral reproductive rate bias
-(`\eqref{ratebias}`), the exponential specialization (`\mu = \mathrm{Exp}(r)`), and the
+(Equation (2.2)), the exponential specialization (`\mu = \mathrm{Exp}(r)`), and the
 discrete-time Galton–Watson specialization (`\mu = \delta_1`) in Section 2
-(`\label{sec:mainresults}`,
-`II.tex:170-196`) of Jan Lukas Igelbrink and Jasper Ischebeck, *Ancestral reproductive bias in
-continuous-time branching trees under various sampling schemes* (`arXiv:2309.05998`,
+(`II.tex:170-196`) of Jan Lukas Igelbrink and Jasper Ischebeck, *Ancestral reproductive bias in
+continuous-time branching trees under various sampling schemes* (`arXiv:2309.05998v2`,
 `II.tex`).
 
 ## Main declarations
@@ -37,7 +38,12 @@ continuous-time branching trees under various sampling schemes* (`arXiv:2309.059
 - `Papers.arxiv_2309_05998.bhRateBias`, `Papers.arxiv_2309_05998.bhRateBias_nonneg`,
   `Papers.arxiv_2309_05998.bhRateBias_le_one`,
   `Papers.arxiv_2309_05998.bhRateBias_eq_integral_cond_bhUnifMaxMarker`: rate bias
-  (`\eqref{ratebias}`).
+  (Equation (2.2)).
+- `Papers.arxiv_2309_05998.bhPGF_nnrealExpMeasure_zero_lt_one`,
+  `Papers.arxiv_2309_05998.measure_bhUnif_lineage_nnrealExpMeasure`,
+  `Papers.arxiv_2309_05998.cond_bhUnif_lineage_marginal_nnrealExpMeasure`,
+  `Papers.arxiv_2309_05998.bhRateBias_mul_exp_rate_eq_integral_cond`: exponential-lifetime
+  specializations (`μ = nnrealExpMeasure r`, `II.tex:176-184`).
 - `Papers.arxiv_2309_05998.ae_length_bhUnifPicked_dirac_one`,
   `Papers.arxiv_2309_05998.measure_bhUnif_dirac_one_natCast`,
   `Papers.arxiv_2309_05998.measure_bhUnif_dirac_one_natCast_of_pos`,
@@ -46,18 +52,18 @@ continuous-time branching trees under various sampling schemes* (`arXiv:2309.059
 
 ## Source correspondence
 
-- `II.tex`: Section 2 (`\label{coro}`, `\eqref{ratebias}`,
+- `II.tex`: Section 2 (Corollary 2.2, Equation (2.2),
   `II.tex:170-196`).
 
 ## Formalization Notes
 
-- `II.tex:183` writes `F_T'(s) / (1 - F_t(0))` for `F_T'(s) / (1 - F_T(0))` (`\eqref{ratebias}`);
+- `II.tex:183` writes `F_T'(s) / (1 - F_t(0))` for `F_T'(s) / (1 - F_T(0))` (Equation (2.2));
   `Papers.arxiv_2309_05998.cond_bhUnifMaxMarker_pos` uses `1 - bhPGF ν μ T 0`.
 - `II.tex:191-195` omits `J = n` on the left-hand side; `(bhUnifPicked n ω).length = n` holds a.s.
   on `{0 < bhPopSize ω.1 n}` (`Papers.arxiv_2309_05998.ae_length_bhUnifPicked_dirac_one`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -357,7 +363,7 @@ theorem cond_bhUnifMaxMarker_pos (ν : Measure ℕ) (μ : Measure ℝ≥0)
   · dsimp only [g]
     rw [ite_eq_right hs, ite_eq_right hs, mul_zero]
 
-/-- Ancestral reproductive rate bias `B(t, T, ℓ)` (`\eqref{ratebias}` in `II.tex:180`):
+/-- Ancestral reproductive rate bias `B(t, T, ℓ)` (Equation (2.2) in `II.tex:180`):
 `(1 - bhPGF ν μ T 0)⁻¹ * ∫ s in Ioo 0 1, (bhPGF ν μ (T - t) s) ^ (ℓ - 1) * deriv (bhPGF ν μ T) s`.
 -/
 def bhRateBias (ν : Measure ℕ) (μ : Measure ℝ≥0) (t T : ℝ≥0) (ℓ : ℕ) : ℝ :=
@@ -367,7 +373,7 @@ def bhRateBias (ν : Measure ℕ) (μ : Measure ℝ≥0) (t T : ℝ≥0) (ℓ : 
 /-- Definitional unfolding of `Papers.arxiv_2309_05998.bhRateBias`. -/
 theorem bhRateBias_def (ν : Measure ℕ) (μ : Measure ℝ≥0) (t T : ℝ≥0) (ℓ : ℕ) :
     bhRateBias ν μ t T ℓ = (1 - bhPGF ν μ T 0)⁻¹ *
-      ∫ s in Ioo (0 : ℝ) 1, (bhPGF ν μ (T - t) s) ^ (ℓ - 1) * deriv (bhPGF ν μ T) s := rfl
+      ∫ s in Ioo (0 : ℝ) 1, (bhPGF ν μ (T - t) s) ^ (ℓ - 1) * deriv (bhPGF ν μ T) s := by rfl
 
 /-- Nonnegativity of `Papers.arxiv_2309_05998.bhRateBias`. -/
 theorem bhRateBias_nonneg (ν : Measure ℕ) (μ : Measure ℝ≥0) [IsProbabilityMeasure ν]
@@ -622,6 +628,290 @@ theorem exists_bhUnif_witness :
     hmeas_ev ▸ ENNReal.ofReal_pos.mpr (by norm_num), hmeas_ev, by rw [hbias]; norm_num, hbias⟩
 
 end CorollariesAndRateBias
+
+/-! ### 4. Exponential-lifetime specialization (`μ = nnrealExpMeasure r`) -/
+
+section ExponentialSpecialization
+
+/-- Under exponential lifetimes `μ = nnrealExpMeasure r` (`r > 0`), extinction at time `T` has
+probability strictly less than `1` for every offspring probability law `ν`
+(`bhPGF ν (nnrealExpMeasure r) T 0 ≤ 1 - Real.exp (-r * T) < 1`). -/
+theorem bhPGF_nnrealExpMeasure_zero_lt_one (ν : Measure ℕ) [IsProbabilityMeasure ν]
+    {r : ℝ} (hr : 0 < r) (T : ℝ≥0) :
+    bhPGF ν (nnrealExpMeasure r) T 0 < 1 := by
+  have hprob := isProbabilityMeasure_nnrealExpMeasure hr
+  rw [bhPGF_zero_arg]
+  have hcompl : {ω : List ℕ → ℕ × ℝ≥0 | bhPopSize ω T = 0}ᶜ =
+      {ω : List ℕ → ℕ × ℝ≥0 | 0 < bhPopSize ω T} := by
+    ext ω; simp [pos_iff_ne_zero]
+  have hm0 : MeasurableSet {ω : List ℕ → ℕ × ℝ≥0 | bhPopSize ω T = 0} :=
+    (measurable_bhPopSize T) (measurableSet_singleton 0)
+  rw [← sub_pos, ← probReal_compl_eq_one_sub hm0, hcompl]
+  have hsub : {ω : List ℕ → ℕ × ℝ≥0 | T < (ω []).2} ⊆
+      {ω : List ℕ → ℕ × ℝ≥0 | 0 < bhPopSize ω T} := by
+    intro ω hT
+    have halive : bhAliveAtSet ω T = {[]} := bhAliveAtSet_of_lt_rootLifetime hT
+    have hcnt : bhPopCount ω T = 1 := by
+      rw [bhPopCount_def, halive, tsum_eq_single []]
+      · simp
+      · intro u hu; simp [hu]
+    change 0 < bhPopSize ω T
+    rw [bhPopSize_def, hcnt]
+    norm_num
+  have hroot : (bhTreeMeasure ν (nnrealExpMeasure r)).real
+      {ω : List ℕ → ℕ × ℝ≥0 | T < (ω []).2} = Real.exp (-r * (T : ℝ)) := by
+    rw [show {ω : List ℕ → ℕ × ℝ≥0 | T < (ω []).2} =
+        (fun ω : List ℕ → ℕ × ℝ≥0 ↦ ω []) ⁻¹' (Prod.snd ⁻¹' Ioi T) from rfl,
+      ← map_measureReal_apply (measurable_pi_apply []) (measurable_snd measurableSet_Ioi),
+      bhTreeMeasure_map_eval ν (nnrealExpMeasure r) [],
+      ← map_measureReal_apply measurable_snd measurableSet_Ioi,
+      Measure.map_snd_prod, measure_univ, one_smul, measureReal_Ioi_nnrealExpMeasure hr T]
+  refine lt_of_lt_of_le (Real.exp_pos _) (hroot ▸ measureReal_mono hsub)
+
+private lemma measurableSet_openSimplex_exp (T : ℝ≥0) (j : ℕ) {A : Set (Fin j → ℝ≥0)}
+    (hA : MeasurableSet A) :
+    MeasurableSet {t : Fin j → ℝ |
+      StrictMono t ∧ (∀ i : Fin j, 0 < t i ∧ t i < (T : ℝ)) ∧
+        (fun i : Fin j ↦ (t i).toNNReal) ∈ A} := by
+  have h1 : MeasurableSet {t : Fin j → ℝ | StrictMono t} := by
+    rw [show {t : Fin j → ℝ | StrictMono t} =
+        ⋂ (a : Fin j), ⋂ (b : Fin j), ⋂ (_ : a < b), {t : Fin j → ℝ | t a < t b} by
+      ext t; simp [StrictMono]]
+    exact MeasurableSet.iInter fun a ↦ MeasurableSet.iInter fun b ↦
+      MeasurableSet.iInter fun _ ↦ measurableSet_lt (measurable_pi_apply a) (measurable_pi_apply b)
+  have h2 : MeasurableSet {t : Fin j → ℝ | ∀ i : Fin j, 0 < t i ∧ t i < (T : ℝ)} := by
+    rw [show {t : Fin j → ℝ | ∀ i : Fin j, 0 < t i ∧ t i < (T : ℝ)} =
+        ⋂ i : Fin j, ({t : Fin j → ℝ | 0 < t i} ∩ {t : Fin j → ℝ | t i < (T : ℝ)}) by
+      ext t; simp]
+    exact MeasurableSet.iInter fun i ↦
+      (measurableSet_lt measurable_const (measurable_pi_apply i)).inter
+        (measurableSet_lt (measurable_pi_apply i) measurable_const)
+  exact h1.inter (h2.inter
+    ((measurable_pi_iff.mpr fun i ↦ measurable_real_toNNReal.comp (measurable_pi_apply i)) hA))
+
+private lemma setLIntegral_bhRenewalSlice_nnrealExpMeasure {r : ℝ} (hr : 0 < r) (T : ℝ≥0)
+    (j : ℕ) {A : Set (Fin j → ℝ≥0)} (hA : MeasurableSet A)
+    {f : (Fin j → ℝ≥0) → ℝ≥0∞} (hf : Measurable f) :
+    ∫⁻ ξ in bhRenewalSlice T j ∩ bhRenewalVec j ⁻¹' A, f (bhRenewalVec j ξ)
+        ∂(Measure.infinitePi fun _ : ℕ ↦ nnrealExpMeasure r) =
+      ENNReal.ofReal (r ^ j * Real.exp (-r * (T : ℝ))) *
+        ∫⁻ t in {t : Fin j → ℝ | StrictMono t ∧ (∀ i : Fin j, 0 < t i ∧ t i < (T : ℝ)) ∧
+            (fun i : Fin j ↦ (t i).toNNReal) ∈ A},
+          f (fun i : Fin j ↦ (t i).toNNReal) := by
+  let Pμ : Measure (ℕ → ℝ≥0) := Measure.infinitePi fun _ : ℕ ↦ nnrealExpMeasure r
+  let S : Set (Fin j → ℝ) := {t : Fin j → ℝ | StrictMono t ∧ ∀ i : Fin j, 0 < t i ∧ t i < (T : ℝ)}
+  let φ : (Fin j → ℝ) → (Fin j → ℝ≥0) := fun t i ↦ (t i).toNNReal
+  have hS : MeasurableSet S := by
+    simpa [S] using measurableSet_openSimplex_exp T j MeasurableSet.univ
+  have hφ : Measurable φ :=
+    measurable_pi_iff.mpr fun i ↦ measurable_real_toNNReal.comp (measurable_pi_apply i)
+  let M₁ : Measure (Fin j → ℝ≥0) := (Pμ.restrict (bhRenewalSlice T j)).map (bhRenewalVec j)
+  let M₂ : Measure (Fin j → ℝ≥0) :=
+    ENNReal.ofReal (r ^ j * Real.exp (-r * (T : ℝ))) • ((volume.restrict S).map φ)
+  have hM : M₁ = M₂ := by
+    ext C hC
+    rw [Measure.map_apply (measurable_bhRenewalVec j) hC,
+      Measure.restrict_apply ((measurable_bhRenewalVec j) hC), Set.inter_comm,
+      infinitePi_nnrealExpMeasure_bhRenewalSlice_inter hr T j hC]
+    simp only [M₂, smul_apply, smul_eq_mul, Measure.map_apply hφ hC,
+      Measure.restrict_apply (hφ hC)]
+    congr 2
+    ext t
+    simp only [S, φ, Set.mem_inter_iff, Set.mem_preimage, Set.mem_ofPred_eq]
+    tauto
+  have hl1 : ∫⁻ ξ in bhRenewalSlice T j ∩ bhRenewalVec j ⁻¹' A, f (bhRenewalVec j ξ) ∂Pμ =
+      ∫⁻ x, A.indicator f x ∂M₁ := by
+    rw [lintegral_map (hf.indicator hA) (measurable_bhRenewalVec j),
+      ← lintegral_indicator (measurableSet_bhRenewalSlice T j),
+      ← lintegral_indicator ((measurableSet_bhRenewalSlice T j).inter
+        ((measurable_bhRenewalVec j) hA))]
+    congr 1; ext ξ
+    by_cases h1 : ξ ∈ bhRenewalSlice T j <;> by_cases h2 : bhRenewalVec j ξ ∈ A <;>
+      simp [h1, h2]
+  have hl2 : ∫⁻ x, A.indicator f x ∂M₂ =
+      ENNReal.ofReal (r ^ j * Real.exp (-r * (T : ℝ))) *
+        ∫⁻ t in {t : Fin j → ℝ | StrictMono t ∧ (∀ i : Fin j, 0 < t i ∧ t i < (T : ℝ)) ∧
+            (fun i : Fin j ↦ (t i).toNNReal) ∈ A},
+          f (fun i : Fin j ↦ (t i).toNNReal) := by
+    rw [lintegral_smul_measure, lintegral_map (hf.indicator hA) hφ, smul_eq_mul,
+      ← lintegral_indicator hS,
+      ← lintegral_indicator (measurableSet_openSimplex_exp T j hA)]
+    congr 2; ext t
+    by_cases h1 : StrictMono t ∧ ∀ i : Fin j, 0 < t i ∧ t i < (T : ℝ) <;>
+      by_cases h2 : φ t ∈ A <;> simp [S, φ, h1, h2]
+  rw [hl1, hM, hl2]
+
+/-- Exponential-lifetime specialization of `Papers.arxiv_2309_05998.measure_bhUnif_lineage_eq`
+(`μ = nnrealExpMeasure r`, `r > 0`, `II.tex:176-177`) under an explicit nonexplosion hypothesis. -/
+theorem measure_bhUnif_lineage_nnrealExpMeasure_of_ae_finite (ν : Measure ℕ)
+    [IsProbabilityMeasure ν] {r : ℝ} (hr : 0 < r) (T : ℝ≥0)
+    (hfin : ∀ᵐ ω₁ ∂bhTreeMeasure ν (nnrealExpMeasure r), bhBornCount ω₁ T < ⊤) (j : ℕ)
+    {A : Set (Fin j → ℝ≥0)} (hA : MeasurableSet A) (ℓ : Fin j → ℕ)
+    {B : Set ℝ} (hB : MeasurableSet B) :
+    bhUnifMeasure ν (nnrealExpMeasure r) {ω | 0 < bhPopSize ω.1 T ∧
+        (bhUnifPicked T ω).length = j ∧
+        bhLineageTimesLen j ω.1 (bhUnifPicked T ω) ∈ A ∧
+        bhLineageOffspringLen j ω.1 (bhUnifPicked T ω) = ℓ ∧
+        bhUnifMaxMarker T ω ∈ B} =
+      ENNReal.ofReal (r ^ j * Real.exp (-r * (T : ℝ))) *
+        (∏ i : Fin j, (ℓ i : ℝ≥0∞) * ν {ℓ i}) *
+          ∫⁻ p in {t : Fin j → ℝ | StrictMono t ∧ (∀ i : Fin j, 0 < t i ∧ t i < (T : ℝ)) ∧
+              (fun i : Fin j ↦ (t i).toNNReal) ∈ A} ×ˢ (B ∩ Ioc (0 : ℝ) 1),
+            (∏ i : Fin j, ENNReal.ofReal ((bhPGF ν (nnrealExpMeasure r)
+              (T - (p.1 i).toNNReal) p.2) ^ (ℓ i - 1))) := by
+  have hprob := isProbabilityMeasure_nnrealExpMeasure hr
+  let S_A : Set (Fin j → ℝ) := {t : Fin j → ℝ | StrictMono t ∧
+    (∀ i : Fin j, 0 < t i ∧ t i < (T : ℝ)) ∧ (fun i : Fin j ↦ (t i).toNNReal) ∈ A}
+  have hS_A : MeasurableSet S_A := measurableSet_openSimplex_exp T j hA
+  have hm_f : ∀ s : ℝ, Measurable fun x : Fin j → ℝ≥0 ↦
+      ∏ i : Fin j, ENNReal.ofReal ((bhPGF ν (nnrealExpMeasure r) (T - x i) s) ^ (ℓ i - 1)) :=
+    fun s ↦ Finset.measurable_prod _ fun i _ ↦ (((measurable_bhPGF ν (nnrealExpMeasure r) s).comp
+      (measurable_const.sub (measurable_pi_apply i))).pow_const (ℓ i - 1)).ennreal_ofReal
+  have hm_pair : Measurable fun p : (Fin j → ℝ) × ℝ ↦
+      ∏ i : Fin j, ENNReal.ofReal ((bhPGF ν (nnrealExpMeasure r)
+        (T - (p.1 i).toNNReal) p.2) ^ (ℓ i - 1)) := by
+    refine Finset.measurable_prod _ fun i _ ↦ ?_
+    have hm_t : Measurable fun p : (Fin j → ℝ) × ℝ ↦ T - (p.1 i).toNNReal :=
+      measurable_const.sub (measurable_real_toNNReal.comp ((measurable_pi_apply i).comp
+        measurable_fst))
+    exact (((measurable_uncurry_bhPGF ν (nnrealExpMeasure r)).comp
+      (hm_t.prodMk measurable_snd)).pow_const (ℓ i - 1)).ennreal_ofReal
+  rw [measure_bhUnif_lineage_eq ν (nnrealExpMeasure r) T hfin j hA ℓ hB,
+    setLIntegral_prod_symm _ (measurable_prod_bhPGF_renewal ν (nnrealExpMeasure r) T j ℓ
+      ).aemeasurable.restrict]
+  have hcon_s : ∀ s ∈ B ∩ Ioc (0 : ℝ) 1,
+      (∫⁻ ξ in bhRenewalSlice T j ∩ bhRenewalVec j ⁻¹' A,
+        ∏ i : Fin j, ENNReal.ofReal ((bhPGF ν (nnrealExpMeasure r)
+          (T - bhRenewalVec j ξ i) s) ^ (ℓ i - 1))
+          ∂(Measure.infinitePi fun _ : ℕ ↦ nnrealExpMeasure r)) =
+      ENNReal.ofReal (r ^ j * Real.exp (-r * (T : ℝ))) *
+        ∫⁻ t in S_A, ∏ i : Fin j, ENNReal.ofReal ((bhPGF ν (nnrealExpMeasure r)
+          (T - (t i).toNNReal) s) ^ (ℓ i - 1)) := fun s _ ↦
+    setLIntegral_bhRenewalSlice_nnrealExpMeasure hr T j hA (hm_f s)
+  rw [setLIntegral_congr_fun (hB.inter measurableSet_Ioc) hcon_s]
+  have hm_outer : Measurable fun s : ℝ ↦ ∫⁻ t in S_A, ∏ i : Fin j,
+      ENNReal.ofReal ((bhPGF ν (nnrealExpMeasure r) (T - (t i).toNNReal) s) ^ (ℓ i - 1)) :=
+    Measurable.lintegral_prod_left' hm_pair
+  rw [lintegral_const_mul _ hm_outer,
+    ← setLIntegral_prod_symm _ hm_pair.aemeasurable.restrict, mul_left_comm, ← mul_assoc]
+  rfl
+
+/-- Exponential-lifetime specialization of `Papers.arxiv_2309_05998.measure_bhUnif_lineage_eq`
+(`μ = nnrealExpMeasure r`, `r > 0`, `II.tex:176-177`) for finite-mean offspring laws `ν`. -/
+theorem measure_bhUnif_lineage_nnrealExpMeasure (ν : Measure ℕ) [HasFiniteOffspringMean ν]
+    {r : ℝ} (hr : 0 < r) (T : ℝ≥0) (j : ℕ) {A : Set (Fin j → ℝ≥0)} (hA : MeasurableSet A)
+    (ℓ : Fin j → ℕ) {B : Set ℝ} (hB : MeasurableSet B) :
+    bhUnifMeasure ν (nnrealExpMeasure r) {ω | 0 < bhPopSize ω.1 T ∧
+        (bhUnifPicked T ω).length = j ∧
+        bhLineageTimesLen j ω.1 (bhUnifPicked T ω) ∈ A ∧
+        bhLineageOffspringLen j ω.1 (bhUnifPicked T ω) = ℓ ∧
+        bhUnifMaxMarker T ω ∈ B} =
+      ENNReal.ofReal (r ^ j * Real.exp (-r * (T : ℝ))) *
+        (∏ i : Fin j, (ℓ i : ℝ≥0∞) * ν {ℓ i}) *
+          ∫⁻ p in {t : Fin j → ℝ | StrictMono t ∧ (∀ i : Fin j, 0 < t i ∧ t i < (T : ℝ)) ∧
+              (fun i : Fin j ↦ (t i).toNNReal) ∈ A} ×ˢ (B ∩ Ioc (0 : ℝ) 1),
+            (∏ i : Fin j, ENNReal.ofReal ((bhPGF ν (nnrealExpMeasure r)
+              (T - (p.1 i).toNNReal) p.2) ^ (ℓ i - 1))) := by
+  have hprob := isProbabilityMeasure_nnrealExpMeasure hr
+  have h0 : offspringMean ν * (nnrealExpMeasure r).real {0} < 1 := by simp [Measure.real]
+  exact measure_bhUnif_lineage_nnrealExpMeasure_of_ae_finite ν hr T
+    ((ae_forall_bhBornCount_lt_top ν (nnrealExpMeasure r) h0).mono fun _ h ↦ h T) j hA ℓ hB
+
+/-- Exponential-lifetime specialization of
+`Papers.arxiv_2309_05998.cond_bhUnif_lineage_marginal_eq` (`μ = nnrealExpMeasure r`, `r > 0`,
+`II.tex:176-184`) under an explicit nonexplosion hypothesis. -/
+theorem cond_bhUnif_lineage_marginal_nnrealExpMeasure_of_ae_finite (ν : Measure ℕ)
+    [IsProbabilityMeasure ν] {r : ℝ} (hr : 0 < r) (T : ℝ≥0)
+    (hfin : ∀ᵐ ω₁ ∂bhTreeMeasure ν (nnrealExpMeasure r), bhBornCount ω₁ T < ⊤) (j : ℕ)
+    {A : Set (Fin j → ℝ≥0)} (hA : MeasurableSet A) (ℓ : Fin j → ℕ) :
+    (bhUnifMeasure ν (nnrealExpMeasure r))[{ω | (bhUnifPicked T ω).length = j ∧
+        bhLineageTimesLen j ω.1 (bhUnifPicked T ω) ∈ A ∧
+        bhLineageOffspringLen j ω.1 (bhUnifPicked T ω) = ℓ} |
+        {ω | 0 < bhPopSize ω.1 T}] =
+      ENNReal.ofReal ((1 - bhPGF ν (nnrealExpMeasure r) T 0)⁻¹ *
+          (r ^ j * Real.exp (-r * (T : ℝ)))) *
+        ((∏ i : Fin j, (ℓ i : ℝ≥0∞) * ν {ℓ i}) *
+          ∫⁻ s in Ioo (0 : ℝ) 1,
+            ∫⁻ t in {t : Fin j → ℝ | StrictMono t ∧ (∀ i : Fin j, 0 < t i ∧ t i < (T : ℝ)) ∧
+                (fun i : Fin j ↦ (t i).toNNReal) ∈ A},
+              (∏ i : Fin j, ENNReal.ofReal ((bhPGF ν (nnrealExpMeasure r)
+                (T - (t i).toNNReal) s) ^ (ℓ i - 1)))) := by
+  have hprob := isProbabilityMeasure_nnrealExpMeasure hr
+  have hsurv := bhPGF_nnrealExpMeasure_zero_lt_one ν hr T
+  have hm_f : ∀ s : ℝ, Measurable fun x : Fin j → ℝ≥0 ↦
+      ∏ i : Fin j, ENNReal.ofReal ((bhPGF ν (nnrealExpMeasure r) (T - x i) s) ^ (ℓ i - 1)) :=
+    fun s ↦ Finset.measurable_prod _ fun i _ ↦ (((measurable_bhPGF ν (nnrealExpMeasure r) s).comp
+      (measurable_const.sub (measurable_pi_apply i))).pow_const (ℓ i - 1)).ennreal_ofReal
+  have hm_pair : Measurable fun p : (Fin j → ℝ) × ℝ ↦
+      ∏ i : Fin j, ENNReal.ofReal ((bhPGF ν (nnrealExpMeasure r)
+        (T - (p.1 i).toNNReal) p.2) ^ (ℓ i - 1)) := by
+    refine Finset.measurable_prod _ fun i _ ↦ ?_
+    have hm_t : Measurable fun p : (Fin j → ℝ) × ℝ ↦ T - (p.1 i).toNNReal :=
+      measurable_const.sub (measurable_real_toNNReal.comp ((measurable_pi_apply i).comp
+        measurable_fst))
+    exact (((measurable_uncurry_bhPGF ν (nnrealExpMeasure r)).comp
+      (hm_t.prodMk measurable_snd)).pow_const (ℓ i - 1)).ennreal_ofReal
+  rw [cond_bhUnif_lineage_marginal_eq ν (nnrealExpMeasure r) T hfin hsurv j hA ℓ]
+  have hcon_s : ∀ s ∈ Ioo (0 : ℝ) 1,
+      (∫⁻ ξ in bhRenewalSlice T j ∩ bhRenewalVec j ⁻¹' A,
+        ∏ i : Fin j, ENNReal.ofReal ((bhPGF ν (nnrealExpMeasure r)
+          (T - bhRenewalVec j ξ i) s) ^ (ℓ i - 1))
+          ∂(Measure.infinitePi fun _ : ℕ ↦ nnrealExpMeasure r)) =
+      ENNReal.ofReal (r ^ j * Real.exp (-r * (T : ℝ))) *
+        ∫⁻ t in {t : Fin j → ℝ | StrictMono t ∧ (∀ i : Fin j, 0 < t i ∧ t i < (T : ℝ)) ∧
+            (fun i : Fin j ↦ (t i).toNNReal) ∈ A},
+          ∏ i : Fin j, ENNReal.ofReal ((bhPGF ν (nnrealExpMeasure r)
+            (T - (t i).toNNReal) s) ^ (ℓ i - 1)) := fun s _ ↦
+    setLIntegral_bhRenewalSlice_nnrealExpMeasure hr T j hA (hm_f s)
+  rw [setLIntegral_congr_fun measurableSet_Ioo hcon_s]
+  have hm_outer : Measurable fun s : ℝ ↦ ∫⁻ t in {t : Fin j → ℝ | StrictMono t ∧
+      (∀ i : Fin j, 0 < t i ∧ t i < (T : ℝ)) ∧ (fun i : Fin j ↦ (t i).toNNReal) ∈ A},
+      ∏ i : Fin j, ENNReal.ofReal ((bhPGF ν (nnrealExpMeasure r)
+        (T - (t i).toNNReal) s) ^ (ℓ i - 1)) :=
+    Measurable.lintegral_prod_left' hm_pair
+  rw [lintegral_const_mul _ hm_outer,
+    ENNReal.ofReal_mul (inv_nonneg.mpr (sub_pos.mpr hsurv).le)]
+  ring
+
+/-- Exponential-lifetime specialization of
+`Papers.arxiv_2309_05998.cond_bhUnif_lineage_marginal_eq` (`μ = nnrealExpMeasure r`, `r > 0`,
+`II.tex:176-184`) for finite-mean offspring laws `ν`. -/
+theorem cond_bhUnif_lineage_marginal_nnrealExpMeasure (ν : Measure ℕ)
+    [HasFiniteOffspringMean ν] {r : ℝ} (hr : 0 < r) (T : ℝ≥0) (j : ℕ)
+    {A : Set (Fin j → ℝ≥0)} (hA : MeasurableSet A) (ℓ : Fin j → ℕ) :
+    (bhUnifMeasure ν (nnrealExpMeasure r))[{ω | (bhUnifPicked T ω).length = j ∧
+        bhLineageTimesLen j ω.1 (bhUnifPicked T ω) ∈ A ∧
+        bhLineageOffspringLen j ω.1 (bhUnifPicked T ω) = ℓ} |
+        {ω | 0 < bhPopSize ω.1 T}] =
+      ENNReal.ofReal ((1 - bhPGF ν (nnrealExpMeasure r) T 0)⁻¹ *
+          (r ^ j * Real.exp (-r * (T : ℝ)))) *
+        ((∏ i : Fin j, (ℓ i : ℝ≥0∞) * ν {ℓ i}) *
+          ∫⁻ s in Ioo (0 : ℝ) 1,
+            ∫⁻ t in {t : Fin j → ℝ | StrictMono t ∧ (∀ i : Fin j, 0 < t i ∧ t i < (T : ℝ)) ∧
+                (fun i : Fin j ↦ (t i).toNNReal) ∈ A},
+              (∏ i : Fin j, ENNReal.ofReal ((bhPGF ν (nnrealExpMeasure r)
+                (T - (t i).toNNReal) s) ^ (ℓ i - 1)))) := by
+  have hprob := isProbabilityMeasure_nnrealExpMeasure hr
+  have h0 : offspringMean ν * (nnrealExpMeasure r).real {0} < 1 := by simp [Measure.real]
+  exact cond_bhUnif_lineage_marginal_nnrealExpMeasure_of_ae_finite ν hr T
+    ((ae_forall_bhBornCount_lt_top ν (nnrealExpMeasure r) h0).mono fun _ h ↦ h T) j hA ℓ
+
+/-- Biased compound Poisson rate (`II.tex:182`): under exponential lifetimes
+`μ = nnrealExpMeasure r` (`r > 0`), the conditional expectation given `{0 < N_T}` of the
+`S`-dependent Poisson size-`ℓ` reproduction intensity `r * ℓ * ν.real {ℓ} * F_{T-t}(S)^{ℓ-1}`
+equals `r * ℓ * ν.real {ℓ} * B(t, T, ℓ)`. -/
+theorem bhRateBias_mul_exp_rate_eq_integral_cond (ν : Measure ℕ) [IsProbabilityMeasure ν]
+    {r : ℝ} (hr : 0 < r) (t T : ℝ≥0) (ℓ : ℕ) :
+    r * (ℓ : ℝ) * ν.real {ℓ} * bhRateBias ν (nnrealExpMeasure r) t T ℓ =
+      ∫ ω, r * (ℓ : ℝ) * ν.real {ℓ} *
+          (bhPGF ν (nnrealExpMeasure r) (T - t) (bhUnifMaxMarker T ω)) ^ (ℓ - 1)
+        ∂(bhUnifMeasure ν (nnrealExpMeasure r))[| {ω | 0 < bhPopSize ω.1 T}] := by
+  have hprob := isProbabilityMeasure_nnrealExpMeasure hr
+  rw [integral_const_mul,
+    ← bhRateBias_eq_integral_cond_bhUnifMaxMarker ν (nnrealExpMeasure r) t T ℓ
+      (bhPGF_nnrealExpMeasure_zero_lt_one ν hr T)]
+
+end ExponentialSpecialization
 
 
 end Papers.arxiv_2309_05998

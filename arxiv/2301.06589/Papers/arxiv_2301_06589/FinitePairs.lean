@@ -39,7 +39,7 @@ results are proved under standard Lean axioms.
 
 ## Source correspondence
 
-- `\label{sec-finite}` (lines 167–173): `not_injective_of_card_lt`,
+- Section 2 (`main.tex`, lines 167–173): `not_injective_of_card_lt`,
   `not_exists_isNoncontractive_of_card_lt`, `isUniformlyStronglyPlasticPair_of_card_lt`,
   `isStronglyPlasticPair_of_card_lt`, `isECPlasticPair_of_card_lt`,
   `isStronglyPlasticPair_iff_isECPlasticPair_of_card_eq`,
@@ -47,21 +47,29 @@ results are proved under standard Lean axioms.
   `isStronglyPlasticPair_iff_forall_set_ncard_eq_isECPlasticPair`,
   `plasticityModulus_eq_top_of_card_ne`, `isUniformlyECPlasticPair_of_card_ne`,
   `isECPlasticPair_of_card_ne`
-- `\label{subsec-finite1}`, `\label{eq-sigma-1}`: `pairwiseDistSum`, `finsetPairwiseDistSum`,
-  `setPairwiseDistSum`
-- `\label{theo-fin-1}`: `ofReal_le_plasticityModulus_of_pairwiseDistSum_le`,
+- Subsection 2.1, Eq. (2.1) (`main.tex`, lines 175–183): `pairwiseDistSum`,
+  `finsetPairwiseDistSum`, `setPairwiseDistSum`
+- Theorem 2.1 (`main.tex`, lines 185–206): `ofReal_le_plasticityModulus_of_pairwiseDistSum_le`,
   `plasticityModulus_eq_top_of_pairwiseDistSum_le_of_card_le_two`,
   `isUniformlyECPlasticPair_of_pairwiseDistSum_le`, `isECPlasticPair_of_pairwiseDistSum_le`
-- `\label{def-fin-2}`: `FinitePointMetricSpace`, `IsProperMeasurement`
-- `\label{prop-fin-3}`: `isECPlasticPair_of_isProperMeasurement`
-- `\label{eq-sigma-gg}`: `transformedPairwiseDistSum`,
+- Definition 2.2 (`main.tex`, lines 210–211): `FinitePointMetricSpace`, `IsProperMeasurement`
+- Proposition 2.3 (`main.tex`, lines 215–217): `isECPlasticPair_of_isProperMeasurement`
+- Display defining `σ_g` (`main.tex`, lines 220–223): `transformedPairwiseDistSum`,
   `isProperMeasurement_transformedPairwiseDistSum`, `isProperMeasurement_pairwiseDistSum`
-- Remark after `\label{prob-fin-4}` (lines 231–233):
+- Remark after Problem 2.4 (`main.tex`, lines 231–233):
   `pairwiseDistSum_eq_of_isECPlasticPair_of_exists_bijective_isNoncontractive`
 
 ## Formalization Notes
 
-None.
+- In Eq. (2.1) (`main.tex`, line 182), `\sigma(A) = \sum_{a, b \in A} d(a, b)` denotes the
+  unordered pairwise distance sum `(∑ a ∈ A, ∑ b ∈ A, dist a b) / 2` (equivalently
+  `(∑ p ∈ A.offDiag, dist p.1 p.2) / 2`, summing each unordered pair `{a, b}` once), matching
+  the term count `N(N - 1) / 2 - 1` in Theorem 2.1 (line 203) and all calculations in
+  Section 3 (`main.tex`, lines 446, 473, 503–506, 555–575).
+- In Theorem 2.1 (`ofReal_le_plasticityModulus_of_pairwiseDistSum_le`), `3 ≤ N` guards positivity
+  of the denominator `N(N - 1) / 2 - 1`; the `N ≤ 2` boundary case is proved separately in
+  `plasticityModulus_eq_top_of_pairwiseDistSum_le_of_card_le_two` (`= ⊤`), and
+  `isUniformlyECPlasticPair_of_pairwiseDistSum_le` holds for all `N : ℕ`.
 -/
 
 public section
@@ -223,21 +231,22 @@ end FiniteCardinalityRegimes
 
 section PairwiseDistSum
 
-/-- The sum `σ(X) = ∑_{a, b ∈ X} d(a, b)` of ordered pairwise distances in a finite space `X`. -/
-def pairwiseDistSum (X : Type*) [PseudoMetricSpace X] [Fintype X] : ℝ :=
-  ∑ a : X, ∑ b : X, dist a b
+/-- The sum `σ(X) = (∑_{a, b ∈ X} d(a, b)) / 2` of unordered pairwise distances in a finite
+space `X`. -/
+noncomputable def pairwiseDistSum (X : Type*) [PseudoMetricSpace X] [Fintype X] : ℝ :=
+  (∑ a : X, ∑ b : X, dist a b) / 2
 
 theorem pairwiseDistSum_def (X : Type*) [PseudoMetricSpace X] [Fintype X] :
-    pairwiseDistSum X = ∑ a : X, ∑ b : X, dist a b := by rfl
+    pairwiseDistSum X = (∑ a : X, ∑ b : X, dist a b) / 2 := by rfl
 
-/-- The sum `σ(A) = ∑_{a ∈ A} ∑_{b ∈ A} d(a, b)` of ordered pairwise distances in `A`. -/
-def finsetPairwiseDistSum {X : Type*} [PseudoMetricSpace X] (A : Finset X) : ℝ :=
-  ∑ a ∈ A, ∑ b ∈ A, dist a b
+/-- The sum `σ(A) = (∑_{a ∈ A} ∑_{b ∈ A} d(a, b)) / 2` of unordered pairwise distances in `A`. -/
+noncomputable def finsetPairwiseDistSum {X : Type*} [PseudoMetricSpace X] (A : Finset X) : ℝ :=
+  (∑ a ∈ A, ∑ b ∈ A, dist a b) / 2
 
 theorem finsetPairwiseDistSum_def {X : Type*} [PseudoMetricSpace X] (A : Finset X) :
-    finsetPairwiseDistSum A = ∑ a ∈ A, ∑ b ∈ A, dist a b := by rfl
+    finsetPairwiseDistSum A = (∑ a ∈ A, ∑ b ∈ A, dist a b) / 2 := by rfl
 
-/-- The sum `σ(A)` of ordered pairwise distances on `A : Set X`, equal to
+/-- The sum `σ(A)` of unordered pairwise distances on `A : Set X`, equal to
 `finsetPairwiseDistSum hA.toFinset` when `A` is finite and `0` otherwise. -/
 noncomputable def setPairwiseDistSum {X : Type*} [PseudoMetricSpace X] (A : Set X) : ℝ := by
   classical
@@ -265,8 +274,10 @@ theorem pairwiseDistSum_eq_finsetPairwiseDistSum_univ (X : Type*) [PseudoMetricS
 theorem finsetPairwiseDistSum_eq_zero_of_card_le_one {X : Type*} [PseudoMetricSpace X]
     {A : Finset X} (hA : A.card ≤ 1) : finsetPairwiseDistSum A = 0 := by
   rw [finsetPairwiseDistSum_def]
-  exact Finset.sum_eq_zero fun a ha ↦ Finset.sum_eq_zero fun b hb ↦ by
-    simp [Finset.card_le_one_iff.mp hA ha hb]
+  have hsum : ∑ a ∈ A, ∑ b ∈ A, dist a b = 0 :=
+    Finset.sum_eq_zero fun a ha ↦ Finset.sum_eq_zero fun b hb ↦ by
+      simp [Finset.card_le_one_iff.mp hA ha hb]
+  rw [hsum, zero_div]
 
 /-- If `0 < finsetPairwiseDistSum A`, then `2 ≤ A.card`. -/
 theorem two_le_card_of_finsetPairwiseDistSum_pos {X : Type*} [PseudoMetricSpace X]
@@ -274,9 +285,9 @@ theorem two_le_card_of_finsetPairwiseDistSum_pos {X : Type*} [PseudoMetricSpace 
   by_contra hlt
   linarith [finsetPairwiseDistSum_eq_zero_of_card_le_one (A := A) (by omega)]
 
-/-- On `{x, y}` with `x ≠ y`, `finsetPairwiseDistSum {x, y} = 2 * dist x y`. -/
+/-- On `{x, y}` with `x ≠ y`, `finsetPairwiseDistSum {x, y} = dist x y`. -/
 theorem finsetPairwiseDistSum_pair {X : Type*} [DecidableEq X] [PseudoMetricSpace X] {x y : X}
-    (hxy : x ≠ y) : finsetPairwiseDistSum ({x, y} : Finset X) = 2 * dist x y := by
+    (hxy : x ≠ y) : finsetPairwiseDistSum ({x, y} : Finset X) = dist x y := by
   simp only [finsetPairwiseDistSum_def, Finset.sum_pair hxy, dist_self, dist_comm y x]; ring
 
 private lemma sum_offDiag_dist_comp {X Y : Type*} [PseudoMetricSpace Y]
@@ -293,15 +304,16 @@ private lemma sum_offDiag_dist_comp {X Y : Type*} [PseudoMetricSpace Y]
       (Finset.mem_product.mp hp).2, hne⟩)
   simp [heq]
 
-/-- `finsetPairwiseDistSum A` equals the sum of `dist p.1 p.2` over `p ∈ A.offDiag`. -/
+/-- `finsetPairwiseDistSum A` equals `(∑ p ∈ A.offDiag, dist p.1 p.2) / 2`. -/
 theorem finsetPairwiseDistSum_eq_sum_offDiag {X : Type*} [PseudoMetricSpace X]
-    (A : Finset X) : finsetPairwiseDistSum A = ∑ p ∈ A.offDiag, dist p.1 p.2 :=
-  (sum_offDiag_dist_comp A id).symm
+    (A : Finset X) : finsetPairwiseDistSum A = (∑ p ∈ A.offDiag, dist p.1 p.2) / 2 := by
+  rw [finsetPairwiseDistSum_def]
+  exact congrArg (· / 2) (sum_offDiag_dist_comp A id).symm
 
 /-- The pairwise distance sum of any `Finset` is nonnegative. -/
 theorem finsetPairwiseDistSum_nonneg {X : Type*} [PseudoMetricSpace X] (A : Finset X) :
     0 ≤ finsetPairwiseDistSum A :=
-  Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ dist_nonneg
+  div_nonneg (Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ dist_nonneg) (by norm_num)
 
 /-- The pairwise distance sum of any finite pseudometric space is nonnegative. -/
 theorem pairwiseDistSum_nonneg (X : Type*) [PseudoMetricSpace X] [Fintype X] :
@@ -312,24 +324,25 @@ theorem pairwiseDistSum_nonneg (X : Type*) [PseudoMetricSpace X] [Fintype X] :
 theorem finsetPairwiseDistSum_mono {X : Type*} [PseudoMetricSpace X] {A B : Finset X}
     (hAB : A ⊆ B) : finsetPairwiseDistSum A ≤ finsetPairwiseDistSum B := by
   rw [finsetPairwiseDistSum_def, finsetPairwiseDistSum_def]
+  refine div_le_div_of_nonneg_right ?_ (by norm_num)
   refine (Finset.sum_le_sum_of_subset_of_nonneg hAB fun _ _ _ ↦
     Finset.sum_nonneg fun _ _ ↦ dist_nonneg).trans ?_
   exact Finset.sum_le_sum fun _ _ ↦
     Finset.sum_le_sum_of_subset_of_nonneg hAB fun _ _ _ ↦ dist_nonneg
 
-/-- Inserting `x ∉ A` increases `finsetPairwiseDistSum A` by `2 * ∑ a ∈ A, dist a x`. -/
+/-- Inserting `x ∉ A` increases `finsetPairwiseDistSum A` by `∑ a ∈ A, dist a x`. -/
 theorem finsetPairwiseDistSum_insert_of_notMem {X : Type*} [DecidableEq X] [PseudoMetricSpace X]
     {x : X} {A : Finset X} (hx : x ∉ A) :
-    finsetPairwiseDistSum (insert x A) = finsetPairwiseDistSum A + 2 * ∑ a ∈ A, dist a x := by
+    finsetPairwiseDistSum (insert x A) = finsetPairwiseDistSum A + ∑ a ∈ A, dist a x := by
   simp only [finsetPairwiseDistSum_def, Finset.sum_insert hx, dist_self, zero_add,
     Finset.sum_add_distrib]
   linarith [Finset.sum_congr (s₁ := A) rfl fun a _ ↦ dist_comm x a]
 
-/-- For any `f : X → Y`, `finsetPairwiseDistSum (A.image f) ≤ ∑ a ∈ A, ∑ b ∈ A, dist (f a) (f b)`.
--/
+/-- For any `f : X → Y`,
+`finsetPairwiseDistSum (A.image f) ≤ (∑ a ∈ A, ∑ b ∈ A, dist (f a) (f b)) / 2`. -/
 theorem finsetPairwiseDistSum_image_le_sum {X Y : Type*}
     [PseudoMetricSpace Y] [DecidableEq Y] (A : Finset X) (f : X → Y) :
-    finsetPairwiseDistSum (A.image f) ≤ ∑ a ∈ A, ∑ b ∈ A, dist (f a) (f b) := by
+    finsetPairwiseDistSum (A.image f) ≤ (∑ a ∈ A, ∑ b ∈ A, dist (f a) (f b)) / 2 := by
   classical
   let s : {y // y ∈ A.image f} → X := fun y ↦ (Finset.mem_image.mp y.2).choose
   have hs_mem : ∀ y, s y ∈ A := fun y ↦ (Finset.mem_image.mp y.2).choose_spec.1
@@ -337,13 +350,16 @@ theorem finsetPairwiseDistSum_image_le_sum {X Y : Type*}
   have hs_inj : Injective s := fun y₁ y₂ h ↦ Subtype.ext (by rw [← hs_eq y₁, ← hs_eq y₂, h])
   let B : Finset X := (A.image f).attach.map ⟨s, hs_inj⟩
   have hBA : B ⊆ A := fun _ hx ↦ let ⟨y, _, hy⟩ := Finset.mem_map.mp hx; hy ▸ hs_mem y
-  have himg_eq : finsetPairwiseDistSum (A.image f) = ∑ a ∈ B, ∑ b ∈ B, dist (f a) (f b) := by
+  have himg_eq :
+      finsetPairwiseDistSum (A.image f) = (∑ a ∈ B, ∑ b ∈ B, dist (f a) (f b)) / 2 := by
     rw [finsetPairwiseDistSum_def, ← Finset.sum_attach (A.image f)]
+    congr 1
     simp only [B, Finset.sum_map, Function.Embedding.coeFn_mk]
     refine Finset.sum_congr rfl fun y₁ _ ↦ ?_
     rw [← Finset.sum_attach (A.image f)]
     exact Finset.sum_congr rfl fun y₂ _ ↦ by rw [hs_eq y₁, hs_eq y₂]
   rw [himg_eq]
+  refine div_le_div_of_nonneg_right ?_ (by norm_num)
   refine (Finset.sum_le_sum_of_subset_of_nonneg hBA fun _ _ _ ↦
     Finset.sum_nonneg fun _ _ ↦ dist_nonneg).trans ?_
   exact Finset.sum_le_sum fun _ _ ↦
@@ -355,29 +371,31 @@ theorem finsetPairwiseDistSum_image_le {X Y : Type*} [PseudoMetricSpace X] [Pseu
     finsetPairwiseDistSum (A.image f) ≤ finsetPairwiseDistSum A :=
   (finsetPairwiseDistSum_image_le_sum A f).trans <| by
     rw [finsetPairwiseDistSum_def]
+    refine div_le_div_of_nonneg_right ?_ (by norm_num)
     exact Finset.sum_le_sum fun a _ ↦ Finset.sum_le_sum fun b _ ↦ by
       simpa using hf.dist_le_mul a b
 
-/-- If `f` is injective on `A`, `finsetPairwiseDistSum (A.image f)` equals the double sum over
-`A`. -/
+/-- If `f` is injective on `A`, `finsetPairwiseDistSum (A.image f)` equals half the double sum
+over `A`. -/
 theorem finsetPairwiseDistSum_image_eq_of_injOn {X Y : Type*}
     [PseudoMetricSpace Y] [DecidableEq Y] {A : Finset X} {f : X → Y}
     (hf : Set.InjOn f (A : Set X)) :
-    finsetPairwiseDistSum (A.image f) = ∑ a ∈ A, ∑ b ∈ A, dist (f a) (f b) := by
+    finsetPairwiseDistSum (A.image f) = (∑ a ∈ A, ∑ b ∈ A, dist (f a) (f b)) / 2 := by
   rw [finsetPairwiseDistSum_def, Finset.sum_image fun a ha b hb h ↦ hf ha hb h]
+  congr 1
   exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_image fun _ hb₁ _ hb₂ h ↦ hf hb₁ hb₂ h
 
 /-- Off-diagonal expansion-contraction balance on a `Finset`: if `a₁ ≠ a₂` in `A` satisfies
 `dist a₁ a₂ < dist (f a₁) (f a₂) - c` and every pair satisfies `dist a b ≤ dist (f a) (f b) + δ`,
-then `σ(A) < ∑_{a,b ∈ A} d(f a, f b) - 2 c + (|A|(|A| - 1) - 2) δ`. -/
+then `σ(A) < (∑_{a,b ∈ A} d(f a, f b)) / 2 - c + (|A|(|A| - 1) / 2 - 1) δ`. -/
 theorem finsetPairwiseDistSum_lt_of_pair_lt_of_forall_le_add {X Y : Type*}
     [PseudoMetricSpace X] [PseudoMetricSpace Y] {A : Finset X} {f : X → Y} {a₁ a₂ : X}
     (ha₁ : a₁ ∈ A) (ha₂ : a₂ ∈ A) (hne : a₁ ≠ a₂) {c δ : ℝ}
     (hpair : dist a₁ a₂ < dist (f a₁) (f a₂) - c)
     (hall : ∀ a ∈ A, ∀ b ∈ A, dist a b ≤ dist (f a) (f b) + δ) :
     finsetPairwiseDistSum A <
-      (∑ a ∈ A, ∑ b ∈ A, dist (f a) (f b)) - 2 * c +
-        ((A.card : ℝ) * ((A.card : ℝ) - 1) - 2) * δ := by
+      (∑ a ∈ A, ∑ b ∈ A, dist (f a) (f b)) / 2 - c +
+        ((A.card : ℝ) * ((A.card : ℝ) - 1) / 2 - 1) * δ := by
   classical
   let U : Finset (X × X) := A.offDiag
   let P : Finset (X × X) := {(a₁, a₂), (a₂, a₁)}
@@ -411,8 +429,12 @@ theorem finsetPairwiseDistSum_lt_of_pair_lt_of_forall_le_add {X Y : Type*}
       ∑ p ∈ U, dist (f p.1) (f p.2) =
         ∑ p ∈ P, dist (f p.1) (f p.2) + ∑ p ∈ R, dist (f p.1) (f p.2) := by
     rw [← Finset.sum_union disjoint_sdiff_self_right, Finset.union_sdiff_of_subset hPU]
-  rw [finsetPairwiseDistSum_eq_sum_offDiag, ← sum_offDiag_dist_comp A f, ← hR_card]
-  change ∑ p ∈ U, dist p.1 p.2 < _
+  rw [finsetPairwiseDistSum_eq_sum_offDiag, ← sum_offDiag_dist_comp A f]
+  change (∑ p ∈ U, dist p.1 p.2) / 2 <
+    (∑ p ∈ U, dist (f p.1) (f p.2)) / 2 - c + ((A.card : ℝ) * ((A.card : ℝ) - 1) / 2 - 1) * δ
+  have hmul : ((A.card : ℝ) * ((A.card : ℝ) - 1) / 2 - 1) * δ = (R.card : ℝ) * δ / 2 := by
+    rw [hR_card]; ring
+  rw [hmul]
   linarith
 
 /-- On a finite subset `A : Set X`, `setPairwiseDistSum A = finsetPairwiseDistSum hA.toFinset`. -/
@@ -454,11 +476,10 @@ theorem two_le_ncard_of_setPairwiseDistSum_pos {X : Type*} [PseudoMetricSpace X]
   rw [Set.ncard_eq_toFinset_card A hA]
   exact two_le_card_of_finsetPairwiseDistSum_pos hpos
 
-/-- Inserting `x ∉ A` into a finite `A : Set X` increases `σ(A)` by `2 * ∑ a ∈ A, dist a x`. -/
+/-- Inserting `x ∉ A` into a finite `A : Set X` increases `σ(A)` by `∑ a ∈ A, dist a x`. -/
 theorem setPairwiseDistSum_insert_of_notMem {X : Type*} [PseudoMetricSpace X] {x : X}
     {A : Set X} (hA : A.Finite) (hx : x ∉ A) :
-    setPairwiseDistSum (insert x A) =
-      setPairwiseDistSum A + 2 * ∑ a ∈ hA.toFinset, dist a x := by
+    setPairwiseDistSum (insert x A) = setPairwiseDistSum A + ∑ a ∈ hA.toFinset, dist a x := by
   classical
   have hins : (insert x A).Finite := hA.insert x
   have hto : hins.toFinset = insert x hA.toFinset := by ext; simp
@@ -476,6 +497,7 @@ theorem setPairwiseDistSum_le_image_of_isNoncontractive {X Y : Type*} [MetricSpa
   have hto : hfA.toFinset = hA.toFinset.image f := by ext; simp
   rw [setPairwiseDistSum_of_finite hA, setPairwiseDistSum_of_finite hfA, hto,
     finsetPairwiseDistSum_image_eq_of_injOn hf.injective.injOn, finsetPairwiseDistSum_def]
+  refine div_le_div_of_nonneg_right ?_ (by norm_num)
   exact Finset.sum_le_sum fun a _ ↦ Finset.sum_le_sum fun b _ ↦
     Metric.isNoncontractive_iff.mp hf a b
 
@@ -505,20 +527,18 @@ theorem ofReal_le_plasticityModulus_of_pairwiseDistSum_le {X Y : Type*}
   have hne : x ≠ y := by rintro rfl; simp only [dist_self, zero_add] at hxy; linarith
   by_contra! hcontr
   let e : X ≃ Y := Equiv.ofBijective f hbij
-  have hσY : pairwiseDistSum Y = ∑ a : X, ∑ b : X, dist (f a) (f b) := by
+  have hσY : pairwiseDistSum Y = (∑ a : X, ∑ b : X, dist (f a) (f b)) / 2 := by
     rw [pairwiseDistSum_def, ← e.sum_comp]
+    congr 1
     exact Finset.sum_congr rfl fun _ _ ↦ by rw [← e.sum_comp]; rfl
   have hlt := finsetPairwiseDistSum_lt_of_pair_lt_of_forall_le_add
     (A := (Finset.univ : Finset X)) (f := f) (c := ε) (δ := δ)
     (Finset.mem_univ x) (Finset.mem_univ y) hne (by linarith)
     (fun a _ b _ ↦ by linarith [hcontr a b])
   rw [← pairwiseDistSum_eq_finsetPairwiseDistSum_univ, Finset.card_univ, hX, ← hσY] at hlt
-  have hcancel : ((N : ℝ) * ((N : ℝ) - 1) - 2) * δ = 2 * ε := by
-    have hmul : ((N : ℝ) * ((N : ℝ) - 1) - 2) = 2 * den := by dsimp [den]; ring
-    rw [hmul]; dsimp [δ]
-    calc
-      2 * den * (ε / den) = 2 * (den * (ε / den)) := by ring
-      _ = 2 * ε := by rw [mul_div_cancel₀ ε hden_pos.ne']
+  have hcancel : ((N : ℝ) * ((N : ℝ) - 1) / 2 - 1) * δ = ε := by
+    change den * (ε / den) = ε
+    exact mul_div_cancel₀ ε hden_pos.ne'
   linarith
 
 /-- When `Fintype.card X = Fintype.card Y = N ≤ 2` and `pairwiseDistSum Y ≤ pairwiseDistSum X`,
@@ -539,9 +559,9 @@ theorem plasticityModulus_eq_top_of_pairwiseDistSum_le_of_card_le_two {X Y : Typ
     have hfxy : f x ≠ f y := hbij.injective.ne hxy
     have hunivY : ({f x, f y} : Finset Y) = Finset.univ :=
       Finset.eq_univ_of_card _ (by rw [Finset.card_pair hfxy, hY, hN2])
-    have hσX : pairwiseDistSum X = 2 * dist x y := by
+    have hσX : pairwiseDistSum X = dist x y := by
       rw [pairwiseDistSum_eq_finsetPairwiseDistSum_univ, ← hunivX, finsetPairwiseDistSum_pair hxy]
-    have hσY : pairwiseDistSum Y = 2 * dist (f x) (f y) := by
+    have hσY : pairwiseDistSum Y = dist (f x) (f y) := by
       rw [pairwiseDistSum_eq_finsetPairwiseDistSum_univ, ← hunivY,
         finsetPairwiseDistSum_pair hfxy]
     linarith
@@ -629,12 +649,14 @@ theorem isECPlasticPair_of_isProperMeasurement {N : ℕ}
   by_contra hni
   exact (hψ.2 X Y ⟨f, hfnc.not_isometry_iff_isMetricExpansion.mp hni⟩).not_ge hle
 
-/-- The transformed pairwise distance sum `σ_g(X) = ∑_{a, b ∈ X} g(d(a, b))`. -/
-def transformedPairwiseDistSum (g : ℝ → ℝ) (X : Type*) [PseudoMetricSpace X] [Fintype X] : ℝ :=
-  ∑ a : X, ∑ b : X, g (dist a b)
+/-- The transformed pairwise distance sum `σ_g(X) = (∑_{a, b ∈ X} g(d(a, b))) / 2`. -/
+noncomputable def transformedPairwiseDistSum (g : ℝ → ℝ) (X : Type*) [PseudoMetricSpace X]
+    [Fintype X] : ℝ :=
+  (∑ a : X, ∑ b : X, g (dist a b)) / 2
 
 theorem transformedPairwiseDistSum_def (g : ℝ → ℝ) (X : Type*) [PseudoMetricSpace X]
-    [Fintype X] : transformedPairwiseDistSum g X = ∑ a : X, ∑ b : X, g (dist a b) := by rfl
+    [Fintype X] :
+    transformedPairwiseDistSum g X = (∑ a : X, ∑ b : X, g (dist a b)) / 2 := by rfl
 
 @[simp] theorem transformedPairwiseDistSum_id (X : Type*) [PseudoMetricSpace X] [Fintype X] :
     transformedPairwiseDistSum id X = pairwiseDistSum X := by rfl
@@ -645,19 +667,22 @@ theorem isProperMeasurement_transformedPairwiseDistSum (N : ℕ) {g : ℝ → �
     (hg0 : g 0 = 0) (hg_mono : StrictMonoOn g (Set.Ici 0)) :
     IsProperMeasurement N (fun X : FinitePointMetricSpace.{u} N ↦
       transformedPairwiseDistSum g X) := by
-  refine ⟨fun X ↦ Finset.sum_nonneg fun a _ ↦ Finset.sum_nonneg fun b _ ↦ ?_,
-    fun X Y ⟨f, hf⟩ ↦ ?_⟩
+  refine ⟨fun X ↦ div_nonneg (Finset.sum_nonneg fun a _ ↦ Finset.sum_nonneg fun b _ ↦ ?_)
+    (by norm_num), fun X Y ⟨f, hf⟩ ↦ ?_⟩
   · rw [← hg0]
     exact hg_mono.monotoneOn (Set.mem_Ici.mpr le_rfl) (Set.mem_Ici.mpr dist_nonneg) dist_nonneg
   · dsimp only
     let e : X ≃ Y :=
       Equiv.ofBijective f (hf.bijective_of_card_eq (X.card_eq.trans Y.card_eq.symm))
-    have hYeq : transformedPairwiseDistSum g Y = ∑ a : X, ∑ b : X, g (dist (f a) (f b)) := by
+    have hYeq :
+        transformedPairwiseDistSum g Y = (∑ a : X, ∑ b : X, g (dist (f a) (f b))) / 2 := by
       rw [transformedPairwiseDistSum_def, ← e.sum_comp]
+      congr 1
       exact Finset.sum_congr rfl fun _ _ ↦ by rw [← e.sum_comp]; rfl
     rw [transformedPairwiseDistSum_def, hYeq]
     obtain ⟨a₀, b₀, hlt₀⟩ := hf.exists_lt
     have hfnc := Metric.isNoncontractive_iff.mp hf.isNoncontractive
+    refine div_lt_div_of_pos_right ?_ (by norm_num)
     refine Finset.sum_lt_sum (fun a _ ↦ Finset.sum_le_sum fun b _ ↦
       hg_mono.monotoneOn (Set.mem_Ici.mpr dist_nonneg) (Set.mem_Ici.mpr dist_nonneg)
         (hfnc a b)) ⟨a₀, Finset.mem_univ a₀, ?_⟩
@@ -683,6 +708,7 @@ theorem pairwiseDistSum_eq_of_isECPlasticPair_of_exists_bijective_isNoncontracti
   have hiso : Isometry f := Metric.isECPlasticPair_iff.mp hEC f hbij hfnc
   let e : X ≃ Y := Equiv.ofBijective f hbij
   rw [pairwiseDistSum_def, pairwiseDistSum_def, ← e.sum_comp]
+  congr 1
   refine Finset.sum_congr rfl fun x _ ↦ ?_
   rw [← e.sum_comp]
   exact Finset.sum_congr rfl fun y _ ↦ hiso.dist_eq x y

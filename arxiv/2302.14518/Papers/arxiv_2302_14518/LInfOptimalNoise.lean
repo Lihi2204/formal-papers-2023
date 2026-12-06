@@ -26,14 +26,14 @@ This module formalizes Section 4, Appendix C, and Appendix D of Issa, Esposito, 
   formula `ballLeakageIntegral_top_productDensity` for $h(d, \infty, f, r)$ when $f(x) =
   \prod_{i=1}^d f_0(x_i)$ with $f_0$ symmetric around $0$ and non-increasing on $[0, \infty)$.
 * The per-step logarithmic bound expression `linfStepTerm_eq` and `log_linfStepTerm_eq` for
-  Theorem 3 ($L_\infty$ maximal leakage bound $d \log(1 + 2 r f_0(0))$).
+  Theorem 6 (`main.tex:443-448`, $L_\infty$ maximal leakage bound $d \log(1 + 2 r f_0(0))$).
 * Definition and moment properties of the symmetric uniform density `uniformSymmetricDensity` on
   $[-\sigma \sqrt{3}, \sigma \sqrt{3}]$, bridged to `TauCeti.Probability.uniformPDFReal` and
   `TauCeti.Probability.uniformMeasure`.
-* Theorem 4 (`opt_noise_zero_density_ge` and `opt_noise_minimizes_linfBound`): among all symmetric
-  unimodal probability densities with second moment at most $\sigma^2$, the uniform density
-  $\mathcal{U}(-\sigma \sqrt{3}, \sigma \sqrt{3})$ minimizes $f_0(0)$ and therefore minimizes the
-  $L_\infty$ generalization-leakage bound.
+* Theorem 7 (`main.tex:453-461`; `opt_noise_zero_density_ge` and `opt_noise_minimizes_linfBound`):
+  among all symmetric unimodal probability densities with second moment at most $\sigma^2$, the
+  uniform density $\mathcal{U}(-\sigma \sqrt{3}, \sigma \sqrt{3})$ minimizes $f_0(0)$ and therefore
+  minimizes the $L_\infty$ generalization-leakage bound.
 
 All results are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 -/
@@ -491,7 +491,7 @@ theorem linfStepTerm_eq {d : ℕ} (hd : 1 ≤ d) {f₀ : ℝ → ℝ}
     ballLeakageIntegral_top_productDensity hd hf_nonneg hf_sym hf_int hf_one hr, ← mul_pow]
   ring
 
-/-- Per-step logarithmic bound in Theorem 3:
+/-- Per-step logarithmic bound in Theorem 6 (`main.tex:443-448`):
 $\log\bigl(f(0) V_\infty(d, r) + h(d, \infty, f, r)\bigr) = d \log(1 + 2 r f_0(0))$. -/
 theorem log_linfStepTerm_eq {d : ℕ} (hd : 1 ≤ d) {f₀ : ℝ → ℝ}
     (hf_nonneg : ∀ x, 0 ≤ f₀ x) (hf_sym : IsSymmetricNonincreasing1D f₀)
@@ -504,7 +504,7 @@ theorem log_linfStepTerm_eq {d : ℕ} (hd : 1 ≤ d) {f₀ : ℝ → ℝ}
     linarith
   rw [linfStepTerm_eq hd hf_nonneg hf_sym hf_int hf_one hr, Real.log_pow]
 
-/-! ### 4. Symmetric Uniform Density and Optimality under Bounded Variance (Theorem 4) -/
+/-! ### 4. Symmetric Uniform Density and Optimality under Bounded Variance (Theorem 7) -/
 
 /-- Symmetric uniform probability density on $[-\sigma \sqrt{3}, \sigma \sqrt{3}]$ with variance
 $\sigma^2$: $f^\star(x) = (2 \sigma \sqrt{3})^{-1}$ for $|x| \le \sigma \sqrt{3}$ and $0$
@@ -639,9 +639,10 @@ theorem integral_sq_mul_uniformSymmetricDensity {σ : ℝ} (hσ : 0 < σ) :
   field_simp [ha_ne]
   linarith [ha_sq]
 
-/-- **Theorem 4 (density-at-zero lower bound, Appendix D)**: any symmetric unimodal probability
-density $f_0$ on $\mathbb{R}$ with $\int_{\mathbb{R}} x^2 f_0(x)\,dx \le \sigma^2$ ($\sigma > 0$)
-satisfies $f_0(0) \ge (2 \sqrt{3}\,\sigma)^{-1}$. -/
+/-- **Theorem 7 (density-at-zero lower bound, `main.tex:453-461`, Appendix D)**: any symmetric
+unimodal probability density $f_0$ on $\mathbb{R}$ with
+$\int_{\mathbb{R}} x^2 f_0(x)\,dx \le \sigma^2$ ($\sigma > 0$) satisfies
+$f_0(0) \ge (2 \sqrt{3}\,\sigma)^{-1}$. -/
 theorem opt_noise_zero_density_ge {f₀ : ℝ → ℝ} {σ : ℝ} (hσ : 0 < σ)
     (hf_nonneg : ∀ x, 0 ≤ f₀ x) (hf_int : Integrable f₀ volume) (hf_one : ∫ x, f₀ x = 1)
     (hf_sym : IsSymmetricNonincreasing1D f₀)
@@ -710,9 +711,10 @@ theorem opt_noise_zero_density_ge {f₀ : ℝ → ℝ} {σ : ℝ} (hσ : 0 < σ)
     (inv_le_iff_one_le_mul₀ (by positivity)).mp h_inv
   exact (inv_le_iff_one_le_mul₀ (by positivity)).mpr (by linarith)
 
-/-- **Theorem 4 (optimality of uniform noise for the $L_\infty$ generalization bound)**:
-$\mathcal{U}(-\sigma \sqrt{3}, \sigma \sqrt{3})$ minimizes the per-step $L_\infty$ bound
-$d \log(1 + 2 r f_0(0))$ over all symmetric unimodal densities with variance at most $\sigma^2$. -/
+/-- **Theorem 7 (optimality of uniform noise for the $L_\infty$ generalization bound,
+`main.tex:453-461`)**: $\mathcal{U}(-\sigma \sqrt{3}, \sigma \sqrt{3})$ minimizes the per-step
+$L_\infty$ bound $d \log(1 + 2 r f_0(0))$ over all symmetric unimodal densities with variance at
+most $\sigma^2$. -/
 theorem opt_noise_minimizes_linfBound {d : ℕ} {f₀ : ℝ → ℝ} {σ r : ℝ}
     (hσ : 0 < σ) (hr : 0 ≤ r) (hf_nonneg : ∀ x, 0 ≤ f₀ x)
     (hf_int : Integrable f₀ volume) (hf_one : ∫ x, f₀ x = 1)
@@ -730,5 +732,7 @@ theorem opt_noise_minimizes_linfBound {d : ℕ} {f₀ : ℝ → ℝ} {σ r : ℝ
     linarith
   refine mul_le_mul_of_nonneg_left (Real.log_le_log hpos ?_) (Nat.cast_nonneg d)
   nlinarith
+
+attribute [nolint defsWithUnderscore] uniformSymmetricDensity
 
 end Papers.arxiv_2302_14518

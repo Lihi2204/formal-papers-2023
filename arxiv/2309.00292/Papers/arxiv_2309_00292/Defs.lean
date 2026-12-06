@@ -444,17 +444,15 @@ selected from the valid moves. -/
 
 /-- The active automaton's position after `stepPos` equals `w`. -/
 theorem stepPos_zero {m : ℕ} (A : Collective.{u} m) (pos : Config m) (q : A.active.State)
-    (w : Lattice2) : stepPos A pos q w 0 = w := by
-  simp [stepPos]
+    (w : Lattice2) : stepPos A pos q w 0 = w := rfl
 
 /-- Every pebble after `stepPos` either moves to `w` or remains at its previous vertex. -/
 theorem stepPos_succ_eq_or {m : ℕ} (A : Collective.{u} m) (pos : Config m)
     (q : A.active.State) (w : Lattice2) (k : Fin m) :
     stepPos A pos q w k.succ = w ∨ stepPos A pos q w k.succ = pos k.succ := by
-  simp only [stepPos, Fin.cases_succ]
-  split_ifs
-  · exact Or.inl rfl
-  · exact Or.inr rfl
+  by_cases hm : pebbleMoves A pos q k
+  · exact Or.inl (by simp [stepPos, hm])
+  · exact Or.inr (by simp [stepPos, hm])
 
 /-- A pebble not co-located with `A₁` cannot move during `stepPos`. -/
 theorem stepPos_succ_of_ne {m : ℕ} (A : Collective.{u} m) (pos : Config m)

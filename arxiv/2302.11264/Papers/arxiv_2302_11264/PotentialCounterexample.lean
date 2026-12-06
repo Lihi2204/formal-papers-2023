@@ -18,7 +18,7 @@ import PaperLib.Geometry.Euclidean.AnnulusTrilateration
 # Seven-Point Noncrossing Tour Counterexample and Section 3 Proof Errata
 
 This module formalizes Section 3's seven-point noncrossing extension counterexample
-(`\label{lemma:counterexample}`, lines 452–553) of Bodo Manthey and Jesse van Rhijn,
+(Theorem 3.1, lines 452–553) of Bodo Manthey and Jesse van Rhijn,
 *"Approximation Ineffectiveness of a Tour-Untangling Heuristic"* (`arXiv:2302.11264v1`), together
 with compiling Lean counterexamples and repaired bounds for proof discrepancies in Section 3, in
 Lean with standard axioms:
@@ -51,7 +51,7 @@ Lean with standard axioms:
 ## Source correspondence
 
 * `main.tex`, Section 3 (`Average Case`, `arXiv:2302.11264v1`):
-  - `\label{lemma:counterexample}` (lines 452–553): `theorem_counterexample`.
+  - Theorem 3.1 (lines 452–553): `theorem_counterexample`.
   - Lines 473 and 547–548 (`d(x, u) = L - 1/(4√3) + o(1)`): `counterexample_dist_center_far`.
   - Lines 863–866 (strip width `α (1 - 2c) / n` with `k = ⌊n / α⌋`):
     `counterexample_strip_width_gap`.
@@ -70,7 +70,7 @@ Lean with standard axioms:
   `n = 155` (`counterexample_conditioning_n155`), and is benign for large `n`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2302_11264
 

@@ -11,16 +11,17 @@ module
    original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2308_13308.Defs
-public import Papers.arxiv_2308_13308.AdaptedCalculus
 public import Papers.arxiv_2308_13308.RicciCurvature
 public import Papers.arxiv_2308_13308.FieldEquations
 public import Papers.arxiv_2308_13308.FLRWBase
-public import Papers.arxiv_2308_13308.FLRWRicci
 public import Papers.arxiv_2308_13308.FLRWConformalRicci
 public import Papers.arxiv_2308_13308.Cosmology
 public import Papers.arxiv_2308_13308.CosmologyPaperEqs
 public import Papers.arxiv_2308_13308.CosmologyLinear
+
+import Papers.arxiv_2308_13308.Defs
+import Papers.arxiv_2308_13308.AdaptedCalculus
+import Papers.arxiv_2308_13308.FLRWRicci
 
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.Deriv.Pow
@@ -53,12 +54,12 @@ integrable-`N` hypotheses on `flrwBaseMetric Real.exp κ`:
   to line 544 (`S_{00} = 0`, `S_{ij}`) and Eq. (546) under an exact `SatisfiesBundleFieldEqs`
   fluid solution.
 * `sec5_line579_590_linear_counterexample`: linear conformal factor `f(x, y) = t + y⁰` sign error
-  in line 579 (`X = -3 β H`) and discrepancies between `paperFRW_{rhoDE,pDE}`, Eqs. (588)--(590),
-  and `{rhoDE,pDE}_true`.
+  in line 579 (`X = -3 β H`) and discrepancies between `paperFRWRhoDE`/`paperFRWPDE`,
+  Eqs. (588)--(590), and `rhoDETrue`/`pDETrue`.
 
 ## Source correspondence
 
-* `apssamp.tex` (Section 5 `\label{secFRW}`, Eqs. (457)--(497), lines 544--546, and lines
+* `apssamp.tex` (Section 5, Eqs. (457)--(497), lines 544--546, and lines
   577--590).
 -/
 
@@ -319,14 +320,14 @@ section Section5Counterexamples
 and `M_{00}`): with `a = Real.exp` and `N = 0`, all FLRW chart, `C²`, symmetry, nondegeneracy, and
 integrability assumptions hold, while:
 * at `κ = 0`, `p₀ = ((0, 1, π/2, 0), 0)`, and `f(x, y) = (x 0)²`,
-  `repairedRicciL ... 0 0 = -6 ≠ 0 = paperFRW_L00 ...` and
-  `horizRicci ... 0 0 = -6 ≠ -3 = paperFRW_R00 ...`;
+  `repairedRicciL ... 0 0 = -6 ≠ 0 = paperFRWL00 ...` and
+  `horizRicci ... 0 0 = -6 ≠ -3 = paperFRWR00 ...`;
 * at `κ = 1`, `p₁ = ((0, 1/2, π/2, 0), 0)`, and `f₁(x, y) = x 1`,
-  `repairedRicciL ... 0 0 = 5/2 ≠ 7/2 = paperFRW_L00 ...`;
+  `repairedRicciL ... 0 0 = 5/2 ≠ 7/2 = paperFRWL00 ...`;
 * at `κ = 0`, `p₀`, and `f₂(x, y) = x 0`,
-  `repairedRicciM ... 0 0 = 0 ≠ 2 = paperFRW_M00 ...`. -/
+  `repairedRicciM ... 0 0 = 0 ≠ 2 = paperFRWM00 ...`. -/
 theorem sec5_eq457_465_L00_M00_counterexample :
-    let a : ℝ → ℝ := Real.exp
+    (let a : ℝ → ℝ := Real.exp
     let N := fun (_ : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4)) (_ _ : Fin 4) ↦ (0 : ℝ)
     let x₀ : EuclideanSpace ℝ (Fin 4) := WithLp.toLp 2 ![0, 1, Real.pi / 2, 0]
     let p₀ : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) := (x₀, 0)
@@ -341,23 +342,23 @@ theorem sec5_eq457_465_L00_M00_counterexample :
       (flrwBaseMetric a 0 p₀.1).toBilinForm.Nondegenerate ∧ IsIntegrableNonlinearConn N ∧
       (∀ c k, DifferentiableAt ℝ (fun q ↦ N q c k) p₀) ∧ ContDiffAt ℝ 2 f p₀ ∧
       repairedRicciL (flrwBaseMetric a 0) N f p₀ 0 0 = -6 ∧
-      paperFRW_L00 a 0 N f p₀ = 0 ∧
-      repairedRicciL (flrwBaseMetric a 0) N f p₀ 0 0 ≠ paperFRW_L00 a 0 N f p₀ ∧
+      paperFRWL00 a 0 N f p₀ = 0 ∧
+      repairedRicciL (flrwBaseMetric a 0) N f p₀ 0 0 ≠ paperFRWL00 a 0 N f p₀ ∧
       horizRicci (flrwBaseMetric a 0) N f p₀ 0 0 = -6 ∧
-      paperFRW_R00 a 0 N f p₀ = -3 ∧
-      horizRicci (flrwBaseMetric a 0) N f p₀ 0 0 ≠ paperFRW_R00 a 0 N f p₀ ∧
+      paperFRWR00 a 0 N f p₀ = -3 ∧
+      horizRicci (flrwBaseMetric a 0) N f p₀ 0 0 ≠ paperFRWR00 a 0 N f p₀ ∧
       ContDiffAt ℝ 2 a (p₁.1 0) ∧ a (p₁.1 0) ≠ 0 ∧ 1 - (1 : ℝ) * p₁.1 1 ^ 2 ≠ 0 ∧ p₁.1 1 ≠ 0 ∧
       Real.sin (p₁.1 2) ≠ 0 ∧ ContDiffAt ℝ 2 (flrwBaseMetric a 1) p₁.1 ∧
       (flrwBaseMetric a 1 p₁.1).toBilinForm.IsSymm ∧
       (flrwBaseMetric a 1 p₁.1).toBilinForm.Nondegenerate ∧
       (∀ c k, DifferentiableAt ℝ (fun q ↦ N q c k) p₁) ∧ ContDiffAt ℝ 2 f₁ p₁ ∧
       repairedRicciL (flrwBaseMetric a 1) N f₁ p₁ 0 0 = 5 / 2 ∧
-      paperFRW_L00 a 1 N f₁ p₁ = 7 / 2 ∧
-      repairedRicciL (flrwBaseMetric a 1) N f₁ p₁ 0 0 ≠ paperFRW_L00 a 1 N f₁ p₁ ∧
+      paperFRWL00 a 1 N f₁ p₁ = 7 / 2 ∧
+      repairedRicciL (flrwBaseMetric a 1) N f₁ p₁ 0 0 ≠ paperFRWL00 a 1 N f₁ p₁ ∧
       ContDiffAt ℝ 2 f₂ p₀ ∧
       repairedRicciM (flrwBaseMetric a 0) N f₂ p₀ 0 0 = 0 ∧
-      paperFRW_M00 a 0 N f₂ p₀ = 2 ∧
-      repairedRicciM (flrwBaseMetric a 0) N f₂ p₀ 0 0 ≠ paperFRW_M00 a 0 N f₂ p₀ := by
+      paperFRWM00 a 0 N f₂ p₀ = 2 ∧
+      repairedRicciM (flrwBaseMetric a 0) N f₂ p₀ 0 0 ≠ paperFRWM00 a 0 N f₂ p₀) := by
   intro a N x₀ p₀ x₁ p₁ f f₁ f₂
   obtain ⟨hx₀, ⟨hk₀, hr₀, hsin₀⟩, ha2₀, hdiff₀, ha₀, hbm₀, hsymm₀, hnd₀, hN_int, hN_diff₀⟩ :=
     flrw_p0_standing p₀ N rfl rfl
@@ -386,14 +387,14 @@ theorem sec5_eq457_465_L00_M00_counterexample :
     dsimp only [a]
     rw [repairedRicciL_flrw_00 N hdiff₀ ha₀ hk₀ hr₀ hsin₀ hf_cd hN_diff₀,
       hf_d2 0 0, hf_d2 1 1, hf_d2 2 2, hf_d2 3 3, hf_d1 0, hf_d1 1, hf_d1 2]; norm_num
-  have hL_pap : paperFRW_L00 a 0 N f p₀ = 0 := by
+  have hL_pap : paperFRWL00 a 0 N f p₀ = 0 := by
     rw [paperFRW_L00_def, hf_d2 0 0, hf_d2 1 1, hf_d2 2 2, hf_d2 3 3, hf_d1 0, hf_d1 1, hf_d1 2]
     norm_num
   have hR_true : horizRicci (flrwBaseMetric a 0) N f p₀ 0 0 = -6 := by
     dsimp only [a]; rw [horizRicci_flrw_00 N ha2₀ ha₀ hk₀ hr₀ hsin₀ hf_cd hN_diff₀]
     simp only [hf_d2, hf_d1, hx₀.1, hx₀.2.1, hx₀.2.2.1, Real.deriv_exp, Real.exp_zero,
       Real.sin_pi_div_two, Real.cos_pi_div_two]; norm_num
-  have hR_pap : paperFRW_R00 a 0 N f p₀ = -3 := by
+  have hR_pap : paperFRWR00 a 0 N f p₀ = -3 := by
     rw [paperFRW_R00_def, hL_pap, paperFRW_M00_def, hf_d1 0, hf_d1 1, hf_d1 2, hf_d1 3]
     simp [a, hx₀.1]
   have hL₁_true : repairedRicciL (flrwBaseMetric a 1) N f₁ p₁ 0 0 = 5 / 2 := by
@@ -401,13 +402,13 @@ theorem sec5_eq457_465_L00_M00_counterexample :
     rw [repairedRicciL_flrw_00 N hdiff₁ ha₁ hk₁ hr₁ hsin₁ hf₁_cd hN_diff₁,
       hf₁_d2 0 0, hf₁_d2 1 1, hf₁_d2 2 2, hf₁_d2 3 3, hf₁_d1 0, hf₁_d1 1, hf₁_d1 2]
     simp [hx₁.1, hx₁.2.1]; norm_num
-  have hL₁_pap : paperFRW_L00 a 1 N f₁ p₁ = 7 / 2 := by
+  have hL₁_pap : paperFRWL00 a 1 N f₁ p₁ = 7 / 2 := by
     rw [paperFRW_L00_def, hf₁_d2 0 0, hf₁_d2 1 1, hf₁_d2 2 2, hf₁_d2 3 3,
       hf₁_d1 0, hf₁_d1 1, hf₁_d1 2]; simp [a, hx₁.1, hx₁.2.1]; norm_num
   have hM_true : repairedRicciM (flrwBaseMetric a 0) N f₂ p₀ 0 0 = 0 := by
     dsimp only [a]
     rw [repairedRicciM_flrw_00 N f₂ ha₀ hk₀ hr₀ hsin₀, hf₂_d1 1, hf₂_d1 2, hf₂_d1 3]; norm_num
-  have hM_pap : paperFRW_M00 a 0 N f₂ p₀ = 2 := by
+  have hM_pap : paperFRWM00 a 0 N f₂ p₀ = 2 := by
     rw [paperFRW_M00_def, hf₂_d1 0, hf₂_d1 1, hf₂_d1 2, hf₂_d1 3]; norm_num
   refine ⟨ha2₀, ha₀, hk₀, hr₀, hsin₀, hbm₀, hsymm₀, hnd₀, hN_int, hN_diff₀, hf_cd,
     hL_true, hL_pap, by linarith, hR_true, hR_pap, by linarith,
@@ -418,12 +419,12 @@ theorem sec5_eq457_465_L00_M00_counterexample :
 `𝓛_{22}`, and `𝓛_{33}`): with `κ = 0`, `a = Real.exp`, and `N = 0`, all FLRW chart, `C²`,
 symmetry, nondegeneracy, and integrability assumptions hold at `p₀ = ((0, 1, π/2, 0), 0)` and
 `pθ = ((0, 1, π/4, 0), 0)`, while:
-* for `f₁(x, y) = (x 1)²` at `p₀`, `repairedRicciL ... 1 1 = -10 ≠ -4 = paperFRW_L11 ...`;
-* for `f₂(x, y) = x 2` at `pθ`, `repairedRicciL ... 2 2 = -1 ≠ 0 = paperFRW_L22 ...` (reflecting
+* for `f₁(x, y) = (x 1)²` at `p₀`, `repairedRicciL ... 1 1 = -10 ≠ -4 = paperFRWL11 ...`;
+* for `f₂(x, y) = x 2` at `pθ`, `repairedRicciL ... 2 2 = -1 ≠ 0 = paperFRWL22 ...` (reflecting
   the `-cot θ δ_3 f` typo in Eq. (468));
-* for `f₃(x, y) = (x 3)²` at `p₀`, `repairedRicciL ... 3 3 = -6 ≠ 0 = paperFRW_L33 ...`. -/
+* for `f₃(x, y) = (x 3)²` at `p₀`, `repairedRicciL ... 3 3 = -6 ≠ 0 = paperFRWL33 ...`. -/
 theorem sec5_eq466_470_L11_L22_L33_counterexample :
-    let a : ℝ → ℝ := Real.exp
+    (let a : ℝ → ℝ := Real.exp
     let N := fun (_ : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4)) (_ _ : Fin 4) ↦ (0 : ℝ)
     let x₀ : EuclideanSpace ℝ (Fin 4) := WithLp.toLp 2 ![0, 1, Real.pi / 2, 0]
     let p₀ : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) := (x₀, 0)
@@ -444,14 +445,14 @@ theorem sec5_eq466_470_L11_L22_L33_counterexample :
       (∀ c k, DifferentiableAt ℝ (fun q ↦ N q c k) pθ) ∧
       ContDiffAt ℝ 2 f₁ p₀ ∧ ContDiffAt ℝ 2 f₂ pθ ∧ ContDiffAt ℝ 2 f₃ p₀ ∧
       repairedRicciL (flrwBaseMetric a 0) N f₁ p₀ 1 1 = -10 ∧
-      paperFRW_L11 a 0 N f₁ p₀ = -4 ∧
-      repairedRicciL (flrwBaseMetric a 0) N f₁ p₀ 1 1 ≠ paperFRW_L11 a 0 N f₁ p₀ ∧
+      paperFRWL11 a 0 N f₁ p₀ = -4 ∧
+      repairedRicciL (flrwBaseMetric a 0) N f₁ p₀ 1 1 ≠ paperFRWL11 a 0 N f₁ p₀ ∧
       repairedRicciL (flrwBaseMetric a 0) N f₂ pθ 2 2 = -1 ∧
-      paperFRW_L22 a 0 N f₂ pθ = 0 ∧
-      repairedRicciL (flrwBaseMetric a 0) N f₂ pθ 2 2 ≠ paperFRW_L22 a 0 N f₂ pθ ∧
+      paperFRWL22 a 0 N f₂ pθ = 0 ∧
+      repairedRicciL (flrwBaseMetric a 0) N f₂ pθ 2 2 ≠ paperFRWL22 a 0 N f₂ pθ ∧
       repairedRicciL (flrwBaseMetric a 0) N f₃ p₀ 3 3 = -6 ∧
-      paperFRW_L33 a 0 N f₃ p₀ = 0 ∧
-      repairedRicciL (flrwBaseMetric a 0) N f₃ p₀ 3 3 ≠ paperFRW_L33 a 0 N f₃ p₀ := by
+      paperFRWL33 a 0 N f₃ p₀ = 0 ∧
+      repairedRicciL (flrwBaseMetric a 0) N f₃ p₀ 3 3 ≠ paperFRWL33 a 0 N f₃ p₀) := by
   intro a N x₀ p₀ xθ pθ f₁ f₂ f₃
   obtain ⟨hx₀, ⟨hk₀, hr₀, hsin₀⟩, ha2₀, hdiff₀, ha₀, hbm₀, hsymm₀, hnd₀, hN_int, hN_diff₀⟩ :=
     flrw_p0_standing p₀ N rfl rfl
@@ -488,7 +489,7 @@ theorem sec5_eq466_470_L11_L22_L33_counterexample :
     rw [repairedRicciL_flrw_11 N hdiff₀ ha₀ hk₀ hr₀ hsin₀ hf₁_cd hN_diff₀,
       hf₁_d2 0 0, hf₁_d2 1 1, hf₁_d2 2 2, hf₁_d2 3 3, hf₁_d1 0, hf₁_d1 1, hf₁_d1 2, hx₀.2.1]
     norm_num
-  have hL1_pap : paperFRW_L11 a 0 N f₁ p₀ = -4 := by
+  have hL1_pap : paperFRWL11 a 0 N f₁ p₀ = -4 := by
     rw [paperFRW_L11_def, hf₁_d2 0 0, hf₁_d2 2 2, hf₁_d2 3 3,
       hf₁_d1 0, hf₁_d1 1, hf₁_d1 2, hx₀.2.1]; norm_num
   have hL2_true : repairedRicciL (flrwBaseMetric a 0) N f₂ pθ 2 2 = -1 := by
@@ -496,14 +497,14 @@ theorem sec5_eq466_470_L11_L22_L33_counterexample :
     rw [repairedRicciL_flrw_22 N hdiffθ haθ hkθ hrθ hsinθ hf₂_cd hN_diffθ,
       hf₂_d2 0 0, hf₂_d2 1 1, hf₂_d2 2 2, hf₂_d2 3 3, hf₂_d1 0, hf₂_d1 1, hf₂_d1 2, hcotθ]
     norm_num
-  have hL2_pap : paperFRW_L22 a 0 N f₂ pθ = 0 := by
+  have hL2_pap : paperFRWL22 a 0 N f₂ pθ = 0 := by
     rw [paperFRW_L22_def, hf₂_d2 0 0, hf₂_d2 1 1, hf₂_d2 3 3, hf₂_d1 0, hf₂_d1 1, hf₂_d1 3]
     norm_num
   have hL3_true : repairedRicciL (flrwBaseMetric a 0) N f₃ p₀ 3 3 = -6 := by
     dsimp only [a]
     rw [repairedRicciL_flrw_33 N hdiff₀ ha₀ hk₀ hr₀ hsin₀ hf₃_cd hN_diff₀,
       hf₃_d2 0 0, hf₃_d2 1 1, hf₃_d2 2 2, hf₃_d2 3 3, hf₃_d1 0, hf₃_d1 1, hf₃_d1 2]; norm_num
-  have hL3_pap : paperFRW_L33 a 0 N f₃ p₀ = 0 := by
+  have hL3_pap : paperFRWL33 a 0 N f₃ p₀ = 0 := by
     rw [paperFRW_L33_def, hf₃_d2 0 0, hf₃_d2 1 1, hf₃_d2 2 2, hf₃_d1 0, hf₃_d1 1, hf₃_d1 2]
     norm_num
   refine ⟨ha2₀, ha₀, hk₀, hr₀, hsin₀, hbm₀, hsymm₀, hnd₀, ha2θ, haθ, hkθ, hrθ, hsinθ, hcotθ,
@@ -514,14 +515,14 @@ theorem sec5_eq466_470_L11_L22_L33_counterexample :
 /-- Counterexample to Section 5 Eqs. (458)--(460), (467), (469), and (471) of `apssamp.tex`
 (`R_{11..33}` and `M_{11..33}`): with `κ = 0`, `a = Real.exp`, `N = 0`, `p₀ = ((0, 1, π/2, 0), 0)`,
 and `pθ = ((0, 1, π/4, 0), 0)`, all standing assumptions hold while:
-* `repairedRicciM ... 1 1 = 0 ≠ 2 = paperFRW_M11 ...` (`g₁ = x 1` at `p₀`),
-* `repairedRicciM ... 2 2 = 0 ≠ 2 = paperFRW_M22 ...` (`f₂ = x 2` at `p₀`),
-* `repairedRicciM ... 3 3 = 0 ≠ 2 = paperFRW_M33 ...` (`g₃ = x 3` at `p₀`),
-* `horizRicci ... 1 1 = -2 ≠ 3 = paperFRW_R11 ...` (`f₁ = (x 1)²` at `p₀`),
-* `horizRicci ... 2 2 = 5/2 ≠ 7/2 = paperFRW_R22 ...` (`f₂ = x 2` at `pθ`), and
-* `horizRicci ... 3 3 = 0 ≠ 3 = paperFRW_R33 ...` (`f₃ = (x 3)²` at `p₀`). -/
+* `repairedRicciM ... 1 1 = 0 ≠ 2 = paperFRWM11 ...` (`g₁ = x 1` at `p₀`),
+* `repairedRicciM ... 2 2 = 0 ≠ 2 = paperFRWM22 ...` (`f₂ = x 2` at `p₀`),
+* `repairedRicciM ... 3 3 = 0 ≠ 2 = paperFRWM33 ...` (`g₃ = x 3` at `p₀`),
+* `horizRicci ... 1 1 = -2 ≠ 3 = paperFRWR11 ...` (`f₁ = (x 1)²` at `p₀`),
+* `horizRicci ... 2 2 = 5/2 ≠ 7/2 = paperFRWR22 ...` (`f₂ = x 2` at `pθ`), and
+* `horizRicci ... 3 3 = 0 ≠ 3 = paperFRWR33 ...` (`f₃ = (x 3)²` at `p₀`). -/
 theorem sec5_eq458_471_R11_33_M11_33_counterexample :
-    let a : ℝ → ℝ := Real.exp
+    (let a : ℝ → ℝ := Real.exp
     let N := fun (_ : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4)) (_ _ : Fin 4) ↦ (0 : ℝ)
     let x₀ : EuclideanSpace ℝ (Fin 4) := WithLp.toLp 2 ![0, 1, Real.pi / 2, 0]
     let p₀ : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) := (x₀, 0)
@@ -544,18 +545,18 @@ theorem sec5_eq458_471_R11_33_M11_33_counterexample :
       (∀ c k, DifferentiableAt ℝ (fun q ↦ N q c k) pθ) ∧
       ContDiffAt ℝ 2 g₁ p₀ ∧ ContDiffAt ℝ 2 g₃ p₀ ∧ ContDiffAt ℝ 2 f₁ p₀ ∧
       ContDiffAt ℝ 2 f₂ p₀ ∧ ContDiffAt ℝ 2 f₂ pθ ∧ ContDiffAt ℝ 2 f₃ p₀ ∧
-      repairedRicciM (flrwBaseMetric a 0) N g₁ p₀ 1 1 = 0 ∧ paperFRW_M11 a 0 N g₁ p₀ = 2 ∧
-      repairedRicciM (flrwBaseMetric a 0) N g₁ p₀ 1 1 ≠ paperFRW_M11 a 0 N g₁ p₀ ∧
-      repairedRicciM (flrwBaseMetric a 0) N f₂ p₀ 2 2 = 0 ∧ paperFRW_M22 a 0 N f₂ p₀ = 2 ∧
-      repairedRicciM (flrwBaseMetric a 0) N f₂ p₀ 2 2 ≠ paperFRW_M22 a 0 N f₂ p₀ ∧
-      repairedRicciM (flrwBaseMetric a 0) N g₃ p₀ 3 3 = 0 ∧ paperFRW_M33 a 0 N g₃ p₀ = 2 ∧
-      repairedRicciM (flrwBaseMetric a 0) N g₃ p₀ 3 3 ≠ paperFRW_M33 a 0 N g₃ p₀ ∧
-      horizRicci (flrwBaseMetric a 0) N f₁ p₀ 1 1 = -2 ∧ paperFRW_R11 a 0 N f₁ p₀ = 3 ∧
-      horizRicci (flrwBaseMetric a 0) N f₁ p₀ 1 1 ≠ paperFRW_R11 a 0 N f₁ p₀ ∧
-      horizRicci (flrwBaseMetric a 0) N f₂ pθ 2 2 = 5 / 2 ∧ paperFRW_R22 a 0 N f₂ pθ = 7 / 2 ∧
-      horizRicci (flrwBaseMetric a 0) N f₂ pθ 2 2 ≠ paperFRW_R22 a 0 N f₂ pθ ∧
-      horizRicci (flrwBaseMetric a 0) N f₃ p₀ 3 3 = 0 ∧ paperFRW_R33 a 0 N f₃ p₀ = 3 ∧
-      horizRicci (flrwBaseMetric a 0) N f₃ p₀ 3 3 ≠ paperFRW_R33 a 0 N f₃ p₀ := by
+      repairedRicciM (flrwBaseMetric a 0) N g₁ p₀ 1 1 = 0 ∧ paperFRWM11 a 0 N g₁ p₀ = 2 ∧
+      repairedRicciM (flrwBaseMetric a 0) N g₁ p₀ 1 1 ≠ paperFRWM11 a 0 N g₁ p₀ ∧
+      repairedRicciM (flrwBaseMetric a 0) N f₂ p₀ 2 2 = 0 ∧ paperFRWM22 a 0 N f₂ p₀ = 2 ∧
+      repairedRicciM (flrwBaseMetric a 0) N f₂ p₀ 2 2 ≠ paperFRWM22 a 0 N f₂ p₀ ∧
+      repairedRicciM (flrwBaseMetric a 0) N g₃ p₀ 3 3 = 0 ∧ paperFRWM33 a 0 N g₃ p₀ = 2 ∧
+      repairedRicciM (flrwBaseMetric a 0) N g₃ p₀ 3 3 ≠ paperFRWM33 a 0 N g₃ p₀ ∧
+      horizRicci (flrwBaseMetric a 0) N f₁ p₀ 1 1 = -2 ∧ paperFRWR11 a 0 N f₁ p₀ = 3 ∧
+      horizRicci (flrwBaseMetric a 0) N f₁ p₀ 1 1 ≠ paperFRWR11 a 0 N f₁ p₀ ∧
+      horizRicci (flrwBaseMetric a 0) N f₂ pθ 2 2 = 5 / 2 ∧ paperFRWR22 a 0 N f₂ pθ = 7 / 2 ∧
+      horizRicci (flrwBaseMetric a 0) N f₂ pθ 2 2 ≠ paperFRWR22 a 0 N f₂ pθ ∧
+      horizRicci (flrwBaseMetric a 0) N f₃ p₀ 3 3 = 0 ∧ paperFRWR33 a 0 N f₃ p₀ = 3 ∧
+      horizRicci (flrwBaseMetric a 0) N f₃ p₀ 3 3 ≠ paperFRWR33 a 0 N f₃ p₀) := by
   intro a N x₀ p₀ xθ pθ g₁ g₃ f₁ f₂ f₃
   obtain ⟨hx₀, ⟨hk₀, hr₀, hsin₀⟩, ha2₀, _, ha₀, hbm₀, hsymm₀, hnd₀, hN_int, hN_diff₀⟩ :=
     flrw_p0_standing p₀ N rfl rfl
@@ -599,29 +600,29 @@ theorem sec5_eq458_471_R11_33_M11_33_counterexample :
   have hM1_true : repairedRicciM (flrwBaseMetric a 0) N g₁ p₀ 1 1 = 0 := by
     dsimp only [a]; rw [repairedRicciM_flrw_11 N g₁ ha₀ hk₀ hr₀ hsin₀,
       hg₁_d1 0, hg₁_d1 2, hg₁_d1 3]; norm_num
-  have hM1_pap : paperFRW_M11 a 0 N g₁ p₀ = 2 := by
+  have hM1_pap : paperFRWM11 a 0 N g₁ p₀ = 2 := by
     rw [paperFRW_M11_def, hg₁_d1 0, hg₁_d1 1, hg₁_d1 2, hg₁_d1 3]; norm_num
   have hM2_true : repairedRicciM (flrwBaseMetric a 0) N f₂ p₀ 2 2 = 0 := by
     dsimp only [a]; rw [repairedRicciM_flrw_22 N f₂ ha₀ hk₀ hr₀ hsin₀,
       hf₂_d1₀ 0, hf₂_d1₀ 1, hf₂_d1₀ 3]; norm_num
-  have hM2_pap : paperFRW_M22 a 0 N f₂ p₀ = 2 := by
+  have hM2_pap : paperFRWM22 a 0 N f₂ p₀ = 2 := by
     rw [paperFRW_M22_def, hf₂_d1₀ 0, hf₂_d1₀ 1, hf₂_d1₀ 2, hf₂_d1₀ 3]; norm_num
   have hM3_true : repairedRicciM (flrwBaseMetric a 0) N g₃ p₀ 3 3 = 0 := by
     dsimp only [a]; rw [repairedRicciM_flrw_33 N g₃ ha₀ hk₀ hr₀ hsin₀,
       hg₃_d1 0, hg₃_d1 1, hg₃_d1 2]; norm_num
-  have hM3_pap : paperFRW_M33 a 0 N g₃ p₀ = 2 := by
+  have hM3_pap : paperFRWM33 a 0 N g₃ p₀ = 2 := by
     rw [paperFRW_M33_def, hg₃_d1 0, hg₃_d1 1, hg₃_d1 2, hg₃_d1 3]; norm_num
   have hR1_true : horizRicci (flrwBaseMetric a 0) N f₁ p₀ 1 1 = -2 := by
     dsimp only [a]; rw [horizRicci_flrw_11 N ha2₀ ha₀ hk₀ hr₀ hsin₀ hf₁_cd hN_diff₀]
     simp only [hf₁_d2, hf₁_d1, hx₀.1, hx₀.2.1, hx₀.2.2.1, Real.deriv_exp, Real.exp_zero]
     norm_num
-  have hR1_pap : paperFRW_R11 a 0 N f₁ p₀ = 3 := by
+  have hR1_pap : paperFRWR11 a 0 N f₁ p₀ = 3 := by
     rw [paperFRW_R11_def, paperFRW_L11_def, paperFRW_M11_def]
     simp only [hf₁_d2, hf₁_d1, a, hx₀.1, hx₀.2.1, Real.deriv_exp, Real.exp_zero]; norm_num
   have hR2_true : horizRicci (flrwBaseMetric a 0) N f₂ pθ 2 2 = 5 / 2 := by
     dsimp only [a]; rw [horizRicci_flrw_22 N ha2θ haθ hkθ hrθ hsinθ hf₂_cdθ hN_diffθ]
     simp only [hf₂_d2θ, hf₂_d1θ, hxθ.1, hxθ.2.1, Real.deriv_exp, Real.exp_zero, hcotθ]; norm_num
-  have hR2_pap : paperFRW_R22 a 0 N f₂ pθ = 7 / 2 := by
+  have hR2_pap : paperFRWR22 a 0 N f₂ pθ = 7 / 2 := by
     rw [paperFRW_R22_def, paperFRW_L22_def, paperFRW_M22_def]
     simp only [hf₂_d2θ, hf₂_d1θ, a, hxθ.1, hxθ.2.1, Real.deriv_exp, Real.exp_zero, hsinθ_val]
     norm_num
@@ -629,7 +630,7 @@ theorem sec5_eq458_471_R11_33_M11_33_counterexample :
     dsimp only [a]; rw [horizRicci_flrw_33 N ha2₀ ha₀ hk₀ hr₀ hsin₀ hf₃_cd hN_diff₀]
     simp only [hf₃_d2, hf₃_d1, hx₀.1, hx₀.2.1, hx₀.2.2.1, Real.deriv_exp, Real.exp_zero,
       Real.sin_pi_div_two]; norm_num
-  have hR3_pap : paperFRW_R33 a 0 N f₃ p₀ = 3 := by
+  have hR3_pap : paperFRWR33 a 0 N f₃ p₀ = 3 := by
     rw [paperFRW_R33_def, paperFRW_L33_def, paperFRW_M33_def]
     simp only [hf₃_d2, hf₃_d1, a, hx₀.1, hx₀.2.1, hx₀.2.2.1, Real.deriv_exp, Real.exp_zero,
       Real.sin_pi_div_two]; norm_num
@@ -642,13 +643,13 @@ theorem sec5_eq458_471_R11_33_M11_33_counterexample :
 /-- Counterexample to Section 5 Eqs. (477)--(478) of `apssamp.tex` (`S_{00}` and `S_{11}`):
 with `κ = 0`, `a = Real.exp`, and `p₀ = ((0, 1, π/2, 0), 0)`:
 * `f₁(x, y) = 2 * y 3` exposes the cubic `(∂̄_3 f)^3` typo in Eq. (477):
-  `vertRicci ... 0 0 = 2 ≠ -2 = paperFRW_S00 ...`;
+  `vertRicci ... 0 0 = 2 ≠ -2 = paperFRWS00 ...`;
 * `f₂(x, y) = (y 0)²` exposes the omitted `-(3/2) ∂̄_{00} f` term in Eq. (477):
-  `vertRicci ... 0 0 = -3 ≠ 0 = paperFRW_S00 ...`;
+  `vertRicci ... 0 0 = -3 ≠ 0 = paperFRWS00 ...`;
 * `f₃(x, y) = (y 1)²` exposes the omitted `-(3/2) ∂̄_{11} f` term in Eq. (478):
-  `vertRicci ... 1 1 = -3 ≠ 0 = paperFRW_S11 ...`. -/
+  `vertRicci ... 1 1 = -3 ≠ 0 = paperFRWS11 ...`. -/
 theorem sec5_eq477_478_S00_S11_counterexample :
-    let a : ℝ → ℝ := Real.exp
+    (let a : ℝ → ℝ := Real.exp
     let x₀ : EuclideanSpace ℝ (Fin 4) := WithLp.toLp 2 ![0, 1, Real.pi / 2, 0]
     let p₀ : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) := (x₀, 0)
     let f₁ := fun q : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) ↦ 2 * q.2 3
@@ -659,12 +660,12 @@ theorem sec5_eq477_478_S00_S11_counterexample :
       (flrwBaseMetric a 0 p₀.1).toBilinForm.IsSymm ∧
       (flrwBaseMetric a 0 p₀.1).toBilinForm.Nondegenerate ∧
       ContDiffAt ℝ 2 f₁ p₀ ∧ ContDiffAt ℝ 2 f₂ p₀ ∧ ContDiffAt ℝ 2 f₃ p₀ ∧
-      vertRicci (flrwBaseMetric a 0) f₁ p₀ 0 0 = 2 ∧ paperFRW_S00 a 0 f₁ p₀ = -2 ∧
-      vertRicci (flrwBaseMetric a 0) f₁ p₀ 0 0 ≠ paperFRW_S00 a 0 f₁ p₀ ∧
-      vertRicci (flrwBaseMetric a 0) f₂ p₀ 0 0 = -3 ∧ paperFRW_S00 a 0 f₂ p₀ = 0 ∧
-      vertRicci (flrwBaseMetric a 0) f₂ p₀ 0 0 ≠ paperFRW_S00 a 0 f₂ p₀ ∧
-      vertRicci (flrwBaseMetric a 0) f₃ p₀ 1 1 = -3 ∧ paperFRW_S11 a 0 f₃ p₀ = 0 ∧
-      vertRicci (flrwBaseMetric a 0) f₃ p₀ 1 1 ≠ paperFRW_S11 a 0 f₃ p₀ := by
+      vertRicci (flrwBaseMetric a 0) f₁ p₀ 0 0 = 2 ∧ paperFRWS00 a 0 f₁ p₀ = -2 ∧
+      vertRicci (flrwBaseMetric a 0) f₁ p₀ 0 0 ≠ paperFRWS00 a 0 f₁ p₀ ∧
+      vertRicci (flrwBaseMetric a 0) f₂ p₀ 0 0 = -3 ∧ paperFRWS00 a 0 f₂ p₀ = 0 ∧
+      vertRicci (flrwBaseMetric a 0) f₂ p₀ 0 0 ≠ paperFRWS00 a 0 f₂ p₀ ∧
+      vertRicci (flrwBaseMetric a 0) f₃ p₀ 1 1 = -3 ∧ paperFRWS11 a 0 f₃ p₀ = 0 ∧
+      vertRicci (flrwBaseMetric a 0) f₃ p₀ 1 1 ≠ paperFRWS11 a 0 f₃ p₀) := by
   intro a x₀ p₀ f₁ f₂ f₃
   obtain ⟨hx₀, ⟨hk₀, hr₀, hsin₀⟩, ha2₀, _, ha₀, hbm₀, hsymm₀, hnd₀, _, _⟩ :=
     flrw_p0_standing p₀ (fun _ _ _ ↦ 0) rfl rfl
@@ -695,18 +696,18 @@ theorem sec5_eq477_478_S00_S11_counterexample :
     dsimp only [a]; rw [vertRicci_flrw_00 ha₀ hk₀ hr₀ hsin₀ hf₁_r,
       hv₁_2 0 0, hv₁_2 1 1, hv₁_2 2 2, hv₁_2 3 3, hv₁_1 1, hv₁_1 2, hv₁_1 3]
     simp [hx₀.1, hx₀.2.1, hx₀.2.2.1]; norm_num
-  have hS1_pap : paperFRW_S00 a 0 f₁ p₀ = -2 := by
+  have hS1_pap : paperFRWS00 a 0 f₁ p₀ = -2 := by
     rw [paperFRW_S00_def, hv₁_2 1 1, hv₁_2 2 2, hv₁_2 3 3, hv₁_1 1, hv₁_1 2, hv₁_1 3]
     simp [a, hx₀.1, hx₀.2.1, hx₀.2.2.1]; norm_num
   have hS2_true : vertRicci (flrwBaseMetric a 0) f₂ p₀ 0 0 = -3 := by
     dsimp only [a]; rw [vertRicci_flrw_00 ha₀ hk₀ hr₀ hsin₀ hf₂_r,
       hv₂_2 0 0, hv₂_2 1 1, hv₂_2 2 2, hv₂_2 3 3, hv₂_1 1, hv₂_1 2, hv₂_1 3]; norm_num
-  have hS2_pap : paperFRW_S00 a 0 f₂ p₀ = 0 := by
+  have hS2_pap : paperFRWS00 a 0 f₂ p₀ = 0 := by
     rw [paperFRW_S00_def, hv₂_2 1 1, hv₂_2 2 2, hv₂_2 3 3, hv₂_1 1, hv₂_1 2, hv₂_1 3]; norm_num
   have hS3_true : vertRicci (flrwBaseMetric a 0) f₃ p₀ 1 1 = -3 := by
     dsimp only [a]; rw [vertRicci_flrw_11 ha₀ hk₀ hr₀ hsin₀ hf₃_r,
       hv₃_2 0 0, hv₃_2 1 1, hv₃_2 2 2, hv₃_2 3 3, hv₃_1 0, hv₃_1 2, hv₃_1 3]; norm_num
-  have hS3_pap : paperFRW_S11 a 0 f₃ p₀ = 0 := by
+  have hS3_pap : paperFRWS11 a 0 f₃ p₀ = 0 := by
     rw [paperFRW_S11_def, hv₃_2 0 0, hv₃_2 2 2, hv₃_2 3 3, hv₃_1 0, hv₃_1 2, hv₃_1 3]; norm_num
   refine ⟨ha2₀, ha₀, hk₀, hr₀, hsin₀, hbm₀, hsymm₀, hnd₀, hf₁_cd, hf₂_cd, hf₃_cd,
     hS1_true, hS1_pap, by linarith, hS2_true, hS2_pap, by linarith,
@@ -714,14 +715,14 @@ theorem sec5_eq477_478_S00_S11_counterexample :
 
 /-- Counterexample to Section 5 Eqs. (479)--(482) of `apssamp.tex` (`S_{22}` and `S_{33}`):
 with `κ = 0`, `a = Real.exp`, and `p₀ = ((0, 1, π/2, 0), 0)`:
-* `f₂(x, y) = (y 2)²` gives `vertRicci ... 2 2 = -3 ≠ 0 = paperFRW_S22 ...` (omitted
+* `f₂(x, y) = (y 2)²` gives `vertRicci ... 2 2 = -3 ≠ 0 = paperFRWS22 ...` (omitted
   `-(3/2) ∂̄_{22} f`);
-* `f₃(x, y) = (y 3)²` gives `vertRicci ... 3 3 = -3 ≠ 0 = paperFRW_S33 ...` (omitted
+* `f₃(x, y) = (y 3)²` gives `vertRicci ... 3 3 = -3 ≠ 0 = paperFRWS33 ...` (omitted
   `-(3/2) ∂̄_{33} f`);
-* `f₀(x, y) = y 0` gives `vertRicci ... 2 2 = 1/2 ≠ -1/4 = paperFRW_S22 ...` and
-  `vertRicci ... 3 3 = 1/2 ≠ -1/4 = paperFRW_S33 ...` (`+2⁻¹` vs `-4⁻¹` on `(∂̄_0 f)²`). -/
+* `f₀(x, y) = y 0` gives `vertRicci ... 2 2 = 1/2 ≠ -1/4 = paperFRWS22 ...` and
+  `vertRicci ... 3 3 = 1/2 ≠ -1/4 = paperFRWS33 ...` (`+2⁻¹` vs `-4⁻¹` on `(∂̄_0 f)²`). -/
 theorem sec5_eq479_482_S22_S33_counterexample :
-    let a : ℝ → ℝ := Real.exp
+    (let a : ℝ → ℝ := Real.exp
     let x₀ : EuclideanSpace ℝ (Fin 4) := WithLp.toLp 2 ![0, 1, Real.pi / 2, 0]
     let p₀ : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) := (x₀, 0)
     let f₂ := fun q : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) ↦ (q.2 2) ^ 2
@@ -732,16 +733,16 @@ theorem sec5_eq479_482_S22_S33_counterexample :
       (flrwBaseMetric a 0 p₀.1).toBilinForm.IsSymm ∧
       (flrwBaseMetric a 0 p₀.1).toBilinForm.Nondegenerate ∧
       ContDiffAt ℝ 2 f₂ p₀ ∧ ContDiffAt ℝ 2 f₃ p₀ ∧ ContDiffAt ℝ 2 f₀ p₀ ∧
-      vertRicci (flrwBaseMetric a 0) f₂ p₀ 2 2 = -3 ∧ paperFRW_S22 a 0 f₂ p₀ = 0 ∧
-      vertRicci (flrwBaseMetric a 0) f₂ p₀ 2 2 ≠ paperFRW_S22 a 0 f₂ p₀ ∧
-      vertRicci (flrwBaseMetric a 0) f₃ p₀ 3 3 = -3 ∧ paperFRW_S33 a 0 f₃ p₀ = 0 ∧
-      vertRicci (flrwBaseMetric a 0) f₃ p₀ 3 3 ≠ paperFRW_S33 a 0 f₃ p₀ ∧
+      vertRicci (flrwBaseMetric a 0) f₂ p₀ 2 2 = -3 ∧ paperFRWS22 a 0 f₂ p₀ = 0 ∧
+      vertRicci (flrwBaseMetric a 0) f₂ p₀ 2 2 ≠ paperFRWS22 a 0 f₂ p₀ ∧
+      vertRicci (flrwBaseMetric a 0) f₃ p₀ 3 3 = -3 ∧ paperFRWS33 a 0 f₃ p₀ = 0 ∧
+      vertRicci (flrwBaseMetric a 0) f₃ p₀ 3 3 ≠ paperFRWS33 a 0 f₃ p₀ ∧
       vertRicci (flrwBaseMetric a 0) f₀ p₀ 2 2 = 1 / 2 ∧
-      paperFRW_S22 a 0 f₀ p₀ = -(1 / 4) ∧
-      vertRicci (flrwBaseMetric a 0) f₀ p₀ 2 2 ≠ paperFRW_S22 a 0 f₀ p₀ ∧
+      paperFRWS22 a 0 f₀ p₀ = -(1 / 4) ∧
+      vertRicci (flrwBaseMetric a 0) f₀ p₀ 2 2 ≠ paperFRWS22 a 0 f₀ p₀ ∧
       vertRicci (flrwBaseMetric a 0) f₀ p₀ 3 3 = 1 / 2 ∧
-      paperFRW_S33 a 0 f₀ p₀ = -(1 / 4) ∧
-      vertRicci (flrwBaseMetric a 0) f₀ p₀ 3 3 ≠ paperFRW_S33 a 0 f₀ p₀ := by
+      paperFRWS33 a 0 f₀ p₀ = -(1 / 4) ∧
+      vertRicci (flrwBaseMetric a 0) f₀ p₀ 3 3 ≠ paperFRWS33 a 0 f₀ p₀) := by
   intro a x₀ p₀ f₂ f₃ f₀
   obtain ⟨hx₀, ⟨hk₀, hr₀, hsin₀⟩, ha2₀, _, ha₀, hbm₀, hsymm₀, hnd₀, _, _⟩ :=
     flrw_p0_standing p₀ (fun _ _ _ ↦ 0) rfl rfl
@@ -772,25 +773,25 @@ theorem sec5_eq479_482_S22_S33_counterexample :
   have hS2_true : vertRicci (flrwBaseMetric a 0) f₂ p₀ 2 2 = -3 := by
     dsimp only [a]; rw [vertRicci_flrw_22 ha₀ hk₀ hr₀ hsin₀ hf₂_r,
       hv₂_2 0 0, hv₂_2 1 1, hv₂_2 2 2, hv₂_2 3 3, hv₂_1 0, hv₂_1 1, hv₂_1 3]; norm_num
-  have hS2_pap : paperFRW_S22 a 0 f₂ p₀ = 0 := by
+  have hS2_pap : paperFRWS22 a 0 f₂ p₀ = 0 := by
     rw [paperFRW_S22_def, hv₂_2 0 0, hv₂_2 1 1, hv₂_2 3 3, hv₂_1 0, hv₂_1 1, hv₂_1 3]; norm_num
   have hS3_true : vertRicci (flrwBaseMetric a 0) f₃ p₀ 3 3 = -3 := by
     dsimp only [a]; rw [vertRicci_flrw_33 ha₀ hk₀ hr₀ hsin₀ hf₃_r,
       hv₃_2 0 0, hv₃_2 1 1, hv₃_2 2 2, hv₃_2 3 3, hv₃_1 0, hv₃_1 1, hv₃_1 2]; norm_num
-  have hS3_pap : paperFRW_S33 a 0 f₃ p₀ = 0 := by
+  have hS3_pap : paperFRWS33 a 0 f₃ p₀ = 0 := by
     rw [paperFRW_S33_def, hv₃_2 0 0, hv₃_2 1 1, hv₃_2 2 2, hv₃_1 0, hv₃_1 1, hv₃_1 2]; norm_num
   have hS02_true : vertRicci (flrwBaseMetric a 0) f₀ p₀ 2 2 = 1 / 2 := by
     dsimp only [a]; rw [vertRicci_flrw_22 ha₀ hk₀ hr₀ hsin₀ hf₀_r,
       hv₀_2 0 0, hv₀_2 1 1, hv₀_2 2 2, hv₀_2 3 3, hv₀_1 0, hv₀_1 1, hv₀_1 3]
     simp [hx₀.1, hx₀.2.1]
-  have hS02_pap : paperFRW_S22 a 0 f₀ p₀ = -(1 / 4) := by
+  have hS02_pap : paperFRWS22 a 0 f₀ p₀ = -(1 / 4) := by
     rw [paperFRW_S22_def, hv₀_2 0 0, hv₀_2 1 1, hv₀_2 3 3, hv₀_1 0, hv₀_1 1, hv₀_1 3]
     simp [a, hx₀.1, hx₀.2.1]
   have hS03_true : vertRicci (flrwBaseMetric a 0) f₀ p₀ 3 3 = 1 / 2 := by
     dsimp only [a]; rw [vertRicci_flrw_33 ha₀ hk₀ hr₀ hsin₀ hf₀_r,
       hv₀_2 0 0, hv₀_2 1 1, hv₀_2 2 2, hv₀_2 3 3, hv₀_1 0, hv₀_1 1, hv₀_1 2]
     simp [hx₀.1, hx₀.2.1, hx₀.2.2.1, Real.sin_pi_div_two]
-  have hS03_pap : paperFRW_S33 a 0 f₀ p₀ = -(1 / 4) := by
+  have hS03_pap : paperFRWS33 a 0 f₀ p₀ = -(1 / 4) := by
     rw [paperFRW_S33_def, hv₀_2 0 0, hv₀_2 1 1, hv₀_2 2 2, hv₀_1 0, hv₀_1 1, hv₀_1 2]
     simp [a, hx₀.1, hx₀.2.1, hx₀.2.2.1, Real.sin_pi_div_two]
   refine ⟨ha2₀, ha₀, hk₀, hr₀, hsin₀, hbm₀, hsymm₀, hnd₀, hf₂_cd, hf₃_cd, hf₀_cd,
@@ -799,9 +800,9 @@ theorem sec5_eq479_482_S22_S33_counterexample :
 
 /-- Counterexample to Section 5 Eq. (483) of `apssamp.tex` (off-diagonal `S_{bc}`):
 with `κ = 0`, `a = Real.exp`, `p₀ = ((0, 1, π/2, 0), 0)`, and `f(x, y) = y 0 * y 1`,
-`vertRicci (flrwBaseMetric a 0) f p₀ 0 1 = -1 ≠ 1 / 2 = paperFRW_S_offdiag f p₀ 0 1`. -/
+`vertRicci (flrwBaseMetric a 0) f p₀ 0 1 = -1 ≠ 1 / 2 = paperFRWSOffdiag f p₀ 0 1`. -/
 theorem sec5_eq483_S_offdiag_counterexample :
-    let a : ℝ → ℝ := Real.exp
+    (let a : ℝ → ℝ := Real.exp
     let x₀ : EuclideanSpace ℝ (Fin 4) := WithLp.toLp 2 ![0, 1, Real.pi / 2, 0]
     let p₀ : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) := (x₀, 0)
     let f := fun q : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) ↦ q.2 0 * q.2 1
@@ -810,8 +811,8 @@ theorem sec5_eq483_S_offdiag_counterexample :
       (flrwBaseMetric a 0 p₀.1).toBilinForm.IsSymm ∧
       (flrwBaseMetric a 0 p₀.1).toBilinForm.Nondegenerate ∧ ContDiffAt ℝ 2 f p₀ ∧
       vertRicci (flrwBaseMetric a 0) f p₀ 0 1 = -1 ∧
-      paperFRW_S_offdiag f p₀ 0 1 = 1 / 2 ∧
-      vertRicci (flrwBaseMetric a 0) f p₀ 0 1 ≠ paperFRW_S_offdiag f p₀ 0 1 := by
+      paperFRWSOffdiag f p₀ 0 1 = 1 / 2 ∧
+      vertRicci (flrwBaseMetric a 0) f p₀ 0 1 ≠ paperFRWSOffdiag f p₀ 0 1) := by
   intro a x₀ p₀ f
   obtain ⟨_, ⟨hk₀, hr₀, hsin₀⟩, ha2₀, _, ha₀, hbm₀, hsymm₀, hnd₀, _, _⟩ :=
     flrw_p0_standing p₀ (fun _ _ _ ↦ 0) rfl rfl
@@ -825,20 +826,20 @@ theorem sec5_eq483_S_offdiag_counterexample :
   have htrue : vertRicci (flrwBaseMetric a 0) f p₀ 0 1 = -1 := by
     dsimp only [a]; rw [vertRicci_flrw_of_ne ha₀ hk₀ hr₀ hsin₀ hf_r (by decide), hv01, hv0, hv1]
     norm_num
-  have hpap : paperFRW_S_offdiag f p₀ 0 1 = 1 / 2 := by
+  have hpap : paperFRWSOffdiag f p₀ 0 1 = 1 / 2 := by
     rw [paperFRW_S_offdiag_def, hv01, hv0, hv1]; norm_num
   refine ⟨ha2₀, ha₀, hk₀, hr₀, hsin₀, hbm₀, hsymm₀, hnd₀, hf_cd, htrue, hpap, by linarith⟩
 
 /-- Counterexample to Section 5 Eqs. (488)--(497) of `apssamp.tex` (scalars `R`, `S`, `ℛ`, and
 `S̃`): with `κ = 0`, `a = Real.exp`, `N = 0`, `p₀ = ((0, 1, π/2, 0), 0)`, and
 `f(x, y) = (x 0)² + (y 0)²`:
-* `horizScalarR = 18 ≠ 15 = paperFRW_R`,
-* `vertScalarS = 6 ≠ -3 = paperFRW_S`,
-* `bundleScalarR = 24 ≠ 12 = paperFRW_bundleR`, and
-* `paperFRW_STilde = -4 ≠ 4 = paperVertScalarSTilde` (opposite sign on `Δ_V f` between Eq. (283)
+* `horizScalarR = 18 ≠ 15 = paperFRWR`,
+* `vertScalarS = 6 ≠ -3 = paperFRWS`,
+* `bundleScalarR = 24 ≠ 12 = paperFRWBundleR`, and
+* `paperFRWSTilde = -4 ≠ 4 = paperVertScalarSTilde` (opposite sign on `Δ_V f` between Eq. (283)
   and Eq. (497)). -/
 theorem sec5_eq488_497_scalars_counterexample :
-    let a : ℝ → ℝ := Real.exp
+    (let a : ℝ → ℝ := Real.exp
     let N := fun (_ : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4)) (_ _ : Fin 4) ↦ (0 : ℝ)
     let x₀ : EuclideanSpace ℝ (Fin 4) := WithLp.toLp 2 ![0, 1, Real.pi / 2, 0]
     let p₀ : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) := (x₀, 0)
@@ -848,14 +849,14 @@ theorem sec5_eq488_497_scalars_counterexample :
       (flrwBaseMetric a 0 p₀.1).toBilinForm.IsSymm ∧
       (flrwBaseMetric a 0 p₀.1).toBilinForm.Nondegenerate ∧ IsIntegrableNonlinearConn N ∧
       (∀ c k, DifferentiableAt ℝ (fun q ↦ N q c k) p₀) ∧ ContDiffAt ℝ 2 f p₀ ∧
-      horizScalarR (flrwBaseMetric a 0) N f p₀ = 18 ∧ paperFRW_R a 0 N f p₀ = 15 ∧
-      horizScalarR (flrwBaseMetric a 0) N f p₀ ≠ paperFRW_R a 0 N f p₀ ∧
-      vertScalarS (flrwBaseMetric a 0) f p₀ = 6 ∧ paperFRW_S a 0 f p₀ = -3 ∧
-      vertScalarS (flrwBaseMetric a 0) f p₀ ≠ paperFRW_S a 0 f p₀ ∧
-      bundleScalarR (flrwBaseMetric a 0) N f p₀ = 24 ∧ paperFRW_bundleR a 0 N f p₀ = 12 ∧
-      bundleScalarR (flrwBaseMetric a 0) N f p₀ ≠ paperFRW_bundleR a 0 N f p₀ ∧
-      paperFRW_STilde a 0 f p₀ = -4 ∧ paperVertScalarSTilde (flrwBaseMetric a 0) f p₀ = 4 ∧
-      paperFRW_STilde a 0 f p₀ ≠ paperVertScalarSTilde (flrwBaseMetric a 0) f p₀ := by
+      horizScalarR (flrwBaseMetric a 0) N f p₀ = 18 ∧ paperFRWR a 0 N f p₀ = 15 ∧
+      horizScalarR (flrwBaseMetric a 0) N f p₀ ≠ paperFRWR a 0 N f p₀ ∧
+      vertScalarS (flrwBaseMetric a 0) f p₀ = 6 ∧ paperFRWS a 0 f p₀ = -3 ∧
+      vertScalarS (flrwBaseMetric a 0) f p₀ ≠ paperFRWS a 0 f p₀ ∧
+      bundleScalarR (flrwBaseMetric a 0) N f p₀ = 24 ∧ paperFRWBundleR a 0 N f p₀ = 12 ∧
+      bundleScalarR (flrwBaseMetric a 0) N f p₀ ≠ paperFRWBundleR a 0 N f p₀ ∧
+      paperFRWSTilde a 0 f p₀ = -4 ∧ paperVertScalarSTilde (flrwBaseMetric a 0) f p₀ = 4 ∧
+      paperFRWSTilde a 0 f p₀ ≠ paperVertScalarSTilde (flrwBaseMetric a 0) f p₀) := by
   intro a N x₀ p₀ f
   obtain ⟨hx₀, ⟨hk₀, hr₀, hsin₀⟩, ha2₀, _, ha₀, hbm₀, hsymm₀, hnd₀, hN_int, hN_diff⟩ :=
     flrw_p0_standing p₀ N rfl rfl
@@ -876,19 +877,19 @@ theorem sec5_eq488_497_scalars_counterexample :
   have hR_true : horizScalarR (flrwBaseMetric a 0) N f p₀ = 18 := by
     dsimp only [a]; rw [horizScalarR_flrw_coord N ha2₀ ha₀ hk₀ hr₀ hsin₀ hf_cd hN_diff, hfp]
     simp only [hh1, hh2, hx₀.1, Real.deriv_exp, Real.exp_zero]; norm_num
-  have hR_pap : paperFRW_R a 0 N f p₀ = 15 := by
+  have hR_pap : paperFRWR a 0 N f p₀ = 15 := by
     rw [paperFRW_R_def, paperFRW_K_def, paperFRW_L_def, paperFRW_M_def, hfp]
     simp only [hh1, hh2, a, hx₀.1, Real.deriv_exp, Real.exp_zero]; norm_num
-  have hST_pap : paperFRW_STilde a 0 f p₀ = -4 := by
+  have hST_pap : paperFRWSTilde a 0 f p₀ = -4 := by
     rw [paperFRW_STilde_def]; simp only [hv1, hv2]; norm_num
   have hS_true : vertScalarS (flrwBaseMetric a 0) f p₀ = 6 := by
     dsimp only [a]; rw [vertScalarS_flrw_coord ha₀ hk₀ hr₀ hsin₀ hf_r, hfp]
     simp only [hv1, hv2, hx₀.1, hx₀.2.1, hx₀.2.2.1, neg_zero, Real.exp_zero, Real.sin_pi_div_two]
     norm_num
-  have hS_pap : paperFRW_S a 0 f p₀ = -3 := by rw [paperFRW_S_def, hST_pap, hfp]; simp
+  have hS_pap : paperFRWS a 0 f p₀ = -3 := by rw [paperFRW_S_def, hST_pap, hfp]; simp
   have hB_true : bundleScalarR (flrwBaseMetric a 0) N f p₀ = 24 := by
     rw [bundleScalarR_def, hR_true, hS_true]; norm_num
-  have hB_pap : paperFRW_bundleR a 0 N f p₀ = 12 := by
+  have hB_pap : paperFRWBundleR a 0 N f p₀ = 12 := by
     rw [paperFRW_bundleR_eq, hR_pap, hS_pap]; norm_num
   have hST_283 : paperVertScalarSTilde (flrwBaseMetric a 0) f p₀ = 4 := by
     dsimp only [a]
@@ -907,7 +908,7 @@ all standing assumptions hold and:
 * `SatisfiesBundleFieldEqs` holds jointly with `(ρ, p, φ, ψ) = (27/4, -27/4, 27/4, -33/4)`, while
   `ρ - 5 φ = -27 ≠ -45 = 3 e^f (p + ψ)` (contradicting Eq. (546) when `∂̄_{00} f ≠ 0`). -/
 theorem sec5_line544_546_isotropic_counterexample :
-    let a : ℝ → ℝ := Real.exp
+    (let a : ℝ → ℝ := Real.exp
     let N := fun (_ : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4)) (_ _ : Fin 4) ↦ (0 : ℝ)
     let x₀ : EuclideanSpace ℝ (Fin 4) := WithLp.toLp 2 ![0, 1, Real.pi / 2, 0]
     let p₀ : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) := (x₀, 0)
@@ -932,7 +933,7 @@ theorem sec5_line544_546_isotropic_counterexample :
         (flrwFluidStress a 0 f p₀ (27 / 4) (-33 / 4)) ∧
       (27 / 4 : ℝ) - 5 * (27 / 4) = -27 ∧
       3 * Real.exp (f p₀) * (-(27 / 4) + -(33 / 4)) = -45 ∧
-      (27 / 4 : ℝ) - 5 * (27 / 4) ≠ 3 * Real.exp (f p₀) * (-(27 / 4) + -(33 / 4)) := by
+      (27 / 4 : ℝ) - 5 * (27 / 4) ≠ 3 * Real.exp (f p₀) * (-(27 / 4) + -(33 / 4))) := by
   intro a N x₀ p₀ g f
   obtain ⟨hx₀, ⟨hk₀, hr₀, hsin₀⟩, ha2₀, _, ha₀, hbm₀, hsymm₀, hnd₀, hN_int, hN_diff⟩ :=
     flrw_p0_standing p₀ N rfl rfl
@@ -1041,11 +1042,11 @@ theorem sec5_line544_546_isotropic_counterexample :
 /-- Counterexample to Section 5 lines 579--590 of `apssamp.tex` (linear conformal factor
 `f(x, y) = t + y⁰`, `β = 1`, `μ = 1`, `ν = 0`, `κ = 0`, `N = 0`, `a = Real.exp` at
 `p₀ = ((0, 1, π/2, 0), 0)`):
-* `H = a'/a = 1`, while `paperFRW_X = 3 ≠ -3 = -3 β H` (sign error in line 579),
-* `paperFRW_rhoDE = -1/2 ≠ 1` (Eq. (588)) and `rhoDE_true = -9/2 ≠ 1` (`≠ -1/2`),
-* `paperFRW_pDE = -1/4 ≠ -3/4` (Eq. (590)) and `pDE_true = 3 ≠ -3/4` (`≠ -1/4`). -/
+* `H = a'/a = 1`, while `paperFRWX = 3 ≠ -3 = -3 β H` (sign error in line 579),
+* `paperFRWRhoDE = -1/2 ≠ 1` (Eq. (588)) and `rhoDETrue = -9/2 ≠ 1` (`≠ -1/2`),
+* `paperFRWPDE = -1/4 ≠ -3/4` (Eq. (590)) and `pDETrue = 3 ≠ -3/4` (`≠ -1/4`). -/
 theorem sec5_line579_590_linear_counterexample :
-    let a : ℝ → ℝ := Real.exp
+    (let a : ℝ → ℝ := Real.exp
     let N := fun (_ : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4)) (_ _ : Fin 4) ↦ (0 : ℝ)
     let x₀ : EuclideanSpace ℝ (Fin 4) := WithLp.toLp 2 ![0, 1, Real.pi / 2, 0]
     let p₀ : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) := (x₀, 0)
@@ -1060,16 +1061,16 @@ theorem sec5_line579_590_linear_counterexample :
       (flrwBaseMetric a 0 p₀.1).toBilinForm.Nondegenerate ∧ IsIntegrableNonlinearConn N ∧
       (∀ c k, DifferentiableAt ℝ (fun q ↦ N q c k) p₀) ∧
       ContDiffAt ℝ 2 f p₀ ∧ deriv a (p₀.1 0) / a (p₀.1 0) = 1 ∧
-      paperFRW_X a 0 N f p₀ = 3 ∧ -3 * (1 : ℝ) * (deriv a (p₀.1 0) / a (p₀.1 0)) = -3 ∧
-      paperFRW_X a 0 N f p₀ ≠ -3 * (1 : ℝ) * (deriv a (p₀.1 0) / a (p₀.1 0)) ∧
-      paperFRW_rhoDE a 0 N f p₀ = -(1 / 2) ∧ eq588 = 1 ∧
-      paperFRW_rhoDE a 0 N f p₀ ≠ eq588 ∧ rhoDE_true (flrwBaseMetric a 0) N f p₀ = -(9 / 2) ∧
-      rhoDE_true (flrwBaseMetric a 0) N f p₀ ≠ eq588 ∧
-      rhoDE_true (flrwBaseMetric a 0) N f p₀ ≠ paperFRW_rhoDE a 0 N f p₀ ∧
-      paperFRW_pDE a 0 N f p₀ = -(1 / 4) ∧ eq590 = -(3 / 4) ∧
-      paperFRW_pDE a 0 N f p₀ ≠ eq590 ∧ pDE_true (flrwBaseMetric a 0) N f p₀ = 3 ∧
-      pDE_true (flrwBaseMetric a 0) N f p₀ ≠ eq590 ∧
-      pDE_true (flrwBaseMetric a 0) N f p₀ ≠ paperFRW_pDE a 0 N f p₀ := by
+      paperFRWX a 0 N f p₀ = 3 ∧ -3 * (1 : ℝ) * (deriv a (p₀.1 0) / a (p₀.1 0)) = -3 ∧
+      paperFRWX a 0 N f p₀ ≠ -3 * (1 : ℝ) * (deriv a (p₀.1 0) / a (p₀.1 0)) ∧
+      paperFRWRhoDE a 0 N f p₀ = -(1 / 2) ∧ eq588 = 1 ∧
+      paperFRWRhoDE a 0 N f p₀ ≠ eq588 ∧ rhoDETrue (flrwBaseMetric a 0) N f p₀ = -(9 / 2) ∧
+      rhoDETrue (flrwBaseMetric a 0) N f p₀ ≠ eq588 ∧
+      rhoDETrue (flrwBaseMetric a 0) N f p₀ ≠ paperFRWRhoDE a 0 N f p₀ ∧
+      paperFRWPDE a 0 N f p₀ = -(1 / 4) ∧ eq590 = -(3 / 4) ∧
+      paperFRWPDE a 0 N f p₀ ≠ eq590 ∧ pDETrue (flrwBaseMetric a 0) N f p₀ = 3 ∧
+      pDETrue (flrwBaseMetric a 0) N f p₀ ≠ eq590 ∧
+      pDETrue (flrwBaseMetric a 0) N f p₀ ≠ paperFRWPDE a 0 N f p₀) := by
   intro a N x₀ p₀ f eq588 eq590
   obtain ⟨hx₀, ⟨hk₀, hr₀, hsin₀⟩, ha2₀, hdiff₀, ha₀, hbm₀, hsymm₀, hnd₀, hN_int, hN_diff⟩ :=
     flrw_p0_standing p₀ N rfl rfl
@@ -1083,17 +1084,17 @@ theorem sec5_line579_590_linear_counterexample :
   have hH : deriv a (p₀.1 0) / a (p₀.1 0) = 1 := by
     dsimp only [a]; rw [hx₀.1, Real.deriv_exp, Real.exp_zero, div_one]
   have ha_val : a (p₀.1 0) = 1 := by dsimp only [a]; rw [hx₀.1, Real.exp_zero]
-  have hX : paperFRW_X a 0 N f p₀ = 3 := by dsimp only [N, f]; rw [paperFRW_X_linear, hH]; norm_num
+  have hX : paperFRWX a 0 N f p₀ = 3 := by dsimp only [N, f]; rw [paperFRW_X_linear, hH]; norm_num
   have hX_printed : -3 * (1 : ℝ) * (deriv a (p₀.1 0) / a (p₀.1 0)) = -3 := by rw [hH]; norm_num
-  have hrho_pap : paperFRW_rhoDE a 0 N f p₀ = -(1 / 2) := by
+  have hrho_pap : paperFRWRhoDE a 0 N f p₀ = -(1 / 2) := by
     dsimp only [N, f]; rw [paperFRW_rhoDE_linear, hH, ha_val]; norm_num
   have heq588 : eq588 = 1 := by dsimp only [eq588]; rw [hH, ha_val]; norm_num
-  have hrho_true : rhoDE_true (flrwBaseMetric a 0) N f p₀ = -(9 / 2) := by
+  have hrho_true : rhoDETrue (flrwBaseMetric a 0) N f p₀ = -(9 / 2) := by
     dsimp only [a, N, f]; rw [rhoDE_true_linear a 1 1 0 hdiff₀ ha₀ hr₀ hsin₀, hH, ha_val]; norm_num
-  have hp_pap : paperFRW_pDE a 0 N f p₀ = -(1 / 4) := by
+  have hp_pap : paperFRWPDE a 0 N f p₀ = -(1 / 4) := by
     dsimp only [N, f]; rw [paperFRW_pDE_linear, hH, ha_val]; norm_num
   have heq590 : eq590 = -(3 / 4) := by dsimp only [eq590]; rw [hH, ha_val]; norm_num
-  have hp_true : pDE_true (flrwBaseMetric a 0) N f p₀ = 3 := by
+  have hp_true : pDETrue (flrwBaseMetric a 0) N f p₀ = 3 := by
     dsimp only [a, N, f]; rw [pDE_true_linear a 1 1 0 hdiff₀ ha₀ hr₀ hsin₀, hH, ha_val]; norm_num
   refine ⟨ha2₀, ha₀, hk₀, hr₀, hsin₀, hbm₀, hsymm₀, hnd₀, hN_int, hN_diff, hf_cd,
     hH, hX, hX_printed, by linarith, hrho_pap, heq588, by linarith, hrho_true, by linarith,

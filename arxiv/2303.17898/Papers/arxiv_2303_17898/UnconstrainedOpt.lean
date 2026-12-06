@@ -66,6 +66,7 @@ namespace Papers.arxiv_2303_17898
 
 /-- Feasibility of active-slot count `activeCount` and slot powers `p` for target rate `R`
 without a peak power constraint (`eq:basic_problem`). -/
+@[nolint defsWithUnderscore]
 def IsRateFeasible (N : ℕ) (σSq R : ℝ) (activeCount : ℕ) (p : Fin N → ℝ) : Prop :=
   activeCount ≤ N ∧ (∀ n, 0 ≤ p n) ∧ (∀ n : Fin N, activeCount ≤ n.1 → p n = 0) ∧
     avgRate N σSq p = R
@@ -105,6 +106,7 @@ theorem IsRateFeasible.eq_zero_of_rate_zero {N activeCount : ℕ} {σSq : ℝ} {
 
 /-- Uniform active-slot power allocation `pₙ = (2^{R N / N_a} - 1) σ²` for `n < N_a` and `0`
 otherwise (`eq:opt_p_n`). -/
+@[nolint defsWithUnderscore]
 def uniformActivePower (N activeCount : ℕ) (σSq R : ℝ) : Fin N → ℝ :=
   fun n ↦ if n.1 < activeCount then (2 ^ (R * N / activeCount) - 1) * σSq else 0
 
@@ -161,6 +163,7 @@ theorem isRateFeasible_uniformActivePower_zero (N : ℕ) (σSq : ℝ) :
 
 /-- Unconstrained active-slot objective in `k` active slots (`eq:theor_no_max_problem`):
 `(k / N) (P₀ + γ σ^{2α} (2^{R N / k} - 1)^α) + E_sleep((N - k) T) / (N T)`. -/
+@[nolint defsWithUnderscore]
 def unconstrainedSlotCost (N : ℕ) (T p0 γ σSq alpha R : ℝ) (eSleep : ℝ → ℝ) (k : ℕ) : ℝ :=
   (k : ℝ) / N * (p0 + γ * σSq ^ alpha * (2 ^ (R * N / k) - 1) ^ alpha) +
     eSleep (((N - k : ℕ) : ℝ) * T) / (N * T)
@@ -225,6 +228,7 @@ theorem avgConsPowerConstSleep_uniformActivePower_eq {N k : ℕ} (hk : k ≤ N)
 
 /-- Ceil-floor operator selecting among the clamped lower integer `min hi (max lo ⌊x⌋₊)` and
 upper integer `min hi (max lo ⌈x⌉₊)` the one minimizing cost `f`. -/
+@[nolint defsWithUnderscore]
 def ceilfloor (f : ℕ → ℝ) (lo hi : ℕ) (x : ℝ) : ℕ :=
   if f (min hi (max lo ⌊x⌋₊)) ≤ f (min hi (max lo ⌈x⌉₊)) then
     min hi (max lo ⌊x⌋₊)
@@ -351,6 +355,7 @@ theorem ceilfloor_isMin_of_unimodal {f : ℕ → ℝ} {lo hi : ℕ} (h : lo ≤ 
 
 /-- Optimal active-slot count `N_a ∈ {1, ..., N}` minimizing `unconstrainedSlotCost` when
 `R > 0`, and `0` when `R ≤ 0` (`eq:theor_no_max_problem`). -/
+@[nolint defsWithUnderscore]
 def unconstrainedOptSlots (N : ℕ) (T p0 γ σSq alpha R : ℝ) (eSleep : ℝ → ℝ) : ℕ :=
   if hN : 0 < N then
     if 0 < R then

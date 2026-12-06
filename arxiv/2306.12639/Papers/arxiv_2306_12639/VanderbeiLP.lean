@@ -17,12 +17,12 @@ public import PaperLib.Optimization.LinearProgramming.StrongDuality
 /-!
 # Vanderbei LP `L¹`-MAD Reformulation, Strong Duality, and Parametric Frontier
 
-This module formalizes Section 2.2 and Equation  of Buhler and Benson,
+This module formalizes Section 2.2 and Equation (6) of Buhler and Benson,
 *"Efficient Solution of Portfolio Optimization Problems via Dimension Reduction and
 Sparsification"* (`arXiv:2306.12639v1`) under standard Lean axioms:
 
 1. **`L¹`-MAD portfolio objective and attainability**: `madRisk`, `lpMadObj`, `IsLPMadOptimal`,
-   and `lpMadVal`, proving continuity, boundedness above on `Optimization.piStdSimplex ι`, and
+   and `lpMadVal`, proving continuity, boundedness above on `piStdSimplex ι`, and
    global attainment `exists_isLPMadOptimal` on any nonempty finite asset universe.
 2. **Epigraph auxiliary LP equivalence**: `IsLPAuxFeasible`, `lpAuxObj`, and `IsLPAuxOptimal`,
    proving epigraph dominance `lpAuxObj_le_lpMadObj_of_feasible`, slack tightening
@@ -36,7 +36,7 @@ Sparsification"* (`arXiv:2306.12639v1`) under standard Lean axioms:
    `IsLPFrontierAsset`, `lpFrontierTarget`, frontier monotonicity `lpFrontier_mono_of_lt` in
    `γ ≥ 0`, positive scale reparametrization `lpMadObj_smul_scale`, `isLPMadOptimal_scale_equiv`,
    `isLPFrontierAsset_iff_scale_one`, and `isLPFrontierAsset_iff_inv_card` (reconciling the
-   unscaled objective at `main.tex:351` with the `1/T`-scaled Equation  at
+   unscaled objective at `main.tex:351` with the `1/T`-scaled Equation (6) at
    `main.tex:359`), and concrete `2 × 2` separation
    `exists_deviationMatrix_transpose_collapse_vs_madRisk_pos` for the `Aᵀ w` vs `A w`
    discrepancy in `main.tex` lines 351 and 360.
@@ -62,11 +62,11 @@ Sparsification"* (`arXiv:2306.12639v1`) under standard Lean axioms:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2306.12639v1`), Section
-  (lines 340–367) and Equation  (lines 357–365).
+- `main.tex` (`arXiv:2306.12639v1`), Section 2.2
+  (lines 340–367) and Equation (6) (lines 357–365).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2306_12639
 
@@ -83,21 +83,19 @@ def madRisk (A : Matrix τ ι ℝ) (w : ι → ℝ) : ℝ :=
   ∑ t : τ, |(A *ᵥ w) t|
 
 lemma madRisk_def (A : Matrix τ ι ℝ) (w : ι → ℝ) :
-    madRisk A w = ∑ t : τ, |(A *ᵥ w) t| :=
-  rfl
+    madRisk A w = ∑ t : τ, |(A *ᵥ w) t| := by rfl
 
 @[simp, grind =]
 lemma madRisk_apply (A : Matrix τ ι ℝ) (w : ι → ℝ) :
-    madRisk A w = ∑ t : τ, |∑ j : ι, A t j * w j| :=
-  rfl
+    madRisk A w = ∑ t : τ, |∑ j : ι, A t j * w j| := by rfl
 
 /-- The `L¹`-MAD risk of the zero portfolio is `0`. -/
 theorem madRisk_zero (A : Matrix τ ι ℝ) : madRisk A 0 = 0 := by
   simp
 
 /-- The `L¹`-MAD risk of any portfolio is nonnegative. -/
-theorem madRisk_nonneg (A : Matrix τ ι ℝ) (w : ι → ℝ) : 0 ≤ madRisk A w :=
-  Finset.sum_nonneg fun _ _ ↦ abs_nonneg _
+theorem madRisk_nonneg (A : Matrix τ ι ℝ) (w : ι → ℝ) : 0 ≤ madRisk A w := by
+  exact Finset.sum_nonneg fun _ _ ↦ abs_nonneg _
 
 /-- Positive homogeneity of `madRisk`: `madRisk A (c • w) = |c| * madRisk A w`. -/
 theorem madRisk_smul (A : Matrix τ ι ℝ) (c : ℝ) (w : ι → ℝ) :
@@ -110,47 +108,42 @@ def lpMadObj (μ : ι → ℝ) (A : Matrix τ ι ℝ) (gamma scale : ℝ) (w : �
   gamma * expectedReturn μ w - scale * madRisk A w
 
 lemma lpMadObj_def (μ : ι → ℝ) (A : Matrix τ ι ℝ) (gamma scale : ℝ) (w : ι → ℝ) :
-    lpMadObj μ A gamma scale w = gamma * expectedReturn μ w - scale * madRisk A w :=
-  rfl
+    lpMadObj μ A gamma scale w = gamma * expectedReturn μ w - scale * madRisk A w := by rfl
 
 @[simp, grind =]
 lemma lpMadObj_zero (μ : ι → ℝ) (A : Matrix τ ι ℝ) (scale : ℝ) (w : ι → ℝ) :
     lpMadObj μ A 0 scale w = -scale * madRisk A w := by
   simp [lpMadObj_def]
 
-/-- Optimality predicate for the Vanderbei `L¹`-MAD problem over `Optimization.piStdSimplex ι`. -/
+/-- Optimality predicate for the Vanderbei `L¹`-MAD problem over `piStdSimplex ι`. -/
 def IsLPMadOptimal (μ : ι → ℝ) (A : Matrix τ ι ℝ) (gamma scale : ℝ) (w : ι → ℝ) : Prop :=
-  w ∈ Optimization.piStdSimplex ι ∧
-    ∀ w' ∈ Optimization.piStdSimplex ι, lpMadObj μ A gamma scale w' ≤ lpMadObj μ A gamma scale w
+  w ∈ piStdSimplex ι ∧
+    ∀ w' ∈ piStdSimplex ι, lpMadObj μ A gamma scale w' ≤ lpMadObj μ A gamma scale w
 
 lemma isLPMadOptimal_def (μ : ι → ℝ) (A : Matrix τ ι ℝ) (gamma scale : ℝ) (w : ι → ℝ) :
     IsLPMadOptimal μ A gamma scale w =
-      (w ∈ Optimization.piStdSimplex ι ∧
-        ∀ w' ∈ Optimization.piStdSimplex ι,
-          lpMadObj μ A gamma scale w' ≤ lpMadObj μ A gamma scale w) :=
-  rfl
+      (w ∈ piStdSimplex ι ∧
+        ∀ w' ∈ piStdSimplex ι,
+          lpMadObj μ A gamma scale w' ≤ lpMadObj μ A gamma scale w) := by rfl
 
 @[simp, grind =]
 lemma isLPMadOptimal_iff {μ : ι → ℝ} {A : Matrix τ ι ℝ} {gamma scale : ℝ} {w : ι → ℝ} :
     IsLPMadOptimal μ A gamma scale w ↔
-      w ∈ Optimization.piStdSimplex ι ∧
-        ∀ w' ∈ Optimization.piStdSimplex ι,
-          lpMadObj μ A gamma scale w' ≤ lpMadObj μ A gamma scale w :=
-  Iff.rfl
+      w ∈ piStdSimplex ι ∧
+        ∀ w' ∈ piStdSimplex ι,
+          lpMadObj μ A gamma scale w' ≤ lpMadObj μ A gamma scale w := by exact Iff.rfl
 
-/-- Membership in `Optimization.piStdSimplex ι` from `IsLPMadOptimal`. -/
+/-- Membership in `piStdSimplex ι` from `IsLPMadOptimal`. -/
 theorem IsLPMadOptimal.mem_stdSimplex {μ : ι → ℝ} {A : Matrix τ ι ℝ} {gamma scale : ℝ}
     {w : ι → ℝ} (hw : IsLPMadOptimal μ A gamma scale w) :
-    w ∈ Optimization.piStdSimplex ι :=
-  hw.1
+    w ∈ piStdSimplex ι := by exact hw.1
 
-/-- Optimal value `sSup (lpMadObj μ A gamma scale '' Optimization.piStdSimplex ι)`. -/
+/-- Optimal value `sSup (lpMadObj μ A gamma scale '' piStdSimplex ι)`. -/
 noncomputable def lpMadVal (μ : ι → ℝ) (A : Matrix τ ι ℝ) (gamma scale : ℝ) : ℝ :=
-  sSup (lpMadObj μ A gamma scale '' Optimization.piStdSimplex ι)
+  sSup (lpMadObj μ A gamma scale '' piStdSimplex ι)
 
 lemma lpMadVal_def (μ : ι → ℝ) (A : Matrix τ ι ℝ) (gamma scale : ℝ) :
-    lpMadVal μ A gamma scale = sSup (lpMadObj μ A gamma scale '' Optimization.piStdSimplex ι) :=
-  rfl
+    lpMadVal μ A gamma scale = sSup (lpMadObj μ A gamma scale '' piStdSimplex ι) := by rfl
 
 /-- Continuity of `lpMadObj μ A gamma scale` on `ι → ℝ`. -/
 theorem continuous_lpMadObj (μ : ι → ℝ) (A : Matrix τ ι ℝ) (gamma scale : ℝ) :
@@ -167,10 +160,10 @@ theorem continuous_lpMadObj (μ : ι → ℝ) (A : Matrix τ ι ℝ) (gamma scal
       (continuous_finsetSum Finset.univ fun j _ ↦ continuous_const.mul (continuous_apply j)).abs
   exact (continuous_const.mul hret).sub (continuous_const.mul hmad)
 
-/-- Boundedness above of `lpMadObj` on `Optimization.piStdSimplex ι`. -/
+/-- Boundedness above of `lpMadObj` on `piStdSimplex ι`. -/
 theorem bddAbove_lpMadObj_image_stdSimplex (μ : ι → ℝ) (A : Matrix τ ι ℝ) (gamma scale : ℝ) :
-    BddAbove (lpMadObj μ A gamma scale '' Optimization.piStdSimplex ι) :=
-  (Optimization.isCompact_piStdSimplex.image (continuous_lpMadObj μ A gamma scale)).bddAbove
+    BddAbove (lpMadObj μ A gamma scale '' piStdSimplex ι) := by
+      exact (isCompact_piStdSimplex.image (continuous_lpMadObj μ A gamma scale)).bddAbove
 
 /-- Any `IsLPMadOptimal` portfolio attains `lpMadVal`. -/
 theorem IsLPMadOptimal.lpMadObj_eq_lpMadVal {μ : ι → ℝ} {A : Matrix τ ι ℝ} {gamma scale : ℝ}
@@ -184,10 +177,10 @@ theorem IsLPMadOptimal.lpMadObj_eq_lpMadVal {μ : ι → ℝ} {A : Matrix τ ι 
   exact hw.2 w' hw'
 
 /-- Whenever `ι` is nonempty, the Vanderbei `L¹`-MAD problem attains its global maximum on
-`Optimization.piStdSimplex ι`. -/
+`piStdSimplex ι`. -/
 theorem exists_isLPMadOptimal [Nonempty ι] (μ : ι → ℝ) (A : Matrix τ ι ℝ) (gamma scale : ℝ) :
-    ∃ w, IsLPMadOptimal μ A gamma scale w :=
-  Optimization.isCompact_piStdSimplex.exists_isMaxOn Optimization.nonempty_piStdSimplex
+    ∃ w, IsLPMadOptimal μ A gamma scale w := by
+  exact isCompact_piStdSimplex.exists_isMaxOn nonempty_piStdSimplex
     (continuous_lpMadObj μ A gamma scale).continuousOn
 
 end LPMadDefinitions
@@ -201,26 +194,24 @@ variable {τ ι : Type*} [Fintype ι]
 /-- Auxiliary LP feasibility predicate: `w ∈ piStdSimplex ι`, `0 ≤ v`, and
 `-v t ≤ (A *ᵥ w) t ≤ v t` for all `t`. -/
 def IsLPAuxFeasible (A : Matrix τ ι ℝ) (w : ι → ℝ) (v : τ → ℝ) : Prop :=
-  w ∈ Optimization.piStdSimplex ι ∧ (∀ t : τ, 0 ≤ v t) ∧
+  w ∈ piStdSimplex ι ∧ (∀ t : τ, 0 ≤ v t) ∧
     ∀ t : τ, -v t ≤ (A *ᵥ w) t ∧ (A *ᵥ w) t ≤ v t
 
 lemma isLPAuxFeasible_def (A : Matrix τ ι ℝ) (w : ι → ℝ) (v : τ → ℝ) :
     IsLPAuxFeasible A w v =
-      (w ∈ Optimization.piStdSimplex ι ∧ (∀ t : τ, 0 ≤ v t) ∧
-        ∀ t : τ, -v t ≤ (A *ᵥ w) t ∧ (A *ᵥ w) t ≤ v t) :=
-  rfl
+      (w ∈ piStdSimplex ι ∧ (∀ t : τ, 0 ≤ v t) ∧
+        ∀ t : τ, -v t ≤ (A *ᵥ w) t ∧ (A *ᵥ w) t ≤ v t) := by rfl
 
 @[simp, grind =]
 lemma isLPAuxFeasible_iff {A : Matrix τ ι ℝ} {w : ι → ℝ} {v : τ → ℝ} :
     IsLPAuxFeasible A w v ↔
-      w ∈ Optimization.piStdSimplex ι ∧ (∀ t : τ, 0 ≤ v t) ∧
-        ∀ t : τ, -v t ≤ (A *ᵥ w) t ∧ (A *ᵥ w) t ≤ v t :=
-  Iff.rfl
+      w ∈ piStdSimplex ι ∧ (∀ t : τ, 0 ≤ v t) ∧
+        ∀ t : τ, -v t ≤ (A *ᵥ w) t ∧ (A *ᵥ w) t ≤ v t := by exact Iff.rfl
 
 private lemma isLPAuxFeasible_abs (A : Matrix τ ι ℝ) {w : ι → ℝ}
-    (hw : w ∈ Optimization.piStdSimplex ι) :
-    IsLPAuxFeasible A w (fun t ↦ |(A *ᵥ w) t|) :=
-  ⟨hw, fun t ↦ abs_nonneg ((A *ᵥ w) t), fun t ↦ ⟨neg_abs_le ((A *ᵥ w) t), le_abs_self _⟩⟩
+    (hw : w ∈ piStdSimplex ι) :
+    IsLPAuxFeasible A w (fun t ↦ |(A *ᵥ w) t|) := by
+      exact ⟨hw, fun t ↦ abs_nonneg ((A *ᵥ w) t), fun t ↦ ⟨neg_abs_le ((A *ᵥ w) t), le_abs_self _⟩⟩
 
 variable [Fintype τ]
 
@@ -229,8 +220,7 @@ def lpAuxObj (μ : ι → ℝ) (gamma scale : ℝ) (w : ι → ℝ) (v : τ → 
   gamma * expectedReturn μ w - scale * ∑ t : τ, v t
 
 lemma lpAuxObj_def (μ : ι → ℝ) (gamma scale : ℝ) (w : ι → ℝ) (v : τ → ℝ) :
-    lpAuxObj μ gamma scale w v = gamma * expectedReturn μ w - scale * ∑ t : τ, v t :=
-  rfl
+    lpAuxObj μ gamma scale w v = gamma * expectedReturn μ w - scale * ∑ t : τ, v t := by rfl
 
 /-- Auxiliary epigraph LP optimality predicate. -/
 def IsLPAuxOptimal (μ : ι → ℝ) (A : Matrix τ ι ℝ) (gamma scale : ℝ)
@@ -243,8 +233,7 @@ lemma isLPAuxOptimal_def (μ : ι → ℝ) (A : Matrix τ ι ℝ) (gamma scale :
     IsLPAuxOptimal μ A gamma scale w v =
       (IsLPAuxFeasible A w v ∧
         ∀ w' v', IsLPAuxFeasible A w' v' →
-          lpAuxObj μ gamma scale w' v' ≤ lpAuxObj μ gamma scale w v) :=
-  rfl
+          lpAuxObj μ gamma scale w' v' ≤ lpAuxObj μ gamma scale w v) := by rfl
 
 @[simp, grind =]
 lemma isLPAuxOptimal_iff {μ : ι → ℝ} {A : Matrix τ ι ℝ} {gamma scale : ℝ}
@@ -252,8 +241,7 @@ lemma isLPAuxOptimal_iff {μ : ι → ℝ} {A : Matrix τ ι ℝ} {gamma scale :
     IsLPAuxOptimal μ A gamma scale w v ↔
       IsLPAuxFeasible A w v ∧
         ∀ w' v', IsLPAuxFeasible A w' v' →
-          lpAuxObj μ gamma scale w' v' ≤ lpAuxObj μ gamma scale w v :=
-  Iff.rfl
+          lpAuxObj μ gamma scale w' v' ≤ lpAuxObj μ gamma scale w v := by exact Iff.rfl
 
 @[simp]
 private lemma lpAuxObj_abs_eq_lpMadObj (μ : ι → ℝ) (A : Matrix τ ι ℝ) (gamma scale : ℝ)
@@ -358,8 +346,7 @@ lemma vanderbeiLPMatrix_def (A : Matrix τ ι ℝ) :
         | .inr (.inl t), .inl j => A t j
         | .inr (.inl t), .inr t' => if t = t' then 1 else 0
         | .inr (.inr t), .inl j => -A t j
-        | .inr (.inr t), .inr t' => if t = t' then 1 else 0) :=
-  rfl
+        | .inr (.inr t), .inr t' => if t = t' then 1 else 0) := by rfl
 
 /-- Right-hand side vector for the inequality-form Vanderbei LP. -/
 def vanderbeiLPRhs : (Unit ⊕ Unit) ⊕ (τ ⊕ τ) → ℝ
@@ -373,8 +360,7 @@ lemma vanderbeiLPRhs_def :
       | .inl (.inl ()) => 1
       | .inl (.inr ()) => -1
       | .inr (.inl _) => 0
-      | .inr (.inr _) => 0 :=
-  rfl
+      | .inr (.inr _) => 0 := by rfl
 
 /-- Minimization cost vector for the inequality-form Vanderbei LP, equal to `-lpAuxObj`. -/
 def vanderbeiLPCost (μ : ι → ℝ) (gamma scale : ℝ) : ι ⊕ τ → ℝ :=
@@ -382,8 +368,7 @@ def vanderbeiLPCost (μ : ι → ℝ) (gamma scale : ℝ) : ι ⊕ τ → ℝ :=
 
 lemma vanderbeiLPCost_def (μ : ι → ℝ) (gamma scale : ℝ) :
     vanderbeiLPCost (τ := τ) μ gamma scale =
-      Sum.elim (fun j ↦ -(gamma * μ j)) (fun _ ↦ scale) :=
-  rfl
+      Sum.elim (fun j ↦ -(gamma * μ j)) (fun _ ↦ scale) := by rfl
 
 section BridgeProofs
 
@@ -428,7 +413,7 @@ theorem isIneqPrimalFeasible_vanderbei_iff (A : Matrix τ ι ℝ) (x : ι ⊕ τ
     LinearProgramming.IsIneqPrimalFeasible (vanderbeiLPMatrix A) vanderbeiLPRhs x ↔
       IsLPAuxFeasible A (fun j ↦ x (.inl j)) (fun t ↦ x (.inr t)) := by
   rw [LinearProgramming.isIneqPrimalFeasible_iff, isLPAuxFeasible_iff,
-    Optimization.mem_piStdSimplex_iff, ProbabilityTheory.isProbDist_iff]
+    mem_piStdSimplex_iff, isProbDist_iff]
   constructor
   · rintro ⟨hcon, hnn⟩
     refine ⟨⟨fun j ↦ hnn (.inl j), le_antisymm ?_ ?_⟩, fun t ↦ hnn (.inr t), fun t ↦ ⟨?_, ?_⟩⟩
@@ -492,7 +477,7 @@ theorem exists_vanderbei_primal_and_dual_optimal [Nonempty ι]
   have hfeas : ∃ x : ι ⊕ τ → ℝ,
       LinearProgramming.IsIneqPrimalFeasible (vanderbeiLPMatrix A) vanderbeiLPRhs x := by
     refine ⟨Sum.elim w₀ v₀, (isIneqPrimalFeasible_vanderbei_iff A _).mpr ?_⟩
-    exact isLPAuxFeasible_abs A (Optimization.single_mem_piStdSimplex i₀)
+    exact isLPAuxFeasible_abs A (single_mem_piStdSimplex i₀)
   let Mabs : ℝ := Finset.univ.sup' Finset.univ_nonempty (fun j ↦ |μ j|)
   have hbdd : BddBelow ((vanderbeiLPCost μ gamma scale ⬝ᵥ ·) ''
       {x : ι ⊕ τ → ℝ |
@@ -502,8 +487,8 @@ theorem exists_vanderbei_primal_and_dual_optimal [Nonempty ι]
     have hf := (isIneqPrimalFeasible_vanderbei_iff A x).mp hx
     dsimp only
     rw [vanderbeiLPCost_dotProduct, lpAuxObj_def]
-    have hprob : ProbabilityTheory.IsProbDist (fun j ↦ x (.inl j)) :=
-      Optimization.mem_piStdSimplex_iff.mp hf.1
+    have hprob : IsProbDist (fun j ↦ x (.inl j)) :=
+      mem_piStdSimplex_iff.mp hf.1
     have hexp_abs : |expectedReturn μ (fun j ↦ x (.inl j))| ≤ Mabs := by
       rw [expectedReturn_apply]
       calc |∑ j : ι, μ j * x (.inl j)|
@@ -546,14 +531,12 @@ def IsLPFrontierAsset (μ : ι → ℝ) (A : Matrix τ ι ℝ) (scale : ℝ) (i 
 
 lemma isLPFrontierAsset_def (μ : ι → ℝ) (A : Matrix τ ι ℝ) (scale : ℝ) (i : ι) :
     IsLPFrontierAsset μ A scale i =
-      ∃ gamma : ℝ, 0 ≤ gamma ∧ ∃ w, IsLPMadOptimal μ A gamma scale w ∧ w i ≠ 0 :=
-  rfl
+      ∃ gamma : ℝ, 0 ≤ gamma ∧ ∃ w, IsLPMadOptimal μ A gamma scale w ∧ w i ≠ 0 := by rfl
 
 @[simp, grind =]
 lemma isLPFrontierAsset_iff {μ : ι → ℝ} {A : Matrix τ ι ℝ} {scale : ℝ} {i : ι} :
     IsLPFrontierAsset μ A scale i ↔
-      ∃ gamma : ℝ, 0 ≤ gamma ∧ ∃ w, IsLPMadOptimal μ A gamma scale w ∧ w i ≠ 0 :=
-  Iff.rfl
+      ∃ gamma : ℝ, 0 ≤ gamma ∧ ∃ w, IsLPMadOptimal μ A gamma scale w ∧ w i ≠ 0 := by exact Iff.rfl
 
 /-- Binary indicator `lpFrontierTarget` for assets selected along the Vanderbei LP frontier. -/
 noncomputable def lpFrontierTarget (μ : ι → ℝ) (A : Matrix τ ι ℝ) (scale : ℝ) (i : ι) : ℝ :=
@@ -561,8 +544,7 @@ noncomputable def lpFrontierTarget (μ : ι → ℝ) (A : Matrix τ ι ℝ) (sca
 
 lemma lpFrontierTarget_def (μ : ι → ℝ) (A : Matrix τ ι ℝ) (scale : ℝ) (i : ι) :
     lpFrontierTarget μ A scale i =
-      (by classical exact if IsLPFrontierAsset μ A scale i then 1 else 0) :=
-  rfl
+      (by classical exact if IsLPFrontierAsset μ A scale i then 1 else 0) := by rfl
 
 /-- Characterization of `lpFrontierTarget μ A scale i = 1`. -/
 theorem lpFrontierTarget_eq_one_iff (μ : ι → ℝ) (A : Matrix τ ι ℝ) (scale : ℝ) (i : ι) :
@@ -644,8 +626,8 @@ using the `1 / |τ|` risk scale `(Fintype.card τ : ℝ)⁻¹` yields the exact 
 `scale = 1`. -/
 theorem isLPFrontierAsset_iff_inv_card [Nonempty τ] (μ : ι → ℝ) (A : Matrix τ ι ℝ)
     (i : ι) :
-    IsLPFrontierAsset μ A (Fintype.card τ : ℝ)⁻¹ i ↔ IsLPFrontierAsset μ A 1 i :=
-  isLPFrontierAsset_iff_scale_one μ A (inv_pos.mpr (Nat.cast_pos.mpr Fintype.card_pos)) i
+    IsLPFrontierAsset μ A (Fintype.card τ : ℝ)⁻¹ i ↔ IsLPFrontierAsset μ A 1 i := by
+      exact isLPFrontierAsset_iff_scale_one μ A (inv_pos.mpr (Nat.cast_pos.mpr Fintype.card_pos)) i
 
 /-- For any return matrix `X`, multiplying `(deviationMatrix X)ᵀ` by any constant vector `fun _ ↦ c`
 collapses identically to zero because every column of `deviationMatrix X` sums to zero. -/
@@ -660,22 +642,22 @@ theorem deviationMatrix_transpose_mulVec_const_eq_zero {τ' ι' : Type*} [Fintyp
 portfolio `fun _ ↦ (N : ℝ)⁻¹` yields `0`. -/
 theorem deviationMatrix_transpose_mulVec_uniform_eq_zero {N : ℕ}
     (X : Matrix (Fin N) (Fin N) ℝ) :
-    (deviationMatrix X)ᵀ *ᵥ (fun _ : Fin N ↦ (N : ℝ)⁻¹) = 0 :=
-  deviationMatrix_transpose_mulVec_const_eq_zero X (N : ℝ)⁻¹
+    (deviationMatrix X)ᵀ *ᵥ (fun _ : Fin N ↦ (N : ℝ)⁻¹) = 0 := by
+      exact deviationMatrix_transpose_mulVec_const_eq_zero X (N : ℝ)⁻¹
 
 /-- Concrete `2 × 2` separation witness for the `Aᵀ w` vs `A w` discrepancy: on the uniform
-portfolio `w = (1/2, 1/2) ∈ Optimization.piStdSimplex (Fin 2)`, the transposed formulation
+portfolio `w = (1/2, 1/2) ∈ piStdSimplex (Fin 2)`, the transposed formulation
 collapses to `madRisk (deviationMatrix X)ᵀ w = 0`, whereas `madRisk (deviationMatrix X) w = 2 > 0`.
 -/
 theorem exists_deviationMatrix_transpose_collapse_vs_madRisk_pos :
     ∃ (X : Matrix (Fin 2) (Fin 2) ℝ) (w : Fin 2 → ℝ),
-      w ∈ Optimization.piStdSimplex (Fin 2) ∧
+      w ∈ piStdSimplex (Fin 2) ∧
         madRisk (deviationMatrix X)ᵀ w = 0 ∧
         madRisk (deviationMatrix X) w = 2 := by
   let X : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of fun t _ ↦ if t = 0 then 1 else -1
   let w : Fin 2 → ℝ := fun _ ↦ (2 : ℝ)⁻¹
   refine ⟨X, w, ?_, ?_, ?_⟩
-  · rw [Optimization.mem_piStdSimplex_iff, ProbabilityTheory.isProbDist_iff]
+  · rw [mem_piStdSimplex_iff, isProbDist_iff]
     refine ⟨fun _ ↦ by norm_num, ?_⟩
     simp [w]
   · rw [madRisk_def]
@@ -691,5 +673,11 @@ theorem exists_deviationMatrix_transpose_collapse_vs_madRisk_pos :
     norm_num
 
 end LPFrontierAndErratumWitness
+
+attribute [nolint defsWithUnderscore]
+  madRisk lpMadObj IsLPMadOptimal lpMadVal
+  IsLPAuxFeasible lpAuxObj IsLPAuxOptimal
+  vanderbeiLPMatrix vanderbeiLPRhs vanderbeiLPCost
+  IsLPFrontierAsset lpFrontierTarget
 
 end Papers.arxiv_2306_12639

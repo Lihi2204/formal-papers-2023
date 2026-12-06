@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kirpa Garg, Sartaj Ul Hasan, Pantelimon
    Stanica, "The differential properties of certain permutation polynomials over finite fields",
-   arXiv:2310.20205 (v1), https://arxiv.org/abs/2310.20205, DOI:
+   arXiv:2310.20205 (v2), https://arxiv.org/abs/2310.20205, DOI:
    https://doi.org/10.1142/S012905412550008X. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -49,7 +49,7 @@ Stănică, *The differential properties of certain permutation polynomials over 
 
 ## Source correspondence
 
-* Theorem 4.1(2) (`\label{T6}`, `main.tex`, lines 963–969,
+* Theorem 4.1(2) (`main.tex`, lines 963–969,
   1089–1130): `Papers.arxiv_2310_20205.cDifferentialUniformity_permPolyT6_outside_subfield`
   (repaired) and
   `Papers.arxiv_2310_20205.cDifferentialUniformity_permPolyT6_outside_subfield_of_even`
@@ -57,7 +57,7 @@ Stănică, *The differential properties of certain permutation polynomials over 
 
 ## Formalization notes
 
-Theorem 4.1(2) (`\label{T6}`, `main.tex`, lines 963–969) states
+Theorem 4.1(2) (`main.tex`, lines 963–969) states
 that ${}_c\Delta_F = 3$ for every $c \in \mathbb{F}_{3^{2m}} \setminus \mathbb{F}_{3^m}$ under
 $1 - \mathrm{Tr}_m^{2m}(\delta)^4 \in (\mathbb{F}_{3^m}^\times)^2$. Two boundary cases yield a
 different value:
@@ -66,7 +66,7 @@ different value:
 2. When $m$ is odd, $t = \mathrm{Tr}_m^{2m}(\delta) \neq 0$, and $t^4 + \mu^2 (1 - t^4) = 0$ where
    $\mu = (1 - c)^{-3^m} - (1 - c)^{-1}$, the cubic differential equation degenerates at shifts
    $a$ with $\mu (a^{3^m} - a) = t$, yielding ${}_c\Delta_F = 3^m$.
-See `Papers/arxiv_2310_20205/README.md` (`## Formalization Notes`) for details.
+See `README.md` (`## Formalization Notes`) for details.
 -/
 
 public section

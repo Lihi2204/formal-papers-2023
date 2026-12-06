@@ -71,7 +71,7 @@ Section 5 (lines 900–993):
   literal upper bounds simultaneously (`exists_unitSquareDomain_minmax_ii_counterexample`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2304_08035
 
@@ -493,8 +493,8 @@ theorem qrmAprioriOp_def
     (hC_pos : 0 < C) (hC : ∀ n, C / (κ n) ^ 2 ≤ |modalEigenvalue κ ψ τ n|) :
     qrmAprioriOp basis κ hκ ψ τ b δ ϱ p C hb hδ hϱ hC_pos hC =
       qrmRegularizer basis κ hκ ψ τ b ((δ / ϱ) ^ (b / (p + 2))) C hb
-        (Real.rpow_pos_of_pos (div_pos hδ hϱ) _) hC_pos hC :=
-  rfl
+        (Real.rpow_pos_of_pos (div_pos hδ hϱ) _) hC_pos hC := by
+  unfold qrmAprioriOp; rfl
 
 /-- Reconstruction error bound for `qrmAprioriOp` when $0 < p < b$. -/
 theorem norm_sub_qrmAprioriOp_le

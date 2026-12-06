@@ -30,7 +30,7 @@ import Mathlib.Probability.Independence.InfinitePi
 
 Formalization of Section 4, Theorem 2 (Kiefer–Wolfowitz strong consistency of the nonparametric
 maximum likelihood estimator in the Lévy–Prokhorov metric) of Asserian, Luczak, and Rosen
-(`arXiv:2304.12327v1`) under the i.i.d. subject observation setting, proved constructively from
+(`arXiv:2304.12327v1`) under the i.i.d. subject observation setting, proved directly from
 Mathlib under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
@@ -69,7 +69,7 @@ Mathlib under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`)
 
 ## Source correspondence
 
-Corresponds to `main.tex`, Section 4 (`\label{sec:4}`, lines
+Corresponds to `main.tex`, Section 4 (lines
 365–383):
 - Lines 367–373 (mixture density $\mathcal{L}_i(P; \mathbf{v}) = \int_Q f(\mathbf{v}; \mathbf{q})
   \, dP(\mathbf{q})$ and multivariate CDF identifiability of $P_0$): `mixDensity`, `subjectLaw`,
@@ -247,6 +247,34 @@ theorem integral_subjectLaw {n : ℕ} {ν : MeasureTheory.Measure (Fin n → ℝ
   dsimp only
   rw [ENNReal.toReal_ofReal (hg_nonneg v), smul_eq_mul]
 
+/-- Under `subjectLaw ν g`, `0 < g v` holds almost everywhere for any measurable `g`. -/
+private lemma ae_pos_subjectLaw {n : ℕ} {ν : MeasureTheory.Measure (Fin n → ℝ)}
+    {g : (Fin n → ℝ) → ℝ} (hg_meas : Measurable g) :
+    ∀ᵐ v ∂(subjectLaw ν g), 0 < g v := by
+  rw [ae_iff]
+  have hs : MeasurableSet {v : Fin n → ℝ | g v ≤ 0} := hg_meas measurableSet_Iic
+  have hsub : {v : Fin n → ℝ | ¬ (0 < g v)} = {v : Fin n → ℝ | g v ≤ 0} := by
+    ext v; simp [not_lt]
+  rw [hsub, subjectLaw_def, withDensity_apply _ hs]
+  refine (setLIntegral_congr_fun hs (fun v hv ↦ ENNReal.ofReal_of_nonpos hv)).trans ?_
+  simp
+
+/-- If `subjectLaw ν g₀` assigns measure `0` to `{v | g₁ v = 0}`, then `g₀ v = 0` for `ν`-a.e. `v`
+where `g₁ v = 0`. -/
+private lemma ae_eq_zero_of_subjectLaw_eq_zero {n : ℕ} {ν : MeasureTheory.Measure (Fin n → ℝ)}
+    {g₀ g₁ : (Fin n → ℝ) → ℝ} (hg₀_meas : Measurable g₀) (hg₀_nonneg : ∀ v, 0 ≤ g₀ v)
+    (hg₁_meas : Measurable g₁)
+    (hnull : subjectLaw ν g₀ {v | g₁ v = 0} = 0) :
+    ∀ᵐ v ∂ν, g₁ v = 0 → g₀ v = 0 := by
+  have hs : MeasurableSet {v : Fin n → ℝ | g₁ v = 0} := hg₁_meas (measurableSet_singleton 0)
+  rw [subjectLaw_def, withDensity_apply _ hs] at hnull
+  have hae : ∀ᵐ v ∂(ν.restrict {v : Fin n → ℝ | g₁ v = 0}), ENNReal.ofReal (g₀ v) = 0 :=
+    (lintegral_eq_zero_iff hg₀_meas.ennreal_ofReal).mp hnull
+  filter_upwards [(ae_restrict_iff' hs).mp hae] with v hv hg1
+  have hof : ENNReal.ofReal (g₀ v) = 0 := hv hg1
+  rw [ENNReal.ofReal_eq_zero] at hof
+  exact le_antisymm hof (hg₀_nonneg v)
+
 /-- Integrability under `subjectLaw ν g` is equivalent to `ν`-integrability of `v ↦ g v * h v`. -/
 theorem integrable_subjectLaw_iff {n : ℕ} {ν : MeasureTheory.Measure (Fin n → ℝ)}
     {g : (Fin n → ℝ) → ℝ} (hg_meas : Measurable g) (hg_nonneg : ∀ v, 0 ≤ g v)
@@ -303,24 +331,33 @@ theorem ae_ne_of_isCdfIdentifiable {n : ℕ} {Q : Type*} [MeasurableSpace Q]
   obtain ⟨z, hz⟩ := h_id P₁ h_ne
   exact hz (setIntegral_congr_ae measurableSet_Iic (h_ae.mono fun _ hv _ ↦ hv))
 
-/-- **Strict Kullback–Leibler separation**: for any normalized identifiable mixture model on a
-compact metric Borel parameter space `Q`, every `P ≠ P₀` has strictly negative expected
-log-likelihood ratio under `subjectLaw ν (mixDensity f P₀)` whenever the log-ratio is
-integrable. -/
+/-- **Strict Kullback–Leibler separation**: for any normalized identifiable nonnegative mixture
+model on a compact metric Borel parameter space `Q`, every `P ≠ P₀` whose mixture density is
+`subjectLaw ν (mixDensity f P₀)`-almost everywhere positive has strictly negative expected
+log-likelihood ratio whenever the log-ratio is integrable. -/
 theorem strict_expected_log_ratio_neg {n : ℕ} {Q : Type*} [MetricSpace Q] [CompactSpace Q]
-    [Nonempty Q] [MeasurableSpace Q] [BorelSpace Q] {f : (Fin n → ℝ) → Q → ℝ}
+    [MeasurableSpace Q] [BorelSpace Q] {f : (Fin n → ℝ) → Q → ℝ}
     {ν : MeasureTheory.Measure (Fin n → ℝ)} {P₀ P : MeasureTheory.ProbabilityMeasure Q}
-    (hf_pos : ∀ v q, 0 < f v q) (hf_cont : ∀ v, Continuous (f v))
+    (hf_nonneg : ∀ v q, 0 ≤ f v q) (hf_cont : ∀ v, Continuous (f v))
     (hf_meas : ∀ q, Measurable (fun v ↦ f v q))
     (h_norm : ∀ P' : MeasureTheory.ProbabilityMeasure Q, ∫ v, mixDensity f P' v ∂ν = 1)
     (h_id : IsCdfIdentifiable f ν P₀) (hP_ne : P ≠ P₀)
+    (hg₁_ae_pos : ∀ᵐ v ∂(subjectLaw ν (mixDensity f P₀)), 0 < mixDensity f P v)
     (h_int : Integrable (fun v ↦ Real.log (mixDensity f P v / mixDensity f P₀ v))
       (subjectLaw ν (mixDensity f P₀))) :
     ∫ v, Real.log (mixDensity f P v / mixDensity f P₀ v)
       ∂(subjectLaw ν (mixDensity f P₀)) < 0 := by
-  obtain ⟨hf_nonneg, hg₀_meas, hg₀_nonneg, hg₀_pos⟩ :=
-    mixDensity_regularity hf_pos hf_cont hf_meas P₀
-  have hg₁_pos : ∀ v, 0 < mixDensity f P v := mixDensity_pos hf_pos hf_cont P
+  have hg₀_meas : Measurable (mixDensity f P₀) :=
+    measurable_mixDensity hf_nonneg hf_cont hf_meas P₀
+  have hg₁_meas : Measurable (mixDensity f P) :=
+    measurable_mixDensity hf_nonneg hf_cont hf_meas P
+  have hg₀_nonneg : ∀ v, 0 ≤ mixDensity f P₀ v := mixDensity_nonneg hf_nonneg P₀
+  have hg₁_nonneg : ∀ v, 0 ≤ mixDensity f P v := mixDensity_nonneg hf_nonneg P
+  have hg₁_null : subjectLaw ν (mixDensity f P₀) {v | mixDensity f P v = 0} = 0 :=
+    measure_mono_null (fun v hv ↦ by simp only [Set.mem_ofPred_eq] at hv ⊢; linarith)
+      (ae_iff.mp hg₁_ae_pos)
+  have h_zero_imp : ∀ᵐ v ∂ν, mixDensity f P v = 0 → mixDensity f P₀ v = 0 :=
+    ae_eq_zero_of_subjectLaw_eq_zero hg₀_meas hg₀_nonneg hg₁_meas hg₁_null
   have hg₀_int : Integrable (mixDensity f P₀) ν := by
     by_contra hnot
     have h0 := h_norm P₀
@@ -337,13 +374,21 @@ theorem strict_expected_log_ratio_neg {n : ℕ} {Q : Type*} [MetricSpace Q] [Com
   let gap : (Fin n → ℝ) → ℝ := fun v ↦
     (mixDensity f P v - mixDensity f P₀ v) -
       mixDensity f P₀ v * Real.log (mixDensity f P v / mixDensity f P₀ v)
-  have hgap_nonneg : ∀ v, 0 ≤ gap v := fun v ↦ by
-    have hlog := Real.log_le_sub_one_of_pos (div_pos (hg₁_pos v) (hg₀_pos v))
-    have hmul := mul_le_mul_of_nonneg_left hlog (hg₀_nonneg v)
-    have hdiv : mixDensity f P₀ v * (mixDensity f P v / mixDensity f P₀ v - 1) =
-        mixDensity f P v - mixDensity f P₀ v := by
-      rw [mul_sub, mul_div_cancel₀ _ (hg₀_pos v).ne', mul_one]
-    linarith
+  have hgap_nonneg : ∀ᵐ v ∂ν, 0 ≤ gap v := by
+    filter_upwards [h_zero_imp] with v hv_imp
+    rcases eq_or_lt_of_le (hg₀_nonneg v) with hg0 | hg0_pos
+    · dsimp only [gap]
+      rw [← hg0]
+      simpa using hg₁_nonneg v
+    · have hg1_ne : mixDensity f P v ≠ 0 := fun h1 ↦ hg0_pos.ne' (hv_imp h1)
+      have hg1_pos : 0 < mixDensity f P v := lt_of_le_of_ne (hg₁_nonneg v) hg1_ne.symm
+      have hlog := Real.log_le_sub_one_of_pos (div_pos hg1_pos hg0_pos)
+      have hmul := mul_le_mul_of_nonneg_left hlog hg0_pos.le
+      have hdiv : mixDensity f P₀ v * (mixDensity f P v / mixDensity f P₀ v - 1) =
+          mixDensity f P v - mixDensity f P₀ v := by
+        rw [mul_sub, mul_div_cancel₀ _ hg0_pos.ne', mul_one]
+      dsimp only [gap]
+      linarith
   have hgap_int : Integrable gap ν := (hg₁_int.sub hg₀_int).sub h_prod_int
   have hgap_integral : ∫ v, gap v ∂ν =
       -∫ v, mixDensity f P₀ v * Real.log (mixDensity f P v / mixDensity f P₀ v) ∂ν := by
@@ -363,21 +408,26 @@ theorem strict_expected_log_ratio_neg {n : ℕ} {Q : Type*} [MetricSpace Q] [Com
   push Not at h_ge
   have hgap_le : ∫ v, gap v ∂ν ≤ 0 := by linarith
   have hgap_eq : ∫ v, gap v ∂ν = 0 :=
-    le_antisymm hgap_le (integral_nonneg hgap_nonneg)
+    le_antisymm hgap_le (integral_nonneg_of_ae hgap_nonneg)
   have hgap_ae : gap =ᵐ[ν] 0 :=
-    (integral_eq_zero_iff_of_nonneg_ae (Eventually.of_forall hgap_nonneg) hgap_int).mp hgap_eq
+    (integral_eq_zero_iff_of_nonneg_ae hgap_nonneg hgap_int).mp hgap_eq
   have h_ae_eq : mixDensity f P =ᵐ[ν] mixDensity f P₀ := by
-    filter_upwards [hgap_ae] with v hv
+    filter_upwards [hgap_ae, h_zero_imp] with v hv hv_imp
     simp only [Pi.zero_apply, gap] at hv
-    have hlog_eq : Real.log (mixDensity f P v / mixDensity f P₀ v) =
-        mixDensity f P v / mixDensity f P₀ v - 1 := by
-      apply mul_left_cancel₀ (hg₀_pos v).ne'
-      rw [mul_sub, mul_div_cancel₀ _ (hg₀_pos v).ne', mul_one]
-      linarith
-    have hratio : mixDensity f P v / mixDensity f P₀ v = 1 := by
-      by_contra hne
-      exact (Real.log_lt_sub_one_of_pos (div_pos (hg₁_pos v) (hg₀_pos v)) hne).ne hlog_eq
-    exact (div_eq_one_iff_eq (hg₀_pos v).ne').mp hratio
+    rcases eq_or_lt_of_le (hg₀_nonneg v) with hg0 | hg0_pos
+    · rw [← hg0] at hv ⊢
+      simpa using hv
+    · have hg1_ne : mixDensity f P v ≠ 0 := fun h1 ↦ hg0_pos.ne' (hv_imp h1)
+      have hg1_pos : 0 < mixDensity f P v := lt_of_le_of_ne (hg₁_nonneg v) hg1_ne.symm
+      have hlog_eq : Real.log (mixDensity f P v / mixDensity f P₀ v) =
+          mixDensity f P v / mixDensity f P₀ v - 1 := by
+        apply mul_left_cancel₀ hg0_pos.ne'
+        rw [mul_sub, mul_div_cancel₀ _ hg0_pos.ne', mul_one]
+        linarith
+      have hratio : mixDensity f P v / mixDensity f P₀ v = 1 := by
+        by_contra hne
+        exact (Real.log_lt_sub_one_of_pos (div_pos hg1_pos hg0_pos) hne).ne hlog_eq
+      exact (div_eq_one_iff_eq hg0_pos.ne').mp hratio
   exact ae_ne_of_isCdfIdentifiable h_id hP_ne h_ae_eq
 
 end IdentifiabilityAndKL
@@ -544,136 +594,248 @@ theorem tendsto_ballSupDensity_nhdsWithin_zero {n : ℕ} {Q : Type*} [MetricSpac
   rw [Real.dist_eq, abs_lt]
   constructor <;> linarith
 
+/-- Totalized truncated log-likelihood ratio: maps `x ≤ 0` to `-M` rather than Lean's
+default `Real.log 0 = 0`, matching `max (log (x / g₀)) (-M)` in extended arithmetic. -/
+@[expose] def truncLogRatio (x g₀ M : ℝ) : ℝ :=
+  if x ≤ 0 then -M else max (Real.log (x / g₀)) (-M)
+
+private lemma truncLogRatio_le_max_log_zero {x g₀ M : ℝ} (hM : 0 ≤ M) :
+    truncLogRatio x g₀ M ≤ max (Real.log (x / g₀)) 0 := by
+  by_cases hx : x ≤ 0
+  · simp only [truncLogRatio, hx, ↓reduceIte]; exact le_max_of_le_right (neg_nonpos.mpr hM)
+  · simp only [truncLogRatio, hx, ↓reduceIte]; exact max_le_max_left _ (by linarith)
+
+private lemma le_truncLogRatio {x g₀ M : ℝ} (hx : 0 < x) :
+    Real.log (x / g₀) ≤ truncLogRatio x g₀ M := by
+  simp only [truncLogRatio, not_le.mpr hx, ↓reduceIte, le_max_left]
+
+private lemma neg_le_truncLogRatio (x g₀ M : ℝ) : -M ≤ truncLogRatio x g₀ M := by
+  by_cases hx : x ≤ 0
+  · simp only [truncLogRatio, hx, ↓reduceIte, le_refl]
+  · simp only [truncLogRatio, hx, ↓reduceIte, le_max_right]
+
+private lemma truncLogRatio_mono {x₁ x₂ g₀ M : ℝ} (hg₀ : 0 < g₀) (hle : x₁ ≤ x₂) :
+    truncLogRatio x₁ g₀ M ≤ truncLogRatio x₂ g₀ M := by
+  by_cases hx₁ : x₁ ≤ 0
+  · simp only [truncLogRatio, hx₁, ↓reduceIte]; exact neg_le_truncLogRatio _ _ _
+  · have hx₁_pos : 0 < x₁ := lt_of_not_ge hx₁
+    have hx₂_pos : 0 < x₂ := hx₁_pos.trans_le hle
+    simp only [truncLogRatio, hx₁, not_le.mpr hx₂_pos, ↓reduceIte]
+    exact max_le_max_right (-M)
+      (Real.log_le_log (div_pos hx₁_pos hg₀) (div_le_div_of_nonneg_right hle hg₀.le))
+
+private lemma measurable_truncLogRatio {n : ℕ} {a b : (Fin n → ℝ) → ℝ} (ha : Measurable a)
+    (hb : Measurable b) (M : ℝ) : Measurable (fun v ↦ truncLogRatio (a v) (b v) M) :=
+  Measurable.ite (ha measurableSet_Iic) measurable_const
+    ((Real.measurable_log.comp (ha.div hb)).max measurable_const)
+
+private lemma tendsto_truncLogRatio_of_pos {u : ℕ → ℝ} {x g₀ M : ℝ}
+    (hu : Tendsto u atTop (𝓝 x)) (hx_nonneg : 0 ≤ x) (hg₀ : 0 < g₀) :
+    Tendsto (fun m ↦ truncLogRatio (u m) g₀ M) atTop (𝓝 (truncLogRatio x g₀ M)) := by
+  rcases eq_or_lt_of_le hx_nonneg with rfl | hx_pos
+  · simp only [truncLogRatio, le_refl, ↓reduceIte]
+    have h_lt : ∀ᶠ m in atTop, u m < g₀ * Real.exp (-M) :=
+      hu.eventually (gt_mem_nhds (mul_pos hg₀ (Real.exp_pos (-M))))
+    refine tendsto_const_nhds.congr' (h_lt.mono fun m hm ↦ ?_)
+    by_cases hum : u m ≤ 0
+    · simp [hum]
+    · have hum_pos : 0 < u m := lt_of_not_ge hum
+      have hdiv : u m / g₀ < Real.exp (-M) := (div_lt_iff₀ hg₀).mpr (by linarith)
+      have hlog : Real.log (u m / g₀) < -M := by
+        calc Real.log (u m / g₀) < Real.log (Real.exp (-M)) :=
+            Real.log_lt_log (div_pos hum_pos hg₀) hdiv
+          _ = -M := Real.log_exp (-M)
+      simp [hum, max_eq_right hlog.le]
+  · simp only [truncLogRatio, not_le.mpr hx_pos, ↓reduceIte]
+    have h_ev : ∀ᶠ m in atTop, 0 < u m := hu.eventually (lt_mem_nhds hx_pos)
+    have h_lim : Tendsto (fun m ↦ max (Real.log (u m / g₀)) (-M)) atTop
+        (𝓝 (max (Real.log (x / g₀)) (-M))) :=
+      ((Real.continuousAt_log (div_pos hx_pos hg₀).ne').tendsto.comp
+        (hu.div_const g₀)).max tendsto_const_nhds
+    refine h_lim.congr' (h_ev.mono fun m hm ↦ ?_)
+    simp [not_le.mpr hm]
+
 /-- Truncation lemma: under `IsCdfIdentifiable` and the Kiefer–Wolfowitz local supremum
-integrability hypothesis, there exists a finite truncation level `M > 0` for which the truncated
-pointwise log-likelihood ratio `max (log (mixDensity f P v / mixDensity f P₀ v)) (-M)` has
-strictly negative expectation under `subjectLaw ν (mixDensity f P₀)`. -/
+integrability hypothesis, there exists a finite truncation level `M > 0` for which the
+totalization-safe truncated log-likelihood ratio `truncLogRatio (mixDensity f P v)
+(mixDensity f P₀ v) M` has strictly negative expectation under `subjectLaw ν (mixDensity f P₀)`. -/
 private theorem exists_truncation_expected_log_ratio_neg {n : ℕ} {Q : Type*} [MetricSpace Q]
-    [CompactSpace Q] [Nonempty Q] [MeasurableSpace Q] [BorelSpace Q] {f : (Fin n → ℝ) → Q → ℝ}
+    [CompactSpace Q] [MeasurableSpace Q] [BorelSpace Q] {f : (Fin n → ℝ) → Q → ℝ}
     {ν : MeasureTheory.Measure (Fin n → ℝ)}
     {P₀ P : MeasureTheory.ProbabilityMeasure Q}
-    (hf_pos : ∀ v q, 0 < f v q) (hf_cont : ∀ v, Continuous (f v))
+    (hf_nonneg : ∀ v q, 0 ≤ f v q) (hf_cont : ∀ v, Continuous (f v))
     (hf_meas : ∀ q, Measurable (fun v ↦ f v q))
     (h_norm : ∀ P' : MeasureTheory.ProbabilityMeasure Q, ∫ v, mixDensity f P' v ∂ν = 1)
     (h_id : IsCdfIdentifiable f ν P₀) (hP_ne : P ≠ P₀)
     (h_kw : ∃ ε₀ > 0, Integrable (fun v ↦ max (Real.log (ballSupDensity f P ε₀ v /
       mixDensity f P₀ v)) 0) (subjectLaw ν (mixDensity f P₀))) :
     ∃ M : ℝ, 0 < M ∧
-      ∫ v, max (Real.log (mixDensity f P v / mixDensity f P₀ v)) (-M)
+      ∫ v, truncLogRatio (mixDensity f P v) (mixDensity f P₀ v) M
         ∂(subjectLaw ν (mixDensity f P₀)) < 0 := by
-  obtain ⟨hf_nonneg, hg₀_meas, hg₀_nonneg, hg₀_pos⟩ :=
-    mixDensity_regularity hf_pos hf_cont hf_meas P₀
-  have hg₁_pos : ∀ v, 0 < mixDensity f P v := mixDensity_pos hf_pos hf_cont P
+  have hg₀_meas : Measurable (mixDensity f P₀) :=
+    measurable_mixDensity hf_nonneg hf_cont hf_meas P₀
+  have hg₁_meas : Measurable (mixDensity f P) :=
+    measurable_mixDensity hf_nonneg hf_cont hf_meas P
+  have hg₀_nonneg : ∀ v, 0 ≤ mixDensity f P₀ v := mixDensity_nonneg hf_nonneg P₀
+  have hg₁_nonneg : ∀ v, 0 ≤ mixDensity f P v := mixDensity_nonneg hf_nonneg P
   let μ₀ := subjectLaw ν (mixDensity f P₀)
   have hμ₀_prob : IsProbabilityMeasure μ₀ :=
     isProbabilityMeasure_subjectLaw hg₀_nonneg (h_norm P₀)
+  have hg₀_ae_pos : ∀ᵐ v ∂μ₀, 0 < mixDensity f P₀ v := ae_pos_subjectLaw hg₀_meas
   let h : (Fin n → ℝ) → ℝ := fun v ↦ Real.log (mixDensity f P v / mixDensity f P₀ v)
-  have hh_meas : Measurable h :=
-    Real.measurable_log.comp ((measurable_mixDensity hf_nonneg hf_cont hf_meas P).div hg₀_meas)
+  have hh_meas : Measurable h := Real.measurable_log.comp (hg₁_meas.div hg₀_meas)
   obtain ⟨ε₀, hε₀, h_kw_int⟩ := h_kw
   let hpos : (Fin n → ℝ) → ℝ := fun v ↦ max (h v) 0
-  let hneg : (Fin n → ℝ) → ℝ := fun v ↦ max (-h v) 0
   have hhpos_int : Integrable hpos μ₀ := by
-    refine h_kw_int.mono' (hh_meas.max measurable_const).aestronglyMeasurable
-      (Eventually.of_forall fun v ↦ ?_)
+    refine h_kw_int.mono' (hh_meas.max measurable_const).aestronglyMeasurable ?_
+    filter_upwards [hg₀_ae_pos] with v hv₀
     rw [Real.norm_of_nonneg (le_max_right _ _)]
-    refine max_le_max_right 0 (Real.log_le_log (div_pos (hg₁_pos v) (hg₀_pos v)) ?_)
-    exact div_le_div_of_nonneg_right
-      (mixDensity_le_ballSupDensity hf_cont (by simpa using hε₀) v) (hg₀_nonneg v)
-  by_cases hhneg_int : Integrable hneg μ₀
-  · have hh_eq_sub : h = fun v ↦ hpos v - hneg v := by
-      ext v; dsimp only [hpos, hneg]; exact (max_zero_sub_eq_self (h v)).symm
-    have hh_int : Integrable h μ₀ := by rw [hh_eq_sub]; exact hhpos_int.sub hhneg_int
-    have h_neg_exp : ∫ v, h v ∂μ₀ < 0 :=
-      strict_expected_log_ratio_neg hf_pos hf_cont hf_meas h_norm h_id hP_ne hh_int
-    let F : ℕ → (Fin n → ℝ) → ℝ := fun k v ↦ max (h v) (-((k : ℝ) + 1))
-    have hF_meas : ∀ k, AEStronglyMeasurable (F k) μ₀ := fun k ↦
-      (hh_meas.max measurable_const).aestronglyMeasurable
-    have hF_bound : ∀ k v, ‖F k v‖ ≤ hpos v + hneg v := fun k v ↦ by
-      rw [Real.norm_eq_abs, abs_le]
-      have h1 : -hneg v ≤ h v := by
-        dsimp only [hneg]; linarith [le_max_left (-h v) 0]
-      have h2 : h v ≤ hpos v := le_max_left _ _
-      have h3 : 0 ≤ hpos v := le_max_right _ _
-      have h4 : 0 ≤ hneg v := le_max_right _ _
-      have hk_pos : (0 : ℝ) < (k : ℝ) + 1 := by positivity
-      constructor
-      · exact le_max_of_le_left (by linarith)
-      · exact max_le (by linarith) (by linarith)
-    have hF_lim : ∀ v, Tendsto (fun k ↦ F k v) atTop (𝓝 (h v)) := fun v ↦ by
-      obtain ⟨N, hN⟩ := exists_nat_gt (-h v)
-      refine tendsto_atTop_of_eventually_const (i₀ := N) fun k hk ↦ ?_
-      dsimp only [F]
-      have hle : -((k : ℝ) + 1) ≤ h v := by
-        have hkN : (N : ℝ) ≤ (k : ℝ) := Nat.cast_le.mpr hk
-        linarith
-      exact max_eq_left hle
-    have h_dct : Tendsto (fun k ↦ ∫ v, F k v ∂μ₀) atTop (𝓝 (∫ v, h v ∂μ₀)) :=
-      tendsto_integral_of_dominated_convergence (fun v ↦ hpos v + hneg v)
-        hF_meas (hhpos_int.add hhneg_int)
-        (fun k ↦ Eventually.of_forall (hF_bound k))
-        (Eventually.of_forall hF_lim)
-    obtain ⟨k, hk⟩ := (h_dct.eventually (gt_mem_nhds h_neg_exp)).exists
-    exact ⟨(k : ℝ) + 1, by positivity, hk⟩
-  · have hhneg_meas : Measurable hneg := hh_meas.neg.max measurable_const
-    have h_lint_top : ∫⁻ v, ENNReal.ofReal (hneg v) ∂μ₀ = ⊤ := by
-      by_contra h_ne_top
-      have habs : ∀ v, |hneg v| = hneg v := fun v ↦ abs_of_nonneg (le_max_right _ _)
-      refine hhneg_int ⟨hhneg_meas.aestronglyMeasurable, ?_⟩
-      simp only [HasFiniteIntegral, Real.eNorm_eq_ofReal_abs, habs]
-      exact lt_top_iff_ne_top.mpr h_ne_top
-    let T : ℕ → (Fin n → ℝ) → ℝ := fun k v ↦ min (hneg v) ((k : ℝ) + 1)
-    have hT_meas : ∀ k, Measurable (T k) := fun k ↦ hhneg_meas.min measurable_const
-    have hT_nonneg : ∀ k v, 0 ≤ T k v := fun k v ↦
-      le_min (le_max_right _ _) (by positivity)
-    have hT_int : ∀ k, Integrable (T k) μ₀ := fun k ↦ by
-      refine Integrable.of_bound (hT_meas k).aestronglyMeasurable ((k : ℝ) + 1)
+    rcases eq_or_lt_of_le (hg₁_nonneg v) with hv₁ | hv₁
+    · have hle0 : h v ≤ 0 := by
+        simp only [h, ← hv₁, zero_div]; exact Real.log_nonpos le_rfl zero_le_one
+      rw [max_eq_right hle0]; exact le_max_right _ _
+    · refine max_le_max_right 0 (Real.log_le_log (div_pos hv₁ hv₀) ?_)
+      exact div_le_div_of_nonneg_right
+        (mixDensity_le_ballSupDensity hf_cont (by simpa using hε₀) v) hv₀.le
+  let S : Set (Fin n → ℝ) := {v | mixDensity f P v = 0}
+  have hS_meas : MeasurableSet S := hg₁_meas (measurableSet_singleton 0)
+  by_cases hnull : μ₀ S = 0
+  · have hg₁_ae_pos : ∀ᵐ v ∂μ₀, 0 < mixDensity f P v := by
+      have h1 : ∀ᵐ v ∂μ₀, mixDensity f P v ≠ 0 := ae_iff.mpr (by simpa [S] using hnull)
+      exact h1.mono fun v hv ↦ lt_of_le_of_ne (hg₁_nonneg v) hv.symm
+    let hneg : (Fin n → ℝ) → ℝ := fun v ↦ max (-h v) 0
+    by_cases hhneg_int : Integrable hneg μ₀
+    · have hh_eq_sub : h = fun v ↦ hpos v - hneg v := by
+        ext v; dsimp only [hpos, hneg]; exact (max_zero_sub_eq_self (h v)).symm
+      have hh_int : Integrable h μ₀ := by rw [hh_eq_sub]; exact hhpos_int.sub hhneg_int
+      have h_neg_exp : ∫ v, h v ∂μ₀ < 0 :=
+        strict_expected_log_ratio_neg hf_nonneg hf_cont hf_meas h_norm h_id hP_ne
+          hg₁_ae_pos hh_int
+      let F : ℕ → (Fin n → ℝ) → ℝ := fun k v ↦
+        truncLogRatio (mixDensity f P v) (mixDensity f P₀ v) ((k : ℝ) + 1)
+      have hF_meas : ∀ k, AEStronglyMeasurable (F k) μ₀ := fun k ↦
+        (measurable_truncLogRatio hg₁_meas hg₀_meas _).aestronglyMeasurable
+      have hF_bound : ∀ k, ∀ᵐ v ∂μ₀, ‖F k v‖ ≤ hpos v + hneg v := fun k ↦ by
+        filter_upwards [hg₁_ae_pos] with v hv₁
+        rw [Real.norm_eq_abs, abs_le]
+        have h1 : -hneg v ≤ h v := by dsimp only [hneg]; linarith [le_max_left (-h v) 0]
+        have h3 : 0 ≤ hpos v := le_max_right _ _
+        have h4 : 0 ≤ hneg v := le_max_right _ _
+        have h_ge_h : h v ≤ F k v := le_truncLogRatio hv₁
+        have h_le_hpos : F k v ≤ hpos v := truncLogRatio_le_max_log_zero (by positivity)
+        exact ⟨by linarith, by linarith⟩
+      have hF_lim : ∀ᵐ v ∂μ₀, Tendsto (fun k ↦ F k v) atTop (𝓝 (h v)) := by
+        filter_upwards [hg₁_ae_pos] with v hv₁
+        obtain ⟨N, hN⟩ := exists_nat_gt (-h v)
+        refine tendsto_atTop_of_eventually_const (i₀ := N) fun k hk ↦ ?_
+        have hle : -((k : ℝ) + 1) ≤ h v := by
+          have hkN : (N : ℝ) ≤ (k : ℝ) := Nat.cast_le.mpr hk
+          linarith
+        simp only [F, truncLogRatio, not_le.mpr hv₁, ↓reduceIte]
+        exact max_eq_left hle
+      have h_dct : Tendsto (fun k ↦ ∫ v, F k v ∂μ₀) atTop (𝓝 (∫ v, h v ∂μ₀)) :=
+        tendsto_integral_of_dominated_convergence (fun v ↦ hpos v + hneg v)
+          hF_meas (hhpos_int.add hhneg_int) hF_bound hF_lim
+      obtain ⟨k, hk⟩ := (h_dct.eventually (gt_mem_nhds h_neg_exp)).exists
+      exact ⟨(k : ℝ) + 1, by positivity, hk⟩
+    · have hhneg_meas : Measurable hneg := hh_meas.neg.max measurable_const
+      have h_lint_top : ∫⁻ v, ENNReal.ofReal (hneg v) ∂μ₀ = ⊤ := by
+        by_contra h_ne_top
+        have habs : ∀ v, |hneg v| = hneg v := fun v ↦ abs_of_nonneg (le_max_right _ _)
+        refine hhneg_int ⟨hhneg_meas.aestronglyMeasurable, ?_⟩
+        simp only [HasFiniteIntegral, Real.eNorm_eq_ofReal_abs, habs]
+        exact lt_top_iff_ne_top.mpr h_ne_top
+      let T : ℕ → (Fin n → ℝ) → ℝ := fun k v ↦ min (hneg v) ((k : ℝ) + 1)
+      have hT_meas : ∀ k, Measurable (T k) := fun k ↦ hhneg_meas.min measurable_const
+      have hT_nonneg : ∀ k v, 0 ≤ T k v := fun k v ↦
+        le_min (le_max_right _ _) (by positivity)
+      have hT_int : ∀ k, Integrable (T k) μ₀ := fun k ↦ by
+        refine Integrable.of_bound (hT_meas k).aestronglyMeasurable ((k : ℝ) + 1)
+          (Eventually.of_forall fun v ↦ ?_)
+        rw [Real.norm_of_nonneg (hT_nonneg k v)]
+        exact min_le_right _ _
+      have h_mono : Monotone (fun k v ↦ ENNReal.ofReal (T k v)) := fun a b hab v ↦
+        ENNReal.ofReal_le_ofReal (min_le_min_left _ (by gcongr))
+      have h_sup_pt : ∀ v, (⨆ k : ℕ, ENNReal.ofReal (T k v)) = ENNReal.ofReal (hneg v) :=
+        fun v ↦ by
+        refine le_antisymm (iSup_le fun k ↦ ENNReal.ofReal_le_ofReal (min_le_left _ _)) ?_
+        obtain ⟨N, hN⟩ := exists_nat_gt (hneg v)
+        refine le_trans ?_ (le_iSup (fun k ↦ ENNReal.ofReal (T k v)) N)
+        exact ENNReal.ofReal_le_ofReal (le_min le_rfl (by linarith))
+      have h_lint_sup : (⨆ k : ℕ, ∫⁻ v, ENNReal.ofReal (T k v) ∂μ₀) = ⊤ := by
+        rw [← lintegral_iSup (fun k ↦ (hT_meas k).ennreal_ofReal) h_mono]
+        simp_rw [h_sup_pt]
+        exact h_lint_top
+      have h_lt_sup : ENNReal.ofReal (∫ v, hpos v ∂μ₀) <
+          ⨆ k : ℕ, ∫⁻ v, ENNReal.ofReal (T k v) ∂μ₀ := by
+        rw [h_lint_sup]; exact ENNReal.ofReal_lt_top
+      obtain ⟨k, hk⟩ := lt_iSup_iff.mp h_lt_sup
+      rw [← ofReal_integral_eq_lintegral_ofReal (hT_int k)
+        (Eventually.of_forall (hT_nonneg k))] at hk
+      have hk_real : ∫ v, hpos v ∂μ₀ < ∫ v, T k v ∂μ₀ := by
+        by_contra h_le
+        push Not at h_le
+        exact not_lt_of_ge (ENNReal.ofReal_le_ofReal h_le) hk
+      have h_trunc_ae : (fun v ↦ truncLogRatio (mixDensity f P v) (mixDensity f P₀ v)
+          ((k : ℝ) + 1)) =ᵐ[μ₀] fun v ↦ hpos v - T k v := by
+        filter_upwards [hg₁_ae_pos] with v hv₁
+        simp only [truncLogRatio, not_le.mpr hv₁, ↓reduceIte, hpos, hneg, T]
+        by_cases hv : 0 ≤ h v
+        · have h1 : max (h v) (-((k : ℝ) + 1)) = h v := max_eq_left (by linarith)
+          have h2 : max (h v) 0 = h v := max_eq_left hv
+          have hmax0 : max (-h v) 0 = 0 := max_eq_right (by linarith)
+          have h3 : min (max (-h v) 0) ((k : ℝ) + 1) = 0 := by
+            rw [hmax0]; exact min_eq_left (by positivity)
+          linarith
+        · push Not at hv
+          have h2 : max (h v) 0 = 0 := max_eq_right hv.le
+          have hmax : max (-h v) 0 = -h v := max_eq_left (by linarith)
+          rw [h2, hmax, zero_sub]
+          by_cases hkv : -h v ≤ (k : ℝ) + 1
+          · rw [max_eq_left (by linarith), min_eq_left hkv]; ring
+          · push Not at hkv
+            rw [max_eq_right (by linarith), min_eq_right hkv.le]
+      refine ⟨(k : ℝ) + 1, by positivity, ?_⟩
+      rw [integral_congr_ae h_trunc_ae, integral_sub hhpos_int (hT_int k)]
+      linarith
+  · have hμ₀_S_pos : 0 < μ₀.real S := by
+      refine ENNReal.toReal_pos hnull (measure_ne_top μ₀ S)
+    let M : ℝ := (∫ v, hpos v ∂μ₀ + 1) / μ₀.real S
+    have hhpos_int_nn : 0 ≤ ∫ v, hpos v ∂μ₀ := integral_nonneg fun v ↦ le_max_right _ _
+    have hM_pos : 0 < M := div_pos (by linarith) hμ₀_S_pos
+    let ind : (Fin n → ℝ) → ℝ := S.indicator (fun _ ↦ M)
+    have hind_int : Integrable ind μ₀ :=
+      (integrableOn_const (C := M) (hs := measure_ne_top μ₀ S)).integrable_indicator hS_meas
+    have hF_meas : Measurable (fun v ↦ truncLogRatio (mixDensity f P v) (mixDensity f P₀ v) M) :=
+      measurable_truncLogRatio hg₁_meas hg₀_meas M
+    have hF_int :
+        Integrable (fun v ↦ truncLogRatio (mixDensity f P v) (mixDensity f P₀ v) M) μ₀ := by
+      refine (hhpos_int.add (integrable_const M)).mono' hF_meas.aestronglyMeasurable
         (Eventually.of_forall fun v ↦ ?_)
-      rw [Real.norm_of_nonneg (hT_nonneg k v)]
-      exact min_le_right _ _
-    have h_mono : Monotone (fun k v ↦ ENNReal.ofReal (T k v)) := fun a b hab v ↦ by
-      apply ENNReal.ofReal_le_ofReal
-      exact min_le_min_left _ (by gcongr)
-    have h_sup_pt : ∀ v, (⨆ k : ℕ, ENNReal.ofReal (T k v)) = ENNReal.ofReal (hneg v) := fun v ↦ by
-      refine le_antisymm (iSup_le fun k ↦ ENNReal.ofReal_le_ofReal (min_le_left _ _)) ?_
-      obtain ⟨N, hN⟩ := exists_nat_gt (hneg v)
-      refine le_trans ?_ (le_iSup (fun k ↦ ENNReal.ofReal (T k v)) N)
-      apply ENNReal.ofReal_le_ofReal
-      exact le_min le_rfl (by linarith)
-    have h_lint_sup : (⨆ k : ℕ, ∫⁻ v, ENNReal.ofReal (T k v) ∂μ₀) = ⊤ := by
-      rw [← lintegral_iSup (fun k ↦ (hT_meas k).ennreal_ofReal) h_mono]
-      simp_rw [h_sup_pt]
-      exact h_lint_top
-    have h_lt_sup : ENNReal.ofReal (∫ v, hpos v ∂μ₀) <
-        ⨆ k : ℕ, ∫⁻ v, ENNReal.ofReal (T k v) ∂μ₀ := by
-      rw [h_lint_sup]; exact ENNReal.ofReal_lt_top
-    obtain ⟨k, hk⟩ := lt_iSup_iff.mp h_lt_sup
-    rw [← ofReal_integral_eq_lintegral_ofReal (hT_int k)
-      (Eventually.of_forall (hT_nonneg k))] at hk
-    have hk_real : ∫ v, hpos v ∂μ₀ < ∫ v, T k v ∂μ₀ := by
-      by_contra h_le
-      push Not at h_le
-      exact not_lt_of_ge (ENNReal.ofReal_le_ofReal h_le) hk
-    have h_trunc_eq : (fun v ↦ max (h v) (-((k : ℝ) + 1))) = fun v ↦ hpos v - T k v := by
-      ext v
-      dsimp only [hpos, hneg, T]
-      by_cases hv : 0 ≤ h v
-      · have h1 : max (h v) (-((k : ℝ) + 1)) = h v := max_eq_left (by linarith)
-        have h2 : max (h v) 0 = h v := max_eq_left hv
-        have hmax0 : max (-h v) 0 = 0 := max_eq_right (by linarith)
-        have h3 : min (max (-h v) 0) ((k : ℝ) + 1) = 0 := by
-          rw [hmax0]; exact min_eq_left (by positivity)
-        linarith
-      · push Not at hv
-        have h2 : max (h v) 0 = 0 := max_eq_right hv.le
-        have hmax : max (-h v) 0 = -h v := max_eq_left (by linarith)
-        rw [h2, hmax, zero_sub]
-        by_cases hkv : -h v ≤ (k : ℝ) + 1
-        · rw [max_eq_left (by linarith), min_eq_left hkv]; ring
-        · push Not at hkv
-          rw [max_eq_right (by linarith), min_eq_right hkv.le]
-    refine ⟨(k : ℝ) + 1, by positivity, ?_⟩
-    rw [h_trunc_eq, integral_sub hhpos_int (hT_int k)]
+      rw [Real.norm_eq_abs, abs_le]
+      have hpos_nn : 0 ≤ hpos v := le_max_right _ _
+      have h_low : -M ≤ truncLogRatio (mixDensity f P v) (mixDensity f P₀ v) M :=
+        neg_le_truncLogRatio _ _ _
+      have h_up : truncLogRatio (mixDensity f P v) (mixDensity f P₀ v) M ≤ hpos v :=
+        truncLogRatio_le_max_log_zero hM_pos.le
+      exact ⟨by change -(hpos v + M) ≤ _; linarith, by change _ ≤ hpos v + M; linarith⟩
+    have h_pt_le : ∀ v, truncLogRatio (mixDensity f P v) (mixDensity f P₀ v) M ≤
+        hpos v - ind v := fun v ↦ by
+      by_cases hv : v ∈ S
+      · have hv0 : mixDensity f P v = 0 := hv
+        simp only [truncLogRatio, hv0, le_refl, ↓reduceIte, ind, Set.indicator_of_mem hv]
+        linarith [le_max_right (h v) 0]
+      · simp only [ind, Set.indicator_of_notMem hv, sub_zero]
+        exact truncLogRatio_le_max_log_zero hM_pos.le
+    have hint_le : ∫ v, truncLogRatio (mixDensity f P v) (mixDensity f P₀ v) M ∂μ₀ ≤
+        ∫ v, hpos v ∂μ₀ - ∫ v, ind v ∂μ₀ := by
+      rw [← integral_sub hhpos_int hind_int]
+      exact integral_mono hF_int (hhpos_int.sub hind_int) h_pt_le
+    have hind_val : ∫ v, ind v ∂μ₀ = μ₀.real S * M := by
+      simp [ind, integral_indicator hS_meas, integral_const, smul_eq_mul]
+    have hprod : μ₀.real S * M = ∫ v, hpos v ∂μ₀ + 1 := by
+      dsimp only [M]; field_simp [hμ₀_S_pos.ne']
+    refine ⟨M, hM_pos, ?_⟩
     linarith
 
 /-- **Kiefer–Wolfowitz local ball domination**: for every `P ≠ P₀`, there exist a radius `ε > 0`
@@ -683,84 +845,73 @@ theorem exists_ball_expected_sup_log_ratio_neg {n : ℕ} {Q : Type*} [MetricSpac
     [CompactSpace Q] [Nonempty Q] [MeasurableSpace Q] [BorelSpace Q] {f : (Fin n → ℝ) → Q → ℝ}
     {ν : MeasureTheory.Measure (Fin n → ℝ)}
     {P₀ P : MeasureTheory.ProbabilityMeasure Q}
-    (hf_pos : ∀ v q, 0 < f v q) (hf_cont : ∀ v, Continuous (f v))
+    (hf_nonneg : ∀ v q, 0 ≤ f v q) (hf_cont : ∀ v, Continuous (f v))
     (hf_meas : ∀ q, Measurable (fun v ↦ f v q))
     (h_norm : ∀ P' : MeasureTheory.ProbabilityMeasure Q, ∫ v, mixDensity f P' v ∂ν = 1)
     (h_id : IsCdfIdentifiable f ν P₀) (hP_ne : P ≠ P₀)
     (h_kw : ∃ ε₀ > 0, Integrable (fun v ↦ max (Real.log (ballSupDensity f P ε₀ v /
       mixDensity f P₀ v)) 0) (subjectLaw ν (mixDensity f P₀))) :
     ∃ ε > 0, ∃ M : ℝ, 0 < M ∧
-      Integrable (fun v ↦ max (Real.log (ballSupDensity f P ε v / mixDensity f P₀ v)) (-M))
+      Integrable (fun v ↦ truncLogRatio (ballSupDensity f P ε v) (mixDensity f P₀ v) M)
         (subjectLaw ν (mixDensity f P₀)) ∧
-      ∫ v, max (Real.log (ballSupDensity f P ε v / mixDensity f P₀ v)) (-M)
+      ∫ v, truncLogRatio (ballSupDensity f P ε v) (mixDensity f P₀ v) M
         ∂(subjectLaw ν (mixDensity f P₀)) < 0 := by
-  obtain ⟨hf_nonneg, hg₀_meas, hg₀_nonneg, hg₀_pos⟩ :=
-    mixDensity_regularity hf_pos hf_cont hf_meas P₀
-  have hg₁_pos : ∀ v, 0 < mixDensity f P v := mixDensity_pos hf_pos hf_cont P
+  have hg₀_meas : Measurable (mixDensity f P₀) :=
+    measurable_mixDensity hf_nonneg hf_cont hf_meas P₀
+  have hg₀_nonneg : ∀ v, 0 ≤ mixDensity f P₀ v := mixDensity_nonneg hf_nonneg P₀
   let μ₀ := subjectLaw ν (mixDensity f P₀)
   have hμ₀_prob : IsProbabilityMeasure μ₀ :=
     isProbabilityMeasure_subjectLaw hg₀_nonneg (h_norm P₀)
+  have hg₀_ae_pos : ∀ᵐ v ∂μ₀, 0 < mixDensity f P₀ v := ae_pos_subjectLaw hg₀_meas
   obtain ⟨M, hM_pos, hM_neg⟩ :=
-    exists_truncation_expected_log_ratio_neg hf_pos hf_cont hf_meas h_norm h_id hP_ne h_kw
+    exists_truncation_expected_log_ratio_neg hf_nonneg hf_cont hf_meas h_norm h_id hP_ne h_kw
   obtain ⟨ε₀, hε₀, h_kw_int⟩ := h_kw
   let rad : ℕ → ℝ := fun m ↦ ε₀ / ((m : ℝ) + 1)
   have hrad_pos : ∀ m, 0 < rad m := fun m ↦ div_pos hε₀ (by positivity)
   have hrad_le : ∀ m, rad m ≤ ε₀ := fun m ↦
     div_le_self hε₀.le (by linarith [Nat.cast_nonneg (α := ℝ) m])
   let ψ : ℕ → (Fin n → ℝ) → ℝ := fun m v ↦
-    max (Real.log (ballSupDensity f P (rad m) v / mixDensity f P₀ v)) (-M)
+    truncLogRatio (ballSupDensity f P (rad m) v) (mixDensity f P₀ v) M
   let ψ₀ : (Fin n → ℝ) → ℝ := fun v ↦
-    max (Real.log (mixDensity f P v / mixDensity f P₀ v)) (-M)
+    truncLogRatio (mixDensity f P v) (mixDensity f P₀ v) M
   let bound : (Fin n → ℝ) → ℝ := fun v ↦
     M + max (Real.log (ballSupDensity f P ε₀ v / mixDensity f P₀ v)) 0
   have hψ_meas : ∀ m, Measurable (ψ m) := fun m ↦
-    (Real.measurable_log.comp
-      ((measurable_ballSupDensity hf_nonneg hf_cont hf_meas P (hrad_pos m)).div hg₀_meas)).max
-      measurable_const
+    measurable_truncLogRatio (measurable_ballSupDensity hf_nonneg hf_cont hf_meas P (hrad_pos m))
+      hg₀_meas M
   have hbound_int : Integrable bound μ₀ := (integrable_const M).add h_kw_int
-  have hψ_bound : ∀ m v, ‖ψ m v‖ ≤ bound v := fun m v ↦ by
+  have hψ_bound : ∀ m, ∀ᵐ v ∂μ₀, ‖ψ m v‖ ≤ bound v := fun m ↦ by
+    filter_upwards [hg₀_ae_pos] with v hv₀
     rw [Real.norm_eq_abs, abs_le]
-    have h_low : -M ≤ ψ m v := le_max_right _ _
+    have h_low : -M ≤ ψ m v := neg_le_truncLogRatio _ _ _
     have h_mono : ballSupDensity f P (rad m) v ≤ ballSupDensity f P ε₀ v :=
       ballSupDensity_mono hf_cont P (hrad_pos m) (hrad_le m) v
-    have h_pos_m : 0 < ballSupDensity f P (rad m) v :=
-      ballSupDensity_pos hf_pos hf_cont P (hrad_pos m) v
-    have h_log_le : Real.log (ballSupDensity f P (rad m) v / mixDensity f P₀ v) ≤
-        Real.log (ballSupDensity f P ε₀ v / mixDensity f P₀ v) :=
-      Real.log_le_log (div_pos h_pos_m (hg₀_pos v))
-        (div_le_div_of_nonneg_right h_mono (hg₀_nonneg v))
+    have h_le_sup : ψ m v ≤
+        truncLogRatio (ballSupDensity f P ε₀ v) (mixDensity f P₀ v) M :=
+      truncLogRatio_mono hv₀ h_mono
+    have h_le_kw : truncLogRatio (ballSupDensity f P ε₀ v) (mixDensity f P₀ v) M ≤
+        max (Real.log (ballSupDensity f P ε₀ v / mixDensity f P₀ v)) 0 :=
+      truncLogRatio_le_max_log_zero hM_pos.le
     have h_max_nn : 0 ≤ max (Real.log (ballSupDensity f P ε₀ v / mixDensity f P₀ v)) 0 :=
       le_max_right _ _
-    have h_le_max : Real.log (ballSupDensity f P ε₀ v / mixDensity f P₀ v) ≤
-        max (Real.log (ballSupDensity f P ε₀ v / mixDensity f P₀ v)) 0 := le_max_left _ _
-    have h_up : ψ m v ≤ bound v := by
-      dsimp only [ψ, bound]
-      exact max_le (by linarith) (by linarith)
     constructor
     · dsimp only [bound]; linarith
-    · exact h_up
+    · dsimp only [bound]; linarith
   have hψ_int : ∀ m, Integrable (ψ m) μ₀ := fun m ↦
-    hbound_int.mono' (hψ_meas m).aestronglyMeasurable (Eventually.of_forall (hψ_bound m))
+    hbound_int.mono' (hψ_meas m).aestronglyMeasurable (hψ_bound m)
   have hrad_nhds : Tendsto rad atTop (𝓝[>] 0) := by
     rw [tendsto_nhdsWithin_iff]
     refine ⟨?_, Eventually.of_forall hrad_pos⟩
     simpa only [rad, div_eq_mul_inv, one_mul, mul_zero] using
       (tendsto_const_nhds (x := ε₀)).mul (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
-  have hψ_lim : ∀ v, Tendsto (fun m ↦ ψ m v) atTop (𝓝 (ψ₀ v)) := fun v ↦ by
+  have hψ_lim : ∀ᵐ v ∂μ₀, Tendsto (fun m ↦ ψ m v) atTop (𝓝 (ψ₀ v)) := by
+    filter_upwards [hg₀_ae_pos] with v hv₀
     have h1 : Tendsto (fun m ↦ ballSupDensity f P (rad m) v) atTop (𝓝 (mixDensity f P v)) :=
       (tendsto_ballSupDensity_nhdsWithin_zero hf_cont P v).comp hrad_nhds
-    have h2 : Tendsto (fun m ↦ ballSupDensity f P (rad m) v / mixDensity f P₀ v) atTop
-        (𝓝 (mixDensity f P v / mixDensity f P₀ v)) :=
-      h1.div_const _
-    have h3 : Tendsto (fun m ↦ Real.log (ballSupDensity f P (rad m) v / mixDensity f P₀ v)) atTop
-        (𝓝 (Real.log (mixDensity f P v / mixDensity f P₀ v))) :=
-      (Real.continuousAt_log (div_pos (hg₁_pos v) (hg₀_pos v)).ne').tendsto.comp h2
-    exact h3.max tendsto_const_nhds
+    exact tendsto_truncLogRatio_of_pos h1 (mixDensity_nonneg hf_nonneg P v) hv₀
   have h_dct : Tendsto (fun m ↦ ∫ v, ψ m v ∂μ₀) atTop (𝓝 (∫ v, ψ₀ v ∂μ₀)) :=
     tendsto_integral_of_dominated_convergence bound
-      (fun m ↦ (hψ_meas m).aestronglyMeasurable) hbound_int
-      (fun m ↦ Eventually.of_forall (hψ_bound m))
-      (Eventually.of_forall hψ_lim)
+      (fun m ↦ (hψ_meas m).aestronglyMeasurable) hbound_int hψ_bound hψ_lim
   obtain ⟨m, hm⟩ := (h_dct.eventually (gt_mem_nhds hM_neg)).exists
   exact ⟨rad m, hrad_pos m, M, hM_pos, hψ_int m, hm⟩
 
@@ -773,7 +924,7 @@ theorem exists_finite_cover_exterior {n : ℕ} {Q : Type*} [MetricSpace Q] [Comp
     [Nonempty Q] [MeasurableSpace Q] [BorelSpace Q] {f : (Fin n → ℝ) → Q → ℝ}
     {ν : MeasureTheory.Measure (Fin n → ℝ)}
     {P₀ : MeasureTheory.ProbabilityMeasure Q}
-    (hf_pos : ∀ v q, 0 < f v q) (hf_cont : ∀ v, Continuous (f v))
+    (hf_nonneg : ∀ v q, 0 ≤ f v q) (hf_cont : ∀ v, Continuous (f v))
     (hf_meas : ∀ q, Measurable (fun v ↦ f v q))
     (h_norm : ∀ P' : MeasureTheory.ProbabilityMeasure Q, ∫ v, mixDensity f P' v ∂ν = 1)
     (h_id : IsCdfIdentifiable f ν P₀)
@@ -785,9 +936,9 @@ theorem exists_finite_cover_exterior {n : ℕ} {Q : Type*} [MetricSpace Q] [Comp
       (ε : MeasureTheory.ProbabilityMeasure Q → ℝ)
       (M : MeasureTheory.ProbabilityMeasure Q → ℝ),
       (∀ P ∈ S, 0 < ε P ∧ 0 < M P ∧
-        Integrable (fun v ↦ max (Real.log (ballSupDensity f P (ε P) v / mixDensity f P₀ v))
-          (-M P)) (subjectLaw ν (mixDensity f P₀)) ∧
-        ∫ v, max (Real.log (ballSupDensity f P (ε P) v / mixDensity f P₀ v)) (-M P)
+        Integrable (fun v ↦ truncLogRatio (ballSupDensity f P (ε P) v) (mixDensity f P₀ v)
+          (M P)) (subjectLaw ν (mixDensity f P₀)) ∧
+        ∫ v, truncLogRatio (ballSupDensity f P (ε P) v) (mixDensity f P₀ v) (M P)
           ∂(subjectLaw ν (mixDensity f P₀)) < 0) ∧
       ∀ P' : MeasureTheory.ProbabilityMeasure Q, δ ≤ prohorovDist P' P₀ →
         ∃ P ∈ S, prohorovDist P' P < ε P := by
@@ -799,16 +950,17 @@ theorem exists_finite_cover_exterior {n : ℕ} {Q : Type*} [MetricSpace Q] [Comp
   have hK_comp : IsCompact K := hK_closed.isCompact
   have h_ball_ex : ∀ P : MeasureTheory.ProbabilityMeasure Q,
       ∃ r > 0, ∃ m > 0,
-        (P ∈ K → Integrable (fun v ↦ max (Real.log (ballSupDensity f P r v /
-            mixDensity f P₀ v)) (-m)) (subjectLaw ν (mixDensity f P₀)) ∧
-          ∫ v, max (Real.log (ballSupDensity f P r v / mixDensity f P₀ v)) (-m)
+        (P ∈ K → Integrable (fun v ↦ truncLogRatio (ballSupDensity f P r v)
+            (mixDensity f P₀ v) m) (subjectLaw ν (mixDensity f P₀)) ∧
+          ∫ v, truncLogRatio (ballSupDensity f P r v) (mixDensity f P₀ v) m
             ∂(subjectLaw ν (mixDensity f P₀)) < 0) := by
     intro P
     by_cases hPK : P ∈ K
     · have hP_ne : P ≠ P₀ := by
         intro hEq; subst hEq; simp [K] at hPK; linarith
       obtain ⟨r, hr, m, hm, hint, hneg⟩ :=
-        exists_ball_expected_sup_log_ratio_neg hf_pos hf_cont hf_meas h_norm h_id hP_ne (h_kw P)
+        exists_ball_expected_sup_log_ratio_neg hf_nonneg hf_cont hf_meas h_norm h_id hP_ne
+          (h_kw P)
       exact ⟨r, hr, m, hm, fun _ ↦ ⟨hint, hneg⟩⟩
     · exact ⟨1, zero_lt_one, 1, zero_lt_one, fun h ↦ absurd h hPK⟩
   choose ε hε_pos M hM_pos h_spec using h_ball_ex
@@ -844,7 +996,7 @@ theorem kiefer_wolfowitz_mle_consistency {n : ℕ} {Q Ω : Type*} [MetricSpace Q
     {P_meas : MeasureTheory.Measure Ω} [MeasureTheory.IsProbabilityMeasure P_meas]
     {f : (Fin n → ℝ) → Q → ℝ} {ν : MeasureTheory.Measure (Fin n → ℝ)}
     {P₀ : MeasureTheory.ProbabilityMeasure Q}
-    (hf_pos : ∀ v q, 0 < f v q) (hf_cont : ∀ v, Continuous (f v))
+    (hf_nonneg : ∀ v q, 0 ≤ f v q) (hf_cont : ∀ v, Continuous (f v))
     (hf_meas : ∀ q, Measurable (fun v ↦ f v q))
     (h_norm : ∀ P' : MeasureTheory.ProbabilityMeasure Q, ∫ v, mixDensity f P' v ∂ν = 1)
     (h_id : IsCdfIdentifiable f ν P₀)
@@ -862,27 +1014,31 @@ theorem kiefer_wolfowitz_mle_consistency {n : ℕ} {Q Ω : Type*} [MetricSpace Q
       ((∀ m, Measurable (P_hat m)) →
         MeasureTheory.TendstoInMeasure P_meas (fun m ω ↦ prohorovDist (P_hat m ω) P₀)
           Filter.atTop (fun _ ↦ (0 : ℝ))) := by
-  have hf_nonneg : ∀ v q, 0 ≤ f v q := fun v q ↦ (hf_pos v q).le
   have hg₀_meas : Measurable (mixDensity f P₀) :=
     measurable_mixDensity hf_nonneg hf_cont hf_meas P₀
-  have hg₀_pos : ∀ v, 0 < mixDensity f P₀ v := mixDensity_pos hf_pos hf_cont P₀
   let μ₀ := subjectLaw ν (mixDensity f P₀)
+  have hg₀_ae_pos : ∀ᵐ v ∂μ₀, 0 < mixDensity f P₀ v := ae_pos_subjectLaw hg₀_meas
+  have hY_pos : ∀ᵐ ω ∂P_meas, ∀ i : ℕ, 0 < mixDensity f P₀ (Y i ω) := by
+    rw [ae_all_iff]
+    intro i
+    have hmap : ∀ᵐ v ∂(Measure.map (Y i) P_meas), 0 < mixDensity f P₀ v := by
+      rw [hY_law i]; exact hg₀_ae_pos
+    exact ae_of_ae_map (hY_meas i).aemeasurable hmap
   have hY_ident : ∀ i, IdentDistrib (Y i) (Y 0) P_meas P_meas := fun i ↦
     ⟨(hY_meas i).aemeasurable, (hY_meas 0).aemeasurable, (hY_law i).trans (hY_law 0).symm⟩
   have hY_pair : Pairwise (Function.onFun (· ⟂ᵢ[P_meas] ·) Y) := fun _ _ hij ↦
     hY_indep.indepFun hij
   have h_ball_ev : ∀ (P : MeasureTheory.ProbabilityMeasure Q) (ε M : ℝ),
       0 < ε → 0 < M →
-      Integrable (fun v ↦ max (Real.log (ballSupDensity f P ε v / mixDensity f P₀ v)) (-M)) μ₀ →
-      ∫ v, max (Real.log (ballSupDensity f P ε v / mixDensity f P₀ v)) (-M) ∂μ₀ < 0 →
+      Integrable (fun v ↦ truncLogRatio (ballSupDensity f P ε v) (mixDensity f P₀ v) M) μ₀ →
+      ∫ v, truncLogRatio (ballSupDensity f P ε v) (mixDensity f P₀ v) M ∂μ₀ < 0 →
       ∀ᵐ ω ∂P_meas, ∀ᶠ m in atTop, ¬ (prohorovDist (P_hat m ω) P < ε) := by
     intro P ε M hε _ hφ_int hφ_neg
     let φ : (Fin n → ℝ) → ℝ := fun v ↦
-      max (Real.log (ballSupDensity f P ε v / mixDensity f P₀ v)) (-M)
+      truncLogRatio (ballSupDensity f P ε v) (mixDensity f P₀ v) M
     have hφ_meas : Measurable φ :=
-      (Real.measurable_log.comp
-        ((measurable_ballSupDensity hf_nonneg hf_cont hf_meas P hε).div hg₀_meas)).max
-        measurable_const
+      measurable_truncLogRatio (measurable_ballSupDensity hf_nonneg hf_cont hf_meas P hε)
+        hg₀_meas M
     let X : ℕ → Ω → ℝ := fun i ω ↦ φ (Y i ω)
     have hX0_int : Integrable (X 0) P_meas := by
       refine (integrable_map_measure hφ_meas.aestronglyMeasurable (hY_meas 0).aemeasurable).mp ?_
@@ -899,7 +1055,7 @@ theorem kiefer_wolfowitz_mle_consistency {n : ℕ} {Q Ω : Type*} [MetricSpace Q
       exact hmap.symm
     have h_slln := ProbabilityTheory.strong_law_ae_real X hX0_int hX_indep hX_ident
     rw [hX0_mean] at h_slln
-    filter_upwards [h_slln] with ω hω
+    filter_upwards [h_slln, hY_pos] with ω hω hω_pos
     have h_ev_lt : ∀ᶠ m in atTop, (∑ i ∈ Finset.range m, X i ω) / (m : ℝ) < 0 :=
       hω.eventually (gt_mem_nhds hφ_neg)
     filter_upwards [h_ev_lt, eventually_ge_atTop 1] with m hm_avg hm1 h_in_ball
@@ -908,15 +1064,21 @@ theorem kiefer_wolfowitz_mle_consistency {n : ℕ} {Q Ω : Type*} [MetricSpace Q
       simpa only [zero_mul] using (div_lt_iff₀ hm_pos).mp hm_avg
     have h_prod_le : ∏ i ∈ Finset.range m, mixDensity f P₀ (Y i ω) ≤
         ∏ i ∈ Finset.range m, mixDensity f (P_hat m ω) (Y i ω) := h_mle m hm1 ω P₀
-    have h_num_pos : ∀ i ∈ Finset.range m, 0 < mixDensity f (P_hat m ω) (Y i ω) :=
-      fun i _ ↦ mixDensity_pos hf_pos hf_cont (P_hat m ω) (Y i ω)
     have h_den_pos : ∀ i ∈ Finset.range m, 0 < mixDensity f P₀ (Y i ω) :=
-      fun i _ ↦ hg₀_pos (Y i ω)
+      fun i _ ↦ hω_pos i
+    have h_prod_den_pos : 0 < ∏ i ∈ Finset.range m, mixDensity f P₀ (Y i ω) :=
+      Finset.prod_pos h_den_pos
+    have h_prod_num_pos : 0 < ∏ i ∈ Finset.range m, mixDensity f (P_hat m ω) (Y i ω) :=
+      lt_of_lt_of_le h_prod_den_pos h_prod_le
+    have h_num_pos : ∀ i ∈ Finset.range m, 0 < mixDensity f (P_hat m ω) (Y i ω) := by
+      intro i hi
+      have hne : mixDensity f (P_hat m ω) (Y i ω) ≠ 0 := fun h0 ↦ by
+        rw [Finset.prod_eq_zero hi h0] at h_prod_num_pos
+        exact lt_irrefl 0 h_prod_num_pos
+      exact lt_of_le_of_ne (mixDensity_nonneg hf_nonneg (P_hat m ω) (Y i ω)) hne.symm
     have h_ratio_pos : ∀ i ∈ Finset.range m,
         0 < mixDensity f (P_hat m ω) (Y i ω) / mixDensity f P₀ (Y i ω) :=
       fun i hi ↦ div_pos (h_num_pos i hi) (h_den_pos i hi)
-    have h_prod_den_pos : 0 < ∏ i ∈ Finset.range m, mixDensity f P₀ (Y i ω) :=
-      Finset.prod_pos h_den_pos
     have h_one_le : (1 : ℝ) ≤
         ∏ i ∈ Finset.range m, (mixDensity f (P_hat m ω) (Y i ω) / mixDensity f P₀ (Y i ω)) := by
       rw [Finset.prod_div_distrib, one_le_div h_prod_den_pos]
@@ -928,14 +1090,10 @@ theorem kiefer_wolfowitz_mle_consistency {n : ℕ} {Q Ω : Type*} [MetricSpace Q
     have h_sum_le : ∑ i ∈ Finset.range m,
         Real.log (mixDensity f (P_hat m ω) (Y i ω) / mixDensity f P₀ (Y i ω)) ≤
         ∑ i ∈ Finset.range m, X i ω := by
-      refine Finset.sum_le_sum fun i _ ↦ ?_
+      refine Finset.sum_le_sum fun i hi ↦ ?_
       have h_le_sup : mixDensity f (P_hat m ω) (Y i ω) ≤ ballSupDensity f P ε (Y i ω) :=
         mixDensity_le_ballSupDensity hf_cont h_in_ball (Y i ω)
-      have h_log_le : Real.log (mixDensity f (P_hat m ω) (Y i ω) / mixDensity f P₀ (Y i ω)) ≤
-          Real.log (ballSupDensity f P ε (Y i ω) / mixDensity f P₀ (Y i ω)) :=
-        Real.log_le_log (div_pos (mixDensity_pos hf_pos hf_cont _ _) (hg₀_pos _))
-          (div_le_div_of_nonneg_right h_le_sup (hg₀_pos _).le)
-      exact h_log_le.trans (le_max_left _ _)
+      exact (le_truncLogRatio (h_num_pos i hi)).trans (truncLogRatio_mono (h_den_pos i hi) h_le_sup)
     linarith
   have h_step : ∀ k : ℕ, ∀ᵐ ω ∂P_meas, ∀ᶠ m in atTop,
       prohorovDist (P_hat m ω) P₀ < 1 / ((k : ℝ) + 1) := by
@@ -943,45 +1101,13 @@ theorem kiefer_wolfowitz_mle_consistency {n : ℕ} {Q Ω : Type*} [MetricSpace Q
     intro k
     have hδ : (0 : ℝ) < 1 / ((k : ℝ) + 1) := by positivity
     obtain ⟨S, ε, M, hS_spec, hS_cov⟩ :=
-      exists_finite_cover_exterior hf_pos hf_cont hf_meas h_norm h_id h_kw hδ
-    have h_all_S : ∀ᵐ ω ∂P_meas, ∀ P ∈ S, ∀ᶠ m in atTop, ¬ (prohorovDist (P_hat m ω) P < ε P) := by
-      have h_aux : ∀ T : Finset (ProbabilityMeasure Q),
-          (∀ P ∈ T, ∀ᵐ ω ∂P_meas, ∀ᶠ m in atTop, ¬ (prohorovDist (P_hat m ω) P < ε P)) →
-          ∀ᵐ ω ∂P_meas, ∀ P ∈ T, ∀ᶠ m in atTop, ¬ (prohorovDist (P_hat m ω) P < ε P) := by
-        intro T
-        induction T using Finset.induction_on with
-        | empty =>
-          intro _; exact Eventually.of_forall fun _ _ hP ↦ absurd hP (Finset.notMem_empty _)
-        | @insert P₀' S' _ ih =>
-          intro hT
-          have h_head := hT P₀' (Finset.mem_insert_self _ _)
-          have h_tail := ih fun P hPS' ↦ hT P (Finset.mem_insert_of_mem hPS')
-          filter_upwards [h_head, h_tail] with ω hω1 hω2 P hP
-          rcases Finset.mem_insert.mp hP with rfl | hPS'
-          · exact hω1
-          · exact hω2 P hPS'
-      exact h_aux S fun P hPS ↦
+      exists_finite_cover_exterior hf_nonneg hf_cont hf_meas h_norm h_id h_kw hδ
+    have h_all_S : ∀ᵐ ω ∂P_meas, ∀ P ∈ S, ∀ᶠ m in atTop, ¬ (prohorovDist (P_hat m ω) P < ε P) :=
+      (Filter.eventually_all_finset S).mpr fun P hPS ↦
         let ⟨hεP, hMP, hintP, hnegP⟩ := hS_spec P hPS
         h_ball_ev P (ε P) (M P) hεP hMP hintP hnegP
     filter_upwards [h_all_S] with ω hω
-    have h_ev_fin : ∀ᶠ m in atTop, ∀ P ∈ S, ¬ (prohorovDist (P_hat m ω) P < ε P) := by
-      have h_aux : ∀ T : Finset (ProbabilityMeasure Q),
-          (∀ P ∈ T, ∀ᶠ m in atTop, ¬ (prohorovDist (P_hat m ω) P < ε P)) →
-          ∀ᶠ m in atTop, ∀ P ∈ T, ¬ (prohorovDist (P_hat m ω) P < ε P) := by
-        intro T
-        induction T using Finset.induction_on with
-        | empty =>
-          intro _; exact Eventually.of_forall fun _ _ hP ↦ absurd hP (Finset.notMem_empty _)
-        | @insert P₀' S' _ ih =>
-          intro hT
-          have h_head := hT P₀' (Finset.mem_insert_self _ _)
-          have h_tail := ih fun P hPS' ↦ hT P (Finset.mem_insert_of_mem hPS')
-          filter_upwards [h_head, h_tail] with m hm1 hm2 P hP
-          rcases Finset.mem_insert.mp hP with rfl | hPS'
-          · exact hm1
-          · exact hm2 P hPS'
-      exact h_aux S hω
-    filter_upwards [h_ev_fin] with m hm
+    filter_upwards [(Filter.eventually_all_finset S).mpr hω] with m hm
     by_contra h_ge
     push Not at h_ge
     obtain ⟨P, hPS, h_in⟩ := hS_cov (P_hat m ω) h_ge
@@ -1015,7 +1141,7 @@ theorem kiefer_wolfowitz_measurable_mle_consistency {n : ℕ} {Q Ω : Type*} [Me
     {P_meas : MeasureTheory.Measure Ω} [MeasureTheory.IsProbabilityMeasure P_meas]
     {f : (Fin n → ℝ) → Q → ℝ} {ν : MeasureTheory.Measure (Fin n → ℝ)}
     {P₀ : MeasureTheory.ProbabilityMeasure Q}
-    (hf_pos : ∀ v q, 0 < f v q) (hf_cont : ∀ v, Continuous (f v))
+    (hf_nonneg : ∀ v q, 0 ≤ f v q) (hf_cont : ∀ v, Continuous (f v))
     (hf_meas : ∀ q, Measurable (fun v ↦ f v q))
     (h_norm : ∀ P' : MeasureTheory.ProbabilityMeasure Q, ∫ v, mixDensity f P' v ∂ν = 1)
     (h_id : IsCdfIdentifiable f ν P₀)
@@ -1033,7 +1159,6 @@ theorem kiefer_wolfowitz_measurable_mle_consistency {n : ℕ} {Q Ω : Type*} [Me
       (∀ᵐ ω ∂P_meas, Filter.Tendsto (fun m ↦ prohorovDist (P_hat m ω) P₀) Filter.atTop (nhds 0)) ∧
       MeasureTheory.TendstoInMeasure P_meas (fun m ω ↦ prohorovDist (P_hat m ω) P₀)
         Filter.atTop (fun _ ↦ (0 : ℝ)) := by
-  have hf_nonneg : ∀ v q, 0 ≤ f v q := fun v q ↦ (hf_pos v q).le
   have hex : ∀ m : ℕ, ∃ P_m : Ω → MeasureTheory.ProbabilityMeasure Q,
       Measurable P_m ∧ ∀ ω (P : MeasureTheory.ProbabilityMeasure Q),
         ∏ i ∈ Finset.range m, mixDensity f P (Y i ω) ≤
@@ -1053,8 +1178,8 @@ theorem kiefer_wolfowitz_measurable_mle_consistency {n : ℕ} {Q Ω : Type*} [Me
         (measurable_mixDensity hf_nonneg hf_cont hf_meas P).comp (hY_meas i)
     exact exists_measurable_argmax_probabilityMeasure L hL_cont hL_meas
   choose P_hat hP_meas hP_max using hex
-  obtain ⟨h_as, h_prob⟩ := kiefer_wolfowitz_mle_consistency hf_pos hf_cont hf_meas h_norm h_id h_kw
-    hY_meas hY_indep hY_law (fun m _ ω P ↦ hP_max m ω P)
+  obtain ⟨h_as, h_prob⟩ := kiefer_wolfowitz_mle_consistency hf_nonneg hf_cont hf_meas h_norm h_id
+    h_kw hY_meas hY_indep hY_law (fun m _ ω P ↦ hP_max m ω P)
   exact ⟨P_hat, hP_meas, fun m _ ω P ↦ hP_max m ω P, h_as, h_prob hP_meas⟩
 
 end ConsistencyTheorem
@@ -1081,12 +1206,9 @@ private lemma twoPoint_measure_props :
         (P₂ : MeasureTheory.Measure ({(1 : ℝ), 2} : Set ℝ)).real {q₁} → P₁ = P₂) := by
   intro q₁ q₂
   have hq_ne : q₁ ≠ q₂ := by
-    intro h
-    have hv := congrArg Subtype.val h
-    norm_num [q₁, q₂] at hv
+    intro h; have hv := congrArg Subtype.val h; norm_num [q₁, q₂] at hv
   have huniv : (Set.univ : Set ({(1 : ℝ), 2} : Set ℝ)) = {q₁} ∪ {q₂} := by
-    ext ⟨x, hx⟩
-    rcases hx with rfl | rfl <;> simp [q₁, q₂]
+    ext ⟨x, hx⟩; rcases hx with rfl | rfl <;> simp [q₁, q₂]
   have hdisj : Disjoint ({q₁} : Set ({(1 : ℝ), 2} : Set ℝ)) {q₂} :=
     Set.disjoint_singleton.mpr hq_ne
   have hsum : ∀ P : MeasureTheory.ProbabilityMeasure ({(1 : ℝ), 2} : Set ℝ),
@@ -1122,14 +1244,9 @@ private lemma twoPoint_measure_props :
       hdisj.mono inter_subset_right inter_subset_right
     have hm₂ : MeasurableSet (s ∩ {q₂}) := by
       by_cases h₂ : q₂ ∈ s
-      · have : s ∩ {q₂} = {q₂} := by
-          ext x; simp only [mem_inter_iff, mem_singleton_iff, and_iff_right_iff_imp]
-          rintro rfl; exact h₂
-        rw [this]; exact measurableSet_singleton q₂
-      · have : s ∩ {q₂} = ∅ := by
-          ext x; simp only [mem_inter_iff, mem_singleton_iff, mem_empty_iff_false, iff_false]
-          rintro ⟨hxs, rfl⟩; exact h₂ hxs
-        rw [this]; exact MeasurableSet.empty
+      · rw [Set.inter_eq_right.mpr (Set.singleton_subset_iff.mpr h₂)]
+        exact measurableSet_singleton q₂
+      · rw [Set.inter_singleton_eq_empty.mpr h₂]; exact MeasurableSet.empty
     have heq_inter : ∀ (a : ({(1 : ℝ), 2} : Set ℝ)),
         (P₁ : Measure ({(1 : ℝ), 2} : Set ℝ)) {a} =
           (P₂ : Measure ({(1 : ℝ), 2} : Set ℝ)) {a} →
@@ -1137,14 +1254,8 @@ private lemma twoPoint_measure_props :
           (P₂ : Measure ({(1 : ℝ), 2} : Set ℝ)) (s ∩ {a}) := by
       intro a ha
       by_cases hmem : a ∈ s
-      · have : s ∩ {a} = {a} := by
-          ext x; simp only [mem_inter_iff, mem_singleton_iff, and_iff_right_iff_imp]
-          rintro rfl; exact hmem
-        rw [this, ha]
-      · have : s ∩ {a} = ∅ := by
-          ext x; simp only [mem_inter_iff, mem_singleton_iff, mem_empty_iff_false, iff_false]
-          rintro ⟨hxs, rfl⟩; exact hmem hxs
-        rw [this, measure_empty, measure_empty]
+      · rw [Set.inter_eq_right.mpr (Set.singleton_subset_iff.mpr hmem), ha]
+      · rw [Set.inter_singleton_eq_empty.mpr hmem, measure_empty, measure_empty]
     rw [hs_split, measure_union hs_disj hm₂, measure_union hs_disj hm₂,
       heq_inter q₁ h_enn₁, heq_inter q₂ h_enn₂]
 
@@ -1156,9 +1267,7 @@ private lemma gaussian_Iic_two_lt_one :
   have hshift : ∫ x in Set.Iic (1 : ℝ), ProbabilityTheory.gaussianPDFReal 2 1 x =
       ∫ x in Set.Iic (0 : ℝ), ProbabilityTheory.gaussianPDFReal 1 1 x := by
     have hpre : (fun x : ℝ ↦ x - 1) ⁻¹' Set.Iic (0 : ℝ) = Set.Iic (1 : ℝ) := by
-      ext x
-      simp only [mem_preimage, mem_Iic]
-      constructor <;> intro h <;> linarith
+      ext x; simp only [mem_preimage, mem_Iic]; constructor <;> intro h <;> linarith
     have hmp := (measurePreserving_sub_right (volume : Measure ℝ) (1 : ℝ)).setIntegral_preimage_emb
       (MeasurableEquiv.subRight (1 : ℝ)).measurableEmbedding
       (ProbabilityTheory.gaussianPDFReal 1 1) (Set.Iic (0 : ℝ))
@@ -1181,8 +1290,7 @@ private lemma gaussian_Iic_two_lt_one :
       (Eventually.of_forall fun x ↦ ProbabilityTheory.gaussianPDFReal_nonneg 1 1 x)
       (ProbabilityTheory.integrable_gaussianPDFReal 1 1).integrableOn]
     have hsupp : Function.support (ProbabilityTheory.gaussianPDFReal 1 1) = Set.univ := by
-      ext x
-      simp [(ProbabilityTheory.gaussianPDFReal_pos 1 1 x one_ne_zero).ne']
+      ext x; simp [(ProbabilityTheory.gaussianPDFReal_pos 1 1 x one_ne_zero).ne']
     rw [hsupp, Set.univ_inter, Real.volume_Ioc]
     norm_num
   linarith
@@ -1202,7 +1310,7 @@ theorem witness_kiefer_wolfowitz_consistency :
       (P₀ : MeasureTheory.ProbabilityMeasure ({(1 : ℝ), 2} : Set ℝ))
       (Y : ℕ → (ℕ → Fin 1 → ℝ) → (Fin 1 → ℝ)),
       (∀ q : ({(1 : ℝ), 2} : Set ℝ), P₀ ≠ diracProb q) ∧
-      (∀ v q, 0 < f v q) ∧
+      (∀ v q, 0 ≤ f v q) ∧
       (∀ v, Continuous (f v)) ∧
       (∀ q, Measurable (fun v ↦ f v q)) ∧
       (∀ P' : MeasureTheory.ProbabilityMeasure ({(1 : ℝ), 2} : Set ℝ),
@@ -1228,9 +1336,7 @@ theorem witness_kiefer_wolfowitz_consistency :
   let q₁ : ({(1 : ℝ), 2} : Set ℝ) := ⟨1, Or.inl rfl⟩
   let q₂ : ({(1 : ℝ), 2} : Set ℝ) := ⟨2, Or.inr rfl⟩
   have hq_ne : q₁ ≠ q₂ := by
-    intro h
-    have hv := congrArg Subtype.val h
-    norm_num [q₁, q₂] at hv
+    intro h; have hv := congrArg Subtype.val h; norm_num [q₁, q₂] at hv
   obtain ⟨hsum, hint_two, huniq⟩ := twoPoint_measure_props
   let f : (Fin 1 → ℝ) → ({(1 : ℝ), 2} : Set ℝ) → ℝ :=
     fun v q ↦ ProbabilityTheory.gaussianPDFReal q.1 1 (v 0)
@@ -1258,20 +1364,18 @@ theorem witness_kiefer_wolfowitz_consistency :
       norm_num at hval
     · have h0 : (diracProb q₂ : Measure ({(1 : ℝ), 2} : Set ℝ)).real {q₁} = 0 := by
         simp [Measure.real, toMeasure_diracProb,
-          Measure.dirac_apply' _ (measurableSet_singleton q₁),
-          hq_ne.symm]
+          Measure.dirac_apply' _ (measurableSet_singleton q₁), hq_ne.symm]
       change (P₀ : Measure _).real {q₁} = (diracProb q₂ : Measure _).real {q₁} at hval
       rw [hP₀_q₁_real, h0] at hval
       norm_num at hval
   have hf_pos : ∀ v q, 0 < f v q := fun v q ↦
     ProbabilityTheory.gaussianPDFReal_pos q.1 1 (v 0) one_ne_zero
+  have hf_nonneg : ∀ v q, 0 ≤ f v q := fun v q ↦ (hf_pos v q).le
   have hf_cont : ∀ v, Continuous (f v) := fun v ↦ by
-    simp only [f, ProbabilityTheory.gaussianPDFReal_def]
-    fun_prop
+    simp only [f, ProbabilityTheory.gaussianPDFReal_def]; fun_prop
   have hf_meas : ∀ q, Measurable (fun v ↦ f v q) := fun q ↦ by
     have hc : Continuous (fun v : Fin 1 → ℝ ↦ f v q) := by
-      simp only [f, ProbabilityTheory.gaussianPDFReal_def]
-      fun_prop
+      simp only [f, ProbabilityTheory.gaussianPDFReal_def]; fun_prop
     exact hc.measurable
   let e : (Fin 1 → ℝ) ≃ᵐ ℝ := MeasurableEquiv.funUnique (Fin 1) ℝ
   have hmp : MeasurePreserving e (volume : Measure (Fin 1 → ℝ)) (volume : Measure ℝ) :=
@@ -1342,13 +1446,13 @@ theorem witness_kiefer_wolfowitz_consistency :
     exact hP₁_ne (huniq P₁ P₀ hw_eq)
   let μ₀ : Measure (Fin 1 → ℝ) := subjectLaw (volume : Measure (Fin 1 → ℝ)) (mixDensity f P₀)
   have : IsProbabilityMeasure μ₀ :=
-    isProbabilityMeasure_subjectLaw (mixDensity_nonneg (fun v q ↦ (hf_pos v q).le) P₀) (h_norm P₀)
+    isProbabilityMeasure_subjectLaw (mixDensity_nonneg hf_nonneg P₀) (h_norm P₀)
   have h_kw : ∀ P : MeasureTheory.ProbabilityMeasure ({(1 : ℝ), 2} : Set ℝ),
       ∃ ε₀ > 0, Integrable (fun v ↦ max (Real.log (ballSupDensity f P ε₀ v /
         mixDensity f P₀ v)) 0) μ₀ := by
     intro P
     refine ⟨1, zero_lt_one, ?_⟩
-    obtain ⟨hf_nonneg, hg₀_meas, _, hg₀_pos⟩ := mixDensity_regularity hf_pos hf_cont hf_meas P₀
+    obtain ⟨_, hg₀_meas, _, hg₀_pos⟩ := mixDensity_regularity hf_pos hf_cont hf_meas P₀
     have hmeas : Measurable (fun v ↦ max (Real.log (ballSupDensity f P 1 v /
         mixDensity f P₀ v)) 0) :=
       (Real.measurable_log.comp
@@ -1374,9 +1478,8 @@ theorem witness_kiefer_wolfowitz_consistency :
       div_pos (ballSupDensity_pos hf_pos hf_cont P zero_lt_one v) (hg₀_pos v)
     have hlog_le : Real.log (ballSupDensity f P 1 v / mixDensity f P₀ v) ≤ Real.log 2 :=
       Real.log_le_log hratio_pos hratio_le
-    have hlog2_nn : 0 ≤ Real.log 2 := Real.log_nonneg (by norm_num)
     rw [Real.norm_of_nonneg (le_max_right _ _)]
-    exact max_le hlog_le hlog2_nn
+    exact max_le hlog_le (Real.log_nonneg (by norm_num))
   let P_meas : Measure (ℕ → Fin 1 → ℝ) := Measure.infinitePi (fun _ : ℕ ↦ μ₀)
   let Y : ℕ → (ℕ → Fin 1 → ℝ) → (Fin 1 → ℝ) := fun i ω ↦ ω i
   have hY_meas : ∀ i, Measurable (Y i) := fun i ↦ measurable_pi_apply i
@@ -1384,10 +1487,10 @@ theorem witness_kiefer_wolfowitz_consistency :
     ProbabilityTheory.iIndepFun_infinitePi (X := fun _ ↦ id) (fun _ ↦ measurable_id)
   have hY_law : ∀ i, Measure.map (Y i) P_meas = μ₀ :=
     fun i ↦ Measure.infinitePi_map_eval (fun _ ↦ μ₀) i
-  have h_mle_res := kiefer_wolfowitz_measurable_mle_consistency hf_pos hf_cont hf_meas h_norm h_id
-    h_kw hY_meas hY_indep hY_law
-  exact ⟨P_meas, inferInstance, f, P₀, Y, hP₀_nonDirac, hf_pos, hf_cont, hf_meas, h_norm, h_id,
-    h_kw, hY_meas, hY_indep, hY_law, h_mle_res⟩
+  have h_mle_res := kiefer_wolfowitz_measurable_mle_consistency hf_nonneg hf_cont hf_meas h_norm
+    h_id h_kw hY_meas hY_indep hY_law
+  exact ⟨P_meas, inferInstance, f, P₀, Y, hP₀_nonDirac, hf_nonneg, hf_cont, hf_meas, h_norm,
+    h_id, h_kw, hY_meas, hY_indep, hY_law, h_mle_res⟩
 
 end ConsistencyWitness
 

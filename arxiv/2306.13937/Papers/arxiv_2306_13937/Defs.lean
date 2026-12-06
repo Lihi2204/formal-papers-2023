@@ -830,7 +830,8 @@ theorem card_leftNonRedundant_valid_le [Fintype V] (G : TemporalGraph V)
     (R : Finset (RTuple V)) (hsub : (R : Set (RTuple V)) ⊆ leftExpandedSet (validRTuples G))
     (hNR : IsLeftNonRedundant (R : Set (RTuple V))) :
     R.card ≤ Fintype.card V ^ 2 * G.lifetime :=
-  card_le_of_isLeftNonRedundant R hNR fun _ hr ↦ dep_bounds_of_mem_leftExpandedSet (hsub hr)
+  card_le_of_isLeftNonRedundant R hNR fun _ hr ↦
+    dep_bounds_of_mem_leftExpandedSet (G := G) (hsub hr)
 
 /-- Upper bound of Lemma 1 (`lemma:number`) specialized to right-expanded valid R-tuples
 of any finite temporal graph `G`. -/
@@ -839,7 +840,8 @@ theorem card_rightNonRedundant_valid_le [Fintype V] (G : TemporalGraph V)
     (hsub : (R : Set (RTuple V)) ⊆ rightExpandedSet G.lifetime G.latency (validRTuples G))
     (hNR : IsRightNonRedundant (R : Set (RTuple V))) :
     R.card ≤ Fintype.card V ^ 2 * G.lifetime :=
-  card_le_of_isRightNonRedundant R hNR fun _ hr ↦ arr_bounds_of_mem_rightExpandedSet (hsub hr)
+  card_le_of_isRightNonRedundant R hNR fun _ hr ↦
+    arr_bounds_of_mem_rightExpandedSet (G := G) (hsub hr)
 
 /-- Tightness construction for Lemma 1 (`lemma:number`): on the complete temporal graph
 on `Fin n` with lifetime `τ` and latency `δ`, the set of trivial R-tuples

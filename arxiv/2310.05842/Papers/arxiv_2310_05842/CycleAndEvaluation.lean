@@ -11,11 +11,11 @@ module
 -/
 
 public import Papers.arxiv_2310_05842.ArchDefs
-public import Papers.arxiv_2310_05842.LossStationarity
 
 import Mathlib.Analysis.InnerProductSpace.Adjoint
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Topology.Compactness.Compact
+import Papers.arxiv_2310_05842.LossStationarity
 import TauCeti.Analysis.InnerProductSpace.SingularValues
 
 /-!
@@ -48,33 +48,33 @@ axioms:
 
 ## Main declarations
 
-- `Papers.«arxiv-2310.05842».noiseless_three_cycle_consistency`,
-  `Papers.«arxiv-2310.05842».noiseless_cycleInconsistencyLevel_eq_zero`,
-  `Papers.«arxiv-2310.05842».sum_reweightedAdj_eq_sum`,
-  `Papers.«arxiv-2310.05842».edgeGroupAssign_attains_min_of_oneSided`,
-  `Papers.«arxiv-2310.05842».noiseless_upset_and_cycle_loss_zero`.
-- `Papers.«arxiv-2310.05842».angularMSE_attained`,
-  `Papers.«arxiv-2310.05842».angularMSE_shift_invariant`,
-  `Papers.«arxiv-2310.05842».kAngularMSE_perm_invariant`.
-- `Papers.«arxiv-2310.05842».chordalMSEFromSVD_eq_four_sub_four_sqrt`,
-  `Papers.«arxiv-2310.05842».chordalMSEFromSVD_eq_min_chordal`,
-  `Papers.«arxiv-2310.05842».chordalMSEFromSVD_eq_range_sum`,
-  `Papers.«arxiv-2310.05842».exists_chordalMSEFromSVD_ne_angularMSE`.
-- `Papers.«arxiv-2310.05842».averageNormalizedError_nonneg`,
-  `Papers.«arxiv-2310.05842».averageNormalizedError_denom_pos_of_ne`,
-  `Papers.«arxiv-2310.05842».averageNormalizedError_eq_zero_iff`.
+- `Papers.arxiv_2310_05842.noiseless_three_cycle_consistency`,
+  `Papers.arxiv_2310_05842.noiseless_cycleInconsistencyLevel_eq_zero`,
+  `Papers.arxiv_2310_05842.sum_reweightedAdj_eq_sum`,
+  `Papers.arxiv_2310_05842.edgeGroupAssign_attains_min_of_oneSided`,
+  `Papers.arxiv_2310_05842.noiseless_upset_and_cycle_loss_zero`.
+- `Papers.arxiv_2310_05842.angularMSE_attained`,
+  `Papers.arxiv_2310_05842.angularMSE_shift_invariant`,
+  `Papers.arxiv_2310_05842.kAngularMSE_perm_invariant`.
+- `Papers.arxiv_2310_05842.chordalMSEFromSVD_eq_four_sub_four_sqrt`,
+  `Papers.arxiv_2310_05842.chordalMSEFromSVD_eq_min_chordal`,
+  `Papers.arxiv_2310_05842.chordalMSEFromSVD_eq_range_sum`,
+  `Papers.arxiv_2310_05842.exists_chordalMSEFromSVD_ne_angularMSE`.
+- `Papers.arxiv_2310_05842.averageNormalizedError_nonneg`,
+  `Papers.arxiv_2310_05842.averageNormalizedError_denom_pos_of_ne`,
+  `Papers.arxiv_2310_05842.averageNormalizedError_eq_zero_iff`.
 
 ## Source correspondence
 
 Anchored to `ICLR2024.tex` (`arXiv:2310.05842v1`):
 
-- `\label{sec:cycle_consistency}` (`ICLR2024.tex:243-255`) and `ICLR2024.tex:200, 269-296`:
+- Section 4.2 (`ICLR2024.tex:243-255`) and `ICLR2024.tex:200, 269-296`:
   `noiseless_three_cycle_consistency`, `noiseless_cycleInconsistencyLevel_eq_zero`,
   `kUpsetLoss_fin1_eq_upsetLoss`, `kAngularMSE_fin1_eq_angularMSE`, `rawConfidenceMatrix_denom_pos`,
   `sum_reweightedAdj_eq_sum`, `edgeGroupAssign_attains_min_of_oneSided`,
   `groupReweightedAdj_disjoint`, `sum_groupReweightedAdj_eq`, `noiseless_upset_and_cycle_loss_zero`.
-- `\label{eq:mse}` (`ICLR2024.tex:231-236, 301`), `\label{app_sec:MSE}` (`ICLR2024.tex:759-767`),
-  and `\label{app_sec:main_full}` (`ICLR2024.tex:775-777`):
+- Eq. (2) (`ICLR2024.tex:231-236, 301`), Appendix C.4 (`ICLR2024.tex:759-767`),
+  and Appendix D.1 (`ICLR2024.tex:775-777`):
   `angularMSE_attained`, `angularMSE_shift_invariant`, `kAngularMSE_perm_invariant`,
   `chordalMSEFromSVD_eq_four_sub_four_sqrt`, `chordalMSEFromSVD_eq_min_chordal`,
   `chordalMSEFromSVD_eq_range_sum`, `exists_chordalMSEFromSVD_ne_angularMSE`,

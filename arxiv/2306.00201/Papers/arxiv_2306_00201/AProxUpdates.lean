@@ -37,7 +37,7 @@ in `Papers.«arxiv-2306.00201».CommonLossProx`.
   `giftrlH_aProx_le`, `giftrlH_aProx_le_of_isMinOn_ereal`, `giftrlDelta_nonneg_of_aProx`,
   `giftrlHPrime_aProx_le`, `giftrlHPrime_aProx_le_of_isMinOn_ereal`, and
   `giftrlDeltaPrime_nonneg_of_aProx`.
-- **Corollary 6.2 (`\label{cor:aprox}`, `aprox.tex:56-69`, `appendix.tex:59-79`, `exp.tex:42`)**:
+- **Corollary 6.2 (`aprox.tex:56-69`, `appendix.tex:59-79`, `exp.tex:42`)**:
   `mem_euclideanProxSet_max_affine`, `mem_euclideanProxSet_truncatedLinearLoss`,
   `eq_of_mem_euclideanProxSet_truncatedLinearLoss`, `mem_euclideanProxSet_truncatedLinearLoss_self`,
   `proximalMap_truncatedLinearLoss`, `cor_aprox_inexact`, `cor_aprox_inexact_of_isMinOn`,
@@ -48,9 +48,9 @@ in `Papers.«arxiv-2306.00201».CommonLossProx`.
 
 ## Source correspondence notes
 
-- `aprox.tex`, Eqs. `(11)`–`(12)` (`\label{eq:aprox_h}`, `\label{eq:aprox_hprime}`): `\argmin_{\bz}`
+- `aprox.tex`, Eqs. `(11)`–`(12)` (`aprox.tex:20-28`): `\argmin_{\bz}`
   writes `\bz_t` instead of dummy `\bz`.
-- `aprox.tex`, Corollary 6.2 (`\label{cor:aprox}`, exact-update display `aprox.tex:59-63`) &
+- `aprox.tex`, Corollary 6.2 (exact-update display `aprox.tex:59-63`) &
   Appendix C (`appendix.tex:63-78`): evaluating `\hat{\ell}_t` at
   `(\lambda_t / \lambda_{t+1})\bx_t` rather than `\bx_t` produces
   `\max(\ell_t(\bx_t) + (\lambda_t/\lambda_{t+1} - 1)\langle \bg_t, \bx_t\rangle, 0)` when
@@ -75,7 +75,8 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 /-- Truncated linear lower-bound model
 `\hat{\ell}_t(x) = \max(\ell(x_t) + \langle g_t, x - x_t \rangle, 0)` around `x_t` with
 subgradient `g_t`. -/
-@[expose] def truncatedLinearLoss (ℓ : E → ℝ) (x_t g_t x : E) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+def truncatedLinearLoss (ℓ : E → ℝ) (x_t g_t x : E) : ℝ :=
   max (ℓ x_t + ⟪g_t, x - x_t⟫_ℝ) 0
 
 /-- Defining formula of `Papers.«arxiv-2306.00201».truncatedLinearLoss`. -/
@@ -465,7 +466,7 @@ private lemma hasGradientAt_restrictedConj_quadRegularizer_univ [CompleteSpace E
   ext v; simp only [smul_apply, InnerProductSpace.toDual_apply_apply, innerSL_apply_apply,
     inner_smul_left, RCLike.conj_to_real, smul_eq_mul]
 
-/-- **Corollary 6.2 (`\label{cor:aprox}`, inexact update `aprox.tex:64-68`)**: with quadratic
+/-- **Corollary 6.2 (inexact update, `aprox.tex:64-68`)**: with quadratic
 regularizers `\psi_t(x) = (\lambda_t / 2)\|x\|^2` and
 `z_t \in \partial\hat{\ell}_t(\lambda_t^{-1}\theta_{t+1})`, the generalized implicit FTRL update
 has closed form `x_{t+1} = (\lambda_t/\lambda_{t+1}) x_t - \min(1/\lambda_{t+1},
@@ -489,7 +490,7 @@ theorem cor_aprox_inexact {lam : ℕ → ℝ} {ℓ : ℕ → E → ℝ} {zSeq gS
     show (lam t / lam (t + 1)) * (1 / lam t) = 1 / lam (t + 1) by
       field_simp [hlam_t.ne', hlam_next.ne']]
 
-/-- **Corollary 6.2 (`\label{cor:aprox}`, inexact update `aprox.tex:64-68`)** derived directly from
+/-- **Corollary 6.2 (inexact update, `aprox.tex:64-68`)** derived directly from
 the `aProx` minimization Eq. `(12)` with `V = Set.univ` and
 `\psi_t(x) = (\lambda_t / 2)\|x\|^2`. -/
 theorem cor_aprox_inexact_of_isMinOn [CompleteSpace E] {lam : ℕ → ℝ} {ℓ : ℕ → E → ℝ}
@@ -535,7 +536,7 @@ theorem cor_aprox_inexact_of_isMinOn_ereal [CompleteSpace E] {lam : ℕ → ℝ}
   rw [giftrlTheta_succ, hgrad.gradient, ← giftrlTheta_succ] at hz_sub
   exact cor_aprox_inexact hlam_t hlam_next hℓ hg hx_cur hx_next hz_sub
 
-/-- **Corollary 6.2 (`\label{cor:aprox}`, repaired exact update `aprox.tex:59-63`)**: with quadratic
+/-- **Corollary 6.2 (repaired exact update, `aprox.tex:59-63`)**: with quadratic
 regularizers `\psi_t(x) = (\lambda_t / 2)\|x\|^2` and `z_t \in \partial\hat{\ell}_t(x_{t+1})`,
 the exact update evaluates the truncated linear model at `(\lambda_t / \lambda_{t+1}) x_t`,
 giving `x_{t+1} = (\lambda_t/\lambda_{t+1}) x_t - \min(1/\lambda_{t+1},
@@ -558,7 +559,7 @@ theorem cor_aprox_exact_repaired {lam : ℕ → ℝ} {ℓ : ℕ → E → ℝ} {
     rw [sub_smul, one_smul], real_inner_smul_right] at hp_eq
   exact hp_eq
 
-/-- **Corollary 6.2 (`\label{cor:aprox}`, repaired exact update `aprox.tex:59-63`)** derived
+/-- **Corollary 6.2 (repaired exact update, `aprox.tex:59-63`)** derived
 directly from the extended-real `aProx` minimization Eq. `(11)` with `V = Set.univ` and
 `\psi_t(x) = (\lambda_t / 2)\|x\|^2`. -/
 theorem cor_aprox_exact_repaired_of_isMinOn [CompleteSpace E] {lam : ℕ → ℝ} {ℓ : ℕ → E → ℝ}

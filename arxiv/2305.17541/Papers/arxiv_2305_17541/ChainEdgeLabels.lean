@@ -63,7 +63,7 @@ Bound) of Todd Bichoupan, *"Minimal Posets with Prescribed Maximal Chain Cardina
 
 ## Source correspondence
 
-- `arXiv:2305.17541v1`, Section 6 (The Upper Bound, proof of `Theorem \ref{UB}`, paragraphs 4–8):
+- `arXiv:2305.17541v1`, Section 6 (The Upper Bound, proof of Theorem 3, paragraphs 4–8):
   `chainOutIndex`, `chainInIndex`, `chainOutIndex_lt_chainInIndex`,
   `inter_maximalChain_eq_filter`, `card_maximalChain_eq_index_formula`,
   `nat_sub_card_maximalChain_eq`, `least_sdiff_covBy_or_minimal`,
@@ -87,6 +87,7 @@ private theorem mem_range_iff_mem_finset {P : Type*} [PartialOrder P] {m : ℕ}
 
 /-- The 1-based out-edge index `i ∈ {1, ..., m}` of `M` in `C`, or `0` if `C` contains no
 out-edge of `M`. -/
+@[nolint defsWithUnderscore]
 noncomputable def chainOutIndex {P : Type*} [PartialOrder P] {m : ℕ}
     (M : Finset P) (t : Fin m ↪o P) (C : Finset P) : ℕ := by
   classical
@@ -146,6 +147,7 @@ theorem chainOutIndex_le {P : Type*} [PartialOrder P] {m : ℕ}
 
 /-- The 1-based in-edge index `j ∈ {1, ..., m}` of `M` in `C`, or `m + 1` if `C` contains no
 in-edge of `M`. -/
+@[nolint defsWithUnderscore]
 noncomputable def chainInIndex {P : Type*} [PartialOrder P] {m : ℕ}
     (M : Finset P) (t : Fin m ↪o P) (C : Finset P) : ℕ := by
   classical

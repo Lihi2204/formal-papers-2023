@@ -32,11 +32,11 @@ on `Papers.arxiv_2306_00285.MatrixMinors` and `Papers.arxiv_2306_00285.Prelimina
 
 ## Source correspondence (`main.tex`, Section 2)
 
-* Theorem 2.3 (`\label{th23}`, lines 150–152): `isLCD_iff_isUnit_mul_transpose`,
+* Theorem 2.3 (lines 150–152): `isLCD_iff_isUnit_mul_transpose`,
   `isLCD_iff_det_mul_transpose_ne_zero`, `isLCD_iff_det_mul_transpose_ne_zero_of_card_eq`,
   `isLCD_iff_isUnit_parityCheck_mul_transpose`,
   `isLCD_iff_det_parityCheck_mul_transpose_ne_zero`, `massey_isLCD_tfae`.
-* Proposition 2.4 (`\label{guenda}`, lines 156–175):
+* Proposition 2.4 (lines 156–175):
   `rank_mul_transpose_eq_of_isGeneratorMatrix`,
   `rank_mul_transpose_eq_of_isGeneratorMatrix_of_card_eq`,
   `rank_mul_transpose_eq_sub_hullDim_euclideanDual_of_isGeneratorMatrix`,
@@ -48,7 +48,7 @@ on `Papers.arxiv_2306_00285.MatrixMinors` and `Papers.arxiv_2306_00285.Prelimina
   `rank_mul_transpose_eq_of_isGeneratorMatrix_eq`,
   `rank_mul_transpose_eq_of_isParityCheckMatrix_eq`,
   `proposition24_gram_rank_formulas`.
-* Theorem 2.5 (`\label{carlthe}`, lines 180–182):
+* Theorem 2.5 (lines 180–182):
   `mul_diagonal_mul_transpose_eq_add_diagonal_of_submatrix_eq_one`,
   `exists_systematic_isGeneratorMatrix`, `exists_unitDiagScale_isLCD`,
   `exists_isMonomialEquivalent_isLCD`.
@@ -57,7 +57,7 @@ on `Papers.arxiv_2306_00285.MatrixMinors` and `Papers.arxiv_2306_00285.Prelimina
 
 ## Formalization Notes
 
-* Proposition 2.4 (`\label{guenda}`, line 157): `$rank(GG)$` is a notation typo for
+* Proposition 2.4 (line 157): `$rank(GG)$` is a notation typo for
   `$\mathrm{rank}(G G^T)$`.
 -/
 
@@ -86,20 +86,20 @@ section MasseysCriterion
 
 variable {F n κ μ : Type*} [Field F] [Fintype n] [Fintype κ] [DecidableEq κ]
 
-/-- **Theorem 2.3 (Massey's Criterion, unit form)** (`\label{th23}`, lines 150–152). -/
+/-- **Theorem 2.3 (Massey's Criterion, unit form)** (lines 150–152). -/
 theorem isLCD_iff_isUnit_mul_transpose {C : TauCeti.LinearCode F n} {G : Matrix κ n F}
     (hG : C.IsGeneratorMatrix G) (hli : LinearIndependent F G.row) :
     C.IsLCD ↔ IsUnit (G * Gᵀ) :=
   TauCeti.LinearCode.isLCD_iff_isUnit_mul_transpose hG hli
 
-/-- **Theorem 2.3 (Massey's Criterion, determinant form)** (`\label{th23}`, lines 150–152). -/
+/-- **Theorem 2.3 (Massey's Criterion, determinant form)** (lines 150–152). -/
 theorem isLCD_iff_det_mul_transpose_ne_zero {C : TauCeti.LinearCode F n} {G : Matrix κ n F}
     (hG : C.IsGeneratorMatrix G) (hli : LinearIndependent F G.row) :
     C.IsLCD ↔ (G * Gᵀ).det ≠ 0 :=
   TauCeti.LinearCode.isLCD_iff_det_mul_transpose_ne_zero hG hli
 
-/-- **Theorem 2.3 (Massey's Criterion, `k × n` generator matrix form)** (`\label{th23}`,
-lines 150–152): derives row independence from `Fintype.card κ = Module.finrank F C`. -/
+/-- **Theorem 2.3 (Massey's Criterion, `k × n` generator matrix form)**
+(lines 150–152): derives row independence from `Fintype.card κ = Module.finrank F C`. -/
 theorem isLCD_iff_det_mul_transpose_ne_zero_of_card_eq
     {C : TauCeti.LinearCode F n} {G : Matrix κ n F}
     (hG : C.IsGeneratorMatrix G) (hk : Fintype.card κ = Module.finrank F C) :
@@ -126,7 +126,7 @@ theorem isLCD_iff_det_parityCheck_mul_transpose_ne_zero [Fintype μ] [DecidableE
   exact TauCeti.LinearCode.isLCD_iff_det_mul_transpose_ne_zero
     (TauCeti.LinearCode.isParityCheckMatrix_iff_isGeneratorMatrix_euclideanDual.mp hH) hliH
 
-/-- **Theorem 2.3 (Massey's Criterion, `List.TFAE` synthesis)** (`\label{th23}`, lines 150–152). -/
+/-- **Theorem 2.3 (Massey's Criterion, `List.TFAE` synthesis)** (lines 150–152). -/
 theorem massey_isLCD_tfae [Fintype μ] [DecidableEq μ]
     {C : TauCeti.LinearCode F n} {G : Matrix κ n F} {H : Matrix μ n F}
     (hG : C.IsGeneratorMatrix G) (hliG : LinearIndependent F G.row)
@@ -148,15 +148,15 @@ section GramRankFormulas
 
 variable {F n κ μ : Type*} [Field F] [Fintype n] [Fintype κ]
 
-/-- **Proposition 2.4 (Generator Gram-matrix rank formula)** (`\label{guenda}`, line 160). -/
+/-- **Proposition 2.4 (Generator Gram-matrix rank formula)** (line 160). -/
 theorem rank_mul_transpose_eq_of_isGeneratorMatrix
     {C : TauCeti.LinearCode F n} {G : Matrix κ n F}
     (hG : C.IsGeneratorMatrix G) (hli : LinearIndependent F G.row) :
     (G * Gᵀ).rank = Module.finrank F C - C.hullDim :=
   TauCeti.LinearCode.rank_mul_transpose_eq_of_isGeneratorMatrix hG hli
 
-/-- **Proposition 2.4 (Generator Gram-matrix rank formula, `k × n` form)** (`\label{guenda}`,
-line 160): derives row independence from `Fintype.card κ = Module.finrank F C`. -/
+/-- **Proposition 2.4 (Generator Gram-matrix rank formula, `k × n` form)**
+(line 160): derives row independence from `Fintype.card κ = Module.finrank F C`. -/
 theorem rank_mul_transpose_eq_of_isGeneratorMatrix_of_card_eq
     {C : TauCeti.LinearCode F n} {G : Matrix κ n F}
     (hG : C.IsGeneratorMatrix G) (hk : Fintype.card κ = Module.finrank F C) :
@@ -164,14 +164,14 @@ theorem rank_mul_transpose_eq_of_isGeneratorMatrix_of_card_eq
   rank_mul_transpose_eq_of_isGeneratorMatrix hG
     (linearIndependent_row_of_isGeneratorMatrix_of_card_eq hG hk)
 
-/-- **Proposition 2.4 (Generator Gram rank, dual hull form)** (`\label{guenda}`, line 160). -/
+/-- **Proposition 2.4 (Generator Gram rank, dual hull form)** (line 160). -/
 theorem rank_mul_transpose_eq_sub_hullDim_euclideanDual_of_isGeneratorMatrix
     {C : TauCeti.LinearCode F n} {G : Matrix κ n F}
     (hG : C.IsGeneratorMatrix G) (hli : LinearIndependent F G.row) :
     (G * Gᵀ).rank = Module.finrank F C - C.euclideanDual.hullDim :=
   TauCeti.LinearCode.rank_mul_transpose_eq_sub_hullDim_euclideanDual_of_isGeneratorMatrix hG hli
 
-/-- **Proposition 2.4 (Parity-check Gram-matrix rank formula)** (`\label{guenda}`, line 158). -/
+/-- **Proposition 2.4 (Parity-check Gram-matrix rank formula)** (line 158). -/
 theorem rank_mul_transpose_eq_of_isParityCheckMatrix [Fintype μ]
     {C : TauCeti.LinearCode F n} {H : Matrix μ n F}
     (hH : C.IsParityCheckMatrix H) (hli : LinearIndependent F H.row) :
@@ -179,7 +179,7 @@ theorem rank_mul_transpose_eq_of_isParityCheckMatrix [Fintype μ]
   TauCeti.LinearCode.rank_mul_transpose_eq_of_isParityCheckMatrix hH hli
 
 /-- **Proposition 2.4 (Parity-check Gram-matrix rank formula, `(n - k) × n` form)**
-(`\label{guenda}`, line 158): derives row independence from
+(line 158): derives row independence from
 `Fintype.card μ = Fintype.card n - Module.finrank F C`. -/
 theorem rank_mul_transpose_eq_of_isParityCheckMatrix_of_card_eq [Fintype μ]
     {C : TauCeti.LinearCode F n} {H : Matrix μ n F}
@@ -192,7 +192,7 @@ theorem rank_mul_transpose_eq_of_isParityCheckMatrix_of_card_eq [Fintype μ]
   exact rank_mul_transpose_eq_of_isParityCheckMatrix hH
     (linearIndependent_row_of_isGeneratorMatrix_of_card_eq hH' (hm.trans hdual_dim.symm))
 
-/-- **Proposition 2.4 (Parity-check Gram rank, dual hull form)** (`\label{guenda}`, line 158). -/
+/-- **Proposition 2.4 (Parity-check Gram rank, dual hull form)** (line 158). -/
 theorem rank_mul_transpose_eq_sub_hullDim_euclideanDual_of_isParityCheckMatrix [Fintype μ]
     {C : TauCeti.LinearCode F n} {H : Matrix μ n F}
     (hH : C.IsParityCheckMatrix H) (hli : LinearIndependent F H.row) :
@@ -200,7 +200,7 @@ theorem rank_mul_transpose_eq_sub_hullDim_euclideanDual_of_isParityCheckMatrix [
   TauCeti.LinearCode.rank_mul_transpose_eq_sub_hullDim_euclideanDual_of_isParityCheckMatrix hH hli
 
 /-- **Proposition 2.4 (Hull dimension via generator Gram rank)**
-(`\label{guenda}`, lines 160–173). -/
+(lines 160–173). -/
 theorem hullDim_eq_finrank_sub_rank_mul_transpose_of_isGeneratorMatrix
     {C : TauCeti.LinearCode F n} {G : Matrix κ n F}
     (hG : C.IsGeneratorMatrix G) (hli : LinearIndependent F G.row) :
@@ -209,8 +209,8 @@ theorem hullDim_eq_finrank_sub_rank_mul_transpose_of_isGeneratorMatrix
   have h2 := C.hullDim_le_finrank
   omega
 
-/-- **Proposition 2.4 (Hull dimension via row count and Gram rank)** (`\label{guenda}`,
-lines 160–173). -/
+/-- **Proposition 2.4 (Hull dimension via row count and Gram rank)**
+(lines 160–173). -/
 theorem hullDim_eq_card_sub_rank_mul_transpose_of_isGeneratorMatrix
     {C : TauCeti.LinearCode F n} {G : Matrix κ n F}
     (hG : C.IsGeneratorMatrix G) (hli : LinearIndependent F G.row) :
@@ -218,7 +218,7 @@ theorem hullDim_eq_card_sub_rank_mul_transpose_of_isGeneratorMatrix
   rw [TauCeti.LinearCode.card_eq_finrank_of_isGeneratorMatrix_of_linearIndependent hG hli,
     hullDim_eq_finrank_sub_rank_mul_transpose_of_isGeneratorMatrix hG hli]
 
-/-- **Proposition 2.4 (Generator Gram-rank invariance)** (`\label{guenda}`, line 157). -/
+/-- **Proposition 2.4 (Generator Gram-rank invariance)** (line 157). -/
 theorem rank_mul_transpose_eq_of_isGeneratorMatrix_eq [Fintype μ]
     {C : TauCeti.LinearCode F n} {G₁ : Matrix κ n F} {G₂ : Matrix μ n F}
     (hG₁ : C.IsGeneratorMatrix G₁) (hli₁ : LinearIndependent F G₁.row)
@@ -226,7 +226,7 @@ theorem rank_mul_transpose_eq_of_isGeneratorMatrix_eq [Fintype μ]
     (G₁ * G₁ᵀ).rank = (G₂ * G₂ᵀ).rank :=
   TauCeti.LinearCode.rank_mul_transpose_eq_of_isGeneratorMatrix_eq hG₁ hli₁ hG₂ hli₂
 
-/-- **Proposition 2.4 (Parity-check Gram-rank invariance)** (`\label{guenda}`, line 157). -/
+/-- **Proposition 2.4 (Parity-check Gram-rank invariance)** (line 157). -/
 theorem rank_mul_transpose_eq_of_isParityCheckMatrix_eq [Fintype μ]
     {C : TauCeti.LinearCode F n} {H₁ : Matrix κ n F} {H₂ : Matrix μ n F}
     (hH₁ : C.IsParityCheckMatrix H₁) (hli₁ : LinearIndependent F H₁.row)
@@ -235,7 +235,7 @@ theorem rank_mul_transpose_eq_of_isParityCheckMatrix_eq [Fintype μ]
   TauCeti.LinearCode.rank_mul_transpose_eq_of_isParityCheckMatrix_eq hH₁ hli₁ hH₂ hli₂
 
 /-- **Proposition 2.4 (Combined Guenda–Jitman–Gulliver Gram-matrix rank formulas and
-invariance)** (`\label{guenda}`, lines 156–161 of `arXiv:2306.00285v1`): `(H * Hᵀ).rank` and
+invariance)** (lines 156–161 of `arXiv:2306.00285v1`): `(H * Hᵀ).rank` and
 `(G * Gᵀ).rank` are independent of the choice of full-row-rank parity-check matrix `H` and
 generator matrix `G`, and satisfy
 `(H * Hᵀ).rank = Fintype.card n - Module.finrank F C - C.euclideanDual.hullDim =`
@@ -335,7 +335,7 @@ theorem exists_systematic_isGeneratorMatrix [Finite n] (C : TauCeti.LinearCode F
     Pi.single_apply, Matrix.one_apply, eq_comm]
 
 /-- **Theorem 2.5 (Carlet–Mesnager–Tang–Qi–Pellikaan LCD Equivalence for $q > 3$)**
-(`\label{carlthe}`, lines 180–182): over any finite field `F` with `3 < Fintype.card F`, every
+(lines 180–182): over any finite field `F` with `3 < Fintype.card F`, every
 linear code `C` admits `a : n → Fˣ` such that `C.unitDiagScale a` ($C_a$) is LCD. -/
 theorem exists_unitDiagScale_isLCD [Fintype F] [Fintype n] (hF : 3 < Fintype.card F)
     (C : TauCeti.LinearCode F n) : ∃ a : n → Fˣ, (C.unitDiagScale a).IsLCD := by
@@ -363,7 +363,7 @@ theorem exists_unitDiagScale_isLCD [Fintype F] [Fintype n] (hF : 3 < Fintype.car
     ((Matrix.linearIndependent_row_mul_diagonal_units_iff G a).mpr hli), hgram]
   exact hdet
 
-/-- **Corollary of Theorem 2.5** (`\label{carlthe}`, lines 180–182): over any finite field `F`
+/-- **Corollary of Theorem 2.5** (lines 180–182): over any finite field `F`
 with `3 < Fintype.card F`, every linear code `C` is monomially equivalent to an LCD code `C'`. -/
 theorem exists_isMonomialEquivalent_isLCD [Fintype F] [Fintype n] (hF : 3 < Fintype.card F)
     (C : TauCeti.LinearCode F n) :

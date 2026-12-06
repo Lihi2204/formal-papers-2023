@@ -12,10 +12,10 @@ module
 
 public import Papers.arxiv_2310_05792.Setup
 public import Papers.arxiv_2310_05792.AuxiliaryLemmas
-public import Papers.arxiv_2310_05792.RateBounds
 public import Papers.arxiv_2310_05792.InnerEpoch
 public import Papers.arxiv_2310_05792.Algorithm
 
+import Papers.arxiv_2310_05792.RateBounds
 import Papers.arxiv_2310_05792.ProbTVBounds
 import PaperLib.Probability.Coupling.DoeblinMinorization
 import Mathlib.Analysis.Real.Pi.Bounds
@@ -58,16 +58,16 @@ sharpness of the repaired hypotheses and index ranges in Haitong Liu, Qiang Li, 
 
 Read against `arXiv:2310.05792v1`:
 
-* `proof_outline.tex`, `\label{lem:decomposition}` (Lemma 4.1, lines 10–24):
+* `proof_outline.tex`, Lemma 4.1 (lines 5–26):
   `counterexample_decomposition_k_from_one`.
-* `proof_outline.tex`, `\label{lem:bound_four_terms}` (Lemma 4.2, lines 89–115):
+* `proof_outline.tex`, Lemma 4.2 (lines 89–115):
   `counterexample_lemma42_missing_smoothness`.
-* `appendix.tex`, `\label{lem:bound_term_4}` (Lemma C.4, lines 286–320):
+* `appendix.tex`, Lemma C.4 (lines 286–320):
   `counterexample_lemmaC4_large_beta`.
 * `main_results.tex`, Corollary 3.1 (lines 68–73):
   `counterexample_corollary31_missing_t0`.
-* `appendix.tex`, `\label{lem:bound_term_2}` (Lemma C.2, lines 105–232) and `\eqref{eq:const-t2}`,
-  together with `main_results.tex`, `\label{thm1}` (Theorem 3.1, lines 45–66):
+* `appendix.tex`, Lemma C.2 (lines 105–232) and Eq. (15) (line 226),
+  together with `main_results.tex`, Theorem 3.1 (lines 45–66):
   `lemmaC2_eq226_empty_at_lam_zero`, `counterexample_lemmaC2_missing_lipschitzLoss`,
   `counterexample_thm1_missing_lipschitzLoss`.
 

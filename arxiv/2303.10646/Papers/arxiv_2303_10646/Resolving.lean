@@ -43,17 +43,17 @@ section DistanceAndSeparators
 variable {V : Type*}
 
 /-- Shortest-path distance from a vertex `x` to a subset `S` of vertices: `sInf (G.dist x '' S)`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def distToSet (G : SimpleGraph V) (x : V) (S : Set V) : ℕ :=
   sInf (G.dist x '' S)
 
 /-- A vertex set `K` separates `x` and `y` in `G` if every walk from `x` to `y` meets `K`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def Separates (G : SimpleGraph V) (K : Set V) (x y : V) : Prop :=
   ∀ p : G.Walk x y, ∃ u ∈ K, u ∈ p.support
 
 /-- A vertex `s` resolves the pair `(x, y)` in `G` if `G.dist s x ≠ G.dist s y`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def Resolves (G : SimpleGraph V) (s x y : V) : Prop :=
   G.dist s x ≠ G.dist s y
 
@@ -64,7 +64,7 @@ theorem distToSet_eq_sInf (G : SimpleGraph V) (x : V) (S : Set V) :
     distToSet G x S = sInf (G.dist x '' S) := rfl
 
 /-- A vertex set `S` resolves the pair `(x, y)` in `G` if some `s ∈ S` resolves `(x, y)`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def SetResolves (G : SimpleGraph V) (S : Set V) (x y : V) : Prop :=
   ∃ s ∈ S, Resolves G s x y
 

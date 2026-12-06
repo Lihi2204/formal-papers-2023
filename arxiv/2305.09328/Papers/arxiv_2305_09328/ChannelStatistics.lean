@@ -10,7 +10,6 @@ proofs translated and formalized in Lean 4; no endorsement by the original autho
 See README.md. -/
 
 public import Mathlib.Probability.CentralLimitTheorem
-public import Papers.arxiv_2305_09328.RicianEnvelope
 public import TauCeti.Probability.Distributions.Gaussian.Cdf
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.SmoothSeries
@@ -63,20 +62,22 @@ axioms:
 ## Source correspondence
 
 Formalizes `arXiv:2305.09328v1` (`NOMA_RIS_INAC_Arxiv.tex`):
-- Section III-A, Lemma,
-  Eqs.–,
-  and Remark: effective channel gain PDF and CDF.
-- Appendix A, Eqs.– and–: CLT amplitude statistics, Jacobian
-  transform, and CDF integration.
-- Appendix C, Eqs.–: Maclaurin series of `erf` and binomial outage series.
+- Section III-A, Lemma 1 (`NOMA_RIS_INAC_Arxiv.tex:328–345`), Eqs. (13)–(14)
+  (`NOMA_RIS_INAC_Arxiv.tex:330–340`), and Remark 1 (`NOMA_RIS_INAC_Arxiv.tex:348–350`): effective
+  channel gain PDF and CDF.
+- Appendix A, Eqs. (A.7)–(A.8) and (A.9)–(A.13) (`NOMA_RIS_INAC_Arxiv.tex:988–1025`): CLT
+  amplitude statistics, Jacobian transform, and CDF integration.
+- Appendix C, Eqs. (C.1)–(C.3) (`NOMA_RIS_INAC_Arxiv.tex:1060–1084`): Maclaurin series of `erf`
+  and binomial outage series.
 
 ## Formalization Notes
 
-1. In Lemma and Appendix A Eq., `v₃` is written with `β_l` instead of `β_l ^ 2` (which
-   coincide under the unit-amplitude specialization `β_l = 1` of Section II-B).
-2. In Corollaries 1–4 and Appendix C Eq., the
-   series prefactor is written `4 / √π` instead of `2 / √π`
-   (see `README.md#formalization-notes`).
+1. In Lemma 1 (`NOMA_RIS_INAC_Arxiv.tex:336`) and Appendix A Eq. (A.8)
+   (`NOMA_RIS_INAC_Arxiv.tex:995`), `v₃` is written with `β_l` instead of `β_l ^ 2` (which coincide
+   under the unit-amplitude specialization `β_l = 1` of Section II-B).
+2. In Corollaries 1–4 (`NOMA_RIS_INAC_Arxiv.tex:412, 431, 679, 695`) and Appendix C Eq. (C.3)
+   (`NOMA_RIS_INAC_Arxiv.tex:1076–1084`), the series prefactor is written `4 / √π` instead of
+   `2 / √π` (see `README.md#formalization-notes`).
 -/
 
 public section

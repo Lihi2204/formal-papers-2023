@@ -1301,12 +1301,13 @@ theorem isExceptionalPoint2_cpFractalHam2D_iff (d n : ℕ) {r : ℝ} (hr : r ≠
   rw [cpFractalHam2D_def, isExceptionalPoint2_cpTwoBandHam_iff, mem_multibrotLemniscate_iff]
   simp [hr]
 
-/-- For $r \ne 0$, the `EP2` locus of `ptNewtonHam2D` is `newtonLemniscate p a n r`. -/
+/-- For $r \ne 0$ and $z$ in the regular Newton domain `IsNewtonDomain p a n z`, the `EP2` locus
+of `ptNewtonHam2D` is `newtonLemniscate p a n r`. -/
 theorem isExceptionalPoint2_ptNewtonHam2D_iff (p : Polynomial ℂ) (a : ℂ) (n : ℕ) {r : ℝ}
-    (hr : r ≠ 0) (z : ℂ) :
+    (hr : r ≠ 0) (z : ℂ) (hz : IsNewtonDomain p a n z) :
     IsExceptionalPoint2 (ptNewtonHam2D p a n r z) ↔ z ∈ newtonLemniscate p a n r := by
   rw [ptNewtonHam2D_def, isExceptionalPoint2_ptTwoBandHam_iff, mem_newtonLemniscate_iff]
-  simp [hr]
+  simp [hr, hz]
 
 /-- For $r = 0$, `ptFractalHam2D` has no `EP2`s: every zero of $E^2$ is a nondefective `ONP`. -/
 theorem not_isExceptionalPoint2_ptFractalHam2D_zero (d n : ℕ) (c : ℂ) :
@@ -1418,9 +1419,10 @@ theorem imagFermiSurface_cpFractalHam2D_iff (d n : ℕ) (r : ℝ) (c : ℂ) :
   simp_rw [hasEigenvalue_cpFractalHam2D_iff, exists_sq_eq_and_ne_zero_and_im_eq_zero_iff]
   simp only [Complex.ofReal_im, Complex.ofReal_re, true_and, mem_multibrotInterior_iff, sub_pos]
 
-/-- For `ptNewtonHam2D`, the Fermi surface ($\mathrm{Re}(E) = 0, E \ne 0$) is the interior
-$|z_n|^2 < r^2$ of the Newton lemniscate. -/
-theorem fermiSurface_ptNewtonHam2D_iff (p : Polynomial ℂ) (a : ℂ) (n : ℕ) (r : ℝ) (z : ℂ) :
+/-- For `ptNewtonHam2D` on the regular Newton domain `IsNewtonDomain p a n z`, the Fermi surface
+($\mathrm{Re}(E) = 0, E \ne 0$) is the interior $|z_n|^2 < r^2$ of the Newton lemniscate. -/
+theorem fermiSurface_ptNewtonHam2D_iff (p : Polynomial ℂ) (a : ℂ) (n : ℕ) (r : ℝ) (z : ℂ)
+    (_hz : IsNewtonDomain p a n z) :
     (∃ E : ℂ, Module.End.HasEigenvalue (ptNewtonHam2D p a n r z).toLin' E ∧
         E ≠ 0 ∧ E.re = 0) ↔
       (newtonIter p a n z).re ^ 2 + (newtonIter p a n z).im ^ 2 < r ^ 2 := by
@@ -1428,9 +1430,11 @@ theorem fermiSurface_ptNewtonHam2D_iff (p : Polynomial ℂ) (a : ℂ) (n : ℕ) 
   simp_rw [hasEigenvalue_ptTwoBandHam_iff, exists_sq_eq_and_ne_zero_and_re_eq_zero_iff]
   simp only [Complex.ofReal_im, Complex.ofReal_re, true_and, sub_lt_zero]
 
-/-- For `ptNewtonHam2D`, the imaginary Fermi surface ($\mathrm{Im}(E) = 0, E \ne 0$) is the
-exterior $|z_n|^2 > r^2$ of the Newton lemniscate. -/
-theorem imagFermiSurface_ptNewtonHam2D_iff (p : Polynomial ℂ) (a : ℂ) (n : ℕ) (r : ℝ) (z : ℂ) :
+/-- For `ptNewtonHam2D` on the regular Newton domain `IsNewtonDomain p a n z`, the imaginary
+Fermi surface ($\mathrm{Im}(E) = 0, E \ne 0$) is the exterior $|z_n|^2 > r^2$ of the Newton
+lemniscate. -/
+theorem imagFermiSurface_ptNewtonHam2D_iff (p : Polynomial ℂ) (a : ℂ) (n : ℕ) (r : ℝ) (z : ℂ)
+    (_hz : IsNewtonDomain p a n z) :
     (∃ E : ℂ, Module.End.HasEigenvalue (ptNewtonHam2D p a n r z).toLin' E ∧
         E ≠ 0 ∧ E.im = 0) ↔
       r ^ 2 < (newtonIter p a n z).re ^ 2 + (newtonIter p a n z).im ^ 2 := by
@@ -1446,5 +1450,33 @@ theorem isExceptionalPoint2_ptFractalHam2D_mul_rootOfUnity {d : ℕ} (hd : 2 ≤
       IsExceptionalPoint2 (ptFractalHam2D d n r c) := by
   simp only [isExceptionalPoint2_ptFractalHam2D_iff d n hr,
     mem_multibrotLemniscate_mul_rootOfUnity hd hζ]
+
+/-- Non-vacuity and domain-regularity witness for `Fig. 4(a)` ($p(z) = z^3 - 1$, $a = 1$,
+$n = 5$, $r = 2$): there exists $z$ with $p'(z_k) \ne 0$ at every step where
+`ptNewtonHam2D` hosts a genuine defective `EP2`. -/
+theorem exists_ptNewtonHam2D_ep2_fig4_a :
+    ∃ z : ℂ, IsNewtonDomain (Polynomial.X ^ 3 - 1) 1 5 z ∧
+      IsExceptionalPoint2 (ptNewtonHam2D (Polynomial.X ^ 3 - 1) 1 5 2 z) := by
+  rcases exists_newtonLemniscate_fig4_a with ⟨z, hdom, hmem⟩
+  exact ⟨z, hdom, (isExceptionalPoint2_ptNewtonHam2D_iff _ _ _ (by norm_num) z hdom).mpr hmem⟩
+
+/-- Non-vacuity and domain-regularity witness for `Fig. 4(b)` ($p(z) = z^3 - 1$, $a = -1/2$,
+$n = 5$, $r = 2$): there exists $z$ with $p'(z_k) \ne 0$ at every step where
+`ptNewtonHam2D` hosts a genuine defective `EP2`. -/
+theorem exists_ptNewtonHam2D_ep2_fig4_b :
+    ∃ z : ℂ, IsNewtonDomain (Polynomial.X ^ 3 - 1) (-(1 / 2 : ℂ)) 5 z ∧
+      IsExceptionalPoint2 (ptNewtonHam2D (Polynomial.X ^ 3 - 1) (-(1 / 2 : ℂ)) 5 2 z) := by
+  rcases exists_newtonLemniscate_fig4_b with ⟨z, hdom, hmem⟩
+  exact ⟨z, hdom, (isExceptionalPoint2_ptNewtonHam2D_iff _ _ _ (by norm_num) z hdom).mpr hmem⟩
+
+/-- At $z = 1$, for any $a \in \mathbb{C}$, `IsNewtonDomain (X^3 - 1) a 5 1` holds and
+$z = 1$ lies inside the Fermi surface of `ptNewtonHam2D (X^3 - 1) a 5 2`. -/
+theorem fermiSurface_ptNewtonHam2D_fig4_one (a : ℂ) (n : ℕ) :
+    IsNewtonDomain (Polynomial.X ^ 3 - 1) a n 1 ∧
+      ∃ E : ℂ, Module.End.HasEigenvalue
+        (ptNewtonHam2D (Polynomial.X ^ 3 - 1) a n 2 1).toLin' E ∧ E ≠ 0 ∧ E.re = 0 := by
+  rcases newtonIter_cubic_one a n with ⟨hfix, hdom⟩
+  refine ⟨hdom, (fermiSurface_ptNewtonHam2D_iff _ a n 2 1 hdom).mpr ?_⟩
+  rw [hfix]; norm_num
 
 end Papers.arxiv_2304_09188

@@ -67,17 +67,17 @@ def SigmaTauAlgebra.compMap {K A I : Type*} [CommSemiring K] [Semiring A] [Algeb
 /-- Evaluating `S.compMap` on a pure tensor `X ⊗ₜ[K] Y` yields the composition `X ∘ Y`. -/
 @[simp] theorem SigmaTauAlgebra.compMap_tmul {K A I : Type*} [CommSemiring K] [Semiring A]
     [Algebra K A] (S : SigmaTauAlgebra K A I) (X Y : S.tangentSpace) :
-    S.compMap (X ⊗ₜ[K] Y) = (X : A →ₗ[K] A).comp (Y : A →ₗ[K] A) := by
-  rw [SigmaTauAlgebra.compMap, TensorProduct.lift.tmul, LinearMap.mk₂_apply]
+    S.compMap (X ⊗ₜ[K] Y) = (X : A →ₗ[K] A).comp (Y : A →ₗ[K] A) :=
+  show S.compMap (X ⊗ₜ[K] Y) = (X : A →ₗ[K] A).comp (Y : A →ₗ[K] A) from by
+    rw [SigmaTauAlgebra.compMap, TensorProduct.lift.tmul, LinearMap.mk₂_apply]
 
 /-- Evaluating `S.compMap (S.tangentVec a ⊗ₜ[K] S.tangentVec b)` at `f : A` yields
 `S.der a (S.der b f)`. -/
 theorem SigmaTauAlgebra.compMap_tangentVec_tmul {K A I : Type*} [CommSemiring K] [Semiring A]
     [Algebra K A] (S : SigmaTauAlgebra K A I) (a b : I) (f : A) :
     S.compMap (S.tangentVec a ⊗ₜ[K] S.tangentVec b) f = S.der a (S.der b f) := by
-  rw [SigmaTauAlgebra.compMap_tmul, LinearMap.comp_apply, SigmaTauAlgebra.coe_tangentVec,
-    SigmaTauAlgebra.coe_tangentVec, SigmaTauDerivation.toLinearMap_apply,
-    SigmaTauDerivation.toLinearMap_apply]
+  rw [S.compMap_tmul, LinearMap.comp_apply, S.coe_tangentVec, S.coe_tangentVec,
+    SigmaTauDerivation.toLinearMap_apply, SigmaTauDerivation.toLinearMap_apply]
 
 /-- `AddCommGroup` structure on `S.tangentSpace` over a `CommRing K`, extending
 `Submodule.addCommMonoid` via `(-1 : K) • ·` without `fast_instance%` mismatch. -/
@@ -178,15 +178,17 @@ def bracket (L : SigmaTauLieAlgebra S) :
 /-- Definitional formula for `L.bracket X Y` as a subtype element of `S.tangentSpace`. -/
 theorem bracket_apply (L : SigmaTauLieAlgebra S) (X Y : S.tangentSpace) :
     L.bracket X Y =
-      ⟨S.compMap (X ⊗ₜ[K] Y - L.R (X ⊗ₜ[K] Y)), L.compMap_sub_R_mem (X ⊗ₜ[K] Y)⟩ := by
-  rw [bracket, LinearMap.mk₂_apply]
+      ⟨S.compMap (X ⊗ₜ[K] Y - L.R (X ⊗ₜ[K] Y)), L.compMap_sub_R_mem (X ⊗ₜ[K] Y)⟩ :=
+  show L.bracket X Y =
+    ⟨S.compMap (X ⊗ₜ[K] Y - L.R (X ⊗ₜ[K] Y)), L.compMap_sub_R_mem (X ⊗ₜ[K] Y)⟩ from by
+    rw [bracket, LinearMap.mk₂_apply]
 
 /-- Coercing `L.bracket X Y` to `A →ₗ[K] A` yields
 `S.compMap (X ⊗ₜ[K] Y - L.R (X ⊗ₜ[K] Y))`. -/
 @[simp] theorem coe_bracket_apply (L : SigmaTauLieAlgebra S) (X Y : S.tangentSpace) :
     ((L.bracket X Y : S.tangentSpace) : A →ₗ[K] A) =
       S.compMap (X ⊗ₜ[K] Y - L.R (X ⊗ₜ[K] Y)) := by
-  rw [bracket_apply]
+  rw [L.bracket_apply]
 
 /-- Evaluating the linear map underlying `L.bracket (S.tangentVec a) (S.tangentVec b)` at `f`
 when `L.R (S.tangentVec a ⊗ₜ[K] S.tangentVec b) = S.tangentVec b ⊗ₜ[K] S.tangentVec a`. -/
@@ -224,8 +226,9 @@ def tensorFlip [CommSemiring K] [Semiring A] [Algebra K A] (S : SigmaTauAlgebra 
 /-- Evaluating `tensorFlip S` on `X ⊗ₜ[K] Y` produces `Y ⊗ₜ[K] X`. -/
 @[simp] theorem tensorFlip_tmul [CommSemiring K] [Semiring A] [Algebra K A]
     (S : SigmaTauAlgebra K A I) (X Y : S.tangentSpace) :
-    tensorFlip S (X ⊗ₜ[K] Y) = Y ⊗ₜ[K] X := by
-  rw [tensorFlip, LinearEquiv.coe_toLinearMap, TensorProduct.comm_tmul]
+    tensorFlip S (X ⊗ₜ[K] Y) = Y ⊗ₜ[K] X :=
+  show tensorFlip S (X ⊗ₜ[K] Y) = Y ⊗ₜ[K] X from by
+    rw [tensorFlip, LinearEquiv.coe_toLinearMap, TensorProduct.comm_tmul]
 
 /-- `tensorFlip S` squares to the identity linear map on `S.tangentSpace ⊗[K] S.tangentSpace`. -/
 @[simp] theorem tensorFlip_comp_tensorFlip [CommSemiring K] [Semiring A] [Algebra K A]
@@ -233,7 +236,7 @@ def tensorFlip [CommSemiring K] [Semiring A] [Algebra K A] (S : SigmaTauAlgebra 
     (tensorFlip S).comp (tensorFlip S) = LinearMap.id := by
   apply TensorProduct.ext'
   intro X Y
-  simp only [LinearMap.comp_apply, LinearMap.id_apply, tensorFlip_tmul]
+  simp only [LinearMap.comp_apply, LinearMap.id_apply, tensorFlip_tmul S]
 
 /-- Applying `tensorFlip S` twice returns the original element. -/
 @[simp] theorem tensorFlip_tensorFlip [CommSemiring K] [Semiring A] [Algebra K A]
@@ -366,22 +369,27 @@ def curvature (L : SigmaTauLieAlgebra S) (conn : LeftConnection S MS) :
 theorem curvature_def (L : SigmaTauLieAlgebra S) (conn : LeftConnection S MS) :
     (fun X Y ↦ conn.curvature L X Y) =
       fun X Y ↦ conn.connCompMap (X ⊗ₜ[K] Y - L.R (X ⊗ₜ[K] Y)) - conn (L.bracket X Y) := by
-  funext X Y; rw [curvature, LinearMap.mk₂_apply]
+  funext X Y
+  exact show conn.curvature L X Y =
+    conn.connCompMap (X ⊗ₜ[K] Y - L.R (X ⊗ₜ[K] Y)) - conn (L.bracket X Y) from by
+    rw [curvature, LinearMap.mk₂_apply]
 
 /-- Evaluating `conn.curvature L` on `(X, Y)` gives
 `conn.connCompMap (X ⊗ₜ[K] Y - L.R (X ⊗ₜ[K] Y)) - conn (L.bracket X Y)`. -/
 @[simp] theorem curvature_apply (L : SigmaTauLieAlgebra S) (conn : LeftConnection S MS)
     (X Y : S.tangentSpace) :
     conn.curvature L X Y =
-      conn.connCompMap (X ⊗ₜ[K] Y - L.R (X ⊗ₜ[K] Y)) - conn (L.bracket X Y) := by
-  rw [curvature, LinearMap.mk₂_apply]
+      conn.connCompMap (X ⊗ₜ[K] Y - L.R (X ⊗ₜ[K] Y)) - conn (L.bracket X Y) :=
+  show conn.curvature L X Y =
+    conn.connCompMap (X ⊗ₜ[K] Y - L.R (X ⊗ₜ[K] Y)) - conn (L.bracket X Y) from by
+    rw [curvature, LinearMap.mk₂_apply]
 
 /-- Expanded form `∇_X ∘ ∇_Y - m_∇(R(X ⊗ₜ Y)) - ∇_{[X, Y]_R}` of curvature. -/
 theorem curvature_tmul_sub (L : SigmaTauLieAlgebra S) (conn : LeftConnection S MS)
     (X Y : S.tangentSpace) :
     conn.curvature L X Y =
       (conn X).comp (conn Y) - conn.connCompMap (L.R (X ⊗ₜ[K] Y)) - conn (L.bracket X Y) := by
-  rw [curvature_apply, map_sub, connCompMap_tmul]
+  rw [conn.curvature_apply L, map_sub, connCompMap_tmul]
 
 /-- When `L.R (X ⊗ₜ Y) = Y ⊗ₜ X` and `L.bracket X Y = 0`, curvature reduces to the
 commutator `∇_X ∘ ∇_Y - ∇_Y ∘ ∇_X`. -/

@@ -74,7 +74,7 @@ connected $d$-regular graphs, formalizing `arXiv:2301.02981v1` under standard Le
 ## Source correspondence
 
 Corresponds to `main.tex`:
-- Section 1, Theorem 1.1 (`\label{thm:Main1}`, lines 121–127) and Section 3 proof (lines 247–368):
+- Section 1, Theorem 1.1 (lines 121–127) and Section 3 proof (lines 247–368):
   `realToughness_ge_max_degree_normLap_bounds` and `toughness_ge_max_degree_normLap_bounds`
   (with individual bounds `one_div_maxDegree_le_toughness`, `degree_sum_div_le_toughness`, and
   `normLap_shift_bound_le_toughness`).
@@ -82,7 +82,7 @@ Corresponds to `main.tex`:
   `adjSpectralSecondMax`, `normLapSpectralShift_eq_of_isRegularOfDegree`,
   `realToughness_ge_brouwer_bound_of_isRegularOfDegree`, and
   `toughness_ge_brouwer_bound_of_isRegularOfDegree`.
-- Section 3, Claim 1 (`\label{claim:1}`, lines 309–314):
+- Section 3, Claim 1 (lines 309–314):
   `exists_component_bipartition_ge_compCount` and
   `exists_component_bipartition_ge_compCount_of_not_singleton`.
 
@@ -970,6 +970,7 @@ theorem toughness_ge_max_degree_normLap_bounds
 /-- The second-largest absolute adjacency eigenvalue
 $\lambda = \max\{|\lambda_2^G|, |\lambda_n^G|\}$ of a finite simple graph `G` on a nontrivial
 vertex type `V`. -/
+@[nolint defsWithUnderscore]
 noncomputable def adjSpectralSecondMax {V : Type*} [Fintype V] [Nontrivial V]
     (G : SimpleGraph V) : ℝ :=
   let _ := Classical.decEq V
@@ -1033,7 +1034,7 @@ theorem normLapSpectralShift_eq_of_isRegularOfDegree_of_pos {V : Type*} [Fintype
     rw [one_sub_maxNormLapEigenvalue_eq_normAdjEigenvalue_last G,
       G.normAdjEigenvalue_eq_normAdjMatrix_of_regular hreg hd,
       G.eigenvalues₀_normAdjMatrix_eq hd_real]
-  have h2 : 1 - G.normLapSecondEigenvalue =
+  have h2 : 1 - normLapSecondEigenvalue G =
       (G.isSymm_adjMatrix (α := ℝ)).isHermitian.eigenvalues₀
         ⟨1, Fintype.one_lt_card⟩ / (d : ℝ) := by
     rw [one_sub_normLapSecondEigenvalue_eq_normAdjEigenvalue_one G Fintype.one_lt_card,

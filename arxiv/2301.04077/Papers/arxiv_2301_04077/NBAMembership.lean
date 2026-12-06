@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Appendix A: Algorithm 1 and `O(n^3 m l)` Runtime Analysis
 
-This module formalizes Appendix A (Algorithm 1 `\label{NBA MQ Alg}` and its `O(n^3 m l)`
+This module formalizes Appendix A (Algorithm 1 and its `O(n^3 m l)`
 runtime analysis, `main.tex:261-296`) of Nevin George, *ALMA: Automata Learner using Modulo 2
 Multiplicity Automata* (`arXiv:2301.04077`):
 
@@ -32,6 +32,9 @@ Multiplicity Automata* (`arXiv:2301.04077`):
 * Operational transition-inspection cost model matching `main.tex:295` line-by-line, proving
   `stepWordCost ≤ n m |w|` (`O(n m l)`), `reachableCost ≤ 2 n^2 m |v|` (`O(n^2 m l)`),
   `reachableFinalCost ≤ 6 n^2 m |v|` (`O(n^2 m l)`), and `nbaMQCost ≤ 8 n^3 m l` (`O(n^3 m l)`);
+* Full operational cost model (`nbaMQFullCost`) accounting also for set-union, subset-check,
+  filter-scan, and membership-check overhead (`≤ 32 n^3 (m + 1) l`, and `≤ 64 n^3 m l` when
+  `1 ≤ m`);
 * Concrete execution witness on the canonical nondeterministic 2-state NBA for `(a + b)^* b^ω`.
 
 ## Main definitions
@@ -41,7 +44,9 @@ Multiplicity Automata* (`arXiv:2301.04077`):
 * `stepCharFinal`, `stepWordFinal`, `reachableFinalLoop`, `reachableFinal`: final-state-tracking
   reachability subroutine for Algorithm 1 lines 4–5 (`main.tex:271-272`).
 * `nbaMQ`: Algorithm 1 `main(u, v)` (`main.tex:268-277`).
-* `stepWordCost`, `reachableCost`, `reachableFinalCost`, `nbaMQCost`: exact step-count costs.
+* `stepWordCost`, `reachableCost`, `reachableFinalCost`, `nbaMQCost`: transition-scan costs.
+* `stepWordFullCost`, `reachableFullCost`, `reachableFinalFullCost`, `nbaMQFullCost`: full
+  operational costs including set unions, subset checks, filters, and membership tests.
 * `nondetNBAWitness`: canonical nondeterministic 2-state NBA for `(a + b)^* b^ω`.
 
 ## Main results
@@ -50,8 +55,9 @@ Multiplicity Automata* (`arXiv:2301.04077`):
   subroutines of Algorithm 1.
 * `nbaMQ_eq_true_iff`, `nbaMQ_decides_dollarLanguage`: exact correctness of Algorithm 1
   (`main.tex:265-293`).
-* `stepWordCost_le`, `reachableCost_le`, `reachableFinalCost_le`, `nbaMQCost_le`: exact
-  `O(n m l)`, `O(n^2 m l)`, and `O(n^3 m l)` runtime bounds (`main.tex:295`).
+* `stepWordCost_le`, `reachableCost_le`, `reachableFinalCost_le`, `nbaMQCost_le`,
+  `nbaMQFullCost_le`, `nbaMQFullCost_le_of_pos_transitions`: exact `O(n m l)`, `O(n^2 m l)`, and
+  `O(n^3 m l)` runtime bounds (`main.tex:295`).
 -/
 
 public section
@@ -495,7 +501,7 @@ theorem mem_reachableFinal_iff [DecidableEq Q] (A : NA.Buchi Q Sym)
     obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hk
     exact hgen m q true ss hex (by simpa using hacc)
 
-/-- **Algorithm 1 (`\label{NBA MQ Alg}`, `main.tex:268-277`)**: executable membership query
+/-- **Algorithm 1 (`main.tex:268-277`)**: executable membership query
 function for an NBA `A` on an `$L_\$$` word `u $ v`. -/
 def nbaMQ [DecidableEq Q] (A : NA.Buchi Q Sym)
     [DecidablePred (· ∈ A.start)] [DecidablePred (· ∈ A.accept)]
@@ -504,7 +510,7 @@ def nbaMQ [DecidableEq Q] (A : NA.Buchi Q Sym)
   let Suv := Su ∪ reachable A Su v
   decide (∃ s ∈ Suv, (s, true) ∈ reachableFinal A {(s, false)} v)
 
-/-- **Correctness of Algorithm 1 (`\label{NBA MQ Alg}`, `main.tex:265-293`)**: for every finite
+/-- **Correctness of Algorithm 1 (`main.tex:265-293`)**: for every finite
 NBA `A` and every `u, v ∈ Σ*` with `v ≠ []`, `nbaMQ A u v = true` iff `A` accepts `u v^ω`. -/
 theorem nbaMQ_eq_true_iff [DecidableEq Q] (A : NA.Buchi Q Sym)
     [DecidablePred (· ∈ A.start)] [DecidablePred (· ∈ A.accept)]
@@ -870,6 +876,501 @@ theorem nbaMQCost_le [DecidableEq Q] [Fintype Sym] (A : NA.Buchi Q Sym)
       _ = 8 * n ^ 3 * m * (u.length + v.length) := by ring
       _ ≤ 8 * n ^ 3 * m * l := Nat.mul_le_mul_left _ hl
 
+/-! ### Full Operational Cost Model (Including Set Union & Subset-Check Overhead) -/
+
+/-- Full operational cost of `stepWord A S w`, charging both `S.card * numTransitions A`
+transition inspections and `Fintype.card Q` filter-scan operations per character
+(`main.tex:295`). -/
+def stepWordFullCost [Fintype Sym] (A : NA.Buchi Q Sym)
+    [∀ p a, DecidablePred (A.Tr p a)] : Finset Q → List Sym → ℕ
+  | _, [] => 0
+  | S, a :: w =>
+      S.card * numTransitions A + Fintype.card Q + stepWordFullCost A (stepChar A S a) w
+
+/-- Full operational bound for `stepWord`: `stepWordFullCost A S w ≤ n * (m + 1) * |w|`. -/
+theorem stepWordFullCost_le [Fintype Sym] (A : NA.Buchi Q Sym)
+    [∀ p a, DecidablePred (A.Tr p a)] (S : Finset Q) (w : List Sym) :
+    stepWordFullCost A S w ≤ Fintype.card Q * (numTransitions A + 1) * w.length := by
+  induction w generalizing S with
+  | nil => simp [stepWordFullCost]
+  | cons a w ih =>
+    simp only [stepWordFullCost, List.length_cons]
+    have hcard : S.card ≤ Fintype.card Q := Finset.card_le_univ S
+    have h1 : S.card * numTransitions A ≤ Fintype.card Q * numTransitions A :=
+      Nat.mul_le_mul_right _ hcard
+    have h2 := ih (stepChar A S a)
+    have hrhs : Fintype.card Q * (numTransitions A + 1) * (w.length + 1) =
+        Fintype.card Q * numTransitions A + Fintype.card Q +
+          Fintype.card Q * (numTransitions A + 1) * w.length := by ring
+    omega
+
+/-- Full operational cost of `reachableLoop A v Sv`, charging `stepWordFullCost`, the subset check
+`sv' ⊆ Sv` (`sv'.card`), and the set union `Sv ∪ sv'` (`Sv.card + sv'.card`) on continuing
+iterations (`main.tex:282-285,295`). -/
+def reachableLoopFullCost [DecidableEq Q] [Fintype Sym] (A : NA.Buchi Q Sym)
+    [∀ p a, DecidablePred (A.Tr p a)] (v : List Sym) (Sv : Finset Q) : ℕ :=
+  let sv' := stepWord A Sv v
+  if sv' ⊆ Sv then stepWordFullCost A Sv v + sv'.card
+  else
+    stepWordFullCost A Sv v + sv'.card + (Sv.card + sv'.card) +
+      reachableLoopFullCost A v (Sv ∪ sv')
+termination_by Fintype.card Q - Sv.card
+decreasing_by
+  have hnot : ¬ stepWord A Sv v ⊆ Sv := by assumption
+  have hlt := card_lt_card_union_of_not_subset hnot
+  have hle : (Sv ∪ stepWord A Sv v).card ≤ Fintype.card Q := Finset.card_le_univ _
+  omega
+
+/-- Full operational cost of `reachable A S v`. -/
+def reachableFullCost [DecidableEq Q] [Fintype Sym] (A : NA.Buchi Q Sym)
+    [∀ p a, DecidablePred (A.Tr p a)] (S : Finset Q) (v : List Sym) : ℕ :=
+  stepWordFullCost A S v + reachableLoopFullCost A v (stepWord A S v)
+
+private theorem reachableLoopFullCost_le [DecidableEq Q] [Fintype Sym] (A : NA.Buchi Q Sym)
+    [∀ p a, DecidablePred (A.Tr p a)] {v : List Sym} (hv : v ≠ []) (Sv : Finset Q) :
+    reachableLoopFullCost A v Sv ≤
+      (Fintype.card Q - Sv.card + 1) *
+        (4 * Fintype.card Q * (numTransitions A + 1) * v.length) := by
+  have hvpos : 1 ≤ v.length := List.length_pos_iff.mpr hv
+  have h3n : 3 * Fintype.card Q ≤ 3 * Fintype.card Q * (numTransitions A + 1) * v.length := by
+    have hmul1 : 1 ≤ (numTransitions A + 1) * v.length := by nlinarith
+    calc
+      3 * Fintype.card Q = (3 * Fintype.card Q) * 1 := (Nat.mul_one _).symm
+      _ ≤ (3 * Fintype.card Q) * ((numTransitions A + 1) * v.length) :=
+        Nat.mul_le_mul_left _ hmul1
+      _ = 3 * Fintype.card Q * (numTransitions A + 1) * v.length := by ring
+  unfold reachableLoopFullCost
+  dsimp only
+  split_ifs with h
+  · have hc := stepWordFullCost_le A Sv v
+    have hsv' : (stepWord A Sv v).card ≤ Fintype.card Q := Finset.card_le_univ _
+    have h1 : 1 ≤ Fintype.card Q - Sv.card + 1 := Nat.succ_pos _
+    have hstep : stepWordFullCost A Sv v + (stepWord A Sv v).card ≤
+        4 * Fintype.card Q * (numTransitions A + 1) * v.length := by
+      calc
+        stepWordFullCost A Sv v + (stepWord A Sv v).card
+          ≤ Fintype.card Q * (numTransitions A + 1) * v.length + 3 * Fintype.card Q := by omega
+        _ ≤ Fintype.card Q * (numTransitions A + 1) * v.length +
+              3 * Fintype.card Q * (numTransitions A + 1) * v.length := Nat.add_le_add_left h3n _
+        _ = 4 * Fintype.card Q * (numTransitions A + 1) * v.length := by ring
+    calc
+      stepWordFullCost A Sv v + (stepWord A Sv v).card
+        ≤ 1 * (4 * Fintype.card Q * (numTransitions A + 1) * v.length) := by simpa using hstep
+      _ ≤ (Fintype.card Q - Sv.card + 1) *
+            (4 * Fintype.card Q * (numTransitions A + 1) * v.length) :=
+        Nat.mul_le_mul_right _ h1
+  · have hlt := card_lt_card_union_of_not_subset h
+    have hle : (Sv ∪ stepWord A Sv v).card ≤ Fintype.card Q := Finset.card_le_univ _
+    have ih := reachableLoopFullCost_le A hv (Sv ∪ stepWord A Sv v)
+    have hc := stepWordFullCost_le A Sv v
+    have hSv : Sv.card ≤ Fintype.card Q := Finset.card_le_univ _
+    have hsv' : (stepWord A Sv v).card ≤ Fintype.card Q := Finset.card_le_univ _
+    have hdec : Fintype.card Q - (Sv ∪ stepWord A Sv v).card + 1 ≤ Fintype.card Q - Sv.card := by
+      omega
+    have hih2 : reachableLoopFullCost A v (Sv ∪ stepWord A Sv v) ≤
+        (Fintype.card Q - Sv.card) *
+          (4 * Fintype.card Q * (numTransitions A + 1) * v.length) :=
+      ih.trans (Nat.mul_le_mul_right _ hdec)
+    have hstep : stepWordFullCost A Sv v + (stepWord A Sv v).card +
+          (Sv.card + (stepWord A Sv v).card) ≤
+        4 * Fintype.card Q * (numTransitions A + 1) * v.length := by
+      calc
+        stepWordFullCost A Sv v + (stepWord A Sv v).card + (Sv.card + (stepWord A Sv v).card)
+          ≤ Fintype.card Q * (numTransitions A + 1) * v.length + 3 * Fintype.card Q := by omega
+        _ ≤ Fintype.card Q * (numTransitions A + 1) * v.length +
+              3 * Fintype.card Q * (numTransitions A + 1) * v.length := Nat.add_le_add_left h3n _
+        _ = 4 * Fintype.card Q * (numTransitions A + 1) * v.length := by ring
+    rw [Nat.add_mul, Nat.one_mul]
+    omega
+termination_by Fintype.card Q - Sv.card
+decreasing_by
+  omega
+
+/-- Full operational bound for `reachable`: `reachableFullCost A S v ≤ 8 * n^2 * (m + 1) * |v|`
+when `v ≠ []`. -/
+theorem reachableFullCost_le [DecidableEq Q] [Fintype Sym] (A : NA.Buchi Q Sym)
+    [∀ p a, DecidablePred (A.Tr p a)] (S : Finset Q) {v : List Sym} (hv : v ≠ []) :
+    reachableFullCost A S v ≤
+      8 * (Fintype.card Q) ^ 2 * (numTransitions A + 1) * v.length := by
+  unfold reachableFullCost
+  by_cases hn : Fintype.card Q = 0
+  · have h1 := stepWordFullCost_le A S v
+    have h2 := reachableLoopFullCost_le A hv (stepWord A S v)
+    simp [hn] at h1 h2 ⊢
+    omega
+  · have hn1 : 1 ≤ Fintype.card Q := by omega
+    by_cases hempty : stepWord A S v = ∅
+    · have hloop0 : reachableLoopFullCost A v ∅ = stepWordFullCost A ∅ v := by
+        unfold reachableLoopFullCost
+        simp [stepWord_empty]
+      rw [hempty, hloop0]
+      have h1 := stepWordFullCost_le A S v
+      have h2 := stepWordFullCost_le A ∅ v
+      have hsq : 2 * Fintype.card Q ≤ 8 * (Fintype.card Q) ^ 2 := by
+        calc
+          2 * Fintype.card Q = 2 * Fintype.card Q * 1 := (Nat.mul_one _).symm
+          _ ≤ (8 * Fintype.card Q) * Fintype.card Q := Nat.mul_le_mul (by omega) hn1
+          _ = 8 * (Fintype.card Q) ^ 2 := by ring
+      calc
+        stepWordFullCost A S v + stepWordFullCost A ∅ v
+          ≤ 2 * Fintype.card Q * (numTransitions A + 1) * v.length := by
+            have := Nat.add_le_add h1 h2
+            linarith
+        _ ≤ 8 * (Fintype.card Q) ^ 2 * (numTransitions A + 1) * v.length :=
+          Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ hsq)
+    · have hpos : 1 ≤ (stepWord A S v).card :=
+        Finset.card_pos.mpr (Finset.nonempty_iff_ne_empty.mpr hempty)
+      have h1 := stepWordFullCost_le A S v
+      have h2 := reachableLoopFullCost_le A hv (stepWord A S v)
+      have hsub : Fintype.card Q - (stepWord A S v).card + 1 ≤ Fintype.card Q := by omega
+      have h2' : reachableLoopFullCost A v (stepWord A S v) ≤
+          Fintype.card Q * (4 * Fintype.card Q * (numTransitions A + 1) * v.length) :=
+        h2.trans (Nat.mul_le_mul_right _ hsub)
+      have h1' : stepWordFullCost A S v ≤
+          1 * (4 * Fintype.card Q * (numTransitions A + 1) * v.length) := by
+        have : Fintype.card Q * (numTransitions A + 1) * v.length ≤
+            4 * Fintype.card Q * (numTransitions A + 1) * v.length := by nlinarith
+        omega
+      have hle2n : Fintype.card Q + 1 ≤ 2 * Fintype.card Q := by omega
+      calc
+        stepWordFullCost A S v + reachableLoopFullCost A v (stepWord A S v)
+          ≤ (Fintype.card Q + 1) * (4 * Fintype.card Q * (numTransitions A + 1) * v.length) := by
+            rw [Nat.add_mul]
+            omega
+        _ ≤ (2 * Fintype.card Q) * (4 * Fintype.card Q * (numTransitions A + 1) * v.length) :=
+            Nat.mul_le_mul_right _ hle2n
+        _ = 8 * (Fintype.card Q) ^ 2 * (numTransitions A + 1) * v.length := by ring
+
+/-- Full operational cost of `stepWordFinal A P w`, including `2 * |Q|` filter-scan overhead per
+character (`main.tex:295`). -/
+def stepWordFinalFullCost [Fintype Sym] (A : NA.Buchi Q Sym)
+    [DecidablePred (· ∈ A.accept)] [∀ p a, DecidablePred (A.Tr p a)] :
+    Finset (Q × Bool) → List Sym → ℕ
+  | _, [] => 0
+  | P, a :: w =>
+      P.card * numTransitions A + 2 * Fintype.card Q +
+        stepWordFinalFullCost A (stepCharFinal A P a) w
+
+private theorem stepWordFinalFullCost_le [Fintype Sym] (A : NA.Buchi Q Sym)
+    [DecidablePred (· ∈ A.accept)] [∀ p a, DecidablePred (A.Tr p a)]
+    (P : Finset (Q × Bool)) (w : List Sym) :
+    stepWordFinalFullCost A P w ≤ (2 * Fintype.card Q) * (numTransitions A + 1) * w.length := by
+  induction w generalizing P with
+  | nil => simp [stepWordFinalFullCost]
+  | cons a w ih =>
+    simp only [stepWordFinalFullCost, List.length_cons]
+    have hcard : P.card ≤ 2 * Fintype.card Q := by
+      have := Finset.card_le_univ P
+      simpa [Fintype.card_prod, Fintype.card_bool, Nat.mul_comm] using this
+    have h1 : P.card * numTransitions A ≤ (2 * Fintype.card Q) * numTransitions A :=
+      Nat.mul_le_mul_right _ hcard
+    have h2 := ih (stepCharFinal A P a)
+    have hrhs : (2 * Fintype.card Q) * (numTransitions A + 1) * (w.length + 1) =
+        (2 * Fintype.card Q) * numTransitions A + 2 * Fintype.card Q +
+          (2 * Fintype.card Q) * (numTransitions A + 1) * w.length := by ring
+    omega
+
+/-- Full operational cost of `reachableFinalLoop A v Pv`, charging `stepWordFinalFullCost`, subset
+check `pv' ⊆ Pv`, and set union `Pv ∪ pv'`. -/
+def reachableFinalLoopFullCost [DecidableEq Q] [Fintype Sym] (A : NA.Buchi Q Sym)
+    [DecidablePred (· ∈ A.accept)] [∀ p a, DecidablePred (A.Tr p a)]
+    (v : List Sym) (Pv : Finset (Q × Bool)) : ℕ :=
+  let pv' := stepWordFinal A Pv v
+  if pv' ⊆ Pv then stepWordFinalFullCost A Pv v + pv'.card
+  else
+    stepWordFinalFullCost A Pv v + pv'.card + (Pv.card + pv'.card) +
+      reachableFinalLoopFullCost A v (Pv ∪ pv')
+termination_by Fintype.card (Q × Bool) - Pv.card
+decreasing_by
+  have hnot : ¬ stepWordFinal A Pv v ⊆ Pv := by assumption
+  have hlt := card_lt_card_union_of_not_subset hnot
+  have hle : (Pv ∪ stepWordFinal A Pv v).card ≤ Fintype.card (Q × Bool) := Finset.card_le_univ _
+  omega
+
+/-- Full operational cost of `reachableFinal A P v`. -/
+def reachableFinalFullCost [DecidableEq Q] [Fintype Sym] (A : NA.Buchi Q Sym)
+    [DecidablePred (· ∈ A.accept)] [∀ p a, DecidablePred (A.Tr p a)]
+    (P : Finset (Q × Bool)) (v : List Sym) : ℕ :=
+  stepWordFinalFullCost A P v + reachableFinalLoopFullCost A v (stepWordFinal A P v)
+
+private theorem reachableFinalLoopFullCost_le [DecidableEq Q] [Fintype Sym] (A : NA.Buchi Q Sym)
+    [DecidablePred (· ∈ A.accept)] [∀ p a, DecidablePred (A.Tr p a)]
+    {v : List Sym} (hv : v ≠ []) (Pv : Finset (Q × Bool)) :
+    reachableFinalLoopFullCost A v Pv ≤
+      (2 * Fintype.card Q - Pv.card + 1) *
+        (8 * Fintype.card Q * (numTransitions A + 1) * v.length) := by
+  have hcard2 : Fintype.card (Q × Bool) = 2 * Fintype.card Q := by
+    simp [Fintype.card_prod, Fintype.card_bool, Nat.mul_comm]
+  have hvpos : 1 ≤ v.length := List.length_pos_iff.mpr hv
+  have h6n : 6 * Fintype.card Q ≤ 6 * Fintype.card Q * (numTransitions A + 1) * v.length := by
+    have hmul1 : 1 ≤ (numTransitions A + 1) * v.length := by nlinarith
+    calc
+      6 * Fintype.card Q = (6 * Fintype.card Q) * 1 := (Nat.mul_one _).symm
+      _ ≤ (6 * Fintype.card Q) * ((numTransitions A + 1) * v.length) :=
+        Nat.mul_le_mul_left _ hmul1
+      _ = 6 * Fintype.card Q * (numTransitions A + 1) * v.length := by ring
+  unfold reachableFinalLoopFullCost
+  dsimp only
+  split_ifs with h
+  · have hc := stepWordFinalFullCost_le A Pv v
+    have hpv' : (stepWordFinal A Pv v).card ≤ 2 * Fintype.card Q :=
+      hcard2 ▸ Finset.card_le_univ _
+    have h1 : 1 ≤ 2 * Fintype.card Q - Pv.card + 1 := Nat.succ_pos _
+    have hstep : stepWordFinalFullCost A Pv v + (stepWordFinal A Pv v).card ≤
+        8 * Fintype.card Q * (numTransitions A + 1) * v.length := by
+      calc
+        stepWordFinalFullCost A Pv v + (stepWordFinal A Pv v).card
+          ≤ 2 * Fintype.card Q * (numTransitions A + 1) * v.length + 6 * Fintype.card Q := by omega
+        _ ≤ 2 * Fintype.card Q * (numTransitions A + 1) * v.length +
+              6 * Fintype.card Q * (numTransitions A + 1) * v.length := Nat.add_le_add_left h6n _
+        _ = 8 * Fintype.card Q * (numTransitions A + 1) * v.length := by ring
+    calc
+      stepWordFinalFullCost A Pv v + (stepWordFinal A Pv v).card
+        ≤ 1 * (8 * Fintype.card Q * (numTransitions A + 1) * v.length) := by simpa using hstep
+      _ ≤ (2 * Fintype.card Q - Pv.card + 1) *
+            (8 * Fintype.card Q * (numTransitions A + 1) * v.length) :=
+        Nat.mul_le_mul_right _ h1
+  · have hlt := card_lt_card_union_of_not_subset h
+    have hle : (Pv ∪ stepWordFinal A Pv v).card ≤ 2 * Fintype.card Q :=
+      hcard2 ▸ Finset.card_le_univ _
+    have ih := reachableFinalLoopFullCost_le A hv (Pv ∪ stepWordFinal A Pv v)
+    have hc := stepWordFinalFullCost_le A Pv v
+    have hPv : Pv.card ≤ 2 * Fintype.card Q := hcard2 ▸ Finset.card_le_univ _
+    have hpv' : (stepWordFinal A Pv v).card ≤ 2 * Fintype.card Q :=
+      hcard2 ▸ Finset.card_le_univ _
+    have hdec : 2 * Fintype.card Q - (Pv ∪ stepWordFinal A Pv v).card + 1 ≤
+        2 * Fintype.card Q - Pv.card := by omega
+    have hih2 : reachableFinalLoopFullCost A v (Pv ∪ stepWordFinal A Pv v) ≤
+        (2 * Fintype.card Q - Pv.card) *
+          (8 * Fintype.card Q * (numTransitions A + 1) * v.length) :=
+      ih.trans (Nat.mul_le_mul_right _ hdec)
+    have hstep : stepWordFinalFullCost A Pv v + (stepWordFinal A Pv v).card +
+          (Pv.card + (stepWordFinal A Pv v).card) ≤
+        8 * Fintype.card Q * (numTransitions A + 1) * v.length := by
+      calc
+        stepWordFinalFullCost A Pv v + (stepWordFinal A Pv v).card +
+            (Pv.card + (stepWordFinal A Pv v).card)
+          ≤ 2 * Fintype.card Q * (numTransitions A + 1) * v.length + 6 * Fintype.card Q := by omega
+        _ ≤ 2 * Fintype.card Q * (numTransitions A + 1) * v.length +
+              6 * Fintype.card Q * (numTransitions A + 1) * v.length := Nat.add_le_add_left h6n _
+        _ = 8 * Fintype.card Q * (numTransitions A + 1) * v.length := by ring
+    rw [Nat.add_mul, Nat.one_mul]
+    omega
+termination_by Fintype.card (Q × Bool) - Pv.card
+decreasing_by
+  omega
+
+/-- Full operational bound for `reachableFinal`:
+`reachableFinalFullCost A P v ≤ 24 * n^2 * (m + 1) * |v|` when `v ≠ []`. -/
+theorem reachableFinalFullCost_le [DecidableEq Q] [Fintype Sym] (A : NA.Buchi Q Sym)
+    [DecidablePred (· ∈ A.accept)] [∀ p a, DecidablePred (A.Tr p a)]
+    (P : Finset (Q × Bool)) {v : List Sym} (hv : v ≠ []) :
+    reachableFinalFullCost A P v ≤
+      24 * (Fintype.card Q) ^ 2 * (numTransitions A + 1) * v.length := by
+  unfold reachableFinalFullCost
+  by_cases hn : Fintype.card Q = 0
+  · have h1 := stepWordFinalFullCost_le A P v
+    have h2 := reachableFinalLoopFullCost_le A hv (stepWordFinal A P v)
+    simp [hn] at h1 h2 ⊢
+    omega
+  · have hn1 : 1 ≤ Fintype.card Q := by omega
+    by_cases hempty : stepWordFinal A P v = ∅
+    · have hloop0 : reachableFinalLoopFullCost A v ∅ = stepWordFinalFullCost A ∅ v := by
+        unfold reachableFinalLoopFullCost
+        simp [stepWordFinal_empty]
+      rw [hempty, hloop0]
+      have h1 := stepWordFinalFullCost_le A P v
+      have h2 := stepWordFinalFullCost_le A ∅ v
+      have hsq : 4 * Fintype.card Q ≤ 24 * (Fintype.card Q) ^ 2 := by
+        calc
+          4 * Fintype.card Q = 4 * Fintype.card Q * 1 := (Nat.mul_one _).symm
+          _ ≤ (24 * Fintype.card Q) * Fintype.card Q := Nat.mul_le_mul (by omega) hn1
+          _ = 24 * (Fintype.card Q) ^ 2 := by ring
+      calc
+        stepWordFinalFullCost A P v + stepWordFinalFullCost A ∅ v
+          ≤ 4 * Fintype.card Q * (numTransitions A + 1) * v.length := by
+            have := Nat.add_le_add h1 h2
+            linarith
+        _ ≤ 24 * (Fintype.card Q) ^ 2 * (numTransitions A + 1) * v.length :=
+          Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ hsq)
+    · have hpos : 1 ≤ (stepWordFinal A P v).card :=
+        Finset.card_pos.mpr (Finset.nonempty_iff_ne_empty.mpr hempty)
+      have h1 := stepWordFinalFullCost_le A P v
+      have h2 := reachableFinalLoopFullCost_le A hv (stepWordFinal A P v)
+      have hsub : 2 * Fintype.card Q - (stepWordFinal A P v).card + 1 ≤ 2 * Fintype.card Q := by
+        omega
+      have h2' : reachableFinalLoopFullCost A v (stepWordFinal A P v) ≤
+          (2 * Fintype.card Q) * (8 * Fintype.card Q * (numTransitions A + 1) * v.length) :=
+        h2.trans (Nat.mul_le_mul_right _ hsub)
+      have h1' : stepWordFinalFullCost A P v ≤
+          1 * (8 * Fintype.card Q * (numTransitions A + 1) * v.length) := by
+        have : (2 * Fintype.card Q) * (numTransitions A + 1) * v.length ≤
+            8 * Fintype.card Q * (numTransitions A + 1) * v.length := by nlinarith
+        omega
+      have hle3n : 2 * Fintype.card Q + 1 ≤ 3 * Fintype.card Q := by omega
+      calc
+        stepWordFinalFullCost A P v + reachableFinalLoopFullCost A v (stepWordFinal A P v)
+          ≤ (2 * Fintype.card Q + 1) *
+              (8 * Fintype.card Q * (numTransitions A + 1) * v.length) := by
+            rw [Nat.add_mul]
+            omega
+        _ ≤ (3 * Fintype.card Q) * (8 * Fintype.card Q * (numTransitions A + 1) * v.length) :=
+            Nat.mul_le_mul_right _ hle3n
+        _ = 24 * (Fintype.card Q) ^ 2 * (numTransitions A + 1) * v.length := by ring
+
+/-- Full operational cost of Algorithm 1 `nbaMQ A u v`, accounting for initial filter scan,
+transition inspections, `stepChar`/`stepCharFinal` filter scans, subset checks `⊆`, set unions
+`∪`, and outer-loop membership tests (`main.tex:268-295`). -/
+def nbaMQFullCost [DecidableEq Q] [Fintype Sym] (A : NA.Buchi Q Sym)
+    [DecidablePred (· ∈ A.start)] [DecidablePred (· ∈ A.accept)]
+    [∀ p a, DecidablePred (A.Tr p a)] (u v : List Sym) : ℕ :=
+  let init := Finset.univ.filter (· ∈ A.start)
+  let Su := stepWord A init u
+  let R := reachable A Su v
+  let Suv := Su ∪ R
+  Fintype.card Q + stepWordFullCost A init u + reachableFullCost A Su v +
+    (Su.card + R.card) +
+    ∑ s ∈ Suv, (reachableFinalFullCost A {(s, false)} v + 2 * Fintype.card Q)
+
+/-- **Full operational runtime bound for Algorithm 1 (`main.tex:295`)**: letting `n = |Q|`,
+`m = numTransitions A`, and `l = (dollarWord u v).length = |u| + 1 + |v|`, the full operational
+cost (including set unions, subset checks, filters, and membership tests) satisfies
+`nbaMQFullCost A u v ≤ 32 * n^3 * (m + 1) * l`. -/
+theorem nbaMQFullCost_le [DecidableEq Q] [Fintype Sym] (A : NA.Buchi Q Sym)
+    [DecidablePred (· ∈ A.start)] [DecidablePred (· ∈ A.accept)]
+    [∀ p a, DecidablePred (A.Tr p a)] (u v : List Sym) :
+    nbaMQFullCost A u v ≤
+      32 * (Fintype.card Q) ^ 3 * (numTransitions A + 1) * (dollarWord u v).length := by
+  set n := Fintype.card Q
+  set m := numTransitions A
+  set l := (dollarWord u v).length
+  have hl_eq : l = u.length + 1 + v.length := by
+    simp [l, dollarWord_eq_append_cons]
+    omega
+  unfold nbaMQFullCost
+  dsimp only
+  set init := Finset.univ.filter (· ∈ A.start)
+  set Su := stepWord A init u
+  set R := reachable A Su v
+  set Suv := Su ∪ R
+  have hSu : Su.card ≤ n := Finset.card_le_univ Su
+  have hR : R.card ≤ n := Finset.card_le_univ R
+  have hSuv : Suv.card ≤ n := Finset.card_le_univ Suv
+  have h1 : stepWordFullCost A init u ≤ n * (m + 1) * u.length := stepWordFullCost_le A init u
+  by_cases hn : n = 0
+  · have hQ0 : IsEmpty Q := Fintype.card_eq_zero_iff.mp hn
+    have hSu0 : Su = ∅ := Finset.eq_empty_of_isEmpty Su
+    have hR0 : R = ∅ := Finset.eq_empty_of_isEmpty R
+    have hSuv0 : Suv = ∅ := Finset.eq_empty_of_isEmpty Suv
+    have hstep1 : stepWordFullCost A init u = 0 := by
+      have : n * (m + 1) * u.length = 0 := by simp [hn]
+      omega
+    have hr0 : reachableFullCost A Su v = 0 := by
+      unfold reachableFullCost
+      have hs0 := stepWordFullCost_le A Su v
+      have hloop : reachableLoopFullCost A v (stepWord A Su v) = 0 := by
+        have hstep0 : stepWord A Su v = ∅ := Finset.eq_empty_of_isEmpty _
+        rw [hstep0]
+        simp only [reachableLoopFullCost, stepWord_empty, Finset.card_empty,
+          le_of_subsingleton, ↓reduceIte]
+        have hs0' := stepWordFullCost_le A ∅ v
+        have hmul0 : Fintype.card Q * (numTransitions A + 1) * v.length = 0 := by
+          change n * (m + 1) * v.length = 0
+          simp [hn]
+        omega
+      have hmul0 : Fintype.card Q * (numTransitions A + 1) * v.length = 0 := by
+        change n * (m + 1) * v.length = 0
+        simp [hn]
+      omega
+    have hr0' : reachableFullCost A ∅ v = 0 := hSu0 ▸ hr0
+    simp [hstep1, hr0', hSu0, hR0, hSuv0]
+  · have hn1 : 1 ≤ n := by omega
+    have hn2 : n ≤ n ^ 2 := by nlinarith
+    have hn3 : n ^ 2 ≤ n ^ 3 := by nlinarith
+    have hn1_3 : n ≤ n ^ 3 := le_trans hn2 hn3
+    have h1' : stepWordFullCost A init u ≤ 32 * n ^ 3 * (m + 1) * u.length := by
+      calc
+        stepWordFullCost A init u ≤ n * (m + 1) * u.length := h1
+        _ ≤ 32 * n ^ 3 * (m + 1) * u.length := by nlinarith
+    by_cases hv : v = []
+    · subst hv
+      have hreach0 : reachableFullCost A Su [] = Su.card := by
+        unfold reachableFullCost reachableLoopFullCost
+        simp [stepWord, stepWordFullCost]
+      have hrfinal0 : ∀ s : Q, reachableFinalFullCost A {(s, false)} [] = 1 := by
+        intro s
+        unfold reachableFinalFullCost reachableFinalLoopFullCost
+        simp [stepWordFinal, stepWordFinalFullCost]
+      have hsum : ∑ s ∈ Suv, (reachableFinalFullCost A {(s, false)} [] + 2 * n) ≤
+          n * (1 + 2 * n) := by
+        calc
+          ∑ s ∈ Suv, (reachableFinalFullCost A {(s, false)} [] + 2 * n)
+            = ∑ _s ∈ Suv, (1 + 2 * n) := Finset.sum_congr rfl fun s _ => by rw [hrfinal0 s]
+          _ = Suv.card * (1 + 2 * n) := by simp
+          _ ≤ n * (1 + 2 * n) := Nat.mul_le_mul_right _ hSuv
+      have hconst : n + Su.card + (Su.card + R.card) + n * (1 + 2 * n) ≤
+          32 * n ^ 3 * (m + 1) * 1 := by
+        have : n + Su.card + (Su.card + R.card) + n * (1 + 2 * n) ≤ 5 * n + 2 * n ^ 2 := by
+          nlinarith
+        nlinarith
+      calc
+        n + stepWordFullCost A init u + reachableFullCost A Su [] + (Su.card + R.card) +
+            ∑ s ∈ Suv, (reachableFinalFullCost A {(s, false)} [] + 2 * n)
+          ≤ 32 * n ^ 3 * (m + 1) * u.length + 32 * n ^ 3 * (m + 1) * 1 := by
+            rw [hreach0]
+            omega
+        _ = 32 * n ^ 3 * (m + 1) * (u.length + 1) := by ring
+        _ = 32 * n ^ 3 * (m + 1) * l := by rw [hl_eq, List.length_nil, Nat.add_zero]
+    · have h2 : reachableFullCost A Su v ≤ 8 * n ^ 2 * (m + 1) * v.length :=
+        reachableFullCost_le A Su hv
+      have h2' : reachableFullCost A Su v ≤ 8 * n ^ 3 * (m + 1) * v.length := by
+        calc
+          reachableFullCost A Su v ≤ 8 * n ^ 2 * (m + 1) * v.length := h2
+          _ ≤ 8 * n ^ 3 * (m + 1) * v.length := by nlinarith
+      have h3 : ∑ s ∈ Suv, (reachableFinalFullCost A {(s, false)} v + 2 * n) ≤
+          n * (24 * n ^ 2 * (m + 1) * v.length + 2 * n) := by
+        calc
+          ∑ s ∈ Suv, (reachableFinalFullCost A {(s, false)} v + 2 * n)
+            ≤ ∑ _s ∈ Suv, (24 * n ^ 2 * (m + 1) * v.length + 2 * n) :=
+              Finset.sum_le_sum fun s _ =>
+                Nat.add_le_add_right (reachableFinalFullCost_le A {(s, false)} hv) _
+          _ = Suv.card * (24 * n ^ 2 * (m + 1) * v.length + 2 * n) := by simp
+          _ ≤ n * (24 * n ^ 2 * (m + 1) * v.length + 2 * n) := Nat.mul_le_mul_right _ hSuv
+      have hconst : n + Su.card + R.card + 2 * n ^ 2 ≤ 32 * n ^ 3 * (m + 1) * 1 := by
+        have : n + Su.card + R.card + 2 * n ^ 2 ≤ 3 * n + 2 * n ^ 2 := by omega
+        nlinarith
+      calc
+        n + stepWordFullCost A init u + reachableFullCost A Su v + (Su.card + R.card) +
+            ∑ s ∈ Suv, (reachableFinalFullCost A {(s, false)} v + 2 * n)
+          ≤ 32 * n ^ 3 * (m + 1) * u.length + 8 * n ^ 3 * (m + 1) * v.length +
+              (24 * n ^ 3 * (m + 1) * v.length + 2 * n ^ 2) + (n + Su.card + R.card) := by
+            have h3' : n * (24 * n ^ 2 * (m + 1) * v.length + 2 * n) =
+                24 * n ^ 3 * (m + 1) * v.length + 2 * n ^ 2 := by ring
+            omega
+        _ ≤ 32 * n ^ 3 * (m + 1) * u.length + 32 * n ^ 3 * (m + 1) * v.length +
+              32 * n ^ 3 * (m + 1) * 1 := by
+            have : (8 * n ^ 3 * (m + 1) * v.length + 24 * n ^ 3 * (m + 1) * v.length) =
+                32 * n ^ 3 * (m + 1) * v.length := by ring
+            omega
+        _ = 32 * n ^ 3 * (m + 1) * (u.length + 1 + v.length) := by ring
+        _ = 32 * n ^ 3 * (m + 1) * l := by rw [hl_eq]
+
+/-- **Exact `O(n^3 m l)` full operational bound when `1 ≤ numTransitions A` (`main.tex:295`)**:
+`nbaMQFullCost A u v ≤ 64 * n^3 * m * l`. -/
+theorem nbaMQFullCost_le_of_pos_transitions [DecidableEq Q] [Fintype Sym] (A : NA.Buchi Q Sym)
+    [DecidablePred (· ∈ A.start)] [DecidablePred (· ∈ A.accept)]
+    [∀ p a, DecidablePred (A.Tr p a)] (hm : 1 ≤ numTransitions A) (u v : List Sym) :
+    nbaMQFullCost A u v ≤
+      64 * (Fintype.card Q) ^ 3 * numTransitions A * (dollarWord u v).length := by
+  have h := nbaMQFullCost_le A u v
+  have hm2 : numTransitions A + 1 ≤ 2 * numTransitions A := by omega
+  calc
+    nbaMQFullCost A u v
+      ≤ 32 * (Fintype.card Q) ^ 3 * (numTransitions A + 1) * (dollarWord u v).length := h
+    _ ≤ 32 * (Fintype.card Q) ^ 3 * (2 * numTransitions A) * (dollarWord u v).length := by
+        gcongr
+    _ = 64 * (Fintype.card Q) ^ 3 * numTransitions A * (dollarWord u v).length := by ring
+
 end NBAMQAlgorithm
 
 /-! ### Concrete Non-Degenerate Witness: Nondeterministic NBA for `(a + b)^* b^ω` -/
@@ -980,5 +1481,14 @@ theorem nondetNBAWitness_algorithm1_demo :
   exact ⟨hmq_acc, hacc, hmq_rej, hrej, by decide⟩
 
 end NBAWitness
+
+attribute [nolint defsWithUnderscore]
+  nbaTransitions numTransitions stepChar stepWord reachableLoop reachable
+  stepCharFinal stepWordFinal reachableFinalLoop reachableFinal nbaMQ
+  stepWordCost reachableLoopCost reachableCost
+  stepWordFinalCost reachableFinalLoopCost reachableFinalCost nbaMQCost
+  stepWordFullCost reachableLoopFullCost reachableFullCost
+  stepWordFinalFullCost reachableFinalLoopFullCost reachableFinalFullCost nbaMQFullCost
+  nondetNBAWitness instDecidableStartWitness instDecidableAcceptWitness instDecidableTrWitness
 
 end Papers.arxiv_2301_04077

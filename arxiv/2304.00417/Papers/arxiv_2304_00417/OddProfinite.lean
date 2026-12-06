@@ -29,8 +29,8 @@ groups of the form
 $$
 \mathbf{P}_{p > 2} (\Delta_p^{n_p} \times F_p),
 $$
-where $n_p \in \mathbb{N}$ and each $F_p$ is a finite discrete Abelian $p$-group (`\ref{2}` and
-`\ref{14.1}` of Gennadiy Feldman, `arXiv:2304.00417v1`), under standard Lean axioms:
+where $n_p \in \mathbb{N}$ and each $F_p$ is a finite discrete Abelian $p$-group (Eq. (2) and
+Eq. (4) of Gennadiy Feldman, `arXiv:2304.00417v1`), under standard Lean axioms:
 
 1. **Model and predicate**: `OddPrime`, `OddProfiniteModel`, `IsOddPadicProduct`, and basic
    invariance properties (`isOddPadicProduct_of_equiv`, `isOddPadicProduct_of_subsingleton`).
@@ -54,15 +54,14 @@ where $n_p \in \mathbb{N}$ and each $F_p$ is a finite discrete Abelian $p$-group
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2304.00417v1`), Section 2 (`\ref{2}`,
-  `\ref{14.1}`).
+* `main.tex` (`arXiv:2304.00417v1`), Section 2 (Eq. (2), Eq. (4)).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -78,16 +77,15 @@ section OddPadicModel
 /-- The subtype of odd prime numbers $p \in \mathcal{P}$ with $p > 2$. -/
 abbrev OddPrime : Type := {p : ℕ // p.Prime ∧ 2 < p}
 
-instance instFactPrimeOddPrime (p : OddPrime) : Fact p.1.Prime := ⟨p.2.1⟩
-
 /-- Canonical compact totally disconnected odd-$p$-adic product group
-$\mathbf{P}_{p > 2} (\Delta_p^{n_p} \times F_p)$ (`\ref{2}`), where $F_p = \prod_{i=1}^{m_p}
+$\mathbf{P}_{p > 2} (\Delta_p^{n_p} \times F_p)$ (Eq. (2)), where $F_p = \prod_{i=1}^{m_p}
 \mathbb{Z}/p^{e_{p, i}}\mathbb{Z}$ is a finite discrete Abelian $p$-group. -/
-abbrev OddProfiniteModel (n m : OddPrime → ℕ) (e : ∀ p : OddPrime, Fin (m p) → ℕ) : Type :=
-  ∀ p : OddPrime, (Fin (n p) → ℤ_[p.1]) × (∀ i : Fin (m p), ZMod (p.1 ^ e p i))
+abbrev OddProfiniteModel (n m : OddPrime → ℕ)
+    (e : ∀ p : OddPrime, Fin (m p) → ℕ) : Type :=
+  ∀ p : OddPrime, (Fin (n p) → @PadicInt p.1 ⟨p.2.1⟩) × (∀ i : Fin (m p), ZMod (p.1 ^ e p i))
 
 /-- Property that a topological Abelian group $X$ is topologically isomorphic to a group of the
-form $\mathbf{P}_{p > 2} (\Delta_p^{n_p} \times F_p)$ (`\ref{2}`), where $n_p \in \mathbb{N}$ and
+form $\mathbf{P}_{p > 2} (\Delta_p^{n_p} \times F_p)$ (Eq. (2)), where $n_p \in \mathbb{N}$ and
 each $F_p$ is a finite discrete Abelian $p$-group. -/
 def IsOddPadicProduct (X : Type*) [AddCommGroup X] [TopologicalSpace X] : Prop :=
   ∃ (n m : OddPrime → ℕ) (e : ∀ p : OddPrime, Fin (m p) → ℕ),
@@ -670,19 +668,23 @@ private def dualGroupOddProfiniteModelEquiv (n m : OddPrime → ℕ)
       ⨁ p : OddPrime,
         (Fin (n p) → Rat.PruferGroup p.1) × (∀ i : Fin (m p), ZMod (p.1 ^ e p i)) := by
   let K : OddPrime → Type :=
-    fun p ↦ (Fin (n p) → ℤ_[p.1]) × (∀ i : Fin (m p), ZMod (p.1 ^ e p i))
-  have _ : ∀ p : OddPrime, IsTopologicalAddGroup (K p) := fun _ ↦ inferInstance
+    fun p ↦ (Fin (n p) → @PadicInt p.1 ⟨p.2.1⟩) × (∀ i : Fin (m p), ZMod (p.1 ^ e p i))
+  have _ : ∀ p : OddPrime, IsTopologicalAddGroup (K p) := fun p ↦ by
+    let _ : Fact p.1.Prime := ⟨p.2.1⟩
+    exact inferInstance
   let zmodFamEquiv : ∀ p : OddPrime,
       DualGroup (∀ i : Fin (m p), ZMod (p.1 ^ e p i)) ≃+
-        (∀ i : Fin (m p), ZMod (p.1 ^ e p i)) := fun p ↦
-    (dualGroupPiEquivDirectSum (fun i : Fin (m p) ↦ ZMod (p.1 ^ e p i))).trans
+        (∀ i : Fin (m p), ZMod (p.1 ^ e p i)) := fun p ↦ by
+    let _ : NeZero p.1 := ⟨p.2.1.ne_zero⟩
+    exact (dualGroupPiEquivDirectSum (fun i : Fin (m p) ↦ ZMod (p.1 ^ e p i))).trans
       ((DFinsupp.mapRange.addEquiv fun i ↦ dualGroupZModEquiv (p.1 ^ e p i)).trans
         { toEquiv := DFinsupp.equivFunOnFintype
           map_add' := fun _ _ ↦ rfl })
   let coordEquiv : ∀ p : OddPrime,
       DualGroup (K p) ≃+
-        (Fin (n p) → Rat.PruferGroup p.1) × (∀ i : Fin (m p), ZMod (p.1 ^ e p i)) := fun p ↦
-    (dualGroupProdEquiv _ _).trans
+        (Fin (n p) → Rat.PruferGroup p.1) × (∀ i : Fin (m p), ZMod (p.1 ^ e p i)) := fun p ↦ by
+    let _ : Fact p.1.Prime := ⟨p.2.1⟩
+    exact (dualGroupProdEquiv _ _).trans
       (AddEquiv.prodCongr
         ((dualGroupPiFinEquiv ℤ_[p.1]).trans
           (AddEquiv.piCongrRight fun _ ↦ padicIntPontryaginEquiv p.1))
@@ -1059,6 +1061,7 @@ private lemma isOddPadicProduct_of_dual_conditions {X : Type*} [AddCommGroup X]
     obtain ⟨mp, ep, ⟨eQ_fin⟩⟩ := finitePGroupEquivPiZMod p.2.1 Q hpQ
     exact ⟨np, mp, ep, ⟨ePQ.symm.trans (AddEquiv.prodCongr eD_fin eQ_fin)⟩⟩
   choose n m e he using hp_piece
+  let _ (p : OddPrime) : NeZero p.1 := ⟨p.2.1.ne_zero⟩
   let e_sum : Y ≃+ DualGroup (OddProfiniteModel n m e) :=
     e_odd_hom.trans
       ((DFinsupp.mapRange.addEquiv fun p ↦ Classical.choice (he p)).trans
@@ -1186,6 +1189,7 @@ theorem isOddPadicProduct_iff_pontryaginDual (X : Type*) [AddCommGroup X] [Topol
               (AddSubgroup.mem_bot.mpr hq_kill) (AddSubgroup.mem_bot.mpr hk) hcop)
           exact (hkill y₁ hy₁).trans (hkill y₂ hy₂).symm
       have _ := finite_pSocle_pruferGroup q.1 q.2.1
+      let _ : NeZero q.1 := ⟨q.2.1.ne_zero⟩
       exact Finite.of_injective proj hinj
   · rintro ⟨htors, hsoc⟩
     exact isOddPadicProduct_of_dual_conditions htors hsoc
@@ -1200,8 +1204,9 @@ theorem isOddPadicProduct_iff_exists_finite_pGroup (X : Type*) [AddCommGroup X]
         (_ : ∀ p, AddCommGroup (F p)) (_ : ∀ p, TopologicalSpace (F p))
         (_ : ∀ p, DiscreteTopology (F p)) (_ : ∀ p, Finite (F p))
         (_ : ∀ p, IsPGroup p.1 (Multiplicative (F p))),
-        Nonempty (X ≃ₜ+ ∀ p : OddPrime, (Fin (n p) → ℤ_[p.1]) × F p) := by
+        Nonempty (X ≃ₜ+ ∀ p : OddPrime, (Fin (n p) → @PadicInt p.1 ⟨p.2.1⟩) × F p) := by
   classical
+  let _ (p : OddPrime) : NeZero p.1 := ⟨p.2.1.ne_zero⟩
   constructor
   · rintro ⟨n, m, e, ⟨eX⟩⟩
     refine ⟨n, fun p ↦ ∀ i : Fin (m p), ZMod (p.1 ^ e p i),
@@ -1224,7 +1229,9 @@ theorem isOddPadicProduct_iff_exists_finite_pGroup (X : Type*) [AddCommGroup X]
         obtain ⟨k, hk⟩ := hpF p (Multiplicative.ofAdd x)
         exact ⟨k, by simpa [toAdd_pow] using congrArg Multiplicative.toAdd hk⟩
     choose m e he using hp_piece
-    let eModel : (∀ p : OddPrime, (Fin (n p) → ℤ_[p.1]) × F p) ≃ₜ+ OddProfiniteModel n m e :=
+    let eModel :
+        (∀ p : OddPrime, (Fin (n p) → @PadicInt p.1 ⟨p.2.1⟩) × F p) ≃ₜ+
+          OddProfiniteModel n m e :=
       { toAddEquiv := AddEquiv.piCongrRight fun p ↦
           AddEquiv.prodCongr (AddEquiv.refl _) (Classical.choice (he p))
         continuous_toFun := continuous_pi fun p ↦

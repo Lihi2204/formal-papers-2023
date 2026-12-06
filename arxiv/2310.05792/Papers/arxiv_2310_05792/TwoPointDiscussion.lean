@@ -15,6 +15,7 @@ public import Papers.arxiv_2310_05792.AuxiliaryLemmas
 public import Mathlib.Probability.Moments.Variance
 
 import Papers.arxiv_2310_05792.ModelAndExamples
+import Papers.arxiv_2310_05792.ProbTVBounds
 import PaperLib.Probability.Coupling.DoeblinMinorization
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import TauCeti.Probability.Distributions.Uniform.Sphere.Moments

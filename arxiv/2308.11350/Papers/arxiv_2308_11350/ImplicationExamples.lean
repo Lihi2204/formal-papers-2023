@@ -77,14 +77,18 @@ inductive Fig3Poset : Type
   | zero | a | b | c | d | e | one
   deriving DecidableEq
 
+attribute [nolint defsWithUnderscore] instDecidableEqFig3Poset
+
 namespace Fig3Poset
 
 /-- Finite enumeration of `Fig3Poset`. -/
+@[nolint defsWithUnderscore]
 instance instFintype : Fintype Fig3Poset where
   elems := {.zero, .a, .b, .c, .d, .e, .one}
   complete x := by cases x <;> decide
 
 /-- Boolean decision procedure for the partial order on `Fig3Poset`. -/
+@[nolint defsWithUnderscore]
 def leBool : Fig3Poset → Fig3Poset → Bool
   | .zero, _ => true
   | _, .one => true
@@ -96,6 +100,7 @@ def leBool : Fig3Poset → Fig3Poset → Bool
   | _, _ => false
 
 /-- Partial order structure on `Fig3Poset`. -/
+@[nolint defsWithUnderscore]
 instance instPartialOrder : PartialOrder Fig3Poset where
   le x y := leBool x y = true
   le_refl x := by cases x <;> decide
@@ -105,10 +110,12 @@ instance instPartialOrder : PartialOrder Fig3Poset where
     cases x <;> cases y <;> simp_all [leBool]
 
 /-- Decidable order relation on `Fig3Poset`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableLE : DecidableRel ((· ≤ ·) : Fig3Poset → Fig3Poset → Prop) :=
   fun x y ↦ inferInstanceAs (Decidable (leBool x y = true))
 
 /-- Bounded poset structure on `Fig3Poset` with bottom `zero` and top `one`. -/
+@[nolint defsWithUnderscore]
 instance instBoundedOrder : BoundedOrder Fig3Poset where
   top := .one
   le_top x := by cases x <;> decide
@@ -272,14 +279,18 @@ inductive Fig4Poset : Type
   | zero | a | b | c | d | e | one
   deriving DecidableEq
 
+attribute [nolint defsWithUnderscore] instDecidableEqFig4Poset
+
 namespace Fig4Poset
 
 /-- Finite enumeration of `Fig4Poset`. -/
+@[nolint defsWithUnderscore]
 instance instFintype : Fintype Fig4Poset where
   elems := {.zero, .a, .b, .c, .d, .e, .one}
   complete x := by cases x <;> decide
 
 /-- Boolean decision procedure for the partial order on `Fig4Poset`. -/
+@[nolint defsWithUnderscore]
 def leBool : Fig4Poset → Fig4Poset → Bool
   | .zero, _ => true
   | _, .one => true
@@ -291,6 +302,7 @@ def leBool : Fig4Poset → Fig4Poset → Bool
   | _, _ => false
 
 /-- Partial order structure on `Fig4Poset`. -/
+@[nolint defsWithUnderscore]
 instance instPartialOrder : PartialOrder Fig4Poset where
   le x y := leBool x y = true
   le_refl x := by cases x <;> decide
@@ -300,10 +312,12 @@ instance instPartialOrder : PartialOrder Fig4Poset where
     cases x <;> cases y <;> simp_all [leBool]
 
 /-- Decidable order relation on `Fig4Poset`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableLE : DecidableRel ((· ≤ ·) : Fig4Poset → Fig4Poset → Prop) :=
   fun x y ↦ inferInstanceAs (Decidable (leBool x y = true))
 
 /-- Bounded poset structure on `Fig4Poset` with bottom `zero` and top `one`. -/
+@[nolint defsWithUnderscore]
 instance instBoundedOrder : BoundedOrder Fig4Poset where
   top := .one
   le_top x := by cases x <;> decide
@@ -348,6 +362,7 @@ private lemma elemConj_eq_of_forall {x y : Fig4Poset} {S : Set Fig4Poset}
 
 /-- Single-element value `impVal x y` such that $x \to y = \{\mathrm{impVal}(x, y)\}$ in
 `Fig4Poset`. -/
+@[nolint defsWithUnderscore]
 def impVal : Fig4Poset → Fig4Poset → Fig4Poset
   | .zero, _ => .one
   | .a, .zero => .b
@@ -397,10 +412,12 @@ theorem conj_table (x y : Fig4Poset) :
 
 /-- The subset $D := \{\{d\}, \{e\}, \{1\}\} \subseteq 2^P \setminus \{\emptyset\}$ of
 `Fig4Poset`. -/
+@[nolint defsWithUnderscore]
 def deductiveSet : Set (NonemptySubset Fig4Poset) :=
   {singletonNE .d, singletonNE .e, singletonNE .one}
 
 /-- Boolean membership test for `{d, e, 1}` in `Fig4Poset`. -/
+@[nolint defsWithUnderscore]
 def isDeductiveElem : Fig4Poset → Bool
   | .d | .e | .one => true
   | _ => false
@@ -412,12 +429,14 @@ lemma singletonNE_mem_deductiveSet_iff (x : Fig4Poset) :
 
 /-- Auxiliary relation $A := \{(c, a), (c, e)\} \cup \{d, e, 1\}^2 \cup \{(x, y) \mid x \le y\}$
 characterizing $x \to y \in D$ in `Fig4Poset`. -/
+@[nolint defsWithUnderscore]
 def relA (x y : Fig4Poset) : Prop :=
   (x = .c ∧ y = .a) ∨ (x = .c ∧ y = .e) ∨
     (isDeductiveElem x = true ∧ isDeductiveElem y = true) ∨ x ≤ y
 
 /-- Auxiliary equivalence relation $B := \{a, c\}^2 \cup \{d, e, 1\}^2 \cup \{(x, x) \mid x \in P\}$
 characterizing $x \to y, y \to x \in D$ in `Fig4Poset`. -/
+@[nolint defsWithUnderscore]
 def relB (x y : Fig4Poset) : Prop :=
   ((x = .a ∨ x = .c) ∧ (y = .a ∨ y = .c)) ∨
     (isDeductiveElem x = true ∧ isDeductiveElem y = true) ∨ x = y
@@ -477,6 +496,7 @@ theorem inducedRel_deductiveSet_singletonNE_iff (x y : Fig4Poset) :
 
 /-- Canonical class representative on `Set Fig4Poset` merging `{{d}, {e}, {1}, {a, b}}` and
 `{{a}, {c}}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def fig4Rep (S : Set Fig4Poset) : Set Fig4Poset := by
   classical
   exact if S = {.d} ∨ S = {.e} ∨ S = {.one} ∨ S = {.a, .b} then {.one}
@@ -485,16 +505,19 @@ noncomputable def fig4Rep (S : Set Fig4Poset) : Set Fig4Poset := by
 
 /-- Nontrivial equivalence relation on `NonemptySubset Fig4Poset` merging `{{d}, {e}, {1}, {a, b}}`
 and `{{a}, {c}}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def fig4Setoid : Setoid (NonemptySubset Fig4Poset) :=
   Setoid.ker (fun X ↦ fig4Rep X.1)
 
 /-- Variant class representative on `Set Fig4Poset` that additionally merges `{{0, a}, {0, c}}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def fig4RepAlt (S : Set Fig4Poset) : Set Fig4Poset := by
   classical
   exact if S = {.zero, .a} ∨ S = {.zero, .c} then {.zero, .a} else fig4Rep S
 
 /-- Second nontrivial equivalence relation on `NonemptySubset Fig4Poset` sharing the same kernel as
 `fig4Setoid` while differing off $P^2$. -/
+@[nolint defsWithUnderscore]
 noncomputable def fig4SetoidAlt : Setoid (NonemptySubset Fig4Poset) :=
   Setoid.ker (fun X ↦ fig4RepAlt X.1)
 

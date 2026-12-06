@@ -11,14 +11,17 @@ module
    authors is implied. See README.md.
 -/
 
+public import CslibFrontier.Computability.Complexity.Classes.SharpP.Metric
 public import CslibFrontier.Computability.Complexity.Problems.Graph
 public import CslibFrontier.Computability.Complexity.Problems.Permanent.Valiant
-public import Papers.arxiv_2304_02524.TwoSAT
+public import Papers.arxiv_2304_02524.PerfMatchZWPoly
+public import Papers.arxiv_2304_02524.PerfMatchZWRed
 
 import CslibFrontier.Computability.Complexity.AcceptCount
 import CslibFrontier.Computability.Complexity.FineGrained.CountingEncodings
 import CslibFrontier.Computability.Complexity.Problems.Graph.CountingCNF
 import CslibFrontier.Computability.Complexity.Problems.SAT.PolyTime
+import CslibFrontier.Computability.Complexity.Problems.SharpThreeSAT
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.List
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Membership
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat
@@ -34,17 +37,15 @@ import Mathlib.Data.Int.ModEq
 /-!
 # Appendix C: `#PERFECT-MATCHINGS`, `#XSAT`, and the ZW-Calculus
 
-This module formalizes Appendix C (, `qpl_paper.tex:712–811`) of Laakkonen,
+This module completes Appendix C (`qpl_paper.tex:712–811`) of Laakkonen,
 Meichanetzidis, and van de Wetering (`arXiv:2304.02524`):
 
-1. **Definitions 5 & 6 (`#XSAT`, `#1-in-3SAT`, `#PERFECT-MATCHINGS` / `PerfMatch`)** and ZW-calculus
-   spider fusion (`zw_w_spider_fusion`, `zw_z_spider_fusion`) and modular `Z_2` gadget identity
-   (`zw_z2_mod_gadget_eq`).
-2. **Lemma 14 (, `xsat_sharpPComplete`)**: `#XSAT` and `#1-in-3SAT` are
+1. **Lemma 15 (`xsat_sharpPComplete`, `qpl_paper.tex:742–765`)**: `#XSAT` and `#1-in-3SAT` are
    `#P`-complete via a parsimonious polynomial-time reduction from `#2SAT`.
-3. **Theorem 8 (, `perfMatch_sharpPComplete`)**: `PerfMatch` on
+2. **Theorem 8 (`perfMatch_sharpPComplete`, `qpl_paper.tex:769–811`)**: `PerfMatch` on
    `Cslib.Complexity.Graph` is `#P`-complete (both `SharpPMetricComplete` and
-   `CountingTuringComplete`).
+   `CountingTuringComplete`), proved directly from `#XSAT` via the permanent-free ZW-calculus
+   reduction `xsatToPerfMatchGraph`.
 -/
 
 public section
@@ -54,169 +55,7 @@ namespace Papers.arxiv_2304_02524
 open Cslib.Complexity Cslib.Logic.PL PaperLib PaperLib.Complexity Turing.MultiTapeTM
 open scoped BigOperators
 
-/-! ### 1. Definitions 5 & 6 and ZW-Calculus Spider Fusion -/
-
-/-- Exact-one Boolean evaluation of a clause `c`: `true` iff Hamming weight of satisfied literals is
-`1` (`Definition 5`, `qpl_paper.tex:717–723`). -/
-@[expose]
-def evalExactOneClause (σ : ℕ → Bool) (c : Clause ℕ) : Bool :=
-  (c.filter fun l ↦ σ l.1 == l.2).length == 1
-
-/-- Exact-one Boolean evaluation of a `DeclaredCNF` on `x : Fin φ.numVars → Bool`. -/
-@[expose]
-def evalDeclaredXSAT (φ : DeclaredCNF) (x : Fin φ.numVars → Bool) : Bool :=
-  φ.formula.all fun c ↦
-    evalExactOneClause (fun v ↦ if h : v < φ.numVars then x ⟨v, h⟩ else false) c
-
-/-- **Definition 5 (`#XSAT`, `qpl_paper.tex:717–723`)**: number of assignments `x ∈ 𝔹^n` under which
-every clause of `φ` has exact Hamming weight `1` (`0` if `φ` is ill-formed). -/
-@[expose]
-def SharpDeclaredXSAT (φ : DeclaredCNF) : ℕ :=
-  if φ.wellFormed then
-    (Finset.univ.filter fun x : Fin φ.numVars → Bool ↦ evalDeclaredXSAT φ x = true).card
-  else 0
-
-/-- Domain of `1-in-3SAT` instances (`k_i = 3` for all clauses `i`, `Definition 5`). -/
-@[expose]
-def oneInThreeSATSet : Set DeclaredCNF :=
-  {φ | φ.WellFormed ∧ ∀ c ∈ φ.formula, c.length = 3}
-
-/-- **`#1-in-3SAT`** (`Definition 5` restricted to `oneInThreeSATSet`). -/
-@[expose]
-def SharpOneInThreeSAT (φ : {φ : DeclaredCNF // φ ∈ oneInThreeSATSet}) : ℕ :=
-  SharpDeclaredXSAT φ.1
-
-/-- **Definition 6 (`#PERFECT-MATCHINGS`, `qpl_paper.tex:725–727`)**: number of perfect matchings
-`PerfMatch(G)` of an undirected simple graph `G` (`Cslib.Complexity.Graph`). -/
-@[expose]
-noncomputable def PerfMatch (G : Graph) : ℕ :=
-  Nat.card {M : G.induced.Subgraph // M.IsPerfectMatching}
-
-/-- **ZW-Calculus W-Spider Fusion (`\tikzfig{reductions/perfmatch-zwfusion}`,
-`qpl_paper.tex:735`)**: contracting an `(m + 1)`-legged W-spider and an `(n + 1)`-legged W-spider
-across a `2`-legged W-spider yields an `(m + n)`-legged W-spider. -/
-theorem zw_w_spider_fusion (m n : ℕ) (x : Fin m → Bool) (y : Fin n → Bool) :
-    (∑ u : Bool, ∑ v : Bool,
-      wSpiderTensor (m + 1) (Fin.snoc (α := fun _ ↦ Bool) x u) * wSpiderTensor 2 ![u, v] *
-        wSpiderTensor (n + 1) (Fin.cons v y)) =
-      wSpiderTensor (m + n) (Fin.append x y) := by
-  have hcard_snoc : ∀ u : Bool,
-      (Finset.univ.filter fun i : Fin (m + 1) ↦
-        Fin.snoc (α := fun _ ↦ Bool) x u i = true).card =
-        (Finset.univ.filter fun i : Fin m ↦ x i = true).card + (if u = true then 1 else 0) := by
-    intro u
-    rw [Finset.card_filter, Finset.card_filter, Fin.sum_univ_castSucc]
-    simp
-  have hcard_cons : ∀ v : Bool,
-      (Finset.univ.filter fun j : Fin (n + 1) ↦
-        Fin.cons (α := fun _ ↦ Bool) v y j = true).card =
-        (if v = true then 1 else 0) + (Finset.univ.filter fun j : Fin n ↦ y j = true).card := by
-    intro v
-    rw [Finset.card_filter, Finset.card_filter, Fin.sum_univ_succ]
-    simp
-  have hcard_app :
-      (Finset.univ.filter fun k : Fin (m + n) ↦ Fin.append x y k = true).card =
-        (Finset.univ.filter fun i : Fin m ↦ x i = true).card +
-          (Finset.univ.filter fun j : Fin n ↦ y j = true).card := by
-    rw [Finset.card_filter, Finset.card_filter, Finset.card_filter, Fin.sum_univ_add]
-    simp [Fin.append_left, Fin.append_right]
-  rw [Fintype.sum_bool, Fintype.sum_bool, Fintype.sum_bool]
-  simp only [wSpiderTensor_two, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
-  simp only [wSpiderTensor_eq_ite, hcard_snoc, hcard_cons, hcard_app]
-  set a := (Finset.univ.filter fun i : Fin m ↦ x i = true).card
-  set b := (Finset.univ.filter fun j : Fin n ↦ y j = true).card
-  rcases a with _ | _ | a <;> rcases b with _ | _ | b
-  · simp
-  · simp
-  · simp
-  · simp
-  · simp
-  · simp
-  · simp
-  · simp
-  · simp; omega
-
-/-- **ZW-Calculus Z-Spider Fusion (`\tikzfig{reductions/perfmatch-zwfusion}`,
-`qpl_paper.tex:735`)**: contracting an `(m + 1)`-legged ZW Z-spider and an `(n + 1)`-legged ZW
-Z-spider across a `2`-legged ZW Z-spider yields an `(m + n)`-legged ZW Z-spider. -/
-theorem zw_z_spider_fusion (m n : ℕ) (x : Fin m → Bool) (y : Fin n → Bool) :
-    (∑ u : Bool, ∑ v : Bool,
-      zwZSpiderTensor (m + 1) (Fin.snoc (α := fun _ ↦ Bool) x u) * zwZSpiderTensor 2 ![u, v] *
-        zwZSpiderTensor (n + 1) (Fin.cons v y)) =
-      zwZSpiderTensor (m + n) (Fin.append x y) := by
-  have hsnoc : ∀ (u b : Bool),
-      (∀ i : Fin (m + 1), Fin.snoc (α := fun _ ↦ Bool) x u i = b) ↔
-        (∀ i : Fin m, x i = b) ∧ u = b := fun u b ↦ by
-    rw [Fin.forall_fin_succ']
-    simp only [Fin.snoc_castSucc, Fin.snoc_last, and_comm]
-  have hcons : ∀ (v b : Bool),
-      (∀ j : Fin (n + 1), Fin.cons (α := fun _ ↦ Bool) v y j = b) ↔
-        v = b ∧ (∀ j : Fin n, y j = b) := fun v b ↦ by
-    rw [Fin.forall_fin_succ]
-    simp only [Fin.cons_zero, Fin.cons_succ]
-  have happ : ∀ b : Bool,
-      (∀ k : Fin (m + n), Fin.append x y k = b) ↔
-        (∀ i : Fin m, x i = b) ∧ (∀ j : Fin n, y j = b) := fun b ↦ by
-    constructor
-    · intro h
-      exact ⟨fun i ↦ by simpa [Fin.append_left] using h (Fin.castAdd n i),
-             fun j ↦ by simpa [Fin.append_right] using h (Fin.natAdd m j)⟩
-    · rintro ⟨hx, hy⟩ k
-      refine Fin.addCases (fun i ↦ by simpa [Fin.append_left] using hx i)
-        (fun j ↦ by simpa [Fin.append_right] using hy j) k
-  rw [Fintype.sum_bool, Fintype.sum_bool]
-  simp only [zwZSpiderTensor_two, Matrix.cons_val_zero, Matrix.cons_val_one]
-  simp only [zwZSpiderTensor_eq_ite, hsnoc, hcons, happ]
-  rcases m with _ | m <;> rcases n with _ | n
-  · simp
-  · by_cases hy0 : ∀ j : Fin (n + 1), y j = false <;>
-      by_cases hy1 : ∀ j : Fin (n + 1), y j = true
-    · exact False.elim (Bool.false_ne_true ((hy0 0).symm.trans (hy1 0)))
-    · simp [hy0]
-    · simp [hy1]
-    · simp [hy0, hy1]
-  · by_cases hx0 : ∀ i : Fin (m + 1), x i = false <;>
-      by_cases hx1 : ∀ i : Fin (m + 1), x i = true
-    · exact False.elim (Bool.false_ne_true ((hx0 0).symm.trans (hx1 0)))
-    · simp [hx0]
-    · simp [hx1]
-    · simp [hx0, hx1]
-  · by_cases hx0 : ∀ i : Fin (m + 1), x i = false <;>
-      by_cases hx1 : ∀ i : Fin (m + 1), x i = true
-    · exact False.elim (Bool.false_ne_true ((hx0 0).symm.trans (hx1 0)))
-    · by_cases hy0 : ∀ j : Fin (n + 1), y j = false <;>
-        by_cases hy1 : ∀ j : Fin (n + 1), y j = true
-      · exact False.elim (Bool.false_ne_true ((hy0 0).symm.trans (hy1 0)))
-      · simp [hx0, hy0]
-      · simp [hx0, hy1]
-      · simp [hx0, hy0, hy1]
-    · by_cases hy0 : ∀ j : Fin (n + 1), y j = false <;>
-        by_cases hy1 : ∀ j : Fin (n + 1), y j = true
-      · exact False.elim (Bool.false_ne_true ((hy0 0).symm.trans (hy1 0)))
-      · simp [hx1, hy0]
-      · simp [hx1, hy1]
-      · simp [hx1, hy0, hy1]
-    · by_cases hy0 : ∀ j : Fin (n + 1), y j = false <;>
-        by_cases hy1 : ∀ j : Fin (n + 1), y j = true
-      · exact False.elim (Bool.false_ne_true ((hy0 0).symm.trans (hy1 0)))
-      · simp [hx0, hx1, hy0]
-      · simp [hx0, hx1, hy1]
-      · simp [hx0, hx1, hy0, hy1]
-
-/-- **Modular `Z_2`-Spider Elimination (`qpl_paper.tex:788`, `\eqref{perfmatch-zident}`)**: `t`
-copies in series of the `diag(1, 2)` W-spider gadget equal `diag(1, 2^t)`, which is congruent modulo
-`2^t + 1` to the `2`-legged ZW Z-spider `diag(1, -1)`. -/
-theorem zw_z2_mod_gadget_eq (t : ℕ) (x y : Bool) :
-    (if x = y then (if x then (2 : ℤ) ^ t else 1) else 0) ≡
-      (if x = y then (if x then (-1 : ℤ) else 1) else 0) [ZMOD ((2 : ℤ) ^ t + 1)] := by
-  cases x <;> cases y <;> simp only [↓reduceIte, Bool.false_eq_true, Bool.true_eq_false]
-  · rfl
-  · rfl
-  · rfl
-  · rw [Int.modEq_iff_dvd]
-    exact ⟨-1, by ring⟩
-
-/-! ### 2. Lemma 14: `#XSAT` and `#1-in-3SAT` are `#P`-Complete -/
+/-! ### 1. `#XSAT` and `#1-in-3SAT` are `#P`-Complete -/
 
 private def declaredXSATVerifier (p : DeclaredCNF × List Bool) : Bool :=
   p.1.wellFormed &&
@@ -227,10 +66,12 @@ private lemma acceptCount_declaredXSATVerifier (φ : DeclaredCNF) :
     acceptCount declaredXSATVerifier φ φ.numVars = SharpDeclaredXSAT φ := by
   by_cases hwf : φ.WellFormed
   · have hwft : φ.wellFormed = true := φ.wellFormed_eq_true_iff.mpr hwf
-    simp only [SharpDeclaredXSAT, hwft, ↓reduceIte, acceptCount]
+    rw [SharpDeclaredXSAT_def]
+    simp only [hwft, ↓reduceIte, acceptCount]
     congr 1; ext x
     have hcongr : declaredXSATVerifier (φ, List.ofFn x) = evalDeclaredXSAT φ x := by
-      simp only [declaredXSATVerifier, evalDeclaredXSAT, hwft, Bool.true_and, evalExactOneClause]
+      rw [evalDeclaredXSAT_def]
+      simp only [declaredXSATVerifier, hwft, Bool.true_and, evalExactOneClause_def]
       by_cases hall : (φ.formula.all fun c ↦
           (c.filter fun l ↦ (List.ofFn x).getD l.1 false == l.2).length == 1) = true
       · have hrhs : (φ.formula.all fun c ↦
@@ -272,7 +113,7 @@ private lemma acceptCount_declaredXSATVerifier (φ : DeclaredCNF) :
   · have hwff : φ.wellFormed = false :=
       Bool.eq_false_iff.mpr (mt φ.wellFormed_eq_true_iff.mp hwf)
     rw [acceptCount_eq_zero_iff.mpr (fun _ ↦ by simp [declaredXSATVerifier, hwff])]
-    simp [SharpDeclaredXSAT, hwff]
+    rw [SharpDeclaredXSAT_def]; simp [hwff]
 
 /-- `#XSAT` belongs to `#P`. -/
 theorem SharpDeclaredXSAT_mem_SharpP :
@@ -376,18 +217,20 @@ private lemma unsatOneInThreeCNF_mem : unsatOneInThreeCNF ∈ oneInThreeSATSet :
 private lemma SharpDeclaredXSAT_unsatOneInThreeCNF :
     SharpDeclaredXSAT unsatOneInThreeCNF = 0 := by
   have hwf := unsatOneInThreeCNF_mem.1
-  simp only [SharpDeclaredXSAT, unsatOneInThreeCNF.wellFormed_eq_true_iff.mpr hwf, ↓reduceIte,
+  rw [SharpDeclaredXSAT_def]
+  simp only [unsatOneInThreeCNF.wellFormed_eq_true_iff.mpr hwf, ↓reduceIte,
     Finset.card_eq_zero, Finset.filter_eq_empty_iff, Finset.mem_univ, forall_true_left]
   intro x hx
   dsimp only [unsatOneInThreeCNF] at x hx
-  simp only [evalDeclaredXSAT, List.all_cons, List.all_nil, Bool.and_true,
-    Bool.and_eq_true, evalExactOneClause, List.filter_cons, List.filter_nil] at hx
+  rw [evalDeclaredXSAT_def] at hx
+  simp only [List.all_cons, List.all_nil, Bool.and_true,
+    Bool.and_eq_true, evalExactOneClause_def, List.filter_cons, List.filter_nil] at hx
   cases hx0 : x 0 <;> simp [hx0] at hx
 
-/-- Parsimonious compiler `twoSATToOneInThreeSAT` (`Lemma 14`, `qpl_paper.tex:748–751`): translates
-any `2-SAT` instance `φ` into an exact width-`3` `#1-in-3SAT` instance using a `3`-variable pin
-gadget `(p₀, p₁, p₂) = (false, false, true)` and one slack variable `(¬l₀, ¬l₁, s_q)` per `2`-clause
-`(l₀ ∨ l₁)`. -/
+/-- Parsimonious compiler `twoSATToOneInThreeSAT` (`Lemma 15`, `xsat-sp-complete`,
+`qpl_paper.tex:748–751`): translates any `2-SAT` instance `φ` into an exact width-`3` `#1-in-3SAT`
+instance using a `3`-variable pin gadget `(p₀, p₁, p₂) = (false, false, true)` and one slack
+variable `(¬l₀, ¬l₁, s_q)` per `2`-clause `(l₀ ∨ l₁)`. -/
 def twoSATToOneInThreeSAT (φ : DeclaredCNF) : DeclaredCNF :=
   if φ.wellFormed && (φ.formula.all fun c ↦ decide (c.length ≤ 2)) then
     let Cs := normCNF φ.numVars φ.formula
@@ -694,8 +537,8 @@ theorem SharpDeclaredXSAT_twoSATToOneInThreeSAT {φ : DeclaredCNF} (hφ : IsKSAT
          [(l₀.1, !l₀.2), (l₁.1, !l₁.2), (n + 3 + q, true)])⟩
     have hφ'_eq : twoSATToOneInThreeSAT φ = ψ_out := by
       simp [twoSATToOneInThreeSAT, hcond, hempf, Cs, n, ones, twos, Q, ψ_out]
-    simp only [SharpDeclaredXSAT, (twoSATToOneInThreeSAT φ).wellFormed_eq_true_iff.mpr hwf',
-      ↓reduceIte]
+    rw [SharpDeclaredXSAT_def]
+    simp only [(twoSATToOneInThreeSAT φ).wellFormed_eq_true_iff.mpr hwf', ↓reduceIte]
     rw [hφ'_eq, modelCount_eq_card_satisfying]
     rw [← Fintype.card_subtype, ← Fintype.card_subtype]
     let splitV : (Fin (n + 3 + Q) → Bool) ≃
@@ -758,7 +601,7 @@ theorem SharpDeclaredXSAT_twoSATToOneInThreeSAT {φ : DeclaredCNF} (hφ : IsKSAT
         simp only [τNat, show n + 3 + q.1 < n + 3 + Q by omega, ↓reduceDIte]
         exact congrFun (congrArg Prod.snd (congrArg Prod.snd
           (splitV.right_inv (x, (p₀, p₁, p₂), s)))) q
-      unfold evalDeclaredXSAT
+      rw [evalDeclaredXSAT_def]
       change (ψ_out.formula.all (evalExactOneClause τNat) = true) ↔ _
       dsimp only [ψ_out]
       simp only [List.append_assoc, List.all_append, Bool.and_eq_true]
@@ -767,7 +610,7 @@ theorem SharpDeclaredXSAT_twoSATToOneInThreeSAT {φ : DeclaredCNF} (hφ : IsKSAT
             [(n, false), (n + 1, true), (n + 2, false)],
             [(n, true), (n + 1, false), (n + 2, false)]].all (evalExactOneClause τNat) = true) ↔
           (p₀ = false ∧ p₁ = false ∧ p₂ = true) := by
-        simp only [List.all_cons, List.all_nil, Bool.and_true, evalExactOneClause,
+        simp only [List.all_cons, List.all_nil, Bool.and_true, evalExactOneClause_def,
           List.filter_cons, List.filter_nil, hτ_p0, hτ_p1, hτ_p2]
         cases p₀ <;> cases p₁ <;> cases p₂ <;> simp
       rw [hpin_iff]
@@ -782,7 +625,7 @@ theorem SharpDeclaredXSAT_twoSATToOneInThreeSAT {φ : DeclaredCNF} (hφ : IsKSAT
               have hcl := List.all_eq_true.mp hones_ev _ (List.mem_map.mpr ⟨c, hc1, rfl⟩)
               rcases List.length_eq_one_iff.mp h1 with ⟨l₀, rfl⟩
               have hv₀ : l₀.1 < n := hCs_var [l₀] hc l₀ (List.mem_singleton_self _)
-              simp only [evalExactOneClause, List.getD_cons_zero, List.filter_cons,
+              simp only [evalExactOneClause_def, List.getD_cons_zero, List.filter_cons,
                 List.filter_nil, hτ_x l₀.1 hv₀, hτ_p0, hτ_p1] at hcl
               simp only [Clause.eval_cons, Clause.eval_nil, Bool.or_false, Literal.eval,
                 dite_eq_left hv₀]
@@ -802,7 +645,7 @@ theorem SharpDeclaredXSAT_twoSATToOneInThreeSAT {φ : DeclaredCNF} (hφ : IsKSAT
                 rcases htwos_q : twos[q] with _ | ⟨a, _ | ⟨b, _ | tl⟩⟩ <;>
                   simp [htwos_q] at h2
                 simp [l₀, l₁, htwos_q]
-              simp only [evalExactOneClause, List.filter_cons, List.filter_nil,
+              simp only [evalExactOneClause_def, List.filter_cons, List.filter_nil,
                 hτ_x l₀.1 hv₀, hτ_x l₁.1 hv₁, hτ_s ⟨q, hq⟩] at hcl
               have hbeq0 : (x ⟨l₀.1, hv₀⟩ == !l₀.2) = !(x ⟨l₀.1, hv₀⟩ == l₀.2) := by
                 cases x ⟨l₀.1, hv₀⟩ <;> cases l₀.2 <;> rfl
@@ -829,7 +672,7 @@ theorem SharpDeclaredXSAT_twoSATToOneInThreeSAT {φ : DeclaredCNF} (hφ : IsKSAT
           set l₁ := (twos[q.1])[1]'(by omega)
           have hv₀ : l₀.1 < n := hCs_var _ hc_mem l₀ (List.getElem_mem _)
           have hv₁ : l₁.1 < n := hCs_var _ hc_mem l₁ (List.getElem_mem _)
-          simp only [evalExactOneClause, List.filter_cons, List.filter_nil,
+          simp only [evalExactOneClause_def, List.filter_cons, List.filter_nil,
             hτ_x l₀.1 hv₀, hτ_x l₁.1 hv₁, hτ_s q] at hcl
           dsimp only [sOf]
           have hbeq0 : (x ⟨l₀.1, hv₀⟩ == !l₀.2) = !(x ⟨l₀.1, hv₀⟩ == l₀.2) := by
@@ -853,7 +696,7 @@ theorem SharpDeclaredXSAT_twoSATToOneInThreeSAT {φ : DeclaredCNF} (hφ : IsKSAT
           have hsat0 := (CNF.eval_eq_true_iff _ _).mp hev_Cs [l₀] hc_mem
           simp only [Clause.eval_cons, Clause.eval_nil, Bool.or_false, Literal.eval,
             dite_eq_left hv₀] at hsat0
-          simp [evalExactOneClause, hτ_x l₀.1 hv₀, hτ_p0, hτ_p1, hsat0]
+          simp [evalExactOneClause_def, hτ_x l₀.1 hv₀, hτ_p0, hτ_p1, hsat0]
         · intro c' hc'
           obtain ⟨q, hqR, rfl⟩ := List.mem_map.mp hc'
           have hq : q < Q := List.mem_range.mp hqR
@@ -874,7 +717,7 @@ theorem SharpDeclaredXSAT_twoSATToOneInThreeSAT {φ : DeclaredCNF} (hφ : IsKSAT
           rw [hc_pair] at hsat2
           simp only [Clause.eval_cons, Clause.eval_nil, Bool.or_false, Literal.eval,
             dite_eq_left hv₀, dite_eq_left hv₁] at hsat2
-          simp only [evalExactOneClause, List.filter_cons, List.filter_nil,
+          simp only [evalExactOneClause_def, List.filter_cons, List.filter_nil,
             hτ_x l₀.1 hv₀, hτ_x l₁.1 hv₁, hτ_s ⟨q, hq⟩, sOf]
           have hbeq0 : (x ⟨l₀.1, hv₀⟩ == !l₀.2) = !(x ⟨l₀.1, hv₀⟩ == l₀.2) := by
             cases x ⟨l₀.1, hv₀⟩ <;> cases l₀.2 <;> rfl
@@ -907,13 +750,13 @@ theorem SharpDeclaredXSAT_twoSATToOneInThreeSAT {φ : DeclaredCNF} (hφ : IsKSAT
 private lemma SharpDeclaredXSAT_size_le (φ : DeclaredCNF) :
     (SharpDeclaredXSAT φ).size ≤ φ.numVars + 1 := by
   have hle : SharpDeclaredXSAT φ ≤ 2 ^ φ.numVars := by
-    unfold SharpDeclaredXSAT
+    rw [SharpDeclaredXSAT_def]
     split_ifs
     · exact (Finset.card_filter_le _ _).trans (by simp)
     · exact Nat.zero_le _
   exact (Nat.size_le_size hle).trans (by simp [Nat.size_pow])
 
-/-- **Lemma 14 (, `qpl_paper.tex:742–765`)**: `#XSAT` and `#1-in-3SAT`
+/-- **Lemma 15 (`xsat-sp-complete`, `qpl_paper.tex:742–765`)**: `#XSAT` and `#1-in-3SAT`
 are `#P`-complete. -/
 theorem xsat_sharpPComplete :
     CountingTuringComplete encUnaryDeclaredCNF SharpDeclaredXSAT ∧
@@ -1171,18 +1014,81 @@ theorem PerfMatch_bipartiteTableGraph (A : List (List Bool)) :
               dsimp only [n] at hw; omega }
   exact Nat.card_congr (natCard_perfectMatching_iso iso)
 
-/-- **Theorem 8 (, `qpl_paper.tex:769–811`)**: `#PERFECT-MATCHINGS`
-(`PerfMatch`) is `#P`-complete under both metric reductions (`SharpPMetricComplete`) and counting
-Turing reductions (`CountingTuringComplete`). -/
+private lemma exists_of_all_ne_true {α : Type*} {l : List α} {p : α → Bool}
+    (h : l.all p ≠ true) : ∃ x ∈ l, p x ≠ true := by
+  by_contra hnone
+  push Not at hnone
+  exact h (List.all_eq_true.mpr hnone)
+
+/-- **Theorem 8 (`qpl_paper.tex:769–811`)**: `#PERFECT-MATCHINGS` (`PerfMatch`) is `#P`-complete
+under both metric reductions (`SharpPMetricComplete`) and counting Turing reductions
+(`CountingTuringComplete`), proved directly via `#3SAT → #2SAT → #XSAT → #PERFECT-MATCHINGS`
+without passing through the permanent. -/
 theorem perfMatch_sharpPComplete :
     SharpPMetricComplete encGraph PerfMatch ∧
     CountingTuringComplete encGraph PerfMatch := by
-  have hmet_red : MetricReducible encBoolTable encGraph encNat encNat
-      BipartitePerfectMatchingCount PerfMatch :=
-    ⟨bipartiteTableGraph, Prod.snd, computableInPolyTime_bipartiteTableGraph,
-      ComputableInPolyTime.snd _ _, fun A ↦ (PerfMatch_bipartiteTableGraph A).symm⟩
+  let rSatToXSAT (φ : CNF ℕ) : DeclaredCNF :=
+    twoSATToOneInThreeSAT (toTwoSATExact (declaredOfCNF φ))
+  have hrSatToXSAT : ComputableInPolyTime rSatToXSAT encCNF encUnaryDeclaredCNF :=
+    (computableInPolyTime_twoSATToOneInThreeSAT.comp computableInPolyTime_toTwoSATExact).comp
+      computableInPolyTime_declaredOfCNF
+  let postSatToXSAT (p : CNF ℕ × ℕ) : ℕ :=
+    let ψ₀ := declaredOfCNF p.1
+    if p.1.all (fun c ↦ decide (c.length ≤ 3)) then
+      p.2 % (2 ^ ψ₀.numVars + 1)
+    else 0
+  have hpostSatToXSAT : ComputableInPolyTime postSatToXSAT (encPair encCNF encNat) encNat := by
+    have hall3 : ComputableInPolyTime (fun φ : CNF ℕ ↦ φ.all fun c ↦ decide (c.length ≤ 3))
+        encCNF encBool := by
+      have hgt3 : ComputableInPolyTime (fun c : Clause ℕ ↦ !(decide (c.length ≤ 3)))
+          (encClause encNat) encBool := by
+        have hl := ComputableInPolyTime.length_list (encPair encNat encBool)
+        fun_prop
+      have hbad := ComputableInPolyTime.filterWithInput
+        (test := fun (_ : CNF ℕ) (c : Clause ℕ) ↦ !decide (c.length ≤ 3))
+        (ComputableInPolyTime.id' (encIn := encCNF))
+        ((hgt3.comp (ComputableInPolyTime.snd encCNF (encClause encNat))).of_enc_eq fun _ ↦ rfl)
+      have hlenB := ComputableInPolyTime.unary_to_binary.comp
+        (CNF.computableInPolyTime_length hbad)
+      have heq0 : ComputableInPolyTime (fun n : ℕ ↦ n == 0) encNat encBool :=
+        (ComputableInPolyTime.binary_lt' ComputableInPolyTime.id'
+          (ComputableInPolyTime.const 1)).of_enc_eq fun n ↦ by rcases n with _ | k <;> rfl
+      refine (heq0.comp hlenB).of_enc_eq fun φ ↦ ?_
+      congr 1
+      by_cases h : (φ.all fun c ↦ decide (c.length ≤ 3)) = true
+      · have hemp : (φ.filter fun c ↦ !decide (c.length ≤ 3)) = [] :=
+          List.filter_eq_nil_iff.mpr fun c hc ↦ by simp [List.all_eq_true.mp h c hc]
+        simp [h, hemp]
+      · obtain ⟨c, hc, hnc⟩ := exists_of_all_ne_true h
+        have hpos : 0 < (φ.filter fun c ↦ !decide (c.length ≤ 3)).length :=
+          List.length_pos_of_ne_nil
+            (List.ne_nil_of_mem (List.mem_filter.mpr ⟨hc, by simp [hnc]⟩))
+        simp [Bool.eq_false_iff.mpr h, Nat.ne_of_gt hpos]
+    have hψ₀ := computableInPolyTime_declaredOfCNF.comp (ComputableInPolyTime.fst encCNF encNat)
+    have hmod := computableInPolyTime_postModTwoPowSucc.comp
+      (hψ₀.prod (ComputableInPolyTime.snd encCNF encNat))
+    exact ((hall3.comp (ComputableInPolyTime.fst _ _)).ite hmod
+      (ComputableInPolyTime.const 0)).of_enc_eq fun _ ↦ rfl
+  have hmet_sat_xsat : MetricReducible encCNF encUnaryDeclaredCNF encNat encNat
+      SharpThreeSAT SharpDeclaredXSAT := by
+    refine ⟨rSatToXSAT, postSatToXSAT, hrSatToXSAT, hpostSatToXSAT, fun φ ↦ ?_⟩
+    dsimp only [SharpThreeSAT, rSatToXSAT, postSatToXSAT]
+    split_ifs with h3
+    · have h2 : IsKSAT 2 (toTwoSATExact (declaredOfCNF φ)) :=
+        toTwoSATPowSucc_isKSAT le_rfl _ _
+      rw [SharpDeclaredXSAT_twoSATToOneInThreeSAT h2,
+        SharpDeclaredSAT_eq_mod_toTwoSATExact, SharpDeclaredSAT_declaredOfCNF]
+    · rfl
+  have hmet_xsat_pm : MetricReducible encUnaryDeclaredCNF encGraph encNat encNat
+      SharpDeclaredXSAT PerfMatch :=
+    ⟨xsatToPerfMatchGraph, xsatToPerfMatchPost,
+      computableInPolyTime_xsatToPerfMatchGraph,
+      computableInPolyTime_xsatToPerfMatchPost,
+      fun φ ↦ (xsatToPerfMatchGraph_spec φ).symm⟩
   have hmet_comp : SharpPMetricComplete encGraph PerfMatch :=
-    ⟨PerfMatch_mem_SharpP, bipartitePerfectMatchingCount_sharpPMetricComplete.2.trans hmet_red⟩
+    ⟨PerfMatch_mem_SharpP,
+      SharpThreeSAT_sharpPComplete.2.sharpPMetricHard.trans
+        (hmet_sat_xsat.trans hmet_xsat_pm)⟩
   refine ⟨hmet_comp, ?_⟩
   rw [← SharpModPComplete_zero_iff]
   refine ⟨by rw [SharpModP_zero]; exact PerfMatch_mem_SharpP, ?_⟩

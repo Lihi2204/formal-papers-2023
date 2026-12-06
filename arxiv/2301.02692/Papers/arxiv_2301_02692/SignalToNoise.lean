@@ -563,6 +563,7 @@ theorem complexityNumber_eq_card_iff_strictMono {n : ℕ} {w : Fin n → ℝ} (h
 
 /-- The no-pooling open polyhedral cone `\tilde{A}_σ = {e ∈ ℝ^n | μ + σ e is strictly
 increasing}` (`Manuscript.tex:1261`). -/
+@[nolint defsWithUnderscore]
 def noPoolingCone {n : ℕ} (μ : Fin n → ℝ) (σ : ℝ) : Set (Fin n → ℝ) :=
   {e | StrictMono (locationScaleY μ e σ)}
 
@@ -771,6 +772,7 @@ end StrictMonotonicityAndCone
 section ConcreteGaussianWitness
 
 /-- Standard `n`-dimensional i.i.d. standard Gaussian product measure on `Fin n → ℝ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def stdGaussianProductMeasure (n : ℕ) : Measure (Fin n → ℝ) :=
   Measure.pi (fun _ : Fin n ↦ ProbabilityTheory.gaussianReal 0 1)
 

@@ -10,18 +10,19 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2312_05182.Asymptotics
-public import Papers.arxiv_2312_05182.Branch
-public import Papers.arxiv_2312_05182.BranchCollapse
-public import Papers.arxiv_2312_05182.Connection
-public import Papers.arxiv_2312_05182.ConnectionNotes
-public import Papers.arxiv_2312_05182.LeavesScaling
-public import Papers.arxiv_2312_05182.LengthArea
-public import Papers.arxiv_2312_05182.Model
-public import Papers.arxiv_2312_05182.PointConnection
-public import Papers.arxiv_2312_05182.Radius
-public import Papers.arxiv_2312_05182.RadiusGrowth
-public import Papers.arxiv_2312_05182.ShapeConvergence
+import Papers.arxiv_2312_05182.Asymptotics
+import Papers.arxiv_2312_05182.Branch
+import Papers.arxiv_2312_05182.BranchCollapse
+import Papers.arxiv_2312_05182.Connection
+import Papers.arxiv_2312_05182.ConnectionNotes
+import Papers.arxiv_2312_05182.LeavesScaling
+import Papers.arxiv_2312_05182.LengthArea
+import Papers.arxiv_2312_05182.LengthAreaNotes
+import Papers.arxiv_2312_05182.Model
+import Papers.arxiv_2312_05182.PointConnection
+import Papers.arxiv_2312_05182.Radius
+import Papers.arxiv_2312_05182.RadiusGrowth
+import Papers.arxiv_2312_05182.ShapeConvergence
 
 /-!
 # Scaling Properties of a Random Yule Tree Embedded in $\mathbb{R}^{\mathfrak{D}}$
@@ -39,8 +40,10 @@ All declarations live inside `namespace Papers.arxiv_2312_05182`:
   $\mathbb{E}[N_\lambda(t)] = e^{\lambda t}$ (Proposition 2.2) and three-way space-time scaling
   $\mathcal{T}_1(\lambda t)/\lambda \stackrel{d}{=} \mathcal{T}_\lambda(t) \stackrel{d}{=}
   t\,\mathcal{T}_{\lambda t}(1)$ (Lemma 4.1).
-- `Papers.arxiv_2312_05182.LengthArea`: total tree length $\mathcal{L}_\lambda(t)$ MGF and
-  expectation $\mathbb{E}[\mathcal{L}_\lambda(t)] = (e^{\lambda t} - 1)/\lambda$ (Lemma 2.3),
+- `Papers.arxiv_2312_05182.LengthArea` & `Papers.arxiv_2312_05182.LengthAreaNotes`: total tree
+  length $\mathcal{L}_\lambda(t)$ MGF (on its complete finiteness domain, including the
+  removable singularity $x = \lambda$ when $\lambda t < 1$) and expectation
+  $\mathbb{E}[\mathcal{L}_\lambda(t)] = (e^{\lambda t} - 1)/\lambda$ (Lemma 2.3),
   and two-dimensional tube area bounds $\pi r^2 \le \mathcal{A}_r^\lambda(t) \le
   2 r \mathcal{L}_\lambda(t) + (\pi r^2 / 2)(\mathcal{N}_\lambda(t) + 1)$.
 - `Papers.arxiv_2312_05182.Branch` & `Papers.arxiv_2312_05182.BranchCollapse`: single-branch
@@ -56,20 +59,20 @@ All declarations live inside `namespace Papers.arxiv_2312_05182`:
   exponential point-connection tail bound (Proposition 4.8 and its uncapped generalization),
   convergence in probability of $\mathcal{T}_\lambda(1) \cap B(0, 1/2)$ to $B(0, 1/2)$ in
   Hausdorff distance as $\lambda \to \infty$ (Proposition 4.10), large-$t$ hole-probability bound
-  inside $B(0, t d)$ for all $\delta > 0$ (Lemma 4.11), and Theorem 1.2 (`thm_main_result_1`:
+  inside $B(0, t d)$ for all $\delta > 0$ (Lemma 4.11), and Theorem 1.3 (`thm_main_result_1`:
   large-$\lambda$ Hausdorff convergence in probability of $\mathcal{T}_\lambda(1) \cap B(0, 1/2)$
   to $B(0, 1/2)$ together with the exact large-$t$ hole-probability bound inside $B(0, t/2)$ for
   all $\delta > 0$).
 - `Papers.arxiv_2312_05182.Connection` & `Papers.arxiv_2312_05182.ConnectionNotes`:
   connection and avoidance probabilities $p_r^\lambda(t, x)$ and $q_r^\lambda(t, x)$, radial
   symmetry, boundary values, monotonicity, scaling inequalities, the two-dimensional renewal
-  functional equation (Section 4.2, Eq. 4.1), and the witness showing necessity of the
+  functional equation (Section 4.2, Eq. 4.6), and the witness showing necessity of the
   $\min(t, s_0(\alpha))$ upper limit for $d - r < t < \sqrt{d^2 - r^2}$.
 - `Papers.arxiv_2312_05182.Asymptotics`: geometric first-success tail estimates (Lemma A.1) and
   exponential maximum bounds (Lemma A.2).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2312_05182
 

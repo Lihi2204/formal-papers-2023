@@ -11,14 +11,15 @@ module
    README.md.
 -/
 
+public import Mathlib.Probability.Distributions.Gaussian.Multivariate
 public import Papers.arxiv_2304_02355.GameSetup
-public import Papers.arxiv_2304_02355.GaussianGrowth
 
 import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.MeasureTheory.Integral.Pi
 import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 import Mathlib.MeasureTheory.Measure.WithDensity
 import Mathlib.Probability.Distributions.Gaussian.Real
+import Papers.arxiv_2304_02355.GaussianGrowth
 
 /-!
 # Gaussian Sampling Densities and Mixed-Strategy Pseudo-Gradient
@@ -61,11 +62,9 @@ of Tatarenko and Kamgarpour (`arXiv:2304.02355v2`).
 Anchored to `ECC2024_Arxiv.tex` (`arXiv:2304.02355v2`),
 Section III and Section IV:
 
-- Eqs. (2) and (5) (`\label{eq:density}`, L361–363; `\label{eq:densityfull}`, L387–389):
-  `playerGaussianPDF` and `jointGaussianPDF`.
-- Eqs. (6)–(7) (`\label{eq:mixedJ}`, L392–394; `\label{eq:mapp2}`, L399–401): `mixedCost` and
-  `mixedPseudoGrad`.
-- Eq. (10) (`\label{eq:gradmix}`, L423–425): `mixedPseudoGrad_apply_eq_integral_jointGaussianPDF`.
+- Eqs. (2) and (5) (L361–363, L387–389): `playerGaussianPDF` and `jointGaussianPDF`.
+- Eqs. (6)–(7) (L391–394, L399–401): `mixedCost` and `mixedPseudoGrad`.
+- Eq. (11) (L423–425): `mixedPseudoGrad_apply_eq_integral_jointGaussianPDF`.
 - Section IV proof (L580, citing Tatarenko and Kamgarpour 2022, Proposition 2):
   `continuous_mixedPseudoGrad` and `exists_bound_norm_mixedPseudoGrad`.
 
@@ -74,7 +73,7 @@ Section III and Section IV:
 None.
 -/
 
-@[expose] public section
+public section
 
 open Bornology Filter MeasureTheory Metric ProbabilityTheory Set GameTheory
 open scoped BigOperators ENNReal NNReal RealInnerProductSpace Topology
@@ -97,14 +96,14 @@ theorem playerGaussianPDF_def (d : ℕ) (μ : EuclideanSpace ℝ (Fin d)) (σ : 
     (x : EuclideanSpace ℝ (Fin d)) :
     playerGaussianPDF d μ σ x =
       ((Real.sqrt (2 * Real.pi) * σ) ^ d)⁻¹ *
-        Real.exp (-∑ k : Fin d, (x k - μ k) ^ 2 / (2 * σ ^ 2)) := rfl
+        Real.exp (-∑ k : Fin d, (x k - μ k) ^ 2 / (2 * σ ^ 2)) := by rfl
 
 @[simp, grind =]
 theorem playerGaussianPDF_apply (d : ℕ) (μ : EuclideanSpace ℝ (Fin d)) (σ : ℝ)
     (x : EuclideanSpace ℝ (Fin d)) :
     playerGaussianPDF d μ σ x =
       ((Real.sqrt (2 * Real.pi) * σ) ^ d)⁻¹ *
-        Real.exp (-∑ k : Fin d, (x k - μ k) ^ 2 / (2 * σ ^ 2)) := rfl
+        Real.exp (-∑ k : Fin d, (x k - μ k) ^ 2 / (2 * σ ^ 2)) := by rfl
 
 /-- `playerGaussianPDF` is nonnegative whenever `0 ≤ σ`. -/
 theorem playerGaussianPDF_nonneg {d : ℕ} (μ : EuclideanSpace ℝ (Fin d)) {σ : ℝ} (hσ : 0 ≤ σ)
@@ -128,11 +127,11 @@ noncomputable def jointGaussianPDF (N d : ℕ) (μ : JointAction N d) (σ : ℝ)
 
 /-- Definitional equality for `Papers.arxiv_2304_02355.jointGaussianPDF`. -/
 theorem jointGaussianPDF_def (N d : ℕ) (μ : JointAction N d) (σ : ℝ) (x : JointAction N d) :
-    jointGaussianPDF N d μ σ x = ∏ i : Fin N, playerGaussianPDF d (μ i) σ (x i) := rfl
+    jointGaussianPDF N d μ σ x = ∏ i : Fin N, playerGaussianPDF d (μ i) σ (x i) := by rfl
 
 @[simp, grind =]
 theorem jointGaussianPDF_apply (N d : ℕ) (μ : JointAction N d) (σ : ℝ) (x : JointAction N d) :
-    jointGaussianPDF N d μ σ x = ∏ i : Fin N, playerGaussianPDF d (μ i) σ (x i) := rfl
+    jointGaussianPDF N d μ σ x = ∏ i : Fin N, playerGaussianPDF d (μ i) σ (x i) := by rfl
 
 /-- `jointGaussianPDF` is nonnegative whenever `0 ≤ σ`. -/
 theorem jointGaussianPDF_nonneg {N d : ℕ} (μ : JointAction N d) {σ : ℝ} (hσ : 0 ≤ σ)
@@ -485,7 +484,7 @@ noncomputable def mixedCost (J : Fin N → (Fin N → EuclideanSpace ℝ (Fin d)
 theorem mixedCost_def (J : Fin N → (Fin N → EuclideanSpace ℝ (Fin d)) → ℝ)
     (i : Fin N) (σ : ℝ) (μ : JointAction N d) :
     mixedCost J i σ μ =
-      ∫ x : JointAction N d, J i (WithLp.ofLp x) * jointGaussianPDF N d μ σ x := rfl
+      ∫ x : JointAction N d, J i (WithLp.ofLp x) * jointGaussianPDF N d μ σ x := by rfl
 
 /-- Standard-Gaussian expectation representation of `mixedCost` for `0 < σ`. -/
 theorem mixedCost_eq_integral_stdGaussian (J : Fin N → (Fin N → EuclideanSpace ℝ (Fin d)) → ℝ)
@@ -503,14 +502,14 @@ noncomputable def mixedPseudoGrad (J : Fin N → (Fin N → EuclideanSpace ℝ (
 theorem mixedPseudoGrad_def (J : Fin N → (Fin N → EuclideanSpace ℝ (Fin d)) → ℝ)
     (σ : ℝ) (μ : JointAction N d) :
     mixedPseudoGrad J σ μ =
-      costPseudoGradient (fun i x ↦ mixedCost J i σ (WithLp.toLp 2 x)) μ := rfl
+      costPseudoGradient (fun i x ↦ mixedCost J i σ (WithLp.toLp 2 x)) μ := by rfl
 
 @[simp, grind =]
 theorem mixedPseudoGrad_apply (J : Fin N → (Fin N → EuclideanSpace ℝ (Fin d)) → ℝ)
     (σ : ℝ) (μ : JointAction N d) (i : Fin N) :
     mixedPseudoGrad J σ μ i =
       gradient (fun y ↦ mixedCost J i σ (WithLp.toLp 2 (Function.update (WithLp.ofLp μ) i y)))
-        (μ i) := rfl
+        (μ i) := by rfl
 
 /-- Subadditivity power bound `(a + b) ^ α ≤ 2 ^ α * (a ^ α + b ^ α)` for `a, b, α ≥ 0`. -/
 theorem rpow_add_le_two_pow_mul {a b α : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hα : 0 ≤ α) :

@@ -13,7 +13,8 @@ public import CslibFrontier.Computability.Machines.Turing.MultiTape.Encodings.Li
 public import CslibFrontier.Computability.Machines.Turing.MultiTape.Encodings.Nat
 public import CslibFrontier.Computability.Machines.Turing.MultiTape.Encodings.Pair
 public import CslibFrontier.Computability.Machines.Turing.MultiTape.Encodings.Unary
-public import Papers.arxiv_2311_06582.GenPowerCard
+public import Papers.arxiv_2311_06582.ArrayTheory
+public import Papers.arxiv_2311_06582.IntegerBounds
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.BitString
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.List
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat
@@ -30,6 +31,7 @@ import Mathlib.Data.Set.Card
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2311_06582.GenPowerCard
 
 /-!
 # Generalised Powers with Sums: Decision Procedure Phases and Verifier (`main.tex:176-257`)
@@ -482,6 +484,7 @@ theorem checkGenPowerSums_eq_true_iff (P : GenPowerSumsInstance) (w : GenPowerSu
             (w.2.2.map fun reg =>
               if P.sumFilter.eval reg.2.2 then reg.2.1 * reg.2.2.getD j 0 else 0).sum) ++
           w.1) = true) := by
+  cases P
   simp only [checkGenPowerSums, Bool.and_eq_true, decide_eq_true_eq, Bool.not_eq_true',
     List.isEmpty_eq_false_iff, List.all_eq_true]
 

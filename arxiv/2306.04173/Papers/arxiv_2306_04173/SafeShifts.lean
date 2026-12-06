@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted from: Clinton T. Conley, Jan Grebík, and Oleg Pikhurko,
-   "Local version of Vizing's theorem for multi-graphs", arXiv:2306.04173v1,
+   "Local version of Vizing's theorem for multi-graphs", arXiv:2306.04173v2,
    https://arxiv.org/abs/2306.04173 (J. Graph Theory, https://doi.org/10.1002/jgt.23155).
    Copyright (c) 2023-2024 Clinton T. Conley, Jan Grebík, and Oleg Pikhurko,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/,
@@ -16,10 +16,10 @@ public import Papers.arxiv_2306_04173.PartialColoring
 /-!
 # $\phi$-Chains, Colour Shifts, $\phi$-Safe Chains, and Safe Shifts
 
-Formalization of $\phi$-chains, colour shifts along chains, $\phi$-safe chains, and Lemma 2.1
+Formalization of $\phi$-chains, colour shifts along chains, $\phi$-safe chains, and Lemma 3
 (`lm:GoodShift`, safe-shift preservation of proper local `[k]`-colourings and potential
 monotonicity / equality characterization) from Section 2 of Clinton T. Conley, Jan Grebík, and
-Oleg Pikhurko, *"Local version of Vizing's theorem for multi-graphs"* (`arXiv:2306.04173v1`),
+Oleg Pikhurko, *"Local version of Vizing's theorem for multi-graphs"* (`arXiv:2306.04173v2`),
 in standard Lean axioms.
 
 ## Main declarations
@@ -28,13 +28,13 @@ in standard Lean axioms.
   `chainShift_pair`, `chainShift_append_cons`, `chainShift_of_notMem`, `chainShift_getLast`,
   `chainShift_getElem_of_lt`, `isSome_chainShift_iff_of_isPhiChain`,
   `isPhiChain_drop_chainShift_take`: structural and domain lemmas for $\phi$-chains and
-  `chainShift` (Sec. 2, lines 232–233).
+  `chainShift` (Sec. 2, lines 151–152).
 - `isSafeChain_singleton_iff`, `isSafeChain_pair_iff`, `isSafeChain_cons_cons_iff`,
   `isSafeChain_take`, `isSafeChain_append_cons`: structural lemmas for $\phi$-safe chains
-  (Sec. 2, lines 234–238).
+  (Sec. 2, lines 153–157).
 - `goodShift`, `goodShift_lt_iff`, `isProperLocalKColoring_chainShift_of_isSafeChain`,
   `potential_chainShift_le_of_isSafeChain`: safe-shift preservation and potential monotonicity /
-  strict-decrease characterization (`\label{lm:GoodShift}`, Sec. 2, lines 246–253).
+  strict-decrease characterization (Lemma 3, Sec. 2, lines 183–189).
 -/
 
 public section

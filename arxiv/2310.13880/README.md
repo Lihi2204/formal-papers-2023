@@ -1,10 +1,10 @@
-# An Elementary Problem in Galois Theory about the Roots of Irreducible Polynomials (`arXiv:2310.13880`)
+# An Elementary Problem in Galois Theory about the Roots of Irreducible Polynomials (`arXiv:2310.13880v2`)
 
-Formalization in Lean 4 of M. Krithika and P. Vanchinathan, *An Elementary Problem in Galois Theory about the Roots of Irreducible Polynomials* (`arXiv:2310.13880`).
+Formalization in Lean 4 of M. Krithika and P. Vanchinathan, *An Elementary Problem in Galois Theory about the Roots of Irreducible Polynomials* (`arXiv:2310.13880v2`).
 
 ## Formalization Notes
 
-The notes below record statement discrepancies discovered during formalization of M. Krithika and P. Vanchinathan, *An Elementary Problem in Galois Theory about the Roots of Irreducible Polynomials* (`arXiv:2310.13880`, compiled source `main.tex`, lines 1–626). All repairs and counterexamples compile under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in [`GroupNormalizers.lean`](Papers/arxiv_2310_13880/GroupNormalizers.lean).
+The notes below record statement discrepancies discovered during formalization of M. Krithika and P. Vanchinathan, *An Elementary Problem in Galois Theory about the Roots of Irreducible Polynomials* (`arXiv:2310.13880v2`, compiled source `main.tex`, lines 1–626). All repairs and counterexamples compile under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in [`GroupNormalizers.lean`](Papers/arxiv_2310_13880/GroupNormalizers.lean).
 
 ### 1. Subsection 3.3 Lemma (`main.tex`, lines 486–494): Missing `|A| ≥ 2` Hypothesis
 
@@ -51,11 +51,10 @@ The notes below record statement discrepancies discovered during formalization o
 - [`GroupNormalizers.lean`](Papers/arxiv_2310_13880/GroupNormalizers.lean): Proposition 1 (Section 2), alternating and dihedral cluster-size theorems, `n = 3` alternating sharpness witness, adjusted formulations of Subsection 3.3 Lemma and Theorem 3 (Section 1), and counterexamples at `|A| = 1` and `k = n - 1`.
 - [`ExampleTwo.lean`](Papers/arxiv_2310_13880/ExampleTwo.lean): Example 2 (`X^4 - t*X^3 - X^2 + t*X + 1` for `t ≥ 4`), irreducibility over `ℚ`, root symmetry `-α⁻¹`, Galois group `4T3` / `DihedralGroup 4`, cluster size `2`, and explicit cluster `{α, -α⁻¹}`.
 - [`NumberFieldApplications.lean`](Papers/arxiv_2310_13880/NumberFieldApplications.lean): Proposition 2 (Section 3.2) and Theorem 2 (Section 1, parts (a) and (b)).
-- [`../arxiv-2310.13880.lean`](Papers/arxiv_2310_13880/): Umbrella import module for `Papers.arxiv_2310_13880`.
 
 ## Build & Verification
 
 ```bash
 lake build
-lake exe axioms --module 'Papers.arxiv_2310_13880'
+lake exe axioms --all
 ```

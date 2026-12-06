@@ -46,10 +46,10 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
-    - "PaperLib.BlockDesign.exists_threshold_isTGDD_fin"
+    - propext
+    - Classical.choice
+    - Quot.sound
+    - PaperLib.BlockDesign.exists_threshold_isTGDD_fin
   sorry_count: 0
   sorry_in_definitions: 0
 

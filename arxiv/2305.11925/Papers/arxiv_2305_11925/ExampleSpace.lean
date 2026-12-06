@@ -10,7 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2305_11925.RectangularBMetric
+public import PaperLib.Topology.MetricSpace.RectangularBMetricSpace.Basic
 public import PaperLib.Topology.MetricSpace.RectangularBMetricSpace.ControlFunction
 
 import Mathlib.Tactic
@@ -70,7 +70,7 @@ and a non-monotone convex contraction witness on the same $s = 3$ carrier for Th
   Case IV follows from $\frac{11}{8} M \le \psi(M) - \phi(M)$.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set PaperLib
 open scoped Topology
@@ -80,7 +80,7 @@ namespace Papers.arxiv_2305_11925
 /-! ### Carrier Set and Distance Function -/
 
 /-- The four-point discrete subset $\{0, 1/5, 1/9, 1/16\} \subset \mathbb{R}$. -/
-noncomputable def fourPointDiscreteSet : Set ℝ := {0, 1 / 5, 1 / 9, 1 / 16}
+@[expose] noncomputable def fourPointDiscreteSet : Set ℝ := {0, 1 / 5, 1 / 9, 1 / 16}
 
 /-- Definitional unfolding of `fourPointDiscreteSet`. -/
 lemma fourPointDiscreteSet_def :
@@ -93,7 +93,7 @@ lemma mem_fourPointDiscreteSet_iff {x : ℝ} :
   simp [fourPointDiscreteSet_def]
 
 /-- The union $\{0, 1/5, 1/9, 1/16\} \cup [1/2, 1] \subset \mathbb{R}$. -/
-noncomputable def fourPointIntervalSet : Set ℝ := fourPointDiscreteSet ∪ Set.Icc (1 / 2) 1
+@[expose] noncomputable def fourPointIntervalSet : Set ℝ := fourPointDiscreteSet ∪ Set.Icc (1 / 2) 1
 
 /-- Definitional unfolding of `fourPointIntervalSet`. -/
 lemma fourPointIntervalSet_def :
@@ -110,22 +110,22 @@ lemma mem_fourPointIntervalSet_iff {x : ℝ} :
 abbrev FourPointIntervalSpace : Type := ↥fourPointIntervalSet
 
 /-- The point $0$ in `FourPointIntervalSpace`. -/
-noncomputable def fourPtZero : FourPointIntervalSpace := ⟨0, by simp⟩
+@[expose] noncomputable def fourPtZero : FourPointIntervalSpace := ⟨0, by simp⟩
 
 /-- The point $1/5$ in `FourPointIntervalSpace`. -/
-noncomputable def fourPtFifth : FourPointIntervalSpace := ⟨1 / 5, by simp⟩
+@[expose] noncomputable def fourPtFifth : FourPointIntervalSpace := ⟨1 / 5, by simp⟩
 
 /-- The point $1/9$ in `FourPointIntervalSpace`. -/
-noncomputable def fourPtNinth : FourPointIntervalSpace := ⟨1 / 9, by simp⟩
+@[expose] noncomputable def fourPtNinth : FourPointIntervalSpace := ⟨1 / 9, by simp⟩
 
 /-- The point $1/16$ in `FourPointIntervalSpace`. -/
-noncomputable def fourPtSixteenth : FourPointIntervalSpace := ⟨1 / 16, by simp⟩
+@[expose] noncomputable def fourPtSixteenth : FourPointIntervalSpace := ⟨1 / 16, by simp⟩
 
 /-- The point $1/2$ in `FourPointIntervalSpace`. -/
-noncomputable def fourPtHalf : FourPointIntervalSpace := ⟨1 / 2, by simp; norm_num⟩
+@[expose] noncomputable def fourPtHalf : FourPointIntervalSpace := ⟨1 / 2, by simp; norm_num⟩
 
 /-- The point $1$ in `FourPointIntervalSpace`. -/
-noncomputable def fourPtOne : FourPointIntervalSpace := ⟨1, by simp; norm_num⟩
+@[expose] noncomputable def fourPtOne : FourPointIntervalSpace := ⟨1, by simp; norm_num⟩
 
 /-- Coercion of `fourPtZero` to $\mathbb{R}$. -/
 @[simp, grind =] lemma coe_fourPtZero : (fourPtZero : ℝ) = 0 := rfl
@@ -193,7 +193,7 @@ private lemma mem_fourPointDiscreteSet_eq_cases {x : FourPointIntervalSpace}
 /-- Symmetric distance on `FourPointIntervalSpace` matching the piecewise prescription on the
 four discrete points $\{0, 1/5, 1/9, 1/16\}$ and $(x - y)^2$ whenever at least one endpoint lies
 in $[\frac{1}{2}, 1]$. -/
-noncomputable def fourPointIntervalDist (x y : FourPointIntervalSpace) : ℝ :=
+@[expose] noncomputable def fourPointIntervalDist (x y : FourPointIntervalSpace) : ℝ :=
   if x = y then 0
   else if ((x : ℝ) = 0 ∧ (y : ℝ) = 1 / 9) ∨ ((x : ℝ) = 1 / 9 ∧ (y : ℝ) = 0) ∨
       ((x : ℝ) = 1 / 5 ∧ (y : ℝ) = 1 / 16) ∨ ((x : ℝ) = 1 / 16 ∧ (y : ℝ) = 1 / 5) then 1 / 10
@@ -602,7 +602,8 @@ theorem not_isRectangularMetric_fourPointIntervalDist :
 
 /-- The step self-mapping sending $[\frac{1}{2}, 1]$ to $1/16$ and $\{0, 1/5, 1/9, 1/16\}$ to
 $0$. -/
-noncomputable def fourPointStepMap (x : FourPointIntervalSpace) : FourPointIntervalSpace :=
+@[expose] noncomputable def fourPointStepMap
+    (x : FourPointIntervalSpace) : FourPointIntervalSpace :=
   if (x : ℝ) ∈ Set.Icc (1 / 2) 1 then fourPtSixteenth else fourPtZero
 
 /-- Definitional unfolding of `fourPointStepMap`. -/
@@ -675,7 +676,7 @@ theorem fourPointStepMap_eq_self_iff {x : FourPointIntervalSpace} :
 
 /-- The piecewise potential function $\varphi(t) = t$ for $t \le 1$ and $2t$ for $t > 1$,
 evaluated on `FourPointIntervalSpace`. -/
-noncomputable def fourPointPotential (x : FourPointIntervalSpace) : ℝ :=
+@[expose] noncomputable def fourPointPotential (x : FourPointIntervalSpace) : ℝ :=
   if (x : ℝ) ≤ 1 then (x : ℝ) else 2 * (x : ℝ)
 
 /-- Definitional unfolding of `fourPointPotential`. -/
@@ -721,7 +722,7 @@ theorem isSeqLowerSemicontinuous_fourPointScaledPotential :
   rw [hcoe.liminf_eq]
 
 /-- Piecewise linear control gauge $\phi(t) = t / 16$ for $t \le 1$ and $t / 8$ for $t > 1$. -/
-noncomputable def piecewiseSixteenthGauge (t : ℝ) : ℝ :=
+@[expose] noncomputable def piecewiseSixteenthGauge (t : ℝ) : ℝ :=
   if t ≤ 1 then t / 16 else t / 8
 
 /-- Definitional unfolding of `piecewiseSixteenthGauge`. -/
@@ -818,7 +819,7 @@ theorem not_isAnsariControlFun_piecewiseSixteenthGauge :
   fun h ↦ not_continuousOn_piecewiseSixteenthGauge h.continuousOn
 
 /-- Continuous linear control gauge $t \mapsto t / 16$. -/
-noncomputable def linearSixteenthGauge (t : ℝ) : ℝ := t / 16
+@[expose] noncomputable def linearSixteenthGauge (t : ℝ) : ℝ := t / 16
 
 /-- Definitional unfolding of `linearSixteenthGauge`. -/
 lemma linearSixteenthGauge_def : linearSixteenthGauge = fun t : ℝ ↦ t / 16 := rfl
@@ -846,7 +847,7 @@ theorem linearSixteenthGauge_le_piecewiseSixteenthGauge {t : ℝ} (_ht : 0 ≤ t
   split_ifs <;> linarith
 
 /-- Altering distance gauge $t \mapsto 3 t / 2$. -/
-noncomputable def threeHalvesGauge (t : ℝ) : ℝ := 3 * t / 2
+@[expose] noncomputable def threeHalvesGauge (t : ℝ) : ℝ := 3 * t / 2
 
 /-- Definitional unfolding of `threeHalvesGauge`. -/
 lemma threeHalvesGauge_def : threeHalvesGauge = fun t : ℝ ↦ 3 * t / 2 := rfl

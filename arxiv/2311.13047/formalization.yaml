@@ -1,0 +1,49 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers/arxiv-2311.13047"
+  description: "Formalization of *On the Largest Prime factor of the $k$-generalized Lucas numbers* by Herbert Batte and Florian Luca (`arXiv:2311.13047v1`)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "On the Largest Prime factor of the k-generalized Lucas numbers"
+    authors:
+      - "Herbert Batte"
+      - "Florian Luca"
+    id: "https://arxiv.org/abs/2311.13047"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2311.13047"
+    source_category: "arxiv"
+    arxiv: "2311.13047"
+    arxiv_version: "v1"
+    language: "en"
+
+classification:
+  arxiv:
+    - "math.NT"
+
+automation:
+  methods:
+    - method: "autonomous"
+  notes: "Autonomous Lean 4 formalization verified by independent kernel and static faithfulness gates."
+
+status:
+  axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+    - PaperLib.NumberField.matveev_reducedDegree_linearForm_log
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by Lean 4 kernel, module-system, linter, and axiom checks (standard Lean axioms plus PaperLib.NumberField.matveev_reducedDegree_linearForm_log)."

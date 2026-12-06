@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zachary Morrison, Benjamin P. Russo,
    Yingzhao Lian, Rushikesh Kamalapurkar, "Fault Detection via Occupation Kernel Principal
-   Component Analysis", arXiv:2303.11138 (v1), https://arxiv.org/abs/2303.11138, DOI:
+   Component Analysis", arXiv:2303.11138 (v2), https://arxiv.org/abs/2303.11138, DOI:
    https://doi.org/10.1109/LCSYS.2023.3287568. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,7 +20,7 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 # Kernel Functions, Reproducing Kernel Hilbert Spaces, and Kernel PCA Background
 
 This module formalizes Section 2 (Background) of Morrison, Russo, Lian, and Kamalapurkar,
-*Fault Detection via Occupation Kernel Principal Component Analysis* (`arXiv:2303.11138v1`),
+*Fault Detection via Occupation Kernel Principal Component Analysis* (`arXiv:2303.11138v2`),
 together with the positive-semidefiniteness and reproducing-kernel Hilbert space constructions
 for the Gaussian radial basis function, exponential dot-product, and linear kernels used in
 the paper's experiments and companion implementation.
@@ -68,23 +68,23 @@ the paper's experiments and companion implementation.
 From `main.tex` and companion code
 `code/OKPCA/lib/KernelRKHS.m`:
 
-* Section 2.1 (`main.tex:73-76`): `pointwiseCovOp`, `isHermitian_pointwiseCovMatrix`,
+* Section 2.1 (`main.tex:82-83`): `pointwiseCovOp`, `isHermitian_pointwiseCovMatrix`,
   `eigenvalues_pointwiseCovMatrix_nonneg`, `pointwiseCovMatrix_spectral_theorem`,
   `finrank_range_pointwiseCovOp_le`, `finrank_range_pointwiseCovOp_le_sub_one`,
   `finrank_range_pointwiseCovOp_eq_of_linearIndependent`, `mem_span_of_pointwiseCovOp_apply_eq`.
-* Section 2.2, Definition 1 (`main.tex:79-83`): `IsKernelFunction`,
+* Section 2.2, Definition 1 (`main.tex:86-88`): `IsKernelFunction`,
   `isKernelFunction_iff_posSemidef`, `isKernelFunction_of_inner_eq`, `isKernelFunction_of_rkhs`.
-* Section 2.2, Definition 2 (`main.tex:85-87`): `rkhsEvalFunctional`, `rkhsReproducingProperty`,
+* Section 2.2, Definition 2 (`main.tex:90-92`): `rkhsEvalFunctional`, `rkhsReproducingProperty`,
   `rkhsKernel_eq_inner`, `rkhsKerFun_apply_eq_kernel`.
-* Section 2.2, equations `\eqref{eq:matrixFormFeatureMap}` and `\eqref{eq:matrixFormCoefficients}`
-  (`main.tex:90-108`): `kpcaCovOp`, `kpcaCovOp_spectral_eigenbasis`, `inner_feature_kpcaCovOp_eq`,
-  `kpca_matrixFormCoefficients`, `kpca_eigenvector_of_gram_eigenvector`,
-  `kpca_eigenfunctions_of_gram_eigenvectors`, `exists_kpca_gram_eigenvector_decomp`.
-* Section 2.2, Definition 3 (`main.tex:109-111`) and Remark 1 (`main.tex:112-114`):
+* Section 2.2, Eqs. (1) and (2) (`main.tex:95-112`): `kpcaCovOp`, `kpcaCovOp_spectral_eigenbasis`,
+  `inner_feature_kpcaCovOp_eq`, `kpca_matrixFormCoefficients`,
+  `kpca_eigenvector_of_gram_eigenvector`, `kpca_eigenfunctions_of_gram_eigenvectors`,
+  `exists_kpca_gram_eigenvector_decomp`.
+* Section 2.2, Definition 3 (`main.tex:113-115`) and Remark 1 (`main.tex:116-118`):
   `nonlinearPrincipalComponent`, `kpcaCenteredGram`, `posSemidef_kpcaCenteredGram`,
   `kpcaCenteredGram_eq_gram_centered`,
   `kpca_centered_eigenfunctions_of_centeredGram_eigenvectors`.
-* Section 4 (`main.tex:264`) and `KernelRKHS.m`: `gaussianKernel`, `posSemidef_gaussianKernel`,
+* Section 4 (`main.tex:244, 341`) and `KernelRKHS.m`: `gaussianKernel`, `posSemidef_gaussianKernel`,
   `GaussianRKHS`, `continuous_kernel_gaussianRKHS`, `continuous_of_mem_gaussianRKHS`,
   `exponentialKernel`, `posSemidef_exponentialKernel`, `ExponentialRKHS`,
   `continuous_kernel_exponentialRKHS`, `continuous_of_mem_exponentialRKHS`, `linearKernel`,
@@ -93,11 +93,11 @@ From `main.tex` and companion code
 
 ## Formalization notes
 
-* Section 2.1 (`main.tex:76`) and Section 2.2 (`main.tex:94`) observe that eigenvectors of the
+* Section 2.1 (`main.tex:83`) and Section 2.2 (`main.tex:98`) observe that eigenvectors of the
   covariance matrix/operator lie in the span of the data; this holds for every eigenvector with
   nonzero eigenvalue (`mem_span_of_pointwiseCovOp_apply_eq`, `mem_span_of_kpcaCovOp_apply_eq`),
   whereas eigenvectors with eigenvalue zero may lie in the orthogonal complement.
-* Section 2.2 (`main.tex:106-108`) writes $K \alpha = \lambda M \alpha$ alongside the normalization
+* Section 2.2 (`main.tex:107-112`) writes $K \alpha = \lambda M \alpha$ alongside the normalization
   $\lambda_k \langle \alpha^{(k)}, \alpha^{(k)} \rangle = 1$ (indexed over $\mathbb{R}^n$ rather
   than $\mathbb{R}^M$); here $\lambda_k$ denotes the Gram eigenvalue
   $K \alpha^{(k)} = \lambda_k \alpha^{(k)}$ (with covariance eigenvalue $\lambda_k / M$) so that the
@@ -105,7 +105,7 @@ From `main.tex` and companion code
   for compiling counterexamples and sharp repairs.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -262,6 +262,7 @@ section PCAAndKPCA
 
 /-- Empirical covariance operator `C = M⁻¹ • ∑ j, (x j ⊗ x j)` for `M` observations in `ℝ^n`
 (`EuclideanSpace ℝ (Fin n)`). -/
+@[expose]
 def pointwiseCovOp {n M : ℕ} (x : Fin M → EuclideanSpace ℝ (Fin n)) :
     EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n) :=
   InnerProductSpace.featureCovOp x
@@ -280,6 +281,7 @@ theorem pointwiseCovOp_apply {n M : ℕ} (x : Fin M → EuclideanSpace ℝ (Fin 
 
 /-- Empirical covariance matrix `C = (1 / M) ∑ j, x_j x_jᵀ ∈ ℝ^{n × n}` for `M` observations in
 `EuclideanSpace ℝ (Fin n)`. -/
+@[expose]
 def pointwiseCovMatrix {n M : ℕ} (x : Fin M → EuclideanSpace ℝ (Fin n)) :
     Matrix (Fin n) (Fin n) ℝ :=
   Matrix.of fun a b ↦ ((M : ℝ)⁻¹) * ∑ j : Fin M, x j a * x j b
@@ -418,6 +420,7 @@ theorem mem_span_of_pointwiseCovOp_apply_eq {n M : ℕ} (x : Fin M → Euclidean
 
 /-- Feature-space KPCA covariance operator `C = M⁻¹ • ∑ j, (Φ (x j) ⊗ Φ (x j))` on a real
 Hilbert space `H`. -/
+@[expose]
 def kpcaCovOp {X H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] {M : ℕ}
     (Φ : X → H) (x : Fin M → X) : H →L[ℝ] H :=
   InnerProductSpace.featureCovOp (fun j ↦ Φ (x j))
@@ -557,6 +560,7 @@ theorem exists_kpca_gram_eigenvector_decomp {X H : Type*} [NormedAddCommGroup H]
 
 /-- The *nonlinear principal component* of `{x_j}` at a test point `x` corresponding to a feature
 map `Φ : X → H` and an eigenfunction `v` of the covariance operator, defined as `⟪v, Φ x⟫_ℝ`. -/
+@[expose]
 def nonlinearPrincipalComponent {X H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     (Φ : X → H) (v : H) (x : X) : ℝ :=
   ⟪v, Φ x⟫_ℝ
@@ -576,6 +580,7 @@ theorem nonlinearPrincipalComponent_sum_smul {X H : Type*} [NormedAddCommGroup H
   rw [real_inner_smul_left]
 
 /-- Centered Gram matrix `K̃ = K - J_M K - K J_M + J_M K J_M` for uncentered observations. -/
+@[expose]
 def kpcaCenteredGram {M : ℕ} (K : Matrix (Fin M) (Fin M) ℝ) : Matrix (Fin M) (Fin M) ℝ :=
   Matrix.centerGram K
 
@@ -648,6 +653,7 @@ variable {E : Type*} [NormedAddCommGroup E]
 
 /-- The Gaussian radial basis function kernel `k_μ(x, y) = exp(- ‖x - y‖ ^ 2 / μ)` with width
 parameter `μ > 0` on a normed additive commutative group `E`. -/
+@[expose]
 def gaussianKernel (μ : ℝ) (x y : E) : ℝ :=
   Real.exp (- ‖x - y‖ ^ 2 / μ)
 
@@ -737,6 +743,7 @@ theorem posSemidef_gaussianKernel {μ : ℝ} (hμ : 0 < μ) :
   exact hprod
 
 /-- Operator-kernel positivity instance for `gaussianKernel μ` when `Fact (0 < μ)`. -/
+@[expose]
 instance instFactPosSemidefGaussianKernelOp {μ : ℝ} [hμ : Fact (0 < μ)] :
     Fact (TauCeti.positiveDefiniteKernelOperator (gaussianKernel (E := E) μ)).PosSemidef :=
   ⟨TauCeti.posSemidef_positiveDefiniteKernelOperator (posSemidef_gaussianKernel hμ.out)⟩
@@ -777,6 +784,7 @@ theorem continuous_of_mem_gaussianRKHS {μ : ℝ} [Fact (0 < μ)] (g : GaussianR
 
 /-- The exponential dot-product kernel `k_μ(x, y) = exp(⟪x, y⟫_ℝ / μ)` (`μ > 0`) on a real inner
 product space `E`. -/
+@[expose]
 def exponentialKernel (μ : ℝ) (x y : E) : ℝ :=
   Real.exp (⟪x, y⟫_ℝ / μ)
 
@@ -805,6 +813,7 @@ theorem continuous_exponentialKernel (μ : ℝ) :
 
 /-- The scaled linear inner-product kernel `k_μ(x, y) = ⟪x, y⟫_ℝ / μ` (`μ > 0`) on a real inner
 product space `E`. -/
+@[expose]
 def linearKernel (μ : ℝ) (x y : E) : ℝ :=
   ⟪x, y⟫_ℝ / μ
 
@@ -831,11 +840,13 @@ theorem continuous_linearKernel (μ : ℝ) :
   fun_prop
 
 /-- Operator-kernel positivity instance for `exponentialKernel μ` when `Fact (0 < μ)`. -/
+@[expose]
 instance instFactPosSemidefExponentialKernelOp {μ : ℝ} [hμ : Fact (0 < μ)] :
     Fact (TauCeti.positiveDefiniteKernelOperator (exponentialKernel (E := E) μ)).PosSemidef :=
   ⟨TauCeti.posSemidef_positiveDefiniteKernelOperator (posSemidef_exponentialKernel hμ.out)⟩
 
 /-- Operator-kernel positivity instance for `linearKernel μ` when `Fact (0 < μ)`. -/
+@[expose]
 instance instFactPosSemidefLinearKernelOp {μ : ℝ} [hμ : Fact (0 < μ)] :
     Fact (TauCeti.positiveDefiniteKernelOperator (linearKernel (E := E) μ)).PosSemidef :=
   ⟨TauCeti.posSemidef_positiveDefiniteKernelOperator (posSemidef_linearKernel hμ.out)⟩

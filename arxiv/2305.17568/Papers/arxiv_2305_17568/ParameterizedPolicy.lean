@@ -22,6 +22,7 @@ import Mathlib.Analysis.Calculus.FDeriv.Comp
 import Mathlib.Analysis.Calculus.FDeriv.Mul
 import Mathlib.Analysis.Calculus.FDeriv.Pi
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Mathlib.Tactic.Linter.Style
 import TauCeti.Analysis.Calculus.Gradient
 import TauCeti.Probability.ProbabilityMassFunction.Finite
 
@@ -30,7 +31,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 
 Formalization of the parameterized factorized policy setup, shadow rewards and shadow Q-functions
 (`Definition 3.1`), the policy gradient theorem under general
-parameterization (`Lemma B.1`), and the primal and dual
+parameterization (`Lemma D.1`), and the primal and dual
 Lagrangian gradient identities of Donghao Ying, Yunkai Zhang, Yuhao Ding, Alec Koppel, and Javad
 Lavaei, *Scalable Primal-Dual Actor-Critic Method for Safe Multi-Agent RL with General Utilities*
 (`arXiv:2305.17568v1`).
@@ -55,7 +56,7 @@ Lavaei, *Scalable Primal-Dual Actor-Critic Method for Safe Multi-Agent RL with G
   `Papers.arxiv_2305_17568.gradient_policyValue_eq_sum_euc`,
   `Papers.arxiv_2305_17568.gradient_policyValue_eq_discountedExpectation`,
   `Papers.arxiv_2305_17568.hasSum_policyGradient_trajectoryQ`,
-  `Papers.arxiv_2305_17568.hasSum_policyGradient_reinforce`: Lemma B.1 establishing the value
+  `Papers.arxiv_2305_17568.hasSum_policyGradient_reinforce`: Lemma D.1 establishing the value
   gradient, occupancy-flow chain formula, $d^\pi$-expectation form, and infinite discounted
   trajectory series representations on arbitrary complete Hilbert parameter spaces.
 * `Papers.arxiv_2305_17568.hasGradientAt_localUtilityParam`,
@@ -72,11 +73,11 @@ Corresponds to `arXiv:2305.17568v1`:
   `ParamFactorizedPolicy`, `localScore`, `globalScore`, `shadowReward`, `shadowQValue`,
   `hasGradientAt_localUtilityParam`, `hasGradientAt_lagrangianParam`,
   `gradient_lagrangianParam_apply`.
-- Appendix B:
+- Appendix D.2 (`Lemma D.1`):
   `hasGradientAt_policyValue`, `gradient_policyValue_eq_sum_euc`,
   `gradient_policyValue_eq_discountedExpectation`, `hasSum_policyGradient_trajectoryQ`,
   `hasSum_policyGradient_reinforce`.
-- Section 3.3 & Appendix C.3: `hasGradientAt_lagrangianParam_dual`.
+- Section 3.3 & Appendix F.2: `hasGradientAt_lagrangianParam_dual`.
 
 ## Formalization Notes
 
@@ -440,7 +441,7 @@ theorem globalScore_eq_toLp_localScore [∀ i, Fintype (A i)]
   rw [globalScore_def]
   exact (hasGradientAt_log_globalPolicy π θ s a hpos hdiff).gradient
 
-/-- Coordinate identity `\label{eq:grad_lagrangian}`:
+/-- Coordinate identity (supporting Eq. (10)):
 $(\nabla_\theta \log \pi_\theta(a \mid s))_i = \nabla_{\theta_i} \log \pi_{\theta_i}^i(a_i \mid s)$.
 -/
 theorem globalScore_apply [∀ i, Fintype (A i)]
@@ -654,14 +655,14 @@ def shadowReward (i : Fin n) (u : (S i × A i → ℝ) → ℝ) (mdp : MultiAgen
 /-- Definitional unfolding of `shadowReward`. -/
 theorem shadowReward_def (i : Fin n) (u : (S i × A i → ℝ) → ℝ) (mdp : MultiAgentCMDP n S A)
     (π : FactorizedPolicy S A) :
-    shadowReward i u mdp π = eucGrad u (fun p ↦ localOccupancy mdp π i p.1 p.2) := (rfl)
+    shadowReward i u mdp π = eucGrad u (fun p ↦ localOccupancy mdp π i p.1 p.2) := by rfl
 
 /-- For a linear utility `linearUtility r`, the shadow reward is identically `r`. -/
 @[simp]
 theorem shadowReward_linearUtility (i : Fin n) (r : S i × A i → ℝ) (mdp : MultiAgentCMDP n S A)
     (π : FactorizedPolicy S A) :
     shadowReward i (linearUtility r) mdp π = r :=
-  eucGrad_linearUtility r _
+  eucGrad_linearUtility r (fun p ↦ localOccupancy mdp π i p.1 p.2)
 
 /-- Global state-action Q-function $Q^\pi(\tilde{r}_i; s, a)$ associated with a local reward
 $r_i : \mathcal{S}_i \times \mathcal{A}_i \to \mathbb{R}$. -/
@@ -675,7 +676,7 @@ theorem localRewardQValue_def (mdp : MultiAgentCMDP n S A) (π : FactorizedPolic
     (r : S i × A i → ℝ) :
     localRewardQValue mdp π i r = fun s a ↦
       ProbabilityTheory.randPolicyQValue mdp.globalTransition (liftLocalReward i r)
-        mdp.discount_nonneg mdp.discount_lt_one (globalPolicy π) (s, a) := (rfl)
+        mdp.discount_nonneg mdp.discount_lt_one (globalPolicy π) (s, a) := by rfl
 
 /-- Uniform bound $|Q^\pi(\tilde{r}_i; s, a)| \le \|r_i\|_\infty / (1 - \gamma)$. -/
 theorem abs_localRewardQValue_le (mdp : MultiAgentCMDP n S A) (π : FactorizedPolicy S A)
@@ -695,7 +696,7 @@ def shadowQValue (i : Fin n) (u : (S i × A i → ℝ) → ℝ) (mdp : MultiAgen
 theorem shadowQValue_def (i : Fin n) (u : (S i × A i → ℝ) → ℝ) (mdp : MultiAgentCMDP n S A)
     (π : FactorizedPolicy S A) (s : GlobalState S) (a : GlobalAction A) :
     shadowQValue i u mdp π s a =
-      localRewardQValue mdp π i (shadowReward i u mdp π) s a := (rfl)
+      localRewardQValue mdp π i (shadowReward i u mdp π) s a := by rfl
 
 /-- Additivity of `localRewardQValue` in the local reward vector. -/
 theorem localRewardQValue_add (mdp : MultiAgentCMDP n S A) (π : FactorizedPolicy S A)
@@ -787,7 +788,7 @@ theorem hasGradientAt_policyOccupancyFlow_coord (P : S → A → PMF S) (ρ : PM
   rw [heq] at hfderiv
   exact ⟨_, hasFDerivAt_iff_hasGradientAt.mp hfderiv⟩
 
-/-- Policy gradient theorem (`Lemma B.1`):
+/-- Policy gradient theorem (`Lemma D.1`):
 under positivity and differentiability of $\pi_{\theta'}(\cdot \mid s)$ at $\theta \in E$,
 $V^{\pi_{\theta'}}(r)$ has gradient at $\theta$ given by the $d^{\pi_\theta}$-expectation formula
 $\frac{1}{1 - \gamma}\sum_{s, a} d^{\pi_\theta}(s)\,\pi_\theta(a \mid s)\,Q^{\pi_\theta}(r; s, a)
@@ -828,7 +829,7 @@ theorem hasGradientAt_policyValue (P : S → A → PMF S) (r : S → A → ℝ) 
   congr 1
   field_simp [h1γ]
 
-/-- Occupancy-flow chain-rule form of Lemma B.1:
+/-- Occupancy-flow chain-rule form of Lemma D.1:
 $\nabla_\theta V^{\pi_\theta}(r) = r^\top \cdot \nabla_\theta \lambda^{\pi_\theta}
 = \sum_{s, a} r(s, a)\,\nabla_\theta \lambda^{\pi_\theta}(s, a)$. -/
 theorem gradient_policyValue_eq_sum_euc (P : S → A → PMF S) (r : S → A → ℝ) (ρ : PMF S) {γ : ℝ}
@@ -866,7 +867,7 @@ theorem gradient_policyValue_eq_sum_euc (P : S → A → PMF S) (r : S → A →
       InnerProductSpace.toDual_apply_apply, smul_eq_mul]
   exact hsum.gradient
 
-/-- First equivalent form of Lemma B.1:
+/-- First equivalent form of Lemma D.1:
 $\nabla_\theta V^{\pi_\theta}(r) = \frac{1}{1 - \gamma}
 \mathbb{E}_{s \sim d^{\pi_\theta}} \mathbb{E}_{a \sim \pi_\theta(\cdot \mid s)}
 [\nabla_\theta \log \pi_\theta(a \mid s)\cdot Q^{\pi_\theta}(r; s, a)]$. -/
@@ -883,7 +884,7 @@ theorem gradient_policyValue_eq_discountedExpectation (P : S → A → PMF S) (r
               gradient (fun θ' ↦ Real.log (π θ' s a).toReal) θ) :=
   (hasGradientAt_policyValue P r ρ hγ₀ hγ₁ π θ hpos hdiff).gradient
 
-/-- Second equivalent form of Lemma B.1:
+/-- Second equivalent form of Lemma D.1:
 $\sum_{k=0}^\infty \gamma^k \mathbb{E}[\nabla_\theta \log \pi_\theta(a^k \mid s^k) \cdot
 Q^{\pi_\theta}(r; s^k, a^k)]$ converges to $\nabla_\theta V^{\pi_\theta}(r)$. -/
 theorem hasSum_policyGradient_trajectoryQ (P : S → A → PMF S) (r : S → A → ℝ) (ρ : PMF S)
@@ -946,7 +947,7 @@ theorem hasSum_policyGradient_trajectoryQ (P : S → A → PMF S) (r : S → A �
     simpa only [← hterm] using hs
   exact hlim ▸ hs'
 
-/-- Third equivalent form of Lemma B.1:
+/-- Third equivalent form of Lemma D.1:
 the causal REINFORCE cumulative-score trajectory series
 $\sum_{k=0}^\infty \gamma^k \mathbb{E}[r(s^k, a^k) \sum_{k'=0}^k \nabla_\theta \log
 \pi_\theta(a^{k'} \mid s^{k'})]$ converges to $\nabla_\theta V^{\pi_\theta}(r)$. -/
@@ -1312,5 +1313,9 @@ theorem gradient_lagrangianParam_dual_apply (mdp : MultiAgentCMDP n S A)
 end DualGradient
 
 end MultiAgentLagrangianGradients
+
+attribute [nolint defsWithUnderscore] GlobalParam ParamFactorizedPolicy eucGrad evalParamPolicy
+  globalPolicyValue globalScore liftLocalReward localRewardQValue localScore paramSingle
+  paramUpdate shadowQValue shadowReward
 
 end Papers.arxiv_2305_17568

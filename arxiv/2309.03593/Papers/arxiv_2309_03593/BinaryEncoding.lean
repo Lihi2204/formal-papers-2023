@@ -21,8 +21,8 @@ import Mathlib.Data.List.FinRange
 
 This module formalizes the binary disequality and upper-bound CNF encodings from Appendix A of
 Sebastiaan Brand, Tim Coopmans, and Alfons Laarman, *Quantum Graph-State Synthesis with SAT*
-(`arXiv:2309.03593`, Equations (10)–(11), `\label{eq:neq}` and `\label{eq:leq}`,
-`main.tex:968-984`), using the upstream `Cslib.Logic.PL.CNF` carrier from `CslibFrontier`.
+(`arXiv:2309.03593`, Equations (12)–(13), `main.tex:968-984`), using the upstream
+`Cslib.Logic.PL.CNF` carrier from `CslibFrontier`.
 
 ## Main definitions
 
@@ -30,9 +30,9 @@ Sebastiaan Brand, Tim Coopmans, and Alfons Laarman, *Quantum Graph-State Synthes
   `Fin m → Bool`.
 * `Papers.arxiv_2309_03593.natToBits`: `m`-bit binary expansion of a natural number.
 * `Papers.arxiv_2309_03593.cnfNeq`: the single-clause CNF encoding `f_≠(y, b)` of `y ≠ b`
-  (`\label{eq:neq}`, `main.tex:972`).
+  (Equation (12), `main.tex:972`).
 * `Papers.arxiv_2309_03593.cnfLeq`: the CNF encoding `f_≤(y, b)` of `y ≤ b`
-  (`\label{eq:leq}`, `main.tex:977`).
+  (Equation (13), `main.tex:977`).
 * `Papers.arxiv_2309_03593.cnfOrClause`: prefixing a disjunctive guard clause to every clause
   of a CNF formula (used to express implications `A → B` as `¬A ∨ B` in CNF).
 
@@ -151,8 +151,7 @@ theorem bitsToNat_injective {m : ℕ} : Function.Injective (bitsToNat (m := m)) 
   have := congrArg (natToBits m) h
   simpa using this
 
-/-- Bitwise characterization of `bitsToNat f ≤ bitsToNat g` matching Eq. (11) (`\label{eq:leq}`,
-`main.tex:977`). -/
+/-- Bitwise characterization of `bitsToNat f ≤ bitsToNat g` matching Eq. (13) (`main.tex:977`). -/
 theorem bitsToNat_le_iff {m : ℕ} (f g : Fin m → Bool) :
     bitsToNat f ≤ bitsToNat g ↔
       ∀ i : Fin m, g i = false →
@@ -229,7 +228,7 @@ section CNFEncodings
 
 variable {V : Type*}
 
-/-- **Equation (10) (`\label{eq:neq}`, `main.tex:972`)**: single-clause CNF encoding
+/-- **Equation (12) (`main.tex:972`)**: single-clause CNF encoding
 `f_≠(y, b)` of `bitsToNat (σ ∘ vars) ≠ b`, containing `y_i` when bit `i` of `b` is `0` and
 `¬y_i` when bit `i` of `b` is `1`. -/
 def cnfNeq {m : ℕ} (vars : Fin m → V) (b : ℕ) : Clause V :=
@@ -260,7 +259,7 @@ theorem eval_cnfNeq_iff {m : ℕ} (vars : Fin m → V) {b : ℕ} (hb : b < 2 ^ m
     refine ⟨(vars i, !(b.testBit i.val)), ⟨i, rfl⟩, ?_⟩
     cases h1 : σ (vars i) <;> cases h2 : b.testBit i.val <;> simp_all
 
-/-- **Equation (11) (`\label{eq:leq}`, `main.tex:977`)**: CNF encoding `f_≤(y, b)` of
+/-- **Equation (13) (`main.tex:977`)**: CNF encoding `f_≤(y, b)` of
 `bitsToNat (σ ∘ vars) ≤ b`. For every bit position `i` with `b_i = 0`, adds the clause
 `¬y_i ∨ ⋁_{j > i, b_j = 1} ¬y_j`. -/
 def cnfLeq {m : ℕ} (vars : Fin m → V) (b : ℕ) : CNF V :=

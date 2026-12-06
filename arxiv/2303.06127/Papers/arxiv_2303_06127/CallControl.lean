@@ -262,7 +262,9 @@ public theorem algGaray_accept_iff (I : HalfOpenInterval) (S : Finset HalfOpenIn
       (∀ J ∈ S, J.Conflicts I → 2 * I.length < J.length) ∨
       ∃ J ∈ S, J.ProperSubsumes I := by
   unfold algGaray
-  simp only [decide_eq_true_eq]
+  by_cases h : (∀ J ∈ S, J.Conflicts I → 2 * I.length < J.length) ∨
+      ∃ J ∈ S, J.ProperSubsumes I <;>
+    simp [h]
 
 /-- `algGaray` accepts any interval conflicting with no interval in `S`. -/
 public theorem algGaray_step_of_no_conflict {S : Finset HalfOpenInterval} {I : HalfOpenInterval}

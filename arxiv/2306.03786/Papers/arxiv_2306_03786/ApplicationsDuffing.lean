@@ -58,6 +58,7 @@ open scoped ContDiff
 $v_0(t) = \frac{1}{10}\cos t + \frac{3}{10}\sin t + \frac{5}{2}e^{-t} - \frac{8}{5}e^{-2t}$
 solving $v_0'' + 3v_0' + 2v_0 = \cos t$ with $v_0(0) = v_0'(0) = 1$ (`eq:duffing`,
 `ms.tex:632–634`). -/
+@[nolint defsWithUnderscore]
 noncomputable def duffingOrderZeroSol (t : ℝ) : ℝ :=
   (1 / 10) * Real.cos t + (3 / 10) * Real.sin t +
     (5 / 2) * Real.exp (-t) - (8 / 5) * Real.exp (-2 * t)
@@ -142,7 +143,8 @@ $v_0(0) = 1$, $v_0'(0) = 1$, and $v_0''(t) + 3v_0'(t) + 2v_0(t) = \cos t$. -/
 theorem duffing_orderZero_ode :
     duffingOrderZeroSol 0 = 1 ∧
       iteratedDeriv 1 duffingOrderZeroSol 0 = 1 ∧
-      ∀ t : ℝ, ODE.realPolyDiffOp (X ^ 2 + 3 * X + 2) duffingOrderZeroSol t = Real.cos t := by
+      ∀ t : ℝ,
+        PaperLib.ODE.realPolyDiffOp (X ^ 2 + 3 * X + 2) duffingOrderZeroSol t = Real.cos t := by
   refine ⟨?_, ?_, ?_⟩
   · simp only [duffingOrderZeroSol_apply, Real.cos_zero, Real.sin_zero, neg_zero, mul_zero,
       Real.exp_zero]
@@ -154,9 +156,10 @@ theorem duffing_orderZero_ode :
     have hP_eq : (X ^ 2 + 3 * X + 2 : ℝ[X]) = X ^ 2 + C 3 * X + C 2 := by
       simp [map_ofNat]
     rw [hP_eq]
-    simp only [ODE.realPolyDiffOp_add_left, ODE.realPolyDiffOp_X_pow 2,
-      ODE.realPolyDiffOp_C_mul, ODE.realPolyDiffOp_X, ODE.realPolyDiffOp_C,
-      duffingOrderZeroSol_deriv2, duffingOrderZeroSol_deriv1, duffingOrderZeroSol_apply]
+    simp only [PaperLib.ODE.realPolyDiffOp_add_left, PaperLib.ODE.realPolyDiffOp_X_pow 2,
+      PaperLib.ODE.realPolyDiffOp_C_mul, PaperLib.ODE.realPolyDiffOp_X,
+      PaperLib.ODE.realPolyDiffOp_C, duffingOrderZeroSol_deriv2, duffingOrderZeroSol_deriv1,
+      duffingOrderZeroSol_apply]
     ring
 
 /-- Identification of the order-$0$ Duffing ODE error operator with `NeuralNetwork.physicsResidual`
@@ -164,9 +167,9 @@ theorem duffing_orderZero_ode :
 $(u_0 - v_0)''(t) + 3(u_0 - v_0)'(t) + 2(u_0 - v_0)(t) =
 \mathcal{R}_{\mathrm{PINN}}(\mathcal{L}_{\mathrm{Duff}, 0}, \cos)(u_0)(t)$. -/
 theorem duffing_orderZero_physicsResidual {u₀ : ℝ → ℝ} {t : ℝ} (hu₀ : ContDiffAt ℝ 2 u₀ t) :
-    ODE.realPolyDiffOp (X ^ 2 + 3 * X + 2) (errFun u₀ duffingOrderZeroSol) t =
+    PaperLib.ODE.realPolyDiffOp (X ^ 2 + 3 * X + 2) (errFun u₀ duffingOrderZeroSol) t =
       NeuralNetwork.physicsResidual
-        (ODE.realPolyDiffOp (X ^ 2 + 3 * X + 2)) Real.cos u₀ t := by
+        (PaperLib.ODE.realPolyDiffOp (X ^ 2 + 3 * X + 2)) Real.cos u₀ t := by
   have hdeg : (X ^ 2 + 3 * X + 2 : ℝ[X]).natDegree = 2 := by compute_degree!
   have hu₀' : ContDiffAt ℝ (X ^ 2 + 3 * X + 2 : ℝ[X]).natDegree u₀ t := by
     rw [hdeg]; exact hu₀
@@ -184,13 +187,15 @@ theorem duffing_perturbation_bound {u v r : ℕ → ℝ → ℝ}
     (hicu_succ : ∀ j < 6, ∀ m < 2, iteratedDeriv m (u (j + 1)) 0 = 0)
     (hicv_succ : ∀ j < 6, ∀ m < 2, iteratedDeriv m (v (j + 1)) 0 = 0)
     (hr_cont : ∀ j ≤ 6, ContinuousOn (r j) (Icc 0 2))
-    (hv0 : ∀ t ∈ Icc (0 : ℝ) 2, ODE.realPolyDiffOp (X ^ 2 + 3 * X + 2) (v 0) t = Real.cos t)
+    (hv0 : ∀ t ∈ Icc (0 : ℝ) 2,
+      PaperLib.ODE.realPolyDiffOp (X ^ 2 + 3 * X + 2) (v 0) t = Real.cos t)
     (hu0 : ∀ t ∈ Icc (0 : ℝ) 2,
-      ODE.realPolyDiffOp (X ^ 2 + 3 * X + 2) (u 0) t = Real.cos t + r 0 t)
+      PaperLib.ODE.realPolyDiffOp (X ^ 2 + 3 * X + 2) (u 0) t = Real.cos t + r 0 t)
     (hv_succ : ∀ j < 6, ∀ t ∈ Icc (0 : ℝ) 2,
-      ODE.realPolyDiffOp (X ^ 2 + 3 * X + 2) (v (j + 1)) t + nlCoeff 3 j (fun m ↦ v m t) = 0)
+      PaperLib.ODE.realPolyDiffOp (X ^ 2 + 3 * X + 2) (v (j + 1)) t +
+        nlCoeff 3 j (fun m ↦ v m t) = 0)
     (hu_succ : ∀ j < 6, ∀ t ∈ Icc (0 : ℝ) 2,
-      ODE.realPolyDiffOp (X ^ 2 + 3 * X + 2) (u (j + 1)) t + nlCoeff 3 j (fun m ↦ u m t) =
+      PaperLib.ODE.realPolyDiffOp (X ^ 2 + 3 * X + 2) (u (j + 1)) t + nlCoeff 3 j (fun m ↦ u m t) =
         r (j + 1) t)
     {t eps : ℝ} (ht : t ∈ Icc (0 : ℝ) 2)
     (hv_sum : Summable (fun j ↦ eps ^ j * v j t)) :
@@ -338,14 +343,14 @@ theorem duffing_perturbation_witness :
       (∀ j < 6, ∀ m < 2, iteratedDeriv m (u (j + 1)) 0 = 0) ∧
       (∀ j < 6, ∀ m < 2, iteratedDeriv m (v (j + 1)) 0 = 0) ∧
       (∀ j ≤ 6, ContinuousOn (r j) (Icc 0 2)) ∧
-      (∀ t ∈ Icc (0 : ℝ) 2, ODE.realPolyDiffOp (X ^ 2 + 3 * X + 2) (v 0) t = Real.cos t) ∧
+      (∀ t ∈ Icc (0 : ℝ) 2, PaperLib.ODE.realPolyDiffOp (X ^ 2 + 3 * X + 2) (v 0) t = Real.cos t) ∧
       (∀ t ∈ Icc (0 : ℝ) 2,
-        ODE.realPolyDiffOp (X ^ 2 + 3 * X + 2) (u 0) t = Real.cos t + r 0 t) ∧
+        PaperLib.ODE.realPolyDiffOp (X ^ 2 + 3 * X + 2) (u 0) t = Real.cos t + r 0 t) ∧
       (∀ j < 6, ∀ t ∈ Icc (0 : ℝ) 2,
-        ODE.realPolyDiffOp (X ^ 2 + 3 * X + 2) (v (j + 1)) t +
+        PaperLib.ODE.realPolyDiffOp (X ^ 2 + 3 * X + 2) (v (j + 1)) t +
           nlCoeff 3 j (fun m ↦ v m t) = 0) ∧
       (∀ j < 6, ∀ t ∈ Icc (0 : ℝ) 2,
-        ODE.realPolyDiffOp (X ^ 2 + 3 * X + 2) (u (j + 1)) t +
+        PaperLib.ODE.realPolyDiffOp (X ^ 2 + 3 * X + 2) (u (j + 1)) t +
           nlCoeff 3 j (fun m ↦ u m t) = r (j + 1) t) ∧
       (∀ t ∈ Icc (0 : ℝ) 2, Summable (fun j ↦ eps ^ j * v j t)) ∧
       ∀ t ∈ Icc (0 : ℝ) 2,
@@ -377,7 +382,7 @@ theorem duffing_perturbation_witness :
   have hinv_props : ∀ (g : ℝ → ℝ), Continuous g →
       ContDiff ℝ 2 (duffingRightInv g) ∧
       (∀ m < 2, iteratedDeriv m (duffingRightInv g) 0 = 0) ∧
-      (∀ t : ℝ, ODE.realPolyDiffOp P (duffingRightInv g) t = g t) := fun g hg ↦ by
+      (∀ t : ℝ, PaperLib.ODE.realPolyDiffOp P (duffingRightInv g) t = g t) := fun g hg ↦ by
     let F : ℝ → ℂ := (List.ofFn roots).foldl (fun acc lam ↦ intOp lam acc) (fun s ↦ (g s : ℂ))
     have hF_eq : ∀ s : ℝ, F s = (duffingRightInv g s : ℂ) := duffingRightInv_eq g
     have hg_c : Continuous (fun s : ℝ ↦ (g s : ℂ)) := Complex.continuous_ofReal.comp hg
@@ -397,7 +402,7 @@ theorem duffing_perturbation_witness :
         change deriv (Complex.reCLM ∘ F) 0 = 0
         rw [hd, Complex.reCLM_apply]
         exact (congrArg Complex.re hm0).trans Complex.zero_re
-    have hode_g : ∀ t : ℝ, ODE.realPolyDiffOp P (duffingRightInv g) t = g t := fun t ↦ by
+    have hode_g : ∀ t : ℝ, PaperLib.ODE.realPolyDiffOp P (duffingRightInv g) t = g t := fun t ↦ by
       have hdeg : P.natDegree = 2 := by dsimp only [P]; compute_degree!
       have hcd_P : ContDiffAt ℝ P.natDegree (duffingRightInv g) t := by
         rw [hdeg]; exact hre_cd.contDiffAt
@@ -593,9 +598,9 @@ theorem duffing_perturbation_witness :
     · exact ((continuous_const.mul (continuous_pow 2)).add
         (continuous_const.mul continuous_id) |>.add continuous_const).continuousOn
     · exact continuousOn_nlCoeff 3 j fun m _ ↦ (hu_cd_all m).continuous.continuousOn
-  have hv0 : ∀ t ∈ Icc (0 : ℝ) 2, ODE.realPolyDiffOp P (v 0) t = Real.cos t := fun t _ ↦ by
+  have hv0 : ∀ t ∈ Icc (0 : ℝ) 2, PaperLib.ODE.realPolyDiffOp P (v 0) t = Real.cos t := fun t _ ↦ by
     dsimp only [v]; rw [duffingPertMode_zero]; exact duffing_orderZero_ode.2.2 t
-  have hu0 : ∀ t ∈ Icc (0 : ℝ) 2, ODE.realPolyDiffOp P (u 0) t = Real.cos t + r 0 t := by
+  have hu0 : ∀ t ∈ Icc (0 : ℝ) 2, PaperLib.ODE.realPolyDiffOp P (u 0) t = Real.cos t + r 0 t := by
     intro t _
     have hu0_fun : u 0 = duffingOrderZeroSol + fun s ↦ s ^ 2 := rfl
     have hdeg : P.natDegree = 2 := by dsimp only [P]; compute_degree!
@@ -603,7 +608,7 @@ theorem duffing_perturbation_witness :
       rw [hdeg]; exact (duffingOrderZeroSol_contDiff 2).contDiffAt
     have hcd2 : ContDiffAt ℝ P.natDegree (fun s : ℝ ↦ s ^ 2) t := by
       rw [hdeg]; exact ((contDiff_id.pow 2).of_le le_top).contDiffAt
-    rw [hu0_fun, ODE.realPolyDiffOp_add P hcd1 hcd2, duffing_orderZero_ode.2.2 t]
+    rw [hu0_fun, PaperLib.ODE.realPolyDiffOp_add P hcd1 hcd2, duffing_orderZero_ode.2.2 t]
     have hP_eq : P = X ^ 2 + C 3 * X + C 2 := by simp [P, map_ofNat]
     have hsq_d1 : deriv (fun s : ℝ ↦ s ^ 2) t = 2 * t := by
       simp
@@ -612,11 +617,12 @@ theorem duffing_perturbation_witness :
         from funext fun s ↦ by simp]
       simp
     rw [hP_eq]
-    simp only [ODE.realPolyDiffOp_add_left, ODE.realPolyDiffOp_X_pow 2, ODE.realPolyDiffOp_C_mul,
-      ODE.realPolyDiffOp_X, ODE.realPolyDiffOp_C, hsq_d2, hsq_d1, r, ↓reduceIte]
+    simp only [PaperLib.ODE.realPolyDiffOp_add_left, PaperLib.ODE.realPolyDiffOp_X_pow 2,
+      PaperLib.ODE.realPolyDiffOp_C_mul, PaperLib.ODE.realPolyDiffOp_X,
+      PaperLib.ODE.realPolyDiffOp_C, hsq_d2, hsq_d1, r, ↓reduceIte]
     ring
   have hv_succ : ∀ j < 6, ∀ t ∈ Icc (0 : ℝ) 2,
-      ODE.realPolyDiffOp P (v (j + 1)) t + nlCoeff 3 j (fun m ↦ v m t) = 0 := by
+      PaperLib.ODE.realPolyDiffOp P (v (j + 1)) t + nlCoeff 3 j (fun m ↦ v m t) = 0 := by
     intro j _ t _
     dsimp only [v]; rw [duffingPertMode_succ]
     have hode := (hinv_props (fun s ↦ -nlCoeff 3 j (fun m ↦ duffingPertMode m s)) (by
@@ -627,10 +633,10 @@ theorem duffing_perturbation_witness :
       exact (hv_props (c i)).1.continuous)).2.2 t
     linarith
   have hu_succ : ∀ j < 6, ∀ t ∈ Icc (0 : ℝ) 2,
-      ODE.realPolyDiffOp P (u (j + 1)) t + nlCoeff 3 j (fun m ↦ u m t) = r (j + 1) t := by
+      PaperLib.ODE.realPolyDiffOp P (u (j + 1)) t + nlCoeff 3 j (fun m ↦ u m t) = r (j + 1) t := by
     intro j _ t _
     have hfun : u (j + 1) = 0 := rfl
-    rw [hfun, ODE.realPolyDiffOp_zero_fun, zero_add]
+    rw [hfun, PaperLib.ODE.realPolyDiffOp_zero_fun, zero_add]
     rfl
   have hv_sum : ∀ t ∈ Icc (0 : ℝ) 2, Summable (fun j ↦ (1 / 400 : ℝ) ^ j * v j t) := by
     intro t ht

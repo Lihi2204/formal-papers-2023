@@ -67,21 +67,26 @@ integrals from Sections 2 and 4 of Pavel Loskot, "A Pulse-Shape Binary Multiplex
 
 ## Source correspondence
 
-* Section 2, Eqs. (5), (7), (7a): `finLinearModSignal`, `unitEnergyPulse`, `rrcPulse`.
-* Section 2, Eq. (26) and Section 4 PSD display: `psd_psbm_formula`.
-* Section 2, Eq. (60) and unnumbered display: `correlative_coding_reindexing`.
-* Section 2, Eq. (39): `oqpskFinSignal`, `oqpskFinSignal_def`, `oqpskFinSignal_apply`.
-* Section 2, Eq. (29): `ftn_packing_period_eq` and `finLinearModSignal_ftn_eq`.
-* Section 4, unnumbered display for `rrc_1(t)`: `rrc1Pulse` and `rrc1Pulse_eq_rrcPulse`.
-* Section 4, Lemma 1 / Eq. (33): `integral_rrc1Pulse_quarter_shift` (repaired) and special cases.
-* Section 4, Definition 1 / Eq. (21), Eq. (23), and PSD display: `psbmFinSignal`,
+* Section 2, Eqs. (1), (3), (4) (`main3.tex:156–178`): `finLinearModSignal`, `unitEnergyPulse`,
+  `rrcPulse`.
+* Section 2, Eq. (5) (`main3.tex:185`) and Section 4, Eqs. (24)–(25) (`main3.tex:427–435`):
+  `psd_psbm_formula`.
+* Section 2, Eqs. (6)–(7) (`main3.tex:192–204`): `correlative_coding_reindexing`.
+* Section 2, Eq. (9) (`main3.tex:223`): `oqpskFinSignal`, `oqpskFinSignal_def`,
+  `oqpskFinSignal_apply`.
+* Section 2, Eq. (10) (`main3.tex:231`): `ftn_packing_period_eq` and `finLinearModSignal_ftn_eq`.
+* Section 4, Eq. (16) (`main3.tex:331–333`) for `rrc_1(t)`: `rrc1Pulse` and `rrc1Pulse_eq_rrcPulse`.
+* Section 4, Lemma 1 / Eq. (17) (`main3.tex:338–350`): `integral_rrc1Pulse_quarter_shift` (repaired)
+  and special cases.
+* Section 4, Definition 2 / Eq. (18) (`main3.tex:370–377`), Eq. (19) (`main3.tex:381–389`), and
+  Eqs. (24)–(25) (`main3.tex:427–435`): `psbmFinSignal`,
   `integral_rrc1Pulse_half_int_shift`, `integral_unitEnergyPulse_rrc1`,
   `psbm_matched_filter_sum`, `rrc1Freq`, `fourierIntegral_rrc1Freq`,
   `fourierIntegral_rrc1Pulse`, `fourierIntegral_unitEnergyPulse_rrc1`, `psd_psbm_formula`.
 
 ## Source statement notes
 
-In `arXiv:2301.01492v1` (Section 4, Lemma 1, Eq. (33), `main3.tex:338–350`), the quarter-symbol
+In `arXiv:2301.01492v1` (Section 4, Lemma 1, Eq. (17), `main3.tex:338–350`), the quarter-symbol
 overlap integral for odd `n > 1` is stated without the alternating sign factor
 `(-1) ^ ((n + 1) / 2)`. That sign equals `+1` for `n = 1` (giving `8 / (3 * π)`) and
 `n ≡ 3 [MOD 4]` (such as `n = 3`, giving `8 / (15 * π)`), but equals `-1` for `n ≡ 1 [MOD 4]`
@@ -90,7 +95,7 @@ with `n > 1` (for example, at `n = 5` the exact integral is `-8 / (105 * π)`, p
 `integral_rrc1Pulse_quarter_five_ne_unsigned`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -121,7 +126,7 @@ lemma rrcPulse_def (α t : ℝ) :
           ((1 + 2 / π) * Real.sin (π / (4 * α)) + (1 - 2 / π) * Real.cos (π / (4 * α)))
       else
         (1 / (1 - 16 * α ^ 2 * t ^ 2)) *
-          (Real.sin ((1 - α) * π * t) / (π * t) + 4 * α * Real.cos ((1 + α) * π * t) / π) :=
+          (Real.sin ((1 - α) * π * t) / (π * t) + 4 * α * Real.cos ((1 + α) * π * t) / π) := by
   rfl
 
 /-- Unit roll-off (`α = 1`) root raised-cosine pulse, extended continuously at `|t| = 1 / 4`. -/
@@ -131,7 +136,7 @@ def rrc1Pulse (t : ℝ) : ℝ :=
 /-- Unfolding lemma for `rrc1Pulse`. -/
 lemma rrc1Pulse_def (t : ℝ) :
     rrc1Pulse t =
-      if |t| = 1 / 4 then 1 else 4 * Real.cos (2 * π * t) / (π * (1 - 16 * t ^ 2)) :=
+      if |t| = 1 / 4 then 1 else 4 * Real.cos (2 * π * t) / (π * (1 - 16 * t ^ 2)) := by
   rfl
 
 /-- Even symmetry of the unit-roll-off RRC pulse. -/
@@ -328,7 +333,7 @@ def rrc1Freq (f : ℝ) : ℝ :=
 
 /-- Unfolding lemma for `rrc1Freq`. -/
 lemma rrc1Freq_def (f : ℝ) :
-    rrc1Freq f = if |f| ≤ 1 then Real.cos (π * f / 2) else 0 :=
+    rrc1Freq f = if |f| ≤ 1 then Real.cos (π * f / 2) else 0 := by
   rfl
 
 /-- Even symmetry of `rrc1Freq`. -/
@@ -377,7 +382,7 @@ def unitEnergyPulse (p₀ : ℝ → ℝ) (Ts t : ℝ) : ℝ :=
 
 /-- Unfolding lemma for `unitEnergyPulse`. -/
 lemma unitEnergyPulse_def (p₀ : ℝ → ℝ) (Ts t : ℝ) :
-    unitEnergyPulse p₀ Ts t = p₀ (t / Ts) / Real.sqrt Ts :=
+    unitEnergyPulse p₀ Ts t = p₀ (t / Ts) / Real.sqrt Ts := by
   rfl
 
 /-- Finite-window linearly modulated signal `∑ k ∈ [a, b], s_k p(t - k Ts)`. -/
@@ -386,7 +391,7 @@ def finLinearModSignal (a b : ℤ) (s : ℤ → ℂ) (p : ℝ → ℝ) (Ts t : �
 
 /-- Unfolding lemma for `finLinearModSignal`. -/
 lemma finLinearModSignal_def (a b : ℤ) (s : ℤ → ℂ) (p : ℝ → ℝ) (Ts t : ℝ) :
-    finLinearModSignal a b s p Ts t = ∑ k ∈ Finset.Icc a b, s k * (p (t - k * Ts) : ℂ) :=
+    finLinearModSignal a b s p Ts t = ∑ k ∈ Finset.Icc a b, s k * (p (t - k * Ts) : ℂ) := by
   rfl
 
 /-- Finite-window pulse-shape binary multiplex (PSBM) modulated signal using `rrc1Pulse` scaled
@@ -397,7 +402,7 @@ def psbmFinSignal (a b : ℤ) (s : ℤ → ℂ) (Ts t : ℝ) : ℂ :=
 /-- Unfolding lemma for `psbmFinSignal`. -/
 lemma psbmFinSignal_def (a b : ℤ) (s : ℤ → ℂ) (Ts t : ℝ) :
     psbmFinSignal a b s Ts t =
-      finLinearModSignal a b s (fun u ↦ unitEnergyPulse rrc1Pulse (2 * Ts) u) Ts t :=
+      finLinearModSignal a b s (fun u ↦ unitEnergyPulse rrc1Pulse (2 * Ts) u) Ts t := by
   rfl
 
 /-- Finite-window offset-QPSK modulated signal, delaying the imaginary quadrature component by
@@ -412,7 +417,7 @@ lemma oqpskFinSignal_def (a b : ℤ) (c : ℤ → ℂ) (p : ℝ → ℝ) (Ts : �
     oqpskFinSignal a b c p Ts = fun t ↦
       ∑ k ∈ Finset.Icc a b,
         (((c k).re : ℂ) * (p (t - k * Ts) : ℂ) +
-          Complex.I * ((c k).im : ℂ) * (p (t - k * Ts - Ts / 2) : ℂ)) :=
+          Complex.I * ((c k).im : ℂ) * (p (t - k * Ts - Ts / 2) : ℂ)) := by
   rfl
 
 /-- Pointwise evaluation lemma for `oqpskFinSignal`. -/
@@ -421,7 +426,7 @@ lemma oqpskFinSignal_apply (a b : ℤ) (c : ℤ → ℂ) (p : ℝ → ℝ) (Ts t
     oqpskFinSignal a b c p Ts t =
       ∑ k ∈ Finset.Icc a b,
         (((c k).re : ℂ) * (p (t - k * Ts) : ℂ) +
-          Complex.I * ((c k).im : ℂ) * (p (t - k * Ts - Ts / 2) : ℂ)) :=
+          Complex.I * ((c k).im : ℂ) * (p (t - k * Ts - Ts / 2) : ℂ)) := by
   rfl
 
 /-- Correlative coding index reindexing: for data `c : ℤ → ℂ` supported on `Finset.Icc a b`
@@ -493,7 +498,7 @@ theorem ftn_packing_period_eq {k Tp Ts τ : ℝ} (hτ : τ ≠ 1) (hTp : Tp = Ts
   rw [hTp]
   field_simp
 
-/-- Faster-than-Nyquist linear modulation signal identity (Eq. (29)): reparametrizing the
+/-- Faster-than-Nyquist linear modulation signal identity (Eq. (10)): reparametrizing the
 symbol spacing by `(1 - τ) * Tp` with `Tp = Ts / (1 - τ)` recovers `finLinearModSignal`. -/
 theorem finLinearModSignal_ftn_eq (a b : ℤ) (s : ℤ → ℂ) (p : ℝ → ℝ)
     {Tp Ts τ : ℝ} (hτ : τ ≠ 1) (hTp : Tp = Ts / (1 - τ)) (t : ℝ) :
@@ -1146,8 +1151,8 @@ theorem fourierIntegral_unitEnergyPulse_rrc1 (Ts : ℝ) (hTs : 0 < Ts) (f : ℝ)
   norm_cast
   rw [hscale]
 
-/-- Power spectral density formula for PSBM signaling (Eq. (26) instantiated via Section 3):
-substituting the Fourier transform of `unitEnergyPulse rrc1Pulse (2 * Ts)` from
+/-- Power spectral density formula for PSBM signaling (Eq. (5) instantiated via Section 4,
+Eqs. (24)–(25)): substituting the Fourier transform of `unitEnergyPulse rrc1Pulse (2 * Ts)` from
 `fourierIntegral_unitEnergyPulse_rrc1` simplifies
 `(1 / Ts) * ‖P(f)‖ ^ 2 * ∑ k, R(k) e^{i 2π f k Ts}` to
 `2 * rrc1Freq (2 * Ts * f) ^ 2 * ∑ k, R(k) e^{i 2π f k Ts}`. -/

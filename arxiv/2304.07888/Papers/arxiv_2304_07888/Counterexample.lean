@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wenxiong Chen, Lingwei Ma, "Gibbons'
-   conjecture for entire solutions of master equations", arXiv:2304.07888,
+   conjecture for entire solutions of master equations", arXiv:2304.07888 (v1),
    https://arxiv.org/abs/2304.07888, DOI: https://doi.org/10.1142/s0219199724500305. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -24,8 +24,8 @@ import Mathlib.MeasureTheory.Integral.Prod
 # Counterexample to Localized Initial Conditions for the Master Operator
 
 This module formalizes Counterexample 1 and the accompanying separated-variables construction
-`u(x, t) = X(x) T(t)` from Sections 1 and 2 of `arXiv:2304.07888` under standard Lean axioms. For
-`Ω = B_1(0) = (-1, 1) ⊂ ℝ^1` and `s = 1 / 2`, we construct explicit globally `C^∞` bounded
+`u(x, t) = X(x) T(t)` from Sections 1 and 2 of `arXiv:2304.07888v1` under standard Lean axioms.
+For `Ω = B_1(0) = (-1, 1) ⊂ ℝ^1` and `s = 1 / 2`, we construct explicit globally `C^∞` bounded
 spatial and temporal profiles `counterexampleX ε` and `counterexampleT ε` matching Figures 1--3
 and prove that for all sufficiently small `ε ∈ (0, 1)`, the space-time product
 `counterexampleU ε (x, t) = counterexampleX ε (x 0) * counterexampleT ε t` satisfies
@@ -37,30 +37,30 @@ cylinders, the initial nonnegativity hypothesis `u ≥ 0` must be imposed on all
 
 ## Main declarations
 
-* `Papers.«arxiv-2304.07888».phiOuter`, `Papers.«arxiv-2304.07888».phiInner`,
-  `Papers.«arxiv-2304.07888».psiPast`, `Papers.«arxiv-2304.07888».psiActive`:
+* `Papers.arxiv_2304_07888.phiOuter`, `Papers.arxiv_2304_07888.phiInner`,
+  `Papers.arxiv_2304_07888.psiPast`, `Papers.arxiv_2304_07888.psiActive`:
   smooth cutoff and bump building blocks constructed from `Real.smoothTransition` and
   `expNegInvGlue`.
-* `Papers.«arxiv-2304.07888».counterexampleX`, `Papers.«arxiv-2304.07888».counterexampleT`,
-  `Papers.«arxiv-2304.07888».counterexampleU`:
+* `Papers.arxiv_2304_07888.counterexampleX`, `Papers.arxiv_2304_07888.counterexampleT`,
+  `Papers.arxiv_2304_07888.counterexampleU`:
   separated-variables spatial, temporal, and space-time counterexample profiles, together with
   `counterexampleX_spec`, `counterexampleT_spec`, global smoothness, slow-increase membership,
   and region-by-region sign laws.
-* `Papers.«arxiv-2304.07888».exists_eps_counterexample_masterOperator_nonneg`,
-  `Papers.«arxiv-2304.07888».counterexample_masterOperator_nonneg`:
+* `Papers.arxiv_2304_07888.exists_eps_counterexample_masterOperator_nonneg`,
+  `Papers.arxiv_2304_07888.counterexample_masterOperator_nonneg`:
   Section 2 Counterexample 1 establishing `(∂_t - Δ)^{1/2} u ≥ 0` throughout `B_1(0) × (0, 1]`
   for sufficiently small `ε ∈ (0, 1)`.
-* `Papers.«arxiv-2304.07888».exists_initial_exterior_counterexample`:
+* `Papers.arxiv_2304_07888.exists_initial_exterior_counterexample`:
   combined theorem packaging smoothness, parabolic Hölder and slowly-increasing regularity,
   `(∂_t - Δ)^{1/2} u ≥ 0` on `B_1(0) × (0, 1]`, nonnegativity on `B_1(0)ᶜ × (0, 1)` and
   `B_1(0) × (-∞, 0]`, nonpositivity on `B_1(0)ᶜ × (-∞, 0]`, and `u(0, 1 / 2) = -ε^2 < 0`.
 
 ## Source correspondence
 
-* Spatial and temporal profiles `X(x)`, `T(t)`, and Figures 1--3 (`\eqref{X}`, `\eqref{T}`,
-  `\eqref{A100}`, `\eqref{A101}`): `main.tex:284-439`.
-* Counterexample 1 and singular-integral positivity estimate (`\eqref{example}`, `\eqref{I}`,
-  `\eqref{II}`, `\eqref{III}`): `main.tex:639-702`.
+* Spatial and temporal profiles `X(x)`, `T(t)`, and Figures 1--3 (Eq. (1.8)–Eq. (1.11)):
+  `main.tex:284-439`.
+* Counterexample 1 and singular-integral positivity estimate (Eq. (2.1)–Eq. (2.4)):
+  `main.tex:639-702`.
 -/
 
 public section
@@ -340,7 +340,7 @@ theorem hasCompactSupport_psiActive : HasCompactSupport psiActive :=
 
 /-! ### 2. Separated-Variables Counterexample Profiles `X`, `T`, and `u` -/
 
-/-- Spatial profile `X_ε(x) = phiOuter x - ε * phiInner x` realizing `\eqref{X}` and Figure 1. -/
+/-- Spatial profile `X_ε(x) = phiOuter x - ε * phiInner x` realizing Eq. (1.8) and Figure 1. -/
 def counterexampleX (ε x : ℝ) : ℝ :=
   phiOuter x - ε * phiInner x
 
@@ -351,7 +351,7 @@ theorem counterexampleX_def (ε : ℝ) :
 theorem counterexampleX_apply (ε x : ℝ) :
     counterexampleX ε x = phiOuter x - ε * phiInner x := by rfl
 
-/-- Temporal profile `T_ε(t) = ε * psiActive t - psiPast t` realizing `\eqref{T}` and Figure 2. -/
+/-- Temporal profile `T_ε(t) = ε * psiActive t - psiPast t` realizing Eq. (1.9) and Figure 2. -/
 def counterexampleT (ε t : ℝ) : ℝ :=
   ε * psiActive t - psiPast t
 
@@ -397,7 +397,7 @@ theorem contDiff_counterexampleU (ε : ℝ) : ContDiff ℝ (⊤ : ℕ∞) (count
   exact ((contDiff_counterexampleX ε).comp (contDiff_coord0.comp contDiff_fst)).mul
     ((contDiff_counterexampleT ε).comp contDiff_snd)
 
-/-- Complete interval specification of `counterexampleX ε` matching `\eqref{X}` and Figure 1
+/-- Complete interval specification of `counterexampleX ε` matching Eq. (1.8) and Figure 1
 for every `ε ∈ (0, 1)`. -/
 theorem counterexampleX_spec {ε : ℝ} (hε : ε ∈ Set.Ioo (0 : ℝ) 1) :
     (∀ x ∈ Set.Icc (-1 : ℝ) 1, counterexampleX ε x ∈ Set.Icc (-ε) 0) ∧
@@ -424,7 +424,7 @@ theorem counterexampleX_spec {ε : ℝ} (hε : ε ∈ Set.Ioo (0 : ℝ) 1) :
   · rw [counterexampleX_apply, phiOuter_eq_zero_of_mem_Icc ⟨by norm_num, by norm_num⟩,
       phiInner_zero, mul_one, zero_sub]
 
-/-- Complete interval specification of `counterexampleT ε` matching `\eqref{T}` and Figure 2
+/-- Complete interval specification of `counterexampleT ε` matching Eq. (1.9) and Figure 2
 for every `ε ∈ (0, 1)`. -/
 theorem counterexampleT_spec {ε : ℝ} (hε : ε ∈ Set.Ioo (0 : ℝ) 1) :
     (∀ t ∈ Set.Ioo (1 / 8 : ℝ) (7 / 8), counterexampleT ε t ∈ Set.Ioc 0 ε) ∧
@@ -509,7 +509,7 @@ theorem memSlowlyIncreasing_counterexampleU {ε : ℝ} (hε : ε ∈ Set.Ioo (0 
     (abs_counterexampleU_le_one hε)
 
 /-- Exterior active-time nonnegativity `u_ε(x, t) ≥ 0` on `B_1(0)ᶜ × [-1, +∞)` (covering
-`B_1(0)ᶜ × (0, 1)` in `\eqref{A100}`). -/
+`B_1(0)ᶜ × (0, 1)` in Eq. (1.10)). -/
 theorem counterexampleU_nonneg_of_notMem_ball_pos {ε : ℝ} (hε : ε ∈ Set.Ioo (0 : ℝ) 1)
     {x : EuclideanSpace ℝ (Fin 1)} (hx : x ∉ Metric.ball (0 : EuclideanSpace ℝ (Fin 1)) 1)
     {t : ℝ} (ht : -1 ≤ t) :
@@ -519,7 +519,7 @@ theorem counterexampleU_nonneg_of_notMem_ball_pos {ε : ℝ} (hε : ε ∈ Set.I
     sub_zero, counterexampleT_apply, psiPast_eq_zero_of_ge ht, sub_zero]
   exact mul_nonneg (phiOuter_mem_Icc (x 0)).1 (mul_nonneg hε.1.le (psiActive_mem_Icc t).1)
 
-/-- Interior past nonnegativity `u_ε(x, t) ≥ 0` on `B_1(0) × (-∞, 0]` (`\eqref{A100}`). -/
+/-- Interior past nonnegativity `u_ε(x, t) ≥ 0` on `B_1(0) × (-∞, 0]` (Eq. (1.10)). -/
 theorem counterexampleU_nonneg_of_mem_ball_nonpos {ε : ℝ} (hε : ε ∈ Set.Ioo (0 : ℝ) 1)
     {x : EuclideanSpace ℝ (Fin 1)} (hx : x ∈ Metric.ball (0 : EuclideanSpace ℝ (Fin 1)) 1)
     {t : ℝ} (ht : t ≤ 0) :
@@ -534,7 +534,7 @@ theorem counterexampleU_nonneg_of_mem_ball_nonpos {ε : ℝ} (hε : ε ∈ Set.I
   rw [counterexampleU_apply]
   exact mul_nonneg_of_nonpos_of_nonpos hx_nonpos ht_nonpos
 
-/-- Exterior past nonpositivity `u_ε(x, t) ≤ 0` on `B_1(0)ᶜ × (-∞, 0]` (`\eqref{A101}`). -/
+/-- Exterior past nonpositivity `u_ε(x, t) ≤ 0` on `B_1(0)ᶜ × (-∞, 0]` (Eq. (1.11)). -/
 theorem counterexampleU_nonpos_of_notMem_ball_nonpos
     {ε : ℝ} {x : EuclideanSpace ℝ (Fin 1)}
     (hx : x ∉ Metric.ball (0 : EuclideanSpace ℝ (Fin 1)) 1) {t : ℝ} (ht : t ≤ 0) :

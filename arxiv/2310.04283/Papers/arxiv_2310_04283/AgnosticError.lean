@@ -61,8 +61,7 @@ standard Lean axioms.
 
 * Sign-aligned empirical top eigenvector and error decomposition: `empiricalTopEigenvalue`,
   `empiricalTopEigenvector`, `empiricalPcaError`, `norm_sub_uStar_le_add_norm_empiricalPcaError`.
-* Matrix difference propagation lemma (`\label{lem:matrix_diff_propagate}`, Appendix A.1
-  `\label{sec:proof_matrix_diff_propagate}`):
+* Matrix difference propagation lemma (Lemma 3.4, Appendix A.1):
   `frobNorm_rankOne_self_sub_sq_of_unit`, `frobNorm_rankOne_self_sub_eq_sqrt_two_mul_sinTheta`,
   `frobNorm_empiricalDeflation_sub_idealDeflation_succ_le_poly`,
   `frobNorm_empiricalDeflation_sub_idealDeflation_succ_le_of_unit_poly`,
@@ -86,14 +85,14 @@ standard Lean axioms.
 
 ## Formalization Notes
 
-* In `\label{sec:proof_matrix_diff_propagate}` (`arXiv:2310.04283v1`), the unnormalized cubic
+* In Appendix A.1 (`arXiv:2310.04283v1`), the unnormalized cubic
   polynomial evaluation `(2 + 1 / 6) (1 + (7 / 6)²)` is stated as `1014 / 216 ≤ 5`, whereas the
   exact value is `1105 / 216 > 5` (`poly_factor_at_one_sixth`). The inequality holds unconditionally
   for unit iterates `‖v_k‖ = 1` when `‖δ_k‖ ≤ 1 / 6` (`matrix_diff_propagate_of_unit`), and
   without normalization when `‖δ_k‖ ≤ 3 / 20` (`matrix_diff_propagate_of_le_three_twentieths`),
   while an unnormalized vector with `‖δ_0‖ = 1 / 6` violates the step bound
   (`counterexample_matrix_diff_propagate_unnormalized`).
-* In `\label{cor:main_cor_t}` (`arXiv:2310.04283v1`), replacing `λ_K*` inside the logarithm by
+* In Corollary 3.3 (`arXiv:2310.04283v1`), replacing `λ_K*` inside the logarithm by
   `λ_k*` requires squaring the outer logarithmic ratio (`2 * Real.log (...)`) because `λ_k* ≤ 1`
   (`agnostic_deflation_eps_accuracy_of_iteration_lower_bound_pointwise`).
 -/
@@ -108,7 +107,7 @@ open scoped RealInnerProductSpace BigOperators
 /-! ### Empirical Top Eigenvalue, Sign-Aligned Top Eigenvector, and Error Decomposition -/
 
 /-- The top eigenvalue `λ_k = λ₁(Σ_k)` of `Σ_k = empiricalDeflation S.sigma v k` when `0 < d`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def empiricalTopEigenvalue {d : ℕ} (S : SpectrumSetup d)
     (v : ℕ → EuclideanSpace ℝ (Fin d)) (hd : 0 < d) (k : ℕ) : ℝ :=
   sortedEigenvalue (isHermitian_empiricalDeflation S.isHermitian_sigma v k) ⟨0, hd⟩
@@ -121,7 +120,7 @@ theorem empiricalTopEigenvalue_def {d : ℕ} (S : SpectrumSetup d)
 
 /-- The sign-aligned unit top eigenvector `u_k` of `Σ_k = empiricalDeflation S.sigma v k`,
 oriented so that `⟪u_k, u_k*⟫ ≥ 0` for `k < d` (and `0` for `k ≥ d`). -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def empiricalTopEigenvector {d : ℕ} (S : SpectrumSetup d)
     (v : ℕ → EuclideanSpace ℝ (Fin d)) (k : ℕ) : EuclideanSpace ℝ (Fin d) :=
   if hk : k < d then
@@ -137,11 +136,14 @@ theorem empiricalTopEigenvector_of_lt {d : ℕ} (S : SpectrumSetup d)
       alignedUnitVec
         (sortedEigenvectorBasis (isHermitian_empiricalDeflation S.isHermitian_sigma v k)
           ⟨0, Nat.zero_lt_of_lt hk⟩) (S.uStar ⟨k, hk⟩) := by
-  simp [empiricalTopEigenvector, hk]
+  change (if hk' : k < d then alignedUnitVec
+      (sortedEigenvectorBasis (isHermitian_empiricalDeflation S.isHermitian_sigma v k)
+        ⟨0, Nat.zero_lt_of_lt hk'⟩) (S.uStar ⟨k, hk'⟩) else 0) = _
+  simp [hk]
 
 /-- The numerical PCA sub-routine error vector `δ_k = v_k - u_k` at deflation step `k`, where
 `v_k = v k` is the sub-routine output and `u_k = empiricalTopEigenvector S v k`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def empiricalPcaError {d : ℕ} (S : SpectrumSetup d)
     (v : ℕ → EuclideanSpace ℝ (Fin d)) (k : ℕ) : EuclideanSpace ℝ (Fin d) :=
   pcaErrorVec (v k) (empiricalTopEigenvector S v k)
@@ -156,7 +158,7 @@ theorem empiricalPcaError_def {d : ℕ} (S : SpectrumSetup d)
 theorem empiricalTopEigenvector_add_empiricalPcaError {d : ℕ} (S : SpectrumSetup d)
     (v : ℕ → EuclideanSpace ℝ (Fin d)) (k : ℕ) :
     empiricalTopEigenvector S v k + empiricalPcaError S v k = v k :=
-  add_sub_cancel _ _
+  add_sub_cancel (empiricalTopEigenvector S v k) (v k)
 
 /-- For `k < d`, `empiricalTopEigenvector S v k` is an eigenvector of `Σ_k` with eigenvalue
 `empiricalTopEigenvalue S v (Nat.zero_lt_of_lt hk) k`. -/
@@ -647,7 +649,7 @@ theorem poly_factor_at_one_sixth :
 
 /-- Explicit 3-dimensional counterexample showing that without `‖v k‖ = 1` (e.g., for
 `v 0 = (7 / 6) • u₀*`, where `‖δ₀‖ = 1 / 6`), the matrix difference bound
-`3 Δ₀ + 5 λ₀* ‖δ₀‖ + 2 λ₀* ‖u₀ - u₀*‖` of `\label{lem:matrix_diff_propagate}` fails
+`3 Δ₀ + 5 λ₀* ‖δ₀‖ + 2 λ₀* ‖u₀ - u₀*‖` of Lemma 3.4 fails
 (`1105 / 1296 > 5 / 6`), matching `poly_factor_at_one_sixth` (`1105 / 216 > 5`). -/
 theorem counterexample_matrix_diff_propagate_unnormalized :
     let S := exampleSpectrumSetupFinThree
@@ -707,14 +709,15 @@ theorem counterexample_matrix_diff_propagate_unnormalized :
 
 /-- The step-`j` agnostic error amplification factor `3 + 2 λ_j* / 𝒯_j` for `j < d` (and `3` for
 `j ≥ d`). -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def agnosticGrowthFactor {d : ℕ} (S : SpectrumSetup d) (j : ℕ) : ℝ :=
   if hj : j < d then 3 + 2 * S.lamStar ⟨j, hj⟩ / S.eigengap ⟨j, hj⟩ else 3
 
 /-- Evaluation of `agnosticGrowthFactor` for `j < d`. -/
 theorem agnosticGrowthFactor_of_lt {d : ℕ} (S : SpectrumSetup d) {j : ℕ} (hj : j < d) :
     agnosticGrowthFactor S j = 3 + 2 * S.lamStar ⟨j, hj⟩ / S.eigengap ⟨j, hj⟩ := by
-  simp [agnosticGrowthFactor, hj]
+  change (if hj' : j < d then 3 + 2 * S.lamStar ⟨j, hj'⟩ / S.eigengap ⟨j, hj'⟩ else 3) = _
+  simp [hj]
 
 /-- For `j < d`, `agnosticGrowthFactor S j ≥ 5` because `λ_j* ≥ 𝒯_j > 0`. -/
 theorem five_le_agnosticGrowthFactor_of_lt {d : ℕ} (S : SpectrumSetup d) {j : ℕ} (hj : j < d) :
@@ -1346,6 +1349,7 @@ private noncomputable def empiricalStateWithError {d : ℕ} (S : SpectrumSetup d
 /-- An explicit sequence of approximate eigenvectors `v : ℕ → EuclideanSpace ℝ (Fin d)` realizing
 any prescribed sequence of numerical PCA sub-routine error vectors
 `empiricalPcaError S v k = err k`. -/
+@[nolint defsWithUnderscore]
 noncomputable def seqWithPcaError {d : ℕ} (S : SpectrumSetup d)
     (err : ℕ → EuclideanSpace ℝ (Fin d)) (k : ℕ) : EuclideanSpace ℝ (Fin d) :=
   let prev := empiricalStateWithError S err k

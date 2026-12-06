@@ -28,7 +28,7 @@ import Mathlib.Tactic.Linarith
 This module completes the main theorems of Bhaskar, Chandlee, and Jardine,
 *"Rational functions via recursive schemes"* (`arXiv:2302.03074`):
 
-1. **Theorem `thm:subseq` (Section 5.1)**:
+1. **Theorem 1 (Section 4)**:
    - `transduction_isLeftSubsequential` and `transduction_isRightSubsequential`: every well-defined
      `BMRS^P` interpretation computes a left-subsequential function and every well-defined `BMRS^S`
      interpretation computes a right-subsequential function (proved unconditionally via Bekić's
@@ -42,7 +42,7 @@ This module completes the main theorems of Bhaskar, Chandlee, and Jardine,
    - `transduction_isRational`: every well-defined BMRS interpretation computes a rational function
      (proved unconditionally via the crossing-profile NFT constructed from Bekić's Lemma).
    - `exists_bmrs_of_isRational`: every rational function with `f [] = []` is computed by a
-     well-defined BMRS interpretation (exact Section 7 proof via `elgot_mezei`, `thm:subseq`,
+     well-defined BMRS interpretation (exact Section 7 proof via `elgot_mezei`, Theorem 1,
      and `transduction_comp`).
    - `exists_bmrs_iff_isRational_and_nil`: exact equivalence.
 3. **Empty-string boundary note (`const_nonempty_not_bmrs`)**:
@@ -146,14 +146,14 @@ theorem transduction_eq_flatMap_emitBlockVal {α β F : Type*} {m : ℕ} {π : I
   funext x
   exact (emitBlockVal_globalLfp hwd hπ s x).symm
 
-/-! ## Forward direction of `thm:subseq`: `BMRS^P` / `BMRS^S` → subsequential -/
+/-! ## Forward direction of Theorem 1: `BMRS^P` / `BMRS^S` → subsequential -/
 
 private theorem globalLfp_cast {β F : Type*} (p : HeadlessBMRS β F) {s₁ s₂ : List β}
     (heq : s₁ = s₂) (j : ℕ) (hj₁ : j < s₁.length) (hj₂ : j < s₂.length) :
     globalLfp p s₁ ⟨j, hj₁⟩ = globalLfp p s₂ ⟨j, hj₂⟩ := by
   subst heq; rfl
 
-/-- Forward direction of `thm:subseq` (left): every well-defined `BMRS^P` interpretation computes
+/-- Forward direction of Theorem 1 (left): every well-defined `BMRS^P` interpretation computes
 a left-subsequential function. -/
 theorem transduction_isLeftSubsequential {α β F : Type*} {m : ℕ}
     [Finite α] [Finite β] [Finite F]
@@ -289,7 +289,7 @@ theorem transduction_isLeftSubsequential {α β F : Type*} {m : ℕ}
       apply Fin.ext
       simp [Nat.add_comm]
 
-/-- Forward direction of `thm:subseq` (right): every well-defined `BMRS^S` interpretation computes
+/-- Forward direction of Theorem 1 (right): every well-defined `BMRS^S` interpretation computes
 a right-subsequential function. -/
 theorem transduction_isRightSubsequential {α β F : Type*} {m : ℕ}
     [Finite α] [Finite β] [Finite F]
@@ -304,7 +304,7 @@ theorem transduction_isRightSubsequential {α β F : Type*} {m : ℕ}
     exact (Interpretation.transduction_dual hwd s).symm
   rwa [heq]
 
-/-! ## Backward direction of `thm:subseq`: subsequential (with `f [] = []`) → `BMRS^P` / `BMRS^S` -/
+/-! ## Backward direction of Theorem 1: subsequential (with `f [] = []`) → `BMRS^P` / `BMRS^S` -/
 
 private theorem filterMap_finRange_getElem? {α : Type*} {l : List α} {m : ℕ} (hle : l.length ≤ m) :
     (List.finRange m).filterMap (fun r : Fin m ↦ l[r.val]?) = l := by
@@ -327,7 +327,7 @@ private theorem filterMap_finRange_getElem? {α : Type*} {l : List α} {m : ℕ}
         have hle' : l.length ≤ m := by simp at hle; omega
         simpa [Function.comp] using ih hle'
 
-/-- Backward direction of `thm:subseq` (left): every left-subsequential function with `f [] = []`
+/-- Backward direction of Theorem 1 (left): every left-subsequential function with `f [] = []`
 is computed by a well-defined `BMRS^P` interpretation. -/
 theorem exists_predBMRS_of_isLeftSubsequential {α β : Type*} [Finite α] [Finite β]
     {f : List β → List α} (hf : IsLeftSubsequential f) (hnil : f [] = []) :
@@ -627,7 +627,7 @@ theorem exists_predBMRS_of_isLeftSubsequential {α β : Type*} [Finite α] [Fini
         exact hrun (a :: s') T.start (List.cons_ne_nil a s')
   exact ⟨m, n, π, hwd, hpred, htr⟩
 
-/-- Backward direction of `thm:subseq` (right): every right-subsequential function with
+/-- Backward direction of Theorem 1 (right): every right-subsequential function with
 `f [] = []` is computed by a well-defined `BMRS^S` interpretation. -/
 theorem exists_succBMRS_of_isRightSubsequential {α β : Type*} [Finite α] [Finite β]
     {f : List β → List α} (hf : IsRightSubsequential f) (hnil : f [] = []) :
@@ -641,7 +641,7 @@ theorem exists_succBMRS_of_isRightSubsequential {α β : Type*} [Finite α] [Fin
     (Interpretation.isSuccBMRS_dual_iff π).mpr hpred, fun s ↦ ?_⟩
   rw [Interpretation.transduction_dual hwd, htr, List.reverse_reverse, List.reverse_reverse]
 
-/-- Exact characterization of `BMRS^P`-definable string functions (`thm:subseq`, left, with exact
+/-- Exact characterization of `BMRS^P`-definable string functions (Theorem 1, left, with exact
 empty-string condition `f [] = []`). -/
 theorem exists_predBMRS_iff_isLeftSubsequential_and_nil {α β : Type*} [Finite α] [Finite β]
     (f : List β → List α) :
@@ -656,7 +656,7 @@ theorem exists_predBMRS_iff_isLeftSubsequential_and_nil {α β : Type*} [Finite 
   · rintro ⟨hf, hnil⟩
     exact exists_predBMRS_of_isLeftSubsequential hf hnil
 
-/-- Exact characterization of `BMRS^S`-definable string functions (`thm:subseq`, right, with exact
+/-- Exact characterization of `BMRS^S`-definable string functions (Theorem 1, right, with exact
 empty-string condition `f [] = []`). -/
 theorem exists_succBMRS_iff_isRightSubsequential_and_nil {α β : Type*} [Finite α] [Finite β]
     (f : List β → List α) :
@@ -1047,11 +1047,11 @@ theorem transduction_isRational {α β F : Type*} {m : ℕ} [Finite α] [Finite 
             apply Fin.ext
             simp [Nat.add_comm]
 
-/-! ## Backward direction of Theorem 6 (Section 7): Elgot–Mezei + `thm:subseq` + `thm:comp` -/
+/-! ## Backward direction of Theorem 6 (Section 7): Elgot–Mezei + Theorem 1 + Theorem 4 -/
 
 /-- Backward direction of Theorem 6 (Main Theorem, Section 7): every rational function satisfying
 `f [] = []` is computed by a well-defined order-preserving BMRS interpretation, constructed via
-Elgot–Mezei (`elgot_mezei`), `thm:subseq`, and syntactic BMRS composition (`comp`). -/
+Elgot–Mezei (`elgot_mezei`), Theorem 1, and syntactic BMRS composition (`comp`). -/
 theorem exists_bmrs_of_isRational {α β : Type*} [Finite α] [Finite β]
     {f : List β → List α} (hf : IsRationalFunction f) (hnil : f [] = []) :
     ∃ (m k : ℕ) (π : Interpretation α β m (Fin k)),
@@ -1088,9 +1088,9 @@ theorem exists_bmrs_iff_isRational_and_nil {α β : Type*} [Finite α] [Finite �
   · rintro ⟨hf, hnil⟩
     exact exists_bmrs_of_isRational hf hnil
 
-/-! ## Empty-string boundary witness (`thm:subseq` and Theorem 6) -/
+/-! ## Empty-string boundary witness (Theorem 1 and Theorem 6) -/
 
-/-- Counterexample witnessing that the literal statement of `thm:subseq` / Theorem 6 without
+/-- Counterexample witnessing that the literal statement of Theorem 1 / Theorem 6 without
 boundary markers requires `f [] = []`: the constant function `fun _ ↦ [a]` is left-subsequential,
 right-subsequential, and rational, yet no BMRS interpretation computes it because
 `π.transduction [] = []`. -/

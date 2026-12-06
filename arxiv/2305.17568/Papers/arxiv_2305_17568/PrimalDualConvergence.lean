@@ -17,6 +17,7 @@ public import Papers.arxiv_2305_17568.ZeroHopDecayAndErratum
 
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Tactic.Linter.Style
 
 /-!
 # Exact Convergence (`Theorem 4.4`) and Episode-Horizon Erratum (`Theorem 4.6`)
@@ -52,7 +53,7 @@ for Safe Multi-Agent RL with General Utilities* (`arXiv:2305.17568v1`):
 ## Source correspondence
 
 Corresponds to `arXiv:2305.17568v1`, Section 4 (`file/4_convergence.tex`, lines 40–73) and
-Appendix D (`app/appendix4.tex`,
+Appendix G (`app/appendix4.tex`,
 lines 264–335).
 
 ## Formalization Notes
@@ -88,14 +89,14 @@ theorem exactDualGrad_def (mdp : MultiAgentCMDP n S A) (prob : SafeMARLProblem n
     (π : ParamFactorizedPolicy Θ S A) (θ : GlobalParam Θ) :
     exactDualGrad mdp prob π θ = WithLp.toLp 2 fun i : Fin n ↦
       (1 / (n : ℝ)) * prob.g i (fun p ↦ localOccupancy mdp (evalParamPolicy π θ) i p.1 p.2) :=
-  (rfl)
+  by rfl
 
 /-- Coordinatewise evaluation of `exactDualGrad`. -/
 @[simp] theorem exactDualGrad_apply (mdp : MultiAgentCMDP n S A) (prob : SafeMARLProblem n S A)
     (π : ParamFactorizedPolicy Θ S A) (θ : GlobalParam Θ) (i : Fin n) :
     exactDualGrad mdp prob π θ i =
       (1 / (n : ℝ)) * prob.g i (fun p ↦ localOccupancy mdp (evalParamPolicy π θ) i p.1 p.2) :=
-  (rfl)
+  by rfl
 
 variable [∀ i, NormedAddCommGroup (Θ i)] [∀ i, InnerProductSpace ℝ (Θ i)]
 variable [∀ i, CompleteSpace (Θ i)]
@@ -113,7 +114,7 @@ theorem exactTruncatedPolicyGrad_def (mdp : MultiAgentCMDP n S A) (prob : SafeMA
     (π : ParamFactorizedPolicy Θ S A) (κ : ℕ) (sBar : GlobalState S) (aBar : GlobalAction A)
     (θ : GlobalParam Θ) (μ : Fin n → ℝ) :
     exactTruncatedPolicyGrad mdp prob π κ sBar aBar θ μ =
-      WithLp.toLp 2 fun i : Fin n ↦ truncatedPolicyGrad mdp prob π κ θ μ sBar aBar i := (rfl)
+      WithLp.toLp 2 fun i : Fin n ↦ truncatedPolicyGrad mdp prob π κ θ μ sBar aBar i := by rfl
 
 /-- Coordinatewise evaluation of `exactTruncatedPolicyGrad`. -/
 @[simp] theorem exactTruncatedPolicyGrad_apply (mdp : MultiAgentCMDP n S A)
@@ -121,7 +122,7 @@ theorem exactTruncatedPolicyGrad_def (mdp : MultiAgentCMDP n S A) (prob : SafeMA
     (sBar : GlobalState S) (aBar : GlobalAction A) (θ : GlobalParam Θ) (μ : Fin n → ℝ)
     (i : Fin n) :
     exactTruncatedPolicyGrad mdp prob π κ sBar aBar θ μ i =
-      truncatedPolicyGrad mdp prob π κ θ μ sBar aBar i := (rfl)
+      truncatedPolicyGrad mdp prob π κ θ μ sBar aBar i := by rfl
 
 private theorem primal_iterate_mem {ThetaSet : Set (GlobalParam Θ)} (hclosed : IsClosed ThetaSet)
     (hconv : Convex ℝ ThetaSet) {η_θ : ℝ} {θ g_θ : ℕ → GlobalParam Θ} {T : ℕ}
@@ -355,8 +356,8 @@ theorem thm_convergence_of_decay (mdp : MultiAgentCMDP n S A) (prob : SafeMARLPr
     exact mul_le_mul_of_nonneg_right (by linarith) (pow_nonneg hφ₀₀ (2 * κ))
   linarith
 
-/-- **Unconditional $0$-hop Theorem 4.4**: under Assumptions 3.1,
-3.2 ($\kappa = 0$), and 4.1–4.3 alone (with no external `HasShadowQDecay` hypothesis), exact-setting
+/-- **Unconditional $0$-hop Theorem 4.4**: under Assumptions 3.2,
+3.3 ($\kappa = 0$), and 4.1–4.3 alone (with no external `HasShadowQDecay` hypothesis), exact-setting
 Algorithm 1 with $\eta_\mu = c_\mu T^{1/3}$ achieves
 $\mathcal{E}(\theta^{t^\star}, \mu^{t^\star+1}) \le C_1 T^{-2/3} +
 C_2 \left(\frac{2\gamma\chi M_r}{2 - \gamma\chi}\right)^2$,
@@ -612,5 +613,7 @@ theorem neg_log_delta1_le {n T : ℕ} {δ : ℝ} (hn : 0 < n) (hT : 0 < T) (hδ�
   linarith
 
 end HorizonAndLogBounds
+
+attribute [nolint defsWithUnderscore] exactDualGrad exactTruncatedPolicyGrad
 
 end Papers.arxiv_2305_17568

@@ -5,7 +5,7 @@ Biju K, *"Distance Matrices for Conjugate Skew Gain Graphs"* (`arXiv:2307.05718v
 `main.tex`). All definitions, theorems, corollaries, lemmas, and
 illustrative examples in Sections 1–5 are verified with zero `sorry`s strictly **under standard Lean
 axioms** (`propext`, `Classical.choice`, `Quot.sound`) on canonical `SimpleGraph` and `Matrix`
-carriers, importing no external `megatheorem`s. Five local statement, proof-step, and worked-example
+carriers, importing no external `megatheorem`s. Six local statement, proof-step, and worked-example
 discrepancies in `arXiv:2307.05718v1` are formally witnessed by counterexamples and repaired where
 needed (see `## Formalization Notes`).
 
@@ -13,14 +13,14 @@ needed (see `## Formalization Notes`).
 
 During formalization of Shahul Hameed K, Ramakrishnan K O, and Biju K, *"Distance Matrices for
 Conjugate Skew Gain Graphs"* (`arXiv:2307.05718v1`, `main.tex`),
-five local discrepancies in intermediate statements, proof steps, and worked numerical spectra
+six local discrepancies in intermediate statements, proof steps, and worked numerical spectra
 were identified. Every counterexample, disproof, and amended theorem below is formalized and
 verified in Lean 4 strictly under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).
 
 ### 1. Switching Conjugation Order in the Proof of Theorem 4.2 (`main.tex:237`)
 
-- **Compiled source (`main.tex:237`, proof of Theorem 4.2 / `\label{switch2}`)**:
+- **Compiled source (`main.tex:237`, proof of Theorem 4.2)**:
   For a switching function $\zeta : V \to \mathbb{T}$ and $S = \operatorname{diag}(\zeta(v_j))$,
   the proof writes $D(G^{\varphi^\zeta}) = S D(G^\varphi) S^*$.
 - **Note**:
@@ -41,7 +41,7 @@ verified in Lean 4 strictly under standard Lean axioms (`propext`, `Classical.ch
 
 ### 2. Modulus-Only Hypothesis in Theorem 4.6 (`main.tex:260–262`)
 
-- **Compiled source (`main.tex:260–262`, Theorem 4.6 / `\label{reduced1}`)**:
+- **Compiled source (`main.tex:260–262`, Theorem 4.6)**:
   *"A modulus-wise distance compatible csg $G^{\varphi}$ is balanced if and only if the associated
   csg $K_n^{\varphi'}$ is balanced."*
 - **Note**:
@@ -68,7 +68,7 @@ verified in Lean 4 strictly under standard Lean axioms (`propext`, `Classical.ch
 
 ### 3. Symmetric Eigenvalue Pairing in the Figure 3 Example (`main.tex:299`)
 
-- **Compiled source (`main.tex:274–299`, Figure 3 / `\label{fig4}` spectrum at line 299)**:
+- **Compiled source (`main.tex:274–299`, Figure 3 spectrum at line 299)**:
   For the 4-vertex diamond distance matrix in Figure 3, the characteristic polynomial is correctly
   given as $\lambda^4 - 16\lambda^2 - 24\lambda - 7$, and the spectrum at `main.tex:299` is
   listed as $\lambda_1 = -\lambda_2 = (-\sqrt{14 - 2^{7/2}} - 3\sqrt{2})/2$ and
@@ -90,7 +90,26 @@ verified in Lean 4 strictly under standard Lean axioms (`propext`, `Classical.ch
   - `Papers.arxiv_2307_05718.charpoly_witnessFig3DistMatrix_eq_prod_linear` and
     `Papers.arxiv_2307_05718.roots_charpoly_witnessFig3DistMatrix` verify the exact four roots.
 
-### 4. "Real Symmetric" Description of $D(C_n^\varphi)$ in the Proof of Theorem 5.2 (`main.tex:345`)
+### 4. Omitted Nonzero-Denominator Guard in Lemma 5.1 (`main.tex:304`)
+
+- **Compiled source (`main.tex:303–313`, Lemma 5.1)**:
+  States $\sum_{r=1}^{p} r k^r \cos(r\theta) = f(\theta) / g(\theta)$ with
+  $g(\theta) = (1 - 2k\cos\theta + k^2)^2$, without excluding $g(\theta) = 0$.
+- **Note**:
+  The denominator $g(\theta) = (k - 1)^2 + 2k(1 - \cos\theta)$ vanishes whenever $k = 1$ and
+  $\cos\theta = 1$ (e.g., at $k = 1, \theta = 0$, where $g(0) = 0$ gives $f(0)/g(0) = 0$ under
+  totalized division while $\sum_{r=1}^p r = p(p+1)/2 \neq 0$ for $p \ge 1$). In Theorem 5.2 and
+  Corollary 5.3, unbalancedness of $C_n^\varphi$ automatically proves $g(\theta_j) \neq 0$ at every
+  shifted cycle angle $\theta_j$.
+- **Formalized witness, cleared-denominator identity, and guarded quotient (`Papers/arxiv_2307_05718/OddCycleSum.lean`)**:
+  - `Papers.arxiv_2307_05718.sum_mul_pow_mul_cos_ne_div_at_one_zero` witnesses `oddCycleSumDen 1 0 = 0`
+    and `∑ r ∈ Icc 1 1, r * 1^r * cos (r * 0) ≠ oddCycleSumNum 1 1 0 / oddCycleSumDen 1 0`.
+  - `Papers.arxiv_2307_05718.oddCycleSumDen_mul_sum_cos` proves the unconditional cleared-denominator
+    identity $g(\theta) \sum_{r=1}^p r k^r \cos(r\theta) = f(\theta)$ for all $p, k, \theta$, and
+    `Papers.arxiv_2307_05718.sum_mul_pow_mul_cos_eq` establishes the quotient formula under the
+    exact guard `oddCycleSumDen k θ ≠ 0`.
+
+### 5. "Real Symmetric" Description of $D(C_n^\varphi)$ in the Proof of Theorem 5.2 (`main.tex:345`)
 
 - **Compiled source (`main.tex:345`, proof of Theorem 5.2)**:
   *"The matrix being a real symmetric one, its eigenvalues are real."*
@@ -105,7 +124,7 @@ verified in Lean 4 strictly under standard Lean axioms (`propext`, `Classical.ch
   - `Papers.arxiv_2307_05718.csgDistMatrix_c3_unit_not_symmetric` proves
     $D(C_3^\varphi)^{\mathsf{T}} \neq D(C_3^\varphi)$.
 
-### 5. Omitted $k^r$ Factor in the Proof of Theorem 5.2 (`main.tex:346`)
+### 6. Omitted $k^r$ Factor in the Proof of Theorem 5.2 (`main.tex:346`)
 
 - **Compiled source (`main.tex:346`, proof of Theorem 5.2)**:
   Writes the eigenvalue equation as
@@ -151,8 +170,6 @@ verified in Lean 4 strictly under standard Lean axioms (`propext`, `Classical.ch
 
 ### Paper Modules (`Papers/arxiv_2307_05718/`)
 
-- [`Papers/arxiv_2307_05718.lean`](Papers/arxiv_2307_05718/): top-level entry module re-exporting
-  all seven paper modules.
 - [`DistanceCompatibility.lean`](Papers/arxiv_2307_05718/DistanceCompatibility.lean): Section 2 compatibility predicates and
   complex distance matrices (`D^{max}`, `D^{min}`, `D`), Theorem 3.1, Theorem 3.2, and Figures 1–2.
 - [`BlockCompatibility.lean`](Papers/arxiv_2307_05718/BlockCompatibility.lean): Section 3 Theorem 3.3 block characterization
@@ -178,21 +195,21 @@ verified in Lean 4 strictly under standard Lean axioms (`propext`, `Classical.ch
 | Sec. 1, Def. 1.1 (`main.tex:138`) & Def. 1.2 (`main.tex:142`) | `SimpleGraph.IsConjSkewGain`, `SimpleGraph.walkGain`, `SimpleGraph.IsConjSkewBalanced` | Shared foundational definitions |
 | Sec. 2, Def. 2.1 (`main.tex:147–149`) | `AreArgDistCompat`, `IsArgDistCompat`, `AreModDistCompat`, `IsModDistCompat`, `AreDistCompat`, `IsDistCompat` | Exact path-gain criteria |
 | Sec. 2, `(Q1)–(M2)` (`main.tex:151–161`) | `complexToLex`, `maxShortestWalkGain`, `minShortestWalkGain`, `csgMaxDistMatrix`, `csgMinDistMatrix`, `csgDistMatrix`, `IsConjSkewGain.csgMaxDistMatrix_eq_csgMinDistMatrix_iff` | Exact lexicographic matrices |
-| Sec. 3, Thm. 3.1 (`\label{bimdist}`, `main.tex:164`) | `IsConjSkewGain.isArgDistCompat_of_isConjSkewBalanced` | Proved without connectedness or finiteness |
-| Sec. 3, Fig. 1 (`\label{fig4}`, `main.tex:173–191`) | `diamondGraph`, `witnessArgCompatNotBalanced`, `isArgDistCompat_witnessArgCompatNotBalanced`, `not_isConjSkewBalanced_witnessArgCompatNotBalanced` | Counterexample to converse of Thm. 3.1 |
-| Sec. 3, Fig. 2 (`\label{fig5}`, `main.tex:192–211`) | `witnessBalancedArgNotModCompat`, `isConjSkewBalanced_witnessBalancedArgNotModCompat`, `isArgDistCompat_witnessBalancedArgNotModCompat`, `not_isModDistCompat_witnessBalancedArgNotModCompat` | Balanced & arg-compatible, not mod-compatible |
+| Sec. 3, Thm. 3.1 (`main.tex:164`) | `IsConjSkewGain.isArgDistCompat_of_isConjSkewBalanced` | Proved without connectedness or finiteness |
+| Sec. 3, Fig. 1 (`main.tex:173–191`) | `diamondGraph`, `witnessArgCompatNotBalanced`, `isArgDistCompat_witnessArgCompatNotBalanced`, `not_isConjSkewBalanced_witnessArgCompatNotBalanced` | Counterexample to converse of Thm. 3.1 |
+| Sec. 3, Fig. 2 (`main.tex:192–211`) | `witnessBalancedArgNotModCompat`, `isConjSkewBalanced_witnessBalancedArgNotModCompat`, `isArgDistCompat_witnessBalancedArgNotModCompat`, `not_isModDistCompat_witnessBalancedArgNotModCompat` | Balanced & arg-compatible, not mod-compatible |
 | Sec. 3, Thm. 3.2 (`main.tex:212`) | `IsConjSkewGain.isConjSkewBalanced_iff_isArgDistCompat_of_isBipartite` | Generalizes to arbitrary bipartite csgs |
-| Sec. 3, Thm. 3.3 (`main.tex:220`) | `IsConjSkewGain.isDistCompat_iff_forall_isBlock`, `witnessDiamondPendant` | Proved for finite graphs via `blockCutGraph` |
-| Sec. 4, Thm. 4.1 (`\label{switch0}`, `main.tex:230`) | `areArgDistCompat_conjSkewSwitch_iff`, `areModDistCompat_conjSkewSwitch_iff`, `areDistCompat_conjSkewSwitch_iff`, `isDistCompat_conjSkewSwitch_iff`, `IsConjSkewSwitchingEquiv.isDistCompat_iff` | Switching invariance of compatibility |
-| Sec. 4, Thm. 4.2 (`\label{switch2}`, `main.tex:234`) | `IsConjSkewGain.csgMaxDistMatrix_eq_csgMinDistMatrix_conjSkewSwitch_iff`, `IsConjSkewGain.csgDistMatrix_conjSkewSwitch`, `IsConjSkewGain.isConjSkewSwitchingEquiv_csgDistMatrix_unitary_conj`, `IsConjSkewGain.charpoly_csgDistMatrix_conjSkewSwitch`, `IsConjSkewGain.eigenvalues_csgDistMatrix_conjSkewSwitch` | Corrects `line 237` order (`S^* D S`; see `## Formalization Notes`) |
+| Sec. 3, Thm. 3.3 (`main.tex:220`) | `IsConjSkewGain.isDistCompat_iff_forall_isBlock`, `witnessDiamondPendant` | Proved without connectedness or finiteness via `blockCutGraph` |
+| Sec. 4, Thm. 4.1 (`main.tex:230`) | `areArgDistCompat_conjSkewSwitch_iff`, `areModDistCompat_conjSkewSwitch_iff`, `areDistCompat_conjSkewSwitch_iff`, `isDistCompat_conjSkewSwitch_iff`, `IsConjSkewSwitchingEquiv.isDistCompat_iff` | Switching invariance of compatibility |
+| Sec. 4, Thm. 4.2 (`main.tex:234`) | `IsConjSkewGain.csgMaxDistMatrix_eq_csgMinDistMatrix_conjSkewSwitch_iff`, `IsConjSkewGain.csgDistMatrix_conjSkewSwitch`, `IsConjSkewGain.isConjSkewSwitchingEquiv_csgDistMatrix_unitary_conj`, `IsConjSkewGain.charpoly_csgDistMatrix_conjSkewSwitch`, `IsConjSkewGain.eigenvalues_csgDistMatrix_conjSkewSwitch` | Corrects `line 237` order (`S^* D S`; see `## Formalization Notes`) |
 | Sec. 4, `K_n^{\varphi'}` (`main.tex:239`) | `toTopHom`, `assocCompleteGain`, `isConjSkewGain_assocCompleteGain`, `hermitianAdjMatrix_top_assocCompleteGain` | Associated complete csg construction |
-| Sec. 4, Thm. 4.3 (`\label{switchshk}`, `main.tex:248`) | `csg_balanced_iff_switchingEquiv_abs` | From `isConjSkewBalanced_iff_isConjSkewSwitchingEquiv_abs` |
-| Sec. 4, Thm. 4.4 (`\label{switchshk1}`, `main.tex:251`) | `csg_balanced_iff_hermitianAdjMatrix_cospectral_abs`, `csg_balanced_iff_eigenvalues_hermitianAdjMatrix_eq_abs`, `csg_balanced_iff_spectrum_real_hermitianAdjMatrix_eq_abs` | Charpoly, eigenvalues, and real spectrum |
-| Sec. 4, Lem. 4.5 (`\label{char}`, `main.tex:256`) | `csg_charpoly_coeff_sachs` | Sachs coefficient formula |
-| Sec. 4, Thm. 4.6 (`\label{reduced1}`, `main.tex:260`) | `IsConjSkewGain.isConjSkewBalanced_iff_top_assocCompleteGain`, `witnessModNotArgCycle4`, `not_isConjSkewGain_assocCompleteGain_witnessModNotArgCycle4` | Repaired with `IsDistCompat` & `Connected`; `C₄` counterexample in `## Formalization Notes` |
-| Sec. 4, Thm. 4.7 (`\label{char}`, `main.tex:264`) | `IsConjSkewGain.isConjSkewBalanced_and_isModDistCompat_iff`, `IsConjSkewGain.isConjSkewBalanced_and_isModDistCompat_iff_csgMaxDistMatrix_eq`, `IsConjSkewGain.eigenvalues_csgDistMatrix_eq_abs_of_balanced` | Distance-matrix characterization of balance |
-| Sec. 4, Fig. 3 (`\label{fig4}`, `main.tex:274–299`) | `witnessFig3`, `csgDistMatrix_witnessFig3_eq`, `charpoly_witnessFig3DistMatrix_eq_prod_linear`, `roots_charpoly_witnessFig3DistMatrix`, `fig3PaperLambda₂_not_root`, `fig3PaperLambda₃_not_root` | Exact 4 roots & `line 299` formalization note in `## Formalization Notes` |
-| Sec. 5, Lem. 5.1 (`\label{sum}`, `main.tex:303`) | `oddCycleSumNum`, `oddCycleSumDen`, `oddCycleSumDen_mul_sum_cos`, `sum_mul_pow_mul_cos_eq` | Unconditional identity + quotient form |
+| Sec. 4, Thm. 4.3 (`main.tex:248`) | `csg_balanced_iff_switchingEquiv_abs` | From `isConjSkewBalanced_iff_isConjSkewSwitchingEquiv_abs` |
+| Sec. 4, Thm. 4.4 (`main.tex:251`) | `csg_balanced_iff_hermitianAdjMatrix_cospectral_abs`, `csg_balanced_iff_eigenvalues_hermitianAdjMatrix_eq_abs`, `csg_balanced_iff_spectrum_real_hermitianAdjMatrix_eq_abs` | Charpoly, eigenvalues, and real spectrum |
+| Sec. 4, Lem. 4.5 (`main.tex:256`) | `csg_charpoly_coeff_sachs` | Sachs coefficient formula |
+| Sec. 4, Thm. 4.6 (`main.tex:260`) | `IsConjSkewGain.isConjSkewBalanced_iff_top_assocCompleteGain`, `witnessModNotArgCycle4`, `not_isConjSkewGain_assocCompleteGain_witnessModNotArgCycle4` | Repaired with `IsDistCompat` & `Connected`; `C₄` counterexample in `## Formalization Notes` |
+| Sec. 4, Thm. 4.7 (`main.tex:264`) | `IsConjSkewGain.isConjSkewBalanced_and_isModDistCompat_iff`, `IsConjSkewGain.isConjSkewBalanced_and_isModDistCompat_iff_csgMaxDistMatrix_eq`, `IsConjSkewGain.eigenvalues_csgDistMatrix_eq_abs_of_balanced` | Distance-matrix characterization of balance |
+| Sec. 4, Fig. 3 (`main.tex:274–299`) | `witnessFig3`, `csgDistMatrix_witnessFig3_eq`, `charpoly_witnessFig3DistMatrix_eq_prod_linear`, `roots_charpoly_witnessFig3DistMatrix`, `fig3PaperLambda₂_not_root`, `fig3PaperLambda₃_not_root` | Exact 4 roots & `line 299` formalization note in `## Formalization Notes` |
+| Sec. 5, Lem. 5.1 (`main.tex:303`) | `oddCycleSumNum`, `oddCycleSumDen`, `oddCycleSumDen_mul_sum_cos`, `sum_mul_pow_mul_cos_eq`, `sum_mul_pow_mul_cos_ne_div_at_one_zero` | Unconditional identity, guarded quotient, and zero-denominator witness in `## Formalization Notes` |
 | Sec. 5, Thm. 5.2 (`main.tex:330`) | `IsConjSkewGain.charpoly_csgDistMatrix_cycleGraph_odd`, `IsConjSkewGain.multiset_eigenvalues_csgDistMatrix_cycleGraph_odd`, `IsConjSkewGain.spectrum_real_csgDistMatrix_cycleGraph_odd`, `c5_k2_charpoly_witness` | Includes basepoint/orientation invariance & lines `345–346` disproofs in `## Formalization Notes` |
 | Sec. 5, Cor. 5.3 (`main.tex:356`) | `IsConjSkewGain.charpoly_csgDistMatrix_cycleGraph_odd_unit`, `IsConjSkewGain.multiset_eigenvalues_csgDistMatrix_cycleGraph_odd_unit`, `IsConjSkewGain.spectrum_real_csgDistMatrix_cycleGraph_odd_unit` | Unit-gain sine specialization (`k = 1`) |
 
@@ -202,16 +219,35 @@ Run the scoped verification checks from the repository root:
 
 ```bash
 lake build \
-  PaperLib.Combinatorics.SimpleGraph.ConjSkewGain.Defs \
-  PaperLib.Combinatorics.SimpleGraph.ConjSkewGain.Sachs \
-  PaperLib.Combinatorics.SimpleGraph.ConjSkewGain.Cospectrality
+  Papers.arxiv_2307_05718.DistanceCompatibility \
+  Papers.arxiv_2307_05718.BlockCompatibility \
+  Papers.arxiv_2307_05718.BalanceMatrix \
+  Papers.arxiv_2307_05718.FigureThreeExample \
+  Papers.arxiv_2307_05718.OddCycleSum \
+  Papers.arxiv_2307_05718.OddCycleWalks \
+  Papers.arxiv_2307_05718.OddCycleSpectrum
 lake exe runLinter --no-build \
-  PaperLib.Combinatorics.SimpleGraph.ConjSkewGain.Defs \
-  PaperLib.Combinatorics.SimpleGraph.ConjSkewGain.Sachs \
-  PaperLib.Combinatorics.SimpleGraph.ConjSkewGain.Cospectrality
-lake exe module-system 'Papers.arxiv_2307_05718' \
-  PaperLib.Combinatorics.SimpleGraph.ConjSkewGain.Defs \
-  PaperLib.Combinatorics.SimpleGraph.ConjSkewGain.Sachs \
-  PaperLib.Combinatorics.SimpleGraph.ConjSkewGain.Cospectrality
-lake exe axioms --module 'Papers.arxiv_2307_05718'
+  Papers.arxiv_2307_05718.DistanceCompatibility \
+  Papers.arxiv_2307_05718.BlockCompatibility \
+  Papers.arxiv_2307_05718.BalanceMatrix \
+  Papers.arxiv_2307_05718.FigureThreeExample \
+  Papers.arxiv_2307_05718.OddCycleSum \
+  Papers.arxiv_2307_05718.OddCycleWalks \
+  Papers.arxiv_2307_05718.OddCycleSpectrum
+lake exe module-system \
+  Papers.arxiv_2307_05718.DistanceCompatibility \
+  Papers.arxiv_2307_05718.BlockCompatibility \
+  Papers.arxiv_2307_05718.BalanceMatrix \
+  Papers.arxiv_2307_05718.FigureThreeExample \
+  Papers.arxiv_2307_05718.OddCycleSum \
+  Papers.arxiv_2307_05718.OddCycleWalks \
+  Papers.arxiv_2307_05718.OddCycleSpectrum
+lake exe axioms \
+  --module Papers.arxiv_2307_05718.DistanceCompatibility \
+  --module Papers.arxiv_2307_05718.BlockCompatibility \
+  --module Papers.arxiv_2307_05718.BalanceMatrix \
+  --module Papers.arxiv_2307_05718.FigureThreeExample \
+  --module Papers.arxiv_2307_05718.OddCycleSum \
+  --module Papers.arxiv_2307_05718.OddCycleWalks \
+  --module Papers.arxiv_2307_05718.OddCycleSpectrum
 ```

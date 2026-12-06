@@ -75,7 +75,8 @@ public section
 at $t = 0$: $(-4)^k \frac{(k!)^2}{(2k)!} \left.\frac{\mathrm{d}^{2k}}{\mathrm{d}t^{2k}}
 \mathcal{H}(t)\right|_{t=0}$ (Section III, Eq. (8), verbatim without
 $\rho^k$). -/
-@[expose] noncomputable def rpsMomentFromHankel (H : ℝ → ℝ) (k : ℕ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def rpsMomentFromHankel (H : ℝ → ℝ) (k : ℕ) : ℝ :=
   (-4 : ℝ) ^ k * ((k.factorial : ℝ) ^ 2 / ((2 * k).factorial : ℝ)) * iteratedDeriv (2 * k) H 0
 
 /-- Unfolding lemma for `rpsMomentFromHankel`. -/
@@ -86,7 +87,8 @@ theorem rpsMomentFromHankel_def (H : ℝ → ℝ) (k : ℕ) :
   rfl
 
 /-- Repaired Eq. (8) moment formula including the transmit-SNR prefactor $\rho^k$. -/
-@[expose] noncomputable def rpsMomentFromHankelScaled (ρ : ℝ) (H : ℝ → ℝ) (k : ℕ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def rpsMomentFromHankelScaled (ρ : ℝ) (H : ℝ → ℝ) (k : ℕ) : ℝ :=
   ρ ^ k * rpsMomentFromHankel H k
 
 /-- Unfolding lemma for `rpsMomentFromHankelScaled`. -/
@@ -436,8 +438,8 @@ private lemma rpsCharacteristicHankel_even {ι : Type*} (s : Finset ι)
 
 private lemma rpsCharacteristicHankel_noDirect_even {ι : Type*} (s : Finset ι)
     (mH mG ΩH ΩG : ι → ℝ) (t : ℝ) :
-    rpsCharacteristicHankel_noDirect s mH mG ΩH ΩG (-t) =
-      rpsCharacteristicHankel_noDirect s mH mG ΩH ΩG t := by
+    rpsCharacteristicHankelNoDirect s mH mG ΩH ΩG (-t) =
+      rpsCharacteristicHankelNoDirect s mH mG ΩH ΩG t := by
   simp [rpsCharacteristicHankel_noDirect_def, doubleNakagamiHankelTransform_def]
 
 /-- All-order ($k \in \mathbb{N}$) moment extraction theorem (repaired Eq. (8)) for `rpsSNR`
@@ -511,12 +513,12 @@ theorem integral_pow_rpsSNR_noDirect_eq_rpsMomentFromHankelScaled {Ω₀ ι : Ty
     (hindepVec : iIndepFun (fun (n : s) ω ↦
       MeasureTheory.polarVec2D (H n.1 ω * G n.1 ω) (phi n.1 ω)) P) :
     ∫ ω, (rpsSNR s ρ (fun n ↦ H n ω) (fun n ↦ G n ω) (fun n ↦ phi n ω) 0 (phiD ω)) ^ k ∂P =
-      rpsMomentFromHankelScaled ρ (rpsCharacteristicHankel_noDirect s mH mG ΩH ΩG) k := by
+      rpsMomentFromHankelScaled ρ (rpsCharacteristicHankelNoDirect s mH mG ΩH ΩG) k := by
   simp_rw [rpsSNR_noDirect_eq_mul_sq_norm_rpsVector]
-  have hV_ae : AEMeasurable (rpsVector_noDirect s H G phi) P :=
+  have hV_ae : AEMeasurable (rpsVectorNoDirect s H G phi) P :=
     aemeasurable_rpsVector_noDirect s (fun n hn ↦ (hH n hn).aemeasurable)
       (fun n hn ↦ (hG n hn).aemeasurable) (fun n hn ↦ (hphi n hn).aemeasurable)
-  have hV_int : Integrable (fun ω ↦ ‖rpsVector_noDirect s H G phi ω‖ ^ (2 * k)) P := by
+  have hV_int : Integrable (fun ω ↦ ‖rpsVectorNoDirect s H G phi ω‖ ^ (2 * k)) P := by
     simpa [rpsVector_noDirect_apply] using integrable_norm_finset_sum_pow s
       (fun n hn ↦ (MeasureTheory.measurable_polarVec2D.comp_aemeasurable
         (((hH n hn).aemeasurable.mul (hG n hn).aemeasurable).prodMk

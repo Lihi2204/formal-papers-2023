@@ -43,36 +43,42 @@ theorem expressing $W_i^S(\mathcal{C})$ in terms of $W_j^D(\mathcal{C}^\perp)$ f
   specializing Theorem 3.8 at $S = \emptyset$ to recover the classical Krawtchouk MacWilliams
   identity.
 * `Papers.arxiv_2309_03676.refinedWeightDist_of_card_le_dual_minDist`,
-  `Papers.arxiv_2309_03676.refinedWeightDist_of_card_le_dual_minDist_of_card_le`: Corollary 3.10,
+  `Papers.arxiv_2309_03676.refinedWeightDist_of_card_le_dual_minDist_of_card_le`,
+  `Papers.arxiv_2309_03676.refinedWeightDist_of_card_le_dual_minDist_of_nonempty`: Corollary 3.10,
   expressing $W_i^S(\mathcal{C})$ purely in terms of $W_j^T(\mathcal{C}^\perp)$ with $|T| = |S|$
   when $|S| \le d(\mathcal{C}^\perp)$.
 
 ## Source correspondence
 
-* `GJR.tex`, Section 3 (`\label{sec:finerweight}`, lines 511–669):
-  * Claim A (`\label{cl:simplificationequation}`, lines 555–574):
+* `GJR.tex`, Section 3 (lines 511–669):
+  * Claim A (lines 555–574):
     `sum_compl_refinedWeightDist_eq`.
-  * Proposition 3.6 (`\label{cor:sumw_i^S}`, lines 513–582):
+  * Proposition 3.6 (lines 513–582):
     `sum_choose_mul_refinedWeightDist_eq`, `sum_choose_mul_refinedWeightDist_eq_full`.
-  * Lemma 3.7 (`\label{lem:bomb}`, lines 588–604): `binomial_inversion_upper`,
+  * Lemma 3.7 (lines 588–604): `binomial_inversion_upper`,
     `binomial_inversion_upper_full`.
-  * Theorem 3.8 (`\label{thm:w_i^S}`, lines 610–617): `refinedWeightDist_macWilliams`,
+  * Theorem 3.8 (lines 610–617): `refinedWeightDist_macWilliams`,
     `refinedWeightDist_macWilliams_full`.
   * Remark 3.9 (lines 619–622): `sum_Icc_choose_eq_krawtchouk`,
     `refinedWeightDist_macWilliams_empty_rhs`,
     `refinedWeightDist_macWilliams_empty_eq_classical_krawtchouk`,
     `refinedWeightDist_macWilliams_empty_eq_sum_div`.
-  * Corollary 3.10 (`\label{cor:w_i^Sfuldeter}`, lines 631–662):
+  * Corollary 3.10 (lines 631–662):
     `refinedWeightDist_of_card_le_dual_minDist`,
-    `refinedWeightDist_of_card_le_dual_minDist_of_card_le`.
+    `refinedWeightDist_of_card_le_dual_minDist_of_card_le`,
+    `refinedWeightDist_of_card_le_dual_minDist_of_nonempty`,
+    `top_counterexample_refinedWeightDist_of_card_le_dual_minDist`.
 
 ## Formalization Notes
 
-* In Corollary 3.10 (`\label{cor:w_i^Sfuldeter}`, line 652), the proof splits the sum over
+* In Corollary 3.10 (lines 631–662), the proof (line 652) splits the sum over
   $0 \le j \le n$ into $j = 0$ and $d^\perp \le j \le n$ using $W_j^D(\mathcal{C}^\perp) = 0$ for
   $1 \le j < d^\perp$. This requires $d^\perp \ge 1$ (equivalently $\mathcal{C}^\perp \ne \{0\}$,
-  i.e., $\mathcal{C} \ne \mathbb{F}_q^n$), which is automatic when $|S| \ge 1$ under the
-  hypothesis $|S| \le d^\perp$ and is made explicit via `C ≠ ⊤` when $S = \emptyset$.
+  i.e., $\mathcal{C} \ne \mathbb{F}_q^n$, which holds under the standing non-trivial code
+  convention of Section 2, line 274). When $\mathcal{C} = \top$ and $S = \emptyset$, $d^\perp = 0$
+  includes $j = 0$ in the second sum and falsifies the formula at $i = 0$
+  (`top_counterexample_refinedWeightDist_of_card_le_dual_minDist`); this is made explicit via
+  `C ≠ ⊤`.
 -/
 
 public section
@@ -1265,6 +1271,101 @@ theorem refinedWeightDist_of_card_le_dual_minDist_of_card_le (C : LinearCode F �
     have heq : Fintype.card ι - S.card - (i - S.card) = Fintype.card ι - i := by omega
     rw [← heq, Nat.choose_symm (by omega)]
   rw [hsymm]
+
+/-- Form of **Corollary 3.10** when `S` is nonempty (`1 ≤ S.card`): the non-top condition
+`C ≠ ⊤` follows automatically from `1 ≤ S.card ≤ d(C^⊥)`. -/
+theorem refinedWeightDist_of_card_le_dual_minDist_of_nonempty (C : LinearCode F ι) {S : Finset ι}
+    {i : ℕ} (hi : i ≤ Fintype.card ι) (hS : 1 ≤ S.card)
+    (hSd : S.card ≤ (Submodule.euclideanDual C : Set (ι → F)).hammingMinDist) :
+    (refinedWeightDist C S i : ℝ) =
+      ((Fintype.card ι - S.card).choose (Fintype.card ι - i) : ℝ) *
+          (Fintype.card F : ℝ) ^ ((Module.finrank F C : ℤ) - (Fintype.card ι : ℤ)) *
+          ((Fintype.card F : ℝ) - 1) ^ i +
+        (Fintype.card F : ℝ) ^
+            ((Module.finrank F C : ℤ) - (Fintype.card ι : ℤ) - (S.card : ℤ)) *
+          ((Fintype.card F : ℝ) - 1) ^ S.card *
+          ∑ t ∈ Finset.Icc S.card i,
+            ∑ j ∈ Finset.Icc (Submodule.euclideanDual C : Set (ι → F)).hammingMinDist
+                (Fintype.card ι),
+              ∑ T ∈ Finset.univ.powersetCard S.card,
+                ∑ D ∈ (S ∩ T).powerset, ∑ B ∈ D.powerset,
+                  (-1 : ℝ) ^ (i - t + D.card) *
+                    (Fintype.card F : ℝ) ^ t *
+                    ((Fintype.card F : ℝ) - 1) ^ (-(B.card : ℤ)) *
+                    ((Fintype.card ι - t).choose (i - t) : ℝ) *
+                    (if j ≤ Fintype.card ι - S.card + B.card then
+                      ((Fintype.card ι - S.card + B.card - j).choose (t - S.card) : ℝ)
+                    else 0) *
+                    (((j - D.card).choose (S.card - D.card) : ℝ)⁻¹) *
+                    (refinedWeightDist (Submodule.euclideanDual C) T j : ℝ) := by
+  have hC : C ≠ ⊤ := by
+    intro htop
+    have hd0 : (Submodule.euclideanDual C : Set (ι → F)).hammingMinDist = 0 := by
+      rw [htop, Submodule.euclideanDual_top_eq_bot]
+      simp
+    omega
+  exact refinedWeightDist_of_card_le_dual_minDist C hi hC hSd
+
+/-- Witness showing why `C ≠ ⊤` (standing non-trivial code convention, Section 2, line 274) is
+necessary in **Corollary 3.10**: for `C = (⊤ : LinearCode (ZMod 2) (Fin 2))`, `S = ∅`, and
+`i = 0`, we have `S.card ≤ d(C^⊥) = 0`, yet the left-hand side `W_0^∅(⊤) = 1` differs from the
+right-hand side `1 + 1 = 2` (because `j = 0` is included in `Finset.Icc d(C^⊥) n`). -/
+theorem top_counterexample_refinedWeightDist_of_card_le_dual_minDist :
+    let C : LinearCode (ZMod 2) (Fin 2) := ⊤
+    (∅ : Finset (Fin 2)).card ≤ (Submodule.euclideanDual C : Set (Fin 2 → ZMod 2)).hammingMinDist ∧
+      (refinedWeightDist C ∅ 0 : ℝ) ≠
+        ((Fintype.card (Fin 2) - (∅ : Finset (Fin 2)).card).choose (Fintype.card (Fin 2) - 0) :
+            ℝ) *
+          (Fintype.card (ZMod 2) : ℝ) ^ ((Module.finrank (ZMod 2) C : ℤ) -
+            (Fintype.card (Fin 2) : ℤ)) *
+          ((Fintype.card (ZMod 2) : ℝ) - 1) ^ 0 +
+        (Fintype.card (ZMod 2) : ℝ) ^
+            ((Module.finrank (ZMod 2) C : ℤ) - (Fintype.card (Fin 2) : ℤ) -
+              ((∅ : Finset (Fin 2)).card : ℤ)) *
+          ((Fintype.card (ZMod 2) : ℝ) - 1) ^ (∅ : Finset (Fin 2)).card *
+          ∑ t ∈ Finset.Icc (∅ : Finset (Fin 2)).card 0,
+            ∑ j ∈ Finset.Icc (Submodule.euclideanDual C : Set (Fin 2 → ZMod 2)).hammingMinDist
+                (Fintype.card (Fin 2)),
+              ∑ T ∈ Finset.univ.powersetCard (∅ : Finset (Fin 2)).card,
+                ∑ D ∈ ((∅ : Finset (Fin 2)) ∩ T).powerset, ∑ B ∈ D.powerset,
+                  (-1 : ℝ) ^ (0 - t + D.card) *
+                    (Fintype.card (ZMod 2) : ℝ) ^ t *
+                    ((Fintype.card (ZMod 2) : ℝ) - 1) ^ (-(B.card : ℤ)) *
+                    ((Fintype.card (Fin 2) - t).choose (0 - t) : ℝ) *
+                    (if j ≤ Fintype.card (Fin 2) - (∅ : Finset (Fin 2)).card + B.card then
+                      ((Fintype.card (Fin 2) - (∅ : Finset (Fin 2)).card + B.card - j).choose
+                        (t - (∅ : Finset (Fin 2)).card) : ℝ)
+                    else 0) *
+                    (((j - D.card).choose ((∅ : Finset (Fin 2)).card - D.card) : ℝ)⁻¹) *
+                    (refinedWeightDist (Submodule.euclideanDual C) T j : ℝ) := by
+  intro C
+  have hdual : Submodule.euclideanDual C = (⊥ : LinearCode (ZMod 2) (Fin 2)) :=
+    Submodule.euclideanDual_top_eq_bot
+  have hd : (Submodule.euclideanDual C : Set (Fin 2 → ZMod 2)).hammingMinDist = 0 := by
+    rw [hdual]
+    simp
+  have hdim : Module.finrank (ZMod 2) C = 2 := by
+    change Module.finrank (ZMod 2) (⊤ : LinearCode (ZMod 2) (Fin 2)) = 2
+    rw [finrank_top, Module.finrank_fintype_fun_eq_card, Fintype.card_fin]
+  refine ⟨by simp [hd], ?_⟩
+  rw [hd, hdim, Fintype.card_fin, ZMod.card, refinedWeightDist_zero_empty]
+  have hw_bot : ∀ {i : ℕ}, 1 ≤ i →
+      refinedWeightDist (Submodule.euclideanDual C) ∅ i = 0 := by
+    intro i hi
+    rw [hdual, refinedWeightDist_def, Finset.card_eq_zero, Finset.eq_empty_iff_forall_notMem]
+    intro x hx
+    obtain ⟨hx0, hwt, _⟩ := mem_refinedWeightFinset.mp hx
+    rw [(Submodule.mem_bot (ZMod 2)).mp hx0, hammingNorm_zero] at hwt
+    omega
+  have hIcc2 : Finset.Icc 0 2 = {0, 1, 2} := by decide
+  simp only [Finset.card_empty, tsub_zero, Nat.choose_self, Nat.choose_zero_right, Nat.cast_one,
+    Nat.cast_ofNat, sub_self, zpow_zero, pow_zero, mul_one, one_mul, Finset.Icc_self,
+    Finset.sum_singleton, Finset.powersetCard_zero, Finset.empty_inter, Finset.powerset_empty,
+    add_zero, CharP.cast_eq_zero, neg_zero, inv_one, hIcc2,
+    Finset.sum_insert (by decide : (0 : ℕ) ∉ ({1, 2} : Finset ℕ)),
+    Finset.sum_pair (by decide : (1 : ℕ) ≠ 2)]
+  rw [refinedWeightDist_zero_empty, hw_bot (by decide : 1 ≤ 1), hw_bot (by decide : 1 ≤ 2)]
+  norm_num
 
 end EquicardinalDualDetermination
 

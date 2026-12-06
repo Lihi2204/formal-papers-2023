@@ -46,14 +46,14 @@ Lean axioms.
 ## Source correspondence
 
 References to `sn-article.tex`:
-- `\eqref{eq:system}`, `\ref{thm:exact}`, `\eqref{eq:reccurence}` (lines 322–404, 622–637).
+- Eq. `(22)`, Theorem 3, Eq. `(23)` (lines 322–404, 622–637).
 - Multiple-root modification and zero-column / net-profit remarks (lines 406–409).
 
 ## Formalization Notes
 
-In `sn-article.tex` (`arXiv:2306.16897`, `\ref{thm:exact}`, lines
-384, 386, 393–394), $\prod_{j=1}^{m-1} \frac{1/f(-m)}{\alpha_j - 1}$ places $1/f(-m)$ inside the
-product instead of $\frac{1}{f(-m)} \prod_{j=1}^{m-1} \frac{1}{\alpha_j - 1}$, witnessed by
+In `sn-article.tex` (`arXiv:2306.16897v1`, Theorem 3, lines 384, 386, 393–394),
+$\prod_{j=1}^{m-1} \frac{1/f(-m)}{\alpha_j - 1}$ places $1/f(-m)$ inside the product instead of
+$\frac{1}{f(-m)} \prod_{j=1}^{m-1} \frac{1}{\alpha_j - 1}$, witnessed by
 `thm_exact_product_factor_counterexample`.
 -/
 

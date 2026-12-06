@@ -20,19 +20,20 @@ import TauCeti.Probability.Concentration.SubgaussianTail
 /-!
 # General Maximal Leakage Bound and Sub-Gaussian Generalization Tail
 
-This module formalizes Section 2.4 (Proposition 2), Section 3's
-monotonicity remark in $p$, and Section 2.1's high-probability generalization error bound
-(`\label{eq:genErrProbBoundMaxLeak}`, citing Esposito, Gastpar, and Issa) from Issa, Esposito,
-and Gastpar, *Generalization Error Bounds for Noisy, Iterative Algorithms via Maximal Leakage*:
+This module formalizes Section 2.4 (Proposition 3, `main.tex:253-260`), Section 3's
+monotonicity remark in $p$ (`main.tex:341`), and Section 2.1's high-probability generalization
+error bound (Eq. (12), `main.tex:194-196`, citing Esposito, Gastpar, and Issa) from Issa,
+Esposito, and Gastpar, *Generalization Error Bounds for Noisy, Iterative Algorithms via Maximal
+Leakage*:
 
 * `NoisyIterativeAlgorithm.maximalLeakage_output_le` and
-  `NoisyIterativeAlgorithm.toReal_maximalLeakage_output_le`: Proposition 2,
+  `NoisyIterativeAlgorithm.toReal_maximalLeakage_output_le`: Proposition 3,
   bounding $\mathcal{L}(S \to W_{\mathrm{out}})$ by
   $\sum_{t=1}^T \log\bigl(f_t(0) V_p(d, \eta_t L) + h(d, p, f_t, \eta_t L)\bigr)$ via the
   Markov chain $S - Z^T - W^{T+1}$, the chain rule for maximal leakage, and the reference-density
   supremum bound.
 * `sum_log_propGeneralBound_mono_p` and `NoisyIterativeAlgorithm.maximalLeakage_output_le_of_le_p`:
-  monotonicity of Proposition 2's upper bound with respect to the norm exponent $p$.
+  monotonicity of Proposition 3's upper bound with respect to the norm exponent $p$.
 * `prob_abs_generalizationError_ge_le` and
   `NoisyIterativeAlgorithm.prob_abs_generalizationError_ge_le`: high-probability sub-Gaussian
   generalization bound
@@ -152,7 +153,7 @@ private lemma compProd_compProd_assoc {α β γ : Type*} [MeasurableSpace α]
   simp_rw [h_outer]
   exact lintegral_indicator hA _
 
-/-! ### 2. Proposition 2: General Maximal Leakage Bound -/
+/-! ### 2. Proposition 3: General Maximal Leakage Bound -/
 
 /-- Extended-real logarithm on $\mathbb{R}_{\ge 0}^\infty$ sending `⊤ ↦ ⊤` and finite `x` to
 `ENNReal.ofReal (Real.log x.toReal)`. -/
@@ -168,40 +169,44 @@ theorem ennLog_ofReal {r : ℝ} (hr : 0 ≤ r) :
 
 /-- Extended-real one-step upper-bound functional
 $f_t(0) V_p(d, \eta_t L) + h_\infty(d, p, f_t, \eta_t L) \in \mathbb{R}_{\ge 0}^\infty$ in
-Proposition 2. -/
-@[expose] noncomputable def ennPropGeneralStepTerm {Ω 𝒵 : Type*} {d T n : ℕ}
+Proposition 3. -/
+@[expose] noncomputable def ennPropGeneralStepTerm {Ω 𝒵 ℬ : Type*} {d T n : ℕ}
     [MeasurableSpace Ω] [StandardBorelSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P]
     [MeasurableSpace 𝒵] [StandardBorelSpace 𝒵] [Nonempty 𝒵]
-    (alg : NoisyIterativeAlgorithm Ω 𝒵 d T n P) (t : Fin T) : ℝ≥0∞ :=
+    [MeasurableSpace ℬ] [StandardBorelSpace ℬ] [Nonempty ℬ]
+    (alg : NoisyIterativeAlgorithm Ω 𝒵 ℬ d T n P) (t : Fin T) : ℝ≥0∞ :=
   ENNReal.ofReal (alg.f t 0 * lpBallVolume d alg.p (alg.η t * alg.L)) +
     ennBallLeakageIntegral d alg.p (alg.f t) (alg.η t * alg.L)
 
 /-- Real-valued one-step upper-bound term
-$f_t(0) V_p(d, \eta_t L) + h(d, p, f_t, \eta_t L)$ in Proposition 2. -/
-@[expose] noncomputable def propGeneralStepTerm {Ω 𝒵 : Type*} {d T n : ℕ}
+$f_t(0) V_p(d, \eta_t L) + h(d, p, f_t, \eta_t L)$ in Proposition 3. -/
+@[expose] noncomputable def propGeneralStepTerm {Ω 𝒵 ℬ : Type*} {d T n : ℕ}
     [MeasurableSpace Ω] [StandardBorelSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P]
     [MeasurableSpace 𝒵] [StandardBorelSpace 𝒵] [Nonempty 𝒵]
-    (alg : NoisyIterativeAlgorithm Ω 𝒵 d T n P) (t : Fin T) : ℝ :=
+    [MeasurableSpace ℬ] [StandardBorelSpace ℬ] [Nonempty ℬ]
+    (alg : NoisyIterativeAlgorithm Ω 𝒵 ℬ d T n P) (t : Fin T) : ℝ :=
   alg.f t 0 * lpBallVolume d alg.p (alg.η t * alg.L) +
     ballLeakageIntegral d alg.p (alg.f t) (alg.η t * alg.L)
 
-theorem propGeneralStepTerm_def {Ω 𝒵 : Type*} {d T n : ℕ}
+theorem propGeneralStepTerm_def {Ω 𝒵 ℬ : Type*} {d T n : ℕ}
     [MeasurableSpace Ω] [StandardBorelSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P]
     [MeasurableSpace 𝒵] [StandardBorelSpace 𝒵] [Nonempty 𝒵]
-    (alg : NoisyIterativeAlgorithm Ω 𝒵 d T n P) (t : Fin T) :
+    [MeasurableSpace ℬ] [StandardBorelSpace ℬ] [Nonempty ℬ]
+    (alg : NoisyIterativeAlgorithm Ω 𝒵 ℬ d T n P) (t : Fin T) :
     propGeneralStepTerm alg t =
       alg.f t 0 * lpBallVolume d alg.p (alg.η t * alg.L) +
         ballLeakageIntegral d alg.p (alg.f t) (alg.η t * alg.L) :=
   rfl
 
-theorem ennPropGeneralStepTerm_eq_ofReal {Ω 𝒵 : Type*} {d T n : ℕ}
+theorem ennPropGeneralStepTerm_eq_ofReal {Ω 𝒵 ℬ : Type*} {d T n : ℕ}
     [MeasurableSpace Ω] [StandardBorelSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P]
     [MeasurableSpace 𝒵] [StandardBorelSpace 𝒵] [Nonempty 𝒵]
-    (alg : NoisyIterativeAlgorithm Ω 𝒵 d T n P) (t : Fin T)
+    [MeasurableSpace ℬ] [StandardBorelSpace ℬ] [Nonempty ℬ]
+    (alg : NoisyIterativeAlgorithm Ω 𝒵 ℬ d T n P) (t : Fin T)
     (hf_int : Integrable
       (fun w => ⨆ x : lpBall d alg.p 0 (alg.η t * alg.L), alg.f t (w - x.1)) volume) :
     ennPropGeneralStepTerm alg t = ENNReal.ofReal (propGeneralStepTerm alg t) := by
@@ -222,35 +227,36 @@ theorem ennPropGeneralStepTerm_eq_ofReal {Ω 𝒵 : Type*} {d T n : ℕ}
 
 namespace NoisyIterativeAlgorithm
 
-variable {Ω 𝒵 : Type*} {d T n : ℕ}
+variable {Ω 𝒵 ℬ : Type*} {d T n : ℕ}
   [MeasurableSpace Ω] [StandardBorelSpace Ω]
   {P : Measure Ω} [IsProbabilityMeasure P]
   [MeasurableSpace 𝒵] [StandardBorelSpace 𝒵] [Nonempty 𝒵]
+  [MeasurableSpace ℬ] [StandardBorelSpace ℬ] [Nonempty ℬ]
 
-private noncomputable def stepTrajectoryKernel (alg : NoisyIterativeAlgorithm Ω 𝒵 d T n P)
+private noncomputable def stepTrajectoryKernel (alg : NoisyIterativeAlgorithm Ω 𝒵 ℬ d T n P)
     (k : ℕ) (hk : k < T) :
-    ProbabilityTheory.Kernel ((Fin T → 𝒵) × (Fin (k + 1) → (Fin d → ℝ))) (Fin d → ℝ) :=
+    ProbabilityTheory.Kernel ((Fin T → ℬ) × (Fin (k + 1) → (Fin d → ℝ))) (Fin d → ℝ) :=
   (alg.stepKernel ⟨k, hk⟩).comap
     (fun p => (p.2 ⟨k, Nat.lt_succ_self k⟩, p.1 ⟨k, hk⟩))
     (((measurable_pi_apply (⟨k, Nat.lt_succ_self k⟩ : Fin (k + 1))).comp measurable_snd).prodMk
       ((measurable_pi_apply (⟨k, hk⟩ : Fin T)).comp measurable_fst))
 
 private instance instIsMarkovKernel_stepTrajectoryKernel
-    (alg : NoisyIterativeAlgorithm Ω 𝒵 d T n P) (k : ℕ) (hk : k < T) :
+    (alg : NoisyIterativeAlgorithm Ω 𝒵 ℬ d T n P) (k : ℕ) (hk : k < T) :
     ProbabilityTheory.IsMarkovKernel (stepTrajectoryKernel alg k hk) :=
   ProbabilityTheory.Kernel.IsMarkovKernel.comap _ _
 
-private noncomputable def iteratePrefixKernel (alg : NoisyIterativeAlgorithm Ω 𝒵 d T n P) :
-    (k : ℕ) → k ≤ T → ProbabilityTheory.Kernel (Fin T → 𝒵) (Fin (k + 1) → (Fin d → ℝ))
+private noncomputable def iteratePrefixKernel (alg : NoisyIterativeAlgorithm Ω 𝒵 ℬ d T n P) :
+    (k : ℕ) → k ≤ T → ProbabilityTheory.Kernel (Fin T → ℬ) (Fin (k + 1) → (Fin d → ℝ))
   | 0, _ =>
-    ProbabilityTheory.Kernel.const (Fin T → 𝒵)
+    ProbabilityTheory.Kernel.const (Fin T → ℬ)
       ((P.map (alg.W 0)).map (fun w₀ (_ : Fin 1) => w₀))
   | k + 1, hk =>
     ((iteratePrefixKernel alg k (Nat.le_of_succ_le hk)) ⊗ₖ
       stepTrajectoryKernel alg k (Nat.lt_of_succ_le hk)).map finSnocVec
 
 private instance instIsMarkovKernel_iteratePrefixKernel
-    (alg : NoisyIterativeAlgorithm Ω 𝒵 d T n P) (k : ℕ) (hk : k ≤ T) :
+    (alg : NoisyIterativeAlgorithm Ω 𝒵 ℬ d T n P) (k : ℕ) (hk : k ≤ T) :
     ProbabilityTheory.IsMarkovKernel (iteratePrefixKernel alg k hk) := by
   induction k with
   | zero =>
@@ -267,14 +273,14 @@ private instance instIsMarkovKernel_iteratePrefixKernel
     exact ProbabilityTheory.Kernel.IsMarkovKernel.map _ measurable_finSnocVec
 
 private lemma joint_batch_iteratePrefix_eq_compProd
-    (alg : NoisyIterativeAlgorithm Ω 𝒵 d T n P)
+    (alg : NoisyIterativeAlgorithm Ω 𝒵 ℬ d T n P)
     (hW0 : IndepFun (alg.W 0) (fun ω => (fun s : Fin T => alg.Z s ω, alg.S ω)) P)
     (k : ℕ) (hk : k ≤ T) :
     P.map (fun ω => ((alg.S ω, fun s : Fin T => alg.Z s ω),
         prefixIterates alg.W ⟨k, Nat.lt_succ_of_le hk⟩ ω)) =
       (P.map (fun ω => (alg.S ω, fun s : Fin T => alg.Z s ω))) ⊗ₘ
         ((iteratePrefixKernel alg k hk).comap Prod.snd measurable_snd) := by
-  let SZ : Ω → (Fin n → 𝒵) × (Fin T → 𝒵) := fun ω => (alg.S ω, fun s : Fin T => alg.Z s ω)
+  let SZ : Ω → (Fin n → 𝒵) × (Fin T → ℬ) := fun ω => (alg.S ω, fun s : Fin T => alg.Z s ω)
   have hSZ : Measurable SZ := alg.measurable_S.prodMk (Measurable.of_eval alg.measurable_Z)
   have : IsProbabilityMeasure (P.map SZ) := isProbabilityMeasure_map_of_measurable P hSZ
   induction k with
@@ -300,13 +306,13 @@ private lemma joint_batch_iteratePrefix_eq_compProd
       let : IsProbabilityMeasure ((P.map (alg.W 0)).map lift0) :=
         isProbabilityMeasure_map_of_measurable _ hlift0
       refine Measure.ext_prod fun {A B} hA hB => ?_
-      have hpre : Prod.map (id : (Fin n → 𝒵) × (Fin T → 𝒵) → _) lift0 ⁻¹' (A ×ˢ B) =
+      have hpre : Prod.map (id : (Fin n → 𝒵) × (Fin T → ℬ) → _) lift0 ⁻¹' (A ×ˢ B) =
           A ×ˢ (lift0 ⁻¹' B) := by ext ⟨x, y⟩; simp
       rw [Measure.map_apply (measurable_id.prodMap hlift0) (hA.prod hB), hpre,
         Measure.prod_prod, Measure.prod_prod, Measure.map_apply hlift0 hB]
     have h_const_eq :
         ((iteratePrefixKernel alg 0 hk).comap Prod.snd measurable_snd) =
-          ProbabilityTheory.Kernel.const ((Fin n → 𝒵) × (Fin T → 𝒵))
+          ProbabilityTheory.Kernel.const ((Fin n → 𝒵) × (Fin T → ℬ))
             ((P.map (alg.W 0)).map lift0) := by
       ext x
       rfl
@@ -316,7 +322,7 @@ private lemma joint_batch_iteratePrefix_eq_compProd
     let t : Fin T := ⟨k, Nat.lt_of_succ_le hk⟩
     let Wk : Ω → (Fin (k + 1) → (Fin d → ℝ)) := prefixIterates alg.W t.castSucc
     have hWk : Measurable Wk := measurable_prefixIterates alg.measurable_W t.castSucc
-    let H : Ω → (Fin (k + 1) → (Fin d → ℝ)) × (Fin T → 𝒵) × (Fin n → 𝒵) :=
+    let H : Ω → (Fin (k + 1) → (Fin d → ℝ)) × (Fin T → ℬ) × (Fin n → 𝒵) :=
       fun ω => (Wk ω, (fun s : Fin T => alg.Z s ω), alg.S ω)
     have hH : Measurable H :=
       hWk.prodMk ((Measurable.of_eval alg.measurable_Z).prodMk alg.measurable_S)
@@ -334,14 +340,14 @@ private lemma joint_batch_iteratePrefix_eq_compProd
       by_cases hhA : h ∈ A
       · simp [hhA, hh']
       · simp [hhA]
-    let rot : ((Fin (k + 1) → (Fin d → ℝ)) × (Fin T → 𝒵) × (Fin n → 𝒵)) →
-        ((Fin n → 𝒵) × (Fin T → 𝒵)) × (Fin (k + 1) → (Fin d → ℝ)) :=
+    let rot : ((Fin (k + 1) → (Fin d → ℝ)) × (Fin T → ℬ) × (Fin n → 𝒵)) →
+        ((Fin n → 𝒵) × (Fin T → ℬ)) × (Fin (k + 1) → (Fin d → ℝ)) :=
       fun h => ((h.2.2, h.2.1), h.1)
     have hrot : Measurable rot :=
       ((measurable_snd.comp measurable_snd).prodMk (measurable_fst.comp measurable_snd)).prodMk
         measurable_fst
     let step_ext :
-        ProbabilityTheory.Kernel (((Fin n → 𝒵) × (Fin T → 𝒵)) × (Fin (k + 1) → (Fin d → ℝ)))
+        ProbabilityTheory.Kernel (((Fin n → 𝒵) × (Fin T → ℬ)) × (Fin (k + 1) → (Fin d → ℝ)))
           (Fin d → ℝ) :=
       (stepTrajectoryKernel alg k t.2).comap
         (fun q => (q.1.2, q.2)) ((measurable_snd.comp measurable_fst).prodMk measurable_snd)
@@ -383,15 +389,15 @@ private lemma joint_batch_iteratePrefix_eq_compProd
         rw [Fin.snoc_castSucc]
         rfl
     let f_assoc :
-        (((Fin n → 𝒵) × (Fin T → 𝒵)) × (Fin (k + 1) → (Fin d → ℝ))) × (Fin d → ℝ) →
-        ((Fin n → 𝒵) × (Fin T → 𝒵)) × ((Fin (k + 1) → (Fin d → ℝ)) × (Fin d → ℝ)) :=
+        (((Fin n → 𝒵) × (Fin T → ℬ)) × (Fin (k + 1) → (Fin d → ℝ))) × (Fin d → ℝ) →
+        ((Fin n → 𝒵) × (Fin T → ℬ)) × ((Fin (k + 1) → (Fin d → ℝ)) × (Fin d → ℝ)) :=
       fun p => (p.1.1, (p.1.2, p.2))
     have hf_assoc : Measurable f_assoc :=
       (measurable_fst.comp measurable_fst).prodMk
         ((measurable_snd.comp measurable_fst).prodMk measurable_snd)
     let f_snoc2 :
-        ((Fin n → 𝒵) × (Fin T → 𝒵)) × ((Fin (k + 1) → (Fin d → ℝ)) × (Fin d → ℝ)) →
-        ((Fin n → 𝒵) × (Fin T → 𝒵)) × (Fin (k + 2) → (Fin d → ℝ)) :=
+        ((Fin n → 𝒵) × (Fin T → ℬ)) × ((Fin (k + 1) → (Fin d → ℝ)) × (Fin d → ℝ)) →
+        ((Fin n → 𝒵) × (Fin T → ℬ)) × (Fin (k + 2) → (Fin d → ℝ)) :=
       fun p => (p.1, finSnocVec p.2)
     have hf_snoc2 : Measurable f_snoc2 :=
       measurable_fst.prodMk (measurable_finSnocVec.comp measurable_snd)
@@ -435,7 +441,7 @@ private lemma joint_batch_iteratePrefix_eq_compProd
     rw [ProbabilityTheory.Kernel.map_apply' _ measurable_finSnocVec _ hB]
 
 private lemma maximalLeakage_iteratePrefixKernel_le
-    (alg : NoisyIterativeAlgorithm Ω 𝒵 d T n P)
+    (alg : NoisyIterativeAlgorithm Ω 𝒵 ℬ d T n P)
     (hf0 : ∀ t : Fin T, IsMaximizedAtZero (alg.f t))
     (hf_meas : ∀ t : Fin T, Measurable
       (fun w => ⨆ x : lpBall d alg.p 0 (alg.η t * alg.L), alg.f t (w - x.1)))
@@ -444,7 +450,7 @@ private lemma maximalLeakage_iteratePrefixKernel_le
         (iteratePrefixKernel alg k hk) ≤
       ∑ i : Fin k,
         ennLog (ennPropGeneralStepTerm alg ⟨i.1, Nat.lt_of_lt_of_le i.2 hk⟩) := by
-  let ZT : Ω → (Fin T → 𝒵) := fun ω s => alg.Z s ω
+  let ZT : Ω → (Fin T → ℬ) := fun ω s => alg.Z s ω
   have hZT : Measurable ZT := Measurable.of_eval alg.measurable_Z
   have : IsProbabilityMeasure (P.map ZT) := isProbabilityMeasure_map_of_measurable P hZT
   induction k with
@@ -534,10 +540,10 @@ private lemma maximalLeakage_iteratePrefixKernel_le
       change (ENNReal.ofReal C)⁻¹ * (∫⁻ y, ENNReal.ofReal (g_sup (y - c_shift))) = 1
       rw [h_shift_int, hC_lint, ← hC_ofReal,
         ENNReal.inv_mul_cancel (ENNReal.ofReal_pos.mpr hC_pos).ne' ENNReal.ofReal_ne_top]⟩⟩
-    let post : ProbabilityTheory.Kernel (Fin (k + 1) → (Fin d → ℝ)) (Fin T → 𝒵) :=
+    let post : ProbabilityTheory.Kernel (Fin (k + 1) → (Fin d → ℝ)) (Fin T → ℬ) :=
       (iteratePrefixKernel alg k hk_le) † (P.map ZT)
     let sliceK : (Fin (k + 1) → (Fin d → ℝ)) →
-        ProbabilityTheory.Kernel (Fin T → 𝒵) (Fin d → ℝ) :=
+        ProbabilityTheory.Kernel (Fin T → ℬ) (Fin d → ℝ) :=
       fun w_prev =>
         ((stepTrajectoryKernel alg k t.2).comap Prod.swap measurable_swap).comap
           (fun z => (w_prev, z)) (measurable_const.prodMk measurable_id)
@@ -551,7 +557,7 @@ private lemma maximalLeakage_iteratePrefixKernel_le
       rw [InformationTheory.maxDiv_le_ofReal_iff hlogC_nonneg, Real.exp_log hC_pos]
       refine Measure.le_iff.mpr fun E hE => ?_
       rw [Measure.compProd_apply hE, _root_.smul_apply, smul_eq_mul, Measure.prod_apply hE]
-      have hmQ : Measurable fun zT : Fin T → 𝒵 => (Q₂ w_prev) (Prod.mk zT ⁻¹' E) := by
+      have hmQ : Measurable fun zT : Fin T → ℬ => (Q₂ w_prev) (Prod.mk zT ⁻¹' E) := by
         convert Measurable.lintegral_prod_right' (ν := Q₂ w_prev)
           (measurable_one.indicator hE) using 1
         ext zT
@@ -615,27 +621,27 @@ private lemma maximalLeakage_iteratePrefixKernel_le
             ENNReal.ofReal (Real.log C) :=
           add_le_add (ih hk_le) le_rfl
 
-/-- **Proposition 2**: for a noisy iterative algorithm whose noise
+/-- **Proposition 3 (`main.tex:253-260`)**: for a noisy iterative algorithm whose noise
 densities $f_t$ are maximized at $0$ and satisfy Assumptions 1 and 2 for some $p > 0$ (with
 initialization $W_0$ independent of $(Z^T, S)$), the maximal leakage from $S$ to $W_{\mathrm{out}}$
 is bounded above in $\mathbb{R}_{\ge 0}^\infty$ without requiring outer-supremum integrability. -/
 theorem maximalLeakage_output_le
-    (alg : NoisyIterativeAlgorithm Ω 𝒵 d T n P)
+    (alg : NoisyIterativeAlgorithm Ω 𝒵 ℬ d T n P)
     (hW0 : IndepFun (alg.W 0) (fun ω => (fun s : Fin T => alg.Z s ω, alg.S ω)) P)
     (hf0 : ∀ t : Fin T, IsMaximizedAtZero (alg.f t))
     (hf_meas : ∀ t : Fin T, Measurable
       (fun w => ⨆ x : lpBall d alg.p 0 (alg.η t * alg.L), alg.f t (w - x.1))) :
     InformationTheory.maximalLeakage (P.map alg.S) (condDistrib alg.output alg.S P) ≤
       ∑ t : Fin T, ennLog (ennPropGeneralStepTerm alg t) := by
-  let ZT : Ω → (Fin T → 𝒵) := fun ω s => alg.Z s ω
+  let ZT : Ω → (Fin T → ℬ) := fun ω s => alg.Z s ω
   let WT : Ω → (Fin (T + 1) → (Fin d → ℝ)) := fun ω t => alg.W t ω
   have hZT : Measurable ZT := Measurable.of_eval alg.measurable_Z
   have hWT : Measurable WT := Measurable.of_eval alg.measurable_W
   have : IsProbabilityMeasure (P.map alg.S) :=
     isProbabilityMeasure_map_of_measurable P alg.measurable_S
   have : IsProbabilityMeasure (P.map ZT) := isProbabilityMeasure_map_of_measurable P hZT
-  let κ_ZT : ProbabilityTheory.Kernel (Fin n → 𝒵) (Fin T → 𝒵) := condDistrib ZT alg.S P
-  let κ_traj : ProbabilityTheory.Kernel (Fin T → 𝒵) (Fin (T + 1) → (Fin d → ℝ)) :=
+  let κ_ZT : ProbabilityTheory.Kernel (Fin n → 𝒵) (Fin T → ℬ) := condDistrib ZT alg.S P
+  let κ_traj : ProbabilityTheory.Kernel (Fin T → ℬ) (Fin (T + 1) → (Fin d → ℝ)) :=
     iteratePrefixKernel alg T le_rfl
   have h_joint_S_WT : P.map (fun ω => (alg.S ω, WT ω)) =
       (P.map alg.S) ⊗ₘ (κ_traj ∘ₖ κ_ZT) := by
@@ -645,7 +651,7 @@ theorem maximalLeakage_output_le
     have h_SZ_eq : P.map (fun ω => (alg.S ω, ZT ω)) = (P.map alg.S) ⊗ₘ κ_ZT :=
       (compProd_map_condDistrib alg.measurable_S.aemeasurable hZT.aemeasurable).symm
     rw [h_SZ_eq] at h_full
-    let proj_SW : ((Fin n → 𝒵) × (Fin T → 𝒵)) × (Fin (T + 1) → (Fin d → ℝ)) →
+    let proj_SW : ((Fin n → 𝒵) × (Fin T → ℬ)) × (Fin (T + 1) → (Fin d → ℝ)) →
         (Fin n → 𝒵) × (Fin (T + 1) → (Fin d → ℝ)) := fun p => (p.1.1, p.2)
     have hproj_SW : Measurable proj_SW :=
       (measurable_fst.comp measurable_fst).prodMk measurable_snd
@@ -661,8 +667,8 @@ theorem maximalLeakage_output_le
     have hpre : proj_SW ⁻¹' (A ×ˢ B) = (A ×ˢ Set.univ) ×ˢ B := by
       ext ⟨⟨s, z⟩, w⟩; simp [proj_SW]
     have h_ker_meas : Measurable
-        ((A ×ˢ (Set.univ : Set (Fin T → 𝒵))).indicator
-          (fun p : (Fin n → 𝒵) × (Fin T → 𝒵) =>
+        ((A ×ˢ (Set.univ : Set (Fin T → ℬ))).indicator
+          (fun p : (Fin n → 𝒵) × (Fin T → ℬ) =>
             (κ_traj.comap Prod.snd measurable_snd) p B)) :=
       (ProbabilityTheory.Kernel.measurable_coe (κ_traj.comap Prod.snd measurable_snd) hB).indicator
         (hA.prod MeasurableSet.univ)
@@ -716,11 +722,11 @@ theorem maximalLeakage_output_le
     _ ≤ ∑ t : Fin T, ennLog (ennPropGeneralStepTerm alg t) :=
         alg.maximalLeakage_iteratePrefixKernel_le hf0 hf_meas T le_rfl
 
-/-- Finite `ENNReal.ofReal` form of **Proposition 2**: when the outer-ball
+/-- Finite `ENNReal.ofReal` form of **Proposition 3 (`main.tex:253-260`)**: when the outer-ball
 supremum functions are Lebesgue integrable, the upper bound equals
 `ENNReal.ofReal (∑ t : Fin T, Real.log (propGeneralStepTerm alg t))`. -/
 theorem maximalLeakage_output_le_ofReal
-    (alg : NoisyIterativeAlgorithm Ω 𝒵 d T n P)
+    (alg : NoisyIterativeAlgorithm Ω 𝒵 ℬ d T n P)
     (hW0 : IndepFun (alg.W 0) (fun ω => (fun s : Fin T => alg.Z s ω, alg.S ω)) P)
     (hf0 : ∀ t : Fin T, IsMaximizedAtZero (alg.f t))
     (hf_meas : ∀ t : Fin T, Measurable
@@ -789,11 +795,11 @@ theorem maximalLeakage_output_le_ofReal
   simp_rw [h_terms]
   exact (ENNReal.ofReal_sum_of_nonneg fun t _ => h_nonneg_terms t).symm
 
-/-- Real-valued form of **Proposition 2**:
+/-- Real-valued form of **Proposition 3 (Eq. (20), `main.tex:253-260`)**:
 $\mathcal{L}(S \to W_{\mathrm{out}}) \le
 \sum_{t=1}^T \log\bigl(f_t(0) V_p(d, \eta_t L) + h(d, p, f_t, \eta_t L)\bigr)$ in $\mathbb{R}$. -/
 theorem toReal_maximalLeakage_output_le
-    (alg : NoisyIterativeAlgorithm Ω 𝒵 d T n P)
+    (alg : NoisyIterativeAlgorithm Ω 𝒵 ℬ d T n P)
     (hW0 : IndepFun (alg.W 0) (fun ω => (fun s : Fin T => alg.Z s ω, alg.S ω)) P)
     (hf0 : ∀ t : Fin T, IsMaximizedAtZero (alg.f t))
     (hf_meas : ∀ t : Fin T, Measurable
@@ -828,9 +834,9 @@ theorem toReal_maximalLeakage_output_le
 
 end NoisyIterativeAlgorithm
 
-/-! ### 3. Monotonicity of Proposition 2's Bound in $p$ (`main.tex:341`) -/
+/-! ### 3. Monotonicity of Proposition 3's Bound in $p$ (`main.tex:341`) -/
 
-/-- Monotonicity in $p$ of the summed logarithmic Proposition 2 upper bound: for $0 < q \le p \le
+/-- Monotonicity in $p$ of the summed logarithmic Proposition 3 upper bound: for $0 < q \le p \le
 \infty$, the bound evaluated at $q$ is at most the bound evaluated at $p$. -/
 theorem sum_log_propGeneralBound_mono_p {d T : ℕ} {f : Fin T → (Fin d → ℝ) → ℝ}
     {η : Fin T → ℝ} {L q : ℝ} {p : ℝ≥0∞}
@@ -872,15 +878,16 @@ theorem sum_log_propGeneralBound_mono_p {d T : ℕ} {f : Fin T → (Fin d → �
 
 namespace NoisyIterativeAlgorithm
 
-variable {Ω 𝒵 : Type*} {d T n : ℕ}
+variable {Ω 𝒵 ℬ : Type*} {d T n : ℕ}
   [MeasurableSpace Ω] [StandardBorelSpace Ω]
   {P : Measure Ω} [IsProbabilityMeasure P]
   [MeasurableSpace 𝒵] [StandardBorelSpace 𝒵] [Nonempty 𝒵]
+  [MeasurableSpace ℬ] [StandardBorelSpace ℬ] [Nonempty ℬ]
 
-/-- If Assumption 2 holds at $L_q$ with $0 < q \le p \le \infty$, then Proposition 2's maximal
+/-- If Assumption 2 holds at $L_q$ with $0 < q \le p \le \infty$, then Proposition 3's maximal
 leakage upper bound also holds at $L_p$. -/
 theorem maximalLeakage_output_le_of_le_p
-    (alg : NoisyIterativeAlgorithm Ω 𝒵 d T n P)
+    (alg : NoisyIterativeAlgorithm Ω 𝒵 ℬ d T n P)
     {q : ℝ} {p : ℝ≥0∞} (hq : 0 < q) (hqp : ENNReal.ofReal q ≤ p)
     (hFq : Assumption2LpBounded d (ENNReal.ofReal q) alg.F alg.L)
     (hW0 : IndepFun (alg.W 0) (fun ω => (fun s : Fin T => alg.Z s ω, alg.S ω)) P)
@@ -893,7 +900,7 @@ theorem maximalLeakage_output_le_of_le_p
       ENNReal.ofReal (∑ t : Fin T, Real.log
         (alg.f t 0 * lpBallVolume d p (alg.η t * alg.L) +
           ballLeakageIntegral d p (alg.f t) (alg.η t * alg.L))) := by
-  let alg_p : NoisyIterativeAlgorithm Ω 𝒵 d T n P :=
+  let alg_p : NoisyIterativeAlgorithm Ω 𝒵 ℬ d T n P :=
     { alg with
       p := p
       p_pos := lt_of_lt_of_le (ENNReal.ofReal_pos.mpr hq) hqp
@@ -1100,16 +1107,17 @@ theorem prob_abs_generalizationError_ge_le {Ω 𝒵 : Type*} {d n : ℕ}
 
 namespace NoisyIterativeAlgorithm
 
-variable {Ω 𝒵 : Type*} {d T n : ℕ}
+variable {Ω 𝒵 ℬ : Type*} {d T n : ℕ}
   [MeasurableSpace Ω] [StandardBorelSpace Ω]
   {P : Measure Ω} [IsProbabilityMeasure P]
   [MeasurableSpace 𝒵] [StandardBorelSpace 𝒵] [Nonempty 𝒵]
+  [MeasurableSpace ℬ] [StandardBorelSpace ℬ] [Nonempty ℬ]
 
 /-- End-to-end sub-Gaussian high-probability generalization error bound for a noisy iterative
-algorithm combining Proposition 2 with `\label{eq:genErrProbBoundMaxLeak}`.
+algorithm combining Proposition 3 (`main.tex:253-260`) with Eq. (12) (`main.tex:194-196`).
 -/
 theorem prob_abs_generalizationError_ge_le
-    (alg : NoisyIterativeAlgorithm Ω 𝒵 d T n P)
+    (alg : NoisyIterativeAlgorithm Ω 𝒵 ℬ d T n P)
     (P_Z : Measure 𝒵) [IsProbabilityMeasure P_Z]
     (hn : 1 ≤ n) {σSq : ℝ≥0} (hσ : 0 < σSq) {t : ℝ} (ht : 0 ≤ t)
     {ℓ : (Fin d → ℝ) → 𝒵 → ℝ} (hℓ_meas : Measurable (Function.uncurry ℓ))
@@ -1137,5 +1145,7 @@ theorem prob_abs_generalizationError_ge_le
   linarith
 
 end NoisyIterativeAlgorithm
+
+attribute [nolint defsWithUnderscore] ennLog ennPropGeneralStepTerm propGeneralStepTerm
 
 end Papers.arxiv_2302_14518

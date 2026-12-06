@@ -30,7 +30,7 @@ of `arXiv:2302.10429v1`, building on `Papers.arxiv_2302_10429.CounterexampleCarr
 4. **Unrepaired main convergence bound**:
    - On `F_0(x) = ‖x‖^2 / 2` (`L = 1, F^* = 0, σ_g = 0, σ_l = 1`) with `K = 1, α = 1, ρ = 0`,
      `λ = η_l = 1 / 1000`, and `T = 10 ^ 8` over `Fin T → Bool`, all hypotheses of
-     `\label{convergence1}` hold while the time-averaged expected squared gradient norm exceeds
+     Theorem 4.4 hold while the time-averaged expected squared gradient norm exceeds
      `((T - 1) / T) * λ^2`, strictly violating the displayed right-hand side due to the omitted
      `O(L λ^2 σ_l^2)` mini-batch variance contribution from `E_t ‖z^{t+1} - z^t‖^2`.
 
@@ -54,7 +54,7 @@ of `arXiv:2302.10429v1`, building on `Papers.arxiv_2302_10429.CounterexampleCarr
 
 Verifies concrete counterexamples on `EuclideanSpace ℝ (Fin 1)` for Discrepancies 3 and 4 in
 `arXiv:2302.10429v1`: (3) Young parameter `a = 1` in the local-drift recursion, and (4) omitted
-`O(L λ^2 σ_l^2)` mini-batch variance term in `\label{convergence1}`.
+`O(L λ^2 σ_l^2)` mini-batch variance term in Theorem 4.4.
 -/
 
 public section

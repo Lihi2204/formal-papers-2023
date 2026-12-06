@@ -15,8 +15,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### 1. Section 4.2, eq. `(1a1)`: Shear Boundary Condition Sign (`+k_d` vs. `-k_d`)
 
-- **Source location**: `Bound-control_paper_F_2_.tex:412` (`\label{1a1}`, p. 8, Section 4.2) and
-  ll. 417–418.
+- **Source location**: `Bound-control_paper_F_2_.tex:407-418` (Eq. `(49)` / source label `(1a1)`, Section 4.2; shear condition at l. `412`).
 - **Note**: Eq. `(1a1)` prints the right-endpoint shear boundary condition as
   $$\left(-\left(r(x)u_{xx}\right)_x\right)_{x=\ell} = k_d\, u(\ell, t), \qquad t \in [0, T],$$
   with `+k_d u(\ell, t)` on the right-hand side, and asserts (ll. 417–418) that the exponential decay
@@ -42,16 +41,16 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### 2. Section 4.3, Theorem 2, eq. `(20bb)`: Squared Boundary Damper Weights (`k_a^2, k_v^2` vs. `k_a, k_v`)
 
-- **Source location**: `Bound-control_paper_F_2_.tex:467` (`\label{Theorem-2}`,
-  p. 10, Section 4.3).
+- **Source location**: `Bound-control_paper_F_2_.tex:450-470` (Theorem 2, Eq. `(63)` / source label `(20bb)`, Section 4.3; penalty bound at l. `467`).
 - **Note**: The third line of eq. `(20bb)` states the admissible penalty range as
   $$0 < \lambda < \min\!\left(\frac{1}{\beta_0},\; \frac{\inf_{[0,T]} \left[k_a^2 u_{xt}^2(\ell,t) + k_v^2 u_t^2(\ell,t)\right]}{2m \Vert u_t \Vert_{L^\infty(0,T;L^2(0,\ell))}^2}\right),$$
   with **squared** damper constants `k_a^2, k_v^2` in the numerator. However, the boundary
   dissipation terms in eq. `(25b)` (`Bound-control_paper_F_2_.tex:473-474`) and in the unnumbered
   positivity requirement below it (ll. 478–479) are `-k_a u_{xt}^2(\ell, t) - k_v u_t^2(\ell, t)`,
-  which are **linear** in `k_a, k_v`. When `k_a, k_v` are small (or non-uniformly scaled), the
-  squared-weight numerator can be made arbitrarily larger than the linear dissipation needed to
-  dominate `2 λ m ∫_0^ℓ u_t^2 dx` when scaling time/stiffness or choosing small `k_a, k_v`.
+  which are **linear** in `k_a, k_v`. When `k_a, k_v` are large (e.g., under large mass, stiffness,
+  and damper scaling `S = 10^{12}`), the squared-weight numerator `k_a^2 u_{xt}^2(\ell, t) + k_v^2 u_t^2(\ell, t)`
+  becomes arbitrarily larger than the linear boundary dissipation
+  `k_a u_{xt}^2(\ell, t) + k_v u_t^2(\ell, t)` available to dominate `2 λ m ∫_0^ℓ u_t^2 dx`.
   (Additionally, ensuring the linear boundary infimum stays strictly positive under `(ad-1b)`
   `u_{xt}^2(\ell,t) + u_t^2(\ell,t) > 0` requires both `k_a, k_v > 0` unless an individual trace
   component is separately bounded away from zero; in `(2)` at l. 102 only `k_a + k_v + μ_0 > 0`
@@ -79,8 +78,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### 3. Section 5.2, eq. `(NE1)`: Boundary Combination Mismatch and Endpoint Parameter Note
 
-- **Source location**: `Bound-control_paper_F_2_.tex:528-536, 565-568` (`\label{NE1}`, p. 12,
-  Section 5.2).
+- **Source location**: `Bound-control_paper_F_2_.tex:528-536, 565-568` (Eq. `(72)` / source label `(NE1)`, Section 5.2).
 - **Note**: For the test trajectory `u(x, t) = x^2 exp(-2 t)` with `r(x) = 1 + x`,
   `k_r = 6`, `k_d = 4`, `k_a = 3`, `k_v = 2`, lines 533–534 of `(NE1)` equate
   `-(1 + x) u_{xx}|_{x=1} = 6 u_x(1, t) + 3 u_{xt}(1, t) = -4 exp(-2 t)` and
@@ -109,7 +107,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - **Title**: *Exponential stability of damped Euler-Bernoulli beam controlled by boundary springs and dampers*
 - **Author(s)**: Onur Baysal, Alemdar Hasanov, Alexandre Kawano
 - **Copyright**: Copyright © 2024 Onur Baysal, Alemdar Hasanov, Alexandre Kawano (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2307.06170 (`arXiv:2307.06170v1`); DOI: https://doi.org/10.1016/j.jmaa.2023.128031; Journal of Mathematical Analysis and Applications (Rank #118)
+- **Source**: https://arxiv.org/abs/2307.06170 (`arXiv:2307.06170v1`); DOI: https://doi.org/10.1016/j.jmaa.2023.128031; Journal of Mathematical Analysis and Applications
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -140,7 +138,6 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
     Taylor integral representation, sharp cantilever trace and Poincaré inequalities, and
     variable-rigidity fourth-order Sobolev integration by parts.
 - **Paper formalization (`Papers.arxiv_2307_06170`)**:
-  - `Papers/arxiv_2307_06170.lean`: root module re-exporting all seven paper modules.
   - `Papers/arxiv_2307_06170/Defs.lean`: spatial traces (`beamRightValueL`, `beamRightDerivL`),
     bending-moment operator (`beamBendingMoment`), canonical Bochner continuous time-traces
     (`bochnerIntervalTrace`), energy/dissipation/auxiliary/Lyapunov functionals, decay constants,
@@ -187,7 +184,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 ## Build & Verification
 
 ```bash
-lake build PaperLib.Analysis.Sobolev.Cantilever
-lake exe axioms --module 'Papers.arxiv_2307_06170'
+lake build
+lake exe axioms --module Papers.arxiv_2307_06170.SpecialCases --module Papers.arxiv_2307_06170.MastCounterexample
 lake exe axioms --module PaperLib.Analysis.Sobolev.Cantilever
 ```

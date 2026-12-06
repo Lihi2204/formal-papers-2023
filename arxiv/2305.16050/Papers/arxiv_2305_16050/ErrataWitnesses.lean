@@ -46,12 +46,12 @@ import TauCeti.Analysis.Matrix.EuclideanLin
 import TauCeti.MeasureTheory.Measure.SymmetricMatrix.PosDef
 
 /-!
-# Case-1 Errata Counterexamples and Non-Vacuity Witnesses
+# Source Discrepancy Counterexamples and Non-Vacuity Witnesses
 
-Genuine-carrier counterexamples and non-vacuity witnesses for all Case-1 errata in
+Genuine-carrier counterexamples and non-vacuity witnesses for minor source discrepancies in
 `Paper.tex` (`arXiv:2305.16050v1`):
 
-* Spin-1 model (`p = 1`, `W_spin1`): satisfies `ContDiff ℝ ∞`, `IsEvenInV1`, `HasSchwinger2Rel`,
+* Spin-1 model (`p = 1`, `wSpin1`): satisfies `ContDiff ℝ ∞`, `IsEvenInV1`, `HasSchwinger2Rel`,
   and strict convexity everywhere, instantiates `parquetEquation` and Eq. (32) at `(0, 0)`
   (`W_spin1_nonvacuity_and_eq32_at_zero`), yet violates Eq. (32) at `V₁ = Real.log 2 ≠ 0`
   (`eq32_false_at_nonzero_v1`).
@@ -143,18 +143,18 @@ section Spin1Model
 
 /-- Free-energy functional `W(v₁, v₂) = ln(1 + 2 exp(v₂ / 2) cosh v₁)` of the `1`-site spin-1
 model (`s ∈ {-1, 0, +1}`). -/
-def W_spin1 (z : ParamSpace 1) : ℝ :=
+def wSpin1 (z : ParamSpace 1) : ℝ :=
   Real.log (1 + 2 * Real.exp ((z.2 : Matrix (Fin 1) (Fin 1) ℝ) 0 0 / 2) * Real.cosh (z.1 0))
 
 theorem W_spin1_def (z : ParamSpace 1) :
-    W_spin1 z =
+    wSpin1 z =
       Real.log (1 + 2 * Real.exp ((z.2 : Matrix (Fin 1) (Fin 1) ℝ) 0 0 / 2) *
         Real.cosh (z.1 0)) := by
   rfl
 
 @[simp]
 theorem W_spin1_neg_v1 (v₁ : FieldSpace 1) (v₂ : SymMat 1) :
-    W_spin1 (-v₁, v₂) = W_spin1 (v₁, v₂) := by
+    wSpin1 (-v₁, v₂) = wSpin1 (v₁, v₂) := by
   simp [W_spin1_def]
 
 private def spinV1CLM : ParamSpace 1 →L[ℝ] ℝ :=
@@ -194,18 +194,18 @@ private def spinZ (z : ParamSpace 1) : ℝ := 1 + Real.exp (spinL1 z) + Real.exp
 
 private lemma spinZ_pos (z : ParamSpace 1) : 0 < spinZ z := by dsimp only [spinZ]; positivity
 
-private lemma W_spin1_eq_log_spinZ (z : ParamSpace 1) : W_spin1 z = Real.log (spinZ z) := by
+private lemma W_spin1_eq_log_spinZ (z : ParamSpace 1) : wSpin1 z = Real.log (spinZ z) := by
   rw [W_spin1_def, spinZ, Real.cosh_eq, spinL1_apply, spinL2_apply]
   congr 1; rw [Real.exp_add, sub_eq_add_neg, Real.exp_add]; ring
 
-/-- Global `C^∞` smoothness of `W_spin1` on `ParamSpace 1`. -/
-theorem contDiff_W_spin1 : ContDiff ℝ ∞ W_spin1 := by
-  rw [show W_spin1 = fun z ↦ Real.log (spinZ z) from funext W_spin1_eq_log_spinZ]
+/-- Global `C^∞` smoothness of `wSpin1` on `ParamSpace 1`. -/
+theorem contDiff_W_spin1 : ContDiff ℝ ∞ wSpin1 := by
+  rw [show wSpin1 = fun z ↦ Real.log (spinZ z) from funext W_spin1_eq_log_spinZ]
   exact ((contDiff_const.add spinL1.contDiff.exp).add spinL2.contDiff.exp).log
     (fun z ↦ (spinZ_pos z).ne')
 
-/-- Even parity of `W_spin1` in the source field `V₁` on `Set.univ`. -/
-theorem isEvenInV1_W_spin1 : IsEvenInV1 W_spin1 Set.univ :=
+/-- Even parity of `wSpin1` in the source field `V₁` on `Set.univ`. -/
+theorem isEvenInV1_W_spin1 : IsEvenInV1 wSpin1 Set.univ :=
   (IsEvenInV1_iff _ _).mpr fun z _ ↦ W_spin1_neg_v1 z.1 z.2
 
 private lemma hasFDerivAt_spinZ (z : ParamSpace 1) :
@@ -219,24 +219,24 @@ private lemma hasFDerivAt_spinZ (z : ParamSpace 1) :
   rw [zero_add]
 
 private lemma fderiv_W_spin1_apply (z h : ParamSpace 1) :
-    fderiv ℝ W_spin1 z h =
+    fderiv ℝ wSpin1 z h =
       (Real.exp (spinL1 z) * spinL1 h + Real.exp (spinL2 z) * spinL2 h) / spinZ z := by
   have hlog := (Real.hasDerivAt_log (spinZ_pos z).ne').comp_hasFDerivAt z (hasFDerivAt_spinZ z)
-  have hW : HasFDerivAt W_spin1
+  have hW : HasFDerivAt wSpin1
       ((spinZ z)⁻¹ • (Real.exp (spinL1 z) • spinL1 + Real.exp (spinL2 z) • spinL2)) z :=
     hlog.congr_of_eventuallyEq (Filter.Eventually.of_forall W_spin1_eq_log_spinZ)
   rw [hW.fderiv]; simp [smul_eq_mul, div_eq_inv_mul]; ring
 
 private lemma partial1_W_spin1 (z : ParamSpace 1) :
-    partial1 W_spin1 0 z = (Real.exp (spinL1 z) - Real.exp (spinL2 z)) / spinZ z := by
+    partial1 wSpin1 0 z = (Real.exp (spinL1 z) - Real.exp (spinL2 z)) / spinZ z := by
   rw [partial1_def, fderiv_W_spin1_apply, spinL1_eVec, spinL2_eVec]; ring
 
 private lemma partial2_W_spin1 (z : ParamSpace 1) :
-    partial2 W_spin1 0 0 z = (Real.exp (spinL1 z) + Real.exp (spinL2 z)) / (2 * spinZ z) := by
+    partial2 wSpin1 0 0 z = (Real.exp (spinL1 z) + Real.exp (spinL2 z)) / (2 * spinZ z) := by
   rw [partial2_def, fderiv_W_spin1_apply, spinL1_symBasis, spinL2_symBasis]; ring
 
 private lemma fderiv_snd_W_spin1_eq (z h : ParamSpace 1) :
-    fderiv ℝ (fun y ↦ fderiv ℝ W_spin1 y h) z h =
+    fderiv ℝ (fun y ↦ fderiv ℝ wSpin1 y h) z h =
       (Real.exp (spinL1 z) * (spinL1 h) ^ 2 + Real.exp (spinL2 z) * (spinL2 h) ^ 2 +
         Real.exp (spinL1 z) * Real.exp (spinL2 z) * (spinL1 h - spinL2 h) ^ 2) /
           (spinZ z) ^ 2 := by
@@ -252,7 +252,7 @@ private lemma fderiv_snd_W_spin1_eq (z h : ParamSpace 1) :
       spinL2.hasFDerivAt).mul_const u₂).congr_fderiv (ContinuousLinearMap.ext fun v ↦ ?_)
     simp [smul_eq_mul]; ring
   have hinvZ := (hasDerivAt_inv (spinZ_pos z).ne').comp_hasFDerivAt z (hasFDerivAt_spinZ z)
-  have hq : HasFDerivAt (fun y ↦ fderiv ℝ W_spin1 y h)
+  have hq : HasFDerivAt (fun y ↦ fderiv ℝ wSpin1 y h)
       ((Real.exp (spinL1 z) * u₁ + Real.exp (spinL2 z) * u₂) •
           (-(spinZ z ^ 2)⁻¹ • (Real.exp (spinL1 z) • spinL1 + Real.exp (spinL2 z) • spinL2)) +
         (spinZ z)⁻¹ •
@@ -267,15 +267,15 @@ private lemma fderiv_snd_W_spin1_eq (z h : ParamSpace 1) :
   field_simp [hZne]; ring
 
 private lemma paramG2_W_spin1 (z : ParamSpace 1) :
-    paramG2 W_spin1 z 0 0 =
+    paramG2 wSpin1 z 0 0 =
       (Real.exp (spinL1 z) + Real.exp (spinL2 z) +
         4 * Real.exp (spinL1 z) * Real.exp (spinL2 z)) / (spinZ z) ^ 2 := by
-  have heq : partial1 W_spin1 0 = fun y ↦ fderiv ℝ W_spin1 y (eVec (0 : Fin 1), (0 : SymMat 1)) :=
-    funext fun y ↦ partial1_def W_spin1 0 y
+  have heq : partial1 wSpin1 0 = fun y ↦ fderiv ℝ wSpin1 y (eVec (0 : Fin 1), (0 : SymMat 1)) :=
+    funext fun y ↦ partial1_def wSpin1 0 y
   rw [paramG2_def, partial1_def, heq, fderiv_snd_W_spin1_eq, spinL1_eVec, spinL2_eVec]; ring
 
-/-- Second Schwinger identity `HasSchwinger2Rel W_spin1 Set.univ`. -/
-theorem hasSchwinger2Rel_W_spin1 : HasSchwinger2Rel W_spin1 Set.univ := by
+/-- Second Schwinger identity `HasSchwinger2Rel wSpin1 Set.univ`. -/
+theorem hasSchwinger2Rel_W_spin1 : HasSchwinger2Rel wSpin1 Set.univ := by
   rw [HasSchwinger2Rel_iff]; intro z _ a b
   obtain rfl : a = 0 := Subsingleton.elim _ _; obtain rfl : b = 0 := Subsingleton.elim _ _
   rw [partial2_W_spin1, paramG2_W_spin1, paramG1_def, partial1_W_spin1]
@@ -284,7 +284,7 @@ theorem hasSchwinger2Rel_W_spin1 : HasSchwinger2Rel W_spin1 Set.univ := by
 
 /-- Strict convexity (`0 < D²W_spin1(z)[h, h]`) everywhere on `ParamSpace 1`. -/
 theorem fderiv_snd_W_spin1_pos :
-    ∀ z : ParamSpace 1, ∀ h ≠ 0, 0 < fderiv ℝ (fun y ↦ fderiv ℝ W_spin1 y h) z h := by
+    ∀ z : ParamSpace 1, ∀ h ≠ 0, 0 < fderiv ℝ (fun y ↦ fderiv ℝ wSpin1 y h) z h := by
   intro z h hh; rw [fderiv_snd_W_spin1_eq]
   have hne : spinL1 h ≠ 0 ∨ spinL2 h ≠ 0 := by
     by_contra hboth; push Not at hboth
@@ -308,36 +308,36 @@ theorem fderiv_snd_W_spin1_pos :
       linarith
   exact div_pos hnum (sq_pos_of_pos (spinZ_pos z))
 
-/-- Non-vacuity witness at `z = (0, 0)`: `W_spin1` satisfies every hypothesis of `parquetEquation`
+/-- Non-vacuity witness at `z = (0, 0)`: `wSpin1` satisfies every hypothesis of `parquetEquation`
 and `mixed_third_deriv_eq_two_partial2_lambda2Int`, so both hold at `(0, 0)`. -/
 theorem W_spin1_nonvacuity_and_eq32_at_zero :
     let z₀ : ParamSpace 1 := (0, (0 : SymMat 1))
-    let y₀ := paramHatGrad W_spin1 z₀
-    IsEvenInV1 W_spin1 Set.univ ∧ ContDiffOn ℝ 4 W_spin1 Set.univ ∧
-      (∀ z : ParamSpace 1, ∀ h ≠ 0, 0 < fderiv ℝ (fun y ↦ fderiv ℝ W_spin1 y h) z h) ∧
-      HasSchwinger2Rel W_spin1 Set.univ ∧
-      partial2 (partial1 (partial1 (hatLambda2 W_spin1 Set.univ) 0) 0) 0 0 y₀ =
-        2 * partial2 (partial2 (Lambda2Int W_spin1 Set.univ) 0 0) 0 0 y₀ ∧
-      paramG4 W_spin1 z₀ 0 0 0 0 =
+    let y₀ := paramHatGrad wSpin1 z₀
+    IsEvenInV1 wSpin1 Set.univ ∧ ContDiffOn ℝ 4 wSpin1 Set.univ ∧
+      (∀ z : ParamSpace 1, ∀ h ≠ 0, 0 < fderiv ℝ (fun y ↦ fderiv ℝ wSpin1 y h) z h) ∧
+      HasSchwinger2Rel wSpin1 Set.univ ∧
+      partial2 (partial1 (partial1 (hatLambda2 wSpin1 Set.univ) 0) 0) 0 0 y₀ =
+        2 * partial2 (partial2 (Lambda2Int wSpin1 Set.univ) 0 0) 0 0 y₀ ∧
+      paramG4 wSpin1 z₀ 0 0 0 0 =
         ∑ e : Fin 1, ∑ f : Fin 1, ∑ g : Fin 1, ∑ h : Fin 1,
-          paramG2 W_spin1 z₀ 0 e * paramG2 W_spin1 z₀ 0 f *
-            partial1 (partial1 (partial1 (partial1 (Lambda2Int W_spin1 Set.univ) e) f) g) h y₀ *
-            paramG2 W_spin1 z₀ g 0 * paramG2 W_spin1 z₀ h 0 +
+          paramG2 wSpin1 z₀ 0 e * paramG2 wSpin1 z₀ 0 f *
+            partial1 (partial1 (partial1 (partial1 (Lambda2Int wSpin1 Set.univ) e) f) g) h y₀ *
+            paramG2 wSpin1 z₀ g 0 * paramG2 wSpin1 z₀ h 0 +
         2 * ∑ e : Fin 1, ∑ f : Fin 1, ∑ g : Fin 1, ∑ h : Fin 1,
-          paramG4 W_spin1 z₀ 0 0 e f *
-            partial2 (partial2 (Lambda2Int W_spin1 Set.univ) g h) e f y₀ *
-            paramG2 W_spin1 z₀ g 0 * paramG2 W_spin1 z₀ h 0 +
+          paramG4 wSpin1 z₀ 0 0 e f *
+            partial2 (partial2 (Lambda2Int wSpin1 Set.univ) g h) e f y₀ *
+            paramG2 wSpin1 z₀ g 0 * paramG2 wSpin1 z₀ h 0 +
         2 * ∑ e : Fin 1, ∑ f : Fin 1, ∑ g : Fin 1, ∑ h : Fin 1,
-          paramG4 W_spin1 z₀ 0 0 e f *
-            partial2 (partial2 (Lambda2Int W_spin1 Set.univ) g h) e f y₀ *
-            paramG2 W_spin1 z₀ g 0 * paramG2 W_spin1 z₀ h 0 +
+          paramG4 wSpin1 z₀ 0 0 e f *
+            partial2 (partial2 (Lambda2Int wSpin1 Set.univ) g h) e f y₀ *
+            paramG2 wSpin1 z₀ g 0 * paramG2 wSpin1 z₀ h 0 +
         2 * ∑ e : Fin 1, ∑ f : Fin 1, ∑ g : Fin 1, ∑ h : Fin 1,
-          paramG4 W_spin1 z₀ 0 0 e f *
-            partial2 (partial2 (Lambda2Int W_spin1 Set.univ) g h) e f y₀ *
-            paramG2 W_spin1 z₀ g 0 * paramG2 W_spin1 z₀ h 0 := by
-  have hW4 : ContDiffOn ℝ 4 W_spin1 Set.univ := contDiff_W_spin1.contDiffOn.of_le (by simp)
+          paramG4 wSpin1 z₀ 0 0 e f *
+            partial2 (partial2 (Lambda2Int wSpin1 Set.univ) g h) e f y₀ *
+            paramG2 wSpin1 z₀ g 0 * paramG2 wSpin1 z₀ h 0 := by
+  have hW4 : ContDiffOn ℝ 4 wSpin1 Set.univ := contDiff_W_spin1.contDiffOn.of_le (by simp)
   have hhess : ∀ z ∈ (Set.univ : Set (ParamSpace 1)),
-      ∀ h ≠ 0, 0 < fderiv ℝ (fun y ↦ fderiv ℝ W_spin1 y h) z h :=
+      ∀ h ≠ 0, 0 < fderiv ℝ (fun y ↦ fderiv ℝ wSpin1 y h) z h :=
     fun z _ h hh ↦ fderiv_snd_W_spin1_pos z h hh
   exact ⟨isEvenInV1_W_spin1, hW4, fderiv_snd_W_spin1_pos, hasSchwinger2Rel_W_spin1,
     mixed_third_deriv_eq_two_partial2_lambda2Int isOpen_univ convex_univ
@@ -381,7 +381,7 @@ private lemma isOpen_spinInvDomain : IsOpen spinInvDomain := by
     ((isOpen_lt continuous_const hz).inter (isOpen_lt continuous_const h2))
 
 private lemma spinPhiInv_right_inv {y : ParamSpace 1} (hy : y ∈ spinInvDomain) :
-    paramHatGrad W_spin1 (spinPhiInv y) = y := by
+    paramHatGrad wSpin1 (spinPhiInv y) = y := by
   rcases hy with ⟨hp, hm, hz, _⟩
   have hl1 : spinL1 (spinPhiInv y) = Real.log (spinPPlus y / spinPZero y) := by
     rw [spinL1_apply]
@@ -415,7 +415,7 @@ private lemma spinPhiInv_right_inv {y : ParamSpace 1} (hy : y ∈ spinInvDomain)
     simp [spinPPlus, spinPMinus, spinPZero]; ring
   have hZ : spinZ (spinPhiInv y) = (spinPZero y)⁻¹ := by
     rw [spinZ, ha, hb]; field_simp [hz.ne']; linarith
-  have hW_at2 : ContDiffAt ℝ 2 W_spin1 (spinPhiInv y) :=
+  have hW_at2 : ContDiffAt ℝ 2 wSpin1 (spinPhiInv y) :=
     (contDiff_W_spin1.of_le (by simp)).contDiffAt
   refine Prod.ext ?_ (Subtype.ext ?_)
   · ext i; obtain rfl : i = 0 := Subsingleton.elim _ _
@@ -432,21 +432,21 @@ private lemma spinPhiInv_right_inv {y : ParamSpace 1} (hy : y ∈ spinInvDomain)
 private lemma spinInv_partial2_eventuallyEq {y₀ : ParamSpace 1} (hy₀ : y₀ ∈ spinInvDomain) :
     let logExpr : ParamSpace 1 → ℝ := fun y ↦ -(1 / 2 : ℝ) *
       (Real.log (spinPPlus y) + Real.log (spinPMinus y) - 2 * Real.log (spinPZero y))
-    partial2 (hatLambda2 W_spin1 Set.univ) 0 0 =ᶠ[𝓝 y₀] logExpr ∧
-      partial2 (Lambda2Int W_spin1 Set.univ) 0 0 =ᶠ[𝓝 y₀]
+    partial2 (hatLambda2 wSpin1 Set.univ) 0 0 =ᶠ[𝓝 y₀] logExpr ∧
+      partial2 (Lambda2Int wSpin1 Set.univ) 0 0 =ᶠ[𝓝 y₀]
         fun y ↦ logExpr y - (1 / 2 : ℝ) * ((y.2 : Matrix (Fin 1) (Fin 1) ℝ) 0 0)⁻¹ := by
-  have hW2 : ContDiffOn ℝ 2 W_spin1 Set.univ := contDiff_W_spin1.contDiffOn.of_le (by simp)
+  have hW2 : ContDiffOn ℝ 2 wSpin1 Set.univ := contDiff_W_spin1.contDiffOn.of_le (by simp)
   have hhess : ∀ z ∈ (Set.univ : Set (ParamSpace 1)),
-      ∀ h ≠ 0, 0 < fderiv ℝ (fun y ↦ fderiv ℝ W_spin1 y h) z h :=
+      ∀ h ≠ 0, 0 < fderiv ℝ (fun y ↦ fderiv ℝ wSpin1 y h) z h :=
     fun z _ h hh ↦ fderiv_snd_W_spin1_pos z h hh
   obtain ⟨_, _, _, _, hinv_grad, _⟩ :=
     paramHatGrad_diffeo isOpen_univ convex_univ (n := 1) le_rfl hW2 hhess hasSchwinger2Rel_W_spin1
   have hmem := isOpen_spinInvDomain.mem_nhds hy₀
   refine ⟨?_, ?_⟩ <;> filter_upwards [hmem] with y hy
-  · have hinv_eq : invHatGrad W_spin1 Set.univ y = spinPhiInv y := by
+  · have hinv_eq : invHatGrad wSpin1 Set.univ y = spinPhiInv y := by
       conv_lhs => rw [← spinPhiInv_right_inv hy]
       exact hinv_grad (spinPhiInv y) (Set.mem_univ _)
-    have hpre : alphaOfBeta y ∈ paramGrad W_spin1 '' Set.univ := by
+    have hpre : alphaOfBeta y ∈ paramGrad wSpin1 '' Set.univ := by
       rw [← spinPhiInv_right_inv hy, alphaOfBeta_paramHatGrad hasSchwinger2Rel_W_spin1
         (Set.mem_univ _) (contDiff_W_spin1.of_le (by simp)).contDiffAt]
       exact ⟨spinPhiInv y, Set.mem_univ _, rfl⟩
@@ -456,10 +456,10 @@ private lemma spinInv_partial2_eventuallyEq {y₀ : ParamSpace 1} (hy₀ : y₀ 
       mul_one, spinV2Inv, Real.log_div (mul_pos hp hm).ne' (pow_pos hz 2).ne',
       Real.log_mul hp.ne' hm.ne', Real.log_pow]
     push_cast; ring
-  · have hinv_eq : invHatGrad W_spin1 Set.univ y = spinPhiInv y := by
+  · have hinv_eq : invHatGrad wSpin1 Set.univ y = spinPhiInv y := by
       conv_lhs => rw [← spinPhiInv_right_inv hy]
       exact hinv_grad (spinPhiInv y) (Set.mem_univ _)
-    have hpre : alphaOfBeta y ∈ paramGrad W_spin1 '' Set.univ := by
+    have hpre : alphaOfBeta y ∈ paramGrad wSpin1 '' Set.univ := by
       rw [← spinPhiInv_right_inv hy, alphaOfBeta_paramHatGrad hasSchwinger2Rel_W_spin1
         (Set.mem_univ _) (contDiff_W_spin1.of_le (by simp)).contDiffAt]
       exact ⟨spinPhiInv y, Set.mem_univ _, rfl⟩
@@ -506,31 +506,31 @@ private lemma spinP_hasDerivAt_v1 (y : ParamSpace 1) :
       hx2).congr_deriv (by ring)
 
 /-- **Refutation of Eq. (32) at `V₁ ≠ 0`**: for the genuine smooth, even, strictly convex spin-1
-model `W_spin1` satisfying `HasSchwinger2Rel`, Eq. (32) fails at `z₀ = (log 2, 0)`
+model `wSpin1` satisfying `HasSchwinger2Rel`, Eq. (32) fails at `z₀ = (log 2, 0)`
 (`G₁ = 3/7`, `G₂ = 26/49`, `G₃ = -114/343`), where
 `∂₂ ∂₁² \hat{\Lambda}₂(y₀) = -2423/128 ≠ -10577/1352 = 2 ∂₂² \Lambda₂^{int}(y₀)`. -/
 theorem eq32_false_at_nonzero_v1 :
     let z₀ : ParamSpace 1 := (WithLp.toLp 2 (fun _ ↦ Real.log 2), (0 : SymMat 1))
-    let y₀ := paramHatGrad W_spin1 z₀
-    paramG1 W_spin1 z₀ 0 = 3 / 7 ∧ paramG2 W_spin1 z₀ 0 0 = 26 / 49 ∧
-      paramG3 W_spin1 z₀ 0 0 0 = -114 / 343 ∧
-      partial2 (partial1 (partial1 (hatLambda2 W_spin1 Set.univ) 0) 0) 0 0 y₀ = -2423 / 128 ∧
-      2 * partial2 (partial2 (Lambda2Int W_spin1 Set.univ) 0 0) 0 0 y₀ = -10577 / 1352 ∧
-      partial2 (partial1 (partial1 (hatLambda2 W_spin1 Set.univ) 0) 0) 0 0 y₀ ≠
-        2 * partial2 (partial2 (Lambda2Int W_spin1 Set.univ) 0 0) 0 0 y₀ := by
+    let y₀ := paramHatGrad wSpin1 z₀
+    paramG1 wSpin1 z₀ 0 = 3 / 7 ∧ paramG2 wSpin1 z₀ 0 0 = 26 / 49 ∧
+      paramG3 wSpin1 z₀ 0 0 0 = -114 / 343 ∧
+      partial2 (partial1 (partial1 (hatLambda2 wSpin1 Set.univ) 0) 0) 0 0 y₀ = -2423 / 128 ∧
+      2 * partial2 (partial2 (Lambda2Int wSpin1 Set.univ) 0 0) 0 0 y₀ = -10577 / 1352 ∧
+      partial2 (partial1 (partial1 (hatLambda2 wSpin1 Set.univ) 0) 0) 0 0 y₀ ≠
+        2 * partial2 (partial2 (Lambda2Int wSpin1 Set.univ) 0 0) 0 0 y₀ := by
   let z₀ : ParamSpace 1 := (WithLp.toLp 2 (fun _ ↦ Real.log 2), (0 : SymMat 1))
-  let y₀ := paramHatGrad W_spin1 z₀
+  let y₀ := paramHatGrad wSpin1 z₀
   have hexp2 : Real.exp (Real.log 2) = 2 := Real.exp_log two_pos
   have ha0 : Real.exp (spinL1 z₀) = 2 := by simp [spinL1_apply, z₀, hexp2]
   have hb0 : Real.exp (spinL2 z₀) = 1 / 2 := by
     simp [spinL2_apply, z₀, Real.exp_neg, hexp2]
   have hZ0 : spinZ z₀ = 7 / 2 := by rw [spinZ, ha0, hb0]; norm_num
-  have hg1 : paramG1 W_spin1 z₀ 0 = 3 / 7 := by
+  have hg1 : paramG1 wSpin1 z₀ 0 = 3 / 7 := by
     rw [paramG1_def, partial1_W_spin1, ha0, hb0, hZ0]; norm_num
-  have hg2 : paramG2 W_spin1 z₀ 0 0 = 26 / 49 := by
+  have hg2 : paramG2 wSpin1 z₀ 0 0 = 26 / 49 := by
     rw [paramG2_W_spin1, ha0, hb0, hZ0]; norm_num
-  have hg3 : paramG3 W_spin1 z₀ 0 0 0 = -114 / 343 := by
-    have hW_g2_diff : DifferentiableAt ℝ (fun w ↦ paramG2 W_spin1 w 0 0) z₀ :=
+  have hg3 : paramG3 wSpin1 z₀ 0 0 0 = -114 / 343 := by
+    have hW_g2_diff : DifferentiableAt ℝ (fun w ↦ paramG2 wSpin1 w 0 0) z₀ :=
       ((contDiffOn_paramG2 isOpen_univ (m := 1) (contDiff_W_spin1.contDiffOn.of_le (by simp))
         0 0).contDiffAt univ_mem).differentiableAt one_ne_zero
     have ha_t : HasDerivAt (fun t : ℝ ↦ Real.exp (spinL1 (z₀ + t • (eVec (0 : Fin 1), 0))))
@@ -563,9 +563,9 @@ theorem eq32_false_at_nonzero_v1 :
       exact ((ha_t.fun_add hb_t).fun_add hm).congr_deriv
         (by simp only [zero_smul, add_zero, ha0, hb0]; norm_num)
     have hD := hnum_t.fun_div (hZ_t.fun_pow 2) (by simp only [zero_smul, add_zero, hZ0]; norm_num)
-    have hD' : HasDerivAt (fun t : ℝ ↦ paramG2 W_spin1
+    have hD' : HasDerivAt (fun t : ℝ ↦ paramG2 wSpin1
         (z₀ + t • (eVec (0 : Fin 1), (0 : SymMat 1))) 0 0) (-114 / 343) 0 := by
-      have heq : (fun t : ℝ ↦ paramG2 W_spin1
+      have heq : (fun t : ℝ ↦ paramG2 wSpin1
           (z₀ + t • (eVec (0 : Fin 1), (0 : SymMat 1))) 0 0) =
           fun t : ℝ ↦ (Real.exp (spinL1 (z₀ + t • (eVec (0 : Fin 1), (0 : SymMat 1)))) +
             Real.exp (spinL2 (z₀ + t • (eVec (0 : Fin 1), (0 : SymMat 1)))) +
@@ -577,7 +577,7 @@ theorem eq32_false_at_nonzero_v1 :
       exact hD.congr_deriv (by simp only [zero_smul, add_zero, ha0, hb0, hZ0]; norm_num)
     rw [paramG3_def, partial1_def]
     exact partial_eq_of_hasDerivAt hW_g2_diff hD'
-  have hy₀_fst : y₀.1 0 = 3 / 7 := by rw [← hg1]; exact paramHatGrad_fst_apply W_spin1 z₀ 0
+  have hy₀_fst : y₀.1 0 = 3 / 7 := by rw [← hg1]; exact paramHatGrad_fst_apply wSpin1 z₀ 0
   have hy₀_snd : (y₀.2 : Matrix (Fin 1) (Fin 1) ℝ) 0 0 = 26 / 49 := by
     rw [← hg2]; exact paramHatGrad_snd_apply (contDiff_W_spin1.of_le (by simp)).contDiffAt 0 0
   have hy₀_mem : y₀ ∈ spinInvDomain := by
@@ -586,14 +586,14 @@ theorem eq32_false_at_nonzero_v1 :
   have hp0 : spinPPlus y₀ = 4 / 7 := by simp [spinPPlus, hy₀_fst, hy₀_snd]; norm_num
   have hm0 : spinPMinus y₀ = 1 / 7 := by simp [spinPMinus, hy₀_fst, hy₀_snd]; norm_num
   have hz0 : spinPZero y₀ = 2 / 7 := by simp [spinPZero, hy₀_fst, hy₀_snd]; norm_num
-  have hW4 : ContDiffOn ℝ 4 W_spin1 Set.univ := contDiff_W_spin1.contDiffOn.of_le (by simp)
+  have hW4 : ContDiffOn ℝ 4 wSpin1 Set.univ := contDiff_W_spin1.contDiffOn.of_le (by simp)
   have hhess : ∀ z ∈ (Set.univ : Set (ParamSpace 1)),
-      ∀ h ≠ 0, 0 < fderiv ℝ (fun y ↦ fderiv ℝ W_spin1 y h) z h :=
+      ∀ h ≠ 0, 0 < fderiv ℝ (fun y ↦ fderiv ℝ wSpin1 y h) z h :=
     fun z _ h hh ↦ fderiv_snd_W_spin1_pos z h hh
-  have himg_open : IsOpen (paramHatGrad W_spin1 '' Set.univ) :=
+  have himg_open : IsOpen (paramHatGrad wSpin1 '' Set.univ) :=
     (paramHatGrad_diffeo isOpen_univ convex_univ (n := 3) (by norm_num) hW4 hhess
       hasSchwinger2Rel_W_spin1).2.1
-  have hhat_sm : ContDiffOn ℝ 4 (hatLambda2 W_spin1 Set.univ) (paramHatGrad W_spin1 '' Set.univ) :=
+  have hhat_sm : ContDiffOn ℝ 4 (hatLambda2 wSpin1 Set.univ) (paramHatGrad wSpin1 '' Set.univ) :=
     contDiffOn_hatLambda2_paramHatGrad isOpen_univ convex_univ (n := 3) (by norm_num)
       (by simpa using hW4) hhess hasSchwinger2Rel_W_spin1
   obtain ⟨hev1, hev2⟩ := spinInv_partial2_eventuallyEq hy₀_mem
@@ -601,11 +601,11 @@ theorem eq32_false_at_nonzero_v1 :
     (Real.log (spinPPlus y) + Real.log (spinPMinus y) - 2 * Real.log (spinPZero y))
   let d1LogExpr : ParamSpace 1 → ℝ := fun y ↦ -(1 / 2 : ℝ) *
     ((y.1 0 + 1 / 2) / spinPPlus y + (y.1 0 - 1 / 2) / spinPMinus y + 4 * y.1 0 / spinPZero y)
-  have hlog_eq : ∀ y ∈ spinInvDomain, partial2 (hatLambda2 W_spin1 Set.univ) 0 0 y = logExpr y :=
+  have hlog_eq : ∀ y ∈ spinInvDomain, partial2 (hatLambda2 wSpin1 Set.univ) 0 0 y = logExpr y :=
     fun y hy ↦ (spinInv_partial2_eventuallyEq hy).1.eq_of_nhds
-  have hp1_eq : partial1 (partial2 (hatLambda2 W_spin1 Set.univ) 0 0) 0 =ᶠ[𝓝 y₀] d1LogExpr := by
+  have hp1_eq : partial1 (partial2 (hatLambda2 wSpin1 Set.univ) 0 0) 0 =ᶠ[𝓝 y₀] d1LogExpr := by
     filter_upwards [isOpen_spinInvDomain.mem_nhds hy₀_mem] with y hy
-    have hev : partial2 (hatLambda2 W_spin1 Set.univ) 0 0 =ᶠ[𝓝 y] logExpr :=
+    have hev : partial2 (hatLambda2 wSpin1 Set.univ) 0 0 =ᶠ[𝓝 y] logExpr :=
       Filter.eventually_of_mem (isOpen_spinInvDomain.mem_nhds hy) hlog_eq
     have hdiff_log : DifferentiableAt ℝ logExpr y :=
       (((contDiffOn_partial2 himg_open hhat_sm 0 0).contDiffAt (himg_open.mem_nhds
@@ -624,7 +624,7 @@ theorem eq32_false_at_nonzero_v1 :
       ring
     rw [partial1_congr_of_eventuallyEq hev 0, partial1_def]
     exact partial_eq_of_hasDerivAt hdiff_log hL
-  have hlhs : partial2 (partial1 (partial1 (hatLambda2 W_spin1 Set.univ) 0) 0) 0 0 y₀ =
+  have hlhs : partial2 (partial1 (partial1 (hatLambda2 wSpin1 Set.univ) 0) 0) 0 0 y₀ =
       -2423 / 128 := by
     rw [partial2_partial1_partial1_comm' himg_open (hhat_sm.of_le (by norm_num))
       ⟨z₀, Set.mem_univ _, rfl⟩ 0 0 0 0, partial1_congr_of_eventuallyEq hp1_eq 0, partial1_def]
@@ -653,17 +653,17 @@ theorem eq32_false_at_nonzero_v1 :
       exact (((ht1.fun_add ht2).fun_add ht3).const_mul (-(1 / 2 : ℝ))).congr_deriv
         (by simp only [zero_smul, add_zero, hp0, hm0, hz0, hy₀_fst]; norm_num)
     exact partial_eq_of_hasDerivAt hd1_diff hd
-  have hrhs : 2 * partial2 (partial2 (Lambda2Int W_spin1 Set.univ) 0 0) 0 0 y₀ =
+  have hrhs : 2 * partial2 (partial2 (Lambda2Int wSpin1 Set.univ) 0 0) 0 0 y₀ =
       -10577 / 1352 := by
     let expr2 : ParamSpace 1 → ℝ := fun y ↦ logExpr y -
       (1 / 2 : ℝ) * ((y.2 : Matrix (Fin 1) (Fin 1) ℝ) 0 0)⁻¹
-    have hop_int : IsOpen {y : ParamSpace 1 | alphaOfBeta y ∈ paramGrad W_spin1 '' Set.univ ∧
+    have hop_int : IsOpen {y : ParamSpace 1 | alphaOfBeta y ∈ paramGrad wSpin1 '' Set.univ ∧
         (y.2 : Matrix (Fin 1) (Fin 1) ℝ).PosDef} :=
       ((paramGrad_diffeo isOpen_univ convex_univ (n := 1) le_rfl
         (contDiff_W_spin1.contDiffOn.of_le (by simp)) hhess).2.1.preimage
         (contDiff_alphaOfBeta (r := 0)).continuous).inter
         ((TauCeti.isOpen_posDefMatrix 1).preimage continuous_snd)
-    have hy₀_int : alphaOfBeta y₀ ∈ paramGrad W_spin1 '' Set.univ ∧
+    have hy₀_int : alphaOfBeta y₀ ∈ paramGrad wSpin1 '' Set.univ ∧
         (y₀.2 : Matrix (Fin 1) (Fin 1) ℝ).PosDef := by
       refine ⟨?_, symMat1_posDef_of_pos hy₀_mem.2.2.2⟩
       rw [alphaOfBeta_paramHatGrad hasSchwinger2Rel_W_spin1 (Set.mem_univ _)

@@ -465,7 +465,7 @@ of its boundary points, as in Definition `d.sur.1`. -/
 def IsSpacelikeRectSet (F : SpacelikeFrame) (S : Set Spacetime) : Prop :=
   ∃ (Λ : LorentzGroup4) (a₀ a : Spacetime) (b₂ b₃ : ℝ) (Q : Set (EuclideanSpace ℝ (Fin 2))),
     a₀ 0 = 0 ∧ a₀ 1 = 0 ∧ b₂ ≠ 0 ∧ b₃ ≠ 0 ∧
-    MeasurableSet Q ∧ openUnitSquare ⊆ Q ∧ Q ⊆ unitSquare ∧
+    openUnitSquare ⊆ Q ∧ Q ⊆ unitSquare ∧
     (Λ : Spacetime → Spacetime) e₀ = F.f₀ ∧
     (Λ : Spacetime → Spacetime) e₁ = F.f₁ ∧
     S = (fun x ↦ (Λ : Spacetime → Spacetime) x + a) ''
@@ -475,7 +475,7 @@ theorem isSpacelikeRectSet_def (F : SpacelikeFrame) (S : Set Spacetime) :
     IsSpacelikeRectSet F S ↔
       ∃ (Λ : LorentzGroup4) (a₀ a : Spacetime) (b₂ b₃ : ℝ) (Q : Set (EuclideanSpace ℝ (Fin 2))),
         a₀ 0 = 0 ∧ a₀ 1 = 0 ∧ b₂ ≠ 0 ∧ b₃ ≠ 0 ∧
-        MeasurableSet Q ∧ openUnitSquare ⊆ Q ∧ Q ⊆ unitSquare ∧
+        openUnitSquare ⊆ Q ∧ Q ⊆ unitSquare ∧
         (Λ : Spacetime → Spacetime) e₀ = F.f₀ ∧
         (Λ : Spacetime → Spacetime) e₁ = F.f₁ ∧
         S = (fun x ↦ (Λ : Spacetime → Spacetime) x + a) ''
@@ -484,7 +484,7 @@ theorem isSpacelikeRectSet_def (F : SpacelikeFrame) (S : Set Spacetime) :
 theorem isSpacelikeRectSet_iff (F : SpacelikeFrame) (S : Set Spacetime) :
     IsSpacelikeRectSet F S ↔
       ∃ (Λ : LorentzGroup4) (a₀ a : Spacetime) (b₂ b₃ : ℝ) (Q : Set (EuclideanSpace ℝ (Fin 2))),
-        a₀ 0 = 0 ∧ a₀ 1 = 0 ∧ b₂ ≠ 0 ∧ b₃ ≠ 0 ∧ MeasurableSet Q ∧
+        a₀ 0 = 0 ∧ a₀ 1 = 0 ∧ b₂ ≠ 0 ∧ b₃ ≠ 0 ∧
         (∀ p : EuclideanSpace ℝ (Fin 2),
           p 0 ∈ Set.Ioo (0 : ℝ) 1 ∧ p 1 ∈ Set.Ioo (0 : ℝ) 1 → p ∈ Q) ∧
         (∀ p : EuclideanSpace ℝ (Fin 2),
@@ -499,7 +499,7 @@ theorem IsCompactRectSet.isSpacelikeRectSet {F : SpacelikeFrame} {S : Set Spacet
     (hS : IsCompactRectSet F S) : IsSpacelikeRectSet F S := by
   obtain ⟨Λ, a₀, a, b₂, b₃, ha0, ha1, hb2, hb3, h₀, h₁, rfl⟩ := hS
   rw [affineRectSet_def]
-  exact ⟨Λ, a₀, a, b₂, b₃, unitSquare, ha0, ha1, hb2, hb3, measurableSet_unitSquare,
+  exact ⟨Λ, a₀, a, b₂, b₃, unitSquare, ha0, ha1, hb2, hb3,
     openUnitSquare_subset_unitSquare, Set.Subset.rfl, h₀, h₁, rfl⟩
 
 theorem isSpacelikeRectSet_of_intervals {F : SpacelikeFrame} {Λ : LorentzGroup4}
@@ -507,7 +507,7 @@ theorem isSpacelikeRectSet_of_intervals {F : SpacelikeFrame} {Λ : LorentzGroup4
     (h₁ : (Λ : Spacetime → Spacetime) e₁ = F.f₁)
     {a₀ a : Spacetime} (ha0 : a₀ 0 = 0) (ha1 : a₀ 1 = 0)
     {b₂ b₃ : ℝ} (hb2 : b₂ ≠ 0) (hb3 : b₃ ≠ 0)
-    {I₁ I₂ : Set ℝ} (hm₁ : MeasurableSet I₁) (hm₂ : MeasurableSet I₂)
+    {I₁ I₂ : Set ℝ}
     (hsub₁ : Set.Ioo (0 : ℝ) 1 ⊆ I₁) (hI₁ : I₁ ⊆ Set.Icc (0 : ℝ) 1)
     (hsub₂ : Set.Ioo (0 : ℝ) 1 ⊆ I₂) (hI₂ : I₂ ⊆ Set.Icc (0 : ℝ) 1) :
     IsSpacelikeRectSet F
@@ -515,10 +515,7 @@ theorem isSpacelikeRectSet_of_intervals {F : SpacelikeFrame} {Λ : LorentzGroup4
         (affineRectParam a₀ (b₂ • e₂) (b₃ • e₃) ''
           { p : EuclideanSpace ℝ (Fin 2) | p 0 ∈ I₁ ∧ p 1 ∈ I₂ })) := by
   let Q : Set (EuclideanSpace ℝ (Fin 2)) := { p | p 0 ∈ I₁ ∧ p 1 ∈ I₂ }
-  have hmQ : MeasurableSet Q :=
-    (hm₁.preimage (PiLp.continuous_apply 2 (fun _ ↦ ℝ) 0).measurable).inter
-      (hm₂.preimage (PiLp.continuous_apply 2 (fun _ ↦ ℝ) 1).measurable)
-  refine ⟨Λ, a₀, a, b₂, b₃, Q, ha0, ha1, hb2, hb3, hmQ, ?_, ?_, h₀, h₁, rfl⟩
+  refine ⟨Λ, a₀, a, b₂, b₃, Q, ha0, ha1, hb2, hb3, ?_, ?_, h₀, h₁, rfl⟩
   · intro p hp
     rw [mem_openUnitSquare_iff] at hp
     exact ⟨hsub₁ hp.1, hsub₂ hp.2⟩
@@ -528,7 +525,7 @@ theorem isSpacelikeRectSet_of_intervals {F : SpacelikeFrame} {Λ : LorentzGroup4
 
 theorem IsSpacelikeRectSet.isBounded {F : SpacelikeFrame} {S : Set Spacetime}
     (hS : IsSpacelikeRectSet F S) : Bornology.IsBounded S := by
-  obtain ⟨Λ, a₀, a, b₂, b₃, Q, _, _, _, _, _, _, hQsub, _, _, rfl⟩ := hS
+  obtain ⟨Λ, a₀, a, b₂, b₃, Q, _, _, _, _, _, hQsub, _, _, rfl⟩ := hS
   have hcomp : IsCompact ((fun x ↦ (Λ : Spacetime → Spacetime) x + a) ''
       affineRectSet a₀ (b₂ • e₂) (b₃ • e₃)) :=
     (isCompact_affineRectSet a₀ (b₂ • e₂) (b₃ • e₃)).image
@@ -539,13 +536,13 @@ theorem IsSpacelikeRectSet.isBounded {F : SpacelikeFrame} {S : Set Spacetime}
 
 theorem IsSpacelikeRectSet.nonempty {F : SpacelikeFrame} {S : Set Spacetime}
     (hS : IsSpacelikeRectSet F S) : S.Nonempty := by
-  obtain ⟨Λ, a₀, a, b₂, b₃, Q, _, _, _, _, _, hopen, _, _, _, rfl⟩ := hS
+  obtain ⟨Λ, a₀, a, b₂, b₃, Q, _, _, _, _, hopen, _, _, _, rfl⟩ := hS
   obtain ⟨p, hp⟩ := nonempty_openUnitSquare
   exact ⟨_, _, ⟨p, hopen hp, rfl⟩, rfl⟩
 
 theorem IsSpacelikeRectSet.subset_affineSlice {F : SpacelikeFrame} {S : Set Spacetime}
     (hS : IsSpacelikeRectSet F S) : ∃ c : ℝ × ℝ, S ⊆ affineSlice F c := by
-  obtain ⟨Λ, a₀, a, b₂, b₃, Q, ha0, ha1, _, _, _, _, _, h₀, h₁, rfl⟩ := hS
+  obtain ⟨Λ, a₀, a, b₂, b₃, Q, ha0, ha1, _, _, _, _, h₀, h₁, rfl⟩ := hS
   refine ⟨frameCoord F a, ?_⟩
   rintro x ⟨y, ⟨p, _, rfl⟩, rfl⟩
   rw [mem_affineSlice_iff, frameCoord_add]
@@ -556,9 +553,15 @@ theorem IsSpacelikeRectSet.subset_affineSlice {F : SpacelikeFrame} {S : Set Spac
     ext <;> simp [minkowskiInner_def, ha0, ha1]
   rw [hf0, zero_add]
 
-theorem IsSpacelikeRectSet.measurableSet {F : SpacelikeFrame} {S : Set Spacetime}
-    (hS : IsSpacelikeRectSet F S) : MeasurableSet S := by
-  obtain ⟨Λ, a₀, a, b₂, b₃, Q, ha0, ha1, hb2, hb3, hmQ, _, _, h₀, h₁, rfl⟩ := hS
+theorem measurableSet_rectImage_of_measurableSet {F : SpacelikeFrame} {Λ : LorentzGroup4}
+    (h₀ : (Λ : Spacetime → Spacetime) e₀ = F.f₀)
+    (h₁ : (Λ : Spacetime → Spacetime) e₁ = F.f₁)
+    {a₀ a : Spacetime} (ha0 : a₀ 0 = 0) (ha1 : a₀ 1 = 0)
+    {b₂ b₃ : ℝ} (hb2 : b₂ ≠ 0) (hb3 : b₃ ≠ 0)
+    {Q : Set (EuclideanSpace ℝ (Fin 2))} (hmQ : MeasurableSet Q) :
+    MeasurableSet
+      ((fun x ↦ (Λ : Spacetime → Spacetime) x + a) ''
+        (affineRectParam a₀ (b₂ • e₂) (b₃ • e₃) '' Q)) := by
   let L : Spacetime ≃L[ℝ] Spacetime := ((Λ⁻¹ : LorentzGroup4) : Spacetime ≃L[ℝ] Spacetime)
   let g : Spacetime → EuclideanSpace ℝ (Fin 2) := fun x ↦
     (EuclideanSpace.equiv (Fin 2) ℝ).symm
@@ -638,12 +641,118 @@ theorem IsSpacelikeRectSet.measurableSet {F : SpacelikeFrame} {S : Set Spacetime
   rw [hS_eq]
   exact (measurableSet_affineSlice F (frameCoord F a)).inter (hmQ.preimage hg_cont.measurable)
 
+/-- The difference between a closed affine rectangle and its open interior rectangle is covered
+by four 1-dimensional affine lines. -/
+theorem rectImage_sdiff_open_subset_four_lines (Λ : LorentzGroup4) (a₀ a : Spacetime) (b₂ b₃ : ℝ) :
+    ∃ (x₀ x₁ x₂ x₃ : Spacetime) (v₀ v₁ v₂ v₃ : Spacetime),
+      ((fun x ↦ (Λ : Spacetime → Spacetime) x + a) ''
+          (affineRectParam a₀ (b₂ • e₂) (b₃ • e₃) '' unitSquare)) \
+        ((fun x ↦ (Λ : Spacetime → Spacetime) x + a) ''
+          (affineRectParam a₀ (b₂ • e₂) (b₃ • e₃) '' openUnitSquare)) ⊆
+        (fun t ↦ x₀ + t) '' (Submodule.span ℝ {v₀} : Set Spacetime) ∪
+        (fun t ↦ x₁ + t) '' (Submodule.span ℝ {v₁} : Set Spacetime) ∪
+        (fun t ↦ x₂ + t) '' (Submodule.span ℝ {v₂} : Set Spacetime) ∪
+        (fun t ↦ x₃ + t) '' (Submodule.span ℝ {v₃} : Set Spacetime) := by
+  let L := (Λ : Spacetime ≃L[ℝ] Spacetime)
+  let base : Spacetime := L a₀ + a
+  let w₁ : Spacetime := L (b₂ • e₂)
+  let w₂ : Spacetime := L (b₃ • e₃)
+  refine ⟨base, base + w₁, base, base + w₂, w₂, w₂, w₁, w₁, ?_⟩
+  rintro x ⟨⟨y, ⟨p, hp1, rfl⟩, rfl⟩, hx0⟩
+  have hp_not_open : p ∉ openUnitSquare := fun hpo ↦
+    hx0 ⟨affineRectParam a₀ (b₂ • e₂) (b₃ • e₃) p, ⟨p, hpo, rfl⟩, rfl⟩
+  rw [mem_unitSquare_iff] at hp1
+  rw [mem_openUnitSquare_iff] at hp_not_open
+  have hx_eq : L (affineRectParam a₀ (b₂ • e₂) (b₃ • e₃) p) + a =
+      base + p 0 • w₁ + p 1 • w₂ := by
+    simp only [affineRectParam_apply, base, w₁, w₂, L, ContinuousLinearEquiv.map_add,
+      ContinuousLinearEquiv.map_smul]
+    abel
+  have hmem_span : ∀ (r : ℝ) (v : Spacetime), r • v ∈ (Submodule.span ℝ {v} : Set Spacetime) :=
+    fun r v ↦ Submodule.smul_mem _ r (Submodule.subset_span (Set.mem_singleton v))
+  have hbdry : p 0 = 0 ∨ p 0 = 1 ∨ p 1 = 0 ∨ p 1 = 1 := by
+    rcases eq_or_lt_of_le hp1.1.1 with h00 | h00
+    · exact Or.inl h00.symm
+    · rcases eq_or_lt_of_le hp1.1.2 with h01 | h01
+      · exact Or.inr (Or.inl h01)
+      · rcases eq_or_lt_of_le hp1.2.1 with h10 | h10
+        · exact Or.inr (Or.inr (Or.inl h10.symm))
+        · rcases eq_or_lt_of_le hp1.2.2 with h11 | h11
+          · exact Or.inr (Or.inr (Or.inr h11))
+          · exact False.elim (hp_not_open ⟨⟨h00, h01⟩, ⟨h10, h11⟩⟩)
+  change L (affineRectParam a₀ (b₂ • e₂) (b₃ • e₃) p) + a ∈ _
+  rw [hx_eq]
+  rcases hbdry with h0 | h0 | h1 | h1
+  · left; left; left
+    refine ⟨p 1 • w₂, hmem_span (p 1) w₂, ?_⟩
+    rw [h0, zero_smul, add_zero]
+  · left; left; right
+    refine ⟨p 1 • w₂, hmem_span (p 1) w₂, ?_⟩
+    rw [h0, one_smul]
+  · left; right
+    refine ⟨p 0 • w₁, hmem_span (p 0) w₁, ?_⟩
+    rw [h1, zero_smul, add_zero]
+  · right
+    refine ⟨p 0 • w₁, hmem_span (p 0) w₁, ?_⟩
+    rw [h1, one_smul]
+    abel
+
+/-- Any `IsSpacelikeRectSet F S` is sandwiched between Borel-measurable open and closed
+rectangles `S₀ ⊆ S ⊆ S₁` whose difference `S₁ \ S₀` is covered by four 1-dimensional lines. -/
+theorem IsSpacelikeRectSet.exists_measurable_sandwich {F : SpacelikeFrame} {S : Set Spacetime}
+    (hS : IsSpacelikeRectSet F S) :
+    ∃ (Λ : LorentzGroup4) (a₀ a : Spacetime) (b₂ b₃ : ℝ) (S₀ S₁ : Set Spacetime),
+      a₀ 0 = 0 ∧ a₀ 1 = 0 ∧ b₂ ≠ 0 ∧ b₃ ≠ 0 ∧
+      (Λ : Spacetime → Spacetime) e₀ = F.f₀ ∧
+      (Λ : Spacetime → Spacetime) e₁ = F.f₁ ∧
+      S₀ = (fun x ↦ (Λ : Spacetime → Spacetime) x + a) ''
+        (affineRectParam a₀ (b₂ • e₂) (b₃ • e₃) '' openUnitSquare) ∧
+      S₁ = (fun x ↦ (Λ : Spacetime → Spacetime) x + a) ''
+        (affineRectParam a₀ (b₂ • e₂) (b₃ • e₃) '' unitSquare) ∧
+      S₀ ⊆ S ∧ S ⊆ S₁ ∧ MeasurableSet S₀ ∧ MeasurableSet S₁ ∧
+      ∃ (x₀ x₁ x₂ x₃ : Spacetime) (v₀ v₁ v₂ v₃ : Spacetime),
+        S₁ \ S₀ ⊆
+          (fun t ↦ x₀ + t) '' (Submodule.span ℝ {v₀} : Set Spacetime) ∪
+          (fun t ↦ x₁ + t) '' (Submodule.span ℝ {v₁} : Set Spacetime) ∪
+          (fun t ↦ x₂ + t) '' (Submodule.span ℝ {v₂} : Set Spacetime) ∪
+          (fun t ↦ x₃ + t) '' (Submodule.span ℝ {v₃} : Set Spacetime) := by
+  obtain ⟨Λ, a₀, a, b₂, b₃, Q, ha0, ha1, hb2, hb3, hopen, hsub, h₀, h₁, rfl⟩ := hS
+  let S₀ := (fun x ↦ (Λ : Spacetime → Spacetime) x + a) ''
+    (affineRectParam a₀ (b₂ • e₂) (b₃ • e₃) '' openUnitSquare)
+  let S₁ := (fun x ↦ (Λ : Spacetime → Spacetime) x + a) ''
+    (affineRectParam a₀ (b₂ • e₂) (b₃ • e₃) '' unitSquare)
+  exact ⟨Λ, a₀, a, b₂, b₃, S₀, S₁, ha0, ha1, hb2, hb3, h₀, h₁, rfl, rfl,
+    Set.image_mono (Set.image_mono hopen), Set.image_mono (Set.image_mono hsub),
+    measurableSet_rectImage_of_measurableSet h₀ h₁ ha0 ha1 hb2 hb3 measurableSet_openUnitSquare,
+    measurableSet_rectImage_of_measurableSet h₀ h₁ ha0 ha1 hb2 hb3 measurableSet_unitSquare,
+    rectImage_sdiff_open_subset_four_lines Λ a₀ a b₂ b₃⟩
+
+/-- Any `IsSpacelikeRectSet F S` is `μ`-measurable (`NullMeasurableSet S μ`) for any measure `μ`
+on `Spacetime` giving measure zero to 1-dimensional affine lines. -/
+theorem IsSpacelikeRectSet.measurableSet {F : SpacelikeFrame} {S : Set Spacetime}
+    (hS : IsSpacelikeRectSet F S) {μ : MeasureTheory.Measure Spacetime}
+    (hμ : ∀ (x v : Spacetime),
+      μ ((fun t ↦ x + t) '' (Submodule.span ℝ {v} : Set Spacetime)) = 0) :
+    MeasureTheory.NullMeasurableSet S μ := by
+  obtain ⟨_, _, _, _, _, S₀, S₁, _, _, _, _, _, _, _, _, hS₀S, hSS₁, hmS₀,
+    _, x₀, x₁, x₂, x₃, v₀, v₁, v₂, v₃, hcov⟩ := hS.exists_measurable_sandwich
+  have hdiff : μ (S₁ \ S₀) = 0 :=
+    MeasureTheory.measure_mono_null hcov
+      (MeasureTheory.measure_union_null
+        (MeasureTheory.measure_union_null
+          (MeasureTheory.measure_union_null (hμ x₀ v₀) (hμ x₁ v₁)) (hμ x₂ v₂))
+        (hμ x₃ v₃))
+  have hSdiff : μ (S \ S₀) = 0 :=
+    MeasureTheory.measure_mono_null (Set.sdiff_subset_sdiff_left hSS₁) hdiff
+  rw [← Set.union_sdiff_cancel hS₀S]
+  exact hmS₀.nullMeasurableSet.union (MeasureTheory.NullMeasurableSet.of_null hSdiff)
+
 theorem IsSpacelikeRectSet.lorentz_add {F : SpacelikeFrame} {S : Set Spacetime}
     (hS : IsSpacelikeRectSet F S) (Γ : LorentzGroup4) (v : Spacetime) :
     IsSpacelikeRectSet (Γ • F) ((fun x ↦ (Γ : Spacetime → Spacetime) x + v) '' S) := by
-  obtain ⟨Λ, a₀, a, b₂, b₃, Q, ha0, ha1, hb2, hb3, hmQ, hopen, hsub, h₀, h₁, rfl⟩ := hS
+  obtain ⟨Λ, a₀, a, b₂, b₃, Q, ha0, ha1, hb2, hb3, hopen, hsub, h₀, h₁, rfl⟩ := hS
   refine ⟨Γ * Λ, a₀, (Γ : Spacetime → Spacetime) a + v, b₂, b₃, Q, ha0, ha1, hb2, hb3,
-    hmQ, hopen, hsub,
+    hopen, hsub,
     by rw [lorentzGroup4_mul_apply, h₀, lorentz_smul_frame_f₀],
     by rw [lorentzGroup4_mul_apply, h₁, lorentz_smul_frame_f₁], ?_⟩
   ext y

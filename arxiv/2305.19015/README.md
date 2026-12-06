@@ -20,7 +20,6 @@ and proved unconditionally under standard Lean axioms (`propext`, `Classical.cho
 
 ## Module Structure
 
-- `Papers/arxiv_2305_19015.lean` — Root umbrella importing all six submodules.
 - `Papers/arxiv_2305_19015/Defs.lean` — Weighted digraphs (`WeightedDigraph`), walks, battery
   clamping and energetic addition `⊕_B`, operational battery semantics, Definition 2.1,
   Lemma 2.2, Definition 2.3, negative-cycle predicates, valid potentials, and minimum
@@ -88,7 +87,7 @@ and proved unconditionally under standard Lean axioms (`propext`, `Classical.cho
 
 ## Formalization Notes
 
-1. **Source-initialization hypothesis in Corollary 3.2 (`main.tex:353-356`, `arXiv:2305.19015`)**:
+1. **Source-initialization hypothesis in Corollary 3.2 (`main.tex:353-356`, `arXiv:2305.19015v1`)**:
    The printed statement of Corollary 3.2 assumes that every finite `d(v)` equals the energetic
    cost of some path from `s` to `v` and that `d(v) ≤ d(u) ⊕_B c(uv)` for every arc `uv ∈ A`,
    and concludes `d(v) = δ_B(s, v)` for all `v ∈ V`, omitting the initialization condition
@@ -103,7 +102,7 @@ and proved unconditionally under standard Lean axioms (`propext`, `Classical.cho
    negative-cycle assumption), and suffices for Theorem 4.2 (`eDijkstra_correct`), where
    `d(s) = 0` holds throughout execution.
 
-2. **Pseudocode variable typos in Figure 2 `e-Dijkstra` (`main.tex:327, 333, 339-340`, `arXiv:2305.19015`)**:
+2. **Pseudocode variable typos in Figure 2 `e-Dijkstra` (`main.tex:327, 333, 339-340`, `arXiv:2305.19015v1`)**:
    In the right-hand pseudocode listing of Figure 2, line 327 writes
    `b(s) ← 0` in place of `d(s) ← 0`, line 333 writes `v ← H.delete-min()` in place of
    `u ← H.delete-min()`, and lines 339–340 write `H.insert(u, d(v)+p(v))` /
@@ -111,3 +110,14 @@ and proved unconditionally under standard Lean axioms (`propext`, `Classical.cho
    Section 4 (`main.tex:366-370`) and the proof of Lemma 4.1 (`main.tex:378-380`) give the
    intended variable bindings unambiguously; our formalization (`eDijkInit`, `eDijkRelaxArc`,
    `eDijkStep` in `Dijkstra.lean`) follows the Section 4 prose specification.
+
+3. **Heap operation-count model and Bellman–Ford potential preprocessing (`main.tex:388-394, 397-403`, `arXiv:2305.19015v1`)**:
+   Because heap keys `d(v) + p(v)` take values in `WithTop ℝ`, `eDijkstra` (`Dijkstra.lean`)
+   maintains the active heap as an abstract `Finset V` while recording exact per-vertex and
+   total `insert`, `delete-min`, `decrease-key`, and arc-scan counts (`EDijkState`), and prices
+   those operation counts under parameterized Fibonacci-heap charges (`eDijkCost_le_fibBudget`,
+   `eDijkstra_isBigO_linearithmic`). In `allPairsEnergeticPaths`, the valid potential is
+   computed explicitly by running standard Bellman–Ford (`Cslib.Algorithms.Lean.BellmanFord.bellmanFord`)
+   on the super-source graph `(potentialAdj G A vs, potentialVerts vs)` over a duplicate-free
+   vertex list `vs` (`vs.Nodup`), and `allPairsCost` sums the actual preprocessing pass/vertex/arc
+   operation count (`potentialPreprocOps G A vs`) with the `n` single-source `e-Dijkstra` costs.

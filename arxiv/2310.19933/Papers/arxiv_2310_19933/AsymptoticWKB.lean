@@ -73,7 +73,7 @@ travelling wave analysis of phenotype-structured haptotaxis models of cancer inv
 ## Formalization Notes
 
 In `arXiv:2310.19933v2` (Section 4.2, lines 392 and 405), differentiating
-`R(y, ρ) = α (r(y) - ρ / ρ_max)` in `\eqref{eq:PDEuatbary}` and `\eqref{eq:PDEbary}` omits the
+`R(y, ρ) = α (r(y) - ρ / ρ_max)` in Eq. (4.9) and Eq. (4.10) omits the
 proliferation factor `α` when `α ≠ 1`; see `leadingOrderHJ_y_deriv_unscaled_counterexample`,
 `dominantPhenotype_transport_unscaled_counterexample`, and `strictConcaveOn_deriv2_eq_zero_example`.
 -/
@@ -1290,6 +1290,7 @@ theorem dominantPhenotype_transport_eq {Y α ρMax : ℝ} {μ r : ℝ → ℝ}
 
 /-- Linear phenotype growth-shape witness `r(y) = 1 - y` on `[0, 1]`. -/
 theorem isPhenotypeGrowthShape_one_sub : IsPhenotypeGrowthShape 1 (fun y : ℝ ↦ 1 - y) := by
+  rw [isPhenotypeGrowthShape_iff]
   refine ⟨one_pos, (continuous_const.sub continuous_id).continuousOn,
     by norm_num, by norm_num, fun y _ ↦ ?_⟩
   have hd : HasDerivAt (fun z : ℝ ↦ 1 - z) (0 - 1) y :=

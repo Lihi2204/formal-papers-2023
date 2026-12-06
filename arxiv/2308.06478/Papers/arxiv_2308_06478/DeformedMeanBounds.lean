@@ -70,15 +70,15 @@ Kantorovich Loewner and Markov tail bounds (with a `2 × 2` counterexample to th
 
 ## Source correspondence
 
-- `\label{lma:thm3.1}` (Lemma 6):
+- Lemma 6:
   `IsMultivarKuboAndoMean.eigMin_rpow_sub_one_smul_le_of_mem_Icc`,
   `eigMin_rpow_sub_one_smul_deformedMean_le_of_mem_Icc`,
   `eigMin_rpow_sub_one_smul_deformedMean_le_of_forall_Icc`,
   `eigMin_rpow_sub_one_smul_deformedMean_le`,
   `deformedMean_rpow_le_eigMin_rpow_sub_one_smul`.
-- `\label{eq:3.2}`, `\label{eq:3.4}`: `adjointMean_rpow_le_eigMax_rpow_sub_one_smul`,
+- Eqs. (93)–(94): `adjointMean_rpow_le_eigMax_rpow_sub_one_smul`,
   `eigMax_rpow_sub_one_smul_adjointMean_le`.
-- `\label{lma:3.2}` (Lemma 7): `eigMin_rpow_sub_one_smul_weightedArithMean_le`,
+- Lemma 7: `eigMin_rpow_sub_one_smul_weightedArithMean_le`,
   `weightedArithMean_rpow_le_eigMin_rpow_sub_one_smul`,
   `eigMin_rpow_sub_one_smul_deformedMean_weightedArithMean_le`,
   `deformedMean_weightedArithMean_rpow_le_eigMin_rpow_sub_one_smul`,
@@ -86,11 +86,11 @@ Kantorovich Loewner and Markov tail bounds (with a `2 × 2` counterexample to th
   `eigMax_rpow_sub_one_smul_weightedHarmMean_le`,
   `deformedMean_weightedHarmMean_rpow_le_eigMax_rpow_sub_one_smul`,
   `eigMax_rpow_sub_one_smul_deformedMean_weightedHarmMean_le`.
-- `\label{lma:thm:4.1}` (Lemma 8): `eigMin_rpow_sub_one_smul_deformedMean_le_rpowInv`,
+- Lemma 8: `eigMin_rpow_sub_one_smul_deformedMean_le_rpowInv`,
   `deformedMean_rpowInv_le_eigMax_rpow_sub_one_smul`, `deformedMean_rpowInv_bounds`.
-- `\label{lma:thm:4.2}` (Lemma 9): `eigMax_rpow_sub_one_smul_deformedMean_rpow_le`,
+- Lemma 9: `eigMax_rpow_sub_one_smul_deformedMean_rpow_le`,
   `deformedMean_rpow_le_eigMin_rpow_sub_one_smul_rpow`, `deformedMean_rpowRep_bounds`.
-- `\label{thm:5.3}` (Theorem 6):
+- Theorem 6:
   `not_deformedMean_rpowInv_le_kantorovichConst_eigMin_fin_two`,
   `kantorovichConst_inv_eigMin_smul_le_deformedMean_rpowInv`,
   `deformedMean_rpowInv_le_kantorovichConst_eigMax_smul`,
@@ -101,16 +101,15 @@ Kantorovich Loewner and Markov tail bounds (with a `2 × 2` counterexample to th
 
 ## Formalization Notes
 
-1. **Swapped extremal eigenvalues in `\label{thm:5.3}` (Theorem 6, Eqs. `\label{eq1:thm:5.3}`,
-`arXiv:2308.06478v1`)**:
-   In Eq. `\label{eq3:thm:5.3}`, applying the contraction form of Lemma 10 to
-   $B = \lambda_{\min}^{1/2}(\mathcal{X}) \mathcal{X}^{-1/2}$ led Eq. `\label{eq4:thm:5.3}` to
+1. **Swapped extremal eigenvalues in Theorem 6 (Eqs. 150–153, `arXiv:2308.06478v1`)**:
+   In Eq. (152), applying the contraction form of Lemma 10 to
+   $B = \lambda_{\min}^{1/2}(\mathcal{X}) \mathcal{X}^{-1/2}$ led Eq. (153) to
    pair $K(M, m, p)$ with $\lambda_{\min}^{p-1}(\mathcal{X}) \mathcal{X}$ above and
    $K(M, m, p)^{-1}$ with $\lambda_{\max}^{p-1}(\mathcal{X}) \mathcal{X}$ below. Because the
    unscaled congruence Kantorovich inequality requires an expansion $I \preceq B^2$ (or carries the
    factor $\beta^{-(p-1)} = (\lambda_{\max}(\mathcal{X}) / \lambda_{\min}(\mathcal{X}))^{p-1}$ when
    $\beta = \lambda_{\min}(\mathcal{X}) / \lambda_{\max}(\mathcal{X})$), both inequalities in
-   Eq. `\label{eq4:thm:5.3}` and Eq. `\label{eq1:thm:5.3}` (even at $r = 1$) fail on $2 \times 2$
+   Eq. (153) and Eq. (150) (even at $r = 1$) fail on $2 \times 2$
    diagonal positive definite matrices
    (`not_deformedMean_rpowInv_le_kantorovichConst_eigMin_fin_two`). Applying
    `conj_rpow_le_inv_rpow_kantorovichConst_smul_rpow_of_sq_ge` repairs the bounds by
@@ -118,8 +117,8 @@ Kantorovich Loewner and Markov tail bounds (with a `2 × 2` counterexample to th
    $K(M, m, p) (M / m)^{p-1}$ with $\lambda_{\min}^{p-1}(\mathcal{X}) \mathcal{X}$) above and
    $K(M, m, p)^{-1}$ with $\lambda_{\min}^{p-1}(\mathcal{X}) \mathcal{X}$ (and
    $K(M, m, p)^{-1} (m / M)^{p-1}$ with $\lambda_{\max}^{p-1}(\mathcal{X}) \mathcal{X}$) below.
-2. **Threshold exponent $\mathcal{C}^{-1}$ vs. $\mathcal{C}^{-r}$ in `\label{thm:5.3}` (Theorem 6,
-   Eqs. `\label{eq1:thm:5.3}`–`\label{eq2:thm:5.3}`, `arXiv:2308.06478v1`)**:
+2. **Threshold exponent $\mathcal{C}^{-1}$ vs. $\mathcal{C}^{-r}$ in Theorem 6
+   (Eqs. 150–151, `arXiv:2308.06478v1`)**:
    As in Sections 5–6 (`Papers/arxiv_2308_06478/TensorPreliminaries.lean`), for $r > 1$ scaling
    homogeneity requires $\mathcal{C}^{-r}$ rather than $\mathcal{C}^{-1}$ on the right-hand side;
    `probReal_deformedMean_rpowInv_not_le_le` and
@@ -997,7 +996,7 @@ private lemma diag_re_le_of_le {P Q : Matrix (Fin 2) (Fin 2) ℂ} (h : P ≤ Q) 
 
 /-- Concrete `2 × 2` positive definite counterexample to the swapped `eigMin` / `eigMax`
 formulation of the reciprocal-power deformed-mean Kantorovich bounds and both Markov tail
-inequalities of Theorem 6 (Eqs. `\label{eq1:thm:5.3}`,
+inequalities of Theorem 6 (Eqs. 150–151,
 with `Ω = Unit`, `μ = Measure.dirac ()`, `k = 1`, `M = weightedArithMean (fun _ ↦ 1)`,
 `g = fun x ↦ x ^ (1 / 2)`, `m = 1`, `U = 2`, `p = 2`, `r = 1`, `A _ _ = Matrix.diagonal ![1, 2]`,
 `C = Matrix.diagonal ![100, 3]`, and `C' = Matrix.diagonal ![3 / 2, 100]`). -/
@@ -1073,7 +1072,7 @@ theorem not_deformedMean_rpowInv_le_kantorovichConst_eigMin_fin_two :
   have heigMax : eigMax A₀ = 2 := le_antisymm ((eigMax_le_iff hA₀.isHermitian 2).mpr hAU)
     (by simpa [A₀, Complex.real_smul] using diag_re_le_of_le (le_eigMax_smul_one hA₀.isHermitian) 1)
   have hK : kantorovichConst 2 1 2 = 9 / 8 := by
-    rw [kantorovichConst_two zero_lt_one one_lt_two]; norm_num
+    rw [kantorovichConst_two zero_lt_one one_le_two]; norm_num
   have hnot_lo :
       ¬ (((kantorovichConst 2 1 2)⁻¹ * eigMax (X ()) ^ ((2 : ℝ) - 1)) • X () ≤ Y ()) := by
     rw [hX_eq, hY_eq, heigMax, hK, show (2 : ℝ) - 1 = 1 by norm_num, Real.rpow_one]; intro hle
@@ -1119,18 +1118,27 @@ section Section7RepairedBounds
 open scoped Matrix.Norms.L2Operator
 variable {n : Type*} [Fintype n] [DecidableEq n] {k : ℕ} [NeZero k]
 
-/-- Repaired Kantorovich upper Loewner bound for `deformedMean M (rpowInvRepFun g p)` (`1 < p`). -/
+omit [Fintype n] [DecidableEq n] in
+private lemma le_of_smul_one_le_le_smul_one' {n : Type*} [Finite n] [DecidableEq n] [Nonempty n]
+    {A : Matrix n n ℂ} (hA : A.PosDef) {m U : ℝ} (hAm : m • (1 : Matrix n n ℂ) ≤ A)
+    (hAU : A ≤ U • (1 : Matrix n n ℂ)) : m ≤ U := by
+  cases nonempty_fintype n; exact ((le_eigMin_iff hA.isHermitian m).mpr hAm).trans
+    ((eigMin_le_eigMax hA.isHermitian).trans ((eigMax_le_iff hA.isHermitian U).mpr hAU))
+
+/-- Repaired Kantorovich upper Loewner bound for `deformedMean M (rpowInvRepFun g p)` (`1 ≤ p`). -/
 theorem deformedMean_rpowInv_le_kantorovichConst_eigMax_smul
     {M : (Fin k → Matrix n n ℂ) → Matrix n n ℂ} (hM : IsMultivarKuboAndoMean M)
     {g : ℝ → ℝ} (hg : IsKuboAndoRepFun g) (hg_nc : IsNonConstantRepFun g)
-    {U m p : ℝ} (hm : 0 < m) (hmU : m < U) (hp : 1 < p)
+    {U m p : ℝ} (hm : 0 < m) (hp : 1 ≤ p)
     {A : Fin k → Matrix n n ℂ} (hA : ∀ i, (A i).PosDef)
     (hAm : ∀ i, m • (1 : Matrix n n ℂ) ≤ A i) (hAU : ∀ i, A i ≤ U • (1 : Matrix n n ℂ)) :
     deformedMean M (rpowInvRepFun g p) (fun i ↦ (A i) ^ p) ≤
       (kantorovichConst U m p * eigMax (deformedMean M g A) ^ (p - 1)) • deformedMean M g A := by
   rcases isEmpty_or_nonempty n with hE | hNE; · exact le_of_eq (Subsingleton.elim _ _)
-  have hp_pos : 0 < p := zero_lt_one.trans hp
-  have hg_inv := isKuboAndoRepFun_rpowInvRepFun hg hp.le
+  let i₀ : Fin k := ⟨0, NeZero.pos k⟩
+  have hmU : m ≤ U := le_of_smul_one_le_le_smul_one' (hA i₀) (hAm i₀) (hAU i₀)
+  have hp_pos : 0 < p := zero_lt_one.trans_le hp
+  have hg_inv := isKuboAndoRepFun_rpowInvRepFun hg hp
   have hg_inv_nc := isNonConstantRepFun_rpowInvRepFun hg_nc hp_pos.ne'
   set X := deformedMean M g A; have hX : X.PosDef := deformedMean_posDef hM hg hg_nc hA
   set μmax : ℝ := eigMax X; have hμmax : 0 < μmax := eigMax_pos hX
@@ -1166,31 +1174,33 @@ theorem deformedMean_rpowInv_le_kantorovichConst_eigMax_smul
     hscal_eq] at hscaled
   have hP_pd := hSip.smul (inv_pos.mpr hc_pos)
   have hrpow := hP_pd.posSemidef.rpow_le_rpow_of_mem_Icc_zero_one
-    ⟨one_div_nonneg.mpr hp_pos.le, div_le_one_of_le₀ hp.le hp_pos.le⟩ hscaled
+    ⟨one_div_nonneg.mpr hp_pos.le, div_le_one_of_le₀ hp hp_pos.le⟩ hscaled
   rw [CFC.rpow_rpow _ p (1 / p) hSi.isStrictlyPositive, mul_one_div_cancel hp_pos.ne',
     CFC.rpow_one _ hSi.posSemidef.nonneg] at hrpow
   exact (cfc_rpowInvRepFun_eq hP_pd g p).trans_le
     (hg.cfc_mono (hP_pd.rpow_posDef (1 / p)) hSi hrpow)
 
-/-- Repaired Kantorovich lower Loewner bound for `deformedMean M (rpowInvRepFun g p)` (`1 < p`). -/
+/-- Repaired Kantorovich lower Loewner bound for `deformedMean M (rpowInvRepFun g p)` (`1 ≤ p`). -/
 theorem kantorovichConst_inv_eigMin_smul_le_deformedMean_rpowInv
     {M : (Fin k → Matrix n n ℂ) → Matrix n n ℂ} (hM : IsMultivarKuboAndoMean M)
     {g : ℝ → ℝ} (hg : IsKuboAndoRepFun g) (hg_nc : IsNonConstantRepFun g)
-    {U m p : ℝ} (hm : 0 < m) (hmU : m < U) (hp : 1 < p)
+    {U m p : ℝ} (hm : 0 < m) (hp : 1 ≤ p)
     {A : Fin k → Matrix n n ℂ} (hA : ∀ i, (A i).PosDef)
     (hAm : ∀ i, m • (1 : Matrix n n ℂ) ≤ A i) (hAU : ∀ i, A i ≤ U • (1 : Matrix n n ℂ)) :
     ((kantorovichConst U m p)⁻¹ * eigMin (deformedMean M g A) ^ (p - 1)) • deformedMean M g A ≤
       deformedMean M (rpowInvRepFun g p) (fun i ↦ (A i) ^ p) := by
   rcases isEmpty_or_nonempty n with hE | hNE; · exact le_of_eq (Subsingleton.elim _ _)
-  have hp_pos : 0 < p := zero_lt_one.trans hp; have hU : 0 < U := hm.trans hmU
-  have hg_inv := isKuboAndoRepFun_rpowInvRepFun hg hp.le
+  let i₀ : Fin k := ⟨0, NeZero.pos k⟩
+  have hmU : m ≤ U := le_of_smul_one_le_le_smul_one' (hA i₀) (hAm i₀) (hAU i₀)
+  have hp_pos : 0 < p := zero_lt_one.trans_le hp; have hU : 0 < U := hm.trans_le hmU
+  have hg_inv := isKuboAndoRepFun_rpowInvRepFun hg hp
   have hg_inv_nc := isNonConstantRepFun_rpowInvRepFun hg_nc hp_pos.ne'
   set X := deformedMean M g A; set Y := deformedMean M (rpowInvRepFun g p) (fun i ↦ (A i) ^ p)
   have hX := deformedMean_posDef hM hg hg_nc hA
   have hY := deformedMean_posDef hM hg_inv hg_inv_nc (fun i ↦ (hA i).rpow_posDef p)
   have hdual := deformedMean_rpowInv_le_kantorovichConst_eigMax_smul
     (isMultivarKuboAndoMean_adjointMean hM) (isKuboAndoRepFun_adjointRepFun hg)
-    (isNonConstantRepFun_adjointRepFun hg_nc) (inv_pos.mpr hU) ((inv_lt_inv₀ hU hm).mpr hmU) hp
+    (isNonConstantRepFun_adjointRepFun hg_nc) (inv_pos.mpr hU) hp
     (fun i ↦ (hA i).inv)
     (fun i ↦ by simpa [inv_pos_smul hU PosDef.one, inv_one] using (hA i).inv_le_inv (hAU i))
     (fun i ↦ by simpa [inv_pos_smul hm PosDef.one, inv_one] using
@@ -1201,7 +1211,7 @@ theorem kantorovichConst_inv_eigMin_smul_le_deformedMean_rpowInv
     show (fun i ↦ ((A i)⁻¹) ^ p) = fun i ↦ ((A i) ^ p)⁻¹ from
       funext fun i ↦ (inv_rpow_posDef (hA i) p).symm,
     deformedMean_adjoint_inv hM
-      (isKuboAndoRepFun_rpowInvRepFun (isKuboAndoRepFun_adjointRepFun hg) hp.le)
+      (isKuboAndoRepFun_rpowInvRepFun (isKuboAndoRepFun_adjointRepFun hg) hp)
       (isNonConstantRepFun_rpowInvRepFun (isNonConstantRepFun_adjointRepFun hg_nc) hp_pos.ne')
       hg_inv hg_inv_nc (fun x hx ↦ by simp [rpowInvRepFun_apply, adjointRepFun_apply,
         Real.inv_rpow hx.le]) (fun i ↦ (hA i).rpow_posDef p)] at hdual
@@ -1211,26 +1221,26 @@ theorem kantorovichConst_inv_eigMin_smul_le_deformedMean_rpowInv
     posDef_inv_inv hX, mul_inv, eigMax_inv hX, Real.inv_rpow (eigMin_pos hX).le, inv_inv] at hinv
 
 /-- Bundled two-sided Kantorovich Loewner sandwich for `deformedMean M (rpowInvRepFun g p)`
-(`1 < p`). -/
+(`1 ≤ p`). -/
 theorem deformedMean_rpowInv_kantorovichConst_bounds
     {M : (Fin k → Matrix n n ℂ) → Matrix n n ℂ} (hM : IsMultivarKuboAndoMean M)
     {g : ℝ → ℝ} (hg : IsKuboAndoRepFun g) (hg_nc : IsNonConstantRepFun g)
-    {U m p : ℝ} (hm : 0 < m) (hmU : m < U) (hp : 1 < p)
+    {U m p : ℝ} (hm : 0 < m) (hp : 1 ≤ p)
     {A : Fin k → Matrix n n ℂ} (hA : ∀ i, (A i).PosDef)
     (hAm : ∀ i, m • (1 : Matrix n n ℂ) ≤ A i) (hAU : ∀ i, A i ≤ U • (1 : Matrix n n ℂ)) :
     ((kantorovichConst U m p)⁻¹ * eigMin (deformedMean M g A) ^ (p - 1)) • deformedMean M g A ≤
         deformedMean M (rpowInvRepFun g p) (fun i ↦ (A i) ^ p) ∧
       deformedMean M (rpowInvRepFun g p) (fun i ↦ (A i) ^ p) ≤
         (kantorovichConst U m p * eigMax (deformedMean M g A) ^ (p - 1)) • deformedMean M g A :=
-  ⟨kantorovichConst_inv_eigMin_smul_le_deformedMean_rpowInv hM hg hg_nc hm hmU hp hA hAm hAU,
-    deformedMean_rpowInv_le_kantorovichConst_eigMax_smul hM hg hg_nc hm hmU hp hA hAm hAU⟩
+  ⟨kantorovichConst_inv_eigMin_smul_le_deformedMean_rpowInv hM hg hg_nc hm hp hA hAm hAU,
+    deformedMean_rpowInv_le_kantorovichConst_eigMax_smul hM hg hg_nc hm hp hA hAm hAU⟩
 
 /-- Condition-number Kantorovich Loewner sandwich pairing `eigMax` in the lower bound and `eigMin`
 in the upper bound via `(m / U) ^ (p - 1)` and `(U / m) ^ (p - 1)`. -/
 theorem deformedMean_rpowInv_kantorovichConst_div_bounds
     {M : (Fin k → Matrix n n ℂ) → Matrix n n ℂ} (hM : IsMultivarKuboAndoMean M)
     {g : ℝ → ℝ} (hg : IsKuboAndoRepFun g) (hg_nc : IsNonConstantRepFun g)
-    {U m p : ℝ} (hm : 0 < m) (hmU : m < U) (hp : 1 < p)
+    {U m p : ℝ} (hm : 0 < m) (hp : 1 ≤ p)
     {A : Fin k → Matrix n n ℂ} (hA : ∀ i, (A i).PosDef)
     (hAm : ∀ i, m • (1 : Matrix n n ℂ) ≤ A i) (hAU : ∀ i, A i ≤ U • (1 : Matrix n n ℂ)) :
     ((kantorovichConst U m p)⁻¹ * (m / U) ^ (p - 1) *
@@ -1241,7 +1251,9 @@ theorem deformedMean_rpowInv_kantorovichConst_div_bounds
           eigMin (deformedMean M g A) ^ (p - 1)) • deformedMean M g A := by
   rcases isEmpty_or_nonempty n with hE | hNE
   · exact ⟨le_of_eq (Subsingleton.elim _ _), le_of_eq (Subsingleton.elim _ _)⟩
-  have hU : 0 < U := hm.trans hmU; have hM_def := isMultivarKuboAndoMean_deformedMean hM hg hg_nc
+  let i₀ : Fin k := ⟨0, NeZero.pos k⟩
+  have hmU : m ≤ U := le_of_smul_one_le_le_smul_one' (hA i₀) (hAm i₀) (hAU i₀)
+  have hU : 0 < U := hm.trans_le hmU; have hM_def := isMultivarKuboAndoMean_deformedMean hM hg hg_nc
   set X := deformedMean M g A; have hX : X.PosDef := deformedMean_posDef hM hg hg_nc hA
   have hX_lo : m ≤ eigMin X := (le_eigMin_iff hX.isHermitian m).mpr <|
     (hM_def.idempotent (PosDef.one.smul hm)).symm.trans_le
@@ -1250,7 +1262,7 @@ theorem deformedMean_rpowInv_kantorovichConst_div_bounds
     (hM_def.mono hA (fun _ ↦ PosDef.one.smul hU) hAU).trans_eq
       (hM_def.idempotent (PosDef.one.smul hU))
   have hK₁ := kantorovichConst_pos hm hmU hp
-  obtain ⟨hlo, hhi⟩ := deformedMean_rpowInv_kantorovichConst_bounds hM hg hg_nc hm hmU hp hA hAm hAU
+  obtain ⟨hlo, hhi⟩ := deformedMean_rpowInv_kantorovichConst_bounds hM hg hg_nc hm hp hA hAm hAU
   refine ⟨?_, ?_⟩
   · have hscal : (m / U) ^ (p - 1) * eigMax X ^ (p - 1) ≤ eigMin X ^ (p - 1) := by
       have h1 : m / U * eigMax X ≤ eigMin X :=
@@ -1258,7 +1270,7 @@ theorem deformedMean_rpowInv_kantorovichConst_div_bounds
           ((div_mul_cancel₀ m hU.ne').le.trans hX_lo)
       rw [← Real.mul_rpow (div_nonneg hm.le hU.le) (eigMax_pos hX).le]
       exact Real.rpow_le_rpow (mul_nonneg (div_nonneg hm.le hU.le) (eigMax_pos hX).le) h1
-        (sub_nonneg.mpr hp.le)
+        (sub_nonneg.mpr hp)
     have hmul := mul_le_mul_of_nonneg_left hscal (inv_nonneg.mpr hK₁.le); rw [← mul_assoc] at hmul
     exact (smul_le_smul_of_posDef hmul hX).trans hlo
   · have hscal : eigMax X ^ (p - 1) ≤ (U / m) ^ (p - 1) * eigMin X ^ (p - 1) := by
@@ -1266,7 +1278,7 @@ theorem deformedMean_rpowInv_kantorovichConst_div_bounds
         hX_hi.trans ((div_mul_cancel₀ U hm.ne').symm.le.trans
           (mul_le_mul_of_nonneg_left hX_lo (div_nonneg hU.le hm.le)))
       rw [← Real.mul_rpow (div_nonneg hU.le hm.le) (eigMin_pos hX).le]
-      exact Real.rpow_le_rpow (eigMax_pos hX).le h1 (sub_nonneg.mpr hp.le)
+      exact Real.rpow_le_rpow (eigMax_pos hX).le h1 (sub_nonneg.mpr hp)
     have hmul := mul_le_mul_of_nonneg_left hscal hK₁.le; rw [← mul_assoc] at hmul
     exact hhi.trans (smul_le_smul_of_posDef hmul hX)
 
@@ -1281,11 +1293,11 @@ private lemma aemeasurable_deformedMean {Ω : Type*} [MeasurableSpace Ω] {μ : 
   filter_upwards [hB_pd] with ω hω; simp [hω]
 
 /-- Repaired upper random-tensor Markov tail bound for `deformedMean M (rpowInvRepFun g p)`
-(`1 < p`, `1 ≤ r`) with threshold power `C ^ (-r)`. -/
+(`1 ≤ p`, `1 ≤ r`) with threshold power `C ^ (-r)`. -/
 theorem probReal_deformedMean_rpowInv_not_le_le {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     [IsProbabilityMeasure μ] {M : (Fin k → Matrix n n ℂ) → Matrix n n ℂ}
     (hM : IsMultivarKuboAndoMean M) {g : ℝ → ℝ} (hg : IsKuboAndoRepFun g)
-    (hg_nc : IsNonConstantRepFun g) {U m p r : ℝ} (hm : 0 < m) (hmU : m < U) (hp : 1 < p)
+    (hg_nc : IsNonConstantRepFun g) {U m p r : ℝ} (hm : 0 < m) (hp : 1 ≤ p)
     (hr : 1 ≤ r) {A : Fin k → Ω → Matrix n n ℂ} (hA_meas : ∀ i, AEMeasurable (A i) μ)
     (hA_bounds : ∀ᵐ ω ∂μ, ∀ i, (A i ω).PosDef ∧
       m • (1 : Matrix n n ℂ) ≤ A i ω ∧ A i ω ≤ U • (1 : Matrix n n ℂ))
@@ -1298,14 +1310,17 @@ theorem probReal_deformedMean_rpowInv_not_le_le {Ω : Type*} [MeasurableSpace Ω
   · have hemp : {ω : Ω | ¬ (deformedMean M (rpowInvRepFun g p) (fun i ↦ (A i ω) ^ p) ≤ C)} = ∅ := by
       ext ω; simp [Subsingleton.elim _ C]
     rw [hemp, measureReal_empty]; simp [Matrix.trace]
-  have hU : 0 < U := hm.trans hmU; set K₁ : ℝ := kantorovichConst U m p
+  obtain ⟨ω₀, hω₀⟩ := hA_bounds.exists
+  let i₀ : Fin k := ⟨0, NeZero.pos k⟩
+  have hmU : m ≤ U := le_of_smul_one_le_le_smul_one' (hω₀ i₀).1 (hω₀ i₀).2.1 (hω₀ i₀).2.2
+  have hU : 0 < U := hm.trans_le hmU; set K₁ : ℝ := kantorovichConst U m p
   have hK₁ : 0 < K₁ := kantorovichConst_pos hm hmU hp
   let X : Ω → Matrix n n ℂ := fun ω ↦ deformedMean M g (fun i ↦ A i ω)
   let V : Ω → Matrix n n ℂ := fun ω ↦ (K₁ * eigMax (X ω) ^ (p - 1)) • X ω
   have hX_meas := aemeasurable_deformedMean hM hg hg_nc hA_meas
     (by filter_upwards [hA_bounds] with ω hω i using (hω i).1)
   have hV_meas : AEMeasurable V μ :=
-    ((((Real.continuous_rpow_const (sub_nonneg.mpr hp.le)).measurable.comp
+    ((((Real.continuous_rpow_const (sub_nonneg.mpr hp)).measurable.comp
       measurable_eigMax).const_mul K₁).comp_aemeasurable hX_meas).smul hX_meas
   have hM_def := isMultivarKuboAndoMean_deformedMean hM hg hg_nc
   have hV_ae : ∀ᵐ ω ∂μ, (V ω).PosDef ∧ V ω ≤ (K₁ * U ^ (p - 1) * U) • (1 : Matrix n n ℂ) := by
@@ -1316,7 +1331,7 @@ theorem probReal_deformedMean_rpowInv_not_le_le {Ω : Type*} [MeasurableSpace Ω
         (hM_def.idempotent (PosDef.one.smul hU))
     have hc_le : K₁ * eigMax (X ω) ^ (p - 1) ≤ K₁ * U ^ (p - 1) :=
       mul_le_mul_of_nonneg_left (Real.rpow_le_rpow (eigMax_pos hXω).le
-        ((eigMax_le_iff hXω.isHermitian U).mpr hX_le) (sub_nonneg.mpr hp.le)) hK₁.le
+        ((eigMax_le_iff hXω.isHermitian U).mpr hX_le) (sub_nonneg.mpr hp)) hK₁.le
     exact ⟨hXω.smul (mul_pos hK₁ (Real.rpow_pos_of_pos (eigMax_pos hXω) (p - 1))),
       (smul_le_smul_of_posDef hc_le hXω).trans
         ((real_smul_le_smul_mat (mul_pos hK₁ (Real.rpow_pos_of_pos hU (p - 1))).le
@@ -1325,15 +1340,15 @@ theorem probReal_deformedMean_rpowInv_not_le_le {Ω : Type*} [MeasurableSpace Ω
     integrable_rpow_of_ae_posDef_le_smul_one hV_meas (by positivity) (zero_le_one.trans hr) hV_ae
   refine (probReal_not_le_le_re_trace_integral_rpow_mul_rpow_neg hr hC hV_int ?_).1
   filter_upwards [hV_ae, hA_bounds] with ω hVω hω
-  exact ⟨hVω.1, deformedMean_rpowInv_le_kantorovichConst_eigMax_smul hM hg hg_nc hm hmU hp
+  exact ⟨hVω.1, deformedMean_rpowInv_le_kantorovichConst_eigMax_smul hM hg hg_nc hm hp
     (fun i ↦ (hω i).1) (fun i ↦ (hω i).2.1) (fun i ↦ (hω i).2.2)⟩
 
 /-- Repaired lower random-tensor Markov tail bound for `deformedMean M (rpowInvRepFun g p)`
-(`1 < p`, `1 ≤ r`) with threshold power `C ^ (-r)`. -/
+(`1 ≤ p`, `1 ≤ r`) with threshold power `C ^ (-r)`. -/
 theorem probReal_kantorovichConst_inv_deformedMean_not_le_le {Ω : Type*} [MeasurableSpace Ω]
     {μ : Measure Ω} [IsProbabilityMeasure μ] {M : (Fin k → Matrix n n ℂ) → Matrix n n ℂ}
     (hM : IsMultivarKuboAndoMean M) {g : ℝ → ℝ} (hg : IsKuboAndoRepFun g)
-    (hg_nc : IsNonConstantRepFun g) {U m p r : ℝ} (hm : 0 < m) (hmU : m < U) (hp : 1 < p)
+    (hg_nc : IsNonConstantRepFun g) {U m p r : ℝ} (hm : 0 < m) (hp : 1 ≤ p)
     (hr : 1 ≤ r) {A : Fin k → Ω → Matrix n n ℂ} (hA_meas : ∀ i, AEMeasurable (A i) μ)
     (hA_bounds : ∀ᵐ ω ∂μ, ∀ i, (A i ω).PosDef ∧
       m • (1 : Matrix n n ℂ) ≤ A i ω ∧ A i ω ≤ U • (1 : Matrix n n ℂ))
@@ -1349,8 +1364,11 @@ theorem probReal_kantorovichConst_inv_deformedMean_not_le_le {Ω : Type*} [Measu
         deformedMean M g (fun i ↦ A i ω)) ≤ C)} = ∅ := by
       ext ω; simp [Subsingleton.elim _ C]
     rw [hemp, measureReal_empty]; simp [Matrix.trace]
-  have hp_pos : 0 < p := zero_lt_one.trans hp; have hU : 0 < U := hm.trans hmU
-  have hg_inv := isKuboAndoRepFun_rpowInvRepFun hg hp.le
+  obtain ⟨ω₀, hω₀⟩ := hA_bounds.exists
+  let i₀ : Fin k := ⟨0, NeZero.pos k⟩
+  have hmU : m ≤ U := le_of_smul_one_le_le_smul_one' (hω₀ i₀).1 (hω₀ i₀).2.1 (hω₀ i₀).2.2
+  have hp_pos : 0 < p := zero_lt_one.trans_le hp; have hU : 0 < U := hm.trans_le hmU
+  have hg_inv := isKuboAndoRepFun_rpowInvRepFun hg hp
   have hg_inv_nc := isNonConstantRepFun_rpowInvRepFun hg_nc hp_pos.ne'
   have hM_inv := isMultivarKuboAndoMean_deformedMean hM hg_inv hg_inv_nc
   let W : Ω → Matrix n n ℂ := fun ω ↦ deformedMean M (rpowInvRepFun g p) (fun i ↦ (A i ω) ^ p)
@@ -1377,7 +1395,7 @@ theorem probReal_kantorovichConst_inv_deformedMean_not_le_le {Ω : Type*} [Measu
       (zero_le_one.trans hr) hW_ae
   refine (probReal_not_le_le_re_trace_integral_rpow_mul_rpow_neg hr hC hW_int ?_).1
   filter_upwards [hW_ae, hA_bounds] with ω hWω hω
-  exact ⟨hWω.1, kantorovichConst_inv_eigMin_smul_le_deformedMean_rpowInv hM hg hg_nc hm hmU hp
+  exact ⟨hWω.1, kantorovichConst_inv_eigMin_smul_le_deformedMean_rpowInv hM hg hg_nc hm hp
     (fun i ↦ (hω i).1) (fun i ↦ (hω i).2.1) (fun i ↦ (hω i).2.2)⟩
 end Section7RepairedBounds
 

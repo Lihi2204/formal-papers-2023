@@ -23,13 +23,13 @@ import Mathlib.RingTheory.Nilpotent.Lemmas
 /-!
 # Metric Dimension of Prime Ideal Sum Graphs of Reduced Rings
 
-This module formalizes Section 2 of Adlifard, Niknejad, and Nikandish (arXiv:2303.05931):
+This module formalizes Section 2 of Adlifard, Niknejad, and Nikandish (arXiv:2303.05931v1):
 - Connectedness and diameter bound `≤ 4` for `PIS(R)` (except products of two fields);
-- Lemma 2.1 (`\label{dimfinite}`): `PIS(R)` has finite metric dimension iff `R` has finitely
+- Lemma 2.1 (`main.tex:162-174`): `PIS(R)` has finite metric dimension iff `R` has finitely
   many ideals;
 - Structure theorem for reduced rings with finitely many ideals (finite direct product of fields);
 - Exact metric dimension of `PIS(F₁ × ⋯ × Fₙ)` for `n = 3` (Figure 1) and `n ≥ 4` (Claims 1–2);
-- Theorem 2.1 (`\label{dimprod}`): metric dimension of `PIS(R)` for a reduced ring `R` with
+- Theorem 2.1 (`main.tex:178-185`): metric dimension of `PIS(R)` for a reduced ring `R` with
   finite metric dimension in terms of the number of maximal ideals of `R`.
 -/
 
@@ -318,7 +318,7 @@ private def idealEquivOfRingEquiv {R S : Type*} [CommRing R] [CommRing S] (e : R
   left_inv I := by simp [Ideal.map_map]
   right_inv J := by simp [Ideal.map_map]
 
-/-- **Lemma 2.1** (`\label{dimfinite}`): For any commutative unital ring `R`, `PIS(R)` has
+/-- **Lemma 2.1** (`main.tex:162-174`): For any commutative unital ring `R`, `PIS(R)` has
 finite metric dimension if and only if `R` has only finitely many ideals. -/
 theorem lemma_2_1_hasFiniteMetricDim_iff_finite_ideal {R : Type u} [CommRing R] :
     HasFiniteMetricDim (primeIdealSumGraph R) ↔ Finite (Ideal R) := by
@@ -679,7 +679,7 @@ theorem card_nonTrivialIdeal_pi_fields {n : ℕ} (hn : 1 ≤ n) (F : Fin n → T
 
 /-! ### Figure 1 and `n = 3` case -/
 
-/-- **Figure 1** (`\label{figure:f1}`): For `R = F₁ × F₂ × F₃` with metric basis
+/-- **Figure 1** (`main.tex:201-228`): For `R = F₁ × F₂ × F₃` with metric basis
 `W = {m₀, m₁} = {(0) × F₂ × F₃, F₁ × (0) × F₃}`, the four remaining vertices have exact
 distance pairs `(1, 2)`, `(2, 1)`, `(1, 1)`, and `(2, 2)` relative to `W`. -/
 theorem figure_1_edist_pairs (F : Fin 3 → Type*) [∀ i, Field (F i)] :
@@ -988,7 +988,7 @@ theorem theorem_2_1_claim_2 {n : ℕ} (hn : 3 ≤ n) (F : Fin n → Type*) [∀ 
 
 /-! ### Theorem 2.1: Metric dimension for reduced rings -/
 
-/-- **Theorem 2.1(1)** (`\label{dimprod}`): If `R` is a reduced commutative ring such that
+/-- **Theorem 2.1(1)** (`main.tex:178-185`): If `R` is a reduced commutative ring such that
 `PIS(R)` has finite metric dimension and `|Max(R)| = 3`, then `dim_M(PIS(R)) = 2`. -/
 theorem theorem_2_1_part1 {R : Type u} [CommRing R] [IsReduced R]
     (hfin : HasFiniteMetricDim (primeIdealSumGraph R))
@@ -1008,7 +1008,7 @@ theorem theorem_2_1_part1 {R : Type u} [CommRing R] [IsReduced R]
   rw [metricDim_primeIdealSumGraph_congr (e₁.trans e₂)]
   exact metricDim_pi_fields_three (fun i : Fin 3 ↦ R ⧸ (σ.symm i).1)
 
-/-- **Theorem 2.1(2)** (`\label{dimprod}`): If `R` is a reduced commutative ring such that
+/-- **Theorem 2.1(2)** (`main.tex:178-185`): If `R` is a reduced commutative ring such that
 `PIS(R)` has finite metric dimension and `|Max(R)| = n ≥ 4`, then `dim_M(PIS(R)) = n`. -/
 theorem theorem_2_1_part2 {R : Type u} [CommRing R] [IsReduced R]
     (hfin : HasFiniteMetricDim (primeIdealSumGraph R))

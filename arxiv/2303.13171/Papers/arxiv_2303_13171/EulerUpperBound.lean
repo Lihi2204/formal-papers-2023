@@ -18,20 +18,20 @@ import Mathlib.MeasureTheory.Function.L2Space
 /-!
 # Truncated Euler Scheme, Linear Interpolant, and Strong Upper Error Bounds
 
-This module formalizes Section 2 (`\label{continuous_scheme}`, Proposition 2 `\label{prop:findim}`,
-Theorem 1 `\label{upper_bound}`) and Appendix Lemma 3, together with
+This module formalizes Section 2 (Eq. (9), Proposition 2,
+Theorem 1) and Appendix Lemma 2, together with
 the piecewise-linear Euler interpolant and its Brownian bridge residual identity used in Sections
 4.1 and 4.2 of Łukasz Stępień, *Adaptive step-size control for global approximation of SDEs driven
 by countably dimensional Wiener process* (`arXiv:2303.13171`, submitted 2023-03-23) under standard
 Lean axioms:
 
 1. **Time-continuous truncated Euler process (`eulerNode`, `eulerProcess`) and piecewise-linear
-   interpolant (`eulerInterp`, `eulerInterpMap`)**: defines eq. `(5)`
+   interpolant (`eulerInterp`, `eulerInterpMap`)**: defines Eq. (9)
    using the frozen finite-dimensional diffusion increments, proves its global integral-sum formula
    in terms of `gridEulerDiff`, proves that `eulerProcess - eulerInterp =
    gridEulerDiff - gridCondEulerDiff` everywhere on `[0, T]`, and constructs the measurable
    finite-dimensional reconstruction map `eulerInterpMap` of `gridWienerVec`.
-2. **Lemma 3**: proves uniform second-moment boundedness
+2. **Lemma 2**: proves uniform second-moment boundedness
    `sup_{0 ≤ t ≤ T} E[|eulerProcess ... t|^2] ≤ K` independent of truncation dimension `M` and
    partition `π` (`lemma_scheme_bound`).
 3. **Proposition 2 and Theorem 1**: proves the
@@ -49,17 +49,17 @@ Lean axioms:
   piecewise-linear interpolant, and exact Brownian bridge projection identity.
 * `Papers.arxiv_2303_13171.lemma_scheme_bound`, `Papers.arxiv_2303_13171.prop_findim`,
   `Papers.arxiv_2303_13171.upper_bound`,
-  `Papers.arxiv_2303_13171.l2ProcessNorm_sol_sub_eulerProcess_le`: Lemma 3, Proposition 2,
+  `Papers.arxiv_2303_13171.l2ProcessNorm_sol_sub_eulerProcess_le`: Lemma 2, Proposition 2,
   Theorem 1, and global $L^2(\Omega \times [0, T])$ upper bound.
 
 ## Source correspondence
 
 * `main.tex` (`arXiv:2303.13171`, submitted 2023-03-23):
-  * `\label{continuous_scheme}`: `eulerNode`, `eulerProcess`, `eulerProcess_zero`,
+  * Eq. (9): `eulerNode`, `eulerProcess`, `eulerProcess_zero`,
     `eulerProcess_grid`, `eulerProcess_eq_on_subinterval`.
-  * `\label{lemma_scheme_bound}`: `lemma_scheme_bound`.
-  * `\label{prop:findim}`, `\label{Euler_error_upper_bound}`: `prop_findim`.
-  * `\label{upper_bound}`: `upper_bound`, `l2ProcessNorm_sol_sub_eulerProcess_le`.
+  * Lemma 2: `lemma_scheme_bound`.
+  * Proposition 2 (Eq. (10)): `prop_findim`.
+  * Theorem 1: `upper_bound`, `l2ProcessNorm_sol_sub_eulerProcess_le`.
 
 ## Formalization Notes
 
@@ -550,9 +550,9 @@ theorem l2ProcessNormSq_eulerProcess_sub_eulerInterp {Ω : Type*} {mΩ : Measura
 
 end ContinuousEuler
 
-/-! ### Section 2: Lemma 3 -/
+/-! ### Appendix: Lemma 2 -/
 
-section Lemma3
+section Lemma2
 
 private lemma sq_add_le_two_sq_add_two_sq'' (a b : ℝ) :
     (a + b) ^ 2 ≤ 2 * a ^ 2 + 2 * b ^ 2 := by
@@ -644,7 +644,7 @@ private lemma abs_eulerNode_sub_gridEulerDiff_le {Ω : Type*} {mΩ : MeasurableS
     _ ≤ (|x₀| + 1 + S_B) * Real.exp (C₁ * T) :=
         mul_le_mul_of_nonneg_left hexp_T (by positivity)
 
-/-- Lemma 3: uniform $L^2(\Omega)$ second-moment bound on `[0, T]`
+/-- Lemma 2: uniform $L^2(\Omega)$ second-moment bound on `[0, T]`
 for `eulerProcess`, independent of the truncation level `M` and partition `π`. -/
 theorem lemma_scheme_bound {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {ℱ : Filtration ℝ≥0 mΩ} {W : ℕ → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
@@ -742,7 +742,7 @@ theorem lemma_scheme_bound {Ω : Type*} {mΩ : MeasurableSpace Ω}
     _ ≤ 2 * A₀ ^ 2 + 2 * B₀ ^ 2 * (4 * (C₂ * (1 + T)) ^ 2 * T) := by gcongr
     _ ≤ K := le_max_right _ _
 
-end Lemma3
+end Lemma2
 
 /-! ### Section 3: Proposition 2, Theorem 1, and
 product-$L^2$ bounds -/

@@ -12,6 +12,7 @@ module
 
 public import Mathlib.Analysis.Calculus.FDeriv.Basic
 public import Mathlib.Analysis.Normed.Lp.PiLp
+public import Mathlib.Probability.Distributions.Gaussian.Real
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Slope
@@ -19,6 +20,10 @@ import Mathlib.Analysis.Calculus.FDeriv.Add
 import Mathlib.Analysis.Calculus.FDeriv.Comp
 import Mathlib.Analysis.Calculus.FDeriv.Linear
 import Mathlib.Analysis.Calculus.FDeriv.Pow
+import Mathlib.MeasureTheory.Constructions.Pi
+import Mathlib.MeasureTheory.Integral.DominatedConvergence
+import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
+import Mathlib.MeasureTheory.Measure.Prod
 import Mathlib.Topology.Algebra.Order.Field
 
 /-!
@@ -47,24 +52,36 @@ Benjamin L. Badger, *Adversarial Examples from Dimensional Invariance* (`arXiv:2
   with non-vanishing directional derivative along $\xi$.
 * `tendsto_expansionRatio_atTop_of_jump`: divergence $r_\eta \to \infty$ as $\eta \to 0^+$ under a
   jump discontinuity in the adversarial direction and bounded expansion in the random direction.
+* `gaussianPerturbLaw`, `ae_tendsto_expansionRatio_nhdsGT_of_hasFDerivAt`,
+  `ae_tendsto_expansionRatio_nhdsGT_of_gaussian`, `ae_tendsto_expansionRatio_atTop_of_jump`,
+  `tendsto_integral_randomExpansion_nhdsGT_of_lipschitz`: probabilistic Gaussian random-vector
+  (`x' = x + η * N(μ, v)`) almost-sure convergence, almost-sure jump divergence, and expected
+  random expansion convergence as `η → 0⁺`.
 * `diagLinearModel`, `gateStepModel`: concrete smooth linear and discontinuous threshold-gate
   witnesses on `Fin 2 → ℝ`.
 
 ## Source correspondence
 
-* Section 4, : `fgsmPerturb`, `inputGrad`, `fgsmPerturbLoss`.
-* Section 4, : `adversarialExpansion`.
-* Section 4, : `randomPerturb`, `randomExpansion`.
-* Section 4, : `expansionRatio`, `expansionRatio_eq_div`.
+* Section 4, Equation (3) (`template.tex:162–165`): `fgsmPerturb`, `inputGrad`, `fgsmPerturbLoss`.
+* Section 4, Equation (4) (`template.tex:169–172`): `adversarialExpansion`.
+* Section 4, Equation (5) (`template.tex:174–179`): `randomPerturb`, `gaussianPerturbLaw`,
+  `randomExpansion`.
+* Section 4, Equation (6) (`template.tex:183–186`): `expansionRatio`, `expansionRatio_eq_div`.
 * Section 4, line 188: `tendsto_expansionRatio_nhdsGT_of_hasFDerivAt`,
-  `tendsto_expansionRatio_atTop_of_jump`.
+  `ae_tendsto_expansionRatio_nhdsGT_of_gaussian`, `tendsto_expansionRatio_atTop_of_jump`,
+  `ae_tendsto_expansionRatio_atTop_of_jump`,
+  `tendsto_integral_randomExpansion_nhdsGT_of_lipschitz`.
 
 ## Formalization Notes
 
-None.
+Equation (5) (`template.tex:174–179`) specifies a random perturbation
+`x' = x + η * N(x, μ, σ)`. The deterministic directional results (`randomPerturb` for fixed
+`ξ ≠ 0`) capture pathwise behavior for a fixed direction, while `gaussianPerturbLaw` and the
+`ae_tendsto_*` / `tendsto_integral_*` theorems formalize the probabilistic Gaussian model
+directly.
 -/
 
-@[expose] public section
+public section
 
 open scoped Topology
 open Filter Set
@@ -74,7 +91,7 @@ namespace Papers.arxiv_2304_06575
 /-! ### Binary sign functions and FGSM perturbations -/
 
 /-- A function `g : ℝ → ℝ` is a binary sign map if every value belongs to `{-1, 1}`. -/
-def IsBinarySign (g : ℝ → ℝ) : Prop :=
+@[expose] def IsBinarySign (g : ℝ → ℝ) : Prop :=
   ∀ t, g t = 1 ∨ g t = -1
 
 /-- Definitional unfolding of `IsBinarySign`. -/
@@ -99,7 +116,7 @@ theorem IsBinarySign.ne_zero {g : ℝ → ℝ} (hg : IsBinarySign g) (t : ℝ) :
   rcases hg t with h | h <;> simp [h]
 
 /-- Concrete binary sign function sending nonnegative reals to `1` and negative reals to `-1`. -/
-noncomputable def binarySign (t : ℝ) : ℝ :=
+@[expose] noncomputable def binarySign (t : ℝ) : ℝ :=
   if 0 ≤ t then 1 else -1
 
 /-- Definitional unfolding of `binarySign`. -/
@@ -132,7 +149,7 @@ theorem binarySign_mul_self (t : ℝ) : binarySign t * t = |t| := by
 
 /-- Fast gradient sign method (FGSM) perturbation of `x` with step size `η`, sign map `g`,
 and input gradient vector `grad`. -/
-def fgsmPerturb {n : ℕ} (x : Fin n → ℝ) (η : ℝ) (g : ℝ → ℝ) (grad : Fin n → ℝ) :
+@[expose] def fgsmPerturb {n : ℕ} (x : Fin n → ℝ) (η : ℝ) (g : ℝ → ℝ) (grad : Fin n → ℝ) :
     Fin n → ℝ :=
   fun i ↦ x i + η * g (grad i)
 
@@ -155,7 +172,7 @@ theorem fgsmPerturb_zero {n : ℕ} (x : Fin n → ℝ) (g : ℝ → ℝ) (grad :
   simp
 
 /-- Canonical Fréchet input gradient of the composed loss `z ↦ L (O z θ) y` at `x`. -/
-noncomputable def inputGrad {n m : ℕ} {Θ : Type*}
+@[expose] noncomputable def inputGrad {n m : ℕ} {Θ : Type*}
     (O : (Fin n → ℝ) → Θ → (Fin m → ℝ)) (L : (Fin m → ℝ) → (Fin m → ℝ) → ℝ)
     (x : Fin n → ℝ) (θ : Θ) (y : Fin m → ℝ) : Fin n → ℝ :=
   fun i ↦ fderiv ℝ (fun z ↦ L (O z θ) y) x (Pi.single i 1)
@@ -185,7 +202,7 @@ theorem inputGrad_eq_of_hasFDerivAt {n m : ℕ} {Θ : Type*}
   rw [inputGrad_apply, hD.fderiv]
 
 /-- FGSM perturbation formed from the canonical Fréchet input gradient of `L (O · θ) y`. -/
-noncomputable def fgsmPerturbLoss {n m : ℕ} {Θ : Type*}
+@[expose] noncomputable def fgsmPerturbLoss {n m : ℕ} {Θ : Type*}
     (O : (Fin n → ℝ) → Θ → (Fin m → ℝ)) (L : (Fin m → ℝ) → (Fin m → ℝ) → ℝ)
     (x : Fin n → ℝ) (θ : Θ) (y : Fin m → ℝ) (η : ℝ) (g : ℝ → ℝ) : Fin n → ℝ :=
   fgsmPerturb x η g (inputGrad O L x θ y)
@@ -299,7 +316,7 @@ theorem fgsmPerturb_ne_self_iff {n : ℕ} (x : Fin n → ℝ) (η : ℝ) {g : �
 /-! ### Random perturbations, neighborhood expansions, and expansion ratio -/
 
 /-- Random-direction perturbation `x' = x + η * ξ` of `x` with scale `η` and direction `ξ`. -/
-def randomPerturb {n : ℕ} (x : Fin n → ℝ) (η : ℝ) (ξ : Fin n → ℝ) : Fin n → ℝ :=
+@[expose] def randomPerturb {n : ℕ} (x : Fin n → ℝ) (η : ℝ) (ξ : Fin n → ℝ) : Fin n → ℝ :=
   fun i ↦ x i + η * ξ i
 
 /-- Definitional unfolding of `randomPerturb`. -/
@@ -356,7 +373,7 @@ theorem randomPerturb_ne_self_iff {n : ℕ} (x : Fin n → ℝ) (η : ℝ) (ξ :
   exact hiff.trans (l1Norm_sub_randomPerturb_pos_iff x η ξ)
 
 /-- Adversarial neighborhood `L¹` expansion rate `e_a` of `O (·) θ` from `x` to `x_a`. -/
-noncomputable def adversarialExpansion {n m : ℕ} {Θ : Type*}
+@[expose] noncomputable def adversarialExpansion {n m : ℕ} {Θ : Type*}
     (O : (Fin n → ℝ) → Θ → (Fin m → ℝ)) (x x_a : Fin n → ℝ) (θ : Θ) : ℝ :=
   ‖WithLp.toLp 1 (O x θ - O x_a θ)‖ / ‖WithLp.toLp 1 (x - x_a)‖
 
@@ -389,7 +406,7 @@ theorem adversarialExpansion_fgsm_eq {n m : ℕ} {Θ : Type*}
   rw [adversarialExpansion_def, l1Norm_sub_fgsmPerturb x η hg grad]
 
 /-- Random-direction neighborhood `L¹` expansion rate `e_n` of `O (·) θ` from `x` to `x'`. -/
-noncomputable def randomExpansion {n m : ℕ} {Θ : Type*}
+@[expose] noncomputable def randomExpansion {n m : ℕ} {Θ : Type*}
     (O : (Fin n → ℝ) → Θ → (Fin m → ℝ)) (x x' : Fin n → ℝ) (θ : Θ) : ℝ :=
   ‖WithLp.toLp 1 (O x θ - O x' θ)‖ / ‖WithLp.toLp 1 (x - x')‖
 
@@ -423,7 +440,7 @@ theorem randomExpansion_randomPerturb_eq {n m : ℕ} {Θ : Type*}
 
 /-- Neighborhood expansion ratio `r` comparing adversarial displacement `x_a` against random
 displacement `x'`. -/
-noncomputable def expansionRatio {n m : ℕ} {Θ : Type*}
+@[expose] noncomputable def expansionRatio {n m : ℕ} {Θ : Type*}
     (O : (Fin n → ℝ) → Θ → (Fin m → ℝ)) (x x_a x' : Fin n → ℝ) (θ : Θ) : ℝ :=
   (‖WithLp.toLp 1 (O x θ - O x_a θ)‖ * ‖WithLp.toLp 1 (x - x')‖) /
     (‖WithLp.toLp 1 (O x θ - O x' θ)‖ * ‖WithLp.toLp 1 (x - x_a)‖)
@@ -826,7 +843,7 @@ theorem tendsto_expansionRatio_atTop_of_exists_jump {n m : ℕ} {Θ : Type*}
 /-! ### Concrete witnesses on `Fin 2 → ℝ` -/
 
 /-- Diagonal linear model on `Fin 2 → ℝ` parameterized by `θ : Fin 2 → ℝ`. -/
-def diagLinearModel (x : Fin 2 → ℝ) (θ : Fin 2 → ℝ) : Fin 2 → ℝ :=
+@[expose] def diagLinearModel (x : Fin 2 → ℝ) (θ : Fin 2 → ℝ) : Fin 2 → ℝ :=
   fun i ↦ θ i * x i
 
 /-- Definitional unfolding of `diagLinearModel`. -/
@@ -841,7 +858,7 @@ theorem diagLinearModel_apply (x θ : Fin 2 → ℝ) (i : Fin 2) :
   rfl
 
 /-- Squared `L²` loss on `Fin 2 → ℝ`. -/
-def sqLoss (u y : Fin 2 → ℝ) : ℝ :=
+@[expose] def sqLoss (u y : Fin 2 → ℝ) : ℝ :=
   ∑ i : Fin 2, (u i - y i) ^ 2
 
 /-- Definitional unfolding of `sqLoss`. -/
@@ -850,7 +867,7 @@ theorem sqLoss_def (u y : Fin 2 → ℝ) :
   rfl
 
 /-- Fréchet derivative of `diagLinearModel (·) θ` in the `L¹` norm. -/
-noncomputable def diagLinearMapL1 (θ : Fin 2 → ℝ) :
+@[expose] noncomputable def diagLinearMapL1 (θ : Fin 2 → ℝ) :
     PiLp 1 (fun _ : Fin 2 ↦ ℝ) →L[ℝ] PiLp 1 (fun _ : Fin 2 ↦ ℝ) :=
   (PiLp.continuousLinearEquiv 1 ℝ (fun _ : Fin 2 ↦ ℝ)).symm.toContinuousLinearMap.comp
     ((ContinuousLinearMap.pi fun i : Fin 2 ↦
@@ -1005,7 +1022,7 @@ theorem diagLinearModel_not_tendsto_atTop (x θ grad ξ : Fin 2 → ℝ) (hξ : 
 
 /-- Discontinuous threshold-gate (dropout-style) model on `Fin 2 → ℝ` scaling inputs by `θ` in
 the half-space `0 < z 0`. -/
-noncomputable def gateStepModel (z : Fin 2 → ℝ) (θ : ℝ) : Fin 2 → ℝ :=
+@[expose] noncomputable def gateStepModel (z : Fin 2 → ℝ) (θ : ℝ) : Fin 2 → ℝ :=
   if 0 < z 0 then fun i ↦ θ * z i else z
 
 /-- Definitional unfolding of `gateStepModel`. -/
@@ -1086,5 +1103,356 @@ theorem gateStepModel_expansionRatio_tendsto_atTop :
     exact (gateStepModel_jump_conds hη).2.1
   · intro η hη
     exact (gateStepModel_jump_conds hη).2.2
+
+/-! ### Probabilistic Gaussian Random Perturbations (`x' = x + η * N(μ, v)`) -/
+
+section GaussianRandomPerturbations
+
+open MeasureTheory ProbabilityTheory
+
+/-- Independent coordinatewise Gaussian distribution `∏ i, 𝓝(μ i, v i)` on `Fin n → ℝ`
+modeling the random perturbation direction in `x' = x + η * N(x, μ, σ)`
+(`template.tex:174`, Section 4). -/
+@[expose] noncomputable def gaussianPerturbLaw {n : ℕ} (μ : Fin n → ℝ) (v : Fin n → NNReal) :
+    Measure (Fin n → ℝ) :=
+  Measure.pi fun i ↦ gaussianReal (μ i) (v i)
+
+/-- Definitional unfolding of `gaussianPerturbLaw`. -/
+theorem gaussianPerturbLaw_def {n : ℕ} (μ : Fin n → ℝ) (v : Fin n → NNReal) :
+    gaussianPerturbLaw μ v = Measure.pi fun i ↦ gaussianReal (μ i) (v i) :=
+  rfl
+
+/-- `gaussianPerturbLaw μ v` is a probability measure. -/
+theorem isProbabilityMeasure_gaussianPerturbLaw {n : ℕ} (μ : Fin n → ℝ) (v : Fin n → NNReal) :
+    IsProbabilityMeasure (gaussianPerturbLaw μ v) := by
+  dsimp [gaussianPerturbLaw]
+  infer_instance
+
+private lemma pi_absolutelyContinuous_volume :
+    ∀ {n : ℕ} (μ : Fin n → Measure ℝ), (∀ i, IsProbabilityMeasure (μ i)) →
+      (∀ i, μ i ≪ volume) →
+      Measure.pi μ ≪ (volume : Measure (Fin n → ℝ))
+  | 0, μ, _, _ => by
+    refine Measure.AbsolutelyContinuous.mk fun s _ hs ↦ ?_
+    by_cases h0 : (0 : Fin 0 → ℝ) ∈ s
+    · have huniv : s = Set.univ :=
+        Set.eq_univ_iff_forall.mpr fun x ↦ by rwa [Subsingleton.elim x 0]
+      rw [huniv] at hs
+      have hv : (volume : Measure (Fin 0 → ℝ)) Set.univ ≠ 0 := by
+        rw [volume_pi, Measure.pi_univ]
+        simp
+      exact absurd hs hv
+    · have hempty : s = ∅ :=
+        Set.eq_empty_iff_forall_notMem.mpr fun x hx ↦ h0 (by rwa [Subsingleton.elim 0 x])
+      simp [hempty]
+  | k + 1, μ, hprob, hμ => by
+    let e := MeasurableEquiv.piFinSuccAbove (fun _ : Fin (k + 1) ↦ ℝ) 0
+    have hm₁ := measurePreserving_piFinSuccAbove μ 0
+    have hm₂ := volume_preserving_piFinSuccAbove (fun _ : Fin (k + 1) ↦ ℝ) 0
+    have hprod :
+        ((μ 0).prod (Measure.pi fun j : Fin k ↦ μ (Fin.succAbove 0 j))) ≪
+          (volume : Measure (ℝ × (Fin k → ℝ))) := by
+      rw [Measure.volume_eq_prod]
+      exact Measure.AbsolutelyContinuous.prod (hμ 0)
+        (pi_absolutelyContinuous_volume (fun j ↦ μ (Fin.succAbove 0 j))
+          (fun j ↦ hprob (Fin.succAbove 0 j)) (fun j ↦ hμ (Fin.succAbove 0 j)))
+    refine Measure.AbsolutelyContinuous.mk fun s hs hvol ↦ ?_
+    have hes : MeasurableSet (e '' s) := e.measurableSet_image.mpr hs
+    have hvol_e : (volume : Measure (ℝ × (Fin k → ℝ))) (e '' s) = 0 := by
+      rw [← hm₂.map_eq, Measure.map_apply e.measurable hes, e.preimage_image]
+      exact hvol
+    have hpi_e :
+        ((μ 0).prod (Measure.pi fun j : Fin k ↦ μ (Fin.succAbove 0 j))) (e '' s) = 0 :=
+      hprod hvol_e
+    rw [← hm₁.map_eq, Measure.map_apply e.measurable hes, e.preimage_image] at hpi_e
+    exact hpi_e
+
+/-- Whenever all coordinate variances are nonzero, `gaussianPerturbLaw μ v` is absolutely
+continuous with respect to Lebesgue measure on `Fin n → ℝ`. -/
+theorem gaussianPerturbLaw_absolutelyContinuous_volume {n : ℕ} (μ : Fin n → ℝ)
+    {v : Fin n → NNReal} (hv : ∀ i, v i ≠ 0) :
+    gaussianPerturbLaw μ v ≪ volume :=
+  pi_absolutelyContinuous_volume _ (fun _ ↦ inferInstance)
+    (fun i ↦ gaussianReal_absolutelyContinuous (μ i) (hv i))
+
+/-- Under a non-degenerate Gaussian law (`∀ i, v i ≠ 0`) in positive dimension `0 < n`,
+the perturbation direction `ξ` is almost surely nonzero. -/
+theorem ae_ne_zero_of_gaussianPerturbLaw {n : ℕ} (hn : 0 < n) (μ : Fin n → ℝ)
+    {v : Fin n → NNReal} (hv : ∀ i, v i ≠ 0) :
+    ∀ᵐ ξ ∂gaussianPerturbLaw μ v, ξ ≠ 0 := by
+  have : Nonempty (Fin n) := ⟨⟨0, hn⟩⟩
+  have hvol : (volume : Measure (Fin n → ℝ)) {(0 : Fin n → ℝ)} = 0 := by simp
+  have hgauss : gaussianPerturbLaw μ v {(0 : Fin n → ℝ)} = 0 :=
+    gaussianPerturbLaw_absolutelyContinuous_volume μ hv hvol
+  rw [ae_iff]
+  simpa [not_not] using hgauss
+
+/-- Under a non-degenerate Gaussian law (`∀ i, v i ≠ 0`), any nonzero continuous linear map
+`D : PiLp 1 (Fin n → ℝ) →L[ℝ] PiLp 1 (Fin m → ℝ)` is almost surely nonzero at `WithLp.toLp 1 ξ`. -/
+theorem ae_map_ne_zero_of_gaussianPerturbLaw {n m : ℕ} (μ : Fin n → ℝ)
+    {v : Fin n → NNReal} (hv : ∀ i, v i ≠ 0)
+    {D : PiLp 1 (fun _ : Fin n ↦ ℝ) →L[ℝ] PiLp 1 (fun _ : Fin m ↦ ℝ)} (hD : D ≠ 0) :
+    ∀ᵐ ξ ∂gaussianPerturbLaw μ v, D (WithLp.toLp 1 ξ) ≠ 0 := by
+  let L : (Fin n → ℝ) →ₗ[ℝ] PiLp 1 (fun _ : Fin m ↦ ℝ) :=
+    D.toLinearMap.comp
+      (PiLp.continuousLinearEquiv 1 ℝ (fun _ : Fin n ↦ ℝ)).symm.toContinuousLinearMap.toLinearMap
+  have hker : LinearMap.ker L ≠ ⊤ := by
+    intro htop
+    apply hD
+    refine ContinuousLinearMap.ext fun z ↦ ?_
+    have hz : WithLp.ofLp z ∈ LinearMap.ker L := htop ▸ Submodule.mem_top
+    simpa [L] using hz
+  have hvol : (volume : Measure (Fin n → ℝ)) (LinearMap.ker L : Set (Fin n → ℝ)) = 0 :=
+    Measure.addHaar_submodule volume (LinearMap.ker L) hker
+  have hgauss : gaussianPerturbLaw μ v (LinearMap.ker L : Set (Fin n → ℝ)) = 0 :=
+    gaussianPerturbLaw_absolutelyContinuous_volume μ hv hvol
+  have hset :
+      {a : Fin n → ℝ | ¬ D (WithLp.toLp 1 a) ≠ 0} = (LinearMap.ker L : Set (Fin n → ℝ)) := by
+    ext a
+    simp [L]
+  rw [ae_iff, hset]
+  exact hgauss
+
+/-- **Almost-sure finite convergence for random perturbation vectors**: if `ξ : Ω → Fin n → ℝ`
+is almost surely nonzero and has almost surely non-vanishing directional derivative along `D`,
+then for `P`-almost every `ω`, the expansion ratio `r_η(ω)` converges to a finite constant and
+does not diverge to `∞` as `η → 0⁺`. -/
+theorem ae_tendsto_expansionRatio_nhdsGT_of_hasFDerivAt {n m : ℕ} {Θ Ω : Type*}
+    [MeasurableSpace Ω] (P : Measure Ω)
+    (O : (Fin n → ℝ) → Θ → (Fin m → ℝ)) (x : Fin n → ℝ) (θ : Θ)
+    {g : ℝ → ℝ} (hg : IsBinarySign g) (grad : Fin n → ℝ) (ξ : Ω → Fin n → ℝ) (hn : 0 < n)
+    {D : PiLp 1 (fun _ : Fin n ↦ ℝ) →L[ℝ] PiLp 1 (fun _ : Fin m ↦ ℝ)}
+    (hD : HasFDerivAt
+      (fun z : PiLp 1 (fun _ : Fin n ↦ ℝ) ↦ WithLp.toLp 1 (O (WithLp.ofLp z) θ))
+      D (WithLp.toLp 1 x))
+    (hξ_ne : ∀ᵐ ω ∂P, ξ ω ≠ 0)
+    (hDξ : ∀ᵐ ω ∂P, D (WithLp.toLp 1 (ξ ω)) ≠ 0) :
+    ∀ᵐ ω ∂P,
+      Tendsto
+        (fun η : ℝ ↦ expansionRatio O x (fgsmPerturb x η g grad) (randomPerturb x η (ξ ω)) θ)
+        (nhdsWithin 0 (Set.Ioi 0))
+        (𝓝 ((‖D (WithLp.toLp 1 (g ∘ grad))‖ / (n : ℝ)) /
+          (‖D (WithLp.toLp 1 (ξ ω))‖ / ‖WithLp.toLp 1 (ξ ω)‖))) ∧
+      ¬ Tendsto
+        (fun η : ℝ ↦ expansionRatio O x (fgsmPerturb x η g grad) (randomPerturb x η (ξ ω)) θ)
+        (nhdsWithin 0 (Set.Ioi 0)) atTop := by
+  filter_upwards [hξ_ne, hDξ] with ω hω₁ hω₂
+  exact ⟨tendsto_expansionRatio_nhdsGT_of_hasFDerivAt O x θ hg grad (ξ ω) hn hω₁ hD hω₂,
+    not_tendsto_atTop_expansionRatio_of_hasFDerivAt O x θ hg grad (ξ ω) hn hω₁ hD hω₂⟩
+
+/-- **Almost-sure finite convergence under Gaussian perturbations (`template.tex:174–188`)**:
+if `ξ` has non-degenerate independent Gaussian law `gaussianPerturbLaw μ v` (`∀ i, v i ≠ 0`) and
+`O (·) θ` is Fréchet differentiable at `x` with nonzero derivative `D ≠ 0`, then `P`-almost surely
+`r_η` converges to a finite limit as `η → 0⁺` and does not diverge to `∞`. -/
+theorem ae_tendsto_expansionRatio_nhdsGT_of_gaussian {n m : ℕ} {Θ Ω : Type*}
+    [MeasurableSpace Ω] (P : Measure Ω)
+    (O : (Fin n → ℝ) → Θ → (Fin m → ℝ)) (x : Fin n → ℝ) (θ : Θ)
+    {g : ℝ → ℝ} (hg : IsBinarySign g) (grad : Fin n → ℝ) (ξ : Ω → Fin n → ℝ)
+    {μ : Fin n → ℝ} {v : Fin n → NNReal} (hv : ∀ i, v i ≠ 0)
+    (hξ_law : HasLaw ξ (gaussianPerturbLaw μ v) P) (hn : 0 < n)
+    {D : PiLp 1 (fun _ : Fin n ↦ ℝ) →L[ℝ] PiLp 1 (fun _ : Fin m ↦ ℝ)}
+    (hD : HasFDerivAt
+      (fun z : PiLp 1 (fun _ : Fin n ↦ ℝ) ↦ WithLp.toLp 1 (O (WithLp.ofLp z) θ))
+      D (WithLp.toLp 1 x))
+    (hD_ne : D ≠ 0) :
+    ∀ᵐ ω ∂P,
+      Tendsto
+        (fun η : ℝ ↦ expansionRatio O x (fgsmPerturb x η g grad) (randomPerturb x η (ξ ω)) θ)
+        (nhdsWithin 0 (Set.Ioi 0))
+        (𝓝 ((‖D (WithLp.toLp 1 (g ∘ grad))‖ / (n : ℝ)) /
+          (‖D (WithLp.toLp 1 (ξ ω))‖ / ‖WithLp.toLp 1 (ξ ω)‖))) ∧
+      ¬ Tendsto
+        (fun η : ℝ ↦ expansionRatio O x (fgsmPerturb x η g grad) (randomPerturb x η (ξ ω)) θ)
+        (nhdsWithin 0 (Set.Ioi 0)) atTop := by
+  have hξ_ne : ∀ᵐ ω ∂P, ξ ω ≠ 0 := by
+    have h0 : gaussianPerturbLaw μ v {(0 : Fin n → ℝ)} = 0 := by
+      simpa [ae_iff] using ae_ne_zero_of_gaussianPerturbLaw hn μ hv
+    have hm : MeasurableSet {(0 : Fin n → ℝ)} := measurableSet_singleton 0
+    have hmap : P (ξ ⁻¹' {(0 : Fin n → ℝ)}) = 0 := by
+      rw [← Measure.map_apply_of_aemeasurable hξ_law.aemeasurable hm, hξ_law.map_eq]
+      exact h0
+    rw [ae_iff]
+    simpa [Set.preimage] using hmap
+  have hDξ : ∀ᵐ ω ∂P, D (WithLp.toLp 1 (ξ ω)) ≠ 0 := by
+    have h0 : gaussianPerturbLaw μ v {y : Fin n → ℝ | D (WithLp.toLp 1 y) = 0} = 0 := by
+      simpa [ae_iff] using ae_map_ne_zero_of_gaussianPerturbLaw μ hv hD_ne
+    have hcont : Continuous (fun y : Fin n → ℝ ↦ D (WithLp.toLp 1 y)) :=
+      D.continuous.comp (PiLp.continuousLinearEquiv 1 ℝ (fun _ : Fin n ↦ ℝ)).symm.continuous
+    have hm : MeasurableSet {y : Fin n → ℝ | D (WithLp.toLp 1 y) = 0} :=
+      (isClosed_singleton.preimage hcont).measurableSet
+    have hmap : P (ξ ⁻¹' {y : Fin n → ℝ | D (WithLp.toLp 1 y) = 0}) = 0 := by
+      rw [← Measure.map_apply_of_aemeasurable hξ_law.aemeasurable hm, hξ_law.map_eq]
+      exact h0
+    rw [ae_iff]
+    simpa [Set.preimage] using hmap
+  exact ae_tendsto_expansionRatio_nhdsGT_of_hasFDerivAt P O x θ hg grad ξ hn hD hξ_ne hDξ
+
+/-- **Almost-sure jump divergence for random perturbation vectors**: if `P`-almost surely there
+exists a jump lower bound in the FGSM direction together with positivity and a local Lipschitz bound
+along `ξ ω`, then `P`-almost surely `r_η(ω) → ∞` as `η → 0⁺`. -/
+theorem ae_tendsto_expansionRatio_atTop_of_jump {n m : ℕ} {Θ Ω : Type*}
+    [MeasurableSpace Ω] (P : Measure Ω)
+    (O : (Fin n → ℝ) → Θ → (Fin m → ℝ)) (x : Fin n → ℝ) (θ : Θ)
+    {g : ℝ → ℝ} (hg : IsBinarySign g) (grad : Fin n → ℝ) (ξ : Ω → Fin n → ℝ) (hn : 0 < n)
+    (hjump : ∀ᵐ ω ∂P, ∃ c > 0, ∃ K > 0, ∃ η₀ > 0, ∀ η ∈ Set.Ioo 0 η₀,
+      c ≤ ‖WithLp.toLp 1 (O x θ - O (fgsmPerturb x η g grad) θ)‖ ∧
+      0 < ‖WithLp.toLp 1 (O x θ - O (randomPerturb x η (ξ ω)) θ)‖ ∧
+      ‖WithLp.toLp 1 (O x θ - O (randomPerturb x η (ξ ω)) θ)‖ ≤
+        K * ‖WithLp.toLp 1 (x - randomPerturb x η (ξ ω))‖) :
+    ∀ᵐ ω ∂P,
+      Tendsto
+        (fun η : ℝ ↦ expansionRatio O x (fgsmPerturb x η g grad) (randomPerturb x η (ξ ω)) θ)
+        (nhdsWithin 0 (Set.Ioi 0)) atTop := by
+  filter_upwards [hjump] with ω hω
+  exact tendsto_expansionRatio_atTop_of_exists_jump O x θ hg grad (ξ ω) hn hω
+
+/-- **Expected random expansion convergence (`template.tex:174–188`)**: if `O (·) θ` is
+continuous, Fréchet differentiable at `x` with derivative `D`, globally `K`-Lipschitz in `L¹` at
+`x`, and `ξ` is an almost-surely nonzero `AEMeasurable` random vector on a probability space
+`(Ω, P)`, then the expected random expansion `𝔼[e_n(η, ξ)]` converges as `η → 0⁺` to
+`𝔼[‖D ξ‖₁ / ‖ξ‖₁]`. -/
+theorem tendsto_integral_randomExpansion_nhdsGT_of_lipschitz {n m : ℕ} {Θ Ω : Type*}
+    [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
+    (O : (Fin n → ℝ) → Θ → (Fin m → ℝ)) (x : Fin n → ℝ) (θ : Θ)
+    (ξ : Ω → Fin n → ℝ) (hξ_meas : AEMeasurable ξ P) (hξ_ne : ∀ᵐ ω ∂P, ξ ω ≠ 0)
+    (hO_cont : Continuous (fun z ↦ O z θ))
+    {D : PiLp 1 (fun _ : Fin n ↦ ℝ) →L[ℝ] PiLp 1 (fun _ : Fin m ↦ ℝ)}
+    (hD : HasFDerivAt
+      (fun z : PiLp 1 (fun _ : Fin n ↦ ℝ) ↦ WithLp.toLp 1 (O (WithLp.ofLp z) θ))
+      D (WithLp.toLp 1 x))
+    {K : ℝ} (hK : 0 ≤ K)
+    (hlip : ∀ z : Fin n → ℝ,
+      ‖WithLp.toLp 1 (O x θ - O z θ)‖ ≤ K * ‖WithLp.toLp 1 (x - z)‖) :
+    Tendsto (fun η : ℝ ↦ ∫ ω, randomExpansion O x (randomPerturb x η (ξ ω)) θ ∂P)
+      (nhdsWithin 0 (Set.Ioi 0))
+      (𝓝 (∫ ω, ‖D (WithLp.toLp 1 (ξ ω))‖ / ‖WithLp.toLp 1 (ξ ω)‖ ∂P)) := by
+  have h_meas : ∀ᶠ η in nhdsWithin (0 : ℝ) (Set.Ioi 0), AEStronglyMeasurable
+      (fun ω ↦ randomExpansion O x (randomPerturb x η (ξ ω)) θ) P := by
+    refine Filter.Eventually.of_forall fun η ↦ ?_
+    have hm1 : Measurable (fun y : Fin n → ℝ ↦
+        ‖WithLp.toLp 1 (O x θ - O (randomPerturb x η y) θ)‖) :=
+      (continuous_norm.comp
+        ((PiLp.continuousLinearEquiv 1 ℝ (fun _ : Fin m ↦ ℝ)).symm.continuous.comp
+          (continuous_const.sub (hO_cont.comp (continuous_pi fun i ↦
+            continuous_const.add (continuous_const.mul (continuous_apply i))))))).measurable
+    have hm2 : Measurable (fun y : Fin n → ℝ ↦
+        ‖WithLp.toLp 1 (x - randomPerturb x η y)‖) :=
+      (continuous_norm.comp
+        ((PiLp.continuousLinearEquiv 1 ℝ (fun _ : Fin n ↦ ℝ)).symm.continuous.comp
+          (continuous_const.sub (continuous_pi fun i ↦
+            continuous_const.add (continuous_const.mul (continuous_apply i)))))).measurable
+    exact ((hm1.div hm2).comp_aemeasurable hξ_meas).aestronglyMeasurable
+  have h_bound : ∃ C, ∀ᶠ η in nhdsWithin (0 : ℝ) (Set.Ioi 0),
+      ∀ᵐ ω ∂P, ‖randomExpansion O x (randomPerturb x η (ξ ω)) θ‖ ≤ C := by
+    refine ⟨K, Filter.Eventually.of_forall fun η ↦ Filter.Eventually.of_forall fun ω ↦ ?_⟩
+    rw [Real.norm_of_nonneg (randomExpansion_nonneg O x (randomPerturb x η (ξ ω)) θ),
+      randomExpansion_def]
+    exact div_le_of_le_mul₀ (norm_nonneg _) hK (hlip (randomPerturb x η (ξ ω)))
+  have h_lim : ∀ᵐ ω ∂P, Tendsto (fun η ↦ randomExpansion O x (randomPerturb x η (ξ ω)) θ)
+      (nhdsWithin 0 (Set.Ioi 0))
+      (𝓝 (‖D (WithLp.toLp 1 (ξ ω))‖ / ‖WithLp.toLp 1 (ξ ω)‖)) := by
+    filter_upwards [hξ_ne] with ω hω
+    exact tendsto_randomExpansion_nhdsGT_of_hasFDerivAt O x θ (ξ ω) hω hD
+  exact tendsto_integral_filter_of_norm_le_const h_meas h_bound h_lim
+
+/-- **Convergence of `e_a(η) / 𝔼[e_n(η, ξ)]` for smooth Lipschitz models (`template.tex:174–188`)**:
+under the hypotheses of `tendsto_integral_randomExpansion_nhdsGT_of_lipschitz` plus
+`0 < n` and `∀ᵐ ω ∂P, D (WithLp.toLp 1 (ξ ω)) ≠ 0`, the ratio of `adversarialExpansion` to
+expected `randomExpansion` converges to a finite limit as `η → 0⁺`. -/
+theorem tendsto_adversarialExpansion_div_integral_randomExpansion_nhdsGT
+    {n m : ℕ} {Θ Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
+    (O : (Fin n → ℝ) → Θ → (Fin m → ℝ)) (x : Fin n → ℝ) (θ : Θ)
+    {g : ℝ → ℝ} (hg : IsBinarySign g) (grad : Fin n → ℝ) (ξ : Ω → Fin n → ℝ) (hn : 0 < n)
+    (hξ_meas : AEMeasurable ξ P) (hξ_ne : ∀ᵐ ω ∂P, ξ ω ≠ 0)
+    (hO_cont : Continuous (fun z ↦ O z θ))
+    {D : PiLp 1 (fun _ : Fin n ↦ ℝ) →L[ℝ] PiLp 1 (fun _ : Fin m ↦ ℝ)}
+    (hD : HasFDerivAt
+      (fun z : PiLp 1 (fun _ : Fin n ↦ ℝ) ↦ WithLp.toLp 1 (O (WithLp.ofLp z) θ))
+      D (WithLp.toLp 1 x))
+    (hDξ : ∀ᵐ ω ∂P, D (WithLp.toLp 1 (ξ ω)) ≠ 0)
+    {K : ℝ} (hK : 0 ≤ K)
+    (hlip : ∀ z : Fin n → ℝ,
+      ‖WithLp.toLp 1 (O x θ - O z θ)‖ ≤ K * ‖WithLp.toLp 1 (x - z)‖) :
+    Tendsto
+      (fun η : ℝ ↦
+        adversarialExpansion O x (fgsmPerturb x η g grad) θ /
+          ∫ ω, randomExpansion O x (randomPerturb x η (ξ ω)) θ ∂P)
+      (nhdsWithin 0 (Set.Ioi 0))
+      (𝓝 ((‖D (WithLp.toLp 1 (g ∘ grad))‖ / (n : ℝ)) /
+        ∫ ω, ‖D (WithLp.toLp 1 (ξ ω))‖ / ‖WithLp.toLp 1 (ξ ω)‖ ∂P)) := by
+  let f : Ω → ℝ := fun ω ↦ ‖D (WithLp.toLp 1 (ξ ω))‖ / ‖WithLp.toLp 1 (ξ ω)‖
+  have hf_meas : AEStronglyMeasurable f P := by
+    have hm1 : Measurable (fun y : Fin n → ℝ ↦ ‖D (WithLp.toLp 1 y)‖) :=
+      (continuous_norm.comp (D.continuous.comp
+        (PiLp.continuousLinearEquiv 1 ℝ (fun _ : Fin n ↦ ℝ)).symm.continuous)).measurable
+    have hm2 : Measurable (fun y : Fin n → ℝ ↦ ‖WithLp.toLp 1 y‖) :=
+      (continuous_norm.comp
+        (PiLp.continuousLinearEquiv 1 ℝ (fun _ : Fin n ↦ ℝ)).symm.continuous).measurable
+    exact ((hm1.div hm2).comp_aemeasurable hξ_meas).aestronglyMeasurable
+  have hf_le : ∀ᵐ ω ∂P, f ω ≤ K := by
+    filter_upwards [hξ_ne] with ω hω
+    refine le_of_tendsto (tendsto_randomExpansion_nhdsGT_of_hasFDerivAt O x θ (ξ ω) hω hD) ?_
+    filter_upwards with η
+    rw [randomExpansion_def]
+    exact div_le_of_le_mul₀ (norm_nonneg _) hK (hlip (randomPerturb x η (ξ ω)))
+  have hf_int : Integrable f P := by
+    refine Integrable.mono' (integrable_const K) hf_meas ?_
+    filter_upwards [hf_le] with ω hω
+    rw [Real.norm_of_nonneg (div_nonneg (norm_nonneg _) (norm_nonneg _))]
+    exact hω
+  have hf_pos : ∀ᵐ ω ∂P, 0 < f ω := by
+    filter_upwards [hξ_ne, hDξ] with ω hω₁ hω₂
+    refine div_pos (norm_pos_iff.mpr hω₂) (norm_pos_iff.mpr ?_)
+    intro h0
+    apply hω₁
+    ext i
+    have := congrArg (fun u : PiLp 1 (fun _ : Fin n ↦ ℝ) ↦ u i) h0
+    simpa using this
+  have hint_pos : 0 < ∫ ω, f ω ∂P := by
+    have hnonneg : 0 ≤ᵐ[P] f :=
+      Filter.Eventually.of_forall fun ω ↦ div_nonneg (norm_nonneg _) (norm_nonneg _)
+    rw [integral_pos_iff_support_of_nonneg_ae hnonneg hf_int]
+    have hsup : Function.support f =ᵐ[P] Set.univ := by
+      filter_upwards [hf_pos] with ω hω
+      simp [Function.mem_support, hω.ne']
+    rw [measure_congr hsup]
+    simp
+  have ha := tendsto_adversarialExpansion_nhdsGT_of_hasFDerivAt O x θ hg grad hn hD
+  have hn_int := tendsto_integral_randomExpansion_nhdsGT_of_lipschitz P O x θ ξ hξ_meas hξ_ne
+    hO_cont hD hK hlip
+  exact ha.div hn_int hint_pos.ne'
+
+/-- Concrete Gaussian witness on `diagLinearModel`: under any non-degenerate independent
+Gaussian perturbation `ξ ~ gaussianPerturbLaw μ v` (`∀ i, v i ≠ 0`) and nonzero diagonal
+weights `θ ≠ 0`, `diagLinearModel`'s expansion ratio almost surely converges to a finite limit
+and does not diverge to `∞` as `η → 0⁺`. -/
+theorem diagLinearModel_ae_tendsto_expansionRatio_gaussian
+    (x grad : Fin 2 → ℝ) {θ μ : Fin 2 → ℝ} {v : Fin 2 → NNReal}
+    (hθ : θ ≠ 0) (hv : ∀ i, v i ≠ 0) :
+    ∀ᵐ ξ ∂gaussianPerturbLaw μ v,
+      Tendsto
+        (fun η : ℝ ↦ expansionRatio diagLinearModel x
+          (fgsmPerturb x η binarySign grad) (randomPerturb x η ξ) θ)
+        (nhdsWithin 0 (Set.Ioi 0))
+        (𝓝 ((‖diagLinearMapL1 θ (WithLp.toLp 1 (binarySign ∘ grad))‖ / (2 : ℝ)) /
+          (‖diagLinearMapL1 θ (WithLp.toLp 1 ξ)‖ / ‖WithLp.toLp 1 ξ‖))) ∧
+      ¬ Tendsto
+        (fun η : ℝ ↦ expansionRatio diagLinearModel x
+          (fgsmPerturb x η binarySign grad) (randomPerturb x η ξ) θ)
+        (nhdsWithin 0 (Set.Ioi 0)) atTop := by
+  have hprob : IsProbabilityMeasure (gaussianPerturbLaw μ v) :=
+    isProbabilityMeasure_gaussianPerturbLaw μ v
+  have hD_ne : diagLinearMapL1 θ ≠ 0 := by
+    intro h0
+    apply hθ
+    ext i
+    have hi := congrArg (fun u : PiLp 1 (fun _ : Fin 2 ↦ ℝ) ↦ u i)
+      (ContinuousLinearMap.ext_iff.mp h0 (WithLp.toLp 1 (Pi.single i 1)))
+    simpa [diagLinearMapL1_apply] using hi
+  exact ae_tendsto_expansionRatio_nhdsGT_of_gaussian (gaussianPerturbLaw μ v) diagLinearModel
+    x θ isBinarySign_binarySign grad id hv (HasLaw.id (μ := gaussianPerturbLaw μ v)) (by decide)
+    (diagLinearModel_hasFDerivAt x θ) hD_ne
+
+end GaussianRandomPerturbations
 
 end Papers.arxiv_2304_06575

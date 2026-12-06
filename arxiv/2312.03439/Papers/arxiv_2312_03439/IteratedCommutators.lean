@@ -20,25 +20,28 @@ public import Papers.arxiv_2312_03439.StructureTables
 
 This module unifies and re-exports the positive-root and negative-root right-normed iterated
 commutator formulas from `IteratedCommutatorsPos` and `IteratedCommutatorsNeg` for arbitrary
-commutative rings and valid reduced indecomposable crystallographic Dynkin types under standard Lean
-axioms, specializes both formulas to the simply connected Chevalley group of type $F_4$, and
-provides concrete non-vacuous instantiations over $\mathbb{Z}$ and `DualNumber ℤ`
-($\mathbb{Z}[\varepsilon]/(\varepsilon^2)$).
+commutative rings, valid reduced indecomposable crystallographic Dynkin types, and Chevalley data
+`D : ChevalleyDatum t ht` under standard Lean axioms, specializes both formulas to arbitrary and
+simply connected Chevalley groups of type $F_4$, and provides concrete non-vacuous instantiations
+over $\mathbb{Z}$ and `DualNumber ℤ` ($\mathbb{Z}[\varepsilon]/(\varepsilon^2)$).
 
 ## Main declarations
 
-* Re-exported from `IteratedCommutatorsPos`: `iteratedCommutator`, `signedRootSubgroup`,
-  `rootsOfHeightList`, `higherHeightRootSubgroup`, and
-  `iteratedCommutator_pos_eq_mul_higherHeight`.
-* Re-exported from `IteratedCommutatorsNeg`: `torusAndHigherHeightSubgroup`,
-  `IsQuasiregularIdeal`, `isQuasiregularIdeal_of_sq_eq_bot`, and
+* Re-exported from `IteratedCommutatorsPos`: `iteratedCommutator`, `datumSignedRootSubgroup`,
+  `signedRootSubgroup`, `rootsOfHeightList`, `datumHigherHeightRootSubgroup`,
+  `higherHeightRootSubgroup`, and `iteratedCommutator_pos_eq_mul_higherHeight`.
+* Re-exported from `IteratedCommutatorsNeg`: `datumTorusAndHigherHeightSubgroup`,
+  `torusAndHigherHeightSubgroup`, `IsQuasiregularIdeal`, `isQuasiregularIdeal_of_sq_eq_bot`, and
   `iteratedCommutator_neg_eq_mul_torus_higherHeight`.
-* `Papers.«arxiv-2312.03439».f4RootIndexEquiv`: canonical index equivalence between `Fin 48` and
+* `Papers.arxiv_2312_03439.f4RootIndexEquiv`: canonical index equivalence between `Fin 48` and
   `Fin DynkinType.F4.numRoots`.
-* `Papers.«arxiv-2312.03439».f4_iteratedCommutator_pos_eq_mul_higherHeight` and
-  `f4_iteratedCommutator_neg_eq_mul_torus_higherHeight`: type-$F_4$ specializations of the
-  positive-root and negative-root iterated commutator formulas.
-* `Papers.«arxiv-2312.03439».f4_iteratedCommutator_pos_int_witness` and
+* `Papers.arxiv_2312_03439.f4_datum_iteratedCommutator_pos_eq_mul_higherHeight`,
+  `f4_datum_iteratedCommutator_neg_eq_mul_torus_higherHeight`,
+  `f4_iteratedCommutator_pos_eq_mul_higherHeight`, and
+  `f4_iteratedCommutator_neg_eq_mul_torus_higherHeight`: type-$F_4$ specializations (for arbitrary
+  Chevalley data `D` and the simply connected datum) of the positive-root and negative-root
+  iterated commutator formulas.
+* `Papers.arxiv_2312_03439.f4_iteratedCommutator_pos_int_witness` and
   `f4_iteratedCommutator_neg_dualNumber_witness`: concrete non-vacuous instantiations on type $F_4$
   over $\mathbb{Z}$ and `DualNumber ℤ`.
 
@@ -61,6 +64,7 @@ open TauCeti TauCeti.DynkinType
 
 local notation "scDatum" => DynkinType.simplyConnectedRootDatum
 local notation "scBase" => DynkinType.simplyConnectedBase
+local notation "scChev" => DynkinType.scChevalleyDatum
 
 /-! ### 1. Type-$F_4$ Root-Index Bridge and Fast Height Evaluation -/
 
@@ -157,8 +161,53 @@ private theorem f4_rootAdd?_eq_some {α β γ : Fin 48} (h : f4AddRoot α β = s
 
 /-! ### 2. Type-$F_4$ Specializations of the Iterated Commutator Formulas -/
 
-/-- Type-$F_4$ specialization of the positive-root iterated commutator formula over an arbitrary
-commutative ring `R`. -/
+/-- Type-$F_4$ specialization of the positive-root iterated commutator formula for an arbitrary
+Chevalley datum `D : ChevalleyDatum .F4 valid_F4` over an arbitrary commutative ring `R`. -/
+theorem f4_datum_iteratedCommutator_pos_eq_mul_higherHeight
+    (D : ChevalleyDatum .F4 valid_F4) (η : ChevalleySignChoice .F4 valid_F4)
+    {R : Type*} [CommRing R] {k l : ℕ} {r : Fin k → Fin 48} (hr_inj : Function.Injective r)
+    (hr_simple : ∀ i, r i ∈ f4SimplyConnectedBase.support)
+    {s : Fin l → Fin 48} (hs_inj : Function.Injective s)
+    (hs_pos : ∀ j, s j ∈ posRoots f4SimplyConnectedRootDatum f4SimplyConnectedBase)
+    {m : ℤ} (hs_ht : ∀ j, f4SimplyConnectedBase.height (s j) = m)
+    (params : Fin l → R) (w : ℕ)
+    (outList : List (Fin 48)) (hout_nodup : outList.Nodup)
+    (hout_mem : ∀ r', r' ∈ outList ↔ f4SimplyConnectedBase.height r' = m + (w : ℤ)) :
+    let Δ : Finset (Fin DynkinType.F4.numRoots) :=
+      (Finset.univ.image r).map f4RootIndexEquiv.toEmbedding
+    let A := ((List.finRange k).map fun i ↦
+      datumSignedRootSubgroup D η (f4RootIndexEquiv (r i)) (1 : R)).prod
+    let B := ((List.finRange l).map fun j ↦
+      datumSignedRootSubgroup D η (f4RootIndexEquiv (s j)) (params j)).prod
+    ∃ rem ∈ datumHigherHeightRootSubgroup D R (m + (w : ℤ)),
+      iteratedCommutator B A w =
+        (outList.map fun r' ↦
+          datumSignedRootSubgroup D η (f4RootIndexEquiv r')
+            (∑ j : Fin l, params j *
+              (numberK .F4 valid_F4 η Δ (f4RootIndexEquiv r')
+                (f4RootIndexEquiv (s j)) : R))).prod * rem := by
+  dsimp only
+  obtain ⟨hht, hpos, _, hsupp, _, _⟩ := f4_rootDatum_base_bridge
+  have hout_mem' (q : Fin DynkinType.F4.numRoots) :
+      q ∈ outList.map f4RootIndexEquiv ↔ (scBase .F4 valid_F4).height q = m + (w : ℤ) := by
+    rw [← f4RootIndexEquiv.apply_symm_apply q,
+      List.mem_map_of_injective f4RootIndexEquiv.injective, hht, hout_mem]
+  obtain ⟨rem, hrem, heq⟩ := iteratedCommutator_pos_eq_mul_higherHeight D η
+    (f4RootIndexEquiv.injective.comp hr_inj) (fun i ↦ (hsupp (r i)).mpr (hr_simple i))
+    (f4RootIndexEquiv.injective.comp hs_inj) (fun j ↦ (hpos (s j)).mpr (hs_pos j))
+    (fun j ↦ (hht (s j)).trans (hs_ht j)) params w
+    (outList.map f4RootIndexEquiv) (hout_nodup.map f4RootIndexEquiv.injective) hout_mem'
+  have hΔ_eq : Finset.univ.image (f4RootIndexEquiv ∘ r) =
+      (Finset.univ.image r).map f4RootIndexEquiv.toEmbedding := by
+    ext q
+    simp only [Finset.mem_image, Finset.mem_univ, true_and, Function.comp_apply, Finset.mem_map,
+      Equiv.coe_toEmbedding]
+    exact ⟨fun ⟨i, hi⟩ ↦ ⟨r i, ⟨i, rfl⟩, hi⟩, fun ⟨_, ⟨i, hi⟩, ha⟩ ↦ ⟨i, hi ▸ ha⟩⟩
+  rw [List.map_map, hΔ_eq] at heq
+  exact ⟨rem, hrem, heq⟩
+
+/-- Type-$F_4$ simply connected specialization of the positive-root iterated commutator formula
+over an arbitrary commutative ring `R`. -/
 theorem f4_iteratedCommutator_pos_eq_mul_higherHeight
     (η : ChevalleySignChoice .F4 valid_F4) {R : Type*} [CommRing R]
     {k l : ℕ} {r : Fin k → Fin 48} (hr_inj : Function.Injective r)
@@ -182,16 +231,49 @@ theorem f4_iteratedCommutator_pos_eq_mul_higherHeight
             (∑ j : Fin l, params j *
               (numberK .F4 valid_F4 η Δ (f4RootIndexEquiv r')
                 (f4RootIndexEquiv (s j)) : R))).prod * rem := by
+  simp_rw [signedRootSubgroup_def, ← datumSignedRootSubgroup_def,
+    higherHeightRootSubgroup_def, ← datumHigherHeightRootSubgroup_def]
+  exact f4_datum_iteratedCommutator_pos_eq_mul_higherHeight (scChev .F4 valid_F4) η hr_inj
+    hr_simple hs_inj hs_pos hs_ht params w outList hout_nodup hout_mem
+
+/-- Type-$F_4$ specialization of the negative-root iterated commutator formula for an arbitrary
+Chevalley datum `D : ChevalleyDatum .F4 valid_F4` over a commutative ring `R` with quasiregular
+square-zero ideal `J = Ideal.span (Set.range params)`. -/
+theorem f4_datum_iteratedCommutator_neg_eq_mul_torus_higherHeight
+    (D : ChevalleyDatum .F4 valid_F4) (η : ChevalleySignChoice .F4 valid_F4)
+    {R : Type*} [CommRing R] {k l : ℕ} {r : Fin k → Fin 48} (hr_inj : Function.Injective r)
+    (hr_simple : ∀ i, r i ∈ f4SimplyConnectedBase.support)
+    {s : Fin l → Fin 48} (hs_inj : Function.Injective s)
+    (hs_neg : ∀ j, s j ∈ negRoots f4SimplyConnectedRootDatum f4SimplyConnectedBase)
+    {m : ℤ} (hs_ht : ∀ j, f4SimplyConnectedBase.height (s j) = m)
+    (params : Fin l → R) {J : Ideal R} (hJ_span : J = Ideal.span (Set.range params))
+    (hJ_qr : IsQuasiregularIdeal J) (hJ_sq : J ^ 2 = ⊥)
+    {w : ℕ} (hmw : m + (w : ℤ) < 0)
+    (outList : List (Fin 48)) (hout_nodup : outList.Nodup)
+    (hout_mem : ∀ r', r' ∈ outList ↔ f4SimplyConnectedBase.height r' = m + (w : ℤ)) :
+    let Δ : Finset (Fin DynkinType.F4.numRoots) :=
+      (Finset.univ.image r).map f4RootIndexEquiv.toEmbedding
+    let A := ((List.finRange k).map fun i ↦
+      datumSignedRootSubgroup D η (f4RootIndexEquiv (r i)) (1 : R)).prod
+    let B := ((List.finRange l).map fun j ↦
+      datumSignedRootSubgroup D η (f4RootIndexEquiv (s j)) (params j)).prod
+    ∃ rem ∈ datumTorusAndHigherHeightSubgroup D R (m + (w : ℤ)),
+      iteratedCommutator B A w =
+        (outList.map fun r' ↦
+          datumSignedRootSubgroup D η (f4RootIndexEquiv r')
+            (∑ j : Fin l, params j *
+              (numberK .F4 valid_F4 η Δ (f4RootIndexEquiv r')
+                (f4RootIndexEquiv (s j)) : R))).prod * rem := by
   dsimp only
-  obtain ⟨hht, hpos, _, hsupp, _, _⟩ := f4_rootDatum_base_bridge
+  obtain ⟨hht, _, hneg, hsupp, _, _⟩ := f4_rootDatum_base_bridge
   have hout_mem' (q : Fin DynkinType.F4.numRoots) :
       q ∈ outList.map f4RootIndexEquiv ↔ (scBase .F4 valid_F4).height q = m + (w : ℤ) := by
     rw [← f4RootIndexEquiv.apply_symm_apply q,
       List.mem_map_of_injective f4RootIndexEquiv.injective, hht, hout_mem]
-  obtain ⟨rem, hrem, heq⟩ := iteratedCommutator_pos_eq_mul_higherHeight η
+  obtain ⟨rem, hrem, heq⟩ := iteratedCommutator_neg_eq_mul_torus_higherHeight D η
     (f4RootIndexEquiv.injective.comp hr_inj) (fun i ↦ (hsupp (r i)).mpr (hr_simple i))
-    (f4RootIndexEquiv.injective.comp hs_inj) (fun j ↦ (hpos (s j)).mpr (hs_pos j))
-    (fun j ↦ (hht (s j)).trans (hs_ht j)) params w
+    (f4RootIndexEquiv.injective.comp hs_inj) (fun j ↦ (hneg (s j)).mpr (hs_neg j))
+    (fun j ↦ (hht (s j)).trans (hs_ht j)) params hJ_span hJ_qr hJ_sq hmw
     (outList.map f4RootIndexEquiv) (hout_nodup.map f4RootIndexEquiv.injective) hout_mem'
   have hΔ_eq : Finset.univ.image (f4RootIndexEquiv ∘ r) =
       (Finset.univ.image r).map f4RootIndexEquiv.toEmbedding := by
@@ -202,8 +284,9 @@ theorem f4_iteratedCommutator_pos_eq_mul_higherHeight
   rw [List.map_map, hΔ_eq] at heq
   exact ⟨rem, hrem, heq⟩
 
-/-- Type-$F_4$ specialization of the negative-root iterated commutator formula over a commutative
-ring `R` with quasiregular square-zero ideal `J = Ideal.span (Set.range params)`. -/
+/-- Type-$F_4$ simply connected specialization of the negative-root iterated commutator formula
+over a commutative ring `R` with quasiregular square-zero ideal
+`J = Ideal.span (Set.range params)`. -/
 theorem f4_iteratedCommutator_neg_eq_mul_torus_higherHeight
     (η : ChevalleySignChoice .F4 valid_F4) {R : Type*} [CommRing R]
     {k l : ℕ} {r : Fin k → Fin 48} (hr_inj : Function.Injective r)
@@ -229,25 +312,10 @@ theorem f4_iteratedCommutator_neg_eq_mul_torus_higherHeight
             (∑ j : Fin l, params j *
               (numberK .F4 valid_F4 η Δ (f4RootIndexEquiv r')
                 (f4RootIndexEquiv (s j)) : R))).prod * rem := by
-  dsimp only
-  obtain ⟨hht, _, hneg, hsupp, _, _⟩ := f4_rootDatum_base_bridge
-  have hout_mem' (q : Fin DynkinType.F4.numRoots) :
-      q ∈ outList.map f4RootIndexEquiv ↔ (scBase .F4 valid_F4).height q = m + (w : ℤ) := by
-    rw [← f4RootIndexEquiv.apply_symm_apply q,
-      List.mem_map_of_injective f4RootIndexEquiv.injective, hht, hout_mem]
-  obtain ⟨rem, hrem, heq⟩ := iteratedCommutator_neg_eq_mul_torus_higherHeight η
-    (f4RootIndexEquiv.injective.comp hr_inj) (fun i ↦ (hsupp (r i)).mpr (hr_simple i))
-    (f4RootIndexEquiv.injective.comp hs_inj) (fun j ↦ (hneg (s j)).mpr (hs_neg j))
-    (fun j ↦ (hht (s j)).trans (hs_ht j)) params hJ_span hJ_qr hJ_sq hmw
-    (outList.map f4RootIndexEquiv) (hout_nodup.map f4RootIndexEquiv.injective) hout_mem'
-  have hΔ_eq : Finset.univ.image (f4RootIndexEquiv ∘ r) =
-      (Finset.univ.image r).map f4RootIndexEquiv.toEmbedding := by
-    ext q
-    simp only [Finset.mem_image, Finset.mem_univ, true_and, Function.comp_apply, Finset.mem_map,
-      Equiv.coe_toEmbedding]
-    exact ⟨fun ⟨i, hi⟩ ↦ ⟨r i, ⟨i, rfl⟩, hi⟩, fun ⟨_, ⟨i, hi⟩, ha⟩ ↦ ⟨i, hi ▸ ha⟩⟩
-  rw [List.map_map, hΔ_eq] at heq
-  exact ⟨rem, hrem, heq⟩
+  simp_rw [signedRootSubgroup_def, ← datumSignedRootSubgroup_def,
+    torusAndHigherHeightSubgroup_def, ← datumTorusAndHigherHeightSubgroup_def]
+  exact f4_datum_iteratedCommutator_neg_eq_mul_torus_higherHeight (scChev .F4 valid_F4) η hr_inj
+    hr_simple hs_inj hs_neg hs_ht params hJ_span hJ_qr hJ_sq hmw outList hout_nodup hout_mem
 
 /-! ### 3. Concrete Non-Vacuous Instantiations over $\mathbb{Z}$ and `DualNumber ℤ` -/
 

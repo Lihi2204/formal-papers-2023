@@ -26,9 +26,10 @@ distribution theorem (`c = \kappa = 1` without loss of generality).
 
 ## Main declarations
 
-* `IsScaleEquivariant`, `IsScaleInvariantTest`, `scaleStandardize`,
-  `isScaleInvariantTest_comp_scaleStandardize`: scale equivariance and test invariance
-  (Eq. (3.1)), with `_iff` unfolding theorems.
+* `IsScaleEquivariant`, `IsScaleInvariantTest`, `IsPosScaleEquivariant`,
+  `IsPosScaleInvariantTest`, `scaleStandardize`, `isScaleInvariantTest_comp_scaleStandardize`:
+  scale equivariance and test invariance (Eq. (3.1)), with `_iff` unfolding theorems and
+  positive-sample specializations.
 * `IsLocationScaleEquivariant`, `IsLocationScaleInvariantTest`, `locScaleStandardize`,
   `isLocationScaleInvariantTest_comp_locScaleStandardize`: location–scale equivariance and test
   invariance (Eq. (3.2)), with `_iff` unfolding theorems.
@@ -82,31 +83,73 @@ namespace Papers.arxiv_2307_03429
 
 /-! ### Scale, Location–Scale, and Multivariate Affine Invariance -/
 
-/-- A scale estimator `ĉ` is scale-equivariant if `ĉ(a X_1, …, a X_n) = a ĉ(X_1, …, X_n)`
-for all `a > 0` on positive samples. -/
-@[expose] def IsScaleEquivariant {n : ℕ} (cHat : (Fin n → ℝ) → ℝ) : Prop :=
-  ∀ (a : ℝ) (x : Fin n → ℝ), 0 < a → (∀ j, 0 < x j) →
+/-- A scale estimator `ĉ` is scale-equivariant on `ℝ^n` if
+`ĉ(a X_1, …, a X_n) = a ĉ(X_1, …, X_n)` for all `a > 0` (Section 1, line 128; Section 3,
+line 267). -/
+@[expose, nolint defsWithUnderscore]
+def IsScaleEquivariant {n : ℕ} (cHat : (Fin n → ℝ) → ℝ) : Prop :=
+  ∀ (a : ℝ) (x : Fin n → ℝ), 0 < a →
     cHat (fun j ↦ a * x j) = a * cHat x
 
 theorem isScaleEquivariant_iff {n : ℕ} (cHat : (Fin n → ℝ) → ℝ) :
     IsScaleEquivariant cHat ↔
-      ∀ (a : ℝ) (x : Fin n → ℝ), 0 < a → (∀ j, 0 < x j) →
+      ∀ (a : ℝ) (x : Fin n → ℝ), 0 < a →
         cHat (fun j ↦ a * x j) = a * cHat x := by
   unfold IsScaleEquivariant; rfl
 
-/-- A test statistic `T` on positive samples is scale-invariant (Eq. (3.1)) if
+/-- A test statistic `T` is scale-invariant on `ℝ^n` (Eq. (3.1), line 268) if
 `T(a X_1, …, a X_n) = T(X_1, …, X_n)` for all `a > 0`. -/
-@[expose] def IsScaleInvariantTest {n : ℕ} (T : (Fin n → ℝ) → ℝ) : Prop :=
-  ∀ (a : ℝ) (x : Fin n → ℝ), 0 < a → (∀ j, 0 < x j) →
+@[expose, nolint defsWithUnderscore]
+def IsScaleInvariantTest {n : ℕ} (T : (Fin n → ℝ) → ℝ) : Prop :=
+  ∀ (a : ℝ) (x : Fin n → ℝ), 0 < a →
     T (fun j ↦ a * x j) = T x
 
 theorem isScaleInvariantTest_iff {n : ℕ} (T : (Fin n → ℝ) → ℝ) :
     IsScaleInvariantTest T ↔
-      ∀ (a : ℝ) (x : Fin n → ℝ), 0 < a → (∀ j, 0 < x j) →
+      ∀ (a : ℝ) (x : Fin n → ℝ), 0 < a →
         T (fun j ↦ a * x j) = T x := by
   unfold IsScaleInvariantTest; rfl
 
+/-- A scale estimator `ĉ` is scale-equivariant on positive samples if
+`ĉ(a X_1, …, a X_n) = a ĉ(X_1, …, X_n)` for all `a > 0` and all `x_j > 0`
+(Section 3, line 268, positive-support specialization). -/
+@[expose, nolint defsWithUnderscore]
+def IsPosScaleEquivariant {n : ℕ} (cHat : (Fin n → ℝ) → ℝ) : Prop :=
+  ∀ (a : ℝ) (x : Fin n → ℝ), 0 < a → (∀ j, 0 < x j) →
+    cHat (fun j ↦ a * x j) = a * cHat x
+
+theorem isPosScaleEquivariant_iff {n : ℕ} (cHat : (Fin n → ℝ) → ℝ) :
+    IsPosScaleEquivariant cHat ↔
+      ∀ (a : ℝ) (x : Fin n → ℝ), 0 < a → (∀ j, 0 < x j) →
+        cHat (fun j ↦ a * x j) = a * cHat x := by
+  unfold IsPosScaleEquivariant; rfl
+
+theorem IsScaleEquivariant.to_isPosScaleEquivariant {n : ℕ}
+    {cHat : (Fin n → ℝ) → ℝ} (h : IsScaleEquivariant cHat) :
+    IsPosScaleEquivariant cHat :=
+  fun a x ha _ ↦ h a x ha
+
+/-- A test statistic `T` on positive samples is scale-invariant (Section 3, line 268,
+positive-support specialization) if `T(a X_1, …, a X_n) = T(X_1, …, X_n)` for all `a > 0`
+and all `x_j > 0`. -/
+@[expose, nolint defsWithUnderscore]
+def IsPosScaleInvariantTest {n : ℕ} (T : (Fin n → ℝ) → ℝ) : Prop :=
+  ∀ (a : ℝ) (x : Fin n → ℝ), 0 < a → (∀ j, 0 < x j) →
+    T (fun j ↦ a * x j) = T x
+
+theorem isPosScaleInvariantTest_iff {n : ℕ} (T : (Fin n → ℝ) → ℝ) :
+    IsPosScaleInvariantTest T ↔
+      ∀ (a : ℝ) (x : Fin n → ℝ), 0 < a → (∀ j, 0 < x j) →
+        T (fun j ↦ a * x j) = T x := by
+  unfold IsPosScaleInvariantTest; rfl
+
+theorem IsScaleInvariantTest.to_isPosScaleInvariantTest {n : ℕ}
+    {T : (Fin n → ℝ) → ℝ} (h : IsScaleInvariantTest T) :
+    IsPosScaleInvariantTest T :=
+  fun a x ha _ ↦ h a x ha
+
 /-- Scale standardization `Ŷ_j = X_j / ĉ(X)` (Section 3, line 267). -/
+@[nolint defsWithUnderscore]
 noncomputable def scaleStandardize {n : ℕ} (cHat : (Fin n → ℝ) → ℝ) (x : Fin n → ℝ)
     (j : Fin n) : ℝ :=
   x j / cHat x
@@ -122,6 +165,18 @@ theorem isScaleInvariantTest_comp_scaleStandardize {n : ℕ}
     {cHat : (Fin n → ℝ) → ℝ} (heq : IsScaleEquivariant cHat)
     (ψ : (Fin n → ℝ) → ℝ) :
     IsScaleInvariantTest (fun x ↦ ψ (scaleStandardize cHat x)) := by
+  intro a x ha
+  dsimp only
+  congr 1
+  ext j
+  rw [scaleStandardize_apply, scaleStandardize_apply, heq a x ha,
+    mul_div_mul_left _ _ ha.ne']
+
+/-- Positive-support version of `isScaleInvariantTest_comp_scaleStandardize`. -/
+theorem isPosScaleInvariantTest_comp_scaleStandardize {n : ℕ}
+    {cHat : (Fin n → ℝ) → ℝ} (heq : IsPosScaleEquivariant cHat)
+    (ψ : (Fin n → ℝ) → ℝ) :
+    IsPosScaleInvariantTest (fun x ↦ ψ (scaleStandardize cHat x)) := by
   intro a x ha hx
   dsimp only
   congr 1
@@ -131,7 +186,8 @@ theorem isScaleInvariantTest_comp_scaleStandardize {n : ℕ}
 
 /-- A pair `(δ̂, ĉ)` is location–scale equivariant if `δ̂(a X + b) = a δ̂(X) + b` and
 `ĉ(a X + b) = a ĉ(X)` for all `a > 0` and `b ∈ ℝ` (Section 1, lines 132–133). -/
-@[expose] def IsLocationScaleEquivariant {n : ℕ} (deltaHat cHat : (Fin n → ℝ) → ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsLocationScaleEquivariant {n : ℕ} (deltaHat cHat : (Fin n → ℝ) → ℝ) : Prop :=
   ∀ (a b : ℝ) (x : Fin n → ℝ), 0 < a →
     deltaHat (fun j ↦ a * x j + b) = a * deltaHat x + b ∧
       cHat (fun j ↦ a * x j + b) = a * cHat x
@@ -145,7 +201,8 @@ theorem isLocationScaleEquivariant_iff {n : ℕ} (deltaHat cHat : (Fin n → ℝ
 
 /-- A test statistic `T` is location–scale invariant (Eq. (3.2)) if
 `T(a X_1 + b, …, a X_n + b) = T(X_1, …, X_n)` for all `a > 0` and `b ∈ ℝ`. -/
-@[expose] def IsLocationScaleInvariantTest {n : ℕ} (T : (Fin n → ℝ) → ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsLocationScaleInvariantTest {n : ℕ} (T : (Fin n → ℝ) → ℝ) : Prop :=
   ∀ (a b : ℝ) (x : Fin n → ℝ), 0 < a →
     T (fun j ↦ a * x j + b) = T x
 
@@ -156,6 +213,7 @@ theorem isLocationScaleInvariantTest_iff {n : ℕ} (T : (Fin n → ℝ) → ℝ)
   unfold IsLocationScaleInvariantTest; rfl
 
 /-- Location–scale standardization `Ŷ_j = (X_j - δ̂(X)) / ĉ(X)` (Section 3, line 271). -/
+@[nolint defsWithUnderscore]
 noncomputable def locScaleStandardize {n : ℕ} (deltaHat cHat : (Fin n → ℝ) → ℝ)
     (x : Fin n → ℝ) (j : Fin n) : ℝ :=
   (x j - deltaHat x) / cHat x
@@ -183,7 +241,8 @@ theorem isLocationScaleInvariantTest_comp_locScaleStandardize {n : ℕ}
 /-- A multivariate test statistic `T` on `n` vectors in `ℝ^p` is affine-invariant (Section 3,
 line 279) if `T(A X_1 + b, …, A X_n + b) = T(X_1, …, X_n)` for every nonsingular `p × p` matrix
 `A` and every `b ∈ ℝ^p`. -/
-@[expose] def IsAffineInvariantTest {n p : ℕ} (T : (Fin n → (Fin p → ℝ)) → ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsAffineInvariantTest {n p : ℕ} (T : (Fin n → (Fin p → ℝ)) → ℝ) : Prop :=
   ∀ (A : Matrix (Fin p) (Fin p) ℝ) (b : Fin p → ℝ) (x : Fin n → (Fin p → ℝ)),
     IsUnit A.det → T (fun j ↦ A.mulVec (x j) + b) = T x
 
@@ -198,7 +257,8 @@ theorem isAffineInvariantTest_iff {n p : ℕ} (T : (Fin n → (Fin p → ℝ)) �
 /-- A pair `(ĉ, κ̂)` is scale–shape equivariant (Eqs. (3.3)–(3.4), lines 283–285) if
 `ĉ(a X^{1/b}) = a ĉ(X)^{1/b}` and `κ̂(a X^{1/b}) = b κ̂(X)` for all `a, b > 0` on positive
 samples. -/
-@[expose] def IsScaleShapeEquivariant {n : ℕ} (cHat kappaHat : (Fin n → ℝ) → ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsScaleShapeEquivariant {n : ℕ} (cHat kappaHat : (Fin n → ℝ) → ℝ) : Prop :=
   ∀ (a b : ℝ) (x : Fin n → ℝ), 0 < a → 0 < b → (∀ j, 0 < x j) →
     cHat (sampleRootTransform a b x) = rootTransform a b (cHat x) ∧
       kappaHat (sampleRootTransform a b x) = b * kappaHat x
@@ -210,11 +270,11 @@ theorem isScaleShapeEquivariant_iff {n : ℕ} (cHat kappaHat : (Fin n → ℝ) �
           kappaHat (sampleRootTransform a b x) = b * kappaHat x := by
   unfold IsScaleShapeEquivariant; rfl
 
-/-- Scale–shape equivariance specializes at `b = 1` to scale equivariance of `ĉ`
+/-- Scale–shape equivariance specializes at `b = 1` to positive-sample scale equivariance of `ĉ`
 (Section 3, line 268). -/
 theorem isScaleEquivariant_of_isScaleShapeEquivariant {n : ℕ}
     {cHat kappaHat : (Fin n → ℝ) → ℝ} (heq : IsScaleShapeEquivariant cHat kappaHat) :
-    IsScaleEquivariant cHat := by
+    IsPosScaleEquivariant cHat := by
   intro a x ha hx
   have h1 := (heq a 1 x ha zero_lt_one hx).1
   have hsample : sampleRootTransform a 1 x = fun j ↦ a * x j := by
@@ -225,7 +285,8 @@ theorem isScaleEquivariant_of_isScaleShapeEquivariant {n : ℕ}
 /-- A test statistic `T` on positive samples is invariant under root-type transformations
 (Eq. (3.6), line 289) if `T(a X_1^{1/b}, …, a X_n^{1/b}) = T(X_1, …, X_n)` for all
 `a, b > 0`. -/
-@[expose] def IsRootTransformInvariantTest {n : ℕ} (T : (Fin n → ℝ) → ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsRootTransformInvariantTest {n : ℕ} (T : (Fin n → ℝ) → ℝ) : Prop :=
   ∀ (a b : ℝ) (x : Fin n → ℝ), 0 < a → 0 < b → (∀ j, 0 < x j) →
     T (sampleRootTransform a b x) = T x
 
@@ -235,11 +296,11 @@ theorem isRootTransformInvariantTest_iff {n : ℕ} (T : (Fin n → ℝ) → ℝ)
         T (sampleRootTransform a b x) = T x := by
   unfold IsRootTransformInvariantTest; rfl
 
-/-- Root-transform invariance specializes at `b = 1` to scale invariance (Eq. (3.1),
-Section 3, line 268). -/
+/-- Root-transform invariance specializes at `b = 1` to positive-sample scale invariance
+(Eq. (3.1), Section 3, line 268). -/
 theorem isScaleInvariantTest_of_isRootTransformInvariantTest {n : ℕ}
     {T : (Fin n → ℝ) → ℝ} (hT : IsRootTransformInvariantTest T) :
-    IsScaleInvariantTest T := by
+    IsPosScaleInvariantTest T := by
   intro a x ha hx
   have h1 := hT a 1 x ha zero_lt_one hx
   have hsample : sampleRootTransform a 1 x = fun j ↦ a * x j := by
@@ -248,6 +309,7 @@ theorem isScaleInvariantTest_of_isRootTransformInvariantTest {n : ℕ}
   rwa [hsample] at h1
 
 /-- Standardized observations `Ŷ_j = (X_j / ĉ(X))^{κ̂(X)}` (Eq. (3.5), line 287). -/
+@[nolint defsWithUnderscore]
 noncomputable def scaleShapeStandardize {n : ℕ} (cHat kappaHat : (Fin n → ℝ) → ℝ)
     (x : Fin n → ℝ) (j : Fin n) : ℝ :=
   (x j / cHat x) ^ kappaHat x

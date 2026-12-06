@@ -41,7 +41,7 @@ polynomial automorphism (`IsModGradedAlgEquiv`), yielding the quotient group iso
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2307_07823
 

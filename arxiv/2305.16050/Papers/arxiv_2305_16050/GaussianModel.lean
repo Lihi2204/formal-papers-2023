@@ -78,7 +78,7 @@ All results are proved under standard Lean axioms (`propext`, `Classical.choice`
 ## Source correspondence
 
 Supports the perturbative verification in Appendix C (`sec:appendix_concreteExample`) and the
-non-vacuity / Case-1 counterexamples for `Paper.tex`
+non-vacuity and source-discrepancy counterexamples for `Paper.tex`
 (arXiv:2305.16050v1).
 
 ## Formalization Notes

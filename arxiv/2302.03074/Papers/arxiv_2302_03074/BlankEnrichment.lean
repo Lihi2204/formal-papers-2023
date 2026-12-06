@@ -19,21 +19,20 @@ import Mathlib.Tactic.Linarith
 /-!
 # Blank Enrichment and General Composition of BMRS Interpretations
 
-This module formalizes Sections 6.2–6.3 and Section 7 (`def:comp`, `thm:comp`) of Bhaskar,
+This module formalizes Sections 6.2–6.3 and Section 7 (Definition 19, Theorem 4) of Bhaskar,
 Chandlee, and Jardine, *"Rational functions via recursive schemes"* (`arXiv:2302.03074`):
 
 - Non-blank index maps `starIdx` (`x⋆`), `succNonBlank` (`x^S`), and `predNonBlank` (`x^P`).
 - Source-note counterexample to the literal `maxc` equations (lines 797–798) and verified
-  repaired `maxc` / `minc` schemes satisfying Remark `rem:properties of blanked out string`.
-- Source-note counterexample to the unguarded `def:T star` equations (lines 831–833),
-  showing divergence on trailing blanks for literal Theorem `thm:correctness of star transf`
+  repaired `maxc` / `minc` schemes satisfying Remark 1.
+- Source-note counterexample to the unguarded Definition 16 equations (lines 831–833),
+  showing divergence on trailing blanks for literal Theorem 2
   and Lemma 5 (`π_b` strict).
-- Guarded star transformation (`starTerm`, `starBMRS`) and Theorem
-  `thm:correctness of star transf` (`eval_starBMRS_of_eval`, `eval_starBMRS_succ_of_eval`,
-  `eval_starBMRS_pred_of_eval`).
+- Guarded star transformation (`starTerm`, `starBMRS`) and Theorem 2
+  (`eval_starBMRS_of_eval`, `eval_starBMRS_succ_of_eval`, `eval_starBMRS_pred_of_eval`).
 - Blank enrichment (`blankEnrich`, `π_b`), Lemma 5 (`blankEnrich_strict`), and
-  Theorem `thm:correctnes of pi_b` (`deleteBlanks_transduction_blankEnrich`).
-- General composition `comp` (`def:comp`) and Theorem `thm:comp` (`transduction_comp`).
+  Theorem 3 (`deleteBlanks_transduction_blankEnrich`).
+- General composition `comp` (Definition 19) and Theorem 4 (`transduction_comp`).
 -/
 
 public section
@@ -548,9 +547,9 @@ theorem eval_minc_iff {β : Type*} {s : List (Option β)} {x : Fin s.length}
   · intro hev; exact hdet.deterministic hev
   · rintro rfl; exact hdet
 
-/-! ## Source note: Counterexample to unguarded `def:T star` (lines 831–833) -/
+/-! ## Source note: Counterexample to unguarded Definition 16 (lines 831–833) -/
 
-/-- Three tags for `f⋆`, `f^S`, `f^P` (Definition `def:T star`). -/
+/-- Three tags for `f⋆`, `f^S`, `f^P` (Definition 16). -/
 inductive StarTag : Type
   | star
   | succ
@@ -564,7 +563,7 @@ instance instFintypeStarTag : Fintype StarTag where
 /-- Recursive function names for `p⋆`: three copies of each `f : F` plus `maxc`/`minc`. -/
 abbrev StarFun (F : Type*) := (F × StarTag) ⊕ MaxMinTag
 
-/-- Literal unguarded star transformation from Definition `def:T star` (lines 819–837):
+/-- Literal unguarded star transformation from Definition 16 (lines 819–837):
 translates `f(S x)` directly to `f^S(S x)` without guarding on `maxc(x)`. -/
 def unguardedStarTerm {β F : Type*} : Term β F .bool → Term (Option β) (StarFun F) .bool
   | .tt => .tt
@@ -591,8 +590,8 @@ def unguardedStarBMRS {β F : Type*} (p : HeadlessBMRS β F) :
           (unguardedStarTerm (p.defs f))
     | Sum.inr tag => (maxMinDef tag).mapFun Sum.inr
 
-/-- Counterexample to literal Theorem `thm:correctness of star transf` (and literal Lemma 5)
-under the unguarded `def:T star`: for `p` with `f(x) = tt`, `T = f(S x)`, and `s = [some (), none]`,
+/-- Counterexample to literal Theorem 2 (and literal Lemma 5) under the unguarded
+Definition 16: for `p` with `f(x) = tt`, `T = f(S x)`, and `s = [some (), none]`,
 `d(s), 0⋆ ⊢_p f(S x) → true`, yet `s, 0 ⊢_{p⋆} f^S(S x) → b` fails for every `b : Bool` because
 `f^S` diverges at trailing blank index `1`. -/
 theorem unguardedStar_counterexample :
@@ -643,9 +642,9 @@ theorem unguardedStar_counterexample :
   rcases h1 with ⟨m, hm⟩
   exact hdiv m hm
 
-/-! ## Repaired star transformation (`def:T star`, `thm:correctness of star transf`) -/
+/-! ## Repaired star transformation (Definition 16, Theorem 2) -/
 
-/-- Repaired star transformation `T ↦ T⋆` (Definition `def:T star` with `maxc`/`minc` guards
+/-- Repaired star transformation `T ↦ T⋆` (Definition 16 with `maxc`/`minc` guards
 on `f(S x)` and `f(P x)` to avoid diverging on trailing/leading blanks). -/
 def starTerm {β F : Type*} : Term β F .bool → Term (Option β) (StarFun F) .bool
   | .tt => .tt
@@ -683,7 +682,7 @@ private theorem eval_starBMRS_maxMin_iff {β F : Type*} (p : HeadlessBMRS β F)
     Sum.inr (fun _ ↦ rfl) (s := s) (x := x) (t := .call tag .var) (v := b)
   simpa only [Term.mapFun_call, Term.mapFun_var] using h
 
-/-- Joint correctness of the star transformation (Theorem `thm:correctness of star transf`):
+/-- Joint correctness of the star transformation (Theorem 2):
 all three simulation statements proved simultaneously by induction on `EvalN` depth `n`. -/
 private theorem eval_starBMRS_joint {β F : Type*} {p : HeadlessBMRS β F} (hp : p.IsNormalForm)
     (s : List (Option β)) :
@@ -993,7 +992,7 @@ private theorem eval_starBMRS_joint {β F : Type*} {p : HeadlessBMRS β F} (hp :
                     exact .call (.var z) (.iteFalse (.charFalse (.var z) (by simp [hcz])) hbody)
           exact hrec x.val x rfl hxp
 
-/-- Theorem `thm:correctness of star transf` (part 1): for any `s ∈ Γ_□⋆`, normal-form
+/-- Theorem 2 (part 1): for any `s ∈ Γ_□⋆`, normal-form
 headless `Γ`-BMRS `p`, non-blank index `x` of `s`, normal-form boolean `p`-term `T`, and `b`:
 `d(s), x⋆ ⊢_p T → b → s, x ⊢_{p⋆} T⋆ → b`. -/
 theorem eval_starBMRS_of_eval {β F : Type*} {p : HeadlessBMRS β F} (hp : p.IsNormalForm)
@@ -1004,7 +1003,7 @@ theorem eval_starBMRS_of_eval {β F : Type*} {p : HeadlessBMRS β F} (hp : p.IsN
   obtain ⟨n, hn⟩ := eval_iff_exists_evalN.mp h
   exact (eval_starBMRS_joint hp s n).1 x hx t ht b hn
 
-/-- Theorem `thm:correctness of star transf` (part 2): if `x^S = some y`, then
+/-- Theorem 2 (part 2): if `x^S = some y`, then
 `d(s), y ⊢_p f(x) → b → s, x ⊢_{p⋆} f^S(x) → b`. -/
 theorem eval_starBMRS_succ_of_eval {β F : Type*} {p : HeadlessBMRS β F} (hp : p.IsNormalForm)
     {s : List (Option β)} {x : Fin s.length} {y : Fin (deleteBlanks s).length}
@@ -1014,7 +1013,7 @@ theorem eval_starBMRS_succ_of_eval {β F : Type*} {p : HeadlessBMRS β F} (hp : 
   obtain ⟨n, hn⟩ := eval_iff_exists_evalN.mp h
   exact (eval_starBMRS_joint hp s n).2.1 x y f b hxs hn
 
-/-- Theorem `thm:correctness of star transf` (part 3): if `x^P = some y`, then
+/-- Theorem 2 (part 3): if `x^P = some y`, then
 `d(s), y ⊢_p f(x) → b → s, x ⊢_{p⋆} f^P(x) → b`. -/
 theorem eval_starBMRS_pred_of_eval {β F : Type*} {p : HeadlessBMRS β F} (hp : p.IsNormalForm)
     {s : List (Option β)} {x : Fin s.length} {y : Fin (deleteBlanks s).length}
@@ -1024,7 +1023,7 @@ theorem eval_starBMRS_pred_of_eval {β F : Type*} {p : HeadlessBMRS β F} (hp : 
   obtain ⟨n, hn⟩ := eval_iff_exists_evalN.mp h
   exact (eval_starBMRS_joint hp s n).2.2 x y f b hxp hn
 
-/-! ## Section 6.3: Blank enrichment `π_b` (Lemma 5, Theorem `thm:correctnes of pi_b`) -/
+/-! ## Section 6.3: Blank enrichment `π_b` (Lemma 5, Theorem 3) -/
 
 /-- Recursive function-name type for `blankEnrich π`. -/
 abbrev BlankEnrichFun {α β F : Type*} {m : ℕ} [Fintype α] [Fintype F]
@@ -1136,7 +1135,7 @@ private theorem flatMap_finRange_deleteBlanks {β γ : Type*} (s : List (Option 
             ext
             simp [starIdx_val, nonBlankBefore, List.take_succ_cons, deleteBlanks_cons_some]
 
-/-- Theorem `thm:correctnes of pi_b`: for any strict `π : Option α × m → β` and any
+/-- Theorem 3: for any strict `π : Option α × m → β` and any
 `s ∈ Option β⋆`, `d(⟦π_b⟧(s)) = d(⟦π⟧(d(s)))`. -/
 theorem deleteBlanks_transduction_blankEnrich {α β F : Type*} {m : ℕ} [Fintype α] [Fintype F]
     {π : Interpretation (Option α) β m F} (hπ : π.Strict) (s : List (Option β)) :
@@ -1187,7 +1186,7 @@ theorem deleteBlanks_transduction_blankEnrich {α β F : Type*} {m : ℕ} [Finty
             (eval_starBMRS_of_eval hπN_nf.1 hx (hπN_nf.2 (some σ') r) hσ)
     rw [h1, h2]
 
-/-! ## Section 7: General syntactic composition (`def:comp`, `thm:comp`) -/
+/-! ## Section 7: General syntactic composition (Definition 19, Theorem 4) -/
 
 /-- Recursive function-name type for general composition `comp ρ π`. -/
 abbrev CompFun {α γ F₁ : Type*} {m n : ℕ} [Fintype γ] [Fintype α] [Fintype F₁]
@@ -1195,7 +1194,7 @@ abbrev CompFun {α γ F₁ : Type*} {m n : ℕ} [Fintype γ] [Fintype α] [Finty
   StrictCompFun (m := m) (blankEnrich (strictify ρ)) F₂
 
 /-- General syntactic composition `ρ ⊗ π = (ρ'_b ⊗ π')†` for arbitrary (not necessarily strict)
-order-preserving BMRS interpretations `ρ : γ × n → α` and `π : α × m → β` (`def:comp`). -/
+order-preserving BMRS interpretations `ρ : γ × n → α` and `π : α × m → β` (Definition 19). -/
 noncomputable def comp {α β γ F₁ F₂ : Type*} {m n : ℕ} [Fintype γ] [Fintype α] [Fintype F₁]
     (ρ : Interpretation γ α n F₁) (π : Interpretation α β m F₂) :
     Interpretation γ β (m * n) (CompFun (m := m) ρ F₂) :=
@@ -1209,7 +1208,7 @@ theorem comp_wellDefined {α β γ F₁ F₂ : Type*} {m n : ℕ} [Fintype γ] [
   destrictify_wellDefined
     (strictComp_strict (blankEnrich_strict (strictify_strict hρ)) (strictify_strict hπ)).wellDefined
 
-/-- Theorem `thm:comp`: for any well-defined order-preserving BMRS interpretations
+/-- Theorem 4: for any well-defined order-preserving BMRS interpretations
 `ρ : γ × n → α` and `π : α × m → β`, `⟦ρ ⊗ π⟧ = ⟦ρ⟧ ∘ ⟦π⟧`. -/
 theorem transduction_comp {α β γ F₁ F₂ : Type*} {m n : ℕ} [Fintype γ] [Fintype α] [Fintype F₁]
     {ρ : Interpretation γ α n F₁} {π : Interpretation α β m F₂}

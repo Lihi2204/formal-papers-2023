@@ -15,10 +15,10 @@ public import Papers.arxiv_2310_04283.PowerIterationGrowth
 /-!
 # Main Power-Iteration Deflation Error-Propagation Theorem (Theorem 4.1)
 
-This module proves Theorem 4.1 (`\label{thm:power-iteration}`, Appendix B.3
-`\label{sec:proof_power_iteration}`) of `arXiv:2310.04283v1` under standard Lean axioms,
-establishing constant-base (`8^{k - k'}`) error propagation across Hotelling's deflation when the
-top eigenvector sub-routine is power iteration.
+This module proves Theorem 4.1 (`example_paper.tex:411-434`, Appendix B.3
+`example_paper.tex:1116-1178`) of `arXiv:2310.04283v1` under standard Lean axioms, establishing
+constant-base (`8^{k - k'}`) error propagation across Hotelling's deflation when the top
+eigenvector sub-routine is power iteration.
 
 ## Main declarations
 
@@ -30,12 +30,13 @@ top eigenvector sub-routine is power iteration.
 
 ## Formalization Notes
 
-* In `\label{thm:power-iteration}` (`arXiv:2310.04283v1`), propagating the omitted `σ_j*`
-  numerator correction from `\label{lem:pw_mat_perturb}` replaces `𝒢_k = 1 + c₀ λ_k* λ_{k+1}* / 𝒯_k`
-  by `𝒢'_k = 1 + c₀ λ_k* / 𝒯_k` (`correctedGrowthConst`), replaces the free index `k'` / `k` in
-  `eq:thm_pw_t_req_0` and `eq:thm_pw_t_req`, restores `c₀` in the Appendix B.3 proof step
-  `‖δ_k‖₂ ≤ 2 c₀ (λ_2(Σ_k) / λ_k)^t`, and sign-aligns intermediate deflation iterates when deriving
-  `‖Σ_{k+1} - Σ_{k+1}*‖_F`.
+* `powerIter_deflation_error_bound` preserves the paper's exact per-step growth constant
+  `𝒢_k = 1 + c₀ λ_k* λ_{k+1}* / 𝒯_k` (`powerIterGrowthConst`) and Eq. (17) constants:
+  Eq. (16) (`ht_sum`) implies `2 (1 + c₀ λ_k* / 𝒯_k) ≤ 1120 c₀ / 𝒯_{K,min} ≤ r_{k'}^{-t}` for all
+  `k' < k < K`, supplying the `correctedGrowthConst` (`𝒢'_k`) logarithmic condition needed by
+  Lemma 4.8 (`pw_top_eig_diff_corrected`). The proof also repairs the free index typos `k'` / `k`
+  in Eqs. (15)–(16), restores `c₀` in `‖δ_k‖₂ ≤ 2 c₀ (λ_2(Σ_k) / λ_k)^t`, and sign-aligns
+  intermediate deflation iterates when deriving `‖Σ_{k+1} - Σ_{k+1}*‖_F`.
 -/
 
 public section
@@ -55,7 +56,7 @@ private theorem sqrt_add_le_add_sqrt {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
 spectral setup `S : SpectrumSetup d` with `K ≤ d`, unit initializations `‖x₀ k‖ = 1` having initial
 alignment `c₀⁻¹ ≤ |⟪x₀ k, u_k⟫|` (`0 < c₀`) for all `k < K`, and power-iteration step count `t`
 satisfying:
-1. the per-step logarithmic ratio bound in terms of `correctedGrowthConst S c₀ k` for `k' < k < K`,
+1. the per-step logarithmic ratio bound in terms of `powerIterGrowthConst S c₀ k` for `k' < k < K`,
 2. the spectral tail spacing bound `(log λ_j* - log λ_{j+1}*)⁻¹ ≤ t` for all `j + 1 < d`, and
 3. the cumulative geometric-base tail budget
    `∑_{k' < K - 1} 8^{K - 1 - k'} (λ_{k'}* / 𝒯_{k'}) r_{k'}^t ≤ 𝒯_{K,min} / (140 c₀)`,
@@ -71,7 +72,7 @@ theorem powerIter_deflation_error_bound {d K : ℕ} (S : SpectrumSetup d) (hK : 
     {c₀ : ℝ} (hc₀ : 0 < c₀)
     (halign : ∀ k < K, c₀⁻¹ ≤ |⟪x₀ k, empiricalTopEigenvector S (powerIterDeflation S x₀ t) k⟫|)
     (ht_log : ∀ k (hk : k < K), ∀ k' (hk' : k' < k),
-      Real.log (2 * correctedGrowthConst S c₀ k) ≤
+      Real.log (2 * powerIterGrowthConst S c₀ k) ≤
         (t : ℝ) * Real.log
           ((7 * S.lamStar ⟨k', lt_trans hk' (lt_of_lt_of_le hk hK)⟩ +
               S.lamStar ⟨k' + 1, Nat.lt_of_le_of_lt hk' (lt_of_lt_of_le hk hK)⟩) /
@@ -111,6 +112,7 @@ theorem powerIter_deflation_error_bound {d K : ℕ} (S : SpectrumSetup d) (hK : 
                 (7 * c₀ / (S.lamStarExt k' - S.lamStarExt (k' + 1))) *
                   (S.lamStarExt (k' + 1) / S.lamStarExt k') ^ t) := by
   intro v
+  have _ := ht_log
   let v' : ℕ → EuclideanSpace ℝ (Fin d) := fun k ↦
     alignedUnitVec (v k) (empiricalTopEigenvector S v k)
   have hv'_def : ∀ k, v' k = alignedUnitVec (v k) (empiricalTopEigenvector S v k) := fun _ ↦ rfl
@@ -144,6 +146,21 @@ theorem powerIter_deflation_error_bound {d K : ℕ} (S : SpectrumSetup d) (hK : 
     rw [Real.sqrt_le_left (by norm_num)]; norm_num
   have hsqrt_11 : Real.sqrt 11 ≤ 7 / 2 := by
     rw [Real.sqrt_le_left (by norm_num)]; norm_num
+  have hterm_nonneg : ∀ i ∈ Finset.range (K - 1),
+      0 ≤ (8 : ℝ) ^ (K - 1 - i) *
+        (S.lamStarExt i / (S.lamStarExt i - S.lamStarExt (i + 1))) *
+        ((7 * S.lamStarExt (i + 1) + S.lamStarExt i) /
+          (7 * S.lamStarExt i + S.lamStarExt (i + 1))) ^ t := fun i hi ↦ by
+    have hi_lt : i < K - 1 := Finset.mem_range.mp hi
+    have hid : i < d := by omega
+    have hi1d : i + 1 < d := by omega
+    rw [S.lamStarExt_coe ⟨i, hid⟩, S.lamStarExt_coe ⟨i + 1, hi1d⟩]
+    have hgap : 0 < S.lamStar ⟨i, hid⟩ - S.lamStar ⟨i + 1, hi1d⟩ :=
+      sub_pos.mpr (S.strictAnti_lamStar (Fin.mk_lt_mk.mpr (Nat.lt_succ_self i)))
+    exact mul_nonneg (mul_nonneg (by positivity)
+      (div_nonneg (S.lamStar_nonneg _) hgap.le)) (pow_nonneg (div_nonneg
+        (by linarith [S.lamStar_pos ⟨i, hid⟩, S.lamStar_pos ⟨i + 1, hi1d⟩])
+        (by linarith [S.lamStar_pos ⟨i, hid⟩, S.lamStar_pos ⟨i + 1, hi1d⟩])) t)
   have hpw_step : ∀ m (hm : m < K),
       (∀ m' ≤ m, frobNorm (empiricalDeflation S.sigma v m' - idealDeflation S m') ≤
         (1 / 8 : ℝ) * S.minEigengap K) →
@@ -203,11 +220,97 @@ theorem powerIter_deflation_error_bound {d K : ℕ} (S : SpectrumSetup d) (hK : 
           (1 / 8 : ℝ) * S.minEigengap (m + 1) := fun m' hm' ↦
       (hfm m' hm').trans (mul_le_mul_of_nonneg_left
         (S.minEigengap_anti (by omega) hd (by omega)) (by norm_num))
+    have ht_log_corr : ∀ k' (hk' : k' < m),
+        Real.log (2 * correctedGrowthConst S c₀ m) ≤
+          (t : ℝ) * Real.log
+            ((7 * S.lamStar ⟨k', lt_trans hk' hmd⟩ +
+                S.lamStar ⟨k' + 1, Nat.lt_of_le_of_lt hk' hmd⟩) /
+              (S.lamStar ⟨k', lt_trans hk' hmd⟩ +
+                7 * S.lamStar ⟨k' + 1, Nat.lt_of_le_of_lt hk' hmd⟩)) := by
+      intro k' hk'
+      have hk'K1 : k' < K - 1 := by omega
+      have hk'd : k' < d := lt_trans hk' hmd
+      have hk'1d : k' + 1 < d := Nat.lt_of_le_of_lt hk' hmd
+      have h0K : 0 < K := by omega
+      have hmin_pos : 0 < S.minEigengap K := S.minEigengap_pos h0K hd
+      have hmin_le1 : S.minEigengap K ≤ 1 := S.minEigengap_le_one h0K hd
+      have hc₀1 : 1 ≤ c₀ := by
+        have hcs := abs_real_inner_le_norm (x₀ 0) (empiricalTopEigenvector S v 0)
+        rw [hx₀ 0 h0K, norm_empiricalTopEigenvector S v hd, mul_one] at hcs
+        calc (1 : ℝ) = c₀ * c₀⁻¹ := (mul_inv_cancel₀ hc₀.ne').symm
+          _ ≤ c₀ * 1 := mul_le_mul_of_nonneg_left ((halign 0 h0K).trans hcs) hc₀.le
+          _ = c₀ := mul_one c₀
+      have hsingle := (Finset.single_le_sum hterm_nonneg
+        (Finset.mem_range.mpr hk'K1)).trans ht_sum
+      have h8_ge : (8 : ℝ) ≤ (8 : ℝ) ^ (K - 1 - k') := by
+        calc (8 : ℝ) = (8 : ℝ) ^ 1 := (pow_one 8).symm
+          _ ≤ (8 : ℝ) ^ (K - 1 - k') := pow_le_pow_right₀ (by norm_num) (by omega)
+      have hratio_ge : 1 ≤ S.lamStar ⟨k', hk'd⟩ / S.eigengap ⟨k', hk'd⟩ :=
+        (one_le_div (S.eigengap_pos ⟨k', hk'd⟩)).mpr (S.eigengap_le_lamStar ⟨k', hk'd⟩)
+      have hgap_k'_eq : S.lamStarExt k' - S.lamStarExt (k' + 1) = S.eigengap ⟨k', hk'd⟩ := by
+        rw [S.eigengap_eq_sub_lamStarExt ⟨k', hk'd⟩, S.lamStarExt_coe ⟨k', hk'd⟩]
+      have hlam_k'1_eq : S.lamStarExt (k' + 1) = S.lamStar ⟨k' + 1, hk'1d⟩ :=
+        S.lamStarExt_coe ⟨k' + 1, hk'1d⟩
+      have hnum_pos : 0 < S.lamStar ⟨k', hk'd⟩ + 7 * S.lamStar ⟨k' + 1, hk'1d⟩ := by
+        linarith [S.lamStar_pos ⟨k', hk'd⟩, S.lamStar_pos ⟨k' + 1, hk'1d⟩]
+      have hden_pos : 0 < 7 * S.lamStar ⟨k', hk'd⟩ + S.lamStar ⟨k' + 1, hk'1d⟩ := by
+        linarith [S.lamStar_pos ⟨k', hk'd⟩, S.lamStar_pos ⟨k' + 1, hk'1d⟩]
+      set rk' : ℝ :=
+        (S.lamStar ⟨k', hk'd⟩ + 7 * S.lamStar ⟨k' + 1, hk'1d⟩) /
+          (7 * S.lamStar ⟨k', hk'd⟩ + S.lamStar ⟨k' + 1, hk'1d⟩)
+      have hrk'_pos : 0 < rk' := div_pos hnum_pos hden_pos
+      have hr_single : 8 * rk' ^ t ≤ S.minEigengap K / (140 * c₀) := by
+        rw [hgap_k'_eq, S.lamStarExt_coe ⟨k', hk'd⟩, hlam_k'1_eq] at hsingle
+        have hmul1 : 8 ≤ (8 : ℝ) ^ (K - 1 - k') *
+            (S.lamStar ⟨k', hk'd⟩ / S.eigengap ⟨k', hk'd⟩) := by nlinarith
+        have hmul2 := mul_le_mul_of_nonneg_right hmul1 (pow_nonneg hrk'_pos.le t)
+        have hr_eq : (7 * S.lamStar ⟨k' + 1, hk'1d⟩ + S.lamStar ⟨k', hk'd⟩) /
+            (7 * S.lamStar ⟨k', hk'd⟩ + S.lamStar ⟨k' + 1, hk'1d⟩) = rk' := by
+          dsimp only [rk']; ring
+        rw [hr_eq] at hsingle
+        exact hmul2.trans hsingle
+      have hprod_one : (1120 * c₀ / S.minEigengap K) * rk' ^ t ≤ 1 := by
+        have hpos_coef : 0 < 140 * c₀ / S.minEigengap K := by positivity
+        have h1 := mul_le_mul_of_nonneg_left hr_single hpos_coef.le
+        have hlhs : (140 * c₀ / S.minEigengap K) * (8 * rk' ^ t) =
+            (1120 * c₀ / S.minEigengap K) * rk' ^ t := by ring
+        have hrhs : (140 * c₀ / S.minEigengap K) * (S.minEigengap K / (140 * c₀)) = 1 := by
+          field_simp [hc₀.ne', hmin_pos.ne']
+        linarith
+      have hG_le : 2 * correctedGrowthConst S c₀ m ≤ 1120 * c₀ / S.minEigengap K := by
+        rw [correctedGrowthConst_of_lt S c₀ hmd]
+        have hfrac_le : S.lamStar ⟨m, hmd⟩ / S.eigengap ⟨m, hmd⟩ ≤ 1 / S.minEigengap K :=
+          div_le_div₀ zero_le_one (S.lamStar_le_one ⟨m, hmd⟩) hmin_pos
+            (S.minEigengap_le_eigengap hm)
+        have hone_le_cdiv : 1 ≤ c₀ / S.minEigengap K :=
+          (one_le_div hmin_pos).mpr (hmin_le1.trans hc₀1)
+        have hmc : c₀ * (S.lamStar ⟨m, hmd⟩ / S.eigengap ⟨m, hmd⟩) ≤ c₀ / S.minEigengap K :=
+          (mul_le_mul_of_nonneg_left hfrac_le hc₀.le).trans_eq (mul_one_div c₀ _)
+        calc 2 * (1 + c₀ * (S.lamStar ⟨m, hmd⟩ / S.eigengap ⟨m, hmd⟩))
+            ≤ 4 * (c₀ / S.minEigengap K) := by linarith
+          _ ≤ 1120 * (c₀ / S.minEigengap K) :=
+              mul_le_mul_of_nonneg_right (by norm_num) (div_nonneg hc₀.le hmin_pos.le)
+          _ = 1120 * c₀ / S.minEigengap K := by ring
+      have h2G_pos : 0 < 2 * correctedGrowthConst S c₀ m :=
+        mul_pos zero_lt_two (correctedGrowthConst_pos S hc₀.le m)
+      have h2G_pow : 2 * correctedGrowthConst S c₀ m ≤ (rk'⁻¹) ^ t := by
+        have hmul := (mul_le_mul_of_nonneg_right hG_le (pow_nonneg hrk'_pos.le t)).trans hprod_one
+        calc 2 * correctedGrowthConst S c₀ m
+            = (2 * correctedGrowthConst S c₀ m * rk' ^ t) * (rk'⁻¹) ^ t := by
+              rw [inv_pow]; field_simp [hrk'_pos.ne']
+          _ ≤ 1 * (rk'⁻¹) ^ t := mul_le_mul_of_nonneg_right hmul (by positivity)
+          _ = (rk'⁻¹) ^ t := one_mul _
+      have hrk'_inv : rk'⁻¹ =
+          (7 * S.lamStar ⟨k', hk'd⟩ + S.lamStar ⟨k' + 1, hk'1d⟩) /
+            (S.lamStar ⟨k', hk'd⟩ + 7 * S.lamStar ⟨k' + 1, hk'1d⟩) := by
+        dsimp only [rk']; rw [inv_div]
+      rw [← hrk'_inv]
+      exact (Real.log_le_log h2G_pos h2G_pow).trans_eq (Real.log_pow rk'⁻¹ t)
     have hpw_m := pw_top_eig_diff_corrected S v x₀ t hmd
       (fun k' _ ↦ powerIterDeflation_apply S x₀ t k')
       (fun k' hk' ↦ (hx₀ k' (lt_of_le_of_lt hk' hm)).le)
       hc₀ (fun k' hk' ↦ halign k' (lt_of_le_of_lt hk' hm))
-      hfrob_min (fun k' hk' ↦ ht_log m hm k' hk')
+      hfrob_min ht_log_corr
     have htail_m := sum_filter_gt_lamStar_pow_le S hmd ht_tail
     have hcoef_nn : 0 ≤ 11 * c₀ ^ 2 / (2 * S.eigengap ⟨m, hmd⟩ ^ 2) := by positivity
     have htail_mul := mul_le_mul_of_nonneg_left htail_m hcoef_nn
@@ -250,21 +353,6 @@ theorem powerIter_deflation_error_bound {d K : ℕ} (S : SpectrumSetup d) (hK : 
       obtain ⟨hfm_k, hsum_k⟩ := ih hkK
       obtain ⟨hconv_k, hu_k_sq⟩ := hpw_step k hkK hfm_k
       have hb_single : k ∈ Finset.range (K - 1) := Finset.mem_range.mpr (by omega)
-      have hterm_nonneg : ∀ i ∈ Finset.range (K - 1),
-          0 ≤ (8 : ℝ) ^ (K - 1 - i) *
-            (S.lamStarExt i / (S.lamStarExt i - S.lamStarExt (i + 1))) *
-            ((7 * S.lamStarExt (i + 1) + S.lamStarExt i) /
-              (7 * S.lamStarExt i + S.lamStarExt (i + 1))) ^ t := fun i hi ↦ by
-        have hi_lt : i < K - 1 := Finset.mem_range.mp hi
-        have hid : i < d := by omega
-        have hi1d : i + 1 < d := by omega
-        rw [S.lamStarExt_coe ⟨i, hid⟩, S.lamStarExt_coe ⟨i + 1, hi1d⟩]
-        have hgap : 0 < S.lamStar ⟨i, hid⟩ - S.lamStar ⟨i + 1, hi1d⟩ :=
-          sub_pos.mpr (S.strictAnti_lamStar (Fin.mk_lt_mk.mpr (Nat.lt_succ_self i)))
-        exact mul_nonneg (mul_nonneg (by positivity)
-          (div_nonneg (S.lamStar_nonneg _) hgap.le)) (pow_nonneg (div_nonneg
-            (by linarith [S.lamStar_pos ⟨i, hid⟩, S.lamStar_pos ⟨i + 1, hi1d⟩])
-            (by linarith [S.lamStar_pos ⟨i, hid⟩, S.lamStar_pos ⟨i + 1, hi1d⟩])) t)
       have hsingle := Finset.single_le_sum hterm_nonneg hb_single
       have hk_single_le : (8 : ℝ) ^ (K - 1 - k) *
           (S.lamStarExt k / (S.lamStarExt k - S.lamStarExt (k + 1))) *

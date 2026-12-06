@@ -13,7 +13,10 @@ module
 public import Mathlib.Algebra.Polynomial.Derivative
 public import Mathlib.Analysis.Complex.Basic
 
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Mathlib.Topology.Order.IntermediateValue
 
 /-!
 # Multibrot and Newton Lemniscate Iterations
@@ -40,26 +43,37 @@ Stålhammar and Morais Smith (`arXiv:2304.09188v1`).
   rotational equivariance of $F_n$ and invariance of the Multibrot lemniscate under
   multiplication by $(d - 1)$-st roots of unity for integer $d \ge 2$.
 * `Papers.arxiv_2304_09188.newtonStep`, `Papers.arxiv_2304_09188.newtonIter`,
-  `Papers.arxiv_2304_09188.newtonLemniscate`: damped complex Newton iteration and its
-  equipotential contour $|z_n|^2 = r^2$.
+  `Papers.arxiv_2304_09188.IsNewtonStepDomain`, `Papers.arxiv_2304_09188.IsNewtonDomain`,
+  `Papers.arxiv_2304_09188.newtonLemniscate`: damped complex Newton iteration, non-vanishing
+  derivative domain guards $p'(z_k) \ne 0$, equipotential contour $|z_n|^2 = r^2$, and Fig. 4
+  non-vacuity witnesses.
 
 ## Source correspondence
 
 * `Main_Resub.tex` (`arXiv:2304.09188v1`):
-  - Eq. (1) `\label{eq:iteration}` -> `multibrotIter`, `multibrotIter_zero_step`,
+  - Eq. (1) -> `multibrotIter`, `multibrotIter_zero_step`,
     `multibrotIter_succ_step`, `multibrotIter_one_step`, `multibrotIter_two_step`
-  - Eq. (2) `\label{eq:fractalboundary}` -> `multibrotLemniscate`, `mem_multibrotLemniscate_iff`,
+  - Eq. (2) -> `multibrotLemniscate`, `mem_multibrotLemniscate_iff`,
     `multibrotInterior`, `mem_multibrotInterior_iff`, `multibrotExterior`,
-    `mem_multibrotExterior_iff`
+    `mem_multibrotExterior_iff`, `multibrotLemniscate_of_complex`
   - Section 2, line 126 (`|d-1|`-fold rotational symmetry) ->
     `multibrotIter_mul_rootOfUnity`, `mem_multibrotLemniscate_mul_rootOfUnity`,
     `mem_multibrotInterior_mul_rootOfUnity`
-  - Section 5, Eq. (11) `\label{eq:Newton}` & Fig. `\ref{fig:Newton}` -> `newtonStep`,
-    `newtonIter`, `newtonLemniscate`
+  - Section 5, Eq. (11) & Fig. 4 -> `newtonStep`,
+    `newtonIter`, `IsNewtonDomain`, `newtonLemniscate`, `exists_newtonLemniscate_fig4_a`,
+    `exists_newtonLemniscate_fig4_b`
 
 ## Formalization Notes
 
-None.
+* `multibrotIter` and `multibrotLemniscate` parameterize the finite truncation depth `n : ℕ`
+  (matching the finite-step lemniscates in Figs. 1–8) and integer exponent `d : ℕ` ($d \ge 2$ for
+  Multibrot sets and $|d - 1|$-fold rotational symmetry).
+* `multibrotLemniscate` and `newtonLemniscate` take `r : ℝ` (matching the real parameter
+  $d_{I,y} = r$ in Eq. (5) and all Hamiltonian models; `multibrotLemniscate_of_complex` records
+  that $|F_n|^2 = |r|^2$ for $r \in \mathbb{C}$ agrees with `r := ‖r‖`).
+* `newtonStep` uses Lean's totalized complex division; `IsNewtonStepDomain` and
+  `IsNewtonDomain` explicitly guard $p'(z_k) \ne 0$ along the iteration, and
+  `newtonLemniscate` conjoins `IsNewtonDomain p a n z`.
 -/
 
 public section
@@ -222,14 +236,258 @@ theorem newtonIter_zero_step (p : Polynomial ℂ) (a z : ℂ) : newtonIter p a 0
 theorem newtonIter_succ_step (p : Polynomial ℂ) (a : ℂ) (n : ℕ) (z : ℂ) :
     newtonIter p a (n + 1) z = newtonStep p a (newtonIter p a n z) := rfl
 
-/-- Equipotential Newton lemniscate contour $\mathrm{Re}(z_n)^2 + \mathrm{Im}(z_n)^2
-= r^2$ used in Section 5 (`Fig. 4`) to construct exceptional Newton fractals. -/
-@[expose] def newtonLemniscate (p : Polynomial ℂ) (a : ℂ) (n : ℕ) (r : ℝ) : Set ℂ :=
-  {z : ℂ | (newtonIter p a n z).re ^ 2 + (newtonIter p a n z).im ^ 2 = r ^ 2}
+/-- Equivalent norm-squared form of `multibrotLemniscate` matching $|F_n(c, d)|^2 = |r|^2$ in
+`Eq. (2)` for complex radius `r : ℂ`. -/
+theorem multibrotLemniscate_of_complex (d n : ℕ) (r : ℂ) :
+    {c : ℂ | (multibrotIter d n c).re ^ 2 + (multibrotIter d n c).im ^ 2 = ‖r‖ ^ 2} =
+      multibrotLemniscate d n ‖r‖ := rfl
+
+/-- Domain-regularity predicate for a single Newton step: $p'(z) \ne 0$, guarding against
+totalized division by zero in `newtonStep`. -/
+@[expose] def IsNewtonStepDomain (p : Polynomial ℂ) (z : ℂ) : Prop :=
+  (Polynomial.derivative p).eval z ≠ 0
+
+theorem isNewtonStepDomain_def (p : Polynomial ℂ) (z : ℂ) :
+    IsNewtonStepDomain p z ↔ (Polynomial.derivative p).eval z ≠ 0 := Iff.rfl
+
+/-- Clearing denominators in `newtonStep` whenever $p'(z) \ne 0$:
+$p'(z)(z_{\mathrm{next}} - z) = -a\,p(z)$. -/
+theorem derivative_mul_newtonStep_sub {p : Polynomial ℂ} {a z : ℂ}
+    (hz : IsNewtonStepDomain p z) :
+    (Polynomial.derivative p).eval z * (newtonStep p a z - z) = -(a * p.eval z) := by
+  rw [newtonStep_def]
+  have hne : (Polynomial.derivative p).eval z ≠ 0 := hz
+  calc
+    (Polynomial.derivative p).eval z * (z - a * (p.eval z / (Polynomial.derivative p).eval z) - z)
+        = (Polynomial.derivative p).eval z *
+            (-(a * (p.eval z / (Polynomial.derivative p).eval z))) := by ring
+    _ = -(a * ((Polynomial.derivative p).eval z *
+          (p.eval z / (Polynomial.derivative p).eval z))) := by ring
+    _ = -(a * p.eval z) := by rw [mul_div_cancel₀ _ hne]
+
+/-- Domain-regularity predicate for $n$ steps of the damped Newton iteration:
+$p'(z_k) \ne 0$ for every $0 \le k < n$. -/
+@[expose] def IsNewtonDomain (p : Polynomial ℂ) (a : ℂ) (n : ℕ) (z : ℂ) : Prop :=
+  ∀ k < n, (Polynomial.derivative p).eval (newtonIter p a k z) ≠ 0
+
+theorem isNewtonDomain_def (p : Polynomial ℂ) (a : ℂ) (n : ℕ) (z : ℂ) :
+    IsNewtonDomain p a n z ↔
+      ∀ k < n, (Polynomial.derivative p).eval (newtonIter p a k z) ≠ 0 := Iff.rfl
 
 @[simp]
+theorem isNewtonDomain_zero (p : Polynomial ℂ) (a z : ℂ) : IsNewtonDomain p a 0 z := by
+  intro k hk; omega
+
+theorem isNewtonDomain_succ_iff (p : Polynomial ℂ) (a : ℂ) (n : ℕ) (z : ℂ) :
+    IsNewtonDomain p a (n + 1) z ↔
+      IsNewtonDomain p a n z ∧ IsNewtonStepDomain p (newtonIter p a n z) := by
+  constructor
+  · intro h
+    refine ⟨fun k hk ↦ h k (Nat.lt_succ_of_lt hk), h n (Nat.lt_succ_self n)⟩
+  · rintro ⟨hn, hstep⟩ k hk
+    rcases Nat.lt_succ_iff_lt_or_eq.mp hk with hk' | rfl
+    · exact hn k hk'
+    · exact hstep
+
+theorem isNewtonDomain_mono {p : Polynomial ℂ} {a : ℂ} {m n : ℕ} (hmn : m ≤ n) {z : ℂ}
+    (hz : IsNewtonDomain p a n z) : IsNewtonDomain p a m z :=
+  fun k hk ↦ hz k (lt_of_lt_of_le hk hmn)
+
+/-- Equipotential Newton lemniscate contour $\mathrm{Re}(z_n)^2 + \mathrm{Im}(z_n)^2
+= r^2$ restricted to the regular domain `IsNewtonDomain p a n` (where $p'(z_k) \ne 0$ for all
+$0 \le k < n$), used in Section 5 (`Fig. 4`) to construct exceptional Newton fractals. -/
+@[expose] def newtonLemniscate (p : Polynomial ℂ) (a : ℂ) (n : ℕ) (r : ℝ) : Set ℂ :=
+  {z : ℂ | IsNewtonDomain p a n z ∧
+    (newtonIter p a n z).re ^ 2 + (newtonIter p a n z).im ^ 2 = r ^ 2}
+
 theorem mem_newtonLemniscate_iff (p : Polynomial ℂ) (a : ℂ) (n : ℕ) (r : ℝ) (z : ℂ) :
     z ∈ newtonLemniscate p a n r ↔
-      (newtonIter p a n z).re ^ 2 + (newtonIter p a n z).im ^ 2 = r ^ 2 := Iff.rfl
+      IsNewtonDomain p a n z ∧
+        (newtonIter p a n z).re ^ 2 + (newtonIter p a n z).im ^ 2 = r ^ 2 := Iff.rfl
+
+theorem isNewtonDomain_of_mem_newtonLemniscate {p : Polynomial ℂ} {a : ℂ} {n : ℕ} {r : ℝ}
+    {z : ℂ} (hz : z ∈ newtonLemniscate p a n r) : IsNewtonDomain p a n z :=
+  hz.1
+
+/-- At $z = 1$, $p(z) = z^3 - 1$ is fixed by `newtonStep` for any $a \in \mathbb{C}$, with
+$p'(1) = 3 \ne 0$. -/
+theorem newtonIter_cubic_one (a : ℂ) (n : ℕ) :
+    newtonIter (Polynomial.X ^ 3 - 1) a n 1 = 1 ∧
+      IsNewtonDomain (Polynomial.X ^ 3 - 1) a n 1 := by
+  have hp : (Polynomial.X ^ 3 - 1 : Polynomial ℂ).eval 1 = 0 := by simp
+  have hdp : (Polynomial.derivative (Polynomial.X ^ 3 - 1 : Polynomial ℂ)).eval 1 = 3 := by
+    simp [Polynomial.derivative_sub]; norm_num
+  have hfix : ∀ k, newtonIter (Polynomial.X ^ 3 - 1) a k 1 = 1 := by
+    intro k
+    induction k with
+    | zero => rfl
+    | succ k ih => simp [newtonIter_succ_step, ih, newtonStep_def, hp]
+  refine ⟨hfix n, fun k _ ↦ ?_⟩
+  rw [hfix k, hdp]
+  norm_num
+
+private noncomputable def fig4StepA (x : ℝ) : ℝ := x - (x ^ 3 - 1) / (3 * x ^ 2)
+
+private noncomputable def fig4StepB (x : ℝ) : ℝ := x + (x ^ 3 - 1) / (6 * x ^ 2)
+
+private noncomputable def fig4IterA : ℕ → ℝ → ℝ
+  | 0, x => x
+  | n + 1, x => fig4StepA (fig4IterA n x)
+
+private noncomputable def fig4IterB : ℕ → ℝ → ℝ
+  | 0, x => x
+  | n + 1, x => fig4StepB (fig4IterB n x)
+
+private theorem fig4StepA_ge_one {x : ℝ} (hx : 1 ≤ x) : 1 ≤ fig4StepA x := by
+  rw [fig4StepA, le_sub_iff_add_le]
+  have hx0 : 0 < 3 * x ^ 2 := by positivity
+  rw [add_comm, ← le_sub_iff_add_le, div_le_iff₀ hx0]
+  nlinarith [sq_nonneg (x - 1)]
+
+private theorem fig4StepA_ge_two_thirds {x : ℝ} (hx : 1 ≤ x) : 2 / 3 * x ≤ fig4StepA x := by
+  rw [fig4StepA, le_sub_iff_add_le, add_comm, ← le_sub_iff_add_le]
+  have hx0 : 0 < 3 * x ^ 2 := by positivity
+  rw [div_le_iff₀ hx0]
+  nlinarith [sq_nonneg x]
+
+private theorem fig4IterA_bounds :
+    ∀ (k : ℕ) {x : ℝ}, 1 ≤ x → 1 ≤ fig4IterA k x ∧ (2 / 3 : ℝ) ^ k * x ≤ fig4IterA k x
+  | 0, x, hx => ⟨hx, by simp [fig4IterA]⟩
+  | k + 1, x, hx => by
+      have ih := fig4IterA_bounds k hx
+      refine ⟨fig4StepA_ge_one ih.1, ?_⟩
+      calc
+        (2 / 3 : ℝ) ^ (k + 1) * x = (2 / 3 : ℝ) * ((2 / 3 : ℝ) ^ k * x) := by ring
+        _ ≤ (2 / 3 : ℝ) * fig4IterA k x := by nlinarith
+        _ ≤ fig4StepA (fig4IterA k x) := fig4StepA_ge_two_thirds ih.1
+
+private theorem newtonIter_cubic_one_ofReal {x : ℝ} (hx : 1 ≤ x) :
+    ∀ k : ℕ, newtonIter (Polynomial.X ^ 3 - 1) 1 k (x : ℂ) = ((fig4IterA k x : ℝ) : ℂ)
+  | 0 => rfl
+  | k + 1 => by
+      rw [newtonIter_succ_step, newtonIter_cubic_one_ofReal hx k, fig4IterA, newtonStep_def,
+        fig4StepA]
+      have hdp : (Polynomial.derivative (Polynomial.X ^ 3 - 1 : Polynomial ℂ)).eval
+          ((fig4IterA k x : ℝ) : ℂ) = ((3 * fig4IterA k x ^ 2 : ℝ) : ℂ) := by
+        simp [Polynomial.derivative_sub]; norm_num
+      have hp : (Polynomial.X ^ 3 - 1 : Polynomial ℂ).eval ((fig4IterA k x : ℝ) : ℂ) =
+          ((fig4IterA k x ^ 3 - 1 : ℝ) : ℂ) := by simp
+      rw [hdp, hp, one_mul]
+      push_cast
+      rfl
+
+private theorem continuousOn_fig4IterA (k : ℕ) : ContinuousOn (fig4IterA k) (Set.Ici (1 : ℝ)) := by
+  induction k with
+  | zero => exact continuous_id.continuousOn
+  | succ k ih =>
+      refine ih.sub ((ContinuousOn.sub (ih.pow 3) continuousOn_const).div
+        (continuousOn_const.mul (ih.pow 2)) ?_)
+      intro x hx
+      have hx1 : 1 ≤ fig4IterA k x := (fig4IterA_bounds k hx).1
+      positivity
+
+private theorem fig4StepB_ge {x : ℝ} (hx : 1 ≤ x) : x ≤ fig4StepB x := by
+  rw [fig4StepB, le_add_iff_nonneg_right]
+  have hx0 : 0 ≤ x ^ 3 - 1 := by nlinarith [sq_nonneg x]
+  positivity
+
+private theorem fig4IterB_ge : ∀ (k : ℕ) {x : ℝ}, 1 ≤ x → x ≤ fig4IterB k x
+  | 0, x, _ => le_rfl
+  | k + 1, x, hx => by
+      have ih := fig4IterB_ge k hx
+      exact le_trans ih (fig4StepB_ge (le_trans hx ih))
+
+private theorem newtonIter_cubic_negHalf_ofReal {x : ℝ} (hx : 1 ≤ x) :
+    ∀ k : ℕ, newtonIter (Polynomial.X ^ 3 - 1) (-(1 / 2 : ℂ)) k (x : ℂ) =
+      ((fig4IterB k x : ℝ) : ℂ)
+  | 0 => rfl
+  | k + 1 => by
+      rw [newtonIter_succ_step, newtonIter_cubic_negHalf_ofReal hx k, fig4IterB, newtonStep_def,
+        fig4StepB]
+      have hdp : (Polynomial.derivative (Polynomial.X ^ 3 - 1 : Polynomial ℂ)).eval
+          ((fig4IterB k x : ℝ) : ℂ) = ((3 * fig4IterB k x ^ 2 : ℝ) : ℂ) := by
+        simp [Polynomial.derivative_sub]; norm_num
+      have hp : (Polynomial.X ^ 3 - 1 : Polynomial ℂ).eval ((fig4IterB k x : ℝ) : ℂ) =
+          ((fig4IterB k x ^ 3 - 1 : ℝ) : ℂ) := by simp
+      rw [hdp, hp]
+      push_cast
+      ring
+
+private theorem continuousOn_fig4IterB (k : ℕ) : ContinuousOn (fig4IterB k) (Set.Ici (1 : ℝ)) := by
+  induction k with
+  | zero => exact continuous_id.continuousOn
+  | succ k ih =>
+      refine ih.add ((ContinuousOn.sub (ih.pow 3) continuousOn_const).div
+        (continuousOn_const.mul (ih.pow 2)) ?_)
+      intro x hx
+      have hx1 : 1 ≤ fig4IterB k x := le_trans hx (fig4IterB_ge k hx)
+      positivity
+
+/-- Non-vacuity and domain-regularity witness for `Fig. 4(a)` ($p(z) = z^3 - 1$, $a = 1$,
+$n = 5$, $r = 2$): there exists $z \in \mathbb{C}$ satisfying both `IsNewtonDomain`
+($p'(z_k) \ne 0$ at every step) and membership in `newtonLemniscate`. -/
+theorem exists_newtonLemniscate_fig4_a :
+    ∃ z : ℂ, IsNewtonDomain (Polynomial.X ^ 3 - 1) 1 5 z ∧
+      z ∈ newtonLemniscate (Polynomial.X ^ 3 - 1) 1 5 2 := by
+  have h1 : fig4IterA 5 1 = 1 := by
+    have hfix : ∀ k, fig4IterA k 1 = 1 := by
+      intro k
+      induction k with
+      | zero => rfl
+      | succ k ih => simp [fig4IterA, ih, fig4StepA]
+    exact hfix 5
+  have h20 : (2 : ℝ) ≤ fig4IterA 5 20 := by
+    have hb := (fig4IterA_bounds 5 (by norm_num : (1 : ℝ) ≤ 20)).2
+    linarith [show (2 : ℝ) ≤ (2 / 3 : ℝ) ^ 5 * 20 by norm_num]
+  have hcont : ContinuousOn (fig4IterA 5) (Set.Icc 1 20) :=
+    (continuousOn_fig4IterA 5).mono (fun _ hx ↦ hx.1)
+  have hmem : (2 : ℝ) ∈ Set.Icc (fig4IterA 5 1) (fig4IterA 5 20) := by
+    rw [h1]; exact ⟨by norm_num, h20⟩
+  rcases intermediate_value_Icc (by norm_num : (1 : ℝ) ≤ 20) hcont hmem with ⟨t, ht, hft⟩
+  have hdom : IsNewtonDomain (Polynomial.X ^ 3 - 1) 1 5 (t : ℂ) := by
+    intro k _
+    rw [newtonIter_cubic_one_ofReal ht.1 k]
+    have hdp : (Polynomial.derivative (Polynomial.X ^ 3 - 1 : Polynomial ℂ)).eval
+        ((fig4IterA k t : ℝ) : ℂ) = ((3 * fig4IterA k t ^ 2 : ℝ) : ℂ) := by
+      simp [Polynomial.derivative_sub]; norm_num
+    rw [hdp]
+    have hk1 : 1 ≤ fig4IterA k t := (fig4IterA_bounds k ht.1).1
+    exact_mod_cast (by positivity : (0 : ℝ) < 3 * fig4IterA k t ^ 2).ne'
+  refine ⟨(t : ℂ), hdom, hdom, ?_⟩
+  rw [newtonIter_cubic_one_ofReal ht.1 5, hft]
+  norm_num
+
+/-- Non-vacuity and domain-regularity witness for `Fig. 4(b)` ($p(z) = z^3 - 1$, $a = -1/2$,
+$n = 5$, $r = 2$): there exists $z \in \mathbb{C}$ satisfying both `IsNewtonDomain`
+($p'(z_k) \ne 0$ at every step) and membership in `newtonLemniscate`. -/
+theorem exists_newtonLemniscate_fig4_b :
+    ∃ z : ℂ, IsNewtonDomain (Polynomial.X ^ 3 - 1) (-(1 / 2 : ℂ)) 5 z ∧
+      z ∈ newtonLemniscate (Polynomial.X ^ 3 - 1) (-(1 / 2 : ℂ)) 5 2 := by
+  have h1 : fig4IterB 5 1 = 1 := by
+    have hfix : ∀ k, fig4IterB k 1 = 1 := by
+      intro k
+      induction k with
+      | zero => rfl
+      | succ k ih => simp [fig4IterB, ih, fig4StepB]
+    exact hfix 5
+  have h3 : (2 : ℝ) ≤ fig4IterB 5 3 := by
+    linarith [fig4IterB_ge 5 (by norm_num : (1 : ℝ) ≤ 3)]
+  have hcont : ContinuousOn (fig4IterB 5) (Set.Icc 1 3) :=
+    (continuousOn_fig4IterB 5).mono (fun _ hx ↦ hx.1)
+  have hmem : (2 : ℝ) ∈ Set.Icc (fig4IterB 5 1) (fig4IterB 5 3) := by
+    rw [h1]; exact ⟨by norm_num, h3⟩
+  rcases intermediate_value_Icc (by norm_num : (1 : ℝ) ≤ 3) hcont hmem with ⟨t, ht, hft⟩
+  have hdom : IsNewtonDomain (Polynomial.X ^ 3 - 1) (-(1 / 2 : ℂ)) 5 (t : ℂ) := by
+    intro k _
+    rw [newtonIter_cubic_negHalf_ofReal ht.1 k]
+    have hdp : (Polynomial.derivative (Polynomial.X ^ 3 - 1 : Polynomial ℂ)).eval
+        ((fig4IterB k t : ℝ) : ℂ) = ((3 * fig4IterB k t ^ 2 : ℝ) : ℂ) := by
+      simp [Polynomial.derivative_sub]; norm_num
+    rw [hdp]
+    have hk1 : 1 ≤ fig4IterB k t := le_trans ht.1 (fig4IterB_ge k ht.1)
+    exact_mod_cast (by positivity : (0 : ℝ) < 3 * fig4IterB k t ^ 2).ne'
+  refine ⟨(t : ℂ), hdom, hdom, ?_⟩
+  rw [newtonIter_cubic_negHalf_ofReal ht.1 5, hft]
+  norm_num
 
 end Papers.arxiv_2304_09188

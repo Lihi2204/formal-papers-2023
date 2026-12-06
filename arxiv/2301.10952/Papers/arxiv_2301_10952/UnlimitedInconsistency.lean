@@ -68,15 +68,21 @@ can simultaneously satisfy `(R1)`, `(R2)`, and `(R3)`.
     `not_hasFefermanR1_zfSet_cat`, together with the `(R1) + (R2)` independence witness
     `UnitCollection` / `unitCollection_satisfies_R1_and_R2_not_R3`.
 * `Ernst.tex`, Section 2, Theorem 2.1 (lines 156–162) and
-   (lines 416–425): `feferman_step1_not_exists_onto`,
+  Theorem 2.23 (lines 416–425): `feferman_step1_not_exists_onto`,
   `feferman_step2_exists_onto`, `feferman_contradiction`, `noUnlimitedCategoryTheory`.
 
 ## Formalization Notes
 
-None.
+Because `Ernst.tex` (`arXiv:2301.10952v1`, lines 117–138, 156–158, 416–425) states Feferman's
+requirements `(R1)`–`(R3)` and Theorems 2.1 and 2.23 informally for an unspecified axiomatic
+theory of categories, this module formulates `(R1)`–`(R3)` semantically over a collection universe
+`(V : Type u) [SetLike V V]`, a category of categories `(CatUniv : Type u₂) [Category.{v₂}
+CatUniv]`, and a full and faithful internal-category realization functor `realizeCat :
+InternalCat V ⥤ CatUniv`. Non-vacuity and load-bearingness of `(R1)` and `(R3)` are witnessed
+by `zfSet_cat_satisfies_R2_and_R3` and `unitCollection_satisfies_R1_and_R2_not_R3`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2301_10952
 
@@ -158,6 +164,7 @@ structure UnitCollection : Type u where
   val : ULift.{u} Unit
 
 /-- Canonical unique element of `UnitCollection.{u}`. -/
+@[expose]
 def unitCollectionPt : UnitCollection.{u} := ⟨ULift.up ()⟩
 
 /-- `UnitCollection.{u}` has `unitCollectionPt` as its unique inhabitant. -/
@@ -182,6 +189,7 @@ instance instUniqueElemUnitCollection (A : UnitCollection.{u}) : Unique ↥A whe
   uniq x := Subtype.ext (Subsingleton.elim x.1 unitCollectionPt)
 
 /-- Canonical one-object, one-morphism internal category in `UnitCollection.{u}`. -/
+@[expose]
 def defaultUnitInternalCat : InternalCat UnitCollection.{u} where
   objs := unitCollectionPt
   mors := unitCollectionPt
@@ -227,6 +235,7 @@ instance instUniqueInternalFunctorUnitCollection (C D : InternalCat UnitCollecti
     (funext fun _ ↦ Subsingleton.elim _ _)
 
 /-- Canonical one-vertex, one-edge internal reflexive directed graph in `UnitCollection.{u}`. -/
+@[expose]
 def defaultUnitInternalRGraph : InternalRGraph UnitCollection.{u} where
   verts := unitCollectionPt
   edges := unitCollectionPt
@@ -282,6 +291,7 @@ private instance instUniqueHomDefaultUnitInternalCat
 
 /-- Realization functor from `InternalCat UnitCollection.{u}` to the one-object discrete category
 `Discrete (ULift.{u} Unit)`. -/
+@[expose]
 def unitRealizeCat : InternalCat UnitCollection.{u} ⥤ Discrete (ULift.{u} Unit) where
   obj _ := Discrete.mk (ULift.up ())
   map _ := ⟨rfl⟩
@@ -374,11 +384,13 @@ section InternalConstructionsExplicit
 variable (V : Type u) [SetLike V V] [HasFefermanR3 V]
 
 /-- Canonical element `⟨zeroV V, _⟩` of `↥(singletonV (zeroV V))`. -/
+@[expose]
 noncomputable def singletonZeroPt : ↥(singletonV (zeroV V)) :=
   ⟨zeroV V, mem_singletonV.mpr rfl⟩
 
 /-- Terminal internal category in `V`, having `singletonV (zeroV V)` as both its object collection
 and its morphism collection. -/
+@[expose]
 noncomputable def terminalInternalCat : InternalCat V where
   objs := singletonV (zeroV V)
   mors := singletonV (zeroV V)
@@ -395,12 +407,15 @@ noncomputable def terminalInternalCat : InternalCat V where
   compMor_assoc _ _ := by exact singletonZeroPt_subsingleton _ _
 
 /-- Two-element collection `{zeroV V, oneV V}` of objects of the chaotic category $K_2$ in `V`. -/
+@[expose]
 noncomputable def twoObjV : V := upairV (zeroV V) (oneV V)
 
 /-- First distinguished object `zeroV V` of `twoObjV V`. -/
+@[expose]
 noncomputable def k2ZeroObj : ↥(twoObjV V) := ⟨zeroV V, mem_upairV.mpr (Or.inl rfl)⟩
 
 /-- Second distinguished object `oneV V` of `twoObjV V`. -/
+@[expose]
 noncomputable def k2OneObj : ↥(twoObjV V) := ⟨oneV V, mem_upairV.mpr (Or.inr rfl)⟩
 
 end InternalConstructionsExplicit
@@ -410,6 +425,7 @@ section InternalConstructionsImplicit
 variable {V : Type u} [SetLike V V] [HasFefermanR3 V]
 
 /-- Unique internal functor from `C : InternalCat V` to `terminalInternalCat V`. -/
+@[expose]
 noncomputable def toTerminalInternalCat (C : InternalCat V) : C ⟶ terminalInternalCat V where
   mapObj _ := singletonZeroPt V
   mapMor _ := singletonZeroPt V
@@ -428,6 +444,7 @@ noncomputable scoped instance instUniqueToTerminalInternalCat (C : InternalCat V
 
 /-- Global element `terminalInternalCat V ⟶ C` picking out an object `x : ↥C.objs` and its identity
 morphism `C.idMor x`. -/
+@[expose]
 noncomputable def globalElemInternalCat {C : InternalCat V} (x : ↥C.objs) :
     terminalInternalCat V ⟶ C where
   mapObj _ := x
@@ -448,6 +465,7 @@ theorem globalElemInternalCat_mapObj {C : InternalCat V} (x : ↥C.objs)
 
 /-- Constant internal endofunctor `C ⟶ C` sending every object to `x` and every morphism to
 `C.idMor x`. -/
+@[expose]
 noncomputable def constInternalCat (C : InternalCat V) (x : ↥C.objs) : C ⟶ C :=
   toTerminalInternalCat C ≫ globalElemInternalCat x
 
@@ -458,6 +476,7 @@ theorem constInternalCat_mapObj (C : InternalCat V) (x z : ↥C.objs) :
 
 /-- Canonical equivalence `↥(prodV A B) ≃ ↥A × ↥B` induced by Kuratowski ordered pairing `kpairV`
 and its injectivity `kpairV_inj`. -/
+@[expose]
 noncomputable def prodVEquiv (A B : V) : ↥(prodV A B) ≃ ↥A × ↥B where
   toFun z :=
     let ha := mem_prodV.mp z.2
@@ -473,6 +492,7 @@ noncomputable def prodVEquiv (A B : V) : ↥(prodV A B) ≃ ↥A × ↥B where
 
 /-- Binary product internal category `C × D` in `InternalCat V` with object collection
 `prodV C.objs D.objs` and morphism collection `prodV C.mors D.mors`. -/
+@[expose]
 noncomputable def prodInternalCat (C D : InternalCat V) : InternalCat V where
   objs := prodV C.objs D.objs
   mors := prodV C.mors D.mors
@@ -521,6 +541,7 @@ noncomputable def prodInternalCat (C D : InternalCat V) : InternalCat V where
           (InternalCat.compMor_congr rfl (by simp) _ _))
 
 /-- First projection internal functor `prodInternalCat C D ⟶ C`. -/
+@[expose]
 noncomputable def prodInternalCatFst (C D : InternalCat V) : prodInternalCat C D ⟶ C where
   mapObj x := (prodVEquiv C.objs D.objs x).1
   mapMor m := (prodVEquiv C.mors D.mors m).1
@@ -530,6 +551,7 @@ noncomputable def prodInternalCatFst (C D : InternalCat V) : prodInternalCat C D
   mapMor_compMor _ := by dsimp [prodInternalCat]; rw [Equiv.apply_symm_apply]
 
 /-- Second projection internal functor `prodInternalCat C D ⟶ D`. -/
+@[expose]
 noncomputable def prodInternalCatSnd (C D : InternalCat V) : prodInternalCat C D ⟶ D where
   mapObj x := (prodVEquiv C.objs D.objs x).2
   mapMor m := (prodVEquiv C.mors D.mors m).2
@@ -540,6 +562,7 @@ noncomputable def prodInternalCatSnd (C D : InternalCat V) : prodInternalCat C D
 
 /-- Pairing morphism `W ⟶ prodInternalCat C D` of two internal functors `F : W ⟶ C` and
 `G : W ⟶ D`. -/
+@[expose]
 noncomputable def prodInternalCatLift {W C D : InternalCat V} (F : W ⟶ C) (G : W ⟶ D) :
     W ⟶ prodInternalCat C D where
   mapObj w := (prodVEquiv C.objs D.objs).symm (F.mapObj w, G.mapObj w)
@@ -639,6 +662,7 @@ noncomputable def isTerminalTerminalInternalCat : Limits.IsTerminal (terminalInt
 /-- Two-object chaotic (indiscrete) internal category $K_2$ in `V`, having object collection
 `twoObjV V = {zeroV V, oneV V}` and a unique morphism `kpairV x y` from `x` to `y` for every pair
 of objects. -/
+@[expose]
 noncomputable def chaoticK2InternalCat : InternalCat V where
   objs := twoObjV V
   mors := prodV (twoObjV V) (twoObjV V)
@@ -664,6 +688,7 @@ variable {V : Type u} [SetLike V V] [HasFefermanR3 V]
 /-- Canonical equivalence `(C ⟶ chaoticK2InternalCat V) ≃ (↥C.objs → ↥(twoObjV V))`: because
 `chaoticK2InternalCat V` is indiscrete, internal functors into it correspond bijectively to
 arbitrary object maps. -/
+@[expose]
 noncomputable def homChaoticK2Equiv (C : InternalCat V) :
     (C ⟶ chaoticK2InternalCat V) ≃ (↥C.objs → ↥(twoObjV V)) where
   toFun F := F.mapObj
@@ -796,6 +821,7 @@ private theorem isKpairPred_iff_eq_kpairV {z a b : V} :
 
 /-- Collection of exact Kuratowski function graphs `f ⊆ A × B` representing functions `↥A → ↥B`,
 cut out from `HasFefermanR3.exists_funs` via `sepV`. -/
+@[expose]
 noncomputable def funsV (A B : V) : V :=
   sepV (HasFefermanR3.exists_funs A B).choose fun f ↦
     ∃ g : ↥A → ↥B, ∀ z : V, z ∈ f ↔ ∃ a : ↥A, z = kpairV a.1 (g a).1
@@ -844,6 +870,7 @@ noncomputable def funsVEquiv (A B : V) : ↥(funsV A B) ≃ (↥A → ↥B) wher
 /-- Complete internal reflexive directed graph `expK2InternalRGraph C` whose vertices are internal
 function graphs `funsV C.objs (twoObjV V)` and whose directed edges are all ordered pairs of
 vertices `prodV verts verts`. -/
+@[expose]
 noncomputable def expK2InternalRGraph (C : InternalCat V) : InternalRGraph V where
   verts := funsV C.objs (twoObjV V)
   edges := prodV (funsV C.objs (twoObjV V)) (funsV C.objs (twoObjV V))
@@ -985,12 +1012,15 @@ noncomputable def rgraphInternalCatEquiv :
     (realizeCat := realizeCat)).choose_spec.some
 
 /-- Realized object $U$ in `CatUniv` representing the category of all reflexive directed graphs. -/
+@[expose]
 noncomputable def univRGraphObj : CatUniv := realizeCat.obj (rgraphInternalCat realizeCat)
 
 /-- Realized chaotic two-object category $K_2$ in `CatUniv`. -/
+@[expose]
 noncomputable def chaoticK2Obj : CatUniv := realizeCat.obj (chaoticK2InternalCat V)
 
 /-- Exponential object $K_2^U$ in `CatUniv` formed via `HasFefermanR2`. -/
+@[expose]
 noncomputable def expChaoticK2Obj : CatUniv :=
   ((Limits.prod.functor.obj (univRGraphObj realizeCat)).rightAdjoint).obj (chaoticK2Obj realizeCat)
 
@@ -1149,5 +1179,27 @@ theorem not_hasFefermanR1_zfSet_cat :
     ¬ HasFefermanR1 ZFSet.{u} Cat.{u + 1, u + 1} InternalCat.toCatFunctor :=
   fun hR1 ↦ @noUnlimitedCategoryTheory ZFSet.{u} _ Cat.{u + 1, u + 1} _
     InternalCat.toCatFunctor _ _ hR1 instHasFefermanR2Cat instHasFefermanR3ZFSet
+
+attribute [nolint defsWithUnderscore] UnitCollection.val chaoticK2InternalCat chaoticK2Obj
+attribute [nolint defsWithUnderscore] constInternalCat defaultUnitInternalCat
+attribute [nolint defsWithUnderscore] defaultUnitInternalRGraph expChaoticK2Obj expK2InternalRGraph
+attribute [nolint defsWithUnderscore] expK2VertEquiv funsV funsVEquiv globalElemInternalCat
+attribute [nolint defsWithUnderscore] homChaoticK2Equiv instSetLikeUnitCollection
+attribute [nolint defsWithUnderscore] instUniqueDiscreteULiftUnitHom instUniqueElemUnitCollection
+attribute [nolint defsWithUnderscore] instUniqueInternalCatUnitCollection
+attribute [nolint defsWithUnderscore] instUniqueInternalFunctorUnitCollection
+attribute [nolint defsWithUnderscore] instUniqueInternalRGraphHomUnitCollection
+attribute [nolint defsWithUnderscore] instUniqueInternalRGraphUnitCollection
+attribute [nolint defsWithUnderscore] instUniqueToTerminalInternalCat instUniqueUnitCollection
+attribute [nolint defsWithUnderscore] isLimitProdInternalCatFan isLimitRealizeProdInternalCatFan
+attribute [nolint defsWithUnderscore] isTerminalRealizeTerminalInternalCat
+attribute [nolint defsWithUnderscore] isTerminalTerminalInternalCat k2OneObj k2ZeroObj
+attribute [nolint defsWithUnderscore] prodInternalCat prodInternalCatFan prodInternalCatFst
+attribute [nolint defsWithUnderscore] prodInternalCatLift prodInternalCatSnd prodVEquiv
+attribute [nolint defsWithUnderscore] realizeProdInternalCatIso rgraphInternalCat
+attribute [nolint defsWithUnderscore] rgraphInternalCatEquiv singletonZeroPt subInternalRGraph
+attribute [nolint defsWithUnderscore] subInternalRGraphIso swapChaoticK2 swapTwoObj
+attribute [nolint defsWithUnderscore] toTerminalInternalCat twoObjV unitCollectionPt unitRealizeCat
+attribute [nolint defsWithUnderscore] univRGraphObj
 
 end Papers.arxiv_2301_10952

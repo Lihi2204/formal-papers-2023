@@ -16,14 +16,14 @@ public import Papers.arxiv_2311_12413.Algorithm
 # Exact Closed-Form Solution of Convex Quadratic Programming
 
 This module formalizes Section 4 ("Application: Quadratic programming") of Li, Yu, and Zheng
-(`arXiv:2311.12413`): Proposition 4.1 (`\label{p1}`), Theorem 4.2, and Remark 4.3.
+(`arXiv:2311.12413`): Proposition 4.1 (`variance.tex:422`), Theorem 4.2, and Remark 4.3.
 
 ## Main declarations
 
 * `Papers.«arxiv-2311.12413».qpObjective`: the quadratic objective
   `λ ↦ λᵀ κ - (λᵀ μ)^2` on the standard simplex `Convexity.StdSimplex ℝ (Fin K)`.
-* `Papers.«arxiv-2311.12413».upperVariance_eq_sSup_qpObjective`: Proposition 4.1 (`\label{p1}`,
-  `variance.tex:422-435`), expressing `V̄(X)` as the maximum of `λᵀ κ - (λᵀ μ)^2` over `Δ^K`.
+* `Papers.«arxiv-2311.12413».upperVariance_eq_sSup_qpObjective`: Proposition 4.1
+  (`variance.tex:422-435`), expressing `V̄(X)` as the maximum of `λᵀ κ - (λᵀ μ)^2` over `Δ^K`.
 * `Papers.«arxiv-2311.12413».qpObjective_sSup_eq_closedForm`,
   `Papers.«arxiv-2311.12413».exists_qpObjective_maximizer`, and
   `Papers.«arxiv-2311.12413».qpObjective_exact_solution`: Theorem 4.2 (`variance.tex:442-480`),
@@ -37,14 +37,14 @@ This module formalizes Section 4 ("Application: Quadratic programming") of Li, Y
 
 Reference: `variance.tex` (`arXiv:2311.12413`, Section 4).
 
-* Proposition (`\label{p1}`, `variance.tex:422-435`): `variance_simplexMixture_eq_qpObjective`,
+* Proposition 4.1 (`variance.tex:422-435`): `variance_simplexMixture_eq_qpObjective`,
   `upperVariance_eq_sSup_qpObjective`.
-* Theorem (`variance.tex:442-480`): `qpObjective_sSup_eq_closedForm`,
+* Theorem 4.2 (`variance.tex:442-480`): `qpObjective_sSup_eq_closedForm`,
   `exists_qpObjective_maximizer`, `qpObjective_exact_solution`.
-* Remark (`variance.tex:481-483`): `exists_gaussian_realization_of_pos_variance`.
+* Remark 4.3 (`variance.tex:481-483`): `exists_gaussian_realization_of_pos_variance`.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory Set Filter Finset
 open scoped ENNReal NNReal Topology
@@ -55,12 +55,13 @@ section QuadraticProgramming
 
 /-- Quadratic objective `λ ↦ λᵀ κ - (λᵀ μ)^2` over the standard simplex
 `Convexity.StdSimplex ℝ (Fin K)` (`variance.tex:424, 445`). -/
+@[expose, nolint defsWithUnderscore]
 def qpObjective {K : ℕ} (μ κ : Fin K → ℝ) (w : Convexity.StdSimplex ℝ (Fin K)) : ℝ :=
   (∑ i : Fin K, w.weights i * κ i) - (∑ i : Fin K, w.weights i * μ i) ^ 2
 
 theorem qpObjective_def {K : ℕ} (μ κ : Fin K → ℝ) (w : Convexity.StdSimplex ℝ (Fin K)) :
     qpObjective μ κ w =
-      (∑ i : Fin K, w.weights i * κ i) - (∑ i : Fin K, w.weights i * μ i) ^ 2 := rfl
+      (∑ i : Fin K, w.weights i * κ i) - (∑ i : Fin K, w.weights i * μ i) ^ 2 := by rfl
 
 private theorem qpObjective_shift_right {K : ℕ} (μ κ : Fin K → ℝ) (c : ℝ)
     (w : Convexity.StdSimplex ℝ (Fin K)) :
@@ -172,7 +173,7 @@ theorem variance_simplexMixture_eq_qpObjective {Ω : Type*} [MeasurableSpace Ω]
   rw [← hint1, ← hint2]
   linarith
 
-/-- **Proposition 4.1 (`\label{p1}`, `variance.tex:422-435`)**: for `𝒫 = {P_1, ..., P_K}`,
+/-- **Proposition 4.1 (`variance.tex:422-435`)**: for `𝒫 = {P_1, ..., P_K}`,
 `V̄(X) = max_{λ ∈ Δ^K} (λᵀ κ - (λᵀ μ)^2)` where `μ_i = E_{P_i}[X]` and `κ_i = E_{P_i}[X^2]`. -/
 theorem upperVariance_eq_sSup_qpObjective {Ω : Type*} [MeasurableSpace Ω] {K : ℕ} [NeZero K]
     (P : Fin K → Measure Ω) (hprob : ∀ i, IsProbabilityMeasure (P i))

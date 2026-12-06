@@ -17,7 +17,7 @@ public import Papers.arxiv_2312_03563.MaxDegree
 import PaperLib.Probability.Combinatorics.BinomialRandomGraph.Correlation
 
 /-!
-# Three-Step List Coloring and Main Theorem (`\ref{th1}`)
+# Three-Step List Coloring and Main Theorem (Theorem 1)
 
 This module completes the formalization of Frieze and Raut (`arXiv:2312.03563`) in Lean with
 standard axioms: Section 3's three-stage greedy list coloring of $G^2 = G_{n, c/n}^2$ using
@@ -47,7 +47,7 @@ an explicit finite nontriviality witness on $P_4$ under `sparseGnp`.
 ## Source correspondence
 
 Corresponds to `main.tex`:
-- Section 1 (`\label{th1}`, lines 235–240; Figure 1, lines 245–319): `holdsWhp_main_th1`,
+- Section 1 (Theorem 1, lines 235–240; Figure 1, lines 245–319): `holdsWhp_main_th1`,
   `holdsWhp_chromaticNumber_div_listChromaticNumber_asymp`,
   `holdsWhp_chromaticNumber_graphSquare_asymp`, `holdsWhp_listChromaticNumber_graphSquare_asymp`.
 - Section 3 (Steps 1–3 greedy list coloring, lines 622–635):
@@ -96,12 +96,12 @@ private lemma eventually_three_step_list_budget {c : ℝ} (hc : 0 < c) :
       0 < thetaParam n ∧
         ∀ G : SimpleGraph (Fin n), friezeKaronskiLower n ≤ (maxDeg G : ℝ) →
           ((⌊deltaOneBound n G⌋₊ +
-            (⌊2 * ((6 + 2 * c) * epsParam n * (maxDeg G : ℝ))⌋₊ + 1) : ℕ) : ℝ) ≤
+            (⌊(6 + 2 * c) * epsParam n * (maxDeg G : ℝ)⌋₊ + 1) : ℕ) : ℝ) ≤
               targetListSize n G := by
   have hθ_le1 := (tendsto_order.mp tendsto_thetaParam_zero).2 1 one_pos
   have hθ_half := (tendsto_order.mp tendsto_thetaParam_zero).2 (2 / 3 : ℝ) (by norm_num)
   have hθ16 := (tendsto_order.mp tendsto_thetaParam_rpow_one_sixth_zero).2
-    (1 / (4 * (6 + 2 * c))) (by positivity)
+    (1 / (2 * (6 + 2 * c))) (by positivity)
   filter_upwards [eventually_ge_atTop (2 : ℕ), eventually_log_log_pos,
     tendsto_log_log_log_atTop.eventually_ge_atTop 1, eventually_thetaParam_pos,
     eventually_friezeKaronskiLower_pos, hθ_le1, hθ_half, hθ16,
@@ -146,29 +146,29 @@ private lemma eventually_three_step_list_budget {c : ℝ} (hc : 0 < c) :
     rw [epsParam_eq_rpow, ← Real.rpow_add hθ_pos]
     congr 1
     norm_num
-  have hcoeff_16 : 2 * (6 + 2 * c) * θ ^ ((1 : ℝ) / 6) ≤ 1 / 2 := by
-    have hpos : 0 < 2 * (6 + 2 * c) := by positivity
-    calc 2 * (6 + 2 * c) * θ ^ ((1 : ℝ) / 6)
-        ≤ 2 * (6 + 2 * c) * (1 / (4 * (6 + 2 * c))) := by gcongr
-      _ = 1 / 2 := by field_simp [show 6 + 2 * c ≠ 0 by positivity]; norm_num
-  have hr_bound : 2 * ((6 + 2 * c) * ε * Δ) ≤ (1 / 2 : ℝ) * (θ ^ ((1 : ℝ) / 3) * Δ) := by
+  have hcoeff_16 : (6 + 2 * c) * θ ^ ((1 : ℝ) / 6) ≤ 1 / 2 := by
+    have hpos : 0 < 6 + 2 * c := by positivity
+    calc (6 + 2 * c) * θ ^ ((1 : ℝ) / 6)
+        ≤ (6 + 2 * c) * (1 / (2 * (6 + 2 * c))) := by gcongr
+      _ = 1 / 2 := by field_simp [show 6 + 2 * c ≠ 0 by positivity]
+  have hr_bound : (6 + 2 * c) * ε * Δ ≤ (1 / 2 : ℝ) * (θ ^ ((1 : ℝ) / 3) * Δ) := by
     have hnn : 0 ≤ θ ^ ((1 : ℝ) / 3) * Δ := mul_nonneg (Real.rpow_nonneg hθ_pos.le _)
       (Nat.cast_nonneg _)
-    calc 2 * ((6 + 2 * c) * ε * Δ)
-        = (2 * (6 + 2 * c) * θ ^ ((1 : ℝ) / 6)) * (θ ^ ((1 : ℝ) / 3) * Δ) := by
+    calc (6 + 2 * c) * ε * Δ
+        = ((6 + 2 * c) * θ ^ ((1 : ℝ) / 6)) * (θ ^ ((1 : ℝ) / 3) * Δ) := by
           rw [heps_split]; ring
       _ ≤ (1 / 2 : ℝ) * (θ ^ ((1 : ℝ) / 3) * Δ) := mul_le_mul_of_nonneg_right hcoeff_16 hnn
   have hδ₁_nn : 0 ≤ deltaOneBound n G := by
     rw [deltaOneBound_def]
     exact mul_nonneg (add_nonneg zero_le_one (mul_nonneg two_pos.le
       (Real.rpow_nonneg hθ_pos.le _))) (Nat.cast_nonneg _)
-  have hr_nn : 0 ≤ 2 * ((6 + 2 * c) * epsParam n * (maxDeg G : ℝ)) :=
-    mul_nonneg two_pos.le (mul_nonneg (mul_nonneg (by linarith) (Real.sqrt_nonneg _))
-      (Nat.cast_nonneg _))
+  have hr_nn : 0 ≤ (6 + 2 * c) * epsParam n * (maxDeg G : ℝ) :=
+    mul_nonneg (mul_nonneg (by linarith) (epsParam_def n ▸ Real.sqrt_nonneg _))
+      (Nat.cast_nonneg _)
   push_cast
   have hf₁ : (⌊deltaOneBound n G⌋₊ : ℝ) ≤ deltaOneBound n G := Nat.floor_le hδ₁_nn
-  have hf₂ : (⌊2 * ((6 + 2 * c) * epsParam n * (maxDeg G : ℝ))⌋₊ : ℝ) ≤
-      2 * ((6 + 2 * c) * ε * Δ) := Nat.floor_le hr_nn
+  have hf₂ : (⌊(6 + 2 * c) * epsParam n * (maxDeg G : ℝ)⌋₊ : ℝ) ≤
+      (6 + 2 * c) * ε * Δ := Nat.floor_le hr_nn
   have htarget_eq : targetListSize n G =
       deltaOneBound n G + (1 / 2 : ℝ) * (θ ^ ((1 : ℝ) / 3) * Δ) +
         (1 / 2 : ℝ) * (θ ^ ((1 : ℝ) / 3) * Δ) := by
@@ -184,18 +184,29 @@ theorem holdsWhp_isChoosable_graphSquare_targetListSize {c : ℝ} (hc : 0 < c) :
     HoldsWhp c (fun n G ↦ (graphSquare G).IsChoosable ⌊targetListSize n G⌋₊) := by
   have hall := (((holdsWhp_squareNbrCountIn_vEpsSet_le hc).and
     (holdsWhp_squareNbrCountIn_wEpsSet_le hc)).and
-    (holdsWhp_inducedEdgeCount_graphSquare_disjoint_wEpsSet_le hc)).and
+    (holdsWhp_inducedEdgeCount_graphSquare_disjoint_wEpsSet_le_three hc)).and
     (holdsWhp_lower_le_maxDeg hc)
   refine hall.mono_eventually ?_
-  filter_upwards [eventually_three_step_list_budget hc] with
-    n ⟨hθ_pos, hbud⟩ G ⟨⟨⟨hcor1, hcor2⟩, hdens⟩, hlow⟩
+  filter_upwards [eventually_three_step_list_budget hc, eventually_epsParam_pos] with
+    n ⟨hθ_pos, hbud⟩ heps G ⟨⟨⟨hcor1, hcor2⟩, hdens⟩, hlow⟩
   have hsum : ⌊deltaOneBound n G⌋₊ +
-      (⌊2 * ((6 + 2 * c) * epsParam n * (maxDeg G : ℝ))⌋₊ + 1) ≤ ⌊targetListSize n G⌋₊ :=
-    Nat.le_floor (hbud G hlow)
+      (⌊2 * (((6 + 2 * c) / 2) * epsParam n * (maxDeg G : ℝ))⌋₊ + 1) ≤
+        ⌊targetListSize n G⌋₊ := by
+    have heq : 2 * (((6 + 2 * c) / 2) * epsParam n * (maxDeg G : ℝ)) =
+        (6 + 2 * c) * epsParam n * (maxDeg G : ℝ) := by ring
+    rw [heq]
+    exact Nat.le_floor (hbud G hlow)
   exact isChoosable_graphSquare_of_three_step hsum
     (fun v _ ↦ Nat.le_floor (hcor1 v))
     (fun v hv ↦ Nat.le_floor (hcor2 v hv))
-    hdens
+    fun S hdisj ↦ (hdens S hdisj).trans (by
+      have h3 : (3 : ℝ) ≤ (6 + 2 * c) / 2 := by linarith
+      have hnn : 0 ≤ epsParam n * (maxDeg G : ℝ) * (S.card : ℝ) := by positivity
+      calc 3 * epsParam n * (maxDeg G : ℝ) * (S.card : ℝ)
+          = 3 * (epsParam n * (maxDeg G : ℝ) * (S.card : ℝ)) := by ring
+        _ ≤ ((6 + 2 * c) / 2) * (epsParam n * (maxDeg G : ℝ) * (S.card : ℝ)) :=
+            mul_le_mul_of_nonneg_right h3 hnn
+        _ = ((6 + 2 * c) / 2) * epsParam n * (maxDeg G : ℝ) * (S.card : ℝ) := by ring)
 
 /-- **List-Chromatic Upper Bound**: w.h.p.
 $\chi_\ell(G^2) \le (1 + 3\theta(n)^{1/3})\Delta(G)$ for $G \sim G_{n, c/n}$. -/

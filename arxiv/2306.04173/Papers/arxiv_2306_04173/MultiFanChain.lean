@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted from: Clinton T. Conley, Jan Grebík, and Oleg Pikhurko,
-   "Local version of Vizing's theorem for multi-graphs", arXiv:2306.04173v1,
+   "Local version of Vizing's theorem for multi-graphs", arXiv:2306.04173v2,
    https://arxiv.org/abs/2306.04173 (J. Graph Theory, https://doi.org/10.1002/jgt.23155).
    Copyright (c) 2023-2024 Clinton T. Conley, Jan Grebík, and Oleg Pikhurko,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/,
@@ -19,8 +19,8 @@ public import Papers.arxiv_2306_04173.SafeShifts
 
 Formalization of multi-fans, multi-fan subgraphs, maximal multi-fans, improving chains, Vizing
 chains, the automatic lower bound $2 \le k$, safe-chain / alternating-trail shift lemmas, and
-Theorem 3(a) from Section 3 of Clinton T. Conley, Jan Grebík, and Oleg
-Pikhurko, *"Local version of Vizing's theorem for multi-graphs"* (`arXiv:2306.04173v1`), proved
+Theorem 4(a) from Section 3 of Clinton T. Conley, Jan Grebík, and Oleg
+Pikhurko, *"Local version of Vizing's theorem for multi-graphs"* (`arXiv:2306.04173v2`), proved
 under standard Lean axioms on Mathlib's multigraph carrier `Graph α β`.
 
 ## Main declarations
@@ -36,7 +36,7 @@ under standard Lean axioms on Mathlib's multigraph carrier `Graph α β`.
   `two_le_of_no_improving_vizing_chain`: degree characterization of `maxIncidenceCount ≤ k` and
   automatic lower bound $2 \le k$ when no improving Vizing chain exists.
 - `exists_safeChain_of_isMultiFan`, `isVizingChain_of_fanChain`: safe chains extracted from
-  increasing subsequences of a multi-fan (`\label{th:FanEq}`, item `\label{it:0}`).
+  increasing subsequences of a multi-fan (Theorem 4(a), Sec. 3, lines 229–230).
 -/
 
 public section
@@ -57,7 +57,7 @@ variable {α β : Type*} {G : Graph α β}
 their opposite endpoints `y_0, ..., y_{p-1}` with `e_0 = e`, `G.IsLink e_i x y_i`, and such that
 every `e_i` for `i ≥ 1` has a colour `ϕ e_i = some c` belonging to `safeColors G k ϕ y_j` for some
 earlier index `j < i`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def IsMultiFan (G : Graph α β) (k : ℕ) (ϕ : E(G) → Option ℕ+) (e : E(G)) (x : α)
     (F : List (E(G) × α)) : Prop :=
   F ≠ [] ∧ (F.map Prod.fst).Nodup ∧
@@ -115,7 +115,7 @@ theorem IsMultiFan.fst_inj {k : ℕ} {ϕ : E(G) → Option ℕ+} {e : E(G)} {x :
     (show (F.map Prod.fst)[a]'ha' = (F.map Prod.fst)[b]'hb' by simpa using heq)
 
 /-- The finite set $V(F) := \{y_0, \dots, y_{p-1}\}$ of non-pivot endpoints of `F`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def multiFanVertexFinset (F : List (E(G) × α)) : Finset α := by
   classical exact (F.map Prod.snd).toFinset
 
@@ -143,7 +143,7 @@ theorem notMem_multiFanVertexFinset [G.Loopless] {k : ℕ} {ϕ : E(G) → Option
 
 /-- The subgraph restriction of `G` to the edges appearing in the multi-fan `F`, so that
 `(multiFanGraph G F).edgeMultiplicity x z` equals $\pi_F(x, z)$. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def multiFanGraph (G : Graph α β) (F : List (E(G) × α)) : Graph α β :=
   G.restrict {b : β | ∃ p ∈ F, p.1.1 = b}
 
@@ -240,7 +240,7 @@ theorem edgeMultiplicity_multiFanGraph_eq_one_of_simple [G.Simple] {k : ℕ}
 
 /-- A multi-fan `F` at `x` with respect to `e`, `ϕ`, and `k` is **maximal** if it cannot be
 extended by appending another incident edge-vertex pair `(e', y')`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def IsMaximalMultiFan (G : Graph α β) (k : ℕ) (ϕ : E(G) → Option ℕ+) (e : E(G)) (x : α)
     (F : List (E(G) × α)) : Prop :=
   IsMultiFan G k ϕ e x F ∧ ∀ (e' : E(G)) (y' : α), ¬ IsMultiFan G k ϕ e x (F ++ [(e', y')])
@@ -329,7 +329,7 @@ variable {α β : Type*} {G : Graph α β}
 /-- A chain `C : List E(G)` is **improving** for `(k, ϕ)` if `C` is `ϕ`-safe and either
 `chainShift ϕ C` has strictly smaller potential than `ϕ`, or extending `chainShift ϕ C` on its
 final uncoloured edge by some colour `c : ℕ+` yields a proper local `[k]`-colouring. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def IsImprovingChain (G : Graph α β) (k : ℕ) (ϕ : E(G) → Option ℕ+) (C : List E(G)) : Prop :=
   ∃ hC : IsSafeChain G ϕ C, potential G k (chainShift ϕ C) < potential G k ϕ ∨
     ∃ c : ℕ+, IsProperLocalKColoring G k
@@ -367,7 +367,7 @@ theorem exists_properLocal_potential_lt_of_isImprovingChain [G.Loopless] [Finite
 incident to a common vertex `z` whose last edge links `z` to `y ≠ z`, followed by a (possibly
 empty) initial segment `(bichromaticPath G ϕ y α₀ β₀).take r` for distinct colours `α₀ ≠ β₀` with
 `β₀` missing at `y`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def IsVizingChain (G : Graph α β) (ϕ : E(G) → Option ℕ+) (C : List E(G)) : Prop :=
   IsPhiChain G ϕ C ∧
     ∃ (F_seg : List E(G)) (hne : F_seg ≠ []) (z y : α),

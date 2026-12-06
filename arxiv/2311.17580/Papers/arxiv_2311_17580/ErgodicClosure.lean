@@ -54,7 +54,7 @@ Coverage of `main.tex` (`arXiv:2311.17580v1`):
 - Section 1.2 (`lines 253–264`):
   - Equivalent gap characterization via ergodic essentially faithful actions (lines 253–254):
     `hasScalingEntropyGap_iff_ergodic_essentiallyFree`.
-  - Proposition 7 (`\label{proposition_definition}`, lines 256–264):
+  - Proposition 7 (lines 256–264):
     `IsEssentiallyFaithful.isEssentiallyFree_pi_nat`, `scalingEntropy_pi_nat_eq`,
     `hasScalingEntropyGap_of_ergodic_essentiallyFree`.
 
@@ -83,7 +83,7 @@ class IsEssentiallyFaithful (G X : Type*) [Group G] [MeasurableSpace X] [MulActi
   /-- Every non-identity group element moves a set of strictly positive `μ`-measure. -/
   measure_compl_fixedBy_pos : ∀ g : G, g ≠ 1 → 0 < μ (MulAction.fixedBy X g)ᶜ
 
-attribute [simp, grind =] isEssentiallyFaithful_iff
+attribute [local grind =] isEssentiallyFaithful_iff
 
 /-- Definitional characterization of `IsEssentiallyFaithful`. -/
 theorem isEssentiallyFaithful_def (G X : Type*) [Group G] [MeasurableSpace X] [MulAction G X]
@@ -496,6 +496,7 @@ theorem scalingEntropy_pi_nat_eq {G X : Type*} [Group G]
           inv_mul_cancel₀ hS_pos.ne', one_mul]
   refine ⟨?_, ?_⟩
   · -- Upper bound: `Φ_ρ(μN) ≾ Φ_d(μ)`
+    rw [scalingDominates_iff]
     intro ε hε
     obtain ⟨M₀, hM₀⟩ := ((tendsto_pow_atTop_nhds_zero_of_lt_one (by positivity)
       (by norm_num : (1 / 2 : ℝ) < 1)).eventually (gt_mem_nhds (half_pos hε))).exists
@@ -517,8 +518,9 @@ theorem scalingEntropy_pi_nat_eq {G X : Type*} [Group G]
     have hδ_le_quarter : δ ≤ ε / (4 * (M : ℝ)) := by
       have h1 : δ₀ ≤ 1 := (min_le_right _ _).trans (by norm_num)
       exact (by nlinarith : δ ≤ δ₀).trans (min_le_left _ _)
-    refine ⟨δ, hδ_pos, 2 * (M : ℝ), by positivity, Eventually.of_forall fun n ↦ ?_⟩
-    dsimp only; rw [scalingEntropyFun_apply, scalingEntropyFun_apply]
+    refine ⟨δ, hδ_pos, seqDominates_iff.mpr
+      ⟨2 * (M : ℝ), by positivity, Eventually.of_forall fun n ↦ ?_⟩⟩
+    rw [scalingEntropyFun_apply, scalingEntropyFun_apply]
     let ωn : X → X → ℝ := groupAvgSemimetric (F n) d
     have hωn_adm : IsAdmissibleSemimetric μ ωn := hd_adm.groupAvgSemimetric (F n)
     by_cases hent_pos : 0 < epsEntropy μ ωn δ
@@ -559,7 +561,7 @@ theorem scalingEntropy_pi_nat_eq {G X : Type*} [Group G]
         refine Finset.sum_le_sum fun k _ ↦ ?_
         have hpow_le : (1 / 2 : ℝ) ^ (k + 1) ≤ 1 := pow_le_one₀ (by norm_num) (by norm_num)
         have hω_nn : 0 ≤ ωn (y k) (z k) :=
-          mul_nonneg (by positivity) (Finset.sum_nonneg fun _ _ ↦ stdBorelMetric_nonneg X _ _)
+          groupAvgSemimetric_nonneg (F n) (stdBorelMetric_nonneg X) (y k) (z k)
         nlinarith
       have hent_i : ∀ i : Fin M, epsEntropy μN (σ i) δ = epsEntropy μ ωn δ := fun i ↦
         epsEntropy_pi_nat_eval_eq μ ωn i.1 δ
@@ -642,9 +644,10 @@ theorem scalingEntropy_pi_nat_eq {G X : Type*} [Group G]
       rw [epsEntropy_def, hmin_ρ, Nat.cast_one, Real.logb_one]
       exact mul_nonneg (by positivity) (epsEntropy_nonneg μ ωn δ)
   · -- Lower bound: `Φ_d(μ) ≾ Φ_ρ(μN)` via 0-th coordinate projection `Function.eval 0`
+    rw [scalingDominates_iff]
     intro ε hε
-    refine ⟨ε / 2, half_pos hε, 1, zero_lt_one, Eventually.of_forall fun n ↦ ?_⟩
-    dsimp only
+    refine ⟨ε / 2, half_pos hε, seqDominates_iff.mpr
+      ⟨1, zero_lt_one, Eventually.of_forall fun n ↦ ?_⟩⟩
     rw [one_mul, scalingEntropyFun_apply, scalingEntropyFun_apply,
       ← epsEntropy_pi_nat_eval_eq μ (groupAvgSemimetric (F n) d) 0 ε]
     let ωn : X → X → ℝ := groupAvgSemimetric (F n) d
@@ -661,8 +664,10 @@ theorem scalingEntropy_pi_nat_eq {G X : Type*} [Group G]
         (summable_piNatMetric_term X (g • y) (g • z)).le_tsum 0 fun _ _ ↦
           mul_nonneg (by positivity) (stdBorelMetric_nonneg X _ _)
     have hsum_le : ((F n).card : ℝ)⁻¹ * ∑ g ∈ F n, ((1 / 2 : ℝ) * d (g • y 0) (g • z 0)) ≤
-        groupAvgSemimetric (F n) ρ y z :=
-      mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun g _ ↦ hterm0 g) (inv_nonneg.mpr hFn_pos.le)
+        groupAvgSemimetric (F n) ρ y z := by
+      rw [groupAvgSemimetric_apply]
+      exact mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun g _ ↦ hterm0 g)
+        (inv_nonneg.mpr hFn_pos.le)
     have heq0 : ωn (y 0) (z 0) =
         2 * (((F n).card : ℝ)⁻¹ * ∑ g ∈ F n, ((1 / 2 : ℝ) * d (g • y 0) (g • z 0))) := by
       simp only [ωn, groupAvgSemimetric_def, ← Finset.mul_sum]; ring
@@ -817,8 +822,9 @@ private theorem scalingEntropy_le_of_ergodic_essentiallyFree_typeZero
     filter_upwards [herg_ae, hfree_fib] with z ⟨hinv_z, herg_z⟩ hfree_z
     have hprob_z : IsProbabilityMeasure (κ z) := IsMarkovKernel.isProbabilityMeasure z
     have hlow_z := hbound Y (κ z)
-    rw [scalingEntropy_def, scalingClassOf_le_scalingClassOf_iff] at hlow_z
-    obtain ⟨δz, hδz_pos, Cz, hCz_pos, hev_z⟩ := hlow_z 1 zero_lt_one
+    rw [scalingEntropy_def, scalingClassOf_le_scalingClassOf_iff, scalingDominates_iff] at hlow_z
+    obtain ⟨δz, hδz_pos, Cz, hCz_pos, hev_z⟩ := by
+      simpa only [seqDominates_iff] using hlow_z 1 zero_lt_one
     obtain ⟨Nz, hNz⟩ := eventually_atTop.mp hev_z
     obtain ⟨m, hm⟩ := exists_nat_one_div_lt hδz_pos
     obtain ⟨K, hK⟩ := exists_nat_ge Cz
@@ -854,9 +860,10 @@ private theorem scalingEntropy_le_of_ergodic_essentiallyFree_typeZero
       simpa [scalingEntropyFun_apply, η] using hzE n hn
     exact hz_bound.trans (mul_le_mul_of_nonneg_left hz_ent (by positivity))
   refine ⟨?_, δ, hδ_pos, ?_⟩
-  · rw [scalingEntropy_def, scalingClassOf_le_scalingClassOf_iff]
+  · rw [scalingEntropy_def, scalingClassOf_le_scalingClassOf_iff, scalingDominates_iff]
     intro _ _
-    exact ⟨δ, hδ_pos, ((K₀ + 1 : ℕ) : ℝ), by positivity, eventually_atTop.mpr ⟨N₀, hpointwise⟩⟩
+    exact ⟨δ, hδ_pos, seqDominates_iff.mpr
+      ⟨((K₀ + 1 : ℕ) : ℝ), by positivity, eventually_atTop.mpr ⟨N₀, hpointwise⟩⟩⟩
   · rintro ⟨B, hB⟩
     obtain ⟨B₀, hB₀⟩ := ((Set.finite_lt_nat N₀).image φ).bddAbove
     refine hφ ⟨max B₀ (((K₀ + 1 : ℕ) : ℝ) * max B 0), ?_⟩
@@ -910,6 +917,7 @@ theorem hasScalingEntropyGap_iff_ergodic_essentiallyFree {G : Type*} [Group G] [
           [SMulInvariantMeasure G X μ] [MulAction.IsEssentiallyFree G X μ]
           [ErgodicSMul G X μ],
           scalingClassOf (fun n _ ↦ φ n) ≤ scalingEntropy G μ F := by
+  rw [hasScalingEntropyGap_def]
   refine ⟨fun ⟨_, φ, hφ, hbound⟩ ↦ ⟨φ, hφ, fun X _ _ μ _ _ _ _ _ _ ↦ hbound X μ⟩, ?_⟩
   rintro ⟨φ, hφ, hbound⟩
   refine ⟨hF, φ, hφ, fun X _ _ μ _ _ _ _ _ ↦ ?_⟩

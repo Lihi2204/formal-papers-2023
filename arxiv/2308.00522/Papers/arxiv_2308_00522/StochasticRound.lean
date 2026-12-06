@@ -25,7 +25,7 @@ Single-round stochastic noise expectations over `roundNoiseMeasure m cfg.K μ` f
 2. **Zero cross-step martingale variance bound**:
    `integral_roundNoiseMeasure_martingale_variance_le`.
 3. **Single local step variance bound**: `integral_roundNoiseMeasure_s_k_step_le`.
-4. **Repaired expected squared update norm bound (`constGc_repaired`)**:
+4. **Repaired expected squared update norm bound (`constGcRepaired`)**:
    `integral_roundNoiseMeasure_roundAdaptiveDirection_sq_le`.
 
 ## Main declarations
@@ -41,7 +41,7 @@ Single-round stochastic noise expectations over `roundNoiseMeasure m cfg.K μ` f
   `roundNoiseMeasure`, unbiasedness inside `R₂`, martingale variance, and `G_c`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2308_00522
 
@@ -138,7 +138,7 @@ theorem integral_roundNoiseMeasure_inner_m_eq_mBar {d m : ℕ} {Ω : Type*} [Mea
         (1 - cfg.β₁) • ∑ s ∈ Finset.Icc 1 τ,
           cfg.β₁ ^ (τ - s) • roundLocalGrad cfg st gradF_loc g_est ξ i s := fun ξ i τ ↦ by
     rw [roundLocalRollout_eq_fedLADALocalRollout]
-    exact fedLADALocalRollout_m_eq_sum cfg st.x st.v st.g_a _ τ
+    exact fedLADALocalRollout_m_eq_sum cfg st.x st.v st.ga _ τ
   have hmBar_eq_sum : ∀ ξ (i : Fin m) (τ : ℕ),
       roundDetEMA cfg st gradF_loc g_est ξ i τ =
         (1 - cfg.β₁) • ∑ s ∈ Finset.Icc 1 τ,
@@ -648,16 +648,16 @@ theorem integral_roundNoiseMeasure_s_k_step_le {d m : ℕ} {Ω : Type*} [Measura
     hInt (h1.variance_le i)
 
 /-- Repaired single-round expected squared direction norm bound on `roundNoiseMeasure`
-(`constGc_repaired`, fixing the `β₁^2`, `d`, and factor-`2` bugs in `src/appendix.tex:518-522`). -/
+(`constGcRepaired`, fixing the `β₁^2`, `d`, and factor-`2` bugs in `src/appendix.tex:518-522`). -/
 theorem integral_roundNoiseMeasure_roundAdaptiveDirection_sq_le {d m S : ℕ} {Ω : Type*}
     [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
     (cfg : FedLADAParams) (hK : 0 < cfg.K)
     (hβ₁0 : 0 ≤ cfg.β₁) (hβ₁1 : cfg.β₁ ≤ 1)
     (hβ₂0 : 0 ≤ cfg.β₂) (hβ₂1 : cfg.β₂ ≤ 1)
-    {G_g G_ϑ σ_l σ_g σ_u : ℝ} (hε : 0 < cfg.ε_v) (hεG : cfg.ε_v ≤ G_g) (hGϑ : 1 / cfg.ε_v ≤ G_ϑ)
+    {G_g G_ϑ σ_l σ_g σ_u : ℝ} (hε : 0 < cfg.εv) (hεG : cfg.εv ≤ G_g) (hGϑ : 1 / cfg.εv ≤ G_ϑ)
     {S_t : Finset (Fin m)} (hS : S_t.Nonempty) (hScard : S_t.card = S)
     (st : FedLADAGlobalState d)
-    (hv_low : ∀ j : Fin d, cfg.ε_v ^ 2 ≤ st.v j)
+    (hv_low : ∀ j : Fin d, cfg.εv ^ 2 ≤ st.v j)
     (hv_high : ∀ j : Fin d, st.v j ≤ G_g ^ 2)
     {gradF_loc : Fin m → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)}
     {g_est : Fin m → EuclideanSpace ℝ (Fin d) → Ω → EuclideanSpace ℝ (Fin d)}
@@ -668,7 +668,7 @@ theorem integral_roundNoiseMeasure_roundAdaptiveDirection_sq_le {d m S : ℕ} {�
     (hGlob : ∀ x, ‖globalGrad gradF_loc x‖ ^ 2 ≤ σ_u ^ 2) :
     ∫ ξ, ‖roundAdaptiveDirection cfg S_t st
         (roundLocalGrad cfg st gradF_loc g_est ξ)‖ ^ 2 ∂roundNoiseMeasure m cfg.K μ ≤
-      constGc_repaired d S cfg.K G_g cfg.ε_v G_ϑ σ_l σ_g σ_u := by
+      constGcRepaired d S cfg.K G_g cfg.εv G_ϑ σ_l σ_g σ_u := by
   have hν_prob : IsProbabilityMeasure (roundNoiseMeasure m cfg.K μ) :=
     isProbabilityMeasure_roundNoiseMeasure m cfg.K μ
   have hK_pos : (0 : ℝ) < cfg.K := Nat.cast_pos.mpr hK
@@ -676,7 +676,7 @@ theorem integral_roundNoiseMeasure_roundAdaptiveDirection_sq_le {d m S : ℕ} {�
   have hS_real : (0 : ℝ) < S := Nat.cast_pos.mpr hS_pos
   have hpt : ∀ ξ : RoundNoise m cfg.K Ω,
       ‖roundAdaptiveDirection cfg S_t st (roundLocalGrad cfg st gradF_loc g_est ξ)‖ ^ 2 ≤
-        2 * (d : ℝ) * G_g ^ 4 / cfg.ε_v ^ 4 +
+        2 * (d : ℝ) * G_g ^ 4 / cfg.εv ^ 4 +
           4 * G_ϑ ^ 2 / ((S : ℝ) * (cfg.K : ℝ)) ^ 2 *
             ‖∑ i ∈ S_t, ∑ s ∈ Finset.Icc 1 cfg.K,
               (1 - cfg.β₁ ^ (cfg.K - s + 1)) •
@@ -729,10 +729,10 @@ theorem integral_roundNoiseMeasure_roundAdaptiveDirection_sq_le {d m S : ℕ} {�
         rw [roundLocalRollout_eq_fedLADALocalRollout]
         exact (linfNorm_fedLADALocalRollout_m_le cfg hβ₁0 hβ₁1 _ _ _ _
           (hε.le.trans hεG) p.2 fun s _ ↦ linfNorm_roundClientOracle_le cfg h2 _ p.1 s _).2
-      have hlow : ∀ j : Fin d, cfg.ε_v ^ 2 ≤
+      have hlow : ∀ j : Fin d, cfg.εv ^ 2 ≤
           (roundLocalRollout cfg st gradF_loc g_est ξ p.1 p.2).vHat j := fun j ↦ by
         rw [roundLocalRollout_eq_fedLADALocalRollout]
-        exact fedLADALocalRollout_vHat_ge_of_init cfg _ _ _ _ (cfg.ε_v ^ 2) (hv_low j) p.2
+        exact fedLADALocalRollout_vHat_ge_of_init cfg _ _ _ _ (cfg.εv ^ 2) (hv_low j) p.2
       have hhigh : ∀ j : Fin d,
           (roundLocalRollout cfg st gradF_loc g_est ξ p.1 p.2).vHat j ≤ G_g ^ 2 := fun j ↦ by
         rw [roundLocalRollout_eq_fedLADALocalRollout]
@@ -753,9 +753,9 @@ theorem integral_roundNoiseMeasure_roundAdaptiveDirection_sq_le {d m S : ℕ} {�
         _ = (d : ℝ) * G_g ^ 2 * G_ϑ ^ 2 := by ring
     have hprod_sum :
         (∑ i ∈ S_t, ∑ τ ∈ Finset.Icc 1 cfg.K,
-          hadamard (fedLADALocalRollout cfg st.x st.v st.g_a
+          hadamard (fedLADALocalRollout cfg st.x st.v st.ga
               (roundLocalGrad cfg st gradF_loc g_est ξ i) τ).m
-            (fedLADALocalRollout cfg st.x st.v st.g_a
+            (fedLADALocalRollout cfg st.x st.v st.ga
               (roundLocalGrad cfg st gradF_loc g_est ξ i) τ).vartheta) =
         ∑ p ∈ S_t ×ˢ Finset.Icc 1 cfg.K,
           hadamard (roundLocalRollout cfg st gradF_loc g_est ξ p.1 p.2).m
@@ -855,7 +855,7 @@ theorem integral_roundNoiseMeasure_roundAdaptiveDirection_sq_le {d m S : ℕ} {�
         _ = (S_t.card : ℝ) * (cfg.K : ℝ) * (2 * √(d : ℝ) * G_g) := by
             simp [Finset.sum_const, Nat.card_Icc, nsmul_eq_mul]; ring
     exact pow_le_pow_left₀ (norm_nonneg _) hnorm_sum 2
-  let c₁ : ℝ := 2 * (d : ℝ) * G_g ^ 4 / cfg.ε_v ^ 4
+  let c₁ : ℝ := 2 * (d : ℝ) * G_g ^ 4 / cfg.εv ^ 4
   let c₂ : ℝ := 4 * G_ϑ ^ 2 / ((S : ℝ) * (cfg.K : ℝ)) ^ 2
   let c₃ : ℝ := 8 * G_ϑ ^ 2 * (σ_g ^ 2 + σ_u ^ 2)
   have hc₁_int : Integrable (fun _ : RoundNoise m cfg.K Ω ↦ c₁) (roundNoiseMeasure m cfg.K μ) :=
@@ -892,7 +892,7 @@ theorem integral_roundNoiseMeasure_roundAdaptiveDirection_sq_le {d m S : ℕ} {�
         (roundLocalGrad cfg st gradF_loc g_est ξ)‖ ^ 2 ∂roundNoiseMeasure m cfg.K μ
       ≤ c₁ + c₂ * ((S : ℝ) * (cfg.K : ℝ) * σ_l ^ 2) + c₃ := by
         linarith [mul_le_mul_of_nonneg_left hmart_le hcoeff_nonneg]
-    _ = constGc_repaired d S cfg.K G_g cfg.ε_v G_ϑ σ_l σ_g σ_u := by
+    _ = constGcRepaired d S cfg.K G_g cfg.εv G_ϑ σ_l σ_g σ_u := by
         dsimp only [c₁, c₂, c₃]
         rw [constGc_repaired_def]
         field_simp [hS_real.ne', hK_pos.ne']

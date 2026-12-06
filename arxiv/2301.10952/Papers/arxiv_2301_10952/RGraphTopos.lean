@@ -65,7 +65,7 @@ conclusion is proved on `CategoryTheory.IsElementaryTopos`.
 ## Source correspondence
 
 - `Ernst.tex`, Subsection 2.2:
-  -  and : `RGraph`, `RGraphEdge`, `RGraphEdge.src`,
+  - Definition 2.3 and Definition 2.4: `RGraph`, `RGraphEdge`, `RGraphEdge.src`,
     `RGraphEdge.tgt`, `distinguishedEdge`, `mapRGraphEdge`, `rgraphEdgeFiberEquiv`.
   - Proposition 2.5: `rgraph_id_obj`, `rgraph_id_map`, `rgraph_comp_obj`, `rgraph_comp_map`.
   - Proposition 2.6: `rgraphAsRGraph`, `rgraphAsRGraph_coe`, `rgraphAsRGraph_hom`,
@@ -74,12 +74,12 @@ conclusion is proved on `CategoryTheory.IsElementaryTopos`.
   - Lemma 2.7 and global elements: `terminalRGraph`, `bangOne`, `terminalFrom`,
     `isTerminalTerminalRGraph`, `globalElementOfVertex`, `globalElementEquiv`,
     `globalElementEquivOfIsTerminal`.
-  -  and edge representation: `walkingEdgeRGraph`, `sVert`, `tVert`, `edgeOneE`,
+  - Definition 2.9 and edge representation: `walkingEdgeRGraph`, `sVert`, `tVert`, `edgeOneE`,
     `walkingEdgeHomEquiv`.
-  - : `IsComplete`, `isComplete_iff_unique_walkingEdgeHom`, `IsTournament`,
+  - Definition 2.10: `IsComplete`, `isComplete_iff_unique_walkingEdgeHom`, `IsTournament`,
     `isTournament_iff`, `IsDiscrete`, `isDiscrete_iff_eq_distinguishedEdge`,
     `discreteTwoRGraph`, `isDiscrete_discreteTwoRGraph`, `not_isComplete_discreteTwoRGraph`.
-  - : `axiomOfChoiceForDiscrete`,
+  - Principle 2.11: `axiomOfChoiceForDiscrete`,
     `axiomOfChoiceForDiscrete_of_imp`, `axiomOfChoiceForDiscrete_iff`,
     `axiomOfChoiceForDiscrete_nondegenerate_witness`, `not_axiomOfChoiceForDiscrete_emptyRGraph`.
   - Lemma 2.12: `piRGraph`, `instHasProductsRGraph`, `rgraph_hasProducts`, `prodRGraph`,
@@ -87,7 +87,7 @@ conclusion is proved on `CategoryTheory.IsElementaryTopos`.
     `instCartesianMonoidalCategoryRGraph`.
   - Lemma 2.13: `expRGraph`, `expEval`, `expCurryEquiv`, `instMonoidalClosedRGraph`,
     `rgraph_hasExponentials`.
-  - , Lemma 2.15, and Observation 2.16: `mono_iff_injective`,
+  - Definition 2.14, Lemma 2.15, and Observation 2.16: `mono_iff_injective`,
     `truthValueRGraph`, `truthMorphism`, `truthChar`, `truthValueClassifier`,
     `instHasSubobjectClassifierRGraph`, `rgraph_hasSubobjectClassifier`,
     `instIsElementaryToposRGraph`, `rgraph_isElementaryTopos`.
@@ -106,7 +106,7 @@ Supplying the standard nonemptiness guard `[Nonempty G]` (or more generally
 `axiomOfChoiceForDiscrete` and `axiomOfChoiceForDiscrete_of_imp` under standard Lean axioms.
 -/
 
-@[expose] public section
+public section
 
 universe u
 
@@ -147,12 +147,15 @@ target vertices. -/
 abbrev RGraphEdge (G : RGraph.{u}) : Type u := Σ x y : G, (x ⟶ y)
 
 /-- Source vertex of a directed edge in an rgraph `G`. -/
+@[expose, nolint defsWithUnderscore]
 def RGraphEdge.src {G : RGraph.{u}} (e : RGraphEdge G) : G := e.1
 
 /-- Target vertex of a directed edge in an rgraph `G`. -/
+@[expose, nolint defsWithUnderscore]
 def RGraphEdge.tgt {G : RGraph.{u}} (e : RGraphEdge G) : G := e.2.1
 
 /-- Underlying typed arrow `e.src ⟶ e.tgt` of a total edge `e : RGraphEdge G`. -/
+@[expose, nolint defsWithUnderscore]
 def RGraphEdge.arrow {G : RGraph.{u}} (e : RGraphEdge G) : e.src ⟶ e.tgt := e.2.2
 
 /-- Source projection of a constructed edge `⟨x, y, φ⟩` is `x`. -/
@@ -175,6 +178,7 @@ def rgraphEdgeFiberEquiv (G : RGraph.{u}) (x y : G) :
   right_inv _ := rfl
 
 /-- The distinguished reflexive loop edge $l_v$ at a vertex $v$ of an rgraph `G`. -/
+@[expose, nolint defsWithUnderscore]
 def distinguishedEdge (G : RGraph.{u}) (v : G) : RGraphEdge G := ⟨v, v, 𝟙rq v⟩
 
 /-- Definitional unfolding of `distinguishedEdge G v`. -/
@@ -192,6 +196,7 @@ theorem tgt_distinguishedEdge (G : RGraph.{u}) (v : G) :
     (distinguishedEdge G v).tgt = v := rfl
 
 /-- Action of an rgraph morphism `M : G ⟶ H` on the total edge type `RGraphEdge G`. -/
+@[expose, nolint defsWithUnderscore]
 def mapRGraphEdge {G H : RGraph.{u}} (M : G ⟶ H) (e : RGraphEdge G) : RGraphEdge H :=
   ⟨M.obj e.1, M.obj e.2.1, M.map e.2.2⟩
 
@@ -242,6 +247,7 @@ theorem rgraph_comp_map {G H K : RGraph.{u}} (M : G ⟶ H) (N : H ⟶ K) {x y : 
 
 /-- The category `RGraph.{u}` viewed as an rgraph in `ReflQuiv.{u, u + 1}`, with rgraphs as
 vertices, rgraph morphisms as directed edges, and identity morphisms as distinguished loops. -/
+@[expose, nolint defsWithUnderscore]
 def rgraphAsRGraph : CategoryTheory.ReflQuiv.{u, u + 1} :=
   CategoryTheory.ReflQuiv.of RGraph.{u}
 
@@ -264,10 +270,12 @@ theorem rgraphAsRGraph_id (G : RGraph.{u}) :
 
 /-- The terminal rgraph $1$, having a single vertex `!₁` (`bangOne`) and a single edge given by its
 distinguished loop. -/
+@[expose]
 def terminalRGraph : RGraph.{u} :=
   ⟨ULift.{u} Unit, { Hom := fun _ _ ↦ PUnit.{u + 1}, id := fun _ ↦ PUnit.unit }⟩
 
 /-- The unique vertex $!_1$ of `terminalRGraph`. -/
+@[expose, nolint defsWithUnderscore]
 def bangOne : terminalRGraph.{u} := ULift.up ()
 
 /-- `terminalRGraph` has `bangOne` as its unique vertex. -/
@@ -281,6 +289,7 @@ scoped instance instUniqueTerminalRGraphHom (x y : terminalRGraph.{u}) : Unique 
   uniq e := by rcases e with ⟨⟩; rfl
 
 /-- The canonical rgraph morphism $!_G : G \to 1$ from `G` into `terminalRGraph`. -/
+@[expose]
 def terminalFrom (G : RGraph.{u}) : G ⟶ terminalRGraph.{u} where
   obj _ := bangOne
   map _ := PUnit.unit
@@ -301,10 +310,12 @@ scoped instance instUniqueToTerminalRGraph (G : RGraph.{u}) :
     (fun _ _ _ ↦ Subsingleton.elim _ _)
 
 /-- Explicit limit witness confirming that `terminalRGraph` is a terminal object of `RGraph.{u}`. -/
+@[expose, nolint defsWithUnderscore]
 def isTerminalTerminalRGraph : CategoryTheory.Limits.IsTerminal terminalRGraph.{u} :=
   CategoryTheory.Limits.IsTerminal.ofUnique terminalRGraph.{u}
 
 /-- The empty rgraph $0$, having no vertices and no edges. -/
+@[expose, nolint defsWithUnderscore]
 def emptyRGraph : RGraph.{u} :=
   ⟨PEmpty.{u + 1}, { Hom := fun x _ ↦ PEmpty.elim x, id := fun x ↦ PEmpty.elim x }⟩
 
@@ -313,6 +324,7 @@ scoped instance instIsEmptyEmptyRGraph : IsEmpty emptyRGraph.{u} :=
   ⟨fun x ↦ PEmpty.elim x⟩
 
 /-- Canonical rgraph morphism from `emptyRGraph` into any rgraph `G`. -/
+@[expose, nolint defsWithUnderscore]
 def emptyTo (G : RGraph.{u}) : emptyRGraph.{u} ⟶ G where
   obj x := PEmpty.elim x
   map {x _} _ := PEmpty.elim x
@@ -325,11 +337,13 @@ scoped instance instUniqueFromEmptyRGraph (G : RGraph.{u}) :
   uniq _ := ReflPrefunctor.ext' (fun x ↦ PEmpty.elim x) (fun x _ _ ↦ PEmpty.elim x)
 
 /-- Explicit colimit witness confirming that `emptyRGraph` is an initial object of `RGraph.{u}`. -/
+@[expose, nolint defsWithUnderscore]
 def isInitialEmptyRGraph : CategoryTheory.Limits.IsInitial emptyRGraph.{u} :=
   CategoryTheory.Limits.IsInitial.ofUnique emptyRGraph.{u}
 
 /-- The global element `1 ⟶ G` corresponding to a vertex `v : G`, sending `bangOne` to `v` and the
 unique loop of `1` to `𝟙rq v`. -/
+@[expose, nolint defsWithUnderscore]
 def globalElementOfVertex {G : RGraph.{u}} (v : G) : terminalRGraph.{u} ⟶ G where
   obj _ := v
   map _ := 𝟙rq v
@@ -354,6 +368,7 @@ theorem globalElementOfVertex_comp {G H : RGraph.{u}} (v : G) (M : G ⟶ H) :
 
 /-- Canonical equivalence `(terminalRGraph ⟶ G) ≃ G` identifying global elements from the chosen
 terminal rgraph with vertices of `G`. -/
+@[expose, nolint defsWithUnderscore]
 def globalElementEquiv (G : RGraph.{u}) : (terminalRGraph.{u} ⟶ G) ≃ G where
   toFun f := f.obj bangOne
   invFun := globalElementOfVertex
@@ -377,6 +392,7 @@ theorem globalElementEquiv_symm_apply (G : RGraph.{u}) (v : G) :
     (globalElementEquiv G).symm v = globalElementOfVertex v := rfl
 
 /-- Terminal-agnostic global-element equivalence `(T ⟶ G) ≃ G` for any terminal rgraph `T`. -/
+@[expose, nolint defsWithUnderscore]
 def globalElementEquivOfIsTerminal {T : RGraph.{u}} (hT : CategoryTheory.Limits.IsTerminal T)
     (G : RGraph.{u}) : (T ⟶ G) ≃ G :=
   (Iso.homCongr (hT.uniqueUpToIso isTerminalTerminalRGraph) (Iso.refl G)).trans
@@ -384,19 +400,23 @@ def globalElementEquivOfIsTerminal {T : RGraph.{u}} (hT : CategoryTheory.Limits.
 
 /-- Hom-type family for the walking-edge rgraph $E$: a single loop on each of the two vertices and
 a single directed edge from `false` (`sVert`) to `true` (`tVert`). -/
+@[expose, nolint defsWithUnderscore]
 def walkingEdgeHom : ULift.{u} Bool → ULift.{u} Bool → Type u
   | ⟨false⟩, ⟨false⟩ | ⟨true⟩, ⟨true⟩ | ⟨false⟩, ⟨true⟩ => PUnit.{u + 1}
   | ⟨true⟩, ⟨false⟩ => PEmpty.{u + 1}
 
 /-- The walking-edge rgraph $E$, having two distinct vertices `sVert` and `tVert`, their
 distinguished loops, and a single non-loop edge `edgeOneE : sVert ⟶ tVert`. -/
+@[expose, nolint defsWithUnderscore]
 def walkingEdgeRGraph : RGraph.{u} :=
   ⟨ULift.{u} Bool, { Hom := walkingEdgeHom, id := fun | ⟨false⟩ | ⟨true⟩ => PUnit.unit }⟩
 
 /-- The source vertex $\mathcal{s}$ of `walkingEdgeRGraph`. -/
+@[expose, nolint defsWithUnderscore]
 def sVert : walkingEdgeRGraph.{u} := ULift.up false
 
 /-- The target vertex $\mathcal{t}$ of `walkingEdgeRGraph`. -/
+@[expose, nolint defsWithUnderscore]
 def tVert : walkingEdgeRGraph.{u} := ULift.up true
 
 /-- The vertices `sVert` and `tVert` of `walkingEdgeRGraph` are distinct. -/
@@ -411,6 +431,7 @@ theorem walkingEdgeRGraph_vert_cases (v : walkingEdgeRGraph.{u}) :
   · exact Or.inr rfl
 
 /-- The unique non-loop directed edge $1_E : \mathcal{s} \to \mathcal{t}$ in `walkingEdgeRGraph`. -/
+@[expose, nolint defsWithUnderscore]
 def edgeOneE : (sVert.{u} ⟶ tVert.{u}) := PUnit.unit
 
 /-- `sVert ⟶ sVert` in `walkingEdgeRGraph` consists solely of `𝟙rq sVert`. -/
@@ -433,6 +454,7 @@ scoped instance instIsEmptyWalkingEdgeTS : IsEmpty (tVert.{u} ⟶ sVert.{u}) :=
   ⟨fun e ↦ PEmpty.elim e⟩
 
 /-- Construct an rgraph morphism `walkingEdgeRGraph ⟶ G` sending `edgeOneE` to `e`. -/
+@[expose, nolint defsWithUnderscore]
 def homOfRGraphEdge {G : RGraph.{u}} (e : RGraphEdge G) : walkingEdgeRGraph.{u} ⟶ G where
   obj | ⟨false⟩ => e.1 | ⟨true⟩ => e.2.1
   map {a b} φ :=
@@ -445,6 +467,7 @@ def homOfRGraphEdge {G : RGraph.{u}} (e : RGraphEdge G) : walkingEdgeRGraph.{u} 
 
 /-- Canonical equivalence `(walkingEdgeRGraph ⟶ G) ≃ RGraphEdge G` sending `f` to the image of
 `edgeOneE`, confirming that every edge of `G` is represented by a unique morphism from $E$. -/
+@[expose, nolint defsWithUnderscore]
 def walkingEdgeHomEquiv (G : RGraph.{u}) : (walkingEdgeRGraph.{u} ⟶ G) ≃ RGraphEdge G where
   toFun f := ⟨f.obj sVert, f.obj tVert, f.map edgeOneE⟩
   invFun := homOfRGraphEdge
@@ -727,6 +750,7 @@ theorem axiomOfChoiceForDiscrete_iff {G D : RGraph.{u}} (hD : IsDiscrete D) :
 
 /-- Explicit indexed product $\prod_{i : \iota} F(i)$ of a family of rgraphs `F : ι → RGraph.{u}`
 with coordinatewise vertices and coordinatewise directed edges. -/
+@[expose, nolint defsWithUnderscore]
 def piRGraph {ι : Type u} (F : ι → RGraph.{u}) : RGraph.{u} :=
   ⟨∀ i : ι, F i, { Hom := fun x y ↦ ∀ i : ι, x i ⟶ y i, id := fun x i ↦ 𝟙rq (x i) }⟩
 
@@ -736,12 +760,14 @@ private theorem piRGraph_homOfEq_apply {ι : Type u} {F : ι → RGraph.{u}}
   subst hx hy; rfl
 
 /-- Coordinate projection `piRGraph F ⟶ F i` onto the `i`-th factor. -/
+@[expose, nolint defsWithUnderscore]
 def piProj {ι : Type u} (F : ι → RGraph.{u}) (i : ι) : piRGraph F ⟶ F i where
   obj x := x i
   map e := e i
   map_id _ := rfl
 
 /-- Universal lift of a family of morphisms `g : ∀ i, W ⟶ F i` into `piRGraph F`. -/
+@[expose, nolint defsWithUnderscore]
 def piLift {ι : Type u} {F : ι → RGraph.{u}} {W : RGraph.{u}}
     (g : ∀ i : ι, W ⟶ F i) : W ⟶ piRGraph F where
   obj w i := (g i).obj w
@@ -765,10 +791,12 @@ theorem piRGraph_hom_ext {ι : Type u} {F : ι → RGraph.{u}} {W : RGraph.{u}}
     (piRGraph_homOfEq_apply (m₂.map e) (h_obj x).symm (h_obj y).symm i).symm
 
 /-- Explicit product fan on `piRGraph F` with projections `piProj F`. -/
+@[expose, nolint defsWithUnderscore]
 def piFan {ι : Type u} (F : ι → RGraph.{u}) : Fan F :=
   Fan.mk (piRGraph F) (piProj F)
 
 /-- Limit witness for `piFan F`. -/
+@[expose, nolint defsWithUnderscore]
 def isLimitPiFan {ι : Type u} (F : ι → RGraph.{u}) : IsLimit (piFan F) :=
   Fan.IsLimit.mk (piFan F) (fun s ↦ piLift s.proj) (fun _ _ ↦ rfl)
     (fun _ _ hm ↦ piRGraph_hom_ext hm)
@@ -781,6 +809,7 @@ scoped instance instHasProductsRGraph : CategoryTheory.Limits.HasProducts.{u} RG
 theorem rgraph_hasProducts : CategoryTheory.Limits.HasProducts.{u} RGraph.{u} := inferInstance
 
 /-- Explicit binary Cartesian product $G \times H$ of two rgraphs. -/
+@[expose, nolint defsWithUnderscore]
 def prodRGraph (G H : RGraph.{u}) : RGraph.{u} :=
   ⟨G × H, { Hom := fun x y ↦ (x.1 ⟶ y.1) × (x.2 ⟶ y.2), id := fun x ↦ (𝟙rq x.1, 𝟙rq x.2) }⟩
 
@@ -797,18 +826,21 @@ private theorem prodRGraph_homOfEq_snd {G H : RGraph.{u}}
   subst hx hy; rfl
 
 /-- First projection `prodRGraph G H ⟶ G`. -/
+@[expose, nolint defsWithUnderscore]
 def prodFst (G H : RGraph.{u}) : prodRGraph G H ⟶ G where
   obj := Prod.fst
   map := Prod.fst
   map_id _ := rfl
 
 /-- Second projection `prodRGraph G H ⟶ H`. -/
+@[expose, nolint defsWithUnderscore]
 def prodSnd (G H : RGraph.{u}) : prodRGraph G H ⟶ H where
   obj := Prod.snd
   map := Prod.snd
   map_id _ := rfl
 
 /-- Universal pairing morphism `W ⟶ prodRGraph G H` of `f : W ⟶ G` and `g : W ⟶ H`. -/
+@[expose, nolint defsWithUnderscore]
 def prodLift {W G H : RGraph.{u}} (f : W ⟶ G) (g : W ⟶ H) : W ⟶ prodRGraph G H where
   obj w := (f.obj w, g.obj w)
   map e := (f.map e, g.map e)
@@ -837,11 +869,13 @@ theorem prodRGraph_hom_ext {W G H : RGraph.{u}} {m₁ m₂ : W ⟶ prodRGraph G 
       (prodRGraph_homOfEq_snd (m₂.map e) (h_obj x).symm (h_obj y).symm).symm
 
 /-- Explicit binary product cone (`BinaryFan`) on `prodRGraph G H`. -/
+@[expose, nolint defsWithUnderscore]
 def prodBinaryFan (G H : RGraph.{u}) : BinaryFan G H :=
   BinaryFan.mk (prodFst G H) (prodSnd G H)
 
 /-- Limit witness confirming that `prodBinaryFan G H` exhibits `prodRGraph G H` as the categorical
 product of `G` and `H`. -/
+@[expose, nolint defsWithUnderscore]
 def isLimitProdBinaryFan (G H : RGraph.{u}) : IsLimit (prodBinaryFan G H) :=
   BinaryFan.IsLimit.mk (prodBinaryFan G H) (fun f g ↦ prodLift f g)
     (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ _ hf hg ↦ prodRGraph_hom_ext hf hg)
@@ -871,6 +905,7 @@ theorem axiomOfChoiceForDiscrete_nondegenerate_witness :
   rfl
 
 /-- Explicit equalizer rgraph of two parallel rgraph morphisms `f g : G ⟶ H`. -/
+@[expose, nolint defsWithUnderscore]
 def equalizerRGraph {G H : RGraph.{u}} (f g : G ⟶ H) : RGraph.{u} :=
   ⟨{ v : G // f.obj v = g.obj v },
     { Hom := fun x y ↦
@@ -884,6 +919,7 @@ private theorem equalizerRGraph_homOfEq_val {G H : RGraph.{u}} {f g : G ⟶ H}
   subst hx hy; rfl
 
 /-- Canonical inclusion morphism `equalizerRGraph f g ⟶ G`. -/
+@[expose, nolint defsWithUnderscore]
 def equalizerIota {G H : RGraph.{u}} (f g : G ⟶ H) : equalizerRGraph f g ⟶ G where
   obj := Subtype.val
   map := Subtype.val
@@ -895,10 +931,12 @@ theorem equalizerCondition {G H : RGraph.{u}} (f g : G ⟶ H) :
   ReflPrefunctor.ext' (fun x ↦ x.2) (fun _ _ e ↦ e.2)
 
 /-- Explicit equalizer fork for `f g : G ⟶ H` with apex `equalizerRGraph f g`. -/
+@[expose, nolint defsWithUnderscore]
 def equalizerFork {G H : RGraph.{u}} (f g : G ⟶ H) : Fork f g :=
   Fork.ofι (equalizerIota f g) (equalizerCondition f g)
 
 /-- Universal lift of a fork `s : Fork f g` into `equalizerRGraph f g`. -/
+@[expose, nolint defsWithUnderscore]
 def equalizerLift {G H : RGraph.{u}} {f g : G ⟶ H} (s : Fork f g) :
     s.pt ⟶ equalizerRGraph f g where
   obj w := ⟨s.ι.obj w, ReflPrefunctor.congr_obj s.condition w⟩
@@ -911,6 +949,7 @@ def equalizerLift {G H : RGraph.{u}} {f g : G ⟶ H} (s : Fork f g) :
   map_id w := Subtype.ext (s.ι.map_id w)
 
 /-- Limit witness confirming that `equalizerFork f g` is an equalizer cone in `RGraph.{u}`. -/
+@[expose, nolint defsWithUnderscore]
 def isLimitEqualizerFork {G H : RGraph.{u}} (f g : G ⟶ H) : IsLimit (equalizerFork f g) :=
   Fork.IsLimit.mk (equalizerFork f g) (fun s ↦ equalizerLift s) (fun _ ↦ rfl)
     (fun s m hm ↦ by
@@ -957,6 +996,7 @@ theorem rgraph_tensorObj_def (G H : RGraph.{u}) : (G ⊗ H) = prodRGraph G H := 
 /-- Explicit exponential rgraph $B^A$ (`expRGraph A B`): vertices are rgraph morphisms `A ⟶ B`,
 directed edges `f ⟶ g` are families `∀ ⦃x y : A⦄, (x ⟶ y) → (f.obj x ⟶ g.obj y)`, and the
 distinguished loop at `f : A ⟶ B` is `fun _ _ e ↦ f.map e`. -/
+@[expose, nolint defsWithUnderscore]
 def expRGraph (A B : RGraph.{u}) : RGraph.{u} :=
   ⟨A ⟶ B, { Hom := fun f g ↦ ∀ ⦃x y : A⦄, (x ⟶ y) → (f.obj x ⟶ g.obj y),
             id := fun f _ _ e ↦ f.map e }⟩
@@ -971,12 +1011,14 @@ private theorem expRGraph_homOfEq_apply {A B : RGraph.{u}}
 
 /-- Evaluation morphism `prodRGraph A (expRGraph A B) ⟶ B` sending `(a, f)` to `f.obj a` and an
 edge `(e_A, η)` to `η e_A`. -/
+@[expose, nolint defsWithUnderscore]
 def expEval (A B : RGraph.{u}) : prodRGraph A (expRGraph A B) ⟶ B where
   obj p := p.2.obj p.1
   map e := e.2 e.1
   map_id p := p.2.map_id p.1
 
 /-- Forward currying map `(prodRGraph A X ⟶ B) → (X ⟶ expRGraph A B)`. -/
+@[expose, nolint defsWithUnderscore]
 def expCurry {A X B : RGraph.{u}} (Φ : prodRGraph A X ⟶ B) : X ⟶ expRGraph A B where
   obj x :=
     { obj := fun a ↦ Φ.obj (a, x)
@@ -986,6 +1028,7 @@ def expCurry {A X B : RGraph.{u}} (Φ : prodRGraph A X ⟶ B) : X ⟶ expRGraph 
   map_id _ := rfl
 
 /-- Inverse uncurrying map `(X ⟶ expRGraph A B) → (prodRGraph A X ⟶ B)`. -/
+@[expose, nolint defsWithUnderscore]
 def expUncurry {A X B : RGraph.{u}} (Ψ : X ⟶ expRGraph A B) : prodRGraph A X ⟶ B where
   obj p := (Ψ.obj p.2).obj p.1
   map e := (Ψ.map e.2) e.1
@@ -994,6 +1037,7 @@ def expUncurry {A X B : RGraph.{u}} (Ψ : X ⟶ expRGraph A B) : prodRGraph A X 
       ((Ψ.obj p.2).map_id p.1)
 
 /-- Currying equivalence `(prodRGraph A X ⟶ B) ≃ (X ⟶ expRGraph A B)` for exponential rgraphs. -/
+@[expose, nolint defsWithUnderscore]
 def expCurryEquiv {A X B : RGraph.{u}} : (prodRGraph A X ⟶ B) ≃ (X ⟶ expRGraph A B) where
   toFun := expCurry
   invFun := expUncurry
@@ -1020,6 +1064,7 @@ theorem expCurryEquiv_symm_eq_comp_expEval {A X B : RGraph.{u}} (Ψ : X ⟶ expR
 
 /-- Covariant exponential endofunctor `(-)^A : RGraph.{u} ⥤ RGraph.{u}` postcomposing with morphisms
 in the target variable. -/
+@[expose, nolint defsWithUnderscore]
 def expFunctor (A : RGraph.{u}) : RGraph.{u} ⥤ RGraph.{u} where
   obj B := expRGraph A B
   map k := { obj := fun f ↦ f ≫ k, map := fun η _ _ e ↦ k.map (η e), map_id := fun _ ↦ rfl }
@@ -1027,6 +1072,7 @@ def expFunctor (A : RGraph.{u}) : RGraph.{u} ⥤ RGraph.{u} where
   map_comp _ _ := rfl
 
 /-- Adjunction `tensorLeft A ⊣ expFunctor A` witnessing exponential transpose in `RGraph.{u}`. -/
+@[expose, nolint defsWithUnderscore]
 def expAdjunction (A : RGraph.{u}) : MonoidalCategory.tensorLeft A ⊣ expFunctor A :=
   Adjunction.mkOfHomEquiv
     { homEquiv := fun _ _ ↦ expCurryEquiv
@@ -1099,6 +1145,7 @@ theorem mono_iff_injective {U X : RGraph.{u}} (m : U ⟶ X) :
 
 /-- Hom-type family for the 2-vertex, 5-edge truth-value rgraph $\Omega$: two edges `true ⟶ true`
 and one edge in each of the remaining three endpoint pairs. -/
+@[expose, nolint defsWithUnderscore]
 def truthValueHom : ULift.{u} Bool → ULift.{u} Bool → Type u
   | ⟨true⟩, ⟨true⟩ => ULift.{u} Bool
   | ⟨true⟩, ⟨false⟩ | ⟨false⟩, ⟨true⟩ | ⟨false⟩, ⟨false⟩ => PUnit.{u + 1}
@@ -1107,15 +1154,18 @@ def truthValueHom : ULift.{u} Bool → ULift.{u} Bool → Type u
 and `falseVert`, two loops `loopTrue` (distinguished) and `otherTrue` at `trueVert`, a single
 distinguished loop `loopFalse` at `falseVert`, and single cross-edges `trueToFalse` and
 `falseToTrue`. -/
+@[expose, nolint defsWithUnderscore]
 def truthValueRGraph : RGraph.{u} :=
   ⟨ULift.{u} Bool,
     { Hom := truthValueHom
       id := fun | ⟨true⟩ => ULift.up true | ⟨false⟩ => PUnit.unit }⟩
 
 /-- The vertex $\mathit{true}$ of `truthValueRGraph`. -/
+@[expose, nolint defsWithUnderscore]
 def trueVert : truthValueRGraph.{u} := ULift.up true
 
 /-- The vertex $\mathit{false}$ of `truthValueRGraph`. -/
+@[expose, nolint defsWithUnderscore]
 def falseVert : truthValueRGraph.{u} := ULift.up false
 
 /-- The vertices `trueVert` and `falseVert` of `truthValueRGraph` are distinct. -/
@@ -1124,10 +1174,12 @@ theorem trueVert_ne_falseVert : (trueVert.{u} : truthValueRGraph.{u}) ≠ falseV
 
 /-- The distinguished loop edge $l_{\mathit{true}} : \mathit{true} \to \mathit{true}$ of
 `truthValueRGraph`. -/
+@[expose, nolint defsWithUnderscore]
 def loopTrue : (trueVert.{u} ⟶ trueVert.{u}) := ULift.up true
 
 /-- The non-distinguished loop edge $\mathit{true} \to \mathit{true}$ of `truthValueRGraph`,
 classifying ambient edges outside a subobject whose endpoints both belong to the subobject. -/
+@[expose, nolint defsWithUnderscore]
 def otherTrue : (trueVert.{u} ⟶ trueVert.{u}) := ULift.up false
 
 /-- The two loops `loopTrue` and `otherTrue` at `trueVert` are distinct. -/
@@ -1136,12 +1188,15 @@ theorem loopTrue_ne_otherTrue : (loopTrue.{u} : trueVert.{u} ⟶ trueVert.{u}) �
 
 /-- The distinguished loop edge $l_{\mathit{false}} : \mathit{false} \to \mathit{false}$ of
 `truthValueRGraph`. -/
+@[expose, nolint defsWithUnderscore]
 def loopFalse : (falseVert.{u} ⟶ falseVert.{u}) := PUnit.unit
 
 /-- The unique directed edge $\mathit{true} \to \mathit{false}$ of `truthValueRGraph`. -/
+@[expose, nolint defsWithUnderscore]
 def trueToFalse : (trueVert.{u} ⟶ falseVert.{u}) := PUnit.unit
 
 /-- The unique directed edge $\mathit{false} \to \mathit{true}$ of `truthValueRGraph`. -/
+@[expose, nolint defsWithUnderscore]
 def falseToTrue : (falseVert.{u} ⟶ trueVert.{u}) := PUnit.unit
 
 /-- `falseVert ⟶ falseVert` in `truthValueRGraph` has `loopFalse` as its unique element. -/
@@ -1161,6 +1216,7 @@ scoped instance instUniqueTruthFT : Unique (falseVert.{u} ⟶ trueVert.{u}) wher
 
 /-- Explicit bijection `RGraphEdge truthValueRGraph ≃ ULift.{u} (Fin 5)` confirming that
 `truthValueRGraph` has exactly five directed edges. -/
+@[expose, nolint defsWithUnderscore]
 def truthValueRGraphEdgeEquivFin5 : RGraphEdge truthValueRGraph.{u} ≃ ULift.{u} (Fin 5) where
   toFun
     | ⟨⟨true⟩, ⟨true⟩, ⟨true⟩⟩ => ULift.up 0
@@ -1186,6 +1242,7 @@ def truthValueRGraphEdgeEquivFin5 : RGraphEdge truthValueRGraph.{u} ≃ ULift.{u
 
 /-- The truth morphism $\mathrm{true} : 1 \to \Omega$ sending `bangOne` to `trueVert` and the unique
 loop of $1$ to `loopTrue`. -/
+@[expose, nolint defsWithUnderscore]
 def truthMorphism : terminalRGraph.{u} ⟶ truthValueRGraph.{u} :=
   globalElementOfVertex trueVert
 
@@ -1201,6 +1258,7 @@ theorem truthMorphism_map {x y : terminalRGraph.{u}} (e : x ⟶ y) :
 
 /-- Construct an edge `b₁ ⟶ b₂` in `truthValueRGraph` from a Boolean membership flag (selecting
 `loopTrue` vs `otherTrue` when both endpoints equal `trueVert`). -/
+@[expose, nolint defsWithUnderscore]
 def mkTruthEdge : (b₁ b₂ : truthValueRGraph.{u}) → Bool → (b₁ ⟶ b₂)
   | ⟨true⟩, ⟨true⟩, flag => ULift.up flag
   | ⟨true⟩, ⟨false⟩, _ | ⟨false⟩, ⟨true⟩, _ | ⟨false⟩, ⟨false⟩, _ => PUnit.unit
@@ -1379,6 +1437,7 @@ private theorem uniq_truthChar {U X : RGraph.{u}} (m : U ⟶ X)
 
 /-- Explicit subobject classifier `CategoryTheory.Subobject.Classifier RGraph.{u}` with truth-value
 object `truthValueRGraph` and truth arrow `truthMorphism : terminalRGraph ⟶ truthValueRGraph`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def truthValueClassifier : CategoryTheory.Subobject.Classifier RGraph.{u} :=
   CategoryTheory.Subobject.Classifier.mkOfTerminalΩ₀
     terminalRGraph.{u} isTerminalTerminalRGraph truthValueRGraph.{u} truthMorphism
@@ -1415,5 +1474,14 @@ scoped instance instIsElementaryToposRGraph :
 topos. -/
 theorem rgraph_isElementaryTopos : CategoryTheory.IsElementaryTopos RGraph.{u} :=
   inferInstance
+
+attribute [nolint defsWithUnderscore] IsComplete IsDiscrete IsTournament RGraph RGraphEdge
+attribute [nolint defsWithUnderscore] discreteTwoRGraph instCartesianMonoidalCategoryRGraph
+attribute [nolint defsWithUnderscore] instMonoidalClosedRGraph instUniqueFromEmptyRGraph
+attribute [nolint defsWithUnderscore] instUniqueTerminalRGraphHom instUniqueTerminalRGraphVert
+attribute [nolint defsWithUnderscore] instUniqueToTerminalRGraph instUniqueTruthFF instUniqueTruthFT
+attribute [nolint defsWithUnderscore] instUniqueTruthTF instUniqueWalkingEdgeSS
+attribute [nolint defsWithUnderscore] instUniqueWalkingEdgeST instUniqueWalkingEdgeTT memRangeBool
+attribute [nolint defsWithUnderscore] rgraphEdgeFiberEquiv truthChar
 
 end Papers.arxiv_2301_10952

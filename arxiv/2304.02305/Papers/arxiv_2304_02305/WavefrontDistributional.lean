@@ -77,6 +77,7 @@ open scoped Convolution
 `[0, 1]`, satisfies `φ(-∞) = 1` and `φ(+∞) = 0`, is `C²` on every open interval where `D(φ)`
 does not vanish, and solves the reaction-diffusion-convection ODE against all smooth compactly
 supported test functions `ψ ∈ C_c^∞(ℝ)` (`ContDiff ℝ (⊤ : ℕ∞) ψ`, `HasCompactSupport ψ`). -/
+@[nolint defsWithUnderscore]
 def IsDistributionalWavefront (D f g : ℝ → ℝ) (c : ℝ) (φ : ℝ → ℝ) : Prop :=
   Continuous φ ∧
   Antitone φ ∧

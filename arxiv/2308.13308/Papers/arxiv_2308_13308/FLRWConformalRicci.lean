@@ -12,12 +12,12 @@ module
 -/
 
 public import Papers.arxiv_2308_13308.Defs
-public import Papers.arxiv_2308_13308.AdaptedCalculus
-public import Papers.arxiv_2308_13308.Curvature
 public import Papers.arxiv_2308_13308.RicciCurvature
 public import Papers.arxiv_2308_13308.FLRWBase
-public import Papers.arxiv_2308_13308.FLRWRicci
 
+import Papers.arxiv_2308_13308.AdaptedCalculus
+import Papers.arxiv_2308_13308.Curvature
+import Papers.arxiv_2308_13308.FLRWRicci
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import TauCeti.Analysis.Calculus.ContDiff.Differentiable
 
@@ -27,7 +27,7 @@ import TauCeti.Analysis.Calculus.ContDiff.Differentiable
 Formalizes the 4-dimensional FLRW conformal adapted differential operators, horizontal and
 vertical Ricci curvature components (`R_{νρ}`, `S_{bc}`), conformal curvature scalars (`R`, `S`,
 `ℛ`), the isotropic vertical reduction `f(x, y) = g(x, y⁰)`, and the paper's stated Section 5
-coordinate expressions from Section 5 (`\label{secFRW}`, Eqs. (457)--(498) and line 544) of
+coordinate expressions from Section 5 (Eqs. (457)--(498) and line 544) of
 *Anisotropic Conformal Dark Gravity on the Lorentz Tangent Bundle Spacetime*
 (`arXiv:2308.13308v1`) under standard Lean axioms.
 
@@ -43,24 +43,24 @@ coordinate expressions from Section 5 (`\label{secFRW}`, Eqs. (457)--(498) and l
 * Isotropic vertical reduction `f(x, y) = g(x, y⁰)`: `vertPartial_timeOnly_eq_zero`,
   `vertPartial2_timeOnly_eq_zero`, `vertRicci_flrw_timeOnly_of_ne`, `vertRicci_flrw_timeOnly_00`,
   `vertRicci_flrw_timeOnly_diag`, `vertScalarS_flrw_timeOnly`.
-* Paper's stated Section 5 expressions and equivalences/comparisons: `paperFRW_L00`..`33`,
-  `paperFRW_M00`..`33`, `paperFRW_R00`..`33`, `paperFRW_S00`..`33`, `paperFRW_S_offdiag`,
-  `paperFRW_K`, `paperFRW_L`, `paperFRW_M`, `paperFRW_STilde`, `paperFRW_R`, `paperFRW_S`,
-  `paperFRW_bundleR`, `paperFRW_L_eq`, `paperFRW_M_eq`, `paperFRW_STilde_eq`, `paperFRW_R_eq`,
+* Paper's stated Section 5 expressions and equivalences/comparisons: `paperFRWL00`..`33`,
+  `paperFRWM00`..`33`, `paperFRWR00`..`33`, `paperFRWS00`..`33`, `paperFRWSOffdiag`,
+  `paperFRWK`, `paperFRWL`, `paperFRWM`, `paperFRWSTilde`, `paperFRWR`, `paperFRWS`,
+  `paperFRWBundleR`, `paperFRW_L_eq`, `paperFRW_M_eq`, `paperFRW_STilde_eq`, `paperFRW_R_eq`,
   `paperFRW_S_eq`, `paperFRW_bundleR_eq_operators`, and comparison identities.
 
 ## Source correspondence
 
-* `apssamp.tex` (Section 5 `\label{secFRW}`, Eqs. (457)--(498) and line 544): anisotropic
+* `apssamp.tex` (Section 5, Eqs. (457)--(498) and line 544): anisotropic
   conformal FLRW Ricci components, scalar curvatures, and isotropic `f(x, y⁰)` reduction.
 
 ## Formalization Notes
 
 * Eqs. (464)--(471), (477)--(483), (488)--(497), and line 544 inherit the Section 2 discrepancies
-  together with Section 5-specific errors: `paperFRW_L00` has `2 κ a² r / (1 - κ r²)²` instead of
-  `-3` on `δ_{00} f` and `(2 - κ r²)` instead of `(2 - 3 κ r²)` on `δ_1 f`; `paperFRW_L11..33`
-  omit `-3 δ_{ii} f` and carry altered lower-order coefficients (`paperFRW_L22` has
-  `-cot θ δ_3 f` for `-cot θ δ_2 f`); `paperFRW_S00` prints `(∂̄_3 f)^3`; `paperFRW_STilde`
+  together with Section 5-specific errors: `paperFRWL00` has `2 κ a² r / (1 - κ r²)²` instead of
+  `-3` on `δ_{00} f` and `(2 - κ r²)` instead of `(2 - 3 κ r²)` on `δ_1 f`; `paperFRWL11..33`
+  omit `-3 δ_{ii} f` and carry altered lower-order coefficients (`paperFRWL22` has
+  `-cot θ δ_3 f` for `-cot θ δ_2 f`); `paperFRWS00` prints `(∂̄_3 f)^3`; `paperFRWSTilde`
   (Eq. (497)) has the opposite sign on `Δ_V f` compared to `paperVertScalarSTilde` (Eq. (283));
   and line 544 gives `S_{00} = 0` rather than `-(3/2) ∂̄_{00} f`.
 -/
@@ -946,7 +946,8 @@ variable (a : ℝ → ℝ) (κ : ℝ)
   (p : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4))
 
 /-- Paper's stated `𝓛_{00}` in `apssamp.tex` Eq. (464). -/
-def paperFRW_L00 : ℝ :=
+@[nolint defsWithUnderscore]
+def paperFRWL00 : ℝ :=
   (2 * κ * a (p.1 0) ^ 2 * p.1 1 / (1 - κ * p.1 1 ^ 2) ^ 2) *
       adaptedDeriv N (fun q ↦ adaptedDeriv N f 0 q) 0 p +
     ((1 - κ * p.1 1 ^ 2) / a (p.1 0) ^ 2) * adaptedDeriv N (fun q ↦ adaptedDeriv N f 1 q) 1 p +
@@ -957,8 +958,8 @@ def paperFRW_L00 : ℝ :=
     ((2 - κ * p.1 1 ^ 2) / (p.1 1 * a (p.1 0) ^ 2)) * adaptedDeriv N f 1 p +
     ((Real.cos (p.1 2) / Real.sin (p.1 2)) / (p.1 1 ^ 2 * a (p.1 0) ^ 2)) * adaptedDeriv N f 2 p
 
-/-- Definitional formula for `paperFRW_L00`. -/
-theorem paperFRW_L00_def : paperFRW_L00 a κ N f p =
+/-- Definitional formula for `paperFRWL00`. -/
+theorem paperFRW_L00_def : paperFRWL00 a κ N f p =
     (2 * κ * a (p.1 0) ^ 2 * p.1 1 / (1 - κ * p.1 1 ^ 2) ^ 2) *
         adaptedDeriv N (fun q ↦ adaptedDeriv N f 0 q) 0 p +
       ((1 - κ * p.1 1 ^ 2) / a (p.1 0) ^ 2) * adaptedDeriv N (fun q ↦ adaptedDeriv N f 1 q) 1 p +
@@ -971,19 +972,21 @@ theorem paperFRW_L00_def : paperFRW_L00 a κ N f p =
         adaptedDeriv N f 2 p := by rfl
 
 /-- Paper's stated `M_{00}` in `apssamp.tex` Eq. (465). -/
-def paperFRW_M00 : ℝ :=
+@[nolint defsWithUnderscore]
+def paperFRWM00 : ℝ :=
   2 * adaptedDeriv N f 0 p ^ 2 - (1 - κ * p.1 1 ^ 2) * (adaptedDeriv N f 1 p / a (p.1 0)) ^ 2 -
     (adaptedDeriv N f 2 p / (p.1 1 * a (p.1 0))) ^ 2 -
     (adaptedDeriv N f 3 p / (p.1 1 * a (p.1 0) * Real.sin (p.1 2))) ^ 2
 
-/-- Definitional formula for `paperFRW_M00`. -/
-theorem paperFRW_M00_def : paperFRW_M00 a κ N f p =
+/-- Definitional formula for `paperFRWM00`. -/
+theorem paperFRW_M00_def : paperFRWM00 a κ N f p =
     2 * adaptedDeriv N f 0 p ^ 2 - (1 - κ * p.1 1 ^ 2) * (adaptedDeriv N f 1 p / a (p.1 0)) ^ 2 -
       (adaptedDeriv N f 2 p / (p.1 1 * a (p.1 0))) ^ 2 -
       (adaptedDeriv N f 3 p / (p.1 1 * a (p.1 0) * Real.sin (p.1 2))) ^ 2 := by rfl
 
 /-- Paper's stated `𝓛_{11}` in `apssamp.tex` Eq. (466). -/
-def paperFRW_L11 : ℝ :=
+@[nolint defsWithUnderscore]
+def paperFRWL11 : ℝ :=
   (a (p.1 0) ^ 2 * adaptedDeriv N (fun q ↦ adaptedDeriv N f 0 q) 0 p) / (1 - κ * p.1 1 ^ 2) -
     adaptedDeriv N (fun q ↦ adaptedDeriv N f 2 q) 2 p / ((1 - κ * p.1 1 ^ 2) * p.1 1 ^ 2) -
     adaptedDeriv N (fun q ↦ adaptedDeriv N f 3 q) 3 p /
@@ -993,8 +996,8 @@ def paperFRW_L11 : ℝ :=
     ((Real.cos (p.1 2) / Real.sin (p.1 2)) / (p.1 1 ^ 2 * (1 - κ * p.1 1 ^ 2))) *
       adaptedDeriv N f 2 p
 
-/-- Definitional formula for `paperFRW_L11`. -/
-theorem paperFRW_L11_def : paperFRW_L11 a κ N f p =
+/-- Definitional formula for `paperFRWL11`. -/
+theorem paperFRW_L11_def : paperFRWL11 a κ N f p =
     (a (p.1 0) ^ 2 * adaptedDeriv N (fun q ↦ adaptedDeriv N f 0 q) 0 p) / (1 - κ * p.1 1 ^ 2) -
       adaptedDeriv N (fun q ↦ adaptedDeriv N f 2 q) 2 p / ((1 - κ * p.1 1 ^ 2) * p.1 1 ^ 2) -
       adaptedDeriv N (fun q ↦ adaptedDeriv N f 3 q) 3 p /
@@ -1005,14 +1008,15 @@ theorem paperFRW_L11_def : paperFRW_L11 a κ N f p =
         adaptedDeriv N f 2 p := by rfl
 
 /-- Paper's stated `M_{11}` in `apssamp.tex` Eq. (467). -/
-def paperFRW_M11 : ℝ :=
+@[nolint defsWithUnderscore]
+def paperFRWM11 : ℝ :=
   -(a (p.1 0) ^ 2 * adaptedDeriv N f 0 p ^ 2 / (1 - κ * p.1 1 ^ 2)) +
     2 * adaptedDeriv N f 1 p ^ 2 +
     adaptedDeriv N f 2 p ^ 2 / ((1 - κ * p.1 1 ^ 2) * p.1 1 ^ 2) +
     adaptedDeriv N f 3 p ^ 2 / (p.1 1 ^ 2 * Real.sin (p.1 2) ^ 2 * (1 - κ * p.1 1 ^ 2))
 
-/-- Definitional formula for `paperFRW_M11`. -/
-theorem paperFRW_M11_def : paperFRW_M11 a κ N f p =
+/-- Definitional formula for `paperFRWM11`. -/
+theorem paperFRW_M11_def : paperFRWM11 a κ N f p =
     -(a (p.1 0) ^ 2 * adaptedDeriv N f 0 p ^ 2 / (1 - κ * p.1 1 ^ 2)) +
       2 * adaptedDeriv N f 1 p ^ 2 +
       adaptedDeriv N f 2 p ^ 2 / ((1 - κ * p.1 1 ^ 2) * p.1 1 ^ 2) +
@@ -1020,7 +1024,8 @@ theorem paperFRW_M11_def : paperFRW_M11 a κ N f p =
         (p.1 1 ^ 2 * Real.sin (p.1 2) ^ 2 * (1 - κ * p.1 1 ^ 2)) := by rfl
 
 /-- Paper's stated `𝓛_{22}` in `apssamp.tex` Eq. (468), including the printed `-cot θ δ_3 f`. -/
-def paperFRW_L22 : ℝ :=
+@[nolint defsWithUnderscore]
+def paperFRWL22 : ℝ :=
   p.1 1 ^ 2 * a (p.1 0) ^ 2 * adaptedDeriv N (fun q ↦ adaptedDeriv N f 0 q) 0 p -
     p.1 1 ^ 2 * (1 - κ * p.1 1 ^ 2) * adaptedDeriv N (fun q ↦ adaptedDeriv N f 1 q) 1 p -
     adaptedDeriv N (fun q ↦ adaptedDeriv N f 3 q) 3 p / Real.sin (p.1 2) ^ 2 +
@@ -1028,8 +1033,8 @@ def paperFRW_L22 : ℝ :=
     p.1 1 * (3 - 4 * κ * p.1 1 ^ 2) * adaptedDeriv N f 1 p -
     (Real.cos (p.1 2) / Real.sin (p.1 2)) * adaptedDeriv N f 3 p
 
-/-- Definitional formula for `paperFRW_L22`. -/
-theorem paperFRW_L22_def : paperFRW_L22 a κ N f p =
+/-- Definitional formula for `paperFRWL22`. -/
+theorem paperFRW_L22_def : paperFRWL22 a κ N f p =
     p.1 1 ^ 2 * a (p.1 0) ^ 2 * adaptedDeriv N (fun q ↦ adaptedDeriv N f 0 q) 0 p -
       p.1 1 ^ 2 * (1 - κ * p.1 1 ^ 2) * adaptedDeriv N (fun q ↦ adaptedDeriv N f 1 q) 1 p -
       adaptedDeriv N (fun q ↦ adaptedDeriv N f 3 q) 3 p / Real.sin (p.1 2) ^ 2 +
@@ -1038,19 +1043,21 @@ theorem paperFRW_L22_def : paperFRW_L22 a κ N f p =
       (Real.cos (p.1 2) / Real.sin (p.1 2)) * adaptedDeriv N f 3 p := by rfl
 
 /-- Paper's stated `M_{22}` in `apssamp.tex` Eq. (469). -/
-def paperFRW_M22 : ℝ :=
+@[nolint defsWithUnderscore]
+def paperFRWM22 : ℝ :=
   -(p.1 1 ^ 2 * a (p.1 0) ^ 2 * adaptedDeriv N f 0 p ^ 2) +
     p.1 1 ^ 2 * (1 - κ * p.1 1 ^ 2) * adaptedDeriv N f 1 p ^ 2 + 2 * adaptedDeriv N f 2 p ^ 2 +
     adaptedDeriv N f 3 p ^ 2 / Real.sin (p.1 2) ^ 2
 
-/-- Definitional formula for `paperFRW_M22`. -/
-theorem paperFRW_M22_def : paperFRW_M22 a κ N f p =
+/-- Definitional formula for `paperFRWM22`. -/
+theorem paperFRW_M22_def : paperFRWM22 a κ N f p =
     -(p.1 1 ^ 2 * a (p.1 0) ^ 2 * adaptedDeriv N f 0 p ^ 2) +
       p.1 1 ^ 2 * (1 - κ * p.1 1 ^ 2) * adaptedDeriv N f 1 p ^ 2 + 2 * adaptedDeriv N f 2 p ^ 2 +
       adaptedDeriv N f 3 p ^ 2 / Real.sin (p.1 2) ^ 2 := by rfl
 
 /-- Paper's stated `𝓛_{33}` in `apssamp.tex` Eq. (470). -/
-def paperFRW_L33 : ℝ :=
+@[nolint defsWithUnderscore]
+def paperFRWL33 : ℝ :=
   p.1 1 ^ 2 * a (p.1 0) ^ 2 * Real.sin (p.1 2) ^ 2 *
       adaptedDeriv N (fun q ↦ adaptedDeriv N f 0 q) 0 p -
     p.1 1 ^ 2 * Real.sin (p.1 2) ^ 2 * (1 - κ * p.1 1 ^ 2) *
@@ -1060,8 +1067,8 @@ def paperFRW_L33 : ℝ :=
     p.1 1 * (3 - 4 * κ * p.1 1 ^ 2) * Real.sin (p.1 2) ^ 2 * adaptedDeriv N f 1 p -
     2 * Real.sin (p.1 2) * Real.cos (p.1 2) * adaptedDeriv N f 2 p
 
-/-- Definitional formula for `paperFRW_L33`. -/
-theorem paperFRW_L33_def : paperFRW_L33 a κ N f p =
+/-- Definitional formula for `paperFRWL33`. -/
+theorem paperFRW_L33_def : paperFRWL33 a κ N f p =
     p.1 1 ^ 2 * a (p.1 0) ^ 2 * Real.sin (p.1 2) ^ 2 *
         adaptedDeriv N (fun q ↦ adaptedDeriv N f 0 q) 0 p -
       p.1 1 ^ 2 * Real.sin (p.1 2) ^ 2 * (1 - κ * p.1 1 ^ 2) *
@@ -1072,62 +1079,68 @@ theorem paperFRW_L33_def : paperFRW_L33 a κ N f p =
       2 * Real.sin (p.1 2) * Real.cos (p.1 2) * adaptedDeriv N f 2 p := by rfl
 
 /-- Paper's stated `M_{33}` in `apssamp.tex` Eq. (471). -/
-def paperFRW_M33 : ℝ :=
+@[nolint defsWithUnderscore]
+def paperFRWM33 : ℝ :=
   -(p.1 1 ^ 2 * a (p.1 0) ^ 2 * Real.sin (p.1 2) ^ 2 * adaptedDeriv N f 0 p ^ 2) +
     p.1 1 ^ 2 * Real.sin (p.1 2) ^ 2 * (1 - κ * p.1 1 ^ 2) * adaptedDeriv N f 1 p ^ 2 +
     Real.sin (p.1 2) ^ 2 * adaptedDeriv N f 2 p ^ 2 + 2 * adaptedDeriv N f 3 p ^ 2
 
-/-- Definitional formula for `paperFRW_M33`. -/
-theorem paperFRW_M33_def : paperFRW_M33 a κ N f p =
+/-- Definitional formula for `paperFRWM33`. -/
+theorem paperFRW_M33_def : paperFRWM33 a κ N f p =
     -(p.1 1 ^ 2 * a (p.1 0) ^ 2 * Real.sin (p.1 2) ^ 2 * adaptedDeriv N f 0 p ^ 2) +
       p.1 1 ^ 2 * Real.sin (p.1 2) ^ 2 * (1 - κ * p.1 1 ^ 2) * adaptedDeriv N f 1 p ^ 2 +
       Real.sin (p.1 2) ^ 2 * adaptedDeriv N f 2 p ^ 2 + 2 * adaptedDeriv N f 3 p ^ 2 := by rfl
 
 /-- Paper's stated `R_{00}` in `apssamp.tex` Eq. (457). -/
-def paperFRW_R00 : ℝ :=
-  -3 * deriv (deriv a) (p.1 0) / a (p.1 0) + 2⁻¹ * paperFRW_L00 a κ N f p +
-    4⁻¹ * paperFRW_M00 a κ N f p
+@[nolint defsWithUnderscore]
+def paperFRWR00 : ℝ :=
+  -3 * deriv (deriv a) (p.1 0) / a (p.1 0) + 2⁻¹ * paperFRWL00 a κ N f p +
+    4⁻¹ * paperFRWM00 a κ N f p
 
-/-- Definitional formula for `paperFRW_R00`. -/
-theorem paperFRW_R00_def : paperFRW_R00 a κ N f p =
-    -3 * deriv (deriv a) (p.1 0) / a (p.1 0) + 2⁻¹ * paperFRW_L00 a κ N f p +
-      4⁻¹ * paperFRW_M00 a κ N f p := by rfl
+/-- Definitional formula for `paperFRWR00`. -/
+theorem paperFRW_R00_def : paperFRWR00 a κ N f p =
+    -3 * deriv (deriv a) (p.1 0) / a (p.1 0) + 2⁻¹ * paperFRWL00 a κ N f p +
+      4⁻¹ * paperFRWM00 a κ N f p := by rfl
 
 /-- Paper's stated `R_{11}` in `apssamp.tex` Eq. (458). -/
-def paperFRW_R11 : ℝ :=
+@[nolint defsWithUnderscore]
+def paperFRWR11 : ℝ :=
   (a (p.1 0) * deriv (deriv a) (p.1 0) + 2 * deriv a (p.1 0) ^ 2 + 2 * κ) / (1 - κ * p.1 1 ^ 2) +
-    2⁻¹ * paperFRW_L11 a κ N f p + 4⁻¹ * paperFRW_M11 a κ N f p
+    2⁻¹ * paperFRWL11 a κ N f p + 4⁻¹ * paperFRWM11 a κ N f p
 
-/-- Definitional formula for `paperFRW_R11`. -/
-theorem paperFRW_R11_def : paperFRW_R11 a κ N f p =
+/-- Definitional formula for `paperFRWR11`. -/
+theorem paperFRW_R11_def : paperFRWR11 a κ N f p =
     (a (p.1 0) * deriv (deriv a) (p.1 0) + 2 * deriv a (p.1 0) ^ 2 + 2 * κ) /
         (1 - κ * p.1 1 ^ 2) +
-      2⁻¹ * paperFRW_L11 a κ N f p + 4⁻¹ * paperFRW_M11 a κ N f p := by rfl
+      2⁻¹ * paperFRWL11 a κ N f p + 4⁻¹ * paperFRWM11 a κ N f p := by rfl
 
 /-- Paper's stated `R_{22}` in `apssamp.tex` Eq. (459). -/
-def paperFRW_R22 : ℝ :=
+@[nolint defsWithUnderscore]
+def paperFRWR22 : ℝ :=
   p.1 1 ^ 2 * (a (p.1 0) * deriv (deriv a) (p.1 0) + 2 * deriv a (p.1 0) ^ 2 + 2 * κ) +
-    2⁻¹ * paperFRW_L22 a κ N f p + 4⁻¹ * paperFRW_M22 a κ N f p
+    2⁻¹ * paperFRWL22 a κ N f p + 4⁻¹ * paperFRWM22 a κ N f p
 
-/-- Definitional formula for `paperFRW_R22`. -/
-theorem paperFRW_R22_def : paperFRW_R22 a κ N f p =
+/-- Definitional formula for `paperFRWR22`. -/
+theorem paperFRW_R22_def : paperFRWR22 a κ N f p =
     p.1 1 ^ 2 * (a (p.1 0) * deriv (deriv a) (p.1 0) + 2 * deriv a (p.1 0) ^ 2 + 2 * κ) +
-      2⁻¹ * paperFRW_L22 a κ N f p + 4⁻¹ * paperFRW_M22 a κ N f p := by rfl
+      2⁻¹ * paperFRWL22 a κ N f p + 4⁻¹ * paperFRWM22 a κ N f p := by rfl
 
 /-- Paper's stated `R_{33}` in `apssamp.tex` Eq. (460). -/
-def paperFRW_R33 : ℝ :=
+@[nolint defsWithUnderscore]
+def paperFRWR33 : ℝ :=
   p.1 1 ^ 2 * Real.sin (p.1 2) ^ 2 *
       (a (p.1 0) * deriv (deriv a) (p.1 0) + 2 * deriv a (p.1 0) ^ 2 + 2 * κ) +
-    2⁻¹ * paperFRW_L33 a κ N f p + 4⁻¹ * paperFRW_M33 a κ N f p
+    2⁻¹ * paperFRWL33 a κ N f p + 4⁻¹ * paperFRWM33 a κ N f p
 
-/-- Definitional formula for `paperFRW_R33`. -/
-theorem paperFRW_R33_def : paperFRW_R33 a κ N f p =
+/-- Definitional formula for `paperFRWR33`. -/
+theorem paperFRW_R33_def : paperFRWR33 a κ N f p =
     p.1 1 ^ 2 * Real.sin (p.1 2) ^ 2 *
         (a (p.1 0) * deriv (deriv a) (p.1 0) + 2 * deriv a (p.1 0) ^ 2 + 2 * κ) +
-      2⁻¹ * paperFRW_L33 a κ N f p + 4⁻¹ * paperFRW_M33 a κ N f p := by rfl
+      2⁻¹ * paperFRWL33 a κ N f p + 4⁻¹ * paperFRWM33 a κ N f p := by rfl
 
 /-- Paper's stated `S_{00}` in `apssamp.tex` Eq. (477), including the cubic `(∂̄_3 f)^3`. -/
-def paperFRW_S00 : ℝ :=
+@[nolint defsWithUnderscore]
+def paperFRWS00 : ℝ :=
   2⁻¹ * (((1 - κ * p.1 1 ^ 2) / a (p.1 0) ^ 2) * vertPartial (vertPartial f 1) 1 p +
       vertPartial (vertPartial f 2) 2 p / (p.1 1 ^ 2 * a (p.1 0) ^ 2) +
       vertPartial (vertPartial f 3) 3 p / (p.1 1 ^ 2 * a (p.1 0) ^ 2 * Real.sin (p.1 2) ^ 2)) -
@@ -1135,8 +1148,8 @@ def paperFRW_S00 : ℝ :=
       vertPartial f 2 p ^ 2 / (p.1 1 ^ 2 * a (p.1 0) ^ 2) +
       vertPartial f 3 p ^ 3 / (p.1 1 ^ 2 * a (p.1 0) ^ 2 * Real.sin (p.1 2) ^ 2))
 
-/-- Definitional formula for `paperFRW_S00`. -/
-theorem paperFRW_S00_def : paperFRW_S00 a κ f p =
+/-- Definitional formula for `paperFRWS00`. -/
+theorem paperFRW_S00_def : paperFRWS00 a κ f p =
     2⁻¹ * (((1 - κ * p.1 1 ^ 2) / a (p.1 0) ^ 2) * vertPartial (vertPartial f 1) 1 p +
         vertPartial (vertPartial f 2) 2 p / (p.1 1 ^ 2 * a (p.1 0) ^ 2) +
         vertPartial (vertPartial f 3) 3 p / (p.1 1 ^ 2 * a (p.1 0) ^ 2 * Real.sin (p.1 2) ^ 2)) -
@@ -1145,7 +1158,8 @@ theorem paperFRW_S00_def : paperFRW_S00 a κ f p =
         vertPartial f 3 p ^ 3 / (p.1 1 ^ 2 * a (p.1 0) ^ 2 * Real.sin (p.1 2) ^ 2)) := by rfl
 
 /-- Paper's stated `S_{11}` in `apssamp.tex` Eq. (478). -/
-def paperFRW_S11 : ℝ :=
+@[nolint defsWithUnderscore]
+def paperFRWS11 : ℝ :=
   2⁻¹ * (a (p.1 0) ^ 2 * vertPartial (vertPartial f 0) 0 p / (1 - κ * p.1 1 ^ 2) -
       vertPartial (vertPartial f 2) 2 p / (p.1 1 ^ 2 * (1 - κ * p.1 1 ^ 2)) -
       vertPartial (vertPartial f 3) 3 p /
@@ -1154,8 +1168,8 @@ def paperFRW_S11 : ℝ :=
       vertPartial f 2 p ^ 2 / (p.1 1 ^ 2 * (1 - κ * p.1 1 ^ 2)) -
       vertPartial f 3 p ^ 2 / (p.1 1 ^ 2 * Real.sin (p.1 2) ^ 2 * (1 - κ * p.1 1 ^ 2)))
 
-/-- Definitional formula for `paperFRW_S11`. -/
-theorem paperFRW_S11_def : paperFRW_S11 a κ f p =
+/-- Definitional formula for `paperFRWS11`. -/
+theorem paperFRW_S11_def : paperFRWS11 a κ f p =
     2⁻¹ * (a (p.1 0) ^ 2 * vertPartial (vertPartial f 0) 0 p / (1 - κ * p.1 1 ^ 2) -
         vertPartial (vertPartial f 2) 2 p / (p.1 1 ^ 2 * (1 - κ * p.1 1 ^ 2)) -
         vertPartial (vertPartial f 3) 3 p /
@@ -1166,7 +1180,8 @@ theorem paperFRW_S11_def : paperFRW_S11 a κ f p =
           (p.1 1 ^ 2 * Real.sin (p.1 2) ^ 2 * (1 - κ * p.1 1 ^ 2))) := by rfl
 
 /-- Paper's stated `S_{22}` in `apssamp.tex` Eq. (479). -/
-def paperFRW_S22 : ℝ :=
+@[nolint defsWithUnderscore]
+def paperFRWS22 : ℝ :=
   2⁻¹ * (p.1 1 ^ 2 * a (p.1 0) ^ 2 * vertPartial (vertPartial f 0) 0 p -
       p.1 1 ^ 2 * (1 - κ * p.1 1 ^ 2) * vertPartial (vertPartial f 1) 1 p -
       vertPartial (vertPartial f 3) 3 p / Real.sin (p.1 2) ^ 2) -
@@ -1174,8 +1189,8 @@ def paperFRW_S22 : ℝ :=
       (1 - κ * p.1 1 ^ 2) * (p.1 1 * vertPartial f 1 p) ^ 2 -
       vertPartial f 3 p ^ 2 / Real.sin (p.1 2) ^ 2)
 
-/-- Definitional formula for `paperFRW_S22`. -/
-theorem paperFRW_S22_def : paperFRW_S22 a κ f p =
+/-- Definitional formula for `paperFRWS22`. -/
+theorem paperFRW_S22_def : paperFRWS22 a κ f p =
     2⁻¹ * (p.1 1 ^ 2 * a (p.1 0) ^ 2 * vertPartial (vertPartial f 0) 0 p -
         p.1 1 ^ 2 * (1 - κ * p.1 1 ^ 2) * vertPartial (vertPartial f 1) 1 p -
         vertPartial (vertPartial f 3) 3 p / Real.sin (p.1 2) ^ 2) -
@@ -1184,7 +1199,8 @@ theorem paperFRW_S22_def : paperFRW_S22 a κ f p =
         vertPartial f 3 p ^ 2 / Real.sin (p.1 2) ^ 2) := by rfl
 
 /-- Paper's stated `S_{33}` in `apssamp.tex` Eqs. (480)--(482). -/
-def paperFRW_S33 : ℝ :=
+@[nolint defsWithUnderscore]
+def paperFRWS33 : ℝ :=
   2⁻¹ * ((p.1 1 * a (p.1 0) * Real.sin (p.1 2)) ^ 2 * vertPartial (vertPartial f 0) 0 p -
       (p.1 1 * Real.sin (p.1 2)) ^ 2 * (1 - κ * p.1 1 ^ 2) * vertPartial (vertPartial f 1) 1 p -
       Real.sin (p.1 2) ^ 2 * vertPartial (vertPartial f 2) 2 p) -
@@ -1192,8 +1208,8 @@ def paperFRW_S33 : ℝ :=
       (1 - κ * p.1 1 ^ 2) * (p.1 1 * Real.sin (p.1 2) * vertPartial f 1 p) ^ 2 -
       (Real.sin (p.1 2) * vertPartial f 2 p) ^ 2)
 
-/-- Definitional formula for `paperFRW_S33`. -/
-theorem paperFRW_S33_def : paperFRW_S33 a κ f p =
+/-- Definitional formula for `paperFRWS33`. -/
+theorem paperFRW_S33_def : paperFRWS33 a κ f p =
     2⁻¹ * ((p.1 1 * a (p.1 0) * Real.sin (p.1 2)) ^ 2 * vertPartial (vertPartial f 0) 0 p -
         (p.1 1 * Real.sin (p.1 2)) ^ 2 * (1 - κ * p.1 1 ^ 2) * vertPartial (vertPartial f 1) 1 p -
         Real.sin (p.1 2) ^ 2 * vertPartial (vertPartial f 2) 2 p) -
@@ -1202,25 +1218,28 @@ theorem paperFRW_S33_def : paperFRW_S33 a κ f p =
         (Real.sin (p.1 2) * vertPartial f 2 p) ^ 2) := by rfl
 
 /-- Paper's stated off-diagonal vertical Ricci tensor `S_{bc}` (`b ≠ c`) in Eq. (483). -/
-def paperFRW_S_offdiag (b c : Fin 4) : ℝ :=
+@[nolint defsWithUnderscore]
+def paperFRWSOffdiag (b c : Fin 4) : ℝ :=
   4⁻¹ * (2 * vertPartial (vertPartial f b) c p - vertPartial f c p * vertPartial f b p)
 
-/-- Definitional formula for `paperFRW_S_offdiag`. -/
-theorem paperFRW_S_offdiag_def (b c : Fin 4) : paperFRW_S_offdiag f p b c =
+/-- Definitional formula for `paperFRWSOffdiag`. -/
+theorem paperFRW_S_offdiag_def (b c : Fin 4) : paperFRWSOffdiag f p b c =
     4⁻¹ * (2 * vertPartial (vertPartial f b) c p -
       vertPartial f c p * vertPartial f b p) := by rfl
 
 /-- Paper's stated FLRW base scalar curvature `K` in `apssamp.tex` Eq. (494). -/
-def paperFRW_K (x : EuclideanSpace ℝ (Fin 4)) : ℝ :=
+@[nolint defsWithUnderscore]
+def paperFRWK (x : EuclideanSpace ℝ (Fin 4)) : ℝ :=
   6 * (deriv (deriv a) (x 0) / a (x 0) + (deriv a (x 0) / a (x 0)) ^ 2 + κ / a (x 0) ^ 2)
 
-/-- Definitional formula for `paperFRW_K`. -/
-theorem paperFRW_K_def (x : EuclideanSpace ℝ (Fin 4)) : paperFRW_K a κ x =
+/-- Definitional formula for `paperFRWK`. -/
+theorem paperFRW_K_def (x : EuclideanSpace ℝ (Fin 4)) : paperFRWK a κ x =
     6 * (deriv (deriv a) (x 0) / a (x 0) + (deriv a (x 0) / a (x 0)) ^ 2 +
       κ / a (x 0) ^ 2) := by rfl
 
 /-- Paper's stated linear horizontal scalar piece `𝓛` in `apssamp.tex` Eq. (495). -/
-def paperFRW_L : ℝ :=
+@[nolint defsWithUnderscore]
+def paperFRWL : ℝ :=
   3 * (adaptedDeriv N (fun q ↦ adaptedDeriv N f 0 q) 0 p -
     ((1 - κ * p.1 1 ^ 2) / a (p.1 0) ^ 2) * adaptedDeriv N (fun q ↦ adaptedDeriv N f 1 q) 1 p -
     adaptedDeriv N (fun q ↦ adaptedDeriv N f 2 q) 2 p / (p.1 1 * a (p.1 0)) ^ 2 -
@@ -1230,8 +1249,8 @@ def paperFRW_L : ℝ :=
     ((2 - 3 * κ * p.1 1 ^ 2) / (p.1 1 * a (p.1 0) ^ 2)) * adaptedDeriv N f 1 p -
     ((Real.cos (p.1 2) / Real.sin (p.1 2)) / (p.1 1 * a (p.1 0)) ^ 2) * adaptedDeriv N f 2 p)
 
-/-- Definitional formula for `paperFRW_L`. -/
-theorem paperFRW_L_def : paperFRW_L a κ N f p =
+/-- Definitional formula for `paperFRWL`. -/
+theorem paperFRW_L_def : paperFRWL a κ N f p =
     3 * (adaptedDeriv N (fun q ↦ adaptedDeriv N f 0 q) 0 p -
       ((1 - κ * p.1 1 ^ 2) / a (p.1 0) ^ 2) * adaptedDeriv N (fun q ↦ adaptedDeriv N f 1 q) 1 p -
       adaptedDeriv N (fun q ↦ adaptedDeriv N f 2 q) 2 p / (p.1 1 * a (p.1 0)) ^ 2 -
@@ -1243,21 +1262,23 @@ theorem paperFRW_L_def : paperFRW_L a κ N f p =
         adaptedDeriv N f 2 p) := by rfl
 
 /-- Paper's stated quadratic horizontal scalar piece `M` in `apssamp.tex` Eq. (496). -/
-def paperFRW_M : ℝ :=
+@[nolint defsWithUnderscore]
+def paperFRWM : ℝ :=
   -3 * (adaptedDeriv N f 0 p ^ 2 -
     ((1 - κ * p.1 1 ^ 2) / a (p.1 0) ^ 2) * adaptedDeriv N f 1 p ^ 2 -
     adaptedDeriv N f 2 p ^ 2 / (p.1 1 * a (p.1 0)) ^ 2 -
     adaptedDeriv N f 3 p ^ 2 / (p.1 1 * a (p.1 0) * Real.sin (p.1 2)) ^ 2)
 
-/-- Definitional formula for `paperFRW_M`. -/
-theorem paperFRW_M_def : paperFRW_M a κ N f p =
+/-- Definitional formula for `paperFRWM`. -/
+theorem paperFRW_M_def : paperFRWM a κ N f p =
     -3 * (adaptedDeriv N f 0 p ^ 2 -
       ((1 - κ * p.1 1 ^ 2) / a (p.1 0) ^ 2) * adaptedDeriv N f 1 p ^ 2 -
       adaptedDeriv N f 2 p ^ 2 / (p.1 1 * a (p.1 0)) ^ 2 -
       adaptedDeriv N f 3 p ^ 2 / (p.1 1 * a (p.1 0) * Real.sin (p.1 2)) ^ 2) := by rfl
 
 /-- Paper's stated auxiliary vertical scalar `S̃` in `apssamp.tex` Eq. (497). -/
-def paperFRW_STilde : ℝ :=
+@[nolint defsWithUnderscore]
+def paperFRWSTilde : ℝ :=
   -2 * (vertPartial (vertPartial f 0) 0 p -
       ((1 - κ * p.1 1 ^ 2) / a (p.1 0) ^ 2) * vertPartial (vertPartial f 1) 1 p -
       vertPartial (vertPartial f 2) 2 p / (p.1 1 * a (p.1 0)) ^ 2 -
@@ -1266,8 +1287,8 @@ def paperFRW_STilde : ℝ :=
     vertPartial f 2 p ^ 2 / (p.1 1 * a (p.1 0)) ^ 2 +
     vertPartial f 3 p ^ 2 / (p.1 1 * a (p.1 0) * Real.sin (p.1 2)) ^ 2
 
-/-- Definitional formula for `paperFRW_STilde`. -/
-theorem paperFRW_STilde_def : paperFRW_STilde a κ f p =
+/-- Definitional formula for `paperFRWSTilde`. -/
+theorem paperFRW_STilde_def : paperFRWSTilde a κ f p =
     -2 * (vertPartial (vertPartial f 0) 0 p -
         ((1 - κ * p.1 1 ^ 2) / a (p.1 0) ^ 2) * vertPartial (vertPartial f 1) 1 p -
         vertPartial (vertPartial f 2) 2 p / (p.1 1 * a (p.1 0)) ^ 2 -
@@ -1277,78 +1298,81 @@ theorem paperFRW_STilde_def : paperFRW_STilde a κ f p =
       vertPartial f 3 p ^ 2 / (p.1 1 * a (p.1 0) * Real.sin (p.1 2)) ^ 2 := by rfl
 
 /-- Paper's stated horizontal scalar curvature `R = e^{-f}(K + 1/2 𝓛 + 1/4 M)` in Eq. (492). -/
-def paperFRW_R : ℝ :=
-  Real.exp (-f p) * (paperFRW_K a κ p.1 + 2⁻¹ * paperFRW_L a κ N f p +
-    4⁻¹ * paperFRW_M a κ N f p)
+@[nolint defsWithUnderscore]
+def paperFRWR : ℝ :=
+  Real.exp (-f p) * (paperFRWK a κ p.1 + 2⁻¹ * paperFRWL a κ N f p +
+    4⁻¹ * paperFRWM a κ N f p)
 
-/-- Definitional formula for `paperFRW_R`. -/
-theorem paperFRW_R_def : paperFRW_R a κ N f p = Real.exp (-f p) *
-    (paperFRW_K a κ p.1 + 2⁻¹ * paperFRW_L a κ N f p + 4⁻¹ * paperFRW_M a κ N f p) := by rfl
+/-- Definitional formula for `paperFRWR`. -/
+theorem paperFRW_R_def : paperFRWR a κ N f p = Real.exp (-f p) *
+    (paperFRWK a κ p.1 + 2⁻¹ * paperFRWL a κ N f p + 4⁻¹ * paperFRWM a κ N f p) := by rfl
 
 /-- Paper's stated vertical scalar curvature `S = (3/4) e^{-f} S̃` in Eq. (493). -/
-def paperFRW_S : ℝ := (3 / 4 : ℝ) * Real.exp (-f p) * paperFRW_STilde a κ f p
+@[nolint defsWithUnderscore]
+def paperFRWS : ℝ := (3 / 4 : ℝ) * Real.exp (-f p) * paperFRWSTilde a κ f p
 
-/-- Definitional formula for `paperFRW_S`. -/
+/-- Definitional formula for `paperFRWS`. -/
 theorem paperFRW_S_def :
-    paperFRW_S a κ f p = (3 / 4 : ℝ) * Real.exp (-f p) * paperFRW_STilde a κ f p := by rfl
+    paperFRWS a κ f p = (3 / 4 : ℝ) * Real.exp (-f p) * paperFRWSTilde a κ f p := by rfl
 
 /-- Paper's stated total bundle scalar curvature `ℛ` in `apssamp.tex` Eq. (488). -/
-def paperFRW_bundleR : ℝ :=
-  Real.exp (-f p) * (paperFRW_K a κ p.1 + 2⁻¹ * paperFRW_L a κ N f p +
-    4⁻¹ * paperFRW_M a κ N f p + (3 / 4 : ℝ) * paperFRW_STilde a κ f p)
+@[nolint defsWithUnderscore]
+def paperFRWBundleR : ℝ :=
+  Real.exp (-f p) * (paperFRWK a κ p.1 + 2⁻¹ * paperFRWL a κ N f p +
+    4⁻¹ * paperFRWM a κ N f p + (3 / 4 : ℝ) * paperFRWSTilde a κ f p)
 
-/-- Definitional formula for `paperFRW_bundleR`. -/
-theorem paperFRW_bundleR_def : paperFRW_bundleR a κ N f p =
-    Real.exp (-f p) * (paperFRW_K a κ p.1 + 2⁻¹ * paperFRW_L a κ N f p +
-      4⁻¹ * paperFRW_M a κ N f p + (3 / 4 : ℝ) * paperFRW_STilde a κ f p) := by rfl
+/-- Definitional formula for `paperFRWBundleR`. -/
+theorem paperFRW_bundleR_def : paperFRWBundleR a κ N f p =
+    Real.exp (-f p) * (paperFRWK a κ p.1 + 2⁻¹ * paperFRWL a κ N f p +
+      4⁻¹ * paperFRWM a κ N f p + (3 / 4 : ℝ) * paperFRWSTilde a κ f p) := by rfl
 
 end PaperFLRWDefs
 
 section PaperFLRWEquiv
 
-/-- Equivalence of `paperFRW_K` with `baseScalarK (flrwBaseMetric a κ)`. -/
+/-- Equivalence of `paperFRWK` with `baseScalarK (flrwBaseMetric a κ)`. -/
 theorem paperFRW_K_eq {a : ℝ → ℝ} {κ : ℝ} {x : EuclideanSpace ℝ (Fin 4)}
     (ha2 : ContDiffAt ℝ 2 a (x 0)) (ha : a (x 0) ≠ 0) (hk : 1 - κ * x 1 ^ 2 ≠ 0)
     (hr : x 1 ≠ 0) (hsin : Real.sin (x 2) ≠ 0) :
-    paperFRW_K a κ x = baseScalarK (flrwBaseMetric a κ) x := by
+    paperFRWK a κ x = baseScalarK (flrwBaseMetric a κ) x := by
   rw [paperFRW_K_def, baseScalarK_flrw ha2 ha hk hr hsin]
 
-/-- Equivalence of `paperFRW_L` with `-3 * horizLaplacianF`. -/
+/-- Equivalence of `paperFRWL` with `-3 * horizLaplacianF`. -/
 theorem paperFRW_L_eq {a : ℝ → ℝ} {κ : ℝ}
     (N : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) → Fin 4 → Fin 4 → ℝ)
     (f : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) → ℝ)
     {p : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4)}
     (hdiff : DifferentiableAt ℝ a (p.1 0)) (ha : a (p.1 0) ≠ 0) (hk : 1 - κ * p.1 1 ^ 2 ≠ 0)
     (hr : p.1 1 ≠ 0) (hsin : Real.sin (p.1 2) ≠ 0) :
-    paperFRW_L a κ N f p = -3 * horizLaplacianF (flrwBaseMetric a κ) N f p := by
+    paperFRWL a κ N f p = -3 * horizLaplacianF (flrwBaseMetric a κ) N f p := by
   rw [paperFRW_L_def, horizLaplacianF_flrw N f hdiff ha hk hr hsin]
   have ha2' : a (p.1 0) ^ 2 ≠ 0 := pow_ne_zero 2 ha
   have hr2 : p.1 1 ^ 2 ≠ 0 := pow_ne_zero 2 hr
   have hsin' : Real.sin (p.1 2) ≠ 0 := hsin
   field_simp [ha, ha2', hr, hr2, hsin']; ring
 
-/-- Equivalence of `paperFRW_M` with `3 * horizGradSqF`. -/
+/-- Equivalence of `paperFRWM` with `3 * horizGradSqF`. -/
 theorem paperFRW_M_eq {a : ℝ → ℝ} {κ : ℝ}
     (N : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) → Fin 4 → Fin 4 → ℝ)
     (f : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) → ℝ)
     {p : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4)}
     (ha : a (p.1 0) ≠ 0) (hk : 1 - κ * p.1 1 ^ 2 ≠ 0)
     (hr : p.1 1 ≠ 0) (hsin : Real.sin (p.1 2) ≠ 0) :
-    paperFRW_M a κ N f p = 3 * horizGradSqF (flrwBaseMetric a κ) N f p := by
+    paperFRWM a κ N f p = 3 * horizGradSqF (flrwBaseMetric a κ) N f p := by
   rw [paperFRW_M_def, horizGradSqF_flrw N f ha hk hr hsin]; ring
 
-/-- Equivalence of `paperFRW_STilde` with `2 * vertLaplacianF + vertGradSqF`. -/
+/-- Equivalence of `paperFRWSTilde` with `2 * vertLaplacianF + vertGradSqF`. -/
 theorem paperFRW_STilde_eq {a : ℝ → ℝ} {κ : ℝ}
     (f : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) → ℝ)
     {p : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4)}
     (ha : a (p.1 0) ≠ 0) (hk : 1 - κ * p.1 1 ^ 2 ≠ 0)
     (hr : p.1 1 ≠ 0) (hsin : Real.sin (p.1 2) ≠ 0) :
-    paperFRW_STilde a κ f p =
+    paperFRWSTilde a κ f p =
       2 * vertLaplacianF (flrwBaseMetric a κ) f p + vertGradSqF (flrwBaseMetric a κ) f p := by
   rw [paperFRW_STilde_def, vertLaplacianF_flrw f ha hk hr hsin, vertGradSqF_flrw f ha hk hr hsin]
   ring
 
-/-- Operator form of `paperFRW_R` in terms of `baseScalarK`, `horizLaplacianF`, and
+/-- Operator form of `paperFRWR` in terms of `baseScalarK`, `horizLaplacianF`, and
 `horizGradSqF`. -/
 theorem paperFRW_R_eq {a : ℝ → ℝ} {κ : ℝ}
     (N : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) → Fin 4 → Fin 4 → ℝ)
@@ -1356,7 +1380,7 @@ theorem paperFRW_R_eq {a : ℝ → ℝ} {κ : ℝ}
     {p : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4)}
     (ha2 : ContDiffAt ℝ 2 a (p.1 0)) (ha : a (p.1 0) ≠ 0) (hk : 1 - κ * p.1 1 ^ 2 ≠ 0)
     (hr : p.1 1 ≠ 0) (hsin : Real.sin (p.1 2) ≠ 0) :
-    paperFRW_R a κ N f p =
+    paperFRWR a κ N f p =
       Real.exp (-f p) * (baseScalarK (flrwBaseMetric a κ) p.1 -
         (3 / 2 : ℝ) * horizLaplacianF (flrwBaseMetric a κ) N f p +
         (3 / 4 : ℝ) * horizGradSqF (flrwBaseMetric a κ) N f p) := by
@@ -1365,26 +1389,26 @@ theorem paperFRW_R_eq {a : ℝ → ℝ} {κ : ℝ}
     paperFRW_M_eq N f ha hk hr hsin]
   ring
 
-/-- Operator form of `paperFRW_S` in terms of `vertLaplacianF` and `vertGradSqF`. -/
+/-- Operator form of `paperFRWS` in terms of `vertLaplacianF` and `vertGradSqF`. -/
 theorem paperFRW_S_eq {a : ℝ → ℝ} {κ : ℝ}
     (f : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) → ℝ)
     {p : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4)}
     (ha : a (p.1 0) ≠ 0) (hk : 1 - κ * p.1 1 ^ 2 ≠ 0)
     (hr : p.1 1 ≠ 0) (hsin : Real.sin (p.1 2) ≠ 0) :
-    paperFRW_S a κ f p =
+    paperFRWS a κ f p =
       (3 / 4 : ℝ) * Real.exp (-f p) *
         (2 * vertLaplacianF (flrwBaseMetric a κ) f p + vertGradSqF (flrwBaseMetric a κ) f p) := by
   rw [paperFRW_S_def, paperFRW_STilde_eq f ha hk hr hsin]
 
-/-- Additive splitting `paperFRW_bundleR = paperFRW_R + paperFRW_S` (Eq. (488)). -/
+/-- Additive splitting `paperFRWBundleR = paperFRWR + paperFRWS` (Eq. (488)). -/
 theorem paperFRW_bundleR_eq (a : ℝ → ℝ) (κ : ℝ)
     (N : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) → Fin 4 → Fin 4 → ℝ)
     (f : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) → ℝ)
     (p : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4)) :
-    paperFRW_bundleR a κ N f p = paperFRW_R a κ N f p + paperFRW_S a κ f p := by
+    paperFRWBundleR a κ N f p = paperFRWR a κ N f p + paperFRWS a κ f p := by
   rw [paperFRW_bundleR_def, paperFRW_R_def, paperFRW_S_def]; ring
 
-/-- Operator form of `paperFRW_bundleR` in terms of `baseScalarK`, `horizLaplacianF`,
+/-- Operator form of `paperFRWBundleR` in terms of `baseScalarK`, `horizLaplacianF`,
 `horizGradSqF`, `vertLaplacianF`, and `vertGradSqF`. -/
 theorem paperFRW_bundleR_eq_operators {a : ℝ → ℝ} {κ : ℝ}
     (N : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) → Fin 4 → Fin 4 → ℝ)
@@ -1392,7 +1416,7 @@ theorem paperFRW_bundleR_eq_operators {a : ℝ → ℝ} {κ : ℝ}
     {p : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4)}
     (ha2 : ContDiffAt ℝ 2 a (p.1 0)) (ha : a (p.1 0) ≠ 0) (hk : 1 - κ * p.1 1 ^ 2 ≠ 0)
     (hr : p.1 1 ≠ 0) (hsin : Real.sin (p.1 2) ≠ 0) :
-    paperFRW_bundleR a κ N f p =
+    paperFRWBundleR a κ N f p =
       Real.exp (-f p) * (baseScalarK (flrwBaseMetric a κ) p.1 -
         (3 / 2 : ℝ) * horizLaplacianF (flrwBaseMetric a κ) N f p +
         (3 / 4 : ℝ) * horizGradSqF (flrwBaseMetric a κ) N f p +
@@ -1401,7 +1425,7 @@ theorem paperFRW_bundleR_eq_operators {a : ℝ → ℝ} {κ : ℝ}
   rw [paperFRW_bundleR_eq, paperFRW_R_eq N f ha2 ha hk hr hsin, paperFRW_S_eq f ha hk hr hsin]
   ring
 
-/-- Discrepancy between true `horizScalarR` and `paperFRW_R` (Eq. (492)). -/
+/-- Discrepancy between true `horizScalarR` and `paperFRWR` (Eq. (492)). -/
 theorem horizScalarR_flrw_sub_paperFRW_R {a : ℝ → ℝ} {κ : ℝ}
     (N : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) → Fin 4 → Fin 4 → ℝ)
     {f : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) → ℝ}
@@ -1409,41 +1433,41 @@ theorem horizScalarR_flrw_sub_paperFRW_R {a : ℝ → ℝ} {κ : ℝ}
     (ha2 : ContDiffAt ℝ 2 a (p.1 0)) (ha : a (p.1 0) ≠ 0) (hk : 1 - κ * p.1 1 ^ 2 ≠ 0)
     (hr : p.1 1 ≠ 0) (hsin : Real.sin (p.1 2) ≠ 0)
     (hf : ContDiffAt ℝ 2 f p) (hN : ∀ c k, DifferentiableAt ℝ (fun q ↦ N q c k) p) :
-    horizScalarR (flrwBaseMetric a κ) N f p - paperFRW_R a κ N f p =
+    horizScalarR (flrwBaseMetric a κ) N f p - paperFRWR a κ N f p =
       Real.exp (-f p) * (-(3 / 2 : ℝ) * horizLaplacianF (flrwBaseMetric a κ) N f p -
         (9 / 4 : ℝ) * horizGradSqF (flrwBaseMetric a κ) N f p) := by
   rw [horizScalarR_flrw N ha2 ha hk hr hsin hf hN, paperFRW_R_eq N f ha2 ha hk hr hsin]
   ring
 
-/-- Sign discrepancy between `paperFRW_STilde` (Eq. (497)) and the 4D specialization of
+/-- Sign discrepancy between `paperFRWSTilde` (Eq. (497)) and the 4D specialization of
 `paperVertScalarSTilde` (Eq. (283)). -/
 theorem paperFRW_STilde_sub_paperVertScalarSTilde {a : ℝ → ℝ} {κ : ℝ}
     (f : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) → ℝ)
     {p : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4)}
     (ha : a (p.1 0) ≠ 0) (hk : 1 - κ * p.1 1 ^ 2 ≠ 0)
     (hr : p.1 1 ≠ 0) (hsin : Real.sin (p.1 2) ≠ 0) :
-    paperFRW_STilde a κ f p - paperVertScalarSTilde (flrwBaseMetric a κ) f p =
+    paperFRWSTilde a κ f p - paperVertScalarSTilde (flrwBaseMetric a κ) f p =
       4 * vertLaplacianF (flrwBaseMetric a κ) f p := by
   rw [paperFRW_STilde_eq f ha hk hr hsin, paperVertScalarSTilde_def]
   norm_num; ring
 
-/-- Discrepancy between true `vertScalarS` and `paperFRW_S` (Eq. (493)). -/
+/-- Discrepancy between true `vertScalarS` and `paperFRWS` (Eq. (493)). -/
 theorem vertScalarS_flrw_sub_paperFRW_S {a : ℝ → ℝ} {κ : ℝ}
     {f : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) → ℝ}
     {p : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4)}
     (ha : a (p.1 0) ≠ 0) (hk : 1 - κ * p.1 1 ^ 2 ≠ 0) (hr : p.1 1 ≠ 0)
     (hsin : Real.sin (p.1 2) ≠ 0) (hf : ContDiffAt ℝ 2 (fun w ↦ f (p.1, w)) p.2) :
-    vertScalarS (flrwBaseMetric a κ) f p - paperFRW_S a κ f p =
+    vertScalarS (flrwBaseMetric a κ) f p - paperFRWS a κ f p =
       Real.exp (-f p) * (-(9 / 2 : ℝ) * vertLaplacianF (flrwBaseMetric a κ) f p -
         (9 / 4 : ℝ) * vertGradSqF (flrwBaseMetric a κ) f p) := by
   rw [vertScalarS_flrw ha hk hr hsin hf, paperFRW_S_eq f ha hk hr hsin]; ring
 
-/-- Evaluation of `paperFRW_S00` on `f(x, y) = g(x, y⁰)` yields `0` (matching line 544's
+/-- Evaluation of `paperFRWS00` on `f(x, y) = g(x, y⁰)` yields `0` (matching line 544's
 `S_{00} = 0`, in contrast to the true `-(3/2) ∂̄_{00} f` in `vertRicci_flrw_timeOnly_00`). -/
 theorem paperFRW_S00_timeOnly_eq_zero (a : ℝ → ℝ) (κ : ℝ)
     (g : EuclideanSpace ℝ (Fin 4) × ℝ → ℝ)
     (p : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4)) :
-    paperFRW_S00 a κ (fun q ↦ g (q.1, q.2 0)) p = 0 := by
+    paperFRWS00 a κ (fun q ↦ g (q.1, q.2 0)) p = 0 := by
   rcases vertPartial_timeOnly_spatial_eq_zero g p with ⟨h1, h2, h3, h11, h22, h33⟩
   rw [paperFRW_S00_def, h1, h2, h3, h11, h22, h33]
   ring

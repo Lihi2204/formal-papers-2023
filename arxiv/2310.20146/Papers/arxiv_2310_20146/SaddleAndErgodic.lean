@@ -59,8 +59,8 @@ Lean axioms.
 
 Read against `fconvergence.tex`:
 
-* Section 1 (`\label{eq:saddle-point}`, lines 239–315): `isSaddlePointOn_univ_iff_forall_le`.
-* Section 3, Fact 3.1 (`\label{fact:fxkykx*y*}`, lines 578–619):
+* Section 1 (Eq. (1.1), lines 239–315): `isSaddlePointOn_univ_iff_forall_le`.
+* Section 3, Fact 3.1 (lines 578–619):
   `ergodicAvg`, `ereal_ergodic_sub_saddle_le`, `ereal_saddle_sub_ergodic_le`,
   `toReal_ergodic_sub_saddle_le`, `toReal_saddle_sub_ergodic_le`,
   `tendsto_ergodic_saddle_ereal`, `ereal_ergodic_sub_saddle_le_univ`,
@@ -70,7 +70,7 @@ Read against `fconvergence.tex`:
   `tendsto_ergodic_saddle_real`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -95,6 +95,7 @@ theorem isSaddlePointOn_univ_iff_forall_le {E F β : Type*} [Preorder β] {f : E
 
 /-- Weighted ergodic average `(∑_{i < k} t_i)⁻¹ • ∑_{j < k} t_j • z (j + 1)` of shifted iterates
 `z 1, …, z k`. -/
+@[expose, nolint defsWithUnderscore]
 def ergodicAvg {E : Type*} [AddCommGroup E] [Module ℝ E] (t : ℕ → ℝ) (z : ℕ → E) (k : ℕ) : E :=
   (∑ i ∈ Finset.range k, t i)⁻¹ • ∑ j ∈ Finset.range k, t j • z (j + 1)
 

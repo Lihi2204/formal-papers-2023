@@ -12,6 +12,7 @@ module
 -/
 
 public import Mathlib.Algebra.FreeAlgebra
+public import Mathlib.FieldTheory.Finite.Basic
 public import Mathlib.RingTheory.MvPolynomial.Homogeneous
 public import Papers.arxiv_2307_07823.FreePoissonField
 public import Papers.arxiv_2307_07823.UniformVeroneseAut
@@ -34,13 +35,25 @@ polynomial algebras and free Poisson algebras* (`arXiv:2307.07823v1`):
    - `existsUnique_locallyNilpotent_modGraded_derivation_extension` and
      `existsUnique_locallyNilpotent_modGraded_derivation_extension_fin` (Corollary 3).
    - `exists_isModGradedAlgEquiv_veronese_extension_fin` (Corollary 4).
-   - `veroneseAlgEquivQuotientEquiv_fin` (Corollary 5).
+   - `veroneseAlgEquivQuotientEquivFin` (Corollary 5).
 2. **Boundary counterexamples (`n = 1` univariate polynomial algebra and free associative algebra
    `K⟨x, y⟩` at `d = 2`)**:
    - `exists_polynomial_veronese_derivation_not_extendable`: in `A = K[x]` with `2 ≤ d`, the
      locally nilpotent derivation `x^d ↦ 1` of `A_0 = K[x^d]` extends to no derivation of `A`.
-   - `exists_polynomial_veronese_algEquiv_not_extendable`: in `A = K[x]` with `2 ≤ d` and
-     `(d : K) ≠ 0`, the automorphism `x^d ↦ x^d + 1` of `A_0` extends to no automorphism of `A`.
+   - `exists_polynomial_veronese_algEquiv_not_extendable`: in `A = K[x]` with `2 ≤ d` and `d` not
+     a power of `ringChar K` (`¬ ∃ k : ℕ, d = (ringChar K) ^ k`), the automorphism `x^d ↦ x^d + 1`
+     of `A_0` extends to no automorphism of `A`.
+   - `exists_polynomial_veronese_algEquiv_not_extendable_zmod_two_six`: concrete `ZMod 2`, `d = 6`
+     specialization showing `(d : K) ≠ 0` is not necessary (`((6 : ℕ) : ZMod 2) = 0` yet
+     `x^6 ↦ x^6 + 1` still does not extend).
+   - `polynomial_veronese_shift_extendable_char_p_pow`,
+     `polynomial_veronese_shift_extendable_char_p`,
+     `forall_polynomial_veronese_algEquiv_extendable_char_p_pow`,
+     `forall_polynomial_veronese_algEquiv_extendable_char_two`, and
+     `forall_polynomial_veronese_algEquiv_extendable_zmod_two`: sharpness witnesses showing that
+     when `char K = p` and `d = p ^ k` (including `d = p` and `d = 2`), `x^(p^k) ↦ x^(p^k) + 1`
+     extends via `x ↦ x + 1` and, when `K` is closed under `(p ^ k)`-th roots, every `K`-algebra
+     automorphism of `K[x^(p^k)]` extends to `K[x]`.
    - `exists_freeAlgebra_veronese_derivation_not_extendable`: in `B = K⟨x, y⟩` at `d = 2`, the
      locally nilpotent derivation `x^2 ↦ 1, xy ↦ 0, yx ↦ 0, y^2 ↦ 0` of `B_0` extends to no
      derivation of `B`.
@@ -52,34 +65,45 @@ polynomial algebras and free Poisson algebras* (`arXiv:2307.07823v1`):
 
 Cites `main.tex` (`arXiv:2307.07823v1`):
 
-- Corollary 2: `existsUnique_modGraded_derivation_extension`,
+- Corollary 2 (`main.tex:600`): `existsUnique_modGraded_derivation_extension`,
   `existsUnique_modGraded_derivation_extension_fin`.
-- Corollary 3: `existsUnique_locallyNilpotent_modGraded_derivation_extension`,
+- Corollary 3 (`main.tex:606`): `existsUnique_locallyNilpotent_modGraded_derivation_extension`,
   `existsUnique_locallyNilpotent_modGraded_derivation_extension_fin`.
-- Corollary 4: `exists_isModGradedAlgEquiv_veronese_extension_fin`.
-- Corollary 5: `veroneseAlgEquivQuotientEquiv_fin`.
-- Section 5 (`K[x]` and `K⟨x, y⟩` counterexamples):
+- Corollary 4 (`main.tex:610`): `exists_isModGradedAlgEquiv_veronese_extension_fin`.
+- Corollary 5 (`main.tex:618`): `veroneseAlgEquivQuotientEquivFin`.
+- Section 5 (`K[x]` and `K⟨x, y⟩` counterexamples, `main.tex:627–647`):
   `exists_polynomial_veronese_derivation_not_extendable`,
   `exists_polynomial_veronese_algEquiv_not_extendable`,
+  `exists_polynomial_veronese_algEquiv_not_extendable_zmod_two_six`,
+  `polynomial_veronese_shift_extendable_char_p_pow`,
+  `polynomial_veronese_shift_extendable_char_p`,
+  `forall_polynomial_veronese_algEquiv_extendable_char_p_pow`,
+  `forall_polynomial_veronese_algEquiv_extendable_char_two`,
+  `forall_polynomial_veronese_algEquiv_extendable_zmod_two`,
   `exists_freeAlgebra_veronese_derivation_not_extendable`,
   `exists_freeAlgebra_veronese_algEquiv_not_extendable`.
 
 ## Formalization notes
 
 - Corollaries 4 and 5 (`exists_isModGradedAlgEquiv_veronese_extension_fin` and
-  `veroneseAlgEquivQuotientEquiv_fin`) hold over any field `K` closed under taking `d`-th roots,
+  `veroneseAlgEquivQuotientEquivFin`) hold over any field `K` closed under taking `d`-th roots,
   without requiring `(d : K) ≠ 0`.
 - For the univariate automorphism counterexample `x^d ↦ x^d + 1` in Section 5 of
-  `arXiv:2307.07823v1` (`exists_polynomial_veronese_algEquiv_not_extendable`), `(hd0 : (d : K) ≠ 0)`
-  is stated explicitly (in characteristic `p = d`, `(x + 1)^p = x^p + 1`, so `x ↦ x + 1` does
-  induce `x^p ↦ x^p + 1` on `K[x^p]`).
+  `arXiv:2307.07823v1` (`main.tex:632–636`), `exists_polynomial_veronese_algEquiv_not_extendable`
+  states the exact sharp hypothesis `hpow : ¬ ∃ k : ℕ, d = (ringChar K) ^ k` (`d` is not a power
+  of `char K`). Its necessity is witnessed by `polynomial_veronese_shift_extendable_char_p_pow`
+  (showing `x^(p^k) ↦ x^(p^k) + 1` extends via `x ↦ x + 1` in characteristic `p`) and
+  `forall_polynomial_veronese_algEquiv_extendable_char_p_pow` (showing every `K`-algebra
+  automorphism of `K[x^(p^k)]` extends when `K` is closed under `(p^k)`-th roots), while
+  `exists_polynomial_veronese_algEquiv_not_extendable_zmod_two_six` witnesses that `(d : K) ≠ 0`
+  is not required when `d` has a factor prime to `p` (`d = 6` over `ZMod 2`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2307_07823
 
-/-! ### 1. Corollaries 2–5 (`\label{c2}`–`\label{c5}`) for polynomial Veronese subalgebras -/
+/-! ### 1. Corollaries 2–5 (`main.tex:600–622`) for polynomial Veronese subalgebras -/
 
 attribute [local instance] MvPolynomial.gradedAlgebra
 
@@ -87,7 +111,7 @@ attribute [local instance] MvPolynomial.gradedAlgebra
 `GradedAlgebra.veroneseSubalgebra (MvPolynomial.homogeneousSubmodule σ K) d`. -/
 theorem weightedVeroneseSubalgebra_one_eq (K σ : Type*) [Field K] (d : ℕ) :
     weightedVeroneseSubalgebra K (fun _ : σ ↦ 1) d =
-      GradedAlgebra.veroneseSubalgebra (MvPolynomial.homogeneousSubmodule σ K) d :=
+      GradedAlgebra.veroneseSubalgebra (MvPolynomial.homogeneousSubmodule σ K) d := by
   rfl
 
 /-- **Corollary 2** of `arXiv:2307.07823v1` (general index type): over a
@@ -171,7 +195,7 @@ theorem exists_isModGradedAlgEquiv_veronese_extension_fin {K : Type*} [Field K]
 
 /-- **Corollary 5** of `arXiv:2307.07823v1` for `A = K[x_1, ..., x_n]` with
 `2 ≤ n` and `2 ≤ d`: `\mathrm{Aut}\,A_0 \cong \mathrm{Aut}_d A / E`. -/
-noncomputable def veroneseAlgEquivQuotientEquiv_fin (K : Type*) [Field K]
+noncomputable def veroneseAlgEquivQuotientEquivFin (K : Type*) [Field K]
     {n : ℕ} (hn : 2 ≤ n) {d : ℕ} (hd : 2 ≤ d)
     (hroot : ∀ c : K, ∃ r : K, r ^ d = c) :
     (weightedVeroneseSubalgebra K (fun _ : Fin n ↦ 1) d ≃ₐ[K]
@@ -184,6 +208,7 @@ noncomputable def veroneseAlgEquivQuotientEquiv_fin (K : Type*) [Field K]
 /-! ### 2. Univariate polynomial counterexample (`A = K[x]`, `d ≥ 2`) -/
 
 /-- The `d`-th Veronese subalgebra `K[x^d]` of the univariate polynomial algebra `K[x]`. -/
+@[expose]
 noncomputable def polyVeroneseSubalgebra (K : Type*) [Field K] (d : ℕ) :
     Subalgebra K (Polynomial K) :=
   (Polynomial.aeval (R := K) (A := Polynomial K) (Polynomial.X ^ d)).range
@@ -274,10 +299,12 @@ theorem exists_polynomial_veronese_derivation_not_extendable
   simp [zero_pow (by omega : d - 1 ≠ 0)] at heval
 
 /-- **Section 5 counterexample (`n = 1`, automorphisms)**: in the univariate polynomial algebra
-`A = K[x]` with `2 ≤ d` and `(d : K) ≠ 0`, the automorphism `x^d ↦ x^d + 1` of the `d`-th
-Veronese subalgebra `A_0 = K[x^d]` cannot be induced by any `K`-algebra automorphism of `A`. -/
+`A = K[x]` with `2 ≤ d` and `d` not a power of `ringChar K` (`¬ ∃ k : ℕ, d = (ringChar K) ^ k`),
+the automorphism `x^d ↦ x^d + 1` of the `d`-th Veronese subalgebra `A_0 = K[x^d]` cannot be
+induced by any `K`-algebra automorphism of `A`. -/
 theorem exists_polynomial_veronese_algEquiv_not_extendable
-    {K : Type*} [Field K] {d : ℕ} (hd : 2 ≤ d) (hd0 : (d : K) ≠ 0) :
+    {K : Type*} [Field K] {d : ℕ} (hd : 2 ≤ d)
+    (hpow : ¬ ∃ k : ℕ, d = (ringChar K) ^ k) :
     ∃ α : polyVeroneseSubalgebra K d ≃ₐ[K] polyVeroneseSubalgebra K d,
       ∀ β : Polynomial K ≃ₐ[K] Polynomial K,
         ¬ ∀ f : polyVeroneseSubalgebra K d, β f.1 = (α f).1 := by
@@ -302,53 +329,329 @@ theorem exists_polynomial_veronese_algEquiv_not_extendable
       rw [Polynomial.aeval_X]
     rw [h1, map_add, map_one, Subalgebra.coe_add, OneMemClass.coe_one, polyVeroneseEquiv_X]
   rw [hα_X, map_pow] at hxd
-  have hder := congrArg Polynomial.derivative hxd
-  rw [Polynomial.derivative_pow, Polynomial.derivative_add, Polynomial.derivative_X_pow,
-    Polynomial.derivative_one, add_zero] at hder
-  have hcancel : (β Polynomial.X) ^ (d - 1) * Polynomial.derivative (β Polynomial.X) =
-      Polynomial.X ^ (d - 1) := by
-    have hmul : Polynomial.C (d : K) *
-        ((β Polynomial.X) ^ (d - 1) * Polynomial.derivative (β Polynomial.X)) =
-        Polynomial.C (d : K) * Polynomial.X ^ (d - 1) := by
-      rw [← mul_assoc]
-      exact hder
-    exact mul_left_cancel₀ (Polynomial.C_ne_zero.mpr hd0) hmul
-  have hdvd_pow : (β Polynomial.X) ^ (d - 1) ∣ Polynomial.X ^ (d - 1) :=
-    ⟨Polynomial.derivative (β Polynomial.X), hcancel.symm⟩
-  have hdvd_X : β Polynomial.X ∣ Polynomial.X :=
-    (UniqueFactorizationMonoid.pow_dvd_pow_iff_dvd (by omega : d - 1 ≠ 0)).mp hdvd_pow
-  obtain ⟨q, hq⟩ := hdvd_X
-  have hβX_ne0 : β Polynomial.X ≠ 0 := by
+  let p : Polynomial K := β Polynomial.X
+  let q : Polynomial K := β.symm Polynomial.X
+  have hp_eq : β.toAlgHom = Polynomial.aeval p :=
+    Polynomial.algHom_ext (by simp [p])
+  have hqp : q.comp p = Polynomial.X := by
+    have h1 : Polynomial.aeval p q = Polynomial.X := by
+      calc Polynomial.aeval p q
+          = β q := (AlgHom.congr_fun hp_eq q).symm
+        _ = β (β.symm Polynomial.X) := rfl
+        _ = Polynomial.X := β.apply_symm_apply Polynomial.X
+    simpa [Polynomial.aeval_def, Polynomial.comp, Polynomial.algebraMap_eq] using h1
+  have hdeg_mul : q.natDegree = 1 ∧ p.natDegree = 1 := by
+    simpa [Polynomial.natDegree_comp] using congrArg Polynomial.natDegree hqp
+  have hp_form : p = Polynomial.C (p.coeff 1) * Polynomial.X + Polynomial.C (p.coeff 0) :=
+    Polynomial.eq_X_add_C_of_natDegree_le_one (le_of_eq hdeg_mul.2)
+  have ha_ne : p.coeff 1 ≠ 0 := by
     intro h0
-    have hX0 := β.injective (h0.trans (map_zero β).symm)
-    exact Polynomial.X_ne_zero hX0
-  have hq_ne0 : q ≠ 0 := right_ne_zero_of_mul (hq.symm ▸ Polynomial.X_ne_zero)
-  have hdeg_sum := Polynomial.natDegree_mul hβX_ne0 hq_ne0
-  rw [← hq, Polynomial.natDegree_X] at hdeg_sum
-  have hq_deg0 : q.natDegree = 0 := by
-    by_contra hq_pos
-    have hβ_deg0 : (β Polynomial.X).natDegree = 0 := by omega
-    obtain ⟨c, hc⟩ := Polynomial.natDegree_eq_zero.mp hβ_deg0
-    have hX_const : (Polynomial.X : Polynomial K) = Polynomial.C c := by
-      have h1 := congrArg β.symm hc
-      rw [β.symm_apply_apply, ← Polynomial.algebraMap_eq, AlgEquiv.commutes,
-        Polynomial.algebraMap_eq] at h1
-      exact h1.symm
-    have hdeg_X := congrArg Polynomial.natDegree hX_const
-    rw [Polynomial.natDegree_X, Polynomial.natDegree_C] at hdeg_X
+    have hle : p.natDegree ≤ 0 := by
+      rw [hp_form, h0, map_zero, zero_mul, zero_add, Polynomial.natDegree_C]
     omega
-  obtain ⟨c, rfl⟩ := Polynomial.natDegree_eq_zero.mp hq_deg0
-  have hc_ne0 : c ≠ 0 := fun h0 ↦ hq_ne0 (by rw [h0, map_zero])
-  have heval_β : (β Polynomial.X).eval 0 = 0 := by
-    have hev : (Polynomial.X : Polynomial K).eval 0 = (β Polynomial.X * Polynomial.C c).eval 0 :=
-      congrArg (Polynomial.eval 0) hq
-    rw [Polynomial.eval_X, Polynomial.eval_mul, Polynomial.eval_C] at hev
-    exact (mul_eq_zero.mp hev.symm).resolve_right hc_ne0
-  have heval_pow := congrArg (Polynomial.eval 0) hxd
-  rw [Polynomial.eval_pow, heval_β, zero_pow (by omega : d ≠ 0), Polynomial.eval_add,
-    Polynomial.eval_pow, Polynomial.eval_X, zero_pow (by omega : d ≠ 0), zero_add,
-    Polynomial.eval_one] at heval_pow
-  exact zero_ne_one heval_pow
+  have hsplit : ∃ q₀ m : ℕ, 1 ≤ q₀ ∧ 2 ≤ m ∧ d = q₀ * m ∧ (m : K) ≠ 0 ∧
+      ∀ u v : Polynomial K, (u + v) ^ q₀ = u ^ q₀ + v ^ q₀ := by
+    rcases CharP.char_is_prime_or_zero K (ringChar K) with hp_prime | hp0
+    · let r := ringChar K
+      have : CharP K r := ringChar.charP K
+      have : Fact r.Prime := ⟨hp_prime⟩
+      have hfac : ∀ n : ℕ, n ≠ 0 → ∃ k m : ℕ, n = r ^ k * m ∧ ¬ r ∣ m := by
+        intro n
+        induction n using Nat.strong_induction_on with
+        | ind n ih =>
+          intro hn
+          by_cases hrd : r ∣ n
+          · obtain ⟨n', rfl⟩ := hrd
+            have hn'0 : n' ≠ 0 := by
+              intro h0
+              subst h0
+              simp at hn
+            have hn'_lt : n' < r * n' :=
+              lt_mul_of_one_lt_left (Nat.pos_of_ne_zero hn'0) hp_prime.one_lt
+            obtain ⟨k, m, hnm, hndvd⟩ := ih n' hn'_lt hn'0
+            refine ⟨k + 1, m, ?_, hndvd⟩
+            rw [hnm, pow_succ']
+            ring
+          · exact ⟨0, n, by simp, hrd⟩
+      obtain ⟨k, m, hd_eq, hm_ndvd⟩ := hfac d (by omega)
+      have hm_ne0 : m ≠ 0 := by
+        intro hm0
+        rw [hm0, mul_zero] at hd_eq
+        omega
+      have hm_ne1 : m ≠ 1 := by
+        intro hm1
+        rw [hm1, mul_one] at hd_eq
+        exact hpow ⟨k, hd_eq⟩
+      have hm_ge2 : 2 ≤ m := by omega
+      have hm0 : (m : K) ≠ 0 := mt (CharP.cast_eq_zero_iff K r m).mp hm_ndvd
+      refine ⟨r ^ k, m, Nat.one_le_pow _ _ hp_prime.pos, hm_ge2, hd_eq, hm0, fun u v ↦ ?_⟩
+      exact add_pow_char_pow (R := Polynomial K) u v r k
+    · have : CharP K 0 := hp0 ▸ ringChar.charP K
+      have : CharZero K := CharP.charP_to_charZero K
+      exact ⟨1, d, le_rfl, hd, (one_mul d).symm, Nat.cast_ne_zero.mpr (by omega),
+        fun u v ↦ by simp only [pow_one]⟩
+  obtain ⟨q₀, m, hq₀, hm, hd_eq, hm0, hadd⟩ := hsplit
+  let A : K := (p.coeff 1) ^ q₀
+  let B : K := (p.coeff 0) ^ q₀
+  have hA_ne : A ≠ 0 := pow_ne_zero q₀ ha_ne
+  have hp_pow_q : p ^ q₀ = Polynomial.C A * Polynomial.X ^ q₀ + Polynomial.C B := by
+    calc p ^ q₀ = (Polynomial.C (p.coeff 1) * Polynomial.X + Polynomial.C (p.coeff 0)) ^ q₀ := by
+          rw [← hp_form]
+      _ = (Polynomial.C (p.coeff 1) * Polynomial.X) ^ q₀ + (Polynomial.C (p.coeff 0)) ^ q₀ :=
+          hadd _ _
+      _ = Polynomial.C A * Polynomial.X ^ q₀ + Polynomial.C B := by
+          rw [mul_pow, ← Polynomial.C_pow, ← Polynomial.C_pow]
+  have hp_pow_d : (Polynomial.C A * Polynomial.X ^ q₀ + Polynomial.C B) ^ m =
+      Polynomial.X ^ (q₀ * m) + 1 := by
+    rw [← hp_pow_q, ← pow_mul, ← hd_eq]
+    exact hxd
+  have hcoeff := congrArg (fun f : Polynomial K ↦ f.coeff (q₀ * (m - 1))) hp_pow_d
+  have hqm_lt : q₀ * (m - 1) < q₀ * m := Nat.mul_lt_mul_of_pos_left (by omega) (by omega)
+  have hqm_pos : 0 < q₀ * (m - 1) := Nat.mul_pos (by omega) (by omega)
+  have hRHS : (Polynomial.X ^ (q₀ * m) + (1 : Polynomial K)).coeff (q₀ * (m - 1)) = 0 := by
+    rw [Polynomial.coeff_add, Polynomial.coeff_X_pow,
+      ite_eq_right (fun h ↦ absurd h (ne_of_lt hqm_lt)),
+      Polynomial.coeff_one, ite_eq_right (fun h ↦ absurd h (ne_of_gt hqm_pos)), add_zero]
+  have hLHS : ((Polynomial.C A * Polynomial.X ^ q₀ + Polynomial.C B) ^ m).coeff (q₀ * (m - 1)) =
+      A ^ (m - 1) * B * (m : K) := by
+    have hsum_coeff : ∀ (s : Finset ℕ) (g : ℕ → Polynomial K) (n : ℕ),
+        (∑ i ∈ s, g i).coeff n = ∑ i ∈ s, (g i).coeff n := fun s g n ↦ by
+      simp
+    rw [add_pow, hsum_coeff]
+    have hterm : ∀ i ∈ Finset.range (m + 1),
+        ((Polynomial.C A * Polynomial.X ^ q₀) ^ i * (Polynomial.C B) ^ (m - i) *
+          (m.choose i : Polynomial K)).coeff (q₀ * (m - 1)) =
+        if i = m - 1 then A ^ (m - 1) * B * (m : K) else 0 := by
+      intro i _
+      have hrew : (Polynomial.C A * Polynomial.X ^ q₀) ^ i * (Polynomial.C B) ^ (m - i) *
+          (m.choose i : Polynomial K) =
+          Polynomial.C (A ^ i * B ^ (m - i) * (m.choose i : K)) * Polynomial.X ^ (q₀ * i) := by
+        rw [mul_pow, ← pow_mul, ← Polynomial.C_pow, ← Polynomial.C_pow, ← Polynomial.C_eq_natCast]
+        simp only [map_mul]
+        ring
+      rw [hrew, Polynomial.coeff_C_mul_X_pow]
+      by_cases hi : i = m - 1
+      · subst hi
+        simp only [ite_true]
+        have hm1 : m - (m - 1) = 1 := by omega
+        have hch : m.choose (m - 1) = m := by
+          rw [← Nat.choose_symm (by omega : m - 1 ≤ m), Nat.sub_sub_self (by omega : 1 ≤ m),
+            Nat.choose_one_right]
+        rw [hm1, pow_one, hch]
+      · have hne : q₀ * (m - 1) ≠ q₀ * i := by
+          intro heq
+          exact hi (Nat.mul_left_cancel (by omega : 0 < q₀) heq).symm
+        rw [ite_eq_right (fun h ↦ absurd h hne), ite_eq_right (fun h ↦ absurd h hi)]
+    rw [Finset.sum_congr rfl hterm, Finset.sum_ite_eq']
+    simp [Finset.mem_range.mpr (by omega : m - 1 < m + 1)]
+  rw [hLHS, hRHS] at hcoeff
+  have hB0 : B = 0 := by
+    rcases mul_eq_zero.mp hcoeff with hAB | hm_zero
+    · rcases mul_eq_zero.mp hAB with hA_pow | hB
+      · exact absurd hA_pow (pow_ne_zero _ hA_ne)
+      · exact hB
+    · exact absurd hm_zero hm0
+  rw [hB0, map_zero, add_zero] at hp_pow_d
+  have heval := congrArg (Polynomial.eval 0) hp_pow_d
+  rw [Polynomial.eval_pow, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow,
+    Polynomial.eval_X, zero_pow (by omega : q₀ ≠ 0), mul_zero, zero_pow (by omega : m ≠ 0),
+    Polynomial.eval_add, Polynomial.eval_pow, Polynomial.eval_X,
+    zero_pow (Nat.mul_ne_zero (by omega) (by omega)), Polynomial.eval_one, zero_add] at heval
+  exact zero_ne_one heval
+
+/-- Concrete `ZMod 2`, `d = 6` specialization of
+`exists_polynomial_veronese_algEquiv_not_extendable`: although `((6 : ℕ) : ZMod 2) = 0`, `6` is not
+a power of `ringChar (ZMod 2) = 2`, so `x^6 ↦ x^6 + 1` still does not extend to an automorphism of
+`Polynomial (ZMod 2)`. -/
+theorem exists_polynomial_veronese_algEquiv_not_extendable_zmod_two_six :
+    ∃ α : polyVeroneseSubalgebra (ZMod 2) 6 ≃ₐ[ZMod 2] polyVeroneseSubalgebra (ZMod 2) 6,
+      ∀ β : Polynomial (ZMod 2) ≃ₐ[ZMod 2] Polynomial (ZMod 2),
+        ¬ ∀ f : polyVeroneseSubalgebra (ZMod 2) 6, β f.1 = (α f).1 := by
+  refine exists_polynomial_veronese_algEquiv_not_extendable (by decide : 2 ≤ 6) ?_
+  rintro ⟨k, hk⟩
+  rw [ZMod.ringChar_zmod_n] at hk
+  have hk_lt : k < 3 := by
+    by_contra hge
+    have hpow_ge : 8 ≤ 2 ^ k := calc
+      8 = 2 ^ 3 := by decide
+      _ ≤ 2 ^ k := Nat.pow_le_pow_right (by decide) (by omega)
+    omega
+  interval_cases k <;> simp at hk
+
+private lemma polynomial_veronese_shift_extendable_of_eq
+    {K : Type*} [Field K] (p : ℕ) [Fact p.Prime] [CharP K p] {d : ℕ} (k : ℕ) (hd : d = p ^ k) :
+    ∃ (α : polyVeroneseSubalgebra K d ≃ₐ[K] polyVeroneseSubalgebra K d)
+      (β : Polynomial K ≃ₐ[K] Polynomial K),
+      ((α ⟨Polynomial.X ^ d, ⟨Polynomial.X, Polynomial.aeval_X _⟩⟩ :
+        polyVeroneseSubalgebra K d) : Polynomial K) = Polynomial.X ^ d + 1 ∧
+      ∀ f : polyVeroneseSubalgebra K d, β f.1 = (α f).1 := by
+  subst hd
+  have hpk : 1 ≤ p ^ k := Nat.one_le_pow k p (Fact.out : p.Prime).pos
+  let e := polyVeroneseEquiv K hpk
+  let shift : Polynomial K ≃ₐ[K] Polynomial K :=
+    AlgEquiv.ofAlgHom
+      (Polynomial.aeval (Polynomial.X + 1))
+      (Polynomial.aeval (Polynomial.X - 1))
+      (Polynomial.algHom_ext <| by simp)
+      (Polynomial.algHom_ext <| by simp)
+  let α := e.symm.trans (shift.trans e)
+  refine ⟨α, shift, ?_, fun f ↦ ?_⟩
+  · have heX : e Polynomial.X = ⟨Polynomial.X ^ (p ^ k), ⟨Polynomial.X, Polynomial.aeval_X _⟩⟩ :=
+      Subtype.ext (polyVeroneseEquiv_X K hpk)
+    rw [← heX]
+    have h1 : α (e Polynomial.X) = e (Polynomial.X + 1) := by
+      change e (shift (e.symm (e Polynomial.X))) = e (Polynomial.X + 1)
+      rw [e.symm_apply_apply]
+      congr 1
+      change Polynomial.aeval (Polynomial.X + 1) Polynomial.X = Polynomial.X + 1
+      rw [Polynomial.aeval_X]
+    rw [h1, map_add, map_one, Subalgebra.coe_add, OneMemClass.coe_one, polyVeroneseEquiv_X]
+  · have heq : (shift.toAlgHom.comp (Polynomial.aeval (Polynomial.X ^ (p ^ k)))) =
+        (Polynomial.aeval (Polynomial.X ^ (p ^ k))).comp shift.toAlgHom := by
+      refine Polynomial.algHom_ext ?_
+      simp only [AlgHom.coe_comp, Function.comp_apply, AlgEquiv.coe_toAlgHom, Polynomial.aeval_X]
+      have hsX : shift Polynomial.X = Polynomial.X + 1 := by
+        change Polynomial.aeval (Polynomial.X + 1) Polynomial.X = Polynomial.X + 1
+        rw [Polynomial.aeval_X]
+      rw [map_pow, hsX, add_pow_char_pow (R := Polynomial K) _ _ p k, one_pow]
+      simp [Polynomial.aeval_X]
+    have hf := AlgHom.congr_fun heq (e.symm f)
+    have h1 : Polynomial.aeval (Polynomial.X ^ (p ^ k)) (e.symm f) = f.1 := by
+      change (e (e.symm f) : Polynomial K) = f.1
+      rw [e.apply_symm_apply]
+    have h2 : Polynomial.aeval (Polynomial.X ^ (p ^ k)) (shift (e.symm f)) = (α f).1 := by
+      change Polynomial.aeval (Polynomial.X ^ (p ^ k)) (shift (e.symm f)) =
+        (e (shift (e.symm f))).1
+      rfl
+    rw [AlgHom.coe_comp, Function.comp_apply, AlgEquiv.coe_toAlgHom] at hf
+    rw [h1] at hf
+    simpa [AlgHom.coe_comp, Function.comp_apply, AlgEquiv.coe_toAlgHom, h2] using hf
+
+/-- **Sharpness counterexample for `¬ ∃ k, d = (ringChar K) ^ k` in Section 5 (`A = K[x]`,
+automorphisms)**: in prime characteristic `p` (`[CharP K p]`, `Fact p.Prime`) and for any `k : ℕ`,
+at `d = p ^ k` the automorphism `x^d ↦ x^d + 1` of `A_0 = K[x^d]` *is* induced by the
+`K`-algebra automorphism `x ↦ x + 1` of `A = K[x]`. -/
+theorem polynomial_veronese_shift_extendable_char_p_pow
+    {K : Type*} [Field K] (p : ℕ) [Fact p.Prime] [CharP K p] (k : ℕ) :
+    ∃ (α : polyVeroneseSubalgebra K (p ^ k) ≃ₐ[K] polyVeroneseSubalgebra K (p ^ k))
+      (β : Polynomial K ≃ₐ[K] Polynomial K),
+      ((α ⟨Polynomial.X ^ (p ^ k), ⟨Polynomial.X, Polynomial.aeval_X _⟩⟩ :
+        polyVeroneseSubalgebra K (p ^ k)) : Polynomial K) = Polynomial.X ^ (p ^ k) + 1 ∧
+      ∀ f : polyVeroneseSubalgebra K (p ^ k), β f.1 = (α f).1 :=
+  polynomial_veronese_shift_extendable_of_eq p k rfl
+
+/-- **Sharpness counterexample for `d = p` in Section 5 (`A = K[x]`, automorphisms)**:
+in prime characteristic `p` (`[CharP K p]`, `Fact p.Prime`), the automorphism `x^p ↦ x^p + 1` of
+`A_0 = K[x^p]` *is* induced by the `K`-algebra automorphism `x ↦ x + 1` of `A = K[x]`. -/
+theorem polynomial_veronese_shift_extendable_char_p
+    {K : Type*} [Field K] (p : ℕ) [Fact p.Prime] [CharP K p] :
+    ∃ (α : polyVeroneseSubalgebra K p ≃ₐ[K] polyVeroneseSubalgebra K p)
+      (β : Polynomial K ≃ₐ[K] Polynomial K),
+      ((α ⟨Polynomial.X ^ p, ⟨Polynomial.X, Polynomial.aeval_X _⟩⟩ :
+        polyVeroneseSubalgebra K p) : Polynomial K) = Polynomial.X ^ p + 1 ∧
+      ∀ f : polyVeroneseSubalgebra K p, β f.1 = (α f).1 :=
+  polynomial_veronese_shift_extendable_of_eq p 1 (pow_one p).symm
+
+/-- **Strong sharpness witness for `¬ ∃ k, d = (ringChar K) ^ k` in Section 5 (`A = K[x]`,
+`d = p ^ k`)**: over any prime-characteristic field `K` (`[CharP K p]`, `Fact p.Prime`) closed under
+taking `(p ^ k)`-th roots, *every* `K`-algebra automorphism `α` of
+`polyVeroneseSubalgebra K (p ^ k)` is induced by a `K`-algebra automorphism `β` of
+`Polynomial K`. -/
+theorem forall_polynomial_veronese_algEquiv_extendable_char_p_pow
+    {K : Type*} [Field K] (p : ℕ) [Fact p.Prime] [CharP K p] (k : ℕ)
+    (hroot : ∀ c : K, ∃ r : K, r ^ (p ^ k) = c)
+    (α : polyVeroneseSubalgebra K (p ^ k) ≃ₐ[K] polyVeroneseSubalgebra K (p ^ k)) :
+    ∃ β : Polynomial K ≃ₐ[K] Polynomial K,
+      ∀ f : polyVeroneseSubalgebra K (p ^ k), β f.1 = (α f).1 := by
+  have hpk : 1 ≤ p ^ k := Nat.one_le_pow k p (Fact.out : p.Prime).pos
+  let e := polyVeroneseEquiv K hpk
+  let φ : Polynomial K ≃ₐ[K] Polynomial K := e.trans (α.trans e.symm)
+  let p₀ : Polynomial K := φ Polynomial.X
+  let q₀ : Polynomial K := φ.symm Polynomial.X
+  have hφ_eq : φ.toAlgHom = Polynomial.aeval p₀ :=
+    Polynomial.algHom_ext (by simp [p₀])
+  have hqp : q₀.comp p₀ = Polynomial.X := by
+    have h1 : Polynomial.aeval p₀ q₀ = Polynomial.X := by
+      calc Polynomial.aeval p₀ q₀
+          = φ q₀ := (AlgHom.congr_fun hφ_eq q₀).symm
+        _ = φ (φ.symm Polynomial.X) := rfl
+        _ = Polynomial.X := φ.apply_symm_apply Polynomial.X
+    simpa [Polynomial.aeval_def, Polynomial.comp, Polynomial.algebraMap_eq] using h1
+  have hdeg_mul : q₀.natDegree = 1 ∧ p₀.natDegree = 1 := by
+    simpa [Polynomial.natDegree_comp] using congrArg Polynomial.natDegree hqp
+  have hp_form : p₀ = Polynomial.C (p₀.coeff 1) * Polynomial.X + Polynomial.C (p₀.coeff 0) :=
+    Polynomial.eq_X_add_C_of_natDegree_le_one (le_of_eq hdeg_mul.2)
+  have hp_coeff1_ne : p₀.coeff 1 ≠ 0 := by
+    intro h0
+    have hle : p₀.natDegree ≤ 0 := by
+      rw [hp_form, h0, map_zero, zero_mul, zero_add, Polynomial.natDegree_C]
+    omega
+  obtain ⟨a₁, ha₁⟩ := hroot (p₀.coeff 1)
+  obtain ⟨b₁, hb₁⟩ := hroot (p₀.coeff 0)
+  have ha₁_ne : a₁ ≠ 0 := by
+    intro h0
+    rw [h0, zero_pow (by omega : p ^ k ≠ 0)] at ha₁
+    exact hp_coeff1_ne ha₁.symm
+  let β : Polynomial K ≃ₐ[K] Polynomial K :=
+    AlgEquiv.ofAlgHom
+      (Polynomial.aeval (Polynomial.C a₁ * Polynomial.X + Polynomial.C b₁))
+      (Polynomial.aeval (Polynomial.C a₁⁻¹ * (Polynomial.X - Polynomial.C b₁)))
+      (Polynomial.algHom_ext <| by
+        simp only [AlgHom.coe_comp, Function.comp_apply, Polynomial.aeval_X, AlgHom.coe_id,
+          id_eq, map_mul, map_sub, Polynomial.aeval_C, Polynomial.algebraMap_eq]
+        rw [add_sub_cancel_right, ← mul_assoc, ← Polynomial.C_mul, inv_mul_cancel₀ ha₁_ne,
+          map_one, one_mul])
+      (Polynomial.algHom_ext <| by
+        simp only [AlgHom.coe_comp, Function.comp_apply, Polynomial.aeval_X, AlgHom.coe_id,
+          id_eq, map_add, map_mul, Polynomial.aeval_C, Polynomial.algebraMap_eq]
+        rw [← mul_assoc, ← Polynomial.C_mul, mul_inv_cancel₀ ha₁_ne, map_one, one_mul,
+          sub_add_cancel])
+  refine ⟨β, fun f ↦ ?_⟩
+  have hβ_X : β Polynomial.X = Polynomial.C a₁ * Polynomial.X + Polynomial.C b₁ := by
+    change Polynomial.aeval (Polynomial.C a₁ * Polynomial.X + Polynomial.C b₁) Polynomial.X = _
+    rw [Polynomial.aeval_X]
+  have hβ_Xpk : β (Polynomial.X ^ (p ^ k)) =
+      Polynomial.C (p₀.coeff 1) * Polynomial.X ^ (p ^ k) + Polynomial.C (p₀.coeff 0) := by
+    rw [map_pow, hβ_X, add_pow_char_pow (R := Polynomial K) _ _ p k, mul_pow,
+      ← Polynomial.C_pow, ← Polynomial.C_pow, ha₁, hb₁]
+  have heq : (β.toAlgHom.comp (Polynomial.aeval (Polynomial.X ^ (p ^ k)))) =
+      (Polynomial.aeval (Polynomial.X ^ (p ^ k))).comp φ.toAlgHom := by
+    refine Polynomial.algHom_ext ?_
+    simp only [AlgHom.coe_comp, Function.comp_apply, AlgEquiv.coe_toAlgHom, Polynomial.aeval_X]
+    change β (Polynomial.X ^ (p ^ k)) = Polynomial.aeval (Polynomial.X ^ (p ^ k)) p₀
+    rw [hβ_Xpk, hp_form]
+    simp
+  have hf := AlgHom.congr_fun heq (e.symm f)
+  have h1 : Polynomial.aeval (Polynomial.X ^ (p ^ k)) (e.symm f) = f.1 := by
+    change (e (e.symm f) : Polynomial K) = f.1
+    rw [e.apply_symm_apply]
+  have h2 : Polynomial.aeval (Polynomial.X ^ (p ^ k)) (φ (e.symm f)) = (α f).1 := by
+    change (e (e.symm (α (e (e.symm f)))) : Polynomial K) = (α f).1
+    rw [e.apply_symm_apply, e.apply_symm_apply]
+  rw [AlgHom.coe_comp, Function.comp_apply, AlgEquiv.coe_toAlgHom] at hf
+  rw [h1] at hf
+  simpa [AlgHom.coe_comp, Function.comp_apply, AlgEquiv.coe_toAlgHom, h2] using hf
+
+/-- **Strong sharpness witness in characteristic `2` (`A = K[x]`, `d = 2`)**:
+over any characteristic-`2` field `K` closed under taking square roots (such as `ZMod 2` or
+`AlgebraicClosure (ZMod 2)`), *every* `K`-algebra automorphism `α` of `polyVeroneseSubalgebra K 2`
+is induced by a `K`-algebra automorphism `β` of `Polynomial K`. -/
+theorem forall_polynomial_veronese_algEquiv_extendable_char_two
+    {K : Type*} [Field K] [CharP K 2] (hroot : ∀ c : K, ∃ r : K, r ^ 2 = c)
+    (α : polyVeroneseSubalgebra K 2 ≃ₐ[K] polyVeroneseSubalgebra K 2) :
+    ∃ β : Polynomial K ≃ₐ[K] Polynomial K,
+      ∀ f : polyVeroneseSubalgebra K 2, β f.1 = (α f).1 :=
+  forall_polynomial_veronese_algEquiv_extendable_char_p_pow 2 1 hroot α
+
+/-- Concrete `ZMod 2` specialization of
+`forall_polynomial_veronese_algEquiv_extendable_char_two`: every `(ZMod 2)`-algebra
+automorphism of `polyVeroneseSubalgebra (ZMod 2) 2` extends to `Polynomial (ZMod 2)`. -/
+theorem forall_polynomial_veronese_algEquiv_extendable_zmod_two
+    (α : polyVeroneseSubalgebra (ZMod 2) 2 ≃ₐ[ZMod 2] polyVeroneseSubalgebra (ZMod 2) 2) :
+    ∃ β : Polynomial (ZMod 2) ≃ₐ[ZMod 2] Polynomial (ZMod 2),
+      ∀ f : polyVeroneseSubalgebra (ZMod 2) 2, β f.1 = (α f).1 :=
+  forall_polynomial_veronese_algEquiv_extendable_char_two
+    (fun c ↦ ⟨c, by fin_cases c <;> rfl⟩) α
 
 /-! ### 3. Free associative algebra counterexample (`B = K⟨x, y⟩`, `d = 2`) -/
 

@@ -10,8 +10,9 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2301_06183.Defs
+import Papers.arxiv_2301_06183.Defs
 public import PaperLib.Analysis.SeipSamplingInterpolation.FrameSynthesis
+public import PaperLib.Analysis.InnerProductSpace.FrameSequence
 public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
 public import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
 public import Mathlib.MeasureTheory.Function.L2Space
@@ -34,33 +35,35 @@ results of operator representation of frames in Hilbert spaces*, `arXiv:2301.061
 
 ## Main declarations
 
-- `Papers.«arxiv-2301.06183».exists_unitary_multiplicationOperator_of_isSelfAdjoint`:
+- `Papers.arxiv_2301_06183.exists_unitary_multiplicationOperator_of_isSelfAdjoint`:
   Spectral multiplication representation of a self-adjoint operator $T \in E(\mathcal{H})$ with
-  cyclic frame generator $\varphi$ (`\label{prop.3}`, Proposition 2.1).
-- `Papers.«arxiv-2301.06183».exists_unitary_multiplicationOperator_ae_of_isSelfAdjoint`:
+  cyclic frame generator $\varphi$ (Proposition 2.1, `main.tex:246–254`).
+- `Papers.arxiv_2301_06183.exists_unitary_multiplicationOperator_ae_of_isSelfAdjoint`:
   Almost-everywhere pointwise corollary $(V T V^* f)(x) = x f(x)$ in $L^2(\sigma(T), \mu_\varphi)$.
-- `Papers.«arxiv-2301.06183».synthesisOrthogonal`: the closed invariant subspace
+- `Papers.arxiv_2301_06183.synthesisOrthogonal`: the closed invariant subspace
   $N(U)^\perp \subseteq \ell^2(\mathbb{N}, \mathbb{C})$ of the synthesis operator $U$.
-- `Papers.«arxiv-2301.06183».gramRestrictedCLM`: the restricted positive operator
+- `Papers.arxiv_2301_06183.gramRestrictedCLM`: the restricted positive operator
   $U^* U|_{N(U)^\perp} : N(U)^\perp \toL[\mathbb{C}] N(U)^\perp$.
-- `Papers.«arxiv-2301.06183».isFrameSequence_iterate_iff_spectrum_subset_Ioc`:
+- `Papers.arxiv_2301_06183.isFrameSequence_iterate_iff_spectrum_subset_Ioc`:
   Spectral characterization of cyclic frame sequences $\{T^k \varphi\}_{k=0}^\infty$ in terms of
   $\sigma(U^* U|_{N(U)^\perp}) \subseteq (0, \|U\|^2]$ and $\sigma(U^* U) \subseteq [0, \|U\|^2]$
-  (`\label{Prop.5}`, Proposition 2.3).
+  (Proposition 2.3, `main.tex:458–470`).
 
 ## Source correspondence
 
 From `main.tex` (`arXiv:2301.06183v1`, Section 2):
 
-- Proposition 2.1 (`\label{prop.3}`):
+- Proposition 2.1 (`main.tex:246–254`):
   `exists_unitary_multiplicationOperator_of_isSelfAdjoint`,
   `exists_unitary_multiplicationOperator_ae_of_isSelfAdjoint`.
-- Proposition 2.3 (`\label{Prop.5}`):
+- Proposition 2.3 (`main.tex:458–470`):
   `isFrameSequence_iterate_iff_spectrum_subset_Ioc`.
 
 ## Formalization notes
 
-None in this module.
+- **Proposition 2.3 (`main.tex:458–470`)**: the Lean theorem omits the unused `T ≠ 0` hypothesis
+  (holding for `T = 0` as well, where the orbit `{T^k φ}` is finite-support and trivially a frame
+  sequence on its span).
 -/
 
 public noncomputable section
@@ -352,7 +355,7 @@ private lemma exists_spectral_linearIsometry {T : H →L[ℂ] H} (hT : IsSelfAdj
   refine ⟨W, fun f ↦ ?_⟩
   exact tendsto_nhds_unique (hW_of_seq tendsto_const_nhds) tendsto_const_nhds
 
-/-- **Proposition 2.1 (`\label{prop.3}`, multiplication operator model)**: if `T : H →L[ℂ] H` is
+/-- **Proposition 2.1 (`main.tex:246–254`, multiplication operator model)**: if `T : H →L[ℂ] H` is
 self-adjoint and `{T^k φ}_{k=0}^∞` is a Hilbert frame for `H`, then there exist a finite Borel
 measure `μ` on `spectrum ℂ T` characterized by `μ Set.univ = ENNReal.ofReal (‖φ‖ ^ 2)` and the
 Riesz spectral measure identity `∫ x, g x ∂μ = ⟪φ, cfcHom hT.isStarNormal g φ⟫_ℂ` for all
@@ -427,7 +430,7 @@ theorem exists_unitary_multiplicationOperator_of_isSelfAdjoint {T : H →L[ℂ] 
     exact isClosed_eq (V.continuous.comp (T.continuous.comp V.symm.continuous)) M_T.continuous
   exact ⟨μ, hμ_fin, V, hμ_univ, integral_spectralMeasure_complex hT φ, h_intertwine⟩
 
-/-- Almost-everywhere pointwise form of Proposition 2.1 (`\label{prop.3}`): for every
+/-- Almost-everywhere pointwise form of Proposition 2.1 (`main.tex:246–254`): for every
 `f : Lp ℂ 2 μ`, `(V (T (V.symm f))) x = (x : ℂ) * f x` for `μ`-almost every `x : spectrum ℂ T`,
 where `μ` is uniquely characterized by `∫ x, g x ∂μ = ⟪φ, cfcHom hT.isStarNormal g φ⟫_ℂ`. -/
 theorem exists_unitary_multiplicationOperator_ae_of_isSelfAdjoint {T : H →L[ℂ] H}
@@ -709,7 +712,7 @@ private lemma isClosed_range_iff_bijective_gramRestrictedCLM {E : Type*}
 
 private lemma isFrameSequence_iff_isClosed_range_synthesisCLM {v : ℕ → H} {B : ℝ}
     (hv : IsBesselFamily ℂ v B) :
-    IsFrameSequence v ↔ IsClosed (Set.range hv.synthesisCLM) := by
+    InnerProductSpace.IsFrameSequence ℂ v ↔ IsClosed (Set.range hv.synthesisCLM) := by
   let M : Submodule ℂ H := (Submodule.span ℂ (Set.range v)).topologicalClosure
   have hM_closed : IsClosed (M : Set H) := Submodule.isClosed_topologicalClosure _
   have : CompleteSpace M := hM_closed.completeSpace_coe
@@ -729,8 +732,8 @@ private lemma isFrameSequence_iff_isClosed_range_synthesisCLM {v : ℕ → H} {B
     have hsum1 : HasSum (fun k : ℕ ↦ c k • v k) ((hvM.synthesisCLM c : M) : H) := by
       simpa [vM] using M.subtypeL.hasSum (hvM.hasSum_synthesisCLM c)
     exact hsum1.unique (hv.hasSum_synthesisCLM c)
-  have hfs_iff : IsFrameSequence v ↔ ∃ A B' : ℝ, IsHilbertFrame ℂ vM A B' := by
-    rw [isFrameSequence_iff]
+  have hfs_iff : InnerProductSpace.IsFrameSequence ℂ v ↔ ∃ A B' : ℝ, IsHilbertFrame ℂ vM A B' := by
+    rw [InnerProductSpace.isFrameSequence_iff]
     simp_rw [InnerProductSpace.isFrameSequenceWithBounds_iff_isHilbertFrame_subtype]
     rfl
   rw [hfs_iff, hvM.exists_isHilbertFrame_iff_surjective_synthesisCLM]
@@ -755,7 +758,7 @@ private lemma isFrameSequence_iff_isClosed_range_synthesisCLM {v : ℕ → H} {B
     rw [hsyn_coe]
     exact hc
 
-/-- **Proposition 2.3 (`\label{Prop.5}`, spectral characterization of cyclic frame sequences)**:
+/-- **Proposition 2.3 (`main.tex:458–470`, spectral characterization of cyclic frame sequences)**:
 let `T : H →L[ℂ] H` be a bounded operator and `φ : H` be such that `∑_{k=0}^∞ c_k T^k φ`
 converges for every `c ∈ ℓ²(ℕ, ℂ)`, so the orbit `{T^k φ}_{k=0}^∞` is a Bessel sequence with
 bounded synthesis operator `U : ℓ²(ℕ, ℂ) →L[ℂ] H`. Then `{T^k φ}_{k=0}^∞` is a frame sequence for
@@ -766,9 +769,9 @@ theorem isFrameSequence_iterate_iff_spectrum_subset_Ioc (T : H →L[ℂ] H) (φ 
       ∃ x : H, Tendsto (fun N ↦ ∑ k ∈ Finset.range N, c k • (T ^ k) φ) atTop (𝓝 x)) :
     let hv := (isBesselFamily_nat_iff_tendsto_sum_range.mpr hconv).choose_spec
     let U := hv.synthesisCLM
-    (IsFrameSequence (fun k : ℕ ↦ (T ^ k) φ) ↔
+    (InnerProductSpace.IsFrameSequence ℂ (fun k : ℕ ↦ (T ^ k) φ) ↔
         spectrum ℂ (gramRestrictedCLM U) ⊆ Complex.ofReal '' Set.Ioc (0 : ℝ) (‖U‖ ^ 2)) ∧
-      (IsFrameSequence (fun k : ℕ ↦ (T ^ k) φ) →
+      (InnerProductSpace.IsFrameSequence ℂ (fun k : ℕ ↦ (T ^ k) φ) →
         spectrum ℂ (U.adjoint.comp U) ⊆ Complex.ofReal '' Set.Icc (0 : ℝ) (‖U‖ ^ 2)) := by
   intro hv U
   refine ⟨?_, fun _ ↦ ?_⟩

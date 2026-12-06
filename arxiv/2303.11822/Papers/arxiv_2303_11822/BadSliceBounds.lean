@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matilde Lalin, Anwesh Ray, "On the
-   distribution of eigenvalues in families of Cayley graphs", arXiv:2303.11822,
+   distribution of eigenvalues in families of Cayley graphs", arXiv:2303.11822v2,
    https://arxiv.org/abs/2303.11822, DOI: https://doi.org/10.1007/s40879-024-00763-z. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -35,7 +35,7 @@ refinement `Ω_{n₁}'^+(I)` on `S'^+(n, k, m)`).
   bound `#S''(n, k, m) < (2 * k ^ 2 + 2) * n ^ k / n₁`.
 * `card_allSlicesBad_lt_sum_totient_lt_card_divisors`, `card_allSlicesBad_le_rpow`,
   `choose_sub_one_div_two_ge`, `card_allSlicesBad_div_card_allSlices_le_rpow`: Pillai/totient
-  and `O_k(n ^ (k + ε))` / `O_k(n ^ (-1 + ε))` bounds for `#S''(n, k)`.
+  and `O_{k, ε}(n ^ (k + ε))` / `O_{k, ε}(n ^ (-1 + ε))` bounds for `#S''(n, k)`.
 * `geomPoint_mem_omegaDistinctSet_and_interval_iff`: interval correspondence for `P(a, σ, m, n)`
   on `S'(n, k, m)`.
 * `geomPoint_mem_omegaPosDistinctSet_and_interval_iff`: positive-coordinate interval
@@ -44,10 +44,10 @@ refinement `Ω_{n₁}'^+(I)` on `S'^+(n, k, m)`).
 ## Source correspondence
 
 Corresponds to `main.tex` Section 4:
-* `Lemma \ref{lemma 3.2}` (`card_sliceBad_lt`, `badSliceConstPoly`).
-* `Lemma \ref{bounding S'' lemma}` (`card_allSlicesBad_lt_sum_totient_lt_card_divisors`,
-  `card_allSlicesBad_le_rpow`, `card_allSlicesBad_div_card_allSlices_le_rpow`).
-* `Lemma \ref{lem:interval}` (`geomPoint_mem_omegaDistinctSet_and_interval_iff`, generalized by
+* Lemma 4.1 (`main.tex:372-376`): `card_sliceBad_lt`, `badSliceConstPoly`.
+* Lemma 4.2 (`main.tex:389-395`): `card_allSlicesBad_lt_sum_totient_lt_card_divisors`,
+  `card_allSlicesBad_le_rpow`, `card_allSlicesBad_div_card_allSlices_le_rpow`.
+* Lemma 4.4 (`main.tex:415-421`): `geomPoint_mem_omegaDistinctSet_and_interval_iff` (generalized by
   dropping the redundant `m < n` restriction and allowing arbitrary `I : Set ℝ`).
 
 ## Formalization Notes
@@ -55,7 +55,7 @@ Corresponds to `main.tex` Section 4:
 None.
 -/
 
-@[expose] public section
+public section
 
 open Finset Function
 open scoped BigOperators Polynomial
@@ -67,7 +67,7 @@ namespace Papers.arxiv_2303_11822
 section BadSliceBounds
 
 /-- Polynomial `C(k) = 2 * k ^ 2 + 2` bounding bad-slice cardinalities. -/
-noncomputable def badSliceConstPoly : ℝ[X] :=
+@[expose, nolint defsWithUnderscore] noncomputable def badSliceConstPoly : ℝ[X] :=
   Polynomial.C 2 * Polynomial.X ^ 2 + Polynomial.C 2
 
 /-- `badSliceConstPoly.eval (k : ℝ)` is strictly positive for all `k : ℕ`. -/

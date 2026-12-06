@@ -17,7 +17,7 @@ import Mathlib.Analysis.Real.Pi.Bounds
 # BS-Layer Optimization and Lemma 2 (Section IV.B.1 & Appendix D)
 
 This module formalizes the BS-layer transmit power and blocklength optimization subproblem
-(Section IV.B.1, Eqs. (34)–(36), Lemma 2 `\label{cal_pb_bu}`) and Appendix D (Eqs. (59)–(63),
+(Section IV.B.1, Eqs. (34)–(36), Lemma 2) and Appendix D (Eqs. (59)–(63),
 Remark 2) of *Energy-Efficient URLLC Service Provision via a Near-Space Information Network*
 (`arXiv:2304.04163v1`), inside `namespace Papers.arxiv_2304_04163`:
 
@@ -78,6 +78,7 @@ namespace Papers.arxiv_2304_04163
 
 /-- Candidate optimal BS transmit power
 $P_b(b_u) = \min\{P_B, \mathrm{SNR}_{\mathrm{up}}/\Delta B\}$ for a given BS blocklength $b_u$. -/
+@[nolint defsWithUnderscore]
 noncomputable def optimalBsPower (PB snrUpVal ΔB : ℝ) : ℝ :=
   min PB (snrUpVal / ΔB)
 
@@ -123,6 +124,7 @@ theorem isFeasiblePower_optimalBsPower {PB snrUpVal ΔB : ℝ}
 $\frac{R_u + R_k(1 - \epsilon_k)}{P_b / P_B + \bar{p}_u}$ when
 $\mathrm{SNR}_u = P_b \Delta B \ge \mathrm{SNR}_{\mathrm{up}}$ (so $\Omega(\mathrm{SNR}_u) = 0$ and
 $\epsilon_u = 0$). -/
+@[nolint defsWithUnderscore]
 noncomputable def case1RobotEE (Ru Rk εkNorm PB pBarU Pb : ℝ) : ℝ :=
   (Ru + Rk * (1 - εkNorm)) / (Pb / PB + pBarU)
 
@@ -192,6 +194,7 @@ theorem case1_sysEE_le_at_optimalBsPower {K : Type*} [Fintype K] [Nonempty K]
 /-- Fractional affine energy efficiency function
 $P_b \mapsto \frac{A_k + B P_b}{P_b / P_B + \bar{p}_u}$ arising in Case II on the transition
 interval $\mathrm{SNR}_{\mathrm{low}} \le P_b \Delta B \le \mathrm{SNR}_{\mathrm{up}}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def fractionalAffineEE (Ak B PB pBarU Pb : ℝ) : ℝ :=
   (Ak + B * Pb) / (Pb / PB + pBarU)
 
@@ -203,6 +206,7 @@ theorem fractionalAffineEE_def (Ak B PB pBarU Pb : ℝ) :
 /-- Constant numerator term
 $A_k = R_u\left(1 - \frac{1 + \chi_u \gamma_u}{2\varepsilon_u^{\mathrm{th}}}\right) +
 R_k(1 - \epsilon_k)$ of robot `k` in the Case II linear transition regime. -/
+@[nolint defsWithUnderscore]
 noncomputable def case2ConstTerm (Ru γ χ εuTh Rk εkNorm : ℝ) : ℝ :=
   Ru * (1 - (1 + χ * γ) / (2 * εuTh)) + Rk * (1 - εkNorm)
 
@@ -215,6 +219,7 @@ theorem case2ConstTerm_def (Ru γ χ εuTh Rk εkNorm : ℝ) :
 /-- Linear numerator slope coefficient
 $B = \frac{R_u \chi_u \Delta B}{2 \varepsilon_u^{\mathrm{th}}}$ with respect to $P_b$ in the
 Case II linear transition regime. -/
+@[nolint defsWithUnderscore]
 noncomputable def case2SlopeTerm (Ru χ ΔB εuTh : ℝ) : ℝ :=
   Ru * χ * ΔB / (2 * εuTh)
 
@@ -299,6 +304,7 @@ theorem fractionalAffineEE_le_iff_of_lt {Ak B PB pBarU Pb1 Pb2 : ℝ}
 /-- Unified BS-layer per-robot energy efficiency function across Case II
 ($P_b \le \mathrm{SNR}_{\mathrm{up}} / \Delta B$) and Case I
 ($P_b > \mathrm{SNR}_{\mathrm{up}} / \Delta B$). -/
+@[nolint defsWithUnderscore]
 noncomputable def bsLayerRobotEE (Ak B snrUpVal ΔB PB pBarU Pb : ℝ) : ℝ :=
   if Pb ≤ snrUpVal / ΔB then
     fractionalAffineEE Ak B PB pBarU Pb
@@ -454,6 +460,7 @@ theorem sysEnergyEfficiency_uavSnr_le_at_optimalBsPower {K : Type*} [Fintype K] 
 
 /-- Coupled BS-layer energy efficiency objective (Eq. (34a)) evaluated directly on
 `sysEnergyEfficiency`, `omegaDepApprox`, and `uavSnr` as a function of `(bu, Pb)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def bsLayerObj {K : Type*} [Fintype K] [Nonempty K]
     {N M : ℕ} (G σ0Sq : ℝ) (h : Fin N → ℂ) (Θ : Matrix (Fin N) (Fin N) ℂ)
     (H : Matrix (Fin N) (Fin M) ℂ) (v : Fin M → ℂ)
@@ -479,6 +486,7 @@ theorem bsLayerObj_def {K : Type*} [Fintype K] [Nonempty K]
 /-- Candidate optimal BS transmit power policy
 $P_b(b_u) = \min\{P_B, \mathrm{SNR}_{\mathrm{up}}(b_u) / \Delta B\}$ (Eq. (35)) as an explicit
 function of the BS blocklength `bu`. -/
+@[nolint defsWithUnderscore]
 noncomputable def bsLayerPowerPolicy (FB PB ΔB : ℝ) (bu : ℕ) : ℝ :=
   let Ru := codingRate FB bu
   let γ := shannonThreshold Ru
@@ -544,6 +552,7 @@ theorem omegaDepApprox_bsLayerPowerPolicy_le {N M : ℕ} (G σ0Sq : ℝ) (h : Fi
 /-- Finite feasible BS blocklength set (Eq. (36b)): all integer blocklengths
 $b_u \in [B_u^{\min}, B_u^{\max}] \cap \mathbb{Z}^+$ whose candidate power policy $P_b(b_u)$
 satisfies $\Omega(\mathrm{SNR}_u) \le \varepsilon_u^{\mathrm{th}}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def bsFeasibleBlocklengths {N M : ℕ} (BuMin BuMax : ℕ)
     (FB PB εuTh G σ0Sq : ℝ) (h : Fin N → ℂ) (Θ : Matrix (Fin N) (Fin N) ℂ)
     (H : Matrix (Fin N) (Fin M) ℂ) (v : Fin M → ℂ) : Finset ℕ :=
@@ -574,6 +583,7 @@ theorem mem_bsFeasibleBlocklengths_iff {N M : ℕ} {BuMin BuMax : ℕ}
 
 /-- Deterministic exhaustive-search maximizer over a finite set `S : Finset ℕ` for `f : ℕ → ℝ`
 (sorting `S` in ascending order and keeping the earliest maximizer; returns `0` when `S = ∅`). -/
+@[nolint defsWithUnderscore]
 noncomputable def bsLayerArgmax (f : ℕ → ℝ) (S : Finset ℕ) : ℕ :=
   match S.sort (· ≤ ·) with
   | [] => 0
@@ -657,6 +667,7 @@ theorem apply_bsLayerArgmax_eq_sup' (f : ℕ → ℝ) {S : Finset ℕ} (hS : S.N
 state `(bu, Pb)`, updates transmit power via `bsLayerPowerPolicy` at `bu` and deterministically
 maximizes the reduced Eq. (36) blocklength problem over `bsFeasibleBlocklengths` using
 `bsLayerArgmax`. -/
+@[nolint defsWithUnderscore]
 noncomputable def bsAlternatingStep {K : Type*} [Fintype K] [Nonempty K]
     {N M : ℕ} (BuMin BuMax : ℕ) (FB PB Pu PU εuTh G σ0Sq : ℝ)
     (h : Fin N → ℂ) (Θ : Matrix (Fin N) (Fin N) ℂ) (H : Matrix (Fin N) (Fin M) ℂ)
@@ -1193,7 +1204,7 @@ theorem exists_bsAlternating_benchmark_witness (bu0 : ℕ) (Pb0 : ℝ) :
     rw [bsLayerObj_def, homega100_nat, sysEnergyEfficiency_def, Finset.lt_inf'_iff]
     intro k _
     rw [robotEnergyEfficiency_def, hRu100_nat, show Rk k = 4 / 5 from hRu100,
-      normDep_def, normPower_def, normPower_def]
+      normDep_def, normDep_def, normPower_def, normPower_def]
     dsimp only [εk, εkTh]
     norm_num
   have hopt100 := hmax 100 120 hbu100 hPb120 (by rw [homega100_nat]; norm_num)

@@ -89,6 +89,7 @@ section ProximalContractions
 
 /-- Five-term linear combination of distances appearing in generalized $\theta$-$\phi$-proximal
 contractions. -/
+@[nolint defsWithUnderscore]
 def proximalLinearComb (a b c h dvv duv duv' dvu duv2 : ℝ) : ℝ :=
   a * dvv + b * duv + c * duv' + h * (dvu + duv2)
 
@@ -119,6 +120,7 @@ kind* if there exist $\theta \in \Theta$, $\varphi \in \Phi$, and $a, b, c, h \g
 $a + b + c + 2h \le 1$ and $c \neq 1$ such that whenever $u_1, u_2, v_1, v_2 \in A$ satisfy
 $u_1 \neq u_2$ and $d(u_1, T v_1) = d(u_2, T v_2) = \mathrm{setInfDist}(A, B)$, the linear
 combination $R$ is positive and $\theta(d(u_1, u_2)) \le \varphi(\theta(R))$. -/
+@[nolint defsWithUnderscore]
 def IsGenThetaPhiProximalContraction1 {X : Type*} [PseudoMetricSpace X] {A B : Set X}
     (T : A → B) : Prop :=
   ∃ θ φ : ℝ → ℝ, ∃ a b c h : ℝ,
@@ -173,6 +175,7 @@ kind* if there exist $\theta \in \Theta$, $\varphi \in \Phi$, and $a, b, c, h \g
 $a + b + c + 2h \le 1$ and $c \neq 1$ such that whenever $u_1, u_2, v_1, v_2 \in A$ satisfy
 $T u_1 \neq T u_2$ and $d(u_1, T v_1) = d(u_2, T v_2) = \mathrm{setInfDist}(A, B)$, the image
 linear combination $R$ is positive and $\theta(d(T u_1, T u_2)) \le \varphi(\theta(R))$. -/
+@[nolint defsWithUnderscore]
 def IsGenThetaPhiProximalContraction2 {X : Type*} [PseudoMetricSpace X] {A B : Set X}
     (T : A → B) : Prop :=
   ∃ θ φ : ℝ → ℝ, ∃ a b c h : ℝ,
@@ -305,6 +308,7 @@ section ProximalSequences
 
 /-- A sequence $(u_n)$ in $A$ is a *proximal iteration sequence* for $T : A \to B$ if
 $d(u_{n+1}, T u_n) = \mathrm{setInfDist}(A, B)$ for all $n \in \mathbb{N}$. -/
+@[nolint defsWithUnderscore]
 def IsProximalSeq {X : Type*} [PseudoMetricSpace X] {A B : Set X} (T : A → B)
     (u : ℕ → A) : Prop :=
   ∀ n, dist (u (n + 1) : X) (T (u n) : X) = Metric.setInfDist A B

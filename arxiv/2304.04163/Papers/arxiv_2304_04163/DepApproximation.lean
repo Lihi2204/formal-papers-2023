@@ -76,8 +76,8 @@ of *Energy-Efficient URLLC Service Provision via a Near-Space Information Networ
   $\frac{1}{2} - \frac{\chi_u}{2}(\mathrm{SNR}_u - \gamma_u)$ across the interval
   $[\gamma_u - 1/\chi_u, \gamma_u + 1/\chi_u]$, leaving a jump at $\mathrm{SNR}_{\mathrm{up}}$
   whenever $\chi_u^2 \neq 1$ (`verbatim_linear_branch_at_snrUp_eq_zero_iff`).
-* In Section IV.A (lines 898 & 912, `\label{eq_approximate_epsilon_aver}` and
-  `\label{eq_approx_epsilon}`), the integration-by-parts prefactor is written as $\chi_k$ instead of
+* In Section IV.A (Eqs. (31) and (33), lines 898 & 912), the integration-by-parts prefactor is
+  written as $\chi_k$ instead of
   $-\Omega'(x) = \chi_k / 2$ (yielding $2\gamma_k / \overline{\mathrm{SNR}}_k$ instead of
   $\gamma_k / \overline{\mathrm{SNR}}_k$ under linearization). With the unhalved prefactor
   $\chi_k$, the integral expression can exceed $1$ even when $0 < \mathrm{SNR}_{\mathrm{low}}$
@@ -98,6 +98,7 @@ open scoped Interval
 
 /-- Shannon threshold SNR $\gamma_* = 2^{R_*} - 1$ around which the finite-blocklength URLLC
 decoding error probability is linearized. -/
+@[nolint defsWithUnderscore]
 noncomputable def shannonThreshold (R : ℝ) : ℝ :=
   (2 : ℝ) ^ R - 1
 
@@ -130,6 +131,7 @@ theorem strictMono_shannonThreshold : StrictMono shannonThreshold := by
 /-- Magnitude parameter $\chi_* = \sqrt{\frac{b_*}{2\pi}}(2^{2R_*} - 1)^{-1/2}$ of the first-order
 Taylor approximation of the finite-blocklength URLLC decoding error probability at the Shannon
 threshold. -/
+@[nolint defsWithUnderscore]
 noncomputable def depSlopeParam (b R : ℝ) : ℝ :=
   Real.sqrt (b / (2 * Real.pi)) * ((2 : ℝ) ^ (2 * R) - 1) ^ (-(1 / 2 : ℝ))
 
@@ -243,6 +245,7 @@ theorem hasDerivAt_urllcDep_shannonThreshold {F b : ℝ} (hF : 0 < F) (hb : 0 < 
 
 /-- Lower SNR endpoint $\mathrm{SNR}_{\mathrm{low}} = \gamma_* - 1/\chi_*$ of the linear DEP
 approximation interval. -/
+@[nolint defsWithUnderscore]
 noncomputable def snrLow (γ χ : ℝ) : ℝ :=
   γ - 1 / χ
 
@@ -253,6 +256,7 @@ theorem snrLow_def (γ χ : ℝ) :
 
 /-- Upper SNR endpoint $\mathrm{SNR}_{\mathrm{up}} = \gamma_* + 1/\chi_*$ of the linear DEP
 approximation interval. -/
+@[nolint defsWithUnderscore]
 noncomputable def snrUp (γ χ : ℝ) : ℝ :=
   γ + 1 / χ
 
@@ -289,6 +293,7 @@ theorem snrUp_sub_snrLow (γ χ : ℝ) :
 interpolating linearly from $1$ at $\mathrm{SNR}_{\mathrm{low}} = \gamma - 1/\chi$ to $0$ at
 $\mathrm{SNR}_{\mathrm{up}} = \gamma + 1/\chi$ with midpoint value $1/2$ at $\gamma$ and slope
 $-\chi/2$. -/
+@[nolint defsWithUnderscore]
 noncomputable def omegaDepApprox (γ χ snr : ℝ) : ℝ :=
   if snr ≤ snrLow γ χ then 1
   else if snrUp γ χ ≤ snr then 0
@@ -453,6 +458,7 @@ theorem strictAntiOn_omegaDepApprox {γ χ : ℝ} (hχ : 0 < χ) :
 
 /-- Verbatim piecewise DEP formula with middle affine branch factor $\frac{1}{2\chi}$ instead of
 $\frac{\chi}{2}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def omegaDepVerbatim (γ χ snr : ℝ) : ℝ :=
   if snr ≤ snrLow γ χ then 1
   else if snrUp γ χ ≤ snr then 0
@@ -501,6 +507,7 @@ theorem verbatim_linear_branch_at_snrUp_counterexample (γ : ℝ) :
 /-- Exponential cumulative distribution function
 $F_{\mathrm{SNR}_k}(x) = (1 - e^{-x/\overline{\mathrm{SNR}}_k}) \mathbf{1}_{(0, \infty)}(x)$
 of the instantaneous UtG SNR under Rayleigh small-scale fading. -/
+@[nolint defsWithUnderscore]
 noncomputable def expSnrCdf (snrBar x : ℝ) : ℝ :=
   if 0 < x then 1 - Real.exp (-x / snrBar) else 0
 
@@ -783,6 +790,7 @@ theorem exists_verbatim_ibp_expSnrCdf_gt_one :
 $\gamma_k / \overline{\mathrm{SNR}}_k$ obtained from the exact IBP prefactor $\chi_k / 2$
 multiplying $\int_{\gamma_k - 1/\chi_k}^{\gamma_k + 1/\chi_k} (x / \overline{\mathrm{SNR}}_k)\,
 \mathrm{d}x$. -/
+@[nolint defsWithUnderscore]
 noncomputable def exactHighSnrExpectedDep (γ snrBar : ℝ) : ℝ :=
   γ / snrBar
 
@@ -794,6 +802,7 @@ theorem exactHighSnrExpectedDep_def (γ snrBar : ℝ) :
 /-- High-SNR linearized expected decoding error probability approximation
 $\bar{\varepsilon}_k \approx 2\gamma_k / \overline{\mathrm{SNR}}_k$ printed in Eq. (33)
 (line 912) and used throughout Section IV.B.2. -/
+@[nolint defsWithUnderscore]
 noncomputable def highSnrExpectedDep (γ snrBar : ℝ) : ℝ :=
   2 * γ / snrBar
 

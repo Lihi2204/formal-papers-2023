@@ -155,7 +155,7 @@ theorem paramD2_comp_clm {σ : EuclideanSpace ℝ (Fin 2) → Spacetime}
 private theorem fderiv_comp_cle (σ : EuclideanSpace ℝ (Fin 2) → Spacetime)
     (L : Spacetime ≃L[ℝ] Spacetime) (p : EuclideanSpace ℝ (Fin 2)) :
     fderiv ℝ (fun x ↦ L (σ x)) p = L.toContinuousLinearMap.comp (fderiv ℝ σ p) := by
-  by_cases hσ : DifferentiableAt ℝ σ p
+  rcases Classical.em (DifferentiableAt ℝ σ p) with hσ | hσ
   · rw [show (fun x ↦ L (σ x)) = L.toContinuousLinearMap ∘ σ from rfl,
       fderiv_comp p L.toContinuousLinearMap.differentiableAt hσ]
     exact congrArg (fun f ↦ ContinuousLinearMap.comp f (fderiv ℝ σ p))

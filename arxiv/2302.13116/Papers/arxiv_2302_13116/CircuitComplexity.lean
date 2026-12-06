@@ -33,16 +33,17 @@ $\mathsf{AC}^0$-Complexity Of Visibly Pushdown Languages"* (Göller & Grosshans,
   `encodeWord`, `encodeLang`) and membership in $\mathsf{AC}^0$, $\mathsf{ACC}^0$,
   $\mathsf{TC}^0$, and $\mathsf{NC}^1$.
 * Constant-depth reductions $\le_{\mathrm{cd}}$ (`CDReducesBool`, `CDReduces`) via polynomial-size,
-  constant-depth unbounded fan-in circuits with polynomial-arity oracle gates (Chandra–Stockmeyer–
-  Vishkin 1984), including reflexivity, transitivity, downward closure of `ConstDepth` classes,
-  Boolean closure, local-block $\mathsf{AC}^0$ reductions, uniform-length homomorphic reductions,
-  and encoding independence.
+  constant-depth unbounded fan-in circuits with polynomial-arity oracle gates and no
+  oracle-to-oracle paths (`NoOracleToOraclePath`), including reflexivity, transitivity, downward
+  closure of `ConstDepth` classes, Boolean closure, local-block $\mathsf{AC}^0$ reductions,
+  uniform-length homomorphic reductions, and encoding independence.
 
 ## Main definitions
 
 * `AlphabetEncoding`, `boolEncoding`, `canonicalEncoding`, `encodeWord`, `encodeLang`
 * `InAC0`, `InACC0`, `InTC0`, `InNC1`, `UnboundedOracleOp`, `unboundedOracleSignature`,
-  `unboundedOracleInterp`, `CDReducesBool`, `CDReduces`, `CDEquiv`, `TC0Poly`, `InTC0Poly`
+  `unboundedOracleInterp`, `OracleFree`, `NoOracleToOraclePath`, `CDReducesBool`, `CDReduces`,
+  `CDEquiv`, `TC0Poly`, `InTC0Poly`
 * `unboundedDNF`, `validEncodingCircuit`
 
 ## Main results
@@ -124,6 +125,7 @@ theorem encodeWord_append {α : Type*} (E : AlphabetEncoding α) (u v : List α)
 @[simp]
 theorem encodeWord_length {α : Type*} (E : AlphabetEncoding α) (w : List α) :
     (encodeWord E w).length = w.length * E.width := by
+  have _ := E.width
   induction w with
   | nil => simp
   | cons a w ih => simp [ih, Nat.succ_mul, Nat.add_comm]
@@ -254,6 +256,16 @@ abbrev UnboundedOracleOp.arity : UnboundedOracleOp → ℕ
 @[simp] theorem UnboundedOracleOp.queryArity_query (q : ℕ) :
     (UnboundedOracleOp.query q).queryArity = q := rfl
 
+/-- Oracle query weight: `0` for Boolean gates and `1` for oracle query gates. -/
+@[expose] def UnboundedOracleOp.queryWeight : UnboundedOracleOp → ℕ
+  | .base _ => 0
+  | .query _ => 1
+
+@[simp] theorem UnboundedOracleOp.queryWeight_base (op : Unbounded.Op) :
+    (UnboundedOracleOp.base op).queryWeight = 0 := rfl
+@[simp] theorem UnboundedOracleOp.queryWeight_query (q : ℕ) :
+    (UnboundedOracleOp.query q).queryWeight = 1 := rfl
+
 /-- Signature of unbounded fan-in circuits with oracle gates. -/
 abbrev unboundedOracleSignature : Signature :=
   ⟨UnboundedOracleOp, UnboundedOracleOp.arity⟩
@@ -356,14 +368,309 @@ theorem oracleArityAtMost_pi {n m : ℕ} {cs : Fin m → Circuit unboundedOracle
   rw [Circuit.cost_program_pi]
   exact Finset.sum_eq_zero fun j _ => h j
 
-/-- Constant-depth reduction $A \le_{\mathrm{cd}} B$ on binary languages (Chandra–Stockmeyer–
-Vishkin 1984): `A` is decided by a polynomial-size, constant-depth unbounded fan-in circuit family
-with `B`-oracle gates of polynomially bounded arity. -/
+/-- A circuit over `unboundedOracleSignature` is oracle-free if every gate has query weight `0`
+on all paths from inputs. -/
+@[expose] def OracleFree {n m : ℕ} (C : Circuit unboundedOracleSignature n m) : Prop :=
+  ∀ k : Fin C.size, C.program.depthsWith UnboundedOracleOp.queryWeight k = 0
+
+/-- Truth-table oracle restriction: every gate in circuit `C` has at most one oracle query gate on
+any directed path from an input wire to that gate, so there is no directed path from the output of
+an oracle gate to an input of another oracle gate. -/
+@[expose] def NoOracleToOraclePath {n m : ℕ}
+    (C : Circuit unboundedOracleSignature n m) : Prop :=
+  ∀ k : Fin C.size, C.program.depthsWith UnboundedOracleOp.queryWeight k ≤ 1
+
+theorem OracleFree.noOracleToOraclePath {n m : ℕ} {C : Circuit unboundedOracleSignature n m}
+    (h : OracleFree C) : NoOracleToOraclePath C :=
+  fun k => (h k).le.trans (Nat.zero_le 1)
+
+theorem OracleFree.wireDepthsWith_eq {n m : ℕ} {C : Circuit unboundedOracleSignature n m}
+    (h : OracleFree C) (w : Wire n C.size) :
+    C.program.wireDepthsWith UnboundedOracleOp.queryWeight w = 0 := by
+  cases w with | input _ => rfl | gate k => exact h k
+
+theorem OracleFree.depthWith_eq {n m : ℕ} {C : Circuit unboundedOracleSignature n m}
+    (h : OracleFree C) : C.depthWith UnboundedOracleOp.queryWeight = 0 :=
+  Nat.eq_zero_of_le_zero <| (Circuit.depthWith_le_iff _ _).2 fun j =>
+    (h.wireDepthsWith_eq (C.outputs j)).le
+
+theorem NoOracleToOraclePath.wireDepthsWith_le {n m : ℕ}
+    {C : Circuit unboundedOracleSignature n m} (hC : NoOracleToOraclePath C)
+    (w : Wire n C.size) :
+    C.program.wireDepthsWith UnboundedOracleOp.queryWeight w ≤ 1 := by
+  cases w with | input _ => exact Nat.zero_le 1 | gate k => exact hC k
+
+theorem NoOracleToOraclePath.depthWith_le {n m : ℕ}
+    {C : Circuit unboundedOracleSignature n m} (hC : NoOracleToOraclePath C) :
+    C.depthWith UnboundedOracleOp.queryWeight ≤ 1 :=
+  (Circuit.depthWith_le_iff _ _).2 fun j => hC.wireDepthsWith_le (C.outputs j)
+
+private theorem program_depthsWith_zero {σ : Signature} {n g : ℕ}
+    (p : Program σ n g) (k : Fin g) : p.depthsWith (fun _ => 0) k = 0 := by
+  simpa using p.depthsWith_le_mul_depths (cost := fun _ => 0) (fun _ => le_rfl) k
+
+theorem oracleFree_mapOp {n m : ℕ} (C : Circuit Unbounded.signature n m) :
+    OracleFree (C.mapOp toUnboundedOracle) := fun k => by
+  change (C.program.mapOp toUnboundedOracle).depthsWith UnboundedOracleOp.queryWeight k = 0
+  rw [Program.depthsWith_mapOp]
+  exact program_depthsWith_zero C.program k
+
+theorem noOracleToOraclePath_mapOp {n m : ℕ} (C : Circuit Unbounded.signature n m) :
+    NoOracleToOraclePath (C.mapOp toUnboundedOracle) :=
+  (oracleFree_mapOp C).noOracleToOraclePath
+
+theorem oracleFree_wiring {n m : ℕ} (select : Fin m → Fin n) :
+    OracleFree (Circuit.wiring unboundedOracleSignature select) := fun k => k.elim0
+
+theorem noOracleToOraclePath_wiring {n m : ℕ} (select : Fin m → Fin n) :
+    NoOracleToOraclePath (Circuit.wiring unboundedOracleSignature select) :=
+  (oracleFree_wiring select).noOracleToOraclePath
+
+private theorem depthsWith_oneGate {σ : Signature} (cost : σ.Op → ℕ) {n : ℕ}
+    (op : σ.Op) (args : Fin (σ.Arity op) → Fin n)
+    (k : Fin (Circuit.oneGate (σ := σ) op args).size) :
+    (Circuit.oneGate (σ := σ) op args).program.depthsWith cost k = cost op := by
+  have hk_lt : k.val < 1 := lt_of_lt_of_eq k.isLt (Circuit.size_oneGate op args)
+  rw [show k = Fin.cast (Circuit.size_oneGate op args).symm (Fin.last 0) from
+    Fin.ext (by simp; omega)]
+  change (Program.empty.gate ⟨op, fun i => Wire.input (args i)⟩).depthsWith cost (Fin.last 0) = _
+  rw [Program.depthsWith_gate_last]
+  exact Line.depthWith_eq_cost _ _ fun _ => rfl
+
+theorem oracleFree_oneGate_base {n : ℕ} (op : Unbounded.Op) (args : Fin op.arity → Fin n) :
+    OracleFree (Circuit.oneGate (σ := unboundedOracleSignature) (.base op) args) := fun k => by
+  rw [depthsWith_oneGate]; rfl
+
+theorem noOracleToOraclePath_oneGate_query {n : ℕ} (q : ℕ) (args : Fin q → Fin n) :
+    NoOracleToOraclePath (Circuit.oneGate (σ := unboundedOracleSignature) (.query q) args) :=
+  fun k => by rw [depthsWith_oneGate]; exact le_rfl
+
+private theorem program_depthsWith_append_le {σ : Signature} (cost : σ.Op → ℕ)
+    {n k g₁ g₂ D₁ D₀ D₂ : ℕ}
+    (p : Program σ n g₁) (feed : Fin k → Wire n g₁) (q : Program σ k g₂)
+    (hp : ∀ j : Fin g₁, p.depthsWith cost j ≤ D₁)
+    (hfeed : ∀ i : Fin k, p.wireDepthsWith cost (feed i) ≤ D₀)
+    (hq : ∀ j : Fin g₂, q.depthsWith cost j ≤ D₂)
+    (m : Fin (g₁ + g₂)) :
+    (p.append feed q).depthsWith cost m ≤ max D₁ (D₂ + D₀) := by
+  rcases lt_or_ge m.val g₁ with hlt | hge
+  · let j : Fin g₁ := ⟨m.val, hlt⟩
+    change (p.append feed q).wireDepthsWith cost (.gate m) ≤ max D₁ (D₂ + D₀)
+    rw [show m = j.castAdd g₂ from Fin.ext rfl]
+    change (p.append feed q).wireDepthsWith cost ((Wire.gate j).castAdd g₂) ≤ max D₁ (D₂ + D₀)
+    rw [p.wireDepthsWith_append_castAdd feed cost q (.gate j)]
+    exact (hp j).trans (le_max_left _ _)
+  · let j : Fin g₂ := ⟨m.val - g₁, by omega⟩
+    change (p.append feed q).wireDepthsWith cost (.gate m) ≤ max D₁ (D₂ + D₀)
+    rw [show m = Fin.natAdd g₁ j from Fin.ext (by simp [j, Nat.add_sub_cancel' hge])]
+    exact ((p.wireDepthsWith_append_appendedWire_le feed cost hfeed q (.gate j)).trans
+      (Nat.add_le_add_right (hq j) D₀)).trans (le_max_right _ _)
+
+theorem oracleFree_append {n m p : ℕ} {C : Circuit unboundedOracleSignature n m}
+    {D : Circuit unboundedOracleSignature n p} (hC : OracleFree C) (hD : OracleFree D) :
+    OracleFree (C.append D) := fun k => Nat.eq_zero_of_le_zero <| by
+  change (C.program.append Wire.input D.program).depthsWith UnboundedOracleOp.queryWeight k ≤ 0
+  simpa using program_depthsWith_append_le UnboundedOracleOp.queryWeight
+    C.program Wire.input D.program
+    (fun j => (hC j).le) (fun _ => le_rfl) (fun j => (hD j).le) k
+
+theorem noOracleToOraclePath_append {n m p : ℕ} {C : Circuit unboundedOracleSignature n m}
+    {D : Circuit unboundedOracleSignature n p}
+    (hC : NoOracleToOraclePath C) (hD : NoOracleToOraclePath D) :
+    NoOracleToOraclePath (C.append D) := fun k => by
+  change (C.program.append Wire.input D.program).depthsWith UnboundedOracleOp.queryWeight k ≤ 1
+  simpa using program_depthsWith_append_le UnboundedOracleOp.queryWeight
+    C.program Wire.input D.program (fun j => hC j) (fun _ => Nat.zero_le 0) (fun j => hD j) k
+
+theorem oracleFree_comp {n k m : ℕ} {D : Circuit unboundedOracleSignature k m}
+    {C : Circuit unboundedOracleSignature n k} (hD : OracleFree D) (hC : OracleFree C) :
+    OracleFree (D.comp C) := fun j => Nat.eq_zero_of_le_zero <| by
+  simpa using program_depthsWith_append_le UnboundedOracleOp.queryWeight
+    C.program C.outputs D.program
+    (fun i => (hC i).le) (fun i => (hC.wireDepthsWith_eq (C.outputs i)).le)
+    (fun i => (hD i).le) j
+
+theorem noOracleToOraclePath_comp_right {n k m : ℕ} {D : Circuit unboundedOracleSignature k m}
+    {C : Circuit unboundedOracleSignature n k} (hD : OracleFree D)
+    (hC : NoOracleToOraclePath C) : NoOracleToOraclePath (D.comp C) := fun j => by
+  simpa using program_depthsWith_append_le UnboundedOracleOp.queryWeight
+    C.program C.outputs D.program (fun i => hC i)
+    (fun i => hC.wireDepthsWith_le (C.outputs i)) (fun i => (hD i).le) j
+
+theorem noOracleToOraclePath_comp_left {n k m : ℕ} {D : Circuit unboundedOracleSignature k m}
+    {C : Circuit unboundedOracleSignature n k} (hD : NoOracleToOraclePath D)
+    (hC : OracleFree C) : NoOracleToOraclePath (D.comp C) := fun j => by
+  simpa using program_depthsWith_append_le UnboundedOracleOp.queryWeight
+    C.program C.outputs D.program
+    (fun i => (hC i).le.trans (Nat.zero_le 1))
+    (fun i => (hC.wireDepthsWith_eq (C.outputs i)).le) (fun i => hD i) j
+
+theorem oracleFree_pi {n m : ℕ} {cs : Fin m → Circuit unboundedOracleSignature n 1}
+    (h : ∀ j, OracleFree (cs j)) : OracleFree (Circuit.pi cs) := by
+  induction m with
+  | zero => exact oracleFree_wiring Fin.elim0
+  | succ m ih => exact oracleFree_append (ih fun j => h j.castSucc) (h (Fin.last m))
+
+theorem noOracleToOraclePath_pi {n m : ℕ} {cs : Fin m → Circuit unboundedOracleSignature n 1}
+    (h : ∀ j, NoOracleToOraclePath (cs j)) : NoOracleToOraclePath (Circuit.pi cs) := by
+  induction m with
+  | zero => exact noOracleToOraclePath_wiring Fin.elim0
+  | succ m ih => exact noOracleToOraclePath_append (ih fun j => h j.castSucc) (h (Fin.last m))
+
+theorem noOracleToOraclePath_notCircuit {n : ℕ} (C : Circuit unboundedOracleSignature n 1)
+    (hC : NoOracleToOraclePath C) :
+    NoOracleToOraclePath (Unbounded.notCircuit toUnboundedOracle C) :=
+  noOracleToOraclePath_comp_right (oracleFree_mapOp _) hC
+
+theorem noOracleToOraclePath_binCircuit {n : ℕ} (op : Unbounded.Op) (hop : op.arity = 2)
+    {C₁ C₂ : Circuit unboundedOracleSignature n 1}
+    (h₁ : NoOracleToOraclePath C₁) (h₂ : NoOracleToOraclePath C₂) :
+    NoOracleToOraclePath (Unbounded.binCircuit toUnboundedOracle op hop C₁ C₂) :=
+  noOracleToOraclePath_comp_right (oracleFree_mapOp _) (noOracleToOraclePath_append h₁ h₂)
+
+theorem oracleFree_toCircuit {n : ℕ} (F : Formula unboundedOracleSignature n)
+    (hF : F.depthWith UnboundedOracleOp.queryWeight = 0) : OracleFree F.toCircuit := by
+  induction F with
+  | input i => exact oracleFree_wiring fun _ => i
+  | gate op args ih =>
+    rw [Formula.depthWith_gate] at hF
+    have hargs : ∀ a, (args a).depthWith UnboundedOracleOp.queryWeight = 0 := fun a => by
+      have ha : (args a).depthWith UnboundedOracleOp.queryWeight ≤ Finset.univ.sup fun b =>
+          (args b).depthWith UnboundedOracleOp.queryWeight :=
+        Finset.le_sup (f := fun b => (args b).depthWith UnboundedOracleOp.queryWeight)
+          (Finset.mem_univ a)
+      omega
+    cases op with
+    | base op' =>
+      exact oracleFree_comp (oracleFree_oneGate_base op' id) (oracleFree_pi fun a => ih a (hargs a))
+    | query q => simp at hF
+
+theorem noOracleToOraclePath_toCircuit {n : ℕ} (F : Formula unboundedOracleSignature n)
+    (hF : F.depthWith UnboundedOracleOp.queryWeight ≤ 1) : NoOracleToOraclePath F.toCircuit := by
+  induction F with
+  | input i => exact noOracleToOraclePath_wiring fun _ => i
+  | gate op args ih =>
+    rw [Formula.depthWith_gate] at hF
+    cases op with
+    | base op' =>
+      have hargs : ∀ a, (args a).depthWith UnboundedOracleOp.queryWeight ≤ 1 := fun a => by
+        have ha : (args a).depthWith UnboundedOracleOp.queryWeight ≤ Finset.univ.sup fun b =>
+            (args b).depthWith UnboundedOracleOp.queryWeight :=
+          Finset.le_sup (f := fun b => (args b).depthWith UnboundedOracleOp.queryWeight)
+            (Finset.mem_univ a)
+        omega
+      exact noOracleToOraclePath_comp_right (oracleFree_oneGate_base op' id)
+        (noOracleToOraclePath_pi fun a => ih a (hargs a))
+    | query q =>
+      change (Finset.univ.sup fun b => (args b).depthWith UnboundedOracleOp.queryWeight) +
+          (UnboundedOracleOp.query q).queryWeight ≤ 0 + 1 at hF
+      simp only [UnboundedOracleOp.queryWeight_query] at hF
+      have hargs : ∀ a, (args a).depthWith UnboundedOracleOp.queryWeight = 0 := fun a =>
+        Nat.eq_zero_of_le_zero <|
+          (Finset.le_sup (f := fun b => (args b).depthWith UnboundedOracleOp.queryWeight)
+            (Finset.mem_univ a)).trans (Nat.add_le_add_iff_right.mp hF)
+      exact noOracleToOraclePath_comp_left (noOracleToOraclePath_oneGate_query q id)
+        (oracleFree_pi fun a => oracleFree_toCircuit (args a) (hargs a))
+
+private theorem program_simulate_queryWeight_le_one {n g : ℕ}
+    (p : Program unboundedOracleSignature n g)
+    (hp : ∀ k : Fin g, p.depthsWith UnboundedOracleOp.queryWeight k ≤ 1)
+    (impl : ∀ op : unboundedOracleSignature.Op, Circuit unboundedOracleSignature op.arity 1)
+    (hBase : ∀ op, OracleFree (impl (.base op)))
+    (hQuery : ∀ q, NoOracleToOraclePath (impl (.query q))) :
+    (∀ k, (p.simulateProgram impl).depthsWith UnboundedOracleOp.queryWeight k ≤ 1) ∧
+    (∀ w : Wire n g,
+      (p.simulateProgram impl).wireDepthsWith UnboundedOracleOp.queryWeight
+        (p.simulateRenaming impl w) ≤ p.wireDepthsWith UnboundedOracleOp.queryWeight w) := by
+  induction p with
+  | empty =>
+    refine ⟨fun k => k.elim0, fun w => ?_⟩
+    cases w with | input _ => exact le_rfl | gate j => exact j.elim0
+  | gate q line ih =>
+    rcases line with ⟨op, wires⟩
+    have hq : ∀ k : Fin _, q.depthsWith UnboundedOracleOp.queryWeight k ≤ 1 := fun k => by
+      simpa using hp k.castSucc
+    obtain ⟨ihd, ihw⟩ := ih hq
+    have hlast := hp (Fin.last _)
+    dsimp only [Program.simulateProgram, Program.simulateRenaming, Program.simulate,
+      Program.cost_gate] at ihd ihw ⊢
+    set r := (q.simulate impl).1; set ρ := (q.simulate impl).2
+    set c := impl op; set feed := ρ.apply ∘ wires
+    have hcast : ∀ w' : Wire n _,
+        ({ gates := fun j => Wire.castAdd c.size (ρ.gates j) } : Wire.Renaming _ _ _).apply w' =
+          (ρ.apply w').castAdd c.size := fun w' => by cases w' <;> rfl
+    have hwire_q : ∀ w, q.wireDepthsWith UnboundedOracleOp.queryWeight w ≤ 1 := fun w => by
+      cases w with | input _ => exact Nat.zero_le 1 | gate k => exact hq k
+    cases op with
+    | base op' =>
+      have hc0 : OracleFree c := hBase op'
+      have hfeed1 : ∀ a, r.wireDepthsWith UnboundedOracleOp.queryWeight (feed a) ≤ 1 := fun a =>
+        (ihw (wires a)).trans (hwire_q (wires a))
+      refine ⟨fun k => by
+        simpa using program_depthsWith_append_le UnboundedOracleOp.queryWeight r feed c.program
+          ihd hfeed1 (fun j => (hc0 j).le) k, fun w => ?_⟩
+      refine Wire.lastCases ?_ (fun w' => ?_) w
+      · simp only [Wire.Renaming.apply_gate, Wire.Renaming.skipLast_gates_last]
+        rw [Program.wireDepthsWith_gateWire, Program.depthsWith_gate_last]
+        have happ := r.wireDepthsWith_append_appendedWire_le feed UnboundedOracleOp.queryWeight
+          (fun a => (ihw (wires a)).trans <| (Nat.le_add_right _ _).trans
+            (Line.wireDepth_add_le_depthWith UnboundedOracleOp.queryWeight
+              ({ op := .base op', wires := wires } : Line unboundedOracleSignature n _)
+              (q.wireDepthsWith UnboundedOracleOp.queryWeight) a))
+          c.program (c.outputs 0)
+        rwa [hc0.wireDepthsWith_eq (c.outputs 0), zero_add] at happ
+      · rw [Wire.Renaming.skipLast_castSucc, hcast,
+          r.wireDepthsWith_append_castAdd feed _ c.program (ρ.apply w'),
+          Program.wireDepthsWith_gate_castSucc]
+        exact ihw w'
+    | query qn =>
+      have hq1 : NoOracleToOraclePath c := hQuery qn
+      have harg0 : ∀ a, q.wireDepthsWith UnboundedOracleOp.queryWeight (wires a) = 0 := fun a => by
+        have ha := Line.wireDepth_add_le_depthWith UnboundedOracleOp.queryWeight
+          ({ op := .query qn, wires := wires } : Line unboundedOracleSignature n _)
+          (q.wireDepthsWith UnboundedOracleOp.queryWeight) a
+        rw [← Program.depthsWith_gate_last UnboundedOracleOp.queryWeight q
+          ({ op := .query qn, wires := wires } : Line unboundedOracleSignature n _)] at ha
+        simp only [UnboundedOracleOp.queryWeight_query] at ha
+        omega
+      have hfeed0 : ∀ a, r.wireDepthsWith UnboundedOracleOp.queryWeight (feed a) ≤ 0 := fun a =>
+        (ihw (wires a)).trans (harg0 a).le
+      refine ⟨fun k => by
+        simpa using program_depthsWith_append_le UnboundedOracleOp.queryWeight r feed c.program
+          ihd hfeed0 (fun j => hq1 j) k, fun w => ?_⟩
+      refine Wire.lastCases ?_ (fun w' => ?_) w
+      · simp only [Wire.Renaming.apply_gate, Wire.Renaming.skipLast_gates_last]
+        rw [Program.wireDepthsWith_gateWire, Program.depthsWith_gate_last]
+        have happ := r.wireDepthsWith_append_appendedWire_le feed
+          UnboundedOracleOp.queryWeight hfeed0 c.program (c.outputs 0)
+        have hout := hq1.wireDepthsWith_le (c.outputs 0)
+        have hcost := (⟨UnboundedOracleOp.query qn, wires⟩ :
+          Line unboundedOracleSignature n _).cost_le_depthWith UnboundedOracleOp.queryWeight
+            (q.wireDepthsWith UnboundedOracleOp.queryWeight)
+        simp only [UnboundedOracleOp.queryWeight_query] at hcost
+        omega
+      · rw [Wire.Renaming.skipLast_castSucc, hcast,
+          r.wireDepthsWith_append_castAdd feed _ c.program (ρ.apply w'),
+          Program.wireDepthsWith_gate_castSucc]
+        exact ihw w'
+
+theorem noOracleToOraclePath_simulate {n m : ℕ}
+    {C : Circuit unboundedOracleSignature n m} (hC : NoOracleToOraclePath C)
+    (impl : ∀ op : unboundedOracleSignature.Op, Circuit unboundedOracleSignature op.arity 1)
+    (hBase : ∀ op, OracleFree (impl (.base op)))
+    (hQuery : ∀ q, NoOracleToOraclePath (impl (.query q))) :
+    NoOracleToOraclePath (C.simulate impl) :=
+  (program_simulate_queryWeight_le_one C.program hC impl hBase hQuery).1
+
+/-- Truth-table constant-depth reduction $A \le_{\mathrm{cd}} B$ on binary languages: `A` is
+decided by a polynomial-size, constant-depth unbounded fan-in circuit family with `B`-oracle gates
+of polynomially bounded arity and no directed path from the output of an oracle gate to an input
+of another oracle gate. -/
 @[expose] def CDReducesBool (A B : Language Bool) : Prop :=
   ∃ (d : ℕ) (s r : ℕ → ℕ), PolynomiallyBounded s ∧ PolynomiallyBounded r ∧
     ∀ n, ∃ C : Circuit unboundedOracleSignature n 1,
       C.Computes (unboundedOracleInterp B) (single (A.slice n)) ∧
-      C.depth ≤ d ∧ C.size ≤ s n ∧ OracleArityAtMost C (r n)
+      C.depth ≤ d ∧ C.size ≤ s n ∧ OracleArityAtMost C (r n) ∧ NoOracleToOraclePath C
 
 /-- Constant-depth equivalence on binary languages. -/
 @[expose] def CDEquivBool (A B : Language Bool) : Prop :=
@@ -396,7 +703,8 @@ theorem cdReduces_iff {α β : Type*} (E₁ : AlphabetEncoding α) (E₂ : Alpha
 theorem CDReducesBool.refl (A : Language Bool) : CDReducesBool A A := by
   refine ⟨1, fun _ => 1, fun n => n, by fun_prop, by fun_prop, fun n => ?_⟩
   refine ⟨Circuit.oneGate (σ := unboundedOracleSignature) (.query n) id, ?_,
-    (Circuit.depth_oneGate _ _).le, le_rfl, oracleArityAtMost_oneGate_query n id le_rfl⟩
+    (Circuit.depth_oneGate _ _).le, le_rfl, oracleArityAtMost_oneGate_query n id le_rfl,
+    noOracleToOraclePath_oneGate_query n id⟩
   intro x; funext j; rfl
 
 /-- Every language in $\mathsf{AC}^0$ constant-depth reduces to any oracle language `B`. -/
@@ -406,7 +714,7 @@ theorem CDReducesBool.of_mem_AC0 {A B : Language Bool} (hA : A ∈ AC0) :
   refine ⟨d, s, fun _ => 0, hs, by fun_prop, fun n => ?_⟩
   obtain ⟨C, hCc, hCd, hCs⟩ := hC n
   exact ⟨C.mapOp toUnboundedOracle, hCc.mapOp, by simpa using hCd, by simpa using hCs,
-    oracleArityAtMost_mapOp C 0⟩
+    oracleArityAtMost_mapOp C 0, noOracleToOraclePath_mapOp C⟩
 
 /-- Inlining lemma: if $A \le_{\mathrm{cd}} B$ and $B \in \mathrm{ConstDepth}(I)$ for any basis
 `I` extending `Unbounded`, then $A \in \mathrm{ConstDepth}(I)$. -/
@@ -419,7 +727,7 @@ theorem CDReducesBool.mem_constDepth {σ : Signature} {I : Interpretation σ Boo
   obtain ⟨c₂, e₂, hce₂⟩ := polynomiallyBounded_iff_le.1 hs₂
   refine ConstDepth.mem_iff.2 ⟨d₁ * max 1 d₂, fun n => s₁ n * max 1 (c₂ * (r₁ n + 1) ^ e₂),
     by fun_prop, fun n => ?_⟩
-  obtain ⟨C, hCc, hCd, hCs, hCr⟩ := hC n
+  obtain ⟨C, hCc, hCd, hCs, hCr, _⟩ := hC n
   choose D hDc hDd hDs using hD
   let impl : ∀ op : unboundedOracleSignature.Op, Circuit σ op.arity 1
     | .base op => (Circuit.oneGate (σ := Unbounded.signature) op id).mapOp φ
@@ -483,8 +791,8 @@ theorem CDReducesBool.mem_TC0 {A B : Language Bool} (h : CDReducesBool A B) (hB 
 theorem TC0Poly_subset_TC0 : TC0Poly ⊆ TC0 :=
   fun _ h => h.mem_TC0 majority_mem_TC0
 
-/-- Transitivity of constant-depth reductions: $A \le_{\mathrm{cd}} B \le_{\mathrm{cd}} C \implies
-A \le_{\mathrm{cd}} C$. -/
+/-- Transitivity of truth-table constant-depth reductions:
+$A \le_{\mathrm{cd}} B \le_{\mathrm{cd}} C \implies A \le_{\mathrm{cd}} C$. -/
 theorem CDReducesBool.trans {A B C : Language Bool}
     (hAB : CDReducesBool A B) (hBC : CDReducesBool B C) : CDReducesBool A C := by
   obtain ⟨d₁, s₁, r₁, hs₁, hr₁, hC₁⟩ := hAB
@@ -495,8 +803,8 @@ theorem CDReducesBool.trans {A B C : Language Bool}
     fun n => s₁ n * max 1 (cs₂ * (r₁ n + 1) ^ es₂),
     fun n => cr₂ * (r₁ n + 1) ^ er₂,
     by fun_prop, by fun_prop, fun n => ?_⟩
-  obtain ⟨C₁, hC₁c, hC₁d, hC₁s, hC₁r⟩ := hC₁ n
-  choose D hDc hDd hDs hDr using hC₂
+  obtain ⟨C₁, hC₁c, hC₁d, hC₁s, hC₁r, hC₁n⟩ := hC₁ n
+  choose D hDc hDd hDs hDr hDn using hC₂
   let impl : ∀ op : unboundedOracleSignature.Op, Circuit unboundedOracleSignature op.arity 1
     | .base op => Circuit.oneGate (.base op) id
     | .query q => D q
@@ -507,7 +815,7 @@ theorem CDReducesBool.trans {A B C : Language Bool}
     | base op => rfl
     | query q => exact congrFun (hDc q x) j
   refine ⟨C₁.simulate impl, fun x => (congrFun (C₁.eval_simulate impl himpl) x).trans (hC₁c x),
-    ?_, ?_, ?_⟩
+    ?_, ?_, ?_, ?_⟩
   · have hdepth_op : ∀ op, (impl op).depth ≤ max 1 d₂ := by
       intro op
       cases op with
@@ -550,20 +858,23 @@ theorem CDReducesBool.trans {A B C : Language Bool}
         (hcr₂ q).trans
           (Nat.mul_le_mul_left cr₂ (Nat.pow_le_pow_left (Nat.add_le_add_right hk 1) er₂))
       exact oracleArityAtMost_mono (hDr q) hq
+  · exact noOracleToOraclePath_simulate hC₁n impl
+      (fun op => oracleFree_oneGate_base op id) hDn
 
 /-- Boolean closure of `CDReducesBool · B`: complement. -/
 theorem CDReducesBool.compl {A B : Language Bool} (h : CDReducesBool A B) :
     CDReducesBool Aᶜ B := by
   obtain ⟨d, s, r, hs, hr, hC⟩ := h
   refine ⟨d + 1, fun n => s n + 1, r, by fun_prop, hr, fun n => ?_⟩
-  obtain ⟨C, hCc, hCd, hCs, hCr⟩ := hC n
-  refine ⟨Unbounded.notCircuit toUnboundedOracle C, fun x => ?_, ?_, ?_, ?_⟩
+  obtain ⟨C, hCc, hCd, hCs, hCr, hCn⟩ := hC n
+  refine ⟨Unbounded.notCircuit toUnboundedOracle C, fun x => ?_, ?_, ?_, ?_, ?_⟩
   · funext j
     rw [Unbounded.eval_notCircuit, congrFun (hCc x) 0, single_apply, single_apply,
       Language.slice_compl]
   · exact (Unbounded.depth_notCircuit_le C).trans (Nat.add_le_add_right hCd 1)
   · rw [Unbounded.size_notCircuit]; exact Nat.add_le_add_right hCs 1
   · exact oracleArityAtMost_comp (oracleArityAtMost_mapOp _ _) hCr
+  · exact noOracleToOraclePath_notCircuit C hCn
 
 /-- Boolean closure of `CDReducesBool · B`: intersection. -/
 theorem CDReducesBool.inf {A₁ A₂ B : Language Bool}
@@ -572,9 +883,9 @@ theorem CDReducesBool.inf {A₁ A₂ B : Language Bool}
   obtain ⟨d₂, s₂, r₂, hs₂, hr₂, hC₂⟩ := h₂
   refine ⟨max d₁ d₂ + 1, fun n => s₁ n + s₂ n + 1, fun n => max (r₁ n) (r₂ n),
     by fun_prop, by fun_prop, fun n => ?_⟩
-  obtain ⟨C₁, hC₁c, hC₁d, hC₁s, hC₁r⟩ := hC₁ n
-  obtain ⟨C₂, hC₂c, hC₂d, hC₂s, hC₂r⟩ := hC₂ n
-  refine ⟨Unbounded.binCircuit toUnboundedOracle (.and 2) rfl C₁ C₂, fun x => ?_, ?_, ?_, ?_⟩
+  obtain ⟨C₁, hC₁c, hC₁d, hC₁s, hC₁r, hC₁n⟩ := hC₁ n
+  obtain ⟨C₂, hC₂c, hC₂d, hC₂s, hC₂r, hC₂n⟩ := hC₂ n
+  refine ⟨Unbounded.binCircuit toUnboundedOracle (.and 2) rfl C₁ C₂, fun x => ?_, ?_, ?_, ?_, ?_⟩
   · funext j
     rw [Unbounded.eval_binCircuit_and, congrFun (hC₁c x) 0, congrFun (hC₂c x) 0,
       single_apply, single_apply, single_apply, Language.slice_inf]
@@ -584,6 +895,7 @@ theorem CDReducesBool.inf {A₁ A₂ B : Language Bool}
   · exact oracleArityAtMost_comp (oracleArityAtMost_mapOp _ _)
       (oracleArityAtMost_append (oracleArityAtMost_mono hC₁r (le_max_left _ _))
         (oracleArityAtMost_mono hC₂r (le_max_right _ _)))
+  · exact noOracleToOraclePath_binCircuit (.and 2) rfl hC₁n hC₂n
 
 /-- Boolean closure of `CDReducesBool · B`: union. -/
 theorem CDReducesBool.sup {A₁ A₂ B : Language Bool}
@@ -603,7 +915,7 @@ theorem CDReducesBool.of_unbounded_manyOne {A B : Language Bool} {d : ℕ} {s m 
   obtain ⟨F, hFd, hFs, hFc⟩ := hF n
   let Q : Circuit unboundedOracleSignature (m n) 1 :=
     Circuit.oneGate (σ := unboundedOracleSignature) (.query (m n)) id
-  refine ⟨Q.comp (F.mapOp toUnboundedOracle), fun x => ?_, ?_, ?_, ?_⟩
+  refine ⟨Q.comp (F.mapOp toUnboundedOracle), fun x => ?_, ?_, ?_, ?_, ?_⟩
   · funext j
     rw [Circuit.eval_comp, Circuit.eval_mapOp (I := Unbounded.interpretation)]
     exact (hFc x).symm
@@ -612,6 +924,8 @@ theorem CDReducesBool.of_unbounded_manyOne {A B : Language Bool} {d : ℕ} {s m 
   · rw [Circuit.size_comp, Circuit.size_oneGate, Circuit.size_mapOp]; dsimp only; omega
   · exact oracleArityAtMost_comp (oracleArityAtMost_oneGate_query (m n) id le_rfl)
       (oracleArityAtMost_mapOp F (m n))
+  · exact noOracleToOraclePath_comp_left (noOracleToOraclePath_oneGate_query (m n) id)
+      (oracleFree_mapOp F)
 
 /-- Projection/substitution reduction: feeding each of `m n` oracle inputs from an input bit or a
 Boolean constant gives a constant-depth reduction. -/
@@ -798,6 +1112,7 @@ theorem eval_validEncodingCircuit {α : Type*} (E : AlphabetEncoding α) (r : �
 
 theorem depth_validEncodingCircuit_le {α : Type*} (E : AlphabetEncoding α) (r : ℕ) :
     (validEncodingCircuit E r).depth ≤ 4 := by
+  have _ := E.width
   unfold validEncodingCircuit
   refine (Formula.depth_toCircuit_le _).trans ?_
   rw [Formula.depth]
@@ -867,7 +1182,7 @@ theorem CDReduces.of_localMap_guarded {α β : Type*}
       (Circuit.oneGate (σ := unboundedOracleSignature) (.query (M r * E₂.width)) id).comp mapC
     let fullC : Circuit unboundedOracleSignature n 1 :=
       Unbounded.binCircuit toUnboundedOracle (.and 2) rfl validC queryC
-    refine ⟨fullC, fun x => ?_, ?_, ?_, ?_⟩
+    refine ⟨fullC, fun x => ?_, ?_, ?_, ?_, ?_⟩
     · funext o; rw [Subsingleton.elim o 0, single_apply]
       rw [Bool.eq_iff_iff]
       simp only [fullC, Unbounded.eval_binCircuit_and, Bool.and_eq_true, Language.slice_eq_true_iff,
@@ -1007,8 +1322,12 @@ theorem CDReduces.of_localMap_guarded {α β : Type*}
       exact oracleArityAtMost_comp
         (oracleArityAtMost_oneGate_query _ _ (Nat.mul_le_mul_right E₂.width hMle))
         (oracleArityAtMost_mapOp _ _)
+    · refine noOracleToOraclePath_binCircuit (.and 2) rfl
+        (noOracleToOraclePath_mapOp _) ?_
+      exact noOracleToOraclePath_comp_left (noOracleToOraclePath_oneGate_query _ _)
+        (oracleFree_mapOp _)
   · -- `¬ (E₁.width ∣ n ∧ P (n / E₁.width))`: no word of bit-length `n` lies in `encodeLang E₁ L₁`
-    refine ⟨Unbounded.constCircuit toUnboundedOracle false, fun x => ?_, ?_, ?_, ?_⟩
+    refine ⟨Unbounded.constCircuit toUnboundedOracle false, fun x => ?_, ?_, ?_, ?_, ?_⟩
     · funext o; rw [Subsingleton.elim o 0, single_apply, Unbounded.eval_constCircuit]
       symm; rw [Bool.eq_false_iff]; intro hmem
       rw [Language.slice_eq_true_iff, mem_encodeLang_iff] at hmem
@@ -1025,6 +1344,7 @@ theorem CDReduces.of_localMap_guarded {α β : Type*}
     · exact (Unbounded.depth_constCircuit_le false).trans (by decide)
     · rw [Unbounded.size_constCircuit]; dsimp only; omega
     · exact oracleArityAtMost_mapOp _ _
+    · exact noOracleToOraclePath_mapOp _
 
 /-- Unguarded local-block $\mathsf{AC}^0$ reduction. -/
 theorem CDReduces.of_localMap {α β : Type*}

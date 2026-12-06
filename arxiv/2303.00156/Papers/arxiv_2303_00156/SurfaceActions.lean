@@ -731,14 +731,16 @@ theorem poincareActVec_elemVector (Hhat Phat : ℝ) (g : PoincareGroup)
     poincareActVec Hhat Phat g (elemVector s) =
       elemVector (poincareActSection Hhat Phat g s) := by
   apply SurfaceVectorSpace.ext
-  rw [toAmbient_poincareActVec, toAmbient_elemVector, toAmbient_elemVector,
-    poincareActAmbient_elemAmbient]
+  rw [toAmbient_poincareActVec, toAmbient_elemVector s,
+    toAmbient_elemVector (poincareActSection Hhat Phat g s),
+    poincareActAmbient_elemAmbient Hhat Phat g s]
 
 @[simp]
 theorem poincareActVec_zero (Hhat Phat : ℝ) (g : PoincareGroup) :
     poincareActVec Hhat Phat g (0 : SurfaceVectorSpace 𝒱) = 0 := by
+  have h0 : (0 : SurfaceVectorSpace 𝒱).toAmbient = 0 := toAmbient_zero
   apply SurfaceVectorSpace.ext
-  exact poincareActAmbient_zero Hhat Phat g
+  rw [toAmbient_poincareActVec, h0, poincareActAmbient_zero Hhat Phat g]
 
 @[simp]
 theorem poincareActVec_add (Hhat Phat : ℝ) (g : PoincareGroup)

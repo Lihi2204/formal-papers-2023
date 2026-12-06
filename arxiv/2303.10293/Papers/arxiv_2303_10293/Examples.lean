@@ -381,6 +381,7 @@ private lemma spacecraftEns_isWellPosed :
         (fun idx ↦ (measurable_of_countable (spacecraftAtom idx)).aemeasurable)
     convert hcomp using 1
     funext idx ω
+    rw [ensembleRandomFamily_def]
     rcases idx with ⟨⟩ | k | j <;> rfl
 
 private lemma propagateMoments_stageMean_succ_of_tilde_zero {Ω : Type*} [MeasurableSpace Ω]
@@ -396,7 +397,7 @@ private lemma propagateMoments_stageMean_succ_of_tilde_zero {Ω : Type*} [Measur
         ((propagateMoments spec ens pol).stage k.castSucc) :=
     propagateMoments_stage_succ spec ens pol k
   have hnil : castSuccWord k (nilWordUpTo np (N - k.succ.val)) =
-      nilWordUpTo np (N - k.castSucc.val) := rfl
+      nilWordUpTo np (N - k.castSucc.val) := by ext1; simp
   rw [← MomentPyramid.stage_mean, hr, stepStageMoments_mean, meanStep_def, hv k]
   simp only [htA, htB, Matrix.zero_mul, add_zero, Matrix.zero_mulVec, Matrix.mulVec_zero,
     smul_zero, Finset.sum_const_zero, hnil, MomentPyramid.stage_mean]
@@ -419,7 +420,7 @@ private lemma propagateMoments_stageCov_succ_of_tilde_zero {Ω : Type*} [Measura
         ((propagateMoments spec ens pol).stage k.castSucc) :=
     propagateMoments_stage_succ spec ens pol k
   have hnil : castSuccWord k (nilWordUpTo np (N - k.succ.val)) =
-      nilWordUpTo np (N - k.castSucc.val) := rfl
+      nilWordUpTo np (N - k.castSucc.val) := by ext1; simp
   have hp0 : paramRawMoment ens [] = 1 := by
     simp [paramRawMoment_def, paramWordProd_nil]
   rw [← MomentPyramid.stage_stateCov, hr, stepStageMoments_stateCov, stateCovStep_def, hv k]
@@ -765,6 +766,8 @@ noncomputable def bicycleProblem (N : ℕ) (cost : QuadraticStageCost 4 1) :
 /-- The augmented initial covariance of `bicycleProblem` is positive semidefinite. -/
 theorem bicycleProblem_sigma0_posSemidef (N : ℕ) (cost : QuadraticStageCost 4 1) :
     (bicycleProblem N cost).sigma0.PosSemidef := by
+  rw [show (bicycleProblem N cost).sigma0 =
+      Matrix.diagonal ![1 / 1000, 1 / 1000, 1 / 10, 0] from rfl]
   refine Matrix.PosSemidef.diagonal fun i ↦ ?_
   fin_cases i <;> norm_num
 
@@ -772,6 +775,7 @@ theorem bicycleProblem_sigma0_posSemidef (N : ℕ) (cost : QuadraticStageCost 4 
 the physical 3D coordinates to `bicycleTerminalCov ≻ 0`. -/
 theorem bicycleProblem_sigmaF_posSemidef (N : ℕ) (cost : QuadraticStageCost 4 1) :
     (bicycleProblem N cost).sigmaF.PosSemidef := by
+  rw [show (bicycleProblem N cost).sigmaF = Matrix.diagonal ![1, 1 / 500, 1 / 100, 0] from rfl]
   refine Matrix.PosSemidef.diagonal fun i ↦ ?_
   fin_cases i <;> norm_num
 
@@ -779,7 +783,8 @@ theorem bicycleProblem_sigmaF_posSemidef (N : ℕ) (cost : QuadraticStageCost 4 
 `bicycleTerminalCov`. -/
 theorem bicycleProblem_sigmaF_castSucc (N : ℕ) (cost : QuadraticStageCost 4 1) (i j : Fin 3) :
     (bicycleProblem N cost).sigmaF i.castSucc j.castSucc = bicycleTerminalCov i j := by
-  fin_cases i <;> fin_cases j <;> simp [bicycleProblem, bicycleTerminalCov]
+  rw [show (bicycleProblem N cost).sigmaF = Matrix.diagonal ![1, 1 / 500, 1 / 100, 0] from rfl]
+  fin_cases i <;> fin_cases j <;> simp [bicycleTerminalCov]
 
 /-- Identity cost weights on `bicycleProblem N ⟨1, 1⟩` satisfy $Q \succeq 0$ and $R \succ 0$. -/
 theorem bicycleProblem_cost_regular (N : ℕ) :
@@ -795,7 +800,7 @@ theorem bicycleProblem_closedLoopState_last {Ω : Type*} [MeasurableSpace Ω] (N
     (hx0 : ∀ ω, ens.x0 ω (Fin.last 3) = 1) (pol : AffineFeedbackPolicy N 4 1)
     (t : Fin (N + 1)) (ω : Ω) :
     closedLoopState (bicycleProblem N cost).dyn ens pol t ω (Fin.last 3) = 1 := by
-  refine Fin.induction (hx0 ω) (fun k ih ↦ ?_) t
+  refine Fin.induction (by rw [closedLoopState_zero]; exact hx0 ω) (fun k ih ↦ ?_) t
   rw [closedLoopState_succ]
   have hsnoc : closedLoopState (bicycleProblem N cost).dyn ens pol k.castSucc ω =
       Fin.snoc (Fin.init (closedLoopState (bicycleProblem N cost).dyn ens pol k.castSucc ω))

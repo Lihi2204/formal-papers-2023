@@ -12,49 +12,24 @@ Disclaimer of warranties: Provided as-is without warranties of any kind (CC BY 4
 Modifications: AI-generated Lean 4 formalization adapted from the source preprint.
 Non-endorsement: The authors/licensors do not endorse this formalization or its creators. -/
 
-public import Papers.arxiv_2303_18079.DispersionEntropy
+public import Papers.arxiv_2303_18079.WattsStrogatz
 public import PaperLib.Dynamics.IntervalMap.TentLogistic
 public import PaperLib.Probability.BrownianMotion.LevyCiesielski
-public import Mathlib.Probability.Distributions.Bernoulli
-public import Mathlib.Probability.UniformOn
-public import Mathlib.MeasureTheory.Measure.Prod
-public import Mathlib.Combinatorics.SimpleGraph.CycleGraph
-public import Mathlib.Combinatorics.SimpleGraph.Circulant
 
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Tactic.FinCases
-import TauCeti.MeasureTheory.Constructions.Pi
-import TauCeti.Probability.Distributions.Uniform.Finite
 
 /-!
-# Small-World Networks, Watts–Strogatz Rewiring, Logistic, Sine, and Wiener Signals
+# Small-World Networks: Logistic, Sine, and Wiener Process Signals
 
-Formalization of regular ring lattices, Watts–Strogatz random edge rewiring, logistic-map graph
-signals across fixed-point, periodic, oscillatory, and chaotic regimes, periodic sine signals, and
-Wiener process trajectories for $\mathrm{DE}_G$, adapted from Fabila-Carrasco, Tan, and Escudero,
-*Dispersion entropy: A Measure of Irregularity for Graph Signals* (`arXiv:2303.18079`), declared
-inside `namespace Papers.arxiv_2303_18079`.
+Formalization of logistic-map graph signals across fixed-point, periodic, oscillatory, and chaotic
+regimes, periodic sine signals, and Wiener process trajectories on regular ring lattices and
+Watts–Strogatz rewired networks (imported from `Papers.arxiv_2303_18079.WattsStrogatz`), adapted
+from Fabila-Carrasco, Tan, and Escudero, *Dispersion entropy: A Measure of Irregularity for Graph
+Signals* (`arXiv:2303.18079`), declared inside `namespace Papers.arxiv_2303_18079`.
 
 ## Main declarations
 
-- **Regular ring lattices**: `ringLatticeGraph`, `ringLatticeGraph_def`,
-  `ringLatticeGraph_eq_circulantGraph`, `ringLatticeGraph_adj`, `ringLatticeGraph_zero`,
-  `ringLatticeGraph_one_eq_cycleGraph`, `ringLatticeGraph_mono`,
-  `not_isIsolated_ringLatticeGraph`, `ringLatticeGraph_degree`,
-  `ringLatticeGraph_isRegularOfDegree`.
-- **Watts–Strogatz random rewiring**: `WattsStrogatzSlot`, `wattsStrogatzSlotAdj`,
-  `wattsStrogatzGraph`, `wattsStrogatzGraph_def`, `wattsStrogatzGraph_adj`,
-  `wattsStrogatzGraph_of_rewire_false`, `wattsStrogatzMeasure`, `wattsStrogatzMeasure_def`,
-  `isProbabilityMeasure_wattsStrogatzMeasure`, `ae_wattsStrogatz_rewire_false_of_zero`,
-  `ae_wattsStrogatzGraph_eq_ringLattice_of_zero`, `ae_wattsStrogatzGraph_eq_cycleGraph_of_zero`,
-  `wattsStrogatzTargetMeasure`, `wattsStrogatzTargetMeasure_eq_uniformOn_univ`,
-  `wattsStrogatzTargetMeasure_real_eval_eq`, `integral_eval_wattsStrogatzTargetMeasure`,
-  `wattsStrogatzFullMeasure`, `wattsStrogatzFullMeasure_map_fst`,
-  `wattsStrogatzFullMeasure_map_snd`, `wattsStrogatzFullMeasure_real_rewire_and_target`,
-  `integral_target_eval_wattsStrogatzFullMeasure`,
-  `ae_wattsStrogatzFullMeasure_eq_ringLattice_of_zero`,
-  `ae_wattsStrogatzFullMeasure_eq_cycleGraph_of_zero`,
-  `integral_graphDispersionEntropy_wattsStrogatzFullMeasure_zero`.
 - **Logistic-map signals**: `logisticSeq`, `logisticSeq_eq_iterate_logisticMap`,
   `logisticSeq_mem_Icc`, `logisticSignal`, `logisticSignal_const_of_fixedPoint`,
   `graphDispersionEntropy_ringLattice_logistic_fixedPoint`,
@@ -65,7 +40,8 @@ inside `namespace Papers.arxiv_2303_18079`.
   `exists_ringLattice_k_lt_logistic_entropy_ne`.
 - **Sine and Wiener process signals**: `sineSignal`, `sineSignal_zero_freq`,
   `graphDispersionEntropy_cycleGraph_sineSignal_zero_freq`,
-  `exists_wattsStrogatz_rewire_sineSignal_entropy_lt`, `wienerSampleTime`, `wienerSignal`,
+  `exists_wattsStrogatz_rewire_sineSignal_entropy_lt`,
+  `wattsStrogatzGraphMeasure_sineSignal_entropy_lt_pos`, `wienerSampleTime`, `wienerSignal`,
   `ae_wienerSignal_zero_coord`, `ae_graphDispersionEntropy_cycleGraph_wienerMeasure_zero`,
   `exists_wattsStrogatz_rewire_wienerMeasure_pos`,
   `exists_wattsStrogatz_rewire_wienerSignal_entropy_lt`.
@@ -232,454 +208,7 @@ private lemma cycleFour_embeddingCol_one (X : Fin 4 → ℝ) (i : Fin 4) :
 
 end Helpers
 
-/-! ### 1. Regular Ring Lattices -/
-
-section RingLattice
-
-private lemma fin_sub_val_ne_zero {N : ℕ} {u v : Fin N} (h : u ≠ v) : (u - v).val ≠ 0 := by
-  cases N with
-  | zero => exact u.elim0
-  | succ m => exact fun h0 ↦ h (sub_eq_zero.mp (Fin.ext h0))
-
-/-- Regular ring lattice graph on `Fin N` with half-degree parameter `k`, defined via Mathlib's
-canonical `SimpleGraph.circulantGraph` with jumps `{d : Fin N | 1 ≤ d.val ∧ d.val ≤ k}` for
-`N ≥ 1` (and `⊥` for `N = 0`). -/
-def ringLatticeGraph (N k : ℕ) : SimpleGraph (Fin N) :=
-  match N with
-  | 0 => ⊥
-  | m + 1 => SimpleGraph.circulantGraph {d : Fin (m + 1) | 1 ≤ d.val ∧ d.val ≤ k}
-
-/-- Definitional expansion of `Papers.arxiv_2303_18079.ringLatticeGraph`. -/
-lemma ringLatticeGraph_def (N k : ℕ) :
-    ringLatticeGraph N k =
-      match N with
-      | 0 => ⊥
-      | m + 1 => SimpleGraph.circulantGraph {d : Fin (m + 1) | 1 ≤ d.val ∧ d.val ≤ k} := by rfl
-
-/-- For `NeZero N`, `Papers.arxiv_2303_18079.ringLatticeGraph N k` coincides with Mathlib's
-canonical `SimpleGraph.circulantGraph {d : Fin N | 1 ≤ d.val ∧ d.val ≤ k}`. -/
-theorem ringLatticeGraph_eq_circulantGraph (N k : ℕ) [NeZero N] :
-    ringLatticeGraph N k = SimpleGraph.circulantGraph {d : Fin N | 1 ≤ d.val ∧ d.val ≤ k} := by
-  cases N with
-  | zero => exact absurd rfl (NeZero.ne 0)
-  | succ m => rfl
-
-/-- Adjacency characterization for `Papers.arxiv_2303_18079.ringLatticeGraph`. -/
-@[simp, grind =] theorem ringLatticeGraph_adj (N k : ℕ) (u v : Fin N) :
-    (ringLatticeGraph N k).Adj u v ↔ u ≠ v ∧ ((u - v).val ≤ k ∨ (v - u).val ≤ k) := by
-  cases N with
-  | zero => exact u.elim0
-  | succ m =>
-    simp only [ringLatticeGraph, SimpleGraph.circulantGraph_adj, Set.mem_ofPred_eq]
-    constructor
-    · rintro ⟨huv, h1 | h2⟩
-      · exact ⟨huv, Or.inl h1.2⟩
-      · exact ⟨huv, Or.inr h2.2⟩
-    · rintro ⟨huv, h1 | h2⟩
-      · exact ⟨huv, Or.inl ⟨Nat.one_le_iff_ne_zero.mpr (fin_sub_val_ne_zero huv), h1⟩⟩
-      · exact ⟨huv, Or.inr ⟨Nat.one_le_iff_ne_zero.mpr (fin_sub_val_ne_zero huv.symm), h2⟩⟩
-
-/-- Decidability of adjacency in `Papers.arxiv_2303_18079.ringLatticeGraph`. -/
-instance instDecidableRelRingLatticeGraphAdj (N k : ℕ) :
-    DecidableRel (ringLatticeGraph N k).Adj :=
-  fun u v ↦ decidable_of_iff (u ≠ v ∧ ((u - v).val ≤ k ∨ (v - u).val ≤ k))
-    (ringLatticeGraph_adj N k u v).symm
-
-/-- At `k = 0`, `Papers.arxiv_2303_18079.ringLatticeGraph N 0` is the edgeless graph `⊥`. -/
-@[simp] theorem ringLatticeGraph_zero (N : ℕ) : ringLatticeGraph N 0 = ⊥ := by
-  ext u v; simp only [ringLatticeGraph_adj, SimpleGraph.bot_adj, iff_false, not_and]
-  intro huv _; have h1 := fin_sub_val_ne_zero huv; have h2 := fin_sub_val_ne_zero huv.symm; omega
-
-/-- At `k = 1` (for `2 ≤ N`), `Papers.arxiv_2303_18079.ringLatticeGraph N 1` equals `cycleGraph
-N`. -/
-theorem ringLatticeGraph_one_eq_cycleGraph {N : ℕ} (hN : 2 ≤ N) :
-    ringLatticeGraph N 1 = SimpleGraph.cycleGraph N := by
-  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hN
-  ext u v; rw [ringLatticeGraph_adj, SimpleGraph.cycleGraph_adj']
-  constructor
-  · rintro ⟨huv, _⟩; have h1 := fin_sub_val_ne_zero huv; have h2 := fin_sub_val_ne_zero huv.symm
-    omega
-  · rintro (h | h) <;> [exact ⟨fun heq ↦ by subst heq; simp at h, Or.inl (by omega)⟩;
-      exact ⟨fun heq ↦ by subst heq; simp at h, Or.inr (by omega)⟩]
-
-/-- `Papers.arxiv_2303_18079.ringLatticeGraph N` is monotone in the degree parameter `k`. -/
-theorem ringLatticeGraph_mono (N : ℕ) {k₁ k₂ : ℕ} (hk : k₁ ≤ k₂) :
-    ringLatticeGraph N k₁ ≤ ringLatticeGraph N k₂ := fun u v h ↦ by
-  rw [ringLatticeGraph_adj] at h ⊢
-  exact ⟨h.1, h.2.imp (fun h1 ↦ h1.trans hk) (fun h2 ↦ h2.trans hk)⟩
-
-/-- For `2 ≤ N` and `1 ≤ k`, `Papers.arxiv_2303_18079.ringLatticeGraph N k` has no isolated
-vertices. -/
-theorem not_isIsolated_ringLatticeGraph {N k : ℕ} (hN : 2 ≤ N) (hk : 1 ≤ k) (v : Fin N) :
-    ¬ (ringLatticeGraph N k).IsIsolated v := by
-  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hN
-  rw [← SimpleGraph.exists_adj_iff_not_isIsolated]
-  refine ⟨v + 1, ringLatticeGraph_mono (m + 2) hk ?_⟩
-  rw [ringLatticeGraph_one_eq_cycleGraph hN, SimpleGraph.cycleGraph_adj']; right
-  rw [add_sub_cancel_left]; exact Fin.val_one m
-
-/-- For `2 * k < N`, every vertex of `ringLatticeGraph N k` has exact degree `2 * k`. -/
-theorem ringLatticeGraph_degree {N k : ℕ} (hNk : 2 * k < N) (v : Fin N) :
-    (ringLatticeGraph N k).degree v = 2 * k := by
-  cases N with
-  | zero => omega
-  | succ m =>
-    let P : Finset (Fin (m + 1)) :=
-      Finset.univ.filter fun x : Fin (m + 1) ↦ 1 ≤ x.val ∧ x.val ≤ k
-    let Q : Finset (Fin (m + 1)) := P.image fun x : Fin (m + 1) ↦ -x
-    have hmemP : ∀ x : Fin (m + 1), x ∈ P ↔ 1 ≤ x.val ∧ x.val ≤ k := fun x ↦ by simp [P]
-    have hmemQ : ∀ x : Fin (m + 1), x ∈ Q ↔ 1 ≤ (-x).val ∧ (-x).val ≤ k := fun x ↦ by
-      simp only [Q, Finset.mem_image, hmemP]
-      exact ⟨fun ⟨y, hy, hyx⟩ ↦ by rw [← hyx, neg_neg]; exact hy, fun hx ↦ ⟨-x, hx, neg_neg x⟩⟩
-    have hdeg : (ringLatticeGraph (m + 1) k).degree v = (P ∪ Q).card := by
-      rw [← SimpleGraph.card_neighborFinset_eq_degree]
-      refine Finset.card_bij (fun w _ ↦ w - v) ?_ (fun _ _ _ _ h ↦ sub_left_inj.mp h) ?_
-      · intro w hw
-        rw [SimpleGraph.mem_neighborFinset, ringLatticeGraph_adj] at hw
-        rw [Finset.mem_union, hmemP, hmemQ, neg_sub]
-        have h1 : 1 ≤ (v - w).val := Nat.one_le_iff_ne_zero.mpr (fin_sub_val_ne_zero hw.1)
-        have h2 : 1 ≤ (w - v).val := Nat.one_le_iff_ne_zero.mpr (fin_sub_val_ne_zero hw.1.symm)
-        exact hw.2.elim (fun hvw ↦ Or.inr ⟨h1, hvw⟩) (fun hwv ↦ Or.inl ⟨h2, hwv⟩)
-      · intro x hx
-        refine ⟨v + x, ?_, add_sub_cancel_left v x⟩
-        rw [SimpleGraph.mem_neighborFinset, ringLatticeGraph_adj]
-        rw [Finset.mem_union, hmemP, hmemQ] at hx
-        have hx0 : x ≠ 0 := by rintro rfl; simp at hx
-        refine ⟨fun h ↦ hx0 (by simpa using h.symm), ?_⟩
-        rw [sub_add_cancel_left, add_sub_cancel_left]
-        exact hx.elim (fun h ↦ Or.inr h.2) (fun h ↦ Or.inl h.2)
-    have hPcard : P.card = k := by
-      have hcard : P.card = (Finset.Icc 1 k).card :=
-        Finset.card_bij (fun x _ ↦ x.val) (fun x hx ↦ Finset.mem_Icc.mpr ((hmemP x).mp hx))
-          (fun _ _ _ _ h ↦ Fin.ext h)
-          (fun a ha ↦ ⟨⟨a, by rw [Finset.mem_Icc] at ha; omega⟩,
-            (hmemP _).mpr (Finset.mem_Icc.mp ha), rfl⟩)
-      rw [hcard, Nat.card_Icc]; omega
-    have hQcard : Q.card = k := by rw [Finset.card_image_of_injective _ neg_injective, hPcard]
-    have hdisj : Disjoint P Q := Finset.disjoint_left.mpr fun x hxP hxQ ↦ by
-      rw [hmemP] at hxP; rw [hmemQ] at hxQ
-      have hx0 : x ≠ 0 := fun h ↦ by subst h; simp at hxP
-      have hneg : (-x).val = m + 1 - x.val := by simp [Fin.val_neg, hx0]
-      omega
-    rw [hdeg, Finset.card_union_of_disjoint hdisj, hPcard, hQcard]; omega
-
-/-- For `2 * k < N`, `ringLatticeGraph N k` is `2 * k`-regular. -/
-theorem ringLatticeGraph_isRegularOfDegree {N k : ℕ} (hNk : 2 * k < N) :
-    (ringLatticeGraph N k).IsRegularOfDegree (2 * k) :=
-  fun v ↦ ringLatticeGraph_degree hNk v
-
-end RingLattice
-
-/-! ### 2. Watts–Strogatz Random Rewiring -/
-
-section WattsStrogatz
-
-/-- Canonical clockwise edge slot `(u, step)` in `ringLatticeGraph N k` with `1 ≤ step.val ≤ k`. -/
-@[ext] structure WattsStrogatzSlot (N k : ℕ) : Type where
-  /-- Source vertex of the ring-lattice edge slot. -/
-  u : Fin N
-  /-- Clockwise step offset `step` with `1 ≤ step.val ≤ k`. -/
-  step : Fin N
-  /-- Lower bound `1 ≤ step.val`. -/
-  step_ge_one : 1 ≤ step.val
-  /-- Upper bound `step.val ≤ k`. -/
-  step_le_k : step.val ≤ k
-
-instance instFintypeWattsStrogatzSlot (N k : ℕ) : Fintype (WattsStrogatzSlot N k) :=
-  Fintype.ofEquiv {e : Fin N × Fin N // 1 ≤ e.2.val ∧ e.2.val ≤ k}
-    { toFun := fun e ↦ ⟨e.1.1, e.1.2, e.2.1, e.2.2⟩
-      invFun := fun s ↦ ⟨(s.u, s.step), s.step_ge_one, s.step_le_k⟩
-      left_inv := fun _ ↦ rfl
-      right_inv := fun _ ↦ rfl }
-
-instance instDecidableEqWattsStrogatzSlot (N k : ℕ) : DecidableEq (WattsStrogatzSlot N k) :=
-  fun a b ↦ decidable_of_iff (a.u = b.u ∧ a.step = b.step)
-    ⟨fun h ↦ WattsStrogatzSlot.ext h.1 h.2, fun h ↦ h ▸ ⟨rfl, rfl⟩⟩
-
-/-- Directed edge contribution of slot `s` under Bernoulli rewiring flags `rewire` and target map
-`target`. -/
-@[expose] def wattsStrogatzSlotAdj (N k : ℕ) (rewire : WattsStrogatzSlot N k → Bool)
-    (target : WattsStrogatzSlot N k → Fin N) (s : WattsStrogatzSlot N k) (v : Fin N) : Prop :=
-  (ringLatticeGraph N k).Adj s.u (s.u + s.step) ∧
-    if rewire s then s.u ≠ target s ∧ v = target s else v = s.u + s.step
-
-/-- Decidability of `Papers.arxiv_2303_18079.wattsStrogatzSlotAdj`. -/
-instance instDecidableWattsStrogatzSlotAdj (N k : ℕ) (rewire : WattsStrogatzSlot N k → Bool)
-    (target : WattsStrogatzSlot N k → Fin N) (s : WattsStrogatzSlot N k) (v : Fin N) :
-    Decidable (wattsStrogatzSlotAdj N k rewire target s v) := by
-  unfold wattsStrogatzSlotAdj
-  infer_instance
-
-/-- Watts–Strogatz small-world graph obtained from `ringLatticeGraph N k` by rewiring each slot
-flagged by `rewire` to `target`. -/
-def wattsStrogatzGraph (N k : ℕ) (rewire : WattsStrogatzSlot N k → Bool)
-    (target : WattsStrogatzSlot N k → Fin N) : SimpleGraph (Fin N) where
-  Adj u v := u ≠ v ∧
-    ((∃ s : WattsStrogatzSlot N k, s.u = u ∧ wattsStrogatzSlotAdj N k rewire target s v) ∨
-     (∃ s : WattsStrogatzSlot N k, s.u = v ∧ wattsStrogatzSlotAdj N k rewire target s u))
-  symm := ⟨fun _ _ h ↦ ⟨h.1.symm, h.2.symm⟩⟩
-  loopless := ⟨fun _ h ↦ h.1 rfl⟩
-
-/-- Definitional expansion of `Papers.arxiv_2303_18079.wattsStrogatzGraph`. -/
-lemma wattsStrogatzGraph_def (N k : ℕ) (rewire : WattsStrogatzSlot N k → Bool)
-    (target : WattsStrogatzSlot N k → Fin N) :
-    wattsStrogatzGraph N k rewire target =
-      { Adj := fun u v ↦ u ≠ v ∧
-          ((∃ s : WattsStrogatzSlot N k, s.u = u ∧ wattsStrogatzSlotAdj N k rewire target s v) ∨
-           (∃ s : WattsStrogatzSlot N k, s.u = v ∧ wattsStrogatzSlotAdj N k rewire target s u))
-        symm := ⟨fun _ _ h ↦ ⟨h.1.symm, h.2.symm⟩⟩
-        loopless := ⟨fun _ h ↦ h.1 rfl⟩ } := by rfl
-
-/-- Adjacency characterization for `Papers.arxiv_2303_18079.wattsStrogatzGraph`. -/
-@[simp, grind =] theorem wattsStrogatzGraph_adj (N k : ℕ) (rewire : WattsStrogatzSlot N k → Bool)
-    (target : WattsStrogatzSlot N k → Fin N) (u v : Fin N) :
-    (wattsStrogatzGraph N k rewire target).Adj u v ↔
-      u ≠ v ∧
-        ((∃ s : WattsStrogatzSlot N k, s.u = u ∧ wattsStrogatzSlotAdj N k rewire target s v) ∨
-         (∃ s : WattsStrogatzSlot N k, s.u = v ∧ wattsStrogatzSlotAdj N k rewire target s u)) := by
-  rfl
-
-/-- Decidability of adjacency in `Papers.arxiv_2303_18079.wattsStrogatzGraph`. -/
-instance instDecidableRelWattsStrogatzGraphAdj (N k : ℕ) (rewire : WattsStrogatzSlot N k → Bool)
-    (target : WattsStrogatzSlot N k → Fin N) :
-    DecidableRel (wattsStrogatzGraph N k rewire target).Adj :=
-  fun u v ↦ decidable_of_iff
-    (u ≠ v ∧
-      ((∃ s : WattsStrogatzSlot N k, s.u = u ∧ wattsStrogatzSlotAdj N k rewire target s v) ∨
-       (∃ s : WattsStrogatzSlot N k, s.u = v ∧ wattsStrogatzSlotAdj N k rewire target s u)))
-    (wattsStrogatzGraph_adj N k rewire target u v).symm
-
-/-- With all rewiring flags set to `false`, `wattsStrogatzGraph` recovers `ringLatticeGraph N k`. -/
-theorem wattsStrogatzGraph_of_rewire_false (N k : ℕ) (target : WattsStrogatzSlot N k → Fin N) :
-    wattsStrogatzGraph N k (fun _ ↦ false) target = ringLatticeGraph N k := by
-  ext u v
-  cases N with
-  | zero => exact u.elim0
-  | succ m =>
-    rw [wattsStrogatzGraph_adj, ringLatticeGraph_adj]
-    constructor
-    · rintro ⟨huv, ⟨s, rfl, hadj, hv⟩ | ⟨s, rfl, hadj, hu⟩⟩
-      · simp only [Bool.false_eq_true, ↓reduceIte] at hv
-        subst hv; exact (ringLatticeGraph_adj (m + 1) k _ _).mp hadj
-      · simp only [Bool.false_eq_true, ↓reduceIte] at hu
-        subst hu; exact (ringLatticeGraph_adj (m + 1) k _ _).mp hadj.symm
-    · rintro ⟨huv, h1 | h2⟩
-      · refine ⟨huv, Or.inr ?_⟩
-        have hpos : 1 ≤ (u - v).val := Nat.one_le_iff_ne_zero.mpr (fin_sub_val_ne_zero huv)
-        let s : WattsStrogatzSlot (m + 1) k := ⟨v, u - v, hpos, h1⟩
-        have hv : v + (u - v) = u := add_sub_cancel v u
-        refine ⟨s, rfl, ?_, hv.symm⟩
-        rw [hv]; exact ((ringLatticeGraph_adj (m + 1) k u v).mpr ⟨huv, Or.inl h1⟩).symm
-      · refine ⟨huv, Or.inl ?_⟩
-        have hpos : 1 ≤ (v - u).val := Nat.one_le_iff_ne_zero.mpr (fin_sub_val_ne_zero huv.symm)
-        let s : WattsStrogatzSlot (m + 1) k := ⟨u, v - u, hpos, h2⟩
-        have hu : u + (v - u) = v := add_sub_cancel u v
-        refine ⟨s, rfl, ?_, hu.symm⟩
-        rw [hu]; exact (ringLatticeGraph_adj (m + 1) k u v).mpr ⟨huv, Or.inr h2⟩
-
-/-- Product Bernoulli measure on Watts–Strogatz rewiring flags with probability `p : I`. -/
-@[expose] noncomputable def wattsStrogatzMeasure (N k : ℕ) (p : I) :
-    Measure (WattsStrogatzSlot N k → Bool) :=
-  Measure.pi fun _ : WattsStrogatzSlot N k ↦ bernoulliMeasure true false p
-
-/-- Definitional expansion of `Papers.arxiv_2303_18079.wattsStrogatzMeasure`. -/
-lemma wattsStrogatzMeasure_def (N k : ℕ) (p : I) :
-    wattsStrogatzMeasure N k p =
-      Measure.pi fun _ : WattsStrogatzSlot N k ↦ bernoulliMeasure true false p := rfl
-
-/-- `Papers.arxiv_2303_18079.wattsStrogatzMeasure N k p` is a probability measure. -/
-instance isProbabilityMeasure_wattsStrogatzMeasure (N k : ℕ) (p : I) :
-    IsProbabilityMeasure (wattsStrogatzMeasure N k p) := by
-  rw [wattsStrogatzMeasure_def]; infer_instance
-
-/-- At `p = 0`, almost surely under `wattsStrogatzMeasure N k 0`, no slot is rewired. -/
-theorem ae_wattsStrogatz_rewire_false_of_zero (N k : ℕ) :
-    ∀ᵐ rewire ∂wattsStrogatzMeasure N k 0, ∀ s : WattsStrogatzSlot N k, rewire s = false := by
-  rw [wattsStrogatzMeasure_def, ae_all_iff]
-  intro s
-  refine (measurePreserving_eval
-    (fun _ : WattsStrogatzSlot N k ↦ bernoulliMeasure true false 0) s).quasiMeasurePreserving.ae
-    (p := fun b ↦ b = false) ?_
-  rw [bernoulliMeasure_zero true false, ae_dirac_iff (measurableSet_singleton false)]
-
-/-- At `p = 0`, `wattsStrogatzGraph` almost surely coincides with `ringLatticeGraph N k`. -/
-theorem ae_wattsStrogatzGraph_eq_ringLattice_of_zero (N k : ℕ)
-    (target : WattsStrogatzSlot N k → Fin N) :
-    ∀ᵐ rewire ∂wattsStrogatzMeasure N k 0,
-      wattsStrogatzGraph N k rewire target = ringLatticeGraph N k := by
-  filter_upwards [ae_wattsStrogatz_rewire_false_of_zero N k] with rewire hrewire
-  have hfun : rewire = fun _ ↦ false := funext hrewire
-  rw [hfun, wattsStrogatzGraph_of_rewire_false]
-
-/-- At `p = 0` and `k = 1` (`2 ≤ N`), `wattsStrogatzGraph` almost surely recovers
-`SimpleGraph.cycleGraph N`. -/
-theorem ae_wattsStrogatzGraph_eq_cycleGraph_of_zero {N : ℕ} (hN : 2 ≤ N)
-    (target : WattsStrogatzSlot N 1 → Fin N) :
-    ∀ᵐ rewire ∂wattsStrogatzMeasure N 1 0,
-      wattsStrogatzGraph N 1 rewire target = SimpleGraph.cycleGraph N := by
-  filter_upwards [ae_wattsStrogatzGraph_eq_ringLattice_of_zero N 1 target] with rewire hrewire
-  rw [hrewire, ringLatticeGraph_one_eq_cycleGraph hN]
-
-/-- Product uniform probability measure on Watts–Strogatz rewiring target assignments
-`WattsStrogatzSlot N k → Fin N`: each slot independently draws a uniformly chosen vertex in
-`Fin N`. -/
-noncomputable def wattsStrogatzTargetMeasure (N k : ℕ) :
-    Measure (WattsStrogatzSlot N k → Fin N) :=
-  Measure.pi fun _ : WattsStrogatzSlot N k ↦ uniformOn (Set.univ : Set (Fin N))
-
-/-- Definitional expansion of `Papers.arxiv_2303_18079.wattsStrogatzTargetMeasure`. -/
-lemma wattsStrogatzTargetMeasure_def (N k : ℕ) :
-    wattsStrogatzTargetMeasure N k =
-      Measure.pi fun _ : WattsStrogatzSlot N k ↦ uniformOn (Set.univ : Set (Fin N)) := by rfl
-
-/-- `wattsStrogatzTargetMeasure N k` coincides with the uniform measure on all target assignments
-`WattsStrogatzSlot N k → Fin N`. -/
-theorem wattsStrogatzTargetMeasure_eq_uniformOn_univ (N k : ℕ) :
-    wattsStrogatzTargetMeasure N k =
-      uniformOn (Set.univ : Set (WattsStrogatzSlot N k → Fin N)) := by
-  rw [wattsStrogatzTargetMeasure_def, ← uniformOn_pi]; simp
-
-/-- For `NeZero N`, `wattsStrogatzTargetMeasure N k` is a probability measure. -/
-instance isProbabilityMeasure_wattsStrogatzTargetMeasure (N k : ℕ) [NeZero N] :
-    IsProbabilityMeasure (wattsStrogatzTargetMeasure N k) := by
-  rw [wattsStrogatzTargetMeasure_def]; infer_instance
-
-/-- Evaluating a random target assignment at slot `s` preserves the uniform measure on `Fin N`. -/
-theorem measurePreserving_eval_wattsStrogatzTargetMeasure (N k : ℕ) [NeZero N]
-    (s : WattsStrogatzSlot N k) :
-    MeasurePreserving (fun target : WattsStrogatzSlot N k → Fin N ↦ target s)
-      (wattsStrogatzTargetMeasure N k) (uniformOn (Set.univ : Set (Fin N))) := by
-  rw [wattsStrogatzTargetMeasure_def]
-  exact measurePreserving_eval
-    (fun _ : WattsStrogatzSlot N k ↦ uniformOn (Set.univ : Set (Fin N))) s
-
-/-- Under `wattsStrogatzTargetMeasure N k` (`NeZero N`), each slot `s` selects any vertex
-`v : Fin N` with uniform probability `1 / N`. -/
-theorem wattsStrogatzTargetMeasure_real_eval_eq (N k : ℕ) [NeZero N]
-    (s : WattsStrogatzSlot N k) (v : Fin N) :
-    (wattsStrogatzTargetMeasure N k).real {target | target s = v} = 1 / (N : ℝ) := by
-  have hmp := measurePreserving_eval_wattsStrogatzTargetMeasure N k s
-  have hpre : {target : WattsStrogatzSlot N k → Fin N | target s = v} =
-      (fun target : WattsStrogatzSlot N k → Fin N ↦ target s) ⁻¹' {v} := rfl
-  rw [hpre, Measure.real, hmp.measure_preimage (measurableSet_singleton v).nullMeasurableSet,
-    uniformOn_univ, Measure.count_singleton v, Fintype.card_fin, ENNReal.toReal_div,
-    ENNReal.toReal_one, ENNReal.toReal_natCast]
-
-/-- Uniform-target expectation under `wattsStrogatzTargetMeasure N k` (`NeZero N`): for any
-slot `s` and vertex observable `f : Fin N → ℝ`, `𝔼[f (target s)] = (∑ v, f v) / N`. -/
-theorem integral_eval_wattsStrogatzTargetMeasure (N k : ℕ) [NeZero N]
-    (s : WattsStrogatzSlot N k) (f : Fin N → ℝ) :
-    ∫ target, f (target s) ∂wattsStrogatzTargetMeasure N k = (∑ v : Fin N, f v) / (N : ℝ) := by
-  have hmp := measurePreserving_eval_wattsStrogatzTargetMeasure N k s
-  have hint : ∫ target, f (target s) ∂wattsStrogatzTargetMeasure N k =
-      ∫ v, f v ∂uniformOn (Set.univ : Set (Fin N)) := by
-    rw [← hmp.map_eq, integral_map (measurable_pi_apply s).aemeasurable
-      (measurable_of_finite f).stronglyMeasurable.aestronglyMeasurable]
-  rw [hint, TauCeti.Probability.integral_uniformOn_univ, Fintype.card_fin, smul_eq_mul,
-    div_eq_inv_mul]
-
-/-- Joint Watts–Strogatz random rewiring law coupling the independent Bernoulli(`p`) rewiring
-flags `wattsStrogatzMeasure N k p` with the independent uniform target-vertex law
-`wattsStrogatzTargetMeasure N k`. -/
-noncomputable def wattsStrogatzFullMeasure (N k : ℕ) (p : I) :
-    Measure ((WattsStrogatzSlot N k → Bool) × (WattsStrogatzSlot N k → Fin N)) :=
-  (wattsStrogatzMeasure N k p).prod (wattsStrogatzTargetMeasure N k)
-
-/-- Definitional expansion of `Papers.arxiv_2303_18079.wattsStrogatzFullMeasure`. -/
-lemma wattsStrogatzFullMeasure_def (N k : ℕ) (p : I) :
-    wattsStrogatzFullMeasure N k p =
-      (wattsStrogatzMeasure N k p).prod (wattsStrogatzTargetMeasure N k) := by rfl
-
-/-- For `NeZero N`, `wattsStrogatzFullMeasure N k p` is a probability measure. -/
-instance isProbabilityMeasure_wattsStrogatzFullMeasure (N k : ℕ) [NeZero N] (p : I) :
-    IsProbabilityMeasure (wattsStrogatzFullMeasure N k p) := by
-  rw [wattsStrogatzFullMeasure_def]; infer_instance
-
-/-- The first marginal of `wattsStrogatzFullMeasure N k p` recovers `wattsStrogatzMeasure`. -/
-theorem wattsStrogatzFullMeasure_map_fst (N k : ℕ) [NeZero N] (p : I) :
-    (wattsStrogatzFullMeasure N k p).map Prod.fst = wattsStrogatzMeasure N k p := by
-  rw [wattsStrogatzFullMeasure_def, Measure.map_fst_prod, measure_univ, one_smul]
-
-/-- The second marginal of `wattsStrogatzFullMeasure N k p` recovers
-`wattsStrogatzTargetMeasure`. -/
-theorem wattsStrogatzFullMeasure_map_snd (N k : ℕ) (p : I) :
-    (wattsStrogatzFullMeasure N k p).map Prod.snd = wattsStrogatzTargetMeasure N k := by
-  rw [wattsStrogatzFullMeasure_def, Measure.map_snd_prod, measure_univ, one_smul]
-
-/-- Under `wattsStrogatzFullMeasure N k p` (`NeZero N`), slot `s` is rewired to vertex `v` with
-exact probability `p / N`. -/
-theorem wattsStrogatzFullMeasure_real_rewire_and_target (N k : ℕ) [NeZero N] (p : I)
-    (s : WattsStrogatzSlot N k) (v : Fin N) :
-    (wattsStrogatzFullMeasure N k p).real {ω | ω.1 s = true ∧ ω.2 s = v} =
-      (p : ℝ) / (N : ℝ) := by
-  have hset : {ω : (WattsStrogatzSlot N k → Bool) × (WattsStrogatzSlot N k → Fin N) |
-      ω.1 s = true ∧ ω.2 s = v} =
-      {r : WattsStrogatzSlot N k → Bool | r s = true} ×ˢ
-        {t : WattsStrogatzSlot N k → Fin N | t s = v} := rfl
-  have hrew : (wattsStrogatzMeasure N k p).real {r | r s = true} = (p : ℝ) := by
-    have hmp := measurePreserving_eval
-      (fun _ : WattsStrogatzSlot N k ↦ bernoulliMeasure true false p) s
-    have hpre : {r : WattsStrogatzSlot N k → Bool | r s = true} =
-        (fun r : WattsStrogatzSlot N k → Bool ↦ r s) ⁻¹' {true} := rfl
-    rw [wattsStrogatzMeasure_def, hpre, Measure.real,
-      hmp.measure_preimage (measurableSet_singleton true).nullMeasurableSet]
-    exact bernoulliMeasure_real_apply_of_mem_of_notMem p (measurableSet_singleton true)
-      rfl (by decide)
-  rw [hset, wattsStrogatzFullMeasure_def, Measure.real, Measure.prod_prod, ENNReal.toReal_mul,
-    ← Measure.real, ← Measure.real, hrew, wattsStrogatzTargetMeasure_real_eval_eq]; ring
-
-/-- Uniform-target expectation under the joint Watts–Strogatz law `wattsStrogatzFullMeasure N k p`
-(`NeZero N`): `𝔼[f (ω.2 s)] = (∑ v, f v) / N`. -/
-theorem integral_target_eval_wattsStrogatzFullMeasure (N k : ℕ) [NeZero N] (p : I)
-    (s : WattsStrogatzSlot N k) (f : Fin N → ℝ) :
-    ∫ ω, f (ω.2 s) ∂wattsStrogatzFullMeasure N k p = (∑ v : Fin N, f v) / (N : ℝ) := by
-  let g : (WattsStrogatzSlot N k → Fin N) → ℝ := fun target ↦ f (target s)
-  have hint : ∫ ω, g ω.2 ∂wattsStrogatzFullMeasure N k p =
-      ∫ target, g target ∂wattsStrogatzTargetMeasure N k := by
-    rw [← wattsStrogatzFullMeasure_map_snd N k p,
-      integral_map measurable_snd.aemeasurable
-        (measurable_of_finite g).stronglyMeasurable.aestronglyMeasurable]
-  exact hint.trans (integral_eval_wattsStrogatzTargetMeasure N k s f)
-
-/-- At `p = 0`, almost surely under `wattsStrogatzFullMeasure N k 0`, the random Watts–Strogatz
-graph coincides with `ringLatticeGraph N k`. -/
-theorem ae_wattsStrogatzFullMeasure_eq_ringLattice_of_zero (N k : ℕ) [NeZero N] :
-    ∀ᵐ ω ∂wattsStrogatzFullMeasure N k 0,
-      wattsStrogatzGraph N k ω.1 ω.2 = ringLatticeGraph N k := by
-  have hmp : MeasurePreserving Prod.fst (wattsStrogatzFullMeasure N k 0)
-      (wattsStrogatzMeasure N k 0) := by
-    rw [wattsStrogatzFullMeasure_def]; exact measurePreserving_fst
-  filter_upwards [hmp.quasiMeasurePreserving.ae
-    (ae_wattsStrogatz_rewire_false_of_zero N k)] with ω hω
-  rw [show ω.1 = fun _ ↦ false from funext hω, wattsStrogatzGraph_of_rewire_false]
-
-/-- At `p = 0` and `k = 1` (`2 ≤ N`), almost surely under `wattsStrogatzFullMeasure N 1 0`,
-the random Watts–Strogatz graph recovers `SimpleGraph.cycleGraph N`. -/
-theorem ae_wattsStrogatzFullMeasure_eq_cycleGraph_of_zero {N : ℕ} (hN : 2 ≤ N) :
-    ∀ᵐ ω ∂wattsStrogatzFullMeasure N 1 0,
-      wattsStrogatzGraph N 1 ω.1 ω.2 = SimpleGraph.cycleGraph N := by
-  have : NeZero N := ⟨by omega⟩
-  filter_upwards [ae_wattsStrogatzFullMeasure_eq_ringLattice_of_zero N 1] with ω hω
-  rw [hω, ringLatticeGraph_one_eq_cycleGraph hN]
-
-/-- At `p = 0`, the expected graph dispersion entropy under `wattsStrogatzFullMeasure N k 0`
-equals the dispersion entropy on the deterministic ring lattice `ringLatticeGraph N k`. -/
-theorem integral_graphDispersionEntropy_wattsStrogatzFullMeasure_zero (N k : ℕ) [NeZero N]
-    (X : Fin N → ℝ) (m L c : ℕ) [NeZero c] :
-    ∫ ω, graphDispersionEntropy (wattsStrogatzGraph N k ω.1 ω.2) X m L c
-        ∂wattsStrogatzFullMeasure N k 0 =
-      graphDispersionEntropy (ringLatticeGraph N k) X m L c := by
-  have hcongr : (fun ω : (WattsStrogatzSlot N k → Bool) × (WattsStrogatzSlot N k → Fin N) ↦
-      graphDispersionEntropy (wattsStrogatzGraph N k ω.1 ω.2) X m L c) =ᵐ[
-        wattsStrogatzFullMeasure N k 0]
-      fun _ ↦ graphDispersionEntropy (ringLatticeGraph N k) X m L c := by
-    filter_upwards [ae_wattsStrogatzFullMeasure_eq_ringLattice_of_zero N k] with ω hω
-    exact graphDispersionEntropy_congr_eq hω X m L c
-  rw [integral_congr_ae hcongr, integral_const, probReal_univ, one_smul]
-
-end WattsStrogatz
-
-/-! ### 3. Logistic Map Signals on Ring Lattices -/
+/-! ### 1. Logistic Map Signals on Ring Lattices -/
 
 section LogisticSignals
 
@@ -892,7 +421,7 @@ theorem exists_ringLattice_k_lt_logistic_entropy_ne :
 
 end LogisticSignals
 
-/-! ### 4. Sine and Wiener Process Signals under Cycle and Rewired Topologies -/
+/-! ### 2. Sine and Wiener Process Signals under Cycle and Rewired Topologies -/
 
 section SineAndWiener
 
@@ -928,10 +457,32 @@ private def rewireSlotZero : WattsStrogatzSlot 4 1 → Bool :=
 private def targetTwo : WattsStrogatzSlot 4 1 → Fin 4 :=
   fun _ ↦ 2
 
+private lemma wattsStrogatzSlotList_four_one :
+    wattsStrogatzSlotList 4 1 =
+      [⟨0, 1, by decide, by decide⟩, ⟨1, 1, by decide, by decide⟩,
+       ⟨2, 1, by decide, by decide⟩, ⟨3, 1, by decide, by decide⟩] := by
+  decide
+
+private lemma rewiredCycleFour_eq :
+    wattsStrogatzGraph 4 1 rewireSlotZero targetTwo =
+      wattsStrogatzRewireStep (ringLatticeGraph 4 1)
+        (⟨0, 1, by decide, by decide⟩ : WattsStrogatzSlot 4 1) true 2 := by
+  rw [wattsStrogatzGraph_def, wattsStrogatzSlotList_four_one,
+    wattsStrogatzFold_cons, wattsStrogatzFold_cons, wattsStrogatzFold_cons,
+    wattsStrogatzFold_cons, wattsStrogatzFold_nil]
+  have hf0 : rewireSlotZero ⟨0, 1, by decide, by decide⟩ = true := rfl
+  have hf1 : rewireSlotZero ⟨1, 1, by decide, by decide⟩ = false := rfl
+  have hf2 : rewireSlotZero ⟨2, 1, by decide, by decide⟩ = false := rfl
+  have hf3 : rewireSlotZero ⟨3, 1, by decide, by decide⟩ = false := rfl
+  have ht : ∀ s, targetTwo s = 2 := fun _ ↦ rfl
+  rw [hf0, hf1, hf2, hf3, ht, ht, ht, ht,
+    wattsStrogatzRewireStep_false, wattsStrogatzRewireStep_false, wattsStrogatzRewireStep_false]
+
 private lemma rewiredCycleFour_adj_iff (u v : Fin 4) :
     (wattsStrogatzGraph 4 1 rewireSlotZero targetTwo).Adj u v ↔
       (u = 0 ∧ (v = 2 ∨ v = 3)) ∨ (u = 1 ∧ v = 2) ∨
         (u = 2 ∧ (v = 0 ∨ v = 1 ∨ v = 3)) ∨ (u = 3 ∧ (v = 0 ∨ v = 2)) := by
+  rw [rewiredCycleFour_eq, wattsStrogatzRewireStep_adj_of_valid (by decide) (by decide)]
   fin_cases u <;> fin_cases v <;> decide
 
 private lemma rewiredCycleFour_embeddingCol_one (X : Fin 4 → ℝ) :
@@ -1021,6 +572,83 @@ theorem exists_wattsStrogatz_rewire_sineSignal_entropy_lt :
     · rw [show (⟨1, _⟩ : Fin 4) = 1 from rfl, hc1, hmean]; norm_num [hX]
     · rw [show (⟨2, _⟩ : Fin 4) = 2 from rfl, hc2, hmean]; norm_num [hX]
     · rw [show (⟨3, _⟩ : Fin 4) = 3 from rfl, hc3, hmean]; norm_num [hX]
+
+/-- For any `0 < p < 1`, `wattsStrogatzGraphMeasure 4 1 p` assigns strictly positive probability to
+rewired graphs whose dispersion entropy on `sineSignal (Real.pi / 2) 0 4` strictly exceeds that of
+`SimpleGraph.cycleGraph 4`. -/
+theorem wattsStrogatzGraphMeasure_sineSignal_entropy_lt_pos {p : I} (hp0 : 0 < (p : ℝ))
+    (hp1 : (p : ℝ) < 1) :
+    let X := sineSignal (Real.pi / 2) 0 4
+    0 < wattsStrogatzGraphMeasure 4 1 p
+      {G : SimpleGraph (Fin 4) |
+        graphDispersionEntropy (SimpleGraph.cycleGraph 4) X 2 1 2 <
+          @graphDispersionEntropy (Fin 4) _ _ G (Classical.decRel G.Adj) X 2 1 2 _} := by
+  classical
+  let : MeasurableSpace (SimpleGraph (Fin 4)) := ⊤
+  let X := sineSignal (Real.pi / 2) 0 4
+  let G₀ := wattsStrogatzGraph 4 1 rewireSlotZero targetTwo
+  let E : Set (SimpleGraph (Fin 4)) :=
+    {G : SimpleGraph (Fin 4) |
+      graphDispersionEntropy (SimpleGraph.cycleGraph 4) X 2 1 2 <
+        @graphDispersionEntropy (Fin 4) _ _ G (Classical.decRel G.Adj) X 2 1 2 _}
+  have hlt : graphDispersionEntropy (SimpleGraph.cycleGraph 4) X 2 1 2 <
+      graphDispersionEntropy G₀ X 2 1 2 := by
+    have hX : X = ![0, 1, 0, -1] := by
+      funext i; fin_cases i
+      · simp [X, sineSignal_apply]
+      · simp [X, sineSignal_apply]
+      · simp [X, sineSignal_apply, show Real.pi / 2 * 2 = Real.pi by ring]
+      · simp [X, sineSignal_apply, show Real.pi / 2 * 3 = Real.pi / 2 + Real.pi by ring,
+          Real.sin_add_pi]
+    have hmean : signalMean X = 0 := by rw [signalMean_def, Fin.sum_univ_four, hX]; norm_num
+    have hstd : 0 < signalStd X := (signalStd_pos_iff X).mpr ⟨0, 1, by rw [hX]; norm_num⟩
+    rcases rewiredCycleFour_embeddingCol_one X with ⟨hc0, hc1, hc2, hc3⟩
+    refine cycleFour_vs_rewired_entropy_lt rewireSlotZero targetTwo ?_ ?_
+    · intro v; rw [matrixPatternRow_two_apply _ hstd v]
+      fin_cases v <;> rw [cycleFour_embeddingCol_one, hmean] <;> norm_num [hX]
+    · intro v; rw [matrixPatternRow_two_apply _ hstd v]
+      fin_cases v
+      · rw [show (⟨0, _⟩ : Fin 4) = 0 from rfl, hc0, hmean]; norm_num [hX]
+      · rw [show (⟨1, _⟩ : Fin 4) = 1 from rfl, hc1, hmean]; norm_num [hX]
+      · rw [show (⟨2, _⟩ : Fin 4) = 2 from rfl, hc2, hmean]; norm_num [hX]
+      · rw [show (⟨3, _⟩ : Fin 4) = 3 from rfl, hc3, hmean]; norm_num [hX]
+  have hG₀E : G₀ ∈ E := by
+    change graphDispersionEntropy (SimpleGraph.cycleGraph 4) X 2 1 2 <
+      @graphDispersionEntropy (Fin 4) _ _ G₀ (Classical.decRel G₀.Adj) X 2 1 2 _
+    rw [← @graphDispersionEntropy_congr_eq (Fin 4) _ _ G₀ G₀ _ (Classical.decRel G₀.Adj)
+      rfl X 2 1 2 _]
+    exact hlt
+  have hsupp : G₀ ∈ (wattsStrogatzGraphPMF 4 1 p).support := by
+    let s₀ : WattsStrogatzSlot 4 1 := ⟨0, 1, by decide, by decide⟩
+    let Inv : List (WattsStrogatzSlot 4 1) → SimpleGraph (Fin 4) → Prop :=
+      fun l' G' ↦ l'.Nodup ∧ (s₀ ∈ l' → ¬ G'.Adj 0 2)
+    refine mem_support_wattsStrogatzGraphPMF_of_invariant hp0 hp1 rewireSlotZero targetTwo Inv
+      ⟨nodup_wattsStrogatzSlotList 4 1, fun _ ↦ by decide⟩ ?_ ?_
+    · intro s l' G' ⟨hnod, hnot⟩
+      rw [List.nodup_cons] at hnod
+      refine ⟨hnod.2, fun hs₀ ↦ ?_⟩
+      by_cases heq : s = s₀
+      · subst heq; exact absurd hs₀ hnod.1
+      · have hfalse : rewireSlotZero s = false := by
+          simp only [rewireSlotZero, decide_eq_false_iff_not]
+          intro ⟨hu, hstep⟩
+          exact heq (WattsStrogatzSlot.ext hu hstep)
+        rw [hfalse, wattsStrogatzRewireStep_false]
+        exact hnot (List.mem_cons_of_mem s hs₀)
+    · intro s l' G' _ ⟨_, hnot⟩ hs
+      have hs_eq : s = s₀ := by
+        simp only [rewireSlotZero, decide_eq_true_eq] at hs
+        exact WattsStrogatzSlot.ext hs.1 hs.2
+      subst hs_eq
+      rw [mem_wattsStrogatzValidTargets]
+      exact ⟨by decide, hnot List.mem_cons_self⟩
+  calc
+    0 < wattsStrogatzGraphPMF 4 1 p G₀ :=
+      (PMF.apply_pos_iff _ _).mpr hsupp
+    _ = wattsStrogatzGraphMeasure 4 1 p {G₀} :=
+      (wattsStrogatzGraphMeasure_apply_singleton 4 1 p G₀).symm
+    _ ≤ wattsStrogatzGraphMeasure 4 1 p E :=
+      measure_mono (Set.singleton_subset_iff.mpr hG₀E)
 
 /-- Uniform grid sample time `i / N ∈ [0, 1]` for vertex `i : Fin N`. -/
 @[expose] noncomputable def wienerSampleTime (N : ℕ) (i : Fin N) : I :=

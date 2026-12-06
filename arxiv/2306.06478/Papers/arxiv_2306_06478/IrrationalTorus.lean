@@ -67,7 +67,7 @@ cohomology of the abelian Lie algebra `ℝ`. In fact `H^1(ℝ) ≃ ℝ ≠ 0`, a
 (`## Formalization Notes`, §5).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -106,7 +106,7 @@ private lemma diffeologicalTorus_mk_eq_iff (a s t : ℝ) :
 
 /-- The canonical projection `DiffeologicalTorus.mk a` packaged as an open-domain plot on
 `⊤ : TopologicalSpace.Opens (EuclideanSpace ℝ (Fin 1))`. -/
-def irrationalTorusPlot (a : ℝ) : OpenPlot (DiffeologicalTorus a) :=
+@[expose] def irrationalTorusPlot (a : ℝ) : OpenPlot (DiffeologicalTorus a) :=
   OpenPlot.ofPlot (fun t : EuclideanSpace ℝ (Fin 1) ↦ DiffeologicalTorus.mk a (t 0))
     ((dSmooth_diffeologicalTorus_mk a) 1 (fun t : EuclideanSpace ℝ (Fin 1) ↦ t 0)
       (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 1)).contDiff.isPlot)

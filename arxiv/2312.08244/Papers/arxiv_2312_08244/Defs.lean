@@ -39,9 +39,9 @@ characterization of data memorization under standard Lean axioms.
 ## Source correspondence
 
 * `nncapsph2lay.tex` (`arXiv:2312.08244v1`):
-  `\label{sec:model}`, `\label{eq:model1}`–`\label{eq:model4}`, `\label{sec:analysis}`,
-  `\label{eq:ta1}`–`\label{eq:ta16}`, `\label{lemma:lemma1}`, `\label{lemma:lemma2}`,
-  `\label{eq:ta31}`–`\label{eq:ta33}`, `\label{theorem:thm2}`, `\label{eq:34}`–`\label{eq:35}`.
+  Section 1.1, Eqs. (1)–(4), Section 2,
+  Eqs. (5)–(21), Lemma 1, Lemma 2,
+  Eqs. (41)–(43), Theorem 2, Eqs. (44)–(45).
 -/
 
 public section

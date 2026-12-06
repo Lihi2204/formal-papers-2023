@@ -48,7 +48,10 @@ upper-convected Maxwell ($\alpha = 0$) root for $H \ge 2$.
   `giesekusOddSeries_eq_real_sincos`, `hbShearModulus'`, `hbShearModulus''`,
   `hbFirstNormalModulus'`, `hbFirstNormalModulus''`, `hbSecondNormalModulus'`,
   `hbSecondNormalModulus''`, `hbFirstNormalModulus'_eq_sub`, `hbFirstNormalModulus''_eq_sub`,
-  `nondimFourierSigma11`, `nondimFourierSigma22`, `nondimFourierSigma12`,
+  `giesekusOddSeries_eq_hbShearModulus`, `giesekusEvenSeries_eq_hbSecondNormalModulus`,
+  `giesekusEvenSeries_sub_eq_hbFirstNormalModulus`, `nondimFourierSigma11`,
+  `nondimFourierSigma22`, `nondimFourierSigma12`, `nondimFourierSigma11_eq_giesekusEvenSeries`,
+  `nondimFourierSigma22_eq_giesekusEvenSeries`, `nondimFourierSigma12_eq_giesekusOddSeries`,
   `nondimFourierDSigma11`, `nondimFourierDSigma22`, `nondimFourierDSigma12`,
   `hasDerivAt_nondimFourierSigma11`, `hasDerivAt_nondimFourierSigma22`,
   `hasDerivAt_nondimFourierSigma12`.
@@ -56,7 +59,8 @@ upper-convected Maxwell ($\alpha = 0$) root for $H \ge 2$.
   `isConjugateSymmetric_ucmCoeff11`, `isConjugateSymmetric_ucmCoeff22`,
   `isConjugateSymmetric_ucmCoeff12`, `giesekusHBRes11_ucm`, `giesekusHBRes22_ucm`,
   `giesekusHBRes12_ucm`, `giesekusHBResidualVec_ucm`, `giesekusEvenSeries_ucm_re`,
-  `giesekusOddSeries_ucm_re`.
+  `giesekusOddSeries_ucm_re`, `hbShearModulus_ucm`, `hbFirstNormalModulus_ucm`,
+  `hbModuliPrinted_counterexample`.
 
 ## Source correspondence
 
@@ -67,12 +71,13 @@ Supplementary Material Section 2 (Eqs. (4)–(22)), and Sections 2.4–2.5 (ll. 
 
 ## Formalization notes
 
-In `Supplementary_material.pdf` (Section 2, pages S6 and S8), Eqs. (14) and (21) write the dummy
-summation variable in the shear-stress quadratic term as $q$ while evaluating $C_{2p+1}
-C_{2(k-q)-1}$, and the paragraph following Eq. (22) writes $|2k| > 2H$ and $|2k+1| > 2H+1$ for
-the truncation bounds; the main paper (`giesekus.latex`, ll. 510–520, `eq:eq_for_T11` and
-`eq:eq_for_T22`) gives the exact summation index $m$ and exact truncation bounds $|j| > 2H - 2$
-and $|j| > 2H - 1$, which are followed here.
+- `Supplementary_material.pdf` (Sec. 2, pp. S6, S8) writes dummy index $q$ in $C_{2p+1}
+  C_{2(k-q)-1}$ (Eqs. (14), (21)) and $|2k| > 2H$, $|2k+1| > 2H+1$; `giesekus.latex`
+  (ll. 510–520) gives the exact index $m$ and bounds $|j| > 2H - 2$, $|j| > 2H - 1$.
+- `giesekus.latex` (ll. 543–545) omits the $1/\gamma_0$ (shear) and $1/\gamma_0^2$ (normal)
+  normalizations from `eq:shear`–`eq:secondNormal` and `eq:sigma`, and doubles the $n = 0$ mode in
+  $F_n'', S_n''$; `hbShearModulus*`, `hbFirstNormalModulus*`, `hbSecondNormalModulus*` are repaired
+  accordingly (`*Printed` variants witness literal formulas in `hbModuliPrinted_counterexample`).
 -/
 
 public section
@@ -648,7 +653,7 @@ theorem fourierCoeffOn_complexGiesekusRes11_odd (p : GiesekusParams) (s : Oscill
       (giesekusEvenSeries H (fun m ↦ Complex.I * m * s.angFreq * A m) s.angFreq)) n = 0 := by
   refine fourierCoeffOn_eq_zero_of_half_period_eq hω hT ?_ ?_ hn
   · unfold complexGiesekusRes11; simp only [OscillatoryShear.shearRate_def]; fun_prop
-  · intro t; rw [complexGiesekusRes11_def, complexGiesekusRes11_def,
+  · intro t; rw [complexGiesekusRes11_def p s, complexGiesekusRes11_def p s,
       giesekusEvenSeries_half_period_eq _ _ hω.ne', giesekusEvenSeries_half_period_eq _ _ hω.ne',
       giesekusOddSeries_half_period_neg _ _ hω.ne', shearRate_complex_half_period s hω t]; ring
 
@@ -689,7 +694,7 @@ theorem fourierCoeffOn_complexGiesekusRes22_odd (p : GiesekusParams) {ω : ℝ} 
     (giesekusEvenSeries H (fun m ↦ Complex.I * m * ω * B m) ω)) n = 0 := by
   refine fourierCoeffOn_eq_zero_of_half_period_eq hω hT ?_ ?_ hn
   · unfold complexGiesekusRes22; fun_prop
-  · intro t; simp only [complexGiesekusRes22_def, giesekusEvenSeries_half_period_eq _ _ hω.ne',
+  · intro t; simp only [complexGiesekusRes22_def p, giesekusEvenSeries_half_period_eq _ _ hω.ne',
       giesekusOddSeries_half_period_neg _ _ hω.ne']; ring
 
 /-- **Fourier projection & convolution derivation for $(1,2)$ (Supp. Eqs. (15)–(19), (22))**:
@@ -768,7 +773,7 @@ theorem fourierCoeffOn_complexGiesekusRes12_even (p : GiesekusParams) (s : Oscil
       (giesekusOddSeries H (fun m ↦ Complex.I * m * s.angFreq * C m) s.angFreq)) n = 0 := by
   refine fourierCoeffOn_eq_zero_of_half_period_neg hω hT ?_ ?_ hn
   · unfold complexGiesekusRes12; simp only [OscillatoryShear.shearRate_def]; fun_prop
-  · intro t; rw [complexGiesekusRes12_def, complexGiesekusRes12_def,
+  · intro t; rw [complexGiesekusRes12_def p s, complexGiesekusRes12_def p s,
       giesekusEvenSeries_half_period_eq _ _ hω.ne', giesekusEvenSeries_half_period_eq _ _ hω.ne',
       giesekusOddSeries_half_period_neg _ _ hω.ne', giesekusOddSeries_half_period_neg _ _ hω.ne',
       Complex.ofReal_mul, Complex.ofReal_mul, shearRate_complex_half_period s hω t]; ring
@@ -811,7 +816,7 @@ private lemma sum_Icc_odd_conj_symm (H : ℕ) {C : ℤ → ℂ} (hC : IsConjugat
 theorem isConjugateSymmetric_giesekusHBRes11 (p : GiesekusParams) (s : OscillatoryShear) (H : ℕ)
     {A C : ℤ → ℂ} (hA : IsConjugateSymmetric A) (hC : IsConjugateSymmetric C) :
     IsConjugateSymmetric (giesekusHBRes11 p s H A C) := by
-  rw [isConjugateSymmetric_iff]; intro k; rw [giesekusHBRes11_def, giesekusHBRes11_def]
+  rw [isConjugateSymmetric_iff]; intro k; rw [giesekusHBRes11_def p s, giesekusHBRes11_def p s]
   simp only [map_sub, map_add, map_mul, sum_Icc_even_conj_symm H hA k,
     sum_Icc_odd_conj_symm H hC k, Complex.conj_I, Complex.conj_ofReal, map_intCast,
     ← hA.neg_apply (2 * k), ← hC.neg_apply (2 * k - 1), ← hC.neg_apply (2 * k + 1),
@@ -824,7 +829,7 @@ theorem isConjugateSymmetric_giesekusHBRes11 (p : GiesekusParams) (s : Oscillato
 theorem isConjugateSymmetric_giesekusHBRes22 (p : GiesekusParams) (s : OscillatoryShear) (H : ℕ)
     {B C : ℤ → ℂ} (hB : IsConjugateSymmetric B) (hC : IsConjugateSymmetric C) :
     IsConjugateSymmetric (giesekusHBRes22 p s H B C) := by
-  rw [isConjugateSymmetric_iff]; intro k; rw [giesekusHBRes22_def, giesekusHBRes22_def]
+  rw [isConjugateSymmetric_iff]; intro k; rw [giesekusHBRes22_def p s, giesekusHBRes22_def p s]
   simp only [map_add, map_mul, sum_Icc_even_conj_symm H hB k, sum_Icc_odd_conj_symm H hC k,
     Complex.conj_I, Complex.conj_ofReal, map_intCast, ← hB.neg_apply (2 * k),
     show -(2 * k) = 2 * (-k) by ring]
@@ -940,47 +945,119 @@ theorem giesekusOddSeries_eq_real_sincos (H : ℕ) {C : ℤ → ℂ} (hC : IsCon
     simp only [Complex.ofReal_add, Complex.ofReal_mul, Complex.ofReal_neg, Complex.cos_neg,
       Complex.sin_neg, ← Complex.ofReal_cos, ← Complex.ofReal_sin, ← hsin, ← hcos]; ring
 
-/-- Complex harmonic shear sine modulus $G_n' = i(C_n - C_{-n})$ (ll. 543–545). -/
-def hbShearModulus' (C : ℤ → ℂ) (n : ℤ) : ℂ := Complex.I * (C n - C (-n))
-theorem hbShearModulus'_def (C : ℤ → ℂ) (n : ℤ) :
-    hbShearModulus' C n = Complex.I * (C n - C (-n)) := by rfl
-
-/-- Complex harmonic shear cosine modulus $G_n'' = C_n + C_{-n}$ (ll. 543–545). -/
-def hbShearModulus'' (C : ℤ → ℂ) (n : ℤ) : ℂ := C n + C (-n)
-theorem hbShearModulus''_def (C : ℤ → ℂ) (n : ℤ) : hbShearModulus'' C n = C n + C (-n) := by rfl
-
-/-- Complex harmonic first normal stress difference sine modulus $F_n'$ (ll. 543–545). -/
-def hbFirstNormalModulus' (A B : ℤ → ℂ) (n : ℤ) : ℂ :=
+/-- Normalized complex shear sine modulus $G_n' = i(C_n - C_{-n}) / \gamma_0$ (`eq:shear`). -/
+noncomputable def hbShearModulus' (C : ℤ → ℂ) (γ₀ : ℝ) (n : ℤ) : ℂ :=
+  Complex.I * (C n - C (-n)) / (γ₀ : ℂ)
+theorem hbShearModulus'_def (C : ℤ → ℂ) (γ₀ : ℝ) (n : ℤ) :
+    hbShearModulus' C γ₀ n = Complex.I * (C n - C (-n)) / (γ₀ : ℂ) := by rfl
+/-- Normalized complex shear cosine modulus $G_n'' = (C_n + C_{-n}) / \gamma_0$ ($n \ne 0$). -/
+noncomputable def hbShearModulus'' (C : ℤ → ℂ) (γ₀ : ℝ) (n : ℤ) : ℂ :=
+  (if n = 0 then C 0 else C n + C (-n)) / (γ₀ : ℂ)
+theorem hbShearModulus''_def (C : ℤ → ℂ) (γ₀ : ℝ) (n : ℤ) :
+    hbShearModulus'' C γ₀ n = (if n = 0 then C 0 else C n + C (-n)) / (γ₀ : ℂ) := by rfl
+/-- Normalized complex $N_1$ sine modulus $F_n' = i((A_n-B_n)-(A_{-n}-B_{-n}))/\gamma_0^2$. -/
+noncomputable def hbFirstNormalModulus' (A B : ℤ → ℂ) (γ₀ : ℝ) (n : ℤ) : ℂ :=
+  Complex.I * ((A n - B n) - (A (-n) - B (-n))) / ((γ₀ ^ 2 : ℝ) : ℂ)
+theorem hbFirstNormalModulus'_def (A B : ℤ → ℂ) (γ₀ : ℝ) (n : ℤ) :
+    hbFirstNormalModulus' A B γ₀ n =
+      Complex.I * ((A n - B n) - (A (-n) - B (-n))) / ((γ₀ ^ 2 : ℝ) : ℂ) := by rfl
+/-- Normalized complex $N_1$ cosine modulus: $(A_0 - B_0)/\gamma_0^2$ at $n = 0$, else
+$((A_n - B_n) + (A_{-n} - B_{-n})) / \gamma_0^2$. -/
+noncomputable def hbFirstNormalModulus'' (A B : ℤ → ℂ) (γ₀ : ℝ) (n : ℤ) : ℂ :=
+  (if n = 0 then A 0 - B 0 else (A n - B n) + (A (-n) - B (-n))) / ((γ₀ ^ 2 : ℝ) : ℂ)
+theorem hbFirstNormalModulus''_def (A B : ℤ → ℂ) (γ₀ : ℝ) (n : ℤ) :
+    hbFirstNormalModulus'' A B γ₀ n =
+      (if n = 0 then A 0 - B 0 else (A n - B n) + (A (-n) - B (-n))) / ((γ₀ ^ 2 : ℝ) : ℂ) := by
+  rfl
+/-- Normalized complex $N_2$ sine modulus $S_n' = i(B_n - B_{-n}) / \gamma_0^2$. -/
+noncomputable def hbSecondNormalModulus' (B : ℤ → ℂ) (γ₀ : ℝ) (n : ℤ) : ℂ :=
+  Complex.I * (B n - B (-n)) / ((γ₀ ^ 2 : ℝ) : ℂ)
+theorem hbSecondNormalModulus'_def (B : ℤ → ℂ) (γ₀ : ℝ) (n : ℤ) :
+    hbSecondNormalModulus' B γ₀ n = Complex.I * (B n - B (-n)) / ((γ₀ ^ 2 : ℝ) : ℂ) := by rfl
+/-- Normalized complex $N_2$ cosine modulus: $B_0/\gamma_0^2$ at $n = 0$, else
+$(B_n + B_{-n}) / \gamma_0^2$. -/
+noncomputable def hbSecondNormalModulus'' (B : ℤ → ℂ) (γ₀ : ℝ) (n : ℤ) : ℂ :=
+  (if n = 0 then B 0 else B n + B (-n)) / ((γ₀ ^ 2 : ℝ) : ℂ)
+theorem hbSecondNormalModulus''_def (B : ℤ → ℂ) (γ₀ : ℝ) (n : ℤ) :
+    hbSecondNormalModulus'' B γ₀ n =
+      (if n = 0 then B 0 else B n + B (-n)) / ((γ₀ ^ 2 : ℝ) : ℂ) := by rfl
+/-- Literally printed unnormalized $G_n' = i(C_n - C_{-n})$ (`giesekus.latex`, ll. 543–545). -/
+def hbShearModulus'Printed (C : ℤ → ℂ) (n : ℤ) : ℂ := Complex.I * (C n - C (-n))
+/-- Literally printed unnormalized $G_n'' = C_n + C_{-n}$ (`giesekus.latex`, ll. 543–545). -/
+def hbShearModulus''Printed (C : ℤ → ℂ) (n : ℤ) : ℂ := C n + C (-n)
+/-- Literally printed unnormalized $F_n' = i((A_n - B_n) - (A_{-n} - B_{-n}))$ (ll. 543–545). -/
+def hbFirstNormalModulus'Printed (A B : ℤ → ℂ) (n : ℤ) : ℂ :=
   Complex.I * ((A n - B n) - (A (-n) - B (-n)))
-theorem hbFirstNormalModulus'_def (A B : ℤ → ℂ) (n : ℤ) :
-    hbFirstNormalModulus' A B n = Complex.I * ((A n - B n) - (A (-n) - B (-n))) := by rfl
-
-/-- Complex harmonic first normal stress difference cosine modulus $F_n''$ (ll. 543–545). -/
-def hbFirstNormalModulus'' (A B : ℤ → ℂ) (n : ℤ) : ℂ := (A n - B n) + (A (-n) - B (-n))
-theorem hbFirstNormalModulus''_def (A B : ℤ → ℂ) (n : ℤ) :
-    hbFirstNormalModulus'' A B n = (A n - B n) + (A (-n) - B (-n)) := by rfl
-
-/-- Complex harmonic second normal stress difference sine modulus $S_n' = i(B_n - B_{-n})$
-(ll. 543–545). -/
-def hbSecondNormalModulus' (B : ℤ → ℂ) (n : ℤ) : ℂ := Complex.I * (B n - B (-n))
-theorem hbSecondNormalModulus'_def (B : ℤ → ℂ) (n : ℤ) :
-    hbSecondNormalModulus' B n = Complex.I * (B n - B (-n)) := by rfl
-
-/-- Complex harmonic second normal stress difference cosine modulus $S_n'' = B_n + B_{-n}$
-(ll. 543–545). -/
-def hbSecondNormalModulus'' (B : ℤ → ℂ) (n : ℤ) : ℂ := B n + B (-n)
-theorem hbSecondNormalModulus''_def (B : ℤ → ℂ) (n : ℤ) :
-    hbSecondNormalModulus'' B n = B n + B (-n) := by rfl
+/-- Literally printed unnormalized $F_n'' = (A_n - B_n) + (A_{-n} - B_{-n})$ (ll. 543–545). -/
+def hbFirstNormalModulus''Printed (A B : ℤ → ℂ) (n : ℤ) : ℂ := (A n - B n) + (A (-n) - B (-n))
+/-- Literally printed unnormalized $S_n' = i(B_n - B_{-n})$ (`giesekus.latex`, ll. 543–545). -/
+def hbSecondNormalModulus'Printed (B : ℤ → ℂ) (n : ℤ) : ℂ := Complex.I * (B n - B (-n))
+/-- Literally printed unnormalized $S_n'' = B_n + B_{-n}$ (`giesekus.latex`, ll. 543–545). -/
+def hbSecondNormalModulus''Printed (B : ℤ → ℂ) (n : ℤ) : ℂ := B n + B (-n)
 
 /-- Algebraic relation $F_n' = P_n' - Q_n'$ (lines 634–636). -/
-theorem hbFirstNormalModulus'_eq_sub (A B : ℤ → ℂ) (n : ℤ) :
-    hbFirstNormalModulus' A B n = hbSecondNormalModulus' A n - hbSecondNormalModulus' B n := by
+theorem hbFirstNormalModulus'_eq_sub (A B : ℤ → ℂ) (γ₀ : ℝ) (n : ℤ) :
+    hbFirstNormalModulus' A B γ₀ n =
+      hbSecondNormalModulus' A γ₀ n - hbSecondNormalModulus' B γ₀ n := by
   rw [hbFirstNormalModulus'_def, hbSecondNormalModulus'_def, hbSecondNormalModulus'_def]; ring
-
 /-- Algebraic relation $F_n'' = P_n'' - Q_n''$ (lines 634–636). -/
-theorem hbFirstNormalModulus''_eq_sub (A B : ℤ → ℂ) (n : ℤ) :
-    hbFirstNormalModulus'' A B n = hbSecondNormalModulus'' A n - hbSecondNormalModulus'' B n := by
-  rw [hbFirstNormalModulus''_def, hbSecondNormalModulus''_def, hbSecondNormalModulus''_def]; ring
+theorem hbFirstNormalModulus''_eq_sub (A B : ℤ → ℂ) (γ₀ : ℝ) (n : ℤ) :
+    hbFirstNormalModulus'' A B γ₀ n =
+      hbSecondNormalModulus'' A γ₀ n - hbSecondNormalModulus'' B γ₀ n := by
+  rw [hbFirstNormalModulus''_def, hbSecondNormalModulus''_def, hbSecondNormalModulus''_def]
+  split_ifs <;> ring
+
+private lemma div_ofReal_re (z : ℂ) (r : ℝ) : (z / (r : ℂ)).re = z.re / r := by
+  by_cases hr : r = 0
+  · subst hr; simp
+  · rw [div_eq_mul_inv, ← Complex.ofReal_inv, mul_comm, Complex.re_ofReal_mul, div_eq_inv_mul]
+
+/-- Reconstruction of `giesekusOddSeries` from `hbShearModulus'` and `hbShearModulus''`
+(Eq. `eq:shear`). -/
+theorem giesekusOddSeries_eq_hbShearModulus (H : ℕ) {C : ℤ → ℂ} (hC : IsConjugateSymmetric C)
+    {γ₀ : ℝ} (hγ : γ₀ ≠ 0) (ω t : ℝ) : (giesekusOddSeries H C ω t).re = γ₀ * ∑ k ∈ Finset.range H,
+    ((hbShearModulus' C γ₀ (2 * (k : ℤ) + 1)).re * Real.sin ((2 * (k : ℤ) + 1 : ℝ) * ω * t) +
+     (hbShearModulus'' C γ₀ (2 * (k : ℤ) + 1)).re * Real.cos ((2 * (k : ℤ) + 1 : ℝ) * ω * t)) := by
+  rw [giesekusOddSeries_eq_real_sincos H hC ω t, Complex.ofReal_re, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun k _ ↦ ?_
+  have hnz : 2 * (k : ℤ) + 1 ≠ 0 := by omega
+  rw [hbShearModulus'_def, hbShearModulus''_def]; simp only [hnz, ↓reduceIte]
+  rw [div_ofReal_re, div_ofReal_re]; field_simp [hγ]
+/-- Reconstruction of `giesekusEvenSeries` from `hbSecondNormalModulus'` and
+`hbSecondNormalModulus''` (Eq. `eq:secondNormal`). -/
+theorem giesekusEvenSeries_eq_hbSecondNormalModulus {H : ℕ} (hH : 1 ≤ H) {B : ℤ → ℂ}
+    (hB : IsConjugateSymmetric B) {γ₀ : ℝ} (hγ : γ₀ ≠ 0) (ω t : ℝ) :
+    (giesekusEvenSeries H B ω t).re = γ₀ ^ 2 * ∑ k ∈ Finset.range H,
+      ((hbSecondNormalModulus' B γ₀ (2 * (k : ℤ))).re * Real.sin ((2 * (k : ℤ) : ℝ) * ω * t) +
+       (hbSecondNormalModulus'' B γ₀ (2 * (k : ℤ))).re *
+         Real.cos ((2 * (k : ℤ) : ℝ) * ω * t)) := by
+  rw [giesekusEvenSeries_eq_real_sincos hH hB ω t, Complex.ofReal_re]
+  have hrange : Finset.range H = insert 0 ((Finset.Icc 1 (H - 1))) := by
+    ext k; simp only [Finset.mem_range, Finset.mem_insert, Finset.mem_Icc]; omega
+  rw [hrange, Finset.sum_insert (by simp), mul_add, Finset.mul_sum]; congr 1
+  · rw [hbSecondNormalModulus'_def, hbSecondNormalModulus''_def]
+    simp only [Nat.cast_zero, Int.cast_zero, mul_zero, neg_zero, sub_self, zero_div,
+      Complex.zero_re, Real.sin_zero, zero_mul, ↓reduceIte, Real.cos_zero, mul_one, zero_add,
+      div_ofReal_re]
+    field_simp [hγ]
+  · refine Finset.sum_congr rfl fun k hk ↦ ?_
+    have hk0 : 2 * (k : ℤ) ≠ 0 := by rw [Finset.mem_Icc] at hk; omega
+    rw [hbSecondNormalModulus'_def, hbSecondNormalModulus''_def]; simp only [hk0, ↓reduceIte]
+    rw [div_ofReal_re, div_ofReal_re]; field_simp [hγ]
+/-- Reconstruction of $N_1 = \sigma_{11} - \sigma_{22}$ from `hbFirstNormalModulus'` and
+`hbFirstNormalModulus''` (Eq. `eq:firstNormal`). -/
+theorem giesekusEvenSeries_sub_eq_hbFirstNormalModulus {H : ℕ} (hH : 1 ≤ H) {A B : ℤ → ℂ}
+    (hA : IsConjugateSymmetric A) (hB : IsConjugateSymmetric B) {γ₀ : ℝ} (hγ : γ₀ ≠ 0)
+    (ω t : ℝ) : (giesekusEvenSeries H A ω t - giesekusEvenSeries H B ω t).re =
+    γ₀ ^ 2 * ∑ k ∈ Finset.range H,
+      ((hbFirstNormalModulus' A B γ₀ (2 * (k : ℤ))).re * Real.sin ((2 * (k : ℤ) : ℝ) * ω * t) +
+       (hbFirstNormalModulus'' A B γ₀ (2 * (k : ℤ))).re *
+         Real.cos ((2 * (k : ℤ) : ℝ) * ω * t)) := by
+  rw [Complex.sub_re, giesekusEvenSeries_eq_hbSecondNormalModulus hH hA hγ ω t,
+    giesekusEvenSeries_eq_hbSecondNormalModulus hH hB hγ ω t, ← mul_sub, ← Finset.sum_sub_distrib]
+  congr 1; refine Finset.sum_congr rfl fun k _ ↦ ?_
+  rw [hbFirstNormalModulus'_eq_sub, hbFirstNormalModulus''_eq_sub, Complex.sub_re, Complex.sub_re]
+  ring
 
 /-- Dimensionless Fourier series of $\tilde{\sigma}_{11}(\tilde{t})$ (Eq. `eq:sigma`, line 623). -/
 noncomputable def nondimFourierSigma11 (p : GiesekusParams) (s : OscillatoryShear) (H : ℕ)
@@ -1017,6 +1094,42 @@ theorem nondimFourierSigma12_def (p : GiesekusParams) (s : OscillatoryShear) (H 
     (1 / (p.modulus * weissenbergNumber p s)) * ∑ k ∈ Finset.range H,
       s.strainAmp * (G' (2 * k + 1) * Real.sin ((2 * k + 1 : ℝ) * deborahNumber p s * tTilde) +
         G'' (2 * k + 1) * Real.cos ((2 * k + 1 : ℝ) * deborahNumber p s * tTilde)) := by rfl
+
+/-- Bridge between `nondimFourierSigma11` (`eq:sigma`) and `giesekusEvenSeries`. -/
+theorem nondimFourierSigma11_eq_giesekusEvenSeries (p : GiesekusParams) (s : OscillatoryShear)
+    {H : ℕ} (hH : 1 ≤ H) {A : ℤ → ℂ} (hA : IsConjugateSymmetric A) (hγ : s.strainAmp ≠ 0)
+    (tTilde : ℝ) : nondimFourierSigma11 p s H
+      (fun n ↦ (hbSecondNormalModulus' A s.strainAmp n).re)
+      (fun n ↦ (hbSecondNormalModulus'' A s.strainAmp n).re) tTilde =
+    (giesekusEvenSeries H A s.angFreq (p.relaxTime * tTilde)).re /
+      (p.modulus * weissenbergNumber p s) := by
+  rw [nondimFourierSigma11_def, giesekusEvenSeries_eq_hbSecondNormalModulus hH hA hγ,
+    ← Finset.mul_sum, deborahNumber_def]
+  have harg : ∀ k : ℕ, (2 * (k : ℝ)) * (p.relaxTime * s.angFreq) * tTilde =
+      (2 * ((k : ℤ) : ℝ)) * s.angFreq * (p.relaxTime * tTilde) := fun k ↦ by push_cast; ring
+  simp_rw [harg]; push_cast; rw [one_div_mul_eq_div]
+/-- Bridge between `nondimFourierSigma22` (`eq:sigma`) and `giesekusEvenSeries`. -/
+theorem nondimFourierSigma22_eq_giesekusEvenSeries (p : GiesekusParams) (s : OscillatoryShear)
+    {H : ℕ} (hH : 1 ≤ H) {B : ℤ → ℂ} (hB : IsConjugateSymmetric B) (hγ : s.strainAmp ≠ 0)
+    (tTilde : ℝ) : nondimFourierSigma22 p s H
+      (fun n ↦ (hbSecondNormalModulus' B s.strainAmp n).re)
+      (fun n ↦ (hbSecondNormalModulus'' B s.strainAmp n).re) tTilde =
+    (giesekusEvenSeries H B s.angFreq (p.relaxTime * tTilde)).re /
+      (p.modulus * weissenbergNumber p s) :=
+  nondimFourierSigma11_eq_giesekusEvenSeries p s hH hB hγ tTilde
+/-- Bridge between `nondimFourierSigma12` (`eq:sigma`) and `giesekusOddSeries`. -/
+theorem nondimFourierSigma12_eq_giesekusOddSeries (p : GiesekusParams) (s : OscillatoryShear)
+    (H : ℕ) {C : ℤ → ℂ} (hC : IsConjugateSymmetric C) (hγ : s.strainAmp ≠ 0) (tTilde : ℝ) :
+    nondimFourierSigma12 p s H
+      (fun n ↦ (hbShearModulus' C s.strainAmp n).re)
+      (fun n ↦ (hbShearModulus'' C s.strainAmp n).re) tTilde =
+    (giesekusOddSeries H C s.angFreq (p.relaxTime * tTilde)).re /
+      (p.modulus * weissenbergNumber p s) := by
+  rw [nondimFourierSigma12_def, giesekusOddSeries_eq_hbShearModulus H hC hγ, ← Finset.mul_sum,
+    deborahNumber_def]
+  have harg : ∀ k : ℕ, (2 * (k : ℝ) + 1) * (p.relaxTime * s.angFreq) * tTilde =
+      (2 * ((k : ℤ) : ℝ) + 1) * s.angFreq * (p.relaxTime * tTilde) := fun k ↦ by push_cast; ring
+  simp_rw [harg]; push_cast; rw [one_div_mul_eq_div]
 
 /-- Symbolic $\tilde{t}$-derivative of $\tilde{\sigma}_{11}$ (Eq. `eq:dSigma`, line 650). -/
 noncomputable def nondimFourierDSigma11 (p : GiesekusParams) (s : OscillatoryShear) (H : ℕ)
@@ -1173,7 +1286,7 @@ theorem isConjugateSymmetric_ucmCoeff11 (p : GiesekusParams) (s : OscillatoryShe
 
 theorem isConjugateSymmetric_ucmCoeff22 (p : GiesekusParams) (s : OscillatoryShear) :
     IsConjugateSymmetric (ucmCoeff22 p s) := by
-  rw [isConjugateSymmetric_iff]; intro _; simp [ucmCoeff22_def]
+  rw [isConjugateSymmetric_iff]; intro _; simp [ucmCoeff22_def p s]
 
 theorem isConjugateSymmetric_ucmCoeff12 (p : GiesekusParams) (s : OscillatoryShear) :
     IsConjugateSymmetric (ucmCoeff12 p s) := by
@@ -1223,7 +1336,7 @@ algebraic equations $R_k^{22} = 0$ for every $k \in \mathbb{Z}$ and $H \ge 0$. -
 theorem giesekusHBRes22_ucm {p : GiesekusParams} (s : OscillatoryShear)
     (hα : p.anisotropy = 0) (H : ℕ) (k : ℤ) :
     giesekusHBRes22 p s H (ucmCoeff22 p s) (ucmCoeff12 p s) k = 0 := by
-  simp [giesekusHBRes22_def, ucmCoeff22_def, hα]
+  simp [giesekusHBRes22_def p s, ucmCoeff22_def p s, hα]
 
 /-- In the UCM limit ($\alpha = 0$, $\lambda \ne 0$), `(ucmCoeff11, ucmCoeff22, ucmCoeff12)` solves
 the $(1,2)$ Giesekus HB algebraic equations $R_k^{12} = 0$ for every $k \in \mathbb{Z}$ and
@@ -1298,6 +1411,74 @@ theorem giesekusOddSeries_ucm_re (p : GiesekusParams) (s : OscillatoryShear)
     rw [ucmCoeff12_eq_zero_of_ne p s (by omega) (by omega),
       ucmCoeff12_eq_zero_of_ne p s (by omega) (by omega)]; simp, add_zero]
   simp only [ucmCoeff12_def, saosShearStress_def]; simp; ring
+
+/-- For $\gamma_0 \ne 0$, `hbShearModulus'` and `hbShearModulus''` on `ucmCoeff12` recover
+$G'(\omega), G''(\omega)$. -/
+theorem hbShearModulus_ucm {p : GiesekusParams} {s : OscillatoryShear} (hγ : s.strainAmp ≠ 0) :
+    hbShearModulus' (ucmCoeff12 p s) s.strainAmp 1 =
+      (storageModulus p.modulus p.relaxTime s.angFreq : ℂ) ∧
+    hbShearModulus'' (ucmCoeff12 p s) s.strainAmp 1 =
+      (lossModulus p.modulus p.relaxTime s.angFreq : ℂ) := by
+  have hγc : (s.strainAmp : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hγ
+  simp only [hbShearModulus'_def, hbShearModulus''_def, ucmCoeff12_def,
+    show (1 : ℤ) ≠ 0 by omega, show (-1 : ℤ) ≠ 1 by omega, ↓reduceIte]
+  constructor
+  · field_simp [hγc]; push_cast
+    linear_combination -(s.strainAmp : ℂ) *
+      (storageModulus p.modulus p.relaxTime s.angFreq : ℂ) * Complex.I_sq
+  · field_simp [hγc]; push_cast; ring
+/-- For $\gamma_0 \ne 0$, `hbFirstNormalModulus'` and `hbFirstNormalModulus''` on
+`ucmCoeff11, ucmCoeff22` recover $F_0'', F_2', F_2''$. -/
+theorem hbFirstNormalModulus_ucm {p : GiesekusParams} {s : OscillatoryShear}
+    (hγ : s.strainAmp ≠ 0) :
+    hbFirstNormalModulus'' (ucmCoeff11 p s) (ucmCoeff22 p s) s.strainAmp 0 =
+      (storageModulus p.modulus p.relaxTime s.angFreq : ℂ) ∧
+    hbFirstNormalModulus' (ucmCoeff11 p s) (ucmCoeff22 p s) s.strainAmp 2 =
+      ((lossModulus p.modulus p.relaxTime s.angFreq -
+        lossModulus p.modulus p.relaxTime (2 * s.angFreq) / 2 : ℝ) : ℂ) ∧
+    hbFirstNormalModulus'' (ucmCoeff11 p s) (ucmCoeff22 p s) s.strainAmp 2 =
+      ((-storageModulus p.modulus p.relaxTime s.angFreq +
+        storageModulus p.modulus p.relaxTime (2 * s.angFreq) / 2 : ℝ) : ℂ) := by
+  have hγc : (s.strainAmp : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hγ
+  simp only [hbFirstNormalModulus'_def, hbFirstNormalModulus''_def, ucmCoeff11_def, ucmCoeff22_def,
+    show (2 : ℤ) ≠ 0 by omega, show (-2 : ℤ) ≠ 0 by omega, show (-2 : ℤ) ≠ 2 by omega, ↓reduceIte]
+  refine ⟨?_, ?_, ?_⟩
+  · field_simp [hγc]; push_cast; ring
+  · field_simp [hγc]; push_cast
+    linear_combination -2 * ((s.strainAmp : ℂ) ^ 2 / 2 *
+      ((lossModulus p.modulus p.relaxTime s.angFreq : ℂ) -
+        (lossModulus p.modulus p.relaxTime (2 * s.angFreq) : ℂ) / 2)) * Complex.I_sq
+  · field_simp [hγc]; push_cast; ring
+/-- Counterexample showing the literally printed formulas (`giesekus.latex`, ll. 543–545) scale
+incorrectly for $\gamma_0 \ne 1$ and double the $n = 0$ mode even at $\gamma_0 = 1$. -/
+theorem hbModuliPrinted_counterexample :
+    let p : GiesekusParams := ⟨1, 1, 0, 0⟩
+    let s₁ : OscillatoryShear := ⟨1, 1⟩
+    let s₂ : OscillatoryShear := ⟨2, 1⟩
+    hbShearModulus'Printed (ucmCoeff12 p s₂) 1 ≠
+      (storageModulus p.modulus p.relaxTime s₂.angFreq : ℂ) ∧
+    hbShearModulus''Printed (ucmCoeff12 p s₂) 1 ≠
+      (lossModulus p.modulus p.relaxTime s₂.angFreq : ℂ) ∧
+    hbFirstNormalModulus'Printed (ucmCoeff11 p s₂) (ucmCoeff22 p s₂) 2 ≠
+      hbFirstNormalModulus' (ucmCoeff11 p s₂) (ucmCoeff22 p s₂) s₂.strainAmp 2 ∧
+    hbFirstNormalModulus''Printed (ucmCoeff11 p s₁) (ucmCoeff22 p s₁) 0 ≠
+      (storageModulus p.modulus p.relaxTime s₁.angFreq : ℂ) ∧
+    hbSecondNormalModulus'Printed (ucmCoeff11 p s₂) 2 ≠
+      hbSecondNormalModulus' (ucmCoeff11 p s₂) s₂.strainAmp 2 ∧
+    hbSecondNormalModulus''Printed (ucmCoeff11 p s₁) 0 ≠ (ucmCoeff11 p s₁ 0) := by
+  dsimp only
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
+    · intro h
+      have hre := congrArg Complex.re h
+      simp only [hbShearModulus'Printed, hbShearModulus''Printed, hbFirstNormalModulus'Printed,
+        hbFirstNormalModulus''Printed, hbSecondNormalModulus'Printed,
+        hbSecondNormalModulus''Printed, hbFirstNormalModulus'_def, hbSecondNormalModulus'_def,
+        ucmCoeff11_def, ucmCoeff22_def, ucmCoeff12_def, storageModulus_def, lossModulus_def,
+        div_ofReal_re, Complex.mul_re, Complex.add_re, Complex.sub_re, Complex.ofReal_re,
+        Complex.ofReal_im, Complex.I_re, Complex.I_im, show (-1 : ℤ) ≠ 1 by omega,
+        show (2 : ℤ) ≠ 0 by omega, show (-2 : ℤ) ≠ 0 by omega, show (-2 : ℤ) ≠ 2 by omega,
+        ↓reduceIte] at hre
+      norm_num at hre
 
 end Papers.arxiv_2301_11131
 

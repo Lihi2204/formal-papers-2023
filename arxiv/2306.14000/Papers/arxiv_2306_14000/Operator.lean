@@ -65,11 +65,11 @@ $a(u) = u^{-1}$, and the operator sets $\mathcal{A}_a$ and $\mathcal{A}$.
 ## Source correspondence
 
 - `main.tex`:
-  - Equation `\eqref{ho1}` (`\label{ho1}`, lines 99–102):
+  - Eq. (1) (`main.tex:99-102`):
     `HasClassicalHausdorffWeight`, `hausdorffClassicalOp`,
     `hausdorffClassicalOp_apply_ae`,
     `norm_hausdorffClassicalOp_le`.
-  - Equations `\eqref{ho2}` and `\eqref{ho3}` (`\label{ho2}`, `\label{ho3}`, lines 107–114):
+  - Eqs. (2)–(3) (`main.tex:107-114`):
     `HasHausdorffWeight`, `hausdorffOp_lintegral_enorm_sq_le`,
     `hausdorffOp_integrable_ae`, `memLp_hausdorffOp`,
     `hausdorffOp`, `hausdorffOp_apply_ae`,

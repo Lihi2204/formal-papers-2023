@@ -70,7 +70,7 @@ Anchored to `ccspp_subgradient.tex` (`arXiv:2305.15653v1`):
   `asm_weighted_sum_tendsto`.
 -/
 
-@[expose] public section
+public section
 
 open Set BigOperators Filter Optimization
 open scoped InnerProductSpace Topology
@@ -88,6 +88,7 @@ variable {H₁ H₂ : Type*} [NormedAddCommGroup H₁] [InnerProductSpace ℝ H�
 `X × Y` with step sizes `t : ℕ → ℝ`, primal iterates `x : ℕ → H₁` with partial subgradients
 `g k ∈ ∂_X f(·, y k)(x k)`, and dual iterates `y : ℕ → H₂` with partial subgradients
 `h k ∈ ∂_Y (-f(x k, ·))(y k)`. -/
+@[nolint defsWithUnderscore]
 def IsAsmTraj (X : Set H₁) (Y : Set H₂) (f : H₁ → H₂ → ℝ)
     (t : ℕ → ℝ) (x g : ℕ → H₁) (y h : ℕ → H₂) : Prop :=
   x 0 ∈ X ∧ y 0 ∈ Y ∧
@@ -104,7 +105,7 @@ theorem isAsmTraj_def (X : Set H₁) (Y : Set H₂) (f : H₁ → H₂ → ℝ)
         (∀ k : ℕ, g k ∈ subdiffOn X (fun x' ↦ f x' (y k)) (x k)) ∧
         (∀ k : ℕ, h k ∈ subdiffOn Y (fun y' ↦ -f (x k) y') (y k)) ∧
         (∀ k : ℕ, x (k + 1) = metricProj X (x k - t k • g k)) ∧
-        (∀ k : ℕ, y (k + 1) = metricProj Y (y k - t k • h k))) := rfl
+        (∀ k : ℕ, y (k + 1) = metricProj Y (y k - t k • h k))) := by rfl
 
 /-- Characterization of `IsAsmTraj`. -/
 theorem isAsmTraj_iff {X : Set H₁} {Y : Set H₂} {f : H₁ → H₂ → ℝ}
@@ -114,7 +115,7 @@ theorem isAsmTraj_iff {X : Set H₁} {Y : Set H₂} {f : H₁ → H₂ → ℝ}
         (∀ k : ℕ, g k ∈ subdiffOn X (fun x' ↦ f x' (y k)) (x k)) ∧
         (∀ k : ℕ, h k ∈ subdiffOn Y (fun y' ↦ -f (x k) y') (y k)) ∧
         (∀ k : ℕ, x (k + 1) = metricProj X (x k - t k • g k)) ∧
-        (∀ k : ℕ, y (k + 1) = metricProj Y (y k - t k • h k)) := Iff.rfl
+        (∀ k : ℕ, y (k + 1) = metricProj Y (y k - t k • h k)) := by exact Iff.rfl
 
 /-- Every primal iterate `x k` of an `IsAsmTraj` on closed convex `X` lies in `X`. -/
 theorem IsAsmTraj.mem_left {X : Set H₁} {Y : Set H₂} {f : H₁ → H₂ → ℝ}
@@ -139,38 +140,42 @@ theorem IsAsmTraj.mem_right {X : Set H₁} {Y : Set H₂} {f : H₁ → H₂ →
     exact metricProj_mem ⟨y 0, htraj.2.1⟩ hY_closed hY_conv _
 
 /-- Cumulative step-size sum `asmStepSum t k = ∑ j ∈ Finset.range (k + 1), t j`. -/
+@[nolint defsWithUnderscore]
 def asmStepSum (t : ℕ → ℝ) (k : ℕ) : ℝ := ∑ j ∈ Finset.range (k + 1), t j
 
 /-- Definitional unfolding of `asmStepSum`. -/
 theorem asmStepSum_def (t : ℕ → ℝ) (k : ℕ) :
-    asmStepSum t k = ∑ j ∈ Finset.range (k + 1), t j := rfl
+    asmStepSum t k = ∑ j ∈ Finset.range (k + 1), t j := by rfl
 
 /-- Normalized step-size weight `asmWeight t k i = t i / asmStepSum t k`. -/
+@[nolint defsWithUnderscore]
 noncomputable def asmWeight (t : ℕ → ℝ) (k i : ℕ) : ℝ := t i / asmStepSum t k
 
 /-- Definitional unfolding of `asmWeight`. -/
 theorem asmWeight_def (t : ℕ → ℝ) (k i : ℕ) :
-    asmWeight t k i = t i / asmStepSum t k := rfl
+    asmWeight t k i = t i / asmStepSum t k := by rfl
 
 omit [CompleteSpace H₁] in
 /-- Weighted ergodic primal average `x̂_k = ∑_{i=0}^k (t_i / ∑_{j=0}^k t_j) • x_i`. -/
+@[nolint defsWithUnderscore]
 noncomputable def asmWeightedAvgX (t : ℕ → ℝ) (x : ℕ → H₁) (k : ℕ) : H₁ :=
   ∑ i ∈ Finset.range (k + 1), asmWeight t k i • x i
 
 omit [CompleteSpace H₁] in
 /-- Definitional unfolding of `asmWeightedAvgX`. -/
 theorem asmWeightedAvgX_def (t : ℕ → ℝ) (x : ℕ → H₁) (k : ℕ) :
-    asmWeightedAvgX t x k = ∑ i ∈ Finset.range (k + 1), asmWeight t k i • x i := rfl
+    asmWeightedAvgX t x k = ∑ i ∈ Finset.range (k + 1), asmWeight t k i • x i := by rfl
 
 omit [CompleteSpace H₂] in
 /-- Weighted ergodic dual average `ŷ_k = ∑_{i=0}^k (t_i / ∑_{j=0}^k t_j) • y_i`. -/
+@[nolint defsWithUnderscore]
 noncomputable def asmWeightedAvgY (t : ℕ → ℝ) (y : ℕ → H₂) (k : ℕ) : H₂ :=
   ∑ i ∈ Finset.range (k + 1), asmWeight t k i • y i
 
 omit [CompleteSpace H₂] in
 /-- Definitional unfolding of `asmWeightedAvgY`. -/
 theorem asmWeightedAvgY_def (t : ℕ → ℝ) (y : ℕ → H₂) (k : ℕ) :
-    asmWeightedAvgY t y k = ∑ i ∈ Finset.range (k + 1), asmWeight t k i • y i := rfl
+    asmWeightedAvgY t y k = ∑ i ∈ Finset.range (k + 1), asmWeight t k i • y i := by rfl
 
 /-- Positivity of `asmStepSum t k` when `0 < t 0` and `0 ≤ t j` for all `j`. -/
 theorem asmStepSum_pos {t : ℕ → ℝ} (ht0 : 0 < t 0) (ht_nonneg : ∀ j : ℕ, 0 ≤ t j) (k : ℕ) :
@@ -464,7 +469,7 @@ theorem asm_avg_eval_sub_weighted_sum_bounds {X : Set H₁} {Y : Set H₂} {f : 
     htraj hyHat k
   exact ⟨by linarith, h2⟩
 
-/-- Simplified two-sided sandwich (`\label{lemma:geqleqineq:hatxkyk}`, second display) dropping the
+/-- Simplified two-sided sandwich (Lemma 3.2(1), `ccspp_subgradient.tex:828-836`) dropping the
 nonpositive `-‖x_{k+1} - x̂_k‖^2` and `-‖y_{k+1} - ŷ_k‖^2` terms. -/
 theorem asm_avg_eval_sub_weighted_sum_bounds_simple {X : Set H₁} {Y : Set H₂} {f : H₁ → H₂ → ℝ}
     {t : ℕ → ℝ} {x g : ℕ → H₁} {y h : ℕ → H₂}
@@ -528,7 +533,7 @@ theorem asm_weighted_sum_sub_saddle_bounds {X : Set H₁} {Y : Set H₂} {f : H�
     htraj hyStar k
   exact ⟨by linarith, by linarith⟩
 
-/-- Simplified two-sided sandwich (`\label{lemma:geqleqineq:x*y*}`, second display) dropping the
+/-- Simplified two-sided sandwich (Lemma 3.2(2), `ccspp_subgradient.tex:843-850`) dropping the
 nonpositive `-‖x_{k+1} - x*‖^2` and `-‖y_{k+1} - y*‖^2` terms. -/
 theorem asm_weighted_sum_sub_saddle_bounds_simple {X : Set H₁} {Y : Set H₂} {f : H₁ → H₂ → ℝ}
     {t : ℕ → ℝ} {x g : ℕ → H₁} {y h : ℕ → H₂} {xStar : H₁} {yStar : H₂}

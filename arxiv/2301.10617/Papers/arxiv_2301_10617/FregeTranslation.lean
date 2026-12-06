@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jan Krajíček, "Extended Nullstellensatz
-   proof systems", arXiv:2301.10617v1, https://arxiv.org/abs/2301.10617, DOI:
+   proof systems", arXiv:2301.10617v3, https://arxiv.org/abs/2301.10617, DOI:
    https://doi.org/10.1090/proc/16709. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,8 +28,8 @@ import Mathlib.Tactic.Ring
 This module provides the bounded-degree Nullstellensatz ideal calculus `InNSIdeal`, the
 telescoping disjunction identities, the schema partition-of-unity apparatus, and flattened formula
 utilities used to simulate bounded-depth Frege proofs $F_\ell(\mathrm{MOD}_p)$ in Stratified
-Extended Nullstellensatz (`ENS`, Theorem `\label{2.2}` of Jan Krajíček, *"Extended Nullstellensatz
-proof systems"*, `arXiv:2301.10617v1`).
+Extended Nullstellensatz (`ENS`, Theorem 5.2 of Jan Krajíček, *"Extended Nullstellensatz
+proof systems"*, `arXiv:2301.10617v3`).
 
 ## Main declarations
 
@@ -54,7 +54,7 @@ proof systems"*, `arXiv:2301.10617v1`).
 
 ## Source correspondence
 
-- `main.tex` (Section 5, Theorem `\label{2.2}`, lines 831–850):
+- `main.tex` (Section 5, Theorem 5.2, lines 852–885):
   bounded-degree polynomial ideal manipulation, companion disjunction algebra, and schema partition
   of unity underlying the translation of $F_\ell(\mathrm{MOD}_p)$ into `ENS`.
 
@@ -63,7 +63,7 @@ proof systems"*, `arXiv:2301.10617v1`).
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2301_10617
 
@@ -126,7 +126,7 @@ section NullstellensatzIdeal
 \mathcal{R}(\mathcal{E})$: $f$ can be written as a polynomial combination of elements from
 `F`, `levelsPolys levels`, and `extFieldAxioms p (levelsExtVars levels)` with every product
 summand of total degree at most `d`. -/
-def InNSIdeal {p h : ℕ} {σ τ : Type*}
+@[expose, nolint defsWithUnderscore] def InNSIdeal {p h : ℕ} {σ τ : Type*}
     (F : Finset (MvPolynomial σ (ZMod p)))
     (levels : List (List (ExtensionBlock p σ τ h)))
     (d : ℕ) (f : MvPolynomial (σ ⊕ τ) (ZMod p)) : Prop :=
@@ -643,7 +643,7 @@ end TelescopingAndAlgebraicIdentities
 section SchemaPartitionOfUnity
 
 /-- Strict upper bound on metavariable indices occurring in a `DeMorganSchema`. -/
-def schemaMaxVar : DeMorganSchema → ℕ
+@[expose, nolint defsWithUnderscore] def schemaMaxVar : DeMorganSchema → ℕ
   | .const _ => 0
   | .var n => n + 1
   | .neg s => schemaMaxVar s
@@ -651,11 +651,11 @@ def schemaMaxVar : DeMorganSchema → ℕ
   | .and s₁ s₂ => max (schemaMaxVar s₁) (schemaMaxVar s₂)
 
 /-- Strict upper bound on metavariable indices occurring in a `FregeRule`. -/
-def ruleMaxVar (r : FregeRule) : ℕ :=
+@[expose, nolint defsWithUnderscore] def ruleMaxVar (r : FregeRule) : ℕ :=
   (r.conclusion :: r.premises).foldr (fun s m ↦ max (schemaMaxVar s) m) 0
 
 /-- Strict upper bound on metavariable indices occurring in a `FregeCalculus`. -/
-def calcMaxVar (F_calc : FregeCalculus) : ℕ :=
+@[expose, nolint defsWithUnderscore] def calcMaxVar (F_calc : FregeCalculus) : ℕ :=
   F_calc.rules.foldr (fun r m ↦ max (ruleMaxVar r) m) 0
 
 /-- Every rule in `F_calc.rules` has metavariable bound at most `calcMaxVar F_calc`. -/
@@ -683,7 +683,7 @@ lemma schemaMaxVar_le_ruleMaxVar {r : FregeRule} {s : DeMorganSchema}
     · exact (ih hss).trans (le_max_right _ _)
 
 /-- Syntactic node count of a `DeMorganSchema`. -/
-def schemaSize : DeMorganSchema → ℕ
+@[expose, nolint defsWithUnderscore] def schemaSize : DeMorganSchema → ℕ
   | .const _ => 1
   | .var _ => 1
   | .neg s => schemaSize s + 1
@@ -691,11 +691,11 @@ def schemaSize : DeMorganSchema → ℕ
   | .and s₁ s₂ => schemaSize s₁ + schemaSize s₂ + 1
 
 /-- Maximum syntactic node count among schemas in a `FregeRule`. -/
-def ruleSize (r : FregeRule) : ℕ :=
+@[expose, nolint defsWithUnderscore] def ruleSize (r : FregeRule) : ℕ :=
   (r.conclusion :: r.premises).foldr (fun s m ↦ max (schemaSize s) m) 0
 
 /-- Maximum syntactic node count among schemas in a `FregeCalculus`. -/
-def calcSize (F_calc : FregeCalculus) : ℕ :=
+@[expose, nolint defsWithUnderscore] def calcSize (F_calc : FregeCalculus) : ℕ :=
   F_calc.rules.foldr (fun r m ↦ max (ruleSize r) m) 0
 
 /-- Every rule in `F_calc.rules` has syntactic size at most `calcSize F_calc`. -/
@@ -724,7 +724,7 @@ lemma schemaSize_le_ruleSize {r : FregeRule} {s : DeMorganSchema}
 
 /-- Boolean indicator polynomial $\prod_{k < M} u_k^{v_k} (1 - u_k)^{1 - v_k}$ for
 $v \in \{0, 1\}^M$. -/
-noncomputable def boolIndPoly {p M : ℕ} {σ τ : Type*}
+@[expose, nolint defsWithUnderscore] noncomputable def boolIndPoly {p M : ℕ} {σ τ : Type*}
     (u : Fin M → MvPolynomial (σ ⊕ τ) (ZMod p)) (v : Fin M → Bool) :
     MvPolynomial (σ ⊕ τ) (ZMod p) :=
   ∏ k : Fin M, if v k then u k else 1 - u k
@@ -959,12 +959,14 @@ end SchemaPartitionOfUnity
 section FlattenedFormulas
 
 /-- Flatten nested top-level disjunctions into a list of non-disjunction summands. -/
-@[simp] def orArgs {p : ℕ} {σ : Type*} : ModPFormula p σ → List (ModPFormula p σ)
+@[expose, simp, nolint defsWithUnderscore]
+def orArgs {p : ℕ} {σ : Type*} : ModPFormula p σ → List (ModPFormula p σ)
   | .or a b => orArgs a ++ orArgs b
   | φ => [φ]
 
 /-- Flatten nested top-level conjunctions into a list of non-conjunction conjuncts. -/
-@[simp] def andArgs {p : ℕ} {σ : Type*} : ModPFormula p σ → List (ModPFormula p σ)
+@[expose, simp, nolint defsWithUnderscore]
+def andArgs {p : ℕ} {σ : Type*} : ModPFormula p σ → List (ModPFormula p σ)
   | .and a b => andArgs a ++ andArgs b
   | φ => [φ]
 
@@ -1025,7 +1027,8 @@ termination_by φ.size
 mutual
 
 /-- Preorder traversal collecting all subformulas of a `ModPFormula`. -/
-@[simp] def subformulas {p : ℕ} {σ : Type*} : ModPFormula p σ → List (ModPFormula p σ)
+@[expose, simp, nolint defsWithUnderscore]
+def subformulas {p : ℕ} {σ : Type*} : ModPFormula p σ → List (ModPFormula p σ)
   | .const b => [.const b]
   | .var x => [.var x]
   | .neg φ => (.neg φ) :: subformulas φ
@@ -1034,7 +1037,8 @@ mutual
   | .mod i l => (.mod i l) :: subformulasList l
 
 /-- Preorder traversal collecting all subformulas across a list of formulas. -/
-@[simp] def subformulasList {p : ℕ} {σ : Type*} : List (ModPFormula p σ) → List (ModPFormula p σ)
+@[expose, simp, nolint defsWithUnderscore] def subformulasList {p : ℕ} {σ : Type*} :
+    List (ModPFormula p σ) → List (ModPFormula p σ)
   | [] => []
   | φ :: l => subformulas φ ++ subformulasList l
 

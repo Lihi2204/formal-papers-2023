@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Salman Ashraf, "Boundedness of $p$-adic
-   Hardy-Hilbert type integral operator on Block spaces", arXiv:2303.11652,
+   Hardy-Hilbert type integral operator on Block spaces", arXiv:2303.11652 (v1),
    https://arxiv.org/abs/2303.11652. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Papers.arxiv_2303_11652.Minkowski
 This module formalizes the $p$-adic Hardy--Hilbert type integral operator $\mathscr{T}^p$ and its
 classical specializations ($p$-adic Hilbert operator $H^p$, $p$-adic Hardy operator $\mathcal{H}^p$,
 generalized Pólya operator $\mathscr{D}^p$, and $p$-adic Hardy--Littlewood--Pólya operator
-$\mathscr{P}^p$), together with Theorems 3.2--3.5 and Remark 3.1 of `arXiv:2303.11652` under
+$\mathscr{P}^p$), together with Theorems 3.2--3.5 and Remark 3.1 of `arXiv:2303.11652v1` under
 standard Lean axioms.
 
 ## Main declarations
@@ -28,7 +28,7 @@ standard Lean axioms.
   `Papers.arxiv_2303_11652.padicHardyOp`, `Papers.arxiv_2303_11652.padicPolyaGenOp`,
   `Papers.arxiv_2303_11652.padicHLPOp`:
   the $p$-adic Hardy--Hilbert type integral operator and its four specializations
-  (`\label{Hilbert}`, and $\lambda = 0$).
+  (Eqs. (1.1)--(1.4) and $\lambda = 0$).
 * `Papers.arxiv_2303_11652.integrable_hardyHilbertOp_slice`:
   unconditional pointwise Bochner integrability of
   $y \mapsto K(\|x\|_p, \|y\|_p) f(y)$ on $\mathbb{Q}_p^*$ for every $x \in \mathbb{Q}_p^*$ and
@@ -51,7 +51,7 @@ standard Lean axioms.
 ## Source correspondence
 
 * `main.tex` (Section 1, lines 102--137; Section 3, lines 381--490):
-  - Operators (`\label{eq3}`, lines 103--136):
+  - Operators (Eqs. (1.1)--(1.4), lines 103--136):
     `hardyHilbertOp`, `padicHilbertOp`, `padicHardyOp`, `padicPolyaGenOp`, `padicHLPOp`.
   - Main boundedness theorem (Theorem 3.2, lines
     381--417): `integrable_hardyHilbertOp_slice`, `hardyHilbertOp_eq_tsum_sphere_integral`,
@@ -187,7 +187,7 @@ theorem padicHLPOp_eq_hardyHilbertOp (f : PuncturedPadic p → ℂ) :
 
 end Operators
 
-/-! ### Pointwise Bochner Integrability via Lemma 2.4 and Kernel Morrey Slices -/
+/-! ### Pointwise Bochner Integrability via Lemma 2.1 and Kernel Morrey Slices -/
 
 section PointwiseIntegrability
 
@@ -1061,8 +1061,8 @@ theorem hardyHilbertOp_eq_tsum_sphere_integral {r α : ℝ} [Fact (1 ≤ r)] [Fa
   filter_upwards [hW_eq_T, padicHaar_compl_zero_ae p] with x hx _ hy
   simpa only [T_ext, extendPuncturedZero_coe p _ ⟨x, hy⟩] using hx
 
-/-- **Theorem 3.2 (`\label{thm1}`, boundedness of $p$-adic Hardy--Hilbert type integral
-operator on block spaces):** if $1 < r < \infty$, $\alpha > 0$, and $C_{r,\alpha} < \infty$,
+/-- **Theorem 3.2 (boundedness of $p$-adic Hardy--Hilbert type integral operator on block
+spaces):** if $1 < r < \infty$, $\alpha > 0$, and $C_{r,\alpha} < \infty$,
 then $\mathscr{T}^p f \in \mathfrak{B}_{r,\alpha}(\mathbb{Q}_p^*)$ for every
 $f \in \mathfrak{B}_{r,\alpha}(\mathbb{Q}_p^*)$. -/
 theorem memPuncturedCentralBlock_hardyHilbertOp {r α : ℝ} (hr : 1 < r) (hα : 0 < α)
@@ -1084,7 +1084,7 @@ theorem memPuncturedCentralBlock_hardyHilbertOp {r α : ℝ} (hr : 1 < r) (hα :
   exact ⟨W.toAEEqFun.aestronglyMeasurable.congr hae,
     by rw [← ePuncturedCentralBlockNorm_congr_ae p hae]; exact W.mem⟩
 
-/-- **Theorem 3.2 (`\label{thm1}`, norm inequality):**
+/-- **Theorem 3.2 (norm inequality):**
 $\|\mathscr{T}^p f\|_{\mathfrak{B}_{r,\alpha}(\mathbb{Q}_p^*)} \le
 C_{r,\alpha} \|f\|_{\mathfrak{B}_{r,\alpha}(\mathbb{Q}_p^*)}$ for all
 $f \in \mathfrak{B}_{r,\alpha}(\mathbb{Q}_p^*)$. -/
@@ -1269,7 +1269,7 @@ theorem padicPolyaGenOp_bounded {r α lam : ℝ} (hr : 1 < r) (hα : 0 < α) (_h
       (isHardyHilbertKernel_polyaGenKernel lam) hsum hf⟩
 
 /-- **Remark 3.1 ($p$-adic Hardy--Littlewood--Pólya inequality on block spaces):** taking
-$\lambda = 0$ in `\label{kernel}`, for $1 < r < \infty$, $\alpha > 0$, and $0 < 1/r + \alpha < 1$,
+$\lambda = 0$ in Eq. (3.4), for $1 < r < \infty$, $\alpha > 0$, and $0 < 1/r + \alpha < 1$,
 there exists $C > 0$ such that
 $\|\mathscr{P}^p f\|_{\mathfrak{B}_{r,\alpha}(\mathbb{Q}_p^*)} \le
 C \|f\|_{\mathfrak{B}_{r,\alpha}(\mathbb{Q}_p^*)}$

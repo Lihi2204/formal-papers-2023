@@ -16,7 +16,7 @@ None.
 - **Source**: https://arxiv.org/abs/2312.07041 (`arXiv:2312.07041v1`); arXiv math.OC (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
@@ -33,7 +33,6 @@ Every mathematical definition, proposition, theorem, assumption, and algorithm s
 
 ## Module Map
 
-- [Papers/arxiv_2312_07041.lean](Papers/arxiv_2312_07041/) — Root re-export module for all 11 paper modules.
 - [BranchingTree.lean](Papers/arxiv_2312_07041/BranchingTree.lean) — Abstract MVB/SVB trees, Definition 1 (`nodeGap`), depth lower bounds, `minMVBSize`, `svbSize`.
 - [PandoraMVB.lean](Papers/arxiv_2312_07041/PandoraMVB.lean) — Adaptive strategies with restarts (`PVBStrategy`), non-clairvoyance, SB restart simulation, Definition 2 (`IsAESolvablePVB`, `IsExpectedSolvablePVB`).
 - [MixedIntegerMIP.lean](Papers/arxiv_2312_07041/MixedIntegerMIP.lean) — MIP/LP relaxation, branching partition, down/upgain, pruning, SCIP working limits, shifted geometric mean.
@@ -45,4 +44,3 @@ Every mathematical definition, proposition, theorem, assumption, and algorithm s
 - [ProbabilisticLookahead.lean](Papers/arxiv_2312_07041/ProbabilisticLookahead.lean) — Theorem 1 (`expectedNodesNextLaw` / `expectedNodesNextRV`), `ProbLookaheadStops`, stopping and continuation results.
 - [StrongBranching.lean](Papers/arxiv_2312_07041/StrongBranching.lean) — Shifted dual gain, branching score, pseudocost update, Algorithm 1 (`runProbLookaheadSB`) and loop invariants.
 - [LookaheadIntegration.lean](Papers/arxiv_2312_07041/LookaheadIntegration.lean) — Zero-inflated Pareto fitting on gain lists, 9-variable MIP early-stopping witness, heavy-tailed continuation, and adaptive PVB separation.
-- `## Formalization Notes` — Formalization notes summary (`None.`).

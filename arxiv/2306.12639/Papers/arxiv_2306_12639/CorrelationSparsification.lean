@@ -47,7 +47,7 @@ under standard Lean axioms:
 
 ## Main declarations
 
-- `isSymm_covToCorr_of_isSymm`, `covToCorr_apply_self_eq_one`.
+- `isSymm_covToCorr_of_isSymm`, `isSymm_covToCorr_of_posSemidef`, `covToCorr_apply_self_eq_one`.
 - `thresholdMatrix`, `corrThresholdMatrix`, `retainedPattern`, `thresholdMatrix_eq_sparsityProj`,
   `thresholdMatrix_apply_self_of_diag_one`, `supportPattern_thresholdMatrix_subset_cov`.
 - `activeOffDiagCols`, `partialCompleteMatrix`, `corrPartialCompleteMatrix`,
@@ -72,10 +72,10 @@ under standard Lean axioms:
 ## Source correspondence
 
 - `main.tex` (`arXiv:2306.12639v1`):
-  - Section : Equation (7) (, lines 373–381), star-pattern
-    illustration (lines 384–401), Algorithm 1 (, lines 405–414), and Theorem 1
+  - Section 2.3: Equation (7) (lines 373–381), star-pattern
+    illustration (lines 384–401), Algorithm 1 (lines 405–414), and Theorem 1
     (lines 418–445).
-  - Section : Equation (9) (lines 651–654) and sparsity–semidefiniteness
+  - Section 4.2: Equation (9) (lines 651–654) and sparsity–semidefiniteness
     trade-off analysis (lines 656–663).
 
 ## Source notes
@@ -83,7 +83,7 @@ under standard Lean axioms:
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2306_12639
 
@@ -102,8 +102,8 @@ theorem isSymm_covToCorr_of_isSymm {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- The correlation matrix of any positive semidefinite matrix is symmetric. -/
 theorem isSymm_covToCorr_of_posSemidef {ι : Type*} [Fintype ι] [DecidableEq ι]
-    {S : Matrix ι ι ℝ} (hS : S.PosSemidef) : (Matrix.covToCorr S).IsSymm :=
-  isSymm_covToCorr_of_isSymm hS.isHermitian
+    {S : Matrix ι ι ℝ} (hS : S.PosSemidef) : (Matrix.covToCorr S).IsSymm := by
+      exact isSymm_covToCorr_of_isSymm hS.isHermitian
 
 /-- Any index `i` with positive diagonal variance `0 < S i i` has unit diagonal entry `1` in
 `Matrix.covToCorr S`. -/
@@ -129,8 +129,7 @@ noncomputable def thresholdMatrix {ι : Type*} (cov θ : Matrix ι ι ℝ) (tau 
 lemma thresholdMatrix_def {ι : Type*} (cov θ : Matrix ι ι ℝ) (tau : ℝ) :
     thresholdMatrix cov θ tau = Matrix.of fun i j ↦ by
       classical
-      exact if -tau ≤ θ i j ∧ θ i j ≤ tau then 0 else cov i j :=
-  rfl
+      exact if -tau ≤ θ i j ∧ θ i j ≤ tau then 0 else cov i j := by rfl
 
 /-- Entrywise characterization of `thresholdMatrix cov θ tau` for any decidable instance on the
 threshold condition. -/
@@ -171,8 +170,7 @@ noncomputable def corrThresholdMatrix {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 lemma corrThresholdMatrix_def {ι : Type*} [Fintype ι] [DecidableEq ι]
     (cov : Matrix ι ι ℝ) (tau : ℝ) :
-    corrThresholdMatrix cov tau = thresholdMatrix cov (Matrix.covToCorr cov) tau :=
-  rfl
+    corrThresholdMatrix cov tau = thresholdMatrix cov (Matrix.covToCorr cov) tau := by rfl
 
 /-- Entrywise unfolding of `corrThresholdMatrix cov tau`. -/
 @[simp, grind =]
@@ -186,21 +184,19 @@ lemma corrThresholdMatrix_apply {ι : Type*} [Fintype ι] [DecidableEq ι]
 /-- `corrThresholdMatrix cov tau` is symmetric whenever `cov` is symmetric. -/
 theorem isSymm_corrThresholdMatrix {ι : Type*} [Fintype ι] [DecidableEq ι]
     {cov : Matrix ι ι ℝ} (hcov : cov.IsSymm) (tau : ℝ) :
-    (corrThresholdMatrix cov tau).IsSymm :=
-  isSymm_thresholdMatrix hcov (isSymm_covToCorr_of_isSymm hcov) tau
+    (corrThresholdMatrix cov tau).IsSymm := by
+      exact isSymm_thresholdMatrix hcov (isSymm_covToCorr_of_isSymm hcov) tau
 
 /-- The sparsity pattern of coordinate pairs retained under thresholding `θ` at level `tau`. -/
 def retainedPattern {ι : Type*} (θ : Matrix ι ι ℝ) (tau : ℝ) : Set (ι × ι) :=
   {p | ¬(-tau ≤ θ p.1 p.2 ∧ θ p.1 p.2 ≤ tau)}
 
 lemma retainedPattern_def {ι : Type*} (θ : Matrix ι ι ℝ) (tau : ℝ) :
-    retainedPattern θ tau = {p : ι × ι | ¬(-tau ≤ θ p.1 p.2 ∧ θ p.1 p.2 ≤ tau)} :=
-  rfl
+    retainedPattern θ tau = {p : ι × ι | ¬(-tau ≤ θ p.1 p.2 ∧ θ p.1 p.2 ≤ tau)} := by rfl
 
 @[simp, grind =]
 lemma mem_retainedPattern_iff {ι : Type*} {θ : Matrix ι ι ℝ} {tau : ℝ} {p : ι × ι} :
-    p ∈ retainedPattern θ tau ↔ ¬(-tau ≤ θ p.1 p.2 ∧ θ p.1 p.2 ≤ tau) :=
-  Iff.rfl
+    p ∈ retainedPattern θ tau ↔ ¬(-tau ≤ θ p.1 p.2 ∧ θ p.1 p.2 ≤ tau) := by exact Iff.rfl
 
 /-- Thresholding coincides with coordinate projection `Matrix.sparsityProj` onto
 `retainedPattern θ tau`. -/
@@ -232,8 +228,8 @@ theorem thresholdMatrix_apply_self_of_diag_one {ι : Type*} (cov θ : Matrix ι 
 unchanged. -/
 theorem corrThresholdMatrix_apply_self {ι : Type*} [Fintype ι] [DecidableEq ι]
     (cov : Matrix ι ι ℝ) {tau : ℝ} {i : ι} (hcov : 0 < cov i i) (htau : tau < 1) :
-    corrThresholdMatrix cov tau i i = cov i i :=
-  thresholdMatrix_apply_self_of_diag_one cov (Matrix.covToCorr cov)
+    corrThresholdMatrix cov tau i i = cov i i := by
+  exact thresholdMatrix_apply_self_of_diag_one cov (Matrix.covToCorr cov)
     (covToCorr_apply_self_eq_one hcov) htau
 
 /-- Every nonzero entry of `thresholdMatrix cov θ tau` is already nonzero in `cov`. -/
@@ -294,8 +290,7 @@ noncomputable def activeOffDiagCols {ι : Type*} [Fintype ι] (M : Matrix ι ι 
 
 lemma activeOffDiagCols_def {ι : Type*} [Fintype ι] (M : Matrix ι ι ℝ) :
     activeOffDiagCols M =
-      (by classical exact Finset.univ.filter fun j ↦ ∃ i : ι, i ≠ j ∧ M i j ≠ 0) :=
-  rfl
+      (by classical exact Finset.univ.filter fun j ↦ ∃ i : ι, i ≠ j ∧ M i j ≠ 0) := by rfl
 
 /-- Membership characterization for `activeOffDiagCols M`. -/
 @[simp, grind =]
@@ -348,7 +343,7 @@ lemma partialCompleteMatrix_def {ι : Type*} [Fintype ι] (cov θ : Matrix ι ι
     partialCompleteMatrix cov θ tau = Matrix.of fun i j ↦ by
       classical
       let nhat := activeOffDiagCols (thresholdMatrix cov θ tau)
-      exact if i ∈ nhat ∧ j ∈ nhat then cov i j else thresholdMatrix cov θ tau i j :=
+      exact if i ∈ nhat ∧ j ∈ nhat then cov i j else thresholdMatrix cov θ tau i j := by
   rfl
 
 /-- On the active off-diagonal principal block, `partialCompleteMatrix cov θ tau` restores the
@@ -426,14 +421,14 @@ noncomputable def corrPartialCompleteMatrix {ι : Type*} [Fintype ι] [Decidable
 
 lemma corrPartialCompleteMatrix_def {ι : Type*} [Fintype ι] [DecidableEq ι]
     (cov : Matrix ι ι ℝ) (tau : ℝ) :
-    corrPartialCompleteMatrix cov tau = partialCompleteMatrix cov (Matrix.covToCorr cov) tau :=
-  rfl
+    corrPartialCompleteMatrix cov tau = partialCompleteMatrix cov (Matrix.covToCorr cov) tau := by
+      rfl
 
 /-- `corrPartialCompleteMatrix cov tau` is symmetric whenever `cov` is symmetric. -/
 theorem isSymm_corrPartialCompleteMatrix {ι : Type*} [Fintype ι] [DecidableEq ι]
     {cov : Matrix ι ι ℝ} (hcov : cov.IsSymm) (tau : ℝ) :
-    (corrPartialCompleteMatrix cov tau).IsSymm :=
-  isSymm_partialCompleteMatrix hcov (isSymm_covToCorr_of_isSymm hcov) tau
+    (corrPartialCompleteMatrix cov tau).IsSymm := by
+      exact isSymm_partialCompleteMatrix hcov (isSymm_covToCorr_of_isSymm hcov) tau
 
 /-- Diagonal entry preservation for `corrPartialCompleteMatrix cov tau` when `0 < cov i i` and
 `tau < 1`. -/
@@ -533,7 +528,7 @@ lemma partialCompleteSqrtFactor_def {ι : Type*} [Fintype ι] (cov θ : Matrix �
       let nhat := activeOffDiagCols (thresholdMatrix cov θ tau)
       exact if h : i ∈ nhat ∧ j ∈ nhat then
         Matrix.covSqrt (reducedCov cov nhat) ⟨i, h.1⟩ ⟨j, h.2⟩
-      else if i = j then Real.sqrt (thresholdMatrix cov θ tau i i) else 0 :=
+      else if i = j then Real.sqrt (thresholdMatrix cov θ tau i i) else 0 := by
   rfl
 
 private lemma partialCompleteSqrtFactor_apply_mem {ι : Type*} [Fintype ι] (cov θ : Matrix ι ι ℝ)
@@ -668,7 +663,7 @@ lemma partialCompleteDevFactor_def {τ ι : Type*} [Fintype τ] [Fintype ι]
             if i = j ∧ i ∉ nhat then
               Real.sqrt (thresholdMatrix (deviationGram X) θ tau i i)
             else 0
-        | Sum.inr t => if j ∈ nhat then deviationMatrix X t j else 0 :=
+        | Sum.inr t => if j ∈ nhat then deviationMatrix X t j else 0 := by
   rfl
 
 private lemma partialCompleteDevFactor_apply_inl_diag {τ ι : Type*} [Fintype τ] [Fintype ι]
@@ -764,30 +759,30 @@ theorem posSemidef_partialCompleteMatrix {ι : Type*} [Fintype ι] {cov : Matrix
 positive semidefinite covariance matrix `cov` and every threshold `tau : ℝ`. -/
 theorem posSemidef_corrPartialCompleteMatrix {ι : Type*} [Fintype ι] [DecidableEq ι]
     {cov : Matrix ι ι ℝ} (hcov : cov.PosSemidef) (tau : ℝ) :
-    (corrPartialCompleteMatrix cov tau).PosSemidef :=
-  posSemidef_partialCompleteMatrix hcov (isSymm_covToCorr_of_posSemidef hcov) tau
+    (corrPartialCompleteMatrix cov tau).PosSemidef := by
+      exact posSemidef_partialCompleteMatrix hcov (isSymm_covToCorr_of_posSemidef hcov) tau
 
 /-- Specialization of correlation-based partial matrix completion to the Bessel-corrected sample
 covariance matrix `sampleCovMatrix X`. -/
 theorem posSemidef_corrPartialCompleteMatrix_sampleCov {τ ι : Type*} [Fintype τ] [Fintype ι]
     [DecidableEq ι] (X : Matrix τ ι ℝ) (tau : ℝ) :
-    (corrPartialCompleteMatrix (sampleCovMatrix X) tau).PosSemidef :=
-  posSemidef_corrPartialCompleteMatrix (posSemidef_sampleCovMatrix X) tau
+    (corrPartialCompleteMatrix (sampleCovMatrix X) tau).PosSemidef := by
+      exact posSemidef_corrPartialCompleteMatrix (posSemidef_sampleCovMatrix X) tau
 
 /-- Specialization of correlation-based partial matrix completion to the population-normalized
 covariance matrix `popCovMatrix X`. -/
 theorem posSemidef_corrPartialCompleteMatrix_popCov {τ ι : Type*} [Fintype τ] [Fintype ι]
     [DecidableEq ι] (X : Matrix τ ι ℝ) (tau : ℝ) :
-    (corrPartialCompleteMatrix (popCovMatrix X) tau).PosSemidef :=
-  posSemidef_corrPartialCompleteMatrix (posSemidef_popCovMatrix X) tau
+    (corrPartialCompleteMatrix (popCovMatrix X) tau).PosSemidef := by
+      exact posSemidef_corrPartialCompleteMatrix (posSemidef_popCovMatrix X) tau
 
 /-- Specialization of correlation-based partial matrix completion to the unnormalized centered
 return Gram matrix `deviationGram X = (deviationMatrix X)ᵀ * deviationMatrix X`
 (`main.tex` line 344 and Theorem 1, lines 418–420). -/
 theorem posSemidef_corrPartialCompleteMatrix_deviationGram {τ ι : Type*} [Fintype τ]
     [Fintype ι] [DecidableEq ι] (X : Matrix τ ι ℝ) (tau : ℝ) :
-    (corrPartialCompleteMatrix (deviationGram X) tau).PosSemidef :=
-  posSemidef_corrPartialCompleteMatrix (posSemidef_deviationGram X) tau
+    (corrPartialCompleteMatrix (deviationGram X) tau).PosSemidef := by
+      exact posSemidef_corrPartialCompleteMatrix (posSemidef_deviationGram X) tau
 
 /-- Strengthening to positive definiteness: if `cov.PosDef`, `θ.IsSymm`, and no diagonal entry of
 `θ` lies in `[-tau, tau]`, then `partialCompleteMatrix cov θ tau` is positive definite. -/
@@ -842,26 +837,26 @@ concavity of the objective on the standard simplex when `cov.PosSemidef` and `0 
 theorem concaveOn_markowitzObj_corrPartialComplete {ι : Type*} [Fintype ι] [DecidableEq ι]
     (μ : ι → ℝ) {cov : Matrix ι ι ℝ} (hcov : cov.PosSemidef) (tau : ℝ) {lam : ℝ}
     (hlam : 0 ≤ lam) :
-    ConcaveOn ℝ (Optimization.piStdSimplex ι)
-      (markowitzObj μ (corrPartialCompleteMatrix cov tau) lam) :=
-  concaveOn_markowitzObj μ (posSemidef_corrPartialCompleteMatrix hcov tau) hlam
+    ConcaveOn ℝ (piStdSimplex ι)
+      (markowitzObj μ (corrPartialCompleteMatrix cov tau) lam) := by
+        exact concaveOn_markowitzObj μ (posSemidef_corrPartialCompleteMatrix hcov tau) hlam
 
 /-- Replacing `cov` by `corrPartialCompleteMatrix cov tau` preserves strict concavity and unique
 Markowitz optimality on the standard simplex when `cov.PosDef`, `tau < 1`, and `0 < λ`. -/
 theorem strictConcaveOn_markowitzObj_corrPartialComplete {ι : Type*} [Fintype ι] [DecidableEq ι]
     (μ : ι → ℝ) {cov : Matrix ι ι ℝ} (hcov : cov.PosDef) {tau : ℝ} (htau : tau < 1)
     {lam : ℝ} (hlam : 0 < lam) :
-    StrictConcaveOn ℝ (Optimization.piStdSimplex ι)
-      (markowitzObj μ (corrPartialCompleteMatrix cov tau) lam) :=
-  strictConcaveOn_markowitzObj μ (posDef_corrPartialCompleteMatrix hcov htau) hlam
+    StrictConcaveOn ℝ (piStdSimplex ι)
+      (markowitzObj μ (corrPartialCompleteMatrix cov tau) lam) := by
+        exact strictConcaveOn_markowitzObj μ (posDef_corrPartialCompleteMatrix hcov htau) hlam
 
 /-- Uniqueness and existence of the Markowitz-optimal portfolio under correlation-based partial
 matrix completion when `cov.PosDef`, `tau < 1`, and `0 < λ`. -/
 theorem existsUnique_isMarkowitzOptimal_corrPartialComplete {ι : Type*} [Fintype ι] [DecidableEq ι]
     [Nonempty ι] (μ : ι → ℝ) {cov : Matrix ι ι ℝ} (hcov : cov.PosDef) {tau : ℝ}
     (htau : tau < 1) {lam : ℝ} (hlam : 0 < lam) :
-    ∃! w, IsMarkowitzOptimal μ (corrPartialCompleteMatrix cov tau) lam w :=
-  existsUnique_isMarkowitzOptimal μ (posDef_corrPartialCompleteMatrix hcov htau) hlam
+    ∃! w, IsMarkowitzOptimal μ (corrPartialCompleteMatrix cov tau) lam w := by
+      exact existsUnique_isMarkowitzOptimal μ (posDef_corrPartialCompleteMatrix hcov htau) hlam
 
 end PartialCompletion
 
@@ -875,8 +870,7 @@ noncomputable def zeroEntryCount {ι : Type*} [Fintype ι] (M : Matrix ι ι ℝ
 
 lemma zeroEntryCount_def {ι : Type*} [Fintype ι] (M : Matrix ι ι ℝ) :
     zeroEntryCount M =
-      (by classical exact (Finset.univ.filter fun p : ι × ι ↦ M p.1 p.2 = 0).card) :=
-  rfl
+      (by classical exact (Finset.univ.filter fun p : ι × ι ↦ M p.1 p.2 = 0).card) := by rfl
 
 private lemma zeroEntryCount_eq_card_filter {ι : Type*} [Fintype ι] (M : Matrix ι ι ℝ)
     [DecidablePred fun p : ι × ι ↦ M p.1 p.2 = 0] :
@@ -932,8 +926,7 @@ noncomputable def matrixSparsity {ι : Type*} [Fintype ι] (M : Matrix ι ι ℝ
   (zeroEntryCount M : ℝ) / (Fintype.card ι * Fintype.card ι : ℝ)
 
 lemma matrixSparsity_def {ι : Type*} [Fintype ι] (M : Matrix ι ι ℝ) :
-    matrixSparsity M = (zeroEntryCount M : ℝ) / (Fintype.card ι * Fintype.card ι : ℝ) :=
-  rfl
+    matrixSparsity M = (zeroEntryCount M : ℝ) / (Fintype.card ι * Fintype.card ι : ℝ) := by rfl
 
 /-- `matrixSparsity M` is always nonnegative. -/
 theorem matrixSparsity_nonneg {ι : Type*} [Fintype ι] (M : Matrix ι ι ℝ) :
@@ -1003,8 +996,9 @@ theorem supportPattern_thresholdMatrix_antitone {ι : Type*} (cov θ : Matrix ι
 `matrixSparsity (thresholdMatrix cov θ tau)`. -/
 theorem matrixSparsity_thresholdMatrix_mono {ι : Type*} [Fintype ι] (cov θ : Matrix ι ι ℝ)
     {tau₁ tau₂ : ℝ} (htau : tau₁ ≤ tau₂) :
-    matrixSparsity (thresholdMatrix cov θ tau₁) ≤ matrixSparsity (thresholdMatrix cov θ tau₂) :=
-  matrixSparsity_antitone_of_support_subset (supportPattern_thresholdMatrix_antitone cov θ htau)
+    matrixSparsity (thresholdMatrix cov θ tau₁) ≤ matrixSparsity (thresholdMatrix cov θ tau₂) := by
+  exact matrixSparsity_antitone_of_support_subset
+    (supportPattern_thresholdMatrix_antitone cov θ htau)
 
 /-- Every nonzero entry of `partialCompleteMatrix cov θ tau` is already nonzero in `cov`. -/
 theorem supportPattern_partialCompleteMatrix_subset_cov {ι : Type*} [Fintype ι]
@@ -1061,8 +1055,8 @@ theorem supportPattern_partialCompleteMatrix_antitone {ι : Type*} [Fintype ι]
 theorem matrixSparsity_partialCompleteMatrix_mono {ι : Type*} [Fintype ι]
     (cov θ : Matrix ι ι ℝ) {tau₁ tau₂ : ℝ} (htau : tau₁ ≤ tau₂) :
     matrixSparsity (partialCompleteMatrix cov θ tau₁) ≤
-      matrixSparsity (partialCompleteMatrix cov θ tau₂) :=
-  matrixSparsity_antitone_of_support_subset
+      matrixSparsity (partialCompleteMatrix cov θ tau₂) := by
+  exact matrixSparsity_antitone_of_support_subset
     (supportPattern_partialCompleteMatrix_antitone cov θ htau)
 
 /-- Completion trade-off bound: restoring positive semidefiniteness via partial matrix completion
@@ -1070,15 +1064,15 @@ can reduce sparsity relative to thresholding alone. -/
 theorem matrixSparsity_partialCompleteMatrix_le_thresholdMatrix {ι : Type*} [Fintype ι]
     (cov θ : Matrix ι ι ℝ) (tau : ℝ) :
     matrixSparsity (partialCompleteMatrix cov θ tau) ≤
-      matrixSparsity (thresholdMatrix cov θ tau) :=
-  matrixSparsity_antitone_of_support_subset
+      matrixSparsity (thresholdMatrix cov θ tau) := by
+  exact matrixSparsity_antitone_of_support_subset
     (supportPattern_thresholdMatrix_subset_partialCompleteMatrix cov θ tau)
 
 /-- Partial matrix completion never yields lower sparsity than the original matrix `cov`. -/
 theorem matrixSparsity_cov_le_partialCompleteMatrix {ι : Type*} [Fintype ι]
     (cov θ : Matrix ι ι ℝ) (tau : ℝ) :
-    matrixSparsity cov ≤ matrixSparsity (partialCompleteMatrix cov θ tau) :=
-  matrixSparsity_antitone_of_support_subset
+    matrixSparsity cov ≤ matrixSparsity (partialCompleteMatrix cov θ tau) := by
+  exact matrixSparsity_antitone_of_support_subset
     (supportPattern_partialCompleteMatrix_subset_cov cov θ tau)
 
 /-- Concrete `4 × 4` symmetric positive-definite matrix `cov` and threshold `tau ∈ [0, 1)`
@@ -1171,5 +1165,11 @@ theorem exists_indefinite_threshold_restored_posDef :
       hM₀_symm hi (Or.inr h0_notMem)
 
 end SparsityMetrics
+
+attribute [nolint defsWithUnderscore]
+  thresholdMatrix corrThresholdMatrix retainedPattern activeOffDiagCols
+  partialCompleteMatrix corrPartialCompleteMatrix
+  partialCompleteSqrtFactor partialCompleteDevFactor
+  zeroEntryCount matrixSparsity
 
 end Papers.arxiv_2306_12639

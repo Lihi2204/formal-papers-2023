@@ -75,14 +75,14 @@ This module formalizes Section 4 of Kaave Lajevardi and Saeed Salehi,
 ## Source correspondence
 
 - Specification file: `main.tex`
-- , :
+- Subsections 4.1–4.2:
   `exists_godel_4_5_of_consistent`, `realize_godel_6_of_sound`.
-- :
+- Subsection 4.3:
   `sound_omegaConsistent_consistent_strict_hierarchy`,
   `invalidation_scheme123_omegaConsistent`,
   `realize_of_saysAboutSelf_isArithPi_one_of_omegaConsistent`,
   `realize_godel_6_of_omegaConsistent`.
-- :
+- Subsection 4.4:
   `provWithConstFormula`, `exists_direct_unprovable_scheme_valid`.
 
 ## Formalization Notes
@@ -665,6 +665,7 @@ private lemma liftToAllAbstractCode_encodeSentenceWithConst
 
 /-- Graph formula in `Language.arithmetic` for lifting `Language.arithmetic[[Unit]]`-sentence codes
 to universally quantified `Language.arithmetic`-sentence codes. -/
+@[nolint defsWithUnderscore]
 noncomputable def liftToAllAbstractGraph : Language.arithmetic.BoundedFormula Empty 2 :=
   (exists_isOrderSigma1_graph_of_primrec primrec_liftToAllAbstractCode).choose
 
@@ -679,6 +680,7 @@ private lemma realize_liftToAllAbstractGraph_nat_iff (x y : ℕ) :
 `Language.arithmetic` characterizing provability of `Language.arithmetic[[Unit]]`-sentences
 in `(Language.lhomWithConstants Language.arithmetic Unit).onTheory P.theory` over `ℕ` at
 `encodeSentenceWithConst σ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def provWithConstFormula (P : ArithTheoryPresentation) :
     Language.arithmetic.BoundedFormula Empty 1 :=
   ∃' (liftToAllAbstractGraph.substBound ![&0, &1] ⊓ P.provSigma1Formula.substBound ![&1])

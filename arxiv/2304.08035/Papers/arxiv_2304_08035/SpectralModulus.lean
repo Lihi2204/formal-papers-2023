@@ -46,14 +46,12 @@ results* (`arXiv:2304.08035v1`).
 
 Corresponds to compiled `main.tex` (`arXiv:2304.08035v1`),
 Section 5 (lines 812–947):
-- `\eqref{lambda-mu}`, `\eqref{upper_lower_bound_for_e_psi}`, `\eqref{equiv_source_cond}`, and
-  `\eqref{source-set}`: `absForwardOpPow`, `absForwardOpPow_two_eq`, `adjoint_comp_forwardOp_eq`,
+- Equations (5.1)–(5.4): `absForwardOpPow`, `absForwardOpPow_two_eq`, `adjoint_comp_forwardOp_eq`,
   `spectralDom`, `absForwardOpNegPow`, `spectralSourceSet_eq_image_absForwardOpPow`,
   `spectralSourceSet_eq_spectralDom`, `inv_abs_modalEigenvalue_between`,
   `inv_abs_modalEigenvalue_rpow_between`, `sourceSet_subset_spectralSourceSet`,
   `spectralSourceSet_subset_sourceSet`.
-- `\eqref{uni_lower_bound_for_worst_case_error}`, `\eqref{monotone_prop_mod_cont}`, and
-  `\eqref{set_monotone_prop_mod_cont}`:
+- Equations (5.5)–(5.7):
   `half_modulusOfContinuity_two_mul_sourceSet_le_worstCaseError`,
   `half_modulusOfContinuity_two_mul_sourceSet_le_of_errBound`,
   `modulusOfContinuity_sourceSet_mono_delta`,
@@ -76,7 +74,7 @@ Section 5 (lines 812–947):
   `exists_unitSquareDomain_minmax_i_counterexample`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2304_08035
 
@@ -126,8 +124,8 @@ theorem absForwardOpPow_def
     (basis : HilbertBasis ℕ ℝ (L2Space Ω)) (κ : ℕ → ℝ) (ψ : ℝ → ℝ) (τ ν : ℝ)
     (hbddν : BddAbove (Set.range fun n ↦ |(|modalEigenvalue κ ψ τ n| ^ ν)|)) :
     absForwardOpPow basis κ ψ τ ν hbddν =
-      basis.diagonalCLM (fun n ↦ |modalEigenvalue κ ψ τ n| ^ ν) hbddν :=
-  rfl
+      basis.diagonalCLM (fun n ↦ |modalEigenvalue κ ψ τ n| ^ ν) hbddν := by
+  unfold absForwardOpPow; rfl
 
 /-- Modal coordinate formula for `absForwardOpPow`:
 $\langle \varphi_n, |\mathbb{T}|^\nu \varphi \rangle =
@@ -243,8 +241,8 @@ noncomputable def spectralDom
 theorem spectralDom_def
     (basis : HilbertBasis ℕ ℝ (L2Space Ω)) (κ : ℕ → ℝ) (ψ : ℝ → ℝ) (τ ν : ℝ) :
     spectralDom basis κ ψ τ ν =
-      basis.hilbertScaleSubmodule (fun n ↦ |modalEigenvalue κ ψ τ n|⁻¹) ν :=
-  rfl
+      basis.hilbertScaleSubmodule (fun n ↦ |modalEigenvalue κ ψ τ n|⁻¹) ν := by
+  unfold spectralDom; rfl
 
 /-- Membership characterization for `spectralDom`: when $\mu_n \ne 0$ for all $n$,
 $\varphi \in \mathcal{D}_\nu$ iff
@@ -590,7 +588,7 @@ theorem bddAbove_norm_sourceSet
 
 end FractionalPowersAndSource
 
-/-! ### 2. Modulus of Continuity, Repaired Theorem 5.1, and Errata Counterexamples -/
+/-! ### 2. Modulus of Continuity, Repaired Theorem 5.1, and Counterexamples -/
 
 section ModulusAndMinmax
 

@@ -605,9 +605,10 @@ theorem erratum_wmmse_beamformer_step_nonmonotone :
   have hobj_new :
       beamformerSubproblemObj H st_new.Wbar st_new.Γ st_new.Z st_new.sel 1 2 (1 / 2) 1 (1 / 16) =
         15 / 4 := by
-    rw [beamformerSubproblemObj_eq_streamwise H st_new.Wbar st_new.Γ st_new.Z hΓ_herm]
     have hΓnew : st_new.Γ = Γ_old := by dsimp only [st_new]; rw [wmmseTsBeamformerStep_Γ]
     have hZnew : st_new.Z = Z_old := by dsimp only [st_new]; rw [wmmseTsBeamformerStep_Z]
+    rw [beamformerSubproblemObj_eq_streamwise H st_new.Wbar st_new.Γ st_new.Z
+      (by rw [hΓnew]; exact hΓ_herm)]
     rw [hΓnew, hZnew, hA]
     simp only [Finset.univ_unique, Fin.default_eq_zero, Fin.isValue, Finset.sum_singleton,
       Fin.sum_univ_two, hselNew 0, hselNew 1, hf 0, hf 1, hWnew, Γ_old, Z_old]

@@ -15,6 +15,8 @@ public import Mathlib.Analysis.SpecialFunctions.OrdinaryHypergeometric
 
 import Mathlib.Analysis.Analytic.Binomial
 import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Deriv
+import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Calculus.SmoothSeries
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.Analysis.SpecialFunctions.Sqrt
@@ -26,14 +28,16 @@ Formalizes Subsection 2.3.1 of Barna and Mátyás (`arXiv:2310.01466v1`), analyz
 and implicit self-similar solutions of `IsSelfSimilarPowerLawODE` and
 `IsPowerLawDiffusionSol` for `β = 0` and `n ≠ 0`:
 
-1. **Case `β = 0` first integral (Eq. 359)**:
+1. **Case `β = 0` first integral (Eq. (15), line 359)**:
    Defines `betaZeroEnergy` and proves `IsSelfSimilarPowerLawODE ρ cp 0 n f η ↔
    deriv (betaZeroEnergy ρ cp n f) η = 0` for `n ≠ 0`, `n ≠ -2`, `f η > 0`, and `deriv f η ≠ 0`.
-2. **Case `β = 0` hypergeometric implicit solution (, lines 365–370)**:
+2. **Case `β = 0` hypergeometric implicit solution (Eq. (16), lines 365–370)**:
    Defines `betaZeroHypergeometricImplicit`, differentiates `₂F₁ (1/2) ((1+n)/(2+n))
    (1 + (1+n)/(2+n)) z` on `|z| < 1` via Mathlib's power-series API and `₂F₁ (1/2) 1 1 z =
-   (1 - z)^(-1/2)`, and proves that any twice-differentiable positive non-flat root solves the ODE.
-3. **Case `β = 0, c₁ = 0` algebraic profile and `n = -1` rational solution (Eqs. 376–392)**:
+   (1 - z)^(-1/2)`, proves that any twice-differentiable positive non-flat root solves the ODE,
+   and provides an explicit non-vacuity witness (`exists_betaZeroHypergeometricImplicit_sol`).
+3. **Case `β = 0, c₁ = 0` algebraic profile and `n = -1` rational solution
+   (Eqs. (17)–(20), lines 376–392)**:
    Defines `betaZeroZeroConstShape` and `betaZeroNegOneSol`, proving their ODE and PDE properties.
 
 ## Source correspondence
@@ -42,8 +46,12 @@ and implicit self-similar solutions of `IsSelfSimilarPowerLawODE` and
 
 ## Formalization Notes
 
-* None in this module; see `README.md#formalization-notes` for discrepancies in
-  Subsection 2.3.2.
+* `hasDerivAt_betaZeroHypergeometricImplicit` and
+  `isSelfSimilarPowerLawODE_of_betaZeroHypergeometricImplicit` make explicit the real-radicand
+  condition `0 < n * (2 + n) * c₁`, non-pole condition `∀ k : ℕ, (1 + n) / (2 + n) ≠ -(k : ℝ)`
+  (which also rules out `n = -1` in the denominator factor `1 + n`), and power-series convergence
+  disk `|2 * ρ * cp * (f η) ^ (2 + n) / c₁| < 1` required by Mathlib's `₂F₁`.
+* See `README.md#formalization-notes` for additional notes on Subsections 2.3.2 and 2.4.
 -/
 
 public section
@@ -55,7 +63,7 @@ namespace Papers.arxiv_2310_01466
 
 /-! ### Case `β = 0` first integral and hypergeometric implicit solution -/
 
-/-- Integrating-factor energy invariant for the `β = 0` self-similar ODE (Eq. 359):
+/-- Integrating-factor energy invariant for the `β = 0` self-similar ODE (Eq. (15), line 359):
 $E_0(\eta) = n(2+n) (f(\eta)^n f'(\eta))^2 + 2 \rho c_p f(\eta)^{n+2}$. -/
 noncomputable def betaZeroEnergy (ρ cp n : ℝ) (f : ℝ → ℝ) (η : ℝ) : ℝ :=
   n * (2 + n) * ((f η) ^ n * deriv f η) ^ 2 + 2 * ρ * cp * (f η) ^ (n + 2)
@@ -122,8 +130,7 @@ theorem isSelfSimilarPowerLawODE_betaZero_iff_deriv_energy_eq_zero {ρ cp n η :
     exact h
   exact (sub_eq_zero.mp ((mul_eq_zero.mp hmul).resolve_left hn0)).symm
 
-/-- Implicit Gauss hypergeometric solution for `β = 0` (,
-lines 365–370). -/
+/-- Implicit Gauss hypergeometric solution for `β = 0` (Eq. (16), lines 365–370). -/
 noncomputable def betaZeroHypergeometricImplicit (ρ cp n c₁ c₂ y η : ℝ) : ℝ :=
   (n * (n + 2) * y ^ (1 + 2 * n) * Real.sqrt (1 - 2 * ρ * cp * y ^ (2 + n) / c₁) *
       ₂F₁ (1 / 2 : ℝ) ((1 + n) / (2 + n)) (1 + (1 + n) / (2 + n))
@@ -334,7 +341,7 @@ private lemma hypergeometric_contiguous_deriv {b z : ℝ} (hb : ∀ k : ℕ, (k 
   rw [tsum_mul_left, ← h1_tsum, binomial_half_eq_hypergeometric hz]
 
 /-- Exact `y`-derivative of `betaZeroHypergeometricImplicit`, matching
-the integrand of Eq. (359) throughout the non-degenerate regime `0 < n * (2 + n) * c₁` and
+the integrand of Eq. (15) (line 359) throughout the non-degenerate regime `0 < n * (2 + n) * c₁` and
 `|2 * ρ * cp * y ^ (2 + n) / c₁| < 1` (covering both `-2 < n < 0, n ≠ -1, c₁ < 0` and
 `n ∉ [-2, 0], c₁ > 0`). -/
 theorem hasDerivAt_betaZeroHypergeometricImplicit {ρ cp n c₁ c₂ y η : ℝ}
@@ -527,21 +534,121 @@ theorem isSelfSimilarPowerLawODE_of_betaZeroHypergeometricImplicit {ρ cp n c₁
   rw [isSelfSimilarPowerLawODE_betaZero_iff_deriv_energy_eq_zero hn0 hn2 hf_pos hf'_ne
     hf_nhds hf'_at, hev_energy.deriv_eq, deriv_const]
 
+/-- Non-vacuity witness for `isSelfSimilarPowerLawODE_of_betaZeroHypergeometricImplicit`:
+at `(ρ, cp, n, c₁, c₂) = (1, 1, 1, 3, 0)`, inverting `u ↦ betaZeroHypergeometricImplicit
+1 1 1 3 0 u 0` near `y₀ = 1` yields a positive, non-flat, twice-differentiable branch `f` near
+`η₀` satisfying Eq. (16) and `IsSelfSimilarPowerLawODE 1 1 0 1 f η₀`. -/
+theorem exists_betaZeroHypergeometricImplicit_sol :
+    ∃ (f : ℝ → ℝ) (η : ℝ),
+      0 < f η ∧
+      deriv f η ≠ 0 ∧
+      |2 * (1 : ℝ) * 1 * (f η) ^ (2 + (1 : ℝ)) / 3| < 1 ∧
+      (∀ᶠ ξ in 𝓝 η, DifferentiableAt ℝ f ξ) ∧
+      DifferentiableAt ℝ (deriv f) η ∧
+      (∀ᶠ ξ in 𝓝 η, betaZeroHypergeometricImplicit 1 1 1 3 0 (f ξ) ξ = 0) ∧
+      IsSelfSimilarPowerLawODE 1 1 0 1 f η := by
+  let Φ : ℝ → ℝ := fun u ↦ betaZeroHypergeometricImplicit 1 1 1 3 0 u 0
+  let Φ' : ℝ → ℝ := fun u ↦
+    1 * (2 + (1 : ℝ)) * u ^ (2 * (1 : ℝ)) /
+      Real.sqrt (-1 * (2 + 1) * u ^ (2 * (1 : ℝ)) * (2 * 1 * 1 * u ^ (2 + (1 : ℝ)) - 3))
+  have hprod_pos : (0 : ℝ) < 1 * (2 + 1) * 3 := by norm_num
+  have hb_poles : ∀ k : ℕ, (1 + (1 : ℝ)) / (2 + 1) ≠ -(k : ℝ) := fun k h ↦ by
+    linarith [Nat.cast_nonneg (α := ℝ) k]
+  have hz_cont : ContinuousAt (fun u : ℝ ↦ 2 * (1 : ℝ) * 1 * u ^ (2 + (1 : ℝ)) / 3) 1 :=
+    (continuousAt_const.mul (continuousAt_id.rpow_const (Or.inl one_ne_zero))).div_const 3
+  have hz1 : |2 * (1 : ℝ) * 1 * (1 : ℝ) ^ (2 + (1 : ℝ)) / 3| < 1 := by
+    norm_num [Real.one_rpow]
+  have hev_u : ∀ᶠ u in 𝓝 (1 : ℝ),
+      0 < u ∧ |2 * (1 : ℝ) * 1 * u ^ (2 + (1 : ℝ)) / 3| < 1 :=
+    (eventually_gt_nhds (by norm_num : (0 : ℝ) < 1)).and
+      (hz_cont.eventually (Metric.ball_mem_nhds _ (sub_pos.mpr hz1)) |>.mono fun u hu ↦ by
+        rw [Real.dist_eq] at hu
+        linarith [abs_sub_abs_le_abs_sub
+          (2 * (1 : ℝ) * 1 * u ^ (2 + (1 : ℝ)) / 3)
+          (2 * (1 : ℝ) * 1 * (1 : ℝ) ^ (2 + (1 : ℝ)) / 3)])
+  have hev_deriv : ∀ᶠ u in 𝓝 (1 : ℝ), HasDerivAt Φ (Φ' u) u :=
+    hev_u.mono fun u ⟨hu, hzu⟩ ↦
+      hasDerivAt_betaZeroHypergeometricImplicit (c₂ := 0) (η := 0) hu hprod_pos hb_poles hzu
+  have hrad1 : (0 : ℝ) < -1 * (2 + 1) * (1 : ℝ) ^ (2 * (1 : ℝ)) *
+      (2 * 1 * 1 * (1 : ℝ) ^ (2 + (1 : ℝ)) - 3) := by norm_num [Real.one_rpow]
+  have hΦ'_cont : ContinuousAt Φ' 1 := by
+    refine ContinuousAt.div ?_ ?_ (Real.sqrt_pos.mpr hrad1).ne'
+    · exact continuousAt_const.mul (continuousAt_id.rpow_const (Or.inl one_ne_zero))
+    · refine ContinuousAt.sqrt ?_
+      exact (continuousAt_const.mul (continuousAt_id.rpow_const (Or.inl one_ne_zero))).mul
+        ((continuousAt_const.mul (continuousAt_id.rpow_const (Or.inl one_ne_zero))).sub
+          continuousAt_const)
+  have hΦ'_ne : Φ' 1 ≠ 0 := by
+    dsimp [Φ']; exact div_ne_zero (by norm_num [Real.one_rpow]) (Real.sqrt_pos.mpr hrad1).ne'
+  have hΦ_strict : HasStrictDerivAt Φ (Φ' 1) 1 :=
+    hasStrictDerivAt_of_hasDerivAt_of_continuousAt hev_deriv hΦ'_cont
+  let f : ℝ → ℝ := hΦ_strict.localInverse Φ (Φ' 1) 1 hΦ'_ne
+  let η : ℝ := Φ 1
+  have hfη : f η = 1 :=
+    (hΦ_strict.hasStrictFDerivAt_equiv hΦ'_ne).localInverse_apply_image
+  have hf_pos : 0 < f η := by rw [hfη]; norm_num
+  have hΦ'_ne_nhds : ∀ᶠ u in 𝓝 (1 : ℝ), Φ' u ≠ 0 :=
+    hΦ'_cont.eventually_ne hΦ'_ne
+  have hev_ξ : ∀ᶠ ξ in 𝓝 η, HasDerivAt f (Φ' (f ξ))⁻¹ ξ := by
+    let e := (hΦ_strict.hasStrictFDerivAt_equiv hΦ'_ne).toOpenPartialHomeomorph Φ
+    have htar : IsOpen e.target := e.open_target
+    have hmem : η ∈ e.target :=
+      (hΦ_strict.hasStrictFDerivAt_equiv hΦ'_ne).image_mem_toOpenPartialHomeomorph_target
+    have hcont_f : ∀ᶠ ξ in 𝓝 η, ContinuousAt f ξ := by
+      filter_upwards [htar.mem_nhds hmem] with ξ hξ
+      exact e.continuousAt_symm hξ
+    have hf_tend : Tendsto f (𝓝 η) (𝓝 1) :=
+      (hΦ_strict.hasStrictFDerivAt_equiv hΦ'_ne).localInverse_tendsto
+    filter_upwards [hcont_f, hf_tend.eventually hev_deriv, hf_tend.eventually hΦ'_ne_nhds,
+      (hΦ_strict.eventually_right_inverse hΦ'_ne).eventually_nhds]
+      with ξ hξc hξd hξne hξinv
+    exact hξd.of_local_left_inverse hξc hξne hξinv
+  have hf_nhds : ∀ᶠ ξ in 𝓝 η, DifferentiableAt ℝ f ξ :=
+    hev_ξ.mono fun ξ hξ ↦ hξ.differentiableAt
+  have hf'_at : DifferentiableAt ℝ (deriv f) η := by
+    have hev_der : deriv f =ᶠ[𝓝 η] fun ξ ↦ (Φ' (f ξ))⁻¹ := hev_ξ.mono fun ξ hξ ↦ hξ.deriv
+    have hdiff_Φ' : DifferentiableAt ℝ Φ' 1 := by
+      refine DifferentiableAt.div ?_ ?_ (Real.sqrt_pos.mpr hrad1).ne'
+      · exact differentiableAt_const _ |>.mul (differentiableAt_id.rpow_const (Or.inl one_ne_zero))
+      · refine DifferentiableAt.sqrt ?_ hrad1.ne'
+        exact (differentiableAt_const _ |>.mul
+          (differentiableAt_id.rpow_const (Or.inl one_ne_zero))).mul
+          ((differentiableAt_const _ |>.mul
+            (differentiableAt_id.rpow_const (Or.inl one_ne_zero))).sub (differentiableAt_const _))
+    have hcomp : DifferentiableAt ℝ (fun ξ ↦ (Φ' (f ξ))⁻¹) η := by
+      have hΦ'f : DifferentiableAt ℝ Φ' (f η) := by rwa [hfη]
+      have hcomp1 : DifferentiableAt ℝ (fun ξ ↦ Φ' (f ξ)) η :=
+        hΦ'f.comp η hf_nhds.self_of_nhds
+      exact hcomp1.inv (by rwa [hfη])
+    exact hcomp.congr_of_eventuallyEq hev_der
+  have himp : ∀ᶠ ξ in 𝓝 η, betaZeroHypergeometricImplicit 1 1 1 3 0 (f ξ) ξ = 0 := by
+    filter_upwards [hΦ_strict.eventually_right_inverse hΦ'_ne] with ξ hξ
+    have hsub : betaZeroHypergeometricImplicit 1 1 1 3 0 (f ξ) ξ = Φ (f ξ) - ξ := by
+      dsimp [betaZeroHypergeometricImplicit, Φ]; ring
+    rw [hsub, hξ, sub_self]
+  have hf'_ne : deriv f η ≠ 0 := by
+    rw [hev_ξ.self_of_nhds.deriv, hfη]
+    exact inv_ne_zero hΦ'_ne
+  have hz_abs : |2 * (1 : ℝ) * 1 * (f η) ^ (2 + (1 : ℝ)) / 3| < 1 := by rwa [hfη]
+  exact ⟨f, η, hf_pos, hf'_ne, hz_abs, hf_nhds, hf'_at, himp,
+    isSelfSimilarPowerLawODE_of_betaZeroHypergeometricImplicit hprod_pos hb_poles hf_pos hf'_ne
+      hz_abs hf_nhds hf'_at himp⟩
+
 /-! ### Special case `β = 0, c₁ = 0` and rational `n = -1` solution -/
 
-/-- Closed-form shape profile for `β = 0` and `c₁ = 0` (Eqs. 376, 383):
+/-- Closed-form shape profile for `β = 0` and `c₁ = 0` (Eqs. (17)–(18), lines 376, 383):
 $f(\eta) = \left(-\frac{n \rho c_p}{2(2+n)} (\eta + c_2)^2\right)^{1/n}$. -/
 noncomputable def betaZeroZeroConstShape (ρ cp n c₂ η : ℝ) : ℝ :=
   (-n * ρ * cp / (2 * (2 + n)) * (η + c₂) ^ 2) ^ (1 / n)
 
-/-- Power identity $f(\eta)^n = -\frac{n \rho c_p}{2(2+n)} (\eta + c_2)^2$ (Eq. 383). -/
+/-- Power identity $f(\eta)^n = -\frac{n \rho c_p}{2(2+n)} (\eta + c_2)^2$ (Eq. (18), line 383). -/
 theorem betaZeroZeroConstShape_rpow {ρ cp n c₂ η : ℝ} (hn0 : n ≠ 0)
     (hpos : 0 < -n * ρ * cp / (2 * (2 + n))) :
     (betaZeroZeroConstShape ρ cp n c₂ η) ^ n = -n * ρ * cp / (2 * (2 + n)) * (η + c₂) ^ 2 := by
   dsimp [betaZeroZeroConstShape]
   rw [← Real.rpow_mul (mul_nonneg hpos.le (sq_nonneg _)), one_div_mul_cancel hn0, Real.rpow_one]
 
-/-- Reciprocal specialization for `n = -1` and `c₂ = 2` (Eq. 388). -/
+/-- Reciprocal specialization for `n = -1` and `c₂ = 2` (Eq. (19), line 388). -/
 theorem betaZeroZeroConstShape_neg_one_inv_two (ρ cp η : ℝ) :
     1 / betaZeroZeroConstShape ρ cp (-1) 2 η = ρ * cp * (η + 2) ^ 2 / 2 := by
   dsimp [betaZeroZeroConstShape]
@@ -605,7 +712,7 @@ theorem isSelfSimilarPowerLawODE_betaZeroZeroConstShape {ρ cp n c₂ η : ℝ}
   rw [isSelfSimilarPowerLawODE_betaZero_iff_deriv_energy_eq_zero hn0 hn2 hf_pos hf'_ne
     hf_nhds hf'_at, hev_energy.deriv_eq, deriv_const]
 
-/-- Rational spacetime solution for `β = 0`, `n = -1`, `α = -1` (Eq. 392):
+/-- Rational spacetime solution for `β = 0`, `n = -1`, `α = -1` (Eq. (20), line 392):
 $C(x,t) = t \cdot \frac{2}{\rho c_p (x + c_2)^2}$. -/
 noncomputable def betaZeroNegOneSol (ρ cp c₂ x t : ℝ) : ℝ :=
   t * (2 / (ρ * cp * (x + c₂) ^ 2))

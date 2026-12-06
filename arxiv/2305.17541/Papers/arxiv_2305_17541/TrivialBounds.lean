@@ -54,11 +54,11 @@ This module formalizes Section 4 (Trivial Bounds, including Figure 1) of Todd Bi
 
 ## Source correspondence
 
-- `arXiv:2305.17541v1`, Section 4 (`\label{TrB}`, Trivial Bounds):
+- `arXiv:2305.17541v1`, Section 4 (Trivial Bounds):
   `sup_maxChainCardMultiset_le_card`, `trivial_lower_bound`, `TrivialUpperPoset`,
   `card_trivialUpperPoset`, `maxChainCardMultiset_trivialUpperPoset`,
   `exists_poset_card_eq_sup_add_card_sub_one`.
-- `arXiv:2305.17541v1`, Figure 1 (`\label{FigUB}`):
+- `arXiv:2305.17541v1`, Figure 1:
   `figUBMultiset`, `card_trivialUpperPoset_figUB`,
   `maxChainCardMultiset_trivialUpperPoset_figUB`.
 -/
@@ -90,14 +90,29 @@ theorem trivial_lower_bound {P : Type*} [PartialOrder P] [Fintype P] {S : Multis
 `TrivialUpperPoset.inl i` (`i : Fin S.sup`) represents the spine element `x_{i+1}`, and
 `TrivialUpperPoset.inr ⟨j, k⟩` represents the `k`-th leaf `s_{jk}` attached above
 `x_1, ..., x_{j-1}` for `j ∈ S.erase S.sup`. -/
-structure TrivialUpperPoset (S : Multiset ℕ) : Type where
-  /-- Underlying disjoint union of spine indices and leaf indices. -/
-  toSum :
-    Fin S.sup ⊕
-      Σ j : {j : ℕ // j ∈ S.erase S.sup}, Fin (Multiset.count j.1 (S.erase S.sup))
-  deriving DecidableEq
+inductive TrivialUpperPoset (S : Multiset ℕ) : Type
+  | mk (toSum :
+      Fin S.sup ⊕
+        Σ j : {j : ℕ // j ∈ S.erase S.sup}, Fin (Multiset.count j.1 (S.erase S.sup))) :
+      TrivialUpperPoset S
+
+/-- Underlying disjoint union of spine indices and leaf indices of `TrivialUpperPoset S`. -/
+@[nolint defsWithUnderscore]
+def TrivialUpperPoset.toSum {S : Multiset ℕ} :
+    TrivialUpperPoset S →
+      Fin S.sup ⊕
+        Σ j : {j : ℕ // j ∈ S.erase S.sup}, Fin (Multiset.count j.1 (S.erase S.sup))
+  | ⟨x⟩ => x
+
+@[nolint defsWithUnderscore]
+instance instDecidableEqTrivialUpperPoset (S : Multiset ℕ) :
+    DecidableEq (TrivialUpperPoset S) :=
+  fun ⟨a⟩ ⟨b⟩ ↦
+    if h : a = b then isTrue (congrArg TrivialUpperPoset.mk h)
+    else isFalse fun h' ↦ h (TrivialUpperPoset.mk.inj h')
 
 /-- Spine element `x_{i+1}` in `TrivialUpperPoset S`. -/
+@[nolint defsWithUnderscore]
 def TrivialUpperPoset.inl {S : Multiset ℕ} (i : Fin S.sup) : TrivialUpperPoset S :=
   ⟨Sum.inl i⟩
 
@@ -107,6 +122,7 @@ lemma TrivialUpperPoset.inl_def {S : Multiset ℕ} (i : Fin S.sup) :
   rfl
 
 /-- Leaf element `s_{jk}` in `TrivialUpperPoset S`. -/
+@[nolint defsWithUnderscore]
 def TrivialUpperPoset.inr {S : Multiset ℕ}
     (p : Σ j : {j : ℕ // j ∈ S.erase S.sup}, Fin (Multiset.count j.1 (S.erase S.sup))) :
     TrivialUpperPoset S :=
@@ -121,6 +137,7 @@ lemma TrivialUpperPoset.inr_def {S : Multiset ℕ}
 /-- Order relation on `TrivialUpperPoset S`: spine elements form a chain `x_1 < ... < x_m`,
 and each leaf `s_{jk}` lies strictly above `x_1, ..., x_{j-1}` and is incomparable with all other
 leaves and with `x_i` for `i ≥ j`. -/
+@[nolint defsWithUnderscore]
 def TrivialUpperPoset.le {S : Multiset ℕ} (x y : TrivialUpperPoset S) : Prop :=
   match x.toSum, y.toSum with
   | .inl i₁, .inl i₂ => i₁ ≤ i₂
@@ -128,6 +145,7 @@ def TrivialUpperPoset.le {S : Multiset ℕ} (x y : TrivialUpperPoset S) : Prop :
   | .inr _, .inl _ => False
   | .inr p₁, .inr p₂ => p₁ = p₂
 
+@[nolint defsWithUnderscore]
 instance (S : Multiset ℕ) : PartialOrder (TrivialUpperPoset S) where
   le := TrivialUpperPoset.le
   le_refl x := by
@@ -153,6 +171,7 @@ instance (S : Multiset ℕ) : PartialOrder (TrivialUpperPoset S) where
 
 /-- Equivalence between `TrivialUpperPoset S` and its underlying disjoint union of spine and
 leaf indices. -/
+@[nolint defsWithUnderscore]
 def TrivialUpperPoset.equiv (S : Multiset ℕ) :
     TrivialUpperPoset S ≃
       Fin S.sup ⊕
@@ -179,6 +198,7 @@ theorem TrivialUpperPoset.equiv_symm_inr {S : Multiset ℕ}
     (TrivialUpperPoset.equiv S).symm (Sum.inr p) = TrivialUpperPoset.inr p := by
   rfl
 
+@[nolint defsWithUnderscore]
 instance (S : Multiset ℕ) : Fintype (TrivialUpperPoset S) :=
   Fintype.ofEquiv _ (TrivialUpperPoset.equiv S).symm
 
@@ -498,7 +518,8 @@ theorem exists_poset_card_eq_sup_add_card_sub_one {S : Multiset ℕ} (hS : S ≠
   ⟨TrivialUpperPoset S, inferInstance, inferInstance,
     maxChainCardMultiset_trivialUpperPoset hS hpos, card_trivialUpperPoset hS⟩
 
-/-- The multiset `{2, 3, 3, 5, 5}` from Figure 1 (`\label{FigUB}`). -/
+/-- The multiset `{2, 3, 3, 5, 5}` from Figure 1. -/
+@[nolint defsWithUnderscore]
 def figUBMultiset : Multiset ℕ := {2, 3, 3, 5, 5}
 
 /-- Definitional unfolding of `figUBMultiset`. -/
@@ -511,14 +532,14 @@ theorem figUBMultiset_ne_zero : figUBMultiset ≠ 0 := by
 theorem pos_of_mem_figUBMultiset : ∀ x ∈ figUBMultiset, 0 < x := by
   decide
 
-/-- Figure 1 (`\label{FigUB}`): `TrivialUpperPoset {2, 3, 3, 5, 5}` has `5 + 5 - 1 = 9` elements.
+/-- Figure 1: `TrivialUpperPoset {2, 3, 3, 5, 5}` has `5 + 5 - 1 = 9` elements.
 -/
 theorem card_trivialUpperPoset_figUB :
     Fintype.card (TrivialUpperPoset figUBMultiset) = 9 := by
   rw [card_trivialUpperPoset figUBMultiset_ne_zero]
   decide
 
-/-- Figure 1 (`\label{FigUB}`): `TrivialUpperPoset {2, 3, 3, 5, 5}` has maximal chain
+/-- Figure 1: `TrivialUpperPoset {2, 3, 3, 5, 5}` has maximal chain
 cardinalities `{2, 3, 3, 5, 5}`. -/
 theorem maxChainCardMultiset_trivialUpperPoset_figUB :
     maxChainCardMultiset (TrivialUpperPoset figUBMultiset) = figUBMultiset :=

@@ -1,15 +1,5 @@
 module
 
-/- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Hui Ouyang, "Alternating Subgradient
-   Methods for Convex-Concave Saddle-Point Problems", arXiv:2305.15653,
-   https://arxiv.org/abs/2305.15653. Original paper copyright (c) 2023 the author(s), licensed
-   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-   statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
--/
-
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Hui Ouyang,
@@ -64,7 +54,8 @@ Subgradient Methods for Convex-Concave Saddle-Point Problems*
   `Papers.arxiv_2305_15653.IsUpperIneqLpDualOptimal`,
   `Papers.arxiv_2305_15653.ineqLp_strong_duality`,
   `Papers.arxiv_2305_15653.isSaddlePointOn_ineqLpLagrangian`,
-  `Papers.arxiv_2305_15653.minimax_ineqLpLagrangian`.
+  `Papers.arxiv_2305_15653.minimax_ineqLpLagrangian`,
+  `Papers.arxiv_2305_15653.exists_nontrivial_ineqLp_primal_dual_optimal`.
 
 ## Source correspondence
 
@@ -85,7 +76,7 @@ Anchored to `ccspp_subgradient.tex` (`arXiv:2305.15653v1`):
 None in the sections covered by this module (see `README.md#formalization-notes`).
 -/
 
-@[expose] public section
+public section
 
 open Set BigOperators Optimization
 open scoped InnerProductSpace Matrix
@@ -144,15 +135,16 @@ end HilbertDirectSumAndSaddle
 section SeparableDiffSaddle
 
 /-- Separable saddle kernel `separableDiffSaddleFun f₁ f₂ x y = f₁ x - f₂ y`. -/
+@[nolint defsWithUnderscore]
 def separableDiffSaddleFun {H₁ H₂ : Type*} (f₁ : H₁ → ℝ) (f₂ : H₂ → ℝ) (x : H₁) (y : H₂) : ℝ :=
   f₁ x - f₂ y
 
 /-- Definitional unfolding of `separableDiffSaddleFun`. -/
 theorem separableDiffSaddleFun_def {H₁ H₂ : Type*} (f₁ : H₁ → ℝ) (f₂ : H₂ → ℝ) :
-    separableDiffSaddleFun f₁ f₂ = fun x y ↦ f₁ x - f₂ y := rfl
+    separableDiffSaddleFun f₁ f₂ = fun x y ↦ f₁ x - f₂ y := by rfl
 
 @[simp, grind =] theorem separableDiffSaddleFun_apply {H₁ H₂ : Type*} (f₁ : H₁ → ℝ) (f₂ : H₂ → ℝ)
-    (x : H₁) (y : H₂) : separableDiffSaddleFun f₁ f₂ x y = f₁ x - f₂ y := rfl
+    (x : H₁) (y : H₂) : separableDiffSaddleFun f₁ f₂ x y = f₁ x - f₂ y := by rfl
 
 /-- When `f₁` is convex on `X`, `x ↦ separableDiffSaddleFun f₁ f₂ x y` is convex on `X`. -/
 theorem convexOn_separableDiffSaddleFun_left {H₁ H₂ : Type*} [AddCommGroup H₁] [Module ℝ H₁]
@@ -195,34 +187,37 @@ end SeparableDiffSaddle
 section QuadToyExample
 
 /-- Feasible interval `{x : ℝ | (x - 2) * (x - 4) ≤ 0}` of the scalar quadratic primal problem. -/
+@[nolint defsWithUnderscore]
 def quadBoxConstraintSet : Set ℝ := {x : ℝ | (x - 2) * (x - 4) ≤ 0}
 
 /-- Definitional unfolding of `quadBoxConstraintSet`. -/
-theorem quadBoxConstraintSet_def : quadBoxConstraintSet = {x : ℝ | (x - 2) * (x - 4) ≤ 0} := rfl
+theorem quadBoxConstraintSet_def : quadBoxConstraintSet = {x : ℝ | (x - 2) * (x - 4) ≤ 0} := by rfl
 
-@[simp, grind =] theorem mem_quadBoxConstraintSet_iff {x : ℝ} :
+@[grind =] theorem mem_quadBoxConstraintSet_iff {x : ℝ} :
     x ∈ quadBoxConstraintSet ↔ 2 ≤ x ∧ x ≤ 4 := by
   rw [quadBoxConstraintSet_def, Set.mem_ofPred]
   exact ⟨fun h ↦ ⟨by by_contra hx; nlinarith, by by_contra hx; nlinarith⟩,
     fun ⟨h1, h2⟩ ↦ by nlinarith⟩
 
 /-- Primal objective `quadToyPrimalObj x = x ^ 2 + 1` of the scalar quadratic toy problem. -/
+@[nolint defsWithUnderscore]
 def quadToyPrimalObj (x : ℝ) : ℝ := x ^ 2 + 1
 
 /-- Definitional unfolding of `quadToyPrimalObj`. -/
-theorem quadToyPrimalObj_def : quadToyPrimalObj = fun x : ℝ ↦ x ^ 2 + 1 := rfl
+theorem quadToyPrimalObj_def : quadToyPrimalObj = fun x : ℝ ↦ x ^ 2 + 1 := by rfl
 
-@[simp, grind =] theorem quadToyPrimalObj_apply (x : ℝ) : quadToyPrimalObj x = x ^ 2 + 1 := rfl
+@[simp, grind =] theorem quadToyPrimalObj_apply (x : ℝ) : quadToyPrimalObj x = x ^ 2 + 1 := by rfl
 
 /-- Lagrangian `quadToyLagrangian x y = x ^ 2 + 1 + y * (x - 2) * (x - 4)`. -/
+@[nolint defsWithUnderscore]
 def quadToyLagrangian (x y : ℝ) : ℝ := x ^ 2 + 1 + y * (x - 2) * (x - 4)
 
 /-- Definitional unfolding of `quadToyLagrangian`. -/
 theorem quadToyLagrangian_def :
-    quadToyLagrangian = fun x y : ℝ ↦ x ^ 2 + 1 + y * (x - 2) * (x - 4) := rfl
+    quadToyLagrangian = fun x y : ℝ ↦ x ^ 2 + 1 + y * (x - 2) * (x - 4) := by rfl
 
 @[simp, grind =] theorem quadToyLagrangian_apply (x y : ℝ) :
-    quadToyLagrangian x y = x ^ 2 + 1 + y * (x - 2) * (x - 4) := rfl
+    quadToyLagrangian x y = x ^ 2 + 1 + y * (x - 2) * (x - 4) := by rfl
 
 /-- Expanded polynomial form `quadToyLagrangian x y = x ^ 2 * (1 + y) - 6 * x * y + 8 * y + 1`. -/
 theorem quadToyLagrangian_eq_expanded (x y : ℝ) :
@@ -251,13 +246,14 @@ theorem concaveOn_quadToyLagrangian_right (x : ℝ) :
   rw [hb']; linarith
 
 /-- Dual objective `quadToyDualObj y = 10 - y - 9 / (y + 1)` of the scalar quadratic toy problem. -/
+@[nolint defsWithUnderscore]
 noncomputable def quadToyDualObj (y : ℝ) : ℝ := 10 - y - 9 / (y + 1)
 
 /-- Definitional unfolding of `quadToyDualObj`. -/
-theorem quadToyDualObj_def : quadToyDualObj = fun y : ℝ ↦ 10 - y - 9 / (y + 1) := rfl
+theorem quadToyDualObj_def : quadToyDualObj = fun y : ℝ ↦ 10 - y - 9 / (y + 1) := by rfl
 
 @[simp, grind =] theorem quadToyDualObj_apply (y : ℝ) :
-    quadToyDualObj y = 10 - y - 9 / (y + 1) := rfl
+    quadToyDualObj y = 10 - y - 9 / (y + 1) := by rfl
 
 /-- Partial infimum formula for `quadToyLagrangian`: for `0 ≤ y`,
 `(⨅ x : ℝ, (quadToyLagrangian x y : EReal)) = (quadToyDualObj y : EReal)`. -/
@@ -321,16 +317,17 @@ section IneqLpExample
 
 /-- Lagrangian `ineqLpLagrangian A b c x y = c ⬝ᵥ x + y ⬝ᵥ (A *ᵥ x - b)` of
 `min {c ⬝ᵥ x : A *ᵥ x ≤ b}`. -/
+@[nolint defsWithUnderscore]
 def ineqLpLagrangian {m n : Type*} [Fintype m] [Fintype n] (A : Matrix m n ℝ) (b : m → ℝ)
     (c : n → ℝ) (x : n → ℝ) (y : m → ℝ) : ℝ := c ⬝ᵥ x + y ⬝ᵥ (A *ᵥ x - b)
 
 /-- Definitional unfolding of `ineqLpLagrangian`. -/
 theorem ineqLpLagrangian_def {m n : Type*} [Fintype m] [Fintype n] (A : Matrix m n ℝ) (b : m → ℝ)
-    (c : n → ℝ) : ineqLpLagrangian A b c = fun x y ↦ c ⬝ᵥ x + y ⬝ᵥ (A *ᵥ x - b) := rfl
+    (c : n → ℝ) : ineqLpLagrangian A b c = fun x y ↦ c ⬝ᵥ x + y ⬝ᵥ (A *ᵥ x - b) := by rfl
 
 @[simp, grind =] theorem ineqLpLagrangian_apply {m n : Type*} [Fintype m] [Fintype n]
     (A : Matrix m n ℝ) (b : m → ℝ) (c : n → ℝ) (x : n → ℝ) (y : m → ℝ) :
-    ineqLpLagrangian A b c x y = c ⬝ᵥ x + y ⬝ᵥ (A *ᵥ x - b) := rfl
+    ineqLpLagrangian A b c x y = c ⬝ᵥ x + y ⬝ᵥ (A *ᵥ x - b) := by rfl
 
 /-- Dual-grouped algebraic form `ineqLpLagrangian A b c x y = -b ⬝ᵥ y + (Aᵀ *ᵥ y + c) ⬝ᵥ x`. -/
 theorem ineqLpLagrangian_eq_dualForm {m n : Type*} [Fintype m] [Fintype n] (A : Matrix m n ℝ)
@@ -369,6 +366,7 @@ theorem concaveOn_ineqLpLagrangian_right {m n : Type*} [Fintype m] [Fintype n] (
   rw [hv']; linarith
 
 /-- Primal optimality for `min {c ⬝ᵥ x : A *ᵥ x ≤ b}` with sign-unrestricted `x : n → ℝ`. -/
+@[nolint defsWithUnderscore]
 def IsUpperIneqLpPrimalOptimal {m n : Type*} [Fintype n] (A : Matrix m n ℝ) (b : m → ℝ)
     (c : n → ℝ) (xStar : n → ℝ) : Prop :=
   A *ᵥ xStar ≤ b ∧ ∀ x, A *ᵥ x ≤ b → c ⬝ᵥ xStar ≤ c ⬝ᵥ x
@@ -377,14 +375,15 @@ def IsUpperIneqLpPrimalOptimal {m n : Type*} [Fintype n] (A : Matrix m n ℝ) (b
 theorem isUpperIneqLpPrimalOptimal_def {m n : Type*} [Fintype n] (A : Matrix m n ℝ) (b : m → ℝ)
     (c : n → ℝ) (xStar : n → ℝ) :
     IsUpperIneqLpPrimalOptimal A b c xStar =
-      (A *ᵥ xStar ≤ b ∧ ∀ x, A *ᵥ x ≤ b → c ⬝ᵥ xStar ≤ c ⬝ᵥ x) := rfl
+      (A *ᵥ xStar ≤ b ∧ ∀ x, A *ᵥ x ≤ b → c ⬝ᵥ xStar ≤ c ⬝ᵥ x) := by rfl
 
-@[simp, grind =] theorem isUpperIneqLpPrimalOptimal_iff {m n : Type*} [Fintype n]
+@[grind =] theorem isUpperIneqLpPrimalOptimal_iff {m n : Type*} [Fintype n]
     {A : Matrix m n ℝ} {b : m → ℝ} {c : n → ℝ} {xStar : n → ℝ} :
     IsUpperIneqLpPrimalOptimal A b c xStar ↔
-      A *ᵥ xStar ≤ b ∧ ∀ x, A *ᵥ x ≤ b → c ⬝ᵥ xStar ≤ c ⬝ᵥ x := Iff.rfl
+      A *ᵥ xStar ≤ b ∧ ∀ x, A *ᵥ x ≤ b → c ⬝ᵥ xStar ≤ c ⬝ᵥ x := by exact Iff.rfl
 
 /-- Dual optimality for `max {-b ⬝ᵥ y : y ≥ 0, Aᵀ *ᵥ y + c = 0}`. -/
+@[nolint defsWithUnderscore]
 def IsUpperIneqLpDualOptimal {m n : Type*} [Fintype m] (A : Matrix m n ℝ) (b : m → ℝ)
     (c : n → ℝ) (yStar : m → ℝ) : Prop :=
   (∀ i, 0 ≤ yStar i) ∧ Aᵀ *ᵥ yStar + c = 0 ∧
@@ -395,13 +394,13 @@ theorem isUpperIneqLpDualOptimal_def {m n : Type*} [Fintype m] (A : Matrix m n �
     (c : n → ℝ) (yStar : m → ℝ) :
     IsUpperIneqLpDualOptimal A b c yStar =
       ((∀ i, 0 ≤ yStar i) ∧ Aᵀ *ᵥ yStar + c = 0 ∧
-        ∀ y, (∀ i, 0 ≤ y i) → Aᵀ *ᵥ y + c = 0 → -b ⬝ᵥ y ≤ -b ⬝ᵥ yStar) := rfl
+        ∀ y, (∀ i, 0 ≤ y i) → Aᵀ *ᵥ y + c = 0 → -b ⬝ᵥ y ≤ -b ⬝ᵥ yStar) := by rfl
 
-@[simp, grind =] theorem isUpperIneqLpDualOptimal_iff {m n : Type*} [Fintype m]
+@[grind =] theorem isUpperIneqLpDualOptimal_iff {m n : Type*} [Fintype m]
     {A : Matrix m n ℝ} {b : m → ℝ} {c : n → ℝ} {yStar : m → ℝ} :
     IsUpperIneqLpDualOptimal A b c yStar ↔
       (∀ i, 0 ≤ yStar i) ∧ Aᵀ *ᵥ yStar + c = 0 ∧
-        ∀ y, (∀ i, 0 ≤ y i) → Aᵀ *ᵥ y + c = 0 → -b ⬝ᵥ y ≤ -b ⬝ᵥ yStar := Iff.rfl
+        ∀ y, (∀ i, 0 ≤ y i) → Aᵀ *ᵥ y + c = 0 → -b ⬝ᵥ y ≤ -b ⬝ᵥ yStar := by exact Iff.rfl
 
 private lemma upperIneq_primalFeasible_iff_unrestricted {m n : Type*} [Fintype n]
     {A : Matrix m n ℝ} {b : m → ℝ} {x : n → ℝ} :
@@ -474,6 +473,41 @@ theorem minimax_ineqLpLagrangian {m n : Type*} [Fintype m] [Fintype n]
       (isSaddlePointOn_ineqLpLagrangian hx hy).1
   simp only [biInf_univ_eq] at hmaximin hminimax
   exact ⟨hmaximin, hminimax⟩
+
+/-- **Non-vacuity witness for Example 2.2(ii)**: on `m = 2, n = 2` with `A = 1`, `b = ![2, 3]`,
+`c = ![-1, -2]`, `xStar = ![2, 3]`, and `yStar = ![1, 2]`, `IsUpperIneqLpPrimalOptimal` and
+`IsUpperIneqLpDualOptimal` hold jointly on nonzero vectors with `c ⬝ᵥ xStar = -8 = -b ⬝ᵥ yStar`. -/
+theorem exists_nontrivial_ineqLp_primal_dual_optimal :
+    ∃ (A : Matrix (Fin 2) (Fin 2) ℝ) (b c xStar yStar : Fin 2 → ℝ),
+      A ≠ 0 ∧ b ≠ 0 ∧ c ≠ 0 ∧ xStar ≠ 0 ∧ yStar ≠ 0 ∧
+      IsUpperIneqLpPrimalOptimal A b c xStar ∧
+      IsUpperIneqLpDualOptimal A b c yStar := by
+  let A : Matrix (Fin 2) (Fin 2) ℝ := 1
+  let b : Fin 2 → ℝ := ![2, 3]
+  let c : Fin 2 → ℝ := ![-1, -2]
+  let xStar : Fin 2 → ℝ := ![2, 3]
+  let yStar : Fin 2 → ℝ := ![1, 2]
+  refine ⟨A, b, c, xStar, yStar, one_ne_zero, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · intro h; have h0 := congrFun h 0; norm_num [b] at h0
+  · intro h; have h0 := congrFun h 0; norm_num [c] at h0
+  · intro h; have h0 := congrFun h 0; norm_num [xStar] at h0
+  · intro h; have h0 := congrFun h 0; norm_num [yStar] at h0
+  · refine ⟨fun i ↦ by fin_cases i <;> norm_num [A, b, xStar], fun x hx ↦ ?_⟩
+    have hx0 : x 0 ≤ 2 := by simpa [A, b] using hx 0
+    have hx1 : x 1 ≤ 3 := by simpa [A, b] using hx 1
+    simp only [dotProduct, Fin.sum_univ_two, c, xStar, Matrix.cons_val_zero, Matrix.cons_val_one]
+    linarith
+  · refine ⟨fun i ↦ by fin_cases i <;> norm_num [yStar], ?_, fun y _ hy ↦ ?_⟩
+    · ext i; fin_cases i <;> simp [A, c, yStar]
+    · have hy0 := congrFun hy 0
+      have hy1 := congrFun hy 1
+      simp only [Matrix.transpose_one, Matrix.one_mulVec, Pi.add_apply, Pi.zero_apply, A, c,
+        Matrix.cons_val_zero, Matrix.cons_val_one] at hy0 hy1
+      have hy0_eq : y 0 = 1 := by linarith
+      have hy1_eq : y 1 = 2 := by linarith
+      simp only [dotProduct, Fin.sum_univ_two, b, yStar, hy0_eq, hy1_eq,
+        Matrix.cons_val_zero, Matrix.cons_val_one]
+      norm_num
 
 end IneqLpExample
 

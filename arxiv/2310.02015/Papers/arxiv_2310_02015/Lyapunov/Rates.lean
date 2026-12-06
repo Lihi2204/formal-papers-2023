@@ -41,7 +41,7 @@ rates from Section 6 of Goujaud, Dieuleveut, and Taylor,
 
 Read against `arxiv_version.tex`, Section 6:
 
-* `\label{eq:naive_lyap}` (lines 693–696): `nag_suboptimality_rate`.
+* Eq. `(16)` (lines 693–696): `nag_suboptimality_rate`.
 * Complete NAG Lyapunov potential and `O(1 / T^3)` rate (lines 706–716):
   `naiveLyapunov_one_sub_zero_eq`, `completeLyapunov_succ_sub_eq`, `completeLyapunov_antitone`,
   `completeLyapunov_le_init`, `sum_nagLambda_succ_sq_ge`, `nag_min_grad_norm_sq_rate`,
@@ -52,7 +52,7 @@ Read against `arxiv_version.tex`, Section 6:
 See `Papers/arxiv_2310_02015/Lyapunov/Witnesses.lean` and `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

@@ -1,4 +1,4 @@
-# A Method for Solving quadratic Equations in Real Quaternion Algebra (`arXiv:2304.08930`)
+# A Method for Solving quadratic Equations in Real Quaternion Algebra (`arXiv:2304.08930v2`)
 
 Lean 4 formalization of the mathematical theory, algorithms, and worked examples from Geanina Zaharia and Diana-Rodica Munteanu, *A Method for Solving quadratic Equations in Real Quaternion Algebra by using Scilab software*.
 
@@ -70,7 +70,7 @@ Across Examples 5.4–5.11, the numerical `x₁, x₂` outputs print a discrepan
   - License URL: https://creativecommons.org/licenses/by/4.0/
   - Legal Code: https://creativecommons.org/licenses/by/4.0/legalcode
 - **Disclaimer of Warranties**: The source work and this adaptation are provided as-is without warranties of any kind (see Section 5 of CC BY 4.0 at https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: This Lean 4 formalization (`Papers/arxiv_2304_08930.lean`, `Papers/arxiv_2304_08930/*.lean`, and `README.md`) is an AI-generated adaptation in which the mathematical statements, proofs, and worked examples of the source preprint were translated and formalized in Lean 4 (with repaired statements and Lean counterexamples documented in `## Formalization Notes`). No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: This Lean 4 formalization (`Papers/arxiv_2304_08930/*.lean` and `README.md`) is an AI-generated adaptation in which the mathematical statements, proofs, and worked examples of the source preprint were translated and formalized in Lean 4 (with repaired statements and Lean counterexamples documented in `## Formalization Notes`). No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Coverage
 
@@ -94,5 +94,11 @@ All declarations live in `namespace Papers.arxiv_2304_08930`.
 ```bash
 lake build
 lake exe runLinter --no-build
-lake exe module-system Papers.arxiv_2304_08930
+lake exe axioms
+lake exe module-system \
+  Papers.arxiv_2304_08930.Preliminaries \
+  Papers.arxiv_2304_08930.QuadraticFormulas \
+  Papers.arxiv_2304_08930.ExactExamples \
+  Papers.arxiv_2304_08930.NumericalExamples \
+  Papers.arxiv_2304_08930.SequenceExamples
 ```

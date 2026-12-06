@@ -1,0 +1,9 @@
+✔ [9708/9714] Built Papers.arxiv_2306_11331.CoeffBounds (12s)
+✖ [9710/9714] Building Papers.arxiv_2306_11331.LinearForms (8.2s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2306_11331/LinearForms.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2306_11331/LinearForms.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2306_11331/LinearForms.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2306_11331/LinearForms.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2306_11331/LinearForms.setup.json --json
+error: Papers/arxiv_2306_11331/LinearForms.lean:578:26: Unknown constant `NumberField.absLogHeight₁_simplestCubicRoot₀_lt`
+error: Papers/arxiv_2306_11331/LinearForms.lean:581:26: Unknown constant `NumberField.absLogHeight₁_simplestCubicRoot₁_lt`
+error: Papers/arxiv_2306_11331/LinearForms.lean:584:26: Unknown constant `NumberField.absLogHeight₁_simplestCubicRoot₂_lt`
+Some required targets logged failures:
+- Papers.arxiv_2306_11331.LinearForms
+error: build failed

@@ -22,7 +22,7 @@ import Mathlib.Analysis.Calculus.FDeriv.Prod
 /-!
 # Jabr SOCP Power-Flow Relaxation and Taylor Angle Linearization
 
-Formalizes Section 2.3 (`\label{System_Efficiency:section2.3}`, Equations (22)–(28)) of Md Isfakul
+Formalizes Section 2.3 (Equations (22)–(28)) of Md Isfakul
 Anam and Tuyen Vu, *An Advanced Fuel Efficiency Optimization Model with Fractional Programming*
 (`arXiv:2310.17913`).
 
@@ -70,7 +70,7 @@ $W_{I_{ik}}$, and `IsSocpRelaxedFeasible` expresses Equation (8) in the lifted s
 variables $(V_i^{\min})^2 / \sqrt{2} \le u_i^t \le (V_i^{\max})^2 / \sqrt{2}$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2310_17913
 
@@ -101,7 +101,7 @@ structure SocpDispatch (nB nG nS horizon : ℕ) where
 /-- **Equation (22)**: linearized active power injection in lifted SOCP coordinates,
 $P_{i,\mathrm{inj}}^t = \sqrt{2} u_i^t G_{ii} + \sum_{k \ne i} (G_{ik} W_{R_{ik}}^t +
 B_{ik} W_{I_{ik}}^t)$. -/
-noncomputable def liftedActiveInjection {nB nG nS horizon : ℕ}
+@[expose] noncomputable def liftedActiveInjection {nB nG nS horizon : ℕ}
     (grid : PowerGrid nB nG nS horizon) (sd : SocpDispatch nB nG nS horizon)
     (t : Fin (horizon + 1)) (i : Fin nB) : ℝ :=
   √2 * sd.voltageSqScaled t i * grid.conductance i i +
@@ -129,7 +129,7 @@ lemma liftedActiveInjection_apply {nB nG nS horizon : ℕ}
 /-- **Equation (23)**: linearized reactive power injection in lifted SOCP coordinates,
 $Q_{i,\mathrm{inj}}^t = -\sqrt{2} u_i^t B_{ii} + \sum_{k \ne i} (G_{ik} W_{I_{ik}}^t -
 B_{ik} W_{R_{ik}}^t)$. -/
-noncomputable def liftedReactiveInjection {nB nG nS horizon : ℕ}
+@[expose] noncomputable def liftedReactiveInjection {nB nG nS horizon : ℕ}
     (grid : PowerGrid nB nG nS horizon) (sd : SocpDispatch nB nG nS horizon)
     (t : Fin (horizon + 1)) (i : Fin nB) : ℝ :=
   -√2 * sd.voltageSqScaled t i * grid.susceptance i i +
@@ -156,7 +156,7 @@ lemma liftedReactiveInjection_apply {nB nG nS horizon : ℕ}
 
 /-- **Equation (24)**: linearized branch active power flow from bus `i` to bus `k`,
 $P_{ik}^t = \sqrt{2} u_i^t G_{ik} - (G_{ik} W_{R_{ik}}^t + B_{ik} W_{I_{ik}}^t)$. -/
-noncomputable def liftedLineActiveFlow {nB nG nS horizon : ℕ}
+@[expose] noncomputable def liftedLineActiveFlow {nB nG nS horizon : ℕ}
     (grid : PowerGrid nB nG nS horizon) (sd : SocpDispatch nB nG nS horizon)
     (t : Fin (horizon + 1)) (i k : Fin nB) : ℝ :=
   √2 * sd.voltageSqScaled t i * grid.conductance i k -
@@ -180,7 +180,7 @@ lemma liftedLineActiveFlow_apply {nB nG nS horizon : ℕ}
 
 /-- **Equation (25)**: linearized branch reactive power flow from bus `i` to bus `k`,
 $Q_{ik}^t = -\sqrt{2} u_i^t B_{ik} + (B_{ik} W_{R_{ik}}^t - G_{ik} W_{I_{ik}}^t)$. -/
-noncomputable def liftedLineReactiveFlow {nB nG nS horizon : ℕ}
+@[expose] noncomputable def liftedLineReactiveFlow {nB nG nS horizon : ℕ}
     (grid : PowerGrid nB nG nS horizon) (sd : SocpDispatch nB nG nS horizon)
     (t : Fin (horizon + 1)) (i k : Fin nB) : ℝ :=
   -√2 * sd.voltageSqScaled t i * grid.susceptance i k +
@@ -204,7 +204,7 @@ lemma liftedLineReactiveFlow_apply {nB nG nS horizon : ℕ}
 
 /-- **Equation (26)**: rotated second-order cone relaxation bound
 $0 \le u_i^t \wedge 0 \le u_k^t \wedge (W_{R_{ik}}^t)^2 + (W_{I_{ik}}^t)^2 \le 2 u_i^t u_k^t$. -/
-def IsRotatedSocConeBound {nB nG nS horizon : ℕ}
+@[expose] def IsRotatedSocConeBound {nB nG nS horizon : ℕ}
     (sd : SocpDispatch nB nG nS horizon) (t : Fin (horizon + 1)) (i k : Fin nB) : Prop :=
   0 ≤ sd.voltageSqScaled t i ∧ 0 ≤ sd.voltageSqScaled t k ∧
     (sd.crossReal t i k) ^ 2 + (sd.crossImag t i k) ^ 2 ≤
@@ -212,13 +212,13 @@ def IsRotatedSocConeBound {nB nG nS horizon : ℕ}
 
 /-- **Equation (27)**: exact nonlinear phase-angle recovery relation
 $\theta_i^t - \theta_k^t = \arctan(W_{I_{ik}}^t / W_{R_{ik}}^t)$. -/
-noncomputable def IsAngleArctanExact {nB nG nS horizon : ℕ}
+@[expose] noncomputable def IsAngleArctanExact {nB nG nS horizon : ℕ}
     (sd : SocpDispatch nB nG nS horizon) (t : Fin (horizon + 1)) (i k : Fin nB) : Prop :=
   sd.angle t i - sd.angle t k = Real.arctan (sd.crossImag t i k / sd.crossReal t i k)
 
 /-- **Equation (28)**: first-order Taylor linearization of Equation (27) around a reference point
 $(W_{R_{ik}}^{(q)}, W_{I_{ik}}^{(q)})$. -/
-noncomputable def IsTaylorAngleLinearized {nB nG nS horizon : ℕ}
+@[expose] noncomputable def IsTaylorAngleLinearized {nB nG nS horizon : ℕ}
     (sd : SocpDispatch nB nG nS horizon) (t : Fin (horizon + 1)) (i k : Fin nB)
     (wR0 wI0 : ℝ) : Prop :=
   Real.arctan (wI0 / wR0) =
@@ -229,7 +229,7 @@ noncomputable def IsTaylorAngleLinearized {nB nG nS horizon : ℕ}
 /-- Full convexified SOCP-OPF + ESS feasibility predicate combining Equations (2), (3), (6)–(15),
 (22)–(26), and (28) with lifted squared-voltage bounds
 $(V_i^{\min})^2 / \sqrt{2} \le u_i^t \le (V_i^{\max})^2 / \sqrt{2}$. -/
-def IsSocpRelaxedFeasible {nB nG nS horizon : ℕ}
+@[expose] def IsSocpRelaxedFeasible {nB nG nS horizon : ℕ}
     (grid : PowerGrid nB nG nS horizon)
     (wR0 wI0 : Fin (horizon + 1) → Fin nB → Fin nB → ℝ)
     (sd : SocpDispatch nB nG nS horizon) : Prop :=
@@ -275,7 +275,7 @@ def IsSocpRelaxedFeasible {nB nG nS horizon : ℕ}
 $(P_g, Q_g, V, \theta, E_b, P_b^r)$ to `SocpDispatch` coordinates via
 $u_i^t = (V_i^t)^2 / \sqrt{2}$, $W_{R_{ik}}^t = V_i^t V_k^t \cos(\theta_i^t - \theta_k^t)$, and
 $W_{I_{ik}}^t = V_i^t V_k^t \sin(\theta_i^t - \theta_k^t)$. -/
-noncomputable def liftAcDispatch {nB nG nS horizon : ℕ}
+@[expose] noncomputable def liftAcDispatch {nB nG nS horizon : ℕ}
     (d : AcDispatch nB nG nS horizon) : SocpDispatch nB nG nS horizon where
   genActive := d.genActive
   genReactive := d.genReactive
@@ -506,7 +506,7 @@ theorem acFeasible_implies_socpRelaxed {nB nG nS horizon : ℕ}
 /-- Continuous linear map representing the Fréchet derivative of
 $(W_R, W_I) \mapsto \arctan(W_I / W_R)$ at $(w_{R0}, w_{I0})$, sending $(\Delta W_R, \Delta W_I)$ to
 $-\frac{w_{I0}}{w_{R0}^2 + w_{I0}^2} \Delta W_R + \frac{w_{R0}}{w_{R0}^2 + w_{I0}^2} \Delta W_I$. -/
-noncomputable def arctanDivFDeriv (wR0 wI0 : ℝ) : (ℝ × ℝ) →L[ℝ] ℝ :=
+@[expose] noncomputable def arctanDivFDeriv (wR0 wI0 : ℝ) : (ℝ × ℝ) →L[ℝ] ℝ :=
   -(wI0 / (wR0 ^ 2 + wI0 ^ 2)) • ContinuousLinearMap.fst ℝ ℝ ℝ +
     (wR0 / (wR0 ^ 2 + wI0 ^ 2)) • ContinuousLinearMap.snd ℝ ℝ ℝ
 

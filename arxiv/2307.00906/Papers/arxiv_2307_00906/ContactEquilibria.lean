@@ -36,15 +36,19 @@ opinion dynamics with social network contacts"*, `arXiv:2307.00906v1` (*Eur. J. 
 
 ## Main results
 
-* `Papers.«arxiv-2307.00906».contactFokkerPlanckWeakRHS_eq_strong`,
-  `contactDegenerateWeakRHS_eq_strong`: weak-to-strong integration by parts on $(0, \infty)$.
-* `Papers.«arxiv-2307.00906».contactStationaryLHS_iff_ode`,
+* `Papers.arxiv_2307_00906.contactFokkerPlanckWeakRHS_eq_strong`,
+  `contactFokkerPlanckWeakRHS_eq_strong_of_zeroFlux`, `contactDegenerateWeakRHS_eq_strong`,
+  `contactDegenerateWeakRHS_eq_strong_of_zeroFlux`: weak-to-strong integration by parts on
+  $(0, \infty)$ for compactly supported $C^2$ observables and general $C^2$ observables under
+  zero-flux boundary conditions, plus `contactDegenerateWeakRHS_logNormal_id` witnessing the
+  unbounded mean observable $\varphi(c) = c$.
+* `Papers.arxiv_2307_00906.contactStationaryLHS_iff_ode`,
   `contactStationaryLHS_amorosoProfile`, `contactFokkerPlanckStrongRHS_amorosoProfile`,
   `eq_amorosoProfile_of_contactStationaryLHS_eq_zero`: unique Amoroso stationary state.
-* `Papers.«arxiv-2307.00906».amorosoProfile_eq_generalizedGammaPDFReal`,
+* `Papers.arxiv_2307_00906.amorosoProfile_eq_generalizedGammaPDFReal`,
   `amorosoProfile_one_eq_inverseGammaPDFReal`, `integral_amorosoProfile_Ioi_eq_one`: canonical
   `TauCeti.Probability` generalized-gamma / inverse-gamma representation and normalization.
-* `Papers.«arxiv-2307.00906».logNormalContactDensity_of_pos`,
+* `Papers.arxiv_2307_00906.logNormalContactDensity_of_pos`,
   `logNormalContactDensity_stationaryODE`, `contactDegenerateStrongRHS_logNormalContactDensity`,
   `integrableOn_logNormalContactDensity`, `integral_logNormalContactDensity_Ioi_eq_one`,
   `integral_id_logNormalContactMeasure`, `variance_id_logNormalContactMeasure`: degenerate
@@ -52,9 +56,8 @@ opinion dynamics with social network contacts"*, `arXiv:2307.00906v1` (*Eur. J. 
 
 ## Source correspondence
 
-* Section 2.1 (`\label{kinetic_model}`): `\label{eq:fp}`, `\label{eq:fpstrong}`,
-  `\label{eq:stat_state}`, `\label{eq:ode}`, `\label{eq:equi}`, `\label{eq:fpcon0}`,
-  `\label{eq:fpstrongcon0}`, `\label{eq:logn}`.
+* Section 2.1 (`arxiv_v2.tex:210-318`): Eqs. (2.14)–(2.18) (`arxiv_v2.tex:254-276`),
+  Eqs. (2.20)–(2.22) (`arxiv_v2.tex:294-314`).
 -/
 
 public section
@@ -154,6 +157,154 @@ private lemma weakToStrong_ibp (k₁ k₂ : ℝ) {w₁ w₂ φ : ℝ → ℝ}
     setIntegral_congr_fun measurableSet_Ioi fun c _ ↦ by rw [iteratedDeriv_succ, iteratedDeriv_one]
   rw [h2_eq]; ring
 
+private lemma tendsto_intervalIntegral_atTop_Ioi {f : ℝ → ℝ} {a : ℝ} (ha : 0 < a)
+    (hf : IntegrableOn f (Ioi 0)) :
+    Tendsto (fun b ↦ ∫ c in a..b, f c) atTop (𝓝 (∫ c in Ioi a, f c)) := by
+  have ha0 : Ioi a ⊆ Ioi (0 : ℝ) := Ioi_subset_Ioi ha.le
+  have hfa : IntegrableOn f (Ioi a) := hf.mono_set ha0
+  have h_eq : ∀ᶠ b in atTop, ∫ c in a..b, f c = ∫ c in Ioi a, (Ioc a b).indicator f c := by
+    filter_upwards [eventually_ge_atTop a] with b hab
+    rw [intervalIntegral.integral_of_le hab, setIntegral_indicator measurableSet_Ioc,
+      inter_eq_self_of_subset_right fun _ (h : _ ∈ Ioc a b) ↦ h.1]
+  refine (tendsto_integral_filter_of_dominated_convergence (fun c ↦ ‖f c‖) ?_ ?_ hfa.norm ?_).congr'
+    (h_eq.mono fun _ h ↦ h.symm)
+  · filter_upwards [eventually_ge_atTop a] with b _
+    exact (hfa.aestronglyMeasurable.indicator measurableSet_Ioc)
+  · filter_upwards [eventually_ge_atTop a] with b _
+    exact ae_of_all _ fun c ↦ norm_indicator_le_norm_self f c
+  · filter_upwards [ae_restrict_mem measurableSet_Ioi] with c hc
+    have hev : ∀ᶠ b in atTop, (Ioc a b).indicator f c = f c := by
+      filter_upwards [eventually_ge_atTop c] with b hcb
+      exact indicator_of_mem (mem_Ioc.mpr ⟨hc, hcb⟩) f
+    exact tendsto_const_nhds.congr' (hev.mono fun _ h ↦ h.symm)
+
+private lemma tendsto_setIntegral_Ioi_nhdsGT_zero {f : ℝ → ℝ} (hf : IntegrableOn f (Ioi 0)) :
+    Tendsto (fun a ↦ ∫ c in Ioi a, f c) (𝓝[>] 0) (𝓝 (∫ c in Ioi 0, f c)) := by
+  have h_eq : ∀ᶠ a in 𝓝[>] (0 : ℝ),
+      ∫ c in Ioi a, f c = ∫ c in Ioi (0 : ℝ), (Ioi a).indicator f c := by
+    filter_upwards [self_mem_nhdsWithin] with a (ha : 0 < a)
+    rw [setIntegral_indicator measurableSet_Ioi,
+      inter_eq_self_of_subset_right (Ioi_subset_Ioi ha.le)]
+  refine (tendsto_integral_filter_of_dominated_convergence (fun c ↦ ‖f c‖) ?_ ?_ hf.norm ?_).congr'
+    (h_eq.mono fun _ h ↦ h.symm)
+  · filter_upwards [self_mem_nhdsWithin] with a _
+    exact hf.aestronglyMeasurable.indicator measurableSet_Ioi
+  · filter_upwards [self_mem_nhdsWithin] with a _
+    exact ae_of_all _ fun c ↦ norm_indicator_le_norm_self f c
+  · filter_upwards [ae_restrict_mem measurableSet_Ioi] with c (hc : 0 < c)
+    have hev : ∀ᶠ a in 𝓝[>] (0 : ℝ), (Ioi a).indicator f c = f c := by
+      filter_upwards [Ioo_mem_nhdsGT hc] with a ha
+      exact indicator_of_mem ha.2 f
+    exact tendsto_const_nhds.congr' (hev.mono fun _ h ↦ h.symm)
+
+private lemma weakToStrong_ibp_of_zeroFlux (k₁ k₂ : ℝ) {w₁ w₂ φ : ℝ → ℝ}
+    (hw₁ : ContDiffOn ℝ 1 w₁ (Ioi 0)) (hw₂ : ContDiffOn ℝ 2 w₂ (Ioi 0))
+    (hφ : ContDiffOn ℝ 2 φ (Ioi 0))
+    (hIntW : IntegrableOn (fun c ↦ -k₁ * (deriv φ c * w₁ c) +
+      k₂ * (iteratedDeriv 2 φ c * w₂ c)) (Ioi 0))
+    (hIntS : IntegrableOn (fun c ↦ φ c * (k₁ * deriv w₁ c +
+      k₂ * iteratedDeriv 2 w₂ c)) (Ioi 0))
+    (hFlux0 : Tendsto (fun c ↦ φ c * (k₁ * w₁ c + k₂ * deriv w₂ c)) (𝓝[>] 0) (𝓝 0))
+    (hFluxTop : Tendsto (fun c ↦ φ c * (k₁ * w₁ c + k₂ * deriv w₂ c)) atTop (𝓝 0))
+    (hDiff0 : Tendsto (fun c ↦ deriv φ c * w₂ c) (𝓝[>] 0) (𝓝 0))
+    (hDiffTop : Tendsto (fun c ↦ deriv φ c * w₂ c) atTop (𝓝 0)) :
+    (∫ c in Ioi (0 : ℝ), (-k₁ * (deriv φ c * w₁ c) + k₂ * (iteratedDeriv 2 φ c * w₂ c))) =
+      ∫ c in Ioi (0 : ℝ), φ c * (k₁ * deriv w₁ c + k₂ * iteratedDeriv 2 w₂ c) := by
+  let B : ℝ → ℝ := fun c ↦ k₂ * (deriv φ c * w₂ c) - φ c * (k₁ * w₁ c + k₂ * deriv w₂ c)
+  have hB0 : Tendsto B (𝓝[>] 0) (𝓝 0) := by
+    simpa [B] using (tendsto_const_nhds.mul hDiff0).sub hFlux0
+  have hBTop : Tendsto B atTop (𝓝 0) := by
+    simpa [B] using (tendsto_const_nhds.mul hDiffTop).sub hFluxTop
+  have hφ1 : ContDiffOn ℝ 1 φ (Ioi 0) := hφ.of_le (by norm_num)
+  have hdφ : ContDiffOn ℝ 1 (deriv φ) (Ioi 0) := hφ.deriv_of_isOpen isOpen_Ioi (by norm_num)
+  have hdw₂ : ContDiffOn ℝ 1 (deriv w₂) (Ioi 0) := hw₂.deriv_of_isOpen isOpen_Ioi (by norm_num)
+  have h_ab : ∀ {a b : ℝ}, 0 < a → a ≤ b →
+      (∫ c in a..b, (-k₁ * (deriv φ c * w₁ c) + k₂ * (iteratedDeriv 2 φ c * w₂ c))) =
+        B b - B a + ∫ c in a..b, φ c * (k₁ * deriv w₁ c + k₂ * iteratedDeriv 2 w₂ c) := by
+    intro a b ha hab
+    have hsub : Set.uIcc a b ⊆ Ioi 0 := by
+      rw [Set.uIcc_of_le hab]; exact fun _ hx ↦ ha.trans_le hx.1
+    have hibp : ∀ {u g : ℝ → ℝ}, ContDiffOn ℝ 1 u (Ioi 0) → ContDiffOn ℝ 1 g (Ioi 0) →
+        ∫ c in a..b, deriv u c * g c = (u b * g b - u a * g a) - ∫ c in a..b, u c * deriv g c := by
+      intro u g hu hg
+      have hdu : ∀ c ∈ Set.uIcc a b, HasDerivAt u (deriv u c) c := fun c hc ↦
+        ((hu.contDiffAt (isOpen_Ioi.mem_nhds (hsub hc))).differentiableAt one_ne_zero).hasDerivAt
+      have hdg : ∀ c ∈ Set.uIcc a b, HasDerivAt g (deriv g c) c := fun c hc ↦
+        ((hg.contDiffAt (isOpen_Ioi.mem_nhds (hsub hc))).differentiableAt one_ne_zero).hasDerivAt
+      have hcomm1 : (fun x ↦ deriv u x * g x) = fun x ↦ g x * deriv u x := by ext x; ring
+      have hcomm2 : (fun x ↦ u x * deriv g x) = fun x ↦ deriv g x * u x := by ext x; ring
+      rw [hcomm1, hcomm2, intervalIntegral.integral_mul_deriv_eq_deriv_mul hdg hdu
+        (((hg.continuousOn_deriv_of_isOpen isOpen_Ioi le_rfl).mono hsub).intervalIntegrable)
+        (((hu.continuousOn_deriv_of_isOpen isOpen_Ioi le_rfl).mono hsub).intervalIntegrable)]
+      ring
+    have h1 := hibp hφ1 hw₁
+    have h2 := hibp hdφ (hw₂.of_le (by norm_num))
+    have h3 := hibp hφ1 hdw₂
+    have hi1 : IntervalIntegrable (fun c ↦ deriv φ c * w₁ c) volume a b :=
+      (((hφ1.continuousOn_deriv_of_isOpen isOpen_Ioi le_rfl).mul hw₁.continuousOn).mono
+        hsub).intervalIntegrable
+    have hi2 : IntervalIntegrable (fun c ↦ iteratedDeriv 2 φ c * w₂ c) volume a b := by
+      have heq : EqOn (fun c ↦ iteratedDeriv 2 φ c * w₂ c) (fun c ↦ deriv (deriv φ) c * w₂ c)
+          (Set.uIcc a b) := fun c _ ↦ by rw [iteratedDeriv_succ, iteratedDeriv_one]
+      exact ((((hdφ.continuousOn_deriv_of_isOpen isOpen_Ioi le_rfl).mul hw₂.continuousOn).mono
+        hsub).intervalIntegrable).congr (fun c hc ↦ (heq (Set.uIoc_subset_uIcc hc)).symm)
+    have hi3 : IntervalIntegrable (fun c ↦ φ c * deriv w₁ c) volume a b :=
+      ((hφ1.continuousOn.mul (hw₁.continuousOn_deriv_of_isOpen isOpen_Ioi le_rfl)).mono
+        hsub).intervalIntegrable
+    have hi4 : IntervalIntegrable (fun c ↦ φ c * iteratedDeriv 2 w₂ c) volume a b := by
+      have heq : EqOn (fun c ↦ φ c * iteratedDeriv 2 w₂ c) (fun c ↦ φ c * deriv (deriv w₂) c)
+          (Set.uIcc a b) := fun c _ ↦ by rw [iteratedDeriv_succ, iteratedDeriv_one]
+      exact ((hφ1.continuousOn.mul (hdw₂.continuousOn_deriv_of_isOpen isOpen_Ioi le_rfl)).mono
+        hsub).intervalIntegrable.congr (fun c hc ↦ (heq (Set.uIoc_subset_uIcc hc)).symm)
+    have hL_split :
+        (∫ c in a..b, (-k₁ * (deriv φ c * w₁ c) + k₂ * (iteratedDeriv 2 φ c * w₂ c))) =
+          -k₁ * (∫ c in a..b, deriv φ c * w₁ c) +
+            k₂ * (∫ c in a..b, deriv (deriv φ) c * w₂ c) := by
+      rw [intervalIntegral.integral_add (hi1.const_mul _) (hi2.const_mul _),
+        intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul]
+      congr 2; exact intervalIntegral.integral_congr fun c _ ↦ by
+        rw [iteratedDeriv_succ, iteratedDeriv_one]
+    have hR_split :
+        (∫ c in a..b, φ c * (k₁ * deriv w₁ c + k₂ * iteratedDeriv 2 w₂ c)) =
+          k₁ * (∫ c in a..b, φ c * deriv w₁ c) +
+            k₂ * (∫ c in a..b, φ c * deriv (deriv w₂) c) := by
+      have hfun : (fun c ↦ φ c * (k₁ * deriv w₁ c + k₂ * iteratedDeriv 2 w₂ c)) =
+          fun c ↦ k₁ * (φ c * deriv w₁ c) + k₂ * (φ c * iteratedDeriv 2 w₂ c) := by ext c; ring
+      rw [hfun, intervalIntegral.integral_add (hi3.const_mul _) (hi4.const_mul _),
+        intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul]
+      congr 2; exact intervalIntegral.integral_congr fun c _ ↦ by
+        rw [iteratedDeriv_succ, iteratedDeriv_one]
+    rw [hL_split, hR_split, h1, h2, h3]
+    dsimp only [B]; ring
+  have h_a : ∀ {a : ℝ}, 0 < a →
+      (∫ c in Ioi a, (-k₁ * (deriv φ c * w₁ c) + k₂ * (iteratedDeriv 2 φ c * w₂ c))) =
+        -B a + ∫ c in Ioi a, φ c * (k₁ * deriv w₁ c + k₂ * iteratedDeriv 2 w₂ c) := by
+    intro a ha
+    have hL := tendsto_intervalIntegral_atTop_Ioi ha hIntW
+    have hR := (hBTop.sub (tendsto_const_nhds : Tendsto (fun _ : ℝ ↦ B a) atTop (𝓝 (B a)))).add
+      (tendsto_intervalIntegral_atTop_Ioi ha hIntS)
+    have hR' : Tendsto (fun b ↦ B b - B a + ∫ c in a..b, φ c * (k₁ * deriv w₁ c +
+        k₂ * iteratedDeriv 2 w₂ c)) atTop
+        (𝓝 (-B a + ∫ c in Ioi a, φ c * (k₁ * deriv w₁ c + k₂ * iteratedDeriv 2 w₂ c))) := by
+      simpa using hR
+    have hEq : (fun b ↦ ∫ c in a..b, (-k₁ * (deriv φ c * w₁ c) +
+          k₂ * (iteratedDeriv 2 φ c * w₂ c))) =ᶠ[atTop]
+        fun b ↦ B b - B a + ∫ c in a..b, φ c * (k₁ * deriv w₁ c + k₂ * iteratedDeriv 2 w₂ c) := by
+      filter_upwards [eventually_ge_atTop a] with b hab
+      exact h_ab ha hab
+    exact tendsto_nhds_unique (hL.congr' hEq) hR'
+  have hL0 := tendsto_setIntegral_Ioi_nhdsGT_zero hIntW
+  have hR0 : Tendsto (fun a ↦ -B a + ∫ c in Ioi a, φ c * (k₁ * deriv w₁ c +
+      k₂ * iteratedDeriv 2 w₂ c)) (𝓝[>] 0)
+      (𝓝 (∫ c in Ioi (0 : ℝ), φ c * (k₁ * deriv w₁ c + k₂ * iteratedDeriv 2 w₂ c))) := by
+    simpa using hB0.neg.add (tendsto_setIntegral_Ioi_nhdsGT_zero hIntS)
+  have hEq0 : (fun a ↦ ∫ c in Ioi a, (-k₁ * (deriv φ c * w₁ c) +
+        k₂ * (iteratedDeriv 2 φ c * w₂ c))) =ᶠ[𝓝[>] 0]
+      fun a ↦ -B a + ∫ c in Ioi a, φ c * (k₁ * deriv w₁ c + k₂ * iteratedDeriv 2 w₂ c) := by
+    filter_upwards [self_mem_nhdsWithin] with a (ha : 0 < a)
+    exact h_a ha
+  exact tendsto_nhds_unique (hL0.congr' hEq0) hR0
+
 /-- Weak-to-strong Fokker–Planck integration by parts for the $\delta > 0$ social-contact model on
 smooth compactly supported test observables $\varphi \in C_c^2((0, \infty))$ and $C^2$ densities
 $h$ on $(0, \infty)$. -/
@@ -181,6 +332,53 @@ theorem contactFokkerPlanckWeakRHS_eq_strong {μTilde nuTildeSq δ cBar : ℝ} (
     ext c; rw [contactFokkerPlanckStrongRHS_def]
   rw [hlhs, hrhs]
   exact weakToStrong_ibp (μTilde / (2 * δ)) (nuTildeSq / 2) hw₁ hw₂ hφ hsupp ht
+
+/-- General weak-to-strong Fokker–Planck integration by parts for the $\delta > 0$ social-contact
+model on arbitrary $C^2((0, \infty))$ observables $\varphi$ (not necessarily compactly supported)
+under zero-flux and vanishing diffusive boundary conditions at $c \to 0^+$ and $c \to \infty$
+(`arxiv_v2.tex`, Eqs. (2.14)–(2.15), lines 254–262). -/
+theorem contactFokkerPlanckWeakRHS_eq_strong_of_zeroFlux {μTilde nuTildeSq δ cBar : ℝ}
+    (hcBar : cBar ≠ 0) {h φ : ℝ → ℝ} (hh : ContDiffOn ℝ 2 h (Ioi 0))
+    (hφ : ContDiffOn ℝ 2 φ (Ioi 0))
+    (hIntW : IntegrableOn (fun c ↦ (-deriv φ c * (μTilde / (2 * δ)) * (1 - (cBar / c) ^ δ) *
+      c ^ (1 + δ) + (nuTildeSq / 2) * iteratedDeriv 2 φ c * c ^ (2 + δ)) * h c) (Ioi 0))
+    (hIntS : IntegrableOn (fun c ↦
+      φ c * contactFokkerPlanckStrongRHS μTilde nuTildeSq δ cBar h c) (Ioi 0))
+    (hFlux0 : Tendsto (fun c ↦ φ c * contactStationaryLHS μTilde nuTildeSq δ cBar h c)
+      (𝓝[>] 0) (𝓝 0))
+    (hFluxTop : Tendsto (fun c ↦ φ c * contactStationaryLHS μTilde nuTildeSq δ cBar h c)
+      atTop (𝓝 0))
+    (hDiff0 : Tendsto (fun c ↦ deriv φ c * (c ^ (2 + δ) * h c)) (𝓝[>] 0) (𝓝 0))
+    (hDiffTop : Tendsto (fun c ↦ deriv φ c * (c ^ (2 + δ) * h c)) atTop (𝓝 0)) :
+    contactFokkerPlanckWeakRHS μTilde nuTildeSq δ cBar h φ =
+      ∫ c in Ioi (0 : ℝ), φ c * contactFokkerPlanckStrongRHS μTilde nuTildeSq δ cBar h c := by
+  have hpos : ∀ x ∈ Ioi (0 : ℝ), x ≠ (0 : ℝ) := fun _ hx ↦ hx.ne'
+  have hcdiv_ne : ∀ x ∈ Ioi (0 : ℝ), cBar / x ≠ (0 : ℝ) := fun _ hx ↦ div_ne_zero hcBar hx.ne'
+  have hw₁ : ContDiffOn ℝ 1 (fun x : ℝ ↦ (1 - (cBar / x) ^ δ) * x ^ (1 + δ) * h x) (Ioi 0) :=
+    ((contDiffOn_const.sub ((contDiffOn_const.div contDiffOn_id hpos).rpow_const_of_ne
+      hcdiv_ne)).mul (contDiffOn_id.rpow_const_of_ne hpos)).mul (hh.of_le (by norm_num))
+  have hw₂ : ContDiffOn ℝ 2 (fun x : ℝ ↦ x ^ (2 + δ) * h x) (Ioi 0) :=
+    (contDiffOn_id.rpow_const_of_ne hpos).mul hh
+  rw [contactFokkerPlanckWeakRHS_def]
+  have hlhs : (fun c ↦ (-deriv φ c * (μTilde / (2 * δ)) * (1 - (cBar / c) ^ δ) * c ^ (1 + δ) +
+        (nuTildeSq / 2) * iteratedDeriv 2 φ c * c ^ (2 + δ)) * h c) =
+      fun c ↦ -(μTilde / (2 * δ)) * (deriv φ c * ((1 - (cBar / c) ^ δ) * c ^ (1 + δ) * h c)) +
+        (nuTildeSq / 2) * (iteratedDeriv 2 φ c * (c ^ (2 + δ) * h c)) := by ext c; ring
+  have hrhs : (fun c ↦ φ c * contactFokkerPlanckStrongRHS μTilde nuTildeSq δ cBar h c) =
+      fun c ↦ φ c * ((μTilde / (2 * δ)) *
+        deriv (fun x ↦ (1 - (cBar / x) ^ δ) * x ^ (1 + δ) * h x) c +
+          (nuTildeSq / 2) * iteratedDeriv 2 (fun x ↦ x ^ (2 + δ) * h x) c) := by
+    ext c; rw [contactFokkerPlanckStrongRHS_def]
+  have hflux_eq : (fun c ↦ φ c * ((μTilde / (2 * δ)) * ((1 - (cBar / c) ^ δ) * c ^ (1 + δ) * h c) +
+        (nuTildeSq / 2) * deriv (fun x ↦ x ^ (2 + δ) * h x) c)) =
+      fun c ↦ φ c * contactStationaryLHS μTilde nuTildeSq δ cBar h c := by
+    ext c; rw [contactStationaryLHS_def]; ring
+  rw [hlhs, hrhs]
+  rw [hlhs] at hIntW
+  rw [hrhs] at hIntS
+  rw [← hflux_eq] at hFlux0 hFluxTop
+  exact weakToStrong_ibp_of_zeroFlux (μTilde / (2 * δ)) (nuTildeSq / 2) hw₁ hw₂ hφ
+    hIntW hIntS hFlux0 hFluxTop hDiff0 hDiffTop
 
 /-- Reduction of the first-order stationary equation `contactStationaryLHS = 0` under the change
 of variables $\rho(c) = c^{2+\delta} h(c)$ to the linear ODE
@@ -499,6 +697,50 @@ theorem contactDegenerateWeakRHS_eq_strong {μTilde nuTildeSq cBar : ℝ} (hcBar
   rw [hlhs, hrhs]
   exact weakToStrong_ibp (μTilde / 2) (nuTildeSq / 2) hw₁ hw₂ hφ hsupp ht
 
+/-- General weak-to-strong Fokker–Planck integration by parts for the degenerate $\delta = 0$
+social-contact model on arbitrary $C^2((0, \infty))$ observables $\varphi$ (not necessarily
+compactly supported) under zero-flux and vanishing diffusive boundary conditions at $c \to 0^+$ and
+$c \to \infty$ (`arxiv_v2.tex`, Eqs. (2.20)–(2.21), lines 294–301). -/
+theorem contactDegenerateWeakRHS_eq_strong_of_zeroFlux {μTilde nuTildeSq cBar : ℝ}
+    (hcBar : 0 < cBar) {h φ : ℝ → ℝ} (hh : ContDiffOn ℝ 2 h (Ioi 0))
+    (hφ : ContDiffOn ℝ 2 φ (Ioi 0))
+    (hIntW : IntegrableOn (fun c ↦ (-deriv φ c * (μTilde / 2) * Real.log (c / cBar) * c +
+      (nuTildeSq / 2) * iteratedDeriv 2 φ c * c ^ 2) * h c) (Ioi 0))
+    (hIntS : IntegrableOn (fun c ↦
+      φ c * contactDegenerateStrongRHS μTilde nuTildeSq cBar h c) (Ioi 0))
+    (hFlux0 : Tendsto (fun c ↦ φ c * ((nuTildeSq / 2) * deriv (fun x ↦ x ^ 2 * h x) c +
+      (μTilde / 2) * c * Real.log (c / cBar) * h c)) (𝓝[>] 0) (𝓝 0))
+    (hFluxTop : Tendsto (fun c ↦ φ c * ((nuTildeSq / 2) * deriv (fun x ↦ x ^ 2 * h x) c +
+      (μTilde / 2) * c * Real.log (c / cBar) * h c)) atTop (𝓝 0))
+    (hDiff0 : Tendsto (fun c ↦ deriv φ c * (c ^ 2 * h c)) (𝓝[>] 0) (𝓝 0))
+    (hDiffTop : Tendsto (fun c ↦ deriv φ c * (c ^ 2 * h c)) atTop (𝓝 0)) :
+    contactDegenerateWeakRHS μTilde nuTildeSq cBar h φ =
+      ∫ c in Ioi (0 : ℝ), φ c * contactDegenerateStrongRHS μTilde nuTildeSq cBar h c := by
+  have hcdiv_ne : ∀ x ∈ Ioi (0 : ℝ), x / cBar ≠ (0 : ℝ) := fun _ hx ↦ div_ne_zero hx.ne' hcBar.ne'
+  have hw₁ : ContDiffOn ℝ 1 (fun x : ℝ ↦ x * Real.log (x / cBar) * h x) (Ioi 0) :=
+    (contDiffOn_id.mul ((contDiffOn_id.div_const cBar).log hcdiv_ne)).mul (hh.of_le (by norm_num))
+  have hw₂ : ContDiffOn ℝ 2 (fun x : ℝ ↦ x ^ 2 * h x) (Ioi 0) := (contDiffOn_id.pow 2).mul hh
+  rw [contactDegenerateWeakRHS_def]
+  have hlhs : (fun c ↦ (-deriv φ c * (μTilde / 2) * Real.log (c / cBar) * c +
+        (nuTildeSq / 2) * iteratedDeriv 2 φ c * c ^ 2) * h c) =
+      fun c ↦ -(μTilde / 2) * (deriv φ c * (c * Real.log (c / cBar) * h c)) +
+        (nuTildeSq / 2) * (iteratedDeriv 2 φ c * (c ^ 2 * h c)) := by ext c; ring
+  have hrhs : (fun c ↦ φ c * contactDegenerateStrongRHS μTilde nuTildeSq cBar h c) =
+      fun c ↦ φ c * ((μTilde / 2) * deriv (fun x ↦ x * Real.log (x / cBar) * h x) c +
+        (nuTildeSq / 2) * iteratedDeriv 2 (fun x ↦ x ^ 2 * h x) c) := by
+    ext c; rw [contactDegenerateStrongRHS_def]
+  have hflux_eq : (fun c ↦ φ c * ((μTilde / 2) * (c * Real.log (c / cBar) * h c) +
+        (nuTildeSq / 2) * deriv (fun x ↦ x ^ 2 * h x) c)) =
+      fun c ↦ φ c * ((nuTildeSq / 2) * deriv (fun x ↦ x ^ 2 * h x) c +
+        (μTilde / 2) * c * Real.log (c / cBar) * h c) := by
+    ext c; ring
+  rw [hlhs, hrhs]
+  rw [hlhs] at hIntW
+  rw [hrhs] at hIntS
+  rw [← hflux_eq] at hFlux0 hFluxTop
+  exact weakToStrong_ibp_of_zeroFlux (μTilde / 2) (nuTildeSq / 2) hw₁ hw₂ hφ
+    hIntW hIntS hFlux0 hFluxTop hDiff0 hDiffTop
+
 /-- Explicit log-normal density formula on $c > 0$. -/
 theorem logNormalContactDensity_of_pos (cBar : ℝ) (σ : ℝ≥0) {c : ℝ} (hc : 0 < c) :
     logNormalContactDensity cBar σ c =
@@ -612,5 +854,157 @@ theorem variance_id_logNormalContactMeasure {cBar : ℝ} (hcBar : 0 < cBar) (σ 
       = cBar ^ 2 * (Real.exp (σ : ℝ) * Real.exp (-(σ : ℝ)) - Real.exp (-(σ : ℝ))) := by ring
     _ = cBar ^ 2 * (1 - Real.exp (-(σ : ℝ))) := by
         rw [← Real.exp_add, add_neg_cancel, Real.exp_zero]
+
+/-- Non-compactly-supported observable witness: applying
+`contactDegenerateWeakRHS_eq_strong_of_zeroFlux` to the unbounded identity observable
+$\varphi(c) = c$ and the stationary log-normal density $h_\infty$ gives
+$\mathrm{contactDegenerateWeakRHS}\;\tilde\mu\;\tilde\nu^2\;\bar c\;h_\infty\;\mathrm{id} = 0$
+under the balance condition $\tilde\mu\sigma = \tilde\nu^2$. -/
+theorem contactDegenerateWeakRHS_logNormal_id {μTilde nuTildeSq cBar : ℝ} {σ : ℝ≥0}
+    (hcBar : 0 < cBar) (hσ : σ ≠ 0) (hbal : μTilde * (σ : ℝ) = nuTildeSq) :
+    contactDegenerateWeakRHS μTilde nuTildeSq cBar (logNormalContactDensity cBar σ) id = 0 := by
+  have hσ_pos : 0 < (σ : ℝ) := NNReal.coe_pos.mpr (pos_iff_ne_zero.mpr hσ)
+  set m : ℝ := Real.log cBar - (σ : ℝ)
+  set C : ℝ := (√(2 * Real.pi * (σ : ℝ)))⁻¹
+  have hC_nn : 0 ≤ C := by positivity
+  have hh_cd : ContDiffOn ℝ 2 (logNormalContactDensity cBar σ) (Ioi 0) := by
+    have heq : EqOn (logNormalContactDensity cBar σ)
+        (fun x ↦ C * (x⁻¹ * Real.exp (-(Real.log x - m) ^ 2 / (2 * (σ : ℝ))))) (Ioi 0) :=
+      fun c hc ↦ by rw [logNormalContactDensity_of_pos cBar σ hc, mul_inv]; ring
+    refine ContDiffOn.congr ?_ heq
+    have hinv : ContDiffOn ℝ 2 (fun x : ℝ ↦ x⁻¹) (Ioi 0) :=
+      contDiffOn_id.inv fun _ (hx : _ ∈ Ioi (0 : ℝ)) ↦ hx.ne'
+    have hlog : ContDiffOn ℝ 2 (fun x : ℝ ↦ Real.log x - m) (Ioi 0) :=
+      (contDiffOn_id.log fun _ (hx : _ ∈ Ioi (0 : ℝ)) ↦ hx.ne').sub contDiffOn_const
+    have hexp : ContDiffOn ℝ 2 (fun x : ℝ ↦ Real.exp (-(Real.log x - m) ^ 2 / (2 * (σ : ℝ))))
+        (Ioi 0) := (((hlog.pow 2).neg).div_const (2 * (σ : ℝ))).exp
+    exact contDiffOn_const.mul (hinv.mul hexp)
+  have hh_int : IntegrableOn (logNormalContactDensity cBar σ) (Ioi 0) :=
+    integrableOn_logNormalContactDensity cBar hσ
+  have hh2_int : IntegrableOn (fun c ↦ c ^ 2 * logNormalContactDensity cBar σ c) (Ioi 0) := by
+    have hpow := TauCeti.Probability.integrable_rpow_logNormalMeasure m σ 2
+    rw [TauCeti.Probability.logNormalMeasure_eq_withDensity m hσ] at hpow
+    have hwd := (integrable_withDensity_iff
+      (TauCeti.Probability.measurable_logNormalPDF m σ)
+      (ae_of_all _ fun x ↦ by
+        rw [TauCeti.Probability.logNormalPDF_eq_ofReal]; exact ENNReal.ofReal_lt_top)).mp hpow
+    have hint_full : Integrable (fun c : ℝ ↦ c ^ 2 * logNormalContactDensity cBar σ c) volume := by
+      refine hwd.congr (ae_of_all _ fun c ↦ ?_)
+      simp only [TauCeti.Probability.toReal_logNormalPDF, logNormalContactDensity_def, m]
+      rw [← Real.rpow_natCast c 2]; push_cast; ring
+    exact hint_full.integrableOn
+  have hid1 : ∀ x : ℝ, deriv id x = 1 := fun x ↦ by
+    change deriv (fun y : ℝ ↦ y) x = 1
+    exact (hasDerivAt_id x).deriv
+  have hid2 : ∀ x : ℝ, iteratedDeriv 2 (id : ℝ → ℝ) x = 0 := fun x ↦ by
+    rw [iteratedDeriv_succ, iteratedDeriv_one, show (deriv (id : ℝ → ℝ)) = fun _ ↦ 1 from
+      funext hid1, deriv_const']
+  have hIntW : IntegrableOn (fun c ↦ (-deriv id c * (μTilde / 2) * Real.log (c / cBar) * c +
+      (nuTildeSq / 2) * iteratedDeriv 2 id c * c ^ 2) * logNormalContactDensity cBar σ c)
+      (Ioi 0) := by
+    have hmaj : IntegrableOn (fun c ↦ |μTilde / 2| *
+        (c ^ 2 / cBar * logNormalContactDensity cBar σ c +
+          cBar * logNormalContactDensity cBar σ c)) (Ioi 0) := by
+      refine (((hh2_int.div_const cBar).add (hh_int.const_mul cBar)).const_mul
+        |μTilde / 2|).congr (ae_of_all _ fun c ↦ ?_)
+      simp only [Pi.add_apply]; ring
+    have hfunW : (fun c ↦ (-deriv id c * (μTilde / 2) * Real.log (c / cBar) * c +
+          (nuTildeSq / 2) * iteratedDeriv 2 id c * c ^ 2) * logNormalContactDensity cBar σ c) =
+        fun c ↦ (-(μTilde / 2) * Real.log (c / cBar) * c) * logNormalContactDensity cBar σ c := by
+      ext c; rw [hid1 c, hid2 c]; ring
+    have hm : AEStronglyMeasurable (fun c ↦
+        (-deriv id c * (μTilde / 2) * Real.log (c / cBar) * c +
+          (nuTildeSq / 2) * iteratedDeriv 2 id c * c ^ 2) *
+          logNormalContactDensity cBar σ c) (volume.restrict (Ioi 0)) := by
+      rw [hfunW]
+      refine ContinuousOn.aestronglyMeasurable ?_ measurableSet_Ioi
+      exact ((continuousOn_const.mul ((continuousOn_id.div_const cBar).log
+        fun _ hx ↦ (div_pos hx hcBar).ne')).mul continuousOn_id).mul hh_cd.continuousOn
+    refine hmaj.mono' hm ?_
+    filter_upwards [ae_restrict_mem measurableSet_Ioi] with c (hc : 0 < c)
+    have hlog_bd : |Real.log (c / cBar)| ≤ c / cBar + cBar / c := by
+      have hx : 0 < c / cBar := div_pos hc hcBar
+      have h1 : Real.log (c / cBar) ≤ c / cBar + cBar / c := by
+        linarith [Real.log_le_sub_one_of_pos hx, div_pos hcBar hc]
+      have h2 : -Real.log (c / cBar) ≤ c / cBar + cBar / c := by
+        rw [← Real.log_inv, inv_div]
+        linarith [Real.log_le_sub_one_of_pos (div_pos hcBar hc), hx]
+      exact abs_le.mpr ⟨by linarith, h1⟩
+    have hh_nn : 0 ≤ logNormalContactDensity cBar σ c := by
+      rw [logNormalContactDensity_def]; exact TauCeti.Probability.logNormalPDFReal_nonneg _ _ _
+    rw [Real.norm_eq_abs, congrFun hfunW c]
+    rw [show (-(μTilde / 2) * Real.log (c / cBar) * c) * logNormalContactDensity cBar σ c =
+        -((μTilde / 2) * (Real.log (c / cBar) * (c * logNormalContactDensity cBar σ c))) by ring,
+      abs_neg, abs_mul, abs_mul, abs_mul, abs_of_pos hc, abs_of_nonneg hh_nn]
+    calc |μTilde / 2| * (|Real.log (c / cBar)| * (c * logNormalContactDensity cBar σ c))
+        ≤ |μTilde / 2| * ((c / cBar + cBar / c) * (c * logNormalContactDensity cBar σ c)) := by
+          gcongr
+      _ = |μTilde / 2| * (c ^ 2 / cBar * logNormalContactDensity cBar σ c +
+            cBar * logNormalContactDensity cBar σ c) := by
+          field_simp [hc.ne', hcBar.ne']
+  have hIntS : IntegrableOn (fun c ↦
+      id c * contactDegenerateStrongRHS μTilde nuTildeSq cBar
+        (logNormalContactDensity cBar σ) c) (Ioi 0) := by
+    refine integrableOn_zero.congr_fun (fun c hc ↦ ?_) measurableSet_Ioi
+    simp [contactDegenerateStrongRHS_logNormalContactDensity hcBar hσ hbal hc]
+  have hFlux0 : Tendsto (fun c ↦ id c * ((nuTildeSq / 2) *
+      deriv (fun x ↦ x ^ 2 * logNormalContactDensity cBar σ x) c +
+      (μTilde / 2) * c * Real.log (c / cBar) * logNormalContactDensity cBar σ c))
+      (𝓝[>] 0) (𝓝 0) := by
+    refine tendsto_const_nhds.congr' ?_
+    filter_upwards [self_mem_nhdsWithin] with c (hc : 0 < c)
+    simp [logNormalContactDensity_stationaryODE hcBar hσ hbal hc]
+  have hFluxTop : Tendsto (fun c ↦ id c * ((nuTildeSq / 2) *
+      deriv (fun x ↦ x ^ 2 * logNormalContactDensity cBar σ x) c +
+      (μTilde / 2) * c * Real.log (c / cBar) * logNormalContactDensity cBar σ c))
+      atTop (𝓝 0) := by
+    refine tendsto_const_nhds.congr' ?_
+    filter_upwards [eventually_gt_atTop 0] with c hc
+    simp [logNormalContactDensity_stationaryODE hcBar hσ hbal hc]
+  have hDiff0 : Tendsto (fun c ↦ deriv id c * (c ^ 2 * logNormalContactDensity cBar σ c))
+      (𝓝[>] 0) (𝓝 0) := by
+    have hid_c : Tendsto (fun c : ℝ ↦ C * c) (𝓝[>] 0) (𝓝 0) := by
+      simpa using (tendsto_nhdsWithin_of_tendsto_nhds
+        (tendsto_id : Tendsto id (𝓝 (0 : ℝ)) (𝓝 0))).const_mul C
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hid_c ?_ ?_
+    · filter_upwards [self_mem_nhdsWithin] with c (hc : 0 < c)
+      rw [hid1 c, one_mul, logNormalContactDensity_def]
+      exact mul_nonneg (sq_nonneg c) (TauCeti.Probability.logNormalPDFReal_nonneg _ _ _)
+    · filter_upwards [self_mem_nhdsWithin] with c (hc : 0 < c)
+      rw [hid1 c, one_mul, logNormalContactDensity_of_pos cBar σ hc, mul_inv]
+      have hexp_le : Real.exp (-(Real.log c - m) ^ 2 / (2 * (σ : ℝ))) ≤ 1 :=
+        Real.exp_le_one_iff.mpr (div_nonpos_of_nonpos_of_nonneg
+          (neg_nonpos.mpr (sq_nonneg _)) (by positivity))
+      calc c ^ 2 * (c⁻¹ * (√(2 * Real.pi * (σ : ℝ)))⁻¹ *
+            Real.exp (-(Real.log c - m) ^ 2 / (2 * (σ : ℝ))))
+          = C * c * Real.exp (-(Real.log c - m) ^ 2 / (2 * (σ : ℝ))) := by
+            dsimp only [C]; field_simp [hc.ne']
+        _ ≤ C * c * 1 := mul_le_mul_of_nonneg_left hexp_le (mul_nonneg hC_nn hc.le)
+        _ = C * c := mul_one _
+  have hDiffTop : Tendsto (fun c ↦ deriv id c * (c ^ 2 * logNormalContactDensity cBar σ c))
+      atTop (𝓝 0) := by
+    have hpoly : Tendsto (fun x : ℝ ↦ x - (x - m) ^ 2 / (2 * (σ : ℝ))) atTop atBot := by
+      have hlin : Tendsto (fun x : ℝ ↦ x + (-(m + (σ : ℝ)))) atTop atTop :=
+        tendsto_atTop_add_const_right atTop (-(m + (σ : ℝ))) tendsto_id
+      have hsq : Tendsto (fun x : ℝ ↦ (x + (-(m + (σ : ℝ)))) ^ 2 / (2 * (σ : ℝ))) atTop atTop :=
+        ((tendsto_pow_atTop two_ne_zero).comp hlin).atTop_div_const (by positivity)
+      have hshift : Tendsto (fun x : ℝ ↦
+          -((x + (-(m + (σ : ℝ)))) ^ 2 / (2 * (σ : ℝ))) + (m + (σ : ℝ) / 2)) atTop atBot :=
+        tendsto_atBot_add_const_right atTop _ (tendsto_neg_atTop_atBot.comp hsq)
+      refine hshift.congr fun x ↦ ?_
+      field_simp [hσ_pos.ne']; ring
+    have hexp_zero : Tendsto (fun c : ℝ ↦ C * Real.exp (Real.log c -
+        (Real.log c - m) ^ 2 / (2 * (σ : ℝ)))) atTop (𝓝 0) := by
+      have h0 := Real.tendsto_exp_atBot.comp (hpoly.comp Real.tendsto_log_atTop)
+      simpa using tendsto_const_nhds.mul h0
+    refine hexp_zero.congr' ?_
+    filter_upwards [eventually_gt_atTop 0] with c hc
+    rw [hid1 c, one_mul, logNormalContactDensity_of_pos cBar σ hc, mul_inv, Real.exp_sub,
+      Real.exp_log hc]
+    dsimp only [m, C]; field_simp [hc.ne']; rw [← Real.exp_add]; simp
+  rw [contactDegenerateWeakRHS_eq_strong_of_zeroFlux hcBar hh_cd contDiffOn_id hIntW hIntS
+    hFlux0 hFluxTop hDiff0 hDiffTop]
+  refine setIntegral_eq_zero_of_forall_eq_zero fun c hc ↦ ?_
+  simp [contactDegenerateStrongRHS_logNormalContactDensity hcBar hσ hbal hc]
 
 end Papers.arxiv_2307_00906

@@ -66,18 +66,18 @@ Formalization of Section 7 (`Finite fusion frames`) and the mathematical formula
 Corresponds to `Main.tex:2593-3050` (Sections 7–8) of `Main.tex`
 (`arXiv:2303.01202v1`):
 - Two-subspace `(V, Vᗮ)` example (`Main.tex:2601`)
-- Eq. `\eqref{lower}` and Proposition `\ref{finite1}` (`Main.tex:2613-2631`)
+- Eq. (46) and Proposition 14 (`Main.tex:2613-2631`)
 - Remark (b) on self-adjoint idempotents (`Main.tex:2640`)
 - Tight fusion frame dimension-trace proposition (`Main.tex:2645-2653`, proved as
   `tight_fusionFrame_finrank_sum` in `OperatorRepresentations` with Parseval corollary here)
-- Lemma `\ref{num1}` (`Main.tex:2664-2670`)
-- Lemma `\ref{num2}` (`Main.tex:2675-2703`)
-- Eq. `\eqref{eq:proj}`, Figure `\ref{fig_projection}` `ℝ³` calculation, and
-  Eq. `\eqref{eq:fusiontf1}` (`Main.tex:2849-2990`).
+- Lemma 21 (`Main.tex:2664-2670`)
+- Lemma 22 (`Main.tex:2675-2703`)
+- Eq. (48), Figure 2 (`Main.tex:2906-2912`) `ℝ³` calculation, and
+  Eq. (49) (`Main.tex:2849-2990`).
 
 ## Formalization Notes
 
-- In Proposition `\ref{finite1}`(ii) (`Main.tex:2629`), Definition `\ref{DefFRB}` requires each
+- In Proposition 14(ii) (`Main.tex:2629`), Definition 4 requires each
   subspace in a fusion Riesz basis to be non-trivial (`V_i ≠ {0}`), whereas adjoining a zero
   subspace `V_2 = {0}` preserves both `span ⋃_i V_i = H^L` and `∑_i dim(V_i) = L` while violating
   `V_i ≠ {0}` (`exists_iSup_eq_top_sum_finrank_eq_not_isFusionRieszBasis`). We prove both the

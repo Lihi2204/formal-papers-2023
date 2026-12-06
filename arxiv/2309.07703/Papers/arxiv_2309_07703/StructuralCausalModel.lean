@@ -16,10 +16,8 @@ module
 public import PaperLib.Combinatorics.Digraph.Acyclic
 public import PaperLib.Combinatorics.Digraph.Basic
 public import TauCeti.Combinatorics.Digraph.Basic
-public import PaperLib.InformationTheory.Entropy.Conditional
 public import PaperLib.InformationTheory.Entropy.Shannon
 public import PaperLib.InformationTheory.Entropy.SourceCoding
-public import PaperLib.Probability.GraphicalModel.BayesianNetwork
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import Mathlib.Data.Fintype.Pi
 
@@ -28,88 +26,90 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 /-!
 # Structural Causal Models, Atomic Interventions, Total Causal Effect, and Base-2 Entropy
 
-Formalization of Section 2 (`\label{sec:formal-setting}`) of
+Formalization of Section 2 of
 Francisco Nunes Ferreira Quialheiro Simoes, Mehdi Dastani, and Thijs van Ommen,
 *Causal Entropy and Information Gain for Measuring Causal Control* (`arXiv:2309.07703v1`).
 
 ## Main declarations
 
-- `InformationTheory.StructuralCausalModel`: discrete structural causal model bundling a finite
-  directed acyclic causal graph $G^{\mathcal{C}}$ on endogenous variables $V$, finite exogenous
-  noise ranges, structural assignments $f_{X_i}(\mathrm{PA}_{X_i}, N_{X_i})$, and independent
-  marginal noise distributions $p_{N_{X_i}}$.
-- `InformationTheory.StructuralCausalModel.evalNoise`,
-  `InformationTheory.StructuralCausalModel.existsUnique_structural_solution`,
-  `InformationTheory.StructuralCausalModel.jointNoiseDist`,
-  `InformationTheory.StructuralCausalModel.entailedDist`,
-  `InformationTheory.StructuralCausalModel.entailedMarginal`,
-  `InformationTheory.StructuralCausalModel.entailedPairDist`:
+- `Papers.arxiv_2309_07703.StructuralCausalModel`: discrete structural causal model bundling a
+  finite directed acyclic causal graph $G^{\mathcal{C}}$ on endogenous variables $V$, finite
+  exogenous noise ranges, structural assignments $f_{X_i}(\mathrm{PA}_{X_i}, N_{X_i})$, and
+  independent marginal noise distributions $p_{N_{X_i}}$.
+- `Papers.arxiv_2309_07703.StructuralCausalModel.evalNoise`,
+  `Papers.arxiv_2309_07703.StructuralCausalModel.existsUnique_structural_solution`,
+  `Papers.arxiv_2309_07703.StructuralCausalModel.jointNoiseDist`,
+  `Papers.arxiv_2309_07703.StructuralCausalModel.entailedDist`,
+  `Papers.arxiv_2309_07703.StructuralCausalModel.entailedMarginal`,
+  `Papers.arxiv_2309_07703.StructuralCausalModel.entailedPairDist`:
   entailed joint and marginal distributions $p^{\mathcal{C}}_{\mathbf{X}}$ and
   $p^{\mathcal{C}}_{X_i}$.
-- `InformationTheory.StructuralCausalModel.atomicIntervention`,
-  `InformationTheory.StructuralCausalModel.intervenedEval`,
-  `InformationTheory.StructuralCausalModel.postInterventionDist`,
-  `InformationTheory.StructuralCausalModel.postInterventionMarginal`,
-  `InformationTheory.StructuralCausalModel.postInterventionDist_eq_map_intervenedEval`:
+- `Papers.arxiv_2309_07703.StructuralCausalModel.atomicIntervention`,
+  `Papers.arxiv_2309_07703.StructuralCausalModel.intervenedEval`,
+  `Papers.arxiv_2309_07703.StructuralCausalModel.postInterventionDist`,
+  `Papers.arxiv_2309_07703.StructuralCausalModel.postInterventionMarginal`,
+  `Papers.arxiv_2309_07703.StructuralCausalModel.postInterventionDist_eq_map_intervenedEval`:
   atomic intervention $\mathrm{do}(X_i = x)$, post-atomic-intervention SCM
   $\mathcal{C}^{\mathrm{do}(X_i = x)}$, and post-intervention distribution
   $p^{\mathrm{do}(X_i = x)}$.
-- `InformationTheory.StructuralCausalModel.HasTotalCausalEffect`,
-  `InformationTheory.StructuralCausalModel.HasTotalCausalEffect.reflTransGen`,
-  `InformationTheory.StructuralCausalModel.HasTotalCausalEffect.not_symm`:
+- `Papers.arxiv_2309_07703.StructuralCausalModel.HasTotalCausalEffect`,
+  `Papers.arxiv_2309_07703.StructuralCausalModel.HasTotalCausalEffect.reflTransGen`,
+  `Papers.arxiv_2309_07703.StructuralCausalModel.HasTotalCausalEffect.not_symm`:
   total causal effect $X \to Y$ and DAG reachability and asymmetry of total causal effect.
-- `InformationTheory.shannonEntropyBits`, `InformationTheory.shannonEntropyBits_eq_neg_sum_logb`,
-  `InformationTheory.condEntropyPointwiseBits`, `InformationTheory.condEntropyBits`,
-  `InformationTheory.condEntropyBits_eq_joint_sub_fst`:
+- `Papers.arxiv_2309_07703.shannonEntropyBits`,
+  `Papers.arxiv_2309_07703.shannonEntropyBits_eq_neg_sum_logb`,
+  `Papers.arxiv_2309_07703.condEntropyPointwiseBits`,
+  `Papers.arxiv_2309_07703.condEntropyBits`,
+  `Papers.arxiv_2309_07703.condEntropyBits_eq_joint_sub_fst`:
   base-$2$ Shannon entropy $H(X)$ and conditional entropy $H(Y \mid X)$.
-- `InformationTheory.mutualInfoKLBits`, `InformationTheory.mutualInfoBits`,
-  `InformationTheory.mutualInfoKLBits_eq_mutualInfoBits`,
-  `InformationTheory.mutualInfoBits_eq_fst_sub_cond_swap`,
-  `InformationTheory.mutualInfoBits_comm`, `InformationTheory.mutualInfoBits_nonneg`:
+- `Papers.arxiv_2309_07703.mutualInfoKLBits`, `Papers.arxiv_2309_07703.mutualInfoBits`,
+  `Papers.arxiv_2309_07703.mutualInfoKLBits_eq_mutualInfoBits`,
+  `Papers.arxiv_2309_07703.mutualInfoBits_eq_fst_sub_cond_swap`,
+  `Papers.arxiv_2309_07703.mutualInfoBits_comm`,
+  `Papers.arxiv_2309_07703.mutualInfoBits_nonneg`:
   base-$2$ mutual information $I(X; Y)$ via KL divergence and via expected entropy reduction, and
   their equivalence.
 
 ## Source correspondence
 
-- `\label{def:scm}` (`ecai23_article.tex:137-150`):
-  `InformationTheory.StructuralCausalModel`,
-  `InformationTheory.StructuralCausalModel.jointNoiseDist`
+- Definition 1 (`ecai23_article.tex:137-150`):
+  `Papers.arxiv_2309_07703.StructuralCausalModel`,
+  `Papers.arxiv_2309_07703.StructuralCausalModel.jointNoiseDist`
 - Definition 2 (`ecai23_article.tex:159-164`):
-  `InformationTheory.StructuralCausalModel.evalNoise`,
-  `InformationTheory.StructuralCausalModel.existsUnique_structural_solution`,
-  `InformationTheory.StructuralCausalModel.entailedDist`,
-  `InformationTheory.StructuralCausalModel.entailedMarginal`,
-  `InformationTheory.StructuralCausalModel.entailedMarginal_apply_eq_sum`,
-  `InformationTheory.StructuralCausalModel.entailedPairDist`
+  `Papers.arxiv_2309_07703.StructuralCausalModel.evalNoise`,
+  `Papers.arxiv_2309_07703.StructuralCausalModel.existsUnique_structural_solution`,
+  `Papers.arxiv_2309_07703.StructuralCausalModel.entailedDist`,
+  `Papers.arxiv_2309_07703.StructuralCausalModel.entailedMarginal`,
+  `Papers.arxiv_2309_07703.StructuralCausalModel.entailedMarginal_apply_eq_sum`,
+  `Papers.arxiv_2309_07703.StructuralCausalModel.entailedPairDist`
 - Definition 3 (`ecai23_article.tex:175-187`):
-  `InformationTheory.StructuralCausalModel.atomicIntervention`,
-  `InformationTheory.StructuralCausalModel.intervenedEval`,
-  `InformationTheory.StructuralCausalModel.postInterventionDist`,
-  `InformationTheory.StructuralCausalModel.postInterventionMarginal`,
-  `InformationTheory.StructuralCausalModel.postInterventionDist_eq_map_intervenedEval`
+  `Papers.arxiv_2309_07703.StructuralCausalModel.atomicIntervention`,
+  `Papers.arxiv_2309_07703.StructuralCausalModel.intervenedEval`,
+  `Papers.arxiv_2309_07703.StructuralCausalModel.postInterventionDist`,
+  `Papers.arxiv_2309_07703.StructuralCausalModel.postInterventionMarginal`,
+  `Papers.arxiv_2309_07703.StructuralCausalModel.postInterventionDist_eq_map_intervenedEval`
 - Definition 4 (`ecai23_article.tex:192-195`):
-  `InformationTheory.StructuralCausalModel.HasTotalCausalEffect`,
-  `InformationTheory.StructuralCausalModel.HasTotalCausalEffect.reflTransGen`,
-  `InformationTheory.StructuralCausalModel.HasTotalCausalEffect.not_symm`
-- `\label{def:entr}`, `\label{eq:entr}`, `\label{eq:cond-entr}` (`ecai23_article.tex:208-224`):
-  `InformationTheory.shannonEntropyBits`,
-  `InformationTheory.shannonEntropyBits_eq_neg_sum_logb`,
-  `InformationTheory.condEntropyPointwiseBits`,
-  `InformationTheory.condEntropyBits`,
-  `InformationTheory.StructuralCausalModel.varEntropy`,
-  `InformationTheory.StructuralCausalModel.varCondEntropyPointwise`,
-  `InformationTheory.StructuralCausalModel.varCondEntropy`
-- `\label{def:mutual-information}`, `\label{eq:mi-independence-form}`, `\label{eq:mi-entr-form}`
-  (`ecai23_article.tex:244-258`):
-  `InformationTheory.mutualInfoKLBits`,
-  `InformationTheory.mutualInfoBits`,
-  `InformationTheory.mutualInfoKLBits_eq_mutualInfoBits`,
-  `InformationTheory.mutualInfoBits_eq_fst_sub_cond_swap`,
-  `InformationTheory.StructuralCausalModel.varMutualInfo`,
-  `InformationTheory.StructuralCausalModel.varMutualInfo_eq_varEntropy_sub_varCondEntropy`
+  `Papers.arxiv_2309_07703.StructuralCausalModel.HasTotalCausalEffect`,
+  `Papers.arxiv_2309_07703.StructuralCausalModel.HasTotalCausalEffect.reflTransGen`,
+  `Papers.arxiv_2309_07703.StructuralCausalModel.HasTotalCausalEffect.not_symm`
+- Definition 5, Eq. (1), Eq. (2) (`ecai23_article.tex:208-224`):
+  `Papers.arxiv_2309_07703.shannonEntropyBits`,
+  `Papers.arxiv_2309_07703.shannonEntropyBits_eq_neg_sum_logb`,
+  `Papers.arxiv_2309_07703.condEntropyPointwiseBits`,
+  `Papers.arxiv_2309_07703.condEntropyBits`,
+  `Papers.arxiv_2309_07703.StructuralCausalModel.varEntropy`,
+  `Papers.arxiv_2309_07703.StructuralCausalModel.varCondEntropyPointwise`,
+  `Papers.arxiv_2309_07703.StructuralCausalModel.varCondEntropy`
+- Definition 6, Eq. (3), Eq. (4) (`ecai23_article.tex:244-258`):
+  `Papers.arxiv_2309_07703.mutualInfoKLBits`,
+  `Papers.arxiv_2309_07703.mutualInfoBits`,
+  `Papers.arxiv_2309_07703.mutualInfoKLBits_eq_mutualInfoBits`,
+  `Papers.arxiv_2309_07703.mutualInfoBits_eq_fst_sub_cond_swap`,
+  `Papers.arxiv_2309_07703.StructuralCausalModel.varMutualInfo`,
+  `Papers.arxiv_2309_07703.StructuralCausalModel.varMutualInfo_eq_varEntropy_sub_varCondEntropy`
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -147,7 +147,7 @@ structure StructuralCausalModel (V : Type u) [Fintype V] (R : V → Type u) wher
   distribution $p_{\mathbf{N}}$ is the independent product `PMF.pi noiseDist`. -/
   noiseDist : ∀ i : V, PMF (NoiseRange i)
 
-instance {V : Type u} [Fintype V] {R : V → Type u}
+instance instFintypeNoiseRange {V : Type u} [Fintype V] {R : V → Type u}
     (C : StructuralCausalModel V R) (i : V) : Fintype (C.NoiseRange i) :=
   C.instFintypeNoiseRange i
 
@@ -169,7 +169,7 @@ theorem reflTransGen_antisymm (C : StructuralCausalModel V R) {u v : V}
 /-- Unique recursive evaluation of all endogenous variables $\mathbf{X}$ as a deterministic
 function of a noise realization $\mathbf{n} \in \prod_{i \in V} R_{N_{X_i}}$ along the DAG
 $G^{\mathcal{C}}$. -/
-def evalNoise (C : StructuralCausalModel V R) (n : ∀ i, C.NoiseRange i) : ∀ i, R i :=
+@[expose] def evalNoise (C : StructuralCausalModel V R) (n : ∀ i, C.NoiseRange i) : ∀ i, R i :=
   WellFounded.fix C.wellFounded_adj fun i rec ↦ C.assign i (fun p ↦ rec p.1 p.2) (n i)
 
 /-- Definitional unfolding of `StructuralCausalModel.evalNoise`. -/
@@ -204,7 +204,7 @@ theorem existsUnique_structural_solution (C : StructuralCausalModel V R)
 
 /-- The jointly independent exogenous noise distribution
 $p_{\mathbf{N}} = \prod_{i \in V} p_{N_{X_i}}$ of an SCM. -/
-def jointNoiseDist (C : StructuralCausalModel V R) : PMF (∀ i, C.NoiseRange i) :=
+@[expose] def jointNoiseDist (C : StructuralCausalModel V R) : PMF (∀ i, C.NoiseRange i) :=
   PMF.pi C.noiseDist
 
 /-- Definitional unfolding of `StructuralCausalModel.jointNoiseDist`. -/
@@ -218,7 +218,7 @@ lemma jointNoiseDist_def (C : StructuralCausalModel V R) :
 
 /-- The joint distribution $p^{\mathcal{C}}_{\mathbf{X}}$ over the endogenous variables $\mathbf{X}$
 entailed by an SCM $\mathcal{C}$. -/
-def entailedDist (C : StructuralCausalModel V R) : PMF (∀ i, R i) :=
+@[expose] def entailedDist (C : StructuralCausalModel V R) : PMF (∀ i, R i) :=
   C.jointNoiseDist.map C.evalNoise
 
 /-- Definitional unfolding of `StructuralCausalModel.entailedDist`. -/
@@ -238,7 +238,7 @@ theorem map_jointNoiseDist_eq_entailedDist_of_structural (C : StructuralCausalMo
 
 /-- For a given endogenous variable $X_i \in V$, the marginalized entailed distribution
 $p^{\mathcal{C}}_{X_i}$. -/
-def entailedMarginal (C : StructuralCausalModel V R) (i : V) : PMF (R i) :=
+@[expose] def entailedMarginal (C : StructuralCausalModel V R) (i : V) : PMF (R i) :=
   C.entailedDist.map (fun x ↦ x i)
 
 /-- Definitional unfolding of `StructuralCausalModel.entailedMarginal`. -/
@@ -249,7 +249,7 @@ lemma entailedMarginal_def (C : StructuralCausalModel V R) (i : V) :
 `fun n ↦ C.evalNoise n i`. -/
 theorem entailedMarginal_eq_map_jointNoiseDist (C : StructuralCausalModel V R) (i : V) :
     C.entailedMarginal i = C.jointNoiseDist.map (fun n ↦ C.evalNoise n i) := by
-  rw [entailedMarginal_def, entailedDist_def, PMF.map_comp]; rfl
+  rw [C.entailedMarginal_def, C.entailedDist_def, PMF.map_comp]; rfl
 
 /-- Marginalization formula
 $p^{\mathcal{C}}_{X_i}(x_i) = \sum_{\mathbf{x} : x_i} p^{\mathcal{C}}_{\mathbf{X}}(\mathbf{x})$
@@ -258,12 +258,12 @@ theorem entailedMarginal_apply_eq_sum [DecidableEq V] [∀ j, Fintype (R j)] [�
     (C : StructuralCausalModel V R) (i : V) (xi : R i) :
     C.entailedMarginal i xi =
       ∑ x : ∀ j, R j, if x i = xi then C.entailedDist x else 0 := by
-  rw [entailedMarginal_def, PMF.map_apply, tsum_fintype]
+  rw [C.entailedMarginal_def, PMF.map_apply, tsum_fintype]
   exact Finset.sum_congr rfl fun x _ ↦ by by_cases h : xi = x i <;> simp [h, eq_comm]
 
 /-- Entailed joint distribution $p^{\mathcal{C}}_{X, Y}$ of a pair of endogenous variables
 $(X, Y) \in V \times V$. -/
-def entailedPairDist (C : StructuralCausalModel V R) (X Y : V) : PMF (R X × R Y) :=
+@[expose] def entailedPairDist (C : StructuralCausalModel V R) (X Y : V) : PMF (R X × R Y) :=
   C.entailedDist.map (fun x ↦ (x X, x Y))
 
 /-- Definitional unfolding of `StructuralCausalModel.entailedPairDist`. -/
@@ -286,8 +286,8 @@ $i$: its incoming edges into $i$ are removed ($\mathrm{PA}_{X_i} = \emptyset$), 
 $\tilde{N}_{X_i}$ has range $R_{X_i}$ with point-mass distribution $\mathbf{1}_x$ (`PMF.pure x`),
 and its structural assignment is replaced by the identity
 $\tilde{f}_{X_i}(\tilde{N}_{X_i}) = \tilde{N}_{X_i}$. -/
-def atomicIntervention [DecidableEq V] [∀ j, Fintype (R j)] (C : StructuralCausalModel V R)
-    (i : V) (x : R i) : StructuralCausalModel V R where
+@[expose] def atomicIntervention [DecidableEq V] [∀ j, Fintype (R j)]
+    (C : StructuralCausalModel V R) (i : V) (x : R i) : StructuralCausalModel V R where
   NoiseRange j := if j = i then R i else C.NoiseRange j
   instFintypeNoiseRange j := by
     by_cases hj : j = i
@@ -345,7 +345,7 @@ private lemma atomicIntervention_noiseDist_of_ne [DecidableEq V] [∀ j, Fintype
 
 /-- Direct evaluation of endogenous variables after atomically setting $X_i = x$ on noise
 realization $n \in \prod_{j \in V} R_{N_{X_j}}$. -/
-def intervenedEval [DecidableEq V] (C : StructuralCausalModel V R) (i : V) (x : R i)
+@[expose] def intervenedEval [DecidableEq V] (C : StructuralCausalModel V R) (i : V) (x : R i)
     (n : ∀ j, C.NoiseRange j) : ∀ j, R j :=
   WellFounded.fix C.wellFounded_adj fun j (rec : ∀ y, C.graph.Adj y j → R y) ↦
     if hj : j = i then cast (congrArg R hj.symm) x
@@ -399,8 +399,8 @@ theorem intervenedEval_congr_of_ne [DecidableEq V] (C : StructuralCausalModel V 
 
 /-- The joint distribution $p^{\mathrm{do}(X_i = x)} := p^{\mathcal{C}^{\mathrm{do}(X_i = x)}}$
 entailed by the post-atomic-intervention SCM $\mathcal{C}^{\mathrm{do}(X_i = x)}$. -/
-def postInterventionDist [DecidableEq V] [∀ j, Fintype (R j)] (C : StructuralCausalModel V R)
-    (i : V) (x : R i) : PMF (∀ j, R j) :=
+@[expose] def postInterventionDist [DecidableEq V] [∀ j, Fintype (R j)]
+    (C : StructuralCausalModel V R) (i : V) (x : R i) : PMF (∀ j, R j) :=
   (C.atomicIntervention i x).entailedDist
 
 /-- Definitional unfolding of `StructuralCausalModel.postInterventionDist`. -/
@@ -410,8 +410,8 @@ lemma postInterventionDist_def [DecidableEq V] [∀ j, Fintype (R j)]
 
 /-- The marginal distribution $p^{\mathrm{do}(X_i = x)}_{X_j}$ of variable $X_j$ under the atomic
 intervention $\mathrm{do}(X_i = x)$. -/
-def postInterventionMarginal [DecidableEq V] [∀ j, Fintype (R j)] (C : StructuralCausalModel V R)
-    (i : V) (x : R i) (j : V) : PMF (R j) :=
+@[expose] def postInterventionMarginal [DecidableEq V] [∀ j, Fintype (R j)]
+    (C : StructuralCausalModel V R) (i : V) (x : R i) (j : V) : PMF (R j) :=
   (C.atomicIntervention i x).entailedMarginal j
 
 /-- Definitional unfolding of `StructuralCausalModel.postInterventionMarginal`. -/
@@ -576,7 +576,7 @@ theorem postInterventionMarginal_eq_map_jointNoiseDist [DecidableEq V] [∀ j, F
     (C : StructuralCausalModel V R) (i : V) (x : R i) (j : V) :
     C.postInterventionMarginal i x j =
       C.jointNoiseDist.map (fun n ↦ C.intervenedEval i x n j) := by
-  rw [postInterventionMarginal_eq_map, postInterventionDist_eq_map_intervenedEval, PMF.map_comp]
+  rw [C.postInterventionMarginal_eq_map, C.postInterventionDist_eq_map_intervenedEval, PMF.map_comp]
   rfl
 
 /-- Under the atomic intervention $\mathrm{do}(X_i = x)$, the marginal distribution of the
@@ -622,8 +622,8 @@ theorem postInterventionMarginal_eq_entailedMarginal_of_not_reflTransGen [Decida
 /-- Endogenous variable $X$ has a *total causal effect* on endogenous variable $Y$ in
 $\mathcal{C}$, denoted $X \to Y$, if there exists $x \in R_X$ such that
 $p^{\mathrm{do}(X = x)}_Y \ne p_Y$. -/
-def HasTotalCausalEffect [DecidableEq V] [∀ j, Fintype (R j)] (C : StructuralCausalModel V R)
-    (X Y : V) : Prop :=
+@[expose] def HasTotalCausalEffect [DecidableEq V] [∀ j, Fintype (R j)]
+    (C : StructuralCausalModel V R) (X Y : V) : Prop :=
   ∃ x : R X, C.postInterventionMarginal X x Y ≠ C.entailedMarginal Y
 
 /-- Definitional unfolding of `StructuralCausalModel.HasTotalCausalEffect`. -/
@@ -644,7 +644,8 @@ theorem not_hasTotalCausalEffect_iff [DecidableEq V] [∀ j, Fintype (R j)]
     (C : StructuralCausalModel V R) (X Y : V) :
     ¬ C.HasTotalCausalEffect X Y ↔
       ∀ x : R X, C.postInterventionMarginal X x Y = C.entailedMarginal Y := by
-  simp [HasTotalCausalEffect]
+  rw [C.hasTotalCausalEffect_def]
+  simp
 
 /-- If $X$ has a total causal effect on $Y$, then there is a directed path from $X$ to $Y$ in the
 causal graph $G^{\mathcal{C}}$. -/
@@ -660,7 +661,7 @@ effect on $Y$. -/
 theorem not_hasTotalCausalEffect_of_not_reflTransGen [DecidableEq V] [∀ j, Fintype (R j)]
     (C : StructuralCausalModel V R) {X Y : V} (hnot : ¬ ReflTransGen C.graph.Adj X Y) :
     ¬ C.HasTotalCausalEffect X Y :=
-  fun h ↦ hnot h.reflTransGen
+  fun h ↦ hnot (HasTotalCausalEffect.reflTransGen (C := C) h)
 
 /-- Asymmetry of total causal effect in an acyclic causal graph: for any distinct variables
 $X \ne Y$ of an SCM $\mathcal{C}$, if $X$ has a total causal effect on $Y$, then $Y$ cannot have a
@@ -680,7 +681,7 @@ variable {α : Type*} [Fintype α]
 
 /-- Base-$2$ Shannon entropy $H_{X \sim p}(X) = -\sum_{x \in R_X} p(x) \log_2 p(x)$ of a discrete
 distribution `p : PMF α`, measured in bits. -/
-def shannonEntropyBits (p : PMF α) : ℝ :=
+@[expose] def shannonEntropyBits (p : PMF α) : ℝ :=
   pmfEntropyBase 2 p
 
 /-- Definitional unfolding of `shannonEntropyBits` in terms of `pmfEntropyBase 2`. -/
@@ -719,7 +720,7 @@ variable {α β : Type*} [Fintype β]
 
 /-- Pointwise conditional entropy $H(Y \mid X = x) = H_{Y \sim p_{Y \mid X = x}}(Y)$ in bits for a
 joint distribution $p_{X, Y} : \mathrm{PMF}(\alpha \times \beta)$ at $x \in \alpha$. -/
-def condEntropyPointwiseBits (p : PMF (α × β)) (x : α) : ℝ :=
+@[expose] def condEntropyPointwiseBits (p : PMF (α × β)) (x : α) : ℝ :=
   (∑ y : β, Real.negMulLog ((p (x, y)).toReal / (p.map Prod.fst x).toReal)) / Real.log 2
 
 /-- Definitional unfolding of `condEntropyPointwiseBits`. -/
@@ -770,7 +771,7 @@ variable {α β : Type*} [Fintype α] [Fintype β]
 /-- Conditional entropy $H(Y \mid X) := \mathbb{E}_{x \sim p_X}[H(Y \mid X = x)]$ of $Y$
 conditioned on $X$ under a joint distribution $p_{X, Y} : \mathrm{PMF}(\alpha \times \beta)$,
 measured in bits. -/
-def condEntropyBits (p : PMF (α × β)) : ℝ :=
+@[expose] def condEntropyBits (p : PMF (α × β)) : ℝ :=
   ∑ x : α, (p.map Prod.fst x).toReal * condEntropyPointwiseBits p x
 
 /-- Definitional unfolding of `condEntropyBits`. -/
@@ -785,13 +786,14 @@ private lemma map_snd_toReal_eq_sum (p : PMF (α × β)) (y : β) :
 /-- Conditional entropy $H(Y \mid X)$ is nonnegative. -/
 theorem condEntropyBits_nonneg (p : PMF (α × β)) : 0 ≤ condEntropyBits p := by
   rw [condEntropyBits_def]
-  refine Finset.sum_nonneg fun x _ ↦ mul_nonneg ENNReal.toReal_nonneg ?_
-  rw [condEntropyPointwiseBits_def]
-  refine div_nonneg (Finset.sum_nonneg fun y _ ↦ ?_) (Real.log_nonneg (by norm_num))
-  refine Real.negMulLog_nonneg (div_nonneg ENNReal.toReal_nonneg ENNReal.toReal_nonneg) ?_
+  refine Finset.sum_nonneg fun x _ ↦ ?_
   by_cases hx : (p.map Prod.fst x).toReal = 0
-  · rw [hx, div_zero]; exact zero_le_one
-  · have hx_pos : 0 < (p.map Prod.fst x).toReal :=
+  · rw [hx, zero_mul]
+  · refine mul_nonneg ENNReal.toReal_nonneg ?_
+    rw [condEntropyPointwiseBits_def]
+    refine div_nonneg (Finset.sum_nonneg fun y _ ↦ ?_) (Real.log_nonneg (by norm_num))
+    refine Real.negMulLog_nonneg (div_nonneg ENNReal.toReal_nonneg ENNReal.toReal_nonneg) ?_
+    have hx_pos : 0 < (p.map Prod.fst x).toReal :=
       lt_of_le_of_ne ENNReal.toReal_nonneg (Ne.symm hx)
     rw [div_le_one hx_pos, map_fst_toReal_eq_sum]
     exact Finset.single_le_sum (f := fun y' ↦ (p (x, y')).toReal)
@@ -833,7 +835,7 @@ theorem condEntropyBits_eq_joint_sub_fst (p : PMF (α × β)) :
 distribution $p_{X, Y}$ and the product of marginals $p_X p_Y$:
 $$I(X; Y) := \sum_{(x, y) \in R_X \times R_Y} p_{X, Y}(x, y)
   \log_2 \frac{p_{X, Y}(x, y)}{p_X(x) p_Y(y)}.$$ -/
-def mutualInfoKLBits (p : PMF (α × β)) : ℝ :=
+@[expose] def mutualInfoKLBits (p : PMF (α × β)) : ℝ :=
   ∑ xy : α × β, (p xy).toReal *
     Real.logb 2 ((p xy).toReal / ((p.map Prod.fst xy.1).toReal * (p.map Prod.snd xy.2).toReal))
 
@@ -846,7 +848,7 @@ lemma mutualInfoKLBits_def (p : PMF (α × β)) :
 
 /-- Mutual information $I(X; Y) := H(Y) - H(Y \mid X)$ defined as expected entropy reduction of $Y$
 from observing $X$. -/
-def mutualInfoBits (p : PMF (α × β)) : ℝ :=
+@[expose] def mutualInfoBits (p : PMF (α × β)) : ℝ :=
   shannonEntropyBits (p.map Prod.snd) - condEntropyBits p
 
 /-- Definitional unfolding of `mutualInfoBits`. -/
@@ -1016,7 +1018,7 @@ variable {V : Type u} [Fintype V] {R : V → Type u}
 
 /-- Base-$2$ Shannon entropy $H(X) = H_{X \sim p^{\mathcal{C}}_X}(X)$ of an endogenous variable
 $X \in V$ in an SCM $\mathcal{C}$. -/
-def varEntropy (C : StructuralCausalModel V R) (X : V) [Fintype (R X)] : ℝ :=
+@[expose] def varEntropy (C : StructuralCausalModel V R) (X : V) [Fintype (R X)] : ℝ :=
   shannonEntropyBits (C.entailedMarginal X)
 
 /-- Definitional unfolding of `StructuralCausalModel.varEntropy`. -/
@@ -1024,7 +1026,7 @@ lemma varEntropy_def (C : StructuralCausalModel V R) (X : V) [Fintype (R X)] :
     C.varEntropy X = shannonEntropyBits (C.entailedMarginal X) := rfl
 
 /-- Pointwise conditional entropy $H(Y \mid X = x)$ of $Y$ given $X = x$ in an SCM $\mathcal{C}$. -/
-def varCondEntropyPointwise (C : StructuralCausalModel V R) (Y X : V) [Fintype (R Y)]
+@[expose] def varCondEntropyPointwise (C : StructuralCausalModel V R) (Y X : V) [Fintype (R Y)]
     (x : R X) : ℝ :=
   condEntropyPointwiseBits (C.entailedPairDist X Y) x
 
@@ -1035,7 +1037,8 @@ lemma varCondEntropyPointwise_def (C : StructuralCausalModel V R) (Y X : V) [Fin
 
 /-- Conditional entropy $H(Y \mid X) = \mathbb{E}_{x \sim p_X}[H(Y \mid X = x)]$ of endogenous
 variable $Y$ conditioned on endogenous variable $X$ in an SCM $\mathcal{C}$. -/
-def varCondEntropy (C : StructuralCausalModel V R) (Y X : V) [Fintype (R X)] [Fintype (R Y)] : ℝ :=
+@[expose] def varCondEntropy (C : StructuralCausalModel V R) (Y X : V) [Fintype (R X)]
+    [Fintype (R Y)] : ℝ :=
   condEntropyBits (C.entailedPairDist X Y)
 
 /-- Definitional unfolding of `StructuralCausalModel.varCondEntropy`. -/
@@ -1049,12 +1052,13 @@ theorem varCondEntropy_eq_sum (C : StructuralCausalModel V R) (Y X : V)
     [Fintype (R X)] [Fintype (R Y)] :
     C.varCondEntropy Y X =
       ∑ x : R X, (C.entailedMarginal X x).toReal * C.varCondEntropyPointwise Y X x := by
-  rw [varCondEntropy_def, condEntropyBits_def, map_fst_entailedPairDist]
+  rw [C.varCondEntropy_def, condEntropyBits_def, C.map_fst_entailedPairDist]
   rfl
 
 /-- Mutual information $I(X; Y)$ between endogenous variables $X$ and $Y$ in an SCM
 $\mathcal{C}$. -/
-def varMutualInfo (C : StructuralCausalModel V R) (X Y : V) [Fintype (R X)] [Fintype (R Y)] : ℝ :=
+@[expose] def varMutualInfo (C : StructuralCausalModel V R) (X Y : V) [Fintype (R X)]
+    [Fintype (R Y)] : ℝ :=
   mutualInfoBits (C.entailedPairDist X Y)
 
 /-- Definitional unfolding of `StructuralCausalModel.varMutualInfo`. -/
@@ -1067,8 +1071,8 @@ SCM. -/
 theorem varMutualInfo_eq_varEntropy_sub_varCondEntropy (C : StructuralCausalModel V R)
     (X Y : V) [Fintype (R X)] [Fintype (R Y)] :
     C.varMutualInfo X Y = C.varEntropy Y - C.varCondEntropy Y X := by
-  rw [varMutualInfo_def, mutualInfoBits_def, map_snd_entailedPairDist, varEntropy_def,
-    varCondEntropy_def]
+  rw [C.varMutualInfo_def, mutualInfoBits_def, C.map_snd_entailedPairDist, C.varEntropy_def,
+    C.varCondEntropy_def]
 
 /-- Symmetry $I(X; Y) = I(Y; X)$ for endogenous variables of an SCM. -/
 theorem varMutualInfo_comm (C : StructuralCausalModel V R) (X Y : V)
@@ -1079,5 +1083,32 @@ theorem varMutualInfo_comm (C : StructuralCausalModel V R) (X Y : V)
   rw [varMutualInfo_def, varMutualInfo_def, ← hswap, mutualInfoBits_comm]
 
 end StructuralCausalModel
+
+attribute [nolint defsWithUnderscore]
+  StructuralCausalModel.NoiseRange
+  StructuralCausalModel.instFintypeNoiseRange
+  StructuralCausalModel.graph
+  StructuralCausalModel.assign
+  StructuralCausalModel.noiseDist
+  instFintypeNoiseRange
+  StructuralCausalModel.evalNoise
+  StructuralCausalModel.jointNoiseDist
+  StructuralCausalModel.entailedDist
+  StructuralCausalModel.entailedMarginal
+  StructuralCausalModel.entailedPairDist
+  StructuralCausalModel.atomicIntervention
+  StructuralCausalModel.intervenedEval
+  StructuralCausalModel.postInterventionDist
+  StructuralCausalModel.postInterventionMarginal
+  StructuralCausalModel.HasTotalCausalEffect
+  shannonEntropyBits
+  condEntropyPointwiseBits
+  condEntropyBits
+  mutualInfoKLBits
+  mutualInfoBits
+  StructuralCausalModel.varEntropy
+  StructuralCausalModel.varCondEntropyPointwise
+  StructuralCausalModel.varCondEntropy
+  StructuralCausalModel.varMutualInfo
 
 end Papers.«arxiv_2309_07703»

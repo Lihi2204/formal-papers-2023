@@ -44,7 +44,7 @@ Maxwellian for the Enskog equation* (`arXiv:2312.03183`, `Note20231128.tex`, Sec
   $\bm{\xi}' = \bm{\xi} + V_\alpha \bm{\alpha}$, $\bm{\xi}_*' = \bm{\xi}_* - V_\alpha \bm{\alpha}$.
 * `postVel_add_postVelStar`, `norm_sq_postVel_add_norm_sq_postVelStar`,
   `angular_momentum_conservation`: exact momentum, kinetic energy, and spatial angular momentum
-  conservation laws (`\eqref{eq:constraints}`).
+  conservation laws (Eq. (9)).
 * `sphereMeasure`, `sphereMeasure_univ_real`: spherical surface measure $d\Omega(\bm{\alpha})$ on
   the unit sphere $S^2 \subset \mathbb{R}^3$ with total area $4\pi$.
 * `integral_sphereMeasure_linearIsometryEquiv`, `integral_sphereMeasure_neg`,
@@ -58,15 +58,15 @@ Maxwellian for the Enskog equation* (`arXiv:2312.03183`, `Note20231128.tex`, Sec
 ## Source correspondence
 
 * `Note20231128.tex` (`arXiv:2312.03183`):
-  - `\label{eq:2.1}`–`\label{eq:2.5}` (lines 208–226): `heaviside`, `relVel`, `relVelAlpha`,
+  - Eq. (1a)–Eq. (4) (lines 208–226): `heaviside`, `relVel`, `relVelAlpha`,
     `postVel`, `postVelStar`, `sphereMeasure`.
-  - `\label{eq:constraints}` (`\label{eq:momentum}`,
+  - Eq. (9) (Eq. (9a),
     lines 320–327): `postVel_add_postVelStar`, `norm_sq_postVel_add_norm_sq_postVelStar`,
     `angular_momentum_conservation`.
-  - `\label{eq:RHS}`, `\label{eq:last}` (lines 450–579):
+  - Eq. (16), Eq. (33) (lines 450–579):
     `mul_heaviside_add_mul_heaviside_neg`, `integral_sphereMeasure_neg`,
     `integral_sphereMeasure_id`, `crossVec_crossVec`.
-  - `\label{sec:ND}` (lines 960–964): `integral_sphereMeasure_inner_sq`.
+  - Section 5 (lines 960–964): `integral_sphereMeasure_inner_sq`.
 
 ## Formalization Notes
 
@@ -314,7 +314,7 @@ theorem postVelStar_def (α ξ ξ_star : Vec3) :
     postVelStar (-α) ξ ξ_star = postVelStar α ξ ξ_star := by
   simp [postVelStar_def, inner_neg_right, neg_smul, smul_neg]
 
-/-- Momentum conservation `\eqref{eq:momentum}`:
+/-- Momentum conservation Eq. (9a):
 $\bm{\xi}' + \bm{\xi}_*' = \bm{\xi} + \bm{\xi}_*$. -/
 theorem postVel_add_postVelStar (α ξ ξ_star : Vec3) :
     postVel α ξ ξ_star + postVelStar α ξ ξ_star = ξ + ξ_star := by
@@ -347,7 +347,7 @@ theorem postVel_invol {α : Vec3} (hα : ‖α‖ = 1) (ξ ξ_star : Vec3) :
         relVelAlpha α (postVel α ξ ξ_star) (postVelStar α ξ ξ_star) • α = ξ_star
     rw [relVelAlpha_postVel hα, postVelStar, neg_smul, sub_neg_eq_add, sub_add_cancel]
 
-/-- Kinetic energy conservation `\eqref{eq:energy}`:
+/-- Kinetic energy conservation Eq. (9b):
 $\|\bm{\xi}'\|^2 + \|\bm{\xi}_*'\|^2 = \|\bm{\xi}\|^2 + \|\bm{\xi}_*\|^2$. -/
 theorem norm_sq_postVel_add_norm_sq_postVelStar {α : Vec3} (hα : ‖α‖ = 1) (ξ ξ_star : Vec3) :
     ‖postVel α ξ ξ_star‖ ^ 2 + ‖postVelStar α ξ ξ_star‖ ^ 2 = ‖ξ‖ ^ 2 + ‖ξ_star‖ ^ 2 := by
@@ -371,7 +371,7 @@ theorem norm_sq_postVel_add_norm_sq_postVelStar {α : Vec3} (hα : ‖α‖ = 1)
   rw [h1, h2, inner_sub_left]
   ring
 
-/-- Spatial angular momentum conservation `\eqref{eq:angle}` for hard spheres at contact
+/-- Spatial angular momentum conservation Eq. (9c) for hard spheres at contact
 $\bm{X}$ and $\bm{X} - \sigma \bm{\alpha}$:
 $\bm{X} \times \bm{\xi}' + (\bm{X} - \sigma \bm{\alpha}) \times \bm{\xi}_*' =
 \bm{X} \times \bm{\xi} + (\bm{X} - \sigma \bm{\alpha}) \times \bm{\xi}_*$. -/

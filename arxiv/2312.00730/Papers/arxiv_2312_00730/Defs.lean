@@ -34,7 +34,8 @@ summation by parts from Ricketson and Chacón (`arXiv:2312.00730v1`).
   `Papers.arxiv_2312_00730.cbfvStep_kinetic_energy_change`: CBFV definitions,
   work-neutrality, and single-particle kinetic energy law.
 - `Papers.arxiv_2312_00730.gyrocenter`, `Papers.arxiv_2312_00730.gyroradius`,
-  `Papers.arxiv_2312_00730.halfGyrocenter`, `Papers.arxiv_2312_00730.halfGyroradius`,
+  `Papers.arxiv_2312_00730.halfGyrocenter`, `Papers.arxiv_2312_00730.halfGyrocenterGeneral`,
+  `Papers.arxiv_2312_00730.halfGyroradius`, `Papers.arxiv_2312_00730.halfGyroradiusGeneral`,
   `Papers.arxiv_2312_00730.gyroSampleDir`, `Papers.arxiv_2312_00730.gyroAvgE`,
   `Papers.arxiv_2312_00730.initialGyroDir`,
   `Papers.arxiv_2312_00730.adaptiveGyroSamples`,
@@ -53,11 +54,10 @@ summation by parts from Ricketson and Chacón (`arXiv:2312.00730v1`).
 ## Source correspondence
 
 - `paperdraftFLR.tex` (`arXiv:2312.00730v1`):
-  - Section 2.1: `\label{eq:CBFVdef}`.
-  - Section 2.2: `\label{eq:implicitPIC}`, `\label{eq:EconsProof}`.
-  - Section 3.1: `\label{eq:gcdefs}`,
-    `\label{eq:rotangle}`.
-  - Section 3.3 & Appendix A: `\label{eq:gmotiononly}`, `\label{eq:halfstepu}`.
+  - Section 2.1: Eq. (3).
+  - Section 2.2: Eq. (8), Eq. (10).
+  - Section 3.1: Eq. (19)–(20), Eq. (26).
+  - Section 3.3 & Appendix A: Eq. (33), Eq. (62).
   - Section 3.5: adaptive $k_\perp$, $L_{\mathrm{res},\parallel}$, $L_{\mathrm{res},\perp}$,
     $\tau_{\mathrm{res}}$, and $\Delta t$ selection formulas.
 
@@ -66,6 +66,9 @@ summation by parts from Ricketson and Chacón (`arXiv:2312.00730v1`).
 1. Printed Eq. (3) uses $v_\parallel / v_\perp$ in the indicator term of
    $\mathbf{G}^{n+1/2}$, whereas gyro-average invariance in Eq. (6) requires $v_\parallel / v_E$
    (`cbfvGSourceRepaired`).
+2. Printed Eq. (19)–(20) allows time-varying $\mathbf{b}^n, \Omega_c^n$; `halfGyrocenterGeneral`
+   and `halfGyroradiusGeneral` capture this general form, while `halfGyrocenter` and
+   `halfGyroradius` specialize to shared step-constant $\mathbf{b}, \Omega_c$ for Eq. (25).
 -/
 
 public section
@@ -255,8 +258,22 @@ noncomputable def gyroradius (u Ωc : ℝ) : ℝ :=
 lemma gyroradius_def (u Ωc : ℝ) : gyroradius u Ωc = u / Ωc := by
   rfl
 
+/-- General time-centered gyrocenter estimate $\mathbf{x}_c^{n+1/2} = \frac{1}{2}(\mathbf{x}_c^n
++ \mathbf{x}_c^{n+1})$ allowing step-varying magnetic axes and gyrofrequencies
+$(\mathbf{b}^n, \Omega_c^n)$ and $(\mathbf{b}^{n+1}, \Omega_c^{n+1})$ from Eq. (19)–(20) of
+`arXiv:2312.00730v1`. -/
+noncomputable def halfGyrocenterGeneral (x₀ x₁ u₀ u₁ b₀ b₁ : E3) (Ωc₀ Ωc₁ : ℝ) : E3 :=
+  halfStepVec (gyrocenter x₀ u₀ b₀ Ωc₀) (gyrocenter x₁ u₁ b₁ Ωc₁)
+
+/-- Definitional unfolding of `halfGyrocenterGeneral`. -/
+lemma halfGyrocenterGeneral_def (x₀ x₁ u₀ u₁ b₀ b₁ : E3) (Ωc₀ Ωc₁ : ℝ) :
+    halfGyrocenterGeneral x₀ x₁ u₀ u₁ b₀ b₁ Ωc₀ Ωc₁ =
+      halfStepVec (gyrocenter x₀ u₀ b₀ Ωc₀) (gyrocenter x₁ u₁ b₁ Ωc₁) := by
+  rfl
+
 /-- Time-centered gyrocenter estimate $\mathbf{x}_c^{n+1/2} = \frac{1}{2}(\mathbf{x}_c^n +
-\mathbf{x}_c^{n+1})$ from Eq. (20) of `arXiv:2312.00730v1`. -/
+\mathbf{x}_c^{n+1})$ specialized to step-constant `b, Ωc` for Eq. (20) and Eq. (25) of
+`arXiv:2312.00730v1`. -/
 noncomputable def halfGyrocenter (x₀ x₁ u₀ u₁ b : E3) (Ωc : ℝ) : E3 :=
   halfStepVec (gyrocenter x₀ u₀ b Ωc) (gyrocenter x₁ u₁ b Ωc)
 
@@ -266,14 +283,38 @@ lemma halfGyrocenter_def (x₀ x₁ u₀ u₁ b : E3) (Ωc : ℝ) :
       halfStepVec (gyrocenter x₀ u₀ b Ωc) (gyrocenter x₁ u₁ b Ωc) := by
   rfl
 
-/-- Time-centered gyroradius estimate $\rho^{n+1/2} = \frac{1}{2}(\rho^n + \rho^{n+1})$ from
-Eq. (20) of `arXiv:2312.00730v1`. -/
+/-- Step-constant specialization of `halfGyrocenterGeneral` recovers `halfGyrocenter`. -/
+@[simp, grind =]
+lemma halfGyrocenterGeneral_self (x₀ x₁ u₀ u₁ b : E3) (Ωc : ℝ) :
+    halfGyrocenterGeneral x₀ x₁ u₀ u₁ b b Ωc Ωc = halfGyrocenter x₀ x₁ u₀ u₁ b Ωc := by
+  rfl
+
+/-- General time-centered gyroradius estimate $\rho^{n+1/2} = \frac{1}{2}(\rho^n +
+\rho^{n+1})$ allowing step-varying gyrofrequencies $\Omega_c^n, \Omega_c^{n+1}$ from
+Eq. (19)–(20) of `arXiv:2312.00730v1`. -/
+noncomputable def halfGyroradiusGeneral (u₀ u₁ : E3) (Ωc₀ Ωc₁ : ℝ) : ℝ :=
+  (gyroradius ‖u₀‖ Ωc₀ + gyroradius ‖u₁‖ Ωc₁) / 2
+
+/-- Definitional unfolding of `halfGyroradiusGeneral`. -/
+lemma halfGyroradiusGeneral_def (u₀ u₁ : E3) (Ωc₀ Ωc₁ : ℝ) :
+    halfGyroradiusGeneral u₀ u₁ Ωc₀ Ωc₁ =
+      (gyroradius ‖u₀‖ Ωc₀ + gyroradius ‖u₁‖ Ωc₁) / 2 := by
+  rfl
+
+/-- Time-centered gyroradius estimate $\rho^{n+1/2} = \frac{1}{2}(\rho^n + \rho^{n+1})$
+specialized to step-constant `Ωc` for Eq. (20) and Eq. (25) of `arXiv:2312.00730v1`. -/
 noncomputable def halfGyroradius (u₀ u₁ : E3) (Ωc : ℝ) : ℝ :=
   (gyroradius ‖u₀‖ Ωc + gyroradius ‖u₁‖ Ωc) / 2
 
 /-- Definitional unfolding of `halfGyroradius`. -/
 lemma halfGyroradius_def (u₀ u₁ : E3) (Ωc : ℝ) :
     halfGyroradius u₀ u₁ Ωc = (gyroradius ‖u₀‖ Ωc + gyroradius ‖u₁‖ Ωc) / 2 := by
+  rfl
+
+/-- Step-constant specialization of `halfGyroradiusGeneral` recovers `halfGyroradius`. -/
+@[simp, grind =]
+lemma halfGyroradiusGeneral_self (u₀ u₁ : E3) (Ωc : ℝ) :
+    halfGyroradiusGeneral u₀ u₁ Ωc Ωc = halfGyroradius u₀ u₁ Ωc := by
   rfl
 
 /-- Equispaced gyrophase unit normal direction $\mathbf{n}_{k+1} = \mathcal{R}_{2\pi k / n_g}

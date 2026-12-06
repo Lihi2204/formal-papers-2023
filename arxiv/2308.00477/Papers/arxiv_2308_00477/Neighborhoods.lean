@@ -18,7 +18,7 @@ public import Papers.arxiv_2308_00477.Examples
 This module formalizes Section 4.3 of Éric Goubault, Roman Kniazev,
 and Jérémy Ledent, *A many-sorted epistemic logic for chromatic hypergraphs* (`arXiv:2308.00477v1`),
 on canonical `Mathlib` and `PaperLib` carriers under standard Lean axioms:
-1. **Multi-agent neighborhood frames (Definition 30)**: `MultiAgentNeighborhoodFrame`, the per-agent
+1. **Multi-agent neighborhood frames (Definition 31)**: `MultiAgentNeighborhoodFrame`, the per-agent
    bridge `toAgentNeighborhoodFrame` to `PaperLib`'s `_root_.NeighborhoodFrame`, and equivalence
    between the world-in-all-neighborhoods property (`IsWorldInAllNeighborhoods`) and per-agent
    reflexivity (`NeighborhoodFrame.IsReflexive`).
@@ -54,7 +54,7 @@ on canonical `Mathlib` and `PaperLib` carriers under standard Lean axioms:
   `Papers.arxiv_2308_00477.sharedMemoryHypergraph_nbhd_false_true`
 
 ## Source correspondence
-- `\label{sec:neighborhood}` (Section 4.3, Definition 30) ↔ `MultiAgentNeighborhoodFrame`,
+- Section 4.3, Definition 31 (`arxiv.tex:965–971`) ↔ `MultiAgentNeighborhoodFrame`,
   `MultiAgentNeighborhoodFrame.toAgentNeighborhoodFrame`,
   `MultiAgentNeighborhoodFrame.IsWorldInAllNeighborhoods`,
   `MultiAgentNeighborhoodFrame.isWorldInAllNeighborhoods_iff_forall_isReflexive`
@@ -161,19 +161,30 @@ end MultiAgentNeighborhoodFrame
 /-! ### Generalized Chromatic Hypergraphs -/
 
 /-- A generalized chromatic hypergraph over agent type `A` replaces the partial functional
-projection of a chromatic hypergraph with an incidence relation `inc : ∀ a, Edge → View a → Prop`
-while retaining surjectivity (`inc_surj`) and non-emptiness (`exists_inc`). -/
+projection of a chromatic hypergraph with an incidence relation `inc a e v` (backed by
+`incSet a : Set (Edge × View a)`) while retaining surjectivity (`inc_surj`) and non-emptiness
+(`exists_inc`). -/
 structure GeneralizedChromaticHypergraph (A : Type u) : Type (max u (v + 1)) where
   /-- The type of hyperedges (worlds). -/
   Edge : Type v
   /-- For each agent `a`, the type of views (vertices of color `a`). -/
   View : A → Type v
-  /-- Incidence relation between hyperedges and views of color `a`. -/
-  inc : ∀ a : A, Edge → View a → Prop
+  /-- Incidence set between hyperedges and views of color `a`. -/
+  incSet : ∀ a : A, Set (Edge × View a)
   /-- Surjectivity: every view of agent `a` is incident to at least one hyperedge. -/
-  inc_surj : ∀ (a : A) (v : View a), ∃ e : Edge, inc a e v
+  inc_surj : ∀ (a : A) (v : View a), ∃ e : Edge, (e, v) ∈ incSet a
   /-- Non-emptiness: every hyperedge has at least one incident agent view. -/
-  exists_inc : ∀ e : Edge, ∃ (a : A) (v : View a), inc a e v
+  exists_inc : ∀ e : Edge, ∃ (a : A) (v : View a), (e, v) ∈ incSet a
+
+/-- Curried incidence predicate `H.inc a e v` on a generalized chromatic hypergraph. -/
+def GeneralizedChromaticHypergraph.inc {A : Type u}
+    (H : GeneralizedChromaticHypergraph.{u, v} A) (a : A) (e : H.Edge) (v : H.View a) : Prop :=
+  (e, v) ∈ H.incSet a
+
+lemma GeneralizedChromaticHypergraph.inc_def {A : Type u}
+    (H : GeneralizedChromaticHypergraph.{u, v} A) (a : A) (e : H.Edge) (v : H.View a) :
+    H.inc a e v = ((e, v) ∈ H.incSet a) :=
+  inc.eq_def H a e v
 
 namespace ChromaticHypergraph
 
@@ -191,7 +202,7 @@ given by the graph of its partial projection `proj`. -/
     GeneralizedChromaticHypergraph.{u, v} A where
   Edge := H.Edge
   View := H.View
-  inc a e v := H.proj a e = some v
+  incSet a := {p | H.proj a p.1 = some p.2}
   inc_surj := H.proj_surj
   exists_inc := H.exists_proj_eq_some
 
@@ -206,7 +217,7 @@ incident to at most one view of each agent `a`. -/
 theorem toGeneralized_inc_unique {A : Type u} (H : ChromaticHypergraph.{u, v} A) {a : A}
     {e : H.Edge} {v₁ v₂ : H.View a} (h₁ : H.toGeneralized.inc a e v₁)
     (h₂ : H.toGeneralized.inc a e v₂) : v₁ = v₂ := by
-  rw [toGeneralized_inc_iff] at h₁ h₂
+  rw [ChromaticHypergraph.toGeneralized_inc_iff H] at h₁ h₂
   exact Option.some.inj (h₁.symm.trans h₂)
 
 end ChromaticHypergraph
@@ -364,7 +375,7 @@ shared memory: hyperedges are states `(x_L, x_R)`, views are `(m, b)`, and `(m, 
     GeneralizedChromaticHypergraph.{0, 0} TwoAgent where
   Edge := SharedMemoryState
   View _ := SharedMemoryView
-  inc _ s v := s.readCell v.1 = v.2
+  incSet _ := {p | p.1.readCell p.2.1 = p.2.2}
   inc_surj _ v := by
     rcases v with ⟨m, b⟩
     cases m
@@ -401,8 +412,8 @@ theorem sharedMemoryHypergraph_inc_false_true_iff (ag : TwoAgent) (v : SharedMem
     sharedMemoryHypergraph.inc ag (false, true) v ↔
       v = (.left, false) ∨ v = (.right, true) := by
   rcases v with ⟨m, b⟩
-  dsimp only [sharedMemoryHypergraph, SharedMemoryState.readCell]
-  cases m <;> cases b <;> decide
+  simp only [GeneralizedChromaticHypergraph.inc_def, sharedMemoryHypergraph, Set.mem_ofPred_eq]
+  cases m <;> cases b <;> simp
 
 /-- The set of hyperedges containing view `(.left, false)` is `{(false, false), (false, true)}`. -/
 theorem sharedMemoryHypergraph_edgesOfView_left_false (ag : TwoAgent) :
@@ -410,8 +421,9 @@ theorem sharedMemoryHypergraph_edgesOfView_left_false (ag : TwoAgent) :
       {(false, false), (false, true)} := by
   ext ⟨xL, xR⟩
   rw [GeneralizedChromaticHypergraph.mem_edgesOfView_iff]
-  simp only [Set.mem_insert_iff, Set.mem_singleton_iff, Prod.mk.injEq]
-  cases xL <;> cases xR <;> decide
+  simp only [GeneralizedChromaticHypergraph.inc_def, sharedMemoryHypergraph, Set.mem_ofPred_eq,
+    SharedMemoryState.readCell_left, Set.mem_insert_iff, Set.mem_singleton_iff, Prod.mk.injEq]
+  cases xL <;> cases xR <;> simp
 
 /-- The set of hyperedges containing view `(.right, true)` is `{(false, true), (true, true)}`. -/
 theorem sharedMemoryHypergraph_edgesOfView_right_true (ag : TwoAgent) :
@@ -419,8 +431,9 @@ theorem sharedMemoryHypergraph_edgesOfView_right_true (ag : TwoAgent) :
       {(false, true), (true, true)} := by
   ext ⟨xL, xR⟩
   rw [GeneralizedChromaticHypergraph.mem_edgesOfView_iff]
-  simp only [Set.mem_insert_iff, Set.mem_singleton_iff, Prod.mk.injEq]
-  cases xL <;> cases xR <;> decide
+  simp only [GeneralizedChromaticHypergraph.inc_def, sharedMemoryHypergraph, Set.mem_ofPred_eq,
+    SharedMemoryState.readCell_right, Set.mem_insert_iff, Set.mem_singleton_iff, Prod.mk.injEq]
+  cases xL <;> cases xR <;> simp
 
 /-- At state `(false, true)` (`(0, 1)`), the neighborhood family of agent `ag` in the dual frame of
 `sharedMemoryHypergraph` is `{{(false, false), (false, true)}, {(false, true), (true, true)}}`. -/

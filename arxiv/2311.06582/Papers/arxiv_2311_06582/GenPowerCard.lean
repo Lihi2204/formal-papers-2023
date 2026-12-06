@@ -29,6 +29,8 @@ import Mathlib.Data.Set.Card
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2311_06582.IntegerBounds
+import Papers.arxiv_2311_06582.Papadimitriou
 
 /-!
 # NP Membership of Generalised Powers with Cardinalities (`main.tex:169-171`)

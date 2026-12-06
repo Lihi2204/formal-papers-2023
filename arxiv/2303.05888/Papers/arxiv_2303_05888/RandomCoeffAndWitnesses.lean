@@ -32,8 +32,8 @@ import TauCeti.Probability.Distributions.Gumbel.PDF
 /-!
 # Distributionally Robust Random Coefficient Model and Non-Vacuity Witnesses
 
-This module formalizes Section 4.2 (`\label{Robust_RCM}`) of *A Distributionally Robust Random
-Utility Model* (`arXiv:2303.05888v1`) inside `Papers.«arxiv-2303.05888»`, together with concrete
+This module formalizes Section 4.2 (Eq. (30)) of *A Distributionally Robust Random
+Utility Model* (`arXiv:2303.05888v1`) inside `Papers.arxiv_2303_05888`, together with concrete
 end-to-end non-vacuity witnesses on `EuclideanSpace ℝ (Fin 2)` under the standard i.i.d. Gumbel
 nominal law and Kullback–Leibler divergence.
 
@@ -41,7 +41,7 @@ nominal law and Kullback–Leibler divergence.
 
 * **Random coefficient model & iterated expectation (Sec. 4.2)**:
   `rcmInnerSurplus`, `rcmExpNorm`, `rcm_iterated_expectation`.
-* **KL-robust random coefficient duality (`\label{Robust_RCM}`)**:
+* **KL-robust random coefficient duality (Sec. 4.2, Eq. (30))**:
   `rcmKlPhi`, `isPhiDivGen_rcmKlPhi`, `phiConj_rcmKlPhi`, `rcmDroSurplus`, `rcmConj`,
   `rcmDroSurplus_kl_eq_iInf`, `robust_rcm_kl_dual`.
 * **Concrete non-vacuity witnesses on `EuclideanSpace ℝ (Fin 2)`**:
@@ -52,14 +52,14 @@ nominal law and Kullback–Leibler divergence.
 
 Compiled source `Robust_RUM_March_2023_copy.tex`
 (`arXiv:2303.05888v1`):
-* Sec. 4.2 (`\label{Robust_RCM}`): random coefficient specification `ε = Z e + T η`,
+* Sec. 4.2 (Eq. (30)): random coefficient specification `ε = Z e + T η`,
   iterated expectation `W(u) = E_{F_e}[T log(∑_j exp((u_j + (Z e)_j)/T)) + T γ]`,
   and KL dual program for `-W^{(DRO)*}(p)`.
 
 ## Formalization notes
 
-See `README.md#formalization-notes` and `Papers/arxiv-2303.05888/Errata.lean`:
-* Eq. (30) (`\label{Robust_RCM}`) omits the `1 / λ` exponent inside `‖e^{u + Z e}‖_{T⁻¹}^{1 / λ}`
+See `README.md#formalization-notes` and `Papers/arxiv_2303_05888/Errata.lean`:
+* Eq. (30) (Sec. 4.2) omits the `1 / λ` exponent inside `‖e^{u + Z e}‖_{T⁻¹}^{1 / λ}`
   and the additive `T γ` constant from `E_η[max_j η_j] = γ`; `robust_rcm_kl_dual` establishes
   the exact dual identity.
 -/
@@ -1254,7 +1254,7 @@ theorem rcmDroSurplus_kl_eq_iInf {k J : ℕ} {T ρ : ℝ} (hT : 0 < T) (hρ : 0 
       refine iInf₂_le_of_le lam' hlam'_pos (EReal.coe_le_coe_iff.mpr ?_)
       dsimp [I_lam] at hmin_mu; linarith
 
-/-- **KL-robust random coefficient duality (`\label{Robust_RCM}`, corrected Eq. (30))**:
+/-- **KL-robust random coefficient duality (Sec. 4.2, corrected Eq. (30))**:
 for `0 < ρ`, `0 < T`, and `p : EuclideanSpace ℝ (Fin J)`,
 `-W^{(DRO)*}(p) = inf_{v ∈ ℝ^J, λ > 0} { λ ρ + λ log E_{F_e}[‖e^{embedU(v) + Z e}‖_{T⁻¹}^{1/λ}]`
 `+ T γ - ⟨v, p⟩ }`. -/
@@ -1489,9 +1489,8 @@ theorem witness_droSurplus_finite_and_bounded (u : EuclideanSpace ℝ (Fin 2)) :
     hdual_le, hdual_le.trans_lt (EReal.coe_lt_top _)⟩
 
 end NonVacuityWitnesses
-
+attribute [nolint defsWithUnderscore] rcmInnerSurplus rcmExpNorm rcmKlPhi rcmDroSurplus
+  rcmConj
 end Papers.arxiv_2303_05888
-
 end
-
 end

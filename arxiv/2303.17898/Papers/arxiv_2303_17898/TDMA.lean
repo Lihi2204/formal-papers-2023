@@ -49,6 +49,7 @@ private lemma sum_rpow_uniform_lt {N m : ℕ} (hmN : m ≤ N) {alpha q : ℝ} (h
 /-! ### Multi-User TDMA System Model (`Section/TDMA.tex`) -/
 
 /-- Total active slots `N_a = ∑ k, N_k` across `K` TDMA users. -/
+@[nolint defsWithUnderscore]
 def tdmaActiveSlots (K : ℕ) (slotCount : Fin K → ℕ) : ℕ := ∑ k : Fin K, slotCount k
 /-- Definitional unfolding of `tdmaActiveSlots`. -/
 theorem tdmaActiveSlots_def (K : ℕ) (slotCount : Fin K → ℕ) :
@@ -59,6 +60,7 @@ theorem slotCount_le_tdmaActiveSlots {K : ℕ} (slotCount : Fin K → ℕ) (k : 
   single_le_sum (fun _ _ ↦ Nat.zero_le _) (mem_univ k)
 
 /-- Multi-user TDMA frame-averaged consumed power under constant sleep power `(As4)`. -/
+@[nolint defsWithUnderscore]
 def tdmaConsPower (N K : ℕ) (p0 pSleep γ alpha : ℝ) (slotCount : Fin K → ℕ)
     (p : Fin K → Fin N → ℝ) : ℝ :=
   (tdmaActiveSlots K slotCount : ℝ) / N * p0 + (γ / N) * ∑ k : Fin K, ∑ n : Fin N,
@@ -100,6 +102,7 @@ private lemma tdmaConsPower_uniform_sub_eq {N K : ℕ} (hN : 0 < N) (p0 pSleep �
   simp_rw [fun k ↦ sum_rpow_uniform_lt (h_le k) hα0]; field_simp [(Nat.cast_pos.mpr hN).ne']; ring
 
 /-- Feasibility predicate for the multi-user TDMA problem (`eq:tdma_problem`). -/
+@[nolint defsWithUnderscore]
 def IsTdmaFeasible (N K : ℕ) (σSq R : Fin K → ℝ) (pMax : ℝ) (slotCount : Fin K → ℕ)
     (p : Fin K → Fin N → ℝ) : Prop :=
   tdmaActiveSlots K slotCount ≤ N ∧ ∀ k : Fin K, (∀ n, 0 ≤ p k n) ∧ (∀ n, p k n ≤ pMax) ∧
@@ -116,6 +119,7 @@ theorem isTdmaFeasible_rate_nonneg {N K : ℕ} {σSq R : Fin K → ℝ} {pMax : 
   (hfeas.2 k).2.2.2 ▸ avgRate_nonneg (hσ k) (hfeas.2 k).1
 
 /-- TDMA feasibility assumption `(As6)` (`Section/TDMA.tex`): `∑ k, ⌈N R_k / R_{k,max}⌉ ≤ N`. -/
+@[nolint defsWithUnderscore]
 def IsTdmaFeasibleAssump (N K : ℕ) (σSq R : Fin K → ℝ) (pMax : ℝ) : Prop :=
   ∑ k : Fin K, Nat.ceil ((N : ℝ) * R k / maxSlotRate (σSq k) pMax) ≤ N
 /-- Definitional unfolding of `IsTdmaFeasibleAssump`. -/
@@ -184,6 +188,7 @@ theorem exists_isTdmaFeasible_iff_as6 {N K : ℕ} (hN : 0 < N) {σSq R : Fin K �
    exists_tdmaFeasible_of_as6 hN hσ hR hpMax⟩
 
 /-- Optimal TDMA consumed power `inf tdmaConsPower` over `IsTdmaFeasible` (`eq:tdma_problem`). -/
+@[nolint defsWithUnderscore]
 def optTdmaConsPower (N K : ℕ) (p0 pSleep γ alpha pMax : ℝ) (σSq R : Fin K → ℝ) : ℝ :=
   sInf {v : ℝ | ∃ slotCount p, IsTdmaFeasible N K σSq R pMax slotCount p ∧
     v = tdmaConsPower N K p0 pSleep γ alpha slotCount p}
@@ -320,6 +325,7 @@ theorem optTdmaConsPower_linear_lower_bound {N K : ℕ} (hN : 0 < N)
 /-! ### Nearest-Integer Rounding and Literal Rounded Allocation (`theor:TDMA_not_binding`) -/
 
 /-- Literal rounded slot allocation `N_k = [N R_k / R_hat_k]` (`theor:TDMA_not_binding`). -/
+@[nolint defsWithUnderscore]
 def tdmaRoundSlotCount (N K : ℕ) (p0 pSleep γ alpha pMax : ℝ) (σSq R : Fin K → ℝ) (k : Fin K) :
     ℕ := roundNat ((N : ℝ) * R k / tildeRate p0 pSleep γ (σSq k) alpha pMax)
 /-- Definitional unfolding of `tdmaRoundSlotCount`. -/
@@ -327,6 +333,7 @@ theorem tdmaRoundSlotCount_def (N K : ℕ) (p0 pSleep γ alpha pMax : ℝ) (σSq
     (k : Fin K) : tdmaRoundSlotCount N K p0 pSleep γ alpha pMax σSq R k =
       roundNat ((N : ℝ) * R k / tildeRate p0 pSleep γ (σSq k) alpha pMax) := by rfl
 /-- Literal rounded power allocation `p_{k,n} = P_hat_k` for `n < N_k` and `0` otherwise. -/
+@[nolint defsWithUnderscore]
 def tdmaRoundPower (N K : ℕ) (p0 pSleep γ alpha pMax : ℝ) (σSq R : Fin K → ℝ) (k : Fin K)
     (n : Fin N) : ℝ := if n.1 < tdmaRoundSlotCount N K p0 pSleep γ alpha pMax σSq R k then
   tildePower p0 pSleep γ (σSq k) alpha pMax else 0
@@ -496,6 +503,7 @@ theorem isTdmaFeasibleAssump_eventually_of_sum_lt_one {K : ℕ} {p0 pSleep γ al
   rw [sum_nat_mul_div_add_one] at hceil; linarith
 /-- Strictly feasible adjusted slot counts `tdmaFeasSlotCount`, projecting
 `max(s_k, ⌊N R_k / R_hat_k⌋)` into `{N_k ≥ s_k | ∑ k N_k ≤ N}` via a prefix cap. -/
+@[nolint defsWithUnderscore]
 def tdmaFeasSlotCount (N K : ℕ) (p0 pSleep γ alpha pMax : ℝ) (σSq R : Fin K → ℝ) (k : Fin K) :
     ℕ :=
   let s : Fin K → ℕ := fun j ↦ Nat.ceil ((N : ℝ) * R j / maxSlotRate (σSq j) pMax)
@@ -511,6 +519,7 @@ theorem tdmaFeasSlotCount_def (N K : ℕ) (p0 pSleep γ alpha pMax : ℝ) (σSq 
       s k + min (t k - s k) ((N - ∑ j : Fin K, s j) -
         ∑ j : Fin K with j.1 < k.1, (t j - s j)) := by rfl
 /-- Active-slot transmit power `(2^{R_k N / N_k^feas} - 1) σ_k²` (`0` when `N_k^feas = 0`). -/
+@[nolint defsWithUnderscore]
 def tdmaFeasSlotPower (N K : ℕ) (p0 pSleep γ alpha pMax : ℝ) (σSq R : Fin K → ℝ) (k : Fin K) :
     ℝ := let m := tdmaFeasSlotCount N K p0 pSleep γ alpha pMax σSq R k
   if m = 0 then 0 else (2 ^ (R k * N / m) - 1) * σSq k
@@ -520,6 +529,7 @@ theorem tdmaFeasSlotPower_def (N K : ℕ) (p0 pSleep γ alpha pMax : ℝ) (σSq 
       if tdmaFeasSlotCount N K p0 pSleep γ alpha pMax σSq R k = 0 then 0 else
       (2 ^ (R k * N / tdmaFeasSlotCount N K p0 pSleep γ alpha pMax σSq R k) - 1) * σSq k := by rfl
 /-- Strictly feasible TDMA power allocation `tdmaFeasPower`. -/
+@[nolint defsWithUnderscore]
 def tdmaFeasPower (N K : ℕ) (p0 pSleep γ alpha pMax : ℝ) (σSq R : Fin K → ℝ) (k : Fin K)
     (n : Fin N) : ℝ := if n.1 < tdmaFeasSlotCount N K p0 pSleep γ alpha pMax σSq R k then
   tdmaFeasSlotPower N K p0 pSleep γ alpha pMax σSq R k else 0
@@ -867,6 +877,33 @@ theorem theor_TDMA_not_binding_of_sum_lt_one (K : ℕ) (p0 pSleep γ alpha pMax 
     IsTdmaLinearRegimeAsymptotics K p0 pSleep γ alpha pMax σSq R :=
   theor_TDMA_not_binding K p0 pSleep γ alpha pMax hpSleep hγ hα0 hα1 hpMax hσ hR hpos hsum.le
     (isTdmaFeasibleAssump_eventually_of_sum_lt_one hpMax hσ hR hpos hsum)
+
+/-- Concrete `K = 2` non-vacuity witness for `theor_TDMA_not_binding`
+(`IsTdmaLinearRegimeAsymptotics` with `p₀ = 10`, `P_sleep = 1`, `γ = 1`, `α = 1`, `P_max = 3`,
+`σ_k² = 1`, and `R_k = 1 / 2`). -/
+theorem tdma_not_binding_witness :
+    let σSq : Fin 2 → ℝ := fun _ ↦ 1
+    let R : Fin 2 → ℝ := fun _ ↦ 1 / 2
+    (∀ k, R k = 0 ∨ 0 < tildeRate 10 1 1 (σSq k) 1 3) ∧
+      (∑ k : Fin 2, R k / tildeRate 10 1 1 (σSq k) 1 3 < 1) ∧
+      IsTdmaLinearRegimeAsymptotics 2 10 1 1 1 3 σSq R := by
+  intro σSq R
+  have hmax2 : maxSlotRate 1 3 = 2 := by
+    rw [maxSlotRate_def, slotRate_eq_iff zero_lt_one (by norm_num)]; norm_num
+  have hlt_char : (2 : ℝ) < charRate 10 1 1 1 1 := by
+    by_contra hle; push Not at hle
+    have hmono := rateCostFn_strictMonoOn_Ici_charRate (p0 := 10) (pSleep := 1) (γ := 1)
+      (σSq := 1) (alpha := 1) (by norm_num) zero_lt_one zero_lt_one zero_lt_one le_rfl
+      (Or.inr (by norm_num)) hle (hle.trans (by norm_num)) (by norm_num : (2 : ℝ) < 3)
+    rw [rateCostFn_def, rateCostFn_def] at hmono; norm_num at hmono
+  have htilde2 : tildeRate 10 1 1 1 1 3 = 2 := by
+    rw [tildeRate_of_pos _ _ zero_lt_one, hmax2]; exact min_eq_right hlt_char.le
+  have hpos : ∀ k : Fin 2, R k = 0 ∨ 0 < tildeRate 10 1 1 (σSq k) 1 3 := fun _ ↦
+    Or.inr (by dsimp [σSq]; rw [htilde2]; norm_num)
+  have hsum : ∑ k : Fin 2, R k / tildeRate 10 1 1 (σSq k) 1 3 < 1 := by
+    simp only [σSq, R, htilde2]; norm_num
+  exact ⟨hpos, hsum, theor_TDMA_not_binding_of_sum_lt_one 2 10 1 1 1 3 (by norm_num) zero_le_one
+    zero_lt_one le_rfl (by norm_num) (fun _ ↦ zero_lt_one) (fun _ ↦ by norm_num) hpos hsum⟩
 
 end Papers.arxiv_2303_17898
 

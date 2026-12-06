@@ -54,15 +54,16 @@ and Machine Learning: A New Approach to Kernel Learning"* (`arXiv:2311.12624v1`)
    - Parametric MDL objective `parametricMdlLength` with $\frac{d}{2}\log n$ penalty.
    - Grid quantization code-length derivation at precision $\delta = c/\sqrt{n}$
      (`gridQuantizationCodeLength_le`, `mul_gridQuantizationCodeLength_le`).
-   - Refined MDL curvature term `refinedMdlComplexity` and its decomposition
-     `refinedMdlComplexity_eq_sub`.
+   - Refined MDL curvature term `refinedMdlComplexity` and its decompositions
+     `refinedMdlComplexity_eq_sub` and `refinedMdlComplexity_add_half_dim`.
 4. **Bayesian Laplace approximation and Jeffreys prior**:
    - MAP parameter objective `mapParameterObjective` and marginal likelihood `marginalLikelihood`.
    - Exact $d$-dimensional multivariate Gaussian Laplace integral `integral_laplaceQuadratic` and
      its negative logarithm `neg_log_integral_laplaceQuadratic`.
    - Cancellation of $\frac{1}{2} \log \det H$ against the Jeffreys prior
      $p_d(\hat{\theta}) = \sqrt{\det I(\hat{\theta})} / Z$
-     (`neg_log_laplace_jeffreys_eq_refinedMdl`).
+     (`neg_log_laplace_jeffreys_eq_refinedMdl`, `neg_log_marginalLikelihood_laplace_jeffreys_eq`,
+     `neg_log_marginalLikelihood_laplace_jeffreys_eq_nml`).
 5. **Regularization in Machine Learning (RML) versus MDL**:
    - Empirical risk plus regularization objective `rmlObjective`.
    - Exact correspondence between log-loss RML and two-part MDL
@@ -72,30 +73,50 @@ and Machine Learning: A New Approach to Kernel Learning"* (`arXiv:2311.12624v1`)
 ## Source correspondence
 
 - `main_accepted_29032024_arxiv.tex`:
-  - Section 3 (`\label{sec:MDL}`, lines 209–366):
+  - Section 3 (lines 209–366):
     - Lines 213–220, 241–252: `exists_incompressible_string`, `exists_incompressible_string_uncond`,
       `prefixComplexity_replicate_le`, `prefixComplexity_alternating_le`.
     - Lines 254–309: `twoPartMdlLength`, `twoPartMdlLengthBits`,
       `isMinOn_twoPartMdlLength_iff`.
     - Lines 310–327: `parametricMdlLength`, `gridQuantizationCodeLength_le`,
-      `mul_gridQuantizationCodeLength_le`, `refinedMdlComplexity`, `refinedMdlComplexity_eq_sub`.
+      `mul_gridQuantizationCodeLength_le`, `refinedMdlComplexity`, `refinedMdlComplexity_eq_sub`,
+      `refinedMdlComplexity_add_half_dim`.
     - Lines 330–342: `mapParameterObjective`, `marginalLikelihood`,
       `integral_laplaceQuadratic`, `neg_log_integral_laplaceQuadratic`,
-      `neg_log_laplace_jeffreys_eq_refinedMdl`.
+      `neg_log_laplace_jeffreys_eq_refinedMdl`, `neg_log_marginalLikelihood_laplace_jeffreys_eq`,
+      `neg_log_marginalLikelihood_laplace_jeffreys_eq_nml`.
     - Lines 343–345: `bayesMixture`, `summable_bayesMixture`, `bayesMixture_nonneg`,
       `bayesMixture_le_one`, `neg_logb_bayesMixture_le`.
     - Lines 348–366: `rmlObjective`, `rmlObjective_logLoss_eq_twoPartMdl`,
       `rmlObjective_sqLoss_gaussian_eq`.
-  - Appendix B (`\label{app:ait_kernels}`, lines 559–566):
+  - Appendix B (lines 559–566):
     - `prefixComplexityCond_le_prefixComplexity_add`, `prefixComplexityCond_self_le`,
       `prefixComplexityCond_append_le`.
 
 ## Formalization Notes
 
-None.
+* **Section 3 (lines 322 & 340) — Refined MDL $2\pi e$ curvature constant vs. Jeffreys-prior
+  Laplace integral**: Line 322 writes the curvature integral as
+  $\log \int \sqrt{\det[I(\theta)/(2\pi e)]}\,\mathrm{d}^d\theta$ (`refinedMdlComplexity`),
+  whereas the Gaussian Laplace integral around $\hat{\theta}$ with Hessian $n I(\hat{\theta})$
+  and normalized Jeffreys prior $p_d(\theta) = \sqrt{\det I(\theta)} / Z$ evaluates to
+  $-\log \rho_{\hat{\theta}}(x) + \frac{d}{2}\log n + \log Z - \frac{d}{2}\log(2\pi)$
+  $= -\log \rho_{\hat{\theta}}(x) + \frac{d}{2}\log n + \mathrm{refinedMdlComplexity}(d, I)$
+  $+ \frac{d}{2}$
+  (`neg_log_laplace_jeffreys_eq_refinedMdl`, `neg_log_marginalLikelihood_laplace_jeffreys_eq`).
+  The explicit `+(d : ℝ) / 2` offset arises directly from the $1/e$ factor inside $2\pi e$ at
+  line 322; without $e$, the NML integral
+  $\log \int \sqrt{\det[I(\theta)/(2\pi)]}\,\mathrm{d}^d\theta$
+  $= \mathrm{refinedMdlComplexity}(d, I) + d/2$ (`refinedMdlComplexity_add_half_dim`) coincides
+  identically with the Jeffreys-prior Laplace integral under the exact second-order Gaussian
+  Laplace hypothesis `hlaplace` (`neg_log_marginalLikelihood_laplace_jeffreys_eq_nml`).
+* **Section 3 (line 244) — Prefix-free Kolmogorov complexity**: Uniformly uses prefix-free
+  Kolmogorov complexity (`Computability.prefixComplexity`, `Computability.prefixComplexityCond`)
+  rather than monotone complexity parenthetically mentioned at line 244, matching Kraft's
+  inequality at line 344 and the halting/prefix-free formulation in Appendix B (line 563).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2311_12624
 
@@ -263,7 +284,9 @@ section TwoPartMdlAndBayesMixture
 
 /-- Two-part Minimum Description Length (natural-logarithm scale): negative log-likelihood
 `- Real.log (q a)` plus model description length `codeLen a`. -/
-noncomputable def twoPartMdlLength {α : Type*} (q : α → ℝ) (codeLen : α → ℝ) (a : α) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def twoPartMdlLength {α : Type*}
+    (q : α → ℝ) (codeLen : α → ℝ)
+    (a : α) : ℝ :=
   - Real.log (q a) + codeLen a
 
 /-- Definitional characterization of `twoPartMdlLength`. -/
@@ -272,7 +295,9 @@ lemma twoPartMdlLength_def {α : Type*} (q : α → ℝ) (codeLen : α → ℝ) 
 
 /-- Two-part Minimum Description Length measured in bits (base-2 logarithm):
 `- Real.logb 2 (q a) + (k a : ℝ)`. -/
-noncomputable def twoPartMdlLengthBits {α : Type*} (q : α → ℝ) (k : α → ℕ) (a : α) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def twoPartMdlLengthBits
+    {α : Type*} (q : α → ℝ) (k : α → ℕ)
+    (a : α) : ℝ :=
   - Real.logb 2 (q a) + (k a : ℝ)
 
 /-- Definitional characterization of `twoPartMdlLengthBits`. -/
@@ -304,7 +329,8 @@ theorem isMinOn_twoPartMdlLength_iff {α : Type*} {q codeLen : α → ℝ} {S : 
 
 /-- Solomonoff–MDL universal Bayesian mixture `∑' q, M q x * 2 ^ (- K(q))` over binary model
 descriptions `q : List Bool`. -/
-noncomputable def bayesMixture (M : List Bool → List Bool → ℝ) (x : List Bool) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def bayesMixture
+    (M : List Bool → List Bool → ℝ) (x : List Bool) : ℝ :=
   ∑' q : List Bool, M q x * (2 : ℝ) ^ (-(Computability.prefixComplexity q : ℤ))
 
 /-- Definitional characterization of `bayesMixture`. -/
@@ -380,7 +406,8 @@ section ParametricAndRefinedMdl
 /-- Parametric Minimum Description Length objective for dimension `m.1` and parameter vector
 `m.2 : Fin m.1 → ℝ` at sample size `n`, combining negative log-likelihood, `(d / 2) * Real.log n`,
 and curvature term `curv d`. -/
-noncomputable def parametricMdlLength (negLogLik : ℕ → (Σ d : ℕ, Fin d → ℝ) → ℝ)
+@[expose, nolint defsWithUnderscore] noncomputable def parametricMdlLength
+    (negLogLik : ℕ → (Σ d : ℕ, Fin d → ℝ) → ℝ)
     (curv : ℕ → ℝ) (n : ℕ) (m : Σ d : ℕ, Fin d → ℝ) : ℝ :=
   negLogLik n m + (m.1 : ℝ) / 2 * Real.log n + curv m.1
 
@@ -442,7 +469,7 @@ theorem mul_gridQuantizationCodeLength_le (d : ℕ) (R c : ℝ) (hR : 0 < R) (hc
 
 /-- Refined MDL Fisher-information curvature complexity
 `Real.log (∫ θ, Real.sqrt ((2 * Real.pi * Real.exp 1)⁻¹ • I θ).det)`. -/
-noncomputable def refinedMdlComplexity (d : ℕ)
+@[expose, nolint defsWithUnderscore] noncomputable def refinedMdlComplexity (d : ℕ)
     (I : (Fin d → ℝ) → Matrix (Fin d) (Fin d) ℝ) : ℝ :=
   Real.log (∫ θ : Fin d → ℝ, Real.sqrt ((2 * Real.pi * Real.exp 1)⁻¹ • I θ).det)
 
@@ -474,6 +501,30 @@ theorem refinedMdlComplexity_eq_sub (d : ℕ)
     Real.log_sqrt (pow_nonneg hr_pos.le d), Real.log_pow, Real.log_inv]
   ring
 
+/-- Relation between `refinedMdlComplexity` (with `2 * π * e` as in TeX line 322) and the
+`2 * π`-normalized NML Fisher integral `Real.log (∫ θ, Real.sqrt ((2 * Real.pi)⁻¹ • I θ).det)`:
+the `1 / e` factor shifts the curvature term by `-(d / 2)`, so adding `(d / 2)` recovers the
+`2 * π` Fisher integral. -/
+theorem refinedMdlComplexity_add_half_dim (d : ℕ)
+    (I : (Fin d → ℝ) → Matrix (Fin d) (Fin d) ℝ)
+    (hdet : ∀ θ : Fin d → ℝ, 0 ≤ (I θ).det)
+    (hpos : 0 < ∫ θ : Fin d → ℝ, Real.sqrt (I θ).det) :
+    refinedMdlComplexity d I + (d : ℝ) / 2 =
+      Real.log (∫ θ : Fin d → ℝ, Real.sqrt ((2 * Real.pi)⁻¹ • I θ).det) := by
+  set r : ℝ := (2 * Real.pi)⁻¹
+  have hr_pos : 0 < r := inv_pos.mpr (mul_pos two_pos Real.pi_pos)
+  have hintegrand :
+      (fun θ : Fin d → ℝ ↦ Real.sqrt (r • I θ).det) =
+        fun θ : Fin d → ℝ ↦ Real.sqrt (r ^ d) * Real.sqrt (I θ).det := by
+    ext θ
+    rw [Matrix.det_smul, Fintype.card_fin, Real.sqrt_mul' _ (hdet θ)]
+  rw [hintegrand, MeasureTheory.integral_const_mul,
+    Real.log_mul (Real.sqrt_pos.mpr (pow_pos hr_pos d)).ne' hpos.ne',
+    Real.log_sqrt (pow_nonneg hr_pos.le d), Real.log_pow, Real.log_inv,
+    refinedMdlComplexity_eq_sub d I hdet hpos,
+    Real.log_mul (by positivity) (Real.exp_pos 1).ne', Real.log_exp]
+  ring
+
 end ParametricAndRefinedMdl
 
 section LaplaceAndJeffreys
@@ -481,7 +532,8 @@ section LaplaceAndJeffreys
 open scoped Matrix
 
 /-- MAP parameter objective `ρ θ * p θ` for fixed dimension `d`. -/
-def mapParameterObjective (d : ℕ) (ρ p : (Fin d → ℝ) → ℝ) (θ : Fin d → ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] def mapParameterObjective
+    (d : ℕ) (ρ p : (Fin d → ℝ) → ℝ) (θ : Fin d → ℝ) : ℝ :=
   ρ θ * p θ
 
 /-- Definitional characterization of `mapParameterObjective`. -/
@@ -490,7 +542,7 @@ lemma mapParameterObjective_def (d : ℕ) (ρ p : (Fin d → ℝ) → ℝ) (θ :
 
 /-- Marginal likelihood `∫ θ, ρ d θ * p d θ` used for Bayesian model selection across dimensions
 `d : ℕ`. -/
-noncomputable def marginalLikelihood
+@[expose, nolint defsWithUnderscore] noncomputable def marginalLikelihood
     (ρ p : ∀ d : ℕ, (Fin d → ℝ) → ℝ) (d : ℕ) : ℝ :=
   ∫ θ : Fin d → ℝ, ρ d θ * p d θ
 
@@ -670,7 +722,12 @@ theorem neg_log_integral_laplaceQuadratic (d : ℕ) (n : ℕ) (hn : 0 < n) (L_ha
 
 /-- Cancellation of the Hessian determinant term under Jeffreys' prior
 `p_d θ_hat = √(det I(θ_hat)) / Z`: the negative log-Laplace marginal likelihood equals
-`- Real.log (ρ θ_hat) + (d / 2) * Real.log n + refinedMdlComplexity d I + d / 2`. -/
+`- Real.log (ρ θ_hat) + (d / 2) * Real.log n + refinedMdlComplexity d I + d / 2`.
+
+The explicit `+(d : ℝ) / 2` offset arises because TeX line 322 defines `refinedMdlComplexity`
+with `2 * π * e` inside the Fisher determinant, shifting the curvature integral by `-(d / 2)`
+relative to the standard `2 * π`-normalized NML Fisher integral (see
+`refinedMdlComplexity_add_half_dim`). -/
 theorem neg_log_laplace_jeffreys_eq_refinedMdl (d : ℕ) (n : ℕ) (hn : 0 < n)
     (ρ p_d : (Fin d → ℝ) → ℝ) (I : (Fin d → ℝ) → Matrix (Fin d) (Fin d) ℝ)
     (θ_hat : Fin d → ℝ) (hρ : 0 < ρ θ_hat)
@@ -708,11 +765,14 @@ theorem neg_log_laplace_jeffreys_eq_refinedMdl (d : ℕ) (n : ℕ) (hn : 0 < n)
     Real.log_mul (by positivity) (Real.exp_pos 1).ne', Real.log_exp]
   ring
 
-/-- `marginalLikelihood` specialization of the Laplace--Jeffreys identity: when the `d`-dimensional
-posterior integrand `ρ d θ * p d θ` equals its second-order Laplace approximation around `θ_hat`
-under the normalized Jeffreys prior `p d θ_hat = √(det I(θ_hat)) / Z`,
-`- log (marginalLikelihood ρ p d)` equals
-`- log (ρ d θ_hat) + (d / 2) log n + refinedMdlComplexity d I + d / 2`. -/
+/-- `marginalLikelihood` specialization of the Laplace--Jeffreys identity: under the explicit
+assumption `hlaplace` that the `d`-dimensional posterior integrand equals its exact second-order
+Gaussian Laplace integral around `θ_hat` under the normalized Jeffreys prior
+`p d θ_hat = √(det I(θ_hat)) / Z`, `- log (marginalLikelihood ρ p d)` equals
+`- log (ρ d θ_hat) + (d / 2) log n + refinedMdlComplexity d I + d / 2`.
+
+See `neg_log_marginalLikelihood_laplace_jeffreys_eq_nml` for the equivalent identity with the
+standard `2 * π`-normalized Fisher integral, where the `+(d / 2)` offset disappears. -/
 theorem neg_log_marginalLikelihood_laplace_jeffreys_eq (d : ℕ) (n : ℕ) (hn : 0 < n)
     (ρ p : ∀ k : ℕ, (Fin k → ℝ) → ℝ) (I : (Fin d → ℝ) → Matrix (Fin d) (Fin d) ℝ)
     (θ_hat : Fin d → ℝ) (hρ : 0 < ρ d θ_hat)
@@ -730,13 +790,36 @@ theorem neg_log_marginalLikelihood_laplace_jeffreys_eq (d : ℕ) (n : ℕ) (hn :
   rw [hlaplace]
   exact neg_log_laplace_jeffreys_eq_refinedMdl d n hn (ρ d) (p d) I θ_hat hρ hp hI_det hI_pos hZ
 
+/-- Exact `2 * π`-normalized NML specialization of the Laplace--Jeffreys identity: under the
+exact second-order Laplace assumption `hlaplace` and normalized Jeffreys prior `hp`,
+`- Real.log (marginalLikelihood ρ p d)` equals
+`- Real.log (ρ d θ_hat) + (d / 2) * Real.log n + Real.log (∫ θ, √(det ((2 * π)⁻¹ • I θ)))`
+with zero `+(d / 2)` offset. -/
+theorem neg_log_marginalLikelihood_laplace_jeffreys_eq_nml (d : ℕ) (n : ℕ) (hn : 0 < n)
+    (ρ p : ∀ k : ℕ, (Fin k → ℝ) → ℝ) (I : (Fin d → ℝ) → Matrix (Fin d) (Fin d) ℝ)
+    (θ_hat : Fin d → ℝ) (hρ : 0 < ρ d θ_hat)
+    (hp : p d θ_hat =
+      Real.sqrt (I θ_hat).det / ∫ ϑ : Fin d → ℝ, Real.sqrt (I ϑ).det)
+    (hI_det : ∀ ϑ : Fin d → ℝ, 0 ≤ (I ϑ).det)
+    (hI_pos : (I θ_hat).PosDef)
+    (hZ : 0 < ∫ ϑ : Fin d → ℝ, Real.sqrt (I ϑ).det)
+    (hlaplace : marginalLikelihood ρ p d =
+      ∫ θ : Fin d → ℝ, ρ d θ_hat * p d θ_hat *
+        Real.exp (- ((n : ℝ) / 2 * star (θ - θ_hat) ⬝ᵥ (I θ_hat *ᵥ (θ - θ_hat))))) :
+    - Real.log (marginalLikelihood ρ p d) =
+      - Real.log (ρ d θ_hat) + (d : ℝ) / 2 * Real.log n +
+        Real.log (∫ θ : Fin d → ℝ, Real.sqrt ((2 * Real.pi)⁻¹ • I θ).det) := by
+  rw [neg_log_marginalLikelihood_laplace_jeffreys_eq d n hn ρ p I θ_hat hρ hp hI_det hI_pos hZ
+    hlaplace, add_assoc, refinedMdlComplexity_add_half_dim d I hI_det hZ]
+
 end LaplaceAndJeffreys
 
 section RegularizationVsMdl
 
 /-- Regularized Machine Learning (RML) objective combining empirical loss over `n` samples
 `(xs t, ys t)` with regularization penalty `lam * reg f`. -/
-def rmlObjective {α X : Type*} {n : ℕ} (loss : ℝ → ℝ → ℝ) (reg : α → ℝ) (lam : ℝ)
+@[expose, nolint defsWithUnderscore] def rmlObjective
+    {α X : Type*} {n : ℕ} (loss : ℝ → ℝ → ℝ) (reg : α → ℝ) (lam : ℝ)
     (xs : Fin n → X) (ys : Fin n → ℝ) (eval : α → X → ℝ) (f : α) : ℝ :=
   (∑ t : Fin n, loss (eval f (xs t)) (ys t)) + lam * reg f
 

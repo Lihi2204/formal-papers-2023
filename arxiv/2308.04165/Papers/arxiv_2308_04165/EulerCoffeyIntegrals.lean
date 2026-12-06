@@ -49,15 +49,16 @@ Coffey–Johnston summation identities for `seriesFourThree a b c 1` (`₄F₃(1
 ## Source correspondence
 
 * `main.tex` (`arXiv:2308.04165v1`, `2023-08-08`):
-  - Section 2.1 (`L353-L363`, `\label{inteq6}`): Driver–Johnston summation formula (repaired in
+  - Section 2.1 (`L353-L363`, `inteq6`): Driver–Johnston summation formula (repaired in
     the terminating case `a = -N`).
-  - Section 3.1 (`L844-L852`, `\label{chp5inteq6}`): Coffey–Johnston summation formula (repaired
-    with `0 < (c - 2 * a - b).re`).
+  - Section 3.1 (`L844-L852`, Theorem 19 `chp5inteq6`): Coffey–Johnston summation formula (repaired
+    with `0 < (c - 2 * a - b).re` for unconditional `tsum`; extended to `-1 < (c - 2 * a - b).re`
+    in `CoffeyJohnstonConditional.lean`).
 
 ## Formalization notes
 
 See `Papers/arxiv-2308.04165/README.md#formalization-notes` for compiled statement discrepancies on
-`inteq6` (non-terminating series divergence) and `chp5inteq6` (omitted `Re(c - 2a - b) > 0`
+`inteq6` (non-terminating series divergence) and `chp5inteq6` (omitted `Re(c - 2a - b) > -1`
 convergence condition).
 -/
 

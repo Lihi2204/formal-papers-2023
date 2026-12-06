@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: L. Benítez-Babilonia, R. Felipe, L. Rubio,
    "Some results of fixed point of non-expansive mappings on asymmetric spaces",
-   arXiv:2305.08856, https://arxiv.org/abs/2305.08856. Public domain dedication under CC0 1.0
+   arXiv:2305.08856v1, https://arxiv.org/abs/2305.08856. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -24,13 +24,14 @@ L. Rubio, *Some results of fixed point of non-expansive mappings on asymmetric s
 - Conjugate asymmetric norm `conjAsymmetricNorm`, asymmetric dual `IsAsymmetricDual` /
   `AsymmetricDual`, and boundedness characterization (`main.tex:363–367`).
 - Weak forward and backward topologies `weakForwardTopology`, `weakBackwardTopology`, topological
-  basis `weakForwardBasis`, and weak open/closed/compact predicates (`main.tex:369–381`, `425`).
+  basis `weakForwardBasis`, and weak open/closed/compact predicates (**Definition 8**,
+  `main.tex:369–381`, `425`).
 - Weak $f$-convergence `WeaklyForwardConvergesTo` and equivalence with $\tau_w^f$-convergence
-  (`main.tex:383–392`).
+  (**Definition 9**, `main.tex:383–392`).
 - Hahn-Banach separation `exists_asymmetricDual_sep_of_disjoint_forwardOpenBall`.
-- **Theorem 3.9** (`\label{Mazur}`, `main.tex:395–423`): Counterexample to the literal backward
-  conclusion (`not_mazur_backward_in_general`, `not_forall_mazur_backward`), sharp forward Mazur
-  theorem, and backward Mazur theorem under $f$-convergence $\Rightarrow$ $b$-convergence.
+- **Theorem 1** (`main.tex:395–423`): Counterexample to the literal backward conclusion
+  (`not_mazur_backward_in_general`, `not_forall_mazur_backward`), sharp forward Mazur theorem,
+  and backward Mazur theorem under $f$-convergence $\Rightarrow$ $b$-convergence.
 - Weak closedness of $f$-closed convex sets, $T_2$ separation of $\tau_w^f$ under $f \Rightarrow b$,
   and weak compactness of $f$-closed convex subsets.
 -/
@@ -350,7 +351,7 @@ theorem IsForwardCompact.isWeaklyForwardCompact {p : Metric.AsymmetricNorm X} {K
 
 /-! ### Weak $f$-convergence -/
 
-/-- **Definition 3.8** (`main.tex:383–389`): A sequence $\{x_n\}$ is *weakly $f$-convergent* to
+/-- **Definition 9** (`main.tex:383–389`): A sequence $\{x_n\}$ is *weakly $f$-convergent* to
 $x_0$ ($x_n \stackrel{f}{\rightharpoonup} x_0$) if $\varphi(x_n) \xrightarrow{f} \varphi(x_0)$ in
 $(\mathbb{R}, \|\cdot|_u)$ for every $\varphi \in X^*$. -/
 def WeaklyForwardConvergesTo (p : Metric.AsymmetricNorm X) (x : ℕ → X) (x₀ : X) : Prop :=
@@ -570,10 +571,10 @@ theorem exists_asymmetricDual_sep_of_disjoint_forwardOpenBall (p : Metric.Asymme
   simp only [map_add, map_sub, map_smul, smul_eq_mul, hφa₀, mul_one] at hle1
   linarith
 
-/-! ### Theorem 3.9: Disproof of literal backward statement & sharp repairs -/
+/-! ### Theorem 1: Disproof of literal backward statement & sharp repairs -/
 
-/-- Counterexample refuting the literal backward-distance conclusion of **Theorem 3.9**
-(`\label{Mazur}`, `main.tex:395–423`): on $(\mathbb{R}, \|\cdot|_u)$, the constant sequence
+/-- Counterexample refuting the literal backward-distance conclusion of **Theorem 1**
+(`main.tex:395–423`): on $(\mathbb{R}, \|\cdot|_u)$, the constant sequence
 $x_n = 0$ weakly $f$-converges to $x_0 = 1$, yet every $y \in \mathrm{conv}\{x_n\} = \{0\}$
 satisfies $\|x_0 - y|_u = 1 > 1/2$. -/
 theorem not_mazur_backward_in_general :
@@ -596,8 +597,8 @@ theorem not_mazur_backward_in_general :
     subst hy
     norm_num [Metric.upperAsymmetricNorm_apply]
 
-/-- Universal negation of the literal backward-distance statement of **Theorem 3.9**
-(`\label{Mazur}`, `main.tex:395–423`). -/
+/-- Universal negation of the literal backward-distance statement of **Theorem 1**
+(`main.tex:395–423`). -/
 theorem not_forall_mazur_backward :
     ¬ (∀ (X : Type) [AddCommGroup X] [Module ℝ X] (p : Metric.AsymmetricNorm X)
       (x : ℕ → X) (x₀ : X), WeaklyForwardConvergesTo p x x₀ →
@@ -643,7 +644,7 @@ private theorem mem_convexHull_range_exists_finset_sum {x : ℕ → X} {y : X}
       _ = t.centerMass w id := by rw [Finset.centerMass, hw1, inv_one, one_smul]; rfl
       _ = y := hcm
 
-/-- **Repaired Forward Mazur Theorem** (`\label{Mazur}`, `main.tex:395–423`, convex hull form):
+/-- **Repaired Forward Mazur Theorem** (**Theorem 1**, `main.tex:395–423`, convex hull form):
 if $x_n \stackrel{f}{\rightharpoonup} x_0$, then for every $\varepsilon > 0$ there exists
 $y \in \mathrm{conv}\{x_n\}$ such that $p(y - x_0) \le \varepsilon$. -/
 theorem exists_mem_convexHull_forward_le_of_weaklyForwardConvergesTo
@@ -661,7 +662,7 @@ theorem exists_mem_convexHull_forward_le_of_weaklyForwardConvergesTo
   have hge := hsep (x N) (subset_convexHull ℝ (Set.range x) ⟨N, rfl⟩)
   linarith [hlt.1]
 
-/-- **Repaired Forward Mazur Theorem** (`\label{Mazur}`, `main.tex:395–423`, explicit finite convex
+/-- **Repaired Forward Mazur Theorem** (**Theorem 1**, `main.tex:395–423`, explicit finite convex
 combination form): if $x_n \stackrel{f}{\rightharpoonup} x_0$, then for every $\varepsilon > 0$
 there exist $s \subset \mathbb{N}$ finite and $\alpha_i \ge 0$ with $\sum_{i \in s} \alpha_i = 1$
 such that $p((\sum_{i \in s} \alpha_i x_i) - x_0) \le \varepsilon$. -/
@@ -674,7 +675,7 @@ theorem exists_convex_comb_forward_le_of_weaklyForwardConvergesTo
   obtain ⟨s, α, hα0, hα1, hsum⟩ := mem_convexHull_range_exists_finset_sum hy
   exact ⟨s, α, hα0, hα1, by rwa [hsum]⟩
 
-/-- **Repaired Backward Mazur Theorem under $f \Rightarrow b$** (`\label{Mazur}`,
+/-- **Repaired Backward Mazur Theorem under $f \Rightarrow b$** (**Theorem 1**,
 `main.tex:395–423`, convex hull form): if $f$-convergence implies $b$-convergence and
 $x_n \stackrel{f}{\rightharpoonup} x_0$, then for every $\varepsilon > 0$ there exists
 $y \in \mathrm{conv}\{x_n\}$ such that $p(x_0 - y) \le \varepsilon$. -/
@@ -691,7 +692,7 @@ theorem exists_mem_convexHull_backward_le_of_weaklyForwardConvergesTo
     _ ≤ C * (ε / C) := mul_le_mul_of_nonneg_left hle hC.le
     _ = ε := mul_div_cancel₀ ε hC.ne'
 
-/-- **Repaired Backward Mazur Theorem under $f \Rightarrow b$** (`\label{Mazur}`,
+/-- **Repaired Backward Mazur Theorem under $f \Rightarrow b$** (**Theorem 1**,
 `main.tex:395–423`, explicit finite convex combination form): if $f$-convergence implies
 $b$-convergence and $x_n \stackrel{f}{\rightharpoonup} x_0$, then for every $\varepsilon > 0$
 there exists a finite convex combination $y = \sum_{i \in s} \alpha_i x_i$ with

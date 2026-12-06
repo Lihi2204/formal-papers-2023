@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Félix del Teso, María Medina, Pablo Ochoa,
    "Higher-order asymptotic expansions and finite difference schemes for the fractional
-   p-Laplacian", arXiv:2303.02502, https://arxiv.org/abs/2303.02502, DOI:
+   p-Laplacian", arXiv:2303.02502v1, https://arxiv.org/abs/2303.02502, DOI:
    https://doi.org/10.1007/s00208-023-02748-x. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -30,7 +30,7 @@ identities needed in `DiscretizationTailCounterexamples`.
 ## Source correspondence
 
 * `2023-03-04-OrdersMVP.tex` (`arXiv:2303.02502v1`):
-  `\label{estT1}` (lines 1214–1257) and `\label{estT2}` (lines 1259–1294).
+  Lemma 4.2 (lines 1214–1257) and Lemma 4.3 (lines 1259–1294).
 -/
 
 public section

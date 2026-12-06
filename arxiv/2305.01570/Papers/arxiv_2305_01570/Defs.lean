@@ -49,6 +49,7 @@ namespace Papers.arxiv_2305_01570
 section PlanarGeometry
 
 /-- The 2D signed area / determinant $\det(u, v) = u_0 v_1 - u_1 v_0$ on $\mathbb{R}^2$. -/
+@[nolint defsWithUnderscore]
 def det2 (u v : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   u 0 * v 1 - u 1 * v 0
 
@@ -234,6 +235,7 @@ theorem det2_ne_zero_iff_linearIndependent (u v : EuclideanSpace ℝ (Fin 2)) :
 
 /-- Counterclockwise rotation by angle $\theta$ on $\mathbb{R}^2$ as a linear isometry
 equivalence. -/
+@[nolint defsWithUnderscore]
 noncomputable def rot2D (θ : ℝ) : EuclideanSpace ℝ (Fin 2) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin 2) where
   toFun x := !₂[Real.cos θ * x 0 - Real.sin θ * x 1,
                 Real.sin θ * x 0 + Real.cos θ * x 1]
@@ -429,6 +431,7 @@ variable {V : Type*}
 
 /-- A map $\rho : V_G \to \mathbb{R}^2$ is a placement (realization) of $G$ if adjacent
 vertices are mapped to distinct points. -/
+@[nolint defsWithUnderscore]
 def IsPlacement (G : SimpleGraph V) (ρ : V → EuclideanSpace ℝ (Fin 2)) : Prop :=
   ∀ ⦃u v : V⦄, G.Adj u v → ρ u ≠ ρ v
 
@@ -440,6 +443,7 @@ theorem isPlacement_of_injective (G : SimpleGraph V) {ρ : V → EuclideanSpace 
   fun _ _ hadj h ↦ G.ne_of_adj hadj (hinj h)
 
 /-- A 3-cycle $(u, v, w, u)$ in $G$. -/
+@[nolint defsWithUnderscore]
 def IsThreeCycle (G : SimpleGraph V) (u v w : V) : Prop :=
   G.Adj u v ∧ G.Adj v w ∧ G.Adj w u
 
@@ -447,6 +451,7 @@ theorem isThreeCycle_def (G : SimpleGraph V) (u v w : V) :
     IsThreeCycle G u v w = (G.Adj u v ∧ G.Adj v w ∧ G.Adj w u) := by rfl
 
 /-- Three vertices form a non-degenerate triangle under $\rho$ if they are not collinear. -/
+@[nolint defsWithUnderscore]
 def IsNonDegenerateTriangle (ρ : V → EuclideanSpace ℝ (Fin 2)) (u v w : V) : Prop :=
   det2 (ρ v - ρ u) (ρ w - ρ u) ≠ 0
 
@@ -467,6 +472,7 @@ theorem IsNonDegenerateTriangle.swap {ρ : V → EuclideanSpace ℝ (Fin 2)} {u 
   exact neg_ne_zero.mpr h
 
 /-- A 4-cycle $(u, v, w, z, u)$ subgraph in $G$ (four distinct vertices with cyclic edges). -/
+@[nolint defsWithUnderscore]
 def IsFourCycle (G : SimpleGraph V) (u v w z : V) : Prop :=
   u ≠ w ∧ v ≠ z ∧ G.Adj u v ∧ G.Adj v w ∧ G.Adj w z ∧ G.Adj z u
 
@@ -483,6 +489,7 @@ theorem IsFourCycle.rev {G : SimpleGraph V} {u v w z : V} (h : IsFourCycle G u v
   ⟨h.1, h.2.1.symm, h.2.2.2.2.2.symm, h.2.2.2.2.1.symm, h.2.2.2.1.symm, h.2.2.1.symm⟩
 
 /-- An induced 4-cycle $(u, v, w, z, u)$ in $G$: a 4-cycle with neither diagonal present. -/
+@[nolint defsWithUnderscore]
 def IsInducedFourCycle (G : SimpleGraph V) (u v w z : V) : Prop :=
   IsFourCycle G u v w z ∧ ¬G.Adj u w ∧ ¬G.Adj v z
 
@@ -499,6 +506,7 @@ theorem IsInducedFourCycle.rev {G : SimpleGraph V} {u v w z : V}
 
 /-- A 4-cycle $(u, v, w, z, u)$ forms a non-degenerate parallelogram under $\rho$ if
 $\rho(v) - \rho(u) = \rho(w) - \rho(z)$ and its vertices are not collinear. -/
+@[nolint defsWithUnderscore]
 def IsNonDegenerateParallelogram (ρ : V → EuclideanSpace ℝ (Fin 2)) (u v w z : V) : Prop :=
   ρ v - ρ u = ρ w - ρ z ∧ det2 (ρ v - ρ u) (ρ z - ρ u) ≠ 0
 
@@ -526,6 +534,7 @@ theorem IsNonDegenerateParallelogram.rot {ρ : V → EuclideanSpace ℝ (Fin 2)}
 
 /-- A parallelogram placement of $G$ is an injective placement such that every induced 4-cycle
 forms a non-degenerate parallelogram. -/
+@[nolint defsWithUnderscore]
 def IsParallelogramPlacement (G : SimpleGraph V) (ρ : V → EuclideanSpace ℝ (Fin 2)) : Prop :=
   Function.Injective ρ ∧
     ∀ u v w z : V, IsInducedFourCycle G u v w z → IsNonDegenerateParallelogram ρ u v w z
@@ -559,8 +568,11 @@ structure ContinuousFlex (G : SimpleGraph V) (ρ : V → EuclideanSpace ℝ (Fin
   /-- Each $(G, \rho_t)$ is equivalent to $(G, \rho)$. -/
   equivalent : ∀ t ∈ Set.Ico 0 ε, EuclideanGeometry.AreFrameworkEquivalent G ρ (path t)
 
+attribute [nolint defsWithUnderscore] ContinuousFlex.ε ContinuousFlex.path
+
 /-- A continuous flex is non-trivial if $\rho_t$ is not congruent to $\rho$ for all
 $t \in (0, \varepsilon)$. -/
+@[nolint defsWithUnderscore]
 def ContinuousFlex.IsNontrivial {G : SimpleGraph V} {ρ : V → EuclideanSpace ℝ (Fin 2)}
     (f : ContinuousFlex G ρ) : Prop :=
   ∀ t ∈ Set.Ioo 0 f.ε, ¬EuclideanGeometry.AreFrameworkCongruent ρ (f.path t)
@@ -572,6 +584,7 @@ theorem ContinuousFlex.isNontrivial_def {G : SimpleGraph V} {ρ : V → Euclidea
 
 /-- A framework $(G, \rho)$ is (continuously) flexible if it admits a non-trivial continuous
 flex. -/
+@[nolint defsWithUnderscore]
 def IsFlexible (G : SimpleGraph V) (ρ : V → EuclideanSpace ℝ (Fin 2)) : Prop :=
   ∃ f : ContinuousFlex G ρ, f.IsNontrivial
 
@@ -579,6 +592,7 @@ theorem isFlexible_def (G : SimpleGraph V) (ρ : V → EuclideanSpace ℝ (Fin 2
     IsFlexible G ρ = (∃ f : ContinuousFlex G ρ, f.IsNontrivial) := by rfl
 
 /-- A framework $(G, \rho)$ is rigid if it is not continuously flexible. -/
+@[nolint defsWithUnderscore]
 def IsRigid (G : SimpleGraph V) (ρ : V → EuclideanSpace ℝ (Fin 2)) : Prop :=
   ¬IsFlexible G ρ
 
@@ -587,6 +601,7 @@ theorem isRigid_def (G : SimpleGraph V) (ρ : V → EuclideanSpace ℝ (Fin 2)) 
 
 /-- A framework $(G, \rho)$ is infinitesimally flexible if it is not infinitesimally rigid
 in the canonical sense of `EuclideanGeometry.IsInfinitesimallyRigid`. -/
+@[nolint defsWithUnderscore]
 def IsInfinitesimallyFlexible (G : SimpleGraph V) (ρ : V → EuclideanSpace ℝ (Fin 2)) : Prop :=
   ¬EuclideanGeometry.IsInfinitesimallyRigid G ρ
 
@@ -677,6 +692,7 @@ variable {V : Type*}
 
 /-- Two edges of $G$ are in relation $\triangle$ (`TriRel`) if they belong to a common 3-cycle
 subgraph of $G$. -/
+@[nolint defsWithUnderscore]
 def TriRel (G : SimpleGraph V) (e₁ e₂ : G.edgeSet) : Prop :=
   ∃ u v w : V, IsThreeCycle G u v w ∧
     (e₁.1 = s(u, v) ∨ e₁.1 = s(v, w) ∨ e₁.1 = s(w, u)) ∧
@@ -695,6 +711,7 @@ theorem TriRel.symm {G : SimpleGraph V} {e₁ e₂ : G.edgeSet} (h : TriRel G e�
 
 /-- Two edges of $G$ are in relation $\square$ (`ParRel`) if they are opposite edges of a
 4-cycle subgraph of $G$. -/
+@[nolint defsWithUnderscore]
 def ParRel (G : SimpleGraph V) (e₁ e₂ : G.edgeSet) : Prop :=
   ∃ u v w z : V, IsFourCycle G u v w z ∧ e₁.1 = s(u, v) ∧ e₂.1 = s(w, z)
 
@@ -708,6 +725,7 @@ theorem ParRel.symm {G : SimpleGraph V} {e₁ e₂ : G.edgeSet} (h : ParRel G e�
   exact ⟨w, z, u, v, h4.rot.rot, h2, h1⟩
 
 /-- The reflexive-transitive closure $\sim$ of $\triangle \cup \square$ on $E_G$. -/
+@[nolint defsWithUnderscore]
 def APRel (G : SimpleGraph V) : G.edgeSet → G.edgeSet → Prop :=
   Relation.ReflTransGen (fun e₁ e₂ ↦ TriRel G e₁ e₂ ∨ ParRel G e₁ e₂)
 
@@ -738,15 +756,18 @@ theorem APRel.of_par {G : SimpleGraph V} {e₁ e₂ : G.edgeSet} (h : ParRel G e
   Relation.ReflTransGen.single (Or.inr h)
 
 /-- The setoid on $E_G$ induced by `APRel G`. -/
+@[nolint defsWithUnderscore]
 def apSetoid (G : SimpleGraph V) : Setoid G.edgeSet where
   r := APRel G
   iseqv := ⟨APRel.refl G, APRel.symm, APRel.trans⟩
 
 /-- The type of angle-preserving classes of $G$ (equivalence classes of `APRel G` on $E_G$). -/
+@[nolint defsWithUnderscore]
 def APClass (G : SimpleGraph V) : Type _ :=
   Quotient (apSetoid G)
 
 /-- The angle-preserving class containing edge $e \in E_G$. -/
+@[nolint defsWithUnderscore]
 def apClassOf (G : SimpleGraph V) (e : G.edgeSet) : APClass G :=
   Quotient.mk (apSetoid G) e
 
@@ -771,6 +792,7 @@ theorem APRel.le_of_equiv {G : SimpleGraph V} {R : G.edgeSet → G.edgeSet → P
     · exact hR.trans ih (hPar _ _ hp)
 
 /-- Convenience helper: angle-preserving class of an adjacent pair `(u, v)`. -/
+@[nolint defsWithUnderscore]
 def apClassOfAdj (G : SimpleGraph V) {u v : V} (h : G.Adj u v) : APClass G :=
   apClassOf G ⟨s(u, v), G.mem_edgeSet.mpr h⟩
 
@@ -799,6 +821,7 @@ variable {V : Type*}
 
 /-- The sum $\sum_{(a, b) \in r \cap W} (\rho(b) - \rho(a))$ over all directed edges of a walk
 $W$ in $G$ belonging to angle-preserving class $r$. -/
+@[nolint defsWithUnderscore]
 noncomputable def walkClassSum (G : SimpleGraph V) (ρ : V → EuclideanSpace ℝ (Fin 2))
     (r : APClass G) : ∀ {u v : V}, G.Walk u v → EuclideanSpace ℝ (Fin 2)
   | _, _, .nil => 0
@@ -853,6 +876,7 @@ theorem walkClassSum_cons_of_ne (G : SimpleGraph V) (ρ : V → EuclideanSpace �
       abel
 
 /-- The finite set of angle-preserving classes traversed by a walk $W$. -/
+@[nolint defsWithUnderscore]
 noncomputable def walkAPClasses (G : SimpleGraph V) :
     ∀ {u v : V}, G.Walk u v → Finset (APClass G)
   | _, _, .nil => ∅
@@ -909,6 +933,7 @@ theorem sum_walkClassSum_eq_sub (G : SimpleGraph V) (ρ : V → EuclideanSpace �
 
 /-- A framework satisfies the zero-sum condition (1) if for every angle-preserving class $r$
 and every closed walk $C$, $\sum_{(u,v) \in r \cap C} (\rho(v) - \rho(u)) = 0$. -/
+@[nolint defsWithUnderscore]
 def HasZeroAPWalkSum (G : SimpleGraph V) (ρ : V → EuclideanSpace ℝ (Fin 2)) : Prop :=
   ∀ (r : APClass G) (u : V) (C : G.Walk u u), walkClassSum G ρ r C = 0
 
@@ -931,6 +956,7 @@ theorem hasZeroAPWalkSum_iff_walk_indep (G : SimpleGraph V) (ρ : V → Euclidea
 
 /-- A framework $(G, \rho)$ is walk-independent if $\rho$ is a parallelogram placement of $G$
 and the walk sum over every angle-preserving class vanishes on closed walks. -/
+@[nolint defsWithUnderscore]
 def IsWalkIndependent (G : SimpleGraph V) (ρ : V → EuclideanSpace ℝ (Fin 2)) : Prop :=
   IsParallelogramPlacement G ρ ∧ HasZeroAPWalkSum G ρ
 

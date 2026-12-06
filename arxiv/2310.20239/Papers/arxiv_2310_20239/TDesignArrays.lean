@@ -39,27 +39,24 @@ Combinatorial Design* (`GMACC-10-10.tex`).
 
 ## Source correspondence
 
-- Section V setup and Section V.A Node-placement array, Eqs. (24)--(26)
-  (`\label{sec-packing-design}`, `GMACC-10-10.tex`, lines 1445--1477): `TDesignRow`,
-  `card_tDesignRow`, `blockSubset`, `tDesignNodePlacement`, `tDesignNodePlacement_card_col`.
-- Section V.B User-retrieve array, Eqs. (27)--(28) (`\label{eq-retrieve-subpackets}`,
-  lines 1478--1497): `tDesignUserRetrieve`, `tDesignUserRetrieve_eq_inducedRetrieveArray`,
-  `card_disjoint_rows`.
-- Section V.C User-delivery array and C1/C3 verification, Eqs. (29)--(31b)
-  (`\label{subsection-design-delivery-array}`, lines
-  1498--1566): `tDesignCandidatePDA`, `tDesignCandidatePDA_c1`, `tDesignCandidatePDA_c3`,
+- Section V setup and Section V.A Node-placement array, Eqs. (24)--(26) (`GMACC-10-10.tex`,
+  lines 1445--1477): `TDesignRow`, `card_tDesignRow`, `blockSubset`, `tDesignNodePlacement`,
+  `tDesignNodePlacement_card_col`.
+- Section V.B User-retrieve array, Eqs. (27)--(28) (lines 1478--1497): `tDesignUserRetrieve`,
+  `tDesignUserRetrieve_eq_inducedRetrieveArray`, `card_disjoint_rows`.
+- Section V.C User-delivery array and C1/C3 verification, Eqs. (29)--(31b) (lines 1498--1566):
+  `tDesignCandidatePDA`, `tDesignCandidatePDA_c1`, `tDesignCandidatePDA_c3`,
   `not_mem_usedLabels_tDesignCandidatePDA_of_subset`, `TDesignValidMsg`, `card_tDesignValidMsg`,
   `card_usedLabels_tDesignCandidatePDA_le`, `tDesign_isPDA_compressPDA`.
-- Section V.D Proposition 1 and multicast redundancy count, Eqs. (32)--(33)
-  (`\label{sub-perform}`, lines 1569--1600; `proposition_one` uses only the lower intersection
-  bound `t + 1 ≤ #(S.1 ∩ B.1)`): `proposition_one`, `card_inter_range_powersetCard`,
-  `not_subset_block_of_inter_bounds_general`, `not_subset_block_of_inter_bounds`, `tDesignLoad`,
-  `tDesignLoad_zero_eq_zero`, `tDesignLoad_zero_of_isTDesign`.
+- Section V.D Proposition 1 and multicast redundancy count, Eqs. (32)--(33) (lines 1569--1600;
+  `proposition_one` uses only the lower intersection bound `t + 1 ≤ #(S.1 ∩ B.1)`):
+  `proposition_one`, `card_inter_range_powersetCard`, `not_subset_block_of_inter_bounds_general`,
+  `not_subset_block_of_inter_bounds`, `tDesignLoad`, `tDesignLoad_zero_eq_zero`,
+  `tDesignLoad_zero_of_isTDesign`.
 
 ## Formalization Notes
 
-- In Theorem 1 (`\label{th-PDA-SS}`, Eq. (13) `\label{eq-load}`, lines 872--883), evaluating
-  `tDesignLoad` at `g = 0` (`μ = 0`) when `K * L.choose t = Γ.choose t` yields
+- In Theorem 1, Eq. (13) (lines 872--883), evaluating `tDesignLoad` at `g = 0` (`μ = 0`) when
   `tDesignLoad Γ L t K 0 = 0` (`tDesignLoad_zero_eq_zero`, `tDesignLoad_zero_of_isTDesign`); the
   resulting zero-memory unachievability disproof and repaired convex-hull theorem are established in
   `TDesignScheme.lean`.
@@ -84,6 +81,7 @@ theorem card_subtype_finset_card {Y : Type*} [Fintype Y] (k : ℕ) :
 
 /-- Row index type `(D, T)` of the `t`-design placement, retrieval, and delivery arrays, consisting
 of a `g`-element subset `D` of cache-nodes `X` and a `t`-element subset `T` of `Fin L`. -/
+@[nolint defsWithUnderscore]
 abbrev TDesignRow (X : Type*) (g L t : ℕ) : Type _ :=
   {D : Finset X // #D = g} × {T : Finset (Fin L) // #T = t}
 
@@ -94,6 +92,7 @@ theorem card_tDesignRow (X : Type*) [Fintype X] (g L t : ℕ) :
 
 /-- Canonical map sending a `t`-subset `T` of `Fin L` to a `t`-subset of a block `b : B_set` in a
 `t-(Γ, L, lam)`-design without requiring a linear order on the ground set `X`. -/
+@[nolint defsWithUnderscore]
 noncomputable def blockSubset {X : Type*} [Fintype X] {t Γ L lam : ℕ}
     {B_set : Finset (Finset X)} (hB : B_set.IsTDesign t Γ L lam) (b : B_set)
     (T : {T : Finset (Fin L) // #T = t}) : Finset X :=
@@ -168,6 +167,7 @@ theorem exists_blockSubset_eq {X : Type*} [Fintype X] {t Γ L lam : ℕ}
 
 /-- Node-placement array `C` for a `t`-design multiaccess system: cache-node `x` caches row `(D, T)`
 if and only if `x ∈ D`. -/
+@[nolint defsWithUnderscore]
 def tDesignNodePlacement (X : Type*) [DecidableEq X] (g L t : ℕ) :
     NodePlacementArray (TDesignRow X g L t) X :=
   Matrix.of fun j x ↦ decide (x ∈ j.1.1)
@@ -220,6 +220,7 @@ theorem tDesignNodePlacement_card_col {X : Type*} [Fintype X] [DecidableEq X]
 
 /-- User-retrieve array `U` for a `t`-design multiaccess system: user `B` retrieves row `(D, T)` if
 and only if `(B.1 ∩ D).Nonempty`. -/
+@[nolint defsWithUnderscore]
 def tDesignUserRetrieve {X : Type*} [DecidableEq X] (g L t : ℕ) (B_set : Finset (Finset X)) :
     UserRetrieveArray (TDesignRow X g L t) B_set :=
   Matrix.of fun j B ↦ decide ((B.1 ∩ j.1.1).Nonempty)
@@ -286,6 +287,7 @@ theorem card_disjoint_rows {X : Type*} [Fintype X] [DecidableEq X]
 
 /-- Candidate user-delivery array `Q` for a `t-(Γ, L, 1)`-design: assigns `.msg (D ∪ B(T))` when
 `Disjoint D B` and `.star` otherwise. -/
+@[nolint defsWithUnderscore]
 noncomputable def tDesignCandidatePDA {X : Type*} [Fintype X] [DecidableEq X]
     {t Γ L : ℕ} (g : ℕ) {B_set : Finset (Finset X)} (hB : B_set.IsTDesign t Γ L 1) :
     Matrix (TDesignRow X g L t) B_set (PDAEntry {S : Finset X // #S = t + g}) :=
@@ -422,6 +424,7 @@ theorem not_mem_usedLabels_tDesignCandidatePDA_of_subset {X : Type*} [Fintype X]
   exact Finset.disjoint_left.mp hd hxD hxB
 
 /-- Subtype of `(t + g)`-subsets of `X` not contained in any block of `B_set`. -/
+@[nolint defsWithUnderscore]
 abbrev TDesignValidMsg {X : Type*} (B_set : Finset (Finset X)) (t g : ℕ) : Type _ :=
   {S : Finset X // #S = t + g ∧ ∀ B' ∈ B_set, ¬ S ⊆ B'}
 
@@ -680,6 +683,7 @@ theorem not_subset_block_of_inter_bounds {X : Type*} [Fintype X] [DecidableEq X]
 
 /-- Normalized transmission load formula for a `t-(Γ, L, 1)`-design multiaccess coded caching
 scheme with `K` users and node-replication parameter `g`. -/
+@[nolint defsWithUnderscore]
 noncomputable def tDesignLoad (Γ L t K g : ℕ) : ℝ :=
   ((Γ.choose (t + g) : ℝ) - (K : ℝ) * (L.choose (t + g) : ℝ) -
     ∑ i ∈ Finset.Ico 1 g, (L.choose (t + i) : ℝ) * ((Γ - L).choose (g - i) : ℝ)) /

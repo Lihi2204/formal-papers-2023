@@ -184,6 +184,7 @@ private lemma hasDerivWithinAt_primitive_of_continuousOn {g : ℝ → ℝ} {T : 
 $\mathcal{B}_{\mathrm{tight}}(t) = (\mathcal{I}_{\mathrm{Re}(\lambda_{n-1})} \circ \cdots \circ
 \mathcal{I}_{\mathrm{Re}(\lambda_0)})(\|r\|)(t)$
 (`eq:single-linear-ode-inverse-operator-inequality`). -/
+@[nolint defsWithUnderscore]
 noncomputable def tightConstBound {n : ℕ} (roots : Fin n → ℂ) (r : ℝ → ℂ) (t : ℝ) : ℝ :=
   (List.ofFn (fun j ↦ (roots j).re)).foldl (fun acc mu ↦ realIntOp mu acc) (fun s ↦ ‖r s‖) t
 
@@ -205,6 +206,7 @@ theorem tightConstBound_apply {n : ℕ} (roots : Fin n → ℂ) (r : ℝ → ℂ
 /-- Real-valued tight constant-coefficient ODE residual bound
 $\mathcal{B}_{\mathrm{tight}}(t) = (\mathcal{I}_{\mathrm{Re}(\lambda_{n-1})} \circ \cdots \circ
 \mathcal{I}_{\mathrm{Re}(\lambda_0)})(|r|)(t)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def realTightConstBound {n : ℕ} (roots : Fin n → ℂ) (r : ℝ → ℝ) (t : ℝ) : ℝ :=
   (List.ofFn (fun j ↦ (roots j).re)).foldl (fun acc mu ↦ realIntOp mu acc) (fun s ↦ |r s|) t
 
@@ -288,8 +290,8 @@ theorem norm_errFun_le_tightConstBound {n : ℕ} (roots : Fin n → ℂ) {P : �
     (hu : ∀ t ∈ Icc 0 T, ContDiffAt ℝ n u t) (hv : ∀ t ∈ Icc 0 T, ContDiffAt ℝ n v t)
     (hic : ∀ k < n, iteratedDeriv k u 0 = iteratedDeriv k v 0)
     (hr_cont : ContinuousOn r (Icc 0 T))
-    (hv_eq : ∀ t ∈ Icc 0 T, ODE.polyDiffOp P v t = f t)
-    (hu_eq : ∀ t ∈ Icc 0 T, ODE.polyDiffOp P u t = f t + r t) :
+    (hv_eq : ∀ t ∈ Icc 0 T, PaperLib.ODE.polyDiffOp P v t = f t)
+    (hu_eq : ∀ t ∈ Icc 0 T, PaperLib.ODE.polyDiffOp P u t = f t + r t) :
     ∀ t ∈ Icc 0 T, ‖errFun u v t‖ ≤ tightConstBound roots r t := by
   have hP_deg : P.natDegree = n := by
     rw [hP, natDegree_prod_of_monic _ _ fun j _ ↦ monic_X_sub_C (roots j)]
@@ -300,7 +302,7 @@ theorem norm_errFun_le_tightConstBound {n : ℕ} (roots : Fin n → ℂ) {P : �
   have herr0 : ∀ k < n, iteratedDeriv k (errFun u v) 0 = 0 :=
     iteratedDeriv_err_eq_zero (hu 0 (left_mem_Icc.mpr hT)) (hv 0 (left_mem_Icc.mpr hT)) hic
   have herr_ode : ∀ t ∈ Icc 0 T,
-      ODE.polyDiffOp (∏ j : Fin n, (X - C (roots j))) (errFun u v) t = r t := by
+      PaperLib.ODE.polyDiffOp (∏ j : Fin n, (X - C (roots j))) (errFun u v) t = r t := by
     intro t ht
     rw [← hP]
     exact polyDiffOp_err_eq P (hP_deg ▸ hu t ht) (hP_deg ▸ hv t ht) (hv_eq t ht) (hu_eq t ht)
@@ -319,8 +321,8 @@ theorem exists_tightConstBound_of_monic_complex (P : ℂ[X]) (hP : P.Monic)
     (hv : ∀ t ∈ Icc 0 T, ContDiffAt ℝ P.natDegree v t)
     (hic : ∀ k < P.natDegree, iteratedDeriv k u 0 = iteratedDeriv k v 0)
     (hr_cont : ContinuousOn r (Icc 0 T))
-    (hv_eq : ∀ t ∈ Icc 0 T, ODE.polyDiffOp P v t = f t)
-    (hu_eq : ∀ t ∈ Icc 0 T, ODE.polyDiffOp P u t = f t + r t) :
+    (hv_eq : ∀ t ∈ Icc 0 T, PaperLib.ODE.polyDiffOp P v t = f t)
+    (hu_eq : ∀ t ∈ Icc 0 T, PaperLib.ODE.polyDiffOp P u t = f t + r t) :
     ∃ roots : Fin P.natDegree → ℂ,
       P = ∏ j : Fin P.natDegree, (X - C (roots j)) ∧
       ∀ t ∈ Icc 0 T, ‖errFun u v t‖ ≤ tightConstBound roots r t := by
@@ -339,8 +341,8 @@ theorem abs_errFun_le_realTightConstBound {n : ℕ} (roots : Fin n → ℂ) {P :
     (hu : ∀ t ∈ Icc 0 T, ContDiffAt ℝ n u t) (hv : ∀ t ∈ Icc 0 T, ContDiffAt ℝ n v t)
     (hic : ∀ k < n, iteratedDeriv k u 0 = iteratedDeriv k v 0)
     (hr_cont : ContinuousOn r (Icc 0 T))
-    (hv_eq : ∀ t ∈ Icc 0 T, ODE.realPolyDiffOp P v t = f t)
-    (hu_eq : ∀ t ∈ Icc 0 T, ODE.realPolyDiffOp P u t = f t + r t) :
+    (hv_eq : ∀ t ∈ Icc 0 T, PaperLib.ODE.realPolyDiffOp P v t = f t)
+    (hu_eq : ∀ t ∈ Icc 0 T, PaperLib.ODE.realPolyDiffOp P u t = f t + r t) :
     ∀ t ∈ Icc 0 T, |errFun u v t| ≤ realTightConstBound roots r t := by
   have hP_deg : P.natDegree = n := by
     rw [← natDegree_map_eq_of_injective (algebraMap ℝ ℂ).injective P, hP,
@@ -351,7 +353,7 @@ theorem abs_errFun_le_realTightConstBound {n : ℕ} (roots : Fin n → ℂ) {P :
     exact (hu t ht).sub (hv t ht)
   have herr0 : ∀ k < n, iteratedDeriv k (errFun u v) 0 = 0 :=
     iteratedDeriv_err_eq_zero (hu 0 (left_mem_Icc.mpr hT)) (hv 0 (left_mem_Icc.mpr hT)) hic
-  have herr_ode : ∀ t ∈ Icc 0 T, ODE.realPolyDiffOp P (errFun u v) t = r t := fun t ht ↦
+  have herr_ode : ∀ t ∈ Icc 0 T, PaperLib.ODE.realPolyDiffOp P (errFun u v) t = r t := fun t ht ↦
     realPolyDiffOp_err_eq P (hP_deg ▸ hu t ht) (hP_deg ▸ hv t ht) (hv_eq t ht) (hu_eq t ht)
   have hrc_cont : ContinuousOn (fun s ↦ (r s : ℂ)) (Icc 0 T) :=
     Complex.continuous_ofReal.comp_continuousOn hr_cont
@@ -377,8 +379,8 @@ theorem exists_realTightConstBound_of_monic_real (P : ℝ[X]) (hP : P.Monic)
     (hv : ∀ t ∈ Icc 0 T, ContDiffAt ℝ P.natDegree v t)
     (hic : ∀ k < P.natDegree, iteratedDeriv k u 0 = iteratedDeriv k v 0)
     (hr_cont : ContinuousOn r (Icc 0 T))
-    (hv_eq : ∀ t ∈ Icc 0 T, ODE.realPolyDiffOp P v t = f t)
-    (hu_eq : ∀ t ∈ Icc 0 T, ODE.realPolyDiffOp P u t = f t + r t) :
+    (hv_eq : ∀ t ∈ Icc 0 T, PaperLib.ODE.realPolyDiffOp P v t = f t)
+    (hu_eq : ∀ t ∈ Icc 0 T, PaperLib.ODE.realPolyDiffOp P u t = f t + r t) :
     ∃ roots : Fin P.natDegree → ℂ,
       P.map (algebraMap ℝ ℂ) = ∏ j : Fin P.natDegree, (X - C (roots j)) ∧
       ∀ t ∈ Icc 0 T, |errFun u v t| ≤ realTightConstBound roots r t := by
@@ -390,6 +392,7 @@ theorem exists_realTightConstBound_of_monic_real (P : ℝ[X]) (hP : P.Monic)
 
 /-- Number $Z$ of characteristic roots $\lambda_j$ with $\mathrm{Re}(\lambda_j) = 0$
 (`eq:linear-ode-const-loose-bound`). -/
+@[nolint defsWithUnderscore]
 noncomputable def zeroRealPartCount {n : ℕ} (roots : Fin n → ℂ) : ℕ :=
   (Finset.univ.filter fun j : Fin n ↦ (roots j).re = 0).card
 
@@ -413,6 +416,7 @@ theorem zeroRealPartCount_le {n : ℕ} (roots : Fin n → ℂ) : zeroRealPartCou
 $C_{\lambda_{1:n}} = \frac{1}{Z!}
 \prod_{\mathrm{Re}(\lambda_j) \ne 0} \frac{1}{-\mathrm{Re}(\lambda_j)}$
 (`eq:linear-ode-const-loose-bound`, repaired for complex roots). -/
+@[nolint defsWithUnderscore]
 noncomputable def looseConstCoeff {n : ℕ} (roots : Fin n → ℂ) : ℝ :=
   ((zeroRealPartCount roots).factorial : ℝ)⁻¹ *
     ∏ j ∈ Finset.univ.filter (fun j : Fin n ↦ (roots j).re ≠ 0), (-(roots j).re)⁻¹
@@ -435,6 +439,7 @@ theorem looseConstCoeff_apply {n : ℕ} (roots : Fin n → ℂ) :
 /-- Loose semi-stable constant-coefficient ODE error bound
 $\mathcal{B}_{\mathrm{loose}}(t) = C_{\lambda_{1:n}} R_{\max} t^Z$
 (`eq:linear-ode-const-loose-bound`). -/
+@[nolint defsWithUnderscore]
 noncomputable def looseConstBound {n : ℕ} (roots : Fin n → ℂ) (Rmax t : ℝ) : ℝ :=
   looseConstCoeff roots * Rmax * t ^ zeroRealPartCount roots
 
@@ -710,8 +715,8 @@ theorem norm_errFun_le_looseConstBound {n : ℕ} {roots : Fin n → ℂ}
     (hu : ∀ t ∈ Icc 0 T, ContDiffAt ℝ n u t) (hv : ∀ t ∈ Icc 0 T, ContDiffAt ℝ n v t)
     (hic : ∀ k < n, iteratedDeriv k u 0 = iteratedDeriv k v 0)
     (hr_cont : ContinuousOn r (Icc 0 T)) (hr_le : ∀ tau ∈ Icc 0 T, ‖r tau‖ ≤ Rmax)
-    (hv_eq : ∀ t ∈ Icc 0 T, ODE.polyDiffOp P v t = f t)
-    (hu_eq : ∀ t ∈ Icc 0 T, ODE.polyDiffOp P u t = f t + r t) :
+    (hv_eq : ∀ t ∈ Icc 0 T, PaperLib.ODE.polyDiffOp P v t = f t)
+    (hu_eq : ∀ t ∈ Icc 0 T, PaperLib.ODE.polyDiffOp P u t = f t + r t) :
     ∀ t ∈ Icc 0 T, ‖errFun u v t‖ ≤ looseConstBound roots Rmax t := fun t ht ↦
   (norm_errFun_le_tightConstBound roots hP hT hu hv hic hr_cont hv_eq hu_eq t ht).trans
     (tightConstBound_le_looseConstBound hsemi hR hT hr_cont hr_le t ht)
@@ -740,8 +745,8 @@ theorem abs_errFun_le_looseConstBound {n : ℕ} {roots : Fin n → ℂ}
     (hu : ∀ t ∈ Icc 0 T, ContDiffAt ℝ n u t) (hv : ∀ t ∈ Icc 0 T, ContDiffAt ℝ n v t)
     (hic : ∀ k < n, iteratedDeriv k u 0 = iteratedDeriv k v 0)
     (hr_cont : ContinuousOn r (Icc 0 T)) (hr_le : ∀ tau ∈ Icc 0 T, |r tau| ≤ Rmax)
-    (hv_eq : ∀ t ∈ Icc 0 T, ODE.realPolyDiffOp P v t = f t)
-    (hu_eq : ∀ t ∈ Icc 0 T, ODE.realPolyDiffOp P u t = f t + r t) :
+    (hv_eq : ∀ t ∈ Icc 0 T, PaperLib.ODE.realPolyDiffOp P v t = f t)
+    (hu_eq : ∀ t ∈ Icc 0 T, PaperLib.ODE.realPolyDiffOp P u t = f t + r t) :
     ∀ t ∈ Icc 0 T, |errFun u v t| ≤ looseConstBound roots Rmax t := fun t ht ↦
   (abs_errFun_le_realTightConstBound roots hP hT hu hv hic hr_cont hv_eq hu_eq t ht).trans
     (realTightConstBound_le_looseConstBound hsemi hR hT hr_cont hr_le t ht)
@@ -755,8 +760,8 @@ theorem exists_looseConstBound_of_monic_complex (P : ℂ[X]) (hP : P.Monic)
     (hv : ∀ t ∈ Icc 0 T, ContDiffAt ℝ P.natDegree v t)
     (hic : ∀ k < P.natDegree, iteratedDeriv k u 0 = iteratedDeriv k v 0)
     (hr_cont : ContinuousOn r (Icc 0 T)) (hr_le : ∀ tau ∈ Icc 0 T, ‖r tau‖ ≤ Rmax)
-    (hv_eq : ∀ t ∈ Icc 0 T, ODE.polyDiffOp P v t = f t)
-    (hu_eq : ∀ t ∈ Icc 0 T, ODE.polyDiffOp P u t = f t + r t) :
+    (hv_eq : ∀ t ∈ Icc 0 T, PaperLib.ODE.polyDiffOp P v t = f t)
+    (hu_eq : ∀ t ∈ Icc 0 T, PaperLib.ODE.polyDiffOp P u t = f t + r t) :
     ∃ roots : Fin P.natDegree → ℂ,
       P = ∏ j : Fin P.natDegree, (X - C (roots j)) ∧
       ∀ t ∈ Icc 0 T, ‖errFun u v t‖ ≤ looseConstBound roots Rmax t := by
@@ -778,8 +783,8 @@ theorem exists_looseConstBound_of_monic_real (P : ℝ[X]) (hP : P.Monic)
     (hv : ∀ t ∈ Icc 0 T, ContDiffAt ℝ P.natDegree v t)
     (hic : ∀ k < P.natDegree, iteratedDeriv k u 0 = iteratedDeriv k v 0)
     (hr_cont : ContinuousOn r (Icc 0 T)) (hr_le : ∀ tau ∈ Icc 0 T, |r tau| ≤ Rmax)
-    (hv_eq : ∀ t ∈ Icc 0 T, ODE.realPolyDiffOp P v t = f t)
-    (hu_eq : ∀ t ∈ Icc 0 T, ODE.realPolyDiffOp P u t = f t + r t) :
+    (hv_eq : ∀ t ∈ Icc 0 T, PaperLib.ODE.realPolyDiffOp P v t = f t)
+    (hu_eq : ∀ t ∈ Icc 0 T, PaperLib.ODE.realPolyDiffOp P u t = f t + r t) :
     ∃ roots : Fin P.natDegree → ℂ,
       P.map (algebraMap ℝ ℂ) = ∏ j : Fin P.natDegree, (X - C (roots j)) ∧
       ∀ t ∈ Icc 0 T, |errFun u v t| ≤ looseConstBound roots Rmax t := by
@@ -801,8 +806,8 @@ theorem norm_errFun_le_looseConstBound_sSup {n : ℕ} {roots : Fin n → ℂ}
     (hu : ∀ t ∈ Icc 0 T, ContDiffAt ℝ n u t) (hv : ∀ t ∈ Icc 0 T, ContDiffAt ℝ n v t)
     (hic : ∀ k < n, iteratedDeriv k u 0 = iteratedDeriv k v 0)
     (hr_cont : ContinuousOn r (Icc 0 T))
-    (hv_eq : ∀ t ∈ Icc 0 T, ODE.polyDiffOp P v t = f t)
-    (hu_eq : ∀ t ∈ Icc 0 T, ODE.polyDiffOp P u t = f t + r t) :
+    (hv_eq : ∀ t ∈ Icc 0 T, PaperLib.ODE.polyDiffOp P v t = f t)
+    (hu_eq : ∀ t ∈ Icc 0 T, PaperLib.ODE.polyDiffOp P u t = f t + r t) :
     ∀ t ∈ Icc 0 T,
       ‖errFun u v t‖ ≤ looseConstBound roots (sSup ((fun tau ↦ ‖r tau‖) '' Icc 0 T)) t := by
   have hbdd : BddAbove ((fun tau ↦ ‖r tau‖) '' Icc 0 T) :=
@@ -822,8 +827,8 @@ theorem abs_errFun_le_looseConstBound_sSup {n : ℕ} {roots : Fin n → ℂ}
     (hu : ∀ t ∈ Icc 0 T, ContDiffAt ℝ n u t) (hv : ∀ t ∈ Icc 0 T, ContDiffAt ℝ n v t)
     (hic : ∀ k < n, iteratedDeriv k u 0 = iteratedDeriv k v 0)
     (hr_cont : ContinuousOn r (Icc 0 T))
-    (hv_eq : ∀ t ∈ Icc 0 T, ODE.realPolyDiffOp P v t = f t)
-    (hu_eq : ∀ t ∈ Icc 0 T, ODE.realPolyDiffOp P u t = f t + r t) :
+    (hv_eq : ∀ t ∈ Icc 0 T, PaperLib.ODE.realPolyDiffOp P v t = f t)
+    (hu_eq : ∀ t ∈ Icc 0 T, PaperLib.ODE.realPolyDiffOp P u t = f t + r t) :
     ∀ t ∈ Icc 0 T,
       |errFun u v t| ≤ looseConstBound roots (sSup ((fun tau ↦ |r tau|) '' Icc 0 T)) t := by
   have hbdd : BddAbove ((fun tau ↦ |r tau|) '' Icc 0 T) :=
@@ -838,6 +843,7 @@ theorem abs_errFun_le_looseConstBound_sSup {n : ℕ} {roots : Fin n → ℂ}
 
 /-- Cumulative trapezoidal quadrature $\mathrm{CumTrap}(\{y_k\}_{k=0}^K, \{t_k\}_{k=0}^K)$ at
 grid index $k \in \{0, \dots, K\}$ (`alg:single-linear-ode-constant-coeff-tight`). -/
+@[nolint defsWithUnderscore]
 noncomputable def cumTrap {K : ℕ} (t y : Fin (K + 1) → ℝ) (k : Fin (K + 1)) : ℝ :=
   ∑ i : Fin K, if (i : ℕ) < (k : ℕ) then
     ((y i.castSucc + y i.succ) / 2) * (t i.succ - t i.castSucc)
@@ -949,6 +955,7 @@ theorem cumTrap_uniform_eq_compositeTrapezoidal (K : ℕ) (a b : ℝ) (f : ℝ �
 /-- Modified nodal value taking the maximum of $y_k$ and its valid adjacent grid values
 $y_{k-1}$ ($k > 0$) and $y_{k+1}$ ($k < K$) for the conservative trapezoidal rule
 (Section 5.1.1). -/
+@[nolint defsWithUnderscore]
 def adjMax {K : ℕ} (y : Fin (K + 1) → ℝ) (k : Fin (K + 1)) : ℝ :=
   let leftVal : ℝ := if h : 0 < (k : ℕ) then y ⟨(k : ℕ) - 1, by omega⟩ else y k
   let rightVal : ℝ := if h : (k : ℕ) < K then y ⟨(k : ℕ) + 1, by omega⟩ else y k
@@ -1000,6 +1007,7 @@ theorem cumTrap_le_cumTrap_adjMax {K : ℕ} {t : Fin (K + 1) → ℝ} (ht : Mono
 
 /-- Discrete trapezoidal approximation to $\mathcal{I}_\mu y(t_k)$ on grid nodes
 $\{t_j\}_{j=0}^K$ (`alg:single-linear-ode-constant-coeff-tight`). -/
+@[nolint defsWithUnderscore]
 noncomputable def trapRealIntOp {K : ℕ} (mu : ℝ) (t y : Fin (K + 1) → ℝ)
     (k : Fin (K + 1)) : ℝ :=
   Real.exp (mu * t k) * cumTrap t (fun j ↦ Real.exp (-mu * t j) * y j) k
@@ -1027,6 +1035,7 @@ theorem trapRealIntOp_mono {K : ℕ} (mu : ℝ) {t y₁ y₂ : Fin (K + 1) → �
 
 /-- Discrete Algorithm 2 tight constant-coefficient bound on grid nodes $\{t_k\}_{k=0}^K$
 (`alg:single-linear-ode-constant-coeff-tight`). -/
+@[nolint defsWithUnderscore]
 noncomputable def tightConstBoundTrap {n K : ℕ} (roots : Fin n → ℂ)
     (t r : Fin (K + 1) → ℝ) (k : Fin (K + 1)) : ℝ :=
   (List.ofFn (fun j ↦ (roots j).re)).foldl (fun acc mu ↦ trapRealIntOp mu t acc)
@@ -1048,17 +1057,56 @@ theorem tightConstBoundTrap_apply {n K : ℕ} (roots : Fin n → ℂ) (t r : Fin
         (fun j ↦ |r j|) k := by
   rfl
 
+private lemma adjMax_mono {K : ℕ} {y₁ y₂ : Fin (K + 1) → ℝ}
+    (hle : ∀ j : Fin (K + 1), y₁ j ≤ y₂ j) (k : Fin (K + 1)) :
+    adjMax y₁ k ≤ adjMax y₂ k := by
+  rw [adjMax_apply, adjMax_apply]
+  dsimp only
+  refine max_le_max (hle k) (max_le_max ?_ ?_)
+  · split_ifs <;> exact hle _
+  · split_ifs <;> exact hle _
+
+/-- Conservative modified-trapezoidal discrete operator applying `adjMax` to the weighted
+`CumTrap` integrand $y_j = e^{-\mu t_j} \mathcal{B}(t_j)$ (`ms.tex:304, 317-318`). -/
+@[nolint defsWithUnderscore]
+noncomputable def trapAdjMaxRealIntOp {K : ℕ} (mu : ℝ) (t y : Fin (K + 1) → ℝ)
+    (k : Fin (K + 1)) : ℝ :=
+  Real.exp (mu * t k) * cumTrap t (adjMax (fun j ↦ Real.exp (-mu * t j) * y j)) k
+
+/-- Function-level defining formula for `trapAdjMaxRealIntOp`. -/
+theorem trapAdjMaxRealIntOp_def {K : ℕ} (mu : ℝ) (t y : Fin (K + 1) → ℝ) :
+    trapAdjMaxRealIntOp mu t y = fun (k : Fin (K + 1)) ↦
+      Real.exp (mu * t k) * cumTrap t (adjMax (fun j ↦ Real.exp (-mu * t j) * y j)) k := by
+  rfl
+
+/-- Pointwise evaluation of `trapAdjMaxRealIntOp`. -/
+@[simp, grind =]
+theorem trapAdjMaxRealIntOp_apply {K : ℕ} (mu : ℝ) (t y : Fin (K + 1) → ℝ) (k : Fin (K + 1)) :
+    trapAdjMaxRealIntOp mu t y k =
+      Real.exp (mu * t k) * cumTrap t (adjMax (fun j ↦ Real.exp (-mu * t j) * y j)) k := by
+  rfl
+
+/-- Monotonicity of `trapAdjMaxRealIntOp` in nodal values on monotone grids. -/
+theorem trapAdjMaxRealIntOp_mono {K : ℕ} (mu : ℝ) {t y₁ y₂ : Fin (K + 1) → ℝ}
+    (ht : Monotone t) (hle : ∀ j : Fin (K + 1), y₁ j ≤ y₂ j) (k : Fin (K + 1)) :
+    trapAdjMaxRealIntOp mu t y₁ k ≤ trapAdjMaxRealIntOp mu t y₂ k := by
+  rw [trapAdjMaxRealIntOp_apply, trapAdjMaxRealIntOp_apply]
+  refine mul_le_mul_of_nonneg_left ?_ (Real.exp_pos _).le
+  refine cumTrap_mono ht (fun j ↦ adjMax_mono (fun m ↦ ?_) j) k
+  exact mul_le_mul_of_nonneg_left (hle m) (Real.exp_pos _).le
+
 /-- Conservative adjacent-maximum discrete Algorithm 2 tight bound on grid nodes $\{t_k\}_{k=0}^K$
-(`ms.tex:315-319`). -/
+(`ms.tex:304, 315-319`), applying `adjMax` to the weighted `CumTrap` integrand at each stage. -/
+@[nolint defsWithUnderscore]
 noncomputable def tightConstBoundTrapAdjMax {n K : ℕ} (roots : Fin n → ℂ)
     (t r : Fin (K + 1) → ℝ) (k : Fin (K + 1)) : ℝ :=
-  (List.ofFn (fun j ↦ (roots j).re)).foldl (fun acc mu ↦ trapRealIntOp mu t (adjMax acc))
+  (List.ofFn (fun j ↦ (roots j).re)).foldl (fun acc mu ↦ trapAdjMaxRealIntOp mu t acc)
     (fun j ↦ |r j|) k
 
 /-- Function-level defining formula for `tightConstBoundTrapAdjMax`. -/
 theorem tightConstBoundTrapAdjMax_def {n K : ℕ} (roots : Fin n → ℂ) (t r : Fin (K + 1) → ℝ) :
     tightConstBoundTrapAdjMax roots t r = fun (k : Fin (K + 1)) ↦
-      (List.ofFn (fun j ↦ (roots j).re)).foldl (fun acc mu ↦ trapRealIntOp mu t (adjMax acc))
+      (List.ofFn (fun j ↦ (roots j).re)).foldl (fun acc mu ↦ trapAdjMaxRealIntOp mu t acc)
         (fun j ↦ |r j|) k := by
   rfl
 
@@ -1067,7 +1115,7 @@ theorem tightConstBoundTrapAdjMax_def {n K : ℕ} (roots : Fin n → ℂ) (t r :
 theorem tightConstBoundTrapAdjMax_apply {n K : ℕ} (roots : Fin n → ℂ) (t r : Fin (K + 1) → ℝ)
     (k : Fin (K + 1)) :
     tightConstBoundTrapAdjMax roots t r k =
-      (List.ofFn (fun j ↦ (roots j).re)).foldl (fun acc mu ↦ trapRealIntOp mu t (adjMax acc))
+      (List.ofFn (fun j ↦ (roots j).re)).foldl (fun acc mu ↦ trapAdjMaxRealIntOp mu t acc)
         (fun j ↦ |r j|) k := by
   rfl
 
@@ -1076,15 +1124,19 @@ private lemma foldl_trapRealIntOp_le_adjMax :
       Monotone t → (∀ j : Fin (K + 1), y₁ j ≤ y₂ j) →
       ∀ k : Fin (K + 1),
         l.foldl (fun acc mu ↦ trapRealIntOp mu t acc) y₁ k ≤
-          l.foldl (fun acc mu ↦ trapRealIntOp mu t (adjMax acc)) y₂ k
+          l.foldl (fun acc mu ↦ trapAdjMaxRealIntOp mu t acc) y₂ k
   | [], _, _, _, _, _, hle, k => hle k
-  | mu :: tl, _, _, _, _, ht, hle, k => by
+  | mu :: tl, _, t, y₁, y₂, ht, hle, k => by
     refine foldl_trapRealIntOp_le_adjMax tl ht (fun j ↦ ?_) k
-    exact (trapRealIntOp_mono mu ht hle j).trans
-      (trapRealIntOp_mono mu ht (fun i ↦ le_adjMax _ i) j)
+    have h1 : trapRealIntOp mu t y₁ j ≤ trapRealIntOp mu t y₂ j :=
+      trapRealIntOp_mono mu ht hle j
+    have h2 : trapRealIntOp mu t y₂ j ≤ trapAdjMaxRealIntOp mu t y₂ j := by
+      rw [trapRealIntOp_apply, trapAdjMaxRealIntOp_apply]
+      exact mul_le_mul_of_nonneg_left (cumTrap_le_cumTrap_adjMax ht _ j) (Real.exp_pos _).le
+    exact h1.trans h2
 
 /-- Across all $n$ iterated trapezoidal stages of Algorithm 2, the conservative adjacent-maximum
-modification dominates the standard cumulative trapezoidal iterate (`ms.tex:315-319`). -/
+modification dominates the standard cumulative trapezoidal iterate (`ms.tex:304, 315-319`). -/
 theorem tightConstBoundTrap_le_tightConstBoundTrapAdjMax {n K : ℕ} (roots : Fin n → ℂ)
     {t : Fin (K + 1) → ℝ} (ht : Monotone t) (r : Fin (K + 1) → ℝ) (k : Fin (K + 1)) :
     tightConstBoundTrap roots t r k ≤ tightConstBoundTrapAdjMax roots t r k := by
@@ -1141,6 +1193,7 @@ $\mathcal{I}_{a_0} \psi(t) := \exp(-\int_0^t a_0(s)\, ds)
 \int_0^t \exp(\int_0^\tau a_0(s)\, ds) \psi(\tau)\, d\tau$
 defined via `ODE.forwardIntegratingFactor` to invert $\phi' + a_0 \phi = \psi$ with $\phi(0) = 0$
 (Section 5.1.2). -/
+@[nolint defsWithUnderscore]
 noncomputable def varFirstOrderIntOp (a₀ psi : ℝ → ℝ) (t : ℝ) : ℝ :=
   ODE.forwardIntegratingFactor 0 (fun s ↦ -a₀ s) psi 0 t
 

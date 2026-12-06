@@ -10,6 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
+public import Mathlib.Data.ZMod.Basic
 public import Mathlib.GroupTheory.Perm.Fin
 public import Papers.arxiv_2309_11078.Examples
 
@@ -18,27 +19,28 @@ public import Papers.arxiv_2309_11078.Examples
 
 Compiling Lean 4 counterexamples on genuine semigroup and assembly carriers for the unamended
 statements documented in `README.md#formalization-notes` for *Assemblies as Semigroups*
-(`arXiv:2309.11078`, Ulderico Dardano, Bruno Dinis, Giuseppina Terzo):
+(`arXiv:2309.11078v1`, Ulderico Dardano, Bruno Dinis, Giuseppina Terzo):
 
 1. **Section 1 strong-assembly order remark** (`leftZeroBool_isStrongAssembly_not_totalOrder`):
    `LeftZeroSemigroup Bool` is a strong assembly whose idempotents are not totally ordered under
    `x ≤ y ↔ x * y = y`.
-2. **Lemma `\label{lemma1}` (`(A₁) ↔ (A₁')`)** (`a1PrimeNotA1_hasA1Prime`,
-   `a1PrimeNotA1_not_hasA1`): `A1PrimeNotA1Semigroup` (`ℤ ⊕ ℕ`) satisfies `(A₁')` while failing
-   `(A₁)`.
-3. **Lemma `\label{A3}` (`(A₂) ↔ (A₂')`) & Proposition `\label{preAssembly}`(1)**
+2. **Lemma 2.3 (`(A₁) ↔ (A₁')`)** (`infSemigroupBool_hasA1_not_hasA1Prime`,
+   `a1PrimeNotA1_hasA1Prime`, `a1PrimeNotA1_not_hasA1`): neither implication holds in general
+   (`InfSemigroup Bool` satisfies `(A₁)` while failing `(A₁')`, and `A1PrimeNotA1Semigroup`
+   (`ℤ ⊕ ℕ`) satisfies `(A₁')` while failing `(A₁)`).
+3. **Lemma 2.5 (`(A₂) ↔ (A₂')`) & Proposition 2.6(1)**
    (`infSemigroupBool_hasA2_not_hasA2Prime`): `InfSemigroup Bool` is an assembly (and union of
    disjoint groups) that fails `(A₂')`.
-4. **Formulas `(F)` `\label{formulas}` (`(xy)⁻¹ = y⁻¹x⁻¹`)** (`leftZeroBool_s_mul_ne`): in
+4. **Formulas `(F)` (`(xy)⁻¹ = y⁻¹x⁻¹`)** (`leftZeroBool_s_mul_ne`): in
    `LeftZeroSemigroup Bool`, `s (x * y) ≠ s y * s x`.
-5. **Theorem `\label{assemb}` (band of groups $\implies$ assembly)**
+5. **Theorem 2.12 (band of groups $\implies$ assembly)**
    (`nonOrthodoxRees2x2_isBandOfGroups`, `nonOrthodoxRees2x2_not_isAssembly`): the `8`-element
    non-orthodox Rees matrix semigroup `NonOrthodoxRees2x2` over `ℤ/2` is a band of groups that is
    not an assembly.
 6. **Section 3 Example 3.2(7) ($\mathcal{A}(H) \subseteq \mathcal{A}(G)$)**
    (`permFin3_subgroup_not_normalCoset`): for a non-normal subgroup `H ≤ Equiv.Perm (Fin 3)`,
    `(H : Set _)` lies in `NormalCosetSemigroup H` but is not a normal coset of `G`.
-7. **Section 3 Proposition 3.6 (center subassembly)**
+7. **Section 3 Proposition 3.5 (center subassembly)**
    (`leftZeroBool_center_empty_not_isSubassembly`): `center (LeftZeroSemigroup Bool)` is empty and
    hence not a subassembly.
 8. **Section 4 Proposition 4.5 (componentwise injectivity and surjectivity)**
@@ -51,7 +53,7 @@ statements documented in `README.md#formalization-notes` for *Assemblies as Semi
    `Multiplicative (ZMod 2)` despite `E(A)` having top element `1`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2309_11078
 
@@ -68,7 +70,7 @@ theorem leftZeroBool_isStrongAssembly_not_totalOrder :
       (⟨true⟩ : LeftZeroSemigroup Bool) * ⟨false⟩ ≠ ⟨false⟩ := by
   refine ⟨fun x y ↦ Or.inl (by simp [leftZeroSemigroup_e]), ?_, ?_⟩ <;> decide
 
-/-- Carrier for Erratum 2 (Lemma `\label{lemma1}`): `ℤ ⊕ ℕ` equipped with
+/-- Carrier for Erratum 2 (Lemma 2.3): `ℤ ⊕ ℕ` equipped with
 `inl k₁ * inl k₂ = inl (k₁ + k₂)`, `inl k * inr n = inr n = inr n * inl k`, and
 `inr m * inr n = inr (m + n + 1)`. -/
 inductive A1PrimeNotA1Semigroup : Type
@@ -147,7 +149,21 @@ theorem not_hasAssemblyA1 : ¬ HasAssemblyA1 A1PrimeNotA1Semigroup := by
 
 end A1PrimeNotA1Semigroup
 
-/-- Erratum 3 (Lemma `\label{A3}` and Proposition `\label{preAssembly}`(1)): `InfSemigroup Bool`
+/-- Erratum 2b (Lemma 2.3, `(A₁) ⇏ (A₁')`): `InfSemigroup Bool` is an assembly
+(hence satisfies `HasAssemblyA1`), yet fails `HasAssemblyA1Prime` at `⟨false⟩` because both
+`⟨false⟩` and `⟨true⟩` are idempotent two-sided local identities of `⟨false⟩`. -/
+theorem infSemigroupBool_hasA1_not_hasA1Prime :
+    IsAssembly (InfSemigroup Bool) ∧ ¬ HasAssemblyA1Prime (InfSemigroup Bool) := by
+  refine ⟨inferInstance, fun h1p ↦ ?_⟩
+  obtain ⟨e, _, huniq⟩ := h1p (⟨false⟩ : InfSemigroup Bool)
+  have hf : (⟨false⟩ : InfSemigroup Bool) = e :=
+    huniq ⟨false⟩ ⟨⟨rfl, rfl⟩, rfl⟩
+  have ht : (⟨true⟩ : InfSemigroup Bool) = e :=
+    huniq ⟨true⟩ ⟨⟨rfl, rfl⟩, rfl⟩
+  have hft : (⟨false⟩ : InfSemigroup Bool) = ⟨true⟩ := hf.trans ht.symm
+  exact Bool.noConfusion (congrArg InfSemigroup.val hft)
+
+/-- Erratum 3 (Lemma 2.5 and Proposition 2.6(1)): `InfSemigroup Bool`
 is an assembly (and a union of disjoint groups), hence satisfies `HasAssemblyA1` and
 `HasAssemblyA2`, yet fails `HasAssemblyA2Prime` at `⟨false⟩`. -/
 theorem infSemigroupBool_hasA2_not_hasA2Prime :
@@ -173,7 +189,7 @@ theorem infSemigroupBool_hasA2_not_hasA2Prime :
     (huniq ⟨true⟩ htrue).trans (huniq ⟨false⟩ hfalse).symm
   exact Bool.noConfusion (congrArg InfSemigroup.val heq)
 
-/-- Erratum 4 (Formulas `(F)` `\label{formulas}`): in the assembly `LeftZeroSemigroup Bool`,
+/-- Erratum 4 (Formulas `(F)`): in the assembly `LeftZeroSemigroup Bool`,
 the antiautomorphism law `s (x * y) = s y * s x` fails on `x = ⟨false⟩, y = ⟨true⟩`. -/
 theorem leftZeroBool_s_mul_ne :
     Assembly.s ((⟨false⟩ : LeftZeroSemigroup Bool) * ⟨true⟩) ≠
@@ -185,7 +201,7 @@ theorem leftZeroBool_s_mul_ne :
   rw [hs, hs, hs]
   decide
 
-/-- Carrier for Erratum 5 (Theorem `\label{assemb}` converse): the `8`-element Rees matrix
+/-- Carrier for Erratum 5 (Theorem 2.12 converse): the `8`-element Rees matrix
 semigroup `Fin 2 × Multiplicative (ZMod 2) × Fin 2` over `ℤ/2` with sandwich matrix
 `P = !![1, 1; 1, -1]` (so `P 1 1 = Multiplicative.ofAdd 1` and `1` elsewhere). -/
 @[ext]
@@ -324,7 +340,7 @@ theorem permFin3_subgroup_not_normalCoset :
   · rw [h1] at hk; revert hk; decide
   · rw [h2] at hk; revert hk; decide
 
-/-- Erratum 7 (Section 3, Proposition 3.6): `center (LeftZeroSemigroup Bool)` is empty and hence
+/-- Erratum 7 (Section 3, Proposition 3.5): `center (LeftZeroSemigroup Bool)` is empty and hence
 not a subassembly. -/
 theorem leftZeroBool_center_empty_not_isSubassembly :
     center (LeftZeroSemigroup Bool) = ∅ ∧

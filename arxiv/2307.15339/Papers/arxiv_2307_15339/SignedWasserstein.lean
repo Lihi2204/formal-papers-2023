@@ -19,8 +19,8 @@ public import Papers.arxiv_2307_15339.Scdt
 /-!
 # One-Dimensional Signed Wasserstein Metric and Hilbert Isometry
 
-This module formalizes Definition 2.4 (`\label{distance}`, eq. `\label{SCDT_Metric}`) and
-Lemma 2.5 (`\label{isometry}`) from Section 2.5 of `arXiv:2307.15339v1` under standard Lean
+This module formalizes Definition 2.4 (eq. (2.19)) and
+Lemma 2.5 from Section 2.5 of `arXiv:2307.15339v1` under standard Lean
 axioms:
 
 1. **Signed Wasserstein metric**: `unsignedWassersteinSq`, `signedWassersteinDistSq`, and
@@ -46,12 +46,12 @@ axioms:
 
 ## Source correspondence
 
-- `arXiv:2307.15339v1`, Section 2.5 (`main.tex:547–579`): Definition `\label{distance}`
-  (eq. `\label{SCDT_Metric}`) and Lemma `\label{isometry}`.
+- `arXiv:2307.15339v1`, Section 2.5 (`main.tex:547–579`): Definition 2.4
+  (eq. (2.19)) and Lemma 2.5.
 
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set
 open scoped ENNReal NNReal Topology
@@ -63,6 +63,7 @@ section SignedWassersteinAndHilbert
 /-- Unsigned Wasserstein-2 discrepancy `D_{W^2}^2(p, q) = W_2^2(μ_p, μ_q) + (∫ p - ∫ q)^2`
 between two nonnegative densities `p, q : ℝ → ℝ` (with `Measure.dirac 0` convention at zero
 mass). -/
+@[nolint defsWithUnderscore]
 noncomputable def unsignedWassersteinSq (p q : ℝ → ℝ) : ℝ :=
   (TauCeti.wassersteinEDist 2 (normDensityMeasure p) (normDensityMeasure q)).toReal ^ 2 +
     ((∫ u : ℝ, p u) - ∫ u : ℝ, q u) ^ 2
@@ -71,10 +72,11 @@ noncomputable def unsignedWassersteinSq (p q : ℝ → ℝ) : ℝ :=
 theorem unsignedWassersteinSq_def (p q : ℝ → ℝ) :
     unsignedWassersteinSq p q =
       (TauCeti.wassersteinEDist 2 (normDensityMeasure p) (normDensityMeasure q)).toReal ^ 2 +
-        ((∫ u : ℝ, p u) - ∫ u : ℝ, q u) ^ 2 := rfl
+        ((∫ u : ℝ, p u) - ∫ u : ℝ, q u) ^ 2 := by rfl
 
 /-- Squared Signed Wasserstein distance `D_S^2(s₁, s₂) = D_{W^2}^2(s₁⁺, s₂⁺) + D_{W^2}^2(s₁⁻, s₂⁻)`
-(Definition `distance`, eq. `\label{SCDT_Metric}`). -/
+(Definition 2.4, eq. (2.19)). -/
+@[nolint defsWithUnderscore]
 noncomputable def signedWassersteinDistSq (s₁ s₂ : ℝ → ℝ) : ℝ :=
   unsignedWassersteinSq (posPart s₁) (posPart s₂) +
     unsignedWassersteinSq (negPart s₁) (negPart s₂)
@@ -83,16 +85,17 @@ noncomputable def signedWassersteinDistSq (s₁ s₂ : ℝ → ℝ) : ℝ :=
 theorem signedWassersteinDistSq_def (s₁ s₂ : ℝ → ℝ) :
     signedWassersteinDistSq s₁ s₂ =
       unsignedWassersteinSq (posPart s₁) (posPart s₂) +
-        unsignedWassersteinSq (negPart s₁) (negPart s₂) := rfl
+        unsignedWassersteinSq (negPart s₁) (negPart s₂) := by rfl
 
 /-- Signed Wasserstein distance `D_S(s₁, s₂)` between two 1D signed signals
-(eq. `\label{SCDT_Metric}`). -/
+(eq. (2.19)). -/
+@[nolint defsWithUnderscore]
 noncomputable def signedWassersteinDist (s₁ s₂ : ℝ → ℝ) : ℝ :=
   Real.sqrt (signedWassersteinDistSq s₁ s₂)
 
 /-- Definitional unfolding of `signedWassersteinDist`. -/
 theorem signedWassersteinDist_def (s₁ s₂ : ℝ → ℝ) :
-    signedWassersteinDist s₁ s₂ = Real.sqrt (signedWassersteinDistSq s₁ s₂) := rfl
+    signedWassersteinDist s₁ s₂ = Real.sqrt (signedWassersteinDistSq s₁ s₂) := by rfl
 
 /-- Nonnegativity of `signedWassersteinDistSq s₁ s₂`. -/
 theorem signedWassersteinDistSq_nonneg (s₁ s₂ : ℝ → ℝ) : 0 ≤ signedWassersteinDistSq s₁ s₂ := by
@@ -109,12 +112,15 @@ theorem sq_signedWassersteinDist (s₁ s₂ : ℝ → ℝ) :
   Real.sq_sqrt (signedWassersteinDistSq_nonneg s₁ s₂)
 
 /-- Single-sign component Hilbert space `L²(μ_r) × ℝ` with Euclidean product `ℓ²` norm. -/
+@[nolint defsWithUnderscore]
 abbrev ScdtSliceHilbert (r : ℝ → ℝ) := WithLp 2 (Lp ℝ 2 (normDensityMeasure r) × ℝ)
 
 /-- Target Hilbert space `(L²(μ_r) × ℝ)²` for the 1D SCDT isometric embedding. -/
+@[nolint defsWithUnderscore]
 abbrev ScdtHilbert (r : ℝ → ℝ) := WithLp 2 (ScdtSliceHilbert r × ScdtSliceHilbert r)
 
 /-- Canonical `L²(μ_r)` embedding of `cdt1D p r` (defaulting to `0` when outside `MemLp 2`). -/
+@[nolint defsWithUnderscore]
 noncomputable def cdtToLp (p r : ℝ → ℝ) : Lp ℝ 2 (normDensityMeasure r) := by
   classical
   exact if h : MemLp (cdt1D p r) 2 (normDensityMeasure r) then h.toLp (cdt1D p r) else 0
@@ -167,6 +173,7 @@ private lemma norm_sq_cdtToLp_sub {p₁ p₂ r : ℝ → ℝ}
     Real.norm_eq_abs, sq_abs]
 
 /-- Embedding of a 1D signal `s : ℝ → ℝ` into the Hilbert space `ScdtHilbert r`. -/
+@[nolint defsWithUnderscore]
 noncomputable def toScdtHilbert (r s : ℝ → ℝ) : ScdtHilbert r :=
   WithLp.toLp 2
     (WithLp.toLp 2 (cdtToLp (posPart s) r, ∫ u : ℝ, posPart s u),
@@ -177,7 +184,7 @@ theorem toScdtHilbert_def (r s : ℝ → ℝ) :
     toScdtHilbert r s =
       WithLp.toLp 2
         (WithLp.toLp 2 (cdtToLp (posPart s) r, ∫ u : ℝ, posPart s u),
-         WithLp.toLp 2 (cdtToLp (negPart s) r, ∫ u : ℝ, negPart s u)) := rfl
+         WithLp.toLp 2 (cdtToLp (negPart s) r, ∫ u : ℝ, negPart s u)) := by rfl
 
 /-- Exact integral isometry for 1D SCDT (Lemma `isometry`, `main.tex:573–576`):
 `D_S^2(s₁, s₂) = ‖(s₁⁺)⋆ - (s₂⁺)⋆‖_{L²(μ_r)}^2 + (‖s₁⁺‖₁ - ‖s₂⁺‖₁)^2 +
@@ -201,7 +208,8 @@ theorem signedWassersteinDist_sq_eq_integral {r s₁ s₂ : ℝ → ℝ}
     wassersteinEDist_sq_eq_integral_cdt1D (negPart_nonneg s₁) (integrable_negPart hs₁)
       (integrable_mul_sq_negPart hs₁ hs₁_mom) (negPart_nonneg s₂) (integrable_negPart hs₂)
       (integrable_mul_sq_negPart hs₂ hs₂_mom) hr_nonneg hr_int hr_pos]
-  rfl
+  rw [scdtTransform_posCdt, scdtTransform_posNorm, scdtTransform_negCdt, scdtTransform_negNorm,
+    scdtTransform_posCdt, scdtTransform_posNorm, scdtTransform_negCdt, scdtTransform_negNorm]
 
 /-- Weighted Lebesgue integral form of Lemma `isometry` (`main.tex:573–578`) for a normalized
 reference density `r` with `∫ u, r u = 1`. -/
@@ -242,8 +250,9 @@ theorem signedWassersteinDist_eq_norm_sub {r s₁ s₂ : ℝ → ℝ}
         (integrable_mul_sq_posPart hs₂ hs₂_mom) hr_nonneg hr_int hr_pos,
       norm_sq_cdtToLp_sub (negPart_nonneg s₁) (integrable_negPart hs₁)
         (integrable_mul_sq_negPart hs₁ hs₁_mom) (negPart_nonneg s₂) (integrable_negPart hs₂)
-        (integrable_mul_sq_negPart hs₂ hs₂_mom) hr_nonneg hr_int hr_pos]
-    rfl
+        (integrable_mul_sq_negPart hs₂ hs₂_mom) hr_nonneg hr_int hr_pos,
+      scdtTransform_posCdt, scdtTransform_posNorm, scdtTransform_negCdt, scdtTransform_negNorm,
+      scdtTransform_posCdt, scdtTransform_posNorm, scdtTransform_negCdt, scdtTransform_negNorm]
   exact (sq_eq_sq₀ (signedWassersteinDist_nonneg s₁ s₂) (norm_nonneg _)).mp hsq
 
 /-- Self-distance vanishes: `signedWassersteinDist s s = 0`. -/
@@ -291,10 +300,12 @@ theorem signedWassersteinDist_eq_zero_iff {r s₁ s₂ : ℝ → ℝ}
   · intro hzero
     rw [signedWassersteinDist_eq_norm_sub hr_nonneg hr_int hr_pos hs₁ hs₁_mom hs₂ hs₂_mom,
       norm_eq_zero, sub_eq_zero] at hzero
-    have hpos_norm : (scdtTransform r s₁).posNorm = (scdtTransform r s₂).posNorm :=
-      congrArg (fun v : ScdtHilbert r ↦ (v.ofLp.1).ofLp.2) hzero
-    have hneg_norm : (scdtTransform r s₁).negNorm = (scdtTransform r s₂).negNorm :=
-      congrArg (fun v : ScdtHilbert r ↦ (v.ofLp.2).ofLp.2) hzero
+    have hpos_norm : (scdtTransform r s₁).posNorm = (scdtTransform r s₂).posNorm := by
+      rw [scdtTransform_posNorm, scdtTransform_posNorm]
+      exact congrArg (fun v : ScdtHilbert r ↦ (v.ofLp.1).ofLp.2) hzero
+    have hneg_norm : (scdtTransform r s₁).negNorm = (scdtTransform r s₂).negNorm := by
+      rw [scdtTransform_negNorm, scdtTransform_negNorm]
+      exact congrArg (fun v : ScdtHilbert r ↦ (v.ofLp.2).ofLp.2) hzero
     have hpos_lp : cdtToLp (posPart s₁) r = cdtToLp (posPart s₂) r :=
       congrArg (fun v : ScdtHilbert r ↦ (v.ofLp.1).ofLp.1) hzero
     have hneg_lp : cdtToLp (negPart s₁) r = cdtToLp (negPart s₂) r :=
@@ -320,12 +331,14 @@ theorem signedWassersteinDist_eq_zero_iff {r s₁ s₂ : ℝ → ℝ}
       have hae_lp : (hm1p.toLp (cdt1D (posPart s₁) r) : ℝ → ℝ) =ᵐ[normDensityMeasure r]
           hm2p.toLp (cdt1D (posPart s₂) r) :=
         EventuallyEq.of_eq (congrArg (fun f : Lp ℝ 2 (normDensityMeasure r) ↦ (f : ℝ → ℝ)) hpos_lp)
+      rw [scdtTransform_posCdt, scdtTransform_posCdt]
       exact hm1p.coeFn_toLp.symm.trans (hae_lp.trans hm2p.coeFn_toLp)
     have hneg_cdt :
         (scdtTransform r s₁).negCdt =ᵐ[normDensityMeasure r] (scdtTransform r s₂).negCdt := by
       have hae_lp : (hm1n.toLp (cdt1D (negPart s₁) r) : ℝ → ℝ) =ᵐ[normDensityMeasure r]
           hm2n.toLp (cdt1D (negPart s₂) r) :=
         EventuallyEq.of_eq (congrArg (fun f : Lp ℝ 2 (normDensityMeasure r) ↦ (f : ℝ → ℝ)) hneg_lp)
+      rw [scdtTransform_negCdt, scdtTransform_negCdt]
       exact hm1n.coeFn_toLp.symm.trans (hae_lp.trans hm2n.coeFn_toLp)
     exact scdtTransform_inj_ae_of_ae_eq hr_nonneg hr_int hr_pos hs₁ hs₂
       hpos_norm hneg_norm hpos_cdt hneg_cdt

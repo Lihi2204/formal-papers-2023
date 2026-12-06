@@ -7,12 +7,11 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sergii Favorov, "Generalized Fourier
-   quasicrystals and almost periodic sets", arXiv:2308.07585, https://arxiv.org/abs/2308.07585.
-   Public domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
-   provided without warranties (see
+   quasicrystals and almost periodic sets", arXiv:2308.07585v1,
+   https://arxiv.org/abs/2308.07585. Public domain dedication under CC0 1.0
+   (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
-   Lean 4; no endorsement by the original authors is implied. See
-   README.md.
+   Lean 4; no endorsement by the original authors is implied. See README.md.
 -/
 
 public import Papers.arxiv_2308_07585.Defs
@@ -29,9 +28,9 @@ import Mathlib.Topology.Algebra.InfiniteSum.Real
 # Spectral Symmetry, Slab Bounds, and Exponential Summability
 
 Formalization of Hermitian spectral symmetry and exponential spectral series summability used in
-Proposition 4 (`\label{P4}`, `main.tex:367-445`) and Theorem 2 (`\label{T2}`, `main.tex:451-523`)
+Proposition 4 (`main.tex:367-445`) and Theorem 2 (`main.tex:451-523`)
 from Section 3 of S. Yu. Favorov, *"Generalized Fourier quasicrystals and almost periodic sets"*
-(`arXiv:2308.07585`):
+(`arXiv:2308.07585v1`):
 
 1. **Hermitian symmetry (`IsPurePointTemperedFourier.conj_neg`, `b_zero_ofReal`)**:
    since the atomic counting measure `μ_A` is real-valued, its pure-point tempered Fourier
@@ -65,7 +64,7 @@ from Section 3 of S. Yu. Favorov, *"Generalized Fourier quasicrystals and almost
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2308.07585`, `\eqref{s1}`):
+* `main.tex` (`arXiv:2308.07585v1`, Equation (15), `main.tex:397`):
   Section 3 spectral slab bounds, Hermitian symmetry `b_{-γ} = conj b_γ`, and exponential series
   convergence.
 -/
@@ -539,7 +538,7 @@ lemma tsum_norm_b_mul_exp_Ici_le_of_ge {a : ℤ → ℝ} {Γ : Set ℝ} {b : ℝ
   exact mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 hle) (norm_nonneg _)
 
 /-- Partition equivalence splitting `Γ ∩ (0, ∞)` into `Γ ∩ (0, 1)` and `Γ ∩ [1, ∞)`. -/
-noncomputable def equivIoiSplit (Γ : Set ℝ) :
+private noncomputable def equivIoiSplit (Γ : Set ℝ) :
     {γ : ℝ // γ ∈ Γ ∩ Ioi 0} ≃
       {γ : ℝ // γ ∈ Γ ∩ Ioo 0 1} ⊕ {γ : ℝ // γ ∈ Γ ∩ Ici (1 : ℝ)} where
   toFun γ :=
@@ -556,7 +555,7 @@ noncomputable def equivIoiSplit (Γ : Set ℝ) :
       simp [hnot]
 
 /-- Partition equivalence splitting `Γ ∩ (-∞, 0)` into `Γ ∩ (-1, 0)` and `Γ ∩ (-∞, -1]`. -/
-noncomputable def equivIioSplit (Γ : Set ℝ) :
+private noncomputable def equivIioSplit (Γ : Set ℝ) :
     {γ : ℝ // γ ∈ Γ ∩ Iio 0} ≃
       {γ : ℝ // γ ∈ Γ ∩ Ioo (-1) 0} ⊕ {γ : ℝ // γ ∈ Γ ∩ Iic (-1 : ℝ)} where
   toFun γ :=
@@ -702,8 +701,8 @@ lemma norm_b_mul_cexp_eq {b : ℝ → ℂ} (γ : ℝ) (z : ℂ) :
     simp [Complex.mul_re]
   rw [norm_mul, Complex.norm_exp, hre]
 
-/-- **Proposition 4 (`\label{P4}`, upper half-plane summability):** for `0 < z.im`, the Fourier
-series `∑_{γ ∈ Γ ∩ (0, ∞)} b_γ e^{2π i γ z}` is summable. -/
+/-- **Proposition 4 (`main.tex:367-377`, upper half-plane summability):** for `0 < z.im`, the
+Fourier series `∑_{γ ∈ Γ ∩ (0, ∞)} b_γ e^{2π i γ z}` is summable. -/
 theorem prop4_summable_upper {a : ℤ → ℝ} {Γ : Set ℝ} {b : ℝ → ℂ}
     (hft : IsPurePointTemperedFourier a Γ b) {z : ℂ} (hz : 0 < z.im) :
     Summable (fun γ : {γ : ℝ // γ ∈ Γ ∩ Set.Ioi 0} ↦
@@ -711,8 +710,8 @@ theorem prop4_summable_upper {a : ℤ → ℝ} {Γ : Set ℝ} {b : ℝ → ℂ}
   refine Summable.of_norm ((summable_norm_b_mul_exp_Ioi hft hz).congr fun γ ↦ ?_)
   exact (norm_b_mul_cexp_eq γ.1 z).symm
 
-/-- **Proposition 4 (`\label{P4}`, lower half-plane summability):** for `z.im < 0`, the Fourier
-series `∑_{γ ∈ Γ ∩ (-∞, 0)} b_γ e^{2π i γ z}` is summable. -/
+/-- **Proposition 4 (`main.tex:367-377`, lower half-plane summability):** for `z.im < 0`, the
+Fourier series `∑_{γ ∈ Γ ∩ (-∞, 0)} b_γ e^{2π i γ z}` is summable. -/
 theorem prop4_summable_lower {a : ℤ → ℝ} {Γ : Set ℝ} {b : ℝ → ℂ}
     (hft : IsPurePointTemperedFourier a Γ b) {z : ℂ} (hz : z.im < 0) :
     Summable (fun γ : {γ : ℝ // γ ∈ Γ ∩ Set.Iio 0} ↦

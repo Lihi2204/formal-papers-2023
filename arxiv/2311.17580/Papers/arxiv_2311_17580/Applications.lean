@@ -62,7 +62,7 @@ This module derives the main group-theoretic applications of the scaling entropy
 
 Coverage of `main.tex` (`arXiv:2311.17580v1`):
 - Section 1 (`lines 183–200`, `266`):
-  - Theorem 3 (`\label{theorem_Houghton}`, lines 198–200) and existence of a finitely generated
+  - Theorem 3 (lines 198–200) and existence of a finitely generated
     amenable group with a scaling entropy growth gap:
     `Papers.arxiv_2311_17580.hasScalingEntropyGapGroup_houghtonGroup_two`,
     `Papers.arxiv_2311_17580.hasScalingEntropyGapGroup_houghtonGroup`,
@@ -100,7 +100,7 @@ theorem hasScalingEntropyGapGroup_houghtonGroup {n : ℕ} (hn : 2 ≤ n) :
     (finitaryToHoughtonHom_injective n)
     (hasFoelnerSets_houghtonGroup n) hasScalingEntropyGapGroup_finitary_raySet
 
-/-- **Theorem 3 (`\label{theorem_Houghton}`, lines 198–200)**: the Houghton group
+/-- **Theorem 3 (lines 198–200)**: the Houghton group
 $\mathcal{H}_2 = \mathrm{HoughtonGroup}\ 2$ has a scaling entropy growth gap. -/
 theorem hasScalingEntropyGapGroup_houghtonGroup_two :
     HasScalingEntropyGapGroup (HoughtonGroup 2) :=
@@ -143,10 +143,11 @@ theorem hasScalingEntropyGapGroup_finitaryAlternating {ι : Type*} [Countable ι
   have hidx : (Equiv.Perm.finitaryAlternating ι).index = 2 :=
     Equiv.Perm.index_finitaryAlternating ι
   have _ : (Equiv.Perm.finitaryAlternating ι).FiniteIndex := ⟨by omega⟩
-  obtain ⟨F, hF⟩ := hasScalingEntropyGapGroup_finitary (ι := ι)
-  have hfoel : TauCeti.HasFoelnerSets (Equiv.Perm.finitary ι) := hF.1.hasFoelnerSets
+  obtain ⟨F, hF⟩ := hasScalingEntropyGapGroup_iff.mp (hasScalingEntropyGapGroup_finitary (ι := ι))
+  have hfoel : TauCeti.HasFoelnerSets (Equiv.Perm.finitary ι) :=
+    ((hasScalingEntropyGap_def _ F).mp hF).1.hasFoelnerSets
   exact hasScalingEntropyGapGroup_of_finiteIndex hfoel
-    (Equiv.Perm.finitaryAlternating ι) ⟨F, hF⟩
+    (Equiv.Perm.finitaryAlternating ι) (hasScalingEntropyGapGroup_iff.mpr ⟨F, hF⟩)
 
 /-- **Corollary 12 (`lines 433–435`)**: the infinite alternating group
 $A_\infty = \mathrm{Equiv.Perm.finitaryAlternating}\ \mathbb{Z}$ of all even finitary
@@ -191,7 +192,9 @@ private lemma unbounded_scalingEntropy_of_hasScalingEntropyGapGroup {G : Type} [
   intro hC
   have hdom : scalingDominates (fun n _ ↦ ψ n) (fun _ _ ↦ C) :=
     (scalingClassOf_le_scalingClassOf_iff).mp (hle_bernoulli.trans hC)
-  obtain ⟨_, _, M, hM0, hev⟩ := hdom 1 zero_lt_one
+  rw [scalingDominates_iff] at hdom
+  obtain ⟨_, _, M, hM0, hev⟩ := by
+    simpa only [seqDominates_iff] using hdom 1 zero_lt_one
   obtain ⟨n, hn1, hn2⟩ :=
     ((hψ_tendsto.eventually (eventually_gt_atTop (M * C))).and hev).exists
   linarith

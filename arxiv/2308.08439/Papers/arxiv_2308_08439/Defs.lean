@@ -44,16 +44,15 @@ studied in `arXiv:2308.08439v1`.
 
 ## Source correspondence
 
-* Section 1 (`\label{sec:int}`, lines 103–149 of `DiracTwoDelays.tex`):
+* Section 1 (Eq. (1.1), lines 103–149 of `DiracTwoDelays.tex`):
   `diracMatrixB`, `diracPotentialMatrix`, `paritySign`, `potEntry1`, `potEntry2`,
   `IsDiracPotential`, `IsDiracDelaySol`, `IsDiracBVPSol`, `IsDiracBVPEigenvalue`.
-* Section 2 (`\label{a015}`, lines 153–285 of `DiracTwoDelays.tex`):
+* Section 2 (Eq. (2.1), lines 153–285 of `DiracTwoDelays.tex`):
   `diracMatrixR`, `diracMatrixS`, `initialVec`, `diracFreeSol`, `volterraDelayOp`, `twoDelayOp`,
   `IsDiracIntegralSol`, `fundamentalSol`, `charFun`, `alpha1`, `alpha2`, `alpha12PQ`, `alpha12QP`,
   `kernelK1`, `kernelG1`, `kernelK2`, `kernelG2`, `kernelK12`, `kernelK21`, `kernelG12`,
   `kernelG21`, `kernelK`, `kernelG`, `charIntegral1`, `charIntegral2`, `charIntegral`.
-* Section 3 (`\label{sec3}`, lines 328–411, 677–729, 815–822 of
-  `DiracTwoDelays.tex`):
+* Section 3 (lines 328–411, 677–729, 815–822 of `DiracTwoDelays.tex`):
   `theta1`, `theta2`, `theta3`, `theta4`, `delayRegionR`, `delayRegionR1`, `delayRegionR2`,
   `delayRegionS`, `delayRegionS1`, `delayRegionS2`, `recoveryA1`, `recoveryA2`, `recoveryB1`,
   `recoveryB2`, `hankelDelayOp`, `familyP2`, `familyQ2`, `familyPotP`, `familyPotQ`.
@@ -63,12 +62,12 @@ studied in `arXiv:2308.08439v1`.
 * Formalization notes on minor display-formula typos in `arXiv:2308.08439v1`:
   - In the unnumbered display for $G_2(x)$ (Section 2, line 264), $\alpha_{q_1 q_1}^1(x) +
     \alpha_{q_2 q_q}^2(x)$ is a typographical misprint for $\alpha_{q_1 q_1}^2(x) +
-    \alpha_{q_2 q_2}^2(x)$ (written in its intended form in `\eqref{789}`, line 637);
+    \alpha_{q_2 q_2}^2(x)$ (written in its intended form in Eq. (3.10), line 637);
     `kernelG2` uses `alpha2` on both diagonal terms.
   - In the unnumbered display for $B_2(x)$ on $(a_2, \pi - a_2)$ (Section 3, line 404),
     $\alpha_{p_2 p_1}^1(x)$ is a typographical misprint for $\alpha_{p_2 p_2}^1(x)$ (matching line
-    392 and `\eqref{789}`, line 637); `recoveryB2` uses `alpha1 p₂ p₂`.
-  - In `\eqref{23}` and `\eqref{24}` (Section 3, lines 359–360 and 381–382), $K^0 \mp K^1$ and
+    392 and Eq. (3.10), line 637); `recoveryB2` uses `alpha1 p₂ p₂`.
+  - In Eqs. (3.3) and (3.4) (Section 3, lines 359–360 and 381–382), $K^0 \mp K^1$ and
     $G^0 \mp G^1$ already carry a factor of $2$ on $A_k$ and $B_k$, so dividing by $2$ yields
     $+ A_k(x - a_1 / 2)$ and $+ B_k(x - a_2 / 2)$ without the extra $\frac{1}{2}$ factor
     (`potEntry1_add_half_eq_recovery`, `potEntry2_add_half_eq_recovery`,

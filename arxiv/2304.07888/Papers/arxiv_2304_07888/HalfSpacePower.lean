@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wenxiong Chen, Lingwei Ma, "Gibbons'
-   conjecture for entire solutions of master equations", arXiv:2304.07888,
+   conjecture for entire solutions of master equations", arXiv:2304.07888 (v1),
    https://arxiv.org/abs/2304.07888, DOI: https://doi.org/10.1142/s0219199724500305. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -26,21 +26,21 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 # Remark 1.5 Half-Space Counterexample `(x_n)_+^s`
 
 This module formalizes the Remark 1.5 unbounded counterexample `u(x, t) = (x_n)_+^s` from
-`arXiv:2304.07888`, demonstrating that the bounded-above hypothesis in Theorem 1.4
+`arXiv:2304.07888v1`, demonstrating that the bounded-above hypothesis in Theorem 1.4
 (`maximum_principle_unbounded_domain`) cannot be dropped on the upper half-space `ℝ^n_+`, proved
 under standard Lean axioms.
 
 ## Main declarations
 
-* `Papers.«arxiv-2304.07888».halfSpacePower`:
+* `Papers.arxiv_2304_07888.halfSpacePower`:
   upper half-space power profile `u(x) = (x_n)_+^s` on `ℝ^n`.
-* `Papers.«arxiv-2304.07888».memWeightedLs_rpow_max_zero`,
-  `Papers.«arxiv-2304.07888».memSlowlyIncreasing_halfSpacePower`,
-  `Papers.«arxiv-2304.07888».isLocalParabolicHolder_halfSpacePower`:
+* `Papers.arxiv_2304_07888.memWeightedLs_rpow_max_zero`,
+  `Papers.arxiv_2304_07888.memSlowlyIncreasing_halfSpacePower`,
+  `Papers.arxiv_2304_07888.isLocalParabolicHolder_halfSpacePower`:
   slow-growth and parabolic Hölder regularity for `halfSpacePower s`.
-* `Papers.«arxiv-2304.07888».masterOperator_halfSpacePower_eq_zero`:
+* `Papers.arxiv_2304_07888.masterOperator_halfSpacePower_eq_zero`:
   exact fractional heat vanishing `(∂_t - Δ)^s (x_n)_+^s = 0` in `ℝ^n_+ × ℝ` for `0 < s < 1`.
-* `Papers.«arxiv-2304.07888».remark_1_5_counterexample`:
+* `Papers.arxiv_2304_07888.remark_1_5_counterexample`:
   combined Remark 1.5 counterexample showing `(x_n)_+^s` satisfies parabolic regularity, slow
   growth, `(∂_t - Δ)^s u = 0` on `ℝ^n_+ × ℝ`, `u = 0` outside `ℝ^n_+`, and `u > 0` in `ℝ^n_+`,
   while violating `BddAbove`.

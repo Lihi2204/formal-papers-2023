@@ -1,9 +1,9 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Nicolas L. Guidotti, Juan Acebrón, José
+   Adapted (AI-generated Lean 4 formalization) from: Nicolas L. Guidotti, Juan A. Acebrón, José
    Monteiro, "A Stochastic Method for Solving Time-Fractional Differential Equations",
-   arXiv:2303.15458, https://arxiv.org/abs/2303.15458, DOI:
+   arXiv:2303.15458v6, https://arxiv.org/abs/2303.15458, DOI:
    https://doi.org/10.1016/j.camwa.2024.02.020. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,9 +22,9 @@ import Mathlib.MeasureTheory.Integral.Prod
 # Mittag-Leffler Waiting-Time Bridges, Convolution Engine, and Path-Space Measures
 
 Provides the waiting-time probability bridges, Volterra-convolution analysis engine, and genuine
-path-space probabilistic formulation supporting Section 3.1 (`\label{theorem1}`,
-`sections/method.tex:28-118`) of Guidotti, Acebrón, and Monteiro, *A Stochastic Method for Solving
-Time-Fractional Differential Equations* (`arXiv:2303.15458`):
+path-space probabilistic formulation supporting Section 3.1 (Theorem 1,
+`sections/method.tex:28-132`) of Guidotti, Acebrón, and Monteiro, *A Stochastic Method for Solving
+Time-Fractional Differential Equations* (`arXiv:2303.15458v6`):
 
 1. **Unconditional waiting-time density and survival bridges** (`sections/method.tex:48-55`):
    bridges `mlDensity` and `mlSurvival` to `ProbabilityTheory.mittagLefflerPDFReal` and
@@ -33,7 +33,7 @@ Time-Fractional Differential Equations* (`arXiv:2303.15458`):
    growth bounds, dominated convergence, renewal integral equations, and Laplace-domain identities
    for general matrix-weighted Mittag-Leffler Volterra convolution iterates `convIter` and series
    `convSeries`.
-3. **Genuine path-space probabilistic representation** (`\label{prob_rep}`,
+3. **Genuine path-space probabilistic representation** (Eq. (10),
    `sections/method.tex:30-39`): constructs the product sojourn-time probability measure
    `sojournMeasure` on $\mathbb{R}^{\eta + 1}$ from `ProbabilityTheory.mittagLefflerMeasure`,
    proves that the probability of the exact $\eta$-jump event $\{T_\eta \le t < T_{\eta + 1}\}$
@@ -957,7 +957,7 @@ end UnifiedEngine
 /-! ### Section 3: Genuine Path-Space Probabilistic Formulation -/
 
 /-- Product of independent Mittag-Leffler sojourn-time probability measures along a discrete
-trajectory $x = (x_0, x_1, \dots, x_\eta)$ (`\label{prob_rep}`, `sections/method.tex:30-38`). -/
+trajectory $x = (x_0, x_1, \dots, x_\eta)$ (Eq. (10), `sections/method.tex:30-38`). -/
 noncomputable def sojournMeasure (α : ℝ) (A : Matrix n n ℝ) {η : ℕ}
     (x : Fin (η + 1) → n) : Measure (Fin (η + 1) → ℝ) :=
   Measure.pi fun k ↦ mittagLefflerMeasure α (-A (x k) (x k))
@@ -1177,7 +1177,7 @@ lemma pathJumpProb_def (A : Matrix n n ℝ) {η : ℕ} (x : Fin (η + 1) → n) 
   rfl
 
 /-- Path functional weight $\bigl(\prod_{k=0}^{\eta-1} w_{x_k} g_{x_k, x_{k+1}}\bigr) u_{x_\eta}$
-for a diagonal weight vector $w$ (`\label{prob_rep}`, `sections/method.tex:36`). -/
+for a diagonal weight vector $w$ (Eq. (10), `sections/method.tex:36`). -/
 noncomputable def pathWeight (w : n → ℝ) (A : Matrix n n ℝ) {η : ℕ} (x : Fin (η + 1) → n)
     (u : n → ℝ) : ℝ :=
   (∏ k : Fin η, w (x k.castSucc) * signMatrix A (x k.castSucc) (x k.succ)) * u (x (Fin.last η))
@@ -1269,7 +1269,7 @@ lemma convIter_eq_sum_path {α : ℝ} (hα : α ∈ Ioc (0 : ℝ) 1) {A : Matrix
 
 /-- Genuine path-space expectation of the $\eta$-jump weighted functional over all trajectories
 starting at state $i$, under the product Mittag-Leffler sojourn probability measure
-`sojournMeasure` (`\label{prob_rep}`, `sections/method.tex:36`). -/
+`sojournMeasure` (Eq. (10), `sections/method.tex:36`). -/
 noncomputable def weightedPathExpectation (α : ℝ) (A : Matrix n n ℝ) (w u : n → ℝ) (η : ℕ)
     (t : ℝ) (i : n) : ℝ :=
   ∑ x : {x : Fin (η + 1) → n // x 0 = i},

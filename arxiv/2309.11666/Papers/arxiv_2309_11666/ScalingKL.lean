@@ -61,7 +61,7 @@ Sakakibara, and Takatsu (`arXiv:2309.11666`):
   $[0, a]$ (`inv_mul_bregmanRadiusOn_forall_eq_iff_klUnitGen`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Function Set
 open scoped BigOperators ENNReal Pointwise Topology

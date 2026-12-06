@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zachary Morrison, Benjamin P. Russo,
    Yingzhao Lian, Rushikesh Kamalapurkar, "Fault Detection via Occupation Kernel Principal
-   Component Analysis", arXiv:2303.11138 (v1), https://arxiv.org/abs/2303.11138, DOI:
+   Component Analysis", arXiv:2303.11138 (v2), https://arxiv.org/abs/2303.11138, DOI:
    https://doi.org/10.1109/LCSYS.2023.3287568. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -23,7 +23,7 @@ import Mathlib.Analysis.Normed.Operator.BanachSteinhaus
 
 This module formalizes Section 3 (Occupation Kernel PCA and OKPCA for Fault Detection) of
 Morrison, Russo, Lian, and Kamalapurkar, *Fault Detection via Occupation Kernel Principal
-Component Analysis* (`arXiv:2303.11138v1`), together with an intended-domain fault-detection
+Component Analysis* (`arXiv:2303.11138v2`), together with an intended-domain fault-detection
 witness in a Gaussian radial basis function reproducing kernel Hilbert space on $\mathbb{R}^2$.
 
 ## Main declarations
@@ -64,35 +64,35 @@ witness in a Gaussian radial basis function reproducing kernel Hilbert space on 
 
 From `main.tex`:
 
-* Section 3, Definition 4 (`\label{def:occ}`, `main.tex:118-120`): `trajOccupationFunctional`,
+* Section 3, Definition 4 (`main.tex:122-124`): `trajOccupationFunctional`,
   `trajOccupationKernel`, `trajOccupationKernel_spec`,
   `exists_uniform_bound_trajOccupationFunctional_of_isCompact`.
-* Section 3, Proposition 1 (`\label{prop:integral-rep}`, `main.tex:122-135`):
+* Section 3, Proposition 1 (`main.tex:126-139`):
   `trajOccupationKernel_apply`, `trajOccupationKernel_apply_eqOn`.
-* Section 3, Definition 5 (`main.tex:137-141`): `trajectoryCovOp`, `centeredTrajectoryCovOp`,
+* Section 3, Definition 5 (`main.tex:141-144`): `trajectoryCovOp`, `centeredTrajectoryCovOp`,
   `centeredTrajectoryCovOp_eq_trajectoryCovOp_of_sum_eq_zero`.
-* Section 3, Definition 6 (`main.tex:144-146`): `trajNonlinearPrincipalComponent`,
+* Section 3, Definition 6 (`main.tex:147-149`): `trajNonlinearPrincipalComponent`,
   `trajNonlinearPrincipalComponent_sum_smul`.
-* Section 3, Proposition 2 (`main.tex:148-163`): `occFeatureMap`, `occFeatureMap_isKernelFunction`,
+* Section 3, Proposition 2 (`main.tex:151-165`): `occFeatureMap`, `occFeatureMap_isKernelFunction`,
   `occGramMatrix`, `centeredOccGramMatrix`, `centeredOccGramMatrix_eq_sub_one_mul`,
   `posSemidef_centeredOccGramMatrix`, `centeredOccGram_matrixFormCoefficients`,
   `exists_centeredOccGram_eigenvector_decomp`,
   `centeredTrajectoryCovOp_eigenfunction_of_centeredOccGram`, `okpcaPrincipalVectors`.
-* Section 3.1, Definition 7 (`\eqref{eq:reconstructionError}`, `main.tex:166-175`):
+* Section 3.1, Definition 7 (Eq. (4), `main.tex:168-173`):
   `trajFeatureCenter`, `centeredTrajFeature`, `okpcaReconstructionError`.
-* Section 3.1, Remark 2 (`main.tex:177-194`): `norm_sq_centeredOccFeature_eq`,
+* Section 3.1, Remark 2 (`main.tex:175-192`): `norm_sq_centeredOccFeature_eq`,
   `inner_centeredOccFeature_principalVector_of_eigenvector`,
   `inner_trajOccupationKernel_eq_double_integral`, `okpcaReconstructionError_eq_double_integral`.
-* Section 3.1, Remark 3 (`main.tex:196-201`): `okpcaReconstructionError_eq_inner`,
+* Section 3.1, Remark 3 (`main.tex:194-199`): `okpcaReconstructionError_eq_inner`,
   `okpcaReconstructionError_eq_dist_sq_proj`, `okpcaReconstructionError_nonneg`,
   `okpcaReconstructionError_eq_zero_iff`.
-* Section 3.1, Definition 8 and Remark 4 (`main.tex:203-208`): `IsEpsFaultyTrajectory`,
+* Section 3.1, Definition 8 and Remark 4 (`main.tex:201-206`): `IsEpsFaultyTrajectory`,
   `empiricalFaultThreshold`, `not_isEpsFaulty_training_of_one_lt_multiplier`,
   `okpcaReconstructionError_timeReverse_test`.
 
 ## Formalization notes
 
-* Section 3, Proposition 2 (`main.tex:148-157`) applies the centered Gram matrix $\tilde{K}_\Gamma$
+* Section 3, Proposition 2 (`main.tex:151-161`) applies the centered Gram matrix $\tilde{K}_\Gamma$
   to an uncentered trajectory family $\Gamma = \{\gamma_i\}_{i=1}^M$ while writing $C_\Gamma$ for
   the covariance operator; when $\sum_{i=1}^M \Gamma_{\gamma_i} \ne 0$, the reconstructed vector
   $v^{(k)} = \sum_{i=1}^M \alpha_i^{(k)} \Gamma_{\gamma_i}$ is an eigenfunction of the centered
@@ -102,12 +102,18 @@ From `main.tex`:
   \alpha^{(k)} \rangle = 1$ (indexed over $\mathbb{R}^M$ rather than $\mathbb{R}^n$) denotes the
   centered-Gram eigenvalue $\tilde{K}_\Gamma \alpha^{(k)} = \lambda_k \alpha^{(k)}$. See
   `Papers.arxiv_2303_11138.Errata` for compiling counterexamples and sharp repairs.
+* Utility helpers `ContinuousMap.timeReverse`, `Matrix.IsHermitian.centerGram`,
+  `occupationFunctional`, `occupationKernel`, and `AffineLinearRKHS` are scoped under
+  `namespace Papers.arxiv_2303_11138`.
 -/
 
 public section
 
 noncomputable section
 
+namespace Papers.arxiv_2303_11138
+
+open PaperLib
 open scoped Real InnerProductSpace ComplexOrder Matrix
 
 /-- Reversal of a continuous trajectory `γ : C(Set.Icc a b, X)` sending `t ↦ γ (a + b - t)`. -/
@@ -119,11 +125,9 @@ open scoped Real InnerProductSpace ComplexOrder Matrix
 
 /-- Double-centering preserves Hermitian symmetry (dot-notation bridge to
 `PaperLib.Matrix.IsHermitian.centerGram`). -/
-theorem _root_.Matrix.IsHermitian.centerGram {ι : Type*} [Fintype ι] {K : Matrix ι ι ℝ}
+theorem Matrix.IsHermitian.centerGram {ι : Type*} [Fintype ι] {K : Matrix ι ι ℝ}
     (hK : K.IsHermitian) : (PaperLib.Matrix.centerGram K).IsHermitian :=
   PaperLib.Matrix.IsHermitian.centerGram hK
-
-namespace RKHS
 
 section OccupationKernel
 
@@ -283,11 +287,11 @@ theorem occupationKernel_apply_eqOn (hc : ∀ g : H, Continuous g) {T : ℝ} (hT
 /-- Time-reversal invariance of `RKHS.occupationKernel`. -/
 theorem occupationKernel_timeReverse (hc : ∀ g : H, Continuous g) {T : ℝ} (hT : 0 ≤ T)
     (γ : C(Set.Icc (0 : ℝ) T, X)) :
-    occupationKernel H hc hT γ.timeReverse = occupationKernel H hc hT γ := by
+    occupationKernel H hc hT (ContinuousMap.timeReverse γ) = occupationKernel H hc hT γ := by
   refine ext_inner_left ℝ fun g ↦ ?_
   rw [inner_occupationKernel, inner_occupationKernel]
   have hcongr :
-      (∫ t in (0 : ℝ)..T, g (γ.timeReverse (Set.projIcc 0 T hT t))) =
+      (∫ t in (0 : ℝ)..T, g (ContinuousMap.timeReverse γ (Set.projIcc 0 T hT t))) =
         ∫ t in (0 : ℝ)..T, g (γ (Set.projIcc 0 T hT (T - t))) := by
     refine intervalIntegral.integral_congr fun t ht ↦ ?_
     have ht' : t ∈ Set.Icc (0 : ℝ) T := by rwa [Set.uIcc_of_le hT] at ht
@@ -354,21 +358,6 @@ theorem continuous_kernel_affineLinearRKHS :
 
 end AffineLinear
 
-end RKHS
-
-end
-
-end
-
-@[expose] public section
-
-noncomputable section
-
-namespace Papers.arxiv_2303_11138
-
-open PaperLib
-open scoped Real InnerProductSpace ComplexOrder Matrix
-
 /-! ### Occupation Kernels and Integral Representation -/
 
 section OccupationKernels
@@ -380,14 +369,15 @@ variable (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteS
 /-- The bounded linear *occupation functional* `g ↦ ∫ t in (0 : ℝ)..T, g (γ (Set.projIcc 0 T hT t))`
 on an RKHS `H` of continuous functions over `X` for a trajectory `γ : C(Set.Icc (0 : ℝ) T, X)`
 (`0 ≤ T`). -/
+@[expose]
 def trajOccupationFunctional (hc : ∀ g : H, Continuous g) {T : ℝ} (hT : 0 ≤ T)
     (γ : C(Set.Icc (0 : ℝ) T, X)) : H →L[ℝ] ℝ :=
-  RKHS.occupationFunctional H hc hT γ
+  occupationFunctional H hc hT γ
 
 /-- Definitional expansion of `trajOccupationFunctional`. -/
 theorem trajOccupationFunctional_def (hc : ∀ g : H, Continuous g) {T : ℝ} (hT : 0 ≤ T)
     (γ : C(Set.Icc (0 : ℝ) T, X)) :
-    trajOccupationFunctional H hc hT γ = RKHS.occupationFunctional H hc hT γ := rfl
+    trajOccupationFunctional H hc hT γ = occupationFunctional H hc hT γ := rfl
 
 variable {H} in
 /-- Evaluation formula for `trajOccupationFunctional`. -/
@@ -396,19 +386,20 @@ theorem trajOccupationFunctional_apply (hc : ∀ g : H, Continuous g) {T : ℝ} 
     (γ : C(Set.Icc (0 : ℝ) T, X)) (g : H) :
     trajOccupationFunctional H hc hT γ g =
       ∫ t in (0 : ℝ)..T, g (γ (Set.projIcc 0 T hT t)) :=
-  RKHS.occupationFunctional_apply hc hT γ g
+  occupationFunctional_apply hc hT γ g
 
 /-- The *occupation kernel* `Γ_γ ∈ H` corresponding to a continuous trajectory
 `γ : C(Set.Icc (0 : ℝ) T, X)` (`0 ≤ T`), defined as the Riesz representative of
 `trajOccupationFunctional H hc hT γ`. -/
+@[expose]
 def trajOccupationKernel (hc : ∀ g : H, Continuous g) {T : ℝ} (hT : 0 ≤ T)
     (γ : C(Set.Icc (0 : ℝ) T, X)) : H :=
-  RKHS.occupationKernel H hc hT γ
+  occupationKernel H hc hT γ
 
 /-- Definitional expansion of `trajOccupationKernel`. -/
 theorem trajOccupationKernel_def (hc : ∀ g : H, Continuous g) {T : ℝ} (hT : 0 ≤ T)
     (γ : C(Set.Icc (0 : ℝ) T, X)) :
-    trajOccupationKernel H hc hT γ = RKHS.occupationKernel H hc hT γ := rfl
+    trajOccupationKernel H hc hT γ = occupationKernel H hc hT γ := rfl
 
 variable {H} in
 /-- Riesz representation characterization of `trajOccupationKernel`:
@@ -418,7 +409,7 @@ theorem trajOccupationKernel_spec (hc : ∀ g : H, Continuous g) {T : ℝ} (hT :
     (γ : C(Set.Icc (0 : ℝ) T, X)) (g : H) :
     ⟪g, trajOccupationKernel H hc hT γ⟫_ℝ =
       ∫ t in (0 : ℝ)..T, g (γ (Set.projIcc 0 T hT t)) :=
-  RKHS.inner_occupationKernel hc hT γ g
+  inner_occupationKernel hc hT γ g
 
 variable {H} in
 /-- Riesz pairing of `trajOccupationKernel` along an ambient curve `γ₀ : ℝ → X` agreeing with
@@ -427,8 +418,8 @@ theorem trajOccupationKernel_spec_eqOn (hc : ∀ g : H, Continuous g) {T : ℝ} 
     (γ : C(Set.Icc (0 : ℝ) T, X)) {γ₀ : ℝ → X}
     (hγ : ∀ t (ht : t ∈ Set.Icc (0 : ℝ) T), γ₀ t = γ ⟨t, ht⟩) (g : H) :
     ⟪g, trajOccupationKernel H hc hT γ⟫_ℝ = ∫ t in (0 : ℝ)..T, g (γ₀ t) := by
-  rw [trajOccupationKernel_spec, ← RKHS.occupationFunctional_apply hc hT γ g]
-  exact RKHS.occupationFunctional_apply_eqOn hc hT γ hγ g
+  rw [trajOccupationKernel_spec, ← occupationFunctional_apply hc hT γ g]
+  exact occupationFunctional_apply_eqOn hc hT γ hγ g
 
 variable {H} in
 /-- Pointwise integral representation of `trajOccupationKernel`:
@@ -437,7 +428,7 @@ theorem trajOccupationKernel_apply (hc : ∀ g : H, Continuous g) {T : ℝ} (hT 
     (γ : C(Set.Icc (0 : ℝ) T, X)) (x : X) :
     trajOccupationKernel H hc hT γ x =
       ∫ t in (0 : ℝ)..T, RKHS.kernel H x (γ (Set.projIcc 0 T hT t)) 1 :=
-  RKHS.occupationKernel_apply hc hT γ x
+  occupationKernel_apply hc hT γ x
 
 variable {H} in
 /-- Pointwise integral representation of `trajOccupationKernel` along an ambient curve
@@ -446,7 +437,7 @@ theorem trajOccupationKernel_apply_eqOn (hc : ∀ g : H, Continuous g) {T : ℝ}
     (γ : C(Set.Icc (0 : ℝ) T, X)) {γ₀ : ℝ → X}
     (hγ : ∀ t (ht : t ∈ Set.Icc (0 : ℝ) T), γ₀ t = γ ⟨t, ht⟩) (x : X) :
     trajOccupationKernel H hc hT γ x = ∫ t in (0 : ℝ)..T, RKHS.kernel H x (γ₀ t) 1 :=
-  RKHS.occupationKernel_apply_eqOn hc hT γ hγ x
+  occupationKernel_apply_eqOn hc hT γ hγ x
 
 variable {H} in
 /-- Time-reversal invariance of `trajOccupationKernel`: reversing `γ` on `[0, T]` leaves
@@ -454,8 +445,9 @@ variable {H} in
 @[simp]
 theorem trajOccupationKernel_timeReverse (hc : ∀ g : H, Continuous g) {T : ℝ} (hT : 0 ≤ T)
     (γ : C(Set.Icc (0 : ℝ) T, X)) :
-    trajOccupationKernel H hc hT γ.timeReverse = trajOccupationKernel H hc hT γ :=
-  RKHS.occupationKernel_timeReverse hc hT γ
+    trajOccupationKernel H hc hT (ContinuousMap.timeReverse γ) =
+      trajOccupationKernel H hc hT γ :=
+  occupationKernel_timeReverse hc hT γ
 
 end OccupationKernels
 
@@ -487,7 +479,7 @@ theorem exists_uniform_bound_trajOccupationFunctional_of_isCompact
   have heval : ∀ t : Set.Icc (0 : ℝ) T, ‖RKHS.eval H (γ t)‖ ≤ max C 0 :=
     fun t ↦ (hC (γ t)).trans (le_max_left C 0)
   have hbound :=
-    RKHS.norm_occupationFunctional_le_of_norm_eval_le hc hT (le_max_right C 0) γ heval
+    norm_occupationFunctional_le_of_norm_eval_le hc hT (le_max_right C 0) γ heval
   simpa only [trajOccupationFunctional_def, sub_zero] using hbound
 
 end CompactSubsetOccupationKernel
@@ -502,6 +494,7 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 /-- The *trajectory covariance operator* `C_Γ = M⁻¹ • ∑ j, (Φ (γ j) ⊗ Φ (γ j))` for a finite
 family of trajectories `γ : Fin M → C(Set.Icc (0 : ℝ) T, X)` and a feature mapping
 `Φ : C(Set.Icc (0 : ℝ) T, X) → H`. -/
+@[expose]
 def trajectoryCovOp {T : ℝ} {M : ℕ} (Φ : C(Set.Icc (0 : ℝ) T, X) → H)
     (γ : Fin M → C(Set.Icc (0 : ℝ) T, X)) : H →L[ℝ] H :=
   InnerProductSpace.featureCovOp (fun j ↦ Φ (γ j))
@@ -519,6 +512,7 @@ theorem trajectoryCovOp_apply {T : ℝ} {M : ℕ} (Φ : C(Set.Icc (0 : ℝ) T, X
   simp [trajectoryCovOp_def, InnerProductSpace.featureCovOp_apply]
 
 /-- The empirical feature center `Φ₀ = M⁻¹ • ∑ j, Φ (γ j)` of a trajectory family `γ` in `H`. -/
+@[expose]
 def trajFeatureCenter {T : ℝ} {M : ℕ} (Φ : C(Set.Icc (0 : ℝ) T, X) → H)
     (γ : Fin M → C(Set.Icc (0 : ℝ) T, X)) : H :=
   InnerProductSpace.familyMean (fun j ↦ Φ (γ j))
@@ -530,6 +524,7 @@ theorem trajFeatureCenter_def {T : ℝ} {M : ℕ} (Φ : C(Set.Icc (0 : ℝ) T, X
   rw [trajFeatureCenter, InnerProductSpace.familyMean_def, Fintype.card_fin]
 
 /-- The centered trajectory feature `Φ̃(γ_test) = Φ(γ_test) - Φ₀` relative to `γ`. -/
+@[expose]
 def centeredTrajFeature {T : ℝ} {M : ℕ} (Φ : C(Set.Icc (0 : ℝ) T, X) → H)
     (γ : Fin M → C(Set.Icc (0 : ℝ) T, X)) (γ_test : C(Set.Icc (0 : ℝ) T, X)) : H :=
   Φ γ_test - trajFeatureCenter Φ γ
@@ -555,6 +550,7 @@ theorem sum_centeredTrajFeature_train_eq_zero {T : ℝ} {M : ℕ} [NeZero M]
 
 /-- The *centered trajectory covariance operator*
 `C̃_Γ = M⁻¹ • ∑ j, (centeredTrajFeature Φ γ (γ j) ⊗ centeredTrajFeature Φ γ (γ j))`. -/
+@[expose]
 def centeredTrajectoryCovOp {T : ℝ} {M : ℕ} (Φ : C(Set.Icc (0 : ℝ) T, X) → H)
     (γ : Fin M → C(Set.Icc (0 : ℝ) T, X)) : H →L[ℝ] H :=
   InnerProductSpace.featureCovOp (fun j ↦ centeredTrajFeature Φ γ (γ j))
@@ -603,6 +599,7 @@ theorem centeredTrajectoryCovOp_positive_and_finrank {T : ℝ} {M : ℕ} [NeZero
 
 /-- The *nonlinear principal component* of `Γ` at a test trajectory `γ` corresponding to `Φ` and
 an eigenfunction `v` of the trajectory covariance operator, defined as `⟪v, Φ γ⟫_ℝ`. -/
+@[expose]
 def trajNonlinearPrincipalComponent {T : ℝ} (Φ : C(Set.Icc (0 : ℝ) T, X) → H) (v : H)
     (γ : C(Set.Icc (0 : ℝ) T, X)) : ℝ :=
   ⟪v, Φ γ⟫_ℝ
@@ -631,6 +628,7 @@ variable (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteS
   [RKHS ℝ H X ℝ]
 
 /-- The occupation-kernel feature map `Φ(γ) = Γ_γ` from `C(Set.Icc (0 : ℝ) T, X)` to `H`. -/
+@[expose]
 def occFeatureMap (hc : ∀ g : H, Continuous g) {T : ℝ} (hT : 0 ≤ T)
     (γ : C(Set.Icc (0 : ℝ) T, X)) : H :=
   trajOccupationKernel H hc hT γ
@@ -649,6 +647,7 @@ theorem occFeatureMap_isKernelFunction (hc : ∀ g : H, Continuous g) {T : ℝ} 
   exact TauCeti.posSemidef_of_inner_eq fun _ _ ↦ real_inner_comm _ _
 
 /-- The occupation-kernel Gram matrix `K = (⟪Γ_{γ_i}, Γ_{γ_j}⟫_ℝ)_{i, j = 1}^M`. -/
+@[expose]
 def occGramMatrix (hc : ∀ g : H, Continuous g) {T : ℝ} (hT : 0 ≤ T) {M : ℕ}
     (γ : Fin M → C(Set.Icc (0 : ℝ) T, X)) : Matrix (Fin M) (Fin M) ℝ :=
   Matrix.gram ℝ (fun i ↦ occFeatureMap H hc hT (γ i))
@@ -661,6 +660,7 @@ theorem occGramMatrix_apply (hc : ∀ g : H, Continuous g) {T : ℝ} (hT : 0 ≤
       ⟪trajOccupationKernel H hc hT (γ i), trajOccupationKernel H hc hT (γ j)⟫_ℝ := rfl
 
 /-- The centered occupation-kernel Gram matrix `K̃_Γ = K - J_M K - K J_M + J_M K J_M`. -/
+@[expose]
 def centeredOccGramMatrix (hc : ∀ g : H, Continuous g) {T : ℝ} (hT : 0 ≤ T) {M : ℕ}
     (γ : Fin M → C(Set.Icc (0 : ℝ) T, X)) : Matrix (Fin M) (Fin M) ℝ :=
   Matrix.centerGram (occGramMatrix H hc hT γ)
@@ -954,10 +954,10 @@ theorem inner_trajOccupationKernel_eq_double_integral [CompleteSpace H] [RKHS �
       ∫ τ in (0 : ℝ)..T, ∫ t in (0 : ℝ)..T,
         RKHS.kernel H (γ₁ (Set.projIcc 0 T hT τ)) (γ₂ (Set.projIcc 0 T hT t)) 1 := by
   rw [trajOccupationKernel_def, trajOccupationKernel_def, real_inner_comm,
-    RKHS.occupationKernel_inner_occupationKernel_zero hc hT γ₂ γ₁]
+    occupationKernel_inner_occupationKernel_zero hc hT γ₂ γ₁]
   refine intervalIntegral.integral_congr fun τ _ ↦ ?_
   refine intervalIntegral.integral_congr fun t _ ↦ ?_
-  exact RKHS.kernel_one_symm H _ _
+  exact kernel_one_symm H _ _
 
 /-- Complete double-integral formula for `okpcaReconstructionError` when each principal vector
 `V k = ∑ j, α k j • Γ_{Γ j}` arises from a nonzero-eigenvalue eigenvector of
@@ -996,18 +996,19 @@ theorem okpcaReconstructionError_timeReverse_test [CompleteSpace H] [RKHS ℝ H 
     (hc : ∀ g : H, Continuous g) {T : ℝ} (hT : 0 ≤ T) {M N : ℕ}
     (Γ : Fin M → C(Set.Icc (0 : ℝ) T, X)) (V : Fin N → H)
     (γ : C(Set.Icc (0 : ℝ) T, X)) :
-    okpcaReconstructionError (occFeatureMap H hc hT) Γ V γ.timeReverse =
+    okpcaReconstructionError (occFeatureMap H hc hT) Γ V (ContinuousMap.timeReverse γ) =
       okpcaReconstructionError (occFeatureMap H hc hT) Γ V γ := by
   simp only [okpcaReconstructionError_def, centeredTrajFeature_def, occFeatureMap_def,
     trajOccupationKernel_timeReverse]
 
 /-- Time-reversal invariance of `okpcaReconstructionError` under reversing every training
-trajectory `Γ i ↦ (Γ i).timeReverse`. -/
+trajectory `Γ i ↦ ContinuousMap.timeReverse (Γ i)`. -/
 theorem okpcaReconstructionError_timeReverse_train [CompleteSpace H] [RKHS ℝ H X ℝ]
     (hc : ∀ g : H, Continuous g) {T : ℝ} (hT : 0 ≤ T) {M N : ℕ}
     (Γ : Fin M → C(Set.Icc (0 : ℝ) T, X)) (V : Fin N → H)
     (γ : C(Set.Icc (0 : ℝ) T, X)) :
-    okpcaReconstructionError (occFeatureMap H hc hT) (fun i ↦ (Γ i).timeReverse) V γ =
+    okpcaReconstructionError (occFeatureMap H hc hT)
+        (fun i ↦ ContinuousMap.timeReverse (Γ i)) V γ =
       okpcaReconstructionError (occFeatureMap H hc hT) Γ V γ := by
   simp only [okpcaReconstructionError_def, centeredTrajFeature_def, trajFeatureCenter_def,
     occFeatureMap_def, trajOccupationKernel_timeReverse]

@@ -47,7 +47,7 @@ problems on compact subsets of Euclidean space $\mathbb{R}^n$:
 ## Source correspondence
 
 - Section 1 (`sn-article.tex`, lines 151–215):
-  `\eqref{eq:potential_polarization}`, covering equivalence (L172), `\eqref{eq:polarization}`,
+  Eq. (1) (`eq:potential_polarization`), covering equivalence (L172), Eq. (2) (`eq:polarization`),
   Gaussian and completely monotone kernels / Bernstein representation (L190–199), darkest points
   (L202–205), unbounded and non-closed set remarks (L207–208).
 
@@ -56,7 +56,7 @@ problems on compact subsets of Euclidean space $\mathbb{R}^n$:
 None for Section 1 definitions and remarks.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2303_10101
 
@@ -82,7 +82,7 @@ def multisetOfFn {E : Type*} {N : ℕ} (ω : Fin N → E) : Multiset E :=
   (List.ofFn ω : Multiset E)
 
 theorem multisetOfFn_def {E : Type*} {N : ℕ} (ω : Fin N → E) :
-    multisetOfFn ω = (List.ofFn ω : Multiset E) := rfl
+    multisetOfFn ω = (List.ofFn ω : Multiset E) := by rfl
 
 @[simp, grind =]
 theorem card_multisetOfFn {E : Type*} {N : ℕ} (ω : Fin N → E) :
@@ -180,7 +180,7 @@ noncomputable def genPotential (K : EuclideanSpace ℝ (Fin n) → EuclideanSpac
 
 theorem genPotential_def (K : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → EReal)
     (p : EuclideanSpace ℝ (Fin n)) (C : Multiset (EuclideanSpace ℝ (Fin n))) :
-    genPotential K p C = (C.map (K p)).sum := rfl
+    genPotential K p C = (C.map (K p)).sum := by rfl
 
 @[simp]
 theorem genPotential_zero (K : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → EReal)
@@ -201,7 +201,7 @@ noncomputable def genPolarization
 
 theorem genPolarization_def (K : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → EReal)
     (A : Set (EuclideanSpace ℝ (Fin n))) (C : Multiset (EuclideanSpace ℝ (Fin n))) :
-    genPolarization K A C = sInf ((fun p ↦ genPotential K p C) '' A) := rfl
+    genPolarization K A C = sInf ((fun p ↦ genPotential K p C) '' A) := by rfl
 
 /-- The maximal $K$-polarization $\mathcal{P}_K(A) = \sup_{C \in \mathcal{C}} P_{K, A}(C)$
 over $N$-point configurations supported on $D$. -/
@@ -213,7 +213,7 @@ noncomputable def genMaxPolarization
 theorem genMaxPolarization_def
     (K : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → EReal)
     (A D : Set (EuclideanSpace ℝ (Fin n))) (N : ℕ) :
-    genMaxPolarization K A D N = sSup (genPolarization K A '' multisetConfig D N) := rfl
+    genMaxPolarization K A D N = sSup (genPolarization K A '' multisetConfig D N) := by rfl
 
 /-- Boundedness below of $K$ on $A \times D$ guarantees $P_{K, A}(C) \neq -\infty$ for any
 $C \in \multibinom{D}{N}$. -/
@@ -246,7 +246,7 @@ noncomputable def ballKernel (r : ℝ)
   if dist x y ≤ r then 1 else 0
 
 theorem ballKernel_def (r : ℝ) (x y : EuclideanSpace ℝ (Fin n)) :
-    ballKernel r x y = if dist x y ≤ r then 1 else 0 := rfl
+    ballKernel r x y = if dist x y ≤ r then 1 else 0 := by rfl
 
 @[simp]
 theorem ballKernel_nonneg (r : ℝ) (x y : EuclideanSpace ℝ (Fin n)) :
@@ -486,7 +486,7 @@ noncomputable def potential (f : ℝ → ℝ) (p : EuclideanSpace ℝ (Fin n))
 
 theorem potential_def (f : ℝ → ℝ) (p : EuclideanSpace ℝ (Fin n))
     (C : Multiset (EuclideanSpace ℝ (Fin n))) :
-    potential f p C = (C.map fun c ↦ f (dist p c)).sum := rfl
+    potential f p C = (C.map fun c ↦ f (dist p c)).sum := by rfl
 
 theorem potential_eq_sum_norm (f : ℝ → ℝ) (p : EuclideanSpace ℝ (Fin n))
     (C : Multiset (EuclideanSpace ℝ (Fin n))) :
@@ -581,7 +581,7 @@ noncomputable def polarization (f : ℝ → ℝ) (A : Set (EuclideanSpace ℝ (F
 
 theorem polarization_def (f : ℝ → ℝ) (A : Set (EuclideanSpace ℝ (Fin n)))
     (C : Multiset (EuclideanSpace ℝ (Fin n))) :
-    polarization f A C = sInf ((fun p ↦ potential f p C) '' A) := rfl
+    polarization f A C = sInf ((fun p ↦ potential f p C) '' A) := by rfl
 
 theorem bddBelow_potential_image {f : ℝ → ℝ} (hf : ∀ t ≥ 0, 0 ≤ f t)
     (A : Set (EuclideanSpace ℝ (Fin n))) (C : Multiset (EuclideanSpace ℝ (Fin n))) :
@@ -697,7 +697,7 @@ noncomputable def maxPolarization (f : ℝ → ℝ) (A : Set (EuclideanSpace ℝ
   sSup (polarization f A '' multisetConfig Set.univ N)
 
 theorem maxPolarization_def (f : ℝ → ℝ) (A : Set (EuclideanSpace ℝ (Fin n))) (N : ℕ) :
-    maxPolarization f A N = sSup (polarization f A '' multisetConfig Set.univ N) := rfl
+    maxPolarization f A N = sSup (polarization f A '' multisetConfig Set.univ N) := by rfl
 
 theorem bddAbove_polarization_image {f : ℝ → ℝ} (hf : IsRadialKernel f)
     {A : Set (EuclideanSpace ℝ (Fin n))} (hA : A.Nonempty) (N : ℕ) :

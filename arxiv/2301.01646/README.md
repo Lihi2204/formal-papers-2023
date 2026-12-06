@@ -9,9 +9,11 @@ All references below are to Oleg N. German, *An analogue of Mahler's transferenc
 multiplicative Diophantine approximation* (`arXiv:2301.01646v1`, 2023-01-04, `main.tex`). Both
 Dyson's linear transference inequality (Eq. (4)) and German's multiplicative
 transference inequality (Eq. (5)) hold unconditionally as
-stated for all $m, n \ge 1$ with $m + n \ge 3$. Three intermediate statements require mild
-non-degeneracy hypotheses that are noted below together with compiling counterexamples and sharp
-amended formulations.
+stated for all $m, n \ge 1$ with $m + n \ge 3$. Three statements in the preprint (the zero-vector
+case of $\Pi'(\mathbf{z}) \le |\mathbf{z}|$, Theorem 2—which `main.tex` line 399 calls the main
+result of the paper—and the parallelepiped characterization in Eq. (23)) require mild
+non-degeneracy hypotheses that are noted below together with compiling counterexamples and repaired
+formulations.
 
 ### 1. Zero-vector case of $\Pi'(\mathbf{z}) \le |\mathbf{z}|$ (Section 1, `main.tex` lines 222–225)
 
@@ -58,11 +60,21 @@ amended formulations.
   \Lambda^\ast_\downarrow = \{\mathbf{0}\}$ and
   $c_1 \mathcal{P}(\hat{\boldsymbol{\lambda}}, \boldsymbol{\mu}) \cap \Lambda(\Theta) = \{\mathbf{0}\}$.
 - **Formalization**: Require the dual lattice point $\mathbf{w} \in \mathcal{P}(\boldsymbol{\lambda}^\ast,
-  \boldsymbol{\mu}^\ast) \cap \Lambda^\ast(\Theta)$ to have a nonzero last-$n$ coordinate block
-  (`∃ i : Fin n, w (Sum.inr i) ≠ 0`, corresponding to $\mathbf{y} \neq \mathbf{0}$ in
-  $\Lambda^\ast(\Theta)$), formalized in `Papers.arxiv_2301_01646.mult_mahler_transference`. As a
-  corollary (`mult_mahler_transference_of_pseudocompoundLeft_lt_one`), the unprojected condition
-  $\mathbf{w} \neq \mathbf{0}$ suffices whenever $\lambda^\ast_j < 1$ for all $j$.
+  \boldsymbol{\mu}^\ast) \cap \Lambda^\ast(\Theta)$ to satisfy the permutation-independent
+  condition `(∃ i : Fin n, w (Sum.inr i) ≠ 0) ∨ (∃ j : Fin m, w (Sum.inl j) ≠ 0 ∧ 1 ≤ lam j)`,
+  formalized in `Papers.arxiv_2301_01646.mult_mahler_transference`: the first disjunct
+  ($\mathbf{y} \neq \mathbf{0}$) ensures a nonzero orthogonal projection in $\Lambda^\ast_\downarrow$,
+  while when $\mathbf{y} = \mathbf{0}$ the second disjunct forces
+  $1 \le \lambda_j \le \prod_k \lambda_k \prod_i \mu_i$, so Minkowski's convex body theorem
+  already yields a nonzero primal lattice point in
+  $1 \cdot \mathcal{P}(\hat{\boldsymbol{\lambda}}, \boldsymbol{\mu}) \cap \Lambda(\Theta)$
+  (`mult_mahler_transference_of_one_le_prod`, which applies unconditionally whenever
+  $1 \le \prod_k \lambda_k \prod_i \mu_i$). As complementary corollaries, the unrestricted
+  condition $\mathbf{w} \neq \mathbf{0}$ suffices both when $\lambda_j \ge 1$ for all $j$
+  (`mult_mahler_transference_of_one_le`) and when $\lambda^\ast_j < 1$ for all $j$
+  (`mult_mahler_transference_of_pseudocompoundLeft_lt_one`); `mult_mahler_transference_volume_witness`
+  witnesses the $\mathbf{y} = \mathbf{0},\, w(\mathrm{inl}\,j) \neq 0,\, 1 \le \lambda_j$ regime on
+  $m = 3, n = 1$.
 
 ### 3. Unprojected lattice-point condition in Eq. (23) (Section 4, `main.tex` lines 563–576)
 
@@ -72,7 +84,7 @@ amended formulations.
   and $\omega_\times(\Theta^\intercal)$ as the supremum of $\delta \ge n/m$ for which arbitrarily
   large $s$ admit $\mathcal{P} \in \mathcal{G}(s, \delta)$ with
   $\mathcal{P} \cap \Lambda^\ast(\Theta) \neq \{\mathbf{0}\}$.
-- **Note**: Unlike the additive boxes in Eq. (10)
+- **Note**: Unlike the additive boxes in Eqs. (8)–(10)
   (where every error coordinate is bounded by $t^{-\gamma} < 1$ or $s^{-\delta} < 1$), in
   $\mathcal{F}(t, \gamma)$ for $n \ge 2$ only the geometric mean $\Pi(\boldsymbol{\mu}) = t^{-\gamma}$
   is constrained. Choosing $\boldsymbol{\mu} = (1, t^{-2\gamma})$ places the coordinate-axis vector
@@ -134,8 +146,9 @@ splitting, Vaaler's cube-slicing theorem, and Minkowski's second theorem.
 Three statement discrepancies in `arXiv:2301.01646v1` (the zero-vector case of
 $\Pi'(\mathbf{z}) \le |\mathbf{z}|$, the unprojected dual-lattice hypothesis in Section 3
 Theorem 2, and the unprojected lattice-point condition in the multiplicative parallelepiped
-characterization of Section 4) are documented with compiling counterexamples and proved in sharp
-amended form in `## Formalization Notes`. Both Dyson's linear transference inequality and
+characterization of Section 4) are documented with compiling counterexamples and proved in
+repaired form in `## Formalization Notes` (alongside the Minkowski volume-$\ge 1$ corollary
+`mult_mahler_transference_of_one_le_prod`). Both Dyson's linear transference inequality and
 German's multiplicative transference inequality hold unconditionally as stated for all $m, n \ge 1$
 with $m + n \ge 3$.
 
@@ -162,10 +175,11 @@ with $m + n \ge 3$.
   `multBox`, pseudocompound weights `pseudocompoundLeft` / `pseudocompoundRight`
   (`pseudocompound_multBox`), the redistributed tuple `lambdaHat` (`one_le_lambdaHat`,
   `vecPi_lambdaHat`, `vecPiPrime_lambdaHat`), the repaired multiplicative analogue of Mahler's
-  transference theorem (`mult_mahler_transference`,
+  transference theorem (`mult_mahler_transference`, `mult_mahler_transference_of_one_le`,
+  `mult_mahler_transference_of_one_le_prod`,
   `mult_mahler_transference_of_pseudocompoundLeft_lt_one`), the unprojected counterexample
-  `mult_mahler_unconditional_counterexample`, and a positive redistribution witness
-  `mult_mahler_transference_witness`.
+  `mult_mahler_unconditional_counterexample`, and positive non-vacuity witnesses
+  `mult_mahler_transference_witness` and `mult_mahler_transference_volume_witness`.
 - **`Papers.arxiv_2301_01646.MultiplicativeTransference`** — Section 4 parallelepiped families
   `multPrimalFamily` and `multDualFamily`, box-inclusion equivalences, repaired parallelepiped
   characterizations `multDiophantineExponent_eq_iSup_multPrimalFamily` and
@@ -174,4 +188,3 @@ with $m + n \ge 3$.
   and `not_vecPiPrime_le_norm_int_zero`, pseudocompound inversion
   `pseudocompound_mem_multDualFamily_props`, German's multiplicative transference inequality
   `mult_dyson_transference`, and the sharpness witness `mult_dyson_transference_witness`.
-- **`Papers.arxiv_2301_01646`** — top-level re-export of all paper modules.

@@ -47,9 +47,11 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
+    - PaperLib.Manifold.mather_1971_proper_smooth_stability_dense
+    - PaperLib.Manifold.mather_1973_proper_topological_stability_dense
   sorry_count: 0
   sorry_in_definitions: 0
 

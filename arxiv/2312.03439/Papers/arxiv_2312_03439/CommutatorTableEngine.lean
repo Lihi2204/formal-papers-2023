@@ -124,7 +124,8 @@ noncomputable def evalCommRHS (s : ExtraspecialSigns) (fs : List CommFactorSpec)
 
 @[simp] theorem evalCommRHS_singleton (s : ExtraspecialSigns) (f : CommFactorSpec)
     {R : Type*} [CommRing R] (u t : R) :
-    evalCommRHS s [f] u t = evalCommFactor s f u t := by simp [evalCommRHS]
+    evalCommRHS s [f] u t = evalCommFactor s f u t :=
+  mul_one (evalCommFactor s f u t)
 
 @[simp] theorem evalCommRHS_pair (s : ExtraspecialSigns) (f₁ f₂ : CommFactorSpec)
     {R : Type*} [CommRing R] (u t : R) :

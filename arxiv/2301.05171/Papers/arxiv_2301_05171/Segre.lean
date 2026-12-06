@@ -25,7 +25,7 @@ Formalization of Section 3 of Patrick J. Browne, Steven T. Dougherty, and Padrai
 the standard-frame tangent pencils and Segre's tangent-product identity `k₁ k₂ k₃ = -1`, the
 Lemma of the Tangents on perspective vertex and tangent triangles in odd order, Segre's theorem
 that every `(q + 1)`-oval in `PG₂(𝔽_q)` of odd order is a smooth conic, and the projective
-equivalence of all smooth conics in `PG₂(𝔽_q)` of odd order.
+equivalence of all smooth conics in `PG₂(𝔽_q)` over any finite field.
 
 ## Main declarations
 
@@ -34,13 +34,14 @@ equivalence of all smooth conics in `PG₂(𝔽_q)` of odd order.
   and pencil characterization lemmas), `projectiveZeroSet_linearSubst`.
 - **Segre's relation & the Lemma of the Tangents** (`Papers.«arxiv-2301.05171»`):
   `segre_tangent_product_eq_neg_one`, `lemma_of_tangents`, `lemma_of_tangents_exists`,
-  `segre_tangents_zmodFive_counterexample`.
+  `segre_tangents_zmodFive_counterexample`, `lemma_of_tangents_small_oval_zmodFive_counterexample`.
 - **Segre's theorem & projective equivalence of conics** (`Papers.«arxiv-2301.05171»`):
   `segre_theorem_normalized`, `segre_theorem_projectively_equivalent`, `segre_theorem`,
   `segre_theorem_of_ringChar_ne_two`, `segre_theorem_degree_two_eq`,
   `segre_theorem_conics_equiv_segreConic`, `all_smooth_conics_projectively_equivalent`.
 - **Concrete witnesses** (`Papers.«arxiv-2301.05171»`):
-  `stdFrameOval_zmodThree_eq_segreConic`, `segreConic_zmodFive_witness`.
+  `stdFrameOval_zmodThree_eq_segreConic`, `segreConic_zmodFive_witness`,
+  `all_smooth_conics_zmodTwo_witness`.
 
 ## Source correspondence
 
@@ -49,7 +50,8 @@ equivalence of all smooth conics in `PG₂(𝔽_q)` of odd order.
   `existsUnique_eq_tangentPencil₂`, `existsUnique_eq_tangentPencil₃`,
   `segre_tangent_product_eq_neg_one`.
 - §3, Lemma 15 (`Segre.tex`, lines 346–397):
-  `lemma_of_tangents`, `lemma_of_tangents_exists`, `segre_tangents_zmodFive_counterexample`.
+  `lemma_of_tangents`, `lemma_of_tangents_exists`, `segre_tangents_zmodFive_counterexample`,
+  `lemma_of_tangents_small_oval_zmodFive_counterexample`.
 - §3, Theorem 16 (`Segre.tex`, lines 401–449):
   `segre_theorem_normalized`, `segre_theorem_projectively_equivalent`, `segre_theorem`,
   `segre_theorem_of_ringChar_ne_two`, `segre_theorem_degree_two_eq`.
@@ -57,7 +59,7 @@ equivalence of all smooth conics in `PG₂(𝔽_q)` of odd order.
   `segre_theorem_conics_equiv_segreConic`, `all_smooth_conics_projectively_equivalent`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2301_05171
 
@@ -602,9 +604,10 @@ theorem lemma_of_tangents {K : Type*} [Field K] [Finite K] (hodd : Odd (Nat.card
     e.inPerspective_iff.mp (by simpa only [he₁, he₂, he₃] using hpersp)⟩
 
 /-- **Existential Lemma of the Tangents**: for any three distinct points `p₁, p₂, p₃` on a
-`(q + 1)`-oval `O` in `PG₂(K)` over a finite field `K` of odd order, there exist unique tangents
-`t₁, t₂, t₃` at `p₁, p₂, p₃` and pairwise intersections `s₁, s₂, s₃` forming a triangle in
-perspective with `(p₁, p₂, p₃)`. -/
+`(q + 1)`-oval `O` in `PG₂(K)` over a finite field `K` of odd order, there exist tangents
+`t₁, t₂, t₃` at `p₁, p₂, p₃` (each unique by
+`ProjectivePlane.existsUnique_tangentLine_of_isOval_ncard_eq_add_one`) and pairwise
+intersections `s₁, s₂, s₃` forming a triangle in perspective with `(p₁, p₂, p₃)`. -/
 theorem lemma_of_tangents_exists {K : Type*} [Field K] [Finite K] (hodd : Odd (Nat.card K))
     {O : Set (ℙ K (Fin 3 → K))} (hO : IsOval (ℙ K (Fin 3 → K)) O)
     (hcard : O.ncard = Nat.card K + 1)
@@ -743,6 +746,104 @@ theorem segre_tangents_zmodFive_counterexample :
     ⟨by rw [collinearTriple_mk_iff_det_eq_zero, det_rows_fin3]; decide,
      by rw [collinearTriple_mk_iff_det_eq_zero, det_rows_fin3]; decide,
      by rw [collinearTriple_mk_iff_det_eq_zero, det_rows_fin3]; decide⟩⟩
+
+/-- Counterexample showing `hcard : O.ncard = Nat.card K + 1` cannot be omitted from
+`lemma_of_tangents` (`Segre.tex`, Lemma 15, lines 346–351): in `PG₂(ZMod 5)`, the `3`-point oval
+`O = {[1 : 0 : 0], [0 : 1 : 0], [0 : 0 : 1]}` admits distinct tangent lines at `[1 : 0 : 0]`
+(`tangentPencil₁ 2 ≠ tangentPencil₁ 1`), and choosing `(t₁, t₂, t₃) = (tangentPencil₁ 2,
+tangentPencil₂ 1, tangentPencil₃ 1)` produces a triangle `(s₁, s₂, s₃)` that is **not** in
+perspective with `(e₀, e₁, e₂)`. -/
+theorem lemma_of_tangents_small_oval_zmodFive_counterexample :
+    let _ : Fact (Nat.Prime 5) := ⟨by decide⟩
+    let e₀ := Projectivization.mk (ZMod 5) (![1, 0, 0] : Fin 3 → ZMod 5) (by simp)
+    let e₁ := Projectivization.mk (ZMod 5) (![0, 1, 0] : Fin 3 → ZMod 5) (by simp)
+    let e₂ := Projectivization.mk (ZMod 5) (![0, 0, 1] : Fin 3 → ZMod 5) (by simp)
+    let O : Set (ℙ (ZMod 5) (Fin 3 → ZMod 5)) := {e₀, e₁, e₂}
+    let t₁ := tangentPencil₁ (2 : ZMod 5)
+    let t₁' := tangentPencil₁ (1 : ZMod 5)
+    let t₂ := tangentPencil₂ (1 : ZMod 5)
+    let t₃ := tangentPencil₃ (1 : ZMod 5)
+    let s₁ := Projectivization.mk (ZMod 5) (![1, 1, 1] : Fin 3 → ZMod 5) (by simp)
+    let s₂ := Projectivization.mk (ZMod 5) (![2, 2, 1] : Fin 3 → ZMod 5) (by simp)
+    let s₃ := Projectivization.mk (ZMod 5) (![1, 2, 1] : Fin 3 → ZMod 5) (by simp)
+    Odd (Nat.card (ZMod 5)) ∧
+      IsOval (ℙ (ZMod 5) (Fin 3 → ZMod 5)) O ∧
+      O.ncard = 3 ∧
+      O.ncard ≠ Nat.card (ZMod 5) + 1 ∧
+      e₀ ∈ O ∧ e₁ ∈ O ∧ e₂ ∈ O ∧ e₀ ≠ e₁ ∧ e₀ ≠ e₂ ∧ e₁ ≠ e₂ ∧
+      (e₀ ∈ t₁ ∧ IsTangentLine O t₁) ∧
+      (e₀ ∈ t₁' ∧ IsTangentLine O t₁') ∧ t₁ ≠ t₁' ∧
+      (e₁ ∈ t₂ ∧ IsTangentLine O t₂) ∧
+      (e₂ ∈ t₃ ∧ IsTangentLine O t₃) ∧
+      (s₁ ∈ t₂ ∧ s₁ ∈ t₃) ∧ (s₂ ∈ t₁ ∧ s₂ ∈ t₃) ∧ (s₃ ∈ t₁ ∧ s₃ ∈ t₂) ∧
+      IsTriangle (ℙ (ZMod 5) (Fin 3 → ZMod 5)) s₁ s₂ s₃ ∧
+      ¬ InPerspective (ℙ (ZMod 5) (Fin 3 → ZMod 5)) e₀ e₁ e₂ s₁ s₂ s₃ := by
+  intro _ e₀ e₁ e₂ O t₁ t₁' t₂ t₃ s₁ s₂ s₃
+  have htri := isTriangle_stdBasis (ZMod 5)
+  have hO : IsOval (ℙ (ZMod 5) (Fin 3 → ZMod 5)) O := by
+    intro l p₁ hp₁ p₂ hp₂ p₃ hp₃ hl₁ hl₂ hl₃
+    by_contra hne; push Not at hne
+    rcases hp₁ with rfl | rfl | rfl <;> rcases hp₂ with rfl | rfl | rfl <;>
+      rcases hp₃ with rfl | rfl | rfl <;>
+      first
+      | exact absurd rfl hne.1 | exact absurd rfl hne.2.1 | exact absurd rfl hne.2.2
+      | exact htri ⟨l, by assumption, by assumption, by assumption⟩
+  have hcard3 : O.ncard = 3 := by
+    have h0 : e₀ ∉ ({e₁, e₂} : Set _) := by
+      simp only [Set.mem_insert_iff, Set.mem_singleton_iff, not_or]; exact ⟨htri.ne₁₂, htri.ne₁₃⟩
+    rw [show O = insert e₀ {e₁, e₂} from rfl, Set.ncard_insert_of_notMem h0,
+      Set.ncard_insert_of_notMem (Set.mem_singleton_iff.not.mpr htri.ne₂₃), Set.ncard_singleton]
+  have ht1 : e₀ ∈ t₁ ∧ IsTangentLine O t₁ := by
+    refine ⟨by simp [e₀, t₁], (isTangentLine_of_mem_iff (p := e₀)
+      (by simp [O]) (by simp [e₀, t₁])).mpr fun r hr hrl ↦ ?_⟩
+    rcases hr with rfl | rfl | rfl
+    · rfl
+    · simp only [e₁, t₁, mem_tangentPencil₁_iff] at hrl; exact absurd hrl (by decide)
+    · simp only [e₂, t₁, mem_tangentPencil₁_iff] at hrl; exact absurd hrl (by decide)
+  have ht1' : e₀ ∈ t₁' ∧ IsTangentLine O t₁' := by
+    refine ⟨by simp [e₀, t₁'], (isTangentLine_of_mem_iff (p := e₀)
+      (by simp [O]) (by simp [e₀, t₁'])).mpr fun r hr hrl ↦ ?_⟩
+    rcases hr with rfl | rfl | rfl
+    · rfl
+    · simp only [e₁, t₁', mem_tangentPencil₁_iff] at hrl; exact absurd hrl (by decide)
+    · simp only [e₂, t₁', mem_tangentPencil₁_iff] at hrl; exact absurd hrl (by decide)
+  have ht2 : e₁ ∈ t₂ ∧ IsTangentLine O t₂ := by
+    refine ⟨by simp [e₁, t₂], (isTangentLine_of_mem_iff (p := e₁)
+      (by simp [O]) (by simp [e₁, t₂])).mpr fun r hr hrl ↦ ?_⟩
+    rcases hr with rfl | rfl | rfl
+    · simp only [e₀, t₂, mem_tangentPencil₂_iff] at hrl; exact absurd hrl (by decide)
+    · rfl
+    · simp only [e₂, t₂, mem_tangentPencil₂_iff] at hrl; exact absurd hrl (by decide)
+  have ht3 : e₂ ∈ t₃ ∧ IsTangentLine O t₃ := by
+    refine ⟨by simp [e₂, t₃], (isTangentLine_of_mem_iff (p := e₂)
+      (by simp [O]) (by simp [e₂, t₃])).mpr fun r hr hrl ↦ ?_⟩
+    rcases hr with rfl | rfl | rfl
+    · simp only [e₀, t₃, mem_tangentPencil₃_iff] at hrl; exact absurd hrl (by decide)
+    · simp only [e₁, t₃, mem_tangentPencil₃_iff] at hrl; exact absurd hrl (by decide)
+    · rfl
+  refine ⟨by rw [Nat.card_zmod]; exact ⟨2, rfl⟩, hO, hcard3,
+    by rw [hcard3, Nat.card_zmod]; decide, by simp [O], by simp [O], by simp [O],
+    htri.ne₁₂, htri.ne₁₃, htri.ne₂₃, ht1, ht1',
+    fun h ↦ absurd (tangentPencil₁_inj.mp h) (by decide), ht2, ht3,
+    ⟨by simp [s₁, t₂], by simp [s₁, t₃]⟩, ⟨by simp [s₂, t₁], by simp [s₂, t₃]⟩,
+    ⟨by simp [s₃, t₁], by simp [s₃, t₂]⟩,
+    by rw [isTriangle_mk_iff_det_ne_zero, det_rows_fin3]; decide, ?_⟩
+  rintro ⟨c, hc0, hc1, hc2⟩
+  induction c using Projectivization.ind with | h v hv =>
+  rw [collinearTriple_mk_iff_det_eq_zero, det_rows_fin3] at hc0 hc1 hc2
+  have hv0 : v 0 = 2 * v 2 := by
+    have h' : -(2 * v 2) + v 0 = 0 := by simpa using hc1
+    linear_combination h'
+  have hv1 : v 1 = v 2 := by
+    have h' : v 2 - v 1 = 0 := by simpa using hc0
+    linear_combination -h'
+  have hv1' : v 1 = 2 * v 0 := by
+    have h' : v 1 - 2 * v 0 = 0 := by simpa using hc2
+    linear_combination h'
+  have hv20 : v 2 = 0 :=
+    (mul_eq_zero.mp (by linear_combination -(2 * hv0 + hv1' - hv1) :
+      (3 : ZMod 5) * v 2 = 0)).resolve_left (by decide)
+  exact hv (by ext i; fin_cases i <;> simp [hv0, hv1, hv20])
 
 end LemmaOfTangents
 
@@ -1108,25 +1209,173 @@ theorem segre_theorem_degree_two_eq {K : Type*} [Field K] [Finite K] (hodd : Odd
   obtain ⟨F, hF, hEq⟩ := segre_theorem hodd hO hcard
   exact ⟨F, hF.1, fun h0 ↦ hF.2 ![1, 0, 0] (by simp) (by simp [h0]) (by ext i; simp [h0]), hEq⟩
 
-/-- Over a finite field `K` of odd order, every smooth conic in `PG₂(K)` is projectively equivalent
-to the canonical Segre conic `X₀ X₁ + X₁ X₂ + X₂ X₀`. -/
+private lemma eq_three_mixed_of_isHomogeneous_two {K : Type*} [CommRing K]
+    {G : MvPolynomial (Fin 3) K} (hG : G.IsHomogeneous 2)
+    (he0 : MvPolynomial.eval ![1, 0, 0] G = 0)
+    (he1 : MvPolynomial.eval ![0, 1, 0] G = 0)
+    (he2 : MvPolynomial.eval ![0, 0, 1] G = 0) :
+    ∃ c₀₁ c₁₂ c₂₀ : K, ∀ v : Fin 3 → K,
+      MvPolynomial.eval v G = c₀₁ * (v 0 * v 1) + c₁₂ * (v 1 * v 2) + c₂₀ * (v 2 * v 0) := by
+  let d₀₁ : Fin 3 →₀ ℕ := Finsupp.single 0 1 + Finsupp.single 1 1
+  let d₁₂ : Fin 3 →₀ ℕ := Finsupp.single 1 1 + Finsupp.single 2 1
+  let d₂₀ : Fin 3 →₀ ℕ := Finsupp.single 2 1 + Finsupp.single 0 1
+  have h200 : G.coeff (Finsupp.single 0 2) = 0 := by
+    rw [hG.coeff_single_eq_eval 0, show Pi.single (0 : Fin 3) (1 : K) = ![1, 0, 0] by
+      ext j; fin_cases j <;> rfl, he0]
+  have h020 : G.coeff (Finsupp.single 1 2) = 0 := by
+    rw [hG.coeff_single_eq_eval 1, show Pi.single (1 : Fin 3) (1 : K) = ![0, 1, 0] by
+      ext j; fin_cases j <;> rfl, he1]
+  have h002 : G.coeff (Finsupp.single 2 2) = 0 := by
+    rw [hG.coeff_single_eq_eval 2, show Pi.single (2 : Fin 3) (1 : K) = ![0, 0, 1] by
+      ext j; fin_cases j <;> rfl, he2]
+  let c₀₁ := G.coeff d₀₁
+  let c₁₂ := G.coeff d₁₂
+  let c₂₀ := G.coeff d₂₀
+  let R : MvPolynomial (Fin 3) K :=
+    MvPolynomial.monomial d₀₁ c₀₁ + MvPolynomial.monomial d₁₂ c₁₂ +
+      MvPolynomial.monomial d₂₀ c₂₀
+  have h12' : d₀₁ ≠ d₁₂ := fun h ↦ by have := DFunLike.congr_fun h 0; simp [d₀₁, d₁₂] at this
+  have h20' : d₀₁ ≠ d₂₀ := fun h ↦ by have := DFunLike.congr_fun h 1; simp [d₀₁, d₂₀] at this
+  have h21' : d₁₂ ≠ d₂₀ := fun h ↦ by have := DFunLike.congr_fun h 1; simp [d₁₂, d₂₀] at this
+  have hGR : G = R := by
+    ext d
+    by_cases h01 : d = d₀₁
+    · subst h01; simp [R, c₀₁, MvPolynomial.coeff_monomial, h12'.symm, h20'.symm]
+    by_cases h12 : d = d₁₂
+    · subst h12; simp [R, c₁₂, MvPolynomial.coeff_monomial, h12', h21'.symm]
+    by_cases h20 : d = d₂₀
+    · subst h20; simp [R, c₂₀, MvPolynomial.coeff_monomial, h20', h21']
+    rw [show R.coeff d = 0 by
+      simp [R, MvPolynomial.coeff_monomial, Ne.symm h01, Ne.symm h12, Ne.symm h20]]
+    by_contra hc
+    have hdeg := hG hc
+    rw [Finsupp.weight_apply, Finsupp.sum_fintype _ _ (by simp)] at hdeg
+    simp only [Pi.one_apply, smul_eq_mul, mul_one, Fin.sum_univ_three] at hdeg
+    rcases hd0 : d 0 with _ | _ | _ | _ <;> rcases hd1 : d 1 with _ | _ | _ | _
+    · exact hc (by convert h002; ext j; fin_cases j <;> simp [hd0, hd1, show d 2 = 2 by omega])
+    · exact h12 (by ext j; fin_cases j <;> simp [d₁₂, hd0, hd1, show d 2 = 1 by omega])
+    · exact hc (by convert h020; ext j; fin_cases j <;> simp [hd0, hd1, show d 2 = 0 by omega])
+    · omega
+    · exact h20 (by ext j; fin_cases j <;> simp [d₂₀, hd0, hd1, show d 2 = 1 by omega])
+    · exact h01 (by ext j; fin_cases j <;> simp [d₀₁, hd0, hd1, show d 2 = 0 by omega])
+    all_goals first | omega |
+      exact hc (by convert h200; ext j; fin_cases j <;> simp [hd0, hd1, show d 2 = 0 by omega])
+  refine ⟨c₀₁, c₁₂, c₂₀, fun v ↦ ?_⟩
+  rw [hGR]
+  simp [R, MvPolynomial.eval_monomial, Fin.prod_univ_three, d₀₁, d₁₂, d₂₀]
+  ring
+
+/-- Over any finite field `K` (of even or odd order), every smooth conic in `PG₂(K)` is
+projectively equivalent to the canonical Segre conic `X₀ X₁ + X₁ X₂ + X₂ X₀` (`Segre.tex`,
+Remark 17, lines 451–456). -/
 theorem segre_theorem_conics_equiv_segreConic {K : Type*} [Field K] [Finite K]
-    (hodd : Odd (Nat.card K)) {F : MvPolynomial (Fin 3) K} (hF : IsSmoothConic F) :
+    {F : MvPolynomial (Fin 3) K} (hF : IsSmoothConic F) :
     ∃ A : Matrix.GeneralLinearGroup (Fin 3) K,
       F.projectiveZeroSet K =
-        (collineationOfMatrix A).pointEquiv '' (segreConic K).projectiveZeroSet K :=
-  segre_theorem_projectively_equivalent hodd hF.isOval_projectiveZeroSet
-    hF.ncard_projectiveZeroSet_eq
+        (collineationOfMatrix A).pointEquiv '' (segreConic K).projectiveZeroSet K := by
+  have h2card : 2 ≤ Nat.card K := Finite.one_lt_card
+  obtain ⟨p₁, p₂, p₃, hp₁, hp₂, hp₃, h₁₂, h₁₃, h₂₃⟩ := exists_three_distinct_mem
+    (s := F.projectiveZeroSet K) (by rw [hF.ncard_projectiveZeroSet_eq]; omega)
+  have htri : IsTriangle (ℙ K (Fin 3 → K)) p₁ p₂ p₃ := fun ⟨l, hl₁, hl₂, hl₃⟩ ↦ by
+    rcases hF.isOval_projectiveZeroSet l p₁ hp₁ p₂ hp₂ p₃ hp₃ hl₁ hl₂ hl₃ with h | h | h
+    · exact h₁₂ h
+    · exact h₁₃ h
+    · exact h₂₃ h
+  obtain ⟨A₁, hA₁1, hA₁2, hA₁3⟩ := exists_collineation_stdBasis_eq htri
+  let G := MvPolynomial.linearSubst A₁.val F
+  have hG : IsSmoothConic G := hF.linearSubst A₁.det_ne_zero
+  have hG_img : G.projectiveZeroSet K =
+      (collineationOfMatrix A₁).pointEquiv.symm '' F.projectiveZeroSet K := by
+    have hsub := projectiveZeroSet_linearSubst A₁⁻¹ hF.1
+    rw [inv_inv] at hsub
+    change G.projectiveZeroSet K = _ at hsub
+    rw [hsub]
+    ext p; simp only [Set.mem_image, collineationOfMatrix_inv_pointEquiv]
+  have he₀G : Projectivization.mk K (![1, 0, 0] : Fin 3 → K) (by simp) ∈ G.projectiveZeroSet K := by
+    rw [hG_img]; exact ⟨p₁, hp₁, by rw [← hA₁1, Equiv.symm_apply_apply]⟩
+  have he₁G : Projectivization.mk K (![0, 1, 0] : Fin 3 → K) (by simp) ∈ G.projectiveZeroSet K := by
+    rw [hG_img]; exact ⟨p₂, hp₂, by rw [← hA₁2, Equiv.symm_apply_apply]⟩
+  have he₂G : Projectivization.mk K (![0, 0, 1] : Fin 3 → K) (by simp) ∈ G.projectiveZeroSet K := by
+    rw [hG_img]; exact ⟨p₃, hp₃, by rw [← hA₁3, Equiv.symm_apply_apply]⟩
+  obtain ⟨c₀₁, c₁₂, c₂₀, hGeval⟩ := eq_three_mixed_of_isHomogeneous_two hG.1
+    (by simpa using (hG.1.mem_projectiveZeroSet_mk_iff _).mp he₀G)
+    (by simpa using (hG.1.mem_projectiveZeroSet_mk_iff _).mp he₁G)
+    (by simpa using (hG.1.mem_projectiveZeroSet_mk_iff _).mp he₂G)
+  have hc₀₁ : c₀₁ ≠ 0 := fun h0 ↦
+    not_line_subset_of_isSmoothConic hG (Projectivization.mk K (![0, 0, 1] : Fin 3 → K) (by simp))
+      fun p hp ↦ by
+        induction p using Projectivization.ind with | h v hv =>
+        have hv2 : v 2 = 0 := by simpa using (mem_mk_iff_dot3 hv _).mp hp
+        rw [hG.1.mem_projectiveZeroSet_mk_iff hv, MvPolynomial.aeval_eq_eval, hGeval]
+        simp [h0, hv2]
+  have hc₁₂ : c₁₂ ≠ 0 := fun h0 ↦
+    not_line_subset_of_isSmoothConic hG (Projectivization.mk K (![1, 0, 0] : Fin 3 → K) (by simp))
+      fun p hp ↦ by
+        induction p using Projectivization.ind with | h v hv =>
+        have hv0 : v 0 = 0 := by simpa using (mem_mk_iff_dot3 hv _).mp hp
+        rw [hG.1.mem_projectiveZeroSet_mk_iff hv, MvPolynomial.aeval_eq_eval, hGeval]
+        simp [h0, hv0]
+  have hc₂₀ : c₂₀ ≠ 0 := fun h0 ↦
+    not_line_subset_of_isSmoothConic hG (Projectivization.mk K (![0, 1, 0] : Fin 3 → K) (by simp))
+      fun p hp ↦ by
+        induction p using Projectivization.ind with | h v hv =>
+        have hv1 : v 1 = 0 := by simpa using (mem_mk_iff_dot3 hv _).mp hp
+        rw [hG.1.mem_projectiveZeroSet_mk_iff hv, MvPolynomial.aeval_eq_eval, hGeval]
+        simp [h0, hv1]
+  have hDdet : (Matrix.diagonal ![c₁₂, c₂₀, c₀₁]).det ≠ 0 := by
+    rw [Matrix.det_diagonal, Fin.prod_univ_three]
+    exact mul_ne_zero (mul_ne_zero hc₁₂ hc₂₀) hc₀₁
+  let D := Matrix.GeneralLinearGroup.mkOfDetNeZero (Matrix.diagonal ![c₁₂, c₂₀, c₀₁]) hDdet
+  have hH_eq : (MvPolynomial.linearSubst D.val G).projectiveZeroSet K =
+      (segreConic K).projectiveZeroSet K := by
+    ext p; induction p using Projectivization.ind with | h v hv =>
+    have hH2 : (MvPolynomial.linearSubst D.val G).IsHomogeneous 2 :=
+      (hG.linearSubst D.det_ne_zero).1
+    rw [hH2.mem_projectiveZeroSet_mk_iff hv,
+      (isHomogeneous_segreConic K).mem_projectiveZeroSet_mk_iff hv,
+      MvPolynomial.aeval_eq_eval, MvPolynomial.eval_linearSubst, hGeval, eval_segreConic_eq]
+    have hDv0 : (D.val *ᵥ v) 0 = c₁₂ * v 0 := by simp [D, Matrix.mulVec_diagonal]
+    have hDv1 : (D.val *ᵥ v) 1 = c₂₀ * v 1 := by simp [D, Matrix.mulVec_diagonal]
+    have hDv2 : (D.val *ᵥ v) 2 = c₀₁ * v 2 := by simp [D, Matrix.mulVec_diagonal]
+    rw [hDv0, hDv1, hDv2]
+    have hprod_ne : c₀₁ * c₁₂ * c₂₀ ≠ 0 := mul_ne_zero (mul_ne_zero hc₀₁ hc₁₂) hc₂₀
+    have hfac : c₀₁ * (c₁₂ * v 0 * (c₂₀ * v 1)) + c₁₂ * (c₂₀ * v 1 * (c₀₁ * v 2)) +
+        c₂₀ * (c₀₁ * v 2 * (c₁₂ * v 0)) =
+        (c₀₁ * c₁₂ * c₂₀) * (v 0 * v 1 + v 1 * v 2 + v 2 * v 0) := by ring
+    rw [hfac, mul_eq_zero, or_iff_right_iff_imp]
+    exact fun h ↦ absurd h hprod_ne
+  have hH_img : (MvPolynomial.linearSubst D.val G).projectiveZeroSet K =
+      (collineationOfMatrix D).pointEquiv.symm '' G.projectiveZeroSet K := by
+    have hsub := projectiveZeroSet_linearSubst D⁻¹ hG.1
+    rw [inv_inv] at hsub; rw [hsub]
+    ext p; simp only [Set.mem_image, collineationOfMatrix_inv_pointEquiv]
+  refine ⟨A₁ * D, ?_⟩
+  ext p; constructor
+  · intro hp
+    have hpG : (collineationOfMatrix A₁).pointEquiv.symm p ∈ G.projectiveZeroSet K :=
+      hG_img ▸ ⟨p, hp, rfl⟩
+    have hpH : (collineationOfMatrix D).pointEquiv.symm
+        ((collineationOfMatrix A₁).pointEquiv.symm p) ∈
+        (segreConic K).projectiveZeroSet K :=
+      hH_eq ▸ hH_img ▸ ⟨_, hpG, rfl⟩
+    refine ⟨_, hpH, ?_⟩
+    rw [collineationOfMatrix_mul_pointEquiv, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
+  · rintro ⟨q, hq, rfl⟩
+    obtain ⟨r, hrG, hr⟩ := hH_img ▸ (hH_eq.symm ▸ hq)
+    obtain ⟨s, hsF, hs⟩ := hG_img ▸ hrG
+    rw [collineationOfMatrix_mul_pointEquiv, ← hr, Equiv.apply_symm_apply, ← hs,
+      Equiv.apply_symm_apply]
+    exact hsF
 
-/-- Over a finite field `K` of odd order, any two smooth conics in `PG₂(K)` are projectively
-equivalent via a matrix collineation `collineationOfMatrix A`. -/
+/-- Over any finite field `K` (of even or odd order), any two smooth conics in `PG₂(K)` are
+projectively equivalent via a matrix collineation `collineationOfMatrix A` (`Segre.tex`, Remark 17,
+lines 451–456). -/
 theorem all_smooth_conics_projectively_equivalent {K : Type*} [Field K] [Finite K]
-    (hodd : Odd (Nat.card K)) {F G : MvPolynomial (Fin 3) K}
-    (hF : IsSmoothConic F) (hG : IsSmoothConic G) :
+    {F G : MvPolynomial (Fin 3) K} (hF : IsSmoothConic F) (hG : IsSmoothConic G) :
     ∃ A : Matrix.GeneralLinearGroup (Fin 3) K,
       G.projectiveZeroSet K = (collineationOfMatrix A).pointEquiv '' F.projectiveZeroSet K := by
-  obtain ⟨AF, hAF⟩ := segre_theorem_conics_equiv_segreConic hodd hF
-  obtain ⟨AG, hAG⟩ := segre_theorem_conics_equiv_segreConic hodd hG
+  obtain ⟨AF, hAF⟩ := segre_theorem_conics_equiv_segreConic hF
+  obtain ⟨AG, hAG⟩ := segre_theorem_conics_equiv_segreConic hG
   refine ⟨AG * AF⁻¹, ?_⟩
   rw [hAG, hAF]; ext p; simp only [Set.mem_image]
   constructor
@@ -1141,7 +1390,7 @@ theorem all_smooth_conics_projectively_equivalent {K : Type*} [Field K] [Finite 
 
 end SegreTheorem
 
-/-! ### 4. Concrete intended-domain witnesses in `PG₂(ZMod 3)` and `PG₂(ZMod 5)` -/
+/-! ### 4. Concrete intended-domain witnesses in `PG₂(ZMod 2)`, `PG₂(ZMod 3)`, and `PG₂(ZMod 5)` -/
 
 section ConcreteWitnesses
 
@@ -1217,6 +1466,24 @@ theorem segreConic_zmodFive_witness :
       htri.ne₁₂ htri.ne₁₃ htri.ne₂₃
   exact ⟨hO, by rw [hcard, Nat.card_zmod], segre_theorem hodd hO hcard,
     ⟨t₁, t₂, t₃, s₁, s₂, s₃, ht₁.2, ht₂.2, ht₃.2, hs₁, hs₂, hs₃, hTs, hpersp⟩⟩
+
+/-- In even order `PG₂(ZMod 2)`, `parabolaConic (ZMod 2)` and `segreConic (ZMod 2)` are distinct
+`3`-point smooth conics that are projectively equivalent by
+`all_smooth_conics_projectively_equivalent`. -/
+theorem all_smooth_conics_zmodTwo_witness :
+    Even (Nat.card (ZMod 2)) ∧
+      IsSmoothConic (parabolaConic (ZMod 2)) ∧
+      IsSmoothConic (segreConic (ZMod 2)) ∧
+      ((parabolaConic (ZMod 2)).projectiveZeroSet (ZMod 2)).ncard = 3 ∧
+      ∃ A : Matrix.GeneralLinearGroup (Fin 3) (ZMod 2),
+        (segreConic (ZMod 2)).projectiveZeroSet (ZMod 2) =
+          (collineationOfMatrix A).pointEquiv ''
+            (parabolaConic (ZMod 2)).projectiveZeroSet (ZMod 2) := by
+  have hP := isSmoothConic_parabolaConic (ZMod 2)
+  have hS := isSmoothConic_segreConic (ZMod 2)
+  refine ⟨by rw [Nat.card_zmod]; exact ⟨1, rfl⟩, hP, hS,
+    by rw [hP.ncard_projectiveZeroSet_eq, Nat.card_zmod],
+    all_smooth_conics_projectively_equivalent hP hS⟩
 
 end ConcreteWitnesses
 

@@ -19,10 +19,10 @@ import Mathlib.Probability.Independence.Integration
 /-!
 # Ginibre and Diluted Random Tensor Examples
 
-Real and complex Ginibre random tensors (`\label{Example}`, item 1), finite-$N$ diluted measures
-(`\eqref{ConvexDistr}`), standard-axioms refutation of the literal normalization in
-`\eqref{ConvexDistr}` and of constant $p_N = 1/3$ under $(N^k p_N)^{-1/2}$ scaling, and the
-repaired diluted random tensor theorem (`\label{Example}`, item 2).
+Real and complex Ginibre random tensors (Example 1.3, item 1), finite-$N$ diluted measures
+(Eq. (1.4)), standard-axioms refutation of the literal normalization in
+Eq. (1.4) and of constant $p_N = 1/3$ under $(N^k p_N)^{-1/2}$ scaling, and the
+repaired diluted random tensor theorem (Example 1.3, item 2).
 
 ## Main declarations
 
@@ -39,21 +39,21 @@ repaired diluted random tensor theorem (`\label{Example}`, item 2).
   diluted tensor ensembles under repaired $(N^k p_N)^{-1/2}$ and literal $\sigma_N^{-2}$
   normalizations.
 - `not_example2_literal_normalization`: standard-Lean-axioms disproof of both the literal
-  $\sigma_N^{-2}$ scaling in `\eqref{ConvexDistr}` and constant $p_N = 1/3$ without $p_N \to 0$.
+  $\sigma_N^{-2}$ scaling in Eq. (1.4) and constant $p_N = 1/3$ without $p_N \to 0$.
 - `isRandomTensorModel_diluted`, `isRandomTensorModel_diluted_of_singleton_zero`: repaired
   diluted random tensor theorem under $p_N \to 0 \lor \int y\,d\mu = 0$.
 
 ## Source correspondence
 
-Formalizes Example `\label{Example}` (items 1 and 2, `\eqref{ConvexDistr}`) of
+Formalizes Example 1.3 (items 1 and 2, Eq. (1.4)) of
 `arXiv:2307.11439v1`.
 
 ## Formalization Notes
 
-In Example `\label{Example}`, item 1 (`tensor-hyper.tex:135`) states the matrix-case scaling
+In Example 1.3, item 1 (`tensor-hyper.tex:135`) states the matrix-case scaling
 $\sqrt{N} M_N$ rather than the order-$2k$ scaling $N^{k/2} M_N$ required for `Hypothesis`
-`\ref{TensorModel}`; see `not_example1_literal_sqrtN` for the disproof at $k \ge 2$. In item 2
-(`\eqref{ConvexDistr}`), the literal scaling $\sigma_N^{-2}(x - \alpha p_N)$ with
+Hypothesis 1.2; see `not_example1_literal_sqrtN` for the disproof at $k \ge 2$. In item 2
+(Eq. (1.4)), the literal scaling $\sigma_N^{-2}(x - \alpha p_N)$ with
 $\sigma_N = N^k p_N(\beta^2 - |\alpha|^2 p_N)$ yields $N^k \mathbb{E}[|m_N|^2] =
 \sigma_N^{-3} \to 0$ rather than $\beta^2$, and even under the intended $(N^k p_N)^{-1/2}$
 scaling the limit is $(\beta^2 - p_\infty|\alpha|^2, \mathbb{E}[y^2] - p_\infty\alpha^2)$
@@ -451,7 +451,7 @@ theorem isRandomTensorModel_complexGinibre {k : ℕ} (hk : 1 ≤ k) :
       _ = ((N : ℝ) ^ k * (s N) ^ 2) * (s N * C) := by ring
       _ = (1 / 2 : ℝ) * s N * C := by rw [hs_sq]; field_simp
 
-/-- Literal $\sqrt{N}$-normalized real Ginibre tensor as written in `\label{Example}` item 1
+/-- Literal $\sqrt{N}$-normalized real Ginibre tensor as written in Example 1.3 item 1
 (`tensor-hyper.tex:135`): $N^{-1/2} G_N$. -/
 noncomputable def realGinibreLiteralTensor (k N : ℕ) :
     ((Fin (2 * k) → Fin N) → ℝ) → (Fin (2 * k) → Fin N) → ℂ :=
@@ -468,7 +468,7 @@ theorem realGinibreLiteralTensor_apply (k N : ℕ) (ω : (Fin (2 * k) → Fin N)
     realGinibreLiteralTensor k N ω idx = (((Real.sqrt (N : ℝ))⁻¹ : ℝ) : ℂ) * (ω idx : ℂ) := by
   rw [realGinibreLiteralTensor_def]
 
-/-- Literal $\sqrt{N}$-normalized complex Ginibre tensor as written in `\label{Example}` item 1
+/-- Literal $\sqrt{N}$-normalized complex Ginibre tensor as written in Example 1.3 item 1
 (`tensor-hyper.tex:135`): $(2N)^{-1/2} (X_N + i Y_N)$. -/
 noncomputable def complexGinibreLiteralTensor (k N : ℕ) :
     ((Fin (2 * k) → Fin N) → ℝ × ℝ) → (Fin (2 * k) → Fin N) → ℂ :=
@@ -487,7 +487,7 @@ theorem complexGinibreLiteralTensor_apply (k N : ℕ) (ω : (Fin (2 * k) → Fin
       (((Real.sqrt (2 * (N : ℝ)))⁻¹ : ℝ) : ℂ) * ((ω idx).1 + Complex.I * (ω idx).2) := by
   rw [complexGinibreLiteralTensor_def]
 
-/-- Standard-Lean-axioms disproof of `\label{Example}` item 1 (`tensor-hyper.tex:135`): for
+/-- Standard-Lean-axioms disproof of Example 1.3 item 1 (`tensor-hyper.tex:135`): for
 every $k \ge 2$, the literal $\sqrt{N}$ scaling gives $N^k \mathbb{E}[\|m_N\|^2] = N^{k-1} \to
 \infty$, refuting `IsRandomTensorModel` for both real and complex Ginibre tensors. -/
 theorem not_example1_literal_sqrtN {k : ℕ} (hk : 2 ≤ k) :
@@ -677,7 +677,7 @@ theorem dilutedTensor_apply (k : ℕ) (p : ℕ → ℝ) (μ : Measure ℂ) (N : 
   rw [dilutedTensor_def]
 
 /-- The quantity $\sigma_N = N^k p_N(\beta^2 - |\alpha|^2 p_N)$ in the literal formula of
-`\eqref{ConvexDistr}`. -/
+Eq. (1.4). -/
 noncomputable def dilutedLiteralSigma (k : ℕ) (p : ℕ → ℝ) (μ : Measure ℂ) (N : ℕ) : ℝ :=
   (N : ℝ) ^ k * p N * ((∫ y, ‖y‖ ^ 2 ∂μ) - ‖∫ y, y ∂μ‖ ^ 2 * p N)
 
@@ -686,7 +686,7 @@ theorem dilutedLiteralSigma_def (k : ℕ) (p : ℕ → ℝ) (μ : Measure ℂ) (
       (N : ℝ) ^ k * p N * ((∫ y, ‖y‖ ^ 2 ∂μ) - ‖∫ y, y ∂μ‖ ^ 2 * p N) := by
   rw [dilutedLiteralSigma]
 
-/-- Diluted random tensor with the literal $\sigma_N^{-2}$ scaling of `\eqref{ConvexDistr}`. -/
+/-- Diluted random tensor with the literal $\sigma_N^{-2}$ scaling of Eq. (1.4). -/
 noncomputable def dilutedLiteralTensor (k : ℕ) (p : ℕ → ℝ) (μ : Measure ℂ) (N : ℕ) :
     ((Fin (2 * k) → Fin N) → ℂ) → (Fin (2 * k) → Fin N) → ℂ :=
   fun ω idx ↦
@@ -833,7 +833,7 @@ private lemma integral_diluted_sq {μ : Measure ℂ} [IsProbabilityMeasure μ]
     integral_const_mul, hsq, hmean, integral_const, probReal_univ, one_smul]
   ring
 
-/-- Standard-Lean-axioms disproof of Example `\label{Example}`, item 2 (`\eqref{ConvexDistr}`):
+/-- Standard-Lean-axioms disproof of Example 1.3, item 2 (Eq. (1.4)):
 1. With the literal $\sigma_N^{-2}(x - \alpha p_N)$ normalization, $k = 1$, $\mu = \delta_1$, and
    $p_N = (\sqrt{N} + 3)^{-1} \in (0, 1/2)$ (so $N p_N \to \infty$), the rescaled second moment
    $N \mathbb{E}[|m_N|^2]$ tends to $0$, refuting `IsRandomTensorModel` for every $(c, c')$.
@@ -1023,7 +1023,7 @@ theorem not_example2_literal_normalization :
     ⟨hp_lit_bd, hp_lit_lim, hlit_moment_lim, hnot_lit⟩,
     ⟨hconst_bd, hconst_lim, hconst_eq, ⟨hβ, hc'⟩, hnot_const⟩⟩
 
-/-- Repaired diluted random tensor theorem (`\label{Example}`, item 2): with the scaling
+/-- Repaired diluted random tensor theorem (Example 1.3, item 2): with the scaling
 $(N^k p_N)^{-1/2}(x - \alpha p_N)$, assuming $p_N \in (0, 1]$, $N^k p_N \to \infty$,
 $0 < \int \|y\|^2\,d\mu$, and $p_N \to 0 \lor \int y\,d\mu = 0$, the diluted tensor satisfies
 `IsRandomTensorModel` with parameter $(\int \|y\|^2\,d\mu, \int y^2\,d\mu)$. -/

@@ -39,6 +39,7 @@ open scoped Matrix
 section WeightedEmpiricalMeasure
 
 /-- Weighted empirical measure on `Fin n` assigning mass proportional to `w i` at `i`. -/
+@[nolint defsWithUnderscore]
 noncomputable def weightedEmpiricalMeasure {n : ℕ} (w : Fin n → ℝ) : Measure (Fin n) :=
   Measure.sum (fun i : Fin n ↦ ENNReal.ofReal (w i / ∑ j, w j) • Measure.dirac i)
 theorem weightedEmpiricalMeasure_def {n : ℕ} (w : Fin n → ℝ) :
@@ -121,6 +122,7 @@ end WeightedEmpiricalMeasure
 section Matrices
 
 /-- The `(n - 1) × n` finite-difference matrix encoding `μ i ≤ μ (i + 1)` as `A *ᵥ μ ≥ 0`. -/
+@[nolint defsWithUnderscore]
 def diffConstraintMatrix (n : ℕ) : Matrix (Fin (n - 1)) (Fin n) ℝ :=
   Matrix.of fun i j ↦ (if i.1 + 1 = j.1 then 1 else 0) - (if i.1 = j.1 then 1 else 0)
 theorem diffConstraintMatrix_def (n : ℕ) :
@@ -180,6 +182,7 @@ theorem diffConstraintMatrix_mulVec_nonneg_iff {n : ℕ} (μ : Fin n → ℝ) :
   | succ d ih => intro hjd; exact le_trans (ih (by omega)) (h ⟨i.1 + d, by omega⟩)
 
 /-- The diagonal weight matrix `diag(w)`. -/
+@[nolint defsWithUnderscore]
 def weightDiagMatrix {n : ℕ} (w : Fin n → ℝ) : Matrix (Fin n) (Fin n) ℝ := Matrix.diagonal w
 theorem weightDiagMatrix_def {n : ℕ} (w : Fin n → ℝ) :
     weightDiagMatrix w = Matrix.diagonal w := by rfl
@@ -202,6 +205,7 @@ end Matrices
 section ComplexityAndBlocks
 
 /-- The number of maximal constant blocks in the isotonic PAVA solution. -/
+@[nolint defsWithUnderscore]
 noncomputable def complexityNumber {n : ℕ} (w y : Fin n → ℝ) : ℕ :=
   (ProbabilityTheory.isotoneStandardPavaStack w y).length
 theorem complexityNumber_def {n : ℕ} (w y : Fin n → ℝ) :
@@ -291,6 +295,7 @@ theorem pos_of_fin_complexityNumber {n : ℕ} {w y : Fin n → ℝ}
   lt_of_lt_of_le (lt_of_le_of_lt (Nat.zero_le k.1) k.isLt) (complexityNumber_le w y)
 
 /-- Inclusive left endpoint of the `k`-th PAVA block. -/
+@[nolint defsWithUnderscore]
 noncomputable def blockLeft {n : ℕ} (w y : Fin n → ℝ) (k : Fin (complexityNumber w y)) : ℕ :=
   ((ProbabilityTheory.isotoneStandardPavaStack w y)[k.1]'(complexityNumber_def w y ▸ k.isLt)).left
 theorem blockLeft_def {n : ℕ} (w y : Fin n → ℝ) (k : Fin (complexityNumber w y)) :
@@ -298,6 +303,7 @@ theorem blockLeft_def {n : ℕ} (w y : Fin n → ℝ) (k : Fin (complexityNumber
       ((ProbabilityTheory.isotoneStandardPavaStack w y)[k.1]'(complexityNumber_def w y ▸
         k.isLt)).left := by rfl
 /-- Exclusive right endpoint of the `k`-th PAVA block. -/
+@[nolint defsWithUnderscore]
 noncomputable def blockRight {n : ℕ} (w y : Fin n → ℝ) (k : Fin (complexityNumber w y)) : ℕ :=
   ((ProbabilityTheory.isotoneStandardPavaStack w y)[k.1]'(complexityNumber_def w y ▸
     k.isLt)).right
@@ -306,6 +312,7 @@ theorem blockRight_def {n : ℕ} (w y : Fin n → ℝ) (k : Fin (complexityNumbe
       ((ProbabilityTheory.isotoneStandardPavaStack w y)[k.1]'(complexityNumber_def w y ▸
         k.isLt)).right := by rfl
 /-- Finite index set `[blockLeft k, blockRight k)` in `Fin n` of the `k`-th PAVA block. -/
+@[nolint defsWithUnderscore]
 noncomputable def blockFinset {n : ℕ} (w y : Fin n → ℝ)
     (k : Fin (complexityNumber w y)) : Finset (Fin n) :=
   ((ProbabilityTheory.isotoneStandardPavaStack w y)[k.1]'(complexityNumber_def w y ▸
@@ -315,6 +322,7 @@ theorem blockFinset_def {n : ℕ} (w y : Fin n → ℝ) (k : Fin (complexityNumb
       ((ProbabilityTheory.isotoneStandardPavaStack w y)[k.1]'(complexityNumber_def w y ▸
         k.isLt)).finset n := by rfl
 /-- Weighted response mean on the `k`-th PAVA block. -/
+@[nolint defsWithUnderscore]
 noncomputable def blockMean {n : ℕ} (w y : Fin n → ℝ) (k : Fin (complexityNumber w y)) : ℝ :=
   ((ProbabilityTheory.isotoneStandardPavaStack w y)[k.1]'(complexityNumber_def w y ▸
     k.isLt)).mean
@@ -457,6 +465,7 @@ end ComplexityAndBlocks
 section StepExtensionAndPartition
 
 /-- The maximal PAVA block index whose left threshold does not exceed `π ξ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def stepBlockIndex {n : ℕ} {χ : Type*} (w : Fin n → ℝ) (x : Fin n → χ)
     (π : χ → ℝ) (y : Fin n → ℝ) (ξ : χ) (hn : 0 < n) : Fin (complexityNumber w y) :=
   (@Finset.filter (Fin (complexityNumber w y))
@@ -501,6 +510,7 @@ theorem stepBlockIndex_mono_of_le {n : ℕ} {χ : Type*} (w : Fin n → ℝ) (x 
   exact hj.imp id (fun h ↦ le_trans h hξ)
 
 /-- Left-endpoint step-function extension of the isotonic regression estimator to `χ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def isotonicStepExtension {n : ℕ} {χ : Type*} (w : Fin n → ℝ) (x : Fin n → χ)
     (π : χ → ℝ) (y : Fin n → ℝ) (ξ : χ) : ℝ :=
   @dite ℝ (0 < n ∧ ∀ j, 0 < w j) (Classical.propDecidable _)
@@ -603,6 +613,7 @@ theorem isotonicStepExtension_mono_of_le {n : ℕ} {χ : Type*} (w : Fin n → �
   · rw [isotonicStepExtension_def, isotonicStepExtension_def]; split_ifs; simp_all
 
 /-- Covariate-space partition cell `{ξ : χ | isotonicStepExtension w x π y ξ = blockMean k}`. -/
+@[nolint defsWithUnderscore]
 def covariatePartition {n : ℕ} {χ : Type*} (w : Fin n → ℝ) (x : Fin n → χ) (π : χ → ℝ)
     (y : Fin n → ℝ) (k : Fin (complexityNumber w y)) : Set χ :=
   {ξ : χ | isotonicStepExtension w x π y ξ = blockMean w y k}
@@ -648,6 +659,7 @@ end StepExtensionAndPartition
 section TieAveragingAndLocationScale
 
 /-- Equivalence class `{j : Fin n | r j = r i}` of indices tied with `i` under `r`. -/
+@[nolint defsWithUnderscore]
 noncomputable def tieClass {n : ℕ} (r : Fin n → ℝ) (i : Fin n) : Finset (Fin n) :=
   ProbabilityTheory.levelFinset r (r i)
 theorem tieClass_def {n : ℕ} (r : Fin n → ℝ) (i : Fin n) :
@@ -662,6 +674,7 @@ theorem tieClass_eq_of_eq {n : ℕ} {r : Fin n → ℝ} {i j : Fin n} (h : r i =
     tieClass r i = tieClass r j := by rw [tieClass_def, tieClass_def, h]
 
 /-- Tie-averaged case weights assigning `(∑_{j : r j = r i} w j) / #{j : r j = r i}` to `i`. -/
+@[nolint defsWithUnderscore]
 noncomputable def tieAveragedWeights {n : ℕ} (r w : Fin n → ℝ) (i : Fin n) : ℝ :=
   ProbabilityTheory.setWeight w (tieClass r i) / (tieClass r i).card
 theorem tieAveragedWeights_def {n : ℕ} (r w : Fin n → ℝ) :
@@ -676,6 +689,7 @@ theorem tieAveragedWeights_pos {n : ℕ} (r : Fin n → ℝ) {w : Fin n → ℝ}
     (Nat.cast_pos.mpr (tieClass_nonempty r i).card_pos)
 
 /-- Tie-averaged responses assigning the weighted mean over `tieClass r i` to `i`. -/
+@[nolint defsWithUnderscore]
 noncomputable def tieAveragedResponses {n : ℕ} (r w y : Fin n → ℝ) (i : Fin n) : ℝ :=
   ProbabilityTheory.weightedMean w y (tieClass r i)
 theorem tieAveragedResponses_def {n : ℕ} (r w y : Fin n → ℝ) :
@@ -716,6 +730,7 @@ theorem sum_tieClass_tieAveragedWeights_mul_responses {n : ℕ} (r : Fin n → �
     ProbabilityTheory.setWeight_mul_weightedMean hw y (tieClass r i)]
 
 /-- Location-scale response vector `μ + σ • ε`. -/
+@[nolint defsWithUnderscore]
 def locationScaleY {n : ℕ} (μ ε : Fin n → ℝ) (σ : ℝ) : Fin n → ℝ := fun i ↦ μ i + σ * ε i
 theorem locationScaleY_def {n : ℕ} (μ ε : Fin n → ℝ) (σ : ℝ) :
     locationScaleY μ ε σ = fun i ↦ μ i + σ * ε i := by rfl
@@ -723,5 +738,41 @@ theorem locationScaleY_def {n : ℕ} (μ ε : Fin n → ℝ) (σ : ℝ) :
     locationScaleY μ ε σ i = μ i + σ * ε i := by rfl
 
 end TieAveragingAndLocationScale
+
+/-! ### General subgradient Bregman loss -/
+
+section BregmanSubgradLoss
+
+/-- Pointwise Bregman loss generated by `φ : ℝ → ℝ` with subgradient selection `φ' : ℝ → ℝ`:
+`bregmanSubgradLoss φ φ' y μ = φ y - φ μ - φ' μ * (y - μ)`. -/
+@[nolint defsWithUnderscore]
+def bregmanSubgradLoss (φ φ' : ℝ → ℝ) (y μ : ℝ) : ℝ :=
+  φ y - φ μ - φ' μ * (y - μ)
+
+/-- Definitional expansion of `bregmanSubgradLoss`. -/
+theorem bregmanSubgradLoss_def (φ φ' : ℝ → ℝ) (y μ : ℝ) :
+    bregmanSubgradLoss φ φ' y μ = φ y - φ μ - φ' μ * (y - μ) := by rfl
+
+/-- Vanishing of `bregmanSubgradLoss` on the diagonal `y = μ`. -/
+@[simp, grind =]
+theorem bregmanSubgradLoss_self (φ φ' : ℝ → ℝ) (y : ℝ) :
+    bregmanSubgradLoss φ φ' y y = 0 := by
+  rw [bregmanSubgradLoss_def]
+  ring
+
+/-- Three-point identity for `bregmanSubgradLoss` with arbitrary subgradient `φ'`. -/
+theorem bregmanSubgradLoss_three_point (φ φ' : ℝ → ℝ) (y μ g : ℝ) :
+    bregmanSubgradLoss φ φ' y g =
+      bregmanSubgradLoss φ φ' y μ + bregmanSubgradLoss φ φ' μ g +
+        (y - μ) * (φ' μ - φ' g) := by
+  simp only [bregmanSubgradLoss_def]
+  ring
+
+/-- Compatibility with `ProbabilityTheory.bregmanPointwiseLoss` when `φ' = deriv φ`. -/
+theorem bregmanSubgradLoss_eq_bregmanPointwiseLoss (φ : ℝ → ℝ) (y μ : ℝ) :
+    bregmanSubgradLoss φ (deriv φ) y μ = ProbabilityTheory.bregmanPointwiseLoss φ y μ := by
+  rw [bregmanSubgradLoss_def, ProbabilityTheory.bregmanPointwiseLoss_def]
+
+end BregmanSubgradLoss
 
 end Papers.arxiv_2301_02692

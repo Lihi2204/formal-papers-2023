@@ -41,10 +41,10 @@ The notes below record mathematical statement discrepancies identified while for
 - **Title**: *Spectral properties of the Rhaly operator on weighted null sequence spaces and associated operator ideals*
 - **Author(s)**: Arnab Patra, Jyoti Rani, Sanjay Kumar Mahto
 - **Copyright**: Copyright © 2023 Arnab Patra, Jyoti Rani, Sanjay Kumar Mahto (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2305.04624 (`arXiv:2305.04624`); arXiv math.SP (2023)
+- **Source**: https://arxiv.org/abs/2305.04624 (`arXiv:2305.04624v1`); arXiv math.SP (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Scope
 
@@ -68,7 +68,6 @@ All definitions, lemmas, propositions, theorems, corollaries, remarks, and examp
 
 ### Paper Modules (`Papers/arxiv_2305_04624`)
 
-- [`Papers/arxiv_2305_04624.lean`](Papers/arxiv_2305_04624/) — root umbrella re-exporting all seven paper modules.
 - [`WeightedC0Rhaly.lean`](Papers/arxiv_2305_04624/WeightedC0Rhaly.lean) — Rhaly matrix `rhalyMatrix`, bounded operator `rhalyOp`, boundedness & exact norm (Theorem 3.1), compactness (Theorem 3.2), unweighted/necessary remarks (Remark 3.3), antitone-weight bounds (Corollary 3.4), non-necessity example (Example 3.5), column-weight counterexamples (Lemma 2.2), and Banach-transpose action formulas.
 - [`SpectralAsymptotics.lean`](Papers/arxiv_2305_04624/SpectralAsymptotics.lean) — asymptotic equivalence `SeqAsymp`, disk-inversion equivalences (Remark 4.6), repaired tail-product asymptotics (Lemma 4.1, Lemma 4.2, estimate (4.9)), unconditional product estimates, and `logPerturbSeq` counterexamples to unguarded Lemmas 4.1–4.2.
 - [`ResolventBound.lean`](Papers/arxiv_2305_04624/ResolventBound.lean) — explicit inverse matrix `rhalyResolventMatrix`, exact matrix-class resolvent characterization, and unconditional spectrum enclosure (Theorem 4.8 / Theorem 4.9(iv)).
@@ -114,11 +113,12 @@ All definitions, lemmas, propositions, theorems, corollaries, remarks, and examp
 To build and verify axioms for the paper and its three supporting `PaperLib` modules:
 
 ```bash
+lake build
 lake build \
   PaperLib.Analysis.SequenceSpace.WeightedC0 \
   PaperLib.Analysis.Spectral.BanachDualSpectrum \
   PaperLib.Analysis.OperatorIdeal.AdditiveSNumber
-lake exe axioms --module Papers.arxiv_2305_04624
+lake exe axioms --root Papers
 lake exe axioms --module PaperLib.Analysis.SequenceSpace.WeightedC0
 lake exe axioms --module PaperLib.Analysis.Spectral.BanachDualSpectrum
 lake exe axioms --module PaperLib.Analysis.OperatorIdeal.AdditiveSNumber

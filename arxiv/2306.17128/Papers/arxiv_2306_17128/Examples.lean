@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 The Formal Papers contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The Formal Papers contributors
+-/
 module
 
 /- Source paper attribution (adapted work):
@@ -18,6 +23,7 @@ public import Mathlib.Analysis.Normed.Module.Connected
 public import TauCeti.Geometry.Manifold.Riemannian.Circle
 public import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.Basic
 
+import Papers.arxiv_2306_17128.FutureCausalCompleteness
 import PaperLib.Geometry.Lorentzian.CauchyHorizonSlice
 import PaperLib.Geometry.Lorentzian.NullCausalityEncoding
 import PaperLib.Geometry.Lorentzian.NullDistanceTopology
@@ -41,19 +47,23 @@ the `(1 + n)`-dimensional punctured Minkowski examples), including:
   and past Cauchy hypersurfaces are necessarily connected (and showing level sets of a time
   function need not be connected).
 * A punctured Minkowski counterexample showing that a locally anti-Lipschitz time function need
-  not globally encode causality (`[SorVega]`).
+  not globally encode causality (`[SorVega]`), both for `nullDist`/`LipCausalLe` and for
+  `piecewiseNullDist`/`CausalLe`.
 * A compact-slice Lorentzian product witness on `Circle × ℝ` satisfying properness, compact
-  future causally complete Lipschitz Cauchy slices, global causality encoding, and Lipschitz
-  global hyperbolicity, under standard Lean axioms.
+  future causally complete Lipschitz and piecewise-smooth Cauchy slices, global causality encoding
+  (both locally Lipschitz and piecewise-smooth), and global hyperbolicity (`dim = 1 + 1`), under
+  standard Lean axioms.
 
 ## Source correspondence
 
 * `main.tex` (arXiv:2306.17128v1):
   - `not_isPreconnected_levelSet_witness` (line 314)
-  - `not_encodesCausality_timeFunction_witness` (line 340)
+  - `not_encodesCausality_timeFunction_witness`,
+    `not_encodesCausality_piecewiseNullDist_witness` (line 340)
   - `not_isPreconnected_futureCauchy_wedge_counterexample`,
     `not_isPreconnected_pastCauchy_wedge_counterexample` (line 360)
-  - `compact_slice_circle_prod_witness` (line 366, Corollary 5)
+  - `compact_slice_circle_prod_witness`, `compact_slice_circle_prod_piecewise_witness`
+    (line 366, Corollary 5)
 -/
 
 public section
@@ -806,35 +816,36 @@ private theorem affine_segment_isLipPastCausalCurveOn {U : Opens (ℝ × ℝ)}
     minkowskiMetric2_apply, minkowskiMetric2_apply, minkowskiTimeOrientation2_apply, hv1, hv2]
   exact ⟨by nlinarith [hv.1], by linarith [hv.2]⟩
 
-/-- On `U₀ = ℝ² \ {(0, 0)}`, `τ₀(x, t) = t` is locally anti-Lipschitz with respect to a smooth
-Riemannian metric, yet `¬ EncodesCausality τ_U₀ τ₀`, witnessed by `p = (-1, -1)` and `q = (1, 1)`
-which satisfy `nullDist τ_U₀ τ₀ p q = 2 = τ₀ q - τ₀ p` without `LipCausalLe p q`. -/
-theorem not_encodesCausality_timeFunction_witness :
-    let U₀ : Opens (ℝ × ℝ) :=
-      ⟨({((0 : ℝ), (0 : ℝ))} : Set (ℝ × ℝ))ᶜ, isClosed_singleton.isOpen_compl⟩
-    let _ : PreconnectedSpace U₀ :=
-      Subtype.preconnectedSpace (isConnected_compl_singleton_of_one_lt_rank
-        (by rw [← Module.finrank_eq_rank]; norm_num [Module.finrank_prod])
-        ((0 : ℝ), (0 : ℝ))).isPreconnected
-    let τ_U₀ := restrictOpenTimeOrientation minkowskiTimeOrientation2 U₀
-    let τ₀ : U₀ → ℝ := Prod.snd ∘ Subtype.val
+private def puncturedOriginU₀ : Opens (ℝ × ℝ) :=
+  ⟨({((0 : ℝ), (0 : ℝ))} : Set (ℝ × ℝ))ᶜ, isClosed_singleton.isOpen_compl⟩
+
+private theorem preconnectedSpace_puncturedOriginU₀ : PreconnectedSpace puncturedOriginU₀ :=
+  Subtype.preconnectedSpace (isConnected_compl_singleton_of_one_lt_rank
+    (by rw [← Module.finrank_eq_rank]; norm_num [Module.finrank_prod])
+    ((0 : ℝ), (0 : ℝ))).isPreconnected
+
+private theorem not_encodesCausality_U₀_witness_aux :
+    let _ : PreconnectedSpace puncturedOriginU₀ := preconnectedSpace_puncturedOriginU₀
+    let τ_U₀ := restrictOpenTimeOrientation minkowskiTimeOrientation2 puncturedOriginU₀
+    let τ₀ : puncturedOriginU₀ → ℝ := Prod.snd ∘ Subtype.val
     ∃ h₀ : ContMDiffRiemannianMetric 𝓘(ℝ, ℝ × ℝ) ∞ (ℝ × ℝ)
-        (fun x : U₀ ↦ TangentSpace 𝓘(ℝ, ℝ × ℝ) x),
-      IsLocallyAntiLipschitzTimeFunction τ_U₀ h₀ τ₀ ∧ ¬ EncodesCausality τ_U₀ τ₀ := by
+        (fun x : puncturedOriginU₀ ↦ TangentSpace 𝓘(ℝ, ℝ × ℝ) x),
+      IsLocallyAntiLipschitzTimeFunction τ_U₀ h₀ τ₀ ∧
+        ∃ p q : puncturedOriginU₀, ¬ LipCausalLe τ_U₀ p q ∧ nullDist τ_U₀ τ₀ p q = τ₀ q - τ₀ p := by
   classical
-  intro U₀ _ τ_U₀ τ₀
+  intro _ τ_U₀ τ₀
   obtain ⟨h, -, -⟩ := exists_complete_contMDiffRiemannianMetric (I := 𝓘(ℝ, ℝ × ℝ)) (M := ℝ × ℝ)
   have hanti_amb : IsLocallyAntiLipschitzTimeFunction minkowskiTimeOrientation2 h Prod.snd :=
     ((isAdmissibleTimeFunction_iff _ _ _).mp (minkowski_snd_isAdmissibleTimeFunction h)).1
-  have hanti_U₀ : IsLocallyAntiLipschitzTimeFunction τ_U₀ (h.restrictOpenTangentSpace U₀) τ₀ :=
-    isLocallyAntiLipschitzTimeFunction_restrictOpen_comp hanti_amb U₀
-  refine ⟨h.restrictOpenTangentSpace U₀, hanti_U₀, fun hEnc ↦ ?_⟩
-  let p : U₀ := ⟨((-1 : ℝ), (-1 : ℝ)), by simp [U₀, Prod.ext_iff]⟩
-  let q : U₀ := ⟨((1 : ℝ), (1 : ℝ)), by simp [U₀, Prod.ext_iff]⟩
-  have hpq_not : ¬ LipCausalLe τ_U₀ p q := by
-    intro hpq
+  have hanti_U₀ :
+      IsLocallyAntiLipschitzTimeFunction τ_U₀ (h.restrictOpenTangentSpace puncturedOriginU₀) τ₀ :=
+    isLocallyAntiLipschitzTimeFunction_restrictOpen_comp hanti_amb puncturedOriginU₀
+  let p : puncturedOriginU₀ := ⟨((-1 : ℝ), (-1 : ℝ)), by simp [puncturedOriginU₀, Prod.ext_iff]⟩
+  let q : puncturedOriginU₀ := ⟨((1 : ℝ), (1 : ℝ)), by simp [puncturedOriginU₀, Prod.ext_iff]⟩
+  refine ⟨h.restrictOpenTangentSpace puncturedOriginU₀, hanti_U₀, p, q, ?_, ?_⟩
+  · intro hpq
     rcases (lipCausalLe_iff τ_U₀ p q).mp hpq with heq | ⟨γ, a, b, hγ, ha, hb⟩
-    · have h1 := congrArg (fun z : U₀ ↦ (z : ℝ × ℝ).1) heq
+    · have h1 := congrArg (fun z : puncturedOriginU₀ ↦ (z : ℝ × ℝ).1) heq
       norm_num [p, q] at h1
     · have hγ_X := (isLipFutureCausalCurveOn_restrictOpen_iff _ _ _ _ _).mp hγ
       have hdiag : ∀ t ∈ Icc a b, (γ t : ℝ × ℝ).2 = (γ t : ℝ × ℝ).1 := fun t ht ↦ by
@@ -860,8 +871,7 @@ theorem not_encodesCausality_timeFunction_witness :
         (show (0 : ℝ) ∈ Icc ((γ a : ℝ × ℝ).1) ((γ b : ℝ × ℝ).1) by
           exact ⟨by linarith, by linarith⟩)
       exact (γ t₀).2 (Prod.ext ht₀_zero ((hdiag t₀ ht₀).trans ht₀_zero))
-  have hdist_eq : nullDist τ_U₀ τ₀ p q = τ₀ q - τ₀ p := by
-    have htime_U₀ : IsTimeFunction τ_U₀ τ₀ := hanti_U₀.isTimeFunction
+  · have htime_U₀ : IsTimeFunction τ_U₀ τ₀ := hanti_U₀.isTimeFunction
     have hlow : (2 : ℝ) ≤ nullDist τ_U₀ τ₀ p q := by
       have h := abs_sub_le_nullDist τ_U₀ τ₀ htime_U₀ p q
       have hsub : |τ₀ q - τ₀ p| = 2 := by change |(1 : ℝ) - (-1 : ℝ)| = 2; norm_num
@@ -875,7 +885,8 @@ theorem not_encodesCausality_timeFunction_witness :
         if t ≤ 1 then (-1, -1) + t • (1, 1 + ε)
         else if t ≤ 2 then (0, ε) + (t - 1) • (ε, -ε)
         else (ε, 0) + (t - 2) • (1 - ε, 1)
-      have hβ₀_mem : ∀ t ∈ Icc (0 : ℝ) 3, β₀ t ∈ (U₀ : Set (ℝ × ℝ)) := fun t ht h00 ↦ by
+      have hβ₀_mem :
+          ∀ t ∈ Icc (0 : ℝ) 3, β₀ t ∈ (puncturedOriginU₀ : Set (ℝ × ℝ)) := fun t ht h00 ↦ by
         rw [mem_singleton_iff, Prod.ext_iff] at h00
         rcases le_or_gt t 1 with h1 | h1
         · simp only [β₀, h1, ↓reduceIte] at h00
@@ -888,7 +899,8 @@ theorem not_encodesCausality_timeFunction_witness :
           · simp only [β₀, h1.not_ge, h2.not_ge, ↓reduceIte] at h00
             change ε + (t - 2) * (1 - ε) = 0 ∧ 0 + (t - 2) * 1 = 0 at h00
             nlinarith [h00.1, h00.2]
-      let β : ℝ → U₀ := fun t ↦ if h : β₀ t ∈ (U₀ : Set (ℝ × ℝ)) then ⟨β₀ t, h⟩ else p
+      let β : ℝ → puncturedOriginU₀ := fun t ↦
+        if h : β₀ t ∈ (puncturedOriginU₀ : Set (ℝ × ℝ)) then ⟨β₀ t, h⟩ else p
       have hβ_eq : EqOn (Subtype.val ∘ β) β₀ (Icc 0 3) := fun t ht ↦ by
         dsimp only [Function.comp_apply, β]
         split_ifs with h
@@ -965,14 +977,64 @@ theorem not_encodesCausality_timeFunction_witness :
       linarith
     have hτ_diff : τ₀ q - τ₀ p = 2 := by change (1 : ℝ) - (-1 : ℝ) = 2; norm_num
     linarith
-  exact hpq_not (((encodesCausality_iff _ _).mp hEnc p q).mpr hdist_eq)
+
+/-- On `U₀ = ℝ² \ {(0, 0)}`, `τ₀(x, t) = t` is locally anti-Lipschitz with respect to a smooth
+Riemannian metric, yet `¬ EncodesCausality τ_U₀ τ₀`, witnessed by `p = (-1, -1)` and `q = (1, 1)`
+which satisfy `nullDist τ_U₀ τ₀ p q = 2 = τ₀ q - τ₀ p` without `LipCausalLe p q`. -/
+theorem not_encodesCausality_timeFunction_witness :
+    (let U₀ : Opens (ℝ × ℝ) :=
+      ⟨({((0 : ℝ), (0 : ℝ))} : Set (ℝ × ℝ))ᶜ, isClosed_singleton.isOpen_compl⟩
+    let _ : PreconnectedSpace U₀ :=
+      Subtype.preconnectedSpace (isConnected_compl_singleton_of_one_lt_rank
+        (by rw [← Module.finrank_eq_rank]; norm_num [Module.finrank_prod])
+        ((0 : ℝ), (0 : ℝ))).isPreconnected
+    let τ_U₀ := restrictOpenTimeOrientation minkowskiTimeOrientation2 U₀
+    let τ₀ : U₀ → ℝ := Prod.snd ∘ Subtype.val
+    ∃ h₀ : ContMDiffRiemannianMetric 𝓘(ℝ, ℝ × ℝ) ∞ (ℝ × ℝ)
+        (fun x : U₀ ↦ TangentSpace 𝓘(ℝ, ℝ × ℝ) x),
+      IsLocallyAntiLipschitzTimeFunction τ_U₀ h₀ τ₀ ∧ ¬ EncodesCausality τ_U₀ τ₀) := by
+  intro U₀ _ τ_U₀ τ₀
+  obtain ⟨h₀, hanti, p, q, hpq_not, hdist⟩ := not_encodesCausality_U₀_witness_aux
+  exact ⟨h₀, hanti, fun hEnc ↦ hpq_not (((encodesCausality_iff _ _).mp hEnc p q).mpr hdist)⟩
+
+/-- On `U₀ = ℝ² \ {(0, 0)}`, `τ₀(x, t) = t` is locally anti-Lipschitz with respect to a smooth
+Riemannian metric, yet fails piecewise-smooth causality encoding (`CausalLe` vs.
+`piecewiseNullDist`), witnessed by `p = (-1, -1)` and `q = (1, 1)` (`main.tex:340`). -/
+theorem not_encodesCausality_piecewiseNullDist_witness :
+    (let U₀ : Opens (ℝ × ℝ) :=
+      ⟨({((0 : ℝ), (0 : ℝ))} : Set (ℝ × ℝ))ᶜ, isClosed_singleton.isOpen_compl⟩
+    let _ : PreconnectedSpace U₀ :=
+      Subtype.preconnectedSpace (isConnected_compl_singleton_of_one_lt_rank
+        (by rw [← Module.finrank_eq_rank]; norm_num [Module.finrank_prod])
+        ((0 : ℝ), (0 : ℝ))).isPreconnected
+    let τ_U₀ := restrictOpenTimeOrientation minkowskiTimeOrientation2 U₀
+    let τ₀ : U₀ → ℝ := Prod.snd ∘ Subtype.val
+    ∃ h₀ : ContMDiffRiemannianMetric 𝓘(ℝ, ℝ × ℝ) ∞ (ℝ × ℝ)
+        (fun x : U₀ ↦ TangentSpace 𝓘(ℝ, ℝ × ℝ) x),
+      IsLocallyAntiLipschitzTimeFunction τ_U₀ h₀ τ₀ ∧
+        ¬ ∀ p q : U₀, CausalLe τ_U₀ p q ↔ piecewiseNullDist τ_U₀ τ₀ p q = τ₀ q - τ₀ p) := by
+  intro U₀ _ τ_U₀ τ₀
+  let _ : PreconnectedSpace puncturedOriginU₀ := preconnectedSpace_puncturedOriginU₀
+  obtain ⟨h₀, hanti, p, q, hpq_not, hdist⟩ := not_encodesCausality_U₀_witness_aux
+  refine ⟨h₀, hanti, fun hAll ↦ ?_⟩
+  have hg_U₀ :
+      IsLorentzianMetric 1 (minkowskiMetric2.restrictOpenTangentSpace puncturedOriginU₀) :=
+    isLorentzianMetric_restrictOpenTangentSpace isLorentzianMetric_minkowskiMetric2
+      puncturedOriginU₀
+  have hpw : piecewiseNullDist τ_U₀ τ₀ p q = τ₀ q - τ₀ p := by
+    change piecewiseNullDist
+        (restrictOpenTimeOrientation minkowskiTimeOrientation2 puncturedOriginU₀)
+        (Prod.snd ∘ Subtype.val) p q =
+      (Prod.snd ∘ Subtype.val) q - (Prod.snd ∘ Subtype.val) p
+    rw [piecewiseNullDist_eq_nullDist hg_U₀ hanti.isTimeFunction p q, hdist]
+  exact hpq_not ((hAll p q).mpr hpw).lipCausalLe
 
 /-- On `Circle × ℝ` equipped with the Lorentzian product of the unit circle's round metric and
 `-dt²`, `τ(x, t) = t` is a proper time function, every level set `τ ⁻¹' {a}` is compact, future
 causally complete, and a Lipschitz Cauchy surface, `τ` globally encodes causality, and the
 spacetime is Lipschitz globally hyperbolic (`dim = 1 + 1`), under standard Lean axioms. -/
 theorem compact_slice_circle_prod_witness :
-    let _ : Fact (Module.finrank ℝ ℂ = 1 + 1) := ⟨by norm_num [Complex.finrank_real_complex]⟩
+    (let _ : Fact (Module.finrank ℝ ℂ = 1 + 1) := ⟨by norm_num [Complex.finrank_real_complex]⟩
     let _ : ChartedSpace (EuclideanSpace ℝ (Fin 1)) (Submonoid.unitSphere ℂ) :=
       instChartedSpaceEuclideanSpaceRealFinOfNatNatCircle
     let g_c : ContMDiffRiemannianMetric (𝓡 1) ∞ (EuclideanSpace ℝ (Fin 1))
@@ -985,7 +1047,7 @@ theorem compact_slice_circle_prod_witness :
       (∀ a : ℝ, IsCompact (τ ⁻¹' {a}) ∧ IsFutureCausallyComplete τ_or (τ ⁻¹' {a}) ∧
         IsLipCauchySurface τ_or (τ ⁻¹' {a})) ∧
       EncodesCausality τ_or τ ∧
-      IsLipGloballyHyperbolic 1 g τ_or := by
+      IsLipGloballyHyperbolic 1 g τ_or) := by
   intro _ _ g_c g τ_or τ
   have hrank : 1 < Module.rank ℝ ℂ := by
     rw [← Module.finrank_eq_rank]
@@ -1017,6 +1079,56 @@ theorem compact_slice_circle_prod_witness :
     exact ⟨hcpct, hfcc, hcau⟩
   exact ⟨hprop, hslice, encodesCausality_of_isProperTimeFunction hg_lor hanti hprop,
     isLipGloballyHyperbolic_of_isProperTimeFunction hg_lor hprop⟩
+
+/-- Piecewise-smooth formulation of `compact_slice_circle_prod_witness` on `Circle × ℝ`:
+`τ(x, t) = t` is proper, all slices `τ ⁻¹' {a}` are compact, future causally complete, and
+piecewise-smooth Cauchy surfaces (`IsCauchySurface`), `τ` globally encodes `CausalLe` via
+`piecewiseNullDist`, and `(Circle × ℝ, g, τ_or)` is globally hyperbolic (`IsGloballyHyperbolic`,
+`main.tex:366`, Corollary 5). -/
+theorem compact_slice_circle_prod_piecewise_witness :
+    (let _ : Fact (Module.finrank ℝ ℂ = 1 + 1) := ⟨by norm_num [Complex.finrank_real_complex]⟩
+    let _ : ChartedSpace (EuclideanSpace ℝ (Fin 1)) (Submonoid.unitSphere ℂ) :=
+      instChartedSpaceEuclideanSpaceRealFinOfNatNatCircle
+    let g_c : ContMDiffRiemannianMetric (𝓡 1) ∞ (EuclideanSpace ℝ (Fin 1))
+        (fun x : Circle ↦ TangentSpace (𝓡 1) x) :=
+      (TauCeti.sphereRoundMetric (E := ℂ) (n := 1)).ofLE le_top
+    let g := lorentzProdMetric g_c
+    let τ_or := lorentzProdTimeOrientation g_c
+    let τ : Circle × ℝ → ℝ := Prod.snd
+    IsProperTimeFunction τ_or τ ∧
+      (∀ a : ℝ, IsCompact (τ ⁻¹' {a}) ∧ IsFutureCausallyComplete τ_or (τ ⁻¹' {a}) ∧
+        IsCauchySurface τ_or (τ ⁻¹' {a})) ∧
+      (∀ p q : Circle × ℝ, CausalLe τ_or p q ↔ piecewiseNullDist τ_or τ p q = τ q - τ p) ∧
+      IsGloballyHyperbolic 1 g τ_or) := by
+  intro _ _ g_c g τ_or τ
+  have hrank : 1 < Module.rank ℝ ℂ := by
+    rw [← Module.finrank_eq_rank]
+    norm_num [Complex.finrank_real_complex]
+  let _ : PreconnectedSpace Circle :=
+    Subtype.preconnectedSpace (isConnected_sphere hrank (0 : ℂ) zero_le_one).isPreconnected
+  obtain ⟨hprop, hslice, hEnc, _⟩ := compact_slice_circle_prod_witness
+  have hg_lor : IsLorentzianMetric 1 g := by
+    have hfin : Module.finrank ℝ (EuclideanSpace ℝ (Fin 1)) = 1 := finrank_euclideanSpace_fin
+    simpa only [hfin] using isLorentzianMetric_lorentzProdMetric g_c
+  have htime : IsTimeFunction τ_or τ := ((isProperTimeFunction_iff τ_or τ).mp hprop).1
+  have hcomp_c :
+      let _ : MetricSpace (WithMetric g_c) := MetricSpace.ofRiemannianMetric (𝓡 1) (WithMetric g_c)
+      CompleteSpace (WithMetric g_c) := by
+    let _ : MetricSpace (WithMetric g_c) := MetricSpace.ofRiemannianMetric (𝓡 1) (WithMetric g_c)
+    have hsurj : Function.Surjective (WithMetric.toWithMetric g_c) :=
+      fun y ↦ ⟨WithMetric.ofWithMetric y, by simp [WithMetric.toWithMetric_ofWithMetric]⟩
+    have hcompact : IsCompact (univ : Set (WithMetric g_c)) := by
+      rw [← hsurj.range_eq]
+      exact isCompact_range WithMetric.continuous_toWithMetric
+    exact completeSpace_iff_isComplete_univ.mpr hcompact.isComplete
+  have hgh : IsGloballyHyperbolic 1 g τ_or := by
+    have hfin : Module.finrank ℝ (EuclideanSpace ℝ (Fin 1)) = 1 := finrank_euclideanSpace_fin
+    simpa only [hfin] using isGloballyHyperbolic_lorentzProd g_c hcomp_c
+  refine ⟨hprop, fun a ↦ ⟨(hslice a).1, (hslice a).2.1, (hslice a).2.2.isCauchySurface⟩,
+    fun p q ↦ ?_, hgh⟩
+  rw [causalLe_iff_lipCausalLe_of_isGloballyHyperbolic hgh p q,
+    piecewiseNullDist_eq_nullDist hg_lor htime p q]
+  exact (encodesCausality_iff τ_or τ).mp hEnc p q
 
 end EncodingAndCircleProd
 

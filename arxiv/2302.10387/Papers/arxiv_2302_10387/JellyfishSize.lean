@@ -32,7 +32,7 @@ $q = 271$ in McSpirit and Ono (`arXiv:2302.10387`) under standard Lean axioms:
 
 1. **Order isomorphism and class-order transfer**: the variable-change isomorphism between
    `agmCurve v` and `legendreCurve v.legendreParam` induces an isomorphism of quadratic
-   endomorphism orders `agmCurve_order_equiv_legendreCurve` and preserves `orderOf [𝔭₂]` in
+   endomorphism orders `agmCurveOrderEquivLegendreCurve` and preserves `orderOf [𝔭₂]` in
    `Pic O` across `agmCurve (agmStep hnsq v)`, `agmCurve v`, and `legendreCurve v.legendreParam`.
 2. **Fiber characterization of `jellyfishCurveSet`**: two jellyfish have the same set of
    `F`-isomorphism classes of Legendre curves if and only if they lie in the same `Fˣ`-scaling
@@ -45,7 +45,7 @@ $q = 271$ in McSpirit and Ono (`arXiv:2302.10387`) under standard Lean axioms:
 ## Main declarations
 
 * `Papers.arxiv_2302_10387.agmToLegendreIsogeny` and
-  `Papers.arxiv_2302_10387.agmCurve_order_equiv_legendreCurve`: degree-1 isogeny and ring
+  `Papers.arxiv_2302_10387.agmCurveOrderEquivLegendreCurve`: degree-1 isogeny and ring
   isomorphism between endomorphism orders of `agmCurve v` and `legendreCurve v.legendreParam`.
 * `Papers.arxiv_2302_10387.agmStep_pic_orderOf_eq`,
   `Papers.arxiv_2302_10387.agmCurve_pic_orderOf_eq_legendreCurve`, and
@@ -134,7 +134,7 @@ theorem agmCurve_isogenyAlgEquiv_legendreCurve_mem_order_iff {F : Type*} [Field 
 
 /-- Ring isomorphism between the endomorphism orders of `agmCurve v` and
 `legendreCurve v.legendreParam` induced by `agmToLegendreChange v`. -/
-noncomputable def agmCurve_order_equiv_legendreCurve {F : Type*} [Field F] [Finite F]
+noncomputable def agmCurveOrderEquivLegendreCurve {F : Type*} [Field F] [Finite F]
     (v : AdmissiblePair F) [(agmCurve v).IsElliptic] [(legendreCurve v.legendreParam).IsElliptic]
     (hπ : Hom.ofIsogeny (frobeniusIsogeny (agmCurve v).toAffine) ∉ Set.range Int.cast)
     (hπL : Hom.ofIsogeny (frobeniusIsogeny (legendreCurve v.legendreParam).toAffine) ∉
@@ -152,18 +152,30 @@ noncomputable def agmCurve_order_equiv_legendreCurve {F : Type*} [Field F] [Fini
     map_mul' := fun x y ↦ Subtype.ext (map_mul e x.1 y.1)
     map_add' := fun x y ↦ Subtype.ext (map_add e x.1 y.1) }
 
-/-- Coercion of `agmCurve_order_equiv_legendreCurve` to the quadratic fraction fields agrees with
+/-- Coercion of `agmCurveOrderEquivLegendreCurve` to the quadratic fraction fields agrees with
 `isogenyAlgEquiv`. -/
+theorem agmCurveOrderEquivLegendreCurve_coe {F : Type*} [Field F] [Finite F]
+    (v : AdmissiblePair F) [(agmCurve v).IsElliptic] [(legendreCurve v.legendreParam).IsElliptic]
+    (hπ : Hom.ofIsogeny (frobeniusIsogeny (agmCurve v).toAffine) ∉ Set.range Int.cast)
+    (hπL : Hom.ofIsogeny (frobeniusIsogeny (legendreCurve v.legendreParam).toAffine) ∉
+      Set.range Int.cast)
+    (x : (QuadraticEnd.order hπ).toSubalgebra) :
+    ((agmCurveOrderEquivLegendreCurve v hπ hπL x :
+        (QuadraticEnd.order hπL).toSubalgebra) : QuadraticEnd.FractionField hπL) =
+      isogenyAlgEquiv (agmToLegendreIsogeny v) hπ hπL x.1 := by
+  rfl
+
+/-- Preserved name for `agmCurveOrderEquivLegendreCurve_coe`. -/
 theorem agmCurve_order_equiv_legendreCurve_coe {F : Type*} [Field F] [Finite F]
     (v : AdmissiblePair F) [(agmCurve v).IsElliptic] [(legendreCurve v.legendreParam).IsElliptic]
     (hπ : Hom.ofIsogeny (frobeniusIsogeny (agmCurve v).toAffine) ∉ Set.range Int.cast)
     (hπL : Hom.ofIsogeny (frobeniusIsogeny (legendreCurve v.legendreParam).toAffine) ∉
       Set.range Int.cast)
     (x : (QuadraticEnd.order hπ).toSubalgebra) :
-    ((agmCurve_order_equiv_legendreCurve v hπ hπL x :
+    ((agmCurveOrderEquivLegendreCurve v hπ hπL x :
         (QuadraticEnd.order hπL).toSubalgebra) : QuadraticEnd.FractionField hπL) =
-      isogenyAlgEquiv (agmToLegendreIsogeny v) hπ hπL x.1 := by
-  rfl
+      isogenyAlgEquiv (agmToLegendreIsogeny v) hπ hπL x.1 :=
+  agmCurveOrderEquivLegendreCurve_coe v hπ hπL x
 
 /-- `agmCurve v` and `legendreCurve v.legendreParam` have the same endomorphism discriminant. -/
 theorem agmCurve_endDiscr_eq_legendreCurve {F : Type*} [Field F] [Finite F]

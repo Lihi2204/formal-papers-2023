@@ -82,6 +82,7 @@ open scoped Topology
 /-- Explicit spiral characteristic curve
 $\gamma(s) = \bigl(e^{-s}(x_0\cos s - y_0\sin s),\; e^{-s}(x_0\sin s + y_0\cos s)\bigr)$
 for the Section 7.4.1 attractor PDE (`eq:attractor`, `ms.tex:682`). -/
+@[nolint defsWithUnderscore]
 noncomputable def attractorCharCurve (p₀ : ℝ × ℝ) (s : ℝ) : ℝ × ℝ :=
   (Real.exp (-s) * (p₀.1 * Real.cos s - p₀.2 * Real.sin s),
     Real.exp (-s) * (p₀.1 * Real.sin s + p₀.2 * Real.cos s))

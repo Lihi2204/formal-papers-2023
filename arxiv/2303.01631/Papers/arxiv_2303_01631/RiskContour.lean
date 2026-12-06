@@ -11,17 +11,18 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Probability.Moments.Cantelli
 public import Mathlib.Algebra.MvPolynomial.Equiv
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.MeasureTheory.Function.LpSpace.Basic
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.RingTheory.MvPolynomial.MonomialOrder
 public import TauCeti.Data.Finsupp.MonomialOrder.DegRevLex
+public import TauCeti.Probability.Distributions.Rademacher.Basic
 
 import Mathlib.Data.Finsupp.Weight
 import Mathlib.MeasureTheory.Measure.Real
 import Mathlib.Probability.Moments.Variance
+import PaperLib.Probability.Moments.Cantelli
 
 /-!
 # Risk Contours, Cantelli Concentration, and Moment Polynomials
@@ -34,50 +35,50 @@ risk-bounded motion planning.
 ## Main declarations
 
 - **Polynomial uncertain obstacles**:
-  `Papers.«arxiv-2303.01631».evalObstaclePoly`, `Papers.«arxiv-2303.01631».obstacleSet`,
-  `Papers.«arxiv-2303.01631».negObstacleRV`, and their evaluation, measurability, and closedness
+  `Papers.arxiv_2303_01631.evalObstaclePoly`, `Papers.arxiv_2303_01631.obstacleSet`,
+  `Papers.arxiv_2303_01631.negObstacleRV`, and their evaluation, measurability, and closedness
   properties.
 - **Risk contours and inner approximation**:
-  `Papers.«arxiv-2303.01631».riskContour`, `Papers.«arxiv-2303.01631».innerRiskContour`,
-  `Papers.«arxiv-2303.01631».mem_innerRiskContour_iff_sq_le`, and
-  `Papers.«arxiv-2303.01631».mem_innerRiskContour_of_neg_mean_of_sq_le`.
+  `Papers.arxiv_2303_01631.riskContour`, `Papers.arxiv_2303_01631.innerRiskContour`,
+  `Papers.arxiv_2303_01631.mem_innerRiskContour_iff_sq_le`, and
+  `Papers.arxiv_2303_01631.mem_innerRiskContour_of_neg_mean_of_sq_le`.
 - **Cantelli's one-sided concentration inequality**:
-  `Papers.«arxiv-2303.01631».cantelli_integral_sq_mul_measureReal_nonneg_le`,
-  `Papers.«arxiv-2303.01631».cantelli_measureReal_nonneg_le`, and
-  `Papers.«arxiv-2303.01631».cantelli_measureReal_nonneg_le_of_neg`.
+  `Papers.arxiv_2303_01631.cantelli_integral_sq_mul_measureReal_nonneg_le`,
+  `Papers.arxiv_2303_01631.cantelli_measureReal_nonneg_le`, and
+  `Papers.arxiv_2303_01631.cantelli_measureReal_nonneg_le_of_neg`.
 - **Risk-contour soundness and multi-obstacle bounds**:
-  `Papers.«arxiv-2303.01631».innerRiskContour_subset_riskContour`,
-  `Papers.«arxiv-2303.01631».jointObstacleSet`, `Papers.«arxiv-2303.01631».jointRiskContour`,
-  `Papers.«arxiv-2303.01631».jointInnerRiskContour`,
-  `Papers.«arxiv-2303.01631».jointInnerRiskContour_subset_jointRiskContour`, and
-  `Papers.«arxiv-2303.01631».jointCollision_measureReal_le`.
+  `Papers.arxiv_2303_01631.innerRiskContour_subset_riskContour`,
+  `Papers.arxiv_2303_01631.jointObstacleSet`, `Papers.arxiv_2303_01631.jointRiskContour`,
+  `Papers.arxiv_2303_01631.jointInnerRiskContour`,
+  `Papers.arxiv_2303_01631.jointInnerRiskContour_subset_jointRiskContour`, and
+  `Papers.arxiv_2303_01631.jointCollision_measureReal_le`.
 - **Exact moment polynomials, grevlex moment ordering, and witnesses**:
-  `Papers.«arxiv-2303.01631».evalStateTimePoly`,
-  `Papers.«arxiv-2303.01631».stateTimeNoiseEquiv`,
-  `Papers.«arxiv-2303.01631».splitStateTimeNoise`,
-  `Papers.«arxiv-2303.01631».momentPoly`, `Papers.«arxiv-2303.01631».firstMomentPoly`,
-  `Papers.«arxiv-2303.01631».secondMomentPoly`,
-  `Papers.«arxiv-2303.01631».evalStateTimePoly_firstMomentPoly`,
-  `Papers.«arxiv-2303.01631».evalStateTimePoly_secondMomentPoly`,
-  `Papers.«arxiv-2303.01631».memLp_evalObstaclePoly_of_moments`,
-  `Papers.«arxiv-2303.01631».mem_innerRiskContour_iff_momentPoly`,
-  `Papers.«arxiv-2303.01631».mem_innerRiskContour_of_momentPoly_neg`,
-  `Papers.«arxiv-2303.01631».noiseMoment`, `Papers.«arxiv-2303.01631».grevlexMomentOrder`,
-  `Papers.«arxiv-2303.01631».nonvacuous_innerRiskContour_circularObstacle`, and
-  `Papers.«arxiv-2303.01631».boundary_degeneracy_not_mem_innerRiskContour`.
+  `Papers.arxiv_2303_01631.evalStateTimePoly`,
+  `Papers.arxiv_2303_01631.stateTimeNoiseEquiv`,
+  `Papers.arxiv_2303_01631.splitStateTimeNoise`,
+  `Papers.arxiv_2303_01631.momentPoly`, `Papers.arxiv_2303_01631.firstMomentPoly`,
+  `Papers.arxiv_2303_01631.secondMomentPoly`,
+  `Papers.arxiv_2303_01631.evalStateTimePoly_firstMomentPoly`,
+  `Papers.arxiv_2303_01631.evalStateTimePoly_secondMomentPoly`,
+  `Papers.arxiv_2303_01631.memLp_evalObstaclePoly_of_moments`,
+  `Papers.arxiv_2303_01631.mem_innerRiskContour_iff_momentPoly`,
+  `Papers.arxiv_2303_01631.mem_innerRiskContour_of_momentPoly_neg`,
+  `Papers.arxiv_2303_01631.noiseMoment`, `Papers.arxiv_2303_01631.grevlexMomentOrder`,
+  `Papers.arxiv_2303_01631.nonvacuous_innerRiskContour_circularObstacle`, and
+  `Papers.arxiv_2303_01631.boundary_degeneracy_not_mem_innerRiskContour`.
 
 ## Source correspondence
 
 - `sec/problem_definition.tex` (Section 2):
-  - Polynomial obstacle representation `\eqref{eq:obs}`: `evalObstaclePoly`, `obstacleSet`.
+  - Polynomial obstacle representation (Eq. (2), line 9): `evalObstaclePoly`, `obstacleSet`.
   - Moment order and graded reverse lexicographic moment order: `noiseMoment`,
     `grevlexMomentOrder`, `momentExponentsOfOrder`, `sortedMomentExponents`,
     `momentSequenceOfOrder`.
 - `sec/method/method_1_risk_contour.tex` (Section 3.1):
-  - Risk contour `\eqref{cc_3}`: `riskContour`.
-  - Inner risk contour approximation `\eqref{risk_contour}` and Theorem 1 (citing Theorem 1 of
+  - Risk contour (Eq. (4), line 7): `riskContour`.
+  - Inner risk contour approximation (Eq. (5), line 16) and Theorem 1 (citing Theorem 1 of
     Jasour, Wang, and Williams 2021): `innerRiskContour`, `innerRiskContour_subset_riskContour`.
-  - Cantelli one-sided concentration inequality `\eqref{eq:concentration_ineq}`:
+  - Cantelli one-sided concentration inequality (Eq. (6), line 26):
     `cantelli_integral_sq_mul_measureReal_nonneg_le`, `cantelli_measureReal_nonneg_le`,
     `cantelli_measureReal_nonneg_le_of_neg`.
   - Multi-obstacle extensions and deterministic moment polynomial extraction: `jointObstacleSet`,
@@ -88,7 +89,7 @@ risk-bounded motion planning.
 ## Formalization notes
 
 - In `sec/method/method_1_risk_contour.tex` (`arXiv:2303.01631v2`),
-  Equations `\eqref{risk_contour}` and `\eqref{eq:concentration_ineq}` divide by $E[g^2]$ (resp.
+  Eqs. (5) and (6) (lines 16, 26) divide by $E[g^2]$ (resp.
   $E[z^2]$) without guarding against $E[g^2] = 0$. When $g = 0$ almost surely (for example, on
   the deterministic obstacle boundary $p(\mathbf{x}, \tilde{\omega}, t) = 0$), we have
   $E[g] = 0 \leq 0$ and $\mathrm{Prob}(g \geq 0) = 1$, while $E[g^2] = 0$ leaves the quotient
@@ -105,7 +106,7 @@ risk-bounded motion planning.
   $\Delta$ (such as $\Delta / M$, `jointCollision_measureReal_le_of_div`).
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory Real Set
 open scoped MonomialOrder
@@ -116,7 +117,18 @@ namespace Papers.arxiv_2303_01631
 
 section Obstacles
 
+/-- Polynomial ring `ℝ[x, w, t]` for uncertain obstacle polynomials in `n` state variables
+(`Fin n`), `d` noise variables (`Fin d`), and scalar time (`Unit`). -/
+@[nolint defsWithUnderscore]
+abbrev ObstaclePoly (n d : ℕ) : Type := MvPolynomial (Fin n ⊕ Fin d ⊕ Unit) ℝ
+
+/-- Polynomial ring `ℝ[x, t]` for state-time moment and contour polynomials in `n` state
+variables (`Fin n`) and scalar time (`Unit`). -/
+@[nolint defsWithUnderscore]
+abbrev StateTimePoly (n : ℕ) : Type := MvPolynomial (Fin n ⊕ Unit) ℝ
+
 /-- Evaluates a state-noise-time polynomial `p` at state `x`, noise `w`, and time `t`. -/
+@[nolint defsWithUnderscore]
 noncomputable def evalObstaclePoly {n d : ℕ}
     (p : MvPolynomial (Fin n ⊕ Fin d ⊕ Unit) ℝ)
     (x : EuclideanSpace ℝ (Fin n)) (w : Fin d → ℝ) (t : ℝ) : ℝ :=
@@ -128,7 +140,7 @@ theorem evalObstaclePoly_def {n d : ℕ}
     (x : EuclideanSpace ℝ (Fin n)) (w : Fin d → ℝ) (t : ℝ) :
     evalObstaclePoly p x w t =
       MvPolynomial.eval (Sum.elim x (Sum.elim w (fun _ ↦ t))) p :=
-  rfl
+  by rfl
 
 /-- Evaluation of a constant obstacle polynomial. -/
 @[simp, grind =]
@@ -261,6 +273,7 @@ theorem measurable_evalObstaclePoly_noise {Ω : Type*} [MeasurableSpace Ω] {n d
 
 /-- Sublevel obstacle set `{x | evalObstaclePoly p x w t ≤ 0}` at noise realization `w` and time
 `t`. -/
+@[nolint defsWithUnderscore]
 noncomputable def obstacleSet {n d : ℕ}
     (p : MvPolynomial (Fin n ⊕ Fin d ⊕ Unit) ℝ)
     (w : Fin d → ℝ) (t : ℝ) : Set (EuclideanSpace ℝ (Fin n)) :=
@@ -270,7 +283,7 @@ noncomputable def obstacleSet {n d : ℕ}
 theorem obstacleSet_def {n d : ℕ}
     (p : MvPolynomial (Fin n ⊕ Fin d ⊕ Unit) ℝ) (w : Fin d → ℝ) (t : ℝ) :
     obstacleSet p w t = {x | evalObstaclePoly p x w t ≤ 0} :=
-  rfl
+  by rfl
 
 /-- Membership characterization for `obstacleSet`. -/
 @[simp, grind =]
@@ -278,7 +291,7 @@ theorem mem_obstacleSet_iff {n d : ℕ}
     (p : MvPolynomial (Fin n ⊕ Fin d ⊕ Unit) ℝ)
     (w : Fin d → ℝ) (t : ℝ) (x : EuclideanSpace ℝ (Fin n)) :
     x ∈ obstacleSet p w t ↔ evalObstaclePoly p x w t ≤ 0 :=
-  Iff.rfl
+  by rfl
 
 /-- Every polynomial obstacle set `obstacleSet p w t` is closed in `EuclideanSpace ℝ (Fin n)`. -/
 theorem isClosed_obstacleSet {n d : ℕ}
@@ -303,6 +316,7 @@ theorem measurableSet_obstacleEvent {Ω : Type*} [MeasurableSpace Ω] {n d : ℕ
 
 /-- Negated obstacle random variable `g(ω) = -p(x, w(ω), t)`, so collision `p ≤ 0` corresponds
 to `0 ≤ g`. -/
+@[nolint defsWithUnderscore]
 noncomputable def negObstacleRV {Ω : Type*} {n d : ℕ}
     (p : MvPolynomial (Fin n ⊕ Fin d ⊕ Unit) ℝ)
     (w : Ω → Fin d → ℝ) (x : EuclideanSpace ℝ (Fin n)) (t : ℝ) (ω : Ω) : ℝ :=
@@ -313,7 +327,7 @@ theorem negObstacleRV_def {Ω : Type*} {n d : ℕ}
     (p : MvPolynomial (Fin n ⊕ Fin d ⊕ Unit) ℝ)
     (w : Ω → Fin d → ℝ) (x : EuclideanSpace ℝ (Fin n)) (t : ℝ) :
     negObstacleRV p w x t = fun ω ↦ -evalObstaclePoly p x (w ω) t :=
-  rfl
+  by rfl
 
 /-- Pointwise evaluation of `negObstacleRV`. -/
 @[simp, grind =]
@@ -321,7 +335,7 @@ theorem negObstacleRV_apply {Ω : Type*} {n d : ℕ}
     (p : MvPolynomial (Fin n ⊕ Fin d ⊕ Unit) ℝ)
     (w : Ω → Fin d → ℝ) (x : EuclideanSpace ℝ (Fin n)) (t : ℝ) (ω : Ω) :
     negObstacleRV p w x t ω = -evalObstaclePoly p x (w ω) t :=
-  rfl
+  by rfl
 
 /-- Nonnegativity of `negObstacleRV p w x t ω` is equivalent to collision
 `x ∈ obstacleSet p (w ω) t`. -/
@@ -348,6 +362,7 @@ section RiskContourDefs
 
 /-- Risk contour at risk level `Δ` and time `t`: states whose collision probability with the
 uncertain obstacle `p(·, w, t) ≤ 0` is at most `Δ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def riskContour {Ω : Type*} [MeasurableSpace Ω] {n d : ℕ}
     (μ : Measure Ω) (w : Ω → Fin d → ℝ)
     (p : MvPolynomial (Fin n ⊕ Fin d ⊕ Unit) ℝ) (Δ t : ℝ) :
@@ -359,7 +374,7 @@ theorem riskContour_def {Ω : Type*} [MeasurableSpace Ω] {n d : ℕ}
     (μ : Measure Ω) (w : Ω → Fin d → ℝ)
     (p : MvPolynomial (Fin n ⊕ Fin d ⊕ Unit) ℝ) (Δ t : ℝ) :
     riskContour μ w p Δ t = {x | μ.real {ω | x ∈ obstacleSet p (w ω) t} ≤ Δ} :=
-  rfl
+  by rfl
 
 /-- Membership characterization for `riskContour`. -/
 @[simp, grind =]
@@ -368,7 +383,7 @@ theorem mem_riskContour_iff {Ω : Type*} [MeasurableSpace Ω] {n d : ℕ}
     (p : MvPolynomial (Fin n ⊕ Fin d ⊕ Unit) ℝ) (Δ t : ℝ)
     (x : EuclideanSpace ℝ (Fin n)) :
     x ∈ riskContour μ w p Δ t ↔ μ.real {ω | x ∈ obstacleSet p (w ω) t} ≤ Δ :=
-  Iff.rfl
+  by rfl
 
 /-- Monotonicity of `riskContour` in the risk threshold `Δ`. -/
 theorem riskContour_mono {Ω : Type*} [MeasurableSpace Ω] {n d : ℕ}
@@ -380,6 +395,7 @@ theorem riskContour_mono {Ω : Type*} [MeasurableSpace Ω] {n d : ℕ}
 /-- Second-moment Cantelli inner approximation of the risk contour at level `Δ` and time `t`,
 requiring `E[g] ≤ 0`, `0 < E[g ^ 2]`, and `(E[g ^ 2] - E[g] ^ 2) / E[g ^ 2] ≤ Δ` for
 `g = negObstacleRV p w x t`. -/
+@[nolint defsWithUnderscore]
 noncomputable def innerRiskContour {Ω : Type*} [MeasurableSpace Ω] {n d : ℕ}
     (μ : Measure Ω) (w : Ω → Fin d → ℝ)
     (p : MvPolynomial (Fin n ⊕ Fin d ⊕ Unit) ℝ) (Δ t : ℝ) :
@@ -400,7 +416,7 @@ theorem innerRiskContour_def {Ω : Type*} [MeasurableSpace Ω] {n d : ℕ}
         ((∫ ω, negObstacleRV p w x t ω ^ 2 ∂μ) -
           (∫ ω, negObstacleRV p w x t ω ∂μ) ^ 2) /
           (∫ ω, negObstacleRV p w x t ω ^ 2 ∂μ) ≤ Δ} :=
-  rfl
+  by rfl
 
 /-- Membership characterization for `innerRiskContour`. -/
 @[simp, grind =]
@@ -414,7 +430,7 @@ theorem mem_innerRiskContour_iff {Ω : Type*} [MeasurableSpace Ω] {n d : ℕ}
       ((∫ ω, negObstacleRV p w x t ω ^ 2 ∂μ) -
         (∫ ω, negObstacleRV p w x t ω ∂μ) ^ 2) /
         (∫ ω, negObstacleRV p w x t ω ^ 2 ∂μ) ≤ Δ :=
-  Iff.rfl
+  by rfl
 
 /-- Monotonicity of `innerRiskContour` in the risk threshold `Δ`. -/
 theorem innerRiskContour_mono {Ω : Type*} [MeasurableSpace Ω] {n d : ℕ}
@@ -551,6 +567,7 @@ theorem innerRiskContour_subset_riskContour {Ω : Type*} [MeasurableSpace Ω] {n
 
 /-- Joint obstacle region occupied by `M` uncertain obstacles `p 0, ..., p (M - 1)` at noise
 realizations `w` and time `t`. -/
+@[nolint defsWithUnderscore]
 noncomputable def jointObstacleSet {M n d : ℕ}
     (p : Fin M → MvPolynomial (Fin n ⊕ Fin d ⊕ Unit) ℝ)
     (w : Fin M → Fin d → ℝ) (t : ℝ) : Set (EuclideanSpace ℝ (Fin n)) :=
@@ -561,7 +578,7 @@ theorem jointObstacleSet_def {M n d : ℕ}
     (p : Fin M → MvPolynomial (Fin n ⊕ Fin d ⊕ Unit) ℝ)
     (w : Fin M → Fin d → ℝ) (t : ℝ) :
     jointObstacleSet p w t = ⋃ i : Fin M, obstacleSet (p i) (w i) t :=
-  rfl
+  by rfl
 
 /-- Membership characterization for `jointObstacleSet`. -/
 @[simp, grind =]
@@ -586,6 +603,7 @@ theorem measurableSet_jointObstacleSet {M n d : ℕ}
   (isClosed_jointObstacleSet p w t).measurableSet
 
 /-- Joint risk contour for `M` uncertain obstacles at per-obstacle threshold `Δ` and time `t`. -/
+@[nolint defsWithUnderscore]
 noncomputable def jointRiskContour {Ω : Type*} [MeasurableSpace Ω] {M n d : ℕ}
     (μ : Measure Ω) (w : Fin M → Ω → Fin d → ℝ)
     (p : Fin M → MvPolynomial (Fin n ⊕ Fin d ⊕ Unit) ℝ) (Δ t : ℝ) :
@@ -597,7 +615,7 @@ theorem jointRiskContour_def {Ω : Type*} [MeasurableSpace Ω] {M n d : ℕ}
     (μ : Measure Ω) (w : Fin M → Ω → Fin d → ℝ)
     (p : Fin M → MvPolynomial (Fin n ⊕ Fin d ⊕ Unit) ℝ) (Δ t : ℝ) :
     jointRiskContour μ w p Δ t = ⋂ i : Fin M, riskContour μ (w i) (p i) Δ t :=
-  rfl
+  by rfl
 
 /-- Membership characterization for `jointRiskContour`. -/
 @[simp, grind =]
@@ -619,6 +637,7 @@ theorem jointRiskContour_mono {Ω : Type*} [MeasurableSpace Ω] {M n d : ℕ}
 
 /-- Joint second-moment inner risk contour for `M` uncertain obstacles at threshold `Δ` and
 time `t`. -/
+@[nolint defsWithUnderscore]
 noncomputable def jointInnerRiskContour {Ω : Type*} [MeasurableSpace Ω] {M n d : ℕ}
     (μ : Measure Ω) (w : Fin M → Ω → Fin d → ℝ)
     (p : Fin M → MvPolynomial (Fin n ⊕ Fin d ⊕ Unit) ℝ) (Δ t : ℝ) :
@@ -630,7 +649,7 @@ theorem jointInnerRiskContour_def {Ω : Type*} [MeasurableSpace Ω] {M n d : ℕ
     (μ : Measure Ω) (w : Fin M → Ω → Fin d → ℝ)
     (p : Fin M → MvPolynomial (Fin n ⊕ Fin d ⊕ Unit) ℝ) (Δ t : ℝ) :
     jointInnerRiskContour μ w p Δ t = ⋂ i : Fin M, innerRiskContour μ (w i) (p i) Δ t :=
-  rfl
+  by rfl
 
 /-- Membership characterization for `jointInnerRiskContour`. -/
 @[simp, grind =]
@@ -717,6 +736,7 @@ section MomentPolynomials
 
 /-- Evaluates a state-time polynomial `P : MvPolynomial (Fin n ⊕ Unit) ℝ` at state `x` and
 time `t`. -/
+@[nolint defsWithUnderscore]
 noncomputable def evalStateTimePoly {n : ℕ} (P : MvPolynomial (Fin n ⊕ Unit) ℝ)
     (x : EuclideanSpace ℝ (Fin n)) (t : ℝ) : ℝ :=
   MvPolynomial.eval (Sum.elim x (fun _ ↦ t)) P
@@ -725,7 +745,7 @@ noncomputable def evalStateTimePoly {n : ℕ} (P : MvPolynomial (Fin n ⊕ Unit)
 theorem evalStateTimePoly_def {n : ℕ} (P : MvPolynomial (Fin n ⊕ Unit) ℝ)
     (x : EuclideanSpace ℝ (Fin n)) (t : ℝ) :
     evalStateTimePoly P x t = MvPolynomial.eval (Sum.elim x (fun _ ↦ t)) P :=
-  rfl
+  by rfl
 
 /-- Evaluation of a constant state-time polynomial. -/
 @[simp, grind =]
@@ -792,6 +812,7 @@ theorem evalStateTimePoly_smul {n : ℕ} (c : ℝ) (P : MvPolynomial (Fin n ⊕ 
 
 /-- Variable reindexing equivalence grouping state and time variables `(Fin n ⊕ Unit)` separately
 from noise variables `Fin d`. -/
+@[nolint defsWithUnderscore]
 def stateTimeNoiseEquiv (n d : ℕ) : (Fin n ⊕ Unit) ⊕ Fin d ≃ Fin n ⊕ Fin d ⊕ Unit where
   toFun
     | .inl (.inl i) => .inl i
@@ -817,11 +838,12 @@ theorem stateTimeNoiseEquiv_def (n d : ℕ) :
           | .inr (.inr u) => .inl (.inr u)
         left_inv := fun x ↦ by rcases x with (i | u) | j <;> rfl
         right_inv := fun x ↦ by rcases x with i | (j | u) <;> rfl } :=
-  rfl
+  by rfl
 
 /-- Algebra equivalence decomposing `MvPolynomial (Fin n ⊕ Fin d ⊕ Unit) ℝ` into polynomials in
 state-time variables `Fin n ⊕ Unit` with coefficients in noise polynomials
 `MvPolynomial (Fin d) ℝ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def splitStateTimeNoise (n d : ℕ) :
     MvPolynomial (Fin n ⊕ Fin d ⊕ Unit) ℝ ≃ₐ[ℝ]
       MvPolynomial (Fin n ⊕ Unit) (MvPolynomial (Fin d) ℝ) :=
@@ -833,7 +855,7 @@ theorem splitStateTimeNoise_def (n d : ℕ) :
     splitStateTimeNoise n d =
       (MvPolynomial.renameEquiv ℝ (stateTimeNoiseEquiv n d).symm).trans
         (MvPolynomial.sumAlgEquiv ℝ (Fin n ⊕ Unit) (Fin d)) :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 theorem splitStateTimeNoise_C {n d : ℕ} (r : ℝ) :
@@ -858,6 +880,7 @@ theorem splitStateTimeNoise_X_time {n d : ℕ} (u : Unit) :
   simp [splitStateTimeNoise_def, stateTimeNoiseEquiv]
 
 /-- Expected moment of the noise vector `w : Ω → Fin d → ℝ` at multi-index `α : Fin d →₀ ℕ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def noiseMoment {Ω : Type*} [MeasurableSpace Ω] {d : ℕ}
     (μ : Measure Ω) (w : Ω → Fin d → ℝ) (α : Fin d →₀ ℕ) : ℝ :=
   ∫ ω, ∏ j : Fin d, w ω j ^ α j ∂μ
@@ -866,7 +889,7 @@ noncomputable def noiseMoment {Ω : Type*} [MeasurableSpace Ω] {d : ℕ}
 theorem noiseMoment_def {Ω : Type*} [MeasurableSpace Ω] {d : ℕ}
     (μ : Measure Ω) (w : Ω → Fin d → ℝ) (α : Fin d →₀ ℕ) :
     noiseMoment μ w α = ∫ ω, ∏ j : Fin d, w ω j ^ α j ∂μ :=
-  rfl
+  by rfl
 
 /-- Zeroth moment of any random noise vector under a probability measure equals `1`. -/
 @[simp, grind =]
@@ -877,6 +900,7 @@ theorem noiseMoment_zero {Ω : Type*} [MeasurableSpace Ω] {d : ℕ}
 
 /-- Deterministic state-time polynomial obtained by taking the expectation over `w` of every
 noise-polynomial coefficient of `splitStateTimeNoise n d q`. -/
+@[nolint defsWithUnderscore]
 noncomputable def momentPoly {Ω : Type*} [MeasurableSpace Ω] {n d : ℕ}
     (μ : Measure Ω) (w : Ω → Fin d → ℝ)
     (q : MvPolynomial (Fin n ⊕ Fin d ⊕ Unit) ℝ) : MvPolynomial (Fin n ⊕ Unit) ℝ :=
@@ -892,9 +916,10 @@ theorem momentPoly_def {Ω : Type*} [MeasurableSpace Ω] {n d : ℕ}
       ∑ α ∈ (splitStateTimeNoise n d q).support,
         MvPolynomial.monomial α
           (∫ ω, MvPolynomial.eval (w ω) ((splitStateTimeNoise n d q).coeff α) ∂μ) :=
-  rfl
+  by rfl
 
 /-- First-moment state-time polynomial `P₂(x, t) = E[-p(x, w, t)]` corresponding to `E[g]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def firstMomentPoly {Ω : Type*} [MeasurableSpace Ω] {n d : ℕ}
     (μ : Measure Ω) (w : Ω → Fin d → ℝ)
     (p : MvPolynomial (Fin n ⊕ Fin d ⊕ Unit) ℝ) : MvPolynomial (Fin n ⊕ Unit) ℝ :=
@@ -905,10 +930,11 @@ theorem firstMomentPoly_def {Ω : Type*} [MeasurableSpace Ω] {n d : ℕ}
     (μ : Measure Ω) (w : Ω → Fin d → ℝ)
     (p : MvPolynomial (Fin n ⊕ Fin d ⊕ Unit) ℝ) :
     firstMomentPoly μ w p = momentPoly μ w (-p) :=
-  rfl
+  by rfl
 
 /-- Second-moment state-time polynomial `P₁(x, t) = E[(-p(x, w, t)) ^ 2] = E[p(x, w, t) ^ 2]`
 corresponding to `E[g ^ 2]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def secondMomentPoly {Ω : Type*} [MeasurableSpace Ω] {n d : ℕ}
     (μ : Measure Ω) (w : Ω → Fin d → ℝ)
     (p : MvPolynomial (Fin n ⊕ Fin d ⊕ Unit) ℝ) : MvPolynomial (Fin n ⊕ Unit) ℝ :=
@@ -919,7 +945,7 @@ theorem secondMomentPoly_def {Ω : Type*} [MeasurableSpace Ω] {n d : ℕ}
     (μ : Measure Ω) (w : Ω → Fin d → ℝ)
     (p : MvPolynomial (Fin n ⊕ Fin d ⊕ Unit) ℝ) :
     secondMomentPoly μ w p = momentPoly μ w (p ^ 2) :=
-  rfl
+  by rfl
 
 private lemma eval_map_splitStateTimeNoise {n d : ℕ}
     (q : MvPolynomial (Fin n ⊕ Fin d ⊕ Unit) ℝ)
@@ -1234,13 +1260,14 @@ theorem mem_innerRiskContour_of_momentPoly_neg {Ω : Type*} [MeasurableSpace Ω]
 
 /-- Graded reverse lexicographic (grevlex) monomial order on multi-indices `Fin d →₀ ℕ` of
 `d`-dimensional noise moments. -/
+@[nolint defsWithUnderscore]
 noncomputable def grevlexMomentOrder (d : ℕ) : MonomialOrder (Fin d) :=
   TauCeti.MonomialOrder.degRevLex
 
 /-- Definitional unfolding of `grevlexMomentOrder`. -/
 theorem grevlexMomentOrder_def (d : ℕ) :
     grevlexMomentOrder d = TauCeti.MonomialOrder.degRevLex :=
-  rfl
+  by rfl
 
 /-- Non-strict comparison under `grevlexMomentOrder d` unfolds to `TauCeti.DegRevLex` order. -/
 @[simp, grind =]
@@ -1268,6 +1295,7 @@ theorem grevlexMomentOrder_degree_le {d : ℕ} {α β : Fin d →₀ ℕ}
   exact TauCeti.DegRevLex.monotone_degree h
 
 /-- Finite set of all `d`-variable multi-indices `α : Fin d →₀ ℕ` of total moment order `k`. -/
+@[nolint defsWithUnderscore]
 noncomputable def momentExponentsOfOrder (d k : ℕ) : Finset (Fin d →₀ ℕ) :=
   ((Finset.univ : Finset (Fin d → Fin (k + 1))).image
     (fun f ↦ Finsupp.equivFunOnFinite.symm fun j ↦ (f j : ℕ))).filter
@@ -1279,7 +1307,7 @@ theorem momentExponentsOfOrder_def (d k : ℕ) :
       ((Finset.univ : Finset (Fin d → Fin (k + 1))).image
         (fun f ↦ Finsupp.equivFunOnFinite.symm fun j ↦ (f j : ℕ))).filter
         fun α ↦ α.degree = k :=
-  rfl
+  by rfl
 
 /-- Membership characterization for `momentExponentsOfOrder d k`: `α` belongs to
 `momentExponentsOfOrder d k` if and only if `α.degree = k`. -/
@@ -1300,6 +1328,7 @@ theorem mem_momentExponentsOfOrder_iff {d k : ℕ} {α : Fin d →₀ ℕ} :
 
 /-- Sequence of all `d`-variable multi-indices of order `k` sorted in graded reverse lexicographic
 order (`grevlexMomentOrder d`). -/
+@[nolint defsWithUnderscore]
 noncomputable def sortedMomentExponents (d k : ℕ) : List (Fin d →₀ ℕ) :=
   List.map TauCeti.ofDegRevLex
     (((momentExponentsOfOrder d k).image TauCeti.toDegRevLex).sort (· ≤ ·))
@@ -1309,7 +1338,7 @@ theorem sortedMomentExponents_def (d k : ℕ) :
     sortedMomentExponents d k =
       List.map TauCeti.ofDegRevLex
         (((momentExponentsOfOrder d k).image TauCeti.toDegRevLex).sort (· ≤ ·)) :=
-  rfl
+  by rfl
 
 /-- Membership characterization for `sortedMomentExponents d k`. -/
 @[simp, grind =]
@@ -1341,6 +1370,7 @@ theorem sortedMomentExponents_pairwise (d k : ℕ) :
 
 /-- Sequence `m_k` of all order-`k` moments of the random vector `w : Ω → Fin d → ℝ` sorted in
 graded reverse lexicographic order (`grevlexMomentOrder d`). -/
+@[nolint defsWithUnderscore]
 noncomputable def momentSequenceOfOrder {Ω : Type*} [MeasurableSpace Ω] {d : ℕ}
     (μ : Measure Ω) (w : Ω → Fin d → ℝ) (k : ℕ) : List ℝ :=
   (sortedMomentExponents d k).map (noiseMoment μ w)
@@ -1349,7 +1379,7 @@ noncomputable def momentSequenceOfOrder {Ω : Type*} [MeasurableSpace Ω] {d : �
 theorem momentSequenceOfOrder_def {Ω : Type*} [MeasurableSpace Ω] {d : ℕ}
     (μ : Measure Ω) (w : Ω → Fin d → ℝ) (k : ℕ) :
     momentSequenceOfOrder μ w k = (sortedMomentExponents d k).map (noiseMoment μ w) :=
-  rfl
+  by rfl
 
 end MomentPolynomials
 
@@ -1364,7 +1394,7 @@ belongs to `innerRiskContour` and hence to `riskContour`. -/
 theorem nonvacuous_innerRiskContour_circularObstacle :
     let μ := TauCeti.Probability.rademacherMeasure
     let w : ℝ → Fin 1 → ℝ := fun ω _ ↦ (7 + ω) / 20
-    let p : MvPolynomial (Fin 2 ⊕ Fin 1 ⊕ Unit) ℝ :=
+    let p : ObstaclePoly 2 1 :=
       MvPolynomial.X (Sum.inl 0) ^ 2 + MvPolynomial.X (Sum.inl 1) ^ 2 -
         MvPolynomial.X (Sum.inr (Sum.inl 0)) ^ 2
     let x : EuclideanSpace ℝ (Fin 2) :=

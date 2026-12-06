@@ -969,7 +969,7 @@ theorem exists_qfp_alg_converges {m : ℕ}
       x 0 = x₀ ∧ y 0 = y₀ ∧
       IsTiBPALMSeq f Q g (gens i) (gens j) α₁ α₂ α₁k β₁k α₂k β₂k x y ∧
       (∀ k : ℕ, x k ∈ qfpBox m ∧ y k ∈ qfpBox m) ∧
-      zStar ∈ TauCeti.omegaLimitSet (fun k ↦ twoBlockMk (x k) (y k)) ∧
+      zStar ∈ PaperLib.Optimization.omegaLimitSet (fun k ↦ twoBlockMk (x k) (y k)) ∧
       Summable (fun k : ℕ ↦ ‖twoBlockMk (x (k + 1)) (y (k + 1)) - twoBlockMk (x k) (y k)‖) ∧
       Tendsto (fun k : ℕ ↦ twoBlockMk (x k) (y k)) atTop (𝓝 zStar) ∧
       twoBlockFst zStar ∈ qfpBox m ∧ twoBlockSnd zStar ∈ qfpBox m ∧
@@ -1107,7 +1107,7 @@ theorem exists_qfp_alg33_tiBPALM_converges {m : ℕ}
       IsTiBPALMSeq f Q g (euclidBregmanGen 36) (euclidBregmanGen 36) (1 / 5) (3 / 10)
         (fun _ ↦ 1 / 5) (fun _ ↦ 1 / 5) (fun _ ↦ 3 / 10) (fun _ ↦ 3 / 10) x y ∧
       (∀ k : ℕ, x k ∈ qfpBox m ∧ y k ∈ qfpBox m) ∧
-      zStar ∈ TauCeti.omegaLimitSet (fun k ↦ twoBlockMk (x k) (y k)) ∧
+      zStar ∈ PaperLib.Optimization.omegaLimitSet (fun k ↦ twoBlockMk (x k) (y k)) ∧
       Summable (fun k : ℕ ↦ ‖twoBlockMk (x (k + 1)) (y (k + 1)) - twoBlockMk (x k) (y k)‖) ∧
       Tendsto (fun k : ℕ ↦ twoBlockMk (x k) (y k)) atTop (𝓝 zStar) ∧
       twoBlockFst zStar ∈ qfpBox m ∧ twoBlockSnd zStar ∈ qfpBox m ∧

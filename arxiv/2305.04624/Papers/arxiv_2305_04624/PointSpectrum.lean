@@ -12,9 +12,9 @@ module
 -/
 
 public import PaperLib.Analysis.Spectral.BanachDualSpectrum
-public import Papers.arxiv_2305_04624.SpectralAsymptotics
 public import Papers.arxiv_2305_04624.WeightedC0Rhaly
 
+import Papers.arxiv_2305_04624.SpectralAsymptotics
 import Mathlib.Analysis.PSeries
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
@@ -41,12 +41,12 @@ point spectrum and disk localization of `ContinuousLinearMap.precomp ℂ (rhalyO
   `pointSpectrum_precomp_rhalyOp_eq`, `pointSpectrum_precomp_rhalyOp_subset_openDisk_union`,
   `pointSpectrum_precomp_rhalyOp_subset_closedDisk_union`.
 
-## Source correspondence & errata
+## Source correspondence & Formalization Notes
 
-Corresponds to `Manuscript.tex:447-574` (`\label{point}`, Remarks (i)–(iii), disk
-lemma) and `Manuscript.tex:738-750` ($A_1$, $A_2$, `\label{main_spectrum}` (i)–(ii)). Power-weight
-characterizations invoking `eq1` or `lemmaeq1` carry the bounded partial-sum hypothesis `hpsum`
-from `SpectralAsymptotics`; Remarks (i)–(iii), `\label{thm4}` (i)–(ii),
+Corresponds to `Manuscript.tex:447-574` (Theorem 4.3, Remark 4.4(i)–(iii), Theorem 4.5, Remark 4.6,
+and Lemma 4.7) and `Manuscript.tex:738-750` ($A_1$, $A_2$, Theorem 4.9(i)–(ii)). Power-weight
+characterizations invoking Lemmas 4.1 or 4.2 carry the bounded partial-sum hypothesis `hpsum`
+from `SpectralAsymptotics`; Remark 4.4(i)–(iii), Theorem 4.5(i)–(ii),
 `mem_pointSpectrum_rhalyOp_iff_tailProd`, and
 `pointSpectrum_precomp_rhalyOp_subset_closedDisk_union` hold unconditionally without `hpsum`.
 -/

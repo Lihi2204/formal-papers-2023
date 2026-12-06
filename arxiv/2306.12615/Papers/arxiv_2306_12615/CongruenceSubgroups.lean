@@ -49,12 +49,12 @@ Ming Chan, *Wedge product matrices and orbits of principal congruence subgroups*
 
 ## Source correspondence
 
-* Subsection 2.1 (`\label{definition: Gamma}`, lines 362–375):
+* Subsection 2.1 (Definition 2.1, lines 362–375):
   `Matrix.SpecialLinearGroup.gammaThree`, `Matrix.SpecialLinearGroup.upperTriangularSL3`,
   `Matrix.SpecialLinearGroup.gammaInftyThree`,
   `Matrix.SpecialLinearGroup.mem_gammaInftyThree_iff_unipotent`.
-* Subsection 2.2 (`\label{equation: D3}`, lines 644–660 & 789–858) and Subsection 3.1 (lines
-  1317–1357):
+* Subsection 2.2 (Eqs. (2.9)–(2.10) & (2.16)–(2.17), lines 644–660 & 789–858) and Subsection 3.1
+  (lines 1317–1357):
   `Matrix.SpecialLinearGroup.diagonalThree`, `Matrix.SpecialLinearGroup.unipotentModThree`,
   `Matrix.SpecialLinearGroup.existsUnique_unipotentModThree_mul_gammaInftyThree`,
   `Matrix.SpecialLinearGroup.existsUnique_gammaInftyThree_mul_unipotentModThree`,
@@ -66,7 +66,7 @@ Ming Chan, *Wedge product matrices and orbits of principal congruence subgroups*
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2306_12615
 
@@ -102,6 +102,7 @@ private theorem matrix_upsilonOne_congr_three {M : Matrix (Fin 3) (Fin 3) Eisens
   exact dvd_mul_of_dvd_right (hM j.rev i.rev) _
 /-- The principal congruence subgroup $\Gamma(3) = \{A \in \mathrm{SL}_3(\mathbb{Z}[\omega]) \mid
 A \equiv I_3 \pmod{3\mathfrak{o}}\}$. -/
+@[nolint defsWithUnderscore]
 def gammaThree : Subgroup (SpecialLinearGroup (Fin 3) EisensteinInt) where
   carrier := {A : SpecialLinearGroup (Fin 3) EisensteinInt | ∀ i j : Fin 3,
     (3 : EisensteinInt) ∣
@@ -129,10 +130,10 @@ def gammaThree : Subgroup (SpecialLinearGroup (Fin 3) EisensteinInt) where
     rw [SpecialLinearGroup.coe_inv, ← Matrix.upsilonOne_wedgeTwo_eq_adjugate]
     exact matrix_upsilonOne_congr_three (matrix_wedgeTwo_congr_three hA) i j
 /-- Entrywise divisibility criterion for `Matrix.SpecialLinearGroup.gammaThree`. -/
-@[simp, grind =] theorem mem_gammaThree_iff (A : SpecialLinearGroup (Fin 3) EisensteinInt) :
+@[grind =] theorem mem_gammaThree_iff (A : SpecialLinearGroup (Fin 3) EisensteinInt) :
     A ∈ gammaThree ↔ ∀ i j : Fin 3, (3 : EisensteinInt) ∣
       (A : Matrix (Fin 3) (Fin 3) EisensteinInt) i j -
-        (1 : Matrix (Fin 3) (Fin 3) EisensteinInt) i j := Iff.rfl
+        (1 : Matrix (Fin 3) (Fin 3) EisensteinInt) i j := by rfl
 /-- Characterization of $\Gamma(3)$ via `EisensteinInt.modThree`. -/
 theorem mem_gammaThree_iff_modThree (A : SpecialLinearGroup (Fin 3) EisensteinInt) :
     A ∈ gammaThree ↔ ∀ i j : Fin 3,
@@ -157,6 +158,7 @@ private theorem blockTriangular_id_iff_entries {R : Type*} [Zero R]
     h (by decide : (1 : Fin 3) < 2)⟩, fun ⟨h10, h20, h21⟩ i j hij ↦ ?_⟩
   fin_cases i <;> fin_cases j <;> simp_all
 /-- The Borel subgroup of upper-triangular matrices in $\mathrm{SL}_3(\mathbb{Z}[\omega])$. -/
+@[nolint defsWithUnderscore]
 def upperTriangularSL3 : Subgroup (SpecialLinearGroup (Fin 3) EisensteinInt) where
   carrier := {A | (A : Matrix (Fin 3) (Fin 3) EisensteinInt).BlockTriangular id}
   one_mem' _ _ hij := Matrix.one_apply_ne (ne_of_gt hij)
@@ -171,27 +173,30 @@ def upperTriangularSL3 : Subgroup (SpecialLinearGroup (Fin 3) EisensteinInt) whe
       blockTriangular_id_iff_entries]
     have hw := Matrix.wedgeTwo_upperTriangular
       (C := (A : Matrix (Fin 3) (Fin 3) EisensteinInt)) fun _ _ hij ↦ hA hij
-    exact ⟨by simp [hw 2 1 (by decide)], by simp [hw 2 0 (by decide)],
-      by simp [hw 1 0 (by decide)]⟩
+    exact ⟨by rw [Matrix.upsilonOne_one_zero, hw 2 1 (by decide), neg_zero],
+      by rw [Matrix.upsilonOne_two_zero, hw 2 0 (by decide)],
+      by rw [Matrix.upsilonOne_two_one, hw 1 0 (by decide), neg_zero]⟩
 /-- Membership criterion for `Matrix.SpecialLinearGroup.upperTriangularSL3`. -/
 @[simp, grind =] theorem mem_upperTriangularSL3_iff (A : SpecialLinearGroup (Fin 3) EisensteinInt) :
-    A ∈ upperTriangularSL3 ↔ (A : Matrix (Fin 3) (Fin 3) EisensteinInt).BlockTriangular id :=
-  Iff.rfl
+    A ∈ upperTriangularSL3 ↔ (A : Matrix (Fin 3) (Fin 3) EisensteinInt).BlockTriangular id := by
+  rfl
 /-- Concrete strict-lower-entry characterization of `upperTriangularSL3`. -/
 theorem mem_upperTriangularSL3_iff_entries (A : SpecialLinearGroup (Fin 3) EisensteinInt) :
     A ∈ upperTriangularSL3 ↔
       (A : Matrix (Fin 3) (Fin 3) EisensteinInt) 1 0 = 0 ∧
         (A : Matrix (Fin 3) (Fin 3) EisensteinInt) 2 0 = 0 ∧
         (A : Matrix (Fin 3) (Fin 3) EisensteinInt) 2 1 = 0 :=
-  blockTriangular_id_iff_entries (A : Matrix (Fin 3) (Fin 3) EisensteinInt)
+  (mem_upperTriangularSL3_iff A).trans
+    (blockTriangular_id_iff_entries (A : Matrix (Fin 3) (Fin 3) EisensteinInt))
 /-- The upper-triangular congruence subgroup $\Gamma_\infty(3) = \Gamma(3) \cap U$. -/
+@[nolint defsWithUnderscore]
 def gammaInftyThree : Subgroup (SpecialLinearGroup (Fin 3) EisensteinInt) :=
   gammaThree ⊓ upperTriangularSL3
 /-- Definitional equation for `Matrix.SpecialLinearGroup.gammaInftyThree`. -/
-theorem gammaInftyThree_def : gammaInftyThree = gammaThree ⊓ upperTriangularSL3 := rfl
+theorem gammaInftyThree_def : gammaInftyThree = gammaThree ⊓ upperTriangularSL3 := by rfl
 /-- Membership criterion for `Matrix.SpecialLinearGroup.gammaInftyThree`. -/
-@[simp, grind =] theorem mem_gammaInftyThree_iff (A : SpecialLinearGroup (Fin 3) EisensteinInt) :
-    A ∈ gammaInftyThree ↔ A ∈ gammaThree ∧ A ∈ upperTriangularSL3 := Iff.rfl
+@[grind =] theorem mem_gammaInftyThree_iff (A : SpecialLinearGroup (Fin 3) EisensteinInt) :
+    A ∈ gammaInftyThree ↔ A ∈ gammaThree ∧ A ∈ upperTriangularSL3 := by rfl
 /-- **Unipotent characterization of $\Gamma_\infty(3)$.** Every matrix in $\Gamma_\infty(3)$ has
 diagonal $(1, 1, 1)$ by mod-$3$ unit rigidity in $\mathbb{Z}[\omega]$. -/
 theorem mem_gammaInftyThree_iff_unipotent (A : SpecialLinearGroup (Fin 3) EisensteinInt) :
@@ -212,19 +217,24 @@ theorem mem_gammaInftyThree_iff_unipotent (A : SpecialLinearGroup (Fin 3) Eisens
 /-- $\Upsilon^1$ preserves $\Gamma_\infty(3)$. -/
 theorem upsilonOne_mem_gammaInftyThree {C : SpecialLinearGroup (Fin 3) EisensteinInt}
     (hC : C ∈ gammaInftyThree) : upsilonOne C ∈ gammaInftyThree := by
+  rw [mem_gammaInftyThree_iff] at hC ⊢
   rcases hC with ⟨hG, hU⟩
+  rw [mem_upperTriangularSL3_iff] at hU
   have hU' := (blockTriangular_id_iff_entries (C : Matrix (Fin 3) (Fin 3) EisensteinInt)).mp hU
   exact ⟨upsilonOne_mem_gammaThree hG, (mem_upperTriangularSL3_iff_entries _).mpr
     ⟨by simp [hU'.2.2], by simp [hU'.2.1], by simp [hU'.1]⟩⟩
 /-- $\Lambda^2$ preserves $\Gamma_\infty(3)$. -/
 theorem wedgeTwo_mem_gammaInftyThree {C : SpecialLinearGroup (Fin 3) EisensteinInt}
     (hC : C ∈ gammaInftyThree) : wedgeTwo C ∈ gammaInftyThree := by
+  rw [mem_gammaInftyThree_iff] at hC ⊢
   rcases hC with ⟨hG, hU⟩
+  rw [mem_upperTriangularSL3_iff] at hU ⊢
   have hw := Matrix.wedgeTwo_upperTriangular
     (C := (C : Matrix (Fin 3) (Fin 3) EisensteinInt)) fun _ _ hij ↦ hU hij
   exact ⟨wedgeTwo_mem_gammaThree hG, fun i j hij ↦ hw i j hij⟩
 /-- The diagonal torus subgroup $D(3) = \{\mathrm{diag}(i, j, k) \in
 \mathrm{SL}_3(\mathbb{Z}[\omega]) \mid i j k = 1\}$. -/
+@[nolint defsWithUnderscore]
 def diagonalThree : Subgroup (SpecialLinearGroup (Fin 3) EisensteinInt) where
   carrier := {d : SpecialLinearGroup (Fin 3) EisensteinInt |
     (d : Matrix (Fin 3) (Fin 3) EisensteinInt).IsDiag}
@@ -250,9 +260,10 @@ def diagonalThree : Subgroup (SpecialLinearGroup (Fin 3) EisensteinInt) where
     fin_cases i <;> fin_cases j <;> simp_all
 /-- Membership criterion for `Matrix.SpecialLinearGroup.diagonalThree`. -/
 @[simp, grind =] theorem mem_diagonalThree_iff (d : SpecialLinearGroup (Fin 3) EisensteinInt) :
-    d ∈ diagonalThree ↔ (d : Matrix (Fin 3) (Fin 3) EisensteinInt).IsDiag := Iff.rfl
+    d ∈ diagonalThree ↔ (d : Matrix (Fin 3) (Fin 3) EisensteinInt).IsDiag := by rfl
 /-- Constructor for diagonal matrices $\mathrm{diag}(i, j, k) \in D(3)$ with $i j k = 1$. -/
-def mkDiagonalThree (i j k : EisensteinInt) (h : i * j * k = 1) :
+@[expose,
+  nolint defsWithUnderscore] def mkDiagonalThree (i j k : EisensteinInt) (h : i * j * k = 1) :
     SpecialLinearGroup (Fin 3) EisensteinInt :=
   ⟨Matrix.diagonal ![i, j, k], by rw [det_diagonal, Fin.prod_univ_three]; simpa [mul_assoc] using h⟩
 /-- Definitional formula for `Matrix.SpecialLinearGroup.mkDiagonalThree`. -/
@@ -261,14 +272,15 @@ theorem mkDiagonalThree_def (i j k : EisensteinInt) (h : i * j * k = 1) :
       Matrix.diagonal ![i, j, k] := rfl
 /-- `mkDiagonalThree i j k h` belongs to `diagonalThree`. -/
 theorem mkDiagonalThree_mem_diagonalThree (i j k : EisensteinInt) (h : i * j * k = 1) :
-    mkDiagonalThree i j k h ∈ diagonalThree := isDiag_diagonal _
+    mkDiagonalThree i j k h ∈ diagonalThree := by
+  rw [mem_diagonalThree_iff, mkDiagonalThree_def]; exact isDiag_diagonal _
 /-- Explicit diagonal-entry characterization of `diagonalThree`. -/
 theorem mem_diagonalThree_iff_exists (d : SpecialLinearGroup (Fin 3) EisensteinInt) :
     d ∈ diagonalThree ↔ ∃ i j k : EisensteinInt, i * j * k = 1 ∧
       (d : Matrix (Fin 3) (Fin 3) EisensteinInt) = Matrix.diagonal ![i, j, k] := by
   refine ⟨fun hd ↦ ?_, fun ⟨_, _, _, _, hEq⟩ ↦ ?_⟩
   · let D : Matrix (Fin 3) (Fin 3) EisensteinInt := d
-    have hd' : D.IsDiag := hd
+    have hd' : D.IsDiag := (mem_diagonalThree_iff d).mp hd
     have hEq : D = Matrix.diagonal ![D 0 0, D 1 1, D 2 2] := Matrix.ext fun r s ↦ by
       by_cases hrs : r = s
       · subst hrs; fin_cases r <;> rfl
@@ -280,17 +292,18 @@ theorem mem_diagonalThree_iff_exists (d : SpecialLinearGroup (Fin 3) EisensteinI
 /-- $\Upsilon^1$ preserves the diagonal subgroup `diagonalThree`. -/
 theorem upsilonOne_mem_diagonalThree {d : SpecialLinearGroup (Fin 3) EisensteinInt}
     (hd : d ∈ diagonalThree) : upsilonOne d ∈ diagonalThree := by
-  have hd' : (d : Matrix (Fin 3) (Fin 3) EisensteinInt).IsDiag := hd
+  rw [mem_diagonalThree_iff] at hd ⊢
   intro i j hij
   change Matrix.upsilonOne (d : Matrix (Fin 3) (Fin 3) EisensteinInt) i j = 0
-  rw [Matrix.upsilonOne_apply_eq, hd' (mt Fin.rev_inj.mp hij.symm), mul_zero]
+  rw [Matrix.upsilonOne_apply_eq, hd (mt Fin.rev_inj.mp hij.symm), mul_zero]
 
 /-! ### Upper-triangular unipotent matrices and Borel factorizations over $U(3)$ -/
 
 section UpperUnipotent
 variable {R : Type*} [CommRing R]
 /-- Upper-triangular unipotent matrix $u(\alpha, \beta, \gamma) \in \mathrm{SL}_3(R)$. -/
-def mkUpperUnipotent (α β γ : R) : SpecialLinearGroup (Fin 3) R :=
+@[expose,
+  nolint defsWithUnderscore] def mkUpperUnipotent (α β γ : R) : SpecialLinearGroup (Fin 3) R :=
   ⟨Matrix.of ![![1, α, β], ![0, 1, γ], ![0, 0, 1]], by simp [det_fin_three]⟩
 /-- Definitional formula for `Matrix.SpecialLinearGroup.mkUpperUnipotent`. -/
 theorem mkUpperUnipotent_def (α β γ : R) :
@@ -335,7 +348,7 @@ theorem mkUpperUnipotent_mul (α β γ α' β' γ' : R) :
   (fin_cases i <;> fin_cases j <;>
     simp [mkUpperUnipotent_def, Matrix.mul_apply, Fin.sum_univ_three]) <;> ring
 /-- `mkUpperUnipotent` is injective in all three coordinates. -/
-@[simp] theorem mkUpperUnipotent_inj {α β γ α' β' γ' : R} :
+theorem mkUpperUnipotent_inj {α β γ α' β' γ' : R} :
     mkUpperUnipotent α β γ = mkUpperUnipotent α' β' γ' ↔ α = α' ∧ β = β' ∧ γ = γ' :=
   ⟨fun h ↦ let hm := congrArg Subtype.val h; ⟨congr($hm 0 1), congr($hm 0 2), congr($hm 1 2)⟩,
     fun ⟨hα, hβ, hγ⟩ ↦ by rw [hα, hβ, hγ]⟩
@@ -355,20 +368,21 @@ theorem mkUpperUnipotent_mem_gammaInftyThree_iff (α β γ : EisensteinInt) :
     fun ⟨hα, hβ, hγ⟩ ↦ ⟨fun i j ↦ ?_, rfl, rfl, rfl⟩⟩
   fin_cases i <;> fin_cases j <;> simp [hα, hβ, hγ]
 /-- Set $U(3)$ of upper-triangular unipotents with entries in $\{0, 1, 2\} + \{0, 1, 2\}\omega$. -/
+@[nolint defsWithUnderscore]
 def unipotentModThree : Set (SpecialLinearGroup (Fin 3) EisensteinInt) :=
   {u | ∃ α β γ, EisensteinInt.IsModThreeRep α ∧ EisensteinInt.IsModThreeRep β ∧
     EisensteinInt.IsModThreeRep γ ∧ u = mkUpperUnipotent α β γ}
 /-- Definitional formula for `Matrix.SpecialLinearGroup.unipotentModThree`. -/
 theorem unipotentModThree_def : unipotentModThree =
     {u | ∃ α β γ, EisensteinInt.IsModThreeRep α ∧ EisensteinInt.IsModThreeRep β ∧
-      EisensteinInt.IsModThreeRep γ ∧ u = mkUpperUnipotent α β γ} := rfl
+      EisensteinInt.IsModThreeRep γ ∧ u = mkUpperUnipotent α β γ} := by rfl
 /-- $I_3$ belongs to `unipotentModThree`. -/
 @[simp] theorem one_mem_unipotentModThree :
-    (1 : SpecialLinearGroup (Fin 3) EisensteinInt) ∈ unipotentModThree :=
-  ⟨0, 0, 0, EisensteinInt.isModThreeRep_zero, EisensteinInt.isModThreeRep_zero,
+    (1 : SpecialLinearGroup (Fin 3) EisensteinInt) ∈ unipotentModThree := by
+  exact ⟨0, 0, 0, EisensteinInt.isModThreeRep_zero, EisensteinInt.isModThreeRep_zero,
     EisensteinInt.isModThreeRep_zero, mkUpperUnipotent_zero_zero_zero.symm⟩
 /-- Membership of `mkUpperUnipotent α β γ` in `unipotentModThree`. -/
-@[simp] theorem mkUpperUnipotent_mem_unipotentModThree_iff (α β γ : EisensteinInt) :
+theorem mkUpperUnipotent_mem_unipotentModThree_iff (α β γ : EisensteinInt) :
     mkUpperUnipotent α β γ ∈ unipotentModThree ↔
       EisensteinInt.IsModThreeRep α ∧ EisensteinInt.IsModThreeRep β ∧
         EisensteinInt.IsModThreeRep γ := by

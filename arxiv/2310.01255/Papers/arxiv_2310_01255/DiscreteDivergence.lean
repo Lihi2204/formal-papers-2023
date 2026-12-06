@@ -45,10 +45,12 @@ Shipway (`arXiv:2310.01255`), using standard Lean axioms (`propext`, `Classical.
   `Papers.arxiv_2310_01255.periodicTwoCellMeshPairing`: Closed-domain discrete divergence theorem
   under antisymmetric shared-face fluxes and concrete two-cell witness.
 - `Papers.arxiv_2310_01255.windRestrictionDep`,
+  `Papers.arxiv_2310_01255.windRestrictionDep_prolongationDep`,
+  `Papers.arxiv_2310_01255.windDep_varying_subdivision_witness`,
   `Papers.arxiv_2310_01255.NestedMeshFaces`,
   `Papers.arxiv_2310_01255.assembledFineArea`,
-  `Papers.arxiv_2310_01255.assembledFineFlux`: Dependent-subdivision wind restriction and
-  nested-mesh exterior/interior face partition.
+  `Papers.arxiv_2310_01255.assembledFineFlux`: Dependent-subdivision wind restriction,
+  face-dependent wind reversibility (Property 1), and nested-mesh exterior/interior face partition.
 - `Papers.arxiv_2310_01255.nestedMesh_interior_face_cancellation`,
   `Papers.arxiv_2310_01255.densityRestriction_fineDiv_eq_coarseDiv_windRestriction`: Commutation
   $\mathcal{A}_\rho[\bm{\nabla}\cdot\bm{F}_d] = \overline{\bm{\nabla}}\cdot\mathcal{A}_u[\bm{F}_d]$
@@ -59,14 +61,14 @@ Shipway (`arXiv:2310.01255`), using standard Lean axioms (`propext`, `Classical.
 
 ## Source correspondence
 
-- Section 4.3, Eq. (`\ref{eqn:restriction_u}`): Area-weighted wind
-  restriction with face-dependent subdivision counts $N_g$.
-- Section 4.4, Eq. (`\ref{eqn:div}`) and Requirement 4
-  (`\ref{req:consistent transport}`): Lowest-order divergence and interior-face cancellation.
+- Section 4.3, Eq. (25) (`main.tex:544, 549`): Area-weighted wind restriction and prolongation
+  with face-dependent subdivision counts $N_g$.
+- Section 4.4, Eq. (31) and Requirement 4: Lowest-order divergence and interior-face cancellation.
 
 ## Formalization Notes
 
-None in these sections.
+`windRestrictionDep` and `windProlongationDep` (from `ScalarAndWindOperators.lean`) jointly
+formalize Section 4.3 with face-dependent subdivision counts $N_g(i, k, f)$ (`main.tex:544`).
 -/
 
 public section
@@ -78,8 +80,8 @@ section DiscreteDivergence
 variable {α φ : Type*}
 
 /-- Lowest-order finite-volume divergence operator $\bm{\nabla}\cdot : \mathbb{V}_u \to
-\mathbb{V}_\rho$ (, Eq. `\ref{eqn:div}`) dividing the sum of
-outward normal face fluxes over faces `φ` of cell `c` by the cell volume `V c`. -/
+\mathbb{V}_\rho$ (Section 4.4, Eq. (31)) dividing the sum of outward normal face fluxes over
+faces `φ` of cell `c` by the cell volume `V c`. -/
 @[expose]
 noncomputable def discreteDiv [Fintype φ] (V : α → ℝ) (A : α → φ → ℝ) :
     (α → φ → ℝ) →ₗ[ℝ] (α → ℝ) where
@@ -97,9 +99,8 @@ theorem discreteDiv_apply [Fintype φ] (V : α → ℝ) (A : α → φ → ℝ)
     discreteDiv V A u c = (V c)⁻¹ * ∑ f : φ, u c f * A c f := by
   simp [discreteDiv_def]
 
-/-- Cell-integrated discrete divergence theorem (,
-Eq. `\ref{eqn:div}`): $(\bm{\nabla}\cdot\bm{u})|_c V_c = \sum_f u|_{c,f} A_{c,f}$ whenever
-`V c ≠ 0`. -/
+/-- Cell-integrated discrete divergence theorem (Section 4.4, Eq. (31)):
+$(\bm{\nabla}\cdot\bm{u})|_c V_c = \sum_f u|_{c,f} A_{c,f}$ whenever `V c ≠ 0`. -/
 theorem discreteDiv_mul_volume [Fintype φ] {V : α → ℝ} (A : α → φ → ℝ)
     (u : α → φ → ℝ) {c : α} (hV : V c ≠ 0) :
     discreteDiv V A u c * V c = ∑ f : φ, u c f * A c f := by
@@ -176,10 +177,9 @@ section NestedMeshConsistentTransport
 
 variable {ι κ φ φ_f : Type*}
 
-/-- Dependent-subdivision wind restriction operator $\mathcal{A}_u$
-(, Eq. `\ref{eqn:restriction_u}`, and Section 4.4) allowing each coarse
-face `(i, k, f)` to subdivide into `N_g i k f` exterior fine faces while ignoring interior faces
-`ι_int`. -/
+/-- Dependent-subdivision wind restriction operator $\mathcal{A}_u$ (Section 4.3, Eq. (25), and
+Section 4.4) allowing each coarse face `(i, k, f)` to subdivide into `N_g i k f` exterior fine
+faces while ignoring interior faces `ι_int`. -/
 @[expose]
 noncomputable def windRestrictionDep {N_g : ι → κ → φ → ℕ} {ι_int : ι → κ → Type*}
     (Ac : ι → κ → φ → ℝ) (Af : (i : ι) → (k : κ) → (f : φ) → Fin (N_g i k f) → ℝ) :
@@ -230,49 +230,101 @@ theorem windRestrictionDep_eq_windRestriction_of_const {N_g : ℕ}
   ext i k f
   simp [windRestrictionDep_apply, windRestriction_apply]
 
+/-- Property 1 (reversibility) for face-dependent wind mapping (Section 4.3, `main.tex:544, 566`):
+`windRestrictionDep` is a left inverse to `windProlongationDep` for any interior interpolation
+`interpInt` whenever `0 < N_g i k f` and face areas are nonzero. -/
+theorem windRestrictionDep_prolongationDep {N_g : ι → κ → φ → ℕ} {ι_int : ι → κ → Type*}
+    {Ac : ι → κ → φ → ℝ} {Af : (i : ι) → (k : κ) → (f : φ) → Fin (N_g i k f) → ℝ}
+    (hNg : ∀ i k f, 0 < N_g i k f)
+    (hAc : ∀ i k f, Ac i k f ≠ 0)
+    (hAf : ∀ i k f g, Af i k f g ≠ 0)
+    (interpInt : (ι → κ → φ → ℝ) →ₗ[ℝ] ((i : ι) → (k : κ) → ι_int i k → ℝ))
+    (u : ι → κ → φ → ℝ) :
+    windRestrictionDep Ac Af (windProlongationDep N_g Ac Af interpInt u) = u := by
+  ext i k f
+  have hAcikf := hAc i k f
+  simp only [windRestrictionDep_apply]
+  rw [windProlongationDep_ext_flux_conservation Ac interpInt u (hNg i k f) (hAf i k f)]
+  field_simp [hAcikf]
+
+/-- Non-degenerate concrete instantiation of `windProlongationDep` and `windRestrictionDep` where
+the exterior sub-face count `N_g i k f` varies across faces and horizontal columns (`Fin 2 × Fin 2`
+cells, `Fin 4` faces). -/
+theorem windDep_varying_subdivision_witness :
+    let N_g : Fin 2 → Fin 2 → Fin 4 → ℕ := fun i _ f =>
+      if f = 0 then 2 else if f = 1 then (if i = 0 then 3 else 4) else if f = 2 then 1 else 2
+    let Ac : Fin 2 → Fin 2 → Fin 4 → ℝ := fun _ _ f => (f.val : ℝ) + 1
+    let Af : (i : Fin 2) → (k : Fin 2) → (f : Fin 4) → Fin (N_g i k f) → ℝ :=
+      fun i k f _ => Ac i k f / (N_g i k f : ℝ)
+    let interpInt : (Fin 2 → Fin 2 → Fin 4 → ℝ) →ₗ[ℝ]
+        ((i : Fin 2) → (k : Fin 2) → Fin 4 → ℝ) := quadCellInteriorWindInterp
+    let u : Fin 2 → Fin 2 → Fin 4 → ℝ := fun i k f =>
+      (i.val : ℝ) + 2 * (k.val : ℝ) + (f.val : ℝ) + 1
+    N_g 0 0 0 ≠ N_g 0 0 1 ∧ N_g 0 0 1 ≠ N_g 1 0 1 ∧ N_g 0 0 2 ≠ N_g 0 0 0 ∧
+      windRestrictionDep Ac Af (windProlongationDep N_g Ac Af interpInt u) = u ∧
+      (∀ i k f, ∑ g : Fin (N_g i k f),
+        (windProlongationDep N_g Ac Af interpInt u).1 i k f g * Af i k f g =
+        u i k f * Ac i k f) := by
+  intro N_g Ac Af interpInt u
+  have hNg : ∀ i k f, 0 < N_g i k f := by
+    intro i k f
+    fin_cases i <;> fin_cases k <;> fin_cases f <;> decide
+  have hAc : ∀ i k f, Ac i k f ≠ 0 := by
+    intro i k f
+    have : (0 : ℝ) < (f.val : ℝ) + 1 := by positivity
+    exact this.ne'
+  have hAf : ∀ i k f g, Af i k f g ≠ 0 := by
+    intro i k f g
+    have hNgPos : (0 : ℝ) < (N_g i k f : ℝ) := Nat.cast_pos.mpr (hNg i k f)
+    have hAcPos : 0 < Ac i k f := by dsimp [Ac]; positivity
+    exact (div_pos hAcPos hNgPos).ne'
+  refine ⟨by decide, by decide, by decide,
+    windRestrictionDep_prolongationDep hNg hAc hAf interpInt u,
+    fun i k f => windProlongationDep_ext_flux_conservation Ac interpInt u (hNg i k f) (hAf i k f)⟩
+
 /-- Nested fine-mesh geometry inside each coarse cell `(i, k)`
-(, lines 628–634): each fine cell `j : Fin N_j` has local
+(Section 4.4, `main.tex:628-634`): each fine cell `j : Fin nJ` has local
 faces `φ_f`, partitioned bijectively via `faceEquiv i k` into exterior fine faces
 `⟨f, g⟩` lying on coarse face `f` and oriented interior fine faces `(e, side)` shared by two
 nested fine cells inside `(i, k)`. -/
 structure NestedMeshFaces (ι κ φ φ_f : Type*) where
   /-- Number of fine cells nested inside each coarse cell. -/
-  N_j : ℕ
+  nJ : ℕ
   /-- Every coarse cell contains at least one nested fine cell. -/
-  hNj : 0 < N_j
+  hNj : 0 < nJ
   /-- Number of exterior fine faces subdividing coarse face `(i, k, f)`. -/
-  N_g : ι → κ → φ → ℕ
+  nG : ι → κ → φ → ℕ
   /-- Every coarse face is subdivided into at least one exterior fine face. -/
-  hNg : ∀ i k f, 0 < N_g i k f
+  hNg : ∀ i k f, 0 < nG i k f
   /-- Index type of interior fine faces strictly inside coarse cell `(i, k)`. -/
-  ι_int : ι → κ → Type*
+  intFaces : ι → κ → Type*
   /-- Finiteness of interior fine faces inside each coarse cell `(i, k)`. -/
-  instFintypeInt : ∀ i k, Fintype (ι_int i k)
+  instFintypeInt : ∀ i k, Fintype (intFaces i k)
   /-- Coarse cell volumes $\int_{e_i^k}\mathrm{d}V$. -/
   Vc : ι → κ → ℝ
   /-- Nested fine cell volumes $\int_{\widehat{e}_{i,j}^k}\mathrm{d}V$. -/
-  Vf : ι → κ → Fin N_j → ℝ
+  Vf : ι → κ → Fin nJ → ℝ
   /-- Coarse cell face areas $\int_{\overline{\Gamma}_{i,f}^k}\mathrm{d}A$. -/
   Ac : ι → κ → φ → ℝ
   /-- Exterior fine cell face areas $\int_{\Gamma_{i,f}^{k,g}}\mathrm{d}A$. -/
-  Af : (i : ι) → (k : κ) → (f : φ) → Fin (N_g i k f) → ℝ
+  Af : (i : ι) → (k : κ) → (f : φ) → Fin (nG i k f) → ℝ
   /-- Interior fine cell face areas inside coarse cell `(i, k)`. -/
-  Aint : (i : ι) → (k : κ) → ι_int i k → ℝ
+  Aint : (i : ι) → (k : κ) → intFaces i k → ℝ
   /-- Partition of all fine cell faces `(j, ff)` inside `(i, k)` into exterior fine faces
-  `Σ f, Fin (N_g i k f)` and two-sided oriented interior faces `ι_int i k × Bool`. -/
+  `Σ f, Fin (nG i k f)` and two-sided oriented interior faces `intFaces i k × Bool`. -/
   faceEquiv : (i : ι) → (k : κ) →
-    (Fin N_j × φ_f) ≃ ((Σ f : φ, Fin (N_g i k f)) ⊕ (ι_int i k × Bool))
+    (Fin nJ × φ_f) ≃ ((Σ f : φ, Fin (nG i k f)) ⊕ (intFaces i k × Bool))
 
 /-- Local `Fintype` instance on interior fine faces inside a `NestedMeshFaces` coarse cell. -/
 local instance instNestedMeshFacesInt {mesh : NestedMeshFaces ι κ φ φ_f} {i : ι} {k : κ} :
-    Fintype (mesh.ι_int i k) :=
+    Fintype (mesh.intFaces i k) :=
   mesh.instFintypeInt i k
 
 /-- Fine-cell face area field on `(j, ff)` assembled from exterior areas `mesh.Af` and interior
 areas `mesh.Aint` via `mesh.faceEquiv`. -/
 @[expose]
 def assembledFineArea (mesh : NestedMeshFaces ι κ φ φ_f) :
-    (i : ι) → (k : κ) → Fin mesh.N_j → φ_f → ℝ :=
+    (i : ι) → (k : κ) → Fin mesh.nJ → φ_f → ℝ :=
   fun i k j ff =>
     match mesh.faceEquiv i k (j, ff) with
     | Sum.inl fg => mesh.Af i k fg.1 fg.2
@@ -286,33 +338,37 @@ theorem assembledFineArea_def (mesh : NestedMeshFaces ι κ φ φ_f) :
 
 @[simp]
 theorem assembledFineArea_apply_inl
-    (mesh : NestedMeshFaces ι κ φ φ_f) {i : ι} {k : κ} {j : Fin mesh.N_j} {ff : φ_f}
-    {fg : Σ f : φ, Fin (mesh.N_g i k f)} (h : mesh.faceEquiv i k (j, ff) = Sum.inl fg) :
+    (mesh : NestedMeshFaces ι κ φ φ_f) {i : ι} {k : κ} {j : Fin mesh.nJ} {ff : φ_f}
+    {fg : Σ f : φ, Fin (mesh.nG i k f)} (h : mesh.faceEquiv i k (j, ff) = Sum.inl fg) :
     assembledFineArea mesh i k j ff = mesh.Af i k fg.1 fg.2 := by
-  simp [assembledFineArea_def, h]
+  change (match mesh.faceEquiv i k (j, ff) with
+    | Sum.inl fg => mesh.Af i k fg.1 fg.2 | Sum.inr es => mesh.Aint i k es.1) = _
+  rw [h]
 
 @[simp]
 theorem assembledFineArea_apply_inr
-    (mesh : NestedMeshFaces ι κ φ φ_f) {i : ι} {k : κ} {j : Fin mesh.N_j} {ff : φ_f}
-    {es : mesh.ι_int i k × Bool} (h : mesh.faceEquiv i k (j, ff) = Sum.inr es) :
+    (mesh : NestedMeshFaces ι κ φ φ_f) {i : ι} {k : κ} {j : Fin mesh.nJ} {ff : φ_f}
+    {es : mesh.intFaces i k × Bool} (h : mesh.faceEquiv i k (j, ff) = Sum.inr es) :
     assembledFineArea mesh i k j ff = mesh.Aint i k es.1 := by
-  simp [assembledFineArea_def, h]
+  change (match mesh.faceEquiv i k (j, ff) with
+    | Sum.inl fg => mesh.Af i k fg.1 fg.2 | Sum.inr es => mesh.Aint i k es.1) = _
+  rw [h]
 
 /-- Fine-cell outward normal wind field on `(j, ff)` assembled from exterior fine-face winds
 `uExt` and oriented interior fine-face winds `uInt` (`+uInt` on `false`, `-uInt` on `true`). -/
 @[expose]
 def assembledFineFlux (mesh : NestedMeshFaces ι κ φ φ_f)
-    (uExt : (i : ι) → (k : κ) → (f : φ) → Fin (mesh.N_g i k f) → ℝ)
-    (uInt : (i : ι) → (k : κ) → mesh.ι_int i k → ℝ) :
-    (i : ι) → (k : κ) → Fin mesh.N_j → φ_f → ℝ :=
+    (uExt : (i : ι) → (k : κ) → (f : φ) → Fin (mesh.nG i k f) → ℝ)
+    (uInt : (i : ι) → (k : κ) → mesh.intFaces i k → ℝ) :
+    (i : ι) → (k : κ) → Fin mesh.nJ → φ_f → ℝ :=
   fun i k j ff =>
     match mesh.faceEquiv i k (j, ff) with
     | Sum.inl fg => uExt i k fg.1 fg.2
     | Sum.inr es => if es.2 then -uInt i k es.1 else uInt i k es.1
 
 theorem assembledFineFlux_def (mesh : NestedMeshFaces ι κ φ φ_f)
-    (uExt : (i : ι) → (k : κ) → (f : φ) → Fin (mesh.N_g i k f) → ℝ)
-    (uInt : (i : ι) → (k : κ) → mesh.ι_int i k → ℝ) :
+    (uExt : (i : ι) → (k : κ) → (f : φ) → Fin (mesh.nG i k f) → ℝ)
+    (uInt : (i : ι) → (k : κ) → mesh.intFaces i k → ℝ) :
     assembledFineFlux mesh uExt uInt = fun i k j ff =>
       match mesh.faceEquiv i k (j, ff) with
       | Sum.inl fg => uExt i k fg.1 fg.2
@@ -321,52 +377,62 @@ theorem assembledFineFlux_def (mesh : NestedMeshFaces ι κ φ φ_f)
 @[simp]
 theorem assembledFineFlux_apply_inl
     (mesh : NestedMeshFaces ι κ φ φ_f)
-    (uExt : (i : ι) → (k : κ) → (f : φ) → Fin (mesh.N_g i k f) → ℝ)
-    (uInt : (i : ι) → (k : κ) → mesh.ι_int i k → ℝ)
-    {i : ι} {k : κ} {j : Fin mesh.N_j} {ff : φ_f}
-    {fg : Σ f : φ, Fin (mesh.N_g i k f)} (h : mesh.faceEquiv i k (j, ff) = Sum.inl fg) :
+    (uExt : (i : ι) → (k : κ) → (f : φ) → Fin (mesh.nG i k f) → ℝ)
+    (uInt : (i : ι) → (k : κ) → mesh.intFaces i k → ℝ)
+    {i : ι} {k : κ} {j : Fin mesh.nJ} {ff : φ_f}
+    {fg : Σ f : φ, Fin (mesh.nG i k f)} (h : mesh.faceEquiv i k (j, ff) = Sum.inl fg) :
     assembledFineFlux mesh uExt uInt i k j ff = uExt i k fg.1 fg.2 := by
-  simp [assembledFineFlux_def, h]
+  change (match mesh.faceEquiv i k (j, ff) with
+    | Sum.inl fg => uExt i k fg.1 fg.2
+    | Sum.inr es => if es.2 then -uInt i k es.1 else uInt i k es.1) = _
+  rw [h]
 
 @[simp]
 theorem assembledFineFlux_apply_inr_false
     (mesh : NestedMeshFaces ι κ φ φ_f)
-    (uExt : (i : ι) → (k : κ) → (f : φ) → Fin (mesh.N_g i k f) → ℝ)
-    (uInt : (i : ι) → (k : κ) → mesh.ι_int i k → ℝ)
-    {i : ι} {k : κ} {j : Fin mesh.N_j} {ff : φ_f}
-    {e : mesh.ι_int i k} (h : mesh.faceEquiv i k (j, ff) = Sum.inr (e, false)) :
+    (uExt : (i : ι) → (k : κ) → (f : φ) → Fin (mesh.nG i k f) → ℝ)
+    (uInt : (i : ι) → (k : κ) → mesh.intFaces i k → ℝ)
+    {i : ι} {k : κ} {j : Fin mesh.nJ} {ff : φ_f}
+    {e : mesh.intFaces i k} (h : mesh.faceEquiv i k (j, ff) = Sum.inr (e, false)) :
     assembledFineFlux mesh uExt uInt i k j ff = uInt i k e := by
-  simp [assembledFineFlux_def, h]
+  change (match mesh.faceEquiv i k (j, ff) with
+    | Sum.inl fg => uExt i k fg.1 fg.2
+    | Sum.inr es => if es.2 then -uInt i k es.1 else uInt i k es.1) = _
+  rw [h]; rfl
 
 @[simp]
 theorem assembledFineFlux_apply_inr_true
     (mesh : NestedMeshFaces ι κ φ φ_f)
-    (uExt : (i : ι) → (k : κ) → (f : φ) → Fin (mesh.N_g i k f) → ℝ)
-    (uInt : (i : ι) → (k : κ) → mesh.ι_int i k → ℝ)
-    {i : ι} {k : κ} {j : Fin mesh.N_j} {ff : φ_f}
-    {e : mesh.ι_int i k} (h : mesh.faceEquiv i k (j, ff) = Sum.inr (e, true)) :
+    (uExt : (i : ι) → (k : κ) → (f : φ) → Fin (mesh.nG i k f) → ℝ)
+    (uInt : (i : ι) → (k : κ) → mesh.intFaces i k → ℝ)
+    {i : ι} {k : κ} {j : Fin mesh.nJ} {ff : φ_f}
+    {e : mesh.intFaces i k} (h : mesh.faceEquiv i k (j, ff) = Sum.inr (e, true)) :
     assembledFineFlux mesh uExt uInt i k j ff = -uInt i k e := by
-  simp [assembledFineFlux_def, h]
+  change (match mesh.faceEquiv i k (j, ff) with
+    | Sum.inl fg => uExt i k fg.1 fg.2
+    | Sum.inr es => if es.2 then -uInt i k es.1 else uInt i k es.1) = _
+  rw [h]; rfl
 
 /-- Pairwise cancellation of opposite interior fine-face fluxes inside coarse cell `(i, k)`
-(, line 631). -/
+(Section 4.4, `main.tex:631`). -/
 theorem nestedMesh_interior_face_cancellation
     (mesh : NestedMeshFaces ι κ φ φ_f)
-    (uInt : (i : ι) → (k : κ) → mesh.ι_int i k → ℝ) (i : ι) (k : κ) :
-    ∑ es : mesh.ι_int i k × Bool,
+    (uInt : (i : ι) → (k : κ) → mesh.intFaces i k → ℝ) (i : ι) (k : κ) :
+    ∑ es : mesh.intFaces i k × Bool,
       (if es.2 then -uInt i k es.1 else uInt i k es.1) * mesh.Aint i k es.1 = 0 := by
   rw [Fintype.sum_prod_type]
-  simp
+  refine Finset.sum_eq_zero fun e _ => ?_
+  simp [neg_add_cancel (uInt i k e * mesh.Aint i k e)]
 
 /-- Volume-integrated fine divergence inside coarse cell `(i, k)` equals coarse face-flux sum
-(, lines 628–634). -/
+(Section 4.4, `main.tex:628-634`). -/
 theorem nestedMesh_fineDiv_sum_eq_coarseDiv_mul_volume [Fintype φ] [Fintype φ_f]
     (mesh : NestedMeshFaces ι κ φ φ_f)
-    (uExt : (i : ι) → (k : κ) → (f : φ) → Fin (mesh.N_g i k f) → ℝ)
-    (uInt : (i : ι) → (k : κ) → mesh.ι_int i k → ℝ)
-    {i : ι} {k : κ} (hVf : ∀ j : Fin mesh.N_j, mesh.Vf i k j ≠ 0)
+    (uExt : (i : ι) → (k : κ) → (f : φ) → Fin (mesh.nG i k f) → ℝ)
+    (uInt : (i : ι) → (k : κ) → mesh.intFaces i k → ℝ)
+    {i : ι} {k : κ} (hVf : ∀ j : Fin mesh.nJ, mesh.Vf i k j ≠ 0)
     (hAc : ∀ f : φ, mesh.Ac i k f ≠ 0) :
-    ∑ j : Fin mesh.N_j,
+    ∑ j : Fin mesh.nJ,
       discreteDiv (mesh.Vf i k) (assembledFineArea mesh i k)
         (assembledFineFlux mesh uExt uInt i k) j * mesh.Vf i k j =
       ∑ f : φ, windRestrictionDep mesh.Ac mesh.Af (uExt, uInt) i k f * mesh.Ac i k f := by
@@ -374,15 +440,15 @@ theorem nestedMesh_fineDiv_sum_eq_coarseDiv_mul_volume [Fintype φ] [Fintype φ_
     (assembledFineFlux mesh uExt uInt i k) (hVf j)]
   rw [← Fintype.sum_prod_type' (fun j ff =>
     assembledFineFlux mesh uExt uInt i k j ff * assembledFineArea mesh i k j ff)]
-  let g : ((Σ f : φ, Fin (mesh.N_g i k f)) ⊕ (mesh.ι_int i k × Bool)) → ℝ := fun s =>
+  let g : ((Σ f : φ, Fin (mesh.nG i k f)) ⊕ (mesh.intFaces i k × Bool)) → ℝ := fun s =>
     match s with
     | Sum.inl fg => uExt i k fg.1 fg.2 * mesh.Af i k fg.1 fg.2
     | Sum.inr es => (if es.2 then -uInt i k es.1 else uInt i k es.1) * mesh.Aint i k es.1
   have hreidx :
-      ∑ jf : Fin mesh.N_j × φ_f,
+      ∑ jf : Fin mesh.nJ × φ_f,
         assembledFineFlux mesh uExt uInt i k jf.1 jf.2 *
           assembledFineArea mesh i k jf.1 jf.2 =
-      ∑ jf : Fin mesh.N_j × φ_f, g (mesh.faceEquiv i k jf) := by
+      ∑ jf : Fin mesh.nJ × φ_f, g (mesh.faceEquiv i k jf) := by
     refine Finset.sum_congr rfl (fun jf _ => ?_)
     dsimp only [g, assembledFineFlux_def, assembledFineArea_def]
     cases mesh.faceEquiv i k jf <;> rfl
@@ -392,15 +458,14 @@ theorem nestedMesh_fineDiv_sum_eq_coarseDiv_mul_volume [Fintype φ] [Fintype φ_
   refine Finset.sum_congr rfl (fun f _ => ?_)
   exact (windRestrictionDep_flux_conservation mesh.Af (uExt, uInt) (hAc f)).symm
 
-/-- Requirement 4 (`\ref{req:consistent transport}`, Eq. `\ref{eqn:restriction_u}` and lines
-619–636): on any nested mesh decomposition with nonzero fine cell volumes and coarse face areas,
-density restriction commutes with discrete divergence:
-$\mathcal{A}_\rho[\bm{\nabla}\cdot\bm{F}_d] =
+/-- Requirement 4 (Section 4.4, Eq. (25) and `main.tex:619-636`): on any nested mesh decomposition
+with nonzero fine cell volumes and coarse face areas, density restriction commutes with discrete
+divergence: $\mathcal{A}_\rho[\bm{\nabla}\cdot\bm{F}_d] =
 \overline{\bm{\nabla}}\cdot\mathcal{A}_u[\bm{F}_d]$. -/
 theorem densityRestriction_fineDiv_eq_coarseDiv_windRestriction [Fintype φ] [Fintype φ_f]
     (mesh : NestedMeshFaces ι κ φ φ_f)
-    (uExt : (i : ι) → (k : κ) → (f : φ) → Fin (mesh.N_g i k f) → ℝ)
-    (uInt : (i : ι) → (k : κ) → mesh.ι_int i k → ℝ)
+    (uExt : (i : ι) → (k : κ) → (f : φ) → Fin (mesh.nG i k f) → ℝ)
+    (uInt : (i : ι) → (k : κ) → mesh.intFaces i k → ℝ)
     (hVf : ∀ i k j, mesh.Vf i k j ≠ 0)
     (hAc : ∀ i k f, mesh.Ac i k f ≠ 0)
     (i : ι) (k : κ) :
@@ -412,10 +477,10 @@ theorem densityRestriction_fineDiv_eq_coarseDiv_windRestriction [Fintype φ] [Fi
           windRestrictionDep mesh.Ac mesh.Af (uExt, uInt) ik.1 ik.2) (i, k) := by
   have hsum := nestedMesh_fineDiv_sum_eq_coarseDiv_mul_volume mesh uExt uInt (hVf i k) (hAc i k)
   have hterm :
-      ∑ j : Fin mesh.N_j,
+      ∑ j : Fin mesh.nJ,
         discreteDiv (mesh.Vf i k) (assembledFineArea mesh i k)
           (assembledFineFlux mesh uExt uInt i k) j * mesh.Vf i k j =
-        ∑ j : Fin mesh.N_j,
+        ∑ j : Fin mesh.nJ,
           (mesh.Vf i k j)⁻¹ *
             (∑ f : φ_f, assembledFineFlux mesh uExt uInt i k j f *
               assembledFineArea mesh i k j f) * mesh.Vf i k j := by
@@ -478,11 +543,11 @@ private def twoByTwoFaceEquiv :
 ($N_j = 4$ fine cells of area $1/4$, $N_g = 2$ exterior sub-faces of length $1/2$ per coarse edge,
 and $4$ interior shared edges of length $1/2$). -/
 noncomputable def unitSquareTwoByTwoMesh : NestedMeshFaces Unit Unit (Fin 4) (Fin 4) where
-  N_j := 4
+  nJ := 4
   hNj := by norm_num
-  N_g := fun _ _ _ => 2
+  nG := fun _ _ _ => 2
   hNg := fun _ _ _ => by norm_num
-  ι_int := fun _ _ => Fin 4
+  intFaces := fun _ _ => Fin 4
   instFintypeInt := fun _ _ => inferInstance
   Vc := fun _ _ => 1
   Vf := fun _ _ _ => 1 / 4
@@ -492,17 +557,17 @@ noncomputable def unitSquareTwoByTwoMesh : NestedMeshFaces Unit Unit (Fin 4) (Fi
   faceEquiv := fun _ _ => twoByTwoFaceEquiv
 
 /-- Fine-cell count of `unitSquareTwoByTwoMesh`. -/
-theorem unitSquareTwoByTwoMesh_N_j : unitSquareTwoByTwoMesh.N_j = 4 := by rfl
+theorem unitSquareTwoByTwoMesh_N_j : unitSquareTwoByTwoMesh.nJ = 4 := by rfl
 
 /-- Exterior sub-face count of `unitSquareTwoByTwoMesh`. -/
 theorem unitSquareTwoByTwoMesh_N_g (i k : Unit) (f : Fin 4) :
-    unitSquareTwoByTwoMesh.N_g i k f = 2 := by rfl
+    unitSquareTwoByTwoMesh.nG i k f = 2 := by rfl
 
 /-- Coarse-cell volume of `unitSquareTwoByTwoMesh`. -/
 theorem unitSquareTwoByTwoMesh_Vc (i k : Unit) : unitSquareTwoByTwoMesh.Vc i k = 1 := by rfl
 
 /-- Fine-cell volume of `unitSquareTwoByTwoMesh`. -/
-theorem unitSquareTwoByTwoMesh_Vf (i k : Unit) (j : Fin unitSquareTwoByTwoMesh.N_j) :
+theorem unitSquareTwoByTwoMesh_Vf (i k : Unit) (j : Fin unitSquareTwoByTwoMesh.nJ) :
     unitSquareTwoByTwoMesh.Vf i k j = 1 / 4 := by rfl
 
 /-- Coarse-face area of `unitSquareTwoByTwoMesh`. -/
@@ -511,13 +576,13 @@ theorem unitSquareTwoByTwoMesh_Ac (i k : Unit) (f : Fin 4) :
 
 /-- Exterior fine-face area of `unitSquareTwoByTwoMesh`. -/
 theorem unitSquareTwoByTwoMesh_Af (i k : Unit) (f : Fin 4)
-    (g : Fin (unitSquareTwoByTwoMesh.N_g i k f)) :
+    (g : Fin (unitSquareTwoByTwoMesh.nG i k f)) :
     unitSquareTwoByTwoMesh.Af i k f g = 1 / 2 := by rfl
 
 /-- Verification of Requirement 4 on the concrete $2 \times 2$ unit square mesh. -/
 theorem unitSquareTwoByTwoMesh_consistent_transport
-    (uExt : (i k : Unit) → (f : Fin 4) → Fin (unitSquareTwoByTwoMesh.N_g i k f) → ℝ)
-    (uInt : (i k : Unit) → unitSquareTwoByTwoMesh.ι_int i k → ℝ) (i k : Unit) :
+    (uExt : (i k : Unit) → (f : Fin 4) → Fin (unitSquareTwoByTwoMesh.nG i k f) → ℝ)
+    (uInt : (i k : Unit) → unitSquareTwoByTwoMesh.intFaces i k → ℝ) (i k : Unit) :
     densityRestriction unitSquareTwoByTwoMesh.Vc unitSquareTwoByTwoMesh.Vf
       (fun i' k' j => discreteDiv (unitSquareTwoByTwoMesh.Vf i' k')
         (assembledFineArea unitSquareTwoByTwoMesh i' k')

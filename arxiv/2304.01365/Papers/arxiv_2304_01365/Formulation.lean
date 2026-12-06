@@ -77,14 +77,14 @@ Semiquantitative Group Testing"* (`arXiv:2304.01365v1`), under standard Lean axi
   `sum_numOneRuns_grayCode_two`, `grayCode_two_three`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2304_01365
 
 /-! ### Matrix Operations -/
 
 /-- A matrix `M : Fin h → Fin w → ℕ` is binary if every entry is `0` or `1`. -/
-def IsBinaryMatrix {h w : ℕ} (M : Fin h → Fin w → ℕ) : Prop :=
+@[expose] def IsBinaryMatrix {h w : ℕ} (M : Fin h → Fin w → ℕ) : Prop :=
   ∀ r j, M r j = 0 ∨ M r j = 1
 
 theorem IsBinaryMatrix_def {h w : ℕ} (M : Fin h → Fin w → ℕ) :
@@ -96,7 +96,7 @@ theorem IsBinaryMatrix.le_one {h w : ℕ} {M : Fin h → Fin w → ℕ}
 
 /-- Column reversal $\mathcal{R}(\mathbf{M})$ of an $h \times w$ matrix, sending column $j$ to
 column $w - 1 - j$. -/
-def reverseCols {h w : ℕ} (M : Fin h → Fin w → ℕ) : Fin h → Fin w → ℕ :=
+@[expose] def reverseCols {h w : ℕ} (M : Fin h → Fin w → ℕ) : Fin h → Fin w → ℕ :=
   fun r j ↦ M r ⟨w - 1 - j.1, by omega⟩
 
 @[simp]
@@ -119,7 +119,7 @@ theorem IsBinaryMatrix.reverseCols {h w : ℕ} {M : Fin h → Fin w → ℕ} (hM
   fun r j ↦ hM r ⟨w - 1 - j.1, by omega⟩
 
 /-- Horizontal concatenation $[\mathbf{M}_1, \mathbf{M}_2]$ of two matrices with the same height. -/
-def hcat {h w₁ w₂ : ℕ} (M₁ : Fin h → Fin w₁ → ℕ) (M₂ : Fin h → Fin w₂ → ℕ) :
+@[expose] def hcat {h w₁ w₂ : ℕ} (M₁ : Fin h → Fin w₁ → ℕ) (M₂ : Fin h → Fin w₂ → ℕ) :
     Fin h → Fin (w₁ + w₂) → ℕ :=
   fun r j ↦ if hj : j.1 < w₁ then M₁ r ⟨j.1, hj⟩ else M₂ r ⟨j.1 - w₁, by omega⟩
 
@@ -148,7 +148,7 @@ theorem IsBinaryMatrix.hcat {h w₁ w₂ : ℕ} {M₁ : Fin h → Fin w₁ → �
   · exact h₂ r ⟨j.1 - w₁, by omega⟩
 
 /-- Vertical concatenation of two matrices with the same width. -/
-def vcat {h₁ h₂ w : ℕ} (M₁ : Fin h₁ → Fin w → ℕ) (M₂ : Fin h₂ → Fin w → ℕ) :
+@[expose] def vcat {h₁ h₂ w : ℕ} (M₁ : Fin h₁ → Fin w → ℕ) (M₂ : Fin h₂ → Fin w → ℕ) :
     Fin (h₁ + h₂) → Fin w → ℕ :=
   fun r j ↦ if hr : r.1 < h₁ then M₁ ⟨r.1, hr⟩ j else M₂ ⟨r.1 - h₁, by omega⟩ j
 
@@ -177,7 +177,7 @@ theorem IsBinaryMatrix.vcat {h₁ h₂ w : ℕ} {M₁ : Fin h₁ → Fin w → �
   · exact hM₂ ⟨r.1 - h₁, by omega⟩ j
 
 /-- $c$-fold horizontal repetition $\mathbf{M}^c$ of an $h \times w$ matrix $\mathbf{M}$. -/
-def repCols (c : ℕ) {h w : ℕ} (M : Fin h → Fin w → ℕ) : Fin h → Fin (c * w) → ℕ :=
+@[expose] def repCols (c : ℕ) {h w : ℕ} (M : Fin h → Fin w → ℕ) : Fin h → Fin (c * w) → ℕ :=
   fun r j ↦ if hw : 0 < w then M r ⟨j.1 % w, Nat.mod_lt _ hw⟩ else 0
 
 @[simp]
@@ -198,7 +198,7 @@ theorem IsBinaryMatrix.repCols (c : ℕ) {h w : ℕ} {M : Fin h → Fin w → �
   · exact Or.inl rfl
 
 /-- Periodic horizontal extension $\mathbf{M}^\infty$ truncated to $n$ columns. -/
-def periodicCols (n : ℕ) {h w : ℕ} (M : Fin h → Fin w → ℕ) : Fin h → Fin n → ℕ :=
+@[expose] def periodicCols (n : ℕ) {h w : ℕ} (M : Fin h → Fin w → ℕ) : Fin h → Fin n → ℕ :=
   fun r j ↦ if hw : 0 < w then M r ⟨j.1 % w, Nat.mod_lt _ hw⟩ else 0
 
 @[simp]
@@ -220,7 +220,7 @@ theorem IsBinaryMatrix.periodicCols (n : ℕ) {h w : ℕ} {M : Fin h → Fin w �
 
 /-- Horizontal Kronecker product $\mathbf{M} \otimes \mathbf{1}^k$, repeating each column of
 $\mathbf{M}$ consecutively $k$ times. -/
-def kronOnes (k : ℕ) {h w : ℕ} (M : Fin h → Fin w → ℕ) : Fin h → Fin (w * k) → ℕ :=
+@[expose] def kronOnes (k : ℕ) {h w : ℕ} (M : Fin h → Fin w → ℕ) : Fin h → Fin (w * k) → ℕ :=
   fun r j ↦
     if 0 < k then
       M r ⟨j.1 / k, Nat.div_lt_of_lt_mul (by simpa [Nat.mul_comm] using j.2)⟩
@@ -249,7 +249,7 @@ theorem IsBinaryMatrix.kronOnes (k : ℕ) {h w : ℕ} {M : Fin h → Fin w → �
 
 /-- Cyclic one-column left shift of an $h \times w$ matrix, sending column $j$ to column
 $(j + 1) \bmod w$. -/
-def shiftLeftCols {h w : ℕ} (M : Fin h → Fin w → ℕ) : Fin h → Fin w → ℕ :=
+@[expose] def shiftLeftCols {h w : ℕ} (M : Fin h → Fin w → ℕ) : Fin h → Fin w → ℕ :=
   fun r j ↦ M r ⟨(j.1 + 1) % w, Nat.mod_lt _ (Nat.zero_lt_of_lt j.2)⟩
 
 @[simp]
@@ -285,13 +285,13 @@ theorem Burst.n_pos {n : ℕ} (b : Burst n) : 0 < n :=
   Nat.zero_lt_of_lt b.tail_lt
 
 /-- The length $\ell_{\mathbf{b}} = t_{\mathbf{b}} - h_{\mathbf{b}} + 1$ of a burst $\mathbf{b}$. -/
-def Burst.length {n : ℕ} (b : Burst n) : ℕ := b.tail - b.head + 1
+@[expose] def Burst.length {n : ℕ} (b : Burst n) : ℕ := b.tail - b.head + 1
 
 theorem Burst.length_def {n : ℕ} (b : Burst n) : b.length = b.tail - b.head + 1 := rfl
 
 @[simp]
 theorem Burst.length_pos {n : ℕ} (b : Burst n) : 0 < b.length := by
-  rw [Burst.length_def]; omega
+  rw [b.length_def]; omega
 
 @[simp]
 theorem Burst.one_le_length {n : ℕ} (b : Burst n) : 1 ≤ b.length := b.length_pos
@@ -308,7 +308,7 @@ theorem Burst.head_add_length_le {n : ℕ} (b : Burst n) : b.head + b.length ≤
 
 /-- The binary indicator vector $\mathbf{b} \in \{0, 1\}^n$ of a burst, equal to $1$ on
 $\{h_{\mathbf{b}}, \dots, t_{\mathbf{b}}\}$ and $0$ elsewhere. -/
-def Burst.toVec {n : ℕ} (b : Burst n) : Fin n → ℕ :=
+@[expose] def Burst.toVec {n : ℕ} (b : Burst n) : Fin n → ℕ :=
   fun i ↦ if b.head ≤ i.1 ∧ i.1 ≤ b.tail then 1 else 0
 
 @[simp]
@@ -316,14 +316,15 @@ theorem Burst.toVec_apply {n : ℕ} (b : Burst n) (i : Fin n) :
     b.toVec i = if b.head ≤ i.1 ∧ i.1 ≤ b.tail then 1 else 0 := rfl
 
 theorem Burst.toVec_le_one {n : ℕ} (b : Burst n) (i : Fin n) : b.toVec i ≤ 1 := by
-  simp only [Burst.toVec_apply]; split_ifs <;> omega
+  simp only [b.toVec_apply]; split_ifs <;> omega
 
 theorem Burst.toVec_eq_one_iff {n : ℕ} (b : Burst n) (i : Fin n) :
-    b.toVec i = 1 ↔ b.head ≤ i.1 ∧ i.1 ≤ b.tail := by simp
+    b.toVec i = 1 ↔ b.head ≤ i.1 ∧ i.1 ≤ b.tail := by
+  simp only [b.toVec_apply]; split_ifs with h <;> simp [h]
 
 theorem Burst.toVec_eq_zero_iff {n : ℕ} (b : Burst n) (i : Fin n) :
     b.toVec i = 0 ↔ i.1 < b.head ∨ b.tail < i.1 := by
-  simp only [Burst.toVec_apply, ite_eq_right_iff, one_ne_zero, imp_false]; omega
+  simp only [b.toVec_apply, ite_eq_right_iff, one_ne_zero, imp_false]; omega
 
 /-- A burst is uniquely determined by its binary indicator vector $\mathbf{b} \in \{0, 1\}^n$. -/
 theorem Burst.toVec_injective {n : ℕ} : Function.Injective (@Burst.toVec n) := by
@@ -343,7 +344,7 @@ theorem Burst.toVec_injective {n : ℕ} : Function.Injective (@Burst.toVec n) :=
 
 /-- Indicator vector $\mathbf{b}^i \in \{0, 1\}^n$ of a fixed-length burst of length $\ell$ starting
 at head position $i$. -/
-def fixedBurstVec (n ℓ i : ℕ) : Fin n → ℕ :=
+@[expose] def fixedBurstVec (n ℓ i : ℕ) : Fin n → ℕ :=
   fun j ↦ if i ≤ j.1 ∧ j.1 < i + ℓ then 1 else 0
 
 @[simp]
@@ -355,7 +356,7 @@ theorem fixedBurstVec_le_one (n ℓ i : ℕ) (j : Fin n) : fixedBurstVec n ℓ i
 
 /-- The `Burst n` structure corresponding to a fixed-length burst $\mathbf{b}^i$ of length
 $\ell > 0$ with head $i$ satisfying $i + \ell \le n$. -/
-def fixedBurst (n ℓ i : ℕ) (hℓ : 0 < ℓ) (hi : i + ℓ ≤ n) : Burst n where
+@[expose] def fixedBurst (n ℓ i : ℕ) (hℓ : 0 < ℓ) (hi : i + ℓ ≤ n) : Burst n where
   head := i
   tail := i + ℓ - 1
   head_le_tail := by omega
@@ -388,7 +389,7 @@ theorem fixedBurstVec_injective {n ℓ : ℕ} (hℓ : 0 < ℓ) {i j : ℕ}
   exact congrArg Burst.head (Burst.toVec_injective h)
 
 /-- Distance $|i - j|$ between two burst head positions $i$ and $j$. -/
-def burstDist (i j : ℕ) : ℕ := ((i : ℤ) - (j : ℤ)).natAbs
+@[expose] def burstDist (i j : ℕ) : ℕ := ((i : ℤ) - (j : ℤ)).natAbs
 
 theorem burstDist_def (i j : ℕ) : burstDist i j = ((i : ℤ) - (j : ℤ)).natAbs := rfl
 
@@ -405,7 +406,7 @@ theorem burstDist_pos_iff {i j : ℕ} : 0 < burstDist i j ↔ i ≠ j := by
   simp only [burstDist]; omega
 
 /-- Head distance $|h_{\mathbf{b}_1} - h_{\mathbf{b}_2}|$ between two bursts. -/
-def Burst.headDist {n : ℕ} (b₁ b₂ : Burst n) : ℕ := burstDist b₁.head b₂.head
+@[expose] def Burst.headDist {n : ℕ} (b₁ b₂ : Burst n) : ℕ := burstDist b₁.head b₂.head
 
 @[simp]
 theorem Burst.headDist_apply {n : ℕ} (b₁ b₂ : Burst n) :
@@ -455,7 +456,7 @@ theorem Thresholds.s_le_n {s n : ℕ} (T : Thresholds s n) : s ≤ n := by
     omega
 
 /-- The saturation SQGT threshold vector $\underline{\eta} = (1, 2, \dots, s)$ for $s \le n$. -/
-def saturationThresholds (s n : ℕ) (hsn : s ≤ n) : Thresholds s n where
+@[expose] def saturationThresholds (s n : ℕ) (hsn : s ≤ n) : Thresholds s n where
   η i := i.1 + 1
   pos _ := by omega
   strictMono _ _ hij := Nat.add_lt_add_right hij 1
@@ -468,7 +469,7 @@ theorem saturationThresholds_η (s n : ℕ) (hsn : s ≤ n) (i : Fin s) :
 
 /-- Quantized SQGT measurement outcome $\underline{\eta}(x) \in \{0, \dots, s\}$, equal to the
 number of thresholds $\eta_i \le x$. -/
-def Thresholds.quantize {s n : ℕ} (T : Thresholds s n) (x : ℕ) : ℕ :=
+@[expose] def Thresholds.quantize {s n : ℕ} (T : Thresholds s n) (x : ℕ) : ℕ :=
   (Finset.univ.filter (fun i : Fin s ↦ T.η i ≤ x)).card
 
 theorem Thresholds.quantize_def {s n : ℕ} (T : Thresholds s n) (x : ℕ) :
@@ -477,7 +478,7 @@ theorem Thresholds.quantize_def {s n : ℕ} (T : Thresholds s n) (x : ℕ) :
 
 theorem Thresholds.quantize_le {s n : ℕ} (T : Thresholds s n) (x : ℕ) :
     T.quantize x ≤ s := by
-  unfold Thresholds.quantize
+  rw [T.quantize_def]
   exact (Finset.card_filter_le _ _).trans (by simp)
 
 theorem Thresholds.quantize_lt_succ {s n : ℕ} (T : Thresholds s n) (x : ℕ) :
@@ -486,7 +487,7 @@ theorem Thresholds.quantize_lt_succ {s n : ℕ} (T : Thresholds s n) (x : ℕ) :
 
 theorem Thresholds.quantize_mono {s n : ℕ} (T : Thresholds s n) : Monotone T.quantize := by
   intro x y hxy
-  unfold Thresholds.quantize
+  rw [T.quantize_def, T.quantize_def]
   apply Finset.card_le_card
   intro i hi
   simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi ⊢
@@ -581,7 +582,7 @@ theorem quantize_saturation {s n : ℕ} (hsn : s ≤ n) (x : ℕ) :
 
 /-- Dot product $\mathbf{m}\mathbf{b} = \sum_{j=0}^{n-1} \mathbf{m}(j)\mathbf{b}(j)$ of a test row
 $\mathbf{m}$ and a burst vector $\mathbf{b}$. -/
-def measDot {n : ℕ} (m b : Fin n → ℕ) : ℕ :=
+@[expose] def measDot {n : ℕ} (m b : Fin n → ℕ) : ℕ :=
   ∑ j : Fin n, m j * b j
 
 theorem measDot_def {n : ℕ} (m b : Fin n → ℕ) :
@@ -599,7 +600,7 @@ theorem measDot_le_sum_right {n : ℕ} (m b : Fin n → ℕ) (hm : ∀ j, m j �
 
 /-- Unquantized matrix-vector product $\mathbf{M}\mathbf{b}$ of an $m \times n$ measurement matrix
 and a vector $\mathbf{b}$. -/
-def measApply {m n : ℕ} (M : Fin m → Fin n → ℕ) (b : Fin n → ℕ) : Fin m → ℕ :=
+@[expose] def measApply {m n : ℕ} (M : Fin m → Fin n → ℕ) (b : Fin n → ℕ) : Fin m → ℕ :=
   fun r ↦ measDot (M r) b
 
 @[simp]
@@ -608,8 +609,8 @@ theorem measApply_apply {m n : ℕ} (M : Fin m → Fin n → ℕ) (b : Fin n →
   rfl
 
 /-- Quantized SQGT measurement outcome vector $\underline{\eta}(\mathbf{M}\mathbf{b})$. -/
-def measOutcome {s m n : ℕ} (T : Thresholds s n) (M : Fin m → Fin n → ℕ) (b : Fin n → ℕ) :
-    Fin m → ℕ :=
+@[expose] def measOutcome {s m n : ℕ} (T : Thresholds s n) (M : Fin m → Fin n → ℕ)
+    (b : Fin n → ℕ) : Fin m → ℕ :=
   fun r ↦ T.quantize (measApply M b r)
 
 @[simp]
@@ -641,7 +642,8 @@ theorem measOutcome_vcat_bot {s h₁ h₂ n : ℕ} (T : Thresholds s n)
 burst identification problem $B(n, \ell, \underline{\eta})$ if all distinct valid length-$\ell$
 bursts $\mathbf{b}^i \ne \mathbf{b}^j$ produce distinct quantized outcome vectors
 $\underline{\eta}(\mathbf{M}\mathbf{b}^i) \ne \underline{\eta}(\mathbf{M}\mathbf{b}^j)$. -/
-def SolvesFixedBurst (n ℓ : ℕ) {s m : ℕ} (T : Thresholds s n) (M : Fin m → Fin n → ℕ) : Prop :=
+@[expose] def SolvesFixedBurst (n ℓ : ℕ) {s m : ℕ} (T : Thresholds s n)
+    (M : Fin m → Fin n → ℕ) : Prop :=
   IsBinaryMatrix M ∧
     ∀ i j : ℕ, i + ℓ ≤ n → j + ℓ ≤ n → i ≠ j →
       measOutcome T M (fixedBurstVec n ℓ i) ≠ measOutcome T M (fixedBurstVec n ℓ j)
@@ -650,14 +652,15 @@ theorem SolvesFixedBurst_def (n ℓ : ℕ) {s m : ℕ} (T : Thresholds s n) (M :
     SolvesFixedBurst n ℓ T M ↔
       IsBinaryMatrix M ∧
         ∀ i j : ℕ, i + ℓ ≤ n → j + ℓ ≤ n → i ≠ j →
-          measOutcome T M (fixedBurstVec n ℓ i) ≠ measOutcome T M (fixedBurstVec n ℓ j) :=
-  Iff.rfl
+          measOutcome T M (fixedBurstVec n ℓ i) ≠ measOutcome T M (fixedBurstVec n ℓ j)
+  := by rfl
 
 /-- A binary measurement matrix $\mathbf{M}$ of size $m \times n$ solves the bounded-length single
 burst identification problem $B(n, \le \ell, \underline{\eta})$ if all distinct valid bursts
 $\mathbf{b}_1 \ne \mathbf{b}_2$ of length at most $\ell$ produce distinct quantized outcome vectors
 $\underline{\eta}(\mathbf{M}\mathbf{b}_1) \ne \underline{\eta}(\mathbf{M}\mathbf{b}_2)$. -/
-def SolvesBoundedBurst (n ℓ : ℕ) {s m : ℕ} (T : Thresholds s n) (M : Fin m → Fin n → ℕ) : Prop :=
+@[expose] def SolvesBoundedBurst (n ℓ : ℕ) {s m : ℕ} (T : Thresholds s n)
+    (M : Fin m → Fin n → ℕ) : Prop :=
   IsBinaryMatrix M ∧
     ∀ b₁ b₂ : Burst n, b₁.length ≤ ℓ → b₂.length ≤ ℓ → b₁ ≠ b₂ →
       measOutcome T M b₁.toVec ≠ measOutcome T M b₂.toVec
@@ -714,7 +717,7 @@ length $h$ if:
    magnitude $1$, and
 3. the $s^h$ columns are pairwise distinct (and thus include every codeword in
    $\{0, \dots, s - 1\}^h$ exactly once). -/
-def IsGrayCode (s h : ℕ) (G : Fin h → Fin (s ^ h) → ℕ) : Prop :=
+@[expose] def IsGrayCode (s h : ℕ) (G : Fin h → Fin (s ^ h) → ℕ) : Prop :=
   (∀ r j, G r j < s) ∧
   (∀ (j : ℕ) (hj : j + 1 < s ^ h),
     ∃ r : Fin h,
@@ -761,7 +764,7 @@ theorem IsGrayCode.existsUnique_col {s h : ℕ} {G : Fin h → Fin (s ^ h) → �
 
 /-- Reflected base-$s$ digit function mapping $q \in \mathbb{N}$ periodically with period $2s$ to
 $(0, 1, \dots, s - 1, s - 1, \dots, 1, 0)$. -/
-def pairedGrayDigit (s q : ℕ) : ℕ :=
+@[expose] def pairedGrayDigit (s q : ℕ) : ℕ :=
   if q % (2 * s) < s then q % (2 * s) else 2 * s - 1 - q % (2 * s)
 
 theorem pairedGrayDigit_def (s q : ℕ) :
@@ -788,7 +791,7 @@ theorem pairedGrayDigit_reflect {s : ℕ} (hs : 0 < s) (q : ℕ) :
   split_ifs with h1 h2 <;> omega
 
 /-- The paired Gray code matrix $\mathbf{P}_{s, h}$ of size $h \times (2 s^h)$. -/
-def pairedGrayCode (s h : ℕ) : Fin h → Fin (2 * s ^ h) → ℕ :=
+@[expose] def pairedGrayCode (s h : ℕ) : Fin h → Fin (2 * s ^ h) → ℕ :=
   fun r j ↦ pairedGrayDigit s (j.1 / s ^ (h - 1 - r.1))
 
 @[simp]
@@ -798,7 +801,7 @@ theorem pairedGrayCode_apply (s h : ℕ) (r : Fin h) (j : Fin (2 * s ^ h)) :
 
 /-- The $s$-ary Gray code matrix $\mathbf{G}_{s, h}$ of size $h \times s^h$, obtained as the left
 half of the paired Gray code matrix $\mathbf{P}_{s, h}$. -/
-def grayCode (s h : ℕ) : Fin h → Fin (s ^ h) → ℕ :=
+@[expose] def grayCode (s h : ℕ) : Fin h → Fin (s ^ h) → ℕ :=
   fun r j ↦ pairedGrayCode s h r ⟨j.1, by omega⟩
 
 @[simp]
@@ -1174,7 +1177,7 @@ theorem pairedGrayCode_three_two :
 
 /-- Number of contiguous runs of $1$s in a row vector $v : \text{Fin } w \to \mathbb{N}$, counted by
 their right endpoints $j$ satisfying $v(j) = 1$ and $v(j + 1) = 0$ (when $j + 1 < w$). -/
-def numOneRuns {w : ℕ} (v : Fin w → ℕ) : ℕ :=
+@[expose] def numOneRuns {w : ℕ} (v : Fin w → ℕ) : ℕ :=
   (Finset.univ.filter (fun j : Fin w ↦ v j = 1 ∧ ∀ h : j.1 + 1 < w, v ⟨j.1 + 1, h⟩ = 0)).card
 
 theorem numOneRuns_def {w : ℕ} (v : Fin w → ℕ) :
@@ -1456,5 +1459,12 @@ theorem grayCode_two_three :
     (∀ j : Fin 8, grayCode 2 3 2 j = [0, 1, 1, 0, 0, 1, 1, 0].getD j.1 0) ∧
     (∑ r : Fin 3, numOneRuns (grayCode 2 3 r) = 4) := by
   decide
+
+attribute [nolint defsWithUnderscore] IsBinaryMatrix reverseCols hcat vcat repCols periodicCols
+  kronOnes shiftLeftCols Burst.head Burst.tail instDecidableEqBurst instDecidableEqBurst.decEq
+  Burst.length Burst.toVec fixedBurstVec fixedBurst burstDist Burst.headDist Thresholds.η
+  saturationThresholds Thresholds.quantize measDot measApply measOutcome SolvesFixedBurst
+  SolvesBoundedBurst minMeasFixed minMeasBounded IsGrayCode pairedGrayDigit pairedGrayCode
+  grayCode numOneRuns
 
 end Papers.arxiv_2304_01365

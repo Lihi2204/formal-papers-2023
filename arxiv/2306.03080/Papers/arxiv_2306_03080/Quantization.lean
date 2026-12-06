@@ -42,12 +42,12 @@ import Mathlib.Tactic.Ring
 Formalizes Sections 3.2 and 4.2 of Mauricio Valenzuela, *Quantization of counterexamples to Dirac's
 conjecture* (`arXiv:2306.03080v1`) under standard Lean axioms.
 
-## Source correspondence & errata (`main.tex`)
+## Source correspondence & discrepancy notes (`main.tex`)
 
 * Lines 302–325: `posOpX`, `momOpX`, `expHermitianHamiltonian` (Eq. (27)),
-  `expSandwichHamiltonian` (`\eqref{hHf}` symmetric ordering), `commutator_posOpX_momOpX`,
+  `expSandwichHamiltonian` (Eq. (26) symmetric ordering), `commutator_posOpX_momOpX`,
   `expHermitianHamiltonian_hermitian`, `expSandwichHamiltonian_hermitian`, `momOpX_eq_zero_iff`,
-  `exp_hermitian_linear_gauge_not_zero_energy` (Case 1 erratum under Eq. (27)),
+  `exp_hermitian_linear_gauge_not_zero_energy` (discrepancy under Eq. (27)),
   `exp_hermitian_linear_gauge_nonzero_time_deriv`,
   `expHermitianHamiltonian_const_gauge_stationary`, `expSandwichHamiltonian_stationary`,
   `exp_classical_quantum_energy_agreement`.
@@ -117,11 +117,13 @@ private lemma int_slice_of_cont {R : ℝ} {F : ℝ → ℝ → ℂ} (hF : Contin
 section ExpQuantization
 
 /-- Position operator `x̂ f(x) = x f(x)` in the 1D Schrödinger realization. -/
+@[nolint defsWithUnderscore]
 def posOpX (f : ℝ → ℂ) (x : ℝ) : ℂ := (x : ℂ) * f x
 theorem posOpX_def (f : ℝ → ℂ) : posOpX f = fun x : ℝ ↦ (x : ℂ) * f x := (rfl)
 @[simp] theorem posOpX_apply (f : ℝ → ℂ) (x : ℝ) : posOpX f x = (x : ℂ) * f x := (rfl)
 
 /-- Momentum operator `p̂_x f(x) = -i ℏ ∂_x f(x)` in the 1D Schrödinger realization. -/
+@[nolint defsWithUnderscore]
 def momOpX (ℏ : ℝ) (f : ℝ → ℂ) (x : ℝ) : ℂ := -Complex.I * (ℏ : ℂ) * deriv f x
 theorem momOpX_def (ℏ : ℝ) (f : ℝ → ℂ) :
     momOpX ℏ f = fun x ↦ -Complex.I * (ℏ : ℂ) * deriv f x := (rfl)
@@ -130,6 +132,7 @@ theorem momOpX_def (ℏ : ℝ) (f : ℝ → ℂ) :
 
 /-- Symmetrized Hermitian ordering `(1/4) (e^{-a} p̂_x^2 + p̂_x^2 e^{-a^*})` of the gauge-fixed
 exponential Hamiltonian. -/
+@[nolint defsWithUnderscore]
 def expHermitianHamiltonian (ℏ : ℝ) (a : ℝ → ℂ) (f : ℝ → ℂ) (x : ℝ) : ℂ :=
   (1 / 4 : ℂ) * (Complex.exp (-a x) * momOpX ℏ (momOpX ℏ f) x +
     momOpX ℏ (momOpX ℏ (fun y ↦ Complex.exp (-starRingEnd ℂ (a y)) * f y)) x)
@@ -144,6 +147,7 @@ theorem expHermitianHamiltonian_def (ℏ : ℝ) (a f : ℝ → ℂ) :
 
 /-- Symmetric sandwich ordering `(1/2) p̂_x (e^{-a} p̂_x)` of the gauge-fixed exponential
 Hamiltonian. -/
+@[nolint defsWithUnderscore]
 def expSandwichHamiltonian (ℏ : ℝ) (a : ℝ → ℂ) (f : ℝ → ℂ) (x : ℝ) : ℂ :=
   (1 / 2 : ℂ) * momOpX ℏ (fun y ↦ Complex.exp (-a y) * momOpX ℏ f y) x
 theorem expSandwichHamiltonian_def (ℏ : ℝ) (a f : ℝ → ℂ) :
@@ -154,9 +158,10 @@ theorem expSandwichHamiltonian_def (ℏ : ℝ) (a f : ℝ → ℂ) :
       (1 / 2 : ℂ) * momOpX ℏ (fun y ↦ Complex.exp (-a y) * momOpX ℏ f y) x := (rfl)
 
 /-- Time-dependent 1D Schrödinger equation `i ℏ ∂_t ψ(t, x) = H(ψ(t))(x)`. -/
+@[nolint defsWithUnderscore]
 def IsSchrodinger1DSol (ℏ : ℝ) (H : (ℝ → ℂ) → ℝ → ℂ) (ψ : ℝ → ℝ → ℂ) : Prop :=
   ∀ t x, Complex.I * (ℏ : ℂ) * deriv (fun s ↦ ψ s x) t = H (ψ t) x
-@[simp] theorem isSchrodinger1DSol_iff (ℏ : ℝ) (H : (ℝ → ℂ) → ℝ → ℂ) (ψ : ℝ → ℝ → ℂ) :
+theorem isSchrodinger1DSol_iff (ℏ : ℝ) (H : (ℝ → ℂ) → ℝ → ℂ) (ψ : ℝ → ℝ → ℂ) :
     IsSchrodinger1DSol ℏ H ψ ↔
       ∀ t x, Complex.I * (ℏ : ℂ) * deriv (fun s ↦ ψ s x) t = H (ψ t) x := Iff.rfl
 
@@ -353,7 +358,7 @@ theorem expHermitianHamiltonian_affine_const (ℏ α β : ℝ) (c : ℂ) (x : �
     _ = -(1 / 4 : ℂ) * (ℏ : ℂ) ^ 2 * (α : ℂ) ^ 2 * c *
           Complex.exp (-((α * x + β : ℝ) : ℂ)) := by rw [Complex.I_sq]; simp only [e]; ring
 
-/-- Case 1 erratum disproof for the symmetrized exponential Hamiltonian under affine gauge
+/-- Discrepancy disproof for the symmetrized exponential Hamiltonian under affine gauge
 `a(x) = α x + β` (`α ≠ 0`, `ℏ ≠ 0`): any nonzero constant physical state `ψ₀` has strictly
 nonzero energy `-(1/4) ℏ² α² c exp(-a(x))` and is not a stationary Schrödinger solution. -/
 theorem exp_hermitian_linear_gauge_not_zero_energy (ℏ α β : ℝ) (hℏ : ℏ ≠ 0) (hα : α ≠ 0)
@@ -437,18 +442,21 @@ end ExpQuantization
 section CawleyQuantization
 
 /-- Position operator `x̂ f(x, p_z) = x f(x, p_z)` in Cawley's realization. -/
+@[nolint defsWithUnderscore]
 def posOpCawleyX (f : ℝ × ℝ → ℂ) (xp : ℝ × ℝ) : ℂ := (xp.1 : ℂ) * f xp
 theorem posOpCawleyX_def (f : ℝ × ℝ → ℂ) : posOpCawleyX f = fun xp ↦ (xp.1 : ℂ) * f xp := (rfl)
 @[simp] theorem posOpCawleyX_apply (f : ℝ × ℝ → ℂ) (xp : ℝ × ℝ) :
     posOpCawleyX f xp = (xp.1 : ℂ) * f xp := (rfl)
 
 /-- Momentum operator `p̂_z f(x, p_z) = p_z f(x, p_z)` in Cawley's realization. -/
+@[nolint defsWithUnderscore]
 def momOpCawleyPz (f : ℝ × ℝ → ℂ) (xp : ℝ × ℝ) : ℂ := (xp.2 : ℂ) * f xp
 theorem momOpCawleyPz_def (f : ℝ × ℝ → ℂ) : momOpCawleyPz f = fun xp ↦ (xp.2 : ℂ) * f xp := (rfl)
 @[simp] theorem momOpCawleyPz_apply (f : ℝ × ℝ → ℂ) (xp : ℝ × ℝ) :
     momOpCawleyPz f xp = (xp.2 : ℂ) * f xp := (rfl)
 
 /-- Momentum operator `p̂_x f(x, p_z) = -i ℏ ∂_x f(x, p_z)` in Cawley's realization. -/
+@[nolint defsWithUnderscore]
 def momOpCawleyPx (ℏ : ℝ) (f : ℝ × ℝ → ℂ) (xp : ℝ × ℝ) : ℂ :=
   -Complex.I * (ℏ : ℂ) * deriv (fun u ↦ f (u, xp.2)) xp.1
 theorem momOpCawleyPx_def (ℏ : ℝ) (f : ℝ × ℝ → ℂ) :
@@ -457,6 +465,7 @@ theorem momOpCawleyPx_def (ℏ : ℝ) (f : ℝ × ℝ → ℂ) :
     momOpCawleyPx ℏ f xp = -Complex.I * (ℏ : ℂ) * deriv (fun u ↦ f (u, xp.2)) xp.1 := (rfl)
 
 /-- Position operator `ẑ f(x, p_z) = i ℏ ∂_{p_z} f(x, p_z)` in Cawley's realization. -/
+@[nolint defsWithUnderscore]
 def posOpCawleyZ (ℏ : ℝ) (f : ℝ × ℝ → ℂ) (xp : ℝ × ℝ) : ℂ :=
   Complex.I * (ℏ : ℂ) * deriv (fun v ↦ f (xp.1, v)) xp.2
 theorem posOpCawleyZ_def (ℏ : ℝ) (f : ℝ × ℝ → ℂ) :
@@ -465,6 +474,7 @@ theorem posOpCawleyZ_def (ℏ : ℝ) (f : ℝ × ℝ → ℂ) :
     posOpCawleyZ ℏ f xp = Complex.I * (ℏ : ℂ) * deriv (fun v ↦ f (xp.1, v)) xp.2 := (rfl)
 
 /-- Cawley gauge-fixed quantum Hamiltonian `p_z p̂_x - (1/4) (a ẑ^2 + ẑ^2 a^\dagger)`. -/
+@[nolint defsWithUnderscore]
 def cawleyQuantumHamiltonian (ℏ : ℝ) (a : ℝ × ℝ → ℂ) (f : ℝ × ℝ → ℂ) (xp : ℝ × ℝ) : ℂ :=
   (xp.2 : ℂ) * momOpCawleyPx ℏ f xp -
     (1 / 4 : ℂ) * (a xp * posOpCawleyZ ℏ (posOpCawleyZ ℏ f) xp +
@@ -481,18 +491,20 @@ theorem cawleyQuantumHamiltonian_def (ℏ : ℝ) (a f : ℝ × ℝ → ℂ) :
           posOpCawleyZ ℏ (posOpCawleyZ ℏ (fun u ↦ starRingEnd ℂ (a u) * f u)) xp) := (rfl)
 
 /-- Time-dependent Schrödinger equation on `(x, p_z)` wave functions. -/
+@[nolint defsWithUnderscore]
 def IsSchrodingerCawleySol (ℏ : ℝ) (H : (ℝ × ℝ → ℂ) → ℝ × ℝ → ℂ)
     (ψ : ℝ → ℝ × ℝ → ℂ) : Prop :=
   ∀ t xp, Complex.I * (ℏ : ℂ) * deriv (fun s ↦ ψ s xp) t = H (ψ t) xp
-@[simp] theorem isSchrodingerCawleySol_iff (ℏ : ℝ) (H : (ℝ × ℝ → ℂ) → ℝ × ℝ → ℂ)
+theorem isSchrodingerCawleySol_iff (ℏ : ℝ) (H : (ℝ × ℝ → ℂ) → ℝ × ℝ → ℂ)
     (ψ : ℝ → ℝ × ℝ → ℂ) :
     IsSchrodingerCawleySol ℏ H ψ ↔
       ∀ t xp, Complex.I * (ℏ : ℂ) * deriv (fun s ↦ ψ s xp) t = H (ψ t) xp := Iff.rfl
 
 /-- Physical initial-state predicate for Cawley's system (`p̂_x ψ₀ = 0 ∧ ẑ ψ₀ = 0`). -/
+@[nolint defsWithUnderscore]
 def IsCawleyPhysicalState (ℏ : ℝ) (ψ₀ : ℝ × ℝ → ℂ) : Prop :=
   momOpCawleyPx ℏ ψ₀ = 0 ∧ posOpCawleyZ ℏ ψ₀ = 0
-@[simp] theorem isCawleyPhysicalState_iff (ℏ : ℝ) (ψ₀ : ℝ × ℝ → ℂ) :
+theorem isCawleyPhysicalState_iff (ℏ : ℝ) (ψ₀ : ℝ × ℝ → ℂ) :
     IsCawleyPhysicalState ℏ ψ₀ ↔ momOpCawleyPx ℏ ψ₀ = 0 ∧ posOpCawleyZ ℏ ψ₀ = 0 := Iff.rfl
 
 /-- Canonical commutator `[x̂, p̂_x] = i ℏ` in Cawley's `(x, p_z)` Schrödinger realization. -/

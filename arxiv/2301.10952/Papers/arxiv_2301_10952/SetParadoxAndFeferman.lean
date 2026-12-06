@@ -59,18 +59,24 @@ standard axioms.
 * Section 1, requirement `(R3)` (`Ernst.tex`, lines 126–139): `HasFefermanR3`,
   `exists_sep_of_hasFefermanR3`, `quotientV`, `mem_quotientV`,
   `exists_quotientProj_of_hasFefermanR3`, `instHasFefermanR3ZFSet`.
-* Subsection 2.1,  (`Ernst.tex`, lines 168–201): `zeroZF`, `oneZF`,
+* Subsection 2.1, Theorem 2.2 (`Ernst.tex`, lines 168–201): `zeroZF`, `oneZF`,
   `twoZF`, `charFunZF`, `cantorDiagSet`, `cantor_step1_not_surjective`, `charAllMapZF`,
   `cantor_step2_surjective`, `noSetOfAllSets`, `noUniversalCollection_of_hasFefermanR3`.
-* Subsection 2.2,  and  (`Ernst.tex`, lines 212–245):
+* Subsection 2.2, Definition 2.3 and Definition 2.4 (`Ernst.tex`, lines 212–245):
   `InternalRGraph`, `InternalRGraphHom`, `InternalCat`, `InternalFunctor`.
 
 ## Formalization Notes
 
-None.
+Because `Ernst.tex` (`arXiv:2301.10952v1`, Section 1, lines 126–139) states Feferman's
+requirement `(R3)` informally in prose without specifying a syntactic first-order language or
+proof calculus, `HasFefermanR3` formalizes `(R3)` semantically on an extensional universe of
+collections `(V : Type u) [SetLike V V]` with closure under natural numbers, pairing, Boolean
+operations, function collections `B^A`, arbitrary unions/nonempty intersections, indexed
+products, and quotients by equivalence relations. Its non-vacuity is witnessed unconditionally
+by `instHasFefermanR3ZFSet`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2301_10952
 
@@ -90,13 +96,13 @@ def oneZF : ZFSet.{u} := {∅}
 def twoZF : ZFSet.{u} := {zeroZF, oneZF}
 
 /-- Unfolding lemma for `zeroZF`. -/
-theorem zeroZF_def : zeroZF.{u} = (∅ : ZFSet.{u}) := rfl
+theorem zeroZF_def : zeroZF.{u} = (∅ : ZFSet.{u}) := by rfl
 
 /-- Unfolding lemma for `oneZF`. -/
-theorem oneZF_def : oneZF.{u} = ({∅} : ZFSet.{u}) := rfl
+theorem oneZF_def : oneZF.{u} = ({∅} : ZFSet.{u}) := by rfl
 
 /-- Unfolding lemma for `twoZF`. -/
-theorem twoZF_def : twoZF.{u} = ({zeroZF, oneZF} : ZFSet.{u}) := rfl
+theorem twoZF_def : twoZF.{u} = ({zeroZF, oneZF} : ZFSet.{u}) := by rfl
 
 /-- The sets $0 = \emptyset$ and $1 = \{\emptyset\}$ in `ZFSet` are distinct. -/
 theorem zeroZF_ne_oneZF : (zeroZF.{u} : ZFSet.{u}) ≠ oneZF.{u} := by
@@ -222,7 +228,7 @@ noncomputable def cantorDiagSet (S f : ZFSet.{u}) : ZFSet.{u} :=
 
 /-- Unfolding lemma for `cantorDiagSet`. -/
 theorem cantorDiagSet_def (S f : ZFSet.{u}) :
-    cantorDiagSet S f = S.sep (fun x ↦ evalZF (evalZF f x) x = zeroZF) := rfl
+    cantorDiagSet S f = S.sep (fun x ↦ evalZF (evalZF f x) x = zeroZF) := by rfl
 
 /-- Membership in `cantorDiagSet S f` holds iff `x ∈ S` and `(f(x))(x) = 0`. -/
 @[simp, grind =]
@@ -265,7 +271,7 @@ noncomputable def charAllMapZF (S : ZFSet.{u}) : ZFSet.{u} :=
   mkZFFun S (charFunZF S)
 
 /-- Unfolding lemma for `charAllMapZF`. -/
-theorem charAllMapZF_def (S : ZFSet.{u}) : charAllMapZF S = mkZFFun S (charFunZF S) := rfl
+theorem charAllMapZF_def (S : ZFSet.{u}) : charAllMapZF S = mkZFFun S (charFunZF S) := by rfl
 
 /-- Step 2 of the universal-set contradiction on `ZFSet`: if `S` contains all sets, then
 `charAllMapZF S ∈ (2^S)^S` and every $g \in 2^S$ equals $F(\{x \in S \mid g(x) = 1\})$. -/
@@ -593,11 +599,11 @@ theorem mem_quotientV {A : V} {r : ↥A → ↥A → Prop} {hr : Equivalence r} 
 /-- Realization of Feferman's 2013 canonical quotient projection $p : A \to A / r$ sending each
 $a \in A$ to its equivalence class $[a]_r \in A / r$ as a Kuratowski function graph in `V`. -/
 theorem exists_quotientProj_of_hasFefermanR3 (A : V) (r : ↥A → ↥A → Prop) (hr : Equivalence r) :
-    ∃ (Q p : V) (_ : p ∈ (HasFefermanR3.exists_funs A Q).choose),
-      ∀ a : ↥A, ∃ c : ↥Q,
-        (∀ y : V, y ∈ c.1 ↔ ∃ b : ↥A, y = b.1 ∧ r a b) ∧
-        (∃ z ∈ p, ∀ x : V, x ∈ z ↔
-          (∀ w : V, w ∈ x ↔ w = a.1) ∨ (∀ w : V, w ∈ x ↔ w = a.1 ∨ w = c.1)) := by
+    ∃ p : V,
+      (∀ z ∈ p, ∃ a : ↥A, ∃ c : ↥(quotientV A r hr), z = kpairV a.1 c.1) ∧
+      (∀ a : ↥A, ∃! c : ↥(quotientV A r hr), kpairV a.1 c.1 ∈ p) ∧
+      ∀ (a : ↥A) (c : ↥(quotientV A r hr)), kpairV a.1 c.1 ∈ p →
+        ∀ y : V, y ∈ c.1 ↔ ∃ b : ↥A, y = b.1 ∧ r a b := by
   let Q : V := quotientV A r hr
   let cls : ↥A → V := fun a ↦ sepV A (fun y ↦ ∃ hb : y ∈ A, r a ⟨y, hb⟩)
   have hcls : ∀ (a : ↥A) (y : V), y ∈ cls a ↔ ∃ b : ↥A, y = b.1 ∧ r a b := by
@@ -606,8 +612,22 @@ theorem exists_quotientProj_of_hasFefermanR3 (A : V) (r : ↥A → ↥A → Prop
     exact ⟨fun ⟨_, hb, hrab⟩ ↦ ⟨⟨y, hb⟩, rfl, hrab⟩,
       fun ⟨⟨_, hbA⟩, rfl, hrab⟩ ↦ ⟨hbA, hbA, hrab⟩⟩
   let g : ↥A → ↥Q := fun a ↦ ⟨cls a, mem_quotientV.mpr ⟨a, hcls a⟩⟩
-  obtain ⟨p, hp, hpg⟩ := (HasFefermanR3.exists_funs A Q).choose_spec.2 g
-  exact ⟨Q, p, hp, fun a ↦ ⟨g a, hcls a, (hpg a (g a).1).mpr rfl⟩⟩
+  obtain ⟨F, hF_mem, hF_rep⟩ := HasFefermanR3.exists_funs A Q
+  obtain ⟨p, hpF, hpg⟩ := hF_rep g
+  have hk : ∀ (a : ↥A) (b : V), kpairV a.1 b ∈ p ↔ b = (g a).1 := fun a b ↦ by
+    rw [← hpg a b]
+    exact ⟨fun h ↦ ⟨kpairV a.1 b, h, eq_kpairV_iff.mpr rfl⟩,
+      fun ⟨z, hzp, hz⟩ ↦ (eq_kpairV_iff.mp hz) ▸ hzp⟩
+  refine ⟨p, ?_, ?_, ?_⟩
+  · intro z hz
+    obtain ⟨a, ha, b, hb, hzk⟩ := hF_mem p hpF z hz
+    exact ⟨⟨a, ha⟩, ⟨b, hb⟩, eq_kpairV_iff.mp hzk⟩
+  · intro a
+    exact ⟨g a, (hk a (g a).1).mpr rfl, fun c hc ↦ Subtype.ext ((hk a c.1).mp hc)⟩
+  · intro a c hc
+    have hceq : c = g a := Subtype.ext ((hk a c.1).mp hc)
+    subst hceq
+    exact hcls a
 
 /-- No extensional universe of collections satisfying Feferman's requirement `(R3)` can contain a
 universal collection `S : V` (Cantor's diagonal argument via `sepV`, `two := {0, 1}`, and
@@ -842,7 +862,7 @@ theorem eqToHom_comp_mor {C : InternalCat V} {u u' v v' : Obj C}
     (eqToHom hu ≫ k ≫ eqToHom hv).mor = k.mor := by subst hu; subst hv; simp
 
 /-- Bundled small category in `CategoryTheory.Cat.{u, u}` realized from `C : InternalCat V`. -/
-@[implicit_reducible]
+@[expose, implicit_reducible]
 def toCat (C : InternalCat V) : Cat.{u, u} := Cat.of (Obj C)
 
 end InternalCat
@@ -871,6 +891,7 @@ namespace InternalFunctor
 variable {V : Type u} [SetLike V V]
 
 /-- Identity internal functor on `C : InternalCat V`. -/
+@[expose]
 def id (C : InternalCat V) : InternalFunctor C C where
   mapObj x := x
   mapMor f := f
@@ -880,6 +901,7 @@ def id (C : InternalCat V) : InternalFunctor C C where
   mapMor_compMor _ := rfl
 
 /-- Composition of internal functors `F : InternalFunctor C D` and `G : InternalFunctor D E`. -/
+@[expose]
 def comp {C D E : InternalCat V} (F : InternalFunctor C D) (G : InternalFunctor D E) :
     InternalFunctor C E where
   mapObj x := G.mapObj (F.mapObj x)
@@ -890,6 +912,7 @@ def comp {C D E : InternalCat V} (F : InternalFunctor C D) (G : InternalFunctor 
   mapMor_compMor h := (congrArg G.mapMor (F.mapMor_compMor h)).trans (G.mapMor_compMor _)
 
 /-- Underlying Mathlib `Functor` induced by an `InternalFunctor C D`. -/
+@[expose]
 def toFunctor {C D : InternalCat V} (F : InternalFunctor C D) :
     InternalCat.Obj C ⥤ InternalCat.Obj D where
   obj x := ⟨F.mapObj x.val⟩
@@ -942,7 +965,9 @@ def ofFunctor {C D : InternalCat V} (F : InternalCat.Obj C ⥤ InternalCat.Obj D
 /-- Left inverse law for `InternalFunctor.toFunctor` and `InternalFunctor.ofFunctor`. -/
 @[simp]
 theorem ofFunctor_toFunctor {C D : InternalCat V} (F : InternalFunctor C D) :
-    ofFunctor F.toFunctor = F := by apply InternalFunctor.ext <;> rfl
+    ofFunctor F.toFunctor = F :=
+  InternalFunctor.ext (funext fun x ↦ show F.mapObj x = F.mapObj x from rfl)
+    (funext fun f ↦ show F.mapMor f = F.mapMor f from rfl)
 
 /-- Right inverse law for `InternalFunctor.toFunctor` and `InternalFunctor.ofFunctor`. -/
 @[simp]
@@ -971,6 +996,7 @@ namespace InternalCat
 variable {V : Type u} [SetLike V V]
 
 /-- Canonical realization functor from `InternalCat V` to `CategoryTheory.Cat.{u, u}`. -/
+@[expose]
 def toCatFunctor : InternalCat V ⥤ Cat.{u, u} where
   obj C := C.toCat
   map F := InternalFunctor.toFunctor F |>.toCatHom
@@ -1037,6 +1063,7 @@ namespace InternalRGraphHom
 variable {V : Type u} [SetLike V V]
 
 /-- Identity morphism on an internal reflexive directed graph `G`. -/
+@[expose]
 def id (G : InternalRGraph V) : InternalRGraphHom G G where
   mapVert v := v
   mapEdge e := e
@@ -1045,6 +1072,7 @@ def id (G : InternalRGraph V) : InternalRGraphHom G G where
   mapEdge_loop _ := rfl
 
 /-- Composition of morphisms of internal reflexive directed graphs. -/
+@[expose]
 def comp {G H K : InternalRGraph V} (M : InternalRGraphHom G H) (N : InternalRGraphHom H K) :
     InternalRGraphHom G K where
   mapVert v := N.mapVert (M.mapVert v)
@@ -1105,6 +1133,7 @@ instance instReflQuiverVertex (G : InternalRGraph V) : ReflQuiver.{u} (Vertex G)
   id v := ⟨G.loop v.val, G.src_loop v.val, G.tgt_loop v.val⟩
 
 /-- Morphism of reflexive quivers induced by an `InternalRGraphHom G H`. -/
+@[expose]
 def toReflPrefunctor {G H : InternalRGraph V} (M : InternalRGraphHom G H) :
     ReflPrefunctor (Vertex G) (Vertex H) where
   obj v := ⟨M.mapVert v.val⟩
@@ -1140,6 +1169,7 @@ def ofReflPrefunctor {G H : InternalRGraph V} (F : ReflPrefunctor (Vertex G) (Ve
     exact congrArg Subtype.val (F.map_id ⟨v⟩)
 
 /-- Canonical realization functor from `InternalRGraph V` to `CategoryTheory.ReflQuiv.{u, u}`. -/
+@[expose]
 def toReflQuivFunctor : InternalRGraph V ⥤ ReflQuiv.{u, u} where
   obj G := ReflQuiv.of (Vertex G)
   map M := toReflPrefunctor M
@@ -1149,7 +1179,9 @@ def toReflQuivFunctor : InternalRGraph V ⥤ ReflQuiv.{u, u} where
 /-- Left inverse law for `InternalRGraph.toReflPrefunctor` and `InternalRGraph.ofReflPrefunctor`. -/
 @[simp]
 theorem ofReflPrefunctor_toReflPrefunctor {G H : InternalRGraph V} (M : InternalRGraphHom G H) :
-    ofReflPrefunctor (toReflPrefunctor M) = M := by apply InternalRGraphHom.ext <;> rfl
+    ofReflPrefunctor (toReflPrefunctor M) = M :=
+  InternalRGraphHom.ext (funext fun v ↦ show M.mapVert v = M.mapVert v from rfl)
+    (funext fun e ↦ show M.mapEdge e = M.mapEdge e from rfl)
 
 /-- Right inverse law for `InternalRGraph.toReflPrefunctor` and
 `InternalRGraph.ofReflPrefunctor`. -/
@@ -1182,5 +1214,26 @@ instance instFullToReflQuivFunctor : (toReflQuivFunctor (V := V)).Full where
   map_surjective {G H} := (homEquivToReflQuiv G H).surjective
 
 end InternalRGraph
+
+attribute [nolint defsWithUnderscore] InternalCat.HomObj.mor InternalCat.Obj.val InternalCat.compMor
+attribute [nolint defsWithUnderscore] InternalCat.homEquivToCat InternalCat.idMor
+attribute [nolint defsWithUnderscore] InternalCat.instCategoryObj InternalCat.mors InternalCat.objs
+attribute [nolint defsWithUnderscore] InternalCat.src InternalCat.tgt InternalCat.toCat
+attribute [nolint defsWithUnderscore] InternalCat.toCatFunctor InternalCat.toInternalRGraph
+attribute [nolint defsWithUnderscore] InternalCat.toInternalRGraphFunctor InternalFunctor.comp
+attribute [nolint defsWithUnderscore] InternalFunctor.id InternalFunctor.mapMor
+attribute [nolint defsWithUnderscore] InternalFunctor.mapObj InternalFunctor.ofFunctor
+attribute [nolint defsWithUnderscore] InternalFunctor.toFunctor InternalRGraph.Vertex.val
+attribute [nolint defsWithUnderscore] InternalRGraph.edges InternalRGraph.homEquivToReflQuiv
+attribute [nolint defsWithUnderscore] InternalRGraph.instReflQuiverVertex InternalRGraph.loop
+attribute [nolint defsWithUnderscore] InternalRGraph.ofReflPrefunctor InternalRGraph.src
+attribute [nolint defsWithUnderscore] InternalRGraph.tgt InternalRGraph.toReflPrefunctor
+attribute [nolint defsWithUnderscore] InternalRGraph.toReflQuivFunctor InternalRGraph.verts
+attribute [nolint defsWithUnderscore] InternalRGraphHom.comp InternalRGraphHom.id
+attribute [nolint defsWithUnderscore] InternalRGraphHom.mapEdge InternalRGraphHom.mapVert
+attribute [nolint defsWithUnderscore] cantorDiagSet charAllMapZF charFunZF emptyV evalZF
+attribute [nolint defsWithUnderscore] instCategoryInternalCat instCategoryInternalRGraph interV
+attribute [nolint defsWithUnderscore] kpairV mkZFFun oneV oneZF prodV quotientV sUnionV sdiffV sepV
+attribute [nolint defsWithUnderscore] singletonV twoZF unionV upairV zeroV zeroZF
 
 end Papers.arxiv_2301_10952

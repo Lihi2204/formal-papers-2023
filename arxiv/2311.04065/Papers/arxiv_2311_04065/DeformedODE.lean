@@ -79,13 +79,13 @@ $C < \varepsilon^{-1}$ whenever $1 < T$.
 
 ## Source correspondence
 
-* `\label{prop:ode}`, `\label{eq:ODE}` (`heat-arxiv.tex`, lines 503–518, `arXiv:2311.04065v1`) —
+* Proposition 2.3, Equation (2.12) (`heat-arxiv.tex`, lines 503–518, `arXiv:2311.04065v1`) —
   `Papers.arxiv_2311_04065.yDeformed`, `Papers.arxiv_2311_04065.yDeformed_at_one`,
   `Papers.arxiv_2311_04065.hasDerivAt_yDeformed`,
   `Papers.arxiv_2311_04065.yDeformed_at_zero_eq_one_iff`.
-* `\label{lm:tBp}` (`heat-arxiv.tex`, lines 686–701) —
+* Lemma 3.1 (`heat-arxiv.tex`, lines 686–701) —
   `Papers.arxiv_2311_04065.yDeformed_one_one_eq_tanh`.
-* `\label{eq:z-ee}`, `\label{eq:odee2}` (`heat-arxiv.tex`,
+* Equations (4.1), (4.4) (`heat-arxiv.tex`,
   lines 998–1040) — `Papers.arxiv_2311_04065.zDeformed_ratio`,
   `Papers.arxiv_2311_04065.yDeformed_at_zero_eq_one_iff`,
   `Papers.arxiv_2311_04065.hasDerivAt_yDeformed`,
@@ -94,9 +94,9 @@ $C < \varepsilon^{-1}$ whenever $1 < T$.
 
 ## Formalization Notes
 
-* Statement discrepancy at `\label{prop:ode}` (`heat-arxiv.tex`, line 517, `arXiv:2311.04065v1`):
+* Statement discrepancy at Proposition 2.3 (`heat-arxiv.tex`, line 517, `arXiv:2311.04065v1`):
   the final sentence states that $y(0) = 1$ holds when the transcendental equation
-  `\label{eq:zetac}` is satisfied with $z_1 = T$, whereas `\label{eq:C-ee}` (line 1005) uses the
+  (2.9) is satisfied with $z_1 = T$, whereas Equation (4.2) (line 1005) uses the
   genuine right-endpoint value $z_1 = z(1) = T^{3/2}$. Because $T^{3/2} \ne T$ for $T > 1$,
   setting $z_1 = T$ yields $y(0) > 1$, as witnessed at $T = 4, \varepsilon = 1/2, C = 1$ in
   `Papers.arxiv_2311_04065.exists_tB_pos_z1_eq_T` and
@@ -104,7 +104,7 @@ $C < \varepsilon^{-1}$ whenever $1 < T$.
   $T^{3/2}$ is proved in `Papers.arxiv_2311_04065.yDeformed_at_zero_eq_one_iff`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2311_04065
 
@@ -112,7 +112,7 @@ namespace Papers.arxiv_2311_04065
 
 /-- Auxiliary rational-exponential profile $z(x) = y(x)^{3/2}$ solving the separated deformed
 Riccati equation with $z(1) = T^{3/2}$. -/
-noncomputable def zDeformed (tB C ε T x : ℝ) : ℝ :=
+@[expose] noncomputable def zDeformed (tB C ε T x : ℝ) : ℝ :=
   let E := Real.exp (3 * Real.sqrt 2 * tB * C * (1 - x))
   C * (T ^ ((3 : ℝ) / 2) * (1 + ε * E) + ε * C * (E - 1)) /
     (T ^ ((3 : ℝ) / 2) * (E - 1) + C * (E + ε))
@@ -128,7 +128,7 @@ theorem zDeformed_def (tB C ε T x : ℝ) :
 
 /-- Explicit solution $y(x) = z(x)^{2/3}$ of the one-parameter deformed radiation ODE with initial
 condition $y(1) = T$. -/
-noncomputable def yDeformed (tB C ε T x : ℝ) : ℝ := (zDeformed tB C ε T x) ^ ((2 : ℝ) / 3)
+@[expose] noncomputable def yDeformed (tB C ε T x : ℝ) : ℝ := (zDeformed tB C ε T x) ^ ((2 : ℝ) / 3)
 
 /-- Unfolding identity for `yDeformed`. -/
 theorem yDeformed_def (tB C ε T x : ℝ) :
@@ -137,7 +137,7 @@ theorem yDeformed_def (tB C ε T x : ℝ) :
 
 /-- Normalized first-order slope function $G(y)$ in $y' / \sqrt{2} = G(y)$ for the deformed
 radiation ODE. -/
-noncomputable def deformedSlope (tB C ε y : ℝ) : ℝ :=
+@[expose] noncomputable def deformedSlope (tB C ε y : ℝ) : ℝ :=
   2 * tB / (1 + ε) * (y ^ ((5 : ℝ) / 2) + (1 - ε) * C * y - ε * C ^ 2 * y ^ (-(1 : ℝ) / 2))
 
 /-- Unfolding identity for `deformedSlope`. -/
@@ -148,7 +148,7 @@ theorem deformedSlope_def (tB C ε y : ℝ) :
 
 /-- Second-derivative right-hand side $g(y) = \frac{d}{dy}(G(y)^2)$ in $y'' = g(y)$ for the
 deformed radiation ODE. -/
-noncomputable def deformedAccel (tB C ε y : ℝ) : ℝ :=
+@[expose] noncomputable def deformedAccel (tB C ε y : ℝ) : ℝ :=
   4 * tB ^ 2 / (1 + ε) ^ 2 *
     (5 * y ^ 4 + 7 * (1 - ε) * C * y ^ ((5 : ℝ) / 2) -
       2 * (4 * ε - 1 - ε ^ 2) * C ^ 2 * y -

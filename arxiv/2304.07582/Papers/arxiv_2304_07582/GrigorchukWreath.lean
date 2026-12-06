@@ -31,29 +31,29 @@ nontrivial and non-tautological.
 
 ## Main declarations
 
-* `Papers.«arxiv-2304.07582».consBool` and `Papers.«arxiv-2304.07582».tailBool`: prepending a bit
+* `Papers.arxiv_2304_07582.consBool` and `Papers.arxiv_2304_07582.tailBool`: prepending a bit
   and taking the tail of an infinite binary sequence `ℕ → Bool`.
-* `Papers.«arxiv-2304.07582».grigA`, `Papers.«arxiv-2304.07582».grigBCD`,
-  `Papers.«arxiv-2304.07582».grigB`, `Papers.«arxiv-2304.07582».grigC`, and
-  `Papers.«arxiv-2304.07582».grigD`: the four involutive generators of Grigorchuk's group in
+* `Papers.arxiv_2304_07582.grigA`, `Papers.arxiv_2304_07582.grigBCD`,
+  `Papers.arxiv_2304_07582.grigB`, `Papers.arxiv_2304_07582.grigC`, and
+  `Papers.arxiv_2304_07582.grigD`: the four involutive generators of Grigorchuk's group in
   `Equiv.Perm (ℕ → Bool)` satisfying the wreath identities on `consBool false y` and
   `consBool true y` and generating a Klein four-subgroup on `{1, grigB, grigC, grigD}`.
-* `Papers.«arxiv-2304.07582».grigorchukSubgroup` and `Papers.«arxiv-2304.07582».GrigorchukGroup`:
+* `Papers.arxiv_2304_07582.grigorchukSubgroup` and `Papers.arxiv_2304_07582.GrigorchukGroup`:
   Grigorchuk's first group as a subgroup and carrier type.
-* `Papers.«arxiv-2304.07582».GrigGen`, `Papers.«arxiv-2304.07582».evalGrigGen`,
-  `Papers.«arxiv-2304.07582».evalGrigWord`, `Papers.«arxiv-2304.07582».levelOneStab`, and
-  `Papers.«arxiv-2304.07582».stabBranch`: four-letter generator alphabet, word evaluation, and
+* `Papers.arxiv_2304_07582.GrigGen`, `Papers.arxiv_2304_07582.evalGrigGen`,
+  `Papers.arxiv_2304_07582.evalGrigWord`, `Papers.arxiv_2304_07582.levelOneStab`, and
+  `Papers.arxiv_2304_07582.stabBranch`: four-letter generator alphabet, word evaluation, and
   level-$1$ stabilizer branch projections.
-* `Papers.«arxiv-2304.07582».instFGGrigorchukGroup`,
-  `Papers.«arxiv-2304.07582».instCountableGrigorchukGroup`, and
-  `Papers.«arxiv-2304.07582».instInfiniteGrigorchukGroup`: finite generation, countability, and
+* `Papers.arxiv_2304_07582.instFGGrigorchukGroup`,
+  `Papers.arxiv_2304_07582.instCountableGrigorchukGroup`, and
+  `Papers.arxiv_2304_07582.instInfiniteGrigorchukGroup`: finite generation, countability, and
   infiniteness of `GrigorchukGroup`.
 
 ## Source correspondence
 
 * `main.tex` (`arXiv:2304.07582`):
-  - Section 2.1 (`\label{DEF}`, line 109, periodic/atypical/locally typical groups)
-  - Section 4.2.3 (`\label{LF-sft_ent}`, lines 1047--1056) and Section 5 (`\label{FR}`,
+  - Section 2.1 (Definitions and Notation, line 109, periodic/atypical/locally typical groups)
+  - Section 4.2.3 (lines 1047--1056) and Section 5 (Final Remarks,
     lines 1129--1138, finitely generated infinite periodic groups vs. locally finite groups):
     `GrigorchukGroup`, `instFGGrigorchukGroup`, `instCountableGrigorchukGroup`,
     `instInfiniteGrigorchukGroup`.

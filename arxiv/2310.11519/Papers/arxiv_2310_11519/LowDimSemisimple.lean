@@ -47,7 +47,7 @@ two-dimensional and whose nilpotent radical `N` is commutative, proved under sta
   `theorem_2_forward_real`: forward characterizations when `dim S = 2` (see `LowDimConverse.lean`
   for the converse characterizations `theorem_2_converse*`).
 
-## Source correspondence and errata
+## Source correspondence
 
 - `main.tex` (`arXiv:2310.11519v1`): L238–317 (`lemma_1_41*`),
   L319–444 (`IsPeirce14Basis`, `theorem_1_4*`), L606–870 (`IsPeirce2*`, `theorem_2_forward*`),
@@ -74,6 +74,7 @@ variable {F A ι : Type*} [CommRing F] [NonUnitalRing A] [Module F A]
 idempotent `e : A`: vanishing triple products, two-sided identity action of `e` on pairwise
 products, Jordan-type anticommutativity `b i * e * b j + b j * e * b i = 0`, and closure of `N`
 under left and right multiplication by `e`. -/
+@[nolint defsWithUnderscore]
 def IsPeirce14Basis (N : NonUnitalSubalgebra F A) (e : A) (b : ι → A) : Prop :=
   (∀ i j k, b i * b j * b k = 0) ∧
     (∀ i j, e * (b i * b j) = b i * b j ∧ (b i * b j) * e = b i * b j) ∧
@@ -96,6 +97,7 @@ theorem isPeirce14Basis_iff {N : NonUnitalSubalgebra F A} {e : A} {b : ι → A}
 orthogonal idempotents `p₁, p₂ : A`: vanishing triple products, two-sided identity action of `p₁`
 on pairwise products, `b i * p₁ * b j + b j * p₁ * b i = 0`, closure of `N` under multiplication
 by `p₁` and `p₂`, and left annihilation `p₂ * (b i * b j + b j * b i) = 0`. -/
+@[nolint defsWithUnderscore]
 def IsPeirce2Case1Basis (N : NonUnitalSubalgebra F A) (p₁ p₂ : A) (b : ι → A) : Prop :=
   (∀ i j k, b i * b j * b k = 0) ∧
     (∀ i j, p₁ * (b i * b j) = b i * b j ∧ (b i * b j) * p₁ = b i * b j) ∧
@@ -125,6 +127,7 @@ to orthogonal idempotents `p₁, p₂ : A`: vanishing triple products, two-sided
 `p₁ + p₂` on pairwise products, `b i * (p₁ + p₂) * b j + b j * (p₁ + p₂) * b i = 0`, closure of
 `N` under multiplication by `p₁ + p₂`, and vanishing off-diagonal Peirce sum of `x * x` whenever
 either diagonal Peirce component vanishes. -/
+@[nolint defsWithUnderscore]
 def IsPeirce2Case2ConverseBasis (N : NonUnitalSubalgebra F A) (p₁ p₂ : A) (b : ι → A) : Prop :=
   (∀ i j k, b i * b j * b k = 0) ∧
     (∀ i j, (p₁ + p₂) * (b i * b j) = b i * b j ∧ (b i * b j) * (p₁ + p₂) = b i * b j) ∧
@@ -155,6 +158,7 @@ theorem isPeirce2Case2ConverseBasis_iff {N : NonUnitalSubalgebra F A} {p₁ p₂
 /-- Full second-case Peirce basis relations for a family `b : ι → A` in a radical `N` relative to
 orthogonal idempotents `p₁, p₂ : A`, adjoining individual Peirce anticommutativity
 `b i * p₁ * b j + b j * p₁ * b i = 0` and `b i * p₂ * b j + b j * p₂ * b i = 0`. -/
+@[nolint defsWithUnderscore]
 def IsPeirce2Case2Basis (N : NonUnitalSubalgebra F A) (p₁ p₂ : A) (b : ι → A) : Prop :=
   (∀ i j k, b i * b j * b k = 0) ∧
     (∀ i j, (p₁ + p₂) * (b i * b j) = b i * b j ∧ (b i * b j) * (p₁ + p₂) = b i * b j) ∧

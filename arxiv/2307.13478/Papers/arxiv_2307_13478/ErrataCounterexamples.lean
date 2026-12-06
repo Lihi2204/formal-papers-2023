@@ -52,7 +52,7 @@ and proves concrete counterexamples on genuine non-degenerate parameter values.
   `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2307_13478
 
@@ -64,6 +64,7 @@ open Complex Real
 $$\psi_{\mathrm{print}}(w) =
   -\frac{1}{4\pi}\sum_{\alpha=1}^n \Gamma_\alpha \log\lvert w - z_\alpha\rvert,$$
 which differs by a factor of $1/2$ from the true stream function (`vortexStreamFunction`). -/
+@[expose]
 noncomputable def printedStreamFunction (n : ℕ) (Γ : Fin n → ℝ) (z : Fin n → ℂ) (w : ℂ) : ℝ :=
   -(1 / (4 * Real.pi)) * ∑ α : Fin n, Γ α * Real.log ‖w - z α‖
 
@@ -168,7 +169,7 @@ theorem erratum_printedStreamFunction_re_deriv :
 /-- Literal Jacobian matrix $DF_{\mathrm{print}}(x, y)$ printed in `RSPA_Author_tex.tex:196–199`,
 which carries $-\frac{2x^2}{\ell_+^2} - \frac{2x^2}{\ell_-^2}$ in entry $(2, 1)$ instead of
 $+\frac{2x^2}{\ell_+^2} - \frac{2x^2}{\ell_-^2}$. -/
-noncomputable def printedZeroSumJacobian (x y : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
+@[expose] noncomputable def printedZeroSumJacobian (x y : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   let lp := x ^ 2 + (y + 1 / 2) ^ 2
   let lm := x ^ 2 + (y - 1 / 2) ^ 2
   Matrix.of fun i j : Fin 2 ↦
@@ -216,7 +217,7 @@ theorem erratum_printedZeroSumJacobian_saddle_pos :
 $$w_{\mathrm{print}}(z, t) = \left(\frac{z - C_{\mathrm{vort}}}{d}\right) e^{i\theta t},$$
 which carries $+i\theta t$ instead of $-i\theta t$ and therefore rotates at rate $2\theta$ relative
 to the vortices rather than freezing them. -/
-noncomputable def printedCorotatingCoord (C_vort d : ℂ) (θ t : ℝ) (z : ℂ) : ℂ :=
+@[expose] noncomputable def printedCorotatingCoord (C_vort d : ℂ) (θ t : ℝ) (z : ℂ) : ℂ :=
   ((z - C_vort) / d) * Complex.exp (((θ * t : ℝ) : ℂ) * Complex.I)
 
 /-- Definitional unfolding lemma for `printedCorotatingCoord`. -/
@@ -228,7 +229,7 @@ theorem printedCorotatingCoord_def (C_vort d : ℂ) (θ t : ℝ) (z : ℂ) :
 /-- Verification that for $\Gamma_1 = \Gamma_2 = \pi$, $z_{1,0} = 1$, $z_{2,0} = -1$ (so
 $C_{\mathrm{vort}} = 0$, $d = 2$, $\theta = 1/4$, $\gamma = 1/2$), the trajectories
 $z_1(t) = e^{i t / 4}$ and $z_2(t) = -e^{i t / 4}$ solve the two-vortex equation of motion
-`\label{eq:motion}`. -/
+Eq. (1). -/
 lemma erratum_corotating_vortex₁_ode (t : ℝ) :
     HasDerivAt (fun s : ℝ ↦ Complex.exp (((1 / 4 * s : ℝ) : ℂ) * Complex.I))
       (star (twoVortexConjugateVelocity₁ Real.pi
@@ -306,7 +307,7 @@ theorem erratum_printedCorotatingCoord_not_stationary :
 /-- Literal Jacobian matrix $DF_{\mathrm{print}}(x, y)$ printed in `RSPA_Author_tex.tex:435–442`,
 whose $(2, 2)$ entry (`RSPA_Author_tex.tex:440`) has $\ell_+^2$ in both denominators instead of
 $\ell_+^2$ and $\ell_-^2$. -/
-noncomputable def printedNonzeroSumJacobian (γ x y : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
+@[expose] noncomputable def printedNonzeroSumJacobian (γ x y : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   let lp := (x + γ) ^ 2 + y ^ 2
   let lm := (x - (1 - γ)) ^ 2 + y ^ 2
   Matrix.of fun i j : Fin 2 ↦

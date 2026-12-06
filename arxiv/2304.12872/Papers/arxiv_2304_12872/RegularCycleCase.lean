@@ -50,13 +50,15 @@ showing that on the symmetry-broken `(n - 1)`-qubit system of `C_12`,
 
 * `Papers.arxiv_2304_12872.adjSpectralRadius_triangularGrid_lt_four`: `ρ(T_m) < 4` for `m ≥ 3`.
 * `Papers.arxiv_2304_12872.firstExcitedGap_cycleGraph_of_even`: `ΔH₁(C_n) = 2` for even `n ≥ 4`.
-* `Papers.arxiv_2304_12872.maxCutLocGraph_cycleGraph_iso_triangularGrid`:
+* `Papers.arxiv_2304_12872.maxCutLocGraphCycleGraphIsoTriangularGrid`:
   `G_loc(C_n) ≃g T_{n - 1}`.
 * `Papers.arxiv_2304_12872.appendixB1_cycleGraph_loc_stats`: complete Appendix B.1 statistics.
 * `Papers.arxiv_2304_12872.case_regular_two_no_ac`: `λ₀(G_loc) < 4 = n · α_T` for every finite
   connected `2`-regular bipartite graph.
-* `Papers.arxiv_2304_12872.cycleGraph_twelve_lambdaLoc_gt_n_sub_one_alphaT`: explicit Rayleigh
-  witness on `C_12` for `(12 - 1) · α_T < λ₀(G_loc)`.
+* `Papers.arxiv_2304_12872.cycleGraph_twelve_lambdaLoc_gt_n_sub_one_alphaT` and
+  `Papers.arxiv_2304_12872.cycleGraph_twelve_fixed_crossing_ac`: explicit Rayleigh
+  witness on `C_12` for `(12 - 1) · α_T < λ₀(G_loc)` and the resulting `(12 - 1)`-qubit
+  anti-crossing chain `0 < s_dl < s_dg < s_lg < 1`.
 -/
 
 public section
@@ -615,7 +617,7 @@ def cycleIntervalConfig {n : ℕ} (hn : 4 ≤ n) (p : TriVert (n - 1)) :
 /-- **Appendix B.1 graph isomorphism**: for every even cycle `cycleGraph n` (`4 ≤ n`, `Even n`)
 with vertex `0` pinned, `maxCutLocGraph (cycleGraph n) 0` is isomorphic to `triangularGrid (n - 1)`.
 -/
-noncomputable def maxCutLocGraph_cycleGraph_iso_triangularGrid {n : ℕ} (hn : 4 ≤ n)
+noncomputable def maxCutLocGraphCycleGraphIsoTriangularGrid {n : ℕ} (hn : 4 ≤ n)
     (heven : Even n) :
     maxCutLocGraph (cycleGraph n) ⟨0, by omega⟩ ≃g triangularGrid (n - 1) := by
   have : NeZero n := ⟨by omega⟩
@@ -1043,7 +1045,7 @@ theorem appendixB1_cycleGraph_loc_stats {n : ℕ} (hn : 4 ≤ n) (heven : Even n
   let v₀ : Fin n := ⟨0, by omega⟩
   let E := maxCutFixedEnergy (cycleGraph n) v₀
   let E_fs := maxCutFirstExcitedEnergy (cycleGraph n)
-  let iso := maxCutLocGraph_cycleGraph_iso_triangularGrid hn heven
+  let iso := maxCutLocGraphCycleGraphIsoTriangularGrid hn heven
   have hcard : Fintype.card (locSet E E_fs) = n * (n - 1) / 2 := by
     rw [Fintype.card_congr iso.toEquiv, card_triVert, Nat.sub_add_cancel (by omega), mul_comm]
   have hnat_card : Nat.card (locSet E E_fs) = n * (n - 1) / 2 := by
@@ -1261,7 +1263,7 @@ theorem cycleGraph_twelve_lambdaLoc_gt_n_sub_one_alphaT
     have h1 := lambdaLoc_maxCutFixedEnergy_eq_of_iso e hE v₀
     rw [he0] at h1
     exact h1
-  let iso := maxCutLocGraph_cycleGraph_iso_triangularGrid (n := 12) (by decide) heven
+  let iso := maxCutLocGraphCycleGraphIsoTriangularGrid (n := 12) (by decide) heven
   have hlam : lambdaLoc (maxCutFixedEnergy (cycleGraph 12) v₀)
       (maxCutFirstExcitedEnergy (cycleGraph 12)) = (triangularGrid 11).adjSpectralRadius := by
     classical
@@ -1298,6 +1300,93 @@ theorem cycleGraph_twelve_lambdaLoc_gt_n_sub_one_alphaT
     rw [hvv, hvAv]
     norm_num
   linarith
+
+/-- **Formalization Note 1 (Crossing-time consequence on `(n - 1)` qubits for `C_12`)**:
+On `C_12` with any pinned vertex `v₀ : Fin 12` and unique ground state `y_gs`, the
+`(12 - 1)`-qubit symmetry-broken MaxCut system satisfies `IsUniqueGroundAndFirstExcited`
+and the Theorem 3.1 anti-crossing chain `0 < s_dl < s_dg < s_lg < 1` (in particular
+`s_dg < s_lg`, refuting the `(n - 1)`-qubit NO-AC crossing conclusion for `d = 2`). -/
+theorem cycleGraph_twelve_fixed_crossing_ac
+    (v₀ : Fin 12) {y_gs : FixedConfig v₀}
+    (hgs : uncutCard (cycleGraph 12) (extendFixed v₀ y_gs) = 0) :
+    let E := maxCutFixedEnergy (cycleGraph 12) v₀
+    let E_fs := maxCutFirstExcitedEnergy (cycleGraph 12)
+    IsUniqueGroundAndFirstExcited E y_gs E_fs ∧
+    0 < sDL E E_fs ∧
+    sDL E E_fs < sDG E y_gs ∧
+    sDG E y_gs < sLG E y_gs E_fs ∧
+    sLG E y_gs E_fs < 1 := by
+  classical
+  let E := maxCutFixedEnergy (cycleGraph 12) v₀
+  let E_fs := maxCutFirstExcitedEnergy (cycleGraph 12)
+  have heven : Even (12 : ℕ) := ⟨6, rfl⟩
+  have hconn : (cycleGraph 12).Connected := connected_cycleGraph_add_one (n := 11)
+  have hreg : (cycleGraph 12).IsRegularOfDegree 2 := fun _ ↦ cycleGraph_degree_three_le (n := 9)
+  have hbip : (cycleGraph 12).IsBipartite := IsBipartite.cycleGraph_of_even heven
+  have hgap : firstExcitedGap (cycleGraph 12) = 2 :=
+    firstExcitedGap_cycleGraph_of_even (n := 12) (by decide) heven
+  have hspec : IsUniqueGroundAndFirstExcited E y_gs E_fs := by
+    refine ⟨?_, ?_, ?_⟩
+    · dsimp only [E, E_fs]
+      rw [maxCutFixedEnergy_eq, maxCutEnergy_eq_uncut, hgs, maxCutFirstExcitedEnergy_eq, hgap]
+      norm_num
+    · intro y hy
+      dsimp only [E, E_fs]
+      rw [maxCutFixedEnergy_eq, maxCutEnergy_eq_uncut, maxCutFirstExcitedEnergy_eq]
+      have hpos : 0 < uncutCard (cycleGraph 12) (extendFixed v₀ y) := by
+        by_contra h0
+        have hz : uncutCard (cycleGraph 12) (extendFixed v₀ y) = 0 := by omega
+        have heq := existsUnique_fixed_groundState hconn hbip v₀
+        exact hy (heq.unique hz hgs)
+      have hle : (firstExcitedGap (cycleGraph 12) : ℝ) ≤
+          (uncutCard (cycleGraph 12) (extendFixed v₀ y) : ℝ) := by
+        exact_mod_cast firstExcitedGap_le_of_pos hpos
+      linarith
+    · have hv1 : (⟨(v₀.1 + 1) % 12, Nat.mod_lt _ (by decide)⟩ : Fin 12) ≠ v₀ := by
+        intro h; have := congrArg Fin.val h; dsimp at this; omega
+      have hv2 : (⟨(v₀.1 + 2) % 12, Nat.mod_lt _ (by decide)⟩ : Fin 12) ≠ v₀ := by
+        intro h; have := congrArg Fin.val h; dsimp at this; omega
+      let w1 : {w : Fin 12 // w ≠ v₀} := ⟨_, hv1⟩
+      let w2 : {w : Fin 12 // w ≠ v₀} := ⟨_, hv2⟩
+      let y1' : FixedConfig v₀ := Function.update y_gs w1 (!y_gs w1)
+      let y2' : FixedConfig v₀ := Function.update y_gs w2 (!y_gs w2)
+      have hflip_uncut : ∀ w : {w : Fin 12 // w ≠ v₀},
+          uncutCard (cycleGraph 12) (extendFixed v₀ (Function.update y_gs w (!y_gs w))) = 2 := by
+        intro w
+        rw [extendFixed_update_not v₀ y_gs w]
+        have hu := uncutCard_update_not (cycleGraph 12) (extendFixed v₀ y_gs) w.1
+        have h0 : uncutDeg (cycleGraph 12) (extendFixed v₀ y_gs) w.1 = 0 := by
+          rw [uncutDeg_eq, Finset.card_eq_zero, Finset.eq_empty_iff_forall_notMem]
+          intro u hu'
+          rw [mem_uncutNeighbors_iff] at hu'
+          exact (uncutCard_eq_zero_iff _ _).mp hgs w.1 u hu'.1 hu'.2.symm
+        have hc : cutDeg (cycleGraph 12) (extendFixed v₀ y_gs) w.1 = 2 := by
+          have := uncutDeg_add_cutDeg (cycleGraph 12) (extendFixed v₀ y_gs) w.1
+          have hd := hreg w.1
+          omega
+        omega
+      refine ⟨y1', y2', ?_, ?_, ?_⟩
+      · intro heq
+        have hw12 : w1 ≠ w2 := by
+          intro h
+          have hv := congrArg (fun x : {w : Fin 12 // w ≠ v₀} ↦ x.1.1) h
+          dsimp [w1, w2] at hv
+          omega
+        have hc := congrFun heq w1
+        simp only [y1', y2', Function.update_self, Function.update_of_ne hw12] at hc
+        exact Bool.not_ne_self _ hc
+      · exact (mem_locSet_iff E E_fs y1').mp
+          ((mem_maxCutLocSet_iff (cycleGraph 12) v₀ y1').mpr (hgap ▸ hflip_uncut w1))
+      · exact (mem_locSet_iff E E_fs y2').mp
+          ((mem_maxCutLocSet_iff (cycleGraph 12) v₀ y2').mpr (hgap ▸ hflip_uncut w2))
+  have hcard_sub : Fintype.card {w : Fin 12 // w ≠ v₀} = 11 := by
+    rw [Fintype.card_subtype_compl, Fintype.card_subtype_eq, Fintype.card_fin]
+  have hgt_sub : (Fintype.card {w : Fin 12 // w ≠ v₀} : ℝ) * alphaT E y_gs E_fs <
+      lambdaLoc E E_fs := by
+    rw [hcard_sub]
+    simpa [E, E_fs] using cycleGraph_twelve_lambdaLoc_gt_n_sub_one_alphaT v₀ hgs
+  have hmain := (theorem_main_crossing hspec).1.2.2.2 hgt_sub
+  exact ⟨hspec, hmain.2.1, hmain.2.2.1, hmain.2.2.2.1, hmain.2.2.2.2.1⟩
 
 end EvenCycles
 

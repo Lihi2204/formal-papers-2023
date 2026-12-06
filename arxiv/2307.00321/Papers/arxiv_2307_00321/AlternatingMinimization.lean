@@ -4,11 +4,12 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dmitry A. Pasechnyuk, Michael Persiianov,
    Pavel Dvurechensky, Alexander Gasnikov, "Algorithms for Euclidean-regularised Optimal
-   Transport", arXiv:2307.00321, https://arxiv.org/abs/2307.00321. Original paper copyright (c)
-   2023 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
-   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
-   Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
-   endorsement by the original authors is implied. See README.md.
+   Transport", arXiv:2307.00321 (v1), https://arxiv.org/abs/2307.00321. Original paper copyright
+   (c) 2023 the author(s), licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
+   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
+   statements and proofs translated and formalized in Lean 4; no endorsement by the original
+   authors is implied. See README.md.
 -/
 
 public import Papers.arxiv_2307_00321.AcceleratedGradient
@@ -18,10 +19,10 @@ public import Papers.arxiv_2307_00321.SinkhornOps
 # Primal-Dual Accelerated Alternating Minimisation (PDAAM)
 
 Formalizes Section 3.4 of Pasechnyuk–Persiianov–Dvurechensky–Gasnikov
-(`arXiv:2307.00321`): repaired Algorithm 5 (`\label{alg:aam}`, Primal-Dual Accelerated Alternating
-Minimisation), a direct proof of Theorem 5 (`\label{thm:am}`, Theorem 3 of Guminov et al. 2021
-for `b = 2` blocks) under standard Lean axioms, and Theorem 6 for
-rounded `ε`-optimal unregularised optimal transport.
+(`arXiv:2307.00321v1`): repaired Algorithm 5 (`main.tex:436-467`, Primal-Dual Accelerated
+Alternating Minimisation), a direct proof of Theorem 3.5 (`main.tex:429-434`, Theorem 3 of
+Guminov et al. 2021 for `b = 2` blocks) under standard Lean axioms, and Theorem 3.6
+(`main.tex:471-476`) for rounded `ε`-optimal unregularised optimal transport.
 
 ## Main declarations
 
@@ -39,39 +40,46 @@ rounded `ε`-optimal unregularised optimal transport.
   master primal-dual Lyapunov invariant and quadratic weight growth `β_k ≥ γ k^2 / (16 (n + m))`.
 * `Papers.arxiv_2307_00321.aam_convergence`,
   `Papers.arxiv_2307_00321.aam_convergence_bounded`:
-  direct proof of Theorem 5 (`\label{thm:am}`, Guminov et al. 2021 Theorem 3 for `b = 2`) giving
-  `O(1/k^2)` primal-dual gap, `O(1/k^2)` marginal violation, and `O(1/k)` primal distance bounds.
-* `Papers.arxiv_2307_00321.approxOT_aam`,
+  direct proof of Theorem 3.5 (`main.tex:429-434`, Guminov et al. 2021 Theorem 3 for `b = 2`)
+  giving `O(1/k^2)` primal-dual gap, `O(1/k^2)` marginal violation, and `O(1/k)` primal
+  distance bounds.
+* `Papers.arxiv_2307_00321.approxOTAam`,
   `Papers.arxiv_2307_00321.approxOT_aam_mem_transportPolytope`,
-  `Papers.arxiv_2307_00321.isEpsOTOptimal_approxOT_aam`:
-  Algorithm 4 instantiated with Algorithm 5 and Theorem 6 yielding an
-  `eps`-optimal feasible transport plan in `O((n + m) (‖C‖_∞ + eps) / eps)` iterations.
+  `Papers.arxiv_2307_00321.isEpsOTOptimal_approxOT_aam`,
+  `Papers.arxiv_2307_00321.isEpsOTOptimal_approxOT_aam_min`:
+  Algorithm 4 instantiated with Algorithm 5 and Theorem 3.6 (`main.tex:471-476`) yielding an
+  `eps`-optimal feasible transport plan in `O((n + m) (‖C‖_∞ + eps) / eps)` and
+  `O(min((n + m)^(3/2) ‖C‖_∞^2 / eps^2, (n + m) ‖C‖_∞ / eps))` iterations.
 
 ## Source correspondence
 
-* Section 3.4: `AamState`, `aamStep`, `aamIter`, `aamPlan`,
+* Section 3.4 (`main.tex:436-467`): `AamState`, `aamStep`, `aamIter`, `aamPlan`,
   `exists_aamTrial_descent`, `aamIter_L_le`, `aamIter_X_nonneg`.
-* Section 3.4: `aam_lyapunov_invariant`, `aam_beta_ge`,
+* Section 3.4 (`main.tex:429-434`): `aam_lyapunov_invariant`, `aam_beta_ge`,
   `aam_convergence`, `aam_convergence_bounded`.
-* Section 3.4:
-  `approxOT_aam`, `approxOT_aam_mem_transportPolytope`, `isEpsOTOptimal_approxOT_aam`.
+* Section 3.4 (`main.tex:471-476`):
+  `approxOTAam`, `approxOT_aam_mem_transportPolytope`,
+  `isEpsOTOptimal_approxOT_aam`, `isEpsOTOptimal_approxOT_aam_min`.
 
 ## Formalization Notes
 
-Algorithm 5 in `main.tex` contains four
+Algorithm 5 in `main.tex` contains five
 typographical discrepancies relative to Guminov–Dvurechensky–Tupitsa–Gasnikov (2021, Algorithm 2)
 that are repaired here:
-1. Step-size equation (line 449): `α_{k+1} = (1 + √(1 + 4 L_{k+1} β_k)) / (2 L_{k+1}) =`
+1. Step-size equation (`main.tex:449`): `α_{k+1} = (1 + √(1 + 4 L_{k+1} β_k)) / (2 L_{k+1}) =`
    `1 / (2 L_{k+1}) + √(1 / (4 L_{k+1}^2) + β_k / L_{k+1})` solving `L_{k+1} α_{k+1}^2 - α_{k+1} -`
    `β_k = 0` with `β_k = α_k^2 L_k`, repairing `1 / L_{k+1} + √(1 / (4 L_{k+1}^2) + α_k L_k /`
    `L_{k+1})`.
-2. Extrapolated query indices (lines 451 and 459): evaluates `∇φ(\tilde λ_k, \tilde μ_k)` and
+2. Extrapolated query indices (`main.tex:451,459`): evaluates `∇φ(\tilde λ_k, \tilde μ_k)` and
    `φ(\tilde λ_k, \tilde μ_k)` at the current extrapolated point `(\tilde λ_k, \tilde μ_k)` rather
    than `(\tilde λ_{k+1}, \tilde μ_{k+1})`.
-3. Block coordinate anchor (lines 452 and 454): sets the complementary block to the extrapolated
+3. Block coordinate anchor (`main.tex:452,454`): sets the complementary block to the extrapolated
    coordinate (`μ_{k+1} = \tilde μ_k` when updating `λ`, and `λ_{k+1} = \tilde λ_k` when updating
    `μ`) rather than the stale iterate `μ_k` or `λ_k`.
-4. Primal iterate update (line 461): uses `X_{k+1} = X_k + (α_{k+1} / β_{k+1})`
+4. Mirror/gradient accumulator (`main.tex:460`): updates `λ'_{k+1} = λ'_k + α_{k+1} ∇_λ`
+   `φ(\tilde λ_k, \tilde μ_k)` and `μ'_{k+1} = μ'_k + α_{k+1} ∇_μ φ(\tilde λ_k, \tilde μ_k)` from
+   `(λ'_k, μ'_k)` rather than `(λ_k, μ_k)`.
+5. Primal iterate update (`main.tex:461`): uses `X_{k+1} = X_k + (α_{k+1} / β_{k+1})`
    `(X(\tilde λ_k, \tilde μ_k) - X_k)` with `β_{k+1} = β_k + α_{k+1} = α_{k+1}^2 L_{k+1}`.
 -/
 
@@ -147,8 +155,7 @@ theorem aamTrialStep_def (C : Matrix ι κ ℝ) (γ : ℝ) (a : ι → ℝ) (b :
           negDualGrad C γ a b (apdagdTrialX s.beta s.v s.z L),
         s.X + (apdagdAlpha L s.beta / apdagdBetaNext L s.beta) •
           (primalFromDual C γ (vecLam (apdagdTrialX s.beta s.v s.z L))
-            (vecMu (apdagdTrialX s.beta s.v s.z L)) - s.X)⟩ := by
-  unfold aamTrialStep; rfl
+            (vecMu (apdagdTrialX s.beta s.v s.z L)) - s.X)⟩ := by rfl
 
 /-- Line-search acceptance condition `\varphi(v_{k+1}) \geq \varphi(x_{k+1}) +`
 `\|\nabla \varphi(x_{k+1})\|_2^2 / (2 L_{k+1})` written in terms of `ψ = negDualFun C γ a b`. -/
@@ -164,8 +171,7 @@ theorem aamDescentCond_def (C : Matrix ι κ ℝ) (γ : ℝ) (a : ι → ℝ) (b
     aamDescentCond C γ a b s L =
       (negDualFun C γ a b (aamTrialStep C γ a b s L).v ≤
         negDualFun C γ a b (apdagdTrialX s.beta s.v s.z L) -
-          (1 / (2 * L)) * ‖negDualGrad C γ a b (apdagdTrialX s.beta s.v s.z L)‖ ^ 2) := by
-  unfold aamDescentCond; rfl
+          (1 / (2 * L)) * ‖negDualGrad C γ a b (apdagdTrialX s.beta s.v s.z L)‖ ^ 2) := by rfl
 
 /-- Any `L ≥ 2 * ((card ι + card κ) / γ)` satisfies the two-block descent test `aamDescentCond`
 when `ι` and `κ` are nonempty and `a, b` are entrywise nonnegative. -/
@@ -355,8 +361,7 @@ def aamStep (C : Matrix ι κ ℝ) (γ : ℝ) (a : ι → ℝ) (b : κ → ℝ)
 theorem aamStep_def (C : Matrix ι κ ℝ) (γ : ℝ) (a : ι → ℝ) (b : κ → ℝ)
     (s : AamState ι κ) :
     aamStep C γ a b s =
-      aamTrialStep C γ a b s (apdagdTrialL s.L (aamBacktrackIdx C γ a b s)) := by
-  unfold aamStep; rfl
+      aamTrialStep C γ a b s (apdagdTrialL s.L (aamBacktrackIdx C γ a b s)) := by rfl
 
 /-- Iterate sequence `k ↦ (L_k, β_k, v_k, z_k, X_k)` of repaired Algorithm 5 starting from
 `L_0` and `(β_0, v_0, z_0, X_0) = (0, 0, 0, 0)`. -/
@@ -578,7 +583,7 @@ theorem aamPlan_nonneg (C : Matrix ι κ ℝ) {γ : ℝ} (hγ : 0 < γ)
 
 end StepProperties
 
-/-! ### Master Lyapunov invariant, weight growth, and direct proof of Theorem 5 -/
+/-! ### Master Lyapunov invariant, weight growth, and direct proof of Theorem 3.5 -/
 
 section LyapunovAndTheorem5
 
@@ -878,7 +883,7 @@ theorem aam_beta_ge (C : Matrix ι κ ℝ) {γ : ℝ} (hγ : 0 < γ)
     dsimp [M]; field_simp [hγ.ne', hN.ne']; ring
   rwa [heq] at hge
 
-/-- **Theorem 5 (`\label{thm:am}`, Theorem 3 of Guminov et al. 2021 for `b = 2`)**: under
+/-- **Theorem 3.5 (`main.tex:429-434`, Theorem 3 of Guminov et al. 2021 for `b = 2`)**: under
 `0 < L₀ ≤ 4 * (n + m) / γ` and an optimal dual pair `(lamStar, muStar)` with
 `‖pairToVec lamStar muStar‖ ≤ R_2`, repaired Algorithm 5 satisfies all three `O(1/k^2)` /
 `O(1/k)` primal-dual convergence bounds for `k ≥ 1`. -/
@@ -1080,7 +1085,7 @@ theorem aam_convergence (C : Matrix ι κ ℝ) {γ : ℝ} (hγ : 0 < γ)
     exact le_of_sq_le_sq hsq_bd (by positivity)
   exact ⟨h1, h2, h3, h4, hmarg_norm, h6⟩
 
-/-- Specialization of Theorem 5 (`aam_convergence`) using `exists_optimal_dual_bounded`,
+/-- Specialization of Theorem 3.5 (`aam_convergence`) using `exists_optimal_dual_bounded`,
 taking `R_2 = √(card ι + card κ) * (infNorm C + γ)` explicitly from `0 ≤ C` and `0 < γ`. -/
 theorem aam_convergence_bounded {C : Matrix ι κ ℝ} (hC : ∀ i j, 0 ≤ C i j)
     {γ : ℝ} (hγ : 0 < γ) {a : ι → ℝ} {b : κ → ℝ} (ha : isSimplexVec a) (hb : isSimplexVec b)
@@ -1109,7 +1114,7 @@ theorem aam_convergence_bounded {C : Matrix ι κ ℝ} (hC : ∀ i j, 0 ≤ C i 
 
 end LyapunovAndTheorem5
 
-/-! ### Algorithm 4 + Algorithm 5 and Theorem 6: `ε`-optimal feasible transport via PDAAM -/
+/-! ### Algorithm 4 + Algorithm 5 and Theorem 3.6: `ε`-optimal feasible transport via PDAAM -/
 
 section Algorithm4AndTheorem6
 
@@ -1118,35 +1123,35 @@ variable {ι κ : Type*} [Fintype ι] [Fintype κ]
 /-- **Algorithm 4 with Algorithm 5**:
 runs repaired Algorithm 5 with regularisation parameter `γ = eps / 3` for `K` iterations and
 rounds the resulting primal matrix onto `Matrix.transportPolytope a b` via `roundPlan`. -/
-def approxOT_aam (C : Matrix ι κ ℝ) (a : ι → ℝ) (b : κ → ℝ)
+def approxOTAam (C : Matrix ι κ ℝ) (a : ι → ℝ) (b : κ → ℝ)
     (L₀ eps : ℝ) (K : ℕ) : Matrix ι κ ℝ :=
   roundPlan (aamPlan C (eps / 3) a b L₀ K) a b
 
 theorem approxOT_aam_def (C : Matrix ι κ ℝ) (a : ι → ℝ) (b : κ → ℝ)
     (L₀ eps : ℝ) (K : ℕ) :
-    approxOT_aam C a b L₀ eps K = roundPlan (aamPlan C (eps / 3) a b L₀ K) a b := by
-  unfold approxOT_aam; rfl
+    approxOTAam C a b L₀ eps K = roundPlan (aamPlan C (eps / 3) a b L₀ K) a b := by
+  unfold approxOTAam; rfl
 
-/-- Feasibility of Algorithm 4 (`approxOT_aam C a b L₀ eps K ∈ Matrix.transportPolytope a b`)
+/-- Feasibility of Algorithm 4 (`approxOTAam C a b L₀ eps K ∈ Matrix.transportPolytope a b`)
 whenever `0 < eps`, `0 < L₀`, and `(a, b)` are probability simplex vectors. -/
 theorem approxOT_aam_mem_transportPolytope (C : Matrix ι κ ℝ) (L₀ : ℝ) {eps : ℝ}
     (heps : 0 < eps) (hL₀ : 0 < L₀) {a : ι → ℝ} {b : κ → ℝ}
     (ha : isSimplexVec a) (hb : isSimplexVec b) (K : ℕ) :
-    approxOT_aam C a b L₀ eps K ∈ Matrix.transportPolytope a b := by
+    approxOTAam C a b L₀ eps K ∈ Matrix.transportPolytope a b := by
   rw [approxOT_aam_def]
   exact roundPlan_mem_transportPolytope (aamPlan_nonneg C (by linarith) a b hL₀ K) ha hb
 
-/-- **Theorem 6**: for `0 ≤ C`, `0 < eps`, simplex marginals `(a, b)`,
+/-- **Theorem 3.6 (`main.tex:471-476`)**: for `0 ≤ C`, `0 < eps`, simplex marginals `(a, b)`,
 initial smoothness `0 < L₀ ≤ 4 * (card ι + card κ) / (eps / 3)`, and
 `24 * (card ι + card κ) * (infNorm C + eps) / eps ≤ K`, Algorithm 4 with Algorithm 5 returns an
-`eps`-optimal feasible transport plan `IsEpsOTOptimal C a b eps (approxOT_aam C a b L₀ eps K)`. -/
+`eps`-optimal feasible transport plan `IsEpsOTOptimal C a b eps (approxOTAam C a b L₀ eps K)`. -/
 theorem isEpsOTOptimal_approxOT_aam {C : Matrix ι κ ℝ} (hC : ∀ i j, 0 ≤ C i j)
     {a : ι → ℝ} {b : κ → ℝ} (ha : isSimplexVec a) (hb : isSimplexVec b)
     {L₀ eps : ℝ} (heps : 0 < eps) (hL₀ : 0 < L₀)
     (hL₀_le : L₀ ≤ 4 * (((Fintype.card ι + Fintype.card κ : ℕ) : ℝ) / (eps / 3)))
     {K : ℕ}
     (hK : 24 * ((Fintype.card ι + Fintype.card κ : ℕ) : ℝ) * (infNorm C + eps) / eps ≤ (K : ℝ)) :
-    IsEpsOTOptimal C a b eps (approxOT_aam C a b L₀ eps K) := by
+    IsEpsOTOptimal C a b eps (approxOTAam C a b L₀ eps K) := by
   have : Nonempty ι := ha.nonempty
   have : Nonempty κ := hb.nonempty
   have hγ : 0 < eps / 3 := by linarith
@@ -1206,7 +1211,7 @@ theorem isEpsOTOptimal_approxOT_aam {C : Matrix ι κ ℝ} (hC : ∀ i j, 0 ≤ 
         (eps / 3) / 2 :=
       mul_le_of_le_one_right (half_pos hγ).le hsq
     linarith
-  have hround_err : otCost C (approxOT_aam C a b L₀ eps K) - otCost C XK ≤ eps / 3 := by
+  have hround_err : otCost C (approxOTAam C a b L₀ eps K) - otCost C XK ≤ eps / 3 := by
     rw [approxOT_aam_def]
     have h1 := otCost_roundPlan_sub_le C hXK_nn ha hb
     have h2 := l1_marginal_err_le_sqrt_mul_norm XK a b
@@ -1260,6 +1265,58 @@ theorem isEpsOTOptimal_approxOT_aam {C : Matrix ι κ ℝ} (hC : ∀ i j, 0 ≤ 
       linarith
     exact hchain.trans (hsimp ▸ ((div_le_div_of_nonneg_right hnum_le hden_pos.le).trans hfinal))
   linarith
+
+/-- **Theorem 3.6 (min-complexity form matching `main.tex:471-476`)**: for `0 ≤ C`, `0 < eps`,
+simplex marginals `(a, b)`, initial smoothness `0 < L₀ ≤ 4 * (card ι + card κ) / (eps / 3)`, and
+`K ≥ min (48 (n + m)^{3/2} ‖C‖_∞^2 / ε^2, 48 (n + m) ‖C‖_∞ / ε)`, Algorithm 4 with Algorithm 5
+returns an `eps`-optimal feasible transport plan
+`IsEpsOTOptimal C a b eps (approxOTAam C a b L₀ eps K)`. -/
+theorem isEpsOTOptimal_approxOT_aam_min {C : Matrix ι κ ℝ} (hC : ∀ i j, 0 ≤ C i j)
+    {a : ι → ℝ} {b : κ → ℝ} (ha : isSimplexVec a) (hb : isSimplexVec b)
+    {L₀ eps : ℝ} (heps : 0 < eps) (hL₀ : 0 < L₀)
+    (hL₀_le : L₀ ≤ 4 * (((Fintype.card ι + Fintype.card κ : ℕ) : ℝ) / (eps / 3)))
+    {K : ℕ}
+    (hK : min
+      (48 * ((Fintype.card ι + Fintype.card κ : ℕ) : ℝ) ^ (3 / 2 : ℝ) *
+        (infNorm C) ^ 2 / eps ^ 2)
+      (48 * ((Fintype.card ι + Fintype.card κ : ℕ) : ℝ) * infNorm C / eps) ≤ (K : ℝ)) :
+    IsEpsOTOptimal C a b eps (approxOTAam C a b L₀ eps K) := by
+  by_cases hC_le : infNorm C ≤ eps
+  · refine isEpsOTOptimal_iff.2 ⟨approxOT_aam_mem_transportPolytope C L₀ heps hL₀ ha hb K, ?_⟩
+    intro XStar hXStar
+    have hcost := otCost_sub_le_infNorm hC ha
+      (approxOT_aam_mem_transportPolytope C L₀ heps hL₀ ha hb K) hXStar
+    linarith
+  · push Not at hC_le
+    have : Nonempty ι := ha.nonempty
+    have : Nonempty κ := hb.nonempty
+    set N : ℝ := ((Fintype.card ι + Fintype.card κ : ℕ) : ℝ)
+    have hNge2 : 2 ≤ N := by
+      simpa [N] using (Nat.cast_le (α := ℝ)).2 (Nat.add_le_add Fintype.card_pos Fintype.card_pos)
+    have hNpos : 0 < N := by linarith
+    have hN_rpow : N ^ (3 / 2 : ℝ) = N * Real.sqrt N := by
+      rw [show (3 / 2 : ℝ) = 1 + 1 / 2 by norm_num, Real.rpow_add hNpos, Real.rpow_one,
+        Real.sqrt_eq_rpow]
+    have hsqrt_gt1 : 1 < Real.sqrt N := by rw [Real.lt_sqrt zero_le_one]; linarith
+    have hmin_eq : min (48 * N ^ (3 / 2 : ℝ) * (infNorm C) ^ 2 / eps ^ 2)
+        (48 * N * infNorm C / eps) = 48 * N * infNorm C / eps := by
+      rw [hN_rpow]
+      refine min_eq_right ?_
+      rw [div_le_div_iff₀ (by positivity) (by positivity)]
+      have hmul : eps < Real.sqrt N * infNorm C := by nlinarith
+      have hpos1 : 0 ≤ 48 * N * infNorm C * eps :=
+        mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) hNpos.le) (infNorm_nonneg C)) heps.le
+      calc 48 * N * infNorm C * eps ^ 2 = (48 * N * infNorm C * eps) * eps := by ring
+        _ ≤ (48 * N * infNorm C * eps) * (Real.sqrt N * infNorm C) :=
+            mul_le_mul_of_nonneg_left hmul.le hpos1
+        _ = 48 * (N * Real.sqrt N) * (infNorm C) ^ 2 * eps := by ring
+    rw [hmin_eq] at hK
+    have hK' : 24 * N * (infNorm C + eps) / eps ≤ (K : ℝ) := by
+      have hle : 24 * N * (infNorm C + eps) / eps ≤ 48 * N * infNorm C / eps := by
+        refine div_le_div_of_nonneg_right ?_ heps.le
+        nlinarith [hNpos]
+      exact hle.trans hK
+    exact isEpsOTOptimal_approxOT_aam hC ha hb heps hL₀ hL₀_le hK'
 
 end Algorithm4AndTheorem6
 

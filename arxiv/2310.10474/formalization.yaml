@@ -4,7 +4,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2310.10474"
-  description: "Lean 4 formalization of \"Optimal transport for some symmetric, multidimensional integer partitions\" (arXiv:2310.10474)."
+  description: "Lean 4 formalization of \"Optimal transport for some symmetric, multidimensional integer partitions\" (arXiv:2310.10474v1)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -49,9 +49,9 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

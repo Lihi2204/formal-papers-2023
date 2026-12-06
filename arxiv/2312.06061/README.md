@@ -50,9 +50,10 @@ together with Lean 4 counterexamples and amended formulations.
   \[
     (x, \omega) \cdot (y, \eta):= (x + y,\ \omega + \phi_{-x}(\eta) + \phi_{-2x}(x \wedge y))
   \]
-  and states that $(W, \cdot)$ is a universally flexible loop. With the factor $\phi_{-2x}(x \wedge y)$,
-  comparing $((x, 0) \cdot (y, 0)) \cdot (x, 0)$ with $(x, 0) \cdot ((y, 0) \cdot (x, 0))$ gives
-  second coordinates $\phi_{-2x}(x \wedge y) - \phi_{-2x - 2y}(x \wedge y)$ and
+  and states both that $(W, \cdot)$ is a universally flexible loop and that $(W, \cdot)$ does not,
+  in general, have the AAIP. With the factor $\phi_{-2x}(x \wedge y)$, comparing
+  $((x, 0) \cdot (y, 0)) \cdot (x, 0)$ with $(x, 0) \cdot ((y, 0) \cdot (x, 0))$ gives second
+  coordinates $\phi_{-2x}(x \wedge y) - \phi_{-2x - 2y}(x \wedge y)$ and
   $\phi_{-2x}(x \wedge y) - \phi_{-x - 2y}(x \wedge y)$, respectively. Whenever $V$ contains
   vectors $x, y$ with $x \wedge y \neq 0$ and $\phi_{-2x - 2y}(x \wedge y) \neq \phi_{-x - 2y}(x \wedge y)$,
   the loop $(W, \cdot)$ fails flexibility and therefore is not universally flexible.
@@ -62,11 +63,18 @@ together with Lean 4 counterexamples and amended formulations.
     $V = \mathbb{R} \times \mathbb{R}$ over $\mathbb{R}$ with $\phi_x = e^{x_1} \mathrm{id}$
     and prove that `WedgeExtLoopRaw` (using $\phi_{-2x}(x \wedge y)$) is a valid loop that fails
     flexibility and universal flexibility.
-- **Amended statement (`Papers/arxiv_2312_06061/MiddleBolExamples.lean`)**:
+- **Exponent-adjusted construction (`Papers/arxiv_2312_06061/MiddleBolExamples.lean`)**:
   - Replacing $\phi_{-2x}(x \wedge y)$ by $\phi_{-x}(x \wedge y)$ yields the loop
     `WedgeExtLoop K V φ`, which `Papers.arxiv_2312_06061.WedgeExtLoop.isUniversallyFlexible`
     proves is universally flexible for every module $V$ over a commutative ring $K$ and every
-    homomorphism $\phi : (V, +) \to \mathrm{Aut}(V \wedge V)$.
+    homomorphism $\phi : (V, +) \to \mathrm{Aut}(V \wedge V)$. However,
+    `Papers.arxiv_2312_06061.WedgeExtLoop.hasAAIP` and
+    `Papers.arxiv_2312_06061.WedgeExtLoop.isMiddleBol` prove that `WedgeExtLoop K V φ`
+    always satisfies the AAIP and the middle Bol identity (since $(-y) \wedge (-x) = -(x \wedge y)$
+    matches the $\phi$-twists on both sides), so this `-x` adjustment does not realize Example 5.2's
+    non-AAIP claim. The separation between universally flexible loops and AAIP / middle Bol loops
+    is instead established unconditionally by Example 5.3 (`UFLoop32.isUniversallyFlexible` and
+    `UFLoop32.not_hasAAIP`).
 
 ## Source & Attribution
 
@@ -84,7 +92,7 @@ All formalizable definitions, lemmas, theorems, corollaries, finite separating l
 constructions, and problem implications in Sections 2--7 of `arXiv:2312.06061v1` are formalized
 and verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
-- **Universally flexible IP loops are Moufang (`Theorem 2.2` / `Theorem 4.4`)**: proved via the
+- **Universally flexible IP loops are Moufang (`Theorem 2.2`, Section 4)**: proved via the
   inverse-property universal flexibility equations and permutation-commutator identities.
 - **Semi-universally flexible IP loops are diassociative (`Theorem 2.3` / `Corollary 6.8`)**:
   proved by establishing that every SUF IP loop satisfies the stepping-up property (`Lemma 6.7`)
@@ -93,8 +101,10 @@ and verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.so
 - **Separating examples and source discrepancies**: all finite Cayley-table loops (`Table 1`,
   `Table 2`, `Table 3`) and the exterior-power loop construction (`Example 5.2`) are formally
   verified. Two statement/formula discrepancies in `arXiv:2312.06061v1` (`Lemma 4.1` left/right
-  swap and the `-2x` exponent in `Example 5.2`) are documented with compiling Lean counterexamples
-  and amended theorems in [Formalization Notes](#formalization-notes).
+  swap and the `-2x` exponent / non-AAIP claim in `Example 5.2`) are documented with compiling
+  Lean counterexamples and verified properties in [Formalization Notes](#formalization-notes), while
+  `Example 5.3` (`UFLoop32`) unconditionally separates universal flexibility from AAIP and middle
+  Bol.
 
 ## Section-to-Module Map
 
@@ -102,7 +112,6 @@ and verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.so
 |:--- |:--- |:--- |
 | Section 2, Section 3 | [`LeftSUF.lean`](Papers/arxiv_2312_06061/LeftSUF.lean) | Left-SUF identity `(8)`, `Lemma 3.1`, `Lemma 3.2`, `Theorem 3.3` (power-associativity of left SUF loops), fivefold equivalence `(10)`, `Theorem 3.4` (`x^m y · x^n = x^m · y x^n`), `Table 1` (`LeftSUFLoop6` simplicity, trivial nuclei, 2-element subloops, LIP, LALT, automorphisms `R(x)L(x)⁻¹`). |
 | Section 2 (`Theorem 2.2`), Section 4 | [`UFIPMoufang.lean`](Papers/arxiv_2312_06061/UFIPMoufang.lean) | Repaired `Lemma 4.1` (`ipHFlex1_iff_isRightSUF_and_lip`, `ipHFlex2_iff_isLeftSUF_and_rip`) with counterexamples on `LeftSUFLoop6` and `MulOpposite LeftSUFLoop6`, `Lemma 4.2` (`suf_ip_isAlternative`), `Lemma 4.3` (`ipUFlex_iff_isUniversallyFlexible_and_ip`, `ipUFlex2_iff_isUniversallyFlexible_and_ip`), `Theorem 2.2` (`universallyFlexible_ip_isMoufang`). |
-| Section 5, Section 7 | [`MiddleBolExamples.lean`](Papers/arxiv_2312_06061/MiddleBolExamples.lean) | `Example 5.1` / `Table 2` (`MiddleBolLoop16` flexible middle Bol loop with non-flexible middle Bol right isotope), `Example 5.2` (`WedgeExtLoop` universal flexibility with repaired `-x` exponent and `WedgeExtLoopRaw` counterexample for `-2x`), `Example 5.3` / `Table 3` (`UFLoop32` commutative UF non-AAIP loop, two principal isotope classes, minimal non-middle-Bol subloops/quotients, universal SAIP), `Section 7` (`problem1_implies_problem2`). |
+| Section 5, Section 7 | [`MiddleBolExamples.lean`](Papers/arxiv_2312_06061/MiddleBolExamples.lean) | `Example 5.1` / `Table 2` (`MiddleBolLoop16` flexible middle Bol loop with non-flexible middle Bol right isotope), `Example 5.2` (`WedgeExtLoopRaw` counterexample for `-2x`; `WedgeExtLoop` UF, AAIP, and middle Bol for `-x`), `Example 5.3` / `Table 3` (`UFLoop32` commutative UF non-AAIP loop, two principal isotope classes, minimal non-middle-Bol subloops/quotients, universal SAIP), `Section 7` (`problem1_implies_problem2`). |
 | Section 6 (lines 603--743) | [`SteppingUp.lean`](Papers/arxiv_2312_06061/SteppingUp.lean) | Associating products `A(x_1, ..., x_n)` (`Definition 6.1`), bounded diassociativity `H(n)` (`Definition 6.2`, `Lemma 6.3`), strongly associating triples `SA(x, y, z)` (`Definition 6.4`), stepping-up loops (`Definition 6.5`, `IsMoufang.isSteppingUp`), and `Lemma 6.6` (`IsSteppingUp.isDiassociative`). |
 | Section 2 (`Theorem 2.3`), Section 6 (lines 745--982) | [`SUFIPDiassoc.lean`](Papers/arxiv_2312_06061/SUFIPDiassoc.lean) | `Lemma 6.7` (`suf_ip_isSteppingUp` via the 12-equation reduction `(sa:1)`--`(sa:12)`) and `Theorem 2.3` / `Corollary 6.8` (`suf_ip_isDiassociative`). |
-| Umbrella export | [`../arxiv_2312_06061.lean`](Papers/arxiv_2312_06061/) | Public re-export of all modules in `Papers.arxiv_2312_06061`. |

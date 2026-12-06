@@ -21,17 +21,17 @@ import Mathlib.Tactic.Ring
 Symmetric-group character convolution identity,
 $\mathfrak{S}_k$-freeness of character-weighted linear combinations, and the
 standard-Lean-axioms erratum refutation plus sharp
-repairs for the scalar-circularity claim in `\label{Cor:FreeLinearCombi1}`.
+repairs for the scalar-circularity claim in Corollary 2.19.
 
 ## Main declarations
 
 - `sum_irreducibleCharacter_mul_star_eq_zero`, `sum_spechtChar_mul_eq_zero`:
-  `\label{prop:vanishing-convol-S_k}`.
+  Proposition 2.22.
 - `isSkFree_linearCombi_irrep`, `isSkFree_linearCombi_specht`,
-  `isSkFree_linearCombi_irrep_pair`: `\label{Cor:FreeLinearCombi1}` ($\mathfrak{S}_k$-freeness and
+  `isSkFree_linearCombi_irrep_pair`: Corollary 2.19 ($\mathfrak{S}_k$-freeness and
   $\mathfrak{S}_k$-circularity).
 - `not_cor_freeLinearCombi1_circular_without_right_shift`: standard-Lean-axioms disproof of
-  scalar circularity in `\label{Cor:FreeLinearCombi1}` for $k \ge 2$.
+  scalar circularity in Corollary 2.19 for $k \ge 2$.
 - `isStarFreelyIndependent_linearCombi_irrep_of_k_eq_one`,
   `isStarFreelyIndependent_linearCombi_diagonal`, `isStarFreelyIndependent_linearCombi_diag_irrep`,
   `nonvacuity_linearCombi_diag_irrep`: sharp repairs at $k = 1$ and via diagonal
@@ -39,12 +39,12 @@ repairs for the scalar-circularity claim in `\label{Cor:FreeLinearCombi1}`.
 
 ## Source correspondence
 
-Formalizes Proposition `\label{prop:vanishing-convol-S_k}` and Corollary
-`\label{Cor:FreeLinearCombi1}` of `arXiv:2307.11439v1`.
+Formalizes Proposition 2.22 and
+Corollary 2.19 of `arXiv:2307.11439v1`.
 
 ## Formalization Notes
 
-In `arXiv:2307.11439v1` (`tensor-hyper.tex:513-542`), Corollary `\label{Cor:FreeLinearCombi1}`
+In `arXiv:2307.11439v1` (`tensor-hyper.tex:513-542`), Corollary 2.19
 claims that left-shift vanishing $b_\rho(\eta) = 0$ ($\eta \ne 1$) makes $\{S_{N,\rho}\}$ converge
 to an ordinary scalar circular system. For every $k \ge 2$ and trivial character $\rho_0$ with
 $b_{\rho_0} = \delta_{\cdot, 1}$, $\mathcal{E}(s_{\rho_0}^* s_{\rho_0})$ is non-scalar and
@@ -62,7 +62,7 @@ local notation3 "SkAlg " k:arg => MonoidAlgebra ℂ (Equiv.Perm (Fin k))
 
 section CharacterConvolutionAndIrrepLinearComb
 
-/-- Proposition `\label{prop:vanishing-convol-S_k}` (character-table form): for distinct
+/-- Proposition 2.22 (character-table form): for distinct
 irreducible complex characters $\chi_i \ne \chi_j$ of a finite group $G$ and every $\eta \in G$,
 $\sum_{\mu \in G} \chi_i(\eta \mu)\, \overline{\chi_j(\mu)} = 0$. -/
 theorem sum_irreducibleCharacter_mul_star_eq_zero {G : Type*} [Group G] [Fintype G]
@@ -104,7 +104,7 @@ theorem sum_irreducibleCharacter_mul_star_eq_zero {G : Type*} [Group G] [Fintype
   exact (mul_eq_zero.1 hcoeff).resolve_left (mul_ne_zero (mul_ne_zero hcard0 hdj)
     (mul_ne_zero hcard0 hdi))
 
-/-- Proposition `\label{prop:vanishing-convol-S_k}` (Specht character form): for distinct
+/-- Proposition 2.22 (Specht character form): for distinct
 partitions $\mu \ne \nu \vdash k$ and every $\eta \in \mathfrak{S}_k$,
 $\sum_{\pi \in \mathfrak{S}_k} \chi^\mu(\eta \pi) \chi^\nu(\pi) = 0$. -/
 theorem sum_spechtChar_mul_eq_zero {k : ℕ} {μ ν : k.Partition} (hμν : μ ≠ ν)
@@ -114,7 +114,7 @@ theorem sum_spechtChar_mul_eq_zero {k : ℕ} {μ ν : k.Partition} (hμν : μ �
     ((partitionEquivIrreducibleIndex k).injective.ne hμν) η
   simpa only [irreducibleCharacter_partitionEquivIrreducibleIndex, star_intCast] using h
 
-/-- Corollary `\label{Cor:FreeLinearCombi1}` (part 1a, $c' = 0$): for arbitrary $b_i :
+/-- Corollary 2.19 (part 1a, $c' = 0$): for arbitrary $b_i :
 \mathfrak{S}_k \to \mathbb{C}$, the linear combinations $s_i = \sum_{\eta_1, \eta_2} b_i(\eta_1)
 \chi_i(\eta_2) m_{(\eta_1 \sqcup \eta_2)\sigma}$ are $\mathfrak{S}_k$-free and
 $\mathfrak{S}_k$-circular. -/
@@ -146,7 +146,7 @@ theorem isSkFree_linearCombi_irrep
         rw [star_mul']; ring
     _ = 0 := by rw [sum_irreducibleCharacter_mul_star_eq_zero hij η₂, mul_zero]
 
-/-- Corollary `\label{Cor:FreeLinearCombi1}` (part 1a, Specht partition indexing):
+/-- Corollary 2.19 (part 1a, Specht partition indexing):
 partition-indexed irrep linear combinations are $\mathfrak{S}_k$-free and
 $\mathfrak{S}_k$-circular. -/
 theorem isSkFree_linearCombi_specht
@@ -173,7 +173,7 @@ theorem isSkFree_linearCombi_specht
         rw [star_mul', star_intCast]; ring
     _ = 0 := by rw [sum_spechtChar_mul_eq_zero hν η₂, mul_zero]
 
-/-- Corollary `\label{Cor:FreeLinearCombi1}` (part 1b, $c' = 0$): the character-product linear
+/-- Corollary 2.19 (part 1b, $c' = 0$): the character-product linear
 combinations $s_{i,j} = \sum_{\eta_1, \eta_2} \chi_i(\eta_1) \chi_j(\eta_2)
 m_{(\eta_1 \sqcup \eta_2)\sigma}$ are $\mathfrak{S}_k$-free and $\mathfrak{S}_k$-circular. -/
 theorem isSkFree_linearCombi_irrep_pair
@@ -203,7 +203,7 @@ theorem isSkFree_linearCombi_irrep_pair
     rw [sum_irreducibleCharacter_mul_star_eq_zero h2 η₂, mul_zero]
   · rw [sum_irreducibleCharacter_mul_star_eq_zero h1 η₁, zero_mul]
 
-/-- Source erratum disproof for `\label{Cor:FreeLinearCombi1}` (standard Lean axioms only): at
+/-- Source erratum disproof for Corollary 2.19 (standard Lean axioms only): at
 $k = 2$, $(c, c') = (1, 0)$, $\sigma = 1$, and $b_i(\eta) = \delta_{\eta, 1}$, the trivial character
 $i_0$ gives a non-scalar covariance $\mathcal{E}(s_{i_0}^* s_{i_0})$, fourth moment
 $\phi((s_{i_0}^* s_{i_0})^2) = 12 \ne 8 = 2\phi(s_{i_0}^* s_{i_0})^2$, and neither $\{s_i\}$ nor any
@@ -249,7 +249,7 @@ theorem not_cor_freeLinearCombi1_circular_without_right_shift :
       (by simpa only [hs0] using hφ4)
     exact hm
 
-/-- Repair 1 for `\label{Cor:FreeLinearCombi1}` ($k = 1$): when $k = 1$, $\mathfrak{S}_1$ is
+/-- Repair 1 for Corollary 2.19 ($k = 1$): when $k = 1$, $\mathfrak{S}_1$ is
 trivial, so the irrep linear combinations always form a scalar semicircular and $*$-free family. -/
 theorem isStarFreelyIndependent_linearCombi_irrep_of_k_eq_one
     {Ω : ℕ → Type*} [∀ N, MeasurableSpace (Ω N)] {μ : ∀ N, Measure (Ω N)}
@@ -282,7 +282,7 @@ theorem isStarFreelyIndependent_linearCombi_irrep_of_k_eq_one
     (fun i j hij _ _ ↦ absurd (hsub i j) hij)
   exact ⟨h.1, h.2.1⟩
 
-/-- Repair 2 for `\label{Cor:FreeLinearCombi1}` (general $k \ge 1$, diagonal weights):
+/-- Repair 2 for Corollary 2.19 (general $k \ge 1$, diagonal weights):
 concentrating weights along the diagonal $(\mu, \mu) \in \mathfrak{S}_k \times \mathfrak{S}_k$,
 $a_i(\mu_1, \mu_2) = \delta_{\mu_1, \mu_2} b_i(\mu_1)$, satisfies both left- and right-shift
 diagonal vanishing automatically; together with shifted cross-orthogonality of $b$, this yields a
@@ -340,7 +340,7 @@ theorem isStarFreelyIndependent_linearCombi_diagonal
           simp [a, hne])
   simpa only [hvar] using hmain
 
-/-- Non-vacuous diagonal character repair of `\label{Cor:FreeLinearCombi1}` for all $k \ge 1$:
+/-- Non-vacuous diagonal character repair of Corollary 2.19 for all $k \ge 1$:
 for diagonal character weights $a_i(\mu_1, \mu_2) = \delta_{\mu_1, \mu_2} \chi_i(\mu_1)$, the
 irrep combinations $s_i$ form a scalar semicircular system of variance $c \cdot k!$, are $*$-freely
 independent, and converge in $*$-distribution for every $k \ge 1$. -/

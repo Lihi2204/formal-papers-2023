@@ -74,7 +74,7 @@ All theorems in this module hold under standard Lean axioms.
     `maximal_compressedVertex_iff`.
 -/
 
-@[expose] public section
+public section
 
 open Finset Relation
 
@@ -86,16 +86,17 @@ section BitSizeBounds
 
 /-- The binary bit-length of a multiset `S` of natural numbers, summing the number of base-2
 digits `(Nat.digits 2 x).length` over all entries of `S` counting multiplicities. -/
+@[nolint defsWithUnderscore]
 def multisetBitSize (S : Multiset ℕ) : ℕ :=
   (S.map fun x ↦ (Nat.digits 2 x).length).sum
 
 /-- Definitional unfolding of `multisetBitSize`. -/
 lemma multisetBitSize_def (S : Multiset ℕ) :
-    multisetBitSize S = (S.map fun x ↦ (Nat.digits 2 x).length).sum :=
+    multisetBitSize S = (S.map fun x ↦ (Nat.digits 2 x).length).sum := by
   rfl
 
 @[simp]
-theorem multisetBitSize_zero : multisetBitSize 0 = 0 :=
+theorem multisetBitSize_zero : multisetBitSize 0 = 0 := by
   rfl
 
 @[simp]
@@ -194,6 +195,7 @@ theorem eq_of_mem_chain_covBy_right {P : Type*} [PartialOrder P] {M : Set P}
 /-- The compressed spine `M'` of a chain `M : Finset P`, consisting of the least element of `M`,
 the greatest element of `M`, and all `y ∈ M` adjacent in the covering relation to at least one
 off-spine element `x ∈ Finset.univ \ M`. -/
+@[nolint defsWithUnderscore]
 noncomputable def compressedSpine {P : Type*} [PartialOrder P] [Fintype P] (M : Finset P) :
     Finset P :=
   let _ := Classical.decEq P
@@ -211,7 +213,7 @@ lemma compressedSpine_def {P : Type*} [PartialOrder P] [Fintype P] (M : Finset P
          (fun y ↦
            IsLeast (M : Set P) y ∨ IsGreatest (M : Set P) y ∨
              ∃ x ∈ Finset.univ \ M, x ⋖ y ∨ y ⋖ x)
-         (Classical.decPred _) M) :=
+         (Classical.decPred _) M) := by
   rfl
 
 /-- Membership characterization for `compressedSpine M`. -/
@@ -225,8 +227,8 @@ theorem mem_compressedSpine_iff {P : Type*} [PartialOrder P] [Fintype P] {M : Fi
 
 /-- `compressedSpine M` is a subset of `M`. -/
 theorem compressedSpine_subset {P : Type*} [PartialOrder P] [Fintype P] (M : Finset P) :
-    compressedSpine M ⊆ M :=
-  fun _ hy ↦ (mem_compressedSpine_iff.mp hy).1
+    compressedSpine M ⊆ M := by
+  exact fun _ hy ↦ (mem_compressedSpine_iff.mp hy).1
 
 /-- **Compressed spine cardinality bound**: when `maxChainCardMultiset P = S` with `S ≠ 0`,
 `Fintype.card P ≤ S.sup + S.card - 1`, and `M ∈ maximalChains P` attains `M.card = S.sup`, the
@@ -347,6 +349,7 @@ section CompressedDigraph
 /-- Edge weight `w(u, v)` of the compressed weighted DAG associated with a spine `M : Finset P`:
 `1` when `u ⋖ v`; `1 + #{z ∈ M | u < z ∧ z < v}` when `u, v ∈ compressedSpine M`, `u < v`, and
 `¬ u ⋖ v`; and `0` otherwise. -/
+@[nolint defsWithUnderscore]
 noncomputable def compressedEdgeWeight {P : Type*} [PartialOrder P] [Fintype P]
     (M : Finset P) (u v : P) : ℕ :=
   let _ := Classical.propDecidable
@@ -363,7 +366,7 @@ lemma compressedEdgeWeight_def {P : Type*} [PartialOrder P] [Fintype P]
        if u ⋖ v then 1
        else if u ∈ compressedSpine M ∧ v ∈ compressedSpine M ∧ u < v then
          1 + #(M.filter fun z ↦ u < z ∧ z < v)
-       else 0) :=
+       else 0) := by
   rfl
 
 /-- When `u ⋖ v`, `compressedEdgeWeight M u v = 1`. -/
@@ -389,6 +392,7 @@ theorem compressedEdgeWeight_of_not_covBy {P : Type*} [PartialOrder P] [Fintype 
 
 /-- The compressed weighted digraph on `P' = compressedSpine M ∪ (Finset.univ \ M)`, having a
 directed arc from `u` to `v` precisely when `0 < compressedEdgeWeight M u.1 v.1`. -/
+@[nolint defsWithUnderscore, expose]
 noncomputable def compressedDigraph {P : Type*} [PartialOrder P] [Fintype P] (M : Finset P) :
     Digraph {u : P // u ∈ (let _ := Classical.decEq P; compressedSpine M ∪ (Finset.univ \ M))}
     where
@@ -396,15 +400,15 @@ noncomputable def compressedDigraph {P : Type*} [PartialOrder P] [Fintype P] (M 
 
 /-- Definitional unfolding of `compressedDigraph`. -/
 lemma compressedDigraph_def {P : Type*} [PartialOrder P] [Fintype P] (M : Finset P) :
-    compressedDigraph M = ⟨fun u v ↦ 0 < compressedEdgeWeight M u.1 v.1⟩ :=
+    compressedDigraph M = ⟨fun u v ↦ 0 < compressedEdgeWeight M u.1 v.1⟩ := by
   rfl
 
 /-- Adjacency characterization for `compressedDigraph M`. -/
 @[simp, grind =]
 theorem compressedDigraph_adj {P : Type*} [PartialOrder P] [Fintype P] (M : Finset P)
     (u v : {u : P // u ∈ (let _ := Classical.decEq P; compressedSpine M ∪ (Finset.univ \ M))}) :
-    (compressedDigraph M).Adj u v ↔ 0 < compressedEdgeWeight M u.1 v.1 :=
-  .rfl
+    (compressedDigraph M).Adj u v ↔ 0 < compressedEdgeWeight M u.1 v.1 := by
+  rfl
 
 /-- Every directed arc of `compressedDigraph M` strictly increases the underlying element in
 `P`. -/

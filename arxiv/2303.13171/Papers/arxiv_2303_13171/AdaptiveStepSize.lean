@@ -15,13 +15,13 @@ public import Papers.arxiv_2303_13171.EquidistantEuler
 /-!
 # Adaptive Path-Independent Step-Size Control in $\chi_{noneq}^{\bar{M}}$ (Section 4.2)
 
-This module formalizes Section 4.2 (`\label{sec:step_size}`, Fact 1 `\label{fact:stepsize}`, and
-equations `(27)`–`(38)`) of Łukasz Stępień, *Adaptive step-size control for global approximation of
+This module formalizes Section 4.2 (Fact 1, and
+equations `(31)`–`(48)`) of Łukasz Stępień, *Adaptive step-size control for global approximation of
 SDEs driven by countably dimensional Wiener process* (`arXiv:2303.13171v1`, submitted 2023-03-23)
 under standard Lean axioms:
 
-1. **Step-size control sequence (`IsStepControlSeq`)**: formalizes condition `(27)`
-   (`\label{eq:varepsilon_prop}`: $\varepsilon_n > 0$ non-increasing with $\varepsilon_n \to 0$ and
+1. **Step-size control sequence (`IsStepControlSeq`)**: formalizes condition `(31)`
+   ($\varepsilon_n > 0$ non-increasing with $\varepsilon_n \to 0$ and
    $(n \varepsilon_n^2)^{-1} \to 0$) and proves concrete power-law instances
    `isStepControlSeq_rpow` and `isStepControlSeq_defaultStepControlSeq` ($\varepsilon_n =
    (n + 1)^{-1/4}$, matching Section 5.2).
@@ -31,7 +31,7 @@ under standard Lean axioms:
    `adaptivePartition` ($\Delta_n^*$), constructs `adaptiveEulerMethod`
    ($X_{M_n^*, k_n^*}^* \in \chi_{noneq}$), and proves Fact 1 (a), (b), and (c) (`fact_stepsize`).
 3. **Exact asymptotic error limit and optimality**: proves the
-   auxiliary sum bounds `(29)`–`(37)` for $\widetilde{S}_{M_n^*, n}^l$ and $\hat{S}_{M_n^*, n}^l$,
+   auxiliary sum bounds `(34)`–`(46)` for $\widetilde{S}_{M_n^*, n}^l$ and $\hat{S}_{M_n^*, n}^l$,
    establishes $\lim_{n \to \infty} (k_n^*)^{1/2} \|X - X_{M_n^*, k_n^*}^*\|_2 =
    \mathcal{C}_{noneq}$ (`step_cnoneq_limit_1`), and proves asymptotic optimality
    `adaptiveEulerMethod_asympEq` (`main.tex:682`) in $\chi_{noneq}^{\bar{M}}$.
@@ -57,13 +57,13 @@ under standard Lean axioms:
 ## Source correspondence
 
 * `main.tex` (`arXiv:2303.13171v1`, lines 539–685):
-  * `\label{eq:varepsilon_prop}`: `IsStepControlSeq`.
-  * `\label{eq:step_size}`, `\label{eq:stepsize_vs_conditional}`:
+  * Eq. `(31)`: `IsStepControlSeq`.
+  * Eqs. `(32)`–`(33)`:
     `adaptiveRawGrid`, `adaptiveSteps`, `adaptivePartition`, `adaptiveEulerMethod`.
   * Fact 1: `fact_stepsize`.
-  * `\label{eq:stepsize_s_star_def}`–`\label{eq:step_limit_square}`:
+  * Eqs. `(34)`–`(45)`:
     `adaptiveSumTilde`, `adaptiveSumHat`, `step_sum1_integral`, `step_limit_square`.
-  * `\label{eq:step_limit_change}`–`\label{eq:step_cnoneq_limit_1}`:
+  * Eqs. `(46)`–`(48)`:
     `step_limit_change`, `step_cnoneq_limit_1`, `adaptiveEulerMethod_asympEq`.
 
 ## Formalization Notes
@@ -82,14 +82,14 @@ namespace Papers.arxiv_2303_13171
 
 section StepControlSeq
 
-/-- Condition `(27)` (`\label{eq:varepsilon_prop}`, `main.tex:544-547`): a positive non-increasing
+/-- Condition `(31)` (`main.tex:544-547`): a positive non-increasing
 sequence `ε : ℕ → ℝ` satisfying `ε n → 0` and `1 / (n * (ε n)^2) → 0` as `n → +∞`. -/
 def IsStepControlSeq (ε : ℕ → ℝ) : Prop :=
   (∀ n : ℕ, 0 < ε n) ∧ Antitone ε ∧ Tendsto ε atTop (𝓝 0) ∧
     Tendsto (fun n : ℕ ↦ 1 / ((n : ℝ) * (ε n) ^ 2)) atTop (𝓝 0)
 
 /-- Characterization of `IsStepControlSeq`. -/
-@[simp, grind =]
+@[grind =]
 theorem isStepControlSeq_iff {ε : ℕ → ℝ} :
     IsStepControlSeq ε ↔
       (∀ n : ℕ, 0 < ε n) ∧ Antitone ε ∧ Tendsto ε atTop (𝓝 0) ∧
@@ -190,8 +190,8 @@ end StepControlSeq
 
 section AdaptiveMesh
 
-/-- Unclamped adaptive mesh nodes `\hat{t}_{j, n}` (`\label{eq:step_size}`, `main.tex:549-551`),
-using `max 1 n` so the recursion is well-defined at `n = 0` and coincides identically with `(28)`
+/-- Unclamped adaptive mesh nodes `\hat{t}_{j, n}` (Eq. `(32)`, `main.tex:549-551`),
+using `max 1 n` so the recursion is well-defined at `n = 0` and coincides identically with `(32)`
 for every `n ≥ 1`. -/
 noncomputable def adaptiveRawGrid (T : ℝ) (σ : ℝ → SeqL2) (M : ℕ → ℕ) (ε : ℕ → ℝ) (n : ℕ) :
     ℕ → ℝ
@@ -497,7 +497,7 @@ theorem adaptivePartition_meshSize_le {T C₂ : ℝ} {δ : ℕ → ℝ} {σ : �
     _ ≤ T / (((max 1 n : ℕ) : ℝ) * ε n) :=
         adaptiveRawGrid_step_le hσ.pos_T σ M hε.1 n j
 
-/-- **Fact 1 (`\label{fact:stepsize}`, `main.tex:571-578`)**:
+/-- **Fact 1 (`main.tex:571-578`)**:
 (a) `adaptivePartition` attains `T` at index `k_n^*` and `adaptiveEulerMethod` lies in
     `AdmissibleMethod` (`\chi_{noneq}`) regardless of the choice of `M ∈ \mathcal{G}_\delta` and
     `ε` satisfying `IsStepControlSeq`;
@@ -543,7 +543,7 @@ end AdaptiveMesh
 section AdaptiveOptimality
 
 /-- Clamped-mesh adaptive auxiliary sum $\widetilde{S}_{M_n^*, n}^l$
-(`\label{eq:stepsize_s_star_def}`, `main.tex:590`). -/
+(Eq. `(34)`, `main.tex:590`). -/
 noncomputable def adaptiveSumTilde {T C₂ : ℝ} {δ : ℕ → ℝ} {σ : ℝ → SeqL2}
     (hσ : DiffusionHypotheses T C₂ δ σ) {ε : ℕ → ℝ} (hε : IsStepControlSeq ε)
     (M : ℕ → ℕ) (n l : ℕ) : ℝ :=
@@ -551,7 +551,7 @@ noncomputable def adaptiveSumTilde {T C₂ : ℝ} {δ : ℕ → ℝ} {σ : ℝ �
   ∑ j ∈ range π.steps,
     max ((ε n) ^ l) (‖projL2 (M n) (σ (π.grid j))‖ ^ l) * (π.grid (j + 1) - π.grid j) ^ l
 
-/-- Unclamped-mesh adaptive auxiliary sum $\hat{S}_{M_n^*, n}^l$ (`\label{eq:stepsize_s_dash_def}`,
+/-- Unclamped-mesh adaptive auxiliary sum $\hat{S}_{M_n^*, n}^l$ (Eq. `(35)`,
 `main.tex:594`). -/
 noncomputable def adaptiveSumHat {T C₂ : ℝ} {δ : ℕ → ℝ} {σ : ℝ → SeqL2}
     (hσ : DiffusionHypotheses T C₂ δ σ) {ε : ℕ → ℝ} (hε : IsStepControlSeq ε)
@@ -567,7 +567,7 @@ private lemma max_pow_eq_pow_max {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (l : 
   · rw [max_eq_right h, max_eq_right (pow_le_pow_left₀ ha h l)]
   · rw [max_eq_left h, max_eq_left (pow_le_pow_left₀ hb h l)]
 
-/-- Exact closed form `\label{eq:step_sum_hat}` (`main.tex:623`): for `n ≥ 1`,
+/-- Exact closed form Eq. `(39)` (`main.tex:623`): for `n ≥ 1`,
 `adaptiveSumHat hσ hε M n l = k_n^* * (T / n)^l`. -/
 theorem adaptiveSumHat_eq {T C₂ : ℝ} {δ : ℕ → ℝ} {σ : ℝ → SeqL2}
     (hσ : DiffusionHypotheses T C₂ δ σ) {ε : ℕ → ℝ} (hε : IsStepControlSeq ε)
@@ -588,7 +588,7 @@ theorem adaptiveSumHat_eq {T C₂ : ℝ} {δ : ℕ → ℝ} {σ : ℝ → SeqL2}
     field_simp [hn_pos.ne', hm_pos.ne']
   rw [Finset.sum_congr rfl hterm, Finset.sum_const, Finset.card_range, nsmul_eq_mul]
 
-/-- Equation `(33)` (`\label{eq:step_sum1_integral}`, `main.tex:632`): quantitative approximation
+/-- Equation `(41)` (`main.tex:632`): quantitative approximation
 of `∫_0^T ‖σ(t)‖ dt` by `k_n^* * T / n`. -/
 theorem step_sum1_integral {T C₂ : ℝ} {δ : ℕ → ℝ} {σ : ℝ → SeqL2}
     (hσ : DiffusionHypotheses T C₂ δ σ) {ε : ℕ → ℝ} (hε : IsStepControlSeq ε)
@@ -723,7 +723,7 @@ theorem step_sum1_integral {T C₂ : ℝ} {δ : ℕ → ℝ} {σ : ℝ → SeqL2
   dsimp only [K₅]
   nlinarith [hT, htri, hfact2', htilde_sub_R1, hhat_sub_tilde]
 
-/-- Equation `(36)` (`\label{eq:step_limit_square}`, `main.tex:657-660`): quantitative convergence
+/-- Equation `(45)` (`main.tex:657-660`): quantitative convergence
 of `k_n^* * adaptiveSumTilde hσ hε M n 2` to `(∫_0^T ‖σ(t)‖ dt)^2`. -/
 theorem step_limit_square {T C₂ : ℝ} {δ : ℕ → ℝ} {σ : ℝ → SeqL2}
     (hσ : DiffusionHypotheses T C₂ δ σ) {ε : ℕ → ℝ} (hε : IsStepControlSeq ε)
@@ -860,7 +860,7 @@ theorem step_limit_square {T C₂ : ℝ} {δ : ℕ → ℝ} {σ : ℝ → SeqL2}
   dsimp only [K₉]
   nlinarith
 
-/-- Equation `(37)` (`\label{eq:step_limit_change}`, `main.tex:664-669`): quantitative bound on
+/-- Equation `(46)` (`main.tex:664-669`): quantitative bound on
 `(k_n^*)^{1/2} * |‖X - X^*‖₂ - ‖X̃^E - eulerInterp‖₂|`. -/
 theorem step_limit_change {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {ℱ : Filtration ℝ≥0 mΩ} {W : ℕ → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
@@ -945,7 +945,7 @@ theorem step_limit_change {Ω : Type*} {mΩ : MeasurableSpace Ω}
       Real.sqrt (k : ℝ) * (Real.sqrt T * K₀ * δ (M n)) := by ring
   linarith [htri, hup, hterm1, hterm2, hexp]
 
-/-- Equation `(38)` (`\label{eq:step_cnoneq_limit_1}`, `main.tex:678`): exact asymptotic limit
+/-- Equation `(48)` (`main.tex:678`): exact asymptotic limit
 $\lim_{n \to \infty} (k_n^*)^{1/2} \|X - X_{M_n^*, k_n^*}^*\|_2 = \mathcal{C}_{noneq}$. -/
 theorem step_cnoneq_limit_1 {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {ℱ : Filtration ℝ≥0 mΩ} {W : ℕ → ℝ≥0 → Ω → ℝ} {P : Measure Ω}

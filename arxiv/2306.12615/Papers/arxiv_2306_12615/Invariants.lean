@@ -50,17 +50,16 @@ along with arithmetic forcing lemmas for the five invariant loci.
 
 ## Source correspondence
 
-* Subsection 2.1 (`\label{definition: Gamma}`, lines 362–375):
+* Subsection 2.1 (Definition 2.1, lines 362–375):
   `Matrix.SpecialLinearGroup.gammaInftyThreeSubgroup`,
   `Matrix.SpecialLinearGroup.gammaInftyLeftCoset`,
   `Matrix.SpecialLinearGroup.GammaThreeOrbitSpace`,
   `Matrix.SpecialLinearGroup.toGammaThreeOrbitSpace`.
-* Subsection 2.1 (`\label{definition: Gamma Invariants}`, lines 437–460 & 605–638):
+* Subsection 2.1 (Definition 2.3, Eqs. (2.5)–(2.6), & Remark 2.4, lines 437–460 & 605–638):
   `Matrix.wedgeInvariants`, `Matrix.SpecialLinearGroup.orbitInvariants`,
   `Matrix.SpecialLinearGroup.orbitInvariants_eq_bumpHoffstein_bottom_rows`.
-* Subsection 2.1 (`\label{equation: I1}`–`\label{equation: I4}`,
-  lines 465–603): `EisensteinInt.IsOrbitInvariant`,
-  `Matrix.SpecialLinearGroup.isOrbitInvariant_orbitInvariants`,
+* Subsection 2.1 (Definition 2.4, Eqs. (I1)–(I4), lines 465–603):
+  `EisensteinInt.IsOrbitInvariant`, `Matrix.SpecialLinearGroup.isOrbitInvariant_orbitInvariants`,
   `Matrix.SpecialLinearGroup.gammaInftyLeftCoset_eq_iff_orbitInvariants_eq`,
   `Matrix.SpecialLinearGroup.orbitSpaceInvariants`,
   `Matrix.SpecialLinearGroup.orbitSpaceInvariants_injective`.
@@ -70,7 +69,7 @@ along with arithmetic forcing lemmas for the five invariant loci.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2306_12615
 
@@ -86,6 +85,8 @@ variable {R : Type*} [CommRing R]
 /-- The 6-tuple of $\Lambda^1$ and $\Lambda^2$ invariants
 $\mathrm{Inv}(A) = (A_{2,0}, A_{2,1}, A_{2,2}, \Lambda^2(A)_{2,0}, \Lambda^2(A)_{2,1},
 \Lambda^2(A)_{2,2}) \in R^6$ formed by the bottom rows of $A$ and $\Lambda^2(A)$. -/
+@[expose,
+  nolint defsWithUnderscore]
 def wedgeInvariants (A : Matrix (Fin 3) (Fin 3) R) : R × R × R × R × R × R :=
   (A 2 0, A 2 1, A 2 2, Matrix.wedgeTwo A 2 0, Matrix.wedgeTwo A 2 1, Matrix.wedgeTwo A 2 2)
 
@@ -134,39 +135,40 @@ open _root_.Matrix.SpecialLinearGroup
 /-! ### The orbit space $\Gamma_\infty(3) \backslash \Gamma(3)$ -/
 
 /-- $\Gamma_\infty(3)$ realized as a subgroup of $\Gamma(3)$ via `Subgroup.subgroupOf`. -/
-def gammaInftyThreeSubgroup : Subgroup gammaThree :=
+@[nolint defsWithUnderscore] def gammaInftyThreeSubgroup : Subgroup gammaThree :=
   gammaInftyThree.subgroupOf gammaThree
 
 /-- Definitional equation for `Matrix.SpecialLinearGroup.gammaInftyThreeSubgroup`. -/
 theorem gammaInftyThreeSubgroup_def :
-    gammaInftyThreeSubgroup = gammaInftyThree.subgroupOf gammaThree := rfl
+    gammaInftyThreeSubgroup = gammaInftyThree.subgroupOf gammaThree := by rfl
 
 /-- Membership criterion for `Matrix.SpecialLinearGroup.gammaInftyThreeSubgroup`. -/
 @[simp, grind =] theorem mem_gammaInftyThreeSubgroup_iff (A : gammaThree) :
     A ∈ gammaInftyThreeSubgroup ↔
-      (A : SpecialLinearGroup (Fin 3) EisensteinInt) ∈ gammaInftyThree := Iff.rfl
+      (A : SpecialLinearGroup (Fin 3) EisensteinInt) ∈ gammaInftyThree := by rfl
 
 /-- The left $\Gamma_\infty(3)$-orbit
 $\Gamma_\infty(3) \cdot A = \{C A \mid C \in \Gamma_\infty(3)\}$ of a matrix
 $A \in \mathrm{SL}_3(\mathbb{Z}[\omega])$. -/
+@[nolint defsWithUnderscore]
 def gammaInftyLeftCoset (A : SpecialLinearGroup (Fin 3) EisensteinInt) :
     Set (SpecialLinearGroup (Fin 3) EisensteinInt) :=
   {B | ∃ C ∈ gammaInftyThree, C * A = B}
 
 /-- Definitional equation for `Matrix.SpecialLinearGroup.gammaInftyLeftCoset`. -/
 theorem gammaInftyLeftCoset_def (A : SpecialLinearGroup (Fin 3) EisensteinInt) :
-    gammaInftyLeftCoset A = {B | ∃ C ∈ gammaInftyThree, C * A = B} := rfl
+    gammaInftyLeftCoset A = {B | ∃ C ∈ gammaInftyThree, C * A = B} := by rfl
 
 /-- Membership criterion for `Matrix.SpecialLinearGroup.gammaInftyLeftCoset`. -/
-@[simp, grind =] theorem mem_gammaInftyLeftCoset_iff
+@[grind =] theorem mem_gammaInftyLeftCoset_iff
     {A B : SpecialLinearGroup (Fin 3) EisensteinInt} :
-    B ∈ gammaInftyLeftCoset A ↔ ∃ C ∈ gammaInftyThree, C * A = B := Iff.rfl
+    B ∈ gammaInftyLeftCoset A ↔ ∃ C ∈ gammaInftyThree, C * A = B := by rfl
 
 /-- Every matrix $A \in \mathrm{SL}_3(\mathbb{Z}[\omega])$ belongs to its own
 $\Gamma_\infty(3)$-orbit `gammaInftyLeftCoset A`. -/
 theorem mem_gammaInftyLeftCoset_self (A : SpecialLinearGroup (Fin 3) EisensteinInt) :
-    A ∈ gammaInftyLeftCoset A :=
-  ⟨1, gammaInftyThree.one_mem, one_mul A⟩
+    A ∈ gammaInftyLeftCoset A := by
+  exact ⟨1, gammaInftyThree.one_mem, one_mul A⟩
 
 /-- Left-multiplying $A$ by $C \in \Gamma_\infty(3)$ preserves `gammaInftyLeftCoset`. -/
 theorem gammaInftyLeftCoset_mul_of_mem_gammaInftyThree
@@ -194,17 +196,17 @@ theorem gammaInftyLeftCoset_eq_iff {A B : SpecialLinearGroup (Fin 3) EisensteinI
 /-- **The matrix orbit space $\Gamma_\infty(3) \backslash \Gamma(3)$**, realized as the genuine
 quotient of $\Gamma(3)$ by left multiplication of $\Gamma_\infty(3)$
 (`QuotientGroup.rightRel gammaInftyThreeSubgroup`). -/
-abbrev GammaThreeOrbitSpace : Type :=
+@[nolint defsWithUnderscore] abbrev GammaThreeOrbitSpace : Type :=
   Quotient (QuotientGroup.rightRel gammaInftyThreeSubgroup)
 
 /-- Canonical projection $\Gamma(3) \to \Gamma_\infty(3) \backslash \Gamma(3)$ sending $A$ to its
 orbit $\Gamma_\infty(3) \cdot A$. -/
-def toGammaThreeOrbitSpace (A : gammaThree) : GammaThreeOrbitSpace :=
+@[nolint defsWithUnderscore] def toGammaThreeOrbitSpace (A : gammaThree) : GammaThreeOrbitSpace :=
   Quotient.mk'' A
 
 /-- Definitional equation for `Matrix.SpecialLinearGroup.toGammaThreeOrbitSpace`. -/
 theorem toGammaThreeOrbitSpace_def (A : gammaThree) :
-    toGammaThreeOrbitSpace A = Quotient.mk'' A := rfl
+    toGammaThreeOrbitSpace A = Quotient.mk'' A := by rfl
 
 /-- The orbit projection `toGammaThreeOrbitSpace` is surjective onto `GammaThreeOrbitSpace`. -/
 theorem toGammaThreeOrbitSpace_surjective : Function.Surjective toGammaThreeOrbitSpace :=
@@ -228,6 +230,8 @@ variable {R : Type*} [CommRing R]
 
 /-- The $\Lambda^1$ and $\Lambda^2$ orbit invariants $\mathrm{Inv}(A) \in R^6$ of a matrix
 $A \in \mathrm{SL}_3(R)$. -/
+@[expose,
+  nolint defsWithUnderscore]
 def orbitInvariants (A : SpecialLinearGroup (Fin 3) R) : R × R × R × R × R × R :=
   Matrix.wedgeInvariants (A : Matrix (Fin 3) (Fin 3) R)
 
@@ -374,7 +378,7 @@ $S = (A_1, B_1, C_1, A_2, B_2, C_2) \in \mathbb{Z}[\omega]^6$:
 * `(I2)` $C_1 \equiv C_2 \equiv 1 \pmod{3\mathfrak{o}}$,
 * `(I3)` $\gcd(A_1, B_1, C_1) = \gcd(A_2, B_2, C_2) = 1$,
 * `(I4)` $A_1 C_2 - B_1 B_2 + C_1 A_2 = 0$. -/
-def IsOrbitInvariant
+@[nolint defsWithUnderscore] def IsOrbitInvariant
     (S : EisensteinInt × EisensteinInt × EisensteinInt ×
       EisensteinInt × EisensteinInt × EisensteinInt) : Prop :=
   ((3 : EisensteinInt) ∣ S.1 ∧ (3 : EisensteinInt) ∣ S.2.2.2.1 ∧
@@ -392,16 +396,16 @@ theorem isOrbitInvariant_def
           (3 : EisensteinInt) ∣ S.2.1 ∧ (3 : EisensteinInt) ∣ S.2.2.2.2.1) ∧
         ((3 : EisensteinInt) ∣ S.2.2.1 - 1 ∧ (3 : EisensteinInt) ∣ S.2.2.2.2.2 - 1) ∧
         (gcdThree S.1 S.2.1 S.2.2.1 = 1 ∧ gcdThree S.2.2.2.1 S.2.2.2.2.1 S.2.2.2.2.2 = 1) ∧
-        S.1 * S.2.2.2.2.2 - S.2.1 * S.2.2.2.2.1 + S.2.2.1 * S.2.2.2.1 = 0) := rfl
+        S.1 * S.2.2.2.2.2 - S.2.1 * S.2.2.2.2.1 + S.2.2.1 * S.2.2.2.1 = 0) := by rfl
 
 /-- Explicit tuple characterization of `EisensteinInt.IsOrbitInvariant`. -/
-@[simp, grind =] theorem isOrbitInvariant_mk_iff (A₁ B₁ C₁ A₂ B₂ C₂ : EisensteinInt) :
+@[grind =] theorem isOrbitInvariant_mk_iff (A₁ B₁ C₁ A₂ B₂ C₂ : EisensteinInt) :
     IsOrbitInvariant (A₁, B₁, C₁, A₂, B₂, C₂) ↔
       ((3 : EisensteinInt) ∣ A₁ ∧ (3 : EisensteinInt) ∣ A₂ ∧
           (3 : EisensteinInt) ∣ B₁ ∧ (3 : EisensteinInt) ∣ B₂) ∧
         ((3 : EisensteinInt) ∣ C₁ - 1 ∧ (3 : EisensteinInt) ∣ C₂ - 1) ∧
         (gcdThree A₁ B₁ C₁ = 1 ∧ gcdThree A₂ B₂ C₂ = 1) ∧
-        A₁ * C₂ - B₁ * B₂ + C₁ * A₂ = 0 := Iff.rfl
+        A₁ * C₂ - B₁ * B₂ + C₁ * A₂ = 0 := by rfl
 
 /-- Equivalence of condition `(I3)` with unit-ideal generation
 `Ideal.span {A₁, B₁, C₁} = ⊤ ∧ Ideal.span {A₂, B₂, C₂} = ⊤`. -/
@@ -427,13 +431,14 @@ theorem isOrbitInvariant_iff_span_eq_top (A₁ B₁ C₁ A₂ B₂ C₂ : Eisens
 theorem isOrbitInvariant_base : IsOrbitInvariant (0, 0, 1, 0, 0, 1) := by
   have hgcd : gcdThree (0 : EisensteinInt) 0 1 = 1 :=
     gcdThree_eq_one_of_bezout (x := 0) (y := 0) (z := 1) (by ring)
-  simp [hgcd]
+  simp [isOrbitInvariant_mk_iff, hgcd]
 
 /-- **Divisibility forcing $\gcd(A_1, B_1) \mid A_2$.** Under
 `IsOrbitInvariant (A₁, B₁, C₁, A₂, B₂, C₂)`, Bézout's identity for `(I3)` combined with the
 Plücker relation `(I4)` forces `gcdTwo A₁ B₁ ∣ A₂`. -/
 theorem IsOrbitInvariant.dvd_A₂_of_gcdTwo {A₁ B₁ C₁ A₂ B₂ C₂ : EisensteinInt}
     (h : IsOrbitInvariant (A₁, B₁, C₁, A₂, B₂, C₂)) : gcdTwo A₁ B₁ ∣ A₂ := by
+  rw [isOrbitInvariant_mk_iff] at h
   obtain ⟨_, _, ⟨hgcd1, _⟩, hI4⟩ := h
   obtain ⟨μ, δ, ε, hbez⟩ := exists_bezout_of_gcdThree_eq_one hgcd1
   have hA₂ : A₂ = A₁ * (μ * A₂ - ε * C₂) + B₁ * (δ * A₂ + ε * B₂) := by
@@ -446,13 +451,15 @@ theorem IsOrbitInvariant.dvd_A₂_of_gcdTwo {A₁ B₁ C₁ A₂ B₂ C₂ : Eis
 $\mathbb{Z}[\omega]$. -/
 theorem IsOrbitInvariant.three_dvd_gcdTwo {A₁ B₁ C₁ A₂ B₂ C₂ : EisensteinInt}
     (h : IsOrbitInvariant (A₁, B₁, C₁, A₂, B₂, C₂)) :
-    (3 : EisensteinInt) ∣ gcdTwo A₁ B₁ :=
-  dvd_gcdTwo h.1.1 h.1.2.2.1
+    (3 : EisensteinInt) ∣ gcdTwo A₁ B₁ := by
+  rw [isOrbitInvariant_mk_iff] at h
+  exact dvd_gcdTwo h.1.1 h.1.2.2.1
 
 /-- Under `IsOrbitInvariant (A₁, B₁, C₁, A₂, B₂, C₂)`, $\gcd(A_1, B_1)$ and $C_1$ are coprime. -/
 theorem IsOrbitInvariant.isCoprime_gcdTwo_C₁ {A₁ B₁ C₁ A₂ B₂ C₂ : EisensteinInt}
     (h : IsOrbitInvariant (A₁, B₁, C₁, A₂, B₂, C₂)) :
     IsCoprime (gcdTwo A₁ B₁) C₁ := by
+  rw [isOrbitInvariant_mk_iff] at h
   rw [← gcdTwo_eq_one_iff, ← gcdThree_def]
   exact h.2.2.1.1
 
@@ -462,6 +469,7 @@ particular establishing that no admissible tuple has $A_1 = B_1 = 0$ and $A_2 \n
 theorem IsOrbitInvariant.case_five_forces {C₁ A₂ B₂ C₂ : EisensteinInt}
     (h : IsOrbitInvariant (0, 0, C₁, A₂, B₂, C₂)) :
     C₁ = 1 ∧ A₂ = 0 ∧ IsCoprime B₂ C₂ := by
+  rw [isOrbitInvariant_mk_iff] at h
   obtain ⟨_, ⟨hC₁_mod, _⟩, ⟨hgcd1, hgcd2⟩, hI4⟩ := h
   obtain ⟨x₁, y₁, z₁, hbez1⟩ := exists_bezout_of_gcdThree_eq_one hgcd1
   have huC₁ : IsUnit C₁ := IsUnit.of_mul_eq_one z₁ (by linear_combination hbez1)
@@ -477,6 +485,7 @@ $B_1 \ne 0$, the invariant conditions `(I1)`–`(I4)` force $B_2 = 0$, $C_2 = 1$
 theorem IsOrbitInvariant.case_four_forces {B₁ C₁ B₂ C₂ : EisensteinInt}
     (h : IsOrbitInvariant (0, B₁, C₁, 0, B₂, C₂)) (hB₁ : B₁ ≠ 0) :
     B₂ = 0 ∧ C₂ = 1 ∧ IsCoprime B₁ C₁ := by
+  rw [isOrbitInvariant_mk_iff] at h
   obtain ⟨_, ⟨_, hC₂_mod⟩, ⟨hgcd1, hgcd2⟩, hI4⟩ := h
   have hmul0 : B₁ * B₂ = 0 := by linear_combination -hI4
   have hB₂ : B₂ = 0 := (mul_eq_zero.mp hmul0).resolve_left hB₁
@@ -547,7 +556,7 @@ theorem gammaInftyLeftCoset_eq_iff_orbitInvariants_eq
 /-- Well-defined invariant map descending `orbitInvariants` to the quotient space
 $\Gamma_\infty(3) \backslash \Gamma(3)$ with values in the subtype of 6-tuples satisfying
 `(I1)`–`(I4)`. -/
-def orbitSpaceInvariants :
+@[nolint defsWithUnderscore] def orbitSpaceInvariants :
     GammaThreeOrbitSpace →
       {S : EisensteinInt × EisensteinInt × EisensteinInt ×
         EisensteinInt × EisensteinInt × EisensteinInt // EisensteinInt.IsOrbitInvariant S} :=
@@ -566,14 +575,14 @@ def orbitSpaceInvariants :
 theorem orbitSpaceInvariants_toGammaThreeOrbitSpace (A : gammaThree) :
     orbitSpaceInvariants (toGammaThreeOrbitSpace A) =
       ⟨orbitInvariants (A : SpecialLinearGroup (Fin 3) EisensteinInt),
-        isOrbitInvariant_orbitInvariants A.2⟩ := rfl
+        isOrbitInvariant_orbitInvariants A.2⟩ := by rfl
 
 /-- Underlying 6-tuple of `orbitSpaceInvariants (toGammaThreeOrbitSpace A)`. -/
 @[simp] theorem coe_orbitSpaceInvariants_toGammaThreeOrbitSpace (A : gammaThree) :
     (orbitSpaceInvariants (toGammaThreeOrbitSpace A) :
       EisensteinInt × EisensteinInt × EisensteinInt ×
         EisensteinInt × EisensteinInt × EisensteinInt) =
-      orbitInvariants (A : SpecialLinearGroup (Fin 3) EisensteinInt) := rfl
+      orbitInvariants (A : SpecialLinearGroup (Fin 3) EisensteinInt) := by rfl
 
 /-- **Injectivity of the orbit-space invariant map.** The map `orbitSpaceInvariants` from
 $\Gamma_\infty(3) \backslash \Gamma(3)$ to admissible invariant 6-tuples is injective. -/

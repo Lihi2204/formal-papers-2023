@@ -32,6 +32,7 @@ import Mathlib.Analysis.Calculus.FDeriv.Pi
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Analysis.Calculus.TangentCone.Prod
 import Mathlib.Analysis.Complex.Trigonometric
 import Mathlib.Analysis.SpecialFunctions.Complex.Log
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
@@ -87,7 +88,7 @@ Lean axioms.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2306_15802
 
@@ -104,78 +105,148 @@ private theorem hasDerivAt_cexp_comp {f : ℝ → ℂ} {f' : ℂ} {x : ℝ} (hf 
     HasDerivAt (fun y : ℝ ↦ Complex.exp (f y)) (Complex.exp (f x) * f') x := by
   simpa [Function.comp_def, smul_eq_mul, mul_comm] using (Complex.hasDerivAt_exp (f x)).scomp x hf
 
-private theorem deriv_first_eq_fderiv {g : ℝ × ℝ → ℝ} (hg : ContDiff ℝ ⊤ g) (x t : ℝ) :
-    deriv (fun y ↦ g (y, t)) x = fderiv ℝ g (x, t) (1, 0) :=
-  ((hg.differentiable (by simp)).differentiableAt.hasFDerivAt.comp x
-    ((hasFDerivAt_id x).prodMk (hasFDerivAt_const t x))).hasDerivAt.deriv
+private abbrev acousticSpaceSet : Set ℝ := Set.Icc (-1 : ℝ) 1
 
-private theorem deriv_second_eq_fderiv {g : ℝ × ℝ → ℝ} (hg : ContDiff ℝ ⊤ g) (x t : ℝ) :
-    deriv (fun s ↦ g (x, s)) t = fderiv ℝ g (x, t) (0, 1) :=
-  ((hg.differentiable (by simp)).differentiableAt.hasFDerivAt.comp t
-    ((hasFDerivAt_const x t).prodMk (hasFDerivAt_id t))).hasDerivAt.deriv
+private abbrev acousticTimeSet : Set ℝ := Set.Ici (0 : ℝ)
 
-private theorem contDiff_deriv_first {g : ℝ × ℝ → ℝ} (hg : ContDiff ℝ ⊤ g) :
-    ContDiff ℝ ⊤ (fun p : ℝ × ℝ ↦ deriv (fun y ↦ g (y, p.2)) p.1) := by
-  have heq : (fun p : ℝ × ℝ ↦ deriv (fun y ↦ g (y, p.2)) p.1) =
-      (ContinuousLinearMap.apply ℝ ℝ ((1 : ℝ), (0 : ℝ))) ∘ fderiv ℝ g := by
-    ext ⟨x, t⟩; exact deriv_first_eq_fderiv hg x t
-  rw [heq]; exact (ContinuousLinearMap.contDiff _).comp (hg.fderiv_right le_top)
+private abbrev acousticDomain : Set (ℝ × ℝ) := acousticSpaceSet ×ˢ acousticTimeSet
 
-private theorem deriv_swap {g : ℝ × ℝ → ℝ} (hg : ContDiff ℝ ⊤ g) (x t : ℝ) :
-    deriv (fun s ↦ deriv (fun y ↦ g (y, s)) x) t =
-      deriv (fun y ↦ deriv (fun s ↦ g (y, s)) t) x := by
-  have h1 : (fun s ↦ deriv (fun y ↦ g (y, s)) x) =
-      (ContinuousLinearMap.apply ℝ ℝ ((1 : ℝ), (0 : ℝ))) ∘ (fun s ↦ fderiv ℝ g (x, s)) := by
-    ext s; exact deriv_first_eq_fderiv hg x s
-  have h2 : (fun y ↦ deriv (fun s ↦ g (y, s)) t) =
-      (ContinuousLinearMap.apply ℝ ℝ ((0 : ℝ), (1 : ℝ))) ∘ (fun y ↦ fderiv ℝ g (y, t)) := by
-    ext y; exact deriv_second_eq_fderiv hg y t
-  have hf' : ContDiff ℝ ⊤ (fderiv ℝ g) := hg.fderiv_right le_top
-  have hd1 : HasDerivAt (fun s ↦ fderiv ℝ g (x, s))
-      (fderiv ℝ (fderiv ℝ g) (x, t) (0, 1)) t :=
-    ((hf'.differentiable (by simp)).differentiableAt.hasFDerivAt.comp t
-      ((hasFDerivAt_const x t).prodMk (hasFDerivAt_id t))).hasDerivAt
-  have hd2 : HasDerivAt (fun y ↦ fderiv ℝ g (y, t))
-      (fderiv ℝ (fderiv ℝ g) (x, t) (1, 0)) x :=
-    ((hf'.differentiable (by simp)).differentiableAt.hasFDerivAt.comp x
-      ((hasFDerivAt_id x).prodMk (hasFDerivAt_const t x))).hasDerivAt
-  rw [h1, h2,
-    ((ContinuousLinearMap.apply ℝ ℝ ((1 : ℝ), (0 : ℝ))).hasFDerivAt.comp_hasDerivAt t hd1).deriv,
-    ((ContinuousLinearMap.apply ℝ ℝ ((0 : ℝ), (1 : ℝ))).hasFDerivAt.comp_hasDerivAt x hd2).deriv]
-  exact (hg.contDiffAt.isSymmSndFDerivAt (by simp)).eq (0, 1) (1, 0)
+private theorem uniqueDiffOn_acousticSpace : UniqueDiffOn ℝ acousticSpaceSet :=
+  uniqueDiffOn_Icc (by norm_num)
 
-private theorem deriv_iteratedDeriv_swap {g : ℝ × ℝ → ℝ} (hg : ContDiff ℝ ⊤ g) (m : ℕ)
-    (x t : ℝ) :
-    deriv (fun s ↦ iteratedDeriv m (fun y ↦ g (y, s)) x) t =
-      iteratedDeriv m (fun y ↦ deriv (fun s ↦ g (y, s)) t) x := by
+private theorem uniqueDiffOn_acousticTime : UniqueDiffOn ℝ acousticTimeSet :=
+  uniqueDiffOn_Ici 0
+
+private theorem uniqueDiffOn_acousticDomain : UniqueDiffOn ℝ acousticDomain :=
+  UniqueDiffOn.prod uniqueDiffOn_acousticSpace uniqueDiffOn_acousticTime
+
+private theorem mem_closure_interior_acousticDomain {p : ℝ × ℝ} (hp : p ∈ acousticDomain) :
+    p ∈ closure (interior acousticDomain) := by
+  have hcl : closure (interior acousticDomain) = acousticDomain := by
+    simp only [acousticDomain, acousticSpaceSet, acousticTimeSet, interior_prod_eq, interior_Icc,
+      interior_Ici, closure_prod_eq, closure_Ioo (by norm_num : (-1 : ℝ) ≠ 1), closure_Ioi]
+  rwa [hcl]
+
+private theorem derivWithin_first_eq_fderivWithin {g : ℝ × ℝ → ℝ}
+    (hg : ContDiffOn ℝ ⊤ g acousticDomain) {x t : ℝ}
+    (hx : x ∈ acousticSpaceSet) (ht : t ∈ acousticTimeSet) :
+    derivWithin (fun y ↦ g (y, t)) acousticSpaceSet x =
+      fderivWithin ℝ g acousticDomain (x, t) (1, 0) := by
+  have hlin : HasFDerivWithinAt (fun y : ℝ ↦ (y, t))
+      ((ContinuousLinearMap.id ℝ ℝ).prod 0) acousticSpaceSet x :=
+    (hasFDerivWithinAt_id x acousticSpaceSet).prodMk
+      (hasFDerivWithinAt_const t x acousticSpaceSet)
+  have hmaps : Set.MapsTo (fun y : ℝ ↦ (y, t)) acousticSpaceSet acousticDomain :=
+    fun y hy ↦ ⟨hy, ht⟩
+  have hg_fderiv : HasFDerivWithinAt g (fderivWithin ℝ g acousticDomain (x, t))
+      acousticDomain (x, t) :=
+    (hg.differentiableOn (by simp) (x, t) ⟨hx, ht⟩).hasFDerivWithinAt
+  have hcomp := hg_fderiv.comp x hlin hmaps
+  exact hcomp.hasDerivWithinAt.derivWithin (uniqueDiffOn_acousticSpace x hx)
+
+private theorem derivWithin_second_eq_fderivWithin {g : ℝ × ℝ → ℝ}
+    (hg : ContDiffOn ℝ ⊤ g acousticDomain) {x t : ℝ}
+    (hx : x ∈ acousticSpaceSet) (ht : t ∈ acousticTimeSet) :
+    derivWithin (fun s ↦ g (x, s)) acousticTimeSet t =
+      fderivWithin ℝ g acousticDomain (x, t) (0, 1) := by
+  have hlin : HasFDerivWithinAt (fun s : ℝ ↦ (x, s))
+      ((0 : ℝ →L[ℝ] ℝ).prod (ContinuousLinearMap.id ℝ ℝ)) acousticTimeSet t :=
+    (hasFDerivWithinAt_const x t acousticTimeSet).prodMk (hasFDerivWithinAt_id t acousticTimeSet)
+  have hmaps : Set.MapsTo (fun s : ℝ ↦ (x, s)) acousticTimeSet acousticDomain :=
+    fun s hs ↦ ⟨hx, hs⟩
+  have hg_fderiv : HasFDerivWithinAt g (fderivWithin ℝ g acousticDomain (x, t))
+      acousticDomain (x, t) :=
+    (hg.differentiableOn (by simp) (x, t) ⟨hx, ht⟩).hasFDerivWithinAt
+  have hcomp := hg_fderiv.comp t hlin hmaps
+  exact hcomp.hasDerivWithinAt.derivWithin (uniqueDiffOn_acousticTime t ht)
+
+private theorem contDiffOn_derivWithin_first {g : ℝ × ℝ → ℝ}
+    (hg : ContDiffOn ℝ ⊤ g acousticDomain) :
+    ContDiffOn ℝ ⊤ (fun p : ℝ × ℝ ↦ derivWithin (fun y ↦ g (y, p.2)) acousticSpaceSet p.1)
+      acousticDomain := by
+  have hcongr : Set.EqOn
+      (fun p : ℝ × ℝ ↦ derivWithin (fun y ↦ g (y, p.2)) acousticSpaceSet p.1)
+      ((ContinuousLinearMap.apply ℝ ℝ ((1 : ℝ), (0 : ℝ))) ∘ fderivWithin ℝ g acousticDomain)
+      acousticDomain := fun ⟨x, t⟩ ⟨hx, ht⟩ ↦ derivWithin_first_eq_fderivWithin hg hx ht
+  exact ((ContinuousLinearMap.contDiff _).comp_contDiffOn
+    (hg.fderivWithin uniqueDiffOn_acousticDomain le_top)).congr hcongr
+
+private theorem derivWithin_swap {g : ℝ × ℝ → ℝ} (hg : ContDiffOn ℝ ⊤ g acousticDomain) {x t : ℝ}
+    (hx : x ∈ acousticSpaceSet) (ht : t ∈ acousticTimeSet) :
+    derivWithin (fun s ↦ derivWithin (fun y ↦ g (y, s)) acousticSpaceSet x) acousticTimeSet t =
+      derivWithin (fun y ↦ derivWithin (fun s ↦ g (y, s)) acousticTimeSet t)
+        acousticSpaceSet x := by
+  have h1 : Set.EqOn (fun s ↦ derivWithin (fun y ↦ g (y, s)) acousticSpaceSet x)
+      ((ContinuousLinearMap.apply ℝ ℝ ((1 : ℝ), (0 : ℝ))) ∘
+        (fun s ↦ fderivWithin ℝ g acousticDomain (x, s))) acousticTimeSet :=
+    fun s hs ↦ derivWithin_first_eq_fderivWithin hg hx hs
+  have h2 : Set.EqOn (fun y ↦ derivWithin (fun s ↦ g (y, s)) acousticTimeSet t)
+      ((ContinuousLinearMap.apply ℝ ℝ ((0 : ℝ), (1 : ℝ))) ∘
+        (fun y ↦ fderivWithin ℝ g acousticDomain (y, t))) acousticSpaceSet :=
+    fun y hy ↦ derivWithin_second_eq_fderivWithin hg hy ht
+  have hf' : ContDiffOn ℝ ⊤ (fderivWithin ℝ g acousticDomain) acousticDomain :=
+    hg.fderivWithin uniqueDiffOn_acousticDomain le_top
+  have hlin1 : HasFDerivWithinAt (fun s : ℝ ↦ (x, s))
+      ((0 : ℝ →L[ℝ] ℝ).prod (ContinuousLinearMap.id ℝ ℝ)) acousticTimeSet t :=
+    (hasFDerivWithinAt_const x t acousticTimeSet).prodMk (hasFDerivWithinAt_id t acousticTimeSet)
+  have hlin2 : HasFDerivWithinAt (fun y : ℝ ↦ (y, t))
+      ((ContinuousLinearMap.id ℝ ℝ).prod 0) acousticSpaceSet x :=
+    (hasFDerivWithinAt_id x acousticSpaceSet).prodMk
+      (hasFDerivWithinAt_const t x acousticSpaceSet)
+  have hf'_xt : HasFDerivWithinAt (fderivWithin ℝ g acousticDomain)
+      (fderivWithin ℝ (fderivWithin ℝ g acousticDomain) acousticDomain (x, t))
+      acousticDomain (x, t) :=
+    (hf'.differentiableOn (by simp) (x, t) ⟨hx, ht⟩).hasFDerivWithinAt
+  have hd1 : HasDerivWithinAt (fun s ↦ fderivWithin ℝ g acousticDomain (x, s))
+      (fderivWithin ℝ (fderivWithin ℝ g acousticDomain) acousticDomain (x, t) (0, 1))
+      acousticTimeSet t :=
+    (hf'_xt.comp t hlin1 (fun _ hs ↦ Set.mk_mem_prod hx hs)).hasDerivWithinAt
+  have hd2 : HasDerivWithinAt (fun y ↦ fderivWithin ℝ g acousticDomain (y, t))
+      (fderivWithin ℝ (fderivWithin ℝ g acousticDomain) acousticDomain (x, t) (1, 0))
+      acousticSpaceSet x :=
+    (hf'_xt.comp x hlin2 (fun _ hy ↦ Set.mk_mem_prod hy ht)).hasDerivWithinAt
+  rw [derivWithin_congr h1 (h1 ht), derivWithin_congr h2 (h2 hx)]
+  have hc1 : HasDerivWithinAt
+      ((ContinuousLinearMap.apply ℝ ℝ ((1 : ℝ), (0 : ℝ))) ∘
+        (fun s ↦ fderivWithin ℝ g acousticDomain (x, s)))
+      (fderivWithin ℝ (fderivWithin ℝ g acousticDomain) acousticDomain (x, t) (0, 1) (1, 0))
+      acousticTimeSet t :=
+    (ContinuousLinearMap.apply ℝ ℝ ((1 : ℝ), (0 : ℝ))).hasFDerivAt.comp_hasDerivWithinAt t hd1
+  have hc2 : HasDerivWithinAt
+      ((ContinuousLinearMap.apply ℝ ℝ ((0 : ℝ), (1 : ℝ))) ∘
+        (fun y ↦ fderivWithin ℝ g acousticDomain (y, t)))
+      (fderivWithin ℝ (fderivWithin ℝ g acousticDomain) acousticDomain (x, t) (1, 0) (0, 1))
+      acousticSpaceSet x :=
+    (ContinuousLinearMap.apply ℝ ℝ ((0 : ℝ), (1 : ℝ))).hasFDerivAt.comp_hasDerivWithinAt x hd2
+  rw [hc1.derivWithin (uniqueDiffOn_acousticTime t ht),
+    hc2.derivWithin (uniqueDiffOn_acousticSpace x hx)]
+  have hsymm := (hg (x, t) ⟨hx, ht⟩).isSymmSndFDerivWithinAt (by simp) uniqueDiffOn_acousticDomain
+    (mem_closure_interior_acousticDomain ⟨hx, ht⟩) ⟨hx, ht⟩
+  exact hsymm.eq (0, 1) (1, 0)
+
+private theorem derivWithin_iteratedDerivWithin_swap {g : ℝ × ℝ → ℝ}
+    (hg : ContDiffOn ℝ ⊤ g acousticDomain) (m : ℕ) {x t : ℝ}
+    (hx : x ∈ acousticSpaceSet) (ht : t ∈ acousticTimeSet) :
+    derivWithin (fun s ↦ iteratedDerivWithin m (fun y ↦ g (y, s)) acousticSpaceSet x)
+        acousticTimeSet t =
+      iteratedDerivWithin m (fun y ↦ derivWithin (fun s ↦ g (y, s)) acousticTimeSet t)
+        acousticSpaceSet x := by
   induction m generalizing g x with
   | zero => simp
   | succ m ih =>
-    simp_rw [iteratedDeriv_succ']
-    rw [ih (contDiff_deriv_first hg) x]
-    congr 1 with y; exact deriv_swap hg y t
+    simp_rw [iteratedDerivWithin_succ']
+    rw [ih (contDiffOn_derivWithin_first hg) hx]
+    exact iteratedDerivWithin_congr (fun y hy ↦ derivWithin_swap hg hy ht) hx
 
 private theorem iteratedDeriv_add_orders_complex (m n : ℕ) (f : ℝ → ℂ) :
     iteratedDeriv m (iteratedDeriv n f) = iteratedDeriv (m + n) f := by
   simp [iteratedDeriv_eq_iterate, ← Function.iterate_add_apply]
 
-private theorem iteratedDeriv_eq_zero_of_eqOn_Ici {f : ℝ → ℝ} (hf : ContDiff ℝ ⊤ f)
+private theorem iteratedDerivWithin_eq_zero_of_eqOn_Ici {f : ℝ → ℝ}
     (hzero : ∀ s : ℝ, 0 ≤ s → f s = 0) (k : ℕ) {t : ℝ} (ht : 0 ≤ t) :
-    iteratedDeriv k f t = 0 := by
-  have hpos : ∀ s : ℝ, 0 < s → iteratedDeriv k f s = 0 := fun s hs ↦ by
-    have hev : f =ᶠ[nhds s] fun _ ↦ (0 : ℝ) := by
-      filter_upwards [Ioi_mem_nhds hs] with r hr; exact hzero r (le_of_lt hr)
-    rw [hev.iteratedDeriv_eq k, iteratedDeriv_fun_const_zero]
-  rcases eq_or_lt_of_le ht with rfl | hgt
-  · have hcont : Continuous (iteratedDeriv k f) := hf.continuous_iteratedDeriv k (by simp)
-    have hseq : Filter.Tendsto (fun n : ℕ ↦ iteratedDeriv k f (1 / ((n : ℝ) + 1)))
-        Filter.atTop (nhds (iteratedDeriv k f 0)) :=
-      (hcont.tendsto 0).comp tendsto_one_div_add_atTop_nhds_zero_nat
-    have hzero_seq : (fun n : ℕ ↦ iteratedDeriv k f (1 / ((n : ℝ) + 1))) = fun _ ↦ 0 := by
-      ext n; exact hpos _ (by positivity)
-    rw [hzero_seq] at hseq
-    exact tendsto_nhds_unique hseq tendsto_const_nhds
-  · exact hpos t hgt
+    iteratedDerivWithin k f (Set.Ici 0) t = 0 := by
+  have heq : Set.EqOn f 0 (Set.Ici 0) := fun s hs ↦ hzero s hs
+  rw [iteratedDerivWithin_congr heq ht, iteratedDerivWithin_const_zero]
 
 private theorem contDiff_iteratedDeriv_complex {φ : ℝ → ℂ} (hφ : ContDiff ℝ (⊤ : ℕ∞) φ) (m : ℕ) :
     ContDiff ℝ (⊤ : ℕ∞) (iteratedDeriv m φ) := by
@@ -192,7 +263,8 @@ section CanutoSystem
 
 /-- Exact analytical eigenvalues $\bar{\lambda}_k = i\frac{3\pi}{8}k$ ($k \in \mathbb{Z}$) of the
 Canuto hyperbolic PDE system on $[-1, 1]$. -/
-noncomputable def canutoExactEigenvalue (k : ℤ) : ℂ := Complex.I * (3 * Real.pi / 8) * (k : ℂ)
+@[expose] noncomputable def canutoExactEigenvalue (k : ℤ) : ℂ :=
+  Complex.I * (3 * Real.pi / 8) * (k : ℂ)
 
 /-- Definitional unfolding of `canutoExactEigenvalue`. -/
 theorem canutoExactEigenvalue_def (k : ℤ) :
@@ -505,76 +577,66 @@ def reVec {n : ℕ} (u : Fin n → ℂ) : Fin n → ℝ := fun i ↦ (u i).re
 /-- Imaginary part vector $\mathrm{Im}(u) \in \mathbb{R}^n$ of $u \in \mathbb{C}^n$. -/
 def imVec {n : ℕ} (u : Fin n → ℂ) : Fin n → ℝ := fun i ↦ (u i).im
 
-/-- Generalized eigenpair $(\lambda, w)$ of a real matrix pencil $(A, E)$:
+/-- Generalized eigenpair $(\lambda, w)$ of a complex matrix pencil $(A, E)$:
 $w \neq 0$ and $A w = \lambda E w$. -/
-def IsGenEigenpair {n : ℕ} (A E : Matrix (Fin n) (Fin n) ℝ) (lam : ℂ) (w : Fin n → ℂ) : Prop :=
-  w ≠ 0 ∧ complexifyMatrix A *ᵥ w = lam • (complexifyMatrix E *ᵥ w)
+def IsGenEigenpair {n : ℕ} (A E : Matrix (Fin n) (Fin n) ℂ) (lam : ℂ) (w : Fin n → ℂ) : Prop :=
+  w ≠ 0 ∧ A *ᵥ w = lam • (E *ᵥ w)
 
 /-- Definitional unfolding of `IsGenEigenpair`. -/
-theorem isGenEigenpair_def {n : ℕ} (A E : Matrix (Fin n) (Fin n) ℝ) (lam : ℂ) (w : Fin n → ℂ) :
-    IsGenEigenpair A E lam w ↔
-      w ≠ 0 ∧ complexifyMatrix A *ᵥ w = lam • (complexifyMatrix E *ᵥ w) := Iff.rfl
+theorem isGenEigenpair_def {n : ℕ} (A E : Matrix (Fin n) (Fin n) ℂ) (lam : ℂ) (w : Fin n → ℂ) :
+    IsGenEigenpair A E lam w ↔ w ≠ 0 ∧ A *ᵥ w = lam • (E *ᵥ w) := Iff.rfl
 
 /-- Equivalence characterization of `IsGenEigenpair`. -/
 @[simp, grind =]
-theorem isGenEigenpair_iff {n : ℕ} (A E : Matrix (Fin n) (Fin n) ℝ) (lam : ℂ) (w : Fin n → ℂ) :
-    IsGenEigenpair A E lam w ↔
-      w ≠ 0 ∧ complexifyMatrix A *ᵥ w = lam • (complexifyMatrix E *ᵥ w) := Iff.rfl
+theorem isGenEigenpair_iff {n : ℕ} (A E : Matrix (Fin n) (Fin n) ℂ) (lam : ℂ) (w : Fin n → ℂ) :
+    IsGenEigenpair A E lam w ↔ w ≠ 0 ∧ A *ᵥ w = lam • (E *ᵥ w) := Iff.rfl
 
 /-- Compressed generalized eigenpair $(\tilde{\lambda}, \tilde{v})$ of $(M_L A M, M_L E M)$. -/
-def IsCompressedGenEigenpair {n r p : ℕ} (A E : Matrix (Fin n) (Fin n) ℝ)
-    (M : Matrix (Fin n) (Fin r) ℝ) (ML : Matrix (Fin p) (Fin n) ℝ)
+def IsCompressedGenEigenpair {n r p : ℕ} (A E : Matrix (Fin n) (Fin n) ℂ)
+    (M : Matrix (Fin n) (Fin r) ℂ) (ML : Matrix (Fin p) (Fin n) ℂ)
     (lam : ℂ) (v : Fin r → ℂ) : Prop :=
-  v ≠ 0 ∧ complexifyMatrix (ML * A * M) *ᵥ v = lam • (complexifyMatrix (ML * E * M) *ᵥ v)
+  v ≠ 0 ∧ (ML * A * M) *ᵥ v = lam • ((ML * E * M) *ᵥ v)
 
 /-- Definitional unfolding of `IsCompressedGenEigenpair`. -/
-theorem isCompressedGenEigenpair_def {n r p : ℕ} (A E : Matrix (Fin n) (Fin n) ℝ)
-    (M : Matrix (Fin n) (Fin r) ℝ) (ML : Matrix (Fin p) (Fin n) ℝ)
+theorem isCompressedGenEigenpair_def {n r p : ℕ} (A E : Matrix (Fin n) (Fin n) ℂ)
+    (M : Matrix (Fin n) (Fin r) ℂ) (ML : Matrix (Fin p) (Fin n) ℂ)
     (lam : ℂ) (v : Fin r → ℂ) :
     IsCompressedGenEigenpair A E M ML lam v ↔
-      v ≠ 0 ∧ complexifyMatrix (ML * A * M) *ᵥ v = lam • (complexifyMatrix (ML * E * M) *ᵥ v) :=
+      v ≠ 0 ∧ (ML * A * M) *ᵥ v = lam • ((ML * E * M) *ᵥ v) :=
   Iff.rfl
 
 /-- Equivalence characterization of `IsCompressedGenEigenpair`. -/
 @[simp, grind =]
-theorem isCompressedGenEigenpair_iff {n r p : ℕ} (A E : Matrix (Fin n) (Fin n) ℝ)
-    (M : Matrix (Fin n) (Fin r) ℝ) (ML : Matrix (Fin p) (Fin n) ℝ)
+theorem isCompressedGenEigenpair_iff {n r p : ℕ} (A E : Matrix (Fin n) (Fin n) ℂ)
+    (M : Matrix (Fin n) (Fin r) ℂ) (ML : Matrix (Fin p) (Fin n) ℂ)
     (lam : ℂ) (v : Fin r → ℂ) :
     IsCompressedGenEigenpair A E M ML lam v ↔
-      v ≠ 0 ∧ complexifyMatrix (ML * A * M) *ᵥ v = lam • (complexifyMatrix (ML * E * M) *ᵥ v) :=
+      v ≠ 0 ∧ (ML * A * M) *ᵥ v = lam • ((ML * E * M) *ᵥ v) :=
   Iff.rfl
 
 /-- If $(\lambda, v)$ is a compressed generalized eigenpair of $(M_L A M, M_L E M)$ with
-$M_L M = I$ and the generalized defect $(A - \lambda E) M v$ lies in the complexified column
-space of $M$, then $(\lambda, M v)$ is an exact generalized eigenpair of $(A, E)$. -/
-theorem isGenEigenpair_lift_of_mem_range {n r : ℕ} (A E : Matrix (Fin n) (Fin n) ℝ)
-    (M : Matrix (Fin n) (Fin r) ℝ) (ML : Matrix (Fin r) (Fin n) ℝ)
+$M_L M = I$ and the generalized defect $(A - \lambda E) M v$ lies in the column space of $M$,
+then $(\lambda, M v)$ is an exact generalized eigenpair of $(A, E)$. -/
+theorem isGenEigenpair_lift_of_mem_range {n r : ℕ} (A E : Matrix (Fin n) (Fin n) ℂ)
+    (M : Matrix (Fin n) (Fin r) ℂ) (ML : Matrix (Fin r) (Fin n) ℂ)
     (hML : ML * M = 1) {lam : ℂ} {v : Fin r → ℂ}
     (hcomp : IsCompressedGenEigenpair A E M ML lam v)
-    (hrange : ∃ u : Fin r → ℂ,
-      complexifyMatrix A *ᵥ (complexifyMatrix M *ᵥ v) -
-        lam • (complexifyMatrix E *ᵥ (complexifyMatrix M *ᵥ v)) = complexifyMatrix M *ᵥ u) :
-    IsGenEigenpair A E lam (complexifyMatrix M *ᵥ v) := by
-  have hcmul {a b c : ℕ} (B₁ : Matrix (Fin a) (Fin b) ℝ) (B₂ : Matrix (Fin b) (Fin c) ℝ) :
-      complexifyMatrix (B₁ * B₂) = complexifyMatrix B₁ * complexifyMatrix B₂ := by
-    ext i j; simp [Matrix.mul_apply]
-  have hMLc : complexifyMatrix ML * complexifyMatrix M = 1 := by
-    rw [← hcmul, hML]
-    ext i j; by_cases hij : i = j <;> simp [hij, Matrix.one_apply]
-  have hMc_inj : Function.Injective (complexifyMatrix M).mulVec := by
+    (hrange : ∃ u : Fin r → ℂ, A *ᵥ (M *ᵥ v) - lam • (E *ᵥ (M *ᵥ v)) = M *ᵥ u) :
+    IsGenEigenpair A E lam (M *ᵥ v) := by
+  have hM_inj : Function.Injective M.mulVec := by
     intro u₁ u₂ hu
-    have hmul := congrArg (fun z ↦ complexifyMatrix ML *ᵥ z) hu
-    rwa [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, hMLc, Matrix.one_mulVec,
+    have hmul := congrArg (fun z ↦ ML *ᵥ z) hu
+    rwa [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, hML, Matrix.one_mulVec,
       Matrix.one_mulVec] at hmul
-  refine ⟨fun hw0 ↦ hcomp.1 (hMc_inj (hw0.trans (Matrix.mulVec_zero _).symm)), ?_⟩
+  refine ⟨fun hw0 ↦ hcomp.1 (hM_inj (hw0.trans (Matrix.mulVec_zero _).symm)), ?_⟩
   rcases hrange with ⟨u, hu⟩
-  have hMLu : complexifyMatrix ML *ᵥ (complexifyMatrix M *ᵥ u) = 0 := by
+  have hMLu : ML *ᵥ (M *ᵥ u) = 0 := by
     rw [← hu, Matrix.mulVec_sub, Matrix.mulVec_smul,
-      Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, ← hcmul, ← hcmul,
-      Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, ← hcmul, ← hcmul,
+      Matrix.mulVec_mulVec, Matrix.mulVec_mulVec,
+      Matrix.mulVec_mulVec, Matrix.mulVec_mulVec,
       hcomp.2, sub_self]
   have hu0 : u = 0 := by
-    rwa [Matrix.mulVec_mulVec, hMLc, Matrix.one_mulVec] at hMLu
+    rwa [Matrix.mulVec_mulVec, hML, Matrix.one_mulVec] at hMLu
   rw [hu0, Matrix.mulVec_zero] at hu
   exact sub_eq_zero.mp hu
 
@@ -602,22 +664,17 @@ $A w = \lambda E w$ with $\lambda \neq 0$, then the real subspaces
 $\mathrm{span}\{\mathrm{Re}(A w), \mathrm{Im}(A w)\}$ and
 $\mathrm{span}\{\mathrm{Re}(E w), \mathrm{Im}(E w)\}$ coincide. -/
 theorem span_real_imag_eq_of_isGenEigenpair {n r : ℕ}
-    (A E : Matrix (Fin n) (Fin n) ℝ) (M : Matrix (Fin n) (Fin r) ℝ)
+    (A E : Matrix (Fin n) (Fin n) ℂ) (M : Matrix (Fin n) (Fin r) ℂ)
     (lam : ℂ) (hlam : lam ≠ 0) (v : Fin r → ℂ)
-    (heig : complexifyMatrix A *ᵥ (complexifyMatrix M *ᵥ v) =
-      lam • (complexifyMatrix E *ᵥ (complexifyMatrix M *ᵥ v))) :
-    Submodule.span ℝ
-        ({reVec (complexifyMatrix A *ᵥ (complexifyMatrix M *ᵥ v)),
-          imVec (complexifyMatrix A *ᵥ (complexifyMatrix M *ᵥ v))} : Set (Fin n → ℝ)) =
-      Submodule.span ℝ
-        ({reVec (complexifyMatrix E *ᵥ (complexifyMatrix M *ᵥ v)),
-          imVec (complexifyMatrix E *ᵥ (complexifyMatrix M *ᵥ v))} : Set (Fin n → ℝ)) := by
-  let w := complexifyMatrix M *ᵥ v
-  have hinv : complexifyMatrix E *ᵥ w = lam⁻¹ • (complexifyMatrix A *ᵥ w) := by
+    (heig : A *ᵥ (M *ᵥ v) = lam • (E *ᵥ (M *ᵥ v))) :
+    Submodule.span ℝ ({reVec (A *ᵥ (M *ᵥ v)), imVec (A *ᵥ (M *ᵥ v))} : Set (Fin n → ℝ)) =
+      Submodule.span ℝ ({reVec (E *ᵥ (M *ᵥ v)), imVec (E *ᵥ (M *ᵥ v))} : Set (Fin n → ℝ)) := by
+  let w := M *ᵥ v
+  have hinv : E *ᵥ w = lam⁻¹ • (A *ᵥ w) := by
     rw [heig, smul_smul, inv_mul_cancel₀ hlam, one_smul]
   refine le_antisymm ?_ ?_
-  · rw [heig]; exact span_reVec_imVec_smul_le lam (complexifyMatrix E *ᵥ w)
-  · rw [hinv]; exact span_reVec_imVec_smul_le lam⁻¹ (complexifyMatrix A *ᵥ w)
+  · rw [heig]; exact span_reVec_imVec_smul_le lam (E *ᵥ w)
+  · rw [hinv]; exact span_reVec_imVec_smul_le lam⁻¹ (A *ᵥ w)
 
 /-- Compatibility of $w = M v$ with the algebraic constraint $C w = 0$ whenever
 $\ker(C) = \mathrm{range}(M)$. -/
@@ -644,7 +701,7 @@ theorem complexifyMatrix_mulVec_eq_zero_of_ker_eq_range {n q r : ℕ}
     rw [him_cw, him_w, him]; rfl
 
 /-- Laminar plane Poiseuille base velocity profile $\bar{u}(z) = 1 - z^2$ on $[-1, 1]$. -/
-def poiseuilleBaseFlow (z : ℝ) : ℝ := 1 - z ^ 2
+@[expose] def poiseuilleBaseFlow (z : ℝ) : ℝ := 1 - z ^ 2
 
 /-- Definitional unfolding of `poiseuilleBaseFlow`. -/
 theorem poiseuilleBaseFlow_def (z : ℝ) : poiseuilleBaseFlow z = 1 - z ^ 2 := rfl
@@ -817,99 +874,132 @@ end GeneralizedEigenvaluesAndOrrSommerfeld
 section AcousticWaveEquation
 
 /-- A smooth solution $(p(x, t), u(x, t))$ of the 1D acoustic wave system
-$\partial_t p = \partial_x u$, $\partial_t u = \partial_x p$. -/
+$\partial_t p = \partial_x u$, $\partial_t u = \partial_x p$ on the domain
+$(x, t) \in [-1, 1] \times [0, \infty)$. -/
 def IsSmoothAcousticSolution (p u : ℝ → ℝ → ℝ) : Prop :=
-  ContDiff ℝ ⊤ (Function.uncurry p) ∧ ContDiff ℝ ⊤ (Function.uncurry u) ∧
-    (∀ x t, deriv (fun s ↦ p x s) t = deriv (fun y ↦ u y t) x) ∧
-    (∀ x t, deriv (fun s ↦ u x s) t = deriv (fun y ↦ p y t) x)
+  ContDiffOn ℝ ⊤ (Function.uncurry p) (Set.Icc (-1 : ℝ) 1 ×ˢ Set.Ici (0 : ℝ)) ∧
+    ContDiffOn ℝ ⊤ (Function.uncurry u) (Set.Icc (-1 : ℝ) 1 ×ˢ Set.Ici (0 : ℝ)) ∧
+    (∀ x ∈ Set.Icc (-1 : ℝ) 1, ∀ t ∈ Set.Ici (0 : ℝ),
+      derivWithin (fun s ↦ p x s) (Set.Ici 0) t =
+        derivWithin (fun y ↦ u y t) (Set.Icc (-1) 1) x) ∧
+    (∀ x ∈ Set.Icc (-1 : ℝ) 1, ∀ t ∈ Set.Ici (0 : ℝ),
+      derivWithin (fun s ↦ u x s) (Set.Ici 0) t =
+        derivWithin (fun y ↦ p y t) (Set.Icc (-1) 1) x)
 
 /-- Definitional unfolding of `IsSmoothAcousticSolution`. -/
 theorem isSmoothAcousticSolution_def (p u : ℝ → ℝ → ℝ) :
     IsSmoothAcousticSolution p u ↔
-      ContDiff ℝ ⊤ (Function.uncurry p) ∧ ContDiff ℝ ⊤ (Function.uncurry u) ∧
-        (∀ x t, deriv (fun s ↦ p x s) t = deriv (fun y ↦ u y t) x) ∧
-        (∀ x t, deriv (fun s ↦ u x s) t = deriv (fun y ↦ p y t) x) := Iff.rfl
+      ContDiffOn ℝ ⊤ (Function.uncurry p) (Set.Icc (-1 : ℝ) 1 ×ˢ Set.Ici (0 : ℝ)) ∧
+        ContDiffOn ℝ ⊤ (Function.uncurry u) (Set.Icc (-1 : ℝ) 1 ×ˢ Set.Ici (0 : ℝ)) ∧
+        (∀ x ∈ Set.Icc (-1 : ℝ) 1, ∀ t ∈ Set.Ici (0 : ℝ),
+          derivWithin (fun s ↦ p x s) (Set.Ici 0) t =
+            derivWithin (fun y ↦ u y t) (Set.Icc (-1) 1) x) ∧
+        (∀ x ∈ Set.Icc (-1 : ℝ) 1, ∀ t ∈ Set.Ici (0 : ℝ),
+          derivWithin (fun s ↦ u x s) (Set.Ici 0) t =
+            derivWithin (fun y ↦ p y t) (Set.Icc (-1) 1) x) := Iff.rfl
 
 /-- Equivalence characterization of `IsSmoothAcousticSolution`. -/
 @[simp, grind =]
 theorem isSmoothAcousticSolution_iff (p u : ℝ → ℝ → ℝ) :
     IsSmoothAcousticSolution p u ↔
-      ContDiff ℝ ⊤ (Function.uncurry p) ∧ ContDiff ℝ ⊤ (Function.uncurry u) ∧
-        (∀ x t, deriv (fun s ↦ p x s) t = deriv (fun y ↦ u y t) x) ∧
-        (∀ x t, deriv (fun s ↦ u x s) t = deriv (fun y ↦ p y t) x) := Iff.rfl
+      ContDiffOn ℝ ⊤ (Function.uncurry p) (Set.Icc (-1 : ℝ) 1 ×ˢ Set.Ici (0 : ℝ)) ∧
+        ContDiffOn ℝ ⊤ (Function.uncurry u) (Set.Icc (-1 : ℝ) 1 ×ˢ Set.Ici (0 : ℝ)) ∧
+        (∀ x ∈ Set.Icc (-1 : ℝ) 1, ∀ t ∈ Set.Ici (0 : ℝ),
+          derivWithin (fun s ↦ p x s) (Set.Ici 0) t =
+            derivWithin (fun y ↦ u y t) (Set.Icc (-1) 1) x) ∧
+        (∀ x ∈ Set.Icc (-1 : ℝ) 1, ∀ t ∈ Set.Ici (0 : ℝ),
+          derivWithin (fun s ↦ u x s) (Set.Ici 0) t =
+            derivWithin (fun y ↦ p y t) (Set.Icc (-1) 1) x) := Iff.rfl
 
 /-- Equivalence between higher time derivatives and higher spatial derivatives along smooth
-solutions of the 1D acoustic wave equation. -/
+solutions of the 1D acoustic wave equation on $[-1, 1] \times [0, \infty)$. -/
 theorem acoustic_iterated_time_deriv_eq_spatial {p u : ℝ → ℝ → ℝ}
-    (hsol : IsSmoothAcousticSolution p u) (k : ℕ) (x t : ℝ) :
-    (iteratedDeriv (2 * k) (fun s ↦ p x s) t = iteratedDeriv (2 * k) (fun y ↦ p y t) x ∧
-      iteratedDeriv (2 * k) (fun s ↦ u x s) t = iteratedDeriv (2 * k) (fun y ↦ u y t) x) ∧
-    (iteratedDeriv (2 * k + 1) (fun s ↦ p x s) t = iteratedDeriv (2 * k + 1) (fun y ↦ u y t) x ∧
-      iteratedDeriv (2 * k + 1) (fun s ↦ u x s) t =
-        iteratedDeriv (2 * k + 1) (fun y ↦ p y t) x) := by
+    (hsol : IsSmoothAcousticSolution p u) (k : ℕ)
+    (x : ℝ) (hx : x ∈ Set.Icc (-1 : ℝ) 1) (t : ℝ) (ht : t ∈ Set.Ici (0 : ℝ)) :
+    (iteratedDerivWithin (2 * k) (fun s ↦ p x s) (Set.Ici 0) t =
+        iteratedDerivWithin (2 * k) (fun y ↦ p y t) (Set.Icc (-1) 1) x ∧
+      iteratedDerivWithin (2 * k) (fun s ↦ u x s) (Set.Ici 0) t =
+        iteratedDerivWithin (2 * k) (fun y ↦ u y t) (Set.Icc (-1) 1) x) ∧
+    (iteratedDerivWithin (2 * k + 1) (fun s ↦ p x s) (Set.Ici 0) t =
+        iteratedDerivWithin (2 * k + 1) (fun y ↦ u y t) (Set.Icc (-1) 1) x ∧
+      iteratedDerivWithin (2 * k + 1) (fun s ↦ u x s) (Set.Ici 0) t =
+        iteratedDerivWithin (2 * k + 1) (fun y ↦ p y t) (Set.Icc (-1) 1) x) := by
   induction k generalizing x t with
-  | zero => simp [hsol.2.2.1 x t, hsol.2.2.2 x t]
+  | zero => simp [hsol.2.2.1 x hx t ht, hsol.2.2.2 x hx t ht]
   | succ k ih =>
-    have heven : ∀ s : ℝ,
-        iteratedDeriv (2 * (k + 1)) (fun r ↦ p x r) s =
-          iteratedDeriv (2 * (k + 1)) (fun y ↦ p y s) x ∧
-        iteratedDeriv (2 * (k + 1)) (fun r ↦ u x r) s =
-          iteratedDeriv (2 * (k + 1)) (fun y ↦ u y s) x := fun s ↦ by
-      have hp1 : iteratedDeriv (2 * k + 1) (fun r ↦ p x r) =
-          fun r ↦ iteratedDeriv (2 * k + 1) (fun y ↦ u y r) x := by ext r; exact (ih x r).2.1
-      have hu1 : iteratedDeriv (2 * k + 1) (fun r ↦ u x r) =
-          fun r ↦ iteratedDeriv (2 * k + 1) (fun y ↦ p y r) x := by ext r; exact (ih x r).2.2
-      have hpde_u : (fun y ↦ deriv (fun r ↦ u y r) s) = deriv (fun y ↦ p y s) := by
-        ext y; exact hsol.2.2.2 y s
-      have hpde_p : (fun y ↦ deriv (fun r ↦ p y r) s) = deriv (fun y ↦ u y s) := by
-        ext y; exact hsol.2.2.1 y s
+    have heven : ∀ s ∈ Set.Ici (0 : ℝ),
+        iteratedDerivWithin (2 * (k + 1)) (fun r ↦ p x r) (Set.Ici 0) s =
+          iteratedDerivWithin (2 * (k + 1)) (fun y ↦ p y s) (Set.Icc (-1) 1) x ∧
+        iteratedDerivWithin (2 * (k + 1)) (fun r ↦ u x r) (Set.Ici 0) s =
+          iteratedDerivWithin (2 * (k + 1)) (fun y ↦ u y s) (Set.Icc (-1) 1) x := fun s hs ↦ by
+      have hp1 : Set.EqOn (iteratedDerivWithin (2 * k + 1) (fun r ↦ p x r) (Set.Ici 0))
+          (fun r ↦ iteratedDerivWithin (2 * k + 1) (fun y ↦ u y r) (Set.Icc (-1) 1) x)
+          (Set.Ici 0) :=
+        fun r hr ↦ (ih x hx r hr).2.1
+      have hu1 : Set.EqOn (iteratedDerivWithin (2 * k + 1) (fun r ↦ u x r) (Set.Ici 0))
+          (fun r ↦ iteratedDerivWithin (2 * k + 1) (fun y ↦ p y r) (Set.Icc (-1) 1) x)
+          (Set.Ici 0) :=
+        fun r hr ↦ (ih x hx r hr).2.2
+      have hpde_u : Set.EqOn (fun y ↦ derivWithin (fun r ↦ u y r) (Set.Ici 0) s)
+          (derivWithin (fun y ↦ p y s) (Set.Icc (-1) 1)) (Set.Icc (-1) 1) :=
+        fun y hy ↦ hsol.2.2.2 y hy s hs
+      have hpde_p : Set.EqOn (fun y ↦ derivWithin (fun r ↦ p y r) (Set.Ici 0) s)
+          (derivWithin (fun y ↦ u y s) (Set.Icc (-1) 1)) (Set.Icc (-1) 1) :=
+        fun y hy ↦ hsol.2.2.1 y hy s hs
       have hord : 2 * (k + 1) = (2 * k + 1) + 1 := by omega
-      have hsw_u := deriv_iteratedDeriv_swap hsol.2.1 (2 * k + 1) x s
-      have hsw_p := deriv_iteratedDeriv_swap hsol.1 (2 * k + 1) x s
+      have hsw_u := derivWithin_iteratedDerivWithin_swap hsol.2.1 (2 * k + 1) hx hs
+      have hsw_p := derivWithin_iteratedDerivWithin_swap hsol.1 (2 * k + 1) hx hs
       dsimp only [Function.uncurry] at hsw_u hsw_p
       refine ⟨?_, ?_⟩
-      · rw [hord, iteratedDeriv_succ, hp1, hsw_u, hpde_u, ← iteratedDeriv_succ']
-      · rw [hord, iteratedDeriv_succ, hu1, hsw_p, hpde_p, ← iteratedDeriv_succ']
-    refine ⟨heven t, ?_, ?_⟩
-    · have hp2 : iteratedDeriv (2 * (k + 1)) (fun r ↦ p x r) =
-          fun r ↦ iteratedDeriv (2 * (k + 1)) (fun y ↦ p y r) x := by ext r; exact (heven r).1
-      have hpde_p : (fun y ↦ deriv (fun r ↦ p y r) t) = deriv (fun y ↦ u y t) := by
-        ext y; exact hsol.2.2.1 y t
-      have hsw_p := deriv_iteratedDeriv_swap hsol.1 (2 * (k + 1)) x t
+      · rw [hord, iteratedDerivWithin_succ, derivWithin_congr hp1 (hp1 hs), hsw_u,
+          iteratedDerivWithin_congr hpde_u hx, ← iteratedDerivWithin_succ']
+      · rw [hord, iteratedDerivWithin_succ, derivWithin_congr hu1 (hu1 hs), hsw_p,
+          iteratedDerivWithin_congr hpde_p hx, ← iteratedDerivWithin_succ']
+    refine ⟨heven t ht, ?_, ?_⟩
+    · have hp2 : Set.EqOn (iteratedDerivWithin (2 * (k + 1)) (fun r ↦ p x r) (Set.Ici 0))
+          (fun r ↦ iteratedDerivWithin (2 * (k + 1)) (fun y ↦ p y r) (Set.Icc (-1) 1) x)
+          (Set.Ici 0) :=
+        fun r hr ↦ (heven r hr).1
+      have hpde_p : Set.EqOn (fun y ↦ derivWithin (fun r ↦ p y r) (Set.Ici 0) t)
+          (derivWithin (fun y ↦ u y t) (Set.Icc (-1) 1)) (Set.Icc (-1) 1) :=
+        fun y hy ↦ hsol.2.2.1 y hy t ht
+      have hsw_p := derivWithin_iteratedDerivWithin_swap hsol.1 (2 * (k + 1)) hx ht
       dsimp only [Function.uncurry] at hsw_p
-      rw [iteratedDeriv_succ, hp2, hsw_p, hpde_p, ← iteratedDeriv_succ']
-    · have hu2 : iteratedDeriv (2 * (k + 1)) (fun r ↦ u x r) =
-          fun r ↦ iteratedDeriv (2 * (k + 1)) (fun y ↦ u y r) x := by ext r; exact (heven r).2
-      have hpde_u : (fun y ↦ deriv (fun r ↦ u y r) t) = deriv (fun y ↦ p y t) := by
-        ext y; exact hsol.2.2.2 y t
-      have hsw_u := deriv_iteratedDeriv_swap hsol.2.1 (2 * (k + 1)) x t
+      rw [iteratedDerivWithin_succ, derivWithin_congr hp2 (hp2 ht), hsw_p,
+        iteratedDerivWithin_congr hpde_p hx, ← iteratedDerivWithin_succ']
+    · have hu2 : Set.EqOn (iteratedDerivWithin (2 * (k + 1)) (fun r ↦ u x r) (Set.Ici 0))
+          (fun r ↦ iteratedDerivWithin (2 * (k + 1)) (fun y ↦ u y r) (Set.Icc (-1) 1) x)
+          (Set.Ici 0) :=
+        fun r hr ↦ (heven r hr).2
+      have hpde_u : Set.EqOn (fun y ↦ derivWithin (fun r ↦ u y r) (Set.Ici 0) t)
+          (derivWithin (fun y ↦ p y t) (Set.Icc (-1) 1)) (Set.Icc (-1) 1) :=
+        fun y hy ↦ hsol.2.2.2 y hy t ht
+      have hsw_u := derivWithin_iteratedDerivWithin_swap hsol.2.1 (2 * (k + 1)) hx ht
       dsimp only [Function.uncurry] at hsw_u
-      rw [iteratedDeriv_succ, hu2, hsw_u, hpde_u, ← iteratedDeriv_succ']
+      rw [iteratedDerivWithin_succ, derivWithin_congr hu2 (hu2 ht), hsw_u,
+        iteratedDerivWithin_congr hpde_u hx, ← iteratedDerivWithin_succ']
 
 /-- **Infinite Tower of Implicit Boundary Conditions for the 1D Acoustic Wave Equation**:
-if $p(\pm 1, t) = 0$ for all $t \ge 0$ along a smooth acoustic solution $(p, u)$, then
-$\partial_x^{2k} p(\pm 1, t) = 0$ and $\partial_x^{2k+1} u(\pm 1, t) = 0$ for every
-$t \ge 0$ and $k \in \mathbb{N}$. -/
+if $p(\pm 1, t) = 0$ for all $t \ge 0$ along a smooth acoustic solution $(p, u)$ on
+$[-1, 1] \times [0, \infty)$, then $\partial_x^{2k} p(\pm 1, t) = 0$ and
+$\partial_x^{2k+1} u(\pm 1, t) = 0$ for every $t \ge 0$ and $k \in \mathbb{N}$. -/
 theorem acoustic_implicit_dirichlet_bc {p u : ℝ → ℝ → ℝ}
     (hsol : IsSmoothAcousticSolution p u)
     (hbc : ∀ t : ℝ, 0 ≤ t → p 1 t = 0 ∧ p (-1) t = 0)
     (t : ℝ) (ht : 0 ≤ t) (k : ℕ) :
-    iteratedDeriv (2 * k) (fun y ↦ p y t) 1 = 0 ∧
-      iteratedDeriv (2 * k) (fun y ↦ p y t) (-1) = 0 ∧
-      iteratedDeriv (2 * k + 1) (fun y ↦ u y t) 1 = 0 ∧
-      iteratedDeriv (2 * k + 1) (fun y ↦ u y t) (-1) = 0 := by
-  have hsmooth_p : ∀ x : ℝ, ContDiff ℝ ⊤ (fun s ↦ p x s) := fun x ↦
-    hsol.1.comp (contDiff_const.prodMk contDiff_id)
+    iteratedDerivWithin (2 * k) (fun y ↦ p y t) (Set.Icc (-1) 1) 1 = 0 ∧
+      iteratedDerivWithin (2 * k) (fun y ↦ p y t) (Set.Icc (-1) 1) (-1) = 0 ∧
+      iteratedDerivWithin (2 * k + 1) (fun y ↦ u y t) (Set.Icc (-1) 1) 1 = 0 ∧
+      iteratedDerivWithin (2 * k + 1) (fun y ↦ u y t) (Set.Icc (-1) 1) (-1) = 0 := by
   refine ⟨?_, ?_, ?_, ?_⟩
-  · rw [← (acoustic_iterated_time_deriv_eq_spatial hsol k 1 t).1.1]
-    exact iteratedDeriv_eq_zero_of_eqOn_Ici (hsmooth_p 1) (fun s hs ↦ (hbc s hs).1) (2 * k) ht
-  · rw [← (acoustic_iterated_time_deriv_eq_spatial hsol k (-1) t).1.1]
-    exact iteratedDeriv_eq_zero_of_eqOn_Ici (hsmooth_p (-1)) (fun s hs ↦ (hbc s hs).2) (2 * k) ht
-  · rw [← (acoustic_iterated_time_deriv_eq_spatial hsol k 1 t).2.1]
-    exact iteratedDeriv_eq_zero_of_eqOn_Ici (hsmooth_p 1) (fun s hs ↦ (hbc s hs).1) (2 * k + 1) ht
-  · rw [← (acoustic_iterated_time_deriv_eq_spatial hsol k (-1) t).2.1]
-    exact iteratedDeriv_eq_zero_of_eqOn_Ici (hsmooth_p (-1))
-      (fun s hs ↦ (hbc s hs).2) (2 * k + 1) ht
+  · rw [← (acoustic_iterated_time_deriv_eq_spatial hsol k 1 (by norm_num) t ht).1.1]
+    exact iteratedDerivWithin_eq_zero_of_eqOn_Ici (fun s hs ↦ (hbc s hs).1) (2 * k) ht
+  · rw [← (acoustic_iterated_time_deriv_eq_spatial hsol k (-1) (by norm_num) t ht).1.1]
+    exact iteratedDerivWithin_eq_zero_of_eqOn_Ici (fun s hs ↦ (hbc s hs).2) (2 * k) ht
+  · rw [← (acoustic_iterated_time_deriv_eq_spatial hsol k 1 (by norm_num) t ht).2.1]
+    exact iteratedDerivWithin_eq_zero_of_eqOn_Ici (fun s hs ↦ (hbc s hs).1) (2 * k + 1) ht
+  · rw [← (acoustic_iterated_time_deriv_eq_spatial hsol k (-1) (by norm_num) t ht).2.1]
+    exact iteratedDerivWithin_eq_zero_of_eqOn_Ici (fun s hs ↦ (hbc s hs).2) (2 * k + 1) ht
 
 /-- Exact analytical eigenvalues $\lambda_k = i \frac{k\pi}{2}$ ($k \in \mathbb{Z}$) of the 1D
 Dirichlet acoustic wave operator on $[-1, 1]$. -/
@@ -981,13 +1071,13 @@ theorem isSmoothAcousticSolution_standingWave :
       (fun x t ↦ Real.cos (Real.pi * t / 2) * Real.sin (Real.pi * (x + 1) / 2))
       (fun x t ↦ Real.sin (Real.pi * t / 2) * Real.cos (Real.pi * (x + 1) / 2)) := by
   refine ⟨?_, ?_, ?_, ?_⟩
-  · exact (Real.contDiff_cos.comp ((contDiff_const.mul contDiff_snd).div_const 2)).mul
+  · exact ((Real.contDiff_cos.comp ((contDiff_const.mul contDiff_snd).div_const 2)).mul
       (Real.contDiff_sin.comp
-        ((contDiff_const.mul (contDiff_fst.add contDiff_const)).div_const 2))
-  · exact (Real.contDiff_sin.comp ((contDiff_const.mul contDiff_snd).div_const 2)).mul
+        ((contDiff_const.mul (contDiff_fst.add contDiff_const)).div_const 2))).contDiffOn
+  · exact ((Real.contDiff_sin.comp ((contDiff_const.mul contDiff_snd).div_const 2)).mul
       (Real.contDiff_cos.comp
-        ((contDiff_const.mul (contDiff_fst.add contDiff_const)).div_const 2))
-  · intro x t; dsimp only
+        ((contDiff_const.mul (contDiff_fst.add contDiff_const)).div_const 2))).contDiffOn
+  · intro x hx_mem t ht_mem; dsimp only
     have ht : HasDerivAt (fun s : ℝ ↦ Real.pi * s / 2) (Real.pi / 2) t := by
       simpa [mul_div_assoc] using ((hasDerivAt_id t).const_mul Real.pi).div_const 2
     have hx : HasDerivAt (fun y : ℝ ↦ Real.pi * (y + 1) / 2) (Real.pi / 2) x := by
@@ -1002,8 +1092,9 @@ theorem isSmoothAcousticSolution_standingWave :
         (Real.sin (Real.pi * t / 2) * (-Real.sin (Real.pi * (x + 1) / 2) * (Real.pi / 2))) x := by
       simpa [Function.comp_def] using
         ((Real.hasDerivAt_cos _).comp x hx).const_mul (Real.sin (Real.pi * t / 2))
-    rw [hpt.deriv, hux.deriv]; ring
-  · intro x t; dsimp only
+    rw [hpt.hasDerivWithinAt.derivWithin (uniqueDiffOn_acousticTime t ht_mem),
+      hux.hasDerivWithinAt.derivWithin (uniqueDiffOn_acousticSpace x hx_mem)]; ring
+  · intro x hx_mem t ht_mem; dsimp only
     have ht : HasDerivAt (fun s : ℝ ↦ Real.pi * s / 2) (Real.pi / 2) t := by
       simpa [mul_div_assoc] using ((hasDerivAt_id t).const_mul Real.pi).div_const 2
     have hx : HasDerivAt (fun y : ℝ ↦ Real.pi * (y + 1) / 2) (Real.pi / 2) x := by
@@ -1018,7 +1109,8 @@ theorem isSmoothAcousticSolution_standingWave :
         (Real.cos (Real.pi * t / 2) * (Real.cos (Real.pi * (x + 1) / 2) * (Real.pi / 2))) x := by
       simpa [Function.comp_def] using
         ((Real.hasDerivAt_sin _).comp x hx).const_mul (Real.cos (Real.pi * t / 2))
-    rw [hut.deriv, hpx.deriv]; ring
+    rw [hut.hasDerivWithinAt.derivWithin (uniqueDiffOn_acousticTime t ht_mem),
+      hpx.hasDerivWithinAt.derivWithin (uniqueDiffOn_acousticSpace x hx_mem)]; ring
 
 /-- Compactly supported smooth bump initial pressure profile
 $p(x, 0) = \exp\bigl(-1 / (1 - (x / 0.3)^4)\bigr)$ for $|x| < 0.3$ and $0$ otherwise. -/
@@ -1063,13 +1155,13 @@ theorem isSmoothAcousticSolution_mode (k : ℤ) :
       (fun x t ↦ Real.sin ((k : ℝ) * Real.pi * t / 2) *
         Real.cos ((k : ℝ) * Real.pi * (x + 1) / 2)) := by
   refine ⟨?_, ?_, ?_, ?_⟩
-  · exact (Real.contDiff_cos.comp ((contDiff_const.mul contDiff_snd).div_const 2)).mul
+  · exact ((Real.contDiff_cos.comp ((contDiff_const.mul contDiff_snd).div_const 2)).mul
       (Real.contDiff_sin.comp
-        ((contDiff_const.mul (contDiff_fst.add contDiff_const)).div_const 2))
-  · exact (Real.contDiff_sin.comp ((contDiff_const.mul contDiff_snd).div_const 2)).mul
+        ((contDiff_const.mul (contDiff_fst.add contDiff_const)).div_const 2))).contDiffOn
+  · exact ((Real.contDiff_sin.comp ((contDiff_const.mul contDiff_snd).div_const 2)).mul
       (Real.contDiff_cos.comp
-        ((contDiff_const.mul (contDiff_fst.add contDiff_const)).div_const 2))
-  · intro x t; dsimp only
+        ((contDiff_const.mul (contDiff_fst.add contDiff_const)).div_const 2))).contDiffOn
+  · intro x hx_mem t ht_mem; dsimp only
     have ht : HasDerivAt (fun s : ℝ ↦ (k : ℝ) * Real.pi * s / 2) ((k : ℝ) * Real.pi / 2) t := by
       simpa [mul_div_assoc] using ((hasDerivAt_id t).const_mul ((k : ℝ) * Real.pi)).div_const 2
     have hx : HasDerivAt (fun y : ℝ ↦ (k : ℝ) * Real.pi * (y + 1) / 2)
@@ -1090,8 +1182,9 @@ theorem isSmoothAcousticSolution_mode (k : ℤ) :
           (-Real.sin ((k : ℝ) * Real.pi * (x + 1) / 2) * ((k : ℝ) * Real.pi / 2))) x := by
       simpa [Function.comp_def] using
         ((Real.hasDerivAt_cos _).comp x hx).const_mul (Real.sin ((k : ℝ) * Real.pi * t / 2))
-    rw [hpt.deriv, hux.deriv]; ring
-  · intro x t; dsimp only
+    rw [hpt.hasDerivWithinAt.derivWithin (uniqueDiffOn_acousticTime t ht_mem),
+      hux.hasDerivWithinAt.derivWithin (uniqueDiffOn_acousticSpace x hx_mem)]; ring
+  · intro x hx_mem t ht_mem; dsimp only
     have ht : HasDerivAt (fun s : ℝ ↦ (k : ℝ) * Real.pi * s / 2) ((k : ℝ) * Real.pi / 2) t := by
       simpa [mul_div_assoc] using ((hasDerivAt_id t).const_mul ((k : ℝ) * Real.pi)).div_const 2
     have hx : HasDerivAt (fun y : ℝ ↦ (k : ℝ) * Real.pi * (y + 1) / 2)
@@ -1112,32 +1205,46 @@ theorem isSmoothAcousticSolution_mode (k : ℤ) :
           (Real.cos ((k : ℝ) * Real.pi * (x + 1) / 2) * ((k : ℝ) * Real.pi / 2))) x := by
       simpa [Function.comp_def] using
         ((Real.hasDerivAt_sin _).comp x hx).const_mul (Real.cos ((k : ℝ) * Real.pi * t / 2))
-    rw [hut.deriv, hpx.deriv]; ring
+    rw [hut.hasDerivWithinAt.derivWithin (uniqueDiffOn_acousticTime t ht_mem),
+      hpx.hasDerivWithinAt.derivWithin (uniqueDiffOn_acousticSpace x hx_mem)]; ring
 
 /-- Modal truncation $A_r = V_r^L A_1 V_r$ of a compressed operator
-$A_1 \in \mathbb{R}^{m \times m}$ onto an $r$-dimensional subspace spanned by columns of $V_r$
+$A_1 \in K^{m \times m}$ onto an $r$-dimensional subspace spanned by columns of $V_r$
 (such as the $r$ modes with smallest Grassmann distance $\theta_l$). -/
-def modalTruncationOperator {m r : ℕ} (A₁ : Matrix (Fin m) (Fin m) ℝ)
-    (Vr : Matrix (Fin m) (Fin r) ℝ) (VrL : Matrix (Fin r) (Fin m) ℝ) :
-    Matrix (Fin r) (Fin r) ℝ :=
+@[expose] def modalTruncationOperator {K : Type*} [CommRing K] {m r : ℕ}
+    (A₁ : Matrix (Fin m) (Fin m) K) (Vr : Matrix (Fin m) (Fin r) K)
+    (VrL : Matrix (Fin r) (Fin m) K) : Matrix (Fin r) (Fin r) K :=
   VrL * A₁ * Vr
 
 /-- Definitional unfolding of `modalTruncationOperator`. -/
-theorem modalTruncationOperator_def {m r : ℕ} (A₁ : Matrix (Fin m) (Fin m) ℝ)
-    (Vr : Matrix (Fin m) (Fin r) ℝ) (VrL : Matrix (Fin r) (Fin m) ℝ) :
+theorem modalTruncationOperator_def {K : Type*} [CommRing K] {m r : ℕ}
+    (A₁ : Matrix (Fin m) (Fin m) K) (Vr : Matrix (Fin m) (Fin r) K)
+    (VrL : Matrix (Fin r) (Fin m) K) :
     modalTruncationOperator A₁ Vr VrL = VrL * A₁ * Vr :=
   rfl
 
-/-- If $V_r^L V_r = I$ and column $j$ of $V_r$ is an eigenvector of $A_1$ with eigenvalue $\lambda$,
-then the $j$-th standard basis vector is an eigenvector of the truncated operator
+/-- If $V_r^L V_r = I$ and column $j$ of $V_r$ is an eigenvector of $A_1$ with eigenvalue
+$\lambda \in K$, then the $j$-th standard basis vector is an eigenvector of the truncated operator
 $A_r = V_r^L A_1 V_r$ with the same eigenvalue $\lambda$. -/
-theorem modalTruncationOperator_mulVec_eigenvector {m r : ℕ}
-    (A₁ : Matrix (Fin m) (Fin m) ℝ) (Vr : Matrix (Fin m) (Fin r) ℝ)
-    (VrL : Matrix (Fin r) (Fin m) ℝ) (hVrL : VrL * Vr = 1) (j : Fin r) (lam : ℝ)
+theorem modalTruncationOperator_mulVec_eigenvector {K : Type*} [CommRing K] {m r : ℕ}
+    (A₁ : Matrix (Fin m) (Fin m) K) (Vr : Matrix (Fin m) (Fin r) K)
+    (VrL : Matrix (Fin r) (Fin m) K) (hVrL : VrL * Vr = 1) (j : Fin r) (lam : K)
     (heig : A₁ *ᵥ (Vr *ᵥ Pi.single j 1) = lam • (Vr *ᵥ Pi.single j 1)) :
     modalTruncationOperator A₁ Vr VrL *ᵥ Pi.single j 1 = lam • Pi.single j 1 := by
   rw [modalTruncationOperator_def, Matrix.mul_assoc, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
     heig, Matrix.mulVec_smul, Matrix.mulVec_mulVec, hVrL, Matrix.one_mulVec]
+
+/-- Complex-eigenvalue modal truncation for a real compressed operator
+$A_1 \in \mathbb{R}^{m \times m}$ (such as the discretized 1D acoustic wave operator with purely
+imaginary eigenvalues $\lambda \in \mathbb{C}$) and complex modal basis
+$V_r \in \mathbb{C}^{m \times r}$ with left inverse $V_r^L \in \mathbb{C}^{r \times m}$. -/
+theorem modalTruncationOperator_complexify_mulVec_eigenvector {m r : ℕ}
+    (A₁ : Matrix (Fin m) (Fin m) ℝ) (Vr : Matrix (Fin m) (Fin r) ℂ)
+    (VrL : Matrix (Fin r) (Fin m) ℂ) (hVrL : VrL * Vr = 1) (j : Fin r) (lam : ℂ)
+    (heig : complexifyMatrix A₁ *ᵥ (Vr *ᵥ Pi.single j 1) = lam • (Vr *ᵥ Pi.single j 1)) :
+    modalTruncationOperator (complexifyMatrix A₁) Vr VrL *ᵥ Pi.single j 1 =
+      lam • Pi.single j 1 :=
+  modalTruncationOperator_mulVec_eigenvector (complexifyMatrix A₁) Vr VrL hVrL j lam heig
 
 end AcousticWaveEquation
 

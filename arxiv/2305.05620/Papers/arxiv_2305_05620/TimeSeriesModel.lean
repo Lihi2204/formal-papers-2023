@@ -60,13 +60,13 @@ Grzegorz Rządkowski, "Normalized logistic wavelets: Applications to COVID-19 da
 * Section 3 (`logist_norm_gr.tex:213-353`, `arXiv:2305.05620v1`):
   * Finite differences (`logist_norm_gr.tex:224-229`): `firstDiff`, `secondDiff`,
     `secondDiff_eq`, linearity lemmas.
-  * Equations `(4a)`--`(4c)` (`logist_norm_gr.tex:231-246`):
+  * Eqs. (15)–(17) (`logist_norm_gr.tex:231-246`):
     `iteratedDeriv_two_logisticFun_eq_waveletChild`, `cwt_logisticFun_self`,
     `saturationLevelFromIndex`, `saturationLevelFromIndex_cwt_eq`.
-  * Confidence interval and Equation `(4cc)` (`logist_norm_gr.tex:248-259`):
+  * Confidence interval and Eq. (18) (`logist_norm_gr.tex:248-259`):
     `logisticFun_eq_prop_iff`, `logistic_confidence_interval_width`, `log_39_bounds`,
     `two_mul_log_39_bounds`.
-  * Equations `(4bb)`, peel-off, `(4d)`, and RMSE (`logist_norm_gr.tex:261-352`):
+  * Eq. (19), peel-off, Eq. (20), and RMSE (`logist_norm_gr.tex:261-352`):
     `logisticSum`, `peelWave`, `rmse`, `italyWaveXMax`, `italyWaveA`, `italyWaveB`,
     `italyCovidModel`, `waveOne_saturationLevel_bounds`.
 * Section 4 (`logist_norm_gr.tex:354-356`):
@@ -74,7 +74,10 @@ Grzegorz Rządkowski, "Normalized logistic wavelets: Applications to COVID-19 da
 
 ## Formalization Notes
 
-None.
+* `waveOne_saturationLevel_bounds` and `italyWave_wavelengths_approx` verify tight rational
+  enclosures around the rounded numerical estimates reported in `logist_norm_gr.tex:255-259`,
+  `logist_norm_gr.tex:308-310`, and `logist_norm_gr.tex:355-356`, complementing the exact
+  symbolic formulas `logistic_confidence_interval_width` and `saturationLevelFromIndex_cwt_eq`.
 -/
 
 public section
@@ -473,7 +476,7 @@ theorem rmse_eq_zero_iff {N : ℕ} (hN : 0 < N) (y f : ℕ → ℝ) :
     rw [h i (Finset.mem_range.mp hi), sub_self, sq, mul_zero]
 
 /-- Saturation levels $(x_{1,\max}, \dots, x_{5,\max}) = (15519, 6782, 10692, 2098, 269)$ of the
-five logistic waves in the Italy COVID-19 model (Equation `(4d)`). -/
+five logistic waves in the Italy COVID-19 model (Eq. (20)). -/
 def italyWaveXMax : Fin 5 → ℝ
   | 0 => 15519
   | 1 => 6782
@@ -481,8 +484,14 @@ def italyWaveXMax : Fin 5 → ℝ
   | 3 => 2098
   | 4 => 269
 
+/-- Unfolding lemma for `italyWaveXMax`. -/
+theorem italyWaveXMax_eq :
+    italyWaveXMax = ![15519, 6782, 10692, 2098, 269] := by
+  ext i
+  fin_cases i <;> rfl
+
 /-- Scale parameters $(a_1, \dots, a_5) = (6.4, 6.3, 14.1, 4.4, 2.3)$ of the five logistic waves
-in the Italy COVID-19 model (Equation `(4d)`). -/
+in the Italy COVID-19 model (Eq. (20)). -/
 def italyWaveA : Fin 5 → ℝ
   | 0 => 6.4
   | 1 => 6.3
@@ -490,8 +499,14 @@ def italyWaveA : Fin 5 → ℝ
   | 3 => 4.4
   | 4 => 2.3
 
+/-- Unfolding lemma for `italyWaveA`. -/
+theorem italyWaveA_eq :
+    italyWaveA = ![6.4, 6.3, 14.1, 4.4, 2.3] := by
+  ext i
+  fin_cases i <;> rfl
+
 /-- Inflection times $(b_1, \dots, b_5) = (33, 54, 71, 27, 172)$ (days) of the five logistic waves
-in the Italy COVID-19 model (Equation `(4d)`). -/
+in the Italy COVID-19 model (Eq. (20)). -/
 def italyWaveB : Fin 5 → ℝ
   | 0 => 33
   | 1 => 54
@@ -499,8 +514,14 @@ def italyWaveB : Fin 5 → ℝ
   | 3 => 27
   | 4 => 172
 
+/-- Unfolding lemma for `italyWaveB`. -/
+theorem italyWaveB_eq :
+    italyWaveB = ![33, 54, 71, 27, 172] := by
+  ext i
+  fin_cases i <;> rfl
+
 /-- Five-wave sum-of-logistics model `f(t)` for the first wave of COVID-19 deaths in Italy
-(Equation `(4d)`). -/
+(Eq. (20)). -/
 noncomputable def italyCovidModel (t : ℝ) : ℝ :=
   logisticSum italyWaveXMax italyWaveA italyWaveB t
 

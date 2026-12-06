@@ -30,15 +30,15 @@ laws.
 ## Source correspondence
 - Section 3 ↔ `ProvableAgent`, `ProvableWorld`,
   `provable_adj1_iff`, `provable_adj2_iff`, `provableWorld_nonemptiness_univ`
-- Proposition 11 ↔ `ProvableAgent.sound`, `ProvableWorld.sound`,
+- Proposition 12 ↔ `ProvableAgent.sound`, `ProvableWorld.sound`,
   `ProvableAgent.validAgent`, `ProvableWorld.validWorld`
-- Proposition 12, App. A.1 ↔ `provable_forallAgent_conj_iff`,
+- Proposition 13, App. A.1 ↔ `provable_forallAgent_conj_iff`,
   `provable_boxWorld_conj_iff`, `provable_K_forallAgent`, `provable_K_boxWorld`
-- Proposition 13, App. A.2 ↔
+- Proposition 14, App. A.2 ↔
   `provable_existsAgent_imp_forallAgent`, `provable_boxWorld_imp_boxWorld_existsAgent_boxWorld`,
   `provable_existsAgent_boxWorld_imp`, `provable_imp_forallAgent_diaWorld`,
   `provable_imp_boxWorld_existsAgent`, `provable_boxWorld_imp_diaWorld`
-- Proposition 14 (Section 3.1) ↔ `provable_locality`, `provable_locality_var`
+- Proposition 15 (Section 3.1) ↔ `provable_locality`, `provable_locality_var`
 
 ## Formalization Notes
 - Section 3 (`arxiv.tex:661`) swaps the $\heartsuit$ conditions for `RM` (`\mathsf{E}_a`,
@@ -121,8 +121,9 @@ theorem isTautology_def :
 /-- Evaluation with `v ψ := M.satisfiesAgent w ψ` agrees with `M.satisfiesAgent w`. -/
 theorem propEval_satisfiesAgent (M : ChromaticHypergraphModel.{u, v, w₁, w₂} A Ap ApE)
     (w : M.View a) : ∀ (φ : AgentFormula A Ap ApE a),
-    φ.propEval (fun ψ => M.satisfiesAgent w ψ) ↔ M.satisfiesAgent w φ
-  | .var _ | .bot | .diaWorld _ _ => by simp
+    φ.propEval (fun ψ => M.satisfiesAgent w ψ) ↔ M.satisfiesAgent w φ := fun
+  | .var p => by simp [M.satisfiesAgent_var w p]
+  | .bot | .diaWorld _ _ => by simp
   | .neg φ => by simp [propEval_satisfiesAgent M w φ]
   | .conj φ ψ => by simp [propEval_satisfiesAgent M w φ, propEval_satisfiesAgent M w ψ]
 
@@ -199,8 +200,9 @@ theorem isTautology_def :
 /-- Evaluation with `v Ψ := M.satisfiesWorld e Ψ` agrees with `M.satisfiesWorld e`. -/
 theorem propEval_satisfiesWorld (M : ChromaticHypergraphModel.{u, v, w₁, w₂} A Ap ApE)
     (e : M.Edge) : ∀ (Φ : WorldFormula A Ap ApE),
-    Φ.propEval (fun Ψ => M.satisfiesWorld e Ψ) ↔ M.satisfiesWorld e Φ
-  | .var _ | .bot | .existsAgent _ _ => by simp
+    Φ.propEval (fun Ψ => M.satisfiesWorld e Ψ) ↔ M.satisfiesWorld e Φ := fun
+  | .var p => by simp [M.satisfiesWorld_var e p]
+  | .bot | .existsAgent _ _ => by simp
   | .neg Φ => by simp [propEval_satisfiesWorld M e Φ]
   | .conj Φ Ψ => by simp [propEval_satisfiesWorld M e Φ, propEval_satisfiesWorld M e Ψ]
 
@@ -290,7 +292,7 @@ theorem provableWorld_nonemptiness_existsAgent (agents : List A) (hcover : ∀ a
   have h := ProvableWorld.ax_nonemptiness (Ap := Ap) (ApE := ApE) agents hcover
   rwa [List.map_congr_left fun a _ => WorldFormula.alive_def a] at h
 
-/-! ### Proposition 11: Soundness and Consistency -/
+/-! ### Proposition 12: Soundness and Consistency -/
 
 mutual
 private theorem provableAgent_sound_aux (M : ChromaticHypergraphModel.{u, v, w₁, w₂} A Ap ApE) :
@@ -422,6 +424,30 @@ theorem provableAgent_top : ProvableAgent (AgentFormula.top : AgentFormula A Ap 
 /-- Derivability of truth $\vdash_e \top$ for world formulas. -/
 theorem provableWorld_top : ProvableWorld (WorldFormula.top : WorldFormula A Ap ApE) :=
   ProvableWorld.taut fun v => by simp
+
+/-- Whenever `Ap a` has an atom `p`, primitive `.bot` is provably equivalent to $p \land \neg p$. -/
+theorem provableAgent_bot_biImp_var_conj_neg (p : Ap a) :
+    ProvableAgent (ApE := ApE)
+      ((AgentFormula.bot : AgentFormula A Ap ApE a).biImp (.conj (.var p) (.neg (.var p)))) :=
+  ProvableAgent.taut fun v => by simp
+
+/-- Whenever `ApE` has an atom `p`, primitive `.bot` is provably equivalent to $p \land \neg p$. -/
+theorem provableWorld_bot_biImp_var_conj_neg (p : ApE) :
+    ProvableWorld (A := A) (Ap := Ap)
+      ((WorldFormula.bot : WorldFormula A Ap ApE).biImp (.conj (.var p) (.neg (.var p)))) :=
+  ProvableWorld.taut fun v => by simp
+
+/-- Whenever `Ap a` has an atom `p`, `.top` is provably equivalent to $p \lor \neg p$. -/
+theorem provableAgent_top_biImp_var_disj_neg (p : Ap a) :
+    ProvableAgent (ApE := ApE)
+      ((AgentFormula.top : AgentFormula A Ap ApE a).biImp (.disj (.var p) (.neg (.var p)))) :=
+  ProvableAgent.taut fun v => by simp [em]
+
+/-- Whenever `ApE` has an atom `p`, `.top` is provably equivalent to $p \lor \neg p$. -/
+theorem provableWorld_top_biImp_var_disj_neg (p : ApE) :
+    ProvableWorld (A := A) (Ap := Ap)
+      ((WorldFormula.top : WorldFormula A Ap ApE).biImp (.disj (.var p) (.neg (.var p)))) :=
+  ProvableWorld.taut fun v => by simp [em]
 
 /-- Ex falso from contradictory derivable agent formulas. -/
 theorem provableAgent_absurd {φ ψ : AgentFormula A Ap ApE a}
@@ -559,7 +585,7 @@ theorem provableWorld_disjList_imp {Ψ : WorldFormula A Ap ApE}
 
 end PropositionalHelpers
 
-/-! ### Propositions 12–14 and Appendices A.1–A.2: Derived Modal Laws -/
+/-! ### Propositions 13–15 and Appendices A.1–A.2: Derived Modal Laws -/
 
 section ModalLaws
 variable {A : Type u} {Ap : A → Type w₁} {ApE : Type w₂} {a : A}

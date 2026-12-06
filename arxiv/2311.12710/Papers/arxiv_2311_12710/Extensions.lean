@@ -388,7 +388,7 @@ theorem setupAuditCheck_iff_honestSetupInv
     (encPk : EncPK) (setup : VoterSetup Plain Code Ciphertext Digest m na nv) :
     SetupAuditCheck params encPk setup.partials setup.ballot setup.hCA setup.ctE ↔
       setup.HonestSetupInv params encPk := by
-  rw [SetupAuditCheck, VoterSetup.honestSetupInv_iff]
+  rw [SetupAuditCheck, VoterSetup.honestSetupInv_iff params encPk setup]
 
 /-- **Secrecy of unaudited ballots under setup audit (`main.tex:576-578`)**: when every control
 component generates independent partial ballots `all : Id → Fin m → PartialBallot Code na nv` and
@@ -674,23 +674,90 @@ theorem setupAudit_detect_prob_ge_linear {Id : Type} [DecidableEq Id]
   rw [hstep4]
   exact tsub_le_tsub_left (hstep2 ▸ hstep1) 1
 
+/-- Detection probability when the audit set is the union `A_h ∪ ⋃_{j ≠ h} A_j` of per-CC audit
+subsets (`main.tex:578`): corrupt control components `j ≠ h` choose arbitrary subsets
+`corruptChoices j`, while honest control component `h` uniformly chooses an `nh`-element subset
+`A_h` from `total`. -/
+noncomputable def setupAuditUnionDetectProb {Id : Type} [DecidableEq Id] {m : ℕ}
+    (total bad : Finset Id) (h : Fin m) (corruptChoices : Fin m → Finset Id)
+    (nh : ℕ) (hnh : nh ≤ total.card) : ℝ≥0 :=
+  let corruptUnion := (Finset.univ.erase h).biUnion corruptChoices
+  Game.succProbability
+    ((@uniformOfFintype {A : Finset Id // A ∈ total.powersetCard nh} _
+      (powersetCard_nonempty hnh)).map fun A =>
+        decide (¬ Disjoint (A.1 ∪ corruptUnion) bad))
+
+/-- Adding arbitrary audit subsets from the `m - 1` corrupt control components can only increase the
+detection probability above the honest control component's `nh`-voter random audit. -/
+theorem setupAudit_detect_prob_le_union {Id : Type} [DecidableEq Id] {m : ℕ}
+    (total bad : Finset Id) (h : Fin m) (corruptChoices : Fin m → Finset Id)
+    (nh : ℕ) (hnh : nh ≤ total.card) :
+    setupAuditDetectProb total bad nh hnh ≤
+      setupAuditUnionDetectProb total bad h corruptChoices nh hnh := by
+  let α := {A : Finset Id // A ∈ total.powersetCard nh}
+  let _ : Nonempty α := powersetCard_nonempty hnh
+  let μ : PMF α := @uniformOfFintype α _ (powersetCard_nonempty hnh)
+  let corruptUnion := (Finset.univ.erase h).biUnion corruptChoices
+  have hle :
+      (μ.map fun A => decide (¬ Disjoint A.1 bad)) true ≤
+        (μ.map fun A => decide (¬ Disjoint (A.1 ∪ corruptUnion) bad)) true := by
+    simp only [PMF.map_apply, tsum_fintype]
+    refine Finset.sum_le_sum fun A _ => ?_
+    by_cases hdisj : Disjoint A.1 bad
+    · simp [hdisj]
+    · have hunion : ¬ Disjoint (A.1 ∪ corruptUnion) bad :=
+        fun hd => hdisj (Finset.disjoint_union_left.mp hd).1
+      simp [hdisj, hunion]
+  unfold setupAuditDetectProb setupAuditUnionDetectProb Game.succProbability
+  exact ENNReal.toNNReal_mono (PMF.apply_ne_top _ _) hle
+
+/-- **Certain detection in per-CC union setup audit (`main.tex:578`)**: if `|total| - |bad| < nh`,
+then the union of per-CC audit subsets detects cheating with probability `1` regardless of the
+`m - 1` corrupt control components' choices. -/
+theorem setupAudit_union_detect_prob_eq_one_of_gt {Id : Type} [DecidableEq Id] {m : ℕ}
+    (total bad : Finset Id) (hsub : bad ⊆ total) (h : Fin m)
+    (corruptChoices : Fin m → Finset Id) (nh : ℕ) (hnh : nh ≤ total.card)
+    (hgt : total.card - bad.card < nh) :
+    setupAuditUnionDetectProb total bad h corruptChoices nh hnh = 1 := by
+  refine le_antisymm (Game.succProbability_le_one _) ?_
+  rw [← setupAudit_detect_prob_eq_one_of_gt total bad hsub nh hnh hgt]
+  exact setupAudit_detect_prob_le_union total bad h corruptChoices nh hnh
+
+/-- **Linear lower bound for per-CC union setup audit (`main.tex:578`)**: if at least `1` voter
+setup is corrupted (`1 ≤ |bad|`) and honest control component `h` uniformly audits `nh` voters from
+`total`, then the per-CC union audit detects cheating with probability at least `nh / |total|`. -/
+theorem setupAudit_union_detect_prob_ge_linear {Id : Type} [DecidableEq Id] {m : ℕ}
+    (total bad : Finset Id) (hsub : bad ⊆ total) (h : Fin m)
+    (corruptChoices : Fin m → Finset Id) (nh : ℕ) (hnh : nh ≤ total.card)
+    (hbad : 1 ≤ bad.card) :
+    (nh : ℝ≥0) / (total.card : ℝ≥0) ≤
+      setupAuditUnionDetectProb total bad h corruptChoices nh hnh :=
+  le_trans (setupAudit_detect_prob_ge_linear total bad hsub nh hnh hbad)
+    (setupAudit_detect_prob_le_union total bad h corruptChoices nh hnh)
+
 /-! ### Unconditional non-degenerate joint-hypothesis witness -/
 
 /-- Concrete randomized public-key encryption scheme on `Fin 3` (`Yes`/`No`/`Abstain`,
-`main.tex:387`) used purely inside the joint non-vacuity witness. -/
-private noncomputable def witnessPKE : PKE Unit Unit (Fin 3) (Fin 3 × Fin 3) where
-  keyGen := return ((), ())
-  encrypt _ p := do
+`main.tex:387`) with `Fin 3` key space used inside the joint non-vacuity witness. -/
+private noncomputable def witnessPKE : PKE (Fin 3) (Fin 3) (Fin 3) (Fin 3 × Fin 3) where
+  keyGen := do
+    let k ← ProbComp.uniform (Fin 3)
+    return (k, k)
+  encrypt pk p := do
     let r ← ProbComp.uniform (Fin 3)
-    return (r, p + r)
-  decrypt _ ct := some (ct.2 - ct.1)
+    return (r, p + r + pk)
+  decrypt sk ct := some (ct.2 - ct.1 - sk)
 
 private theorem witnessPKE_correct : witnessPKE.Correct := by
-  intro ⟨pk, sk⟩ _ p ct hct
+  intro ⟨pk, sk⟩ hkey p ct hct
   simp only [witnessPKE, ProbComp.eval_bind, ProbComp.eval_uniform, ProbComp.eval_pure,
-    PMF.mem_support_bind_iff, PMF.mem_support_pure_iff] at hct
+    PMF.mem_support_bind_iff, PMF.mem_support_pure_iff] at hkey hct
+  rcases hkey with ⟨k, _, hk⟩
+  injection hk with hpk hsk
+  subst hpk; subst hsk
   rcases hct with ⟨r, _, rfl⟩
-  simp [witnessPKE, add_sub_cancel_right]
+  simp only [witnessPKE]
+  abel
 
 /-- Concrete deterministic signature scheme keyed by `ZMod 17` over `Fin 5 × (Fin 3 × Fin 3)`
 used purely inside the joint non-vacuity witness. -/
@@ -717,7 +784,7 @@ private theorem witnessSigScheme_correct : witnessSigScheme.Correct := by
 `eligible = {0, 1, 2, 3}` (leaving `4 ∉ eligible`). -/
 private noncomputable def witnessParams :
     ProtocolParams (Fin 5) (Fin 3) (Fin 3) (Fin 3 × Fin 3) (ZMod 17) (ZMod 17) (ZMod 17)
-      (ZMod 17 × (Fin 5 × (Fin 3 × Fin 3))) Unit Unit 3 17 13 where
+      (ZMod 17 × (Fin 5 × (Fin 3 × Fin 3))) (Fin 3) (Fin 3) 3 17 13 where
   eligible := {0, 1, 2, 3}
   ptc0 := Equiv.refl (Fin 3)
   hash := id
@@ -733,9 +800,9 @@ non-identity permutations), `ValidTallyProof`, `InVotesAgre`, `ValidVerifiableTa
 and `SetupAuditCheck`. -/
 theorem protocol_joint_nonvacuity :
     ∃ (params : ProtocolParams (Fin 5) (Fin 3) (Fin 3) (Fin 3 × Fin 3) (ZMod 17)
-        (ZMod 17) (ZMod 17) (ZMod 17 × (Fin 5 × (Fin 3 × Fin 3))) Unit Unit 3 17 13)
+        (ZMod 17) (ZMod 17) (ZMod 17 × (Fin 5 × (Fin 3 × Fin 3))) (Fin 3) (Fin 3) 3 17 13)
       (pk : Fin 3 → ZMod 17) (sk : Fin 3 → ZMod 17)
-      (encPk encSk : Unit)
+      (encPk encSk : Fin 3)
       (setup : Fin 5 → VoterSetup (Fin 3) (Fin 3) (Fin 3 × Fin 3) (ZMod 17) 3 17 13)
       (proofs : Finset (TallyProof (Fin 5) (Fin 3 × Fin 3)
         (ZMod 17 × (Fin 5 × (Fin 3 × Fin 3))) 3 17))
@@ -764,6 +831,8 @@ theorem protocol_joint_nonvacuity :
       SetupAuditCheck params encPk (setup 0).partials
         (setup 0).ballot (setup 0).hCA (setup 0).ctE := by
   classical
+  let encPk : Fin 3 := 1
+  let encSk : Fin 3 := 1
   let pk : Fin 3 → ZMod 17 := fun i => (i.val + 1 : ZMod 17)
   let sk : Fin 3 → ZMod 17 := pk
   let p0 : PartialBallot (Fin 3) 17 13 :=
@@ -774,7 +843,7 @@ theorem protocol_joint_nonvacuity :
     ⟨fun c => (c.val + 3 : ZMod 13), 2, 5, Equiv.refl (Fin 3)⟩
   let partials : Fin 3 → PartialBallot (Fin 3) 17 13 := ![p0, p1, p2]
   let B : Ballot (Fin 3) (Fin 3) 17 13 := mergePartialBallots (Equiv.refl (Fin 3)) partials
-  let ctE : Fin 3 → Fin 3 × Fin 3 := fun c => (1, B.ptc.symm c + 1)
+  let ctE : Fin 3 → Fin 3 × Fin 3 := fun c => (1, B.ptc.symm c + 1 + encPk)
   let voterSetup : VoterSetup (Fin 3) (Fin 3) (Fin 3 × Fin 3) (ZMod 17) 3 17 13 :=
     { ballot := B, partials := partials, hCA := B.ca, ctE := ctE }
   let setup : Fin 5 → VoterSetup (Fin 3) (Fin 3) (Fin 3 × Fin 3) (ZMod 17) 3 17 13 :=
@@ -794,7 +863,7 @@ theorem protocol_joint_nonvacuity :
     ⟨fun j => if j = 0 then {0, 1, 2, 3} else {0, 1}, fun _ => Equiv.refl (Fin 3),
       fun j => if j = 0 then 1 else 2⟩
   let choices : ∀ j : Fin 2, Finset (Fin 3) := fun j => if j = 0 then {0} else {0, 1}
-  have hSetup0 : voterSetup.HonestSetupInv witnessParams () := by
+  have hSetup0 : voterSetup.HonestSetupInv witnessParams encPk := by
     rw [VoterSetup.honestSetupInv_iff]
     refine ⟨rfl, rfl, fun c => ?_⟩
     simp only [voterSetup, witnessParams, witnessPKE, ctE, ProbComp.eval_bind,
@@ -842,7 +911,7 @@ theorem protocol_joint_nonvacuity :
       · exact ⟨pr0, by simp [proofs], rfl, rfl, hpr0_valid⟩
       · exact ⟨pr1, by simp [proofs], rfl, rfl, hpr1_valid⟩
   have hTally :
-      ValidVerifiableTally witnessParams.encScheme ()
+      ValidVerifiableTally witnessParams.encScheme encSk
         (agreedEntriesFromProofs witnessParams pk (fun id => (setup id).hCA) proofs) tally := by
     rw [hagreed, validVerifiableTally_iff]
     have hval_pair :
@@ -852,11 +921,15 @@ theorem protocol_joint_nonvacuity :
       rfl
     rw [hval_pair]
     simp only [tally, Multiset.insert_eq_cons, Multiset.map_cons, Multiset.map_singleton,
-      witnessParams, witnessPKE, e0, e1, ctE, add_sub_cancel_right, Equiv.symm_apply_apply]
-  refine ⟨witnessParams, pk, sk, (), (), setup, proofs, tally, log, cfg, choices,
+      witnessParams, witnessPKE, e0, e1, ctE, encPk, encSk, Equiv.symm_apply_apply]
+    decide
+  refine ⟨witnessParams, pk, sk, encPk, encSk, setup, proofs, tally, log, cfg, choices,
     witnessPKE_correct, witnessSigScheme_correct, ?_, ?_, ?_, ?_, ?_, hBptc_ne, ?_, ?_, hTally,
-    rfl, rfl, ?_, ?_, (setupAuditCheck_iff_honestSetupInv witnessParams () voterSetup).mpr hSetup0⟩
-  · simp [witnessParams, witnessPKE]
+    rfl, rfl, ?_, ?_,
+    (setupAuditCheck_iff_honestSetupInv witnessParams encPk voterSetup).mpr hSetup0⟩
+  · simp only [witnessParams, witnessPKE, ProbComp.eval_bind, ProbComp.eval_uniform,
+      ProbComp.eval_pure, PMF.mem_support_bind_iff, PMF.mem_support_pure_iff]
+    exact ⟨encPk, by simp [uniformOfFintype_apply], rfl⟩
   · intro i
     simp only [witnessParams, witnessSigScheme, ProbComp.eval_bind, ProbComp.eval_uniform,
       ProbComp.eval_pure, PMF.mem_support_bind_iff, PMF.mem_support_pure_iff]

@@ -1041,4 +1041,22 @@ theorem blindOrdering_fhe {E : FHEScheme} {secretWidth ciphertextWidth : ℕ →
     (blindOrderingKeyedCircuit k p true) (Fin.append x y) inputs hinputs outputs houtputs
   simpa only [eval_blindOrderingKeyedCircuit_asc] using h
 
+/-- Non-interactive FHE correctness of descending blind ordering (zero IRDE rounds). -/
+theorem blindOrdering_desc_fhe {E : FHEScheme} {secretWidth ciphertextWidth : ℕ → ℕ}
+    (D : DecryptionCircuits E secretWidth ciphertextWidth)
+    (hE : E.Correct) (hwidth : E.FixedWidth secretWidth ciphertextWidth)
+    (hD : Scheme.Bootstrappable D) (n : ℕ) (keys : List Bool × List Bool)
+    (hkeys : keys ∈ (ProbComp.eval ((FixedKey.scheme D).keyGen n)).support)
+    (k p : ℕ) (x y : BitString (k + p)) (inputs outputs : List (List Bool))
+    (hinputs : (FixedKey.scheme D).EncryptedWires ciphertextWidth n keys.2
+      (List.ofFn (Fin.append x y)) inputs)
+    (houtputs : outputs ∈ (ProbComp.eval
+      (blindEvaluate D n keys.1 (blindOrderingKeyedCircuit k p false) inputs)).support) :
+    (FixedKey.scheme D).EncryptedWires ciphertextWidth n keys.2
+      (List.ofFn (if BitString.equivFin k (recordKey y) < BitString.equivFin k (recordKey x)
+        then Fin.append x y else Fin.append y x)) outputs := by
+  have h := blindEvaluate_correct D hE hwidth hD n keys hkeys
+    (blindOrderingKeyedCircuit k p false) (Fin.append x y) inputs hinputs outputs houtputs
+  simpa only [eval_blindOrderingKeyedCircuit_desc] using h
+
 end Papers.arxiv_2310_13140

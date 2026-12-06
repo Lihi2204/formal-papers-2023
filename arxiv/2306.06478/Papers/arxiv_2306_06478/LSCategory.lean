@@ -61,7 +61,7 @@ All results are proved under standard Lean axioms.
 ## Source correspondence
 
 * `arXiv:2306.06478v1` (`main.tex`):
-  Section 12 (`\label{LS-CAT}`, lines 765–824).
+  Section 12 (lines 765–824).
 
 ## Formalization Notes
 
@@ -72,7 +72,7 @@ repaired bound `cupLength X ≤ hcatMV X`, and `cupLength_irrationalTorus_eq_one
 (`## Formalization Notes`, §4–§5).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -259,7 +259,7 @@ theorem hcatHoriz_le_hcatMV (X : Type*) [DiffeologicalSpace X] :
     hcatHoriz X ≤ hcatMV X :=
   le_iInf₂ fun _ ⟨α, hgen, hnull, _⟩ ↦ hcatHoriz_le α hgen hnull
 
-/-- **Repaired Theorem `BOUND` (`\label{BOUND}`, `main.tex:786`)**: for every diffeological space
+/-- **Repaired Theorem 12.5 (`BOUND`, `main.tex:786`)**: for every diffeological space
 `X`, the cup-product length is bounded above by the Mayer-Vietoris cohomological LS-category:
 $$\mathrm{cup}(X) \le \mathrm{hcat}_{\mathrm{MV}}(X).$$ -/
 theorem cupLength_le_hcatMV (X : Type*) [DiffeologicalSpace X] :

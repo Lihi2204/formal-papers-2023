@@ -139,8 +139,9 @@ theorem Context.rev_mul {α : Type*} {V : VPAlphabet α} (c₁ c₂ : Context V)
 /-- `Context.rev` commutes with application to well-matched words. -/
 theorem Context.rev_apply {α : Type*} {V : VPAlphabet α} (c : Context V)
     (w : WellMatchedWord V) :
-    (c.apply w).rev = c.rev.apply w.rev :=
-  WellMatchedWord.ext (by
+    (c.apply w).rev = c.rev.apply w.rev := by
+  have _ := c.left
+  exact WellMatchedWord.ext (by
     simp [WellMatchedWord.rev, Context.rev, Context.apply_val, List.reverse_append,
       List.append_assoc])
 

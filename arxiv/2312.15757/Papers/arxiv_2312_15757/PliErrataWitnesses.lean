@@ -503,10 +503,12 @@ theorem erratum_eq44_suboptimal_and_pliAnalogStep_nonmonotone :
           1 1 (1 / 2) (1 / 10) (1 / 100) 1 <
         pliSurrogateObj H st.Wbar st.Γ st.Z st.sel st.P st.W
           1 1 (1 / 2) (1 / 10) (1 / 100) 1 := by
-    dsimp only [st_an]
-    rw [pliAnalogStep_def, pliAnalogStepFrom_def, pliSurrogateObj_def, pliSurrogateObj_def]
-    change _ - (1 / 2 : ℝ) * 1 / (2 * 1) * pliAnalogSubproblemObj st.Wbar st.sel st.W st_an.P <
-      _ - (1 / 2 : ℝ) * 1 / (2 * 1) * pliAnalogSubproblemObj st.Wbar st.sel st.W st.P
+    rw [pliSurrogateObj_def, pliSurrogateObj_def, ← pliAnalogSubproblemObj_def,
+      ← pliAnalogSubproblemObj_def]
+    change wmmseObjective H st.Wbar st.Γ st.Z st.sel 1 1 (1 / 2) (1 / 10) (1 / 100) -
+        (1 / 2 : ℝ) * 1 / (2 * 1) * pliAnalogSubproblemObj st.Wbar st.sel st.W st_an.P <
+      wmmseObjective H st.Wbar st.Γ st.Z st.sel 1 1 (1 / 2) (1 / 10) (1 / 100) -
+        (1 / 2 : ℝ) * 1 / (2 * 1) * pliAnalogSubproblemObj st.Wbar st.sel st.W st.P
     rw [hobj_an, hobj_old]
     linarith
   have hbb_pen_ge :
@@ -544,7 +546,8 @@ theorem erratum_eq44_suboptimal_and_pliAnalogStep_nonmonotone :
           1 1 (1 / 2) (1 / 10) (1 / 100) 1 <
         pliSurrogateObj H st.Wbar st.Γ st.Z st.sel st.P st.W
           1 1 (1 / 2) (1 / 10) (1 / 100) 1 := by
-    rw [pliSurrogateObj_def, pliSurrogateObj_def]
+    rw [pliSurrogateObj_def, pliSurrogateObj_def, ← pliAnalogSubproblemObj_def,
+      ← pliAnalogSubproblemObj_def]
     change wmmseObjective H st.Wbar st.Γ st.Z st.sel 1 1 (1 / 2) (1 / 10) (1 / 100) -
         (1 / 2 : ℝ) * 1 / (2 * 1) * pliAnalogSubproblemObj st_bb.Wbar st_bb.sel st_bb.W st_bb.P <
       wmmseObjective H st.Wbar st.Γ st.Z st.sel 1 1 (1 / 2) (1 / 10) (1 / 100) -

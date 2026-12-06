@@ -42,8 +42,8 @@ of American options under model uncertainty*, `arXiv:2310.14473v2`).
 
 ## Source correspondence
 
-* Section 3 (`arXiv:2310.14473v2`, Proof of Proposition 2.2, Steps 1–3,
-  `\eqref{boundconvex}`–`\eqref{duallimit}`):
+* Section 3 (`arXiv:2310.14473v2`, Proof of Proposition 2.2, Steps 1–3, Eqs. (3.7)–(3.11),
+  `main.tex:634–656`):
   `Papers.arxiv_2310_14473.HasDualApproximantLimits`,
   `Papers.arxiv_2310_14473.exists_compact_exhaustion_and_bound_of_isIrreducibleConvexOrder`,
   `Papers.arxiv_2310_14473.exists_bound_at_right_endpoint`,

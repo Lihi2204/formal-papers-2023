@@ -43,7 +43,7 @@ Corresponds to compiled `main.tex` (`arXiv:2304.08035v1`),
 Section 4 intro and Subsection 4.1 (lines 456–636):
 - Example 4.1: `illPosedData`, `illPosedSource`, `illPosedness_example`,
   `illPosedness_example_of_piecewise`, `illPosedness_example_of_assumptionMain`.
-- Definition 4.2, `\eqref{sol_qrm_smooth}`, and `\eqref{qrm_opeq}`:
+- Definition 4.2, equations (4.3) and (4.4):
   `IsQrmMildSolution`, `qrmMildSolution`, `isQrmMildSolution_qrmMildSolution`,
   `unique_isQrmMildSolution`, `qrmForwardOp`, `mul_norm_le_norm_qrmForwardOp`, `qrmRegularizer`,
   `qrmRegularizerScale`, `qrmForwardOp_qrmRegularizerScale`, `qrmRegularizerScale_qrmForwardOp`,
@@ -61,7 +61,7 @@ Section 4 intro and Subsection 4.1 (lines 456–636):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2304_08035
 
@@ -81,8 +81,8 @@ noncomputable def illPosedData {d : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin d)
 /-- Definitional expansion of `illPosedData`. -/
 theorem illPosedData_def {d : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin d))}
     (basis : HilbertBasis ℕ ℝ (L2Space Ω)) (κ : ℕ → ℝ) (k : ℕ) :
-    illPosedData basis κ k = (κ k)⁻¹ • basis k :=
-  rfl
+    illPosedData basis κ k = (κ k)⁻¹ • basis k := by
+  unfold illPosedData; rfl
 
 /-- Exact source $\tilde{f}_k = \frac{1}{\kappa_k \mu_k} \varphi_k$ corresponding to
 $\tilde{h}_k$ in the ill-posedness counterexample. -/
@@ -94,8 +94,8 @@ noncomputable def illPosedSource {d : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin 
 /-- Definitional expansion of `illPosedSource`. -/
 theorem illPosedSource_def {d : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin d))}
     (basis : HilbertBasis ℕ ℝ (L2Space Ω)) (κ : ℕ → ℝ) (ψ : ℝ → ℝ) (τ : ℝ) (k : ℕ) :
-    illPosedSource basis κ ψ τ k = (κ k * modalEigenvalue κ ψ τ k)⁻¹ • basis k :=
-  rfl
+    illPosedSource basis κ ψ τ k = (κ k * modalEigenvalue κ ψ τ k)⁻¹ • basis k := by
+  unfold illPosedSource; rfl
 
 /-- Ill-posedness of the inverse source problem: the sequence
 $\tilde{h}_k = \kappa_k^{-1} \varphi_k$ satisfies $\mathbb{T} \tilde{f}_k = \tilde{h}_k$ and
@@ -163,6 +163,7 @@ theorem illPosedness_example_of_piecewise {d : ℕ} [NeZero d]
   have hτ : 0 < τ := hpiece.pos_tau
   have hψ : ContinuousOn ψ (Set.Icc 0 τ) := hpiece.continuousOn
   have hpsi_pos : 0 < psiSupNorm ψ τ := by
+    rw [piecewiseAssumptionMain_def] at hpiece
     obtain ⟨_, τ₀, hτ₀, κ₁, hκ₁, hlow, _⟩ := hpiece
     have hτ_mem : τ ∈ Set.Icc τ₀ τ := ⟨hτ₀.2.le, le_rfl⟩
     exact lt_of_lt_of_le hκ₁ ((hlow τ hτ_mem).trans (abs_le_psiSupNorm hψ ⟨hτ.le, le_rfl⟩))
@@ -213,8 +214,8 @@ theorem isQrmMildSolution_def
     IsQrmMildSolution basis κ ψ τ b α fTilde v ↔
       ContinuousOn v (Set.Icc 0 τ) ∧
         ∀ t ∈ Set.Icc 0 τ, ∀ n : ℕ,
-          basis.repr (v t) n = (1 + α * (κ n) ^ b) * modalKernel κ ψ n t * basis.repr fTilde n :=
-  Iff.rfl
+          basis.repr (v t) n = (1 + α * (κ n) ^ b) * modalKernel κ ψ n t * basis.repr fTilde n := by
+  unfold IsQrmMildSolution; rfl
 
 /-- Canonical QRM mild solution
 $v(t) = \sum_{n=0}^\infty (1 + \alpha \kappa_n^b) \mu_n(t) \langle \tilde{f}, \varphi_n \rangle
@@ -524,8 +525,8 @@ theorem qrmForwardOp_def
     (hb : 2 ≤ b) (hα : 0 ≤ α) (hτ : 0 < τ) (hψ : ContinuousOn ψ (Set.Icc 0 τ))
     (fTilde : HilbertBasis.HilbertScale basis κ hκ (b - 2)) :
     qrmForwardOp basis κ hκ hmono ψ τ b α hb hα hτ hψ fTilde =
-      qrmMildSolution basis κ ψ τ b α fTilde.val τ :=
-  rfl
+      qrmMildSolution basis κ ψ τ b α fTilde.val τ := by
+  unfold qrmForwardOp; rfl
 
 /-- Evaluating the QRM mild solution at final time $\tau$ equals `qrmForwardOp`. -/
 theorem qrmForwardOp_apply_eq_qrmMildSolution
@@ -534,8 +535,8 @@ theorem qrmForwardOp_apply_eq_qrmMildSolution
     (hb : 2 ≤ b) (hα : 0 ≤ α) (hτ : 0 < τ) (hψ : ContinuousOn ψ (Set.Icc 0 τ))
     (fTilde : HilbertBasis.HilbertScale basis κ hκ (b - 2)) :
     qrmForwardOp basis κ hκ hmono ψ τ b α hb hα hτ hψ fTilde =
-      qrmMildSolution basis κ ψ τ b α fTilde.val τ :=
-  rfl
+      qrmMildSolution basis κ ψ τ b α fTilde.val τ := by
+  rw [qrmForwardOp_def]
 
 /-- Modal coordinate formula for `qrmForwardOp`:
 $\langle \varphi_n, \mathbb{T}_\alpha \tilde{f} \rangle =
@@ -665,8 +666,8 @@ theorem qrmRegularizer_def
     (hC : ∀ n, C / (κ n) ^ 2 ≤ |modalEigenvalue κ ψ τ n|) :
     qrmRegularizer basis κ hκ ψ τ b α C hb hα hC_pos hC =
       basis.diagonalCLM (fun n ↦ ((1 + α * (κ n) ^ b) * modalEigenvalue κ ψ τ n)⁻¹)
-        (bddAbove_abs_inv_qrmEigenvalue hκ hb hα hC_pos hC) :=
-  rfl
+        (bddAbove_abs_inv_qrmEigenvalue hκ hb hα hC_pos hC) := by
+  unfold qrmRegularizer; rfl
 
 /-- Modal coordinate formula for `qrmRegularizer`:
 $\langle \varphi_n, \mathbb{T}_\alpha^{-1} h \rangle =
@@ -812,8 +813,8 @@ theorem qrmRegularizerScale_def
     (hC : ∀ n, C / (κ n) ^ 2 ≤ |modalEigenvalue κ ψ τ n|) (h : L2Space Ω) :
     (qrmRegularizerScale basis κ hκ ψ τ b α C hb hα hC_pos hC h) =
       ⟨qrmRegularizer basis κ hκ ψ τ b α C hb hα hC_pos hC h,
-        memHilbertScale_qrmRegularizer basis κ hκ ψ τ b α C hb hα hC_pos hC h⟩ :=
-  rfl
+        memHilbertScale_qrmRegularizer basis κ hκ ψ τ b α C hb hα hC_pos hC h⟩ := by
+  unfold qrmRegularizerScale; rfl
 
 /-- Underlying $L^2(\Omega)$ vector of `qrmRegularizerScale` coincides with `qrmRegularizer`. -/
 @[simp, grind =]
@@ -822,8 +823,8 @@ theorem val_qrmRegularizerScale
     (ψ : ℝ → ℝ) (τ b α C : ℝ) (hb : 2 ≤ b) (hα : 0 < α) (hC_pos : 0 < C)
     (hC : ∀ n, C / (κ n) ^ 2 ≤ |modalEigenvalue κ ψ τ n|) (h : L2Space Ω) :
     (qrmRegularizerScale basis κ hκ ψ τ b α C hb hα hC_pos hC h).val =
-      qrmRegularizer basis κ hκ ψ τ b α C hb hα hC_pos hC h :=
-  rfl
+      qrmRegularizer basis κ hκ ψ τ b α C hb hα hC_pos hC h := by
+  rw [qrmRegularizerScale_def]
 
 /-- Modal coordinate formula for `qrmRegularizerScale`. -/
 theorem repr_qrmRegularizerScale

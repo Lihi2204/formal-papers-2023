@@ -16,13 +16,14 @@ public import Papers.arxiv_2308_15318.EDMDMatrices
 public import TauCeti.Probability.StrongLaw
 
 import Mathlib.LinearAlgebra.LinearIndependent.Basic
+import Mathlib.MeasureTheory.Integral.IntegrableOn
 import TauCeti.Analysis.Matrix.PosDef
 
 /-!
 # Full-Rank Constraints and Strong-Law EDMD Convergence
 
 This module formalizes Section 4.1 (`ss:analysis-assumptions`) of Bramburger and Fantuzzi
-(`arXiv:2308.15318`), establishing full row rank of the reduced constraint matrix and
+(`arXiv:2308.15318v2`), establishing full row rank of the reduced constraint matrix and
 almost-sure strong-law convergence of the rectangular EDMD matrices:
 
 1. **Assumptions 4.1–4.3, positive-definite moment matrices, and full row rank**:
@@ -53,6 +54,7 @@ section AssumptionsAndFullRank
 
 /-- A Borel measure `ν` on `ℝⁿ` has non-algebraic support (Assumptions 4.1(ii) and 4.3) if no
 nonzero multivariate polynomial vanishes `ν`-almost everywhere. -/
+@[nolint defsWithUnderscore]
 def HasNonAlgebraicSupport {n : ℕ} (ν : Measure (Fin n → ℝ)) : Prop :=
   ∀ p : MvPolynomial (Fin n) ℝ, p ≠ 0 → ¬ (∀ᵐ x ∂ν, eval x p = 0)
 
@@ -154,6 +156,45 @@ private lemma rieszFunctional_measureMoment_eq_integral' {n : ℕ} {X : Set (Fin
   have hcmul : (fun x ↦ eval x (monomial s (p.coeff s))) =
       fun x ↦ p.coeff s * eval x (monomial s (1 : ℝ)) := by ext x; simp [eval_monomial]
   rw [hcmul, integral_const_mul]
+
+/-- Equivalence between `HasNonAlgebraicSupport ν` and the positive-definite quadratic condition
+`∫ x, (eval x g) ^ 2 ∂ν = 0 → g = 0` for finite measures supported on a compact set `X`. -/
+theorem hasNonAlgebraicSupport_iff_integral_sq_eq_zero {n : ℕ} {X : Set (Fin n → ℝ)}
+    (hX : IsCompact X) {ν : Measure (Fin n → ℝ)} [IsFiniteMeasure ν] (hνX : ν Xᶜ = 0) :
+    HasNonAlgebraicSupport ν ↔
+      ∀ g : MvPolynomial (Fin n) ℝ, ∫ x, (eval x g) ^ 2 ∂ν = 0 → g = 0 := by
+  constructor
+  · intro hν g hg
+    have hint : Integrable (fun x ↦ (eval x g) ^ 2) ν := by
+      have h2 := integrable_eval_of_isCompact' hX hνX (g ^ 2)
+      simp only [map_pow] at h2
+      exact h2
+    have hae : ∀ᵐ x ∂ν, (eval x g) ^ 2 = 0 :=
+      (integral_eq_zero_iff_of_nonneg (fun _ ↦ sq_nonneg _) hint).mp hg
+    exact hν.eq_zero_of_ae_eval_eq_zero (hae.mono fun _ hx ↦ sq_eq_zero_iff.mp hx)
+  · intro h p hp hzero
+    have hint : ∫ x, (eval x p) ^ 2 ∂ν = 0 :=
+      integral_eq_zero_of_ae (hzero.mono fun _ hx ↦ by simp [hx])
+    exact hp (h p hint)
+
+/-- Disproof of the literal mean-zero formulation of Assumption 4.3 (`00-content.tex:313`): in
+dimension `n ≥ 1`, every Borel probability measure `ν` supported on a compact set `X` admits a
+nonzero polynomial `g` with `∫ x, eval x g ∂ν = 0`. -/
+theorem exists_ne_zero_integral_eval_eq_zero {n : ℕ} (hn : 1 ≤ n) {X : Set (Fin n → ℝ)}
+    (hX : IsCompact X) {ν : Measure (Fin n → ℝ)} [IsProbabilityMeasure ν] (hνX : ν Xᶜ = 0) :
+    ∃ g : MvPolynomial (Fin n) ℝ, g ≠ 0 ∧ ∫ x, eval x g ∂ν = 0 := by
+  let i₀ : Fin n := ⟨0, hn⟩
+  let c : ℝ := ∫ x, eval x (MvPolynomial.X i₀) ∂ν
+  refine ⟨MvPolynomial.X i₀ - C c, ?_, ?_⟩
+  · intro h0
+    have hcoeff := congrArg (fun p : MvPolynomial (Fin n) ℝ ↦ p.coeff (Finsupp.single i₀ 1)) h0
+    have hne : (0 : Fin n →₀ ℕ) ≠ Finsupp.single i₀ 1 :=
+      Ne.symm (Finsupp.single_ne_zero.mpr one_ne_zero)
+    simp [coeff_C, coeff_X, hne] at hcoeff
+  · simp only [map_sub, eval_C]
+    rw [integral_sub
+      (integrable_eval_of_isCompact' hX hνX (MvPolynomial.X i₀)) (integrable_const c)]
+    simp [c]
 
 private lemma poly_of_boundedVec_ne_zero {n r : ℕ}
     {c : BoundedDegreeIndex (Fin n) r → ℝ} (hc : c ≠ 0) :
@@ -287,6 +328,7 @@ theorem MeasureLPFeasible.truncation_strictlyFeasible_sdpExtended {n d J : ℕ}
 
 /-- Assumption 4.1(i): the constant polynomial `1` together with the Koopman increments
 `f^*(X^α) - X^α` for all nonzero multi-indices `α ≠ 0` are linearly independent over `ℝ`. -/
+@[nolint defsWithUnderscore]
 def PolyMapIndependentIncrements {n d : ℕ} (F : PolyMapData n d) : Prop :=
   LinearIndependent ℝ (fun o : Option {α : Fin n →₀ ℕ // α ≠ 0} ↦
     Option.elim o (1 : MvPolynomial (Fin n) ℝ)
@@ -297,8 +339,8 @@ theorem polyMapIndependentIncrements_def {n d : ℕ} (F : PolyMapData n d) :
     PolyMapIndependentIncrements F =
       LinearIndependent ℝ (fun o : Option {α : Fin n →₀ ℕ // α ≠ 0} ↦
         Option.elim o (1 : MvPolynomial (Fin n) ℝ)
-          fun α ↦ F.pullbackPoly (monomial α.1 1) - monomial α.1 1) := by
-  unfold PolyMapIndependentIncrements; rfl
+          fun α ↦ F.pullbackPoly (monomial α.1 1) - monomial α.1 1) :=
+  by rfl
 
 /-- Characterization of `PolyMapIndependentIncrements`. -/
 @[simp, grind =] theorem polyMapIndependentIncrements_iff {n d : ℕ} {F : PolyMapData n d} :
@@ -308,8 +350,22 @@ theorem polyMapIndependentIncrements_def {n d : ℕ} (F : PolyMapData n d) :
           fun α ↦ F.pullbackPoly (monomial α.1 1) - monomial α.1 1) :=
   Iff.rfl
 
+/-- Disproof of the literal inclusion of `α = 0` in Assumption 4.1(1) (`00-content.tex:298`):
+including `α = 0` produces the zero polynomial `[f(x)]^0 - x^0 = 0`, making the family linearly
+dependent for every polynomial map `F`. -/
+theorem not_linearIndependent_with_zero_increment {n d : ℕ} (F : PolyMapData n d) :
+    ¬ LinearIndependent ℝ (fun o : Option (Fin n →₀ ℕ) ↦
+      Option.elim o (1 : MvPolynomial (Fin n) ℝ)
+        fun α ↦ F.pullbackPoly (monomial α 1) - monomial α 1) := by
+  intro hlin
+  have hzero : (Option.elim (some (0 : Fin n →₀ ℕ)) (1 : MvPolynomial (Fin n) ℝ)
+      fun α ↦ F.pullbackPoly (monomial α 1) - monomial α 1) = 0 := by
+    simp [F.pullbackPoly_def]
+  exact hlin.ne_zero (some 0) hzero
+
 /-- Reduced exact linear constraint matrix `B ∈ ℝ^{k_x × ℓ_x}` obtained by replacing the zero
 `0`-th row of `A_{kℓ}` with the normalization row `eᵀ` (`if β.1 = 0 then 1 else 0`). -/
+@[nolint defsWithUnderscore]
 noncomputable def reducedExtendedInvarianceMatrix {n d : ℕ} (F : PolyMapData n d) (k l : ℕ) :
     Matrix (BoundedDegreeIndex (Fin n) k) (BoundedDegreeIndex (Fin n) l) ℝ :=
   Matrix.of fun α β ↦
@@ -319,8 +375,8 @@ noncomputable def reducedExtendedInvarianceMatrix {n d : ℕ} (F : PolyMapData n
 theorem reducedExtendedInvarianceMatrix_def {n d : ℕ} (F : PolyMapData n d) (k l : ℕ) :
     reducedExtendedInvarianceMatrix F k l =
       Matrix.of fun (α : BoundedDegreeIndex (Fin n) k) (β : BoundedDegreeIndex (Fin n) l) ↦
-        if α.1 = 0 then (if β.1 = 0 then 1 else 0) else extendedInvarianceMatrix F k l α β := by
-  unfold reducedExtendedInvarianceMatrix; rfl
+        if α.1 = 0 then (if β.1 = 0 then 1 else 0) else extendedInvarianceMatrix F k l α β :=
+  by rfl
 
 /-- Entry `(α, β)` of `reducedExtendedInvarianceMatrix F k l`. -/
 @[simp, grind =] lemma reducedExtendedInvarianceMatrix_apply {n d : ℕ} (F : PolyMapData n d)
@@ -331,6 +387,7 @@ theorem reducedExtendedInvarianceMatrix_def {n d : ℕ} (F : PolyMapData n d) (k
 
 /-- Reduced data-driven constraint matrix `B_m ∈ ℝ^{k_x × ℓ_x}` obtained by replacing the `0`-th
 row of `L_{kℓ}` with `eᵀ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def reducedApproxLieMatrix {n : ℕ} (k l m : ℕ) (x z : Fin m → Fin n → ℝ) :
     Matrix (BoundedDegreeIndex (Fin n) k) (BoundedDegreeIndex (Fin n) l) ℝ :=
   Matrix.of fun α β ↦
@@ -352,6 +409,7 @@ theorem reducedApproxLieMatrix_def {n : ℕ} (k l m : ℕ) (x z : Fin m → Fin 
 
 /-- Right-hand side vector `c ∈ ℝ^{k_x}` (`c₀ = 1`, `c_α = 0` for `α ≠ 0`) for the reduced linear
 equality system `B y = c`. -/
+@[nolint defsWithUnderscore]
 def reducedConstraintRhs {n : ℕ} (k : ℕ) : BoundedDegreeIndex (Fin n) k → ℝ :=
   fun α ↦ if α.1 = 0 then 1 else 0
 
@@ -565,8 +623,32 @@ end AssumptionsAndFullRank
 
 section StrongLawEDMD
 
+/-- Cross-moment matrix `H_{kℓ} ∈ ℝ^{k_x × ℓ_x}` of a map `f : ℝⁿ → ℝⁿ` with `(α, β)`-entry
+`∫ x, (f(x))^α x^β dν(x)`. -/
+@[nolint defsWithUnderscore]
+noncomputable def mapCrossMomentMatrix {n : ℕ} (f : (Fin n → ℝ) → (Fin n → ℝ)) (k l : ℕ)
+    (ν : Measure (Fin n → ℝ)) :
+    Matrix (BoundedDegreeIndex (Fin n) k) (BoundedDegreeIndex (Fin n) l) ℝ :=
+  Matrix.of fun α β ↦ ∫ x, monomialVec k (f x) α * monomialVec l x β ∂ν
+
+/-- Explicit definitional formula for `mapCrossMomentMatrix`. -/
+theorem mapCrossMomentMatrix_def {n : ℕ} (f : (Fin n → ℝ) → (Fin n → ℝ)) (k l : ℕ)
+    (ν : Measure (Fin n → ℝ)) :
+    mapCrossMomentMatrix f k l ν =
+      Matrix.of fun α β ↦ ∫ x, monomialVec k (f x) α * monomialVec l x β ∂ν := by
+  unfold mapCrossMomentMatrix; rfl
+
+/-- Entry `(α, β)` of `mapCrossMomentMatrix f k l ν`. -/
+@[simp, grind =] lemma mapCrossMomentMatrix_apply {n : ℕ}
+    (f : (Fin n → ℝ) → (Fin n → ℝ)) (k l : ℕ) (ν : Measure (Fin n → ℝ))
+    (α : BoundedDegreeIndex (Fin n) k) (β : BoundedDegreeIndex (Fin n) l) :
+    mapCrossMomentMatrix f k l ν α β =
+      ∫ x, monomialVec k (f x) α * monomialVec l x β ∂ν := by
+  unfold mapCrossMomentMatrix; rfl
+
 /-- Cross-moment matrix `H_{kℓ} ∈ ℝ^{k_x × ℓ_x}` with `(α, β)`-entry
 `∫ x, (f(x))^α x^β dν(x)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def crossMomentMatrix {n d : ℕ} (F : PolyMapData n d) (k l : ℕ)
     (ν : Measure (Fin n → ℝ)) :
     Matrix (BoundedDegreeIndex (Fin n) k) (BoundedDegreeIndex (Fin n) l) ℝ :=
@@ -578,8 +660,8 @@ theorem crossMomentMatrix_def {n d : ℕ} (F : PolyMapData n d) (k l : ℕ)
     (ν : Measure (Fin n → ℝ)) :
     crossMomentMatrix F k l ν =
       Matrix.of fun α β ↦
-        measureRieszFunctional ν (F.pullbackPoly (monomial α.1 1) * monomial β.1 1) := by
-  unfold crossMomentMatrix; rfl
+        measureRieszFunctional ν (F.pullbackPoly (monomial α.1 1) * monomial β.1 1) :=
+  by rfl
 
 /-- Entry `(α, β)` of `crossMomentMatrix F k l ν`. -/
 @[simp, grind =] lemma crossMomentMatrix_apply {n d : ℕ} (F : PolyMapData n d) (k l : ℕ)
@@ -588,6 +670,27 @@ theorem crossMomentMatrix_def {n d : ℕ} (F : PolyMapData n d) (k l : ℕ)
     crossMomentMatrix F k l ν α β =
       measureRieszFunctional ν (F.pullbackPoly (monomial α.1 1) * monomial β.1 1) := by
   unfold crossMomentMatrix; rfl
+
+/-- For a polynomial map `F` and a finite measure `ν` supported on a compact set `X`,
+`mapCrossMomentMatrix F.evalMap k l ν` coincides with `crossMomentMatrix F k l ν`. -/
+theorem mapCrossMomentMatrix_evalMap_eq_crossMomentMatrix {n d : ℕ} {X : Set (Fin n → ℝ)}
+    (hX : IsCompact X) (F : PolyMapData n d) (k l : ℕ) {ν : Measure (Fin n → ℝ)}
+    [IsFiniteMeasure ν] (hνX : ν Xᶜ = 0) :
+    mapCrossMomentMatrix F.evalMap k l ν = crossMomentMatrix F k l ν := by
+  ext α β
+  rw [mapCrossMomentMatrix_apply, crossMomentMatrix_apply, measureRieszFunctional_def,
+    rieszFunctional_measureMoment_eq_integral' hX hνX]
+  refine integral_congr_ae (ae_of_all _ fun x ↦ ?_)
+  dsimp only
+  rw [map_mul, F.eval_pullbackPoly, eval_monomial_eq_monomialVec, eval_monomial_eq_monomialVec]
+
+private lemma integrable_of_continuousOn_isCompact' {n : ℕ} {X : Set (Fin n → ℝ)} (hX : IsCompact X)
+    {μ : Measure (Fin n → ℝ)} [IsFiniteMeasure μ] (hμX : μ Xᶜ = 0)
+    {φ : (Fin n → ℝ) → ℝ} (hφ : ContinuousOn φ X) :
+    Integrable φ μ := by
+  have hmem : ∀ᵐ x ∂μ, x ∈ X := ae_iff.mpr hμX
+  rw [← Measure.restrict_eq_self_of_ae_mem hmem]
+  exact hφ.integrableOn_compact hX
 
 /-- Strong-law convergence of the empirical state-dictionary Gram matrix
 `(m : ℝ)⁻¹ • (P_m * P_mᵀ)` to `momentMatrix l (measureRieszFunctional ν)`. -/
@@ -633,6 +736,58 @@ theorem ae_tendsto_edmdGramMatrixP {n : ℕ} {X : Set (Fin n → ℝ)} (hX : IsC
   refine tendsto_pi_nhds.mpr fun α ↦ tendsto_pi_nhds.mpr fun β ↦ hω (α, β)
 
 /-- Strong-law convergence of the empirical cross-dictionary Gram matrix
+`(m : ℝ)⁻¹ • (Q_m * P_mᵀ)` to `mapCrossMomentMatrix f k l ν` for any map `f` continuous on `X`. -/
+theorem ae_tendsto_edmdCrossMatrixQP_of_continuousOn {n : ℕ} {X : Set (Fin n → ℝ)}
+    (hX : IsCompact X) {f : (Fin n → ℝ) → (Fin n → ℝ)} (hf : ContinuousOn f X)
+    (ν : ProbabilityMeasure (Fin n → ℝ)) (hνX : (ν : Measure (Fin n → ℝ)) Xᶜ = 0) (k l : ℕ) :
+    ∀ᵐ ω ∂(Measure.infinitePi fun _ : ℕ ↦ (ν : Measure (Fin n → ℝ))),
+      Tendsto
+        (fun m : ℕ ↦
+          (m : ℝ)⁻¹ •
+            (edmdDataMatrixQ k m (fun i ↦ f (ω i)) *
+              (edmdDataMatrixP l m (fun i ↦ ω i))ᵀ))
+        atTop (𝓝 (mapCrossMomentMatrix f k l (ν : Measure (Fin n → ℝ)))) := by
+  have h_entry :
+      ∀ p : BoundedDegreeIndex (Fin n) k × BoundedDegreeIndex (Fin n) l,
+        ∀ᵐ ω ∂(Measure.infinitePi fun _ : ℕ ↦ (ν : Measure (Fin n → ℝ))),
+          Tendsto
+            (fun m : ℕ ↦
+              ((m : ℝ)⁻¹ •
+                (edmdDataMatrixQ k m (fun i ↦ f (ω i)) *
+                  (edmdDataMatrixP l m (fun i ↦ ω i))ᵀ)) p.1 p.2)
+            atTop
+            (𝓝 (mapCrossMomentMatrix f k l (ν : Measure (Fin n → ℝ)) p.1 p.2)) := by
+    rintro ⟨α, β⟩
+    have hcont : ContinuousOn (fun x ↦ monomialVec k (f x) α * monomialVec l x β) X := by
+      have h1 : ContinuousOn (fun x ↦ monomialVec k (f x) α) X := by
+        simpa only [Function.comp_def, eval_monomial_eq_monomialVec] using
+          (continuous_eval' (monomial α.1 1)).comp_continuousOn hf
+      have h2 : ContinuousOn (fun x ↦ monomialVec l x β) X := by
+        simpa only [← eval_monomial_eq_monomialVec] using
+          (continuous_eval' (monomial β.1 1)).continuousOn
+      exact h1.mul h2
+    have hint := integrable_of_continuousOn_isCompact' hX hνX
+      (μ := (ν : Measure (Fin n → ℝ))) hcont
+    filter_upwards [TauCeti.Probability.strong_law_ae_infinitePi (ν : Measure (Fin n → ℝ)) hint]
+      with ω hω
+    have heq :
+        (fun m : ℕ ↦
+          ((m : ℝ)⁻¹ •
+            (edmdDataMatrixQ k m (fun i ↦ f (ω i)) *
+              (edmdDataMatrixP l m (fun i ↦ ω i))ᵀ)) α β) =
+        fun m : ℕ ↦
+          (m : ℝ)⁻¹ •
+            ∑ i ∈ Finset.range m, monomialVec k (f (ω i)) α * monomialVec l (ω i) β := by
+      ext m
+      simp only [Matrix.smul_apply, Matrix.mul_apply, Matrix.transpose_apply,
+        edmdDataMatrixQ_apply, edmdDataMatrixP_apply, smul_eq_mul]
+      rw [Fin.sum_univ_eq_sum_range fun i ↦ monomialVec k (f (ω i)) α * monomialVec l (ω i) β]
+    rw [heq, mapCrossMomentMatrix_apply]
+    exact hω
+  filter_upwards [eventually_all.mpr h_entry] with ω hω
+  refine tendsto_pi_nhds.mpr fun α ↦ tendsto_pi_nhds.mpr fun β ↦ hω (α, β)
+
+/-- Strong-law convergence of the empirical cross-dictionary Gram matrix
 `(m : ℝ)⁻¹ • (Q_m * P_mᵀ)` to `crossMomentMatrix F k l ν`. -/
 theorem ae_tendsto_edmdCrossMatrixQP {n d : ℕ} {X : Set (Fin n → ℝ)} (hX : IsCompact X)
     (F : PolyMapData n d) (ν : ProbabilityMeasure (Fin n → ℝ))
@@ -644,43 +799,8 @@ theorem ae_tendsto_edmdCrossMatrixQP {n d : ℕ} {X : Set (Fin n → ℝ)} (hX :
             (edmdDataMatrixQ k m (fun i ↦ F.evalMap (ω i)) *
               (edmdDataMatrixP l m (fun i ↦ ω i))ᵀ))
         atTop (𝓝 (crossMomentMatrix F k l (ν : Measure (Fin n → ℝ)))) := by
-  have h_entry :
-      ∀ p : BoundedDegreeIndex (Fin n) k × BoundedDegreeIndex (Fin n) l,
-        ∀ᵐ ω ∂(Measure.infinitePi fun _ : ℕ ↦ (ν : Measure (Fin n → ℝ))),
-          Tendsto
-            (fun m : ℕ ↦
-              ((m : ℝ)⁻¹ •
-                (edmdDataMatrixQ k m (fun i ↦ F.evalMap (ω i)) *
-                  (edmdDataMatrixP l m (fun i ↦ ω i))ᵀ)) p.1 p.2)
-            atTop
-            (𝓝 (crossMomentMatrix F k l (ν : Measure (Fin n → ℝ)) p.1 p.2)) := by
-    rintro ⟨α, β⟩
-    have hint := integrable_eval_of_isCompact' hX hνX (μ := (ν : Measure (Fin n → ℝ)))
-      (F.pullbackPoly (monomial α.1 1) * monomial β.1 1)
-    filter_upwards [TauCeti.Probability.strong_law_ae_infinitePi (ν : Measure (Fin n → ℝ)) hint]
-      with ω hω
-    have heq :
-        (fun m : ℕ ↦
-          ((m : ℝ)⁻¹ •
-            (edmdDataMatrixQ k m (fun i ↦ F.evalMap (ω i)) *
-              (edmdDataMatrixP l m (fun i ↦ ω i))ᵀ)) α β) =
-        fun m : ℕ ↦
-          (m : ℝ)⁻¹ •
-            ∑ i ∈ Finset.range m,
-              eval (ω i) (F.pullbackPoly (monomial α.1 1) * monomial β.1 1) := by
-      ext m
-      simp only [Matrix.smul_apply, Matrix.mul_apply, Matrix.transpose_apply,
-        edmdDataMatrixQ_apply, edmdDataMatrixP_apply, smul_eq_mul]
-      rw [Fin.sum_univ_eq_sum_range fun i ↦
-        monomialVec k (F.evalMap (ω i)) α * monomialVec l (ω i) β]
-      congr 1
-      refine Finset.sum_congr rfl fun i _ ↦ ?_
-      rw [map_mul, F.eval_pullbackPoly, eval_monomial_eq_monomialVec, eval_monomial_eq_monomialVec]
-    rw [heq, crossMomentMatrix_apply, measureRieszFunctional_def,
-      rieszFunctional_measureMoment_eq_integral' hX hνX]
-    exact hω
-  filter_upwards [eventually_all.mpr h_entry] with ω hω
-  refine tendsto_pi_nhds.mpr fun α ↦ tendsto_pi_nhds.mpr fun β ↦ hω (α, β)
+  rw [← mapCrossMomentMatrix_evalMap_eq_crossMomentMatrix hX F k l hνX]
+  exact ae_tendsto_edmdCrossMatrixQP_of_continuousOn hX F.continuous_evalMap.continuousOn ν hνX k l
 
 /-- Almost-sure eventual full row rank of `edmdDataMatrixP l m (fun i ↦ ω i)` when the sampling
 measure `ν` has non-algebraic support. -/
@@ -718,32 +838,33 @@ theorem ae_eventually_rank_edmdDataMatrixP {n : ℕ} {X : Set (Fin n → ℝ)} (
       rw [htr]; exact (Matrix.isUnit_iff_isUnit_det _).mpr hdetP.isUnit
     exact (Matrix.isUnit_self_mul_conjTranspose_iff_rank_eq_card _).mp hunit
 
-/-- **Theorem 4.2 (`[bramburger2023auxiliary, Theorem 4.1]`)**: for any `k ≤ l` and sampling
-measure `ν` supported on a compact set `X` with non-algebraic support, almost surely as `m → ∞`,
-`approxLieMatrix k l m` converges to `H_{kℓ} M_ν⁻¹ - Θ_{kℓ}` and `approxLieOp k l m c pt`
-converges to the `L²(ν)`-orthogonal projection of `x ↦ c ⬝ᵥ monomialVec k (F.evalMap x) -
-c ⬝ᵥ monomialVec k x` onto the space of degree-`≤ l` polynomials. -/
-theorem ae_tendsto_approxLieOp_and_l2_orthogonality {n d : ℕ} {X : Set (Fin n → ℝ)}
-    (hX : IsCompact X) (F : PolyMapData n d) (ν : ProbabilityMeasure (Fin n → ℝ))
-    (hνX : (ν : Measure (Fin n → ℝ)) Xᶜ = 0)
+/-- **Theorem 4.2 (`[bramburger2023auxiliary, Theorem 4.1]`)**: for any map `f : ℝⁿ → ℝⁿ`
+continuous on a compact set `X`, any `k ≤ l`, and any sampling measure `ν` supported on `X` with
+non-algebraic support, almost surely as `m → ∞`, `approxLieMatrix k l m` converges to
+`H_{kℓ} M_ν⁻¹ - Θ_{kℓ}` and `approxLieOp k l m c pt` converges to the `L²(ν)`-orthogonal projection
+of `x ↦ c ⬝ᵥ monomialVec k (f x) - c ⬝ᵥ monomialVec k x` onto the space of degree-`≤ l`
+polynomials. -/
+theorem ae_tendsto_approxLieOp_and_l2_orthogonality {n : ℕ} {X : Set (Fin n → ℝ)}
+    (hX : IsCompact X) {f : (Fin n → ℝ) → (Fin n → ℝ)} (hf : ContinuousOn f X)
+    (ν : ProbabilityMeasure (Fin n → ℝ)) (hνX : (ν : Measure (Fin n → ℝ)) Xᶜ = 0)
     (hν : HasNonAlgebraicSupport (ν : Measure (Fin n → ℝ))) {k l : ℕ} (hkl : k ≤ l) :
     let Mν := momentMatrix l (measureRieszFunctional (ν : Measure (Fin n → ℝ)))
-    let Hkℓ := crossMomentMatrix F k l (ν : Measure (Fin n → ℝ))
+    let Hkℓ := mapCrossMomentMatrix f k l (ν : Measure (Fin n → ℝ))
     let Llim := Hkℓ * Mν⁻¹ - monomialProjectionMatrix k l
     (∀ (c : BoundedDegreeIndex (Fin n) k → ℝ) (w : BoundedDegreeIndex (Fin n) l → ℝ),
       ∫ x, dotProduct w (monomialVec l x) *
         (dotProduct c (Llim.mulVec (monomialVec l x)) -
-          (dotProduct c (monomialVec k (F.evalMap x)) - dotProduct c (monomialVec k x)))
+          (dotProduct c (monomialVec k (f x)) - dotProduct c (monomialVec k x)))
         ∂(ν : Measure (Fin n → ℝ)) = 0) ∧
     ∀ᵐ ω ∂(Measure.infinitePi fun _ : ℕ ↦ (ν : Measure (Fin n → ℝ))),
       Tendsto
         (fun m : ℕ ↦
-          approxLieMatrix k l m (fun i ↦ ω i) (fun i ↦ F.evalMap (ω i)))
+          approxLieMatrix k l m (fun i ↦ ω i) (fun i ↦ f (ω i)))
         atTop (𝓝 Llim) ∧
       ∀ (c : BoundedDegreeIndex (Fin n) k → ℝ) (pt : Fin n → ℝ),
         Tendsto
           (fun m : ℕ ↦
-            approxLieOp k l m (fun i ↦ ω i) (fun i ↦ F.evalMap (ω i)) c pt)
+            approxLieOp k l m (fun i ↦ ω i) (fun i ↦ f (ω i)) c pt)
           atTop (𝓝 (dotProduct c (Llim.mulVec (monomialVec l pt)))) := by
   intro Mν Hkℓ Llim
   have hM_pos : Mν.PosDef := posDef_momentMatrix_measureRieszFunctional hX hνX hν l
@@ -793,16 +914,6 @@ theorem ae_tendsto_approxLieOp_and_l2_orthogonality {n d : ℕ} {X : Set (Fin n 
       rw [Finset.sum_comm]
       refine Finset.sum_congr rfl fun β _ ↦ Finset.sum_congr rfl fun γ _ ↦ ?_
       rw [← monomialVec_mul_monomialVec]; ring
-    have hdot2 : ∀ x : Fin n → ℝ,
-        dotProduct w (monomialVec l x) * dotProduct c (monomialVec k (F.evalMap x)) =
-          ∑ β : BoundedDegreeIndex (Fin n) l, ∑ α : BoundedDegreeIndex (Fin n) k,
-            w β * c α * eval x (F.pullbackPoly (monomial α.1 1) * monomial β.1 1) := by
-      intro x
-      simp only [dotProduct, Finset.sum_mul, Finset.mul_sum]
-      rw [Finset.sum_comm]
-      refine Finset.sum_congr rfl fun β _ ↦ Finset.sum_congr rfl fun α _ ↦ ?_
-      rw [map_mul, F.eval_pullbackPoly, eval_monomial_eq_monomialVec,
-        eval_monomial_eq_monomialVec]; ring
     have hdot3 : ∀ x : Fin n → ℝ,
         dotProduct w (monomialVec l x) * dotProduct c (monomialVec k x) =
           ∑ β : BoundedDegreeIndex (Fin n) l, ∑ α : BoundedDegreeIndex (Fin n) k,
@@ -819,12 +930,9 @@ theorem ae_tendsto_approxLieOp_and_l2_orthogonality {n d : ℕ} {X : Set (Fin n 
       linear_combination w β * c α * hmul
     obtain ⟨hint1_int, hint1_eq⟩ := hint_dbl (fun β γ ↦ w β * (Llimᵀ.mulVec c) γ)
       (fun β γ ↦ monomial (β.1 + γ.1) 1)
-    obtain ⟨hint2_int, hint2_eq⟩ := hint_dbl (fun β α ↦ w β * c α)
-      (fun β α ↦ F.pullbackPoly (monomial α.1 1) * monomial β.1 1)
     obtain ⟨hint3_int, hint3_eq⟩ := hint_dbl (fun β α ↦ w β * c α)
       (fun β α ↦ monomial (α.1 + β.1) 1)
     simp_rw [← hdot1] at hint1_int hint1_eq
-    simp_rw [← hdot2] at hint2_int hint2_eq
     simp_rw [← hdot3] at hint3_int hint3_eq
     have hint1 :
         ∫ x, dotProduct w (monomialVec l x) * dotProduct c (Llim.mulVec (monomialVec l x))
@@ -838,19 +946,60 @@ theorem ae_tendsto_approxLieOp_and_l2_orthogonality {n d : ℕ} {X : Set (Fin n 
       refine Finset.sum_congr rfl fun β _ ↦ Finset.sum_congr rfl fun γ _ ↦ ?_
       dsimp only [Mν]
       rw [momentMatrix_apply]; ring
+    have hcont2 : ∀ (β : BoundedDegreeIndex (Fin n) l) (α : BoundedDegreeIndex (Fin n) k),
+        ContinuousOn (fun x ↦ w β * c α * (monomialVec k (f x) α * monomialVec l x β)) X := by
+      intro β α
+      have h1 : ContinuousOn (fun x ↦ monomialVec k (f x) α) X := by
+        simpa only [Function.comp_def, eval_monomial_eq_monomialVec] using
+          (continuous_eval' (monomial α.1 1)).comp_continuousOn hf
+      have h2 : ContinuousOn (fun x ↦ monomialVec l x β) X := by
+        simpa only [← eval_monomial_eq_monomialVec] using
+          (continuous_eval' (monomial β.1 1)).continuousOn
+      exact continuousOn_const.mul (h1.mul h2)
+    have hint2_term : ∀ (β : BoundedDegreeIndex (Fin n) l) (α : BoundedDegreeIndex (Fin n) k),
+        Integrable (fun x ↦ w β * c α * (monomialVec k (f x) α * monomialVec l x β))
+          (ν : Measure (Fin n → ℝ)) :=
+      fun β α ↦ integrable_of_continuousOn_isCompact' hX hνX (hcont2 β α)
+    have hint2_inner : ∀ β : BoundedDegreeIndex (Fin n) l,
+        Integrable (fun x ↦ ∑ α : BoundedDegreeIndex (Fin n) k,
+          w β * c α * (monomialVec k (f x) α * monomialVec l x β))
+          (ν : Measure (Fin n → ℝ)) :=
+      fun β ↦ integrable_finsetSum' fun α _ ↦ hint2_term β α
+    have hint2_int :
+        Integrable (fun x ↦ dotProduct w (monomialVec l x) * dotProduct c (monomialVec k (f x)))
+          (ν : Measure (Fin n → ℝ)) := by
+      have hrew :
+          (fun x ↦ dotProduct w (monomialVec l x) * dotProduct c (monomialVec k (f x))) =
+          fun x ↦ ∑ β : BoundedDegreeIndex (Fin n) l, ∑ α : BoundedDegreeIndex (Fin n) k,
+            w β * c α * (monomialVec k (f x) α * monomialVec l x β) := by
+        ext x; simp only [dotProduct, Finset.sum_mul, Finset.mul_sum]
+        rw [Finset.sum_comm]
+        refine Finset.sum_congr rfl fun β _ ↦ Finset.sum_congr rfl fun α _ ↦ by ring
+      rw [hrew]
+      exact integrable_finsetSum' fun β _ ↦ hint2_inner β
     have hint2 :
-        ∫ x, dotProduct w (monomialVec l x) * dotProduct c (monomialVec k (F.evalMap x))
+        ∫ x, dotProduct w (monomialVec l x) * dotProduct c (monomialVec k (f x))
           ∂(ν : Measure (Fin n → ℝ)) =
         dotProduct w (Hkℓᵀ.mulVec c) := by
-      rw [hint2_eq]
-      change (∑ β, ∑ α, w β * c α *
-        measureRieszFunctional (ν : Measure (Fin n → ℝ))
-          (F.pullbackPoly (monomial α.1 1) * monomial β.1 1)) =
-        ∑ β, w β * ∑ α, Hkℓ α β * c α
-      simp only [Finset.mul_sum]
-      refine Finset.sum_congr rfl fun β _ ↦ Finset.sum_congr rfl fun α _ ↦ ?_
-      dsimp only [Hkℓ]
-      rw [crossMomentMatrix_apply]; ring
+      have hrew :
+          (fun x ↦ dotProduct w (monomialVec l x) * dotProduct c (monomialVec k (f x))) =
+          fun x ↦ ∑ β : BoundedDegreeIndex (Fin n) l, ∑ α : BoundedDegreeIndex (Fin n) k,
+            w β * c α * (monomialVec k (f x) α * monomialVec l x β) := by
+        ext x; simp only [dotProduct, Finset.sum_mul, Finset.mul_sum]
+        rw [Finset.sum_comm]
+        refine Finset.sum_congr rfl fun β _ ↦ Finset.sum_congr rfl fun α _ ↦ by ring
+      rw [hrew, integral_finsetSum Finset.univ fun β _ ↦ hint2_inner β]
+      simp_rw [integral_finsetSum Finset.univ fun α _ ↦ hint2_term _ α]
+      have hterm_eq : ∀ (β : BoundedDegreeIndex (Fin n) l) (α : BoundedDegreeIndex (Fin n) k),
+          ∫ x, w β * c α * (monomialVec k (f x) α * monomialVec l x β)
+            ∂(ν : Measure (Fin n → ℝ)) =
+          w β * (Hkℓ α β * c α) := by
+        intro β α
+        rw [integral_const_mul]
+        dsimp only [Hkℓ]
+        rw [mapCrossMomentMatrix_apply]; ring
+      simp_rw [hterm_eq]
+      simp only [dotProduct, Matrix.mulVec, Matrix.transpose_apply, Finset.mul_sum]
     have hint3 :
         ∫ x, dotProduct w (monomialVec l x) * dotProduct c (monomialVec k x)
           ∂(ν : Measure (Fin n → ℝ)) =
@@ -885,22 +1034,22 @@ theorem ae_tendsto_approxLieOp_and_l2_orthogonality {n d : ℕ} {X : Set (Fin n 
       rw [hrow, Finset.sum_comm]
     have hint23 :
         Integrable (fun x ↦
-          dotProduct w (monomialVec l x) * dotProduct c (monomialVec k (F.evalMap x)) -
+          dotProduct w (monomialVec l x) * dotProduct c (monomialVec k (f x)) -
             dotProduct w (monomialVec l x) * dotProduct c (monomialVec k x))
           (ν : Measure (Fin n → ℝ)) := hint2_int.sub hint3_int
     have hint_all := integral_sub hint1_int hint23
     have hrew_integrand :
         (fun x ↦ dotProduct w (monomialVec l x) *
           (dotProduct c (Llim.mulVec (monomialVec l x)) -
-            (dotProduct c (monomialVec k (F.evalMap x)) - dotProduct c (monomialVec k x)))) =
+            (dotProduct c (monomialVec k (f x)) - dotProduct c (monomialVec k x)))) =
         fun x ↦ dotProduct w (monomialVec l x) * dotProduct c (Llim.mulVec (monomialVec l x)) -
-          (dotProduct w (monomialVec l x) * dotProduct c (monomialVec k (F.evalMap x)) -
+          (dotProduct w (monomialVec l x) * dotProduct c (monomialVec k (f x)) -
             dotProduct w (monomialVec l x) * dotProduct c (monomialVec k x)) := by
       ext x; ring
     rw [hrew_integrand, hint_all,
       integral_sub hint2_int hint3_int, hint1, hint2, hint3, hlin_alg, dotProduct_sub, sub_self]
   · filter_upwards [ae_tendsto_edmdGramMatrixP hX ν hνX l,
-      ae_tendsto_edmdCrossMatrixQP hX F ν hνX k l,
+      ae_tendsto_edmdCrossMatrixQP_of_continuousOn hX hf ν hνX k l,
       ae_eventually_rank_edmdDataMatrixP hX ν hνX hν l] with ω hP_lim hQP_lim hrank
     have hdet_ne : Mν.det ≠ 0 := ((Matrix.isUnit_iff_isUnit_det Mν).mp hM_unit).ne_zero
     have hinv_cont : ContinuousAt Inv.inv Mν := by
@@ -911,7 +1060,7 @@ theorem ae_tendsto_approxLieOp_and_l2_orthogonality {n d : ℕ} {X : Set (Fin n 
         Tendsto
           (fun m : ℕ ↦
             ((m : ℝ)⁻¹ •
-              (edmdDataMatrixQ k m (fun i ↦ F.evalMap (ω i)) *
+              (edmdDataMatrixQ k m (fun i ↦ f (ω i)) *
                 (edmdDataMatrixP l m (fun i ↦ ω i))ᵀ)) *
             ((m : ℝ)⁻¹ •
               (edmdDataMatrixP l m (fun i ↦ ω i) *
@@ -921,7 +1070,7 @@ theorem ae_tendsto_approxLieOp_and_l2_orthogonality {n d : ℕ} {X : Set (Fin n 
         (hQP_lim.prodMk_nhds (hinv_cont.tendsto.comp hP_lim))
     have hK_lim :
         Tendsto
-          (fun m : ℕ ↦ approxKoopmanMatrix k l m (fun i ↦ ω i) (fun i ↦ F.evalMap (ω i)))
+          (fun m : ℕ ↦ approxKoopmanMatrix k l m (fun i ↦ ω i) (fun i ↦ f (ω i)))
           atTop (𝓝 (Hkℓ * Mν⁻¹)) := by
       refine hprod_lim.congr' ?_
       filter_upwards [hrank, eventually_ge_atTop 1] with m hm hm1
@@ -938,7 +1087,7 @@ theorem ae_tendsto_approxLieOp_and_l2_orthogonality {n d : ℕ} {X : Set (Fin n 
         Matrix.mul_assoc]
     have hL_lim :
         Tendsto
-          (fun m : ℕ ↦ approxLieMatrix k l m (fun i ↦ ω i) (fun i ↦ F.evalMap (ω i)))
+          (fun m : ℕ ↦ approxLieMatrix k l m (fun i ↦ ω i) (fun i ↦ f (ω i)))
           atTop (𝓝 Llim) := by
       simpa only [approxLieMatrix_def, Llim] using hK_lim.sub tendsto_const_nhds
     refine ⟨hL_lim, fun c pt ↦ ?_⟩
@@ -950,6 +1099,34 @@ theorem ae_tendsto_approxLieOp_and_l2_orthogonality {n d : ℕ} {X : Set (Fin n 
         continuous_const.mul (continuous_finsetSum' fun β _ ↦
           ((continuous_apply_apply α β).mul continuous_const))
     exact (hcont_eval.tendsto Llim).comp hL_lim
+
+/-- Polynomial specialization of Theorem 4.2 (`ae_tendsto_approxLieOp_and_l2_orthogonality`),
+expressing the limit matrix in terms of `crossMomentMatrix F k l ν`. -/
+theorem ae_tendsto_approxLieOp_and_l2_orthogonality_poly {n d : ℕ} {X : Set (Fin n → ℝ)}
+    (hX : IsCompact X) (F : PolyMapData n d) (ν : ProbabilityMeasure (Fin n → ℝ))
+    (hνX : (ν : Measure (Fin n → ℝ)) Xᶜ = 0)
+    (hν : HasNonAlgebraicSupport (ν : Measure (Fin n → ℝ))) {k l : ℕ} (hkl : k ≤ l) :
+    let Mν := momentMatrix l (measureRieszFunctional (ν : Measure (Fin n → ℝ)))
+    let Hkℓ := crossMomentMatrix F k l (ν : Measure (Fin n → ℝ))
+    let Llim := Hkℓ * Mν⁻¹ - monomialProjectionMatrix k l
+    (∀ (c : BoundedDegreeIndex (Fin n) k → ℝ) (w : BoundedDegreeIndex (Fin n) l → ℝ),
+      ∫ x, dotProduct w (monomialVec l x) *
+        (dotProduct c (Llim.mulVec (monomialVec l x)) -
+          (dotProduct c (monomialVec k (F.evalMap x)) - dotProduct c (monomialVec k x)))
+        ∂(ν : Measure (Fin n → ℝ)) = 0) ∧
+    ∀ᵐ ω ∂(Measure.infinitePi fun _ : ℕ ↦ (ν : Measure (Fin n → ℝ))),
+      Tendsto
+        (fun m : ℕ ↦
+          approxLieMatrix k l m (fun i ↦ ω i) (fun i ↦ F.evalMap (ω i)))
+        atTop (𝓝 Llim) ∧
+      ∀ (c : BoundedDegreeIndex (Fin n) k → ℝ) (pt : Fin n → ℝ),
+        Tendsto
+          (fun m : ℕ ↦
+            approxLieOp k l m (fun i ↦ ω i) (fun i ↦ F.evalMap (ω i)) c pt)
+          atTop (𝓝 (dotProduct c (Llim.mulVec (monomialVec l pt)))) := by
+  have hcm := mapCrossMomentMatrix_evalMap_eq_crossMomentMatrix hX F k l hνX
+  simpa only [hcm] using
+    ae_tendsto_approxLieOp_and_l2_orthogonality hX F.continuous_evalMap.continuousOn ν hνX hν hkl
 
 /-- When `d * k ≤ l`, almost surely `approxLieMatrix k l m` is eventually equal to (and hence
 converges entrywise to) `extendedInvarianceMatrix F k l`. -/

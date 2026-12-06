@@ -19,7 +19,7 @@ public import PaperLib.Analysis.FractionalCalculus.WeightedGeneralized
 Formalizes Section 2 of `arXiv:2312.10086v1` (*A Necessary Optimality
 Condition for Extended Weighted Generalized Fractional Optimal Control Problems*):
 
-- **Normalization weights** (`\label{sec:02}`, lines 176–182): definitional identities and algebraic
+- **Normalization weights** (Section 2, lines 176–182): definitional identities and algebraic
   relations for `MeasureTheory.genFracPhi`, `MeasureTheory.genFracPsi`, and
   `MeasureTheory.genFracMu`.
 - **Canonical carriers imported** from
@@ -59,15 +59,15 @@ Condition for Extended Weighted Generalized Fractional Optimal Control Problems*
 
 ## Source correspondence
 
-- `main.tex` (`\label{sec:02}`, lines 169–273):
+- `main.tex` (Section 2, lines 169–273):
   - Normalization weights (`\phi`, `\psi`, `\mu_\alpha`, lines 176–182):
     `genFracPhi_eq`, `genFracPsi_eq`, `genFracMu_eq`, `genFracPhi_zero_eq_one`,
     `genFracPsi_div_phi`, `genFracPhi_mul_mu`.
-  - Sobolev space $H^1(a, b)$ (lines 184–187), Definitions 1–2 (`\label{NGDR:g}`, lines
-    189–245), and Theorem 1 (`\label{GIBP}`, lines 247–260): instantiated directly via canonical
+  - Sobolev space $H^1(a, b)$ (lines 184–187), Definitions 1–2 (Eqs. (1)–(7), lines
+    189–245), and Theorem 1 (Eqs. (8)–(9), lines 247–260): instantiated directly via canonical
     carriers
     in `PaperLib.Analysis.FractionalCalculus.WeightedGeneralized`.
-  - `\label{mitag}` (line 203): `mittagLefflerOne_eq_tsum_pow_div_Gamma`.
+  - Eq. (2) (line 203): `mittagLefflerOne_eq_tsum_pow_div_Gamma`.
   - Remark 1 (lines 262–272): `integrableOn_mul_of_memLp_holderConjugate`,
     `intervalIntegrable_mul_of_memLp_holderConjugate`,
     `memLp_two_of_absolutelyContinuousOnInterval`,
@@ -78,11 +78,11 @@ Condition for Extended Weighted Generalized Fractional Optimal Control Problems*
 
 ## Formalization Notes
 
-- **Formalization note on Definition 2 (`\label{NGI:d}`, line 242)**: In the right-weighted
+- **Formalization note on Definition 2 (Eq. (7), line 242)**: In the right-weighted
   Riemann–Liouville fractional integral formula (line 242), the source prints $(x - s)^{\beta - 1}$
   instead of $(s - x)^{\beta - 1}$ on $s \in (x, b)$, whereas line 229 uses $(s - x)^\beta$.
   `MeasureTheory.rightWeightedRLIntegral` uses the standard positive kernel $(s - x)^{\beta - 1}$.
-- **Formalization note on Theorem 1 (`\label{GIBP}`, line 249) and Remark 1 (lines 262–272)**:
+- **Formalization note on Theorem 1 (line 249) and Remark 1 (lines 262–272)**:
   Theorem 1 states $\omega \in C^1(a, b)$ with $\omega > 0$ (while Definitions 1 and 2 state
   $w \in C^1([a, b])$ with $w > 0$), and Remark 1 justifies pairing an $H^1(a, b)$ state variation
   with an absolutely continuous costate $\lambda$ via $H^1 \subseteq L^2$ and
@@ -90,7 +90,7 @@ Condition for Extended Weighted Generalized Fractional Optimal Control Problems*
   $\lambda$ gives continuity on $[a, b]$ rather than $\lambda' \in L^2$, so $\lambda / w^2$ is
   continuous (and in $L^2$) without necessarily lying in $H^1(a, b)$. Because the Volterra
   representation requires only continuity on $[a, b]$,
-  `integral_ac_mul_leftWeightedGenFracDeriv` proves both integrability and eq. `\label{RDaw}`
+  `integral_ac_mul_leftWeightedGenFracDeriv` proves both integrability and Eq. (9)
   directly for $x \in H^1(a, b)$ and $\lambda$ absolutely continuous on $[a, b]$.
 -/
 
@@ -101,7 +101,7 @@ open scoped ENNReal
 
 namespace Papers.arxiv_2312_10086
 
-/-! ### Normalization Weights (`\label{sec:02}`, lines 176–182) -/
+/-! ### Normalization Weights (Section 2, lines 176–182) -/
 
 section NormalizationWeights
 
@@ -229,7 +229,7 @@ theorem intervalIntegrable_memIntervalH1_mul_rightWeightedGenFracDeriv {B : ℝ 
   exact (((((hw.continuousOn.pow 2).mul hx.continuousOn).mul hD_cont).mono
     (by rw [uIcc_of_le hab.le]))).intervalIntegrable
 
-/-- Weighted generalized fractional integration by parts (eq. `\label{RDaw}`) for a state
+/-- Weighted generalized fractional integration by parts (Eq. (9)) for a state
 $x \in H^1(a, b)$ and an absolutely continuous costate $\lambda$ on $[a, b]$: equality holds
 without requiring $\lambda \in H^1(a, b)$. -/
 theorem integral_ac_mul_leftWeightedGenFracDeriv {B : ℝ → ℝ}

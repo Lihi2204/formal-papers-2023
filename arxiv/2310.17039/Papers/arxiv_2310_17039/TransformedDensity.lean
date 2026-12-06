@@ -10,13 +10,14 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Mathlib.Probability.Density
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 public import Mathlib.Probability.HasLaw
-public import Papers.arxiv_2310_17039.Preliminaries
 
-import PaperLib.Probability.Distributions.Scheffe
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
 import Mathlib.MeasureTheory.Function.JacobianOneDim
+import Mathlib.Probability.Density
+import PaperLib.Probability.Distributions.Scheffe
+import Papers.arxiv_2310_17039.Preliminaries
 import TauCeti.Probability.Density
 import TauCeti.Probability.Distributions.Affine
 
@@ -31,27 +32,26 @@ Polynomials* (`arXiv:2310.17039`).
 
 ## Main declarations
 
-- `Papers.«arxiv-2310.17039».arccosDensity`: density $f_\Theta(\theta) = f_X(\cos\theta)\sin\theta$
+- `Papers.arxiv_2310_17039.arccosDensity`: density $f_\Theta(\theta) = f_X(\cos\theta)\sin\theta$
   of $\Theta = \arccos(X)$ on $(0, \pi)$.
-- `Papers.«arxiv-2310.17039».scaledArccosDensity`: density
+- `Papers.arxiv_2310_17039.scaledArccosDensity`: density
   $f_{\Psi_k}(\psi) = \frac{1}{k} f_X(\cos(\psi/k))\sin(\psi/k)$ of $\Psi_k = k \arccos(X)$ on
   $(0, k\pi)$.
-- `Papers.«arxiv-2310.17039».chebyshevSumEven` and `Papers.«arxiv-2310.17039».chebyshevSum`: the
+- `Papers.arxiv_2310_17039.chebyshevSumEven` and `Papers.arxiv_2310_17039.chebyshevSum`: the
   branch sum $S_k(z)$ appearing in the density of $T_k(X)$.
-- `Papers.«arxiv-2310.17039».chebyshevTransformedPDFReal` and
-  `Papers.«arxiv-2310.17039».chebyshevTransformedPDF`: the probability density $f_k(z)$ of $T_k(X)$
+- `Papers.arxiv_2310_17039.chebyshevTransformedPDFReal` and
+  `Papers.arxiv_2310_17039.chebyshevTransformedPDF`: the probability density $f_k(z)$ of $T_k(X)$
   on $(-1, 1)$.
-- `Papers.«arxiv-2310.17039».hasLaw_arccos_of_hasLaw_withDensity`: law of $\Theta = \arccos(X)$.
-- `Papers.«arxiv-2310.17039».hasLaw_scaled_arccos_of_hasLaw_withDensity`: law of
+- `Papers.arxiv_2310_17039.hasLaw_arccos_of_hasLaw_withDensity`: law of $\Theta = \arccos(X)$.
+- `Papers.arxiv_2310_17039.hasLaw_scaled_arccos_of_hasLaw_withDensity`: law of
   $\Psi_k = k\arccos(X)$ for $k \ge 1$.
-- `Papers.«arxiv-2310.17039».pdf_chebyshevT_even` and
-  `Papers.«arxiv-2310.17039».pdf_chebyshevT_odd`: closed-form formulas for $f_k(z)$ when $k = 2m$
+- `Papers.arxiv_2310_17039.pdf_chebyshevT_even` and
+  `Papers.arxiv_2310_17039.pdf_chebyshevT_odd`: closed-form formulas for $f_k(z)$ when $k = 2m$
   is even and when $k = 2m + 1$ is odd.
 
 ## Source correspondence
 
-- `main.tex`, Lemma (`\label{lemma}`, lines 101–120) and Section 7
-  Appendix (lines 276–305).
+- `main.tex`, Lemma 3.2 (lines 101–120) and Section 7 Appendix (lines 276–305).
 -/
 
 namespace Papers.arxiv_2310_17039
@@ -62,24 +62,28 @@ open scoped ENNReal Topology
 public section
 
 /-- Density `f_Θ(θ) = f_X(cos θ) * sin θ` of `Θ = arccos(X)` supported on `(0, π)`. -/
-@[expose] noncomputable def arccosDensity (fX : ℝ → ℝ) (θ : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def arccosDensity (fX : ℝ → ℝ) (θ : ℝ) : ℝ :=
   if θ ∈ Ioo 0 Real.pi then fX (Real.cos θ) * Real.sin θ else 0
 
 /-- Density `f_{Ψ_k}(ψ) = (1 / k) * f_X(cos(ψ / k)) * sin(ψ / k)` of `Ψ_k = k * arccos(X)`
 supported on `(0, k * π)`. -/
-@[expose] noncomputable def scaledArccosDensity (fX : ℝ → ℝ) (k : ℕ) (ψ : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def scaledArccosDensity (fX : ℝ → ℝ) (k : ℕ) (ψ : ℝ) : ℝ :=
   if ψ ∈ Ioo 0 ((k : ℝ) * Real.pi) then
     (1 / (k : ℝ)) * fX (Real.cos (ψ / k)) * Real.sin (ψ / k)
   else 0
 
-/-- Branch sum `S_{2m}(z)` for even degree `k = 2 * m` (`\label{lemma}`). -/
-@[expose] noncomputable def chebyshevSumEven (fX : ℝ → ℝ) (m : ℕ) (z : ℝ) : ℝ :=
+/-- Branch sum `S_{2m}(z)` for even degree `k = 2 * m` (Lemma 3.2). -/
+@[expose, nolint defsWithUnderscore]
+noncomputable def chebyshevSumEven (fX : ℝ → ℝ) (m : ℕ) (z : ℝ) : ℝ :=
   ∑ j ∈ Finset.Icc (1 : ℕ) m,
     (scaledArccosDensity fX (2 * m) (2 * Real.pi * (j : ℝ) - Real.arccos z) +
       scaledArccosDensity fX (2 * m) (2 * Real.pi * ((j : ℝ) - 1) + Real.arccos z))
 
 /-- Branch sum `S_k(z)` for general degree `k : ℕ` (both even `k = 2m` and odd `k = 2m + 1`). -/
-@[expose] noncomputable def chebyshevSum (fX : ℝ → ℝ) (k : ℕ) (z : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def chebyshevSum (fX : ℝ → ℝ) (k : ℕ) (z : ℝ) : ℝ :=
   (∑ j ∈ Finset.Icc (1 : ℕ) (k / 2),
     (scaledArccosDensity fX k (2 * Real.pi * (j : ℝ) - Real.arccos z) +
       scaledArccosDensity fX k (2 * Real.pi * ((j : ℝ) - 1) + Real.arccos z))) +
@@ -87,12 +91,14 @@ supported on `(0, k * π)`. -/
       scaledArccosDensity fX k (2 * Real.pi * ((k / 2 : ℕ) : ℝ) + Real.arccos z)
 
 /-- Real-valued probability density `f_k(z) = (1 / √(1 - z^2)) * S_k(z)` of `T_k(X)` on
-`(-1, 1)` (`\label{lemma}`). -/
-@[expose] noncomputable def chebyshevTransformedPDFReal (fX : ℝ → ℝ) (k : ℕ) (z : ℝ) : ℝ :=
+`(-1, 1)` (Lemma 3.2). -/
+@[expose, nolint defsWithUnderscore]
+noncomputable def chebyshevTransformedPDFReal (fX : ℝ → ℝ) (k : ℕ) (z : ℝ) : ℝ :=
   if z ∈ Ioo (-1 : ℝ) 1 then √(1 - z ^ 2)⁻¹ * chebyshevSum fX k z else 0
 
 /-- `ℝ≥0∞`-valued probability density of `T_k(X)` with respect to Lebesgue measure. -/
-@[expose] noncomputable def chebyshevTransformedPDF (fX : ℝ → ℝ) (k : ℕ) (z : ℝ) : ℝ≥0∞ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def chebyshevTransformedPDF (fX : ℝ → ℝ) (k : ℕ) (z : ℝ) : ℝ≥0∞ :=
   ENNReal.ofReal (chebyshevTransformedPDFReal fX k z)
 
 lemma arccosDensity_def (fX : ℝ → ℝ) (θ : ℝ) :
@@ -266,7 +272,7 @@ lemma measurable_chebyshevTransformedPDF {fX : ℝ → ℝ} (hf : Measurable fX)
     Measurable (chebyshevTransformedPDF fX k) :=
   (measurable_chebyshevTransformedPDFReal hf k).ennreal_ofReal
 
-/-- Explicit formula for `f_k(z)` when `k = 2 * m` is even (`\label{lemma}`). -/
+/-- Explicit formula for `f_k(z)` when `k = 2 * m` is even (Lemma 3.2). -/
 theorem pdf_chebyshevT_even (fX : ℝ → ℝ) (m : ℕ) {z : ℝ} (hz : z ∈ Ioo (-1 : ℝ) 1) :
     chebyshevTransformedPDFReal fX (2 * m) z =
       √(1 - z ^ 2)⁻¹ *
@@ -275,7 +281,7 @@ theorem pdf_chebyshevT_even (fX : ℝ → ℝ) (m : ℕ) {z : ℝ} (hz : z ∈ I
             scaledArccosDensity fX (2 * m) (2 * Real.pi * ((j : ℝ) - 1) + Real.arccos z)) := by
   rw [chebyshevTransformedPDFReal_of_mem_Ioo hz, chebyshevSum_two_mul, chebyshevSumEven_def]
 
-/-- Explicit formula for `f_k(z)` when `k = 2 * m + 1` is odd (`\label{lemma}`). -/
+/-- Explicit formula for `f_k(z)` when `k = 2 * m + 1` is odd (Lemma 3.2). -/
 theorem pdf_chebyshevT_odd (fX : ℝ → ℝ) (m : ℕ) {z : ℝ} (hz : z ∈ Ioo (-1 : ℝ) 1) :
     chebyshevTransformedPDFReal fX (2 * m + 1) z =
       √(1 - z ^ 2)⁻¹ *

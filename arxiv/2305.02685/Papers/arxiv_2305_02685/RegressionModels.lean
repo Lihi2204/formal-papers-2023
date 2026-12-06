@@ -82,7 +82,7 @@ Appendix A (`lines 518–812`) of Ciszewski, Söhl, Leenen, van Trigt, and Jongb
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2305_02685
 
@@ -96,6 +96,7 @@ section LinearRegressionClass
 /-- Linear regression function class $\mathcal{F}_{\mathrm{LR}}$ on $\mathbb{R}^d$ with
 intercept: $\{x \mapsto \langle \beta, x \rangle + \alpha : \beta \in \mathbb{R}^d, \alpha \in
 \mathbb{R}\}$ (Section 2.2 & Appendix A of `arXiv:2305.02685v1`). -/
+@[expose, nolint defsWithUnderscore]
 def linearRegressionClass (d : ℕ) : Set (EuclideanSpace ℝ (Fin d) → ℝ) :=
   {f | ∃ (β : EuclideanSpace ℝ (Fin d)) (α : ℝ), f = fun x ↦ ⟪β, x⟫ + α}
 
@@ -112,6 +113,7 @@ lemma mem_linearRegressionClass_iff {d : ℕ} {f : EuclideanSpace ℝ (Fin d) �
 
 /-- Homogeneous linear regression class without intercept: $\{x \mapsto \langle \beta, x \rangle :
 \beta \in \mathbb{R}^d\}$. -/
+@[expose, nolint defsWithUnderscore]
 def homogeneousLinearRegressionClass (d : ℕ) : Set (EuclideanSpace ℝ (Fin d) → ℝ) :=
   {f | ∃ β : EuclideanSpace ℝ (Fin d), f = fun x ↦ ⟪β, x⟫}
 
@@ -203,6 +205,7 @@ section FeedforwardNeuralNetworkClass
 /-- Scalar-output feedforward neural network class $\mathcal{F}_{\mathrm{NN}}(d_1, \dots, d_k)$ on
 coordinate space `Fin dIn → ℝ` realized by `NeuralNetwork.ANN` networks with activation `σ` and
 hidden layer widths `hiddenWidths` (Section 3.1 & Appendix A of `arXiv:2305.02685v1`). -/
+@[expose, nolint defsWithUnderscore]
 def feedforwardNetClass (σ : ℝ → ℝ) (dIn : ℕ) (hiddenWidths : List ℕ) :
     Set ((Fin dIn → ℝ) → ℝ) :=
   {f | ∃ (Φ : ANN) (hin : Φ.inDim = dIn) (hout : Φ.outDim = 1),
@@ -224,6 +227,7 @@ lemma mem_feedforwardNetClass_iff {σ : ℝ → ℝ} {dIn : ℕ} {hiddenWidths :
 
 /-- Euclidean-space scalar-output feedforward neural network class
 $\mathcal{F}_{\mathrm{NN}}(d_1, \dots, d_k)$ on `EuclideanSpace ℝ (Fin dIn)`. -/
+@[expose, nolint defsWithUnderscore]
 def feedforwardNetEuclidClass (σ : ℝ → ℝ) (dIn : ℕ) (hiddenWidths : List ℕ) :
     Set (EuclideanSpace ℝ (Fin dIn) → ℝ) :=
   {f | ∃ (Φ : ANN) (hin : Φ.inDim = dIn) (hout : Φ.outDim = 1),
@@ -514,6 +518,7 @@ section NoBiasFeedforwardNetClass
 /-- Function class of bias-free feedforward neural networks (`(Φ.layerAt k).bias = 0` at every
 layer `k < Φ.length`), where $R^2$ can become strictly negative (Section 2.2, `lines 342–345` of
 `arXiv:2305.02685v1`). -/
+@[expose, nolint defsWithUnderscore]
 def noBiasFeedforwardNetClass (σ : ℝ → ℝ) (dIn : ℕ) (hiddenWidths : List ℕ) :
     Set ((Fin dIn → ℝ) → ℝ) :=
   {f | ∃ (Φ : ANN) (hin : Φ.inDim = dIn) (hout : Φ.outDim = 1),
@@ -541,7 +546,7 @@ lemma mem_noBiasFeedforwardNetClass_iff {σ : ℝ → ℝ} {dIn : ℕ} {hiddenWi
 
 /-- Witness showing that for bias-free neural networks (specifically the single-unit ReLU network
 `noBiasFeedforwardNetClass relu 1 [1]`), the empirical quadratic risk minimizer can achieve
-strictly negative $R^2$ (Section 2.2, `lines 342–345`, and Figure `\ref{fig:example}` of
+strictly negative $R^2$ (Section 2.2, `lines 342–345`, and Figure 1 (`example.jpg`) of
 `arXiv:2305.02685v1`). -/
 theorem exists_noBiasFeedforwardNet_sampleRSquared_neg :
     ∃ (x : Fin 2 → (Fin 1 → ℝ)) (y : Fin 2 → ℝ) (fHat : (Fin 1 → ℝ) → ℝ),

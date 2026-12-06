@@ -57,8 +57,8 @@ in $\mathbb{Z}[X]$ via `Polynomial.Monic.irreducible_of_card_outer_roots_eq_one`
 
 ## Source correspondence
 
-- `arXiv:2309.08502v1` (`JSSK2023v4.tex`, Section 1, lines 104–133, `\label{th:A}`, Theorem A and
-  its proof): `millerPoly`, `aeval_millerPoly_two_sub_inv_pow_lt_zero`,
+- `arXiv:2309.08502v1` (`JSSK2023v4.tex`, Section 1, lines 104–133, Theorem A and its proof):
+  `millerPoly`, `aeval_millerPoly_two_sub_inv_pow_lt_zero`,
   `exists_real_root_millerPoly_mem_Ioo`, `millerQuotient`,
   `map_millerPoly_eq_X_sub_C_mul_millerQuotient`, `enestromUpper_millerQuotient_eq_max`,
   `enestromUpper_millerQuotient_lt_one`, `norm_lt_one_of_aeval_millerQuotient_eq_zero`,
@@ -75,6 +75,7 @@ namespace Papers.arxiv_2309_08502
 /-! ### Algebraic structure of $z^m - z^{m-1} - \dots - z - 1$ -/
 
 /-- The integer polynomial $z^m - z^{m-1} - \dots - z - 1 = z^m - \sum_{i=0}^{m-1} z^i$. -/
+@[nolint defsWithUnderscore]
 noncomputable def millerPoly (m : ℕ) : ℤ[X] :=
   X ^ m - ∑ i ∈ Finset.range m, X ^ i
 
@@ -257,6 +258,7 @@ theorem exists_real_root_millerPoly_mem_Ioo {m : ℕ} (hm : 2 ≤ m) :
 /-- The degree-$(m - 1)$ quotient polynomial
 $g_m(z) = z^{m-1} + \sum_{k=0}^{m-2} (\sum_{r=1}^{k+1} \zeta^{-r}) z^k \in \mathbb{R}[X]$
 associated with a nonzero root $\zeta$ of `millerPoly m`. -/
+@[nolint defsWithUnderscore]
 noncomputable def millerQuotient (m : ℕ) (ζ : ℝ) : ℝ[X] :=
   X ^ (m - 1) +
     ∑ k ∈ Finset.range (m - 1), C (∑ r ∈ Finset.Icc 1 (k + 1), (1 / ζ) ^ r) * X ^ k

@@ -30,15 +30,15 @@ wavefronts for biased movements* (`arXiv:2304.02305`).
 - **Auxiliary quantities and parameter sets**:
   `tauFunc`, `eFunc`, `H1`, `H2`, `Htilde1`, `Htilde2`, `regionR`, `regionRtilde`, `triangleTg`,
   `setS`, `setStilde` (with `_def` / `mem_*_def` API).
-- **Difference-quotient and concavity-criterion identities** (`\label{l:stimaDx}`,
-  `\label{lem:conc}`, `\label{rem:convf}`, `\label{t:mainmodel}`, `\label{l:convconc}`):
+- **Difference-quotient and concavity-criterion identities** (Lemma 4.1,
+  Lemma 4.2, Remark 4.3, Theorem 4.1, Lemma 4.4):
   `diffQuotCubic_eq`, `dg_div_sub_alpha_le`, `dg_div_sub_beta_le`, `linear_neg_on_Ioo_iff`,
   `not_linear_pos_on_Ioo_of_neg`, `concave_lhs_algebraic_eq`, `concave_lhs_param_eq`,
   `inflection_gamma_eq_iff`, `inflection_rI_eq`, `inflection_convConc_bounds`,
   `inflection_concConv_bounds`.
 - **Strictly concave case — simplified sufficient condition and speed-sign criteria**
-  (`\label{c:lmmk}`, `\label{lem:tau}`, `\label{r:RR}`, `\label{rem}`, `\label{t:modelc<0}`,
-  `\label{cor:messi}`, `\label{r:ext-per}`):
+  (Corollary 4.1, Lemma 4.3, Remark 4.5, Remark 4.6, Theorem 4.3,
+  Corollary 4.2, Remark 4.8):
   `cor_lmmk_ineq`, `triangleTg_implies_cor_lmmk`, `tauFunc_eq_param_diffQuot`, `dTau_dsd_pos`,
   `tauFunc_eq_zero_add_mul`, `tauFunc_zero_eq`, `tauFunc_zero_pos`, `tauFunc_pos`,
   `tauFunc_at_alpha`, `omega_gt_sqrt3_sub_one_iff`, `mem_regionR_iff`,
@@ -46,8 +46,8 @@ wavefronts for biased movements* (`arXiv:2304.02305`).
   `exists_positive_speed_params`, `omega_lt_two_sub_sqrt3_iff`, `eFunc_neg_of_d_lt`,
   `cor_messi_ppems`, `cor_messi_literal_counterexample`, `neg_speed_deriv_eq`,
   `neg_speed_prod_eq`, `neg_speed_criterion_of_ppems`.
-- **Convex-concave and concave-convex cases** (`\label{p:signinfsup1}`, `\label{t:convconc-e}`,
-  `\label{l:signinfsup3}`, and the final concave-convex existence theorem):
+- **Convex-concave and concave-convex cases** (Proposition 4.1, Theorem 4.4,
+  Proposition 4.2, and Theorem 4.5):
   `convConc_lhs_eq`, `H1_gt`, `H2_ge`, `H1_add_mul_H2_pos`, `setS_nonempty_iff_cubic`,
   `exists_omega_mem_setS`, `convConc_rhs_factor_le`, `concConv_lhs_eq`, `Htilde1_gt`,
   `Htilde2_le`, `Htilde1_add_mul_Htilde2_pos`, `setStilde_nonempty_iff_cubic`,
@@ -55,25 +55,25 @@ wavefronts for biased movements* (`arXiv:2304.02305`).
 
 ## Source correspondence
 
-Corresponds to the algebraic core of Section 4 (`\label{s:app}`) of
-`BCM5-arxiv-april2023.tex` (`arXiv:2304.02305`): `\label{l:stimaDx}`, `\label{lem:conc}`,
-`\label{rem:convf}`, `\label{t:mainmodel}`, `\label{c:lmmk}`, `\label{lem:tau}`, `\label{r:RR}`,
-`\label{rem}`, `\label{t:modelc<0}`, `\label{cor:messi}`, `\label{r:ext-per}`,
-`\label{l:convconc}`, `\label{p:signinfsup1}`, `\label{t:convconc-e}`, `\label{l:signinfsup3}`,
-and the final unlabelled concave-convex existence theorem.
+Corresponds to the algebraic core of Section 4 of
+`BCM5-arxiv-april2023.tex` (`arXiv:2304.02305v1`): Lemma 4.1, Lemma 4.2,
+Remark 4.3, Theorem 4.1, Corollary 4.1, Lemma 4.3, Remark 4.5,
+Remark 4.6, Theorem 4.3, Corollary 4.2, Remark 4.8,
+Lemma 4.4, Proposition 4.1, Theorem 4.4, Proposition 4.2,
+and Theorem 4.5.
 
 ## Formalization notes
 
-- In `\label{cor:messi}` (`arXiv:2304.02305`), the literal inequality `\eqref{e:negspeeds}`
+- In Corollary 4.2 (`arXiv:2304.02305v1`), the literal inequality Eq. (4.19)
   divides by `E(ω, sd)` without reversing direction when `E(ω, sd) < 0`; for
-  `4 < d < (5 + 2√3) / 2` one has `E(ω, sd) < 0`, so `\eqref{e:negspeeds}` fails literally
+  `4 < d < (5 + 2√3) / 2` one has `E(ω, sd) < 0`, so Eq. (4.19) fails literally
   (`cor_messi_literal_counterexample`), while the cleared-denominator inequality
-  `\eqref{e:ppems}` holds (`cor_messi_ppems`) and implies the negative-speed conclusion
+  Eq. (4.20) holds (`cor_messi_ppems`) and implies the negative-speed conclusion
   (`neg_speed_criterion_of_ppems`).
-- In intermediate displays for `\eqref{e:infsup2}` and `\eqref{e:infsup3-1}`, the sign on
+- In intermediate displays for Eq. (4.24) and Eq. (4.30), the sign on
   `C_g D_g H_1` / `C_g D_g \tilde{H}_1` is written `+` instead of `-`; the final factorizations
   `|C_g| D_g (H_1 + sd H_2)` and `|C_g| D_g (\tilde{H}_1 + sd \tilde{H}_2)` are exact.
-- In `\eqref{e:estH12}` and `\eqref{e:sign}`, the quadratic bounds on `H_2` and `\tilde{H}_2`
+- In Eq. (4.25) and Eq. (4.31), the quadratic bounds on `H_2` and `\tilde{H}_2`
   are non-strict (`≥` and `≤`), achieved at `γ = (4 - ω) / 6` and `γ = (ω + 4) / 6`; strict
   positivity of `H_1 + sd H_2` and `\tilde{H}_1 + sd \tilde{H}_2` still holds because the
   bounds on `H_1` and `\tilde{H}_1` are strict.
@@ -89,41 +89,50 @@ namespace Papers.arxiv_2304_02305
 
 /-- Auxiliary polynomial `τ(ω, γ, sd)` arising from the difference quotient at `α` and `γ`
 when `f` is strictly concave. -/
+@[nolint defsWithUnderscore]
 def tauFunc (ω γ sd : ℝ) : ℝ :=
   (1 - sd) * (ω ^ 2 + 9 * γ ^ 2 - 3 * ω * γ) + (5 - 2 * sd) * ω -
     3 * (7 - 4 * sd) * γ + (4 - sd)
 
 /-- Denominator polynomial `E(ω, sd) = (1 + ω)^2 + sd (1 - ω^2) - 3` appearing in the
 negative-speed criterion for strictly concave convection. -/
+@[nolint defsWithUnderscore]
 def eFunc (ω sd : ℝ) : ℝ :=
   (1 + ω) ^ 2 + sd * (1 - ω ^ 2) - 3
 
 /-- First quadratic factor `H₁(ω, γ)` in the convex-concave difference-quotient gap. -/
+@[nolint defsWithUnderscore]
 def H1 (ω γ : ℝ) : ℝ :=
   -γ ^ 2 - γ * ((ω - 7) / 3) + 10 / 9 * ω
 
 /-- Second quadratic factor `H₂(ω, γ)` in the convex-concave difference-quotient gap. -/
+@[nolint defsWithUnderscore]
 def H2 (ω γ : ℝ) : ℝ :=
   γ ^ 2 + γ * ((ω - 4) / 3) - 4 / 9 * ω
 
 /-- First quadratic factor `\tilde{H}₁(ω, γ)` in the concave-convex difference-quotient gap. -/
+@[nolint defsWithUnderscore]
 def Htilde1 (ω γ : ℝ) : ℝ :=
   γ ^ 2 - γ * ((ω + 7) / 3) + 7 / 9 * ω + 4 / 3
 
 /-- Second quadratic factor `\tilde{H}₂(ω, γ)` in the concave-convex difference-quotient gap. -/
+@[nolint defsWithUnderscore]
 def Htilde2 (ω γ : ℝ) : ℝ :=
   -γ ^ 2 + γ * ((ω + 4) / 3) - ω / 9 - 1 / 3
 
 /-- Planar region `R` in `(ω, γ)`-coordinates where `τ(ω, γ, sd) > 0` for `0 ≤ sd ≤ 3/2`. -/
+@[nolint defsWithUnderscore]
 def regionR : Set (ℝ × ℝ) :=
   {p | Real.sqrt 3 - 1 < p.1 ∧ p.1 < 1 ∧ (2 - p.1) / 3 < p.2 ∧ p.2 < 1 - 1 / Real.sqrt 3}
 
 /-- Parameter cone `\tilde{R}(d)` in `(r_i, λ_g)`-coordinates corresponding to `regionR`. -/
+@[nolint defsWithUnderscore]
 def regionRtilde (d : ℝ) : Set (ℝ × ℝ) :=
   let ω := Real.sqrt ((d - 4) / (d - 1))
   {p | 0 < p.1 ∧ 0 < p.2 ∧ 1 / (Real.sqrt 3 - 1) < p.2 / p.1 ∧ p.2 / p.1 < (1 + ω) / (2 - ω)}
 
 /-- Parameter triangle `T_g(d)` in `(r_i, λ_g)`-coordinates for fixed `C_g, D_g, d`. -/
+@[nolint defsWithUnderscore]
 def triangleTg (Cg Dg d : ℝ) : Set (ℝ × ℝ) :=
   let ω := Real.sqrt ((d - 4) / (d - 1))
   {p | 0 < p.1 ∧ 0 < p.2 ∧
@@ -131,10 +140,12 @@ def triangleTg (Cg Dg d : ℝ) : Set (ℝ × ℝ) :=
     p.1 * (2 + ω) + p.2 * (1 + ω) < 8 * Cg ^ 2 * Dg / 81 * ((d - 4) / (d - 1) ^ 2)}
 
 /-- Admissible `(ω, sd)` parameter region `S` for the convex-concave case. -/
+@[nolint defsWithUnderscore]
 def setS : Set (ℝ × ℝ) :=
   {p | 0 < p.1 ∧ p.1 < 1 ∧ 1 + 1 / p.1 < p.2 ∧ p.2 < 12 * (2 + 3 * p.1) / (4 + p.1) ^ 2}
 
 /-- Admissible `(ω, sd)` parameter region `\tilde{S}` for the concave-convex case. -/
+@[nolint defsWithUnderscore]
 def setStilde : Set (ℝ × ℝ) :=
   {p | 0 < p.1 ∧ p.1 < 1 ∧ -16 * p.1 / (p.1 + 2) ^ 2 < p.2 ∧ p.2 < 1 - 1 / p.1}
 

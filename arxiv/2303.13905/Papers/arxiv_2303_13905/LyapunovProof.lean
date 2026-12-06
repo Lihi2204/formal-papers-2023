@@ -85,7 +85,7 @@ second moments and Prokhorov precompactness along renormalization orbits.
   dyadic normalized sum is formalized in `iIndepFun.tendstoInDistribution_dyadic_sum_of_qSpaceTwo`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Real Set
 open scoped ComplexConjugate ENNReal NNReal Topology
@@ -101,21 +101,22 @@ noncomputable def lyapunovV (ν : QSpace 2) : ℝ :=
 
 /-- Unfolding equation for `lyapunovV`. -/
 theorem lyapunovV_def (ν : QSpace 2) :
-    lyapunovV ν = fourierDist 2 (ν.toProb : Measure ℝ) (stdGaussian : Measure ℝ) :=
-  rfl
+    lyapunovV ν = fourierDist 2 (ν.toProb : Measure ℝ) (stdGaussian : Measure ℝ) := by
+  rw [lyapunovV]
 
 /-- `lyapunovV ν` is the metric distance `dist ν γ` in `QSpace 2`. -/
 theorem lyapunovV_eq_dist (ν : QSpace 2) :
-    lyapunovV ν = dist ν (stdGaussianQ 2 (by norm_num)) :=
-  rfl
+    lyapunovV ν = dist ν (stdGaussianQ 2 (by norm_num)) := by
+  rw [lyapunovV_def, dist_qSpaceTwo_eq, stdGaussianQ_toProb]
 
 /-- Nonnegativity of `lyapunovV`. -/
 theorem lyapunovV_nonneg (ν : QSpace 2) : 0 ≤ lyapunovV ν :=
   fourierDist_nonneg 2 _ _
 
 /-- Global upper bound `lyapunovV ν ≤ 2` on `QSpace 2`. -/
-theorem lyapunovV_le_two (ν : QSpace 2) : lyapunovV ν ≤ 2 :=
-  fourierDist_two_le_two ν (stdGaussianQ 2 (by norm_num))
+theorem lyapunovV_le_two (ν : QSpace 2) : lyapunovV ν ≤ 2 := by
+  rw [lyapunovV_def, ← stdGaussianQ_toProb 2 (by norm_num)]
+  exact fourierDist_two_le_two ν (stdGaussianQ 2 (by norm_num))
 
 /-- `lyapunovV` vanishes at the standard normal distribution. -/
 @[simp]
@@ -273,7 +274,7 @@ theorem lyapunovV_renorm_lt {ν : QSpace 2} (hν : ν ≠ stdGaussianQ 2 (by nor
             a := by
         have hbd := norm_charFun_sub_le_fourierDist
           (fourierEDist_two_ne_top ν (stdGaussianQ 2 (by norm_num))) η hη
-        rw [Real.rpow_two, sq_abs] at hbd
+        rw [Real.rpow_two, sq_abs, stdGaussianQ_toProb] at hbd
         exact (div_le_iff₀' (sq_pos_of_ne_zero hη)).mpr hbd
       calc (‖charFun (ν.toProb : Measure ℝ) η - charFun (stdGaussian : Measure ℝ) η‖ / η ^ 2) *
             (‖charFun (ν.toProb : Measure ℝ) η + charFun (stdGaussian : Measure ℝ) η‖ / 2)
@@ -382,7 +383,8 @@ noncomputable def tailEscapeProb (α R : ℝ) (hα0 : 0 ≤ α) (hα1 : α ≤ 1
 /-- Underlying measure of `tailEscapeProb`. -/
 @[simp]
 theorem toMeasure_tailEscapeProb (α R : ℝ) (hα0 : 0 ≤ α) (hα1 : α ≤ 1) (hR : 1 ≤ R) :
-    (tailEscapeProb α R hα0 hα1 hR : Measure ℝ) = tailEscapeMeasure α R := rfl
+    (tailEscapeProb α R hα0 hα1 hR : Measure ℝ) = tailEscapeMeasure α R := by
+  rw [tailEscapeProb]; rfl
 
 /-- The tail-escaping family inside `QSpace 2`, satisfying mean `0` and second moment `1` for
 all `α ∈ [0, 1]` and `R ≥ 1`. -/
@@ -433,7 +435,8 @@ noncomputable def tailEscapeQTwo (α R : ℝ) (hα0 : 0 ≤ α) (hα1 : α ≤ 1
 /-- Underlying probability measure of `tailEscapeQTwo`. -/
 @[simp]
 theorem toProb_tailEscapeQTwo (α R : ℝ) (hα0 : 0 ≤ α) (hα1 : α ≤ 1) (hR : 1 ≤ R) :
-    (tailEscapeQTwo α R hα0 hα1 hR).toProb = tailEscapeProb α R hα0 hα1 hR := rfl
+    (tailEscapeQTwo α R hα0 hα1 hR).toProb = tailEscapeProb α R hα0 hα1 hR := by
+  rw [tailEscapeQTwo]
 
 private lemma charFun_tailEscapeMeasure {α R : ℝ} (hα0 : 0 ≤ α) (hα1 : α ≤ 1) (hR : 1 ≤ R)
     (ξ : ℝ) :

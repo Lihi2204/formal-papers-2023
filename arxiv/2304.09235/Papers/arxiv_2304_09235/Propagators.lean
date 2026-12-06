@@ -2,8 +2,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Arne Bouillon, Giovanni Samaey, Karl
    Meerbergen, "Diagonalization-Based Preconditioners and Generalized Convergence Bounds for
-   ParaOpt", arXiv:2304.09235, https://arxiv.org/abs/2304.09235, DOI:
-   https://doi.org/10.1137/23m1571423. Original paper copyright (c) 2024 the author(s), licensed
+   ParaOpt", arXiv:2304.09235v2, https://arxiv.org/abs/2304.09235, DOI:
+   https://doi.org/10.1137/23m1571423. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -17,12 +17,12 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 public import Papers.arxiv_2304_09235.ModalDecomposition
 
 /-!
-# Linear Diffusive ParaOpt Propagators and Spectral Formulas (`arXiv:2304.09235`)
+# Linear Diffusive ParaOpt Propagators and Spectral Formulas (`arXiv:2304.09235v2`)
 
 Formalizes the positive-definite operator functional calculus, Lemmas 3.1–3.5 from Section 3.1,
 Appendices A.1–A.3, and the counterexample witnesses for Equation (2.2) and Lemma 3.4 of Bouillon,
 Samaey, and Meerbergen, *Diagonalization-Based Preconditioners and Generalized Convergence Bounds
-for ParaOpt* (`arXiv:2304.09235`), under standard Lean axioms.
+for ParaOpt* (`arXiv:2304.09235v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -49,7 +49,7 @@ for ParaOpt* (`arXiv:2304.09235`), under standard Lean axioms.
 
 - Equation (2.2) (`src/paraopt/paraopt.tex:30-33`): swapped tracking/terminal branches
   (`erratum1_eq2_2_swapped_QHat`).
-- Lemma 3.4, Equation (3.12) (`src/conv/setting.tex:185`): printed numerator uses single-step
+- Lemma 3.4, Equation (3.15) (`src/conv/setting.tex:185`): printed numerator uses single-step
   `1 - φ_τ²` in place of `J`-step `1 - φ²` (`erratum2_lemma3_4_counterexample`).
 -/
 

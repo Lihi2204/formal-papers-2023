@@ -32,12 +32,13 @@ Lemma C.4 and repaired Lemma C.5 from
   Lemma C.4 and repaired Lemma C.5.
 
 ## Source correspondence
-* `\label{true_global_update}`: `true_global_update_condExp`, `true_global_update_integral`.
-* `\label{global_update}`: `localUpdateFactor`, `repaired_local_update_condExp`,
+* Lemma C.4 (`text/appendix.tex:419-441`):
+  `true_global_update_condExp`, `true_global_update_integral`.
+* Lemma C.5 (`text/appendix.tex:443-493`): `localUpdateFactor`, `repaired_local_update_condExp`,
   `repaired_local_update_integral`.
 
 ## Formalization notes
-* `\label{global_update}` (`text/appendix.tex:448, 490`, `arXiv:2302.10429v1`): the stated
+* Lemma C.5 (`text/appendix.tex:448, 490`, `arXiv:2302.10429v1`): the stated
   constant `P(12 σ_g^2 + σ_l^2)` omits perturbation-amplified variance from `x̆_{i,k}^t`; under
   `0 ≤ α ≤ 1` and `α^2 L^2 ρ^2 ≤ 1 / 6`, `repaired_local_update_condExp` and
   `repaired_local_update_integral` establish the sharp constant `P(12 σ_g^2 + 3 σ_l^2)`.

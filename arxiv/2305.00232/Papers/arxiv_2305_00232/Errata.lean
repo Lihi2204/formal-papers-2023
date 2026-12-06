@@ -26,25 +26,26 @@ import TauCeti.Analysis.Normed.Lp.Basic
 This file records the compiling counterexamples for the first two literal statement discrepancies
 identified in `HKP_arxiv.tex` (`arXiv:2305.00232v1`):
 
-1. **Section 7.3, item (d) (`\label{it:low_oder_prep_d}`, line 1211)**:
+1. **Section 7.3, item (d) (`HKP_arxiv.tex:1209-1220`, line 1211)**:
    The source writes $\phi(\chi_{\pm 1, q}(t)) \sim q \phi(t)$ as $t \to 0$, whereas the true
    asymptotic prefactor is $q^{-1}$ (proved in `LowOrderPrep.lean`). At $q = 2$,
    $\phi(\chi_{\pm 1, 2}(t)) / (2 \phi(t)) \to 1/4 \ne 1$, re-exported as
    `erratum_lowOrderPrep_d_pos_counterexample` and `erratum_lowOrderPrep_d_neg_counterexample`.
 
-2. **Section 3, Theorem `\ref{th:apriori}`, item 3 (lines 430--437)**:
+2. **Section 3, Theorem 6, item 3 (`HKP_arxiv.tex:430-437`)**:
    The source asserts that for any $u^\dagger \in D(\log G)$ and a priori parameter choice
    $\alpha(\delta) \sim \delta$, $\|u_{\alpha(\delta)}^\delta - u^\dagger\| = O(\phi(\delta))$ as
-   $\delta \to 0^+$. Under Assumption `\ref{th:main_assump}`, however, when $0 < r \le a / (a + 1)$
-   (equivalently $\kappa a \ge 1$), the stability term $\delta / \alpha(\delta)^{\kappa a}$ fails
-   to vanish. We construct an explicit Hilbert-space example on $\ell^2(\mathbb{N}, \mathbb{R})$
-   with $X = Y = Z = \ell^2(\mathbb{N}, \mathbb{R})$, $e_Z$ the Riesz duality isometry,
-   $G = F = \mathrm{diag}(2^{-n})$, $u^\dagger = \bar{u} = 0 \in D(\log G)$, $a = 1$,
-   $\kappa_* = 1$, $r = 1/2 = a / (a + 1)$, and $\alpha(\delta) = \delta$, satisfying every
-   hypothesis of `MainAssumptions` (`erratumEll2Assumptions`) while for noisy data
-   $f_\delta = \delta e_k$ ($2\delta \le 2^{-k} < 4\delta$), every Tikhonov minimizer $u_\delta$
-   satisfies $\|u_\delta - u^\dagger\| \ge 3 / 16$ (`erratumEll2_norm_ge`), refuting both
-   $O(\phi(\delta))$ convergence (`erratumEll2_not_isBigO_lowOrderPhi`) and convergence to $0$
+   $\delta \to 0^+$. Under Assumption 1 (`HKP_arxiv.tex:254-306`), however, when
+   $0 < r \le a / (a + 1)$ (equivalently $\kappa a \ge 1$), the stability term
+   $\delta / \alpha(\delta)^{\kappa a}$ fails to vanish. We construct an explicit Hilbert-space
+   example on $\ell^2(\mathbb{N}, \mathbb{R})$ with $X = Y = Z = \ell^2(\mathbb{N}, \mathbb{R})$,
+   $e_Z$ the Riesz duality isometry, $G = F = \mathrm{diag}(2^{-n})$,
+   $u^\dagger = \bar{u} = 0 \in D(\log G)$, $a = 1$, $\kappa_* = 1$, $r = 1/2 = a / (a + 1)$, and
+   $\alpha(\delta) = \delta$, satisfying every hypothesis of `MainAssumptions`
+   (`erratumEll2Assumptions`) while for noisy data $f_\delta = \delta e_k$
+   ($2\delta \le 2^{-k} < 4\delta$), every Tikhonov minimizer $u_\delta$ satisfies
+   $\|u_\delta - u^\dagger\| \ge 3 / 16$ (`erratumEll2_norm_ge`), refuting both $O(\phi(\delta))$
+   convergence (`erratumEll2_not_isBigO_lowOrderPhi`) and convergence to $0$
    (`erratumEll2_not_tendsto_zero`). In `apriori_lowOrder`, adding the sharp condition
    $a / (a + 1) < r$ restores the theorem.
 
@@ -75,12 +76,12 @@ $L^\infty(0, 1)$), see `Papers.arxiv_2305_00232.ErrataNonDense`.
 
 Formalizes counterexamples to literal statements in `HKP_arxiv.tex`
 (`arXiv:2305.00232v1`):
-* Section 7.3, item (d) (`\label{it:low_oder_prep_d}`, line 1211).
-* Section 3, Theorem `\ref{th:apriori}`, item 3 (lines 430--437).
+* Section 7.3, item (d) (`HKP_arxiv.tex:1209-1220`, line 1211).
+* Section 3, Theorem 6, item 3 (`HKP_arxiv.tex:430-437`).
 
 ## Formalization notes
 
-See `Papers/arxiv_2305_00232/README.md` (`## Formalization Notes`, Items 1--2).
+See `README.md` (`## Formalization Notes`, Items 1--2).
 -/
 
 public section
@@ -109,7 +110,7 @@ theorem erratum_lowOrderPrep_d_neg_counterexample :
 
 end LowOrderPrepErratum
 
-/-! ### 2. `ℓ²(ℕ, ℝ)` Counterexample to Literal Theorem `\ref{th:apriori}`, Item 3 (`r = 1 / 2`) -/
+/-! ### 2. `ℓ²(ℕ, ℝ)` Counterexample to Literal Theorem 6, Item 3 (`r = 1 / 2`) -/
 
 section AprioriLowOrderErratum
 
@@ -278,8 +279,8 @@ local instance instSeparableSpaceEll2 : TopologicalSpace.SeparableSpace ℓ²(�
 
 /-- `MainAssumptions` inhabitant on `X = Y = Z = ℓ²(ℕ, ℝ)` with `G = F = erratumEll2G`,
 `u† = ubar = 0`, `a = 1`, `κ_* = 1`, `r = 1 / 2 = a / (a + 1)`, and `c_a = c_b = c₀ = c₁ = 1`.
-This satisfies every standing assumption of `arXiv:2305.00232v1` (Assumption `\ref{th:main_assump}`)
-with `κ * a = 1`. -/
+This satisfies every standing assumption of `arXiv:2305.00232v1` (Assumption 1,
+`HKP_arxiv.tex:254-306`) with `κ * a = 1`. -/
 def erratumEll2Assumptions :
     MainAssumptions (X := ℓ²(ℕ, ℝ)) (Y := ℓ²(ℕ, ℝ)) (Z := ℓ²(ℕ, ℝ)) erratumEll2Dual where
   G := erratumEll2G
@@ -304,16 +305,16 @@ def erratumEll2Assumptions :
   seqWeakStarClosed_DF := (isSeqWeakStarClosed_iff).mpr fun _ _ _ _ ↦ trivial
   r := 1 / 2
   r_pos := by norm_num
-  u_dag := 0
-  f_dag := 0
+  uDag := 0
+  fDag := 0
   eq_u_dag := map_zero erratumEll2G
   u_dag_mem_interior := by simp
   ubar := 0
   ubar_mem_DF := trivial
   ubar_mem_range := Submodule.zero_mem _
   a := 1
-  c_a := 1
-  c_b := 1
+  cA := 1
+  cB := 1
   c₀ := 1
   c₁ := 1
   a_pos := one_pos
@@ -346,14 +347,14 @@ theorem erratumEll2Assumptions_DF : erratumEll2Assumptions.DF = Set.univ := by
 theorem erratumEll2Assumptions_r : erratumEll2Assumptions.r = 1 / 2 := by
   rw [erratumEll2Assumptions]
 
-/-- Field equation `erratumEll2Assumptions.u_dag = 0`. -/
+/-- Field equation `erratumEll2Assumptions.uDag = 0`. -/
 @[simp]
-theorem erratumEll2Assumptions_u_dag : erratumEll2Assumptions.u_dag = 0 := by
+theorem erratumEll2Assumptions_u_dag : erratumEll2Assumptions.uDag = 0 := by
   rw [erratumEll2Assumptions]
 
-/-- Field equation `erratumEll2Assumptions.f_dag = 0`. -/
+/-- Field equation `erratumEll2Assumptions.fDag = 0`. -/
 @[simp]
-theorem erratumEll2Assumptions_f_dag : erratumEll2Assumptions.f_dag = 0 := by
+theorem erratumEll2Assumptions_f_dag : erratumEll2Assumptions.fDag = 0 := by
   rw [erratumEll2Assumptions]
 
 /-- Field equation `erratumEll2Assumptions.ubar = 0`. -/
@@ -379,7 +380,7 @@ theorem erratumEll2Assumptions_r_eq :
 
 /-- `u† = 0` belongs to `D(log erratumEll2G)` (low-order smoothness holds). -/
 theorem erratumEll2_u_dag_mem_logDomain :
-    erratumEll2Assumptions.u_dag ∈ erratumEll2Assumptions.G.posTypeLogDomain := by
+    erratumEll2Assumptions.uDag ∈ erratumEll2Assumptions.G.posTypeLogDomain := by
   rw [erratumEll2Assumptions_u_dag]
   exact Submodule.zero_mem _
 
@@ -442,7 +443,7 @@ theorem erratumEll2NoisyData_def (δ : ℝ) :
 
 /-- Exact noise bound `‖erratumEll2NoisyData δ - f_dag‖ ≤ δ` for `0 ≤ δ`. -/
 theorem erratumEll2_noisyData_norm_le {δ : ℝ} (hδ : 0 ≤ δ) :
-    ‖erratumEll2NoisyData δ - erratumEll2Assumptions.f_dag‖ ≤ δ := by
+    ‖erratumEll2NoisyData δ - erratumEll2Assumptions.fDag‖ ≤ δ := by
   rw [erratumEll2Assumptions_f_dag, sub_zero, erratumEll2NoisyData_def, norm_smul,
     lp.norm_single (by norm_num : (0 : ℝ≥0∞) < 2), Real.norm_eq_abs, norm_one, mul_one,
     abs_of_nonneg hδ]
@@ -454,7 +455,7 @@ theorem erratumEll2_norm_ge {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ ≤ 1 / 4) {u 
     (hu : IsTikhonovMinimizer erratumEll2Assumptions.G erratumEll2Assumptions.F
       erratumEll2Assumptions.DF erratumEll2Assumptions.r δ erratumEll2Assumptions.ubar
       (erratumEll2NoisyData δ) u) :
-    (3 / 16 : ℝ) ≤ ‖u - erratumEll2Assumptions.u_dag‖ := by
+    (3 / 16 : ℝ) ≤ ‖u - erratumEll2Assumptions.uDag‖ := by
   let k : ℕ := erratumIndex δ
   have hk := erratumIndex_bounds hδ0 hδ1
   have hck_pos : 0 < (2⁻¹ : ℝ) ^ k := by positivity
@@ -558,7 +559,7 @@ theorem erratumEll2_norm_ge {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ ≤ 1 / 4) {u 
     have h5 : (3 * δ / 4) / (4 * δ) ≤ |u k| := (div_le_iff₀' (by positivity)).mpr h4
     have h6 : (3 * δ / 4) / (4 * δ) = 3 / 16 := by field_simp [hδ0.ne']; norm_num
     linarith
-  have huk_le : |u k| ≤ ‖u - erratumEll2Assumptions.u_dag‖ := by
+  have huk_le : |u k| ≤ ‖u - erratumEll2Assumptions.uDag‖ := by
     rw [erratumEll2Assumptions_u_dag, sub_zero]
     have ha := lp.norm_apply_le_norm (by norm_num : (2 : ℝ≥0∞) ≠ 0) u k
     rwa [Real.norm_eq_abs] at ha
@@ -566,24 +567,23 @@ theorem erratumEll2_norm_ge {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ ≤ 1 / 4) {u 
 
 /-- Non-convergence of Tikhonov minimizers in `erratumEll2Assumptions` at `α(δ) = δ` and
 noisy data `fδ = erratumEll2NoisyData δ`: any family of minimizers fails to converge to
-`u† = 0` as `δ → 0⁺`, refuting literal Theorem `\ref{th:apriori}`, item 3 when
-`r = a / (a + 1)`. -/
+`u† = 0` as `δ → 0⁺`, refuting literal Theorem 6, item 3 when `r = a / (a + 1)`. -/
 theorem erratumEll2_not_tendsto_zero {u : ℝ → ℓ²(ℕ, ℝ)}
     (hu : ∀ δ > 0, IsTikhonovMinimizer erratumEll2Assumptions.G erratumEll2Assumptions.F
       erratumEll2Assumptions.DF erratumEll2Assumptions.r δ erratumEll2Assumptions.ubar
       (erratumEll2NoisyData δ) (u δ)) :
-    ¬ Tendsto (fun δ : ℝ ↦ ‖u δ - erratumEll2Assumptions.u_dag‖) (𝓝[>] 0) (𝓝 0) := by
+    ¬ Tendsto (fun δ : ℝ ↦ ‖u δ - erratumEll2Assumptions.uDag‖) (𝓝[>] 0) (𝓝 0) := by
   intro htend
   have hev : ∀ᶠ δ in 𝓝[>] (0 : ℝ),
-      δ ∈ Ioc (0 : ℝ) (1 / 4) ∧ ‖u δ - erratumEll2Assumptions.u_dag‖ < 3 / 16 :=
+      δ ∈ Ioc (0 : ℝ) (1 / 4) ∧ ‖u δ - erratumEll2Assumptions.uDag‖ < 3 / 16 :=
     Filter.Eventually.and (Ioc_mem_nhdsGT (by norm_num : (0 : ℝ) < 1 / 4))
       (htend.eventually (gt_mem_nhds (by norm_num : (0 : ℝ) < 3 / 16)))
   obtain ⟨δ, hδ⟩ := hev.exists
   have hge := erratumEll2_norm_ge hδ.1.1 hδ.1.2 (hu δ hδ.1.1)
   linarith [hδ.2]
 
-/-- Direct counterexample to the literal `O(φ(δ))` claim in Theorem `\ref{th:apriori}`, item 3
-when `r = 1 / 2 = a / (a + 1)`: there exists an explicit `MainAssumptions` instance
+/-- Direct counterexample to the literal `O(φ(δ))` claim in Theorem 6, item 3 when
+`r = 1 / 2 = a / (a + 1)`: there exists an explicit `MainAssumptions` instance
 (`erratumEll2Assumptions`), `u† ∈ D(log G)`, `α(δ) = δ`, noisy data `‖fδ - f†‖ ≤ δ`, and
 Tikhonov minimizers `u(δ)` satisfying `¬ (fun δ ↦ ‖u(δ) - u†‖) =O[𝓝[>] 0] lowOrderPhi`. -/
 theorem erratumEll2_not_isBigO_lowOrderPhi :
@@ -591,9 +591,9 @@ theorem erratumEll2_not_isBigO_lowOrderPhi :
       (∀ δ > 0, IsTikhonovMinimizer erratumEll2Assumptions.G erratumEll2Assumptions.F
         erratumEll2Assumptions.DF erratumEll2Assumptions.r δ erratumEll2Assumptions.ubar
         (erratumEll2NoisyData δ) (u δ)) ∧
-      (∀ δ ≥ 0, ‖erratumEll2NoisyData δ - erratumEll2Assumptions.f_dag‖ ≤ δ) ∧
-      erratumEll2Assumptions.u_dag ∈ erratumEll2Assumptions.G.posTypeLogDomain ∧
-      ¬ (fun δ : ℝ ↦ ‖u δ - erratumEll2Assumptions.u_dag‖) =O[𝓝[>] 0] lowOrderPhi := by
+      (∀ δ ≥ 0, ‖erratumEll2NoisyData δ - erratumEll2Assumptions.fDag‖ ≤ δ) ∧
+      erratumEll2Assumptions.uDag ∈ erratumEll2Assumptions.G.posTypeLogDomain ∧
+      ¬ (fun δ : ℝ ↦ ‖u δ - erratumEll2Assumptions.uDag‖) =O[𝓝[>] 0] lowOrderPhi := by
   classical
   let u : ℝ → ℓ²(ℕ, ℝ) := fun δ ↦
     if hδ : 0 < δ then
@@ -608,7 +608,7 @@ theorem erratumEll2_not_isBigO_lowOrderPhi :
       (erratumEll2NoisyData δ)).choose_spec.2.2
   refine ⟨u, hu, fun _ hδ ↦ erratumEll2_noisyData_norm_le hδ,
     erratumEll2_u_dag_mem_logDomain, fun hO ↦ ?_⟩
-  have hzero : Tendsto (fun δ : ℝ ↦ ‖u δ - erratumEll2Assumptions.u_dag‖) (𝓝[>] 0) (𝓝 0) := by
+  have hzero : Tendsto (fun δ : ℝ ↦ ‖u δ - erratumEll2Assumptions.uDag‖) (𝓝[>] 0) (𝓝 0) := by
     have h0 := hO.trans_tendsto tendsto_lowOrderPhi_zero
     simpa only [norm_norm] using h0
   exact erratumEll2_not_tendsto_zero hu hzero

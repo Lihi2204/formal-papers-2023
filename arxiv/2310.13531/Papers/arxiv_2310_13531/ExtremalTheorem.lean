@@ -21,30 +21,30 @@ import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 
 /-!
-# Polynomial Basis Expansion and Theorem 2.1 (`Teo-inf-An`)
+# Polynomial Basis Expansion and Theorem 1.2 (`Teo-inf-An`)
 
-This module completes the formalization of Section 2 (Eq. `(2.34)`–`(2.36)` and Theorem 2.1)
+This module completes the formalization of Section 1 (Eq. `(1.52)`–`(1.53)` and Theorem 1.2)
 of V. V. Savchuk, S. O. Chaichenko, and A. L. Shidlich, *"Extremal problems of weighted
 approximation on the real axis"* (`arXiv:2310.13531v1`):
 
-* **Polynomial representation (`exists_takenakaMalmquist_coeff_of_degree_lt`, Eq. `(2.34)`)**:
+* **Polynomial representation (`exists_takenakaMalmquist_coeff_of_degree_lt`, Eq. `(1.52)`)**:
   every polynomial $p \in \mathbb{C}[X]$ of degree strictly less than $n$ has the form
   $p(t) = \tau_n(t) \sum_{k < n} b_k \Phi_k(t)$ on $\mathbb{R}$.
 * **Bessel / Pythagorean identity (`integral_norm_sq_rationalTarget_sub_sum`)**:
   $\int_{-\infty}^\infty |R_n(t,\lambda) - \sum_{k<n} b_k \Phi_k(t)|^2\,\mathrm{d}t =
    \int_{-\infty}^\infty |R_n(t,\lambda) - S_n(t; R_n)|^2\,\mathrm{d}t +
    \pi \sum_{k<n} |c_k(R_n) - b_k|^2$.
-* **Theorem 2.1 (`Teo-inf-An`)**:
+* **Theorem 1.2 (`Teo-inf-An`)**:
   - `weightedL2Functional_ge_exactInfimumValue`,
   - `weightedL2Functional_extremalPolynomial_eq`,
   - `sInf_weightedL2Functional_eq`,
-  - `eq_extremalPolynomial_of_weightedL2Functional_eq` (uniqueness of $T_{n-1}$, Eq. `(2.36)`).
+  - `eq_extremalPolynomial_of_weightedL2Functional_eq` (uniqueness of $T_{n-1}$, Eq. `(1.53)`).
 -/
 
 open scoped Topology
 open Complex Filter MeasureTheory Set Polynomial
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2310_13531
 
@@ -115,7 +115,7 @@ private lemma prod_le_prod_finset {ι : Type*} (s : Finset ι) (f g : ι → ℝ
       (le_trans (hf0 i (Finset.mem_insert_self i s)) (hfg i (Finset.mem_insert_self i s)))
 
 /-- **Polynomial expansion in the Takenaka–Malmquist basis
-(Eq. `(2.34)`)**:
+(Eq. `(1.52)`)**:
 for every `p : ℂ[X]` with `p.degree < (n : WithBot ℕ)`, there exist coefficients `b : ℕ → ℂ`
 such that $p(t) = \tau_n(t) \sum_{k < n} b_k \Phi_k(t)$ for all $t \in \mathbb{R}$. -/
 theorem exists_takenakaMalmquist_coeff_of_degree_lt {a : ℕ → ℂ} (ha : ∀ k, 0 < (a k).im)

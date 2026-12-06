@@ -32,9 +32,11 @@ arithmetic progression avoidance, order-convex subsegments, and Ruzsa–Zhelezov
   `Papers.arxiv_2309_07527.maxAddConvexCard_sq_sub_le`.
 * `Papers.arxiv_2309_07527.IsPairMatching`, `Papers.arxiv_2309_07527.isPairMatching_def`,
   `Papers.arxiv_2309_07527.isPairMatching_iff`, `Papers.arxiv_2309_07527.isPairMatching_empty`,
-  `IsPairMatching.subset`, `IsPairMatching.injOn_fst`,
+  `Papers.arxiv_2309_07527.IsPairMatching.subset`,
+  `Papers.arxiv_2309_07527.IsPairMatching.injOn_fst`,
   `Papers.arxiv_2309_07527.IsPairMatching.injOn_snd`,
-  `IsPairMatching.card_le_half`, `IsPosPairMatching`,
+  `Papers.arxiv_2309_07527.IsPairMatching.card_le_half`,
+  `Papers.arxiv_2309_07527.IsPosPairMatching`,
   `Papers.arxiv_2309_07527.isPosPairMatching_def`, `Papers.arxiv_2309_07527.isPosPairMatching_iff`,
   `Papers.arxiv_2309_07527.isPosPairMatching_empty`,
   `Papers.arxiv_2309_07527.IsPosPairMatching.isPairMatching`,
@@ -58,7 +60,8 @@ arithmetic progression avoidance, order-convex subsegments, and Ruzsa–Zhelezov
   `Papers.arxiv_2309_07527.IsAddConvex.isWeaklyAddConvex`,
   `Papers.arxiv_2309_07527.isWeaklyAddConvex_of_card_le_two`,
   `Papers.arxiv_2309_07527.isWeaklyAddConvex_empty`,
-  `isWeaklyAddConvex_singleton`, `isWeaklyAddConvex_pair`,
+  `Papers.arxiv_2309_07527.isWeaklyAddConvex_singleton`,
+  `Papers.arxiv_2309_07527.isWeaklyAddConvex_pair`,
   `Papers.arxiv_2309_07527.isWeaklyAddConvex_iff_le`, `Papers.arxiv_2309_07527.HasFourConsecAP`,
   `Papers.arxiv_2309_07527.hasFourConsecAP_def`, `Papers.arxiv_2309_07527.hasFourConsecAP_iff`,
   `Papers.arxiv_2309_07527.IsWeaklyAddConvex.card_sq_le_of_not_hasFourConsecAP`,
@@ -95,7 +98,7 @@ O. Roche-Newton, *Large convex sets in difference sets*, `arXiv:2309.07527`:
   `Papers.arxiv_2309_07527.IsWeaklyAddConvex.card_le_two_mul_sqrt_add_two`
 -/
 
-@[expose] public section
+public section
 
 open scoped Pointwise
 
@@ -299,6 +302,7 @@ section PairMatchings
 
 /-- A finset `M` of ordered pairs is a *pair matching* on `A` if every pair lies in `A ×ˢ A`,
 has distinct coordinates, and distinct pairs share no coordinate. -/
+@[expose]
 def IsPairMatching {α : Type*} (A : Finset α) (M : Finset (α × α)) : Prop :=
   M ⊆ A ×ˢ A ∧ (∀ p ∈ M, p.1 ≠ p.2) ∧
     (∀ p ∈ M, ∀ q ∈ M, p ≠ q → p.1 ≠ q.1 ∧ p.1 ≠ q.2 ∧ p.2 ≠ q.1 ∧ p.2 ≠ q.2)
@@ -355,6 +359,7 @@ theorem IsPairMatching.card_le_half {α : Type*} {A : Finset α} {M : Finset (α
     card_image_of_injOn hM.injOn_snd] at hunion; omega
 
 /-- A pair matching `M` on `A` is *positive* if `p.2 < p.1` for every `p ∈ M`. -/
+@[expose]
 def IsPosPairMatching {α : Type*} [LinearOrder α] (A : Finset α) (M : Finset (α × α)) : Prop :=
   IsPairMatching A M ∧ ∀ p ∈ M, p.2 < p.1
 
@@ -382,6 +387,7 @@ theorem IsPosPairMatching.subset {α : Type*} [LinearOrder α] {A : Finset α}
     IsPosPairMatching A N := ⟨hM.1.subset hNM, fun p hp ↦ hM.2 p (hNM hp)⟩
 
 /-- The restricted difference set `A -_M A = {p.1 - p.2 : p ∈ M}` associated with a pair set `M`. -/
+@[expose]
 def matchingDiff {α : Type*} [Sub α] [DecidableEq α] (M : Finset (α × α)) : Finset α :=
   M.image (fun p ↦ p.1 - p.2)
 
@@ -410,6 +416,7 @@ theorem card_matchingDiff_le {α : Type*} [Sub α] [DecidableEq α] (M : Finset 
     #(matchingDiff M) ≤ #M := card_image_le
 
 /-- The restricted sumset `A +_M A = {p.1 + p.2 : p ∈ M}` associated with a pair set `M`. -/
+@[expose]
 def matchingSum {α : Type*} [Add α] [DecidableEq α] (M : Finset (α × α)) : Finset α :=
   M.image (fun p ↦ p.1 + p.2)
 
@@ -538,6 +545,7 @@ variable {α : Type*} [AddCommGroup α] [LinearOrder α]
 
 /-- A finite subset `S` of a linearly ordered additive abelian group is *weakly additively convex*
 if its sorted consecutive differences are non-decreasing. -/
+@[expose]
 def IsWeaklyAddConvex (S : Finset α) : Prop :=
   ∀ (i : ℕ) (h : i + 2 < #S),
     S.orderEmbOfFin rfl ⟨i + 1, by omega⟩ - S.orderEmbOfFin rfl ⟨i, by omega⟩ ≤
@@ -596,6 +604,7 @@ theorem isWeaklyAddConvex_iff_le {S : Finset α} :
 
 /-- A finite set `S` satisfies `HasFourConsecAP S` if four consecutive elements in its
 increasing enumeration form an arithmetic progression. -/
+@[expose]
 def HasFourConsecAP (S : Finset α) : Prop :=
   ∃ (i : ℕ) (h : i + 3 < #S),
     S.orderEmbOfFin rfl ⟨i + 1, by omega⟩ - S.orderEmbOfFin rfl ⟨i, by omega⟩ =

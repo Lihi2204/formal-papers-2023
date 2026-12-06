@@ -53,7 +53,7 @@ Client-Specific Adaptive Learning Rates Achieve Linear Speedup for Non-IID Data"
   for `mom = .syncAverage` where synchronized momenta sum to the prior client sum.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2309_09719
 

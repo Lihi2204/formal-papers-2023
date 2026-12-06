@@ -11,6 +11,7 @@ module
 
 public import Papers.arxiv_2301_01708.LowerTreeEnergyOrdering
 
+import Papers.arxiv_2301_01708.PathEnergyAndCoulson
 import PaperLib.Combinatorics.DistanceSpectrum.Barbell
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
@@ -60,22 +61,22 @@ of trees* (`arXiv:2301.01708v1`), under standard Lean axioms:
 
 ## Source correspondence
 
-- Theorem 5.1 (`\label{comple-energy-ordering}`, `24-12-22.tex` lines 459–476):
+- Theorem 5.1 (`24-12-22.tex`, lines 459–476):
   `eccEnergy_compl_treeT3_strictMono`, `eccEnergy_compl_treeT3_zero_eq`,
   `eccEnergy_compl_treeT3_balanced_eq`.
-- Corollary 5.1 (`\label{min-ener-diam3}`, lines 480–496):
+- Corollary 5.1 (`24-12-22.tex`, lines 480–496):
   `eccEnergy_compl_ge_of_diam_eq_three`, `eccEnergy_compl_eq_min_diam_three_iff`.
-- Corollary 5.2 (`\label{max-ener-diam3}`, lines 500–536):
+- Corollary 5.2 (`24-12-22.tex`, lines 500–536):
   `eccEnergy_compl_le_of_diam_eq_three`, `eccEnergy_compl_eq_max_diam_three_iff`.
-- Lemma 5.1 (`\label{comple-energy-411}`, lines 548–598):
+- Lemma 5.1 (`24-12-22.tex`, lines 548–598):
   `eccSpectrumMultiset_compl_endStarTree_four_zero_sub_five`,
   `eccEnergy_compl_endStarTree_four_zero_sub_five`.
-- Theorem 5.2 (`\label{complement-min-energy}`, lines 601–612) & Appendix (`\label{tab1}`,
+- Theorem 5.2 (`24-12-22.tex`, lines 601–612) & Appendix Table 1 (`24-12-22.tex`,
   lines 676–701): `eccEnergy_compl_ge_treeT3_zero`, `eccEnergy_compl_eq_treeT3_zero_iff`,
   `counterexample_thm_5_2_and_5_3_order_five`, `eccEnergy_compl_min_order_five`,
   `eccEnergy_compl_eq_min_order_five_iff`, `counterexample_thm_5_2_order_six`,
   `eccEnergy_compl_min_order_six`, `eccEnergy_compl_eq_min_order_six_iff`.
-- Theorem 5.3 (`\label{comple-max-energy}`, lines 616–655) & Appendix (`\label{tab1}`,
+- Theorem 5.3 (`24-12-22.tex`, lines 616–655) & Appendix Table 1 (`24-12-22.tex`,
   lines 676–701): `eccEnergy_compl_le_pathGraph`, `eccEnergy_compl_eq_pathGraph_iff`,
   `eccEnergy_compl_max_order_five`, `eccEnergy_compl_eq_max_order_five_iff`.
 -/

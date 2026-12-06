@@ -44,9 +44,8 @@ yet violates `(22b)` at `T = 6 π / (8811 / 2500)`.
 ## Source correspondence
 
 * `Bound-control_paper_F_2_.tex`:
-  * Section 4.3, `\label{20bb}`
-    (`p. 10`, l. `467`): `beamMastTypoInfBound`,
-    `exists_undampedMast_violating_squaredDamperBound`.
+  * Section 4.3, `Theorem 2`, Eq. `(63)` / source label `(20bb)` (`ll. 450-470`):
+    `beamMastTypoInfBound`, `exists_undampedMast_violating_squaredDamperBound`.
 
 ## Formalization Notes
 

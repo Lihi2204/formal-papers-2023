@@ -70,7 +70,8 @@ public def length (I : HalfOpenInterval) : ℝ :=
 
 /-- Formula for `I.length`. -/
 public theorem length_eq (I : HalfOpenInterval) : I.length = I.finish - I.start := by
-  rw [length]
+  unfold length
+  exact Eq.refl (I.finish - I.start)
 
 /-- Every half-open interval has strictly positive length. -/
 public theorem length_pos (I : HalfOpenInterval) : 0 < I.length := by
@@ -83,8 +84,9 @@ public theorem toSet_nonempty (I : HalfOpenInterval) : I.toSet.Nonempty :=
 
 /-- Membership in `I.toSet`. -/
 public theorem mem_toSet_iff (I : HalfOpenInterval) (x : ℝ) :
-    x ∈ I.toSet ↔ I.start ≤ x ∧ x < I.finish :=
-  Iff.rfl
+    x ∈ I.toSet ↔ I.start ≤ x ∧ x < I.finish := by
+  unfold toSet
+  exact @Set.mem_Ico ℝ _ I.start I.finish x
 
 /-- Two intervals conflict iff their half-open sets intersect (Section 2, `main.tex:112`). -/
 public def Conflicts (I J : HalfOpenInterval) : Prop :=
@@ -161,7 +163,7 @@ public theorem subsumes_iff (I J : HalfOpenInterval) :
 
 /-- Containment is reflexive. -/
 public theorem subsumes_refl (I : HalfOpenInterval) : I.Subsumes I :=
-  Set.Subset.rfl
+  @Set.Subset.rfl _ I.toSet
 
 /-- Containment is transitive. -/
 public theorem Subsumes.trans {I J K : HalfOpenInterval}
@@ -413,7 +415,8 @@ public theorem isFeasible_empty : IsFeasible ∅ := by
 
 /-- Singleton set is feasible. -/
 public theorem isFeasible_singleton (I : HalfOpenInterval) : IsFeasible {I} := by
-  simp [IsFeasible]
+  rw [IsFeasible, Finset.coe_singleton I]
+  exact Set.pairwise_singleton I (fun a b ↦ ¬ a.Conflicts b)
 
 /-- Subsets of feasible sets are feasible. -/
 public theorem IsFeasible.subset {S T : Finset HalfOpenInterval}
@@ -786,36 +789,35 @@ public def run (A : DetAlg) (inst : List HalfOpenInterval) : Finset HalfOpenInte
 /-- Formula for `DetAlg.run`. -/
 public theorem run_eq (A : DetAlg) (inst : List HalfOpenInterval) :
     A.run inst = A.runFrom [] ∅ inst := by
-  rw [run]
+  rw [show A.run inst = A.runFrom [] ∅ inst by rw [run]]
 
 /-- Running on the empty arrival sequence returns `∅`. -/
 @[simp]
 public theorem run_nil (A : DetAlg) : A.run [] = ∅ := by
-  unfold run runFrom
-  rfl
+  rw [show A.run [] = ∅ by unfold run runFrom; rfl]
 
 /-- `runFrom` on empty remaining arrivals returns `S`. -/
 @[simp]
 public theorem runFrom_nil (A : DetAlg) (hist : List HalfOpenInterval)
     (S : Finset HalfOpenInterval) : A.runFrom hist S [] = S := by
-  unfold runFrom
-  rfl
+  rw [show A.runFrom hist S [] = S by unfold runFrom; rfl]
 
 /-- `runFrom` step equation on a cons arrival. -/
 @[simp]
 public theorem runFrom_cons (A : DetAlg) (hist : List HalfOpenInterval)
     (S : Finset HalfOpenInterval) (I : HalfOpenInterval) (rest : List HalfOpenInterval) :
     A.runFrom hist S (I :: rest) = A.runFrom (hist ++ [I]) (A.step hist S I) rest := by
-  rw [runFrom]
+  rw [show A.runFrom hist S (I :: rest) =
+    A.runFrom (hist ++ [I]) (A.step hist S I) rest by rw [runFrom]]
 
 /-- `runFrom` distributes over list concatenation. -/
 public theorem runFrom_append (A : DetAlg) (hist : List HalfOpenInterval)
     (S : Finset HalfOpenInterval) (l₁ l₂ : List HalfOpenInterval) :
     A.runFrom hist S (l₁ ++ l₂) = A.runFrom (hist ++ l₁) (A.runFrom hist S l₁) l₂ := by
   induction l₁ generalizing hist S with
-  | nil => simp
+  | nil => simp [A.runFrom_nil]
   | cons I rest ih =>
-    simp only [List.cons_append, runFrom_cons, ih, List.append_assoc, List.nil_append]
+    simp only [List.cons_append, A.runFrom_cons, ih, List.append_assoc, List.nil_append]
 
 /-- `run` distributes over list concatenation. -/
 public theorem run_append (A : DetAlg) (l₁ l₂ : List HalfOpenInterval) :
@@ -859,7 +861,7 @@ public theorem isCompetitive_iff (A : DetAlg) (c : ℝ) (k : ℕ) :
     A.IsCompetitive c k ↔
       ∀ inst : List HalfOpenInterval, numDistinctLengths inst ≤ k →
         (optSize inst : ℝ) ≤ c * ((A.run inst).card : ℝ) :=
-  Iff.rfl
+  @Iff.rfl (A.IsCompetitive c k)
 
 end DetAlg
 
@@ -964,7 +966,7 @@ public theorem runFrom_nil (A : DetMemAlg) (S : Finset HalfOpenInterval) :
 public theorem runFrom_cons (A : DetMemAlg) (S : Finset HalfOpenInterval)
     (I : HalfOpenInterval) (rest : List HalfOpenInterval) :
     A.runFrom S (I :: rest) = A.runFrom (A.step S I) rest := by
-  rw [runFrom]
+  rw [show A.runFrom S (I :: rest) = A.runFrom (A.step S I) rest by rw [runFrom]]
 
 /-- `runFrom` over append. -/
 public theorem runFrom_append (A : DetMemAlg) (S : Finset HalfOpenInterval)

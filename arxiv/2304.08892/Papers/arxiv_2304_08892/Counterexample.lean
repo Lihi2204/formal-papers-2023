@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bernhard Haeupler, D Ellis Hershkowitz,
-   Zihan Tan, "Parallel Greedy Spanners", arXiv:2304.08892, https://arxiv.org/abs/2304.08892.
+   Zihan Tan, "Parallel Greedy Spanners", arXiv:2304.08892v1, https://arxiv.org/abs/2304.08892.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,25 +21,25 @@ import Mathlib.Tactic.Ring
 import Papers.arxiv_2304_08892.HighGirthRegular
 
 /-!
-# Counterexamples for Section 4.2 Discrepancies (`arXiv:2304.08892`)
+# Counterexamples for Section 4.2 Discrepancies (`arXiv:2304.08892v1`)
 
-This module proves two Case-1 counterexample theorems documenting verified discrepancies in
-Section 4.2 of Haeupler, Hershkowitz, and Tan, *Parallel Greedy Spanners* (`arXiv:2304.08892`),
+This module proves two counterexample theorems documenting verified discrepancies in
+Section 4.2 of Haeupler, Hershkowitz, and Tan, *Parallel Greedy Spanners* (`arXiv:2304.08892v1`),
 whose repaired forms are proved in `ExpanderDecomp.lean` and `RoutableSubgraph.lean`:
 
 ## Main definitions
 
-* `Papers.«arxiv-2304.08892».lineGraph`: line graph on `G.edgeSet`.
-* `Papers.«arxiv-2304.08892».truncExpWeight`, `Papers.«arxiv-2304.08892».truncExpDemand`:
+* `Papers.arxiv_2304_08892.lineGraph`: line graph on `G.edgeSet`.
+* `Papers.arxiv_2304_08892.truncExpWeight`, `Papers.arxiv_2304_08892.truncExpDemand`:
   literal truncated exponential-kernel weight and demand from `main.tex:416`.
 
 ## Main results
 
-* `Papers.«arxiv-2304.08892».not_linked_expander_decomposition_as_stated`: disproves the literal
-  statement of Theorem 3 (`\label{thm: linked ED}`, `main.tex:404-409`) with linkedness bound
+* `Papers.arxiv_2304_08892.not_linked_expander_decomposition_as_stated`: disproves the literal
+  statement of Theorem 3 (`main.tex:404-409`) with linkedness bound
   `ℓ ≤ 1 / (100 * φ * log n)` for every real constant `C_ED`, via a layered clique-blowup cascade
   built on `exists_k_disjoint_d_regular_high_girth`.
-* `Papers.«arxiv-2304.08892».not_claim1_truncated`: disproves the truncated exponential-kernel
+* `Papers.arxiv_2304_08892.not_claim1_truncated`: disproves the truncated exponential-kernel
   Claim 1 (`main.tex:416, 420-422`) at `h = 1, s = 100` on an explicit `551`-vertex broom-clique.
 -/
 
@@ -49,7 +49,7 @@ open scoped Finset SimpleGraph
 
 namespace Papers.arxiv_2304_08892
 
-/-! ### 1. Layered Clique-Blowup Cascade Disproving Literal Theorem 3 (`\label{thm: linked ED}`) -/
+/-! ### 1. Layered Clique-Blowup Cascade Disproving Literal Theorem 3 (`main.tex:404-409`) -/
 
 /-- The layered clique-blowup graph on `(Fin M ⊕ Fin M) × Fin B` obtained from a family of `k`
 base graphs `H : Fin k → SimpleGraph (Fin M ⊕ Fin M)` by blowing up each vertex into a `B`-clique
@@ -598,7 +598,7 @@ private lemma blowupGraph_edgeSet_ncard_le {M k B Q d s : ℕ}
   change G.edgeSet.ncard ≤ 3 * (M * d * B ^ 2)
   omega
 
-/-- **Counterexample to Literal Theorem 3 (`\label{thm: linked ED}`, `main.tex:404-409`)**:
+/-- **Counterexample to Literal Theorem 3 (`main.tex:404-409`)**:
 for every real constant `C_ED`, the literal theorem statement with linkedness upper bound
 `ℓ ≤ 1 / (100 * φ * Real.log n)` is false, even on unit-length graphs with `h = 1`, `s ≥ 100`,
 `0 < φ < 1`, and positive integer `ℓ ≥ 1` divisible by `h` (satisfying all standing assumptions of
@@ -608,8 +608,8 @@ for every real constant `C_ED`, the literal theorem statement with linkedness up
 (`exists_linked_expander_decomposition`) and `RoutableSubgraph.lean`
 (`exists_linked_expander_decomposition_unit_const`) restores the factor `h * s * n^(O(1/s))` in
 the denominator of the `ℓ` bound (dropped at `main.tex:457`), which suffices unconditionally for
-Lemma 1 (`\label{lem: linked ED}`), Theorem 4 (`\label{thm: main}`), and Theorem 1
-(`\label{thm:main}`). -/
+Lemma 1 (`main.tex:297-304`), Theorem 4 (`main.tex:621-623`), and Theorem 1
+(`main.tex:228-230`). -/
 theorem not_linked_expander_decomposition_as_stated :
     ¬ ∃ C_ED : ℝ, ∀ {V : Type} [Fintype V] (G : SimpleGraph V) (h s ℓ : ℕ) (φ : ℝ),
       2 ≤ Fintype.card V → 1 ≤ h → 100 ≤ s → 0 < φ → φ < 1 → 1 ≤ ℓ → h ∣ ℓ →
@@ -921,6 +921,7 @@ theorem not_linked_expander_decomposition_as_stated :
 /-! ### 2. Counterexample to Truncated Claim 1 (`main.tex:416, 420-422`) -/
 
 /-- Line-graph adjacency on `G.edgeSet`: two distinct edges are adjacent iff they share a vertex. -/
+@[nolint defsWithUnderscore]
 def lineGraph {V : Type*} (G : SimpleGraph V) : SimpleGraph G.edgeSet where
   Adj e₁ e₂ := e₁ ≠ e₂ ∧ ∃ v : V, v ∈ e₁.1 ∧ v ∈ e₂.1
   symm := ⟨fun _ _ h ↦ ⟨h.1.symm, let ⟨v, h1, h2⟩ := h.2; ⟨v, h2, h1⟩⟩⟩
@@ -928,6 +929,7 @@ def lineGraph {V : Type*} (G : SimpleGraph V) : SimpleGraph G.edgeSet where
 
 /-- Truncated exponential edge-weight `w(e, e')` as literally defined in `main.tex:416`:
 `n ^ (-dist(e, e') / (s * h / 2))` if `dist(e, e') ≤ s * h / 2`, and `0` otherwise. -/
+@[nolint defsWithUnderscore]
 noncomputable def truncExpWeight {V : Type*} [Fintype V] (G : SimpleGraph V)
     (h s : ℕ) (e₁ e₂ : G.edgeSet) : ℝ :=
   if (lineGraph G).edist e₁ e₂ ≤ ((s * h / 2 : ℕ) : ℕ∞) then
@@ -935,6 +937,7 @@ noncomputable def truncExpWeight {V : Type*} [Fintype V] (G : SimpleGraph V)
   else 0
 
 /-- Truncated exponential demand `D(e, e') = w(e, e') / ∑_{e''} w(e, e'')` from `main.tex:416`. -/
+@[nolint defsWithUnderscore]
 noncomputable def truncExpDemand {V : Type*} [Fintype V] (G : SimpleGraph V)
     (h s : ℕ) (e₁ e₂ : G.edgeSet) : ℝ := by
   classical

@@ -831,7 +831,7 @@ theorem langMe_cdReduces_langNe {α : Type} [Finite α] {V : VPAlphabet α} {L :
             simp [hunm, hex_some, hch_some, hno]
           | true =>
             simp [hunm, hex_some, hch_some]
-    refine ⟨fullC, fun x => ?_, ?_, ?_, ?_⟩
+    refine ⟨fullC, fun x => ?_, ?_, ?_, ?_, ?_⟩
     · funext o; rw [Subsingleton.elim o 0, single_apply, Bool.eq_iff_iff]
       simp only [fullC, Unbounded.eval_binCircuit_and, Bool.and_eq_true, Language.slice_eq_true_iff]
       have hvalid : validC.eval (unboundedOracleInterp (encodeLang Eυ (langNe V L e))) x 0 = true ↔
@@ -1066,12 +1066,20 @@ theorem langMe_cdReduces_langNe {α : Type} [Finite α] {V : VPAlphabet α} {L :
         refine oracleArityAtMost_comp ?_ (oracleArityAtMost_mapOp _ _)
         exact oracleArityAtMost_oneGate_query _ _ (Nat.mul_le_mul_right Eυ.width (by omega))
       · exact oracleArityAtMost_mapOp _ _
+    · refine noOracleToOraclePath_binCircuit (.and 2) rfl (noOracleToOraclePath_mapOp _) ?_
+      refine noOracleToOraclePath_comp_right (oracleFree_mapOp _)
+        (noOracleToOraclePath_pi fun pos => ?_)
+      dsimp only [posBranch]; split_ifs
+      · refine noOracleToOraclePath_binCircuit (.and 2) rfl (noOracleToOraclePath_mapOp _) ?_
+        exact noOracleToOraclePath_comp_left (noOracleToOraclePath_oneGate_query _ _)
+          (oracleFree_mapOp _)
+      · exact noOracleToOraclePath_mapOp _
   · refine ⟨(Unbounded.constCircuit (Signature.Hom.id _) false).mapOp toUnboundedOracle,
       fun x => ?_,
       by rw [Circuit.depth_mapOp]; exact (Unbounded.depth_constCircuit_le _).trans (by decide),
       by rw [Circuit.size_mapOp, Unbounded.size_constCircuit]
          exact Nat.le_trans (by decide : 1 ≤ 4) (Nat.le_add_left _ _),
-      oracleArityAtMost_mapOp _ _⟩
+      oracleArityAtMost_mapOp _ _, noOracleToOraclePath_mapOp _⟩
     funext o; rw [Subsingleton.elim o 0, single_apply,
       Circuit.eval_mapOp (I := Unbounded.interpretation), Unbounded.eval_constCircuit]
     symm; rw [Bool.eq_false_iff]; intro hmem

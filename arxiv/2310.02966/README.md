@@ -87,21 +87,18 @@ together with compiling counterexamples on canonical carriers in
   $\Omega$ or $\overline{\Omega}$.
 - **Formalized statement and additional hypotheses**:
   `Papers.arxiv_2310_02966.lipschitz_of_isViscositySubsolution` in
-  `Papers/arxiv_2310_02966/Comparison.lean` strengthens the hypotheses of Lemma 1 in four explicit
-  ways and yields global Lipschitz continuity on the full closure $\overline{\Omega}$:
+  `Papers/arxiv_2310_02966/Comparison.lean` formalizes Lemma 1 directly for bounded upper
+  semicontinuous viscosity subsolutions (`Bornology.IsBounded (u '' Ω)` and componentwise
+  `UpperSemicontinuousOn` on $\Omega$) and establishes global Lipschitz continuity on $\Omega$,
+  making explicit three standing/geometric hypotheses needed for the result:
   1. A uniform positive lower bound $0 < c_0 \le f_i(x)$ on $\Omega$ (needed by the counterexample
      above);
-  2. Convexity of the bounded open domain $\Omega$ (`Convex ℝ Ω`), so that the interior viscosity
+  2. Convexity of the open domain $\Omega$ (`Convex ℝ Ω`), so that the interior viscosity
      gradient bound integrates along straight-line segments inside $\Omega$ to a global Lipschitz
-     bound;
-  3. Explicit boundedness of the coefficients $\phi_1, \phi_2, \lambda, R, K_1, K_2$ (and
-     upper-boundedness binders for $f_1, f_2$) on $\Omega$, making explicit the compact-domain
-     boundedness invoked in Lemma 1's proof (including $R$, which is omitted from the list in the
-     proof text); and
-  4. Continuity of $u$ up to the boundary (`ContinuousOn u (closure Ω)`) rather than merely
-     `UpperSemicontinuousOn u Ω` (and boundedness), which guarantees both boundedness on
-     $\overline{\Omega}$ and extension of the Lipschitz estimate from $\Omega$ to
-     $\overline{\Omega}$.
+     bound; and
+  3. Explicit boundedness of the coefficients $\phi_1, \phi_2, \lambda, R, K_1, K_2$ on $\Omega$,
+     making explicit the compact-domain boundedness invoked in Lemma 1's proof (including $R$,
+     which is omitted from the list in the proof text).
 
 ---
 
@@ -154,7 +151,6 @@ artificial viscosity $\varepsilon > 0$ are formalized in `StreamlineDiffusion.le
 
 | Module | Source Section (`arXiv:2310.02966v2`) | Key Declarations (`namespace Papers.arxiv_2310_02966`) |
 |:--- |:--- |:--- |
-| `Papers/arxiv_2310_02966.lean` | Root umbrella | Re-exports all eight submodules below |
 | `Papers/arxiv_2310_02966/Model.lean` | Sections II & III, Eqs. (1)–(5), Definition 1 | `couplingMatrix`, `couplingMatrix_row_sum`, `couplingMatrix_det`, `aubrySet`, `SatisfiesEikonalBC`, `IsAdmissibleTrajectory`, `mode1ExpectedCost`, `mode2ExpectedCost`, `mode1_classicalSubsolution_trajectory_ineq`, `mode1_classicalSubsolution_verification`, `mode2_classicalSubsolution_verification`, `IsViscositySubsolution`, `IsViscositySupersolution`, `IsViscositySolution`, `isViscositySubsolution_iff_touchesFromAboveOn`, `isViscositySupersolution_iff_touchesFromBelowOn`, `isViscositySolution_of_classical` |
 | `Papers/arxiv_2310_02966/Comparison.lean` | Section III, Theorem 1 & Lemma 1 | `comparison_principle`, `comparison_principle_of_pos_speeds`, `eq_of_isViscositySolution`, `eq_of_isViscositySolution_of_aubrySet_empty`, `lipschitz_of_isViscositySubsolution` |
 | `Papers/arxiv_2310_02966/StreamlineDiffusion.lean` | Section IV & Subsection IV-A, Eqs. (8)–(16) | `unitGradDir`, `taylor_linearization_norm`, `IsAugmentedClassicalSolution`, `IsLinearizedClassicalSolution`, `isAugmentedClassicalSolution_iff_linearized_unitGradDir`, `zeroOnSubsetSubmodule`, `affineTrialSpace`, `affineTrialEquiv`, `streamlineNu`, `streamlineTest`, `stabilizedDiffTensor`, `quadForm_stabilizedDiffTensor_ge`, `streamlineBilin`, `convection_streamline_identity` |
@@ -169,5 +165,5 @@ artificial viscosity $\varepsilon > 0$ are formalized in `StreamlineDiffusion.le
 Four statement-level hypotheses or formula signs in the source preprint (`arXiv:2310.02966v2`)
 require sharpening or clarification so that the corresponding theorems and example formulas hold
 unconditionally; each discrepancy is documented with a compiling Lean counterexample on canonical
-carriers and its formalized statement (including the additional regularity and convexity
-hypotheses used in Lemma 1) in `## Formalization Notes`.
+carriers and its formalized statement (including the uniform lower speed bound, convexity, and
+coefficient boundedness hypotheses used in Lemma 1) in `## Formalization Notes`.

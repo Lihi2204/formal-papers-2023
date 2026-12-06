@@ -10,7 +10,7 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2303_09881.Defs
+public import PaperLib.Optimization.Nonconvex.AbsSmooth.Calculus
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.FDeriv.Pow
 import Mathlib.Analysis.Calculus.FDeriv.Prod
@@ -147,6 +147,7 @@ section MaxQ
 
 /-- The MAXQ objective `f(x) = max_{0 ≤ i < n} x_i^2` on `EuclideanSpace ℝ (Fin n)` for `n ≥ 1`
 (Section 4.2.1). -/
+@[nolint defsWithUnderscore]
 noncomputable def maxqFun (n : ℕ) [NeZero n] (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty (fun i : Fin n ↦ (x i) ^ 2)
 
@@ -204,23 +205,27 @@ theorem convexOn_maxqFun (n : ℕ) [NeZero n] :
   nlinarith
 
 /-- Standard initial point `x_0` for MAXQ (Section 4.2.1). -/
+@[nolint defsWithUnderscore]
 noncomputable def maxqInit (n : ℕ) : EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 fun i : Fin n ↦
     if i.1 + 1 ≤ n / 2 then ((i.1 + 1 : ℕ) : ℝ) else -((i.1 + 1 : ℕ) : ℝ)
 
 /-- First MAXQ feasible box `C_1`, for which constraints are inactive at `0` (line 1340). -/
+@[nolint defsWithUnderscore]
 def maxqSet1 (n : ℕ) : Set (EuclideanSpace ℝ (Fin n)) :=
   {x | ∀ i : Fin n,
     if i.1 + 1 ≤ n / 2 then -5 ≤ x i ∧ x i ≤ 2 * (i.1 : ℝ)
     else -(2 * (i.1 : ℝ)) ≤ x i ∧ x i ≤ 5}
 
 /-- Second MAXQ feasible box `C_2`, for which constraints are active at `0` (line 1343). -/
+@[nolint defsWithUnderscore]
 def maxqSet2 (n : ℕ) : Set (EuclideanSpace ℝ (Fin n)) :=
   {x | ∀ i : Fin n,
     if i.1 + 1 ≤ n / 2 then 0 ≤ x i ∧ x i ≤ 2 * (i.1 : ℝ)
     else -(2 * (i.1 : ℝ)) ≤ x i ∧ x i ≤ 0}
 
 /-- Third MAXQ feasible box `C_3` with nonzero global minimizer (line 1347). -/
+@[nolint defsWithUnderscore]
 def maxqSet3 (n : ℕ) : Set (EuclideanSpace ℝ (Fin n)) :=
   {x | ∀ i : Fin n,
     if i.1 + 1 ≤ n / 2 then 1 ≤ x i ∧ x i ≤ 2 * (i.1 : ℝ) + 1
@@ -228,6 +233,7 @@ def maxqSet3 (n : ℕ) : Set (EuclideanSpace ℝ (Fin n)) :=
 
 /-- Exact global minimizer `x_*` on `C_3` with `(x_*)_i = 1` for `i.1 + 1 ≤ n / 2` and `-1`
 otherwise (lines 1355–1360). -/
+@[nolint defsWithUnderscore]
 noncomputable def maxqOpt3 (n : ℕ) : EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 fun i : Fin n ↦ if i.1 + 1 ≤ n / 2 then (1 : ℝ) else -1
 
@@ -308,6 +314,7 @@ section ChainedLQ
 /-- The Chained LQ objective
 `∑_{i=1}^{n-1} max(-x_i - x_{i+1}, -x_i - x_{i+1} + x_i^2 + x_{i+1}^2 - 1)`
 (Section 4.2.2). -/
+@[nolint defsWithUnderscore]
 noncomputable def chainedLQFun (n : ℕ) (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   ∑ i : Fin (n - 1),
     let i₀ : Fin n := ⟨i.1, by omega⟩
@@ -337,6 +344,7 @@ theorem chainedLQFun_eq_abs_form (n : ℕ) (x : EuclideanSpace ℝ (Fin n)) :
 /-- Explicit $C^d$ abs-smooth form on `EuclideanSpace ℝ (Fin n)` with `(n - 1) + (n - 1)`
 switching variables representing `chainedLQFun n` via its absolute-value formulation
 (Section 4.2.2). -/
+@[nolint defsWithUnderscore]
 noncomputable def chainedLQForm (d n : ℕ) : AbsSmoothForm d n ((n - 1) + (n - 1)) where
   switchFun p :=
     WithLp.toLp 2 fun k : Fin ((n - 1) + (n - 1)) ↦
@@ -458,6 +466,7 @@ theorem isAbsSmooth_chainedLQFun {d : ℕ} (hd : 1 ≤ d) (n : ℕ) :
 
 /-- Closed-form incremental abs-linearization `\Delta f(x̄; Δx)` of Chained LQ
 (lines 1458–1461). -/
+@[nolint defsWithUnderscore]
 noncomputable def chainedLQAbsLinearize (n : ℕ) (xBar dx : EuclideanSpace ℝ (Fin n)) : ℝ :=
   ∑ i : Fin (n - 1),
     let i₀ : Fin n := ⟨i.1, by omega⟩

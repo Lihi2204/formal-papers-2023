@@ -48,15 +48,15 @@ Formalization of Section 4.1 (`arXiv:2309.01080v1`) on `BianchiIMatterPhaseSpace
 * `effectiveHamiltonianADeriv`, `hamiltonianVectorField_effectiveHamiltonianA`, all five quantum
   Hamilton equations via `poissonBracket`, and conservation of `C_eff` and `P_Φ` on integral curves.
 * `geomAvgScaleFactor`, `avgHubbleA`, `H₁ + H₂ + H₃ = (∑ ṗ_I/p_I)/2`, and discrepancy witnesses
-  for Eqs. (`\ref{eq4.10}`) and (`\ref{HubbleParameter}`).
+  for `Eqs. 4.10` and `4.11`.
 * Conservation of `𝒢_I = mathcalGA`, on-shell `γ² p₁ p₂ p₃ ρ_eff = 𝒢₁ 𝒢₂ + 𝒢₂ 𝒢₃ + 𝒢₁ 𝒢₃`, and the
   singularity-avoidance lower bound `(|𝒢_I| √Δ)^(2/3) ≤ p_I`.
 
 ## Formalization Notes
-* Eq. (`\ref{cQuantum}`) writes `c_I` instead of `\tilde{c}_I` in the cosine factor.
-* Eq. (`\ref{eq4.10}`) writes `H = (H₁ + H₂ + H₃) / 3` with `a = √(a₁ a₂ a₃)` rather than
+* `Eq. 4.6` writes `c_I` instead of `\tilde{c}_I` in the cosine factor.
+* `Eq. 4.10` writes `H = (H₁ + H₂ + H₃) / 3` with `a = √(a₁ a₂ a₃)` rather than
   `(a₁ a₂ a₃)^(1/3)` (`paperAvgScaleFactor_hubble_counterexample`).
-* Eq. (`\ref{HubbleParameter}`) carries an extra `1 / √(p₁ p₂ p₃)` factor on `φ̇ / (6φ)`
+* `Eq. 4.11` carries an extra `1 / √(p₁ p₂ p₃)` factor on `φ̇ / (6φ)`
   (`paperAvgHubbleEq411_counterexample`).
 -/
 
@@ -69,6 +69,7 @@ open Filter Topology
 /-! ### 1. Polymerization, Effective Hamiltonian, Matter Density, and Classical Limits -/
 
 /-- Minimum nonzero eigenvalue of the LQG area operator, `Δ = 4 π √3 γ l_Pl²`. -/
+@[nolint defsWithUnderscore]
 noncomputable def areaGap (γ lPl : ℝ) : ℝ := 4 * Real.pi * Real.sqrt 3 * γ * lPl ^ 2
 
 theorem areaGap_def (γ lPl : ℝ) :
@@ -79,6 +80,7 @@ theorem areaGap_pos {γ lPl : ℝ} (hγ : 0 < γ) (hlPl : lPl ≠ 0) : 0 < areaG
   rw [areaGap_def]; have hsq : 0 < lPl ^ 2 := sq_pos_of_ne_zero hlPl; positivity
 
 /-- Polymerization scale parameter `μ̄_I = √(Δ / p_I)` (`Eq. 4.2`). -/
+@[nolint defsWithUnderscore]
 noncomputable def muBarA (Δ p : ℝ) : ℝ := Real.sqrt (Δ / p)
 
 theorem muBarA_def (Δ p : ℝ) : muBarA Δ p = Real.sqrt (Δ / p) := by unfold muBarA; rfl
@@ -100,6 +102,7 @@ theorem muBarA_eq_sqrt_div_sqrt {Δ : ℝ} (hΔ : 0 ≤ Δ) (p : ℝ) :
     muBarA Δ p = Real.sqrt Δ / Real.sqrt p := by rw [muBarA_def, Real.sqrt_div hΔ]
 
 /-- Polymerized connection-triad factor `p sin(μ̄_A(Δ, p) c) / μ̄_A(Δ, p)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def polyTermA (Δ c p : ℝ) : ℝ := p * (Real.sin (muBarA Δ p * c) / muBarA Δ p)
 
 theorem polyTermA_def (Δ c p : ℝ) :
@@ -118,6 +121,7 @@ theorem polyTermA_eq_rpow {Δ : ℝ} (hΔ : 0 < Δ) (c : ℝ) {p : ℝ} (hp : 0 
 
 /-- Effective loop-quantum Brans-Dicke Hamiltonian constraint `C_eff` (`Eq. 4.3`) on
 `BianchiIMatterPhaseSpace`. -/
+@[nolint defsWithUnderscore]
 noncomputable def effectiveHamiltonianA (ωBD γ Δ : ℝ) (z : BianchiIMatterPhaseSpace) : ℝ :=
   let g0 := polyTermA Δ (coordConn 0 z.1) (coordArea 0 z.1)
   let g1 := polyTermA Δ (coordConn 1 z.1) (coordArea 1 z.1)
@@ -246,6 +250,7 @@ theorem tendsto_polyTermA_div_atTop {Δ : ℝ} (hΔ : 0 < Δ) (c : ℝ) :
       ((Real.tendsto_sin_div_nhdsNE_zero.comp harg0).const_mul c).congr' hev
 
 /-- Massless scalar matter energy density `ρ = P_Φ² / (2 p₁ p₂ p₃)` (`Eq. 4.4`). -/
+@[nolint defsWithUnderscore]
 noncomputable def matterEnergyDensity (PPhi : ℝ) (p : Fin 3 → ℝ) : ℝ :=
   PPhi ^ 2 / (2 * p 0 * p 1 * p 2)
 
@@ -422,6 +427,7 @@ private noncomputable def hamPiPhiCoeff (ωBD γ Δ : ℝ) (z : BianchiIMatterPh
   (2 / (γ * (3 + 2 * ωBD))) * (g 0 + g 1 + g 2 + γ * coordPiPhi z.1 * coordPhi z.1)
 
 /-- Explicit Fréchet derivative 1-form `dC_eff(z)` of `effectiveHamiltonianA ωBD γ Δ` at `z`. -/
+@[nolint defsWithUnderscore]
 noncomputable def effectiveHamiltonianADeriv (ωBD γ Δ : ℝ) (z : BianchiIMatterPhaseSpace) :
     BianchiIMatterPhaseSpace →L[ℝ] ℝ :=
   (∑ i : Fin 3, (hamConnCoeff ωBD γ Δ z i • connM i + hamAreaCoeff ωBD γ Δ z i • areaM i)) +
@@ -773,6 +779,7 @@ theorem integralCurve_effectiveHamiltonianA_eoms {ωBD γ Δ : ℝ} {z : ℝ →
 /-! ### 3. Average Scale Factor and Average Hubble Parameter -/
 
 /-- Geometric mean scale factor `a = (a₁ a₂ a₃)^(1/3)` whose logarithmic derivative equals `H`. -/
+@[nolint defsWithUnderscore]
 noncomputable def geomAvgScaleFactor (a : Fin 3 → ℝ) : ℝ := (a 0 * a 1 * a 2) ^ ((1 : ℝ) / 3)
 
 theorem geomAvgScaleFactor_def (a : Fin 3 → ℝ) :
@@ -780,6 +787,7 @@ theorem geomAvgScaleFactor_def (a : Fin 3 → ℝ) :
   unfold geomAvgScaleFactor; rfl
 
 /-- Source-paper scale-factor expression `√(a₁ a₂ a₃)` (`Eq. 4.10`). -/
+@[nolint defsWithUnderscore]
 noncomputable def paperAvgScaleFactor (a : Fin 3 → ℝ) : ℝ := Real.sqrt (a 0 * a 1 * a 2)
 
 theorem paperAvgScaleFactor_def (a : Fin 3 → ℝ) :
@@ -878,6 +886,7 @@ theorem paperAvgScaleFactor_hubble_counterexample :
   exact ⟨hratio, hH, by rw [hratio, hH]; norm_num⟩
 
 /-- Corrected average Hubble parameter `H = (ṗ₁/p₁ + ṗ₂/p₂ + ṗ₃/p₃) / 6` in the `μ̄_A` scheme. -/
+@[nolint defsWithUnderscore]
 noncomputable def avgHubbleA (γ Δ φ φdot : ℝ) (c p : Fin 3 → ℝ) : ℝ :=
   let g0 := polyTermA Δ (c 0) (p 0); let g1 := polyTermA Δ (c 1) (p 1)
   let g2 := polyTermA Δ (c 2) (p 2); let sqrtP := Real.sqrt (p 0 * p 1 * p 2)
@@ -904,6 +913,7 @@ theorem avgHubbleA_def (γ Δ φ φdot : ℝ) (c p : Fin 3 → ℝ) :
   unfold avgHubbleA; rfl
 
 /-- Literal `Eq. (4.11)` expression with the extra `1 / √(p₁ p₂ p₃)` factor on `φ̇ / (6φ)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def paperAvgHubbleEq411 (γ Δ φ φdot : ℝ) (c p : Fin 3 → ℝ) : ℝ :=
   let g0 := polyTermA Δ (c 0) (p 0); let g1 := polyTermA Δ (c 1) (p 1)
   let g2 := polyTermA Δ (c 2) (p 2); let sqrtP := Real.sqrt (p 0 * p 1 * p 2)
@@ -1087,6 +1097,7 @@ theorem paperAvgHubbleEq411_counterexample :
 /-! ### 4. Conservation of $\mathcal{G}_I$, Effective Energy Density, and Singularity Avoidance -/
 
 /-- Polymerized triad-connection invariant `𝒢_I = p_I sin(μ̄_I c̃_I) / μ̄_I` (`Eq. 4.12`). -/
+@[nolint defsWithUnderscore]
 noncomputable def mathcalGA (Δ c p : ℝ) : ℝ := polyTermA Δ c p
 
 theorem mathcalGA_def (Δ c p : ℝ) : mathcalGA Δ c p = polyTermA Δ c p := by unfold mathcalGA; rfl
@@ -1160,6 +1171,7 @@ theorem mathcalGA_const_along_integralCurve {ωBD γ Δ : ℝ} {z : ℝ → Bian
   simpa only [Function.comp_def, h0] using hg.comp_hasDerivWithinAt t (hz t ht)
 
 /-- Effective Brans-Dicke energy density `ρ_eff = (3 + 2ω) φ̇² / 4 + ρ φ` (`Eq. 4.15`). -/
+@[nolint defsWithUnderscore]
 noncomputable def effectiveEnergyDensityA (ωBD φ φdot PPhi : ℝ) (p : Fin 3 → ℝ) : ℝ :=
   (3 + 2 * ωBD) * φdot ^ 2 / 4 + matterEnergyDensity PPhi p * φ
 

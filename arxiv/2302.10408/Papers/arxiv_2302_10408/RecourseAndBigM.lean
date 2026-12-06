@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ashutosh Shukla, Erhan Kutanoglu, John J.
    Hasenbein, "Scenario-based Optimization Models for Power Grid Resilience to Extreme Flooding
-   Events", arXiv:2302.10408, https://arxiv.org/abs/2302.10408. Original paper copyright (c)
+   Events", arXiv:2302.10408v1, https://arxiv.org/abs/2302.10408. Original paper copyright (c)
    2023 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,8 +21,8 @@ import Mathlib.Tactic.Ring
 /-!
 # Big-M Equivalence, Tightening, Relatively Complete Recourse, and Attainment
 
-Properties of the second-stage DC power flow recourse problem (`arXiv:2302.10408`, Sections
-3.4--3.5 and 5.1):
+Properties of the second-stage DC power flow recourse problem (`arXiv:2302.10408v1`, Sections
+3.4--3.6 and 5.1):
 
 1. Exact equivalence between the big-M linking constraints and the threshold indicator `1_{Δ ≤ x}`,
    together with validity and sharpness of `W_i` and `min(H_i, W_i) + 1/2`.
@@ -51,9 +51,9 @@ Corresponds to `model.tex` and `results.tex`.
 
 ## Formalization Notes
 
-Notice that `2 * Real.pi * G.susceptance r` suffices for `\label{phase_angle_constraint1}` and
-`\label{phase_angle_constraint2}` whenever `0 ≤ G.susceptance r`, so `F_r + 2 * π * B_r` is
-valid but not minimal whenever `0 < F_r` (see `README.md#formalization-notes`).
+Notice that `2 * Real.pi * G.susceptance r` suffices for Eqs. (3j)--(3k) (`model.tex:166-173`)
+whenever `0 ≤ G.susceptance r`, so `F_r + 2 * π * B_r` (`model.tex:219`) is valid but not minimal
+whenever `0 < F_r` (see `README.md#formalization-notes`).
 -/
 
 public section
@@ -193,7 +193,7 @@ theorem isBigMDispatchFeasible_iff_isExactDispatchFeasible {I J R : Type*} [Fint
       ⟨hBase, hLoad, fun r ↦ (hBound r).1, fun r ↦ (hBound r).2⟩
 
 /-- Full equivalence between big-M recourse feasibility and exact indicator recourse feasibility
-under the tightened big-M bounds of Section 3.5. -/
+under the tightened big-M bounds of Section 3.6 (`model.tex:214-219`). -/
 theorem isBigMRecourseFeasible_iff_isIndicatorRecourseFeasible {I J R K : Type*}
     [Fintype R] [DecidableEq J] {G : SubstationGrid I J R} {Δ : I → K → ℕ}
     {mLink1 mLink2 : I → ℝ} {mAngle : R → ℝ} {x : I → ℕ} {k : K}
@@ -721,8 +721,8 @@ noncomputable def minZeroShedBudget {I J R K : Type*} [Fintype I] [Fintype R] [D
 
 lemma minZeroShedBudget_def {I J R K : Type*} [Fintype I] [Fintype R] [DecidableEq J]
     (G : SubstationGrid I J R) (Δ : I → K → ℕ) :
-    minZeroShedBudget G Δ = sInf (hardeningCost G Δ '' {plan | IsZeroShedPlan G Δ plan}) := by
-  rfl
+    minZeroShedBudget G Δ = sInf (hardeningCost G Δ '' {plan | IsZeroShedPlan G Δ plan}) :=
+  by rfl
 
 /-- Equivalence between `IsZeroShedDispatchFeasible` (replacing `s_j ≤ z_j * D_j` with `s_j = D_j`)
 and `IsExactDispatchFeasible G d ∧ ∀ j, d.loadServed j = G.load j`. -/

@@ -46,7 +46,8 @@ under standard Lean axioms:
   `epsJot_mem_epsIndRange`, `epsInd_uniform_mem_Ioo`.
 - **CVaR & dual-norm equivalence**: `isDRCVaR_iff_isCVaRRepaired`,
   `isCVaRRepaired_iff_forall_isDRCVaRFeasible`, `isDRCCCompliant_of_isCVaRRepaired`,
-  `isDRJCCCompliant_of_isCVaRRepaired_bonferroni`, `isDRJCCCompliant_of_isCVaRRepaired_uniform`.
+  `isDRJCCCompliant_of_isCVaRRepaired_bonferroni`, `isDRJCCCompliant_of_isCVaRRepaired_uniform`,
+  `convex_setOf_exists_isCVaRRepaired`, `isClosed_setOf_exists_isCVaRRepaired`.
 - **Linear DRO duality**: `mgDROPenalty_eq_lin_dual`, `mgDROPenalty_eq_voll_mul_lin_dual`,
   `mgLinearDROObj_eq_mgObjComponents`, `isLeast_mgLinearDROObj_norm`, `isLeast_mgLinearDROObj`.
 
@@ -82,7 +83,7 @@ theorem isProbabilityMeasure_of_mem_ambiguitySet {M : MarketSpec}
 /-- Every measure in `ambiguitySet M` is a probability measure (family form). -/
 theorem ambiguitySet_forall_isProbabilityMeasure (M : MarketSpec) :
     ∀ P ∈ ambiguitySet M, IsProbabilityMeasure P :=
-  fun _ hP ↦ isProbabilityMeasure_of_mem_ambiguitySet hP
+  fun _ hP ↦ isProbabilityMeasure_of_mem_ambiguitySet (M := M) hP
 
 /-- When `0 < M.nS`, the empirical measure of `M.samples` belongs to `ambiguitySet M`. -/
 theorem empiricalMeasure_mem_ambiguitySet {M : MarketSpec} (hS : 0 < M.nS) :
@@ -352,6 +353,252 @@ theorem isDRJCCCompliant_of_isCVaRRepaired_uniform {M : MarketSpec} (hMG : 0 < M
     rw [Finset.sum_const, Finset.card_fin, nsmul_eq_mul,
       mul_div_cancel₀ M.epsJot (Nat.cast_ne_zero.mpr hMG.ne')]
   exact isDRJCCCompliant_of_isCVaRRepaired_bonferroni hS hnu heps_unif hsum hc
+
+private lemma cvar_piecewise_min_attained {nS : ℕ} (hnS : 0 < nS) (L : Fin nS → ℝ)
+    {C eps : ℝ} (heps0 : 0 < eps) (heps1 : eps ≤ 1) (η : ℝ) :
+    ∃ s₀ : Fin nS,
+      L s₀ + eps⁻¹ * (C + (∑ s : Fin nS, max (L s - L s₀) 0) / (nS : ℝ)) ≤
+        η + eps⁻¹ * (C + (∑ s : Fin nS, max (L s - η) 0) / (nS : ℝ)) := by
+  let S : Finset ℝ := Finset.univ.image L
+  have hS : S.Nonempty := ⟨L ⟨0, hnS⟩, Finset.mem_image_of_mem L (Finset.mem_univ _)⟩
+  have hnS_pos : (0 : ℝ) < (nS : ℝ) := Nat.cast_pos.mpr hnS
+  have hnS_ne : (nS : ℝ) ≠ 0 := ne_of_gt hnS_pos
+  have heps_inv : 1 ≤ eps⁻¹ := (one_le_inv₀ heps0).mpr heps1
+  by_cases hle_min : η ≤ S.min' hS
+  · obtain ⟨s₀, _, hs₀⟩ := Finset.mem_image.mp (S.min'_mem hS)
+    refine ⟨s₀, ?_⟩
+    have hL : ∀ s : Fin nS, η ≤ L s :=
+      fun s ↦ hle_min.trans (S.min'_le _ (Finset.mem_image_of_mem L (Finset.mem_univ s)))
+    have hL0 : ∀ s : Fin nS, L s₀ ≤ L s :=
+      fun s ↦ hs₀ ▸ S.min'_le _ (Finset.mem_image_of_mem L (Finset.mem_univ s))
+    have hsum1 : ∑ s : Fin nS, max (L s - L s₀) 0 = (∑ s : Fin nS, L s) - (nS : ℝ) * L s₀ := by
+      calc ∑ s : Fin nS, max (L s - L s₀) 0
+          = ∑ s : Fin nS, (L s - L s₀) :=
+            Finset.sum_congr rfl fun s _ ↦ max_eq_left (sub_nonneg.mpr (hL0 s))
+        _ = (∑ s : Fin nS, L s) - (nS : ℝ) * L s₀ := by
+            simp [Finset.sum_sub_distrib, Finset.sum_const, nsmul_eq_mul]
+    have hsum2 : ∑ s : Fin nS, max (L s - η) 0 = (∑ s : Fin nS, L s) - (nS : ℝ) * η := by
+      calc ∑ s : Fin nS, max (L s - η) 0
+          = ∑ s : Fin nS, (L s - η) :=
+            Finset.sum_congr rfl fun s _ ↦ max_eq_left (sub_nonneg.mpr (hL s))
+        _ = (∑ s : Fin nS, L s) - (nS : ℝ) * η := by
+            simp [Finset.sum_sub_distrib, Finset.sum_const, nsmul_eq_mul]
+    rw [hsum1, hsum2]
+    have hdiv1 : ((∑ s : Fin nS, L s) - (nS : ℝ) * L s₀) / (nS : ℝ) =
+        (∑ s : Fin nS, L s) / (nS : ℝ) - L s₀ := by field_simp [hnS_ne]
+    have hdiv2 : ((∑ s : Fin nS, L s) - (nS : ℝ) * η) / (nS : ℝ) =
+        (∑ s : Fin nS, L s) / (nS : ℝ) - η := by field_simp [hnS_ne]
+    rw [hdiv1, hdiv2]
+    have hdiff : 0 ≤ (eps⁻¹ - 1) * (L s₀ - η) :=
+      mul_nonneg (sub_nonneg.mpr heps_inv) (sub_nonneg.mpr (hL s₀))
+    linarith
+  · by_cases hmax_le : S.max' hS ≤ η
+    · obtain ⟨s₀, _, hs₀⟩ := Finset.mem_image.mp (S.max'_mem hS)
+      refine ⟨s₀, ?_⟩
+      have hL : ∀ s : Fin nS, L s ≤ η :=
+        fun s ↦ (S.le_max' _ (Finset.mem_image_of_mem L (Finset.mem_univ s))).trans hmax_le
+      have hL0 : ∀ s : Fin nS, L s ≤ L s₀ :=
+        fun s ↦ hs₀ ▸ S.le_max' _ (Finset.mem_image_of_mem L (Finset.mem_univ s))
+      have hsum1 : ∑ s : Fin nS, max (L s - L s₀) 0 = 0 :=
+        Finset.sum_eq_zero fun s _ ↦ max_eq_right (sub_nonpos.mpr (hL0 s))
+      have hsum2 : ∑ s : Fin nS, max (L s - η) 0 = 0 :=
+        Finset.sum_eq_zero fun s _ ↦ max_eq_right (sub_nonpos.mpr (hL s))
+      rw [hsum1, hsum2, zero_div]
+      linarith [hL s₀]
+    · push Not at hle_min hmax_le
+      let A : Finset ℝ := S.filter (fun x ↦ η ≤ x)
+      let B : Finset ℝ := S.filter (fun x ↦ x < η)
+      have hA : A.Nonempty := ⟨S.max' hS, Finset.mem_filter.mpr ⟨S.max'_mem hS, le_of_lt hmax_le⟩⟩
+      have hB : B.Nonempty := ⟨S.min' hS, Finset.mem_filter.mpr ⟨S.min'_mem hS, hle_min⟩⟩
+      let a : ℝ := A.min' hA
+      let b : ℝ := B.max' hB
+      have ha_mem : a ∈ A := A.min'_mem hA
+      have hb_mem : b ∈ B := B.max'_mem hB
+      have ha_ge : η ≤ a := (Finset.mem_filter.mp ha_mem).2
+      have hb_lt : b < η := (Finset.mem_filter.mp hb_mem).2
+      obtain ⟨sa, _, hsa⟩ := Finset.mem_image.mp (Finset.mem_filter.mp ha_mem).1
+      obtain ⟨sb, _, hsb⟩ := Finset.mem_image.mp (Finset.mem_filter.mp hb_mem).1
+      let F : Finset (Fin nS) := Finset.univ.filter (fun s ↦ a ≤ L s)
+      have hgap : ∀ s : Fin nS, a ≤ L s ∨ L s ≤ b := fun s ↦ by
+        by_cases hs : η ≤ L s
+        · exact Or.inl (A.min'_le _ (Finset.mem_filter.mpr
+            ⟨Finset.mem_image_of_mem L (Finset.mem_univ s), hs⟩))
+        · exact Or.inr (B.le_max' _ (Finset.mem_filter.mpr
+            ⟨Finset.mem_image_of_mem L (Finset.mem_univ s), lt_of_not_ge hs⟩))
+      let α : ℝ := 1 - eps⁻¹ * (F.card : ℝ) / (nS : ℝ)
+      let β : ℝ := eps⁻¹ * (C + (∑ s ∈ F, L s) / (nS : ℝ))
+      have hlin : ∀ y : ℝ, b ≤ y → y ≤ a →
+          y + eps⁻¹ * (C + (∑ s : Fin nS, max (L s - y) 0) / (nS : ℝ)) = α * y + β := by
+        intro y hby hya
+        have hsum : ∑ s : Fin nS, max (L s - y) 0 = ∑ s ∈ F, (L s - y) := by
+          rw [← Finset.sum_filter_add_sum_filter_not Finset.univ (fun s ↦ a ≤ L s)]
+          have h1 : ∑ s ∈ F, max (L s - y) 0 = ∑ s ∈ F, (L s - y) :=
+            Finset.sum_congr rfl fun s hs ↦
+              max_eq_left (sub_nonneg.mpr (hya.trans (Finset.mem_filter.mp hs).2))
+          have h2 : ∑ s ∈ Finset.univ.filter (fun s ↦ ¬ a ≤ L s), max (L s - y) 0 = 0 :=
+            Finset.sum_eq_zero fun s hs ↦ by
+              have hsb' : L s ≤ b := (hgap s).resolve_left (Finset.mem_filter.mp hs).2
+              exact max_eq_right (sub_nonpos.mpr (hsb'.trans hby))
+          change (∑ s ∈ F, max (L s - y) 0) +
+              (∑ s ∈ Finset.univ.filter (fun s ↦ ¬ a ≤ L s), max (L s - y) 0) =
+            ∑ s ∈ F, (L s - y)
+          rw [h1, h2, add_zero]
+        rw [hsum, Finset.sum_sub_distrib, Finset.sum_const, nsmul_eq_mul]
+        dsimp [α, β]
+        field_simp [hnS_ne]
+        ring
+      have hba : b ≤ a := (le_of_lt hb_lt).trans ha_ge
+      have hg_η := hlin η (le_of_lt hb_lt) ha_ge
+      have hg_b := hlin b le_rfl hba
+      have hg_a := hlin a hba le_rfl
+      by_cases hα : 0 ≤ α
+      · refine ⟨sb, ?_⟩
+        rw [hsb, hg_b, hg_η]
+        linarith [mul_nonneg hα (sub_nonneg.mpr (le_of_lt hb_lt))]
+      · refine ⟨sa, ?_⟩
+        rw [hsa, hg_a, hg_η]
+        have := mul_nonpos_of_nonpos_of_nonneg (le_of_not_ge hα) (sub_nonneg.mpr ha_ge)
+        linarith
+
+private lemma exists_isCVaRRepaired_iff_breakpoints (M : MarketSpec) (hnS : 0 < M.nS)
+    (hnu : 0 ≤ M.nu) {epsInd : Fin M.nMG → ℝ} (heps : ∀ i, epsInd i ∈ Set.Ioc (0 : ℝ) 1)
+    (rup : Fin M.nMG → Fin M.nT → ℝ) :
+    (∃ c : CVaRAux M.nMG M.nS, IsCVaRRepaired M rup epsInd c) ↔
+      ∀ i : Fin M.nMG, ∃ s₀ : Fin M.nS,
+        let L : Fin M.nS → ℝ :=
+          fun s ↦ M.dt * (∑ t : Fin M.nT, M.samples s t * rup i t) - M.rFupMax
+        L s₀ + (epsInd i)⁻¹ *
+          (M.nu * ‖WithLp.toLp ⊤ (fun t : Fin M.nT ↦ M.dt * rup i t)‖ +
+            (∑ s : Fin M.nS, max (L s - L s₀) 0) / (M.nS : ℝ)) ≤ 0 := by
+  constructor
+  · rintro ⟨c, hc⟩ i
+    have hci := hc i
+    have heps_pos : 0 < (epsInd i)⁻¹ := inv_pos.mpr (heps i).1
+    let L : Fin M.nS → ℝ :=
+      fun s ↦ M.dt * (∑ t : Fin M.nT, M.samples s t * rup i t) - M.rFupMax
+    have hWu_ge : ∀ s, max (L s - c.etaU i) 0 ≤ c.Wu i s := fun s ↦
+      max_le (by dsimp [L]; linarith [hci.2.1 s]) (hci.2.2.1 s)
+    have hsum_le : (∑ s : Fin M.nS, max (L s - c.etaU i) 0) / (M.nS : ℝ) ≤
+        (∑ s : Fin M.nS, c.Wu i s) / (M.nS : ℝ) :=
+      div_le_div_of_nonneg_right (Finset.sum_le_sum fun s _ ↦ hWu_ge s) (Nat.cast_nonneg _)
+    have hnu_le : M.nu * ‖WithLp.toLp ⊤ (fun t : Fin M.nT ↦ M.dt * rup i t)‖ ≤ M.nu * c.lU i :=
+      mul_le_mul_of_nonneg_left hci.2.2.2 hnu
+    have hη_le : c.etaU i + (epsInd i)⁻¹ *
+        (M.nu * ‖WithLp.toLp ⊤ (fun t : Fin M.nT ↦ M.dt * rup i t)‖ +
+          (∑ s : Fin M.nS, max (L s - c.etaU i) 0) / (M.nS : ℝ)) ≤ 0 := by
+      have h1 := add_le_add hnu_le hsum_le
+      have h2 := mul_le_mul_of_nonneg_left h1 (le_of_lt heps_pos)
+      linarith [hci.1]
+    obtain ⟨s₀, hs₀⟩ := cvar_piecewise_min_attained hnS L (heps i).1 (heps i).2 (c.etaU i)
+    exact ⟨s₀, hs₀.trans hη_le⟩
+  · intro h
+    choose s₀ hs₀ using h
+    refine ⟨⟨fun i ↦ M.dt * (∑ t : Fin M.nT, M.samples (s₀ i) t * rup i t) - M.rFupMax,
+        fun i ↦ ‖WithLp.toLp ⊤ (fun t : Fin M.nT ↦ M.dt * rup i t)‖,
+        fun i s ↦ max (M.dt * (∑ t : Fin M.nT, M.samples s t * rup i t) - M.rFupMax -
+          (M.dt * (∑ t : Fin M.nT, M.samples (s₀ i) t * rup i t) - M.rFupMax)) 0⟩,
+      fun i ↦ ?_⟩
+    refine ⟨by linarith [hs₀ i], fun s ↦ ?_, fun s ↦ le_max_right _ _, le_rfl⟩
+    have hmax := le_max_left (M.dt * (∑ t : Fin M.nT, M.samples s t * rup i t) - M.rFupMax -
+      (M.dt * (∑ t : Fin M.nT, M.samples (s₀ i) t * rup i t) - M.rFupMax)) (0 : ℝ)
+    linarith
+
+/-- Convexity of the projected CVaR-feasible reserve set
+`{rup | ∃ c : CVaRAux M.nMG M.nS, IsCVaRRepaired M rup epsInd c}`. -/
+theorem convex_setOf_exists_isCVaRRepaired (M : MarketSpec) (epsInd : Fin M.nMG → ℝ) :
+    Convex ℝ {rup : Fin M.nMG → Fin M.nT → ℝ |
+      ∃ c : CVaRAux M.nMG M.nS, IsCVaRRepaired M rup epsInd c} := by
+  rintro rup₁ ⟨c₁, hc₁⟩ rup₂ ⟨c₂, hc₂⟩ a b ha hb hab
+  refine ⟨⟨fun i ↦ a * c₁.etaU i + b * c₂.etaU i,
+      fun i ↦ a * c₁.lU i + b * c₂.lU i,
+      fun i s ↦ a * c₁.Wu i s + b * c₂.Wu i s⟩, fun i ↦ ?_⟩
+  have h1 := hc₁ i
+  have h2 := hc₂ i
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · have hsumWu : ∑ s : Fin M.nS, (a * c₁.Wu i s + b * c₂.Wu i s) =
+        a * ∑ s : Fin M.nS, c₁.Wu i s + b * ∑ s : Fin M.nS, c₂.Wu i s := by
+      simp [Finset.sum_add_distrib, Finset.mul_sum]
+    rw [hsumWu]
+    have hnonneg :
+        0 ≤ a * (-c₁.etaU i - (epsInd i)⁻¹ * (M.nu * c₁.lU i + (∑ s, c₁.Wu i s) / M.nS)) +
+          b * (-c₂.etaU i - (epsInd i)⁻¹ * (M.nu * c₂.lU i + (∑ s, c₂.Wu i s) / M.nS)) :=
+      add_nonneg (mul_nonneg ha h1.1) (mul_nonneg hb h2.1)
+    dsimp only
+    calc 0 ≤ a * (-c₁.etaU i - (epsInd i)⁻¹ * (M.nu * c₁.lU i + (∑ s, c₁.Wu i s) / M.nS)) +
+          b * (-c₂.etaU i - (epsInd i)⁻¹ * (M.nu * c₂.lU i + (∑ s, c₂.Wu i s) / M.nS)) := hnonneg
+      _ = -(a * c₁.etaU i + b * c₂.etaU i) -
+          (epsInd i)⁻¹ * (M.nu * (a * c₁.lU i + b * c₂.lU i) +
+            (a * ∑ s, c₁.Wu i s + b * ∑ s, c₂.Wu i s) / M.nS) := by ring
+  · intro s
+    have hsumR : ∑ t : Fin M.nT, M.samples s t * (a • rup₁ + b • rup₂) i t =
+        a * (∑ t : Fin M.nT, M.samples s t * rup₁ i t) +
+          b * (∑ t : Fin M.nT, M.samples s t * rup₂ i t) := by
+      simp [Pi.add_apply, Pi.smul_apply, smul_eq_mul, mul_add, Finset.sum_add_distrib,
+        Finset.mul_sum, mul_left_comm]
+    rw [hsumR]
+    have hnonneg := add_nonneg (mul_nonneg ha (h1.2.1 s)) (mul_nonneg hb (h2.2.1 s))
+    have hr : M.rFupMax = a * M.rFupMax + b * M.rFupMax := by
+      calc M.rFupMax = (a + b) * M.rFupMax := by rw [hab, one_mul]
+        _ = a * M.rFupMax + b * M.rFupMax := add_mul a b M.rFupMax
+    linarith
+  · intro s; exact add_nonneg (mul_nonneg ha (h1.2.2.1 s)) (mul_nonneg hb (h2.2.2.1 s))
+  · let x₁ : PiLp ⊤ (fun _ : Fin M.nT ↦ ℝ) := WithLp.toLp ⊤ (fun t ↦ M.dt * rup₁ i t)
+    let x₂ : PiLp ⊤ (fun _ : Fin M.nT ↦ ℝ) := WithLp.toLp ⊤ (fun t ↦ M.dt * rup₂ i t)
+    have heq : WithLp.toLp ⊤ (fun t : Fin M.nT ↦ M.dt * (a • rup₁ + b • rup₂) i t) =
+        a • x₁ + b • x₂ := by
+      ext t; simp [x₁, x₂, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]; ring
+    rw [heq]
+    calc ‖a • x₁ + b • x₂‖ ≤ ‖a • x₁‖ + ‖b • x₂‖ := norm_add_le _ _
+      _ = |a| * ‖x₁‖ + |b| * ‖x₂‖ := by
+          rw [norm_smul, norm_smul, Real.norm_eq_abs, Real.norm_eq_abs]
+      _ = a * ‖x₁‖ + b * ‖x₂‖ := by rw [abs_of_nonneg ha, abs_of_nonneg hb]
+      _ ≤ a * c₁.lU i + b * c₂.lU i :=
+          add_le_add (mul_le_mul_of_nonneg_left h1.2.2.2 ha)
+            (mul_le_mul_of_nonneg_left h2.2.2.2 hb)
+
+/-- Closedness of the projected CVaR-feasible reserve set
+`{rup | ∃ c : CVaRAux M.nMG M.nS, IsCVaRRepaired M rup epsInd c}` under `0 < M.nS`, `0 ≤ M.nu`,
+and `∀ i, epsInd i ∈ Set.Ioc 0 1`. -/
+theorem isClosed_setOf_exists_isCVaRRepaired (M : MarketSpec) (hnS : 0 < M.nS) (hnu : 0 ≤ M.nu)
+    {epsInd : Fin M.nMG → ℝ} (heps : ∀ i : Fin M.nMG, epsInd i ∈ Set.Ioc (0 : ℝ) 1) :
+    IsClosed {rup : Fin M.nMG → Fin M.nT → ℝ |
+      ∃ c : CVaRAux M.nMG M.nS, IsCVaRRepaired M rup epsInd c} := by
+  have heq : {rup : Fin M.nMG → Fin M.nT → ℝ |
+        ∃ c : CVaRAux M.nMG M.nS, IsCVaRRepaired M rup epsInd c} =
+      ⋂ i : Fin M.nMG, ⋃ s₀ : Fin M.nS,
+        {rup : Fin M.nMG → Fin M.nT → ℝ |
+          let L : Fin M.nS → ℝ :=
+            fun s ↦ M.dt * (∑ t : Fin M.nT, M.samples s t * rup i t) - M.rFupMax
+          L s₀ + (epsInd i)⁻¹ *
+            (M.nu * ‖WithLp.toLp ⊤ (fun t : Fin M.nT ↦ M.dt * rup i t)‖ +
+              (∑ s : Fin M.nS, max (L s - L s₀) 0) / (M.nS : ℝ)) ≤ 0} := by
+    ext rup
+    simp only [Set.mem_ofPred_eq, Set.mem_iInter, Set.mem_iUnion]
+    exact exists_isCVaRRepaired_iff_breakpoints M hnS hnu heps rup
+  rw [heq]
+  refine isClosed_iInter fun i ↦ isClosed_iUnion_of_finite fun s₀ ↦ ?_
+  have hc : ∀ t : Fin M.nT, Continuous (fun rup : Fin M.nMG → Fin M.nT → ℝ ↦ rup i t) :=
+    fun t ↦ (continuous_apply t).comp (continuous_apply i)
+  have hL : ∀ s : Fin M.nS, Continuous (fun rup : Fin M.nMG → Fin M.nT → ℝ ↦
+      M.dt * (∑ t : Fin M.nT, M.samples s t * rup i t) - M.rFupMax) := fun s ↦
+    (continuous_const.mul (continuous_finsetSum Finset.univ fun t _ ↦
+      continuous_const.mul (hc t))).sub continuous_const
+  have hnorm : Continuous (fun rup : Fin M.nMG → Fin M.nT → ℝ ↦
+      ‖WithLp.toLp ⊤ (fun t : Fin M.nT ↦ M.dt * rup i t)‖) :=
+    Continuous.norm ((PiLp.continuous_toLp ⊤ (fun _ : Fin M.nT ↦ ℝ)).comp
+      (continuous_pi fun t ↦ continuous_const.mul (hc t)))
+  have hg : Continuous (fun rup : Fin M.nMG → Fin M.nT → ℝ ↦
+      (M.dt * (∑ t : Fin M.nT, M.samples s₀ t * rup i t) - M.rFupMax) +
+        (epsInd i)⁻¹ *
+          (M.nu * ‖WithLp.toLp ⊤ (fun t : Fin M.nT ↦ M.dt * rup i t)‖ +
+            (∑ s : Fin M.nS,
+              max ((M.dt * (∑ t : Fin M.nT, M.samples s t * rup i t) - M.rFupMax) -
+                (M.dt * (∑ t : Fin M.nT, M.samples s₀ t * rup i t) - M.rFupMax)) 0) /
+              (M.nS : ℝ))) :=
+    (hL s₀).add (continuous_const.mul ((continuous_const.mul hnorm).add
+      ((continuous_finsetSum Finset.univ fun s _ ↦
+        ((hL s).sub (hL s₀)).max continuous_const).div_const _)))
+  exact isClosed_le hg continuous_const
 
 end CVaRReformulation
 

@@ -34,7 +34,9 @@ properties without the Axiom of Choice"* (`arXiv:2309.06116`), proved under stan
 public section
 universe u
 
-namespace SimpleGraph
+namespace Papers.arxiv_2309_06116
+
+section GraphHelpers
 
 variable {V : Type*}
 
@@ -43,12 +45,12 @@ variable {V : Type*}
   G.IsDominatingSet D ∧ ∀ T : Set V, G.IsDominatingSet T → T ⊆ D → T = D
 
 theorem isMinimalDominatingSet_def (G : SimpleGraph V) (D : Set V) :
-    G.IsMinimalDominatingSet D =
+    IsMinimalDominatingSet G D =
       (G.IsDominatingSet D ∧ ∀ T : Set V, G.IsDominatingSet T → T ⊆ D → T = D) := rfl
 
 theorem IsVertexCover.isMinimalDominatingSet_compl {G : SimpleGraph V} {D : Set V}
     (hvc : G.IsVertexCover Dᶜ) (hdom : G.IsDominatingSet D) :
-    G.IsMinimalDominatingSet D := by
+    IsMinimalDominatingSet G D := by
   refine ⟨hdom, fun T hT hTD ↦ Set.Subset.antisymm hTD fun x hxD ↦ ?_⟩
   by_contra hxT
   obtain ⟨y, hyT, hadj⟩ := hT x hxT
@@ -59,11 +61,11 @@ theorem IsVertexCover.isMinimalDominatingSet_compl {G : SimpleGraph V} {D : Set 
   F ⊆ G.edgeSet ∧ ∀ v : V, ∃ e ∈ F, v ∈ e
 
 theorem isEdgeCover_iff (G : SimpleGraph V) (F : Set (Sym2 V)) :
-    G.IsEdgeCover F ↔ F ⊆ G.edgeSet ∧ ∀ v : V, ∃ e ∈ F, v ∈ e := Iff.rfl
+    IsEdgeCover G F ↔ F ⊆ G.edgeSet ∧ ∀ v : V, ∃ e ∈ F, v ∈ e := Iff.rfl
 
 theorem IsEdgeCover.mono {G : SimpleGraph V} {F₁ F₂ : Set (Sym2 V)}
-    (hF₁ : G.IsEdgeCover F₁) (hsub : F₁ ⊆ F₂) (hE : F₂ ⊆ G.edgeSet) :
-    G.IsEdgeCover F₂ :=
+    (hF₁ : IsEdgeCover G F₁) (hsub : F₁ ⊆ F₂) (hE : F₂ ⊆ G.edgeSet) :
+    IsEdgeCover G F₂ :=
   ⟨hE, fun v ↦ let ⟨e, he, hve⟩ := hF₁.2 v; ⟨e, hsub he, hve⟩⟩
 
 /-- `G` has no isolated vertices. -/
@@ -71,10 +73,10 @@ theorem IsEdgeCover.mono {G : SimpleGraph V} {F₁ F₂ : Set (Sym2 V)}
   ∀ v : V, (G.neighborSet v).Nonempty
 
 theorem hasNoIsolatedVertices_iff_neighborSet_nonempty {G : SimpleGraph V} :
-    G.HasNoIsolatedVertices ↔ ∀ v : V, (G.neighborSet v).Nonempty := Iff.rfl
+    HasNoIsolatedVertices G ↔ ∀ v : V, (G.neighborSet v).Nonempty := Iff.rfl
 
 theorem hasNoIsolatedVertices_of_connected_nontrivial [Nontrivial V] {G : SimpleGraph V}
-    (hc : G.Connected) : G.HasNoIsolatedVertices := fun v ↦ by
+    (hc : G.Connected) : HasNoIsolatedVertices G := fun v ↦ by
   obtain ⟨w, hvw⟩ := exists_ne v
   obtain ⟨p⟩ := hc v w
   cases p with
@@ -86,12 +88,10 @@ theorem hasNoIsolatedVertices_of_connected_nontrivial [Nontrivial V] {G : Simple
   ∃ u v : V, G.Adj u v ∧ G.neighborSet u = {v} ∧ G.neighborSet v = {u}
 
 theorem hasIsolatedEdge_iff {G : SimpleGraph V} :
-    G.HasIsolatedEdge ↔
+    HasIsolatedEdge G ↔
       ∃ u v : V, G.Adj u v ∧ G.neighborSet u = {v} ∧ G.neighborSet v = {u} := Iff.rfl
 
-end SimpleGraph
-
-namespace Papers.arxiv_2309_06116
+end GraphHelpers
 
 variable {M : ZFClass.{u}} {V E C D F X Y Z f φ κ μ m x a b : ZFSet.{u}} {k : ℕ}
 
@@ -100,19 +100,19 @@ variable {M : ZFClass.{u}} {V E C D F X Y Z f φ κ μ m x a b : ZFSet.{u}} {k :
 /-- Set `X` has cardinality at most that of `Y` inside `M` ($X \preceq Y$ in `M`). -/
 def CardLE (M : ZFClass.{u}) (X Y : ZFSet.{u}) : Prop := ∃ f ∈ M, ZFSet.IsZFInjection X Y f
 theorem cardLE_def (M) (X Y) : CardLE M X Y = (∃ f ∈ M, ZFSet.IsZFInjection X Y f) := by rfl
-@[simp, grind =] theorem cardLE_iff : CardLE M X Y ↔ ∃ f ∈ M, ZFSet.IsZFInjection X Y f := by rfl
+@[grind =] theorem cardLE_iff : CardLE M X Y ↔ ∃ f ∈ M, ZFSet.IsZFInjection X Y f := by rfl
 
 /-- Sets `X` and `Y` are equipotent inside `M` ($X \sim Y$ in `M`). -/
 def Equipotent (M : ZFClass.{u}) (X Y : ZFSet.{u}) : Prop := ∃ f ∈ M, ZFSet.IsZFBijection X Y f
 theorem equipotent_def (M) (X Y) :
     Equipotent M X Y = (∃ f ∈ M, ZFSet.IsZFBijection X Y f) := by rfl
-@[simp, grind =] theorem equipotent_iff :
+@[grind =] theorem equipotent_iff :
     Equipotent M X Y ↔ ∃ f ∈ M, ZFSet.IsZFBijection X Y f := by rfl
 
 /-- Strict cardinal inequality $X \prec Y$ inside `M`. -/
 def CardLT (M : ZFClass.{u}) (X Y : ZFSet.{u}) : Prop := CardLE M X Y ∧ ¬ Equipotent M X Y
 theorem cardLT_def (M) (X Y) : CardLT M X Y = (CardLE M X Y ∧ ¬ Equipotent M X Y) := by rfl
-@[simp, grind =] theorem cardLT_iff : CardLT M X Y ↔ CardLE M X Y ∧ ¬ Equipotent M X Y := by rfl
+@[grind =] theorem cardLT_iff : CardLT M X Y ↔ CardLE M X Y ∧ ¬ Equipotent M X Y := by rfl
 
 theorem Equipotent.cardLE (h : Equipotent M X Y) : CardLE M X Y :=
   let ⟨f, hfM, hf⟩ := h; ⟨f, hfM, hf.isZFInjection⟩
@@ -192,7 +192,7 @@ theorem scottCard_eq_iff_equipotent (hM : M.IsZFModel) (hX : X ∈ M) (hY : Y �
 /-- Predicate that `m` is a Scott cardinal $|X|_M$ for some `X ∈ M`. -/
 def IsZFCardinal (M : ZFClass.{u}) (m : ZFSet.{u}) : Prop := ∃ X ∈ M, m = scottCard M X
 theorem isZFCardinal_def (M) (m) : IsZFCardinal M m = (∃ X ∈ M, m = scottCard M X) := by rfl
-@[simp, grind =] theorem isZFCardinal_iff :
+@[grind =] theorem isZFCardinal_iff :
     IsZFCardinal M m ↔ ∃ X ∈ M, m = scottCard M X := by rfl
 
 /-- Ordering $\kappa \le \mu$ on Scott cardinals in `M`. -/
@@ -200,7 +200,7 @@ def CardinalLE (M : ZFClass.{u}) (κ μ : ZFSet.{u}) : Prop :=
   ∃ X ∈ M, ∃ Y ∈ M, κ = scottCard M X ∧ μ = scottCard M Y ∧ CardLE M X Y
 theorem cardinalLE_def (M) (κ μ) : CardinalLE M κ μ =
     (∃ X ∈ M, ∃ Y ∈ M, κ = scottCard M X ∧ μ = scottCard M Y ∧ CardLE M X Y) := by rfl
-@[simp, grind =] theorem cardinalLE_iff : CardinalLE M κ μ ↔
+@[grind =] theorem cardinalLE_iff : CardinalLE M κ μ ↔
     ∃ X ∈ M, ∃ Y ∈ M, κ = scottCard M X ∧ μ = scottCard M Y ∧ CardLE M X Y := by rfl
 
 theorem cardinalLE_scottCard_iff (hM : M.IsZFModel) (hX : X ∈ M) (hY : Y ∈ M) :
@@ -216,7 +216,7 @@ theorem cardinalLE_scottCard_iff (hM : M.IsZFModel) (hX : X ∈ M) (hY : Y ∈ M
 def IsZFGraph (V E : ZFSet.{u}) : Prop := ∀ e ∈ E, ∃ u ∈ V, ∃ v ∈ V, u ≠ v ∧ e = ({u, v} : ZFSet)
 theorem isZFGraph_def (V E) :
     IsZFGraph V E = (∀ e ∈ E, ∃ u ∈ V, ∃ v ∈ V, u ≠ v ∧ e = ({u, v} : ZFSet.{u})) := by rfl
-@[simp, grind =] theorem isZFGraph_iff :
+@[grind =] theorem isZFGraph_iff :
     IsZFGraph V E ↔ ∀ e ∈ E, ∃ u ∈ V, ∃ v ∈ V, u ≠ v ∧ e = ({u, v} : ZFSet.{u}) := by rfl
 
 private lemma upair_comm_zf (a b : ZFSet.{u}) : ({a, b} : ZFSet.{u}) = {b, a} := by
@@ -319,7 +319,7 @@ def IsZFLocallyFinite (V E : ZFSet.{u}) : Prop :=
   ∀ v : ↥V, ((zfSimpleGraph V E).neighborSet v).Finite
 theorem isZFLocallyFinite_def (V E) :
     IsZFLocallyFinite V E = ∀ v : ↥V, ((zfSimpleGraph V E).neighborSet v).Finite := by rfl
-@[simp, grind =] theorem isZFLocallyFinite_iff :
+@[grind =] theorem isZFLocallyFinite_iff :
     IsZFLocallyFinite V E ↔ ∀ v : ↥V, ((zfSimpleGraph V E).neighborSet v).Finite := by rfl
 
 /-- Degree of a vertex `v : ↥V` in `zfSimpleGraph V E`. -/
@@ -401,7 +401,7 @@ theorem isZFBipartite_def (M) (V E) : IsZFBipartite M V E =
     (∃ V₀ ∈ M, ∃ V₁ ∈ M, V₀ ∪ V₁ = V ∧ V₀ ∩ V₁ = ∅ ∧
       (zfSimpleGraph V E).IsIndepSet (toVertexSubset V V₀) ∧
       (zfSimpleGraph V E).IsIndepSet (toVertexSubset V V₁)) := by rfl
-@[simp, grind =] theorem isZFBipartite_iff : IsZFBipartite M V E ↔
+@[grind =] theorem isZFBipartite_iff : IsZFBipartite M V E ↔
     ∃ V₀ ∈ M, ∃ V₁ ∈ M, V₀ ∪ V₁ = V ∧ V₀ ∩ V₁ = ∅ ∧
       (zfSimpleGraph V E).IsIndepSet (toVertexSubset V V₀) ∧
       (zfSimpleGraph V E).IsIndepSet (toVertexSubset V V₁) := by rfl
@@ -425,7 +425,7 @@ def IsZFDominatingSet (M : ZFClass.{u}) (V E D : ZFSet.{u}) : Prop :=
   D ∈ M ∧ D ⊆ V ∧ (zfSimpleGraph V E).IsDominatingSet (toVertexSubset V D)
 theorem isZFDominatingSet_def (M) (V E D) : IsZFDominatingSet M V E D =
     (D ∈ M ∧ D ⊆ V ∧ (zfSimpleGraph V E).IsDominatingSet (toVertexSubset V D)) := by rfl
-@[simp, grind =] theorem isZFDominatingSet_iff : IsZFDominatingSet M V E D ↔
+@[grind =] theorem isZFDominatingSet_iff : IsZFDominatingSet M V E D ↔
     D ∈ M ∧ D ⊆ V ∧ (zfSimpleGraph V E).IsDominatingSet (toVertexSubset V D) := by rfl
 
 /-- `D` is an inclusion-minimal dominating set of `(V, E)` inside `M`. -/
@@ -433,14 +433,14 @@ def IsZFMinimalDominatingSet (M : ZFClass.{u}) (V E D : ZFSet.{u}) : Prop :=
   IsZFDominatingSet M V E D ∧ ∀ D', IsZFDominatingSet M V E D' → D' ⊆ D → D' = D
 theorem isZFMinimalDominatingSet_def (M) (V E D) : IsZFMinimalDominatingSet M V E D =
     (IsZFDominatingSet M V E D ∧ ∀ D', IsZFDominatingSet M V E D' → D' ⊆ D → D' = D) := by rfl
-@[simp, grind =] theorem isZFMinimalDominatingSet_iff : IsZFMinimalDominatingSet M V E D ↔
+@[grind =] theorem isZFMinimalDominatingSet_iff : IsZFMinimalDominatingSet M V E D ↔
     IsZFDominatingSet M V E D ∧ ∀ D', IsZFDominatingSet M V E D' → D' ⊆ D → D' = D := by rfl
 
 theorem isZFMinimalDominatingSet_iff_isMinimalDominatingSet
     (htr : M.IsTransitiveClass) (hrud : M.IsRudimentaryClosed) :
     IsZFMinimalDominatingSet M V E D ↔
-      D ∈ M ∧ D ⊆ V ∧ (zfSimpleGraph V E).IsMinimalDominatingSet (toVertexSubset V D) := by
-  rw [isZFMinimalDominatingSet_iff, SimpleGraph.isMinimalDominatingSet_def]
+      D ∈ M ∧ D ⊆ V ∧ IsMinimalDominatingSet (zfSimpleGraph V E) (toVertexSubset V D) := by
+  rw [isZFMinimalDominatingSet_iff, isMinimalDominatingSet_def]
   refine ⟨fun ⟨⟨hDM, hDV, hdom⟩, hmin⟩ ↦ ⟨hDM, hDV, hdom, fun T hT hTD ↦ ?_⟩,
     fun ⟨hDM, hDV, hdom, hmin⟩ ↦ ⟨⟨hDM, hDV, hdom⟩, fun D' ⟨_, hD'V, hD'dom⟩ hsub ↦
       toVertexSubset_inj_of_subset hD'V hDV (hmin _ hD'dom fun _ hx ↦ hsub hx)⟩⟩
@@ -459,7 +459,7 @@ def HasMinimalDominatingSet (M : ZFClass.{u}) (V E : ZFSet.{u}) : Prop :=
   ∃ D, IsZFMinimalDominatingSet M V E D
 theorem hasMinimalDominatingSet_def (M) (V E) :
     HasMinimalDominatingSet M V E = ∃ D, IsZFMinimalDominatingSet M V E D := by rfl
-@[simp, grind =] theorem hasMinimalDominatingSet_iff :
+@[grind =] theorem hasMinimalDominatingSet_iff :
     HasMinimalDominatingSet M V E ↔ ∃ D, IsZFMinimalDominatingSet M V E D := by rfl
 
 /-- `D ∈ M` is an independent vertex set of `(V, E)`. -/
@@ -467,7 +467,7 @@ def IsZFIndepSet (M : ZFClass.{u}) (V E D : ZFSet.{u}) : Prop :=
   D ∈ M ∧ D ⊆ V ∧ (zfSimpleGraph V E).IsIndepSet (toVertexSubset V D)
 theorem isZFIndepSet_def (M) (V E D) : IsZFIndepSet M V E D =
     (D ∈ M ∧ D ⊆ V ∧ (zfSimpleGraph V E).IsIndepSet (toVertexSubset V D)) := by rfl
-@[simp, grind =] theorem isZFIndepSet_iff : IsZFIndepSet M V E D ↔
+@[grind =] theorem isZFIndepSet_iff : IsZFIndepSet M V E D ↔
     D ∈ M ∧ D ⊆ V ∧ (zfSimpleGraph V E).IsIndepSet (toVertexSubset V D) := by rfl
 
 /-- `D ∈ M` is a dependent vertex set of `(V, E)`. -/
@@ -475,7 +475,7 @@ def IsZFDependentSet (M : ZFClass.{u}) (V E D : ZFSet.{u}) : Prop :=
   D ∈ M ∧ D ⊆ V ∧ ¬ (zfSimpleGraph V E).IsIndepSet (toVertexSubset V D)
 theorem isZFDependentSet_def (M) (V E D) : IsZFDependentSet M V E D =
     (D ∈ M ∧ D ⊆ V ∧ ¬ (zfSimpleGraph V E).IsIndepSet (toVertexSubset V D)) := by rfl
-@[simp, grind =] theorem isZFDependentSet_iff : IsZFDependentSet M V E D ↔
+@[grind =] theorem isZFDependentSet_iff : IsZFDependentSet M V E D ↔
     D ∈ M ∧ D ⊆ V ∧ ¬ (zfSimpleGraph V E).IsIndepSet (toVertexSubset V D) := by rfl
 
 /-- `D` is an inclusion-maximal independent set of `(V, E)` inside `M`. -/
@@ -483,7 +483,7 @@ def IsZFMaximalIndepSet (M : ZFClass.{u}) (V E D : ZFSet.{u}) : Prop :=
   IsZFIndepSet M V E D ∧ ∀ D', IsZFIndepSet M V E D' → D ⊆ D' → D = D'
 theorem isZFMaximalIndepSet_def (M) (V E D) : IsZFMaximalIndepSet M V E D =
     (IsZFIndepSet M V E D ∧ ∀ D', IsZFIndepSet M V E D' → D ⊆ D' → D = D') := by rfl
-@[simp, grind =] theorem isZFMaximalIndepSet_iff : IsZFMaximalIndepSet M V E D ↔
+@[grind =] theorem isZFMaximalIndepSet_iff : IsZFMaximalIndepSet M V E D ↔
     IsZFIndepSet M V E D ∧ ∀ D', IsZFIndepSet M V E D' → D ⊆ D' → D = D' := by rfl
 
 theorem isZFMaximalIndepSet_iff_maximal (htr : M.IsTransitiveClass)
@@ -509,7 +509,7 @@ def IsZFVertexCover (M : ZFClass.{u}) (V E D : ZFSet.{u}) : Prop :=
   D ∈ M ∧ D ⊆ V ∧ (zfSimpleGraph V E).IsVertexCover (toVertexSubset V D)
 theorem isZFVertexCover_def (M) (V E D) : IsZFVertexCover M V E D =
     (D ∈ M ∧ D ⊆ V ∧ (zfSimpleGraph V E).IsVertexCover (toVertexSubset V D)) := by rfl
-@[simp, grind =] theorem isZFVertexCover_iff : IsZFVertexCover M V E D ↔
+@[grind =] theorem isZFVertexCover_iff : IsZFVertexCover M V E D ↔
     D ∈ M ∧ D ⊆ V ∧ (zfSimpleGraph V E).IsVertexCover (toVertexSubset V D) := by rfl
 
 /-- `D` is an inclusion-minimal vertex cover of `(V, E)` inside `M`. -/
@@ -517,7 +517,7 @@ def IsZFMinimalVertexCover (M : ZFClass.{u}) (V E D : ZFSet.{u}) : Prop :=
   IsZFVertexCover M V E D ∧ ∀ D', IsZFVertexCover M V E D' → D' ⊆ D → D' = D
 theorem isZFMinimalVertexCover_def (M) (V E D) : IsZFMinimalVertexCover M V E D =
     (IsZFVertexCover M V E D ∧ ∀ D', IsZFVertexCover M V E D' → D' ⊆ D → D' = D) := by rfl
-@[simp, grind =] theorem isZFMinimalVertexCover_iff : IsZFMinimalVertexCover M V E D ↔
+@[grind =] theorem isZFMinimalVertexCover_iff : IsZFMinimalVertexCover M V E D ↔
     IsZFVertexCover M V E D ∧ ∀ D', IsZFVertexCover M V E D' → D' ⊆ D → D' = D := by rfl
 
 theorem isZFMinimalVertexCover_iff_isMinimalVertexCover
@@ -544,7 +544,7 @@ def HasMinimalVertexCover (M : ZFClass.{u}) (V E : ZFSet.{u}) : Prop :=
   ∃ D, IsZFMinimalVertexCover M V E D
 theorem hasMinimalVertexCover_def (M) (V E) :
     HasMinimalVertexCover M V E = ∃ D, IsZFMinimalVertexCover M V E D := by rfl
-@[simp, grind =] theorem hasMinimalVertexCover_iff :
+@[grind =] theorem hasMinimalVertexCover_iff :
     HasMinimalVertexCover M V E ↔ ∃ D, IsZFMinimalVertexCover M V E D := by rfl
 
 /-- `F ∈ M` is a matching in `(V, E)`. -/
@@ -552,7 +552,7 @@ def IsZFMatching (M : ZFClass.{u}) (V E F : ZFSet.{u}) : Prop :=
   F ∈ M ∧ F ⊆ E ∧ (zfSimpleGraph V E).IsMatchingSet (toEdgeSym2Set V F)
 theorem isZFMatching_def (M) (V E F) : IsZFMatching M V E F =
     (F ∈ M ∧ F ⊆ E ∧ (zfSimpleGraph V E).IsMatchingSet (toEdgeSym2Set V F)) := by rfl
-@[simp, grind =] theorem isZFMatching_iff : IsZFMatching M V E F ↔
+@[grind =] theorem isZFMatching_iff : IsZFMatching M V E F ↔
     F ∈ M ∧ F ⊆ E ∧ (zfSimpleGraph V E).IsMatchingSet (toEdgeSym2Set V F) := by rfl
 
 /-- `F` is an inclusion-maximal matching of `(V, E)` inside `M`. -/
@@ -560,7 +560,7 @@ def IsZFMaximalMatching (M : ZFClass.{u}) (V E F : ZFSet.{u}) : Prop :=
   IsZFMatching M V E F ∧ ∀ F', IsZFMatching M V E F' → F ⊆ F' → F = F'
 theorem isZFMaximalMatching_def (M) (V E F) : IsZFMaximalMatching M V E F =
     (IsZFMatching M V E F ∧ ∀ F', IsZFMatching M V E F' → F ⊆ F' → F = F') := by rfl
-@[simp, grind =] theorem isZFMaximalMatching_iff : IsZFMaximalMatching M V E F ↔
+@[grind =] theorem isZFMaximalMatching_iff : IsZFMaximalMatching M V E F ↔
     IsZFMatching M V E F ∧ ∀ F', IsZFMatching M V E F' → F ⊆ F' → F = F' := by rfl
 
 theorem isZFMaximalMatching_iff_isMaximalMatchingSet (htr : M.IsTransitiveClass)
@@ -597,28 +597,28 @@ def HasMaximalMatching (M : ZFClass.{u}) (V E : ZFSet.{u}) : Prop :=
   ∃ F, IsZFMaximalMatching M V E F
 theorem hasMaximalMatching_def (M) (V E) :
     HasMaximalMatching M V E = ∃ F, IsZFMaximalMatching M V E F := by rfl
-@[simp, grind =] theorem hasMaximalMatching_iff :
+@[grind =] theorem hasMaximalMatching_iff :
     HasMaximalMatching M V E ↔ ∃ F, IsZFMaximalMatching M V E F := by rfl
 
 /-- `F ∈ M` is an edge cover of `(V, E)`. -/
 def IsZFEdgeCover (M : ZFClass.{u}) (V E F : ZFSet.{u}) : Prop :=
-  F ∈ M ∧ F ⊆ E ∧ (zfSimpleGraph V E).IsEdgeCover (toEdgeSym2Set V F)
+  F ∈ M ∧ F ⊆ E ∧ IsEdgeCover (zfSimpleGraph V E) (toEdgeSym2Set V F)
 theorem isZFEdgeCover_def (M) (V E F) : IsZFEdgeCover M V E F =
-    (F ∈ M ∧ F ⊆ E ∧ (zfSimpleGraph V E).IsEdgeCover (toEdgeSym2Set V F)) := by rfl
-@[simp, grind =] theorem isZFEdgeCover_iff : IsZFEdgeCover M V E F ↔
-    F ∈ M ∧ F ⊆ E ∧ (zfSimpleGraph V E).IsEdgeCover (toEdgeSym2Set V F) := by rfl
+    (F ∈ M ∧ F ⊆ E ∧ IsEdgeCover (zfSimpleGraph V E) (toEdgeSym2Set V F)) := by rfl
+@[grind =] theorem isZFEdgeCover_iff : IsZFEdgeCover M V E F ↔
+    F ∈ M ∧ F ⊆ E ∧ IsEdgeCover (zfSimpleGraph V E) (toEdgeSym2Set V F) := by rfl
 
 /-- `F` is an inclusion-minimal edge cover of `(V, E)` inside `M`. -/
 def IsZFMinimalEdgeCover (M : ZFClass.{u}) (V E F : ZFSet.{u}) : Prop :=
   IsZFEdgeCover M V E F ∧ ∀ F', IsZFEdgeCover M V E F' → F' ⊆ F → F' = F
 theorem isZFMinimalEdgeCover_def (M) (V E F) : IsZFMinimalEdgeCover M V E F =
     (IsZFEdgeCover M V E F ∧ ∀ F', IsZFEdgeCover M V E F' → F' ⊆ F → F' = F) := by rfl
-@[simp, grind =] theorem isZFMinimalEdgeCover_iff : IsZFMinimalEdgeCover M V E F ↔
+@[grind =] theorem isZFMinimalEdgeCover_iff : IsZFMinimalEdgeCover M V E F ↔
     IsZFEdgeCover M V E F ∧ ∀ F', IsZFEdgeCover M V E F' → F' ⊆ F → F' = F := by rfl
 
 theorem isZFMinimalEdgeCover_iff_minimal (htr : M.IsTransitiveClass)
     (hrud : M.IsRudimentaryClosed) (hG : IsZFGraph V E) : IsZFMinimalEdgeCover M V E F ↔
-      F ∈ M ∧ F ⊆ E ∧ Minimal (zfSimpleGraph V E).IsEdgeCover (toEdgeSym2Set V F) := by
+      F ∈ M ∧ F ⊆ E ∧ Minimal (IsEdgeCover (zfSimpleGraph V E)) (toEdgeSym2Set V F) := by
   rw [isZFMinimalEdgeCover_iff, minimal_iff]
   have hmono : ∀ {A B : ZFSet.{u}}, A ⊆ B → toEdgeSym2Set V A ⊆ toEdgeSym2Set V B :=
     fun hAB _ ⟨x, y, hne, hs, h⟩ ↦ ⟨x, y, hne, hs, hAB h⟩
@@ -646,7 +646,7 @@ def HasMinimalEdgeCover (M : ZFClass.{u}) (V E : ZFSet.{u}) : Prop :=
   ∃ F, IsZFMinimalEdgeCover M V E F
 theorem hasMinimalEdgeCover_def (M) (V E) :
     HasMinimalEdgeCover M V E = ∃ F, IsZFMinimalEdgeCover M V E F := by rfl
-@[simp, grind =] theorem hasMinimalEdgeCover_iff :
+@[grind =] theorem hasMinimalEdgeCover_iff :
     HasMinimalEdgeCover M V E ↔ ∃ F, IsZFMinimalEdgeCover M V E F := by rfl
 
 /-! ### 5. Colorings, Automorphisms, Distinguishing Colorings, Rays, and Well-Orderability -/
@@ -708,7 +708,7 @@ def IsZFProperVertexColoring (M : ZFClass.{u}) (V E C f : ZFSet.{u}) : Prop :=
 theorem isZFProperVertexColoring_def (M) (V E C f) : IsZFProperVertexColoring M V E C f =
     (C ∈ M ∧ f ∈ M ∧ ZFSet.IsFunc V C f ∧ ∀ u ∈ V, ∀ v ∈ V, ({u, v} : ZFSet.{u}) ∈ E →
       ∀ c, ZFSet.pair u c ∈ f → ¬ ZFSet.pair v c ∈ f) := by rfl
-@[simp, grind =] theorem isZFProperVertexColoring_iff : IsZFProperVertexColoring M V E C f ↔
+@[grind =] theorem isZFProperVertexColoring_iff : IsZFProperVertexColoring M V E C f ↔
     C ∈ M ∧ f ∈ M ∧ ZFSet.IsFunc V C f ∧ ∀ u ∈ V, ∀ v ∈ V, ({u, v} : ZFSet.{u}) ∈ E →
       ∀ c, ZFSet.pair u c ∈ f → ¬ ZFSet.pair v c ∈ f := by rfl
 
@@ -731,7 +731,7 @@ def IsZFProperVertexColorable (M : ZFClass.{u}) (V E C : ZFSet.{u}) : Prop :=
   ∃ f, IsZFProperVertexColoring M V E C f
 theorem isZFProperVertexColorable_def (M) (V E C) :
     IsZFProperVertexColorable M V E C = ∃ f, IsZFProperVertexColoring M V E C f := by rfl
-@[simp, grind =] theorem isZFProperVertexColorable_iff :
+@[grind =] theorem isZFProperVertexColorable_iff :
     IsZFProperVertexColorable M V E C ↔ ∃ f, IsZFProperVertexColoring M V E C f := by rfl
 
 /-- `(V, E)` is $\kappa$-proper vertex colorable in `M`. -/
@@ -739,7 +739,7 @@ def IsCardProperVertexColorable (M : ZFClass.{u}) (V E κ : ZFSet.{u}) : Prop :=
   ∃ C ∈ M, scottCard M C = κ ∧ IsZFProperVertexColorable M V E C
 theorem isCardProperVertexColorable_def (M) (V E κ) : IsCardProperVertexColorable M V E κ =
     (∃ C ∈ M, scottCard M C = κ ∧ IsZFProperVertexColorable M V E C) := by rfl
-@[simp, grind =] theorem isCardProperVertexColorable_iff : IsCardProperVertexColorable M V E κ ↔
+@[grind =] theorem isCardProperVertexColorable_iff : IsCardProperVertexColorable M V E κ ↔
     ∃ C ∈ M, scottCard M C = κ ∧ IsZFProperVertexColorable M V E C := by rfl
 
 /-- `κ` is the chromatic number of `(V, E)` in `M`. -/
@@ -749,7 +749,7 @@ def IsChromaticNumber (M : ZFClass.{u}) (V E κ : ZFSet.{u}) : Prop :=
 theorem isChromaticNumber_def (M) (V E κ) : IsChromaticNumber M V E κ =
     (IsZFCardinal M κ ∧ IsCardProperVertexColorable M V E κ ∧
       ∀ μ, IsZFCardinal M μ → IsCardProperVertexColorable M V E μ → CardinalLE M κ μ) := by rfl
-@[simp, grind =] theorem isChromaticNumber_iff : IsChromaticNumber M V E κ ↔
+@[grind =] theorem isChromaticNumber_iff : IsChromaticNumber M V E κ ↔
     IsZFCardinal M κ ∧ IsCardProperVertexColorable M V E κ ∧
       ∀ μ, IsZFCardinal M μ → IsCardProperVertexColorable M V E μ → CardinalLE M κ μ := by rfl
 
@@ -760,7 +760,7 @@ theorem hasChromaticNumber_def (M) (V E) :
     HasChromaticNumber M V E = ∃ κ, IsChromaticNumber M V E κ := by rfl
 @[grind =] theorem hasChromaticNumber_iff :
     HasChromaticNumber M V E ↔ ∃ κ, IsChromaticNumber M V E κ := by rfl
-@[simp] theorem hasChromaticNumber_iff_of_isZFModel (hM : M.IsZFModel) :
+theorem hasChromaticNumber_iff_of_isZFModel (hM : M.IsZFModel) :
     HasChromaticNumber M V E ↔ ∃ C ∈ M, IsZFProperVertexColorable M V E C ∧
       ∀ C' ∈ M, IsZFProperVertexColorable M V E C' → CardLE M C C' :=
   hasChromaticNumber_iff.trans (exists_least_cardinal_iff hM)
@@ -772,7 +772,7 @@ def IsZFProperEdgeColoring (M : ZFClass.{u}) (V E C f : ZFSet.{u}) : Prop :=
 theorem isZFProperEdgeColoring_def (M) (V E C f) : IsZFProperEdgeColoring M V E C f =
     (C ∈ M ∧ f ∈ M ∧ ZFSet.IsFunc E C f ∧ ∀ e₁ ∈ E, ∀ e₂ ∈ E, e₁ ≠ e₂ →
       (∃ v ∈ V, v ∈ e₁ ∧ v ∈ e₂) → ∀ c, ZFSet.pair e₁ c ∈ f → ¬ ZFSet.pair e₂ c ∈ f) := by rfl
-@[simp, grind =] theorem isZFProperEdgeColoring_iff : IsZFProperEdgeColoring M V E C f ↔
+@[grind =] theorem isZFProperEdgeColoring_iff : IsZFProperEdgeColoring M V E C f ↔
     C ∈ M ∧ f ∈ M ∧ ZFSet.IsFunc E C f ∧ ∀ e₁ ∈ E, ∀ e₂ ∈ E, e₁ ≠ e₂ →
       (∃ v ∈ V, v ∈ e₁ ∧ v ∈ e₂) → ∀ c, ZFSet.pair e₁ c ∈ f → ¬ ZFSet.pair e₂ c ∈ f := by rfl
 
@@ -815,7 +815,7 @@ def IsZFProperEdgeColorable (M : ZFClass.{u}) (V E C : ZFSet.{u}) : Prop :=
   ∃ f, IsZFProperEdgeColoring M V E C f
 theorem isZFProperEdgeColorable_def (M) (V E C) :
     IsZFProperEdgeColorable M V E C = ∃ f, IsZFProperEdgeColoring M V E C f := by rfl
-@[simp, grind =] theorem isZFProperEdgeColorable_iff :
+@[grind =] theorem isZFProperEdgeColorable_iff :
     IsZFProperEdgeColorable M V E C ↔ ∃ f, IsZFProperEdgeColoring M V E C f := by rfl
 
 /-- `(V, E)` is $\kappa$-proper edge colorable in `M`. -/
@@ -823,7 +823,7 @@ def IsCardProperEdgeColorable (M : ZFClass.{u}) (V E κ : ZFSet.{u}) : Prop :=
   ∃ C ∈ M, scottCard M C = κ ∧ IsZFProperEdgeColorable M V E C
 theorem isCardProperEdgeColorable_def (M) (V E κ) : IsCardProperEdgeColorable M V E κ =
     (∃ C ∈ M, scottCard M C = κ ∧ IsZFProperEdgeColorable M V E C) := by rfl
-@[simp, grind =] theorem isCardProperEdgeColorable_iff : IsCardProperEdgeColorable M V E κ ↔
+@[grind =] theorem isCardProperEdgeColorable_iff : IsCardProperEdgeColorable M V E κ ↔
     ∃ C ∈ M, scottCard M C = κ ∧ IsZFProperEdgeColorable M V E C := by rfl
 
 /-- `κ` is the chromatic index of `(V, E)` in `M`. -/
@@ -833,7 +833,7 @@ def IsChromaticIndex (M : ZFClass.{u}) (V E κ : ZFSet.{u}) : Prop :=
 theorem isChromaticIndex_def (M) (V E κ) : IsChromaticIndex M V E κ =
     (IsZFCardinal M κ ∧ IsCardProperEdgeColorable M V E κ ∧
       ∀ μ, IsZFCardinal M μ → IsCardProperEdgeColorable M V E μ → CardinalLE M κ μ) := by rfl
-@[simp, grind =] theorem isChromaticIndex_iff : IsChromaticIndex M V E κ ↔
+@[grind =] theorem isChromaticIndex_iff : IsChromaticIndex M V E κ ↔
     IsZFCardinal M κ ∧ IsCardProperEdgeColorable M V E κ ∧
       ∀ μ, IsZFCardinal M μ → IsCardProperEdgeColorable M V E μ → CardinalLE M κ μ := by rfl
 
@@ -843,7 +843,7 @@ theorem hasChromaticIndex_def (M) (V E) :
     HasChromaticIndex M V E = ∃ κ, IsChromaticIndex M V E κ := by rfl
 @[grind =] theorem hasChromaticIndex_iff :
     HasChromaticIndex M V E ↔ ∃ κ, IsChromaticIndex M V E κ := by rfl
-@[simp] theorem hasChromaticIndex_iff_of_isZFModel (hM : M.IsZFModel) :
+theorem hasChromaticIndex_iff_of_isZFModel (hM : M.IsZFModel) :
     HasChromaticIndex M V E ↔ ∃ C ∈ M, IsZFProperEdgeColorable M V E C ∧
       ∀ C' ∈ M, IsZFProperEdgeColorable M V E C' → CardLE M C C' :=
   hasChromaticIndex_iff.trans (exists_least_cardinal_iff hM)
@@ -857,7 +857,7 @@ theorem isZFIrreducibleColoring_def (M) (V E C f) : IsZFIrreducibleColoring M V 
     (IsZFProperVertexColoring M V E C f ∧ ∀ c₁ ∈ C, ∀ c₂ ∈ C, c₁ ≠ c₂ → ∃ u ∈ V, ∃ v ∈ V,
       ({u, v} : ZFSet.{u}) ∈ E ∧ (ZFSet.pair u c₁ ∈ f ∨ ZFSet.pair u c₂ ∈ f) ∧
         (ZFSet.pair v c₁ ∈ f ∨ ZFSet.pair v c₂ ∈ f)) := by rfl
-@[simp, grind =] theorem isZFIrreducibleColoring_iff : IsZFIrreducibleColoring M V E C f ↔
+@[grind =] theorem isZFIrreducibleColoring_iff : IsZFIrreducibleColoring M V E C f ↔
     IsZFProperVertexColoring M V E C f ∧ ∀ c₁ ∈ C, ∀ c₂ ∈ C, c₁ ≠ c₂ → ∃ u ∈ V, ∃ v ∈ V,
       ({u, v} : ZFSet.{u}) ∈ E ∧ (ZFSet.pair u c₁ ∈ f ∨ ZFSet.pair u c₂ ∈ f) ∧
         (ZFSet.pair v c₁ ∈ f ∨ ZFSet.pair v c₂ ∈ f) := by rfl
@@ -867,7 +867,7 @@ def HasIrreducibleProperColoring (M : ZFClass.{u}) (V E : ZFSet.{u}) : Prop :=
   ∃ C f, IsZFIrreducibleColoring M V E C f
 theorem hasIrreducibleProperColoring_def (M) (V E) :
     HasIrreducibleProperColoring M V E = ∃ C f, IsZFIrreducibleColoring M V E C f := by rfl
-@[simp, grind =] theorem hasIrreducibleProperColoring_iff :
+@[grind =] theorem hasIrreducibleProperColoring_iff :
     HasIrreducibleProperColoring M V E ↔ ∃ C f, IsZFIrreducibleColoring M V E C f := by rfl
 
 /-- `φ ∈ M` is a graph automorphism of `(V, E)` in `M`. -/
@@ -879,7 +879,7 @@ theorem isZFAutomorphism_def (M) (V E φ) : IsZFAutomorphism M V E φ =
     (φ ∈ M ∧ ZFSet.IsZFBijection V V φ ∧ ∀ u ∈ V, ∀ v ∈ V, ∀ u' ∈ V, ∀ v' ∈ V,
       ZFSet.pair u u' ∈ φ → ZFSet.pair v v' ∈ φ →
         (({u, v} : ZFSet.{u}) ∈ E ↔ ({u', v'} : ZFSet.{u}) ∈ E)) := by rfl
-@[simp, grind =] theorem isZFAutomorphism_iff : IsZFAutomorphism M V E φ ↔
+@[grind =] theorem isZFAutomorphism_iff : IsZFAutomorphism M V E φ ↔
     φ ∈ M ∧ ZFSet.IsZFBijection V V φ ∧ ∀ u ∈ V, ∀ v ∈ V, ∀ u' ∈ V, ∀ v' ∈ V,
       ZFSet.pair u u' ∈ φ → ZFSet.pair v v' ∈ φ →
         (({u, v} : ZFSet.{u}) ∈ E ↔ ({u', v'} : ZFSet.{u}) ∈ E) := by rfl
@@ -936,7 +936,7 @@ theorem isZFDistinguishingVertexColoring_def (M) (V E C f) :
       ∀ φ, IsZFAutomorphism M V E φ →
         (∀ u ∈ V, ∀ v ∈ V, ZFSet.pair u v ∈ φ → ∀ c, ZFSet.pair u c ∈ f → ZFSet.pair v c ∈ f) →
         φ = ZFClass.zfId V) := by rfl
-@[simp, grind =] theorem isZFDistinguishingVertexColoring_iff :
+@[grind =] theorem isZFDistinguishingVertexColoring_iff :
     IsZFDistinguishingVertexColoring M V E C f ↔ C ∈ M ∧ f ∈ M ∧ ZFSet.IsFunc V C f ∧
       ∀ φ, IsZFAutomorphism M V E φ →
         (∀ u ∈ V, ∀ v ∈ V, ZFSet.pair u v ∈ φ → ∀ c, ZFSet.pair u c ∈ f → ZFSet.pair v c ∈ f) →
@@ -948,7 +948,7 @@ def IsZFDistinguishingVertexColorable (M : ZFClass.{u}) (V E C : ZFSet.{u}) : Pr
 theorem isZFDistinguishingVertexColorable_def (M) (V E C) :
     IsZFDistinguishingVertexColorable M V E C =
       ∃ f, IsZFDistinguishingVertexColoring M V E C f := by rfl
-@[simp, grind =] theorem isZFDistinguishingVertexColorable_iff :
+@[grind =] theorem isZFDistinguishingVertexColorable_iff :
     IsZFDistinguishingVertexColorable M V E C ↔
       ∃ f, IsZFDistinguishingVertexColoring M V E C f := by rfl
 
@@ -958,7 +958,7 @@ def IsCardDistinguishingVertexColorable (M : ZFClass.{u}) (V E κ : ZFSet.{u}) :
 theorem isCardDistinguishingVertexColorable_def (M) (V E κ) :
     IsCardDistinguishingVertexColorable M V E κ =
       (∃ C ∈ M, scottCard M C = κ ∧ IsZFDistinguishingVertexColorable M V E C) := by rfl
-@[simp, grind =] theorem isCardDistinguishingVertexColorable_iff :
+@[grind =] theorem isCardDistinguishingVertexColorable_iff :
     IsCardDistinguishingVertexColorable M V E κ ↔
       ∃ C ∈ M, scottCard M C = κ ∧ IsZFDistinguishingVertexColorable M V E C := by rfl
 
@@ -969,7 +969,7 @@ def IsDistinguishingNumber (M : ZFClass.{u}) (V E κ : ZFSet.{u}) : Prop :=
 theorem isDistinguishingNumber_def (M) (V E κ) : IsDistinguishingNumber M V E κ =
     (IsZFCardinal M κ ∧ IsCardDistinguishingVertexColorable M V E κ ∧ ∀ μ, IsZFCardinal M μ →
       IsCardDistinguishingVertexColorable M V E μ → CardinalLE M κ μ) := by rfl
-@[simp, grind =] theorem isDistinguishingNumber_iff : IsDistinguishingNumber M V E κ ↔
+@[grind =] theorem isDistinguishingNumber_iff : IsDistinguishingNumber M V E κ ↔
     IsZFCardinal M κ ∧ IsCardDistinguishingVertexColorable M V E κ ∧ ∀ μ, IsZFCardinal M μ →
       IsCardDistinguishingVertexColorable M V E μ → CardinalLE M κ μ := by rfl
 
@@ -980,7 +980,7 @@ theorem hasDistinguishingNumber_def (M) (V E) :
     HasDistinguishingNumber M V E = ∃ κ, IsDistinguishingNumber M V E κ := by rfl
 @[grind =] theorem hasDistinguishingNumber_iff :
     HasDistinguishingNumber M V E ↔ ∃ κ, IsDistinguishingNumber M V E κ := by rfl
-@[simp] theorem hasDistinguishingNumber_iff_of_isZFModel (hM : M.IsZFModel) :
+theorem hasDistinguishingNumber_iff_of_isZFModel (hM : M.IsZFModel) :
     HasDistinguishingNumber M V E ↔ ∃ C ∈ M, IsZFDistinguishingVertexColorable M V E C ∧
       ∀ C' ∈ M, IsZFDistinguishingVertexColorable M V E C' → CardLE M C C' :=
   hasDistinguishingNumber_iff.trans (exists_least_cardinal_iff hM)
@@ -999,7 +999,7 @@ theorem isZFDistinguishingEdgeColoring_def (M) (V E C f) :
           ZFSet.pair u u' ∈ φ → ZFSet.pair v v' ∈ φ →
           ∀ c, ZFSet.pair ({u, v} : ZFSet.{u}) c ∈ f → ZFSet.pair ({u', v'} : ZFSet.{u}) c ∈ f) →
         φ = ZFClass.zfId V) := by rfl
-@[simp, grind =] theorem isZFDistinguishingEdgeColoring_iff :
+@[grind =] theorem isZFDistinguishingEdgeColoring_iff :
     IsZFDistinguishingEdgeColoring M V E C f ↔ C ∈ M ∧ f ∈ M ∧ ZFSet.IsFunc E C f ∧
       ∀ φ, IsZFAutomorphism M V E φ →
         (∀ u ∈ V, ∀ v ∈ V, ∀ u' ∈ V, ∀ v' ∈ V, ({u, v} : ZFSet.{u}) ∈ E →
@@ -1013,7 +1013,7 @@ def IsZFDistinguishingEdgeColorable (M : ZFClass.{u}) (V E C : ZFSet.{u}) : Prop
 theorem isZFDistinguishingEdgeColorable_def (M) (V E C) :
     IsZFDistinguishingEdgeColorable M V E C =
       ∃ f, IsZFDistinguishingEdgeColoring M V E C f := by rfl
-@[simp, grind =] theorem isZFDistinguishingEdgeColorable_iff :
+@[grind =] theorem isZFDistinguishingEdgeColorable_iff :
     IsZFDistinguishingEdgeColorable M V E C ↔
       ∃ f, IsZFDistinguishingEdgeColoring M V E C f := by rfl
 
@@ -1023,7 +1023,7 @@ def IsCardDistinguishingEdgeColorable (M : ZFClass.{u}) (V E κ : ZFSet.{u}) : P
 theorem isCardDistinguishingEdgeColorable_def (M) (V E κ) :
     IsCardDistinguishingEdgeColorable M V E κ =
       (∃ C ∈ M, scottCard M C = κ ∧ IsZFDistinguishingEdgeColorable M V E C) := by rfl
-@[simp, grind =] theorem isCardDistinguishingEdgeColorable_iff :
+@[grind =] theorem isCardDistinguishingEdgeColorable_iff :
     IsCardDistinguishingEdgeColorable M V E κ ↔
       ∃ C ∈ M, scottCard M C = κ ∧ IsZFDistinguishingEdgeColorable M V E C := by rfl
 
@@ -1034,7 +1034,7 @@ def IsDistinguishingIndex (M : ZFClass.{u}) (V E κ : ZFSet.{u}) : Prop :=
 theorem isDistinguishingIndex_def (M) (V E κ) : IsDistinguishingIndex M V E κ =
     (IsZFCardinal M κ ∧ IsCardDistinguishingEdgeColorable M V E κ ∧ ∀ μ, IsZFCardinal M μ →
       IsCardDistinguishingEdgeColorable M V E μ → CardinalLE M κ μ) := by rfl
-@[simp, grind =] theorem isDistinguishingIndex_iff : IsDistinguishingIndex M V E κ ↔
+@[grind =] theorem isDistinguishingIndex_iff : IsDistinguishingIndex M V E κ ↔
     IsZFCardinal M κ ∧ IsCardDistinguishingEdgeColorable M V E κ ∧ ∀ μ, IsZFCardinal M μ →
       IsCardDistinguishingEdgeColorable M V E μ → CardinalLE M κ μ := by rfl
 
@@ -1045,7 +1045,7 @@ theorem hasDistinguishingIndex_def (M) (V E) :
     HasDistinguishingIndex M V E = ∃ κ, IsDistinguishingIndex M V E κ := by rfl
 @[grind =] theorem hasDistinguishingIndex_iff :
     HasDistinguishingIndex M V E ↔ ∃ κ, IsDistinguishingIndex M V E κ := by rfl
-@[simp] theorem hasDistinguishingIndex_iff_of_isZFModel (hM : M.IsZFModel) :
+theorem hasDistinguishingIndex_iff_of_isZFModel (hM : M.IsZFModel) :
     HasDistinguishingIndex M V E ↔ ∃ C ∈ M, IsZFDistinguishingEdgeColorable M V E C ∧
       ∀ C' ∈ M, IsZFDistinguishingEdgeColorable M V E C' → CardLE M C C' :=
   hasDistinguishingIndex_iff.trans (exists_least_cardinal_iff hM)
@@ -1066,7 +1066,7 @@ def HasZFRay (M : ZFClass.{u}) (V E : ZFSet.{u}) : Prop :=
     (ZFSet.iUnion fun n : ℕ ↦ {ZFSet.pair (n : Ordinal.{u}).toZFSet (r n).1}) ∈ M
 theorem hasZFRay_def (M) (V E) : HasZFRay M V E = (∃ r : ℕ → ↥V, (zfSimpleGraph V E).IsRay r ∧
     (ZFSet.iUnion fun n : ℕ ↦ {ZFSet.pair (n : Ordinal.{u}).toZFSet (r n).1}) ∈ M) := by rfl
-@[simp, grind =] theorem hasZFRay_iff : HasZFRay M V E ↔
+@[grind =] theorem hasZFRay_iff : HasZFRay M V E ↔
     ∃ r : ℕ → ↥V, (zfSimpleGraph V E).IsRay r ∧
       (ZFSet.iUnion fun n : ℕ ↦ {ZFSet.pair (n : Ordinal.{u}).toZFSet (r n).1}) ∈ M := by rfl
 
@@ -1133,7 +1133,7 @@ def SatisfiesKonigRayChoice (M : ZFClass.{u}) : Prop :=
 theorem satisfiesKonigRayChoice_def (M) : SatisfiesKonigRayChoice M =
     (∀ V ∈ M, ∀ E ∈ M, IsZFGraph V E → IsZFInfinite V → IsZFLocallyFinite V E →
       IsZFConnected V E → HasZFRay M V E) := by rfl
-@[simp, grind =] theorem satisfiesKonigRayChoice_iff : SatisfiesKonigRayChoice M ↔
+@[grind =] theorem satisfiesKonigRayChoice_iff : SatisfiesKonigRayChoice M ↔
     ∀ V ∈ M, ∀ E ∈ M, IsZFGraph V E → IsZFInfinite V → IsZFLocallyFinite V E →
       IsZFConnected V E → HasZFRay M V E := by rfl
 
@@ -1142,7 +1142,7 @@ def IsZFWellOrderable (M : ZFClass.{u}) (X : ZFSet.{u}) : Prop :=
   ∃ α : Ordinal.{u}, α.toZFSet ∈ M ∧ Equipotent M α.toZFSet X
 theorem isZFWellOrderable_def (M) (X) : IsZFWellOrderable M X =
     (∃ α : Ordinal.{u}, α.toZFSet ∈ M ∧ Equipotent M α.toZFSet X) := by rfl
-@[simp, grind =] theorem isZFWellOrderable_iff :
+@[grind =] theorem isZFWellOrderable_iff :
     IsZFWellOrderable M X ↔ ∃ α : Ordinal.{u}, α.toZFSet ∈ M ∧ Equipotent M α.toZFSet X := by rfl
 
 theorem isZFWellOrderable_iff_exists_wellOrder (hM : M.IsZFModel) (hX : X ∈ M) :
@@ -1203,7 +1203,7 @@ def HasChoiceFunc (M : ZFClass.{u}) (x : ZFSet.{u}) : Prop :=
 theorem hasChoiceFunc_def (M) (x) : HasChoiceFunc M x =
     (∃ c ∈ M, ZFSet.IsFunc x (ZFSet.sUnion x) c ∧ ∀ a ∈ x, ∀ y, ZFSet.pair a y ∈ c → y ∈ a) := by
   rfl
-@[simp, grind =] theorem hasChoiceFunc_iff : HasChoiceFunc M x ↔
+@[grind =] theorem hasChoiceFunc_iff : HasChoiceFunc M x ↔
     ∃ c ∈ M, ZFSet.IsFunc x (ZFSet.sUnion x) c ∧ ∀ a ∈ x, ∀ y, ZFSet.pair a y ∈ c → y ∈ a := by
   rfl
 
@@ -1216,7 +1216,7 @@ def HasPartialChoiceFunc (M : ZFClass.{u}) (x : ZFSet.{u}) : Prop :=
   ∃ y ∈ M, y ⊆ x ∧ Infinite ↥y ∧ HasChoiceFunc M y
 theorem hasPartialChoiceFunc_def (M) (x) :
     HasPartialChoiceFunc M x = (∃ y ∈ M, y ⊆ x ∧ Infinite ↥y ∧ HasChoiceFunc M y) := by rfl
-@[simp, grind =] theorem hasPartialChoiceFunc_iff :
+@[grind =] theorem hasPartialChoiceFunc_iff :
     HasPartialChoiceFunc M x ↔ ∃ y ∈ M, y ⊆ x ∧ Infinite ↥y ∧ HasChoiceFunc M y := by rfl
 
 /-- $\mathsf{AC}_2$ in `M`: every family in `M` of 2-element sets admits a choice function. -/
@@ -1224,7 +1224,7 @@ def SatisfiesAC2 (M : ZFClass.{u}) : Prop :=
   ∀ x ∈ M, (∀ a ∈ x, ∃ u v : ZFSet.{u}, u ≠ v ∧ a = {u, v}) → HasChoiceFunc M x
 theorem satisfiesAC2_def (M) : SatisfiesAC2 M =
     (∀ x ∈ M, (∀ a ∈ x, ∃ u v : ZFSet.{u}, u ≠ v ∧ a = {u, v}) → HasChoiceFunc M x) := by rfl
-@[simp, grind =] theorem satisfiesAC2_iff : SatisfiesAC2 M ↔
+@[grind =] theorem satisfiesAC2_iff : SatisfiesAC2 M ↔
     ∀ x ∈ M, (∀ a ∈ x, ∃ u v : ZFSet.{u}, u ≠ v ∧ a = {u, v}) → HasChoiceFunc M x := by rfl
 
 /-- $\mathsf{AC}_{\mathrm{fin}}$ in `M`: every family of nonempty finite sets has choice. -/
@@ -1232,7 +1232,7 @@ def SatisfiesACFin (M : ZFClass.{u}) : Prop :=
   ∀ x ∈ M, (∅ : ZFSet.{u}) ∉ x → (∀ a ∈ x, Finite ↥a) → HasChoiceFunc M x
 theorem satisfiesACFin_def (M) : SatisfiesACFin M =
     (∀ x ∈ M, (∅ : ZFSet.{u}) ∉ x → (∀ a ∈ x, Finite ↥a) → HasChoiceFunc M x) := by rfl
-@[simp, grind =] theorem satisfiesACFin_iff : SatisfiesACFin M ↔
+@[grind =] theorem satisfiesACFin_iff : SatisfiesACFin M ↔
     ∀ x ∈ M, (∅ : ZFSet.{u}) ∉ x → (∀ a ∈ x, Finite ↥a) → HasChoiceFunc M x := by rfl
 
 /-- $\mathsf{AC}_{\mathrm{fin}}^\omega$ in `M`: countable families of nonempty finite sets. -/
@@ -1242,7 +1242,7 @@ def SatisfiesCountableACFin (M : ZFClass.{u}) : Prop :=
 theorem satisfiesCountableACFin_def (M) : SatisfiesCountableACFin M =
     (∀ x ∈ M, Equipotent M ZFSet.omega x → (∅ : ZFSet.{u}) ∉ x →
       (∀ a ∈ x, Finite ↥a) → HasChoiceFunc M x) := by rfl
-@[simp, grind =] theorem satisfiesCountableACFin_iff : SatisfiesCountableACFin M ↔
+@[grind =] theorem satisfiesCountableACFin_iff : SatisfiesCountableACFin M ↔
     ∀ x ∈ M, Equipotent M ZFSet.omega x → (∅ : ZFSet.{u}) ∉ x →
       (∀ a ∈ x, Finite ↥a) → HasChoiceFunc M x := by rfl
 
@@ -1253,7 +1253,7 @@ def SatisfiesPartialCountableACFin (M : ZFClass.{u}) : Prop :=
 theorem satisfiesPartialCountableACFin_def (M) : SatisfiesPartialCountableACFin M =
     (∀ x ∈ M, Equipotent M ZFSet.omega x → (∅ : ZFSet.{u}) ∉ x →
       (∀ a ∈ x, Finite ↥a) → HasPartialChoiceFunc M x) := by rfl
-@[simp, grind =] theorem satisfiesPartialCountableACFin_iff :
+@[grind =] theorem satisfiesPartialCountableACFin_iff :
     SatisfiesPartialCountableACFin M ↔ ∀ x ∈ M, Equipotent M ZFSet.omega x →
       (∅ : ZFSet.{u}) ∉ x → (∀ a ∈ x, Finite ↥a) → HasPartialChoiceFunc M x := by rfl
 
@@ -1264,7 +1264,7 @@ def SatisfiesCountableACKMulFin (M : ZFClass.{u}) (k : ℕ) : Prop :=
 theorem satisfiesCountableACKMulFin_def (M) (k) : SatisfiesCountableACKMulFin M k =
     (∀ x ∈ M, Equipotent M ZFSet.omega x → (∅ : ZFSet.{u}) ∉ x →
       (∀ a ∈ x, Finite ↥a ∧ k ∣ Nat.card ↥a) → HasChoiceFunc M x) := by rfl
-@[simp, grind =] theorem satisfiesCountableACKMulFin_iff :
+@[grind =] theorem satisfiesCountableACKMulFin_iff :
     SatisfiesCountableACKMulFin M k ↔ ∀ x ∈ M, Equipotent M ZFSet.omega x →
       (∅ : ZFSet.{u}) ∉ x → (∀ a ∈ x, Finite ↥a ∧ k ∣ Nat.card ↥a) → HasChoiceFunc M x := by rfl
 
@@ -1275,7 +1275,7 @@ def SatisfiesPartialCountableACKMulFin (M : ZFClass.{u}) (k : ℕ) : Prop :=
 theorem satisfiesPartialCountableACKMulFin_def (M) (k) : SatisfiesPartialCountableACKMulFin M k =
     (∀ x ∈ M, Equipotent M ZFSet.omega x → (∅ : ZFSet.{u}) ∉ x →
       (∀ a ∈ x, Finite ↥a ∧ k ∣ Nat.card ↥a) → HasPartialChoiceFunc M x) := by rfl
-@[simp, grind =] theorem satisfiesPartialCountableACKMulFin_iff :
+@[grind =] theorem satisfiesPartialCountableACKMulFin_iff :
     SatisfiesPartialCountableACKMulFin M k ↔ ∀ x ∈ M, Equipotent M ZFSet.omega x →
       (∅ : ZFSet.{u}) ∉ x → (∀ a ∈ x, Finite ↥a ∧ k ∣ Nat.card ↥a) →
       HasPartialChoiceFunc M x := by rfl
@@ -1304,5 +1304,33 @@ theorem realize_graph_formula_iff_of_iso {V₁ V₂ : Type*} {G₁ : SimpleGraph
         (j ∘ a) := by
   let _ := G₁.structure; let _ := G₂.structure
   exact (FirstOrder.Language.StrongHomClass.realize_formula (graphIsoToLanguageEquiv j) φ).symm
+
+attribute [nolint defsWithUnderscore]
+  IsMinimalDominatingSet IsEdgeCover HasNoIsolatedVertices HasIsolatedEdge
+  CardLE Equipotent CardLT leastEquipotentRank scottCard IsZFCardinal CardinalLE
+  IsZFGraph zfSimpleGraph toVertexSubset toEdgeSym2Set zfEdgeEquiv
+  IsZFLocallyFinite zfDegree zfMinDegree IsZFConnected
+  IsZFInfinite IsZFComplete IsZFBipartite
+  IsZFDominatingSet IsZFMinimalDominatingSet HasMinimalDominatingSet
+  IsZFIndepSet IsZFDependentSet IsZFMaximalIndepSet
+  IsZFVertexCover IsZFMinimalVertexCover HasMinimalVertexCover
+  IsZFMatching IsZFMaximalMatching HasMaximalMatching
+  IsZFEdgeCover IsZFMinimalEdgeCover HasMinimalEdgeCover
+  zfFuncToMap mapToZFFunc
+  IsZFProperVertexColoring IsZFProperVertexColorable IsCardProperVertexColorable
+  IsChromaticNumber HasChromaticNumber
+  IsZFProperEdgeColoring IsZFProperEdgeColorable IsCardProperEdgeColorable
+  IsChromaticIndex HasChromaticIndex
+  IsZFIrreducibleColoring HasIrreducibleProperColoring
+  IsZFAutomorphism zfAutOrbit
+  IsZFDistinguishingVertexColoring IsZFDistinguishingVertexColorable
+  IsCardDistinguishingVertexColorable IsDistinguishingNumber HasDistinguishingNumber
+  IsZFDistinguishingEdgeColoring IsZFDistinguishingEdgeColorable
+  IsCardDistinguishingEdgeColorable IsDistinguishingIndex HasDistinguishingIndex
+  HasZFRay IsZFRayless SatisfiesKonigRayChoice
+  IsZFWellOrderable IsZFDedekindFinite HasChoiceFunc HasPartialChoiceFunc
+  SatisfiesAC2 SatisfiesACFin SatisfiesCountableACFin SatisfiesPartialCountableACFin
+  SatisfiesCountableACKMulFin SatisfiesPartialCountableACKMulFin
+  graphIsoToLanguageEquiv
 
 end Papers.arxiv_2309_06116

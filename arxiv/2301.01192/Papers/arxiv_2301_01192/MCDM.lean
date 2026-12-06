@@ -27,7 +27,7 @@ based on the picture fuzzy interactional normalized weighted Bonferroni mean (`p
 closed-form parametric Hamacher PFINWBM formula, and the complete illustrative ERP system
 selection example with rigorous rational verification of the aggregated degrees, scores, strict
 Wu ranking $A_3 \succ_{\mathrm{W}} A_2 \succ_{\mathrm{W}} A_1 \succ_{\mathrm{W}} A_5
-\succ_{\mathrm{W}} A_4$, and Table 2 neutral-degree erratum for $r_2$. All results are proved
+\succ_{\mathrm{W}} A_4$, and Table 2 neutral-degree discrepancy for $r_2$. All results are proved
 under standard Lean axioms.
 
 ## Main declarations
@@ -48,27 +48,26 @@ under standard Lean axioms.
 
 From `TFS-2022-0362R1.tex` (`arXiv:2301.01192v1`):
 
-- Section 6 (`\label{Sec-6}`, L1509–1584):
+- Section 6 (L1509–1584):
   - Step 1–2 (decision matrix and normalization, L1528–1567): `CriterionKind`, `normalizePFN`,
     `normalizeDecisionMatrix`, `normalizeDecisionMatrix_benefit`.
   - Step 3 (PFINWBM aggregation, L1569–1579): `mcdmAggregate`, `mcdmAggregate_idempotent`,
     `mcdmAggregate_bounded`, `mcdmAggregate_mono`.
   - Step 4 (Wu ranking and optimal selection, L1581–1583): `mcdmPrefers`, `mcdmPrefers_total`,
     `mcdmBestAlternative_exists`.
-- Section 7 (`\label{Sec-7}`, L1586–1717):
-  - Table 1 (`\label{tab1}`, L1596–1616): `erpWeights`, `erpMatrix`.
+- Section 7 (L1586–1717):
+  - Table 1 (L1596–1616): `erpWeights`, `erpMatrix`.
   - Step 1 Hamacher PFINWBM formula (L1622–1661): `pfinwbm_hamacherParam_formula`,
     `erpAggregate`, `erpAggregate_formula`.
-  - Table 2 (`\label{tab2}`, L1664–1684): `erpTable2_intervals`,
-    `erpTable2_r2_eta_refutes_printed`.
-  - Step 2 & Table 3 (`\label{tab3}`, L1687–1705): `erpTable3_scores`.
+  - Table 2 (L1664–1684): `erpTable2_intervals`, `erpTable2_r2_eta_refutes_printed`.
+  - Step 2 & Table 3 (L1687–1705): `erpTable3_scores`.
   - Step 3 ranking (L1707–1716): `erpRanking_exact`, `erpBestAlternative`.
 
 ## Formalization Notes
 
 - Section 6 Steps 1–3 leave $n \ge 2$ (along with $p, q > 0$, $\omega_j > 0$, and
   $\sum_j \omega_j = 1$) implicit.
-- Section 7 Table 2 (`\label{tab2}`, L1677) prints $0.4039$ for the neutral membership degree of
+- Section 7 Table 2 (L1677) prints $0.4039$ for the neutral membership degree of
   $r_2$; exact evaluation under Table 1 and $\omega = (0.2, 0.1, 0.3, 0.4)^{\mathrm{T}}$ yields
   $\eta_{r_2} \in (0.4092, 0.4094)$ ($\approx 0.4093$), proved by
   `erpTable2_r2_eta_refutes_printed`. The positive degree, negative degree, Table 3 score, and

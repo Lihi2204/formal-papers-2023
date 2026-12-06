@@ -10,26 +10,25 @@ Lean 4 formalization of Ryo Okano and Masaaki Imaizumi, *"Distribution-on-Distri
 - **Source**: https://arxiv.org/abs/2307.06137 (`arXiv:2307.06137v1`); arXiv stat.ME (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Coverage**: Formalizes all mathematical definitions, models, algorithms, propositions, theorems, remarks, and proofs in `arXiv:2307.06137v1` (Sections 2–5, Appendices A–C), together with formal counterexamples and repaired theorems for seven mathematical issues identified in the source preprint (documented in [Formalization Notes](#formalization-notes)). Empirical simulation plots (Section 6 of the paper text) and real-data weather tables/plots (Section 7 of the paper text) are experimental illustrations rather than mathematical theorems.
+- **Coverage**: Formalizes all mathematical definitions, models, algorithms, propositions, theorems, remarks, and proofs in `arXiv:2307.06137v1` (Sections 2–5, 6.2, Appendices A–C), together with formal counterexamples and repaired theorems for seven mathematical issues identified in the source preprint (documented in [Formalization Notes](#formalization-notes)). Empirical simulation plots (Section 6.1–6.3 of the paper text, aside from the boundary projection in Section 6.2) and real-data weather tables/plots (Section 7 of the paper text) are experimental illustrations rather than mathematical theorems.
 
 ## Module Map
 
 | Module | Source Coverage | Key Formalized Declarations |
 |---|---|---|
-| [`Papers/arxiv-2307.06137.lean`](Papers/arxiv_2307_06137/) | Root export umbrella | Re-exports all ten submodules below. |
-| [`Defs.lean`](Papers/arxiv_2307_06137/Defs.lean) | Sections 1.2, 2.3, 3, 4, 5, Appendices B–C | `XiSpace`, `xiInner`, `xiNorm`, `gaussianTransportMat`, `gaussianLogMap`, `gaussianExpMap`, `IsInGaussianLogRange`, `IsDiagInBasis`, `wassersteinDistGaussian`, `Tensor4`, `outerProd4`, `cpTensor4`, `IsBasicTensor`, `blockTensor4`, `IsLowRankTensor`, `gammaLin`, `gammaGaussian`, `frechetRiskEmpirical`, `lsqObjective`, `blockObjective`, `sampleMean`, `sampleCov`, `boundaryProjFactor`, `boundaryProjXi`, `inSampleWassersteinRisk`, `IsIdentBasicTensor`, `IsScaledFactorMatrices`, `IsOrderedFactorMatrices`, `IsIdentLowRankTensor`, `freeAugIdx`, `vechStar`, `vecStar`, `mCriterion`. |
-| [`Geometry.lean`](Papers/arxiv_2307_06137/Geometry.lean) | Sections 3.1, 3.2, 3.4, Remark 1, Appendix A.1 | `xiInner_eq_integral_multivariateGaussian`, `gaussianExpMap_gaussianLogMap`, `gaussianLogMap_gaussianExpMap`, `prop_isomet_ref`, `prop_isomet_diag_class`, `wassersteinDistGaussian_le_xiNorm_sub`, `gammaGaussian_frechetMean`, `scalarRegressionPred`, `wassersteinEDist_toReal_eq_sqrt_gaussianWassersteinSq_of_isEllipticalWith`, `wassersteinEDist_toReal_eq_sqrt_gaussianWassersteinSq_of_elliptical_posDef`. |
+| [`Defs.lean`](Papers/arxiv_2307_06137/Defs.lean) | Sections 1.2, 2.3, 3, 4, 5, 6.2, Appendices B–C | `XiSpace`, `xiInner`, `xiNorm`, `gaussianTransportMat`, `gaussianLogMap`, `gaussianExpMap`, `IsInGaussianLogRange`, `IsDiagInBasis`, `wassersteinDistGaussian`, `Tensor4`, `outerProd4`, `cpTensor4`, `IsBasicTensor`, `blockTensor4`, `IsLowRankTensor`, `gammaLin`, `gammaGaussian`, `frechetRiskEmpirical`, `lsqObjective`, `blockObjective`, `sampleMean`, `sampleCov`, `boundaryProjFactor`, `boundaryProjXi`, `inSampleWassersteinRisk`, `IsIdentBasicTensor`, `IsScaledFactorMatrices`, `IsOrderedFactorMatrices`, `IsIdentLowRankTensor`, `freeAugIdx`, `vechStar`, `vecStar`, `mCriterion`. |
+| [`Geometry.lean`](Papers/arxiv_2307_06137/Geometry.lean) | Sections 3.1, 3.2, 3.4, Remark 1, Appendix A | `xiInner_eq_integral_multivariateGaussian`, `gaussianExpMap_gaussianLogMap`, `gaussianLogMap_gaussianExpMap`, `prop_isomet_ref`, `prop_isomet_diag_class`, `wassersteinDistGaussian_le_xiNorm_sub`, `gammaGaussian_frechetMean`, `scalarRegressionPred`, `wassersteinEDist_toReal_eq_sqrt_gaussianWassersteinSq_of_isEllipticalWith`, `wassersteinEDist_toReal_eq_sqrt_gaussianWassersteinSq_of_elliptical_posDef`. |
 | [`Estimation.lean`](Papers/arxiv_2307_06137/Estimation.lean) | Sections 4.1, 4.2, 6.2, Algorithm 1 | `frechetRiskEmpirical_nonneg`, `lsqObjective_nonneg`, `blockObjective_nonneg`, `IsBlockRelaxationStep`, `IsBlockRelaxationTrajectory`, `blockObjective_antitone_of_step`, `tendsto_blockObjective_of_trajectory`, `sampleCov_isSymm`, `sampleCov_posSemidef`, `boundaryProjFactor_mem_Icc`, `isInGaussianLogRange_boundaryProjXi`, `boundaryProjXi_eq_self_of_mem`. |
 | [`Vectorization.lean`](Papers/arxiv_2307_06137/Vectorization.lean) | Appendix C vectorization & gradient | `card_freeAugIdx`, `card_freeAugIdx_prod`, `xiSpaceEquivFreeAugIdx`, `identBasicTensorEquiv`, `vechStar_gammaAugMat_vecStarInv_vechStarInv`, `refInnerMatrix`, `refInnerMatrix_posDef`, `mCriterion_eq_dotProduct_mulVec`, `mCriterionGrad`, `hasFDerivAt_mCriterion`, plus Appendix C dimension/index counterexamples. |
 | [`PolynomialCovering.lean`](Papers/arxiv_2307_06137/PolynomialCovering.lean) | Quantitative covering infrastructure for Theorem 2 | `log_finset_card_le_of_isSeparated_polyImage`, `packingNumber_polyImage_ne_top`, `coveringNumber_subset_polyImage_ne_top`, `log_coveringNumber_subset_polyImage_le`, `dudleyEntropyIntegral_polyImage_quartic_le`, `polyImage_quartic_separation_and_dudley_witness`. |
-| [`HilbertRate.lean`](Papers/arxiv_2307_06137/HilbertRate.lean) | Appendix A.2 Hilbert LS prediction rate (Theorem 3) | `hilbertEmpNorm`, `hilbertLsqRisk`, `hilbertEmpBall`, `pred_error_hilbert_subspace_isBigOInProbability`, `pred_error_hilbert_submodule_isBigOInProbability`, `pred_error_hilbert_chaining_tail_le`, `pred_error_hilbert_chaining_isBigOInProbability`, plus two counterexamples to the uncentered / non-star-shaped statement. |
-| [`PredictionErrorBasic.lean`](Papers/arxiv_2307_06137/PredictionErrorBasic.lean) | Section 5 & Appendix A.2 Theorem 1, `‖·‖'''` erratum | `xiEmbed`, `inner_xiEmbed_eq_xiInner`, `inSampleWassersteinRisk_le_hilbertEmpNorm`, `thm_conv_rate_basic_moment_le`, `thm_conv_rate_basic_tail_le`, `thm_conv_rate_basic_uniform`, `thm_conv_rate_basic`, `normTriplePrime`, `errata_thm2_quartic_norm_counterexample`. |
-| [`PredictionError.lean`](Papers/arxiv_2307_06137/PredictionError.lean) | Section 5 & Appendix A.2 Theorem 2 & non-vacuity | `thm_conv_rate_low_tail_le`, `thm_conv_rate_low_uniform`, `thm_conv_rate_low`, `exists_thm1_thm2_nonvacuity_witness`. |
-| [`Identification.lean`](Papers/arxiv_2307_06137/Identification.lean) | Appendix B parameter identification | `basic_model_identifiable`, `basic_model_gammaLin_identifiable`, `twoKFactorB1`–`twoKFactorB4`, `blockTensor4_eq_cpTensor4_twoK`, `symSliceFactor`, `low_rank_model_identifiable_of_kRank`, `errata_low_rank_twoK_kRank_le`, `exists_low_rank_identifiable_nonvacuity_witness`, plus counterexamples to Appendix B.1 (`eq:ident_cond_basic`) and Appendix B.2 (`rank_cond`). |
+| [`HilbertRate.lean`](Papers/arxiv_2307_06137/HilbertRate.lean) | Appendix A Hilbert LS prediction rate (Theorem 3) | `hilbertEmpNorm`, `hilbertLsqRisk`, `hilbertEmpBall`, `pred_error_hilbert_subspace_isBigOInProbability`, `pred_error_hilbert_submodule_isBigOInProbability`, `pred_error_hilbert_chaining_tail_le`, `pred_error_hilbert_chaining_isBigOInProbability`, plus two counterexamples to the uncentered / non-star-shaped statement. |
+| [`PredictionErrorBasic.lean`](Papers/arxiv_2307_06137/PredictionErrorBasic.lean) | Section 5 & Appendix A Theorem 1, `‖·‖'''` discrepancy | `xiEmbed`, `inner_xiEmbed_eq_xiInner`, `inSampleWassersteinRisk_le_hilbertEmpNorm`, `thm_conv_rate_basic_moment_le`, `thm_conv_rate_basic_tail_le`, `thm_conv_rate_basic_uniform`, `thm_conv_rate_basic`, `normTriplePrime`, `errata_thm2_quartic_norm_counterexample`. |
+| [`PredictionError.lean`](Papers/arxiv_2307_06137/PredictionError.lean) | Section 5 & Appendix A Theorem 2 & non-vacuity | `thm_conv_rate_low_tail_le`, `thm_conv_rate_low_uniform`, `thm_conv_rate_low`, `exists_thm1_thm2_nonvacuity_witness`. |
+| [`Identification.lean`](Papers/arxiv_2307_06137/Identification.lean) | Appendix B parameter identification | `basic_model_identifiable`, `basic_model_gammaLin_identifiable`, `twoKFactorB1`–`twoKFactorB4`, `blockTensor4_eq_cpTensor4_twoK`, `symSliceFactor`, `low_rank_model_identifiable_of_kRank`, `errata_low_rank_twoK_kRank_le`, `exists_low_rank_identifiable_nonvacuity_witness`, plus counterexamples to Appendix B.1 (`draft_arXiv.tex:1319`) and Appendix B.2 (`draft_arXiv.tex:1423-1430`). |
 | [`Asymptotics.lean`](Papers/arxiv_2307_06137/Asymptotics.lean) | Appendix C consistency (Theorem 4), asymptotic normality (Theorem 5), Remark 2 | `popDesignGram`, `popHessian`, `popHessian_posDef`, `popHessian_zero_one_eq_blockDiagonal`, `thm_consist_ae`, `thm_consist_inProb`, `covMatrix_mCriterionGrad_eq`, `thm_asymnorm`, `thm_asymnorm_secondMoment`, `exists_joint_consist_and_asymnorm_witness`, plus counterexamples to Theorem 4 and Remark 2. |
 
 ## Verification
@@ -38,7 +37,7 @@ Verified on the frozen `HEAD` commit with:
 
 - `lake build`
 - `lake exe runLinter --no-build`
-- `lake exe axioms --module 'Papers.arxiv_2307_06137'` (standard Lean axioms only: `propext`, `Classical.choice`, `Quot.sound`)
+- `lake exe axioms` across all `Papers.arxiv_2307_06137.*` modules (standard Lean axioms only: `propext`, `Classical.choice`, `Quot.sound`)
 
 ## Formalization Notes
 
@@ -48,7 +47,7 @@ This document records mathematical discrepancies identified in the compiled LaTe
 
 ### 1. Hilbert-Space Least-Squares Prediction Rate (Theorem 3)
 
-- **Compiled source location**: `draft_arXiv.tex`, lines 1211–1222 (Appendix A.2, citing Park et al. 2023, Section 4.1).
+- **Compiled source location**: `draft_arXiv.tex`, lines 1211–1222 (Appendix A, citing Park et al. 2023, Section 4.1).
 - **Literal statement issue**:
   1. The empirical localized ball $\mathcal{B}_n(\delta; \mathcal{G}) = \{g \in \mathcal{G} : \|g\|_n \le \delta\}$ is uncentered around $0$ rather than centered around the true regression function $g_0$.
   2. No star-shapedness (e.g., star-convexity at $g_0$, convexity, or linear subspace structure) is imposed on $\mathcal{G} - g_0$.
@@ -63,7 +62,7 @@ This document records mathematical discrepancies identified in the compiled LaTe
 
 ### 2. Factor-Space Functional `‖·‖'''` in the Proof of Theorem 2
 
-- **Compiled source location**: `draft_arXiv.tex`, lines 1273–1294 (Appendix A.2, proof of Theorem 2).
+- **Compiled source location**: `draft_arXiv.tex`, lines 1273–1294 (Appendix A, proof of Theorem 2).
 - **Literal proof step issue**: The proof defines $\|(\mathrm{vec}(A_1), \mathrm{vec}(A_2), \mathrm{vec}(A_3), \mathrm{vec}(A_4))\|''' := \|(\mathbb{A} + \mathbb{A}^*)/2\|''$ on $\mathbb{R}^{2K(d_1+d_2+1)}$, states that the $\delta$-ball of $\mathscr{F}_{\mathrm{low}}$ is isometric to a $\delta$-ball in $(\mathbb{R}^{2K(d_1+d_2+1)}, \|\cdot\|''')$, and invokes a norm volume-ratio covering bound. Because $(A_1, A_2, A_3, A_4) \mapsto (\mathbb{A} + \mathbb{A}^*)/2$ is $4$-linear rather than $1$-linear, `‖·‖'''` is not a norm or seminorm: it is quartically homogeneous, violates subadditivity, has an unbounded unit ball, and has a non-convex unit ball.
 - **Counterexample (`Papers.arxiv_2307_06137` in [`PredictionErrorBasic.lean`](Papers/arxiv_2307_06137/PredictionErrorBasic.lean))**:
   - `errata_thm2_quartic_norm_counterexample`: exhibits explicit $d_1 = d_2 = K = n = 1$ data and factor matrices $(A_1, A_2, A_3, A_4)$ with `normTriplePrime ... = 1` where doubling all factors yields `16 ≠ 2`, the triangle inequality fails (`1 + 1 < 16`), rescaling `(t • A₁, t⁻¹ • A₂, A₃, A₄)` keeps `normTriplePrime = 1` for all `t > 0` (unbounded unit ball), and averaging `(2 A₁, 2⁻¹ A₂)` with `(2⁻¹ A₁, 2 A₂)` yields `625 / 256 > 1` (non-convex unit ball).
@@ -127,7 +126,7 @@ This document records mathematical discrepancies identified in the compiled LaTe
 
 ---
 
-### 7. Population Hessian Block Weights in Remark 2 (`Remark 2`)
+### 7. Population Hessian Block Weights in Remark 2
 
 - **Compiled source location**: `draft_arXiv.tex`, lines 1530–1543 (Appendix C).
 - **Literal claim**: States that for $m_{2\oplus} = 0$ and $\Sigma_{2\oplus} = I_{d_2}$, the Hessian $V_{\theta_0} = \nabla_\theta^2 \mathbb{E}[m_\theta]$ equals $\mathrm{blockdiag}(\mathbb{E}[\mathrm{vech}^\ast(X_i)\mathrm{vech}^\ast(X_i)^\top], \dots)$ with diagonal blocks $G_X = \mathbb{E}[\mathrm{vech}^\ast(X_i)\mathrm{vech}^\ast(X_i)^\top]$.

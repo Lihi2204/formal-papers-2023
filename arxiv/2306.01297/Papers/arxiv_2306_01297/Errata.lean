@@ -11,7 +11,7 @@ module
    original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2306_01297.EnergyMethod
+import Papers.arxiv_2306_01297.EnergyMethod
 public import Papers.arxiv_2306_01297.IncompressibleFlows
 public import Papers.arxiv_2306_01297.ShallowAndCompressibleFlows
 public import PaperLib.Analysis.NonlinearParabolicRegularity.SmoothDomainCharts
@@ -48,7 +48,7 @@ v1-to-v2 regression checks (already corrected in `arXiv:2306.01297v2`, `BC_CFD_N
   leading minus sign on `-(Tᵀ F̃)ᵀ Λ⁻¹ (Tᵀ F̃)` is required.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

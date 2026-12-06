@@ -58,12 +58,12 @@ axioms.
 * `KdV-KdV-Boundary-time-dep-delay.tex` (`arXiv:2305.15532v1`):
   * Section 4.1(5) (lines 1138--1209): `mu1UpperBound`, `mu2Companion`, `det_psiMatrix_eq`,
     `quadForm2_psiMatrix_mu2Companion_nonpos`, `exists_gap_psiMatrix_mu2Companion`.
-  * Section 3.2 (`\label{eq:muOPT}`, `\label{RR1}`, `\label{RR2}`, `\label{llllll}`, lines
+  * Section 3.2 (Proposition 3.1, Eq. (3.8), Claims 2--3, lines
     1038--1099): `spatialDecayBranch`, `delayDecayBranch`, `combinedDecayRate`,
     `strictMonoOn_spatialDecayBranch`, `strictAntiOn_delayDecayBranch`,
     `existsUnique_eq_decayBranches`, `optimalMu1`, `optimalDecayRate`,
     `isMaxOn_combinedDecayRate_Ico`, `isMaxOn_combinedDecayRate_Icc`.
-  * Benchmark (`\label{fig1}`, line 1101): `five_pos_and_lt_sqrt_three_mul_pi`,
+  * Benchmark (Figure 1, line 1101): `five_pos_and_lt_sqrt_three_mul_pi`,
     `isFeedbackGain_fig1`, `isAdmissibleDelay_fig1`, `mu1UpperBound_fig1`,
     `optimalMu1_fig1_mem_Ioo`, `optimalDecayRate_fig1_pos`.
 -/
@@ -223,11 +223,15 @@ theorem mu2Companion_pos {α β d L μ₁ : ℝ} (hL : 0 < L) (hgain : IsFeedbac
   exact div_pos (by linarith) (mul_pos (abs_pos.mpr hβ) h1d)
 
 /-- Vanishing of `mu2Companion` at the right endpoint `mu1UpperBound`. -/
-theorem mu2Companion_mu1UpperBound {α β d L : ℝ} (hL : 0 < L) (hgain : IsFeedbackGain α β d) :
+theorem mu2Companion_mu1UpperBound {α β d L : ℝ} (hL : 0 < L) (hgain : IsFeedbackGain α β d)
+    (hβ : β ≠ 0) :
     mu2Companion α β d L (mu1UpperBound α β d L) = 0 := by
   have h1d : 0 < 1 - d := sub_pos.mpr hgain.d_lt_one
   have hdenL : L * (1 - d) * (1 + α ^ 2) ≠ 0 := by positivity
-  rw [mu2Companion_def, mu1UpperBound_def, mul_div_cancel₀ _ hdenL, sub_self, zero_div]
+  have hβp : |β| ≠ 0 := abs_ne_zero.mpr hβ
+  rw [mu2Companion_def, mu1UpperBound_def]
+  field_simp [hdenL, hβp, h1d.ne']
+  ring
 
 /-- Exact top-left entry `-|β| / (1 - d)` of `psiMatrix` along `μ₂ = mu2Companion α β d L μ₁`,
 holding without any `|α| < 1` restriction. -/
@@ -365,33 +369,6 @@ theorem combinedDecayRate_def (α β d M L μ₁ : ℝ) :
     combinedDecayRate α β d M L μ₁ =
       min (spatialDecayBranch L μ₁) (delayDecayBranch α β d M L μ₁) := by rfl
 
-/-- Algebraic identity expressing `μ₂ (1 - d) / (M (1 + μ₂))` at `μ₂ = mu2Companion α β d L μ₁` as
-`delayDecayBranch α β d M L μ₁`. -/
-theorem mu2Companion_decay_eq_delayDecayBranch {α β d M L μ₁ : ℝ}
-    (hgain : IsFeedbackGain α β d) (hβ : β ≠ 0) :
-    mu2Companion α β d L μ₁ * (1 - d) / (M * (1 + mu2Companion α β d L μ₁)) =
-      delayDecayBranch α β d M L μ₁ := by
-  have h1d : 1 - d ≠ 0 := (sub_pos.mpr hgain.d_lt_one).ne'
-  have hβp : |β| ≠ 0 := (abs_pos.mpr hβ).ne'
-  rw [delayDecayBranch_def]
-  have h1 : 1 + mu2Companion α β d L μ₁ =
-      (2 * α * (1 - d) - |β| - L * (1 - d) * (1 + α ^ 2) * μ₁) / (|β| * (1 - d)) := by
-    rw [mu2Companion_def]; field_simp [h1d, hβp]; ring
-  rw [h1, mu2Companion_def]
-  set D : ℝ := 2 * α * (1 - d) - |β| - L * (1 - d) * (1 + α ^ 2) * μ₁
-  by_cases hM : M = 0
-  · simp [hM]
-  · by_cases hD : D = 0
-    · simp [hD]
-    · field_simp [h1d, hβp, hM, hD]
-
-/-! ### Section 3: Monotonicity, Unique Equilibrium, and Decay-Rate Optimization -/
-
-private lemma three_mul_pi_sq_sub_sq_pos {L : ℝ} (hL : 0 < L)
-    (hL_ub : L < Real.sqrt 3 * Real.pi) : 0 < 3 * Real.pi ^ 2 - L ^ 2 := by
-  have hsq : L ^ 2 < (Real.sqrt 3 * Real.pi) ^ 2 := pow_lt_pow_left₀ hL_ub hL.le (by decide)
-  rw [mul_pow, Real.sq_sqrt (by norm_num)] at hsq; linarith
-
 private lemma delayDecayDenom_pos {α β d L μ₁ : ℝ} (hL : 0 < L) (hd : d < 1) (hβ : β ≠ 0)
     (hμ₁ : μ₁ ≤ mu1UpperBound α β d L) :
     0 < 2 * α * (1 - d) - |β| - L * (1 - d) * (1 + α ^ 2) * μ₁ := by
@@ -399,6 +376,31 @@ private lemma delayDecayDenom_pos {α β d L μ₁ : ℝ} (hL : 0 < L) (hd : d <
   have hdenL : 0 < L * (1 - d) * (1 + α ^ 2) := by positivity
   rw [mu1UpperBound_def, le_div_iff₀ hdenL] at hμ₁
   nlinarith [mul_pos (abs_pos.mpr hβ) h1d]
+
+/-- Algebraic identity expressing `μ₂ (1 - d) / (M (1 + μ₂))` at `μ₂ = mu2Companion α β d L μ₁` as
+`delayDecayBranch α β d M L μ₁`. -/
+theorem mu2Companion_decay_eq_delayDecayBranch {α β d M L μ₁ : ℝ}
+    (hL : 0 < L) (hM : 0 < M) (hgain : IsFeedbackGain α β d) (hβ : β ≠ 0)
+    (hμ₁ : μ₁ ≤ mu1UpperBound α β d L) :
+    mu2Companion α β d L μ₁ * (1 - d) / (M * (1 + mu2Companion α β d L μ₁)) =
+      delayDecayBranch α β d M L μ₁ := by
+  have h1d : 1 - d ≠ 0 := (sub_pos.mpr hgain.d_lt_one).ne'
+  have hβp : |β| ≠ 0 := (abs_pos.mpr hβ).ne'
+  have hD : 2 * α * (1 - d) - |β| - L * (1 - d) * (1 + α ^ 2) * μ₁ ≠ 0 :=
+    (delayDecayDenom_pos hL hgain.d_lt_one hβ hμ₁).ne'
+  rw [delayDecayBranch_def]
+  have h1 : 1 + mu2Companion α β d L μ₁ =
+      (2 * α * (1 - d) - |β| - L * (1 - d) * (1 + α ^ 2) * μ₁) / (|β| * (1 - d)) := by
+    rw [mu2Companion_def]; field_simp [h1d, hβp]; ring
+  rw [h1, mu2Companion_def]
+  field_simp [h1d, hβp, hM.ne', hD]
+
+/-! ### Section 3: Monotonicity, Unique Equilibrium, and Decay-Rate Optimization -/
+
+private lemma three_mul_pi_sq_sub_sq_pos {L : ℝ} (hL : 0 < L)
+    (hL_ub : L < Real.sqrt 3 * Real.pi) : 0 < 3 * Real.pi ^ 2 - L ^ 2 := by
+  have hsq : L ^ 2 < (Real.sqrt 3 * Real.pi) ^ 2 := pow_lt_pow_left₀ hL_ub hL.le (by decide)
+  rw [mul_pow, Real.sq_sqrt (by norm_num)] at hsq; linarith
 
 /-- Exact derivative `f'(μ₁) = (3 π² - L²) / (L² (1 + μ₁ L)²)` of `spatialDecayBranch L` wherever
 `0 < L` and `0 < 1 + μ₁ * L`. -/
@@ -519,13 +521,17 @@ theorem delayDecayBranch_zero_pos {α β d M : ℝ} (hM : 0 < M) (hgain : IsFeed
   exact mul_pos (div_pos hnum (mul_pos hM hden0)) h1d
 
 /-- Vanishing of `delayDecayBranch α β d M L` at the right endpoint `mu1UpperBound α β d L`. -/
-theorem delayDecayBranch_mu1UpperBound {α β d M L : ℝ} (hL : 0 < L)
-    (hgain : IsFeedbackGain α β d) :
+theorem delayDecayBranch_mu1UpperBound {α β d M L : ℝ} (hL : 0 < L) (hM : 0 < M)
+    (hgain : IsFeedbackGain α β d) (hβ : β ≠ 0) :
     delayDecayBranch α β d M L (mu1UpperBound α β d L) = 0 := by
   have h1d : 0 < 1 - d := sub_pos.mpr hgain.d_lt_one
   have hdenL : L * (1 - d) * (1 + α ^ 2) ≠ 0 := by positivity
-  rw [delayDecayBranch_def, mu1UpperBound_def, mul_div_cancel₀ _ hdenL, sub_self, zero_div,
-    zero_mul]
+  have hden : M * (2 * α * (1 - d) - |β| - ((2 * α - |β|) * (1 - d) - |β|)) ≠ 0 := by
+    rw [show 2 * α * (1 - d) - |β| - ((2 * α - |β|) * (1 - d) - |β|) = |β| * (1 - d) by ring]
+    exact mul_ne_zero hM.ne' (mul_ne_zero (abs_ne_zero.mpr hβ) h1d.ne')
+  rw [delayDecayBranch_def, mu1UpperBound_def, mul_div_cancel₀ _ hdenL]
+  field_simp [hden]
+  ring
 
 /-- Existence and uniqueness of `μ₁ ∈ [0, mu1UpperBound α β d L)` solving
 `spatialDecayBranch L μ₁ = delayDecayBranch α β d M L μ₁`. -/
@@ -543,7 +549,7 @@ theorem existsUnique_eq_decayBranches {α β d M L : ℝ} (hL : 0 < L)
     dsimp [diff]; rw [spatialDecayBranch_zero, zero_sub, neg_lt_zero]
     exact delayDecayBranch_zero_pos hM hgain L
   have hb : 0 < diff b := by
-    dsimp [diff, b]; rw [delayDecayBranch_mu1UpperBound hL hgain, sub_zero]
+    dsimp [diff, b]; rw [delayDecayBranch_mu1UpperBound hL hM hgain hβ, sub_zero]
     exact spatialDecayBranch_mu1UpperBound_pos hL hL_ub hgain
   rcases intermediate_value_Icc hb_pos.le hcont ⟨h0.le, hb.le⟩ with ⟨r, hr_mem, hr_eq⟩
   have hr_ico : r ∈ Ico 0 b := ⟨hr_mem.1, lt_of_le_of_ne hr_mem.2 fun hrb ↦ hb.ne' (hrb ▸ hr_eq)⟩

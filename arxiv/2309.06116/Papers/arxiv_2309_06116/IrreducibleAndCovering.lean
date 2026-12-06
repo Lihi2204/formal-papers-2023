@@ -45,7 +45,7 @@ theorem satisfiesILFCIrreducibleProperColoring_def (M) :
       (∀ V ∈ M, ∀ E ∈ M, IsZFGraph V E → IsZFInfinite V → IsZFLocallyFinite V E →
         IsZFConnected V E → HasIrreducibleProperColoring M V E) := by rfl
 
-@[simp, grind =] theorem satisfiesILFCIrreducibleProperColoring_iff :
+@[grind =] theorem satisfiesILFCIrreducibleProperColoring_iff :
     SatisfiesILFCIrreducibleProperColoring M ↔
       ∀ V ∈ M, ∀ E ∈ M, IsZFGraph V E → IsZFInfinite V → IsZFLocallyFinite V E →
         IsZFConnected V E → HasIrreducibleProperColoring M V E := by rfl
@@ -60,7 +60,7 @@ theorem satisfiesILFCMinimalDominatingSet_def (M) :
       (∀ V ∈ M, ∀ E ∈ M, IsZFGraph V E → IsZFInfinite V → IsZFLocallyFinite V E →
         IsZFConnected V E → HasMinimalDominatingSet M V E) := by rfl
 
-@[simp, grind =] theorem satisfiesILFCMinimalDominatingSet_iff :
+@[grind =] theorem satisfiesILFCMinimalDominatingSet_iff :
     SatisfiesILFCMinimalDominatingSet M ↔
       ∀ V ∈ M, ∀ E ∈ M, IsZFGraph V E → IsZFInfinite V → IsZFLocallyFinite V E →
         IsZFConnected V E → HasMinimalDominatingSet M V E := by rfl
@@ -75,7 +75,7 @@ theorem satisfiesILFCMinimalEdgeCover_def (M) :
       (∀ V ∈ M, ∀ E ∈ M, IsZFGraph V E → IsZFInfinite V → IsZFLocallyFinite V E →
         IsZFConnected V E → HasMinimalEdgeCover M V E) := by rfl
 
-@[simp, grind =] theorem satisfiesILFCMinimalEdgeCover_iff :
+@[grind =] theorem satisfiesILFCMinimalEdgeCover_iff :
     SatisfiesILFCMinimalEdgeCover M ↔
       ∀ V ∈ M, ∀ E ∈ M, IsZFGraph V E → IsZFInfinite V → IsZFLocallyFinite V E →
         IsZFConnected V E → HasMinimalEdgeCover M V E := by rfl
@@ -90,7 +90,7 @@ theorem satisfiesILFCMaximalMatching_def (M) :
       (∀ V ∈ M, ∀ E ∈ M, IsZFGraph V E → IsZFInfinite V → IsZFLocallyFinite V E →
         IsZFConnected V E → HasMaximalMatching M V E) := by rfl
 
-@[simp, grind =] theorem satisfiesILFCMaximalMatching_iff :
+@[grind =] theorem satisfiesILFCMaximalMatching_iff :
     SatisfiesILFCMaximalMatching M ↔
       ∀ V ∈ M, ∀ E ∈ M, IsZFGraph V E → IsZFInfinite V → IsZFLocallyFinite V E →
         IsZFConnected V E → HasMaximalMatching M V E := by rfl
@@ -125,7 +125,7 @@ theorem satisfiesILFCMinimalEdgeCover_of_konig (hM : M.IsZFModel)
   exact wellOrderable_hasMinimalEdgeCover hM hVM hEM hG
     (infinite_locallyFinite_connected_equipotent_omega_and_wellOrderable
       hM hac hVM hEM hG hinf hlf hconn).2
-    (SimpleGraph.hasNoIsolatedVertices_of_connected_nontrivial (isZFConnected_iff.mp hconn))
+    (hasNoIsolatedVertices_of_connected_nontrivial (isZFConnected_iff.mp hconn))
 
 /-- **Theorem 5.1, `(1) ⇒ (5)`**: König's lemma in `M` implies every infinite locally finite
 connected graph in `M` has a maximal matching in `M`. -/
@@ -656,11 +656,11 @@ private lemma not_both_other_incident_of_mem_minimalEdgeCover_ic (hM : M.IsZFMod
       Sym2.mem_iff.mpr ?_⟩
     exact (ZFSet.mem_insert_iff.mp hwe).elim (fun h ↦ .inl (Subtype.ext h))
       (fun h ↦ .inr (Subtype.ext (ZFSet.mem_singleton.mp h)))
-  have hec' : (zfSimpleGraph V E).IsEdgeCover (toEdgeSym2Set V C') := by
-    rw [SimpleGraph.isEdgeCover_iff]; refine ⟨fun s hs ↦ ?_, fun w ↦ ?_⟩
+  have hec' : IsEdgeCover (zfSimpleGraph V E) (toEdgeSym2Set V C') := by
+    rw [isEdgeCover_iff]; refine ⟨fun s hs ↦ ?_, fun w ↦ ?_⟩
     · obtain ⟨x, y, hne, rfl, hxy⟩ := mem_toEdgeSym2Set.mp hs
       exact zfSimpleGraph_adj.mpr ⟨hne, hC'E hxy⟩
-    · obtain ⟨s, hsC, hws⟩ := ((SimpleGraph.isEdgeCover_iff _ _).mp hec).2 w
+    · obtain ⟨s, hsC, hws⟩ := ((isEdgeCover_iff _ _).mp hec).2 w
       obtain ⟨a, b, hab, rfl, habC⟩ := mem_toEdgeSym2Set.mp hsC
       by_cases heq : ({a.1, b.1} : ZFSet.{u}) = e₁
       · have hw1 : w.1 ∈ ({u, v} : ZFSet.{u}) := huv ▸ heq ▸ mem_sym2_val_ic hws
@@ -788,7 +788,7 @@ theorem konig_of_satisfiesILFCMinimalEdgeCover (hM : M.IsZFModel)
     refine ⟨hSA, ?_⟩
     have hεV : ε ∈ g3Verts fam famB :=
       mem_g3Verts.mpr (.inr (.inl (ZFSet.mem_sUnion.mpr ⟨B, mem_zfRange.mpr ⟨i, hiB⟩, hε⟩)))
-    obtain ⟨s, hsC, hεs⟩ := ((SimpleGraph.isEdgeCover_iff _ _).mp hec).2 ⟨ε, hεV⟩
+    obtain ⟨s, hsC, hεs⟩ := ((isEdgeCover_iff _ _).mp hec).2 ⟨ε, hεV⟩
     obtain ⟨u, v, _, rfl, huvC⟩ := mem_toEdgeSym2Set.mp hsC
     obtain ⟨a, haA, hp⟩ := g3_B_nbr_mem_A hfam hdisjB hpdisjB hi hiA hiB hε
       (hCE huvC) (mem_sym2_val_ic hεs)
@@ -1424,6 +1424,10 @@ theorem not_satisfiesKonigRayChoice_vonNeumann_omega_succ_five :
       {ZFSet.pair (n : Ordinal.{u}).toZFSet (r n).1}).rank :=
     Order.succ_le_of_lt (hr4.trans_lt (ZFSet.rank_lt_of_mem h0y))
   exact hr5.not_gt (ZFSet.mem_vonNeumann.mp hfM)
+
+attribute [nolint defsWithUnderscore]
+  SatisfiesILFCIrreducibleProperColoring SatisfiesILFCMinimalDominatingSet
+  SatisfiesILFCMinimalEdgeCover SatisfiesILFCMaximalMatching
 
 end Papers.arxiv_2309_06116
 

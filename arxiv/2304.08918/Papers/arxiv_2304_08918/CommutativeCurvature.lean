@@ -276,6 +276,49 @@ theorem divTangentLeftSigmaModule_tauHat_eq_id (hτ : τ = AlgHom.id K A) (a : A
 
 end DivTangentSigmaModule
 
+section DivTangentSigmaModuleCounterexample
+
+private def prodDiagSigma : (ℚ × ℚ) →ₐ[ℚ] (ℚ × ℚ) where
+  toFun x := (x.1, x.1)
+  map_one' := rfl
+  map_mul' _ _ := rfl
+  map_zero' := rfl
+  map_add' _ _ := rfl
+  commutes' _ := rfl
+
+private theorem prodDiagSigma_apply (x : ℚ × ℚ) : prodDiagSigma x = (x.1, x.1) := rfl
+
+/-- Counterexample showing `IsRegularPair σ τ` is necessary for the `Σ_{\hat{g}}`-module
+structure `σ̂(X_f) = X_{σ(f)}` on `TΣ_{\hat{g}}` (`symmetricsigmatau.tex`, L1855–1868):
+on `ℚ × ℚ` with `σ(u, v) = (u, u)`, `τ = id`, and `gHat = 1`, we have `X_{(1, 0)} = 0` as a
+$(\sigma,\tau)$-derivation, yet `X_{σ(1, 0)} = X_{(1, 1)} ≠ 0`. -/
+theorem divTangentLeftSigmaModule_counterexample :
+    ∃ (σ τ : (ℚ × ℚ) →ₐ[ℚ] (ℚ × ℚ)) (hgHat : IsRegular (1 : ℚ × ℚ))
+      (hdvd : ∀ a : ℚ × ℚ, (1 : ℚ × ℚ) ∣ τ a - σ a) (f : ℚ × ℚ),
+      scaledDeltaQuot hgHat hdvd f = 0 ∧ scaledDeltaQuot hgHat hdvd (σ f) ≠ 0 := by
+  let τ : (ℚ × ℚ) →ₐ[ℚ] (ℚ × ℚ) := AlgHom.id ℚ (ℚ × ℚ)
+  have hdvd : ∀ a : ℚ × ℚ, (1 : ℚ × ℚ) ∣ τ a - prodDiagSigma a := fun _ ↦ one_dvd _
+  refine ⟨prodDiagSigma, τ, isRegular_one, hdvd, (1, 0), ?_, ?_⟩
+  · apply SigmaTauDerivation.ext
+    intro a
+    rw [scaledDeltaQuot_apply]
+    have h1 := gHat_mul_deltaQuotDerivation isRegular_one hdvd a
+    rw [one_mul] at h1
+    rw [h1]
+    change (1, 0) * (τ a - prodDiagSigma a) = (0 : ℚ × ℚ)
+    ext <;> simp [τ, prodDiagSigma_apply]
+  · intro h0
+    have hval := congrArg (fun X : SigmaTauDerivation ℚ (ℚ × ℚ) (ℚ × ℚ) prodDiagSigma τ ↦
+      (X (0, 1)).2) h0
+    rw [scaledDeltaQuot_apply] at hval
+    have h1 := gHat_mul_deltaQuotDerivation isRegular_one hdvd (0, 1)
+    rw [one_mul] at h1
+    rw [h1] at hval
+    change (prodDiagSigma (1, 0) * (τ (0, 1) - prodDiagSigma (0, 1))).2 = (0 : ℚ) at hval
+    simp [prodDiagSigma_apply, τ] at hval
+
+end DivTangentSigmaModuleCounterexample
+
 /-! ### Eq. (6.5): repaired symmetric connection and counterexample -/
 
 section Eq65Repaired

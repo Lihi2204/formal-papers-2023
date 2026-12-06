@@ -27,7 +27,7 @@ Attainment of an extended measurable dual optimizer `(\phi, \psi, \vec{\theta})`
 `\phi, \psi : \mathbb{R} \to \mathbb{R} \cup \{+\infty\}` real-valued `\mu, \nu`-a.s. and
 `\theta_l : \mathbb{R} \to \mathbb{R}` measurable satisfying complementary slackness `\gamma_l`-a.e.
 for every relaxed primal optimizer `\vec{\gamma} \in \mathcal{M}_L(\mu, \nu)` when `(\mu, \nu)`
-is irreducible in convex order (Section 2, Proposition 2.2, `\label{dualattainment}` of Tongseok
+is irreducible in convex order (Section 2, Proposition 2.2, `main.tex:581` of Tongseok
 Lim, *Optimal exercise decision of American options under model uncertainty*,
 `arXiv:2310.14473v2`).
 
@@ -43,8 +43,7 @@ Lim, *Optimal exercise decision of American options under model uncertainty*,
 
 ## Source correspondence
 
-* Section 2 (`arXiv:2310.14473v2`, Proposition 2.2 `\label{dualattainment}`,
-  `\eqref{relaxedsubdualeq}`):
+* Section 2 (`arXiv:2310.14473v2`, Proposition 2.2 and Eq. (2.5), `main.tex:581–586`):
   `Papers.arxiv_2310_14473.IsExtendedRelaxedDualOptimizer`,
   `Papers.arxiv_2310_14473.exists_isExtendedRelaxedDualOptimizer_of_isIrreducibleConvexOrder`.
 -/

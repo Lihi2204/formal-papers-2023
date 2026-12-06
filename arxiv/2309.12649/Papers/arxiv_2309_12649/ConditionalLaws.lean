@@ -52,15 +52,15 @@ In `arXiv:2309.12649v1`:
 - Section 2.2, lines 227–249: `renyiExtDigit`, `renyiExtDigit_natCast`, `renyiExtDigit_zero`,
   `renyiExtDigit_neg_natCast`, `renyiExtDigit_add_ae`, `map_renyiExtDigit_add_eq`,
   `measurePreserving_shift_renyiExtDigit`, `isStationaryProcess_renyiExtDigit`.
-- Section 2.2, `Theorem \ref{th.2.1}` (`(2.8)`), `Corollary \ref{cor.2.2}` (`(2.9)`),
-  `Remark \ref{rem.2.3}` (`(2.10)`), and eq. `(2.11)` (lines 252–306): `renyiExtState`,
+- Section 2.2, `Theorem 2.1` (`(2.8)`), `Corollary 2.2` (`(2.9)`),
+  `Remark 2.3` (`(2.10)`), and eq. `(2.11)` (lines 252–306): `renyiExtState`,
   `renyiExtPastSigma`, `renyiExtState_zero_of_ne_one`, `renyiExtState_eq_comp_renyiNatExtZPow`,
   `renyiExtMeasure_real_renyiExtState_lt_eq_univ_prod`, `renyiExtMeasure_real_renyiExtState_lt`,
   `condExp_Iic_prod_univ_renyiExtPastSigma_zero`,
   `condExp_renyiExtDigit_one_eq_renyiExtPastSigma_zero`,
   `condExp_renyiExtDigit_add_one_eq_renyiExtPastSigma`.
-- Section 2.2, `Remark \ref{rem.2.4}`, `Theorem \ref{BBLgen}` (`(2.15)`), and
-  `Corollary \ref{cor.2.6}` (`(2.18)`) (lines 333–403):
+- Section 2.2, `Remark 2.4`, `Theorem 2.5` (`(2.15)`), and `Corollary 2.6` (`(2.18)`)
+  (lines 333–403):
   `condExp_renyiDigit_succ_eq_renyiPastSigma`, `condExp_renyiDigit_succ_eq_comap_renyiState`,
   `condExp_renyiState_succ_eq_renyiPastSigma`, `condExp_renyiState_succ_eq_comap_renyiState`,
   `renyiCondMeasure_real_preimage_renyiState_succ`, `condExp_preimage_iterate_renyiMap_Iio`,
@@ -117,6 +117,7 @@ private lemma measurable_renyiCondMeasure_real_apply (N : ℕ) {B : Set I} (hB :
 
 /-- Extended incomplete quotient $\overline{a}_l(p) = a_1(((\overline{R}_N)^{l-1}(p))_1)$ for
 $l \in \mathbb{Z}$. -/
+@[nolint defsWithUnderscore]
 def renyiExtDigit (N : ℕ) (l : ℤ) (p : I × I) : ℕ∞ :=
   renyiDigit₁ N (renyiNatExtZPow N (l - 1) p).1
 theorem renyiExtDigit_def (N : ℕ) (l : ℤ) (p : I × I) :
@@ -233,6 +234,7 @@ theorem isStationaryProcess_renyiExtDigit {N : ℕ} (hN : 2 ≤ N) :
   simpa using isStationaryProcess_renyiExtDigit_shift hN 0
 /-- Extended state $\overline{s}_l(p) = [\overline{a}_l(p), \overline{a}_{l-1}(p), \ldots]_R \in I$
 for $l \in \mathbb{Z}$. -/
+@[nolint defsWithUnderscore]
 def renyiExtState (N : ℕ) (l : ℤ) (p : I × I) : I :=
   renyiContFractEval N (fun k : ℕ ↦ max N ((renyiExtDigit N (l - (k : ℤ)) p).toNat))
 theorem renyiExtState_def (N : ℕ) (l : ℤ) (p : I × I) :
@@ -335,7 +337,8 @@ theorem renyiExtMeasure_real_renyiExtState_lt {N : ℕ} (hN : 2 ≤ N) (l : ℤ)
     renyiExtMeasure_real_univ_prod hN measurableSet_Iio]
 /-- Extended past $\sigma$-algebra $\sigma(\overline{a}_l, \overline{a}_{l-1}, \ldots)$ on
 $I \times I$. -/
-@[instance_reducible] def renyiExtPastSigma (N : ℕ) (l : ℤ) : MeasurableSpace (I × I) :=
+@[instance_reducible, nolint defsWithUnderscore]
+def renyiExtPastSigma (N : ℕ) (l : ℤ) : MeasurableSpace (I × I) :=
   ⨆ k : ℕ, MeasurableSpace.comap (renyiExtDigit N (l - (k : ℤ))) inferInstance
 theorem renyiExtPastSigma_def (N : ℕ) (l : ℤ) :
     renyiExtPastSigma N l =
@@ -370,7 +373,8 @@ theorem measurable_renyiExtState_renyiExtPastSigma (N : ℕ) (l : ℤ) :
   exact (measurable_renyiContFractEval_max N).comp (mα := renyiExtPastSigma N l) hseq
 /-- Extended future $\sigma$-algebra $\sigma(\overline{a}_l, \overline{a}_{l+1}, \ldots)$ on
 $I \times I$. -/
-@[instance_reducible] def renyiExtFutureSigma (N : ℕ) (l : ℤ) : MeasurableSpace (I × I) :=
+@[instance_reducible, nolint defsWithUnderscore]
+def renyiExtFutureSigma (N : ℕ) (l : ℤ) : MeasurableSpace (I × I) :=
   ⨆ k : ℕ, MeasurableSpace.comap (renyiExtDigit N (l + (k : ℤ))) inferInstance
 theorem renyiExtFutureSigma_def (N : ℕ) (l : ℤ) :
     renyiExtFutureSigma N l =

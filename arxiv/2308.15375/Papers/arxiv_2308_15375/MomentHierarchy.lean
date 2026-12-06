@@ -92,18 +92,18 @@ Boltzmann Transport Equation* (`arXiv:2308.15375v1`, Section 4, lines 457–576)
 ## Source correspondence
 
 - `jmc-dya-nbte-podpg-Arxiv.tex` (`arXiv:2308.15375v1`):
-  - Section 4 (`\label{sec:quasidiffusion}`, lines 457–576): `\label{gqd}`, `\label{eq:gr-loqd}`
+  - Section 4 (lines 457–576): Eq. (25), Eq. (25b)
     (`totalRadEnergy`, `totalRadFlux`, `greyEddingtonTensor`, `greyOpacityE`, `greyOpacityB`,
     `greyOpacityFluxComp`, `greyOpacityFluxDiag`, `greyCompensationVec`, `greyBoundaryFactor`,
     `SatisfiesEffectiveGreyLOQD`, `SatisfiesEffectiveGreyBC`, `SatisfiesEffectiveGreyIC`,
-    `satisfiesEffectiveGreyLOQD_of_satisfiesMultigroupLOQD`), `\label{grey_meb}`
+    `satisfiesEffectiveGreyLOQD_of_satisfiesMultigroupLOQD`), Eq. (34)
     (`SatisfiesEffectiveGreyMEB`, `satisfiesEffectiveGreyMEB_of_satisfiesMEB`,
-    `total_energy_conservation_of_effectiveGrey`), `\label{mloqd-o-form}`–`\label{mloqd-oper}`
+    `total_energy_conservation_of_effectiveGrey`), Eq. (37)–Eq. (38)
     (`loqdMomentState`, `multigroupLOQDOp`, `multigroupLOQDSource`,
-    `satisfiesMultigroupLOQD_iff_operator_form`), `\label{gloqd-o-form}`–`\label{gloqd-oper}`
+    `satisfiesMultigroupLOQD_iff_operator_form`), Eq. (39)–Eq. (40)
     (`effectiveGreyLOQDOp`, `effectiveGreyLOQDSource`,
     `satisfiesEffectiveGreyLOQD_iff_operator_form`),
-    `\label{grey-meb-o-form}`–`\label{grey-meb-oper}` (`effectiveGreyMEBOp`,
+    Eq. (41)–Eq. (42) (`effectiveGreyMEBOp`,
     `effectiveGreyMEBSource`, `satisfiesEffectiveGreyMEB_iff_operator_form`).
 
 ## Source notes
@@ -111,7 +111,7 @@ Boltzmann Transport Equation* (`arXiv:2308.15375v1`, Section 4, lines 457–576)
 None.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 namespace Papers.arxiv_2308_15375
@@ -132,7 +132,7 @@ def totalRadEnergy {G : ℕ} (E : Fin G → EuclideanSpace ℝ (Fin 3) → ℝ �
 /-- Unfolding lemma for `totalRadEnergy`. -/
 theorem totalRadEnergy_def {G : ℕ} (E : Fin G → EuclideanSpace ℝ (Fin 3) → ℝ → ℝ)
     (r : EuclideanSpace ℝ (Fin 3)) (t : ℝ) :
-    totalRadEnergy E r t = ∑ g : Fin G, E g r t := rfl
+    totalRadEnergy E r t = ∑ g : Fin G, E g r t := by rfl
 
 /-- Nonnegativity of `totalRadEnergy` when all group energy densities are nonnegative. -/
 theorem totalRadEnergy_nonneg {G : ℕ} {E : Fin G → EuclideanSpace ℝ (Fin 3) → ℝ → ℝ}
@@ -156,7 +156,7 @@ def totalRadFlux {G : ℕ} (F : Fin G → EuclideanSpace ℝ (Fin 3) → ℝ →
 theorem totalRadFlux_def {G : ℕ}
     (F : Fin G → EuclideanSpace ℝ (Fin 3) → ℝ → EuclideanSpace ℝ (Fin 3))
     (r : EuclideanSpace ℝ (Fin 3)) (t : ℝ) :
-    totalRadFlux F r t = ∑ g : Fin G, F g r t := rfl
+    totalRadFlux F r t = ∑ g : Fin G, F g r t := by rfl
 
 /-- Spectrum-averaged Eddington tensor `⟨f⟩_E = (∑_g E_g)⁻¹ • ∑_g E_g • f_g`
 (Section 4, line 481). -/
@@ -170,7 +170,7 @@ theorem greyEddingtonTensor_def {G : ℕ} (E : Fin G → EuclideanSpace ℝ (Fin
     (f : Fin G → EuclideanSpace ℝ (Fin 3) → ℝ → Matrix (Fin 3) (Fin 3) ℝ)
     (r : EuclideanSpace ℝ (Fin 3)) (t : ℝ) :
     greyEddingtonTensor E f r t =
-      (totalRadEnergy E r t)⁻¹ • ∑ g : Fin G, E g r t • f g r t := rfl
+      (totalRadEnergy E r t)⁻¹ • ∑ g : Fin G, E g r t • f g r t := by rfl
 
 /-- Exact pressure-sum identity `E(r, t) • ⟨f⟩_E(r, t) = ∑_g E_g(r, t) • f_g(r, t)` whenever
 `totalRadEnergy E r t ≠ 0`. -/
@@ -190,7 +190,7 @@ def greyOpacityE {G : ℕ} (ϰ : Fin G → ℝ → ℝ) (T : EuclideanSpace ℝ 
 /-- Unfolding lemma for `greyOpacityE`. -/
 theorem greyOpacityE_def {G : ℕ} (ϰ : Fin G → ℝ → ℝ) (T : EuclideanSpace ℝ (Fin 3) → ℝ → ℝ)
     (E : Fin G → EuclideanSpace ℝ (Fin 3) → ℝ → ℝ) (r : EuclideanSpace ℝ (Fin 3)) (t : ℝ) :
-    greyOpacityE ϰ T E r t = (∑ g : Fin G, ϰ g (T r t) * E g r t) / totalRadEnergy E r t := rfl
+    greyOpacityE ϰ T E r t = (∑ g : Fin G, ϰ g (T r t) * E g r t) / totalRadEnergy E r t := by rfl
 
 /-- Exact absorption-sum identity `⟨ϰ⟩_E * E = ∑_g ϰ_g(T) E_g` when `totalRadEnergy E r t ≠ 0`. -/
 theorem greyOpacityE_mul_totalRadEnergy {G : ℕ} {ϰ : Fin G → ℝ → ℝ}
@@ -209,7 +209,7 @@ def greyOpacityB {G : ℕ} (ϰ B : Fin G → ℝ → ℝ) (T : EuclideanSpace �
 theorem greyOpacityB_def {G : ℕ} (ϰ B : Fin G → ℝ → ℝ) (T : EuclideanSpace ℝ (Fin 3) → ℝ → ℝ)
     (r : EuclideanSpace ℝ (Fin 3)) (t : ℝ) :
     greyOpacityB ϰ B T r t =
-      (∑ g : Fin G, ϰ g (T r t) * B g (T r t)) / ∑ g : Fin G, B g (T r t) := rfl
+      (∑ g : Fin G, ϰ g (T r t) * B g (T r t)) / ∑ g : Fin G, B g (T r t) := by rfl
 
 /-- Exact emission-sum identity `⟨ϰ⟩_B * ∑_g B_g(T) = ∑_g ϰ_g(T) B_g(T)` when
 `∑_g B_g(T(r, t)) ≠ 0`. -/
@@ -231,7 +231,7 @@ theorem greyOpacityFluxComp_def {G : ℕ} (ϰ : Fin G → ℝ → ℝ) (T : Eucl
     (F : Fin G → EuclideanSpace ℝ (Fin 3) → ℝ → EuclideanSpace ℝ (Fin 3))
     (γ : Fin 3) (r : EuclideanSpace ℝ (Fin 3)) (t : ℝ) :
     greyOpacityFluxComp ϰ T F γ r t =
-      (∑ g : Fin G, ϰ g (T r t) * |(F g r t).ofLp γ|) / ∑ g : Fin G, |(F g r t).ofLp γ| := rfl
+      (∑ g : Fin G, ϰ g (T r t) * |(F g r t).ofLp γ|) / ∑ g : Fin G, |(F g r t).ofLp γ| := by rfl
 
 /-- Diagonal flux-weighted grey opacity tensor `⟨K⟩_F = diag(⟨ϰ⟩_{F_0}, ⟨ϰ⟩_{F_1}, ⟨ϰ⟩_{F_2})`
 (Section 4, line 491). -/
@@ -244,7 +244,8 @@ def greyOpacityFluxDiag {G : ℕ} (ϰ : Fin G → ℝ → ℝ) (T : EuclideanSpa
 theorem greyOpacityFluxDiag_def {G : ℕ} (ϰ : Fin G → ℝ → ℝ) (T : EuclideanSpace ℝ (Fin 3) → ℝ → ℝ)
     (F : Fin G → EuclideanSpace ℝ (Fin 3) → ℝ → EuclideanSpace ℝ (Fin 3))
     (r : EuclideanSpace ℝ (Fin 3)) (t : ℝ) :
-    greyOpacityFluxDiag ϰ T F r t = Matrix.diagonal fun γ ↦ greyOpacityFluxComp ϰ T F γ r t := rfl
+    greyOpacityFluxDiag ϰ T F r t = Matrix.diagonal fun γ ↦ greyOpacityFluxComp ϰ T F γ r t := by
+  rfl
 
 /-- Effective grey momentum compensation vector
 `η̄ = (∑_g E_g)⁻¹ • ∑_g (ϰ_g(T) F_g - ⟨K⟩_F F_g)` (Section 4, line 499). -/
@@ -262,7 +263,7 @@ theorem greyCompensationVec_def {G : ℕ} (ϰ : Fin G → ℝ → ℝ) (T : Eucl
     (r : EuclideanSpace ℝ (Fin 3)) (t : ℝ) :
     greyCompensationVec ϰ T E F r t = (totalRadEnergy E r t)⁻¹ • ∑ g : Fin G,
       (ϰ g (T r t) • F g r t -
-        WithLp.toLp 2 ((greyOpacityFluxDiag ϰ T F r t).mulVec (F g r t).ofLp)) := rfl
+        WithLp.toLp 2 ((greyOpacityFluxDiag ϰ T F r t).mulVec (F g r t).ofLp)) := by rfl
 
 private lemma ofLp_finset_sum {ι : Type*} (s : Finset ι)
     (u : ι → EuclideanSpace ℝ (Fin 3)) (γ : Fin 3) :
@@ -298,7 +299,7 @@ def greyBoundaryFactor {G : ℕ} (β E : Fin G → EuclideanSpace ℝ (Fin 3) �
 /-- Unfolding lemma for `greyBoundaryFactor`. -/
 theorem greyBoundaryFactor_def {G : ℕ} (β E : Fin G → EuclideanSpace ℝ (Fin 3) → ℝ → ℝ)
     (r : EuclideanSpace ℝ (Fin 3)) (t : ℝ) :
-    greyBoundaryFactor β E r t = (∑ g : Fin G, β g r t * E g r t) / totalRadEnergy E r t := rfl
+    greyBoundaryFactor β E r t = (∑ g : Fin G, β g r t * E g r t) / totalRadEnergy E r t := by rfl
 
 /-- Exact boundary-sum identity `⟨β⟩_E * E = ∑_g β_g E_g` when `totalRadEnergy E r t ≠ 0`. -/
 theorem greyBoundaryFactor_mul_totalRadEnergy {G : ℕ}
@@ -316,7 +317,7 @@ def totalInflowHalfFlux {G : ℕ} (fluxIn : Fin G → EuclideanSpace ℝ (Fin 3)
 /-- Unfolding lemma for `totalInflowHalfFlux`. -/
 theorem totalInflowHalfFlux_def {G : ℕ} (fluxIn : Fin G → EuclideanSpace ℝ (Fin 3) → ℝ → ℝ)
     (r : EuclideanSpace ℝ (Fin 3)) (t : ℝ) :
-    totalInflowHalfFlux fluxIn r t = ∑ g : Fin G, fluxIn g r t := rfl
+    totalInflowHalfFlux fluxIn r t = ∑ g : Fin G, fluxIn g r t := by rfl
 
 end EffectiveGreyClosures
 
@@ -596,7 +597,7 @@ theorem satisfiesEffectiveGreyIC_iff (eTot : EuclideanSpace ℝ (Fin 3) → ℝ 
     SatisfiesEffectiveGreyIC eTot fTot e0 f0 D ↔
       ∀ r ∈ D, eTot r 0 = e0 r ∧ fTot r 0 = f0 r := Iff.rfl
 
-/-- Effective grey material energy balance (MEB) equation (`\label{grey_meb}`, Section 4,
+/-- Effective grey material energy balance (MEB) equation (Eq. (34), Section 4,
 line 523): `∂_t ε(T(r, t)) = c (⟨ϰ⟩_E E - ⟨ϰ⟩_B a_R T⁴)`. -/
 def SatisfiesEffectiveGreyMEB (c aR : ℝ) (eTot opacE opacB : EuclideanSpace ℝ (Fin 3) → ℝ → ℝ)
     (T : EuclideanSpace ℝ (Fin 3) → ℝ → ℝ) (ε : ℝ → ℝ)
@@ -834,7 +835,7 @@ theorem satisfiesEffectiveGreyIC_of_satisfiesMultigroupLOQDIC {G : ℕ}
       ((satisfiesMultigroupLOQDIC_iff E F E0 F0 D).mp hic g r hr).2⟩
 
 /-- Exact reformulation of `SatisfiesMEB` in effective grey form `SatisfiesEffectiveGreyMEB`
-(`\label{grey_meb}`, Section 4, line 523). -/
+(Eq. (34), Section 4, line 523). -/
 theorem satisfiesEffectiveGreyMEB_of_satisfiesMEB {G : ℕ} {c aR : ℝ} (hc : c ≠ 0)
     {I : Fin G → EuclideanSpace ℝ (Fin 3) → KineticTransport.UnitSphere 3 → ℝ → ℝ}
     {T : EuclideanSpace ℝ (Fin 3) → ℝ → ℝ} {ε : ℝ → ℝ} {ϰ B : Fin G → ℝ → ℝ}
@@ -888,7 +889,7 @@ theorem total_energy_conservation_of_effectiveGrey {c aR : ℝ}
   have hm := (satisfiesEffectiveGreyMEB_iff c aR eTot opacE opacB T ε D tEnd).mp hmeb r hr t ht
   linarith
 
-/-! #### Multilevel operator-form hierarchy (`\label{mloqd-o-form}`–`\label{grey-meb-oper}`) -/
+/-! #### Multilevel operator-form hierarchy (Eq. (37)–Eq. (42)) -/
 
 /-- Paired energy-flux moment state vector `φ = (E, F) ∈ ℝ × ℝ³` for operator-form LOQD systems. -/
 def loqdMomentState (eField : EuclideanSpace ℝ (Fin 3) → ℝ → ℝ)
@@ -900,7 +901,7 @@ def loqdMomentState (eField : EuclideanSpace ℝ (Fin 3) → ℝ → ℝ)
 theorem loqdMomentState_def (eField : EuclideanSpace ℝ (Fin 3) → ℝ → ℝ)
     (fField : EuclideanSpace ℝ (Fin 3) → ℝ → EuclideanSpace ℝ (Fin 3))
     (r : EuclideanSpace ℝ (Fin 3)) (t : ℝ) :
-    loqdMomentState eField fField r t = (eField r t, fField r t) := rfl
+    loqdMomentState eField fField r t = (eField r t, fField r t) := by rfl
 
 /-- Spatial-absorption operator `ℳ_g[T, f_g] φ_g` in the operator form of the multigroup LOQD
 equations. -/
@@ -920,9 +921,9 @@ theorem multigroupLOQDOp_def (c : ℝ) (ϰ_g : ℝ → ℝ) (T : EuclideanSpace 
     multigroupLOQDOp c ϰ_g T f_g φ_g r t =
       (spatialDiv (fun x ↦ (φ_g x t).2) r + c * ϰ_g (T r t) * (φ_g r t).1,
         c ^ 2 • tensorSpatialDiv (fun x ↦ (φ_g x t).1 • f_g x t) r +
-          (c * ϰ_g (T r t)) • (φ_g r t).2) := rfl
+          (c * ϰ_g (T r t)) • (φ_g r t).2) := by rfl
 
-/-- Planckian source vector `q_g[T] = (4π ϰ_g(T) B_g(T), 0)` in `\label{mloqd-o-form}`. -/
+/-- Planckian source vector `q_g[T] = (4π ϰ_g(T) B_g(T), 0)` in Eq. (37). -/
 def multigroupLOQDSource (ϰ_g B_g : ℝ → ℝ) (T : EuclideanSpace ℝ (Fin 3) → ℝ → ℝ)
     (r : EuclideanSpace ℝ (Fin 3)) (t : ℝ) : ℝ × EuclideanSpace ℝ (Fin 3) :=
   (4 * Real.pi * ϰ_g (T r t) * B_g (T r t), 0)
@@ -930,7 +931,7 @@ def multigroupLOQDSource (ϰ_g B_g : ℝ → ℝ) (T : EuclideanSpace ℝ (Fin 3
 /-- Unfolding lemma for `multigroupLOQDSource`. -/
 theorem multigroupLOQDSource_def (ϰ_g B_g : ℝ → ℝ) (T : EuclideanSpace ℝ (Fin 3) → ℝ → ℝ)
     (r : EuclideanSpace ℝ (Fin 3)) (t : ℝ) :
-    multigroupLOQDSource ϰ_g B_g T r t = (4 * Real.pi * ϰ_g (T r t) * B_g (T r t), 0) := rfl
+    multigroupLOQDSource ϰ_g B_g T r t = (4 * Real.pi * ϰ_g (T r t) * B_g (T r t), 0) := by rfl
 
 /-- Two-way equivalence between `SatisfiesMultigroupLOQD` and the operator-form equation
 `∂_t φ_g + ℳ_g φ_g = q_g` for `c ≠ 0` and time-differentiable moments. -/
@@ -995,9 +996,9 @@ theorem effectiveGreyLOQDOp_def (c : ℝ)
       (spatialDiv (fun x ↦ (φHat x t).2) r + c * opacE r t * (φHat r t).1,
         c ^ 2 • tensorSpatialDiv (fun x ↦ (φHat x t).1 • fGrey x t) r +
           c • WithLp.toLp 2 ((opacFlux r t).mulVec (φHat r t).2.ofLp) +
-          (c * (φHat r t).1) • etaBar r t) := rfl
+          (c * (φHat r t).1) • etaBar r t) := by rfl
 
-/-- Grey Stefan–Boltzmann source vector `q̂(T) = (c ⟨ϰ⟩_B a_R T⁴, 0)` in `\label{gloqd-o-form}`. -/
+/-- Grey Stefan–Boltzmann source vector `q̂(T) = (c ⟨ϰ⟩_B a_R T⁴, 0)` in Eq. (39). -/
 def effectiveGreyLOQDSource (c aR : ℝ) (opacB T : EuclideanSpace ℝ (Fin 3) → ℝ → ℝ)
     (r : EuclideanSpace ℝ (Fin 3)) (t : ℝ) : ℝ × EuclideanSpace ℝ (Fin 3) :=
   (c * opacB r t * aR * (T r t) ^ 4, 0)
@@ -1005,7 +1006,7 @@ def effectiveGreyLOQDSource (c aR : ℝ) (opacB T : EuclideanSpace ℝ (Fin 3) �
 /-- Unfolding lemma for `effectiveGreyLOQDSource`. -/
 theorem effectiveGreyLOQDSource_def (c aR : ℝ) (opacB T : EuclideanSpace ℝ (Fin 3) → ℝ → ℝ)
     (r : EuclideanSpace ℝ (Fin 3)) (t : ℝ) :
-    effectiveGreyLOQDSource c aR opacB T r t = (c * opacB r t * aR * (T r t) ^ 4, 0) := rfl
+    effectiveGreyLOQDSource c aR opacB T r t = (c * opacB r t * aR * (T r t) ^ 4, 0) := by rfl
 
 /-- Two-way equivalence between `SatisfiesEffectiveGreyLOQD` and the operator-form equation
 `∂_t φ̂ + ℳ̂ φ̂ = q̂` for `c ≠ 0` and time-differentiable total moments. -/
@@ -1045,7 +1046,7 @@ theorem satisfiesEffectiveGreyLOQD_iff_operator_form {c aR : ℝ} (hc : c ≠ 0)
     convert hm_scaled using 1
     ext α; simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]; field_simp; ring
 
-/-- Radiation-heating operator `𝒫 φ̂ = c ⟨ϰ⟩_E E` in `\label{grey-meb-o-form}`. -/
+/-- Radiation-heating operator `𝒫 φ̂ = c ⟨ϰ⟩_E E` in Eq. (41). -/
 def effectiveGreyMEBOp (c : ℝ) (opacE : EuclideanSpace ℝ (Fin 3) → ℝ → ℝ)
     (φHat : EuclideanSpace ℝ (Fin 3) → ℝ → ℝ × EuclideanSpace ℝ (Fin 3))
     (r : EuclideanSpace ℝ (Fin 3)) (t : ℝ) : ℝ :=
@@ -1055,9 +1056,9 @@ def effectiveGreyMEBOp (c : ℝ) (opacE : EuclideanSpace ℝ (Fin 3) → ℝ →
 theorem effectiveGreyMEBOp_def (c : ℝ) (opacE : EuclideanSpace ℝ (Fin 3) → ℝ → ℝ)
     (φHat : EuclideanSpace ℝ (Fin 3) → ℝ → ℝ × EuclideanSpace ℝ (Fin 3))
     (r : EuclideanSpace ℝ (Fin 3)) (t : ℝ) :
-    effectiveGreyMEBOp c opacE φHat r t = c * opacE r t * (φHat r t).1 := rfl
+    effectiveGreyMEBOp c opacE φHat r t = c * opacE r t * (φHat r t).1 := by rfl
 
-/-- Thermal-emission sink `q̃(T) = -c ⟨ϰ⟩_B a_R T⁴` in `\label{grey-meb-o-form}`. -/
+/-- Thermal-emission sink `q̃(T) = -c ⟨ϰ⟩_B a_R T⁴` in Eq. (41). -/
 def effectiveGreyMEBSource (c aR : ℝ) (opacB T : EuclideanSpace ℝ (Fin 3) → ℝ → ℝ)
     (r : EuclideanSpace ℝ (Fin 3)) (t : ℝ) : ℝ :=
   -(c * opacB r t * aR * (T r t) ^ 4)
@@ -1065,7 +1066,7 @@ def effectiveGreyMEBSource (c aR : ℝ) (opacB T : EuclideanSpace ℝ (Fin 3) �
 /-- Unfolding lemma for `effectiveGreyMEBSource`. -/
 theorem effectiveGreyMEBSource_def (c aR : ℝ) (opacB T : EuclideanSpace ℝ (Fin 3) → ℝ → ℝ)
     (r : EuclideanSpace ℝ (Fin 3)) (t : ℝ) :
-    effectiveGreyMEBSource c aR opacB T r t = -(c * opacB r t * aR * (T r t) ^ 4) := rfl
+    effectiveGreyMEBSource c aR opacB T r t = -(c * opacB r t * aR * (T r t) ^ 4) := by rfl
 
 /-- Two-way equivalence between `SatisfiesEffectiveGreyMEB` and the operator-form equation
 `∂_t ε(T) = 𝒫 φ̂ + q̃(T)`. -/
@@ -1083,5 +1084,11 @@ theorem satisfiesEffectiveGreyMEB_iff_operator_form (c aR : ℝ)
   exact ⟨fun h r hr t ht ↦ by linarith [h r hr t ht], fun h r hr t ht ↦ by linarith [h r hr t ht]⟩
 
 end EffectiveGreySystem
+
+attribute [nolint defsWithUnderscore] totalRadEnergy totalRadFlux greyEddingtonTensor greyOpacityE
+  greyOpacityB greyOpacityFluxComp greyOpacityFluxDiag greyCompensationVec greyBoundaryFactor
+  totalInflowHalfFlux SatisfiesEffectiveGreyLOQD SatisfiesEffectiveGreyBC SatisfiesEffectiveGreyIC
+  SatisfiesEffectiveGreyMEB loqdMomentState multigroupLOQDOp multigroupLOQDSource
+  effectiveGreyLOQDOp effectiveGreyLOQDSource effectiveGreyMEBOp effectiveGreyMEBSource
 
 end Papers.arxiv_2308_15375

@@ -5,6 +5,15 @@ Authors: The Formal Papers contributors
 -/
 module
 
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Sergii Favorov, "Generalized Fourier
+   quasicrystals and almost periodic sets", arXiv:2308.07585v1,
+   https://arxiv.org/abs/2308.07585. Public domain dedication under CC0 1.0
+   (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
+   https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
+   Lean 4; no endorsement by the original authors is implied. See README.md.
+-/
+
 public import PaperLib.Analysis.AlmostPeriodic.Basic
 public import Mathlib.Analysis.Complex.Exponential
 public import Mathlib.Analysis.Distribution.TemperedDistribution
@@ -17,7 +26,7 @@ import PaperLib.Analysis.AlmostPeriodic.BochnerCriterion
 # Definitions for Generalized Fourier Quasicrystals and Almost Periodic Sets
 
 Foundational definitions and basic API for S. Yu. Favorov, *"Generalized Fourier quasicrystals
-and almost periodic sets"* (`arXiv:2308.07585`):
+and almost periodic sets"* (`arXiv:2308.07585v1`):
 
 1. **Strip almost periodicity (`IsStripAlmostPeriodic`, `IsEntireAlmostPeriodic`)**:
    Bohr-type almost periodicity on horizontal strips
@@ -56,9 +65,10 @@ and almost periodic sets"* (`arXiv:2308.07585`):
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2308.07585`): strip almost periodicity (Definition 1), Krein–Levin almost
-  periodic multisets (Definition 2), almost periodic sequences on `ℤ`, and Equations `\eqref{a}`,
-  `\eqref{b}`, `\eqref{f}`, `\eqref{g}`, `\eqref{F}`.
+* `main.tex` (`arXiv:2308.07585v1`): strip almost periodicity (Definition 1, `main.tex:132-143`),
+  Krein–Levin almost periodic multisets (Definition 2, `main.tex:148-154`), almost periodic
+  sequences on `ℤ`, and Equations (1) (`main.tex:92`), (2) (`main.tex:100`), (9)
+  (`main.tex:345`), (20) (`main.tex:457`), (19) (`main.tex:453`).
 
 ## Formalization Notes
 
@@ -408,13 +418,13 @@ theorem isBohrAlmostPeriodic_div {f g : ℝ → ℂ} (hf : IsAlmostPeriodic f)
 
 end
 
-@[expose] public section
+public section
 
 /-! ### Section 1: Almost Periodic Functions on Strips and on `ℂ` -/
 
 /-- The open horizontal strip `{z : ℂ | a < (z.im : EReal) ∧ (z.im : EReal) < b}` for extended
 endpoints `a b : EReal`. -/
-def openStrip (a b : EReal) : Set ℂ :=
+@[expose] def openStrip (a b : EReal) : Set ℂ :=
   {z : ℂ | a < (z.im : EReal) ∧ (z.im : EReal) < b}
 
 /-- Definitional unfolding of `openStrip`. -/
@@ -434,7 +444,7 @@ lemma openStrip_def (a b : EReal) :
 
 /-- The set of `ε`-almost periods of `g : ℂ → ℂ` uniform on the closed horizontal substrip
 `{z : ℂ | α ≤ z.im ∧ z.im ≤ β}`. -/
-def stripAlmostPeriods (g : ℂ → ℂ) (α β ε : ℝ) : Set ℝ :=
+@[expose] def stripAlmostPeriods (g : ℂ → ℂ) (α β ε : ℝ) : Set ℝ :=
   {τ : ℝ | ∃ δ < ε, ∀ x : ℝ, ∀ y ∈ Icc α β,
     ‖g ((x + τ : ℝ) + (y : ℂ) * Complex.I) - g ((x : ℂ) + (y : ℂ) * Complex.I)‖ ≤ δ}
 
@@ -455,7 +465,7 @@ lemma stripAlmostPeriods_def (g : ℂ → ℂ) (α β ε : ℝ) :
 /-- A function `g : ℂ → ℂ` is **almost periodic on the strip** `openStrip a b` if it is
 continuous on `openStrip a b` and for every closed horizontal substrip `[α, β] ⊂ (a, b)` and every
 `ε > 0`, `stripAlmostPeriods g α β ε` is relatively dense in `ℝ`. -/
-def IsStripAlmostPeriodic (a b : EReal) (g : ℂ → ℂ) : Prop :=
+@[expose] def IsStripAlmostPeriodic (a b : EReal) (g : ℂ → ℂ) : Prop :=
   ContinuousOn g (openStrip a b) ∧
     ∀ α β : ℝ, a < (α : EReal) → (β : EReal) < b → α ≤ β →
       ∀ ε > 0, IsRelativelyDense (stripAlmostPeriods g α β ε)
@@ -478,7 +488,7 @@ lemma isStripAlmostPeriodic_def (a b : EReal) (g : ℂ → ℂ) :
 
 /-- An entire function `g : ℂ → ℂ` is an **almost periodic entire function** if it is
 complex-differentiable everywhere on `ℂ` and strip-almost-periodic on `ℂ = openStrip ⊥ ⊤`. -/
-def IsEntireAlmostPeriodic (g : ℂ → ℂ) : Prop :=
+@[expose] def IsEntireAlmostPeriodic (g : ℂ → ℂ) : Prop :=
   Differentiable ℂ g ∧ IsStripAlmostPeriodic ⊥ ⊤ g
 
 /-- Definitional unfolding of `IsEntireAlmostPeriodic`. -/
@@ -517,7 +527,7 @@ theorem IsEntireAlmostPeriodic.isBohrAlmostPeriodic_horizontal {g : ℂ → ℂ}
 
 /-- A sequence `a : ℤ → ℝ` represents a **locally finite multiset** on `ℝ` if every compact
 interval `[u, v]` contains only finitely many indices `n : ℤ`. -/
-def IsLocallyFiniteSeq (a : ℤ → ℝ) : Prop :=
+@[expose] def IsLocallyFiniteSeq (a : ℤ → ℝ) : Prop :=
   ∀ u v : ℝ, {n : ℤ | a n ∈ Icc u v}.Finite
 
 /-- Definitional unfolding of `IsLocallyFiniteSeq`. -/
@@ -537,7 +547,7 @@ theorem IsLocallyFiniteSeq.finite_preimage_of_subset_Icc {a : ℤ → ℝ} (ha :
   (ha u v).subset fun _ hn ↦ hS hn
 
 /-- Multiplicity-counted cardinality `#(A ∩ S)` of the multiset `A = {a_n}_{n ∈ ℤ}` in `S ⊆ ℝ`. -/
-noncomputable def multisetCount (a : ℤ → ℝ) (S : Set ℝ) : ℕ :=
+@[expose] noncomputable def multisetCount (a : ℤ → ℝ) (S : Set ℝ) : ℕ :=
   {n : ℤ | a n ∈ S}.ncard
 
 /-- Definitional unfolding of `multisetCount`. -/
@@ -562,9 +572,17 @@ theorem multisetCount_union_of_subset_Icc {a : ℤ → ℝ} (ha : IsLocallyFinit
     (ha.finite_preimage_of_subset_Icc hS) (ha.finite_preimage_of_subset_Icc hT)]
   rfl
 
+/-- Multiplicity count of a multiset is invariant under re-indexing by a permutation of `ℤ`. -/
+theorem multisetCount_comp_perm (a : ℤ → ℝ) (π : Equiv.Perm ℤ) (S : Set ℝ) :
+    multisetCount (a ∘ π) S = multisetCount a S := by
+  have himg : π '' {n : ℤ | (a ∘ π) n ∈ S} = {m : ℤ | a m ∈ S} := by
+    ext m
+    exact ⟨by rintro ⟨n, hn, rfl⟩; exact hn, fun hm ↦ ⟨π.symm m, by simpa using hm, by simp⟩⟩
+  rw [multisetCount_def, multisetCount_def, ← himg, Set.ncard_image_of_injective _ π.injective]
+
 /-- The set of `ε`-almost periods of the multiset `A = {a_n}_{n ∈ ℤ}`: shifts `τ : ℝ` for which
 there exists a bijection `σ : Equiv.Perm ℤ` with `sup_n |a n + τ - a (σ n)| < ε`. -/
-def multisetAlmostPeriods (a : ℤ → ℝ) (ε : ℝ) : Set ℝ :=
+@[expose] def multisetAlmostPeriods (a : ℤ → ℝ) (ε : ℝ) : Set ℝ :=
   {τ : ℝ | ∃ σ : Equiv.Perm ℤ, ∃ δ < ε, ∀ n : ℤ, |a n + τ - a (σ n)| ≤ δ}
 
 /-- Definitional unfolding of `multisetAlmostPeriods`. -/
@@ -581,7 +599,7 @@ lemma multisetAlmostPeriods_def (a : ℤ → ℝ) (ε : ℝ) :
 
 /-- A locally finite multiset `A = {a_n}_{n ∈ ℤ} ⊂ ℝ` is **almost periodic** (Krein–Levin) if
 for every `ε > 0`, `multisetAlmostPeriods a ε` is relatively dense in `ℝ`. -/
-def IsAlmostPeriodicMultiset (a : ℤ → ℝ) : Prop :=
+@[expose] def IsAlmostPeriodicMultiset (a : ℤ → ℝ) : Prop :=
   IsLocallyFiniteSeq a ∧ ∀ ε > 0, IsRelativelyDense (multisetAlmostPeriods a ε)
 
 /-- Definitional unfolding of `IsAlmostPeriodicMultiset`. -/
@@ -653,7 +671,7 @@ theorem IsAlmostPeriodicMultiset.const_mul {a : ℤ → ℝ} (ha : IsAlmostPerio
 
 /-- A subset `S ⊆ ℤ` is **relatively dense** in `ℤ` if there exists `L : ℕ` (`0 < L`) such that
 every integer interval `(m, m + L)` meets `S`. -/
-def IsIntRelativelyDense (S : Set ℤ) : Prop :=
+@[expose] def IsIntRelativelyDense (S : Set ℤ) : Prop :=
   ∃ L : ℕ, 0 < L ∧ ∀ m : ℤ, ∃ h ∈ Ioo m (m + (L : ℤ)), h ∈ S
 
 /-- Definitional unfolding of `IsIntRelativelyDense`. -/
@@ -669,7 +687,7 @@ lemma isIntRelativelyDense_def (S : Set ℤ) :
   Iff.rfl
 
 /-- The set of `ε`-almost periods `h : ℤ` of a sequence `φ : ℤ → ℝ`. -/
-def intAlmostPeriods (φ : ℤ → ℝ) (ε : ℝ) : Set ℤ :=
+@[expose] def intAlmostPeriods (φ : ℤ → ℝ) (ε : ℝ) : Set ℤ :=
   {h : ℤ | ∃ δ < ε, ∀ n : ℤ, |φ (n + h) - φ n| ≤ δ}
 
 /-- Definitional unfolding of `intAlmostPeriods`. -/
@@ -684,7 +702,7 @@ lemma intAlmostPeriods_def (φ : ℤ → ℝ) (ε : ℝ) :
 
 /-- A mapping `φ : ℤ → ℝ` is **Bohr almost periodic on `ℤ`** if for every `ε > 0`, the set
 `intAlmostPeriods φ ε` is relatively dense in `ℤ`. -/
-def IsIntBohrAlmostPeriodic (φ : ℤ → ℝ) : Prop :=
+@[expose] def IsIntBohrAlmostPeriodic (φ : ℤ → ℝ) : Prop :=
   ∀ ε > 0, IsIntRelativelyDense (intAlmostPeriods φ ε)
 
 /-- Definitional unfolding of `IsIntBohrAlmostPeriodic`. -/
@@ -720,7 +738,7 @@ theorem IsIntBohrAlmostPeriodic.exists_abs_le {φ : ℤ → ℝ} (hφ : IsIntBoh
 
 /-- The `n`-th symmetric pair factor `(1 - z / a_{n+1})(1 - z / a_{-(n+1)})` in the canonical
 infinite product for `A = {a_k}_{k ∈ ℤ}`. -/
-noncomputable def canonicalProductTerm (a : ℤ → ℝ) (z : ℂ) (n : ℕ) : ℂ :=
+@[expose] noncomputable def canonicalProductTerm (a : ℤ → ℝ) (z : ℂ) (n : ℕ) : ℂ :=
   (1 - z / (a ((n : ℤ) + 1) : ℂ)) * (1 - z / (a (-((n : ℤ) + 1)) : ℂ))
 
 /-- Definitional unfolding of `canonicalProductTerm`. -/
@@ -731,7 +749,7 @@ lemma canonicalProductTerm_def (a : ℤ → ℝ) (z : ℂ) (n : ℕ) :
 
 /-- The canonical entire product `f(z) = (1 - z/a_0) ∏_{n ≥ 1} (1 - z/a_n)(1 - z/a_{-n})`
 associated to `A = {a_k}_{k ∈ ℤ}` (`0 ∉ A`). -/
-noncomputable def canonicalProduct (a : ℤ → ℝ) (z : ℂ) : ℂ :=
+@[expose] noncomputable def canonicalProduct (a : ℤ → ℝ) (z : ℂ) : ℂ :=
   (1 - z / (a 0 : ℂ)) * ∏' n : ℕ, canonicalProductTerm a z n
 
 /-- Definitional unfolding of `canonicalProduct`. -/
@@ -741,7 +759,7 @@ lemma canonicalProduct_def (a : ℤ → ℝ) (z : ℂ) :
 
 /-- The small-frequency exponential factor
 `g(z) = ∑_{γ ∈ Γ ∩ (0, 1)} b_γ (e^{2π i γ z} - 1) / γ`. -/
-noncomputable def smallFreqExponent (Γ : Set ℝ) (b : ℝ → ℂ) (z : ℂ) : ℂ :=
+@[expose] noncomputable def smallFreqExponent (Γ : Set ℝ) (b : ℝ → ℂ) (z : ℂ) : ℂ :=
   ∑' γ : {γ : ℝ // γ ∈ Γ ∩ Ioo 0 1},
     b γ.1 * ((Complex.exp (2 * Real.pi * Complex.I * (γ.1 : ℂ) * z) - 1) / (γ.1 : ℂ))
 
@@ -754,7 +772,7 @@ lemma smallFreqExponent_def (Γ : Set ℝ) (b : ℝ → ℂ) (z : ℂ) :
 
 /-- The explicit almost periodic entire function `F(z) = e^{g(z)} f(z)` constructed from the
 spectral data `(Γ, b)` and zero multiset `A = {a_n}_{n ∈ ℤ}`. -/
-noncomputable def canonicalEntireAP (a : ℤ → ℝ) (Γ : Set ℝ) (b : ℝ → ℂ) (z : ℂ) : ℂ :=
+@[expose] noncomputable def canonicalEntireAP (a : ℤ → ℝ) (Γ : Set ℝ) (b : ℝ → ℂ) (z : ℂ) : ℂ :=
   Complex.exp (smallFreqExponent Γ b z) * canonicalProduct a z
 
 /-- Definitional unfolding of `canonicalEntireAP`. -/
@@ -763,7 +781,7 @@ lemma canonicalEntireAP_def (a : ℤ → ℝ) (Γ : Set ℝ) (b : ℝ → ℂ) (
   rfl
 
 /-- The atomic counting measure `μ_A = ∑_{n ∈ ℤ} δ_{a_n}` associated to `a : ℤ → ℝ`. -/
-noncomputable def multisetMeasure (a : ℤ → ℝ) : Measure ℝ :=
+@[expose] noncomputable def multisetMeasure (a : ℤ → ℝ) : Measure ℝ :=
   Measure.sum fun n : ℤ ↦ Measure.dirac (a n)
 
 /-- Definitional unfolding of `multisetMeasure`. -/
@@ -773,7 +791,7 @@ lemma multisetMeasure_def (a : ℤ → ℝ) :
 
 /-- The total-variation measure `|μ̂| = ∑_{γ ∈ Γ} ‖b_γ‖ δ_γ` associated to a pure-point
 spectral measure `∑_{γ ∈ Γ} b_γ δ_γ`. -/
-noncomputable def spectralTotalVariation (Γ : Set ℝ) (b : ℝ → ℂ) : Measure ℝ :=
+@[expose] noncomputable def spectralTotalVariation (Γ : Set ℝ) (b : ℝ → ℂ) : Measure ℝ :=
   Measure.sum fun γ : Γ ↦ ENNReal.ofReal ‖b γ.1‖ • Measure.dirac γ.1
 
 /-- Definitional unfolding of `spectralTotalVariation`. -/
@@ -786,7 +804,7 @@ lemma spectralTotalVariation_def (Γ : Set ℝ) (b : ℝ → ℂ) :
 locally finite measure of temperate growth whose distributional Fourier transform on `𝓢'(ℝ, ℂ)` is
 a pure-point complex measure `∑_{γ ∈ Γ} b_γ δ_γ` with countable support `Γ` and temperate total
 variation `|μ̂| = spectralTotalVariation Γ b`. -/
-def IsPurePointTemperedFourier (a : ℤ → ℝ) (Γ : Set ℝ) (b : ℝ → ℂ) : Prop :=
+@[expose] def IsPurePointTemperedFourier (a : ℤ → ℝ) (Γ : Set ℝ) (b : ℝ → ℂ) : Prop :=
   IsLocallyFiniteMeasure (multisetMeasure a) ∧
     ∃ hμ : (multisetMeasure a).HasTemperateGrowth,
       Γ.Countable ∧
@@ -810,6 +828,21 @@ lemma isPurePointTemperedFourier_def (a : ℤ → ℝ) (Γ : Set ℝ) (b : ℝ �
               (𝓕 ((multisetMeasure a).toTemperedDistribution (hμ := hμ))) ψ =
                 ∑' γ : Γ, b γ.1 * ψ γ.1)) :=
   rfl
+
+/-- The atomic counting measure `μ_A` is invariant under re-indexing `a` by a permutation of
+`ℤ`. -/
+theorem multisetMeasure_comp_perm (a : ℤ → ℝ) (π : Equiv.Perm ℤ) :
+    multisetMeasure (a ∘ π) = multisetMeasure a := by
+  ext s hs
+  simp only [multisetMeasure, Measure.sum_apply _ hs, Function.comp_apply]
+  exact π.tsum_eq fun n : ℤ ↦ Measure.dirac (a n) s
+
+/-- Pure-point tempered Fourier transform property is invariant under re-indexing `a` by a
+permutation of `ℤ`. -/
+theorem isPurePointTemperedFourier_comp_perm {a : ℤ → ℝ} {Γ : Set ℝ} {b : ℝ → ℂ}
+    (π : Equiv.Perm ℤ) :
+    IsPurePointTemperedFourier (a ∘ π) Γ b ↔ IsPurePointTemperedFourier a Γ b := by
+  simp only [isPurePointTemperedFourier_def, multisetMeasure_comp_perm]
 
 end
 end Papers.arxiv_2308_07585

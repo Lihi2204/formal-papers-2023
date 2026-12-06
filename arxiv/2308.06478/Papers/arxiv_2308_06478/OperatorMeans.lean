@@ -52,21 +52,20 @@ adjoint, weighted arithmetic, and weighted harmonic multivariate means) of Shih-
 
 ## Source correspondence
 
-- `\label{list:Kubo-Ando axioms mul Arg}`, `\label{eq:congruence inv}`:
+- Multivariate Kubo–Ando axioms (I)–(IV) (Section 3.1, Eqs. 9–10):
   `IsMultivarKuboAndoMean`, `IsMultivarKuboAndoMean.smul_eq`, `IsMultivarKuboAndoMean.idempotent`,
   `IsMultivarKuboAndoMean.continuousOn_posDef`, `IsMultivarKuboAndoMean.measurable_ite`,
   `IsMultivarKuboAndoMean.eigMin_le_and_le_eigMax`,
   `IsMultivarKuboAndoMean.tendstoInRTT_of_ae_monotone`.
-- `\label{lma:2.2}` (Lemma 1): `IsMultivarKuboAndoMean.thompsonMetric_le_sup`,
+- Lemma 1: `IsMultivarKuboAndoMean.thompsonMetric_le_sup`,
   `IsMultivarKuboAndoMean.ae_thompsonMetric_le_sup`.
-- `\label{lma:2.3}` (Lemma 2): `thompsonMetric_kuboAndoMean_lt`,
+- Lemma 2: `thompsonMetric_kuboAndoMean_lt`,
   `ae_thompsonMetric_kuboAndoMean_lt`, `not_thompsonMetric_kuboAndoMean_const_one_lt_fin_two`.
-- `\label{thm:2.1}` (Theorem 1): `existsUnique_posDef_deformedMean_eq`, `deformedMean`,
+- Theorem 1: `existsUnique_posDef_deformedMean_eq`, `deformedMean`,
   `deformedMean_posDef`, `deformedMean_eq`, `le_deformedMean_of_le`, `deformedMean_le_of_ge`,
   `isMultivarKuboAndoMean_deformedMean`, `adjointMean_deformedMean`,
   `measurable_deformedMean_ite`, `not_unique_deformedMean_eq_const_one_fin_two`.
-- `\label{exp:adjoint}`,
-  `\label{exp:weighted harmonic mean}` (Examples 1–3): `adjointMean`,
+- Examples 1–3: `adjointMean`,
   `isMultivarKuboAndoMean_adjointMean`, `weightedArithMean`,
   `isMultivarKuboAndoMean_weightedArithMean`, `measurable_weightedArithMean`, `weightedHarmMean`,
   `weightedHarmMean_eq_adjointMean`, `isMultivarKuboAndoMean_weightedHarmMean`,
@@ -74,10 +73,10 @@ adjoint, weighted arithmetic, and weighted harmonic multivariate means) of Shih-
 
 ## Formalization Notes
 
-1. In `\label{eq:congruence inv}` (Eq. 6, `arXiv:2308.06478v1`), the right-hand side writes
+1. In Eq. (9) (Section 3.1, `arXiv:2308.06478v1`), the right-hand side writes
    $\mathcal{H}$ as a typographical slip for $\mathcal{A}$ in
    $\mathcal{A}^{\mathrm{H}} \star_N \mathcal{X}_i \star_N \mathcal{A}$.
-2. In `\label{lma:2.3}` (Lemma 2) and `\label{thm:2.1}` (Theorem 1), the constant representing
+2. In Lemma 2 and Theorem 1, the constant representing
    function $g_\sigma \equiv 1$ satisfies the general Kubo–Ando axioms (`X \sigma Y = X`) but gives
    $d_T(X \sigma A, Y \sigma A) = d_T(X, Y)$ and makes every positive definite $X$ a fixed point
    (`not_thompsonMetric_kuboAndoMean_const_one_lt_fin_two`,
@@ -102,6 +101,7 @@ section MultivarAPI
 `Fin k → Matrix n n ℂ`: positivity preservation, joint monotonicity, invertible congruence
 invariance, monotone continuity along antitone or monotone sequences, and normalization
 `M (fun _ ↦ 1) = 1`. -/
+@[nolint defsWithUnderscore]
 def IsMultivarKuboAndoMean {n : Type*} [Fintype n] [DecidableEq n] {k : ℕ}
     (M : (Fin k → Matrix n n ℂ) → Matrix n n ℂ) : Prop :=
   (∀ A, (∀ i, (A i).PosDef) → (M A).PosDef) ∧
@@ -569,6 +569,7 @@ private noncomputable def deformedIter {n : Type*} [Fintype n] [DecidableEq n] {
 /-- The deformed multivariate operator mean $M_\sigma(A_1, \ldots, A_k)$, defined as the unique
 positive definite solution $X = M(X \sigma_g A_1, \ldots, X \sigma_g A_k)$ when such a unique
 positive definite solution exists, and `1` otherwise. -/
+@[nolint defsWithUnderscore]
 def deformedMean {n : Type*} [Fintype n] [DecidableEq n] {k : ℕ}
     (M : (Fin k → Matrix n n ℂ) → Matrix n n ℂ) (g : ℝ → ℝ)
     (A : Fin k → Matrix n n ℂ) : Matrix n n ℂ :=
@@ -1047,6 +1048,7 @@ section Examples1To3Defs
 
 /-- **Example 1**: The adjoint multivariate operator mean
 $M^*(A_1, \ldots, A_k) = M(A_1^{-1}, \ldots, A_k^{-1})^{-1}$. -/
+@[nolint defsWithUnderscore]
 def adjointMean {n : Type*} [Fintype n] [DecidableEq n] {k : ℕ}
     (M : (Fin k → Matrix n n ℂ) → Matrix n n ℂ)
     (A : Fin k → Matrix n n ℂ) : Matrix n n ℂ :=
@@ -1061,6 +1063,7 @@ lemma adjointMean_def {n : Type*} [Fintype n] [DecidableEq n] {k : ℕ}
     (A : Fin k → Matrix n n ℂ) : adjointMean M A = (M (fun i ↦ (A i)⁻¹))⁻¹ := by rfl
 
 /-- Probability weights on `Fin k`: `∀ i, 0 ≤ w i` and `∑ i, w i = 1`. -/
+@[nolint defsWithUnderscore]
 def IsProbabilityWeights {k : ℕ} (w : Fin k → ℝ) : Prop :=
   (∀ i, 0 ≤ w i) ∧ ∑ i, w i = 1
 
@@ -1085,6 +1088,7 @@ theorem IsProbabilityWeights.neZero {k : ℕ} {w : Fin k → ℝ} (hw : IsProbab
 
 /-- **Example 2**: The weighted arithmetic operator mean
 $\mathfrak{A}_w(A_1, \ldots, A_k) = \sum_i w_i A_i$. -/
+@[nolint defsWithUnderscore]
 def weightedArithMean {n : Type*} {k : ℕ} (w : Fin k → ℝ)
     (A : Fin k → Matrix n n ℂ) : Matrix n n ℂ :=
   ∑ i, w i • A i
@@ -1104,6 +1108,7 @@ lemma weightedArithMean_def {n : Type*} {k : ℕ} (w : Fin k → ℝ)
 
 /-- **Example 3**: The weighted harmonic operator mean
 $\mathfrak{H}_w(A_1, \ldots, A_k) = (\sum_i w_i A_i^{-1})^{-1}$. -/
+@[nolint defsWithUnderscore]
 def weightedHarmMean {n : Type*} [Fintype n] [DecidableEq n] {k : ℕ} (w : Fin k → ℝ)
     (A : Fin k → Matrix n n ℂ) : Matrix n n ℂ :=
   (∑ i, w i • (A i)⁻¹)⁻¹

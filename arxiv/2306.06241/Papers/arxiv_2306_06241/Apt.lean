@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Evgenii Reznichenko, "Almost
-   paratopological groups", arXiv:2306.06241, https://arxiv.org/abs/2306.06241. Original paper
+   paratopological groups", arXiv:2306.06241v1, https://arxiv.org/abs/2306.06241. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,15 +27,15 @@ import Mathlib.Topology.WithTopology
 # Almost Paratopological Groups
 
 This module formalizes the first half of Section 4 (`apt.tex`) of Evgenii Reznichenko, *Almost
-paratopological groups* (`arXiv:2306.06241`):
+paratopological groups* (`arXiv:2306.06241v1`):
 
 - Definition of almost paratopological groups (`IsAlmostParatopologicalGroup`);
-- Theorem `\ref{t:apt:1}`: stability under subgroups, arbitrary products, paratopological groups,
-  Hausdorff quasitopological groups, and continuous bijective homomorphisms onto $T_1$ almost
-  paratopological groups;
-- Example `\ref{e:apt:1}`: the integers with the cofinite topology form a compact $T_1$
-  quasitopological group that is not almost paratopological;
-- Propositions `\ref{p:apt:1}` and `\ref{p:apt:2}`: closure formulas
+- Theorem 5: stability under subgroups, arbitrary products, paratopological groups, Hausdorff
+  quasitopological groups, and continuous bijective homomorphisms onto $T_1$ almost paratopological
+  groups;
+- Example 1: the integers with the cofinite topology form a compact $T_1$ quasitopological group
+  that is not almost paratopological;
+- Propositions 4 and 5: closure formulas
   $\overline{M} = \bigcap_{U \in \mathcal{N}(1)} M U^{-1}
   = \bigcap_{U \in \mathcal{N}(1)} U^{-1} M$,
   the radical $E_G = \bigcap_{U \in \mathcal{N}(1)} \overline{U^{-1}}$, and the closure of the
@@ -48,25 +48,25 @@ paratopological groups* (`arXiv:2306.06241`):
 - `IsAlmostParatopologicalGroup.subgroup`, `IsAlmostParatopologicalGroup.pi`,
   `IsAlmostParatopologicalGroup.of_continuousMul`,
   `IsAlmostParatopologicalGroup.of_t2Space_continuousInv`,
-  `IsAlmostParatopologicalGroup.of_bijective_monoidHom`: Theorem `\ref{t:apt:1}`.
+  `IsAlmostParatopologicalGroup.of_bijective_monoidHom`: Theorem 5.
 - `CofiniteIntGroup`, `cofiniteIntGroup_compact_t1_quasitopological_not_almostParatopological`:
-  Example `\ref{e:apt:1}`.
-- `closure_eq_iInter_mul_inv_nhds`, `closure_eq_iInter_inv_mul_nhds`: Proposition `\ref{p:apt:1}`.
+  Example 1.
+- `closure_eq_iInter_mul_inv_nhds`, `closure_eq_iInter_inv_mul_nhds`: Proposition 4.
 - `antidiagonalGroupSet`, `almostParatopologicalRadical`, `almostParatopologicalRadical_eq_iInter`,
   `isAlmostParatopologicalGroup_iff_radical_eq`, `closure_antidiagonalGroupSet`,
-  `isAlmostParatopologicalGroup_and_t1Space_tfae`: Proposition `\ref{p:apt:2}`.
+  `isAlmostParatopologicalGroup_and_t1Space_tfae`: Proposition 5.
 
 ## Source correspondence
 
 - `apt.tex`:
   - Lines 1--4: `IsAlmostParatopologicalGroup`, `isAlmostParatopologicalGroup_iff`.
-  - Lines 6--20 (`\label{t:apt:1}`): `IsAlmostParatopologicalGroup.subgroup`, `.pi`,
+  - Lines 6--20 (Theorem 5): `IsAlmostParatopologicalGroup.subgroup`, `.pi`,
     `.of_continuousMul`, `.of_t2Space_continuousInv`, `.of_bijective_monoidHom`.
-  - Lines 33--35 (`\label{e:apt:1}`): `CofiniteIntGroup`,
+  - Lines 33--35 (Example 1): `CofiniteIntGroup`,
     `cofiniteIntGroup_compact_t1_quasitopological_not_almostParatopological`.
-  - Lines 38--43 (`\label{p:apt:1}`): `closure_eq_iInter_mul_inv_nhds`,
+  - Lines 38--43 (Proposition 4): `closure_eq_iInter_mul_inv_nhds`,
     `closure_eq_iInter_inv_mul_nhds`.
-  - Lines 50--81 (`\label{p:apt:2}`): `antidiagonalGroupSet`, `almostParatopologicalRadical`,
+  - Lines 50--81 (Proposition 5): `antidiagonalGroupSet`, `almostParatopologicalRadical`,
     `almostParatopologicalRadical_eq_iInter`, `isAlmostParatopologicalGroup_iff_radical_eq`,
     `closure_antidiagonalGroupSet`, `isAlmostParatopologicalGroup_and_t1Space_tfae`.
 -/
@@ -78,7 +78,7 @@ open scoped Pointwise
 
 namespace Papers.arxiv_2306_06241
 
-/-! ### Definition of almost paratopological groups and Theorem `\ref{t:apt:1}` -/
+/-! ### Definition of almost paratopological groups and Theorem 5 -/
 
 /-- A semitopological group $G$ is *almost paratopological* if for every $g \in G$ with
 $1 \notin \overline{\{g\}}$, there exists an open neighborhood $U$ of $1$ such that
@@ -96,7 +96,7 @@ theorem isAlmostParatopologicalGroup_iff {G : Type*} [Group G] [TopologicalSpace
         ∃ U : Set G, IsOpen U ∧ (1 : G) ∈ U ∧ g ∉ U * U :=
   Iff.rfl
 
-/-- **Theorem `\ref{t:apt:1}` (1)**: every subgroup of an almost paratopological group is almost
+/-- **Theorem 5 (1)**: every subgroup of an almost paratopological group is almost
 paratopological. -/
 theorem IsAlmostParatopologicalGroup.subgroup {G : Type*} [Group G] [TopologicalSpace G]
     (hG : IsAlmostParatopologicalGroup G) (H : Subgroup G) :
@@ -118,8 +118,8 @@ theorem IsAlmostParatopologicalGroup.subgroup {G : Type*} [Group G] [Topological
   refine ⟨(a : G), ha, (b : G), hb, ?_⟩
   exact congrArg Subtype.val hab
 
-/-- **Theorem `\ref{t:apt:1}` (2)**: an arbitrary product of almost paratopological groups is
-almost paratopological. -/
+/-- **Theorem 5 (2)**: an arbitrary product of almost paratopological groups is almost
+paratopological. -/
 theorem IsAlmostParatopologicalGroup.pi {ι : Type*} {G : ι → Type*}
     [∀ i, Group (G i)] [∀ i, TopologicalSpace (G i)]
     (hG : ∀ i, IsAlmostParatopologicalGroup (G i)) :
@@ -143,7 +143,7 @@ theorem IsAlmostParatopologicalGroup.pi {ι : Type*} {G : ι → Type*}
   refine ⟨a i, ha, b i, hb, ?_⟩
   exact congrFun hab i
 
-/-- **Theorem `\ref{t:apt:1}` (3)**: every paratopological group is almost paratopological. -/
+/-- **Theorem 5 (3)**: every paratopological group is almost paratopological. -/
 theorem IsAlmostParatopologicalGroup.of_continuousMul {G : Type*} [Group G] [TopologicalSpace G]
     [ContinuousMul G] : IsAlmostParatopologicalGroup G := by
   intro g hg
@@ -161,8 +161,7 @@ theorem IsAlmostParatopologicalGroup.of_continuousMul {G : Type*} [Group G] [Top
   rw [hab] at hmem
   exact hmem (subset_closure (Set.mem_singleton g))
 
-/-- **Theorem `\ref{t:apt:1}` (4)**: every Hausdorff quasitopological group is almost
-paratopological. -/
+/-- **Theorem 5 (4)**: every Hausdorff quasitopological group is almost paratopological. -/
 theorem IsAlmostParatopologicalGroup.of_t2Space_continuousInv {G : Type*} [Group G]
     [TopologicalSpace G] [SeparatelyContinuousMul G] [ContinuousInv G] [T2Space G] :
     IsAlmostParatopologicalGroup G := by
@@ -188,9 +187,8 @@ theorem IsAlmostParatopologicalGroup.of_t2Space_continuousInv {G : Type*} [Group
   rw [hgb] at hgbV₁
   exact Set.disjoint_left.1 hdisj hgbV₁ ha.1.1
 
-/-- **Theorem `\ref{t:apt:1}` (5)**: if there exists a continuous bijective group homomorphism
-from a group with topology $G$ onto a $T_1$ almost paratopological group $H$, then $G$ is almost
-paratopological. -/
+/-- **Theorem 5 (5)**: if there exists a continuous bijective group homomorphism from a group with
+topology $G$ onto a $T_1$ almost paratopological group $H$, then $G$ is almost paratopological. -/
 theorem IsAlmostParatopologicalGroup.of_bijective_monoidHom {G H : Type*} [Group G]
     [TopologicalSpace G] [Group H] [TopologicalSpace H] [T1Space H]
     (hH : IsAlmostParatopologicalGroup H) {φ : G →* H}
@@ -213,7 +211,7 @@ theorem IsAlmostParatopologicalGroup.of_bijective_monoidHom {G H : Type*} [Group
   refine ⟨φ a, ha, φ b, hb, ?_⟩
   simp [map_mul]
 
-/-! ### Example `\ref{e:apt:1}`: integers with the cofinite topology -/
+/-! ### Example 1: integers with the cofinite topology -/
 
 /-- The additive group of integers equipped with the cofinite topology, wrapped in `Multiplicative`
 so group operations use standard multiplicative notation. -/
@@ -270,8 +268,8 @@ private lemma cofiniteInt_inv_continuous :
     rw [hpre]
     exact hfin.image _
 
-/-- **Example `\ref{e:apt:1}`**: the integers equipped with the cofinite topology form a compact
-$T_1$ quasitopological group that is not almost paratopological. -/
+/-- **Example 1**: the integers equipped with the cofinite topology form a compact $T_1$
+quasitopological group that is not almost paratopological. -/
 theorem cofiniteIntGroup_compact_t1_quasitopological_not_almostParatopological :
     CompactSpace CofiniteIntGroup ∧
     T1Space CofiniteIntGroup ∧
@@ -351,10 +349,10 @@ theorem cofiniteIntGroup_compact_t1_quasitopological_not_almostParatopological :
     simp only [fromZ, g, map_mul, MulEquiv.apply_symm_apply, toAdd_mul, toAdd_ofAdd]
     ring
 
-/-! ### Closure formula (`\ref{p:apt:1}`) and radical $E_G$ (`\ref{p:apt:2}`) -/
+/-! ### Closure formula (Proposition 4) and radical $E_G$ (Proposition 5) -/
 
-/-- **Proposition `\ref{p:apt:1}` (right-coset form)**: in a semitopological group $G$, the
-closure of any subset $M \subseteq G$ equals $\bigcap_{U \in \mathcal{N}(1)} M U^{-1}$. -/
+/-- **Proposition 4 (right-coset form)**: in a semitopological group $G$, the closure of any subset
+$M \subseteq G$ equals $\bigcap_{U \in \mathcal{N}(1)} M U^{-1}$. -/
 theorem closure_eq_iInter_mul_inv_nhds {G : Type*} [Group G] [TopologicalSpace G]
     [SeparatelyContinuousMul G] (M : Set G) :
     closure M = ⋂ U ∈ 𝓝 (1 : G), M * U⁻¹ := by
@@ -384,8 +382,8 @@ theorem closure_eq_iInter_mul_inv_nhds {G : Type*} [Group G] [TopologicalSpace G
       group
     rwa [← hmeq]
 
-/-- **Proposition `\ref{p:apt:1}` (left-coset form)**: in a semitopological group $G$, the
-closure of any subset $M \subseteq G$ equals $\bigcap_{U \in \mathcal{N}(1)} U^{-1} M$. -/
+/-- **Proposition 4 (left-coset form)**: in a semitopological group $G$, the closure of any subset
+$M \subseteq G$ equals $\bigcap_{U \in \mathcal{N}(1)} U^{-1} M$. -/
 theorem closure_eq_iInter_inv_mul_nhds {G : Type*} [Group G] [TopologicalSpace G]
     [SeparatelyContinuousMul G] (M : Set G) :
     closure M = ⋂ U ∈ 𝓝 (1 : G), U⁻¹ * M := by
@@ -432,7 +430,7 @@ theorem mem_almostParatopologicalRadical_iff {G : Type*} [Group G] [TopologicalS
     x ∈ almostParatopologicalRadical G ↔ ∀ U ∈ 𝓝 (1 : G), x ∈ closure (U⁻¹) :=
   Set.mem_iInter₂
 
-/-- **Proposition `\ref{p:apt:2}` (1)**: in any semitopological group $G$,
+/-- **Proposition 5 (1)**: in any semitopological group $G$,
 $\overline{\{1\}} \subseteq E_G = \bigcap_{U \in \mathcal{N}(1)} (U^{-1})^2$. -/
 theorem almostParatopologicalRadical_eq_iInter {G : Type*} [Group G] [TopologicalSpace G]
     [SeparatelyContinuousMul G] :
@@ -475,8 +473,8 @@ theorem almostParatopologicalRadical_eq_iInter {G : Type*} [Group G] [Topologica
       rw [hcancel] at hxbV
       exact Set.disjoint_left.1 (Set.disjoint_iff_inter_eq_empty.2 hdisj) hxbV hainv.1
 
-/-- **Proposition `\ref{p:apt:2}` (2)**: a semitopological group $G$ is almost paratopological if
-and only if $E_G = \overline{\{1\}}$. -/
+/-- **Proposition 5 (2)**: a semitopological group $G$ is almost paratopological if and only if
+$E_G = \overline{\{1\}}$. -/
 theorem isAlmostParatopologicalGroup_iff_radical_eq {G : Type*} [Group G] [TopologicalSpace G]
     [SeparatelyContinuousMul G] :
     IsAlmostParatopologicalGroup G ↔ almostParatopologicalRadical G = closure ({1} : Set G) := by
@@ -521,7 +519,7 @@ theorem isAlmostParatopologicalGroup_iff_radical_eq {G : Type*} [Group G] [Topol
     refine ⟨b⁻¹, by simpa using hUV hbU, a⁻¹, by simpa using hUV haU, ?_⟩
     group
 
-/-- **Proposition `\ref{p:apt:2}` (3)**: in any semitopological group $G$,
+/-- **Proposition 5 (3)**: in any semitopological group $G$,
 $\overline{S_G} = \{(x, y) \in G \times G \mid x y \in E_G\}$. -/
 theorem closure_antidiagonalGroupSet {G : Type*} [Group G] [TopologicalSpace G]
     [SeparatelyContinuousMul G] :
@@ -567,8 +565,7 @@ theorem closure_antidiagonalGroupSet {G : Type*} [Group G] [TopologicalSpace G]
       _ = u⁻¹ * (u * v) * v⁻¹ := by rw [← hxy]
       _ = 1 := by group
 
-/-- **Proposition `\ref{p:apt:2}` (4)**: for a semitopological group $G$, the following are
-equivalent:
+/-- **Proposition 5 (4)**: for a semitopological group $G$, the following are equivalent:
 1. $G$ is an almost paratopological $T_1$ group;
 2. $E_G = \{1\}$;
 3. $S_G$ is closed in $G \times G$. -/

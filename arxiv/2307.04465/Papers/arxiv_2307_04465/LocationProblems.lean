@@ -14,11 +14,11 @@ public import Papers.arxiv_2307_04465.Quasiconvex
 /-!
 # Tropically Convex Location Problems, Uniqueness, and Regularization
 
-Formalization of Section 5 (`\label{sec:locProb}`, lines 815–901) and Corollary `\label{cor:reg}`
+Formalization of Section 5 (lines 815–901) and Corollary 27
 (lines 1056–1058) of Andrei Comăneci, *Tropical convexity in location problems*
 (`arXiv:2307.04465v1`, `main.tex`):
 
-1. **General tropically convex location problems (Theorem `\label{th:locationTropConv}`,
+1. **General tropically convex location problems (Theorem 20,
    lines 834–864, and coordinate-wise strictness at line 1052)**:
    - `Papers.arxiv_2307_04465.locationObj`: aggregated objective
      $h(x) = g(f_1(x), \dots, f_m(x))$.
@@ -32,13 +32,13 @@ Formalization of Section 5 (`\label{sec:locProb}`, lines 815–901) and Corollar
      monotone in coordinate $i_0$ on $\mathbb{R}^m_{\ge 0}$ and $f_{i_0}$ is strictly
      $\triangle$-star-quasiconvex with kernel $v_{i_0}$, every global minimizer of $h$ lies in
      $\mathrm{tconv}^{\max}(v_1, \dots, v_m)$.
-2. **Regularization inside the hull (Corollary `\label{cor:reg}`, lines 1056–1058)**:
+2. **Regularization inside the hull (Corollary 27, lines 1056–1058)**:
    `Papers.arxiv_2307_04465.mem_maxTropHull_of_isMinOn_regularized`: adding
    $\lambda f_{\mathrm{reg}}(x)$ ($\lambda > 0$) with $f_{\mathrm{reg}}$ strictly
    $\triangle$-star-quasiconvex at a kernel $v_0 \in \mathrm{tconv}^{\max}(v_1, \dots, v_m)$ forces
    all global minimizers of $h(x) + \lambda f_{\mathrm{reg}}(x)$ into
    $\mathrm{tconv}^{\max}(v_1, \dots, v_m)$.
-3. **Strict convexity and unique minimizers (Lemma `\label{lem:unique-sol}`, lines 878–900)**:
+3. **Strict convexity and unique minimizers (Lemma 22, lines 878–900)**:
    `Papers.arxiv_2307_04465.strictConvexOn_locationObj` and
    `Papers.arxiv_2307_04465.subsingleton_isMinOn_locationObj`.
 
@@ -46,14 +46,14 @@ Formalization of Section 5 (`\label{sec:locProb}`, lines 815–901) and Corollar
 
 Anchored to `main.tex` (`arXiv:2307.04465v1`, lines 815–901 and
 1052–1058):
-* Theorem `\label{th:locationTropConv}` (lines 834–864) & line 1052:
+* Theorem 20 (lines 834–864) & line 1052:
   `exists_mem_maxTropHull_locationObj_le`, `exists_mem_maxTropHull_isMinOn_locationObj`,
   `mem_maxTropHull_of_isMinOn_locationObj_of_coord`, `mem_maxTropHull_of_isMinOn_locationObj`.
-* Lemma `\label{lem:unique-sol}` (lines 878–900):
+* Lemma 22 (lines 878–900):
   `strictConvexOn_locationObj_of_exists_strictConvex`,
   `strictConvexOn_locationObj_of_strictGauge_not_collinear`, `strictConvexOn_locationObj`,
   `subsingleton_isMinOn_locationObj`.
-* Corollary `\label{cor:reg}` (lines 1056–1058): `mem_maxTropHull_of_isMinOn_regularized`.
+* Corollary 27 (lines 1056–1058): `mem_maxTropHull_of_isMinOn_regularized`.
 
 ## Formalization Notes
 
@@ -200,7 +200,7 @@ private lemma exists_point_descent_step {m : ℕ} [NeZero m]
     exact hk i hyk
   exact ⟨y, Set.ncard_lt_ncard hsub (Set.toFinite _), hlt⟩
 
-/-- **Theorem `\label{th:locationTropConv}` (part 1 — existence in the hull)**:
+/-- **Theorem 20 (part 1 — existence in the hull)**:
 Given `v : Fin m → ProjTorus ι` (`[NeZero m]`), nonnegative `△`-star-quasiconvex functions
 `f i` with kernel `v i`, and `g : (Fin m → ℝ) → ℝ` monotone on `orthantNonneg (Fin m)`, every
 `x : ProjTorus ι` admits `xOpt ∈ maxTropHull (Set.range v)` with
@@ -235,7 +235,7 @@ theorem exists_mem_maxTropHull_locationObj_le {m : ℕ} [NeZero m]
         exact ⟨xOpt, hxOpt_hull, hxOpt_le.trans hy_le⟩
   exact hrec (activeDropCoords v x).ncard x le_rfl
 
-/-- **Theorem `\label{th:locationTropConv}` (part 1 — global minimizer in the hull)**:
+/-- **Theorem 20 (part 1 — global minimizer in the hull)**:
 Every global minimizer of `locationObj f g` yields a global minimizer inside
 `maxTropHull (Set.range v)`. -/
 theorem exists_mem_maxTropHull_isMinOn_locationObj {m : ℕ} [NeZero m]
@@ -248,7 +248,7 @@ theorem exists_mem_maxTropHull_isMinOn_locationObj {m : ℕ} [NeZero m]
     exists_mem_maxTropHull_locationObj_le v hf hf0 hg x
   exact ⟨xOpt, hxOpt_hull, fun z hz ↦ hxOpt_le.trans (hx hz)⟩
 
-/-- **Theorem `\label{th:locationTropConv}` (part 2 — coordinate-wise strict variant, line 1052)**:
+/-- **Theorem 20 (part 2 — coordinate-wise strict variant, line 1052)**:
 If `g` is strictly monotone in coordinate `i₀` on `orthantNonneg (Fin m)` and `f i₀` is strictly
 `△`-star-quasiconvex with kernel `v i₀`, then every global minimizer of `locationObj f g` lies
 inside `maxTropHull (Set.range v)`. -/
@@ -276,7 +276,7 @@ theorem mem_maxTropHull_of_isMinOn_locationObj_of_coord {m : ℕ} [NeZero m]
       (mem_geodesicSeg_iff_canonCoord_le.mpr (hy_coord i₀).le) hyx_ne
   exact not_lt_of_ge (hx (Set.mem_univ y)) hy_lt
 
-/-- **Theorem `\label{th:locationTropConv}` (part 2 — global strict variant, line 840)**:
+/-- **Theorem 20 (part 2 — global strict variant, line 840)**:
 If `g` is strictly monotone on `orthantNonneg (Fin m)` and at least one `f i₀` is strictly
 `△`-star-quasiconvex with kernel `v i₀`, then every global minimizer of `locationObj f g` lies
 inside `maxTropHull (Set.range v)`. -/
@@ -291,7 +291,7 @@ theorem mem_maxTropHull_of_isMinOn_locationObj {m : ℕ} [NeZero m]
   exact mem_maxTropHull_of_isMinOn_locationObj_of_coord v hf hf0
     (StrictMonoOn.strictMonoInCoord hg i₀) hi₀ hx
 
-/-- **Corollary `\label{cor:reg}` (lines 1056–1058)**:
+/-- **Corollary 27 (lines 1056–1058)**:
 For any `v₀ ∈ maxTropHull (Set.range v)`, nonnegative strictly `△`-star-quasiconvex `f_reg` with
 kernel `v₀`, and `lam > 0`, every global minimizer of `x ↦ locationObj f g x + lam * f_reg x`
 lies in `maxTropHull (Set.range v)`. -/
@@ -361,7 +361,7 @@ theorem mem_maxTropHull_of_isMinOn_regularized {m : ℕ}
 
 end GeneralLocation
 
-/-! ### 2. Strict Convexity and Uniqueness (Lemma `\label{lem:unique-sol}`) -/
+/-! ### 2. Strict Convexity and Uniqueness (Lemma 22) -/
 
 section Uniqueness
 
@@ -405,7 +405,7 @@ private lemma strictConvexOn_locationObj_of_exists_strict_combo {ι : Type*} {m 
   rw [locationObj_def, locationObj_def, locationObj_def]
   exact hg_lt.trans_le hg_le
 
-/-- **Lemma `\label{lem:unique-sol}` (case a)**:
+/-- **Lemma 22 (case a)**:
 If `g` is convex and strictly monotone on `orthantNonneg (Fin m)`, each `f i` is convex and
 nonnegative on `ProjTorus ι`, and at least one `f i₀` is strictly convex, then `locationObj f g`
 is strictly convex on `ProjTorus ι`. -/
@@ -421,7 +421,7 @@ theorem strictConvexOn_locationObj_of_exists_strictConvex {ι : Type*} {m : ℕ}
   intro x y hxy a b ha hb hab
   exact ⟨i₀, by simpa [smul_eq_mul] using hi₀.2 (Set.mem_univ x) (Set.mem_univ y) hxy ha hb hab⟩
 
-/-- **Lemma `\label{lem:unique-sol}` (case b)**:
+/-- **Lemma 22 (case b)**:
 If `g` is convex and strictly monotone on `orthantNonneg (Fin m)`, each `f i x = γ i (x - v i)`
 for a strict gauge `γ i` on `ProjTorus ι`, and `v` is not collinear (`¬IsCollinearPoints v`),
 then `locationObj f g` is strictly convex on `ProjTorus ι`. -/
@@ -485,8 +485,8 @@ theorem strictConvexOn_locationObj_of_strictGauge_not_collinear {ι : Type*} {m 
     _ = a * γ i₀ (x - v i₀) + b * γ i₀ (y - v i₀) := by
           rw [(hγ i₀).isGauge.posHom _ ha.le, (hγ i₀).isGauge.posHom _ hb.le]
 
-/-- **Lemma `\label{lem:unique-sol}` (strict convexity)**:
-Combines cases (a) and (b) of Lemma `\label{lem:unique-sol}`. -/
+/-- **Lemma 22 (strict convexity)**:
+Combines cases (a) and (b) of Lemma 22. -/
 theorem strictConvexOn_locationObj {ι : Type*} {m : ℕ}
     (v : Fin m → ProjTorus ι) {f : Fin m → ProjTorus ι → ℝ}
     (hf_conv : ∀ i, ConvexOn ℝ Set.univ (f i)) (hf0 : ∀ i x, 0 ≤ f i x)
@@ -516,7 +516,7 @@ theorem subsingleton_isMinOn_of_strictConvexOn {E : Type*} [AddCommGroup E] [Mod
   have hy_eq : h y = h x := le_antisymm (hy (Set.mem_univ x)) (hx (Set.mem_univ y))
   linarith
 
-/-- **Lemma `\label{lem:unique-sol}` (uniqueness of global minimizers)**:
+/-- **Lemma 22 (uniqueness of global minimizers)**:
 Under the hypotheses of `strictConvexOn_locationObj`, the set of global minimizers of
 `locationObj f g` is a subsingleton. -/
 theorem subsingleton_isMinOn_locationObj {ι : Type*} {m : ℕ}

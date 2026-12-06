@@ -20,7 +20,7 @@ import Mathlib.Data.Sym.NatCard
 # Tropically Convex Consensus Methods and Phylogenetic Tree Space
 
 This module formalizes under standard Lean axioms the tropical phylogenetic consensus theory
-from Section 7 (`\label{sec:tropConsensus}`, lines 1183--1288) of Andrei Comăneci,
+from Section 7 (lines 1183–1288) of Andrei Comăneci,
 *Tropical convexity in location problems* (`arXiv:2307.04465v1`):
 
 1. **Taxon pairs, ultrametric matrices, and tree space**:
@@ -36,7 +36,7 @@ from Section 7 (`\label{sec:tropConsensus}`, lines 1183--1288) of Andrei Comăne
    `Papers.arxiv_2307_04465.nonNestingTreeSpace`,
    `Papers.arxiv_2307_04465.IsParetoOnNestings`, and
    `Papers.arxiv_2307_04465.IsCoParetoOnNestings`, proving the projective lift and ultrametric
-   matrix equivalences for `\eqref{eq:nesting}`, geometric characterizations of Pareto and
+   matrix equivalences for Eq. (6), geometric characterizations of Pareto and
    co-Pareto methods, max-tropical convexity of both nesting strata, and both Pareto properties
    for every tropically convex consensus method.
 3. **Tropical median objective and supermajority rule**: `Papers.arxiv_2307_04465.asymMedianObj`,
@@ -116,17 +116,16 @@ from Section 7 (`\label{sec:tropConsensus}`, lines 1183--1288) of Andrei Comăne
 
 ## Source correspondence
 
-Corresponds to `main.tex`, Section 7 (`\label{sec:tropConsensus}`,
-lines 1183--1288 of `arXiv:2307.04465v1`):
-* `\eqref{eq:ultrametric}` and tree space (lines 1190--1206):
+Corresponds to `main.tex`, Section 7 (lines 1183–1288 of `arXiv:2307.04465v1`):
+* Eq. (5) and tree space (lines 1190–1206):
   `Papers.arxiv_2307_04465.TaxonPair`, `Papers.arxiv_2307_04465.IsUltrametricMatrix`,
   `Papers.arxiv_2307_04465.ultrametricToVec`, `Papers.arxiv_2307_04465.treeSpace`,
   `Papers.arxiv_2307_04465.mem_preimage_treeSpace_iff`,
   `Papers.arxiv_2307_04465.isClosed_treeSpace`,
   `Papers.arxiv_2307_04465.isMaxTropConvex_treeSpace`.
-* Definition 30 (line 1217): `Papers.arxiv_2307_04465.IsTropConvexConsensus`,
+* Definition 32 (line 1217): `Papers.arxiv_2307_04465.IsTropConvexConsensus`,
   `Papers.arxiv_2307_04465.IsTropConvexConsensus.mem_treeSpace`.
-* `\eqref{eq:nesting}` and Remark `\label{rmk:geomPareto}` (lines 1228--1245):
+* Eq. (6) and Remark 33 (lines 1228–1245):
   `Papers.arxiv_2307_04465.DisplaysNesting`,
   `Papers.arxiv_2307_04465.displaysNesting_iff_matrix`,
   `Papers.arxiv_2307_04465.nestingTreeSpace`, `Papers.arxiv_2307_04465.nonNestingTreeSpace`,
@@ -134,12 +133,12 @@ lines 1183--1288 of `arXiv:2307.04465v1`):
   `Papers.arxiv_2307_04465.IsCoParetoOnNestings`,
   `Papers.arxiv_2307_04465.isParetoOnNestings_iff_mem_nestingTreeSpace`,
   `Papers.arxiv_2307_04465.isCoParetoOnNestings_iff_mem_nonNestingTreeSpace`.
-* Proposition `\label{prop:consensusPareto}` (lines 1251--1261):
+* Proposition 34 (lines 1251–1261):
   `Papers.arxiv_2307_04465.isMaxTropConvex_nestingTreeSpace`,
   `Papers.arxiv_2307_04465.isMaxTropConvex_nonNestingTreeSpace`,
   `Papers.arxiv_2307_04465.IsTropConvexConsensus.isParetoOnNestings`,
   `Papers.arxiv_2307_04465.IsTropConvexConsensus.isCoParetoOnNestings`.
-* Proposition `\label{prop:majRuleTropMedian}` (lines 1267--1277):
+* Proposition 35 (lines 1267–1277):
   `Papers.arxiv_2307_04465.asymMedianObj`,
   `Papers.arxiv_2307_04465.exists_isMinOn_asymMedianObj`,
   `Papers.arxiv_2307_04465.mem_maxTropHull_of_isMinOn_asymMedianObj`,

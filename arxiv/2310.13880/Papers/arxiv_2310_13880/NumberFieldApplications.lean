@@ -38,15 +38,15 @@ import TauCeti.RingTheory.Polynomial.FactorDegrees
 /-!
 # Proposition 2 and Theorem 2 over Algebraic Number Fields
 
-This module formalizes Proposition 2 (`\label{singleton}`) and Theorem 2 (`\label{application}`)
+This module formalizes Proposition 2 (`lines 408–411`) and Theorem 2 (`lines 145–152`)
 from M. Krithika and P. Vanchinathan, *An Elementary Problem in Galois Theory about the Roots of
 Irreducible Polynomials* (`arXiv:2310.13880`):
 
-1. **Proposition 2 (`\label{singleton}`, `lines 408–411`)**: proved under standard Lean axioms,
+1. **Proposition 2 (`lines 408–411`)**: proved under standard Lean axioms,
    for any algebraic number field `K` and integer `n ≥ 3`, there exists a monic irreducible
    polynomial `f : K[X]` of degree `n` with full symmetric Galois group `Sₙ` and singleton root
    clusters (`polyClusterSize K f = 1`).
-2. **Theorem 2 (`\label{application}`, `lines 145–152`)**:
+2. **Theorem 2 (`lines 145–152`)**:
    - Part (a): for any number field `K`, `n ≥ 3`, and `d ≥ 1`, there exists an irreducible
      polynomial `f : K[X]` of degree `n * d` with `polyClusterSize K f = d`.
    - Part (b): for `K = ℚ` and any positive even `d`, there exists an irreducible polynomial
@@ -65,8 +65,8 @@ Irreducible Polynomials* (`arXiv:2310.13880`):
 ## Source correspondence
 
 - `main.tex`:
-  - Proposition 2 (`\label{singleton}`, `lines 408–411`).
-  - Theorem 2 (`\label{application}`, `lines 145–152`, proofs `lines 435–465`).
+  - Proposition 2 (`lines 408–411`).
+  - Theorem 2 (`lines 145–152`, proofs `lines 435–465`).
 -/
 
 public section

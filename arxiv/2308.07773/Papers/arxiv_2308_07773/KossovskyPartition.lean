@@ -21,14 +21,16 @@ scaled first-digit characterization, the reciprocal-density probability measure 
 George Andrews' limit theorem for the generalized rank probabilities.
 
 ## Source correspondence (`Benf_11_Aug.tex`, arXiv:2308.07773v1)
-- `\label{KP1}` (lines 832--834): `kossovskyTruncatedPartition_eq_Ioi`,
+- Appendix 1, Equation (37) (lines 832--834): `kossovskyTruncatedPartition_eq_Ioi`,
   `kossovskyTruncatedPartition_disjoint_Ioo`, `kossovskyTruncatedPartition_pairwiseDisjoint`.
-- `\label{KP2}` (lines 836--841): `existsUnique_zpow_mul_Ico_of_pos`,
+- Appendix 1, Equation (38) (lines 836--841): `existsUnique_zpow_mul_Ico_of_pos`,
   `kossovskyShiftedPartition_eq_Ioi`.
-- `\label{KP3}` and base-$(D+1)$ remark (lines 845--850): `kossovskyScaledPartition_eq_Ioi`,
-  `mem_const_mul_sigmaFD_iff_rankFD_div`, `mem_const_mul_sigmaFD_add_one_iff`.
-- `\label{LFDlim}` (lines 856--861): `reciprocalMeasure`, `isProbabilityMeasure_reciprocalMeasure`,
-  `reciprocalRankProb`, `tendsto_reciprocalRankProb_atTop`.
+- Appendix 1, Equation (39) and base-$(D+1)$ remark (lines 845--850):
+  `kossovskyScaledPartition_eq_Ioi`, `mem_const_mul_sigmaFD_iff_rankFD_div`,
+  `mem_const_mul_sigmaFD_add_one_iff`.
+- Appendix 1, Equation (40) (lines 856--861): `reciprocalMeasure`,
+  `isProbabilityMeasure_reciprocalMeasure`, `reciprocalRankProb`,
+  `tendsto_reciprocalRankProb_atTop`.
 -/
 
 public section

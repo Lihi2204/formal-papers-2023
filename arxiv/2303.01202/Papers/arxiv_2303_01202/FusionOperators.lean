@@ -55,17 +55,15 @@ Frames in Hilbert Spaces* (`arXiv:2303.01202v1`), proved under standard Lean axi
 
 Corresponds to `Main.tex:463-654` of `Main.tex`
 (`arXiv:2303.01202v1`):
-- Lemma `\ref{adjointlemma}`, Theorem `\ref{synthesisthm}`, and Remark `\ref{unconditional}`
-  (`Main.tex:469-520`)
-- Theorem `\ref{fusionframethm}` and Eq. `\eqref{fusionframereconstruction}` (`Main.tex:522-567`)
-- Lemma `\ref{globalisfusionre}` (`Main.tex:569-588`)
-- Corollary `\ref{charoffusfr}` and Corollary `\ref{tightfusionchar}` (`Main.tex:590-611`)
-- Theorem `\ref{fusionframechar}` and Proposition `\ref{L Caracterizacion fusion frames}`
-  (`Main.tex:613-654`)
+- Lemma 3, Theorem 11, and Remark 2 (`Main.tex:469-520`)
+- Theorem 12 and Eq. (11) (`Main.tex:522-567`)
+- Lemma 4 (`Main.tex:569-588`)
+- Corollary 3 and Corollary 4 (`Main.tex:590-611`)
+- Theorem 13 and Proposition 1 (`Main.tex:613-654`)
 
 ## Formalization Notes
 
-- In Lemma `\ref{globalisfusionre}` (`Main.tex:569-588`), over an infinite index set `I`, assuming
+- In Lemma 4 (`Main.tex:569-588`), over an infinite index set `I`, assuming
   only fiberwise dual frames `φd i` without a uniform upper frame bound `sup_i B_i^d < ∞` (which
   the survey itself explicitly imposes in Subsection 6.3 at `Main.tex:1700-1702`) does not ensure
   that `vφd` or `S_V⁻¹ vφd` is Bessel or a frame (`exists_fusionFrameSystem_dual_not_bessel`). We
@@ -83,7 +81,7 @@ open scoped InnerProductSpace ENNReal NNReal lp
 
 namespace Papers.arxiv_2303_01202
 
-/-! ### Fusion Frame Operators (`Lemma \ref{adjointlemma}`, `Theorem \ref{synthesisthm}`) -/
+/-! ### Fusion Frame Operators (`Lemma 3`, `Theorem 11`) -/
 
 section FusionOperatorsSection
 

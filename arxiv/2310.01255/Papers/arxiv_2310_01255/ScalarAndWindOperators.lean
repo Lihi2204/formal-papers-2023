@@ -59,9 +59,10 @@ using standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - `Papers.arxiv_2310_01255.no_mass_conserving_and_const_preserving_of_volume_mismatch`:
   Impossibility of simultaneous local mass conservation and constant-density preservation when
   terrain-following orography causes coarse and summed fine cell volumes to differ.
-- `Papers.arxiv_2310_01255.windRestriction`, `Papers.arxiv_2310_01255.windProlongation`:
-  Area-weighted exterior-face restriction $\mathcal{A}_u$ and flux-conserving prolongation
-  $\mathcal{B}_u$ with interior-face interpolation.
+- `Papers.arxiv_2310_01255.windRestriction`, `Papers.arxiv_2310_01255.windProlongation`,
+  `Papers.arxiv_2310_01255.windProlongationDep`: Area-weighted exterior-face restriction
+  $\mathcal{A}_u$ and flux-conserving prolongation $\mathcal{B}_u$ (both uniform and
+  face-dependent subdivision count $N_g$) with interior-face interpolation.
 
 ## Source correspondence
 
@@ -73,11 +74,13 @@ using standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - Section 4.2: Density operators
   $\mathcal{A}_\rho, \mathcal{I}_\rho, \mathcal{B}_\rho$ and local mass conservation.
 - Section 4.3: Wind field operators $\mathcal{A}_u, \mathcal{B}_u$
-  and face flux conservation.
+  and face flux conservation (`main.tex:532-567`, Eqs. (25)–(26)).
 
 ## Formalization Notes
 
-None in these sections.
+`windProlongation` models a uniform face subdivision count $N_g : \mathbb{N}$ while
+`windProlongationDep` handles face-dependent $N_g(i, k, f)$ (`main.tex:544`), matching
+`windRestrictionDep` in `DiscreteDivergence.lean`.
 -/
 
 public section
@@ -88,7 +91,7 @@ section PressureMapping
 
 variable {ι κ σ : Type*}
 
-/-- Restriction operator $\mathcal{A}_\Pi$ (, Eq. at line 480)
+/-- Restriction operator $\mathcal{A}_\Pi$ (Section 4.1, Eq. (18) at `main.tex:480`)
 mapping fine-mesh Exner pressure or potential temperature fields to a coarse mesh by taking the
 arithmetic mean over the $N_j$ fine cells nested within each coarse cell `(i, k)`. -/
 @[expose]
@@ -108,7 +111,7 @@ theorem pressureRestriction_apply (N_j : ℕ) (pHat : ι → κ → Fin N_j → 
     pressureRestriction N_j pHat i k = (N_j : ℝ)⁻¹ * ∑ j : Fin N_j, pHat i k j := by
   simp [pressureRestriction_def]
 
-/-- Identification operator $\mathcal{I}_\Pi$ (, Eq. at line 484)
+/-- Identification operator $\mathcal{I}_\Pi$ (Section 4.1, Eq. (19) at `main.tex:484`)
 assigning the coarse-cell value $\Pi|_i^k$ to every fine cell `(i, k, j)` nested within it. -/
 @[expose]
 def pressureIdentification (N_j : ℕ) : (ι → κ → ℝ) →ₗ[ℝ] (ι → κ → Fin N_j → ℝ) where
@@ -125,9 +128,9 @@ theorem pressureIdentification_def (N_j : ℕ) :
 theorem pressureIdentification_apply (N_j : ℕ) (p : ι → κ → ℝ) (i : ι) (k : κ) (j : Fin N_j) :
     pressureIdentification N_j p i k j = p i k := rfl
 
-/-- Stencil reconstruction operator $\mathcal{R}_\Pi$ (, Eq. at
-line 494) computing fine-cell values as a weighted sum over neighbouring coarse cells indexed by
-`σ` with weights `w i k j l` and stencil map `idx i k l`. -/
+/-- Stencil reconstruction operator $\mathcal{R}_\Pi$ (Section 4.1, Eq. (21) at `main.tex:494`)
+computing fine-cell values as a weighted sum over neighbouring coarse cells indexed by `σ` with
+weights `w i k j l` and stencil map `idx i k l`. -/
 @[expose]
 def stencilReconstruction [Fintype σ] {N_j : ℕ}
     (w : ι → κ → Fin N_j → σ → ℝ) (idx : ι → κ → σ → ι × κ) :
@@ -149,7 +152,7 @@ theorem stencilReconstruction_apply [Fintype σ] {N_j : ℕ}
       ∑ l : σ, w i k j l * p (idx i k l).1 (idx i k l).2 := rfl
 
 /-- Recovery-type prolongation operator $\mathcal{B}_\Pi$ for Exner pressure and potential
-temperature (, Eq. at line 502), defined via `recoveryProlongation`
+temperature (Section 4.1, Eq. (22) at `main.tex:502`), defined via `recoveryProlongation`
 from `pressureRestriction`, `pressureIdentification`, and `stencilReconstruction`. -/
 @[expose]
 noncomputable def pressureProlongation [Fintype σ] (N_j : ℕ)
@@ -185,15 +188,15 @@ theorem pressureProlongation_apply_expanded [Fintype σ] (N_j : ℕ)
   simp only [pressureProlongation_apply, one_div]
   ring
 
-/-- Requirement 1 (`\ref{req:simple reversibility}`, Eq. `\ref{eqn:pressure reversibility}`):
-`pressureRestriction N_j` is a left inverse to `pressureIdentification N_j` when `0 < N_j`. -/
+/-- Requirement 1 (Eq. (20)): `pressureRestriction N_j` is a left inverse to
+`pressureIdentification N_j` when `0 < N_j`. -/
 theorem pressureRestriction_identification {N_j : ℕ} (hNj : 0 < N_j) (p : ι → κ → ℝ) :
     pressureRestriction N_j (pressureIdentification N_j p) = p := by
   ext i k
   have hne : (N_j : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.ne_of_gt hNj)
   simp [hne]
 
-/-- Property 1 (`\ref{prop:reversibility}`): `pressureRestriction N_j` is a left inverse to
+/-- Property 1: `pressureRestriction N_j` is a left inverse to
 `pressureProlongation N_j w idx` when `0 < N_j`. -/
 theorem pressureRestriction_prolongation [Fintype σ] {N_j : ℕ} (hNj : 0 < N_j)
     (w : ι → κ → Fin N_j → σ → ℝ) (idx : ι → κ → σ → ι × κ) (p : ι → κ → ℝ) :
@@ -201,12 +204,11 @@ theorem pressureRestriction_prolongation [Fintype σ] {N_j : ℕ} (hNj : 0 < N_j
   recoveryProlongation_reversibility
     (fun q => pressureRestriction_identification hNj q) (stencilReconstruction w idx) p
 
-/-- Requirement 2 (`\ref{req:zero preservation}`): `pressureRestriction N_j` preserves zero. -/
+/-- Requirement 2: `pressureRestriction N_j` preserves zero. -/
 theorem pressureRestriction_zero (N_j : ℕ) :
     pressureRestriction (ι := ι) (κ := κ) N_j 0 = 0 := map_zero _
 
-/-- Requirement 2 (`\ref{req:zero preservation}`): `pressureProlongation N_j w idx` preserves
-zero. -/
+/-- Requirement 2: `pressureProlongation N_j w idx` preserves zero. -/
 theorem pressureProlongation_zero [Fintype σ] (N_j : ℕ)
     (w : ι → κ → Fin N_j → σ → ℝ) (idx : ι → κ → σ → ι × κ) :
     pressureProlongation N_j w idx 0 = 0 := map_zero _
@@ -236,8 +238,8 @@ theorem pressureProlongation_const [Fintype σ] {N_j : ℕ} (hNj : 0 < N_j)
   recoveryProlongation_exact_of_reproduction
     (stencilReconstruction_const idx hw c) (pressureRestriction_const hNj c)
 
-/-- Property 9 (`\ref{prop:accuracy}`): if the stencil reconstruction reproduces a target fine
-field `pExact` whose cell average is `p`, then `pressureProlongation` reproduces `pExact`. -/
+/-- Property 9: if the stencil reconstruction reproduces a target fine field `pExact` whose cell
+average is `p`, then `pressureProlongation` reproduces `pExact`. -/
 theorem pressureProlongation_exact_of_stencil_exact [Fintype σ] {N_j : ℕ}
     {w : ι → κ → Fin N_j → σ → ℝ} {idx : ι → κ → σ → ι × κ}
     {p : ι → κ → ℝ} {pExact : ι → κ → Fin N_j → ℝ}
@@ -246,10 +248,10 @@ theorem pressureProlongation_exact_of_stencil_exact [Fintype σ] {N_j : ℕ}
     pressureProlongation N_j w idx p = pExact :=
   recoveryProlongation_exact_of_reproduction hR hA
 
-/-- Second-order spatial accuracy corollary (`\ref{prop:accuracy}`, Property 9): if stencil
-weights sum to `1` and reconstruct coarse cell-centre coordinates `(x, y, z)` to fine cell-centre
-coordinates `(xHat, yHat, zHat)` whose cell averages recover `(x, y, z)`, then
-`pressureProlongation` reproduces any affine function $a_0 + a_1 x + a_2 y + a_3 z$ exactly. -/
+/-- Second-order spatial accuracy corollary (Property 9): if stencil weights sum to `1` and
+reconstruct coarse cell-centre coordinates `(x, y, z)` to fine cell-centre coordinates
+`(xHat, yHat, zHat)` whose cell averages recover `(x, y, z)`, then `pressureProlongation`
+reproduces any affine function $a_0 + a_1 x + a_2 y + a_3 z$ exactly. -/
 theorem pressureProlongation_affine_exact [Fintype σ] {N_j : ℕ} (hNj : 0 < N_j)
     {w : ι → κ → Fin N_j → σ → ℝ} {idx : ι → κ → σ → ι × κ}
     {x y z : ι → κ → ℝ} {xHat yHat zHat : ι → κ → Fin N_j → ℝ}
@@ -358,9 +360,9 @@ section DensityMapping
 
 variable {ι κ : Type*}
 
-/-- Volume-weighted density restriction operator $\mathcal{A}_\rho$ (,
-Eq. `\ref{eqn:restriction_rho}`) mapping fine-mesh densities `rhoHat` on nested cells of volumes
-`Vf` to coarse cells of volume `Vc`. -/
+/-- Volume-weighted density restriction operator $\mathcal{A}_\rho$ (Section 4.2,
+Eq. (23)) mapping fine-mesh densities `rhoHat` on nested cells of volumes `Vf` to coarse cells of
+volume `Vc`. -/
 @[expose]
 noncomputable def densityRestriction {N_j : ℕ} (Vc : ι → κ → ℝ) (Vf : ι → κ → Fin N_j → ℝ) :
     (ι → κ → Fin N_j → ℝ) →ₗ[ℝ] (ι → κ → ℝ) where
@@ -379,9 +381,8 @@ theorem densityRestriction_apply {N_j : ℕ} (Vc : ι → κ → ℝ) (Vf : ι �
       (Vc i k)⁻¹ * ∑ j : Fin N_j, rhoHat i k j * Vf i k j := by
   simp [densityRestriction_def]
 
-/-- Mass-conserving density identification operator $\mathcal{I}_\rho$ (,
-Eq. `\ref{eqn:identification_rho}`) distributing coarse-cell mass equally among the $N_j$ nested
-fine cells. -/
+/-- Mass-conserving density identification operator $\mathcal{I}_\rho$ (Section 4.2,
+Eq. (24)) distributing coarse-cell mass equally among the $N_j$ nested fine cells. -/
 @[expose]
 noncomputable def densityIdentification (N_j : ℕ) (Vc : ι → κ → ℝ) (Vf : ι → κ → Fin N_j → ℝ) :
     (ι → κ → ℝ) →ₗ[ℝ] (ι → κ → Fin N_j → ℝ) where
@@ -399,7 +400,7 @@ theorem densityIdentification_apply (N_j : ℕ) (Vc : ι → κ → ℝ) (Vf : �
     densityIdentification N_j Vc Vf rho i k j =
       (Vc i k / ((N_j : ℝ) * Vf i k j)) * rho i k := rfl
 
-/-- Recovery-type density prolongation operator $\mathcal{B}_\rho$ (,
+/-- Recovery-type density prolongation operator $\mathcal{B}_\rho$ (Section 4.2,
 lines 528–530), combining `densityRestriction`, `densityIdentification`, and a reconstruction
 operator `R_op`. -/
 @[expose]
@@ -449,8 +450,8 @@ theorem densityIdentification_local_mass_conservation {N_j : ℕ} (hNj : 0 < N_j
   rw [Finset.sum_congr rfl (fun j _ => hterm j), Finset.sum_const, Finset.card_univ,
     Fintype.card_fin, nsmul_eq_mul, mul_div_cancel₀ _ hNj_ne]
 
-/-- Requirement 1 (`\ref{req:simple reversibility}`, Section 4.2 line 526): `densityRestriction` is
-a left inverse to `densityIdentification` when `0 < N_j` and cell volumes are nonzero. -/
+/-- Requirement 1 (Section 4.2, line 526): `densityRestriction` is a left inverse to
+`densityIdentification` when `0 < N_j` and cell volumes are nonzero. -/
 theorem densityRestriction_identification {N_j : ℕ} (hNj : 0 < N_j)
     {Vc : ι → κ → ℝ} {Vf : ι → κ → Fin N_j → ℝ}
     (hVc : ∀ i k, Vc i k ≠ 0) (hVf : ∀ i k j, Vf i k j ≠ 0) (rho : ι → κ → ℝ) :
@@ -486,8 +487,8 @@ theorem densityProlongation_local_mass_conservation {N_j : ℕ} (hNj : 0 < N_j)
     densityIdentification_local_mass_conservation hNj Vc rho hVf,
     sub_self, zero_add]
 
-/-- Property 1 (`\ref{prop:reversibility}`): `densityRestriction` is a left inverse to
-`densityProlongation` when `0 < N_j` and cell volumes are nonzero. -/
+/-- Property 1: `densityRestriction` is a left inverse to `densityProlongation` when `0 < N_j` and
+cell volumes are nonzero. -/
 theorem densityRestriction_prolongation {N_j : ℕ} (hNj : 0 < N_j)
     {Vc : ι → κ → ℝ} {Vf : ι → κ → Fin N_j → ℝ}
     (hVc : ∀ i k, Vc i k ≠ 0) (hVf : ∀ i k j, Vf i k j ≠ 0)
@@ -506,11 +507,11 @@ theorem densityRestriction_prolongation_at {N_j : ℕ} (hNj : 0 < N_j)
   rw [densityProlongation_local_mass_conservation hNj R_op rho hVc hVf]
   field_simp [hVc]
 
-/-- Requirement 2 (`\ref{req:zero preservation}`): `densityRestriction` preserves zero. -/
+/-- Requirement 2: `densityRestriction` preserves zero. -/
 theorem densityRestriction_zero {N_j : ℕ} (Vc : ι → κ → ℝ) (Vf : ι → κ → Fin N_j → ℝ) :
     densityRestriction Vc Vf 0 = 0 := map_zero _
 
-/-- Requirement 2 (`\ref{req:zero preservation}`): `densityProlongation` preserves zero. -/
+/-- Requirement 2: `densityProlongation` preserves zero. -/
 theorem densityProlongation_zero (N_j : ℕ) (Vc : ι → κ → ℝ) (Vf : ι → κ → Fin N_j → ℝ)
     (R_op : (ι → κ → ℝ) →ₗ[ℝ] (ι → κ → Fin N_j → ℝ)) :
     densityProlongation N_j Vc Vf R_op 0 = 0 := map_zero _
@@ -607,10 +608,10 @@ section WindMapping
 
 variable {ι κ φ ι_int : Type*}
 
-/-- Area-weighted wind restriction operator $\mathcal{A}_u$ (,
-Eq. `\ref{eqn:restriction_u}`) mapping fine-mesh contravariant normal wind components—split into
-exterior fine faces `(i, k, f, g)` coinciding with coarse faces and interior fine faces
-`ι_int`—to coarse cell faces `(i, k, f)` by summing exterior face fluxes. -/
+/-- Area-weighted wind restriction operator $\mathcal{A}_u$ (Section 4.3,
+Eq. (25)) mapping fine-mesh contravariant normal wind components—split into exterior fine faces
+`(i, k, f, g)` coinciding with coarse faces and interior fine faces `ι_int`—to coarse cell faces
+`(i, k, f)` by summing exterior face fluxes. -/
 @[expose]
 noncomputable def windRestriction {N_g : ℕ} (Ac : ι → κ → φ → ℝ)
     (Af : ι → κ → φ → Fin N_g → ℝ) :
@@ -631,10 +632,10 @@ theorem windRestriction_apply {N_g : ℕ} (Ac : ι → κ → φ → ℝ) (Af : 
       (Ac i k f)⁻¹ * ∑ g : Fin N_g, uHat.1 i k f g * Af i k f g := by
   simp [windRestriction_def]
 
-/-- Flux-conserving wind prolongation operator $\mathcal{B}_u$ (,
-Eq. at line 558 and line 561) distributing the coarse face flux equally across the $N_g$
-coincident exterior fine faces and computing interior fine-face winds via a linear interpolation
-operator `interpInt`. -/
+/-- Flux-conserving wind prolongation operator $\mathcal{B}_u$ (Section 4.3,
+Eq. (26) at `main.tex:558` and `main.tex:561`) distributing the coarse face flux equally across the
+$N_g$ coincident exterior fine faces and computing interior fine-face winds via a linear
+interpolation operator `interpInt`. -/
 @[expose]
 noncomputable def windProlongation (N_g : ℕ) (Ac : ι → κ → φ → ℝ)
     (Af : ι → κ → φ → Fin N_g → ℝ) (interpInt : (ι → κ → φ → ℝ) →ₗ[ℝ] (ι_int → ℝ)) :
@@ -657,14 +658,14 @@ theorem windProlongation_apply (N_g : ℕ) (Ac : ι → κ → φ → ℝ) (Af :
     windProlongation N_g Ac Af interpInt u =
       (fun i k f g => (Ac i k f / ((N_g : ℝ) * Af i k f g)) * u i k f, interpInt u) := rfl
 
-/-- Exterior-face component of `windProlongation` (Eq. at line 558). -/
+/-- Exterior-face component of `windProlongation` (Eq. (26) at `main.tex:558`). -/
 theorem windProlongation_fst (N_g : ℕ) (Ac : ι → κ → φ → ℝ) (Af : ι → κ → φ → Fin N_g → ℝ)
     (interpInt : (ι → κ → φ → ℝ) →ₗ[ℝ] (ι_int → ℝ))
     (u : ι → κ → φ → ℝ) (i : ι) (k : κ) (f : φ) (g : Fin N_g) :
     (windProlongation N_g Ac Af interpInt u).1 i k f g =
       (Ac i k f / ((N_g : ℝ) * Af i k f g)) * u i k f := rfl
 
-/-- Interior-face component of `windProlongation` (line 561). -/
+/-- Interior-face component of `windProlongation` (`main.tex:561`). -/
 theorem windProlongation_snd (N_g : ℕ) (Ac : ι → κ → φ → ℝ) (Af : ι → κ → φ → Fin N_g → ℝ)
     (interpInt : (ι → κ → φ → ℝ) →ₗ[ℝ] (ι_int → ℝ)) (u : ι → κ → φ → ℝ) :
     (windProlongation N_g Ac Af interpInt u).2 = interpInt u := rfl
@@ -677,7 +678,7 @@ theorem windRestriction_indep_interior {N_g : ℕ}
     windRestriction Ac Af (uExt, uInt₁) = windRestriction Ac Af (uExt, uInt₂) := rfl
 
 /-- Face-flux conservation of `windRestriction` on coarse face `(i, k, f)` (Section 4.3,
-line 539 and Eq. `\ref{eqn:restriction_u}`). -/
+line 539 and Eq. (25)). -/
 theorem windRestriction_flux_conservation {N_g : ℕ}
     {Ac : ι → κ → φ → ℝ} (Af : ι → κ → φ → Fin N_g → ℝ)
     (uHat : (ι → κ → φ → Fin N_g → ℝ) × (ι_int → ℝ))
@@ -688,7 +689,7 @@ theorem windRestriction_flux_conservation {N_g : ℕ}
   field_simp [hAc]
 
 /-- Exterior face-flux conservation of `windProlongation` on coarse face `(i, k, f)` (Section 4.3,
-Eq. at line 558). -/
+Eq. (26) at `main.tex:558`). -/
 theorem windProlongation_ext_flux_conservation {N_g : ℕ} (hNg : 0 < N_g)
     (Ac : ι → κ → φ → ℝ) {Af : ι → κ → φ → Fin N_g → ℝ}
     (interpInt : (ι → κ → φ → ℝ) →ₗ[ℝ] (ι_int → ℝ))
@@ -707,9 +708,9 @@ theorem windProlongation_ext_flux_conservation {N_g : ℕ} (hNg : 0 < N_g)
   rw [Finset.sum_congr rfl (fun g _ => hterm g), Finset.sum_const, Finset.card_univ,
     Fintype.card_fin, nsmul_eq_mul, mul_div_cancel₀ _ hNg_ne]
 
-/-- Property 1 (`\ref{prop:reversibility}`) for the wind field (Section 4.3, line 566):
-`windRestriction` is a left inverse to `windProlongation` for any interior interpolation operator
-`interpInt` when `0 < N_g` and face areas are nonzero. -/
+/-- Property 1 for the wind field (Section 4.3, line 566): `windRestriction` is a left inverse to
+`windProlongation` for any interior interpolation operator `interpInt` when `0 < N_g` and face
+areas are nonzero. -/
 theorem windRestriction_prolongation {N_g : ℕ} (hNg : 0 < N_g)
     {Ac : ι → κ → φ → ℝ} {Af : ι → κ → φ → Fin N_g → ℝ}
     (hAc : ∀ i k f, Ac i k f ≠ 0) (hAf : ∀ i k f g, Af i k f g ≠ 0)
@@ -721,18 +722,106 @@ theorem windRestriction_prolongation {N_g : ℕ} (hNg : 0 < N_g)
   rw [windProlongation_ext_flux_conservation hNg Ac interpInt u (hAf i k f)]
   field_simp [hAcikf]
 
-/-- Requirement 2 (`\ref{req:zero preservation}`, Section 4.3 line 565): `windRestriction` maps
-the zero fine wind field to zero. -/
+/-- Requirement 2 (Section 4.3, line 565): `windRestriction` maps the zero fine wind field to
+zero. -/
 theorem windRestriction_zero {N_g : ℕ} (Ac : ι → κ → φ → ℝ) (Af : ι → κ → φ → Fin N_g → ℝ) :
     windRestriction (ι_int := ι_int) Ac Af 0 = 0 :=
   map_zero _
 
-/-- Requirement 2 (`\ref{req:zero preservation}`, Section 4.3 line 565): `windProlongation` maps
-the zero coarse wind field to zero. -/
+/-- Requirement 2 (Section 4.3, line 565): `windProlongation` maps the zero coarse wind field to
+zero. -/
 theorem windProlongation_zero (N_g : ℕ) (Ac : ι → κ → φ → ℝ) (Af : ι → κ → φ → Fin N_g → ℝ)
     (interpInt : (ι → κ → φ → ℝ) →ₗ[ℝ] (ι_int → ℝ)) :
     windProlongation N_g Ac Af interpInt 0 = 0 :=
   map_zero _
+
+/-- Dependent-subdivision flux-conserving wind prolongation operator $\mathcal{B}_u$ (Section 4.3,
+`main.tex:544` and Eq. (26) at `main.tex:558–561`), allowing each coarse face `(i, k, f)` to have
+its own exterior sub-face count `N_g i k f`. -/
+@[expose]
+noncomputable def windProlongationDep (N_g : ι → κ → φ → ℕ) {ι_int : ι → κ → Type*}
+    (Ac : ι → κ → φ → ℝ) (Af : (i : ι) → (k : κ) → (f : φ) → Fin (N_g i k f) → ℝ)
+    (interpInt : (ι → κ → φ → ℝ) →ₗ[ℝ] ((i : ι) → (k : κ) → ι_int i k → ℝ)) :
+    (ι → κ → φ → ℝ) →ₗ[ℝ]
+      (((i : ι) → (k : κ) → (f : φ) → Fin (N_g i k f) → ℝ) ×
+        ((i : ι) → (k : κ) → ι_int i k → ℝ)) where
+  toFun u :=
+    (fun i k f g => (Ac i k f / ((N_g i k f : ℝ) * Af i k f g)) * u i k f, interpInt u)
+  map_add' u v := Prod.ext (by ext i k f g; simp [mul_add]) (map_add interpInt u v)
+  map_smul' c u := Prod.ext (by ext i k f g; simp [mul_left_comm]) (map_smul interpInt c u)
+
+theorem windProlongationDep_def (N_g : ι → κ → φ → ℕ) {ι_int : ι → κ → Type*}
+    (Ac : ι → κ → φ → ℝ) (Af : (i : ι) → (k : κ) → (f : φ) → Fin (N_g i k f) → ℝ)
+    (interpInt : (ι → κ → φ → ℝ) →ₗ[ℝ] ((i : ι) → (k : κ) → ι_int i k → ℝ)) :
+    (windProlongationDep N_g Ac Af interpInt :
+      (ι → κ → φ → ℝ) →
+        (((i : ι) → (k : κ) → (f : φ) → Fin (N_g i k f) → ℝ) ×
+          ((i : ι) → (k : κ) → ι_int i k → ℝ))) =
+      fun u =>
+        (fun i k f g => (Ac i k f / ((N_g i k f : ℝ) * Af i k f g)) * u i k f, interpInt u) := rfl
+
+@[simp]
+theorem windProlongationDep_apply (N_g : ι → κ → φ → ℕ) {ι_int : ι → κ → Type*}
+    (Ac : ι → κ → φ → ℝ) (Af : (i : ι) → (k : κ) → (f : φ) → Fin (N_g i k f) → ℝ)
+    (interpInt : (ι → κ → φ → ℝ) →ₗ[ℝ] ((i : ι) → (k : κ) → ι_int i k → ℝ))
+    (u : ι → κ → φ → ℝ) :
+    windProlongationDep N_g Ac Af interpInt u =
+      (fun i k f g => (Ac i k f / ((N_g i k f : ℝ) * Af i k f g)) * u i k f, interpInt u) := rfl
+
+/-- Exterior-face component of `windProlongationDep` (Eq. (26) at `main.tex:558`). -/
+theorem windProlongationDep_fst (N_g : ι → κ → φ → ℕ) {ι_int : ι → κ → Type*}
+    (Ac : ι → κ → φ → ℝ) (Af : (i : ι) → (k : κ) → (f : φ) → Fin (N_g i k f) → ℝ)
+    (interpInt : (ι → κ → φ → ℝ) →ₗ[ℝ] ((i : ι) → (k : κ) → ι_int i k → ℝ))
+    (u : ι → κ → φ → ℝ) (i : ι) (k : κ) (f : φ) (g : Fin (N_g i k f)) :
+    (windProlongationDep N_g Ac Af interpInt u).1 i k f g =
+      (Ac i k f / ((N_g i k f : ℝ) * Af i k f g)) * u i k f := rfl
+
+/-- Interior-face component of `windProlongationDep` (`main.tex:561`). -/
+theorem windProlongationDep_snd (N_g : ι → κ → φ → ℕ) {ι_int : ι → κ → Type*}
+    (Ac : ι → κ → φ → ℝ) (Af : (i : ι) → (k : κ) → (f : φ) → Fin (N_g i k f) → ℝ)
+    (interpInt : (ι → κ → φ → ℝ) →ₗ[ℝ] ((i : ι) → (k : κ) → ι_int i k → ℝ))
+    (u : ι → κ → φ → ℝ) :
+    (windProlongationDep N_g Ac Af interpInt u).2 = interpInt u := rfl
+
+/-- Exterior face-flux conservation of `windProlongationDep` on coarse face `(i, k, f)`
+(Section 4.3, `main.tex:544` and Eq. (26)). -/
+theorem windProlongationDep_ext_flux_conservation {N_g : ι → κ → φ → ℕ}
+    {ι_int : ι → κ → Type*} (Ac : ι → κ → φ → ℝ)
+    {Af : (i : ι) → (k : κ) → (f : φ) → Fin (N_g i k f) → ℝ}
+    (interpInt : (ι → κ → φ → ℝ) →ₗ[ℝ] ((i : ι) → (k : κ) → ι_int i k → ℝ))
+    (u : ι → κ → φ → ℝ) {i : ι} {k : κ} {f : φ}
+    (hNg : 0 < N_g i k f) (hAf : ∀ g : Fin (N_g i k f), Af i k f g ≠ 0) :
+    ∑ g : Fin (N_g i k f),
+      (windProlongationDep N_g Ac Af interpInt u).1 i k f g * Af i k f g =
+      u i k f * Ac i k f := by
+  have hNg_ne : (N_g i k f : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.ne_of_gt hNg)
+  have hterm : ∀ g : Fin (N_g i k f),
+      (windProlongationDep N_g Ac Af interpInt u).1 i k f g * Af i k f g =
+        (u i k f * Ac i k f) / (N_g i k f : ℝ) := by
+    intro g
+    have hAfg := hAf g
+    simp only [windProlongationDep_fst]
+    field_simp [hAfg]
+  rw [Finset.sum_congr rfl (fun g _ => hterm g), Finset.sum_const, Finset.card_univ,
+    Fintype.card_fin, nsmul_eq_mul, mul_div_cancel₀ _ hNg_ne]
+
+/-- Requirement 2 (Section 4.3, line 565): `windProlongationDep` maps zero to zero. -/
+theorem windProlongationDep_zero (N_g : ι → κ → φ → ℕ) {ι_int : ι → κ → Type*}
+    (Ac : ι → κ → φ → ℝ) (Af : (i : ι) → (k : κ) → (f : φ) → Fin (N_g i k f) → ℝ)
+    (interpInt : (ι → κ → φ → ℝ) →ₗ[ℝ] ((i : ι) → (k : κ) → ι_int i k → ℝ)) :
+    windProlongationDep N_g Ac Af interpInt 0 = 0 :=
+  map_zero _
+
+/-- When `N_g` is uniform across all coarse faces, the exterior component of `windProlongationDep`
+agrees with `windProlongation`. -/
+theorem windProlongationDep_eq_windProlongation_of_const {N_g : ℕ}
+    {ι_intDep : ι → κ → Type*}
+    (Ac : ι → κ → φ → ℝ) (Af : ι → κ → φ → Fin N_g → ℝ)
+    (interpIntDep : (ι → κ → φ → ℝ) →ₗ[ℝ] ((i : ι) → (k : κ) → ι_intDep i k → ℝ))
+    (interpIntFlat : (ι → κ → φ → ℝ) →ₗ[ℝ] (ι_int → ℝ))
+    (u : ι → κ → φ → ℝ) (i : ι) (k : κ) (f : φ) (g : Fin N_g) :
+    (windProlongationDep (fun _ _ _ => N_g) Ac Af interpIntDep u).1 i k f g =
+      (windProlongation N_g Ac Af interpIntFlat u).1 i k f g := rfl
 
 /-- Interior-face linear interpolation between opposite coarse faces `(0, 2)` and `(1, 3)`
 (Section 4.3, line 561). -/

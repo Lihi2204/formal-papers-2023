@@ -29,7 +29,8 @@ Sections 3 and 4, in Lean with standard axioms.
   `maximalIntegralCurve_cubicNonlinearVectorField_eq_of_nonneg`,
   `not_isCompleteVectorField_cubicNonlinearVectorField`, `sqrtExpOpen`, `decayRestrictedSqrtExp`,
   `Ici_subset_maximalIntegralCurveInterval_decayRestrictedSqrtExp`,
-  `maximalIntegralCurve_decayRestrictedSqrtExp_eq_of_nonneg`, `exampleOneMap`,
+  `maximalIntegralCurve_decayRestrictedSqrtExp_eq_of_nonneg`,
+  `not_isCompleteVectorField_decayRestrictedSqrtExp`, `exampleOneMap`,
   `log_one_div_sq_add_one_pos_iff`, `isSystemMap_exampleOneMap`, `isOpenMap_exampleOneMap`,
   `exampleOneMap_decay_eq_cubicNonlinearCurve`, `exampleOneMap_maximalIntegralCurve_eq`,
   `stability_maximalIntegralCurve_cubicNonlinear_one`, `stability_cubicNonlinear_one_via_openMap`,
@@ -482,6 +483,65 @@ theorem maximalIntegralCurve_decayRestrictedSqrtExp_eq_of_nonneg (x₀ : sqrtExp
     hv h0 (decaySqrtExpCurve_zero x₀) ht_mem
   have hval := congrArg (Subtype.val : sqrtExpOpen → ℝ) heq
   simpa only [decaySqrtExpCurve, decayRestrictedSqrtExp_exp_lt ht_mem.1, ↓reduceDIte] using hval
+
+/-- The restricted linear decay vector field `x ↦ -x` on `(0, √e)` is NOT globally complete:
+the solution starting at `x₀ = 1` exits `(0, √e)` at `t = -1 / 2` where `exp(-t) = √e`. -/
+theorem not_isCompleteVectorField_decayRestrictedSqrtExp :
+    ¬ TauCeti.IsCompleteVectorField decayRestrictedSqrtExp := by
+  intro hc
+  let x₁ : sqrtExpOpen := ⟨1, one_mem_sqrtExpOpen⟩
+  let γ := solutionMap decayRestrictedSqrtExp hc x₁
+  let c : ℝ → sqrtExpOpen := fun u ↦
+    if hu : Real.exp (-u) < Real.exp (1 / 2) then
+      ⟨Real.exp (-u), Real.exp_pos (-u), hu⟩
+    else x₁
+  have hv : CMDiff 1 (fun y : sqrtExpOpen ↦
+      (⟨y, decayRestrictedSqrtExp y⟩ : TangentBundle 𝓘(ℝ, ℝ) sqrtExpOpen)) :=
+    decayRestrictedSqrtExp.contMDiff.of_le (by simp)
+  have hc_val : ∀ {u : ℝ}, (-1 / 2 : ℝ) < u → (c u : ℝ) = Real.exp (-u) := by
+    intro u hu
+    have hlt : Real.exp (-u) < Real.exp (1 / 2) := Real.exp_lt_exp.mpr (by linarith)
+    simp only [c, hlt, ↓reduceDIte]
+  have hcurve : IsMIntegralCurveOn c decayRestrictedSqrtExp (Ioo (-1 / 2 : ℝ) 1) := by
+    refine isMIntegralCurveOn_of_restrict
+      (fun x ↦ ContinuousLinearEquiv.apply_symm_apply _ _) fun s hs ↦ ?_
+    have hev : (fun u : ℝ ↦ (c u : ℝ)) =ᶠ[𝓝 s] (fun u : ℝ ↦ Real.exp (-u)) := by
+      filter_upwards [isOpen_Ioo.mem_nhds hs] with u hu
+      exact hc_val hu.1
+    have hd : HasDerivAt (fun u : ℝ ↦ Real.exp (-u))
+        (decayLinearVectorField (c s : ℝ)) s := by
+      rw [decayLinearVectorField_apply, hc_val hs.1]
+      simpa using (hasDerivAt_neg s).exp.congr_deriv (by ring)
+    exact hd.congr_of_eventuallyEq hev
+  have h0_mem : (0 : ℝ) ∈ Ioo (-1 / 2 : ℝ) 1 := ⟨by norm_num, zero_lt_one⟩
+  have hc0 : c 0 = x₁ := Subtype.ext (by
+    rw [hc_val (by norm_num : (-1 / 2 : ℝ) < 0)]; simp [x₁])
+  have hγ_eq : ∀ s ∈ Ioo (-1 / 2 : ℝ) 1, (γ s : ℝ) = Real.exp (-s) := by
+    intro s hs
+    have h1 : γ s = maximalIntegralCurve (I := 𝓘(ℝ, ℝ)) (M := sqrtExpOpen)
+        decayRestrictedSqrtExp x₁ s :=
+      solutionMap_apply decayRestrictedSqrtExp hc x₁ s
+    have h2 := hcurve.eqOn_maximalIntegralCurve hv h0_mem hc0 hs
+    have hval := congrArg (Subtype.val : sqrtExpOpen → ℝ) (h1.trans h2)
+    rw [hc_val hs.1] at hval
+    exact hval
+  have htend1 : Tendsto (fun s : ℝ ↦ (γ s : ℝ)) (𝓝[>] (-1 / 2 : ℝ))
+      (𝓝 (γ (-1 / 2 : ℝ) : ℝ)) :=
+    (continuous_subtype_val.comp γ.continuous).continuousWithinAt
+  have htend2 : Tendsto (fun s : ℝ ↦ Real.exp (-s)) (𝓝[>] (-1 / 2 : ℝ))
+      (𝓝 (Real.exp (1 / 2 : ℝ))) := by
+    have hcont : Tendsto (fun s : ℝ ↦ Real.exp (-s)) (𝓝[>] (-1 / 2 : ℝ))
+        (𝓝 (Real.exp (-(-1 / 2 : ℝ)))) :=
+      (Real.continuous_exp.comp continuous_neg).continuousWithinAt
+    rw [show (-(-1 / 2 : ℝ)) = 1 / 2 by ring] at hcont
+    exact hcont
+  have htend_eq : Tendsto (fun s : ℝ ↦ (γ s : ℝ)) (𝓝[>] (-1 / 2 : ℝ))
+      (𝓝 (Real.exp (1 / 2 : ℝ))) := by
+    refine htend2.congr' ?_
+    filter_upwards [Ioo_mem_nhdsGT (by norm_num : (-1 / 2 : ℝ) < 1)] with s hs
+    exact (hγ_eq s hs).symm
+  have hlim : (γ (-1 / 2 : ℝ) : ℝ) = Real.exp (1 / 2 : ℝ) := tendsto_nhds_unique htend1 htend_eq
+  exact (γ (-1 / 2 : ℝ)).2.2.ne hlim
 
 /-- For every `x₀ : sqrtExpOpen` and every nonnegative time `t ≥ 0`, `exampleOneMap` intertwines
 the maximal integral curves of `decayRestrictedSqrtExp` and `cubicNonlinearVectorField`. -/

@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Integral.Gamma
 # Sufficiency Criteria, Erratum 2 Counterexample, and Signed 2D Witnesses
 
 This module proves standalone sufficiency theorems for `HasFiniteSlicedEnergy`, documents the
-Erratum 2 counterexample to Proposition 3.6 (`main.tex:760`), and constructs a concrete signed
+Erratum 2 counterexample to Proposition 3.7 (`main.tex:760`), and constructs a concrete signed
 Hermite-Gaussian 2D witness satisfying `HasFiniteSlicedEnergy` under standard Lean axioms:
 
 1. **Sufficiency criteria for `HasFiniteSlicedEnergy`**: `hasFiniteSlicedEnergy_of_nonneg`
@@ -49,10 +49,10 @@ Hermite-Gaussian 2D witness satisfying `HasFiniteSlicedEnergy` under standard Le
 
 ## Source correspondence
 
-- `arXiv:2307.15339v1`, Section 2 (`main.tex:754–761`, Proposition 2.12).
+- `arXiv:2307.15339v1`, Section 3 (`main.tex:754–761`, Proposition 3.7).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set
 open scoped ENNReal NNReal RealInnerProductSpace Topology
@@ -61,24 +61,33 @@ namespace Papers.arxiv_2307_15339
 
 section SlicedEnergyWitnesses
 
+private lemma aestronglyMeasurable_slicedSecondMomentEnergy {s : ℝ × ℝ → ℝ}
+    (hs_int : Integrable s volume)
+    (hs_mom : Integrable (fun xy : ℝ × ℝ ↦ (xy.1 ^ 2 + xy.2 ^ 2) * |s xy|) volume)
+    (isPos : Bool) :
+    AEStronglyMeasurable (slicedSecondMomentEnergy s isPos) angleMeasure := by
+  have hm := aestronglyMeasurable_slicedWasserstein_sq hs_int hs_mom (integrable_zero _ _ _)
+    (by simp) isPos
+  refine hm.congr (ae_of_all _ fun θ ↦ ?_)
+  have hrad0 : radon2D 0 θ = 0 := funext fun t ↦ by
+    rw [radon2D_apply]
+    exact planarRadonTransform_zero _ t
+  change (TauCeti.wassersteinEDist 2
+    (normDensityMeasure (if isPos then posPart (radon2D s θ) else negPart (radon2D s θ)))
+    (normDensityMeasure (if isPos then posPart (radon2D 0 θ) else negPart (radon2D 0 θ)))
+    ).toReal ^ 2 = slicedSecondMomentEnergy s isPos θ
+  rw [slicedSecondMomentEnergy_def]
+  cases isPos <;> simp [hrad0, posPart_zero, negPart_zero, normDensityMeasure_zero]
+
 /-- For every nonnegative `s ∈ L¹(ℝ²)` with finite 2D second moment, `HasFiniteSlicedEnergy s`
 holds unconditionally (`W_2(μ_{s⁺,θ}, δ₀)^2 ≤ M / ∫ s` on every slice, and `s⁻ = 0`). -/
 theorem hasFiniteSlicedEnergy_of_nonneg {s : ℝ × ℝ → ℝ} (hs_nn : ∀ xy, 0 ≤ s xy)
     (hs_int : Integrable s volume)
     (hs_mom : Integrable (fun xy : ℝ × ℝ ↦ (xy.1 ^ 2 + xy.2 ^ 2) * |s xy|) volume) :
     HasFiniteSlicedEnergy s := by
+  rw [hasFiniteSlicedEnergy_iff]
   refine ⟨hs_int, hs_mom, ?_, ?_⟩
-  · have haesm : AEStronglyMeasurable (slicedSecondMomentEnergy s true) angleMeasure := by
-      have hm := aestronglyMeasurable_slicedWasserstein_sq hs_int hs_mom (integrable_zero _ _ _)
-        (by simp) true
-      refine hm.congr (ae_of_all _ fun θ ↦ ?_)
-      have hrad0 : radon2D 0 θ = 0 := funext fun _ ↦ planarRadonTransform_zero _ _
-      change (TauCeti.wassersteinEDist 2
-        (normDensityMeasure (if true then posPart (radon2D s θ) else negPart (radon2D s θ)))
-        (normDensityMeasure (if true then posPart (radon2D 0 θ) else negPart (radon2D 0 θ)))
-        ).toReal ^ 2 = slicedSecondMomentEnergy s true θ
-      rw [slicedSecondMomentEnergy_def]
-      simp [hrad0, posPart_zero, normDensityMeasure_zero]
+  · have haesm := aestronglyMeasurable_slicedSecondMomentEnergy hs_int hs_mom true
     let M : ℝ := ∫ xy : ℝ × ℝ, (xy.1 ^ 2 + xy.2 ^ 2) * |s xy|
     by_cases hs_pos : 0 < ∫ xy : ℝ × ℝ, s xy
     · refine (integrable_const (M / ∫ xy : ℝ × ℝ, s xy)).mono' haesm (ae_of_all _ fun θ ↦ ?_)
@@ -160,17 +169,7 @@ theorem hasFiniteSlicedEnergy_of_hasCompactSupport {s : ℝ × ℝ → ℝ} (hs_
   have henergy : ∀ isPos : Bool,
       IntegrableOn (slicedSecondMomentEnergy s isPos) (Set.Icc 0 Real.pi) volume := by
     intro isPos
-    have haesm : AEStronglyMeasurable (slicedSecondMomentEnergy s isPos) angleMeasure := by
-      have hm := aestronglyMeasurable_slicedWasserstein_sq hs_int hs_mom (integrable_zero _ _ _)
-        (by simp) isPos
-      refine hm.congr (ae_of_all _ fun θ ↦ ?_)
-      have hrad0 : radon2D 0 θ = 0 := funext fun _ ↦ planarRadonTransform_zero _ _
-      change (TauCeti.wassersteinEDist 2
-        (normDensityMeasure (if isPos then posPart (radon2D s θ) else negPart (radon2D s θ)))
-        (normDensityMeasure (if isPos then posPart (radon2D 0 θ) else negPart (radon2D 0 θ)))
-        ).toReal ^ 2 = slicedSecondMomentEnergy s isPos θ
-      rw [slicedSecondMomentEnergy_def]
-      cases isPos <;> simp [hrad0, posPart_zero, negPart_zero, normDensityMeasure_zero]
+    have haesm := aestronglyMeasurable_slicedSecondMomentEnergy hs_int hs_mom isPos
     have hb : Integrable (fun _ : ℝ ↦ R ^ 2) angleMeasure := integrable_const _
     refine hb.mono' haesm (ae_of_all _ fun θ ↦ ?_)
     rw [slicedSecondMomentEnergy_def]
@@ -210,7 +209,7 @@ theorem hasFiniteSlicedEnergy_of_hasCompactSupport {s : ℝ × ℝ → ℝ} (hs_
         simp [hp0]
     · rw [wassersteinEDist_dirac_zero_sq_eq_zero_of_nonpos (le_of_not_gt hp_pos)]
       exact sq_nonneg R
-  exact ⟨hs_int, hs_mom, henergy true, henergy false⟩
+  exact (hasFiniteSlicedEnergy_iff s).mpr ⟨hs_int, hs_mom, henergy true, henergy false⟩
 
 private lemma integral_sq_mul_exp_neg_sq :
     (∫ t : ℝ, t ^ 2 * Real.exp (-t ^ 2)) = Real.sqrt Real.pi / 2 := by
@@ -242,7 +241,7 @@ private lemma integral_sq_mul_exp_neg_sq :
 
 /-- **Erratum 2 counterexample (`arXiv:2307.15339v1`, Proposition `isometry_rscdt`,
 `main.tex:760`)**: for the normalized planar Gaussian `s(x, y) = r(x, y) = exp(-(x^2 + y^2)) / π`,
-Proposition 3.6's
+Proposition 3.7's
 expanded norm writes `∫_0^π (∫_ℝ |s⁺(t, θ)|² r(t, θ) dt + ‖s⁺(·, θ)‖₁²) dθ` (`main.tex:760`)
 instead of the normalized CDT difference `|((s⁺)⋆)(t, θ)|² = t²`. On `s = r`, the true weighted
 integral of `|(s⁺)⋆|² r` equals `π / 2 > 3 / 2`, whereas integrating raw `|s⁺|² r` gives
@@ -354,6 +353,7 @@ theorem erratum2_rscdt_norm_expansion_counterexample :
 /-- Concrete non-vacuous signed 2D Hermite-Gaussian witness `s(x, y) = x * exp(-(x^2 + y^2))`,
 which is genuinely signed (`s > 0` on `{x > 0}`, `s < 0` on `{x < 0}`), integrable over `ℝ × ℝ`,
 has finite 2D second moment, and satisfies `HasFiniteSlicedEnergy`. -/
+@[nolint defsWithUnderscore]
 noncomputable def planarSignedGaussian (xy : ℝ × ℝ) : ℝ :=
   xy.1 * Real.exp (-(xy.1 ^ 2 + xy.2 ^ 2))
 
@@ -570,40 +570,19 @@ theorem hasFiniteSlicedEnergy_planarSignedGaussian :
     exact ⟨(hslice_bound true).trans (le_max_left _ _),
       (hslice_bound false).trans (le_max_left _ _)⟩
   rcases hconst_E with ⟨E, _, hE⟩
+  rw [hasFiniteSlicedEnergy_iff]
   refine ⟨⟨hs_int, hs_mom, ?_, ?_⟩, ?_⟩
-  · have haesm : AEStronglyMeasurable (slicedSecondMomentEnergy planarSignedGaussian true)
-        angleMeasure := by
-      have hm := aestronglyMeasurable_slicedWasserstein_sq hs_int hs_mom (integrable_zero _ _ _)
-        (by simp) true
-      refine hm.congr (ae_of_all _ fun θ ↦ ?_)
-      have hrad0 : radon2D 0 θ = 0 := funext fun _ ↦ planarRadonTransform_zero _ _
-      change (TauCeti.wassersteinEDist 2
-        (normDensityMeasure
-          (if true then posPart (radon2D planarSignedGaussian θ)
-          else negPart (radon2D planarSignedGaussian θ)))
-        (normDensityMeasure (if true then posPart (radon2D 0 θ) else negPart (radon2D 0 θ)))
-        ).toReal ^ 2 = slicedSecondMomentEnergy planarSignedGaussian true θ
-      rw [slicedSecondMomentEnergy_def]
-      simp [hrad0, posPart_zero, normDensityMeasure_zero]
+  · have haesm := aestronglyMeasurable_slicedSecondMomentEnergy hs_int hs_mom true
     refine (integrable_const E).mono' haesm (ae_of_all _ fun θ ↦ ?_)
-    rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
+    have hnn : 0 ≤ slicedSecondMomentEnergy planarSignedGaussian true θ := by
+      rw [slicedSecondMomentEnergy_def]; exact sq_nonneg _
+    rw [Real.norm_eq_abs, abs_of_nonneg hnn]
     exact (hE θ).1
-  · have haesm : AEStronglyMeasurable (slicedSecondMomentEnergy planarSignedGaussian false)
-        angleMeasure := by
-      have hm := aestronglyMeasurable_slicedWasserstein_sq hs_int hs_mom (integrable_zero _ _ _)
-        (by simp) false
-      refine hm.congr (ae_of_all _ fun θ ↦ ?_)
-      have hrad0 : radon2D 0 θ = 0 := funext fun _ ↦ planarRadonTransform_zero _ _
-      change (TauCeti.wassersteinEDist 2
-        (normDensityMeasure
-          (if false then posPart (radon2D planarSignedGaussian θ)
-          else negPart (radon2D planarSignedGaussian θ)))
-        (normDensityMeasure (if false then posPart (radon2D 0 θ) else negPart (radon2D 0 θ)))
-        ).toReal ^ 2 = slicedSecondMomentEnergy planarSignedGaussian false θ
-      rw [slicedSecondMomentEnergy_def]
-      simp [hrad0, negPart_zero, normDensityMeasure_zero]
+  · have haesm := aestronglyMeasurable_slicedSecondMomentEnergy hs_int hs_mom false
     refine (integrable_const E).mono' haesm (ae_of_all _ fun θ ↦ ?_)
-    rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
+    have hnn : 0 ≤ slicedSecondMomentEnergy planarSignedGaussian false θ := by
+      rw [slicedSecondMomentEnergy_def]; exact sq_nonneg _
+    rw [Real.norm_eq_abs, abs_of_nonneg hnn]
     exact (hE θ).2
   · intro θ hcos
     have hint_sl := integrable_radon2D hs_int θ

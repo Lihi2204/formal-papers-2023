@@ -31,14 +31,14 @@ partial-participation discrepancies in `arXiv:2308.00522v1`:
 1. `theorem_3_5_beta1_variance_counterexample`: On `Ω = Bool` with fair Rademacher noise
    (`boolUniformMeasure`, `σ_l = 1`) and `β₁ = 0`, all standing assumptions and step-size
    bounds of Theorem 3.5 hold on `trigObj1D`, yet the literal `β₁^2` local-variance scaling in
-   `constGc` (`src/convergence_analysis.tex:50`) and `constPsi_stated`
+   `constGc` (`src/convergence_analysis.tex:50`) and `constPsiStated`
    (`src/convergence_analysis.tex:47`, `src/appendix.tex:592, 601`) vanishes while
    `𝔼‖∇F(z^t)‖^2` remains bounded away from zero (`≥ 1 / 10240000`), refuting both
-   `constPsi_stated` and its `ϑ_min`-denominator variant (`constGc_repaired` is required).
+   `constPsiStated` and its `ϑ_min`-denominator variant (`constGcRepaired` is required).
 2. `theorem_3_5_repaired_partial_counterexample`: Under partial participation (`m = 2, S = 1`) with
    heterogeneous 1D objectives (`σ_g = 1/2`, `σ_l = 0`), every standing assumption and
    step-size condition holds, yet omitting the `partialRatio m S * σ_g^2` residual
-   (`constPsi_repaired`) fails while `constPsi_partial` holds.
+   (`constPsiRepaired`) fails while `constPsiPartial` holds.
 
 ## Main declarations
 
@@ -51,7 +51,7 @@ partial-participation discrepancies in `arXiv:2308.00522v1`:
   `Papers.arxiv_2308_00522.theorem_3_5_repaired_partial_counterexample`
 -/
 
-@[expose] public section
+public section
 
 open InnerProductSpace MeasureTheory ProbabilityTheory
 open scoped BigOperators ENNReal RealInnerProductSpace
@@ -117,14 +117,14 @@ private def PrefixGoodCE (m S t : ℕ) {K : ℕ} {Ω : Type*}
 
 private lemma prefixRollout_v_bounds {d m S : ℕ} {Ω : Type*} (cfg : FedLADAParams)
     (hβ₂0 : 0 ≤ cfg.β₂) (hβ₂1 : cfg.β₂ ≤ 1)
-    {G_g : ℝ} (hε : 0 < cfg.ε_v) (hεG : cfg.ε_v ≤ G_g)
+    {G_g : ℝ} (hε : 0 < cfg.εv) (hεG : cfg.εv ≤ G_g)
     (gradF_loc : Fin m → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (g_est : Fin m → EuclideanSpace ℝ (Fin d) → Ω → EuclideanSpace ℝ (Fin d))
     (h2 : AssumptionBoundedStochGrad2 gradF_loc g_est G_g)
     (x₀ : EuclideanSpace ℝ (Fin d)) (t : ℕ) (hist : Fin t → RoundSample m cfg.K Ω)
     (hgood : PrefixGoodCE m S t hist) :
     ∀ j : Fin d,
-      cfg.ε_v ^ 2 ≤ (prefixRollout cfg gradF_loc g_est x₀ t hist).v j ∧
+      cfg.εv ^ 2 ≤ (prefixRollout cfg gradF_loc g_est x₀ t hist).v j ∧
         (prefixRollout cfg gradF_loc g_est x₀ t hist).v j ≤ G_g ^ 2 := by
   induction t with
   | zero =>
@@ -139,24 +139,24 @@ private lemma prefixRollout_v_bounds {d m S : ℕ} {Ω : Type*} (cfg : FedLADAPa
     have hne : sample.1.Nonempty := (hgood (Fin.last n)).1
     have hcard_pos : (0 : ℝ) < sample.1.card := Nat.cast_pos.mpr hne.card_pos
     intro j
-    change cfg.ε_v ^ 2 ≤ (fedLADARoundStep cfg sample.1 prev
+    change cfg.εv ^ 2 ≤ (fedLADARoundStep cfg sample.1 prev
         (roundLocalGrad cfg prev gradF_loc g_est sample.2)).v j ∧
       (fedLADARoundStep cfg sample.1 prev
         (roundLocalGrad cfg prev gradF_loc g_est sample.2)).v j ≤ G_g ^ 2
     rw [fedLADARoundStep_v, serverAverage_def, PiLp.smul_apply, smul_eq_mul, sum_apply_ce]
     refine ⟨?_, ?_⟩
     · calc
-        cfg.ε_v ^ 2 = 1 / (sample.1.card : ℝ) * ∑ _i ∈ sample.1, cfg.ε_v ^ 2 := by
+        cfg.εv ^ 2 = 1 / (sample.1.card : ℝ) * ∑ _i ∈ sample.1, cfg.εv ^ 2 := by
           simp [inv_mul_cancel_left₀ hcard_pos.ne']
         _ ≤ 1 / (sample.1.card : ℝ) * ∑ i ∈ sample.1,
-              (fedLADALocalRollout cfg prev.x prev.v prev.g_a
+              (fedLADALocalRollout cfg prev.x prev.v prev.ga
                 (roundLocalGrad cfg prev gradF_loc g_est sample.2 i) cfg.K).vHat j :=
             mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun i _ ↦
               fedLADALocalRollout_vHat_ge_of_init cfg _ _ _ _ _ (ihv j).1 cfg.K)
               (by positivity)
     · calc
         1 / (sample.1.card : ℝ) * ∑ i ∈ sample.1,
-            (fedLADALocalRollout cfg prev.x prev.v prev.g_a
+            (fedLADALocalRollout cfg prev.x prev.v prev.ga
               (roundLocalGrad cfg prev gradF_loc g_est sample.2 i) cfg.K).vHat j
           ≤ 1 / (sample.1.card : ℝ) * ∑ _i ∈ sample.1, G_g ^ 2 := by
             refine mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun i _ ↦ ?_) (by positivity)
@@ -244,7 +244,7 @@ private lemma traj_pair_grad_sq_ge {d m S : ℕ} {Ω : Type*}
     (μ : Measure Ω) [IsProbabilityMeasure μ] (cfg : FedLADAParams)
     (hm : 0 < m) (hS : 0 < S) (hSm : S ≤ m)
     (hβ₂0 : 0 ≤ cfg.β₂) (hβ₂1 : cfg.β₂ ≤ 1) (hα1 : cfg.α = 1)
-    {G_g : ℝ} (hε : 0 < cfg.ε_v) (hεG : cfg.ε_v ≤ G_g)
+    {G_g : ℝ} (hε : 0 < cfg.εv) (hεG : cfg.εv ≤ G_g)
     (gradF_loc : Fin m → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (g_est : Fin m → EuclideanSpace ℝ (Fin d) → Ω → EuclideanSpace ℝ (Fin d))
     (hGrad_meas : ∀ i, Measurable (gradF_loc i))
@@ -254,7 +254,7 @@ private lemma traj_pair_grad_sq_ge {d m S : ℕ} {Ω : Type*}
     {p₀ : RoundSample m cfg.K Ω} {q₀ c₀ : ℝ}
     (hq₀_le : q₀ ≤ (roundMeasure m S cfg.K μ {p₀}).toReal) (hc₀_nn : 0 ≤ c₀)
     (h_pt : ∀ st : FedLADAGlobalState d,
-      (∀ j : Fin d, cfg.ε_v ^ 2 ≤ st.v j ∧ st.v j ≤ G_g ^ 2) →
+      (∀ j : Fin d, cfg.εv ^ 2 ≤ st.v j ∧ st.v j ≤ G_g ^ 2) →
       c₀ ≤ ‖globalGrad gradF_loc
           (fedLADARoundStep cfg p₀.1 st (roundLocalGrad cfg st gradF_loc g_est p₀.2)).x‖ ^ 2 +
         ‖globalGrad gradF_loc st.x‖ ^ 2)
@@ -391,6 +391,7 @@ end Helpers
 section Beta1VarianceCounterexample
 
 /-- Fair Rademacher (`{true, false}`) probability measure on `Bool`. -/
+@[expose]
 def boolUniformMeasure : Measure Bool :=
   (1 / 2 : ℝ≥0∞) • Measure.dirac true + (1 / 2 : ℝ≥0∞) • Measure.dirac false
 
@@ -404,6 +405,7 @@ instance instIsProbabilityMeasureBoolUniform : IsProbabilityMeasure boolUniformM
   exact ENNReal.mul_inv_cancel (by simp) (by simp)
 
 /-- Fair `±1` unbiased stochastic gradient on `trigObj1D`: `g(x, b) = (sin(x₀) ± 1)`. -/
+@[expose]
 def beta1StochGrad1D (_ : Fin 2) (x : EuclideanSpace ℝ (Fin 1)) (b : Bool) :
     EuclideanSpace ℝ (Fin 1) :=
   trigGrad1D x + constVec 1 (if b then (1 : ℝ) else (-1 : ℝ))
@@ -471,16 +473,18 @@ theorem beta1_assumptionBoundedStochGrad2 :
 
 /-- Hyperparameters for the `β₁ = 0` variance counterexample (`K = 2, β₁ = 0, β₂ = 0, α = 1`,
 `ε_v = 1/2`, `η_l = 10^-10`, `η_g = 10^10 / 16` so `η_eff = 1/8`). -/
+@[expose]
 def beta1Params : FedLADAParams where
-  η_l := 1 / (10 : ℝ) ^ 10
-  η_g := (10 : ℝ) ^ 10 / 16
+  ηl := 1 / (10 : ℝ) ^ 10
+  ηg := (10 : ℝ) ^ 10 / 16
   K := 2
-  ε_v := 1 / 2
+  εv := 1 / 2
   α := 1
   β₁ := 0
   β₂ := 0
 
 /-- Round count `T = 10^12` for the `β₁ = 0` variance counterexample. -/
+@[expose]
 def beta1T : ℕ := 10 ^ 12
 
 private lemma beta1_step_pair_lb (st : FedLADAGlobalState 1)
@@ -499,7 +503,7 @@ private lemma beta1_step_pair_lb (st : FedLADAGlobalState 1)
     (roundLocalGrad cfg st gradF_loc beta1StochGrad1D ξ₀)
   by_cases hsin : |Real.sin (st.x.ofLp 0)| ≤ 1 / 400
   · have hloc_step : ∀ i : Fin 2, ∀ τ ∈ Finset.Icc 1 cfg.K,
-        let loc := fedLADALocalRollout cfg st.x st.v st.g_a
+        let loc := fedLADALocalRollout cfg st.x st.v st.ga
           (roundLocalGrad cfg st gradF_loc beta1StochGrad1D ξ₀ i) τ
         199 / 400 ≤ loc.m.ofLp 0 * loc.vartheta.ofLp 0 ∧
           loc.m.ofLp 0 * loc.vartheta.ofLp 0 ≤ 4 := by
@@ -510,20 +514,20 @@ private lemma beta1_step_pair_lb (st : FedLADAGlobalState 1)
         omega
       let g_i := roundLocalGrad cfg st gradF_loc beta1StochGrad1D ξ₀ i
       have hlow : ∀ τ' : ℕ, ∀ j : Fin 1,
-          (1 / 2 : ℝ) ^ 2 ≤ (fedLADALocalRollout cfg st.x st.v st.g_a g_i τ').vHat j :=
-        fun τ' j ↦ fedLADALocalRollout_vHat_ge_of_init cfg st.x st.v st.g_a g_i
+          (1 / 2 : ℝ) ^ 2 ≤ (fedLADALocalRollout cfg st.x st.v st.ga g_i τ').vHat j :=
+        fun τ' j ↦ fedLADALocalRollout_vHat_ge_of_init cfg st.x st.v st.ga g_i
           ((1 / 2 : ℝ) ^ 2) (hv j).1 τ'
       have hhigh : ∀ τ' : ℕ, ∀ j : Fin 1,
-          (fedLADALocalRollout cfg st.x st.v st.g_a g_i τ').vHat j ≤ (2 : ℝ) ^ 2 :=
+          (fedLADALocalRollout cfg st.x st.v st.ga g_i τ').vHat j ≤ (2 : ℝ) ^ 2 :=
         fun τ' j ↦ (fedLADALocalRollout_vHat_le_of_init cfg (by norm_num [cfg, beta1Params])
-          (by norm_num [cfg, beta1Params]) st.x st.v st.g_a g_i (hv j).2 τ' fun s _ ↦ by
+          (by norm_num [cfg, beta1Params]) st.x st.v st.ga g_i (hv j).2 τ' fun s _ ↦ by
             refine (sq_apply_le_linfNorm_sq (g_i s) j).trans ?_
             exact pow_le_pow_left₀ (linfNorm_nonneg _)
               (linfNorm_roundClientOracle_le cfg beta1_assumptionBoundedStochGrad2 ξ₀ i s _)
               2).2
       have hϑ_bd : ∀ τ' : ℕ,
-          (1 / 2 : ℝ) ≤ (fedLADALocalRollout cfg st.x st.v st.g_a g_i τ').vartheta.ofLp 0 ∧
-          (fedLADALocalRollout cfg st.x st.v st.g_a g_i τ').vartheta.ofLp 0 ≤ 2 := by
+          (1 / 2 : ℝ) ≤ (fedLADALocalRollout cfg st.x st.v st.ga g_i τ').vartheta.ofLp 0 ∧
+          (fedLADALocalRollout cfg st.x st.v st.ga g_i τ').vartheta.ofLp 0 ≤ 2 := by
         intro τ'
         have hb := (fedLADALocalRollout_vartheta_bounds (ε_v := 1 / 2) (G_g := 2)
           (by norm_num) (by norm_num) (hlow τ') (hhigh τ')).1 0
@@ -535,13 +539,13 @@ private lemma beta1_step_pair_lb (st : FedLADAGlobalState 1)
         have h1_mem : 1 ≤ cfg.K := by norm_num [cfg, beta1Params]
         rw [roundLocalGrad_def, roundClientOracle_apply_of_mem cfg _ _ _ _ le_rfl h1_mem]
         simp [ξ₀, beta1StochGrad1D]
-      have hm1_eq : (fedLADALocalRollout cfg st.x st.v st.g_a g_i 1).m.ofLp 0 =
+      have hm1_eq : (fedLADALocalRollout cfg st.x st.v st.ga g_i 1).m.ofLp 0 =
           Real.sin (st.x.ofLp 0) + 1 := by
         simp only [fedLADALocalRollout_succ, fedLADALocalStep_m, PiLp.add_apply,
           PiLp.smul_apply, smul_eq_mul, hg1_eq]
         norm_num [cfg, beta1Params]
-      have hm1_bd : 399 / 400 ≤ (fedLADALocalRollout cfg st.x st.v st.g_a g_i 1).m.ofLp 0 ∧
-          (fedLADALocalRollout cfg st.x st.v st.g_a g_i 1).m.ofLp 0 ≤ 401 / 400 := by
+      have hm1_bd : 399 / 400 ≤ (fedLADALocalRollout cfg st.x st.v st.ga g_i 1).m.ofLp 0 ∧
+          (fedLADALocalRollout cfg st.x st.v st.ga g_i 1).m.ofLp 0 ≤ 401 / 400 := by
         rw [hm1_eq]
         have hab := abs_le.mp hsin
         constructor <;> linarith
@@ -551,12 +555,12 @@ private lemma beta1_step_pair_lb (st : FedLADAGlobalState 1)
         · nlinarith [hm1_bd.1, hϑ1.1]
         · nlinarith [hm1_bd.2, hϑ1.2]
       · have hx1_diff :
-            |(fedLADALocalRollout cfg st.x st.v st.g_a g_i 1).x.ofLp 0 - st.x.ofLp 0| ≤
+            |(fedLADALocalRollout cfg st.x st.v st.ga g_i 1).x.ofLp 0 - st.x.ofLp 0| ≤
               4 * (1 / (10 : ℝ) ^ 10) := by
           have hϑ1 := hϑ_bd 1
-          have hx1_eq : (fedLADALocalRollout cfg st.x st.v st.g_a g_i 1).x.ofLp 0 - st.x.ofLp 0 =
-              -cfg.η_l * ((fedLADALocalRollout cfg st.x st.v st.g_a g_i 1).m.ofLp 0 *
-                (fedLADALocalRollout cfg st.x st.v st.g_a g_i 1).vartheta.ofLp 0) := by
+          have hx1_eq : (fedLADALocalRollout cfg st.x st.v st.ga g_i 1).x.ofLp 0 - st.x.ofLp 0 =
+              -cfg.ηl * ((fedLADALocalRollout cfg st.x st.v st.ga g_i 1).m.ofLp 0 *
+                (fedLADALocalRollout cfg st.x st.v st.ga g_i 1).vartheta.ofLp 0) := by
             simp only [fedLADALocalRollout_succ, fedLADALocalRollout_zero, fedLADALocalStep_x,
               fedLADALocalInit_x, PiLp.sub_apply, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul,
               hadamard_apply]
@@ -565,41 +569,41 @@ private lemma beta1_step_pair_lb (st : FedLADAGlobalState 1)
             ring
           rw [hx1_eq, abs_mul, abs_neg, abs_of_nonneg (by norm_num [cfg, beta1Params])]
           have hprod_abs :
-              |(fedLADALocalRollout cfg st.x st.v st.g_a g_i 1).m.ofLp 0 *
-                (fedLADALocalRollout cfg st.x st.v st.g_a g_i 1).vartheta.ofLp 0| ≤ 4 := by
+              |(fedLADALocalRollout cfg st.x st.v st.ga g_i 1).m.ofLp 0 *
+                (fedLADALocalRollout cfg st.x st.v st.ga g_i 1).vartheta.ofLp 0| ≤ 4 := by
             rw [abs_of_nonneg (by nlinarith [hm1_bd.1, hϑ1.1])]
             nlinarith [hm1_bd.2, hϑ1.2]
-          have hη_eq : cfg.η_l = 1 / (10 : ℝ) ^ 10 := rfl
+          have hη_eq : cfg.ηl = 1 / (10 : ℝ) ^ 10 := rfl
           rw [hη_eq]
           nlinarith
-        have hsin1_bd : |Real.sin ((fedLADALocalRollout cfg st.x st.v st.g_a g_i 1).x.ofLp 0)| ≤
+        have hsin1_bd : |Real.sin ((fedLADALocalRollout cfg st.x st.v st.ga g_i 1).x.ofLp 0)| ≤
             1 / 200 := by
           have hlip := Real.abs_sin_sub_sin_le
-            ((fedLADALocalRollout cfg st.x st.v st.g_a g_i 1).x.ofLp 0) (st.x.ofLp 0)
-          have h1 : |Real.sin ((fedLADALocalRollout cfg st.x st.v st.g_a g_i 1).x.ofLp 0)| ≤
-              |Real.sin ((fedLADALocalRollout cfg st.x st.v st.g_a g_i 1).x.ofLp 0) -
+            ((fedLADALocalRollout cfg st.x st.v st.ga g_i 1).x.ofLp 0) (st.x.ofLp 0)
+          have h1 : |Real.sin ((fedLADALocalRollout cfg st.x st.v st.ga g_i 1).x.ofLp 0)| ≤
+              |Real.sin ((fedLADALocalRollout cfg st.x st.v st.ga g_i 1).x.ofLp 0) -
                 Real.sin (st.x.ofLp 0)| + |Real.sin (st.x.ofLp 0)| := by
             have := abs_add_le
-              (Real.sin ((fedLADALocalRollout cfg st.x st.v st.g_a g_i 1).x.ofLp 0) -
+              (Real.sin ((fedLADALocalRollout cfg st.x st.v st.ga g_i 1).x.ofLp 0) -
                 Real.sin (st.x.ofLp 0))
               (Real.sin (st.x.ofLp 0))
             simpa using this
           linarith
         have hg2_eq : (g_i 2).ofLp 0 =
-            Real.sin ((fedLADALocalRollout cfg st.x st.v st.g_a g_i 1).x.ofLp 0) + 1 := by
+            Real.sin ((fedLADALocalRollout cfg st.x st.v st.ga g_i 1).x.ofLp 0) + 1 := by
           dsimp only [g_i]
           have h2_mem : 2 ≤ cfg.K := by norm_num [cfg, beta1Params]
           rw [roundLocalGrad_def,
             roundClientOracle_apply_of_mem cfg _ _ _ _ (by decide) h2_mem,
             roundLocalRollout_eq_fedLADALocalRollout]
           simp [ξ₀, beta1StochGrad1D]
-        have hm2_eq : (fedLADALocalRollout cfg st.x st.v st.g_a g_i 2).m.ofLp 0 =
-            Real.sin ((fedLADALocalRollout cfg st.x st.v st.g_a g_i 1).x.ofLp 0) + 1 := by
+        have hm2_eq : (fedLADALocalRollout cfg st.x st.v st.ga g_i 2).m.ofLp 0 =
+            Real.sin ((fedLADALocalRollout cfg st.x st.v st.ga g_i 1).x.ofLp 0) + 1 := by
           simp only [fedLADALocalRollout_succ, fedLADALocalStep_m, PiLp.add_apply,
             PiLp.smul_apply, smul_eq_mul, hg2_eq]
           norm_num [cfg, beta1Params]
-        have hm2_bd : 199 / 200 ≤ (fedLADALocalRollout cfg st.x st.v st.g_a g_i 2).m.ofLp 0 ∧
-            (fedLADALocalRollout cfg st.x st.v st.g_a g_i 2).m.ofLp 0 ≤ 201 / 200 := by
+        have hm2_bd : 199 / 200 ≤ (fedLADALocalRollout cfg st.x st.v st.ga g_i 2).m.ofLp 0 ∧
+            (fedLADALocalRollout cfg st.x st.v st.ga g_i 2).m.ofLp 0 ≤ 201 / 200 := by
           rw [hm2_eq]
           have hab := abs_le.mp hsin1_bd
           constructor <;> linarith
@@ -619,9 +623,9 @@ private lemma beta1_step_pair_lb (st : FedLADAGlobalState 1)
       have hIcc : Finset.Icc 1 cfg.K = {1, 2} := by decide
       have hsum_low : 4 * (199 / 400 : ℝ) ≤
           ∑ i : Fin 2, ∑ τ ∈ Finset.Icc 1 cfg.K,
-            (hadamard (fedLADALocalRollout cfg st.x st.v st.g_a
+            (hadamard (fedLADALocalRollout cfg st.x st.v st.ga
               (roundLocalGrad cfg st gradF_loc beta1StochGrad1D ξ₀ i) τ).m
-              (fedLADALocalRollout cfg st.x st.v st.g_a
+              (fedLADALocalRollout cfg st.x st.v st.ga
                 (roundLocalGrad cfg st gradF_loc beta1StochGrad1D ξ₀ i) τ).vartheta).ofLp 0 := by
         have hs1 : ∑ _i : Fin 2, ∑ _τ ∈ Finset.Icc 1 cfg.K, (199 / 400 : ℝ) = 4 * (199 / 400) := by
           rw [hIcc]
@@ -632,9 +636,9 @@ private lemma beta1_step_pair_lb (st : FedLADAGlobalState 1)
           simpa only [sum_apply_ce, hadamard_apply] using (hloc_step i τ hτ).1
       have hsum_high :
           ∑ i : Fin 2, ∑ τ ∈ Finset.Icc 1 cfg.K,
-            (hadamard (fedLADALocalRollout cfg st.x st.v st.g_a
+            (hadamard (fedLADALocalRollout cfg st.x st.v st.ga
               (roundLocalGrad cfg st gradF_loc beta1StochGrad1D ξ₀ i) τ).m
-              (fedLADALocalRollout cfg st.x st.v st.g_a
+              (fedLADALocalRollout cfg st.x st.v st.ga
                 (roundLocalGrad cfg st gradF_loc beta1StochGrad1D ξ₀ i) τ).vartheta).ofLp 0 ≤
             4 * 4 := by
         have hs2 : ∑ _i : Fin 2, ∑ _τ ∈ Finset.Icc 1 cfg.K, (4 : ℝ) = 4 * 4 := by
@@ -646,14 +650,14 @@ private lemma beta1_step_pair_lb (st : FedLADAGlobalState 1)
           simpa only [sum_apply_ce, hadamard_apply] using (hloc_step i τ hτ).2
       have hsumm_eq :
           (∑ i : Fin 2, (∑ τ ∈ Finset.Icc 1 cfg.K,
-            hadamard (fedLADALocalRollout cfg st.x st.v st.g_a
+            hadamard (fedLADALocalRollout cfg st.x st.v st.ga
               (roundLocalGrad cfg st gradF_loc beta1StochGrad1D ξ₀ i) τ).m
-              (fedLADALocalRollout cfg st.x st.v st.g_a
+              (fedLADALocalRollout cfg st.x st.v st.ga
                 (roundLocalGrad cfg st gradF_loc beta1StochGrad1D ξ₀ i) τ).vartheta).ofLp 0) =
             ∑ i : Fin 2, ∑ τ ∈ Finset.Icc 1 cfg.K,
-              (hadamard (fedLADALocalRollout cfg st.x st.v st.g_a
+              (hadamard (fedLADALocalRollout cfg st.x st.v st.ga
                 (roundLocalGrad cfg st gradF_loc beta1StochGrad1D ξ₀ i) τ).m
-                (fedLADALocalRollout cfg st.x st.v st.g_a
+                (fedLADALocalRollout cfg st.x st.v st.ga
                   (roundLocalGrad cfg st gradF_loc beta1StochGrad1D ξ₀ i) τ).vartheta).ofLp 0 := by
         refine Finset.sum_congr rfl fun i _ ↦ sum_apply_ce _ _ 0
       rw [hsumm_eq]
@@ -666,7 +670,7 @@ private lemma beta1_step_pair_lb (st : FedLADAGlobalState 1)
         (roundLocalGrad cfg st gradF_loc beta1StochGrad1D ξ₀)
       have hx0 := congrArg (fun v : EuclideanSpace ℝ (Fin 1) ↦ v.ofLp 0) hx
       have hα : cfg.α = 1 := rfl
-      have hprod : cfg.η_g * cfg.η_l * (cfg.K : ℝ) = 1 / 8 := by
+      have hprod : cfg.ηg * cfg.ηl * (cfg.K : ℝ) = 1 / 8 := by
         norm_num [cfg, beta1Params]
       simp only [PiLp.sub_apply, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, hα, hprod,
         one_mul, sub_self, zero_mul, add_zero] at hx0
@@ -696,14 +700,14 @@ private lemma beta1_step_pair_lb (st : FedLADAGlobalState 1)
       nlinarith [sq_nonneg |Real.sin (st.x.ofLp 0)|]
     exact hsq_st.trans (le_add_of_nonneg_left (sq_nonneg _))
 
-/-- **Counterexample to the `β₁^2` Variance Scaling in Theorem 3.5 (`constPsi_stated` &
+/-- **Counterexample to the `β₁^2` Variance Scaling in Theorem 3.5 (`constPsiStated` &
 `constGc`)**:
 On `EuclideanSpace ℝ (Fin 1)` with `Ω = Bool` (`boolUniformMeasure`, `σ_l = 1`), `m = 2`, `S = 2`,
 `K = 2`, `β₁ = 0`, `β₂ = 0`, `α = 1`, `ε_v = 1/2`, `G_ϑ = 2`, `ϑ_min = 1/2`, `η_l = 10^-10`,
 `η_g = 10^10 / 16` (`η_eff = 1/8`), `T = 10^12`, and `x₀ = 0`:
 1. All standing assumptions and step-size bounds hold (`4 * L * G_ϑ * η_eff ≤ 1` included);
-2. Yet both the literal `constPsi_stated` bound and its `ϑ_min`-denominator variant are strictly
-   less than the trajectory expectation average `1 / T ∑ 𝔼‖∇F(z^t)‖^2`, proving `constGc_repaired`
+2. Yet both the literal `constPsiStated` bound and its `ϑ_min`-denominator variant are strictly
+   less than the trajectory expectation average `1 / T ∑ 𝔼‖∇F(z^t)‖^2`, proving `constGcRepaired`
    is necessary. -/
 theorem theorem_3_5_beta1_variance_counterexample :
     let cfg := beta1Params
@@ -728,28 +732,28 @@ theorem theorem_3_5_beta1_variance_counterexample :
     let C := constC cfg.β₁ cfg.K
     let C2 := constC2 cfg.α a cfg.K G_ϑ
     let C3 := constC3 cfg.α cfg.β₁ a cfg.K G_ϑ
-    let Gc := constGc S cfg.K cfg.β₁ G_g cfg.ε_v G_ϑ σ_l σ_g σ_u
+    let Gc := constGc S cfg.K cfg.β₁ G_g cfg.εv G_ϑ σ_l σ_g σ_u
     let σ2 := constSigmaSq σ_l σ_g σ_u
     let rhs_stated : ℝ :=
-      (globalObj F_loc x₀ - f_star) / (cfg.effLR * cfg.η_l * C * G_ϑ * (T : ℝ)) +
-        constPsi_stated cfg 1 S T L G_g G_ϑ σ_l σ_g σ_u a
+      (globalObj F_loc x₀ - f_star) / (cfg.effLR * cfg.ηl * C * G_ϑ * (T : ℝ)) +
+        constPsiStated cfg 1 S T L G_g G_ϑ σ_l σ_g σ_u a
     let rhs_stated_ϑmin : ℝ :=
-      (globalObj F_loc x₀ - f_star) / (cfg.effLR * cfg.η_l * C * ϑ_min * (T : ℝ)) +
-        (cfg.effLR * cfg.η_l) *
+      (globalObj F_loc x₀ - f_star) / (cfg.effLR * cfg.ηl * C * ϑ_min * (T : ℝ)) +
+        (cfg.effLR * cfg.ηl) *
             (2 * cfg.β₁ ^ 2 * G_ϑ * L * σ_l ^ 2 / (C * (S : ℝ) * (cfg.K : ℝ)) +
-              (1 : ℝ) * G_g ^ 4 * L / (cfg.ε_v ^ 4 * C * ϑ_min * (T : ℝ))) +
-          (1 : ℝ) * G_g ^ 4 / (2 * cfg.ε_v ^ 3 * C * ϑ_min * (T : ℝ)) +
-          cfg.η_l ^ 2 * (L ^ 2 * C2 * Gc / C + L ^ 2 * C3 * σ2 / C) +
-          (cfg.effLR * cfg.η_l) ^ 2 * ((1 - cfg.α) ^ 2 * L ^ 2 * Gc / (cfg.α ^ 2 * C))
+              (1 : ℝ) * G_g ^ 4 * L / (cfg.εv ^ 4 * C * ϑ_min * (T : ℝ))) +
+          (1 : ℝ) * G_g ^ 4 / (2 * cfg.εv ^ 3 * C * ϑ_min * (T : ℝ)) +
+          cfg.ηl ^ 2 * (L ^ 2 * C2 * Gc / C + L ^ 2 * C3 * σ2 / C) +
+          (cfg.effLR * cfg.ηl) ^ 2 * ((1 - cfg.α) ^ 2 * L ^ 2 * Gc / (cfg.α ^ 2 * C))
     AssumptionSmoothness F_loc gradF_loc L ∧
       AssumptionBoundedStochGrad1 μ gradF_loc g_est σ_l ∧
       AssumptionBoundedStochGrad2 gradF_loc g_est G_g ∧
       AssumptionBoundedHeterogeneity gradF_loc σ_g ∧
       (∀ x, ‖globalGrad gradF_loc x‖ ^ 2 ≤ σ_u ^ 2) ∧
       (∀ x, f_star ≤ globalObj F_loc x) ∧
-      4 * L * G_ϑ * (cfg.effLR * cfg.η_l) ≤ 1 ∧
-      cfg.η_l ≤ 1 / (2 * √(2 * cfg.α * (1 - cfg.β₁) * (cfg.K : ℝ)) * G_ϑ * L) ∧
-      16 * cfg.α * (cfg.K : ℝ) ^ 2 * G_ϑ ^ 2 * L ^ 2 * cfg.η_l ^ 2 ≤ 1 ∧
+      4 * L * G_ϑ * (cfg.effLR * cfg.ηl) ≤ 1 ∧
+      cfg.ηl ≤ 1 / (2 * √(2 * cfg.α * (1 - cfg.β₁) * (cfg.K : ℝ)) * G_ϑ * L) ∧
+      16 * cfg.α * (cfg.K : ℝ) ^ 2 * G_ϑ ^ 2 * L ^ 2 * cfg.ηl ^ 2 ≤ 1 ∧
       rhs_stated ≤ rhs_stated_ϑmin ∧
       rhs_stated_ϑmin <
         (1 / (T : ℝ)) * ∑ t ∈ Finset.range T,
@@ -815,26 +819,26 @@ theorem theorem_3_5_beta1_variance_counterexample :
       constC_def, constC1_def, constC2_def, constC3_def, constGc_def, constSigmaSq_def]
   · have hrhs_lt :
         (globalObj (fun _ : Fin 2 ↦ trigObj1D) 0 - 0) /
-              (beta1Params.effLR * beta1Params.η_l * constC beta1Params.β₁ beta1Params.K *
+              (beta1Params.effLR * beta1Params.ηl * constC beta1Params.β₁ beta1Params.K *
                 (1 / 2) * (beta1T : ℝ)) +
-            (beta1Params.effLR * beta1Params.η_l) *
+            (beta1Params.effLR * beta1Params.ηl) *
                 (2 * beta1Params.β₁ ^ 2 * 2 * 1 * 1 ^ 2 /
                     (constC beta1Params.β₁ beta1Params.K * (2 : ℝ) * (beta1Params.K : ℝ)) +
                   (1 : ℝ) * 2 ^ 4 * 1 /
-                    (beta1Params.ε_v ^ 4 * constC beta1Params.β₁ beta1Params.K * (1 / 2) *
+                    (beta1Params.εv ^ 4 * constC beta1Params.β₁ beta1Params.K * (1 / 2) *
                       (beta1T : ℝ))) +
               (1 : ℝ) * 2 ^ 4 /
-                (2 * beta1Params.ε_v ^ 3 * constC beta1Params.β₁ beta1Params.K * (1 / 2) *
+                (2 * beta1Params.εv ^ 3 * constC beta1Params.β₁ beta1Params.K * (1 / 2) *
                   (beta1T : ℝ)) +
-              beta1Params.η_l ^ 2 *
+              beta1Params.ηl ^ 2 *
                 (1 ^ 2 * constC2 beta1Params.α 1 beta1Params.K 2 *
-                    constGc 2 beta1Params.K beta1Params.β₁ 2 beta1Params.ε_v 2 1 0 1 /
+                    constGc 2 beta1Params.K beta1Params.β₁ 2 beta1Params.εv 2 1 0 1 /
                     constC beta1Params.β₁ beta1Params.K +
                   1 ^ 2 * constC3 beta1Params.α beta1Params.β₁ 1 beta1Params.K 2 *
                     constSigmaSq 1 0 1 / constC beta1Params.β₁ beta1Params.K) +
-              (beta1Params.effLR * beta1Params.η_l) ^ 2 *
+              (beta1Params.effLR * beta1Params.ηl) ^ 2 *
                 ((1 - beta1Params.α) ^ 2 * 1 ^ 2 *
-                  constGc 2 beta1Params.K beta1Params.β₁ 2 beta1Params.ε_v 2 1 0 1 /
+                  constGc 2 beta1Params.K beta1Params.β₁ 2 beta1Params.εv 2 1 0 1 /
                   (beta1Params.α ^ 2 * constC beta1Params.β₁ beta1Params.K)) <
           ((beta1T - 1 : ℕ) : ℝ) / (2 * (beta1T : ℝ)) * ((1 / 16 : ℝ) * (1 / 160000 : ℝ)) := by
       rw [globalObj_const (by decide : 0 < 2)]
@@ -848,17 +852,19 @@ theorem theorem_3_5_beta1_variance_counterexample :
 
 end Beta1VarianceCounterexample
 
-/-! ## Section 3: Partial-Participation (`S < m, σ_g > 0`) Counterexample to `constPsi_repaired` -/
+/-! ## Section 3: Partial-Participation (`S < m, σ_g > 0`) Counterexample to `constPsiRepaired` -/
 
 section PartialParticipationCounterexample
 
 /-- Heterogeneous 2-client 1D objectives: `F₀(x) = 1 - cos(x₀) + (1/2) sin(x₀)` and
 `F₁(x) = 1 - cos(x₀) - (1/2) sin(x₀)`, so `F(x) = (F₀ + F₁)/2 = 1 - cos(x₀)`. -/
+@[expose]
 def partialHetObj1D (i : Fin 2) (x : EuclideanSpace ℝ (Fin 1)) : ℝ :=
   if i = 0 then 1 - Real.cos (x.ofLp 0) + (1 / 2) * Real.sin (x.ofLp 0)
   else 1 - Real.cos (x.ofLp 0) - (1 / 2) * Real.sin (x.ofLp 0)
 
 /-- Local gradients of `partialHetObj1D`: `sin(x₀) ± (1/2) cos(x₀)`. -/
+@[expose]
 def partialHetGrad1D (i : Fin 2) (x : EuclideanSpace ℝ (Fin 1)) : EuclideanSpace ℝ (Fin 1) :=
   constVec 1 (if i = 0 then Real.sin (x.ofLp 0) + (1 / 2) * Real.cos (x.ofLp 0)
     else Real.sin (x.ofLp 0) - (1 / 2) * Real.cos (x.ofLp 0))
@@ -1016,16 +1022,18 @@ theorem partialHet1D_assumptionBoundedHeterogeneity :
 
 /-- Hyperparameters for the partial-participation (`S < m, σ_g > 0`) counterexample:
 `K = 2, β₁ = 1/2, β₂ = 0, α = 1, ε_v = 1/2, η_l = 10^-10, η_g = 5 * 10^6` (`η_eff = 10^-3`). -/
+@[expose]
 def partialParams : FedLADAParams where
-  η_l := 1 / (10 : ℝ) ^ 10
-  η_g := 5 * (10 : ℝ) ^ 6
+  ηl := 1 / (10 : ℝ) ^ 10
+  ηg := 5 * (10 : ℝ) ^ 6
   K := 2
-  ε_v := 1 / 2
+  εv := 1 / 2
   α := 1
   β₁ := 1 / 2
   β₂ := 0
 
 /-- Round count `T = 10^16` for the partial-participation counterexample. -/
+@[expose]
 def partialT : ℕ := 10 ^ 16
 
 private lemma partial_step_pair_lb (st : FedLADAGlobalState 1)
@@ -1073,38 +1081,38 @@ private lemma partial_step_pair_lb (st : FedLADAGlobalState 1)
       rw [← linfNorm_eq_abs_of_fin_one]
       exact linfNorm_roundClientOracle_le cfg partialHet1D_assumptionBoundedStochGrad2 ξ₀ 0 1 _
     have hlow : ∀ τ' : ℕ, ∀ j : Fin 1,
-        (1 / 2 : ℝ) ^ 2 ≤ (fedLADALocalRollout cfg st.x st.v st.g_a g_0 τ').vHat j :=
-      fun τ' j ↦ fedLADALocalRollout_vHat_ge_of_init cfg st.x st.v st.g_a g_0
+        (1 / 2 : ℝ) ^ 2 ≤ (fedLADALocalRollout cfg st.x st.v st.ga g_0 τ').vHat j :=
+      fun τ' j ↦ fedLADALocalRollout_vHat_ge_of_init cfg st.x st.v st.ga g_0
         ((1 / 2 : ℝ) ^ 2) (hv j).1 τ'
     have hhigh : ∀ τ' : ℕ, ∀ j : Fin 1,
-        (fedLADALocalRollout cfg st.x st.v st.g_a g_0 τ').vHat j ≤ (2 : ℝ) ^ 2 :=
+        (fedLADALocalRollout cfg st.x st.v st.ga g_0 τ').vHat j ≤ (2 : ℝ) ^ 2 :=
       fun τ' j ↦ (fedLADALocalRollout_vHat_le_of_init cfg (by norm_num [cfg, partialParams])
-        (by norm_num [cfg, partialParams]) st.x st.v st.g_a g_0 (hv j).2 τ' fun s _ ↦ by
+        (by norm_num [cfg, partialParams]) st.x st.v st.ga g_0 (hv j).2 τ' fun s _ ↦ by
           refine (sq_apply_le_linfNorm_sq (g_0 s) j).trans ?_
           exact pow_le_pow_left₀ (linfNorm_nonneg _)
             (linfNorm_roundClientOracle_le cfg
               partialHet1D_assumptionBoundedStochGrad2 ξ₀ 0 s _) 2).2
     have hϑ_bd : ∀ τ' : ℕ,
-        (1 / 2 : ℝ) ≤ (fedLADALocalRollout cfg st.x st.v st.g_a g_0 τ').vartheta.ofLp 0 ∧
-        (fedLADALocalRollout cfg st.x st.v st.g_a g_0 τ').vartheta.ofLp 0 ≤ 2 := by
+        (1 / 2 : ℝ) ≤ (fedLADALocalRollout cfg st.x st.v st.ga g_0 τ').vartheta.ofLp 0 ∧
+        (fedLADALocalRollout cfg st.x st.v st.ga g_0 τ').vartheta.ofLp 0 ≤ 2 := by
       intro τ'
       have hb := (fedLADALocalRollout_vartheta_bounds (ε_v := 1 / 2) (G_g := 2)
         (by norm_num) (by norm_num) (hlow τ') (hhigh τ')).1 0
       simp only [FedLADALocalState.vartheta_apply]
       norm_num at hb ⊢
       exact hb
-    have hm1_eq : (fedLADALocalRollout cfg st.x st.v st.g_a g_0 1).m.ofLp 0 =
+    have hm1_eq : (fedLADALocalRollout cfg st.x st.v st.ga g_0 1).m.ofLp 0 =
         (1 / 2 : ℝ) * (g_0 1).ofLp 0 := by
       simp only [fedLADALocalRollout_succ, fedLADALocalRollout_zero, fedLADALocalStep_m,
         fedLADALocalInit_m, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
       norm_num [cfg, partialParams]
     have hx1_diff :
-        |(fedLADALocalRollout cfg st.x st.v st.g_a g_0 1).x.ofLp 0 - st.x.ofLp 0| ≤
+        |(fedLADALocalRollout cfg st.x st.v st.ga g_0 1).x.ofLp 0 - st.x.ofLp 0| ≤
           2 * (1 / (10 : ℝ) ^ 10) := by
       have hϑ1 := hϑ_bd 1
-      have hx1_eq : (fedLADALocalRollout cfg st.x st.v st.g_a g_0 1).x.ofLp 0 - st.x.ofLp 0 =
-          -cfg.η_l * ((fedLADALocalRollout cfg st.x st.v st.g_a g_0 1).m.ofLp 0 *
-            (fedLADALocalRollout cfg st.x st.v st.g_a g_0 1).vartheta.ofLp 0) := by
+      have hx1_eq : (fedLADALocalRollout cfg st.x st.v st.ga g_0 1).x.ofLp 0 - st.x.ofLp 0 =
+          -cfg.ηl * ((fedLADALocalRollout cfg st.x st.v st.ga g_0 1).m.ofLp 0 *
+            (fedLADALocalRollout cfg st.x st.v st.ga g_0 1).vartheta.ofLp 0) := by
         simp only [fedLADALocalRollout_succ, fedLADALocalRollout_zero, fedLADALocalStep_x,
           fedLADALocalInit_x, PiLp.sub_apply, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul,
           hadamard_apply]
@@ -1112,20 +1120,20 @@ private lemma partial_step_pair_lb (st : FedLADAGlobalState 1)
         rw [hα]
         ring
       have hhalf_abs : |(1 / 2 : ℝ)| = 1 / 2 := abs_of_nonneg (by norm_num)
-      have hϑ1_abs : |(fedLADALocalRollout cfg st.x st.v st.g_a g_0 1).vartheta.ofLp 0| =
-          (fedLADALocalRollout cfg st.x st.v st.g_a g_0 1).vartheta.ofLp 0 :=
+      have hϑ1_abs : |(fedLADALocalRollout cfg st.x st.v st.ga g_0 1).vartheta.ofLp 0| =
+          (fedLADALocalRollout cfg st.x st.v st.ga g_0 1).vartheta.ofLp 0 :=
         abs_of_nonneg (by linarith only [hϑ1.1])
       rw [hx1_eq, abs_mul, abs_neg, abs_of_nonneg (by norm_num [cfg, partialParams]),
         abs_mul, hm1_eq, abs_mul, hhalf_abs, hϑ1_abs]
       have hprod : (1 / 2 : ℝ) * |(g_0 1).ofLp 0| *
-          (fedLADALocalRollout cfg st.x st.v st.g_a g_0 1).vartheta.ofLp 0 ≤ 2 := by
+          (fedLADALocalRollout cfg st.x st.v st.ga g_0 1).vartheta.ofLp 0 ≤ 2 := by
         nlinarith only [hg1_abs_le, hϑ1.1, hϑ1.2, abs_nonneg ((g_0 1).ofLp 0)]
-      have hη_eq : cfg.η_l = 1 / (10 : ℝ) ^ 10 := rfl
+      have hη_eq : cfg.ηl = 1 / (10 : ℝ) ^ 10 := rfl
       rw [hη_eq]
       nlinarith only [hprod]
     have hg2_eq : (g_0 2).ofLp 0 =
-        Real.sin ((fedLADALocalRollout cfg st.x st.v st.g_a g_0 1).x.ofLp 0) +
-          (1 / 2 : ℝ) * Real.cos ((fedLADALocalRollout cfg st.x st.v st.g_a g_0 1).x.ofLp 0) := by
+        Real.sin ((fedLADALocalRollout cfg st.x st.v st.ga g_0 1).x.ofLp 0) +
+          (1 / 2 : ℝ) * Real.cos ((fedLADALocalRollout cfg st.x st.v st.ga g_0 1).x.ofLp 0) := by
       dsimp only [g_0]
       have h2_mem : 2 ≤ cfg.K := by norm_num [cfg, partialParams]
       rw [roundLocalGrad_def,
@@ -1134,12 +1142,12 @@ private lemma partial_step_pair_lb (st : FedLADAGlobalState 1)
       simp [g_est, partialHetGrad1D]
     have hg2_diff : |(g_0 2).ofLp 0 - (g_0 1).ofLp 0| ≤ 4 * (1 / (10 : ℝ) ^ 10) := by
       have hlip := partialHet1D_assumptionSmoothness.lipschitz 0
-        (fedLADALocalRollout cfg st.x st.v st.g_a g_0 1).x st.x
+        (fedLADALocalRollout cfg st.x st.v st.ga g_0 1).x st.x
       rw [norm_eq_abs_of_fin_one, norm_eq_abs_of_fin_one] at hlip
       simp only [PiLp.sub_apply, partialHetGrad1D_apply, Fin.isValue, ↓reduceIte] at hlip
       rw [hg2_eq, hg1_eq]
       exact hlip.trans (by linarith only [hx1_diff])
-    have hm2_eq : (fedLADALocalRollout cfg st.x st.v st.g_a g_0 2).m.ofLp 0 =
+    have hm2_eq : (fedLADALocalRollout cfg st.x st.v st.ga g_0 2).m.ofLp 0 =
         (1 / 2 : ℝ) * (g_0 2).ofLp 0 + (1 / 4 : ℝ) * (g_0 1).ofLp 0 := by
       simp only [fedLADALocalRollout_succ, fedLADALocalRollout_zero, fedLADALocalStep_m,
         fedLADALocalInit_m, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, PiLp.zero_apply]
@@ -1149,10 +1157,10 @@ private lemma partial_step_pair_lb (st : FedLADAGlobalState 1)
     let D := (roundAdaptiveDirection cfg ({0} : Finset (Fin 2)) st
       (roundLocalGrad cfg st partialHetGrad1D g_est ξ₀)).ofLp 0
     have hdir_eq :
-        D = (1 / 2 : ℝ) * ((fedLADALocalRollout cfg st.x st.v st.g_a g_0 1).m.ofLp 0 *
-            (fedLADALocalRollout cfg st.x st.v st.g_a g_0 1).vartheta.ofLp 0 +
-          (fedLADALocalRollout cfg st.x st.v st.g_a g_0 2).m.ofLp 0 *
-            (fedLADALocalRollout cfg st.x st.v st.g_a g_0 2).vartheta.ofLp 0) := by
+        D = (1 / 2 : ℝ) * ((fedLADALocalRollout cfg st.x st.v st.ga g_0 1).m.ofLp 0 *
+            (fedLADALocalRollout cfg st.x st.v st.ga g_0 1).vartheta.ofLp 0 +
+          (fedLADALocalRollout cfg st.x st.v st.ga g_0 2).m.ofLp 0 *
+            (fedLADALocalRollout cfg st.x st.v st.ga g_0 2).vartheta.ofLp 0) := by
       dsimp only [D]
       rw [roundAdaptiveDirection_def, PiLp.smul_apply, smul_eq_mul, sum_apply_ce]
       have hIcc : Finset.Icc 1 cfg.K = {1, 2} := by decide
@@ -1170,16 +1178,16 @@ private lemma partial_step_pair_lb (st : FedLADAGlobalState 1)
           rw [this, abs_mul, hsgn, one_mul]
           exact hg2_diff
         linarith only [(abs_le.mp hsub).1, hsg1]
-      have hm1_sg : (1 / 6 : ℝ) ≤ sgn * (fedLADALocalRollout cfg st.x st.v st.g_a g_0 1).m.ofLp 0 ∧
-          sgn * (fedLADALocalRollout cfg st.x st.v st.g_a g_0 1).m.ofLp 0 ≤ 2 := by
+      have hm1_sg : (1 / 6 : ℝ) ≤ sgn * (fedLADALocalRollout cfg st.x st.v st.ga g_0 1).m.ofLp 0 ∧
+          sgn * (fedLADALocalRollout cfg st.x st.v st.ga g_0 1).m.ofLp 0 ≤ 2 := by
         rw [hm1_eq]
         have hle2 : sgn * (g_0 1).ofLp 0 ≤ 2 := by
           have : sgn * (g_0 1).ofLp 0 ≤ |sgn * (g_0 1).ofLp 0| := le_abs_self _
           rw [abs_mul, hsgn, one_mul] at this
           linarith only [this, hg1_abs_le]
         constructor <;> linarith only [hsg1, hle2]
-      have hm2_sg : (1 / 6 : ℝ) ≤ sgn * (fedLADALocalRollout cfg st.x st.v st.g_a g_0 2).m.ofLp 0 ∧
-          sgn * (fedLADALocalRollout cfg st.x st.v st.g_a g_0 2).m.ofLp 0 ≤ 2 := by
+      have hm2_sg : (1 / 6 : ℝ) ≤ sgn * (fedLADALocalRollout cfg st.x st.v st.ga g_0 2).m.ofLp 0 ∧
+          sgn * (fedLADALocalRollout cfg st.x st.v st.ga g_0 2).m.ofLp 0 ≤ 2 := by
         rw [hm2_eq]
         have hg2_abs : |(g_0 2).ofLp 0| ≤ 2 := by
           rw [← linfNorm_eq_abs_of_fin_one]
@@ -1197,20 +1205,20 @@ private lemma partial_step_pair_lb (st : FedLADAGlobalState 1)
       have hϑ2 := hϑ_bd 2
       rw [hdir_eq]
       have hmul1_low : (1 / 12 : ℝ) ≤
-          (sgn * (fedLADALocalRollout cfg st.x st.v st.g_a g_0 1).m.ofLp 0) *
-            (fedLADALocalRollout cfg st.x st.v st.g_a g_0 1).vartheta.ofLp 0 := by
+          (sgn * (fedLADALocalRollout cfg st.x st.v st.ga g_0 1).m.ofLp 0) *
+            (fedLADALocalRollout cfg st.x st.v st.ga g_0 1).vartheta.ofLp 0 := by
         nlinarith only [hm1_sg.1, hϑ1.1]
       have hmul1_hi :
-          (sgn * (fedLADALocalRollout cfg st.x st.v st.g_a g_0 1).m.ofLp 0) *
-            (fedLADALocalRollout cfg st.x st.v st.g_a g_0 1).vartheta.ofLp 0 ≤ 4 := by
+          (sgn * (fedLADALocalRollout cfg st.x st.v st.ga g_0 1).m.ofLp 0) *
+            (fedLADALocalRollout cfg st.x st.v st.ga g_0 1).vartheta.ofLp 0 ≤ 4 := by
         nlinarith only [hm1_sg.1, hm1_sg.2, hϑ1.1, hϑ1.2]
       have hmul2_low : (1 / 12 : ℝ) ≤
-          (sgn * (fedLADALocalRollout cfg st.x st.v st.g_a g_0 2).m.ofLp 0) *
-            (fedLADALocalRollout cfg st.x st.v st.g_a g_0 2).vartheta.ofLp 0 := by
+          (sgn * (fedLADALocalRollout cfg st.x st.v st.ga g_0 2).m.ofLp 0) *
+            (fedLADALocalRollout cfg st.x st.v st.ga g_0 2).vartheta.ofLp 0 := by
         nlinarith only [hm2_sg.1, hϑ2.1]
       have hmul2_hi :
-          (sgn * (fedLADALocalRollout cfg st.x st.v st.g_a g_0 2).m.ofLp 0) *
-            (fedLADALocalRollout cfg st.x st.v st.g_a g_0 2).vartheta.ofLp 0 ≤ 4 := by
+          (sgn * (fedLADALocalRollout cfg st.x st.v st.ga g_0 2).m.ofLp 0) *
+            (fedLADALocalRollout cfg st.x st.v st.ga g_0 2).vartheta.ofLp 0 ≤ 4 := by
         nlinarith only [hm2_sg.1, hm2_sg.2, hϑ2.1, hϑ2.2]
       constructor <;> linarith only [hmul1_low, hmul1_hi, hmul2_low, hmul2_hi]
     have hdir_abs : 1 / 12 ≤ |D| ∧ |D| ≤ 4 := by
@@ -1234,7 +1242,7 @@ private lemma partial_step_pair_lb (st : FedLADAGlobalState 1)
         (roundLocalGrad cfg st partialHetGrad1D g_est ξ₀)
       have hx0 := congrArg (fun v : EuclideanSpace ℝ (Fin 1) ↦ v.ofLp 0) hx
       have hα : cfg.α = 1 := rfl
-      have hprod : cfg.η_g * cfg.η_l * (cfg.K : ℝ) = 1 / 1000 := by
+      have hprod : cfg.ηg * cfg.ηl * (cfg.K : ℝ) = 1 / 1000 := by
         norm_num [cfg, partialParams]
       rw [PiLp.sub_apply, PiLp.smul_apply, smul_eq_mul, hprod, PiLp.add_apply,
         PiLp.smul_apply, PiLp.smul_apply, smul_eq_mul, smul_eq_mul, hα,
@@ -1262,7 +1270,7 @@ private lemma partial_step_pair_lb (st : FedLADAGlobalState 1)
       nlinarith only [hsin_gt, sq_nonneg |Real.sin (st.x.ofLp 0)|]
     exact hsq_st.trans (le_add_of_nonneg_left (sq_nonneg _))
 
-/-- **Counterexample to Applying `constPsi_repaired` under Partial Participation (`S < m`) and
+/-- **Counterexample to Applying `constPsiRepaired` under Partial Participation (`S < m`) and
 Heterogeneity (`σ_g > 0`)**:
 On `EuclideanSpace ℝ (Fin 1)` with `m = 2, S = 1, K = 2, σ_g = 1/2, σ_l = 0, σ_u = 1, L = 2`,
 `G_g = 2, G_ϑ = 2, ϑ_min = 1/2, β₁ = 1/2, β₂ = 0, α = 1, η_l = 10^-10, η_g = 5 * 10^6`
@@ -1270,7 +1278,7 @@ On `EuclideanSpace ℝ (Fin 1)` with `m = 2, S = 1, K = 2, σ_g = 1/2, σ_l = 0,
 1. Every standing assumption and step-size bound (including `4 * L * G_ϑ * η_eff ≤ 1` and the
    partial-participation step-size bound `36 * L * G_ϑ * η_eff * partialRatio m S ≤ C`) holds;
 2. Yet `rhs_repaired` (which omits the `partialRatio * σ_g^2` residual) is strictly smaller than
-   the trajectory expectation average `1 / T ∑ 𝔼‖∇F(z^t)‖^2` (whereas `constPsi_partial` holds). -/
+   the trajectory expectation average `1 / T ∑ 𝔼‖∇F(z^t)‖^2` (whereas `constPsiPartial` holds). -/
 theorem theorem_3_5_repaired_partial_counterexample :
     let cfg := partialParams
     let T := partialT
@@ -1294,22 +1302,22 @@ theorem theorem_3_5_repaired_partial_counterexample :
     let x₀ : EuclideanSpace ℝ (Fin 1) := 0
     let C := constC cfg.β₁ cfg.K
     let rhs_repaired : ℝ :=
-      (globalObj F_loc x₀ - f_star) / (cfg.effLR * cfg.η_l * C * ϑ_min * (T : ℝ)) +
-        constPsi_repaired cfg 1 S T L G_g G_ϑ ϑ_min σ_l σ_g σ_u a μ_y
+      (globalObj F_loc x₀ - f_star) / (cfg.effLR * cfg.ηl * C * ϑ_min * (T : ℝ)) +
+        constPsiRepaired cfg 1 S T L G_g G_ϑ ϑ_min σ_l σ_g σ_u a μ_y
     AssumptionSmoothness F_loc gradF_loc L ∧
       AssumptionBoundedStochGrad1 μ gradF_loc g_est σ_l ∧
       AssumptionBoundedStochGrad2 gradF_loc g_est G_g ∧
       AssumptionBoundedHeterogeneity gradF_loc σ_g ∧
       (∀ x, ‖globalGrad gradF_loc x‖ ^ 2 ≤ σ_u ^ 2) ∧
       (∀ x, f_star ≤ globalObj F_loc x) ∧
-      4 * L * G_ϑ * (cfg.effLR * cfg.η_l) ≤ 1 ∧
-      36 * L * G_ϑ * (cfg.effLR * cfg.η_l) * partialRatio m S ≤ C ∧
-      cfg.effLR * cfg.η_l ≤
+      4 * L * G_ϑ * (cfg.effLR * cfg.ηl) ≤ 1 ∧
+      36 * L * G_ϑ * (cfg.effLR * cfg.ηl) * partialRatio m S ≤ C ∧
+      cfg.effLR * cfg.ηl ≤
         min (1 / (4 * L))
           (cfg.β₁ * (S : ℝ) * ((m : ℝ) - 1) * (1 + μ_y) /
             (32 * ((m : ℝ) - (S : ℝ)) * L * G_ϑ)) ∧
-      cfg.η_l ≤ 1 / (2 * √(2 * cfg.α * (1 - cfg.β₁) * (cfg.K : ℝ)) * G_ϑ * L) ∧
-      16 * cfg.α * (cfg.K : ℝ) ^ 2 * G_ϑ ^ 2 * L ^ 2 * cfg.η_l ^ 2 ≤ 1 ∧
+      cfg.ηl ≤ 1 / (2 * √(2 * cfg.α * (1 - cfg.β₁) * (cfg.K : ℝ)) * G_ϑ * L) ∧
+      16 * cfg.α * (cfg.K : ℝ) ^ 2 * G_ϑ ^ 2 * L ^ 2 * cfg.ηl ^ 2 ≤ 1 ∧
       rhs_repaired <
         (1 / (T : ℝ)) * ∑ t ∈ Finset.range T,
           ∫ ω : TrajSample m cfg.K Unit,
@@ -1365,15 +1373,15 @@ theorem theorem_3_5_repaired_partial_counterexample :
       exact Real.sqrt_le_sqrt (by norm_num)
     have hpos : 0 < √2 := Real.sqrt_pos.mpr (by norm_num)
     calc
-      partialParams.η_l = 1 / (10 : ℝ) ^ 10 := rfl
+      partialParams.ηl = 1 / (10 : ℝ) ^ 10 := rfl
       _ ≤ 1 / (2 * 2 * 2 * 2) := by norm_num
       _ ≤ 1 / (2 * √2 * 2 * 2) := one_div_le_one_div_of_le (by positivity) (by linarith)
   · norm_num [partialParams]
   · have hrhs_lt :
         (globalObj partialHetObj1D 0 - 0) /
-            (partialParams.effLR * partialParams.η_l *
+            (partialParams.effLR * partialParams.ηl *
               constC partialParams.β₁ partialParams.K * (1 / 2) * (partialT : ℝ)) +
-          constPsi_repaired partialParams 1 1 partialT 2 2 2 (1 / 2) 0 (1 / 2) 1
+          constPsiRepaired partialParams 1 1 partialT 2 2 2 (1 / 2) 0 (1 / 2) 1
             (1 / (2 * (partialParams.K : ℝ) - 1)) 1 <
           ((partialT - 1 : ℕ) : ℝ) / (2 * (partialT : ℝ)) *
             ((1 / 2 : ℝ) * (1 / (10 : ℝ) ^ 10)) := by

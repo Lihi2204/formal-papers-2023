@@ -16,6 +16,7 @@ See README.md.
 public import TauCeti.Analysis.Matrix.Rpow
 
 import PaperLib.Analysis.Matrix.Loewner.Kantorovich
+import PaperLib.Analysis.Matrix.WeightedGeometricMean
 import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 
 /-!
@@ -34,9 +35,10 @@ to the unscaled contraction statement), and the multivariate Mond–Pečarić ma
 - `kantorovichFunConst`, `kantorovichFunConst_def`,
   `kantorovichPowFunConst`, `kantorovichPowFunConst_def`,
   `kantorovichPowFunConst_eq`, `kantorovichConst`, `kantorovichConst_def`,
+  `kantorovichConst_eq`, `kantorovichConst_one_right`, `kantorovichConst_self`,
   `kantorovichPowFunConst_self`, `kantorovichFunConst_rpow_self`.
-- `one_lt_kantorovichConst`, `kantorovichConst_pos`, `kantorovichConst_comm`,
-  `kantorovichConst_mul_left`, `kantorovichConst_inv_swap`,
+- `one_lt_kantorovichConst`, `one_le_kantorovichConst`, `kantorovichConst_pos`,
+  `kantorovichConst_comm`, `kantorovichConst_mul_left`, `kantorovichConst_inv_swap`,
   `kantorovichConst_two`, `kantorovichConst_two_lt_div`.
 - `rpow_le_secant_of_mem_Icc`, `secant_mul_le_kantorovichConst`.
 - `conj_rpow_le_inv_rpow_kantorovichConst_smul_rpow_of_sq_ge`,
@@ -50,32 +52,36 @@ to the unscaled contraction statement), and the multivariate Mond–Pečarić ma
 Formalizes the first half of Section 7 ("Tail bounds for Multivariate Random Tensor Means Based on
 Reverse Ando-Hiai Type Inequalities") of `arXiv:2308.06478v1`:
 
-- `\label{eq:Kantorovich cons def0}` (Eq. 63): `kantorovichFunConst`,
+- Eq. (132): `kantorovichFunConst`,
   `kantorovichFunConst_def`.
-- `\label{eq:Kantorovich cons def1}` (Eq. 64): `kantorovichPowFunConst`,
+- Eq. (133): `kantorovichPowFunConst`,
   `kantorovichPowFunConst_def`, `kantorovichPowFunConst_eq`.
-- `\label{eq:Kantorovich cons def2}` (Eq. 65) and surrounding properties:
-  `kantorovichConst`, `kantorovichConst_def`, `kantorovichPowFunConst_self`,
-  `kantorovichFunConst_rpow_self`, `one_lt_kantorovichConst`,
+- Eq. (134) and surrounding properties:
+  `kantorovichConst`, `kantorovichConst_def`, `kantorovichConst_eq`,
+  `kantorovichConst_one_right`, `kantorovichConst_self`, `kantorovichPowFunConst_self`,
+  `kantorovichFunConst_rpow_self`, `one_lt_kantorovichConst`, `one_le_kantorovichConst`,
   `kantorovichConst_pos`, `kantorovichConst_comm`, `kantorovichConst_mul_left`,
   `kantorovichConst_inv_swap`, `kantorovichConst_two`,
   `kantorovichConst_two_lt_div`, `rpow_le_secant_of_mem_Icc`,
   `secant_mul_le_kantorovichConst`.
-- `\label{lma:5.1}`, `\label{eq1:lma:5.1}` (Lemma 10):
+- Lemma 10 (Eq. 135):
   `conj_rpow_le_kantorovichConst_smul_rpow_of_one_le_sq`,
   `conj_rpow_le_inv_rpow_kantorovichConst_smul_rpow_of_sq_ge`,
   `not_conj_rpow_le_kantorovichConst_of_sq_le_one_fin_two`.
-- `\label{lma:eq 5.3}`, `\label{eq1:lma:eq 5.3}` (Lemma 11):
+- Lemma 11 (Eq. 138):
   `sum_smul_rpow_le_kantorovichConst_smul_rpow_sum`,
   `exists_noncomm_mond_pecaric_witness_fin_two`.
 
 ## Formalization Notes
 
-1. **Denominator capitalization in `\label{eq:Kantorovich cons def0}` (Eq. 63,
-   `arXiv:2308.06478v1`)**:
+1. **Denominator capitalization in Eq. (132) (Section 7, `arXiv:2308.06478v1`)**:
    The denominator `p(mF(M) - Mf(m))` writes `F(M)` as a typographical slip for `f(M)` (as
-   confirmed by Eqs. 64–65 immediately following). `kantorovichFunConst` uses `f M`.
-2. **Contraction vs. expansion hypothesis in `\label{lma:5.1}` (Lemma 10, `arXiv:2308.06478v1`)**:
+   confirmed by Eqs. 133–134 immediately following). `kantorovichFunConst` uses `f M`.
+2. **Continuous boundary extension at `p = 1` and `m = M`**:
+   In Eq. (134), the raw ratio formula has a removable `0 / 0`
+   indeterminacy at `p = 1` and at `M = m`; `kantorovichConst` sets the limiting value `1` on
+   `p = 1 ∨ M = m`, matching the `p ≥ 1` and `m I ⪯ A_i ⪯ M I` hypotheses of Theorems 5 and 6.
+3. **Contraction vs. expansion hypothesis in Lemma 10 (`arXiv:2308.06478v1`)**:
    Lemma 10 assumes `B ^ 2 ≤ 1` (`\mathcal{B}^2 \preceq \mathcal{I}`) and asserts
    `B * A ^ p * B ≤ K(M, m, p) • (B * A * B) ^ p` for `p > 1`. Because the left-hand side scales of
    degree `2` in `B` while the right-hand side scales of degree `2 * p > 2`, the unscaled inequality
@@ -103,6 +109,7 @@ section KantorovichConstants
 function `f : ℝ → ℝ`, and an exponent `p : ℝ`:
 $$K(M, m, f, p) = \frac{m f(M) - M f(m)}{(p - 1)(M - m)}
   \left(\frac{(p - 1)(f(M) - f(m))}{p (m f(M) - M f(m))}\right)^p.$$ -/
+@[nolint defsWithUnderscore]
 noncomputable def kantorovichFunConst (M m : ℝ) (f : ℝ → ℝ) (p : ℝ) : ℝ :=
   ((m * f M - M * f m) / ((p - 1) * (M - m))) *
     (((p - 1) * (f M - f m)) / (p * (m * f M - M * f m))) ^ p
@@ -116,6 +123,7 @@ lemma kantorovichFunConst_def (M m : ℝ) (f : ℝ → ℝ) (p : ℝ) :
 
 /-- Two-exponent Kantorovich power constant $K(M, m, t^q, p)$ obtained by specializing
 `kantorovichFunConst` to the power function `t ↦ t ^ q`. -/
+@[nolint defsWithUnderscore]
 noncomputable def kantorovichPowFunConst (M m q p : ℝ) : ℝ :=
   kantorovichFunConst M m (fun t : ℝ ↦ t ^ q) p
 
@@ -133,32 +141,52 @@ theorem kantorovichPowFunConst_eq (M m q p : ℝ) :
   rfl
 
 /-- Classical power Kantorovich constant $K(M, m, p)$ associated with positive spectral bounds
-$0 < m < M$ and real exponent $p$:
-$$K(M, m, p) = \frac{m M^p - M m^p}{(p - 1)(M - m)}
-  \left(\frac{(p - 1)(M^p - m^p)}{p (m M^p - M m^p)}\right)^p.$$ -/
+$0 < m \le M$ and real exponent $p$: equal to
+$$\frac{m M^p - M m^p}{(p - 1)(M - m)}
+  \left(\frac{(p - 1)(M^p - m^p)}{p (m M^p - M m^p)}\right)^p$$
+when $p \ne 1$ and $M \ne m$, and extended continuously by `1` at the removable singularities
+$p = 1$ and $M = m$. -/
+@[nolint defsWithUnderscore]
 noncomputable def kantorovichConst (M m p : ℝ) : ℝ :=
-  ((m * M ^ p - M * m ^ p) / ((p - 1) * (M - m))) *
-    (((p - 1) * (M ^ p - m ^ p)) / (p * (m * M ^ p - M * m ^ p))) ^ p
+  if p = 1 ∨ M = m then 1 else
+    ((m * M ^ p - M * m ^ p) / ((p - 1) * (M - m))) *
+      (((p - 1) * (M ^ p - m ^ p)) / (p * (m * M ^ p - M * m ^ p))) ^ p
 
 /-- Definitional expansion of `kantorovichConst`. -/
 lemma kantorovichConst_def (M m p : ℝ) :
     kantorovichConst M m p =
+      if p = 1 ∨ M = m then 1 else
+        ((m * M ^ p - M * m ^ p) / ((p - 1) * (M - m))) *
+          (((p - 1) * (M ^ p - m ^ p)) / (p * (m * M ^ p - M * m ^ p))) ^ p := by
+  rfl
+
+/-- Explicit algebraic formula for `kantorovichConst M m p` away from `p = 1` and `M = m`. -/
+theorem kantorovichConst_eq {M m p : ℝ} (hp : p ≠ 1) (hMm : M ≠ m) :
+    kantorovichConst M m p =
       ((m * M ^ p - M * m ^ p) / ((p - 1) * (M - m))) *
         (((p - 1) * (M ^ p - m ^ p)) / (p * (m * M ^ p - M * m ^ p))) ^ p := by
-  rfl
+  simp [kantorovichConst_def, hp, hMm]
 
-/-- When the inner and outer exponents coincide (`q = p`), `kantorovichPowFunConst` reduces
-to `kantorovichConst`. -/
+/-- Boundary value of `kantorovichConst` at exponent `p = 1`. -/
 @[simp, grind =]
-theorem kantorovichPowFunConst_self (M m p : ℝ) :
+theorem kantorovichConst_one_right (M m : ℝ) : kantorovichConst M m 1 = 1 := by
+  simp [kantorovichConst_def]
+
+/-- Boundary value of `kantorovichConst` on a degenerate spectral interval `m = M`. -/
+@[simp, grind =]
+theorem kantorovichConst_self (m p : ℝ) : kantorovichConst m m p = 1 := by
+  simp [kantorovichConst_def]
+
+/-- When `q = p ≠ 1` and `M ≠ m`, `kantorovichPowFunConst` reduces to `kantorovichConst`. -/
+theorem kantorovichPowFunConst_self {M m p : ℝ} (hp : p ≠ 1) (hMm : M ≠ m) :
     kantorovichPowFunConst M m p p = kantorovichConst M m p := by
-  rfl
+  rw [kantorovichPowFunConst_eq, kantorovichConst_eq hp hMm]
 
-/-- Specializing `kantorovichFunConst` to `t ↦ t ^ p` yields `kantorovichConst`. -/
-@[simp, grind =]
-theorem kantorovichFunConst_rpow_self (M m p : ℝ) :
+/-- Specializing `kantorovichFunConst` to `t ↦ t ^ p` (`p ≠ 1`, `M ≠ m`) yields
+`kantorovichConst`. -/
+theorem kantorovichFunConst_rpow_self {M m p : ℝ} (hp : p ≠ 1) (hMm : M ≠ m) :
     kantorovichFunConst M m (fun t : ℝ ↦ t ^ p) p = kantorovichConst M m p := by
-  rfl
+  rw [kantorovichFunConst_def, kantorovichConst_eq hp hMm]
 
 private lemma sub_rpow_pos {M m q : ℝ} (hm : 0 < m) (hMm : m < M) (hq : 0 < q) :
     0 < M ^ q - m ^ q :=
@@ -241,41 +269,56 @@ theorem one_lt_kantorovichConst {M m p : ℝ} (hm : 0 < m) (hMm : m < M) (hp : 1
     field_simp [hp1_ne, hMm_ne, hp0.ne', hden.ne']
     ring
   have hrhs : C * r ^ p = kantorovichConst M m p * m ^ p := by
-    rw [show r ^ p = q0 ^ p * m ^ p from Real.mul_rpow hq0.le hm.le, kantorovichConst_def]
+    rw [show r ^ p = q0 ^ p * m ^ p from Real.mul_rpow hq0.le hm.le,
+      kantorovichConst_eq hp.ne' hMm.ne']
     dsimp only [C, q0]; ring
   rw [hlhs, hrhs] at hstrict
   exact (lt_mul_iff_one_lt_left (Real.rpow_pos_of_pos hm p)).mp hstrict
 
-/-- For `0 < m < M` and `1 < p`, `kantorovichConst M m p` is strictly positive. -/
-theorem kantorovichConst_pos {M m p : ℝ} (hm : 0 < m) (hMm : m < M) (hp : 1 < p) :
+/-- For `0 < m ≤ M` and `1 ≤ p`, `1 ≤ kantorovichConst M m p`. -/
+theorem one_le_kantorovichConst {M m p : ℝ} (hm : 0 < m) (hmM : m ≤ M) (hp : 1 ≤ p) :
+    1 ≤ kantorovichConst M m p := by
+  rcases eq_or_lt_of_le hp with rfl | hp_lt
+  · simp
+  · rcases eq_or_lt_of_le hmM with rfl | hmM_lt
+    · simp
+    · exact (one_lt_kantorovichConst hm hmM_lt hp_lt).le
+
+/-- For `0 < m ≤ M` and `1 ≤ p`, `kantorovichConst M m p` is strictly positive. -/
+theorem kantorovichConst_pos {M m p : ℝ} (hm : 0 < m) (hmM : m ≤ M) (hp : 1 ≤ p) :
     0 < kantorovichConst M m p :=
-  zero_lt_one.trans (one_lt_kantorovichConst hm hMm hp)
+  zero_lt_one.trans_le (one_le_kantorovichConst hm hmM hp)
 
 /-- Positive scalar homogeneity of `kantorovichConst` of degree zero: scaling both endpoints
 `M` and `m` by `c > 0` leaves `kantorovichConst` invariant. -/
-theorem kantorovichConst_mul_left {M m p : ℝ} (hm : 0 < m) (hMm : m < M) (hp : 1 < p)
+theorem kantorovichConst_mul_left {M m p : ℝ} (hm : 0 < m) (hmM : m ≤ M) (hp : 1 ≤ p)
     {c : ℝ} (hc : 0 < c) :
     kantorovichConst (c * M) (c * m) p = kantorovichConst M m p := by
+  rcases eq_or_lt_of_le hp with rfl | hp_lt
+  · simp
+  rcases eq_or_lt_of_le hmM with rfl | hMm
+  · simp
   have hM : 0 < M := hm.trans hMm
   have hcM : (c * M) ^ p = c ^ p * M ^ p := Real.mul_rpow hc.le hM.le
   have hcm : (c * m) ^ p = c ^ p * m ^ p := Real.mul_rpow hc.le hm.le
   have hcp : 0 < c ^ p := Real.rpow_pos_of_pos hc p
   set q0 : ℝ := ((p - 1) * (M ^ p - m ^ p)) / (p * (m * M ^ p - M * m ^ p))
-  have hq0 : 0 < q0 := kantorovich_ratio_pos hm hMm hp
+  have hq0 : 0 < q0 := kantorovich_ratio_pos hm hMm hp_lt
   have hfirst : (c * m * (c * M) ^ p - c * M * (c * m) ^ p) / ((p - 1) * (c * M - c * m)) =
       c ^ p * ((m * M ^ p - M * m ^ p) / ((p - 1) * (M - m))) := by
-    have hp1_ne : p - 1 ≠ 0 := (sub_pos.mpr hp).ne'
+    have hp1_ne : p - 1 ≠ 0 := (sub_pos.mpr hp_lt).ne'
     have hMm_ne : M - m ≠ 0 := (sub_pos.mpr hMm).ne'
     rw [hcM, hcm]
     field_simp [hc.ne', hp1_ne, hMm_ne]
   have hbase : ((p - 1) * ((c * M) ^ p - (c * m) ^ p)) /
       (p * (c * m * (c * M) ^ p - c * M * (c * m) ^ p)) = c⁻¹ * q0 := by
-    have hp0_ne : p ≠ 0 := (zero_lt_one.trans hp).ne'
-    have hden_ne : m * M ^ p - M * m ^ p ≠ 0 := (mul_rpow_sub_mul_rpow_pos hm hMm hp).ne'
+    have hp0_ne : p ≠ 0 := (zero_lt_one.trans hp_lt).ne'
+    have hden_ne : m * M ^ p - M * m ^ p ≠ 0 := (mul_rpow_sub_mul_rpow_pos hm hMm hp_lt).ne'
     dsimp only [q0]
     rw [hcM, hcm]
     field_simp [hc.ne', hcp.ne', hp0_ne, hden_ne]
-  rw [kantorovichConst_def, kantorovichConst_def, hfirst, hbase,
+  rw [kantorovichConst_eq hp_lt.ne' (mul_lt_mul_of_pos_left hMm hc).ne',
+    kantorovichConst_eq hp_lt.ne' hMm.ne', hfirst, hbase,
     Real.mul_rpow (inv_pos.mpr hc).le hq0.le, Real.inv_rpow hc.le]
   dsimp only [q0]
   field_simp [hcp.ne']
@@ -283,7 +326,11 @@ theorem kantorovichConst_mul_left {M m p : ℝ} (hm : 0 < m) (hMm : m < M) (hp :
 /-- Symmetry of `kantorovichConst` in its two endpoints `M` and `m`. -/
 theorem kantorovichConst_comm (M m p : ℝ) :
     kantorovichConst m M p = kantorovichConst M m p := by
-  rw [kantorovichConst_def, kantorovichConst_def]
+  by_cases hp : p = 1
+  · subst hp; simp
+  by_cases hMm : M = m
+  · subst hMm; simp
+  rw [kantorovichConst_eq hp (Ne.symm hMm), kantorovichConst_eq hp hMm]
   have h1 : (M * m ^ p - m * M ^ p) / ((p - 1) * (m - M)) =
       (m * M ^ p - M * m ^ p) / ((p - 1) * (M - m)) := by
     rw [show M * m ^ p - m * M ^ p = -(m * M ^ p - M * m ^ p) by ring,
@@ -296,21 +343,28 @@ theorem kantorovichConst_comm (M m p : ℝ) :
 
 /-- Inversion-swap symmetry of `kantorovichConst`: replacing `(M, m)` by `(m⁻¹, M⁻¹)` leaves
 `kantorovichConst` unchanged. -/
-theorem kantorovichConst_inv_swap {M m p : ℝ} (hm : 0 < m) (hMm : m < M) (hp : 1 < p) :
+theorem kantorovichConst_inv_swap {M m p : ℝ} (hm : 0 < m) (hmM : m ≤ M) (hp : 1 ≤ p) :
     kantorovichConst m⁻¹ M⁻¹ p = kantorovichConst M m p := by
+  rcases eq_or_lt_of_le hp with rfl | hp_lt
+  · simp
+  rcases eq_or_lt_of_le hmM with rfl | hMm
+  · simp
   have hM : 0 < M := hm.trans hMm
   have hMinv : 0 < M⁻¹ := inv_pos.mpr hM
   have hinv_lt : M⁻¹ < m⁻¹ := (inv_lt_inv₀ hM hm).mpr hMm
-  rw [← kantorovichConst_mul_left hMinv hinv_lt hp (mul_pos hM hm)]
+  rw [← kantorovichConst_mul_left hMinv hinv_lt.le hp (mul_pos hM hm)]
   congr 1 <;> field_simp [hm.ne', hM.ne']
 
 /-- At `p = 2`, `kantorovichConst M m 2` simplifies to the classical Schweitzer–Kantorovich ratio
-`(M + m) ^ 2 / (4 * M * m)`. -/
-theorem kantorovichConst_two {M m : ℝ} (hm : 0 < m) (hMm : m < M) :
+`(M + m) ^ 2 / (4 * M * m)` for all `0 < m ≤ M`. -/
+theorem kantorovichConst_two {M m : ℝ} (hm : 0 < m) (hmM : m ≤ M) :
     kantorovichConst M m 2 = (M + m) ^ 2 / (4 * M * m) := by
+  rcases eq_or_lt_of_le hmM with rfl | hMm
+  · simp only [kantorovichConst_self]
+    field_simp [hm.ne']; ring
   have hM : 0 < M := hm.trans hMm
   have hMm_pos : 0 < M - m := sub_pos.mpr hMm
-  rw [kantorovichConst_def]
+  rw [kantorovichConst_eq (by norm_num) hMm.ne']
   norm_num [Real.rpow_two]
   have hden : m * M ^ 2 - M * m ^ 2 = M * m * (M - m) := by ring
   rw [hden]
@@ -323,7 +377,7 @@ theorem kantorovichConst_two_lt_div {M m : ℝ} (hm : 0 < m) (hMm : m < M) :
     kantorovichConst M m 2 < M / m := by
   have hM : 0 < M := hm.trans hMm
   have hMm_pos : 0 < M - m := sub_pos.mpr hMm
-  rw [kantorovichConst_two hm hMm]
+  rw [kantorovichConst_two hm hMm.le]
   have hdiff : M / m - (M + m) ^ 2 / (4 * M * m) = (3 * M + m) * (M - m) / (4 * M * m) := by
     field_simp [hm.ne', hM.ne']; ring
   linarith [show 0 < (3 * M + m) * (M - m) / (4 * M * m) by positivity]
@@ -376,7 +430,7 @@ theorem secant_mul_le_kantorovichConst {M m p : ℝ} (hm : 0 < m) (hMm : m < M) 
       conv_lhs => enter [1]; rw [← Real.rpow_one β]
       rw [← Real.rpow_add hβ]
       congr 1; ring
-    rw [hrp, kantorovichConst_def]
+    rw [hrp, kantorovichConst_eq hp.ne' hMm.ne']
     dsimp only [C, q0]
     calc β * ((m * M ^ p - M * m ^ p) / ((p - 1) * (M - m))) *
           ((((p - 1) * (M ^ p - m ^ p)) / (p * (m * M ^ p - M * m ^ p))) ^ p *
@@ -479,46 +533,112 @@ private lemma neg_smul_sq_le {B : Matrix n n 𝕜} {b β : ℝ} (hb_neg : b < 0)
   rw [hsub]
   exact hBβ.smul (neg_nonneg.mpr hb_neg.le)
 
+private lemma posDef_le_inv_rpow_smul_rpow_of_le {S : Matrix n n 𝕜} (hS : S.PosDef)
+    {p β : ℝ} (hp : 1 ≤ p) (hβ : 0 < β) (hSβ : β • (1 : Matrix n n 𝕜) ≤ S) :
+    S ≤ (β ^ (-(p - 1))) • S ^ p := by
+  have hlo := (algebraMap_le_iff_le_spectrum (R := ℝ) (ha := hS.isHermitian.isSelfAdjoint)).mp
+    (by rwa [Algebra.algebraMap_eq_smul_one])
+  have hfin : (spectrum ℝ S).Finite := S.finite_real_spectrum
+  have hlhs : S = cfc (fun t : ℝ ↦ t) S := (cfc_id' ℝ S hS.isHermitian.isSelfAdjoint).symm
+  have hrhs : (β ^ (-(p - 1))) • S ^ p = cfc (fun t : ℝ ↦ β ^ (-(p - 1)) * t ^ p) S := by
+    rw [CFC.rpow_eq_cfc_real hS.posSemidef.nonneg,
+      ← cfc_const_mul _ (fun t : ℝ ↦ t ^ p) S (hfin.continuousOn _)]
+  conv_lhs => rw [hlhs]
+  rw [hrhs]
+  refine (cfc_le_iff _ _ S (hfin.continuousOn _) (hfin.continuousOn _)
+    hS.isHermitian.isSelfAdjoint).mpr fun t ht ↦ ?_
+  have ht_pos : 0 < t := hβ.trans_le (hlo t ht)
+  have hpow : β ^ (p - 1) ≤ t ^ (p - 1) :=
+    Real.rpow_le_rpow hβ.le (hlo t ht) (sub_nonneg.mpr hp)
+  have hmul : t ≤ β ^ (-(p - 1)) * (t * t ^ (p - 1)) := by
+    rw [Real.rpow_neg hβ.le, inv_mul_eq_div, le_div_iff₀ (Real.rpow_pos_of_pos hβ (p - 1))]
+    exact mul_le_mul_of_nonneg_left hpow ht_pos.le
+  calc
+    t ≤ β ^ (-(p - 1)) * (t * t ^ (p - 1)) := hmul
+    _ = β ^ (-(p - 1)) * t ^ p := by
+      congr 1; conv_rhs => rw [show p = 1 + (p - 1) by ring]
+      rw [Real.rpow_add ht_pos, Real.rpow_one]
+
 /-- Reverse Loewner power inequality under congruence by a positive definite matrix `B` satisfying
-`β • 1 ≤ B ^ 2` (`0 < β`): if `0 < m < M`, `1 < p`, and `m • 1 ≤ A ≤ M • 1`, then
+`β • 1 ≤ B ^ 2` (`0 < β`): if `0 < m ≤ M`, `1 ≤ p`, and `m • 1 ≤ A ≤ M • 1`, then
 `B * A ^ p * B ≤ (β ^ (-(p - 1)) * kantorovichConst M m p) • (B * A * B) ^ p`. -/
 theorem conj_rpow_le_inv_rpow_kantorovichConst_smul_rpow_of_sq_ge
     {A B : Matrix n n 𝕜} (hA : A.PosDef) (hB : B.PosDef) {M m p β : ℝ}
-    (hm : 0 < m) (hMm : m < M) (hp : 1 < p) (hβ : 0 < β)
+    (hm : 0 < m) (hmM : m ≤ M) (hp : 1 ≤ p) (hβ : 0 < β)
     (hAm : m • (1 : Matrix n n 𝕜) ≤ A) (hAM : A ≤ M • (1 : Matrix n n 𝕜))
     (hBβ : β • (1 : Matrix n n 𝕜) ≤ B ^ 2) :
     B * A ^ p * B ≤ (β ^ (-(p - 1)) * kantorovichConst M m p) • (B * A * B) ^ p := by
+  rcases eq_or_lt_of_le hp with rfl | hp_lt
+  · rw [sub_self, neg_zero, Real.rpow_zero, kantorovichConst_one_right, one_mul, one_smul,
+      CFC.rpow_one _ hA.posSemidef.nonneg,
+      CFC.rpow_one _ (posDef_herm_conj hA hB).posSemidef.nonneg]
+  rcases eq_or_lt_of_le hmM with rfl | hMm
+  · have hA_eq : A = m • (1 : Matrix n n 𝕜) := le_antisymm hAM hAm
+    have hB_sq : (B ^ 2).PosDef := by
+      rw [sq, show B * B = B * 1 * B by rw [Matrix.mul_one]]
+      exact posDef_herm_conj PosDef.one hB
+    have hstep := posDef_le_inv_rpow_smul_rpow_of_le hB_sq hp hβ hBβ
+    have hm_le := smul_le_smul_of_nonneg_left hstep (Real.rpow_nonneg hm.le p)
+    have hBAB : B * (m • (1 : Matrix n n 𝕜)) * B = m • B ^ 2 := by
+      rw [Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one, ← sq B]
+    have hAp : (m • (1 : Matrix n n 𝕜)) ^ p = m ^ p • (1 : Matrix n n 𝕜) := by
+      rw [(PosDef.one : (1 : Matrix n n 𝕜).PosDef).smul_rpow hm p, CFC.one_rpow]
+    rw [hA_eq, hAp, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one, ← sq B, hBAB,
+      hB_sq.smul_rpow hm p, kantorovichConst_self, mul_one, smul_smul,
+      mul_comm (β ^ (-(p - 1))) (m ^ p)]
+    rw [smul_smul] at hm_le
+    exact hm_le
   have hb_neg : (M * m ^ p - m * M ^ p) / (M - m) < 0 :=
     div_neg_of_neg_of_pos
-      (sub_neg.mpr (sub_pos.mp (mul_rpow_sub_mul_rpow_pos hm hMm hp))) (sub_pos.mpr hMm)
-  have hconj := conj_secant_le hB.isHermitian (posDef_rpow_le_secant hA hm hMm hp hAm hAM)
+      (sub_neg.mpr (sub_pos.mp (mul_rpow_sub_mul_rpow_pos hm hMm hp_lt))) (sub_pos.mpr hMm)
+  have hconj := conj_secant_le hB.isHermitian (posDef_rpow_le_secant hA hm hMm hp_lt hAm hAM)
   have hbB := neg_smul_sq_le hb_neg hBβ
   exact (hconj.trans (add_le_add le_rfl hbB)).trans
-    (secant_smul_le_kantorovichConst_rpow (posDef_herm_conj hA hB) hm hMm hp hβ)
+    (secant_smul_le_kantorovichConst_rpow (posDef_herm_conj hA hB) hm hMm hp_lt hβ)
 
 /-- Reverse Loewner power inequality under congruence by a positive definite expansion `B`
-(`1 ≤ B ^ 2`): if `0 < m < M`, `1 < p`, and `m • 1 ≤ A ≤ M • 1`, then
+(`1 ≤ B ^ 2`): if `0 < m ≤ M`, `1 ≤ p`, and `m • 1 ≤ A ≤ M • 1`, then
 `B * A ^ p * B ≤ kantorovichConst M m p • (B * A * B) ^ p`. -/
 theorem conj_rpow_le_kantorovichConst_smul_rpow_of_one_le_sq
     {A B : Matrix n n 𝕜} (hA : A.PosDef) (hB : B.PosDef) {M m p : ℝ}
-    (hm : 0 < m) (hMm : m < M) (hp : 1 < p)
+    (hm : 0 < m) (hmM : m ≤ M) (hp : 1 ≤ p)
     (hAm : m • (1 : Matrix n n 𝕜) ≤ A) (hAM : A ≤ M • (1 : Matrix n n 𝕜))
     (hB1 : (1 : Matrix n n 𝕜) ≤ B ^ 2) :
     B * A ^ p * B ≤ kantorovichConst M m p • (B * A * B) ^ p := by
-  have h := conj_rpow_le_inv_rpow_kantorovichConst_smul_rpow_of_sq_ge hA hB hm hMm hp zero_lt_one
+  have h := conj_rpow_le_inv_rpow_kantorovichConst_smul_rpow_of_sq_ge hA hB hm hmM hp zero_lt_one
     hAm hAM (by simpa only [one_smul] using hB1)
   simpa only [Real.one_rpow, one_mul] using h
 
-/-- Mond–Pečarić reverse Jensen matrix inequality for real powers `p > 1`: for any finite family of
-positive definite matrices `A i` satisfying `m • 1 ≤ A i ≤ M • 1` (`0 < m < M`) and probability
+/-- Mond–Pečarić reverse Jensen matrix inequality for real powers `p ≥ 1`: for any finite family
+of positive definite matrices `A i` satisfying `m • 1 ≤ A i ≤ M • 1` (`0 < m ≤ M`) and probability
 weights `ω i ≥ 0` with `∑ i, ω i = 1`,
 `∑ i, ω i • (A i) ^ p ≤ kantorovichConst M m p • (∑ i, ω i • A i) ^ p`. -/
 theorem sum_smul_rpow_le_kantorovichConst_smul_rpow_sum
     {ι : Type*} [Fintype ι] {A : ι → Matrix n n 𝕜} {ω : ι → ℝ} (hA : ∀ i, (A i).PosDef)
-    {M m p : ℝ} (hm : 0 < m) (hMm : m < M) (hp : 1 < p)
+    {M m p : ℝ} (hm : 0 < m) (hmM : m ≤ M) (hp : 1 ≤ p)
     (hAm : ∀ i, m • (1 : Matrix n n 𝕜) ≤ A i) (hAM : ∀ i, A i ≤ M • (1 : Matrix n n 𝕜))
     (hω_nonneg : ∀ i, 0 ≤ ω i) (hω_sum : ∑ i, ω i = 1) :
     ∑ i, ω i • (A i) ^ p ≤ kantorovichConst M m p • (∑ i, ω i • A i) ^ p := by
+  have hm_sum : m • (1 : Matrix n n 𝕜) ≤ ∑ i, ω i • A i := by
+    calc m • (1 : Matrix n n 𝕜)
+        = (∑ i, ω i) • (m • (1 : Matrix n n 𝕜)) := by rw [hω_sum, one_smul]
+      _ = ∑ i, ω i • (m • (1 : Matrix n n 𝕜)) := Finset.sum_smul
+      _ ≤ ∑ i, ω i • A i :=
+          Finset.sum_le_sum fun i _ ↦ smul_le_smul_of_nonneg_left (hAm i) (hω_nonneg i)
+  have hS : (∑ i, ω i • A i).PosDef := posDef_of_smul_one_le hm hm_sum
+  rcases eq_or_lt_of_le hp with rfl | hp_lt
+  · rw [kantorovichConst_one_right, one_smul, CFC.rpow_one _ hS.posSemidef.nonneg]
+    exact le_of_eq (Finset.sum_congr rfl fun i _ ↦ by
+      rw [CFC.rpow_one _ (hA i).posSemidef.nonneg])
+  rcases eq_or_lt_of_le hmM with rfl | hMm
+  · have hA_eq : ∀ i, A i = m • (1 : Matrix n n 𝕜) := fun i ↦ le_antisymm (hAM i) (hAm i)
+    have hsum_eq : ∑ i, ω i • A i = m • (1 : Matrix n n 𝕜) := by
+      simp_rw [hA_eq, ← Finset.sum_smul, hω_sum, one_smul]
+    have hmp : (m • (1 : Matrix n n 𝕜)) ^ p = m ^ p • (1 : Matrix n n 𝕜) := by
+      rw [(PosDef.one : (1 : Matrix n n 𝕜).PosDef).smul_rpow hm p, CFC.one_rpow]
+    rw [kantorovichConst_self, one_smul, hsum_eq, hmp]
+    refine le_of_eq ?_
+    simp_rw [hA_eq, hmp, ← Finset.sum_smul, hω_sum, one_smul]
   let a : ℝ := (M ^ p - m ^ p) / (M - m)
   let b : ℝ := (M * m ^ p - m * M ^ p) / (M - m)
   have hsum_sec : ∑ i, ω i • (A i) ^ p ≤
@@ -527,23 +647,16 @@ theorem sum_smul_rpow_le_kantorovichConst_smul_rpow_sum
         ≤ ∑ i, ω i • (a • A i + b • (1 : Matrix n n 𝕜)) :=
           Finset.sum_le_sum fun i _ ↦
             smul_le_smul_of_nonneg_left
-              (posDef_rpow_le_secant (hA i) hm hMm hp (hAm i) (hAM i)) (hω_nonneg i)
+              (posDef_rpow_le_secant (hA i) hm hMm hp_lt (hAm i) (hAM i)) (hω_nonneg i)
       _ = ∑ i, a • (ω i • A i) + ∑ i, ω i • (b • (1 : Matrix n n 𝕜)) := by
           rw [← Finset.sum_add_distrib]
           exact Finset.sum_congr rfl fun i _ ↦ by rw [smul_add, smul_comm (ω i) a]
       _ = a • (∑ i, ω i • A i) + b • (1 : Matrix n n 𝕜) := by
           rw [← Finset.smul_sum, ← Finset.sum_smul, hω_sum, one_smul]
-  have hm_sum : m • (1 : Matrix n n 𝕜) ≤ ∑ i, ω i • A i := by
-    calc m • (1 : Matrix n n 𝕜)
-        = (∑ i, ω i) • (m • (1 : Matrix n n 𝕜)) := by rw [hω_sum, one_smul]
-      _ = ∑ i, ω i • (m • (1 : Matrix n n 𝕜)) := Finset.sum_smul
-      _ ≤ ∑ i, ω i • A i :=
-          Finset.sum_le_sum fun i _ ↦ smul_le_smul_of_nonneg_left (hAm i) (hω_nonneg i)
-  have hS : (∑ i, ω i • A i).PosDef := posDef_of_smul_one_le hm hm_sum
   have hstep2 : a • (∑ i, ω i • A i) + b • (1 : Matrix n n 𝕜) ≤
       kantorovichConst M m p • (∑ i, ω i • A i) ^ p := by
     simpa only [one_mul, Real.one_rpow] using
-      secant_smul_le_kantorovichConst_rpow hS hm hMm hp zero_lt_one
+      secant_smul_le_kantorovichConst_rpow hS hm hMm hp_lt zero_lt_one
   exact hsum_sec.trans hstep2
 
 end MatrixInequalities
@@ -624,7 +737,7 @@ theorem not_conj_rpow_le_kantorovichConst_of_sq_le_one_fin_two :
 power inequality: `A 0 = [[2, 0], [0, 3]]` and `A 1 = [[2, i], [-i, 2]]` do not commute
 (`A 0 * A 1 ≠ A 1 * A 0`), satisfy `(1 : ℝ) • 1 ≤ A i ≤ (3 : ℝ) • 1`, and obey
 `∑ i, ω i • (A i) ^ p ≤ kantorovichConst 3 1 p • (∑ i, ω i • A i) ^ p` for `ω = ![1 / 2, 1 / 2]`
-and every `p > 1`. -/
+and every `p ≥ 1`. -/
 theorem exists_noncomm_mond_pecaric_witness_fin_two :
     ∃ (A : Fin 2 → Matrix (Fin 2) (Fin 2) ℂ) (ω : Fin 2 → ℝ),
       (∀ i, (A i).PosDef) ∧
@@ -633,7 +746,7 @@ theorem exists_noncomm_mond_pecaric_witness_fin_two :
       (∀ i, A i ≤ (3 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℂ)) ∧
       (∀ i, 0 ≤ ω i) ∧
       (∑ i, ω i = 1) ∧
-      ∀ {p : ℝ}, 1 < p →
+      ∀ {p : ℝ}, 1 ≤ p →
         ∑ i, ω i • (A i) ^ p ≤ kantorovichConst 3 1 p • (∑ i, ω i • A i) ^ p := by
   let A0 : Matrix (Fin 2) (Fin 2) ℂ := diagonal ![(2 : ℂ), 3]
   let A1 : Matrix (Fin 2) (Fin 2) ℂ :=

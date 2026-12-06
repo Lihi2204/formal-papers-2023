@@ -33,7 +33,7 @@ import TauCeti.MeasureTheory.Function.Lp.Norm
 /-!
 # Inhomogeneous Linear KdV--KdV Delay Problem with `L¹(0, T; X₀)` Source Terms
 
-This module formalizes Theorem 2.5 (`\label{th:APsou}`, `\label{eq:KK+Sou}`, `\label{eq:APsou1}`)
+This module formalizes Theorem 2.5 (Eqs. (2.18)--(2.19))
 from Capistrano-Filho, Chentouf, Gonzalez Martinez, and Muñoz (`arXiv:2305.15532v1`), proved under
 standard Lean axioms (building on the evolution family from `CauchyWellPosedness`, the `GraphSpace`
 Sobolev lift and classical energy/Morawetz bounds from `LinearTraces`, and the Bourgain-space
@@ -42,10 +42,10 @@ framework from `KatoSmoothing`).
 ## Main declarations
 
 * `kdvSourceMildSol`: Duhamel mild trajectory `u ∈ C([0, T], PhaseSpace L)` for the forced linear
-  KdV--KdV delay system `\label{eq:KK+Sou}` with initial value `u₀ : PhaseSpace L` and source
+  KdV--KdV delay system (Eq. (2.18)) with initial value `u₀ : PhaseSpace L` and source
   `f ∈ L¹(0, T; X₀)`.
 * `kdvSourceConst`: explicit positive constant depending only on `(α, β, d, τ 0, L, T)` for
-  the forced energy, trace, and Kato-smoothing estimates `\label{eq:APsou1}`.
+  the forced energy, trace, and Kato-smoothing estimates (Eq. (2.19)).
 * `kdvSourceBourgainL`, `kdvSourceBourgainSol`, `kdvSourceTracesL`, `kdvSourceTraces`: continuous
   linear extensions of the forced Bourgain-space trajectory `(η, ω) ∈ BourgainSpace L T` and
   boundary traces `(η_x(·, L), z(·, 1)) ∈ [L²(0, T)]²`.
@@ -53,12 +53,12 @@ framework from `KatoSmoothing`).
   `norm_kdvSourceMildSol_le`, `kdvSourceMildSol_norm_le`, `kdvSourceTraces_norm_sq_le`,
   `kdvSourceBourgainSol_norm_le`, `kdvSourceBourgainSol_h1Part_norm_le`,
   `kdv_inhomogeneous_wellPosed`: agreement with Duhamel mild solutions, a.e. `[H₀¹(0, L)]²`
-  regularity, classical uniqueness, and all estimates of `\label{eq:APsou1}` (Theorem 2.5).
+  regularity, classical uniqueness, and all estimates of Eq. (2.19) (Theorem 2.5).
 
 ## Source correspondence
 
 * `KdV-KdV-Boundary-time-dep-delay.tex` (`arXiv:2305.15532v1`):
-  * Theorem 2.5 (`\label{th:APsou}`, eq. `\label{eq:KK+Sou}`, eq. `\label{eq:APsou1}`, lines
+  * Theorem 2.5 (Eqs. (2.18)--(2.19), lines
     647--718): `kdvSourceMildSol`, `kdvSourceBourgainSol`, `kdvSourceTraces`,
     `kdv_inhomogeneous_wellPosed`.
 
@@ -152,7 +152,7 @@ private lemma integrableOn_kdvEvol_apply {L M d α β T : ℝ} {τ : ℝ → ℝ
 /-! ### Section 1: Duhamel Mild Solution and Boundedness on `PhaseSpace L × L¹(0, T; X₀)` -/
 
 /-- Duhamel mild trajectory `t ↦ W(t, 0) u₀ + ∫_0^t W(t, s) (f s, 0) ds` on `[0, T]` for the
-inhomogeneous linear KdV--KdV delay system (`\label{eq:KK+Sou}`) with `u₀ : PhaseSpace L` and
+inhomogeneous linear KdV--KdV delay system (Eq. (2.18)) with `u₀ : PhaseSpace L` and
 `f : L¹(0, T; X₀)`. -/
 def kdvSourceMildSol {L M d α β T : ℝ} {τ : ℝ → ℝ}
     (hL : 0 < L) (hτ : IsAdmissibleDelay M d τ) (hgain : IsFeedbackGain α β d) (hT : 0 < T)
@@ -501,7 +501,7 @@ private lemma isUniformInducing_sourceClassicalSubmodule {L M d α β T : ℝ} {
 /-! ### Section 3: Explicit Inhomogeneous Constant and Classical A Priori Estimates -/
 
 /-- Explicit positive constant `C(α, β, d, τ₀, L, T)` in the inhomogeneous linear a priori
-estimates `\label{eq:APsou1}` (Theorem 2.5), valid for all feedback gains `(α, β, d)` satisfying
+estimates (Eq. (2.19), Theorem 2.5), valid for all feedback gains `(α, β, d)` satisfying
 `IsFeedbackGain α β d` (including `β = 0`). -/
 def kdvSourceConst (α β d τ₀ L T : ℝ) : ℝ :=
   let c₀ : ℝ := min (1 / 2 : ℝ) (effGain α β * τ₀ / 2)
@@ -848,7 +848,7 @@ private lemma classical_source_estimates {L M d α β T : ℝ} {τ : ℝ → ℝ
     fun t ↦ ((kdvSourceMildSol hL hτ hgain hT p.1 p.2).norm_coe_le_norm t).trans hMu_bd,
     htr_bd, hder_bd⟩
 
-/-! ### Section 4: Continuous Linear Extension and Theorem 2.5 (`\label{th:APsou}`) -/
+/-! ### Section 4: Continuous Linear Extension and Theorem 2.5 -/
 
 private noncomputable def classicalSourceCurve {L M d α β T : ℝ} {τ : ℝ → ℝ}
     (hL : 0 < L) (hτ : IsAdmissibleDelay M d τ) (hgain : IsFeedbackGain α β d) (hT : 0 < T)
@@ -1070,7 +1070,7 @@ private def domainSourceTracesL {L M d α β T : ℝ} {τ : ℝ → ℝ}
       exact (domainSourceTracesVal_norm_sq_le hL hτ hgain hT x).trans (hmul.trans_eq (by ring))
 
 /-- Continuous linear inhomogeneous Bourgain-space solution operator
-`(u₀, f) ↦ (η, ω) ∈ BourgainSpace L T` (`0 < T`) for Theorem 2.5 (`\label{th:APsou}`). -/
+`(u₀, f) ↦ (η, ω) ∈ BourgainSpace L T` (`0 < T`) for Theorem 2.5. -/
 def kdvSourceBourgainL {L M d α β T : ℝ} {τ : ℝ → ℝ}
     (hL : 0 < L) (hτ : IsAdmissibleDelay M d τ) (hgain : IsFeedbackGain α β d) (hT : 0 < T) :
     (PhaseSpace L × Lp (PairL2 L) 1 (volume.restrict (Ioo (0 : ℝ) T))) →L[ℝ] BourgainSpace L T :=
@@ -1078,7 +1078,7 @@ def kdvSourceBourgainL {L M d α β T : ℝ} {τ : ℝ → ℝ}
   (domainSourceBourgainL hL hτ hgain hT).extend (sourceClassicalSubmodule hL hτ hgain hT).subtypeL
 
 /-- Spatial Bourgain-space trajectory `(η, ω) ∈ BourgainSpace L T` solving the inhomogeneous linear
-KdV--KdV delay system `\label{eq:KK+Sou}` for initial data `u₀ : PhaseSpace L` and source
+KdV--KdV delay system (Eq. (2.18)) for initial data `u₀ : PhaseSpace L` and source
 `f : L¹(0, T; X₀)`. -/
 def kdvSourceBourgainSol {L M d α β T : ℝ} {τ : ℝ → ℝ}
     (hL : 0 < L) (hτ : IsAdmissibleDelay M d τ) (hgain : IsFeedbackGain α β d) (hT : 0 < T)
@@ -1109,7 +1109,7 @@ def kdvSourceTracesL {L M d α β T : ℝ} {τ : ℝ → ℝ}
   (domainSourceTracesL hL hτ hgain hT).extend (sourceClassicalSubmodule hL hτ hgain hT).subtypeL
 
 /-- Boundary trace pair `(η_x(·, L), z(·, 1)) ∈ [L²(0, T)]²` for the inhomogeneous linear KdV--KdV
-delay system `\label{eq:KK+Sou}`. -/
+delay system (Eq. (2.18)). -/
 def kdvSourceTraces {L M d α β T : ℝ} {τ : ℝ → ℝ}
     (hL : 0 < L) (hτ : IsAdmissibleDelay M d τ) (hgain : IsFeedbackGain α β d) (hT : 0 < T)
     (u₀ : PhaseSpace L) (f : Lp (PairL2 L) 1 (volume.restrict (Ioo (0 : ℝ) T))) :
@@ -1202,7 +1202,7 @@ theorem kdvSourceBourgainSol_h1Part_mem_h01 {L M d α β T : ℝ} {τ : ℝ → 
     (TauCeti.W1p.mem_w1p0Submodule_iff_intervalTraceL_eq_zero (by norm_num) hL _).mpr
       (congrArg Prod.snd hz)⟩
 
-/-- **Theorem 2.5 (`\label{eq:APsou1}` part 1)**: `C([0, T], H)` energy estimate
+/-- **Theorem 2.5 (Eq. (2.19) part 1)**: `C([0, T], H)` energy estimate
 `‖kdvSourceMildSol ... u₀ f‖ ≤ kdvSourceConst α β d (τ 0) L T * (‖u₀‖ + ‖f‖)`. -/
 theorem norm_kdvSourceMildSol_le {L M d α β T : ℝ} {τ : ℝ → ℝ}
     (hL : 0 < L) (hτ : IsAdmissibleDelay M d τ) (hgain : IsFeedbackGain α β d) (hT : 0 < T)
@@ -1224,7 +1224,7 @@ theorem norm_kdvSourceMildSol_le {L M d α β T : ℝ} {τ : ℝ → ℝ}
       (kdvSourceConst_bounds hL hT hτ.tau_zero_pos hgain).1
   exact mul_le_mul_of_nonneg_right hle (add_nonneg (norm_nonneg _) (norm_nonneg _))
 
-/-- Pointwise form of `\label{eq:APsou1}` part 1 for all `t ∈ [0, T]`. -/
+/-- Pointwise form of Eq. (2.19) part 1 for all `t ∈ [0, T]`. -/
 theorem kdvSourceMildSol_norm_le {L M d α β T : ℝ} {τ : ℝ → ℝ}
     (hL : 0 < L) (hτ : IsAdmissibleDelay M d τ) (hgain : IsFeedbackGain α β d) (hT : 0 < T)
     (u₀ : PhaseSpace L) (f : Lp (PairL2 L) 1 (volume.restrict (Ioo (0 : ℝ) T)))
@@ -1234,7 +1234,7 @@ theorem kdvSourceMildSol_norm_le {L M d α β T : ℝ} {τ : ℝ → ℝ}
   ((kdvSourceMildSol hL hτ hgain hT u₀ f).norm_coe_le_norm t).trans
     (norm_kdvSourceMildSol_le hL hτ hgain hT u₀ f)
 
-/-- **Theorem 2.5 (`\label{eq:APsou1}` part 2)**: boundary trace `[L²(0, T)]²` estimate
+/-- **Theorem 2.5 (Eq. (2.19) part 2)**: boundary trace `[L²(0, T)]²` estimate
 `‖kdvSourceTraces ... u₀ f‖ ^ 2 ≤ (kdvSourceConst α β d (τ 0) L T) ^ 2 * (‖u₀‖ ^ 2 + ‖f‖ ^ 2)`. -/
 theorem kdvSourceTraces_norm_sq_le {L M d α β T : ℝ} {τ : ℝ → ℝ}
     (hL : 0 < L) (hτ : IsAdmissibleDelay M d τ) (hgain : IsFeedbackGain α β d) (hT : 0 < T)
@@ -1278,7 +1278,7 @@ theorem kdvSourceBourgainSol_norm_le {L M d α β T : ℝ} {τ : ℝ → ℝ}
   rw [Submodule.subtypeL_apply]; dsimp only; rw [hx_eq]
   exact domainSourceBourgainVal_norm_le hL hτ hgain hT x
 
-/-- **Theorem 2.5 (`\label{eq:APsou1}` part 3)**: `L²(0, T; [H¹(0, L)]²)` bound
+/-- **Theorem 2.5 (Eq. (2.19) part 3)**: `L²(0, T; [H¹(0, L)]²)` bound
 `‖(kdvSourceBourgainSol ... u₀ f).h1Part‖ ≤ (√T + 1) * C * (‖u₀‖ + ‖f‖)`. -/
 theorem kdvSourceBourgainSol_h1Part_norm_le {L M d α β T : ℝ} {τ : ℝ → ℝ}
     (hL : 0 < L) (hτ : IsAdmissibleDelay M d τ) (hgain : IsFeedbackGain α β d) (hT : 0 < T)
@@ -1292,14 +1292,14 @@ theorem kdvSourceBourgainSol_h1Part_norm_le {L M d α β T : ℝ} {τ : ℝ → 
         mul_le_mul_of_nonneg_left (kdvSourceBourgainSol_norm_le hL hτ hgain hT u₀ f) (by positivity)
     _ = (Real.sqrt T + 1) * kdvSourceConst α β d (τ 0) L T * (‖u₀‖ + ‖f‖) := by ring
 
-/-- **Theorem 2.5 (`\label{th:APsou}`, `\label{eq:KK+Sou}`, `\label{eq:APsou1}`)**:
+/-- **Theorem 2.5 (Eqs. (2.18)--(2.19))**:
 under `0 < L`, `0 < T`, `IsAdmissibleDelay M d τ`, and `IsFeedbackGain α β d` (including `β = 0`),
 for every initial state `u₀ : PhaseSpace L` and source term `f : L¹(0, T; X₀)`:
 1. The Duhamel mild trajectory `u := kdvSourceMildSol hL hτ hgain hT u₀ f ∈ C([0, T], PhaseSpace L)`
    satisfies `u 0 = u₀`, agrees with `contPart` of `kdvSourceBourgainSol hL hτ hgain hT u₀ f` on
    `[0, T]`, has `h1Part t ∈ [H₀¹(0, L)]²` a.e. on `(0, T)`, and uniquely captures any classical
    solution `v` with continuous forcing `g` matching `f` a.e. on `(0, T)`.
-2. All three estimates of `\label{eq:APsou1}` hold with explicit positive constant
+2. All three estimates of Eq. (2.19) hold with explicit positive constant
    `C := kdvSourceConst α β d (τ 0) L T`. -/
 theorem kdv_inhomogeneous_wellPosed {L M d α β T : ℝ} {τ : ℝ → ℝ}
     (hL : 0 < L) (hτ : IsAdmissibleDelay M d τ) (hgain : IsFeedbackGain α β d) (hT : 0 < T)

@@ -57,18 +57,17 @@ Multivariate Random Tensor Means*
 
 ## Source correspondence
 
-- `\label{eq:bivaraite power mean def}`: `Matrix.weightedGeometricMean`,
+- Eq. (29): `Matrix.weightedGeometricMean`,
   `kuboAndoMean_rpow_eq_weightedGeometricMean`.
-- `\label{exp:weighted power mean}`,
-  `\label{eq2:exp:weighted power mean}` (Example 4): `weightedPowerMean`,
+- Example 4 (Eqs. 30–31): `weightedPowerMean`,
   `weightedPowerMean_eq_weightedArithMean`, `weightedPowerMean_eq_weightedHarmMean`,
   `weightedPowerMean_neg_eq_adjointMean`, `weightedPowerMean_mono`,
   `isMultivarKuboAndoMean_weightedPowerMean`.
-- `\label{exp:Karcher mean}`, `\label{eq1:exp:Karcher mean}` (Example 5):
+- Example 5 (Eq. 32):
   `karcherMean`, `existsUnique_posDef_karcher_eq`, `karcherMean_posDef`, `karcherMean_eq_zero`,
   `weightedPowerMean_neg_le_karcherMean`, `karcherMean_le_weightedPowerMean_pos`,
   `isMultivarKuboAndoMean_karcherMean`.
-- `\label{eq5:cor:3.4}`, `\label{eq6:cor:3.4}`:
+- Corollary 1 (Eqs. 108–109):
   `tendsto_eigMin_weightedPowerMean_nhdsWithin_zero_right`,
   `tendsto_eigMax_weightedPowerMean_neg_nhdsWithin_zero_right`,
   `monotoneOn_eigMin_weightedPowerMean`, `antitoneOn_eigMax_weightedPowerMean_neg`.
@@ -248,6 +247,7 @@ section Defs
 mean $\mathfrak{G}_w(A_1, \ldots, A_k)$, defined as the unique positive definite solution $X$ to
 $\sum_i w_i \log(X^{-1/2} A_i X^{-1/2}) = 0$ when such a unique solution exists, and `1` otherwise.
 -/
+@[nolint defsWithUnderscore]
 def karcherMean {n : Type*} [Fintype n] [DecidableEq n] {k : ℕ}
     (w : Fin k → ℝ) (A : Fin k → Matrix n n ℂ) : Matrix n n ℂ :=
   @dite _
@@ -264,6 +264,7 @@ lemma karcherMean_def {n : Type*} [Fintype n] [DecidableEq n] {k : ℕ}
 /-- **Example 4**: The unified multivariate weighted power mean
 $\mathfrak{P}_{w,q}(A_1, \ldots, A_k)$: deformed weighted arithmetic mean ($q > 0$), deformed
 weighted harmonic mean ($q < 0$), and `karcherMean w A` ($q = 0$). -/
+@[nolint defsWithUnderscore]
 def weightedPowerMean {n : Type*} [Fintype n] [DecidableEq n] {k : ℕ}
     (w : Fin k → ℝ) (q : ℝ) (A : Fin k → Matrix n n ℂ) : Matrix n n ℂ :=
   if 0 < q then deformedMean (weightedArithMean w) (fun x ↦ x ^ q) A

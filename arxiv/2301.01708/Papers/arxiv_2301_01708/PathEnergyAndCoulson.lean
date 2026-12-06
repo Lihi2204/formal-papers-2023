@@ -15,6 +15,7 @@ public import PaperLib.Combinatorics.SpectralGraph.CollatzSinogowitz
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.Combinatorics.SimpleGraph.Star
 
+import Mathlib.Tactic.Linter.Style
 import PaperLib.Combinatorics.SpectralGraph.BridgeSpectrum
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Real.Pi.Bounds
@@ -54,68 +55,68 @@ matching-polynomial results used in Sections 2 and 5 of Iswar Mahato and M. Raje
 ## Main declarations
 
 - **Path adjacency energy & cotangent bound**:
-  `Papers.«arxiv-2301.01708».two_mul_sin_mul_sum_cos_Icc`,
-  `Papers.«arxiv-2301.01708».energy_pathGraph`,
-  `Papers.«arxiv-2301.01708».energy_pathGraph_of_odd`,
-  `Papers.«arxiv-2301.01708».energy_pathGraph_of_even`,
-  `Papers.«arxiv-2301.01708».two_mul_cot_sub_one_le_energy_pathGraph`,
-  `Papers.«arxiv-2301.01708».cot_gt_one_div_add_one_div_sub_pi`,
-  `Papers.«arxiv-2301.01708».energy_pathGraph_gt`,
-  `Papers.«arxiv-2301.01708».two_mul_energy_pathGraph_gt`,
-  `Papers.«arxiv-2301.01708».four_mul_path_bound_gt_two_mul_sqrt`,
-  `Papers.«arxiv-2301.01708».two_mul_energy_pathGraph_gt_two_mul_sqrt`.
+  `Papers.arxiv_2301_01708.two_mul_sin_mul_sum_cos_Icc`,
+  `Papers.arxiv_2301_01708.energy_pathGraph`,
+  `Papers.arxiv_2301_01708.energy_pathGraph_of_odd`,
+  `Papers.arxiv_2301_01708.energy_pathGraph_of_even`,
+  `Papers.arxiv_2301_01708.two_mul_cot_sub_one_le_energy_pathGraph`,
+  `Papers.arxiv_2301_01708.cot_gt_one_div_add_one_div_sub_pi`,
+  `Papers.arxiv_2301_01708.energy_pathGraph_gt`,
+  `Papers.arxiv_2301_01708.two_mul_energy_pathGraph_gt`,
+  `Papers.arxiv_2301_01708.four_mul_path_bound_gt_two_mul_sqrt`,
+  `Papers.arxiv_2301_01708.two_mul_energy_pathGraph_gt_two_mul_sqrt`.
 - **Lovász–Pelikán tree spectral radius**:
-  `Papers.«arxiv-2301.01708».isTree_two_mul_cos_le_adjSpectralRadius`,
-  `Papers.«arxiv-2301.01708».isTree_adjSpectralRadius_eq_two_mul_cos_iff_iso_pathGraph`,
-  `Papers.«arxiv-2301.01708».isTree_two_mul_cos_le_adjEigenvalues_zero`,
-  `Papers.«arxiv-2301.01708».isTree_adjEigenvalues_zero_eq_two_mul_cos_iff_iso_pathGraph`.
+  `Papers.arxiv_2301_01708.isTree_two_mul_cos_le_adjSpectralRadius`,
+  `Papers.arxiv_2301_01708.isTree_adjSpectralRadius_eq_two_mul_cos_iff_iso_pathGraph`,
+  `Papers.arxiv_2301_01708.isTree_two_mul_cos_le_adjEigenvalues_zero`,
+  `Papers.arxiv_2301_01708.isTree_adjEigenvalues_zero_eq_two_mul_cos_iff_iso_pathGraph`.
 - **Acyclic matching polynomial & Coulson quasi-order**:
-  `Papers.«arxiv-2301.01708».isAcyclic_charpoly_adjMatrix_eq_matchingPoly`,
-  `Papers.«arxiv-2301.01708».isAcyclic_energy_eq_matchingEnergy`,
-  `Papers.«arxiv-2301.01708».isAcyclic_energy_le_of_matchingLe`,
-  `Papers.«arxiv-2301.01708».isAcyclic_energy_lt_of_matchingLt`,
-  `Papers.«arxiv-2301.01708».isAcyclic_energy_eq_of_edgeMatchingCount_eq`,
-  `Papers.«arxiv-2301.01708».isAcyclic_energy_eq_iff_of_matchingLe`,
-  `Papers.«arxiv-2301.01708».isAcyclic_charpoly_adjMatrix_eq_of_edgeMatchingCount_eq`.
+  `Papers.arxiv_2301_01708.isAcyclic_charpoly_adjMatrix_eq_matchingPoly`,
+  `Papers.arxiv_2301_01708.isAcyclic_energy_eq_matchingEnergy`,
+  `Papers.arxiv_2301_01708.isAcyclic_energy_le_of_matchingLe`,
+  `Papers.arxiv_2301_01708.isAcyclic_energy_lt_of_matchingLt`,
+  `Papers.arxiv_2301_01708.isAcyclic_energy_eq_of_edgeMatchingCount_eq`,
+  `Papers.arxiv_2301_01708.isAcyclic_energy_eq_iff_of_matchingLe`,
+  `Papers.arxiv_2301_01708.isAcyclic_charpoly_adjMatrix_eq_of_edgeMatchingCount_eq`.
 - **Gutman's star & path tree energy bounds**:
-  `Papers.«arxiv-2301.01708».starGraphOptionIsoFin`,
-  `Papers.«arxiv-2301.01708».starGraphIsoCompleteBipartite`,
-  `Papers.«arxiv-2301.01708».energy_starGraph`,
-  `Papers.«arxiv-2301.01708».energy_starGraph_fin`,
-  `Papers.«arxiv-2301.01708».isAcyclic_matchingLe_pathGraph`,
-  `Papers.«arxiv-2301.01708».isAcyclic_energy_le_pathGraph`,
-  `Papers.«arxiv-2301.01708».isTree_matchingLt_pathGraph_of_not_iso`,
-  `Papers.«arxiv-2301.01708».isTree_energy_lt_pathGraph_of_not_iso`,
-  `Papers.«arxiv-2301.01708».isTree_energy_eq_pathGraph_iff_iso`,
-  `Papers.«arxiv-2301.01708».isTree_matchingLe_of_completeBipartiteGraph_one_left`,
-  `Papers.«arxiv-2301.01708».isTree_matchingLt_of_not_iso_completeBipartiteGraph_one_left`,
-  `Papers.«arxiv-2301.01708».isTree_energy_starGraph_option_le`,
-  `Papers.«arxiv-2301.01708».isTree_energy_starGraph_option_lt_of_not_iso`,
-  `Papers.«arxiv-2301.01708».isTree_energy_eq_starGraph_option_iff_iso`,
-  `Papers.«arxiv-2301.01708».isTree_energy_gt_and_lt`,
-  `Papers.«arxiv-2301.01708».isTree_energy_starGraph_le`,
-  `Papers.«arxiv-2301.01708».isTree_energy_starGraph_lt_of_not_iso`,
-  `Papers.«arxiv-2301.01708».isTree_energy_eq_starGraph_iff_iso`,
-  `Papers.«arxiv-2301.01708».isTree_energy_starGraph_lt_and_lt_pathGraph`,
-  `Papers.«arxiv-2301.01708».exists_tree_fin_five_not_iso_star_not_iso_path`.
+  `Papers.arxiv_2301_01708.starGraphOptionIsoFin`,
+  `Papers.arxiv_2301_01708.starGraphIsoCompleteBipartite`,
+  `Papers.arxiv_2301_01708.energy_starGraph`,
+  `Papers.arxiv_2301_01708.energy_starGraph_fin`,
+  `Papers.arxiv_2301_01708.isAcyclic_matchingLe_pathGraph`,
+  `Papers.arxiv_2301_01708.isAcyclic_energy_le_pathGraph`,
+  `Papers.arxiv_2301_01708.isTree_matchingLt_pathGraph_of_not_iso`,
+  `Papers.arxiv_2301_01708.isTree_energy_lt_pathGraph_of_not_iso`,
+  `Papers.arxiv_2301_01708.isTree_energy_eq_pathGraph_iff_iso`,
+  `Papers.arxiv_2301_01708.isTree_matchingLe_of_completeBipartiteGraph_one_left`,
+  `Papers.arxiv_2301_01708.isTree_matchingLt_of_not_iso_completeBipartiteGraph_one_left`,
+  `Papers.arxiv_2301_01708.isTree_energy_starGraph_option_le`,
+  `Papers.arxiv_2301_01708.isTree_energy_starGraph_option_lt_of_not_iso`,
+  `Papers.arxiv_2301_01708.isTree_energy_eq_starGraph_option_iff_iso`,
+  `Papers.arxiv_2301_01708.isTree_energy_gt_and_lt`,
+  `Papers.arxiv_2301_01708.isTree_energy_starGraph_le`,
+  `Papers.arxiv_2301_01708.isTree_energy_starGraph_lt_of_not_iso`,
+  `Papers.arxiv_2301_01708.isTree_energy_eq_starGraph_iff_iso`,
+  `Papers.arxiv_2301_01708.isTree_energy_starGraph_lt_and_lt_pathGraph`,
+  `Papers.arxiv_2301_01708.exists_tree_fin_five_not_iso_star_not_iso_path`.
 
 ## Source correspondence
 
-- Theorem 2.2 (`\label{energy=path}`, `24-12-22.tex` lines 163–192):
+- Section 2, Theorem 2.2 (`24-12-22.tex`, lines 163–192):
   `two_mul_sin_mul_sum_cos_Icc`, `energy_pathGraph`, `energy_pathGraph_of_odd`,
   `energy_pathGraph_of_even`.
-- Theorem 2.3 (`\label{spectral-min}`, `24-12-22.tex` lines 196–198):
+- Section 2, Theorem 2.3 (`24-12-22.tex`, lines 196–198):
   `isTree_two_mul_cos_le_adjSpectralRadius`,
   `isTree_adjSpectralRadius_eq_two_mul_cos_iff_iso_pathGraph`,
   `isTree_two_mul_cos_le_adjEigenvalues_zero`,
   `isTree_adjEigenvalues_zero_eq_two_mul_cos_iff_iso_pathGraph`.
-- Lemma 2.3 (`\label{max-energy}`, `24-12-22.tex` lines 221–224) and Gutman's acyclic Coulson
+- Section 2, Lemma 2.3 (`24-12-22.tex`, lines 221–224) and Gutman's acyclic Coulson
   energy quasi-order (`gutman1977acyclic`):
   `isAcyclic_charpoly_adjMatrix_eq_matchingPoly`, `isAcyclic_energy_eq_matchingEnergy`,
   `isAcyclic_energy_le_of_matchingLe`, `isAcyclic_energy_lt_of_matchingLt`,
   `isAcyclic_matchingLe_pathGraph`, `isTree_energy_gt_and_lt`,
   `isTree_energy_starGraph_lt_and_lt_pathGraph`.
-- Equation (1) (`\label{eqn1}`, `24-12-22.tex` lines 631–648):
+- Section 5, Eq. (1) (`24-12-22.tex`, lines 631–648):
   `two_mul_cot_sub_one_le_energy_pathGraph`, `cot_gt_one_div_add_one_div_sub_pi`,
   `energy_pathGraph_gt`, `two_mul_energy_pathGraph_gt`,
   `four_mul_path_bound_gt_two_mul_sqrt`, `two_mul_energy_pathGraph_gt_two_mul_sqrt`.
@@ -781,6 +782,7 @@ theorem isAcyclic_charpoly_adjMatrix_eq_of_edgeMatchingCount_eq {V W : Type*}
 
 /-- Canonical isomorphism between `SimpleGraph.starGraph r` (centered at `r : V`) and
 `SimpleGraph.starGraph (0 : Fin (|V| - 1 + 1))`. -/
+@[nolint defsWithUnderscore]
 noncomputable def starGraphIsoFin {V : Type*} [Fintype V] [DecidableEq V] (r : V) :
     SimpleGraph.starGraph r ≃g SimpleGraph.starGraph (0 : Fin (Fintype.card V - 1 + 1)) where
   toEquiv :=
@@ -809,6 +811,7 @@ noncomputable def starGraphIsoFin {V : Type*} [Fintype V] [DecidableEq V] (r : V
 
 /-- Canonical isomorphism between `completeBipartiteGraph (Fin 1) (Fin m)` and
 `SimpleGraph.starGraph (0 : Fin (m + 1))`. -/
+@[nolint defsWithUnderscore]
 def completeBipartiteOneLeftIsoStarFin (m : ℕ) :
     completeBipartiteGraph (Fin 1) (Fin m) ≃g SimpleGraph.starGraph (0 : Fin (m + 1)) where
   toEquiv :=
@@ -829,6 +832,7 @@ def completeBipartiteOneLeftIsoStarFin (m : ℕ) :
 
 /-- Canonical isomorphism between `SimpleGraph.starGraph r` (centered at `r : V`) and the complete
 bipartite star `completeBipartiteGraph (Fin 1) (Fin (Fintype.card V - 1))`. -/
+@[nolint defsWithUnderscore]
 noncomputable def starGraphIsoCompleteBipartite {V : Type*} [Fintype V] [DecidableEq V] (r : V) :
     SimpleGraph.starGraph r ≃g completeBipartiteGraph (Fin 1) (Fin (Fintype.card V - 1)) :=
   (starGraphIsoFin r).trans (completeBipartiteOneLeftIsoStarFin (Fintype.card V - 1)).symm
@@ -905,6 +909,7 @@ theorem charpoly_adjMatrix_starGraph_fin {m : ℕ} (hm : 1 ≤ m) :
 
 /-- Canonical isomorphism between `SimpleGraph.starGraph (none : Option (Fin m))` and
 `SimpleGraph.starGraph (0 : Fin (m + 1))`. -/
+@[nolint defsWithUnderscore]
 def starGraphOptionIsoFin (m : ℕ) :
     SimpleGraph.starGraph (none : Option (Fin m)) ≃g SimpleGraph.starGraph (0 : Fin (m + 1)) where
   toEquiv :=

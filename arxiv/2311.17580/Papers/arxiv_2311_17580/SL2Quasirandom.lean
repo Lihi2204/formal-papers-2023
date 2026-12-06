@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Georgii Veprev, "Scaling entropy growth
-   gap", arXiv:2311.17580, https://arxiv.org/abs/2311_17580v1. Original paper copyright (c) 2023
+   gap", arXiv:2311.17580, https://arxiv.org/abs/2311.17580v1. Original paper copyright (c) 2023
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -413,6 +413,19 @@ end FrobeniusBound
 
 section GowersLemma
 
+private def meanZeroSubspace (G : Type*) [Fintype G] : Submodule ℂ (EuclideanSpace ℂ G) where
+  carrier := {f | ∑ x : G, f x = 0}
+  add_mem' {f₁ f₂} h₁ h₂ := by
+    change ∑ x : G, (f₁ x + f₂ x) = 0
+    change ∑ x : G, f₁ x = 0 at h₁
+    change ∑ x : G, f₂ x = 0 at h₂
+    rw [Finset.sum_add_distrib, h₁, h₂, add_zero]
+  zero_mem' := by simp
+  smul_mem' c {f} hf := by
+    change ∑ x : G, c * f x = 0
+    change ∑ x : G, f x = 0 at hf
+    rw [← Finset.mul_sum, hf, mul_zero]
+
 variable {G : Type*} [Group G] [Fintype G]
 
 private def rightReg (g : G) : EuclideanSpace ℂ G ≃ₗᵢ[ℂ] EuclideanSpace ℂ G where
@@ -426,19 +439,6 @@ private def rightReg (g : G) : EuclideanSpace ℂ G ≃ₗᵢ[ℂ] EuclideanSpac
     simp only [EuclideanSpace.norm_eq]
     congr 1
     exact Fintype.sum_equiv (Equiv.mulRight g) _ _ fun x ↦ by simp
-
-private def meanZeroSubspace (G : Type*) [Fintype G] : Submodule ℂ (EuclideanSpace ℂ G) where
-  carrier := {f | ∑ x : G, f x = 0}
-  add_mem' {f₁ f₂} h₁ h₂ := by
-    change ∑ x : G, (f₁ x + f₂ x) = 0
-    change ∑ x : G, f₁ x = 0 at h₁
-    change ∑ x : G, f₂ x = 0 at h₂
-    rw [Finset.sum_add_distrib, h₁, h₂, add_zero]
-  zero_mem' := by simp
-  smul_mem' c {f} hf := by
-    change ∑ x : G, c * f x = 0
-    change ∑ x : G, f x = 0 at hf
-    rw [← Finset.mul_sum, hf, mul_zero]
 
 private def convOp (A : Finset G) : EuclideanSpace ℂ G →ₗ[ℂ] EuclideanSpace ℂ G where
   toFun f := WithLp.toLp 2 (fun y ↦ ∑ a ∈ A, f (a⁻¹ * y))
@@ -511,8 +511,7 @@ private lemma rightReg_mem_meanZero (g : G) {f : EuclideanSpace ℂ G}
   rw [heq]
   exact hf
 
-private lemma indicator_decomp (S : Finset G) :
-    open scoped Classical in
+private lemma indicator_decomp [DecidableEq G] (S : Finset G) :
     let indS : EuclideanSpace ℂ G := WithLp.toLp 2 (fun x ↦ if x ∈ S then (1 : ℂ) else 0)
     let cS : ℂ := (S.card : ℂ) / (Fintype.card G : ℂ)
     let fS : EuclideanSpace ℂ G := indS - WithLp.toLp 2 (fun _ : G ↦ cS)

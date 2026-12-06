@@ -21,37 +21,37 @@ import Papers.arxiv_2302_08896.LaplacianProperties
 Formalization of Section 5 of Wang and Sun
 (`arXiv:2302.08896v1`) under standard Lean axioms:
 
-1. **Gaussian elimination (Section 5.1, eqs. `(22)`–`(23)`)**:
+1. **Gaussian elimination (Section 5.1, eqs. `(132)`–`(133)`)**:
    `reducedPowerExtraction_eq_schurComplement_mulVec` and `existsUnique_elimAngles_of_pow`.
-2. **Kron-reduced network (Definition 7, eq. `(24)`)**:
+2. **Kron-reduced network (Definition 7, eq. `(134)`)**:
    `kronReducedDigraph` and `kronReducedDigraph_weightedLaplacian_eq`.
-3. **Existence for DAG, sink-reachable, and QSC networks (repaired Lemma 5.2 and Lemma 5.3)**:
+3. **Existence for DAG, sink-reachable, and QSC networks (repaired Lemma 5.1 and Lemma 5.2)**:
    `exists_sink_reachable_of_acyclic`, `exists_kronReduction_of_sink_reachable`,
    `exists_kronReduction_of_acyclic`, `exists_kronReduction_of_qsc_sink_reachable`, and
    `exists_kronReduction_of_qsc_acyclic`.
-4. **Input-output characterization (Theorem 5.4, eq. `(26)`)**:
+4. **Input-output characterization (Theorem 5.3, eq. `(154)`)**:
    `lossless_dc_power_flow_io`, `lossless_dc_power_flow_io_of_acyclic`, and the three-bus
    witness `ieee3_acyclic_qsc_kronReduction_witness`.
 
 ## Source correspondence
 
 - `templateArxiv.tex` (`arXiv:2302.08896v1`):
-  - Section 5.1, eqs. `(22)`–`(23)`:
+  - Section 5.1, eqs. `(132)`–`(133)`:
     `reducedPowerExtraction_eq_schurComplement_mulVec`, `existsUnique_elimAngles_of_pow`.
-  - Section 5.2, Definition 7 (`\label{Def_Kronreduction}`, eq. `(24)`):
+  - Section 5.2, Definition 7 (eq. `(134)`):
     `kronReducedDigraph`, `kronReducedDigraph_weightedLaplacian_eq`.
-  - Section 5.2, Lemma 5.2 (repaired): `exists_kronReduction_of_qsc_sink_reachable`,
+  - Section 5.2, Lemma 5.1 (repaired): `exists_kronReduction_of_qsc_sink_reachable`,
     `exists_kronReduction_of_qsc_acyclic`.
-  - Section 5.2, Lemma 5.3 (`\label{lemmageneralizedPF,lemma-kron-tree}`, repaired):
+  - Section 5.2, Lemma 5.2 (repaired):
     `exists_sink_reachable_of_acyclic`, `exists_kronReduction_of_sink_reachable`,
     `exists_kronReduction_of_acyclic`.
-  - Section 5.3, Theorem 5.4 (`\label{theorem-IO-of-lossless-PF,reduced-power-expression}`,
-    eq. `(26)`): `lossless_dc_power_flow_io`, `lossless_dc_power_flow_io_of_acyclic`.
-  - Section 5.2, Fig. `\ref{IEEE3}`: `ieee3_acyclic_qsc_kronReduction_witness`.
+  - Section 5.3, Theorem 5.3 (eq. `(154)`):
+    `lossless_dc_power_flow_io`, `lossless_dc_power_flow_io_of_acyclic`.
+  - Section 5.2, Fig. 11 (IEEE-3): `ieee3_acyclic_qsc_kronReduction_witness`.
 
 ## Formalization Notes
 
-- Lemma 5.2, Lemma 5.3, and Theorem 5.4(2) in `arXiv:2302.08896v1` require every eliminated
+- Lemma 5.1, Lemma 5.2, and Theorem 5.3(2) in `arXiv:2302.08896v1` require every eliminated
   vertex to reach a sink (automatic for finite DAGs) and require retaining a root vertex to
   preserve quasi-strong connectivity; see `README.md#formalization-notes`.
 -/
@@ -94,7 +94,7 @@ private lemma mulVec_elim_eq (L : Matrix V V ℝ) (α : Finset V) (θ : V → �
 
 /-- Gaussian elimination of the eliminated block `L[αᶜ, αᶜ]` from `L *ᵥ θ = P` yields the
 reduced power-flow equation `P_{v,α} + L_ac *ᵥ P_{v,αᶜ} = L_red *ᵥ θ_α` (`Section 5.1`,
-eqs. `(22)`–`(23)`). -/
+eqs. `(132)`–`(133)`). -/
 theorem reducedPowerExtraction_eq_schurComplement_mulVec
     (L : Matrix V V ℝ) (α : Finset V) (P θ : V → ℝ)
     (hunit : IsUnit (eliminatedBlock L α)) (hpow : L *ᵥ θ = P) :
@@ -128,7 +128,7 @@ theorem reducedPowerExtraction_mulVec_eq_schurComplement
 /-- When `eliminatedBlock L α` is invertible, any prescribed retained angles `θ_α : α → ℝ` and
 eliminated active power extractions `P_elim : {v : V // v ∉ α} → ℝ` uniquely determine the full
 angle vector `θ : V → ℝ`, and `reducedPowerExtraction L α (L *ᵥ θ) = schurComplementOf L α *ᵥ θ_α`
-(`Section 5.1`, eqs. `(22)`–`(23)`). -/
+(`Section 5.1`, eqs. `(132)`–`(133)`). -/
 theorem existsUnique_elimAngles_of_pow
     (L : Matrix V V ℝ) (α : Finset V) (hunit : IsUnit (eliminatedBlock L α))
     (θ_α : α → ℝ) (P_elim : {v : V // v ∉ α} → ℝ) :
@@ -183,8 +183,9 @@ section KronReducedDigraph
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
 /-- The **Kron-reduced directed power flow network** `G_red` on retained vertices `α`
-(`Definition 7`, eq. `(24)`), defined as the directed graph realization
+(`Definition 7`, eq. `(134)`), defined as the directed graph realization
 of `schurComplementOf G.weightedLaplacian α`. -/
+@[nolint defsWithUnderscore]
 noncomputable def kronReducedDigraph (G : FiniteWeightedDigraph V) (α : Finset V) :
     FiniteWeightedDigraph α :=
   realizedWeightedDigraph (schurComplementOf G.weightedLaplacian α)
@@ -192,19 +193,18 @@ noncomputable def kronReducedDigraph (G : FiniteWeightedDigraph V) (α : Finset 
 /-- Definitional unfolding of `kronReducedDigraph`. -/
 lemma kronReducedDigraph_def (G : FiniteWeightedDigraph V) (α : Finset V) :
     kronReducedDigraph G α =
-      realizedWeightedDigraph (schurComplementOf G.weightedLaplacian α) := by
-  unfold kronReducedDigraph; rfl
+      realizedWeightedDigraph (schurComplementOf G.weightedLaplacian α) := by rfl
 
 /-- Adjacency characterization for `(kronReducedDigraph G α).digraph`. -/
 @[simp, grind =]
 theorem kronReducedDigraph_adj (G : FiniteWeightedDigraph V) (α : Finset V) (i j : α) :
     (kronReducedDigraph G α).digraph.Adj i j ↔
       i ≠ j ∧ schurComplementOf G.weightedLaplacian α i j < 0 := by
-  rw [kronReducedDigraph_def, realizedWeightedDigraph_adj]
+  rw [kronReducedDigraph_def G α, realizedWeightedDigraph_adj]
 
 /-- Whenever `eliminatedBlock G.weightedLaplacian α` is invertible, the weighted Laplacian of
 `kronReducedDigraph G α` equals `schurComplementOf G.weightedLaplacian α` (`Definition 7`,
-eq. `(24)`). -/
+eq. `(134)`). -/
 theorem kronReducedDigraph_weightedLaplacian_eq
     (G : FiniteWeightedDigraph V) (α : Finset V)
     (hunit : IsUnit (eliminatedBlock G.weightedLaplacian α)) :
@@ -221,7 +221,7 @@ section ExistenceResults
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
 /-- In a finite acyclic directed graph (no nontrivial directed cycle), every vertex `u` has a
-directed path to at least one sink vertex (`Lemma 5.3`). -/
+directed path to at least one sink vertex (`Lemma 5.2`). -/
 theorem exists_sink_reachable_of_acyclic (G : FiniteWeightedDigraph V)
     (hacyc : ∀ u v : V, G.digraph.Adj u v → ¬ ReflTransGen G.digraph.Adj v u) (u : V) :
     ∃ s : V, isSink G.digraph s ∧ ReflTransGen G.digraph.Adj u s := by
@@ -251,7 +251,7 @@ theorem exists_sink_reachable_of_acyclic (G : FiniteWeightedDigraph V)
         exact ⟨s, hs_sink, ReflTransGen.head hxy hys⟩
   exact hmain (reachSet u).card u rfl
 
-/-- **Existence of Kron reduction (repaired Lemma 5.3)**: if `α` is a valid retained set containing
+/-- **Existence of Kron reduction (repaired Lemma 5.2)**: if `α` is a valid retained set containing
 all boundary vertices `Vb`, `Vb` contains all sinks, and every eliminated vertex reaches a sink,
 then `eliminatedBlock G.weightedLaplacian α` is invertible and
 `(kronReducedDigraph G α).weightedLaplacian = schurComplementOf G.weightedLaplacian α`. -/
@@ -269,7 +269,7 @@ theorem exists_kronReduction_of_sink_reachable
       fun s hs ↦ hVb_sub (hsink_Vb s hs)
   exact ⟨hunit, kronReducedDigraph_weightedLaplacian_eq G α hunit⟩
 
-/-- **Existence of Kron reduction for DAG power flow networks (Lemma 5.3)**: for an acyclic weighted
+/-- **Existence of Kron reduction for DAG power flow networks (Lemma 5.2)**: for an acyclic weighted
 directed graph with all sinks in `Vb` and valid retained set `α`, Kron reduction always exists and
 realizes the Schur complement. -/
 theorem exists_kronReduction_of_acyclic
@@ -282,7 +282,7 @@ theorem exists_kronReduction_of_acyclic
   exists_kronReduction_of_sink_reachable G Vb α hvalid hsink_Vb
     fun u _ ↦ exists_sink_reachable_of_acyclic G hacyc u
 
-/-- **Existence and connectivity preservation for QSC networks (repaired Lemma 5.2)**: if
+/-- **Existence and connectivity preservation for QSC networks (repaired Lemma 5.1)**: if
 `G.digraph` is quasi-strongly connected with a retained root `r ∈ α`, all sinks lie in `Vb`,
 `IsValidRetainedSet Vb α` holds, and every eliminated vertex reaches a sink, then Kron reduction
 exists, realizes `schurComplementOf G.weightedLaplacian α`, and preserves quasi-strong
@@ -329,9 +329,9 @@ theorem exists_kronReduction_of_qsc_acyclic
 
 end ExistenceResults
 
-/-! ### 4. Input-output behaviors of lossless DC power flow networks (Theorem 5.4) -/
+/-! ### 4. Input-output behaviors of lossless DC power flow networks (Theorem 5.3) -/
 
-section Theorem54
+section Theorem53
 
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
@@ -342,7 +342,7 @@ private lemma matrix_eq_of_mulVec_eq {α : Type*} [Fintype α]
   have hv := congrFun (h (Pi.single j (1 : ℝ))) i
   simpa [Matrix.mulVec, dotProduct, Pi.single_apply] using hv
 
-/-- **Input-output behaviors of lossless DC power flow networks (Theorem 5.4, eq. `(26)`)**:
+/-- **Input-output behaviors of lossless DC power flow networks (Theorem 5.3, eq. `(154)`)**:
 under valid retained partition `Vb ⊆ α` capturing all sinks (`∀ s, isSink G.digraph s → s ∈ Vb`)
 with sink-reachability from `αᶜ`:
 1. `G.weightedLaplacian` acts as the DC power-angle map `H_o *ᵥ (B *ᵥ (Hᵀ *ᵥ θ))`;
@@ -393,7 +393,7 @@ theorem lossless_dc_power_flow_io
     rw [← hMθ, hSθ]
   · rw [hlap, hred θ]
 
-/-- Specialization of `lossless_dc_power_flow_io` (`Theorem 5.4`) to acyclic lossless DC power flow
+/-- Specialization of `lossless_dc_power_flow_io` (`Theorem 5.3`) to acyclic lossless DC power flow
 networks with `sinkSet G.digraph ⊆ Vb`, where sink reachability holds automatically. -/
 theorem lossless_dc_power_flow_io_of_acyclic
     (G : FiniteWeightedDigraph V) (Vb α : Finset V)
@@ -419,16 +419,16 @@ theorem lossless_dc_power_flow_io_of_acyclic
   lossless_dc_power_flow_io G Vb α hvalid hsink_Vb
     fun u _ ↦ exists_sink_reachable_of_acyclic G hacyc u
 
-end Theorem54
+end Theorem53
 
-/-! ### 5. Non-vacuity witness on a three-bus directed network (Fig. \ref{IEEE3}) -/
+/-! ### 5. Non-vacuity witness on a three-bus directed network (Fig. 11) -/
 
 section Witness
 
 /-- Concrete 3-bus acyclic and quasi-strongly-connected directed power flow network modeled on
-`Fig. \ref{IEEE3}` (edges `0 → 1`, `0 → 2`, `2 → 1` with unit weights, retaining `Vb = α = {0, 1}`
-and eliminating bus `2`): simultaneously satisfies all hypotheses of Lemma 5.2, Lemma 5.3, and
-Theorem 5.4, with Kron-reduced weighted Laplacian entries `(0, 1) ↦ -2` and `(1, 0) ↦ 0`. -/
+`Fig. 11 (IEEE-3)` (edges `0 → 1`, `0 → 2`, `2 → 1` with unit weights, retaining `Vb = α = {0, 1}`
+and eliminating bus `2`): simultaneously satisfies all hypotheses of Lemma 5.1, Lemma 5.2, and
+Theorem 5.3, with Kron-reduced weighted Laplacian entries `(0, 1) ↦ -2` and `(1, 0) ↦ 0`. -/
 theorem ieee3_acyclic_qsc_kronReduction_witness :
     ∃ (G : FiniteWeightedDigraph (Fin 3)) (Vb α : Finset (Fin 3)),
       G.digraph.IsQuasiStronglyConnected ∧

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dennis Gramlich, Carsten W. Scherer, Hannah
    Häring, Christian Ebenbauer, "Synthesis of constrained robust feedback policies and model
-   predictive control", arXiv:2310.11404, https://arxiv.org/abs/2310.11404. Original paper
+   predictive control", arXiv:2310.11404v1, https://arxiv.org/abs/2310.11404. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -13,27 +13,27 @@ module
 public import Papers.arxiv_2310_11404.InfiniteHorizonAndMPC
 
 /-!
-# Concrete Counterexamples for Compiled Source Discrepancies (`arXiv:2310.11404`)
+# Concrete Counterexamples for Compiled Source Discrepancies (`arXiv:2310.11404v1`)
 
 This module formalizes compiling counterexamples on genuine `UncertainStepData` instances
-satisfying all standing hypotheses of `arXiv:2310.11404` for the three compiled-TeX discrepancies
+satisfying all standing hypotheses of `arXiv:2310.11404v1` for the three compiled-TeX discrepancies
 documented in `README.md#formalization-notes`:
 
-1. **`\eqref{eq:robustCostInequality}` (`main.tex:536-556`)**: in the right outer factor
+1. **Eq. (15) (`main.tex:536-556`)**: in the right outer factor
    (`main.tex:547-555`), the closed-loop transition rows `(f_k^K, A_k^K, B_k^2; g_k^{1K}, C_k^{1K},
    D_k^{12}; g_k^{3K}, C_k^{3K}, D_k^{32})` are placed in block rows 2–4 and `(1, 0, 0; 0, I, 0;
    0, 0, I)` in block rows 5–7 instead of placing `(1, 0, 0; 0, I, 0; 0, 0, I)` in block rows 2–4,
-   breaking equivalence with `\eqref{eq:relaxedRobustCostBound}`.
-2. **Theorem 4 `\widetilde{Q}_k` (`main.tex:611-626`)**: printing `+B_k^2, +D_k^{12}, +D_k^{32}`
+   breaking equivalence with Eq. (14).
+2. **Theorem 3.2 `\widetilde{Q}_k` (`main.tex:611-626`)**: printing `+B_k^2, +D_k^{12}, +D_k^{32}`
    instead of `-B_k^2, -D_k^{12}, -D_k^{32}` in the left outer factor breaks the equivalence
-   between `\eqref{eq:robustCostInequality}` and `\eqref{eq:robustLinearCostInequality}`.
-3. **Theorem 6 `(4,4)` block (`main.tex:790`)**: printing `\tilde{\nu} I` instead of `I` in the
+   between Eq. (15) and Eq. (17).
+3. **Theorem 4.2 `(4,4)` block (`main.tex:790`)**: printing `\tilde{\nu} I` instead of `I` in the
    inner matrix of `\widetilde{Q}_N` breaks the equivalence between
-   `\eqref{eq:infiniteCostInequality}` and `\eqref{eq:infiniteRobustLinearCostInequality}` whenever
+   Eq. (22) and Eq. (23) whenever
    `\tilde{\nu} ≠ 1`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2310_11404
 
@@ -42,7 +42,7 @@ open scoped MatrixOrder
 
 section Erratum1Witness
 
-/-- Misprinted `\eqref{eq:robustCostInequality}` matrix from `main.tex:538-555`, pairing
+/-- Misprinted Eq. (15) matrix from `main.tex:538-555`, pairing
 `robustCostMiddleMat` with the printed right outer factor whose block rows 2–4 contain
 `(f_k^K, A_k^K, B_k^2; g_k^{1K}, C_k^{1K}, D_k^{12}; g_k^{3K}, C_k^{3K}, D_k^{32})` and whose block
 rows 5–7 contain `(1, 0, 0; 0, I, 0; 0, 0, I)`. -/
@@ -60,12 +60,12 @@ noncomputable def misprintedRobustCostMatrix {m r s : ℕ}
         (robustClPerfMat step K))
       (fromRows
         (fromRows ((robustClChannelMat step K).submatrix (fun _ : Unit ↦ 0) id)
-          (fromCols (fromCols 0 1) 0))
+          (fromCols (fromCols (Matrix.of (fun _ _ ↦ (1 : ℝ))) 0) 0))
         (fromRows (fromCols (fromCols 0 1) 0) (fromCols 0 1)))
   E_printedᵀ * robustCostMiddleMat P_k P_next M_k * E_printed
 
 /-- Genuine 1-state, 1-input, 1-disturbance, 1-performance-output zero system used to witness
-the `\eqref{eq:robustCostInequality}` outer-factor permutation (`main.tex:536-556`). -/
+the Eq. (15) outer-factor permutation (`main.tex:536-556`). -/
 noncomputable def erratum1Step : UncertainStepData 1 1 1 1 1 1 1 where
   f := 0
   A := 0
@@ -100,9 +100,9 @@ theorem erratum1Multiplier_isMultiplierBlock : IsMultiplierBlock erratum1Multipl
     exact Matrix.PosDef.one
 
 /-- At `P_k = diag(2, 1)`, `P_next = I_2`, `K = 0`, `M_k = diag(1, -1)` on `erratum1Step`:
-- the true LMI `robustCostLMI` (`\eqref{eq:robustCostInequality}`) HOLDS (`-1 - x^2 - w^2 ≤ 0`);
+- the true LMI `robustCostLMI` (Eq. (15)) HOLDS (`-1 - x^2 - w^2 ≤ 0`);
 - the printed matrix inequality `misprintedRobustCostMatrix ≤ 0` (`main.tex:538-555`) FAILS,
-  since its quadratic form evaluates to `2 > 0` at `x = 0, w = ![2]`. -/
+  since its quadratic form evaluates to `3 > 0` at `x = 0, w = ![2]`. -/
 theorem erratum1_counterexample :
     let P_k : Matrix (Unit ⊕ Fin 1) (Unit ⊕ Fin 1) ℝ := fromBlocks ((2 : ℝ) • 1) 0 0 1
     let P_next : Matrix (Unit ⊕ Fin 1) (Unit ⊕ Fin 1) ℝ := 1
@@ -154,7 +154,7 @@ theorem erratum1_counterexample :
   have hv := hmis.2 v
   have hval :
       star v ⬝ᵥ ((-misprintedRobustCostMatrix erratum1Step P_k P_next K erratum1Multiplier) *ᵥ v) =
-        -2 := by
+        -3 := by
     let E_printed : Matrix (((Unit ⊕ Fin 1) ⊕ Fin 1) ⊕ ((Unit ⊕ Fin 1) ⊕ (Fin 1 ⊕ Fin 1)))
         ((Unit ⊕ Fin 1) ⊕ Fin 1) ℝ :=
       fromRows
@@ -163,7 +163,7 @@ theorem erratum1_counterexample :
           (robustClPerfMat erratum1Step K))
         (fromRows
           (fromRows ((robustClChannelMat erratum1Step K).submatrix (fun _ : Unit ↦ 0) id)
-            (fromCols (fromCols 0 1) 0))
+            (fromCols (fromCols (Matrix.of (fun _ _ ↦ (1 : ℝ))) 0) 0))
           (fromRows (fromCols (fromCols 0 1) 0) (fromCols 0 1)))
     have hq_eq :
         star v ⬝ᵥ
@@ -213,7 +213,7 @@ noncomputable def misprintedTildeQ {n m l p r s q : ℕ} (step : UncertainStepDa
       (fromBlocks P_tilde_next 0 0 (fromBlocks 1 0 0 M_tilde.toBlocks₁₁))
   U_Q * Ψ_Q * U_Qᵀ
 
-/-- Misprinted `\eqref{eq:robustLinearCostInequality}` matrix using `misprintedTildeQ`. -/
+/-- Misprinted Eq. (17) matrix using `misprintedTildeQ`. -/
 noncomputable def misprintedRobustLinearCostMatrix {n m l p r s q : ℕ}
     (step : UncertainStepData n m l p r s q)
     (P_tilde P_tilde_next : Matrix (Unit ⊕ Fin n) (Unit ⊕ Fin n) ℝ)
@@ -228,8 +228,8 @@ noncomputable def misprintedRobustLinearCostMatrix {n m l p r s q : ℕ}
     P_tilde
 
 /-- Genuine 1-state uncertain system with `A = !![-1/2]`, `B² = !![1]`, `C³ = !![1]`, and all
-other matrices zero, witnessing the `+B²` vs `-B²` sign discrepancy in Theorem 4's `\widetilde{Q}_k`
-(`main.tex:611-626`). -/
+other matrices zero, witnessing the `+B²` vs `-B²` sign discrepancy in Theorem 3.2's
+`\widetilde{Q}_k` (`main.tex:611-626`). -/
 noncomputable def erratum2StepCross : UncertainStepData 1 1 1 1 1 1 1 where
   f := 0
   A := !![-1 / 2]
@@ -265,9 +265,9 @@ theorem erratum2Multiplier_isMultiplierBlock : IsMultiplierBlock erratum2Multipl
     exact Matrix.PosDef.one.smul (by norm_num)
 
 /-- At `P_tilde = 1`, `K_tilde = 0`, `M_k = fromBlocks (1/4) 1 1 (-4)` on `erratum2StepCross`:
-- `robustCostLMI` (`\eqref{eq:robustCostInequality}`) is TRUE
+- `robustCostLMI` (Eq. (15)) is TRUE
   (`-3 (w - x/6)^2 - (5/12) x^2 ≤ 0`);
-- the printed Theorem 4 LMI `0 ≤ misprintedRobustLinearCostMatrix` (`main.tex:611-626`) is FALSE,
+- the printed Theorem 3.2 LMI `0 ≤ misprintedRobustLinearCostMatrix` (`main.tex:611-626`) is FALSE,
   since its quadratic form evaluates to `-1/8 < 0` at `(((0, 1), (0, -1)), (0, 2))`. -/
 theorem erratum2_counterexample :
     let P_tilde : Matrix (Unit ⊕ Fin 1) (Unit ⊕ Fin 1) ℝ := 1
@@ -385,11 +385,10 @@ theorem erratum2_counterexample :
       Sum.elim_inl, Sum.elim_inr, Pi.add_apply, mul_add, Finset.sum_add_distrib]
   simp only [star_trivial] at hnonneg
   rw [hsplit] at hnonneg
-  change 0 ≤ quadForm (misprintedTildeQ erratum2StepCross P_tilde M_k⁻¹) w1 +
-    w1 ⬝ᵥ (robustLinearCostOffDiag erratum2StepCross P_tilde K_tilde *ᵥ w2) +
-    (w2 ⬝ᵥ ((robustLinearCostOffDiag erratum2StepCross P_tilde K_tilde)ᵀ *ᵥ w1) +
-      w2 ⬝ᵥ (P_tilde *ᵥ w2)) at hnonneg
-  rw [hQ11_val, hQ12_val, hQ21_val, hQ22_val] at hnonneg
+  have hq : w1 ⬝ᵥ (misprintedTildeQ erratum2StepCross P_tilde M_k⁻¹ *ᵥ w1) =
+      quadForm (misprintedTildeQ erratum2StepCross P_tilde M_k⁻¹) w1 :=
+    (quadForm_def _ _).symm
+  rw [hq, hQ11_val, hQ12_val, hQ21_val, hQ22_val] at hnonneg
   linarith
 
 end Erratum2Witness
@@ -397,7 +396,7 @@ end Erratum2Witness
 section Erratum3Witness
 
 /-- Genuine 1-state stationary system with `C¹ = !![1]` and all other matrices zero, witnessing
-Theorem 6's `(4,4)` block `\tilde{\nu} I` vs `I` discrepancy (`main.tex:790`). -/
+Theorem 4.2's `(4,4)` block `\tilde{\nu} I` vs `I` discrepancy (`main.tex:790`). -/
 noncomputable def erratum3Step : UncertainStepData 1 1 1 1 1 1 1 where
   f := 0
   A := 0
@@ -437,7 +436,7 @@ noncomputable def misprintedInfiniteTildeQ {n m l p r s q : ℕ}
       (fromBlocks P_tilde_next 0 0 (fromBlocks (ν_tilde • 1) 0 0 M_tilde.toBlocks₁₁))
   U_Q * Ψ_Q * U_Qᵀ
 
-/-- Misprinted `\eqref{eq:infiniteRobustLinearCostInequality}` matrix using
+/-- Misprinted Eq. (23) matrix using
 `misprintedInfiniteTildeQ`. -/
 noncomputable def misprintedInfiniteLinearCostMatrix {n m l p r s q : ℕ}
     (step : UncertainStepData n m l p r s q)
@@ -454,7 +453,7 @@ noncomputable def misprintedInfiniteLinearCostMatrix {n m l p r s q : ℕ}
     P_tilde
 
 /-- At `P_tilde = 1`, `K_tilde = 0`, `M_k = diag(1, -1)`, `ν_tilde = 1 / 2`:
-- `robustCostLMI` (`\eqref{eq:infiniteCostInequality}`) is TRUE (`-w^2 ≤ 0`).
+- `robustCostLMI` (Eq. (22)) is TRUE (`-w^2 ≤ 0`).
 - `0 ≤ misprintedInfiniteLinearCostMatrix` is FALSE because the `(4,4)` block `ν_tilde = 1/2`
   gives `1/2 - 1 - 1 + 1 = -1/2 < 0` on `(((0, 0), (1, 0), (0, 0)), (0, -1))`. -/
 theorem erratum3_counterexample :

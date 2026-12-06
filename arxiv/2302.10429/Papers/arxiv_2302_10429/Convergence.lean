@@ -50,7 +50,7 @@ convergence rates for `arXiv:2302.10429v1`
 
 ## Formalization notes
 
-* `\label{convergence1}` (`text/convergence_analysis.tex:30-38`, `text/appendix.tex:587-661`,
+* Theorem 4.4 (`text/convergence_analysis.tex:30-38`, `text/appendix.tex:45, 587-661`,
   `arXiv:2302.10429v1`): under `0 < η_l ≤ λ`, `λ / η_l ≤ K`, `λ L ≤ 1 / 64`, `0 ≤ α ≤ 1`, and
   `α^2 L^2 ρ^2 ≤ 1 / 12`, replacing the false `a = 1` local-drift contraction with direct
   stepwise local-offset bounding plus `13 / 40` controller-drift contraction yields

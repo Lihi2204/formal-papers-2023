@@ -43,14 +43,14 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 
 fidelity:
-  divergences: "In Proposition 1.1(iii), prop_1_1_iii_basicSetOf clarifies the implicit i ≠ j condition omitted in main.tex's definition of t and matches the paper's C-local proof, while prop_1_1_iii proves the global-l statement (dropping the redundant t > 2 hypothesis) by deriving a contradiction from the uninhabited characteristic-zero hypotheses."
+  divergences: "In Proposition 1.1(iii) (`main.tex:260-272`, `470-504`), `main.tex` omits `i ≠ j` in `t` (without which `t = 0`, proved in `global_min_refl_diff_without_ne_eq_zero`) and has uninhabited characteristic-zero hypotheses under both readings: `prop_1_1_iii` matches the global `(l, t)` statement with `i ≠ j` and `2 < t` (discharged via `false_of_odd_global_max_refl_diff`), while `prop_1_1_iii_basicSetOf` matches the Section 3 `C`-local proof with `i ≠ j` (whose hypotheses are likewise uninhabited, proved in `false_of_prop_1_1_iii_basicSetOf_hyps`)."
 
 review:
   status: "agent-reviewed"

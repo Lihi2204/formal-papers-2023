@@ -48,7 +48,7 @@ Read against `fconvergence.tex` (`arXiv:2310.20146v1`):
 
 * Lines 329–336: `bilinearPhi`, `bilinearRegG`, `saddleObj_bilinearPhi_eq`,
   `gradYPhi_bilinearPhi`, `bilinearPhi_isOGAProxCoupling`.
-* Lines 345–366 (`\label{eq:yk}`–`\label{eq:xk}`):
+* Lines 345–366 (Eqs. (2.2)–(2.3)):
   `ogaProxIter_bilinear_eq`, `ogaProxX_bilinear_eq`, `ogaProxY_bilinear_eq`,
   `ergodicAvg_bilinear_eq`.
 * Lines 422–465:
@@ -58,7 +58,7 @@ Read against `fconvergence.tex` (`arXiv:2310.20146v1`):
   `example_counterexample_assump2_ogaProx`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -71,6 +71,7 @@ namespace Papers.arxiv_2310_20146
 
 /-- Extended-real bilinear coupling functional `Φ(x, y) := ((bilinearObj x y : ℝ) : EReal)`
 on `ℝ × ℝ`. -/
+@[expose, nolint defsWithUnderscore]
 def bilinearPhi (x y : ℝ) : EReal := ((bilinearObj x y : ℝ) : EReal)
 
 /-- Definitional unfolding of `bilinearPhi`. -/
@@ -81,6 +82,7 @@ theorem bilinearPhi_def (x y : ℝ) : bilinearPhi x y = ((bilinearObj x y : ℝ)
 theorem bilinearPhi_apply (x y : ℝ) : bilinearPhi x y = ((bilinearObj x y : ℝ) : EReal) := rfl
 
 /-- Extended-real identically zero regularizer `g(y) := (0 : EReal)` on `ℝ`. -/
+@[expose, nolint defsWithUnderscore]
 def bilinearRegG (_ : ℝ) : EReal := (0 : EReal)
 
 /-- Definitional unfolding of `bilinearRegG`. -/

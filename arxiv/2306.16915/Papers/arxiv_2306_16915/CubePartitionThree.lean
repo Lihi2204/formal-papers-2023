@@ -41,24 +41,24 @@ and Vishvajeet N, *Extracting Mergers and Projections of Partitions* (`arXiv:230
   `open_cover_three_part_cube_proj`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2306_16915.CubePartitionThree
 
 section CubesAndGoldenRatio
 
 /-- The three-dimensional unit cube `[0, 1]^3` in `Fin 3 → ℝ`. -/
+@[expose, nolint defsWithUnderscore]
 def unitCube3 : Set (Fin 3 → ℝ) := Set.pi Set.univ (fun _ : Fin 3 ↦ Set.Icc (0 : ℝ) 1)
-
 /-- The axis-parallel `XY`-projection of a subset of `Fin 3 → ℝ`. -/
+@[nolint defsWithUnderscore]
 def projXY (S : Set (Fin 3 → ℝ)) : Set (Fin 2 → ℝ) := (fun x i ↦ if i = 0 then x 0 else x 1) '' S
-
 /-- The axis-parallel `YZ`-projection of a subset of `Fin 3 → ℝ`. -/
+@[nolint defsWithUnderscore]
 def projYZ (S : Set (Fin 3 → ℝ)) : Set (Fin 2 → ℝ) := (fun x i ↦ if i = 0 then x 1 else x 2) '' S
-
 /-- The axis-parallel `XZ`-projection of a subset of `Fin 3 → ℝ`. -/
+@[nolint defsWithUnderscore]
 def projXZ (S : Set (Fin 3 → ℝ)) : Set (Fin 2 → ℝ) := (fun x i ↦ if i = 0 then x 0 else x 2) '' S
-
 private lemma mem_proj_aux {S : Set (Fin 3 → ℝ)} {i j : Fin 3} {p : Fin 2 → ℝ} :
     p ∈ (fun x k ↦ if k = 0 then x i else x j) '' S ↔ ∃ x ∈ S, x i = p 0 ∧ x j = p 1 :=
   ⟨fun ⟨x, hx, he⟩ ↦ ⟨x, hx, by simpa using congrFun he 0, by simpa using congrFun he 1⟩,
@@ -74,12 +74,15 @@ private lemma mem_proj_aux {S : Set (Fin 3 → ℝ)} {i j : Fin 3} {p : Fin 2 �
 @[simp] lemma mem_projXZ_iff {S : Set (Fin 3 → ℝ)} {p : Fin 2 → ℝ} :
     p ∈ projXZ S ↔ ∃ x ∈ S, x 0 = p 0 ∧ x 2 = p 1 := mem_proj_aux
 /-- The discrete `XY`-projection of a subset of `Fin N × Fin N × Fin N`. -/
+@[nolint defsWithUnderscore]
 def finProjXY {N : ℕ} (S : Finset (Fin N × Fin N × Fin N)) : Finset (Fin N × Fin N) :=
   S.image (fun p ↦ (p.1, p.2.1))
 /-- The discrete `YZ`-projection of a subset of `Fin N × Fin N × Fin N`. -/
+@[nolint defsWithUnderscore]
 def finProjYZ {N : ℕ} (S : Finset (Fin N × Fin N × Fin N)) : Finset (Fin N × Fin N) :=
   S.image (fun p ↦ (p.2.1, p.2.2))
 /-- The discrete `XZ`-projection of a subset of `Fin N × Fin N × Fin N`. -/
+@[nolint defsWithUnderscore]
 def finProjXZ {N : ℕ} (S : Finset (Fin N × Fin N × Fin N)) : Finset (Fin N × Fin N) :=
   S.image (fun p ↦ (p.1, p.2.2))
 /-- Membership characterization for `finProjXY`. -/
@@ -92,7 +95,7 @@ def finProjXZ {N : ℕ} (S : Finset (Fin N × Fin N × Fin N)) : Finset (Fin N �
 @[simp] lemma mem_finProjXZ {N : ℕ} {S : Finset (Fin N × Fin N × Fin N)} {x z : Fin N} :
     (x, z) ∈ finProjXZ S ↔ ∃ y : Fin N, (x, y, z) ∈ S := by simp [finProjXZ]
 /-- The reciprocal golden ratio `u = (sqrt 5 - 1) / 2`, the positive root of `u^2 + u = 1`. -/
-noncomputable def goldenRatioU : ℝ := (Real.sqrt 5 - 1) / 2
+@[expose, nolint defsWithUnderscore] noncomputable def goldenRatioU : ℝ := (Real.sqrt 5 - 1) / 2
 /-- The golden ratio satisfies `goldenRatioU^2 + goldenRatioU = 1`. -/
 theorem goldenRatioU_sq_add : goldenRatioU ^ 2 + goldenRatioU = 1 := by
   rw [goldenRatioU]; have hsq : Real.sqrt 5 ^ 2 = 5 := Real.sq_sqrt (by norm_num); nlinarith
@@ -144,7 +147,7 @@ private lemma volume_box2_sdiff {s0 s1 t0 t1 : Set ℝ} {A B : ℝ}
     hvt, hvs, ENNReal.ofReal_sub A hB]
 
 /-- Literal piecewise formula for `GR_3` as written in `defn-maj-GR` (`partition-multiple.tex`). -/
-noncomputable def gr3Raw (x : Fin 3 → ℝ) : Fin 3 :=
+@[expose, nolint defsWithUnderscore] noncomputable def gr3Raw (x : Fin 3 → ℝ) : Fin 3 :=
   if |x 0| > goldenRatioU ∧ |x 1| > goldenRatioU then 0
   else if |x 0| ≤ goldenRatioU ∧ |x 1| ≤ goldenRatioU ∧ |x 2| ≤ (1 / 2 : ℝ) then 1
   else 2
@@ -182,7 +185,7 @@ theorem gr3Raw_projXY_part2_gt :
   have hle := goldenRatioU_le; have hsq := goldenRatioU_sq_add; nlinarith
 
 /-- Repaired golden-ratio partition of `[0, 1]^3` corresponding to Figure 2 of Section 6. -/
-noncomputable def gr3Repaired (x : Fin 3 → ℝ) : Fin 3 :=
+@[expose, nolint defsWithUnderscore] noncomputable def gr3Repaired (x : Fin 3 → ℝ) : Fin 3 :=
   if 1 - goldenRatioU < x 0 ∧ x 2 ≤ goldenRatioU then 0
   else if ¬(1 - goldenRatioU < x 0 ∧ x 2 ≤ goldenRatioU) ∧ x 1 ≤ (1 / 2 : ℝ) then 1
   else 2
@@ -200,8 +203,7 @@ private lemma gr3Repaired_spec (x : Fin 3 → ℝ) :
 private lemma volume_proj_le_of_subset_box2 {S : Set (Fin 2 → ℝ)} {s0 s1 : Set ℝ} {l0 l1 u : ℝ}
     (hsub : S ⊆ box2 s0 s1) (hs0 : MeasureTheory.volume s0 = ENNReal.ofReal l0)
     (hs1 : MeasureTheory.volume s1 = ENNReal.ofReal l1) (hl0 : 0 ≤ l0) (hle : l0 * l1 ≤ u) :
-    MeasureTheory.volume S ≤ ENNReal.ofReal u :=
-  (MeasureTheory.measure_mono hsub).trans
+    MeasureTheory.volume S ≤ ENNReal.ofReal u := (MeasureTheory.measure_mono hsub).trans
     ((volume_box2_ofReal hs0 hs1 hl0).trans_le (ENNReal.ofReal_le_ofReal hle))
 
 /-- Repaired `lem-gold-proj`: every `2`-dimensional axis-parallel projection of every part of
@@ -214,8 +216,8 @@ theorem gr3Repaired_proj_volume_le (k : Fin 3) :
     MeasureTheory.volume (projXZ {x ∈ unitCube3 | gr3Repaired x = k}) ≤
       ENNReal.ofReal goldenRatioU ∧ goldenRatioU ≤ (0.619 : ℝ) := by
   have hu0 := goldenRatioU_pos; have hu1 := goldenRatioU_lt_one; have hu_sq := goldenRatioU_sq_add
-  have hvIcc : ∀ b : ℝ, MeasureTheory.volume (Set.Icc (0 : ℝ) b) = ENNReal.ofReal b := fun b ↦ by
-    rw [Real.volume_Icc, sub_zero]
+  have hvIcc : ∀ b : ℝ, MeasureTheory.volume (Set.Icc (0 : ℝ) b) = ENNReal.ofReal b :=
+    fun b ↦ by rw [Real.volume_Icc, sub_zero]
   have hv1u : MeasureTheory.volume (Set.Ioc (1 - goldenRatioU) 1) = ENNReal.ofReal goldenRatioU :=
     by rw [Real.volume_Ioc, show (1 : ℝ) - (1 - goldenRatioU) = goldenRatioU by ring]
   have hvh2 : MeasureTheory.volume (Set.Ioc (1 / 2 : ℝ) 1) = ENNReal.ofReal (1 / 2) := by
@@ -321,7 +323,7 @@ theorem set_intersection_inequality {α : Type*} [DecidableEq α] (U V W T : Fin
 
 end SetIntersection
 
-section ThresholdAndErrata
+section ThresholdAndCounterexamples
 
 private noncomputable def etaObj (η : ℝ) : ℝ :=
   (3 * η - 1) + (2 - 3 * η) * (2 * η + (2 - 2 * Real.sqrt (1 - η)) - 1) - (4 - 6 * η)
@@ -357,6 +359,7 @@ theorem exists_etaStar :
 
 /-- Repaired three-part cube-projection threshold `etaStar`, the unique root in `[0.5, 0.6]` of
 `(3 * η - 1) + (2 - 3 * η) * (2 * η + (2 - 2 * sqrt (1 - η)) - 1) = 4 - 6 * η`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def etaStar : ℝ := Classical.choose exists_etaStar
 /-- Lower bound `0.5237 ≤ etaStar`. -/
 theorem etaStar_ge : (0.5237 : ℝ) ≤ etaStar := (Classical.choose_spec exists_etaStar).1.1
@@ -458,7 +461,7 @@ private lemma open_cover_counterexample_lt075 :
   · exact hBC C 0.49 1.01 (fun x ⟨hxb, hxz, hx1⟩ ↦ ⟨hxb, hxz, hx1, (hxb 1 (Set.mem_univ _)).2⟩)
       (by norm_num) (by norm_num)
 
-/-- Erratum for `partition-multiple.tex`, lines 107 & 369: the literal equation
+/-- Counterexample for `partition-multiple.tex`, lines 107 & 369: the literal equation
 `(2 - 3 * η) * (2 - 2 * sqrt (1 - η)) + (3 * η - 1) = (1 / 6) * (4 - η)` has a solution
 `η ∈ [0.5, 1]` with `3 / 4 < η`, whereas for every `η > 3 / 4`, both the discrete 3-partition
 theorem on `(Fin 2)^3` (via majority + empty part) and the continuous open 3-cover corollary on
@@ -517,8 +520,8 @@ theorem exists_paper_eta_equation_gt_three_fourths :
     refine ⟨A, B, C, hA, hB, hC, hcov, fun S hS ↦ ?_⟩
     obtain ⟨h1, h2, h3⟩ := hvol S hS; exact ⟨h1, h1.trans hlt, h2, h2.trans hlt, h3, h3.trans hlt⟩
 
-/-- Erratum for `partition-multiple.tex`, lines 364–370: at `η = 0.5264`, the feasible choice
-`q = 0, q_X = 3η - 1, q_Y = 2 - 3η, g_X = 1, g_Y = 2η + u(η) - 1` satisfies all stated
+/-- Counterexample for `partition-multiple.tex`, lines 364–370: at `η = 0.5264`, the feasible
+choice `q = 0, q_X = 3η - 1, q_Y = 2 - 3η, g_X = 1, g_Y = 2η + u(η) - 1` satisfies all stated
 constraints while giving an objective value strictly exceeding `4 - 6η`. -/
 theorem paper_opt_claim_counterexample :
     let η : ℝ := 0.5264; let uη : ℝ := 2 - 2 * Real.sqrt (1 - η)
@@ -538,14 +541,16 @@ theorem paper_opt_claim_counterexample :
     by linarith, by norm_num, by norm_num, by norm_num, ?_⟩
   rw [min_eq_left le_rfl, min_eq_left hgY_le1]; nlinarith
 
-end ThresholdAndErrata
+end ThresholdAndCounterexamples
 
 section SliceMachinery
 
 /-- `X`-projection of the slice `S ∩ ([N]^2 × {z})`. -/
+@[nolint defsWithUnderscore]
 def sliceProjX {N : ℕ} (S : Finset (Fin N × Fin N × Fin N)) (z : Fin N) : Finset (Fin N) :=
   (S.filter (fun p ↦ p.2.2 = z)).image (fun p ↦ p.1)
 /-- `Y`-projection of the slice `S ∩ ([N]^2 × {z})`. -/
+@[nolint defsWithUnderscore]
 def sliceProjY {N : ℕ} (S : Finset (Fin N × Fin N × Fin N)) (z : Fin N) : Finset (Fin N) :=
   (S.filter (fun p ↦ p.2.2 = z)).image (fun p ↦ p.2.1)
 /-- Membership characterization for `sliceProjX`. -/
@@ -591,9 +596,11 @@ private lemma card_finProjYZ_eq_sum {N : ℕ} (S : Finset (Fin N × Fin N × Fin
     (finProjYZ S).card = ∑ z : Fin N, (sliceProjY S z).card := by
   rw [show finProjYZ S = finProjXZ (swapXY S) from by ext ⟨y, z⟩; simp, card_finProjXZ_eq_sum]; simp
 /-- Pure `X`-slice of `A` relative to `(B, C)` at height `z`. -/
+@[nolint defsWithUnderscore]
 def pureSliceX {N : ℕ} (A B C : Finset (Fin N × Fin N × Fin N)) (z : Fin N) : Finset (Fin N) :=
   sliceProjX A z \ (sliceProjX B z ∪ sliceProjX C z)
 /-- Pure `Y`-slice of `A` relative to `(B, C)` at height `z`. -/
+@[nolint defsWithUnderscore]
 def pureSliceY {N : ℕ} (A B C : Finset (Fin N × Fin N × Fin N)) (z : Fin N) : Finset (Fin N) :=
   sliceProjY A z \ (sliceProjY B z ∪ sliceProjY C z)
 @[simp] private lemma pureSliceX_swapXY {N : ℕ} (A B C : Finset (Fin N × Fin N × Fin N))
@@ -624,26 +631,23 @@ private lemma pureSliceY_forall_mem {N : ℕ} {U V W : Finset (Fin N × Fin N ×
     (x, y, z) ∈ U := by
   rw [← pureSliceX_swapXY] at hy
   exact mem_swapXY.mp (pureSliceX_forall_mem (swapXY_union_univ hUVW) hy x)
-
 /-- Cardinality of the pure slice indexed by direction `Fin 2` and part `Fin 3`. -/
+@[nolint defsWithUnderscore]
 def pureCard {N : ℕ} (A B C : Finset (Fin N × Fin N × Fin N)) (z : Fin N) : Fin 2 × Fin 3 → ℕ
   | (0, 0) => (pureSliceX A B C z).card | (0, 1) => (pureSliceX B C A z).card
   | (0, 2) => (pureSliceX C A B z).card | (1, 0) => (pureSliceY A B C z).card
   | (1, 1) => (pureSliceY B C A z).card | (1, 2) => (pureSliceY C A B z).card
-
 /-- Set of nonzero pure-slice coordinates at height `z`, indexed by `Fin 2 × Fin 3`. -/
+@[nolint defsWithUnderscore]
 def pureSupport {N : ℕ} (A B C : Finset (Fin N × Fin N × Fin N)) (z : Fin N) :
     Finset (Fin 2 × Fin 3) := Finset.univ.filter fun p ↦ 0 < pureCard A B C z p
-
 @[simp] private lemma mem_pureSupport_iff {N : ℕ} {A B C : Finset (Fin N × Fin N × Fin N)}
     {z : Fin N} {p : Fin 2 × Fin 3} : p ∈ pureSupport A B C z ↔ 0 < pureCard A B C z p := by
   simp only [pureSupport, Finset.mem_filter, Finset.mem_univ, true_and]
-
 private lemma mem_pureSupport_swapXY {N : ℕ} (A B C : Finset (Fin N × Fin N × Fin N)) (z : Fin N)
     (d : Fin 2) (c : Fin 3) :
     (d, c) ∈ pureSupport (swapXY A) (swapXY B) (swapXY C) z ↔ (1 - d, c) ∈ pureSupport A B C z := by
   fin_cases d <;> fin_cases c <;> simp [pureCard, pureSliceX, pureSliceY]
-
 private lemma pureSupport_pair_conflict {N : ℕ} {A B C : Finset (Fin N × Fin N × Fin N)}
     (hABC : A ∪ B ∪ C = Finset.univ) {z : Fin N} {cX cY : Fin 3}
     (hX : (0, cX) ∈ pureSupport A B C z) (hY : (1, cY) ∈ pureSupport A B C z) : cX = cY := by
@@ -660,9 +664,9 @@ private lemma pureSupport_pair_conflict {N : ℕ} {A B C : Finset (Fin N × Fin 
   · exact hy.2.2 x (pureSliceX_forall_mem (union_cyc (union_cyc hABC)) hx y)
   · exact hy.2.1 x (pureSliceX_forall_mem (union_cyc (union_cyc hABC)) hx y)
 
-/-- Lemma `\label{3partsupport}`: for every `z`, the support of nonzero pure-slice fractions is a
-subset of `{α_Xz, α_Yz}`, `{β_Xz, β_Yz}`, `{γ_Xz, γ_Yz}`, `{α_Xz, β_Xz, γ_Xz}`, or
-`{α_Yz, β_Yz, γ_Yz}`. -/
+/-- Lemma 6 (`partition-multiple.tex`, lines 196–206): for every `z`, the support of nonzero
+pure-slice fractions is a subset of `{α_Xz, α_Yz}`, `{β_Xz, β_Yz}`, `{γ_Xz, γ_Yz}`,
+`{α_Xz, β_Xz, γ_Xz}`, or `{α_Yz, β_Yz, γ_Yz}`. -/
 theorem threePartSupport {N : ℕ} (A B C : Finset (Fin N × Fin N × Fin N))
     (hABC : A ∪ B ∪ C = Finset.univ) (z : Fin N) :
     pureSupport A B C z ⊆ {(0, 0), (1, 0)} ∨ pureSupport A B C z ⊆ {(0, 1), (1, 1)} ∨
@@ -690,26 +694,27 @@ theorem threePartSupport {N : ℕ} (A B C : Finset (Fin N × Fin N × Fin N))
     · fin_cases c <;> simp
 
 /-- `delta_{Xz}` indicator: `1` if all three `Y`-direction pure slices at `z` are nonempty. -/
+@[nolint defsWithUnderscore]
 noncomputable def deltaX {N : ℕ} (A B C : Finset (Fin N × Fin N × Fin N)) (z : Fin N) : ℝ :=
   if (pureSliceY A B C z).Nonempty ∧ (pureSliceY B C A z).Nonempty ∧
     (pureSliceY C A B z).Nonempty then 1 else 0
-
 /-- `delta_{Yz}` indicator: `1` if all three `X`-direction pure slices at `z` are nonempty. -/
+@[nolint defsWithUnderscore]
 noncomputable def deltaY {N : ℕ} (A B C : Finset (Fin N × Fin N × Fin N)) (z : Fin N) : ℝ :=
   if (pureSliceX A B C z).Nonempty ∧ (pureSliceX B C A z).Nonempty ∧
     (pureSliceX C A B z).Nonempty then 1 else 0
-
 /-- Slice excess `lambda_{Xz} = alpha_{Xz} + beta_{Xz} + gamma_{Xz} - delta_{Xz}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def lambdaX {N : ℕ} (A B C : Finset (Fin N × Fin N × Fin N)) (z : Fin N) : ℝ :=
   ((pureSliceX A B C z).card + (pureSliceX B C A z).card + (pureSliceX C A B z).card : ℝ) / N -
     deltaX A B C z
-
 /-- Slice excess `lambda_{Yz} = alpha_{Yz} + beta_{Yz} + gamma_{Yz} - delta_{Yz}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def lambdaY {N : ℕ} (A B C : Finset (Fin N × Fin N × Fin N)) (z : Fin N) : ℝ :=
   ((pureSliceY A B C z).card + (pureSliceY B C A z).card + (pureSliceY C A B z).card : ℝ) / N -
     deltaY A B C z
-
 /-- Total slice excess `lambda_z = lambda_{Xz} + lambda_{Yz}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def lambdaZ {N : ℕ} (A B C : Finset (Fin N × Fin N × Fin N)) (z : Fin N) : ℝ :=
   lambdaX A B C z + lambdaY A B C z
 
@@ -785,37 +790,46 @@ theorem slice_proj_Y_lower {N : ℕ} (hN : 0 < N)
   simpa using slice_proj_X_lower hN (swapXY A) (swapXY B) (swapXY C) (swapXY_union_univ hABC) z
 
 /-- Full `X`-columns of a 2D set `P ⊆ Fin N × Fin N`. -/
-def fullLineX {N : ℕ} (P : Finset (Fin N × Fin N)) : Finset (Fin N) :=
+@[nolint defsWithUnderscore] def fullLineX {N : ℕ} (P : Finset (Fin N × Fin N)) : Finset (Fin N) :=
   Finset.univ.filter fun x ↦ ∀ y : Fin N, (x, y) ∈ P
 /-- Full `Y`-rows of a 2D set `P ⊆ Fin N × Fin N`. -/
-def fullLineY {N : ℕ} (P : Finset (Fin N × Fin N)) : Finset (Fin N) :=
+@[nolint defsWithUnderscore] def fullLineY {N : ℕ} (P : Finset (Fin N × Fin N)) : Finset (Fin N) :=
   Finset.univ.filter fun y ↦ ∀ x : Fin N, (x, y) ∈ P
 /-- Fraction of full `X`-columns in `finProjXY S`. -/
+@[nolint defsWithUnderscore]
 noncomputable def alphaX {N : ℕ} (S : Finset (Fin N × Fin N × Fin N)) : ℝ :=
   ((fullLineX (finProjXY S)).card : ℝ) / N
 /-- Fraction of full `Y`-rows in `finProjXY S`. -/
+@[nolint defsWithUnderscore]
 noncomputable def alphaY {N : ℕ} (S : Finset (Fin N × Fin N × Fin N)) : ℝ :=
   ((fullLineY (finProjXY S)).card : ℝ) / N
 /-- Maximum pairwise sum of full `X`-column fractions among `{A, B, C}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def gX {N : ℕ} (A B C : Finset (Fin N × Fin N × Fin N)) : ℝ :=
   max (alphaX A + alphaX B) (max (alphaX B + alphaX C) (alphaX A + alphaX C))
 /-- Maximum pairwise sum of full `Y`-row fractions among `{A, B, C}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def gY {N : ℕ} (A B C : Finset (Fin N × Fin N × Fin N)) : ℝ :=
   max (alphaY A + alphaY B) (max (alphaY B + alphaY C) (alphaY A + alphaY C))
 /-- Number of nonzero `X`-direction pure slices at height `z`. -/
+@[nolint defsWithUnderscore]
 def cntPureX {N : ℕ} (A B C : Finset (Fin N × Fin N × Fin N)) (z : Fin N) : ℕ :=
   ((pureSupport A B C z).filter (fun p ↦ p.1 = 0)).card
 /-- Number of nonzero `Y`-direction pure slices at height `z`. -/
+@[nolint defsWithUnderscore]
 def cntPureY {N : ℕ} (A B C : Finset (Fin N × Fin N × Fin N)) (z : Fin N) : ℕ :=
   ((pureSupport A B C z).filter (fun p ↦ p.1 = 1)).card
 /-- Fraction of slices `z` where exactly two of `{α_Xz, β_Xz, γ_Xz}` are nonzero. -/
+@[nolint defsWithUnderscore]
 noncomputable def qX {N : ℕ} (A B C : Finset (Fin N × Fin N × Fin N)) : ℝ :=
   ((Finset.univ.filter (fun z : Fin N ↦ cntPureX A B C z = 2)).card : ℝ) / N
 /-- Fraction of slices `z` where exactly two of `{α_Yz, β_Yz, γ_Yz}` are nonzero. -/
+@[nolint defsWithUnderscore]
 noncomputable def qY {N : ℕ} (A B C : Finset (Fin N × Fin N × Fin N)) : ℝ :=
   ((Finset.univ.filter (fun z : Fin N ↦ cntPureY A B C z = 2)).card : ℝ) / N
 /-- Fraction of slices `z` where at most one `X`-direction and at most one `Y`-direction pure
 slice is nonzero. -/
+@[nolint defsWithUnderscore]
 noncomputable def qXY0 {N : ℕ} (A B C : Finset (Fin N × Fin N × Fin N)) : ℝ :=
   ((Finset.univ.filter (fun z : Fin N ↦ cntPureX A B C z ≤ 1 ∧ cntPureY A B C z ≤ 1)).card : ℝ) / N
 
@@ -857,11 +871,9 @@ private lemma emptyY_of_cntPureX_ge_two {N : ℕ} (A B C : Finset (Fin N × Fin 
   exact ⟨fun hy ↦ hno 0 (mem_pureSupport_iff.mpr (Finset.card_pos.mpr hy)),
     fun hy ↦ hno 1 (mem_pureSupport_iff.mpr (Finset.card_pos.mpr hy)),
     fun hy ↦ hno 2 (mem_pureSupport_iff.mpr (Finset.card_pos.mpr hy))⟩
-
 private lemma cntPureX_eq_three_iff {N : ℕ} (A B C : Finset (Fin N × Fin N × Fin N)) (z : Fin N) :
-    cntPureX A B C z = 3 ↔
-      (pureSliceX A B C z).Nonempty ∧ (pureSliceX B C A z).Nonempty ∧
-      (pureSliceX C A B z).Nonempty := by
+    cntPureX A B C z = 3 ↔ (pureSliceX A B C z).Nonempty ∧
+      (pureSliceX B C A z).Nonempty ∧ (pureSliceX C A B z).Nonempty := by
   refine ⟨fun h3 ↦ ?_, fun ⟨hA, hB, hC⟩ ↦ by
     have heq : (pureSupport A B C z).filter (fun p ↦ p.1 = 0) = {(0, 0), (0, 1), (0, 2)} := by
       ext p; fin_cases p <;> simp [pureCard, Finset.card_pos, hA, hB, hC]
@@ -881,13 +893,11 @@ private lemma cntPureX_eq_three_iff {N : ℕ} (A B C : Finset (Fin N × Fin N ×
   exact ⟨Finset.card_pos.mp (mem_pureSupport_iff.mp (hm 0)),
     Finset.card_pos.mp (mem_pureSupport_iff.mp (hm 1)),
     Finset.card_pos.mp (mem_pureSupport_iff.mp (hm 2))⟩
-
 private lemma cntPureX_le_3 {N : ℕ} (A B C : Finset (Fin N × Fin N × Fin N)) (z : Fin N) :
     cntPureX A B C z ≤ 3 := by
   have hsub : (pureSupport A B C z).filter (fun p ↦ p.1 = 0) ⊆ {(0, 0), (0, 1), (0, 2)} := by
     intro p hp; simp only [Finset.mem_filter] at hp; fin_cases p <;> simp at hp ⊢
   exact (Finset.card_le_card hsub).trans (by decide)
-
 private lemma am_gm_projXY {N : ℕ} (hN : 0 < N) (S T : Finset (Fin N)) (P : Finset (Fin N × Fin N))
     (hsub : ∀ x y : Fin N, x ∈ S ∨ y ∈ T → (x, y) ∈ P) {η : ℝ} (hη : η ≤ 1)
     (hP : (P.card : ℝ) ≤ η * (N : ℝ) ^ 2) :
@@ -923,17 +933,14 @@ private lemma am_gm_projXY {N : ℕ} (hN : 0 < N) (S T : Finset (Fin N)) (P : Fi
     rw [le_div_iff₀ hNpos]; linarith
   rw [show (2 * N - (S.card + T.card : ℝ)) / N = 2 - ((S.card : ℝ) / N + (T.card : ℝ) / N) by
     field_simp [hNpos.ne']] at hdiv; linarith
-
 private lemma pureSlice_XY_am_gm {N : ℕ} (hN : 0 < N)
     (U V W : Finset (Fin N × Fin N × Fin N)) (hUVW : U ∪ V ∪ W = Finset.univ)
     {η : ℝ} (hη : η ≤ 1) (hU : ((finProjXY U).card : ℝ) ≤ η * (N : ℝ) ^ 2) (z : Fin N) :
     ((pureSliceX U V W z).card : ℝ) / N + ((pureSliceY U V W z).card : ℝ) / N ≤
-      2 - 2 * Real.sqrt (1 - η) :=
-  am_gm_projXY hN _ _ (finProjXY U) (fun x y hxy ↦ by
+      2 - 2 * Real.sqrt (1 - η) := am_gm_projXY hN _ _ (finProjXY U) (fun x y hxy ↦ by
     rw [mem_finProjXY]; rcases hxy with hx | hy
     · exact ⟨z, pureSliceX_forall_mem hUVW hx y⟩
     · exact ⟨z, pureSliceY_forall_mem hUVW hy x⟩) hη hU
-
 private lemma cntPureX_eq_two_sum_le {N : ℕ} (hN : 0 < N)
     (A B C : Finset (Fin N × Fin N × Fin N)) (hABC : A ∪ B ∪ C = Finset.univ)
     {z : Fin N} (h2 : cntPureX A B C z = 2) : lambdaZ A B C z ≤ min (gX A B C) 1 := by
@@ -964,17 +971,14 @@ private lemma cntPureX_eq_two_sum_le {N : ℕ} (hN : 0 < N)
     · rw [hc0 _ _ _ hne, add_zero]; linarith [le_max_right (alphaX B + alphaX C)
         (alphaX A + alphaX C), le_max_right (alphaX A + alphaX B)
         (max (alphaX B + alphaX C) (alphaX A + alphaX C))]
-    · rw [hc0 _ _ _ hne, add_zero]
-      linarith [le_max_left (alphaX A + alphaX B) (max (alphaX B + alphaX C) (alphaX A + alphaX C))]
+    · rw [hc0 _ _ _ hne, add_zero]; linarith [le_max_left (alphaX A + alphaX B)
+        (max (alphaX B + alphaX C) (alphaX A + alphaX C))]
   rw [lambdaZ, hlY0, add_zero]; exact le_min hle_gX (lambdaX_le_one hN A B C z)
-
 private lemma finProjXY_card_swapXY {N : ℕ} (S : Finset (Fin N × Fin N × Fin N)) :
-    (finProjXY (swapXY S)).card = (finProjXY S).card :=
-  Finset.card_bij (fun p _ ↦ (p.2, p.1))
+    (finProjXY (swapXY S)).card = (finProjXY S).card := Finset.card_bij (fun p _ ↦ (p.2, p.1))
     (fun ⟨x, y⟩ h ↦ by rw [mem_finProjXY] at h ⊢; simpa [mem_swapXY] using h)
     (fun _ _ _ _ h ↦ by simp only [Prod.ext_iff] at h; exact Prod.ext h.2 h.1)
     (fun ⟨x, y⟩ h ↦ ⟨(y, x), by rw [mem_finProjXY] at h ⊢; simpa [mem_swapXY] using h, rfl⟩)
-
 private lemma lambdaZ_le_u_of_X_only {N : ℕ} (hN : 0 < N)
     (A B C : Finset (Fin N × Fin N × Fin N)) (hABC : A ∪ B ∪ C = Finset.univ)
     {η : ℝ} (hη : η ≤ 1) (hA : ((finProjXY A).card : ℝ) ≤ η * (N : ℝ) ^ 2)
@@ -1001,14 +1005,12 @@ private lemma lambdaZ_le_u_of_X_only {N : ℕ} (hN : 0 < N)
   · have hA0 : (pureSliceX A B C z).card = 0 := by simpa [pureCard] using hnA
     rw [hA0]; simp only [Nat.cast_zero, zero_div, zero_add]
     by_cases hnB : (0, 1) ∈ pureSupport A B C z
-    · have hC0 : (pureSliceX C A B z).card = 0 := by
-        simpa [pureCard] using hle1 1 2 (by decide) hnB
+    · have hC0 : (pureSliceX C A B z).card = 0 := by simpa [pureCard] using hle1 1 2 (by decide) hnB
       rw [hC0]; simp only [Nat.cast_zero, zero_div, add_zero]
       exact hle_at B C A (union_cyc hABC) hB
     · have hB0 : (pureSliceX B C A z).card = 0 := by simpa [pureCard] using hnB
       rw [hB0]; simp only [Nat.cast_zero, zero_div, zero_add]
       exact hle_at C A B (union_cyc (union_cyc hABC)) hC
-
 private lemma color_only_le_u {N : ℕ} (hN : 0 < N)
     {U V W : Finset (Fin N × Fin N × Fin N)} (hUVW : U ∪ V ∪ W = Finset.univ)
     {η : ℝ} (hη : η ≤ 1) (hU : ((finProjXY U).card : ℝ) ≤ η * (N : ℝ) ^ 2) {z : Fin N}
@@ -1020,7 +1022,6 @@ private lemma color_only_le_u {N : ℕ} (hN : 0 < N)
       2 - 2 * Real.sqrt (1 - η) := by
   rw [hV0, hW0, hV1, hW1]; simp only [Nat.cast_zero, add_zero, zero_div]
   simpa [add_div] using pureSlice_XY_am_gm hN U V W hUVW hη hU z
-
 private lemma lambdaZ_le_u_of_le_one {N : ℕ} (hN : 0 < N)
     (A B C : Finset (Fin N × Fin N × Fin N)) (hABC : A ∪ B ∪ C = Finset.univ)
     {η : ℝ} (hη : η ≤ 1) (hA : ((finProjXY A).card : ℝ) ≤ η * (N : ℝ) ^ 2)
@@ -1258,9 +1259,10 @@ private lemma gX_add_gY_le {N : ℕ} (hN : 0 < N) (A B C : Finset (Fin N × Fin 
   rcases hgX_mem A B C with hX | hX | hX <;> rcases hY with hY | hY | hY <;>
     linarith [ha_am A hA, ha_am B hB, ha_am C hC, (hal A hA).1, (hal A hA).2,
       (hal B hB).1, (hal B hB).2, (hal C hC).1, (hal C hC).2, hu2]
-/-- Theorem `\label{thm-3-2-3parts}` (repaired to `etaStar ∈ [0.5237, 0.524]` and generalized to
-any 3-cover `A ∪ B ∪ C = Finset.univ`, hence in particular any 3-partition): at least one of the
-nine `2`-dimensional axis-parallel projections of `A, B, C` has size at least `etaStar * N^2`. -/
+/-- Theorem 7 (`partition-multiple.tex`, lines 110–115, repaired to `etaStar ∈ [0.5237, 0.524]`
+and generalized to any 3-cover `A ∪ B ∪ C = Finset.univ`, hence in particular any 3-partition):
+at least one of the nine `2`-dimensional axis-parallel projections of `A, B, C` has size at least
+`etaStar * N^2`. -/
 theorem thm_three_part_cube_proj {N : ℕ}
     (A B C : Finset (Fin N × Fin N × Fin N)) (hABC : A ∪ B ∪ C = Finset.univ) :
     ∃ S ∈ ([A, B, C] : List (Finset (Fin N × Fin N × Fin N))),
@@ -1281,11 +1283,11 @@ theorem thm_three_part_cube_proj {N : ℕ}
       rw [card_finProjXZ_eq_sum, card_finProjYZ_eq_sum]; simp
     simpa [hcard] using sum_finProjXZ_ge hN (swapXY A) (swapXY B) (swapXY C)
       (swapXY_union_univ hABC)
-  have h_lamX_gt : 2 - 3 * etaStar < (∑ z : Fin N, lambdaX A B C z) / N :=
-    by linarith [lt_of_mul_lt_mul_right (h_XZ.trans_lt (show _ < 3 * etaStar * (N : ℝ) ^ 2 by
+  have h_lamX_gt : 2 - 3 * etaStar < (∑ z : Fin N, lambdaX A B C z) / N := by
+    linarith [lt_of_mul_lt_mul_right (h_XZ.trans_lt (show _ < 3 * etaStar * (N : ℝ) ^ 2 by
       linarith [hA.2.2, hB.2.2, hC.2.2])) (pow_nonneg hNpos.le 2)]
-  have h_lamY_gt : 2 - 3 * etaStar < (∑ z : Fin N, lambdaY A B C z) / N :=
-    by linarith [lt_of_mul_lt_mul_right (h_YZ.trans_lt (show _ < 3 * etaStar * (N : ℝ) ^ 2 by
+  have h_lamY_gt : 2 - 3 * etaStar < (∑ z : Fin N, lambdaY A B C z) / N := by
+    linarith [lt_of_mul_lt_mul_right (h_YZ.trans_lt (show _ < 3 * etaStar * (N : ℝ) ^ 2 by
       linarith [hA.2.1, hB.2.1, hC.2.1])) (pow_nonneg hNpos.le 2)]
   have hq_coup := qX_add_lambdaY_le_one hN A B C hABC
   have hmin_sum := (add_le_add (min_le_left (gX A B C) 1) (min_le_left (gY A B C) 1)).trans
@@ -1309,7 +1311,6 @@ theorem thm_three_part_cube_proj {N : ℕ}
   linarith [hA.2.1, hA.2.2, hB.2.1, hB.2.2, hC.2.1, hC.2.2]
 end SliceMachinery
 section OpenCoverCorollary
-
 private noncomputable def gridSubcube (N : ℕ) (i j k : Fin N) : Set (Fin 3 → ℝ) :=
   Set.pi Set.univ fun m : Fin 3 ↦
     let c : ℕ := if m = 0 then i.val else if m = 1 then j.val else k.val
@@ -1321,10 +1322,9 @@ private lemma grid_props {N : ℕ} (hN : 0 < N) {δ : ℝ} (hδ : (1 : ℝ) / N 
     gridCenter N i j k ∈ unitCube3 ∧ gridSubcube N i j k ⊆ unitCube3 ∧
       gridSubcube N i j k ⊆ Metric.ball (gridCenter N i j k) δ := by
   have hNpos : (0 : ℝ) < N := Nat.cast_pos.mpr hN
-  have hmr : ∀ m : Fin 3,
-      ((if m = 0 then i.val else if m = 1 then j.val else k.val : ℕ) : ℝ) + 1 ≤ N := fun m ↦ by
-    exact_mod_cast (by fin_cases m <;> simp :
-      (if m = 0 then i.val else if m = 1 then j.val else k.val) + 1 ≤ N)
+  have hmr : ∀ m : Fin 3, ((if m = 0 then i.val else if m = 1 then j.val else k.val : ℕ) : ℝ) +
+      1 ≤ N := fun m ↦ by exact_mod_cast (by fin_cases m <;> simp :
+    (if m = 0 then i.val else if m = 1 then j.val else k.val) + 1 ≤ N)
   refine ⟨fun m _ ↦ ⟨div_nonneg (by positivity) hNpos.le,
       (div_le_one hNpos).mpr (by linarith [hmr m])⟩,
     fun x hx m _ ↦ ⟨le_trans (div_nonneg (Nat.cast_nonneg _) hNpos.le) (hx m (Set.mem_univ _)).1,
@@ -1351,11 +1351,9 @@ private lemma volume_ge_of_openSquares {N : ℕ} (hN : 0 < N)
       (Set.Ioo ((b.val : ℝ) / N) (((b.val : ℝ) + 1) / N)) := fun a b hne ↦
     Set.disjoint_left.mpr fun _ h1 h2 ↦ by
       rcases lt_or_gt_of_ne (Fin.val_ne_of_ne hne) with hlt | hlt
-      · have : ((a.val : ℝ) + 1) / N ≤ (b.val : ℝ) / N := by
-          gcongr; exact_mod_cast Nat.succ_le_of_lt hlt
+      · have : ((a.val : ℝ) + 1) / N ≤ (b.val : ℝ) / N := by gcongr; exact_mod_cast hlt
         linarith [h1.2, h2.1]
-      · have : ((b.val : ℝ) + 1) / N ≤ (a.val : ℝ) / N := by
-          gcongr; exact_mod_cast Nat.succ_le_of_lt hlt
+      · have : ((b.val : ℝ) + 1) / N ≤ (a.val : ℝ) / N := by gcongr; exact_mod_cast hlt
         linarith [h2.2, h1.1]
   have hdisj : Set.PairwiseDisjoint (↑P) sqSet := fun p1 _ p2 _ hne ↦ by
     rw [Function.onFun, Set.disjoint_left]; intro q h1 h2; simp only [sqSet, mem_box2_iff] at h1 h2
@@ -1379,7 +1377,6 @@ private lemma volume_ge_of_openSquares {N : ℕ} (hN : 0 < N)
       ← ENNReal.ofReal_natCast]
     gcongr
   exact hle.trans (hvol_U ▸ MeasureTheory.measure_mono (Set.iUnion₂_subset hsub))
-
 /-- Subspace-topology open-cover corollary (lines 380–386): for any cover of `unitCube3` by three
 relatively open sets `A, B, C`, at least one of the nine `2`-dimensional axis-parallel projections
 of `A ∩ unitCube3`, `B ∩ unitCube3`, `C ∩ unitCube3` has Lebesgue area at least `etaStar`. -/
@@ -1408,12 +1405,9 @@ theorem open_cover_three_part_cube_proj_subspace
     (fun k ↦ by fin_cases k <;> simp [cov, hUAo, hUBo, hUCo])
     (fun x hx ↦ by
       rw [Set.mem_iUnion]; rcases hcover hx with (h | h) | h
-      · exact ⟨(0 : Fin 3),
-          (show x ∈ UA ∩ unitCube3 from hUA.symm ▸ (⟨h, hx⟩ : x ∈ A ∩ unitCube3)).1⟩
-      · exact ⟨(1 : Fin 3),
-          (show x ∈ UB ∩ unitCube3 from hUB.symm ▸ (⟨h, hx⟩ : x ∈ B ∩ unitCube3)).1⟩
-      · exact ⟨(2 : Fin 3),
-          (show x ∈ UC ∩ unitCube3 from hUC.symm ▸ (⟨h, hx⟩ : x ∈ C ∩ unitCube3)).1⟩)
+      · exact ⟨0, (show x ∈ UA ∩ unitCube3 from hUA.symm ▸ (⟨h, hx⟩ : x ∈ A ∩ unitCube3)).1⟩
+      · exact ⟨1, (show x ∈ UB ∩ unitCube3 from hUB.symm ▸ (⟨h, hx⟩ : x ∈ B ∩ unitCube3)).1⟩
+      · exact ⟨2, (show x ∈ UC ∩ unitCube3 from hUC.symm ▸ (⟨h, hx⟩ : x ∈ C ∩ unitCube3)).1⟩)
   obtain ⟨M, hM⟩ := exists_nat_one_div_lt hδ; let N : ℕ := M + 1; have hN : 0 < N := Nat.succ_pos M
   have hN_lt : (1 : ℝ) / N < δ := by simpa [N, Nat.cast_add, Nat.cast_one] using hM
   let mk (S : Set (Fin 3 → ℝ)) := Finset.univ.filter fun p : Fin N × Fin N × Fin N ↦
@@ -1428,8 +1422,8 @@ theorem open_cover_three_part_cube_proj_subspace
     · exact Or.inl (Or.inl (hUA ▸ Set.subset_inter (hp.2.2.trans hm) hp.2.1))
     · exact Or.inl (Or.inr (hUB ▸ Set.subset_inter (hp.2.2.trans hm) hp.2.1))
     · exact Or.inr (hUC ▸ Set.subset_inter (hp.2.2.trans hm) hp.2.1)
-  have hmid : ∀ a : Fin N,
-      ((a.val : ℝ) + 1 / 2) / N ∈ Set.Icc ((a.val : ℝ) / N) (((a.val : ℝ) + 1) / N) := fun a ↦
+  have hmid : ∀ a : Fin N, ((a.val : ℝ) + 1 / 2) / N ∈
+      Set.Icc ((a.val : ℝ) / N) (((a.val : ℝ) + 1) / N) := fun a ↦
     ⟨by gcongr; linarith, by gcongr; linarith⟩
   have hmem_g : ∀ {i j k : Fin N} {x : Fin 3 → ℝ},
       x 0 ∈ Set.Icc ((i.val : ℝ) / N) (((i.val : ℝ) + 1) / N) →
@@ -1482,7 +1476,5 @@ theorem open_cover_three_part_cube_proj
     (hC.preimage continuous_subtype_val) hcover
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hT_mem
   rcases hT_mem with rfl | rfl | rfl <;> simp [hT_vol]
-
 end OpenCoverCorollary
-
 end Papers.arxiv_2306_16915.CubePartitionThree

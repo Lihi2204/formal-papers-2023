@@ -31,11 +31,11 @@ block--cut forest theory of simple graphs:
    - `Papers.arxiv_2307_05718.IsBlock.isDistCompat_induce`: restricting a distance-compatible
      gain function to any block preserves distance compatibility.
 2. **Block characterization of distance compatibility**:
-   - `Papers.arxiv_2307_05718.IsConjSkewGain.isDistCompat_iff_forall_isBlock`: a finite
+   - `Papers.arxiv_2307_05718.IsConjSkewGain.isDistCompat_iff_forall_isBlock`: a
      conjugate skew gain graph `(G, φ)` is distance compatible if and only if its restriction to
      every block `B` of `G` is distance compatible. The formalization removes the source
-     connectedness hypothesis and establishes the equivalence for all finite simple graphs via
-     strong induction on shortest-path length and cut-vertex separation in `G.blockCutGraph`.
+     connectedness and finiteness hypotheses and establishes the equivalence for all simple graphs
+     via strong induction on shortest-path length and cut-vertex separation in `G.blockCutGraph`.
 3. **Multi-block non-vacuity witnesses (`diamondPendantGraph` on `Fin 5`)**:
    - `Papers.arxiv_2307_05718.diamondPendantGraph` attaches a pendant edge `{3, 4}` to the
      4-vertex diamond `{0, 1, 2, 3}`, yielding exactly two blocks (`{0, 1, 2, 3}` and `{3, 4}`)
@@ -72,7 +72,7 @@ block--cut forest theory of simple graphs:
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2307_05718
 
@@ -170,7 +170,7 @@ section Theorem3_3
 
 variable {V : Type*}
 
-private lemma walkGain_eq_of_forall_isBlock {G : SimpleGraph V} [Finite V] {φ : G.Dart → ℂ}
+private lemma walkGain_eq_of_forall_isBlock {G : SimpleGraph V} {φ : G.Dart → ℂ}
     (hφ : G.IsConjSkewGain φ)
     (hall : ∀ B : Set V, G.IsBlock B →
       IsDistCompat (G.induce B) (conjSkewPullback (Embedding.induce B).toHom φ)) :
@@ -285,10 +285,10 @@ private lemma walkGain_eq_of_forall_isBlock {G : SimpleGraph V} [Finite V] {φ :
                 _ = walkGain φ (q₁.append q₂) := (walkGain_append φ q₁ q₂).symm
                 _ = walkGain φ q := by rw [Walk.take_spec]
 
-/-- A finite conjugate skew gain graph `(G, φ)` is distance compatible if and only if its
-restriction to every block `B` of `G` is distance compatible (generalizing the connected setting
-without requiring `G.Connected`). -/
-theorem IsConjSkewGain.isDistCompat_iff_forall_isBlock {G : SimpleGraph V} [Finite V]
+/-- A conjugate skew gain graph `(G, φ)` is distance compatible if and only if its restriction to
+every block `B` of `G` is distance compatible (generalizing the connected finite setting without
+requiring `G.Connected` or `Finite V`). -/
+theorem IsConjSkewGain.isDistCompat_iff_forall_isBlock {G : SimpleGraph V}
     {φ : G.Dart → ℂ} (hφ : G.IsConjSkewGain φ) :
     IsDistCompat G φ ↔
       ∀ B : Set V, G.IsBlock B →
@@ -306,7 +306,7 @@ section Witnesses
 /-- A 5-vertex simple graph obtained by attaching a pendant edge `{3, 4}` to the 4-vertex diamond
 graph on `{0, 1, 2, 3}` (missing edge `{1, 3}`). Its two blocks are `{0, 1, 2, 3}` and
 `{3, 4}`, sharing cut vertex `3`. -/
-def diamondPendantGraph : SimpleGraph (Fin 5) where
+@[expose] def diamondPendantGraph : SimpleGraph (Fin 5) where
   Adj u v :=
     u ≠ v ∧
       ((u.val ≤ 3 ∧ v.val ≤ 3 ∧ ¬((u = 1 ∧ v = 3) ∨ (u = 3 ∧ v = 1))) ∨

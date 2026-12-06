@@ -65,14 +65,14 @@ This module formalizes the circle examples from Enrique Macías-Virgós and Reih
 ## Source correspondence
 
 * `arXiv:2306.06478v1` (`main.tex`):
-  Section 12 (`\label{CIRCLE}`, lines 775–779 and 813–815).
+  Section 12 (Examples 12.3 and 12.6, lines 775–779 and 813–815).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -191,7 +191,7 @@ theorem isSubduction_circleExp : IsSubduction Circle.exp where
 
 /-- The exponential map `Circle.exp` packaged as a single open-domain plot on
 `⊤ : TopologicalSpace.Opens (EuclideanSpace ℝ (Fin 1))`. -/
-def circleExpOpenPlot : OpenPlot Circle :=
+@[expose] def circleExpOpenPlot : OpenPlot Circle :=
   OpenPlot.ofPlot (fun t : EuclideanSpace ℝ (Fin 1) ↦ Circle.exp (t 0))
     (dSmooth_circleExp 1 (fun t : EuclideanSpace ℝ (Fin 1) ↦ t 0)
       (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 1)).contDiff.isPlot)
@@ -241,7 +241,7 @@ theorem isGeneratingFamily_circleExpOpenPlot :
 /-! ### 2. The two-chart generating family `circleCharts` -/
 
 /-- Open chart domain `(0, 2π)` inside `EuclideanSpace ℝ (Fin 1)`. -/
-def circleChartDomain : TopologicalSpace.Opens (EuclideanSpace ℝ (Fin 1)) :=
+@[expose] def circleChartDomain : TopologicalSpace.Opens (EuclideanSpace ℝ (Fin 1)) :=
   ⟨{t | 0 < t 0 ∧ t 0 < 2 * Real.pi},
     (isOpen_lt continuous_const (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 1)).continuous).inter
       (isOpen_lt (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 1)).continuous continuous_const)⟩
@@ -270,7 +270,7 @@ theorem starConvex_circleChartDomain :
   convex_circleChartDomain.starConvex <| by simp [Real.pi_pos]
 
 /-- Positive chart plot `α₁ : (0, 2π) → Circle`, `t ↦ Circle.exp (t + π/2) = (-sin t, cos t)`. -/
-def circlePlotPos : OpenPlot Circle where
+@[expose] def circlePlotPos : OpenPlot Circle where
   dim := 1
   domain := circleChartDomain
   toFun t := Circle.exp (t.1 0 + Real.pi / 2)
@@ -279,7 +279,7 @@ def circlePlotPos : OpenPlot Circle where
       dSmooth_subtype_val)
 
 /-- Negative chart plot `α₋₁ : (0, 2π) → Circle`, `t ↦ Circle.exp (t - π/2) = (sin t, -cos t)`. -/
-def circlePlotNeg : OpenPlot Circle where
+@[expose] def circlePlotNeg : OpenPlot Circle where
   dim := 1
   domain := circleChartDomain
   toFun t := Circle.exp (t.1 0 - Real.pi / 2)
@@ -308,7 +308,7 @@ theorem circlePlotNeg_re_im (t : circleChartDomain) :
       Circle.coe_exp, Complex.exp_ofReal_mul_I_im, Real.sin_sub_pi_div_two])
 
 /-- The two-plot atlas `![circlePlotPos, circlePlotNeg]` of `Circle`. -/
-def circleCharts : Fin 2 → OpenPlot Circle :=
+@[expose] def circleCharts : Fin 2 → OpenPlot Circle :=
   ![circlePlotPos, circlePlotNeg]
 
 private lemma circleExp_shift_injective (c : ℝ) :
@@ -1295,7 +1295,7 @@ def circleCohomOneEquiv : RealDeRhamCohomology 1 Circle ≃ₗ[ℝ] ℝ :=
 /-- Forward map of `circleCohomOneEquiv` is `circlePeriod`. -/
 @[simp]
 theorem circleCohomOneEquiv_apply (c : RealDeRhamCohomology 1 Circle) :
-    circleCohomOneEquiv c = circlePeriod c :=
+    circleCohomOneEquiv c = circlePeriod c := by
   rfl
 
 /-- `H^0(Circle) ≃ₗ[ℝ] ℝ` via evaluation of a closed (hence constant) 0-form at `1 : Circle`. -/

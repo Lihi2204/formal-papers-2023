@@ -12,6 +12,7 @@ module
 public import Papers.arxiv_2310_19920.Defs
 
 import Mathlib.Tactic.Linarith
+import PaperLib.Optimization.IntegerProgramming.Basic
 
 /-!
 # Polyhedral Projection, Support Function Duality, and Class-0 Polar Classification
@@ -58,7 +59,7 @@ Linear Programs via Machine Learning* (`arXiv:2310.19920`, INFORMS Journal on Co
 
 ## Formalization Notes
 
-- In `\label{prop:class-0 vicinity}` (`CGLP.tex` lines 392--403), the forward implication relies
+- In Proposition 3 (`CGLP.tex` lines 392--403), the forward implication relies
   on the origin lying in the topological boundary `frontier C°` of the polar cone `C°`. This holds
   if and only if `C ≠ {0}` (`zero_mem_frontier_polar_iff`): when `C = {0}`, `C° = ℝⁿ` has empty
   boundary `frontier C° = ∅`, whereas `0` still belongs to class-0. Moreover, when `c = 0`, the

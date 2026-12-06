@@ -35,7 +35,7 @@ representation and remainder estimate for strictly stable densities in parameter
 * `Papers.arxiv_2303_12488.stableFormCCDFSeriesSum`: partial sum `G_N^\infty`.
 * `Papers.arxiv_2303_12488.stableFormCPDFRemainderBound`,
   `Papers.arxiv_2303_12488.stableFormCCDFRemainderBound`: explicit Gamma remainder bounds
-  (`\label{theor:pdfExpansion}` and `\label{eq:RG_NInf}`).
+  (Theorem 1 and Eq. (6)).
 * `Papers.arxiv_2303_12488.stableFormCCDFApprox`: truncated series approximation `G_N`.
 * `Papers.arxiv_2303_12488.integral_rpow_sub_one_mul_exp_neg_mul_cexp_I`: rotated Laplace-Gamma
   identity.
@@ -47,16 +47,16 @@ representation and remainder estimate for strictly stable densities in parameter
 ## Source correspondence
 
 * `cdf_x2inf_eng.tex` (`arXiv:2303.12488v1`):
-  * `\label{eq:g_NInf}`: `Papers.arxiv_2303_12488.stableFormCPDFSeriesSum`.
-  * `\label{eq:G_NInf}`: `Papers.arxiv_2303_12488.stableFormCCDFSeriesSum`.
-  * `\label{eq:RG_NInf}`: `Papers.arxiv_2303_12488.stableFormCCDFRemainderBound`.
-  * `\label{eq:cdfCalcExpr}`: `Papers.arxiv_2303_12488.stableFormCCDFApprox`.
-  * `\label{eq:Gamma_intRepr1}`:
+  * Eq. (3): `Papers.arxiv_2303_12488.stableFormCPDFSeriesSum`.
+  * Eq. (5): `Papers.arxiv_2303_12488.stableFormCCDFSeriesSum`.
+  * Eq. (6): `Papers.arxiv_2303_12488.stableFormCCDFRemainderBound`.
+  * Eq. (29): `Papers.arxiv_2303_12488.stableFormCCDFApprox`.
+  * Eq. (12):
     `Papers.arxiv_2303_12488.integral_rpow_sub_one_mul_exp_neg_mul_cexp_I`.
 
 ## Formalization Notes
 
-* In `\label{theor:cdfExpansion}`, rotating the contour to the ray
+* In Theorem 2, rotating the contour to the ray
   `δ = π / 2 * (1 - θ)` yields phase `exp(-i α π / 2)` inside `exp(-z^α exp(i π α θ / 2))`,
   whose real part is negative for `α < 1` but positive for `1 < α ≤ 2`. For general `α ∈ (0, 2]`
   with `θ ≠ ±1`, rotating through `δ = min(π/4, (π/2 - α π |θ| / 2)/(2 α))` ensures decay of
@@ -100,7 +100,7 @@ theorem stableFormCCDFSeriesSum_def (x α θ : ℝ) (N : ℕ) :
         x ^ (-(α * (n : ℝ))) := by
   rw [stableFormCCDFSeriesSum]
 
-/-- Remainder upper bound for `\label{theor:pdfExpansion}`:
+/-- Remainder upper bound for Theorem 1:
 `x ^ (-(α * N + 1)) / (π * N!) * (Γ(α N + 1) + x ^ (-α) * Γ(α (N + 1) + 1))`. -/
 def stableFormCPDFRemainderBound (x α : ℝ) (N : ℕ) : ℝ :=
   x ^ (-(α * (N : ℝ) + 1)) / (Real.pi * (N.factorial : ℝ)) *
@@ -112,7 +112,7 @@ theorem stableFormCPDFRemainderBound_def (x α : ℝ) (N : ℕ) :
         (Real.Gamma (α * (N : ℝ) + 1) + x ^ (-α) * Real.Gamma (α * ((N : ℝ) + 1) + 1)) := by
   rw [stableFormCPDFRemainderBound]
 
-/-- Remainder upper bound for `\label{theor:cdfExpansion}`:
+/-- Remainder upper bound for Theorem 2 (Eq. (6)):
 `x ^ (-α N) / (π * N!) * (Γ(α N) + x ^ (-α) * Γ(α (N + 1)))`. -/
 def stableFormCCDFRemainderBound (x α : ℝ) (N : ℕ) : ℝ :=
   x ^ (-(α * (N : ℝ))) / (Real.pi * (N.factorial : ℝ)) *
@@ -183,7 +183,7 @@ theorem stableFormCCDFSeriesSum_one_eq (x θ : ℝ) (N : ℕ) :
 
 /-! ### Rotated-ray Laplace-Gamma identity -/
 
-/-- **Equation (10)**: for `0 < γ`, `0 < c`, and `|β| < π / 2`,
+/-- **Equation (12)**: for `0 < γ`, `0 < c`, and `|β| < π / 2`,
 `∫ t in Ioi 0, t^(γ - 1) * exp (-c t exp (i β)) = Γ(γ) * c^(-γ) * exp (-i γ β)`. -/
 theorem integral_rpow_sub_one_mul_exp_neg_mul_cexp_I {γ c β : ℝ} (hγ : 0 < γ) (hc : 0 < c)
     (hβ : |β| < Real.pi / 2) :

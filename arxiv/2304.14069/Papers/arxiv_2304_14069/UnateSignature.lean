@@ -59,19 +59,18 @@ $\mathsf{nd}\text{-}[BU]_n$ via Subsection 4.1 filtering.
 
 `main.tex` (`arXiv:2304.14069v1`):
 
-- Subsection 4.3 (`\label{subsec-unate-eq}`, `main.tex:705-744`):
+- Subsection 4.3 (`main.tex:705-744`):
   `PaperSig`, `PaperSig.Matches`, `exists_paperSig_matches_bits_ne`, `paperBaseUnateOne`,
   `paperGenPair`, `paperGenPairSingle`, `paperGenUnate`, `paperGenUnateSingle`,
   `paperSig_matches_of_mem_paperGenUnate`, `isUnate_of_mem_paperGenUnate`, `eq16MissingG`,
   `eq16MissingH`, `eq16MissingF`, `exists_unate_not_mem_paperGenUnate`.
-- Repaired recursive generation via Proposition 5 (`\label{unate_proposition}`,
-  `main.tex:365-385`), Subsection 4.1 filtering (`\label{subsec-filter}`, `main.tex:747,
-  771-773`), and Proposition 9 (`\label{prop-nd-eq}`, `main.tex:748, 773`): `HasPolarity`,
+- Repaired recursive generation via Proposition 5 (`main.tex:365-385`), Subsection 4.1 filtering
+  (`main.tex:747, 771-773`), and Proposition 9 (`main.tex:748, 773`): `HasPolarity`,
   `hasPolarity_concatFun_iff`, `genUnatePairStep`, `genUnatePairs`, `genUnate`,
   `genBalancedUnate`, `mem_genUnatePairs_iff_hasPolarity`, `isUnate_iff_mem_genUnate`,
   `filterEquivReps_genUnate_length`, `filterEquivReps_genBalancedUnate_length`,
   `ndEquivCountU_succ_eq_sub_filterEquivReps`, `ndEquivCountBU_succ_eq_sub_filterEquivReps`.
-- Tables 6 and 7 (`\label{tab-u-eq}`, `main.tex:758-766, 782-789`):
+- Tables 6 and 7 (`main.tex:758-766, 782-789`):
   `unate_equiv_small_counts`.
 
 ## Formalization Notes
@@ -119,7 +118,7 @@ lemma paperSig_matches_def {n : ℕ} (f : (Fin n → Bool) → Bool) (s : PaperS
 @[simp, grind =] lemma paperSig_matches_oneConst_iff {n : ℕ} {f : (Fin n → Bool) → Bool} :
     PaperSig.Matches f .oneConst ↔ f = fun _ ↦ true := by rfl
 
-@[simp, grind =] lemma paperSig_matches_bits_iff {n : ℕ} {f : (Fin n → Bool) → Bool}
+@[grind =] lemma paperSig_matches_bits_iff {n : ℕ} {f : (Fin n → Bool) → Bool}
     {α : Fin n → Bool} :
     PaperSig.Matches f (.bits α) ↔ (f ≠ fun _ ↦ false) ∧ (f ≠ fun _ ↦ true) ∧
       ∀ i : Fin n, (α i = true → IsMonoIncAt f i) ∧ (α i = false → IsMonoDecAt f i) := by rfl
@@ -471,7 +470,7 @@ def HasPolarity {n : ℕ} (f : (Fin n → Bool) → Bool) (α : Fin n → Bool) 
 lemma hasPolarity_def {n : ℕ} (f : (Fin n → Bool) → Bool) (α : Fin n → Bool) :
     HasPolarity f α = ∀ i : Fin n, if α i then IsMonoIncAt f i else IsMonoDecAt f i := by rfl
 
-@[simp, grind =] lemma hasPolarity_iff {n : ℕ} {f : (Fin n → Bool) → Bool} {α : Fin n → Bool} :
+@[grind =] lemma hasPolarity_iff {n : ℕ} {f : (Fin n → Bool) → Bool} {α : Fin n → Bool} :
     HasPolarity f α ↔ ∀ i : Fin n, if α i then IsMonoIncAt f i else IsMonoDecAt f i := by rfl
 
 lemma hasPolarity_zero (f : (Fin 0 → Bool) → Bool) (α : Fin 0 → Bool) :
@@ -620,7 +619,7 @@ theorem isUnate_iff_mem_genUnate {n : ℕ} {f : (Fin n → Bool) → Bool} :
     f ∈ genUnate n ↔ IsUnate f := isUnate_iff_mem_genUnate.symm
 
 /-- Exact characterization of `genBalancedUnate n`. -/
-@[simp] theorem mem_genBalancedUnate_iff {n : ℕ} {f : (Fin n → Bool) → Bool} :
+theorem mem_genBalancedUnate_iff {n : ℕ} {f : (Fin n → Bool) → Bool} :
     f ∈ genBalancedUnate n ↔ IsBalanced f ∧ IsUnate f := by
   classical
   rw [genBalancedUnate_def, List.mem_filter, mem_genUnate_iff, decide_eq_true_eq, and_comm]

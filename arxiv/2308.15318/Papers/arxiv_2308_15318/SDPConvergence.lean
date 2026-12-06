@@ -25,7 +25,7 @@ import Mathlib.Topology.Sequences
 
 This module formalizes the convergence theory for finite-dimensional semidefinite programming
 relaxations of the invariant-measure linear program (`MeasureLP`) from Bramburger and Fantuzzi
-(`arXiv:2308.15318v1`, Theorem 2.1 `[Korda2021invariant, Theorem 2]` and Theorem 4.1):
+(`arXiv:2308.15318v2`, Theorem 2.1 `[Korda2021invariant, Theorem 2]` and Theorem 4.1):
 
 1. **Uniform moment bounds from Archimedean certificates**: `exists_archimedean_degree_bound`
    extracts a threshold `D₀ : ℕ` from `S.archimedean_mem` such that every normalized vector `y`
@@ -63,6 +63,7 @@ namespace Papers.arxiv_2308_15318
 section ExtendMoments
 
 /-- Zero-extension of a degree-`≤ m` moment vector `z` to all multi-indices `α : Fin n →₀ ℕ`. -/
+@[nolint defsWithUnderscore]
 def extendMomentsZero {n m : ℕ} (z : BoundedDegreeIndex (Fin n) m → ℝ) (α : Fin n →₀ ℕ) : ℝ :=
   if h : α.degree ≤ m then z ⟨α, h⟩ else 0
 

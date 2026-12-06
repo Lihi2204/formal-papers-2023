@@ -45,7 +45,7 @@ change-of-variables formulas.
   1D bijections (`IncreasingBijection1D`).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped Topology
@@ -67,6 +67,9 @@ structure IncreasingBijection1D where
   /-- Strict monotonicity on `ℝ`. -/
   strictMono' : StrictMono toFun
 
+attribute [nolint defsWithUnderscore] IncreasingBijection1D.toFun IncreasingBijection1D.invFun
+
+@[nolint defsWithUnderscore]
 instance : FunLike IncreasingBijection1D ℝ ℝ where
   coe := IncreasingBijection1D.toFun
   coe_injective g h hgh := by
@@ -90,13 +93,13 @@ theorem IncreasingBijection1D.ext {g h : IncreasingBijection1D} (hgh : ∀ x, g 
 
 /-- Definitional unfolding of `IncreasingBijection1D.toFun`. -/
 theorem IncreasingBijection1D.toFun_def (g : IncreasingBijection1D) :
-    g.toFun = (g : ℝ → ℝ) := rfl
+    g.toFun = (g : ℝ → ℝ) := by rfl
 
 /-- Pointwise coercion evaluation of `IncreasingBijection1D`. -/
 @[simp, grind =]
 theorem IncreasingBijection1D.coe_mk (f i : ℝ → ℝ) (hl : Function.LeftInverse i f)
     (hr : Function.RightInverse i f) (hs : StrictMono f) (x : ℝ) :
-    IncreasingBijection1D.mk f i hl hr hs x = f x := rfl
+    IncreasingBijection1D.mk f i hl hr hs x = f x := by rfl
 
 namespace IncreasingBijection1D
 
@@ -118,7 +121,7 @@ protected theorem surjective : Function.Surjective g := g.right_inv'.surjective
 protected theorem bijective : Function.Bijective g := ⟨g.injective, g.surjective⟩
 
 /-- Order isomorphism `ℝ ≃o ℝ` associated to `g : IncreasingBijection1D`. -/
-def toOrderIso : ℝ ≃o ℝ where
+@[expose, nolint defsWithUnderscore] def toOrderIso : ℝ ≃o ℝ where
   toFun := g.toFun
   invFun := g.invFun
   left_inv := g.left_inv'
@@ -127,28 +130,29 @@ def toOrderIso : ℝ ≃o ℝ where
 
 /-- Definitional unfolding of `IncreasingBijection1D.toOrderIso`. -/
 theorem toOrderIso_def :
-    g.toOrderIso = ⟨⟨g.toFun, g.invFun, g.left_inv', g.right_inv'⟩, g.strictMono.le_iff_le⟩ :=
+    g.toOrderIso = ⟨⟨g.toFun, g.invFun, g.left_inv', g.right_inv'⟩, g.strictMono.le_iff_le⟩ := by
   rfl
 
 /-- Pointwise evaluation of `IncreasingBijection1D.toOrderIso`. -/
 @[simp, grind =]
-theorem toOrderIso_apply (x : ℝ) : g.toOrderIso x = g x := rfl
+theorem toOrderIso_apply (x : ℝ) : g.toOrderIso x = g x := by rfl
 
 /-- Inverse `IncreasingBijection1D` of `g`. -/
+@[nolint defsWithUnderscore]
 def symm : IncreasingBijection1D where
   toFun := g.invFun
   invFun := g.toFun
   left_inv' := g.right_inv'
   right_inv' := g.left_inv'
-  strictMono' := g.toOrderIso.symm.strictMono
+  strictMono' := by exact g.toOrderIso.symm.strictMono
 
 /-- Definitional unfolding of `IncreasingBijection1D.symm`. -/
 theorem symm_def :
-    g.symm = ⟨g.invFun, g.toFun, g.right_inv', g.left_inv', g.toOrderIso.symm.strictMono⟩ :=
+    g.symm = ⟨g.invFun, g.toFun, g.right_inv', g.left_inv', g.toOrderIso.symm.strictMono⟩ := by
   rfl
 
 /-- Pointwise evaluation of `g.symm` equals `g.invFun`. -/
-theorem symm_apply (y : ℝ) : g.symm y = g.invFun y := rfl
+theorem symm_apply (y : ℝ) : g.symm y = g.invFun y := by rfl
 
 /-- Left inverse identity `g.symm (g x) = x`. -/
 @[simp, grind =]
@@ -160,11 +164,11 @@ theorem apply_symm_apply (y : ℝ) : g (g.symm y) = y := g.right_inv' y
 
 /-- Inverse of `g.symm` is `g`. -/
 @[simp, grind =]
-theorem symm_symm : g.symm.symm = g := rfl
+theorem symm_symm : g.symm.symm = g := by rfl
 
 /-- `g.symm` agrees with `g.toOrderIso.symm`. -/
 @[simp, grind =]
-theorem toOrderIso_symm_apply (y : ℝ) : g.toOrderIso.symm y = g.symm y := rfl
+theorem toOrderIso_symm_apply (y : ℝ) : g.toOrderIso.symm y = g.symm y := by rfl
 
 /-- Equivalence `g x = y ↔ x = g.symm y`. -/
 theorem eq_iff_eq_symm (x y : ℝ) : g x = y ↔ x = g.symm y :=
@@ -187,14 +191,15 @@ theorem symm_lt_iff_lt (x y : ℝ) : g.symm y < x ↔ y < g x :=
   g.toOrderIso.symm_apply_lt
 
 /-- Homeomorphism `ℝ ≃ₜ ℝ` induced by `g : IncreasingBijection1D`. -/
+@[nolint defsWithUnderscore]
 def toHomeomorph : ℝ ≃ₜ ℝ := g.toOrderIso.toHomeomorph
 
 /-- Definitional unfolding of `IncreasingBijection1D.toHomeomorph`. -/
-theorem toHomeomorph_def : g.toHomeomorph = g.toOrderIso.toHomeomorph := rfl
+theorem toHomeomorph_def : g.toHomeomorph = g.toOrderIso.toHomeomorph := by rfl
 
 /-- Pointwise evaluation of `IncreasingBijection1D.toHomeomorph`. -/
 @[simp, grind =]
-theorem toHomeomorph_apply (x : ℝ) : g.toHomeomorph x = g x := rfl
+theorem toHomeomorph_apply (x : ℝ) : g.toHomeomorph x = g x := by rfl
 
 /-- Continuity of `g : IncreasingBijection1D`. -/
 protected theorem continuous : Continuous g := g.toHomeomorph.continuous
@@ -247,6 +252,7 @@ theorem symm_csInf {S : Set ℝ} (hne : S.Nonempty) (hbdd : BddBelow S) :
         (csInf_le himg_bdd ⟨z, hz, rfl⟩))
 
 /-- Identity element of `IncreasingBijection1D`. -/
+@[nolint defsWithUnderscore]
 def one : IncreasingBijection1D where
   toFun := id
   invFun := id
@@ -255,6 +261,7 @@ def one : IncreasingBijection1D where
   strictMono' := strictMono_id
 
 /-- Composition `g ∘ h` of two elements of `IncreasingBijection1D`. -/
+@[nolint defsWithUnderscore]
 def comp (g h : IncreasingBijection1D) : IncreasingBijection1D where
   toFun := g ∘ h
   invFun := h.symm ∘ g.symm
@@ -262,32 +269,34 @@ def comp (g h : IncreasingBijection1D) : IncreasingBijection1D where
   right_inv' y := by dsimp only [Function.comp_apply]; rw [h.apply_symm_apply, g.apply_symm_apply]
   strictMono' := g.strictMono.comp h.strictMono
 
+@[nolint defsWithUnderscore]
 instance : Group IncreasingBijection1D where
   one := one
   mul := comp
   inv := symm
-  mul_assoc _ _ _ := rfl
-  one_mul _ := rfl
-  mul_one _ := rfl
-  inv_mul_cancel a := ext fun x ↦ a.symm_apply_apply x
+  mul_assoc _ _ _ := by rfl
+  one_mul _ := by rfl
+  mul_one _ := by rfl
+  inv_mul_cancel a := by exact ext fun x ↦ a.symm_apply_apply x
 
 /-- Unfolding of `(1 : IncreasingBijection1D) x`. -/
 @[simp, grind =]
-theorem one_apply (x : ℝ) : (1 : IncreasingBijection1D) x = x := rfl
+theorem one_apply (x : ℝ) : (1 : IncreasingBijection1D) x = x := by rfl
 
 /-- Unfolding of `(g * h) x`. -/
 @[simp, grind =]
-theorem mul_apply (x : ℝ) : (g * h) x = g (h x) := rfl
+theorem mul_apply (x : ℝ) : (g * h) x = g (h x) := by rfl
 
 /-- Unfolding of `g⁻¹`. -/
 @[simp, grind =]
-theorem inv_eq_symm : g⁻¹ = g.symm := rfl
+theorem inv_eq_symm : g⁻¹ = g.symm := by rfl
 
 /-- Inverse of a product `(g * h)⁻¹ = h⁻¹ * g⁻¹`. -/
 theorem inv_mul_eq : (g * h)⁻¹ = h⁻¹ * g⁻¹ := mul_inv_rev g h
 
 /-- Pointwise convex combination `lam * g + (1 - lam) * h` in `IncreasingBijection1D` for
 `lam ∈ [0, 1]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def convexComb (lam : ℝ) (h0 : 0 ≤ lam) (h1 : lam ≤ 1)
     (g h : IncreasingBijection1D) : IncreasingBijection1D :=
   let f : ℝ → ℝ := fun x ↦ lam * g x + (1 - lam) * h x
@@ -328,13 +337,13 @@ noncomputable def convexComb (lam : ℝ) (h0 : 0 ≤ lam) (h1 : lam ≤ 1)
 /-- Definitional unfolding of `IncreasingBijection1D.convexComb`. -/
 theorem convexComb_def (lam : ℝ) (h0 : 0 ≤ lam) (h1 : lam ≤ 1)
     (g h : IncreasingBijection1D) :
-    (convexComb lam h0 h1 g h : ℝ → ℝ) = fun x ↦ lam * g x + (1 - lam) * h x := rfl
+    (convexComb lam h0 h1 g h : ℝ → ℝ) = fun x ↦ lam * g x + (1 - lam) * h x := by rfl
 
 /-- Pointwise evaluation of `IncreasingBijection1D.convexComb`. -/
 @[simp, grind =]
 theorem convexComb_apply (lam : ℝ) (h0 : 0 ≤ lam) (h1 : lam ≤ 1)
     (g h : IncreasingBijection1D) (x : ℝ) :
-    convexComb lam h0 h1 g h x = lam * g x + (1 - lam) * h x := rfl
+    convexComb lam h0 h1 g h x = lam * g x + (1 - lam) * h x := by rfl
 
 end IncreasingBijection1D
 
@@ -358,6 +367,9 @@ structure IncreasingDiffeo1D where
   /-- Strict positivity of the derivative everywhere on `ℝ`. -/
   deriv_pos' : ∀ x, 0 < deriv toFun x
 
+attribute [nolint defsWithUnderscore] IncreasingDiffeo1D.toFun IncreasingDiffeo1D.invFun
+
+@[nolint defsWithUnderscore]
 instance : FunLike IncreasingDiffeo1D ℝ ℝ where
   coe := IncreasingDiffeo1D.toFun
   coe_injective g h hgh := by
@@ -379,14 +391,14 @@ theorem IncreasingDiffeo1D.ext {g h : IncreasingDiffeo1D} (hgh : ∀ x, g x = h 
   DFunLike.ext g h hgh
 
 /-- Definitional unfolding of `IncreasingDiffeo1D.toFun`. -/
-theorem IncreasingDiffeo1D.toFun_def (g : IncreasingDiffeo1D) : g.toFun = (g : ℝ → ℝ) := rfl
+theorem IncreasingDiffeo1D.toFun_def (g : IncreasingDiffeo1D) : g.toFun = (g : ℝ → ℝ) := by rfl
 
 /-- Pointwise evaluation of `IncreasingDiffeo1D.mk`. -/
 @[simp, grind =]
 theorem IncreasingDiffeo1D.coe_mk (f i : ℝ → ℝ) (hl : Function.LeftInverse i f)
     (hr : Function.RightInverse i f) (hd : Differentiable ℝ f)
     (hp : ∀ x, 0 < deriv f x) (x : ℝ) :
-    IncreasingDiffeo1D.mk f i hl hr hd hp x = f x := rfl
+    IncreasingDiffeo1D.mk f i hl hr hd hp x = f x := by rfl
 
 namespace IncreasingDiffeo1D
 
@@ -409,6 +421,7 @@ protected theorem strictMono : StrictMono g :=
   strictMono_of_deriv_pos g.deriv_pos
 
 /-- Coercion to `IncreasingBijection1D`. -/
+@[nolint defsWithUnderscore]
 def toBijection : IncreasingBijection1D where
   toFun := g.toFun
   invFun := g.invFun
@@ -418,11 +431,11 @@ def toBijection : IncreasingBijection1D where
 
 /-- Definitional unfolding of `IncreasingDiffeo1D.toBijection`. -/
 theorem toBijection_def :
-    g.toBijection = ⟨g.toFun, g.invFun, g.left_inv', g.right_inv', g.strictMono⟩ := rfl
+    g.toBijection = ⟨g.toFun, g.invFun, g.left_inv', g.right_inv', g.strictMono⟩ := by rfl
 
 /-- Pointwise evaluation of `IncreasingDiffeo1D.toBijection`. -/
 @[simp, grind =]
-theorem toBijection_apply (x : ℝ) : g.toBijection x = g x := rfl
+theorem toBijection_apply (x : ℝ) : g.toBijection x = g x := by rfl
 
 /-- Left inverse identity `g.invFun (g x) = x`. -/
 @[simp, grind =]
@@ -433,6 +446,7 @@ theorem invFun_apply_apply (x : ℝ) : g.invFun (g x) = x := g.left_inv' x
 theorem apply_invFun_apply (y : ℝ) : g (g.invFun y) = y := g.right_inv' y
 
 /-- Inverse `IncreasingDiffeo1D` of `g`. -/
+@[nolint defsWithUnderscore]
 noncomputable def symm : IncreasingDiffeo1D :=
   have hcont : Continuous g.invFun := g.toBijection.symm_continuous
   have hderiv : ∀ y : ℝ, HasDerivAt g.invFun (deriv g (g.invFun y))⁻¹ y := fun y ↦
@@ -448,14 +462,14 @@ noncomputable def symm : IncreasingDiffeo1D :=
       exact inv_pos.mpr (g.deriv_pos _) }
 
 /-- Definitional unfolding of `IncreasingDiffeo1D.symm`. -/
-theorem symm_def : (g.symm : ℝ → ℝ) = g.invFun := rfl
+theorem symm_def : (g.symm : ℝ → ℝ) = g.invFun := by rfl
 
 /-- Pointwise evaluation of `g.symm`. -/
-theorem symm_apply (y : ℝ) : g.symm y = g.invFun y := rfl
+theorem symm_apply (y : ℝ) : g.symm y = g.invFun y := by rfl
 
 /-- Pointwise evaluation of `g.toBijection.symm` equals `g.symm`. -/
 @[simp, grind =]
-theorem toBijection_symm_apply (y : ℝ) : g.toBijection.symm y = g.symm y := rfl
+theorem toBijection_symm_apply (y : ℝ) : g.toBijection.symm y = g.symm y := by rfl
 
 /-- Left inverse identity `g.symm (g x) = x`. -/
 @[simp, grind =]
@@ -467,7 +481,7 @@ theorem apply_symm_apply (y : ℝ) : g (g.symm y) = y := g.right_inv' y
 
 /-- Inverse of `g.symm` is `g`. -/
 @[simp, grind =]
-theorem symm_symm : g.symm.symm = g := rfl
+theorem symm_symm : g.symm.symm = g := by rfl
 
 /-- Continuity of `g.symm`. -/
 protected theorem symm_continuous : Continuous g.symm := g.symm.continuous
@@ -484,6 +498,7 @@ theorem deriv_symm_mul_deriv (x : ℝ) : deriv g.symm (g x) * deriv g x = 1 := b
   rw [deriv_symm, symm_apply_apply, inv_mul_cancel₀ (g.deriv_pos x).ne']
 
 /-- Identity element of `IncreasingDiffeo1D`. -/
+@[nolint defsWithUnderscore]
 def one : IncreasingDiffeo1D where
   toFun := id
   invFun := id
@@ -493,6 +508,7 @@ def one : IncreasingDiffeo1D where
   deriv_pos' _ := by simp
 
 /-- Composition `g ∘ h` of two elements of `IncreasingDiffeo1D`. -/
+@[nolint defsWithUnderscore]
 noncomputable def comp (g h : IncreasingDiffeo1D) : IncreasingDiffeo1D where
   toFun := g ∘ h
   invFun := h.symm ∘ g.symm
@@ -506,40 +522,42 @@ noncomputable def comp (g h : IncreasingDiffeo1D) : IncreasingDiffeo1D where
     rw [hd.deriv]
     exact mul_pos (g.deriv_pos (h x)) (h.deriv_pos x)
 
+@[nolint defsWithUnderscore]
 noncomputable instance : Group IncreasingDiffeo1D where
   one := one
   mul := comp
   inv := symm
-  mul_assoc _ _ _ := rfl
-  one_mul _ := rfl
-  mul_one _ := rfl
-  inv_mul_cancel a := ext fun x ↦ a.symm_apply_apply x
+  mul_assoc _ _ _ := by rfl
+  one_mul _ := by rfl
+  mul_one _ := by rfl
+  inv_mul_cancel a := by exact ext fun x ↦ a.symm_apply_apply x
 
 /-- Unfolding of `(1 : IncreasingDiffeo1D) x`. -/
 @[simp, grind =]
-theorem one_apply (x : ℝ) : (1 : IncreasingDiffeo1D) x = x := rfl
+theorem one_apply (x : ℝ) : (1 : IncreasingDiffeo1D) x = x := by rfl
 
 /-- Unfolding of `(g * h) x`. -/
 @[simp, grind =]
-theorem mul_apply (x : ℝ) : (g * h) x = g (h x) := rfl
+theorem mul_apply (x : ℝ) : (g * h) x = g (h x) := by rfl
 
 /-- Unfolding of `g⁻¹`. -/
 @[simp, grind =]
-theorem inv_eq_symm : g⁻¹ = g.symm := rfl
+theorem inv_eq_symm : g⁻¹ = g.symm := by rfl
 
 /-- Coercion to `IncreasingBijection1D` respects `1`. -/
 @[simp, grind =]
-theorem toBijection_one : (1 : IncreasingDiffeo1D).toBijection = 1 := rfl
+theorem toBijection_one : (1 : IncreasingDiffeo1D).toBijection = 1 := by rfl
 
 /-- Coercion to `IncreasingBijection1D` respects inverses. -/
 @[simp, grind =]
-theorem toBijection_symm : g.symm.toBijection = g.toBijection.symm := rfl
+theorem toBijection_symm : g.symm.toBijection = g.toBijection.symm := by rfl
 
 /-- Coercion to `IncreasingBijection1D` respects multiplication. -/
 @[simp, grind =]
-theorem toBijection_mul : (g * h).toBijection = g.toBijection * h.toBijection := rfl
+theorem toBijection_mul : (g * h).toBijection = g.toBijection * h.toBijection := by rfl
 
 /-- Pointwise convex combination of two elements of `IncreasingDiffeo1D` for `lam ∈ [0, 1]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def convexComb (lam : ℝ) (h0 : 0 ≤ lam) (h1 : lam ≤ 1)
     (g h : IncreasingDiffeo1D) : IncreasingDiffeo1D :=
   let cb := IncreasingBijection1D.convexComb lam h0 h1 g.toBijection h.toBijection
@@ -566,15 +584,15 @@ noncomputable def convexComb (lam : ℝ) (h0 : 0 ≤ lam) (h1 : lam ≤ 1)
 @[simp, grind =]
 theorem convexComb_apply (lam : ℝ) (h0 : 0 ≤ lam) (h1 : lam ≤ 1)
     (g h : IncreasingDiffeo1D) (x : ℝ) :
-    convexComb lam h0 h1 g h x = lam * g x + (1 - lam) * h x := rfl
+    convexComb lam h0 h1 g h x = lam * g x + (1 - lam) * h x := by rfl
 
 /-- Coercion of `IncreasingDiffeo1D.convexComb` to `IncreasingBijection1D`. -/
 @[simp, grind =]
 theorem toBijection_convexComb (lam : ℝ) (h0 : 0 ≤ lam) (h1 : lam ≤ 1)
     (g h : IncreasingDiffeo1D) :
     (convexComb lam h0 h1 g h).toBijection =
-      IncreasingBijection1D.convexComb lam h0 h1 g.toBijection h.toBijection :=
-  IncreasingBijection1D.ext fun _ ↦ rfl
+      IncreasingBijection1D.convexComb lam h0 h1 g.toBijection h.toBijection := by
+  exact IncreasingBijection1D.ext fun _ ↦ rfl
 
 /-- 1D change of variables over a measurable set `S` for `g : IncreasingDiffeo1D`. -/
 theorem setIntegral_deriv_mul {S : Set ℝ} (hS : MeasurableSet S) (f : ℝ → ℝ) :
@@ -618,6 +636,7 @@ theorem integrable_deriv_mul_iff (f : ℝ → ℝ) :
 end IncreasingDiffeo1D
 
 /-- Positive 1D affine map `t ↦ a * t + c` for `a > 0`, packaged as `IncreasingDiffeo1D`. -/
+@[nolint defsWithUnderscore]
 noncomputable def affineDiffeo1D (a c : ℝ) (ha : 0 < a) : IncreasingDiffeo1D where
   toFun := fun t ↦ a * t + c
   invFun := fun u ↦ a⁻¹ * (u - c)
@@ -637,12 +656,12 @@ noncomputable def affineDiffeo1D (a c : ℝ) (ha : 0 < a) : IncreasingDiffeo1D w
 
 /-- Definitional unfolding of `affineDiffeo1D`. -/
 theorem affineDiffeo1D_def (a c : ℝ) (ha : 0 < a) :
-    (affineDiffeo1D a c ha : ℝ → ℝ) = fun t ↦ a * t + c := rfl
+    (affineDiffeo1D a c ha : ℝ → ℝ) = fun t ↦ a * t + c := by rfl
 
 /-- Pointwise evaluation of `affineDiffeo1D`. -/
 @[simp, grind =]
 theorem affineDiffeo1D_apply (a c : ℝ) (ha : 0 < a) (t : ℝ) :
-    affineDiffeo1D a c ha t = a * t + c := rfl
+    affineDiffeo1D a c ha t = a * t + c := by rfl
 
 /-- Pointwise evaluation of `(affineDiffeo1D a c ha).symm`. -/
 @[simp, grind =]

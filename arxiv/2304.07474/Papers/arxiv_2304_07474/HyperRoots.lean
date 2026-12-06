@@ -128,7 +128,7 @@ Basile Guy Richard Bossoto, *"A New Hyperbola based Approach to factoring Intege
   `remark_fiber_hyperMap`, `remark_quarticR_decomp_vanishing`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2304_07474
 
@@ -284,6 +284,7 @@ private lemma gcd_pointP1_symm_abs_add (p q : ℕ) (hp : p.Prime) (hq : q.Prime)
 /-- Explicit factorization map recovering `(g, n / g)` from an integral point `P` on
 `y ^ 2 = x ^ 2 - 4 * n * x`, using `Int.gcd P.x n` when nontrivial and `Int.gcd (|P.x| + |P.y|) n`
 otherwise. -/
+@[expose]
 def factorFromHyperbolaPoint (n : ℕ) (P : HyperbolaPointZ n) : ℕ × ℕ :=
   let g := if 1 < Int.gcd P.x n then Int.gcd P.x n else Int.gcd (|P.x| + |P.y|) n
   (g, n / g)
@@ -569,6 +570,7 @@ section BilinearSystem
 
 /-- The bilinear system `X₁ * X₂ + Y₁ * Y₂ = 2 * N * (N ^ 2 + 1)` and
 `X₂ * Y₁ + X₁ * Y₂ = 2 * N * (N ^ 2 - 1)` arising from `P₂ + P₃ = P₄`. -/
+@[expose]
 def BilinearFactorSystem (N X₁ X₂ Y₁ Y₂ : ℤ) : Prop :=
   X₁ * X₂ + Y₁ * Y₂ = 2 * N * (N ^ 2 + 1) ∧ X₂ * Y₁ + X₁ * Y₂ = 2 * N * (N ^ 2 - 1)
 
@@ -802,6 +804,7 @@ end RationalLink
 section HyperRootsQuartic
 
 /-- The Hyperbola X-root $\mathrm{Hyper\text{-}X} = q(p + 1)^2 + p(q + 1)^2$. -/
+@[expose]
 def hyperX (p q : ℕ) : ℤ :=
   (q : ℤ) * ((p : ℤ) + 1) ^ 2 + (p : ℤ) * ((q : ℤ) + 1) ^ 2
 
@@ -810,6 +813,7 @@ theorem hyperX_def (p q : ℕ) :
     hyperX p q = (q : ℤ) * ((p : ℤ) + 1) ^ 2 + (p : ℤ) * ((q : ℤ) + 1) ^ 2 := rfl
 
 /-- The Hyperbola Y-root $\mathrm{Hyper\text{-}Y} = q(p + 1)^2 \cdot p(q + 1)^2$. -/
+@[expose]
 def hyperY (p q : ℕ) : ℤ :=
   ((q : ℤ) * ((p : ℤ) + 1) ^ 2) * ((p : ℤ) * ((q : ℤ) + 1) ^ 2)
 
@@ -886,6 +890,7 @@ end HyperRootsQuartic
 section EpsilonParameterization
 
 /-- The integer parameter $\varepsilon = (p q - (p + q) - 1) / 2$ for a semiprime $n = p q$. -/
+@[expose]
 def epsOfSemiprime (p q : ℕ) : ℕ := (p * q - (p + q) - 1) / 2
 
 /-- Definitional unfolding of `epsOfSemiprime`. -/
@@ -1094,6 +1099,7 @@ section GammaSetConjecture
 
 /-- The first quadratic polynomial
 $f_1(n, \varepsilon) = 4\varepsilon^2 + 4(1 - n)\varepsilon + n^2 - 6n + 1$. -/
+@[expose]
 def conjecturePolyF1 (n ε : ℤ) : ℤ :=
   4 * ε ^ 2 + 4 * (1 - n) * ε + n ^ 2 - 6 * n + 1
 
@@ -1104,6 +1110,7 @@ theorem conjecturePolyF1_def (n ε : ℤ) :
 /-- The second quadratic polynomial
 $f_2(n, \varepsilon) = 4(n^2 - 2n + 1)\varepsilon^2 + 4(3n^2 - n^3 - 3n + 1)\varepsilon +
 n^4 - 8n^3 + 14n^2 - 8n + 1$. -/
+@[expose]
 def conjecturePolyF2 (n ε : ℤ) : ℤ :=
   4 * (n ^ 2 - 2 * n + 1) * ε ^ 2 + 4 * (3 * n ^ 2 - n ^ 3 - 3 * n + 1) * ε +
     n ^ 4 - 8 * n ^ 3 + 14 * n ^ 2 - 8 * n + 1
@@ -1122,6 +1129,7 @@ theorem conjecturePolyF2_eq (n ε : ℤ) :
 
 /-- The set $\Gamma(n) = \{i \in \mathbb{Z}_{>0} \mid \mathrm{IsSquare}(f_1(n, i)) \lor
 \mathrm{IsSquare}(f_2(n, i))\}$. -/
+@[expose]
 def gammaSet (n : ℤ) : Set ℤ :=
   {i : ℤ | 0 < i ∧ (IsSquare (conjecturePolyF1 n i) ∨ IsSquare (conjecturePolyF2 n i))}
 
@@ -1345,6 +1353,7 @@ theorem conjecture_gammaSet_eq (p q : ℕ) (hp : p.Prime) (hq : q.Prime) (hq_odd
   exact ⟨hset, hord, hsum, hf2_eq, hcard, hleast, hgreatest⟩
 
 /-- The totient parameterization $\varphi_\varepsilon = 2(\varepsilon + 1)$. -/
+@[expose]
 def phiEps (ε : ℤ) : ℤ := 2 * (ε + 1)
 
 /-- Definitional unfolding of `phiEps`. -/
@@ -1352,6 +1361,7 @@ def phiEps (ε : ℤ) : ℤ := 2 * (ε + 1)
 theorem phiEps_def (ε : ℤ) : phiEps ε = 2 * (ε + 1) := rfl
 
 /-- The Hyper-X parameterization $X_\varepsilon = n^2 + 4n - 2\varepsilon(n + 1) - 1$. -/
+@[expose]
 def hyperXEps (n ε : ℤ) : ℤ := n ^ 2 + 4 * n - 2 * ε * (n + 1) - 1
 
 /-- Definitional unfolding of `hyperXEps`. -/

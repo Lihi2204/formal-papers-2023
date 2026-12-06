@@ -20,13 +20,13 @@ import Papers.arxiv_2306_00201.StrongConvexDuality
 /-!
 # Temporal Variability Bounds for Generalized Implicit FTRL
 
-Formalization of Section 4 (`\label{sec:temp}`, `temperal.tex:1-65`) of Keyi Chen and Francesco
+Formalization of Section 4 (`temperal.tex:1-65`) of Keyi Chen and Francesco
 Orabona, *Generalized Implicit Follow-The-Regularized-Leader* (`arXiv:2306.00201v1`), covering
 cumulative temporal variability `V_T`, existence and uniqueness of constrained FTRL iterates `x_t`,
-the strong-convexity regret bound (`\label{lemma:l1}`), its unlabeled temporal-variability
+the strong-convexity regret bound (Lemma 4.1), its unlabeled temporal-variability
 corollary (`temperal.tex:58-65`), and a counterexample when regularizer monotonicity
-`ψ_{t+1} ≥ ψ_t` fails. The two-step lagged adaptive schedule (`\label{cor:temporal}`) lives in
-`Papers.«arxiv-2306.00201».AdaptiveTemporalSchedule`.
+`ψ_{t+1} ≥ ψ_t` fails even though `λ_{t+1} ≥ λ_t` holds. The two-step lagged adaptive schedule
+(Corollary 4.3) lives in `Papers.«arxiv-2306.00201».AdaptiveTemporalSchedule`.
 
 Rounds are 0-indexed (`t = 0, ..., T - 1`), corresponding to rounds `1, ..., T` in the paper.
 
@@ -46,20 +46,21 @@ Rounds are 0-indexed (`t = 0, ..., T - 1`), corresponding to rounds `1, ..., T` 
   `Papers.«arxiv-2306.00201».lemma_l1_of_mem_subdifferential`,
   `Papers.«arxiv-2306.00201».lemma_l1`, and
   `Papers.«arxiv-2306.00201».lemma_l1_ereal`: single-step strong-convexity bound and regret
-  guarantee (`\label{lemma:l1}`).
+  guarantee (Lemma 4.1).
 - `Papers.«arxiv-2306.00201».temporal_variability_regret_bound_of_mem_subdifferential`,
   `Papers.«arxiv-2306.00201».temporal_variability_regret_bound`, and
   `Papers.«arxiv-2306.00201».temporal_variability_regret_bound_ereal`: unlabeled temporal
   variability regret corollary (`temperal.tex:58-65`).
 - `Papers.«arxiv-2306.00201».counterexample_lemma_l1_nonmonotone_psi`: concrete counterexample
-  showing that the regret inequality of `\label{lemma:l1}` fails when `ψ_{t+1} < ψ_t`.
+  showing that the regret inequality of Lemma 4.1 fails when `ψ_{t+1} < ψ_t` even if
+  `λ_{t+1} ≥ λ_t` and `ψ_t ≥ 0`.
 
 ## Source correspondence
 
 Read against `temperal.tex` (`arXiv:2306.00201v1`):
 - `temperal.tex:7-10`: `temporalVariability`.
 - `temperal.tex:27`: `existsUnique_isMinOn_giftrlObj`, `existsUnique_isMinOn_giftrlObj_t`.
-- `temperal.tex:15-55` (`\label{lemma:l1}`): `giftrl_step_diff_add_lossConj_le`,
+- `temperal.tex:15-55` (Lemma 4.1): `giftrl_step_diff_add_lossConj_le`,
   `lemma_l1_of_mem_subdifferential`, `lemma_l1`, `lemma_l1_ereal`, and
   `counterexample_lemma_l1_nonmonotone_psi`.
 - `temperal.tex:58-65` (unlabeled corollary):
@@ -67,7 +68,7 @@ Read against `temperal.tex` (`arXiv:2306.00201v1`):
   `temporal_variability_regret_bound_ereal`.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open Filter Set Topology
@@ -83,6 +84,7 @@ variable {E : Type*}
 
 /-- Cumulative temporal variability `V_T = ∑_{1 ≤ t < T} sup_{x ∈ V} (ℓ_t(x) - ℓ_{t-1}(x))` over a
 horizon of `T` rounds (`0` through `T - 1`). -/
+@[expose, nolint defsWithUnderscore]
 def temporalVariability (V : Set E) (T : ℕ) (ℓ : ℕ → E → ℝ) : ℝ :=
   ∑ t ∈ Finset.Ico 1 T, sSup ((fun x ↦ ℓ t x - ℓ (t - 1) x) '' V)
 
@@ -187,13 +189,13 @@ theorem existsUnique_isMinOn_giftrlObj_t {ψ : ℕ → E → ℝ} {V : Set E} {z
 
 end IterateExistence
 
-/-! ### Strong-convexity single-step bound and regret inequality (`\label{lemma:l1}`) -/
+/-! ### Strong-convexity single-step bound and regret inequality (Lemma 4.1) -/
 
 section LemmaL1
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
-/-- Single-step bound in the proof of `\label{lemma:l1}` (`temperal.tex:29-48`):
+/-- Single-step bound in the proof of Lemma 4.1 (`temperal.tex:29-48`):
 when `z t ∈ ∂ℓ_t(x_{t+1})`, `ψ_t` is `λ_t`-strongly convex on `V` with respect to `p`,
 `ψ_t ≤ ψ_{t+1}` on `V`, `x_t ∈ V` minimizes `F_t` on `V`, and `x_{t+1} ∈ V`,
 `F_t(x_t) - F_{t+1}(x_{t+1}) + ℓ_t^\star(z_t) ≤ -ℓ_t(x_{t+1}) - (λ_t / 2) p(x_{t+1} - x_t)^2`. -/
@@ -290,7 +292,7 @@ theorem isMin_giftrlHEReal_iff_mem_subdifferential_next_of_stronglyConvex [Compl
   exact isMin_giftrlHEReal_iff_mem_subdifferential_next
     hV_nonempty hfin hx_next hmin_next (hdiff _) hℓ_conv hℓ_lsc
 
-/-- Strong-convexity regret inequality (`\label{lemma:l1}`, subgradient form): for any comparator
+/-- Strong-convexity regret inequality (Lemma 4.1, subgradient form): for any comparator
 `u ∈ V`, `onlineRegret T ℓ x u ≤ ψ_T(u) - ψ_0(x_0) + ∑_{t < T} (ℓ_t(x_t) - ℓ_t(x_{t+1}) -
 (λ_t / 2) p(x_{t+1} - x_t)^2)`. -/
 theorem lemma_l1_of_mem_subdifferential {ψ : ℕ → E → ℝ} {V : Set E} {ℓ : ℕ → E → ℝ}
@@ -333,7 +335,7 @@ theorem lemma_l1_of_mem_subdifferential {ψ : ℕ → E → ℝ} {V : Set E} {�
   rw [onlineRegret_def]
   linarith
 
-/-- Strong-convexity regret inequality (`\label{lemma:l1}`, `temperal.tex:15-24`): when `z_t`
+/-- Strong-convexity regret inequality (Lemma 4.1, `temperal.tex:15-24`): when `z_t`
 globally minimizes `w ↦ restrictedConj (ψ (t + 1)) V (θ_t - w) + ℓ_t^\star(w)` on a Hilbert
 space `E`, for every comparator `u ∈ V`,
 `onlineRegret T ℓ x u ≤ ψ_T(u) - ψ_0(x_0) + ∑_{t < T} (ℓ_t(x_t) - ℓ_t(x_{t+1}) -
@@ -365,7 +367,7 @@ theorem lemma_l1 [CompleteSpace E] {ψ : ℕ → E → ℝ} {V : Set E} {ℓ : �
   exact lemma_l1_of_mem_subdifferential hd.neg_left hu hx_mem hx_min
     (fun t ht ↦ hψ_sc t ht.le) hψ_mono hz_sub
 
-/-- Strong-convexity regret inequality (`\label{lemma:l1}`, `temperal.tex:15-24`, extended-real
+/-- Strong-convexity regret inequality (Lemma 4.1, `temperal.tex:15-24`, extended-real
 `H_t` form): when `z_t` globally minimizes `giftrlHEReal ψ V ℓ z t` on a Hilbert space `E`, for
 every comparator `u ∈ V`,
 `onlineRegret T ℓ x u ≤ ψ_T(u) - ψ_0(x_0) + ∑_{t < T} (ℓ_t(x_t) - ℓ_t(x_{t+1}) -
@@ -454,7 +456,7 @@ theorem temporal_variability_regret_bound_of_mem_subdifferential {ψ : ℕ → E
   linarith
 
 /-- Unlabeled temporal variability regret corollary (`temperal.tex:58-65`): under the hypotheses of
-`\label{lemma:l1}` on a Hilbert space `E`, for `1 ≤ T` and any comparator `u ∈ V`,
+Lemma 4.1 on a Hilbert space `E`, for `1 ≤ T` and any comparator `u ∈ V`,
 `onlineRegret T ℓ x u ≤ ψ_T(u) - ψ_0(x_0) + ℓ_0(x_0) - ℓ_{T-1}(x_T) + V_T`. -/
 theorem temporal_variability_regret_bound [CompleteSpace E] {ψ : ℕ → E → ℝ} {V : Set E}
     {ℓ : ℕ → E → ℝ} {z x : ℕ → E} {lam : ℕ → ℝ} {p q : E → ℝ} {T : ℕ} {u : E}
@@ -516,17 +518,18 @@ end UnlabeledCorollary
 
 section NonmonotoneCounterexample
 
-/-- Concrete counterexample showing that the regret bound of `\label{lemma:l1}` (`temperal.tex:17`)
-fails when the regularizer monotonicity hypothesis `ψ_t ≤ ψ_{t+1}` (`λ_{t+1} ≥ λ_t`) is dropped:
-on `E = ℝ`, `V = Set.univ`, `T = 1`, `ψ 0 w = w^2` (`λ_0 = 2`), `ψ 1 w = (1/2) w^2` (`λ_1 = 1`),
-`ℓ 0 w = w`, `z 0 = 1`, and `u = -1`, all other hypotheses hold (`x 0 = 0`, `x 1 = -1`), yet
-`onlineRegret = 1` exceeds the right-hand side `1 / 2`. -/
+/-- Concrete counterexample showing that the regret bound of Lemma 4.1 (`temperal.tex:17`)
+fails when the regularizer monotonicity hypothesis `ψ_t ≤ ψ_{t+1}` is omitted, even when
+`λ_{t+1} ≥ λ_t` and `ψ_t ≥ 0` hold: on `E = ℝ`, `V = Set.univ`, `T = 1`,
+`ψ 0 w = (1/2) w^2 + 10` (`λ_0 = 1`), `ψ 1 w = w^2` (`λ_1 = 2 ≥ λ_0`), `ℓ 0 w = w`, `z 0 = 1`,
+and `u = -1`, all literal hypotheses of `temperal.tex:17` hold (`x 0 = 0`, `x 1 = -1/2`), yet
+`onlineRegret = 1` exceeds the right-hand side `-69 / 8`. -/
 theorem counterexample_lemma_l1_nonmonotone_psi :
     let V : Set ℝ := Set.univ
-    let ψ : ℕ → ℝ → ℝ := fun t w ↦ if t = 0 then w ^ 2 else (1 / 2 : ℝ) * w ^ 2
-    let lam : ℕ → ℝ := fun t ↦ if t = 0 then 2 else 1
+    let ψ : ℕ → ℝ → ℝ := fun t w ↦ if t = 0 then (1 / 2 : ℝ) * w ^ 2 + 10 else w ^ 2
+    let lam : ℕ → ℝ := fun t ↦ if t = 0 then 1 else 2
     let ℓ : ℕ → ℝ → ℝ := fun _ w ↦ w
-    let x : ℕ → ℝ := fun t ↦ if t = 0 then 0 else -1
+    let x : ℕ → ℝ := fun t ↦ if t = 0 then 0 else -(1 / 2 : ℝ)
     let z : ℕ → ℝ := fun _ ↦ 1
     let T : ℕ := 1
     let u : ℝ := -1
@@ -539,7 +542,8 @@ theorem counterexample_lemma_l1_nonmonotone_psi :
     (∀ t < T, ConvexOn ℝ Set.univ (ℓ t)) ∧
     (∀ t < T, LowerSemicontinuous (ℓ t)) ∧
     (∀ t < T, IsMinOn (giftrlHEReal ψ V ℓ z t) Set.univ (z t)) ∧
-    lam 1 < lam 0 ∧
+    (∀ t ≤ T, ∀ w ∈ V, 0 ≤ ψ t w) ∧
+    lam 0 ≤ lam 1 ∧
     ψ 1 u < ψ 0 u ∧
     ψ T u - ψ 0 (x 0) +
         ∑ t ∈ Finset.range T,
@@ -560,7 +564,7 @@ theorem counterexample_lemma_l1_nonmonotone_psi :
     · intro w _
       simp only [Set.mem_ofPred_eq, giftrlObj_def, Finset.sum_range_one, ψ, x, z,
         one_ne_zero, ↓reduceIte, RCLike.inner_apply, conj_trivial, mul_one]
-      nlinarith [sq_nonneg (w + 1)]
+      nlinarith [sq_nonneg (w + 1 / 2)]
   have hlam_pos : ∀ t ≤ T, 0 < lam t := by
     intro t ht
     interval_cases t <;> simp [lam]
@@ -592,7 +596,11 @@ theorem counterexample_lemma_l1_nonmonotone_psi :
     rw [TauCeti.mem_subdifferential_coe_iff]
     intro w
     simp [z, ℓ, innerₗ_apply_apply]
-  have hlam_dec : lam 1 < lam 0 := by simp [lam]
+  have hψ_nn : ∀ t ≤ T, ∀ w ∈ V, 0 ≤ ψ t w := by
+    intro t _ w _
+    dsimp only [ψ]
+    split_ifs <;> positivity
+  have hlam_inc : lam 0 ≤ lam 1 := by simp [lam]
   have hψ_dec : ψ 1 u < ψ 0 u := by
     simp only [ψ, u, one_ne_zero, ↓reduceIte]
     norm_num
@@ -605,7 +613,7 @@ theorem counterexample_lemma_l1_nonmonotone_psi :
       one_ne_zero, ↓reduceIte, Real.norm_eq_abs, sq_abs]
     norm_num
   exact ⟨hV_ne, hV_cl, hV_conv, hu_mem, hx_mem, hx_min, hlam_pos, hψ_lsc, hψ_sc,
-    hℓ_conv, hℓ_lsc, hz_min, hlam_dec, hψ_dec, hviol⟩
+    hℓ_conv, hℓ_lsc, hz_min, hψ_nn, hlam_inc, hψ_dec, hviol⟩
 
 end NonmonotoneCounterexample
 

@@ -31,6 +31,8 @@ and `intrinsicInterior ℝ`.
   `(i, j)` (`i ≠ j`) and canonical upper-triangular pairs `(i, j)` (`i < j`).
 - `mkStdSimplex`, `PosSimplex`: canonical probability distributions in
   `Convexity.StdSimplex ℝ (Fin n)` and strictly positive categorical distributions.
+- `closedSoftRanking`, `closedSoftRankingGraph`: literal closed-simplex Definition 4 ratio
+  $p_i / (p_i + p_j)$ on `Convexity.StdSimplex ℝ (Fin n)`.
 - `situationalOpinion`, `situationalOpinion_mem_Ioo`, `situationalOpinion_flip`,
   `situationalExpertGraph`: pairwise conditional preferences $f_u(y^{(i)}, y^{(j)}) =
   p_u^{(i)} / (p_u^{(i)} + p_u^{(j)})$ and situational expert graphs $G_u^{\vec{p}}$.
@@ -54,15 +56,18 @@ public section
 
 /-- Distinct ordered pairs `(i, j)` on `Fin n`, indexing directed edges of complete irreflexive
 preference graphs. -/
+@[nolint defsWithUnderscore]
 abbrev OrderedPair (n : ℕ) : Type :=
   {e : Fin n × Fin n // e.1 ≠ e.2}
 
 /-- Strictly ordered pairs `(i, j)` with `i < j` on `Fin n`, providing a minimal coordinate
 chart for skew-symmetric pairwise probability graphs with `f(i, j) + f(j, i) = 1`. -/
+@[nolint defsWithUnderscore]
 abbrev UpperPair (n : ℕ) : Type :=
   {e : Fin n × Fin n // e.1 < e.2}
 
 /-- Embeds an upper-triangular pair `(i, j)` (`i < j`) as a distinct ordered pair `(i, j)`. -/
+@[nolint defsWithUnderscore]
 def upperToOrdered {n : ℕ} (e : UpperPair n) : OrderedPair n :=
   ⟨e.1, ne_of_lt e.2⟩
 
@@ -76,6 +81,7 @@ theorem upperToOrdered_mk {n : ℕ} (e : OrderedPair n) (h : e.1.1 < e.1.2) :
   ext <;> rfl
 
 /-- Reverses the endpoints of a distinct ordered pair `(i, j)`. -/
+@[nolint defsWithUnderscore]
 def swapOrderedPair {n : ℕ} (e : OrderedPair n) : OrderedPair n :=
   ⟨(e.1.2, e.1.1), e.2.symm⟩
 
@@ -94,6 +100,7 @@ theorem swapOrderedPair_swapOrderedPair {n : ℕ} (e : OrderedPair n) :
 
 /-- Constructs a `Convexity.StdSimplex ℝ ι` from a nonnegative weight function summing to `1`
 on a finite index type `ι`. -/
+@[nolint defsWithUnderscore]
 noncomputable def mkStdSimplex {ι : Type*} [Fintype ι] (w : ι → ℝ)
     (hw0 : ∀ i, 0 ≤ w i) (hw1 : ∑ i, w i = 1) : Convexity.StdSimplex ℝ ι where
   weights := Finsupp.equivFunOnFinite.symm w
@@ -110,6 +117,7 @@ theorem mkStdSimplex_weights_apply {ι : Type*} [Fintype ι] (w : ι → ℝ)
 
 /-- Strictly positive categorical probability distributions on `Fin n`, encoding strict positivity
 ($\vec{p}_u \succ 0$ with $\vec{p}_u \in \triangle^n$) for soft rankings (Definition 4). -/
+@[nolint defsWithUnderscore]
 abbrev PosSimplex (n : ℕ) : Type :=
   {p : Convexity.StdSimplex ℝ (Fin n) // ∀ i : Fin n, 0 < p.weights i}
 
@@ -125,14 +133,51 @@ theorem posSimplex_nonneg {n : ℕ} (p : PosSimplex n) (i : Fin n) : 0 ≤ p.1.w
 theorem posSimplex_sum_eq_one {n : ℕ} (p : PosSimplex n) : ∑ i : Fin n, p.1.weights i = 1 :=
   Convexity.StdSimplex.total_of_fintype p.1
 
+/-- Pairwise conditional ratio $B(y^{(i)}, y^{(j)}) = p_i / (p_i + p_j)$ for an arbitrary
+categorical distribution `p : Convexity.StdSimplex ℝ (Fin n)` on the closed simplex $\triangle^n$
+(Definition 4, `arxiv.tex:305-310`). When $p_i = p_j = 0$, Lean totalizes `0 / 0 = 0`. -/
+@[nolint defsWithUnderscore]
+noncomputable def closedSoftRanking {n : ℕ} (p : Convexity.StdSimplex ℝ (Fin n))
+    (i j : Fin n) : ℝ :=
+  p.weights i / (p.weights i + p.weights j)
+
+theorem closedSoftRanking_def {n : ℕ} (p : Convexity.StdSimplex ℝ (Fin n)) (i j : Fin n) :
+    closedSoftRanking p i j = p.weights i / (p.weights i + p.weights j) := by
+  unfold closedSoftRanking; rfl
+
+theorem closedSoftRanking_mem_Icc {n : ℕ} (p : Convexity.StdSimplex ℝ (Fin n)) (i j : Fin n) :
+    closedSoftRanking p i j ∈ Set.Icc (0 : ℝ) 1 := by
+  have hi : 0 ≤ p.weights i := Convexity.StdSimplex.weights_nonneg i
+  have hj : 0 ≤ p.weights j := Convexity.StdSimplex.weights_nonneg j
+  refine ⟨div_nonneg hi (by linarith), ?_⟩
+  by_cases h0 : p.weights i + p.weights j = 0
+  · simp [closedSoftRanking_def, h0]
+  · have hpos : 0 < p.weights i + p.weights j := lt_of_le_of_ne (by linarith) (Ne.symm h0)
+    rw [closedSoftRanking_def, div_le_one hpos]
+    linarith
+
+theorem closedSoftRanking_flip {n : ℕ} (p : Convexity.StdSimplex ℝ (Fin n)) {i j : Fin n}
+    (hne : p.weights i + p.weights j ≠ 0) :
+    closedSoftRanking p i j = 1 - closedSoftRanking p j i := by
+  have hne' : p.weights j + p.weights i ≠ 0 := by rwa [add_comm]
+  simp only [closedSoftRanking_def]
+  field_simp [hne, hne']
+  ring
+
 /-- Pairwise conditional opinion $f_u(y^{(i)}, y^{(j)}) = p_u^{(i)} / (p_u^{(i)} + p_u^{(j)})$
 given a positive categorical distribution `p : PosSimplex n`. -/
+@[nolint defsWithUnderscore]
 noncomputable def situationalOpinion {n : ℕ} (p : PosSimplex n) (i j : Fin n) : ℝ :=
   p.1.weights i / (p.1.weights i + p.1.weights j)
 
 theorem situationalOpinion_def {n : ℕ} (p : PosSimplex n) (i j : Fin n) :
     situationalOpinion p i j = p.1.weights i / (p.1.weights i + p.1.weights j) := by
   unfold situationalOpinion; rfl
+
+theorem closedSoftRanking_posSimplex {n : ℕ} (p : PosSimplex n) :
+    closedSoftRanking p.1 = situationalOpinion p := by
+  ext i j
+  simp [closedSoftRanking_def, situationalOpinion_def]
 
 /-- Every situational opinion for a strictly positive distribution lies strictly inside `(0, 1)`. -/
 theorem situationalOpinion_mem_Ioo {n : ℕ} (p : PosSimplex n) (i j : Fin n) :
@@ -155,8 +200,22 @@ theorem situationalOpinion_flip {n : ℕ} (p : PosSimplex n) (i j : Fin n) :
   field_simp [hne, hne']
   ring
 
+/-- The edge-weight vector on `OrderedPair n` generated by a closed-simplex distribution
+`p : Convexity.StdSimplex ℝ (Fin n)`. -/
+@[nolint defsWithUnderscore]
+noncomputable def closedSoftRankingGraph {n : ℕ} (p : Convexity.StdSimplex ℝ (Fin n)) :
+    OrderedPair n → ℝ :=
+  fun e => closedSoftRanking p e.1.1 e.1.2
+
+@[simp]
+theorem closedSoftRankingGraph_apply {n : ℕ} (p : Convexity.StdSimplex ℝ (Fin n))
+    (e : OrderedPair n) :
+    closedSoftRankingGraph p e = closedSoftRanking p e.1.1 e.1.2 := by
+  unfold closedSoftRankingGraph; rfl
+
 /-- The situational expert graph $G_u^{\vec{p}}$ represented by its edge-weight vector on
 `OrderedPair n`. -/
+@[nolint defsWithUnderscore]
 noncomputable def situationalExpertGraph {n : ℕ} (p : PosSimplex n) : OrderedPair n → ℝ :=
   fun e => situationalOpinion p e.1.1 e.1.2
 
@@ -165,7 +224,13 @@ theorem situationalExpertGraph_apply {n : ℕ} (p : PosSimplex n) (e : OrderedPa
     situationalExpertGraph p e = situationalOpinion p e.1.1 e.1.2 := by
   unfold situationalExpertGraph; rfl
 
+theorem closedSoftRankingGraph_posSimplex {n : ℕ} (p : PosSimplex n) :
+    closedSoftRankingGraph p.1 = situationalExpertGraph p := by
+  ext e
+  simp [closedSoftRankingGraph_apply, situationalExpertGraph_apply, closedSoftRanking_posSimplex]
+
 /-- Restriction of a situational expert graph to upper-triangular pairs `UpperPair n`. -/
+@[nolint defsWithUnderscore]
 noncomputable def upperSituationalExpertGraph {n : ℕ} (p : PosSimplex n) : UpperPair n → ℝ :=
   fun e => situationalExpertGraph p (upperToOrdered e)
 
@@ -176,6 +241,7 @@ theorem upperSituationalExpertGraph_apply {n : ℕ} (p : PosSimplex n) (e : Uppe
 
 /-- Aggregate expert opinion $f_d(e) = \mathbb{E}_d[f_u(e)] = \sum_{u \in \mathcal{U}} d(u) f_u(e)$
 over a finite state alphabet `ι`. -/
+@[nolint defsWithUnderscore]
 noncomputable def aggregateOpinion {n : ℕ} {ι : Type*} [Fintype ι]
     (d : Convexity.StdSimplex ℝ ι) (P : ι → PosSimplex n) (i j : Fin n) : ℝ :=
   ∑ u : ι, d.weights u * situationalOpinion (P u) i j
@@ -206,6 +272,7 @@ theorem aggregateOpinion_flip {n : ℕ} {ι : Type*} [Fintype ι]
 
 /-- The aggregate expert graph $G_d^{\vec{P}}$ represented by its edge-weight vector on
 `OrderedPair n`. -/
+@[nolint defsWithUnderscore]
 noncomputable def expertGraph {n : ℕ} {ι : Type*} [Fintype ι]
     (d : Convexity.StdSimplex ℝ ι) (P : ι → PosSimplex n) : OrderedPair n → ℝ :=
   fun e => aggregateOpinion d P e.1.1 e.1.2
@@ -224,6 +291,7 @@ theorem expertGraph_eq_sum {n : ℕ} {ι : Type*} [Fintype ι]
 
 /-- Predicate characterizing whether an edge-weight vector `f : OrderedPair n → ℝ` arises as an
 expert graph $G_d^{\vec{P}}$ over some finite state alphabet `Fin k`. -/
+@[nolint defsWithUnderscore]
 def IsExpertGraph (n : ℕ) (f : OrderedPair n → ℝ) : Prop :=
   ∃ (k : ℕ) (d : Convexity.StdSimplex ℝ (Fin k)) (P : Fin k → PosSimplex n),
     expertGraph d P = f
@@ -235,6 +303,7 @@ theorem isExpertGraph_iff {n : ℕ} {f : OrderedPair n → ℝ} :
   unfold IsExpertGraph; rfl
 
 /-- The set $\mathcal{G}$ of all expert graphs on `Fin n`. -/
+@[nolint defsWithUnderscore]
 def expertGraphSet (n : ℕ) : Set (OrderedPair n → ℝ) :=
   {f | IsExpertGraph n f}
 
@@ -273,6 +342,7 @@ theorem isExpertGraph_iff_mem_convexHull {n : ℕ} {f : OrderedPair n → ℝ} :
 
 /-- The ranking graph $H_r$ associated with a permutation `σ : Equiv.Perm (Fin n)` (where
 `σ k` is the `k`-th ranked candidate, so `a` is preferred over `b` iff `σ.symm a < σ.symm b`). -/
+@[nolint defsWithUnderscore]
 def rankingGraph {n : ℕ} (σ : Equiv.Perm (Fin n)) : OrderedPair n → ℝ :=
   fun e => if σ.symm e.1.1 < σ.symm e.1.2 then 1 else 0
 
@@ -295,6 +365,7 @@ theorem rankingGraph_flip {n : ℕ} (σ : Equiv.Perm (Fin n)) (e : OrderedPair n
     simp [hgt, hnot]
 
 /-- Restriction of a ranking graph to upper-triangular pairs `UpperPair n`. -/
+@[nolint defsWithUnderscore]
 def upperRankingGraph {n : ℕ} (σ : Equiv.Perm (Fin n)) : UpperPair n → ℝ :=
   fun e => rankingGraph σ (upperToOrdered e)
 
@@ -305,6 +376,7 @@ theorem upperRankingGraph_apply {n : ℕ} (σ : Equiv.Perm (Fin n)) (e : UpperPa
 
 /-- The linear ordering graph (LOG) $H_w$ associated with a weight function
 `w : Equiv.Perm (Fin n) → ℝ`, defined by $f_w(e) = \sum_{r \in \mathcal{R}} w(r) f_r(e)$. -/
+@[nolint defsWithUnderscore]
 def linearOrderingGraph {n : ℕ} (w : Equiv.Perm (Fin n) → ℝ) : OrderedPair n → ℝ :=
   ∑ σ : Equiv.Perm (Fin n), w σ • rankingGraph σ
 
@@ -319,6 +391,7 @@ theorem linearOrderingGraph_apply {n : ℕ} (w : Equiv.Perm (Fin n) → ℝ) (e 
 
 /-- The closed linear ordering polytope $\overline{\mathrm{Co}}(\mathcal{H}_{\mathcal{R}})$
 in `OrderedPair n → ℝ`. -/
+@[nolint defsWithUnderscore]
 def linearOrderingPolytope (n : ℕ) : Set (OrderedPair n → ℝ) :=
   convexHull ℝ (Set.range (rankingGraph (n := n)))
 
@@ -333,6 +406,7 @@ theorem mem_linearOrderingPolytope_iff {n : ℕ} {f : OrderedPair n → ℝ} :
 
 /-- The open linear ordering polytope $\mathrm{Co}(\mathcal{H}_{\mathcal{R}})$, defined as the
 relative interior `intrinsicInterior ℝ` of `linearOrderingPolytope n`. -/
+@[nolint defsWithUnderscore]
 def openLinearOrderingPolytope (n : ℕ) : Set (OrderedPair n → ℝ) :=
   intrinsicInterior ℝ (linearOrderingPolytope n)
 
@@ -342,6 +416,7 @@ theorem mem_openLinearOrderingPolytope_iff {n : ℕ} {f : OrderedPair n → ℝ}
   unfold openLinearOrderingPolytope; rfl
 
 /-- The closed linear ordering polytope projected onto upper-triangular pairs `UpperPair n → ℝ`. -/
+@[nolint defsWithUnderscore]
 def upperLinearOrderingPolytope (n : ℕ) : Set (UpperPair n → ℝ) :=
   convexHull ℝ (Set.range (upperRankingGraph (n := n)))
 
@@ -357,6 +432,7 @@ theorem mem_upperLinearOrderingPolytope_iff {n : ℕ} {f : UpperPair n → ℝ} 
 
 /-- The topological interior of the upper-triangular linear ordering polytope in
 `UpperPair n → ℝ`. -/
+@[nolint defsWithUnderscore]
 def openUpperLinearOrderingPolytope (n : ℕ) : Set (UpperPair n → ℝ) :=
   interior (upperLinearOrderingPolytope n)
 

@@ -23,9 +23,9 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 /-!
 # Tennis Serve Biomechanics: 24-Channel IMU Time Series, Fourier Features, and VA Index
 
-Formalizes the tennis serve application of Section 3 (`\label{sec:application}`, Equation
-`\eqref{eq:vaindex}`, Figure `\ref{fig:segments}` in `fig11.jpg`, and Figure `\ref{fig:vapoints}` in
-`fig12.jpg`) of Ciszewski, Söhl, Leenen, van Trigt, and Jongbloed (`arXiv:2305.02685v1`):
+Formalizes the tennis serve application of Section 3.1 (`main.tex`, lines 389–485, Eq. (7),
+Figure 2 in `fig11.jpg`, and Figure 3 in `fig12.jpg`) of Ciszewski, Söhl, Leenen, van Trigt, and
+Jongbloed (`arXiv:2305.02685v1`):
 
 - **24-dimensional IMU time-series model (`fig11.jpg`)**: Four body segments (`Fin 4`: trunk
   `0` / `IMU0`, pelvis `1` / `IMU1`, upper arm `2` / `IMU2`, lower arm `3` / `IMU3`) $\times$ two
@@ -38,7 +38,7 @@ Formalizes the tennis serve application of Section 3 (`\label{sec:application}`,
   integral coefficients in `EuclideanSpace ℝ (IMUFeatureIndex K)` of dimension $24(2K + 1)$,
   together with continuity (`continuous_imuFourierProjection`) and Borel measurability
   (`measurable_imuFourierProjection`).
-- **Velocity-Accuracy (VA) index**: Formalization `vaIndex` of Equation `\eqref{eq:vaindex}`,
+- **Velocity-Accuracy (VA) index**: Formalization `vaIndex` of Eq. (7),
   $$\mathrm{VA\ index} = \frac{(\mathrm{ball\ velocity\ (kph)})^2}{100} \times
   \frac{\mathrm{achieved\ points}}{9},$$
   with nonnegativity, fault-zero characterization, speed/point monotonicity, and upper bound
@@ -51,32 +51,36 @@ Formalizes the tennis serve application of Section 3 (`\label{sec:application}`,
   characterization, and explicit landing witnesses for all five point tiers.
 - **Permutation test bridges**: Connection to `RegressionNullHypothesis`
   (`tennisServe_nullHypothesis_of_indepFun`, `serveVAIndex_nullHypothesis_of_indepFun`) when a
-  response is independent of the IMU trajectory, and boundary behavior of `sampleRSquared` on
-  all-fault serve samples (`sampleRSquared_serveVAIndex_all_faults`).
+  response is independent of the IMU trajectory, vanishing of the VA-index vector and its total
+  sum of squares $\mathrm{TSS}(y) = 0$ on all-fault serve samples
+  (`sampleRSquared_serveVAIndex_all_faults`), and strict positivity `0 < TSS(y)` when both a
+  fault and a positive-velocity valid serve occur
+  (`totalSumSquares_serveVAIndex_pos_of_fault_and_valid`).
 
 ## Source correspondence
 
 - `main.tex` (`arXiv:2305.02685v1`, Section 3.1):
-  - Figure `\ref{fig:segments}` (`fig11.jpg`): `trunkSegment`, `pelvisSegment`, `upperArmSegment`,
+  - Figure 2 (`fig11.jpg`): `trunkSegment`, `pelvisSegment`, `upperArmSegment`,
     `lowerArmSegment`, `accelerometerSensor`, `gyroscopeSensor`, `IMUSample`, `finrank_imuSample`,
     `IMUTimeSeries`, `IMUFeatureIndex`, `card_imuFeatureIndex`, `imuFourierProjection`,
     `continuous_imuFourierProjection`, `measurable_imuFourierProjection`.
-  - Equation `\eqref{eq:vaindex}`: `vaIndex`, `vaIndex_nonneg`, `vaIndex_zero_points`,
+  - Eq. (7): `vaIndex`, `vaIndex_nonneg`, `vaIndex_zero_points`,
     `vaIndex_nine_points`, `vaIndex_le_sq_div_hundred`, `vaIndex_mono_velocity`,
     `vaIndex_mono_points`.
-  - Figure `\ref{fig:vapoints}` (`fig12.jpg`): `CourtSide`, `serviceBoxWidth`, `serviceBoxLength`,
+  - Figure 3 (`fig12.jpg`): `CourtSide`, `serviceBoxWidth`, `serviceBoxLength`,
     `inServiceBox`, `deuceWideServePoints`, `wideServePoints`, `wideServePoints_mem_targets`,
     `wideServePoints_eq_zero_iff`, `wideServePoints_ad_reflect`, `serveVAIndex`,
     `serveVAIndex_eq_zero_of_fault`.
   - Application to permutation testing: `tennisServe_nullHypothesis_of_indepFun`,
-    `serveVAIndex_nullHypothesis_of_indepFun`, `sampleRSquared_serveVAIndex_all_faults`.
+    `serveVAIndex_nullHypothesis_of_indepFun`, `sampleRSquared_serveVAIndex_all_faults`,
+    `totalSumSquares_serveVAIndex_pos_of_fault_and_valid`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2305_02685
 
@@ -88,26 +92,26 @@ section IMUData
 
 /-- Body-segment index (`Fin 4`) matching `fig11.jpg`: trunk (`0`, `IMU0`), pelvis (`1`,
 `IMU1`), upper arm (`2`, `IMU2`), and lower arm (`3`, `IMU3`). -/
-def trunkSegment : Fin 4 := 0
+@[nolint defsWithUnderscore] def trunkSegment : Fin 4 := 0
 
 /-- Pelvis segment index (`1 : Fin 4`, `IMU1` in `fig11.jpg`). -/
-def pelvisSegment : Fin 4 := 1
+@[nolint defsWithUnderscore] def pelvisSegment : Fin 4 := 1
 
 /-- Upper arm segment index (`2 : Fin 4`, `IMU2` in `fig11.jpg`). -/
-def upperArmSegment : Fin 4 := 2
+@[nolint defsWithUnderscore] def upperArmSegment : Fin 4 := 2
 
 /-- Lower arm segment index (`3 : Fin 4`, `IMU3` in `fig11.jpg`). -/
-def lowerArmSegment : Fin 4 := 3
+@[nolint defsWithUnderscore] def lowerArmSegment : Fin 4 := 3
 
 /-- Triaxial sensor index (`Fin 2`): accelerometer (`0`), gyroscope (`1`). -/
-def accelerometerSensor : Fin 2 := 0
+@[nolint defsWithUnderscore] def accelerometerSensor : Fin 2 := 0
 
 /-- Gyroscope sensor index (`1 : Fin 2`). -/
-def gyroscopeSensor : Fin 2 := 1
+@[nolint defsWithUnderscore] def gyroscopeSensor : Fin 2 := 1
 
 /-- Single-instant 24-channel IMU measurement across 4 body segments, 2 triaxial sensors, and 3
 spatial axes. -/
-abbrev IMUSample : Type :=
+@[nolint defsWithUnderscore] abbrev IMUSample : Type :=
   Fin 4 → Fin 2 → EuclideanSpace ℝ (Fin 3)
 
 /-- The instantaneous IMU measurement space is 24-dimensional ($4 \times 2 \times 3 = 24$). -/
@@ -115,11 +119,11 @@ theorem finrank_imuSample : Module.finrank ℝ IMUSample = 24 := by
   simp [IMUSample, Module.finrank_pi_fintype]
 
 /-- Continuous IMU time-series trajectory on the compact time interval $[0, T]$. -/
-abbrev IMUTimeSeries (T : ℝ) : Type :=
+@[nolint defsWithUnderscore] abbrev IMUTimeSeries (T : ℝ) : Type :=
   C(Set.Icc (0 : ℝ) T, IMUSample)
 
 /-- Index type for DC and $K$-harmonic cosine/sine Fourier features across all 24 IMU channels. -/
-abbrev IMUFeatureIndex (K : ℕ) : Type :=
+@[nolint defsWithUnderscore] abbrev IMUFeatureIndex (K : ℕ) : Type :=
   Fin 4 × Fin 2 × Fin 3 × (Unit ⊕ Fin K ⊕ Fin K)
 
 /-- Dimension of the $K$-harmonic Fourier feature vector across all 24 IMU channels:
@@ -207,7 +211,8 @@ private noncomputable def imuFourierModeCLM {T : ℝ} (hT : 0 ≤ T) (seg : Fin 
 /-- Continuous linear Fourier feature extraction mapping a 24-channel continuous IMU time series
 on $[0, T]$ ($0 \le T$) to its DC integral and $K$-harmonic cosine and sine coefficients in
 `EuclideanSpace ℝ (IMUFeatureIndex K)`. -/
-@[no_expose] noncomputable def imuFourierProjection {T : ℝ} (hT : 0 ≤ T) (K : ℕ) :
+@[nolint defsWithUnderscore]
+noncomputable def imuFourierProjection {T : ℝ} (hT : 0 ≤ T) (K : ℕ) :
     IMUTimeSeries T →L[ℝ] EuclideanSpace ℝ (IMUFeatureIndex K) :=
   (EuclideanSpace.equiv (IMUFeatureIndex K) ℝ).symm.toContinuousLinearMap.comp
     (ContinuousLinearMap.pi fun idx ↦ match idx with
@@ -243,7 +248,7 @@ section TennisServeScoring
 /-- Velocity-Accuracy (VA) index for a single tennis serve:
 $$\mathrm{VA\ index} = \frac{(\mathrm{ball\ velocity\ (kph)})^2}{100} \times
 \frac{\mathrm{achieved\ points}}{9}.$$ -/
-noncomputable def vaIndex (velocityKph points : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def vaIndex (velocityKph points : ℝ) : ℝ :=
   (velocityKph ^ 2 / 100) * (points / 9)
 
 lemma vaIndex_def (velocityKph points : ℝ) :
@@ -298,19 +303,22 @@ inductive CourtSide : Type
   | ad
   deriving DecidableEq
 
+attribute [nolint defsWithUnderscore] instDecidableEqCourtSide
+
 /-- Width of a standard singles service box in meters ($4.12\,\mathrm{m}$, `fig12.jpg`). -/
-noncomputable def serviceBoxWidth : ℝ := 412 / 100
+@[expose, nolint defsWithUnderscore] noncomputable def serviceBoxWidth : ℝ := 412 / 100
 
 /-- Length of a standard service box from the net to the service line in meters
 ($6.40\,\mathrm{m}$, `fig12.jpg`). -/
-noncomputable def serviceBoxLength : ℝ := 640 / 100
+@[expose, nolint defsWithUnderscore] noncomputable def serviceBoxLength : ℝ := 640 / 100
 
 /-- Predicate asserting that a landing coordinate $(x, y) \in \mathbb{R}^2$ lies inside the valid
 $[0, 4.12] \times [0, 6.40]$ service box (where $x$ is measured laterally from the left edge of
 the box and $y$ longitudinally from the net). -/
-def inServiceBox (p : ℝ × ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore] def inServiceBox (p : ℝ × ℝ) : Prop :=
   0 ≤ p.1 ∧ p.1 ≤ serviceBoxWidth ∧ 0 ≤ p.2 ∧ p.2 ≤ serviceBoxLength
 
+@[nolint defsWithUnderscore]
 noncomputable instance instDecidableInServiceBox (p : ℝ × ℝ) : Decidable (inServiceBox p) :=
   inferInstanceAs (Decidable (0 ≤ p.1 ∧ p.1 ≤ serviceBoxWidth ∧ 0 ≤ p.2 ∧ p.2 ≤ serviceBoxLength))
 
@@ -321,7 +329,7 @@ lemma inServiceBox_def (p : ℝ × ℝ) :
 /-- Serve Tennis Test (STT) wide-serve target point assignment on the Deuce court (`fig12.jpg`,
 left diagram), assigning $9, 6, 3, 1$ points inside the $4.12 \times 6.40\,\mathrm{m}$ service box
 and $0$ points for faults outside the box. -/
-noncomputable def deuceWideServePoints (p : ℝ × ℝ) : ℕ :=
+@[expose, nolint defsWithUnderscore] noncomputable def deuceWideServePoints (p : ℝ × ℝ) : ℕ :=
   if ¬ inServiceBox p then 0
   else if p.2 ≤ 121 / 100 then
     if p.1 ≤ 76 / 100 then 6
@@ -337,6 +345,7 @@ noncomputable def deuceWideServePoints (p : ℝ × ℝ) : ℕ :=
 /-- Serve Tennis Test (STT) wide-serve point assignment for both Deuce and AD courts
 (`fig12.jpg`), where the AD court target zones are the lateral mirror image
 $x \mapsto 4.12 - x$ of the Deuce court zones. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def wideServePoints (side : CourtSide) (p : ℝ × ℝ) : ℕ :=
   match side with
   | CourtSide.deuce => deuceWideServePoints p
@@ -450,6 +459,7 @@ theorem exists_deuceWideServePoints_tiers :
 
 /-- Composite Velocity-Accuracy index for a tennis serve at speed `velocityKph` landing at court
 coordinates `landing` on court side `side`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def serveVAIndex (side : CourtSide) (velocityKph : ℝ) (landing : ℝ × ℝ) : ℝ :=
   vaIndex velocityKph (wideServePoints side landing)
 
@@ -511,21 +521,40 @@ theorem serveVAIndex_nullHypothesis_of_indepFun {Ω : Type*} [MeasurableSpace Ω
   tennisServe_nullHypothesis_of_indepFun hT K hℱ hVAS
 
 /-- When every serve in an $n$-serve sample is a fault (`∀ i, ¬ inServiceBox (landing i)`), the
-VA-index response vector vanishes identically (`serveVAIndex = 0`) and the sample coefficient of
-determination satisfies `sampleRSquared f x y = 1` for every predictor `f` (due to zero total sum
-of squares $\mathrm{TSS}(y) = 0$). -/
-theorem sampleRSquared_serveVAIndex_all_faults {𝒳 : Type*} {n : ℕ}
-    (f : 𝒳 → ℝ) (x : Fin n → 𝒳)
+VA-index response vector vanishes identically (`serveVAIndex = 0`) and its total sum of squares
+vanishes ($\mathrm{TSS}(y) = 0$), so the denominator of $R^2$ in Eq. (5) vanishes and $R^2$ lies
+outside its nondegenerate domain $0 < \mathrm{TSS}(y)$. -/
+theorem sampleRSquared_serveVAIndex_all_faults {n : ℕ}
     (side : Fin n → CourtSide) (velocityKph : Fin n → ℝ) (landing : Fin n → ℝ × ℝ)
     (hfaults : ∀ i : Fin n, ¬ inServiceBox (landing i)) :
     (fun i ↦ serveVAIndex (side i) (velocityKph i) (landing i)) = 0 ∧
-      sampleRSquared f x (fun i ↦ serveVAIndex (side i) (velocityKph i) (landing i)) = 1 := by
+      Statistics.totalSumSquares (fun i ↦ serveVAIndex (side i) (velocityKph i) (landing i)) =
+        0 := by
   have hy : (fun i ↦ serveVAIndex (side i) (velocityKph i) (landing i)) = 0 := by
     ext i
     exact serveVAIndex_eq_zero_of_fault (side i) (velocityKph i) (hfaults i)
   refine ⟨hy, ?_⟩
-  rw [hy, sampleRSquared_def, Statistics.sampleMean_def]
-  simp
+  rw [hy]
+  exact Statistics.totalSumSquares_const 0
+
+/-- Whenever an $n$-serve sample contains both a fault (`¬ inServiceBox (landing i₀)`) and a
+valid serve with nonzero ball velocity (`inServiceBox (landing i₁)` and `velocityKph i₁ ≠ 0`),
+the VA-index response vector has strictly positive total sum of squares `0 < TSS(y)`, placing
+`sampleRSquared` in its nondegenerate domain. -/
+theorem totalSumSquares_serveVAIndex_pos_of_fault_and_valid {n : ℕ}
+    (side : Fin n → CourtSide) (velocityKph : Fin n → ℝ) (landing : Fin n → ℝ × ℝ)
+    {i₀ i₁ : Fin n} (hfault : ¬ inServiceBox (landing i₀))
+    (hvalid : inServiceBox (landing i₁)) (hvel : velocityKph i₁ ≠ 0) :
+    0 < Statistics.totalSumSquares
+      (fun i ↦ serveVAIndex (side i) (velocityKph i) (landing i)) := by
+  refine Statistics.totalSumSquares_pos_of_ne (s := i₀) (t := i₁) ?_
+  rw [serveVAIndex_eq_zero_of_fault (side i₀) (velocityKph i₀) hfault]
+  have hpts : (0 : ℝ) < (wideServePoints (side i₁) (landing i₁) : ℝ) := by
+    exact_mod_cast (wideServePoints_pos_iff (side i₁) (landing i₁)).2 hvalid
+  have hva : 0 < serveVAIndex (side i₁) (velocityKph i₁) (landing i₁) := by
+    rw [serveVAIndex_def, vaIndex_def]
+    exact mul_pos (div_pos (sq_pos_of_ne_zero hvel) (by norm_num)) (div_pos hpts (by norm_num))
+  exact hva.ne
 
 end PermutationFrameworkBridges
 

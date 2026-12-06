@@ -22,59 +22,59 @@ import Mathlib.Probability.Independence.InfinitePi
 import Mathlib.Probability.Moments.Variance
 
 /-!
-# $\ell_2$-Norm Path-Length Bounds and Erratum 3 Analysis
+# $\ell_2$-Norm Path-Length Bounds and Note 3 Analysis
 
 This module formalizes the $\ell_2$-norm ambiguity set path-length bounds of Aigner et al.
 (*Data-driven Distributionally Robust Optimization over Time*, `arXiv:2304.05377v1`, Section 3.2
-and Appendix A.2) together with an explicit counterexample to Erratum 3:
+and Appendix A.2) together with an explicit counterexample to the un-repaired step bound (Note 3):
 
 1. **Analytic path-length bounds**: `l2PathBound`, `l2LinearPathBound`, nonnegativity
    (`l2PathBound_nonneg`, `l2LinearPathBound_nonneg`), and sublinear `o(T)` growth rate
    (`l2PathBound_div_tendsto_zero`).
-2. **Repaired consecutive-step bounds (`\label{lemma:l2_shrinking_difference}`)**:
+2. **Repaired consecutive-step bounds (Lemma 6.8)**:
    `lemma_l2_shrinking_difference` (exact compiled constant `4` at `t = 1`, repaired factor `8` for
    `t ≥ 2` on general center sequences) and `lemma_l2_shrinking_difference_seq` (sharp `+ √2 / t`
    step bound for `l2AmbiguitySetSeq`).
-3. **Verbatim cumulative path-length theorems (`\label{lemma:all_path_lengths}` (3),
-   `\label{thm:path_length_bounds}` (3))**: `lemma_all_path_lengths_l2`,
+3. **Verbatim cumulative path-length theorems (Lemma 3.3 (3),
+   Theorem 6.11 (3))**: `lemma_all_path_lengths_l2`,
    `thm_path_length_bounds_l2`, `thm_path_length_bounds_l2_infinite`, and
    `thm_path_length_bounds_l2_iid` (simultaneous uniform inclusion + path-length bounds).
-4. **Erratum 3 counterexample**: `erratum_l2_shrinking_difference_counterexample` constructs a
+4. **Note 3 counterexample**: `erratum_l2_shrinking_difference_counterexample` constructs a
    genuine i.i.d. uniform binary stream on `ℕ → Fin 2` with `pStar = ![1/2, 1/2]` and `δ = 1/2`
    certifying all `1 - deltaSeq δ t` and `1 - δ` containment bounds while refuting the
    preprint's factor-`4` bound at `t = 1000` via Chebyshev's inequality.
 
 ## Main declarations
 
-- `Papers.«arxiv-2304.05377».l2PathBound`, `Papers.«arxiv-2304.05377».l2PathBound_def`,
-  `Papers.«arxiv-2304.05377».l2PathBound_nonneg`,
-  `Papers.«arxiv-2304.05377».l2PathBound_div_tendsto_zero`
-- `Papers.«arxiv-2304.05377».l2LinearPathBound`, `Papers.«arxiv-2304.05377».l2LinearPathBound_def`,
-  `Papers.«arxiv-2304.05377».l2LinearPathBound_nonneg`
-- `Papers.«arxiv-2304.05377».l2Radius_deltaSeq_eq`,
-  `Papers.«arxiv-2304.05377».lemma_l2_shrinking_difference`,
-  `Papers.«arxiv-2304.05377».lemma_l2_shrinking_difference_seq`
-- `Papers.«arxiv-2304.05377».lemma_all_path_lengths_l2`,
-  `Papers.«arxiv-2304.05377».thm_path_length_bounds_l2`,
-  `Papers.«arxiv-2304.05377».thm_path_length_bounds_l2_infinite`,
-  `Papers.«arxiv-2304.05377».thm_path_length_bounds_l2_iid`
-- `Papers.«arxiv-2304.05377».erratum_l2_shrinking_difference_counterexample`
+- `Papers.arxiv_2304_05377.l2PathBound`, `Papers.arxiv_2304_05377.l2PathBound_def`,
+  `Papers.arxiv_2304_05377.l2PathBound_nonneg`,
+  `Papers.arxiv_2304_05377.l2PathBound_div_tendsto_zero`
+- `Papers.arxiv_2304_05377.l2LinearPathBound`, `Papers.arxiv_2304_05377.l2LinearPathBound_def`,
+  `Papers.arxiv_2304_05377.l2LinearPathBound_nonneg`
+- `Papers.arxiv_2304_05377.l2Radius_deltaSeq_eq`,
+  `Papers.arxiv_2304_05377.lemma_l2_shrinking_difference`,
+  `Papers.arxiv_2304_05377.lemma_l2_shrinking_difference_seq`
+- `Papers.arxiv_2304_05377.lemma_all_path_lengths_l2`,
+  `Papers.arxiv_2304_05377.thm_path_length_bounds_l2`,
+  `Papers.arxiv_2304_05377.thm_path_length_bounds_l2_infinite`,
+  `Papers.arxiv_2304_05377.thm_path_length_bounds_l2_iid`
+- `Papers.arxiv_2304_05377.erratum_l2_shrinking_difference_counterexample`
 
 ## Source correspondence
 
 Anchored to `dro_via_online_learning.tex` Section 3.2 and
 `extension.tex` Appendix A.2 (all theorems formalized under standard Lean axioms):
 
-- `lemma:l2_shrinking_difference`: `lemma_l2_shrinking_difference`,
+- Lemma 6.8: `lemma_l2_shrinking_difference`,
   `lemma_l2_shrinking_difference_seq`, `erratum_l2_shrinking_difference_counterexample`
-- `lemma:all_path_lengths` (3), `thm:path_length_bounds` (3): `lemma_all_path_lengths_l2`,
+- Lemma 3.3 (3), Theorem 6.11 (3): `lemma_all_path_lengths_l2`,
   `thm_path_length_bounds_l2`, `thm_path_length_bounds_l2_infinite`,
   `thm_path_length_bounds_l2_iid`
 
 ## Formalization notes
 
-**Erratum 3 ($\ell_2$ consecutive-step triangle inequality at $t \ge 3$)**: In `extension.tex`
-`\label{lemma:l2_shrinking_difference}`, bounding $\|x - p^*\|_2 \le \varepsilon_{t-1}$ omits the
+**Note 3 ($\ell_2$ consecutive-step triangle inequality at $t \ge 3$)**: In `extension.tex`
+Lemma 6.8, bounding $\|x - p^*\|_2 \le \varepsilon_{t-1}$ omits the
 factor `2` (ball diameter vs. radius). For the empirical sequence `l2AmbiguitySetSeq`, $\|x - y\|_2$
 exceeds $4\sqrt{|S|\log(\pi(t-1)/\sqrt{3\delta})/(t-1)}$ at $t = 1000$ (`δ = 1/2`) with probability
 exceeding $1 - 100/3996 > 1/2$ (`erratum_l2_shrinking_difference_counterexample`), while adding
@@ -465,7 +465,7 @@ private lemma fin2_uniform_iid_space :
 
 end L2Helpers
 
-/-! ### 2. $\ell_2$-Norm Path-Length Bounds and Erratum 3 -/
+/-! ### 2. $\ell_2$-Norm Path-Length Bounds and Note 3 -/
 
 section L2PathLengths
 
@@ -599,7 +599,7 @@ private lemma l2_step_diff_of_mem_pStar {S : Type*} [Fintype S] (pHat : ℕ → 
               ((t - 1 : ℕ) : ℝ)) := by rw [l2Radius_deltaSeq_eq S hδ0 ht1_pos]; ring
 
 /-- **Repaired consecutive $\ell_2$-norm distance bound for general center sequences**
-(`\label{lemma:l2_shrinking_difference}`): with probability at least `1 - δ`, `‖x - y‖₂` satisfies
+(Lemma 6.8): with probability at least `1 - δ`, `‖x - y‖₂` satisfies
 the exact compiled `t = 1` bound `4 √(|S| log(π / √(3 δ)))` for `x ∈ P_0, y ∈ P_1` and the repaired
 `t ≥ 2` bound `8 √(|S| log(π (t - 1) / √(3 δ)) / (t - 1))` for `x ∈ P_{t-1}, y ∈ P_t` (where factor
 `8` corrects the omitted diameter factor of `2` in the source proof for `t ≥ 2`). -/
@@ -641,7 +641,7 @@ theorem lemma_l2_shrinking_difference {Ω S : Type*} [MeasurableSpace Ω] [Finty
 
 /-- **Sharp consecutive $\ell_2$-norm step bound for the empirical ambiguity sequence**
 `l2AmbiguitySetSeq X δ`: holds deterministically for all `ω`, with `+ √2 / t` repairing
-`\label{lemma:l2_shrinking_difference}` for `t ≥ 3`. -/
+Lemma 6.8 for `t ≥ 3`. -/
 theorem lemma_l2_shrinking_difference_seq {Ω S : Type*} [Fintype S] [DecidableEq S]
     (X : ℕ → Ω → S) {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1) (ω : Ω) :
     (∀ x ∈ l2AmbiguitySetSeq X δ 0 ω, ∀ y ∈ l2AmbiguitySetSeq X δ 1 ω,
@@ -1151,7 +1151,7 @@ theorem thm_path_length_bounds_l2_infinite {Ω S : Type*} [MeasurableSpace Ω] [
       fun pt qt hmem ↦ l2_linear_path_le_of_mem X hδ0 hδ1 hT ω hmem⟩
   rw [heq, probReal_univ]; linarith
 
-/-- **Verified $\ell_2$-norm quadratic path-length bound** (`\label{lemma:all_path_lengths}` (3)):
+/-- **Verified $\ell_2$-norm quadratic path-length bound** (Lemma 3.3 (3)):
 holds deterministically for all `ω`, hence with probability at least `1 - δ` for every probability
 measure `μ`. -/
 theorem lemma_all_path_lengths_l2 {Ω S : Type*} [MeasurableSpace Ω] [Fintype S] [DecidableEq S]
@@ -1163,7 +1163,7 @@ theorem lemma_all_path_lengths_l2 {Ω S : Type*} [MeasurableSpace Ω] [Fintype S
         ∑ t ∈ Finset.Icc 1 T, (1 / 2 : ℝ) * ‖pt t - qt t‖ ^ 2 ≤ l2PathBound S δ T} :=
   (thm_path_length_bounds_l2_infinite X hδ0 hδ1).trans (measureReal_mono fun _ hω ↦ (hω T hT).1)
 
-/-- **Verified joint $\ell_2$-norm path-length bounds** (`\label{thm:path_length_bounds}` (3)):
+/-- **Verified joint $\ell_2$-norm path-length bounds** (Theorem 6.11 (3)):
 both `l2PathBound S δ T` and `l2LinearPathBound S δ T` hold with probability at least `1 - δ`. -/
 theorem thm_path_length_bounds_l2 {Ω S : Type*} [MeasurableSpace Ω] [Fintype S] [DecidableEq S]
     {μ : Measure Ω} [IsProbabilityMeasure μ] (X : ℕ → Ω → S) {δ : ℝ} (hδ0 : 0 < δ)
@@ -1207,8 +1207,8 @@ theorem thm_path_length_bounds_l2_iid {Ω S : Type*} [MeasurableSpace Ω] [Finty
   exact ⟨hω, fun pt qt hmem ↦ l2_quad_path_le_of_mem X hδ0 hδ1 hT ω hmem,
     fun pt qt hmem ↦ l2_linear_path_le_of_mem X hδ0 hδ1 hT ω hmem⟩
 
-/-- **Erratum 3 disproof of factor-`4` $\ell_2$ consecutive-step bound**
-(`\label{lemma:l2_shrinking_difference}`): on an i.i.d. uniform binary process `(Ω, μ, X)` with
+/-- **Note 3 disproof of factor-`4` $\ell_2$ consecutive-step bound**
+(Lemma 6.8): on an i.i.d. uniform binary process `(Ω, μ, X)` with
 `pStar = ![1/2, 1/2]` and `δ = 1/2`, `l2AmbiguitySetSeq X δ` satisfies all individual and uniform
 containment guarantees, yet fails the preprint's factor-`4` bound at `t = 1000` with probability
 strictly below `1 - δ` (certified via Chebyshev's inequality on `empiricalDist X 999 ω 0`). -/

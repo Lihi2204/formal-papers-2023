@@ -37,8 +37,7 @@ Koltai) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`)
 
 ## Source correspondence
 
-- Example 21 `\label{example:piecewise_expanding_interval_map}`, Table 2 `\label{Tab:sv_tripling}`,
-  and Remark 22 `\label{remark:coherent_set_sizes}` (`bibliography.tex`, lines 1540–1608).
+- Example 21, Table 2, and Remark 22 (`bibliography.tex`, lines 1540–1608).
 -/
 
 public section

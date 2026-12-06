@@ -51,7 +51,7 @@ Sinkhorn divergence* (`arXiv:2305.15196v1`).
 ## Source correspondence
 
 From `iclr2024_final.tex` (`arXiv:2305.15196v1`):
-* `\label{pro:error_analy}` (lines 154–161): `abs_domainRisk_sub_le_half_tildeHDivergence`,
+* Proposition 2.1 (lines 154–161): `abs_domainRisk_sub_le_half_tildeHDivergence`,
   `domain_generalization_risk_bound`, `domain_generalization_risk_bound_unit`,
   `domain_generalization_risk_bound_joint`, `exists_argmin_domain_generalization_risk_bound`,
   `exists_argmin_sourceMarginalHull_domain_generalization_risk_bound`,
@@ -59,7 +59,7 @@ From `iclr2024_final.tex` (`arXiv:2305.15196v1`):
 
 ## Formalization notes
 
-In `\label{pro:error_analy}` (lines 155–160 of `iclr2024_final.tex`), two statement discrepancies
+In Proposition 2.1 (`iclr2024_final.tex:155–160`), two statement discrepancies
 arise when restating Theorem 1 of Albuquerque et al. (2019) for `[0, 1]`-valued hypotheses:
 1. Writing `d_H(ℙ^T_𝒳, ℙ^*_𝒳)` instead of `d_{H̃}(ℙ^T_𝒳, ℙ^*_𝒳)` in the second term fails even
    for binary `{0, 1}`-valued measurable hypotheses with `f^k, f^T ∈ H`
@@ -67,8 +67,8 @@ arise when restating Theorem 1 of Albuquerque et al. (2019) for `[0, 1]`-valued 
 2. Omitting the realizability assumption `f^k ∈ H`, `f^T ∈ H` fails even after replacing `d_H` by
    `d_{H̃}` (`Papers.arxiv_2305_15196.exists_counterexample_domainRisk_unrealizable`).
 Both conditions are incorporated in `domain_generalization_risk_bound` and
-`domain_generalization_risk_bound_unit`; see `Papers/arxiv_2305_15196/README.md`
-(`## Formalization Notes`) for further details.
+`domain_generalization_risk_bound_unit`; see `README.md` (`## Formalization Notes`) for further
+details.
 -/
 
 public section

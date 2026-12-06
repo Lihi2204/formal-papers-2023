@@ -38,7 +38,7 @@ inner product and Hilbert spaces (`def.tex`, `arXiv:2306.00201v1`).
   `isSubgradStronglyConvexOn_coe_of_isStronglyConvexWrt`,
   `isStronglyConvexWrt_of_isSubgradStronglyConvexOn_coe`,
   `inner_sub_subgrad_ge_of_isSubgradStronglyConvexOn`, and minimizer uniqueness lemmas.
-* Fenchel–Young and conjugate reciprocity (`def.tex:12-36`, `\label{thm:props_fenchel}`):
+* Fenchel–Young and conjugate reciprocity (`def.tex:12-36`, Theorem 2.1):
   `fenchel_young_ereal`, `fenchel_young_real`, `mem_subdifferential_iff_isMaxOn_inner_sub`,
   `mem_subdifferential_iff_isMax_inner_sub`, `props_fenchel_proper_tfae`,
   `mem_subdifferential_iff_add_fenchelConjugate_eq_inner`,
@@ -69,6 +69,7 @@ variable {E : Type*}
 
 /-- An extended-real function `f : E → EReal` is *proper* if it never takes the value `⊥` and is
 not identically `⊤` (`∃ x, f x ≠ ⊤`), aliasing `TauCeti.IsProper`. -/
+@[nolint defsWithUnderscore]
 abbrev IsProperEReal (f : E → EReal) : Prop := TauCeti.IsProper f
 
 /-- Defining formula of `Papers.«arxiv-2306.00201».IsProperEReal`. -/
@@ -104,7 +105,8 @@ variable {E : Type*} [TopologicalSpace E]
 
 /-- An extended-real function `f : E → EReal` is *closed* if every sublevel set `{x | f x ≤ α}`
 for `α : ℝ` is closed. -/
-@[expose] def IsClosedEReal (f : E → EReal) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsClosedEReal (f : E → EReal) : Prop :=
   ∀ α : ℝ, IsClosed {x : E | f x ≤ (α : EReal)}
 
 /-- Defining formula of `Papers.«arxiv-2306.00201».IsClosedEReal`. -/
@@ -152,7 +154,8 @@ variable {E : Type*} [AddCommMonoid E] [SMul ℝ E]
 
 /-- An extended-real function `f : E → EReal` is *convex* if its real epigraph
 `{(x, r) : E × ℝ | f x ≤ (r : EReal)}` is a convex subset of `E × ℝ`. -/
-@[expose] def IsConvexEReal (f : E → EReal) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsConvexEReal (f : E → EReal) : Prop :=
   Convex ℝ {p : E × ℝ | f p.1 ≤ (p.2 : EReal)}
 
 /-- Defining formula of `Papers.«arxiv-2306.00201».IsConvexEReal`. -/
@@ -195,6 +198,7 @@ variable {E : Type*}
 
 /-- Extended-real *indicator function* `i_V : E → EReal`, equal to `0` on `V` and `⊤` off `V`,
 aliasing `MonotoneOperator.indicatorEReal`. -/
+@[nolint defsWithUnderscore]
 abbrev indicatorEReal (V : Set E) (x : E) : EReal := MonotoneOperator.indicatorEReal V x
 
 /-- Defining `ite` formula of `Papers.«arxiv-2306.00201».indicatorEReal`. -/
@@ -382,7 +386,8 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 /-- Extended-real *`μ`-strong convexity* of `f : E → EReal` over a convex set `V` with respect to
 `p : E → ℝ`: for all `x, y ∈ V` and every subgradient `g ∈ ∂f(x)`,
 `f x + ⟪g, y - x⟫_ℝ + μ / 2 * (p (x - y)) ^ 2 ≤ f y`. -/
-@[expose] def IsSubgradStronglyConvexOn (V : Set E) (p : E → ℝ) (μ : ℝ) (f : E → EReal) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsSubgradStronglyConvexOn (V : Set E) (p : E → ℝ) (μ : ℝ) (f : E → EReal) : Prop :=
   Convex ℝ V ∧ ∀ ⦃x⦄, x ∈ V → ∀ ⦃y⦄, y ∈ V → ∀ ⦃g⦄,
     g ∈ TauCeti.subdifferential (innerₗ E) f x →
     f x + (⟪g, y - x⟫_ℝ : EReal) + ((μ / 2 * (p (x - y)) ^ 2 : ℝ) : EReal) ≤ f y
@@ -635,7 +640,7 @@ theorem mem_subdifferential_iff_isMax_inner_sub {f : E → EReal} {x θ : E}
 
 /-- Equivalence between subgradient membership `θ ∈ ∂f(x)` and global maximality of
 `y ↦ ⟪θ, y⟫_ℝ - f y` at `y = x` for any proper function `f : E → EReal`
-(`\label{thm:props_fenchel}` (a) ↔ (b)). -/
+(Theorem 2.1 (a) ↔ (b)). -/
 theorem mem_subdifferential_iff_isMaxOn_inner_sub {f : E → EReal} (hf : IsProperEReal f)
     {x θ : E} :
     θ ∈ TauCeti.subdifferential (innerₗ E) f x ↔
@@ -670,7 +675,7 @@ theorem mem_subdifferential_coe_iff_fenchelConjugate_eq {f : E → ℝ} {x θ : 
     ← EReal.sub_coe_eq_iff_eq_add_coe, ← EReal.coe_sub, eq_comm]
 
 /-- Equivalence of subgradient membership, supremum attainment, and Fenchel–Young equality for any
-proper extended-real function `f : E → EReal` (`\label{thm:props_fenchel}`, first part). -/
+proper extended-real function `f : E → EReal` (Theorem 2.1, first part). -/
 theorem props_fenchel_proper_tfae {f : E → EReal} (hf : IsProperEReal f) (x θ : E) :
     List.TFAE [
       θ ∈ TauCeti.subdifferential (innerₗ E) f x,
@@ -699,7 +704,7 @@ theorem mem_subdifferential_iff_mem_subdifferential_fenchelConjugate_of_closed_c
       (by simpa only [flip_innerₗ] using congrFun hbiconj x)).symm
 
 /-- Four-way equivalence for proper, closed, convex functions on a Hilbert space
-(`\label{thm:props_fenchel}`): subgradient membership `θ ∈ ∂f(x)`, supremum attainment of
+(Theorem 2.1): subgradient membership `θ ∈ ∂f(x)`, supremum attainment of
 `y ↦ ⟪θ, y⟫_ℝ - f y`, Fenchel–Young equality, and conjugate subgradient membership
 `x ∈ ∂f⋆(θ)`. -/
 theorem props_fenchel_closed_convex_tfae {f : E → EReal} (hf_prop : IsProperEReal f)

@@ -46,7 +46,7 @@ stochastic expectations in `OneRoundDescent.lean` to reuse the same `ak_recursio
 - `src/appendix.tex:309-358, 465-475`: Zero-padded `A_k^t` and `B_k^t` recursions.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2308_00522
 
@@ -70,6 +70,7 @@ private lemma sum_apply {ι : Type*} (s : Finset ι)
 
 /-- Zero-padding a `ℕ → E` sequence to `ℤ → E` (`0` for `z ≤ 0`) for the `A_k^t`/`B_k^t`
 `K`-step sliding window (`src/appendix.tex:317-343`). -/
+@[expose]
 def padZero (f : ℕ → EuclideanSpace ℝ (Fin d)) (z : ℤ) : EuclideanSpace ℝ (Fin d) :=
   if 1 ≤ z then f z.toNat else 0
 
@@ -106,6 +107,7 @@ theorem padZero_ema (β₁ : ℝ) (mBar u : ℕ → EuclideanSpace ℝ (Fin d))
 
 /-- Sliding `K`-step window average across all `m` clients at step `k`:
 `(1 / (m * K)) • ∑ i, ∑ s ∈ range K, hadamard (padZero (f i) (k - s) - c i) w`. -/
+@[expose]
 def windowAvg (m K : ℕ) (f : Fin m → ℕ → EuclideanSpace ℝ (Fin d))
     (c : Fin m → EuclideanSpace ℝ (Fin d)) (w : EuclideanSpace ℝ (Fin d)) (k : ℕ) :
     EuclideanSpace ℝ (Fin d) :=
@@ -335,6 +337,7 @@ theorem norm_windowAvg_sq_le {K k : ℕ} (hK : 0 < K) (hk : k ≤ K)
 
 /-- Per-client sliding `K`-step window average `(1 / K) • ∑ s ∈ range K, hadamard (padZero f_i
 (k - s) - c_i) w`. -/
+@[expose]
 def clientWindowVec (K : ℕ) (f_i : ℕ → EuclideanSpace ℝ (Fin d))
     (c_i w : EuclideanSpace ℝ (Fin d)) (k : ℕ) : EuclideanSpace ℝ (Fin d) :=
   (1 / (K : ℝ)) • ∑ s ∈ Finset.range K, hadamard (padZero f_i ((k : ℤ) - s) - c_i) w

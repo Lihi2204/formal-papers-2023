@@ -27,11 +27,10 @@ lifting theorem underlying Theorem 1 and Corollary 4 of
 Bakhyt Aitzhanova, Leonid Makar-Limanov, and Ualbai Umirbaev, *Automorphisms of Veronese
 subalgebras of polynomial algebras and free Poisson algebras* (`arXiv:2307.07823v1`).
 
-Over a field `K` closed under taking `d`-th roots (`∀ c : K, ∃ r : K, r ^ d = c`) with
-`(d : K) ≠ 0`, given `1 ≤ d` and at least two distinct weight-`1` variables `i₁ ≠ i₂`, every
-`K`-algebra automorphism `α` of `weightedVeroneseSubalgebra K w d` extends to a `K`-algebra
-automorphism `β` of `MvPolynomial ι K` that is `ZMod d`-graded up to a unit twist
-`r : (ZMod d)ˣ`.
+Over a field `K` closed under taking `d`-th roots (`∀ c : K, ∃ r : K, r ^ d = c`), given `1 ≤ d`
+and at least two distinct weight-`1` variables `i₁ ≠ i₂`, every `K`-algebra automorphism `α` of
+`weightedVeroneseSubalgebra K w d` extends to a `K`-algebra automorphism `β` of `MvPolynomial ι K`
+that is `ZMod d`-graded up to a unit twist `r : (ZMod d)ˣ`.
 
 ## Main declarations
 
@@ -44,7 +43,7 @@ automorphism `β` of `MvPolynomial ι K` that is `ZMod d`-graded up to a unit tw
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2307_07823
 

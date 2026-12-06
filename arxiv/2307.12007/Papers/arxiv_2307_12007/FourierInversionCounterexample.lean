@@ -15,9 +15,9 @@ public import Mathlib.MeasureTheory.Group.Circle
 public import Papers.arxiv_2307_12007.RestrictedFourier
 
 /-!
-# Boundary Counterexample to Unguarded `\label{prop3}`(iii)
+# Boundary Counterexample to Unguarded Proposition 1.3.2(iii)
 
-This module formalizes the boundary counterexample for Section 1.3 (`\label{prop3}`(iii),
+This module formalizes the boundary counterexample for Section 1.3 (Proposition 1.3.2(iii),
 `main.tex` lines 248–252) of Subham De, *Meromorphic Continuation Of Global Zeta Function For Number
 Fields* (`arXiv:2307.12007v1`):
 
@@ -27,7 +27,7 @@ Fields* (`arXiv:2307.12007v1`):
   L^1(\mathrm{Circle})$ via weighted lacunary Rudin–Shapiro polynomials whose Fourier transform
   `l1FourierTransform (TauCeti.haarProb Circle) f` fails to belong to
   $L^1(\widehat{\mathrm{Circle}}, d\chi)$.
-* This demonstrates that `\label{prop3}`(iii) requires the local ramified Fourier-integrability
+* This demonstrates that Proposition 1.3.2(iii) requires the local ramified Fourier-integrability
   hypotheses $\widehat{f_\nu} \in L^1(\widehat{G_\nu})$ for $\nu \in S_0$.
 
 ## Main declarations
@@ -39,12 +39,12 @@ Fields* (`arXiv:2307.12007v1`):
 ## Source correspondence
 
 * Section 1.3 (`arXiv:2307.12007v1`, lines 248–252):
-  - `\label{prop3}`(iii) boundary counterexample:
+  - Proposition 1.3.2(iii) boundary counterexample:
     `exists_continuous_integrable_not_integrable_l1FourierTransform_circle`.
 
 ## Formalization notes
 
-* In `arXiv:2307.12007v1`, `\label{prop3}`(iii) (lines 248–252) asserts that
+* In `arXiv:2307.12007v1`, Proposition 1.3.2(iii) (lines 248–252) asserts that
   $\hat{f} \in L^1(\hat{G})$ without assuming $\widehat{f_\nu} \in L^1(\widehat{G_\nu})$ at the
   finitely many ramified places $\nu \in S_0$.
   `exists_continuous_integrable_not_integrable_l1FourierTransform_circle` constructs a continuous
@@ -293,7 +293,7 @@ private lemma rudinShapiroBlock_norm_le (m : ℕ) (z : Circle) :
     _ = 2 * ((1 / 8 : ℝ) * 4) ^ m := by rw [mul_pow]; ring
     _ = 2 * (1 / 2 : ℝ) ^ m := by norm_num
 
-/-- **Boundary counterexample to unguarded `\label{prop3}`(iii) (`main.tex` lines 248–252)**:
+/-- **Boundary counterexample to unguarded Proposition 1.3.2(iii) (`main.tex` lines 248–252)**:
 on the compact circle group `Circle` with normalized Haar measure `TauCeti.haarProb Circle`
 (regarded as a single-factor restricted direct product with $H = \top$), there exists a continuous
 integrable function $f \in C(\mathrm{Circle}) \cap L^1(\mathrm{Circle})$ whose Fourier transform

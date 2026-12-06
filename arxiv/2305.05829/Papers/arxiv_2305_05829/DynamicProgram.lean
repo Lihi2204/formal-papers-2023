@@ -954,4 +954,9 @@ theorem approxRatio_dpGreedyPolicy_eq_one {S : Type*} [Fintype S] (T m n : ℕ) 
 
 end PoliciesAndDP
 
+attribute [nolint defsWithUnderscore]
+  boolPMF consumedCap remCap prefixReward RandOnlinePolicy.prob prefixPolicyJointPMF
+  policyJointPMF pathReward expectedReward policyValFrom dpVal dpGreedyPolicy optReward
+  approxRatio
+
 end Papers.arxiv_2305_05829

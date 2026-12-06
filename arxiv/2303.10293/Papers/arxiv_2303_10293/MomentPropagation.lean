@@ -48,7 +48,7 @@ Formalizes `single_column.tex` (`arXiv:2303.10293v1`):
 None in this module.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory PaperLib ProbabilityTheory
 open scoped BigOperators ENNReal Matrix MatrixOrder ProbabilityTheory RealInnerProductSpace
@@ -359,9 +359,9 @@ theorem stochasticFeasible_of_deterministicFeasible {Ω : Type*} [MeasurableSpac
   rw [isStochasticFeasible_def, openLoopState_closedLoopControl]
   rcases hdet with ⟨hcx, hcu, htm, htc⟩
   refine ⟨fun ix k ↦ stateChance_le_of_stateChanceCon spec hens pol ix k
-      (hreg.2.2.2.2.2.2.1 ix) (hcx ix k),
+      ((spec.isRegular_iff.mp hreg).2.2.2.2.2.2.1 ix) (hcx ix k),
     fun iu k ↦ inputChance_le_of_inputChanceCon spec hens pol iu k
-      (hreg.2.2.2.2.2.2.2 iu) (hcu iu k),
+      ((spec.isRegular_iff.mp hreg).2.2.2.2.2.2.2 iu) (hcu iu k),
     ?_, ?_⟩
   · rw [← terminalMean_eq_vecMean spec hens pol, htm]
   · rw [← terminalCov_eq_vecCov spec hens pol, htc]
@@ -400,9 +400,9 @@ theorem stochasticFeasibleRelaxed_of_deterministicFeasibleRelaxed {Ω : Type*} [
   rw [openLoopState_closedLoopControl]
   rcases hdet with ⟨hcx, hcu, htm, htc⟩
   refine ⟨fun ix k ↦ stateChance_le_of_stateChanceCon spec hens pol ix k
-      (hreg.2.2.2.2.2.2.1 ix) (hcx ix k),
+      ((spec.isRegular_iff.mp hreg).2.2.2.2.2.2.1 ix) (hcx ix k),
     fun iu k ↦ inputChance_le_of_inputChanceCon spec hens pol iu k
-      (hreg.2.2.2.2.2.2.2 iu) (hcu iu k),
+      ((spec.isRegular_iff.mp hreg).2.2.2.2.2.2.2 iu) (hcu iu k),
     ?_, ?_⟩
   · rw [← terminalMean_eq_vecMean spec hens pol, htm]
   · rw [← terminalCov_eq_vecCov spec hens pol]; exact htc

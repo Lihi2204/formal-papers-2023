@@ -43,7 +43,7 @@ convergence regimes, all proved in Lean with standard Lean axioms.
   non-vacuity witness for the convex–strongly concave regime (Theorem 3.5).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -53,6 +53,7 @@ namespace Papers.arxiv_2310_20146
 
 /-- Canonical quadratic-bilinear coupling functional
 `Φ(x, y) := (μ / 2) ‖x‖² + ⟪x, y⟫_ℝ - (L_yy / 2) ‖y‖²` on `ℓ²(ℕ, ℝ) × ℓ²(ℕ, ℝ)`. -/
+@[expose, nolint defsWithUnderscore]
 def ell2CouplingPhi (μ L_yy : ℝ) (x y : lp (fun _ : ℕ ↦ ℝ) 2) : EReal :=
   (((μ / 2) * ‖x‖ ^ 2 + ⟪x, y⟫_ℝ - (L_yy / 2) * ‖y‖ ^ 2 : ℝ) : EReal)
 
@@ -68,6 +69,7 @@ theorem ell2CouplingPhi_apply (μ L_yy : ℝ) (x y : lp (fun _ : ℕ ↦ ℝ) 2)
       (((μ / 2) * ‖x‖ ^ 2 + ⟪x, y⟫_ℝ - (L_yy / 2) * ‖y‖ ^ 2 : ℝ) : EReal) := rfl
 
 /-- Canonical quadratic regularizer `g(y) := (ν / 2) ‖y‖²` on `ℓ²(ℕ, ℝ)`. -/
+@[expose, nolint defsWithUnderscore]
 def ell2RegG (ν : ℝ) (y : lp (fun _ : ℕ ↦ ℝ) 2) : EReal :=
   (((ν / 2) * ‖y‖ ^ 2 : ℝ) : EReal)
 

@@ -35,7 +35,7 @@ extensions of Korovkin's theorems* (`arXiv:2302.04779v1`):
    (`Papers.arxiv_2302_04779.korovkinConst`), the quadratic test combination
    `Papers.arxiv_2302_04779.korovkinQuadExpr`, the modulus scale $\mu_n$
    (`Papers.arxiv_2302_04779.korovkinModulusScale`), the intermediate estimates
-   `\eqref{basic_estimate}`, `\eqref{eq3.1}`, and `\eqref{fin_eq}`, Theorem 2
+   Eq. (3.2), Eq. (3.4), and Eq. (3.3), Theorem 2
    (`Papers.arxiv_2302_04779.norm_sub_le_korovkin_quantitative`), and its unital specialization
    `Papers.arxiv_2302_04779.norm_sub_le_two_mul_modulusOfContinuity`.
 
@@ -693,5 +693,8 @@ theorem norm_sub_le_two_mul_modulusOfContinuity {N : ℕ}
     linarith
 
 end Theorem2
+
+attribute [nolint defsWithUnderscore]
+  coordProj sumCoordProjSq korovkinConst korovkinQuadExpr korovkinModulusScale
 
 end Papers.arxiv_2302_04779

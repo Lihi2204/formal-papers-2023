@@ -79,19 +79,24 @@ theorem descent_lemma_lipschitzWith {E : Type*}
     (u v : E) : |h u - h v - ⟪u - v, gradient h v⟫_ℝ| ≤ ((Lh : ℝ) / 2) * ‖u - v‖ ^ 2 :=
   descent_lemma_gradient hc1 (fun x y ↦ by simpa [dist_eq_norm] using hlip.dist_le_mul x y) u v
 /-- Euclidean three-step product space `Z × Z × Z` with `ℓ²` product norm and inner product. -/
+@[nolint defsWithUnderscore]
 abbrev ThreeStepSpace (Z : Type*) := WithLp 2 (Z × WithLp 2 (Z × Z))
 
 /-- Constructor packing `(u, v, w)` into `ThreeStepSpace Z`. -/
+@[nolint defsWithUnderscore]
 def threeStepMk {Z : Type*} (u v w : Z) : ThreeStepSpace Z :=
   WithLp.toLp 2 (u, WithLp.toLp 2 (v, w))
 theorem threeStepMk_def {Z : Type*} (u v w : Z) :
     threeStepMk u v w = WithLp.toLp 2 (u, WithLp.toLp 2 (v, w)) := by rfl
 
 /-- First coordinate projection on `ThreeStepSpace Z`. -/
+@[nolint defsWithUnderscore]
 def threeStepFst {Z : Type*} (p : ThreeStepSpace Z) : Z := (WithLp.ofLp p).1
 /-- Second coordinate projection on `ThreeStepSpace Z`. -/
+@[nolint defsWithUnderscore]
 def threeStepSnd {Z : Type*} (p : ThreeStepSpace Z) : Z := (WithLp.ofLp (WithLp.ofLp p).2).1
 /-- Third coordinate projection on `ThreeStepSpace Z`. -/
+@[nolint defsWithUnderscore]
 def threeStepTrd {Z : Type*} (p : ThreeStepSpace Z) : Z := (WithLp.ofLp (WithLp.ofLp p).2).2
 
 theorem threeStepFst_def {Z : Type*} (p : ThreeStepSpace Z) :
@@ -162,6 +167,7 @@ theorem inner_threeStepMk {Z : Type*} [NormedAddCommGroup Z] [InnerProductSpace 
   rw [threeStepMk_def, threeStepMk_def, WithLp.prod_inner_apply, WithLp.prod_inner_apply]; ring
 
 /-- Shifted sequence extension prepending `z_neg2` and `z_neg1` to `z : ℕ → Z`. -/
+@[nolint defsWithUnderscore]
 def seqExt {Z : Type*} (z_neg2 z_neg1 : Z) (z : ℕ → Z) : ℕ → Z
   | 0 => z_neg2
   | 1 => z_neg1
@@ -176,6 +182,7 @@ theorem seqExt_def {Z : Type*} (z_neg2 z_neg1 : Z) (z : ℕ → Z) (n : ℕ) :
     seqExt z_neg2 z_neg1 z (k + 2) = z k := by rfl
 
 /-- Three-step history sequence `u_k = (z_k, z_{k-1}, z_{k-2})` in `ThreeStepSpace Z`. -/
+@[nolint defsWithUnderscore]
 def twoStepTripleSeq {Z : Type*} (z_neg2 z_neg1 : Z) (z : ℕ → Z) (k : ℕ) : ThreeStepSpace Z :=
   threeStepMk (seqExt z_neg2 z_neg1 z (k + 2))
     (seqExt z_neg2 z_neg1 z (k + 1)) (seqExt z_neg2 z_neg1 z k)
@@ -193,6 +200,7 @@ theorem twoStepTripleSeq_def {Z : Type*} (z_neg2 z_neg1 : Z) (z : ℕ → Z) (k 
     (k : ℕ) : threeStepFst (twoStepTripleSeq z_neg2 z_neg1 z k) = z k := by rfl
 
 /-- Shifted step norm difference `Δ_{k-1} = ‖seqExt (k + 1) - seqExt k‖`. -/
+@[nolint defsWithUnderscore]
 def stepNormDiff {Z : Type*} [SeminormedAddCommGroup Z]
     (z_neg2 z_neg1 : Z) (z : ℕ → Z) (k : ℕ) : ℝ :=
   ‖seqExt z_neg2 z_neg1 z (k + 1) - seqExt z_neg2 z_neg1 z k‖
@@ -209,6 +217,7 @@ theorem stepNormDiff_def {Z : Type*} [SeminormedAddCommGroup Z]
     stepNormDiff z_neg2 z_neg1 z (k + 2) = ‖z (k + 1) - z k‖ := by rfl
 
 /-- Sufficient decrease condition `(H1)` for `u_k = (z_k, z_{k-1}, z_{k-2})`. -/
+@[nolint defsWithUnderscore]
 def SatisfiesH1 {Z : Type*} [SeminormedAddCommGroup Z]
     (F : ThreeStepSpace Z → EReal) (a : ℝ) (z_neg2 z_neg1 : Z) (z : ℕ → Z) : Prop :=
   0 < a ∧ ∀ k : ℕ, F (twoStepTripleSeq z_neg2 z_neg1 z (k + 1)) +
@@ -227,6 +236,7 @@ theorem satisfiesH1_def {Z : Type*} [SeminormedAddCommGroup Z]
           F (twoStepTripleSeq z_neg2 z_neg1 z k) := by rfl
 
 /-- Relative error condition `(H2)` for `u_k = (z_k, z_{k-1}, z_{k-2})`. -/
+@[nolint defsWithUnderscore]
 def SatisfiesH2 {Z : Type*} [NormedAddCommGroup Z] [InnerProductSpace ℝ Z]
     (F : ThreeStepSpace Z → EReal) (b : ℝ) (z_neg2 z_neg1 : Z) (z : ℕ → Z) : Prop :=
   0 < b ∧ ∀ k : ℕ, ∃ w ∈ VariationalAnalysis.innerLimitingSubdiff F
@@ -247,6 +257,7 @@ theorem satisfiesH2_def {Z : Type*} [NormedAddCommGroup Z] [InnerProductSpace �
         stepNormDiff z_neg2 z_neg1 z (k + 1) + stepNormDiff z_neg2 z_neg1 z k) := by rfl
 
 /-- Continuity condition `(H3)` for `u_k = (z_k, z_{k-1}, z_{k-2})`. -/
+@[nolint defsWithUnderscore]
 def SatisfiesH3 {Z : Type*} [SeminormedAddCommGroup Z]
     (F : ThreeStepSpace Z → EReal) (uTilde : ThreeStepSpace Z) (z_neg2 z_neg1 : Z) (z : ℕ → Z) :
     Prop :=

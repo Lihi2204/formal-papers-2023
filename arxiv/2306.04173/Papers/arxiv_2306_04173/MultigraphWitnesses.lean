@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted from: Clinton T. Conley, Jan Grebík, and Oleg Pikhurko,
-   "Local version of Vizing's theorem for multi-graphs", arXiv:2306.04173v1,
+   "Local version of Vizing's theorem for multi-graphs", arXiv:2306.04173v2,
    https://arxiv.org/abs/2306.04173 (J. Graph Theory, https://doi.org/10.1002/jgt.23155).
    Copyright (c) 2023-2024 Clinton T. Conley, Jan Grebík, and Oleg Pikhurko,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/,
@@ -20,12 +20,12 @@ import PaperLib.Combinatorics.Graph.Bipartite
 
 Concrete multigraph constructions witnessing sharpness of the local bound `d(x) + π(x)` and strict
 separation from the global Vizing bound `Δ + π` in Section 1 of Clinton T. Conley, Jan Grebík,
-and Oleg Pikhurko, *"Local version of Vizing's theorem for multi-graphs"* (`arXiv:2306.04173v1`):
+and Oleg Pikhurko, *"Local version of Vizing's theorem for multi-graphs"* (`arXiv:2306.04173v2`):
 
-1. **Uniform-$m$ $3$-vertex multigraph (`uniformTriangle`, `main.tex:198`)**: every pair of
+1. **Uniform-$m$ $3$-vertex multigraph (`uniformTriangle`, `main.tex:117`)**: every pair of
    distinct vertices in `Fin 3` has multiplicity `m`, giving `d(x) + π(x) = 3 * m`, complete line
    graph `⊤`, chromatic index `3 * m`, and sharp local colouring `uniformTriangleLocalColoring`.
-2. **Inhomogeneous $4$-vertex multigraph (`inhomogeneousBanner`, `main.tex:186–190`)**: loopless
+2. **Inhomogeneous $4$-vertex multigraph (`inhomogeneousBanner`, `main.tex:105–108`)**: loopless
    $4$-vertex multigraph with local bounds `4, 5, 3, 2` and `Δ + π = 5`, separating
    `inhomogeneousBannerLocalColoring` from `inhomogeneousBannerGlobalColoring`.
 
@@ -43,7 +43,7 @@ and Oleg Pikhurko, *"Local version of Vizing's theorem for multi-graphs"* (`arXi
 
 ## Source correspondence
 
-- Sec. 1, lines 186–198 (`eq:main`): `uniformTriangle`,
+- Sec. 1, lines 105–117 (`eq:main`): `uniformTriangle`,
   `not_exists_edgeColoring_lt_uniformTriangle`, `isLocalEdgeColoring_uniformTriangleLocalColoring`,
   `inhomogeneousBanner`, `inhomogeneousBanner_edge_three_local_bound_lt_global`,
   `inhomogeneousBannerGlobalColoring_le_global_and_not_local`.
@@ -63,6 +63,7 @@ section UniformTriangle
 /-- The uniform-$m$ $3$-vertex multigraph on `Fin 3` with edge type `Fin 3 × Fin m`: each edge
 `(i, r)` links the two vertices of `Fin 3` distinct from `i`, so every unordered pair of distinct
 vertices has edge multiplicity `m`. -/
+@[nolint defsWithUnderscore]
 def uniformTriangle (m : ℕ) : Graph (Fin 3) (Fin 3 × Fin m) where
   vertexSet := Set.univ
   edgeSet := Set.univ
@@ -224,6 +225,7 @@ theorem not_exists_edgeColoring_lt_uniformTriangle {m : ℕ} (hm : 1 ≤ m) :
 
 /-- Explicit proper edge colouring of `uniformTriangle m` sending each edge `(i, r)` to
 `i.1 * m + r.1 + 1 : ℕ+`. -/
+@[nolint defsWithUnderscore]
 def uniformTriangleLocalColoring (m : ℕ) : (uniformTriangle m).EdgeColoring ℕ+ :=
   Graph.EdgeColoring.mk (fun e ↦ ⟨e.1.1.1 * m + e.1.2.1 + 1, Nat.succ_pos _⟩) <| by
     rintro ⟨⟨i₁, r₁⟩, h₁⟩ ⟨⟨i₂, r₂⟩, h₂⟩ _ hne _ _ heq
@@ -268,6 +270,7 @@ section InhomogeneousBanner
 
 /-- A loopless $4$-vertex multigraph on `Fin 4` with $4$ edges: edges `0` and `1` form a double
 edge between vertices `0` and `1`, edge `2` links `1` and `2`, and edge `3` links `2` and `3`. -/
+@[nolint defsWithUnderscore]
 def inhomogeneousBanner : Graph (Fin 4) (Fin 4) where
   vertexSet := Set.univ
   edgeSet := Set.univ
@@ -307,6 +310,7 @@ theorem inhomogeneousBanner_isLink (e x y : Fin 4) :
   unfold inhomogeneousBanner; rfl
 
 /-- Computable decidability instance for `inhomogeneousBanner.IsLink`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableInhomogeneousBannerIsLink (e x y : Fin 4) :
     Decidable (inhomogeneousBanner.IsLink e x y) :=
   decidable_of_iff' _ (inhomogeneousBanner_isLink e x y)
@@ -329,6 +333,7 @@ theorem inhomogeneousBanner_inc (e x : Fin 4) :
     · exact ⟨2, by decide⟩
 
 /-- Computable decidability instance for `inhomogeneousBanner.Inc`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableInhomogeneousBannerInc (e x : Fin 4) :
     Decidable (inhomogeneousBanner.Inc e x) :=
   decidable_of_iff' _ (inhomogeneousBanner_inc e x)
@@ -477,6 +482,7 @@ private lemma mkInhomogeneousBannerColoring_apply (c₀ c₁ c₂ c₃ : ℕ+)
 
 /-- Explicit proper local edge colouring of `inhomogeneousBanner` assigning colours `1, 2, 3, 1` to
 edges `0, 1, 2, 3`. -/
+@[nolint defsWithUnderscore]
 def inhomogeneousBannerLocalColoring : inhomogeneousBanner.EdgeColoring ℕ+ :=
   mkInhomogeneousBannerColoring 1 2 3 1 (by decide) (by decide) (by decide) (by decide)
 
@@ -513,6 +519,7 @@ theorem isLocalEdgeColoring_inhomogeneousBannerLocalColoring :
 
 /-- Proper global `(Δ + π)`-bounded edge colouring of `inhomogeneousBanner` assigning colours
 `1, 2, 3, 5` to edges `0, 1, 2, 3`, violating the locality bound on edge `3`. -/
+@[nolint defsWithUnderscore]
 def inhomogeneousBannerGlobalColoring : inhomogeneousBanner.EdgeColoring ℕ+ :=
   mkInhomogeneousBannerColoring 1 2 3 5 (by decide) (by decide) (by decide) (by decide)
 

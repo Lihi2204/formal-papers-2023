@@ -31,18 +31,20 @@ Metric geometry of centered half-line indicator classes `{t ↦ 1_{t ≤ x} - cd
 
 Corresponds to `main.tex` (`arXiv:2303.11635v1`):
 - Section 4, remark after Corollary 4.3 (line 181): `centeredIndicator`, `indicatorClass`.
-- Section 5, Lemma 5.1 (`\label{le222}`, lines 188–195): `dyadicGridFinset`,
+- Section 5, Lemma 5.1 (lines 188–195): `dyadicGridFinset`,
   `empiricalProcessSize_dyadicGridFinset_le`, `exists_finset_indicator_chaining_bound`.
 
 ## Formalization Notes
 
-In Section 5, Lemma 5.1 (`arXiv:2303.11635v1`, line 189), the paper states
-$\sup_{f \in F} d(f, F_\delta) \le 2\delta$ in $L^2(\gamma)$, whereas for two half-line
-indicators $f_x, f_y$ with $|\Phi(x) - \Phi(y)| = \delta$, the $L^2(\gamma)$ distance is
-$\sqrt{\delta(1 - \delta)} \le \sqrt{\delta}$ (exceeding $2\delta$ for small $\delta > 0$).
+In Section 5, Lemma 5.1 (`arXiv:2303.11635v1`, lines 188–195), the proof constructs $F_\delta$
+at dyadic resolution $2^{-(m+1)} < \delta \le 2^{-m}$, which only achieves
+$\sup_{f \in F} d(f, F_\delta) \le \sqrt{2\delta}$ in $L^2(\gamma)$ (exceeding $2\delta$ for small
+$\delta > 0$; see `Counterexamples.l2Dist_centeredIndicator_dyadicGridFinset_gt`). However, the
+existential statement of Lemma 5.1 holds literally with $L^2(\gamma)$ covering radius $2\delta$ by
+choosing the finer dyadic scale $\delta' = 2\delta^2$ (`exists_finset_indicator_chaining_bound`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -63,7 +65,7 @@ lemma centeredIndicator_def (γ : Measure ℝ) (x : ℝ) (t : ℝ) :
   unfold centeredIndicator; rfl
 
 /-- The class `{t ↦ 1_{t ≤ x} - cdf γ x : x ∈ ℝ}` of centered half-line indicators. -/
-def indicatorClass (γ : Measure ℝ) : Set (ℝ → ℝ) :=
+@[expose] def indicatorClass (γ : Measure ℝ) : Set (ℝ → ℝ) :=
   Set.range (centeredIndicator γ)
 
 lemma indicatorClass_def (γ : Measure ℝ) :
@@ -1079,7 +1081,7 @@ theorem exists_dyadic_level {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ ≤ 1 / 2) :
 
 /-- **Finite dyadic indicator approximation (Lemma 5.1)**: for every `0 < δ ≤ 1 / 2`, there exists
 a finite subset `F_δ ⊆ indicatorClass γ` whose empirical process size is bounded by
-`C * (log (1 / δ))^(3/2) * (√absCorrSum / n)` and which covers `indicatorClass γ` within `√(2δ)`
+`C * (log (1 / δ))^(3/2) * (√absCorrSum / n)` and which covers `indicatorClass γ` within `2 * δ`
 in `L²(γ)`. -/
 theorem exists_finset_indicator_chaining_bound {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} {X : ℕ → Ω → ℝ} (hX : IsGaussianProcess X P) {σ : ℝ} (hσ : 0 < σ)
@@ -1088,39 +1090,69 @@ theorem exists_finset_indicator_chaining_bound {Ω : Type*} [MeasurableSpace Ω]
     ∃ Fδ : Finset (ℝ → ℝ),
       (Fδ : Set (ℝ → ℝ)) ⊆ indicatorClass (gaussianReal 0 (NNReal.mk σ hσ.le)) ∧
       empiricalProcessSize P X n (Fδ : Set (ℝ → ℝ)) ≤
-        (2 * Real.sqrt 6 / (Real.log 2) ^ ((3 : ℝ) / 2)) *
+        (8 * Real.sqrt 3 / (Real.log 2) ^ ((3 : ℝ) / 2)) *
           (Real.log (1 / δ)) ^ ((3 : ℝ) / 2) *
           (Real.sqrt (absCorrSum P X σ n) / (n : ℝ)) ∧
       ∀ f ∈ indicatorClass (gaussianReal 0 (NNReal.mk σ hσ.le)),
-        ∃ g ∈ Fδ, l2Dist (gaussianReal 0 (NNReal.mk σ hσ.le)) f g ≤ Real.sqrt (2 * δ) := by
+        ∃ g ∈ Fδ, l2Dist (gaussianReal 0 (NNReal.mk σ hσ.le)) f g ≤ 2 * δ := by
   classical
   let γ : Measure ℝ := gaussianReal 0 (NNReal.mk σ hσ.le)
   have hv_ne : NNReal.mk σ hσ.le ≠ 0 := fun h ↦ hσ.ne' (congrArg NNReal.toReal h)
   have _ : NullSingletonClass γ := nullSingletonClass_gaussianReal hv_ne
-  obtain ⟨m, hm1, hm_lt, hm_le⟩ := exists_dyadic_level hδ0 hδ1
+  let δ' : ℝ := 2 * δ ^ 2
+  have hδ'0 : 0 < δ' := by positivity
+  have hδ'1 : δ' ≤ 1 / 2 := by dsimp [δ']; nlinarith
+  obtain ⟨m, hm1, hm_lt, hm_le⟩ := exists_dyadic_level hδ'0 hδ'1
   refine ⟨dyadicGridFinset γ m, dyadicGridFinset_subset_indicatorClass γ m, ?_, ?_⟩
-  · have hm_log : (m : ℝ) ≤ Real.log (1 / δ) / Real.log 2 := by
-      have h2m : (2 : ℝ) ^ m ≤ 1 / δ := by
-        rw [le_div_iff₀ hδ0, mul_comm, ← le_div_iff₀ (by positivity)]
-        simpa [one_div, inv_pow] using hm_le
-      have hlog := Real.log_le_log (by positivity) h2m
-      rw [Real.log_pow] at hlog
-      exact (le_div_iff₀ (Real.log_pos one_lt_two)).mpr hlog
+  · have h2m : (2 : ℝ) ^ m ≤ (1 / δ) ^ 2 := by
+      calc (2 : ℝ) ^ m = ((1 / 2 : ℝ) ^ m)⁻¹ := by rw [one_div, inv_pow, inv_inv]
+        _ ≤ δ'⁻¹ := inv_anti₀ hδ'0 hm_le
+        _ ≤ (δ ^ 2)⁻¹ := inv_anti₀ (sq_pos_of_pos hδ0) (by dsimp [δ']; nlinarith)
+        _ = (1 / δ) ^ 2 := by rw [one_div, inv_pow]
     have hlog2_pos : 0 < Real.log 2 := Real.log_pos one_lt_two
+    have hlog1d_nn : 0 ≤ Real.log (1 / δ) :=
+      Real.log_nonneg (by rw [le_div_iff₀ hδ0]; linarith)
+    have hm_log : (m : ℝ) ≤ 2 * (Real.log (1 / δ) / Real.log 2) := by
+      have hlog := Real.log_le_log (by positivity) h2m
+      rw [Real.log_pow, Real.log_pow] at hlog
+      rw [mul_div_assoc', le_div_iff₀ hlog2_pos]
+      exact hlog
     have hrpow_le : (m : ℝ) ^ ((3 : ℝ) / 2) ≤
-        (Real.log (1 / δ)) ^ ((3 : ℝ) / 2) / (Real.log 2) ^ ((3 : ℝ) / 2) := by
-      rw [← Real.div_rpow (Real.log_nonneg (by rw [le_div_iff₀ hδ0]; linarith)) hlog2_pos.le]
-      exact Real.rpow_le_rpow (Nat.cast_nonneg m) hm_log (by positivity)
+        (2 : ℝ) ^ ((3 : ℝ) / 2) *
+          ((Real.log (1 / δ)) ^ ((3 : ℝ) / 2) / (Real.log 2) ^ ((3 : ℝ) / 2)) := by
+      have h1 : (m : ℝ) ^ ((3 : ℝ) / 2) ≤
+          (2 * (Real.log (1 / δ) / Real.log 2)) ^ ((3 : ℝ) / 2) :=
+        Real.rpow_le_rpow (Nat.cast_nonneg m) hm_log (by positivity)
+      rw [Real.mul_rpow (by positivity) (div_nonneg hlog1d_nn hlog2_pos.le),
+        Real.div_rpow hlog1d_nn hlog2_pos.le] at h1
+      exact h1
+    have hconst : 2 * Real.sqrt 6 * (2 : ℝ) ^ ((3 : ℝ) / 2) = 8 * Real.sqrt 3 := by
+      have h2pow : (2 : ℝ) ^ ((3 : ℝ) / 2) = 2 * Real.sqrt 2 := by
+        rw [show (3 : ℝ) / 2 = 1 + 1 / 2 by norm_num, Real.rpow_add zero_lt_two,
+          Real.rpow_one, Real.sqrt_eq_rpow]
+      rw [h2pow]
+      calc 2 * Real.sqrt 6 * (2 * Real.sqrt 2)
+          = 4 * (Real.sqrt 6 * Real.sqrt 2) := by ring
+        _ = 4 * Real.sqrt 12 := by
+            rw [← Real.sqrt_mul (by norm_num), show (6 : ℝ) * 2 = 12 by norm_num]
+        _ = 4 * (2 * Real.sqrt 3) := by
+            rw [show (12 : ℝ) = 2 ^ 2 * 3 by norm_num, Real.sqrt_mul (by norm_num),
+              Real.sqrt_sq (by norm_num)]
+        _ = 8 * Real.sqrt 3 := by ring
     refine (empiricalProcessSize_dyadicGridFinset_le hX hσ hLaw hn hm1).trans ?_
     have hB_nn : 0 ≤ Real.sqrt (absCorrSum P X σ n) / (n : ℝ) := by positivity
     calc (2 * Real.sqrt 6) * (m : ℝ) ^ ((3 : ℝ) / 2) *
             (Real.sqrt (absCorrSum P X σ n) / (n : ℝ))
         ≤ (2 * Real.sqrt 6) *
-            ((Real.log (1 / δ)) ^ ((3 : ℝ) / 2) / (Real.log 2) ^ ((3 : ℝ) / 2)) *
+            ((2 : ℝ) ^ ((3 : ℝ) / 2) *
+              ((Real.log (1 / δ)) ^ ((3 : ℝ) / 2) / (Real.log 2) ^ ((3 : ℝ) / 2))) *
             (Real.sqrt (absCorrSum P X σ n) / (n : ℝ)) := by gcongr
-      _ = (2 * Real.sqrt 6 / (Real.log 2) ^ ((3 : ℝ) / 2)) *
+      _ = ((2 * Real.sqrt 6 * (2 : ℝ) ^ ((3 : ℝ) / 2)) / (Real.log 2) ^ ((3 : ℝ) / 2)) *
             (Real.log (1 / δ)) ^ ((3 : ℝ) / 2) *
             (Real.sqrt (absCorrSum P X σ n) / (n : ℝ)) := by ring
+      _ = (8 * Real.sqrt 3 / (Real.log 2) ^ ((3 : ℝ) / 2)) *
+            (Real.log (1 / δ)) ^ ((3 : ℝ) / 2) *
+            (Real.sqrt (absCorrSum P X σ n) / (n : ℝ)) := by rw [hconst]
   · rintro _ ⟨x, rfl⟩
     let p : ℝ := ProbabilityTheory.cdf γ x
     have hp0 : 0 ≤ p := ProbabilityTheory.cdf_nonneg γ x
@@ -1139,9 +1171,9 @@ theorem exists_finset_indicator_chaining_bound {Ω : Type*} [MeasurableSpace Ω]
       Finset.mem_image_of_mem _ (Finset.mem_Ioo.mpr ⟨hj_pos, hj_lt⟩), ?_⟩
     refine (l2Dist_centeredIndicator_le_sqrt γ x (dyadicQuantile γ m j)).trans ?_
     rw [cdf_dyadicQuantile_eq hj_pos hj_lt]
-    refine Real.sqrt_le_sqrt ?_
-    have h2m_bound : (1 / 2 : ℝ) ^ m < 2 * δ := by
+    have h2m_bound : (1 / 2 : ℝ) ^ m < (2 * δ) ^ 2 := by
       have hpow1 : (1 / 2 : ℝ) ^ (m + 1) = (1 / 2 : ℝ) ^ m / 2 := by rw [pow_succ]; ring
+      have h2d : 2 * δ' = (2 * δ) ^ 2 := by dsimp [δ']; ring
       linarith
     have hdiff_le : |p - (j : ℝ) / (2 : ℝ) ^ m| ≤ (1 / 2 : ℝ) ^ m := by
       rw [one_div_pow, abs_le]
@@ -1166,6 +1198,9 @@ theorem exists_finset_indicator_chaining_bound {Ω : Type*} [MeasurableSpace Ω]
             exact_mod_cast (show j + 1 = 2 ^ m by omega)
           push_cast at hcast
           nlinarith
-    exact hdiff_le.trans h2m_bound.le
+    calc Real.sqrt |p - (j : ℝ) / (2 : ℝ) ^ m|
+        ≤ Real.sqrt ((1 / 2 : ℝ) ^ m) := Real.sqrt_le_sqrt hdiff_le
+      _ ≤ Real.sqrt ((2 * δ) ^ 2) := Real.sqrt_le_sqrt h2m_bound.le
+      _ = 2 * δ := Real.sqrt_sq (by positivity)
 
 end Papers.arxiv_2303_11635

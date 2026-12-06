@@ -61,10 +61,9 @@ proved under standard Lean axioms.
 
 ## Source correspondence
 
-* Section 4 (`\label{test4}`, `\label{test5}`): admissible parameter boxes $\Theta$ on lines 808
-  and 856.
-* Section 6 (`\label{sec:appendix}`): `\label{eq:dsmc}`, `\label{nanbu}`, `\label{eq:wass_1db}`,
-  `\label{eq:wass_1d}`, `\label{eq:wass_1dc}`.
+* Section 4 (`arxiv_v2.tex:808,856`): admissible parameter boxes $\Theta$.
+* Section 6 (`arxiv_v2.tex:950-1039`): Appendix DSMC scheme, Algorithm 1, and Wasserstein /
+  $L^p$ discrepancy metrics.
 -/
 
 public section
@@ -157,7 +156,7 @@ theorem nanbuOpinionStep_pair_mean_eq {ε α σ v vStar c cStar : ℝ}
       (v + vStar) / 2 := by
   rw [nanbuOpinionStep_def, nanbuOpinionStep_def, hSymm]; ring
 
-/-- Literal opinion update displayed in Algorithm 1 (`\label{nanbu}`, lines 973–974), which omits
+/-- Literal opinion update displayed in Algorithm 1 (`arxiv_v2.tex:973-974`), which omits
 the alignment factor $(v_{i_*}^n - v_i^n)$. -/
 noncomputable def literalNanbuAlgorithmStep (ε α σ : ℝ) (P : ℝ → ℝ → ℝ → ℝ → ℝ)
     (D : ℝ → ℝ → ℝ) (v vStar c cStar ξ : ℝ) : ℝ :=

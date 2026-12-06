@@ -12,6 +12,7 @@ module
 public import Papers.arxiv_2301_01708.EnergyComplement
 public import Papers.arxiv_2301_01708.TreeEccentricityBounds
 
+import Papers.arxiv_2301_01708.PathEnergyAndCoulson
 import PaperLib.Combinatorics.DistanceSpectrum.Barbell
 
 /-!

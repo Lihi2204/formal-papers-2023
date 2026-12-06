@@ -40,7 +40,7 @@ Formalizes `single_column.tex` (`arXiv:2303.10293v1`):
   Appendices A–B: single-step moment recurrences.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory
 open scoped BigOperators Matrix ProbabilityTheory
@@ -72,7 +72,7 @@ theorem vecMean_closedLoopState_zero_mul_paramWordProd {Ω : Type*} [MeasurableS
     (pol : AffineFeedbackPolicy N nx nu) (α : List (Fin np)) :
     vecMean ens.prob (fun ω ↦ paramWordProd ens.p α ω • closedLoopState dyn ens pol 0 ω) =
       initStateParamMean ens mu0 α := by
-  ext i; rw [vecMean_apply, closedLoopState_zero, initStateParamMean_def]
+  ext i; rw [vecMean_apply, closedLoopState_zero dyn ens pol, initStateParamMean_def]
   simp only [Pi.smul_apply, smul_eq_mul]; simp_rw [mul_comm (paramWordProd ens.p α _) (ens.x0 _ i)]
   rw [integral_x0_mul_paramWordProd hens α i, mul_comm]
 

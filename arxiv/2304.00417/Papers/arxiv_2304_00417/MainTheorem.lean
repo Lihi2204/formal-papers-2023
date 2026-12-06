@@ -55,22 +55,24 @@ Section 3.1 (Proposition 3.2 and the Remark 3.1 shifted-Haar criterion) of Genna
   `Papers.arxiv_2304_00417.not_discreteTopology_openAddSubgroup`,
   `Papers.arxiv_2304_00417.eq_haarDist_of_connectedSpace`,
   `Papers.arxiv_2304_00417.mutuallySingular_haarDist_of_torus_isLCAGaussian`,
+  `Papers.arxiv_2304_00417.not_mutuallySingular_haarDist_torus_zero`,
   `Papers.arxiv_2304_00417.isSymmetricCondDistrib_haarDist_iff`,
   `Papers.arxiv_2304_00417.absolutelyContinuous_subgroupHaar_of_isOpen`,
   `Papers.arxiv_2304_00417.isSymmetricCondDistrib_subgroupHaar_of_isOpen`,
+  `Papers.arxiv_2304_00417.isSymmetricCondDistrib_haarDist_of_isTopAut`,
   `Papers.arxiv_2304_00417.isSymmetricCondDistrib_subgroupHaar_conv_dirac_iff`.
 
 ## Source correspondence
 
 * `main.tex` (`arXiv:2304.00417v1`):
-  * Theorem 2.1 (`\label{th1}`, lines 187–209, proof lines 284–393):
+  * Theorem 2.1 (lines 187–209, proof lines 284–393):
     `exists_openAddSubgroup_haar_shift_of_charFunFunctionalEq`,
     `exists_openAddSubgroup_haar_shift_of_isSymmetricCondDistrib`.
-  * Corollary 2.7 (`\label{co1}`, lines 407–410): `eq_haarDist_of_connectedSpace`.
-  * Corollary 2.8 (`\label{co2}`, lines 417–421):
+  * Corollary 2.7 (lines 407–410): `eq_haarDist_of_connectedSpace`.
+  * Corollary 2.8 (lines 417–421):
     `mutuallySingular_haarDist_of_torus_isLCAGaussian`.
-  * Proposition 2.9 (`\label{pr2}`, lines 425–447): `isSymmetricCondDistrib_haarDist_iff`.
-  * Proposition 3.2 (`\label{pr1}`, lines 455–471) & Remark 3.1 (line 473):
+  * Proposition 2.9 (lines 425–447): `isSymmetricCondDistrib_haarDist_iff`.
+  * Proposition 3.2 (lines 455–471) & Remark 3.1 (line 473):
     `absolutelyContinuous_subgroupHaar_of_isOpen`,
     `isSymmetricCondDistrib_subgroupHaar_of_isOpen`,
     `isSymmetricCondDistrib_subgroupHaar_conv_dirac_iff`.
@@ -80,7 +82,7 @@ Section 3.1 (Proposition 3.2 and the Remark 3.1 shifted-Haar criterion) of Genna
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -93,7 +95,7 @@ namespace Papers.arxiv_2304_00417
 
 section Helpers
 
-instance instCompactSpaceToAddSubgroupOpenAddSubgroup {X : Type*} [AddCommGroup X]
+scoped instance instCompactSpaceToAddSubgroupOpenAddSubgroup {X : Type*} [AddCommGroup X]
     [TopologicalSpace X] [IsTopologicalAddGroup X] [CompactSpace X]
     (G : OpenAddSubgroup X) : CompactSpace G.toAddSubgroup :=
   isCompact_iff_compactSpace.mp G.isClosed.isCompact
@@ -655,17 +657,19 @@ theorem exists_openAddSubgroup_haar_shift_of_charFunFunctionalEq {X : Type*} [Ad
     exact ⟨G, x₁, x₂, hx₁, hx₂, hG_α⟩
 
 /-- Characterization of shifts of Haar distributions on compact open subgroups of a compact Abelian
-group: let $X$ be a second-countable compact Hausdorff Abelian group, $\alpha \in \mathrm{Aut}(X)$
-a topological automorphism with $I \pm \alpha \in \mathrm{Aut}(X)$, and $\xi_1, \xi_2$ independent
-$X$-valued random variables whose quotient group $X / c_X$ is topologically isomorphic to an odd
-$p$-adic product $\mathbf{P}_{p > 2}(\Delta_p^{n_p} \times F_p)$ and such that at least one of the
-distributions $\mu_j = P \circ \xi_j^{-1}$ has a non-zero absolutely continuous component with
-respect to $m_X$. If the conditional distribution of $L_2 = \xi_1 + \alpha\xi_2$ given
-$L_1 = \xi_1 + \xi_2$ is symmetric, then $\mu_j = m_G * E_{x_j}$ ($j = 1, 2$) for some compact
-open subgroup $G \le X$ with $\alpha(G) = G$ and elements $x_1, x_2 \in X$. -/
+group: let $X$ be a nondiscrete second-countable compact Hausdorff Abelian group,
+$\alpha \in \mathrm{Aut}(X)$ a topological automorphism with $I \pm \alpha \in \mathrm{Aut}(X)$, and
+$\xi_1, \xi_2$ independent $X$-valued random variables whose quotient group $X / c_X$ is
+topologically isomorphic to an odd $p$-adic product $\mathbf{P}_{p > 2}(\Delta_p^{n_p} \times F_p)$
+and such that at least one of the distributions $\mu_j = P \circ \xi_j^{-1}$ has a non-zero
+absolutely continuous component with respect to $m_X$. If the conditional distribution of
+$L_2 = \xi_1 + \alpha\xi_2$ given $L_1 = \xi_1 + \xi_2$ is symmetric, then
+$\mu_j = m_G * E_{x_j}$ ($j = 1, 2$) for some compact open subgroup $G \le X$ with $\alpha(G) = G$
+and elements $x_1, x_2 \in X$. -/
 theorem exists_openAddSubgroup_haar_shift_of_isSymmetricCondDistrib {X : Type*} [AddCommGroup X]
     [TopologicalSpace X] [IsTopologicalAddGroup X] [CompactSpace X] [T2Space X]
     [SecondCountableTopology X] [MeasurableSpace X] [BorelSpace X]
+    (hX_nd : ¬ DiscreteTopology X)
     (α : X ≃ₜ+ X)
     {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
     {ξ₁ ξ₂ : Ω → X} (hξ₁ : Measurable ξ₁) (hξ₂ : Measurable ξ₂) (hindep : IndepFun ξ₁ ξ₂ P)
@@ -677,15 +681,18 @@ theorem exists_openAddSubgroup_haar_shift_of_isSymmetricCondDistrib {X : Type*} 
     ∃ (G : OpenAddSubgroup X) (x₁ x₂ : X),
       P.map ξ₁ = subgroupHaar G.toAddSubgroup ∗ Measure.dirac x₁ ∧
       P.map ξ₂ = subgroupHaar G.toAddSubgroup ∗ Measure.dirac x₂ ∧
-      G.toAddSubgroup.map α.toAddMonoidHom = G.toAddSubgroup := by
+      G.toAddSubgroup.map α.toAddMonoidHom = G.toAddSubgroup ∧
+      ¬ DiscreteTopology G := by
   have _ : IsProbabilityMeasure (P.map ξ₁) :=
     (Measure.isProbabilityMeasure_map_iff hξ₁.aemeasurable).mpr inferInstance
   have _ : IsProbabilityMeasure (P.map ξ₂) :=
     (Measure.isProbabilityMeasure_map_iff hξ₂.aemeasurable).mpr inferInstance
   have heq : CharFunFunctionalEq α (P.map ξ₁) (P.map ξ₂) :=
     (isSymmetricCondDistrib_linearForms_iff_charFunFunctionalEq α P hξ₁ hξ₂ hindep).mp hsym
-  exact exists_openAddSubgroup_haar_shift_of_charFunFunctionalEq α hQuot hIadd hIsub
-    (P.map ξ₁) (P.map ξ₂) hac heq
+  obtain ⟨G, x₁, x₂, hx₁, hx₂, hG_α⟩ :=
+    exists_openAddSubgroup_haar_shift_of_charFunFunctionalEq α hQuot hIadd hIsub
+      (P.map ξ₁) (P.map ξ₂) hac heq
+  exact ⟨G, x₁, x₂, hx₁, hx₂, hG_α, not_discreteTopology_openAddSubgroup hX_nd G⟩
 
 end MainTheorem
 
@@ -751,9 +758,15 @@ theorem eq_haarDist_of_connectedSpace {X : Type*} [AddCommGroup X] [TopologicalS
     exact QuotientAddGroup.eq.mpr (by rw [hc_top]; trivial)
   have hQuot : IsOddPadicProduct (X ⧸ AddSubgroup.connectedComponentOfZero X) :=
     isOddPadicProduct_of_subsingleton
+  have _ : IsProbabilityMeasure (P.map ξ₁) :=
+    (Measure.isProbabilityMeasure_map_iff hξ₁.aemeasurable).mpr inferInstance
+  have _ : IsProbabilityMeasure (P.map ξ₂) :=
+    (Measure.isProbabilityMeasure_map_iff hξ₂.aemeasurable).mpr inferInstance
+  have heq : CharFunFunctionalEq α (P.map ξ₁) (P.map ξ₂) :=
+    (isSymmetricCondDistrib_linearForms_iff_charFunFunctionalEq α P hξ₁ hξ₂ hindep).mp hsym
   obtain ⟨G, x₁, x₂, h₁, h₂, _⟩ :=
-    exists_openAddSubgroup_haar_shift_of_isSymmetricCondDistrib α P hξ₁ hξ₂ hindep hQuot
-      hIadd hIsub hac hsym
+    exists_openAddSubgroup_haar_shift_of_charFunFunctionalEq α hQuot hIadd hIsub
+      (P.map ξ₁) (P.map ξ₂) hac heq
   rw [h₁, h₂, subgroupHaar_openAddSubgroup_conv_dirac_of_connectedSpace G x₁,
     subgroupHaar_openAddSubgroup_conv_dirac_of_connectedSpace G x₂]
   exact ⟨rfl, rfl⟩
@@ -806,6 +819,56 @@ theorem mutuallySingular_haarDist_of_torus_isLCAGaussian {n : ℕ} (hn : 0 < n)
   refine ⟨by_contra fun hnot₁ ↦ hnot_haar hγ₁ ?_, by_contra fun hnot₂ ↦ hnot_haar hγ₂ ?_⟩
   · exact (eq_haarDist_of_connectedSpace α hIadd hIsub P hξ₁ hξ₂ hindep (Or.inl hnot₁) hsym).1
   · exact (eq_haarDist_of_connectedSpace α hIadd hIsub P hξ₁ hξ₂ hindep (Or.inr hnot₂) hsym).2
+
+/-- Necessity of `0 < n` in `mutuallySingular_haarDist_of_torus_isLCAGaussian`: for $n = 0$,
+$\mathbb{T}^0$ is a discrete singleton group on which the unique probability measure is both
+Gaussian and equal to $m_{\mathbb{T}^0}$, hence not singular with respect to $m_{\mathbb{T}^0}$. -/
+theorem not_mutuallySingular_haarDist_torus_zero :
+    let T := Fin 0 → AddCircle (1 : ℝ)
+    let α : T ≃ₜ+ T := ContinuousAddEquiv.refl T
+    let P : Measure T := Measure.dirac 0
+    IsTopAut (fun x : T ↦ x + α x) ∧
+      IsTopAut (fun x : T ↦ x - α x) ∧
+      IndepFun (id : T → T) id P ∧
+      IsLCAGaussian (P.map id) ∧
+      IsSymmetricCondDistrib (fun ω ↦ ω + α ω) (fun ω ↦ ω + ω) P ∧
+      ¬ (P.map id ⟂ₘ haarDist T) := by
+  intro T α P
+  have hadd : (fun x : T ↦ x + α x) = (α : T → T) := funext fun _ ↦ Subsingleton.elim _ _
+  have hsub : (fun x : T ↦ x - α x) = (α : T → T) := funext fun _ ↦ Subsingleton.elim _ _
+  have hindep : IndepFun (id : T → T) id P := by
+    rw [indepFun_iff_measure_inter_preimage_eq_mul]
+    intro s t _ _
+    rcases Set.eq_empty_or_nonempty s with rfl | hs
+    · simp
+    · rcases Set.eq_empty_or_nonempty t with rfl | ht
+      · simp
+      · have hs_univ : s = Set.univ := Set.ext fun x ↦
+          ⟨fun _ ↦ trivial, fun _ ↦ hs.elim fun y hy ↦ Subsingleton.elim x y ▸ hy⟩
+        have ht_univ : t = Set.univ := Set.ext fun x ↦
+          ⟨fun _ ↦ trivial, fun _ ↦ ht.elim fun y hy ↦ Subsingleton.elim x y ▸ hy⟩
+        simp [hs_univ, ht_univ]
+  have hmap : P.map id = Measure.dirac (0 : T) := by simp [P]
+  have hhaar : haarDist T = Measure.dirac (0 : T) := by
+    refine eq_of_lcaCharFun_eq (funext fun y ↦ ?_)
+    have hy : y = 0 := dualGroup_ext fun x ↦ by
+      rw [Subsingleton.elim x 0, charPair_zero_left, charPair_zero_left]
+    subst hy
+    rw [(lcaCharFun_haarDist T 0).1 rfl, lcaCharFun_zero_of_prob]
+  have hsym : IsSymmetricCondDistrib (fun ω ↦ ω + α ω) (fun ω ↦ ω + ω) P := by
+    have _ : SecondCountableTopology T := inferInstance
+    change IsSymmetricCondDistrib (fun ω ↦ id ω + α (id ω)) (fun ω ↦ id ω + id ω) P
+    rw [isSymmetricCondDistrib_linearForms_iff α P measurable_id measurable_id hindep]
+    intro u v
+    have hu : u = 0 := dualGroup_ext fun x ↦ by
+      rw [Subsingleton.elim x 0, charPair_zero_left, charPair_zero_left]
+    have hv : v = 0 := dualGroup_ext fun x ↦ by
+      rw [Subsingleton.elim x 0, charPair_zero_left, charPair_zero_left]
+    subst hu hv
+    simp
+  refine ⟨⟨α, hadd.symm⟩, ⟨α, hsub.symm⟩, hindep, hmap ▸ isLCAGaussian_dirac 0, hsym, ?_⟩
+  rw [hmap, hhaar, Measure.MutuallySingular.self_iff]
+  exact IsProbabilityMeasure.ne_zero (Measure.dirac 0)
 
 end ConnectedAndTorusCorollaries
 
@@ -1066,12 +1129,13 @@ theorem isSymmetricCondDistrib_subgroupHaar_conv_dirac_iff {X : Type*} [AddCommG
           simp [h1, h3, h4']
         · simp [h1, h3]
 
-/-- Converse to the main theorem for compact open subgroups: if $X$ is a second-countable compact
-Hausdorff Abelian group, $K \le X$ is a compact open subgroup, $\alpha \in \mathrm{Aut}(X)$
-satisfies $I \pm \alpha \in \mathrm{Aut}(X)$ and $\alpha(K) = K$, and $\xi_1, \xi_2$ are
-independent identically distributed $X$-valued random variables with distribution $m_K$, then the
-conditional distribution of $L_2 = \xi_1 + \alpha\xi_2$ given $L_1 = \xi_1 + \xi_2$ is
-symmetric. -/
+/-- Converse to the main theorem for compact open subgroups (`main.tex` Proposition 3.2):
+if $X$ is a second-countable compact Hausdorff Abelian group, $K \le X$ is a
+compact open subgroup, $\alpha \in \mathrm{Aut}(X)$ satisfies $I \pm \alpha \in \mathrm{Aut}(X)$
+and $\alpha(K) = K$, and $\xi_1, \xi_2$ are independent identically distributed $X$-valued random
+variables with distribution $m_K$, then the conditional distribution of $L_2 = \xi_1 + \alpha\xi_2$
+given $L_1 = \xi_1 + \xi_2$ is symmetric. (Note: `main.tex` line 456 prints $m_X$ in the
+proposition statement where $m_K$ is intended, matching the proof at lines 467–471.) -/
 theorem isSymmetricCondDistrib_subgroupHaar_of_isOpen {X : Type*} [AddCommGroup X]
     [TopologicalSpace X] [IsTopologicalAddGroup X] [CompactSpace X] [T2Space X]
     [SecondCountableTopology X] [MeasurableSpace X] [BorelSpace X]
@@ -1090,6 +1154,23 @@ theorem isSymmetricCondDistrib_subgroupHaar_of_isOpen {X : Type*} [AddCommGroup 
     hξ₁ hξ₂ hindep (hlaw₁.trans h0.symm) (hlaw₂.trans h0.symm)).mpr ?_
   rw [map_zero, add_zero, smul_zero]
   exact K.zero_mem
+
+/-- Literal $m_X$ reading of `main.tex` Proposition 3.2 (lines 455–457): if $I - \alpha \in
+\mathrm{Aut}(X)$ and $\xi_1, \xi_2$ are independent $m_X$-distributed random variables, then the
+conditional distribution of $L_2 = \xi_1 + \alpha\xi_2$ given $L_1 = \xi_1 + \xi_2$ is symmetric
+(immediate from `isSymmetricCondDistrib_haarDist_iff`). -/
+theorem isSymmetricCondDistrib_haarDist_of_isTopAut {X : Type*} [AddCommGroup X]
+    [TopologicalSpace X] [IsTopologicalAddGroup X] [CompactSpace X] [T2Space X]
+    [SecondCountableTopology X] [MeasurableSpace X] [BorelSpace X]
+    (α : X ≃ₜ+ X) (hIsub : IsTopAut (fun x : X ↦ x - α x))
+    {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
+    {ξ₁ ξ₂ : Ω → X} (hξ₁ : Measurable ξ₁) (hξ₂ : Measurable ξ₂) (hindep : IndepFun ξ₁ ξ₂ P)
+    (hlaw₁ : P.map ξ₁ = haarDist X) (hlaw₂ : P.map ξ₂ = haarDist X) :
+    IsSymmetricCondDistrib (fun ω ↦ ξ₁ ω + α (ξ₂ ω)) (fun ω ↦ ξ₁ ω + ξ₂ ω) P := by
+  rw [isSymmetricCondDistrib_haarDist_iff α P hξ₁ hξ₂ hindep hlaw₁ hlaw₂]
+  intro z _
+  obtain ⟨x, hx⟩ := hIsub.equiv.surjective z
+  exact ⟨x, by dsimp only; rw [← hIsub.equiv_apply, hx]⟩
 
 end OpenSubgroupConverse
 

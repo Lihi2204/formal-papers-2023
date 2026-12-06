@@ -26,8 +26,8 @@ import Mathlib.Tactic.Ring
 # SAT and CNF Encoding for Quantum Graph-State Synthesis
 
 This module formalizes Section 3.1 and Appendix A of Sebastiaan Brand, Tim Coopmans, and Alfons
-Laarman, *Quantum Graph-State Synthesis with SAT* (`arXiv:2309.03593`, `\label{sec:encoding}`
-and `\label{app:cnf}`): the graph encoding (`encodeGraphCNF`, Definition 3.1), single-operation
+Laarman, *Quantum Graph-State Synthesis with SAT* (`arXiv:2309.03593`, Section 3 and Appendix A):
+the graph encoding (`encodeGraphCNF`, Definition 3.1), single-operation
 CNF encodings (`vdCNF`, `lcCNF`, `efCNF`, `idCNF`), the combined transition relation
 (`rGlobalCNF`, Equations (4)–(7)), and exact clause and variable counts (`rGlobalCNF_length_eq`,
 `rGlobalCNF_length_le`, `card_stepVar`). Bounded model checking and the decision reduction to
@@ -348,8 +348,7 @@ def decodeGraph {n : ℕ} (assign : EdgePair n → Bool) : SimpleGraph (Fin n) w
 
 /-- Adjacency characterization of `decodeGraph`. -/
 theorem decodeGraph_adj {n : ℕ} (assign : EdgePair n → Bool) (u v : Fin n) :
-    (decodeGraph assign).Adj u v ↔ ∃ h : u ≠ v, assign (EdgePair.ofNe h) = true := by
-  rfl
+    (decodeGraph assign).Adj u v ↔ ∃ h : u ≠ v, assign (EdgePair.ofNe h) = true := by rfl
 
 /-- On an ordered `EdgePair`, adjacency in `decodeGraph assign` is simply `assign e = true`. -/
 @[simp]
@@ -377,7 +376,7 @@ theorem simpleGraph_eq_iff_edgePair {n : ℕ} (G₁ G₂ : SimpleGraph (Fin n)) 
         rw [SimpleGraph.adj_comm, SimpleGraph.adj_comm (G := G₂)]
         exact h ⟨v, u, hvlt⟩
 
-/-- **Definition 3.1 (`\label{def:graph-enc}`, `main.tex:616-619`)**: CNF encoding of an
+/-- **Definition 3.1 (`main.tex:616-619`)**: CNF encoding of an
 undirected graph `G` on `Fin n` as a conjunction of `n(n - 1)/2` unit literals over
 `var : EdgePair n → V`. -/
 def encodeGraphCNF {n : ℕ} {V : Type*} (var : EdgePair n → V)
@@ -388,7 +387,8 @@ def encodeGraphCNF {n : ℕ} {V : Type*} (var : EdgePair n → V)
 theorem encodeGraphCNF_length {n : ℕ} {V : Type*} (var : EdgePair n → V)
     (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] :
     (encodeGraphCNF var G).length = n * (n - 1) / 2 := by
-  simp [encodeGraphCNF, edgePairs_length]
+  exact (List.length_map (fun e ↦ [(var e, decide (G.Adj e.fst e.snd))])).trans
+    (edgePairs_length n)
 
 /-- Exact soundness and completeness of Definition 3.1 (`encodeGraphCNF`). -/
 theorem eval_encodeGraphCNF_iff {n : ℕ} {V : Type*} (var : EdgePair n → V)
@@ -461,7 +461,7 @@ theorem eval_lcAuxCNF_iff (a b c d : V) (σ : V → Bool) :
   rw [eval_lcAuxCNF_iff_eq2]
   cases σ a <;> cases σ b <;> cases σ c <;> cases σ d <;> decide
 
-/-- **Equation (1) & Appendix A (`\label{eq:vd-k}`, `main.tex:624,905`)**: CNF encoding `VD_k^CNF`
+/-- **Equation (1) & Appendix A (`main.tex:624,905`)**: CNF encoding `VD_k^CNF`
 of vertex deletion at `k` over all pairs `(u, v) ∈ 𝕌`. -/
 def vdCNF {n : ℕ} (xVar x'Var : EdgePair n → V) (k : Fin n) : CNF V :=
   (edgePairs n).flatMap fun e ↦
@@ -529,7 +529,7 @@ theorem vdCNF_length {n : ℕ} (xVar x'Var : EdgePair n → V) (k : Fin n) :
     | succ m => simp [Nat.succ_mul]
   omega
 
-/-- **Equation (2) & Appendix A (`\label{eq:lc-k}`, `main.tex:637,921`)**: CNF encoding `LC_k^CNF`
+/-- **Equation (2) & Appendix A (`main.tex:637,921`)**: CNF encoding `LC_k^CNF`
 of local complementation at `k` over all pairs `(u, v) ∈ 𝕌`. -/
 def lcCNF {n : ℕ} (xVar x'Var : EdgePair n → V) (k : Fin n) : CNF V :=
   (edgePairs n).flatMap fun e ↦
@@ -650,7 +650,7 @@ theorem lcCNF_length {n : ℕ} (xVar x'Var : EdgePair n → V) (k : Fin n) :
       simp only [Nat.add_sub_cancel] at h1 ⊢
       omega
 
-/-- **Equation (3) & Appendix A (`\label{eq:ef-i}`, `main.tex:680,961`)**: CNF encoding `EF_i^CNF`
+/-- **Equation (3) & Appendix A (`main.tex:680,961`)**: CNF encoding `EF_i^CNF`
 of flipping edge `target : EdgePair n`. -/
 def efCNF {n : ℕ} (xVar x'Var : EdgePair n → V) (target : EdgePair n) : CNF V :=
   (edgePairs n).flatMap fun e ↦
@@ -775,19 +775,19 @@ section GlobalTransition
 
 variable {V : Type*}
 
-/-- **Equation (4) in CNF (`\label{eq:all-lc}`, `main.tex:696,993`)**:
+/-- **Equation (4) in CNF (`main.tex:696,993`)**:
 `R_LC^CNF(x, x') = ⋀_{k ∈ V} ((y = k ∧ z = 0) → LC_k^CNF(x, x'))`. -/
 def rLCCNF {n m : ℕ} (xVar x'Var : EdgePair n → V) (yVar : Fin m → V) (zVar : Fin 2 → V) : CNF V :=
   (List.finRange n).flatMap fun k ↦
     cnfOrClause (cnfNeq yVar k.val ++ cnfNeq zVar 0) (lcCNF xVar x'Var k)
 
-/-- **Equation (5) in CNF (`\label{eq:all-vd}`, `main.tex:702,1000`)**:
+/-- **Equation (5) in CNF (`main.tex:702,1000`)**:
 `R_VD^CNF(x, x') = ⋀_{k ∈ V} ((y = k ∧ z = 1) → VD_k^CNF(x, x'))`. -/
 def rVDCNF {n m : ℕ} (xVar x'Var : EdgePair n → V) (yVar : Fin m → V) (zVar : Fin 2 → V) : CNF V :=
   (List.finRange n).flatMap fun k ↦
     cnfOrClause (cnfNeq yVar k.val ++ cnfNeq zVar 1) (vdCNF xVar x'Var k)
 
-/-- **Equation (6) in CNF (`\label{eq:all-ef}`, `main.tex:708,1007`)** (0-indexed to match `C`):
+/-- **Equation (6) in CNF (`main.tex:708,1007`)** (0-indexed to match `C`):
 `R_EF^CNF(x, x') = ⋀_{i < |D|} ((y = i ∧ z = 2) → EF_i^CNF(x, x'))`. -/
 def rEFCNF {n m : ℕ} (xVar x'Var : EdgePair n → V) (yVar : Fin m → V) (zVar : Fin 2 → V)
     (D : List (EdgePair n)) : CNF V :=
@@ -811,7 +811,7 @@ def rangeConstraintCNF {m : ℕ} (n dLen : ℕ) (yVar : Fin m → V) (zVar : Fin
     else cnfOrClause [(zVar 0, true), (zVar 1, false)] (cnfLeq yVar (dLen - 1))
   cV ++ cD
 
-/-- **Equation (7) in CNF (`\label{eq:R-global}`, `main.tex:730`)**:
+/-- **Equation (7) in CNF (`main.tex:730`)**:
 `R_global^CNF = R_LC^CNF ∧ R_VD^CNF ∧ R_EF^CNF ∧ R_Id^CNF ∧ C^CNF`. -/
 def rGlobalCNF {n m : ℕ} (xVar x'Var : EdgePair n → V) (yVar : Fin m → V) (zVar : Fin 2 → V)
     (D : List (EdgePair n)) : CNF V :=

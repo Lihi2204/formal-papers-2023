@@ -33,18 +33,16 @@ subgroups from `arXiv:2307.15339v1` under standard Lean axioms.
 - `Papers.«arxiv-2307.15339».AngleDiffeoFamily`, `Papers.«arxiv-2307.15339».affineAngleFamily`,
   `Papers.«arxiv-2307.15339».affineConvexSubgroup`,
   `Papers.«arxiv-2307.15339».translationAngleFamily`,
-  `Papers.«arxiv-2307.15339».translationConvexSubgroup`,
   `Papers.«arxiv-2307.15339».constantShiftConvexSubgroup`: angle-indexed diffeomorphism families
   and concrete non-trivial convex subgroups.
 
 ## Source correspondence
 
-- `arXiv:2307.15339v1`, Section 2.4 (`\label{prelim_d}`, eq. `\label{ConvexGroup}`,
-  Definitions 2.1–2.2 at `main.tex:420–434`) and Appendix A.1 (`\label{append:GR_group}`,
-  `main.tex:1091–1108`).
+- `arXiv:2307.15339v1`, Section 2.4 (eq. (2.10),
+  Definitions 2.1–2.2 at `main.tex:420–434`) and Appendix A.1 (`main.tex:1091–1108`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2307_15339
 
@@ -55,6 +53,8 @@ section AngleBijectionAndConvexSubgroups
 structure AngleBijectionFamily where
   /-- Slice bijection `g^θ : IncreasingBijection1D` for each angle `θ ∈ [0, π]`. -/
   slice : Set.Icc (0 : ℝ) Real.pi → IncreasingBijection1D
+
+attribute [nolint defsWithUnderscore] AngleBijectionFamily.slice
 
 /-- Extensionality for `AngleBijectionFamily`. -/
 @[ext]
@@ -67,65 +67,72 @@ theorem AngleBijectionFamily.ext {g h : AngleBijectionFamily}
 
 /-- Definitional unfolding of `AngleBijectionFamily.slice`. -/
 theorem AngleBijectionFamily.slice_def (g : AngleBijectionFamily) :
-    g.slice = fun θ ↦ g.slice θ := rfl
+    g.slice = fun θ ↦ g.slice θ := by rfl
 
 namespace AngleBijectionFamily
 
 variable (g h : AngleBijectionFamily)
 
 /-- Pointwise evaluation `g^θ(t)` for `θ ∈ [0, π]` and `t ∈ ℝ`. -/
+@[nolint defsWithUnderscore]
 def eval (θ : Set.Icc (0 : ℝ) Real.pi) (t : ℝ) : ℝ := g.slice θ t
 
 /-- Definitional unfolding of `AngleBijectionFamily.eval`. -/
-theorem eval_def : g.eval = fun θ t ↦ g.slice θ t := rfl
+theorem eval_def : g.eval = fun θ t ↦ g.slice θ t := by rfl
 
 /-- Pointwise simp lemma for `AngleBijectionFamily.eval`. -/
 @[simp, grind =]
-theorem eval_apply (θ : Set.Icc (0 : ℝ) Real.pi) (t : ℝ) : g.eval θ t = g.slice θ t := rfl
+theorem eval_apply (θ : Set.Icc (0 : ℝ) Real.pi) (t : ℝ) : g.eval θ t = g.slice θ t := by rfl
 
 /-- Identity element of `AngleBijectionFamily`. -/
+@[nolint defsWithUnderscore]
 def one : AngleBijectionFamily where
   slice := fun _ ↦ 1
 
 /-- Slicewise composition `(g ⋆ h)^θ = g^θ ∘ h^θ` on `AngleBijectionFamily`
 (Definition 2.1, `main.tex:426–428`). -/
+@[nolint defsWithUnderscore]
 def star (g h : AngleBijectionFamily) : AngleBijectionFamily where
   slice := fun θ ↦ g.slice θ * h.slice θ
 
 /-- Definitional unfolding of `AngleBijectionFamily.star`. -/
-theorem star_def : star g h = ⟨fun θ ↦ g.slice θ * h.slice θ⟩ := rfl
+theorem star_def : star g h = ⟨fun θ ↦ g.slice θ * h.slice θ⟩ := by rfl
 
 /-- Slicewise evaluation of `AngleBijectionFamily.star`. -/
 @[simp, grind =]
 theorem star_slice (θ : Set.Icc (0 : ℝ) Real.pi) :
-    (star g h).slice θ = g.slice θ * h.slice θ := rfl
+    (star g h).slice θ = g.slice θ * h.slice θ := by rfl
 
 /-- Slicewise inverse `(g⁻¹)^θ = (g^θ)⁻¹` on `AngleBijectionFamily`. -/
+@[nolint defsWithUnderscore]
 def inv (g : AngleBijectionFamily) : AngleBijectionFamily where
   slice := fun θ ↦ (g.slice θ)⁻¹
 
-/-- Appendix A.1 (`\label{append:GR_group}`): `(AngleBijectionFamily, ⋆)` is a group. -/
+/-- Appendix A.1 (`main.tex:1091–1108`): `(AngleBijectionFamily, ⋆)` is a group. -/
+@[nolint defsWithUnderscore]
 instance : Group AngleBijectionFamily where
   one := one
   mul := star
   inv := inv
-  mul_assoc a b c := AngleBijectionFamily.ext fun θ ↦ mul_assoc (a.slice θ) (b.slice θ) (c.slice θ)
-  one_mul a := AngleBijectionFamily.ext fun θ ↦ one_mul (a.slice θ)
-  mul_one a := AngleBijectionFamily.ext fun θ ↦ mul_one (a.slice θ)
-  inv_mul_cancel a := AngleBijectionFamily.ext fun θ ↦ inv_mul_cancel (a.slice θ)
+  mul_assoc a b c := by
+    exact AngleBijectionFamily.ext fun θ ↦ mul_assoc (a.slice θ) (b.slice θ) (c.slice θ)
+  one_mul a := by exact AngleBijectionFamily.ext fun θ ↦ one_mul (a.slice θ)
+  mul_one a := by exact AngleBijectionFamily.ext fun θ ↦ mul_one (a.slice θ)
+  inv_mul_cancel a := by exact AngleBijectionFamily.ext fun θ ↦ inv_mul_cancel (a.slice θ)
 
 /-- Slice evaluation of `(1 : AngleBijectionFamily)`. -/
 @[simp, grind =]
-theorem one_slice (θ : Set.Icc (0 : ℝ) Real.pi) : (1 : AngleBijectionFamily).slice θ = 1 := rfl
+theorem one_slice (θ : Set.Icc (0 : ℝ) Real.pi) : (1 : AngleBijectionFamily).slice θ = 1 := by
+  rfl
 
 /-- Slice evaluation of `g * h` in `AngleBijectionFamily`. -/
 @[simp, grind =]
 theorem mul_slice (θ : Set.Icc (0 : ℝ) Real.pi) :
-    (g * h).slice θ = g.slice θ * h.slice θ := rfl
+    (g * h).slice θ = g.slice θ * h.slice θ := by rfl
 
 /-- Slice evaluation of `g⁻¹` in `AngleBijectionFamily`. -/
 @[simp, grind =]
-theorem inv_slice (θ : Set.Icc (0 : ℝ) Real.pi) : (g⁻¹).slice θ = (g.slice θ)⁻¹ := rfl
+theorem inv_slice (θ : Set.Icc (0 : ℝ) Real.pi) : (g⁻¹).slice θ = (g.slice θ)⁻¹ := by rfl
 
 /-- Pointwise evaluation of `(g * h)⁻¹` in `AngleBijectionFamily`. -/
 theorem inv_mul_slice (θ : Set.Icc (0 : ℝ) Real.pi) :
@@ -134,6 +141,7 @@ theorem inv_mul_slice (θ : Set.Icc (0 : ℝ) Real.pi) :
 
 /-- Slicewise convex combination of two angle-parameterized bijection families for
 `lam ∈ [0, 1]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def convexComb (lam : ℝ) (h0 : 0 ≤ lam) (h1 : lam ≤ 1)
     (g h : AngleBijectionFamily) : AngleBijectionFamily where
   slice := fun θ ↦ IncreasingBijection1D.convexComb lam h0 h1 (g.slice θ) (h.slice θ)
@@ -142,19 +150,20 @@ noncomputable def convexComb (lam : ℝ) (h0 : 0 ≤ lam) (h1 : lam ≤ 1)
 theorem convexComb_def (lam : ℝ) (h0 : 0 ≤ lam) (h1 : lam ≤ 1)
     (g h : AngleBijectionFamily) :
     convexComb lam h0 h1 g h =
-      ⟨fun θ ↦ IncreasingBijection1D.convexComb lam h0 h1 (g.slice θ) (h.slice θ)⟩ := rfl
+      ⟨fun θ ↦ IncreasingBijection1D.convexComb lam h0 h1 (g.slice θ) (h.slice θ)⟩ := by rfl
 
 /-- Slice evaluation of `AngleBijectionFamily.convexComb`. -/
 @[simp, grind =]
 theorem convexComb_slice (lam : ℝ) (h0 : 0 ≤ lam) (h1 : lam ≤ 1)
     (g h : AngleBijectionFamily) (θ : Set.Icc (0 : ℝ) Real.pi) :
     (convexComb lam h0 h1 g h).slice θ =
-      IncreasingBijection1D.convexComb lam h0 h1 (g.slice θ) (h.slice θ) := rfl
+      IncreasingBijection1D.convexComb lam h0 h1 (g.slice θ) (h.slice θ) := by rfl
 
 end AngleBijectionFamily
 
 /-- A subset `S ⊆ AngleBijectionFamily` is convex if it is closed under pointwise convex
 combinations `lam * g + (1 - lam) * h` for `lam ∈ [0, 1]`. -/
+@[nolint defsWithUnderscore]
 def IsConvexAngleSet (S : Set AngleBijectionFamily) : Prop :=
   ∀ (g h : AngleBijectionFamily), g ∈ S → h ∈ S →
     ∀ ⦃lam : ℝ⦄ (h0 : 0 ≤ lam) (h1 : lam ≤ 1),
@@ -164,7 +173,7 @@ def IsConvexAngleSet (S : Set AngleBijectionFamily) : Prop :=
 theorem isConvexAngleSet_def (S : Set AngleBijectionFamily) :
     IsConvexAngleSet S ↔ ∀ (g h : AngleBijectionFamily), g ∈ S → h ∈ S →
       ∀ ⦃lam : ℝ⦄ (h0 : 0 ≤ lam) (h1 : lam ≤ 1),
-        AngleBijectionFamily.convexComb lam h0 h1 g h ∈ S := Iff.rfl
+        AngleBijectionFamily.convexComb lam h0 h1 g h ∈ S := by rfl
 
 /-- The full group `AngleBijectionFamily` (`\mathcal{G}_R`) is itself convex. -/
 theorem isConvexAngleSet_univ : IsConvexAngleSet Set.univ :=
@@ -178,6 +187,9 @@ structure ConvexSubgroup where
   /-- Convexity of the underlying set of `toSubgroup`. -/
   convex' : IsConvexAngleSet (toSubgroup : Set AngleBijectionFamily)
 
+attribute [nolint defsWithUnderscore] ConvexSubgroup.toSubgroup
+
+@[nolint defsWithUnderscore]
 instance : SetLike ConvexSubgroup AngleBijectionFamily where
   coe H := (H.toSubgroup : Set AngleBijectionFamily)
   coe_injective H₁ H₂ h := by
@@ -219,6 +231,8 @@ structure AngleDiffeoFamily where
   /-- Slice diffeomorphism `g^θ : IncreasingDiffeo1D` for each angle `θ ∈ [0, π]`. -/
   slice : Set.Icc (0 : ℝ) Real.pi → IncreasingDiffeo1D
 
+attribute [nolint defsWithUnderscore] AngleDiffeoFamily.slice
+
 /-- Extensionality for `AngleDiffeoFamily`. -/
 @[ext]
 theorem AngleDiffeoFamily.ext {g h : AngleDiffeoFamily}
@@ -233,71 +247,81 @@ namespace AngleDiffeoFamily
 variable (g h : AngleDiffeoFamily)
 
 /-- Coercion from `AngleDiffeoFamily` to `AngleBijectionFamily`. -/
+@[nolint defsWithUnderscore]
 def toBijectionFamily : AngleBijectionFamily where
   slice := fun θ ↦ (g.slice θ).toBijection
 
 /-- Definitional unfolding of `AngleDiffeoFamily.toBijectionFamily`. -/
 theorem toBijectionFamily_def :
-    g.toBijectionFamily = ⟨fun θ ↦ (g.slice θ).toBijection⟩ := rfl
+    g.toBijectionFamily = ⟨fun θ ↦ (g.slice θ).toBijection⟩ := by rfl
 
 /-- Slice evaluation of `AngleDiffeoFamily.toBijectionFamily`. -/
 @[simp, grind =]
 theorem toBijectionFamily_slice (θ : Set.Icc (0 : ℝ) Real.pi) :
-    g.toBijectionFamily.slice θ = (g.slice θ).toBijection := rfl
+    g.toBijectionFamily.slice θ = (g.slice θ).toBijection := by rfl
 
 /-- Identity element of `AngleDiffeoFamily`. -/
+@[nolint defsWithUnderscore]
 noncomputable def one : AngleDiffeoFamily where
   slice := fun _ ↦ 1
 
 /-- Slicewise composition on `AngleDiffeoFamily`. -/
+@[nolint defsWithUnderscore]
 noncomputable def star (g h : AngleDiffeoFamily) : AngleDiffeoFamily where
   slice := fun θ ↦ g.slice θ * h.slice θ
 
 /-- Slicewise inverse on `AngleDiffeoFamily`. -/
+@[nolint defsWithUnderscore]
 noncomputable def inv (g : AngleDiffeoFamily) : AngleDiffeoFamily where
   slice := fun θ ↦ (g.slice θ)⁻¹
 
+@[nolint defsWithUnderscore]
 noncomputable instance : Group AngleDiffeoFamily where
   one := one
   mul := star
   inv := inv
-  mul_assoc a b c := AngleDiffeoFamily.ext fun θ ↦ mul_assoc (a.slice θ) (b.slice θ) (c.slice θ)
-  one_mul a := AngleDiffeoFamily.ext fun θ ↦ one_mul (a.slice θ)
-  mul_one a := AngleDiffeoFamily.ext fun θ ↦ mul_one (a.slice θ)
-  inv_mul_cancel a := AngleDiffeoFamily.ext fun θ ↦ inv_mul_cancel (a.slice θ)
+  mul_assoc a b c := by
+    exact AngleDiffeoFamily.ext fun θ ↦ mul_assoc (a.slice θ) (b.slice θ) (c.slice θ)
+  one_mul a := by exact AngleDiffeoFamily.ext fun θ ↦ one_mul (a.slice θ)
+  mul_one a := by exact AngleDiffeoFamily.ext fun θ ↦ mul_one (a.slice θ)
+  inv_mul_cancel a := by exact AngleDiffeoFamily.ext fun θ ↦ inv_mul_cancel (a.slice θ)
 
 /-- Slice evaluation of `(1 : AngleDiffeoFamily)`. -/
 @[simp, grind =]
-theorem one_slice (θ : Set.Icc (0 : ℝ) Real.pi) : (1 : AngleDiffeoFamily).slice θ = 1 := rfl
+theorem one_slice (θ : Set.Icc (0 : ℝ) Real.pi) : (1 : AngleDiffeoFamily).slice θ = 1 := by rfl
 
 /-- Slice evaluation of `g * h` in `AngleDiffeoFamily`. -/
 @[simp, grind =]
 theorem mul_slice (θ : Set.Icc (0 : ℝ) Real.pi) :
-    (g * h).slice θ = g.slice θ * h.slice θ := rfl
+    (g * h).slice θ = g.slice θ * h.slice θ := by rfl
 
 /-- Slice evaluation of `g⁻¹` in `AngleDiffeoFamily`. -/
 @[simp, grind =]
-theorem inv_slice (θ : Set.Icc (0 : ℝ) Real.pi) : (g⁻¹).slice θ = (g.slice θ)⁻¹ := rfl
+theorem inv_slice (θ : Set.Icc (0 : ℝ) Real.pi) : (g⁻¹).slice θ = (g.slice θ)⁻¹ := by rfl
 
 /-- Coercion to `AngleBijectionFamily` respects `1`. -/
 @[simp, grind =]
 theorem toBijectionFamily_one :
-    (1 : AngleDiffeoFamily).toBijectionFamily = 1 :=
-  AngleBijectionFamily.ext fun _ ↦ rfl
+    (1 : AngleDiffeoFamily).toBijectionFamily = 1 := by
+  ext θ
+  simp
 
 /-- Coercion to `AngleBijectionFamily` respects multiplication. -/
 @[simp, grind =]
 theorem toBijectionFamily_mul :
-    (g * h).toBijectionFamily = g.toBijectionFamily * h.toBijectionFamily :=
-  AngleBijectionFamily.ext fun _ ↦ rfl
+    (g * h).toBijectionFamily = g.toBijectionFamily * h.toBijectionFamily := by
+  ext θ
+  simp
 
 /-- Coercion to `AngleBijectionFamily` respects inverses. -/
 @[simp, grind =]
 theorem toBijectionFamily_inv :
-    (g⁻¹).toBijectionFamily = g.toBijectionFamily⁻¹ :=
-  AngleBijectionFamily.ext fun _ ↦ rfl
+    (g⁻¹).toBijectionFamily = g.toBijectionFamily⁻¹ := by
+  ext θ
+  simp
 
 /-- Slicewise convex combination in `AngleDiffeoFamily` for `lam ∈ [0, 1]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def convexComb (lam : ℝ) (h0 : 0 ≤ lam) (h1 : lam ≤ 1)
     (g h : AngleDiffeoFamily) : AngleDiffeoFamily where
   slice := fun θ ↦ IncreasingDiffeo1D.convexComb lam h0 h1 (g.slice θ) (h.slice θ)
@@ -307,15 +331,15 @@ noncomputable def convexComb (lam : ℝ) (h0 : 0 ≤ lam) (h1 : lam ≤ 1)
 theorem convexComb_slice (lam : ℝ) (h0 : 0 ≤ lam) (h1 : lam ≤ 1)
     (g h : AngleDiffeoFamily) (θ : Set.Icc (0 : ℝ) Real.pi) :
     (convexComb lam h0 h1 g h).slice θ =
-      IncreasingDiffeo1D.convexComb lam h0 h1 (g.slice θ) (h.slice θ) := rfl
+      IncreasingDiffeo1D.convexComb lam h0 h1 (g.slice θ) (h.slice θ) := by rfl
 
 /-- Coercion of `AngleDiffeoFamily.convexComb` to `AngleBijectionFamily`. -/
 @[simp, grind =]
 theorem toBijectionFamily_convexComb (lam : ℝ) (h0 : 0 ≤ lam) (h1 : lam ≤ 1)
     (g h : AngleDiffeoFamily) :
     (convexComb lam h0 h1 g h).toBijectionFamily =
-      AngleBijectionFamily.convexComb lam h0 h1 g.toBijectionFamily h.toBijectionFamily :=
-  AngleBijectionFamily.ext fun _ ↦ IncreasingDiffeo1D.toBijection_convexComb lam h0 h1 _ _
+      AngleBijectionFamily.convexComb lam h0 h1 g.toBijectionFamily h.toBijectionFamily := by
+  exact AngleBijectionFamily.ext fun _ ↦ IncreasingDiffeo1D.toBijection_convexComb lam h0 h1 _ _
 
 end AngleDiffeoFamily
 
@@ -323,6 +347,7 @@ section ConcreteConvexSubgroups
 
 /-- The 2D translation-and-scaling angle family
 `g^θ(t) = a * t + b₁ * cos θ + b₂ * sin θ` for `a > 0` and `(b₁, b₂) ∈ ℝ × ℝ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def affineAngleFamily (a b₁ b₂ : ℝ) (ha : 0 < a) : AngleDiffeoFamily where
   slice := fun θ ↦ affineDiffeo1D a (b₁ * Real.cos θ.1 + b₂ * Real.sin θ.1) ha
 
@@ -330,20 +355,21 @@ noncomputable def affineAngleFamily (a b₁ b₂ : ℝ) (ha : 0 < a) : AngleDiff
 @[simp, grind =]
 theorem affineAngleFamily_slice (a b₁ b₂ : ℝ) (ha : 0 < a) (θ : Set.Icc (0 : ℝ) Real.pi) :
     (affineAngleFamily a b₁ b₂ ha).slice θ =
-      affineDiffeo1D a (b₁ * Real.cos θ.1 + b₂ * Real.sin θ.1) ha := rfl
+      affineDiffeo1D a (b₁ * Real.cos θ.1 + b₂ * Real.sin θ.1) ha := by rfl
 
 /-- Pointwise evaluation of `(affineAngleFamily a b₁ b₂ ha).slice θ t`. -/
 theorem affineAngleFamily_apply (a b₁ b₂ : ℝ) (ha : 0 < a)
     (θ : Set.Icc (0 : ℝ) Real.pi) (t : ℝ) :
     (affineAngleFamily a b₁ b₂ ha).slice θ t =
-      a * t + (b₁ * Real.cos θ.1 + b₂ * Real.sin θ.1) := rfl
+      a * t + (b₁ * Real.cos θ.1 + b₂ * Real.sin θ.1) := by
+  rw [affineAngleFamily_slice, affineDiffeo1D_apply]
 
 /-- Pointwise evaluation of `((affineAngleFamily a b₁ b₂ ha).slice θ).symm u`. -/
 theorem affineAngleFamily_symm_apply (a b₁ b₂ : ℝ) (ha : 0 < a)
     (θ : Set.Icc (0 : ℝ) Real.pi) (u : ℝ) :
     ((affineAngleFamily a b₁ b₂ ha).slice θ).symm u =
-      a⁻¹ * u - a⁻¹ * (b₁ * Real.cos θ.1 + b₂ * Real.sin θ.1) :=
-  affineDiffeo1D_symm_apply a _ ha u
+      a⁻¹ * u - a⁻¹ * (b₁ * Real.cos θ.1 + b₂ * Real.sin θ.1) := by
+  rw [affineAngleFamily_slice, affineDiffeo1D_symm_apply]
 
 /-- Identity `1` is in the 2D translation-and-scaling family (`a = 1, b₁ = 0, b₂ = 0`). -/
 theorem affineAngleFamily_one :
@@ -371,9 +397,11 @@ theorem affineAngleFamily_inv (a b₁ b₂ : ℝ) (ha : 0 < a) :
   ring
 
 /-- The 2D translation-and-scaling subgroup as a `Subgroup AngleBijectionFamily`. -/
+@[nolint defsWithUnderscore]
 noncomputable def affineSubgroup : Subgroup AngleBijectionFamily where
   carrier := {g | ∃ a b₁ b₂, ∃ ha : 0 < a, g = (affineAngleFamily a b₁ b₂ ha).toBijectionFamily}
-  one_mem' := ⟨1, 0, 0, zero_lt_one, by rw [affineAngleFamily_one]; rfl⟩
+  one_mem' := ⟨1, 0, 0, zero_lt_one, by
+    rw [affineAngleFamily_one, AngleDiffeoFamily.toBijectionFamily_one]⟩
   mul_mem' := by
     rintro _ _ ⟨a₁, b₁₁, b₁₂, ha₁, rfl⟩ ⟨a₂, b₂₁, b₂₂, ha₂, rfl⟩
     exact ⟨a₁ * a₂, a₁ * b₂₁ + b₁₁, a₁ * b₂₂ + b₁₂, mul_pos ha₁ ha₂, by
@@ -385,6 +413,7 @@ noncomputable def affineSubgroup : Subgroup AngleBijectionFamily where
 
 /-- The 2D translation-and-scaling group packaged as a `ConvexSubgroup` of
 `AngleBijectionFamily`. -/
+@[nolint defsWithUnderscore]
 noncomputable def affineConvexSubgroup : ConvexSubgroup where
   toSubgroup := affineSubgroup
   convex' := by
@@ -412,10 +441,11 @@ noncomputable def affineConvexSubgroup : ConvexSubgroup where
 /-- Membership characterization for `affineConvexSubgroup`. -/
 theorem mem_affineConvexSubgroup_iff (g : AngleBijectionFamily) :
     g ∈ affineConvexSubgroup ↔
-      ∃ a b₁ b₂, ∃ ha : 0 < a, g = (affineAngleFamily a b₁ b₂ ha).toBijectionFamily := Iff.rfl
+      ∃ a b₁ b₂, ∃ ha : 0 < a, g = (affineAngleFamily a b₁ b₂ ha).toBijectionFamily := by rfl
 
 /-- Pure 2D translation angle family `g^θ(t) = t - x₀ * cos θ - y₀ * sin θ`
 (Corollary 3.3, `main.tex:667`). -/
+@[nolint defsWithUnderscore]
 noncomputable def translationAngleFamily (x₀ y₀ : ℝ) : AngleDiffeoFamily :=
   affineAngleFamily 1 (-x₀) (-y₀) zero_lt_one
 
@@ -424,7 +454,7 @@ noncomputable def translationAngleFamily (x₀ y₀ : ℝ) : AngleDiffeoFamily :
 theorem translationAngleFamily_apply (x₀ y₀ : ℝ) (θ : Set.Icc (0 : ℝ) Real.pi) (t : ℝ) :
     (translationAngleFamily x₀ y₀).slice θ t =
       t - x₀ * Real.cos θ.1 - y₀ * Real.sin θ.1 := by
-  change 1 * t + (-x₀ * Real.cos θ.1 + -y₀ * Real.sin θ.1) = _
+  rw [translationAngleFamily, affineAngleFamily_apply]
   ring
 
 /-- Inverse slice evaluation of `translationAngleFamily x₀ y₀`. -/
@@ -432,21 +462,22 @@ theorem translationAngleFamily_apply (x₀ y₀ : ℝ) (θ : Set.Icc (0 : ℝ) R
 theorem translationAngleFamily_symm_apply (x₀ y₀ : ℝ) (θ : Set.Icc (0 : ℝ) Real.pi) (u : ℝ) :
     ((translationAngleFamily x₀ y₀).slice θ).symm u =
       u + x₀ * Real.cos θ.1 + y₀ * Real.sin θ.1 := by
-  change ((affineAngleFamily 1 (-x₀) (-y₀) zero_lt_one).slice θ).symm u = _
-  rw [affineAngleFamily_symm_apply]
+  rw [translationAngleFamily, affineAngleFamily_symm_apply]
   ring
 
 /-- Angle-independent 1D shift family `g_c^θ(t) = t + c` for `c ∈ ℝ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def constantShiftAngleFamily (c : ℝ) : AngleDiffeoFamily where
   slice := fun _ ↦ affineDiffeo1D 1 c zero_lt_one
 
 /-- Slice evaluation of `constantShiftAngleFamily c`. -/
 @[simp, grind =]
 theorem constantShiftAngleFamily_slice (c : ℝ) (θ : Set.Icc (0 : ℝ) Real.pi) :
-    (constantShiftAngleFamily c).slice θ = affineDiffeo1D 1 c zero_lt_one := rfl
+    (constantShiftAngleFamily c).slice θ = affineDiffeo1D 1 c zero_lt_one := by rfl
 
 /-- Angle-independent 1D shifts `{g_c : g_c^θ(t) = t + c}` form a `ConvexSubgroup` of
 `AngleBijectionFamily`. -/
+@[nolint defsWithUnderscore]
 noncomputable def constantShiftConvexSubgroup : ConvexSubgroup where
   toSubgroup :=
     { carrier := {g | ∃ c : ℝ, g = (constantShiftAngleFamily c).toBijectionFamily}
@@ -479,7 +510,7 @@ noncomputable def constantShiftConvexSubgroup : ConvexSubgroup where
 /-- Membership characterization for `constantShiftConvexSubgroup`. -/
 theorem mem_constantShiftConvexSubgroup_iff (g : AngleBijectionFamily) :
     g ∈ constantShiftConvexSubgroup ↔
-      ∃ c : ℝ, g = (constantShiftAngleFamily c).toBijectionFamily := Iff.rfl
+      ∃ c : ℝ, g = (constantShiftAngleFamily c).toBijectionFamily := by rfl
 
 end ConcreteConvexSubgroups
 

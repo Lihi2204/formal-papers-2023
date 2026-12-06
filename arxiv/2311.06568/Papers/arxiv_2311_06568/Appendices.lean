@@ -32,7 +32,7 @@ This module formalizes Appendices A, B, and C
 of Kaave Lajevardi and Saeed Salehi, *On a fallacy concerning I-am-unprovable sentences: what to
 take home from Gödel's introduction* (`arXiv:2311.06568v1`):
 
-1. **Appendix A (, More Self-Referential Sentences)**:
+1. **Appendix A (More Self-Referential Sentences)**:
    - Self-fulfilling examples: `(&0 =' &0)` (for every `T`), `P.provSigma1Formula` (via Löb's
      theorem for `peanoTheory ⊆ P.theory`), `∼P.provSigma1Formula` (for consistent `P` entailing
      `robinsonQ`), and the axiomatic decidability predicate `decidableFormula P`
@@ -47,17 +47,23 @@ take home from Gödel's introduction* (`arXiv:2311.06568v1`):
    - Non-examples: syntactic recognizers `universalSentenceFormula` ("is a universal sentence
      `∀' φ`") and `existentialSentenceFormula` ("is an existential sentence `∃' φ`") are neither
      self-fulfilling nor self-falsifying with respect to any theory `T` entailing `peanoTheory`.
-2. **Appendix B (, False Gödelian Sentences)**:
-   - **Proposition**: for any arithmetically presented theory `P` extending `peanoTheory` and any
-     sentence `φ`, `¬ (P.theory ⊨ᵇ φ)` if and only if there exists a consistent arithmetically
-     presented extension `P'` (`P.theory ⊆ P'.theory`, `P'.theory.IsSyntacticallyConsistent`) such
-     that `IsGodelianSentence P' φ`.
-   - **Corollary**: for every sound arithmetically presented theory `S` (`ℕ ⊨ S.theory`) and every
-     false sentence `φ` (`¬ (ℕ ⊨ φ)`), there exists a consistent arithmetically presented extension
-     `P'` (`S.theory ⊆ P'.theory`, `P'.theory.IsSyntacticallyConsistent`) such that
-     `IsGodelianSentence P' φ`.
-3. **Appendix C (, More on $\omega$-Consistency)**:
-   - **Proposition**: for any $\omega$-consistent `P` whose theory entails
+2. **Appendix B (False Gödelian Sentences)**:
+   - **Proposition (Proposition 2)**:
+     - `unprovable_iff_exists_consistent_ext_godelian_provFormula`: for any arithmetically
+       presented theory `P` whose theory entails `robinsonQ` (`∀ σ ∈ robinsonQ, P.theory ⊨ᵇ σ`)
+       and any sentence `φ`, `¬ (P.theory ⊨ᵇ φ)` if and only if there exists a consistent
+       arithmetically presented extension `P'` (`P.theory ⊆ P'.theory`,
+       `P'.theory.IsSyntacticallyConsistent`) satisfying the `P'.provFormula` Gödelian biconditional
+       `P'.theory ⊨ᵇ (φ ⇔ ∼(substNumeral P'.provFormula (encodeSentence φ)))`.
+     - `unprovable_iff_exists_consistent_ext_godelian`: the `IsGodelianSentence`
+       (`P'.provSigma1Formula`) form for any `P` whose theory entails `peanoTheory`
+       (`∀ σ ∈ peanoTheory, P.theory ⊨ᵇ σ`).
+   - **Corollary (Corollary 1)**: for every sound arithmetically presented theory `S`
+     (`ℕ ⊨ S.theory`) and every false sentence `φ` (`¬ (ℕ ⊨ φ)`), there exists a consistent
+     arithmetically presented extension `P'` (`S.theory ⊆ P'.theory`,
+     `P'.theory.IsSyntacticallyConsistent`) such that `IsGodelianSentence P' φ`.
+3. **Appendix C (More on $\omega$-Consistency)**:
+   - **Proposition (Proposition 3)**: for any $\omega$-consistent `P` whose theory entails
      `robinsonQ`, every `P`-provable `IsArithPi 3` sentence is true in `ℕ`, and so is every
      `IsArithPi 3` Gödelian sentence of `P`.
    - **Sharpness Boundary**: there exists an $\omega$-consistent arithmetically presented extension
@@ -83,7 +89,7 @@ take home from Gödel's introduction* (`arXiv:2311.06568v1`):
   `Papers.arxiv_2311_06568.isSelfFalsifying_consistentWithFormula`:
   self-falsifying predicates (Appendix A).
 - `Papers.arxiv_2311_06568.tfae_sound_selfFulfilling_selfFalsifying`:
-  Appendix A Proposition.
+  Appendix A Proposition (Proposition 1).
 - `Papers.arxiv_2311_06568.IsUniversalSentenceCode`,
   `Papers.arxiv_2311_06568.universalSentenceFormula`,
   `Papers.arxiv_2311_06568.IsExistentialSentenceCode`,
@@ -91,19 +97,21 @@ take home from Gödel's introduction* (`arXiv:2311.06568v1`):
   `Papers.arxiv_2311_06568.neither_selfFulfilling_nor_selfFalsifying_universalSentenceFormula`,
   `Papers.arxiv_2311_06568.neither_selfFulfilling_nor_selfFalsifying_existentialSentenceFormula`:
   Appendix A non-examples.
-- `Papers.arxiv_2311_06568.unprovable_iff_exists_consistent_ext_godelian`,
+- `Papers.arxiv_2311_06568.unprovable_iff_exists_consistent_ext_godelian_provFormula`,
+  `Papers.arxiv_2311_06568.unprovable_iff_exists_consistent_ext_godelian`,
   `Papers.arxiv_2311_06568.exists_consistent_ext_godelian_of_sound_of_false`:
-  Appendix B Proposition and Corollary.
+  Appendix B Proposition (Proposition 2) and Corollary (Corollary 1).
 - `Papers.arxiv_2311_06568.pi3_soundness_and_godelian_of_omegaConsistent`,
   `Papers.arxiv_2311_06568.paAddKreiselPresentation`,
   `Papers.arxiv_2311_06568.exists_omegaConsistent_false_sigma3_godelianSentence`,
   `Papers.arxiv_2311_06568.godel_5_and_6_of_4_of_omegaConsistent`:
-  Appendix C Proposition, $\Sigma_3$ boundary counterexample, and redundancy of `(5)`.
+  Appendix C Proposition (Proposition 3), $\Sigma_3$ boundary counterexample, and redundancy of
+  `(5)`.
 
 ## Source correspondence
 
 - Specification file: `main.tex`
--  & : `isSelfFulfilling_eq_self`,
+- Appendix A (Proposition 1): `isSelfFulfilling_eq_self`,
   `isSelfFulfilling_provSigma1Formula`,
   `isSelfFulfilling_not_provSigma1Formula`,
   `decidableFormula`,
@@ -115,17 +123,29 @@ take home from Gödel's introduction* (`arXiv:2311.06568v1`):
   `tfae_sound_selfFulfilling_selfFalsifying`,
   `neither_selfFulfilling_nor_selfFalsifying_universalSentenceFormula`,
   `neither_selfFulfilling_nor_selfFalsifying_existentialSentenceFormula`.
-- :
+- Appendix B (Proposition 2, Corollary 1):
+  `unprovable_iff_exists_consistent_ext_godelian_provFormula`,
   `unprovable_iff_exists_consistent_ext_godelian`,
   `exists_consistent_ext_godelian_of_sound_of_false`.
--  & :
+- Appendix C (Proposition 3):
   `pi3_soundness_and_godelian_of_omegaConsistent`,
   `exists_omegaConsistent_false_sigma3_godelianSentence`,
   `godel_5_and_6_of_4_of_omegaConsistent`.
 
 ## Formalization Notes
 
-None.
+- `unprovable_iff_exists_consistent_ext_godelian_provFormula` (Appendix B Proposition 2) holds
+  for any `P` whose theory entails `robinsonQ` (`∀ σ ∈ robinsonQ, P.theory ⊨ᵇ σ`), using
+  `P'.provFormula`. The `IsGodelianSentence` (`P'.provSigma1Formula`) variant
+  `unprovable_iff_exists_consistent_ext_godelian` makes explicit `∀ σ ∈ peanoTheory, P.theory ⊨ᵇ σ`
+  because `PaperLib`'s `P.provSigma1Formula` and `P.provAddCodeSigma1Formula` reduce `IsOrderSigma1`
+  to `IsArithSigma 1` over `peanoTheory`; `exists_consistent_ext_godelian_of_sound_of_false`
+  (Corollary 1) needs no base-theory hypothesis on `S`.
+- `isSelfFulfilling_provSigma1Formula`, `isSelfFalsifying_consistentWithFormula`,
+  `models_of_saysAboutSelf_decidableFormula`, and `isSelfFulfilling_decidableFormula` include the
+  standard intensional axiom-inclusion hypothesis
+  `peanoTheory ⊨ᵇ ∀' (peanoAxiomFormula ⟹ P.axiomFormula)` alongside `peanoTheory ⊆ P.theory` for
+  Löb's Theorem and Gödel's Second Incompleteness Theorem.
 -/
 
 public section
@@ -193,6 +213,7 @@ theorem isSelfFulfilling_not_provSigma1Formula {P : ArithTheoryPresentation}
   exact (hm.mp (hmod.realize_sentence M)) hMprov
 
 /-- Unary refutability predicate `Pr_P(#¬x)` (`refutableFormula P`). -/
+@[nolint defsWithUnderscore]
 noncomputable def refutableFormula (P : ArithTheoryPresentation) :
     Language.arithmetic.BoundedFormula Empty 1 :=
   ∃' (negCodeFormula.substBound ![&0, &1] ⊓ P.provSigma1Formula.substBound ![&1])
@@ -348,6 +369,7 @@ theorem isSelfFalsifying_consistentWithFormula {P : ArithTheoryPresentation}
 
 /-- Unary axiomatic decidability predicate `Pr_P(x) ∨ Pr_P(#¬x)` (`decidableFormula P`, Appendix A).
 -/
+@[nolint defsWithUnderscore]
 noncomputable def decidableFormula (P : ArithTheoryPresentation) :
     Language.arithmetic.BoundedFormula Empty 1 :=
   P.provSigma1Formula ⊔ refutableFormula P
@@ -519,6 +541,7 @@ theorem tfae_sound_selfFulfilling_selfFalsifying {T : Language.arithmetic.Theory
   tfae_finish
 
 /-- Code-level predicate asserting that `c` is the Gödel code of a universal sentence `∀' φ`. -/
+@[nolint defsWithUnderscore]
 def IsUniversalSentenceCode (c : ℕ) : Prop :=
   c.unpair.1 = 4 ∧ IsFormulaCode 1 c.unpair.2
 
@@ -536,6 +559,7 @@ theorem primrecPred_isUniversalSentenceCode : PrimrecPred IsUniversalSentenceCod
 
 /-- Strong `IsOrderSigma1` unary formula recognizing Gödel codes of universal sentences `∀' φ`
 (Appendix A). -/
+@[nolint defsWithUnderscore]
 noncomputable def universalSentenceFormula : Language.arithmetic.BoundedFormula Empty 1 :=
   (exists_isOrderSigma1_strong_of_primrecPred primrecPred_isUniversalSentenceCode).choose
 
@@ -570,6 +594,7 @@ theorem realize_universalSentenceFormula_nat_iff (σ : Language.arithmetic.Sente
 
 /-- Code-level predicate asserting that `c` is the Gödel code of an existential sentence `∃' φ`
 (`∼(∀' ∼φ)`). -/
+@[nolint defsWithUnderscore]
 def IsExistentialSentenceCode (c : ℕ) : Prop :=
   c.unpair.1 = 3 ∧ c.unpair.2.unpair.2 = botCode ∧
     c.unpair.2.unpair.1.unpair.1 = 4 ∧
@@ -609,6 +634,7 @@ theorem primrecPred_isExistentialSentenceCode : PrimrecPred IsExistentialSentenc
 
 /-- Strong `IsOrderSigma1` unary formula recognizing Gödel codes of existential sentences `∃' φ`
 (Appendix A). -/
+@[nolint defsWithUnderscore]
 noncomputable def existentialSentenceFormula : Language.arithmetic.BoundedFormula Empty 1 :=
   (exists_isOrderSigma1_strong_of_primrecPred primrecPred_isExistentialSentenceCode).choose
 
@@ -778,6 +804,7 @@ theorem neither_selfFulfilling_nor_selfFalsifying_existentialSentenceFormula
 
 /-- Binary union of two `ArithTheoryPresentation`s `P₁` and `P₂` (`unionPresentation P₁ P₂`), with
 theory `P₁.theory ∪ P₂.theory` and axiom formula `P₁.axiomFormula ⊔ P₂.axiomFormula`. -/
+@[nolint defsWithUnderscore]
 def unionPresentation (P₁ P₂ : ArithTheoryPresentation) : ArithTheoryPresentation where
   theory := P₁.theory ∪ P₂.theory
   axiomFormula := P₁.axiomFormula ⊔ P₂.axiomFormula
@@ -799,12 +826,179 @@ theorem unionPresentation_theory (P₁ P₂ : ArithTheoryPresentation) :
 theorem unionPresentation_axiomFormula (P₁ P₂ : ArithTheoryPresentation) :
     (unionPresentation P₁ P₂).axiomFormula = P₁.axiomFormula ⊔ P₂.axiomFormula := by rfl
 
-/-- **Appendix B Proposition**: for any arithmetically presented theory `P` extending `peanoTheory`
-and any sentence `φ`, `φ` is `P`-unprovable (`¬ (P.theory ⊨ᵇ φ)`) if and only if `φ` is a Gödelian
-sentence of some syntactically consistent arithmetically presented extension `P'` of `P`
-(`P.theory ⊆ P'.theory`). -/
+private lemma realize_provAddCodeFormula_eq_addSentence_any (P : ArithTheoryPresentation)
+    {M : Type*} [Language.arithmetic.Structure M]
+    (θ : Language.arithmetic.Sentence) (x : M) :
+    P.provAddCodeFormula.Realize Empty.elim ![evalNumeral M (encodeSentence θ), x] ↔
+      (P.addSentence θ).provFormula.Realize Empty.elim ![x] := by
+  rw [P.provAddCodeFormula_def, (P.addSentence θ).provFormula_def]
+  simp only [BoundedFormula.realize_ex]
+  refine exists_congr fun p ↦ ?_
+  rw [ArithTheoryPresentation.prfAddCodeFormula, ArithTheoryPresentation.prfFormula_def,
+    ArithTheoryPresentation.prfFormulaOf, ArithTheoryPresentation.addSentence]
+  dsimp only [bdExLe, bdAllLe, Term.le]
+  simp only [BoundedFormula.realize_ex, BoundedFormula.realize_all, BoundedFormula.realize_inf,
+    BoundedFormula.realize_imp, BoundedFormula.realize_sup, BoundedFormula.realize_bdEqual,
+    realize_substBound, ArithTheoryPresentation.prfStepWith,
+    ArithTheoryPresentation.addCodeAxiomFormula, Term.realize_var, Sum.elim_inr,
+    Function.comp_def, realize_natCast_eq_evalNumeral,
+    FirstOrder.Language.Relations.boundedFormula₂, BoundedFormula.realize_rel]
+  have hz : ∀ {n₁ n₂ : ℕ} (v₁ : Fin n₁ → M) (v₂ : Fin n₂ → M),
+      Term.realize (Sum.elim Empty.elim v₁) (0 : Language.arithmetic.Term (Empty ⊕ Fin n₁)) =
+        Term.realize (Sum.elim Empty.elim v₂) (0 : Language.arithmetic.Term (Empty ⊕ Fin n₂)) := by
+    intro _ _ _ _
+    simp only [OfNat.ofNat, Zero.zero, Term.realize_constants]
+  refine exists_congr fun L ↦ and_congr ?_ (exists_congr fun c ↦ and_congr ?_ ?_)
+  · refine iff_of_eq (congrArg _ ?_); ext j; fin_cases j <;> rfl
+  · refine iff_of_eq (congrArg _ ?_); ext j; fin_cases j <;> rfl
+  · refine and_congr (and_congr ?_ (exists_congr fun eL ↦ and_congr ?_ ?_))
+      (forall_congr' fun i ↦ imp_congr ?_
+        (exists_congr fun e ↦ exists_congr fun k ↦ exists_congr fun f ↦
+          and_congr (and_congr ?_ ?_) ?_))
+    · refine iff_of_eq (congrArg _ ?_); ext j; fin_cases j <;> rfl
+    · refine iff_of_eq (congrArg _ ?_); ext j; fin_cases j
+      · exact hz _ _
+      · rfl
+      · rfl
+    · refine iff_of_eq (congrArg _ ?_); ext j; fin_cases j <;> rfl
+    · refine iff_of_eq (congrArg _ ?_); ext j; fin_cases j
+      · rfl
+      · simp
+    · refine iff_of_eq (congrArg _ ?_); ext j; fin_cases j <;> rfl
+    · refine iff_of_eq (congrArg _ ?_); ext j; fin_cases j <;> rfl
+    · simp only [or_assoc]
+      refine or_congr (and_congr ?_ (or_congr ?_ ?_))
+        (or_congr ?_ (or_congr ?_ (or_congr ?_ (or_congr ?_ ?_))))
+      · exact iff_of_eq (congrArg _ (hz _ _))
+      · refine iff_of_eq (congrArg _ ?_); ext j; fin_cases j; rfl
+      · rfl
+      · refine iff_of_eq (congrArg _ ?_); ext j; fin_cases j <;> rfl
+      · refine iff_of_eq (congrArg _ ?_); ext j; fin_cases j <;> rfl
+      · refine iff_of_eq (congrArg _ ?_); ext j; fin_cases j <;> rfl
+      · refine iff_of_eq (congrArg _ ?_); ext j; fin_cases j <;> rfl
+      · refine iff_of_eq (congrArg _ ?_); ext j; fin_cases j <;> rfl
+
+/-- **Appendix B Proposition (Proposition 2, `robinsonQ` / `provFormula` form)**: for any
+arithmetically presented theory `P` whose theory entails `robinsonQ`
+(`∀ σ ∈ robinsonQ, P.theory ⊨ᵇ σ`) and any sentence `φ`, `φ` is `P`-unprovable (`¬ (P.theory ⊨ᵇ φ)`)
+if and only if there exists a syntactically consistent arithmetically presented extension `P'` of
+`P` (`P.theory ⊆ P'.theory`) in which `φ` satisfies the Gödelian biconditional with respect to
+`P'.provFormula`. -/
+theorem unprovable_iff_exists_consistent_ext_godelian_provFormula
+    {P : ArithTheoryPresentation} (hQ : ∀ σ ∈ robinsonQ, P.theory ⊨ᵇ σ)
+    (φ : Language.arithmetic.Sentence) :
+    ¬ (P.theory ⊨ᵇ φ) ↔
+      ∃ P' : ArithTheoryPresentation,
+        P.theory ⊆ P'.theory ∧
+        IsSyntacticallyConsistent P'.theory ∧
+        (P'.theory ⊨ᵇ (φ ⇔ ∼(substNumeral P'.provFormula (encodeSentence φ)))) := by
+  constructor
+  · intro hunprov
+    let ψ : Language.arithmetic.BoundedFormula Empty 1 :=
+      weakenLast φ ⇔
+        ∼(P.provAddCodeFormula.substBound
+          ![&0, ((encodeSentence φ : ℕ) : Language.arithmetic.Term (Empty ⊕ Fin 1))])
+    obtain ⟨θ, hq_diag⟩ := exists_robinsonQ_diagonal_fixedPoint ψ
+    let P' := P.addSentence θ
+    have hP'_th : P'.theory = insert θ P.theory := by dsimp [P']; rw [P.addSentence_def]
+    have hP'_sub : P.theory ⊆ P'.theory := by rw [hP'_th]; exact Set.subset_insert _ _
+    have hq_iff_prov : robinsonQ ⊨ᵇ
+        ((P.provAddCodeFormula.substBound
+            ![((encodeSentence θ : ℕ) : Language.arithmetic.Term (Empty ⊕ Fin 0)),
+              ((encodeSentence φ : ℕ) : Language.arithmetic.Term (Empty ⊕ Fin 0))]) ⇔
+          substNumeral P'.provFormula (encodeSentence φ)) := by
+      refine Theory.models_sentence_iff.mpr fun M ↦ ?_
+      rw [Sentence.realize_iff, realize_substNumeral_evalNumeral_iff]
+      simp only [Sentence.Realize, Formula.Realize, realize_substBound,
+        Subsingleton.elim (default : Empty → ↑M) Empty.elim]
+      have harg : (fun i : Fin 2 ↦ Term.realize (Sum.elim Empty.elim default)
+          (![((encodeSentence θ : ℕ) : Language.arithmetic.Term (Empty ⊕ Fin 0)),
+            ((encodeSentence φ : ℕ) : Language.arithmetic.Term (Empty ⊕ Fin 0))] i)) =
+          ![evalNumeral (↑M) (encodeSentence θ),
+            evalNumeral (↑M) (encodeSentence φ)] := by
+        ext i; fin_cases i <;> simp [realize_natCast_eq_evalNumeral]
+      rw [harg]
+      exact realize_provAddCodeFormula_eq_addSentence_any P θ
+        (evalNumeral (↑M) (encodeSentence φ))
+    have hq_θ_iff : robinsonQ ⊨ᵇ
+        (θ ⇔ (φ ⇔ ∼(substNumeral P'.provFormula (encodeSentence φ)))) := by
+      refine Theory.models_sentence_iff.mpr fun M ↦ ?_
+      have hd := hq_diag.realize_sentence M
+      have hp := hq_iff_prov.realize_sentence M
+      rw [Sentence.realize_iff, realize_substNumeral_evalNumeral_iff] at hd
+      rw [Sentence.realize_iff] at hp ⊢
+      have hψM : ψ.Realize Empty.elim ![evalNumeral (↑M) (encodeSentence θ)] ↔
+          ((↑M ⊨ φ) ↔ ¬ (↑M ⊨ P.provAddCodeFormula.substBound
+            ![((encodeSentence θ : ℕ) : Language.arithmetic.Term (Empty ⊕ Fin 0)),
+              ((encodeSentence φ : ℕ) : Language.arithmetic.Term (Empty ⊕ Fin 0))])) := by
+        simp only [ψ, BoundedFormula.realize_iff, realize_weakenLast, BoundedFormula.realize_not,
+          realize_substBound]
+        refine iff_congr ?_ (not_congr ?_)
+        · rw [Sentence.Realize, Formula.Realize]
+          exact iff_of_eq (by convert rfl)
+        · simp only [Sentence.Realize, Formula.Realize, realize_substBound,
+            Subsingleton.elim (default : Empty → ↑M) Empty.elim]
+          refine iff_of_eq (congrArg (P.provAddCodeFormula.Realize Empty.elim) ?_)
+          ext i; fin_cases i <;> simp [realize_natCast_eq_evalNumeral]
+      rw [hψM] at hd
+      rw [Sentence.realize_iff, Sentence.realize_not]
+      exact hd.trans (iff_congr Iff.rfl (not_congr hp))
+    have hgodel :
+        P'.theory ⊨ᵇ (φ ⇔ ∼(substNumeral P'.provFormula (encodeSentence φ))) := by
+      refine Theory.models_sentence_iff.mpr fun M ↦ ?_
+      have _ : ↑M ⊨ P.theory := (M.is_model).mono hP'_sub
+      have _ : ↑M ⊨ robinsonQ := (Theory.model_iff robinsonQ).mpr fun σ hσ ↦
+        (hQ σ hσ).realize_sentence (Theory.ModelType.of P.theory ↑M)
+      have hMθ : ↑M ⊨ θ := Theory.realize_sentence_of_mem P'.theory
+        (by rw [hP'_th]; exact Set.mem_insert _ _)
+      have hiff := hq_θ_iff.realize_sentence (Theory.ModelType.of robinsonQ ↑M)
+      rw [Sentence.realize_iff] at hiff
+      exact hiff.mp hMθ
+    have hcons : IsSyntacticallyConsistent P'.theory := by
+      by_contra hinc
+      rw [isSyntacticallyConsistent_iff, not_not] at hinc
+      have hP'_φ : P'.theory ⊨ᵇ φ := Theory.models_sentence_iff.mpr fun M ↦
+        False.elim (by simpa using (HilbertProves.models hinc).realize_sentence M)
+      have hq_prov : robinsonQ ⊨ᵇ substNumeral P'.provFormula (encodeSentence φ) :=
+        P'.models_robinsonQ_provFormula_of_models hP'_φ
+      have hnotθ : P.theory ⊨ᵇ ∼θ := by
+        rw [hP'_th, HilbertProves.deduction_iff] at hinc
+        have hm := HilbertProves.models hinc
+        exact Theory.models_sentence_iff.mpr fun M ↦ hm.realize_sentence M
+      refine hunprov (Theory.models_sentence_iff.mpr fun M ↦ ?_)
+      have _ : ↑M ⊨ robinsonQ := (Theory.model_iff robinsonQ).mpr fun σ hσ ↦
+        (hQ σ hσ).realize_sentence M
+      let MQ : robinsonQ.ModelType := Theory.ModelType.of robinsonQ ↑M
+      have hiff := hq_θ_iff.realize_sentence MQ
+      have hp := hq_prov.realize_sentence MQ
+      have hnθ := hnotθ.realize_sentence M
+      rw [Sentence.realize_iff, Sentence.realize_iff, Sentence.realize_not] at hiff
+      rw [Sentence.realize_not] at hnθ
+      by_contra hnφ
+      exact hnθ (hiff.mpr ⟨fun hc ↦ False.elim (hnφ hc), fun hnc ↦ False.elim (hnc hp)⟩)
+    exact ⟨P', hP'_sub, hcons, hgodel⟩
+  · rintro ⟨P', hP'_sub, hcons, hgodel⟩ hprov
+    have hprov' : P'.theory ⊨ᵇ φ := Theory.models_sentence_iff.mpr fun M ↦ by
+      have _ : ↑M ⊨ P.theory := (M.is_model).mono hP'_sub
+      exact hprov.realize_sentence (Theory.ModelType.of P.theory ↑M)
+    have hq := P'.models_robinsonQ_provFormula_of_models hprov'
+    obtain ⟨M⟩ := isSyntacticallyConsistent_iff_isSatisfiable.mp hcons
+    have _ : ↑M ⊨ P.theory := (M.is_model).mono hP'_sub
+    have _ : ↑M ⊨ robinsonQ := (Theory.model_iff robinsonQ).mpr fun σ hσ ↦
+      (hQ σ hσ).realize_sentence (Theory.ModelType.of P.theory ↑M)
+    have hMp : ↑M ⊨ substNumeral P'.provFormula (encodeSentence φ) :=
+      hq.realize_sentence (Theory.ModelType.of robinsonQ ↑M)
+    have hm := hgodel.realize_sentence M
+    rw [Sentence.realize_iff, Sentence.realize_not] at hm
+    exact (hm.mp (hprov'.realize_sentence M)) hMp
+
+/-- **Appendix B Proposition (Proposition 2, `IsGodelianSentence` / `provSigma1Formula` form)**:
+for any arithmetically presented theory `P` whose theory entails `peanoTheory`
+(`∀ σ ∈ peanoTheory, P.theory ⊨ᵇ σ`) and any sentence `φ`, `φ` is `P`-unprovable
+(`¬ (P.theory ⊨ᵇ φ)`) if and only if `φ` is a Gödelian sentence of some syntactically consistent
+arithmetically presented extension `P'` of `P` (`P.theory ⊆ P'.theory`). -/
 theorem unprovable_iff_exists_consistent_ext_godelian {P : ArithTheoryPresentation}
-    (hsub : peanoTheory ⊆ P.theory) (φ : Language.arithmetic.Sentence) :
+    (hPA : ∀ σ ∈ peanoTheory, P.theory ⊨ᵇ σ) (φ : Language.arithmetic.Sentence) :
     ¬ (P.theory ⊨ᵇ φ) ↔
       ∃ P' : ArithTheoryPresentation,
         P.theory ⊆ P'.theory ∧
@@ -874,7 +1068,9 @@ theorem unprovable_iff_exists_consistent_ext_godelian {P : ArithTheoryPresentati
     have hgodel : IsGodelianSentence P' φ := by
       rw [isGodelianSentence_iff]
       refine Theory.models_sentence_iff.mpr fun M ↦ ?_
-      have hMPA : ↑M ⊨ peanoTheory := (M.is_model).mono (hsub.trans hP'_sub)
+      have _ : ↑M ⊨ P.theory := (M.is_model).mono hP'_sub
+      have hMPA : ↑M ⊨ peanoTheory := (Theory.model_iff peanoTheory).mpr fun σ hσ ↦
+        (hPA σ hσ).realize_sentence (Theory.ModelType.of P.theory ↑M)
       have hMθ : ↑M ⊨ θ := Theory.realize_sentence_of_mem P'.theory
         (by rw [hP'_th]; exact Set.mem_insert _ _)
       have hiff := hpa_θ_iff.realize_sentence (Theory.ModelType.of peanoTheory ↑M)
@@ -897,7 +1093,8 @@ theorem unprovable_iff_exists_consistent_ext_godelian {P : ArithTheoryPresentati
         have hm := HilbertProves.models hinc
         exact Theory.models_sentence_iff.mpr fun M ↦ hm.realize_sentence M
       refine hunprov (Theory.models_sentence_iff.mpr fun M ↦ ?_)
-      have hMPA : ↑M ⊨ peanoTheory := (M.is_model).mono hsub
+      have hMPA : ↑M ⊨ peanoTheory := (Theory.model_iff peanoTheory).mpr fun σ hσ ↦
+        (hPA σ hσ).realize_sentence M
       let MPA : peanoTheory.ModelType := Theory.ModelType.of peanoTheory ↑M
       have hiff := hpa_θ_iff.realize_sentence MPA
       have hp := hpa_prov.realize_sentence MPA
@@ -913,7 +1110,9 @@ theorem unprovable_iff_exists_consistent_ext_godelian {P : ArithTheoryPresentati
       exact hprov.realize_sentence (Theory.ModelType.of P.theory ↑M)
     have hq := P'.models_robinsonQ_provSigma1Formula_of_models hprov'
     obtain ⟨M⟩ := isSyntacticallyConsistent_iff_isSatisfiable.mp hcons
-    have hMPA : ↑M ⊨ peanoTheory := (M.is_model).mono (hsub.trans hP'_sub)
+    have _ : ↑M ⊨ P.theory := (M.is_model).mono hP'_sub
+    have hMPA : ↑M ⊨ peanoTheory := (Theory.model_iff peanoTheory).mpr fun σ hσ ↦
+      (hPA σ hσ).realize_sentence (Theory.ModelType.of P.theory ↑M)
     have hMpaMinus : ↑M ⊨ paMinusTheory := hMPA.mono paMinusTheory_subset_peanoTheory
     have _ : ↑M ⊨ robinsonQ := models_robinsonQ_of_models_paMinusTheory M
     have hMp : ↑M ⊨ substNumeral P'.provSigma1Formula (encodeSentence φ) :=
@@ -922,10 +1121,10 @@ theorem unprovable_iff_exists_consistent_ext_godelian {P : ArithTheoryPresentati
     rw [Sentence.realize_iff, Sentence.realize_not] at hm
     exact (hm.mp (hprov'.realize_sentence M)) hMp
 
-/-- **Appendix B Corollary**: for every sound arithmetically presented theory `S` (`ℕ ⊨ S.theory`)
-and every false sentence `φ` (`¬ (ℕ ⊨ φ)`), there exists a syntactically consistent arithmetically
-presented extension `P'` of `S` (`S.theory ⊆ P'.theory`) such that `φ` is a Gödelian sentence of
-`P'` (`IsGodelianSentence P' φ`). -/
+/-- **Appendix B Corollary (Corollary 1)**: for every sound arithmetically presented theory `S`
+(`ℕ ⊨ S.theory`) and every false sentence `φ` (`¬ (ℕ ⊨ φ)`), there exists a syntactically
+consistent arithmetically presented extension `P'` of `S` (`S.theory ⊆ P'.theory`) such that `φ`
+is a Gödelian sentence of `P'` (`IsGodelianSentence P' φ`). -/
 theorem exists_consistent_ext_godelian_of_sound_of_false (S : ArithTheoryPresentation)
     [ℕ ⊨ S.theory] {φ : Language.arithmetic.Sentence} (hfalse : ¬ (ℕ ⊨ φ)) :
     ∃ P' : ArithTheoryPresentation,
@@ -943,8 +1142,11 @@ theorem exists_consistent_ext_godelian_of_sound_of_false (S : ArithTheoryPresent
     rw [hP₀_th]
     exact Theory.model_union_iff.mpr ⟨inferInstance, inferInstance⟩
   have hunprov : ¬ (P₀.theory ⊨ᵇ φ) := fun hmod ↦ hfalse (hmod.realize_sentence ℕ)
+  have hPA_P₀ : ∀ σ ∈ peanoTheory, P₀.theory ⊨ᵇ σ := fun σ hσ ↦
+    Theory.models_sentence_iff.mpr fun M ↦
+      Theory.realize_sentence_of_mem P₀.theory (hsub_PA hσ)
   obtain ⟨P', hsub', hcons, hgodel⟩ :=
-    (unprovable_iff_exists_consistent_ext_godelian (P := P₀) hsub_PA φ).mp hunprov
+    (unprovable_iff_exists_consistent_ext_godelian (P := P₀) hPA_P₀ φ).mp hunprov
   exact ⟨P', hsub_S.trans hsub', hcons, hgodel⟩
 
 /-! ### 4. Appendix C: $\Pi_3$-Soundness, $\Sigma_3$ Boundary, and Redundancy of `(5)` -/
@@ -1026,6 +1228,7 @@ theorem godel_5_and_6_of_4_of_omegaConsistent {P : ArithTheoryPresentation}
 
 /-- Canonical arithmetical presentation of Kreisel's $\omega$-consistent, unsound extension
 `PA + kreiselSentence` (Appendix C). -/
+@[nolint defsWithUnderscore]
 noncomputable def paAddKreiselPresentation : ArithTheoryPresentation :=
   peanoPresentation.addSentence kreiselSentence
 
@@ -1033,7 +1236,7 @@ noncomputable def paAddKreiselPresentation : ArithTheoryPresentation :=
 theorem paAddKreiselPresentation_def :
     paAddKreiselPresentation = peanoPresentation.addSentence kreiselSentence := by rfl
 
-/-- **Sharpness of Proposition `\ref{prop}`: False $\Sigma_3$ Gödelian Sentence in an
+/-- **Sharpness of Appendix C Proposition (Proposition 3): False $\Sigma_3$ Gödelian Sentence in an
 $\omega$-Consistent Extension of `PA` (Appendix C)**: `paAddKreiselPresentation` extends
 `peanoTheory`, is $\omega$-consistent, and possesses a syntactic `IsArithSigma 3` Gödelian sentence
 `G` that is false in `ℕ` (`¬ (ℕ ⊨ G)`). -/
@@ -1063,8 +1266,11 @@ theorem exists_omegaConsistent_false_sigma3_godelianSentence :
     rw [hth]
     exact Theory.models_sentence_iff.mpr fun M ↦
       Theory.realize_sentence_of_mem (insert kreiselSentence peanoTheory) (Set.mem_insert _ _)
+  have hPA_sub : ∀ σ ∈ peanoTheory, paAddKreiselPresentation.theory ⊨ᵇ σ := fun σ hσ ↦
+    Theory.models_sentence_iff.mpr fun M ↦
+      Theory.realize_sentence_of_mem paAddKreiselPresentation.theory (hsub hσ)
   have hG_godel : IsGodelianSentence paAddKreiselPresentation (kreiselSentence ⊓ γ) :=
-    hγ_godel.inf_of_models hsub hK_prov
+    hγ_godel.inf_of_models_of_peano hPA_sub hK_prov
   have hG_sig3 : (kreiselSentence ⊓ γ).IsArithSigma 3 :=
     isArithSigma_three_kreiselSentence.inf (hγ_pi1.isArithSigma_succ.mono (by decide))
   have hG_false : ¬ (ℕ ⊨ (kreiselSentence ⊓ γ)) := by

@@ -24,10 +24,10 @@ import TauCeti.Probability.Distributions.NoncentralChiSquared.Moments
 # Large-$N$ OPS Noncentral Chi-Squared Approximation
 
 This module formalizes the large-$N$ Optimal Phase Shifting (OPS) central-limit-theorem and
-noncentral chi-squared approximation in Section III (`\label{Sec:SNRStatistics}`, Eqs. (11)–(12))
-of Selimis, Peppas, Alexandropoulos, and Lazarakis, *On the Performance Analysis of RIS-Empowered
-Communications Over Nakagami-$m$ Fading* (`arXiv:2309.11893v1`), using
-`ProbabilityTheory.gaussianQ` from `PaperLib.Probability.GaussianTail.MillsRatio`.
+noncentral chi-squared approximation in Section III (`RISCOMMLsubmitted.tex:178-190`,
+Eqs. (11)–(12)) of Selimis, Peppas, Alexandropoulos, and Lazarakis, *On the Performance
+Analysis of RIS-Empowered Communications Over Nakagami-$m$ Fading* (`arXiv:2309.11893v1`),
+using `ProbabilityTheory.gaussianQ` from `PaperLib.Probability.GaussianTail.MillsRatio`.
 
 All results are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
@@ -74,6 +74,7 @@ public section
 
 /-- Large-$N$ noncentrality parameter $\xi = N \mathbb{E}\langle\tilde{Z}\rangle^2 /
 \mathrm{var}\{\tilde{Z}\}$ of $Z = \rho\tilde{Z}^2$ (Section III). -/
+@[nolint defsWithUnderscore]
 noncomputable def opsLargeNNoncentrality (N : ℕ) (meanX varX : ℝ) : ℝ :=
   (N : ℝ) * meanX ^ 2 / varX
 
@@ -84,6 +85,7 @@ theorem opsLargeNNoncentrality_def (N : ℕ) (meanX varX : ℝ) :
 
 /-- Large-$N$ inverse scale parameter $s = (\rho N \mathrm{var}\{\tilde{Z}\})^{-1}$ of
 $Z = \rho\tilde{Z}^2$ (Section III). -/
+@[nolint defsWithUnderscore]
 noncomputable def opsLargeNScaleInv (N : ℕ) (ρ varX : ℝ) : ℝ :=
   1 / (ρ * (N : ℝ) * varX)
 
@@ -96,6 +98,7 @@ theorem opsLargeNScaleInv_def (N : ℕ) (ρ varX : ℝ) :
 $f_Z(x) = \frac{s\exp(-0.5(\xi + s x))\cosh(\sqrt{\xi s x})}{\sqrt{2\pi s x}}$ for $x > 0$
 (Section III, Eq. (11), with the exponential sign `-0.5(\xi + s x)` and argument `\xi s x`
 repaired). -/
+@[nolint defsWithUnderscore]
 noncomputable def opsLargeNPDF (ξ s x : ℝ) : ℝ :=
   s * Real.exp (-0.5 * (ξ + s * x)) * Real.cosh (Real.sqrt (ξ * s * x)) /
     Real.sqrt (2 * Real.pi * s * x)
@@ -109,6 +112,7 @@ theorem opsLargeNPDF_def (ξ s x : ℝ) :
 
 /-- Closed-form large-$N$ OPS CDF
 $F_Z(x) = Q(\sqrt{\xi} - \sqrt{x s}) - Q(\sqrt{\xi} + \sqrt{x s})$ (Section III, Eq. (12)). -/
+@[nolint defsWithUnderscore]
 noncomputable def opsLargeNCDF (ξ s x : ℝ) : ℝ :=
   gaussianQ (Real.sqrt ξ - Real.sqrt (x * s)) - gaussianQ (Real.sqrt ξ + Real.sqrt (x * s))
 
@@ -122,6 +126,7 @@ theorem opsLargeNCDF_def (ξ s x : ℝ) :
 /-- Closed-form large-$N$ OPS characteristic function
 $\Psi_Z(t) = \exp\!\left(-\frac{\xi t}{\jmath s + 2t}\right)
 \left(1 - \frac{2\jmath t}{s}\right)^{-1/2}$ (Section III). -/
+@[nolint defsWithUnderscore]
 noncomputable def opsLargeNCharFun (ξ s t : ℝ) : ℂ :=
   Complex.exp (-((ξ : ℂ) * (t : ℂ) / (Complex.I * (s : ℂ) + 2 * (t : ℂ)))) *
     (1 - 2 * Complex.I * (t : ℂ) / (s : ℂ)) ^ (-(1 / 2 : ℂ))

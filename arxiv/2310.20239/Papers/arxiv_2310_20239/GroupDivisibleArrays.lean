@@ -36,11 +36,11 @@ standard Lean axioms (`GMACC-10-10.tex`).
 
 ## Source correspondence
 
-- Section VI setup, Eqs. (34a)--(34b) (`\label{eq-GDD-groups-blocks}`, `GMACC-10-10.tex`,
-  lines 1621--1638): `TGDDRow`, `card_tGDDRow`, `gddBlockSubset`.
-- Section VI.A--VI.C, Eqs. (35)--(42) (`\label{eq-array-node-caching-GDD}`, lines 1640--1750):
-  `tGDDNodePlacement`, `tGDDUserRetrieve`, `gddVec`, `colFiber`, `colOccRank`,
-  `tGDDCandidatePDA`, `tGDDCandidatePDA_c3`, `tGDD_isPDA_compressPDA`.
+- Section VI setup, Eqs. (34a)--(34b) (`GMACC-10-10.tex`, lines 1621--1638): `TGDDRow`,
+  `card_tGDDRow`, `gddBlockSubset`.
+- Section VI.A--VI.C, Eqs. (35)--(42) (lines 1640--1750): `tGDDNodePlacement`,
+  `tGDDUserRetrieve`, `gddVec`, `colFiber`, `colOccRank`, `tGDDCandidatePDA`,
+  `tGDDCandidatePDA_c3`, `tGDD_isPDA_compressPDA`.
 - Section IV.B Corollary 2 exact label-count combinatorics (lines 989--993):
   `card_usedLabels_tGDDCandidatePDA_eq_sum_sup`, `oaAgreeExact_eq_of_s_eq_pred`.
 
@@ -56,6 +56,7 @@ open Finset
 /-! ### 1. Row index and block `t`-subset enumeration -/
 
 /-- Row index `ρ × {T ⊆ Fin L : |T| = t}` pairing an OA row index with a `t`-subset of `Fin L`. -/
+@[nolint defsWithUnderscore]
 abbrev TGDDRow (ρ : Type*) (L t : ℕ) := ρ × {T : Finset (Fin L) // #T = t}
 private theorem card_fin_subsets_eq_choose (L t : ℕ) :
     Fintype.card {T : Finset (Fin L) // #T = t} = L.choose t := by
@@ -85,6 +86,7 @@ theorem isOrthogonalArray_row_injective {ρ col α : Type*} [Fintype ρ] [Fintyp
 section BlockSubset
 variable {col α : Type*} [Fintype col] [Fintype α] {t m q L : ℕ} {B_set : Finset (Finset (col × α))}
 /-- Enumerates the `t`-element subset of block `b` indexed by `T ⊆ Fin L` (`|T| = t`). -/
+@[nolint defsWithUnderscore]
 noncomputable def gddBlockSubset (hB : B_set.IsTGDD t m q L 1 (Prod.fst : col × α → col))
     (b : B_set) (T : {T : Finset (Fin L) // #T = t}) : Finset (col × α) :=
   let e : Fin L ≃ ↥b.1 := (Fintype.equivFinOfCardEq
@@ -119,6 +121,7 @@ end BlockSubset
 /-! ### 2. Node-placement array `tGDDNodePlacement` -/
 
 /-- Node-placement array on `TGDDRow ρ L t × (col × α)` placing `true` when `A j.1 uv.1 = uv.2`. -/
+@[nolint defsWithUnderscore]
 def tGDDNodePlacement {ρ col α : Type*} [DecidableEq α] (A : Matrix ρ col α) (L t : ℕ) :
     NodePlacementArray (TGDDRow ρ L t) (col × α) := Matrix.of fun j uv ↦ decide (A j.1 uv.1 = uv.2)
 /-- Definitional unfolding of `tGDDNodePlacement`. -/
@@ -155,6 +158,7 @@ theorem tGDDNodePlacement_card_row {ρ col α : Type*} [Fintype col] [Fintype α
 /-! ### 3. User-retrieve array `tGDDUserRetrieve` and column star count `Z` -/
 
 /-- User-retrieve array on `TGDDRow ρ L t × B_set`, placing `true` when `A j.1` meets `b.1`. -/
+@[nolint defsWithUnderscore]
 def tGDDUserRetrieve {ρ col α : Type*} [DecidableEq α] (A : Matrix ρ col α) (L t : ℕ)
     (B_set : Finset (Finset (col × α))) : UserRetrieveArray (TGDDRow ρ L t) B_set :=
   Matrix.of fun j b ↦ decide (∃ p ∈ b.1, A j.1 p.1 = p.2)
@@ -276,6 +280,7 @@ variable {ρ col α : Type*} [Fintype col] [Fintype α] {t m q L : ℕ}
 
 /-- Delivery vector `e : col → α` equal to `b`'s value on `gddBlockSubset hB b j.2` and `A j.1`
 elsewhere. -/
+@[nolint defsWithUnderscore]
 noncomputable def gddVec (hB : B_set.IsTGDD t m q L 1 (Prod.fst : col × α → col))
     (A : Matrix ρ col α) (j : TGDDRow ρ L t) (b : B_set) (u : col) : α := by
   classical
@@ -338,6 +343,7 @@ variable {ρ col α : Type*} [Fintype ρ] [Fintype col] [Fintype α] {t m q L s 
   {B_set : Finset (Finset (col × α))}
 
 /-- Column fiber of rows `j : TGDDRow ρ L t` missing `b` in `A` and yielding `e` under `gddVec`. -/
+@[nolint defsWithUnderscore]
 noncomputable def colFiber (hB : B_set.IsTGDD t m q L 1 (Prod.fst : col × α → col))
     (A : Matrix ρ col α) (b : B_set) (e : col → α) : Finset (TGDDRow ρ L t) := by
   classical
@@ -388,6 +394,7 @@ theorem card_colFiber_le (hB : B_set.IsTGDD t m q L 1 (Prod.fst : col × α → 
   · rw [Finset.not_nonempty_iff_eq_empty.mp hne, Finset.card_empty]; exact Nat.zero_le _
 
 /-- Zero-based occurrence rank of row `j` within `colFiber hB A b e`. -/
+@[nolint defsWithUnderscore]
 noncomputable def colOccRank (hB : B_set.IsTGDD t m q L 1 (Prod.fst : col × α → col))
     (A : Matrix ρ col α) (b : B_set) (e : col → α) (j : TGDDRow ρ L t) : ℕ :=
   let eRow : TGDDRow ρ L t ≃ Fin (Fintype.card (TGDDRow ρ L t)) := Fintype.equivFinOfCardEq rfl
@@ -433,6 +440,7 @@ theorem image_colOccRank_colFiber (hB : B_set.IsTGDD t m q L 1 (Prod.fst : col �
       (fun j₁ hj₁ j₂ hj₂ h ↦ colOccRank_injOn hB A b e hj₁ hj₂ h)]
 
 /-- Candidate PDA placing `.star` when `A j.1` meets `b.1` and `.msg (e, rank)` otherwise. -/
+@[nolint defsWithUnderscore]
 noncomputable def tGDDCandidatePDA (hB : B_set.IsTGDD t m q L 1 (Prod.fst : col × α → col))
     {A : Matrix ρ col α} (hA : A.IsOrthogonalArray 1 m q s) :
     Matrix (TGDDRow ρ L t) B_set (PDAEntry ((col → α) × Fin ((q - 1) ^ t))) :=
@@ -634,6 +642,7 @@ theorem card_colFiber_of_L_eq_t [DecidableEq col] [DecidableEq α]
 end CandidatePDA
 
 /-- Number of rows `r : ρ` of `A` agreeing with `e` on `Finset.univ \ U` and disagreeing on `U`. -/
+@[nolint defsWithUnderscore]
 def oaAgreeExact {ρ col α : Type*} [Fintype ρ] [Fintype col] [DecidableEq col] [DecidableEq α]
     (A : Matrix ρ col α) (e : col → α) (U : Finset col) : ℕ :=
   #(Finset.univ.filter fun r : ρ ↦ (Finset.univ.filter fun u ↦ A r u = e u) = Finset.univ \ U)

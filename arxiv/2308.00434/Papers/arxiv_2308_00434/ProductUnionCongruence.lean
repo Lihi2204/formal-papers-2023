@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Roberto Cominetti, Valerio Dose, Marco
-   Scarsini, "Monotonicity of Equilibria in Nonatomic Congestion Games", arXiv:2308.00434 (v1),
+   Scarsini, "Monotonicity of Equilibria in Nonatomic Congestion Games", arXiv:2308.00434 (v2),
    https://arxiv.org/abs/2308.00434, DOI: https://doi.org/10.1016/j.ejor.2024.01.050. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -20,7 +20,7 @@ public import Papers.arxiv_2308_00434.ProductUnion
 This module formalizes game equivalence transport along resource embeddings and congruence of
 `GameEquiv` under `productGame` and `unionGame` for Section 5 of Roberto Cominetti, Valerio Dose,
 and Marco Scarsini, *"Monotonicity of Equilibria in Nonatomic Congestion Games"*
-(`arXiv:2308.00434v1`).
+(`arXiv:2308.00434v2`).
 
 ## Main declarations
 
@@ -36,7 +36,7 @@ and Marco Scarsini, *"Monotonicity of Equilibria in Nonatomic Congestion Games"*
 
 ## Source correspondence
 
-- Section 5, Theorem 11.
+- Section 5, Theorem 27.
 
 ## Formalization Notes
 
@@ -467,5 +467,8 @@ noncomputable def GameEquiv.union {R₁ H₁ R₁' H₁' R₂ H₂ R₂' H₂' :
     exact e₂.strategyCost_mapFlow (unionProjR_isFeasibleFlow hf) j s₂
 
 end GameEquivCongruence
+
+attribute [nolint defsWithUnderscore]
+  gameEquivOfEmbedding gameEquivOfEq GameEquiv.product GameEquiv.union
 
 end Papers.arxiv_2308_00434

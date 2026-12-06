@@ -1,9 +1,9 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Nicolas L. Guidotti, Juan Acebrón, José
+   Adapted (AI-generated Lean 4 formalization) from: Nicolas L. Guidotti, Juan A. Acebrón, José
    Monteiro, "A Stochastic Method for Solving Time-Fractional Differential Equations",
-   arXiv:2303.15458, https://arxiv.org/abs/2303.15458, DOI:
+   arXiv:2303.15458v6, https://arxiv.org/abs/2303.15458, DOI:
    https://doi.org/10.1016/j.camwa.2024.02.020. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,7 +20,7 @@ import PaperLib.Analysis.SpecialFunctions.MittagLefflerDecay
 
 Formalizes the spectral analysis of the 2D time-fractional diffusion problem in Section 4.2 of
 Guidotti, Acebrón, and Monteiro, *A Stochastic Method for Solving Time-Fractional Differential
-Equations* (`arXiv:2303.15458`, `sections/results.tex:18-71`):
+Equations* (`arXiv:2303.15458v6`, `sections/results.tex:18-71`):
 
 1. **Block-tridiagonal 2D discrete Laplacian** $\hat{\mat{L}}$ and scaled generator
    $\mat{A} = \frac{m^2}{4\mu^2}\hat{\mat{L}}$: symmetry, negative diagonal (`HasNegDiag`),
@@ -28,10 +28,9 @@ Equations* (`arXiv:2303.15458`, `sections/results.tex:18-71`):
 2. **Sine eigenpairs and orthonormal spectral solution**: exact eigenpair verification,
    orthogonality of the 1D discrete sine basis, orthonormality $\mat{V}^\intercal \mat{V} = \mat{I}$
    of `unitEigenvecMatrix m`, spectral Mittag-Leffler formula
-   $\hat{u}(t) = \mat{V} E_lpha(\mat{D} t^lpha) \mat{V}^\intercal \hat{u}_0$, and exact
-   scaling discrepancy for the unnormalized eigenvectors (`sections/results.tex:59, 65`) at
-   $t > 0, \mu
-e 0$.
+   $\hat{u}(t) = \mat{V} E_\alpha(\mat{D} t^\alpha) \mat{V}^\intercal \hat{u}_0$, and exact
+   scaling discrepancy for the unnormalized eigenvectors (`sections/results.tex:61, 67`) at
+   $t > 0, \mu \ne 0$.
 3. **Stiffness ratio**: strict negativity and extrema of $\lambda(x, y)$, exact formula
    $r(m) = \cot^2(\pi / (2(m + 1)))$, and asymptotic $r(m) \sim 4 m^2 / \pi^2$.
 
@@ -48,7 +47,7 @@ e 0$.
 
 ## Formalization Notes
 
-- `sections/results.tex:59, 65`: eigenvectors omit the normalization factor $2/(m + 1)$
+- `sections/results.tex:61, 67`: eigenvectors omit the normalization factor $2/(m + 1)$
   (`rawEigenvecMatrix_spectral_eq_smul`, `rawEigenvecMatrix_spectral_ne_two`).
 -/
 
@@ -101,7 +100,7 @@ lemma discreteLaplacian2D_apply (m : ℕ) (p q : Fin m × Fin m) :
       if p.1 = q.1 then tridiagC m p.2 q.2
       else if |(p.1 : ℤ) - (q.1 : ℤ)| = 1 ∧ p.2 = q.2 then 1 else 0 := by rfl
 
-/-- Symmetry of the 2D discrete Laplacian $\hat{\mat{L}}$ (`sections/results.tex:31-38, 159`). -/
+/-- Symmetry of the 2D discrete Laplacian $\hat{\mat{L}}$ (`sections/results.tex:31-38, 162`). -/
 theorem discreteLaplacian2D_isSymm (m : ℕ) : (discreteLaplacian2D m).IsSymm := by
   ext p q
   simp only [Matrix.transpose_apply, discreteLaplacian2D_apply]
@@ -110,7 +109,7 @@ theorem discreteLaplacian2D_isSymm (m : ℕ) : (discreteLaplacian2D m).IsSymm :=
   · simp only [h1, Ne.symm h1, ↓reduceIte, abs_sub_comm (a := (q.1 : ℤ)), eq_comm (a := q.2)]
 
 /-- Scaled 2D diffusion generator $\mat{A} = \frac{m^2}{4\mu^2}\hat{\mat{L}}$ on $[-\mu, \mu]^2$
-(`\label{eq:heat_solution}`, `sections/results.tex:26`). -/
+(Eq. (35), `sections/results.tex:26`). -/
 noncomputable def diffusionMatrix (m : ℕ) (μ : ℝ) : Matrix (Fin m × Fin m) (Fin m × Fin m) ℝ :=
   ((m : ℝ) ^ 2 / (4 * μ ^ 2)) • discreteLaplacian2D m
 
@@ -121,12 +120,12 @@ lemma diffusionMatrix_def (m : ℕ) (μ : ℝ) :
 lemma diffusionMatrix_apply (m : ℕ) (μ : ℝ) (p q : Fin m × Fin m) :
     diffusionMatrix m μ p q = ((m : ℝ) ^ 2 / (4 * μ ^ 2)) * discreteLaplacian2D m p q := by rfl
 
-/-- Symmetry of the scaled 2D diffusion matrix $\mat{A}$ (`sections/results.tex:159`). -/
+/-- Symmetry of the scaled 2D diffusion matrix $\mat{A}$ (`sections/results.tex:162`). -/
 theorem diffusionMatrix_isSymm (m : ℕ) (μ : ℝ) : (diffusionMatrix m μ).IsSymm :=
   (discreteLaplacian2D_isSymm m).smul _
 
 /-- For $m \ge 1$ and $\mu \ne 0$, every diagonal entry of $\mat{A}$ is strictly negative
-(`sections/results.tex:26-47`). -/
+(`sections/results.tex:26-49`). -/
 theorem hasNegDiag_diffusionMatrix {m : ℕ} {μ : ℝ} (hm : 0 < m) (hμ : μ ≠ 0) :
     HasNegDiag (diffusionMatrix m μ) := by
   rw [hasNegDiag_iff]; intro p
@@ -136,7 +135,7 @@ theorem hasNegDiag_diffusionMatrix {m : ℕ} {μ : ℝ} (hm : 0 < m) (hμ : μ �
   linarith
 
 /-- For $m \ge 2$ and $\mu \ne 0$, every row of $\mat{A}$ has a strictly positive off-diagonal
-sum (`sections/results.tex:26-47`). -/
+sum (`sections/results.tex:26-49`). -/
 theorem hasNonzeroOffDiag_diffusionMatrix {m : ℕ} {μ : ℝ} (hm : 2 ≤ m) (hμ : μ ≠ 0) :
     HasNonzeroOffDiag (diffusionMatrix m μ) := by
   rw [hasNonzeroOffDiag_iff]; intro p
@@ -168,13 +167,13 @@ theorem hasNonzeroOffDiag_diffusionMatrix {m : ℕ} {μ : ℝ} (hm : 2 ≤ m) (h
     (Finset.mem_univ q))
 
 /-- On the unit square $[-1, 1]^2$ ($\mu = 1$), every diagonal entry of $\mat{A}$ equals $-m^2$
-(`sections/results.tex:71, 109`). -/
+(`sections/results.tex:73, 122`). -/
 theorem diffusionMatrix_diag_unit {m : ℕ} (p : Fin m × Fin m) :
     diffusionMatrix m 1 p p = -((m : ℝ) ^ 2) := by
   simp only [diffusionMatrix_apply, discreteLaplacian2D_apply, tridiagC_apply, ↓reduceIte]; ring
 
 /-- Analytic eigenvalues $\lambda(p) = \frac{m^2}{4\mu^2}(2\cos\frac{(p_1+1)\pi}{m+1} +
-2\cos\frac{(p_2+1)\pi}{m+1} - 4)$ of $\mat{A}$ (`sections/results.tex:58`). -/
+2\cos\frac{(p_2+1)\pi}{m+1} - 4)$ of $\mat{A}$ (`sections/results.tex:60`). -/
 noncomputable def diffusionEigenval (m : ℕ) (μ : ℝ) (p : Fin m × Fin m) : ℝ :=
   ((m : ℝ) ^ 2 / (4 * μ ^ 2)) *
     (2 * Real.cos (((p.1 : ℕ) + 1 : ℝ) * Real.pi / ((m : ℝ) + 1)) +
@@ -187,7 +186,7 @@ lemma diffusionEigenval_def (m : ℕ) (μ : ℝ) (p : Fin m × Fin m) :
           2 * Real.cos (((p.2 : ℕ) + 1 : ℝ) * Real.pi / ((m : ℝ) + 1)) - 4) := by rfl
 
 /-- Unnormalized 2D sine eigenvector $v_p(q) = \sin\frac{(q_1+1)(p_1+1)\pi}{m+1}
-\sin\frac{(q_2+1)(p_2+1)\pi}{m+1}$ (`sections/results.tex:59`). -/
+\sin\frac{(q_2+1)(p_2+1)\pi}{m+1}$ (`sections/results.tex:61`). -/
 noncomputable def rawDiffusionEigenvec (m : ℕ) (p q : Fin m × Fin m) : ℝ :=
   Real.sin (((q.1 : ℕ) + 1 : ℝ) * ((p.1 : ℕ) + 1 : ℝ) * Real.pi / ((m : ℝ) + 1)) *
     Real.sin (((q.2 : ℕ) + 1 : ℝ) * ((p.2 : ℕ) + 1 : ℝ) * Real.pi / ((m : ℝ) + 1))
@@ -198,7 +197,7 @@ lemma rawDiffusionEigenvec_def (m : ℕ) (p q : Fin m × Fin m) :
         Real.sin (((q.2 : ℕ) + 1 : ℝ) * ((p.2 : ℕ) + 1 : ℝ) * Real.pi / ((m : ℝ) + 1)) := by rfl
 
 /-- Orthonormal eigenvector matrix $\mat{V}$ with entries $V_{q, p} = \frac{2}{m + 1} v_p(q)$
-(`sections/results.tex:59, 65`). -/
+(`sections/results.tex:61, 67`). -/
 noncomputable def unitEigenvecMatrix (m : ℕ) : Matrix (Fin m × Fin m) (Fin m × Fin m) ℝ :=
   Matrix.of fun q p ↦ (2 / ((m : ℝ) + 1)) * rawDiffusionEigenvec m p q
 
@@ -210,7 +209,7 @@ lemma unitEigenvecMatrix_def (m : ℕ) :
 lemma unitEigenvecMatrix_apply (m : ℕ) (q p : Fin m × Fin m) :
     unitEigenvecMatrix m q p = (2 / ((m : ℝ) + 1)) * rawDiffusionEigenvec m p q := by rfl
 
-/-- Unnormalized eigenvector matrix built directly from `sections/results.tex:59`. -/
+/-- Unnormalized eigenvector matrix built directly from `sections/results.tex:61`. -/
 noncomputable def rawEigenvecMatrix (m : ℕ) : Matrix (Fin m × Fin m) (Fin m × Fin m) ℝ :=
   Matrix.of fun q p ↦ rawDiffusionEigenvec m p q
 
@@ -257,7 +256,7 @@ private lemma sum_cos_mul_angle_helper (m : ℕ) (k : ℤ)
     Real.sin_sub, Real.sin_int_mul_pi, zero_mul, zero_sub, hcos] at htele
   apply mul_left_cancel₀ h2sin; rw [htele]; split_ifs <;> ring
 
-/-- 1D discrete sine-basis orthogonality on $\{1, \dots, m\}$ (`sections/results.tex:59, 65`). -/
+/-- 1D discrete sine-basis orthogonality on $\{1, \dots, m\}$ (`sections/results.tex:61, 67`). -/
 theorem sum_sin_mul_sin_orthogonal (m : ℕ) (x y : Fin m) :
     ∑ i : Fin m,
       Real.sin (((i : ℕ) + 1 : ℝ) * ((x : ℕ) + 1 : ℝ) * Real.pi / ((m : ℝ) + 1)) *
@@ -405,7 +404,7 @@ private lemma tridiagC_mulVec_sin (m : ℕ) (x i : Fin m) :
   · exact fun h ↦ absurd (Finset.mem_univ i) h
 
 /-- Eigenpair identity $\mat{A} \vec{v}(p) = \lambda(p) \vec{v}(p)$ for the 2D diffusion matrix
-(`sections/results.tex:58-59`). -/
+(`sections/results.tex:60-61`). -/
 theorem diffusionMatrix_mulVec_rawEigenvec (m : ℕ) (μ : ℝ) (p : Fin m × Fin m) :
     (diffusionMatrix m μ).mulVec (rawDiffusionEigenvec m p) =
       diffusionEigenval m μ p • rawDiffusionEigenvec m p := by
@@ -459,7 +458,7 @@ theorem diffusionMatrix_mulVec_rawEigenvec (m : ℕ) (μ : ℝ) (p : Fin m × Fi
   rw [hL]
 
 /-- Column orthonormality $\mat{V}^\intercal \mat{V} = \mat{I}$ of the normalized eigenvector
-matrix (`sections/results.tex:59, 65`). -/
+matrix (`sections/results.tex:61, 67`). -/
 theorem unitEigenvecMatrix_transpose_mul_self (m : ℕ) :
     (unitEigenvecMatrix m)ᵀ * unitEigenvecMatrix m = 1 := by
   ext p r
@@ -488,13 +487,13 @@ theorem unitEigenvecMatrix_isSymm (m : ℕ) : (unitEigenvecMatrix m).IsSymm := b
   simp only [Matrix.transpose_apply, unitEigenvecMatrix_apply, rawDiffusionEigenvec_symm]
 
 /-- Row orthonormality $\mat{V} \mat{V}^\intercal = \mat{I}$ of the normalized eigenvector matrix
-(`sections/results.tex:59, 65`). -/
+(`sections/results.tex:61, 67`). -/
 theorem unitEigenvecMatrix_mul_transpose_self (m : ℕ) :
     unitEigenvecMatrix m * (unitEigenvecMatrix m)ᵀ = 1 := by
   simpa only [(unitEigenvecMatrix_isSymm m).eq] using unitEigenvecMatrix_transpose_mul_self m
 
 /-- Spectral diagonalization $\mat{V}^\intercal \mat{A} \mat{V} = \mathrm{diag}(\lambda)$ of the
-2D diffusion matrix (`sections/results.tex:58-65, 159`). -/
+2D diffusion matrix (`sections/results.tex:60-67, 162`). -/
 theorem unitEigenvecMatrix_transpose_mul_diffusionMatrix_mul (m : ℕ) (μ : ℝ) :
     (unitEigenvecMatrix m)ᵀ * diffusionMatrix m μ * unitEigenvecMatrix m =
       Matrix.diagonal (diffusionEigenval m μ) := by
@@ -523,8 +522,7 @@ private lemma mittagLefflerOne_diffusionMatrix_eq_spectral {α : ℝ} (hα : 0 <
 
 /-- Exact spectral Mittag-Leffler solution
 $\hat{u}(t) = \mat{V} E_\alpha(\mat{D} t^\alpha) \mat{V}^\intercal \hat{u}_0$ for the 2D
-time-fractional diffusion problem (`\label{eq:poisson_analytic_solution}`,
-`sections/results.tex:65`). -/
+time-fractional diffusion problem (Eq. (36), `sections/results.tex:67`). -/
 theorem fractionalRateSolution_diffusionMatrix_eq_spectral {α : ℝ} (hα : 0 < α) (m : ℕ) (μ : ℝ)
     (u₀ : Fin m × Fin m → ℝ) (t : ℝ) :
     fractionalRateSolution α (diffusionMatrix m μ) u₀ t =
@@ -533,7 +531,7 @@ theorem fractionalRateSolution_diffusionMatrix_eq_spectral {α : ℝ} (hα : 0 <
         (unitEigenvecMatrix m)ᵀ).mulVec u₀ := by
   rw [fractionalRateSolution_def, mittagLefflerOne_diffusionMatrix_eq_spectral hα]
 
-/-- Scaling discrepancy for the unnormalized eigenvector matrix from `sections/results.tex:59`:
+/-- Scaling discrepancy for the unnormalized eigenvector matrix from `sections/results.tex:61`:
 $\mat{V}_{\mathrm{raw}} E_\alpha(\mat{D} t^\alpha) \mat{V}_{\mathrm{raw}}^\intercal =
 \frac{(m + 1)^2}{4} E_\alpha(\mat{A} t^\alpha)$. -/
 theorem rawEigenvecMatrix_spectral_eq_smul {α : ℝ} (hα : 0 < α) (m : ℕ) (μ : ℝ) (t : ℝ) :
@@ -561,7 +559,7 @@ private lemma cos_grid_angle_antitone {m a b : ℕ} (hab : a ≤ b) (hb : b ≤ 
   exact Real.strictAntiOn_cos.antitoneOn ⟨by positivity, hle.trans hpi⟩ ⟨by positivity, hpi⟩ hle
 
 /-- Every eigenvalue of $\mat{A}$ is strictly negative when $m \ge 1$ and $\mu \ne 0$
-(`sections/results.tex:58, 69`). -/
+(`sections/results.tex:60, 71`). -/
 theorem diffusionEigenval_neg {m : ℕ} {μ : ℝ} (hm : 0 < m) (hμ : μ ≠ 0) (p : Fin m × Fin m) :
     diffusionEigenval m μ p < 0 := by
   rw [diffusionEigenval_def]
@@ -578,7 +576,7 @@ theorem diffusionEigenval_neg {m : ℕ} {μ : ℝ} (hm : 0 < m) (hμ : μ ≠ 0)
       Real.strictAntiOn_cos (left_mem_Icc.mpr Real.pi_pos.le) ⟨hpos.le, hlt.le⟩ hpos
   exact mul_neg_of_pos_of_neg hscale (by linarith [hcos_lt p.1, hcos_lt p.2])
 
-/-- Discrepancy witness for the unnormalized eigenvectors from `sections/results.tex:59, 65` at
+/-- Discrepancy witness for the unnormalized eigenvectors from `sections/results.tex:61, 67` at
 $m = 2$ and every $0 < \alpha \le 1$, $\mu \ne 0$, and $t > 0$: the unnormalized formula yields
 $\frac{9}{4} E_\alpha(\mat{A} t^\alpha) \ne E_\alpha(\mat{A} t^\alpha)$ since every eigenvalue
 $E_\alpha(\lambda(p) t^\alpha)$ is strictly positive. -/
@@ -613,7 +611,7 @@ theorem rawEigenvecMatrix_spectral_ne_two {α μ t : ℝ} (hα : α ∈ Ioc (0 :
   linarith
 
 /-- The most negative eigenvalue of $\mat{A}$ is attained at $p = (m - 1, m - 1)$
-(`sections/results.tex:58, 69`). -/
+(`sections/results.tex:60, 71`). -/
 theorem diffusionEigenval_min_le {m : ℕ} {μ : ℝ} (hm : 0 < m) (hμ : μ ≠ 0) (p : Fin m × Fin m) :
     diffusionEigenval m μ (⟨m - 1, Nat.sub_lt hm one_pos⟩, ⟨m - 1, Nat.sub_lt hm one_pos⟩) ≤
       diffusionEigenval m μ p := by
@@ -625,7 +623,7 @@ theorem diffusionEigenval_min_le {m : ℕ} {μ : ℝ} (hm : 0 < m) (hμ : μ ≠
   push_cast at h1 h2; exact mul_le_mul_of_nonneg_left (by linarith) (by positivity)
 
 /-- The least negative eigenvalue of $\mat{A}$ is attained at $p = (0, 0)$
-(`sections/results.tex:58, 69`). -/
+(`sections/results.tex:60, 71`). -/
 theorem diffusionEigenval_le_max {m : ℕ} {μ : ℝ} (hm : 0 < m) (hμ : μ ≠ 0) (p : Fin m × Fin m) :
     diffusionEigenval m μ p ≤ diffusionEigenval m μ (⟨0, hm⟩, ⟨0, hm⟩) := by
   rw [diffusionEigenval_def, diffusionEigenval_def]
@@ -636,7 +634,7 @@ theorem diffusionEigenval_le_max {m : ℕ} {μ : ℝ} (hm : 0 < m) (hμ : μ ≠
   push_cast at h1 h2; exact mul_le_mul_of_nonneg_left (by linarith) (by positivity)
 
 /-- Stiffness ratio $r = \lambda_{\mathrm{most\ neg}} / \lambda_{\mathrm{least\ neg}}$ of the 2D
-diffusion matrix (`sections/results.tex:69`). -/
+diffusion matrix (`sections/results.tex:71`). -/
 noncomputable def stiffnessRatio (m : ℕ) (μ : ℝ) : ℝ :=
   if h : 0 < m then
     diffusionEigenval m μ (⟨m - 1, Nat.sub_lt h one_pos⟩, ⟨m - 1, Nat.sub_lt h one_pos⟩) /
@@ -651,7 +649,7 @@ lemma stiffnessRatio_def (m : ℕ) (μ : ℝ) :
       else 0 := by rfl
 
 /-- Exact trigonometric formula $r = \cot^2\!\left(\frac{\pi}{2(m + 1)}\right)$ for the stiffness
-ratio (`sections/results.tex:69`). -/
+ratio (`sections/results.tex:71`). -/
 theorem stiffnessRatio_eq_cot_sq {m : ℕ} {μ : ℝ} (hm : 0 < m) (hμ : μ ≠ 0) :
     stiffnessRatio m μ =
       (Real.cos (Real.pi / (2 * ((m : ℝ) + 1))) /
@@ -676,7 +674,7 @@ theorem stiffnessRatio_eq_cot_sq {m : ℕ} {μ : ℝ} (hm : 0 < m) (hμ : μ ≠
     mul_div_mul_left _ _ (by norm_num : (-8 : ℝ) ≠ 0), div_pow]
 
 /-- Asymptotic stiffness ratio $r \sim 4 m^2 / \pi^2$ as $m \to \infty$
-(`sections/results.tex:69`). -/
+(`sections/results.tex:71`). -/
 theorem tendsto_stiffnessRatio_div_asymptotic {μ : ℝ} (hμ : μ ≠ 0) :
     Tendsto (fun m : ℕ ↦ stiffnessRatio m μ / (4 * (m : ℝ) ^ 2 / Real.pi ^ 2)) atTop (𝓝 1) := by
   let a : ℕ → ℝ := fun m ↦ Real.pi / (2 * ((m : ℝ) + 1))

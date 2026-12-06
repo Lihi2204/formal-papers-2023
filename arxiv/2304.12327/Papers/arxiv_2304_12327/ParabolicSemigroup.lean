@@ -52,7 +52,7 @@ defines the unshifted semigroup $e^{t \mathbf{A}(\mathbf{q})}$ on $V$.
 ## Source correspondence
 
 * Asserian, Luczak, and Rosen (2023), Section 6: regularly dissipative
-  generator and analytic semigroup (`\ref{eq.statespace}`–`\ref{eq.mildsol}`).
+  generator and analytic semigroup (Eqs. (17)–(18)).
 
 ## Formalization Notes
 
@@ -1318,13 +1318,23 @@ def semigroupVOp (P : ParabolicFormFamily Q V H G ν) (q : Q) (t : ℝ) : V →L
 
 theorem semigroupVOp_zero (P : ParabolicFormFamily Q V H G ν) (q : Q) :
     P.semigroupVOp q 0 = ContinuousLinearMap.id ℝ V := by
-  classical dsimp only [semigroupVOp]; exact ite_eq_right (lt_irrefl 0)
+  classical
+  have h : P.semigroupVOp q 0 = ContinuousLinearMap.id ℝ V := by
+    dsimp only [semigroupVOp]
+    exact ite_eq_right (lt_irrefl 0)
+  exact h
 
 theorem semigroupVOp_of_pos (P : ParabolicFormFamily Q V H G ν) (q : Q) {t : ℝ} (ht : 0 < t)
     (v : V) :
     P.semigroupVOp q t v =
       Real.exp (P.shiftConst * t) • P.semigroupV q t (G.pivot (G.embed v)) := by
-  classical dsimp only [semigroupVOp]; rw [ite_eq_left ht]; rfl
+  classical
+  have h : P.semigroupVOp q t v =
+      Real.exp (P.shiftConst * t) • P.semigroupV q t (G.pivot (G.embed v)) := by
+    dsimp only [semigroupVOp]
+    rw [ite_eq_left ht]
+    rfl
+  exact h
 
 theorem continuous_semigroupVOp_apply_of_pos (P : ParabolicFormFamily Q V H G ν)
     {t : ℝ} (ht : 0 < t) (v : V) :

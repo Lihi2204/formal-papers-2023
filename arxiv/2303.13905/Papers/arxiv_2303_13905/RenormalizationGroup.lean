@@ -70,7 +70,7 @@ None in this module (in equation (9) of the source, the second argument of `d_3(
 a typographical slip for `[μ]_λ`; the intended inequality is formalized below).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Real Set
 open scoped ENNReal NNReal Topology
@@ -86,7 +86,8 @@ noncomputable def scaleMeasure (lam : ℝ) (μ : Measure ℝ) : Measure ℝ :=
 
 /-- Unfolding equation for `scaleMeasure`. -/
 theorem scaleMeasure_def (lam : ℝ) (μ : Measure ℝ) :
-    scaleMeasure lam μ = μ.map (fun x : ℝ ↦ lam * x) := rfl
+    scaleMeasure lam μ = μ.map (fun x : ℝ ↦ lam * x) := by
+  rw [scaleMeasure]
 
 /-- Rescaling preserves probability measures. -/
 instance isProbabilityMeasure_scaleMeasure (lam : ℝ) (μ : Measure ℝ)
@@ -154,11 +155,14 @@ noncomputable def scaleProb (lam : ℝ) (ν : ProbabilityMeasure ℝ) : Probabil
 /-- Underlying measure of `scaleProb lam ν`. -/
 @[simp]
 theorem toMeasure_scaleProb (lam : ℝ) (ν : ProbabilityMeasure ℝ) :
-    (scaleProb lam ν : Measure ℝ) = scaleMeasure lam (ν : Measure ℝ) := rfl
+    (scaleProb lam ν : Measure ℝ) = scaleMeasure lam (ν : Measure ℝ) := by
+  rw [scaleProb]; rfl
 
 /-- Unfolding equation for `scaleProb`. -/
 theorem scaleProb_def (lam : ℝ) (ν : ProbabilityMeasure ℝ) :
-    scaleProb lam ν = ν.map (fun x : ℝ ↦ lam * x) := rfl
+    scaleProb lam ν = ν.map (fun x : ℝ ↦ lam * x) := by
+  apply ProbabilityMeasure.toMeasure_injective
+  rw [toMeasure_scaleProb, scaleMeasure_def]; rfl
 
 /-- Rescaling by a fixed factor is continuous for weak convergence. -/
 theorem continuous_scaleProb (lam : ℝ) : Continuous (scaleProb lam) :=
@@ -171,7 +175,8 @@ noncomputable def renormMeasure (μ : Measure ℝ) : Measure ℝ :=
 
 /-- Unfolding equation for `renormMeasure`. -/
 theorem renormMeasure_def (μ : Measure ℝ) :
-    renormMeasure μ = scaleMeasure (Real.sqrt 2)⁻¹ (μ ∗ μ) := rfl
+    renormMeasure μ = scaleMeasure (Real.sqrt 2)⁻¹ (μ ∗ μ) := by
+  rw [renormMeasure]
 
 /-- Equivalent expression of `renormMeasure` using `(2 : ℝ) ^ (-(1 / 2 : ℝ))`. -/
 theorem renormMeasure_eq_scale_conv (μ : Measure ℝ) :
@@ -231,11 +236,13 @@ noncomputable def renormProb (ν : ProbabilityMeasure ℝ) : ProbabilityMeasure 
 /-- Underlying measure of `renormProb ν`. -/
 @[simp]
 theorem toMeasure_renormProb (ν : ProbabilityMeasure ℝ) :
-    (renormProb ν : Measure ℝ) = renormMeasure (ν : Measure ℝ) := rfl
+    (renormProb ν : Measure ℝ) = renormMeasure (ν : Measure ℝ) := by
+  rw [renormProb]; rfl
 
 /-- Unfolding equation for `renormProb`. -/
 theorem renormProb_def (ν : ProbabilityMeasure ℝ) :
-    renormProb ν = ⟨renormMeasure (ν : Measure ℝ), inferInstance⟩ := rfl
+    renormProb ν = ⟨renormMeasure (ν : Measure ℝ), inferInstance⟩ := by
+  rw [renormProb]
 
 /-- The renormalization operator `renormProb` is continuous for weak convergence. -/
 theorem renormProb_continuous : Continuous renormProb := by
@@ -403,10 +410,12 @@ noncomputable def renormQTwo (ν : QSpace 2) : QSpace 2 where
 
 /-- Underlying probability measure of `renormQTwo ν`. -/
 @[simp]
-theorem toProb_renormQTwo (ν : QSpace 2) : (renormQTwo ν).toProb = renormProb ν.toProb := rfl
+theorem toProb_renormQTwo (ν : QSpace 2) : (renormQTwo ν).toProb = renormProb ν.toProb := by
+  rw [renormQTwo]
 
 /-- Unfolding equation for `renormQTwo`. -/
-theorem renormQTwo_def (ν : QSpace 2) : (renormQTwo ν).toProb = renormProb ν.toProb := rfl
+theorem renormQTwo_def (ν : QSpace 2) : (renormQTwo ν).toProb = renormProb ν.toProb := by
+  rw [renormQTwo]
 
 /-- The renormalization operator is continuous on `QSpace 2`. -/
 theorem continuous_renormQTwo : Continuous renormQTwo := by
@@ -436,16 +445,19 @@ noncomputable def renormQThree (ν : QSpace 3) : QSpace 3 where
 /-- Underlying probability measure of `renormQThree ν`. -/
 @[simp]
 theorem toProb_renormQThree (ν : QSpace 3) :
-    (renormQThree ν).toProb = renormProb ν.toProb := rfl
+    (renormQThree ν).toProb = renormProb ν.toProb := by
+  rw [renormQThree]
 
 /-- Unfolding equation for `renormQThree`. -/
 theorem renormQThree_def (ν : QSpace 3) :
-    (renormQThree ν).toProb = renormProb ν.toProb := rfl
+    (renormQThree ν).toProb = renormProb ν.toProb := by
+  rw [renormQThree]
 
 /-- Renormalization commutes with the coercion from `QSpace 3` to `QSpace 2`. -/
 @[simp]
 theorem toTwo_renormQThree (ν : QSpace 3) :
-    (renormQThree ν).toTwo = renormQTwo ν.toTwo := rfl
+    (renormQThree ν).toTwo = renormQTwo ν.toTwo :=
+  QSpace.ext (by simp)
 
 /-- The renormalization operator is continuous on `QSpace 3`. -/
 theorem continuous_renormQThree : Continuous renormQThree := by
@@ -507,13 +519,13 @@ theorem renormProb_stdGaussian : renormProb stdGaussian = stdGaussian :=
 @[simp]
 theorem renormQThree_stdGaussian :
     renormQThree (stdGaussianQ 3 (by norm_num)) = stdGaussianQ 3 (by norm_num) :=
-  QSpace.ext renormProb_stdGaussian
+  QSpace.ext (by simp)
 
 /-- The standard normal distribution is a fixed point of `renormQTwo`. -/
 @[simp]
 theorem renormQTwo_stdGaussian :
     renormQTwo (stdGaussianQ 2 (by norm_num)) = stdGaussianQ 2 (by norm_num) :=
-  QSpace.ext renormProb_stdGaussian
+  QSpace.ext (by simp)
 
 /-- Identification of the `n`-th iterate `renormMeasure^[n] μ` with the `2^n`-fold convolution
 power rescaled by `2^{-n/2}`. -/
@@ -663,8 +675,9 @@ theorem fourierEDist_conv_le (r : ℝ) (ν₁ ν₂ μ₁ μ₂ : Measure ℝ)
       ≤ ENNReal.ofReal (‖charFun ν₁ ξ.1 - charFun μ₁ ξ.1‖ / |ξ.1| ^ r) +
           ENNReal.ofReal (‖charFun ν₂ ξ.1 - charFun μ₂ ξ.1‖ / |ξ.1| ^ r) :=
         (ENNReal.ofReal_le_ofReal hdiv).trans ENNReal.ofReal_add_le
-    _ ≤ fourierEDist r ν₁ μ₁ + fourierEDist r ν₂ μ₂ :=
-        add_le_add (le_iSup (fun η : {x : ℝ // x ≠ 0} ↦
+    _ ≤ fourierEDist r ν₁ μ₁ + fourierEDist r ν₂ μ₂ := by
+        rw [fourierEDist_def, fourierEDist_def]
+        exact add_le_add (le_iSup (fun η : {x : ℝ // x ≠ 0} ↦
           ENNReal.ofReal (‖charFun ν₁ η.1 - charFun μ₁ η.1‖ / |η.1| ^ r)) ξ)
           (le_iSup (fun η : {x : ℝ // x ≠ 0} ↦
             ENNReal.ofReal (‖charFun ν₂ η.1 - charFun μ₂ η.1‖ / |η.1| ^ r)) ξ)
@@ -739,6 +752,7 @@ theorem fourierEDist_renormMeasure_le (r : ℝ) (μ ν : Measure ℝ)
         (ENNReal.ofReal_le_ofReal hdiv).trans_eq (ENNReal.ofReal_mul hC.le)
     _ ≤ ENNReal.ofReal (2 / (Real.sqrt 2) ^ r) * fourierEDist r μ ν := by
         gcongr
+        rw [fourierEDist_def]
         exact le_iSup (fun y : {x : ℝ // x ≠ 0} ↦
           ENNReal.ofReal (‖charFun μ y.1 - charFun ν y.1‖ / |y.1| ^ r)) η
 
@@ -846,8 +860,8 @@ private lemma fourierEDist_three_normalized_sum_le_ofReal (ν : QSpace 3) (N : �
   have hle := fourierEDist_convolutionPower_scale_le 3 (ν.toProb : Measure ℝ)
     (stdGaussian : Measure ℝ) N
   rw [stdGaussian_convolutionPower_scale N hN, hcoeff] at hle
-  have hfin : fourierEDist 3 (ν.toProb : Measure ℝ) (stdGaussian : Measure ℝ) ≠ ⊤ :=
-    fourierEDist_three_ne_top ν (stdGaussianQ 3 (by norm_num))
+  have hfin : fourierEDist 3 (ν.toProb : Measure ℝ) (stdGaussian : Measure ℝ) ≠ ⊤ := by
+    simpa using fourierEDist_three_ne_top ν (stdGaussianQ 3 (by norm_num))
   refine hle.trans_eq ?_
   rw [← ENNReal.ofReal_toReal hfin, ← fourierDist_def,
     ← ENNReal.ofReal_mul (inv_nonneg.mpr hsqrt_pos.le), mul_comm, ← div_eq_mul_inv]
@@ -880,7 +894,7 @@ theorem tendsto_fourierDist_three_renorm_iterate (ν : QSpace 3) :
 /-- Dyadic Central Limit Theorem in `QSpace 3`: `renormQThree^[n] ν → stdGaussian` weakly. -/
 theorem tendsto_renormQThree_iterate (ν : QSpace 3) :
     Tendsto (fun n ↦ renormQThree^[n] ν) atTop (𝓝 (stdGaussianQ 3 (by norm_num))) :=
-  tendsto_of_tendsto_fourierDist_three (tendsto_fourierDist_three_renorm_iterate ν)
+  tendsto_of_tendsto_fourierDist_three (by simpa using tendsto_fourierDist_three_renorm_iterate ν)
 
 /-- Convergence in `d_3` to zero for all `N → ∞` of the normalized `N`-fold convolution powers
 of `ν ∈ QSpace 3`. -/

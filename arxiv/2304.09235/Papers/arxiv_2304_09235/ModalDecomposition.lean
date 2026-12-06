@@ -2,8 +2,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Arne Bouillon, Giovanni Samaey, Karl
    Meerbergen, "Diagonalization-Based Preconditioners and Generalized Convergence Bounds for
-   ParaOpt", arXiv:2304.09235, https://arxiv.org/abs/2304.09235, DOI:
-   https://doi.org/10.1137/23m1571423. Original paper copyright (c) 2024 the author(s), licensed
+   ParaOpt", arXiv:2304.09235v2, https://arxiv.org/abs/2304.09235, DOI:
+   https://doi.org/10.1137/23m1571423. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -17,27 +17,27 @@ public import Mathlib.Analysis.Normed.Algebra.Spectrum
 public import Papers.arxiv_2304_09235.AffineSetting
 
 /-!
-# Modal Decomposition and Spectral Radius Reduction (`arXiv:2304.09235`)
+# Modal Decomposition and Spectral Radius Reduction (`arXiv:2304.09235v2`)
 
 Formalizes Assumptions 3.2 and 3.3, their modal-similarity implications, unconditional modal and
 global invertibility of `A` and `Ã`, and the complex spectral-radius decomposition
 `ρ(S) = max_m ρ(S_{σ_m})` from Section 3.1 of Bouillon, Samaey, and Meerbergen,
 *Diagonalization-Based Preconditioners and Generalized Convergence Bounds for ParaOpt*
-(`arXiv:2304.09235`), under standard Lean axioms.
+(`arXiv:2304.09235v2`), under standard Lean axioms.
 
 ## Main declarations
 
 - `bidiagSub`: unit lower-bidiagonal matrix `I + z B` (`det = 1`, `IsUnit`).
 - `modalSystemMatrix`, `trackingModalMatrix`, `terminalModalMatrix`, `trackingModalIterMatrix`,
   `terminalModalIterMatrix`: `2 L̂ × 2 L̂` modal system and iteration matrices `S_σ`
-  (Equations (3.6a)–(3.6b)).
+  (Equations (3.9a)–(3.9b)).
 - `isUnit_trackingModalMatrix`, `isUnit_terminalModalMatrix`: unconditional nonsingularity of
   tracking modal matrices (`∀ φ ψ : ℝ`) and terminal-cost modal matrices (`∀ φ : ℝ, 0 ≤ ψ`).
 - `IsSimultaneousEigenbasis`, `IsTrackingPropagatorSymmetry`, `IsTerminalPropagatorSymmetry`,
   `IsAdmissibleModalPropagator`, `IsAdmissibleModalPair`: Assumptions 3.2 and 3.3.
 - `realSpectralRadius` and lossless `spectralRadius ℂ (S.map Complex.ofReal)` bridges.
 - `spectrum_trackingIterMatrix_eq_iUnion`, `spectralRadius_trackingIterMatrix_eq_iSup`,
-  `realSpectralRadius_trackingIterMatrix_eq_sup'`, and terminal-cost counterparts: Equation (3.6)
+  `realSpectralRadius_trackingIterMatrix_eq_sup'`, and terminal-cost counterparts: Equation (3.8)
   (`ρ = max_{σ ∈ eig(K)} max |eig(S_σ)|`).
 
 ## Source correspondence
@@ -111,7 +111,7 @@ theorem modalSystemMatrix_def (Lhat : ℕ) [NeZero Lhat] {R : Type*} [Ring R]
         (-ψQ • (1 : Matrix (Fin Lhat) (Fin Lhat) R) + (ψQ - dqhat) • lastDiagUnit Lhat)
         (bidiagSub Lhat φQ)ᵀ := by rfl
 
-/-- Tracking `2 L̂ × 2 L̂` modal system matrix `[[I + φ B, ψ I], [-ψ I, I + φ Bᵀ]]` (Eq. (3.6a)). -/
+/-- Tracking `2 L̂ × 2 L̂` modal system matrix `[[I + φ B, ψ I], [-ψ I, I + φ Bᵀ]]` (Eq. (3.9a)). -/
 def trackingModalMatrix (Lhat : ℕ) {R : Type*} [Ring R]
     (φ ψ : R) : Matrix (Fin Lhat ⊕ Fin Lhat) (Fin Lhat ⊕ Fin Lhat) R :=
   Matrix.fromBlocks
@@ -134,7 +134,7 @@ theorem trackingModalMatrix_eq_modalSystemMatrix (Lhat : ℕ) [NeZero Lhat] {R :
   rw [trackingModalMatrix_def, modalSystemMatrix_def, sub_self, zero_smul, add_zero]
 
 /-- Terminal-cost `2 L̂ × 2 L̂` modal system matrix `[[I + φ B, ψ I], [-E, I + φ Bᵀ]]`
-(Eq. (3.6b) and Eq. (6.1)). -/
+(Eq. (3.9b) and Eq. (6.1)). -/
 def terminalModalMatrix (Lhat : ℕ) [NeZero Lhat] {R : Type*} [Ring R]
     (φ ψ : R) : Matrix (Fin Lhat ⊕ Fin Lhat) (Fin Lhat ⊕ Fin Lhat) R :=
   Matrix.fromBlocks
@@ -157,7 +157,7 @@ theorem terminalModalMatrix_eq_modalSystemMatrix (Lhat : ℕ) [NeZero Lhat] {R :
   rw [terminalModalMatrix_def, modalSystemMatrix_def]
   simp
 
-/-- Tracking modal iteration matrix `S_σ = I - A_tr(φ̃, ψ̃)⁻¹ A_tr(φ, ψ)` (Equation (3.6a)). -/
+/-- Tracking modal iteration matrix `S_σ = I - A_tr(φ̃, ψ̃)⁻¹ A_tr(φ, ψ)` (Equation (3.9a)). -/
 noncomputable def trackingModalIterMatrix (Lhat : ℕ) (φtilde ψtilde φ ψ : ℝ) :
     Matrix (Fin Lhat ⊕ Fin Lhat) (Fin Lhat ⊕ Fin Lhat) ℝ :=
   paraOptIterMatrix (trackingModalMatrix Lhat φtilde ψtilde) (trackingModalMatrix Lhat φ ψ)
@@ -173,7 +173,7 @@ theorem trackingModalIterMatrix_def (Lhat : ℕ) (φtilde ψtilde φ ψ : ℝ) :
       1 - (trackingModalMatrix Lhat φtilde ψtilde)⁻¹ * trackingModalMatrix Lhat φ ψ := by
   rw [trackingModalIterMatrix_eq_paraOptIterMatrix, paraOptIterMatrix_def]
 
-/-- Terminal-cost modal iteration matrix `S_σ = I - A_tc(φ̃, ψ̃)⁻¹ A_tc(φ, ψ)` (Equation (3.6b)). -/
+/-- Terminal-cost modal iteration matrix `S_σ = I - A_tc(φ̃, ψ̃)⁻¹ A_tc(φ, ψ)` (Equation (3.9b)). -/
 noncomputable def terminalModalIterMatrix (Lhat : ℕ) [NeZero Lhat] (φtilde ψtilde φ ψ : ℝ) :
     Matrix (Fin Lhat ⊕ Fin Lhat) (Fin Lhat ⊕ Fin Lhat) ℝ :=
   paraOptIterMatrix (terminalModalMatrix Lhat φtilde ψtilde) (terminalModalMatrix Lhat φ ψ)
@@ -729,7 +729,7 @@ theorem spectrum_trackingIterMatrix_eq_iUnion (Lhat : ℕ) [NeZero Lhat] {M : �
     ← map_ofReal_modalRealAlgEquiv Lhat hV S, hmod, map_ofReal_blockDiagLeft,
     spectrum_blockDiagLeft_eq_iUnion]
 
-/-- Equation (3.6) (`\label{eq:conv:setting:rhobound}`, tracking): `spectralRadius ℂ` of `S`
+/-- Equation (3.8) (tracking, `src/conv/setting.tex:74`): `spectralRadius ℂ` of `S`
 is the supremum over `m : Fin M` of the modal spectral radii. -/
 theorem spectralRadius_trackingIterMatrix_eq_iSup (Lhat : ℕ) [NeZero Lhat] {M : ℕ}
     {V K Φ Ψ Φtilde Ψtilde : Matrix (Fin M) (Fin M) ℝ}
@@ -743,7 +743,7 @@ theorem spectralRadius_trackingIterMatrix_eq_iSup (Lhat : ℕ) [NeZero Lhat] {M 
     Set.mem_iUnion, iSup_exists]
   rw [iSup_comm]
 
-/-- Equation (3.6) (`\label{eq:conv:setting:rhobound}`, tracking, real form): when `[NeZero M]`,
+/-- Equation (3.8) (tracking, real form, `src/conv/setting.tex:74`): when `[NeZero M]`,
 `realSpectralRadius S = max_{m : Fin M} realSpectralRadius S_{σ_m}`. -/
 theorem realSpectralRadius_trackingIterMatrix_eq_sup' (Lhat : ℕ) [NeZero Lhat] {M : ℕ} [NeZero M]
     {V K Φ Ψ Φtilde Ψtilde : Matrix (Fin M) (Fin M) ℝ}
@@ -797,7 +797,7 @@ theorem spectrum_terminalIterMatrix_eq_iUnion (Lhat : ℕ) [NeZero Lhat] {M : �
     ← map_ofReal_modalRealAlgEquiv Lhat hV S, hmod, map_ofReal_blockDiagLeft,
     spectrum_blockDiagLeft_eq_iUnion]
 
-/-- Equation (3.6) (`\label{eq:conv:setting:rhobound}`, terminal cost): `spectralRadius ℂ` of `S`
+/-- Equation (3.8) (terminal cost, `src/conv/setting.tex:74`): `spectralRadius ℂ` of `S`
 is the supremum over `m : Fin M` of the modal spectral radii. -/
 theorem spectralRadius_terminalIterMatrix_eq_iSup (Lhat : ℕ) [NeZero Lhat] {M : ℕ}
     {V K Φ Ψ Φtilde Ψtilde : Matrix (Fin M) (Fin M) ℝ}
@@ -812,7 +812,7 @@ theorem spectralRadius_terminalIterMatrix_eq_iSup (Lhat : ℕ) [NeZero Lhat] {M 
     Set.mem_iUnion, iSup_exists]
   rw [iSup_comm]
 
-/-- Equation (3.6) (`\label{eq:conv:setting:rhobound}`, terminal cost, real form): when
+/-- Equation (3.8) (terminal cost, real form, `src/conv/setting.tex:74`): when
 `[NeZero M]`, `realSpectralRadius S = max_{m : Fin M} realSpectralRadius S_{σ_m}`. -/
 theorem realSpectralRadius_terminalIterMatrix_eq_sup' (Lhat : ℕ) [NeZero Lhat] {M : ℕ} [NeZero M]
     {V K Φ Ψ Φtilde Ψtilde : Matrix (Fin M) (Fin M) ℝ}

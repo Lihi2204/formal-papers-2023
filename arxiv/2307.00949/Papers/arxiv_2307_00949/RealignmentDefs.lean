@@ -60,7 +60,9 @@ theorem augPattern_eq_true_iff {J : Type*} [Fintype J] {I : Instance J}
       (pltrSchedule I).busyPattern p t = true ∨
         (2 ≤ C.crit t ∧ busyCount (pltrSchedule I).busyPattern t = C.crit t - 1 ∧
           p.val + 1 = C.crit t) := by
-  unfold augPattern
+  change (if (pltrSchedule I).busyPattern p t = true then true
+    else decide (2 ≤ C.crit t ∧ busyCount (pltrSchedule I).busyPattern t = C.crit t - 1 ∧
+      p.val + 1 = C.crit t)) = true ↔ _
   cases h : (pltrSchedule I).busyPattern p t <;> simp
 
 /-- `augPattern C` preserves the stair property. -/
@@ -198,14 +200,12 @@ def optSup {J : Type*} {I : Instance J} (st : RealignState I) :
 
 /-- `optSup` on `none` is `0`. -/
 theorem optSup_none {J : Type*} {I : Instance J} (st : RealignState I) :
-    optSup st none = 0 := by
-  rfl
+    optSup st none = 0 := by rfl
 
 /-- `optSup` on `some V` is `st.sup V`. -/
 theorem optSup_some {J : Type*} {I : Instance J} (st : RealignState I)
     (V : TimeInterval I.horizon) :
-    optSup st (some V) = st.sup V := by
-  rfl
+    optSup st (some V) = st.sup V := by rfl
 
 /-- Single-slot update performed by `close(k, V)` (`main.tex:549–556`) for 1-indexed processor `k`
 (`1 ≤ k ≤ m`): if processor `k` is idle at `t`, make `k` busy and clear the highest busy
@@ -279,7 +279,7 @@ def critProc {J : Type*} {I : Instance J} (st : RealignState I)
 theorem critProc_le_curProc {J : Type*} {I : Instance J} (st : RealignState I)
     (V : TimeInterval I.horizon) :
     critProc st V ≤ st.curProc := by
-  unfold critProc
+  change ((Finset.Icc 1 I.numProcs).filter fun k ↦ IsEligibleProc st V k).sup id ≤ st.curProc
   refine Finset.sup_le fun k hk ↦ ?_
   simp only [Finset.mem_filter, Finset.mem_Icc] at hk
   dsimp only [id]
@@ -289,7 +289,7 @@ theorem critProc_le_curProc {J : Type*} {I : Instance J} (st : RealignState I)
 theorem critProc_le_numProcs {J : Type*} {I : Instance J} (st : RealignState I)
     (V : TimeInterval I.horizon) :
     critProc st V ≤ I.numProcs := by
-  unfold critProc
+  change ((Finset.Icc 1 I.numProcs).filter fun k ↦ IsEligibleProc st V k).sup id ≤ I.numProcs
   refine Finset.sup_le fun k hk ↦ ?_
   simp only [Finset.mem_filter, Finset.mem_Icc] at hk
   exact hk.1.2
@@ -1004,42 +1004,35 @@ theorem closeValley_busy {J : Type*} {I : Instance J} (st : RealignState I) (k :
     (hk : 1 ≤ k) (hkm : k ≤ I.numProcs) (V : TimeInterval I.horizon)
     (p : Fin I.numProcs) (t : Fin (I.horizon + 1)) :
     (closeValley st k hk hkm V).busy p t =
-      if t ∈ V.toFinset then closeSlot st.busy k hk hkm t p else st.busy p t := by
-  rfl
+      if t ∈ V.toFinset then closeSlot st.busy k hk hkm t p else st.busy p t := by rfl
 
 /-- Supply is unchanged by `closeValley`. -/
 theorem closeValley_sup {J : Type*} {I : Instance J} (st : RealignState I) (k : ℕ)
     (hk : 1 ≤ k) (hkm : k ≤ I.numProcs) (V : TimeInterval I.horizon) :
-    (closeValley st k hk hkm V).sup = st.sup := by
-  rfl
+    (closeValley st k hk hkm V).sup = st.sup := by rfl
 
 /-- Active processor is unchanged by `closeValley`. -/
 theorem closeValley_curProc {J : Type*} {I : Instance J} (st : RealignState I) (k : ℕ)
     (hk : 1 ≤ k) (hkm : k ≤ I.numProcs) (V : TimeInterval I.horizon) :
-    (closeValley st k hk hkm V).curProc = st.curProc := by
-  rfl
+    (closeValley st k hk hkm V).curProc = st.curProc := by rfl
 
 /-- Closed-valley table after `closeValley`. -/
 theorem closeValley_closedOn {J : Type*} {I : Instance J} (st : RealignState I) (k : ℕ)
     (hk : 1 ≤ k) (hkm : k ≤ I.numProcs) (V : TimeInterval I.horizon) :
     (closeValley st k hk hkm V).closedOn =
-      Function.update st.closedOn k (insert V (st.closedOn k)) := by
-  rfl
+      Function.update st.closedOn k (insert V (st.closedOn k)) := by rfl
 
 /-- Busy pattern is unchanged by `finishProc`. -/
 theorem finishProc_busy {J : Type*} {I : Instance J} (st : RealignState I) :
-    (finishProc st).busy = st.busy := by
-  rfl
+    (finishProc st).busy = st.busy := by rfl
 
 /-- Closed-valley table is unchanged by `finishProc`. -/
 theorem finishProc_closedOn {J : Type*} {I : Instance J} (st : RealignState I) :
-    (finishProc st).closedOn = st.closedOn := by
-  rfl
+    (finishProc st).closedOn = st.closedOn := by rfl
 
 /-- Active processor after `finishProc`. -/
 theorem finishProc_curProc {J : Type*} {I : Instance J} (st : RealignState I) :
-    (finishProc st).curProc = st.curProc - 1 := by
-  rfl
+    (finishProc st).curProc = st.curProc - 1 := by rfl
 
 /-- Supply after `finishProc`. -/
 theorem finishProc_sup {J : Type*} {I : Instance J} (st : RealignState I)
@@ -1047,44 +1040,44 @@ theorem finishProc_sup {J : Type*} {I : Instance J} (st : RealignState I)
     (finishProc st).sup V =
       if ∃ V' ∈ st.closedOn st.curProc, (V'.toFinset ∩ V.toFinset).Nonempty then
         st.sup V - 1
-      else st.sup V := by
-  rfl
+      else st.sup V := by rfl
 
 /-- Card formula for `totalClosedAt`. -/
 theorem totalClosedAt_eq_card {J : Type*} {I : Instance J} (st : RealignState I)
     (t : Fin (I.horizon + 1)) :
     totalClosedAt st t =
-      ((Finset.Icc 1 I.numProcs).filter fun j ↦ ∃ V' ∈ st.closedOn j, t ∈ V'.toFinset).card := by
-  rfl
+      ((Finset.Icc 1 I.numProcs).filter fun j ↦
+        ∃ V' ∈ st.closedOn j, t ∈ V'.toFinset).card := by rfl
 
 /-- Card formula for `closedPastCount`. -/
 theorem closedPastCount_eq_card {J : Type*} {I : Instance J} (st : RealignState I)
     (V : TimeInterval I.horizon) :
     closedPastCount st V =
       ((Finset.Icc (st.curProc + 1) I.numProcs).filter fun j ↦
-        ∃ W ∈ st.closedOn j, (W.toFinset ∩ V.toFinset).Nonempty).card := by
-  rfl
+        ∃ W ∈ st.closedOn j, (W.toFinset ∩ V.toFinset).Nonempty).card := by rfl
 
 /-- Busy pattern of `RealignState.init`. -/
 theorem RealignState.init_busy {J : Type*} [Fintype J] {I : Instance J}
-    (C : CriticalSetFamily I) : (RealignState.init C).busy = augPattern C := by
-  rfl
+    (C : CriticalSetFamily I) : (RealignState.init C).busy = augPattern C := by rfl
 
 /-- Initial `curProc` of `RealignState.init`. -/
 theorem RealignState.init_curProc {J : Type*} [Fintype J] {I : Instance J}
-    (C : CriticalSetFamily I) : (RealignState.init C).curProc = I.numProcs := by
-  rfl
+    (C : CriticalSetFamily I) : (RealignState.init C).curProc = I.numProcs := by rfl
 
 /-- Initial `closedOn` of `RealignState.init`. -/
 theorem RealignState.init_closedOn {J : Type*} [Fintype J] {I : Instance J}
-    (C : CriticalSetFamily I) (k : ℕ) : (RealignState.init C).closedOn k = ∅ := by
-  rfl
+    (C : CriticalSetFamily I) (k : ℕ) : (RealignState.init C).closedOn k = ∅ := by rfl
 
 /-- Initial `sup` of `RealignState.init`. -/
 theorem RealignState.init_sup {J : Type*} [Fintype J] {I : Instance J}
     (C : CriticalSetFamily I) (V : TimeInterval I.horizon) :
-    (RealignState.init C).sup V = 2 * (valleyJobs (pltrSchedule I) V).card := by
-  rfl
+    (RealignState.init C).sup V = 2 * (valleyJobs (pltrSchedule I) V).card := by rfl
+
+attribute [nolint defsWithUnderscore]
+  augPattern RealignState.busy RealignState.sup RealignState.curProc RealignState.closedOn
+  RealignState.init optSup closeSlot closeValley finishProc IsEligibleProc
+  instDecidableIsEligibleProc critProc totalClosedAt closedPastCount
+  Invariant1 Invariant2 Invariant3
 
 end Papers.arxiv_2307_00949
 

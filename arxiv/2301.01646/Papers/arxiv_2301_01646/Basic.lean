@@ -36,7 +36,7 @@ Dyson–German transference map `dysonTransferenceMap`.
 * `div_le_diophantineExponent`, `diophantineExponent_le_multDiophantineExponent`,
   `multDiophantineExponent_le_mul_diophantineExponent`,
   `multDiophantineExponent_le_top`: the chain of trivial inequalities
-  `\eqref{eq:trivial_inequalities}`: $m/n \le \omega(\Theta) \le \omega_\times(\Theta) \le
+  Eq. (3) (`main.tex` lines 227–237): $m/n \le \omega(\Theta) \le \omega_\times(\Theta) \le
   m\,\omega(\Theta)$ (for $n = 1$) and $\omega_\times(\Theta) \le \top$.
 * `sqrtTwoZero`, `diophantineExponent_sqrtTwoZero`,
   `multDiophantineExponent_sqrtTwoZero`,
@@ -56,14 +56,16 @@ Corresponds to Section 1 of `arXiv:2301.01646v1` (`main.tex` lines 172–255):
   `vecPi_le_norm`,
   `norm_rpow_le_vecPiPrime_of_int`,
   `vecPiPrime_le_norm_of_int`.
-* `\label{def:beta}`: `diophantineApproximationBound`, `diophantineExponent`.
-* `\label{def:mbeta}`: `multDiophantineApproximationBound`, `multDiophantineExponent`.
-* `\eqref{eq:trivial_inequalities}`: `div_le_diophantineExponent`,
+* Definition 1 (`main.tex` lines 200–206, Eq. (1)): `diophantineApproximationBound`,
+  `diophantineExponent`.
+* Definition 2 (`main.tex` lines 208–216, Eq. (2)): `multDiophantineApproximationBound`,
+  `multDiophantineExponent`.
+* Eq. (3) (`main.tex` lines 227–237): `div_le_diophantineExponent`,
   `diophantineExponent_le_multDiophantineExponent`,
   `multDiophantineExponent_le_mul_diophantineExponent`,
   `multDiophantineExponent_le_top`.
-* `\eqref{eq:dyson_transference}`, `\eqref{eq:german_multiplicative_dysonlike}`, and
-  `\eqref{eq:Q_is_P_star_arbitrary_nm}`: `dysonTransferenceMap`.
+* Eq. (4) (`main.tex` lines 241–243), Eq. (5) (`main.tex` lines 245–247), and
+  Eq. (11) (`main.tex` lines 343–347): `dysonTransferenceMap`.
 
 ## Formalization Notes
 

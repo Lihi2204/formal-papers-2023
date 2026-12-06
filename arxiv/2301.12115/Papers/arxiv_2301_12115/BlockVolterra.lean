@@ -39,14 +39,17 @@ solution constructed inductively across unit blocks `[0, 1), [1, 2], [2, 3], ...
   `ℒ`, together with its linearity lemmas `delayedVolterraOp_zero`,
   `delayedVolterraOp_add`, and `delayedVolterraOp_smul`.
 * `Papers.arxiv_2301_12115.IsDelayedVolterraSol`: solution predicate combining `u x = 0` for
-  `x < 1` with `u x = delayedVolterraOp M u x + g x` for `x ≥ 1`.
+  `x < 1`, `u x = delayedVolterraOp M u x + g x` for `x ≥ 1`, and interval integrability of
+  `y ↦ M x y (u y)` on `0..(x - 1)` for `x > 1`.
 * `Papers.arxiv_2301_12115.isDelayedVolterraSol_eq_on_Icc_one_two`: closed-form base block
   `u x = g x` for `x ∈ [1, 2]`.
 * `Papers.arxiv_2301_12115.isDelayedVolterraSol_step_Ioc`,
+  `Papers.arxiv_2301_12115.isDelayedVolterraSol_step_Icc`,
   `Papers.arxiv_2301_12115.isDelayedVolterraSol_unique`,
   `Papers.arxiv_2301_12115.blockVolterraSol`,
   `Papers.arxiv_2301_12115.existsUnique_isDelayedVolterraSol`: block lower-triangular step
-  formula on `(k, k + 1]` (`k ≥ 1`) and unique existence via repeated block substitution.
+  formulas on `(k, k + 1]` (`k ≥ 1`) and `[k, k + 1]` (`k ≥ 2`) and unique existence via repeated
+  block substitution.
 * `Papers.arxiv_2301_12115.continuousOn_intervalIntegral_param`,
   `Papers.arxiv_2301_12115.isDelayedVolterraSol_continuousOn_Ici_one`: continuity of
   parameter-dependent interval integrals and of `u` on `[1, ∞)` when `g` is continuous on `[1, ∞)`
@@ -64,17 +67,18 @@ solution constructed inductively across unit blocks `[0, 1), [1, 2], [2, 3], ...
 
 ## Source correspondence
 
-* Section 4 (`\label{sec:4}`, lines 326–342): abstract integral equation
+* Section 4 (Equation (14), lines 326–342): abstract integral equation
   `u = ℒ u + g` on `[1, ∞)` with `u(x) = 0` for `x ∈ [0, 1)`, operator
   `(ℒ u)(x) = (x - 1)⁻¹ ∫₀^{x - 1} M(x, y) u(y) dy` for `x > 1`, and specializations
   `M(x, y) = 2` (scalar case) and `M(x, y) = I + Q(x - y)` (vector case) (`delayedVolterraOp`,
   `IsDelayedVolterraSol`, `scalarVolterraKernel`, `shiftVolterraKernel`).
 * Section 4 (lines 343–353): base solution `u(x) = 0` on `[0, 1)` and `u(x) = g(x)` on `[1, 2)`
-  (extending to `[1, 2]`), block lower-triangular step formula on `[k, k + 1]`, continuity on
-  `[1, ∞)`, and piecewise `C^∞` smoothness on `[0, 1)` (`j = 1`) and `[k, k + 1]` (`j = k + 1 ≥ 2`)
-  (`isDelayedVolterraSol_eq_on_Icc_one_two`, `isDelayedVolterraSol_step_Ioc`,
-  `isDelayedVolterraSol_unique`, `isDelayedVolterraSol_continuousOn_Ici_one`,
-  `isDelayedVolterraSol_contDiffOn_Ico_zero_one`, `isDelayedVolterraSol_contDiffOn_Icc`).
+  (extending to `[1, 2]`), block lower-triangular step formula on `[k, k + 1]` (`k ≥ 2`),
+  continuity on `[1, ∞)`, and piecewise `C^∞` smoothness on `[0, 1)` (`j = 1`) and `[k, k + 1]`
+  (`j = k + 1 ≥ 2`) (`isDelayedVolterraSol_eq_on_Icc_one_two`, `isDelayedVolterraSol_step_Ioc`,
+  `isDelayedVolterraSol_step_Icc`, `isDelayedVolterraSol_unique`,
+  `isDelayedVolterraSol_continuousOn_Ici_one`, `isDelayedVolterraSol_contDiffOn_Ico_zero_one`,
+  `isDelayedVolterraSol_contDiffOn_Icc`).
 
 ## Formalization notes
 
@@ -149,19 +153,28 @@ theorem delayedVolterraOp_smul (M : ℝ → ℝ → E →L[ℝ] E) (c : ℝ) (u 
     simp [delayedVolterraOp_of_le_one M _ hx']
 
 /-- Predicate expressing that `u : ℝ → E` solves the delayed Volterra integral equation
-`u = ℒ u + g` on `[1, ∞)` with initial condition `u x = 0` for `x < 1`. -/
+`u = ℒ u + g` on `[1, ∞)` with initial condition `u x = 0` for `x < 1` and interval-integrable
+kernel integrand `y ↦ M x y (u y)` on `0..(x - 1)` for every `x > 1`. -/
 @[expose] def IsDelayedVolterraSol (M : ℝ → ℝ → E →L[ℝ] E) (g u : ℝ → E) : Prop :=
-  (∀ x < 1, u x = 0) ∧ ∀ x ≥ 1, u x = delayedVolterraOp M u x + g x
+  (∀ x < 1, u x = 0) ∧
+    (∀ x ≥ 1, u x = delayedVolterraOp M u x + g x) ∧
+    (∀ x > 1, IntervalIntegrable (fun y ↦ M x y (u y)) MeasureTheory.volume 0 (x - 1))
 
 /-- Definitional unfolding of `IsDelayedVolterraSol`. -/
 theorem isDelayedVolterraSol_def (M : ℝ → ℝ → E →L[ℝ] E) (g u : ℝ → E) :
     IsDelayedVolterraSol M g u ↔
-      (∀ x < 1, u x = 0) ∧ ∀ x ≥ 1, u x = delayedVolterraOp M u x + g x := Iff.rfl
+      (∀ x < 1, u x = 0) ∧
+        (∀ x ≥ 1, u x = delayedVolterraOp M u x + g x) ∧
+        (∀ x > 1, IntervalIntegrable (fun y ↦ M x y (u y)) MeasureTheory.volume 0 (x - 1)) :=
+  Iff.rfl
 
-@[simp]
+/-- Equivalence unfolding `IsDelayedVolterraSol`. -/
 theorem isDelayedVolterraSol_iff (M : ℝ → ℝ → E →L[ℝ] E) (g u : ℝ → E) :
     IsDelayedVolterraSol M g u ↔
-      (∀ x < 1, u x = 0) ∧ ∀ x ≥ 1, u x = delayedVolterraOp M u x + g x := Iff.rfl
+      (∀ x < 1, u x = 0) ∧
+        (∀ x ≥ 1, u x = delayedVolterraOp M u x + g x) ∧
+        (∀ x > 1, IntervalIntegrable (fun y ↦ M x y (u y)) MeasureTheory.volume 0 (x - 1)) :=
+  Iff.rfl
 
 /-! ### Block lower-triangular structure, closed-form base blocks, and unique existence -/
 
@@ -170,15 +183,29 @@ theorem isDelayedVolterraSol_eq_zero_of_lt_one {M : ℝ → ℝ → E →L[ℝ] 
     (hu : IsDelayedVolterraSol M g u) {x : ℝ} (hx : x < 1) : u x = 0 :=
   hu.1 x hx
 
+/-- On `[1, ∞)`, any solution `u` of `IsDelayedVolterraSol M g u` satisfies
+`u x = delayedVolterraOp M u x + g x`. -/
+theorem isDelayedVolterraSol_eq_delayedVolterraOp_add {M : ℝ → ℝ → E →L[ℝ] E} {g u : ℝ → E}
+    (hu : IsDelayedVolterraSol M g u) {x : ℝ} (hx : 1 ≤ x) :
+    u x = delayedVolterraOp M u x + g x :=
+  hu.2.1 x hx
+
+/-- For every `x > 1`, the kernel integrand `y ↦ M x y (u y)` of a solution `u` is
+interval-integrable on `0..(x - 1)`. -/
+theorem isDelayedVolterraSol_intervalIntegrable {M : ℝ → ℝ → E →L[ℝ] E} {g u : ℝ → E}
+    (hu : IsDelayedVolterraSol M g u) {x : ℝ} (hx : 1 < x) :
+    IntervalIntegrable (fun y ↦ M x y (u y)) MeasureTheory.volume 0 (x - 1) :=
+  hu.2.2 x hx
+
 /-- On `Set.Iio 1`, any solution `u` agrees with `0`. -/
 theorem isDelayedVolterraSol_eq_zero_on_Iio_one {M : ℝ → ℝ → E →L[ℝ] E} {g u : ℝ → E}
     (hu : IsDelayedVolterraSol M g u) : Set.EqOn u 0 (Set.Iio 1) :=
   fun _ hx ↦ hu.1 _ hx
 
-/-- Closed-form solution on the first active block `[1, 2]`: `u x = g x` for all `x ∈ [1, 2]`. -/
-theorem isDelayedVolterraSol_eq_on_Icc_one_two {M : ℝ → ℝ → E →L[ℝ] E} {g u : ℝ → E}
-    (hu : IsDelayedVolterraSol M g u) {x : ℝ} (hx : x ∈ Set.Icc 1 2) : u x = g x := by
-  rw [hu.2 x hx.1]
+private lemma eq_on_Icc_one_two_of_volterra_eq {M : ℝ → ℝ → E →L[ℝ] E} {g u : ℝ → E}
+    (hu0 : ∀ x < 1, u x = 0) (hu_eq : ∀ x ≥ 1, u x = delayedVolterraOp M u x + g x)
+    {x : ℝ} (hx : x ∈ Set.Icc 1 2) : u x = g x := by
+  rw [hu_eq x hx.1]
   suffices h0 : delayedVolterraOp M u x = 0 by rw [h0, zero_add]
   by_cases hx1 : x ≤ 1
   · exact delayedVolterraOp_of_le_one M u hx1
@@ -191,8 +218,13 @@ theorem isDelayedVolterraSol_eq_on_Icc_one_two {M : ℝ → ℝ → E →L[ℝ] 
       filter_upwards [hae1] with y hy1 hy_mem
       rw [Set.uIoc_of_le hnonneg] at hy_mem
       have hylt : y < 1 := lt_of_le_of_ne (hy_mem.2.trans (by linarith [hx.2])) hy1
-      simp [hu.1 y hylt]
+      simp [hu0 y hylt]
     rw [hint0, intervalIntegral.integral_zero, smul_zero]
+
+/-- Closed-form solution on the first active block `[1, 2]`: `u x = g x` for all `x ∈ [1, 2]`. -/
+theorem isDelayedVolterraSol_eq_on_Icc_one_two {M : ℝ → ℝ → E →L[ℝ] E} {g u : ℝ → E}
+    (hu : IsDelayedVolterraSol M g u) {x : ℝ} (hx : x ∈ Set.Icc 1 2) : u x = g x :=
+  eq_on_Icc_one_two_of_volterra_eq hu.1 hu.2.1 hx
 
 /-- Closed-form solution on `[1, 2)` (matching line 347 of the source paper). -/
 theorem isDelayedVolterraSol_eq_on_Ico_one_two {M : ℝ → ℝ → E →L[ℝ] E} {g u : ℝ → E}
@@ -226,18 +258,22 @@ theorem isDelayedVolterraSol_step_Ioc {M : ℝ → ℝ → E →L[ℝ] E} {g u :
     u x = ((1 / (x - 1)) • ∫ y in (0 : ℝ)..(x - 1), M x y (u y)) + g x := by
   have hk1 : (1 : ℝ) ≤ k := by exact_mod_cast hk
   have hx1 : 1 < x := lt_of_le_of_lt hk1 hx.1
-  rw [hu.2 x (le_of_lt hx1), delayedVolterraOp_of_one_lt M u hx1]
+  rw [hu.2.1 x (le_of_lt hx1), delayedVolterraOp_of_one_lt M u hx1]
 
-/-- Block lower-triangular step formula on the closed block `[k, k + 1]` for `k ≥ 1`. -/
-theorem isDelayedVolterraSol_step_Icc {M : ℝ → ℝ → E →L[ℝ] E} {g u : ℝ → E}
-    (hu : IsDelayedVolterraSol M g u) {k : ℕ} (hk : 1 ≤ k) {x : ℝ}
+private lemma step_Icc_of_volterra_eq {M : ℝ → ℝ → E →L[ℝ] E} {g u : ℝ → E}
+    (hu_eq : ∀ x ≥ 1, u x = delayedVolterraOp M u x + g x) {k : ℕ} (hk : 2 ≤ k) {x : ℝ}
     (hx : x ∈ Set.Icc (k : ℝ) (k + 1)) :
     u x = ((1 / (x - 1)) • ∫ y in (0 : ℝ)..(x - 1), M x y (u y)) + g x := by
-  have hk1 : (1 : ℝ) ≤ k := by exact_mod_cast hk
-  have hxge1 : 1 ≤ x := hk1.trans hx.1
-  rcases eq_or_lt_of_le hxge1 with rfl | hx1
-  · simp [hu.2 1 le_rfl]
-  · rw [hu.2 x hxge1, delayedVolterraOp_of_one_lt M u hx1]
+  have hk2 : (2 : ℝ) ≤ k := by exact_mod_cast hk
+  have hx1 : 1 < x := by linarith [hx.1]
+  rw [hu_eq x hx1.le, delayedVolterraOp_of_one_lt M u hx1]
+
+/-- Block lower-triangular step formula on the closed block `[k, k + 1]` for `k ≥ 2`. -/
+theorem isDelayedVolterraSol_step_Icc {M : ℝ → ℝ → E →L[ℝ] E} {g u : ℝ → E}
+    (hu : IsDelayedVolterraSol M g u) {k : ℕ} (hk : 2 ≤ k) {x : ℝ}
+    (hx : x ∈ Set.Icc (k : ℝ) (k + 1)) :
+    u x = ((1 / (x - 1)) • ∫ y in (0 : ℝ)..(x - 1), M x y (u y)) + g x :=
+  step_Icc_of_volterra_eq hu.2.1 hk hx
 
 /-- Global uniqueness of solutions to the delayed Volterra equation `IsDelayedVolterraSol M g`. -/
 theorem isDelayedVolterraSol_unique {M : ℝ → ℝ → E →L[ℝ] E} {g u₁ u₂ : ℝ → E}
@@ -263,14 +299,14 @@ theorem isDelayedVolterraSol_unique {M : ℝ → ℝ → E →L[ℝ] E} {g u₁ 
         apply ih y
         have hsucc : ((n + 1 : ℕ) : ℝ) = (n : ℝ) + 1 := by push_cast; ring
         linarith [show y < z - 1 from hy]
-      rw [h₁.2 z hz1, h₂.2 z hz1, delayedVolterraOp_congr_on_Iio M hcongr]
+      rw [h₁.2.1 z hz1, h₂.2.1 z hz1, delayedVolterraOp_congr_on_Iio M hcongr]
 
 private noncomputable def blockVolterraSolAux (M : ℝ → ℝ → E →L[ℝ] E) (g : ℝ → E) :
     ℕ → ℝ → E
   | 0, _ => 0
   | n + 1, x =>
     if x < 1 then 0
-    else ((1 / (x - 1)) • ∫ y in (0 : ℝ)..(x - 1), M x y (blockVolterraSolAux M g n y)) + g x
+    else delayedVolterraOp M (blockVolterraSolAux M g n) x + g x
 
 private lemma blockVolterraSolAux_congr_of_le (M : ℝ → ℝ → E →L[ℝ] E) (g : ℝ → E) :
     ∀ {n m : ℕ}, n ≤ m → ∀ {x : ℝ}, x < (n : ℝ) →
@@ -287,57 +323,42 @@ private lemma blockVolterraSolAux_congr_of_le (M : ℝ → ℝ → E →L[ℝ] E
     simp only [blockVolterraSolAux]
     split_ifs with hx1
     · rfl
-    · push Not at hx1
-      rcases eq_or_lt_of_le hx1 with rfl | hx1'
-      · simp
-      · have hint_eq := integral_kernel_congr_of_eqOn_Iio M
-          (u₁ := blockVolterraSolAux M g m') (u₂ := blockVolterraSolAux M g n) hx1' fun y hy ↦ by
-          have hsucc : ((n + 1 : ℕ) : ℝ) = (n : ℝ) + 1 := by push_cast; ring
-          exact blockVolterraSolAux_congr_of_le M g hnm' (by linarith [show y < x - 1 from hy])
-        rw [hint_eq]
+    · refine congrArg (· + g x) (delayedVolterraOp_congr_on_Iio M fun y hy ↦ ?_)
+      have hsucc : ((n + 1 : ℕ) : ℝ) = (n : ℝ) + 1 := by push_cast; ring
+      exact blockVolterraSolAux_congr_of_le M g hnm' (by linarith [show y < x - 1 from hy])
 
 /-- Explicit block-recursive solution of `u = ℒ u + g` constructed by repeated substitution
 across integer blocks (`blockVolterraSolAux M g (⌊max x 0⌋₊ + 1) x`). -/
 noncomputable def blockVolterraSol (M : ℝ → ℝ → E →L[ℝ] E) (g : ℝ → E) (x : ℝ) : E :=
   blockVolterraSolAux M g (⌊max x 0⌋₊ + 1) x
 
-/-- `blockVolterraSol M g` satisfies `IsDelayedVolterraSol M g` for every kernel `M` and forcing
-function `g`. -/
-theorem isDelayedVolterraSol_blockVolterraSol (M : ℝ → ℝ → E →L[ℝ] E) (g : ℝ → E) :
-    IsDelayedVolterraSol M g (blockVolterraSol M g) := by
-  refine ⟨fun x hx ↦ ?_, fun x hx ↦ ?_⟩
-  · simp [blockVolterraSol, blockVolterraSolAux, hx]
-  · set n := ⌊max x 0⌋₊
-    have hxn : x < (n : ℝ) + 1 := by
-      have hlt : max x 0 < (n : ℝ) + 1 := Nat.lt_floor_add_one (max x 0)
-      exact lt_of_le_of_lt (le_max_left x 0) hlt
-    have hnot_lt : ¬ x < 1 := not_lt.mpr hx
-    have hval : blockVolterraSol M g x =
-        ((1 / (x - 1)) • ∫ y in (0 : ℝ)..(x - 1), M x y (blockVolterraSolAux M g n y)) + g x := by
-      simp [blockVolterraSol, n, blockVolterraSolAux, hnot_lt]
-    rcases eq_or_lt_of_le hx with rfl | hx1
-    · simp [hval]
-    · have hint_eq := integral_kernel_congr_of_eqOn_Iio M hx1 (fun y hy ↦ by
-        have hyn : y < (n : ℝ) := by linarith [show y < x - 1 from hy]
-        set m := ⌊max y 0⌋₊ + 1
-        have hym : y < (m : ℝ) := by
-          have hlt : max y 0 < (⌊max y 0⌋₊ : ℝ) + 1 := Nat.lt_floor_add_one (max y 0)
-          have hm_cast : (m : ℝ) = (⌊max y 0⌋₊ : ℝ) + 1 := by simp [m]
-          rw [hm_cast]
-          exact lt_of_le_of_lt (le_max_left y 0) hlt
-        rcases le_total n m with hnm | hmn
-        · exact (blockVolterraSolAux_congr_of_le M g hnm hyn).symm
-        · exact blockVolterraSolAux_congr_of_le M g hmn hym)
-      rw [hval, hint_eq, delayedVolterraOp_of_one_lt M _ hx1]
-      rfl
+private lemma blockVolterraSol_eq_zero_of_lt_one (M : ℝ → ℝ → E →L[ℝ] E) (g : ℝ → E)
+    {x : ℝ} (hx : x < 1) : blockVolterraSol M g x = 0 := by
+  simp [blockVolterraSol, blockVolterraSolAux, hx]
 
-/-- Unique existence of a global solution to the delayed Volterra integral equation
-`IsDelayedVolterraSol M g`. -/
-theorem existsUnique_isDelayedVolterraSol (M : ℝ → ℝ → E →L[ℝ] E) (g : ℝ → E) :
-    ∃! u : ℝ → E, IsDelayedVolterraSol M g u :=
-  ⟨blockVolterraSol M g, isDelayedVolterraSol_blockVolterraSol M g,
-    fun _ hu ↦ funext fun x ↦ isDelayedVolterraSol_unique hu
-      (isDelayedVolterraSol_blockVolterraSol M g) x⟩
+private lemma blockVolterraSol_eq_delayedVolterraOp_add (M : ℝ → ℝ → E →L[ℝ] E) (g : ℝ → E)
+    {x : ℝ} (hx : 1 ≤ x) :
+    blockVolterraSol M g x = delayedVolterraOp M (blockVolterraSol M g) x + g x := by
+  set n := ⌊max x 0⌋₊
+  have hxn : x < (n : ℝ) + 1 := by
+    have hlt : max x 0 < (n : ℝ) + 1 := Nat.lt_floor_add_one (max x 0)
+    exact lt_of_le_of_lt (le_max_left x 0) hlt
+  have hnot_lt : ¬ x < 1 := not_lt.mpr hx
+  have hval : blockVolterraSol M g x =
+      delayedVolterraOp M (blockVolterraSolAux M g n) x + g x := by
+    simp [blockVolterraSol, n, blockVolterraSolAux, hnot_lt]
+  rw [hval]
+  refine congrArg (· + g x) (delayedVolterraOp_congr_on_Iio M fun y hy ↦ ?_)
+  have hyn : y < (n : ℝ) := by linarith [show y < x - 1 from hy]
+  set m := ⌊max y 0⌋₊ + 1
+  have hym : y < (m : ℝ) := by
+    have hlt : max y 0 < (⌊max y 0⌋₊ : ℝ) + 1 := Nat.lt_floor_add_one (max y 0)
+    have hm_cast : (m : ℝ) = (⌊max y 0⌋₊ : ℝ) + 1 := by simp [m]
+    rw [hm_cast]
+    exact lt_of_le_of_lt (le_max_left y 0) hlt
+  rcases le_total n m with hnm | hmn
+  · exact (blockVolterraSolAux_congr_of_le M g hnm hyn).symm
+  · exact blockVolterraSolAux_congr_of_le M g hmn hym
 
 end Operator
 
@@ -491,9 +512,9 @@ theorem continuousOn_intervalIntegral_param {F : ℝ × ℝ → E} {φ : ℝ →
       _ = ε := by field_simp [ne_of_gt hK_pos]; ring
   · simp [Set.Icc_eq_empty hcd]
 
-/-- Continuity of `u` on `[1, k + 1]` for every integer `k ≥ 1`, proved by block induction. -/
-theorem isDelayedVolterraSol_continuousOn_Icc_one {M : ℝ → ℝ → E →L[ℝ] E} {g u : ℝ → E}
-    (hu : IsDelayedVolterraSol M g u) (hg : ContinuousOn g (Set.Ici 1))
+private lemma continuousOn_Icc_one_of_volterra_eq {M : ℝ → ℝ → E →L[ℝ] E} {g u : ℝ → E}
+    (hu0 : ∀ x < 1, u x = 0) (hu_eq : ∀ x ≥ 1, u x = delayedVolterraOp M u x + g x)
+    (hg : ContinuousOn g (Set.Ici 1))
     (hM : Continuous (fun p : ℝ × ℝ ↦ M p.1 p.2)) :
     ∀ {k : ℕ}, 1 ≤ k → ContinuousOn u (Set.Icc (1 : ℝ) (k + 1 : ℝ)) := by
   intro k hk
@@ -502,7 +523,7 @@ theorem isDelayedVolterraSol_continuousOn_Icc_one {M : ℝ → ℝ → E →L[�
     have h12 : Set.Icc (1 : ℝ) ((1 : ℕ) + 1 : ℝ) = Set.Icc 1 2 := by norm_num
     rw [h12]
     refine (hg.mono fun (_ : ℝ) (hx : _ ∈ Set.Icc 1 2) ↦ hx.1).congr fun x hx ↦ ?_
-    exact isDelayedVolterraSol_eq_on_Icc_one_two hu hx
+    exact eq_on_Icc_one_two_of_volterra_eq hu0 hu_eq hx
   | succ k hk ih =>
     have hk_cast : ((k + 1 : ℕ) : ℝ) = (k : ℝ) + 1 := by push_cast; ring
     have hsplit_set :
@@ -517,7 +538,7 @@ theorem isDelayedVolterraSol_continuousOn_Icc_one {M : ℝ → ℝ → E →L[�
     have hk1 : (1 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk
     have hu_int_k1 : IntervalIntegrable u MeasureTheory.volume 0 ((k : ℝ) + 1) := by
       rw [← hk_cast] at ih ⊢
-      exact intervalIntegrable_zero_nat_of_continuousOn hu.1 (by omega) ih
+      exact intervalIntegrable_zero_nat_of_continuousOn hu0 (by omega) ih
     have hk_mem : (k : ℝ) ∈ Set.uIcc (0 : ℝ) ((k : ℝ) + 1) :=
       Set.mem_uIcc.mpr (Or.inl ⟨Nat.cast_nonneg k, by linarith⟩)
     have hu_int_k : IntervalIntegrable u MeasureTheory.volume 0 (k : ℝ) :=
@@ -558,10 +579,17 @@ theorem isDelayedVolterraSol_continuousOn_Icc_one {M : ℝ → ℝ → E →L[�
       hg.mono fun (x : ℝ) (hx : x ∈ S) ↦
         Set.mem_Ici.mpr (by linarith [show (k : ℝ) + 1 ≤ x from hx.1])
     refine ((h_inv_cont.smul hint_total_cont).add hg_S).congr fun x hx ↦ ?_
-    have hk_succ_ge1 : 1 ≤ k + 1 := by omega
+    have hk_succ_ge2 : 2 ≤ k + 1 := by omega
     have hx_block : x ∈ Set.Icc (((k + 1 : ℕ) : ℝ)) (((k + 1 : ℕ) : ℝ) + 1) := by
       simpa [S, hk_cast] using hx
-    exact isDelayedVolterraSol_step_Icc hu hk_succ_ge1 hx_block
+    exact step_Icc_of_volterra_eq hu_eq hk_succ_ge2 hx_block
+
+/-- Continuity of `u` on `[1, k + 1]` for every integer `k ≥ 1`, proved by block induction. -/
+theorem isDelayedVolterraSol_continuousOn_Icc_one {M : ℝ → ℝ → E →L[ℝ] E} {g u : ℝ → E}
+    (hu : IsDelayedVolterraSol M g u) (hg : ContinuousOn g (Set.Ici 1))
+    (hM : Continuous (fun p : ℝ × ℝ ↦ M p.1 p.2)) :
+    ∀ {k : ℕ}, 1 ≤ k → ContinuousOn u (Set.Icc (1 : ℝ) (k + 1 : ℝ)) :=
+  continuousOn_Icc_one_of_volterra_eq hu.1 hu.2.1 hg hM
 
 /-- Continuity of `u` on the entire half-line `[1, ∞)` (`Set.Ici 1`, Section 4 line 353). -/
 theorem isDelayedVolterraSol_continuousOn_Ici_one {M : ℝ → ℝ → E →L[ℝ] E} {g u : ℝ → E}
@@ -589,6 +617,42 @@ theorem isDelayedVolterraSol_continuousOn_Ici_one_of_continuous {M : ℝ → ℝ
     (hM : Continuous (fun p : ℝ × ℝ ↦ M p.1 p.2)) :
     ContinuousOn u (Set.Ici 1) :=
   isDelayedVolterraSol_continuousOn_Ici_one hu hg.continuousOn hM
+
+/-- `blockVolterraSol M g` satisfies `IsDelayedVolterraSol M g` whenever `M` is jointly continuous
+and `g` is continuous on `[1, ∞)`. -/
+theorem isDelayedVolterraSol_blockVolterraSol (M : ℝ → ℝ → E →L[ℝ] E) (g : ℝ → E)
+    (hM : Continuous (fun p : ℝ × ℝ ↦ M p.1 p.2)) (hg : ContinuousOn g (Set.Ici 1)) :
+    IsDelayedVolterraSol M g (blockVolterraSol M g) := by
+  refine ⟨fun _ hx ↦ blockVolterraSol_eq_zero_of_lt_one M g hx,
+    fun _ hx ↦ blockVolterraSol_eq_delayedVolterraOp_add M g hx, fun x hx ↦ ?_⟩
+  obtain ⟨n, hn⟩ := exists_nat_gt x
+  set k := max n 1
+  have hk1 : 1 ≤ k := le_max_right n 1
+  have hcont := continuousOn_Icc_one_of_volterra_eq
+    (fun _ hy ↦ blockVolterraSol_eq_zero_of_lt_one M g hy)
+    (fun _ hy ↦ blockVolterraSol_eq_delayedVolterraOp_add M g hy) hg hM hk1
+  have hu_int_k1 :
+      IntervalIntegrable (blockVolterraSol M g) MeasureTheory.volume 0 ((k : ℝ) + 1) := by
+    have hk_cast : ((k + 1 : ℕ) : ℝ) = (k : ℝ) + 1 := by push_cast; ring
+    rw [← hk_cast] at hcont ⊢
+    exact intervalIntegrable_zero_nat_of_continuousOn
+      (fun _ hy ↦ blockVolterraSol_eq_zero_of_lt_one M g hy) (by omega) hcont
+  have h_int_x : IntervalIntegrable (fun y ↦ M x y (blockVolterraSol M g y))
+      MeasureTheory.volume 0 ((k : ℝ) + 1) :=
+    intervalIntegrable_kernel_apply (by positivity) hM hu_int_k1 x
+  have hnk : (n : ℝ) ≤ (k : ℝ) := by exact_mod_cast le_max_left n 1
+  have hx_le : x - 1 ≤ (k : ℝ) + 1 := by linarith
+  exact h_int_x.mono_set (Set.uIcc_subset_uIcc_left
+    (Set.mem_uIcc.mpr (Or.inl ⟨by linarith, hx_le⟩)))
+
+/-- Unique existence of a global solution to the delayed Volterra integral equation
+`IsDelayedVolterraSol M g` when `M` is jointly continuous and `g` is continuous on `[1, ∞)`. -/
+theorem existsUnique_isDelayedVolterraSol (M : ℝ → ℝ → E →L[ℝ] E) (g : ℝ → E)
+    (hM : Continuous (fun p : ℝ × ℝ ↦ M p.1 p.2)) (hg : ContinuousOn g (Set.Ici 1)) :
+    ∃! u : ℝ → E, IsDelayedVolterraSol M g u :=
+  ⟨blockVolterraSol M g, isDelayedVolterraSol_blockVolterraSol M g hM hg,
+    fun _ hu ↦ funext fun x ↦ isDelayedVolterraSol_unique hu
+      (isDelayedVolterraSol_blockVolterraSol M g hM hg) x⟩
 
 end Continuity
 
@@ -994,10 +1058,10 @@ theorem isDelayedVolterraSol_contDiffOn_Icc_of_piecewise {M : ℝ → ℝ → E 
       simpa [S, hk_cast] using hg_smooth (by omega : 1 ≤ k + 1)
     have hres : ContDiffOn ℝ ∞ u S := by
       refine ((h_inv_smooth.smul hint_total_smooth).add hg_S).congr fun x hx ↦ ?_
-      have hk_succ_ge1 : 1 ≤ k + 1 := by omega
+      have hk_succ_ge2 : 2 ≤ k + 1 := by omega
       have hx_block : x ∈ Set.Icc (((k + 1 : ℕ) : ℝ)) (((k + 1 : ℕ) : ℝ) + 1) := by
         simpa [S, hk_cast] using hx
-      exact isDelayedVolterraSol_step_Icc hu hk_succ_ge1 hx_block
+      exact isDelayedVolterraSol_step_Icc hu hk_succ_ge2 hx_block
     simpa [S, hk_cast] using hres
 
 /-- Piecewise `C^∞` smoothness of `u` on every integer block `[k, k + 1]` for `k ≥ 1`

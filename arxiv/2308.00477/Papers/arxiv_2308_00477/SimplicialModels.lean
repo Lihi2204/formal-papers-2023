@@ -43,12 +43,12 @@ axioms:
   `Papers.arxiv_2308_00477.hypergraphSimplicialComplex`
 
 ## Source correspondence
-- `\label{eqn:Ka-kripke}` (Section 1, Equation 1) ↔ `S5KripkeModel.satisfies_box_iff`
-- `\label{def:pure-simplicial-model}` (Section 1, Definition 1) ↔ `PureSimplicialModel`,
+- Section 1, Equation 1 (`arxiv.tex:115`) ↔ `S5KripkeModel.satisfies_box_iff`
+- Section 1, Definition 1 (`arxiv.tex:211–219`) ↔ `PureSimplicialModel`,
   `PureSimplicialModel.toS5KripkeModel`, `PureSimplicialModel.toS5KripkeModel_satisfies_iff`
-- `\label{eqn:Ka-simplicial}` (Section 1, Equation 2) ↔
+- Section 1, Equation 2 (`arxiv.tex:224`) ↔
   `PureSimplicialModel.satisfies_box_iff`, `PureSimplicialModel.satisfies_box_iff_finsetInter`
-- `\label{def:simple-hypergraph}` (Section 1, Definition 2) ↔ `Mathlib` `Hypergraph`,
+- Section 1, Definition 2 (`arxiv.tex:292–294`) ↔ `Mathlib` `Hypergraph`,
   `hypergraphIsDownwardClosed`, `hypergraphDownClosure`, `hypergraphSimplicialComplex`,
   `isDownwardClosed_hypergraphDownClosure`
 
@@ -70,9 +70,9 @@ structure S5KripkeModel (A : Type u) (Ap : Type w) : Type (max u (v + 1) w) wher
   /-- The carrier type of possible worlds. -/
   World : Type v
   /-- The indistinguishability relation $\sim_a$ for each agent $a \in A$. -/
-  rel : A → World → World → Prop
+  setRel : A → SetRel World World
   /-- Each agent's indistinguishability relation is an equivalence relation. -/
-  equiv : ∀ a : A, Equivalence (rel a)
+  equiv : ∀ a : A, Equivalence (fun w w' => (w, w') ∈ setRel a)
   /-- Atomic valuation assigning to each world the set of true atomic propositions. -/
   val : World → Set Ap
 
@@ -80,12 +80,12 @@ namespace S5KripkeModel
 
 variable {A : Type u} {Ap : Type w}
 
-/-- Accessibility relation of an `S5KripkeModel` packaged as a `SetRel`. -/
-def setRel (M : S5KripkeModel.{u, v, w} A Ap) (a : A) : SetRel M.World M.World :=
-  {p | M.rel a p.1 p.2}
+/-- Accessibility relation $\sim_a$ of an `S5KripkeModel` as a curried binary predicate. -/
+@[expose] def rel (M : S5KripkeModel.{u, v, w} A Ap) (a : A) (w w' : M.World) : Prop :=
+  (w, w') ∈ M.setRel a
 
-lemma setRel_def (M : S5KripkeModel.{u, v, w} A Ap) (a : A) :
-    M.setRel a = {p | M.rel a p.1 p.2} := setRel.eq_def M a
+lemma rel_def (M : S5KripkeModel.{u, v, w} A Ap) (a : A) (w w' : M.World) :
+    M.rel a w w' = ((w, w') ∈ M.setRel a) := rel.eq_def M a w w'
 
 @[simp, grind =] theorem mem_setRel_iff (M : S5KripkeModel.{u, v, w} A Ap) (a : A)
     (w w' : M.World) : (w, w') ∈ M.setRel a ↔ M.rel a w w' := Iff.rfl
@@ -205,7 +205,8 @@ def IsFacet (M : PureSimplicialModel.{u, v, w} A Ap n) (w : Finset M.V) : Prop :
   w ∈ M.complex ∧ ∀ σ ∈ M.complex, w ⊆ σ → σ = w
 
 theorem isFacet_def (M : PureSimplicialModel.{u, v, w} A Ap n) (w : Finset M.V) :
-    M.IsFacet w ↔ w ∈ M.complex ∧ ∀ σ ∈ M.complex, w ⊆ σ → σ = w := Iff.rfl
+    M.IsFacet w ↔ w ∈ M.complex ∧ ∀ σ ∈ M.complex, w ⊆ σ → σ = w :=
+  ⟨fun ⟨h₁, h₂⟩ => ⟨h₁, h₂⟩, fun ⟨h₁, h₂⟩ => ⟨h₁, h₂⟩⟩
 
 /-- In a pure simplicial model of dimension $n$, facets are the simplices of card $n + 1$. -/
 theorem isFacet_iff_card (M : PureSimplicialModel.{u, v, w} A Ap n) (w : Finset M.V) :
@@ -339,7 +340,7 @@ theorem satisfies_box_iff_finsetInter [DecidableEq A]
     (φ : MultiModal.Formula A Ap) :
     M.satisfies w (.box a φ) ↔
       ∀ w' : M.Facet, a ∈ (w.1 ∩ w'.1).image M.χ → M.satisfies w' φ := by
-  rw [satisfies_box_iff]
+  rw [M.satisfies_box_iff]
   refine forall_congr' fun w' => imp_congr_left ?_
   simp only [Finset.mem_image, Finset.mem_inter, Set.mem_image, Set.mem_inter_iff,
     Finset.mem_coe, and_assoc]
@@ -382,7 +383,7 @@ theorem satisfies_box_iff_finsetInter [DecidableEq A]
 @[expose] def toS5KripkeModel [Fintype A] (hA : Fintype.card A = n + 1)
     (M : PureSimplicialModel.{u, v, w} A Ap n) : S5KripkeModel.{u, v, w} A Ap where
   World := M.Facet
-  rel := M.SharesAgentView
+  setRel a := {p | M.SharesAgentView a p.1 p.2}
   equiv := M.sharesAgentView_equivalence hA
   val w := {p : Ap | ∃ v ∈ w.1, p ∈ M.ℓ v}
 

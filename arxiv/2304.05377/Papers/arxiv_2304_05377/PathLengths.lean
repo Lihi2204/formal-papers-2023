@@ -22,11 +22,11 @@ import Mathlib.NumberTheory.Harmonic.Bounds
 import Mathlib.Probability.Independence.InfinitePi
 
 /-!
-# Confidence-Interval Path-Length Bounds and Erratum 1 Analysis
+# Confidence-Interval Path-Length Bounds and Note 1 Analysis
 
 This module formalizes Section 3.2 and Appendix A.2 of Aigner et al.
 (*Data-driven Distributionally Robust Optimization over Time*, `arXiv:2304.05377v1`) for
-confidence-interval ambiguity sets, together with explicit Lean counterexamples to Erratum 1:
+confidence-interval ambiguity sets, together with explicit Lean counterexamples (Note 1):
 
 1. **Repaired Gaussian tail and interval diameter bounds**: `lemma_bounded_tail_gaussian` and
    `lemma_shrinking_interval` (plus supremum-diameter `sSup_l2Norm_ciAmbiguitySet_le`) restore the
@@ -36,42 +36,42 @@ confidence-interval ambiguity sets, together with explicit Lean counterexamples 
 3. **High-probability path-length bounds**: `lemma_shrinking_difference_ci`,
    `lemma_all_path_lengths_ci`, `thm_path_length_bounds_ci`, and
    `thm_path_length_bounds_ci_infinite`.
-4. **Erratum 1 counterexamples**: `erratum_bounded_tail_gaussian_counterexample`,
+4. **Note 1 counterexamples**: `erratum_bounded_tail_gaussian_counterexample`,
    `erratum_shrinking_interval_counterexample`, and `erratum_ci_path_lengths_counterexample` on a
    genuine i.i.d. uniform binary data stream.
 
 ## Main declarations
 
-- `Papers.«arxiv-2304.05377».lemma_bounded_tail_gaussian`,
-  `Papers.«arxiv-2304.05377».lemma_shrinking_interval`,
-  `Papers.«arxiv-2304.05377».sSup_l2Norm_ciAmbiguitySet_le`,
-  `Papers.«arxiv-2304.05377».l2Norm_sub_center_ciAmbiguitySet_le`
-- `Papers.«arxiv-2304.05377».ciPathBound`, `Papers.«arxiv-2304.05377».ciPathBound_def`,
-  `Papers.«arxiv-2304.05377».ciPathBound_nonneg`,
-  `Papers.«arxiv-2304.05377».ciPathBound_div_tendsto_zero`,
-  `Papers.«arxiv-2304.05377».ciLinearPathBound`,
-  `Papers.«arxiv-2304.05377».ciLinearPathBound_def`,
-  `Papers.«arxiv-2304.05377».ciLinearPathBound_nonneg`
-- `Papers.«arxiv-2304.05377».lemma_shrinking_difference_ci`,
-  `Papers.«arxiv-2304.05377».lemma_all_path_lengths_ci`,
-  `Papers.«arxiv-2304.05377».thm_path_length_bounds_ci`,
-  `Papers.«arxiv-2304.05377».thm_path_length_bounds_ci_infinite`
-- `Papers.«arxiv-2304.05377».erratum_bounded_tail_gaussian_counterexample`,
-  `Papers.«arxiv-2304.05377».erratum_shrinking_interval_counterexample`,
-  `Papers.«arxiv-2304.05377».erratum_ci_path_lengths_counterexample`
+- `Papers.arxiv_2304_05377.lemma_bounded_tail_gaussian`,
+  `Papers.arxiv_2304_05377.lemma_shrinking_interval`,
+  `Papers.arxiv_2304_05377.sSup_l2Norm_ciAmbiguitySet_le`,
+  `Papers.arxiv_2304_05377.l2Norm_sub_center_ciAmbiguitySet_le`
+- `Papers.arxiv_2304_05377.ciPathBound`, `Papers.arxiv_2304_05377.ciPathBound_def`,
+  `Papers.arxiv_2304_05377.ciPathBound_nonneg`,
+  `Papers.arxiv_2304_05377.ciPathBound_div_tendsto_zero`,
+  `Papers.arxiv_2304_05377.ciLinearPathBound`,
+  `Papers.arxiv_2304_05377.ciLinearPathBound_def`,
+  `Papers.arxiv_2304_05377.ciLinearPathBound_nonneg`
+- `Papers.arxiv_2304_05377.lemma_shrinking_difference_ci`,
+  `Papers.arxiv_2304_05377.lemma_all_path_lengths_ci`,
+  `Papers.arxiv_2304_05377.thm_path_length_bounds_ci`,
+  `Papers.arxiv_2304_05377.thm_path_length_bounds_ci_infinite`
+- `Papers.arxiv_2304_05377.erratum_bounded_tail_gaussian_counterexample`,
+  `Papers.arxiv_2304_05377.erratum_shrinking_interval_counterexample`,
+  `Papers.arxiv_2304_05377.erratum_ci_path_lengths_counterexample`
 
 ## Source correspondence
 
 Anchored to `dro_via_online_learning.tex` Section 3.2 and
 `extension.tex` Appendix A.2 (all theorems formalized under standard Lean axioms):
 
-- `lemma:bounded_tail_gaussian`: `lemma_bounded_tail_gaussian` (repaired) and
+- Lemma 6.5: `lemma_bounded_tail_gaussian` (repaired) and
   `erratum_bounded_tail_gaussian_counterexample`
-- `Lemma:shrinking_interval`: `lemma_shrinking_interval` (repaired) and
+- Lemma 6.7: `lemma_shrinking_interval` (repaired) and
   `erratum_shrinking_interval_counterexample`
-- `lemma:shrinking_difference`: `lemma_shrinking_difference_ci` (and unconditional empirical
+- Lemma 6.6: `lemma_shrinking_difference_ci` (and unconditional empirical
   `lemma_shrinking_difference_ci_seq` in `OnlineRegretBounds.lean`, repaired)
-- `lemma:all_path_lengths` (1), `thm:path_length_bounds` (1): `lemma_all_path_lengths_ci`,
+- Lemma 3.3 (1), Theorem 6.11 (1): `lemma_all_path_lengths_ci`,
   `thm_path_length_bounds_ci`, `thm_path_length_bounds_ci_infinite`,
   `erratum_ci_path_lengths_counterexample` (and unconditional empirical `*_ci_seq` versions in
   `OnlineRegretBounds.lean`)
@@ -392,11 +392,11 @@ private lemma fin2_uniform_iid_space :
 
 end AnalyticHelpers
 
-/-! ### 2. Part A: Confidence-Interval Bounds (Repaired) and Erratum 1 Disproofs -/
+/-! ### 2. Part A: Confidence-Interval Bounds (Repaired) and Note 1 Disproofs -/
 
 section ConfidenceIntervalPathLengths
 
-/-- **Repaired Gaussian tail quantile bound** (`\label{lemma:bounded_tail_gaussian}`):
+/-- **Repaired Gaussian tail quantile bound** (Lemma 6.5):
 for `0 < δ < 1` and `1 ≤ t`, the squared upper `(1 - deltaSeq δ t / 2)` standard normal quantile
 satisfies `z_{δ_t / 2}^2 ≤ 4 log (π t / √(6 δ))`. -/
 theorem lemma_bounded_tail_gaussian {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1) {t : ℕ} (ht : 1 ≤ t) :
@@ -408,7 +408,7 @@ theorem lemma_bounded_tail_gaussian {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1) {
   rw [log_inv_deltaSeq_one_eq hδ0 ht] at hsq
   linarith
 
-/-- **Repaired shrinking confidence-interval diameter bound** (`\label{Lemma:shrinking_interval}`):
+/-- **Repaired shrinking confidence-interval diameter bound** (Lemma 6.7):
 for `0 < δ < 1` and `1 ≤ t`, any `x, y ∈ ciAmbiguitySet pHat δ t` satisfy
 `l2Norm (x - y) ≤ √(4 |S| log (π t / √(6 δ)) / t)`. -/
 theorem lemma_shrinking_interval {S : Type*} [Fintype S] (pHat : S → ℝ) {δ : ℝ}
@@ -811,7 +811,7 @@ theorem l2Norm_sub_center_ciAmbiguitySet_le {S : Type*} [Fintype S] (pHat : S �
           Real.log (Real.pi * (t : ℝ) / Real.sqrt (6 * δ)) / (t : ℝ) := by ring
 
 /-- **Repaired consecutive confidence-interval distance bound**
-(`\label{lemma:shrinking_difference}`): assuming individual containment probabilities
+(Lemma 6.6): assuming individual containment probabilities
 `1 - deltaSeq δ t` for `1 ≤ t ≤ T` and `pStar ∈ probSimplex S`, with probability at least `1 - δ`
 all consecutive points `x ∈ P_{t-1}` and `y ∈ P_t` obey the repaired $\ell_2$-distance bounds. -/
 theorem lemma_shrinking_difference_ci {Ω S : Type*} [MeasurableSpace Ω] [Fintype S]
@@ -843,7 +843,7 @@ theorem lemma_shrinking_difference_ci {Ω S : Type*} [MeasurableSpace Ω] [Finty
     (hω (t - 1) (by omega)) (hω t htT) hx hy
 
 /-- **Repaired quadratic path-length bound for confidence intervals**
-(`\label{lemma:all_path_lengths}`, item 1). -/
+(Lemma 3.3, item 1). -/
 theorem lemma_all_path_lengths_ci {Ω S : Type*} [MeasurableSpace Ω] [Fintype S]
     {μ : Measure Ω} [IsProbabilityMeasure μ] {pHat : ℕ → Ω → S → ℝ} {pStar : S → ℝ}
     (hpStar : pStar ∈ probSimplex S) {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1) {T : ℕ} (hT : 1 ≤ T)
@@ -866,7 +866,7 @@ theorem lemma_all_path_lengths_ci {Ω S : Type*} [MeasurableSpace Ω] [Fintype S
       (hω t (Finset.mem_Icc.mp ht).2) hx hy) hmem
 
 /-- **Repaired joint path-length bounds for confidence intervals**
-(`\label{thm:path_length_bounds}`, item 1). -/
+(Theorem 6.11, item 1). -/
 theorem thm_path_length_bounds_ci {Ω S : Type*} [MeasurableSpace Ω] [Fintype S]
     {μ : Measure Ω} [IsProbabilityMeasure μ] {pHat : ℕ → Ω → S → ℝ} {pStar : S → ℝ}
     (hpStar : pStar ∈ probSimplex S) {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1) {T : ℕ} (hT : 1 ≤ T)
@@ -935,8 +935,8 @@ private lemma sqrt_two_pi_lt_three : Real.sqrt (2 * Real.pi) < 3 := by
   rw [Real.sqrt_lt' (by norm_num)]
   linarith [Real.pi_lt_four]
 
-/-- **Erratum 1 disproof of un-repaired Gaussian tail bound**
-(`\label{lemma:bounded_tail_gaussian}`): for `δ = 1 / 1000 ∈ (0, 1)` and `t = 1`,
+/-- **Note 1 disproof of un-repaired Gaussian tail bound**
+(Lemma 6.5): for `δ = 1 / 1000 ∈ (0, 1)` and `t = 1`,
 `4 log (π t) < z_{δ_t / 2}^2`. -/
 theorem erratum_bounded_tail_gaussian_counterexample :
     ∃ (δ : ℝ) (t : ℕ), 0 < δ ∧ δ < 1 ∧ 1 ≤ t ∧
@@ -999,8 +999,8 @@ theorem erratum_bounded_tail_gaussian_counterexample :
   push_cast at hlog_lt
   linarith
 
-/-- **Erratum 1 disproof of un-repaired interval diameter bound**
-(`\label{Lemma:shrinking_interval}`): for `S = Fin 2`, `pHat = ![1/2, 1/2] ∈ probSimplex (Fin 2)`,
+/-- **Note 1 disproof of un-repaired interval diameter bound**
+(Lemma 6.7): for `S = Fin 2`, `pHat = ![1/2, 1/2] ∈ probSimplex (Fin 2)`,
 `δ = exp (-60) ∈ (0, 1)`, and `t = 25`, `ciAmbiguitySet pHat δ 25` equals the full simplex and
 contains `x = ![1, 0], y = ![0, 1]` violating `‖x - y‖ ≤ √(4 |S| log (π t) / t)`. -/
 theorem erratum_shrinking_interval_counterexample :
@@ -1105,9 +1105,9 @@ theorem erratum_shrinking_interval_counterexample :
   push_cast at hlog_lt hlog_nn
   linarith
 
-/-- **Erratum 1 disproof of un-repaired CI path-length bounds**
-(`\label{lemma:shrinking_difference}`, `\label{lemma:all_path_lengths}` (1),
-`\label{thm:path_length_bounds}` (1)): on a genuine infinite i.i.d. uniform binary process
+/-- **Note 1 disproof of un-repaired CI path-length bounds**
+(Lemma 6.6, Lemma 3.3 (1),
+Theorem 6.11 (1)): on a genuine infinite i.i.d. uniform binary process
 `(Ω, μ, X)` with `pStar = ![1/2, 1/2]` and `δ = exp (-4060)`, all confidence sets on `t ≤ 2000`
 equal `probSimplex (Fin 2)` (containing `pStar` with probability `1`), yet refutations hold at
 `t = 101` and `T = 2000`. -/

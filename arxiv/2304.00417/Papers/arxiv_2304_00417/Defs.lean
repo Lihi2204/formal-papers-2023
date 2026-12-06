@@ -82,7 +82,7 @@ of shifts of Haar distributions on compact open subgroups (`arXiv:2304.00417v1`)
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -114,24 +114,25 @@ private def homeomorphToAdd (X : Type*) [TopologicalSpace X] : Multiplicative X 
   continuous_toFun := continuous_toAdd
   continuous_invFun := continuous_ofAdd
 
-instance instT2SpaceMultiplicative (X : Type*) [TopologicalSpace X] [h : T2Space X] :
+scoped instance instT2SpaceMultiplicative (X : Type*) [TopologicalSpace X] [h : T2Space X] :
     T2Space (Multiplicative X) := h
 
-instance instT2SpaceAdditive (G : Type*) [TopologicalSpace G] [h : T2Space G] :
+scoped instance instT2SpaceAdditive (G : Type*) [TopologicalSpace G] [h : T2Space G] :
     T2Space (Additive G) := h
 
-instance instSecondCountableTopologyMultiplicative (X : Type*) [TopologicalSpace X]
+scoped instance instSecondCountableTopologyMultiplicative (X : Type*) [TopologicalSpace X]
     [h : SecondCountableTopology X] : SecondCountableTopology (Multiplicative X) := h
 
-instance instPolishSpaceDualGroup (X : Type*) [AddCommGroup X] [TopologicalSpace X]
+scoped instance instPolishSpaceDualGroup (X : Type*) [AddCommGroup X] [TopologicalSpace X]
     [LocallyCompactSpace X] [SecondCountableTopology X] : PolishSpace (DualGroup X) :=
   (homeomorphOfMul (PontryaginDual (Multiplicative X))).isClosedEmbedding.polishSpace
 
-instance instMeasurableSpaceDualGroup (X : Type*) [AddCommGroup X] [TopologicalSpace X] :
+/-- Scoped Borel measurable space instance on the Pontryagin dual group `DualGroup X`. -/
+scoped instance instMeasurableSpaceDualGroup (X : Type*) [AddCommGroup X] [TopologicalSpace X] :
     MeasurableSpace (DualGroup X) :=
   borel (DualGroup X)
 
-instance instBorelSpaceDualGroup (X : Type*) [AddCommGroup X] [TopologicalSpace X] :
+scoped instance instBorelSpaceDualGroup (X : Type*) [AddCommGroup X] [TopologicalSpace X] :
     BorelSpace (DualGroup X) :=
   ⟨rfl⟩
 
@@ -153,6 +154,7 @@ theorem standardBorelSpace_of_lca (X : Type*) [AddCommGroup X] [TopologicalSpace
 
 /-- Transport a continuous multiplicative equivalence between multiplicative topological groups to a
 continuous additive equivalence between their `Additive` counterparts. -/
+@[expose]
 def continuousAddEquivOfMul {G H : Type*} [Group G] [TopologicalSpace G]
     [Group H] [TopologicalSpace H] (e : G ≃ₜ* H) : Additive G ≃ₜ+ Additive H where
   toFun x := Additive.ofMul (e (Additive.toMul x))
@@ -165,6 +167,7 @@ def continuousAddEquivOfMul {G H : Type*} [Group G] [TopologicalSpace G]
 
 /-- Transport a continuous additive equivalence between additive topological groups to a continuous
 multiplicative equivalence between their `Multiplicative` counterparts. -/
+@[expose]
 def continuousMulEquivOfAdd {X Z : Type*} [AddGroup X] [TopologicalSpace X]
     [AddGroup Z] [TopologicalSpace Z] (e : X ≃ₜ+ Z) : Multiplicative X ≃ₜ* Multiplicative Z where
   toFun x := Multiplicative.ofAdd (e (Multiplicative.toAdd x))
@@ -177,6 +180,7 @@ def continuousMulEquivOfAdd {X Z : Type*} [AddGroup X] [TopologicalSpace X]
 
 /-- The canonical character pairing $(x, y) \in \mathbb{T}$ evaluating $y \in \widehat{X}$ at
 $x \in X$. -/
+@[expose]
 def charPair {X : Type*} [AddCommGroup X] [TopologicalSpace X] (x : X) (y : DualGroup X) : Circle :=
   (Additive.toMul y) (Multiplicative.ofAdd x)
 
@@ -327,6 +331,7 @@ theorem exists_charPair_ne_one_of_ne_zero {X : Type*} [AddCommGroup X] [Topologi
 
 /-- Product decomposition $\widehat{X \times Z} \simeq_{\mathrm{t}+} \widehat{X} \times \widehat{Z}$
 of additive character groups. -/
+@[expose]
 def dualProdEquiv (X Z : Type*) [AddCommGroup X] [TopologicalSpace X]
     [AddCommGroup Z] [TopologicalSpace Z] :
     DualGroup (X × Z) ≃ₜ+ DualGroup X × DualGroup Z :=
@@ -394,6 +399,7 @@ theorem charPair_piRealDualEquiv {n : ℕ} (x ξ : Fin n → ℝ) :
 
 /-- The **dual annihilator** $A(Y, K) = \{y \in \widehat{X} : \forall x \in K, (x, y) = 1\}$ of a
 subgroup $K \le X$. -/
+@[expose]
 def annihilatorDual {X : Type*} [AddCommGroup X] [TopologicalSpace X] (K : AddSubgroup X) :
     AddSubgroup (DualGroup X) where
   carrier := {y : DualGroup X | ∀ x ∈ K, charPair x y = 1}
@@ -411,6 +417,7 @@ theorem mem_annihilatorDual {X : Type*} [AddCommGroup X] [TopologicalSpace X]
 
 /-- The **primal annihilator** $A(X, E) = \{x \in X : \forall y \in E, (x, y) = 1\}$ of a subgroup
 $E \le \widehat{X}$. -/
+@[expose]
 def annihilatorPrimal {X : Type*} [AddCommGroup X] [TopologicalSpace X]
     (E : AddSubgroup (DualGroup X)) : AddSubgroup X where
   carrier := {x : X | ∀ y ∈ E, charPair x y = 1}
@@ -873,6 +880,7 @@ theorem annihilatorDual_connectedComponentOfZero_eq_torsion (X : Type*) [AddComm
 
 /-- The **adjoint automorphism** $\tilde{\alpha} \in \mathrm{Aut}(Y)$ of a topological automorphism
 $\alpha \in \mathrm{Aut}(X)$, characterized by $(\alpha x, y) = (x, \tilde{\alpha} y)$. -/
+@[expose]
 def adjointAut {X : Type*} [AddCommGroup X] [TopologicalSpace X] (α : X ≃ₜ+ X) :
     DualGroup X ≃ₜ+ DualGroup X :=
   continuousAddEquivOfMul (PontryaginDual.congr (continuousMulEquivOfAdd α)).symm
@@ -904,6 +912,7 @@ theorem adjointAut_trans {X : Type*} [AddCommGroup X] [TopologicalSpace X] (α �
 /-- Predicate $f \in \mathrm{Aut}(X)$ stating that a self-map $f : X \to X$ arises from a
 topological group automorphism $X \simeq_{\mathrm{t}+} X$ (used for Feldman's condition
 $I \pm \alpha \in \mathrm{Aut}(X)$). -/
+@[expose]
 def IsTopAut {X : Type*} [AddCommGroup X] [TopologicalSpace X] (f : X → X) : Prop :=
   ∃ β : X ≃ₜ+ X, (β : X → X) = f
 
@@ -969,6 +978,7 @@ theorem isTopAut_id_sub_iff_adjointAut {X : Type*} [AddCommGroup X] [Topological
 
 /-- The **characteristic function** (Fourier–Stieltjes transform)
 $\hat{\mu}(y) = \int_X (x, y)\,d\mu(x)$ of a Borel measure $\mu$ on $X$. -/
+@[expose]
 def lcaCharFun {X : Type*} [AddCommGroup X] [TopologicalSpace X] [MeasurableSpace X]
     (μ : Measure X) (y : DualGroup X) : ℂ :=
   ∫ x, (charPair x y : ℂ) ∂μ
@@ -1153,6 +1163,7 @@ theorem lcaCharFun_conv {X : Type*} [AddCommGroup X] [TopologicalSpace X]
   rfl
 
 /-- The **reflected measure** $\bar{\mu}$ defined by $\bar{\mu}(B) = \mu(-B)$ (`§1`, line 141). -/
+@[expose]
 def reflectMeasure {X : Type*} [AddCommGroup X] [MeasurableSpace X] (μ : Measure X) : Measure X :=
   μ.map Neg.neg
 
@@ -1191,6 +1202,7 @@ theorem lcaCharFun_reflectMeasure {X : Type*} [AddCommGroup X] [TopologicalSpace
     rw [charPair_neg_left, Circle.coe_inv_eq_conj])
 
 /-- The **symmetrized measure** $\mu * \bar{\mu}$ (`§2`, line 289). -/
+@[expose]
 def symmetrizeMeasure {X : Type*} [AddCommGroup X] [MeasurableSpace X] (μ : Measure X) :
     Measure X :=
   μ ∗ reflectMeasure μ
@@ -1228,6 +1240,7 @@ a probability measure $\gamma$ whose characteristic function has the form
 $\hat{\gamma}(y) = (x, y)\exp(-\varphi(y))$ for some $x \in X$ and continuous nonnegative function
 $\varphi : \widehat{X} \to \mathbb{R}$ satisfying the parallelogram functional equation
 $\varphi(u + v) + \varphi(u - v) = 2(\varphi(u) + \varphi(v))$. -/
+@[expose]
 def IsLCAGaussian {X : Type*} [AddCommGroup X] [TopologicalSpace X] [MeasurableSpace X]
     (γ : Measure X) : Prop :=
   IsProbabilityMeasure γ ∧
@@ -1247,6 +1260,7 @@ lemma isLCAGaussian_def {X : Type*} [AddCommGroup X] [TopologicalSpace X] [Measu
 
 /-- A **symmetric Parthasarathy Gaussian distribution** on $X$ (the `x = 0` case of
 `IsLCAGaussian`, used in Section 4). -/
+@[expose]
 def IsSymmetricLCAGaussian {X : Type*} [AddCommGroup X] [TopologicalSpace X] [MeasurableSpace X]
     (γ : Measure X) : Prop :=
   IsProbabilityMeasure γ ∧

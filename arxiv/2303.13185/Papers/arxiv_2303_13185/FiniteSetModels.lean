@@ -20,7 +20,7 @@ import TauCeti.Computability.Primrec.Bitwise
 
 This module formalizes canonical binary encodings of finite sets of binary words, plain and
 prefix-free two-part description bounds, and optimality and randomness deficiencies from Section 2
-(*Двухчастные описания и структурная функция Колмогорова*, `\label{sec:structure}`, compiled
+(*Двухчастные описания и структурная функция Колмогорова*, compiled
 lines 208–438) and Section 3 of Semenov, Shen, and Vereshchagin, *Kolmogorov's Last Discovery?
 (Kolmogorov and algorithmic statistics)* (`arXiv:2303.13185v1`).
 

@@ -43,10 +43,10 @@ Cheng--Wan--Elia--Caire, *Coded Caching Schemes for Multiaccess Topologies via C
 
 ## Source correspondence
 
-- Section IV.A, Lemma 7 (`\label{eq-MKR}`, `GMACC-10-10.tex`,
-  lines 950--962): `isTCrossResolvable_fullCartesianOA`, `MRLabel`, `mrNodePlacement`,
-  `mrCandidatePDA`, `mrPDA`, `isPDA_mrPDA`, `mrPDA_codedGain_eq`, `mrLoad_eq`, `mrMACCScheme`,
-  `mrMACCScheme_realizes`, `lemma_mr_scheme_achievable`.
+- Section IV.A, Lemma 7 (`GMACC-10-10.tex`, lines 950--962):
+  `isTCrossResolvable_fullCartesianOA`, `MRLabel`, `mrNodePlacement`, `mrCandidatePDA`, `mrPDA`,
+  `isPDA_mrPDA`, `mrPDA_codedGain_eq`, `mrLoad_eq`, `mrMACCScheme`, `mrMACCScheme_realizes`,
+  `lemma_mr_scheme_achievable`.
 - Section IV.A load and subpacketization comparison against Theorem 2 at `L = t, s = m - 1`
   (`GMACC-10-10.tex`, line 960): `not_two_pow_lt_choose_two_one`,
   `not_load_tGDD_lt_load_mr_two_one`, `two_pow_lt_choose_of_le_half`, `load_tGDD_lt_load_mr`,
@@ -97,7 +97,10 @@ structure MRLabel (m q t : ℕ) where
   /-- Level assignment outside `I`. -/
   ext : {j : Fin m // j ∉ classes.1} → Fin q
 
+attribute [nolint defsWithUnderscore] MRLabel.classes MRLabel.pairs MRLabel.ext
+
 /-- Equivalence between `MRLabel m q t` and the corresponding dependent `Sigma` type. -/
+@[nolint defsWithUnderscore]
 def mrLabelEquivSigma (m q t : ℕ) :
     MRLabel m q t ≃ Σ I : {I : Finset (Fin m) // #I = t},
       (I.1 → {p : Finset (Fin q) // #p = 2}) × ({j : Fin m // j ∉ I.1} → Fin q) where
@@ -115,10 +118,12 @@ def mrLabelEquivSigma (m q t : ℕ) :
     (mrLabelEquivSigma m q t).symm s = ⟨s.1, s.2.1, s.2.2⟩ := by rfl
 
 /-- Decidable equality on `MRLabel m q t`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableEqMRLabel (m q t : ℕ) : DecidableEq (MRLabel m q t) :=
   Equiv.decidableEq (mrLabelEquivSigma m q t)
 
 /-- Finite enumeration of `MRLabel m q t`. -/
+@[nolint defsWithUnderscore]
 instance instFintypeMRLabel (m q t : ℕ) : Fintype (MRLabel m q t) :=
   Fintype.ofEquiv _ (mrLabelEquivSigma m q t).symm
 
@@ -163,6 +168,7 @@ theorem card_mrLabel (m q t : ℕ) :
 
 /-- Node-placement array `C` of the Muralidhar--Rajan scheme: row `w : Fin m → Fin q` is cached at
 node `x = (i, v)` iff `w i = v`. -/
+@[nolint defsWithUnderscore]
 def mrNodePlacement (m q : ℕ) : NodePlacementArray (Fin m → Fin q) (Fin m × Fin q) :=
   Matrix.of fun w x ↦ decide (w x.1 = x.2)
 
@@ -180,6 +186,7 @@ private lemma mrNodePlacement_card_col {m q : ℕ} (hm : 1 ≤ m) (hq : 2 ≤ q)
 
 /-- Parallel-class `t`-subset accessed by a transverse user `u` in
 `BlockDesign.completeTransverseBlocks m q t`. -/
+@[nolint defsWithUnderscore]
 def mrUserClasses {m q t : ℕ} (u : ↥(BlockDesign.completeTransverseBlocks m q t)) :
     {I : Finset (Fin m) // #I = t} :=
   ⟨u.1.image Prod.fst,
@@ -187,6 +194,7 @@ def mrUserClasses {m q t : ℕ} (u : ↥(BlockDesign.completeTransverseBlocks m 
       (BlockDesign.mem_completeTransverseBlocks_iff.mp u.2).1⟩
 
 /-- Unique level accessed by a transverse user `u` in parallel class `i ∈ (mrUserClasses u).1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def mrUserLevel {m q t : ℕ}
     (u : ↥(BlockDesign.completeTransverseBlocks m q t)) (i : (mrUserClasses u).1) : Fin q :=
   (Classical.choose (Finset.mem_image.mp i.2)).2
@@ -219,6 +227,7 @@ private lemma mrUser_eq_of_classes_levels {m q t : ℕ}
 
 /-- Candidate user-delivery array `Q_MR` for the Muralidhar--Rajan MACC scheme over
 `MRLabel m q t`. -/
+@[nolint defsWithUnderscore]
 noncomputable def mrCandidatePDA (m q t : ℕ) :
     Matrix (Fin m → Fin q) ↥(BlockDesign.completeTransverseBlocks m q t)
       (PDAEntry (MRLabel m q t)) :=
@@ -446,6 +455,7 @@ private lemma mrCandidatePDA_card_msg_eq (m q t : ℕ) (s : MRLabel m q t) :
   simp_rw [htwo, Finset.prod_const, Finset.card_univ, Fintype.card_coe, s.classes.2]
 
 /-- Integer-indexed user-delivery PDA `Q_MR` of the Muralidhar--Rajan MACC scheme. -/
+@[nolint defsWithUnderscore]
 noncomputable def mrPDA (m q t : ℕ) :
     Matrix (Fin m → Fin q) ↥(BlockDesign.completeTransverseBlocks m q t)
       (PDAEntry (Fin (m.choose t * (q.choose 2) ^ t * q ^ (m - t)))) :=
@@ -559,6 +569,7 @@ theorem mrLoad_eq {m q t : ℕ} (htm : t ≤ m) (hq : 2 ≤ q) :
 
 /-- Explicit `q ^ m`-division Muralidhar--Rajan MACC scheme on the cross-resolvable access topology
 `BlockDesign.completeTransverseBlocks m q t`. -/
+@[nolint defsWithUnderscore]
 noncomputable def mrMACCScheme {m q t N : ℕ} (ht : 1 ≤ t) (htm : t ≤ m) (hq : 2 ≤ q)
     (hN : 0 < N) (A : Type*) [AddCommGroup A] :
     MACCScheme t (m.choose t * q ^ t) (m * q) N (q ^ m)

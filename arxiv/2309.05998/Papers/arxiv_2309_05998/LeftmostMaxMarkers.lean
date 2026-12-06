@@ -11,9 +11,10 @@ module
    original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2309_05998.UniformMaxMarkers
+public import TauCeti.Probability.Distributions.Uniform.Basic
 public import TauCeti.Probability.GeneratingFunction
 
+import Papers.arxiv_2309_05998.UniformMaxMarkers
 import PaperLib.Probability.BranchingProcess.Semigroup
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 import Mathlib.Probability.IdentDistribIndep
@@ -24,7 +25,7 @@ import Mathlib.Probability.Independence.InfinitePi
 
 This module formalizes the minimal active uniform marker `S^{(\ell)}`, the count `K^{(\ell)}` of
 markers strictly to the left of `S^{(\ell)}`, the deterministic leftmost active argmin, the
-enriched-block symmetry law, and Geiger's lemma (`\label{LemmaGeiger}`, `\eqref{gen2}`, Section 6)
+enriched-block symmetry law, and Geiger's lemma (Lemma 6.2, Equation (6.2), Section 6)
 of Jan Lukas Igelbrink and Jasper Ischebeck, *Ancestral reproductive bias in continuous-time
 branching trees under various sampling schemes* (`arXiv:2309.05998`,
 `II.tex:356-368`).
@@ -39,8 +40,8 @@ branching trees under various sampling schemes* (`arXiv:2309.05998`,
   `U c ω` when `0 < ∑ i ∈ Finset.range ℓ, N i ω`, and `ℓ` otherwise.
 - `Papers.arxiv_2309_05998.measure_geigerArgmin_eq_and_geigerLeftCount_eq`: enriched-block
   symmetry identity for `(geigerArgmin ℓ U N, geigerLeftCount ℓ U N, X (geigerArgmin ℓ U N))`.
-- `Papers.arxiv_2309_05998.measure_geigerLeftCount_eq`: Geiger's lemma (`\label{LemmaGeiger}`,
-  `\eqref{gen2}`) giving `P {ω | 0 < ∑ i ∈ Finset.range ℓ, N i ω ∧ geigerLeftCount ℓ U N ω = k} =
+- `Papers.arxiv_2309_05998.measure_geigerLeftCount_eq`: Geiger's lemma (Lemma 6.2,
+  Equation (6.2)) giving `P {ω | 0 < ∑ i ∈ Finset.range ℓ, N i ω ∧ geigerLeftCount ℓ U N ω = k} =
   (P {ω | N 0 ω = 0}) ^ k * P {ω | 0 < N 0 ω}` for `k < ℓ`.
 - `Papers.arxiv_2309_05998.measure_geigerLeftCount_restrict_eq`: random-count conditioning of
   Geiger's lemma on `{ω | L ω = ℓ}` for an independent offspring count `L`.
@@ -50,7 +51,7 @@ branching trees under various sampling schemes* (`arXiv:2309.05998`,
 ## Source correspondence
 
 - `II.tex`:
-  - Section 6 (`\label{LemmaGeiger}`, `\eqref{gen2}`, `II.tex:356-368`):
+  - Section 6 (Lemma 6.2, Equation (6.2), `II.tex:356-368`):
     `Papers.arxiv_2309_05998.geigerMinMarker`, `Papers.arxiv_2309_05998.geigerLeftCount`,
     `Papers.arxiv_2309_05998.geigerArgmin`,
     `Papers.arxiv_2309_05998.measure_geigerArgmin_eq_and_geigerLeftCount_eq`,
@@ -63,7 +64,7 @@ branching trees under various sampling schemes* (`arXiv:2309.05998`,
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -91,7 +92,7 @@ def geigerMinMarker {Ω : Type*} (ℓ : ℕ) (U : ℕ → Ω → ℝ) (N : ℕ �
 /-- Definitional unfolding of `Papers.arxiv_2309_05998.geigerMinMarker`. -/
 theorem geigerMinMarker_def {Ω : Type*} (ℓ : ℕ) (U : ℕ → Ω → ℝ) (N : ℕ → Ω → ℕ) (ω : Ω) :
     geigerMinMarker ℓ U N ω =
-      (Finset.range ℓ).inf fun k ↦ if 0 < N k ω then (U k ω : EReal) else ⊤ := rfl
+      (Finset.range ℓ).inf fun k ↦ if 0 < N k ω then (U k ω : EReal) else ⊤ := by rfl
 
 /-- Pointwise congruence for `Papers.arxiv_2309_05998.geigerMinMarker` on `k < ℓ`. -/
 theorem geigerMinMarker_congr {Ω Ω' : Type*} {ℓ : ℕ} {U : ℕ → Ω → ℝ} {U' : ℕ → Ω' → ℝ}
@@ -256,7 +257,7 @@ def geigerLeftCount {Ω : Type*} (ℓ : ℕ) (U : ℕ → Ω → ℝ) (N : ℕ �
 /-- Definitional unfolding of `Papers.arxiv_2309_05998.geigerLeftCount`. -/
 theorem geigerLeftCount_def {Ω : Type*} (ℓ : ℕ) (U : ℕ → Ω → ℝ) (N : ℕ → Ω → ℕ) (ω : Ω) :
     geigerLeftCount ℓ U N ω =
-      ((Finset.range ℓ).filter fun k ↦ (U k ω : EReal) < geigerMinMarker ℓ U N ω).card := rfl
+      ((Finset.range ℓ).filter fun k ↦ (U k ω : EReal) < geigerMinMarker ℓ U N ω).card := by rfl
 
 /-- Pointwise congruence for `Papers.arxiv_2309_05998.geigerLeftCount` on `k < ℓ`. -/
 theorem geigerLeftCount_congr {Ω Ω' : Type*} {ℓ : ℕ} {U : ℕ → Ω → ℝ} {U' : ℕ → Ω' → ℝ}
@@ -364,7 +365,7 @@ theorem geigerArgmin_def {Ω : Type*} (ℓ : ℕ) (U : ℕ → Ω → ℝ) (N : 
           0 < N c ω ∧ (U c ω : EReal) = geigerMinMarker ℓ U N ω).Nonempty then
         ((Finset.range ℓ).filter fun c ↦
           0 < N c ω ∧ (U c ω : EReal) = geigerMinMarker ℓ U N ω).min' hcand
-      else ℓ := rfl
+      else ℓ := by rfl
 
 /-- Pointwise congruence for `Papers.arxiv_2309_05998.geigerArgmin` on `i < ℓ`. -/
 theorem geigerArgmin_congr {Ω Ω' : Type*} {ℓ : ℕ} {U : ℕ → Ω → ℝ} {U' : ℕ → Ω' → ℝ}
@@ -1080,7 +1081,7 @@ theorem measure_geigerArgmin_eq_and_geigerLeftCount_eq
           ENNReal.ofReal_natCast]
 
 omit [IsProbabilityMeasure P] in
-/-- Geiger's lemma (`\label{LemmaGeiger}`, `\eqref{gen2}`, `II.tex`):
+/-- Geiger's lemma (Lemma 6.2, Equation (6.2), `II.tex:356-368`):
 for i.i.d. counts `N i` independent of i.i.d. `Unif[0, 1]` markers `U i`, and all `k < ℓ`,
 `P {ω | 0 < ∑ i ∈ Finset.range ℓ, N i ω ∧ geigerLeftCount ℓ U N ω = k} =
   (P {ω | N 0 ω = 0}) ^ k * P {ω | 0 < N 0 ω}`. -/

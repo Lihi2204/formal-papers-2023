@@ -55,20 +55,21 @@ This module completes the formalization of `arXiv:2307.06170v1` by establishing:
 ## Source correspondence
 
 * `Bound-control_paper_F_2_.tex`:
-  * `\label{Remark-2}`: `beamDecayRate_strictMono_lam`, `beamDecayRate_antitone_betaOne`,
+  * `Remark 2` (`ll. 363-365`): `beamDecayRate_strictMono_lam`, `beamDecayRate_antitone_betaOne`,
     `beamDecayRate_antitone_damping`.
-  * Section 4.2, `\label{4}`:
+  * Section 4.2, eqs. `(1a1)` and `(4)` (`ll. 115-118, 407-418`):
     `IsSignTypoSpringCantileverSolution`,
     `exists_signTypoSpringCantilever_violating_energyDecay`,
     `beamTotalEnergy_le_exp_decay_spring_cantilever`,
     `exists_penalty_beamTotalEnergy_le_exp_decay_spring_cantilever`.
-  * Section 4.3,
-    `\label{20bb}`: `beamMastInfBound`, `beamVelLinfNorm`,
+  * Section 4.3, `Theorem 2`, Eq. `(63)` / source label `(20bb)` (`ll. 450-470`):
+    `beamMastInfBound`, `beamVelLinfNorm`,
     `beamTotalEnergy_le_exp_decay_undamped_mast_ae`,
     `beamTotalEnergy_le_exp_decay_undamped_mast`,
     `exists_penalty_beamTotalEnergy_le_exp_decay_undamped_mast`,
     `exists_undampedMast_regularWeakSolution_pos_energy`.
-  * Section 5.2, `\label{NE1}`: `testProblem_boundary_mismatch`.
+  * Section 5.2, Eq. `(72)` / source label `(NE1)` (`ll. 528-568`):
+    `testProblem_boundary_mismatch`.
 
 ## Formalization Notes
 
@@ -241,7 +242,7 @@ theorem beamRightValueL_beamBendingMoment_const {ℓ : ℝ} (hℓ : 0 < ℓ) (c 
 
 end RemarkTwoAndConstants
 
-/-! ### Section 2: Section 4.2 spring cantilever (`1a1` sign erratum & sharp repair) -/
+/-! ### Section 2: Section 4.2 spring cantilever (`1a1` sign discrepancy & sharp repair) -/
 
 section SpringCantilever
 

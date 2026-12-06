@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuan Sun, "Some remarks on selectively
-   star-ccc spaces", arXiv:2312.01626, https://arxiv.org/abs/2312.01626. Original paper
+   star-ccc spaces", arXiv:2312.01626 (v1), https://arxiv.org/abs/2312.01626. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.SetTheory.Cardinal.Basic
 # Definitions and Basic Star-Covering Hierarchy for Selectively Star-CCC Spaces
 
 Formalization of the definitions, canonical carrier equivalences, and basic covering hierarchy
-from Section 2 of Yuan Sun, "Some remarks on selectively star-ccc spaces" (`arXiv:2312.01626`),
+from Section 2 of Yuan Sun, "Some remarks on selectively star-ccc spaces" (`arXiv:2312.01626v1`),
 built on top of `TopologicalSpace.HasSuslinProperty`, `TopologicalSpace.IsCellularFamily`,
 `TopologicalSpace.IsDiscreteCollection`, `Topology.iteratedCoverStar`,
 `Topology.IsNStarLindelofSpace`, and `Topology.IsStronglyNStarLindelofSpace`.
@@ -53,7 +53,7 @@ built on top of `TopologicalSpace.HasSuslinProperty`, `TopologicalSpace.IsCellul
 ## Source correspondence
 
 - `main.tex` lines 78–146 (`Section 2. Notation and terminology`,
-  `arXiv:2312.01626`).
+  `arXiv:2312.01626v1`).
 
 ## Formalization Notes
 

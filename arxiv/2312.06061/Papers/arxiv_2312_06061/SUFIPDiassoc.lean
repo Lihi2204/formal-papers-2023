@@ -14,24 +14,24 @@ public import Papers.arxiv_2312_06061.SteppingUp
 /-!
 # SUF IP Loops Are Stepping-Up and Diassociative (Section 6 and Theorem 2.3)
 
-Formalization of Lemma 6.7 (`\label{sec:diassoc}`, lines 745--975), Corollary 6.8 (lines 977--981),
-and Theorem 2.3 (`\label{thm:main2}`, lines 268--271) from *Loops with universal and
+Formalization of Lemma 6.7 (Section 6, lines 745--975), Corollary 6.8 (lines 977--981),
+and Theorem 2.3 (lines 268--271) from *Loops with universal and
 semi-universal flexibility* (`arXiv:2312.06061v1`).
 
 ## Main declarations
 
 - `Papers.arxiv_2312_06061.suf_ip_isSteppingUp`: Lemma 6.7, proving that every SUF IP loop is a
   stepping-up loop via the 12-equation reduction `(sa:1)`--`(sa:12)`.
-- `Papers.arxiv_2312_06061.suf_ip_isDiassociative`: Corollary 6.8 / `Theorem~\ref{thm:main2}`,
+- `Papers.arxiv_2312_06061.suf_ip_isDiassociative`: Corollary 6.8 / `Theorem 2.3`,
   concluding that every SUF IP loop is diassociative.
 
 ## Source correspondence
 
-- `main.tex` (`\label{thm:main2}`, lines
+- `main.tex` (`Theorem 2.3`, lines
   268--271 and 745--982).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2312_06061
 
@@ -112,13 +112,13 @@ private theorem ip_mul_inv_cancel_right (hip : HasInverseProperty L) (x y : L) :
   have h := hip.2 y x
   rwa [← hip.leftInv_eq_rightInv] at h
 
-/-- Commutator identity `\eqref{eq:IPhflex-t1}` in loop multiplication form:
+/-- Commutator identity `(12)` in loop multiplication form:
 `(x * (v * y)) * (v * x) = x * (v * (y * (v * x)))`. -/
 private theorem suf_ip_comm_hflex1 (hsuf : IsSUF L) (hip : HasInverseProperty L) (v x y : L) :
     (x * (v * y)) * (v * x) = x * (v * (y * (v * x))) :=
   (ipHFlex1_iff_isRightSUF_and_lip.mpr ⟨hsuf.2, hip.1⟩ v x y).symm
 
-/-- Commutator identity `\eqref{eq:IPhflex-t2}` in loop multiplication form:
+/-- Commutator identity `(14)` in loop multiplication form:
 `(((x * u) * y) * u) * x = (x * u) * ((y * u) * x)`. -/
 private theorem suf_ip_comm_hflex2 (hsuf : IsSUF L) (hip : HasInverseProperty L) (u x y : L) :
     (((x * u) * y) * u) * x = (x * u) * ((y * u) * x) :=
@@ -477,7 +477,7 @@ end Lemma67Helpers
 
 /-! ### Lemma 6.7 and Corollary 6.8 / Theorem 2.3 -/
 
-/-- Lemma 6.7 (`\label{sec:diassoc}`, lines 745--975): every SUF IP loop is a stepping-up loop. -/
+/-- Lemma 6.7 (Section 6, lines 745--975): every SUF IP loop is a stepping-up loop. -/
 theorem suf_ip_isSteppingUp {L : Type*} [Loop L] (hsuf : IsSUF L)
     (hip : HasInverseProperty L) : IsSteppingUp L := by
   have hflex : IsFlexible L := hsuf.isFlexible
@@ -490,7 +490,7 @@ theorem suf_ip_isSteppingUp {L : Type*} [Loop L] (hsuf : IsSUF L)
     stronglyAssociates_of_twelve hip hflex halt (htwelve a b c hsa)
       (htwelve (leftInv a) b c (hsa.inv_left hip))⟩
 
-/-- Corollary 6.8 and `Theorem~\ref{thm:main2}` (lines 268--271 and 977--981): every SUF IP loop
+/-- Corollary 6.8 and `Theorem 2.3` (lines 268--271 and 977--981): every SUF IP loop
 is diassociative. -/
 theorem suf_ip_isDiassociative {L : Type*} [Loop L] (hsuf : IsSUF L)
     (hip : HasInverseProperty L) : IsDiassociative L :=

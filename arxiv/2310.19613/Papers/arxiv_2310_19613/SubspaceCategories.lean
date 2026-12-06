@@ -64,17 +64,17 @@ This module formalizes Section 4 of Romeo and Anju (`arXiv:2310.19613`):
     `FinDimSubspace.instSmallCategory`, `FinDimSubspace.instSubobjectCategory`,
     `FinDimSubspace.instNormalCategory`, `FinDimSubspace.instNormedAddCommGroupHom`,
     `FinDimSubspace.instNormedSpaceHom`
-  - Theorem 4.1 (`\label{t41}`, lines 261–303): `leftIdealNormalCatIsoFinDimSubspace`,
+  - Theorem 4.1 (lines 261–303): `leftIdealNormalCatIsoFinDimSubspace`,
     `leftIdealFinDimSubspaceHomEquiv`
-  - Theorem 4.2 (`\label{t51}`, lines 305–323): `finDimSubspaceNormalCatIsoDual`,
+  - Theorem 4.2 (lines 305–323): `finDimSubspaceNormalCatIsoDual`,
     `finDimSubspaceDualHomEquiv`
-  - Theorem 4.3 (`\label{t42}`, lines 326–337): `rightIdealNormalCatIsoDualFinDimSubspace`,
+  - Theorem 4.3 (lines 326–337): `rightIdealNormalCatIsoDualFinDimSubspace`,
     `rightIdealDualFinDimSubspaceHomEquiv`
-  - Theorem 4.4 (`\label{t44}`, lines 339–346): `leftIdealNormalCatIsoRightIdeal`,
+  - Theorem 4.4 (lines 339–346): `leftIdealNormalCatIsoRightIdeal`,
     `leftIdealRightIdealHomEquiv`
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2310_19613
 
@@ -93,31 +93,38 @@ structure FinDimSubspace where
   finiteDimensional : FiniteDimensional 𝕜 carrier
 
 attribute [instance] FinDimSubspace.finiteDimensional
+attribute [nolint defsWithUnderscore] FinDimSubspace.carrier
 
 namespace FinDimSubspace
 
 variable {𝕜 H}
 
 /-- Constructor bundling a submodule with its `FiniteDimensional` typeclass instance. -/
-def ofSubmodule (M : Submodule 𝕜 H) [hM : FiniteDimensional 𝕜 M] : FinDimSubspace 𝕜 H :=
+@[expose, nolint defsWithUnderscore]
+def ofSubmodule (M : Submodule 𝕜 H) [hM : FiniteDimensional 𝕜 M] :
+    FinDimSubspace 𝕜 H :=
   ⟨M, hM⟩
 
 @[simp, grind =]
 theorem carrier_ofSubmodule (M : Submodule 𝕜 H) [FiniteDimensional 𝕜 M] :
     (ofSubmodule M).carrier = M := rfl
 
+@[nolint defsWithUnderscore]
 instance instSmallCategory : SmallCategory (FinDimSubspace 𝕜 H) where
   Hom M N := M.carrier →ₗ[𝕜] N.carrier
   id _ := LinearMap.id
   comp f g := g.comp f
 
 /-- View a morphism `f : M ⟶ N` in $\mathscr{F}(H)$ as its underlying linear map. -/
+@[nolint defsWithUnderscore]
 abbrev lin {M N : FinDimSubspace 𝕜 H} (f : M ⟶ N) : M.carrier →ₗ[𝕜] N.carrier := f
 
+@[nolint defsWithUnderscore]
 instance instAddCommGroupHom (M N : FinDimSubspace 𝕜 H) :
     AddCommGroup (M ⟶ N) :=
   inferInstanceAs (AddCommGroup (M.carrier →ₗ[𝕜] N.carrier))
 
+@[nolint defsWithUnderscore]
 instance instModuleHom (M N : FinDimSubspace 𝕜 H) :
     Module 𝕜 (M ⟶ N) :=
   inferInstanceAs (Module 𝕜 (M.carrier →ₗ[𝕜] N.carrier))
@@ -130,6 +137,7 @@ theorem id_apply (M : FinDimSubspace 𝕜 H) (x : M.carrier) :
 theorem comp_apply {M N U : FinDimSubspace 𝕜 H} (f : M ⟶ N) (g : N ⟶ U) (x : M.carrier) :
     FinDimSubspace.lin (f ≫ g) x = FinDimSubspace.lin g (FinDimSubspace.lin f x) := rfl
 
+@[nolint defsWithUnderscore]
 noncomputable instance instNormedAddCommGroupHom (M N : FinDimSubspace 𝕜 H) :
     NormedAddCommGroup (M ⟶ N) :=
   AddGroupNorm.toNormedAddCommGroup
@@ -152,6 +160,7 @@ noncomputable instance instNormedAddCommGroupHom (M N : FinDimSubspace 𝕜 H) :
 theorem norm_def {M N : FinDimSubspace 𝕜 H} (f : M ⟶ N) :
     ‖f‖ = ‖(FinDimSubspace.lin f).toContinuousLinearMap‖ := rfl
 
+@[nolint defsWithUnderscore]
 noncomputable instance instNormedSpaceHom (M N : FinDimSubspace 𝕜 H) :
     NormedSpace 𝕜 (M ⟶ N) where
   norm_smul_le c f := by
@@ -170,6 +179,7 @@ theorem opNorm_le_of_bound {M N : FinDimSubspace 𝕜 H} (f : M ⟶ N) {C : ℝ}
   rw [norm_def]
   exact ContinuousLinearMap.opNorm_le_bound _ hC hbound
 
+@[nolint defsWithUnderscore]
 instance instSubobjectCategory : SubobjectCategory (FinDimSubspace 𝕜 H) where
   subLE M N := M.carrier ≤ N.carrier
   subLE_refl _ := le_rfl
@@ -210,6 +220,7 @@ variable [CompleteSpace H]
 
 /-- Canonical retraction $P_M|_N : N \to M$ of the inclusion $J_M^N : M \to N$ in $\mathscr{F}(H)$.
 -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def projRetraction {M N : FinDimSubspace 𝕜 H} (_ : subLE M N) : N ⟶ M :=
   restrictToSubspace N.carrier M.carrier (T := projOp M.carrier) (by rw [projOp_range])
 
@@ -228,6 +239,7 @@ theorem incl_comp_projRetraction {M N : FinDimSubspace 𝕜 H} (h : subLE M N) :
 
 /-- The principal projection normal cone $\gamma_M$ in $\mathscr{F}(H)$ with vertex $M$,
 defined by $\gamma_M(N) = P_M|_N : N \to M$. -/
+@[nolint defsWithUnderscore]
 noncomputable def projCone (M : FinDimSubspace 𝕜 H) : Cone (FinDimSubspace 𝕜 H) where
   vertex := M
   app N := restrictToSubspace N.carrier M.carrier (T := projOp M.carrier) (by rw [projOp_range])
@@ -339,6 +351,7 @@ theorem hasNormalFactorization_hom {M N : FinDimSubspace 𝕜 H} (T : M ⟶ N) :
     (FinDimSubspace.lin T ⟨(mU : H), hUM ⟨mU, mU.2, rfl⟩⟩ : H)
   rw [hm_sub, hTm_eq]
 
+@[nolint defsWithUnderscore]
 noncomputable instance instNormalCategory : NormalCategory (FinDimSubspace 𝕜 H) where
   split_incl h := ⟨projRetraction h, incl_comp_projRetraction h⟩
   has_normal_fac f := hasNormalFactorization_hom f
@@ -359,6 +372,7 @@ variable {𝕜 H : Type*} [RCLike 𝕜] [NormedAddCommGroup H] [InnerProductSpac
 
 /-- Extend a linear map $A : M \to N$ between finite-dimensional subspaces of $H$ to a finite-rank
 operator $\widetilde{A} = P_M A P_N \in P_M \mathcal{S} P_N$ acting as $A \circ P_M$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def extendSubspaceHom {M N : Submodule 𝕜 H}
     [FiniteDimensional 𝕜 M] [FiniteDimensional 𝕜 N]
     (A : M →ₗ[𝕜] N) : SubspaceHomOp M N :=
@@ -426,6 +440,7 @@ theorem leftIdealObj_gen_range (M : Submodule 𝕜 H) [FiniteDimensional 𝕜 M]
 
 /-- Forward functor $F : \mathscr{L}(\mathcal{S}) \to \mathscr{F}(H)$ of Theorem 4.1 sending
 $I \mapsto R(e_I)$ and $f \mapsto T_f|_{R(e_I)}$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def leftIdealToFinDimSubspaceFunctor :
     LeftIdealCat (FiniteRankOp 𝕜 H) ⥤ FinDimSubspace 𝕜 H where
   obj I := ⟨I.gen.range, inferInstance⟩
@@ -460,6 +475,7 @@ noncomputable def leftIdealToFinDimSubspaceFunctor :
 
 /-- Inverse functor $G : \mathscr{F}(H) \to \mathscr{L}(\mathcal{S})$ of Theorem 4.1 sending
 $M \mapsto \mathcal{S} P_M$ and $A \mapsto \rho(P_M, P_M A P_N, P_N)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def finDimSubspaceToLeftIdealFunctor :
     FinDimSubspace 𝕜 H ⥤ LeftIdealCat (FiniteRankOp 𝕜 H) where
   obj M := leftIdealObj M.carrier
@@ -490,6 +506,7 @@ noncomputable def finDimSubspaceToLeftIdealFunctor :
 
 /-- **Theorem 4.1 (normal category isomorphism)**: $\mathscr{L}(\mathcal{S})$ is isomorphic to
 $\mathscr{F}(H)$ as a normal category via $\mathcal{S} P_M \mapsto M$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def leftIdealNormalCatIsoFinDimSubspace :
     NormalCatIso (LeftIdealCat (FiniteRankOp 𝕜 H)) (FinDimSubspace 𝕜 H) where
   functor := leftIdealToFinDimSubspaceFunctor
@@ -616,6 +633,7 @@ noncomputable def leftIdealNormalCatIsoFinDimSubspace :
 the functor $F$ restricts to a `𝕜`-linear isometric equivalence
 $\mathscr{L}(\mathcal{S})(\mathcal{S} P_M, \mathcal{S} P_N) \simeqₗᵢ[\mathbf{K}]
 \mathscr{F}(H)(M, N)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def leftIdealFinDimSubspaceHomEquiv (M N : FinDimSubspace 𝕜 H) :
     (leftIdealObj M.carrier ⟶ leftIdealObj N.carrier) ≃ₗᵢ[𝕜] (M ⟶ N) where
   toFun φ :=

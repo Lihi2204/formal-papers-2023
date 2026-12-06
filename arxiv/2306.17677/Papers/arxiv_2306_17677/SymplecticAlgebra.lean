@@ -21,11 +21,11 @@ import Mathlib.Tactic.Ring
 /-!
 # Dunkl-Deformed Symplectic Algebra, Angular Momentum, and Spectrum-Generating Relations
 
-Formalizes Section 2.1–2.3 of `arXiv:2306.17677v1` (L476–711,
-Eqs. `\eqref{EF}`–`\eqref{comFiiEii}`):
+Formalizes Sections III.A–III.C of `arXiv:2306.17677v1` (L476–711,
+Eqs. (20)–(36)):
 the symplectic generators `E_{ij}`, `F_{ij}`, `F_{ij}^+`; the deformed `u(N)` subalgebra, crossing
 relation, and Casimir `C = H^2 - (S - N/2)^2`; Dunkl angular momentum `L_{ij}`, Fradkin tensor
-`I_{ij}`, and angular Calogero Hamiltonian `H_\Omega` with radial form `\eqref{Homega'}`; and the
+`I_{ij}`, and angular Calogero Hamiltonian `H_\Omega` with radial form Eq. (25); and the
 spectrum-generating commutators `[F_{ij}, F_{kl}^+]`, `[F_{ij}, E_{kl}]`, `[F_{ij}^\pm, L_{kl}]`,
 together with sharp repairs and standard-axiom disproofs of the L551, L626, L628, and L695–697
 statement discrepancies.
@@ -40,7 +40,7 @@ statement discrepancies.
   disproofs.
 
 ## Source correspondence
-- `main.tex`, Section 2.1–2.3 (L476–711).
+- `main.tex`, Sections III.A–III.C (L476–711).
 
 ## Formalization notes
 - `main.tex:550-552` (L551): literal `+ L_{jl} S_{ik}` in `[L_{ij}, L_{kl}]` is refuted in
@@ -51,7 +51,7 @@ statement discrepancies.
 - `main.tex:627-629` (L628): distinct-index `[F_{ij}, E_{kl}]` prints `F_{kl} S_{jk}` for
   `F_{il} S_{jk}` (refuted in `erratum_L628_sympF_comm_sympE_distinct_disproof`, repaired in
   `sympF_comm_sympE_of_pairwise_ne`).
-- `main.tex:694-698` (`\eqref{comFiiFii}`, L695–697): omits `+ S_{ii}` (refuted in
+- `main.tex:694-698` (Eq. (35), L695–697): omits `+ S_{ii}` (refuted in
   `erratum_L695_sympFii_disproof` for all `1 ≤ N`, repaired in
   `sympF_self_comm_sympFPlus_self_diag`).
 -/

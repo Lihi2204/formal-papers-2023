@@ -58,13 +58,11 @@ results from Section 2 (`Preliminaries`) of *A Survey of Fusion Frames in Hilber
 
 Corresponds to the first half of Section 2 (`Preliminaries`, `Main.tex:167-268`) of
 `Main.tex` (`arXiv:2303.01202v1`), including:
-- Eq. `\eqref{pseudoinverse2}` and surrounding pseudoinverse identities (`Main.tex:170-173`)
+- Eq. (1) and surrounding pseudoinverse identities (`Main.tex:170-173`)
 - Density Principle, Neumann's Theorem, Bounded Inverse Theorem, Uniform Boundedness Principle
   (`Main.tex:179-194`)
-- Subsection 2.1 operator identities (`\eqref{framerec}`, `\eqref{dualframedef}`,
-  `Main.tex:224-242`)
-- Theorems `\ref{Besselchar}` and `\ref{framechar}`, plus the synthesis/analysis operator clauses
-  of Theorem `\ref{rieszbasischar}`
+- Subsection 2.1 operator identities (Eqs. (4), (5), `Main.tex:224-242`)
+- Theorems 5 and 6, plus the synthesis/analysis operator clauses of Theorem 7
 
 ## Formalization Notes
 

@@ -1,0 +1,98 @@
+1515 Papers/arxiv_2312_05414/MeasureConvergence.lean
+✖ [7260/7261] Building Papers.arxiv_2312_05414.MeasureConvergence (6.0s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2312_05414/MeasureConvergence.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2312_05414/MeasureConvergence.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2312_05414/MeasureConvergence.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2312_05414/MeasureConvergence.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2312_05414/MeasureConvergence.setup.json --json
+error: Papers/arxiv_2312_05414/MeasureConvergence.lean:951:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+error: Papers/arxiv_2312_05414/MeasureConvergence.lean:962:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+info: Papers/arxiv_2312_05414/MeasureConvergence.lean:1159:56: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+error: Papers/arxiv_2312_05414/MeasureConvergence.lean:1159:41: unsolved goals
+p : ℂ[X]
+hp : eval 0 p ≠ 0
+q : ℂ[X]
+hq : p - C (eval 0 p) = X * q
+hp_eq : p = C (eval 0 p) + X * q
+⊢ C (eval 0 p) * C (eval 0 (C (eval 0 p) + X * q))⁻¹ =
+    C (eval 0 (C (eval 0 p) + X * q))⁻¹ * C (eval 0 (C (eval 0 p) + X * q))
+error: Papers/arxiv_2312_05414/MeasureConvergence.lean:1196:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+error: Papers/arxiv_2312_05414/MeasureConvergence.lean:1210:29: This simp argument is unused:
+  measure_finset_sum_apply
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [smul_apply, Finset.smul_sum]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2312_05414/MeasureConvergence.lean:1257:20: This simp argument is unused:
+  NNReal.coe_natCast
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [smul_apply, sub_apply, Measure.toSignedMeasure_apply_measurable hs, measureReal_def,
+    muPosMeasure_def, toReal_nnreal_smul, smul_eq_mul, NNReal.coe_div, NNReal.coe_one, NNReal.coe_pow, NNReal.coe_ofNat,
+    Nat.cast_pow, Nat.cast_ofNat]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+info: Papers/arxiv_2312_05414/MeasureConvergence.lean:1336:19: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+error: Papers/arxiv_2312_05414/MeasureConvergence.lean:1310:77: unsolved goals
+n : ℕ
+this✝⁴ : IsFiniteMeasure (polyRootMeasure (ratPartitionFun ℂ n).num)
+this✝³ : IsFiniteMeasure (polyRootMeasure (ratPartitionFun ℂ n).denom)
+this✝² : IsFiniteMeasure (zetaPosMeasure n)
+this✝¹ : IsFiniteMeasure zetaNegMeasure
+this✝ : IsFiniteMeasure diracInfty
+this : IsFiniteMeasure (diracSphere 0)
+hnum_deg : (ratPartitionFun ℂ n).num.natDegree = 4 * 3 ^ n
+hden_eq : (ratPartitionFun ℂ n).denom = X ^ 3 ^ n
+hden_deg : (ratPartitionFun ℂ n).denom.natDegree = 3 ^ n
+hden_roots : polyRootMeasure (ratPartitionFun ℂ n).denom = ↑(3 ^ n) • diracSphere 0
+s : Set (OnePoint ℂ)
+hs : MeasurableSet s
+h0_ne : ((1 / 4) • diracSphere 0) s ≠ ∞
+hi_ne : ((3 / 4) • diracInfty) s ≠ ∞
+h3 : 3 ^ n ≠ 0
+⊢ ((polyRootMeasure (ratPartitionFun ℂ n).num) s).toReal - (diracInfty s).toReal * 3 ^ n * 3 -
+      ((diracSphere 0) s).toReal * 3 ^ n =
+    ((polyRootMeasure (ratPartitionFun ℂ n).num) s).toReal -
+      ((1 / 4) • (diracSphere 0) s + (3 / 4) • diracInfty s).toReal * 3 ^ n * 4
+error: Papers/arxiv_2312_05414/MeasureConvergence.lean:1331:67: This simp argument is unused:
+  ENNReal.toReal_add h0_ne hi_ne
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [smul_apply, sub_apply, Measure.toSignedMeasure_apply_measurable hs, measureReal_def,
+    zetaPosMeasure_def, zetaNegMeasure_def, hden_roots, add_apply, toReal_nnreal_smul, smul_eq_mul, NNReal.coe_div,
+    NNReal.coe_one, NNReal.coe_mul, NNReal.coe_pow, NNReal.coe_natCast, NNReal.coe_ofNat, Nat.cast_mul, Nat.cast_pow,
+    Nat.cast_ofNat]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2312_05414/MeasureConvergence.lean:1333:20: This simp argument is unused:
+  NNReal.coe_natCast
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [smul_apply, sub_apply, Measure.toSignedMeasure_apply_measurable hs, measureReal_def,
+    zetaPosMeasure_def, zetaNegMeasure_def, hden_roots, add_apply, ENNReal.toReal_add h0_ne hi_ne, toReal_nnreal_smul,
+    smul_eq_mul, NNReal.coe_div, NNReal.coe_one, NNReal.coe_mul, NNReal.coe_pow, NNReal.coe_ofNat, Nat.cast_mul,
+    Nat.cast_pow, Nat.cast_ofNat]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2312_05414/MeasureConvergence.lean:1516:0: This file is 1516 lines long, but the limit is 1500.
+
+You can extend the allowed length of the file using `set_option linter.style.longFile 1700`.
+You can completely disable this linter by setting the length limit to `0`.
+
+Note: This linter can be disabled with `set_option linter.style.longFile 0`
+Some required targets logged failures:
+- Papers.arxiv_2312_05414.MeasureConvergence
+error: build failed

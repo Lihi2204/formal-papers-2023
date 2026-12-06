@@ -48,31 +48,38 @@ documenting two statement discrepancies in `arXiv:2301.02981v1`:
   `Papers.arxiv_2301_02981.exists_crossing_edge_disjointSetsX_disjointSetsY`,
   `Papers.arxiv_2301_02981.maxLapEigenvalue_disjointSetsCounterexampleGraph_lt`,
   `Papers.arxiv_2301_02981.algebraicConnectivity_disjointSetsCounterexampleGraph_gt`,
-  `Papers.arxiv_2301_02981.disjointSets_literal_counterexample`.
+  `Papers.arxiv_2301_02981.disjointSets_literal_counterexample`,
+  `Papers.arxiv_2301_02981.disjointSets_bot_fin_two_counterexample`,
+  `Papers.arxiv_2301_02981.disjointSets_disconnected_equality_counterexample`.
 - `Papers.arxiv_2301_02981.completeGraph_fin_three_boundary_witness`.
 
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2301.02981v1`):
-- Section 1, Theorem 1.2 (`\eqref{equ:1-2}`, lines 143–145), Theorem 1.3 (`\label{thm:Main2}`,
-  lines 151–153), and Corollary 1.1 (lines 156–159): `completeGraph_fin_three_boundary_witness`.
-- Section 2, Lemma 2.8 (`\label{lem:DisjointSets}`, lines 236–242):
+- Section 1, Theorem 1.2 (Equation (2), lines 143–145), Theorem 1.3 (lines 151–153), and
+  Corollary 1.1 (lines 156–159): `completeGraph_fin_three_boundary_witness`.
+- Section 2, Lemma 2.8 (lines 236–242):
   `disjointSetsCounterexampleGraph`, `disjointSetsCut`, `disjointSetsX`, `disjointSetsY`,
-  `disjointSets_literal_counterexample`.
+  `disjointSets_literal_counterexample`, `disjointSets_bot_fin_two_counterexample`,
+  `disjointSets_disconnected_equality_counterexample`.
 
 ## Formalization notes
 
-- **Lemma 2.8 (`\label{lem:DisjointSets}`, `main.tex` lines 236–242, `arXiv:2301.02981v1`)**:
-  omits the separation hypothesis $e_{X, Y} = 0$ requiring that no edges of $G$ cross between $X$
-  and $Y$ (which holds in the cited result of Gu and Haemers and in the Section 3 application where
-  $X$ and $Y$ are unions of connected components of $G - S$). Without $e_{X, Y} = 0$, a partition
-  $V_G \setminus S = X \cup Y$ of the complement of a disconnecting cut $S$ can split a single
-  connected component of $G - S$, and `disjointSets_literal_counterexample` shows that both stated
-  bounds fail strictly on `disjointSetsCounterexampleGraph`.
-- **Theorem 1.2 (`\eqref{equ:1-2}`) and Corollary 1.1 (`main.tex` lines 143–159,
+- **Lemma 2.8 (`main.tex` lines 236–242, `arXiv:2301.02981v1`)**:
+  omits both the separation hypothesis $e_{X, Y} = 0$ requiring that no edges of $G$ cross between
+  $X$ and $Y$ (which holds in the cited result of Gu and Haemers and in the Section 3 application
+  where $X$ and $Y$ are unions of connected components of $G - S$) and connectedness of $G$.
+  Without $e_{X, Y} = 0$, a partition $V_G \setminus S = X \cup Y$ of the complement of a
+  disconnecting cut $S$ can split a single connected component of $G - S$, and
+  `disjointSets_literal_counterexample` shows that both stated bounds fail strictly on
+  `disjointSetsCounterexampleGraph`. Even when $e_{X, Y} = 0$, without connectedness of $G$, the
+  first bound fails on edgeless graphs (`disjointSets_bot_fin_two_counterexample`) and the
+  $|X| = |Y|$ equality implication of the second bound fails on disconnected graphs with an edge
+  (`disjointSets_disconnected_equality_counterexample`).
+- **Theorem 1.2 (Equation (2)) and Corollary 1.1 (`main.tex` lines 143–159,
   `arXiv:2301.02981v1`)**: on complete graphs $G = K_n$ ($n \ge 2$), which are connected and have
   $\tau_{K_n} = \infty$ by the convention on line 116, $\mu_1^{K_n} = \mu_{n-1}^{K_n} = n$. Thus
-  the denominator $\mu_1^G - \mu_{n-1}^G$ in `\eqref{equ:1-2}` vanishes unless $G \not\cong K_n$ is
+  the denominator $\mu_1^G - \mu_{n-1}^G$ in Equation (2) vanishes unless $G \not\cong K_n$ is
   assumed, and in Corollary 1.1 the natural limit $\tau_G / (\tau_G + 1) = 1$ at $\tau_G = \infty$
   yields equality $\mu_{n-1}^{K_n} = n = 1 \cdot n$ even though $\delta_{K_n} = n - 1 > n - 2$
   places $K_n$ outside the stated extremal family $H \vee (n - \delta) K_1$ with
@@ -91,6 +98,7 @@ open scoped BigOperators
 /-- The 7-vertex simple graph with undirected edge set
 `{(0, 1), (0, 2), (0, 3), (0, 4), (1, 5), (1, 6), (2, 5), (3, 6)}`, serving as a counterexample
 when the zero-crossing-edge hypothesis between disjoint parts `X` and `Y` of `V \ S` is omitted. -/
+@[nolint defsWithUnderscore]
 def disjointSetsCounterexampleGraph : SimpleGraph (Fin 7) where
   Adj u v :=
     (u = 0 ∧ (v = 1 ∨ v = 2 ∨ v = 3 ∨ v = 4)) ∨
@@ -126,7 +134,7 @@ theorem disjointSetsCounterexampleGraph_adj {u v : Fin 7} :
   rfl
 
 /-- Decidable adjacency instance for `disjointSetsCounterexampleGraph`. -/
-instance instDecidableRelDisjointSetsCounterexampleGraphAdj :
+private instance instDecidableRelDisjointSetsCounterexampleGraphAdj :
     DecidableRel disjointSetsCounterexampleGraph.Adj :=
   fun u v ↦ inferInstanceAs (Decidable (
     (u = 0 ∧ (v = 1 ∨ v = 2 ∨ v = 3 ∨ v = 4)) ∨
@@ -137,6 +145,7 @@ instance instDecidableRelDisjointSetsCounterexampleGraphAdj :
     (u = 3 ∧ v = 6) ∨ (v = 3 ∧ u = 6)))
 
 /-- The singleton disconnecting vertex cut `{0}` of `disjointSetsCounterexampleGraph`. -/
+@[nolint defsWithUnderscore]
 def disjointSetsCut : Finset (Fin 7) := {0}
 
 /-- Definitional expansion of `disjointSetsCut`. -/
@@ -148,6 +157,7 @@ theorem mem_disjointSetsCut {v : Fin 7} : v ∈ disjointSetsCut ↔ v = 0 := by
   simp [disjointSetsCut_def]
 
 /-- The subset `{1, 2, 4}` in the complement partition of `disjointSetsCut`. -/
+@[nolint defsWithUnderscore]
 def disjointSetsX : Finset (Fin 7) := {1, 2, 4}
 
 /-- Definitional expansion of `disjointSetsX`. -/
@@ -159,6 +169,7 @@ theorem mem_disjointSetsX {v : Fin 7} : v ∈ disjointSetsX ↔ v = 1 ∨ v = 2 
   simp [disjointSetsX_def]
 
 /-- The subset `{3, 5, 6}` in the complement partition of `disjointSetsCut`. -/
+@[nolint defsWithUnderscore]
 def disjointSetsY : Finset (Fin 7) := {3, 5, 6}
 
 /-- Definitional expansion of `disjointSetsY`. -/
@@ -492,5 +503,128 @@ theorem completeGraph_fin_three_boundary_witness :
     have hadj_join : (H.join (⊥ : SimpleGraph (Fin m))).Adj (Sum.inr w₀) (Sum.inr w₁) :=
       (e.symm.map_adj_iff).mp hadj_top
     simp at hadj_join
+
+/-! ### 3. Disconnectedness Counterexamples for Lemma 2.8 (`e_{X,Y} = 0`) -/
+
+/-- Even when `G.interedges X Y = ∅`, omitting connectedness in Lemma 2.8 fails on edgeless
+graphs: on `(⊥ : SimpleGraph (Fin 2))` with `S = ∅`, `X = {0}`, `Y = {1}`, we have
+`G.interedges X Y = ∅`, `μ₁ = μ_{n-1} = 0`, and the first inequality
+`|X| ≤ (μ₁ - μ_{n-1}) / (2 * μ₁) * n` fails (`1 ≤ 0` is false). -/
+theorem disjointSets_bot_fin_two_counterexample :
+    let G : SimpleGraph (Fin 2) := ⊥
+    let S : Finset (Fin 2) := ∅
+    let X : Finset (Fin 2) := {0}
+    let Y : Finset (Fin 2) := {1}
+    IsDisconnectCut G S ∧
+      X ∪ Y = Sᶜ ∧
+      Disjoint X Y ∧
+      X.card ≤ Y.card ∧
+      G.interedges X Y = ∅ ∧
+      (G.maxLapEigenvalue - G.algebraicConnectivity) / (2 * G.maxLapEigenvalue) *
+        (Fintype.card (Fin 2) : ℝ) < (X.card : ℝ) := by
+  intro G S X Y
+  have hcomp : compCount G S = 2 := by
+    rw [compCount_eq_fintype_card]
+    let eqv : (G.induce ((S : Set (Fin 2))ᶜ)).ConnectedComponent ≃ Fin 2 :=
+      { toFun := Quot.lift Subtype.val fun a b h ↦ by
+          obtain ⟨p⟩ := h
+          cases p with
+          | nil => rfl
+          | cons hadj _ => exact False.elim hadj
+        invFun := fun i ↦ (G.induce ((S : Set (Fin 2))ᶜ)).connectedComponentMk ⟨i, by simp [S]⟩
+        left_inv := ConnectedComponent.ind fun _ ↦ rfl
+        right_inv := fun _ ↦ rfl }
+    exact Fintype.card_congr eqv
+  have hS : IsDisconnectCut G S := by rw [isDisconnectCut_def, hcomp]
+  have hunion : X ∪ Y = Sᶜ := by decide
+  have hdisj : Disjoint X Y := by decide
+  have hXY : X.card ≤ Y.card := by decide
+  have hsep : G.interedges X Y = ∅ := by
+    rw [Finset.eq_empty_iff_forall_notMem]
+    intro p hp
+    exact (G.mem_interedges_iff.mp hp).2.2
+  have hmax0 : G.maxLapEigenvalue = 0 :=
+    le_antisymm
+      (by
+        simpa using
+          G.maxLapEigenvalue_le_two_mul_of_forall_degree_le (d := 0) (fun v ↦ by simp [G]))
+      G.maxLapEigenvalue_nonneg
+  have halg0 : G.algebraicConnectivity = 0 :=
+    le_antisymm
+      (by simpa [hmax0] using G.algebraicConnectivity_le_maxLapEigenvalue)
+      G.algebraicConnectivity_nonneg
+  refine ⟨hS, hunion, hdisj, hXY, hsep, ?_⟩
+  rw [hmax0, halg0]
+  norm_num [X]
+
+/-- Even when `G ≠ ⊥` and `G.interedges X Y = ∅`, omitting `G.Connected` in Lemma 2.8 invalidates
+the `|X| = |Y|` equality implication of the second bound: on `K₂ ⊔ 2K₁` (`Fin 4` with edge
+`0 ~ 1`), `S = ∅` is a disconnecting cut and `X = {2}`, `Y = {0, 1, 3}` satisfy
+`G.interedges X Y = ∅`, equality holds in `|S| = 2 * μ_{n-1} / (μ₁ - μ_{n-1}) * |X|`
+(`0 = 0` since `μ_{n-1} = 0`), yet `X.card ≠ Y.card` (`1 ≠ 3`). -/
+theorem disjointSets_disconnected_equality_counterexample :
+    let G : SimpleGraph (Fin 4) :=
+      SimpleGraph.mk (fun i j : Fin 4 ↦ (i = 0 ∧ j = 1) ∨ (i = 1 ∧ j = 0))
+    let S : Finset (Fin 4) := ∅
+    let X : Finset (Fin 4) := {2}
+    let Y : Finset (Fin 4) := {0, 1, 3}
+    G ≠ ⊥ ∧
+      ¬ G.Connected ∧
+      IsDisconnectCut G S ∧
+      X ∪ Y = Sᶜ ∧
+      Disjoint X Y ∧
+      X.card ≤ Y.card ∧
+      G.interedges X Y = ∅ ∧
+      (S.card : ℝ) =
+        2 * G.algebraicConnectivity / (G.maxLapEigenvalue - G.algebraicConnectivity) *
+          (X.card : ℝ) ∧
+      X.card ≠ Y.card := by
+  intro G S X Y
+  have hadj01 : G.Adj 0 1 := Or.inl ⟨rfl, rfl⟩
+  have hne_bot : G ≠ ⊥ := fun hbot ↦ by
+    have : (⊥ : SimpleGraph (Fin 4)).Adj 0 1 := hbot ▸ hadj01
+    exact this
+  have hnot_reach : ¬ G.Reachable 0 2 := by
+    rintro ⟨w⟩
+    have hinv : ∀ {u v : Fin 4}, G.Reachable u v → u = 0 ∨ u = 1 → v = 0 ∨ v = 1 := by
+      rintro u v ⟨p⟩
+      induction p with
+      | nil => exact id
+      | @cons a b c hadj _ ih =>
+          intro ha
+          have hb : b = 0 ∨ b = 1 := by
+            rcases hadj with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> simp
+          exact ih hb
+    rcases hinv ⟨w⟩ (Or.inl rfl) with h | h
+    · exact (by decide : (2 : Fin 4) ≠ 0) h
+    · exact (by decide : (2 : Fin 4) ≠ 1) h
+  have hnot_conn : ¬ G.Connected := fun hc ↦ hnot_reach (hc 0 2)
+  have halg0 : G.algebraicConnectivity = 0 := by
+    have hnpos : ¬ 0 < G.algebraicConnectivity := by
+      rwa [SimpleGraph.algebraicConnectivity_pos_iff_connected]
+    exact le_antisymm (not_lt.mp hnpos) G.algebraicConnectivity_nonneg
+  have hS : IsDisconnectCut G S := by
+    rw [isDisconnectCut_def, compCount_eq_fintype_card]
+    have hne_mk :
+        (G.induce ((S : Set (Fin 4))ᶜ)).connectedComponentMk ⟨0, by simp [S]⟩ ≠
+          (G.induce ((S : Set (Fin 4))ᶜ)).connectedComponentMk ⟨2, by simp [S]⟩ := by
+      intro h
+      obtain ⟨w⟩ := ConnectedComponent.exact h
+      exact hnot_reach ⟨w.map (SimpleGraph.Embedding.induce ((S : Set (Fin 4))ᶜ)).toHom⟩
+    have : Nontrivial (G.induce ((S : Set (Fin 4))ᶜ)).ConnectedComponent :=
+      ⟨⟨_, _, hne_mk⟩⟩
+    exact Fintype.one_lt_card
+  have hunion : X ∪ Y = Sᶜ := by decide
+  have hdisj : Disjoint X Y := by decide
+  have hXY : X.card ≤ Y.card := by decide
+  have hsep : G.interedges X Y = ∅ := by
+    rw [Finset.eq_empty_iff_forall_notMem]
+    intro p hp
+    obtain ⟨hu, _, hadj⟩ := G.mem_interedges_iff.mp hp
+    have hu2 : p.1 = 2 := by simpa [X] using hu
+    rw [hu2] at hadj
+    rcases hadj with ⟨h, _⟩ | ⟨h, _⟩ <;> exact absurd h (by decide)
+  refine ⟨hne_bot, hnot_conn, hS, hunion, hdisj, hXY, hsep, ?_, by decide⟩
+  simp [S, halg0]
 
 end Papers.arxiv_2301_02981

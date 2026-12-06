@@ -16,7 +16,6 @@ public import Papers.arxiv_2305_17568.SoftmaxPolicySmoothness
 
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
-import Mathlib.MeasureTheory.Measure.Dirac
 import TauCeti.Analysis.Calculus.Gradient
 
 /-!
@@ -27,7 +26,7 @@ Constructs a concrete, non-degenerate $2$-agent binary Constrained Markov Decisi
 influence $M_{01} = 2$), a smooth $0$-hop factorized softmax policy over continuous parameters
 $\Theta = \mathbb{R}^2$, nonlinear quadratic objective and feasibility utilities
 (`apprenticeshipUtility` and `feasibilityConstraintUtility`), and a non-exact Q-evaluation
-subroutine with $\Theta(1 / \sqrt{K})$ error, simultaneously satisfying Assumptions 3.1, 3.2
+subroutine with $\Theta(1 / \sqrt{K})$ error, simultaneously satisfying Assumptions 3.2, 3.3
 ($\kappa = 0$), 4.1, 4.2, 4.3, and 4.5, and instantiating both `thm_convergence_zero_hop`
 (Theorem 4.4) and `thm_sample_complexity_zero_hop` (Theorem 4.6).
 
@@ -39,7 +38,7 @@ subroutine with $\Theta(1 / \sqrt{K})$ error, simultaneously satisfying Assumpti
 
 ## Source correspondence
 
-Supports the joint consistency of Assumptions 3.1, 3.2, 4.1–4.3, and 4.5 in `arXiv:2305.17568v1`
+Supports the joint consistency of Assumptions 3.2, 3.3, 4.1–4.3, and 4.5 in `arXiv:2305.17568v1`
 Section 3 and Section 4.
 -/
 
@@ -70,11 +69,15 @@ private def witnessPsi : ∀ _i : Fin 2, ℝ → GlobalState WState → Fin 2 �
 private def witnessPolicy : ParamFactorizedPolicy WParam WState WAction :=
   factorizedSoftmaxPolicy witnessPsi
 
+private def witnessEvalPMF : PMF (Fin 2) :=
+  PMF.ofFintype (fun _ : Fin 2 ↦ (1 / 2 : ℝ≥0∞)) <| by
+    rw [Fin.sum_univ_two]; exact ENNReal.add_halves 1
+
 private def witnessEvalQ :
-    PUnit → (i : Fin 2) → GlobalParam WParam → (Fin 2 × Fin 2 → ℝ) → ℕ →
+    Fin 2 → (i : Fin 2) → GlobalParam WParam → (Fin 2 × Fin 2 → ℝ) → ℕ →
       SubState WState (kHopNeighbors witnessMDP.graph 0 i) ×
         SubAction WAction (kHopNeighbors witnessMDP.graph 0 i) → ℝ :=
-  fun _ i θ r K p ↦ (1 - 1 / Real.sqrt (K : ℝ)) *
+  fun ω i θ r K p ↦ (1 + (if ω = 0 then -(1 : ℝ) else 1) / Real.sqrt (K : ℝ)) *
     truncatedLocalRewardQValue witnessMDP (evalParamPolicy witnessPolicy θ) i 0 r
       (fun _ ↦ 0) (fun _ ↦ 0) p.1 p.2
 
@@ -383,7 +386,7 @@ private theorem witness_hasDualInteriorBound :
     rw [hgrad0, inner_zero_left]
 
 private theorem witnessEvalQ_hasQEstimationAccuracy :
-    HasQEstimationAccuracy (Measure.dirac PUnit.unit) witnessMDP witnessPolicy 0
+    HasQEstimationAccuracy witnessEvalPMF.toMeasure witnessMDP witnessPolicy 0
       (fun _ ↦ 0) (fun _ ↦ 0) Set.univ witnessEvalQ := by
   refine hasQEstimationAccuracy_of_pointwise (16 / 9 : ℝ) (by norm_num) fun ε₀ hε₀ ↦ ?_
   let K_eval : ℕ := max 1 (Nat.ceil ((16 / 9 : ℝ) / ε₀ ^ 2))
@@ -391,7 +394,7 @@ private theorem witnessEvalQ_hasQEstimationAccuracy :
   have hK_le : (K_eval : ℝ) ≤ (16 / 9 : ℝ) / ε₀ ^ 2 + 1 := by
     push_cast [K_eval]
     exact max_le (le_add_of_nonneg_left (by positivity)) (Nat.ceil_lt_add_one (by positivity)).le
-  refine ⟨K_eval, hK1, hK_le, Filter.Eventually.of_forall fun _ θ _ i r p ↦ ?_⟩
+  refine ⟨K_eval, hK1, hK_le, Filter.Eventually.of_forall fun ω θ _ i r p ↦ ?_⟩
   have hK_ge : (16 / 9 : ℝ) / ε₀ ^ 2 ≤ (K_eval : ℝ) :=
     (Nat.le_ceil _).trans (Nat.cast_le.mpr (le_max_right 1 _))
   have hsqrt_ge : (4 / 3 : ℝ) / ε₀ ≤ Real.sqrt (K_eval : ℝ) := by
@@ -410,12 +413,13 @@ private theorem witnessEvalQ_hasQEstimationAccuracy :
       rw [witnessMDP, syntheticCMDP_discount]; norm_num
     rw [h1γ] at hb
     linarith
-  have herr : |witnessEvalQ PUnit.unit i θ r K_eval p - qVal| =
+  have hcoef : |(if ω = 0 then -(1 : ℝ) else 1)| = 1 := by fin_cases ω <;> simp
+  have herr : |witnessEvalQ ω i θ r K_eval p - qVal| =
       (1 / Real.sqrt (K_eval : ℝ)) * |qVal| := by
-    change |(1 - 1 / Real.sqrt (K_eval : ℝ)) * qVal - qVal| = _
-    rw [show (1 - 1 / Real.sqrt (K_eval : ℝ)) * qVal - qVal =
-        -(1 / Real.sqrt (K_eval : ℝ)) * qVal by ring, abs_mul, abs_neg,
-      abs_of_nonneg (by positivity)]
+    change |(1 + (if ω = 0 then -(1 : ℝ) else 1) / Real.sqrt (K_eval : ℝ)) * qVal - qVal| = _
+    rw [show (1 + (if ω = 0 then -(1 : ℝ) else 1) / Real.sqrt (K_eval : ℝ)) * qVal - qVal =
+        ((if ω = 0 then -(1 : ℝ) else 1) / Real.sqrt (K_eval : ℝ)) * qVal by ring,
+      abs_mul, abs_div, hcoef, abs_of_pos hsqrt_pos]
   rw [herr]
   calc (1 / Real.sqrt (K_eval : ℝ)) * |qVal|
       ≤ (1 / Real.sqrt (K_eval : ℝ)) * ((4 / 3 : ℝ) * ‖r‖) :=
@@ -428,14 +432,16 @@ private theorem witnessEvalQ_hasQEstimationAccuracy :
 /-- Joint non-vacuity witness for Theorems 4.4 and 4.6: there exists a coupled $2$-agent binary
 CMDP (`transitionInfluenceEntry mdp 0 1 = 2`, $\gamma = 1 / 4$), nonlinear quadratic utilities,
 a smooth $0$-hop factorized softmax policy, and a $1 / \sqrt{K}$-accurate Q-evaluation oracle
-simultaneously satisfying Assumptions 3.1, 3.2 ($\kappa = 0$), 4.1, 4.2, 4.3, and 4.5, on which
-both `thm_convergence_zero_hop` and `thm_sample_complexity_zero_hop` yield explicit positive
-constants and nontrivial FOSP convergence / sample-complexity guarantees. -/
+over a nontrivial uniform two-point probability space `(Fin 2, P)` simultaneously satisfying
+Assumptions 3.2, 3.3 ($\kappa = 0$), 4.1, 4.2, 4.3, and 4.5, on which both
+`thm_convergence_zero_hop` and `thm_sample_complexity_zero_hop` yield explicit positive constants
+and nontrivial FOSP convergence / sample-complexity guarantees. -/
 theorem exists_nontrivial_safeMARL_joint_witness :
     ∃ (mdp : MultiAgentCMDP 2 (fun _ ↦ Fin 2) (fun _ ↦ Fin 2))
       (prob : SafeMARLProblem 2 (fun _ ↦ Fin 2) (fun _ ↦ Fin 2))
       (π : ParamFactorizedPolicy (fun _ : Fin 2 ↦ ℝ) (fun _ ↦ Fin 2) (fun _ ↦ Fin 2))
-      (evalQ : PUnit → (i : Fin 2) → GlobalParam (fun _ : Fin 2 ↦ ℝ) → (Fin 2 × Fin 2 → ℝ) → ℕ →
+      (P : Measure (Fin 2)) (_ : IsProbabilityMeasure P)
+      (evalQ : Fin 2 → (i : Fin 2) → GlobalParam (fun _ : Fin 2 ↦ ℝ) → (Fin 2 × Fin 2 → ℝ) → ℕ →
         SubState (fun _ ↦ Fin 2) (kHopNeighbors mdp.graph 0 i) ×
           SubAction (fun _ ↦ Fin 2) (kHopNeighbors mdp.graph 0 i) → ℝ)
       (L_θ M_r C₁ C₂ C_S : ℝ),
@@ -446,8 +452,8 @@ theorem exists_nontrivial_safeMARL_joint_witness :
       HasUtilityLipschitzGrad mdp prob 2 ∧
       HasBoundedScoreAndSmoothUtilities mdp prob π Set.univ 2 L_θ ∧
       HasDualInteriorBound mdp prob π Set.univ 1 ∧
-      HasQEstimationAccuracy (Measure.dirac PUnit.unit) mdp π 0 (fun _ ↦ 0) (fun _ ↦ 0)
-        Set.univ evalQ ∧
+      (∀ ω : Fin 2, P {ω} = 1 / 2) ∧
+      HasQEstimationAccuracy P mdp π 0 (fun _ ↦ 0) (fun _ ↦ 0) Set.univ evalQ ∧
       0 < M_r ∧ 0 < C₁ ∧ 0 < C₂ ∧ 0 < C_S ∧
       (∀ (eps δ : ℝ) (θ₀ : GlobalParam (fun _ : Fin 2 ↦ ℝ)) (μ₀ : EuclideanSpace ℝ (Fin 2)),
         0 < eps → eps ≤ 1 → 0 < δ → δ < 1 →
@@ -459,14 +465,14 @@ theorem exists_nontrivial_safeMARL_joint_witness :
         ∃ K_eval : ℕ, 1 ≤ T ∧ 1 ≤ B ∧ 1 ≤ H ∧ 1 ≤ K_eval ∧
           (T : ℝ) * ((B : ℝ) * (H : ℝ) + 2 * (K_eval : ℝ)) ≤
             C_S * eps ^ (-(7 / 2 : ℝ)) * Real.log (2 / eps) * Real.log (2 / (eps * δ)) ∧
-          1 - δ ≤
+          ∀ ω : Fin 2, 1 - δ ≤
             (alg1BatchSeqPMF mdp prob π 0 Set.univ 1 η_μ η_θ B H K_eval
-              (evalQ PUnit.unit) T θ₀).toMeasure.real
+              (evalQ ω) T θ₀).toMeasure.real
               { seq | ∃ tStar < T,
                 let it := alg1Iterates mdp prob π 0 Set.univ 1 η_μ η_θ B H K_eval
-                  (evalQ PUnit.unit) T θ₀ μ₀ seq tStar
+                  (evalQ ω) T θ₀ μ₀ seq tStar
                 let itNext := alg1Iterates mdp prob π 0 Set.univ 1 η_μ η_θ B H K_eval
-                  (evalQ PUnit.unit) T θ₀ μ₀ seq (tStar + 1)
+                  (evalQ ω) T θ₀ μ₀ seq (tStar + 1)
                 IsEpsFOSP mdp prob π Set.univ 1 it.1 itNext.2
                   (C₁ * eps + C₂ * (2 * mdp.discount * 6 * M_r / (2 - mdp.discount * 6)) ^ 2) }) ∧
       (∃ M_r' C₁' C₂' : ℝ, 0 < M_r' ∧ 0 < C₁' ∧ 0 < C₂' ∧
@@ -488,27 +494,57 @@ theorem exists_nontrivial_safeMARL_joint_witness :
     thm_sample_complexity_zero_hop witnessMDP witnessProb witnessPolicy (fun _ ↦ 0) (fun _ ↦ 0)
       (by norm_num) witnessMDP_hasTransitionDecay witnessPolicy_isZeroHop
       witnessProb_hasUtilityLipschitzGrad hpol witness_hasDualInteriorBound isClosed_univ
-      convex_univ (Measure.dirac PUnit.unit) witnessEvalQ witnessEvalQ_hasQEstimationAccuracy
-      zero_lt_one zero_lt_one zero_lt_one zero_lt_one
+      convex_univ witnessEvalPMF.toMeasure witnessEvalQ
+      witnessEvalQ_hasQEstimationAccuracy zero_lt_one zero_lt_one zero_lt_one zero_lt_one
   obtain ⟨M_r', C₁', C₂', hMr'_pos, hC₁'_pos, hC₂'_pos, hexact⟩ :=
     thm_convergence_zero_hop witnessMDP witnessProb witnessPolicy (fun _ ↦ 0) (fun _ ↦ 0)
       (by norm_num) witnessMDP_hasTransitionDecay witnessPolicy_isZeroHop
       witnessProb_hasUtilityLipschitzGrad hpol witness_hasDualInteriorBound isClosed_univ
       convex_univ zero_lt_one
-  refine ⟨witnessMDP, witnessProb, witnessPolicy, witnessEvalQ, L_θ, M_r, C₁, C₂, C_S,
+  have hP_half : ∀ ω : Fin 2, witnessEvalPMF.toMeasure {ω} = 1 / 2 := fun ω ↦ by
+    rw [PMF.toMeasure_apply_singleton _ _ (MeasurableSet.singleton ω)]
+    rfl
+  refine ⟨witnessMDP, witnessProb, witnessPolicy, witnessEvalPMF.toMeasure, inferInstance,
+    witnessEvalQ, L_θ, M_r, C₁, C₂, C_S,
     syntheticCMDP_discount _ _ _ _ _,
     witnessMDP_influence_zero_one, witnessMDP_hasTransitionDecay, witnessPolicy_isZeroHop,
-    witnessProb_hasUtilityLipschitzGrad, hpol, witness_hasDualInteriorBound,
+    witnessProb_hasUtilityLipschitzGrad, hpol, witness_hasDualInteriorBound, hP_half,
     witnessEvalQ_hasQEstimationAccuracy, hMr_pos, hC₁_pos, hC₂_pos, hCS_pos, ?_, ?_⟩
   · intro eps δ θ₀ μ₀ heps₀ heps₁ hδ₀ hδ₁
     obtain ⟨K_eval, hT1, hB1, hH1, hK1, _, hsc, hae⟩ :=
       hsample eps δ θ₀ μ₀ heps₀ heps₁ hδ₀ hδ₁ (Set.mem_univ θ₀)
-    have hprob := (MeasureTheory.ae_dirac_iff (Set.toFinite _).measurableSet).mp hae
     have h1 : (1 : ℝ) * eps ^ (-(3 / 2 : ℝ)) = eps ^ (-(3 / 2 : ℝ)) := one_mul _
     have h2 : (1 : ℝ) * eps ^ (-(1 / 2 : ℝ)) = eps ^ (-(1 / 2 : ℝ)) := one_mul _
-    rw [h1] at hT1 hB1 hsc hprob
-    rw [h2] at hprob
-    exact ⟨K_eval, hT1, hB1, hH1, hK1, hsc, hprob⟩
+    rw [h1] at hT1 hB1 hsc hae
+    rw [h2] at hae
+    have hprob_all : ∀ ω : Fin 2, 1 - δ ≤
+        (alg1BatchSeqPMF witnessMDP witnessProb witnessPolicy 0 Set.univ 1 (eps ^ (-(1 / 2 : ℝ)))
+          (alg1PrimalStep witnessMDP.discount L_θ 1 M_r 2 (eps ^ (-(1 / 2 : ℝ))))
+          (alg1BatchSize 2 (Nat.ceil (eps ^ (-(3 / 2 : ℝ)))) 1 eps δ)
+          (alg1EpisodeHorizon witnessMDP.discount eps) K_eval (witnessEvalQ ω)
+          (Nat.ceil (eps ^ (-(3 / 2 : ℝ)))) θ₀).toMeasure.real
+          { seq | ∃ tStar < Nat.ceil (eps ^ (-(3 / 2 : ℝ))),
+            let it := alg1Iterates witnessMDP witnessProb witnessPolicy 0 Set.univ 1
+              (eps ^ (-(1 / 2 : ℝ)))
+              (alg1PrimalStep witnessMDP.discount L_θ 1 M_r 2 (eps ^ (-(1 / 2 : ℝ))))
+              (alg1BatchSize 2 (Nat.ceil (eps ^ (-(3 / 2 : ℝ)))) 1 eps δ)
+              (alg1EpisodeHorizon witnessMDP.discount eps) K_eval (witnessEvalQ ω)
+              (Nat.ceil (eps ^ (-(3 / 2 : ℝ)))) θ₀ μ₀ seq tStar
+            let itNext := alg1Iterates witnessMDP witnessProb witnessPolicy 0 Set.univ 1
+              (eps ^ (-(1 / 2 : ℝ)))
+              (alg1PrimalStep witnessMDP.discount L_θ 1 M_r 2 (eps ^ (-(1 / 2 : ℝ))))
+              (alg1BatchSize 2 (Nat.ceil (eps ^ (-(3 / 2 : ℝ)))) 1 eps δ)
+              (alg1EpisodeHorizon witnessMDP.discount eps) K_eval (witnessEvalQ ω)
+              (Nat.ceil (eps ^ (-(3 / 2 : ℝ)))) θ₀ μ₀ seq (tStar + 1)
+            IsEpsFOSP witnessMDP witnessProb witnessPolicy Set.univ 1 it.1 itNext.2
+              (C₁ * eps + C₂ * (2 * witnessMDP.discount * 6 * M_r /
+                (2 - witnessMDP.discount * 6)) ^ 2) } := fun ω ↦ by
+      by_contra hnot
+      have hzero : witnessEvalPMF.toMeasure {ω} = 0 :=
+        measure_mono_null (Set.singleton_subset_iff.mpr hnot) (ae_iff.mp hae)
+      rw [hP_half ω] at hzero
+      norm_num at hzero
+    exact ⟨K_eval, hT1, hB1, hH1, hK1, hsc, hprob_all⟩
   · refine ⟨M_r', C₁', C₂', hMr'_pos, hC₁'_pos, hC₂'_pos,
       fun T η_μ η_θ θ μ hT hη_μ hη_θ hμ hθ hμ_last ↦ ?_⟩
     obtain ⟨tStar, htStar, hθt, hμt, hgap⟩ :=

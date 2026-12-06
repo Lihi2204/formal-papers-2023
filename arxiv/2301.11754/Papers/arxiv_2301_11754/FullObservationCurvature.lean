@@ -331,7 +331,7 @@ theorem fullOptimal_prior_invariant_of_card_two [Fintype X] [Nonempty X] [Fintyp
       refine pmf_ext_real fun y ↦ ?_
       rw [pmfReal_condKernelYX_of_ne _ (hx x), condProbYX_apply, pmfReal_channelJoint,
         jointFst_channelJoint, mul_div_cancel_left₀ _ ((pmfReal_pos_iff _ _).2 (hx_full x)).ne']
-    have hopt := alg1_optimal_of_card_two hX (channelJoint pX pYX) hx
+    have hopt := alg1_optimal_of_card_two hX (channelJoint pX pYX)
     rwa [hkern] at hopt
   · push Not at hx_full
     obtain ⟨x₁, hx₁⟩ := hx_full

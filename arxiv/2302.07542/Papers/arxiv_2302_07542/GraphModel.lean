@@ -76,13 +76,13 @@ Corresponds to `manuscript.tex` (`arXiv:2302.07542`, Section 2):
   `interiorSet`, `edgeSubspace`.
 * Section 2.1 (lines 185–214): `IsIrreducibleReversibleMutation`, `mutationSimpleGraph`,
   `IsIrreducibleReversibleMutation.connected_mutationSimpleGraph`.
-* Section 2.2 (`\label{def:timereversible_sel}`, line 231):
+* Section 2.2 (Eq. (2), line 231):
   `IsAntisymmetricSelection`, `fitnessSelection`, `isAntisymmetricSelection_fitnessSelection`,
   `wfGreen_neg_one_sub`.
 * Section 2.3: `wfScale`, `wfSpeed`, `wfFixationProb`, `wfGreen`,
   `wfScale_eq_scaleFunction`, `wfSpeed_eq_half_speedDensity`,
   `wfFixationProb_eq_harmonicExitProb`, `wfGreen_eq_greenKernel_mul_speedDensity`.
-* Section 2.3 (`\label{def:detailed_balance}`, lines 272–287): `embeddedRate`,
+* Section 2.3 (Eq. (6), lines 272–287): `embeddedRate`,
   `embeddedGenerator`, `embeddedGeneratorMatrix`, `isMarkovGenerator_embeddedGeneratorMatrix`,
   `IsBoundaryDetailedBalance`, `IsBoundaryDetailedBalance.stationary_embeddedGenerator`,
   `IsBoundaryDetailedBalance.isReversibleMeasure_embeddedGeneratorMatrix`,
@@ -105,7 +105,7 @@ Corresponds to `manuscript.tex` (`arXiv:2302.07542`, Section 2):
   (`IsBoundaryDetailedBalance.exists_of_reversibleMutation_fitnessLandscape`).
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Set Filter Topology
 open scoped BigOperators
@@ -120,7 +120,7 @@ variable {V : Type*}
 in the Wright-Fisher graph state space $D = \partial D \cup D^\circ$: either a monomorphic vertex
 $(u, u, 0) \in \partial D$ or an interior edge point $(u, v, y) \in D^\circ$ with $u \ne v$ and
 $0 < y < 1$. -/
-def IsStatePoint (z : V × V × ℝ) : Prop :=
+@[expose] def IsStatePoint (z : V × V × ℝ) : Prop :=
   (z.1 = z.2.1 ∧ z.2.2 = 0) ∨ (z.1 ≠ z.2.1 ∧ z.2.2 ∈ Ioo 0 1)
 
 /-- The compact graph state space $D = \partial D \cup D^\circ$ of the multi-allele Wright-Fisher
@@ -128,12 +128,12 @@ jump-diffusion process. -/
 abbrev StateSpace (V : Type*) := {z : V × V × ℝ // IsStatePoint z}
 
 /-- Monomorphic boundary state $(u, u, 0) \in \partial D$ corresponding to allelic type $u$. -/
-def boundaryPoint (u : V) : StateSpace V :=
+@[expose] def boundaryPoint (u : V) : StateSpace V :=
   ⟨(u, u, 0), Or.inl ⟨rfl, rfl⟩⟩
 
 /-- Polymorphic interior state $(u, v, y) \in D^\circ$ on the directed edge from $u$ to $v$
 with mutant frequency $y \in (0, 1)$. -/
-def interiorPoint (u v : V) (y : ℝ) (huv : u ≠ v) (hy : y ∈ Ioo 0 1) : StateSpace V :=
+@[expose] def interiorPoint (u v : V) (y : ℝ) (huv : u ≠ v) (hy : y ∈ Ioo 0 1) : StateSpace V :=
   ⟨(u, v, y), Or.inr ⟨huv, hy⟩⟩
 
 /-- The discrete monomorphic boundary $\partial D = \{(u, u, 0) : u \in \mathcal{V}\}$. -/
@@ -230,7 +230,7 @@ def edgeSet (lam : V → V → ℝ) : Set (V × V) :=
   {e : V × V | e.1 ≠ e.2 ∧ 0 < lam e.1 e.2}
 
 /-- Total outgoing mutation intensity $\lambda_u = \sum_{v \ne u} \lambda_{uv}$ at vertex $u$. -/
-def totalMutationRate (lam : V → V → ℝ) (u : V) : ℝ :=
+@[expose] def totalMutationRate (lam : V → V → ℝ) (u : V) : ℝ :=
   ∑ v ∈ Finset.univ.erase u, lam u v
 
 lemma totalMutationRate_def (lam : V → V → ℝ) (u : V) :
@@ -247,7 +247,7 @@ structure IsIrreducibleReversibleMutation (lam : V → V → ℝ) : Prop where
 
 /-- The undirected simple graph $\mathcal{G} = (\mathcal{V}, \mathcal{E})$ induced by reversible
 positive mutation rates $\lambda_{uv} > 0$. -/
-def mutationSimpleGraph (lam : V → V → ℝ)
+@[expose] def mutationSimpleGraph (lam : V → V → ℝ)
     (hrev : ∀ u v, u ≠ v → (0 < lam u v ↔ 0 < lam v u)) : SimpleGraph V where
   Adj u v := u ≠ v ∧ 0 < lam u v
   symm := ⟨fun u v h ↦ ⟨h.1.symm, (hrev u v h.1).mp h.2⟩⟩
@@ -289,7 +289,7 @@ variable {V : Type*}
 
 /-- Anti-symmetric selection coefficients $\gamma_{uv} = -\gamma_{vu}$ (`def:timereversible_sel`).
 -/
-def IsAntisymmetricSelection (gamma : V → V → ℝ) : Prop :=
+@[expose] def IsAntisymmetricSelection (gamma : V → V → ℝ) : Prop :=
   ∀ u v, gamma u v = -gamma v u
 
 lemma IsAntisymmetricSelection.self_eq_zero {gamma : V → V → ℝ}
@@ -299,7 +299,7 @@ lemma IsAntisymmetricSelection.self_eq_zero {gamma : V → V → ℝ}
 
 /-- Directional selection coefficients induced by a static fitness landscape $F : \mathcal{V} \to
 \mathbb{R}$ via $\gamma_{uv} = F_v - F_u$ (`def:fitness_sel`). -/
-def fitnessSelection (F : V → ℝ) (u v : V) : ℝ :=
+@[expose] def fitnessSelection (F : V → ℝ) (u v : V) : ℝ :=
   F v - F u
 
 lemma fitnessSelection_def (F : V → ℝ) (u v : V) :
@@ -324,11 +324,11 @@ def wfDiffusionCoeff (y : ℝ) : ℝ :=
 
 /-- Scale function $S_\gamma(x) = \frac{1}{2\gamma}(1 - e^{-2\gamma x})$ ($\gamma \ne 0$) and
 $S_0(x) = x$ of the one-dimensional Wright-Fisher diffusion with selection $\gamma$. -/
-noncomputable def wfScale (gamma x : ℝ) : ℝ :=
+@[expose] noncomputable def wfScale (gamma x : ℝ) : ℝ :=
   if gamma = 0 then x else (1 - Real.exp (-2 * gamma * x)) / (2 * gamma)
 
 /-- Speed density $m_\gamma(x) = \frac{e^{2\gamma x}}{x(1 - x)}$ on $(0, 1)$. -/
-noncomputable def wfSpeed (gamma x : ℝ) : ℝ :=
+@[expose] noncomputable def wfSpeed (gamma x : ℝ) : ℝ :=
   Real.exp (2 * gamma * x) / (x * (1 - x))
 
 lemma wfSpeed_def (gamma x : ℝ) :
@@ -336,12 +336,12 @@ lemma wfSpeed_def (gamma x : ℝ) :
 
 /-- Fixation probability $q_\gamma(x) = \frac{1 - e^{-2\gamma x}}{1 - e^{-2\gamma}}$
 ($\gamma \ne 0$) and $q_0(x) = x$ starting from initial mutant frequency $x \in [0, 1]$. -/
-noncomputable def wfFixationProb (gamma x : ℝ) : ℝ :=
+@[expose] noncomputable def wfFixationProb (gamma x : ℝ) : ℝ :=
   if gamma = 0 then x else (1 - Real.exp (-2 * gamma * x)) / (1 - Real.exp (-2 * gamma))
 
 /-- Green's function $G_\gamma(x, y)$ of the Wright-Fisher diffusion with selection $\gamma$
 (`eq:green_def`). -/
-noncomputable def wfGreen (gamma x y : ℝ) : ℝ :=
+@[expose] noncomputable def wfGreen (gamma x y : ℝ) : ℝ :=
   if x ≤ y then
     2 * wfFixationProb gamma x * (wfScale gamma 1 - wfScale gamma y) * wfSpeed gamma y
   else
@@ -713,12 +713,12 @@ section BoundaryDetailedBalance
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
 /-- Embedded boundary transition rate $h_{uv}(x) = \lambda_{uv} q_{\gamma_{uv}}(x)$ ($u \ne v$). -/
-noncomputable def embeddedRate (lam gamma : V → V → ℝ) (x : ℝ) (u v : V) : ℝ :=
+@[expose] noncomputable def embeddedRate (lam gamma : V → V → ℝ) (x : ℝ) (u v : V) : ℝ :=
   if u = v then 0 else lam u v * wfFixationProb (gamma u v) x
 
 /-- Infinitesimal generator $\mathcal{H}_x$ of the embedded continuous-time Markov chain on
 $\partial D$ with suppressed polymorphic excursions. -/
-noncomputable def embeddedGenerator (lam gamma : V → V → ℝ) (x : ℝ) (u v : V) : ℝ :=
+@[expose] noncomputable def embeddedGenerator (lam gamma : V → V → ℝ) (x : ℝ) (u v : V) : ℝ :=
   if u = v then
     -(∑ w ∈ Finset.univ.erase u, embeddedRate lam gamma x u w) / x
   else
@@ -878,7 +878,8 @@ theorem IsBoundaryDetailedBalance.exists_of_fitnessLandscape [Nonempty V]
 
 /-- Matrix representation of the embedded boundary continuous-time Markov chain generator
 $\mathcal{H}_x$. -/
-noncomputable def embeddedGeneratorMatrix (lam gamma : V → V → ℝ) (x : ℝ) : Matrix V V ℝ :=
+@[expose] noncomputable def embeddedGeneratorMatrix (lam gamma : V → V → ℝ) (x : ℝ) :
+    Matrix V V ℝ :=
   Matrix.of (embeddedGenerator lam gamma x)
 
 @[simp]

@@ -57,17 +57,15 @@ Domingo-Enrich and Pooladian (`arXiv:2302.12229v1`).
 
 ## Source correspondence
 
-* Section 2.1, Remark 1, and
-  in `main.tex`.
-* Section 3 (, Assumptions **(A2)** and **(B)**) in
-  `main.tex`.
+* Section 2.1 and Remark 1 (`main.tex:146-165, 305-307`) in `main.tex`.
+* Section 3 (`main.tex:280-292`, Assumptions **(A2)** and **(B)**) in `main.tex`.
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2302_12229
 
@@ -79,22 +77,26 @@ open scoped ENNReal NNReal Topology
 section GibbsMeasures
 
 /-- Partition function $Z = \int_{\mathbb{R}^d} e^{-V(x)} \, dx$ of a potential $V$. -/
+@[expose]
 noncomputable def gibbsPartition {d : ℕ} (V : EuclideanSpace ℝ (Fin d) → ℝ) : ℝ :=
   ∫ x, Real.exp (-V x) ∂volume
 
 /-- Normalized Gibbs probability density $\pi(x) = e^{-V(x)} / Z$ with respect to Lebesgue
 measure on $\mathbb{R}^d$. -/
+@[expose]
 noncomputable def gibbsDensity {d : ℕ} (V : EuclideanSpace ℝ (Fin d) → ℝ)
     (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   Real.exp (-V x) / gibbsPartition V
 
 /-- Gibbs probability measure $\pi \propto e^{-V}$ on $\mathbb{R}^d$, defined as the exponential
 tilting `volume.tilted (-V)` of Lebesgue measure. -/
+@[expose]
 noncomputable def gibbsMeasure {d : ℕ} (V : EuclideanSpace ℝ (Fin d) → ℝ) :
     Measure (EuclideanSpace ℝ (Fin d)) :=
   volume.tilted (fun x ↦ -V x)
 
 /-- Log-density ratio $Y(x) = \log(\rho_0(x) / \pi(x))$ between two Gibbs densities. -/
+@[expose]
 noncomputable def gibbsLogRatio {d : ℕ} (V₀ Vstar : EuclideanSpace ℝ (Fin d) → ℝ)
     (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   Real.log (gibbsDensity V₀ x / gibbsDensity Vstar x)
@@ -323,6 +325,7 @@ section FirstVariationAndDivergences
 
 /-- First variation $\delta \mathrm{KL}(\cdot \Vert \pi)(\rho)(x) = \log(\rho(x) / \pi(x))$ of
 the Kullback–Leibler divergence with target Gibbs potential $V_*$. -/
+@[expose]
 noncomputable def firstVarKL {d : ℕ} (Vstar ρ : EuclideanSpace ℝ (Fin d) → ℝ)
     (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   Real.log (ρ x / gibbsDensity Vstar x)
@@ -660,8 +663,8 @@ private lemma withDensity_absolutelyContinuous_gibbsMeasure {d : ℕ}
     volume.withDensity (fun x ↦ ENNReal.ofReal (ρ x)) ≪ gibbsMeasure Vstar :=
   (withDensity_absolutelyContinuous _ _).trans (volume_absolutelyContinuous_gibbsMeasure hVstar)
 
-/-- **$\chi^2$-divergence of a density as variance (Eq. (6))**: for a positive probability
-density $\rho$ with respect to Lebesgue measure such that $\rho / \pi \in L^2(\pi)$
+/-- **$\chi^2$-divergence of a density as variance (`main.tex:162-165`)**: for a positive
+probability density $\rho$ with respect to Lebesgue measure such that $\rho / \pi \in L^2(\pi)$
 ($\pi = \mathrm{gibbsMeasure}\;V_*$),
 `(chiSqDiv (volume.withDensity (fun x ↦ ENNReal.ofReal (ρ x))) (gibbsMeasure Vstar)).toReal`
 equals `variance (fun x ↦ ρ x / gibbsDensity Vstar x) (gibbsMeasure Vstar)`. -/
@@ -681,9 +684,9 @@ theorem toReal_chiSqDiv_withDensity_gibbsMeasure {d : ℕ}
     (withDensity_absolutelyContinuous_gibbsMeasure hVstar)
     (hmem.ae_eq hrn.symm)).trans (variance_congr hrn)
 
-/-- **Second-moment formula for $\chi^2$-divergence of a density (Eq. (6))**: for a positive
-probability density $\rho$ with respect to Lebesgue measure such that $\rho / \pi \in L^2(\pi)$
-($\pi = \mathrm{gibbsMeasure}\;V_*$),
+/-- **Second-moment formula for $\chi^2$-divergence of a density (`main.tex:162-165`)**: for a
+positive probability density $\rho$ with respect to Lebesgue measure such that
+$\rho / \pi \in L^2(\pi)$ ($\pi = \mathrm{gibbsMeasure}\;V_*$),
 `(chiSqDiv (volume.withDensity (fun x ↦ ENNReal.ofReal (ρ x))) (gibbsMeasure Vstar)).toReal`
 equals `∫ x, (ρ x / gibbsDensity Vstar x) ^ 2 ∂gibbsMeasure Vstar - 1`. -/
 theorem toReal_chiSqDiv_withDensity_gibbsMeasure_eq_integral_sq_sub_one {d : ℕ}
@@ -702,9 +705,9 @@ theorem toReal_chiSqDiv_withDensity_gibbsMeasure_eq_integral_sq_sub_one {d : ℕ
   rw [toReal_chiSqDiv_withDensity_gibbsMeasure hVstar hρ_pos hρ_int hρ_one hmem,
     variance_eq_sub hmem, hint_one, one_pow]; rfl
 
-/-- **Order-$2$ Rényi divergence of a density in terms of variance (Eq. (6))**: for a positive
-probability density $\rho$ with respect to Lebesgue measure such that $\rho / \pi \in L^2(\pi)$
-($\pi = \mathrm{gibbsMeasure}\;V_*$),
+/-- **Order-$2$ Rényi divergence of a density in terms of variance (`main.tex:162-165`)**: for a
+positive probability density $\rho$ with respect to Lebesgue measure such that
+$\rho / \pi \in L^2(\pi)$ ($\pi = \mathrm{gibbsMeasure}\;V_*$),
 `(renyiDiv 2 (volume.withDensity (fun x ↦ ENNReal.ofReal (ρ x))) (gibbsMeasure Vstar)).toReal`
 equals `Real.log (variance (fun x ↦ ρ x / gibbsDensity Vstar x) (gibbsMeasure Vstar) + 1)`. -/
 theorem toReal_renyiDiv_two_withDensity_gibbsMeasure {d : ℕ}

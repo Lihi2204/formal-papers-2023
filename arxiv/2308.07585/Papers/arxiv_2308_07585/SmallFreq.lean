@@ -5,18 +5,28 @@ Authors: The Formal Papers contributors
 -/
 module
 
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Sergii Favorov, "Generalized Fourier
+   quasicrystals and almost periodic sets", arXiv:2308.07585v1,
+   https://arxiv.org/abs/2308.07585. Public domain dedication under CC0 1.0
+   (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
+   https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
+   Lean 4; no endorsement by the original authors is implied. See README.md.
+-/
+
 public import Papers.arxiv_2308_07585.Prop4
 
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Calculus.SmoothSeries
+import Mathlib.Analysis.Complex.CauchyIntegral
 import Mathlib.Analysis.Normed.Group.Tannery
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
 # Small-Frequency Exponential `g(z)` and Horizontal Logarithmic Integrals
 
-Formalization of Theorem 2 (`\label{T2}`, `main.tex:451-523`) from Section 3 of S. Yu. Favorov,
-*"Generalized Fourier quasicrystals and almost periodic sets"* (`arXiv:2308.07585`):
+Formalization of Theorem 2 (`main.tex:451-523`) from Section 3 of S. Yu. Favorov,
+*"Generalized Fourier quasicrystals and almost periodic sets"* (`arXiv:2308.07585v1`):
 
 1. **Small-frequency exponential `g(z)` (`differentiable_smallFreqExponent`,
    `smallFreqExponent_sub_real_bound`, `smallFreqExponent_real_sublinear`)**:
@@ -47,8 +57,8 @@ Formalization of Theorem 2 (`\label{T2}`, `main.tex:451-523`) from Section 3 of 
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2308.07585`, `\eqref{F}`,
-  `\eqref{g}`): Theorem 2.
+* `main.tex` (`arXiv:2308.07585v1`, Equations (19)–(20), `main.tex:453,457`):
+  Theorem 2 (`main.tex:451-460`).
 -/
 
 open Filter MeasureTheory Metric Set
@@ -144,7 +154,7 @@ private lemma norm_smallFreqDerivTerm_le (b₀ : ℂ) {γ R : ℝ} (hγ0 : 0 < �
 
 public section
 
-/-- **Theorem 2 (`\label{T2}`, entireness of `g`):** the small-frequency exponential
+/-- **Theorem 2 (`main.tex:445`, entireness of `g`):** the small-frequency exponential
 `smallFreqExponent Γ b` is holomorphic everywhere on `ℂ`. -/
 theorem differentiable_smallFreqExponent {a : ℤ → ℝ} {Γ : Set ℝ} {b : ℝ → ℂ}
     (hft : IsPurePointTemperedFourier a Γ b) :
@@ -512,10 +522,10 @@ lemma canonicalEntireAP_strip_exp_growth {a : ℤ → ℝ} {Γ : Set ℝ} {b : �
 
 end
 
-@[expose] public section
+public section
 
 /-- Horizontal logarithmic derivative integral `∫_{0}^{x} (f'/f)(t + i y) dt` for `y ≠ 0`. -/
-noncomputable def horizLogIntegral (a : ℤ → ℝ) (y x : ℝ) : ℂ :=
+@[expose] noncomputable def horizLogIntegral (a : ℤ → ℝ) (y x : ℝ) : ℂ :=
   ∫ t in (0 : ℝ)..x,
     deriv (canonicalProduct a) ((t : ℂ) + (y : ℂ) * Complex.I) /
       canonicalProduct a ((t : ℂ) + (y : ℂ) * Complex.I)

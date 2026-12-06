@@ -444,6 +444,13 @@ private theorem oracleArityAtMost_padCircuit (n a r : ℕ) :
   refine oracleArityAtMost_comp (oracleArityAtMost_of_cost_eq_zero rfl) ?_
   exact oracleArityAtMost_append (oracleArityAtMost_mapOp _ _) (oracleArityAtMost_mapOp _ _)
 
+private theorem oracleFree_padCircuit (n a : ℕ) :
+    OracleFree (padCircuit toUnboundedOracle n a) := by
+  unfold padCircuit
+  refine oracleFree_append (oracleFree_wiring _) ?_
+  refine oracleFree_comp (oracleFree_wiring _) ?_
+  exact oracleFree_append (oracleFree_mapOp _) (oracleFree_mapOp _)
+
 /-- `eqLang` lies in `TC0Poly` (constant-depth reducible to `majority`), hence in `TC0`. -/
 theorem eqLang_mem_TC0Poly : eqLang ∈ TC0Poly := by
   refine ⟨4, fun _ => 2 * (2 + 1) + 2, fun n => n + (n + 2), by fun_prop, by fun_prop, fun n => ?_⟩
@@ -453,7 +460,7 @@ theorem eqLang_mem_TC0Poly : eqLang ∈ TC0Poly := by
       Circuit.oneGate (σ := unboundedOracleSignature) (.query (2 * k + (2 * k + 2))) id
     let C : Circuit unboundedOracleSignature (2 * k) 1 :=
       exactlyCircuitOfMajority toUnboundedOracle M k
-    refine ⟨C, fun x => ?_, ?_, ?_, ?_⟩
+    refine ⟨C, fun x => ?_, ?_, ?_, ?_, ?_⟩
     · funext o; rw [Subsingleton.elim o 0, single_apply]
       have hM : M.Computes (unboundedOracleInterp (Language.ofSlices majority))
           (single (majority (2 * k + (2 * k + 2)))) := by
@@ -474,9 +481,17 @@ theorem eqLang_mem_TC0Poly : eqLang ∈ TC0Poly := by
       · exact oracleArityAtMost_comp (oracleArityAtMost_mapOp _ _)
           (oracleArityAtMost_comp (oracleArityAtMost_oneGate_query _ _ le_rfl)
             (oracleArityAtMost_padCircuit _ _ _))
+    · unfold C exactlyCircuitOfMajority thresholdCircuitOfMajority
+      refine noOracleToOraclePath_binCircuit (.and 2) rfl ?_
+        (noOracleToOraclePath_notCircuit _ ?_)
+      · exact noOracleToOraclePath_comp_left (noOracleToOraclePath_oneGate_query _ _)
+          (oracleFree_padCircuit _ _)
+      · exact noOracleToOraclePath_comp_left (noOracleToOraclePath_oneGate_query _ _)
+          (oracleFree_padCircuit _ _)
   · refine ⟨Unbounded.constCircuit toUnboundedOracle false, fun x => ?_,
       (Unbounded.depth_constCircuit_le false).trans (by decide),
-      by rw [Unbounded.size_constCircuit]; dsimp only; omega, oracleArityAtMost_mapOp _ _⟩
+      by rw [Unbounded.size_constCircuit]; dsimp only; omega, oracleArityAtMost_mapOp _ _,
+      noOracleToOraclePath_mapOp _⟩
     funext o; rw [Subsingleton.elim o 0, single_apply, Unbounded.eval_constCircuit]
     symm; rw [Bool.eq_false_iff]; intro hm
     rw [Language.slice_eq_true_iff, mem_eqLang] at hm
@@ -581,7 +596,7 @@ theorem CDReducesBool.symmetric_to_eqLang {A : Language Bool}
   let C : Circuit unboundedOracleSignature n 1 :=
     ((Circuit.oneGate (σ := Unbounded.signature) (.or (n + 1)) id).mapOp toUnboundedOracle).comp
       (Circuit.pi branch)
-  refine ⟨C, fun x => ?_, ?_, ?_, ?_⟩
+  refine ⟨C, fun x => ?_, ?_, ?_, ?_, ?_⟩
   · funext o; rw [Subsingleton.elim o 0, single_apply, Bool.eq_iff_iff, hP x]
     simp only [C, Circuit.eval_comp, Circuit.eval_mapOp (I := Unbounded.interpretation),
       Circuit.eval_oneGate, Unbounded.interpretation_or, decide_eq_true_iff, Circuit.eval_pi,
@@ -619,6 +634,12 @@ theorem CDReducesBool.symmetric_to_eqLang {A : Language Bool}
         dsimp only [branch]; split_ifs
         · exact oracleArityAtMost_exactWeightViaEQ n r.val
         · exact oracleArityAtMost_mapOp _ _)
+  · refine noOracleToOraclePath_comp_right (oracleFree_mapOp _)
+      (noOracleToOraclePath_pi fun r => ?_)
+    dsimp only [branch]; split_ifs
+    · exact noOracleToOraclePath_comp_left (noOracleToOraclePath_oneGate_query _ _)
+        (oracleFree_mapOp _)
+    · exact noOracleToOraclePath_mapOp _
 
 /-- $\mathsf{MAJ} \le_{\mathrm{cd}} \mathsf{EQ}$. -/
 theorem majority_cdReduces_eqLang :

@@ -48,7 +48,7 @@ and 4.1 of Vladyslav Oles, *Computing the Gromov--Hausdorff distance using gradi
 
 In `sections/1_introduction.tex`, `tikz/nonbijective.tikz`, and
 `sections/4_numerical.tex`:
-- Section 1 (`\label{fig:nonbijective}`, `tikz/nonbijective.tikz`): `Fig1X`, `Fig1Y`, `fig1F`,
+- Section 1 (Figure 1, `tikz/nonbijective.tikz`): `Fig1X`, `Fig1Y`, `fig1F`,
   `fig1G`, `matrixDistortion_fig1_eq`, `ghDist_fig1_eq`, `bijection_matrixDistortion_fig1_ge`,
   `exists_bijection_matrixDistortion_fig1_eq`.
 - Section 4: `metricRadius`, `ghDist_ge_half_max_abs_diam_rad`,
@@ -71,11 +71,13 @@ namespace Papers.arxiv_2307_13660
 section FigureOne
 
 /-- Positive short-distance parameter used to define the unconditional metric on Figure 1. -/
+@[nolint defsWithUnderscore]
 noncomputable def fig1Short (a : ℝ) : ℝ :=
   if 0 < a then a else 1
 
 /-- Long-distance parameter exceeding `fig1Short a` used to define the unconditional metric on
 Figure 1. -/
+@[nolint defsWithUnderscore]
 noncomputable def fig1Long (a b : ℝ) : ℝ :=
   if 0 < a ∧ a ≤ b then b else fig1Short a + 1
 
@@ -88,12 +90,14 @@ private theorem fig1Short_le_fig1Long (a b : ℝ) : fig1Short a ≤ fig1Long a b
   · linarith [fig1Short_pos a]
 
 /-- Pairwise distance function on `Fin 4` for the space $X$ in Figure 1. -/
+@[nolint defsWithUnderscore]
 def fig1RawDistX (s l : ℝ) (i j : Fin 4) : ℝ :=
   if i = j then 0
   else if (i = 0 ∧ j = 1) ∨ (i = 1 ∧ j = 0) ∨ (i = 2 ∧ j = 3) ∨ (i = 3 ∧ j = 2) then s
   else l
 
 /-- Pairwise distance function on `Fin 4` for the space $Y$ in Figure 1. -/
+@[nolint defsWithUnderscore]
 def fig1RawDistY (s l : ℝ) (i j : Fin 4) : ℝ :=
   if i = j then 0
   else if i = 0 ∨ j = 0 then l
@@ -136,6 +140,8 @@ structure Fig1X (a b : ℝ) where
   /-- Underlying point index in `Fin 4`. -/
   val : Fin 4
 
+attribute [nolint defsWithUnderscore] Fig1X.val
+
 /-- The 4-point space $Y$ from Figure 1: an isolated apex $0$ at
 long distance $b$ from a 3-point cluster $\{1, 2, 3\}$ of pairwise short distance $a$. -/
 @[ext]
@@ -143,11 +149,15 @@ structure Fig1Y (a b : ℝ) where
   /-- Underlying point index in `Fin 4`. -/
   val : Fin 4
 
+attribute [nolint defsWithUnderscore] Fig1Y.val
+
 /-- Decidable equality on `Fig1X a b` inherited from `Fin 4`. -/
+@[nolint defsWithUnderscore]
 scoped instance (a b : ℝ) : DecidableEq (Fig1X a b) :=
   fun x y ↦ decidable_of_iff (x.val = y.val) Fig1X.ext_iff.symm
 
 /-- Decidable equality on `Fig1Y a b` inherited from `Fin 4`. -/
+@[nolint defsWithUnderscore]
 scoped instance (a b : ℝ) : DecidableEq (Fig1Y a b) :=
   fun x y ↦ decidable_of_iff (x.val = y.val) Fig1Y.ext_iff.symm
 
@@ -158,14 +168,17 @@ scoped instance (a b : ℝ) : Nonempty (Fig1X a b) := ⟨⟨0⟩⟩
 scoped instance (a b : ℝ) : Nonempty (Fig1Y a b) := ⟨⟨0⟩⟩
 
 /-- Finiteness of `Fig1X a b` via equivalence with `Fin 4`. -/
+@[nolint defsWithUnderscore]
 scoped instance (a b : ℝ) : Fintype (Fig1X a b) :=
   Fintype.ofEquiv (Fin 4) ⟨fun i ↦ ⟨i⟩, fun x ↦ x.val, fun _ ↦ rfl, fun _ ↦ rfl⟩
 
 /-- Finiteness of `Fig1Y a b` via equivalence with `Fin 4`. -/
+@[nolint defsWithUnderscore]
 scoped instance (a b : ℝ) : Fintype (Fig1Y a b) :=
   Fintype.ofEquiv (Fin 4) ⟨fun i ↦ ⟨i⟩, fun y ↦ y.val, fun _ ↦ rfl, fun _ ↦ rfl⟩
 
 /-- Metric space structure on `Fig1X a b` for Figure 1. -/
+@[nolint defsWithUnderscore]
 noncomputable scoped instance instMetricSpaceFig1X (a b : ℝ) : MetricSpace (Fig1X a b) where
   dist x y := fig1RawDistX (fig1Short a) (fig1Long a b) x.val y.val
   dist_self x := by exact fig1RawDistX_self _ _ x.val
@@ -177,6 +190,7 @@ noncomputable scoped instance instMetricSpaceFig1X (a b : ℝ) : MetricSpace (Fi
       ((fig1RawDistX_eq_zero_iff (fig1Short_pos a) (fig1Short_le_fig1Long a b) _ _).mp h)
 
 /-- Metric space structure on `Fig1Y a b` for Figure 1. -/
+@[nolint defsWithUnderscore]
 noncomputable scoped instance instMetricSpaceFig1Y (a b : ℝ) : MetricSpace (Fig1Y a b) where
   dist x y := fig1RawDistY (fig1Short a) (fig1Long a b) x.val y.val
   dist_self x := by exact fig1RawDistY_self _ _ x.val
@@ -203,7 +217,8 @@ private theorem dist_fig1Y_eq {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) (x y : Fi
 
 /-- Forward map $f : X \to Y$ in Figure 1 (`tikz/nonbijective.tikz`): $0 \mapsto 0, 1 \mapsto 0,
 2 \mapsto 2, 3 \mapsto 1$. -/
-@[expose] def fig1F (a b : ℝ) (x : Fig1X a b) : Fig1Y a b :=
+@[nolint defsWithUnderscore, expose]
+def fig1F (a b : ℝ) (x : Fig1X a b) : Fig1Y a b :=
   ⟨![0, 0, 2, 1] x.val⟩
 
 /-- Definitional formula for `fig1F`. -/
@@ -213,7 +228,8 @@ theorem fig1F_def (a b : ℝ) (x : Fig1X a b) :
 
 /-- Backward map $g : Y \to X$ in Figure 1 (`tikz/nonbijective.tikz`): $0 \mapsto 0, 1 \mapsto 3,
 2 \mapsto 2, 3 \mapsto 2$. -/
-@[expose] def fig1G (a b : ℝ) (y : Fig1Y a b) : Fig1X a b :=
+@[nolint defsWithUnderscore, expose]
+def fig1G (a b : ℝ) (y : Fig1Y a b) : Fig1X a b :=
   ⟨![0, 3, 2, 2] y.val⟩
 
 /-- Definitional formula for `fig1G`. -/
@@ -387,7 +403,8 @@ section NumericalProperties
 
 /-- Metric radius $\mathrm{rad}(X) = \min_{x \in X} \max_{x' \in X} d_X(x, x')$ of a finite
 nonempty pseudometric space. -/
-@[expose] def metricRadius (X : Type*) [Fintype X] [Nonempty X] [PseudoMetricSpace X] : ℝ :=
+@[nolint defsWithUnderscore, expose]
+def metricRadius (X : Type*) [Fintype X] [Nonempty X] [PseudoMetricSpace X] : ℝ :=
   Finset.univ.inf' Finset.univ_nonempty fun x : X ↦
     Finset.univ.sup' Finset.univ_nonempty fun x' : X ↦ dist x x'
 
@@ -504,24 +521,31 @@ theorem ghDist_eq_of_matrixDistortion_eq_diam_rad_lb {X Y : Type*} [Fintype X] [
     exact ghDist_ge_half_max_abs_diam_rad X Y
 
 /-- Decidable equality on `Metric.Scaled s X` inherited from `X`. -/
-scoped instance (s : ℝ≥0ˣ) (X : Type*) [DecidableEq X] : DecidableEq (Metric.Scaled s X) :=
+@[nolint defsWithUnderscore]
+scoped instance instDecidableEqScaled (s : ℝ≥0ˣ) (X : Type*) [DecidableEq X] :
+    DecidableEq (Metric.Scaled s X) :=
   Equiv.decidableEq (Metric.Scaled.equiv s X).symm
 
 /-- Nonemptiness of `Metric.Scaled s X` inherited from `X`. -/
-scoped instance (s : ℝ≥0ˣ) (X : Type*) [Nonempty X] : Nonempty (Metric.Scaled s X) :=
+scoped instance instNonemptyScaled (s : ℝ≥0ˣ) (X : Type*) [Nonempty X] :
+    Nonempty (Metric.Scaled s X) :=
   ⟨Metric.Scaled.mk (Classical.arbitrary X)⟩
 
 /-- Finiteness of `Metric.Scaled s X` inherited from `X`. -/
-scoped instance (s : ℝ≥0ˣ) (X : Type*) [Fintype X] : Fintype (Metric.Scaled s X) :=
+@[nolint defsWithUnderscore]
+scoped instance instFintypeScaled (s : ℝ≥0ˣ) (X : Type*) [Fintype X] :
+    Fintype (Metric.Scaled s X) :=
   Fintype.ofEquiv X (Metric.Scaled.equiv s X)
 
 /-- Reindexing equivalence between `(Metric.Scaled s X ⊕ Metric.Scaled s Y)` and `X ⊕ Y`. -/
-@[expose] def scaledSumEquiv (s : ℝ≥0ˣ) (X Y : Type*) :
+@[nolint defsWithUnderscore, expose]
+def scaledSumEquiv (s : ℝ≥0ˣ) (X Y : Type*) :
     (Metric.Scaled s X ⊕ Metric.Scaled s Y) ≃ (X ⊕ Y) :=
   Equiv.sumCongr (Metric.Scaled.equiv s X).symm (Metric.Scaled.equiv s Y).symm
 
 /-- Reindexing equivalence between `(Metric.Scaled s Y ⊕ Metric.Scaled s X)` and `Y ⊕ X`. -/
-@[expose] def scaledSumEquivSwap (s : ℝ≥0ˣ) (X Y : Type*) :
+@[nolint defsWithUnderscore, expose]
+def scaledSumEquivSwap (s : ℝ≥0ˣ) (X Y : Type*) :
     (Metric.Scaled s Y ⊕ Metric.Scaled s X) ≃ (Y ⊕ X) :=
   Equiv.sumCongr (Metric.Scaled.equiv s Y).symm (Metric.Scaled.equiv s X).symm
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wenxiong Chen, Lingwei Ma, "Gibbons'
-   conjecture for entire solutions of master equations", arXiv:2304.07888,
+   conjecture for entire solutions of master equations", arXiv:2304.07888 (v1),
    https://arxiv.org/abs/2304.07888, DOI: https://doi.org/10.1142/s0219199724500305. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -33,7 +33,7 @@ import Mathlib.Topology.MetricSpace.UniformConvergence
 # Directional and Vertical Sliding Monotonicity for Entire Master Equations
 
 This module formalizes Steps 1 and 2 of the direct sliding method in Section 4 of
-`arXiv:2304.07888` (`\label{Mainresult}`, `main.tex:1024-1378`) under standard Lean axioms,
+`arXiv:2304.07888v1` (Theorem 1.1, `main.tex:1024-1378`) under standard Lean axioms,
 establishing directional strict monotonicity `u(x, t) < u(x + λ ν, t)` along every direction `ν`
 with `ν_n > 0` (and in particular along the vertical axis `e_n`).
 
@@ -57,20 +57,20 @@ hole occurring when `n = 1` in `main.tex:1229-1239`, the compactness contradicti
 
 ## Main declarations
 
-* `Papers.«arxiv-2304.07888».slideDiff_nonpos_of_large`: Section 4 Step 1 initial sliding bound for
+* `Papers.arxiv_2304_07888.slideDiff_nonpos_of_large`: Section 4 Step 1 initial sliding bound for
   large `λ` along any direction `ν` with `0 < lastCoord ν`.
-* `Papers.«arxiv-2304.07888».slideDiff_nonpos`: Section 4 Step 2 weak sliding monotonicity
+* `Papers.arxiv_2304_07888.slideDiff_nonpos`: Section 4 Step 2 weak sliding monotonicity
   `u(x, t) ≤ u(x + λ ν, t)` for all `λ ≥ 0` and `0 < lastCoord ν`.
-* `Papers.«arxiv-2304.07888».slideDiff_neg`: Section 4 Step 2 strict directional sliding
+* `Papers.arxiv_2304_07888.slideDiff_neg`: Section 4 Step 2 strict directional sliding
   monotonicity `u(x, t) < u(x + λ ν, t)` for all `λ > 0` and `0 < lastCoord ν`.
-* `Papers.«arxiv-2304.07888».vertSlideDiff_neg`,
-  `Papers.«arxiv-2304.07888».strictMono_lastCoord_of_masterEquation`: vertical specialization
+* `Papers.arxiv_2304_07888.vertSlideDiff_neg`,
+  `Papers.arxiv_2304_07888.strictMono_lastCoord_of_masterEquation`: vertical specialization
   along `e_n` and strict monotonicity of `x_n ↦ u(x', x_n, t)`.
 
 ## Source correspondence
 
-* Section 4 Step 1 (`\eqref{Main1}`–`\eqref{Main5}`): `main.tex:1024-1095`.
-* Section 4 Step 2 (`\eqref{Main6}`–`\eqref{Main21}`): `main.tex:1097-1367`.
+* Section 4 Step 1 (Eq. (5.2)–Eq. (5.6)): `main.tex:1024-1095`.
+* Section 4 Step 2 (Eq. (5.7)–Eq. (5.21)): `main.tex:1097-1367`.
 * Directional step (`0 < ν_n`): `main.tex:1371-1374`.
 
 ## Formalization notes
@@ -225,7 +225,7 @@ private lemma masterOperator_bound_of_bdd_Icc {n : ℕ} {s : ℝ}
 
 /-! ### 2. Step 1: Initial Sliding Comparison for Large Shifts (`slideDiff_nonpos_of_large`) -/
 
-/-- **Section 4 Step 1 (`\eqref{Main1}`–`\eqref{Main5}`)**: for any entire bounded solution `u`
+/-- **Section 4 Step 1 (Eq. (5.2)–Eq. (5.6))**: for any entire bounded solution `u`
 of `(∂_t - Δ)^s u = f(t, u)` satisfying `TendstoUniformlyLastCoord u` and
 `IsTailNonincreasing f δ`, and for any direction `ν` with `0 < lastCoord ν`, there exists `a > 0`
 such that `slideDiff u ν lam p ≤ 0` everywhere on `ℝ^n × ℝ` for all `lam ≥ 2a / lastCoord ν`. -/
@@ -1021,7 +1021,7 @@ private theorem slideDiff_nonpos_of_slab_nonpos {n : ℕ} [NeZero n] {s α : ℝ
   have hA_le : A ≤ A / 2 := csSup_le hS_ne (by rintro _ ⟨p, rfl⟩; exact hw_le_half p)
   linarith
 
-/-- **Section 4 Step 2 (weak monotonicity, `\eqref{Main15}`)**: under the repaired uniform-in-`t`
+/-- **Section 4 Step 2 (weak monotonicity, Eq. (5.16))**: under the repaired uniform-in-`t`
 boundedness and equicontinuity hypotheses on `f`, any entire solution of `(∂_t - Δ)^s u = f(t, u)`
 satisfying `TendstoUniformlyLastCoord u` and `IsTailNonincreasing f δ` satisfies
 `u(x, t) ≤ u(x + λ ν, t)` for all `λ ≥ 0` and every `ν` with `0 < lastCoord ν`. -/
@@ -1142,9 +1142,9 @@ theorem slideDiff_nonpos {n : ℕ} [NeZero n] {s α : ℝ}
   rw [← hlam₀_zero] at hlam
   exact hlam₀_mem.2 lam hlam p
 
-/-! ### 4. Strict Directional and Vertical Monotonicity (`\eqref{Main21}`) -/
+/-! ### 4. Strict Directional and Vertical Monotonicity (Eq. (5.21)) -/
 
-/-- **Section 4 Step 2 (strict directional monotonicity, `\eqref{Main21}`)**: under the hypotheses
+/-- **Section 4 Step 2 (strict directional monotonicity, Eq. (5.21))**: under the hypotheses
 of `slideDiff_nonpos`, `u(x, t) < u(x + λ ν, t)` everywhere on `ℝ^n × ℝ` for every `λ > 0` and
 every direction `ν` with `0 < lastCoord ν`. -/
 theorem slideDiff_neg {n : ℕ} [NeZero n] {s α : ℝ}

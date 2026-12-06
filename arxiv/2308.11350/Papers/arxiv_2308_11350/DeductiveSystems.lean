@@ -81,10 +81,12 @@ public section
 namespace Papers.arxiv_2308_11350
 
 /-- The type $2^P \setminus \{\emptyset\}$ of nonempty subsets of $P$. -/
+@[nolint defsWithUnderscore]
 abbrev NonemptySubset (P : Type*) :=
   {A : Set P // A.Nonempty}
 
 /-- Embed an element $x \in P$ into $2^P \setminus \{\emptyset\}$ as the singleton $\{x\}$. -/
+@[nolint defsWithUnderscore]
 def singletonNE {P : Type*} (x : P) : NonemptySubset P :=
   ⟨{x}, Set.singleton_nonempty x⟩
 
@@ -110,6 +112,7 @@ section BoundedOrderACC
 variable {P : Type*} [PartialOrder P] [BoundedOrder P] [WellFoundedGT P]
 
 /-- Element unsharp implication $a \to b$ packaged as a nonempty subset of $P$. -/
+@[nolint defsWithUnderscore]
 def elemImpNE (a b : P) : NonemptySubset P :=
   ⟨elemImp a b, elemImp_nonempty a b⟩
 
@@ -119,6 +122,7 @@ lemma elemImpNE_def (a b : P) : elemImpNE a b = ⟨elemImp a b, elemImp_nonempty
 lemma val_elemImpNE (a b : P) : (elemImpNE a b : Set P) = elemImp a b := by rfl
 
 /-- Subset unsharp implication $A \to B$ packaged as a nonempty subset of $P$. -/
+@[nolint defsWithUnderscore]
 def setImpNE (A B : NonemptySubset P) : NonemptySubset P :=
   ⟨setImp A.1 B.1, setImp_nonempty A.1 B.2⟩
 
@@ -129,6 +133,7 @@ lemma setImpNE_def (A B : NonemptySubset P) :
 lemma val_setImpNE (A B : NonemptySubset P) : (setImpNE A B : Set P) = setImp A.1 B.1 := by rfl
 
 /-- Element unsharp conjunction $a \odot b$ packaged as a nonempty subset of $P$. -/
+@[nolint defsWithUnderscore]
 def elemConjNE (a b : P) : NonemptySubset P :=
   ⟨elemConj a b, elemConj_nonempty a b⟩
 
@@ -138,6 +143,7 @@ lemma elemConjNE_def (a b : P) : elemConjNE a b = ⟨elemConj a b, elemConj_none
 lemma val_elemConjNE (a b : P) : (elemConjNE a b : Set P) = elemConj a b := by rfl
 
 /-- Subset unsharp conjunction $A \odot B$ packaged as a nonempty subset of $P$. -/
+@[nolint defsWithUnderscore]
 def setConjNE (A B : NonemptySubset P) : NonemptySubset P :=
   ⟨setConj A.1 B.1, setConj_nonempty A.2 B.2⟩
 
@@ -246,6 +252,7 @@ theorem IsDeductiveSystem.modus_ponens {D : Set (NonemptySubset P)} (hD : IsDedu
 /-- An equivalence relation $\Phi$ on $2^P \setminus \{\emptyset\}$ satisfies the *substitution
 property with respect to $\odot$* if $\{\top\} \mathrel{\Phi} (x \to y)$ implies
 $\{x\} \odot \{\top\} \mathrel{\Phi} \{x\} \odot (x \to y)$ for all $x, y \in P$. -/
+@[nolint defsWithUnderscore]
 def HasSubstConj (Φ : Setoid (NonemptySubset P)) : Prop :=
   ∀ x y : P,
     Φ (singletonNE (⊤ : P)) (elemImpNE x y) →
@@ -289,6 +296,7 @@ variable {P : Type*} [Top P]
 /-- The kernel
 $[\{\top\}]\Phi = \{A \in 2^P \setminus \{\emptyset\} \mid \{\top\} \mathrel{\Phi} A\}$ of an
 equivalence relation $\Phi$ on $2^P \setminus \{\emptyset\}$. -/
+@[nolint defsWithUnderscore]
 def kernelClass (Φ : Setoid (NonemptySubset P)) : Set (NonemptySubset P) :=
   {A : NonemptySubset P | Φ (singletonNE (⊤ : P)) A}
 
@@ -306,6 +314,7 @@ section Csakany
 variable {P : Type*} [PartialOrder P]
 
 /-- The Csákány-type binary operator $t(x, y) := (x \to y) \odot (y \to x)$ on $P$. -/
+@[nolint defsWithUnderscore]
 def csakanyTerm (x y : P) : Set P :=
   setConj (elemImp x y) (elemImp y x)
 
@@ -418,6 +427,7 @@ theorem isDeductiveSystem_kernelClass {Φ : Setoid (NonemptySubset P)}
 /-- The binary relation $\Theta(E)$ on $2^P \setminus \{\emptyset\}$ induced by a subset
 $E \subseteq 2^P \setminus \{\emptyset\}$, holding on $(A, B)$ if and only if $A \to B \in E$ and
 $B \to A \in E$. -/
+@[nolint defsWithUnderscore]
 def inducedRel (E : Set (NonemptySubset P)) (A B : NonemptySubset P) : Prop :=
   setImpNE A B ∈ E ∧ setImpNE B A ∈ E
 

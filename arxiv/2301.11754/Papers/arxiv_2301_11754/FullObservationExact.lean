@@ -17,7 +17,7 @@ public import Papers.arxiv_2301_11754.FullObservationBounds
 
 Three-probability binary-entropy triangle inequality (`Lemma 3`, and `Appendix C`) and closed-form
 optimality of `Algorithm 1` for binary private data and $(3, 2)$ systems (`Theorem 3`,
-`Eqs. (11)-(15)`) for `arXiv:2301.11754v1`.
+`Eqs. (20)-(21)`, `main.tex:858-868`) for `arXiv:2301.11754v1`.
 
 ## Main declarations
 
@@ -25,23 +25,30 @@ optimality of `Algorithm 1` for binary private data and $(3, 2)$ systems (`Theor
   $H_b(p_i) \le H_b(p_j) + H_b(p_k)$ for ternary probability vectors (`Lemma 3`, `Appendix C`).
 - `Papers.arxiv_2301_11754.fullTradeoff_zero_eq_of_card_two`,
   `Papers.arxiv_2301_11754.alg1_optimal_of_card_two`: closed-form formula for $G_0(X, Y)$ and
-  optimality of `Algorithm 1` when $|\mathcal{X}| = 2$ (`Theorem 3`, `Eq. (11)`).
+  optimality of `Algorithm 1` when $|\mathcal{X}| = 2$ (`Theorem 3`, `Eq. (20)`).
 - `Papers.arxiv_2301_11754.fullTradeoff_zero_eq_of_card_three_two`,
   `Papers.arxiv_2301_11754.alg1_optimal_of_card_three_two`: simplex-tableau closed-form formula
   for $G_0(X, Y)$ and optimality of `Algorithm 1` when $(|\mathcal{X}|, |\mathcal{Y}|) = (3, 2)$
-  (`Theorem 3`, `Eqs. (12)-(15)`).
+  (`Theorem 3`, `Eq. (21)`).
 
 ## Source correspondence
 
-- Section III (`Lemma 3`) and `Appendix C`:
+- Section III (`Lemma 3`, `Eq. (19)`) and `Appendix C`:
   `binEntropy2_le_add_of_sum_three`.
-- Section III (`Theorem 3`, `Eqs. (11)-(15)`): `fullTradeoff_zero_eq_of_card_two`,
-  `alg1_optimal_of_card_two`, `exists_ordered_triple_of_card_three_two`,
-  `fullTradeoff_zero_eq_of_card_three_two`, `alg1_optimal_of_card_three_two`.
+- Section III (`Theorem 3`, `Eqs. (20)-(21)`, `main.tex:858-868`):
+  `fullTradeoff_zero_eq_of_card_two`, `alg1_optimal_of_card_two`,
+  `exists_ordered_triple_of_card_three_two`, `fullTradeoff_zero_eq_of_card_three_two`,
+  `alg1_optimal_of_card_three_two`.
 
 ## Formalization Notes
 
-None.
+- In the $(|\mathcal{X}|, |\mathcal{Y}|) = (3, 2)$ case of `Theorem 3` (`Eq. (21)`,
+  `main.tex:863-868`), `exists_ordered_triple_of_card_three_two`,
+  `fullTradeoff_zero_eq_of_card_three_two`, and `alg1_optimal_of_card_three_two` state the paper's
+  implicit full-support convention `hx : ∀ x : X, jointFst pXY x ≠ 0` explicitly so that the
+  conditional distributions $p_{Y \mid X}(\cdot \mid x)$ are well-defined on all three symbols
+  $x \in \mathcal{X}$. The binary case (`fullTradeoff_zero_eq_of_card_two` and
+  `alg1_optimal_of_card_two`) holds unconditionally without `hx`.
 -/
 
 public section
@@ -213,46 +220,63 @@ theorem fullTradeoff_zero_eq_of_card_two [Fintype X] [Nonempty X] [Fintype Y] [N
 /-- Optimality of the water-filling mechanism `alg1Channel` for zero-leakage full-observation
 privacy when $X$ is binary ($|\mathcal{X}| = 2$). -/
 theorem alg1_optimal_of_card_two [Fintype X] [Nonempty X] [Fintype Y] [Nonempty Y] [DecidableEq Y]
-    (hX : Fintype.card X = 2) (pXY : PMF (X × Y)) (hx : ∀ x : X, jointFst pXY x ≠ 0) :
+    (hX : Fintype.card X = 2) (pXY : PMF (X × Y)) :
     mutualInfo2 (fullYU pXY (alg1Channel (condKernelYX pXY))) = fullTradeoff pXY 0 := by
-  let pYX := condKernelYX pXY
-  have hcomm : ∀ y : Y, commonMinYX pYX y =
-      Finset.univ.inf' Finset.univ_nonempty fun x : X ↦ condProbYX pXY y x := fun y ↦ by
-    rw [commonMinYX_def]
-    congr 1; ext x
-    exact pmfReal_condKernelYX_of_ne pXY (hx x) y
-  have hge := mutualInfo2_fullYU_alg1Channel_ge pYX (jointFst pXY)
-  have hle := le_fullTradeoff (mutualInfo2_fullXU_alg1Channel pYX (jointFst pXY)).le
-  rw [channelJoint_condKernelYX] at hge hle
-  simp_rw [hcomm] at hge
-  rw [fullTradeoff_zero_eq_of_card_two hX pXY] at hle ⊢
-  have hrhs_nn : 0 ≤ entropy2 (jointSnd pXY) -
-      (1 - ∑ y : Y, Finset.univ.inf' Finset.univ_nonempty fun x : X ↦ condProbYX pXY y x) *
-        entropy2 (jointFst pXY) :=
-    (fullTradeoff_nonneg pXY 0).trans (by rw [fullTradeoff_zero_eq_of_card_two hX pXY])
-  have hmin_le : min (entropy2 (jointFst pXY)) (log2 (Fintype.card Y : ℝ)) ≤
-      entropy2 (jointFst pXY) := min_le_left _ _
-  have hcoef_nn : 0 ≤ 1 - ∑ y : Y,
-      Finset.univ.inf' Finset.univ_nonempty fun x : X ↦ condProbYX pXY y x := by
-    obtain ⟨x₀⟩ := ‹Nonempty X›
-    have hsum_cond : ∑ y : Y, condProbYX pXY y x₀ = 1 := by
-      simp_rw [condProbYX_apply, ← Finset.sum_div, ← pmfReal_jointFst]
-      exact div_self ((pmfReal_pos_iff _ _).2 (hx x₀)).ne'
-    have hsum_le : (∑ y : Y,
-        Finset.univ.inf' Finset.univ_nonempty fun x : X ↦ condProbYX pXY y x) ≤ 1 := by
-      rw [← hsum_cond]
-      exact Finset.sum_le_sum fun y _ ↦ Finset.inf'_le _ (Finset.mem_univ x₀)
-    linarith
-  have hpos_le : entropy2 (jointSnd pXY) -
-      (1 - ∑ y : Y, Finset.univ.inf' Finset.univ_nonempty fun x : X ↦ condProbYX pXY y x) *
-        entropy2 (jointFst pXY) ≤
-      posPart (entropy2 (jointSnd pXY) -
+  by_cases hx : ∀ x : X, jointFst pXY x ≠ 0
+  · let pYX := condKernelYX pXY
+    have hcomm : ∀ y : Y, commonMinYX pYX y =
+        Finset.univ.inf' Finset.univ_nonempty fun x : X ↦ condProbYX pXY y x := fun y ↦ by
+      rw [commonMinYX_def]
+      congr 1; ext x
+      exact pmfReal_condKernelYX_of_ne pXY (hx x) y
+    have hge := mutualInfo2_fullYU_alg1Channel_ge pYX (jointFst pXY)
+    have hle := le_fullTradeoff (mutualInfo2_fullXU_alg1Channel pYX (jointFst pXY)).le
+    rw [channelJoint_condKernelYX] at hge hle
+    simp_rw [hcomm] at hge
+    rw [fullTradeoff_zero_eq_of_card_two hX pXY] at hle ⊢
+    have hrhs_nn : 0 ≤ entropy2 (jointSnd pXY) -
         (1 - ∑ y : Y, Finset.univ.inf' Finset.univ_nonempty fun x : X ↦ condProbYX pXY y x) *
-          min (entropy2 (jointFst pXY)) (log2 (Fintype.card Y : ℝ))) := by
-    rw [posPart_def]
-    refine le_max_of_le_right ?_
-    nlinarith
-  exact le_antisymm hle (hpos_le.trans hge)
+          entropy2 (jointFst pXY) :=
+      (fullTradeoff_nonneg pXY 0).trans (by rw [fullTradeoff_zero_eq_of_card_two hX pXY])
+    have hmin_le : min (entropy2 (jointFst pXY)) (log2 (Fintype.card Y : ℝ)) ≤
+        entropy2 (jointFst pXY) := min_le_left _ _
+    have hcoef_nn : 0 ≤ 1 - ∑ y : Y,
+        Finset.univ.inf' Finset.univ_nonempty fun x : X ↦ condProbYX pXY y x := by
+      obtain ⟨x₀⟩ := ‹Nonempty X›
+      have hsum_cond : ∑ y : Y, condProbYX pXY y x₀ = 1 := by
+        simp_rw [condProbYX_apply, ← Finset.sum_div, ← pmfReal_jointFst]
+        exact div_self ((pmfReal_pos_iff _ _).2 (hx x₀)).ne'
+      have hsum_le : (∑ y : Y,
+          Finset.univ.inf' Finset.univ_nonempty fun x : X ↦ condProbYX pXY y x) ≤ 1 := by
+        rw [← hsum_cond]
+        exact Finset.sum_le_sum fun y _ ↦ Finset.inf'_le _ (Finset.mem_univ x₀)
+      linarith
+    have hpos_le : entropy2 (jointSnd pXY) -
+        (1 - ∑ y : Y, Finset.univ.inf' Finset.univ_nonempty fun x : X ↦ condProbYX pXY y x) *
+          entropy2 (jointFst pXY) ≤
+        posPart (entropy2 (jointSnd pXY) -
+          (1 - ∑ y : Y, Finset.univ.inf' Finset.univ_nonempty fun x : X ↦ condProbYX pXY y x) *
+            min (entropy2 (jointFst pXY)) (log2 (Fintype.card Y : ℝ))) := by
+      rw [posPart_def]
+      refine le_max_of_le_right ?_
+      nlinarith
+    exact le_antisymm hle (hpos_le.trans hge)
+  · push Not at hx
+    obtain ⟨x₀, hx₀⟩ := hx
+    obtain ⟨x₁, hx₀₁, _⟩ := card_two_exists_other hX x₀
+    have hHX0 : entropy2 (jointFst pXY) = 0 := by
+      rw [entropy2_card_two (jointFst pXY) hx₀₁ hX, (pmfReal_eq_zero_iff _ _).2 hx₀,
+        binEntropy2_zero]
+    have hlog_nn : 0 ≤ log2 (Fintype.card Y : ℝ) := by
+      rw [← log2_one]
+      exact log2_le_log2 zero_lt_one (by exact_mod_cast Fintype.card_pos (α := Y))
+    have hge := mutualInfo2_fullYU_alg1Channel_ge (condKernelYX pXY) (jointFst pXY)
+    rw [channelJoint_condKernelYX, hHX0, min_eq_left hlog_nn, mul_zero, sub_zero,
+      posPart_of_nonneg (entropy2_nonneg _)] at hge
+    have hle := le_fullTradeoff
+      (mutualInfo2_fullXU_alg1Channel (condKernelYX pXY) (jointFst pXY)).le
+    rw [channelJoint_condKernelYX] at hle
+    exact le_antisymm hle ((fullTradeoff_le_entropy pXY 0).trans hge)
 
 /-- Existence of a pairwise distinct labeling $x_1, x_2, x_3 \in \mathcal{X}$ with
 $x_1 \in \arg\min_x p(y_1 \mid x)$ and $x_2 \in \arg\min_x p(y_2 \mid x)$ when

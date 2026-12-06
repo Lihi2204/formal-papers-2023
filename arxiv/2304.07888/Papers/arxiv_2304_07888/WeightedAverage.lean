@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wenxiong Chen, Lingwei Ma, "Gibbons'
-   conjecture for entire solutions of master equations", arXiv:2304.07888,
+   conjecture for entire solutions of master equations", arXiv:2304.07888 (v1),
    https://arxiv.org/abs/2304.07888, DOI: https://doi.org/10.1142/s0219199724500305. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -28,35 +28,34 @@ import Mathlib.Topology.Semicontinuity.Basic
 
 This module formalizes the generalized weighted average inequality for the fractional heat master
 operator `(∂_t - Δ)^s` (`0 < s < 1`) at global past maximum points, its subsolution form,
-and the resulting parabolic maximum principle on bounded spatial domains in `arXiv:2304.07888`,
+and the resulting parabolic maximum principle on bounded spatial domains in `arXiv:2304.07888v1`,
 proved under standard Lean axioms.
 
 ## Main declarations
 
-* `Papers.«arxiv-2304.07888».weighted_average_measure_eq_one`,
-  `Papers.«arxiv-2304.07888».weighted_average_measure_Iic_eq_one`: unit-mass normalization of the
+* `Papers.arxiv_2304_07888.weighted_average_measure_eq_one`,
+  `Papers.arxiv_2304_07888.weighted_average_measure_Iic_eq_one`: unit-mass normalization of the
   exterior parabolic cone measure on `B_r(x₀)ᶜ × (-∞, t₀ - r²)` and `B_r(x₀)ᶜ × (-∞, t₀ - r²]`.
-* `Papers.«arxiv-2304.07888».weighted_average_inequality`,
-  `Papers.«arxiv-2304.07888».weighted_average_inequality_univ`,
-  `Papers.«arxiv-2304.07888».weighted_average_inequality_Iic`: generalized weighted average
+* `Papers.arxiv_2304_07888.weighted_average_inequality`,
+  `Papers.arxiv_2304_07888.weighted_average_inequality_univ`,
+  `Papers.arxiv_2304_07888.weighted_average_inequality_Iic`: generalized weighted average
   inequality bounding `u(x₀, t₀)` at a global past maximum in terms of `(∂_t - Δ)^s u(x₀, t₀)`
   and the exterior parabolic cone average of `u`.
-* `Papers.«arxiv-2304.07888».weighted_average_inequality_subsolution`,
-  `Papers.«arxiv-2304.07888».weighted_average_inequality_subsolution_univ`,
-  `Papers.«arxiv-2304.07888».weighted_average_inequality_subsolution_Iic`: subsolution weighted
+* `Papers.arxiv_2304_07888.weighted_average_inequality_subsolution`,
+  `Papers.arxiv_2304_07888.weighted_average_inequality_subsolution_univ`,
+  `Papers.arxiv_2304_07888.weighted_average_inequality_subsolution_Iic`: subsolution weighted
   average bound when `(∂_t - Δ)^s u(x₀, t₀) ≤ 0`.
-* `Papers.«arxiv-2304.07888».maximum_principle_bounded_domain`: maximum principle on bounded open
+* `Papers.arxiv_2304_07888.maximum_principle_bounded_domain`: maximum principle on bounded open
   domains `Ω ⊂ ℝ^n` over `(t₁, t₂]` under initial and exterior nonpositivity.
-* `Papers.«arxiv-2304.07888».exists_strict_subsolution_bounded_cylinder`: non-constant smooth
+* `Papers.arxiv_2304_07888.exists_strict_subsolution_bounded_cylinder`: non-constant smooth
   space-time subsolution witness on `B_1(0) × (0, 1]` jointly instantiating all hypotheses of
   `maximum_principle_bounded_domain`.
 
 ## Source correspondence
 
-* Theorem 1.2 (`\label{weightAveIneq}`, `\eqref{WAI}`, `\eqref{measure}`) and Section 3 proof:
-  `main.tex:474-487`, `794-827`.
-* Remark 1.3 (`\eqref{WAIS}`): `main.tex:500-518`.
-* Corollary 1.3 (`\label{MPBD}`, `\eqref{MP1}`): `main.tex:521-541`.
+* Theorem 1.2 (Eq. (1.12), Eq. (1.13)) and Section 3 proof: `main.tex:474-487`, `794-827`.
+* Remark 1.3 (Eq. (1.14)): `main.tex:500-518`.
+* Corollary 1.3 (Eq. (1.15)): `main.tex:521-541`.
 -/
 
 public section

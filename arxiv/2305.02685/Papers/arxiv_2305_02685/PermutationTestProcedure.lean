@@ -40,8 +40,12 @@ and `350–386`) of Ciszewski, Söhl, Leenen, van Trigt, and Jongbloed (`arXiv:2
   from `PaperLib.Statistics.Resampling.PermutationTest`).
 - **Finite-sample Type-I error control ($\le \alpha$)**: Exact permutation test level validity
   (`measureReal_permRSquared_randomizationPValue_le`, `measureReal_permRSquared_quantile_reject_le`,
-  `measureReal_iid_permRSquared_quantile_reject_le`) and $+1$-adjusted Monte Carlo permutation test
-  level validity (`measureReal_prod_permRSquared_monteCarloPValue_le`).
+  `measureReal_iid_permRSquared_quantile_reject_le`,
+  `measureReal_iid_permRSquared_randomizationPValue_le_of_evalFactor`,
+  `measureReal_iid_permRSquared_quantile_reject_le_of_evalFactor`) and $+1$-adjusted Monte Carlo
+  permutation test level validity (`measureReal_prod_permRSquared_monteCarloPValue_le`,
+  `measureReal_iid_prod_permRSquared_monteCarloPValue_le_of_evalFactor`) under both $Y \perp X$ and
+  $H_0 : Y \perp (f(X))_{f \in \mathcal{F}}$ for $\mathcal{F}$-evaluation-factorizing estimators.
 - **Small-sample permutation exceedance phenomenon**: `exists_smallSample_permRSquared_gt`
   exhibits a concrete nonlinear regression sample ($n = 3$, $Y = X^2$) where an affine empirical
   risk minimizer attains $R^2 = 0$ on the original pairing $(x, y)$ yet strictly positive
@@ -57,7 +61,11 @@ and `350–386`) of Ciszewski, Söhl, Leenen, van Trigt, and Jongbloed (`arXiv:2
     `measureReal_permRSquared_randomizationPValue_le`,
     `measureReal_permRSquared_quantile_reject_le`,
     `measureReal_iid_permRSquared_quantile_reject_le`,
-    `measureReal_prod_permRSquared_monteCarloPValue_le`.
+    `isGroupInvariantLaw_iid_evalDataset`,
+    `measureReal_iid_permRSquared_randomizationPValue_le_of_evalFactor`,
+    `measureReal_iid_permRSquared_quantile_reject_le_of_evalFactor`,
+    `measureReal_prod_permRSquared_monteCarloPValue_le`,
+    `measureReal_iid_prod_permRSquared_monteCarloPValue_le_of_evalFactor`.
   - Sections 2.1 and 2.2 (`lines 160–167`, `378–386`): `exists_smallSample_permRSquared_gt`.
 
 ## Formalization Notes
@@ -67,7 +75,7 @@ results in this module. See `README.md#formalization-notes` and
 `PermutationCounterexample.lean` for the conditioning discrepancy in Propositions 1 and 2.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2305_02685
 
@@ -83,6 +91,7 @@ variable {𝒳 : Type*} {n : ℕ}
 /-- Action of a response permutation $\tau \in \mathrm{Perm}(\mathrm{Fin}\,n)$ on a dataset
 $(x, y) \in \mathcal{X}^n \times \mathbb{R}^n$, preserving predictors $x$ and reindexing responses
 to $i \mapsto y_{\tau(i)}$. -/
+@[expose, nolint defsWithUnderscore]
 def permResponse (τ : Equiv.Perm (Fin n)) (x : Fin n → 𝒳) (y : Fin n → ℝ) :
     (Fin n → 𝒳) × (Fin n → ℝ) :=
   (x, fun i ↦ y (τ i))
@@ -118,12 +127,14 @@ theorem permResponse_mul (τ₁ τ₂ : Equiv.Perm (Fin n)) (x : Fin n → 𝒳)
 /-- Scoped right-reindexing `SMul` of `DomMulAct (Equiv.Perm (Fin n))` on dataset pairs
 `(Fin n → 𝒳) × (Fin n → ℝ)` acting solely on the response vector (overriding componentwise
 `Prod.instSMul`). -/
+@[nolint defsWithUnderscore]
 scoped instance (priority := high) instSMulDomMulActDataset :
     SMul (DomMulAct (Equiv.Perm (Fin n))) ((Fin n → 𝒳) × (Fin n → ℝ)) where
   smul g xy := permResponse (DomMulAct.mk.symm g) xy.1 xy.2
 
 /-- Scoped right-reindexing `MulAction` of `DomMulAct (Equiv.Perm (Fin n))` on dataset pairs
 `(Fin n → 𝒳) × (Fin n → ℝ)` acting solely on the response vector. -/
+@[nolint defsWithUnderscore]
 scoped instance (priority := high) instMulActionDomMulActDataset :
     MulAction (DomMulAct (Equiv.Perm (Fin n))) ((Fin n → 𝒳) × (Fin n → ℝ)) where
   one_smul xy := permResponse_one xy.1 xy.2
@@ -143,6 +154,7 @@ scoped instance instMeasurableConstSMulDomMulActDataset [MeasurableSpace 𝒳] :
 
 /-- Sample $R^2$ test statistic $T(x, y) = R^2(\hat{f}(x, y); x, y)$ evaluated on a dataset
 $(x, y)$ with refitted estimator $\hat{f}(x, y)$ (Steps 1–2 of Section 2.2). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def permRSquaredStat (fHat : (Fin n → 𝒳) → (Fin n → ℝ) → (𝒳 → ℝ))
     (xy : (Fin n → 𝒳) × (Fin n → ℝ)) : ℝ :=
   sampleRSquared (fHat xy.1 xy.2) xy.1 xy.2
@@ -183,6 +195,7 @@ variable {𝒳 : Type*} {n : ℕ}
 /-- Exact permutation null distribution of $R^2$ obtained by pushing forward the uniform
 distribution on $\mathrm{Perm}(\mathrm{Fin}\,n)$ along
 $\tau \mapsto R^2(\hat{f}(x, y_\tau); x, y_\tau)$ (Section 2.2, `lines 359–361`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def exactPermRSquaredMeasure (fHat : (Fin n → 𝒳) → (Fin n → ℝ) → (𝒳 → ℝ))
     (x : Fin n → 𝒳) (y : Fin n → ℝ) : Measure ℝ :=
   let : MeasurableSpace (Equiv.Perm (Fin n)) := ⊤
@@ -199,6 +212,7 @@ lemma exactPermRSquaredMeasure_def (fHat : (Fin n → 𝒳) → (Fin n → ℝ) 
 
 /-- Monte Carlo permutation null distribution of $R^2$ obtained from $B$ permutations
 $\tau_0, \dots, \tau_{B-1} \in \mathrm{Perm}(\mathrm{Fin}\,n)$ (Section 2.2, Step 2). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def mcPermRSquaredMeasure {B : ℕ} (fHat : (Fin n → 𝒳) → (Fin n → ℝ) → (𝒳 → ℝ))
     (x : Fin n → 𝒳) (y : Fin n → ℝ) (τs : Fin B → Equiv.Perm (Fin n)) : Measure ℝ :=
   (uniformOn (Set.univ : Set (Fin B))).map
@@ -237,6 +251,7 @@ instance isProbabilityMeasure_mcPermRSquaredMeasure {B : ℕ} [NeZero B]
 
 /-- Quantile $q_t$ of the exact permutation null distribution of $R^2$ (Step 3 of Section 2.2,
 with $t = 1 - \alpha$). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def exactPermQuantile (fHat : (Fin n → 𝒳) → (Fin n → ℝ) → (𝒳 → ℝ))
     (x : Fin n → 𝒳) (y : Fin n → ℝ) (t : ℝ) : ℝ :=
   (exactPermRSquaredMeasure fHat x y).quantile t
@@ -248,6 +263,7 @@ lemma exactPermQuantile_def (fHat : (Fin n → 𝒳) → (Fin n → ℝ) → (�
 
 /-- Quantile $q_t$ of the Monte Carlo permutation null distribution of $R^2$ (Step 3 of Section 2.2,
 with $t = 1 - \alpha$). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def mcPermQuantile {B : ℕ} (fHat : (Fin n → 𝒳) → (Fin n → ℝ) → (𝒳 → ℝ))
     (x : Fin n → 𝒳) (y : Fin n → ℝ) (τs : Fin B → Equiv.Perm (Fin n)) (t : ℝ) : ℝ :=
   (mcPermRSquaredMeasure fHat x y τs).quantile t
@@ -518,6 +534,280 @@ theorem measureReal_iid_permRSquared_quantile_reject_le {Ω : Type*} [Measurable
     exact ENNReal.toReal_mono (measure_ne_top _ _) (Measure.le_map_apply hS.aemeasurable R)
   exact hle.trans (measureReal_permRSquared_quantile_reject_le
     (isGroupInvariantLaw_iid_dataset hZ hIndep) hfHat hα0 hα1)
+
+private lemma isGroupInvariantLaw_iid_feature {Ω β : Type*} [MeasurableSpace Ω]
+    [MeasurableSpace β] {Z : Fin n → Ω → 𝒳 × ℝ} {ν : Measure (𝒳 × ℝ)} {μ : Measure Ω}
+    (hZ : IsIIDSample Z ν μ) (φ : 𝒳 × ℝ → β) (hφ : Measurable φ)
+    (hIndep : IndepFun (Prod.snd : 𝒳 × ℝ → ℝ) φ ν) :
+    IsGroupInvariantLaw (DomMulAct (Equiv.Perm (Fin n)))
+      (μ.map fun ω ↦ (fun i ↦ φ (Z i ω), fun i ↦ (Z i ω).2)) := by
+  have : IsProbabilityMeasure μ := hZ.isProbabilityMeasure_left
+  intro g
+  let τ := DomMulAct.mk.symm g
+  have hΦ_meas : Measurable (fun ω (i : Fin n) ↦ φ (Z i ω)) :=
+    measurable_pi_iff.2 fun i ↦ hφ.comp (hZ.measurable i)
+  have hY_meas : Measurable (fun ω (i : Fin n) ↦ (Z i ω).2) :=
+    measurable_pi_iff.2 fun i ↦ measurable_snd.comp (hZ.measurable i)
+  have hYτ_meas : Measurable (fun ω (i : Fin n) ↦ (Z (τ i) ω).2) :=
+    measurable_pi_iff.2 fun i ↦ measurable_snd.comp (hZ.measurable (τ i))
+  have hIndepUV := indepFun_responseVec_of_isIIDSample hZ φ hφ hIndep
+  have hExch : IsExchangeable (fun ω i ↦ (Z i ω).2) μ :=
+    IsExchangeable.of_iIndepFun_of_identDistrib
+      (hZ.iIndepFun.comp (fun _ ↦ Prod.snd) (fun _ ↦ measurable_snd))
+      (fun i j ↦ (hZ.identDistrib i j).comp measurable_snd)
+  have hpair := hExch.map_comp_perm_prod_eq hY_meas.aemeasurable hΦ_meas.aemeasurable hIndepUV τ
+  have hswap := congrArg (Measure.map Prod.swap) hpair
+  rw [Measure.map_map measurable_swap (hYτ_meas.prodMk hΦ_meas),
+    Measure.map_map measurable_swap (hY_meas.prodMk hΦ_meas)] at hswap
+  rw [Measure.map_map (measurable_const_smul g) (hΦ_meas.prodMk hY_meas)]
+  exact hswap
+
+/-- Under an i.i.d. sample $(X_1, Y_1), \dots, (X_n, Y_n)$ satisfying $H_0 : Y \perp
+(f(X))_{f \in \mathcal{F}}$, the joint law of the $\mathcal{F}$-evaluation matrix and responses
+$\big((f(X_i))_{f \in \mathcal{F}}, Y_i\big)_{i=1}^n$ is invariant under response permutations
+`DomMulAct (Equiv.Perm (Fin n))`. -/
+theorem isGroupInvariantLaw_iid_evalDataset {Ω : Type*} [MeasurableSpace Ω]
+    {ℱ : Set (𝒳 → ℝ)} (hℱ : ∀ f ∈ ℱ, Measurable f)
+    {Z : Fin n → Ω → 𝒳 × ℝ} {ν : Measure (𝒳 × ℝ)} {μ : Measure Ω}
+    (hZ : IsIIDSample Z ν μ) (hH0 : RegressionNullHypothesis ℱ Prod.fst Prod.snd ν) :
+    IsGroupInvariantLaw (DomMulAct (Equiv.Perm (Fin n)))
+      (μ.map fun ω ↦ (fun i ↦ evalFamily ℱ (Z i ω).1, fun i ↦ (Z i ω).2)) :=
+  isGroupInvariantLaw_iid_feature hZ (fun p ↦ evalFamily ℱ p.1)
+    ((measurable_pi_iff.2 fun f : ℱ ↦ hℱ f.1 f.2).comp measurable_fst) hH0
+
+omit [MeasurableSpace 𝒳] in
+private noncomputable def featureRSquaredStat {β : Type*}
+    (predVec : (Fin n → β) → (Fin n → ℝ) → (Fin n → ℝ))
+    (p : (Fin n → β) × (Fin n → ℝ)) : ℝ :=
+  Statistics.varianceAccountedFor (predVec p.1 p.2) p.2
+
+omit [MeasurableSpace 𝒳] in
+private lemma featureRSquaredStat_def {β : Type*}
+    (predVec : (Fin n → β) → (Fin n → ℝ) → (Fin n → ℝ))
+    (p : (Fin n → β) × (Fin n → ℝ)) :
+    featureRSquaredStat predVec p = Statistics.varianceAccountedFor (predVec p.1 p.2) p.2 :=
+  rfl
+
+omit [MeasurableSpace 𝒳] in
+private lemma permRSquaredStat_eq_featureStat {β : Type*} (φ : 𝒳 → β)
+    {fHat : (Fin n → 𝒳) → (Fin n → ℝ) → (𝒳 → ℝ)}
+    {predVec : (Fin n → β) → (Fin n → ℝ) → (Fin n → ℝ)}
+    (hfactor : ∀ x y', (fun i ↦ fHat x y' (x i)) = predVec (fun i ↦ φ (x i)) y')
+    (g : DomMulAct (Equiv.Perm (Fin n))) (x : Fin n → 𝒳) (y : Fin n → ℝ) :
+    permRSquaredStat fHat (g • (x, y)) =
+      featureRSquaredStat predVec (g • (fun i ↦ φ (x i), y)) := by
+  rw [featureRSquaredStat_def, domMulAct_smul_dataset, permResponse_def, permRSquaredStat_apply,
+    sampleRSquared_eq_varianceAccountedFor, hfactor, domMulAct_smul_dataset, permResponse_def]
+
+omit [MeasurableSpace 𝒳] in
+private lemma randomizationPValue_permRSquaredStat_eq_featureStat {β : Type*} (φ : 𝒳 → β)
+    {fHat : (Fin n → 𝒳) → (Fin n → ℝ) → (𝒳 → ℝ)}
+    {predVec : (Fin n → β) → (Fin n → ℝ) → (Fin n → ℝ)}
+    (hfactor : ∀ x y', (fun i ↦ fHat x y' (x i)) = predVec (fun i ↦ φ (x i)) y')
+    (x : Fin n → 𝒳) (y : Fin n → ℝ) :
+    randomizationPValue (DomMulAct (Equiv.Perm (Fin n))) (permRSquaredStat fHat) (x, y) =
+      randomizationPValue (DomMulAct (Equiv.Perm (Fin n))) (featureRSquaredStat predVec)
+        (fun i ↦ φ (x i), y) := by
+  classical
+  rw [randomizationPValue_def, randomizationPValue_def, orbitGeCount_def, orbitGeCount_def]
+  have h1 : permRSquaredStat fHat (x, y) = featureRSquaredStat predVec (fun i ↦ φ (x i), y) := by
+    have h := permRSquaredStat_eq_featureStat φ hfactor 1 x y
+    rwa [one_smul, one_smul] at h
+  have hcard : (Finset.univ.filter fun g : DomMulAct (Equiv.Perm (Fin n)) ↦
+      permRSquaredStat fHat (x, y) ≤ permRSquaredStat fHat (g • (x, y))).card =
+      (Finset.univ.filter fun g : DomMulAct (Equiv.Perm (Fin n)) ↦
+        featureRSquaredStat predVec (fun i ↦ φ (x i), y) ≤
+          featureRSquaredStat predVec (g • (fun i ↦ φ (x i), y))).card := by
+    refine congrArg Finset.card (Finset.filter_congr fun g _ ↦ ?_)
+    rw [h1, permRSquaredStat_eq_featureStat φ hfactor g x y]
+  exact congrArg (fun c : ℕ ↦ (c : ℝ) / (Fintype.card (DomMulAct (Equiv.Perm (Fin n))) : ℝ))
+    hcard
+
+omit [MeasurableSpace 𝒳] in
+private lemma monteCarloPValue_permRSquaredStat_eq_featureStat {B : ℕ} {β : Type*} (φ : 𝒳 → β)
+    {fHat : (Fin n → 𝒳) → (Fin n → ℝ) → (𝒳 → ℝ)}
+    {predVec : (Fin n → β) → (Fin n → ℝ) → (Fin n → ℝ)}
+    (hfactor : ∀ x y', (fun i ↦ fHat x y' (x i)) = predVec (fun i ↦ φ (x i)) y')
+    (x : Fin n → 𝒳) (y : Fin n → ℝ) (gs : Fin B → DomMulAct (Equiv.Perm (Fin n))) :
+    monteCarloPValue (permRSquaredStat fHat) (x, y) gs =
+      monteCarloPValue (featureRSquaredStat predVec) (fun i ↦ φ (x i), y) gs := by
+  classical
+  rw [monteCarloPValue_def, monteCarloPValue_def]
+  have h1 : permRSquaredStat fHat (x, y) = featureRSquaredStat predVec (fun i ↦ φ (x i), y) := by
+    have h := permRSquaredStat_eq_featureStat φ hfactor 1 x y
+    rwa [one_smul, one_smul] at h
+  have hcard : (Finset.univ.filter fun b : Fin B ↦
+      permRSquaredStat fHat (x, y) ≤ permRSquaredStat fHat (gs b • (x, y))).card =
+      (Finset.univ.filter fun b : Fin B ↦
+        featureRSquaredStat predVec (fun i ↦ φ (x i), y) ≤
+          featureRSquaredStat predVec (gs b • (fun i ↦ φ (x i), y))).card := by
+    refine congrArg Finset.card (Finset.filter_congr fun b _ ↦ ?_)
+    rw [h1, permRSquaredStat_eq_featureStat φ hfactor (gs b) x y]
+  exact congrArg (fun c : ℕ ↦ ((1 + c : ℕ) : ℝ) / ((B + 1 : ℕ) : ℝ)) hcard
+
+private lemma measurable_featureRSquaredStat {β : Type*} [MeasurableSpace β]
+    {predVec : (Fin n → β) → (Fin n → ℝ) → (Fin n → ℝ)}
+    (hpred : Measurable (fun p : (Fin n → β) × (Fin n → ℝ) ↦ predVec p.1 p.2)) :
+    Measurable (featureRSquaredStat predVec) := by
+  have heq : featureRSquaredStat predVec =
+      (fun q : (Fin n → ℝ) × (Fin n → ℝ) ↦ Statistics.varianceAccountedFor q.1 q.2) ∘
+        fun p : (Fin n → β) × (Fin n → ℝ) ↦ (predVec p.1 p.2, p.2) := rfl
+  rw [heq]
+  exact measurable_varianceAccountedFor.comp (hpred.prodMk measurable_snd)
+
+private lemma measureReal_iid_feature_randomizationPValue_le {Ω β : Type*} [MeasurableSpace Ω]
+    [MeasurableSpace β] {Z : Fin n → Ω → 𝒳 × ℝ} {ν : Measure (𝒳 × ℝ)} {μ : Measure Ω}
+    (hZ : IsIIDSample Z ν μ) (φ : 𝒳 → β) (hφ : Measurable φ)
+    (hIndep : IndepFun (Prod.snd : 𝒳 × ℝ → ℝ) (φ ∘ Prod.fst) ν)
+    {fHat : (Fin n → 𝒳) → (Fin n → ℝ) → (𝒳 → ℝ)}
+    {predVec : (Fin n → β) → (Fin n → ℝ) → (Fin n → ℝ)}
+    (hpred : Measurable (fun p : (Fin n → β) × (Fin n → ℝ) ↦ predVec p.1 p.2))
+    (hfactor : ∀ x y', (fun i ↦ fHat x y' (x i)) = predVec (fun i ↦ φ (x i)) y')
+    {α : ℝ} (hα : 0 ≤ α) :
+    μ.real {ω | randomizationPValue (DomMulAct (Equiv.Perm (Fin n))) (permRSquaredStat fHat)
+      (fun i ↦ (Z i ω).1, fun i ↦ (Z i ω).2) ≤ α} ≤ α := by
+  have : IsProbabilityMeasure μ := hZ.isProbabilityMeasure_left
+  let S : Ω → (Fin n → β) × (Fin n → ℝ) := fun ω ↦ (fun i ↦ φ (Z i ω).1, fun i ↦ (Z i ω).2)
+  have hS : Measurable S :=
+    (measurable_pi_iff.2 fun i ↦ (hφ.comp measurable_fst).comp (hZ.measurable i)).prodMk
+      (measurable_pi_iff.2 fun i ↦ measurable_snd.comp (hZ.measurable i))
+  have : IsProbabilityMeasure (μ.map S) := by
+    refine ⟨?_⟩
+    rw [Measure.map_apply hS MeasurableSet.univ, Set.preimage_univ, measure_univ]
+  let R : Set ((Fin n → β) × (Fin n → ℝ)) :=
+    {p | randomizationPValue (DomMulAct (Equiv.Perm (Fin n))) (featureRSquaredStat predVec) p ≤ α}
+  have hR_eq : {ω | randomizationPValue (DomMulAct (Equiv.Perm (Fin n))) (permRSquaredStat fHat)
+      (fun i ↦ (Z i ω).1, fun i ↦ (Z i ω).2) ≤ α} = S ⁻¹' R := by
+    ext ω
+    simp only [Set.mem_ofPred_eq, Set.mem_preimage, R, S,
+      randomizationPValue_permRSquaredStat_eq_featureStat φ hfactor]
+  rw [hR_eq]
+  have hle : μ.real (S ⁻¹' R) ≤ (μ.map S).real R := by
+    rw [Measure.real, Measure.real]
+    exact ENNReal.toReal_mono (measure_ne_top _ _) (Measure.le_map_apply hS.aemeasurable R)
+  have hInv : IsGroupInvariantLaw (DomMulAct (Equiv.Perm (Fin n))) (μ.map S) :=
+    isGroupInvariantLaw_iid_feature hZ (φ ∘ Prod.fst) (hφ.comp measurable_fst) hIndep
+  exact hle.trans (measureReal_randomizationPValue_le (DomMulAct (Equiv.Perm (Fin n))) hInv
+    (measurable_featureRSquaredStat hpred) hα)
+
+private lemma measureReal_iid_prod_feature_monteCarloPValue_le {Ω β : Type*} [MeasurableSpace Ω]
+    [MeasurableSpace β] {B : ℕ} {Z : Fin n → Ω → 𝒳 × ℝ} {ν : Measure (𝒳 × ℝ)} {μ : Measure Ω}
+    (hZ : IsIIDSample Z ν μ) (φ : 𝒳 → β) (hφ : Measurable φ)
+    (hIndep : IndepFun (Prod.snd : 𝒳 × ℝ → ℝ) (φ ∘ Prod.fst) ν)
+    {fHat : (Fin n → 𝒳) → (Fin n → ℝ) → (𝒳 → ℝ)}
+    {predVec : (Fin n → β) → (Fin n → ℝ) → (Fin n → ℝ)}
+    (hpred : Measurable (fun p : (Fin n → β) × (Fin n → ℝ) ↦ predVec p.1 p.2))
+    (hfactor : ∀ x y', (fun i ↦ fHat x y' (x i)) = predVec (fun i ↦ φ (x i)) y')
+    {α : ℝ} (hα : 0 ≤ α) :
+    let : MeasurableSpace (DomMulAct (Equiv.Perm (Fin n))) := ⊤
+    (μ.prod (Measure.pi fun _ : Fin B ↦
+      uniformOn (Set.univ : Set (DomMulAct (Equiv.Perm (Fin n)))))).real
+      {p : Ω × (Fin B → DomMulAct (Equiv.Perm (Fin n))) |
+        monteCarloPValue (permRSquaredStat fHat)
+          (fun i ↦ (Z i p.1).1, fun i ↦ (Z i p.1).2) p.2 ≤ α} ≤ α := by
+  let : MeasurableSpace (DomMulAct (Equiv.Perm (Fin n))) := ⊤
+  have : MeasurableSingletonClass (DomMulAct (Equiv.Perm (Fin n))) := ⟨fun _ ↦ trivial⟩
+  have : IsProbabilityMeasure μ := hZ.isProbabilityMeasure_left
+  let U : Measure (Fin B → DomMulAct (Equiv.Perm (Fin n))) :=
+    Measure.pi fun _ : Fin B ↦ uniformOn (Set.univ : Set (DomMulAct (Equiv.Perm (Fin n))))
+  have : ∀ _ : Fin B, IsProbabilityMeasure
+      (uniformOn (Set.univ : Set (DomMulAct (Equiv.Perm (Fin n))))) := fun _ ↦
+    isProbabilityMeasure_uniformOn Set.finite_univ Set.univ_nonempty
+  have : IsProbabilityMeasure U := inferInstance
+  let S : Ω → (Fin n → β) × (Fin n → ℝ) := fun ω ↦ (fun i ↦ φ (Z i ω).1, fun i ↦ (Z i ω).2)
+  have hS : Measurable S :=
+    (measurable_pi_iff.2 fun i ↦ (hφ.comp measurable_fst).comp (hZ.measurable i)).prodMk
+      (measurable_pi_iff.2 fun i ↦ measurable_snd.comp (hZ.measurable i))
+  have : IsProbabilityMeasure (μ.map S) := by
+    refine ⟨?_⟩
+    rw [Measure.map_apply hS MeasurableSet.univ, Set.preimage_univ, measure_univ]
+  let R : Set (((Fin n → β) × (Fin n → ℝ)) × (Fin B → DomMulAct (Equiv.Perm (Fin n)))) :=
+    {p | monteCarloPValue (featureRSquaredStat predVec) p.1 p.2 ≤ α}
+  have hR_eq : {p : Ω × (Fin B → DomMulAct (Equiv.Perm (Fin n))) |
+      monteCarloPValue (permRSquaredStat fHat)
+        (fun i ↦ (Z i p.1).1, fun i ↦ (Z i p.1).2) p.2 ≤ α} =
+      (Prod.map S id) ⁻¹' R := by
+    ext ⟨ω, gs⟩
+    simp only [Set.mem_ofPred_eq, Set.mem_preimage, Prod.map_apply, id_eq, R, S,
+      monteCarloPValue_permRSquaredStat_eq_featureStat φ hfactor]
+  rw [hR_eq]
+  have hmap_prod : (μ.prod U).map (Prod.map S id) = (μ.map S).prod U := by
+    rw [← Measure.map_prod_map μ U hS measurable_id, Measure.map_id]
+  have hle : (μ.prod U).real ((Prod.map S id) ⁻¹' R) ≤ ((μ.map S).prod U).real R := by
+    rw [← hmap_prod, Measure.real, Measure.real]
+    exact ENNReal.toReal_mono (measure_ne_top _ _)
+      (Measure.le_map_apply (hS.prodMap measurable_id).aemeasurable R)
+  have hInv : IsGroupInvariantLaw (DomMulAct (Equiv.Perm (Fin n))) (μ.map S) :=
+    isGroupInvariantLaw_iid_feature hZ (φ ∘ Prod.fst) (hφ.comp measurable_fst) hIndep
+  exact hle.trans
+    (measureReal_prod_monteCarloPValue_le hInv (measurable_featureRSquaredStat hpred) hα)
+
+/-- **End-to-End Level Validity under $H_0$ ($p$-value form, $\mathcal{F}$-Factorizing
+Estimator)**: For an i.i.d. sample $(X_1, Y_1), \dots, (X_n, Y_n)$ satisfying
+$H_0 : Y \perp (f(X))_{f \in \mathcal{F}}$ and any estimator $\hat{f}$ whose fitted predictions
+factor measurably through $(f(X_i))_{i, f}$ and $y$, the exact permutation $p$-value satisfies
+$P(p_{\mathrm{perm}} \le \alpha) \le \alpha$ for all $\alpha \ge 0$. -/
+theorem measureReal_iid_permRSquared_randomizationPValue_le_of_evalFactor
+    {Ω : Type*} [MeasurableSpace Ω] {ℱ : Set (𝒳 → ℝ)} (hℱ : ∀ f ∈ ℱ, Measurable f)
+    {Z : Fin n → Ω → 𝒳 × ℝ} {ν : Measure (𝒳 × ℝ)} {μ : Measure Ω}
+    (hZ : IsIIDSample Z ν μ) (hH0 : RegressionNullHypothesis ℱ Prod.fst Prod.snd ν)
+    {fHat : (Fin n → 𝒳) → (Fin n → ℝ) → (𝒳 → ℝ)}
+    {predVec : (Fin n → (ℱ → ℝ)) → (Fin n → ℝ) → (Fin n → ℝ)}
+    (hpred : Measurable (fun p : (Fin n → (ℱ → ℝ)) × (Fin n → ℝ) ↦ predVec p.1 p.2))
+    (hfactor : ∀ x y', (fun i ↦ fHat x y' (x i)) = predVec (fun i ↦ evalFamily ℱ (x i)) y')
+    {α : ℝ} (hα : 0 ≤ α) :
+    μ.real {ω | randomizationPValue (DomMulAct (Equiv.Perm (Fin n))) (permRSquaredStat fHat)
+      (fun i ↦ (Z i ω).1, fun i ↦ (Z i ω).2) ≤ α} ≤ α :=
+  measureReal_iid_feature_randomizationPValue_le hZ (evalFamily ℱ)
+    (measurable_pi_iff.2 fun f : ℱ ↦ hℱ f.1 f.2) hH0 hpred hfactor hα
+
+/-- **End-to-End Level Validity under $H_0$ (Step 3 Quantile Rule, $\mathcal{F}$-Factorizing
+Estimator)**: For an i.i.d. sample $(X_1, Y_1), \dots, (X_n, Y_n)$ satisfying
+$H_0 : Y \perp (f(X))_{f \in \mathcal{F}}$, any estimator $\hat{f}$ whose fitted predictions
+factor measurably through $(f(X_i))_{i, f}$ and $y$, and any $\alpha \in (0, 1)$, the probability
+that the observed $R^2$ exceeds the $(1 - \alpha)$ permutation quantile is at most $\alpha$. -/
+theorem measureReal_iid_permRSquared_quantile_reject_le_of_evalFactor
+    {Ω : Type*} [MeasurableSpace Ω] {ℱ : Set (𝒳 → ℝ)} (hℱ : ∀ f ∈ ℱ, Measurable f)
+    {Z : Fin n → Ω → 𝒳 × ℝ} {ν : Measure (𝒳 × ℝ)} {μ : Measure Ω}
+    (hZ : IsIIDSample Z ν μ) (hH0 : RegressionNullHypothesis ℱ Prod.fst Prod.snd ν)
+    {fHat : (Fin n → 𝒳) → (Fin n → ℝ) → (𝒳 → ℝ)}
+    {predVec : (Fin n → (ℱ → ℝ)) → (Fin n → ℝ) → (Fin n → ℝ)}
+    (hpred : Measurable (fun p : (Fin n → (ℱ → ℝ)) × (Fin n → ℝ) ↦ predVec p.1 p.2))
+    (hfactor : ∀ x y', (fun i ↦ fHat x y' (x i)) = predVec (fun i ↦ evalFamily ℱ (x i)) y')
+    {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1) :
+    μ.real {ω | exactPermQuantile fHat (fun i ↦ (Z i ω).1) (fun i ↦ (Z i ω).2) (1 - α) <
+      sampleRSquared (fHat (fun i ↦ (Z i ω).1) (fun i ↦ (Z i ω).2))
+        (fun i ↦ (Z i ω).1) (fun i ↦ (Z i ω).2)} ≤ α := by
+  have : IsProbabilityMeasure μ := hZ.isProbabilityMeasure_left
+  refine (measureReal_mono (fun ω hω ↦ ?_) (measure_ne_top μ _)).trans
+    (measureReal_iid_permRSquared_randomizationPValue_le_of_evalFactor
+      hℱ hZ hH0 hpred hfactor hα0.le)
+  exact randomizationPValue_le_of_exactPermQuantile_lt fHat _ _ hα0 hα1 hω
+
+/-- **End-to-End Monte Carlo Level Validity under $H_0$ ($\mathcal{F}$-Factorizing Estimator)**:
+For an i.i.d. sample $(X_1, Y_1), \dots, (X_n, Y_n)$ satisfying
+$H_0 : Y \perp (f(X))_{f \in \mathcal{F}}$, $B$ independent uniform draws from
+$\mathrm{Perm}(\mathrm{Fin}\,n)$, and any estimator $\hat{f}$ whose fitted predictions factor
+through $(f(X_i))_{i, f}$ and $y$, the $+1$-adjusted Monte Carlo permutation $p$-value
+satisfies $(\mu \otimes U^{\otimes B})(p_{\mathrm{MC}} \le \alpha) \le \alpha$ for all
+$\alpha \ge 0$. -/
+theorem measureReal_iid_prod_permRSquared_monteCarloPValue_le_of_evalFactor
+    {Ω : Type*} [MeasurableSpace Ω] {B : ℕ} {ℱ : Set (𝒳 → ℝ)} (hℱ : ∀ f ∈ ℱ, Measurable f)
+    {Z : Fin n → Ω → 𝒳 × ℝ} {ν : Measure (𝒳 × ℝ)} {μ : Measure Ω}
+    (hZ : IsIIDSample Z ν μ) (hH0 : RegressionNullHypothesis ℱ Prod.fst Prod.snd ν)
+    {fHat : (Fin n → 𝒳) → (Fin n → ℝ) → (𝒳 → ℝ)}
+    {predVec : (Fin n → (ℱ → ℝ)) → (Fin n → ℝ) → (Fin n → ℝ)}
+    (hpred : Measurable (fun p : (Fin n → (ℱ → ℝ)) × (Fin n → ℝ) ↦ predVec p.1 p.2))
+    (hfactor : ∀ x y', (fun i ↦ fHat x y' (x i)) = predVec (fun i ↦ evalFamily ℱ (x i)) y')
+    {α : ℝ} (hα : 0 ≤ α) :
+    let : MeasurableSpace (DomMulAct (Equiv.Perm (Fin n))) := ⊤
+    (μ.prod (Measure.pi fun _ : Fin B ↦
+      uniformOn (Set.univ : Set (DomMulAct (Equiv.Perm (Fin n)))))).real
+      {p : Ω × (Fin B → DomMulAct (Equiv.Perm (Fin n))) |
+        monteCarloPValue (permRSquaredStat fHat)
+          (fun i ↦ (Z i p.1).1, fun i ↦ (Z i p.1).2) p.2 ≤ α} ≤ α :=
+  measureReal_iid_prod_feature_monteCarloPValue_le hZ (evalFamily ℱ)
+    (measurable_pi_iff.2 fun f : ℱ ↦ hℱ f.1 f.2) hH0 hpred hfactor hα
 
 end TypeIErrorControl
 

@@ -24,7 +24,7 @@ import Mathlib.Tactic
 Formalization of Section 3 of `arXiv:2301.05424v1`: rest-frame dissipation matrices for the
 Eckart and Landau models with Kluitenberg--de Groot--Mazur diffusion, velocity shifts,
 thermodynamic shifts, Eulerian gradient reexpressions, the step-by-step transformation chain
-(including the errata repair of the diffusion thermodynamic shift), and `O(ε²)` first-order
+(including the Step 5 repair of the diffusion thermodynamic shift), and `O(ε²)` first-order
 equivalence.
 
 All results in this module are proved under standard Lean axioms.
@@ -641,8 +641,8 @@ theorem eckartNoDiff_step3_eq (η ζ χ m γ θ h σ θDot : ℝ) (gradθ uDot :
   · exact add_zero _
   · ext j; ring
 
-/-- Section 3 Step 4: second thermodynamic shift on `eckartStep3Mat` gives
-`\eqref{tensorwithoutdiffusion}`. -/
+/-- Section 3 Step 4: second thermodynamic shift on `eckartStep3Mat` gives (3.2)
+(`main.tex:349`). -/
 theorem eckartNoDiff_step4_eq (η ζ χ m γ θ h σ θDot : ℝ) (gradθ uDot : Fin 3 → ℝ)
     (du : Fin 3 → Fin 3 → ℝ) (ψDot : ℝ) (gradψ : Fin 3 → ℝ) :
     eckartStep3Mat η ζ χ m γ θ h σ θDot gradθ uDot du +
@@ -731,8 +731,8 @@ theorem diffusionStep_step6_eq {γ m θ μ : ℝ} (du : Fin 3 → Fin 3 → ℝ)
   · exact zero_add _
   · ext j; simp
 
-/-- Superposition of Step 4 (`\eqref{tensorwithoutdiffusion}`) and Step 6 gives the exact
-proposed rest-frame matrix `\eqref{matrixT}`--`\eqref{matrixN}`. -/
+/-- Superposition of Step 4 ((3.2), `main.tex:349`) and Step 6 gives the exact
+proposed rest-frame matrix (2.5)--(2.6) (`main.tex:231--250`). -/
 theorem proposedMat_eq_step4_add_step6 (m γ θ h η ζ χ μ : ℝ) (θDot : ℝ)
     (gradθ uDot : Fin 3 → ℝ) (du : Fin 3 → Fin 3 → ℝ) (ψDot : ℝ) (gradψ : Fin 3 → ℝ) :
     let σ := sigmaCoeff m γ θ h η ζ χ μ
@@ -1258,6 +1258,11 @@ theorem proposed_firstOrderEquiv_eckart_and_landau {m γ : ℝ} (hγ : γ ≠ 1)
   exact ⟨hσ, hcompat, hEP, hEL, hPL⟩
 
 end AnalyticEquivalence
+
+attribute [nolint defsWithUnderscore] blockMat54 eckartNoDiffMat kluitenbergDiffusionMat
+  eckartDiffMat landauDiffMat velocityShiftMat thermoShiftMat IsPolyThermoShiftCompat
+  IsEulerGradExact eckartStep1Mat eckartStep2Mat eckartStep3Mat diffusionGradReexprMat
+  eckartToProposedVelShift eckartToProposedDeltaRho eckartToProposedDeltaP eckartToProposedDeltaN
 
 end Papers.arxiv_2301_05424
 

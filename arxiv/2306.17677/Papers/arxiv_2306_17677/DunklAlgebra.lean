@@ -27,12 +27,12 @@ import Mathlib.Tactic.Ring
 /-!
 # Dunkl Operators, Generalized Calogero Hamiltonian, and Fock States
 
-Formalizes Section 1 of `arXiv:2306.17677v1` (L234–442, Eqs. `\eqref{Hgen}`–`\eqref{A1}`):
+Formalizes Section II of `arXiv:2306.17677v1` (L221–442, Eqs. (2)–(19)):
 Dunkl operators `\nabla_i`, covariant momenta `\pi_i`, exchange matrix `S_{ij}` and sum `S`,
 commutators `[\nabla_i, \nabla_j] = 0` and `[\nabla_i, x_j] = S_{ij}`, generalized Calogero
 Hamiltonian `H`, ladder operators `a_i^\pm`, `A^\pm`, `A_l^\pm`, ground state `|0\rangle`,
-Fock states `|{\bf n}\rangle` and `|{\bf k}\rangle_{\mathrm{sym}}`, and the Case-1 repair
-of Eq. `\eqref{A1}` at L435.
+Fock states `|{\bf n}\rangle` and `|{\bf k}\rangle_{\mathrm{sym}}`, and the sharp repair
+of Eq. (19) at L435.
 
 ## Main declarations
 
@@ -51,18 +51,18 @@ of Eq. `\eqref{A1}` at L435.
   `Papers.arxiv_2306_17677.fockState`, `Papers.arxiv_2306_17677.symFockState`:
   ground state and Fock eigenstates.
 - `Papers.arxiv_2306_17677.powerSumAnnihil_one_symFockState`,
-  `Papers.arxiv_2306_17677.erratum_L435_A1_disproof`: Case-1 repair and disproof of L435.
+  `Papers.arxiv_2306_17677.erratum_L435_A1_disproof`: sharp repair and disproof of L435.
 
 ## Source correspondence
 
-- `main.tex`, Section 1 (L234–442, `\eqref{Hgen}`–`\eqref{A1}`).
+- `main.tex`, Section II (L221–442, Eqs. (2)–(19)).
 
 ## Formalization notes
 
-- `main.tex:430-436` (`\eqref{A1}`, L435): literal `1 \cdot k_1` in the `l = 1` term of
+- `main.tex:430-436` (Eq. (19), L435): literal `1 \cdot k_1` in the `l = 1` term of
   `A_1^- |{\bf k}\rangle_{\mathrm{sym}}` should be `N k_1` (disproved in
   `erratum_L435_A1_disproof` for `N ≥ 2` and repaired in `powerSumAnnihil_one_symFockState`).
-- `main.tex:321-323` (`\eqref{com-apm}`): printed `[a_j, a_j] = [a_j^+, a_j^+] = 0` denotes
+- `main.tex:321-323` (Eq. (10)): printed `[a_j, a_j] = [a_j^+, a_j^+] = 0` denotes
   all index pairs `i, j`; proved generally in `annihilOp_comm_annihilOp` and
   `createOp_comm_createOp`.
 -/

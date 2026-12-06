@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Benedek Kovács, Zoltán Lóránt Nagy,
-   "Avoiding intersections of given size in finite affine spaces AG(n,2)", arXiv:2305.05632,
+   "Avoiding intersections of given size in finite affine spaces AG(n,2)", arXiv:2305.05632v3,
    https://arxiv.org/abs/2305.05632, DOI: https://doi.org/10.1016/j.jcta.2024.105959. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -27,9 +27,9 @@ import Mathlib.Topology.Order.MonotoneConvergence
 /-!
 # Forcing $[k, 3 \cdot 2^{k - \ell}]$-Flats and Spectrum Density in $\mathrm{AG}(n, 2)$
 
-This module completes Section 5 (`3power2_flats_section`) and Theorem `3times2power` of
-`arXiv:2305.05632` under standard Lean axioms, together with a concrete counterexample to the
-un-asymptotic literal form of the second inequality in Theorem `3times2power`.
+This module completes Section 5 (`3power2_flats_section`) and Theorem 1.10 (`3times2power`) of
+`arXiv:2305.05632v3` under standard Lean axioms, together with a concrete counterexample to the
+un-asymptotic literal form of the second inequality in Theorem 1.10 (`3times2power`).
 
 ## Main declarations
 
@@ -55,13 +55,13 @@ un-asymptotic literal form of the second inequality in Theorem `3times2power`.
 
 ## Source correspondence
 
-* Theorem `3times2power` (`main.tex`, lines 216–218, 620–622,
-  669–697): `three_times_two_power_interval_tendsto`, `three_times_two_power_density_liminf`,
+* Theorem 1.10 (`3times2power`, `main.tex`, lines 221–223, 643–645,
+  692–720): `three_times_two_power_interval_tendsto`, `three_times_two_power_density_liminf`,
   `three_times_two_power`, `three_times_two_power_counterexample`.
 
 ## Formalization Notes
 
-* Theorem `3times2power` (`main.tex`, lines 216–218, 620–622):
+* Theorem 1.10 (`3times2power`, `main.tex`, lines 221–223, 643–645):
   the paper states without asymptotic quantifiers that
   $\rho(n; k, 3 \cdot 2^{k - \ell}) \ge 1 / 2^{\ell - 1}$ for $2 \le \ell \le k - 1$, whereas at
   $(n, k, \ell) = (4, 3, 2)$ one has $\rho(4; 3, 6) \le 6 / 16 = 3 / 8 < 1 / 2$

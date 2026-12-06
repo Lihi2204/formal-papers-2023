@@ -70,7 +70,7 @@ continuous distribution `D` supported on `[0, ∞)`.
 
 ## Source correspondence
 
-Corresponds to `arXiv:2312.07041v1`, Section 5 (`\label{sec:distribfitting}`, "The Geometric Mean
+Corresponds to `arXiv:2312.07041v1`, Section 5 ("The Geometric Mean
 of Dual Gains Follows a Mixed Distribution"):
 - Mixed continuous-discrete cumulative distribution equation `P[G ≤ g] = p₀ + (1 - p₀) F_D(g; θ)`
   and zero-atom structure: `zeroInflatedGainLaw`, `cdf_zeroInflatedGainLaw`,

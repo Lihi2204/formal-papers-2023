@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kirpa Garg, Sartaj Ul Hasan, Pantelimon
    Stanica, "The differential properties of certain permutation polynomials over finite fields",
-   arXiv:2310.20205 (v1), https://arxiv.org/abs/2310.20205, DOI:
+   arXiv:2310.20205 (v2), https://arxiv.org/abs/2310.20205, DOI:
    https://doi.org/10.1142/S012905412550008X. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -15,8 +15,8 @@ public import PaperLib.FieldTheory.Finite.CDiffUniformity
 public import PaperLib.FieldTheory.Finite.QuadraticWalsh
 public import PaperLib.FieldTheory.Finite.WilliamsCubic
 public import PaperLib.FieldTheory.Finite.GoldWalsh
-public import Papers.arxiv_2310_20205.WalshLemmas
 
+import Papers.arxiv_2310_20205.WalshLemmas
 import Mathlib.FieldTheory.Finite.GaloisField
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
@@ -25,8 +25,8 @@ import Mathlib.Tactic.LinearCombination
 # Half-Subfield Pair Permutations over $\mathbb{F}_{2^{2m}}$ (Theorems 3.3 and 3.5)
 
 Formalizes the characteristic-$2$ even-extension families over $\mathbb{F}_{2^{2m}}$ ($m \ge 1$,
-$3 \nmid m$) from Sections 2 and 3 (`\label{T3}`,
-Examples 3.4, 3.6) of Garg, Hasan, and Stănică (`arXiv:2310.20205` v1), under standard Lean
+$3 \nmid m$) from Sections 2 and 3 (Theorems 3.3 and 3.5,
+Examples 3.4, 3.6) of Garg, Hasan, and Stănică (`arXiv:2310.20205` v2), under standard Lean
 axioms.
 
 ## Main declarations & source correspondence

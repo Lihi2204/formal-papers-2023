@@ -47,8 +47,7 @@ in $\mathbb{R}^{\mathfrak{D}}$* (`arXiv:2312.05182`, `random_tree_mprf_revised.t
 
 ## Source correspondence
 
-* Section 3, Equation `\label{eq:radius_bound_approximate_branch}` and
-  Lemma `\label{lem:branch_to_zero}` of
+* Section 3, Eq. (3.1) (lines 284–286) and Lemma 3.4 (lines 288–290) of
   `random_tree_mprf_revised.tex`.
 
 ## Formalization notes
@@ -58,7 +57,7 @@ in $\mathbb{R}^{\mathfrak{D}}$* (`arXiv:2312.05182`, `random_tree_mprf_revised.t
   `O(lam^{-1/2})` decay for fixed `ε > 0`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -72,7 +71,7 @@ namespace Papers.arxiv_2312_05182
 section RadiusBounds
 
 /-- Approximate branch radius `R_X(k) = max_{j ≤ k} ‖X_j‖`. -/
-def approxBranchRadius {Ω : Type*} {D : ℕ} (tSeq : ℕ → Ω → ℝ)
+@[expose] def approxBranchRadius {Ω : Type*} {D : ℕ} (tSeq : ℕ → Ω → ℝ)
     (νSeq : ℕ → Ω → Metric.sphere (0 : EuclideanSpace ℝ (Fin D)) 1)
     (k : ℕ) (ω : Ω) : ℝ :=
   (Finset.range (k + 1)).sup' Finset.nonempty_range_add_one
@@ -87,7 +86,7 @@ lemma approxBranchRadius_def {Ω : Type*} {D : ℕ} (tSeq : ℕ → Ω → ℝ)
   rfl
 
 /-- Approximate coordinate radius `R_X^n(k) = max_{j ≤ k} |X_j^n|`. -/
-def approxBranchCoordRadius {Ω : Type*} {D : ℕ} (tSeq : ℕ → Ω → ℝ)
+@[expose] def approxBranchCoordRadius {Ω : Type*} {D : ℕ} (tSeq : ℕ → Ω → ℝ)
     (νSeq : ℕ → Ω → Metric.sphere (0 : EuclideanSpace ℝ (Fin D)) 1)
     (n : Fin D) (k : ℕ) (ω : Ω) : ℝ :=
   (Finset.range (k + 1)).sup' Finset.nonempty_range_add_one

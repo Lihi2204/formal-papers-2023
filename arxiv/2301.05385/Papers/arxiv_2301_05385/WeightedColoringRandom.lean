@@ -12,6 +12,7 @@ module
 
 public import Papers.arxiv_2301_05385.ConstrainedColoring
 
+import Papers.arxiv_2301_05385.WeightedColoringReal
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import TauCeti.Combinatorics.SimpleGraph.Measurable
@@ -21,11 +22,11 @@ import TauCeti.Combinatorics.SimpleGraph.Measurable
 
 This module formalizes the probabilistic upper bounds on the weighted colouring number $\chi_w(G)$
 under independent identically distributed edge weights with finite $2s$-th moment from Section 3
-(`\section{Constrained Colouring}`, `\label{sec_col}`) of Ghurumuruhan Ganesan,
+("Constrained Colouring") of Ghurumuruhan Ganesan,
 *Weighted Domination and Colouring in Random Graphs* (`arXiv:2301.05385v1`), under standard Lean
 axioms:
 
-1. **Local vertex-averaged edge-probability regime (`\label{thm_grl}`(a), `\label{rgg_chi_w}`)**:
+1. **Local vertex-averaged edge-probability regime (Theorem 3(a), Eq. (3.22))**:
    - `randomWeightedColoringNumber_local_bound` and
      `randomWeightedColoringNumber_local_bound_forall`: when every vertex $u$ satisfies
      $C_1 n^{-\beta} \le p_{\mathrm{av}}(u) \le C_2 n^{-\beta}$ ($0 < \beta < 1$) and $s \ge 1$
@@ -33,7 +34,7 @@ axioms:
      s(1 - \beta) - 1)$ holds with probability at least $1 - \exp(-C^{-1} n^{1 - \beta})$.
    - `randomWeightedColoringNumber_local_bound_pi`: specialization to the canonical product
      probability measure `Measure.pi (fun _ : Sym2 (Fin n) ↦ ν)`.
-2. **Global averaged edge-probability regime (`\label{thm_grl}`(b), `\label{e_good}`)**:
+2. **Global averaged edge-probability regime (Theorem 3(b), Eq. (3.23))**:
    - `randomWeightedColoringNumber_global_bound` and
      `randomWeightedColoringNumber_global_bound_forall`: when the overall averaged edge
      probability satisfies $C_1 n^{-\beta} \le p_{\mathrm{av}} \le C_2 n^{-\beta}$ with
@@ -54,14 +55,11 @@ axioms:
 
 ## Source correspondence
 
-Corresponds to Section 3 (`\label{sec_col}`, lines 528–609) of
-`main.tex`:
-- `\label{thm_grl}`(a), `\label{rgg_chi_w}`, `\label{nei_est}`, `\label{legally_blonde}`,
-  `\label{leg_blonde2}`, `\label{legally_blonde3}` (lines 528–532, 558–581):
+Corresponds to Section 3 (lines 528–609) of `main.tex`:
+- Theorem 3(a), Eqs. (3.22) and (3.24)–(3.27) (lines 528–532, 558–581):
   `randomWeightedColoringNumber_local_bound`, `randomWeightedColoringNumber_local_bound_forall`,
   `randomWeightedColoringNumber_local_bound_pi`.
-- `\label{thm_grl}`(b), `\label{e_good}`, `\label{e_edge_est}`, `\label{w_tot_est}`,
-  `\label{e_wt_est}`, `\label{e_tot_est}` (lines 533–536, 585–608):
+- Theorem 3(b), Eqs. (3.23) and (3.28)–(3.31) (lines 533–536, 585–608):
   `randomWeightedColoringNumber_global_bound`, `randomWeightedColoringNumber_global_bound_forall`,
   `randomWeightedColoringNumber_global_bound_pi`.
 -/

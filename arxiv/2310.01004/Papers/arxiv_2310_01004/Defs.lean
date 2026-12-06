@@ -36,8 +36,8 @@ This module formalizes Subsection 2.1 (`local-rec-arrival.tex`, lines 1–85) of
   the deterministic transition function `δ : Γ → Γ`, runs, termination, termination time `T ∈ ℕ∞`,
   and vertex hitting.
 * `prob:loc:gen-local-term-refined`: single-entry Recursive Arrival graphs `RecArrivalGraph k`
-  (`|En_j| = 1` for all `j ∈ [k]`), embedded faithfully into `GenRecArrivalGraph k` via
-  `toGenRecArrivalGraph` with step-by-step bisimilar semantics, together with context-freeness
+  (`|En_j| = 1` for all `j ∈ [k]`), embedded into `GenRecArrivalGraph k` via
+  `RecArrivalGraph.toGen` (`toGen_entries_card`), together with context-freeness
   (stack-prefix invariance) of component executions under local switch semantics.
 * `cor:loc:rec-depth-bound` (`rec_depth_bound`): if the run on a `k`-component Recursive Arrival
   instance hits a well-formed state `(β, (v, q))` with call-stack depth `|β| ≥ k`, then the run
@@ -96,7 +96,7 @@ instance instDecidableIsDest [∀ j, DecidableEq (Node j)]
 
 end GenCompVertex
 
-/-- **Definition 2.5 (`def:rec:rec-arrival-graph`, `local-rec-arrival.tex:3-31`):** a general
+/-- **Definition 2.6 (`def:rec:rec-arrival-graph`, `local-rec-arrival.tex:3-31`):** a general
 *Recursive Arrival graph* `(G¹, …, Gᵏ)` of `k` components, each specifying disjoint node and box
 types `N_i, B_i`, box labelling `Y_i : B_i → [k]`, entry and exit subsets `En_i, Ex_i ⊆ N_i`, and a
 transition relation `δ_i` assigning to every source `u ∈ Sor_i = (N_i \ Ex_i) ∪ Return_i` and every
@@ -1353,7 +1353,7 @@ private theorem activeStack_strictAnti {r c : Fin k} {β : G.CallStack r c}
             Fin.ext heq]
       omega
 
-/-- **Lemma 2.6 (`cor:loc:rec-depth-bound`, `local-rec-arrival.tex:82-85`):** if the run on a
+/-- **Lemma 2.7 (`cor:loc:rec-depth-bound`, `local-rec-arrival.tex:82-85`):** if the run on a
 `k`-component Recursive Arrival instance `G = (G¹, …, Gᵏ)` hits some state `γ = (β, (v, q))` with
 call-stack depth `|β| ≥ k`, then the run on `G` does not terminate. -/
 theorem rec_depth_bound [NeZero k] {γ : G.State 0} (hhit : G.HitsState γ)
@@ -1379,7 +1379,7 @@ theorem rec_depth_bound [NeZero k] {γ : G.State 0} (hhit : G.HitsState γ)
   · exact hij rfl
   · exact absurd htime_eq (ne_of_lt (hanti j i hgt))
 
-/-- General-component version of Lemma 2.6: starting from any component `r : Fin k`, hitting stack
+/-- General-component version of Lemma 2.7: starting from any component `r : Fin k`, hitting stack
 depth `≥ k` precludes termination of `compRun r`. -/
 theorem comp_rec_depth_bound {r : Fin k} {t : ℕ} (hdepth : k ≤ (G.compRun r t).stack.depth) :
     ¬G.CompTerminates r := by
@@ -1403,5 +1403,39 @@ theorem comp_rec_depth_bound {r : Fin k} {t : ℕ} (hdepth : k ≤ (G.compRun r 
   · exact absurd htime_eq (ne_of_lt (hanti j i hgt))
 
 end RecArrivalGraph
+
+attribute [nolint defsWithUnderscore] GenCompVertex.IsSource GenCompVertex.instDecidableIsSource
+  GenCompVertex.IsDest GenCompVertex.instDecidableIsDest GenRecArrivalGraph.Node
+  GenRecArrivalGraph.Box GenRecArrivalGraph.decEqNode GenRecArrivalGraph.decEqBox
+  GenRecArrivalGraph.boxLabel GenRecArrivalGraph.entries GenRecArrivalGraph.exits
+  GenRecArrivalGraph.transRel GenRecArrivalGraph.instDecEqNode GenRecArrivalGraph.instDecEqBox
+  GenRecArrivalGraph.Vertex GenRecArrivalGraph.Source GenRecArrivalGraph.Dest
+  GenRecArrivalGraph.callPortsOfBox GenRecArrivalGraph.retPortsOfBox GenRecArrivalGraph.callPorts
+  GenRecArrivalGraph.retPorts GenRecArrivalGraph.ports GenRecArrivalGraph.succ
+  GenRecArrivalGraph.edgesOf GenRecArrivalGraph.edges GenRecArrivalGraph.callGraphEdges
+  GenRecArrivalGraph.deadEnds GenRecArrivalGraph.SwitchPos GenRecArrivalGraph.initSwitch
+  GenRecArrivalGraph.flip GenRecArrivalGraph.CallStack.depth GenRecArrivalGraph.CallStack.compSeq
+  GenRecArrivalGraph.State.root GenRecArrivalGraph.State.curr GenRecArrivalGraph.State.stack
+  GenRecArrivalGraph.State.vertex GenRecArrivalGraph.State.switch GenRecArrivalGraph.step
+  GenRecArrivalGraph.run GenRecArrivalGraph.TerminatesAt GenRecArrivalGraph.Hits
+  CompVertex.equivSum CompVertex.instDecidableEq CompVertex.instFintype CompVertex.IsSource
+  CompVertex.instDecidableIsSource CompVertex.IsDest CompVertex.instDecidableIsDest
+  CompVertex.IsCall CompVertex.instDecidableIsCall CompVertex.IsReturn
+  CompVertex.instDecidableIsReturn CompVertex.IsExit CompVertex.instDecidableIsExit
+  RecArrivalGraph.Node RecArrivalGraph.Box RecArrivalGraph.fintypeNode RecArrivalGraph.fintypeBox
+  RecArrivalGraph.decEqNode RecArrivalGraph.decEqBox RecArrivalGraph.boxLabel RecArrivalGraph.entry
+  RecArrivalGraph.exits RecArrivalGraph.s0 RecArrivalGraph.s1 RecArrivalGraph.instFintypeNode
+  RecArrivalGraph.instFintypeBox RecArrivalGraph.instDecEqNode RecArrivalGraph.instDecEqBox
+  RecArrivalGraph.Vertex RecArrivalGraph.Source RecArrivalGraph.Dest RecArrivalGraph.ExitNode
+  RecArrivalGraph.entryVertex RecArrivalGraph.succ RecArrivalGraph.transRel RecArrivalGraph.toGen
+  RecArrivalGraph.callGraphEdges RecArrivalGraph.deadEnds RecArrivalGraph.SwitchPos
+  RecArrivalGraph.initSwitch RecArrivalGraph.flip RecArrivalGraph.CallStack.depth
+  RecArrivalGraph.CallStack.append RecArrivalGraph.CallStack.compSeq RecArrivalGraph.State.curr
+  RecArrivalGraph.State.stack RecArrivalGraph.State.vertex RecArrivalGraph.State.switch
+  RecArrivalGraph.initState RecArrivalGraph.State.IsRootExit RecArrivalGraph.pushPrefix
+  RecArrivalGraph.step RecArrivalGraph.compRun RecArrivalGraph.mainRun
+  RecArrivalGraph.CompTerminatesAt RecArrivalGraph.CompTerminates RecArrivalGraph.TerminatesAt
+  RecArrivalGraph.Terminates RecArrivalGraph.HitsState RecArrivalGraph.HitsVertex
+  RecArrivalGraph.firstExitTime RecArrivalGraph.exitOf
 
 end Papers.arxiv_2310_01004

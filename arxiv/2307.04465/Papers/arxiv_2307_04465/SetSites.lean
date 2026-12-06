@@ -21,13 +21,17 @@ Formalization of Section 6 of Andrei Comăneci,
 1. **Uniform orthant set dissimilarities and tropical projection**:
    The uniform orthant dissimilarity $d_\gamma(x, y) = \widehat{\gamma}(y - x)$, set-valued
    dissimilarity $d_\gamma(A, x) = \inf_{y \in A} d_\gamma(y, x)$, tropical projection
-   $\pi_A(x)$, and closest-point optimality (Lemma `\label{lem:tropProj}`, lines 1113–1121) are
-   imported from `PaperLib.Geometry.TropicalConvexity.Projection`
-   (`Tropical.orthantDissim`, `Tropical.orthantSetDissim`, `Tropical.tropProj`,
-   `Tropical.orthantSetDissim_eq_tropProj`, `Tropical.eq_tropProj_iff_orthantDissim_eq`,
-   `Tropical.existsUnique_mem_orthantDissim_eq`).
-2. **Location problems with closed `max`-tropically convex sites
-   (Theorem `\label{th:locationSetSites}`, lines 1158–1181)**:
+   $\pi_A(x)$, explicit coordinate formula Eq. (4), closest-point optimality, and uniqueness for
+   strictly increasing $\gamma$ (Lemma 29, lines 1113–1121) are formalized in
+   `Papers.arxiv_2307_04465.TropicalProjection` (bridging to
+   `PaperLib.Geometry.Convex.TropicalConvexity.Projection`:
+   `Papers.arxiv_2307_04465.orthantDissim`, `Papers.arxiv_2307_04465.orthantSetDissim`,
+   `Papers.arxiv_2307_04465.tropProj`, `Papers.arxiv_2307_04465.liftedTropProj_eq_sSup_coord`,
+   `Papers.arxiv_2307_04465.isGreatest_liftedTropProj_coord_val`,
+   `Papers.arxiv_2307_04465.orthantSetDissim_eq_tropProj`,
+   `Papers.arxiv_2307_04465.eq_tropProj_iff_orthantDissim_eq`,
+   `Papers.arxiv_2307_04465.existsUnique_mem_orthantDissim_eq`).
+2. **Location problems with closed `max`-tropically convex sites (Theorem 31, lines 1158–1181)**:
    - `Papers.arxiv_2307_04465.setSiteObj`: the aggregated objective
      $h(x) = g(d_\gamma(A_1, x), \dots, d_\gamma(A_m, x))$.
    - `Papers.arxiv_2307_04465.exists_mem_maxTropHull_setSiteObj_le` and
@@ -42,21 +46,25 @@ Formalization of Section 6 of Andrei Comăneci,
      strictly monotone on the nonnegative orthants, every global minimizer of $h$ lies inside
      $\mathrm{tconv}^{\max}(\bigcup_i A_i)$.
 3. **Concrete intended-domain witness**:
-   `Papers.arxiv_2307_04465.exists_setSites_location_fin_three_witnesses` instantiates
-   Theorem `\label{th:locationSetSites}` on `ProjTorus (Fin 3)` with two disjoint closed
-   `max`-tropically convex box polytrope sites, exhibiting an external point outside the hull and
-   explicitly constructing a strictly better point inside the hull.
+   `Papers.arxiv_2307_04465.exists_setSites_location_fin_three_witnesses` instantiates Theorem 31
+   on `ProjTorus (Fin 3)` with two disjoint closed `max`-tropically convex box polytrope sites,
+   exhibiting an external point outside the hull and explicitly constructing a strictly better
+   point inside the hull.
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2307.04465v1`, Section 6
-`\label{sec:locProbTropConvSites}`, lines 1083–1182):
+Anchored to `main.tex` (`arXiv:2307.04465v1`, Section 6, lines 1083–1182):
 * Uniform set dissimilarity & projection (lines 1089–1121):
-  `Tropical.orthantDissim`, `Tropical.orthantSetDissim`, `Tropical.tropProj`,
-  `Tropical.isGreatest_liftedTropProj_coord_val`, `Tropical.orthantSetDissim_eq_tropProj`,
-  `Tropical.eq_tropProj_iff_orthantDissim_eq`, `Tropical.existsUnique_mem_orthantDissim_eq`.
+  `Papers.arxiv_2307_04465.orthantDissim`, `Papers.arxiv_2307_04465.orthantSetDissim`,
+  `Papers.arxiv_2307_04465.tropProj`, `Papers.arxiv_2307_04465.liftedTropProj_eq_sSup_coord`,
+  `Papers.arxiv_2307_04465.liftedTropProj_eq_sSup_mem`,
+  `Papers.arxiv_2307_04465.isGreatest_liftedTropProj_coord_val`,
+  `Papers.arxiv_2307_04465.isGreatest_liftedTropProj_mem_coord_val`,
+  `Papers.arxiv_2307_04465.orthantSetDissim_eq_tropProj`,
+  `Papers.arxiv_2307_04465.eq_tropProj_iff_orthantDissim_eq`,
+  `Papers.arxiv_2307_04465.existsUnique_mem_orthantDissim_eq`.
 * Objective function (line 1156): `Papers.arxiv_2307_04465.setSiteObj`.
-* Theorem `\label{th:locationSetSites}` (lines 1158–1181):
+* Theorem 31 (lines 1158–1181):
   `Papers.arxiv_2307_04465.exists_mem_maxTropHull_setSiteObj_le`,
   `Papers.arxiv_2307_04465.exists_mem_maxTropHull_isMinOn_setSiteObj`,
   `Papers.arxiv_2307_04465.mem_maxTropHull_of_isMinOn_setSiteObj`.
@@ -271,7 +279,7 @@ private lemma exists_descent_step_outside_hull {m : ℕ} [NeZero m]
     exact hk a ha (by rw [hya_canon, hya_k])
   exact ⟨y, Set.ncard_lt_ncard hsub (Set.toFinite _), hlt_coord⟩
 
-/-- **Theorem `\label{th:locationSetSites}` (part 1 — existence in the hull)**:
+/-- **Theorem 31 (part 1 — existence in the hull)**:
 Let `A : Fin m → Set (ProjTorus ι)` (`[NeZero m]`) be nonempty, closed, and `max`-tropically
 convex sites, let `γ : (ι → ℝ) → ℝ` be monotone on `orthantNonneg ι` with `0 ≤ γ 0`, and let
 `g : (Fin m → ℝ) → ℝ` be monotone on `orthantNonneg (Fin m)`. Then for every `x : ProjTorus ι`
@@ -314,7 +322,7 @@ theorem exists_mem_maxTropHull_setSiteObj_le {m : ℕ} [NeZero m]
         exact ⟨xOpt, hxOpt_hull, hxOpt_le.trans hy_le⟩
   exact hrec (badCoordSet A x).ncard x le_rfl
 
-/-- **Theorem `\label{th:locationSetSites}` (part 1 — global minimizer in the hull)**:
+/-- **Theorem 31 (part 1 — global minimizer in the hull)**:
 Under the hypotheses of `exists_mem_maxTropHull_setSiteObj_le`, if `x` is a global minimizer of
 `setSiteObj γ A g`, then there exists a global minimizer `xOpt ∈ maxTropHull (⋃ i, A i)`. -/
 theorem exists_mem_maxTropHull_isMinOn_setSiteObj {m : ℕ} [NeZero m]
@@ -328,7 +336,7 @@ theorem exists_mem_maxTropHull_isMinOn_setSiteObj {m : ℕ} [NeZero m]
     exists_mem_maxTropHull_setSiteObj_le hγ hγ0 A hA_ne hA_closed hA_conv hg x
   exact ⟨xOpt, hxOpt_hull, fun z hz ↦ hxOpt_le.trans (hx hz)⟩
 
-/-- **Theorem `\label{th:locationSetSites}` (part 2 — all minimizers lie in the hull)**:
+/-- **Theorem 31 (part 2 — all minimizers lie in the hull)**:
 When `γ` is strictly monotone on `orthantNonneg ι` (`0 ≤ γ 0`) and `g` is strictly monotone on
 `orthantNonneg (Fin m)`, every global minimizer of `setSiteObj γ A g` lies inside
 `maxTropHull (⋃ i, A i)`. -/
@@ -372,9 +380,9 @@ private lemma canonCoord_fin3 {x : Fin 3 → ℝ} (h0 : ∀ i, 0 ≤ x i) {i₀ 
   canonCoord_projTorusMk_eq_self (mem_orthantBoundary_iff.mpr ⟨h0, i₀, hi₀⟩)
 
 /-- Concrete witness on `ProjTorus (Fin 3)` constructing two disjoint nonempty closed
-`max`-tropically convex box polytrope sites `A 0`, `A 1`, verifying Theorem
-`\label{th:locationSetSites}` for `γ z = ∑ i, z i` (`asymDist`) and `g y = ∑ i, y i`, and
-exhibiting an external point `x ∉ maxTropHull (A 0 ∪ A 1)` together with a strictly better point
+`max`-tropically convex box polytrope sites `A 0`, `A 1`, verifying Theorem 31 for
+`γ z = ∑ i, z i` (`asymDist`) and `g y = ∑ i, y i`, and exhibiting an external point
+`x ∉ maxTropHull (A 0 ∪ A 1)` together with a strictly better point
 `xOpt ∈ maxTropHull (A 0 ∪ A 1)`. -/
 theorem exists_setSites_location_fin_three_witnesses :
     ∃ (A : Fin 2 → Set (ProjTorus (Fin 3))) (x xOpt : ProjTorus (Fin 3)),

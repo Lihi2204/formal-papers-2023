@@ -13,6 +13,7 @@ module
 public import Mathlib.Algebra.Polynomial.Degree.Defs
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
+public import PaperLib.Analysis.ODE.ConstantCoeffODE.Basic
 public import PaperLib.Analysis.ODE.IntegratingFactor
 public import PaperLib.NumericalAnalysis.NeuralNetwork.PhysicsInformed
 public import Mathlib.Analysis.Calculus.Deriv.Basic
@@ -47,6 +48,19 @@ Neural Networks* (`arXiv:2306.03786v1`).
   `Papers.arxiv_2306_03786.pinnL2Loss2D_physicsResidual`,
   `Papers.arxiv_2306_03786.pinnL2Loss1D_le_sq_of_norm_le`: residual/error definitions and
   domain-averaged $L^2$ residuals connected to `NeuralNetwork.physicsResidual`.
+* `Papers.arxiv_2306_03786.polyDiffOp_apply`, `Papers.arxiv_2306_03786.polyDiffOp_one`,
+  `Papers.arxiv_2306_03786.polyDiffOp_C_mul`, `Papers.arxiv_2306_03786.polyDiffOp_const_mul`,
+  `Papers.arxiv_2306_03786.polyDiffOp_mul_X`, `Papers.arxiv_2306_03786.polyDiffOp_sub_left`,
+  `Papers.arxiv_2306_03786.polyDiffOp_sub`, `Papers.arxiv_2306_03786.realPolyDiffOp_apply`,
+  `Papers.arxiv_2306_03786.realPolyDiffOp_C`, `Papers.arxiv_2306_03786.realPolyDiffOp_one`,
+  `Papers.arxiv_2306_03786.realPolyDiffOp_X`, `Papers.arxiv_2306_03786.realPolyDiffOp_X_pow`,
+  `Papers.arxiv_2306_03786.realPolyDiffOp_C_mul`,
+  `Papers.arxiv_2306_03786.realPolyDiffOp_add_left`,
+  `Papers.arxiv_2306_03786.realPolyDiffOp_sub_left`,
+  `Papers.arxiv_2306_03786.realPolyDiffOp_add`, `Papers.arxiv_2306_03786.realPolyDiffOp_sub`,
+  `Papers.arxiv_2306_03786.realPolyDiffOp_zero_fun`,
+  `Papers.arxiv_2306_03786.realPolyDiffOp_X_sq_add_one_cos`: preserved polynomial differential
+  operator identities for `PaperLib.ODE.polyDiffOp` and `PaperLib.ODE.realPolyDiffOp`.
 * `Papers.arxiv_2306_03786.polyDiffOp_err_eq`,
   `Papers.arxiv_2306_03786.realPolyDiffOp_err_eq`,
   `Papers.arxiv_2306_03786.iteratedDeriv_err_eq_zero`: linear error-residual ODE and
@@ -92,200 +106,117 @@ for source-formula counterexamples and repairs).
 
 public section
 
-namespace ODE
-
-open Polynomial
-
-/-- Constant-coefficient complex polynomial differential operator `P(D) y(t)`. -/
-@[expose]
-noncomputable def polyDiffOp (P : ℂ[X]) (y : ℝ → ℂ) (t : ℝ) : ℂ :=
-  ∑ k ∈ Finset.range (P.natDegree + 1), P.coeff k * iteratedDeriv k y t
-
-/-- Pointwise expansion of `ODE.polyDiffOp`. -/
-theorem polyDiffOp_apply (P : ℂ[X]) (y : ℝ → ℂ) (t : ℝ) :
-    polyDiffOp P y t = ∑ k ∈ Finset.range (P.natDegree + 1), P.coeff k * iteratedDeriv k y t :=
-  rfl
-
-private lemma polyDiffOp_eq_sum_range (P : ℂ[X]) (y : ℝ → ℂ) (t : ℝ) {N : ℕ}
-    (hN : P.natDegree ≤ N) :
-    polyDiffOp P y t = ∑ k ∈ Finset.range (N + 1), P.coeff k * iteratedDeriv k y t := by
-  rw [polyDiffOp_apply]
-  refine Finset.sum_subset (Finset.range_mono (Nat.succ_le_succ hN)) fun k _ hk ↦ ?_
-  have hlt : P.natDegree < k :=
-    Nat.lt_of_not_ge fun h ↦ hk (Finset.mem_range.mpr (Nat.lt_succ_of_le h))
-  rw [Polynomial.coeff_eq_zero_of_natDegree_lt hlt, zero_mul]
-
-/-- Applying `1(D)` returns the function unchanged. -/
-theorem polyDiffOp_one (y : ℝ → ℂ) (t : ℝ) : polyDiffOp 1 y t = y t := by
-  simp [polyDiffOp_apply]
-
-/-- Scalar multiplication on the polynomial argument of `ODE.polyDiffOp`. -/
-theorem polyDiffOp_C_mul (c : ℂ) (P : ℂ[X]) (y : ℝ → ℂ) (t : ℝ) :
-    polyDiffOp (C c * P) y t = c * polyDiffOp P y t := by
-  let N := max (C c * P).natDegree P.natDegree
-  rw [polyDiffOp_eq_sum_range (C c * P) y t (le_max_left _ _),
-    polyDiffOp_eq_sum_range P y t (le_max_right _ _), Finset.mul_sum]
-  refine Finset.sum_congr rfl fun k _ ↦ ?_
-  rw [Polynomial.coeff_C_mul, mul_assoc]
-
-/-- Scalar multiplication on the function argument of `ODE.polyDiffOp`. -/
-theorem polyDiffOp_const_mul (P : ℂ[X]) (c : ℂ) (y : ℝ → ℂ) (t : ℝ) :
-    polyDiffOp P (fun s ↦ c * y s) t = c * polyDiffOp P y t := by
-  rw [polyDiffOp_apply, polyDiffOp_apply, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun k _ ↦ ?_
-  rw [iteratedDeriv_const_mul_field]
-  ring
-
-/-- Right multiplication by `X` differentiates the input function. -/
-theorem polyDiffOp_mul_X (P : ℂ[X]) (y : ℝ → ℂ) (t : ℝ) :
-    polyDiffOp (P * X) y t = polyDiffOp P (deriv y) t := by
-  have hdeg : (P * X).natDegree ≤ P.natDegree + 1 := by
-    calc (P * X).natDegree ≤ P.natDegree + (X : ℂ[X]).natDegree := Polynomial.natDegree_mul_le
-      _ = P.natDegree + 1 := by simp
-  rw [polyDiffOp_eq_sum_range (P * X) y t hdeg, polyDiffOp_apply, Finset.sum_range_succ']
-  simp only [Polynomial.coeff_mul_X_zero, zero_mul, add_zero, Polynomial.coeff_mul_X]
-  refine Finset.sum_congr rfl fun k _ ↦ ?_
-  rw [iteratedDeriv_succ']
-
-/-- Subtraction in the polynomial argument of `ODE.polyDiffOp`. -/
-theorem polyDiffOp_sub_left (P Q : ℂ[X]) (y : ℝ → ℂ) (t : ℝ) :
-    polyDiffOp (P - Q) y t = polyDiffOp P y t - polyDiffOp Q y t := by
-  let N := max P.natDegree Q.natDegree
-  have hdeg : (P - Q).natDegree ≤ N := Polynomial.natDegree_sub_le P Q
-  rw [polyDiffOp_eq_sum_range (P - Q) y t hdeg,
-    polyDiffOp_eq_sum_range P y t (le_max_left _ _),
-    polyDiffOp_eq_sum_range Q y t (le_max_right _ _), ← Finset.sum_sub_distrib]
-  refine Finset.sum_congr rfl fun k _ ↦ ?_
-  rw [Polynomial.coeff_sub, sub_mul]
-
-/-- Subtraction in the function argument of `ODE.polyDiffOp`. -/
-theorem polyDiffOp_sub (P : ℂ[X]) {u v : ℝ → ℂ} {t : ℝ}
-    (hu : ContDiffAt ℝ P.natDegree u t) (hv : ContDiffAt ℝ P.natDegree v t) :
-    polyDiffOp P (u - v) t = polyDiffOp P u t - polyDiffOp P v t := by
-  rw [polyDiffOp_apply, polyDiffOp_apply, polyDiffOp_apply, ← Finset.sum_sub_distrib]
-  refine Finset.sum_congr rfl fun k hk ↦ ?_
-  have hle : (k : WithTop ℕ∞) ≤ (P.natDegree : WithTop ℕ∞) := by
-    exact_mod_cast Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
-  rw [iteratedDeriv_sub (hu.of_le hle) (hv.of_le hle), mul_sub]
-
-/-- Constant-coefficient real polynomial differential operator `P(D) y(t)`. -/
-@[expose]
-noncomputable def realPolyDiffOp (P : ℝ[X]) (y : ℝ → ℝ) (t : ℝ) : ℝ :=
-  ∑ k ∈ Finset.range (P.natDegree + 1), P.coeff k * iteratedDeriv k y t
-
-/-- Pointwise expansion of `ODE.realPolyDiffOp`. -/
-theorem realPolyDiffOp_apply (P : ℝ[X]) (y : ℝ → ℝ) (t : ℝ) :
-    realPolyDiffOp P y t = ∑ k ∈ Finset.range (P.natDegree + 1), P.coeff k * iteratedDeriv k y t :=
-  rfl
-
-private lemma realPolyDiffOp_eq_sum_range (P : ℝ[X]) (y : ℝ → ℝ) (t : ℝ) {N : ℕ}
-    (hN : P.natDegree ≤ N) :
-    realPolyDiffOp P y t = ∑ k ∈ Finset.range (N + 1), P.coeff k * iteratedDeriv k y t := by
-  rw [realPolyDiffOp_apply]
-  refine Finset.sum_subset (Finset.range_mono (Nat.succ_le_succ hN)) fun k _ hk ↦ ?_
-  have hlt : P.natDegree < k :=
-    Nat.lt_of_not_ge fun h ↦ hk (Finset.mem_range.mpr (Nat.lt_succ_of_le h))
-  rw [Polynomial.coeff_eq_zero_of_natDegree_lt hlt, zero_mul]
-
-/-- Constant polynomial differential operator. -/
-theorem realPolyDiffOp_C (c : ℝ) (y : ℝ → ℝ) (t : ℝ) :
-    realPolyDiffOp (C c) y t = c * y t := by
-  simp [realPolyDiffOp_apply]
-
-/-- Applying `1(D)` returns the real function unchanged. -/
-theorem realPolyDiffOp_one (y : ℝ → ℝ) (t : ℝ) : realPolyDiffOp 1 y t = y t := by
-  simp [realPolyDiffOp_apply]
-
-/-- Applying `X(D)` differentiates the real function once. -/
-theorem realPolyDiffOp_X (y : ℝ → ℝ) (t : ℝ) : realPolyDiffOp X y t = deriv y t := by
-  simp [realPolyDiffOp_apply, Finset.sum_range_succ]
-
-/-- Applying `(X ^ n)(D)` takes the `n`-th iterated derivative. -/
-theorem realPolyDiffOp_X_pow (n : ℕ) (y : ℝ → ℝ) (t : ℝ) :
-    realPolyDiffOp (X ^ n) y t = iteratedDeriv n y t := by
-  rw [realPolyDiffOp_apply, Polynomial.natDegree_X_pow]
-  simp [Polynomial.coeff_X_pow]
-
-/-- Scalar multiplication on the polynomial argument of `ODE.realPolyDiffOp`. -/
-theorem realPolyDiffOp_C_mul (c : ℝ) (P : ℝ[X]) (y : ℝ → ℝ) (t : ℝ) :
-    realPolyDiffOp (C c * P) y t = c * realPolyDiffOp P y t := by
-  let N := max (C c * P).natDegree P.natDegree
-  rw [realPolyDiffOp_eq_sum_range (C c * P) y t (le_max_left _ _),
-    realPolyDiffOp_eq_sum_range P y t (le_max_right _ _), Finset.mul_sum]
-  refine Finset.sum_congr rfl fun k _ ↦ ?_
-  rw [Polynomial.coeff_C_mul, mul_assoc]
-
-/-- Addition in the polynomial argument of `ODE.realPolyDiffOp`. -/
-theorem realPolyDiffOp_add_left (P Q : ℝ[X]) (y : ℝ → ℝ) (t : ℝ) :
-    realPolyDiffOp (P + Q) y t = realPolyDiffOp P y t + realPolyDiffOp Q y t := by
-  let N := max P.natDegree Q.natDegree
-  have hdeg : (P + Q).natDegree ≤ N := Polynomial.natDegree_add_le P Q
-  rw [realPolyDiffOp_eq_sum_range (P + Q) y t hdeg,
-    realPolyDiffOp_eq_sum_range P y t (le_max_left _ _),
-    realPolyDiffOp_eq_sum_range Q y t (le_max_right _ _), ← Finset.sum_add_distrib]
-  refine Finset.sum_congr rfl fun k _ ↦ ?_
-  rw [Polynomial.coeff_add, add_mul]
-
-/-- Subtraction in the polynomial argument of `ODE.realPolyDiffOp`. -/
-theorem realPolyDiffOp_sub_left (P Q : ℝ[X]) (y : ℝ → ℝ) (t : ℝ) :
-    realPolyDiffOp (P - Q) y t = realPolyDiffOp P y t - realPolyDiffOp Q y t := by
-  let N := max P.natDegree Q.natDegree
-  have hdeg : (P - Q).natDegree ≤ N := Polynomial.natDegree_sub_le P Q
-  rw [realPolyDiffOp_eq_sum_range (P - Q) y t hdeg,
-    realPolyDiffOp_eq_sum_range P y t (le_max_left _ _),
-    realPolyDiffOp_eq_sum_range Q y t (le_max_right _ _), ← Finset.sum_sub_distrib]
-  refine Finset.sum_congr rfl fun k _ ↦ ?_
-  rw [Polynomial.coeff_sub, sub_mul]
-
-/-- Addition in the function argument of `ODE.realPolyDiffOp`. -/
-theorem realPolyDiffOp_add (P : ℝ[X]) {u v : ℝ → ℝ} {t : ℝ}
-    (hu : ContDiffAt ℝ P.natDegree u t) (hv : ContDiffAt ℝ P.natDegree v t) :
-    realPolyDiffOp P (u + v) t = realPolyDiffOp P u t + realPolyDiffOp P v t := by
-  rw [realPolyDiffOp_apply, realPolyDiffOp_apply, realPolyDiffOp_apply, ← Finset.sum_add_distrib]
-  refine Finset.sum_congr rfl fun k hk ↦ ?_
-  have hle : (k : WithTop ℕ∞) ≤ (P.natDegree : WithTop ℕ∞) := by
-    exact_mod_cast Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
-  rw [iteratedDeriv_add (hu.of_le hle) (hv.of_le hle), mul_add]
-
-/-- Subtraction in the function argument of `ODE.realPolyDiffOp`. -/
-theorem realPolyDiffOp_sub (P : ℝ[X]) {u v : ℝ → ℝ} {t : ℝ}
-    (hu : ContDiffAt ℝ P.natDegree u t) (hv : ContDiffAt ℝ P.natDegree v t) :
-    realPolyDiffOp P (u - v) t = realPolyDiffOp P u t - realPolyDiffOp P v t := by
-  rw [realPolyDiffOp_apply, realPolyDiffOp_apply, realPolyDiffOp_apply, ← Finset.sum_sub_distrib]
-  refine Finset.sum_congr rfl fun k hk ↦ ?_
-  have hle : (k : WithTop ℕ∞) ≤ (P.natDegree : WithTop ℕ∞) := by
-    exact_mod_cast Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
-  rw [iteratedDeriv_sub (hu.of_le hle) (hv.of_le hle), mul_sub]
-
-/-- Applying `ODE.realPolyDiffOp` to the zero function yields zero. -/
-theorem realPolyDiffOp_zero_fun (P : ℝ[X]) (t : ℝ) : realPolyDiffOp P (0 : ℝ → ℝ) t = 0 := by
-  rw [realPolyDiffOp_apply]
-  refine Finset.sum_eq_zero fun k _ ↦ ?_
-  have h0 : ∀ n : ℕ, iteratedDeriv n (0 : ℝ → ℝ) t = 0 := fun n ↦ by
-    induction n with
-    | zero => simp
-    | succ m ih =>
-      rw [iteratedDeriv_succ', show deriv (0 : ℝ → ℝ) = 0 from funext fun s ↦ deriv_const s 0]
-      exact ih
-  rw [h0 k, mul_zero]
-
-/-- Harmonic oscillator identity: `Real.cos` is smooth and satisfies `(D^2 + 1) cos = 0`. -/
-theorem realPolyDiffOp_X_sq_add_one_cos :
-    ContDiff ℝ (⊤ : ℕ∞) Real.cos ∧ ∀ t : ℝ, realPolyDiffOp (X ^ 2 + 1) Real.cos t = 0 := by
-  refine ⟨Real.contDiff_cos.of_le le_top, fun t ↦ ?_⟩
-  rw [realPolyDiffOp_add_left, realPolyDiffOp_X_pow 2, realPolyDiffOp_one]
-  have hd1 : deriv Real.cos = fun s ↦ -Real.sin s := funext fun s ↦ (Real.hasDerivAt_cos s).deriv
-  have hd2 : iteratedDeriv 2 Real.cos t = -Real.cos t := by
-    rw [iteratedDeriv_succ, iteratedDeriv_one, hd1]
-    exact (Real.hasDerivAt_sin t).neg.deriv
-  rw [hd2, neg_add_cancel]
-
-end ODE
-
 namespace Papers.arxiv_2306_03786
 
 open MeasureTheory Polynomial Set Filter
 open scoped ContDiff Topology
+
+/-! ### Polynomial Differential Operator Identities -/
+
+/-- Pointwise expansion of `PaperLib.ODE.polyDiffOp`. -/
+theorem polyDiffOp_apply (P : ℂ[X]) (y : ℝ → ℂ) (t : ℝ) :
+    PaperLib.ODE.polyDiffOp P y t =
+      ∑ k ∈ Finset.range (P.natDegree + 1), P.coeff k * iteratedDeriv k y t :=
+  PaperLib.ODE.polyDiffOp_apply P y t
+
+/-- Applying `1(D)` returns the function unchanged. -/
+theorem polyDiffOp_one (y : ℝ → ℂ) (t : ℝ) : PaperLib.ODE.polyDiffOp 1 y t = y t :=
+  PaperLib.ODE.polyDiffOp_one y t
+
+/-- Scalar multiplication on the polynomial argument of `PaperLib.ODE.polyDiffOp`. -/
+theorem polyDiffOp_C_mul (c : ℂ) (P : ℂ[X]) (y : ℝ → ℂ) (t : ℝ) :
+    PaperLib.ODE.polyDiffOp (C c * P) y t = c * PaperLib.ODE.polyDiffOp P y t :=
+  PaperLib.ODE.polyDiffOp_C_mul c P y t
+
+/-- Scalar multiplication on the function argument of `PaperLib.ODE.polyDiffOp`. -/
+theorem polyDiffOp_const_mul (P : ℂ[X]) (c : ℂ) (y : ℝ → ℂ) (t : ℝ) :
+    PaperLib.ODE.polyDiffOp P (fun s ↦ c * y s) t = c * PaperLib.ODE.polyDiffOp P y t :=
+  PaperLib.ODE.polyDiffOp_const_mul P c y t
+
+/-- Right multiplication by `X` differentiates the input function. -/
+theorem polyDiffOp_mul_X (P : ℂ[X]) (y : ℝ → ℂ) (t : ℝ) :
+    PaperLib.ODE.polyDiffOp (P * X) y t = PaperLib.ODE.polyDiffOp P (deriv y) t :=
+  PaperLib.ODE.polyDiffOp_mul_X P y t
+
+/-- Subtraction in the polynomial argument of `PaperLib.ODE.polyDiffOp`. -/
+theorem polyDiffOp_sub_left (P Q : ℂ[X]) (y : ℝ → ℂ) (t : ℝ) :
+    PaperLib.ODE.polyDiffOp (P - Q) y t =
+      PaperLib.ODE.polyDiffOp P y t - PaperLib.ODE.polyDiffOp Q y t :=
+  PaperLib.ODE.polyDiffOp_sub_left P Q y t
+
+/-- Subtraction in the function argument of `PaperLib.ODE.polyDiffOp`. -/
+theorem polyDiffOp_sub (P : ℂ[X]) {u v : ℝ → ℂ} {t : ℝ}
+    (hu : ContDiffAt ℝ P.natDegree u t) (hv : ContDiffAt ℝ P.natDegree v t) :
+    PaperLib.ODE.polyDiffOp P (u - v) t =
+      PaperLib.ODE.polyDiffOp P u t - PaperLib.ODE.polyDiffOp P v t :=
+  PaperLib.ODE.polyDiffOp_sub P hu hv
+
+/-- Pointwise expansion of `PaperLib.ODE.realPolyDiffOp`. -/
+theorem realPolyDiffOp_apply (P : ℝ[X]) (y : ℝ → ℝ) (t : ℝ) :
+    PaperLib.ODE.realPolyDiffOp P y t =
+      ∑ k ∈ Finset.range (P.natDegree + 1), P.coeff k * iteratedDeriv k y t :=
+  PaperLib.ODE.realPolyDiffOp_apply P y t
+
+/-- Constant polynomial differential operator. -/
+theorem realPolyDiffOp_C (c : ℝ) (y : ℝ → ℝ) (t : ℝ) :
+    PaperLib.ODE.realPolyDiffOp (C c) y t = c * y t :=
+  PaperLib.ODE.realPolyDiffOp_C c y t
+
+/-- Applying `1(D)` returns the real function unchanged. -/
+theorem realPolyDiffOp_one (y : ℝ → ℝ) (t : ℝ) : PaperLib.ODE.realPolyDiffOp 1 y t = y t :=
+  PaperLib.ODE.realPolyDiffOp_one y t
+
+/-- Applying `X(D)` differentiates the real function once. -/
+theorem realPolyDiffOp_X (y : ℝ → ℝ) (t : ℝ) :
+    PaperLib.ODE.realPolyDiffOp X y t = deriv y t :=
+  PaperLib.ODE.realPolyDiffOp_X y t
+
+/-- Applying `(X ^ n)(D)` takes the `n`-th iterated derivative. -/
+theorem realPolyDiffOp_X_pow (n : ℕ) (y : ℝ → ℝ) (t : ℝ) :
+    PaperLib.ODE.realPolyDiffOp (X ^ n) y t = iteratedDeriv n y t :=
+  PaperLib.ODE.realPolyDiffOp_X_pow n y t
+
+/-- Scalar multiplication on the polynomial argument of `PaperLib.ODE.realPolyDiffOp`. -/
+theorem realPolyDiffOp_C_mul (c : ℝ) (P : ℝ[X]) (y : ℝ → ℝ) (t : ℝ) :
+    PaperLib.ODE.realPolyDiffOp (C c * P) y t = c * PaperLib.ODE.realPolyDiffOp P y t :=
+  PaperLib.ODE.realPolyDiffOp_C_mul c P y t
+
+/-- Addition in the polynomial argument of `PaperLib.ODE.realPolyDiffOp`. -/
+theorem realPolyDiffOp_add_left (P Q : ℝ[X]) (y : ℝ → ℝ) (t : ℝ) :
+    PaperLib.ODE.realPolyDiffOp (P + Q) y t =
+      PaperLib.ODE.realPolyDiffOp P y t + PaperLib.ODE.realPolyDiffOp Q y t :=
+  PaperLib.ODE.realPolyDiffOp_add_left P Q y t
+
+/-- Subtraction in the polynomial argument of `PaperLib.ODE.realPolyDiffOp`. -/
+theorem realPolyDiffOp_sub_left (P Q : ℝ[X]) (y : ℝ → ℝ) (t : ℝ) :
+    PaperLib.ODE.realPolyDiffOp (P - Q) y t =
+      PaperLib.ODE.realPolyDiffOp P y t - PaperLib.ODE.realPolyDiffOp Q y t :=
+  PaperLib.ODE.realPolyDiffOp_sub_left P Q y t
+
+/-- Addition in the function argument of `PaperLib.ODE.realPolyDiffOp`. -/
+theorem realPolyDiffOp_add (P : ℝ[X]) {u v : ℝ → ℝ} {t : ℝ}
+    (hu : ContDiffAt ℝ P.natDegree u t) (hv : ContDiffAt ℝ P.natDegree v t) :
+    PaperLib.ODE.realPolyDiffOp P (u + v) t =
+      PaperLib.ODE.realPolyDiffOp P u t + PaperLib.ODE.realPolyDiffOp P v t :=
+  PaperLib.ODE.realPolyDiffOp_add P hu hv
+
+/-- Subtraction in the function argument of `PaperLib.ODE.realPolyDiffOp`. -/
+theorem realPolyDiffOp_sub (P : ℝ[X]) {u v : ℝ → ℝ} {t : ℝ}
+    (hu : ContDiffAt ℝ P.natDegree u t) (hv : ContDiffAt ℝ P.natDegree v t) :
+    PaperLib.ODE.realPolyDiffOp P (u - v) t =
+      PaperLib.ODE.realPolyDiffOp P u t - PaperLib.ODE.realPolyDiffOp P v t :=
+  PaperLib.ODE.realPolyDiffOp_sub P hu hv
+
+/-- Applying `PaperLib.ODE.realPolyDiffOp` to the zero function yields zero. -/
+theorem realPolyDiffOp_zero_fun (P : ℝ[X]) (t : ℝ) :
+    PaperLib.ODE.realPolyDiffOp P (0 : ℝ → ℝ) t = 0 :=
+  PaperLib.ODE.realPolyDiffOp_zero_fun P t
+
+/-- Harmonic oscillator identity: `Real.cos` is smooth and satisfies `(D^2 + 1) cos = 0`. -/
+theorem realPolyDiffOp_X_sq_add_one_cos :
+    ContDiff ℝ (⊤ : ℕ∞) Real.cos ∧
+      ∀ t : ℝ, PaperLib.ODE.realPolyDiffOp (X ^ 2 + 1) Real.cos t = 0 :=
+  ⟨Real.contDiff_cos.of_le le_top, PaperLib.ODE.realPolyDiffOp_X_sq_add_one_cos.2⟩
 
 /-! ### Private Calculus Helpers -/
 
@@ -349,6 +280,7 @@ private lemma cexp_mul_neg_cancel (lam : ℂ) (t : ℝ) :
 
 /-- Pointwise approximation error $\eta := u - v$ between a candidate solution $u$ and exact
 solution $v$. -/
+@[nolint defsWithUnderscore]
 def errFun {α β : Type*} [Sub β] (u v : α → β) : α → β := u - v
 
 /-- Function-level defining formula for `errFun`. -/
@@ -361,6 +293,7 @@ theorem errFun_apply {α β : Type*} [Sub β] (u v : α → β) (x : α) :
 
 /-- 1D domain-averaged $L^2$ PINN residual loss $\frac{1}{b - a} \int_a^b \|r(t)\|^2\, dt$
 over $I = [a, b]$ (guarded by $a < b$ in theorems). -/
+@[nolint defsWithUnderscore]
 noncomputable def pinnL2Loss1D {E : Type*} [NormedAddCommGroup E] (r : ℝ → E) (a b : ℝ) : ℝ :=
   (b - a)⁻¹ * ∫ t in a..b, ‖r t‖ ^ 2
 
@@ -369,6 +302,7 @@ theorem pinnL2Loss1D_def {E : Type*} [NormedAddCommGroup E] (r : ℝ → E) (a b
     pinnL2Loss1D r a b = (b - a)⁻¹ * ∫ t in a..b, ‖r t‖ ^ 2 := by rfl
 
 /-- 2D domain-averaged $L^2$ PINN residual loss $\frac{1}{|\Omega|} \int_\Omega \|r(p)\|^2\, dp$. -/
+@[nolint defsWithUnderscore]
 noncomputable def pinnL2Loss2D {E : Type*} [NormedAddCommGroup E]
     (r : ℝ × ℝ → E) (Ω : Set (ℝ × ℝ)) : ℝ :=
   (MeasureTheory.volume.real Ω)⁻¹ * ∫ p in Ω, ‖r p‖ ^ 2
@@ -451,35 +385,36 @@ theorem pinnL2Loss1D_le_sq_of_norm_le {E : Type*} [NormedAddCommGroup E]
 $t$ with $u, v$ of class $C^{\deg(P)}$ at $t$, then $P(\mathrm{D})(u - v)(t) = r(t)$. -/
 theorem polyDiffOp_err_eq (P : ℂ[X]) {u v f r : ℝ → ℂ} {t : ℝ}
     (hu : ContDiffAt ℝ P.natDegree u t) (hv : ContDiffAt ℝ P.natDegree v t)
-    (hv_eq : ODE.polyDiffOp P v t = f t)
-    (hu_eq : ODE.polyDiffOp P u t = f t + r t) :
-    ODE.polyDiffOp P (errFun u v) t = r t := by
-  rw [errFun_def, ODE.polyDiffOp_sub P hu hv, hu_eq, hv_eq, add_sub_cancel_left]
+    (hv_eq : PaperLib.ODE.polyDiffOp P v t = f t)
+    (hu_eq : PaperLib.ODE.polyDiffOp P u t = f t + r t) :
+    PaperLib.ODE.polyDiffOp P (errFun u v) t = r t := by
+  rw [errFun_def, PaperLib.ODE.polyDiffOp_sub P hu hv, hu_eq, hv_eq, add_sub_cancel_left]
 
 /-- Linear complex error-residual ODE expressed via `NeuralNetwork.physicsResidual`. -/
 theorem polyDiffOp_err_eq_physicsResidual (P : ℂ[X]) {u v f : ℝ → ℂ} {t : ℝ}
     (hu : ContDiffAt ℝ P.natDegree u t) (hv : ContDiffAt ℝ P.natDegree v t)
-    (hv_eq : ODE.polyDiffOp P v t = f t) :
-    ODE.polyDiffOp P (errFun u v) t =
-      NeuralNetwork.physicsResidual (ODE.polyDiffOp P) f u t := by
-  rw [errFun_def, ODE.polyDiffOp_sub P hu hv, hv_eq, NeuralNetwork.physicsResidual_apply]
+    (hv_eq : PaperLib.ODE.polyDiffOp P v t = f t) :
+    PaperLib.ODE.polyDiffOp P (errFun u v) t =
+      NeuralNetwork.physicsResidual (PaperLib.ODE.polyDiffOp P) f u t := by
+  rw [errFun_def, PaperLib.ODE.polyDiffOp_sub P hu hv, hv_eq, NeuralNetwork.physicsResidual_apply]
 
 /-- Linear real error-residual ODE: if $P(\mathrm{D}) v = f$ and $P(\mathrm{D}) u = f + r$ at $t$
 with $u, v$ of class $C^{\deg(P)}$ at $t$, then $P(\mathrm{D})(u - v)(t) = r(t)$. -/
 theorem realPolyDiffOp_err_eq (P : ℝ[X]) {u v f r : ℝ → ℝ} {t : ℝ}
     (hu : ContDiffAt ℝ P.natDegree u t) (hv : ContDiffAt ℝ P.natDegree v t)
-    (hv_eq : ODE.realPolyDiffOp P v t = f t)
-    (hu_eq : ODE.realPolyDiffOp P u t = f t + r t) :
-    ODE.realPolyDiffOp P (errFun u v) t = r t := by
-  rw [errFun_def, ODE.realPolyDiffOp_sub P hu hv, hu_eq, hv_eq, add_sub_cancel_left]
+    (hv_eq : PaperLib.ODE.realPolyDiffOp P v t = f t)
+    (hu_eq : PaperLib.ODE.realPolyDiffOp P u t = f t + r t) :
+    PaperLib.ODE.realPolyDiffOp P (errFun u v) t = r t := by
+  rw [errFun_def, PaperLib.ODE.realPolyDiffOp_sub P hu hv, hu_eq, hv_eq, add_sub_cancel_left]
 
 /-- Linear real error-residual ODE expressed via `NeuralNetwork.physicsResidual`. -/
 theorem realPolyDiffOp_err_eq_physicsResidual (P : ℝ[X]) {u v f : ℝ → ℝ} {t : ℝ}
     (hu : ContDiffAt ℝ P.natDegree u t) (hv : ContDiffAt ℝ P.natDegree v t)
-    (hv_eq : ODE.realPolyDiffOp P v t = f t) :
-    ODE.realPolyDiffOp P (errFun u v) t =
-      NeuralNetwork.physicsResidual (ODE.realPolyDiffOp P) f u t := by
-  rw [errFun_def, ODE.realPolyDiffOp_sub P hu hv, hv_eq, NeuralNetwork.physicsResidual_apply]
+    (hv_eq : PaperLib.ODE.realPolyDiffOp P v t = f t) :
+    PaperLib.ODE.realPolyDiffOp P (errFun u v) t =
+      NeuralNetwork.physicsResidual (PaperLib.ODE.realPolyDiffOp P) f u t := by
+  rw [errFun_def, PaperLib.ODE.realPolyDiffOp_sub P hu hv, hv_eq,
+    NeuralNetwork.physicsResidual_apply]
 
 /-- Matching initial derivatives up to order $n - 1$ at $t = 0$ yield homogeneous zero initial
 conditions for $\eta = u - v$. -/
@@ -497,6 +432,7 @@ theorem iteratedDeriv_err_eq_zero {E : Type*} [NormedAddCommGroup E] [NormedSpac
 /-- Complex integrating-factor operator
 $\mathcal{I}_\lambda \psi(t) := e^{\lambda t} \int_0^t e^{-\lambda \tau} \psi(\tau)\, d\tau$
 inverting $\phi' - \lambda \phi = \psi$ with $\phi(0) = 0$. -/
+@[nolint defsWithUnderscore]
 noncomputable def intOp (lam : ℂ) (psi : ℝ → ℂ) (t : ℝ) : ℂ :=
   Complex.exp (lam * (t : ℂ)) *
     ∫ tau in (0 : ℝ)..t, Complex.exp (-lam * (tau : ℂ)) * psi tau
@@ -515,6 +451,7 @@ theorem intOp_apply (lam : ℂ) (psi : ℝ → ℂ) (t : ℝ) :
 /-- Real integrating-factor operator
 $\mathcal{I}_\mu \psi(t) := e^{\mu t} \int_0^t e^{-\mu \tau} \psi(\tau)\, d\tau$
 defined directly via the canonical `ODE.forwardIntegratingFactor` operator. -/
+@[nolint defsWithUnderscore]
 noncomputable def realIntOp (mu : ℝ) (psi : ℝ → ℝ) (t : ℝ) : ℝ :=
   ODE.forwardIntegratingFactor 0 (fun _ ↦ mu) psi 0 t
 
@@ -541,6 +478,7 @@ theorem realIntOp_def (mu : ℝ) (psi : ℝ → ℝ) :
 /-- Inhomogeneous initial-condition extension $\mathcal{I}_{\lambda,\delta} \psi(t) =
 \mathcal{I}_\lambda \psi(t) + \delta e^{\lambda t}$ solving $\phi' - \lambda\phi = \psi$ with
 $\phi(0) = \delta$. -/
+@[nolint defsWithUnderscore]
 noncomputable def intOpWithIC (lam delta : ℂ) (psi : ℝ → ℂ) (t : ℝ) : ℂ :=
   intOp lam psi t + delta * Complex.exp (lam * (t : ℂ))
 
@@ -1056,15 +994,16 @@ theorem realIntOp_nonneg (mu : ℝ) {f : ℝ → ℝ} {t : ℝ} (ht : 0 ≤ t)
 
 private lemma polyDiffOp_mul_X_sub_C_at (Q : ℂ[X]) (r : ℂ) {y : ℝ → ℂ} {t : ℝ}
     (hy : ContDiffAt ℝ (Q.natDegree + 1 : ℕ) y t) :
-    ODE.polyDiffOp (Q * (X - C r)) y t = ODE.polyDiffOp Q (fun s ↦ deriv y s - r * y s) t := by
+    PaperLib.ODE.polyDiffOp (Q * (X - C r)) y t =
+      PaperLib.ODE.polyDiffOp Q (fun s ↦ deriv y s - r * y s) t := by
   have hhy : ContDiffAt ℝ ((Q.natDegree : ℕ∞ω) + 1) y t := by exact_mod_cast hy
   have hdy : ContDiffAt ℝ Q.natDegree (deriv y) t := hhy.derivWithin (by rfl)
   have hry : ContDiffAt ℝ Q.natDegree (fun s ↦ r * y s) t :=
     (hhy.of_le le_self_add).const_smul r
   have hmul : Q * (X - C r) = Q * X - C r * Q := by ring
-  rw [hmul, ODE.polyDiffOp_sub_left, ODE.polyDiffOp_mul_X, ODE.polyDiffOp_C_mul,
-    ← ODE.polyDiffOp_const_mul]
-  exact (ODE.polyDiffOp_sub Q hdy hry).symm
+  rw [hmul, PaperLib.ODE.polyDiffOp_sub_left, PaperLib.ODE.polyDiffOp_mul_X,
+    PaperLib.ODE.polyDiffOp_C_mul, ← PaperLib.ODE.polyDiffOp_const_mul]
+  exact (PaperLib.ODE.polyDiffOp_sub Q hdy hry).symm
 
 /-- Exact inverse formula for factored constant-coefficient linear ODEs:
 if $P = \prod_{j=0}^{n-1} (X - C(\lambda_j))$, $y$ is $C^n$ on $[0, T]$, $y^{(k)}(0) = 0$ for
@@ -1076,12 +1015,12 @@ theorem polyDiffOp_prod_eq_iterated_intOp :
       (∀ t ∈ Icc 0 T, ContDiffAt ℝ n y t) →
       (∀ k < n, iteratedDeriv k y 0 = 0) →
       ContinuousOn r (Icc 0 T) →
-      (∀ t ∈ Icc 0 T, ODE.polyDiffOp (∏ j : Fin n, (X - C (roots j))) y t = r t) →
+      (∀ t ∈ Icc 0 T, PaperLib.ODE.polyDiffOp (∏ j : Fin n, (X - C (roots j))) y t = r t) →
       ∀ t ∈ Icc 0 T, y t = (List.ofFn roots).foldl (fun acc lam ↦ intOp lam acc) r t
   | 0, roots, y, r, T, _hT, _hy_cd, _hy0, _hr_cont, hode, t, ht => by
     have h1 : (∏ j : Fin 0, (X - C (roots j))) = 1 := Finset.prod_empty
     have hode_t := hode t ht
-    rw [h1, ODE.polyDiffOp_one] at hode_t
+    rw [h1, PaperLib.ODE.polyDiffOp_one] at hode_t
     simpa [List.ofFn_zero] using hode_t
   | n + 1, roots, y, r, T, hT, hy_cd, hy0, hr_cont, hode, t, ht => by
     let roots' : Fin n → ℂ := fun j ↦ roots j.castSucc
@@ -1110,7 +1049,7 @@ theorem polyDiffOp_prod_eq_iterated_intOp :
       change iteratedDeriv k (deriv y - fun s ↦ lamLast * y s) 0 = 0
       rw [iteratedDeriv_sub hdy0 hsy0, ← iteratedDeriv_succ', iteratedDeriv_const_mul_field]
       rw [hy0 (k + 1) (Nat.succ_lt_succ hk), hy0 k (Nat.lt_succ_of_lt hk), mul_zero, sub_zero]
-    have hz_ode : ∀ s ∈ Icc 0 T, ODE.polyDiffOp Q z s = r s := by
+    have hz_ode : ∀ s ∈ Icc 0 T, PaperLib.ODE.polyDiffOp Q z s = r s := by
       intro s hs
       have hs_Q : ContDiffAt ℝ (Q.natDegree + 1 : ℕ) y s := by
         rw [hQ_deg]; exact hy_cd s hs
@@ -1167,12 +1106,12 @@ private lemma iteratedDeriv_ofReal_eq (k : ℕ) (y : ℝ → ℝ) :
     ext x
     rw [iteratedDeriv_succ']
 
-/-- Pointwise complexification compatibility for `ODE.realPolyDiffOp` at `x`. -/
+/-- Pointwise complexification compatibility for `PaperLib.ODE.realPolyDiffOp` at `x`. -/
 theorem polyDiffOp_map_ofReal_at (P : ℝ[X]) {y : ℝ → ℝ} {x : ℝ}
     (_hy : ContDiffAt ℝ P.natDegree y x) :
-    ODE.polyDiffOp (P.map (algebraMap ℝ ℂ)) (fun t ↦ (y t : ℂ)) x =
-      (ODE.realPolyDiffOp P y x : ℂ) := by
-  rw [ODE.polyDiffOp_apply, ODE.realPolyDiffOp_apply,
+    PaperLib.ODE.polyDiffOp (P.map (algebraMap ℝ ℂ)) (fun t ↦ (y t : ℂ)) x =
+      (PaperLib.ODE.realPolyDiffOp P y x : ℂ) := by
+  rw [PaperLib.ODE.polyDiffOp_apply, PaperLib.ODE.realPolyDiffOp_apply,
     natDegree_map_eq_of_injective (algebraMap ℝ ℂ).injective P, Complex.ofReal_sum]
   refine Finset.sum_congr rfl fun k _ ↦ ?_
   rw [coeff_map, Complex.coe_algebraMap, iteratedDeriv_ofReal_eq, Complex.ofReal_mul]
@@ -1187,7 +1126,7 @@ theorem realPolyDiffOp_prod_eq_iterated_intOp {n : ℕ} {P : ℝ[X]} (roots : Fi
     (hy : ∀ t ∈ Icc 0 T, ContDiffAt ℝ n y t)
     (hy0 : ∀ k < n, iteratedDeriv k y 0 = 0)
     (hr_cont : ContinuousOn r (Icc 0 T))
-    (hode : ∀ t ∈ Icc 0 T, ODE.realPolyDiffOp P y t = r t) :
+    (hode : ∀ t ∈ Icc 0 T, PaperLib.ODE.realPolyDiffOp P y t = r t) :
     ∀ t ∈ Icc 0 T,
       (y t : ℂ) = (List.ofFn roots).foldl (fun acc lam ↦ intOp lam acc) (fun s ↦ (r s : ℂ)) t := by
   have hP_deg : P.natDegree = n := by
@@ -1204,7 +1143,8 @@ theorem realPolyDiffOp_prod_eq_iterated_intOp {n : ℕ} {P : ℝ[X]} (roots : Fi
   have hrc_cont : ContinuousOn (fun s ↦ (r s : ℂ)) (Icc 0 T) :=
     Complex.continuous_ofReal.comp_continuousOn hr_cont
   have hode_c : ∀ t ∈ Icc 0 T,
-      ODE.polyDiffOp (∏ j : Fin n, (X - C (roots j))) (fun s ↦ (y s : ℂ)) t = (r t : ℂ) := by
+      PaperLib.ODE.polyDiffOp (∏ j : Fin n, (X - C (roots j))) (fun s ↦ (y s : ℂ)) t =
+        (r t : ℂ) := by
     intro t ht
     have hy_deg : ContDiffAt ℝ P.natDegree y t := hP_deg ▸ hy t ht
     rw [← hP, polyDiffOp_map_ofReal_at P hy_deg, hode t ht]
@@ -1300,11 +1240,11 @@ $\bigl(\prod_{j=0}^{n-1} (\mathrm{D} - \lambda_j)\bigr) y(t) = r(t)$ for all $t 
 theorem polyDiffOp_prod_foldl_intOp :
     ∀ {n : ℕ} (roots : Fin n → ℂ) {r : ℝ → ℂ}, Continuous r →
       ∀ t : ℝ,
-        ODE.polyDiffOp (∏ j : Fin n, (X - C (roots j)))
+        PaperLib.ODE.polyDiffOp (∏ j : Fin n, (X - C (roots j)))
           ((List.ofFn roots).foldl (fun acc lam ↦ intOp lam acc) r) t = r t
   | 0, roots, _r, _hr, t => by
     have h1 : (∏ j : Fin 0, (X - C (roots j))) = 1 := Finset.prod_empty
-    rw [h1, ODE.polyDiffOp_one]
+    rw [h1, PaperLib.ODE.polyDiffOp_one]
     simp [List.ofFn_zero]
   | n + 1, roots, r, hr, t => by
     let roots' : Fin n → ℂ := fun j ↦ roots j.castSucc

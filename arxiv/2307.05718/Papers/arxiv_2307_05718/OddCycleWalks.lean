@@ -76,7 +76,7 @@ and Biju K, *Distance Matrices for Conjugate Skew Gain Graphs* (`arXiv:2307.0571
 None.
 -/
 
-@[expose] public section
+public section
 
 open SimpleGraph
 
@@ -694,7 +694,7 @@ theorem IsConjSkewGain.walkGain_eq_or_star_of_isCycle_cycleGraph_odd {p : ℕ} (
 
 /-- Canonical switching potential on `cycleGraph (2 * p + 1)` (`1 ≤ p`) sending `0 ↦ 1` and
 `u ↦ star (walkGain (conjSkewUnit φ) (0 → ⋯ → u))`. -/
-noncomputable def oddCycleSwitchPot {p : ℕ} (hp : 1 ≤ p)
+@[expose] noncomputable def oddCycleSwitchPot {p : ℕ} (hp : 1 ≤ p)
     {φ : (cycleGraph (2 * p + 1)).Dart → ℂ} (hφ : (cycleGraph (2 * p + 1)).IsConjSkewGain φ)
     (u : Fin (2 * p + 1)) : Circle :=
   let hn : 3 ≤ 2 * p + 1 := by omega
@@ -987,7 +987,7 @@ theorem IsConjSkewGain.pos_of_forall_norm_eq_cycleGraph_odd {p : ℕ} (hp : 1 �
 
 /-- Canonical switched distance matrix of an odd cycle `cycleGraph (2 * p + 1)` with edge modulus
 `k` and fundamental cycle argument `θ`, matching lines 336–343 of `arXiv:2307.05718v1`. -/
-noncomputable def oddCycleSwitchedDistMatrix (p : ℕ) (k θ : ℝ) :
+@[expose] noncomputable def oddCycleSwitchedDistMatrix (p : ℕ) (k θ : ℝ) :
     Matrix (Fin (2 * p + 1)) (Fin (2 * p + 1)) ℂ :=
   fun u v ↦
     if (v - u).val ≤ p then

@@ -13,15 +13,17 @@ module
 
 public import Mathlib.Probability.Process.Adapted
 public import Papers.arxiv_2304_02355.GradientEstimators
-public import Papers.arxiv_2304_02355.MixedStrategySVS
+
+import Papers.arxiv_2304_02355.GaussianGrowth
+import Papers.arxiv_2304_02355.MixedStrategySVS
 
 /-!
 # Algorithm 1 Iterates and Conditional Lyapunov Drift Analysis
 
 Formalization of Algorithm 1, the one-step projection and residual
-decomposition (`\label{eq:alg}`, `\label{eq:nonexp}`–`\label{eq:G_1_norm}`),
+decomposition (Eq. (1), Eqs. (19)–(21)),
 the stochastic trajectory predicate `Papers.arxiv_2304_02355.IsZerothOrderTraj`, and the
-one-step conditional Lyapunov drift inequalities (`\label{eq:firstEst}`–`\label{eq:LV2}`) for both
+one-step conditional Lyapunov drift inequalities (Eqs. (22)–(28)) for both
 one-point and two-point zeroth-order feedback from Sections III–IV of Tatarenko and Kamgarpour
 (`arXiv:2304.02355v2`).
 
@@ -32,7 +34,7 @@ one-point and two-point zeroth-order feedback from Sections III–IV of Tatarenk
   `Papers.arxiv_2304_02355.zerothOrderStep_eq_residual_form`: one-step projected zeroth-order
   gradient update (Algorithm 1).
 - `Papers.arxiv_2304_02355.norm_zerothOrderStep_sub_sq_le`: deterministic non-expansiveness and
-  quadratic Lyapunov expansion (`\label{eq:nonexp}`–`\label{eq:G_1_norm}`).
+  quadratic Lyapunov expansion (Eqs. (19)–(21)).
 - `Papers.arxiv_2304_02355.IsZerothOrderTraj`,
   `Papers.arxiv_2304_02355.IsZerothOrderTraj.state_mem`,
   `Papers.arxiv_2304_02355.IsZerothOrderTraj.stronglyAdapted_state`,
@@ -40,30 +42,29 @@ one-point and two-point zeroth-order feedback from Sections III–IV of Tatarenk
   for Algorithm 1 with Gaussian query innovations adapted to a filtration `ℱ`.
 - `Papers.arxiv_2304_02355.condExp_norm_zerothOrderIter_succ_sub_sq_ae_le_onePoint`,
   `Papers.arxiv_2304_02355.condExp_norm_zerothOrderIter_succ_sub_sq_ae_le_twoPoint`: one-step
-  conditional Lyapunov drift inequalities (`\label{eq:firstEst}`–`\label{eq:LV2}`).
+  conditional Lyapunov drift inequalities (Eqs. (22)–(28)).
 
 ## Source correspondence
 
 Anchored to `ECC2024_Arxiv.tex` (`arXiv:2304.02355v2`),
 Sections III–IV:
 
-- Algorithm 1 (`\label{alg:algorithm1}`, L322–338) and `\label{eq:alg}` (L343–345):
-  `zerothOrderStep`, `IsZerothOrderTraj`.
-- `\label{eq:pbavmu}` (L414–416): `zerothOrderStep_eq_residual_form`.
-- `\label{eq:nonexp}`–`\label{eq:LV2}` (L557–605): `norm_zerothOrderStep_sub_sq_le`,
+- Algorithm 1 (L322–338) and Eq. (1) (L342–345): `zerothOrderStep`, `IsZerothOrderTraj`.
+- Eq. (10) (L413–416): `zerothOrderStep_eq_residual_form`.
+- Eqs. (19)–(28) (L557–605): `norm_zerothOrderStep_sub_sq_le`,
   `condExp_norm_zerothOrderIter_succ_sub_sq_ae_le_onePoint`,
   `condExp_norm_zerothOrderIter_succ_sub_sq_ae_le_twoPoint`.
 
 ## Formalization notes
 
-- In `ECC2024_Arxiv.tex:593` (immediately before `\label{eq:ht}`), the proof writes
+- In `ECC2024_Arxiv.tex:593` (between Eq. (24) and Eq. (26)), the proof writes
   $(1 - \nu \gamma_t)$ instead of $(1 - 2 \nu \gamma_t)$ when substituting Proposition 1 into
   $-2 \gamma_t \langle \tilde{M}^{(t)}(\mu(t)), \mu(t) - a^* \rangle$; both give contraction
   $1 - c' / t$ with $c' > 1$ for $c \ge 1 / \nu$, and we retain the sharper factor
   $1 - 2 \nu \gamma_t$.
 -/
 
-@[expose] public section
+public section
 
 open Asymptotics Bornology Filter MeasureTheory Metric ProbabilityTheory Set GameTheory
 open scoped BigOperators ENNReal NNReal RealInnerProductSpace Topology
@@ -74,8 +75,7 @@ namespace Papers.arxiv_2304_02355
 
 section DeterministicStep
 
-/-- One-step projected zeroth-order gradient update (Algorithm 1 `\label{alg:algorithm1}`,
-Eq. (1) `\label{eq:alg}`):
+/-- One-step projected zeroth-order gradient update (Algorithm 1, Eq. (1)):
 `μ^{i}(t+1) = Proj_{A_i}[μ^i(t) - γ m_j^i(t)]`. -/
 noncomputable def zerothOrderStep {N d : ℕ}
     (A : Fin N → Set (EuclideanSpace ℝ (Fin d)))
@@ -97,7 +97,7 @@ theorem zerothOrderStep_def {N d : ℕ}
     zerothOrderStep A hne hclosed hconv J mode γ σ μ z =
       WithLp.toLp 2 fun i : Fin N ↦
         hilbertProjection (A i) (hne i) (hclosed i).isComplete (hconv i)
-          (μ i - γ • gradEst J i mode σ μ z) := rfl
+          (μ i - γ • gradEst J i mode σ μ z) := by rfl
 
 @[simp, grind =]
 theorem zerothOrderStep_apply {N d : ℕ}
@@ -108,7 +108,7 @@ theorem zerothOrderStep_apply {N d : ℕ}
     (mode : FeedbackMode) (γ σ : ℝ) (μ z : JointAction N d) (i : Fin N) :
     zerothOrderStep A hne hclosed hconv J mode γ σ μ z i =
       hilbertProjection (A i) (hne i) (hclosed i).isComplete (hconv i)
-        (μ i - γ • gradEst J i mode σ μ z) := rfl
+        (μ i - γ • gradEst J i mode σ μ z) := by rfl
 
 /-- Every iterate produced by `zerothOrderStep` lies in `piLpStrategySet A`. -/
 theorem zerothOrderStep_mem {N d : ℕ}
@@ -152,6 +152,26 @@ private lemma continuous_gradEst_pair {N d : ℕ}
     exact ((((hJ_cont i).comp h_shift).sub ((hJ_cont i).comp continuous_fst)).div_const
       σ).smul h_p2i
 
+private lemma continuous_gradEstResidual_pair {N d : ℕ}
+    {A : Fin N → Set (EuclideanSpace ℝ (Fin d))}
+    {J : Fin N → (Fin N → EuclideanSpace ℝ (Fin d)) → ℝ}
+    (hgame : IsConvexGame A J)
+    (hgrowth : ∀ j, HasSubGaussianExpGrowth (fun x : JointAction N d ↦ J j (WithLp.ofLp x)))
+    {σ : ℝ} (hσ : 0 < σ) (i : Fin N) (mode : FeedbackMode) :
+    Continuous (fun p : JointAction N d × JointAction N d ↦
+      gradEstResidual J i mode σ p.1 p.2) := by
+  have hJ_cont : ∀ j, Continuous (fun x : JointAction N d ↦ J j (WithLp.ofLp x)) :=
+    fun j ↦ (hgame.contDiff j).continuous
+  have h_mpg : Continuous (fun p : JointAction N d × JointAction N d ↦
+      mixedPseudoGrad J σ p.1 i) :=
+    ((PiLp.continuous_apply 2 (fun _ : Fin N ↦ EuclideanSpace ℝ (Fin d)) i).comp
+      (continuous_mixedPseudoGrad hgame hgrowth hσ)).comp continuous_fst
+  have heq : (fun p : JointAction N d × JointAction N d ↦ gradEstResidual J i mode σ p.1 p.2) =
+      (fun p ↦ gradEst J i mode σ p.1 p.2) - fun p ↦ mixedPseudoGrad J σ p.1 i := by
+    ext p k; simp only [Pi.sub_apply, PiLp.sub_apply, gradEstResidual_apply]
+  rw [heq]
+  exact (continuous_gradEst_pair hJ_cont i mode σ).sub h_mpg
+
 /-- Joint continuity of `(μ, z) ↦ zerothOrderStep A hne hclosed hconv J mode γ σ μ z` when each
 cost `J i` is continuous. -/
 theorem continuous_zerothOrderStep {N d : ℕ}
@@ -170,7 +190,7 @@ theorem continuous_zerothOrderStep {N d : ℕ}
     (PiLp.continuous_apply 2 (fun _ : Fin N ↦ EuclideanSpace ℝ (Fin d)) i).comp continuous_fst
   exact h_proj1.sub ((continuous_gradEst_pair hJ_cont i mode σ).const_smul γ)
 
-/-- Deterministic one-step squared-distance expansion (`\label{eq:nonexp}`–`\label{eq:G_1_norm}`):
+/-- Deterministic one-step squared-distance expansion (Eqs. (19)–(21)):
 for any feasible reference profile `aStar ∈ piLpStrategySet A`,
 `‖μ⁺ - a*‖² ≤ ‖μ - a*‖² - 2 γ ⟪M̃^σ(μ), μ - a*⟫ - 2 γ ∑_i ⟪R_{i,j}, μ_i - a*_i⟫`
 `+ 2 γ² ‖M̃^σ(μ)‖² + 2 γ² ∑_i ‖R_{i,j}‖²`. -/
@@ -458,11 +478,7 @@ private lemma integrable_residual_inner_traj {Ω : Type*} {mΩ : MeasurableSpace
   have hφ_cont : Continuous φ := by
     have h_p1i : Continuous (fun p : JointAction N d × JointAction N d ↦ p.1 i) :=
       (PiLp.continuous_apply 2 _ i).comp continuous_fst
-    have h_mpg : Continuous (fun p : JointAction N d × JointAction N d ↦
-        mixedPseudoGrad J (σ t) p.1 i) :=
-      ((PiLp.continuous_apply 2 _ i).comp (continuous_mixedPseudoGrad hgame.isConvexGame hgrowth
-        hσt.1)).comp continuous_fst
-    exact ((continuous_gradEst_pair hJ_cont i mode (σ t)).sub h_mpg).inner
+    exact (continuous_gradEstResidual_pair hgame.isConvexGame hgrowth hσt.1 i mode).inner
       (h_p1i.sub continuous_const)
   have hμ_meas : Measurable (μ t) :=
     ((htraj.stronglyAdapted_state hJ_cont t).mono (ℱ.le t)).measurable
@@ -480,7 +496,8 @@ private lemma integrable_residual_inner_traj {Ω : Type*} {mΩ : MeasurableSpace
   · have h_raw_int := integrable_gradEst hgame.isConvexGame hgrowth i mode (σ t) x
     have h_res_int : Integrable (fun y : JointAction N d ↦
         gradEstResidual J i mode (σ t) x y) (stdGaussian (JointAction N d)) :=
-      h_raw_int.sub (integrable_const _)
+      (h_raw_int.sub (integrable_const (mixedPseudoGrad J (σ t) x i))).congr
+        (ae_of_all _ fun y ↦ (gradEstResidual_apply J i mode (σ t) x y).symm)
     exact (h_res_int.inner_const (x i - aStar i)).congr (ae_of_all _ fun y ↦ rfl)
   · have hσ_pos : 0 < σ t := hσt.1
     have hB_nn : 0 ≤ B_const := by dsimp [B_const]; positivity
@@ -587,7 +604,9 @@ private lemma integrable_residual_inner_traj {Ω : Type*} {mΩ : MeasurableSpace
           ((2 * C_J + C_J * Real.exp (R_A ^ α)) / σ t) *
             (‖y‖ ^ 1 * Real.exp (1 * ‖x + σ t • y‖ ^ α)) + M_pg := by
         calc ‖gradEstResidual J i mode (σ t) x y‖
-            ≤ ‖gradEst J i mode (σ t) x y‖ + ‖mixedPseudoGrad J (σ t) x i‖ := norm_sub_le _ _
+            = ‖gradEst J i mode (σ t) x y - mixedPseudoGrad J (σ t) x i‖ := by
+                rw [gradEstResidual_apply]
+          _ ≤ ‖gradEst J i mode (σ t) x y‖ + ‖mixedPseudoGrad J (σ t) x i‖ := norm_sub_le _ _
           _ ≤ ‖gradEst J i mode (σ t) x y‖ + ‖mixedPseudoGrad J (σ t) x‖ :=
               add_le_add_right (PiLp.norm_apply_le (mixedPseudoGrad J (σ t) x) i) _
           _ ≤ ((2 * C_J + C_J * Real.exp (R_A ^ α)) / σ t) *
@@ -685,12 +704,8 @@ private lemma integrable_residual_norm_sq_traj {Ω : Type*} {mΩ : MeasurableSpa
     ‖gradEstResidual J i mode (σ t) p.1 p.2‖ ^ 2
   have hJ_cont : ∀ j, Continuous (fun x : JointAction N d ↦ J j (WithLp.ofLp x)) :=
     fun j ↦ (hgame.isConvexGame.contDiff j).continuous
-  have hφ_cont : Continuous φ := by
-    have h_mpg : Continuous (fun p : JointAction N d × JointAction N d ↦
-        mixedPseudoGrad J (σ t) p.1 i) :=
-      ((PiLp.continuous_apply 2 _ i).comp (continuous_mixedPseudoGrad hgame.isConvexGame hgrowth
-        hσt.1)).comp continuous_fst
-    exact ((continuous_gradEst_pair hJ_cont i mode (σ t)).sub h_mpg).norm.pow 2
+  have hφ_cont : Continuous φ :=
+    (continuous_gradEstResidual_pair hgame.isConvexGame hgrowth hσt.1 i mode).norm.pow 2
   have hμ_meas : Measurable (μ t) :=
     ((htraj.stronglyAdapted_state hJ_cont t).mono (ℱ.le t)).measurable
   have hZ_meas : Measurable (Z t) :=
@@ -713,8 +728,10 @@ private lemma integrable_residual_norm_sq_traj {Ω : Type*} {mΩ : MeasurableSpa
                 (stdGaussian (JointAction N d)) := by
         have hcomp_univ : IsCompactConvexGame
             (fun i : Fin N ↦ ({x i} : Set (EuclideanSpace ℝ (Fin d)))) J :=
-          ⟨⟨fun i ↦ ⟨Set.singleton_nonempty (x i), convex_singleton (x i), isClosed_singleton⟩,
-            hgame.isConvexGame.contDiff, hgame.isConvexGame.convexOn⟩,
+          isCompactConvexGame_iff.mpr
+            ⟨isConvexGame_iff.mpr
+              ⟨fun i ↦ ⟨Set.singleton_nonempty (x i), convex_singleton (x i), isClosed_singleton⟩,
+              hgame.isConvexGame.contDiff, hgame.isConvexGame.convexOn⟩,
             fun _ ↦ isCompact_singleton⟩
         cases mode
         · obtain ⟨C₁, hC₁, h1⟩ :=
@@ -864,10 +881,7 @@ private lemma condExp_norm_zerothOrderIter_succ_sub_sq_aux
         intro i
         have h_p1i : Continuous (fun p : JointAction N d × JointAction N d ↦ p.1 i) :=
           (PiLp.continuous_apply 2 _ i).comp continuous_fst
-        have h_mpg : Continuous (fun p : JointAction N d × JointAction N d ↦
-            mixedPseudoGrad J (σ t) p.1 i) :=
-          ((PiLp.continuous_apply 2 _ i).comp h_mpg_cont).comp continuous_fst
-        exact ((continuous_gradEst_pair hJ_cont i mode (σ t)).sub h_mpg).inner
+        exact (continuous_gradEstResidual_pair hgame.isConvexGame hgrowth hσt.1 i mode).inner
           (h_p1i.sub continuous_const)
       fun_prop
     have h_ce2 := condExp_comp_of_indep (ℱ.le t) hμ_meas hZ_meas
@@ -880,8 +894,9 @@ private lemma condExp_norm_zerothOrderIter_succ_sub_sq_aux
     swap
     · have hint : Integrable (gradEstResidual J i mode (σ t) (μ t ω))
           (stdGaussian (JointAction N d)) :=
-        (integrable_gradEst hgame.isConvexGame hgrowth i mode (σ t) (μ t ω)).sub
-          (integrable_const (mixedPseudoGrad J (σ t) (μ t ω) i))
+        ((integrable_gradEst hgame.isConvexGame hgrowth i mode (σ t) (μ t ω)).sub
+          (integrable_const (mixedPseudoGrad J (σ t) (μ t ω) i))).congr
+          (ae_of_all _ fun z ↦ (gradEstResidual_apply J i mode (σ t) (μ t ω) z).symm)
       exact hint.inner_const (μ t ω i - aStar i)
     have h_each_zero : ∀ i : Fin N,
         ∫ y : JointAction N d,
@@ -890,8 +905,9 @@ private lemma condExp_norm_zerothOrderIter_succ_sub_sq_aux
       intro i
       have hint : Integrable (gradEstResidual J i mode (σ t) (μ t ω))
           (stdGaussian (JointAction N d)) :=
-        (integrable_gradEst hgame.isConvexGame hgrowth i mode (σ t) (μ t ω)).sub
-          (integrable_const (mixedPseudoGrad J (σ t) (μ t ω) i))
+        ((integrable_gradEst hgame.isConvexGame hgrowth i mode (σ t) (μ t ω)).sub
+          (integrable_const (mixedPseudoGrad J (σ t) (μ t ω) i))).congr
+          (ae_of_all _ fun z ↦ (gradEstResidual_apply J i mode (σ t) (μ t ω) z).symm)
       have heq : (fun y : JointAction N d ↦
           inner ℝ (gradEstResidual J i mode (σ t) (μ t ω) y) (μ t ω i - aStar i)) =
           fun y ↦ (innerSL ℝ (μ t ω i - aStar i)) (gradEstResidual J i mode (σ t) (μ t ω) y) := by
@@ -904,14 +920,9 @@ private lemma condExp_norm_zerothOrderIter_succ_sub_sq_aux
     let φ3 : JointAction N d × JointAction N d → ℝ := fun p ↦
       2 * γ t ^ 2 * ∑ i : Fin N, ‖gradEstResidual J i mode (σ t) p.1 p.2‖ ^ 2
     have hφ3_cont : Continuous φ3 := by
-      have h_mpg_cont := continuous_mixedPseudoGrad hgame.isConvexGame hgrowth hσt.1
       have h_term : ∀ i : Fin N, Continuous (fun p : JointAction N d × JointAction N d ↦
-          ‖gradEstResidual J i mode (σ t) p.1 p.2‖ ^ 2) := by
-        intro i
-        have h_mpg : Continuous (fun p : JointAction N d × JointAction N d ↦
-            mixedPseudoGrad J (σ t) p.1 i) :=
-          ((PiLp.continuous_apply 2 _ i).comp h_mpg_cont).comp continuous_fst
-        exact ((continuous_gradEst_pair hJ_cont i mode (σ t)).sub h_mpg).norm.pow 2
+          ‖gradEstResidual J i mode (σ t) p.1 p.2‖ ^ 2) := fun i ↦
+        (continuous_gradEstResidual_pair hgame.isConvexGame hgrowth hσt.1 i mode).norm.pow 2
       fun_prop
     have h_ce3 := condExp_comp_of_indep (ℱ.le t) hμ_meas hZ_meas
       (htraj.indep_noise t) hφ3_cont.measurable hT3_int
@@ -924,9 +935,12 @@ private lemma condExp_norm_zerothOrderIter_succ_sub_sq_aux
       intro i _
       have hcomp_pt : IsCompactConvexGame
           (fun j : Fin N ↦ ({μ t ω j} : Set (EuclideanSpace ℝ (Fin d)))) J :=
-        ⟨⟨fun j ↦ ⟨Set.singleton_nonempty (μ t ω j), convex_singleton (μ t ω j),
-          isClosed_singleton⟩, hgame.isConvexGame.contDiff,
-          hgame.isConvexGame.convexOn⟩, fun _ ↦ isCompact_singleton⟩
+        isCompactConvexGame_iff.mpr
+          ⟨isConvexGame_iff.mpr
+            ⟨fun j ↦ ⟨Set.singleton_nonempty (μ t ω j), convex_singleton (μ t ω j),
+              isClosed_singleton⟩,
+            hgame.isConvexGame.contDiff, hgame.isConvexGame.convexOn⟩,
+          fun _ ↦ isCompact_singleton⟩
       cases mode
       · obtain ⟨C₁, _, h1⟩ :=
           exists_bound_integral_norm_sq_gradEstResidual_onePoint hcomp_pt hgrowth hσ_max
@@ -961,7 +975,7 @@ private lemma condExp_norm_zerothOrderIter_succ_sub_sq_aux
   dsimp [T1] at hle
   nlinarith [sq_nonneg (γ t)]
 
-/-- **One-step conditional Lyapunov drift inequality (one-point mode, Eqs. (18)–(22))**:
+/-- **One-step conditional Lyapunov drift inequality (one-point mode, Eqs. (19)–(28))**:
 for `t ≥ 1`, `0 < γ t`, and `σ t ∈ (0, σ_max]`,
 `𝔼[‖μ(t+1) - a*‖² | ℱ_t] ≤ (1 - 2 ν γ_t) ‖μ(t) - a*‖² + C_bias N d γ_t σ_t² + C_var N d γ_t² / σ_t²`
 `P`-almost everywhere. -/
@@ -1056,7 +1070,7 @@ theorem condExp_norm_zerothOrderIter_succ_sub_sq_ae_le_onePoint
           rw [← add_div]; gcongr; nlinarith [show 0 ≤ (N : ℝ) * (d : ℝ) * γ t ^ 2 by positivity]
         linarith
 
-/-- **One-step conditional Lyapunov drift inequality (two-point mode, Eqs. (18)–(22))**:
+/-- **One-step conditional Lyapunov drift inequality (two-point mode, Eqs. (19)–(28))**:
 for `t ≥ 1`, `0 < γ t`, and `σ t ∈ (0, σ_max]`,
 `𝔼[‖μ(t+1) - a*‖² | ℱ_t] ≤ (1 - 2 ν γ_t) ‖μ(t) - a*‖² + C_bias N d γ_t σ_t² + C_var N² d² γ_t²`
 `P`-almost everywhere. -/

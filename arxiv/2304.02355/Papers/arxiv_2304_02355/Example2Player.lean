@@ -71,15 +71,14 @@ on `[0, 1]^2` with equal cost functions
 ## Source correspondence
 
 Anchored to `ECC2024_Arxiv.tex` (`arXiv:2304.02355v2`),
-Section II, Remark 1 (lines 302–304) and Example 2
-(`\label{example:2player}`, lines 306–314).
+Section II, Remark 1 (lines 302–304) and Example 2 (lines 306–314).
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Metric Set GameTheory
 open scoped Topology
@@ -97,15 +96,15 @@ def twoPlayerActionSet : Fin 2 → Set (EuclideanSpace ℝ (Fin 1)) :=
 
 /-- Definitional equality for `Papers.arxiv_2304_02355.twoPlayerActionSet`. -/
 theorem twoPlayerActionSet_def :
-    twoPlayerActionSet = fun _ ↦ {x | x 0 ∈ Set.Icc (0 : ℝ) 1} := rfl
+    twoPlayerActionSet = fun _ ↦ {x | x 0 ∈ Set.Icc (0 : ℝ) 1} := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_twoPlayerActionSet_iff {i : Fin 2} {x : EuclideanSpace ℝ (Fin 1)} :
-    x ∈ twoPlayerActionSet i ↔ (0 : ℝ) ≤ x 0 ∧ x 0 ≤ 1 := Iff.rfl
+    x ∈ twoPlayerActionSet i ↔ (0 : ℝ) ≤ x 0 ∧ x 0 ≤ 1 := by exact Iff.rfl
 
 /-- Each player's action set `twoPlayerActionSet i` is nonempty (contains `0`). -/
 theorem nonempty_twoPlayerActionSet (i : Fin 2) : (twoPlayerActionSet i).Nonempty :=
-  ⟨0, by simp⟩
+  ⟨0, by simp [mem_twoPlayerActionSet_iff]⟩
 
 /-- Each player's action set `twoPlayerActionSet i` is convex. -/
 theorem convex_twoPlayerActionSet (i : Fin 2) : Convex ℝ (twoPlayerActionSet i) := by
@@ -142,12 +141,12 @@ noncomputable def twoPlayerCost (_ : Fin 2) (a : Fin 2 → EuclideanSpace ℝ (F
 /-- Definitional equality for `Papers.arxiv_2304_02355.twoPlayerCost`. -/
 theorem twoPlayerCost_def (i : Fin 2) (a : Fin 2 → EuclideanSpace ℝ (Fin 1)) :
     twoPlayerCost i a = (1 / 4 : ℝ) * (a 0 0 ^ 2 + a 1 0 ^ 2) - (1 / 4 : ℝ) * a 0 0 * a 1 0 +
-      2 * Real.sqrt (1 + a 0 0) + 2 * Real.sqrt (1 + a 1 0) := rfl
+      2 * Real.sqrt (1 + a 0 0) + 2 * Real.sqrt (1 + a 1 0) := by rfl
 
 @[simp, grind =]
 theorem twoPlayerCost_apply (i : Fin 2) (a : Fin 2 → EuclideanSpace ℝ (Fin 1)) :
     twoPlayerCost i a = (1 / 4 : ℝ) * (a 0 0 ^ 2 + a 1 0 ^ 2) - (1 / 4 : ℝ) * a 0 0 * a 1 0 +
-      2 * Real.sqrt (1 + a 0 0) + 2 * Real.sqrt (1 + a 1 0) := rfl
+      2 * Real.sqrt (1 + a 0 0) + 2 * Real.sqrt (1 + a 1 0) := by rfl
 
 /-- Explicit closed-form pseudo-gradient
 `((1/2) * a^1 - (1/4) * a^2 + 1 / √(1 + a^1), (1/2) * a^2 - (1/4) * a^1 + 1 / √(1 + a^2))`
@@ -165,17 +164,17 @@ theorem twoPlayerPseudoGradExplicit_def (a : JointAction 2 1) :
       WithLp.toLp 2 (fun _ : Fin 1 ↦
         (1 / 2 : ℝ) * a 0 0 - (1 / 4 : ℝ) * a 1 0 + 1 / Real.sqrt (1 + a 0 0)),
       WithLp.toLp 2 (fun _ : Fin 1 ↦
-        (1 / 2 : ℝ) * a 1 0 - (1 / 4 : ℝ) * a 0 0 + 1 / Real.sqrt (1 + a 1 0))] := rfl
+        (1 / 2 : ℝ) * a 1 0 - (1 / 4 : ℝ) * a 0 0 + 1 / Real.sqrt (1 + a 1 0))] := by rfl
 
 @[simp, grind =]
 theorem twoPlayerPseudoGradExplicit_apply_zero (a : JointAction 2 1) :
     twoPlayerPseudoGradExplicit a 0 0 =
-      (1 / 2 : ℝ) * a 0 0 - (1 / 4 : ℝ) * a 1 0 + 1 / Real.sqrt (1 + a 0 0) := rfl
+      (1 / 2 : ℝ) * a 0 0 - (1 / 4 : ℝ) * a 1 0 + 1 / Real.sqrt (1 + a 0 0) := by rfl
 
 @[simp, grind =]
 theorem twoPlayerPseudoGradExplicit_apply_one (a : JointAction 2 1) :
     twoPlayerPseudoGradExplicit a 1 0 =
-      (1 / 2 : ℝ) * a 1 0 - (1 / 4 : ℝ) * a 0 0 + 1 / Real.sqrt (1 + a 1 0) := rfl
+      (1 / 2 : ℝ) * a 1 0 - (1 / 4 : ℝ) * a 0 0 + 1 / Real.sqrt (1 + a 1 0) := by rfl
 
 end GameDefinition
 
@@ -434,7 +433,7 @@ theorem twoPlayerCost_min_on_actionSet (i : Fin 2) {a : JointAction 2 1}
 theorem isCostNashEquilibriumOn_twoPlayer_zero :
     IsCostNashEquilibriumOn twoPlayerActionSet twoPlayerCost 0 := by
   rw [isCostNashEquilibriumOn_iff]
-  refine ⟨fun _ ↦ by simp, fun i y hy ↦ ?_⟩
+  refine ⟨fun _ ↦ by simp [mem_twoPlayerActionSet_iff], fun i y hy ↦ ?_⟩
   let a : JointAction 2 1 :=
     WithLp.toLp 2 (Function.update (0 : Fin 2 → EuclideanSpace ℝ (Fin 1)) i y)
   have ha : a ∈ piLpStrategySet twoPlayerActionSet := by
@@ -442,7 +441,7 @@ theorem isCostNashEquilibriumOn_twoPlayer_zero :
     intro j
     rcases eq_or_ne j i with rfl | hji
     · simpa [a] using hy
-    · simp [a, hji]
+    · simp [a, hji, mem_twoPlayerActionSet_iff]
   simpa [a] using (twoPlayerCost_min_on_actionSet i ha).1
 
 /-- The origin `0` is globally `(1 / 4)`-strongly variationally stable on `twoPlayerActionSet`. -/
@@ -491,16 +490,17 @@ def twoPlayerPoint11 : JointAction 2 1 :=
 
 /-- Definitional equality for `Papers.arxiv_2304_02355.twoPlayerPoint11`. -/
 theorem twoPlayerPoint11_def :
-    twoPlayerPoint11 = WithLp.toLp 2 (fun _ : Fin 2 ↦ WithLp.toLp 2 (fun _ : Fin 1 ↦ 1)) := rfl
+    twoPlayerPoint11 = WithLp.toLp 2 (fun _ : Fin 2 ↦ WithLp.toLp 2 (fun _ : Fin 1 ↦ 1)) := by
+  rfl
 
 @[simp, grind =]
-theorem twoPlayerPoint11_apply (i : Fin 2) (k : Fin 1) : twoPlayerPoint11 i k = 1 := rfl
+theorem twoPlayerPoint11_apply (i : Fin 2) (k : Fin 1) : twoPlayerPoint11 i k = 1 := by rfl
 
 /-- The point `(1, 1)` belongs to `piLpStrategySet twoPlayerActionSet`. -/
 theorem twoPlayerPoint11_mem : twoPlayerPoint11 ∈ piLpStrategySet twoPlayerActionSet := by
   rw [mem_piLpStrategySet_iff]
   intro i
-  simp
+  simp [mem_twoPlayerActionSet_iff]
 
 /-- At `a = (1, 1)` and `a^* = 0`, the inner product
 `inner ℝ (costPseudoGradient twoPlayerCost twoPlayerPoint11 - costPseudoGradient twoPlayerCost 0)`

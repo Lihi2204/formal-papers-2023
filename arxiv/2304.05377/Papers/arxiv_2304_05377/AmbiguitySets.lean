@@ -25,7 +25,7 @@ import Mathlib.Probability.Independence.Integration
 This module formalizes the three data-driven ambiguity set constructions of Section 2.2 of
 Aigner et al. (*Data-driven Distributionally Robust Optimization over Time*, `arXiv:2304.05377v1`):
 
-1. **Multinomial confidence-interval (box) sets** (`\eqref{Eq:Fitzpatrick}`):
+1. **Multinomial confidence-interval (box) sets** (Eq. (1)):
    `stdNormQuantile`, `ciRadius`, `ciLower`, `ciUpper`, `boxAmbiguitySet`, `ciAmbiguitySet`,
    identifying `boxAmbiguitySet` with `BoxProjection.boxSimplexSet`, with convexity, closedness,
    compactness, nonemptiness, and exact Gaussian tail quantile bounds.
@@ -43,17 +43,17 @@ Aigner et al. (*Data-driven Distributionally Robust Optimization over Time*, `ar
 
 ## Main declarations
 
-- `Papers.«arxiv-2304.05377».stdNormQuantile`, `Papers.«arxiv-2304.05377».stdNormQuantile_sq_le`
-- `Papers.«arxiv-2304.05377».ciRadius`, `Papers.«arxiv-2304.05377».boxAmbiguitySet`,
-  `Papers.«arxiv-2304.05377».ciAmbiguitySet`, `Papers.«arxiv-2304.05377».ciAmbiguitySetSeq`
-- `Papers.«arxiv-2304.05377».empiricalDist`
-- `Papers.«arxiv-2304.05377».l2AmbiguitySet`, `Papers.«arxiv-2304.05377».l2Radius`,
-  `Papers.«arxiv-2304.05377».l2AmbiguitySetSeq`,
-  `Papers.«arxiv-2304.05377».l2AmbiguitySetSeq_containment`
-- `Papers.«arxiv-2304.05377».kernelNormSq`, `Papers.«arxiv-2304.05377».kernelNorm`,
-  `Papers.«arxiv-2304.05377».kernelAmbiguitySet`, `Papers.«arxiv-2304.05377».kernelRadius`,
-  `Papers.«arxiv-2304.05377».kernelAmbiguitySetSeq`,
-  `Papers.«arxiv-2304.05377».kernelAmbiguitySetSeq_containment`
+- `Papers.arxiv_2304_05377.stdNormQuantile`, `Papers.arxiv_2304_05377.stdNormQuantile_sq_le`
+- `Papers.arxiv_2304_05377.ciRadius`, `Papers.arxiv_2304_05377.boxAmbiguitySet`,
+  `Papers.arxiv_2304_05377.ciAmbiguitySet`, `Papers.arxiv_2304_05377.ciAmbiguitySetSeq`
+- `Papers.arxiv_2304_05377.empiricalDist`
+- `Papers.arxiv_2304_05377.l2AmbiguitySet`, `Papers.arxiv_2304_05377.l2Radius`,
+  `Papers.arxiv_2304_05377.l2AmbiguitySetSeq`,
+  `Papers.arxiv_2304_05377.l2AmbiguitySetSeq_containment`
+- `Papers.arxiv_2304_05377.kernelNormSq`, `Papers.arxiv_2304_05377.kernelNorm`,
+  `Papers.arxiv_2304_05377.kernelAmbiguitySet`, `Papers.arxiv_2304_05377.kernelRadius`,
+  `Papers.arxiv_2304_05377.kernelAmbiguitySetSeq`,
+  `Papers.arxiv_2304_05377.kernelAmbiguitySetSeq_containment`
 
 ## Formalization notes
 
@@ -118,7 +118,7 @@ theorem stdNormQuantile_sq_le {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1) :
   linarith
 
 /-- Fitzpatrick–Scott confidence interval half-width `z_{δ_t / 2} / (2 √t)`
-(`\eqref{Eq:Fitzpatrick}`). -/
+(Eq. (1)). -/
 def ciRadius (δ : ℝ) (t : ℕ) : ℝ :=
   if t = 0 then 1 else stdNormQuantile (1 - deltaSeq δ t / 2) / (2 * Real.sqrt t)
 
@@ -141,7 +141,7 @@ theorem ciRadius_pos {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1) (t : ℕ) :
     have hs : 0 < Real.sqrt t := Real.sqrt_pos.mpr (by exact_mod_cast ht1)
     positivity
 
-/-- Lower endpoint `l_{kt} = \hat{p}_{kt} - ciRadius δ t` of `\eqref{Eq:Fitzpatrick}`. -/
+/-- Lower endpoint `l_{kt} = \hat{p}_{kt} - ciRadius δ t` of Eq. (1). -/
 def ciLower {S : Type*} (pHat : S → ℝ) (δ : ℝ) (t : ℕ) (s : S) : ℝ :=
   pHat s - ciRadius δ t
 
@@ -149,7 +149,7 @@ def ciLower {S : Type*} (pHat : S → ℝ) (δ : ℝ) (t : ℕ) (s : S) : ℝ :=
 theorem ciLower_apply {S : Type*} (pHat : S → ℝ) (δ : ℝ) (t : ℕ) (s : S) :
     ciLower pHat δ t s = pHat s - ciRadius δ t := by rfl
 
-/-- Upper endpoint `u_{kt} = \hat{p}_{kt} + ciRadius δ t` of `\eqref{Eq:Fitzpatrick}`. -/
+/-- Upper endpoint `u_{kt} = \hat{p}_{kt} + ciRadius δ t` of Eq. (1). -/
 def ciUpper {S : Type*} (pHat : S → ℝ) (δ : ℝ) (t : ℕ) (s : S) : ℝ :=
   pHat s + ciRadius δ t
 
@@ -220,7 +220,7 @@ theorem isCompact_boxAmbiguitySet {S : Type*} [Fintype S] (l u : S → ℝ) :
   IsCompact.of_isClosed_subset (isCompact_probSimplex S) (isClosed_boxAmbiguitySet l u)
     (boxAmbiguitySet_subset_probSimplex l u)
 
-/-- Confidence-interval ambiguity set `\mathcal{P}_t` from `\eqref{Eq:Fitzpatrick}` (equal to the
+/-- Confidence-interval ambiguity set `\mathcal{P}_t` from Eq. (1) (equal to the
 full probability simplex at `t = 0`). -/
 def ciAmbiguitySet {S : Type*} [Fintype S] (pHat : S → ℝ) (δ : ℝ) (t : ℕ) : Set (S → ℝ) :=
   if t = 0 then probSimplex S else boxAmbiguitySet (ciLower pHat δ t) (ciUpper pHat δ t)

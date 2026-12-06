@@ -117,7 +117,7 @@ inductive CureSpecStep {Var : Type u} {SortOf : Var → Type v} {Loc : Type w} [
       (hallow : i ∈ allowed) :
       CureSpecStep P vinst k allowed st
         { fences := insert i st.fences
-          spacer := { st.spacer with queue := ∅, reach := coreSpecInit P }
+          spacer := { st.spacer with queue := ∅, reach := { c | coreSpecInit P c } }
           leakTrace := none }
 
 /-- The initial state of `CureSpec` satisfies `CureSpecInvariant`. -/
@@ -166,7 +166,8 @@ theorem CureSpecInvariant.safe_sound {Var : Type u} {SortOf : Var → Type v} {L
     {st : CureSpecState Var SortOf Loc} (hinv : CureSpecInvariant P vinst k st)
     (hsafe : st.spacer.CanReturnSafe coreSpecBad) :
     (specTS P vinst k (st.fences : Set Loc)).IsSafeInductiveInvariant specBad
-      (fun s ↦ (∀ l, s.fences l = true ↔ l ∈ (st.fences : Set Loc)) ∧ st.spacer.inv s.toCore) ∧
+      (fun s ↦ (∀ l, s.fences l = true ↔ l ∈ (st.fences : Set Loc)) ∧
+        s.toCore ∈ st.spacer.inv) ∧
     (specTS P vinst k (st.fences : Set Loc)).IsSafe specBad := by
   obtain ⟨hsi, _⟩ := hinv.spacer_inv.safe_sound hsafe
   have hlift := liftSafeInductiveInvariant hsi
@@ -293,7 +294,7 @@ theorem thm_correctness_restricted {Var : Type u} {SortOf : Var → Type v} {Loc
       st_final.spacer.CanReturnSafe coreSpecBad ∧
       (specTS P vinst k (st_final.fences : Set Loc)).IsSafeInductiveInvariant specBad
         (fun s ↦ (∀ l, s.fences l = true ↔ l ∈ (st_final.fences : Set Loc)) ∧
-          st_final.spacer.inv s.toCore) ∧
+          s.toCore ∈ st_final.spacer.inv) ∧
       (specTS P vinst k (st_final.fences : Set Loc)).IsSafe specBad := by
   let _ : Fintype Loc := Fintype.ofFinite Loc
   have hliftSteps : ∀ {B : Finset Loc} {lt : Option (List (SpecState Var SortOf Loc))}
@@ -313,7 +314,7 @@ theorem thm_correctness_restricted {Var : Type u} {SortOf : Var → Type v} {Loc
         st_final.spacer.CanReturnSafe coreSpecBad ∧
         (specTS P vinst k (st_final.fences : Set Loc)).IsSafeInductiveInvariant specBad
           (fun s ↦ (∀ l, s.fences l = true ↔ l ∈ (st_final.fences : Set Loc)) ∧
-            st_final.spacer.inv s.toCore) ∧
+            s.toCore ∈ st_final.spacer.inv) ∧
         (specTS P vinst k (st_final.fences : Set Loc)).IsSafe specBad by
     exact hrec (Fintype.card Loc - B₀.card) (CureSpecState.init P vinst k B₀)
       (CureSpecInvariant.init P vinst k B₀) le_rfl
@@ -359,7 +360,7 @@ theorem thm_correctness_restricted {Var : Type u} {SortOf : Var → Type v} {Loc
         .specLeak hcex hex hbad
       let st_next : CureSpecState Var SortOf Loc :=
         { fences := insert i st.fences
-          spacer := { sp' with queue := ∅, reach := coreSpecInit P }
+          spacer := { sp' with queue := ∅, reach := { c | coreSpecInit P c } }
           leakTrace := none }
       have hstep_fence : CureSpecStep P vinst k allowed st_leak st_next :=
         .addFence rfl hsplit hi hallow
@@ -396,7 +397,7 @@ theorem thm_correctness {Var : Type u} {SortOf : Var → Type v} {Loc : Type w}
       st_final.spacer.CanReturnSafe coreSpecBad ∧
       (specTS P vinst k (st_final.fences : Set Loc)).IsSafeInductiveInvariant specBad
         (fun s ↦ (∀ l, s.fences l = true ↔ l ∈ (st_final.fences : Set Loc)) ∧
-          st_final.spacer.inv s.toCore) ∧
+          s.toCore ∈ st_final.spacer.inv) ∧
       (specTS P vinst k (st_final.fences : Set Loc)).IsSafe specBad := by
   refine thm_correctness_restricted B₀ ?_ hSpacerTerm
   intro B π hex hbad
@@ -431,35 +432,195 @@ theorem thm_correctness_security {Var : Type u} {SortOf : Var → Type v} {Loc :
 -/
 
 /-- On any SAFE transition system `⟨M, bad⟩`, any valid SPACER state reaches
-`CanReturnSafe` in 2 SPACER steps (`Push` with `M.Reachable` followed by `MaxIndSubset`). -/
+`CanReturnSafe` via `Unfold`, `Candidate` (with satisfiable singleton cubes), `NewLemma`, and
+`MaxIndSubset` (with `j < N`). -/
 theorem spacer_terminates_on_safe {State : Type u} {M : TransitionSystem State}
     {bad : State → Prop} (hsafe : M.IsSafe bad)
     {sp : SpacerState State} (hinv : SpacerInvariant M bad sp) :
     ∃ sp', Relation.ReflTransGen (SpacerStep M bad) sp sp' ∧
       sp'.CanReturnSafe bad := by
+  classical
   rcases hinv.tail_stab with ⟨K, hK1, hKeq⟩
-  let sp1 : SpacerState State :=
-    { sp with
-        frames := fun m s ↦ if m ≤ K + 1 then sp.frames m s ∧ M.Reachable s else sp.frames m s }
-  have hstep1 : SpacerStep M bad sp sp1 :=
-    .push hK1 (ψ := fun _ ↦ True) (fun _ _ ↦ Or.inr trivial)
-      (fun s hr ↦ hinv.reach_le_reachable s hr)
-      (fun s s' hr _ htr ↦ hr.step htr)
-  have hsub : ∀ s, sp1.frames (K + 1) s → sp1.frames K s := by
-    intro s hs
-    simp only [sp1, le_refl, ↓reduceIte, Nat.le_succ] at hs ⊢
-    rw [hKeq (K + 1) (Nat.le_succ K)] at hs
-    exact hs
-  have hstep2 : SpacerStep M bad sp1
-      { sp1 with
-          inv := sp1.frames K
-          frames := fun m ↦ if K ≤ m then sp1.frames K else sp1.frames m } :=
-    .maxIndSubset hsub
-  refine ⟨_, (Relation.ReflTransGen.single hstep1).tail hstep2, ?_⟩
-  rw [SpacerState.canReturnSafe_iff]
-  intro s hs
-  simp only [sp1, Nat.le_succ, ↓reduceIte] at hs
-  exact TransitionSystem.isSafe_iff_forall_reachable.mp hsafe s hs.2
+  have hsafe_reach : ∀ s, M.Reachable s → ¬ bad s :=
+    TransitionSystem.isSafe_iff_forall_reachable.mp hsafe
+  -- Helper: from any valid state `st` with `st.frames m = sp.frames K` for `m ≥ max st.level K`,
+  -- either we already have `K + 2 ≤ st.level` or we can advance `st.level` by 1 while keeping
+  -- frames strictly above `st.level` untouched.
+  have hadvance : ∀ (st : SpacerState State),
+      SpacerInvariant M bad st →
+      (∀ m, max st.level K ≤ m → st.frames m = sp.frames K) →
+      ∃ st', Relation.ReflTransGen (SpacerStep M bad) st st' ∧
+        SpacerInvariant M bad st' ∧
+        st'.level = st.level + 1 ∧
+        (∀ m, max st'.level K ≤ m → st'.frames m = sp.frames K) := by
+    intro st hst htail
+    by_cases hsafe_lvl : ∀ s, s ∈ st.frames st.level → ¬ bad s
+    · refine ⟨{ st with level := st.level + 1 }, .single (.unfold hsafe_lvl),
+        hst.step (.unfold hsafe_lvl), rfl, fun m hm ↦ htail m (by dsimp at hm; omega)⟩
+    · push Not at hsafe_lvl
+      rcases hsafe_lvl with ⟨s₀, hfr₀, hbad₀⟩
+      have hpos : 0 < st.level := by
+        by_contra h0
+        have hl0 : st.level = 0 := by omega
+        rw [hl0] at hfr₀
+        exact hsafe_reach s₀ (.of_init (hst.frame0_le_init s₀ hfr₀)) hbad₀
+      let j := st.level - 1
+      have hj_lt : j < st.level := by omega
+      have hj_succ : j + 1 = st.level := by omega
+      let st1 : SpacerState State := { st with queue := insert (fun s ↦ s = s₀, st.level) st.queue }
+      have hst1 : SpacerStep M bad st st1 :=
+        .candidate ⟨s₀, rfl⟩ (fun s hs ↦ hs ▸ ⟨hfr₀, hbad₀⟩)
+      have hq : (fun s ↦ s = s₀, j + 1) ∈ st1.queue := by
+        simp only [st1, hj_succ, Set.mem_insert_iff, true_or]
+      let st2 : SpacerState State :=
+        { st1 with frames := fun k ↦
+            if k ≤ j + 1 then { s | s ∈ st1.frames k ∧ M.Reachable s } else st1.frames k }
+      have hst2 : SpacerStep M bad st1 st2 :=
+        .newLemma (j := j) hj_lt hq (fun s hr heq ↦ hsafe_reach s hr (heq ▸ hbad₀))
+          (fun s hr ↦ hst.reach_le_reachable s hr) (fun s s' hr _ htr ↦ hr.step htr)
+      have hsafe_lvl2 : ∀ s, s ∈ st2.frames st2.level → ¬ bad s := by
+        intro s hs
+        have hlev2 : st2.level = j + 1 := hj_succ.symm
+        rw [hlev2] at hs
+        simp only [st2, le_refl, ↓reduceIte, Set.mem_ofPred_eq] at hs
+        exact hsafe_reach s hs.2
+      let st3 : SpacerState State := { st2 with level := st2.level + 1 }
+      have hst3 : SpacerStep M bad st2 st3 := .unfold hsafe_lvl2
+      have hrun : Relation.ReflTransGen (SpacerStep M bad) st st3 :=
+        ((Relation.ReflTransGen.single hst1).tail hst2).tail hst3
+      refine ⟨st3, hrun, hst.rtc_step hrun, rfl, fun m hm ↦ ?_⟩
+      have hlev3 : st3.level = st.level + 1 := rfl
+      have hnot_le : ¬ m ≤ j + 1 := by omega
+      change (if m ≤ j + 1 then { s | s ∈ st1.frames m ∧ M.Reachable s } else st1.frames m) =
+        sp.frames K
+      simp only [hnot_le, ↓reduceIte]
+      exact htail m (by omega)
+  have hreach_lvl : ∀ (d : ℕ) (st : SpacerState State),
+      SpacerInvariant M bad st →
+      (∀ m, max st.level K ≤ m → st.frames m = sp.frames K) →
+      st.level + d = K + 1 →
+      ∃ st', Relation.ReflTransGen (SpacerStep M bad) st st' ∧
+        SpacerInvariant M bad st' ∧
+        st'.level = K + 1 ∧
+        (∀ m, K + 1 ≤ m → st'.frames m = sp.frames K) := by
+    intro d
+    induction d with
+    | zero =>
+      intro st hst htail hd
+      have hlev : st.level = K + 1 := by omega
+      exact ⟨st, .refl, hst, hlev, fun m hm ↦ htail m (by omega)⟩
+    | succ d ih =>
+      intro st hst htail hd
+      obtain ⟨st1, hrun1, hst1, hlev1, htail1⟩ := hadvance st hst htail
+      obtain ⟨st2, hrun2, hst2, hlev2, htail2⟩ := ih st1 hst1 htail1 (by omega)
+      exact ⟨st2, hrun1.trans hrun2, hst2, hlev2, htail2⟩
+  by_cases hge2 : K + 2 ≤ sp.level
+  · have hsub : ∀ s, s ∈ sp.frames (K + 1) → s ∈ sp.frames K := by
+      intro s hs
+      rwa [hKeq (K + 1) (Nat.le_succ K)] at hs
+    have hstep : SpacerStep M bad sp
+        { sp with
+            inv := sp.frames K
+            frames := fun k ↦ if K ≤ k then sp.frames K else sp.frames k } :=
+      .maxIndSubset (j := K) (by omega) hsub
+    refine ⟨_, .single hstep, ?_⟩
+    rw [SpacerState.canReturnSafe_iff]
+    exact hinv.frame_safe K (by omega)
+  · obtain ⟨st, hrun, hst, hlev, htail⟩ :=
+      hreach_lvl (K + 1 - sp.level) sp hinv (fun m hm ↦ hKeq m (by omega)) (by omega)
+    by_cases hsafeK1 : ∀ s, s ∈ st.frames (K + 1) → ¬ bad s
+    · let st1 : SpacerState State := { st with level := st.level + 1 }
+      have hstep1 : SpacerStep M bad st st1 := .unfold (hlev ▸ hsafeK1)
+      have hsub : ∀ s, s ∈ st1.frames (K + 2) → s ∈ st1.frames (K + 1) := by
+        intro s hs
+        change s ∈ st.frames (K + 2) at hs
+        change s ∈ st.frames (K + 1)
+        rw [htail (K + 2) (by omega)] at hs
+        rw [htail (K + 1) (by omega)]
+        exact hs
+      have hstep2 : SpacerStep M bad st1
+          { st1 with
+              inv := st1.frames (K + 1)
+              frames := fun k ↦ if K + 1 ≤ k then st1.frames (K + 1) else st1.frames k } :=
+        .maxIndSubset (j := K + 1) (by dsimp [st1]; omega) hsub
+      refine ⟨_, (hrun.tail hstep1).tail hstep2, ?_⟩
+      rw [SpacerState.canReturnSafe_iff]
+      exact hsafeK1
+    · push Not at hsafeK1
+      rcases hsafeK1 with ⟨s₀, hfr₀, hbad₀⟩
+      have hs₀_K : s₀ ∈ sp.frames K := by
+        rw [← htail (K + 1) (by omega)]
+        exact hfr₀
+      let st1 : SpacerState State :=
+        { st with queue := insert (fun s ↦ s = s₀, st.level) st.queue }
+      have hstep1 : SpacerStep M bad st st1 :=
+        .candidate ⟨s₀, rfl⟩ (fun s hs ↦ hs ▸ ⟨hlev ▸ hfr₀, hbad₀⟩)
+      have hq1 : (fun s ↦ s = s₀, K + 1) ∈ st1.queue := by
+        simp only [st1, hlev, Set.mem_insert_iff, true_or]
+      let st2 : SpacerState State :=
+        { st1 with frames := fun k ↦
+            if k ≤ K + 1 then { s | s ∈ st1.frames k ∧ M.Reachable s } else st1.frames k }
+      have hstep2 : SpacerStep M bad st1 st2 :=
+        .newLemma (j := K) (by dsimp [st1]; omega) hq1
+          (fun s hr heq ↦ hsafe_reach s hr (heq ▸ hbad₀))
+          (fun s hr ↦ hst.reach_le_reachable s hr) (fun s s' hr _ htr ↦ hr.step htr)
+      have hsafe_st2 : ∀ s, s ∈ st2.frames st2.level → ¬ bad s := by
+        intro s hs
+        have hlev2 : st2.level = K + 1 := hlev
+        rw [hlev2] at hs
+        simp only [st2, le_refl, ↓reduceIte, Set.mem_ofPred_eq] at hs
+        exact hsafe_reach s hs.2
+      let st3 : SpacerState State := { st2 with level := st2.level + 1 }
+      have hstep3 : SpacerStep M bad st2 st3 := .unfold hsafe_st2
+      have hlev3 : st3.level = K + 2 := by dsimp [st3, st2, st1]; omega
+      have hfr3_K2 : s₀ ∈ st3.frames (K + 2) := by
+        change s₀ ∈
+          (if K + 2 ≤ K + 1 then { s | s ∈ st1.frames (K + 2) ∧ M.Reachable s }
+            else st1.frames (K + 2))
+        have hnot : ¬ K + 2 ≤ K + 1 := by omega
+        simp only [hnot, ↓reduceIte]
+        change s₀ ∈ st.frames (K + 2)
+        rw [htail (K + 2) (by omega)]
+        exact hs₀_K
+      let st4 : SpacerState State :=
+        { st3 with queue := insert (fun s ↦ s = s₀, st3.level) st3.queue }
+      have hstep4 : SpacerStep M bad st3 st4 :=
+        .candidate ⟨s₀, rfl⟩ (fun s hs ↦ hs ▸ ⟨hlev3 ▸ hfr3_K2, hbad₀⟩)
+      have hq4 : (fun s ↦ s = s₀, (K + 1) + 1) ∈ st4.queue := by
+        simp only [st4, hlev3, Set.mem_insert_iff, true_or]
+      let st5 : SpacerState State :=
+        { st4 with frames := fun k ↦
+            if k ≤ (K + 1) + 1 then { s | s ∈ st4.frames k ∧ M.Reachable s } else st4.frames k }
+      have hrun_mid : Relation.ReflTransGen (SpacerStep M bad) st st3 :=
+        ((Relation.ReflTransGen.single hstep1).tail hstep2).tail hstep3
+      have hstep5 : SpacerStep M bad st4 st5 :=
+        .newLemma (j := K + 1) (by dsimp [st4]; omega) hq4
+          (fun s hr heq ↦ hsafe_reach s hr (heq ▸ hbad₀))
+          (fun s hr ↦ (hst.rtc_step hrun_mid).reach_le_reachable s hr)
+          (fun s s' hr _ htr ↦ hr.step htr)
+      have hsub : ∀ s, s ∈ st5.frames (K + 2) → s ∈ st5.frames (K + 1) := by
+        intro s hs
+        simp only [st5, st4, st3, st2, st1, le_refl, Nat.le_succ, ↓reduceIte,
+          Set.mem_ofPred_eq] at hs ⊢
+        have heq1 : (s ∈ st.frames (K + 2)) = (s ∈ sp.frames K) := by
+          rw [htail (K + 2) (by omega)]
+        have heq2 : (s ∈ st.frames (K + 1)) = (s ∈ sp.frames K) := by
+          rw [htail (K + 1) (by omega)]
+        have hnot : ¬ K + 2 ≤ K + 1 := by omega
+        simp only [hnot, ↓reduceIte] at hs
+        rw [heq1] at hs
+        rw [heq2]
+        exact ⟨⟨hs.1, hs.2⟩, hs.2⟩
+      have hstep6 : SpacerStep M bad st5
+          { st5 with
+              inv := st5.frames (K + 1)
+              frames := fun k ↦ if K + 1 ≤ k then st5.frames (K + 1) else st5.frames k } :=
+        .maxIndSubset (j := K + 1) (by dsimp [st5, st4]; omega) hsub
+      refine ⟨_, (((hrun.trans hrun_mid).tail hstep4).tail hstep5).tail hstep6, ?_⟩
+      rw [SpacerState.canReturnSafe_iff]
+      intro s hs
+      simp only [st5, Nat.le_succ, ↓reduceIte, Set.mem_ofPred_eq] at hs
+      exact hsafe_reach s hs.2
 
 /-- From the initial SPACER state `SpacerState.init M`, the SPACER rule calculus unconditionally
 reaches either `CanReturnSafe` (if `M` is SAFE) or `CanReturnCex` (if `M` is UNSAFE). -/
@@ -498,66 +659,85 @@ theorem spacer_terminates_from_init {State : Type u} (M : TransitionSystem State
       obtain ⟨r, hrle, π, hex, hlen, hlst⟩ := hex_le hr
       exact hn_min r (by omega)
         (TransitionSystem.hasCounterexample_iff.mpr ⟨π, hex, hlen, hlst.symm ▸ hbad⟩)
+    rcases TransitionSystem.hasCounterexample_iff.mp hn_cex with ⟨π₀, hex₀, hlen₀, hbad₀⟩
+    let s_bad := π₀.getLast hex₀.ne_nil
     have hunfold : ∀ l ≤ n, ∃ sp,
         Relation.ReflTransGen (SpacerStep M bad) (SpacerState.init M) sp ∧
         sp.level = l ∧
         sp.reach = M.init ∧
-        (∀ s, sp.frames 0 s → M.ReachableIn 0 s) ∧
-        (∀ j, j < l → ∀ s, sp.frames j s → M.ReachableIn j s) := by
+        (∀ s, s ∈ sp.frames 0 → M.ReachableIn 0 s) ∧
+        (∀ j, j < l → ∀ s, s ∈ sp.frames j → M.ReachableIn j s) ∧
+        (∀ m, l ≤ m → 1 ≤ m → sp.frames m = Set.univ) := by
       intro l
       induction l with
       | zero =>
         intro _
-        exact ⟨SpacerState.init M, .refl, SpacerState.level_init M, SpacerState.reach_init M,
-          fun s h ↦ .init (by rwa [SpacerState.frames_init_zero] at h), fun _ h ↦ by omega⟩
+        refine ⟨SpacerState.init M, .refl, SpacerState.level_init M, SpacerState.reach_init M,
+          fun s h ↦ .init (by rwa [SpacerState.frames_init_zero] at h), fun _ h ↦ by omega,
+          fun m _ hm1 ↦ ?_⟩
+        obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : m ≠ 0)
+        exact SpacerState.frames_init_succ M k
       | succ l ih =>
         intro hl
-        obtain ⟨sp, hrun, hlev, hreach, hf0, htight⟩ := ih (by omega)
+        obtain ⟨sp, hrun, hlev, hreach, hf0, htight, htail⟩ := ih (by omega)
         cases l with
         | zero =>
           have hn_pos : 0 < n := by omega
-          have hf0_safe : ∀ s, sp.frames sp.level s → ¬ bad s := fun s hs ↦
+          have hf0_safe : ∀ s, s ∈ sp.frames sp.level → ¬ bad s := fun s hs ↦
             hno_bad_lt 0 hn_pos s (hf0 s (hlev ▸ hs))
           exact ⟨{ sp with level := sp.level + 1 }, hrun.tail (.unfold hf0_safe),
-            by simp [hlev], hreach, hf0, fun j hj s hs ↦ by
+            by simp [hlev], hreach, hf0,
+            fun j hj s hs ↦ by
               have hj0 : j = 0 := by omega
-              subst hj0; exact hf0 s hs⟩
+              subst hj0; exact hf0 s hs,
+            fun m hm _ ↦ htail m (by omega) (by omega)⟩
         | succ l' =>
+          have hfr_true : sp.frames sp.level = Set.univ :=
+            htail sp.level (by omega) (by omega)
           let sp1 : SpacerState State :=
-            { sp with queue := insert (fun _ ↦ False, sp.level) sp.queue }
-          have hstep1 : SpacerStep M bad sp sp1 := .candidate (fun _ h ↦ False.elim h)
-          have hq : (fun _ ↦ False, l' + 1) ∈ sp1.queue := by
+            { sp with queue := insert (fun s ↦ s = s_bad, sp.level) sp.queue }
+          have hstep1 : SpacerStep M bad sp sp1 :=
+            .candidate ⟨s_bad, rfl⟩ (fun s hs ↦ hs ▸ ⟨by rw [hfr_true]; trivial, hbad₀⟩)
+          have hq : (fun s ↦ s = s_bad, l' + 1) ∈ sp1.queue := by
             simp only [sp1, hlev, Set.mem_insert_iff, true_or]
           let sp2 : SpacerState State :=
-            { sp1 with frames := fun k s ↦
-                if k ≤ l' + 1 then sp1.frames k s ∧ M.ReachableIn (l' + 1) s else sp1.frames k s }
+            { sp1 with frames := fun k ↦
+                if k ≤ l' + 1 then { s | s ∈ sp1.frames k ∧ M.ReachableIn (l' + 1) s }
+                else sp1.frames k }
           have hstep2 : SpacerStep M bad sp1 sp2 :=
-            .newLemma (j := l') (by dsimp [sp1]; omega) hq (fun _ _ h ↦ h)
+            .newLemma (j := l') (by dsimp [sp1]; omega) hq
+              (fun s hr heq ↦ hno_bad_lt (l' + 1) (by omega) s hr (heq ▸ hbad₀))
               (fun s hs ↦ by
-                have hi : M.init s := hreach ▸ hs
+                have hi : s ∈ M.init := hreach ▸ hs
                 exact (TransitionSystem.ReachableIn.init hi).le_mono (Nat.zero_le _))
               (fun s s' _ hfl htr ↦ (htight l' (Nat.lt_succ_self l') s hfl).step htr)
-          have hsafe_l : ∀ s, sp2.frames sp2.level s → ¬ bad s := by
+          have hsafe_l : ∀ s, s ∈ sp2.frames sp2.level → ¬ bad s := by
             intro s hs
             have hlev2 : sp2.level = l' + 1 := hlev
             rw [hlev2] at hs
-            simp only [sp2, le_refl, ↓reduceIte] at hs
+            simp only [sp2, le_refl, ↓reduceIte, Set.mem_ofPred_eq] at hs
             exact hno_bad_lt (l' + 1) (by omega) s hs.2
           refine ⟨{ sp2 with level := sp2.level + 1 },
             ((hrun.tail hstep1).tail hstep2).tail (.unfold hsafe_l),
-            by dsimp [sp2, sp1]; omega, hreach, ?_, ?_⟩
+            by dsimp [sp2, sp1]; omega, hreach, ?_, ?_, ?_⟩
           · intro s hs
-            simp only [sp2, sp1, Nat.zero_le, ↓reduceIte] at hs
+            simp only [sp2, sp1, Nat.zero_le, ↓reduceIte, Set.mem_ofPred_eq] at hs
             exact hf0 s hs.1
           · intro j hj s hs
             by_cases hlt : j < l' + 1
-            · simp only [sp2, sp1, (by omega : j ≤ l' + 1), ↓reduceIte] at hs
+            · simp only [sp2, sp1, (by omega : j ≤ l' + 1), ↓reduceIte, Set.mem_ofPred_eq] at hs
               exact htight j hlt s hs.1
             · have heq : j = l' + 1 := by omega
               subst heq
-              simp only [sp2, sp1, le_refl, ↓reduceIte] at hs
+              simp only [sp2, sp1, le_refl, ↓reduceIte, Set.mem_ofPred_eq] at hs
               exact hs.2
-    obtain ⟨sp, hrun, hlev, hreach, _, _⟩ := hunfold n le_rfl
+          · intro m hm _
+            have hnot : ¬ m ≤ l' + 1 := by omega
+            change (if m ≤ l' + 1 then { s | s ∈ sp1.frames m ∧ M.ReachableIn (l' + 1) s }
+              else sp1.frames m) = Set.univ
+            simp only [hnot, ↓reduceIte]
+            exact htail m (by omega) (by omega)
+    obtain ⟨sp, hrun, hlev, hreach, _, _, _⟩ := hunfold n le_rfl
     have hinv_sp := (SpacerInvariant.init M bad).rtc_step hrun
     rcases TransitionSystem.hasCounterexample_iff.mp hn_cex with ⟨π, hex, hlen, hbad⟩
     change π.length = n + 1 at hlen
@@ -579,7 +759,7 @@ theorem spacer_terminates_from_init {State : Type u} (M : TransitionSystem State
     let sp_cand : SpacerState State :=
       { sp with queue := insert (fun s ↦ s = π[n]'(by omega), sp.level) sp.queue }
     have hstep_cand : SpacerStep M bad sp sp_cand := by
-      refine .candidate (fun s hs ↦ ?_)
+      refine .candidate ⟨π[n]'(by omega), rfl⟩ (fun s hs ↦ ?_)
       subst hs
       refine ⟨?_, ?_⟩
       · rw [hlev]

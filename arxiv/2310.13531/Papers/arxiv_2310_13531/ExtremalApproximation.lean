@@ -26,26 +26,26 @@ import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 /-!
 # Exact Weighted $L^2(\mathbb{R})$ Extremal Approximation Value and Uniqueness
 
-This module formalizes the second half of Section 2 (Eq. `(2.20)` through Theorem 2.1) of
+This module formalizes the second half of Section 1 (Eq. `(1.29)` through Theorem 1.2) of
 V. V. Savchuk, S. O. Chaichenko, and A. L. Shidlich, *"Extremal problems of weighted approximation
 on the real axis"* (`arXiv:2310.13531v1`):
 
-* The weight polynomial $\rho_n(z) = \rho_0 \nu_n(z)$ (Eq. `(2.20)`), weighted quadratic
-  approximation functional $\mathcal{F}_n(p, \lambda)$ (Eq. `(2.21)`), pole product
+* The weight polynomial $\rho_n(z) = \rho_0 \nu_n(z)$ (Eq. `(1.29)`), weighted quadratic
+  approximation functional $\mathcal{F}_n(p, \lambda)$ (Eq. `(1.30)`), pole product
   $\mu_n = \prod_{k < n} (\alpha_k^2 + (\beta_k + \lambda)^2)$, real/imaginary pole sums
-  $\mathcal{A}_{n,\lambda}$ and $\mathcal{B}_{n,\lambda}$ (Eq. `(2.23)`), and the
-  exact minimum value (`\label{Functional}`, including the normalizing factor
+  $\mathcal{A}_{n,\lambda}$ and $\mathcal{B}_{n,\lambda}$ (Eq. `(1.32)`), and the
+  exact minimum value (Eq. `(1.31)`, including the normalizing factor
   $(16 \lambda^4 |\rho_0|^2)^{-1}$; see `README.md#formalization-notes`).
-* Boundary extension of Lemma 2.1 (`rationalTarget_sub_partialSum_ofReal`) to all $t \in \mathbb{R}$
+* Boundary extension of Lemma 1.2 (`rationalTarget_sub_partialSum_ofReal`) to all $t \in \mathbb{R}$
   via radial approach $t + \mathrm{i}/(m+1) \to t$.
 * Exact $L^2(\mathbb{R})$ norm-square identity (`integral_norm_sq_rationalTarget_sub_partialSum`,
-  Eq. `(2.33)`), proved via upper-half-plane Hardy orthogonality
+  Eq. `(1.51)`), proved via upper-half-plane Hardy orthogonality
   (`integral_real_eq_zero_of_isInUpperHalfPlaneHardy_mul_sub_I`) and Cauchy residue evaluations
   for $(\mathrm{i}\lambda - t)^{-p}(-\mathrm{i}\lambda - t)^{-q}$.
 * Takenaka–Malmquist polynomial representation (`exists_takenakaMalmquist_coeff_of_degree_lt`,
-  Eq. `(2.34)`) for every polynomial $p \in \mathbb{C}[X]$ of degree
+  Eq. `(1.52)`) for every polynomial $p \in \mathbb{C}[X]$ of degree
   strictly less than $n$.
-* **Theorem 2.1 (`Teo-inf-An`)**: $\mathcal{F}_n(p, \lambda) \ge \mathcal{F}_n(T_{n-1}, \lambda)$
+* **Theorem 1.2 (`Teo-inf-An`)**: $\mathcal{F}_n(p, \lambda) \ge \mathcal{F}_n(T_{n-1}, \lambda)$
   for all $\deg p < n$ (`weightedL2Functional_ge_exactInfimumValue`), exact evaluation at
   `extremalPolynomial` (`weightedL2Functional_extremalPolynomial_eq`), exact infimum
   (`sInf_weightedL2Functional_eq`), and uniqueness of the extremal polynomial
@@ -55,7 +55,7 @@ on the real axis"* (`arXiv:2310.13531v1`):
 open scoped Topology
 open Complex Filter MeasureTheory Set Polynomial
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2310_13531
 
@@ -65,8 +65,8 @@ $\mathcal{A}_{n,\lambda}$, $\mathcal{B}_{n,\lambda}$, and the Exact Infimum Valu
 section ExtremalDefs
 
 /-- The weight polynomial $\rho_n(z) = \rho_0 \nu_n(z) = \rho_0 \prod_{k < n} (z - a_k)$
-(Eq. `(2.20)`). -/
-def weightPolyVal (rho0 : ℂ) (a : ℕ → ℂ) (n : ℕ) (z : ℂ) : ℂ :=
+(Eq. `(1.29)`). -/
+@[expose] def weightPolyVal (rho0 : ℂ) (a : ℕ → ℂ) (n : ℕ) (z : ℂ) : ℂ :=
   rho0 * nuPolyVal a n z
 
 /-- Definitional unfolding of `weightPolyVal`. -/
@@ -78,8 +78,8 @@ theorem weightPolyVal_def (rho0 : ℂ) (a : ℕ → ℂ) (n : ℕ) (z : ℂ) :
 $$\mathcal{F}_n(p, \lambda) = \int_{-\infty}^{\infty}
   \left|\frac{A + Bt}{(t^2 + \lambda^2)^2} - p(t)\right|^2
   \frac{\mathrm{d}t}{|\rho_n(t)|^2}$$
-(Eq. `(2.21)`). -/
-noncomputable def weightedL2Functional (A B lam : ℝ) (rho0 : ℂ) (a : ℕ → ℂ) (n : ℕ)
+(Eq. `(1.30)`). -/
+@[expose] noncomputable def weightedL2Functional (A B lam : ℝ) (rho0 : ℂ) (a : ℕ → ℂ) (n : ℕ)
     (p : ℂ[X]) : ℝ :=
   ∫ t : ℝ,
     ‖weightedKernel (A : ℂ) (B : ℂ) lam (t : ℂ) - p.eval (t : ℂ)‖ ^ 2 /
@@ -94,8 +94,8 @@ theorem weightedL2Functional_def (A B lam : ℝ) (rho0 : ℂ) (a : ℕ → ℂ) 
   rfl
 
 /-- The pole-parameter product
-$\mu_n = \prod_{k < n} (\alpha_k^2 + (\beta_k + \lambda)^2)$ (Eq. `(2.22)`). -/
-def muProd (a : ℕ → ℂ) (n : ℕ) (lam : ℝ) : ℝ :=
+$\mu_n = \prod_{k < n} (\alpha_k^2 + (\beta_k + \lambda)^2)$. -/
+@[expose] def muProd (a : ℕ → ℂ) (n : ℕ) (lam : ℝ) : ℝ :=
   ∏ k ∈ Finset.range n, ((a k).re ^ 2 + ((a k).im + lam) ^ 2)
 
 /-- Definitional unfolding of `muProd`. -/
@@ -104,8 +104,8 @@ theorem muProd_def (a : ℕ → ℂ) (n : ℕ) (lam : ℝ) :
   rfl
 
 /-- The real part $\mathcal{A}_{n,\lambda} = \mathrm{Re}\,\Sigma_{n,\lambda} =
-\sum_{k < n} \frac{\alpha_k}{\alpha_k^2 + (\beta_k + \lambda)^2}$ (Eq. `(2.23)`). -/
-noncomputable def sigmaRe (a : ℕ → ℂ) (n : ℕ) (lam : ℝ) : ℝ :=
+\sum_{k < n} \frac{\alpha_k}{\alpha_k^2 + (\beta_k + \lambda)^2}$ (Eq. `(1.32)`). -/
+@[expose] noncomputable def sigmaRe (a : ℕ → ℂ) (n : ℕ) (lam : ℝ) : ℝ :=
   ∑ k ∈ Finset.range n, (a k).re / ((a k).re ^ 2 + ((a k).im + lam) ^ 2)
 
 /-- Definitional unfolding of `sigmaRe`. -/
@@ -114,8 +114,8 @@ theorem sigmaRe_def (a : ℕ → ℂ) (n : ℕ) (lam : ℝ) :
   rfl
 
 /-- The imaginary part $\mathcal{B}_{n,\lambda} = \mathrm{Im}\,\Sigma_{n,\lambda} =
-\sum_{k < n} \frac{\beta_k + \lambda}{\alpha_k^2 + (\beta_k + \lambda)^2}$ (Eq. `(2.23)`). -/
-noncomputable def sigmaIm (a : ℕ → ℂ) (n : ℕ) (lam : ℝ) : ℝ :=
+\sum_{k < n} \frac{\beta_k + \lambda}{\alpha_k^2 + (\beta_k + \lambda)^2}$ (Eq. `(1.32)`). -/
+@[expose] noncomputable def sigmaIm (a : ℕ → ℂ) (n : ℕ) (lam : ℝ) : ℝ :=
   ∑ k ∈ Finset.range n, ((a k).im + lam) / ((a k).re ^ 2 + ((a k).im + lam) ^ 2)
 
 /-- Definitional unfolding of `sigmaIm`. -/
@@ -125,9 +125,9 @@ theorem sigmaIm_def (a : ℕ → ℂ) (n : ℕ) (lam : ℝ) :
   rfl
 
 /-- The exact unnormalized $L^2(\mathbb{R})$ norm-square $\int_{-\infty}^\infty
-|R_n(t,\lambda) - S_n(t; R_n)|^2\,\mathrm{d}t$ (Eq. `(2.33)`); dividing by
+|R_n(t,\lambda) - S_n(t; R_n)|^2\,\mathrm{d}t$ (Eq. `(1.51)`); dividing by
 `‖rho0‖ ^ 2` gives $\inf_{\deg p < n} \mathcal{F}_n(p, \lambda)$. -/
-noncomputable def exactInfimumValue (A B lam : ℝ) (a : ℕ → ℂ) (n : ℕ) : ℝ :=
+@[expose] noncomputable def exactInfimumValue (A B lam : ℝ) (a : ℕ → ℂ) (n : ℕ) : ℝ :=
   (Real.pi / (8 * lam ^ 5 * muProd a n lam)) *
     ((A / lam + lam * B * sigmaRe a n lam) ^ 2 +
       (3 * A ^ 2 + lam ^ 2 * B ^ 2) / (2 * lam ^ 2) +
@@ -195,7 +195,7 @@ theorem norm_weightPolyVal_ofReal (rho0 : ℂ) (a : ℕ → ℂ) (n : ℕ) (t : 
 
 end AlgebraicIdentities
 
-/-! ### 3. Boundary Extension of Lemma 2.1 to $\mathbb{R}$ and $L^2(\mathbb{R})$ Norm-Square -/
+/-! ### 3. Boundary Extension of Lemma 1.2 to $\mathbb{R}$ and $L^2(\mathbb{R})$ Norm-Square -/
 
 section BoundaryAndNormSq
 
@@ -298,7 +298,7 @@ private lemma prod_norm_blaschke_le_one {a : ℕ → ℂ} (ha : ∀ k, 0 < (a k)
         ≤ 1 * 1 := mul_le_mul ih hb (norm_nonneg _) zero_le_one
       _ = 1 := mul_one 1
 
-/-- Boundary extension of Lemma 2.1 (`lemma-R-S`, Eq. `(2.3)`) to all $t \in \mathbb{R}$:
+/-- Boundary extension of Lemma 1.2 (`lemma-R-S`, Eq. `(1.7)`) to all $t \in \mathbb{R}$:
 taking the limit $z_m = t + \frac{\mathrm{i}}{m+1} \to t$ from $\mathbb{C}_+$. -/
 theorem rationalTarget_sub_partialSum_ofReal {a : ℕ → ℂ} (ha : ∀ k, 0 < (a k).im)
     (A B : ℂ) {lam : ℝ} (hlam : 0 < lam) (n : ℕ) (t : ℝ) :
@@ -626,7 +626,7 @@ private lemma integral_cauchy_pole22 {lam : ℝ} (hlam : 0 < lam) :
   rw [I_sq]
 
 /-- **Exact $L^2(\mathbb{R})$ norm-square of the remainder $R_n(t, \lambda) - S_n(t; R_n)$**
-(Eq. `(2.33)`). -/
+(Eq. `(1.51)`). -/
 theorem integral_norm_sq_rationalTarget_sub_partialSum {a : ℕ → ℂ} (ha : ∀ k, 0 < (a k).im)
     (A B lam : ℝ) (hlam : 0 < lam) (n : ℕ) :
     (∫ t : ℝ, ‖rationalTarget (A : ℂ) (B : ℂ) lam a n (t : ℂ) -

@@ -43,15 +43,14 @@ axioms:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2304.00417v1`), Section 2, Lemma 2.5
-  (`\label{le2}`, lines 244–279).
+* `main.tex` (`arXiv:2304.00417v1`), Section 2, Lemma 2.5 (lines 244–279).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -65,6 +64,7 @@ namespace Papers.arxiv_2304_00417
 section OddCharacteristicSubgroups
 
 /-- Subgroup $\{y \in Y : N \cdot y = 0\}$ of elements annihilated by $N \in \mathbb{N}$. -/
+@[expose]
 def oddOrderAnnihilator (Y : Type*) [AddCommGroup Y] (N : ℕ) : AddSubgroup Y where
   carrier := {y : Y | N • y = 0}
   zero_mem' := smul_zero N

@@ -45,19 +45,19 @@ standard Lean axioms.
 From `TFS-2022-0362R1.tex` (`arXiv:2301.01192v1`):
 
 - Section 5:
-  - Definition 5.1 (`\label{PFIWBM-Def}`, eq. (19), L1306–1321): `pfiwbm`.
-  - Definition 5.2 (`\label{PFINWBM-Def}`, eq. (24), L1323–1336): `pfinwbm`, `normPairWeight`.
-  - Theorem 5.1 (`\label{PFIWBM-Formula-Thm}`, eq. (20), L1341–1381): `pfiwbmInnerGen`,
-    `pfiwbm_formula`, `pfiwbm_μ_eq`, `pfiwbm_η_eq`, `pfiwbm_ν_eq`.
-  - Theorem 5.2 (`\label{PFINWBM-Formula-Thm}`, eq. (25), L1384–1419): `pfinwbmInnerGen`,
-    `pfinwbm_formula`, `pfinwbm_μ_eq`, `pfinwbm_η_eq`, `pfinwbm_ν_eq`.
-  - Theorem 5.3 (`\label{PFIWBM-Commutativity-Thm}`, L1421–1435): `pfiwbm_comm`, `pfinwbm_comm`,
-    `pfiwbm_not_comm_fixed_weight`, `pfinwbm_not_comm_fixed_weight`.
-  - Theorem 5.4 (`\label{PFIWBM-Monotonicity-Thm}`, L1437–1453): `pfinwbm_mono`, `pfiwbm_mono`,
-    `pfinwbm_mono_counterexample`, `pfiwbm_mono_counterexample`.
-  - Theorem 5.5 (`\label{PFINWBM-Idempotency-Thm}`, L1461–1476): `pfinwbm_idempotent`.
+  - Definition 5.1 (Eq. (15), L1306–1321): `pfiwbm`.
+  - Definition 5.2 (Eq. (16), L1323–1336): `pfinwbm`, `normPairWeight`.
+  - Theorem 5.1 (Eq. (17), L1341–1381): `pfiwbmInnerGen`, `pfiwbm_formula`, `pfiwbm_μ_eq`,
+    `pfiwbm_η_eq`, `pfiwbm_ν_eq`.
+  - Theorem 5.2 (Eq. (18), L1384–1419): `pfinwbmInnerGen`, `pfinwbm_formula`, `pfinwbm_μ_eq`,
+    `pfinwbm_η_eq`, `pfinwbm_ν_eq`.
+  - Theorem 5.3 (L1421–1435): `pfiwbm_comm`, `pfinwbm_comm`, `pfiwbm_not_comm_fixed_weight`,
+    `pfinwbm_not_comm_fixed_weight`.
+  - Theorem 5.4 (L1437–1453): `pfinwbm_mono`, `pfiwbm_mono`, `pfinwbm_mono_counterexample`,
+    `pfiwbm_mono_counterexample`.
+  - Theorem 5.5 (L1461–1476): `pfinwbm_idempotent`.
   - Remark 4 (L1478–1489): `pfiwbm_not_idempotent`.
-  - Theorem 5.6 (`\label{PFINWBM-Boundedness-Thm}`, L1491–1507): `pfinwbm_bounded`.
+  - Theorem 5.6 (L1491–1507): `pfinwbm_bounded`.
 
 ## Formalization Notes
 
@@ -65,7 +65,7 @@ From `TFS-2022-0362R1.tex` (`arXiv:2301.01192v1`):
   $1 - \omega_i > 0$.
 - In Theorem 5.1, the expression for $\bar{\nu}$ contains an
   unmatched closing parenthesis after $\tau(\nu_{\alpha_i})$; `pfiwbmInnerGen` uses the balanced
-  expression matching eq. (20).
+  expression matching Eq. (17).
 - Theorem 5.3 holds when weights and inputs are co-permuted
   (`pfiwbm_comm`, `pfinwbm_comm`), and fails if inputs are permuted with fixed non-uniform weights
   (`pfiwbm_not_comm_fixed_weight`, `pfinwbm_not_comm_fixed_weight`).

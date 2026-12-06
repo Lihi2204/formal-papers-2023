@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted from: Clinton T. Conley, Jan Grebík, and Oleg Pikhurko,
-   "Local version of Vizing's theorem for multi-graphs", arXiv:2306.04173v1,
+   "Local version of Vizing's theorem for multi-graphs", arXiv:2306.04173v2,
    https://arxiv.org/abs/2306.04173 (J. Graph Theory, https://doi.org/10.1002/jgt.23155).
    Copyright (c) 2023-2024 Clinton T. Conley, Jan Grebík, and Oleg Pikhurko,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/,
@@ -19,7 +19,7 @@ public import Papers.arxiv_2306_04173.Defs
 Maximal $(\alpha_0, \beta_0)$-bichromatic paths $P_\phi(x, \alpha_0, \beta_0)$, their vertex
 sequences, endpoints, alternating link/colour properties, vertex distinctness, endpoint colour
 maximality, and Kempe-component separation lemmas for Section 2 of Clinton T. Conley, Jan Grebík,
-and Oleg Pikhurko, *"Local version of Vizing's theorem for multi-graphs"* (`arXiv:2306.04173v1`).
+and Oleg Pikhurko, *"Local version of Vizing's theorem for multi-graphs"* (`arXiv:2306.04173v2`).
 
 ## Main declarations
 
@@ -276,12 +276,14 @@ private lemma alternating_trail_verts_nodup [G.Loopless] {ϕ : E(G) → Option �
 
 /-- The edge sequence $P_\phi(x, \alpha_0, \beta_0)$ of the maximal
 $(\alpha_0, \beta_0)$-bichromatic path starting at `x`. -/
+@[nolint defsWithUnderscore]
 noncomputable def bichromaticPath (G : Graph α β) (ϕ : E(G) → Option ℕ+)
     (x : α) (α₀ β₀ : ℕ+) : List E(G) :=
   (bichromaticAux G ϕ (Nat.card E(G) + 1) x α₀ β₀ ∅).map Prod.fst
 
 /-- The vertex sequence traversed by `bichromaticPath G ϕ x α₀ β₀`, starting at `x` with length
 `(bichromaticPath G ϕ x α₀ β₀).length + 1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def bichromaticPathVerts (G : Graph α β) (ϕ : E(G) → Option ℕ+)
     (x : α) (α₀ β₀ : ℕ+) : List α :=
   x :: (bichromaticAux G ϕ (Nat.card E(G) + 1) x α₀ β₀ ∅).map Prod.snd
@@ -294,6 +296,7 @@ theorem bichromaticPathVerts_ne_nil (G : Graph α β) (ϕ : E(G) → Option ℕ+
 
 /-- The final vertex of the maximal $(\alpha_0, \beta_0)$-bichromatic path starting at `x`
 (`= x` when empty). -/
+@[nolint defsWithUnderscore]
 noncomputable def bichromaticPathEnd (G : Graph α β) (ϕ : E(G) → Option ℕ+)
     (x : α) (α₀ β₀ : ℕ+) : α :=
   (bichromaticPathVerts G ϕ x α₀ β₀).getLast (bichromaticPathVerts_ne_nil G ϕ x α₀ β₀)

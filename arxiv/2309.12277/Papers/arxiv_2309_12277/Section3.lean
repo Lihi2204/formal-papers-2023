@@ -24,7 +24,7 @@ import Papers.arxiv_2309_12277.Section2B
 # Global Invertibility via Pairs of Convex Compacta (Section 3)
 
 Formalization of Section 3 (`Pall2.tex:1252-1517`) of Amos Uderzo, *"On some generalizations of
-Hadamard's inversion theorem beyond differentiability"* (`arXiv:2309.12277`, `Pall2.tex`),
+Hadamard's inversion theorem beyond differentiability"* (`arXiv:2309.12277v1`, `Pall2.tex`),
 under standard Lean axioms only:
 
 1. **Hörmander quotient and coquasiderivative calculus (`Pall2.tex:1258-1386`)**: scaling of
@@ -35,10 +35,10 @@ under standard Lean axioms only:
    homogeneity, global Lipschitz continuity, everywhere scalar quasidifferentiability of
    scalarly d.s. maps, and the inclusion
    `innerRegularCoderivative (fun z ↦ {g z}) x (g x) w ⊆ starcoder g x w`.
-3. **Linear openness of scalarly d.s. mappings (`pro:scadslop`, `Pall2.tex:1393-1446`)**:
+3. **Linear openness of scalarly d.s. mappings (Proposition 3.3, `Pall2.tex:1393-1446`)**:
    direct proof of `flatStarZero h ≤ lopBound h 0` and `isLinearlyOpenAround h 0` via
    `ofReal_le_lopBound_of_innerRegularCoderivative_bound`.
-4. **Global invertibility (`thm:gloinvconvcomp`, `Pall2.tex:1452-1499`) & Remark
+4. **Global invertibility (Theorem 3.4, `Pall2.tex:1452-1499`) & Remark 5
    (`Pall2.tex:1501-1517`)**: translation invariance of `lopBound` and `injBound`, global
    Lipschitz invertibility via `globallyInvertible_of_stronglyRegular_estimators` (both general
    and nontrivial `LipschitzWith` forms), local Lipschitz regularity of `f` under scalarly d.s.
@@ -46,38 +46,37 @@ under standard Lean axioms only:
 
 ## Main declarations
 
-- `Papers.«arxiv-2309.12277».coe_nnreal_smul_convexBody`,
-  `Papers.«arxiv-2309.12277».subdiffZero_smul_of_pos`,
-  `Papers.«arxiv-2309.12277».subdiffZero_const_mul`,
-  `Papers.«arxiv-2309.12277».sqdcoder_zero`,
-  `Papers.«arxiv-2309.12277».sqdcoder_smul_of_pos`,
-  `Papers.«arxiv-2309.12277».starcoder_zero`,
-  `Papers.«arxiv-2309.12277».starcoder_smul_of_pos`,
-  `Papers.«arxiv-2309.12277».isCompact_starcoder`,
-  `Papers.«arxiv-2309.12277».convex_starcoder`
-- `Papers.«arxiv-2309.12277».isPositivelyHomogeneous_of_scalarly_ds`,
-  `Papers.«arxiv-2309.12277».lipschitz_of_isSublinear`,
-  `Papers.«arxiv-2309.12277».lipschitz_of_scalarly_ds`,
-  `Papers.«arxiv-2309.12277».continuous_of_scalarly_ds`,
-  `Papers.«arxiv-2309.12277».locallyLipschitzAt_of_scalarly_ds`,
-  `Papers.«arxiv-2309.12277».isScalarlyQuasidiffAt_of_scalarly_ds`,
-  `Papers.«arxiv-2309.12277».innerRegularCoderivative_subset_starcoder`
-- `Papers.«arxiv-2309.12277».le_lopBound_of_scalarly_ds_condC`,
-  `Papers.«arxiv-2309.12277».isLinearlyOpenAround_of_scalarly_ds_flatStarZero_pos`
-- `Papers.«arxiv-2309.12277».lopBound_add_comp_sub_const`,
-  `Papers.«arxiv-2309.12277».injBound_add_comp_sub_const`,
-  `Papers.«arxiv-2309.12277».globallyInvertible_of_starcoder_pos`,
-  `Papers.«arxiv-2309.12277».globallyInvertible_of_starcoder_pos_of_nontrivial`,
-  `Papers.«arxiv-2309.12277».locallyLipschitz_of_scalarly_ds_estimators`,
-  `Papers.«arxiv-2309.12277».starcoder_globalInversion_witness`
+- `Papers.arxiv_2309_12277.coe_nnreal_smul_convexBody`,
+  `Papers.arxiv_2309_12277.subdiffZero_smul_of_pos`,
+  `Papers.arxiv_2309_12277.subdiffZero_const_mul`,
+  `Papers.arxiv_2309_12277.sqdcoder_zero`,
+  `Papers.arxiv_2309_12277.sqdcoder_smul_of_pos`,
+  `Papers.arxiv_2309_12277.starcoder_zero`,
+  `Papers.arxiv_2309_12277.starcoder_smul_of_pos`,
+  `Papers.arxiv_2309_12277.isCompact_starcoder`,
+  `Papers.arxiv_2309_12277.convex_starcoder`
+- `Papers.arxiv_2309_12277.isPositivelyHomogeneous_of_scalarly_ds`,
+  `Papers.arxiv_2309_12277.lipschitz_of_isSublinear`,
+  `Papers.arxiv_2309_12277.lipschitz_of_scalarly_ds`,
+  `Papers.arxiv_2309_12277.continuous_of_scalarly_ds`,
+  `Papers.arxiv_2309_12277.locallyLipschitzAt_of_scalarly_ds`,
+  `Papers.arxiv_2309_12277.isScalarlyQuasidiffAt_of_scalarly_ds`,
+  `Papers.arxiv_2309_12277.innerRegularCoderivative_subset_starcoder`
+- `Papers.arxiv_2309_12277.le_lopBound_of_scalarly_ds_condC`,
+  `Papers.arxiv_2309_12277.isLinearlyOpenAround_of_scalarly_ds_flatStarZero_pos`
+- `Papers.arxiv_2309_12277.lopBound_add_comp_sub_const`,
+  `Papers.arxiv_2309_12277.injBound_add_comp_sub_const`,
+  `Papers.arxiv_2309_12277.globallyInvertible_of_starcoder_pos`,
+  `Papers.arxiv_2309_12277.globallyInvertible_of_starcoder_pos_of_nontrivial`,
+  `Papers.arxiv_2309_12277.locallyLipschitz_of_scalarly_ds_estimators`,
+  `Papers.arxiv_2309_12277.starcoder_globalInversion_witness`
 
 ## Source correspondence
 
-Corresponds to Section `\ref{Sect:3}` (`Pall2.tex:1252-1517`), including the scaling remark
-(`Pall2.tex:1305-1325`), Definition `\ref{def:starcoqdder}` properties (`Pall2.tex:1356-1368`),
-Condition `(C)` (`Pall2.tex:1372-1386`), Proposition `\ref{pro:scadslop}` (`Pall2.tex:1393-1446`),
-Theorem `\ref{thm:gloinvconvcomp}` (`Pall2.tex:1452-1499`), and the concluding remark
-(`Pall2.tex:1501-1517`) of `Pall2.tex` (`arXiv:2309.12277`).
+Corresponds to Section 3 (`Pall2.tex:1252-1517`), including Remark 4 (`Pall2.tex:1305-1325`),
+Definition 3.2 properties (`Pall2.tex:1356-1368`), Condition `(C)` (`Pall2.tex:1372-1386`),
+Proposition 3.3 (`Pall2.tex:1393-1446`), Theorem 3.4 (`Pall2.tex:1452-1499`), and Remark 5
+(`Pall2.tex:1501-1517`) of `Pall2.tex` (`arXiv:2309.12277v1`).
 -/
 
 public section
@@ -478,8 +477,8 @@ private lemma isScalarlyQuasidiffAt_zero_of_posHom_scalarly_ds
   rw [zero_add, hph' t ht_pos.le v, h0, inner_zero_right, sub_zero,
     real_inner_smul_right, mul_div_cancel_left₀ _ ht_pos.ne', hw v]
 
-/-- Quantitative linear-openness lower bound from Condition `(C)` (`Pall2.tex`, Proposition
-`\ref{pro:scadslop}`, `Pall2.tex:1393-1409`): `flatStarZero h ≤ lopBound h 0` unconditionally
+/-- Quantitative linear-openness lower bound from Condition `(C)` (`Pall2.tex`, Proposition 3.3,
+`Pall2.tex:1393-1409`): `flatStarZero h ≤ lopBound h 0` unconditionally
 (including `flatStarZero h = 0` and `flatStarZero h = ⊤`). -/
 theorem le_lopBound_of_scalarly_ds_condC
     {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]

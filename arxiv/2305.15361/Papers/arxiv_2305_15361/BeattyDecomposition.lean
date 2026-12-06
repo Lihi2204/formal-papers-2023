@@ -12,7 +12,8 @@ module
 
 public import PaperLib.NumberTheory.Beatty.Characteristic
 public import Papers.arxiv_2305_15361.Defs
-public import Papers.arxiv_2305_15361.AlgebraicIdentities
+
+import Papers.arxiv_2305_15361.AlgebraicIdentities
 
 import Mathlib.Data.Nat.Nth
 import Mathlib.Tactic.FieldSimp
@@ -54,28 +55,27 @@ foundations in `PaperLib.NumberTheory.Beatty` and
 
 ## Source correspondence
 
-* Section 4 (Lemma 4.1 `\label{meslem9}`): `meslem9`, `meslem9_counterexample_exponent`.
-* Section 4 (`\label{thbrassdef1}`, `\eqref{thbrass2}`, `\eqref{thbrass4}`):
+* Section 4 (Lemma 4.1): `meslem9`, `meslem9_counterexample_exponent`.
+* Section 4 (Definition 4.1, Eqs. `(4.3)`, `(4.5)`):
   `thbrass2_sum`, `thbrass4_indicator`, `thbrass4_counterexample`.
-* Section 4 (Lemma 4.2 `\label{mesprop2}`): `mesprop2`.
-* Section 4 (Lemma 4.3 `\label{mesprop3}`, Corollary 4.2, Corollary 4.3 `\label{corsortjoin}`):
+* Section 4 (Lemma 4.2): `mesprop2`.
+* Section 4 (Lemma 4.3, Corollary 4.2, Corollary 4.3):
   `mesprop3`, `mesprop3_counterexample`, `mesprop3_cor`, `mesprop3_cor_zero_counterexample`,
   `corsortjoin`.
-* Section 4 (Lemma 4.4 `\label{mesprop5}`, Lemma 4.5 `\label{CisBeatty}`, Corollary 4.4
-  `\label{mescor2}`, Theorem 4.5 `\label{mesprop6}`, Theorem 4.6 `\label{slopeofC}`,
-  Theorem 4.1 `\label{partial1}` Part (2)): `mesprop5`, `mesprop5_sturmian`, `cisBeatty`,
+* Section 4 (Lemma 4.4, Lemma 4.5, Corollary 4.4, Theorem 4.5, Theorem 4.6,
+  Theorem 4.1 Part (2)): `mesprop5`, `mesprop5_sturmian`, `cisBeatty`,
   `mescor2`, `mesprop6`, `slopeofC`, `partial1_part2`.
-* Section 4 (Theorem 4.7 `\label{mesprop6a}`, `\eqref{mes12a}`, `\eqref{mes12b}`):
+* Section 4 (Theorem 4.7, Eqs. `(4.10)`–`(4.11)`):
   `mesprop6a_nat`, `mesprop6a`, `mesprop6a_int`, `mesprop6a_counterexample_zero`.
 
 ## Formalization Notes
 
 * In `arXiv:2305.15361v1` Lemma 4.1, the sortjoin exponent is written as
-  $\mathbb{Z}_0^{k - 1}$; matching Corollary 4.3 (`\ref{corsortjoin}`) and the multiplicity count
+  $\mathbb{Z}_0^{k - 1}$; matching Corollary 4.3 and the multiplicity count
   $\{k, k + 1\}$, the true exponent is $k$ (`seqSortJoinNat b k`, i.e., $k$ copies of
   $\mathbb{N}$), and $b$ takes strictly positive values since $0$ has multiplicity $k$
   (`meslem9_counterexample_exponent`).
-* Identity `\eqref{thbrass4}` is stated for all integers $n$, whereas at $n = 0$ and $n = -1$ the
+* Identity `(4.5)` is stated for all integers $n$, whereas at $n = 0$ and $n = -1$ the
   sides disagree (`charFunInt (1 / β) 0 = 0` while `⌊0 * β⌋ = 0`; `charFunInt (1 / β) (-1) = 1`
   for `β > 1`). It holds for all $n > 0$ (`thbrass4_indicator`, `thbrass4_counterexample`).
 * Lemma 4.3 states $k - 2$ twos in the continued fraction for $\beta$ and
@@ -83,16 +83,16 @@ foundations in `PaperLib.NumberTheory.Beatty` and
   two at $k = 2$) and satisfies $1 < \beta$ without necessarily $\beta < 2$ (e.g.
   $\alpha = 1/\sqrt{5}$ at $k = 2$ gives $\beta = \sqrt{5} + 2 > 4$, verified in
   `mesprop3_counterexample`).
-* In Corollary 4.2 (after `\ref{mesprop3}`), $t = 0$ has multiplicity $k$ in `Beatty.natSeq α` and
+* In Corollary 4.2 (after Lemma 4.3), $t = 0$ has multiplicity $k$ in `Beatty.natSeq α` and
   is outside the positive Beatty partition, so the partition is on positive integers `0 < t`
   (`mesprop3_cor_zero_counterexample`).
-* Theorem 4.7 states `\eqref{mes12a}` and `\eqref{mes12b}` for all
-  integers $n$; `\eqref{mes12b}` holds for all $n \in \mathbb{Z}$, whereas `\eqref{mes12a}`
+* Theorem 4.7 states `(4.10)` and `(4.11)` for all
+  integers $n$; `(4.11)` holds for all $n \in \mathbb{Z}$, whereas `(4.10)`
   fails at $n = 0$ for every $\beta > 2$ (LHS $= -1 \ne 0 =$ RHS, verified in
   `mesprop6a_counterexample_zero`) and holds for all nonzero $n \in \mathbb{Z}$ (`mesprop6a_int`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2305_15361
 
@@ -480,7 +480,7 @@ theorem thbrass4_indicator {β : ℝ} (hβ : 1 < β) (hβi : Irrational β) {n :
     Beatty.charFunInt (1 / β) n = 1 ↔ ∃ k : ℤ, ⌊(k : ℝ) * β⌋ = n :=
   Beatty.charFunInt_inv_eq_one_iff hβ hβi hn
 
-/-- Counterexamples showing that Eq. `(4.5)` (`\eqref{thbrass4}`) fails at $n = 0$ and $n = -1$
+/-- Counterexamples showing that Eq. `(4.5)` fails at $n = 0$ and $n = -1$
 for $\beta = \varphi$: $f_{1/\varphi}(0) = 0$ while $\lfloor 0 \cdot \varphi \rfloor = 0$, and
 $f_{1/\varphi}(-1) = 1$ while $-1 \notin \{\lfloor k \varphi \rfloor : k \in \mathbb{Z}\}$. -/
 theorem thbrass4_counterexample :
@@ -643,7 +643,7 @@ theorem mesprop3_cor {k : ℕ} (hk : 1 ≤ k) {α : ℝ}
   rw [hA, hB, hcf, ici_one_eq_ioi_zero]
   exact ⟨Beatty.disjoint_natSeq_pos hconj hβi, Beatty.natSeq_pos_union hconj hβi⟩
 
-/-- Witness showing why Corollary 4.2 (after `\ref{mesprop3}`) restricts to positive integers: at
+/-- Witness showing why Corollary 4.2 (after Lemma 4.3) restricts to positive integers: at
 $k = 2$, $\alpha = 1 / \sqrt{5}$, $t = 0$ has multiplicity $2$ in `Beatty.natSeq α` yet belongs to
 neither positive Beatty sequence `Beatty.natSeq β '' Set.Ici 1` nor
 `Beatty.natSeq γ '' Set.Ici 1`. -/
@@ -1178,9 +1178,9 @@ private lemma floor_conj_inv_mul_floor {p q : ℝ} (hp1 : 1 < p) (hq1 : 1 < q)
   constructor <;> linarith
 
 /-- Complete integer-domain statement of Theorem 4.7:
-1. Identity `\eqref{mes12a}` holds for all nonzero integers $n \in \mathbb{Z} \setminus \{0\}$
+1. Eq. (4.10) holds for all nonzero integers $n \in \mathbb{Z} \setminus \{0\}$
    (both positive and negative, failing only at $n = 0$).
-2. Identity `\eqref{mes12b}` holds for all integers $n \in \mathbb{Z}$ (including $n = 0$ and
+2. Eq. (4.11) holds for all integers $n \in \mathbb{Z}$ (including $n = 0$ and
    negative $n$). -/
 theorem mesprop6a_int {α β : ℝ} (hα1 : 1 < α) (hα2 : α < 2) (hi : Irrational α)
     (hconj : 1 / α + 1 / β = 1) :
@@ -1232,10 +1232,9 @@ theorem mesprop6a_int {α β : ℝ} (hα1 : 1 < α) (hα2 : α < 2) (hi : Irrati
       rw [h1, h2, hrhs, Int.floor_add_intCast]
       ring
 
-/-- Refutation of Eq. `(4.10)` (`\eqref{mes12a}` in Theorem 4.7 `\label{mesprop6a}`) at $n = 0$:
-for every complementary pair with $1 < \alpha < 2$ and $1/\alpha + 1/\beta = 1$, evaluating
-`\eqref{mes12a}` at $n = 0$ gives LHS $= -1 \ne 0 =$ RHS (witnessed explicitly for
-$\alpha = \varphi$, $\beta = \varphi^2$). -/
+/-- Refutation of Eq. (4.10) (Theorem 4.7) at $n = 0$: for every complementary pair with
+$1 < \alpha < 2$ and $1/\alpha + 1/\beta = 1$, evaluating Eq. (4.10) at $n = 0$ gives
+LHS $= -1 \ne 0 =$ RHS (witnessed explicitly for $\alpha = \varphi$, $\beta = \varphi^2$). -/
 theorem mesprop6a_counterexample_zero :
     (∀ {α β : ℝ}, 1 < α → α < 2 → 1 / α + 1 / β = 1 →
       ⌊β⁻¹ * ((⌊((-1 : ℤ) : ℝ) * β⌋ : ℝ) + 1)⌋ - ⌊β⁻¹ * (⌊(0 : ℝ) * α⌋ : ℝ)⌋ = -1 ∧

@@ -450,6 +450,7 @@ theorem masud2022_replay_m1_succeeds {ℓ : ℕ} (p : ProtocolPrimitives ℓ)
     (hfresh : n1' ∉ seenGW) :
     (masud2022GwAuthUD p ledger gwU seenGW (replayMasud2022M1 m1 n1') addrU sk n2).isSome =
       true := by
+  show (masud2022GwAuthUD p ledger gwU seenGW (replayMasud2022M1 m1 n1') addrU sk n2).isSome = true
   simp [masud2022GwAuthUD, replayMasud2022M1, hbeta, hcontract, hfresh]
 
 /-- Section 5.2 (`main.tex:282-283`): because `N_2` is not bound into `J = h(R_u ∥ K_u)`,
@@ -460,6 +461,7 @@ theorem masud2022_replay_ud_msg_succeeds {ℓ : ℕ} {Helper : Type} (p : Protoc
     (hj : msg.gwAuthJ = p.hash2 (p.pufUD (msg.cUStar ^^^ ud.secretKey)) ud.secretKey)
     (hfresh : n2' ∉ ud.seenNonces) :
     (masud2022UdFinish p ud (replayMasud2022UDMsg msg n2')).isSome = true := by
+  show (masud2022UdFinish p ud (replayMasud2022UDMsg msg n2')).isSome = true
   simp [masud2022UdFinish, replayMasud2022UDMsg, hj, hfresh]
 
 /-- Section 5.2 (`main.tex:282-283`): because `N_4` is not bound into `h(K_{sn} ∥ R_{sn})`,
@@ -470,6 +472,7 @@ theorem masud2022_replay_sn_msg_succeeds {ℓ : ℕ} (p : ProtocolPrimitives ℓ
     (hauth : msg.gwAuthSN = p.hash2 sn.secretKey (p.pufSN (msg.cSNStar ^^^ sn.secretKey)))
     (hfresh : n4' ∉ sn.seenNonces) :
     (masud2022SnFinish p sn (replayMasud2022SNMsg msg n4')).isSome = true := by
+  show (masud2022SnFinish p sn (replayMasud2022SNMsg msg n4')).isSome = true
   simp [masud2022SnFinish, replayMasud2022SNMsg, hauth, hfresh]
 
 /-- Probabilistic replay game for Section 5.2 (`main.tex:282-283`): replaying a captured

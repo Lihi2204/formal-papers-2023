@@ -16,11 +16,11 @@ public import Papers.arxiv_2312_03563.SquareEdgeCount
 public import Papers.arxiv_2312_03563.TypeOneSum
 
 /-!
-# Low-Degree Type-2 Square-Edge Bounds and Hereditary List Coloring (`\ref{lem5}`, `\ref{cor3}`)
+# Low-Degree Type-2 Square-Edge Bounds and Hereditary List Coloring (Lemma 8, Corollary 9)
 
 This module establishes the Type-2 induced square-edge bound (repaired Lemma 8),
 its w.h.p. counterexample when $S \cap V_\varepsilon(G) = \emptyset$ is omitted, the combined
-sparse induced square-edge density bound `\eqref{eq2}` on $[n] \setminus W_\varepsilon(G)$, and
+sparse induced square-edge density bound in Equation (4) on $[n] \setminus W_\varepsilon(G)$, and
 Corollary 9 in Lean with standard axioms.
 
 ## Main declarations
@@ -30,16 +30,18 @@ Corollary 9 in Lean with standard axioms.
   disjoint from $V_\varepsilon(G)$ with $|S| \le s_0$, together with a w.h.p. counterexample
   witnessed by $N[v_0]$ ($\Delta(G) = d(v_0)$) when $S \cap V_\varepsilon(G) = \emptyset$ is
   omitted.
-- `holdsWhp_inducedEdgeCount_graphSquare_disjoint_wEpsSet_le`,
-  `holdsWhp_isChoosable_induce_compl_wEpsSet`: Equation `\eqref{eq2}` ($e_{G^2}(S) \le
-  (6 + 2c)\varepsilon \Delta |S|$ for all $S$ disjoint from $W_\varepsilon(G)$) and Corollary 9,
-  proving that $G^2[[n] \setminus W_\varepsilon(G)]$ is
-  $(\lfloor 2(6 + 2c)\varepsilon \Delta \rfloor + 1)$-choosable w.h.p.
+- `holdsWhp_inducedEdgeCount_graphSquare_disjoint_wEpsSet_le_three`,
+  `holdsWhp_inducedEdgeCount_graphSquare_disjoint_wEpsSet_le`,
+  `holdsWhp_isChoosable_induce_compl_wEpsSet`: Equation (4) ($e_{G^2}(S) \le
+  (6 + 2c)\varepsilon \Delta |S|$ for all $S$ disjoint from $W_\varepsilon(G)$), its tightened
+  counterpart $e_{G^2}(S) \le 3\varepsilon \Delta |S|$, and Corollary 9, proving that
+  $G^2[[n] \setminus W_\varepsilon(G)]$ is
+  $(\lfloor (6 + 2c)\varepsilon \Delta \rfloor + 1)$-choosable w.h.p.
 
 ## Source correspondence
 
 Corresponds to `main.tex`:
-- Section 2 (`\ref{lem5}`, `\eqref{eq2}`, `\ref{cor3}`, lines 602–620):
+- Section 2 (Lemma 8, Equation (4), Corollary 9, lines 602–620):
   `holdsWhp_typeTwoWeight_le`, `tendsto_unrestricted_lem5_false_one`,
   `holdsWhp_inducedEdgeCount_graphSquare_disjoint_wEpsSet_le`,
   `holdsWhp_isChoosable_induce_compl_wEpsSet`.
@@ -48,18 +50,23 @@ Corresponds to `main.tex`:
 
 ## Formalization Notes
 
-1. In `arXiv:2312.03563`, Lemma 8 (`\label{lem5}`, line 605) states
+1. In `arXiv:2312.03563v1`, Lemma 8 (`main.tex:604-606`) states
    $A_2(S) \le (2c + 1/2)\varepsilon \Delta |S|$ for all $|S| \le n / (10 c k_0)$ without
-   requiring $S \subseteq [n] \setminus V_\varepsilon(G)$, although its proof (`\eqref{eq3}`,
+   requiring $S \subseteq [n] \setminus V_\varepsilon(G)$, although its proof (Equation (9),
    line 740) restricts to $d(v) \le \varepsilon \Delta$. Without $S \cap V_\varepsilon(G) =
    \emptyset$, taking $S = \{v_0\} \cup N_G(v_0)$ for a vertex of degree $\Delta$ yields
    $A_2(S) \ge \Delta(\Delta + 1)/2 > (2c + 1/2)\varepsilon \Delta |S|$ w.h.p.
    (`tendsto_unrestricted_lem5_false_one`). Adding `Disjoint S (vEpsSet G)` repairs Lemma 8
    (`holdsWhp_typeTwoWeight_le`), including the $0 < c < 1$ case via a constant degree cutoff
-   $K = \lceil 12 / c \rceil + 1$, and suffices for `\eqref{eq2}` and Corollary 9 since
+   $K = \lceil 12 / c \rceil + 1$, and suffices for Equation (4) and Corollary 9 since
    $S \cap W_\varepsilon(G) = \emptyset \implies S \cap V_\varepsilon(G) = \emptyset$.
-2. In Corollary 9, the hereditary edge-density bound $e(S) \le r|S|$ gives
-   $(\lfloor 2r \rfloor + 1)$-choosability rather than $(r + 1)$-choosability (`Defs.lean`).
+2. In Corollary 9, the general hereditary edge-density induction lemma in the proof
+   (`main.tex:619`) gives $(\lfloor 2r \rfloor + 1)$-choosability rather than $(r + 1)$-choosability
+   (`Defs.lean`). Tightening the induced $G^2$-edge bound on $S \subseteq [n] \setminus
+   W_\varepsilon(G)$ to $3\varepsilon \Delta |S|$
+   (`holdsWhp_inducedEdgeCount_graphSquare_disjoint_wEpsSet_le_three`) nevertheless recovers the
+   paper's exact $(\lfloor (6 + 2c)\varepsilon \Delta \rfloor + 1)$-choosability in
+   `holdsWhp_isChoosable_induce_compl_wEpsSet`.
 -/
 
 public section
@@ -169,7 +176,8 @@ theorem holdsWhp_typeTwoWeight_le {c : ℝ} (hc : 0 < c) :
     filter_upwards [eventually_epsParam_pos] with n _ G hG S hdisj hSc
     have hdeg_le : ∀ v ∈ S, (degIn G S v : ℝ) ≤ epsParam n * (maxDeg G : ℝ) := fun v hv ↦ by
       have hv_not : v ∉ vEpsSet G := Finset.disjoint_left.mp hdisj hv
-      have hlt : (deg G v : ℝ) < epsParam n * (maxDeg G : ℝ) := deg_lt_of_notMem_highDegSet hv_not
+      have hlt : (deg G v : ℝ) < epsParam n * (maxDeg G : ℝ) :=
+        deg_lt_of_notMem_highDegSet (vEpsSet_def G ▸ hv_not)
       exact (Nat.cast_le.mpr (degIn_le_deg G S v)).trans hlt.le
     calc (typeTwoWeight G S : ℝ)
         ≤ (epsParam n * (maxDeg G : ℝ)) * ((inducedEdgeCount G S : ℝ) + (S.card : ℝ) / 2) :=
@@ -257,7 +265,8 @@ theorem holdsWhp_typeTwoWeight_le {c : ℝ} (hc : 0 < c) :
           (epsParam n * (maxDeg G : ℝ) / 2) * ((degIn G S v : ℝ) + 1) := fun v hv ↦ by
         rw [hterm_cast]
         have hv_not : v ∉ vEpsSet G := Finset.disjoint_left.mp hdisj (hHS hv)
-        have hlt : (deg G v : ℝ) < epsParam n * (maxDeg G : ℝ) := deg_lt_of_notMem_highDegSet hv_not
+        have hlt : (deg G v : ℝ) < epsParam n * (maxDeg G : ℝ) :=
+          deg_lt_of_notMem_highDegSet (vEpsSet_def G ▸ hv_not)
         have hle : (degIn G S v : ℝ) ≤ epsParam n * (maxDeg G : ℝ) :=
           (Nat.cast_le.mpr (degIn_le_deg G S v)).trans hlt.le
         have hnn : (0 : ℝ) ≤ ((degIn G S v : ℝ) + 1) / 2 := by positivity
@@ -320,8 +329,7 @@ theorem tendsto_unrestricted_lem5_false_one {c : ℝ} (hc : 0 < c) :
           (2 * c + 1 / 2) * epsParam n * (maxDeg G : ℝ) * (S.card : ℝ) <
             (typeTwoWeight G S : ℝ)})
       atTop (nhds 1) := by
-  change HoldsWhp c (fun n G ↦ ∃ S : Finset (Fin n), (S.card : ℝ) ≤ sZeroThreshold c n ∧
-    (2 * c + 1 / 2) * epsParam n * (maxDeg G : ℝ) * (S.card : ℝ) < (typeTwoWeight G S : ℝ))
+  rw [← holdsWhp_def]
   have hU_s₀ : ∀ᶠ n : ℕ in atTop, friezeKaronskiUpper n + 1 ≤ sZeroThreshold c n := by
     have hlog2_s₀ : Tendsto (fun n : ℕ ↦
         (2 * Real.log (n : ℝ) + 1) / sZeroThreshold c n) atTop (nhds 0) := by
@@ -468,11 +476,12 @@ theorem tendsto_unrestricted_lem5_false_one {c : ℝ} (hc : 0 < c) :
       _ = (maxDeg G : ℝ) * ((maxDeg G : ℝ) + 1) / 2 := by ring
   exact ⟨S, hS_le, hlt_rhs.trans_le hwt_lb⟩
 
-/-! ### 2. Equation `\eqref{eq2}` and Corollary 9 -/
+/-! ### 2. Equation (4) and Corollary 9 -/
 
-private lemma eventually_large_s_coeff_le {c : ℝ} (hc : 0 < c) :
+private lemma eventually_large_s_coeff_le_three {c : ℝ} (hc : 0 < c) :
     ∀ᶠ n : ℕ in atTop,
-      10 * kZeroParam n * c ^ 3 ≤ (6 + 2 * c) * epsParam n * friezeKaronskiLower n := by
+      10 * kZeroParam n * c ^ 3 ≤ 3 * epsParam n * friezeKaronskiLower n ∧
+        5 ≤ epsParam n * friezeKaronskiLower n := by
   have hell3_div : Tendsto (fun n : ℕ ↦
       Real.log (Real.log (n : ℝ)) ^ 3 / Real.log (n : ℝ)) atTop (nhds 0) := by
     have h0 : Tendsto (fun x : ℝ ↦ Real.log x ^ 3 / x) atTop (nhds 0) := by
@@ -480,60 +489,124 @@ private lemma eventually_large_s_coeff_le {c : ℝ} (hc : 0 < c) :
     exact h0.comp (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop)
   filter_upwards [eventually_ge_atTop (2 : ℕ), eventually_thetaParam_pos,
     eventually_log_div_log_log_sq_le_eps_fkLower,
-    (tendsto_order.mp hell3_div).2 ((6 + 2 * c) / (10 * c ^ 3)) (by positivity)] with
+    (tendsto_order.mp hell3_div).2 (min (3 / (10 * c ^ 3)) (1 / 5)) (by positivity)] with
     n hn2 hth ⟨hll1, hlll1, hL_epsF⟩ hdiv
   set L := Real.log (n : ℝ)
   set ℓ := Real.log L
   set ℓ₃ := Real.log ℓ
   have hL_pos : 0 < L := Real.log_pos (by exact_mod_cast hn2)
+  have hdiv_le : ℓ ^ 3 ≤ min (3 / (10 * c ^ 3)) (1 / 5) * L :=
+    (div_lt_iff₀ hL_pos).mp hdiv |>.le
   have hk0_le_ell : kZeroParam n ≤ ℓ := by
     rw [kZeroParam_def, epsParam_sq hth.le, thetaParam_def, div_div_eq_mul_div,
       div_le_iff₀ (by positivity)]
     calc 2 * ℓ = ℓ * 2 := mul_comm _ _
       _ ≤ ℓ * (4 * ℓ₃) := by gcongr; linarith
-  have h10c3_le : 10 * c ^ 3 * ℓ ≤ (6 + 2 * c) * (L / ℓ ^ 2) := by
-    have hmul := (div_lt_iff₀ hL_pos).mp hdiv |>.le
+  have h10c3_le : 10 * c ^ 3 * ℓ ≤ 3 * (L / ℓ ^ 2) := by
+    have h1 : ℓ ^ 3 ≤ (3 / (10 * c ^ 3)) * L :=
+      hdiv_le.trans (mul_le_mul_of_nonneg_right (min_le_left _ _) hL_pos.le)
     rw [← mul_div_assoc, le_div_iff₀ (sq_pos_of_pos (by linarith))]
     calc 10 * c ^ 3 * ℓ * ℓ ^ 2 = (10 * c ^ 3) * ℓ ^ 3 := by ring
-      _ ≤ (10 * c ^ 3) * (((6 + 2 * c) / (10 * c ^ 3)) * L) := by gcongr
-      _ = (6 + 2 * c) * L := by field_simp [hc.ne']
+      _ ≤ (10 * c ^ 3) * ((3 / (10 * c ^ 3)) * L) := by gcongr
+      _ = 3 * L := by field_simp [hc.ne']
+  have h5_le : 5 ≤ L / ℓ ^ 2 := by
+    have h1 : ℓ ^ 3 ≤ (1 / 5 : ℝ) * L :=
+      hdiv_le.trans (mul_le_mul_of_nonneg_right (min_le_right _ _) hL_pos.le)
+    rw [le_div_iff₀ (sq_pos_of_pos (by linarith))]
+    calc 5 * ℓ ^ 2 ≤ 5 * (ℓ * ℓ ^ 2) := by gcongr; exact le_mul_of_one_le_left (sq_nonneg _) hll1
+      _ = 5 * ℓ ^ 3 := by ring
+      _ ≤ 5 * ((1 / 5 : ℝ) * L) := by gcongr
+      _ = L := by ring
+  refine ⟨?_, h5_le.trans hL_epsF⟩
   calc 10 * kZeroParam n * c ^ 3 = 10 * c ^ 3 * kZeroParam n := by ring
     _ ≤ 10 * c ^ 3 * ℓ := by gcongr
-    _ ≤ (6 + 2 * c) * (L / ℓ ^ 2) := h10c3_le
-    _ ≤ (6 + 2 * c) * (epsParam n * friezeKaronskiLower n) := by gcongr
-    _ = (6 + 2 * c) * epsParam n * friezeKaronskiLower n := by ring
+    _ ≤ 3 * (L / ℓ ^ 2) := h10c3_le
+    _ ≤ 3 * (epsParam n * friezeKaronskiLower n) := by gcongr
+    _ = 3 * epsParam n * friezeKaronskiLower n := by ring
 
-/-- **Equation `\eqref{eq2}`**: w.h.p. every vertex subset $S$ disjoint from $W_\varepsilon(G)$
-satisfies $e_{G^2}(S) \le (6 + 2c)\varepsilon \Delta |S|$. -/
-theorem holdsWhp_inducedEdgeCount_graphSquare_disjoint_wEpsSet_le {c : ℝ} (hc : 0 < c) :
+private lemma typeTwoPathCount_le_eps_maxDeg_mul_inducedEdgeCount {n : ℕ}
+    (G : SimpleGraph (Fin n)) {S : Finset (Fin n)} (hdisj : Disjoint S (vEpsSet G))
+    (heps : 0 ≤ epsParam n) :
+    (typeTwoPathCount G S : ℝ) ≤
+      epsParam n * (maxDeg G : ℝ) * (inducedEdgeCount G S : ℝ) := by
+  have hB_nn : 0 ≤ epsParam n * (maxDeg G : ℝ) := mul_nonneg heps (Nat.cast_nonneg _)
+  have hstep : ∀ v ∈ S, ((degIn G S v).choose 2 : ℝ) ≤
+      (epsParam n * (maxDeg G : ℝ) / 2) * (degIn G S v : ℝ) := by
+    intro v hv
+    have hv_not : v ∉ vEpsSet G := Finset.disjoint_left.mp hdisj hv
+    have hlt : (deg G v : ℝ) < epsParam n * (maxDeg G : ℝ) :=
+      deg_lt_of_notMem_highDegSet (vEpsSet_def G ▸ hv_not)
+    have hdeg_le : (degIn G S v : ℝ) ≤ epsParam n * (maxDeg G : ℝ) :=
+      (Nat.cast_le.mpr (degIn_le_deg G S v)).trans hlt.le
+    have hch_le : ((degIn G S v).choose 2 : ℝ) ≤
+        (degIn G S v : ℝ) * (degIn G S v : ℝ) / 2 := by
+      have hnat : 2 * (degIn G S v).choose 2 ≤ degIn G S v * degIn G S v := by
+        rw [Nat.choose_two_right]
+        exact (Nat.mul_div_le _ 2).trans (Nat.mul_le_mul_left _ (Nat.sub_le _ _))
+      have hreal : 2 * ((degIn G S v).choose 2 : ℝ) ≤
+          (degIn G S v : ℝ) * (degIn G S v : ℝ) := by exact_mod_cast hnat
+      linarith
+    calc ((degIn G S v).choose 2 : ℝ)
+        ≤ (degIn G S v : ℝ) * (degIn G S v : ℝ) / 2 := hch_le
+      _ ≤ (epsParam n * (maxDeg G : ℝ)) * (degIn G S v : ℝ) / 2 := by
+          gcongr
+      _ = (epsParam n * (maxDeg G : ℝ) / 2) * (degIn G S v : ℝ) := by ring
+  rw [typeTwoPathCount_def, Nat.cast_sum]
+  calc ∑ v ∈ S, ((degIn G S v).choose 2 : ℝ)
+      ≤ ∑ v ∈ S, (epsParam n * (maxDeg G : ℝ) / 2) * (degIn G S v : ℝ) :=
+        Finset.sum_le_sum hstep
+    _ = (epsParam n * (maxDeg G : ℝ) / 2) * ∑ v ∈ S, (degIn G S v : ℝ) := by
+        rw [← Finset.mul_sum]
+    _ = (epsParam n * (maxDeg G : ℝ) / 2) * (2 * (inducedEdgeCount G S : ℝ)) := by
+        congr 1; exact_mod_cast (two_mul_inducedEdgeCount_eq_sum_degIn G S).symm
+    _ = epsParam n * (maxDeg G : ℝ) * (inducedEdgeCount G S : ℝ) := by ring
+
+/-- **Tight Sparse Induced Square-Edge Density Bound**: w.h.p. every vertex subset $S$
+disjoint from $W_\varepsilon(G)$ satisfies $e_{G^2}(S) \le 3 \varepsilon \Delta |S|$. -/
+theorem holdsWhp_inducedEdgeCount_graphSquare_disjoint_wEpsSet_le_three {c : ℝ} (hc : 0 < c) :
     HoldsWhp c (fun n G ↦
       ∀ S : Finset (Fin n), Disjoint S (wEpsSet G) →
         (inducedEdgeCount (graphSquare G) S : ℝ) ≤
-          (6 + 2 * c) * epsParam n * (maxDeg G : ℝ) * (S.card : ℝ)) := by
-  have hall := (((holdsWhp_inducedEdgeCount_le_half_eps_maxDeg hc).and
-    (holdsWhp_typeOneSum_le hc)).and (holdsWhp_typeTwoWeight_le hc)).and
+          3 * epsParam n * (maxDeg G : ℝ) * (S.card : ℝ)) := by
+  have hall := ((holdsWhp_inducedEdgeCount_le_five_fourths hc).and
+    (holdsWhp_typeOnePairSum_le hc)).and
     ((holdsWhp_maxSquareEdgesOfCard_le hc).and (holdsWhp_lower_le_maxDeg hc))
   refine hall.mono_eventually ?_
-  filter_upwards [eventually_epsParam_pos, eventually_large_s_coeff_le hc] with
-    n heps hcoeff G ⟨⟨⟨h_eq4, h_lem4⟩, h_lem5⟩, ⟨h_eq1, h_max⟩⟩ S hdisj
+  filter_upwards [eventually_epsParam_pos, eventually_large_s_coeff_le_three hc] with
+    n heps ⟨hcoeff, h5_le⟩ G ⟨⟨h_edg, h_t1⟩, ⟨h_eq1, h_max⟩⟩ S hdisj
   by_cases hSc : (S.card : ℝ) ≤ sZeroThreshold c n
   · have hdecomp : (inducedEdgeCount (graphSquare G) S : ℝ) ≤
-        (inducedEdgeCount G S : ℝ) + (typeOneSum G S : ℝ) + (typeTwoWeight G S : ℝ) := by
-      exact_mod_cast inducedEdgeCount_graphSquare_le_add_typeOne_typeTwo G hdisj
+        (inducedEdgeCount G S : ℝ) + (typeOnePairSum G S : ℝ) +
+          (typeTwoPathCount G S : ℝ) := by
+      exact_mod_cast inducedEdgeCount_graphSquare_le_add_typeOnePair_typeTwoPathCount G hdisj
     have hdisj_v : Disjoint S (vEpsSet G) := hdisj.mono_right (vEpsSet_subset_wEpsSet G)
+    have h5_max : 5 ≤ epsParam n * (maxDeg G : ℝ) :=
+      h5_le.trans (mul_le_mul_of_nonneg_left h_max heps.le)
     have h1 : (inducedEdgeCount G S : ℝ) ≤
-        (1 / 2) * (epsParam n * (maxDeg G : ℝ) * (S.card : ℝ)) :=
-      (h_eq4 S hSc).trans_eq (by ring)
-    have h2 : (typeOneSum G S : ℝ) ≤ 5 * (epsParam n * (maxDeg G : ℝ) * (S.card : ℝ)) :=
-      (h_lem4 S hSc).trans_eq (by ring)
-    have h3 : (typeTwoWeight G S : ℝ) ≤
-        (2 * c + 1 / 2) * (epsParam n * (maxDeg G : ℝ) * (S.card : ℝ)) :=
-      (h_lem5 S hdisj_v hSc).trans_eq (by ring)
+        (1 / 4 : ℝ) * (epsParam n * (maxDeg G : ℝ) * (S.card : ℝ)) :=
+      calc (inducedEdgeCount G S : ℝ) ≤ (5 / 4 : ℝ) * (S.card : ℝ) := h_edg S hSc
+        _ ≤ ((1 / 4 : ℝ) * (epsParam n * (maxDeg G : ℝ))) * (S.card : ℝ) := by
+            gcongr; linarith
+        _ = (1 / 4 : ℝ) * (epsParam n * (maxDeg G : ℝ) * (S.card : ℝ)) := by ring
+    have h2 : (typeOnePairSum G S : ℝ) ≤
+        (5 / 4 : ℝ) * (epsParam n * (maxDeg G : ℝ) * (S.card : ℝ)) :=
+      (h_t1 S hSc).trans_eq (by ring)
+    have h3 : (typeTwoPathCount G S : ℝ) ≤
+        (5 / 4 : ℝ) * (epsParam n * (maxDeg G : ℝ) * (S.card : ℝ)) := by
+      have htw := typeTwoPathCount_le_eps_maxDeg_mul_inducedEdgeCount G hdisj_v heps.le
+      calc (typeTwoPathCount G S : ℝ)
+          ≤ epsParam n * (maxDeg G : ℝ) * (inducedEdgeCount G S : ℝ) := htw
+        _ ≤ epsParam n * (maxDeg G : ℝ) * ((5 / 4 : ℝ) * (S.card : ℝ)) := by
+            gcongr; exact h_edg S hSc
+        _ = (5 / 4 : ℝ) * (epsParam n * (maxDeg G : ℝ) * (S.card : ℝ)) := by ring
     calc (inducedEdgeCount (graphSquare G) S : ℝ)
-        ≤ (inducedEdgeCount G S : ℝ) + (typeOneSum G S : ℝ) + (typeTwoWeight G S : ℝ) := hdecomp
-      _ ≤ (1 / 2 + 5 + (2 * c + 1 / 2)) * (epsParam n * (maxDeg G : ℝ) * (S.card : ℝ)) := by
+        ≤ (inducedEdgeCount G S : ℝ) + (typeOnePairSum G S : ℝ) +
+            (typeTwoPathCount G S : ℝ) := hdecomp
+      _ ≤ (1 / 4 + 5 / 4 + 5 / 4) * (epsParam n * (maxDeg G : ℝ) * (S.card : ℝ)) := by
           linarith
-      _ = (6 + 2 * c) * epsParam n * (maxDeg G : ℝ) * (S.card : ℝ) := by ring
+      _ ≤ 3 * (epsParam n * (maxDeg G : ℝ) * (S.card : ℝ)) := by
+          gcongr; norm_num
+      _ = 3 * epsParam n * (maxDeg G : ℝ) * (S.card : ℝ) := by ring
   · have hSc_ge : sZeroThreshold c n ≤ (S.card : ℝ) := le_of_not_ge hSc
     have hmax_le : (inducedEdgeCount (graphSquare G) S : ℝ) ≤
         (maxSquareEdgesOfCard G S.card : ℝ) := by
@@ -542,18 +615,41 @@ theorem holdsWhp_inducedEdgeCount_graphSquare_disjoint_wEpsSet_le {c : ℝ} (hc 
     calc (inducedEdgeCount (graphSquare G) S : ℝ)
         ≤ (maxSquareEdgesOfCard G S.card : ℝ) := hmax_le
       _ ≤ 10 * kZeroParam n * c ^ 3 * (S.card : ℝ) := heq1
-      _ ≤ ((6 + 2 * c) * epsParam n * friezeKaronskiLower n) * (S.card : ℝ) := by gcongr
-      _ ≤ ((6 + 2 * c) * epsParam n * (maxDeg G : ℝ)) * (S.card : ℝ) := by gcongr
-      _ = (6 + 2 * c) * epsParam n * (maxDeg G : ℝ) * (S.card : ℝ) := by ring
+      _ ≤ (3 * epsParam n * friezeKaronskiLower n) * (S.card : ℝ) := by gcongr
+      _ ≤ (3 * epsParam n * (maxDeg G : ℝ)) * (S.card : ℝ) := by gcongr
+      _ = 3 * epsParam n * (maxDeg G : ℝ) * (S.card : ℝ) := by ring
+
+/-- **Equation (4)**: w.h.p. every vertex subset $S$ disjoint from $W_\varepsilon(G)$
+satisfies $e_{G^2}(S) \le (6 + 2c)\varepsilon \Delta |S|$. -/
+theorem holdsWhp_inducedEdgeCount_graphSquare_disjoint_wEpsSet_le {c : ℝ} (hc : 0 < c) :
+    HoldsWhp c (fun n G ↦
+      ∀ S : Finset (Fin n), Disjoint S (wEpsSet G) →
+        (inducedEdgeCount (graphSquare G) S : ℝ) ≤
+          (6 + 2 * c) * epsParam n * (maxDeg G : ℝ) * (S.card : ℝ)) := by
+  refine (holdsWhp_inducedEdgeCount_graphSquare_disjoint_wEpsSet_le_three hc).mono_eventually ?_
+  filter_upwards [eventually_epsParam_pos] with n heps G hdens S hdisj
+  have h3 : (3 : ℝ) ≤ 6 + 2 * c := by linarith
+  have hnn : 0 ≤ epsParam n * (maxDeg G : ℝ) * (S.card : ℝ) := by positivity
+  calc (inducedEdgeCount (graphSquare G) S : ℝ)
+      ≤ 3 * epsParam n * (maxDeg G : ℝ) * (S.card : ℝ) := hdens S hdisj
+    _ = 3 * (epsParam n * (maxDeg G : ℝ) * (S.card : ℝ)) := by ring
+    _ ≤ (6 + 2 * c) * (epsParam n * (maxDeg G : ℝ) * (S.card : ℝ)) :=
+        mul_le_mul_of_nonneg_right h3 hnn
+    _ = (6 + 2 * c) * epsParam n * (maxDeg G : ℝ) * (S.card : ℝ) := by ring
 
 /-- **Corollary 9**: w.h.p. the induced subgraph
 $G^2[[n] \setminus W_\varepsilon(G)]$ is
-$(\lfloor 2(6 + 2c)\varepsilon \Delta \rfloor + 1)$-choosable. -/
+$(\lfloor (6 + 2c)\varepsilon \Delta \rfloor + 1)$-choosable. -/
 theorem holdsWhp_isChoosable_induce_compl_wEpsSet {c : ℝ} (hc : 0 < c) :
     HoldsWhp c (fun n G ↦
       ((graphSquare G).induce ((wEpsSet G : Set (Fin n))ᶜ)).IsChoosable
-        (⌊2 * ((6 + 2 * c) * epsParam n * (maxDeg G : ℝ))⌋₊ + 1)) := by
-  refine (holdsWhp_inducedEdgeCount_graphSquare_disjoint_wEpsSet_le hc).mono fun n G hdens ↦ ?_
+        (⌊(6 + 2 * c) * epsParam n * (maxDeg G : ℝ)⌋₊ + 1)) := by
+  refine (holdsWhp_inducedEdgeCount_graphSquare_disjoint_wEpsSet_le_three hc).mono_eventually ?_
+  filter_upwards [eventually_epsParam_pos] with n heps G hdens
+  have heq : ⌊2 * (((6 + 2 * c) / 2) * epsParam n * (maxDeg G : ℝ))⌋₊ + 1 =
+      ⌊(6 + 2 * c) * epsParam n * (maxDeg G : ℝ)⌋₊ + 1 := by
+    congr 2; ring
+  rw [← heq]
   refine isChoosable_of_hereditary_edge_bound fun T ↦ ?_
   classical
   let subCompl : Set (Fin n) := (wEpsSet G : Set (Fin n))ᶜ
@@ -583,6 +679,13 @@ theorem holdsWhp_isChoosable_induce_compl_wEpsSet {c : ℝ} (hc : 0 < c) :
       ← Nat.card_coe_set_eq, ← Nat.card_coe_set_eq]
     exact Nat.card_congr hiso.mapEdgeSet
   rw [hedge_eq, ← hS_card]
-  exact hdens S hS_disj
+  have h3 : (3 : ℝ) ≤ (6 + 2 * c) / 2 := by linarith
+  have hnn : 0 ≤ epsParam n * (maxDeg G : ℝ) * (S.card : ℝ) := by positivity
+  calc (inducedEdgeCount (graphSquare G) S : ℝ)
+      ≤ 3 * epsParam n * (maxDeg G : ℝ) * (S.card : ℝ) := hdens S hS_disj
+    _ = 3 * (epsParam n * (maxDeg G : ℝ) * (S.card : ℝ)) := by ring
+    _ ≤ ((6 + 2 * c) / 2) * (epsParam n * (maxDeg G : ℝ) * (S.card : ℝ)) :=
+        mul_le_mul_of_nonneg_right h3 hnn
+    _ = ((6 + 2 * c) / 2) * epsParam n * (maxDeg G : ℝ) * (S.card : ℝ) := by ring
 
 end Papers.arxiv_2312_03563

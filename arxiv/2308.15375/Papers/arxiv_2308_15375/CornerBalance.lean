@@ -30,7 +30,7 @@ Projection of the Normalized Boltzmann Transport Equation* (`arXiv:2308.15375v1`
 ## Main declarations
 
 - **Normalized SCB scheme, algebraic consistency, scaling, and invertibility
-  (`\label{eq:nbte_gfunc}`–`\label{scb-norm-scaled}`)**:
+  (Eq. (51)–Eq. (66))**:
   `Papers.arxiv_2308_15375.cellAvgZerothMoment`, `Papers.arxiv_2308_15375.faceAvgZerothMoment`,
   `Papers.arxiv_2308_15375.normCornerIntensity`, `Papers.arxiv_2308_15375.normCellPlanck`,
   `Papers.arxiv_2308_15375.cellAvg_normCornerIntensity_eq_one`,
@@ -79,9 +79,9 @@ Projection of the Normalized Boltzmann Transport Equation* (`arXiv:2308.15375v1`
 ## Source correspondence
 
 Corresponds to `jmc-dya-nbte-podpg-Arxiv.tex` (`arXiv:2308.15375v1`):
-- Section 5: `\label{eq:nbte_gfunc}`–`\label{scb-norm-scaled}`.
-- Section 6: `\label{eq:disc-nbte}` and `\mathcal{K}_h` consistency.
-- Section 7: `\label{fig: fv-scheme}`, multigroup-to-grey FV LOQD.
+- Section 5: Eq. (51)–Eq. (66).
+- Section 6: Eq. (67) and `\mathcal{K}_h` consistency.
+- Section 7: Figure 2, multigroup-to-grey FV LOQD.
 Foundational meshes and unnormalized SCB definitions reside in `CornerBalanceMesh`.
 
 ## Source notes
@@ -89,7 +89,7 @@ Foundational meshes and unnormalized SCB definitions reside in `CornerBalanceMes
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2308_15375
 
@@ -101,7 +101,7 @@ section NormalizedSCB
 
 variable {G M X C : ℕ}
 
-/-- Cell-average zeroth intensity moment `\phi_{g,i,c}^n` (Eq. 39). -/
+/-- Cell-average zeroth intensity moment `\phi_{g,i,c}^n` (Section 5, line 741). -/
 noncomputable def cellAvgZerothMoment (mesh : CornerCellMesh X C) (w : Fin M → ℝ)
     (I : (Fin G × Fin M × Fin X × Fin C) → ℝ) (g : Fin G) (i : Fin X) : ℝ :=
   (1 / mesh.cellArea i) * ∑ α : Fin C, mesh.area i α * ∑ m : Fin M, I (g, m, i, α) * w m
@@ -110,15 +110,15 @@ theorem cellAvgZerothMoment_def (mesh : CornerCellMesh X C) (w : Fin M → ℝ)
     (I : (Fin G × Fin M × Fin X × Fin C) → ℝ) (g : Fin G) (i : Fin X) :
     cellAvgZerothMoment mesh w I g i =
       (1 / mesh.cellArea i) * ∑ α : Fin C, mesh.area i α * ∑ m : Fin M, I (g, m, i, α) * w m :=
-  rfl
+  by rfl
 
-/-- Face-average zeroth intensity moment `\phi_{g,i,\alpha}^n` (Eq. 40). -/
+/-- Face-average zeroth intensity moment `\phi_{g,i,\alpha}^n` (Section 5, line 745). -/
 noncomputable def faceAvgZerothMoment (mesh : CornerCellMesh X C) (w : Fin M → ℝ)
     (I_plus I_minus : Fin G → Fin M → Fin X → Fin C → ℝ) (g : Fin G) (i : Fin X) (α : Fin C) :
     ℝ := (1 / 2 : ℝ) * ∑ m : Fin M, (I_plus g m i α + I_minus g m i (mesh.nextCorner α)) * w m
 
 /-- Normalized corner intensity `\bar{I}_{g,m,i,\alpha}^n = I_{g,m,i,\alpha}^n / \phi_{g,i,c}^n`
-(`\eqref{eq:nbte_gfunc}`). -/
+(Eq. (51)). -/
 noncomputable def normCornerIntensity (φ_cell : Fin G → Fin X → ℝ)
     (I : (Fin G × Fin M × Fin X × Fin C) → ℝ) : (Fin G × Fin M × Fin X × Fin C) → ℝ :=
   fun p ↦ I p / φ_cell p.1 p.2.2.1
@@ -126,11 +126,11 @@ noncomputable def normCornerIntensity (φ_cell : Fin G → Fin X → ℝ)
 @[simp, grind =]
 theorem normCornerIntensity_apply (φ_cell : Fin G → Fin X → ℝ)
     (I : (Fin G × Fin M × Fin X × Fin C) → ℝ) (g : Fin G) (m : Fin M) (i : Fin X) (α : Fin C) :
-    normCornerIntensity φ_cell I (g, m, i, α) = I (g, m, i, α) / φ_cell g i := rfl
+    normCornerIntensity φ_cell I (g, m, i, α) = I (g, m, i, α) / φ_cell g i := by rfl
 
 /-- Normalized cell-average Planckian `\bar{B}_{g,i}^n = B_{g,i}^n / \phi_{g,i,c}^n`. -/
-noncomputable def normCellPlanck (φ_cell B : Fin G → Fin X → ℝ) (g : Fin G) (i : Fin X) : ℝ :=
-  B g i / φ_cell g i
+@[expose] noncomputable def normCellPlanck (φ_cell B : Fin G → Fin X → ℝ) (g : Fin G) (i : Fin X) :
+    ℝ := B g i / φ_cell g i
 
 /-- Cell-average zeroth moment of `normCornerIntensity` equals `1` when `\phi_{g,i,c}^n ≠ 0`
 and `S_{i,c} ≠ 0`. -/
@@ -154,7 +154,7 @@ theorem cellAvg_normCornerIntensity_eq_one (mesh : CornerCellMesh X C) (w : Fin 
   change (1 / mesh.cellArea i) * (Ssum / ((1 / mesh.cellArea i) * Ssum)) = 1
   field_simp [harea, hSsum_ne]
 
-/-- Normalized SCB corner balance equation (`\eqref{scb-norm}`). -/
+/-- Normalized SCB corner balance equation (Eq. (60)). -/
 def SatisfiesNormSCBCornerEq (mesh : CornerCellMesh X C) (c dt : ℝ)
     (Ω₂ : Fin M → EuclideanSpace ℝ (Fin 2)) (κ B_bar φ_cell_prev φ_cell_curr : Fin G → Fin X → ℝ)
     (φ_face : Fin G → Fin X → Fin C → ℝ)
@@ -170,13 +170,12 @@ def SatisfiesNormSCBCornerEq (mesh : CornerCellMesh X C) (c dt : ℝ)
       ⟪Ω₂ m, mesh.edgeVecHalfMinus i α⟫_ℝ * Ibar_half_minus g m i α) +
     κ g i * mesh.area i α * Ibar_curr g m i α = κ g i * B_bar g i * mesh.area i α
 
-/-- Normalized SCB auxiliary relations (`\eqref{scb-norm-a1}` and `\eqref{scb-norm-a2}`). -/
+/-- Normalized SCB auxiliary relations (Eq. (61a) and Eq. (61e)). -/
 def SatisfiesNormSCBAux (mesh : CornerCellMesh X C) (Ω₂ : Fin M → EuclideanSpace ℝ (Fin 2))
     (φ_cell : Fin G → Fin X → ℝ) (φ_face : Fin G → Fin X → Fin C → ℝ)
     (I_inPlus I_inMinus : Fin G → Fin M → Fin X → Fin C → ℝ)
     (Ibar_curr Ibar_plus Ibar_minus Ibar_half_plus Ibar_half_minus :
-      Fin G → Fin M → Fin X → Fin C → ℝ) : Prop :=
-  ∀ g m i α,
+      Fin G → Fin M → Fin X → Fin C → ℝ) : Prop := ∀ g m i α,
     Ibar_half_plus g m i α =
       (1 / 2 : ℝ) * (Ibar_curr g m i α + Ibar_curr g m i (mesh.nextCorner α)) ∧
     Ibar_half_minus g m i α =
@@ -194,7 +193,7 @@ def SatisfiesNormSCBAux (mesh : CornerCellMesh X C) (Ω₂ : Fin M → Euclidean
               (φ_cell g i'' / φ_face g i (mesh.prevCorner α)) * Ibar_curr g m i'' α''
           | none => I_inMinus g m i α / φ_face g i (mesh.prevCorner α))
 
-/-- Canonical normalized `+` edge values induced by `\eqref{scb-norm-aux}`. -/
+/-- Canonical normalized `+` edge values induced by Eq. (61). -/
 noncomputable def normSCBUpstreamPlus (mesh : CornerCellMesh X C)
     (Ω₂ : Fin M → EuclideanSpace ℝ (Fin 2)) (φ_cell : Fin G → Fin X → ℝ)
     (φ_face : Fin G → Fin X → Fin C → ℝ) (I_inPlus : Fin G → Fin M → Fin X → Fin C → ℝ)
@@ -205,7 +204,7 @@ noncomputable def normSCBUpstreamPlus (mesh : CornerCellMesh X C)
     | some (i', α') => (φ_cell g i' / φ_face g i α) * Ibar_curr (g, m, i', α')
     | none => I_inPlus g m i α / φ_face g i α
 
-/-- Canonical normalized `-` edge values induced by `\eqref{scb-norm-aux}`. -/
+/-- Canonical normalized `-` edge values induced by Eq. (61). -/
 noncomputable def normSCBUpstreamMinus (mesh : CornerCellMesh X C)
     (Ω₂ : Fin M → EuclideanSpace ℝ (Fin 2)) (φ_cell : Fin G → Fin X → ℝ)
     (φ_face : Fin G → Fin X → Fin C → ℝ) (I_inMinus : Fin G → Fin M → Fin X → Fin C → ℝ)
@@ -229,15 +228,15 @@ theorem satisfiesNormSCBAux_canonical (mesh : CornerCellMesh X C)
       (normSCBUpstreamPlus mesh Ω₂ φ_cell φ_face I_inPlus Ibar_curr)
       (normSCBUpstreamMinus mesh Ω₂ φ_cell φ_face I_inMinus Ibar_curr)
       (scbInternalHalfPlus mesh Ibar_curr) (scbInternalHalfMinus mesh Ibar_curr) := by
-  intro g m i α; refine ⟨rfl, rfl, rfl, rfl⟩
+  intro g m i α
+  refine ⟨by simp [scbInternalHalfPlus_def], by simp [scbInternalHalfMinus_def], by rfl, by rfl⟩
 
-/-- Full normalized SCB scheme (`\eqref{scb-norm}` with `\eqref{scb-norm-aux}`). -/
+/-- Full normalized SCB scheme (Eq. (60) with Eq. (61)). -/
 def SatisfiesNormSCBScheme (mesh : CornerCellMesh X C) (c dt : ℝ)
     (Ω₂ : Fin M → EuclideanSpace ℝ (Fin 2)) (κ B_bar φ_cell_prev φ_cell_curr : Fin G → Fin X → ℝ)
     (φ_face : Fin G → Fin X → Fin C → ℝ)
     (I_inPlus I_inMinus : Fin G → Fin M → Fin X → Fin C → ℝ)
-    (Ibar_prev Ibar_curr : (Fin G × Fin M × Fin X × Fin C) → ℝ) : Prop :=
-  ∀ g m i α,
+    (Ibar_prev Ibar_curr : (Fin G × Fin M × Fin X × Fin C) → ℝ) : Prop := ∀ g m i α,
     SatisfiesNormSCBCornerEq mesh c dt Ω₂ κ B_bar φ_cell_prev φ_cell_curr φ_face
       (fun g m i α ↦ Ibar_prev (g, m, i, α)) (fun g m i α ↦ Ibar_curr (g, m, i, α))
       (normSCBUpstreamPlus mesh Ω₂ φ_cell_curr φ_face I_inPlus Ibar_curr)
@@ -258,9 +257,9 @@ theorem satisfiesNormSCBScheme_iff (mesh : CornerCellMesh X C) (c dt : ℝ)
           (normSCBUpstreamPlus mesh Ω₂ φ_cell_curr φ_face I_inPlus Ibar_curr)
           (normSCBUpstreamMinus mesh Ω₂ φ_cell_curr φ_face I_inMinus Ibar_curr)
           (scbInternalHalfPlus mesh Ibar_curr) (scbInternalHalfMinus mesh Ibar_curr)
-          g m i α := Iff.rfl
+          g m i α := by rfl
 
-/-- Reduced normalized SCB corner equation (`\eqref{scb-norm-c1}`) for `⟪Ω, n+⟫ > 0, ⟪Ω, n-⟫ < 0`.
+/-- Reduced normalized SCB corner equation (Eq. (62d)) for `⟪Ω, n+⟫ > 0, ⟪Ω, n-⟫ < 0`.
 -/
 def SatisfiesNormSCBReducedOutIn (mesh : CornerCellMesh X C) (c dt : ℝ)
     (Ω₂ : Fin M → EuclideanSpace ℝ (Fin 2)) (κ B_bar φ_cell_prev φ_cell_curr : Fin G → Fin X → ℝ)
@@ -277,7 +276,7 @@ def SatisfiesNormSCBReducedOutIn (mesh : CornerCellMesh X C) (c dt : ℝ)
         (Ibar_curr (g, m, i, α) + Ibar_curr (g, m, i, mesh.prevCorner α))) +
     κ g i * mesh.area i α * Ibar_curr (g, m, i, α) = κ g i * B_bar g i * mesh.area i α
 
-/-- Reduced normalized SCB corner equation (`\eqref{scb-norm-c2}`) for `⟪Ω, n+⟫ < 0, ⟪Ω, n-⟫ > 0`.
+/-- Reduced normalized SCB corner equation (Eq. (62h)) for `⟪Ω, n+⟫ < 0, ⟪Ω, n-⟫ > 0`.
 -/
 def SatisfiesNormSCBReducedInOut (mesh : CornerCellMesh X C) (c dt : ℝ)
     (Ω₂ : Fin M → EuclideanSpace ℝ (Fin 2)) (κ B_bar φ_cell_prev φ_cell_curr : Fin G → Fin X → ℝ)
@@ -294,7 +293,7 @@ def SatisfiesNormSCBReducedInOut (mesh : CornerCellMesh X C) (c dt : ℝ)
         (Ibar_curr (g, m, i, α) + Ibar_curr (g, m, i, mesh.prevCorner α))) +
     κ g i * mesh.area i α * Ibar_curr (g, m, i, α) = κ g i * B_bar g i * mesh.area i α
 
-/-- Face-moment cancellation (`\eqref{scb-norm-c1}`): `φ_face` cancels identically when
+/-- Face-moment cancellation (Eq. (62d)): `φ_face` cancels identically when
 `⟪Ω, n+⟫ > 0`, `⟪Ω, n-⟫ < 0`, `neighborMinus i α = some (i'', α'')`, and `φ_cell_curr g i ≠ 0`. -/
 theorem satisfiesNormSCBReducedOutIn_iff (mesh : CornerCellMesh X C) (c dt : ℝ)
     (Ω₂ : Fin M → EuclideanSpace ℝ (Fin 2)) (κ B_bar φ_cell_prev φ_cell_curr : Fin G → Fin X → ℝ)
@@ -328,7 +327,7 @@ theorem satisfiesNormSCBReducedOutIn_iff (mesh : CornerCellMesh X C) (c dt : ℝ
     field_simp [hφm, hφc]
   rw [h1, h2]; constructor <;> intro h <;> linarith
 
-/-- Face-moment cancellation (`\eqref{scb-norm-c2}`): `φ_face` cancels identically when
+/-- Face-moment cancellation (Eq. (62h)): `φ_face` cancels identically when
 `⟪Ω, n+⟫ < 0`, `⟪Ω, n-⟫ > 0`, `neighborPlus i α = some (i', α')`, and `φ_cell_curr g i ≠ 0`. -/
 theorem satisfiesNormSCBReducedInOut_iff (mesh : CornerCellMesh X C) (c dt : ℝ)
     (Ω₂ : Fin M → EuclideanSpace ℝ (Fin 2)) (κ B_bar φ_cell_prev φ_cell_curr : Fin G → Fin X → ℝ)
@@ -362,7 +361,7 @@ theorem satisfiesNormSCBReducedInOut_iff (mesh : CornerCellMesh X C) (c dt : ℝ
       ⟪Ω₂ m, mesh.edgeVecMinus i α⟫_ℝ * Ibar_curr (g, m, i, α) := by field_simp [hφm, hφc]
   rw [h1, h2]; constructor <;> intro h <;> linarith
 
-/-- Opacity-scaled normalized SCB corner equation (`\eqref{scb-norm-scaled}`). -/
+/-- Opacity-scaled normalized SCB corner equation (Eq. (66)). -/
 def SatisfiesScaledNormSCBCornerEq (mesh : CornerCellMesh X C) (c dt : ℝ)
     (Ω₂ : Fin M → EuclideanSpace ℝ (Fin 2)) (κ B_bar φ_cell_prev φ_cell_curr : Fin G → Fin X → ℝ)
     (φ_face : Fin G → Fin X → Fin C → ℝ)
@@ -379,8 +378,8 @@ def SatisfiesScaledNormSCBCornerEq (mesh : CornerCellMesh X C) (c dt : ℝ)
         ⟪Ω₂ m, mesh.edgeVecHalfMinus i α⟫_ℝ * Ibar_half_minus g m i α) +
     mesh.area i α * Ibar_curr g m i α = B_bar g i * mesh.area i α
 
-/-- Opacity-scaled normalized SCB equation `\eqref{scb-norm-scaled}` is equivalent to
-`\eqref{scb-norm}` whenever `\varkappa_{g,i}^n ≠ 0`. -/
+/-- Opacity-scaled normalized SCB equation Eq. (66) is equivalent to
+Eq. (60) whenever `\varkappa_{g,i}^n ≠ 0`. -/
 theorem satisfiesScaledNormSCBCornerEq_iff (mesh : CornerCellMesh X C) (c dt : ℝ)
     (Ω₂ : Fin M → EuclideanSpace ℝ (Fin 2)) (κ B_bar φ_cell_prev φ_cell_curr : Fin G → Fin X → ℝ)
     (φ_face : Fin G → Fin X → Fin C → ℝ)
@@ -418,7 +417,7 @@ theorem satisfiesScaledNormSCBCornerEq_iff (mesh : CornerCellMesh X C) (c dt : �
   · intro h; rw [h]
   · intro h; exact (mul_right_inj' hκ).mp h
 
-/-- Diagonal NBTE previous-step matrix `\bar{\mathcal{T}}_h^n` (`\eqref{eq:disc-nbte}`). -/
+/-- Diagonal NBTE previous-step matrix `\bar{\mathcal{T}}_h^n` (Eq. (67)). -/
 noncomputable def nbteTimePrevMatrix (mesh : CornerCellMesh X C) (c dt : ℝ)
     (φ_cell_prev φ_cell_curr : Fin G → Fin X → ℝ) :
     Matrix (Fin G × Fin M × Fin X × Fin C) (Fin G × Fin M × Fin X × Fin C) ℝ :=
@@ -435,12 +434,11 @@ theorem nbteTimePrevMatrix_mulVec (mesh : CornerCellMesh X C) (c dt : ℝ)
   simp [nbteTimePrevMatrix, Matrix.mulVec_diagonal]
 
 /-- Discrete NBTE transport operator `\bar{\mathcal{L}}_h[\boldsymbol{\phi}_h^n]`
-(`\eqref{eq:disc-nbte}`). -/
+(Eq. (67)). -/
 noncomputable def nbteTransportMatrix (mesh : CornerCellMesh X C)
     (Ω₂ : Fin M → EuclideanSpace ℝ (Fin 2)) (κ φ_cell_curr : Fin G → Fin X → ℝ) :
     Matrix (Fin G × Fin M × Fin X × Fin C) (Fin G × Fin M × Fin X × Fin C) ℝ :=
-  Matrix.of fun r q ↦
-    let (g, m, i, α) := r
+  Matrix.of fun r q ↦ let (g, m, i, α) := r
     transportRowWith mesh Ω₂ κ
       (fun g i α ↦ match mesh.neighborPlus i α with
         | some (i', _) => φ_cell_curr g i' / φ_cell_curr g i | none => 0)
@@ -486,13 +484,11 @@ theorem nbteTransportMatrix_mulVec (mesh : CornerCellMesh X C)
   cases hnp : mesh.neighborPlus i α <;> cases hnm : mesh.neighborMinus i α <;> rfl
 
 /-- Normalized discrete NBTE source vector `\bar{\mathbf{Q}}_h^n(\boldsymbol{\phi}^n)`
-(`\eqref{eq:disc-nbte}`). -/
+(Eq. (67)). -/
 noncomputable def nbteSourceVec (mesh : CornerCellMesh X C)
     (Ω₂ : Fin M → EuclideanSpace ℝ (Fin 2)) (κ B_bar φ_cell_curr : Fin G → Fin X → ℝ)
     (I_inPlus I_inMinus : Fin G → Fin M → Fin X → Fin C → ℝ) :
-    (Fin G × Fin M × Fin X × Fin C) → ℝ :=
-  fun p ↦
-    let (g, m, i, α) := p
+    (Fin G × Fin M × Fin X × Fin C) → ℝ := fun p ↦ let (g, m, i, α) := p
     κ g i * B_bar g i * mesh.area i α -
       (if 0 ≤ ⟪Ω₂ m, mesh.normalPlus i α⟫_ℝ then 0
        else match mesh.neighborPlus i α with
@@ -518,9 +514,9 @@ theorem nbteSourceVec_apply (mesh : CornerCellMesh X C)
          else match mesh.neighborMinus i α with
            | some _ => 0
            | none =>
-               ⟪Ω₂ m, mesh.edgeVecMinus i α⟫_ℝ * (I_inMinus g m i α / φ_cell_curr g i)) := rfl
+               ⟪Ω₂ m, mesh.edgeVecMinus i α⟫_ℝ * (I_inMinus g m i α / φ_cell_curr g i)) := by rfl
 
-/-- Operator form of the discretized NBTE (`\eqref{eq:disc-nbte}`). -/
+/-- Operator form of the discretized NBTE (Eq. (67)). -/
 def SatisfiesDiscreteNBTEOp (mesh : CornerCellMesh X C) (c dt : ℝ)
     (Ω₂ : Fin M → EuclideanSpace ℝ (Fin 2)) (κ B_bar φ_cell_prev φ_cell_curr : Fin G → Fin X → ℝ)
     (I_inPlus I_inMinus : Fin G → Fin M → Fin X → Fin C → ℝ)
@@ -540,7 +536,7 @@ theorem satisfiesDiscreteNBTEOp_iff (mesh : CornerCellMesh X C) (c dt : ℝ)
       (scbTimeMatrix mesh c dt *ᵥ Ibar_curr -
           nbteTimePrevMatrix mesh c dt φ_cell_prev φ_cell_curr *ᵥ Ibar_prev) +
         nbteTransportMatrix mesh Ω₂ κ φ_cell_curr *ᵥ Ibar_curr =
-        nbteSourceVec mesh Ω₂ κ B_bar φ_cell_curr I_inPlus I_inMinus := Iff.rfl
+        nbteSourceVec mesh Ω₂ κ B_bar φ_cell_curr I_inPlus I_inMinus := by rfl
 
 private lemma norm_plus_cancel {mesh : CornerCellMesh X C} {Ω₂ : Fin M → EuclideanSpace ℝ (Fin 2)}
     {φ_cell : Fin G → Fin X → ℝ} {φ_face : Fin G → Fin X → Fin C → ℝ}
@@ -666,7 +662,7 @@ theorem satisfiesNormSCBScheme_iff_satisfiesSCBScheme (mesh : CornerCellMesh X C
   · intro h; rw [h]
 
 /-- Equivalence between `SatisfiesNormSCBScheme` and `SatisfiesDiscreteNBTEOp`
-(`\eqref{eq:disc-nbte}`) when `φ_cell_curr` and `φ_face` are everywhere nonzero. -/
+(Eq. (67)) when `φ_cell_curr` and `φ_face` are everywhere nonzero. -/
 theorem satisfiesNormSCBScheme_iff_satisfiesDiscreteNBTEOp (mesh : CornerCellMesh X C) (c dt : ℝ)
     (Ω₂ : Fin M → EuclideanSpace ℝ (Fin 2)) (κ B_bar φ_cell_prev φ_cell_curr : Fin G → Fin X → ℝ)
     (φ_face : Fin G → Fin X → Fin C → ℝ)
@@ -702,7 +698,7 @@ theorem satisfiesNormSCBScheme_iff_satisfiesDiscreteNBTEOp (mesh : CornerCellMes
       cases hnp : mesh.neighborPlus i α <;> cases hnm : mesh.neighborMinus i α <;>
       simp only [hpc, hmc, ↓reduceIte, hnp, hnm] at hp ⊢ <;> linarith
 
-/-- Full algebraic consistency bridge (`\eqref{scb-o-form}` ↔ `\eqref{eq:disc-nbte}`): when cell
+/-- Full algebraic consistency bridge (Eq. (50) ↔ Eq. (67)): when cell
 zeroth moments `φ_cell_prev g i` and `φ_cell_curr g i` are everywhere nonzero, the normalized
 intensities solve `SatisfiesDiscreteNBTEOp` iff `I_prev, I_curr` solve `SatisfiesSCBScheme`. -/
 theorem satisfiesDiscreteNBTEOp_normCornerIntensity_iff_satisfiesSCBScheme
@@ -780,8 +776,7 @@ theorem dotProduct_scbTimeMatrix_add_nbteTransportMatrix_singleCell
                   u (g, m, i, mesh.prevCorner α)) := by
       intro α; simp only [scbInternalHalfPlus_def, scbInternalHalfMinus_def]; ring
     simp_rw [hexp, Finset.sum_add_distrib, ← Finset.mul_sum, hcross, mul_zero, add_zero]
-  have hedge : ∀ m i α,
-      ⟪Ω₂ m, mesh.edgeVecHalfPlus i α⟫_ℝ + ⟪Ω₂ m, mesh.edgeVecHalfMinus i α⟫_ℝ =
+  have hedge : ∀ m i α, ⟪Ω₂ m, mesh.edgeVecHalfPlus i α⟫_ℝ + ⟪Ω₂ m, mesh.edgeVecHalfMinus i α⟫_ℝ =
         - (⟪Ω₂ m, mesh.edgeVecPlus i α⟫_ℝ + ⟪Ω₂ m, mesh.edgeVecMinus i α⟫_ℝ) := by
     intro m i α
     have hin : ⟪Ω₂ m, mesh.edgeVecPlus i α + mesh.edgeVecMinus i α +
@@ -796,10 +791,8 @@ theorem dotProduct_scbTimeMatrix_add_nbteTransportMatrix_singleCell
     have hin_eq : ⟪Ω₂ m, mesh.edgeVecPlus i α⟫_ℝ =
         mesh.lenPlus i α * ⟪Ω₂ m, mesh.normalPlus i α⟫_ℝ := by
       rw [CornerCellMesh.edgeVecPlus_def, inner_smul_right]
-    have hlen := hw.lenPlus_pos i α
-    by_cases hsign : 0 ≤ ⟪Ω₂ m, mesh.normalPlus i α⟫_ℝ
-    · have hp : 0 ≤ ⟪Ω₂ m, mesh.edgeVecPlus i α⟫_ℝ := by
-        rw [hin_eq]; exact mul_nonneg hlen.le hsign
+    have hlen := hw.lenPlus_pos i α; by_cases hsign : 0 ≤ ⟪Ω₂ m, mesh.normalPlus i α⟫_ℝ
+    · have hp : 0 ≤ ⟪Ω₂ m, mesh.edgeVecPlus i α⟫_ℝ := by rw [hin_eq]; exact mul_nonneg hlen.le hsign
       simp only [hsign, ↓reduceIte, abs_of_nonneg hp]; ring
     · have hn : ⟪Ω₂ m, mesh.edgeVecPlus i α⟫_ℝ < 0 := by
         rw [hin_eq]; exact mul_neg_of_pos_of_neg hlen (lt_of_not_ge hsign)
@@ -812,8 +805,7 @@ theorem dotProduct_scbTimeMatrix_add_nbteTransportMatrix_singleCell
     have hin_eq : ⟪Ω₂ m, mesh.edgeVecMinus i α⟫_ℝ =
         mesh.lenMinus i α * ⟪Ω₂ m, mesh.normalMinus i α⟫_ℝ := by
       rw [CornerCellMesh.edgeVecMinus_def, inner_smul_right]
-    have hlen := hw.lenMinus_pos i α
-    by_cases hsign : 0 ≤ ⟪Ω₂ m, mesh.normalMinus i α⟫_ℝ
+    have hlen := hw.lenMinus_pos i α; by_cases hsign : 0 ≤ ⟪Ω₂ m, mesh.normalMinus i α⟫_ℝ
     · have hp : 0 ≤ ⟪Ω₂ m, mesh.edgeVecMinus i α⟫_ℝ := by
         rw [hin_eq]; exact mul_nonneg hlen.le hsign
       simp only [hsign, ↓reduceIte, abs_of_nonneg hp]; ring
@@ -883,8 +875,7 @@ theorem isUnit_scbTimeMatrix_add_nbteTransportMatrix_singleCell
   have hzero : ∀ g ∈ (Finset.univ : Finset (Fin G)),
       ∑ m : Fin M, ∑ i : Fin X, ∑ α : Fin C, wcoef g m i α * d (g, m, i, α) ^ 2 = 0 :=
     (Finset.sum_eq_zero_iff_of_nonneg (fun g _ ↦ Finset.sum_nonneg fun m _ ↦
-      Finset.sum_nonneg fun i _ ↦ Finset.sum_nonneg fun α _ ↦ hterm_nonneg g m i α)).mp
-      hquad.symm
+      Finset.sum_nonneg fun i _ ↦ Finset.sum_nonneg fun α _ ↦ hterm_nonneg g m i α)).mp hquad.symm
   rcases p with ⟨g, m, i, α⟩
   have hg : ∀ m ∈ (Finset.univ : Finset (Fin M)),
       ∑ i : Fin X, ∑ α : Fin C, wcoef g m i α * d (g, m, i, α) ^ 2 = 0 :=
@@ -928,7 +919,7 @@ def discreteQuadSumOp (w : Fin M → ℝ) (I : (Fin G × Fin M × Fin X × Fin C
 @[simp, grind =]
 theorem discreteQuadSumOp_apply (w : Fin M → ℝ) (I : (Fin G × Fin M × Fin X × Fin C) → ℝ)
     (g : Fin G) (i : Fin X) (α : Fin C) :
-    discreteQuadSumOp w I g i α = ∑ m : Fin M, w m * I (g, m, i, α) := rfl
+    discreteQuadSumOp w I g i α = ∑ m : Fin M, w m * I (g, m, i, α) := by rfl
 
 /-- Discrete first angular moment summation `\sum_{m=1}^M w_m \Omega_m I_{g,m,i,\alpha}`. -/
 noncomputable def discreteFluxSumOp (w : Fin M → ℝ)
@@ -959,7 +950,7 @@ theorem corner_moment_lo_eq_ho_of_scb (mesh : CornerCellMesh X C) {c dt : ℝ}
         κ g i * B g i * mesh.area i α * (∑ m : Fin M, w m))
     (hcoef : ∀ g i α, mesh.area i α / (c * dt) + κ g i * mesh.area i α ≠ 0) :
     φ_lo = discreteQuadSumOp w I_curr := by
-  ext g i α
+  ext g i α; rw [satisfiesSCBScheme_iff] at hscb; simp_rw [satisfiesSCBCornerEq_iff] at hscb
   have hsum :
       ∑ m : Fin M, w m *
           ((mesh.area i α / (c * dt)) * (I_curr (g, m, i, α) - I_prev (g, m, i, α)) +
@@ -993,43 +984,59 @@ theorem corner_moment_lo_eq_ho_of_scb (mesh : CornerCellMesh X C) {c dt : ℝ}
       ← hinner_sum (fun m ↦ scbUpstreamMinus mesh Ω₂ I_curr I_inMinus g m i α),
       ← hinner_sum (fun m ↦ scbInternalHalfPlus mesh I_curr g m i α),
       ← hinner_sum (fun m ↦ scbInternalHalfMinus mesh I_curr g m i α)]
-    have ht :
-        (mesh.area i α / (c * dt)) *
-            (discreteQuadSumOp w I_curr g i α - discreteQuadSumOp w I_prev g i α) =
-          ∑ m : Fin M, w m * ((mesh.area i α / (c * dt)) *
-            (I_curr (g, m, i, α) - I_prev (g, m, i, α))) := by
+    have ht : (mesh.area i α / (c * dt)) *
+        (discreteQuadSumOp w I_curr g i α - discreteQuadSumOp w I_prev g i α) =
+        ∑ m : Fin M, w m * ((mesh.area i α / (c * dt)) *
+          (I_curr (g, m, i, α) - I_prev (g, m, i, α))) := by
       simp only [discreteQuadSumOp_apply, ← Finset.sum_sub_distrib, Finset.mul_sum]
-      refine Finset.sum_congr rfl fun m _ ↦ ?_; ring
-    have hk :
-        κ g i * discreteQuadSumOp w I_curr g i α * mesh.area i α =
-          ∑ m : Fin M, w m * (κ g i * I_curr (g, m, i, α) * mesh.area i α) := by
+      exact Finset.sum_congr rfl fun m _ ↦ by ring
+    have hk : κ g i * discreteQuadSumOp w I_curr g i α * mesh.area i α =
+        ∑ m : Fin M, w m * (κ g i * I_curr (g, m, i, α) * mesh.area i α) := by
       simp only [discreteQuadSumOp_apply, Finset.mul_sum, Finset.sum_mul]
-      refine Finset.sum_congr rfl fun m _ ↦ ?_; ring
+      exact Finset.sum_congr rfl fun m _ ↦ by ring
     have hr : κ g i * B g i * mesh.area i α * (∑ m : Fin M, w m) =
         ∑ m : Fin M, w m * (κ g i * B g i * mesh.area i α) := by
-      rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun m _ ↦ ?_; ring
+      rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun m _ ↦ by ring
     rw [ht, hk, hr]; exact hsum
   have hdiff : (mesh.area i α / (c * dt) + κ g i * mesh.area i α) *
-      (φ_lo g i α - discreteQuadSumOp w I_curr g i α) = 0 := by
-    have h1 := hlo g i α; have h2 := hho_eq; linarith [h1, h2]
+      (φ_lo g i α - discreteQuadSumOp w I_curr g i α) = 0 := by linarith [hlo g i α, hho_eq]
   rcases mul_eq_zero.mp hdiff with hz | hsub
   · exact False.elim (hcoef g i α hz)
   · exact sub_eq_zero.mp hsub
 
-/-- **Consistent Cell-Average Moment Identity**: cell-area-weighted average of `φ_lo` agrees
-identically with `cellAvgZerothMoment` (Eq. 39). -/
-theorem cell_moment_lo_eq_ho_of_scb (mesh : CornerCellMesh X C) (w : Fin M → ℝ)
-    (I_curr : (Fin G × Fin M × Fin X × Fin C) → ℝ) (φ_lo : Fin G → Fin X → Fin C → ℝ)
-    (hφ : φ_lo = discreteQuadSumOp w I_curr) (g : Fin G) (i : Fin X) :
+/-- **Consistent Cell-Average Moment Identity**: any `φ_lo` solving the quadrature-summed discrete
+corner balance equation alongside `SatisfiesSCBScheme` has cell-area-weighted average agreeing
+identically with `cellAvgZerothMoment`. -/
+theorem cell_moment_lo_eq_ho_of_scb (mesh : CornerCellMesh X C) {c dt : ℝ}
+    (w : Fin M → ℝ) (Ω₂ : Fin M → EuclideanSpace ℝ (Fin 2)) (κ B : Fin G → Fin X → ℝ)
+    (I_inPlus I_inMinus : Fin G → Fin M → Fin X → Fin C → ℝ)
+    (I_prev I_curr : (Fin G × Fin M × Fin X × Fin C) → ℝ)
+    (hscb : SatisfiesSCBScheme mesh c dt Ω₂ κ B I_inPlus I_inMinus I_prev I_curr)
+    (φ_lo : Fin G → Fin X → Fin C → ℝ)
+    (hlo : ∀ g i α,
+      (mesh.area i α / (c * dt)) * (φ_lo g i α - discreteQuadSumOp w I_prev g i α) +
+        (⟪∑ m : Fin M, (w m * scbUpstreamPlus mesh Ω₂ I_curr I_inPlus g m i α) • Ω₂ m,
+            mesh.edgeVecPlus i α⟫_ℝ +
+          ⟪∑ m : Fin M, (w m * scbUpstreamMinus mesh Ω₂ I_curr I_inMinus g m i α) • Ω₂ m,
+            mesh.edgeVecMinus i α⟫_ℝ +
+          ⟪∑ m : Fin M, (w m * scbInternalHalfPlus mesh I_curr g m i α) • Ω₂ m,
+            mesh.edgeVecHalfPlus i α⟫_ℝ +
+          ⟪∑ m : Fin M, (w m * scbInternalHalfMinus mesh I_curr g m i α) • Ω₂ m,
+            mesh.edgeVecHalfMinus i α⟫_ℝ) +
+        κ g i * φ_lo g i α * mesh.area i α =
+        κ g i * B g i * mesh.area i α * (∑ m : Fin M, w m))
+    (hcoef : ∀ g i α, mesh.area i α / (c * dt) + κ g i * mesh.area i α ≠ 0)
+    (g : Fin G) (i : Fin X) :
     (1 / mesh.cellArea i) * ∑ α : Fin C, mesh.area i α * φ_lo g i α =
       cellAvgZerothMoment mesh w I_curr g i := by
+  have hφ := corner_moment_lo_eq_ho_of_scb mesh w Ω₂ κ B I_inPlus I_inMinus I_prev I_curr hscb
+    φ_lo hlo hcoef
   rw [hφ, cellAvgZerothMoment_def]; congr 1
   refine Finset.sum_congr rfl fun α _ ↦ ?_; congr 1
   simp only [discreteQuadSumOp_apply]; refine Finset.sum_congr rfl fun m _ ↦ ?_; ring
 
 /-- Cell- and face-average grid unknowns of the 2D Cartesian 2nd-order FV LOQD scheme. -/
-@[ext]
-structure FVCellUnknowns where
+@[ext] structure FVCellUnknowns where
   /-- Cell-average radiation energy density `E_{i, c}`. -/
   energyCell : ℝ
   /-- Left-face average radiation energy density `E_{i, L}`. -/
@@ -1050,8 +1057,7 @@ structure FVCellUnknowns where
   fluxYT : ℝ
 
 /-- Grid functions of the Eddington tensor on the 2D Cartesian FV cell. -/
-@[ext]
-structure FVEddingtonGrid where
+@[ext] structure FVEddingtonGrid where
   /-- Cell-average `xx` Eddington factor `f_{xx, i, c}`. -/
   fxxCell : ℝ
   /-- Cell-average `yy` Eddington factor `f_{yy, i, c}`. -/
@@ -1075,8 +1081,7 @@ structure FVEddingtonGrid where
 
 /-- Face-average boundary factors `(\beta_L, \beta_R, \beta_B, \beta_T)` on a 2D Cartesian FV
 cell. -/
-@[ext]
-structure FVBoundaryGrid where
+@[ext] structure FVBoundaryGrid where
   /-- Left-face average boundary factor `\beta_{i, L}`. -/
   βL : ℝ
   /-- Right-face average boundary factor `\beta_{i, R}`. -/
@@ -1087,8 +1092,7 @@ structure FVBoundaryGrid where
   βT : ℝ
 
 /-- Face-average incoming half-range boundary fluxes on a 2D Cartesian FV cell. -/
-@[ext]
-structure FVInflowGrid where
+@[ext] structure FVInflowGrid where
   /-- Left-face incoming half-range flux `F_{i, L}^{\mathrm{in}}`. -/
   inL : ℝ
   /-- Right-face incoming half-range flux `F_{i, R}^{\mathrm{in}}`. -/
@@ -1100,7 +1104,8 @@ structure FVInflowGrid where
 
 /-- Cell-local balance and half-cell momentum equations of the 2nd-order 2D Cartesian multigroup
 FV LOQD scheme (Section 7). -/
-def SatisfiesMultigroupFVLOQDCellEqs {G X : ℕ} (c dt dx dy : ℝ) (κ B : Fin G → Fin X → ℝ)
+@[expose] def SatisfiesMultigroupFVLOQDCellEqs {G X : ℕ} (c dt dx dy : ℝ)
+    (κ B : Fin G → Fin X → ℝ)
     (U_prev U_curr : Fin G → Fin X → FVCellUnknowns)
     (F_ed : Fin G → Fin X → FVEddingtonGrid) : Prop :=
   ∀ g i,
@@ -1133,7 +1138,8 @@ def SatisfiesMultigroupFVLOQDCellEqs {G X : ℕ} (c dt dx dy : ℝ) (κ B : Fin 
 
 /-- Interior inter-cell face continuity for face-averaged energies and normal fluxes on an
 `Nx × Ny` 2D Cartesian FV mesh. -/
-def SatisfiesGreyFVFaceContinuity {Nx Ny : ℕ} (U : Fin (Nx * Ny) → FVCellUnknowns) : Prop :=
+@[expose] def SatisfiesGreyFVFaceContinuity {Nx Ny : ℕ} (U : Fin (Nx * Ny) → FVCellUnknowns) :
+    Prop :=
   (∀ (ix : Fin Nx) (iy : Fin Ny) (hx : ix.1 + 1 < Nx),
     let i := finProdFinEquiv (ix, iy)
     let iR := finProdFinEquiv (⟨ix.1 + 1, hx⟩, iy)
@@ -1144,13 +1150,13 @@ def SatisfiesGreyFVFaceContinuity {Nx Ny : ℕ} (U : Fin (Nx * Ny) → FVCellUnk
     (U i).energyT = (U iT).energyB ∧ (U i).fluxYT = (U iT).fluxYB)
 
 /-- Multigroup interior inter-cell face continuity on an `Nx × Ny` 2D Cartesian FV mesh. -/
-def SatisfiesFVFaceContinuity {G Nx Ny : ℕ} (U : Fin G → Fin (Nx * Ny) → FVCellUnknowns) :
+@[expose] def SatisfiesFVFaceContinuity {G Nx Ny : ℕ} (U : Fin G → Fin (Nx * Ny) → FVCellUnknowns) :
     Prop :=
   ∀ g : Fin G, SatisfiesGreyFVFaceContinuity (U g)
 
 /-- Miften–Larsen FV boundary conditions (`n_Γ · F = c β E + 2 F^{in}`) on all four exterior
 sides of an `Nx × Ny` 2D Cartesian FV mesh. -/
-def SatisfiesGreyFVBoundaryBC {Nx Ny : ℕ} (c : ℝ) (U : Fin (Nx * Ny) → FVCellUnknowns)
+@[expose] def SatisfiesGreyFVBoundaryBC {Nx Ny : ℕ} (c : ℝ) (U : Fin (Nx * Ny) → FVCellUnknowns)
     (β : Fin (Nx * Ny) → FVBoundaryGrid) (F_in : Fin (Nx * Ny) → FVInflowGrid) : Prop :=
   ∀ (ix : Fin Nx) (iy : Fin Ny),
     let i := finProdFinEquiv (ix, iy)
@@ -1161,7 +1167,7 @@ def SatisfiesGreyFVBoundaryBC {Nx Ny : ℕ} (c : ℝ) (U : Fin (Nx * Ny) → FVC
 
 /-- Multigroup Miften–Larsen FV boundary conditions on all four exterior sides of an `Nx × Ny`
 2D Cartesian FV mesh. -/
-def SatisfiesMultigroupFVBoundaryBC {G Nx Ny : ℕ} (c : ℝ)
+@[expose] def SatisfiesMultigroupFVBoundaryBC {G Nx Ny : ℕ} (c : ℝ)
     (U : Fin G → Fin (Nx * Ny) → FVCellUnknowns)
     (β : Fin G → Fin (Nx * Ny) → FVBoundaryGrid)
     (F_in : Fin G → Fin (Nx * Ny) → FVInflowGrid) : Prop :=
@@ -1169,7 +1175,7 @@ def SatisfiesMultigroupFVBoundaryBC {G Nx Ny : ℕ} (c : ℝ)
 
 /-- Complete multigroup 2nd-order 2D Cartesian FV LOQD discrete system on an `Nx × Ny` mesh
 (Section 7): cell/half-cell equations, interior face continuity, and Miften–Larsen BCs. -/
-def SatisfiesMultigroupFVLOQD {G : ℕ} (Nx Ny : ℕ) (c dt dx dy : ℝ)
+@[expose] def SatisfiesMultigroupFVLOQD {G : ℕ} (Nx Ny : ℕ) (c dt dx dy : ℝ)
     (κ B : Fin G → Fin (Nx * Ny) → ℝ)
     (U_prev U_curr : Fin G → Fin (Nx * Ny) → FVCellUnknowns)
     (F_ed : Fin G → Fin (Nx * Ny) → FVEddingtonGrid)
@@ -1189,11 +1195,10 @@ theorem satisfiesMultigroupFVLOQD_def {G Nx Ny : ℕ} (c dt dx dy : ℝ)
     SatisfiesMultigroupFVLOQD Nx Ny c dt dx dy κ B U_prev U_curr F_ed β F_in ↔
       SatisfiesMultigroupFVLOQDCellEqs c dt dx dy κ B U_prev U_curr F_ed ∧
         SatisfiesFVFaceContinuity U_curr ∧
-        SatisfiesMultigroupFVBoundaryBC c U_curr β F_in :=
-  Iff.rfl
+        SatisfiesMultigroupFVBoundaryBC c U_curr β F_in := Iff.rfl
 
 /-- Group-summed (total grey) FV unknowns `U_grey = ∑ g, U g` on cell `i`. -/
-def sumFVCellUnknowns {G : ℕ} (U : Fin G → FVCellUnknowns) : FVCellUnknowns where
+@[expose] def sumFVCellUnknowns {G : ℕ} (U : Fin G → FVCellUnknowns) : FVCellUnknowns where
   energyCell := ∑ g : Fin G, (U g).energyCell
   energyL := ∑ g : Fin G, (U g).energyL
   energyR := ∑ g : Fin G, (U g).energyR
@@ -1206,11 +1211,10 @@ def sumFVCellUnknowns {G : ℕ} (U : Fin G → FVCellUnknowns) : FVCellUnknowns 
 
 /-- Cell-local balance and half-cell momentum equations of the 2nd-order 2D Cartesian effective
 grey FV LOQD scheme (Section 7). -/
-def SatisfiesGreyFVLOQDCellEqs {X : ℕ} (c dt dx dy : ℝ)
+@[expose] def SatisfiesGreyFVLOQDCellEqs {X : ℕ} (c dt dx dy : ℝ)
     (κE κB κFxL κFxR κFyB κFyT ηxL ηxR ηyB ηyT : Fin X → ℝ)
     (U_prev U_curr : Fin X → FVCellUnknowns) (F_ed : Fin X → FVEddingtonGrid) (srcB : Fin X → ℝ) :
-    Prop :=
-  ∀ i,
+    Prop := ∀ i,
     (U_curr i).energyCell - (U_prev i).energyCell +
         dt * (((U_curr i).fluxXR - (U_curr i).fluxXL) / dx +
           ((U_curr i).fluxYT - (U_curr i).fluxYB) / dy) +
@@ -1242,7 +1246,7 @@ def SatisfiesGreyFVLOQDCellEqs {X : ℕ} (c dt dx dy : ℝ)
 
 /-- Complete effective grey 2nd-order 2D Cartesian FV LOQD discrete system on an `Nx × Ny` mesh
 (Section 7): cell/half-cell equations, interior face continuity, and Miften–Larsen BCs. -/
-def SatisfiesGreyFVLOQD (Nx Ny : ℕ) (c dt dx dy : ℝ)
+@[expose] def SatisfiesGreyFVLOQD (Nx Ny : ℕ) (c dt dx dy : ℝ)
     (κE κB κFxL κFxR κFyB κFyT ηxL ηxR ηyB ηyT : Fin (Nx * Ny) → ℝ)
     (U_prev U_curr : Fin (Nx * Ny) → FVCellUnknowns)
     (F_ed : Fin (Nx * Ny) → FVEddingtonGrid)
@@ -1265,8 +1269,7 @@ theorem satisfiesGreyFVLOQD_def (Nx Ny : ℕ) (c dt dx dy : ℝ)
       SatisfiesGreyFVLOQDCellEqs c dt dx dy κE κB κFxL κFxR κFyB κFyT ηxL ηxR ηyB ηyT
           U_prev U_curr F_ed srcB ∧
         SatisfiesGreyFVFaceContinuity U_curr ∧
-        SatisfiesGreyFVBoundaryBC c U_curr β F_in :=
-  Iff.rfl
+        SatisfiesGreyFVBoundaryBC c U_curr β F_in := Iff.rfl
 
 /-- Energy-weighted effective grey FV absorption opacity `⟨ϰ⟩_E` on cell `i`. -/
 noncomputable def fvGreyOpacityE {G X : ℕ} (κ : Fin G → Fin X → ℝ)
@@ -1278,7 +1281,7 @@ theorem fvGreyOpacityE_def {G X : ℕ} (κ : Fin G → Fin X → ℝ)
     (U : Fin G → Fin X → FVCellUnknowns) (i : Fin X) :
     fvGreyOpacityE κ U i =
       (∑ g : Fin G, κ g i * (U g i).energyCell) /
-        (sumFVCellUnknowns (fun g ↦ U g i)).energyCell := rfl
+        (sumFVCellUnknowns (fun g ↦ U g i)).energyCell := by rfl
 
 /-- Planck-weighted effective grey FV emission opacity `⟨ϰ⟩_B` on cell `i`. -/
 noncomputable def fvGreyOpacityB {G X : ℕ} (κ B : Fin G → Fin X → ℝ) (i : Fin X) : ℝ :=
@@ -1286,19 +1289,20 @@ noncomputable def fvGreyOpacityB {G X : ℕ} (κ B : Fin G → Fin X → ℝ) (i
 
 /-- Definitional expansion of `Papers.arxiv_2308_15375.fvGreyOpacityB`. -/
 theorem fvGreyOpacityB_def {G X : ℕ} (κ B : Fin G → Fin X → ℝ) (i : Fin X) :
-    fvGreyOpacityB κ B i = (∑ g : Fin G, κ g i * B g i) / (∑ g : Fin G, B g i) := rfl
+    fvGreyOpacityB κ B i = (∑ g : Fin G, κ g i * B g i) / (∑ g : Fin G, B g i) := by rfl
 
 /-- Flux-weighted effective grey FV opacity `⟨ϰ⟩_F = (∑_g ϰ_g |F_g|) / (∑_g |F_g|)` on a face. -/
-noncomputable def fvGreyOpacityFlux {G X : ℕ} (κ fl : Fin G → Fin X → ℝ) (i : Fin X) : ℝ :=
+@[expose] noncomputable def fvGreyOpacityFlux {G X : ℕ} (κ fl : Fin G → Fin X → ℝ)
+    (i : Fin X) : ℝ :=
   (∑ g : Fin G, κ g i * |fl g i|) / (∑ g : Fin G, |fl g i|)
 
 /-- Effective grey FV momentum compensation coefficient `η̄` for face flux `fl`. -/
-noncomputable def fvGreyCompensation {G X : ℕ} (κ : Fin G → Fin X → ℝ) (κF : Fin X → ℝ)
+@[expose] noncomputable def fvGreyCompensation {G X : ℕ} (κ : Fin G → Fin X → ℝ) (κF : Fin X → ℝ)
     (fl : Fin G → Fin X → ℝ) (U : Fin G → Fin X → FVCellUnknowns) (i : Fin X) : ℝ :=
   (∑ g : Fin G, (κ g i - κF i) * fl g i) / (sumFVCellUnknowns (fun g ↦ U g i)).energyCell
 
 /-- Spectrum-averaged effective grey FV Eddington tensor grid on cell `i`. -/
-noncomputable def fvGreyEddingtonGrid {G X : ℕ} (U : Fin G → Fin X → FVCellUnknowns)
+@[expose] noncomputable def fvGreyEddingtonGrid {G X : ℕ} (U : Fin G → Fin X → FVCellUnknowns)
     (F_ed : Fin G → Fin X → FVEddingtonGrid) (i : Fin X) : FVEddingtonGrid :=
   let Ug := sumFVCellUnknowns (fun g ↦ U g i)
   { fxxCell := (∑ g, (F_ed g i).fxxCell * (U g i).energyCell) / Ug.energyCell
@@ -1313,7 +1317,7 @@ noncomputable def fvGreyEddingtonGrid {G X : ℕ} (U : Fin G → Fin X → FVCel
     fxyT := (∑ g, (F_ed g i).fxyT * (U g i).energyT) / Ug.energyT }
 
 /-- Energy-weighted effective grey FV boundary factors on cell `i`. -/
-noncomputable def fvGreyBoundaryGrid {G X : ℕ} (U : Fin G → Fin X → FVCellUnknowns)
+@[expose] noncomputable def fvGreyBoundaryGrid {G X : ℕ} (U : Fin G → Fin X → FVCellUnknowns)
     (β : Fin G → Fin X → FVBoundaryGrid) (i : Fin X) : FVBoundaryGrid :=
   let Ug := sumFVCellUnknowns (fun g ↦ U g i)
   { βL := (∑ g, (β g i).βL * (U g i).energyL) / Ug.energyL
@@ -1322,8 +1326,8 @@ noncomputable def fvGreyBoundaryGrid {G X : ℕ} (U : Fin G → Fin X → FVCell
     βT := (∑ g, (β g i).βT * (U g i).energyT) / Ug.energyT }
 
 /-- Total spectrum-integrated incoming boundary flux grid on cell `i`. -/
-def fvGreyInflowGrid {G X : ℕ} (F_in : Fin G → Fin X → FVInflowGrid) (i : Fin X) :
-    FVInflowGrid where
+@[expose] def fvGreyInflowGrid {G X : ℕ} (F_in : Fin G → Fin X → FVInflowGrid)
+    (i : Fin X) : FVInflowGrid where
   inL := ∑ g : Fin G, (F_in g i).inL
   inR := ∑ g : Fin G, (F_in g i).inR
   inB := ∑ g : Fin G, (F_in g i).inB
@@ -1397,8 +1401,7 @@ theorem satisfiesGreyFVLOQD_of_multigroup {G Nx Ny : ℕ} {c dt dx dy : ℝ}
       U_grey_prev U_grey_curr F_grey β_grey F_in_grey (fun i ↦ ∑ g, B g i) := by
   intro U_grey_prev U_grey_curr κE κB F_grey β_grey F_in_grey ηxL ηxR ηyB ηyT
   refine ⟨fun i ↦ ?_, ⟨fun ix iy hx ↦ ?_, fun ix iy hy ↦ ?_⟩, fun ix iy ↦ ?_⟩
-  · have hEc_i := hEc i; have hEL_i := hEL i; have hER_i := hER i
-    have hEB_i := hEB i; have hET_i := hET i; have hB_i := hB i
+  · have hEc_i := hEc i; have hB_i := hB i
     have h0 : ∑ g : Fin G, ((U_curr g i).energyCell - (U_prev g i).energyCell +
           dt * (((U_curr g i).fluxXR - (U_curr g i).fluxXL) / dx +
             ((U_curr g i).fluxYT - (U_curr g i).fluxYB) / dy) +
@@ -1420,22 +1423,18 @@ theorem satisfiesGreyFVLOQD_of_multigroup {G Nx Ny : ℕ} {c dt dx dy : ℝ}
         rw [mul_assoc (4 * Real.pi * dt), div_mul_cancel₀ _ hB_i, Finset.mul_sum]
         exact Finset.sum_congr rfl fun g _ ↦ by ring
       rw [hc1, hc2]; simpa only [Finset.mul_sum, mul_assoc] using h0
-    · dsimp only [U_grey_curr, U_grey_prev, sumFVCellUnknowns, F_grey, ηxR,
-        fvGreyEddingtonGrid, fvGreyCompensation] at hEc_i hER_i hET_i hEB_i ⊢
-      exact fvMomentumGreyHelper hEc_i hER_i hEc_i hET_i hEB_i
-        (by simpa using Finset.sum_congr rfl fun g _ ↦ (hmg.1 g i).2.1)
-    · dsimp only [U_grey_curr, U_grey_prev, sumFVCellUnknowns, F_grey, ηxL,
-        fvGreyEddingtonGrid, fvGreyCompensation] at hEc_i hEL_i hET_i hEB_i ⊢
-      exact fvMomentumGreyHelper hEc_i hEc_i hEL_i hET_i hEB_i
-        (by simpa using Finset.sum_congr rfl fun g _ ↦ (hmg.1 g i).2.2.1)
-    · dsimp only [U_grey_curr, U_grey_prev, sumFVCellUnknowns, F_grey, ηyT,
-        fvGreyEddingtonGrid, fvGreyCompensation] at hEc_i hER_i hEL_i hET_i ⊢
-      exact fvMomentumGreyHelper hEc_i hER_i hEL_i hET_i hEc_i
-        (by simpa using Finset.sum_congr rfl fun g _ ↦ (hmg.1 g i).2.2.2.1)
-    · dsimp only [U_grey_curr, U_grey_prev, sumFVCellUnknowns, F_grey, ηyB,
-        fvGreyEddingtonGrid, fvGreyCompensation] at hEc_i hER_i hEL_i hEB_i ⊢
-      exact fvMomentumGreyHelper hEc_i hER_i hEL_i hEc_i hEB_i
-        (by simpa using Finset.sum_congr rfl fun g _ ↦ (hmg.1 g i).2.2.2.2)
+    · exact fvMomentumGreyHelper hEc_i (hER i) hEc_i (hET i) (hEB i) (by
+        simpa [U_grey_curr, U_grey_prev, sumFVCellUnknowns, F_grey, ηxR, fvGreyEddingtonGrid,
+          fvGreyCompensation] using Finset.sum_congr rfl fun g _ ↦ (hmg.1 g i).2.1)
+    · exact fvMomentumGreyHelper hEc_i hEc_i (hEL i) (hET i) (hEB i) (by
+        simpa [U_grey_curr, U_grey_prev, sumFVCellUnknowns, F_grey, ηxL, fvGreyEddingtonGrid,
+          fvGreyCompensation] using Finset.sum_congr rfl fun g _ ↦ (hmg.1 g i).2.2.1)
+    · exact fvMomentumGreyHelper hEc_i (hER i) (hEL i) (hET i) hEc_i (by
+        simpa [U_grey_curr, U_grey_prev, sumFVCellUnknowns, F_grey, ηyT, fvGreyEddingtonGrid,
+          fvGreyCompensation] using Finset.sum_congr rfl fun g _ ↦ (hmg.1 g i).2.2.2.1)
+    · exact fvMomentumGreyHelper hEc_i (hER i) (hEL i) hEc_i (hEB i) (by
+        simpa [U_grey_curr, U_grey_prev, sumFVCellUnknowns, F_grey, ηyB, fvGreyEddingtonGrid,
+          fvGreyCompensation] using Finset.sum_congr rfl fun g _ ↦ (hmg.1 g i).2.2.2.2)
   · dsimp only [U_grey_curr, sumFVCellUnknowns]
     exact ⟨Finset.sum_congr rfl fun g _ ↦ ((hmg.2.1 g).1 ix iy hx).1,
       Finset.sum_congr rfl fun g _ ↦ ((hmg.2.1 g).1 ix iy hx).2⟩
@@ -1443,16 +1442,14 @@ theorem satisfiesGreyFVLOQD_of_multigroup {G Nx Ny : ℕ} {c dt dx dy : ℝ}
     exact ⟨Finset.sum_congr rfl fun g _ ↦ ((hmg.2.1 g).2 ix iy hy).1,
       Finset.sum_congr rfl fun g _ ↦ ((hmg.2.1 g).2 ix iy hy).2⟩
   · refine ⟨fun hix ↦ ?_, fun hix ↦ ?_, fun hiy ↦ ?_, fun hiy ↦ ?_⟩
-    · have h := satisfiesFVBoundaryCond_grey_of_multigroup
-        (fun g ↦ (hmg.2.2 g ix iy).1 hix) (hEL (finProdFinEquiv (ix, iy)))
-      simpa [U_grey_curr, β_grey, F_in_grey, sumFVCellUnknowns, fvGreyBoundaryGrid,
-        fvGreyInflowGrid, Finset.sum_neg_distrib] using h
+    · simpa [U_grey_curr, β_grey, F_in_grey, sumFVCellUnknowns, fvGreyBoundaryGrid,
+        fvGreyInflowGrid, Finset.sum_neg_distrib] using satisfiesFVBoundaryCond_grey_of_multigroup
+          (fun g ↦ (hmg.2.2 g ix iy).1 hix) (hEL (finProdFinEquiv (ix, iy)))
     · exact satisfiesFVBoundaryCond_grey_of_multigroup
         (fun g ↦ (hmg.2.2 g ix iy).2.1 hix) (hER (finProdFinEquiv (ix, iy)))
-    · have h := satisfiesFVBoundaryCond_grey_of_multigroup
-        (fun g ↦ (hmg.2.2 g ix iy).2.2.1 hiy) (hEB (finProdFinEquiv (ix, iy)))
-      simpa [U_grey_curr, β_grey, F_in_grey, sumFVCellUnknowns, fvGreyBoundaryGrid,
-        fvGreyInflowGrid, Finset.sum_neg_distrib] using h
+    · simpa [U_grey_curr, β_grey, F_in_grey, sumFVCellUnknowns, fvGreyBoundaryGrid,
+        fvGreyInflowGrid, Finset.sum_neg_distrib] using satisfiesFVBoundaryCond_grey_of_multigroup
+          (fun g ↦ (hmg.2.2 g ix iy).2.2.1 hiy) (hEB (finProdFinEquiv (ix, iy)))
     · exact satisfiesFVBoundaryCond_grey_of_multigroup
         (fun g ↦ (hmg.2.2 g ix iy).2.2.2 hiy) (hET (finProdFinEquiv (ix, iy)))
 
@@ -1471,16 +1468,29 @@ theorem satisfiesGreyFVMEB_of_multigroup {G : ℕ} {c dt a_R : ℝ}
     dsimp only [κE]; rw [div_mul_cancel₀ _ hE, Finset.mul_sum]
     exact Finset.sum_congr rfl fun g _ ↦ by ring
   have h2 : c * (κB * a_R * T_curr ^ 4) = ∑ g : Fin G, κ g * (4 * Real.pi * B g) := by
-    dsimp only [κB]
-    rw [show c * (((∑ g : Fin G, κ g * B g) / ∑ g : Fin G, B g) * a_R * T_curr ^ 4) =
-        ((∑ g : Fin G, κ g * B g) / ∑ g : Fin G, B g) * (c * a_R * T_curr ^ 4) from by ring,
-      ← hB_tot]
-    rw [show ((∑ g : Fin G, κ g * B g) / ∑ g : Fin G, B g) * (4 * Real.pi * ∑ g : Fin G, B g) =
-        (4 * Real.pi) * ∑ g : Fin G, κ g * B g by field_simp [hB]]
-    rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun g _ ↦ by ring
+    rw [show c * (κB * a_R * T_curr ^ 4) = κB * (c * a_R * T_curr ^ 4) by ring, ← hB_tot]
+    dsimp only [κB]; field_simp [hB]; rw [mul_assoc, Finset.sum_mul]
+    exact Finset.sum_congr rfl fun g _ ↦ by ring
   rw [mul_sub, h1, h2, ← Finset.sum_sub_distrib]
   exact hmeb.trans (Finset.sum_congr rfl fun g _ ↦ by ring)
 
 end DiscreteLOQDConsistency
+
+attribute [nolint defsWithUnderscore] cellAvgZerothMoment faceAvgZerothMoment normCornerIntensity
+  normCellPlanck SatisfiesNormSCBCornerEq SatisfiesNormSCBAux normSCBUpstreamPlus
+  normSCBUpstreamMinus SatisfiesNormSCBScheme SatisfiesNormSCBReducedOutIn
+  SatisfiesNormSCBReducedInOut SatisfiesScaledNormSCBCornerEq nbteTimePrevMatrix nbteTransportMatrix
+  nbteSourceVec SatisfiesDiscreteNBTEOp discreteQuadSumOp discreteFluxSumOp
+  FVCellUnknowns.energyCell FVCellUnknowns.energyL FVCellUnknowns.energyR FVCellUnknowns.energyB
+  FVCellUnknowns.energyT FVCellUnknowns.fluxXL FVCellUnknowns.fluxXR FVCellUnknowns.fluxYB
+  FVCellUnknowns.fluxYT FVEddingtonGrid.fxxCell FVEddingtonGrid.fyyCell FVEddingtonGrid.fxxL
+  FVEddingtonGrid.fxyL FVEddingtonGrid.fxxR FVEddingtonGrid.fxyR FVEddingtonGrid.fyyB
+  FVEddingtonGrid.fxyB FVEddingtonGrid.fyyT FVEddingtonGrid.fxyT FVBoundaryGrid.βL FVBoundaryGrid.βR
+  FVBoundaryGrid.βB FVBoundaryGrid.βT FVInflowGrid.inL FVInflowGrid.inR FVInflowGrid.inB
+  FVInflowGrid.inT SatisfiesMultigroupFVLOQDCellEqs SatisfiesGreyFVFaceContinuity
+  SatisfiesFVFaceContinuity SatisfiesGreyFVBoundaryBC SatisfiesMultigroupFVBoundaryBC
+  SatisfiesMultigroupFVLOQD sumFVCellUnknowns SatisfiesGreyFVLOQDCellEqs SatisfiesGreyFVLOQD
+  fvGreyOpacityE fvGreyOpacityB fvGreyOpacityFlux fvGreyCompensation fvGreyEddingtonGrid
+  fvGreyBoundaryGrid fvGreyInflowGrid
 
 end Papers.arxiv_2308_15375

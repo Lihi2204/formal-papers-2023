@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Constructions.Pi
 
 Formalizes Section 5 (`Algorithm 1`) of Zolotavkin, Baryshev, Lukichov,
 Mähn, and Köpsell (`arXiv:2301.04130v1`), establishing:
-- exact operational formalization of `Algorithm 1` (`\label{algo_obfsc}`: `signPM`,
+- exact operational formalization of Algorithm 1 (`Main.tex:604-621`: `signPM`,
   `obfuscateStepLambdaRose`, `obfuscateStepLambdaBlue`, `obfuscateStepSample`,
   `obfuscateTrajectory`) together with the repaired $\mathcal{B}$-branch variant
   (`obfuscateStepSampleRepaired`, `obfuscateTrajectoryRepaired`);
@@ -49,7 +49,7 @@ Mähn, and Köpsell (`arXiv:2301.04130v1`), establishing:
 ## Source correspondence
 
 In `Main.tex` (`arXiv:2301.04130v1`, Section 5):
-- `Algorithm 1` (`\label{algo_obfsc}`, lines 604–621): `signPM`, `obfuscateStepLambdaRose`,
+- Algorithm 1 (`Main.tex:604-621`): `signPM`, `obfuscateStepLambdaRose`,
   `obfuscateStepLambdaBlue`, `obfuscateStepSample`, `obfuscateStepSampleRepaired`,
   `obfuscateTrajectory`, `obfuscateTrajectoryRepaired`,
   `algo1Literal_blue_branch_swap_counterexample`,
@@ -84,7 +84,7 @@ namespace Papers.arxiv_2301_04130
 section ObfuscationAlgorithm
 
 /-- Symmetric sign function $\mathrm{sign}_{\pm}(x) \in \{+1, -1\}$ appearing in
-Algorithm 1 (`\label{algo_obfsc}`, `Main.tex:613`). -/
+Algorithm 1 (`Main.tex:613`). -/
 def signPM (x : ℝ) : ℝ :=
   if 0 ≤ x then 1 else -1
 
@@ -111,7 +111,7 @@ lemma obfuscateStepLambdaBlue_def (φ ν r₂ : ℝ) :
       1 / 2 + (1 / 2 - ν) * signPM (optTransBlue φ ν - r₂) := by
   unfold obfuscateStepLambdaBlue; rfl
 
-/-- Literal single time-step body of Algorithm 1 (`\label{algo_obfsc}`, `Main.tex:613-617`) as
+/-- Literal single time-step body of Algorithm 1 (`Main.tex:613-617`) as
 written in the source preprint. Note that in the `else` ($r_1 > \varphi$) branch, concatenating
 $(\check{y}^{(i)}, \hat{y}^{(i)})$ with $\Lambda_{\mathcal{B}}$ swaps $\mathbf{y}_1^{(i)}$ and
 $\mathbf{y}_2^{(i)}$ (see `algo1Literal_blue_branch_swap_counterexample` and
@@ -166,17 +166,18 @@ lemma obfuscateStepSampleRepaired_def {E : Type*} [NormedAddCommGroup E] [Normed
       (yStep, hStep) := by
   unfold obfuscateStepSampleRepaired; rfl
 
-/-- Full trajectory execution of Algorithm 1 (`\label{algo_obfsc}`, `Main.tex:604-621`) over
-$N - 1$ steps, returning the sequence of obfuscated CAM pairs
-$(\mathbf{Y}_i)_{i \in \mathrm{Fin}(N-1)}$ and the cumulative unlinkability indicator
-$\mathcal{H}_{\mathrm{r}} = \sum_i \mathcal{H}_{\mathrm{r}, i}$ in bits. -/
+/-- Full trajectory execution of Algorithm 1 (`Main.tex:604-621`) over
+$N - 1$ steps ($i \in \{1, \dots, N - 1\}$, indexing `xA` and `xB` at `i.val + 1` while leaving
+index `0` as the pre-start state $\rho_0$ per `Main.tex:284, 612`), returning the sequence of
+obfuscated CAM pairs $(\mathbf{Y}_i)_{i \in \mathrm{Fin}(N-1)}$ and the cumulative unlinkability
+indicator $\mathcal{H}_{\mathrm{r}} = \sum_i \mathcal{H}_{\mathrm{r}, i}$ in bits. -/
 def obfuscateTrajectory {N : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (xA xB : Fin N → E) (φ : ℝ) (κ : Fin (N - 1) → ℝ) (r₁ r₂ : Fin (N - 1) → ℝ) :
     (Fin (N - 1) → E × E) × ℝ :=
   let steps := fun i : Fin (N - 1) ↦
     obfuscateStepSample
-      (xA ⟨i.val, Nat.lt_of_lt_of_le i.isLt (Nat.sub_le N 1)⟩)
-      (xB ⟨i.val, Nat.lt_of_lt_of_le i.isLt (Nat.sub_le N 1)⟩)
+      (xA ⟨i.val + 1, Nat.add_lt_of_lt_sub i.isLt⟩)
+      (xB ⟨i.val + 1, Nat.add_lt_of_lt_sub i.isLt⟩)
       φ (κ i) (r₁ i) (r₂ i)
   (fun i ↦ (steps i).1, ∑ i : Fin (N - 1), (steps i).2)
 
@@ -185,23 +186,25 @@ lemma obfuscateTrajectory_def {N : ℕ} {E : Type*} [NormedAddCommGroup E] [Norm
     obfuscateTrajectory xA xB φ κ r₁ r₂ =
       let steps := fun i : Fin (N - 1) ↦
         obfuscateStepSample
-          (xA ⟨i.val, Nat.lt_of_lt_of_le i.isLt (Nat.sub_le N 1)⟩)
-          (xB ⟨i.val, Nat.lt_of_lt_of_le i.isLt (Nat.sub_le N 1)⟩)
+          (xA ⟨i.val + 1, Nat.add_lt_of_lt_sub i.isLt⟩)
+          (xB ⟨i.val + 1, Nat.add_lt_of_lt_sub i.isLt⟩)
           φ (κ i) (r₁ i) (r₂ i)
       (fun i ↦ (steps i).1, ∑ i : Fin (N - 1), (steps i).2) := by
   unfold obfuscateTrajectory; rfl
 
-/-- Repaired full trajectory execution of Algorithm 1 (`\label{algo_obfsc}`, `Main.tex:604-621`)
-over $N - 1$ steps using `obfuscateStepSampleRepaired`, returning the sequence of obfuscated CAM
-pairs $(\mathbf{Y}_i)_{i \in \mathrm{Fin}(N-1)}$ and the cumulative unlinkability indicator
-$\mathcal{H}_{\mathrm{r}} = \sum_i \mathcal{H}_{\mathrm{r}, i}$ in bits. -/
+/-- Repaired full trajectory execution of Algorithm 1 (`Main.tex:604-621`)
+over $N - 1$ steps ($i \in \{1, \dots, N - 1\}$, indexing `xA` and `xB` at `i.val + 1` while
+leaving index `0` as the pre-start state $\rho_0$) using `obfuscateStepSampleRepaired`, returning
+the sequence of obfuscated CAM pairs $(\mathbf{Y}_i)_{i \in \mathrm{Fin}(N-1)}$ and the cumulative
+unlinkability indicator $\mathcal{H}_{\mathrm{r}} = \sum_i \mathcal{H}_{\mathrm{r}, i}$ in
+bits. -/
 def obfuscateTrajectoryRepaired {N : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (xA xB : Fin N → E) (φ : ℝ) (κ : Fin (N - 1) → ℝ) (r₁ r₂ : Fin (N - 1) → ℝ) :
     (Fin (N - 1) → E × E) × ℝ :=
   let steps := fun i : Fin (N - 1) ↦
     obfuscateStepSampleRepaired
-      (xA ⟨i.val, Nat.lt_of_lt_of_le i.isLt (Nat.sub_le N 1)⟩)
-      (xB ⟨i.val, Nat.lt_of_lt_of_le i.isLt (Nat.sub_le N 1)⟩)
+      (xA ⟨i.val + 1, Nat.add_lt_of_lt_sub i.isLt⟩)
+      (xB ⟨i.val + 1, Nat.add_lt_of_lt_sub i.isLt⟩)
       φ (κ i) (r₁ i) (r₂ i)
   (fun i ↦ (steps i).1, ∑ i : Fin (N - 1), (steps i).2)
 
@@ -211,8 +214,8 @@ lemma obfuscateTrajectoryRepaired_def {N : ℕ} {E : Type*} [NormedAddCommGroup 
     obfuscateTrajectoryRepaired xA xB φ κ r₁ r₂ =
       let steps := fun i : Fin (N - 1) ↦
         obfuscateStepSampleRepaired
-          (xA ⟨i.val, Nat.lt_of_lt_of_le i.isLt (Nat.sub_le N 1)⟩)
-          (xB ⟨i.val, Nat.lt_of_lt_of_le i.isLt (Nat.sub_le N 1)⟩)
+          (xA ⟨i.val + 1, Nat.add_lt_of_lt_sub i.isLt⟩)
+          (xB ⟨i.val + 1, Nat.add_lt_of_lt_sub i.isLt⟩)
           φ (κ i) (r₁ i) (r₂ i)
       (fun i ↦ (steps i).1, ∑ i : Fin (N - 1), (steps i).2) := by
   unfold obfuscateTrajectoryRepaired; rfl
@@ -236,8 +239,8 @@ lemma obfuscateTrajectory_fst {N : ℕ} {E : Type*} [NormedAddCommGroup E] [Norm
     (i : Fin (N - 1)) :
     (obfuscateTrajectory xA xB φ κ r₁ r₂).1 i =
       (obfuscateStepSample
-        (xA ⟨i.val, Nat.lt_of_lt_of_le i.isLt (Nat.sub_le N 1)⟩)
-        (xB ⟨i.val, Nat.lt_of_lt_of_le i.isLt (Nat.sub_le N 1)⟩)
+        (xA ⟨i.val + 1, Nat.add_lt_of_lt_sub i.isLt⟩)
+        (xB ⟨i.val + 1, Nat.add_lt_of_lt_sub i.isLt⟩)
         φ (κ i) (r₁ i) (r₂ i)).1 := by
   unfold obfuscateTrajectory; rfl
 
@@ -252,8 +255,8 @@ lemma obfuscateTrajectoryRepaired_fst {N : ℕ} {E : Type*} [NormedAddCommGroup 
     (r₁ r₂ : Fin (N - 1) → ℝ) (i : Fin (N - 1)) :
     (obfuscateTrajectoryRepaired xA xB φ κ r₁ r₂).1 i =
       (obfuscateStepSampleRepaired
-        (xA ⟨i.val, Nat.lt_of_lt_of_le i.isLt (Nat.sub_le N 1)⟩)
-        (xB ⟨i.val, Nat.lt_of_lt_of_le i.isLt (Nat.sub_le N 1)⟩)
+        (xA ⟨i.val + 1, Nat.add_lt_of_lt_sub i.isLt⟩)
+        (xB ⟨i.val + 1, Nat.add_lt_of_lt_sub i.isLt⟩)
         φ (κ i) (r₁ i) (r₂ i)).1 := by
   unfold obfuscateTrajectoryRepaired; rfl
 
@@ -699,13 +702,13 @@ $P = \bigotimes_{i \in \mathrm{Fin}(N-1)} (\mathrm{Uniform}([0, 1]) \otimes \mat
 theorem obfuscateTrajectoryRepaired_achieves_optimal {N : ℕ} {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace E] (xA xB : Fin N → E)
     (hne : ∀ i : Fin (N - 1),
-      xA ⟨i.val, Nat.lt_of_lt_of_le i.isLt (Nat.sub_le N 1)⟩ ≠
-        xB ⟨i.val, Nat.lt_of_lt_of_le i.isLt (Nat.sub_le N 1)⟩)
+      xA ⟨i.val + 1, Nat.add_lt_of_lt_sub i.isLt⟩ ≠
+        xB ⟨i.val + 1, Nat.add_lt_of_lt_sub i.isLt⟩)
     {φ : ℝ} (hφ0 : 0 < φ) (hφ_half : φ ≤ 1 / 2)
     (κ : Fin (N - 1) → ℝ) (hκ0 : ∀ i, 0 ≤ κ i) (hκ1 : ∀ i, κ i ≤ 1) :
     let x : Fin (N - 1) → E × E := fun i ↦
-      (xA ⟨i.val, Nat.lt_of_lt_of_le i.isLt (Nat.sub_le N 1)⟩,
-        xB ⟨i.val, Nat.lt_of_lt_of_le i.isLt (Nat.sub_le N 1)⟩)
+      (xA ⟨i.val + 1, Nat.add_lt_of_lt_sub i.isLt⟩,
+        xB ⟨i.val + 1, Nat.add_lt_of_lt_sub i.isLt⟩)
     let P : Measure (Fin (N - 1) → ℝ × ℝ) :=
       Measure.pi (fun _ : Fin (N - 1) ↦ unitUniformMeasure.prod unitUniformMeasure)
     let Y_out : (Fin (N - 1) → ℝ × ℝ) → Fin (N - 1) → E × E := fun ω ↦
@@ -859,12 +862,12 @@ independent uniform draws on $[0, 1]^2$ per step:
 theorem algo1_repaired_end_to_end_optimal {N : ℕ} {E : Type*}
     [NormedAddCommGroup E] [InnerProductSpace ℝ E] [MeasurableSpace E] (xA xB : Fin N → E)
     (hne : ∀ i : Fin (N - 1),
-      xA ⟨i.val, Nat.lt_of_lt_of_le i.isLt (Nat.sub_le N 1)⟩ ≠
-        xB ⟨i.val, Nat.lt_of_lt_of_le i.isLt (Nat.sub_le N 1)⟩)
+      xA ⟨i.val + 1, Nat.add_lt_of_lt_sub i.isLt⟩ ≠
+        xB ⟨i.val + 1, Nat.add_lt_of_lt_sub i.isLt⟩)
     {φ D_tilde : ℝ} (hφ0 : 0 < φ) (hφ_half : φ ≤ 1 / 2) (hD0 : 0 < D_tilde) :
     let x : Fin (N - 1) → E × E := fun i ↦
-      (xA ⟨i.val, Nat.lt_of_lt_of_le i.isLt (Nat.sub_le N 1)⟩,
-        xB ⟨i.val, Nat.lt_of_lt_of_le i.isLt (Nat.sub_le N 1)⟩)
+      (xA ⟨i.val + 1, Nat.add_lt_of_lt_sub i.isLt⟩,
+        xB ⟨i.val + 1, Nat.add_lt_of_lt_sub i.isLt⟩)
     let Δ : Fin (N - 1) → ℝ := fun i ↦
       Real.sqrt (sqErrorDist (labelledState .rose (x i)) (labelledState .blue (x i)))
     let P : Measure (Fin (N - 1) → ℝ × ℝ) :=

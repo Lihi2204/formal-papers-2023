@@ -49,7 +49,7 @@ variable {k : ℕ} (G : RecArrivalGraph.{u} k) [NeZero k]
 
 /-- Per-component overflow threshold `2 ^ (2 * |V_l|) = 2 ^ p(|V_l|)` (`p(n) = 2n`,
 `local-rec-arrival.tex:336-343`). -/
-@[expose] def compOverflowBound (l : Fin k) : ℕ :=
+@[expose, nolint defsWithUnderscore] def compOverflowBound (l : Fin k) : ℕ :=
   2 ^ (2 * Fintype.card (G.Vertex l))
 
 omit [NeZero k] in
@@ -57,12 +57,12 @@ theorem compOverflowBound_eq (l : Fin k) :
     G.compOverflowBound l = 2 ^ (2 * Fintype.card (G.Vertex l)) := rfl
 
 /-- Maximum component vertex count `max_{l ∈ [k]} |V_l|`. -/
-@[expose] def maxVertexCard : ℕ :=
+@[expose, nolint defsWithUnderscore] def maxVertexCard : ℕ :=
   Finset.univ.sup' ⟨0, Finset.mem_univ 0⟩ fun l : Fin k => Fintype.card (G.Vertex l)
 
 /-- Global coordinate cap `N = 2 ^ (2 * max_l |V_l|) + 1` defining the bounded domain `ℱ^N`
 (`local-rec-arrival.tex:347`). -/
-@[expose] def maxFlowBound : ℕ :=
+@[expose, nolint defsWithUnderscore] def maxFlowBound : ℕ :=
   2 ^ (2 * G.maxVertexCard) + 1
 
 theorem maxFlowBound_eq : G.maxFlowBound = 2 ^ (2 * G.maxVertexCard) + 1 := rfl
@@ -74,14 +74,15 @@ theorem compOverflowBound_add_one_le_maxFlowBound (l : Fin k) :
   apply Nat.mul_le_mul_left
   exact Finset.le_sup' (fun j : Fin k => Fintype.card (G.Vertex j)) (Finset.mem_univ l)
 
-/-- Component state-space pigeonhole lemma: if a run-like flow `X ∈ 𝒳` has `compFlowVal l (X l) >
-|V_l| · 2^{|Sor_l|}` (in particular, if any coordinate exceeds `2 ^ (2 * |V_l|)`), then `G` does
-not terminate. -/
-theorem IsRunLikeRSF.not_terminates_of_compFlowVal_gt {G : RecArrivalGraph.{u} k}
-    {X : G.RecFlow} (hX : G.IsRunLikeRSF X) {l : Fin k}
+/-- Shared pigeonhole helper on `compSummaryStep`: if `compFlowVal l (X l) > |V_l| · 2^{|Sor_l|}`,
+then component `l` cannot terminate (`¬G.CompTerminates l`), has an active call stack `β_l`, and
+the current summary state `(d^l_X, q_l)` has a defined next `compSummaryStep`. -/
+private theorem milestone_compFlowVal_gt_spec {G : RecArrivalGraph.{u} k} {X : G.RecFlow}
+    {m τ : ℕ} (hm : G.LineRunMilestone m τ X) {l : Fin k}
     (hgt : Fintype.card (G.Vertex l) * 2 ^ Fintype.card (G.Source l) < G.compFlowVal l (X l)) :
-    ¬G.Terminates := by
-  obtain ⟨τ, hm⟩ := G.exists_milestone_of_recFlowLine (G.isRunLikeRSF_iff_recFlowLine.mp hX)
+    ¬G.CompTerminates l ∧
+      ∃ (β_l : G.CallStack 0 l) (q_l : G.SwitchPos l),
+        G.ActiveStack β_l ∧ G.compSummaryStep l (G.currVertex l (X l), q_l) ≠ none := by
   have hl_nz : X l ≠ G.zeroCompFlow l := fun hz => by
     simp only [hz, compFlowVal_eq_sum, zeroCompFlow_apply, Finset.sum_const_zero] at hgt; omega
   obtain ⟨s_l, hs_l, hsl_le⟩ : ∃ s_l : ℕ, G.firstEntryTime l = s_l ∧ s_l ≤ τ := by
@@ -121,9 +122,6 @@ theorem IsRunLikeRSF.not_terminates_of_compFlowVal_gt {G : RecArrivalGraph.{u} k
       (G.entryVertex l, G.initSwitch l)
     rw [Nat.add_sub_cancel' hab.le, hb_eq, ha_eq, Option.bind_some] at hadd
     exact hadd.symm
-  -- Every `compSummaryStep` translates to `≥ 1` steps of `compRun l` staying at empty stack without
-  -- exiting, so a cycle in `compSummaryStep` yields arbitrarily late non-exit states of `compRun
-  -- l`!
   have hsim : ∀ st st', G.compSummaryStep l st = some st' →
       ∃ d ≥ 1, G.step^[d] (⟨l, .nil, st.1, st.2⟩ : G.State l) = ⟨l, .nil, st'.1, st'.2⟩ ∧
         ∀ u < d, ¬(G.step^[u] (⟨l, .nil, st.1, st.2⟩ : G.State l)).IsRootExit := by
@@ -189,7 +187,44 @@ theorem IsRunLikeRSF.not_terminates_of_compFlowVal_gt {G : RecArrivalGraph.{u} k
     obtain ⟨t, ht, -, hnot⟩ := hsim_iter _ _ _ hall
     have hM_le : M ≤ (b - a) * M := Nat.le_mul_of_pos_left M (by omega)
     exact hnot (G.firstExitTime hlt) (by omega) (G.firstExitTime_isRootExit hlt)
-  -- Since `ActiveStack β_l : CallStack 0 l`, `Terminates 0` would imply `CompTerminates l`!
+  refine ⟨hnl_term, β_l, q_l, hact_bl, ?_⟩
+  let r_rem := (S - a) % (b - a)
+  have hr_lt : r_rem < b - a := Nat.mod_lt _ (by omega)
+  have hS_mod : FuncDigraph.iter (G.compSummaryStep l) S (G.entryVertex l, G.initSwitch l) =
+      FuncDigraph.iter (G.compSummaryStep l) r_rem (f i₁) := by
+    have hadd := FuncDigraph.iter_add (G.compSummaryStep l) a (S - a)
+      (G.entryVertex l, G.initSwitch l)
+    rw [Nat.add_sub_cancel' (by omega), ha_eq, Option.bind_some] at hadd
+    rw [hadd, FuncDigraph.iter_mod_of_period hcyc (S - a)]
+  have hrem_some : ∃ st',
+      FuncDigraph.iter (G.compSummaryStep l) (a + (r_rem + 1))
+        (G.entryVertex l, G.initSwitch l) = some st' := by
+    cases hz : FuncDigraph.iter (G.compSummaryStep l) (a + (r_rem + 1))
+        (G.entryVertex l, G.initSwitch l) with
+    | some st' => exact ⟨st', rfl⟩
+    | none =>
+      have hadd := FuncDigraph.iter_add (G.compSummaryStep l) (a + (r_rem + 1))
+        (S - (a + (r_rem + 1))) (G.entryVertex l, G.initSwitch l)
+      rw [Nat.add_sub_cancel' (by omega), hiter, hz, Option.bind_none] at hadd; cases hadd
+  obtain ⟨st', hst'⟩ := hrem_some
+  have hstep_eq : G.compSummaryStep l (G.currVertex l (X l), q_l) = some st' := by
+    have h1 : FuncDigraph.iter (G.compSummaryStep l) (a + (r_rem + 1))
+        (G.entryVertex l, G.initSwitch l) =
+        (FuncDigraph.iter (G.compSummaryStep l) (r_rem + 1) (f i₁)) := by
+      rw [FuncDigraph.iter_add, ha_eq, Option.bind_some]
+    rw [FuncDigraph.iter_succ, ← hS_mod, hiter, Option.bind_some] at h1
+    exact h1.symm.trans hst'
+  rw [hstep_eq]; exact Option.some_ne_none _
+
+/-- Component state-space pigeonhole lemma: if a run-like flow `X ∈ 𝒳` has `compFlowVal l (X l) >
+|V_l| · 2^{|Sor_l|}` (in particular, if any coordinate exceeds `2 ^ (2 * |V_l|)`), then `G` does
+not terminate. -/
+theorem IsRunLikeRSF.not_terminates_of_compFlowVal_gt {G : RecArrivalGraph.{u} k}
+    {X : G.RecFlow} (hX : G.IsRunLikeRSF X) {l : Fin k}
+    (hgt : Fintype.card (G.Vertex l) * 2 ^ Fintype.card (G.Source l) < G.compFlowVal l (X l)) :
+    ¬G.Terminates := by
+  obtain ⟨τ, hm⟩ := G.exists_milestone_of_recFlowLine (G.isRunLikeRSF_iff_recFlowLine.mp hX)
+  obtain ⟨hnl_term, β_l, -, hact_bl, -⟩ := milestone_compFlowVal_gt_spec hm hgt
   intro h0_term
   have hprop : ∀ {z : Fin k} {p : G.CallStack 0 z}, G.ActiveStack p → G.CompTerminates z := by
     intro z p hp
@@ -202,7 +237,7 @@ theorem IsRunLikeRSF.not_terminates_of_compFlowVal_gt {G : RecArrivalGraph.{u} k
 
 /-- A flow tuple `X` is *overflowing* if some edge `e ∈ E_l ∪ F_l` has coordinate
 `x^l_e ≥ 2 ^ (2 * |V_l|) + 1`. -/
-@[expose] def IsOverflowing (X : G.RecFlow) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsOverflowing (X : G.RecFlow) : Prop :=
   ∃ l : Fin k, ∃ e ∈ G.flowEdges l, G.compOverflowBound l + 1 ≤ X l e
 
 omit [NeZero k] in
@@ -387,11 +422,129 @@ theorem IsRunLikeRSF.not_terminates_of_isLassoedRSF {G : RecArrivalGraph.{u} k}
     have := G.flowVal_add_unit X he
     rw [← hprof_ex] at this; omega
 
+/-- Every lassoed run-like flow is non-overflowing (`X ∈ 𝒳` cannot simultaneously reach a
+pending-call lasso and overflow a component flow bound). -/
+theorem IsRunLikeRSF.not_isOverflowing_of_isLassoedRSF {G : RecArrivalGraph.{u} k}
+    {X : G.RecFlow} (hX : G.IsRunLikeRSF X) (hl : G.IsLassoedRSF X) : ¬G.IsOverflowing X := by
+  intro hov
+  obtain ⟨l, e, he, hle⟩ := hov
+  have hval : G.compOverflowBound l + 1 ≤ G.compFlowVal l (X l) :=
+    hle.trans (Finset.single_le_sum (fun _ _ => Nat.zero_le _) he)
+  have hcard_le : Fintype.card (G.Vertex l) * 2 ^ Fintype.card (G.Source l) ≤
+      G.compOverflowBound l :=
+    (Nat.mul_le_mul_left _ (Nat.pow_le_pow_right (by omega) (Fintype.card_subtype_le _))).trans
+      (SwitchGraph.card_state_le_two_pow_witnessPoly (Fintype.card (G.Vertex l)))
+  have hgt : Fintype.card (G.Vertex l) * 2 ^ Fintype.card (G.Source l) < G.compFlowVal l (X l) :=
+    by omega
+  obtain ⟨τ, hm⟩ := G.exists_milestone_of_recFlowLine (G.isRunLikeRSF_iff_recFlowLine.mp hX)
+  obtain ⟨-, -, q_l, -, hstep_some⟩ := milestone_compFlowVal_gt_spec hm hgt
+  have hl_nz : X l ≠ G.zeroCompFlow l := fun hz => by
+    simp only [hz, compFlowVal_eq_sum, zeroCompFlow_apply, Finset.sum_const_zero] at hgt; omega
+  have hl_mem : l ∈ G.pendingComps X ∨ l ∈ G.completeComps X := by
+    rcases hX.compStatus l with hp | hc | hz | ha_eq
+    · exact .inl hp
+    · exact .inr hc
+    · exact (hl_nz hz).elim
+    · exact .inl (ha_eq ▸ hl)
+  rcases hl_mem with hl_pend | hl_comp
+  · rcases hcv : G.currVertex l (X l) with _ | b' | _
+    · have hp := G.mem_pendingComps_iff.mp hl_pend; rw [hcv] at hp; exact hp.elim
+    · have hterm_callee : G.CompTerminates (G.boxLabel l b') := by
+        rw [compSummaryStep_apply, hcv] at hstep_some
+        dsimp only at hstep_some
+        have hns : ¬(CompVertex.callPort b' : G.Vertex l).IsSource := id
+        by_contra hnt
+        simp only [hns, ↓reduceDIte, hnt] at hstep_some
+        exact hstep_some rfl
+      let r := (G.pendingComps X).card
+      obtain ⟨j, hj⟩ := hX.pendingChain
+      let eq_term : ∀ {c₁ c₂ : Fin k} (_ : c₁ = c₂) (h : G.CompTerminates c₁),
+          Σ' h' : G.CompTerminates c₂, G.firstExitTime h' = G.firstExitTime h :=
+        fun heq h => ⟨heq ▸ h, by cases heq; rfl⟩
+      have hpend_step : ∀ m : Fin r,
+          ∀ hcur : G.CompTerminates (j m.castSucc),
+            ∃ hnext : G.CompTerminates (j m.succ),
+              G.firstExitTime hnext < G.firstExitTime hcur := by
+        intro m hcur
+        have hm_pend : j m.castSucc ∈ G.pendingComps X := (hj.2.2.2.1 _).mpr ⟨m, rfl⟩
+        have hm_nz : X (j m.castSucc) ≠ G.zeroCompFlow (j m.castSucc) := by
+          intro hz
+          have hp := G.mem_pendingComps_iff.mp hm_pend
+          rw [hz, G.currVertex_zeroCompFlow] at hp; exact hp.elim
+        obtain ⟨sm, hsm, hsm_le⟩ :
+            ∃ sm : ℕ, G.firstEntryTime (j m.castSucc) = sm ∧ sm ≤ τ := by
+          have hle' : G.firstEntryTime (j m.castSucc) ≤ (τ : ℕ∞) := by
+            by_contra h; exact hm_nz (hm.unvisited_zero _ (lt_of_not_ge h))
+          cases hz : G.firstEntryTime (j m.castSucc) with
+          | top => rw [hz] at hle'; exact (ENat.natCast_ne_top τ (top_le_iff.mp hle')).elim
+          | coe sm => exact ⟨sm, rfl, Nat.cast_le.mp (hz ▸ hle')⟩
+        obtain ⟨am, -, qm, -, _, _, _, _, _, hpre_m, hcr_m, _, _⟩ :=
+          hm.visited_sync _ sm hsm hsm_le
+        have hjm_call := G.mem_pendingComps_iff.mp hm_pend
+        rcases hcv_m : G.currVertex (j m.castSucc) (X (j m.castSucc)) with _ | bm | _
+        · rw [hcv_m] at hjm_call; exact hjm_call.elim
+        · have hbm_lbl : G.boxLabel (j m.castSucc) bm = j m.succ := by
+            have hpn := hj.step_eq m
+            rw [pendingNext_apply, hcv_m, Option.some.injEq] at hpn
+            exact hpn
+          rw [hcv_m] at hcr_m
+          obtain ⟨hnext, hlt⟩ := G.firstExitTime_callee_lt hcr_m hpre_m hcur
+          obtain ⟨hnext', heq_t⟩ := eq_term hbm_lbl hnext
+          exact ⟨hnext', heq_t ▸ Nat.lt_of_lt_of_le (by omega) hlt⟩
+        · rw [hcv_m] at hjm_call; exact hjm_call.elim
+      have hdesc : ∀ d : ℕ, ∀ (a : ℕ) (ha : a + d ≤ r)
+          (hstart : G.CompTerminates (j ⟨a, by omega⟩)),
+          ∃ hsub : G.CompTerminates (j ⟨a + d, by omega⟩),
+            d = 0 ∨ G.firstExitTime hsub < G.firstExitTime hstart := by
+        intro d
+        induction d with
+        | zero => intro a _ hstart; exact ⟨hstart, .inl rfl⟩
+        | succ d ih =>
+          intro a ha hstart
+          obtain ⟨hprev, hlt⟩ := ih a (by omega) hstart
+          obtain ⟨hcur, hlt_cur⟩ := hpend_step ⟨a + d, by omega⟩ hprev
+          exact ⟨hcur, .inr (hlt.elim (fun h0 => by subst h0; exact hlt_cur)
+            (fun h => hlt_cur.trans h))⟩
+      obtain ⟨m₀, hm₀⟩ := (hj.2.2.2.1 l).mp hl_pend
+      have hsucc_term : G.CompTerminates (j m₀.succ) := by
+        have hpn := hj.step_eq m₀
+        rw [hm₀, pendingNext_apply, hcv, Option.some.injEq] at hpn
+        exact (eq_term hpn hterm_callee).1
+      have hlast_term : G.CompTerminates (j (Fin.last r)) := by
+        have hfin : (⟨(m₀.val + 1) + (r - (m₀.val + 1)), by omega⟩ : Fin (r + 1)) =
+            Fin.last r := Fin.ext (by simp [Fin.val_last]; omega)
+        obtain ⟨hsub, -⟩ := hdesc (r - (m₀.val + 1)) (m₀.val + 1) (by omega) hsucc_term
+        exact (eq_term (congrArg j hfin) hsub).1
+      have hlast_mem : j (Fin.last r) ∈ G.pendingComps X := by rwa [← hj.activeComp_eq]
+      obtain ⟨m₁, hm₁⟩ := (hj.2.2.2.1 _).mp hlast_mem
+      have hfin1 : (⟨m₁.val + (r - m₁.val), by omega⟩ : Fin (r + 1)) = Fin.last r :=
+        Fin.ext (by simp [Fin.val_last]; omega)
+      have hstart₁ : G.CompTerminates (j ⟨m₁.val, by omega⟩) := (eq_term hm₁.symm hlast_term).1
+      have hstart₁_eq : G.firstExitTime hstart₁ = G.firstExitTime hlast_term :=
+        (eq_term hm₁.symm hlast_term).2
+      obtain ⟨hsub₁, hlt₁⟩ := hdesc (r - m₁.val) m₁.val (by omega) hstart₁
+      have hlt_strict : G.firstExitTime hsub₁ < G.firstExitTime hstart₁ :=
+        hlt₁.resolve_left (by omega)
+      have hsub₁_eq : G.firstExitTime hsub₁ = G.firstExitTime hlast_term := by
+        obtain ⟨hlast'', heq''⟩ := eq_term (congrArg j hfin1) hsub₁
+        exact heq''.symm.trans (congrArg G.firstExitTime (Subsingleton.elim hlast'' hlast_term))
+      omega
+    · have hp := G.mem_pendingComps_iff.mp hl_pend; rw [hcv] at hp; exact hp.elim
+  · rcases hcv : G.currVertex l (X l) with d | _ | _
+    · have hd := G.mem_completeComps_iff.mp hl_comp
+      rw [hcv] at hd
+      rw [compSummaryStep_apply, hcv] at hstep_some
+      have hns : ¬(CompVertex.node d : G.Vertex l).IsSource := fun hs => hs hd
+      simp only [hns, ↓reduceDIte] at hstep_some
+      exact hstep_some rfl
+    · have hd := G.mem_completeComps_iff.mp hl_comp; rw [hcv] at hd; exact hd.elim
+    · have hd := G.mem_completeComps_iff.mp hl_comp; rw [hcv] at hd; exact hd.elim
+
 /-- A run-like flow `X` is **just-overflowing** (`local-rec-arrival.tex:340-343`, sharpened so the
 unique newly overflowing coordinate is the unique last-used decrement edge `(i, e)` of Lemma 4.2):
 `1 ∉ K_X`, `X` is overflowing, and `X - U_{i, e}` is not overflowing (equivalently, `X i e =
 2^{2|V_i|} + 1` and `X l e' ≤ 2^{2|V_l|}` for every other `(l, e') ≠ (i, e)`). -/
-@[expose] def IsJustOverflowing (X : G.RecFlow) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsJustOverflowing (X : G.RecFlow) : Prop :=
   ¬G.IsCompleteRSF X ∧ G.IsOverflowing X ∧
     match G.computeDecPair X with
     | some p => ¬G.IsOverflowing (G.subUnitFlow X p.1 p.2)
@@ -471,7 +624,7 @@ theorem IsRunLikeRSF.isJustOverflowing_iff_decEdge {G : RecArrivalGraph.{u} k}
 
 /-- A flow `X` is **post-overflowing** (`local-rec-arrival.tex:344-345`) if `1 ∉ K_X`, `X` is
 overflowing, and `X` is not just-overflowing (i.e., `X - U_{i, e}` was already overflowing). -/
-@[expose] def IsPostOverflowing (X : G.RecFlow) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsPostOverflowing (X : G.RecFlow) : Prop :=
   ¬G.IsCompleteRSF X ∧ G.IsOverflowing X ∧ ¬G.IsJustOverflowing X
 
 theorem isPostOverflowing_iff (X : G.RecFlow) :
@@ -479,13 +632,13 @@ theorem isPostOverflowing_iff (X : G.RecFlow) :
   Iff.rfl
 
 /-- A run-like flow `X ∈ 𝒳` is **finished** (`local-rec-arrival.tex:336-343`) if it is (1) complete,
-(2) lassoed (prior to overflowing), or (3) just-overflowing. -/
-@[expose] def IsFinishedRSF (X : G.RecFlow) : Prop :=
-  G.IsCompleteRSF X ∨ (G.IsLassoedRSF X ∧ ¬G.IsOverflowing X) ∨ G.IsJustOverflowing X
+(2) lassoed, or (3) just-overflowing. -/
+@[expose, nolint defsWithUnderscore] def IsFinishedRSF (X : G.RecFlow) : Prop :=
+  G.IsCompleteRSF X ∨ G.IsLassoedRSF X ∨ G.IsJustOverflowing X
 
 theorem isFinishedRSF_iff (X : G.RecFlow) :
     G.IsFinishedRSF X ↔
-      G.IsCompleteRSF X ∨ (G.IsLassoedRSF X ∧ ¬G.IsOverflowing X) ∨ G.IsJustOverflowing X :=
+      G.IsCompleteRSF X ∨ G.IsLassoedRSF X ∨ G.IsJustOverflowing X :=
   Iff.rfl
 
 omit [NeZero k] in
@@ -506,11 +659,11 @@ theorem IsRunLikeRSF.isBoundedFlow_of_isFinishedRSF {G : RecArrivalGraph.{u} k}
     G.IsBoundedFlow G.maxFlowBound X := by
   have hmono : G.IsBoundedFlow (G.maxFlowBound - 1) X → G.IsBoundedFlow G.maxFlowBound X :=
     fun ⟨hs, hb⟩ => ⟨hs, fun l e he => (hb l e he).trans (Nat.sub_le _ _)⟩
-  rcases hf with hc | ⟨-, hno⟩ | hjo
+  rcases hf with hc | hl | hjo
   · apply hmono (hX.isBoundedFlow_of_not_isOverflowing fun hov => ?_)
     obtain ⟨d, -, hterm⟩ := hX.terminates_of_isCompleteRSF hc
     exact hX.not_terminates_of_isOverflowing hov (Exists.intro d.1 hterm)
-  · exact hmono (hX.isBoundedFlow_of_not_isOverflowing hno)
+  · exact hmono (hX.isBoundedFlow_of_not_isOverflowing (hX.not_isOverflowing_of_isLassoedRSF hl))
   · obtain ⟨-, ⟨i, e⟩, -, -, -, hie, hother⟩ := hX.isJustOverflowing_iff_decEdge.mp hjo
     dsimp only at hie
     refine ⟨fun l e' he' => (hX.rsf.comp l).spec.supported e' he', fun l e' he' => ?_⟩
@@ -549,7 +702,7 @@ theorem existsUnique_finished_runLikeRSF :
       by_cases hc : G.IsCompleteRSF G.zeroFlow
       · exact .inl hc
       · by_cases hl : G.IsLassoedRSF G.zeroFlow
-        · exact .inr (.inl ⟨hl, G.not_isOverflowing_zeroFlow⟩)
+        · exact .inr (.inl hl)
         · exact (hna ⟨G.zeroFlow, rfl, hc, hl, G.not_isOverflowing_zeroFlow⟩).elim
     · obtain ⟨Y, hY, hncY, hnlY, hnoY⟩ := hm₀_prev (m₀ - 1) (by omega)
       have hY_rl := (G.recFlowLine_isRunLikeRSF hY).1
@@ -573,7 +726,7 @@ theorem existsUnique_finished_runLikeRSF :
           subst hpq
           exact ⟨hc, hov, by rw [hq]; dsimp only; rwa [hsub]⟩
         · by_cases hl : G.IsLassoedRSF X₀
-          · exact .inr (.inl ⟨hl, hov⟩)
+          · exact .inr (.inl hl)
           · exact (hm₀_not ⟨X₀, hline₀, hc, hl, hov⟩).elim
   obtain ⟨X₀, hline₀, hfin₀⟩ := hm₀_def
   have hrl₀ := (G.recFlowLine_isRunLikeRSF hline₀).1
@@ -584,7 +737,7 @@ theorem existsUnique_finished_runLikeRSF :
   · exfalso
     obtain ⟨X', hline', hnc, hnl, hno⟩ := hm₀_prev m hlt
     cases Option.some_injective _ (hlineX.symm.trans hline')
-    rcases hfX with hc | ⟨hl, -⟩ | ⟨-, hov, -⟩
+    rcases hfX with hc | hl | ⟨-, hov, -⟩
     · exact hnc hc
     · exact hnl hl
     · exact hno hov
@@ -603,7 +756,7 @@ theorem existsUnique_finished_runLikeRSF :
         | succ n _ ih => simp only [recFlowLine_succ, ih, Option.bind_none]
       rw [hnone m (by omega)] at hlineX; cases hlineX
     have hov₀ : G.IsOverflowing X₀ := by
-      rcases hfin₀ with hc | ⟨hl, -⟩ | ⟨-, hov, -⟩
+      rcases hfin₀ with hc | hl | ⟨-, hov, -⟩
       · exact (hcl₀ (.inl hc)).elim
       · exact (hcl₀ (.inr hl)).elim
       · exact hov
@@ -621,10 +774,10 @@ theorem existsUnique_finished_runLikeRSF :
     have hovX : G.IsOverflowing X := by
       obtain ⟨l, e, he, hle⟩ := hov₀
       exact ⟨l, e, he, hle.trans (G.recFlowLine_mono (by omega) hline₀ hlineX l e)⟩
-    rcases hfX with hc | ⟨-, hno⟩ | ⟨-, -, hdec⟩
+    rcases hfX with hc | hl | ⟨-, -, hdec⟩
     · obtain ⟨d, -, hterm⟩ := hX.terminates_of_isCompleteRSF hc
       exact hX.not_terminates_of_isOverflowing hovX (Exists.intro d.1 hterm)
-    · exact hno hovX
+    · exact hX.not_isOverflowing_of_isLassoedRSF hl hovX
     · have hnz : X ≠ G.zeroFlow := fun hz => G.not_isOverflowing_zeroFlow (hz ▸ hovX)
       obtain ⟨q, hq, -, -, -, huniq⟩ := hX.computeDecPair_spec.2 hnz
       have hY_rl := (G.recFlowLine_isRunLikeRSF hlineY).1
@@ -648,7 +801,7 @@ theorem existsUnique_finished_runLikeRSF :
 /-- **Termination certification theorem (`local-rec-arrival.tex:355-359`):** `G` terminates at exit
 `d ∈ Ex_1` if and only if there exists a finished run-like flow `X ∈ 𝒳 ∩ ℱ^N` which is complete
 with `d^1_X = d`; and `G` fails to terminate if and only if the unique finished run-like flow
-`X ∈ 𝒳 ∩ ℱ^N` is lassoed (non-overflowing) or just-overflowing. -/
+`X ∈ 𝒳 ∩ ℱ^N` is lassoed or just-overflowing. -/
 theorem terminatesAt_iff_exists_finished_complete (d : G.Node 0) (hd : d ∈ G.exits 0) :
     G.TerminatesAt d ↔
       ∃ X : G.RecFlow, G.IsBoundedFlow G.maxFlowBound X ∧ G.IsRunLikeRSF X ∧ G.IsFinishedRSF X ∧
@@ -657,7 +810,7 @@ theorem terminatesAt_iff_exists_finished_complete (d : G.Node 0) (hd : d ∈ G.e
   constructor
   · intro hterm
     refine ⟨X₀, hrl₀.isBoundedFlow_of_isFinishedRSF hfin₀, hrl₀, hfin₀, ?_⟩
-    rcases hfin₀ with hc | ⟨hl, -⟩ | ⟨-, hov, -⟩
+    rcases hfin₀ with hc | hl | ⟨-, hov, -⟩
     · obtain ⟨d₀, hv₀, hterm₀⟩ := hrl₀.terminates_of_isCompleteRSF hc
       have heq := G.compTerminatesAt_unique hterm₀ hterm
       exact ⟨hc, heq ▸ hv₀⟩
@@ -679,7 +832,7 @@ theorem not_terminates_iff_exists_finished_noncomplete :
     obtain ⟨d₀, -, hterm₀⟩ := hrl₀.terminates_of_isCompleteRSF hc
     exact hnt (Exists.intro d₀.1 hterm₀)
   · rintro ⟨X, -, hrl, hfin, hnc⟩ hterm
-    rcases hfin with hc | ⟨hl, -⟩ | ⟨-, hov, -⟩
+    rcases hfin with hc | hl | ⟨-, hov, -⟩
     · exact hnc hc
     · exact hrl.not_terminates_of_isLassoedRSF hl hterm
     · exact hrl.not_terminates_of_isOverflowing hov hterm
@@ -688,7 +841,7 @@ theorem not_terminates_iff_exists_finished_noncomplete :
 `X + U_{i,e}` for the unique increment `(i, e)` of Lemma 4.1 when `X ∈ 𝒳` is neither finished nor
 post-overflowing (i.e. neither complete, lassoed, nor overflowing), and returns `X` (self-loop)
 otherwise. -/
-@[expose] noncomputable def advFlow (X : G.RecFlow) : G.RecFlow :=
+@[expose, nolint defsWithUnderscore] noncomputable def advFlow (X : G.RecFlow) : G.RecFlow :=
   by classical exact
     if G.IsRunLikeRSF X ∧ ¬G.IsCompleteRSF X ∧ ¬G.IsLassoedRSF X ∧ ¬G.IsOverflowing X then
       match G.computeIncPair X with
@@ -710,7 +863,7 @@ theorem advFlow_apply (X : G.RecFlow) :
 /-- Local-search predecessor **`Prev : ℱ → ℱ`** (`local-rec-arrival.tex:387-395`): returns
 `X - U_{i,e}` for the unique decrement `(i, e)` of Lemma 4.2 when `X ∈ 𝒳` is non-zero and not
 post-overflowing, and returns `X` (self-loop) otherwise. -/
-@[expose] noncomputable def prevFlow (X : G.RecFlow) : G.RecFlow :=
+@[expose, nolint defsWithUnderscore] noncomputable def prevFlow (X : G.RecFlow) : G.RecFlow :=
   by classical exact
     if G.IsRunLikeRSF X ∧ ¬G.IsPostOverflowing X ∧ X ≠ G.zeroFlow then
       match G.computeDecPair X with
@@ -864,13 +1017,13 @@ theorem prevFlow_advFlow_ne_iff {X : G.RecFlow} :
       · by_cases hov : G.IsOverflowing X
         · exact .inr (.inr (by by_contra hnjo; exact hnpo ⟨hc, hov, hnjo⟩))
         · by_cases hl : G.IsLassoedRSF X
-          · exact .inr (.inl ⟨hl, hov⟩)
+          · exact .inr (.inl hl)
           · exact (ha ⟨hX, hc, hl, hov⟩).elim
   · rintro ⟨hnz, hX, hfin⟩
     have hna : ¬(G.IsRunLikeRSF X ∧ ¬G.IsCompleteRSF X ∧ ¬G.IsLassoedRSF X ∧
         ¬G.IsOverflowing X) := by
       rintro ⟨-, hnc, hnl, hno⟩
-      rcases hfin with hc | ⟨hl, -⟩ | ⟨-, hov, -⟩
+      rcases hfin with hc | hl | ⟨-, hov, -⟩
       · exact hnc hc
       · exact hnl hl
       · exact hno hov
@@ -878,9 +1031,9 @@ theorem prevFlow_advFlow_ne_iff {X : G.RecFlow} :
     rw [hadv]
     have hnpo : ¬G.IsPostOverflowing X := by
       rintro ⟨hnc, hov, hnjo⟩
-      rcases hfin with hc | ⟨-, hno⟩ | hjo
+      rcases hfin with hc | hl | hjo
       · exact hnc hc
-      · exact hno hov
+      · exact hX.not_isOverflowing_of_isLassoedRSF hl hov
       · exact hnjo hjo
     obtain ⟨p, hp, hpm, hpp, -⟩ := hX.computeDecPair_spec.2 hnz
     unfold prevFlow; rw [ite_eq_left ⟨hX, hnpo, hnz⟩, hp]; dsimp only
@@ -938,8 +1091,8 @@ end SingleLine
 /-- Literal `just-overflowing` predicate of `local-rec-arrival.tex:340-343` parameterized by an
 arbitrary bound function `p : ℕ → ℕ`: `1 ∉ K_X` and there exists a unique pair `(l, e)` with
 `e = (u, d^l_X) ∈ E_l ∪ F_l` and `x^l_e = 2^{p(|V_l|)} + 1`. -/
-def IsLiteralJustOverflowing {k : ℕ} [NeZero k] (G : RecArrivalGraph k) (p : ℕ → ℕ)
-    (X : G.RecFlow) : Prop :=
+@[nolint defsWithUnderscore] def IsLiteralJustOverflowing {k : ℕ} [NeZero k]
+    (G : RecArrivalGraph k) (p : ℕ → ℕ) (X : G.RecFlow) : Prop :=
   ¬G.IsCompleteRSF X ∧
     ∃! q : Σ l : Fin k, G.Vertex l × G.Vertex l,
       q.2 ∈ G.flowEdges q.1 ∧ q.2.2 = G.currVertex q.1 (X q.1) ∧
@@ -948,8 +1101,8 @@ def IsLiteralJustOverflowing {k : ℕ} [NeZero k] (G : RecArrivalGraph k) (p : �
 /-- Literal `post-overflowing` predicate of `local-rec-arrival.tex:344` parameterized by
 `p : ℕ → ℕ`: `1 ∉ K_X` and there exists `(l, e)` (`e = (u, v) ∈ E_l ∪ F_l`) with either
 (A) `x^l_e = 2^{p(|V_l|)} + 1 ∧ v ≠ d^l_X`, or (B) `x^l_e > 2^{p(|V_l|)} + 1`. -/
-def IsLiteralPostOverflowing {k : ℕ} [NeZero k] (G : RecArrivalGraph k) (p : ℕ → ℕ)
-    (X : G.RecFlow) : Prop :=
+@[nolint defsWithUnderscore] def IsLiteralPostOverflowing {k : ℕ} [NeZero k]
+    (G : RecArrivalGraph k) (p : ℕ → ℕ) (X : G.RecFlow) : Prop :=
   ¬G.IsCompleteRSF X ∧
     ∃ (l : Fin k), ∃ e ∈ G.flowEdges l,
       (X l e = 2 ^ p (Fintype.card (G.Vertex l)) + 1 ∧ e.2 ≠ G.currVertex l (X l)) ∨
@@ -962,28 +1115,21 @@ def IsLiteralPostOverflowing {k : ℕ} [NeZero k] (G : RecArrivalGraph k) (p : �
 `a → b_1 → a → b_2 → a` forever, so `(b_1, a)` reaches `M + 1` at step `4M` and stays equal to
 `M + 1` (still ending at `d^1_X =
   a`!) when the run returns to `a` via `(b_2, a)` at step `4M + 2`. -/
-abbrev overflowNoteGraph : RecArrivalGraph 1 where
+@[nolint defsWithUnderscore] abbrev overflowNoteGraph : RecArrivalGraph 1 where
   Node _ := Fin 5
   Box _ := Empty
   boxLabel _ b := b.elim
   entry _ := 0
   exits _ := {4}
   s0 _ u := match u.1 with
-    | .node 0 => ⟨.node 2, fun h => by cases h⟩
-    | .node 1 => ⟨.node 2, fun h => by cases h⟩
-    | .node 2 => ⟨.node 1, fun h => by cases h⟩
-    | .node 3 => ⟨.node 1, fun h => by cases h⟩
-    | .node 4 => ⟨.node 1, fun h => by cases h⟩
-    | .callPort b => b.elim
-    | .retPort b _ => b.elim
+    | .node 0 | .node 1 => ⟨.node 2, fun h => by cases h⟩
+    | .node 2 | .node 3 | .node 4 => ⟨.node 1, fun h => by cases h⟩
+    | .callPort b | .retPort b _ => b.elim
   s1 _ u := match u.1 with
     | .node 0 => ⟨.node 2, fun h => by cases h⟩
     | .node 1 => ⟨.node 3, fun h => by cases h⟩
-    | .node 2 => ⟨.node 1, fun h => by cases h⟩
-    | .node 3 => ⟨.node 1, fun h => by cases h⟩
-    | .node 4 => ⟨.node 1, fun h => by cases h⟩
-    | .callPort b => b.elim
-    | .retPort b _ => b.elim
+    | .node 2 | .node 3 | .node 4 => ⟨.node 1, fun h => by cases h⟩
+    | .callPort b | .retPort b _ => b.elim
 
 private def ofnFlow (c1 c2 c3 c4 c5 : ℕ) : overflowNoteGraph.RecFlow := fun _ e =>
   match e with
@@ -1034,21 +1180,21 @@ theorem literal_justOverflowing_counterexample (p : ℕ → ℕ) :
         ¬(¬G.IsCompleteRSF X₂ ∧ ∃ (l : Fin 1), ∃ e ∈ G.flowEdges l,
           (X₂ l e = M + 1 ∧ e.2 ≠ G.currVertex l (X₂ l)) ∨ M + 1 < X₂ l e) ∧
         (∃ e ∈ G.flowEdges 0, 0 < X₂ 0 e ∧ G.subUnitFlow X₂ 0 e = Y) by
-    obtain ⟨X₁, Y, X₂, h1, h2, h3, h4, h5, h6, h7, h8,
-      ⟨h9a, ⟨l1, e1⟩, h9b, h9c⟩, h10, ⟨h11a, l11, e11, h11b, h11c⟩,
-      ⟨h12a, ⟨l2, e2⟩, h12b, h12c⟩, h13, h14⟩ :=
+    obtain ⟨X₁, Y, X₂, h1, h2, h3, h4, h5, h6, h7, h8, ⟨h9a, ⟨l1, e1⟩, h9b, h9c⟩, h10,
+      ⟨h11a, l11, e11, h11b, h11c⟩, ⟨h12a, ⟨l2, e2⟩, h12b, h12c⟩, h13, h14⟩ :=
       this (2 ^ p (Fintype.card (overflowNoteGraph.Vertex 0))) Nat.one_le_two_pow
-    cases Subsingleton.elim l1 0; cases Subsingleton.elim l11 0; cases Subsingleton.elim l2 0
+    obtain rfl := Subsingleton.elim l1 0; obtain rfl := Subsingleton.elim l11 0
+    obtain rfl := Subsingleton.elim l2 0
     exact ⟨X₁, Y, X₂, h1, h2, h3, h4, h5, h6, h7, h8,
       ⟨h9a, ⟨0, e1⟩, h9b, fun ⟨lr, er⟩ hr => by
-        cases Subsingleton.elim lr 0; exact h9c ⟨0, er⟩ hr⟩,
+        obtain rfl := Subsingleton.elim lr 0; exact h9c ⟨0, er⟩ hr⟩,
       fun ⟨ha, l, e, hb, hc⟩ => by
-        cases Subsingleton.elim l 0; exact h10 ⟨ha, 0, e, hb, hc⟩,
+        obtain rfl := Subsingleton.elim l 0; exact h10 ⟨ha, 0, e, hb, hc⟩,
       ⟨h11a, 0, e11, h11b, h11c⟩,
       ⟨h12a, ⟨0, e2⟩, h12b, fun ⟨lr, er⟩ hr => by
-        cases Subsingleton.elim lr 0; exact h12c ⟨0, er⟩ hr⟩,
+        obtain rfl := Subsingleton.elim lr 0; exact h12c ⟨0, er⟩ hr⟩,
       fun ⟨ha, l, e, hb, hc⟩ => by
-        cases Subsingleton.elim l 0; exact h13 ⟨ha, 0, e, hb, hc⟩,
+        obtain rfl := Subsingleton.elim l 0; exact h13 ⟨ha, 0, e, hb, hc⟩,
       h14⟩
   intro M hM_pos
   dsimp only
@@ -1074,66 +1220,52 @@ theorem literal_justOverflowing_counterexample (p : ℕ → ℕ) :
   let u2 : G.Source 0 := ⟨.node 2, hnsrc 2 (by decide)⟩
   let u3 : G.Source 0 := ⟨.node 3, hnsrc 3 (by decide)⟩
   have hfe : G.flowEdges 0 = {e02, e21, e12, e13, e31} := by
-    ext e
-    rw [mem_flowEdges_iff, mem_internalEdges_iff, mem_potentialEdges_iff]
+    ext e; rw [mem_flowEdges_iff, mem_internalEdges_iff, mem_potentialEdges_iff]
     simp only [IsEmpty.exists_iff, or_false, Finset.mem_insert, Finset.mem_singleton]
-    constructor
-    · rintro ⟨⟨uv, huv⟩, rfl | rfl⟩ <;>
-      · cases uv with
+    refine ⟨?_, ?_⟩
+    · rintro ⟨⟨uv, huv⟩, rfl | rfl⟩ <;> cases uv with
         | callPort b => exact b.elim
         | retPort b _ => exact b.elim
-        | node n =>
-          fin_cases n <;> first
-            | exact .inl rfl
-            | exact .inr (.inl rfl)
-            | exact .inr (.inr (.inl rfl))
-            | exact .inr (.inr (.inr (.inl rfl)))
-            | exact .inr (.inr (.inr (.inr rfl)))
-            | exact (huv (Finset.mem_singleton_self _)).elim
+        | node n => fin_cases n <;> first
+          | exact .inl rfl | exact .inr (.inl rfl) | exact .inr (.inr (.inl rfl))
+          | exact .inr (.inr (.inr (.inl rfl))) | exact .inr (.inr (.inr (.inr rfl)))
+          | exact (huv (Finset.mem_singleton_self _)).elim
     · rintro (rfl | rfl | rfl | rfl | rfl)
-      · exact ⟨u0, .inl rfl⟩
-      · exact ⟨u2, .inl rfl⟩
-      · exact ⟨u1, .inl rfl⟩
-      · exact ⟨u1, .inr rfl⟩
-      · exact ⟨u3, .inl rfl⟩
+      exacts [⟨u0, .inl rfl⟩, ⟨u2, .inl rfl⟩, ⟨u1, .inl rfl⟩, ⟨u1, .inr rfl⟩, ⟨u3, .inl rfl⟩]
   have hsupp (c1 c2 c3 c4 c5 : ℕ) (e : G.Vertex 0 × G.Vertex 0) (he : e ∉ G.flowEdges 0) :
       ofnFlow c1 c2 c3 c4 c5 0 e = 0 := by
     rw [hfe] at he; simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at he
-    rcases e with ⟨v1, v2⟩
-    cases v1 with
-    | callPort b => exact b.elim
-    | retPort b _ => exact b.elim
+    rcases e with ⟨a, b⟩
+    cases a with
+    | callPort x | retPort x _ => exact x.elim
     | node a =>
-      cases v2 with
-      | callPort b => exact b.elim
-      | retPort b _ => exact b.elim
+      cases b with
+      | callPort y | retPort y _ => exact y.elim
       | node b =>
-        have hmk_e (x y : Fin 5) (hx : a.val = x.val) (hy : b.val = y.val) :
+        have hmk (p q : Fin 5) (hx : a.val = p.val) (hy : b.val = q.val) :
             ((CompVertex.node a, CompVertex.node b) : G.Vertex 0 × G.Vertex 0) =
-              (.node x, .node y) :=
-          Prod.ext (congrArg CompVertex.node (Fin.ext hx))
-            (congrArg CompVertex.node (Fin.ext hy))
-        dsimp only [ofnFlow]
-        split_ifs with g1 g2 g3 g4 g5
-        · exact (he.1 (hmk_e 0 2 g1.1 g1.2)).elim
-        · exact (he.2.1 (hmk_e 2 1 g2.1 g2.2)).elim
-        · exact (he.2.2.1 (hmk_e 1 2 g3.1 g3.2)).elim
-        · exact (he.2.2.2.1 (hmk_e 1 3 g4.1 g4.2)).elim
-        · exact (he.2.2.2.2 (hmk_e 3 1 g5.1 g5.2)).elim
-        · rfl
+              (.node p, .node q) :=
+          Prod.ext (congrArg CompVertex.node (Fin.ext hx)) (congrArg CompVertex.node (Fin.ext hy))
+        dsimp only [ofnFlow]; split_ifs with g1 g2 g3 g4 g5
+        exacts [(he.1 (hmk 0 2 g1.1 g1.2)).elim, (he.2.1 (hmk 2 1 g2.1 g2.2)).elim,
+          (he.2.2.1 (hmk 1 2 g3.1 g3.2)).elim, (he.2.2.2.1 (hmk 1 3 g4.1 g4.2)).elim,
+          (he.2.2.2.2 (hmk 3 1 g5.1 g5.2)).elim, rfl]
   have hsum5 (f : G.Vertex 0 × G.Vertex 0 → ℕ) :
       ∑ e ∈ G.flowEdges 0, f e = f e02 + f e21 + f e12 + f e13 + f e31 := by
-    rw [hfe,
-      Finset.sum_insert (by simp only [Finset.mem_insert, Finset.mem_singleton, not_or]; exact
-        ⟨hne_e 0 2 2 1 (by decide), hne_e 0 2 1 2 (by decide), hne_e 0 2 1 3 (by decide),
-         hne_e 0 2 3 1 (by decide)⟩),
-      Finset.sum_insert (by simp only [Finset.mem_insert, Finset.mem_singleton, not_or]; exact
-        ⟨hne_e 2 1 1 2 (by decide), hne_e 2 1 1 3 (by decide), hne_e 2 1 3 1 (by decide)⟩),
-      Finset.sum_insert (by simp only [Finset.mem_insert, Finset.mem_singleton, not_or]; exact
-        ⟨hne_e 1 2 1 3 (by decide), hne_e 1 2 3 1 (by decide)⟩),
-      Finset.sum_insert (by rw [Finset.mem_singleton]; exact hne_e 1 3 3 1 (by decide)),
-      Finset.sum_singleton]
-    omega
+    have hn1 : e02 ∉ ({e21, e12, e13, e31} : Finset _) := by
+      simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
+      exact ⟨hne_e 0 2 2 1 (by decide), hne_e 0 2 1 2 (by decide), hne_e 0 2 1 3 (by decide),
+        hne_e 0 2 3 1 (by decide)⟩
+    have hn2 : e21 ∉ ({e12, e13, e31} : Finset _) := by
+      simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
+      exact ⟨hne_e 2 1 1 2 (by decide), hne_e 2 1 1 3 (by decide), hne_e 2 1 3 1 (by decide)⟩
+    have hn3 : e12 ∉ ({e13, e31} : Finset _) := by
+      simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
+      exact ⟨hne_e 1 2 1 3 (by decide), hne_e 1 2 3 1 (by decide)⟩
+    have hn4 : e13 ∉ ({e31} : Finset _) := by
+      rw [Finset.mem_singleton]; exact hne_e 1 3 3 1 (by decide)
+    rw [hfe, Finset.sum_insert hn1, Finset.sum_insert hn2, Finset.sum_insert hn3,
+      Finset.sum_insert hn4, Finset.sum_singleton]; omega
   have hcur_mk (c2 c3 c4 c5 : ℕ) (v : Fin 5) (vn : ℕ) (hvn : v.val = vn)
       (h1 : (c2 + c5 : ℤ) - (c3 + c4) = if vn = 1 then 1 else 0)
       (h2 : (1 + c3 : ℤ) - c2 = if vn = 2 then 1 else 0)
@@ -1141,10 +1273,11 @@ theorem literal_justOverflowing_counterexample (p : ℕ → ℕ) :
       (hsw : c4 = c3 ∨ c3 = c4 + 1) :
       G.currVertex 0 (ofnFlow 1 c2 c3 c4 c5 0) = .node v := by
     apply IsCompSwitchingFlowTo.currVertex_eq
-    refine ⟨hsupp 1 c2 c3 c4 c5, fun w => ?_, fun u hne => ?_, fun b => b.elim⟩
+    refine ⟨hsupp 1 c2 c3 c4 c5, fun w => ?_, fun u hne => ?_, fun b => b.elim, fun h0 => by
+      have : vn = 0 := hvn ▸ congrArg Fin.val (CompVertex.node.inj h0)
+      exfalso; omega⟩
     · cases w with
-      | callPort b => exact b.elim
-      | retPort b _ => exact b.elim
+      | callPort b | retPort b _ => exact b.elim
       | node nw =>
         have hnd_eq (x y : Fin 5) :
             ((CompVertex.node x : G.Vertex 0) = .node y) ↔ x.val = y.val :=
@@ -1170,17 +1303,8 @@ theorem literal_justOverflowing_counterexample (p : ℕ → ℕ) :
         have h0v : (0 : Fin 5).val = 0 := rfl
         have hnw := nw.isLt; have hv : vn < 5 := hvn ▸ v.isLt
         rw [h0v]; split_ifs at h1 h2 h3 ⊢ <;> omega
-    · rcases u with ⟨uv, huv⟩
-      cases uv with
-      | callPort b => exact b.elim
-      | retPort b _ => exact b.elim
-      | node nu =>
-        fin_cases nu
-        · exact (hne rfl).elim
-        · exact hsw
-        · exact (hne rfl).elim
-        · exact (hne rfl).elim
-        · exact (huv (Finset.mem_singleton_self _)).elim
+    · rcases u with ⟨nu | b | b, huv⟩ <;> try exact b.elim
+      fin_cases nu <;> first | exact (hne rfl).elim | exact hsw
   have hstep_ln {n : ℕ} {F : G.RecFlow} (u : G.Source 0) (w : G.Vertex 0)
       (hln : G.recFlowLine n = some F) (hcv : G.currVertex 0 (F 0) = u.1)
       (hns : G.nextSwitchDest 0 (F 0) u = w) :
@@ -1217,12 +1341,10 @@ theorem literal_justOverflowing_counterexample (p : ℕ → ℕ) :
     simp only [addFlow_apply, unitFlow_self, addCompFlow_apply, unitCompFlow_apply]
     rcases e with ⟨v1, v2⟩
     cases v1 with
-    | callPort x => exact x.elim
-    | retPort x _ => exact x.elim
+    | callPort x | retPort x _ => exact x.elim
     | node x =>
       cases v2 with
-      | callPort y => exact y.elim
-      | retPort y _ => exact y.elim
+      | callPort y | retPort y _ => exact y.elim
       | node y =>
         have hpeq : ((CompVertex.node x, CompVertex.node y) : G.Vertex 0 × G.Vertex 0) =
             (.node a, .node b) ↔ x.val = a.val ∧ y.val = b.val :=
@@ -1233,41 +1355,10 @@ theorem literal_justOverflowing_counterexample (p : ℕ → ℕ) :
         simp only [hpeq, ofnFlow]
         by_cases hxy : x.val = a.val ∧ y.val = b.val
         · rw [ite_eq_left hxy, hxy.1, hxy.2]
-          rcases hmem with g1 | g2 | g3 | g4 | g5
-          · simp only [ite_eq_left g1]
-          · have n1 : ¬(a.val = 0 ∧ b.val = 2) := by omega
-            simp only [ite_eq_right n1, ite_eq_left g2]
-          · have n1 : ¬(a.val = 0 ∧ b.val = 2) := by omega
-            have n2 : ¬(a.val = 2 ∧ b.val = 1) := by omega
-            simp only [ite_eq_right n1, ite_eq_right n2, ite_eq_left g3]
-          · have n1 : ¬(a.val = 0 ∧ b.val = 2) := by omega
-            have n2 : ¬(a.val = 2 ∧ b.val = 1) := by omega
-            have n3 : ¬(a.val = 1 ∧ b.val = 2) := by omega
-            simp only [ite_eq_right n1, ite_eq_right n2, ite_eq_right n3, ite_eq_left g4]
-          · have n1 : ¬(a.val = 0 ∧ b.val = 2) := by omega
-            have n2 : ¬(a.val = 2 ∧ b.val = 1) := by omega
-            have n3 : ¬(a.val = 1 ∧ b.val = 2) := by omega
-            have n4 : ¬(a.val = 1 ∧ b.val = 3) := by omega
-            simp only [ite_eq_right n1, ite_eq_right n2, ite_eq_right n3, ite_eq_right n4,
-              ite_eq_left g5]
+          rcases hmem with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ <;>
+            simp [h1, h2]
         · rw [ite_eq_right hxy, add_zero]
-          have hno (p q : ℕ) (hg : x.val = p ∧ y.val = q) : ¬(a.val = p ∧ b.val = q) :=
-            fun h => hxy ⟨hg.1.trans h.1.symm, hg.2.trans h.2.symm⟩
-          by_cases g1 : x.val = 0 ∧ y.val = 2
-          · rw [ite_eq_left g1, ite_eq_left g1, ite_eq_right (hno 0 2 g1), add_zero]
-          · rw [ite_eq_right g1, ite_eq_right g1]
-            by_cases g2 : x.val = 2 ∧ y.val = 1
-            · rw [ite_eq_left g2, ite_eq_left g2, ite_eq_right (hno 2 1 g2), add_zero]
-            · rw [ite_eq_right g2, ite_eq_right g2]
-              by_cases g3 : x.val = 1 ∧ y.val = 2
-              · rw [ite_eq_left g3, ite_eq_left g3, ite_eq_right (hno 1 2 g3), add_zero]
-              · rw [ite_eq_right g3, ite_eq_right g3]
-                by_cases g4 : x.val = 1 ∧ y.val = 3
-                · rw [ite_eq_left g4, ite_eq_left g4, ite_eq_right (hno 1 3 g4), add_zero]
-                · rw [ite_eq_right g4, ite_eq_right g4]
-                  by_cases g5 : x.val = 3 ∧ y.val = 1
-                  · rw [ite_eq_left g5, ite_eq_left g5, ite_eq_right (hno 3 1 g5), add_zero]
-                  · rw [ite_eq_right g5, ite_eq_right g5]
+          split_ifs <;> first | rfl | exact False.elim (hxy ⟨by omega, by omega⟩)
   have hns_u0 (F : G.RecFlow) : G.nextSwitchDest 0 (F 0) u0 = .node 2 := by
     simp only [nextSwitchDest_apply]; split_ifs <;> rfl
   have hns_u2 (F : G.RecFlow) : G.nextSwitchDest 0 (F 0) u2 = .node 1 := by
@@ -1287,10 +1378,10 @@ theorem literal_justOverflowing_counterexample (p : ℕ → ℕ) :
       G.recFlowLine (n + 1) = some (ofnFlow 1 (a + 2) (a + 1) (a + 1) a) ∧
       G.recFlowLine (n + 2) = some (ofnFlow 1 (a + 2) (a + 1) (a + 1) (a + 1)) ∧
       G.recFlowLine (n + 4) = some (ofnFlow 1 (a + 3) (a + 2) (a + 1) (a + 1)) := by
+    have hm1 : G.currVertex 0 (ofnFlow 1 (a + 2) (a + 1) a a 0) = .node 1 :=
+      hcur_mk _ _ _ _ 1 1 rfl (by omega) (by omega) (by omega) (by omega)
     have h1 : G.recFlowLine (n + 1) = some (ofnFlow 1 (a + 2) (a + 1) (a + 1) a) := by
-      rw [hstep_ln u1 (.node 3) h0
-        (hcur_mk _ _ _ _ 1 1 rfl (by omega) (by omega) (by omega) (by omega))
-        (hns_u1_ne _ _ _ _)]
+      rw [hstep_ln u1 (.node 3) h0 hm1 (hns_u1_ne _ _ _ _)]
       exact congrArg some (hadd_e _ _ _ _ _ 1 3 (by decide))
     have h2 : G.recFlowLine (n + 2) = some (ofnFlow 1 (a + 2) (a + 1) (a + 1) (a + 1)) := by
       rw [show n + 2 = (n + 1) + 1 by omega, hstep_ln u3 (.node 1) h1
@@ -1306,8 +1397,7 @@ theorem literal_justOverflowing_counterexample (p : ℕ → ℕ) :
       exact congrArg some (hadd_e _ _ _ _ _ 2 1 (by decide))
     exact ⟨h1, h2, h4⟩
   have h4a : ∀ a : ℕ, G.recFlowLine (4 * a + 4) = some (ofnFlow 1 (a + 2) (a + 1) a a) := by
-    intro a
-    induction a with
+    intro a; induction a with
     | zero =>
       have hz : G.zeroFlow = ofnFlow 0 0 0 0 0 := by
         funext l ⟨v1, v2⟩
@@ -1333,11 +1423,10 @@ theorem literal_justOverflowing_counterexample (p : ℕ → ℕ) :
   let a := M - 1
   have ha2 : a + 2 = M + 1 := by omega
   have ha1 : a + 1 = M := by omega
-  let X₁ := ofnFlow 1 (M + 1) M a a
-  let Y := ofnFlow 1 (M + 1) M M a
+  let X₁ := ofnFlow 1 (M + 1) M a a; let Y := ofnFlow 1 (M + 1) M M a
   let X₂ := ofnFlow 1 (M + 1) M M M
   have hlX₁ : G.recFlowLine (4 * a + 4) = some X₁ := by simpa only [X₁, ha2, ha1] using h4a a
-  obtain ⟨hlY, hlX₂, -⟩ := hcyc (4 * a + 4) a (by simpa only [ha2, ha1] using hlX₁)
+  obtain ⟨hlY, hlX₂, -⟩ := hcyc (4 * a + 4) a (h4a a)
   simp only [ha2, ha1] at hlY hlX₂
   have hcvX₁ : G.currVertex 0 (X₁ 0) = .node 1 :=
     hcur_mk _ _ _ _ 1 1 rfl (by omega) (by omega) (by omega) (by omega)
@@ -1351,10 +1440,8 @@ theorem literal_justOverflowing_counterexample (p : ℕ → ℕ) :
      fun _ ⟨v1, v2⟩ _ => by
        cases v1 <;> cases v2 <;> dsimp only [ofnFlow] <;> try omega
        split_ifs <;> omega⟩
-  have hmem21 : e21 ∈ G.flowEdges 0 := by
-    rw [hfe]; exact Finset.mem_insert_of_mem (Finset.mem_insert_self _ _)
-  have hmem31 : e31 ∈ G.flowEdges 0 := by
-    rw [hfe]; simp only [Finset.mem_insert, Finset.mem_singleton, or_true]
+  have hmem21 : e21 ∈ G.flowEdges 0 := by rw [hfe]; simp
+  have hmem31 : e31 ∈ G.flowEdges 0 := by rw [hfe]; simp
   have hlit_jo (c4 c5 : ℕ) (hc4 : c4 ≤ M) (hc5 : c5 ≤ M)
       (hcv : G.currVertex 0 (ofnFlow 1 (M + 1) M c4 c5 0) = .node 1) :
       let F := ofnFlow 1 (M + 1) M c4 c5
@@ -1367,8 +1454,7 @@ theorem literal_justOverflowing_counterexample (p : ℕ → ℕ) :
       rw [isCompleteRSF_iff, mem_completeComps_iff, hcv]; exact hnsrc 1 (by decide)
     refine ⟨⟨hnc, ⟨0, e21⟩, ⟨hmem21, hcv.symm, rfl⟩, fun ⟨l, e⟩ ⟨hem, _, hval⟩ => ?_⟩,
       fun ⟨_, l, e, hem, hpost⟩ => ?_⟩
-    · obtain rfl := Subsingleton.elim l 0
-      dsimp only at hem hval; rw [hfe] at hem
+    · obtain rfl := Subsingleton.elim l 0; dsimp only at hem hval; rw [hfe] at hem
       simp only [Finset.mem_insert, Finset.mem_singleton] at hem
       rcases hem with rfl | rfl | rfl | rfl | rfl
       · change 1 = M + 1 at hval; omega
@@ -1376,42 +1462,37 @@ theorem literal_justOverflowing_counterexample (p : ℕ → ℕ) :
       · change M = M + 1 at hval; omega
       · change c4 = M + 1 at hval; omega
       · change c5 = M + 1 at hval; omega
-    · obtain rfl := Subsingleton.elim l 0
-      rw [hcv] at hpost; rw [hfe] at hem
+    · obtain rfl := Subsingleton.elim l 0; rw [hcv] at hpost; rw [hfe] at hem
       simp only [Finset.mem_insert, Finset.mem_singleton] at hem
-      rcases hem with rfl | rfl | rfl | rfl | rfl
-      · change (1 = M + 1 ∧ _) ∨ M + 1 < 1 at hpost; omega
-      · exact hpost.elim (fun h => h.2 rfl) fun h => by change M + 1 < M + 1 at h; omega
-      · change (M = M + 1 ∧ _) ∨ M + 1 < M at hpost; omega
-      · change (c4 = M + 1 ∧ _) ∨ M + 1 < c4 at hpost; omega
-      · change (c5 = M + 1 ∧ _) ∨ M + 1 < c5 at hpost; omega
+      rcases hpost with ⟨h1, h2⟩ | hlt
+      · rcases hem with rfl | rfl | rfl | rfl | rfl
+        · change 1 = M + 1 at h1; omega
+        · exact h2 rfl
+        · change M = M + 1 at h1; omega
+        · change c4 = M + 1 at h1; omega
+        · change c5 = M + 1 at h1; omega
+      · rcases hem with rfl | rfl | rfl | rfl | rfl <;>
+          first | (change M + 1 < 1 at hlt; omega) | (change M + 1 < M + 1 at hlt; omega) |
+            (change M + 1 < M at hlt; omega) | (change M + 1 < c4 at hlt; omega) |
+            (change M + 1 < c5 at hlt; omega)
   have hY_po : ¬G.IsCompleteRSF Y ∧ ∃ (l : Fin 1), ∃ e ∈ G.flowEdges l,
       (Y l e = M + 1 ∧ e.2 ≠ G.currVertex l (Y l)) ∨ M + 1 < Y l e :=
     ⟨by rw [isCompleteRSF_iff, mem_completeComps_iff, hcvY]; exact hnsrc 3 (by decide),
       0, e21, hmem21, .inl ⟨rfl, by rw [hcvY]; exact hne_nd (by decide)⟩⟩
-  have hX₁_ne_X₂ : X₁ ≠ X₂ := fun h => by
-    have hval : a = M := congrFun (congrFun h 0) e31; omega
+  have hX₁_ne_X₂ : X₁ ≠ X₂ := fun h => by have : a = M := congrFun (congrFun h 0) e31; omega
   have hX₂_nz : X₂ ≠ G.zeroFlow := fun h => Nat.one_ne_zero (congrFun (congrFun h 0) e02)
   have hsub : G.subUnitFlow X₂ 0 e31 = Y := by
     have hYX : G.addFlow Y (G.unitFlow 0 e31) = ofnFlow 1 (M + 1) M M (a + 1) :=
       hadd_e 1 (M + 1) M M a 3 1 (by decide)
-    rw [ha1] at hYX
-    change G.addFlow Y (G.unitFlow 0 e31) = X₂ at hYX
-    rw [← hYX]; exact G.subUnitFlow_addFlow_cancel Y 0 e31
-  exact ⟨X₁, Y, X₂, hX₁_ne_X₂, hX₂_nz,
+    rw [ha1] at hYX; dsimp only [X₂]; rw [← hYX]; exact G.subUnitFlow_addFlow_cancel Y 0 e31
+  exact ⟨X₁, Y, X₂, hX₁_ne_X₂, hX₂_nz, hbnd _ _ _ _ le_rfl (by omega) (by omega) (by omega),
     hbnd _ _ _ _ le_rfl (by omega) (by omega) (by omega),
     hbnd _ _ _ _ le_rfl (by omega) (by omega) (by omega),
-    hbnd _ _ _ _ le_rfl (by omega) (by omega) (by omega),
-    (G.recFlowLine_isRunLikeRSF hlX₁).1,
-    (G.recFlowLine_isRunLikeRSF hlY).1,
+    (G.recFlowLine_isRunLikeRSF hlX₁).1, (G.recFlowLine_isRunLikeRSF hlY).1,
     (G.recFlowLine_isRunLikeRSF hlX₂).1,
-    (hlit_jo a a (by omega) (by omega) hcvX₁).1,
-    (hlit_jo a a (by omega) (by omega) hcvX₁).2,
-    hY_po,
-    (hlit_jo M M le_rfl le_rfl hcvX₂).1,
-    (hlit_jo M M le_rfl le_rfl hcvX₂).2,
+    (hlit_jo a a (by omega) (by omega) hcvX₁).1, (hlit_jo a a (by omega) (by omega) hcvX₁).2,
+    hY_po, (hlit_jo M M le_rfl le_rfl hcvX₂).1, (hlit_jo M M le_rfl le_rfl hcvX₂).2,
     ⟨e31, hmem31, show 0 < M by omega, hsub⟩⟩
-
+attribute [nolint defsWithUnderscore] instDecidableIsOverflowing
 end RecArrivalGraph
-
 end Papers.arxiv_2310_01004

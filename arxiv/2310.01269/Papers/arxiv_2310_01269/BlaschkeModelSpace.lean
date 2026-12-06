@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Javad Mashreghi, William Verreault,
-   "Nonlinear expansions in reproducing kernel Hilbert spaces", arXiv:2310.01269,
+   "Nonlinear expansions in reproducing kernel Hilbert spaces", arXiv:2310.01269v1,
    https://arxiv.org/abs/2310.01269, DOI: https://doi.org/10.1007/s43670-023-00069-3. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -22,23 +22,23 @@ import Mathlib.Analysis.Complex.CauchyIntegral
 /-!
 # Finite Blaschke Factorization, Model Spaces, and Repaired Blaschke-Sequence Unwinding
 
-Formalizes Sections 5.3--5.4 (`\label{Blaschke-section}`, lines 557--650) of Javad Mashreghi and
-William Verreault, *Nonlinear expansions in reproducing kernel Hilbert spaces* (`arXiv:2310.01269`),
-together with the Erratum #3 counterexample and sharp repair for `Cor:hp-non-blaschke`:
+Formalizes Sections 5.3--5.4 (`main.tex:557-650`) of Javad Mashreghi and
+William Verreault, *Nonlinear expansions in reproducing kernel Hilbert spaces*
+(`arXiv:2310.01269v1`), together with the counterexample and sharp repair for Corollary 5.8:
 
-1. **First-stage finite Blaschke factorization & unwinding reduction** (lines 557--606):
+1. **First-stage finite Blaschke factorization & unwinding reduction** (`main.tex:557-606`):
    `exists_finiteBlaschke_factorization_entire` extracts all zeros with multiplicity of
    $F(z) - F(0)$ in $\mathbb{D}$ into a finite Blaschke product $\mathbf{B}_1 = B_N$ with
    $\lambda_0 = 0$ and nowhere-vanishing analytic cofactor $F_1$ on an enlarged disc
    (`1 < R'`); `blaschke_unwinding_first_stage` proves the vanishing of
    the first $N - 1$ Blaschke unwinding coefficients and splits off $F(0) + F_1(0) \mathbf{B}_1$.
-2. **Blaschke-sequence model-space orthogonal decomposition** (lines 633--646):
+2. **Blaschke-sequence model-space orthogonal decomposition** (`main.tex:633-646`):
    `modelSpace_takenakaMalmquist_orthonormal` establishes orthonormality, membership in the model
    space $K_B = \ker T_{\bar B} = \mathrm{ran}\, Q_B = (B H^2)^\perp$, and the Fourier
-   coefficient identity; `blaschke_dec_ortho_two` proves `\label{E:dec-f-ortho2}` for every
+   coefficient identity; `blaschke_dec_ortho_two` proves Equation (5.9) for every
    $f \in H^2(\mathbb{D})$.
-3. **Erratum #3 counterexample and sharp repair** (`\label{Cor:hp-non-blaschke}`, lines 612--630):
-   `cor_hp_non_blaschke_counterexample` proves that `Cor:hp-non-blaschke` fails as stated even
+3. **Counterexample and sharp repair for Corollary 5.8** (`main.tex:612-630`):
+   `cor_hp_non_blaschke_counterexample` proves that Corollary 5.8 fails as stated even
    for the constant function $F \equiv 1$ and $\lambda_n = 1 - 2^{-(n+1)}$ (where the series terms
    vanish identically while $(B T_{\bar B} 1 + 1)(0) = |B(0)|^2 + 1 > 1 = F(0)$);
    `blaschke_unwinding_blaschke_repaired` proves the exact $H^2(\mathbb{D})$ convergence holding
@@ -56,12 +56,12 @@ together with the Erratum #3 counterexample and sharp repair for `Cor:hp-non-bla
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2310.01269`, Sections 5.3--5.4):
-- `\label{E:tmp-f0-f0}`, `\label{E:rep-bwin-2}` (lines 557--606):
+In `main.tex` (`arXiv:2310.01269v1`, Sections 5.3--5.4):
+- Equations (5.5)--(5.7) (`main.tex:557-606`):
   `exists_finiteBlaschke_factorization_entire`, `blaschke_unwinding_first_stage`.
-- `\label{E:dec-f-ortho2}` (lines 633--646): `blaschke_dec_ortho_two`,
+- Equation (5.9) (`main.tex:633-646`): `blaschke_dec_ortho_two`,
   `modelSpace_takenakaMalmquist_orthonormal`.
-- `\label{Cor:hp-non-blaschke}` (lines 612--630): `cor_hp_non_blaschke_counterexample`,
+- Corollary 5.8 (`main.tex:612-630`): `cor_hp_non_blaschke_counterexample`,
   `blaschke_unwinding_blaschke_repaired`.
 
 ## Formalization Notes
@@ -342,8 +342,8 @@ private lemma analyticOrderAt_finiteBlaschkeProd_eq {N : ℕ} (σ : Fin N → �
           (TauCeti.one_sub_conj_mul_ne_zero_of_mem_ball hw ha)
       simp [haw, han.analyticOrderAt_eq_zero.mpr hne0]
 
-/-- **First-stage finite Blaschke factorization** (`E:tmp-f0-f0`, `E:tmp-f0-f02`, `main.tex`,
-lines 558--569): if $F$ is a non-constant entire function, then $F(z) - F(0)$ factors on an
+/-- **First-stage finite Blaschke factorization** (Equations (5.5)--(5.6),
+`main.tex:558-569`): if $F$ is a non-constant entire function, then $F(z) - F(0)$ factors on an
 enlarged disc $B(0, R')$ ($1 < R'$) as $\mathbf{B}_1(z) F_1(z)$, where
 $\mathbf{B}_1(z) = \prod_{i=0}^{N-1} \frac{\lambda_i - z}{1 - \bar\lambda_i z}$ is a finite
 Blaschke product ($N \ge 1$, $\lambda_0 = 0$) collecting all zeros of $F(z) - F(0)$ in $\mathbb{D}$
@@ -534,7 +534,7 @@ private lemma prod_Ico_split_blaschke (lam : ℕ → ℂ) (hlam : ∀ n, lam n �
     bcfZeroExtend_blaschkeSeqPartialProd_of_mem _ _ n hz,
     bcfZeroExtend_prod_Ico hlam n N hz, (Finset.prod_range_mul_prod_Ico _ hnN).symm]
 
-/-- **Equation `(E:rep-bwin-2)`** (`main.tex`, lines 573--605): given a first-stage finite
+/-- **Equation (5.7)** (`main.tex:573-605`): given a first-stage finite
 Blaschke factorization $F(z) - F(0) = B_N(z) F_1(z)$ ($N \ge 1$, $\lambda_0 = \lambda_N = 0$,
 $F_1$ holomorphic on $B(0, R')$ with $1 < R'$) extended to a non-Blaschke sequence $(\lambda_n)$
 in $\mathbb{D}$, we have $T_{\bar B_n} f = (\prod_{k=n}^{N-1} b_{\lambda_k}) f_1$ for
@@ -770,7 +770,7 @@ private lemma bcfZeroExtend_hardyPartialProd_normalized (lam : ℕ → ℂ)
       bcfZeroExtend_normalizedPaperBlaschkeFactor (lam m) (hlam m) hz,
       Finset.prod_range_succ]
 
-/-- **Equation `(E:dec-f-ortho2)`** (`main.tex`, lines 633--637): for every Blaschke sequence
+/-- **Equation (5.9)** (`main.tex:633-637`): for every Blaschke sequence
 $(\lambda_n)$ in $\mathbb{D}$ and every $f \in H^2(\mathbb{D})$,
 $$f = B T_{\bar B} f + \sum_{n=0}^{\infty} (1 - |\lambda_n|^2) (T_{\bar B_n} f)(\lambda_n)
 B_n k_{\lambda_n}$$
@@ -931,14 +931,14 @@ theorem modelSpace_takenakaMalmquist_orthonormal {lam : ℕ → ℂ} (hbl : IsBl
 
 end ModelSpaceBlaschkeDecomposition
 
-section ErratumThree
+section BlaschkeUnwindingCounterexample
 
-/-- **Counterexample to `Cor:hp-non-blaschke`** (`main.tex`, lines 612--630): for the Blaschke
+/-- **Counterexample to Corollary 5.8** (`main.tex:612-630`): for the Blaschke
 sequence $\lambda_n = 1 - 2^{-(n+1)}$ and the entire constant function $F(z) \equiv 1$, every term
 in $\sum_{n=0}^{\infty} ((T_{\bar B_{n+1}} f)(\lambda_{n+1}) - \bar\lambda_n
 (T_{\bar B_n} f)(\lambda_n)) B_{n+1}$ vanishes identically, $f(\lambda_0) = 1$, and yet
 $(B T_{\bar B} f + 1)(0) = |B(0)|^2 + 1 > 1 = f(0)$, so the formula stated in
-`Cor:hp-non-blaschke` fails to converge to $f$. -/
+Corollary 5.8 fails to converge to $f$. -/
 theorem cor_hp_non_blaschke_counterexample :
     let lam : ℕ → ℂ := fun n ↦ ((1 - (1 / 2 : ℝ) ^ (n + 1) : ℝ) : ℂ)
     let F : ℂ → ℂ := fun _ ↦ 1
@@ -1071,8 +1071,8 @@ theorem cor_hp_non_blaschke_counterexample :
     hlim.congr fun N ↦ hconst_sum N
   exact hval_ne (tendsto_nhds_unique tendsto_const_nhds hconst_lim)
 
-/-- **Repaired Blaschke-sequence unwinding expansion** (repair of `Cor:hp-non-blaschke`,
-`main.tex`, lines 612--630): for every Blaschke sequence $(\lambda_n)$ in $\mathbb{D}$ and every
+/-- **Repaired Blaschke-sequence unwinding expansion** (repair of Corollary 5.8,
+`main.tex:612-630`): for every Blaschke sequence $(\lambda_n)$ in $\mathbb{D}$ and every
 $f \in H^2(\mathbb{D})$ (not even assuming $f$ is entire), retaining the telescoping boundary term
 $-\bar\lambda_N (T_{\bar B_N} f)(\lambda_N) B_{N+1}$ gives unconditional convergence in
 $H^2(\mathbb{D})$:
@@ -1103,7 +1103,7 @@ theorem blaschke_unwinding_blaschke_repaired {lam : ℕ → ℂ} (hbl : IsBlasch
   dsimp only [Function.comp_apply]
   rw [paperBlaschke_telescoping_identity' lam hbl.1 f N]
 
-end ErratumThree
+end BlaschkeUnwindingCounterexample
 
 end
 

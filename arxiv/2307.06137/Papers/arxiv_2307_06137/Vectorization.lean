@@ -20,13 +20,13 @@ import Mathlib.Analysis.Calculus.FDeriv.Basic
 # Half-Vectorization, Exact Contraction, and Quadratic Gradient Structure
 
 Formalization of the Appendix C half-vectorization operators (`vechStar`, `vechStarInv`,
-`vecStar`, `vecStarInv`) for `arXiv:2307.06137v1`, together with dimension formulas, errata
-counterexamples, the exact contraction identity for `mCriterion`, and the Fréchet derivative and
-Hessian factorization of `mCriterion`.
+`vecStar`, `vecStarInv`) for `arXiv:2307.06137v1`, together with dimension formulas,
+discrepancy counterexamples, the exact contraction identity for `mCriterion`, and the Fréchet
+derivative and Hessian factorization of `mCriterion`.
 
 ## Main declarations
 
-- **Cardinalities & Appendix C errata**: `card_freeAugIdx`, `card_freeAugIdx_prod`,
+- **Cardinalities & Appendix C discrepancies**: `card_freeAugIdx`, `card_freeAugIdx_prod`,
   `errata_appendix_c_vecStar_dim_counterexample`, `errata_appendix_c_vecStar_dim_one`,
   `errata_appendix_c_index_range_counterexample`.
 - **Linear equivalences**: `xiSpaceEquivFreeAugIdx`, `identBasicTensorEquiv`, together with
@@ -47,7 +47,7 @@ open scoped Kronecker Matrix RealInnerProductSpace
 
 namespace Papers.arxiv_2307_06137
 
-/-! ### 1. Cardinalities and Appendix C Errata -/
+/-! ### 1. Cardinalities and Appendix C Discrepancies -/
 
 private def freeAugIdxEquivSigma (d : ℕ) : freeAugIdx d ≃ Σ p : Fin d, Fin (p.1 + 2) where
   toFun idx := ⟨idx.1.1, ⟨idx.1.2.1, Nat.lt_succ_of_le idx.2⟩⟩
@@ -86,7 +86,7 @@ theorem card_freeAugIdx_prod (d₁ d₂ : ℕ) :
           rw [two_mul_card_freeAugIdx d₁, two_mul_card_freeAugIdx d₂]; ring
   rw [← h4, Nat.mul_div_right _ (by decide)]
 
-/-- Appendix C dimension erratum: for all $d_1, d_2 \ge 1$, the source formula
+/-- Appendix C dimension discrepancy: for all $d_1, d_2 \ge 1$, the source formula
 $d_1(d_1+1)d_2(d_2+1)/4$ is strictly smaller than the true parameter dimension. -/
 theorem errata_appendix_c_vecStar_dim_counterexample {d₁ d₂ : ℕ} (hd₁ : 1 ≤ d₁) (hd₂ : 1 ≤ d₂) :
     d₁ * (d₁ + 1) * d₂ * (d₂ + 1) / 4 < Fintype.card (freeAugIdx d₁ × freeAugIdx d₂) := by
@@ -109,7 +109,7 @@ theorem errata_appendix_c_vecStar_dim_one :
   refine ⟨by decide, ?_⟩
   rw [card_freeAugIdx_prod]
 
-/-- Appendix C index-range erratum: at $d_2 = 1$, $1 \le r \le d_2,\, r + 2 \le s \le d_2 + 1$
+/-- Appendix C index-range discrepancy: at $d_2 = 1$, $1 \le r \le d_2,\, r + 2 \le s \le d_2 + 1$
 (`rs.1.1 + 1 < rs.2.1`) is empty, whereas `freeAugIdx 1` has cardinality $2$. -/
 theorem errata_appendix_c_index_range_counterexample :
     IsEmpty {rs : Fin 1 × Fin 2 // rs.1.1 + 1 < rs.2.1} ∧ Fintype.card (freeAugIdx 1) = 2 := by
@@ -147,6 +147,7 @@ theorem vechStarInv_vechStar_xiToAugMat {d : ℕ} (x : XiSpace d) :
       simp [vechStarInv_V_of_lt _ hlt, vechStar_apply, xiToAugMat_succ_col, hsym]
 
 /-- Linear equivalence $\mathrm{vech}^* : \Xi_d \xrightarrow{\sim} \mathbb{R}^{d(d+3)/2}$. -/
+@[nolint defsWithUnderscore]
 def xiSpaceEquivFreeAugIdx (d : ℕ) : XiSpace d ≃ₗ[ℝ] (freeAugIdx d → ℝ) where
   toFun x := vechStar (xiToAugMat x)
   invFun := vechStarInv
@@ -161,8 +162,7 @@ def xiSpaceEquivFreeAugIdx (d : ℕ) : XiSpace d ≃ₗ[ℝ] (freeAugIdx d → �
 
 @[simp]
 theorem xiSpaceEquivFreeAugIdx_apply (d : ℕ) (x : XiSpace d) :
-    xiSpaceEquivFreeAugIdx d x = vechStar (xiToAugMat x) := by
-  rfl
+    xiSpaceEquivFreeAugIdx d x = vechStar (xiToAugMat x) := by rfl
 
 @[simp]
 theorem xiSpaceEquivFreeAugIdx_symm_apply (d : ℕ) (z : freeAugIdx d → ℝ) :
@@ -222,6 +222,7 @@ theorem vecStarInv_vecStar {d₁ d₂ : ℕ} {B : Tensor4 d₁ d₂} (hB : IsIde
 
 /-- Additive commutative group structure on the identifiable basic tensor subspace
 $\mathcal{B}^*$. -/
+@[nolint defsWithUnderscore]
 scoped instance instAddCommGroupIdentBasicTensor {d₁ d₂ : ℕ} :
     AddCommGroup {B : Tensor4 d₁ d₂ // IsIdentBasicTensor B} :=
   let _ : Zero {B : Tensor4 d₁ d₂ // IsIdentBasicTensor B} :=
@@ -245,6 +246,7 @@ scoped instance instAddCommGroupIdentBasicTensor {d₁ d₂ : ℕ} :
     (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
 
 /-- Real vector space structure on the identifiable basic tensor subspace $\mathcal{B}^*$. -/
+@[nolint defsWithUnderscore]
 scoped instance instModuleIdentBasicTensor {d₁ d₂ : ℕ} :
     Module ℝ {B : Tensor4 d₁ d₂ // IsIdentBasicTensor B} :=
   let _ : SMul ℝ {B : Tensor4 d₁ d₂ // IsIdentBasicTensor B} :=
@@ -254,18 +256,20 @@ scoped instance instModuleIdentBasicTensor {d₁ d₂ : ℕ} :
     { toFun := Subtype.val, map_zero' := rfl, map_add' := fun _ _ ↦ rfl } (fun _ _ ↦ rfl)
 
 private lemma coe_zero_identBasicTensor {d₁ d₂ : ℕ} :
-    ((0 : {B : Tensor4 d₁ d₂ // IsIdentBasicTensor B}) : Tensor4 d₁ d₂) = 0 := rfl
+    ((0 : {B : Tensor4 d₁ d₂ // IsIdentBasicTensor B}) : Tensor4 d₁ d₂) = 0 := by rfl
 
 private lemma coe_add_identBasicTensor {d₁ d₂ : ℕ}
     (B₁ B₂ : {B : Tensor4 d₁ d₂ // IsIdentBasicTensor B}) :
-    ((B₁ + B₂ : {B : Tensor4 d₁ d₂ // IsIdentBasicTensor B}) : Tensor4 d₁ d₂) = B₁.1 + B₂.1 := rfl
+    ((B₁ + B₂ : {B : Tensor4 d₁ d₂ // IsIdentBasicTensor B}) : Tensor4 d₁ d₂) = B₁.1 + B₂.1 := by
+  rfl
 
 private lemma coe_smul_identBasicTensor {d₁ d₂ : ℕ} (c : ℝ)
     (B : {B : Tensor4 d₁ d₂ // IsIdentBasicTensor B}) :
-    ((c • B : {B : Tensor4 d₁ d₂ // IsIdentBasicTensor B}) : Tensor4 d₁ d₂) = c • B.1 := rfl
+    ((c • B : {B : Tensor4 d₁ d₂ // IsIdentBasicTensor B}) : Tensor4 d₁ d₂) = c • B.1 := by rfl
 
 /-- Linear equivalence $\mathrm{vec}^* : \mathcal{B}^* \xrightarrow{\sim}
 \mathbb{R}^{d_1(d_1+3)d_2(d_2+3)/4}$. -/
+@[nolint defsWithUnderscore]
 def identBasicTensorEquiv (d₁ d₂ : ℕ) :
     {B : Tensor4 d₁ d₂ // IsIdentBasicTensor B} ≃ₗ[ℝ] (freeAugIdx d₁ × freeAugIdx d₂ → ℝ) where
   toFun B := vecStar B.1
@@ -361,6 +365,7 @@ theorem mCriterion_eq_xiNormSq_vechStarInv {d₁ d₂ : ℕ} (m₂Star : Euclide
 
 /-- Gram matrix of `xiInner m₂Star S₂Star` in the `vechStarInv` coordinate basis of
 `freeAugIdx d₂`. -/
+@[nolint defsWithUnderscore]
 def refInnerMatrix {d₂ : ℕ} (m₂Star : EuclideanSpace ℝ (Fin d₂))
     (S₂Star : Matrix (Fin d₂) (Fin d₂) ℝ) : Matrix (freeAugIdx d₂) (freeAugIdx d₂) ℝ :=
   Matrix.of fun i j ↦
@@ -502,6 +507,7 @@ theorem mCriterion_eq_dotProduct_mulVec {d₁ d₂ : ℕ} (m₂Star : EuclideanS
 
 /-- Coordinate multiplicity weight in the Frobenius inner product on symmetric augmented
 matrices: $1$ on the mean column and covariance diagonal, $2$ on strictly subdiagonal entries. -/
+@[nolint defsWithUnderscore]
 def offDiagWeight {d₂ : ℕ} (idx : freeAugIdx d₂) : ℝ :=
   if idx.1.2.1 = 0 ∨ idx.1.2.1 = idx.1.1.1 + 1 then 1 else 2
 
@@ -602,6 +608,7 @@ theorem refInnerMatrix_zero_one_eq_diagonal {d₂ : ℕ} :
 
 /-- Exact gradient $\nabla_\theta m_\theta(x, y)$ of `mCriterion` with respect to
 $\theta \in \mathbb{R}^{d_1(d_1+3)d_2(d_2+3)/4}$ (under symmetric `S₂Star`). -/
+@[nolint defsWithUnderscore]
 def mCriterionGrad {d₁ d₂ : ℕ} (m₂Star : EuclideanSpace ℝ (Fin d₂))
     (S₂Star : Matrix (Fin d₂) (Fin d₂) ℝ)
     (θ : EuclideanSpace ℝ (freeAugIdx d₁ × freeAugIdx d₂))

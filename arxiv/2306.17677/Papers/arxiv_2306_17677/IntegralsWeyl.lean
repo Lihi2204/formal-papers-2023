@@ -25,8 +25,8 @@ import Mathlib.Tactic.Ring
 /-!
 # Rotated Conformal Algebra, Liouville Multiplets, Weyl Order, and Product Integrals
 
-Formalizes Section 4 of `arXiv:2306.17677v1` (`L1235–1557`, Eqs. `\eqref{K'}`–`\eqref{Isym}`
-and Sec 4.5): the rotated `sl(2, ℝ)` conformal basis `K'_1, K'_2, K'_3, K'_+, K'_-`, exact
+Formalizes Section V of `arXiv:2306.17677v1` (`L1235–1557`, Eqs. (74)–(86)
+and Section V.E): the rotated `sl(2, ℝ)` conformal basis `K'_1, K'_2, K'_3, K'_+, K'_-`, exact
 `exp(θ ad_{K_1})` conjugation via closed-form `HasDerivAt` ODE and `HasSum` BCH Taylor series,
 Liouville multiplet descendants `I_{n,l}` and Weyl-ordered expansions, product-multiplet higher
 integrals `I^{n_1,n_2}_{n_1+n_2-2k}`, and the `I^{1,1}_0` Dunkl angular momentum singlet,
@@ -35,7 +35,7 @@ L1259, L1377, L1420, L1428, L1500, L1525–1527, and L1551–1553.
 
 ## Source correspondence
 
-- `main.tex`, Section 4 (`L1235–1557`).
+- `main.tex`, Section V (`L1235–1557`).
 -/
 
 noncomputable section
@@ -135,15 +135,15 @@ end PrivateHelpers
 
 section RotatedConformalBasis
 variable {N : ℕ} (K : Type*) [NormedField K] [NormedAlgebra ℝ K]
-/-- First rotated Lorentz generator `K'_1 = K_1` (Eq. `\eqref{K'}`). -/
+/-- First rotated Lorentz generator `K'_1 = K_1` (Eq. (74)). -/
 def rotK1 (g : K) : ConfigOp N K := conformalK1 K g
-/-- Second rotated Lorentz generator `K'_2 = -K_3` (Eq. `\eqref{K'23}`). -/
+/-- Second rotated Lorentz generator `K'_2 = -K_3` (Eq. (75)). -/
 def rotK2 (g : K) : ConfigOp N K := -conformalK3 K g
-/-- Third rotated Lorentz generator `K'_3 = K_2` (Eq. `\eqref{K'23}`). -/
+/-- Third rotated Lorentz generator `K'_3 = K_2` (Eq. (75)). -/
 def rotK3 (g : K) : ConfigOp N K := conformalK2 K g
-/-- Rotated raising generator `K'_+ = K'_1 + K'_2` (Eq. `\eqref{K'pm}`). -/
+/-- Rotated raising generator `K'_+ = K'_1 + K'_2` (Eq. (76)). -/
 def rotKPlus (g : K) : ConfigOp N K := rotK1 K g + rotK2 K g
-/-- Rotated lowering generator `K'_- = K'_1 - K'_2` (Eq. `\eqref{K'pm}`). -/
+/-- Rotated lowering generator `K'_- = K'_1 - K'_2` (Eq. (76)). -/
 def rotKMinus (g : K) : ConfigOp N K := rotK1 K g - rotK2 K g
 variable {K}
 theorem rotK1_def (g : K) : rotK1 (N := N) K g = conformalK1 K g := by rfl
@@ -163,17 +163,17 @@ theorem rotKMinus_def (g : K) : rotKMinus (N := N) K g = rotK1 K g - rotK2 K g :
 @[simp] theorem rotKMinus_apply (g : K) (f : SmoothConfigFun N K) :
     rotKMinus (N := N) K g f = conformalK1 K g f + (1 / 2 : K) • calogeroHam K g f := by
   simp [rotKMinus_def]
-/-- Explicit Dunkl form `K'_+ = \frac{1}{2} \sum_i \nabla_i^2` (Eq. `\eqref{K'pm}`). -/
+/-- Explicit Dunkl form `K'_+ = \frac{1}{2} \sum_i \nabla_i^2` (Eq. (76)). -/
 theorem rotKPlus_eq_dunklSq (g : K) : rotKPlus (N := N) K g =
     (1 / 2 : K) • ∑ i : Fin N, dunklOp K g i ^ 2 := by
   rw [rotKPlus_def, rotK1_def, rotK2_def, ← sub_eq_add_neg, conformalK1_sub_conformalK3]
-/-- Free-Hamiltonian relation `K'_+ = -H_0` (Eq. `\eqref{K'pm}`). -/
+/-- Free-Hamiltonian relation `K'_+ = -H_0` (Eq. (76)). -/
 theorem rotKPlus_eq_neg_calogeroFreeHam (g : K) : rotKPlus (N := N) K g =
     -calogeroFreeHam K g := by rw [rotKPlus_eq_dunklSq, calogeroFreeHam_def, neg_smul, neg_neg]
-/-- Explicit radial form `K'_- = \frac{1}{2} r^2` (Eq. `\eqref{K'pm}`). -/
+/-- Explicit radial form `K'_- = \frac{1}{2} r^2` (Eq. (76)). -/
 theorem rotKMinus_eq_rSq (g : K) : rotKMinus (N := N) K g = (1 / 2 : K) • mulOp (rSqFun K) :=
   by rw [rotKMinus_def, rotK1_def, rotK2_def, sub_neg_eq_add, conformalK1_add_conformalK3]
-/-- Radial form `K'_3 = -\frac{1}{2} r \partial_r - \frac{N}{4}` (Eq. `\eqref{K'23}`). -/
+/-- Radial form `K'_3 = -\frac{1}{2} r \partial_r - \frac{N}{4}` (Eq. (75)). -/
 theorem rotK3_eq_radial (g : K) : rotK3 (N := N) K g =
     -(1 / 2 : K) • radialDerivOp K - ((N : K) / 4) • 1 := by rw [rotK3_def, conformalK2_eq_radial]
 /-- Explicit radial differential form `-2 K'_3 = r \partial_r + \frac{N}{2}` (L1297). -/
@@ -354,7 +354,7 @@ private lemma adOp_add (A B : ConfigOp N K) : adOp (A + B) = adOp A + adOp B :=
 private lemma adOp_sub (A B : ConfigOp N K) : adOp (A - B) = adOp A - adOp B :=
   LinearMap.ext (ring_sub_lie A B)
 private lemma adOp_neg (A : ConfigOp N K) : adOp (-A) = -adOp A := LinearMap.ext (ring_neg_lie A)
-/-- Iterated adjoint action `(ad_{K_1})^n(X)` (Eq. `\eqref{K'}`). -/
+/-- Iterated adjoint action `(ad_{K_1})^n(X)` (Eq. (74)). -/
 def adK1Pow (g : K) (n : ℕ) (X : ConfigOp N K) : ConfigOp N K :=
   ((adOp (conformalK1 (N := N) K g))^[n]) X
 theorem adK1Pow_def (g : K) (n : ℕ) (X : ConfigOp N K) :
@@ -690,13 +690,13 @@ end RotatedConformalBasis
 
 section LiouvilleMultipletsAndWeyl
 variable {N : ℕ} (K : Type*) [NormedField K] [NormedAlgebra ℝ K]
-/-- Liouville integral of motion `I_n = \sum_{i=1}^N \nabla_i^n` (Eq. `\eqref{In}`). -/
+/-- Liouville integral of motion `I_n = \sum_{i=1}^N \nabla_i^n` (Eq. (77)). -/
 def liouvilleInt (g : K) (n : ℕ) : ConfigOp N K := ∑ i : Fin N, dunklOp K g i ^ n
-/-- Conformal multiplet descendant `I_{n,l} = (\hat K'_-)^l I_n` (Eq. `\eqref{Inl}`). -/
+/-- Conformal multiplet descendant `I_{n,l} = (\hat K'_-)^l I_n` (Eq. (80)). -/
 def liouvilleDesc (g : K) (n l : ℕ) : ConfigOp N K :=
   ((fun X : ConfigOp N K ↦ ⁅rotKMinus (N := N) K g, X⁆)^[l]) (liouvilleInt K g n)
 /-- Adjoint conformal Casimir `\hat K^2 = \hat K_1^2 - \hat K_2^2 - \hat K_3^2`
-on `ConfigOp N K` (Eq. `\eqref{K'sq}`). -/
+on `ConfigOp N K` (Eq. (83)). -/
 def adConformalCasimir (g : K) : ConfigOp N K →ₗ[K] ConfigOp N K :=
   adOp (conformalK1 (N := N) K g) ^ 2 - adOp (conformalK2 (N := N) K g) ^ 2 -
     adOp (conformalK3 (N := N) K g) ^ 2
@@ -758,7 +758,7 @@ theorem rotK3_comm_liouvilleDesc (g : K) (n l : ℕ) :
 private lemma rotKPlus_comm_rotKMinus (g : K) :
     ⁅rotKPlus (N := N) K g, rotKMinus (N := N) K g⁆ = -(2 : K) • rotK3 K g := by
   rw [← ring_lie_skew (rotKPlus (N := N) K g) (rotKMinus K g), rotKMinus_comm_rotKPlus, neg_smul]
-/-- Raising action `\hat K'_+ I_{n,l} = -l(n-l+1) I_{n,l-1}` for `l ≤ n` (Eq. `\eqref{HInl}`). -/
+/-- Raising action `\hat K'_+ I_{n,l} = -l(n-l+1) I_{n,l-1}` for `l ≤ n` (Eq. (81)). -/
 theorem rotKPlus_comm_liouvilleDesc (g : K) {n l : ℕ} (hln : l ≤ n) :
     ⁅rotKPlus (N := N) K g, liouvilleDesc (N := N) K g n l⁆ =
       -(((l * (n - l + 1) : ℕ) : K)) • liouvilleDesc K g n (l - 1) := by
@@ -774,7 +774,7 @@ theorem rotKPlus_comm_liouvilleDesc (g : K) {n l : ℕ} (hln : l ≤ n) :
       simp only [Nat.cast_mul, Nat.cast_add, Nat.cast_one, Nat.cast_sub (by omega : l' + 1 ≤ n),
         Nat.cast_sub hln]; field_simp [two_ne_zero_K K]; ring
 /-- Free-Hamiltonian action `[H_0, I_{n,l}] = l(n-l+1) I_{n,l-1}` for `l ≤ n`
-(Eq. `\eqref{HInl}`). -/
+(Eq. (81)). -/
 theorem calogeroFreeHam_comm_liouvilleDesc (g : K) {n l : ℕ} (hln : l ≤ n) :
     ⁅calogeroFreeHam (N := N) K g, liouvilleDesc (N := N) K g n l⁆ =
       (((l * (n - l + 1) : ℕ) : K)) • liouvilleDesc K g n (l - 1) := by
@@ -845,7 +845,7 @@ theorem adConformalCasimir_comm_adOp_rotKMinus (g : K) :
       ← ring_lie_skew a3, adOp_comm, rotK2_comm_rotK3, adOp_neg, neg_neg]; abel
   rw [rotKMinus_def, adOp_sub, ring_lie_sub, hc1, hc2, sub_self]
 /-- Exact Casimir eigenvalue `\hat K^2 I_{n,l} = -s'(s'+1) I_{n,l}` with `s' = n / 2`
-(sharp repair of `\eqref{K'sq}`). -/
+(sharp repair of Eq. (83)). -/
 theorem adConformalCasimir_liouvilleDesc (g : K) (n l : ℕ) :
     adConformalCasimir (N := N) K g (liouvilleDesc K g n l) =
       -((n : K) / 2 * ((n : K) / 2 + 1)) • liouvilleDesc K g n l := by
@@ -876,7 +876,7 @@ theorem erratum_L1377_casimir_disproof (hN : 1 ≤ N) (g : K) :
     liouvilleDesc_zero, liouvilleInt_two, ← sub_eq_zero, ← sub_smul, smul_smul] at heq
   exact rotKPlus_ne_zero hN g ((smul_eq_zero.mp heq).resolve_left (by
     have := charZero_K K; norm_num))
-/-- Weyl-ordered expression for `I_{n,l}` when `l ≤ n` (Eq. `\eqref{IW}`). -/
+/-- Weyl-ordered expression for `I_{n,l}` when `l ≤ n` (Eq. (84)). -/
 theorem liouvilleDesc_eq_weylProd (g : K) {n l : ℕ} (hln : l ≤ n) :
     liouvilleDesc (N := N) K g n l =
       (-1 : K) ^ l • ((Nat.factorial n / Nat.factorial (n - l) : ℕ) : K) •
@@ -885,7 +885,7 @@ theorem liouvilleDesc_eq_weylProd (g : K) {n l : ℕ} (hln : l ≤ n) :
     Finset.smul_sum, Finset.smul_sum]; exact Finset.sum_congr rfl fun i _ ↦
     iterate_deriv_pow_eq_weylProd (adOp (rotKMinus K g)) (fun x y ↦ ring_lie_mul _ x y)
       (rotKMinus_comm_dunklOp g i) (rotKMinus_comm_coordMulOp g i) hln
-/-- First descendant `I_{n,1}` in explicit sum form (Eq. `\eqref{I1}`). -/
+/-- First descendant `I_{n,1}` in explicit sum form (Eq. (85)). -/
 theorem liouvilleDesc_one_eq_sum (g : K) (n : ℕ) : liouvilleDesc (N := N) K g n 1 =
     -∑ i : Fin N, ∑ k ∈ Finset.range n,
       dunklOp K g i ^ k * coordMulOp K i * dunklOp K g i ^ (n - 1 - k) := by
@@ -952,7 +952,7 @@ end LiouvilleMultipletsAndWeyl
 
 section ProductMultipletsAndAngMom
 variable {N : ℕ} {K : Type*} [NormedField K] [NormedAlgebra ℝ K]
-/-- Operator anticommutator `\{A, B\} = A B + B A` (Eq. `\eqref{Isym}`). -/
+/-- Operator anticommutator `\{A, B\} = A B + B A` (Eq. (86)). -/
 def antiCommOp (A B : ConfigOp N K) : ConfigOp N K := A * B + B * A
 theorem antiCommOp_def (A B : ConfigOp N K) : antiCommOp A B = A * B + B * A := by rfl
 @[simp] theorem antiCommOp_apply (A B : ConfigOp N K) (f : SmoothConfigFun N K) :
@@ -974,7 +974,7 @@ private lemma antiCommOp_smul_left (c : K) (A B : ConfigOp N K) : antiCommOp (c 
 private lemma antiCommOp_smul_right (c : K) (A B : ConfigOp N K) : antiCommOp A (c • B) =
     c • antiCommOp A B := by rw [antiCommOp_symm, antiCommOp_smul_left, antiCommOp_symm]
 variable (K)
-/-- Product-multiplet conserved integral `I^{n_1, n_2}_{n_1 + n_2 - 2k}` (Sec 4.4, L1491).
+/-- Product-multiplet conserved integral `I^{n_1, n_2}_{n_1 + n_2 - 2k}` (Section V.D, L1491).
 Uses `Nat.choose (n1 + l - k) l` so terms with `n1 < k` vanish cleanly under `ℕ`-subtraction. -/
 def prodMultipletIntegral (g : K) (n1 n2 k : ℕ) : ConfigOp N K :=
   ∑ l ∈ Finset.range (k + 1), ((-1 : K) ^ l / 2 * (Nat.choose (n1 + l - k) l : K) *
@@ -1005,7 +1005,7 @@ theorem prodMultipletIntegral_eq_zero_of_lt (g : K) {n1 n2 k : ℕ} (hk : min n1
       else simp [Nat.choose_eq_zero_of_lt (by omega : n1 + l - k < l)]);
     (if h2 : n2 < l then simp [liouvilleDesc_eq_zero_of_lt g h2, antiCommOp_def]
       else simp [Nat.choose_eq_zero_of_lt (by omega : n2 - l < k - l)])]
-/-- Highest-weight invariance `[K'_+, I^{n_1,n_2}_{n_1+n_2-2k}] = 0` (Sec 4.4, L1496). -/
+/-- Highest-weight invariance `[K'_+, I^{n_1,n_2}_{n_1+n_2-2k}] = 0` (Section V.D, L1496). -/
 theorem rotKPlus_comm_prodMultipletIntegral (g : K) (n1 n2 k : ℕ) :
     ⁅rotKPlus (N := N) K g, prodMultipletIntegral (N := N) K g n1 n2 k⁆ = 0 := by
   by_cases hk : min n1 n2 < k; · rw [prodMultipletIntegral_eq_zero_of_lt g hk, ring_lie_zero]
@@ -1219,13 +1219,13 @@ theorem erratum_L1525_1527_disproof (hN : 2 ≤ N) (g : ℂ) :
 
 section ComponentDoubletAndSinglet
 variable (K)
-/-- Component doublet highest-weight state `I_1^{(i)} = \nabla_i` (Sec 4.5, L1543). -/
+/-- Component doublet highest-weight state `I_1^{(i)} = \nabla_i` (Section V.E, L1543). -/
 def componentDoubletTop (g : K) (i : Fin N) : ConfigOp N K := dunklOp K g i
-/-- Component doublet descendant `I_{1,1}^{(i)} = [K'_-, \nabla_i]` (Sec 4.5, L1543). -/
+/-- Component doublet descendant `I_{1,1}^{(i)} = [K'_-, \nabla_i]` (Section V.E, L1543). -/
 def componentDoubletBottom (g : K) (i : Fin N) : ConfigOp N K :=
   ⁅rotKMinus (N := N) K g, dunklOp K g i⁆
 /-- Component singlet `I_0^{1,1}(i, j) = \frac{1}{2}\{I_{1,1}^{(i)}, I_1^{(j)}\} -
-\frac{1}{2}\{I_1^{(i)}, I_{1,1}^{(j)}\}` (Sec 4.5, L1551). -/
+\frac{1}{2}\{I_1^{(i)}, I_{1,1}^{(j)}\}` (Section V.E, L1551). -/
 def componentSinglet (g : K) (i j : Fin N) : ConfigOp N K :=
   (1 / 2 : K) • antiCommOp (componentDoubletBottom K g i) (componentDoubletTop K g j) -
     (1 / 2 : K) • antiCommOp (componentDoubletTop K g i) (componentDoubletBottom K g j)
@@ -1283,7 +1283,7 @@ theorem calogeroFreeHam_comm_componentSinglet (g : K) (i j : Fin N) :
     antiCommOp_def, mul_zero, zero_mul, zero_add, add_zero, neg_mul, mul_neg]
   abel
 /-- Conservation of Dunkl angular momentum under the free Calogero-Moser Hamiltonian:
-`[H_0, L_{ij}] = 0` (Sec 4.5, L1555–1556). -/
+`[H_0, L_{ij}] = 0` (Section V.E, L1555–1556). -/
 theorem calogeroFreeHam_comm_dunklAngMom (g : ℂ) (i j : Fin N) :
     ⁅calogeroFreeHam (N := N) ℂ g, dunklAngMom g i j⁆ = 0 := by
   have h := calogeroFreeHam_comm_componentSinglet (N := N) (K := ℂ) g i j

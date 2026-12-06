@@ -49,8 +49,9 @@ global Lipschitz regularity for viscosity subsolutions of the weakly coupled eik
 3. `eq_of_isViscositySolution` and `eq_of_isViscositySolution_of_aubrySet_empty`: uniqueness of
    continuous viscosity solutions prescribed on $\mathcal{A} \cup \partial \Omega$ (or on
    $\partial \Omega$ when $\mathcal{A} = \emptyset$).
-4. `lipschitz_of_isViscositySubsolution`: global Lipschitz regularity on $\overline{\Omega}$ for
-   continuous viscosity subsolutions on bounded open convex domains with uniformly positive speeds.
+4. `lipschitz_of_isViscositySubsolution`: global Lipschitz regularity on $\Omega$ for bounded
+   upper semicontinuous viscosity subsolutions on open convex domains with bounded coefficients
+   and uniformly positive speeds.
 
 ## Main declarations
 
@@ -70,13 +71,13 @@ Corresponds to Section III (Theorem 1 and Lemma 1) of `arXiv:2310.02966v2`.
   doubling-of-variables limit requires either Lipschitz continuity of $f_i$ or strict positivity
   $f_i > 0$ on $\overline{\Omega}$ (alongside strict positivity $\phi_1, \phi_2 > 0$ on
   $\overline{\Omega}$); both speed variants are formalized here.
-* In `lipschitz_of_isViscositySubsolution`, global Lipschitz regularity on $\overline{\Omega}$ is
-  proved under convexity of $\Omega$, boundedness of the coefficients (including the repair cost
-  $R$), a uniform positive lower bound $c_0 > 0$ on the speeds $f_1, f_2$, and continuity
-  `ContinuousOn u (closure Ω)` (strengthening the manuscript's $u \in \mathrm{USC}(\Omega)$).
+* In `lipschitz_of_isViscositySubsolution`, global Lipschitz regularity on $\Omega$ is proved for
+  bounded upper semicontinuous viscosity subsolutions (`UpperSemicontinuousOn` on $\Omega$) under
+  convexity of the open domain $\Omega$, boundedness of the coefficients (including the repair
+  cost $R$) on $\Omega$, and a uniform positive lower bound $c_0 > 0$ on the speeds $f_1, f_2$.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -1050,8 +1051,9 @@ private lemma contDiff_inner_sub_const {E : Type*} [NormedAddCommGroup E]
 
 private lemma lipschitzOnWith_of_viscosity_eikonal {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] {Ω : Set E}
-    (hΩ_open : IsOpen Ω) (hΩ_conv : Convex ℝ Ω) (hΩ_bdd : Bornology.IsBounded Ω)
-    {w : E → ℝ} (hw_cont : ContinuousOn w (closure Ω)) {L : ℝ} (hL_nonneg : 0 ≤ L)
+    (hΩ_open : IsOpen Ω) (hΩ_conv : Convex ℝ Ω)
+    {w : E → ℝ} (hw_bdd : Bornology.IsBounded (w '' Ω)) (hw_usc : UpperSemicontinuousOn w Ω)
+    {L : ℝ} (hL_nonneg : 0 ≤ L)
     (hsub : ∀ φ : E → ℝ, ContDiff ℝ 1 φ → ∀ z ∈ Ω,
       IsLocalMaxOn (fun y ↦ w y - φ y) Ω z → ‖gradient φ z‖ ≤ L) :
     LipschitzOnWith L.toNNReal w Ω := by
@@ -1152,8 +1154,7 @@ private lemma lipschitzOnWith_of_viscosity_eikonal {E : Type*} [NormedAddCommGro
     have hyQ : y ∈ Q := ⟨⟨by simp; linarith, by simp; linarith⟩, by simp [hw_perp_y, hr_pos.le]⟩
     have hxQ : x ∈ Q := ⟨⟨by rw [hxy_inner]; linarith, by rw [hxy_inner]; linarith⟩,
       by simp [hw_perp_x, hr_pos.le]⟩
-    obtain ⟨B_w, _, hB_w⟩ :=
-      exists_abs_le_of_continuousOn_compact hΩ_bdd.isCompact_closure hw_cont
+    obtain ⟨B_w, _, hB_w⟩ := exists_abs_le_of_isBounded_image hw_bdd
     have h_eps : ∀ ε : ℝ, 0 < ε → w x ≤ w y + (L + ε) * T := by
       intro ε hε
       set M : ℝ := (2 * B_w + L + ε + 1) / r ^ 2
@@ -1182,9 +1183,14 @@ private lemma lipschitzOnWith_of_viscosity_eikonal {E : Type*} [NormedAddCommGro
         dsimp only [ηseq]
         rw [div_le_one (by positivity)]
         linarith
-      choose z hzQ hzMax using fun k : ℕ ↦ hQ_comp.exists_isMaxOn ⟨y, hyQ⟩
-        ((hw_cont.mono (hQ_sub.trans subset_closure)).sub
-          (hΦ_cd (ηseq k) (hη_pos k)).continuous.continuousOn)
+      have hw_usc_Q : UpperSemicontinuousOn w Q := hw_usc.mono hQ_sub
+      have hobj_usc : ∀ k : ℕ, UpperSemicontinuousOn (fun p ↦ w p - Φ (ηseq k) p) Q := fun k ↦ by
+        have hneg : UpperSemicontinuousOn (fun p ↦ -Φ (ηseq k) p) Q :=
+          (hΦ_cd (ηseq k) (hη_pos k)).continuous.neg.continuousOn.upperSemicontinuousOn
+        have hadd : UpperSemicontinuousOn (fun p ↦ w p + -Φ (ηseq k) p) Q :=
+          hw_usc_Q.add hneg
+        simpa only [sub_eq_add_neg] using hadd
+      choose z hzQ hzMax using fun k : ℕ ↦ (hobj_usc k).exists_isMaxOn ⟨y, hyQ⟩ hQ_comp
       have hdist_bound : ∀ k : ℕ, ‖z k - y‖ ^ 2 ≤ (L ^ 2 / (ε * (2 * L + ε))) * ηseq k ^ 2 := by
         intro k
         set η : ℝ := ηseq k
@@ -1197,11 +1203,11 @@ private lemma lipschitzOnWith_of_viscosity_eikonal {E : Type*} [NormedAddCommGro
             zero_sub, htop, neg_zero, le_refl, max_eq_left]
         have hΦ_upper : Φ η (z k) - w y ≤ 2 * B_w + L + ε := by
           have hle := hzMax k hyQ
-          simp only [Set.mem_ofPred_eq, Pi.sub_apply] at hle
+          simp only [Set.mem_ofPred_eq] at hle
           rw [hΦy] at hle
           have hwz : w (z k) - w y ≤ 2 * B_w := by
-            have h1 := le_trans (le_abs_self _) (hB_w (z k) (subset_closure (hQ_sub (hzQ k))))
-            have h2 := le_trans (neg_le_abs (w y)) (hB_w y (subset_closure hy))
+            have h1 := le_trans (le_abs_self _) (hB_w (z k) (hQ_sub (hzQ k)))
+            have h2 := le_trans (neg_le_abs (w y)) (hB_w y hy)
             linarith
           have hLη : (L + ε) * η ≤ L + ε := mul_le_of_le_one_right (by positivity) hη1
           linarith
@@ -1341,22 +1347,25 @@ private lemma lipschitzOnWith_of_viscosity_eikonal {E : Type*} [NormedAddCommGro
         have hnorm_lim : Tendsto (fun k : ℕ ↦ ‖z k - y‖) atTop (𝓝 0) := by
           simpa [Real.sqrt_sq (norm_nonneg _)] using hsq_lim.sqrt
         simpa using (tendsto_zero_iff_norm_tendsto_zero.mpr hnorm_lim).add_const y
-      have hw_lim : Tendsto (fun k ↦ w (z k)) atTop (𝓝 (w y)) :=
-        (hw_cont y (subset_closure hy)).tendsto.comp
-          (tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ hz_lim
-            (Eventually.of_forall fun k ↦ subset_closure (hQ_sub (hzQ k))))
+      refine le_of_forall_pos_le_add fun δ' hδ' ↦ ?_
+      have hw_ev : ∀ᶠ k in atTop, w (z k) < w y + δ' / 2 := by
+        have h1 := hw_usc y hy (w y + δ' / 2) (lt_add_of_pos_right _ (half_pos hδ'))
+        have htend : Tendsto z atTop (𝓝[Ω] y) :=
+          tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ hz_lim
+            (Eventually.of_forall fun k ↦ hQ_sub (hzQ k))
+        exact htend h1
       have hsqrt_lim : Tendsto (fun k ↦ Real.sqrt (T ^ 2 + ηseq k ^ 2)) atTop (𝓝 T) := by
         have hη_lim : Tendsto ηseq atTop (𝓝 0) :=
           tendsto_const_nhds.div_atTop (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds)
         have hrad_lim : Tendsto (fun k : ℕ ↦ T ^ 2 + ηseq k ^ 2) atTop (𝓝 (T ^ 2)) := by
           simpa using tendsto_const_nhds.add (hη_lim.pow 2)
         simpa [Real.sqrt_sq hT_pos.le] using hrad_lim.sqrt
-      have hrhs_lim : Tendsto (fun k ↦ w (z k) + (L + ε) * Real.sqrt (T ^ 2 + ηseq k ^ 2))
-          atTop (𝓝 (w y + (L + ε) * T)) :=
-        hw_lim.add (hsqrt_lim.const_mul (L + ε))
-      refine le_of_tendsto_of_tendsto' tendsto_const_nhds hrhs_lim fun k ↦ ?_
+      have hsqrt_ev : ∀ᶠ k in atTop,
+          (L + ε) * Real.sqrt (T ^ 2 + ηseq k ^ 2) < (L + ε) * T + δ' / 2 :=
+        (hsqrt_lim.const_mul (L + ε)) (Iio_mem_nhds (by linarith))
+      obtain ⟨k, hwk, hsk⟩ := (hw_ev.and hsqrt_ev).exists
       have hle := hzMax k hxQ
-      simp only [Set.mem_ofPred_eq, Pi.sub_apply] at hle
+      simp only [Set.mem_ofPred_eq] at hle
       have hΦx : Φ (ηseq k) x = w y + (L + ε) * Real.sqrt (T ^ 2 + ηseq k ^ 2) := by
         have htop : max 0 (⟪x - y, e⟫_ℝ - T) = 0 := by rw [hxy_inner, sub_self, max_self]
         have hbot : max 0 (-⟪x - y, e⟫_ℝ) = 0 := by
@@ -1392,8 +1401,8 @@ private lemma grad_le_of_subsolution_bound {E : Type*} [NormedAddCommGroup E]
     (hf : ∀ z ∈ Ω, c₀ ≤ f_a z)
     (hc : ∀ z ∈ Ω, |c_a z| ≤ B_c)
     (hφ : ∀ z ∈ Ω, |φ_a z| ≤ B_φ)
-    (hu₁ : ∀ z ∈ closure Ω, |w₁ z| ≤ B_u₁)
-    (hu₂ : ∀ z ∈ closure Ω, |w₂ z| ≤ B_u₂)
+    (hu₁ : ∀ z ∈ Ω, |w₁ z| ≤ B_u₁)
+    (hu₂ : ∀ z ∈ Ω, |w₂ z| ≤ B_u₂)
     (hsub : ∀ φ : E → ℝ, ContDiff ℝ 1 φ → ∀ z ∈ Ω,
       IsLocalMaxOn (fun y ↦ w₁ y - φ y) Ω z →
         ‖gradient φ z‖ * f_a z + φ_a z * w₁ z ≤ c_a z + φ_a z * w₂ z) :
@@ -1402,23 +1411,22 @@ private lemma grad_le_of_subsolution_bound {E : Type*} [NormedAddCommGroup E]
         ‖gradient φ z‖ ≤ (B_c + B_φ * (B_u₂ + B_u₁)) / c₀ := by
   intro φ hφ_cd z hz hmax
   have hs := hsub φ hφ_cd z hz hmax
-  have hzK : z ∈ closure Ω := subset_closure hz
   have hgrad_le : ‖gradient φ z‖ * c₀ ≤ ‖gradient φ z‖ * f_a z :=
     mul_le_mul_of_nonneg_left (hf z hz) (norm_nonneg _)
   have h1 : c_a z ≤ B_c := le_trans (le_abs_self _) (hc z hz)
   have h2 : φ_a z * (w₂ z - w₁ z) ≤ B_φ * (B_u₂ + B_u₁) :=
     (le_abs_self _).trans (by
       rw [abs_mul]
-      exact mul_le_mul (hφ z hz) ((abs_sub _ _).trans (add_le_add (hu₂ z hzK) (hu₁ z hzK)))
+      exact mul_le_mul (hφ z hz) ((abs_sub _ _).trans (add_le_add (hu₂ z hz) (hu₁ z hz)))
         (abs_nonneg _) hB_φ_nn)
   exact (le_div_iff₀ hc₀).mpr (by linarith)
 
-/-- Global Lipschitz regularity on `closure Ω` for any continuous viscosity subsolution of the
-weakly coupled eikonal system on a bounded open convex domain `Ω` with bounded coefficients and
+/-- Global Lipschitz regularity on `Ω` for any bounded upper semicontinuous viscosity subsolution
+of the weakly coupled eikonal system on an open convex domain `Ω` with bounded coefficients and
 uniformly positive speeds. -/
 theorem lipschitz_of_isViscositySubsolution {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] {Ω : Set E}
-    (hΩ_open : IsOpen Ω) (hΩ_conv : Convex ℝ Ω) (hΩ_bdd : Bornology.IsBounded Ω)
+    (hΩ_open : IsOpen Ω) (hΩ_conv : Convex ℝ Ω)
     {φ₁ φ₂ lam R K₁ K₂ f₁ f₂ : E → ℝ}
     (hφ₁_bdd : Bornology.IsBounded (φ₁ '' Ω))
     (hφ₂_bdd : Bornology.IsBounded (φ₂ '' Ω))
@@ -1426,23 +1434,20 @@ theorem lipschitz_of_isViscositySubsolution {E : Type*} [NormedAddCommGroup E]
     (hR_bdd : Bornology.IsBounded (R '' Ω))
     (hK₁_bdd : Bornology.IsBounded (K₁ '' Ω))
     (hK₂_bdd : Bornology.IsBounded (K₂ '' Ω))
-    (_hf₁_bdd : Bornology.IsBounded (f₁ '' Ω))
-    (_hf₂_bdd : Bornology.IsBounded (f₂ '' Ω))
     (hf_pos : ∃ c₀ > 0, ∀ x ∈ Ω, c₀ ≤ f₁ x ∧ c₀ ≤ f₂ x)
     {u : E → ℝ × ℝ}
-    (hu_cont : ContinuousOn u (closure Ω))
+    (hu_bdd : Bornology.IsBounded (u '' Ω))
+    (hu₁_usc : UpperSemicontinuousOn (fun x ↦ (u x).1) Ω)
+    (hu₂_usc : UpperSemicontinuousOn (fun x ↦ (u x).2) Ω)
     (hu_sub : IsViscositySubsolution Ω φ₁ φ₂ lam R K₁ K₂ f₁ f₂ u) :
     ∃ L : NNReal,
-      LipschitzOnWith L (fun x ↦ (u x).1) (closure Ω) ∧
-      LipschitzOnWith L (fun x ↦ (u x).2) (closure Ω) := by
+      LipschitzOnWith L (fun x ↦ (u x).1) Ω ∧
+      LipschitzOnWith L (fun x ↦ (u x).2) Ω := by
   rcases hf_pos with ⟨c₀, hc₀_pos, hf_ge⟩
-  have hK : IsCompact (closure Ω) := hΩ_bdd.isCompact_closure
-  have hu₁_cont : ContinuousOn (fun x ↦ (u x).1) (closure Ω) :=
-    continuous_fst.comp_continuousOn hu_cont
-  have hu₂_cont : ContinuousOn (fun x ↦ (u x).2) (closure Ω) :=
-    continuous_snd.comp_continuousOn hu_cont
-  obtain ⟨B_u₁, hB_u₁_nn, hB_u₁⟩ := exists_abs_le_of_continuousOn_compact hK hu₁_cont
-  obtain ⟨B_u₂, hB_u₂_nn, hB_u₂⟩ := exists_abs_le_of_continuousOn_compact hK hu₂_cont
+  have hu₁_bdd : Bornology.IsBounded ((fun x ↦ (u x).1) '' Ω) := isBounded_fst_image hu_bdd
+  have hu₂_bdd : Bornology.IsBounded ((fun x ↦ (u x).2) '' Ω) := isBounded_snd_image hu_bdd
+  obtain ⟨B_u₁, _, hB_u₁⟩ := exists_abs_le_of_isBounded_image hu₁_bdd
+  obtain ⟨B_u₂, _, hB_u₂⟩ := exists_abs_le_of_isBounded_image hu₂_bdd
   obtain ⟨B_φ₁, hB_φ₁_nn, hB_φ₁⟩ := exists_abs_le_of_isBounded_image hφ₁_bdd
   obtain ⟨B_φ₂, hB_φ₂_nn, hB_φ₂⟩ := exists_abs_le_of_isBounded_image hφ₂_bdd
   obtain ⟨B_lam, hB_lam_nn, hB_lam⟩ := exists_abs_le_of_isBounded_image hlam_bdd
@@ -1469,10 +1474,8 @@ theorem lipschitz_of_isViscositySubsolution {E : Type*} [NormedAddCommGroup E]
     (grad_le_of_subsolution_bound hc₀_pos hB_φ₂_nn (fun z hz ↦ (hf_ge z hz).2)
       hc₂ hB_φ₂ hB_u₂ hB_u₁ hu_sub.2 φ hφ z hz hmax).trans (le_max_right _ _)
   exact ⟨L.toNNReal,
-    (lipschitzOnWith_of_viscosity_eikonal hΩ_open hΩ_conv hΩ_bdd hu₁_cont hL_nn hsub₁).closure
-      hu₁_cont,
-    (lipschitzOnWith_of_viscosity_eikonal hΩ_open hΩ_conv hΩ_bdd hu₂_cont hL_nn hsub₂).closure
-      hu₂_cont⟩
+    lipschitzOnWith_of_viscosity_eikonal hΩ_open hΩ_conv hu₁_bdd hu₁_usc hL_nn hsub₁,
+    lipschitzOnWith_of_viscosity_eikonal hΩ_open hΩ_conv hu₂_bdd hu₂_usc hL_nn hsub₂⟩
 
 end LipschitzRegularity
 

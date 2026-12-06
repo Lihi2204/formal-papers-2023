@@ -5,12 +5,12 @@ tour-untangling heuristic on the Euclidean Traveling Salesperson Problem.
 
 ## Formalization Notes
 
-The notes below record three minor mathematical discrepancies identified in the proofs of Section 3 of
+The notes below record four minor mathematical discrepancies identified in the proofs of Section 3 of
 Bodo Manthey and Jesse van Rhijn, *"Approximation Ineffectiveness of a Tour-Untangling Heuristic"*
 (`arXiv:2302.11264v1`, `main.tex`), together with compiling Lean 4
-counterexamples and amended formulations in `Papers/arxiv_2302_11264/PotentialCounterexample.lean`
-and `Papers/arxiv_2302_11264/AverageCase.lean`. None of the main theorem statements of the preprint
-are affected.
+counterexamples and amended formulations in `Papers/arxiv_2302_11264/PotentialCounterexample.lean`,
+`Papers/arxiv_2302_11264/AverageCaseLemmas.lean`, and `Papers/arxiv_2302_11264/AverageCase.lean`.
+None of the main theorem statements of the preprint are affected.
 
 ---
 
@@ -79,6 +79,28 @@ are affected.
   (`Papers/arxiv_2302_11264/AverageCase.lean`) proves the unconditional $\Omega(\sqrt{n})$
   expectation lower bound for all $n \ge 10000$.
 
+---
+
+### 4. Exterior Endpoints in Rectangular Path Extension (Lemma 3)
+
+- **Source location**: `main.tex`, Section 3 (`Average Case`, Lemma 3, lines 644–681,
+  `arXiv:2302.11264v1`).
+- **Note**: The statement of Lemma 3 allows the extending endpoints $y_A \in S_A \subseteq A$ and
+  $y_C \in S_C \subseteq C$ to lie anywhere in the closed rectangles $A$ and $C$ (where $A$ and $C$
+  share distinct edges of $B$ and may meet at a corner), whereas line 678 of the proof invokes the
+  fact that *"the endpoints of $e$ and $f$ lie outside of $B$"*. Without requiring $y_A \in A
+  \setminus B$ and $y_C \in C \setminus B$, $A$ and $C$ can meet at a shared corner $y \in A \cap
+  C$ and choosing $y_A = y_C = y$ violates simple-path injectivity even when $x_A \ne x_C$ and
+  $S_B \subseteq B$. Requiring `yA ∈ (Φ '' A) \ (Φ '' B)` and `yC ∈ (Φ '' C) \ (Φ '' B)` matches
+  the proof's exterior-endpoint assumption while holding for all points `z` in closed `Φ '' B` and
+  arbitrary Euclidean orientation `Φ`.
+- **Lean witness and repair**: `Papers.arxiv_2302_11264.counterexample_path_extension_boundary`
+  (`Papers/arxiv_2302_11264/AverageCaseLemmas.lean`) witnesses the shared-corner degeneracy on
+  $B = [0, 1]^2$, $A = [-1, 0] \times [0, 1]$, $C = [0, 1] \times [1, 2]$;
+  `Papers.arxiv_2302_11264.lemma_path_extension` proves the full permutation-preserving
+  (`τ j.castSucc.succ = (σ j).castSucc.succ`) extension across arbitrarily oriented closed
+  rectangles `Φ '' B` with `yA ∈ (Φ '' A) \ (Φ '' B)` and `yC ∈ (Φ '' C) \ (Φ '' B)`.
+
 ## Source & Attribution
 
 - **Title**: *Approximation Ineffectiveness of a Tour-Untangling Heuristic*
@@ -119,11 +141,10 @@ are affected.
 
 | Module | Paper Section (`main.tex`) | Key Declarations |
 |:--- |:--- |:--- |
-| `Papers/arxiv_2302_11264.lean` | Root export module | Re-exports all paper modules under `Papers.arxiv_2302_11264` |
 | `Papers/arxiv_2302_11264/Defs.lean` | Section 1.1 (lines 184–216) | `isXOptLocalOptimum`, `worstXOptLength`, `optimalTourLength`, `xOptApproxRatio`, `rectClosestPoint`, `isNiceForRect` |
 | `Papers/arxiv_2302_11264/WorstCase.lean` | Section 2 (lines 280–354) | `theorem_worstcase` (Theorem 2.1), `remark_worstcase_odd`, `metric_tsp_tour_ratio_le_half_card`, `xOptApproxRatio_le_half_card` |
 | `Papers/arxiv_2302_11264/PotentialCounterexample.lean` | Section 3 (lines 452–553) | `theorem_counterexample` (Theorem 3.1), `counterexample_dist_center_far`, `counterexample_strip_width_gap`, `counterexample_conditioning_n155` |
-| `Papers/arxiv_2302_11264/AverageCaseLemmas.lean` | Section 3 (lines 576–752) | `lemma_nonempty`, `observation_intersection`, `lemma_hamiltonian_path`, `lemma_path_extension`, `lemma_nice`, `lemma_uniform_expect` |
+| `Papers/arxiv_2302_11264/AverageCaseLemmas.lean` | Section 3 (lines 576–752) | `lemma_nonempty`, `observation_intersection`, `lemma_hamiltonian_path`, `lemma_path_extension`, `counterexample_path_extension_boundary`, `isNiceForRect_comp_symm_iff`, `lemma_nice`, `lemma_uniform_expect` |
 | `Papers/arxiv_2302_11264/AverageCase.lean` | Section 3 (lines 841–958) | `theorem_averagecase` (Theorem 3.3) |
 
 ### Supporting Library Modules (`PaperLib/`)
@@ -143,5 +164,5 @@ are affected.
   region-hitting lower-tail Chernoff bounds, independent uniform spacing expectation, and
   almost-sure general position in $[0, 1]^2$.
 
-See `## Formalization Notes` for mathematical notes on three proof discrepancies in Section 3 of
+See `## Formalization Notes` for mathematical notes on four proof discrepancies in Section 3 of
 `arXiv:2302.11264v1` together with their Lean counterexamples and amended statements.

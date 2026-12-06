@@ -47,7 +47,7 @@ K. Bhowmick, B. Lund, and O. Roche-Newton, *Large convex sets in difference sets
   `Papers.arxiv_2309_07527.exists_pairMatching_addConvex_sum`
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2309_07527
 

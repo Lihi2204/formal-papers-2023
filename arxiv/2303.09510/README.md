@@ -19,8 +19,8 @@ Lean 4 (`v4.36.0`, `module` system) formalization of William D. Banks, *"The Gen
 
 ## Conditional Axiom Dependencies (RH / GRH)
 
-- `Papers.arxiv_2303_09510.lem_blue` (unconditionalized from `Papers.arxiv_2303_09510.lem_blue_of_rh` via `RH` / `RiemannZeta.re_eq_half_of_eq_zero`) — Lemma 2.3 (`RHvsGRH_II-v3.tex:278`): `"Assume \text{\rm RH}. For every"`
-- `Papers.arxiv_2303_09510.lem_green` (unconditionalized from `Papers.arxiv_2303_09510.lem_green_of_grh` via `Dirichlet GRH` / `DirichletCharacter.re_eq_half_of_LFunction_eq_zero`) — Lemma 2.4 (`RHvsGRH_II-v3.tex:327`): `"Assume GRH. For any rational number"`
+- `Papers.arxiv_2303_09510.lem_blue` (unconditionalized from `Papers.arxiv_2303_09510.lem_blue_of_rh` via `RH` / `PaperLib.RiemannZeta.re_eq_half_of_eq_zero`) — Lemma 2.3 (`RHvsGRH_II-v3.tex:278`): `"Assume RH. For every"`
+- `Papers.arxiv_2303_09510.lem_green` (unconditionalized from `Papers.arxiv_2303_09510.lem_green_of_grh` via `Dirichlet GRH` / `PaperLib.DirichletCharacter.re_eq_half_of_LFunction_eq_zero`) — Lemma 2.4 (`RHvsGRH_II-v3.tex:327`): `"Assume GRH. For any rational number"`
 
 ## Module Map
 
@@ -35,19 +35,18 @@ Lean 4 (`v4.36.0`, `module` system) formalization of William D. Banks, *"The Gen
 
 - `Papers/arxiv_2303_09510/Prelims.lean`: Section 2 preliminaries (`lem_conGhoGon_homogeneous`, `lem_conGhoGon_extended`, `lem_conGhoGon_literal_false*`, `lem_ultraclean`, `lem_blue_of_rh`, `lem_blue`, `lem_green_of_grh`, `lem_green`) and the corrected character Fourier inversion identity (`dirichletCharacter_apply_eq_sum_gaussSum`, `eq_chi_basic_literal_false`).
 - `Papers/arxiv_2303_09510/TwistedRightLine.lean`: rectangular contour residue identity (`rect_contour_twist_identity`) and right-vertical-line Gonek evaluation (`norm_right_edge_sub_prime_le`).
-- `Papers/arxiv_2303_09510/TwistedVonMangoldt.lean`: Section 3 unconditional duality (`thm_vonMangoldt_twist`), repaired smoothed corollary (`cor_vonMangoldt_twist`, `cor_vonMangoldt_twist_isBigO`, `cor_vonMangoldt_twist_isBigO_half_add`), Erratum 3 refutation (`cor_vonMangoldt_twist_literal_false`), and concrete witness (`exists_witness_thm_vonMangoldt_twist`).
-- `Papers/arxiv_2303_09510/MainTheorem.lean`: Section 1 & 4 main equivalence (`thm_RHvsGRH`, `thm_RHvsGRH_rescaled`), literal printed statement (`LiteralStatementII`), unconditional Erratum 2 refutation (`not_literalStatementII`, `not_thm_RHvsGRH_literal_of_grh`), and intended-domain joint witness (`exists_intended_domain_witness_thm_RHvsGRH`).
-- `Papers/arxiv_2303_09510.lean`: umbrella module re-exporting all four paper submodules.
+- `Papers/arxiv_2303_09510/TwistedVonMangoldt.lean`: Section 3 unconditional duality (`thm_vonMangoldt_twist`), repaired smoothed corollary (`cor_vonMangoldt_twist`, `cor_vonMangoldt_twist_isBigO`, `cor_vonMangoldt_twist_isBigO_half_add`), literal-threshold disproof (`cor_vonMangoldt_twist_literal_false`), and concrete witness (`exists_witness_thm_vonMangoldt_twist`).
+- `Papers/arxiv_2303_09510/MainTheorem.lean`: Section 1 & 4 main equivalence (`thm_RHvsGRH`, `thm_RHvsGRH_rescaled`), literal printed statement (`LiteralStatementII`), unconditional disproof of the unscaled statement (`not_literalStatementII`, `not_thm_RHvsGRH_literal_of_grh`), and intended-domain joint witness (`exists_intended_domain_witness_thm_RHvsGRH`).
 
 ## Formalization Notes
 
-Below are the three compiling refutations under standard Lean axioms and sharp repairs (Lemma 2.1, Theorem 1.1, Corollary 3.2), together with the note on the spurious `χ(-1)` factor in eq. (4.4).
+Below are the three compiling disproofs under standard Lean axioms and sharp repairs (Lemma 2.1, Theorem 1.1, Corollary 3.2), together with a note on the `χ(-1)` factor in Section 4, eq. (4.4).
 
 Source file: `RHvsGRH_II-v3.tex` (`arXiv:2303.09510v3`, William D. Banks, *The Generalized Riemann Hypothesis from zeros of the zeta function*).
 
 ---
 
-### Erratum 1: Homogeneous Gonek Integral Bound Fails Below `c = 1 / 2` (Lemma 2.1)
+### Lemma 2.1: Homogeneous Gonek Integral Bound Below `c = 1 / 2`
 
 1. **Source location**: `RHvsGRH_II-v3.tex` (`arXiv:2303.09510v3`), Section 2.2, lines 213–225 (Lemma 2.1).
 2. **Counterexample and failure mechanism**: The lemma states the homogeneous bound
@@ -64,10 +63,10 @@ Source file: `RHvsGRH_II-v3.tex` (`arXiv:2303.09510v3`, William D. Banks, *The G
 
 ---
 
-### Erratum 2: Missing `ξ` Scaling Factor in Statement `(ii)` of Main Theorem (Theorem 1.1)
+### Theorem 1.1: Scaling Factor `ξ` in Statement `(ii)` (eq. (1.1))
 
 1. **Source location**: `RHvsGRH_II-v3.tex` (`arXiv:2303.09510v3`), Section 1, lines 101–120 (Theorem 1.1, eq. (1.1)).
-2. **Counterexample and failure mechanism**: Statement `(ii)` literally writes `B(γ / (2π X))` alongside the main term `(μ(q) / φ(q)) C_B X`, omitting the scaling factor `ξ = m / q ∈ (0, 1)` inside the test-function denominator that appears in Section 4 (eq. (4.2): `B(γ / (2π ξ X))`). Substituting `X = Y / ξ` aligns the zero sum with `cor_vonMangoldt_twist` at `(ξ, Y)`, whose true main term is `(μ(q) / φ(q)) C_B Y`, whereas the literal statement yields `(μ(q) / φ(q)) C_B (Y / ξ)`. Specializing to `m = 1`, `q = 3` (`ξ = 1 / 3`, `μ(3) / φ(3) = -1 / 2`), `ε = 1 / 4`, and a nonnegative `B ∈ C_c^∞(ℝ_{> 0})` with `C_B > 0`, combining `cor_vonMangoldt_twist_isBigO_half_add`, `lem_blue_of_rh` (from the `RiemannHypothesis` conjunct of `(ii)`), and `cos(-2π n / 3) = -1/2 + (3/2) 1_{3 ∣ n}` yields `(-1 / 3) C_B.re Y = O(Y^{3/4})`, contradicting `C_B.re > 0`.
+2. **Counterexample and failure mechanism**: Statement `(ii)` literally writes `B(γ / (2π X))` alongside the main term `(μ(q) / φ(q)) C_B X`, omitting the scaling factor `ξ = m / q ∈ (0, 1)` inside the test-function denominator that appears in Section 4 (eq. (4.2): `B(γ / (2π ξ X))`). Substituting `X = ξ Y` aligns the zero sum with `cor_vonMangoldt_twist` at `(ξ, Y)`, whose true main term is `(μ(q) / φ(q)) C_B Y`, whereas the literal statement yields `(μ(q) / φ(q)) C_B (ξ Y)`. Specializing to `m = 1`, `q = 3` (`ξ = 1 / 3`, `μ(3) / φ(3) = -1 / 2`), `ε = 1 / 4`, and a nonnegative `B ∈ C_c^∞(ℝ_{> 0})` with `C_B > 0`, combining `cor_vonMangoldt_twist_isBigO_half_add`, `lem_blue_of_rh` (from the `RiemannHypothesis` conjunct of `(ii)`), and `cos(-2π n / 3) = -1/2 + (3/2) 1_{3 ∣ n}` yields `(-1 / 3) C_B.re Y = O(Y^{3/4})`, contradicting `C_B.re > 0`.
 3. **Compiling Lean disproof**:
    - `Papers.arxiv_2303_09510.not_literalStatementII : ¬ Papers.arxiv_2303_09510.LiteralStatementII` (`Papers/arxiv_2303_09510/MainTheorem.lean`).
    - `Papers.arxiv_2303_09510.not_thm_RHvsGRH_literal_of_grh : GeneralizedRiemannHypothesis → ¬ (GeneralizedRiemannHypothesis ↔ Papers.arxiv_2303_09510.LiteralStatementII)` (`Papers/arxiv_2303_09510/MainTheorem.lean`).
@@ -77,7 +76,7 @@ Source file: `RHvsGRH_II-v3.tex` (`arXiv:2303.09510v3`, William D. Banks, *The G
 
 ---
 
-### Erratum 3: Unguarded Lower Threshold `X > 100 ξ⁻¹` at `X = 1` (Corollary 3.2)
+### Corollary 3.2: Lower Threshold Guard `X ≥ max 2 (100 ξ⁻¹)`
 
 1. **Source location**: `RHvsGRH_II-v3.tex` (`arXiv:2303.09510v3`), Section 3, lines 544–553 (Corollary 3.2, eq. (3.12)).
 2. **Counterexample and failure mechanism**: For `ξ > 100`, we have `100 ξ⁻¹ < 1`, so `X = 1` satisfies the literal threshold `X > 100 ξ⁻¹` while making the right-hand side `C X^{1/2} log² X` equal `0` (`log 1 = 0`). Choosing `ξ ∈ (100, 200)` with `4π ξ` avoiding zeta-zero ordinates and a smooth bump `B ∈ C_c^∞(ℝ_{> 0})` supported close enough to `2` with `B(2) = 1` makes the zero sum identically `0` and leaves only the `n = 2` prime term of norm `log 2 > 0`, refuting `≤ 0`.
@@ -88,7 +87,7 @@ Source file: `RHvsGRH_II-v3.tex` (`arXiv:2303.09510v3`, William D. Banks, *The G
 
 ---
 
-### Note on Minor Inline Proof Typo: Spurious `χ(-1)` Factor in eq. (4.4)
+### Section 4, eq. (4.4): Gauss-Sum Character Fourier Identity
 
 - **Source location**: `RHvsGRH_II-v3.tex` (`arXiv:2303.09510v3`), Section 4, lines 631–635 (eq. (4.4)), and display lines 645, 647, 650.
 - **Explanation**: The proof writes `χ(n) = (χ(-1) τ(χ) / q) ∑_{m mod q} χ̄(m) e(-n m / q)` with a spurious `χ(-1)` factor. Because `τ(χ) τ(χ̄) = χ(-1) q` (both Gauss sums using `e(· / q)`) and `∑_m χ̄(m) e(-n m / q) = χ(-n) τ(χ̄) = χ(-1) χ(n) τ(χ̄)`, the two `χ(-1)` factors cancel (`χ(-1)² = 1`). The exact identity has coefficient `τ(χ) / q` without `χ(-1)`, proved as `Papers.arxiv_2303_09510.dirichletCharacter_apply_eq_sum_gaussSum` (`Papers/arxiv_2303_09510/Prelims.lean`), alongside the refutation `Papers.arxiv_2303_09510.eq_chi_basic_literal_false`. This proof typo does not falsify any theorem statement because `χ(-1) ∈ {±1}` and the character sum in Section 4 vanishes.

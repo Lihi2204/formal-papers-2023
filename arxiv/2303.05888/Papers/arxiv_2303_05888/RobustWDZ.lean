@@ -28,23 +28,23 @@ import TauCeti.Analysis.Convex.Subdifferential
 /-!
 # Robust Williams–Daly–Zachary Theorem for `arxiv-2303.05888`
 
-This module formalizes Section 3.3 (`\label{Robust_WDZ}` and surrounding lemmas/examples) of
+This module formalizes Section 3.3 (Theorem 1 and surrounding lemmas/examples) of
 *A Distributionally Robust Random Utility Model* (`arXiv:2303.05888v1`) inside
-`Papers.«arxiv-2303.05888»`.
+`Papers.arxiv_2303_05888`.
 
 ## Main declarations
 
 * **Automatic dominated-convergence bounds & dual partial derivatives**:
   `deriv_le_slope_of_convexOn`, `abs_mul_deriv_le_of_convexOn`, `integrable_deriv_dualPhi`,
   `integrable_scaled_deriv_dualPhi`, `hasDerivAt_realDualObj_mu`, `hasDerivAt_realDualObj_lam`.
-* **Strict convexity & uniqueness of dual solution (Lemma 2, `\label{uniqueness_convexity_RSCM}`)**:
+* **Strict convexity & uniqueness of dual solution (Lemma 2, Sec. 3.3)**:
   `strictConvexOn_realDualObj`, `unique_minimizer_realDualObj`.
-* **Optimal robust density and measure (Lemma 3, `\label{optimal_mu}`, `\label{Optimal_Density}`)**:
+* **Optimal robust density and measure (Lemma 3, Eq. (20))**:
   `robustDensity`, `robustLaw`, `fenchel_equality_of_isSmoothDualPhiGen`, `lemma_optimal_mu`.
-* **Kullback–Leibler divergence example (Example 1, `\label{example:kld}`)**:
+* **Kullback–Leibler divergence example (Example 1, Sec. 3.3)**:
   `klPhi`, `klPhiStar`, `isPhiDivGen_klPhi`, `isSmoothDualPhiGen_klPhi`, `example_kld_mu_star`,
   `example_kld_reduced_dual`, `example_kld_robustDensity`.
-* **Robust Williams–Daly–Zachary Theorem (Theorem 1, `\label{Robust_WDZ}`)**:
+* **Robust Williams–Daly–Zachary Theorem (Theorem 1, Sec. 3.3)**:
   `hasGradientAt_realDualObj_u`, `robust_wdz_surplus`, `hasGradientAt_droSurplus_toReal`,
   `gradient_droSurplus_toReal_eq_choiceProbVec`.
 
@@ -52,10 +52,8 @@ This module formalizes Section 3.3 (`\label{Robust_WDZ}` and surrounding lemmas/
 
 Compiled source `Robust_RUM_March_2023_copy.tex`
 (`arXiv:2303.05888v1`):
-* Sec. 3.3: Assumption 2 (`\label{phi_diffferentiable_Assumption}`),
-  Lemma 2 (`\label{uniqueness_convexity_RSCM}`), Lemma 3 (`\label{optimal_mu}`,
-  `\label{Optimal_Density}`), Example 1 (`\label{example:kld}`, `\label{KL_Divergence}`–
-  `\label{eq:kld.dens}`), Theorem 1 (`\label{Robust_WDZ}`).
+* Sec. 3.3: Assumption 2, Lemma 2, Lemma 3 (Eq. (20)), Example 1 (Eqs. (21)–(25)),
+  Theorem 1.
 -/
 
 public section
@@ -379,7 +377,7 @@ private lemma perspective_combo_bounds {φStar : ℝ → ℝ} (hsc : StrictConve
       TauCeti.realPerspective_of_pos _ hp1, TauCeti.realPerspective_of_pos _ hp2] at hlt
     simpa [q₁, q₂, smul_eq_mul, inv_mul_eq_div] using hlt
 
-/-- **Lemma 2 (`\label{uniqueness_convexity_RSCM}`, strict convexity)**: under Assumptions 1 and 2,
+/-- **Lemma 2 (Sec. 3.3, strict convexity)**: under Assumptions 1 and 2,
 `p ↦ realDualObj φStar F ρ u p.1 p.2` is strictly convex on `{p : ℝ × ℝ | lam₀ < p.1}`. -/
 theorem strictConvexOn_realDualObj {J : ℕ} {φ : ℝ → EReal} {φStar : ℝ → ℝ}
     {F : Measure (EuclideanSpace ℝ (Fin (J + 1)))} (hF : IsRumNominal F)
@@ -452,7 +450,7 @@ theorem strictConvexOn_realDualObj {J : ℕ} {φ : ℝ → EReal} {φStar : ℝ 
     smul_eq_mul] at hdiff_pos hf_eq hg_eq ⊢
   linarith
 
-/-- **Lemma 2 (`\label{uniqueness_convexity_RSCM}`, uniqueness)**: any two minimizers of
+/-- **Lemma 2 (Sec. 3.3, uniqueness)**: any two minimizers of
 `realDualObj φStar F ρ u` on `{p : ℝ × ℝ | lam₀ < p.1}` coincide. -/
 theorem unique_minimizer_realDualObj {J : ℕ} {φ : ℝ → EReal} {φStar : ℝ → ℝ}
     {F : Measure (EuclideanSpace ℝ (Fin (J + 1)))} (hF : IsRumNominal F)
@@ -485,7 +483,7 @@ end DualUniqueness
 section OptimalDensity
 
 /-- The robust likelihood ratio `g^\star(ε) / f(ε) = φ*′((H(u, ε) - μ) / λ)`
-(`\label{Optimal_Density}`). -/
+(Sec. 3.3, Eq. (20)). -/
 def robustDensity {J : ℕ} (φStar : ℝ → ℝ) (u : EuclideanSpace ℝ (Fin (J + 1)))
     (lam mu : ℝ) (ε : EuclideanSpace ℝ (Fin (J + 1))) : ℝ :=
   deriv φStar ((surplusKernel u ε - mu) / lam)
@@ -543,7 +541,7 @@ theorem fenchel_equality_of_isSmoothDualPhiGen {φ : ℝ → EReal} {φStar : �
     TauCeti.toReal_add_toReal_fenchelConjugate_eq_of_mem_subdifferential (B := B) hsub_phi
   rw [hconj_eq] at heq; simp only [EReal.toReal_coe, B, LinearMap.mul_apply'] at heq; linarith
 
-/-- **Lemma 3 (`\label{optimal_mu}`, `\label{Optimal_Density}`)**: at an interior dual minimizer
+/-- **Lemma 3 (Sec. 3.3, Eq. (20))**: at an interior dual minimizer
 `(lamStar, muStar)` with `lam₀ < lamStar`, the induced `robustLaw φStar F u lamStar muStar` is a
 probability measure in `uncertaintySet φ F ρ` attaining `D_φ(G^\star ‖ F) = ρ` and
 `realDualObj φStar F ρ u lamStar muStar = rumSurplus G^\star u`. -/
@@ -671,7 +669,7 @@ end OptimalDensity
 section KLDivergenceExample
 
 /-- Normalized Kullback–Leibler divergence generator `φ(t) = t log t - t + 1` for `t ≥ 0` and
-`⊤` for `t < 0` (`\label{example:kld}`, `\label{KL_Divergence}`). -/
+`⊤` for `t < 0` (Sec. 3.3, Example 1, Eq. (21)). -/
 def klPhi (t : ℝ) : EReal :=
   if 0 ≤ t then ((t * Real.log t - t + 1 : ℝ) : EReal) else ⊤
 
@@ -816,7 +814,7 @@ private lemma realDualObj_klPhiStar_eq {J : ℕ}
     integral_sub (hint.const_mul _) (integrable_const (1 : ℝ)), integral_const_mul, integral_const]
   simp only [Measure.real, measure_univ, ENNReal.toReal_one, one_smul]
 
-/-- **Example 1 (`\label{example:kld}`, optimal `μ^\star`)**: for Kullback–Leibler divergence and
+/-- **Example 1 (Sec. 3.3, Eq. (23), optimal `μ^\star`)**: for Kullback–Leibler divergence and
 `λ > 0`, `μ^\star = λ log E_F[exp(H(u, ε) / λ)]` is the unique global minimizer of
 `μ ↦ realDualObj klPhiStar F ρ u λ μ`. -/
 theorem example_kld_mu_star {J : ℕ}
@@ -855,7 +853,7 @@ theorem example_kld_mu_star {J : ℕ}
       by_contra hne; linarith [Real.add_one_lt_exp hne]
     linarith [(div_eq_zero_iff.mp harg0).resolve_right hlam.ne']
 
-/-- **Example 1 (`\label{KL_RSCM_1}`, reduced dual objective)**: plugging `μ^\star` into the
+/-- **Example 1 (Sec. 3.3, Eq. (24), reduced dual objective)**: plugging `μ^\star` into the
 Kullback–Leibler dual objective gives `λ ρ + λ log E_F[exp(H(u, ε) / λ)]`. -/
 theorem example_kld_reduced_dual {J : ℕ}
     {F : Measure (EuclideanSpace ℝ (Fin (J + 1)))} (hF : IsRumNominal F) (ρ : ℝ)
@@ -873,7 +871,7 @@ theorem example_kld_reduced_dual {J : ℕ}
         Real.exp_log hZ_pos, inv_mul_cancel₀ hZ_pos.ne'],
     sub_self, mul_zero, add_zero]
 
-/-- **Example 1 (`\label{eq:kld.dens}`, robust KL likelihood ratio)**: at `(λ^\star, μ^\star)`,
+/-- **Example 1 (Sec. 3.3, Eq. (25), robust KL likelihood ratio)**: at `(λ^\star, μ^\star)`,
 `robustDensity klPhiStar u λ^\star μ^\star ε` equals
 `exp(H(u, ε) / λ^\star) / E_F[exp(H(u, ε) / λ^\star)]`. -/
 theorem example_kld_robustDensity {J : ℕ}
@@ -1213,7 +1211,7 @@ private lemma hasFDerivAt_of_squeeze {E : Type*} [NormedAddCommGroup E] [NormedS
       max |f₁ z - f₁ u - f' (z - u)| |f₂ z - f₂ u - f' (z - u)| from le_max_right _ _)
   rw [heq₁, heq₂] at h1 h2 ⊢; exact ⟨by linarith [h1.1], by linarith [h2.2]⟩
 
-/-- **Theorem 1(i) (`\label{Robust_WDZ}`)**: under Assumptions 1 and 2 and interior dual
+/-- **Theorem 1(i) (Sec. 3.3)**: under Assumptions 1 and 2 and interior dual
 attainment `(lamStar, muStar)`, the distributionally robust social surplus equals the expected
 maximum utility under the optimal robust law `G^\star = robustLaw φStar F u lamStar muStar`. -/
 theorem robust_wdz_surplus {J : ℕ} {φ : ℝ → EReal} {φStar : ℝ → ℝ}
@@ -1228,7 +1226,7 @@ theorem robust_wdz_surplus {J : ℕ} {φ : ℝ → EReal} {φStar : ℝ → ℝ}
     droSurplus φ F ρ u = (rumSurplus (robustLaw φStar F u lamStar muStar) u : EReal) := by
   rw [hattain, (lemma_optimal_mu hφ hF hdual hρ u hlam₀ hlam hint hmin).2.2.2.2.2.2.2]
 
-/-- **Theorem 1(ii) (`\label{Robust_WDZ}`, Robust Williams–Daly–Zachary Theorem)**: under
+/-- **Theorem 1(ii) (Sec. 3.3, Robust Williams–Daly–Zachary Theorem)**: under
 Assumptions 1 and 2 and interior dual attainment `(lamStar, muStar)` at `u`, the real-valued
 DRO social surplus `z ↦ (droSurplus φ F ρ z).toReal` is differentiable at `u` with gradient
 equal to the robust choice probability vector `choiceProbVec G^\star u`. -/
@@ -1294,7 +1292,7 @@ theorem hasGradientAt_droSurplus_toReal {J : ℕ} {φ : ℝ → EReal} {φStar :
   rw [hasGradientAt_iff_hasFDerivAt] at hlo_grad hhi_grad ⊢
   exact hasFDerivAt_of_squeeze hsqueeze hlo_u hhi_u hlo_grad hhi_grad
 
-/-- Gradient identity `∇(z ↦ (W^{DRO}(z)).toReal)(u) = p^\star(u)` (`\label{Robust_WDZ}`). -/
+/-- Gradient identity `∇(z ↦ (W^{DRO}(z)).toReal)(u) = p^\star(u)` (Sec. 3.3, Theorem 1). -/
 theorem gradient_droSurplus_toReal_eq_choiceProbVec {J : ℕ} {φ : ℝ → EReal} {φStar : ℝ → ℝ}
     {F : Measure (EuclideanSpace ℝ (Fin (J + 1)))} (hφ : IsPhiDivGen φ) (hF : IsRumNominal F)
     (hdual : IsSmoothDualPhiGen φ φStar) {ρ lam₀ lamStar muStar : ℝ} (hρ : 0 ≤ ρ)
@@ -1309,6 +1307,8 @@ theorem gradient_droSurplus_toReal_eq_choiceProbVec {J : ℕ} {φ : ℝ → ERea
   (hasGradientAt_droSurplus_toReal hφ hF hdual hρ hlam₀ hlam u hint hmin hattain).gradient
 
 end RobustWDZTheorem
+
+attribute [nolint defsWithUnderscore] robustDensity robustLaw klPhi klPhiStar
 
 end Papers.arxiv_2303_05888
 

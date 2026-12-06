@@ -15,6 +15,7 @@ public import Papers.arxiv_2305_05620.RiccatiLogistic
 public import Papers.arxiv_2305_05620.WaveletTransform
 
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
+import Mathlib.Analysis.Normed.Ring.InfiniteSum
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import Mathlib.MeasureTheory.Integral.ExpDecay
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
@@ -41,9 +42,12 @@ Grzegorz Rządkowski, "Normalized logistic wavelets: Applications to COVID-19 da
   $x^{(n)}(t)$ ($n \ge 1$).
 * `Papers.arxiv_2305_05620.bernoulli_odd_eq_zero`,
   `Papers.arxiv_2305_05620.bernoulli_even_values`,
-  `Papers.arxiv_2305_05620.bernoulli_generating_powerSeries`, and
-  `Papers.arxiv_2305_05620.hasSum_zeta_two_mul`: odd vanishing, explicit values, generating
-  power series, and Euler's zeta identity for Bernoulli numbers.
+  `Papers.arxiv_2305_05620.bernoulli_generating_powerSeries`,
+  `Papers.arxiv_2305_05620.hasSum_bernoulli_div_factorial_complex`,
+  `Papers.arxiv_2305_05620.hasSum_bernoulli_div_factorial`, and
+  `Papers.arxiv_2305_05620.hasSum_zeta_two_mul`: odd vanishing, explicit values, algebraic and
+  analytic generating functions (for $|\xi| < 2\pi$), and Euler's zeta identity for Bernoulli
+  numbers.
 * `Papers.arxiv_2305_05620.iteratedDeriv_inv_cosh_sq_eq_stdLogistic` and
   `Papers.arxiv_2305_05620.integral_sq_iteratedDeriv_stdLogistic`: Grosset--Veselov identity
   $\int_{\mathbb{R}} (x^{(n)}(t))^2\,dt = (-1)^{n-1} B_{2n} = |B_{2n}|$ for $n \ge 1$.
@@ -61,23 +65,27 @@ Grzegorz Rządkowski, "Normalized logistic wavelets: Applications to COVID-19 da
 ## Source correspondence
 
 * Section 2.2 (`logist_norm_gr.tex:131-212`, `arXiv:2305.05620v1`):
-  * Equation `(3b)` and `(3c)`: `stdLogistic`, `deriv_stdLogistic`, `iteratedDeriv_stdLogistic`,
-    `iteratedDeriv_stdLogistic_eq_sum`.
-  * Bernoulli properties and zeta values (`logist_norm_gr.tex:146-156`): `bernoulli_odd_eq_zero`,
-    `bernoulli_even_values`, `bernoulli_generating_powerSeries`, `hasSum_zeta_two_mul`,
+  * Eqs. (8)–(9) (`logist_norm_gr.tex:133-140`): `stdLogistic`, `deriv_stdLogistic`,
+    `iteratedDeriv_stdLogistic`, `iteratedDeriv_stdLogistic_eq_sum`.
+  * Bernoulli properties, generating function, and zeta values (`logist_norm_gr.tex:146-156`):
+    `bernoulli_odd_eq_zero`, `bernoulli_even_values`, `bernoulli_generating_powerSeries`,
+    `hasSum_bernoulli_div_factorial_complex`, `tsum_bernoulli_div_factorial_complex`,
+    `hasSum_bernoulli_div_factorial`, `tsum_bernoulli_div_factorial`, `hasSum_zeta_two_mul`,
     `tsum_zeta_two_mul`.
-  * Equations `(3d)`--`(3f)`: `iteratedDeriv_inv_cosh_sq_eq_stdLogistic`,
+  * Eqs. (10)–(12) (`logist_norm_gr.tex:142-167`): `iteratedDeriv_inv_cosh_sq_eq_stdLogistic`,
     `integral_sq_iteratedDeriv_stdLogistic`, `integral_sq_iteratedDeriv_stdLogistic_eq_abs`.
-  * Equations `(3g)`--`(3h)` and admissibility: `logisticWavelet`, `logisticWavelet_two`,
-    `logisticWavelet_two_eq_stdLogistic`, `integral_sq_logisticWavelet_eq_one`,
-    `integral_logisticWavelet_eq_zero`, `integrable_weighted_logisticWavelet`,
-    `isAdmissibleWavelet_logisticWavelet`.
+  * Eqs. (13)–(14) (`logist_norm_gr.tex:169-180`) and admissibility: `logisticWavelet`,
+    `logisticWavelet_two`, `logisticWavelet_two_eq_stdLogistic`,
+    `integral_sq_logisticWavelet_eq_one`, `integral_logisticWavelet_eq_zero`,
+    `integrable_weighted_logisticWavelet`, `isAdmissibleWavelet_logisticWavelet`.
   * Children wavelets (`logist_norm_gr.tex:191-194`): `logisticWaveletChild`,
     `integral_sq_logisticWaveletChild_eq_one`.
 
 ## Formalization Notes
 
-None.
+* Both the algebraic formal power series identity (`bernoulli_generating_powerSeries`) and the
+  analytic generating series convergence on $|\xi| < 2\pi$ (`hasSum_bernoulli_div_factorial` and
+  `hasSum_bernoulli_div_factorial_complex`) are provided for `logist_norm_gr.tex:146-148`.
 -/
 
 public section
@@ -496,6 +504,228 @@ theorem tsum_zeta_two_mul {n : ℕ} (hn : 1 ≤ n) :
       (-1 : ℝ) ^ (n + 1) * (2 : ℝ) ^ (2 * n - 1) * Real.pi ^ (2 * n) *
         (bernoulli (2 * n) : ℝ) / ((2 * n)! : ℝ) :=
   (hasSum_zeta_two_mul hn).tsum_eq
+
+/-- Absolute convergence of the Bernoulli exponential generating series $\sum_{n=0}^{\infty}
+B_n \frac{\xi^n}{n!}$ on the open disk $|\xi| < 2\pi$ in $\mathbb{C}$. -/
+theorem summable_norm_bernoulli_div_factorial_complex {ξ : ℂ} (hξ : ‖ξ‖ < 2 * Real.pi) :
+    Summable (fun n : ℕ ↦ ‖(bernoulli n : ℂ) * ξ ^ n / (n ! : ℂ)‖) := by
+  let Z : ℝ := ∑' k : ℕ, 1 / (k : ℝ) ^ 2
+  have hZ_sum : Summable (fun k : ℕ ↦ 1 / (k : ℝ) ^ 2) := by
+    simpa using (hasSum_zeta_two_mul (le_refl 1)).summable
+  have hbound : ∀ m : ℕ, 1 ≤ m →
+      |(bernoulli (2 * m) : ℝ)| / ((2 * m)! : ℝ) ≤ (2 * Z) / (2 * Real.pi) ^ (2 * m) := by
+    intro m hm
+    have hzeta := tsum_zeta_two_mul hm
+    have hzeta_sum : Summable (fun k : ℕ ↦ 1 / (k : ℝ) ^ (2 * m)) :=
+      (hasSum_zeta_two_mul hm).summable
+    have hle : ∑' k : ℕ, 1 / (k : ℝ) ^ (2 * m) ≤ Z := by
+      refine hzeta_sum.tsum_le_tsum (fun k ↦ ?_) hZ_sum
+      rcases eq_or_ne k 0 with rfl | hk
+      · simp [show 2 * m ≠ 0 by omega]
+      · have hk1 : (1 : ℝ) ≤ k := by exact_mod_cast Nat.pos_of_ne_zero hk
+        gcongr
+        omega
+    have hsign : (-1 : ℝ) ^ (m + 1) * (bernoulli (2 * m) : ℝ) = |(bernoulli (2 * m) : ℝ)| := by
+      rw [Real.abs_bernoulli_even_eq hm]
+      have hpow : (-1 : ℝ) ^ (m + 1) = (-1 : ℝ) ^ (m - 1) := by
+        rw [show m + 1 = (m - 1) + 2 by omega, pow_add]
+        ring
+      rw [hpow]
+    have hzeta_eq :
+        ((2 * Real.pi) ^ (2 * m) / 2) * (|(bernoulli (2 * m) : ℝ)| / ((2 * m)! : ℝ)) =
+          ∑' k : ℕ, 1 / (k : ℝ) ^ (2 * m) := by
+      rw [hzeta, ← hsign]
+      have hpow2 : (2 : ℝ) ^ (2 * m) = 2 * (2 : ℝ) ^ (2 * m - 1) := by
+        rw [← pow_succ', show 2 * m - 1 + 1 = 2 * m by omega]
+      rw [mul_pow, hpow2]
+      ring
+    have hfac_pos : (0 : ℝ) < ((2 * m)! : ℝ) := Nat.cast_pos.mpr (Nat.factorial_pos _)
+    have h1 : ((2 * Real.pi) ^ (2 * m) / 2) * (|(bernoulli (2 * m) : ℝ)| / ((2 * m)! : ℝ)) ≤
+        Z := hzeta_eq ▸ hle
+    have h2 := mul_le_mul_of_nonneg_right h1 (by positivity : (0 : ℝ) ≤ 2 * ((2 * m)! : ℝ))
+    have hlhs :
+        (((2 * Real.pi) ^ (2 * m) / 2) * (|(bernoulli (2 * m) : ℝ)| / ((2 * m)! : ℝ))) *
+          (2 * ((2 * m)! : ℝ)) =
+        (2 * Real.pi) ^ (2 * m) * |(bernoulli (2 * m) : ℝ)| := by
+      field_simp [hfac_pos.ne']
+    have hmul : (2 * Real.pi) ^ (2 * m) * |(bernoulli (2 * m) : ℝ)| ≤ (2 * Z) * ((2 * m)! : ℝ) := by
+      linarith
+    rw [div_le_div_iff₀ hfac_pos (pow_pos (by positivity) _)]
+    linarith
+  rw [← summable_nat_add_iff 2]
+  have hgeom : Summable (fun n : ℕ ↦ (2 * Z) * (‖ξ‖ / (2 * Real.pi)) ^ (n + 2)) := by
+    have hr0 : 0 ≤ ‖ξ‖ / (2 * Real.pi) := div_nonneg (norm_nonneg _) (by positivity)
+    have hr1 : ‖ξ‖ / (2 * Real.pi) < 1 := (div_lt_one (by positivity)).mpr hξ
+    exact ((summable_geometric_of_lt_one hr0 hr1).comp_injective
+      (add_left_injective 2)).mul_left (2 * Z)
+  refine hgeom.of_nonneg_of_le (fun n ↦ norm_nonneg _) (fun n ↦ ?_)
+  rcases Nat.even_or_odd (n + 2) with ⟨m, hm⟩ | hodd
+  · have hm_pos : 1 ≤ m := by omega
+    have h2m : n + 2 = 2 * m := by omega
+    rw [h2m]
+    have hnorm : ‖(bernoulli (2 * m) : ℂ) * ξ ^ (2 * m) / ((2 * m)! : ℂ)‖ =
+        (|(bernoulli (2 * m) : ℝ)| / ((2 * m)! : ℝ)) * ‖ξ‖ ^ (2 * m) := by
+      rw [norm_div, norm_mul, norm_pow,
+        show (bernoulli (2 * m) : ℂ) = ((bernoulli (2 * m) : ℝ) : ℂ) by norm_cast,
+        Complex.norm_real, Real.norm_eq_abs,
+        show ((2 * m)! : ℂ) = (((2 * m)! : ℝ) : ℂ) by norm_cast,
+        Complex.norm_real, Real.norm_of_nonneg (by positivity)]
+      ring
+    rw [hnorm, div_pow]
+    calc
+      (|(bernoulli (2 * m) : ℝ)| / ((2 * m)! : ℝ)) * ‖ξ‖ ^ (2 * m)
+          ≤ ((2 * Z) / (2 * Real.pi) ^ (2 * m)) * ‖ξ‖ ^ (2 * m) :=
+            mul_le_mul_of_nonneg_right (hbound m hm_pos) (pow_nonneg (norm_nonneg _) _)
+      _ = (2 * Z) * (‖ξ‖ ^ (2 * m) / (2 * Real.pi) ^ (2 * m)) := by ring
+  · have hzero : bernoulli (n + 2) = 0 := bernoulli_odd_eq_zero hodd (by omega)
+    simp only [hzero, Rat.cast_zero, zero_mul, zero_div, norm_zero]
+    have hZ0 : 0 ≤ Z := tsum_nonneg fun k ↦ by positivity
+    positivity
+
+/-- Analytic generating function identity for the Bernoulli numbers on the complex disk
+$|\xi| < 2\pi$ (`logist_norm_gr.tex:147-148`):
+$$\sum_{n=0}^{\infty} B_n \frac{\xi^n}{n!} = \frac{\xi}{e^{\xi} - 1}$$
+(with value $1$ at $\xi = 0$). -/
+theorem hasSum_bernoulli_div_factorial_complex {ξ : ℂ} (hξ : ‖ξ‖ < 2 * Real.pi) :
+    HasSum (fun n : ℕ ↦ (bernoulli n : ℂ) * ξ ^ n / (n ! : ℂ))
+      (if ξ = 0 then 1 else ξ / (Complex.exp ξ - 1)) := by
+  have ha_norm : Summable (fun n : ℕ ↦ ‖(bernoulli n : ℂ) * ξ ^ n / (n ! : ℂ)‖) :=
+    summable_norm_bernoulli_div_factorial_complex hξ
+  have ha : Summable (fun n : ℕ ↦ (bernoulli n : ℂ) * ξ ^ n / (n ! : ℂ)) := ha_norm.of_norm
+  by_cases hξ0 : ξ = 0
+  · subst hξ0
+    simp only [↓reduceIte]
+    have hterm : (fun n : ℕ ↦ (bernoulli n : ℂ) * (0 : ℂ) ^ n / (n ! : ℂ)) =
+        fun n : ℕ ↦ if n = 0 then (1 : ℂ) else 0 := by
+      ext n
+      cases n <;> simp
+    rw [hterm]
+    exact hasSum_ite_eq 0 1
+  · simp only [hξ0, ↓reduceIte]
+    let a : ℕ → ℂ := fun n ↦ (bernoulli n : ℂ) * ξ ^ n / (n ! : ℂ)
+    let b : ℕ → ℂ := fun m ↦ if m = 0 then 0 else ξ ^ m / (m ! : ℂ)
+    have hb_norm : Summable (fun m : ℕ ↦ ‖b m‖) := by
+      have hexp_norm : Summable (fun m : ℕ ↦ ‖ξ ^ m / (m ! : ℂ)‖) :=
+        NormedSpace.norm_expSeries_div_summable ξ
+      refine hexp_norm.of_nonneg_of_le (fun m ↦ norm_nonneg _) (fun m ↦ ?_)
+      by_cases hm : m = 0
+      · simp [b, hm]
+      · simp [b, hm]
+    have hb : HasSum b (Complex.exp ξ - 1) := by
+      have hexp : HasSum (fun m : ℕ ↦ ξ ^ m / (m ! : ℂ)) (Complex.exp ξ) := by
+        simpa only [Complex.exp_eq_exp_ℂ] using NormedSpace.expSeries_div_hasSum_exp ξ
+      have hsplit : b = fun m : ℕ ↦ (ξ ^ m / (m ! : ℂ)) - (if m = 0 then (1 : ℂ) else 0) := by
+        ext m
+        cases m <;> simp [b]
+      rw [hsplit]
+      exact hexp.sub (hasSum_ite_eq 0 1)
+    have hprod :
+        (∑' n : ℕ, a n) * (Complex.exp ξ - 1) =
+          ∑' k : ℕ, ∑ i ∈ Finset.antidiagonal k, a i.1 * b i.2 := by
+      rw [← hb.tsum_eq]
+      exact tsum_mul_tsum_eq_tsum_sum_antidiagonal_of_summable_norm ha_norm hb_norm
+    have hanti : ∀ k : ℕ,
+        (∑ i ∈ Finset.antidiagonal k, a i.1 * b i.2) = if k = 1 then ξ else 0 := by
+      intro k
+      have hcoeff :
+          PowerSeries.coeff k (bernoulliPowerSeries ℂ * (PowerSeries.exp ℂ - 1)) =
+            ∑ i ∈ Finset.antidiagonal k,
+              ((bernoulli i.1 : ℂ) / (i.1 ! : ℂ)) *
+                (if i.2 = 0 then (0 : ℂ) else ((i.2 ! : ℂ)⁻¹)) := by
+        rw [PowerSeries.coeff_mul]
+        refine Finset.sum_congr rfl fun i _ ↦ ?_
+        simp only [bernoulliPowerSeries, PowerSeries.coeff_mk, map_sub, PowerSeries.coeff_exp,
+          PowerSeries.coeff_one, one_div]
+        by_cases hi2 : i.2 = 0
+        · simp [hi2]
+        · simp [hi2]
+      have hps := congrArg (PowerSeries.coeff k) (bernoulli_generating_powerSeries ℂ)
+      rw [hcoeff, PowerSeries.coeff_X] at hps
+      have hsum_eq :
+          (∑ i ∈ Finset.antidiagonal k, a i.1 * b i.2) =
+            (∑ i ∈ Finset.antidiagonal k,
+              ((bernoulli i.1 : ℂ) / (i.1 ! : ℂ)) *
+                (if i.2 = 0 then (0 : ℂ) else ((i.2 ! : ℂ)⁻¹))) * ξ ^ k := by
+        rw [Finset.sum_mul]
+        refine Finset.sum_congr rfl fun i hi ↦ ?_
+        have hik : i.1 + i.2 = k := Finset.mem_antidiagonal.mp hi
+        by_cases hi2 : i.2 = 0
+        · simp [b, hi2]
+        · simp only [a, b, hi2, ↓reduceIte]
+          rw [← hik, pow_add]
+          ring
+      rw [hsum_eq, hps]
+      split_ifs with hk1
+      · simp [hk1]
+      · simp
+    simp_rw [hanti] at hprod
+    rw [tsum_ite_eq] at hprod
+    have hexp_ne : Complex.exp ξ - 1 ≠ 0 := by
+      intro h0
+      have hexp1 : Complex.exp ξ = 1 := sub_eq_zero.mp h0
+      rw [Complex.exp_eq_one_iff] at hexp1
+      obtain ⟨n, hn⟩ := hexp1
+      have hnorm_eq : ‖ξ‖ = |(n : ℝ)| * (2 * Real.pi) := by
+        rw [hn, norm_mul, norm_mul, norm_mul, Complex.norm_intCast, Complex.norm_ofNat,
+          Complex.norm_real, Real.norm_eq_abs, abs_of_pos Real.pi_pos, Complex.norm_I, mul_one]
+      have hn_lt : |(n : ℝ)| < 1 := by
+        nlinarith [Real.pi_pos, hξ, hnorm_eq]
+      have hn0 : n = 0 := by
+        rcases abs_lt.mp (by exact_mod_cast hn_lt : |(n : ℝ)| < 1) with ⟨h1, h2⟩
+        have : (-1 : ℝ) < n := h1
+        have : (n : ℝ) < 1 := h2
+        have : (-1 : ℤ) < n := by exact_mod_cast h1
+        have : n < (1 : ℤ) := by exact_mod_cast h2
+        omega
+      rw [hn0, Int.cast_zero, zero_mul] at hn
+      exact hξ0 hn
+    have htsum : ∑' n : ℕ, a n = ξ / (Complex.exp ξ - 1) :=
+      eq_div_of_mul_eq hexp_ne hprod
+    rw [← htsum]
+    exact ha.hasSum
+
+/-- Analytic generating function identity for the Bernoulli numbers on $0 < |\xi| < 2\pi$ in
+$\mathbb{C}$:
+$$\sum_{n=0}^{\infty} B_n \frac{\xi^n}{n!} = \frac{\xi}{e^{\xi} - 1}.$$ -/
+theorem tsum_bernoulli_div_factorial_complex {ξ : ℂ} (hξ0 : ξ ≠ 0) (hξ : ‖ξ‖ < 2 * Real.pi) :
+    ∑' n : ℕ, (bernoulli n : ℂ) * ξ ^ n / (n ! : ℂ) = ξ / (Complex.exp ξ - 1) := by
+  simpa [hξ0] using (hasSum_bernoulli_div_factorial_complex hξ).tsum_eq
+
+/-- Analytic generating function identity for the Bernoulli numbers on $|\xi| < 2\pi$ in
+$\mathbb{R}$ (`logist_norm_gr.tex:147-148`):
+$$\sum_{n=0}^{\infty} B_n \frac{\xi^n}{n!} = \frac{\xi}{e^{\xi} - 1}$$
+(with value $1$ at $\xi = 0$). -/
+theorem hasSum_bernoulli_div_factorial {ξ : ℝ} (hξ : |ξ| < 2 * Real.pi) :
+    HasSum (fun n : ℕ ↦ (bernoulli n : ℝ) * ξ ^ n / (n ! : ℝ))
+      (if ξ = 0 then 1 else ξ / (Real.exp ξ - 1)) := by
+  have hξc : ‖(ξ : ℂ)‖ < 2 * Real.pi := by
+    simpa [Complex.norm_real, Real.norm_eq_abs] using hξ
+  have hc := Complex.reCLM.hasSum (hasSum_bernoulli_div_factorial_complex hξc)
+  have hlim :
+      Complex.reCLM (if (ξ : ℂ) = 0 then 1 else (ξ : ℂ) / (Complex.exp (ξ : ℂ) - 1)) =
+        if ξ = 0 then 1 else ξ / (Real.exp ξ - 1) := by
+    dsimp only [Complex.reCLM_apply]
+    by_cases hξ0 : ξ = 0
+    · simp [hξ0]
+    · have hξc0 : (ξ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hξ0
+      simp only [hξ0, hξc0, ↓reduceIte]
+      rw [← Complex.ofReal_exp,
+        show (ξ : ℂ) / (((Real.exp ξ : ℝ) : ℂ) - 1) =
+          (((ξ / (Real.exp ξ - 1) : ℝ) : ℂ)) by push_cast; rfl,
+        Complex.ofReal_re]
+  rw [hlim] at hc
+  refine hc.congr_fun fun n ↦ ?_
+  dsimp only [Complex.reCLM_apply]
+  rw [show (bernoulli n : ℂ) * (ξ : ℂ) ^ n / (n ! : ℂ) =
+    (((bernoulli n : ℝ) * ξ ^ n / (n ! : ℝ) : ℝ) : ℂ) by push_cast; rfl,
+    Complex.ofReal_re]
+
+/-- Analytic generating function identity for the Bernoulli numbers on $0 < |\xi| < 2\pi$ in
+$\mathbb{R}$:
+$$\sum_{n=0}^{\infty} B_n \frac{\xi^n}{n!} = \frac{\xi}{e^{\xi} - 1}.$$ -/
+theorem tsum_bernoulli_div_factorial {ξ : ℝ} (hξ0 : ξ ≠ 0) (hξ : |ξ| < 2 * Real.pi) :
+    ∑' n : ℕ, (bernoulli n : ℝ) * ξ ^ n / (n ! : ℝ) = ξ / (Real.exp ξ - 1) := by
+  simpa [hξ0] using (hasSum_bernoulli_div_factorial hξ).tsum_eq
 
 /-! ### Grosset--Veselov normalization of logistic derivatives -/
 

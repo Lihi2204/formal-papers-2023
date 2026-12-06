@@ -44,7 +44,7 @@ Bundle Spacetime* (`arXiv:2308.13308v1`).
 
 ## Source correspondence
 
-* `apssamp.tex` (`\label{sec2}`, Eqs. (1)--(10) and non-integrability relation `R^c_{ρσ}`):
+* `apssamp.tex` (Sec. 2, Eqs. (1)--(10) and non-integrability relation `R^c_{ρσ}`):
   Riemann-Sasaki base metric, anisotropic conformal metric `𝒢 = e^f (γ_{μν} dx^μ dx^ν +
   γ_{ab} δy^a δy^b)`, adapted frame `{δ_μ, ∂̄_a}`, and Cartan nonlinear connection.
 
@@ -69,6 +69,7 @@ variable {n : ℕ}
 
 /-- Coordinate matrix `γ_{μν}(x) = γ(x)(e_μ, e_ν)` of a bilinear form field `γ` on
 `EuclideanSpace ℝ (Fin n)`. -/
+@[nolint defsWithUnderscore]
 def metricMatrix
     (γ : EuclideanSpace ℝ (Fin n) →
       EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ)
@@ -92,6 +93,7 @@ theorem metricMatrix_apply
     metricMatrix γ x i j = γ x (EuclideanSpace.single i 1) (EuclideanSpace.single j 1) := by rfl
 
 /-- Inverse metric matrix `γ^{μν}(x) = (γ(x))⁻¹` in coordinates. -/
+@[nolint defsWithUnderscore]
 def metricInv
     (γ : EuclideanSpace ℝ (Fin n) →
       EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ)
@@ -202,6 +204,7 @@ theorem metricInv_comm
 
 /-- Coordinate Christoffel symbols `γ^λ_{μν}(x)` extracted from
 `TauCeti.Manifold.christoffelSecondKind` in the canonical basis of `EuclideanSpace ℝ (Fin n)`. -/
+@[nolint defsWithUnderscore]
 def baseChristoffel
     (γ : EuclideanSpace ℝ (Fin n) →
       EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ)
@@ -301,6 +304,7 @@ section TangentBundleFrame
 variable {n : ℕ}
 
 /-- Horizontal partial derivative `∂_μ φ(x, y)` on `E_n × E_n`. -/
+@[nolint defsWithUnderscore]
 def horizPartial
     (φ : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n) → ℝ)
     (mu : Fin n) (p : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n)) : ℝ :=
@@ -321,6 +325,7 @@ theorem horizPartial_apply
       fderiv ℝ (fun z ↦ φ (z, p.2)) p.1 (EuclideanSpace.single mu 1) := by rfl
 
 /-- Vertical partial derivative `∂̄_a φ(x, y)` on `E_n × E_n`. -/
+@[nolint defsWithUnderscore]
 def vertPartial
     (φ : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n) → ℝ)
     (a : Fin n) (p : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n)) : ℝ :=
@@ -341,6 +346,7 @@ theorem vertPartial_apply
       fderiv ℝ (fun w ↦ φ (p.1, w)) p.2 (EuclideanSpace.single a 1) := by rfl
 
 /-- Adapted horizontal derivation `δ_μ φ(x, y) = ∂_μ φ(x, y) - ∑ c, N^c_μ(x, y) ∂̄_c φ(x, y)`. -/
+@[nolint defsWithUnderscore]
 def adaptedDeriv
     (N : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n) → Fin n → Fin n → ℝ)
     (φ : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n) → ℝ)
@@ -381,6 +387,7 @@ theorem adaptedDeriv_base
 
 /-- Cartan-type nonlinear connection `N^a_κ(x, y) = ∑ b, γ^a_{bκ}(x) y^b`
 (Section 2 and Appendix A). -/
+@[nolint defsWithUnderscore]
 def cartanNonlinearConn
     (γ : EuclideanSpace ℝ (Fin n) →
       EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ)
@@ -396,6 +403,7 @@ theorem cartanNonlinearConn_def
       ∑ b : Fin n, baseChristoffel γ p.1 a b kappa * p.2 b := by rfl
 
 /-- Non-integrability tensor `R^c_{ρσ} = δ_σ N^c_ρ - δ_ρ N^c_σ` (Section 2, Eq. (20)). -/
+@[nolint defsWithUnderscore]
 def nonlinIntegrability
     (N : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n) → Fin n → Fin n → ℝ)
     (p : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n)) (c rho sigma : Fin n) : ℝ :=
@@ -418,6 +426,7 @@ theorem nonlinIntegrability_antisymm
 
 /-- Predicate asserting that the nonlinear connection `N` is integrable
 (`R^c_{ρσ} = 0` everywhere). -/
+@[nolint defsWithUnderscore]
 def IsIntegrableNonlinearConn
     (N : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n) → Fin n → Fin n → ℝ) : Prop :=
   ∀ p c rho sigma, nonlinIntegrability N p c rho sigma = 0
@@ -445,6 +454,7 @@ section SasakiMetric
 variable {n : ℕ}
 
 /-- Conformal factor `σ(x, y) = exp(f(x, y))` (Eq. (4)). -/
+@[nolint defsWithUnderscore]
 def sigmaFactor
     (f : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n) → ℝ)
     (p : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n)) : ℝ :=
@@ -471,6 +481,7 @@ theorem sigmaFactor_ne_zero
     sigmaFactor f p ≠ 0 := (sigmaFactor_pos f p).ne'
 
 /-- Coordinate block `g_{μν}(x, y) = exp(f(x, y)) γ_{μν}(x)` (Eqs. (6)--(7)). -/
+@[nolint defsWithUnderscore]
 def conformalMetricMatrix
     (γ : EuclideanSpace ℝ (Fin n) →
       EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ)
@@ -496,6 +507,7 @@ theorem conformalMetricMatrix_apply
     conformalMetricMatrix γ f p i j = Real.exp (f p) * metricMatrix γ p.1 i j := by rfl
 
 /-- Inverse coordinate block `g^{μν}(x, y) = exp(-f(x, y)) γ^{μν}(x)`. -/
+@[nolint defsWithUnderscore]
 def conformalMetricInv
     (γ : EuclideanSpace ℝ (Fin n) →
       EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ)
@@ -561,6 +573,7 @@ theorem sum_conformalMetricInv_mul_conformalMetricMatrix
         rw [hexp, one_mul, sum_metricInv_mul_metricMatrix hnd]
 
 /-- Continuous linear map `(N^a_μ)` at `p` acting on horizontal tangent vectors. -/
+@[nolint defsWithUnderscore]
 def nonlinearConnCLM
     (N : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n) → Fin n → Fin n → ℝ)
     (p : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n)) :
@@ -593,6 +606,7 @@ theorem nonlinearConnCLM_apply_coord
   simp only [mul_ite, mul_one, mul_zero, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
 
 /-- Adapted vertical projection `δy(v, w) = w + N(p) v` onto `E_n`. -/
+@[nolint defsWithUnderscore]
 def vertAdaptedProj
     (N : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n) → Fin n → Fin n → ℝ)
     (p : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n)) :
@@ -618,6 +632,7 @@ theorem vertAdaptedProj_apply
 
 /-- Sasaki-type anisotropic conformal metric `𝒢` on `T(TM)` in coordinates `E_n × E_n`:
 `ds² = e^{f(x,y)} (γ_{μν}(x) dx^μ dx^ν + γ_{ab}(x) δy^a δy^b)` (Eqs. (1)--(7)). -/
+@[nolint defsWithUnderscore]
 def sasakiConformalMetric
     (γ : EuclideanSpace ℝ (Fin n) →
       EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ)

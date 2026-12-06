@@ -27,8 +27,8 @@ Constructs compiling counterexamples on canonical `EuclideanSpace ℝ (Fin 1)` c
 statements in `arXiv:2308.00522v1` whose literal printed hypotheses or constants fail:
 
 1. `theorem_3_5_literal_counterexample`: Refutes the literal denominator `C * G_ϑ * T` in
-   Theorem 3.5 (`\label{convergence_rate}`, `src/convergence_analysis.tex:42`,
-   `src/appendix.tex:569, 591`) on a homogeneous 1D trigonometric objective `F(x) = 1 - cos(x₀)`.
+   Theorem 3.5 (`src/convergence_analysis.tex:42`, `src/appendix.tex:569, 591`) on a homogeneous 1D
+   trigonometric objective `F(x) = 1 - cos(x₀)`.
 2. `theorem_3_5_stepsize_Gvartheta_counterexample`: Refutes the printed step-size condition
    `η * η_l ≤ 1 / (4 * L)` (`src/convergence_analysis.tex:40`, `src/appendix.tex:589`, missing the
    preconditioner bound `G_ϑ`) on a smooth 1D Huber objective (`L = 1`, `ε_v = 1/8`, `G_ϑ = 8`,
@@ -36,7 +36,7 @@ statements in `arXiv:2308.00522v1` whose literal printed hypotheses or constants
    convergence inequality along the closed-loop Algorithm 3 trajectory.
 3. `no_a_gamma_of_paper_eta_l_bound`: Disproves the `O(1 / √K)` local step-size claim in
    `src/appendix.tex:413, 429, 604` at `K = 10`, showing that `O(1 / K)`
-   (`exists_a_gamma_of_eta_l_le`) is required to solve `\label{condition_equation}` with
+   (`exists_a_gamma_of_eta_l_le`) is required to solve the condition equation (Eq. (19)) with
    `den ≥ 1/2` and `p ≤ 1 + 1 / (K - 1)`.
 
 ## Main declarations
@@ -51,7 +51,7 @@ statements in `arXiv:2308.00522v1` whose literal printed hypotheses or constants
 - `Papers.arxiv_2308_00522.no_a_gamma_of_paper_eta_l_bound`
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory
 open scoped BigOperators RealInnerProductSpace
@@ -65,10 +65,12 @@ noncomputable section
 section TrigCounterexample
 
 /-- 1D trigonometric objective `F(x) = 1 - cos(x₀)` on `EuclideanSpace ℝ (Fin 1)`. -/
+@[expose]
 def trigObj1D (x : EuclideanSpace ℝ (Fin 1)) : ℝ :=
   1 - Real.cos (x.ofLp 0)
 
 /-- Gradient `∇F(x) = (sin(x₀))` of `trigObj1D` on `EuclideanSpace ℝ (Fin 1)`. -/
+@[expose]
 def trigGrad1D (x : EuclideanSpace ℝ (Fin 1)) : EuclideanSpace ℝ (Fin 1) :=
   constVec 1 (Real.sin (x.ofLp 0))
 
@@ -171,23 +173,27 @@ theorem trig1D_assumptionBoundedHeterogeneity :
 
 /-- Concrete FedLADA hyperparameters for the literal Theorem 3.5 counterexample:
 `K = 2`, `η_l = 1/(2 * 10^8)`, `η_g = 1/2`, `β₁ = 1/2`, `β₂ = 0`, `α = 1/2`, `ε_v = 1/64`. -/
+@[expose]
 def counterexampleParams : FedLADAParams where
-  η_l := 1 / (2 * (10 : ℝ) ^ 8)
-  η_g := 1 / 2
+  ηl := 1 / (2 * (10 : ℝ) ^ 8)
+  ηg := 1 / 2
   K := 2
-  ε_v := 1 / 64
+  εv := 1 / 64
   α := 1 / 2
   β₁ := 1 / 2
   β₂ := 0
 
 /-- Round count `T = 10^8` for the literal Theorem 3.5 counterexample. -/
+@[expose]
 def counterexampleT : ℕ := 10 ^ 8
 
 /-- Initial vector `x^0 = (π/2)` in `EuclideanSpace ℝ (Fin 1)`. -/
+@[expose]
 def counterexampleInitX : EuclideanSpace ℝ (Fin 1) :=
   constVec 1 (Real.pi / 2)
 
 /-- Closed-loop feedback family for `counterexampleRollout` (`S_t = {0}`). -/
+@[expose]
 def counterexampleFeedback : ℕ → Fin 2 → ℕ → EuclideanSpace ℝ (Fin 1) :=
   closedLoopGlobalFeedback counterexampleParams
     (fun _ ↦ ({0} : Finset (Fin 2)))
@@ -195,6 +201,7 @@ def counterexampleFeedback : ℕ → Fin 2 → ℕ → EuclideanSpace ℝ (Fin 1
     (fun _ _ _ x ↦ trigGrad1D x)
 
 /-- Closed-loop trajectory of Algorithm 3 (`fedLADARollout`) on `trigObj1D` (`S_t = {0}`). -/
+@[expose]
 def counterexampleRollout : ℕ → FedLADAGlobalState 1 :=
   fedLADARollout counterexampleParams
     (fun _ ↦ ({0} : Finset (Fin 2)))
@@ -205,11 +212,11 @@ def counterexampleRollout : ℕ → FedLADAGlobalState 1 :=
 theorem norm_counterexampleRollout_z_step_le (t : ℕ) :
     ‖(counterexampleRollout (t + 1)).z counterexampleParams -
         (counterexampleRollout t).z counterexampleParams‖ ≤
-      counterexampleParams.effLR * counterexampleParams.η_l := by
+      counterexampleParams.effLR * counterexampleParams.ηl := by
   let cfg := counterexampleParams
   let S_seq : ℕ → Finset (Fin 2) := fun _ ↦ {0}
-  have hηg : cfg.η_g ≠ 0 := by norm_num [cfg, counterexampleParams]
-  have hηl : cfg.η_l ≠ 0 := by norm_num [cfg, counterexampleParams]
+  have hηg : cfg.ηg ≠ 0 := by norm_num [cfg, counterexampleParams]
+  have hηl : cfg.ηl ≠ 0 := by norm_num [cfg, counterexampleParams]
   have hK : cfg.K ≠ 0 := by decide
   have hα : cfg.α ≠ 0 := by norm_num [cfg, counterexampleParams]
   have hS : ∀ t', (S_seq t').Nonempty := fun _ ↦ Finset.singleton_nonempty 0
@@ -217,7 +224,7 @@ theorem norm_counterexampleRollout_z_step_le (t : ℕ) :
     counterexampleInitX counterexampleFeedback
   change ‖(fedLADARollout cfg S_seq counterexampleInitX counterexampleFeedback (t + 1)).z cfg -
       (fedLADARollout cfg S_seq counterexampleInitX counterexampleFeedback t).z cfg‖ ≤
-    cfg.effLR * cfg.η_l
+    cfg.effLR * cfg.ηl
   rw [hz_step, sub_sub_cancel_left, norm_neg, norm_smul, Real.norm_eq_abs,
     abs_of_nonneg (by norm_num [cfg, counterexampleParams, FedLADAParams.effLR_def])]
   suffices hdir :
@@ -227,13 +234,13 @@ theorem norm_counterexampleRollout_z_step_le (t : ℕ) :
       (fedLADARollout cfg S_seq counterexampleInitX counterexampleFeedback t)
       (counterexampleFeedback t)‖ ≤ 1 at hdir
     nlinarith [(by norm_num [cfg, counterexampleParams, FedLADAParams.effLR_def] :
-      0 ≤ cfg.effLR * cfg.η_l)]
+      0 ≤ cfg.effLR * cfg.ηl)]
   have hβ1_0 : 0 ≤ cfg.β₁ := by norm_num [cfg, counterexampleParams]
   have hβ1_1 : cfg.β₁ ≤ 1 := by norm_num [cfg, counterexampleParams]
   have hβ2_0 : 0 ≤ cfg.β₂ := by norm_num [cfg, counterexampleParams]
   have hβ2_1 : cfg.β₂ ≤ 1 := by norm_num [cfg, counterexampleParams]
-  have hε0 : 0 ≤ cfg.ε_v := by norm_num [cfg, counterexampleParams]
-  have hε1 : cfg.ε_v ≤ 1 := by norm_num [cfg, counterexampleParams]
+  have hε0 : 0 ≤ cfg.εv := by norm_num [cfg, counterexampleParams]
+  have hε1 : cfg.εv ≤ 1 := by norm_num [cfg, counterexampleParams]
   have hg_le : ∀ t' i τ, linfNorm (counterexampleFeedback t' i τ) ≤ 1 :=
     fun _ _ _ ↦ linfNorm_trigGrad1D_le_one _
   have hv_ge_one : ∀ t', 1 ≤ (counterexampleRollout (t' + 1)).v 0 := by
@@ -242,14 +249,14 @@ theorem norm_counterexampleRollout_z_step_le (t : ℕ) :
     | zero =>
       have hg1 : (counterexampleFeedback 0 0 1).ofLp 0 = 1 := by
         change (closedLoopFeedback cfg (counterexampleRollout 0).x
-          (counterexampleRollout 0).v (counterexampleRollout 0).g_a
+          (counterexampleRollout 0).v (counterexampleRollout 0).ga
           (fun _ x ↦ trigGrad1D x) 1).ofLp 0 = 1
         rw [closedLoopFeedback_one]
         change Real.sin (Real.pi / 2) = 1
         exact Real.sin_pi_div_two
       have hv1 :
           (fedLADALocalRollout cfg (counterexampleRollout 0).x
-            (counterexampleRollout 0).v (counterexampleRollout 0).g_a
+            (counterexampleRollout 0).v (counterexampleRollout 0).ga
             (counterexampleFeedback 0 0) 1).vHat 0 = 1 := by
         simp only [fedLADALocalRollout_succ, fedLADALocalRollout_zero,
           fedLADALocalStep_vHat, fedLADALocalInit_v,
@@ -259,7 +266,7 @@ theorem norm_counterexampleRollout_z_step_le (t : ℕ) :
           fedLADARollout_zero, fedLADAGlobalInit_v, constVec_apply]
       have hmono := fedLADALocalRollout_vHat_mono cfg
         (counterexampleRollout 0).x (counterexampleRollout 0).v
-        (counterexampleRollout 0).g_a (counterexampleFeedback 0 0)
+        (counterexampleRollout 0).ga (counterexampleFeedback 0 0)
         (by decide : 1 ≤ cfg.K) 0
       rw [hv1] at hmono
       simpa [counterexampleRollout, fedLADARollout_succ, fedLADARoundStep_v,
@@ -267,46 +274,46 @@ theorem norm_counterexampleRollout_z_step_le (t : ℕ) :
     | succ n ih =>
       have hmono := fedLADALocalRollout_vHat_ge_of_init cfg
         (counterexampleRollout (n + 1)).x (counterexampleRollout (n + 1)).v
-        (counterexampleRollout (n + 1)).g_a (counterexampleFeedback (n + 1) 0)
+        (counterexampleRollout (n + 1)).ga (counterexampleFeedback (n + 1) 0)
         (1 : ℝ) ih cfg.K
       simpa [counterexampleRollout, fedLADARollout_succ, fedLADARoundStep_v,
         serverAverage_def, S_seq] using hmono
   let st := counterexampleRollout t
   let g_0 := counterexampleFeedback t 0
   have hϑ_le_one : ∀ τ ∈ Finset.Icc 1 cfg.K,
-      |(fedLADALocalRollout cfg st.x st.v st.g_a g_0 τ).vartheta.ofLp 0| ≤ 1 := by
+      |(fedLADALocalRollout cfg st.x st.v st.ga g_0 τ).vartheta.ofLp 0| ≤ 1 := by
     intro τ hτ
     have hτ1 : 1 ≤ τ := (Finset.mem_Icc.mp hτ).1
-    have hvHat_ge_one : 1 ≤ (fedLADALocalRollout cfg st.x st.v st.g_a g_0 τ).vHat 0 := by
+    have hvHat_ge_one : 1 ≤ (fedLADALocalRollout cfg st.x st.v st.ga g_0 τ).vHat 0 := by
       rcases t with _ | n
       · have hg1 : (g_0 1).ofLp 0 = 1 := by
           change (closedLoopFeedback cfg (counterexampleRollout 0).x
-            (counterexampleRollout 0).v (counterexampleRollout 0).g_a
+            (counterexampleRollout 0).v (counterexampleRollout 0).ga
             (fun _ x ↦ trigGrad1D x) 1).ofLp 0 = 1
           rw [closedLoopFeedback_one]
           change Real.sin (Real.pi / 2) = 1
           exact Real.sin_pi_div_two
-        have hv1 : (fedLADALocalRollout cfg st.x st.v st.g_a g_0 1).vHat 0 = 1 := by
+        have hv1 : (fedLADALocalRollout cfg st.x st.v st.ga g_0 1).vHat 0 = 1 := by
           simp only [fedLADALocalRollout_succ, fedLADALocalRollout_zero,
             fedLADALocalStep_vHat, fedLADALocalInit_v,
             fedLADALocalInit_vHat, vecMax_apply, PiLp.add_apply, PiLp.smul_apply,
             smul_eq_mul, vecSq_apply, hg1]
           norm_num [cfg, counterexampleParams, st, counterexampleRollout,
             fedLADARollout_zero, fedLADAGlobalInit_v, constVec_apply]
-        have hmono := fedLADALocalRollout_vHat_mono cfg st.x st.v st.g_a g_0 hτ1 0
+        have hmono := fedLADALocalRollout_vHat_mono cfg st.x st.v st.ga g_0 hτ1 0
         linarith
-      · exact fedLADALocalRollout_vHat_ge_of_init cfg st.x st.v st.g_a g_0 (1 : ℝ) (hv_ge_one n) τ
+      · exact fedLADALocalRollout_vHat_ge_of_init cfg st.x st.v st.ga g_0 (1 : ℝ) (hv_ge_one n) τ
     simp only [FedLADALocalState.vartheta_apply]
-    have hsqrt_ge : 1 ≤ √((fedLADALocalRollout cfg st.x st.v st.g_a g_0 τ).vHat 0) := by
+    have hsqrt_ge : 1 ≤ √((fedLADALocalRollout cfg st.x st.v st.ga g_0 τ).vHat 0) := by
       rw [← Real.sqrt_one]
       exact Real.sqrt_le_sqrt hvHat_ge_one
     rw [abs_of_nonneg (by positivity)]
     exact div_le_one_of_le₀ hsqrt_ge (Real.sqrt_nonneg _)
   have hm_le_one : ∀ τ ∈ Finset.Icc 1 cfg.K,
-      |(fedLADALocalRollout cfg st.x st.v st.g_a g_0 τ).m.ofLp 0| ≤ 1 := by
+      |(fedLADALocalRollout cfg st.x st.v st.ga g_0 τ).m.ofLp 0| ≤ 1 := by
     intro τ _
     rw [← linfNorm_eq_abs_of_fin_one]
-    exact (linfNorm_fedLADALocalRollout_m_le cfg hβ1_0 hβ1_1 st.x st.v st.g_a g_0
+    exact (linfNorm_fedLADALocalRollout_m_le cfg hβ1_0 hβ1_1 st.x st.v st.ga g_0
       zero_le_one τ (fun s _ ↦ hg_le t 0 s)).2
   rw [norm_eq_abs_of_fin_one, roundAdaptiveDirection_def]
   have hIcc : Finset.Icc 1 cfg.K = {1, 2} := by decide
@@ -316,36 +323,36 @@ theorem norm_counterexampleRollout_z_step_le (t : ℕ) :
   simp only [S_seq, Finset.sum_singleton, PiLp.smul_apply, smul_eq_mul]
   rw [Finset.sum_pair (by decide : (1 : ℕ) ≠ 2)]
   simp only [PiLp.add_apply, hadamard_apply]
-  have hm1 : |(fedLADALocalRollout cfg st.x st.v st.g_a g_0 1).m.ofLp 0| ≤ 1 :=
+  have hm1 : |(fedLADALocalRollout cfg st.x st.v st.ga g_0 1).m.ofLp 0| ≤ 1 :=
     hm_le_one 1 (by decide)
-  have hm2 : |(fedLADALocalRollout cfg st.x st.v st.g_a g_0 2).m.ofLp 0| ≤ 1 :=
+  have hm2 : |(fedLADALocalRollout cfg st.x st.v st.ga g_0 2).m.ofLp 0| ≤ 1 :=
     hm_le_one 2 (by decide)
-  have hϑ1 : |(fedLADALocalRollout cfg st.x st.v st.g_a g_0 1).vartheta.ofLp 0| ≤ 1 :=
+  have hϑ1 : |(fedLADALocalRollout cfg st.x st.v st.ga g_0 1).vartheta.ofLp 0| ≤ 1 :=
     hϑ_le_one 1 (by decide)
-  have hϑ2 : |(fedLADALocalRollout cfg st.x st.v st.g_a g_0 2).vartheta.ofLp 0| ≤ 1 :=
+  have hϑ2 : |(fedLADALocalRollout cfg st.x st.v st.ga g_0 2).vartheta.ofLp 0| ≤ 1 :=
     hϑ_le_one 2 (by decide)
   have hprod1 :
-      |(fedLADALocalRollout cfg st.x st.v st.g_a g_0 1).m.ofLp 0 *
-        (fedLADALocalRollout cfg st.x st.v st.g_a g_0 1).vartheta.ofLp 0| ≤ 1 := by
+      |(fedLADALocalRollout cfg st.x st.v st.ga g_0 1).m.ofLp 0 *
+        (fedLADALocalRollout cfg st.x st.v st.ga g_0 1).vartheta.ofLp 0| ≤ 1 := by
     rw [abs_mul]
-    nlinarith [abs_nonneg ((fedLADALocalRollout cfg st.x st.v st.g_a g_0 1).vartheta.ofLp 0)]
+    nlinarith [abs_nonneg ((fedLADALocalRollout cfg st.x st.v st.ga g_0 1).vartheta.ofLp 0)]
   have hprod2 :
-      |(fedLADALocalRollout cfg st.x st.v st.g_a g_0 2).m.ofLp 0 *
-        (fedLADALocalRollout cfg st.x st.v st.g_a g_0 2).vartheta.ofLp 0| ≤ 1 := by
+      |(fedLADALocalRollout cfg st.x st.v st.ga g_0 2).m.ofLp 0 *
+        (fedLADALocalRollout cfg st.x st.v st.ga g_0 2).vartheta.ofLp 0| ≤ 1 := by
     rw [abs_mul]
-    nlinarith [abs_nonneg ((fedLADALocalRollout cfg st.x st.v st.g_a g_0 2).vartheta.ofLp 0)]
+    nlinarith [abs_nonneg ((fedLADALocalRollout cfg st.x st.v st.ga g_0 2).vartheta.ofLp 0)]
   have hadd := abs_add_le
-    ((fedLADALocalRollout cfg st.x st.v st.g_a g_0 1).m.ofLp 0 *
-      (fedLADALocalRollout cfg st.x st.v st.g_a g_0 1).vartheta.ofLp 0)
-    ((fedLADALocalRollout cfg st.x st.v st.g_a g_0 2).m.ofLp 0 *
-      (fedLADALocalRollout cfg st.x st.v st.g_a g_0 2).vartheta.ofLp 0)
+    ((fedLADALocalRollout cfg st.x st.v st.ga g_0 1).m.ofLp 0 *
+      (fedLADALocalRollout cfg st.x st.v st.ga g_0 1).vartheta.ofLp 0)
+    ((fedLADALocalRollout cfg st.x st.v st.ga g_0 2).m.ofLp 0 *
+      (fedLADALocalRollout cfg st.x st.v st.ga g_0 2).vartheta.ofLp 0)
   rw [abs_mul, abs_of_nonneg (by norm_num)]
   linarith
 
 theorem norm_counterexampleRollout_z_sub_init_le (t : ℕ) :
     ‖(counterexampleRollout t).z counterexampleParams -
         (counterexampleRollout 0).z counterexampleParams‖ ≤
-      (t : ℝ) * (counterexampleParams.effLR * counterexampleParams.η_l) := by
+      (t : ℝ) * (counterexampleParams.effLR * counterexampleParams.ηl) := by
   induction t with
   | zero => simp
   | succ n ih =>
@@ -376,10 +383,10 @@ theorem norm_grad_z_counterexample_ge_quarter (t : ℕ) (ht : t < counterexample
   have hdist : ‖z_t - z_0‖ ≤ 1 / 2 := by
     have h1 := norm_counterexampleRollout_z_sub_init_le t
     have ht_le : (t : ℝ) ≤ (counterexampleT : ℝ) := Nat.cast_le.mpr (le_of_lt ht)
-    have hη : cfg.effLR * cfg.η_l = 1 / (2 * (counterexampleT : ℝ)) := by
+    have hη : cfg.effLR * cfg.ηl = 1 / (2 * (counterexampleT : ℝ)) := by
       norm_num [cfg, counterexampleParams, counterexampleT, FedLADAParams.effLR_def]
     calc
-      ‖z_t - z_0‖ ≤ (t : ℝ) * (cfg.effLR * cfg.η_l) := h1
+      ‖z_t - z_0‖ ≤ (t : ℝ) * (cfg.effLR * cfg.ηl) := h1
       _ ≤ (counterexampleT : ℝ) * (1 / (2 * (counterexampleT : ℝ))) := by
           rw [← hη]
           exact mul_le_mul_of_nonneg_right ht_le (by rw [hη]; positivity)
@@ -403,7 +410,7 @@ theorem norm_grad_z_counterexample_ge_quarter (t : ℕ) (ht : t < counterexample
   nlinarith
 
 /-- **Counterexample to the Literal Denominator of Theorem 3.5**
-(`\label{convergence_rate}`, `src/convergence_analysis.tex:39-52`, `src/appendix.tex:569, 591`):
+(`src/convergence_analysis.tex:39-52`, `src/appendix.tex:569, 591`):
 under all assumptions and step-size bounds of Theorem 3.5, replacing `ϑ_min` with `G_ϑ = 64`
 makes the literal RHS strictly smaller than the trajectory average squared gradient norm. -/
 theorem theorem_3_5_literal_counterexample :
@@ -428,8 +435,8 @@ theorem theorem_3_5_literal_counterexample :
     let C := constC cfg.β₁ cfg.K
     let rhs_stated : ℝ :=
       (globalObj F_loc (z 0) - f_star) /
-          (cfg.effLR * cfg.η_l * C * G_ϑ * (T : ℝ)) +
-        constPsi_stated cfg 1 S T L G_g G_ϑ σ_l σ_g σ_u a
+          (cfg.effLR * cfg.ηl * C * G_ϑ * (T : ℝ)) +
+        constPsiStated cfg 1 S T L G_g G_ϑ σ_l σ_g σ_u a
     AssumptionSmoothness F_loc gradF_loc L ∧
       AssumptionBoundedStochGrad1 (Measure.dirac ()) gradF_loc
         (fun _ x (_ : Unit) ↦ trigGrad1D x) σ_l ∧
@@ -438,11 +445,11 @@ theorem theorem_3_5_literal_counterexample :
       AssumptionBoundedHeterogeneity gradF_loc σ_g ∧
       (∀ x, ‖globalGrad gradF_loc x‖ ^ 2 ≤ σ_u ^ 2) ∧
       (∀ x, f_star ≤ globalObj F_loc x) ∧
-      cfg.effLR * cfg.η_l ≤
+      cfg.effLR * cfg.ηl ≤
         min (1 / (4 * L))
           (cfg.β₁ * (S : ℝ) * ((m : ℝ) - 1) * (1 + μ) /
             (32 * ((m : ℝ) - (S : ℝ)) * L * G_ϑ)) ∧
-      cfg.η_l ≤ 1 / (2 * √(2 * cfg.α * (1 - cfg.β₁) * (cfg.K : ℝ)) * G_ϑ * L) ∧
+      cfg.ηl ≤ 1 / (2 * √(2 * cfg.α * (1 - cfg.β₁) * (cfg.K : ℝ)) * G_ϑ * L) ∧
       rhs_stated <
         (1 / (T : ℝ)) * ∑ t ∈ Finset.range T, ‖globalGrad gradF_loc (z t)‖ ^ 2 := by
   dsimp only
@@ -501,10 +508,10 @@ theorem theorem_3_5_literal_counterexample :
   · have hrhs_lt :
         (globalObj (fun _ : Fin 2 ↦ trigObj1D)
               ((counterexampleRollout 0).z counterexampleParams) - 0) /
-            (counterexampleParams.effLR * counterexampleParams.η_l *
+            (counterexampleParams.effLR * counterexampleParams.ηl *
               constC counterexampleParams.β₁ counterexampleParams.K *
               64 * (counterexampleT : ℝ)) +
-          constPsi_stated counterexampleParams 1 1 counterexampleT 1 1 64 0 0 1 1 <
+          constPsiStated counterexampleParams 1 1 counterexampleT 1 1 64 0 0 1 1 <
         1 / 4 := by
       rw [hz0]
       norm_num [counterexampleParams, counterexampleT, FedLADAParams.effLR_def,
@@ -521,6 +528,7 @@ section HubersAndStepSize
 /-- Scalar Huber loss with threshold `1/4`: quadratic `s^2 / 2` on `[-1/4, 1/4]` and linear of
 slope `±1/4` outside, giving a `C^1` function with `1`-Lipschitz bounded derivative
 `clamp s (-1/4) (1/4)`. -/
+@[expose]
 def huberScalar (s : ℝ) : ℝ :=
   if s ≤ -(1 / 4 : ℝ) then -(1 / 4 : ℝ) * s - 1 / 32
   else if s ≤ (1 / 4 : ℝ) then s ^ 2 / 2
@@ -534,6 +542,7 @@ theorem huberScalar_def (s : ℝ) :
       else (1 / 4 : ℝ) * s - 1 / 32 := rfl
 
 /-- Derivative `clamp s (-1/4) (1/4)` of `huberScalar`. -/
+@[expose]
 def huberDerivScalar (s : ℝ) : ℝ :=
   max (-(1 / 4 : ℝ)) (min (1 / 4 : ℝ) s)
 
@@ -673,10 +682,12 @@ theorem hasDerivAt_huberScalar (s : ℝ) :
       exact mul_le_mul_of_nonneg_right hh.le (abs_nonneg h))
 
 /-- 1D Huber objective on `EuclideanSpace ℝ (Fin 1)`. -/
+@[expose]
 def huberObj1D (x : EuclideanSpace ℝ (Fin 1)) : ℝ :=
   huberScalar (x.ofLp 0)
 
 /-- Gradient of `huberObj1D` on `EuclideanSpace ℝ (Fin 1)`. -/
+@[expose]
 def huberGrad1D (x : EuclideanSpace ℝ (Fin 1)) : EuclideanSpace ℝ (Fin 1) :=
   constVec 1 (huberDerivScalar (x.ofLp 0))
 
@@ -738,23 +749,27 @@ theorem huber1D_assumptionBoundedHeterogeneity :
 /-- Parameters for the missing-`G_ϑ` step-size counterexample (`src/convergence_analysis.tex:40`):
 `K = 1`, `η_l = 1/2048`, `η_g = 512` (`η_eff = 1/4 = 1/(4*L)`), `ε_v = 1/8` (`G_ϑ = 8`),
 `β₁ = 0`, `β₂ = 0`, `α = 1`. -/
+@[expose]
 def stepsizeGϑParams : FedLADAParams where
-  η_l := 1 / 2048
-  η_g := 512
+  ηl := 1 / 2048
+  ηg := 512
   K := 1
-  ε_v := 1 / 8
+  εv := 1 / 8
   α := 1
   β₁ := 0
   β₂ := 0
 
 /-- Round count `T = 10^8` for the missing-`G_ϑ` step-size counterexample. -/
+@[expose]
 def stepsizeGϑT : ℕ := 10 ^ 8
 
 /-- Initial parameter vector `x^0 = (1/16)` for the missing-`G_ϑ` step-size counterexample. -/
+@[expose]
 def stepsizeGϑInitX : EuclideanSpace ℝ (Fin 1) :=
   constVec 1 (1 / 16)
 
 /-- Closed-loop feedback family for `stepsizeGϑRollout` on `huberGrad1D`. -/
+@[expose]
 def stepsizeGϑFeedback : ℕ → Fin 1 → ℕ → EuclideanSpace ℝ (Fin 1) :=
   closedLoopGlobalFeedback stepsizeGϑParams
     (fun _ ↦ ({0} : Finset (Fin 1)))
@@ -763,6 +778,7 @@ def stepsizeGϑFeedback : ℕ → Fin 1 → ℕ → EuclideanSpace ℝ (Fin 1) :
 
 /-- Closed-loop trajectory of Algorithm 3 (`fedLADARollout`) on `huberObj1D` oscillating on
 `±1/16`. -/
+@[expose]
 def stepsizeGϑRollout : ℕ → FedLADAGlobalState 1 :=
   fedLADARollout stepsizeGϑParams
     (fun _ ↦ ({0} : Finset (Fin 1)))
@@ -802,7 +818,7 @@ private lemma stepsizeGϑ_rollout_inv (t : ℕ) :
       rw [hcl]
       exact hgrad_val
     have hv_next_eq :
-        (fedLADALocalRollout cfg st.x st.v st.g_a (stepsizeGϑFeedback n 0) 1).v.ofLp 0 =
+        (fedLADALocalRollout cfg st.x st.v st.ga (stepsizeGϑFeedback n 0) 1).v.ofLp 0 =
           (st.x.ofLp 0) ^ 2 := by
       simp only [fedLADALocalRollout_succ, fedLADALocalRollout_zero, fedLADALocalStep_v,
         PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, vecSq_apply, hg1]
@@ -812,7 +828,7 @@ private lemma stepsizeGϑ_rollout_inv (t : ℕ) :
       rw [← sq_abs]
       exact pow_le_pow_left₀ (abs_nonneg _) (hx_le.trans (by norm_num)) 2
     have hvHat_eq :
-        (fedLADALocalRollout cfg st.x st.v st.g_a (stepsizeGϑFeedback n 0) 1).vHat.ofLp 0 =
+        (fedLADALocalRollout cfg st.x st.v st.ga (stepsizeGϑFeedback n 0) 1).vHat.ofLp 0 =
           (1 / 8 : ℝ) ^ 2 := by
       have hv_ge : (1 / 8 : ℝ) ^ 2 ≤ st.v.ofLp 0 :=
         fedLADARollout_v_ge_eps_sq cfg S_seq (fun _ ↦ Finset.singleton_nonempty 0)
@@ -821,34 +837,34 @@ private lemma stepsizeGϑ_rollout_inv (t : ℕ) :
       simp only [fedLADALocalRollout_succ, fedLADALocalRollout_zero, fedLADALocalStep_vHat,
         fedLADALocalInit_vHat, vecMax_apply]
       change max
-        ((fedLADALocalRollout cfg st.x st.v st.g_a (stepsizeGϑFeedback n 0) 1).v.ofLp 0)
+        ((fedLADALocalRollout cfg st.x st.v st.ga (stepsizeGϑFeedback n 0) 1).v.ofLp 0)
         (st.v.ofLp 0) = (1 / 8 : ℝ) ^ 2
       rw [hv_next_eq, hv_eq]
       exact max_eq_right hv_sq_le
     have hϑ1 :
-        (fedLADALocalRollout cfg st.x st.v st.g_a (stepsizeGϑFeedback n 0) 1).vartheta.ofLp 0 =
+        (fedLADALocalRollout cfg st.x st.v st.ga (stepsizeGϑFeedback n 0) 1).vartheta.ofLp 0 =
           8 := by
       simp only [FedLADALocalState.vartheta_apply]
-      change 1 / √((fedLADALocalRollout cfg st.x st.v st.g_a
+      change 1 / √((fedLADALocalRollout cfg st.x st.v st.ga
         (stepsizeGϑFeedback n 0) 1).vHat.ofLp 0) = 8
       rw [hvHat_eq, Real.sqrt_sq (by norm_num)]
       norm_num
     have hm1 :
-        (fedLADALocalRollout cfg st.x st.v st.g_a (stepsizeGϑFeedback n 0) 1).m.ofLp 0 =
+        (fedLADALocalRollout cfg st.x st.v st.ga (stepsizeGϑFeedback n 0) 1).m.ofLp 0 =
           st.x.ofLp 0 := by
       simp only [fedLADALocalRollout_succ, fedLADALocalRollout_zero, fedLADALocalStep_m,
         PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, hg1]
       norm_num [cfg, stepsizeGϑParams]
     have hx_loc1 :
-        (fedLADALocalRollout cfg st.x st.v st.g_a (stepsizeGϑFeedback n 0) 1).x.ofLp 0 =
+        (fedLADALocalRollout cfg st.x st.v st.ga (stepsizeGϑFeedback n 0) 1).x.ofLp 0 =
           st.x.ofLp 0 - (1 / 2048) * (8 * st.x.ofLp 0) := by
       simp only [fedLADALocalRollout_succ, fedLADALocalRollout_zero, fedLADALocalStep_x,
         fedLADALocalInit_x, PiLp.sub_apply, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul,
         hadamard_apply]
-      change st.x.ofLp 0 - cfg.η_l * (cfg.α *
-        ((fedLADALocalRollout cfg st.x st.v st.g_a (stepsizeGϑFeedback n 0) 1).m.ofLp 0 *
-          (fedLADALocalRollout cfg st.x st.v st.g_a (stepsizeGϑFeedback n 0) 1).vartheta.ofLp 0) +
-        (1 - cfg.α) * st.g_a.ofLp 0) = _
+      change st.x.ofLp 0 - cfg.ηl * (cfg.α *
+        ((fedLADALocalRollout cfg st.x st.v st.ga (stepsizeGϑFeedback n 0) 1).m.ofLp 0 *
+          (fedLADALocalRollout cfg st.x st.v st.ga (stepsizeGϑFeedback n 0) 1).vartheta.ofLp 0) +
+        (1 - cfg.α) * st.ga.ofLp 0) = _
       rw [hm1, hϑ1]
       norm_num [cfg, stepsizeGϑParams]
       ring
@@ -858,8 +874,8 @@ private lemma stepsizeGϑ_rollout_inv (t : ℕ) :
       rw [fedLADARoundStep_x]
       simp only [serverAverage_def, Finset.card_singleton, Nat.cast_one, div_one, one_smul,
         Finset.sum_singleton, PiLp.sub_apply, PiLp.smul_apply, smul_eq_mul]
-      change st.x.ofLp 0 - cfg.η_g * (st.x.ofLp 0 -
-        (fedLADALocalRollout cfg st.x st.v st.g_a (stepsizeGϑFeedback n 0) 1).x.ofLp 0) = _
+      change st.x.ofLp 0 - cfg.ηg * (st.x.ofLp 0 -
+        (fedLADALocalRollout cfg st.x st.v st.ga (stepsizeGϑFeedback n 0) 1).x.ofLp 0) = _
       rw [hx_loc1]
       have hneg : (-1 : ℝ) ^ (n + 1) * (1 / 16) = -((-1 : ℝ) ^ n * (1 / 16)) := by
         rw [pow_succ]; ring
@@ -878,8 +894,8 @@ private lemma stepsizeGϑ_rollout_inv (t : ℕ) :
 (`src/convergence_analysis.tex:40`, `src/appendix.tex:589`):
 with `L = 1`, `ε_v = 1/8`, `G_ϑ = 8`, and `η_eff = 1/4` (`η_eff ≤ 1 / (4 * L)` holds, while
 `4 * L * G_ϑ * η_eff = 8 > 1`), all standing assumptions hold on `huberObj1D` yet the trajectory
-oscillates on `±1/16` (`‖∇F(z^t)‖^2 = 1/256` forever), refuting both `constPsi_stated` and
-`constPsi_repaired`. -/
+oscillates on `±1/16` (`‖∇F(z^t)‖^2 = 1/256` forever), refuting both `constPsiStated` and
+`constPsiRepaired`. -/
 theorem theorem_3_5_stepsize_Gvartheta_counterexample :
     let cfg := stepsizeGϑParams
     let T := stepsizeGϑT
@@ -901,8 +917,8 @@ theorem theorem_3_5_stepsize_Gvartheta_counterexample :
     let C := constC cfg.β₁ cfg.K
     let rhs_repaired : ℝ :=
       (globalObj F_loc (z 0) - f_star) /
-          (cfg.effLR * cfg.η_l * C * ϑ_min * (T : ℝ)) +
-        constPsi_repaired cfg 1 1 T L G_g G_ϑ ϑ_min σ_l σ_g σ_u a μ
+          (cfg.effLR * cfg.ηl * C * ϑ_min * (T : ℝ)) +
+        constPsiRepaired cfg 1 1 T L G_g G_ϑ ϑ_min σ_l σ_g σ_u a μ
     AssumptionSmoothness F_loc gradF_loc L ∧
       AssumptionBoundedStochGrad1 (Measure.dirac ()) gradF_loc
         (fun _ x (_ : Unit) ↦ huberGrad1D x) σ_l ∧
@@ -911,10 +927,10 @@ theorem theorem_3_5_stepsize_Gvartheta_counterexample :
       AssumptionBoundedHeterogeneity gradF_loc σ_g ∧
       (∀ x, ‖globalGrad gradF_loc x‖ ^ 2 ≤ σ_u ^ 2) ∧
       (∀ x, f_star ≤ globalObj F_loc x) ∧
-      cfg.effLR * cfg.η_l ≤ 1 / (4 * L) ∧
-      cfg.η_l ≤ 1 / (2 * √(2 * cfg.α * (1 - cfg.β₁) * (cfg.K : ℝ)) * G_ϑ * L) ∧
-      16 * cfg.α * (cfg.K : ℝ) ^ 2 * G_ϑ ^ 2 * L ^ 2 * cfg.η_l ^ 2 ≤ 1 ∧
-      ¬ (4 * L * G_ϑ * (cfg.effLR * cfg.η_l) ≤ 1) ∧
+      cfg.effLR * cfg.ηl ≤ 1 / (4 * L) ∧
+      cfg.ηl ≤ 1 / (2 * √(2 * cfg.α * (1 - cfg.β₁) * (cfg.K : ℝ)) * G_ϑ * L) ∧
+      16 * cfg.α * (cfg.K : ℝ) ^ 2 * G_ϑ ^ 2 * L ^ 2 * cfg.ηl ^ 2 ≤ 1 ∧
+      ¬ (4 * L * G_ϑ * (cfg.effLR * cfg.ηl) ≤ 1) ∧
       rhs_repaired <
         (1 / (T : ℝ)) * ∑ t ∈ Finset.range T, ‖globalGrad gradF_loc (z t)‖ ^ 2 := by
   dsimp only
@@ -978,7 +994,7 @@ theorem theorem_3_5_stepsize_Gvartheta_counterexample :
       exact Real.sqrt_le_sqrt (by norm_num)
     have hpos : 0 < √2 := Real.sqrt_pos.mpr (by norm_num)
     calc
-      stepsizeGϑParams.η_l = 1 / 2048 := rfl
+      stepsizeGϑParams.ηl = 1 / 2048 := rfl
       _ ≤ 1 / (2 * 2 * 8 * 1) := by norm_num
       _ ≤ 1 / (2 * √2 * 8 * 1) :=
           one_div_le_one_div_of_le (by positivity) (by linarith)
@@ -1003,18 +1019,18 @@ at `K = 10`, `β₁ = 1/2`, `α = 1`, `G_ϑ = 1`, `L = 1`, the paper's `O(1 / �
 `exists_a_gamma_of_eta_l_le`. -/
 theorem no_a_gamma_of_paper_eta_l_bound :
     let cfg : FedLADAParams :=
-      { η_l := 1 / (2 * √(2 * 1 * (1 - (1 / 2 : ℝ)) * ((10 : ℕ) : ℝ)) * 1 * 1)
-        η_g := 1
+      { ηl := 1 / (2 * √(2 * 1 * (1 - (1 / 2 : ℝ)) * ((10 : ℕ) : ℝ)) * 1 * 1)
+        ηg := 1
         K := 10
-        ε_v := 1
+        εv := 1
         α := 1
         β₁ := 1 / 2
         β₂ := 0 }
     let G_ϑ : ℝ := 1
     let L : ℝ := 1
-    cfg.η_l = 1 / (2 * √(2 * cfg.α * (1 - cfg.β₁) * (cfg.K : ℝ)) * G_ϑ * L) ∧
+    cfg.ηl = 1 / (2 * √(2 * cfg.α * (1 - cfg.β₁) * (cfg.K : ℝ)) * G_ϑ * L) ∧
       ¬ ∃ a > 0, ∃ γ ≥ 0,
-        conditionEquation cfg.β₁ G_ϑ L a cfg.α cfg.η_l γ ∧
+        conditionEquation cfg.β₁ G_ϑ L a cfg.α cfg.ηl γ ∧
         1 / 2 ≤ 1 - 4 * γ * (1 - cfg.β₁) * G_ϑ ^ 2 * L ^ 2 ∧
         (1 + a) / (1 - 4 * γ * (1 - cfg.β₁) * G_ϑ ^ 2 * L ^ 2) ≤
           1 + 1 / ((cfg.K : ℝ) - 1) := by

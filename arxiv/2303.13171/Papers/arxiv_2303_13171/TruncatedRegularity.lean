@@ -39,9 +39,10 @@ submitted 2023-03-23) under standard Lean axioms:
 2. **Gaussian fourth-moment bound for `wienerInt` increments**: deterministic uniform-grid step
    approximants have centered Gaussian laws (`ProbabilityTheory.gaussianReal`), yielding via Fatou's
    lemma `memLp_four_wienerInt_sub` and `integral_pow_four_wienerInt_sub_le`.
-3. **Continuous sup-moment and fourth-moment regularity of `truncSol`**: proves
-   `hasContinuousSupMoment_truncSol` and the uniform $O((s - u)^2)$ fourth-moment increment bound
-   `integral_pow_four_truncSol_sub_le`.
+3. **Continuous sup-moment and $L^p$ (`2 ≤ p`) regularity of `truncSol` and `sol`**: proves
+   `hasContinuousSupMoment_truncSol`, the uniform $O((s - u)^2)$ fourth-moment increment bound
+   `integral_pow_four_truncSol_sub_le`, and the arbitrary-exponent `2 ≤ p` generalizations
+   `integral_rpow_truncSol_sub_le` and `integral_rpow_sol_sub_le`.
 
 ## Main declarations
 
@@ -52,15 +53,18 @@ submitted 2023-03-23) under standard Lean axioms:
   `Papers.arxiv_2303_13171.integral_pow_four_wienerInt_sub_le`: fourth-moment increment bounds
   for `wienerInt`.
 * `Papers.arxiv_2303_13171.hasContinuousSupMoment_truncSol`,
-  `Papers.arxiv_2303_13171.integral_pow_four_truncSol_sub_le`: continuous $L^2$ sup-moment and
-  uniform $O((s - u)^2)$ fourth-moment increment bound for `truncSol`.
+  `Papers.arxiv_2303_13171.integral_pow_four_truncSol_sub_le`,
+  `Papers.arxiv_2303_13171.integral_rpow_truncSol_sub_le`,
+  `Papers.arxiv_2303_13171.integral_rpow_sol_sub_le`: continuous $L^2$ sup-moment and
+  uniform $L^p$ (`p = 4` and arbitrary `2 ≤ p`) increment bounds for `truncSol` and `sol`.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2303.13171`, submitted 2023-03-23):
-  * Appendix proof of Proposition 2 (`\label{prop:findim}`, eqs. `(32)`–`(34)`):
+* `main.tex` (`arXiv:2303.13171v1`, submitted 2023-03-23):
+  * Appendix proof of Proposition 2 and Lemma 1 (`[PPMSLS]`):
     `DriftHypotheses.abs_sub_deriv_mul_le_sq`, `integral_pow_four_wienerInt_sub_le`,
-    `integral_pow_four_truncSol_sub_le`.
+    `integral_pow_four_truncSol_sub_le`, `integral_rpow_truncSol_sub_le`,
+    `integral_rpow_sol_sub_le`.
 
 ## Formalization Notes
 
@@ -81,7 +85,7 @@ section AnalyticHelpers
 
 /-- Separability of `SeqL2` (`ℓ²(ℝ)`), constructed from finite rational combinations of
 `seqBasis`. -/
-noncomputable instance instSeparableSpaceSeqL2' :
+noncomputable scoped instance instSeparableSpaceSeqL2' :
     TopologicalSpace.SeparableSpace SeqL2 := by
   refine ⟨Set.range (fun p : Σ M : ℕ, (Fin M → ℚ) ↦
     ∑ i : Fin p.1, (p.2 i : ℝ) • seqBasis i.1), Set.countable_range _, ?_⟩
@@ -1253,6 +1257,48 @@ theorem integral_pow_four_truncSol_sub_le {Ω : Type*} {mΩ : MeasurableSpace Ω
   calc _ ≤ (8 * C₁ ^ 4 * T ^ 2 * (8 + 8 * B_X4) + 24 * (C₂ * (1 + T)) ^ 4) * (s - u) ^ 2 := by
         linarith
     _ ≤ K₄ * (s - u) ^ 2 := mul_le_mul_of_nonneg_right hK (sq_nonneg _)
+
+/-- General `L^p` (`2 ≤ p`, `[PPMSLS]` Lemma 1) uniform `O((s - u)^(p/2))` increment bound for
+`truncSol` on `[0, T]`, independent of `M : ℕ` and `δ`. -/
+theorem integral_rpow_truncSol_sub_le {Ω : Type*} {mΩ : MeasurableSpace Ω}
+    {ℱ : Filtration ℝ≥0 mΩ} {W : ℕ → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
+    (hW : IsNormalCylindricalBrownian ℱ W P) {T C₁ C₂ : ℝ} {δ : ℕ → ℝ}
+    {a : ℝ → ℝ → ℝ} {σ : ℝ → SeqL2} (ha : DriftHypotheses T C₁ a)
+    (hσ : DiffusionHypotheses T C₂ δ σ) (x₀ : ℝ) {p : ℝ} (hp : 2 ≤ p) :
+    ∃ K_p : ℝ, 0 < K_p ∧ ∀ M : ℕ, ∀ u ∈ Icc 0 T, ∀ s ∈ Icc 0 T, u ≤ s →
+      Integrable (fun ω ↦ |truncSol ℱ W P T a σ x₀ M s ω -
+        truncSol ℱ W P T a σ x₀ M u ω| ^ p) P ∧
+      ∫ ω, |truncSol ℱ W P T a σ x₀ M s ω - truncSol ℱ W P T a σ x₀ M u ω| ^ p ∂P ≤
+        K_p * (s - u) ^ (p / 2) := by
+  have hp1 : 1 < p := by linarith
+  have hp0 : 0 < p := by linarith
+  obtain ⟨K_p, hK_pos, hK⟩ := lemma_sol_regularity_trunc_lp hW ha hσ x₀ hp
+  refine ⟨K_p, hK_pos, fun M u hu s hs hus ↦ ⟨?_, ?_⟩⟩
+  · have hmem := (memLp_truncSol_lp hW ha hσ x₀ M hp1 hs).sub
+      (memLp_truncSol_lp hW ha hσ x₀ M hp1 hu)
+    simpa [Real.norm_eq_abs, ENNReal.toReal_ofReal hp0.le] using
+      hmem.integrable_norm_rpow (ENNReal.ofReal_pos.mpr hp0).ne' ENNReal.ofReal_ne_top
+  · simpa [abs_of_nonneg (sub_nonneg.mpr hus)] using hK M u hu s hs
+
+/-- General `L^p` (`2 ≤ p`, `[PPMSLS]` Lemma 1) `O((s - u)^(p/2))` increment bound for `sol` on
+`[0, T]`. -/
+theorem integral_rpow_sol_sub_le {Ω : Type*} {mΩ : MeasurableSpace Ω}
+    {ℱ : Filtration ℝ≥0 mΩ} {W : ℕ → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
+    (hW : IsNormalCylindricalBrownian ℱ W P) {T C₁ C₂ : ℝ} {δ : ℕ → ℝ}
+    {a : ℝ → ℝ → ℝ} {σ : ℝ → SeqL2} (ha : DriftHypotheses T C₁ a)
+    (hσ : DiffusionHypotheses T C₂ δ σ) (x₀ : ℝ) {p : ℝ} (hp : 2 ≤ p) :
+    ∃ K_p : ℝ, 0 < K_p ∧ ∀ u ∈ Icc 0 T, ∀ s ∈ Icc 0 T, u ≤ s →
+      Integrable (fun ω ↦ |sol ℱ W P T a σ x₀ s ω - sol ℱ W P T a σ x₀ u ω| ^ p) P ∧
+      ∫ ω, |sol ℱ W P T a σ x₀ s ω - sol ℱ W P T a σ x₀ u ω| ^ p ∂P ≤
+        K_p * (s - u) ^ (p / 2) := by
+  have hp1 : 1 < p := by linarith
+  have hp0 : 0 < p := by linarith
+  obtain ⟨K_p, hK_pos, hK⟩ := lemma_sol_regularity_inf_lp hW ha hσ x₀ hp
+  refine ⟨K_p, hK_pos, fun u hu s hs hus ↦ ⟨?_, ?_⟩⟩
+  · have hmem := (memLp_sol_lp hW ha hσ x₀ hp1 hs).sub (memLp_sol_lp hW ha hσ x₀ hp1 hu)
+    simpa [Real.norm_eq_abs, ENNReal.toReal_ofReal hp0.le] using
+      hmem.integrable_norm_rpow (ENNReal.ofReal_pos.mpr hp0).ne' ENNReal.ofReal_ne_top
+  · simpa [abs_of_nonneg (sub_nonneg.mpr hus)] using hK u hu s hs
 
 end TruncSolFourthMoment
 

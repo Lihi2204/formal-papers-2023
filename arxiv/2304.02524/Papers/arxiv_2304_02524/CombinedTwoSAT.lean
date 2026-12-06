@@ -311,7 +311,7 @@ theorem realizeEqCNF_isThreeDeg {m₄ : ℕ} (hm4 : 1 ≤ m₄) {E : EqCNF} (hwf
   let k := 2 * m₄
   let W := 2 * k - 1
   have h2k_ge4 : 4 ≤ 2 * k := by dsimp only [k]; omega
-  refine ⟨realizeEqCNF_wellFormed hm4 hwf, fun v _ ↦ ?_⟩
+  refine isThreeDegCNF_of_vars_count_le_three (realizeEqCNF_wellFormed hm4 hwf) (fun v _ ↦ ?_)
   let chainClauses : CNF ℕ :=
     (List.range L).flatMap fun l ↦
       let p := E.eqs.getD l (0, 0)

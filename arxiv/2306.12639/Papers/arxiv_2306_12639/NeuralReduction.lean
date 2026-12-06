@@ -41,9 +41,9 @@ and Sparsification"* (`arXiv:2306.12639v1`) under standard Lean axioms:
    `l2RegGrad`, admissibility `paperAdamParams_isAdmissible`, denominator and step regularity
    `paperAdam_regularity`, and one-step displacement bound `abs_adamStep_init_paperAdam_lt`.
 4. **Confusion matrix counts and classification accuracy** (Section 4.1 Tables 5 & 6): canonical
-   `ProbabilityTheory.ConfusionMatrix` instances `lpConfusionMatrix` and `lstmConfusionMatrix`,
+   `ConfusionMatrix` instances `lpConfusionMatrix` and `lstmConfusionMatrix`,
    empirical perfect-accuracy characterization `classifier_accuracy_eq_one_iff` via
-   `ProbabilityTheory.confusionMatrixOfClassifier`, and exact verification of Tables 5 and 6.
+   `confusionMatrixOfClassifier`, and exact verification of Tables 5 and 6.
 
 ## Main declarations
 
@@ -63,68 +63,94 @@ and Sparsification"* (`arXiv:2306.12639v1`) under standard Lean axioms:
 - `paperAdamParams`, `paperAdamL2Reg`, `paperAdamMaxEpochs`, `paperAdamMiniBatchSize`,
   `paperAdamNumMiniBatches`, `l2RegGrad`, `paperAdamParams_isAdmissible`, `paperAdam_regularity`,
   `abs_adamStep_init_paperAdam_lt`.
-- `lpConfusionMatrix`, `lstmConfusionMatrix`, `classifier_accuracy_nonneg`,
-  `classifier_accuracy_le_one`, `classifier_accuracy_eq_one_iff`, `table5_lp_accuracy_eq`,
-  `table6_lstm_accuracy_eq`.
+- `ConfusionMatrix`, `confusionMatrixOfClassifier`, `lpConfusionMatrix`, `lstmConfusionMatrix`,
+  `classifier_accuracy_nonneg`, `classifier_accuracy_le_one`, `classifier_accuracy_eq_one_iff`,
+  `table5_lp_accuracy_eq`, `table6_lstm_accuracy_eq`.
 
 ## Source correspondence
 
 - `main.tex` (`arXiv:2306.12639v1`):
-  - Section : train/test row split, 5-layer LSTM architecture, and reduction
+  - Section 2.1: train/test row split, 5-layer LSTM architecture, and reduction
     support `predictedSupport`.
-  - Section : Adam optimizer hyperparameters (Table 2) and confusion matrix
+  - Section 4.1: Adam optimizer hyperparameters (Table 2) and confusion matrix
     accuracy metrics (Tables 5 and 6).
-  - Appendix : activation and loss functions (Table A1).
+  - Appendix A.1: activation and loss functions (Table A1).
 
 ## Source notes
 
-- In Section  (`main.tex` line 338), `"After we train the network based on
+- In Section 2.1 (`main.tex` line 338), `"After we train the network based on
   X_test"` is a typographical slip for `"based on X_train"` (cf. lines 328 and 332–336).
 -/
 
-@[expose] public section
+public section
 
-namespace ProbabilityTheory
+namespace Papers.arxiv_2306_12639
+
+open Matrix Optimization ProbabilityTheory
+
+section ConfusionMatrixDefs
 
 /-- Binary classification confusion matrix recording counts `(tp, fn, fp, tn)`. -/
 structure ConfusionMatrix where
+  /-- True positive count. -/
   tp : ℕ
+  /-- False negative count. -/
   fn : ℕ
+  /-- False positive count. -/
   fp : ℕ
+  /-- True negative count. -/
   tn : ℕ
-  deriving DecidableEq
+
+/-- Decidable equality on `ConfusionMatrix`. -/
+@[nolint defsWithUnderscore]
+local instance instDecidableEqConfusionMatrix : DecidableEq ConfusionMatrix
+  | ⟨tp₁, fn₁, fp₁, tn₁⟩, ⟨tp₂, fn₂, fp₂, tn₂⟩ =>
+    if h : tp₁ = tp₂ ∧ fn₁ = fn₂ ∧ fp₁ = fp₂ ∧ tn₁ = tn₂ then
+      isTrue (by rcases h with ⟨rfl, rfl, rfl, rfl⟩; rfl)
+    else
+      isFalse (by intro heq; cases heq; exact h ⟨rfl, rfl, rfl, rfl⟩)
 
 /-- Total sample count `tp + fn + fp + tn`. -/
 @[simp] def ConfusionMatrix.total (cm : ConfusionMatrix) : ℕ :=
   cm.tp + cm.fn + cm.fp + cm.tn
 
+lemma ConfusionMatrix.total_def (cm : ConfusionMatrix) :
+    cm.total = cm.tp + cm.fn + cm.fp + cm.tn := by rfl
+
 /-- Total actual positives `tp + fn`. -/
 def ConfusionMatrix.posTotal (cm : ConfusionMatrix) : ℕ :=
   cm.tp + cm.fn
+
+lemma ConfusionMatrix.posTotal_def (cm : ConfusionMatrix) :
+    cm.posTotal = cm.tp + cm.fn := by rfl
 
 /-- Total actual negatives `fp + tn`. -/
 def ConfusionMatrix.negTotal (cm : ConfusionMatrix) : ℕ :=
   cm.fp + cm.tn
 
+lemma ConfusionMatrix.negTotal_def (cm : ConfusionMatrix) :
+    cm.negTotal = cm.fp + cm.tn := by rfl
+
 /-- Total predicted positives `tp + fp`. -/
 def ConfusionMatrix.predPosTotal (cm : ConfusionMatrix) : ℕ :=
   cm.tp + cm.fp
+
+lemma ConfusionMatrix.predPosTotal_def (cm : ConfusionMatrix) :
+    cm.predPosTotal = cm.tp + cm.fp := by rfl
 
 /-- Classification accuracy `(tp + tn) / total` (with `0 / 0 = 0`). -/
 @[simp] noncomputable def ConfusionMatrix.accuracy (cm : ConfusionMatrix) : ℝ :=
   ((cm.tp : ℝ) + (cm.tn : ℝ)) / ((cm.tp : ℝ) + (cm.fn : ℝ) + (cm.fp : ℝ) + (cm.tn : ℝ))
 
 lemma ConfusionMatrix.accuracy_nonneg (cm : ConfusionMatrix) : 0 ≤ cm.accuracy := by
-  rw [ConfusionMatrix.accuracy]; positivity
+  rw [ConfusionMatrix.accuracy]
+  exact div_nonneg (add_nonneg (Nat.cast_nonneg cm.tp) (Nat.cast_nonneg cm.tn)) (by positivity)
 
 lemma ConfusionMatrix.accuracy_le_one (cm : ConfusionMatrix) : cm.accuracy ≤ 1 := by
   rw [ConfusionMatrix.accuracy]
-  by_cases h : ((cm.tp : ℝ) + (cm.fn : ℝ) + (cm.fp : ℝ) + (cm.tn : ℝ)) = 0
-  · rw [h, div_zero]; norm_num
-  · have hpos : (0 : ℝ) < (cm.tp : ℝ) + (cm.fn : ℝ) + (cm.fp : ℝ) + (cm.tn : ℝ) :=
-      lt_of_le_of_ne (by positivity) (Ne.symm h)
-    rw [div_le_one hpos]
-    linarith [Nat.cast_nonneg (α := ℝ) cm.fn, Nat.cast_nonneg (α := ℝ) cm.fp]
+  exact div_le_one_of_le₀
+    (by linarith [Nat.cast_nonneg (α := ℝ) cm.fn, Nat.cast_nonneg (α := ℝ) cm.fp])
+    (by positivity)
 
 /-- Empirical confusion matrix of a binary classifier `yPred` against ground truth `yTrue`. -/
 def confusionMatrixOfClassifier {ι : Type*} [Fintype ι] (yTrue yPred : ι → Bool) :
@@ -187,11 +213,7 @@ lemma accuracy_confusionMatrixOfClassifier_eq {ι : Type*} [Fintype ι] (yTrue y
     exact_mod_cast hden
   rw [hnum', hden']
 
-end ProbabilityTheory
-
-namespace Papers.arxiv_2306_12639
-
-open Matrix Optimization ProbabilityTheory
+end ConfusionMatrixDefs
 
 /-! ### 1. Train/Test Row Partition and LSTM Reduction Support (Section 2.1) -/
 
@@ -203,14 +225,12 @@ def trainReturns {m : ℕ} {ι : Type*} (X : Matrix (Fin m) ι ℝ) (t : ℕ) (h
   Matrix.of fun (r : Fin t) j ↦ X (Fin.castLE ht r) j
 
 lemma trainReturns_def {m : ℕ} {ι : Type*} (X : Matrix (Fin m) ι ℝ) (t : ℕ) (ht : t ≤ m) :
-    trainReturns X t ht = Matrix.of fun (r : Fin t) j ↦ X (Fin.castLE ht r) j :=
-  rfl
+    trainReturns X t ht = Matrix.of fun (r : Fin t) j ↦ X (Fin.castLE ht r) j := by rfl
 
 @[simp, grind =]
 lemma trainReturns_apply {m : ℕ} {ι : Type*} (X : Matrix (Fin m) ι ℝ) (t : ℕ) (ht : t ≤ m)
     (r : Fin t) (j : ι) :
-    trainReturns X t ht r j = X (Fin.castLE ht r) j :=
-  rfl
+    trainReturns X t ht r j = X (Fin.castLE ht r) j := by rfl
 
 /-- Remaining `m - t` rows (`X_test`) of an `m × ι` historical return matrix `X` for `t ≤ m`. -/
 def testReturns {m : ℕ} {ι : Type*} (X : Matrix (Fin m) ι ℝ) (t : ℕ) (ht : t ≤ m) :
@@ -218,14 +238,12 @@ def testReturns {m : ℕ} {ι : Type*} (X : Matrix (Fin m) ι ℝ) (t : ℕ) (ht
   Matrix.of fun r j ↦ X ⟨t + r.1, by omega⟩ j
 
 lemma testReturns_def {m : ℕ} {ι : Type*} (X : Matrix (Fin m) ι ℝ) (t : ℕ) (ht : t ≤ m) :
-    testReturns X t ht = Matrix.of fun r j ↦ X ⟨t + r.1, by omega⟩ j :=
-  rfl
+    testReturns X t ht = Matrix.of fun r j ↦ X ⟨t + r.1, by omega⟩ j := by rfl
 
 @[simp, grind =]
 lemma testReturns_apply {m : ℕ} {ι : Type*} (X : Matrix (Fin m) ι ℝ) (t : ℕ) (ht : t ≤ m)
     (r : Fin (m - t)) (j : ι) :
-    testReturns X t ht r j = X ⟨t + r.1, by omega⟩ j :=
-  rfl
+    testReturns X t ht r j = X ⟨t + r.1, by omega⟩ j := by rfl
 
 /-- Every row `r` with `r.1 < t` appears in `trainReturns X t ht`. -/
 theorem trainReturns_eq_of_lt {m : ℕ} {ι : Type*} (X : Matrix (Fin m) ι ℝ) (t : ℕ) (ht : t ≤ m)
@@ -249,8 +267,7 @@ noncomputable def predictedSupport {ι : Type*} [Fintype ι] (yHat : ι → ℝ)
   by classical exact Finset.univ.filter fun i ↦ yHat i ≠ 0
 
 lemma predictedSupport_def {ι : Type*} [Fintype ι] (yHat : ι → ℝ) :
-    predictedSupport yHat = (by classical exact Finset.univ.filter fun i ↦ yHat i ≠ 0) :=
-  rfl
+    predictedSupport yHat = (by classical exact Finset.univ.filter fun i ↦ yHat i ≠ 0) := by rfl
 
 @[simp, grind =]
 lemma mem_predictedSupport_iff {ι : Type*} [Fintype ι] {yHat : ι → ℝ} {i : ι} :
@@ -262,15 +279,15 @@ lemma mem_predictedSupport_iff {ι : Type*} [Fintype ι] {yHat : ι → ℝ} {i 
 -/
 theorem reducedCov_predictedSupport_posSemidef {ι : Type*} [Fintype ι]
     {cov : Matrix ι ι ℝ} (hcov : cov.PosSemidef) (yHat : ι → ℝ) :
-    (reducedCov cov (predictedSupport yHat)).PosSemidef :=
-  posSemidef_reducedCov hcov (predictedSupport yHat)
+    (reducedCov cov (predictedSupport yHat)).PosSemidef := by
+      exact posSemidef_reducedCov hcov (predictedSupport yHat)
 
 /-- Principal submatrix reduction of `sampleCovMatrix X` onto `predictedSupport yHat` is positive
 semidefinite. -/
 theorem reducedCov_sampleCovMatrix_predictedSupport_posSemidef {τ ι : Type*}
     [Fintype τ] [Fintype ι] (X : Matrix τ ι ℝ) (yHat : ι → ℝ) :
-    (reducedCov (sampleCovMatrix X) (predictedSupport yHat)).PosSemidef :=
-  reducedCov_predictedSupport_posSemidef (posSemidef_sampleCovMatrix X) yHat
+    (reducedCov (sampleCovMatrix X) (predictedSupport yHat)).PosSemidef := by
+      exact reducedCov_predictedSupport_posSemidef (posSemidef_sampleCovMatrix X) yHat
 
 /-- If every active asset `wStar i ≠ 0` of a Markowitz-optimal portfolio satisfies `yHat i ≠ 0`,
 then Markowitz optimality and optimal value are preserved on `predictedSupport yHat`. -/
@@ -287,8 +304,8 @@ theorem markowitzVal_reduced_predictedSupport_eq {ι : Type*} [Fintype ι]
         markowitzVal μ cov lam ∧
       ∀ uStar, IsMarkowitzOptimal (reducedMean μ (predictedSupport yHat))
           (reducedCov cov (predictedSupport yHat)) lam uStar →
-        IsMarkowitzOptimal μ cov lam (embedPortfolio (predictedSupport yHat) uStar) :=
-  markowitzVal_reduced_eq_of_support_subset hwStar fun i hi ↦
+        IsMarkowitzOptimal μ cov lam (embedPortfolio (predictedSupport yHat) uStar) := by
+  exact markowitzVal_reduced_eq_of_support_subset hwStar fun i hi ↦
     mem_predictedSupport_iff.mpr (hpred i hi)
 
 end TrainTestSplit
@@ -329,8 +346,7 @@ def paramCount {inDim hidDim numClasses : ℕ}
 
 lemma paramCount_def {inDim hidDim numClasses : ℕ}
     (net : LstmClassifier inDim hidDim numClasses) :
-    net.paramCount = net.lstm.paramCount + net.head.paramCount :=
-  rfl
+    net.paramCount = net.lstm.paramCount + net.head.paramCount := by rfl
 
 @[simp, grind =]
 lemma paramCount_eq {inDim hidDim numClasses : ℕ}
@@ -347,8 +363,7 @@ noncomputable def logits {inDim hidDim numClasses seqLen : ℕ}
 lemma logits_def {inDim hidDim numClasses seqLen : ℕ}
     (net : LstmClassifier inDim hidDim numClasses)
     (x : Fin seqLen → Fin inDim → ℝ) :
-    net.logits x = net.head.eval (net.lstm.evalForwardFinal x) :=
-  rfl
+    net.logits x = net.head.eval (net.lstm.evalForwardFinal x) := by rfl
 
 @[simp, grind =]
 lemma logits_apply {inDim hidDim numClasses seqLen : ℕ}
@@ -356,7 +371,7 @@ lemma logits_apply {inDim hidDim numClasses seqLen : ℕ}
     (x : Fin seqLen → Fin inDim → ℝ) (k : Fin numClasses) :
     net.logits x k =
       (net.head.weight.mulVec (net.lstm.evalForwardFinal x)) k + net.head.bias k := by
-  rw [logits_def, NeuralNetwork.AffineLayer.eval_apply]
+  rw [net.logits_def, NeuralNetwork.AffineLayer.eval_apply]
 
 /-- Class probabilities obtained by applying `Finset.softmax` over `Finset.univ` to `net.logits x`.
 -/
@@ -368,8 +383,7 @@ noncomputable def probs {inDim hidDim numClasses seqLen : ℕ}
 lemma probs_def {inDim hidDim numClasses seqLen : ℕ}
     (net : LstmClassifier inDim hidDim numClasses)
     (x : Fin seqLen → Fin inDim → ℝ) :
-    net.probs x = Finset.softmax Finset.univ (net.logits x) :=
-  rfl
+    net.probs x = Finset.softmax Finset.univ (net.logits x) := by rfl
 
 @[simp, grind =]
 lemma probs_apply {inDim hidDim numClasses seqLen : ℕ}
@@ -377,14 +391,13 @@ lemma probs_apply {inDim hidDim numClasses seqLen : ℕ}
     (x : Fin seqLen → Fin inDim → ℝ) (k : Fin numClasses) :
     net.probs x k =
       Real.exp (net.logits x k) / ∑ j : Fin numClasses, Real.exp (net.logits x j) := by
-  rw [probs_def, Finset.softmax_apply]
+  rw [net.probs_def, Finset.softmax_apply]
 
 /-- Class probabilities produced by `LstmClassifier.probs` are always nonnegative. -/
 theorem probs_nonneg {inDim hidDim numClasses seqLen : ℕ}
     (net : LstmClassifier inDim hidDim numClasses)
     (x : Fin seqLen → Fin inDim → ℝ) (k : Fin numClasses) :
-    0 ≤ net.probs x k :=
-  Finset.softmax_nonneg Finset.univ (net.logits x) k
+    0 ≤ net.probs x k := by exact Finset.softmax_nonneg Finset.univ (net.logits x) k
 
 /-- When `0 < numClasses`, every predicted class probability `net.probs x k` is strictly positive.
 -/
@@ -399,8 +412,7 @@ theorem probs_pos {inDim hidDim numClasses seqLen : ℕ}
 theorem probs_le_one {inDim hidDim numClasses seqLen : ℕ}
     (net : LstmClassifier inDim hidDim numClasses)
     (x : Fin seqLen → Fin inDim → ℝ) (k : Fin numClasses) :
-    net.probs x k ≤ 1 :=
-  Finset.softmax_le_one (net.logits x) (Finset.mem_univ k)
+    net.probs x k ≤ 1 := by exact Finset.softmax_le_one (net.logits x) (Finset.mem_univ k)
 
 /-- When `0 < numClasses`, predicted class probabilities sum to `1`. -/
 theorem sum_probs_eq_one {inDim hidDim numClasses seqLen : ℕ}
@@ -451,8 +463,7 @@ noncomputable def crossEntropyLoss {K : Type*} [Fintype K] (eta : ℝ) (y yHat :
   -(1 / eta) * ∑ k : K, y k * Real.log (yHat k)
 
 lemma crossEntropyLoss_def {K : Type*} [Fintype K] (eta : ℝ) (y yHat : K → ℝ) :
-    crossEntropyLoss eta y yHat = -(1 / eta) * ∑ k : K, y k * Real.log (yHat k) :=
-  rfl
+    crossEntropyLoss eta y yHat = -(1 / eta) * ∑ k : K, y k * Real.log (yHat k) := by rfl
 
 /-- Weighted cross-entropy loss `-(1 / η) * ∑ k, β k * y k * log (yHat k)`. -/
 noncomputable def weightedCrossEntropyLoss {K : Type*} [Fintype K]
@@ -462,8 +473,7 @@ noncomputable def weightedCrossEntropyLoss {K : Type*} [Fintype K]
 lemma weightedCrossEntropyLoss_def {K : Type*} [Fintype K]
     (eta : ℝ) (beta y yHat : K → ℝ) :
     weightedCrossEntropyLoss eta beta y yHat =
-      -(1 / eta) * ∑ k : K, beta k * y k * Real.log (yHat k) :=
-  rfl
+      -(1 / eta) * ∑ k : K, beta k * y k * Real.log (yHat k) := by rfl
 
 /-- Unit class weights reduce `weightedCrossEntropyLoss` to `crossEntropyLoss`. -/
 @[simp, grind =]
@@ -501,16 +511,16 @@ theorem weightedCrossEntropyLoss_probs_nonneg {inDim hidDim numClasses seqLen : 
     (net : LstmClassifier inDim hidDim numClasses) (hC : 0 < numClasses)
     {eta : ℝ} (heta : 0 < eta) {beta y : Fin numClasses → ℝ}
     (hbeta : ∀ k, 0 ≤ beta k) (hy : ∀ k, 0 ≤ y k) (x : Fin seqLen → Fin inDim → ℝ) :
-    0 ≤ weightedCrossEntropyLoss eta beta y (net.probs x) :=
-  weightedCrossEntropyLoss_nonneg heta hbeta hy fun k ↦
+    0 ≤ weightedCrossEntropyLoss eta beta y (net.probs x) := by
+  exact weightedCrossEntropyLoss_nonneg heta hbeta hy fun k ↦
     ⟨net.probs_pos hC x k, net.probs_le_one x k⟩
 
 /-- Inverse-prior class weights `(prior k)⁻¹` for the weighted cross-entropy layer are nonnegative
 and assign strictly larger weight to a minority class `c₁` with `0 < prior c₁ < prior c₀`. -/
 theorem invPriorWeights_nonneg_and_minority_gt {K : Type*} {prior : K → ℝ}
     (hnn : ∀ k, 0 ≤ prior k) {c₀ c₁ : K} (hc₁ : 0 < prior c₁) (hlt : prior c₁ < prior c₀) :
-    (∀ k, 0 ≤ (prior k)⁻¹) ∧ (prior c₀)⁻¹ < (prior c₁)⁻¹ :=
-  ⟨fun k ↦ inv_nonneg.mpr (hnn k), inv_strictAnti₀ hc₁ hlt⟩
+    (∀ k, 0 ≤ (prior k)⁻¹) ∧ (prior c₀)⁻¹ < (prior c₁)⁻¹ := by
+      exact ⟨fun k ↦ inv_nonneg.mpr (hnn k), inv_strictAnti₀ hc₁ hlt⟩
 
 /-! #### Non-Degenerate `LstmClassifier 1 150 2` and `LstmClassifier 1 2 2` Witnesses -/
 
@@ -613,8 +623,7 @@ lemma sampleLstmClassifier2_def :
             outputGate := ⟨Matrix.of fun _ _ ↦ 1, 1, fun _ ↦ 1⟩ }
         head :=
           { weight := Matrix.of fun k j ↦ if j.1 = 0 then (if k = 0 then 2 else -2) else 0
-            bias := fun k ↦ if k = 0 then 3 else -3 } } :=
-  rfl
+            bias := fun k ↦ if k = 0 then 3 else -3 } } := by rfl
 
 /-- Non-vacuity and separation theorem for `sampleLstmClassifier2`: parameter count `38`,
 non-zero gate and head weights, positive normalized probabilities, strict separation between
@@ -681,53 +690,50 @@ noncomputable def paperAdamParams : Optimization.AdamParams :=
 
 lemma paperAdamParams_def :
     paperAdamParams =
-      { lr := 25 / 100000, beta1 := 9 / 10, beta2 := 999 / 1000, eps := 1 / 10 ^ 8 } :=
-  rfl
+      { lr := 25 / 100000, beta1 := 9 / 10, beta2 := 999 / 1000, eps := 1 / 10 ^ 8 } := by rfl
 
 @[simp, grind =]
-lemma paperAdamParams_lr : paperAdamParams.lr = 25 / 100000 := rfl
+lemma paperAdamParams_lr : paperAdamParams.lr = 25 / 100000 := by rfl
 
 @[simp, grind =]
-lemma paperAdamParams_beta1 : paperAdamParams.beta1 = 9 / 10 := rfl
+lemma paperAdamParams_beta1 : paperAdamParams.beta1 = 9 / 10 := by rfl
 
 @[simp, grind =]
-lemma paperAdamParams_beta2 : paperAdamParams.beta2 = 999 / 1000 := rfl
+lemma paperAdamParams_beta2 : paperAdamParams.beta2 = 999 / 1000 := by rfl
 
 @[simp, grind =]
-lemma paperAdamParams_eps : paperAdamParams.eps = 1 / 10 ^ 8 := rfl
+lemma paperAdamParams_eps : paperAdamParams.eps = 1 / 10 ^ 8 := by rfl
 
 /-- Adam L2 regularization parameter `0.00001` from Table 2. -/
 noncomputable def paperAdamL2Reg : ℝ := 1 / 100000
 
-lemma paperAdamL2Reg_def : paperAdamL2Reg = 1 / 100000 := rfl
+lemma paperAdamL2Reg_def : paperAdamL2Reg = 1 / 100000 := by rfl
 
 /-- Adam maximum training epochs `60` from Table 2. -/
 def paperAdamMaxEpochs : ℕ := 60
 
-lemma paperAdamMaxEpochs_def : paperAdamMaxEpochs = 60 := rfl
+lemma paperAdamMaxEpochs_def : paperAdamMaxEpochs = 60 := by rfl
 
 /-- Adam mini-batch size `187` from Table 2. -/
 def paperAdamMiniBatchSize : ℕ := 187
 
-lemma paperAdamMiniBatchSize_def : paperAdamMiniBatchSize = 187 := rfl
+lemma paperAdamMiniBatchSize_def : paperAdamMiniBatchSize = 187 := by rfl
 
 /-- Adam number of mini-batches `2` from Table 2. -/
 def paperAdamNumMiniBatches : ℕ := 2
 
-lemma paperAdamNumMiniBatches_def : paperAdamNumMiniBatches = 2 := rfl
+lemma paperAdamNumMiniBatches_def : paperAdamNumMiniBatches = 2 := by rfl
 
 /-- L2-regularized gradient `g + l2Reg • θ` incorporating the Table 2 L2 penalty term. -/
 def l2RegGrad {ι : Type*} (l2Reg : ℝ) (g θ : ι → ℝ) : ι → ℝ :=
   fun i ↦ g i + l2Reg * θ i
 
 lemma l2RegGrad_def {ι : Type*} (l2Reg : ℝ) (g θ : ι → ℝ) :
-    l2RegGrad l2Reg g θ = fun i ↦ g i + l2Reg * θ i :=
-  rfl
+    l2RegGrad l2Reg g θ = fun i ↦ g i + l2Reg * θ i := by rfl
 
 @[simp, grind =]
 lemma l2RegGrad_apply {ι : Type*} (l2Reg : ℝ) (g θ : ι → ℝ) (i : ι) :
-    l2RegGrad l2Reg g θ i = g i + l2Reg * θ i :=
-  rfl
+    l2RegGrad l2Reg g θ i = g i + l2Reg * θ i := by rfl
 
 /-- The Table 2 Adam hyperparameter configuration is admissible. -/
 theorem paperAdamParams_isAdmissible : paperAdamParams.IsAdmissible := by
@@ -771,8 +777,8 @@ theorem paperAdam_regularity :
 theorem abs_adamStep_init_paperAdam_lt {ι : Type*} (θ₀ g : ι → ℝ) (i : ι) :
     |(Optimization.adamStep paperAdamParams (Optimization.AdamState.init θ₀)
         (l2RegGrad paperAdamL2Reg g θ₀)).params i - θ₀ i| <
-      paperAdamParams.lr :=
-  Optimization.abs_adamStep_init_params_sub_lt paperAdamParams θ₀
+      paperAdamParams.lr := by
+  exact Optimization.abs_adamStep_init_params_sub_lt paperAdamParams θ₀
     (l2RegGrad paperAdamL2Reg g θ₀) i paperAdamParams_isAdmissible
 
 end AdamHyperparameters
@@ -782,48 +788,46 @@ end AdamHyperparameters
 section ConfusionMatrixAndAccuracy
 
 /-- LP classifier confusion matrix from Table 5 (`TP = 19`, `FN = 46`, `FP = 63`, `TN = 246`). -/
-def lpConfusionMatrix : ProbabilityTheory.ConfusionMatrix :=
+def lpConfusionMatrix : ConfusionMatrix :=
   { tp := 19, fn := 46, fp := 63, tn := 246 }
 
 lemma lpConfusionMatrix_def :
-    lpConfusionMatrix = { tp := 19, fn := 46, fp := 63, tn := 246 } :=
-  rfl
+    lpConfusionMatrix = { tp := 19, fn := 46, fp := 63, tn := 246 } := by rfl
 
-@[simp, grind =] lemma lpConfusionMatrix_tp : lpConfusionMatrix.tp = 19 := rfl
-@[simp, grind =] lemma lpConfusionMatrix_fn : lpConfusionMatrix.fn = 46 := rfl
-@[simp, grind =] lemma lpConfusionMatrix_fp : lpConfusionMatrix.fp = 63 := rfl
-@[simp, grind =] lemma lpConfusionMatrix_tn : lpConfusionMatrix.tn = 246 := rfl
+@[simp, grind =] lemma lpConfusionMatrix_tp : lpConfusionMatrix.tp = 19 := by rfl
+@[simp, grind =] lemma lpConfusionMatrix_fn : lpConfusionMatrix.fn = 46 := by rfl
+@[simp, grind =] lemma lpConfusionMatrix_fp : lpConfusionMatrix.fp = 63 := by rfl
+@[simp, grind =] lemma lpConfusionMatrix_tn : lpConfusionMatrix.tn = 246 := by rfl
 
 /-- LSTM classifier confusion matrix from Table 6 (`TP = 24`, `FN = 41`, `FP = 104`, `TN = 205`). -/
-def lstmConfusionMatrix : ProbabilityTheory.ConfusionMatrix :=
+def lstmConfusionMatrix : ConfusionMatrix :=
   { tp := 24, fn := 41, fp := 104, tn := 205 }
 
 lemma lstmConfusionMatrix_def :
-    lstmConfusionMatrix = { tp := 24, fn := 41, fp := 104, tn := 205 } :=
-  rfl
+    lstmConfusionMatrix = { tp := 24, fn := 41, fp := 104, tn := 205 } := by rfl
 
-@[simp, grind =] lemma lstmConfusionMatrix_tp : lstmConfusionMatrix.tp = 24 := rfl
-@[simp, grind =] lemma lstmConfusionMatrix_fn : lstmConfusionMatrix.fn = 41 := rfl
-@[simp, grind =] lemma lstmConfusionMatrix_fp : lstmConfusionMatrix.fp = 104 := rfl
-@[simp, grind =] lemma lstmConfusionMatrix_tn : lstmConfusionMatrix.tn = 205 := rfl
+@[simp, grind =] lemma lstmConfusionMatrix_tp : lstmConfusionMatrix.tp = 24 := by rfl
+@[simp, grind =] lemma lstmConfusionMatrix_fn : lstmConfusionMatrix.fn = 41 := by rfl
+@[simp, grind =] lemma lstmConfusionMatrix_fp : lstmConfusionMatrix.fp = 104 := by rfl
+@[simp, grind =] lemma lstmConfusionMatrix_tn : lstmConfusionMatrix.tn = 205 := by rfl
 
 /-- Empirical binary classifier accuracy is nonnegative. -/
 theorem classifier_accuracy_nonneg {ι : Type*} [Fintype ι] (yTrue yPred : ι → Bool) :
-    0 ≤ (ProbabilityTheory.confusionMatrixOfClassifier yTrue yPred).accuracy :=
-  (ProbabilityTheory.confusionMatrixOfClassifier yTrue yPred).accuracy_nonneg
+    0 ≤ (confusionMatrixOfClassifier yTrue yPred).accuracy := by
+      exact (confusionMatrixOfClassifier yTrue yPred).accuracy_nonneg
 
 /-- Empirical binary classifier accuracy is at most `1`. -/
 theorem classifier_accuracy_le_one {ι : Type*} [Fintype ι] (yTrue yPred : ι → Bool) :
-    (ProbabilityTheory.confusionMatrixOfClassifier yTrue yPred).accuracy ≤ 1 :=
-  (ProbabilityTheory.confusionMatrixOfClassifier yTrue yPred).accuracy_le_one
+    (confusionMatrixOfClassifier yTrue yPred).accuracy ≤ 1 := by
+      exact (confusionMatrixOfClassifier yTrue yPred).accuracy_le_one
 
 /-- On any nonempty finite sample `ι`, empirical binary classifier accuracy equals `1` if and only
 if `yPred = yTrue`. -/
 theorem classifier_accuracy_eq_one_iff {ι : Type*} [Fintype ι] [Nonempty ι]
     (yTrue yPred : ι → Bool) :
-    (ProbabilityTheory.confusionMatrixOfClassifier yTrue yPred).accuracy = 1 ↔
+    (confusionMatrixOfClassifier yTrue yPred).accuracy = 1 ↔
       yPred = yTrue := by
-  rw [ProbabilityTheory.accuracy_confusionMatrixOfClassifier_eq,
+  rw [accuracy_confusionMatrixOfClassifier_eq,
     ProbabilityTheory.classificationAccuracy_eq_one_iff Finset.univ_nonempty]
   simp [funext_iff, eq_comm]
 
@@ -856,5 +860,16 @@ theorem table6_lstm_accuracy_eq :
   · simp [lstmConfusionMatrix_def]; norm_num
 
 end ConfusionMatrixAndAccuracy
+
+attribute [nolint defsWithUnderscore]
+  ConfusionMatrix.tp ConfusionMatrix.fn ConfusionMatrix.fp ConfusionMatrix.tn
+  ConfusionMatrix.total ConfusionMatrix.posTotal ConfusionMatrix.negTotal
+  ConfusionMatrix.predPosTotal ConfusionMatrix.accuracy confusionMatrixOfClassifier
+  trainReturns testReturns predictedSupport
+  LstmClassifier.lstm LstmClassifier.head LstmClassifier.paramCount
+  LstmClassifier.logits LstmClassifier.probs
+  crossEntropyLoss weightedCrossEntropyLoss sampleLstmClassifier2
+  paperAdamParams paperAdamL2Reg paperAdamMaxEpochs paperAdamMiniBatchSize
+  paperAdamNumMiniBatches l2RegGrad lpConfusionMatrix lstmConfusionMatrix
 
 end Papers.arxiv_2306_12639

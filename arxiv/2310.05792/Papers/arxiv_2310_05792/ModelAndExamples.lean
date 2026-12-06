@@ -21,6 +21,7 @@ import Mathlib.Probability.Kernel.Composition.IntegralCompProd
 import Mathlib.Probability.Moments.CovarianceBilin
 import Mathlib.Probability.Moments.Variance
 import TauCeti.MeasureTheory.OptimalTransport.Wasserstein.KantorovichRubinstein
+import Papers.arxiv_2310_05792.ProbTVBounds
 
 /-!
 # Non-Degenerate Intended-Domain Model and Analytical Performative Risk Examples
@@ -79,8 +80,8 @@ three analytical problem families in Section 5 under standard Lean axioms.
 
 Read against `arXiv:2310.05792v1`:
 
-* `main_results.tex`, Assumptions 3.1–3.5 (`\label{assu:Lip}`–`\label{assu:smooth_kernel}`), and
-  `appendix.tex`, Assumptions E.1 and F.6:
+* `main_results.tex`, Assumptions 3.1–3.5 (lines 4–38), and
+  `appendix.tex`, Assumptions E.1 and F.1:
   `intendedDomain_model_satisfies_assumptions`,
   `intendedDomain_model_satisfies_wasserstein_assumptions`,
   `hasWassersteinSensitivity_intended`.
@@ -122,7 +123,7 @@ open scoped ENNReal NNReal ProbabilityTheory RealInnerProductSpace Topology
 
 namespace Papers.arxiv_2310_05792
 
-/-! ### 1. Non-Degenerate Intended-Domain Model (Assumptions 3.1–3.5, E.1, and F.6) -/
+/-! ### 1. Non-Degenerate Intended-Domain Model (Assumptions 3.1–3.5, E.1, and F.1) -/
 
 section IntendedDomainModel
 
@@ -135,7 +136,6 @@ theorem intendedLoss_def (d : ℕ) [NeZero d] :
     intendedLoss d = fun θ z ↦ Real.cos (θ.ofLp 0) + Real.sin z := by rfl
 
 /-- Evaluation formula for `intendedLoss`. -/
-@[simp, grind =]
 theorem intendedLoss_apply (d : ℕ) [NeZero d] (θ : EuclideanSpace ℝ (Fin d)) (z : ℝ) :
     intendedLoss d θ z = Real.cos (θ.ofLp 0) + Real.sin z := by rfl
 
@@ -148,7 +148,6 @@ theorem intendedDistWeight_def (d : ℕ) [NeZero d] :
     intendedDistWeight d = fun θ ↦ 1 / 2 + (1 / 4) * Real.sin (θ.ofLp 0) := by rfl
 
 /-- Evaluation formula for `intendedDistWeight`. -/
-@[simp, grind =]
 theorem intendedDistWeight_apply (d : ℕ) [NeZero d] (θ : EuclideanSpace ℝ (Fin d)) :
     intendedDistWeight d θ = 1 / 2 + (1 / 4) * Real.sin (θ.ofLp 0) := by rfl
 
@@ -181,7 +180,6 @@ theorem intendedDistMap_def (d : ℕ) [NeZero d] :
         ENNReal.ofReal (1 - intendedDistWeight d θ) • Measure.dirac 0 := by rfl
 
 /-- Evaluation formula for `intendedDistMap`. -/
-@[simp, grind =]
 theorem intendedDistMap_apply (d : ℕ) [NeZero d] (θ : EuclideanSpace ℝ (Fin d)) :
     intendedDistMap d θ =
       ENNReal.ofReal (intendedDistWeight d θ) • Measure.dirac 1 +
@@ -226,7 +224,6 @@ theorem intendedKernel_def (d : ℕ) [NeZero d] (θ : EuclideanSpace ℝ (Fin d)
     intendedKernel d θ = resetMixtureKernel (1 / 2) (intendedDistMap d θ) := by rfl
 
 /-- Pointwise measure evaluation of `intendedKernel`. -/
-@[simp, grind =]
 theorem intendedKernel_apply (d : ℕ) [NeZero d] (θ : EuclideanSpace ℝ (Fin d)) (z : ℝ) :
     intendedKernel d θ z =
       ENNReal.ofReal (1 / 2) • Measure.dirac z +
@@ -620,7 +617,6 @@ theorem quarticScalarLoss_def :
     quarticScalarLoss = fun θ z ↦ (1 / 12) * z * θ * (3 * θ ^ 2 - 8 * θ - 48) := by rfl
 
 /-- Evaluation formula for `quarticScalarLoss`. -/
-@[simp, grind =]
 theorem quarticScalarLoss_apply (θ z : ℝ) :
     quarticScalarLoss θ z = (1 / 12) * z * θ * (3 * θ ^ 2 - 8 * θ - 48) := by rfl
 
@@ -634,7 +630,6 @@ theorem quarticScalarRisk_def :
     quarticScalarRisk = fun θ ↦ (θ ^ 2 / 12) * (3 * θ ^ 2 - 8 * θ - 48) := by rfl
 
 /-- Evaluation formula for `quarticScalarRisk`. -/
-@[simp, grind =]
 theorem quarticScalarRisk_apply (θ : ℝ) :
     quarticScalarRisk θ = (θ ^ 2 / 12) * (3 * θ ^ 2 - 8 * θ - 48) := by rfl
 
@@ -647,7 +642,6 @@ theorem quarticLoss_def :
     quarticLoss = fun θ z ↦ quarticScalarLoss (θ.ofLp 0) z := by rfl
 
 /-- Evaluation formula for `quarticLoss`. -/
-@[simp, grind =]
 theorem quarticLoss_apply (θ : EuclideanSpace ℝ (Fin 1)) (z : ℝ) :
     quarticLoss θ z =
       (1 / 12) * z * (θ.ofLp 0) * (3 * (θ.ofLp 0) ^ 2 - 8 * (θ.ofLp 0) - 48) := by rfl
@@ -662,7 +656,6 @@ theorem quarticGaussianDist_def (σ : ℝ≥0) :
     quarticGaussianDist σ = fun θ ↦ gaussianReal (θ.ofLp 0) (σ ^ 2) := by rfl
 
 /-- Evaluation formula for `quarticGaussianDist`. -/
-@[simp, grind =]
 theorem quarticGaussianDist_apply (σ : ℝ≥0) (θ : EuclideanSpace ℝ (Fin 1)) :
     quarticGaussianDist σ θ = gaussianReal (θ.ofLp 0) (σ ^ 2) := by rfl
 
@@ -818,7 +811,6 @@ theorem pricingLoss_def {d : ℕ} :
     pricingLoss (d := d) = fun θ z ↦ -⟪θ, z⟫ := by rfl
 
 /-- Evaluation formula for `pricingLoss`. -/
-@[simp, grind =]
 theorem pricingLoss_apply {d : ℕ} (θ z : EuclideanSpace ℝ (Fin d)) :
     pricingLoss θ z = -⟪θ, z⟫ := by rfl
 
@@ -835,7 +827,6 @@ theorem pricingGaussianDist_def {d : ℕ} (μ₀ : EuclideanSpace ℝ (Fin d)) (
         multivariateGaussian (μ₀ - κ • θ) ((σ ^ 2) • (1 : Matrix (Fin d) (Fin d) ℝ)) := by rfl
 
 /-- Evaluation formula for `pricingGaussianDist`. -/
-@[simp, grind =]
 theorem pricingGaussianDist_apply {d : ℕ} (μ₀ : EuclideanSpace ℝ (Fin d)) (κ σ : ℝ)
     (θ : EuclideanSpace ℝ (Fin d)) :
     pricingGaussianDist μ₀ κ σ θ =
@@ -928,7 +919,6 @@ theorem regressionLoss_def {d : ℕ} :
     regressionLoss (d := d) = fun θ p ↦ (⟪p.1, θ⟫ - p.2) ^ 2 := by rfl
 
 /-- Evaluation formula for `regressionLoss`. -/
-@[simp, grind =]
 theorem regressionLoss_apply {d : ℕ} (θ : EuclideanSpace ℝ (Fin d))
     (p : EuclideanSpace ℝ (Fin d) × ℝ) :
     regressionLoss θ p = (⟪p.1, θ⟫ - p.2) ^ 2 := by rfl
@@ -943,7 +933,6 @@ def regressionCondKernel {d : ℕ} (θ₀ : EuclideanSpace ℝ (Fin d)) (κ : �
       measurable_const)
 
 /-- Evaluation formula for `regressionCondKernel`. -/
-@[simp, grind =]
 theorem regressionCondKernel_apply {d : ℕ} (θ₀ : EuclideanSpace ℝ (Fin d)) (κ : ℝ) (σ₂ : ℝ≥0)
     (θ x : EuclideanSpace ℝ (Fin d)) :
     regressionCondKernel θ₀ κ σ₂ θ x = gaussianReal ⟪x + κ • θ, θ₀⟫ (σ₂ ^ 2) := by rfl
@@ -970,7 +959,6 @@ theorem regressionGaussianDist_def {d : ℕ} (θ₀ : EuclideanSpace ℝ (Fin d)
         regressionCondKernel θ₀ κ σ₂ θ := by rfl
 
 /-- Evaluation formula for `regressionGaussianDist`. -/
-@[simp, grind =]
 theorem regressionGaussianDist_apply {d : ℕ} (θ₀ : EuclideanSpace ℝ (Fin d)) (κ σ₁ : ℝ)
     (σ₂ : ℝ≥0) (θ : EuclideanSpace ℝ (Fin d)) :
     regressionGaussianDist θ₀ κ σ₁ σ₂ θ =

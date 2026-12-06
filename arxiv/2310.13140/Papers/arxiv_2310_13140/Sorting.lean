@@ -28,8 +28,9 @@ of Lee and Clark (`arXiv:2310.13140`).
 
 ## Main definitions
 
-* `Papers.arxiv_2310_13140.blindMinCircuit`: blind argmin/min circuit over `m + 1` keyed
-  records, directly reusing `Cslib.Circuits.Boolean.packedTournamentCircuit`.
+* `Papers.arxiv_2310_13140.blindMinCircuit`,
+  `Papers.arxiv_2310_13140.blindMaxCircuit`: blind argmin/min and argmax/max circuits over
+  `m + 1` keyed records, directly reusing `Cslib.Circuits.Boolean.packedTournamentCircuit`.
 * `Papers.arxiv_2310_13140.swapAdjacentCircuit`: single adjacent compare-and-swap layer on a
   packed array of `n` keyed records of width `k + p`.
 * `Papers.arxiv_2310_13140.blindInsertPassCircuit`: inner `while j > 0` bubble-insertion pass
@@ -40,8 +41,10 @@ of Lee and Clark (`arXiv:2310.13140`).
 ## Main results
 
 * `Papers.arxiv_2310_13140.exists_eval_blindMinCircuit`,
-  `Papers.arxiv_2310_13140.blindMin_fhe`: blind minimum selection correctness and zero-IRDE
-  FHE evaluation.
+  `Papers.arxiv_2310_13140.blindMin_fhe`,
+  `Papers.arxiv_2310_13140.exists_eval_blindMaxCircuit`,
+  `Papers.arxiv_2310_13140.blindMax_fhe`: blind minimum/maximum selection correctness and
+  zero-IRDE FHE evaluation.
 * `Papers.arxiv_2310_13140.blindSortCircuit_perm`: Algorithm 5 preserves the multiset of
   keyed records (including payload bits).
 * `Papers.arxiv_2310_13140.monotone_blindSortCircuit`,
@@ -58,8 +61,9 @@ of Lee and Clark (`arXiv:2310.13140`).
   `Papers.arxiv_2310_13140.blindSelection_size_isBigO`,
   `Papers.arxiv_2310_13140.blindOrdering_size_isBigO`,
   `Papers.arxiv_2310_13140.blindMin_size_isBigO`,
-  `Papers.arxiv_2310_13140.blindSort_size_isBigO`: all five asymptotic runtime complexity
-  bounds of Table 2 (`tab:blind-runtime`).
+  `Papers.arxiv_2310_13140.blindMax_size_isBigO`,
+  `Papers.arxiv_2310_13140.blindSort_size_isBigO`: asymptotic runtime complexity bounds of
+  Table 2 (`tab:blind-runtime`).
 -/
 
 public section
@@ -116,6 +120,175 @@ theorem blindMin_fhe {E : FHEScheme} {secretWidth ciphertextWidth : ℕ → ℕ}
   obtain ⟨i, hi, hmin⟩ := exists_eval_blindMinCircuit records
   rw [hi] at heval
   exact ⟨i, heval, hmin⟩
+
+private def flipKeyFn {k p : ℕ} (r : BitString (k + p)) : BitString (k + p) :=
+  fun w => if w.val < k then !r w else r w
+
+private lemma flipKeyFn_flipKeyFn {k p : ℕ} (r : BitString (k + p)) :
+    flipKeyFn (k := k) (p := p) (flipKeyFn (k := k) (p := p) r) = r := by
+  funext w
+  dsimp [flipKeyFn]
+  split_ifs <;> simp
+
+private lemma recordKey_flipKeyFn {k p : ℕ} (r : BitString (k + p)) :
+    recordKey (k := k) (p := p) (flipKeyFn (k := k) (p := p) r) = (recordKey r)ᶜ := by
+  funext i
+  simp [recordKey, flipKeyFn, i.isLt]
+
+private lemma equivFin_compl_add {k : ℕ} (u : BitString k) :
+    (BitString.equivFin k uᶜ : ℕ) + (BitString.equivFin k u : ℕ) = 2 ^ k - 1 := by
+  have h1 : (BitString.equivFin k uᶜ : ℕ) = (BitString.equivBitVec uᶜ).toNat :=
+    (BitString.toNat_equivBitVec_eq_equivFin uᶜ).symm
+  have h2 : (BitString.equivFin k u : ℕ) = (BitString.equivBitVec u).toNat :=
+    (BitString.toNat_equivBitVec_eq_equivFin u).symm
+  rw [h1, h2, BitString.equivBitVec_compl, BitVec.toNat_not]
+  have hlt : (BitString.equivBitVec u).toNat < 2 ^ k := BitVec.isLt _
+  omega
+
+private lemma equivFin_compl_le_iff {k : ℕ} (u v : BitString k) :
+    BitString.equivFin k uᶜ ≤ BitString.equivFin k vᶜ ↔
+      BitString.equivFin k v ≤ BitString.equivFin k u := by
+  have hu := equivFin_compl_add u
+  have hv := equivFin_compl_add v
+  simp only [Fin.le_def]
+  omega
+
+private def flipKeyCircuit (k p : ℕ) : Circuit Boolean.signature (k + p) (k + p) :=
+  (Circuit.pi fun i : Fin k =>
+    Circuit.oneGate Boolean.Op.not (fun _ => Fin.castAdd p i)).append
+    (Circuit.wiring Boolean.signature (Fin.natAdd k))
+
+private lemma eval_flipKeyCircuit (k p : ℕ) (r : BitString (k + p)) :
+    (flipKeyCircuit k p).eval Boolean.interpretation r = flipKeyFn (k := k) (p := p) r := by
+  funext w
+  dsimp [flipKeyCircuit, flipKeyFn]
+  rw [Circuit.eval_append]
+  by_cases hw : w.val < k
+  · have hw' : w = Fin.castAdd p ⟨w.val, hw⟩ := Fin.ext rfl
+    rw [hw', Fin.append_left]
+    simp [hw, Circuit.eval_pi, Boolean.interpretation]
+  · have hge : k ≤ w.val := Nat.le_of_not_lt hw
+    have hlt : w.val - k < p := by omega
+    have hw' : w = Fin.natAdd k ⟨w.val - k, hlt⟩ := Fin.ext (by simp [Nat.add_sub_of_le hge])
+    rw [hw', Fin.append_right]
+    simp [hw, Nat.add_sub_of_le hge]
+
+private lemma size_flipKeyCircuit (k p : ℕ) : (flipKeyCircuit k p).size = k := by
+  simp [flipKeyCircuit, circuit_simps]
+
+private def flipAllKeysCircuit (k p m : ℕ) :
+    Circuit Boolean.signature ((m + 1) * (k + p)) ((m + 1) * (k + p)) :=
+  Circuit.pi fun w =>
+    if (finProdFinEquiv.symm w).2.val < k then
+      Circuit.oneGate Boolean.Op.not (fun _ => w)
+    else
+      Circuit.wiring Boolean.signature (fun _ => w)
+
+private lemma eval_flipAllKeysCircuit (k p m : ℕ) (records : Fin (m + 1) → BitString (k + p)) :
+    (flipAllKeysCircuit k p m).eval Boolean.interpretation (packRecords records) =
+      packRecords fun i => flipKeyFn (k := k) (p := p) (records i) := by
+  funext w
+  rw [flipAllKeysCircuit, Circuit.eval_pi]
+  have hmod : (finProdFinEquiv.symm w).2.val = w.val % (k + p) := rfl
+  dsimp only [packRecords, BitString.blocksEquiv, Equiv.coe_fn_symm_mk]
+  split_ifs with hw
+  · have hlt : w.val % (k + p) < k := by rwa [← hmod]
+    simp [flipKeyFn, hlt, Boolean.interpretation]
+  · have hge : ¬w.val % (k + p) < k := by rwa [← hmod]
+    simp [flipKeyFn, hge]
+
+private lemma size_flipAllKeysCircuit (k p m : ℕ) :
+    (flipAllKeysCircuit k p m).size = (m + 1) * k := by
+  rw [flipAllKeysCircuit, Circuit.size_pi]
+  have hsum :
+      (∑ w : Fin ((m + 1) * (k + p)),
+        (if (finProdFinEquiv.symm w).2.val < k then
+          Circuit.oneGate Boolean.Op.not (fun _ => w)
+        else Circuit.wiring Boolean.signature (fun _ => w)).size) =
+      ∑ pair : Fin (m + 1) × Fin (k + p), if pair.2.val < k then 1 else 0 := by
+    refine Fintype.sum_equiv finProdFinEquiv.symm _ _ fun w => ?_
+    split_ifs <;> simp [circuit_simps]
+  rw [hsum, Fintype.sum_prod_type]
+  have hinner : (∑ b : Fin (k + p), if (b : ℕ) < k then 1 else 0) = k := by
+    rw [← Finset.sum_filter, Finset.sum_const, smul_eq_mul, mul_one]
+    have hcard : (Finset.univ.filter fun b : Fin (k + p) => (b : ℕ) < k) =
+        Finset.univ.map ⟨Fin.castAdd p, Fin.castAdd_injective k p⟩ := by
+      ext b
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_map,
+        Function.Embedding.coeFn_mk]
+      constructor
+      · intro hb
+        exact ⟨⟨b.val, hb⟩, Fin.ext rfl⟩
+      · rintro ⟨a, rfl⟩
+        exact a.isLt
+    rw [hcard, Finset.card_map, Finset.card_univ, Fintype.card_fin]
+  simp only [hinner, Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul]
+
+/-- Blind maximum/argmax circuit over `m + 1` packed keyed records of key width `k` and payload
+width `p`: flips the `k`-bit keys, applies `blindMinCircuit`, and flips the winning key back. -/
+def blindMaxCircuit (k p m : ℕ) :
+    Circuit Boolean.signature ((m + 1) * (k + p)) (k + p) :=
+  (flipKeyCircuit k p).comp ((blindMinCircuit k p m).comp (flipAllKeysCircuit k p m))
+
+/-- `blindMaxCircuit` outputs an input record whose key is maximal among all `m + 1` records. -/
+theorem exists_eval_blindMaxCircuit {k p m : ℕ} (records : Fin (m + 1) → BitString (k + p)) :
+    ∃ i, (blindMaxCircuit k p m).eval Boolean.interpretation (packRecords records) = records i ∧
+      ∀ j, BitString.equivFin k (recordKey (records j)) ≤
+        BitString.equivFin k (recordKey (records i)) := by
+  have hmin := exists_eval_blindMinCircuit
+    (fun i => flipKeyFn (k := k) (p := p) (records i))
+  obtain ⟨i, hi, hle⟩ := hmin
+  refine ⟨i, ?_, fun j => ?_⟩
+  · simp only [blindMaxCircuit, Circuit.eval_comp, eval_flipAllKeysCircuit, hi, eval_flipKeyCircuit,
+      flipKeyFn_flipKeyFn]
+  · have h := hle j
+    rw [recordKey_flipKeyFn, recordKey_flipKeyFn, equivFin_compl_le_iff] at h
+    exact h
+
+/-- Exact gate count of `blindMaxCircuit`: `m * (8 * k + 3 * p + 2) + (m + 2) * k`
+(`O(m * k)` for unkeyed `k`-bit words, matching Table 2). -/
+@[simp] theorem size_blindMaxCircuit (k p m : ℕ) :
+    (blindMaxCircuit k p m).size = m * (8 * k + 3 * p + 2) + (m + 2) * k := by
+  simp only [blindMaxCircuit, Circuit.size_comp, size_flipKeyCircuit, size_blindMinCircuit,
+    size_flipAllKeysCircuit]
+  ring
+
+/-- Depth bound of `blindMaxCircuit`: at most `(4 * k + 4) * ⌈log₂ (m + 1)⌉ + 2`. -/
+theorem depth_blindMaxCircuit_le (k p m : ℕ) :
+    (blindMaxCircuit k p m).depth ≤ (4 * k + 4) * Nat.clog 2 (m + 1) + 2 := by
+  have h1 : (flipKeyCircuit k p).depth ≤ 1 := by circuit_bound [flipKeyCircuit]
+  have h2 : (flipAllKeysCircuit k p m).depth ≤ 1 := by
+    rw [flipAllKeysCircuit]
+    refine Circuit.depth_pi_le _ fun w => ?_
+    split_ifs <;> circuit_bound
+  have h3 := depth_blindMinCircuit_le k p m
+  have hc1 := Circuit.depth_comp_le (flipKeyCircuit k p)
+    ((blindMinCircuit k p m).comp (flipAllKeysCircuit k p m))
+  have hc2 := Circuit.depth_comp_le (blindMinCircuit k p m) (flipAllKeysCircuit k p m)
+  dsimp only [blindMaxCircuit]
+  omega
+
+/-- Non-interactive FHE correctness of blind maximum selection (zero IRDE rounds). -/
+theorem blindMax_fhe {E : FHEScheme} {secretWidth ciphertextWidth : ℕ → ℕ}
+    (D : DecryptionCircuits E secretWidth ciphertextWidth)
+    (hE : E.Correct) (hwidth : E.FixedWidth secretWidth ciphertextWidth)
+    (hD : Scheme.Bootstrappable D) (n : ℕ) (keys : List Bool × List Bool)
+    (hkeys : keys ∈ (ProbComp.eval ((FixedKey.scheme D).keyGen n)).support)
+    {k p m : ℕ} (records : Fin (m + 1) → BitString (k + p))
+    (inputs outputs : List (List Bool))
+    (hinputs : (FixedKey.scheme D).EncryptedWires ciphertextWidth n keys.2
+      (List.ofFn (packRecords records)) inputs)
+    (houtputs : outputs ∈
+      (ProbComp.eval (blindEvaluate D n keys.1 (blindMaxCircuit k p m) inputs)).support) :
+    ∃ i, (FixedKey.scheme D).EncryptedWires ciphertextWidth n keys.2
+        (List.ofFn (records i)) outputs ∧
+      ∀ j, BitString.equivFin k (recordKey (records j)) ≤
+        BitString.equivFin k (recordKey (records i)) := by
+  have heval := blindEvaluate_correct D hE hwidth hD n keys hkeys (blindMaxCircuit k p m)
+    (packRecords records) inputs hinputs outputs houtputs
+  obtain ⟨i, hi, hmax⟩ := exists_eval_blindMaxCircuit records
+  rw [hi] at heval
+  exact ⟨i, heval, hmax⟩
 
 /-! ### Section 3.4: Blind Sorting (Algorithm 5) -/
 
@@ -721,6 +894,21 @@ theorem blindMin_size_isBigO :
   rw [size_blindMinCircuit, Real.norm_of_nonneg (Nat.cast_nonneg _),
     Real.norm_of_nonneg (mul_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))]
   have hn' : (0 : ℝ) ≤ (n : ℝ) := Nat.cast_nonneg _
+  have hm' : (1 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hm
+  push_cast
+  nlinarith
+
+/-- Table 2 (`tab:blind-runtime`): Blind Max over `n + 1` elements of `m` bits has joint
+`O(n * m)` circuit size. -/
+theorem blindMax_size_isBigO :
+    (fun q : ℕ × ℕ => ((blindMaxCircuit q.2 0 q.1).size : ℝ)) =O[atTop ×ˢ atTop]
+      (fun q : ℕ × ℕ => (q.1 : ℝ) * (q.2 : ℝ)) := by
+  rw [Asymptotics.isBigO_iff]
+  refine ⟨14, Filter.eventually_prod_iff.mpr ⟨_, Filter.eventually_atTop.mpr ⟨1, fun _ h => h⟩,
+    _, Filter.eventually_atTop.mpr ⟨1, fun _ h => h⟩, fun {n} hn {m} hm => ?_⟩⟩
+  rw [size_blindMaxCircuit, Real.norm_of_nonneg (Nat.cast_nonneg _),
+    Real.norm_of_nonneg (mul_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))]
+  have hn' : (1 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
   have hm' : (1 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hm
   push_cast
   nlinarith

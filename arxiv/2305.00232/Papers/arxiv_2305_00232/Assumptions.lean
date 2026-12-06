@@ -69,7 +69,7 @@ namespace Papers.arxiv_2305_00232
 
 section MainAssumptions
 
-/-- Standing framework and Assumption 1 (`\label{th:main_assump}`, items (a)--(h)) for
+/-- Standing framework and Assumption 1 (`HKP_arxiv.tex:254-306`, items (a)--(h)) for
 variational regularization with oversmoothing penalty in Banach scales (`arXiv:2305.00232v1`,
 Section 2).
 
@@ -109,13 +109,13 @@ structure MainAssumptions {X Y Z : Type*}
   /-- Strict positivity of `r`. -/
   r_pos : 0 < r
   /-- Exact solution `u†`. -/
-  u_dag : X
+  uDag : X
   /-- Exact right-hand side `f†`. -/
-  f_dag : Y
+  fDag : Y
   /-- Operator equation `F u† = f†`. -/
-  eq_u_dag : F u_dag = f_dag
+  eq_u_dag : F uDag = fDag
   /-- `u†` lies in the interior of `DF` (item (e)). -/
-  u_dag_mem_interior : u_dag ∈ interior DF
+  u_dag_mem_interior : uDag ∈ interior DF
   /-- Initial guess `ubar`. -/
   ubar : X
   /-- `ubar ∈ DF` (item (f)). -/
@@ -125,31 +125,31 @@ structure MainAssumptions {X Y Z : Type*}
   /-- Degree of ill-posedness `a > 0` (item (g)). -/
   a : ℝ
   /-- Lower nonlinearity/smoothing constant `c_a`. -/
-  c_a : ℝ
+  cA : ℝ
   /-- Upper nonlinearity/smoothing constant `c_b`. -/
-  c_b : ℝ
-  /-- Radius `c₀` for the local upper bound `\eqref{eq:normequiv_a}`. -/
+  cB : ℝ
+  /-- Radius `c₀` for the local upper bound Eq. (10) (`HKP_arxiv.tex:286-289`). -/
   c₀ : ℝ
-  /-- Radius `c₁` for the local lower bound `\eqref{eq:normequiv_b}`. -/
+  /-- Radius `c₁` for the local lower bound Eq. (11) (`HKP_arxiv.tex:294-297`). -/
   c₁ : ℝ
   /-- `a > 0` (item (g)). -/
   a_pos : 0 < a
   /-- `c_a > 0` (item (g)). -/
-  c_a_pos : 0 < c_a
+  c_a_pos : 0 < cA
   /-- `c_a ≤ c_b` (item (g)). -/
-  c_a_le_c_b : c_a ≤ c_b
+  c_a_le_c_b : cA ≤ cB
   /-- `c₀ > 0` (item (g)). -/
   c₀_pos : 0 < c₀
   /-- `c₁ > 0` (item (g)). -/
   c₁_pos : 0 < c₁
-  /-- Local upper nonlinearity estimate `\eqref{eq:normequiv_a}` (item (g)). -/
+  /-- Local upper nonlinearity estimate Eq. (10) (item (g), `HKP_arxiv.tex:286-289`). -/
   norm_sub_le_upper : ∀ u ∈ DF, u ∈ LinearMap.range (G : X →ₗ[ℝ] X) →
-    G.posTypeScaleNorm (-a) (u - u_dag) ≤ c₀ →
-    ‖F u - f_dag‖ ≤ c_b * G.posTypeScaleNorm (-a) (u - u_dag)
-  /-- Local lower nonlinearity estimate `\eqref{eq:normequiv_b}` (item (g)). -/
+    G.posTypeScaleNorm (-a) (u - uDag) ≤ c₀ →
+    ‖F u - fDag‖ ≤ cB * G.posTypeScaleNorm (-a) (u - uDag)
+  /-- Local lower nonlinearity estimate Eq. (11) (item (g), `HKP_arxiv.tex:294-297`). -/
   lower_le_norm_sub : ∀ u ∈ DF, u ∈ LinearMap.range (G : X →ₗ[ℝ] X) →
-    ‖F u - f_dag‖ ≤ c₁ →
-    c_a * G.posTypeScaleNorm (-a) (u - u_dag) ≤ ‖F u - f_dag‖
+    ‖F u - fDag‖ ≤ c₁ →
+    cA * G.posTypeScaleNorm (-a) (u - uDag) ≤ ‖F u - fDag‖
 
 namespace MainAssumptions
 
@@ -161,11 +161,11 @@ variable {X Y Z : Type*}
   {eZ : X ≃ₗᵢ[ℝ] StrongDual ℝ Z}
 
 /-- `u†` belongs to `DF` (from `u† ∈ interior DF`). -/
-theorem u_dag_mem_DF (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ) : A.u_dag ∈ A.DF :=
+theorem u_dag_mem_DF (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ) : A.uDag ∈ A.DF :=
   interior_subset A.u_dag_mem_interior
 
 /-- `c_b > 0` from `0 < c_a ≤ c_b`. -/
-theorem c_b_pos (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ) : 0 < A.c_b :=
+theorem c_b_pos (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ) : 0 < A.cB :=
   A.c_a_pos.trans_le A.c_a_le_c_b
 
 /-- The positive-type constant `κ` is strictly positive. -/
@@ -193,19 +193,19 @@ theorem scaleNorm_neg_a_eq (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ) (
     A.G.posTypeScaleNorm (-A.a) v = ‖A.G.posTypePow A.a v‖ :=
   A.G.posTypeScaleNorm_neg A.a_pos.le v
 
-/-- Upper nonlinearity estimate `\eqref{eq:normequiv_a}` expressed via `G.posTypePow a`. -/
+/-- Upper nonlinearity estimate Eq. (10) expressed via `G.posTypePow a`. -/
 theorem norm_sub_le_upper_pow (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ) {u : X}
     (hu_DF : u ∈ A.DF) (hu_range : u ∈ LinearMap.range (A.G : X →ₗ[ℝ] X))
-    (hsmall : ‖A.G.posTypePow A.a (u - A.u_dag)‖ ≤ A.c₀) :
-    ‖A.F u - A.f_dag‖ ≤ A.c_b * ‖A.G.posTypePow A.a (u - A.u_dag)‖ := by
+    (hsmall : ‖A.G.posTypePow A.a (u - A.uDag)‖ ≤ A.c₀) :
+    ‖A.F u - A.fDag‖ ≤ A.cB * ‖A.G.posTypePow A.a (u - A.uDag)‖ := by
   rw [← A.scaleNorm_neg_a_eq] at hsmall ⊢
   exact A.norm_sub_le_upper u hu_DF hu_range hsmall
 
-/-- Lower nonlinearity estimate `\eqref{eq:normequiv_b}` expressed via `G.posTypePow a`. -/
+/-- Lower nonlinearity estimate Eq. (11) expressed via `G.posTypePow a`. -/
 theorem lower_le_norm_sub_pow (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ) {u : X}
     (hu_DF : u ∈ A.DF) (hu_range : u ∈ LinearMap.range (A.G : X →ₗ[ℝ] X))
-    (hsmall : ‖A.F u - A.f_dag‖ ≤ A.c₁) :
-    A.c_a * ‖A.G.posTypePow A.a (u - A.u_dag)‖ ≤ ‖A.F u - A.f_dag‖ := by
+    (hsmall : ‖A.F u - A.fDag‖ ≤ A.c₁) :
+    A.cA * ‖A.G.posTypePow A.a (u - A.uDag)‖ ≤ ‖A.F u - A.fDag‖ := by
   rw [← A.scaleNorm_neg_a_eq]
   exact A.lower_le_norm_sub u hu_DF hu_range hsmall
 
@@ -230,20 +230,20 @@ theorem stability_tikhonovMinimizer (A : MainAssumptions (X := X) (Y := Y) (Z :=
   Papers.arxiv_2305_00232.stability_tikhonovMinimizer eZ A.injective_G A.preadjoint_G
     A.seqWeakStarClosed_DF A.weakStarToWeakCont_F A.r_pos hα A.ubar_mem_DF hf hu
 
-/-- **Remark 2 (`\ref{rem:rem1}`, uniqueness in `D`)**: any solution `u ∈ DF ∩ range G` to
+/-- **Remark 2 (`HKP_arxiv.tex:316-321`, uniqueness in `D`)**: any solution `u ∈ DF ∩ range G` to
 `F u = f†` coincides with `u†`. -/
 theorem eq_of_mem_range (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ) {u : X}
     (hu_DF : u ∈ A.DF) (hu_range : u ∈ LinearMap.range (A.G : X →ₗ[ℝ] X))
-    (hFu : A.F u = A.f_dag) : u = A.u_dag :=
+    (hFu : A.F u = A.fDag) : u = A.uDag :=
   eq_of_lower_bound_of_mem_range A.posTypePow_a_injective A.c_a_pos A.c₁_pos
     (fun _ hv_DF hv_range hsmall ↦ A.lower_le_norm_sub_pow hv_DF hv_range hsmall)
     hu_DF hu_range hFu
 
-/-- **Remark 2 (`\ref{rem:rem1}`, non-existence in `D` under oversmoothing)**: if
+/-- **Remark 2 (`HKP_arxiv.tex:316-321`, non-existence in `D` under oversmoothing)**: if
 `u† ∉ range G`, then `F u = f†` has no solution in `DF ∩ range G`. -/
 theorem not_exists_sol_of_not_mem_range (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ)
-    (hu_dag_not : A.u_dag ∉ LinearMap.range (A.G : X →ₗ[ℝ] X)) :
-    ¬ ∃ u ∈ A.DF, u ∈ LinearMap.range (A.G : X →ₗ[ℝ] X) ∧ A.F u = A.f_dag :=
+    (hu_dag_not : A.uDag ∉ LinearMap.range (A.G : X →ₗ[ℝ] X)) :
+    ¬ ∃ u ∈ A.DF, u ∈ LinearMap.range (A.G : X →ₗ[ℝ] X) ∧ A.F u = A.fDag :=
   Papers.arxiv_2305_00232.not_exists_sol_of_lower_bound_of_not_mem_range A.posTypePow_a_injective
     A.c_a_pos A.c₁_pos
     (fun _ hv_DF hv_range hsmall ↦ A.lower_le_norm_sub_pow hv_DF hv_range hsmall)
@@ -255,7 +255,7 @@ end MainAssumptions
 
 section Parameters
 
-/-- The scaling exponent `κ = 1 / (r * (a + 1))` from `\label{eq:mykapdef}` of
+/-- The scaling exponent `κ = 1 / (r * (a + 1))` from Eq. (12) (`HKP_arxiv.tex:362-365`) of
 `arXiv:2305.00232v1`. -/
 def kappaParam (r a : ℝ) : ℝ :=
   1 / (r * (a + 1))
@@ -295,8 +295,8 @@ theorem inv_r_mul_a_div_add_one (r a : ℝ) :
   rw [kappaParam_def, one_div, one_div, mul_inv, div_eq_mul_inv]
   ring
 
-/-- The `ℓ^r` triangle constant `e_r` from `\label{eq:er}`: `1` for `r ≥ 1`, and
-`2 ^ (-1 + 1 / r)` for `r < 1`. -/
+/-- The `ℓ^r` triangle constant `e_r` from Eq. (14) (`HKP_arxiv.tex:457-463`): `1` for `r ≥ 1`,
+and `2 ^ (-1 + 1 / r)` for `r < 1`. -/
 def erConst (r : ℝ) : ℝ :=
   if 1 ≤ r then 1 else (2 : ℝ) ^ (-1 + 1 / r)
 

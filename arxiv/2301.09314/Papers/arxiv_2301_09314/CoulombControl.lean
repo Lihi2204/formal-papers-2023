@@ -558,6 +558,9 @@ theorem fderiv_fderiv_coulombPotential_apply {A B C X : Plane} (q₁ q₂ q₃ :
   simp only [add_apply, ContinuousLinearMap.smulRight_apply, smul_apply,
     toCLM_innerSL_apply, innerSL_apply_apply, smul_eq_mul]; ring
 
+section
+open TauCeti (hessianQuadraticForm_apply)
+
 /-- Exact formula for `TauCeti.hessianQuadraticForm (coulombPotential A B C q₁ q₂ q₃) X` away
 from $\{A, B, C\}$. -/
 theorem hessianQuadraticForm_coulombPotential {A B C X : Plane} (q₁ q₂ q₃ : ℝ)
@@ -566,8 +569,10 @@ theorem hessianQuadraticForm_coulombPotential {A B C X : Plane} (q₁ q₂ q₃ 
       (3 * q₁ / dist X A ^ 5 * ⟪X - A, v⟫ ^ 2 - q₁ / dist X A ^ 3 * ‖v‖ ^ 2) +
       (3 * q₂ / dist X B ^ 5 * ⟪X - B, v⟫ ^ 2 - q₂ / dist X B ^ 3 * ‖v‖ ^ 2) +
       (3 * q₃ / dist X C ^ 5 * ⟪X - C, v⟫ ^ 2 - q₃ / dist X C ^ 3 * ‖v‖ ^ 2) := by
-  rw [TauCeti.hessianQuadraticForm_apply,
+  rw [hessianQuadraticForm_apply,
     fderiv_fderiv_coulombPotential_apply q₁ q₂ q₃ hA hB hC v v, real_inner_self_eq_norm_sq]; ring
+
+end
 
 private lemma coulombPotential_smul (A B C : Plane) (k q₁ q₂ q₃ : ℝ) :
     coulombPotential A B C (k * q₁) (k * q₂) (k * q₃) =

@@ -33,7 +33,7 @@ This module completes the smooth four-term analysis from Haitong Liu, Qiang Li, 
 * **Term `I₄(t)` upper and lower bounds (Lemma C.4)**: `termI4_le`, `termI4_le_half`,
   `norm_dfoGradEst_const_loss`, `norm_dfoEpochSum_const_loss`, and
   `termI4_const_loss_lower_bound`.
-* **Wasserstein-1 `I₂(t)` bound at `λ = 0` (Lemma F.7)**: `termI2_le_of_wasserstein_lam_zero`.
+* **Wasserstein-1 `I₂(t)` bound at `λ = 0` (Lemma F.5)**: `termI2_le_of_wasserstein_lam_zero`.
 * **Combined four-term bounds and major quadratic bound (Lemmas 4.2 and 4.3)**:
   `bound_four_terms_of_lipschitzLoss`, `bound_four_terms_lam_zero`,
   `lem_major_bound_of_lipschitzLoss`, `lem_major_bound_lam_zero`, and
@@ -43,15 +43,15 @@ This module completes the smooth four-term analysis from Haitong Liu, Qiang Li, 
 
 Read against `arXiv:2310.05792v1`:
 
-* `appendix.tex`, `\label{lem:bound_term_3}` (Lemma C.3, lines 235–284): `termI3_le`,
+* `appendix.tex`, Lemma C.3 (lines 235–284): `termI3_le`,
   `termI3_le_mul_eventually`, `termI3_le_lam_zero`.
-* `appendix.tex`, `\label{lem:bound_term_4}` (Lemma C.4, lines 286–320) and `proof_outline.tex`,
+* `appendix.tex`, Lemma C.4 (lines 286–320) and `proof_outline.tex`,
   lines 120–121: `termI4_le`, `termI4_le_half`, `norm_dfoGradEst_const_loss`,
   `norm_dfoEpochSum_const_loss`, `termI4_const_loss_lower_bound`.
-* `appendix.tex`, `\label{lem:lip_decoupled_risk_wasserstein}` (Lemma F.7, lines 750–796):
+* `appendix.tex`, Assumption F.1 and Lemma F.5 (lines 750–796):
   `termI2_le_of_wasserstein_lam_zero`, `lem_major_bound_wasserstein_lam_zero`.
-* `proof_outline.tex`, Lemma 4.2 (`\label{lem:bound_four_terms}`, lines 89–115) and Lemma 4.3
-  (`\label{lem:major_bound}`, lines 129–136), together with `appendix.tex`, Section D (lines
+* `proof_outline.tex`, Lemma 4.2 (lines 89–115) and Lemma 4.3
+  (lines 129–136), together with `appendix.tex`, Section D (lines
   323–395): `bound_four_terms_of_lipschitzLoss`, `bound_four_terms_lam_zero`,
   `lem_major_bound_of_lipschitzLoss`, `lem_major_bound_lam_zero`.
 
@@ -892,13 +892,13 @@ theorem termI4_const_loss_lower_bound [NeZero d]
 
 end BoundTermI4
 
-/-! ### 4. Wasserstein-1 Bias Bound for `I₂(t)` at `λ = 0` (Lemma F.7) -/
+/-! ### 4. Wasserstein-1 Bias Bound for `I₂(t)` at `λ = 0` (Lemma F.5) -/
 
 section BoundTermI2Wass
 
 variable {d : ℕ} {Z : Type*} [MeasurableSpace Z]
 
-/-- **Asymptotic bound on `I₂(t)` under `1`-Wasserstein sensitivity at `λ = 0` (Lemma F.7)**:
+/-- **Asymptotic bound on `I₂(t)` under `1`-Wasserstein sensitivity at `λ = 0` (Lemma F.5)**:
 replaces `HasLipschitzDistMap` by `HasWassersteinSensitivity` without `HasLipschitzLoss`,
 yielding the exact constant `constC2Wass`. -/
 theorem termI2_le_of_wasserstein_lam_zero [NeZero d] [PseudoMetricSpace Z]
@@ -963,8 +963,7 @@ theorem bound_four_terms_of_lipschitzLoss [NeZero d]
     (hτ_lb : ∀ k, 1 ≤ τ k ∧
       (0 < max ρ lam →
         (Real.log (1 + (k : ℝ)) + max (Real.log ((d : ℝ) / δ₀)) 0) /
-          Real.log (1 / max ρ lam) ≤ (τ k : ℝ)))
-    (hτ_ub : ∃ C_τ ≥ 0, ∀ k, (τ k : ℝ) ≤ C_τ * Real.log (1 + (k : ℝ)) + 1) :
+          Real.log (1 / max ρ lam) ≤ (τ k : ℝ))) :
     let δ := powerStepSize δ₀ β
     let η := powerStepSize η₀ α
     let P := dfoTrajectoryMeasureOfLaw μ₀ hT ℓ hG.measurable_uncurry δ η lam τ
@@ -1007,7 +1006,7 @@ theorem bound_four_terms_of_lipschitzLoss [NeZero d]
       div_le_div_of_nonneg_right (add_le_add le_rfl (le_max_left _ _)) hlog_pos.le
     exact hdiv.trans ((hτ_lb k).2 hpos)
   obtain ⟨t₀, ht₀⟩ := termI2_le_of_lipschitzLoss μ₀ hT hLip hG hMix hLipLoss
-    hη₀ hδ₀ hlam₀ hlam₁ hβ₁ hαβ_pos hαβ_lt hτ_inv hτ_ub
+    hη₀ hδ₀ hlam₀ hlam₁ hβ₁ hαβ_pos hαβ_lt hτ_inv
   refine ⟨t₀, fun t ht ↦ ⟨?_, ht₀ t ht, ?_, ?_⟩⟩
   · exact termI1_le P hG hη₀ (by linarith) hlam₁.le t
   · exact termI3_le hLip hG hMix.rho_nonneg hMix.rho_lt_one hδ₀ hlam₀ hlam₁ hβ₀ hβ₁ hτ_div t
@@ -1307,9 +1306,8 @@ theorem lem_major_bound_of_lipschitzLoss [NeZero d]
       (0 < max ρ lam → Real.log (1 + (k : ℝ)) / Real.log (1 / max ρ lam) ≤ (τ k : ℝ)))
     (hτ_div : ∃ k₀ : ℕ, ∀ k ≥ k₀, 0 < max ρ lam →
       (Real.log (1 + (k : ℝ)) + Real.log ((d : ℝ) / ((d : ℝ) ^ (1 / 3 : ℝ)))) /
-        Real.log (1 / max ρ lam) ≤ (τ k : ℝ))
-    (hτ_ub : ∃ C_τ ≥ 0, ∀ k, (τ k : ℝ) ≤ C_τ * Real.log (1 + (k : ℝ)) + 1) :
-    let δ₀ : ℝ := (d : ℝ) ^ (1 / 3 : ℝ)
+        Real.log (1 / max ρ lam) ≤ (τ k : ℝ)) :
+    (let δ₀ : ℝ := (d : ℝ) ^ (1 / 3 : ℝ)
     let η₀ : ℝ := (d : ℝ) ^ (-(2 / 3 : ℝ))
     let δ := powerStepSize δ₀ β
     let η := powerStepSize η₀ α
@@ -1320,7 +1318,7 @@ theorem lem_major_bound_of_lipschitzLoss [NeZero d]
     ∃ t₀ : ℕ, ∀ t ≥ t₀,
       avgGradNormSq P ℓ D δ η lam τ t ≤
         12 * forgetObj c₅ c₆ c₇ lam * (d : ℝ) ^ (2 / 3 : ℝ) *
-          (1 + (t : ℝ)) ^ (-min (2 * β) (min (1 - α) (α - 2 * β))) := by
+          (1 + (t : ℝ)) ^ (-min (2 * β) (min (1 - α) (α - 2 * β)))) := by
   have hd_pos : (0 : ℝ) < (d : ℝ) := Nat.cast_pos.mpr (Nat.pos_of_ne_zero (NeZero.ne d))
   have hδ₀ : 0 < (d : ℝ) ^ (1 / 3 : ℝ) := Real.rpow_pos_of_pos hd_pos _
   have hη₀ : 0 < (d : ℝ) ^ (-(2 / 3 : ℝ)) := Real.rpow_pos_of_pos hd_pos _
@@ -1329,7 +1327,7 @@ theorem lem_major_bound_of_lipschitzLoss [NeZero d]
     (C₂ := constC2Lip L₀ G L₂ ((d : ℝ) ^ (-(2 / 3 : ℝ))) ((d : ℝ) ^ (1 / 3 : ℝ)) α β *
       ((d : ℝ) ^ 2 / (1 - lam) ^ 2)) ?_ ?_
   · obtain ⟨t₂, ht₂⟩ := termI2_le_of_lipschitzLoss μ₀ hT hLip hG hMix hLipLoss
-      hη₀ hδ₀ hlam₀ hlam₁ hβ₁ hαβ_pos hαβ_lt hτ_lb hτ_ub
+      hη₀ hδ₀ hlam₀ hlam₁ hβ₁ hαβ_pos hαβ_lt hτ_lb
     exact ⟨t₂, fun t ht ↦ by simpa [mul_assoc] using ht₂ t ht⟩
   · intro ε hε
     exact termI3_le_mul_eventually hLip hG hMix.rho_nonneg hMix.rho_lt_one hδ₀ hlam₀ hlam₁
@@ -1397,7 +1395,7 @@ theorem lem_major_bound_lam_zero [NeZero d]
     hη₀ hδ₀ hβ₁ hαβ_pos hαβ_lt hτ_lb
   exact ⟨t₂, fun t ht ↦ by simpa [mul_assoc] using ht₂ t ht⟩
 
-/-- **Major convergence inequality under `1`-Wasserstein sensitivity at `λ = 0` (Lemma F.7)**:
+/-- **Major convergence inequality under `1`-Wasserstein sensitivity at `λ = 0` (Lemma F.5)**:
 derived directly from `termI2_le_of_wasserstein_lam_zero` without `HasLipschitzLoss` or
 `HasLipschitzDistMap`. -/
 theorem lem_major_bound_wasserstein_lam_zero [NeZero d] [PseudoMetricSpace Z]

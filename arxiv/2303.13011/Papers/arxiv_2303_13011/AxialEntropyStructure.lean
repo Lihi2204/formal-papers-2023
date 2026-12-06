@@ -37,6 +37,7 @@ namespace Papers.arxiv_2303_13011
 
 /-- The $(2^m + n - 1) \times (2^m + n - 1)$ cycle-branching transition matrix $A_{m,n}$ from
 the proof of Theorem 2.1 (`banaxialextension.tex` lines 287--295, Figure 1 `mncycle.png`). -/
+@[nolint defsWithUnderscore]
 def cycleBranchMatrix (m n : ℕ) :
     Matrix (Fin (2 ^ m + n - 1)) (Fin (2 ^ m + n - 1)) ℕ :=
   Matrix.of fun i j ↦
@@ -70,6 +71,7 @@ theorem isZeroOne_cycleBranchMatrix (m n : ℕ) : (cycleBranchMatrix m n).IsZero
 /-- The cyclic phase projection mapping states $\{0, \dots, 2^m - 1\}$ to phase `0 : ZMod n`
 and cycle states $2^m + p$ ($0 \le p < n - 1$) to phase `(p + 1 : ZMod n)`
 (`banaxialextension.tex` lines 289--294, Figure 1). -/
+@[nolint defsWithUnderscore]
 def cycleBranchPhase (m n : ℕ) (i : Fin (2 ^ m + n - 1)) : ZMod n :=
   if i.1 < 2 ^ m then (0 : ZMod n) else ((i.1 - 2 ^ m + 1 : ℕ) : ZMod n)
 
@@ -140,6 +142,7 @@ theorem cycleBranchMatrix_eq_one_iff_phase (m n : ℕ) [NeZero n]
         · rw [ite_eq_right_iff.mpr fun h ↦ absurd h hj1]; omega
 
 /-- Canonical representative state in `Fin (2 ^ m + n - 1)` for each phase `p : ZMod n`. -/
+@[nolint defsWithUnderscore]
 def canonicalPhaseState (m n : ℕ) [NeZero n] (p : ZMod n) : Fin (2 ^ m + n - 1) :=
   ⟨if p.val = 0 then 0 else 2 ^ m + p.val - 1, by
     have hn : 0 < n := NeZero.pos n
@@ -226,6 +229,7 @@ theorem isIrreducibleNat_cycleBranchMatrix (m n : ℕ) [NeZero n] :
 
 /-- The one-sided topological Markov shift $X_{m,n} = X_{A_{m,n}}$ associated to
 `cycleBranchMatrix m n` (`banaxialextension.tex` line 287). -/
+@[nolint defsWithUnderscore]
 def cycleBranchShift (m n : ℕ) : Subshift (Fin (2 ^ m + n - 1)) ℕ :=
   oneSidedMarkovShift (cycleBranchMatrix m n)
 
@@ -706,6 +710,7 @@ theorem closure_latticeExtensionEntropySet_two_zero :
 /-- Level-$k$ phase count recurrence $a_k^p(j)$ on the binary tree sphere $\mathcal{T}_k$
 starting from root phase $j \in \mathrm{ZMod}\ n$ (`banaxialextension.tex` lines 330--350,
 Equation (331), Figure 2 `recurrsive1.png`). -/
+@[nolint defsWithUnderscore]
 def treePhaseCount (n : ℕ) : ℕ → ZMod n → ZMod n → ℕ
   | 0, j, p => if p = j then 1 else 0
   | k + 1, j, p => treePhaseCount n k j p + treePhaseCount n k j (p - 1)
@@ -726,6 +731,7 @@ theorem treePhaseCount_eq_sub (n k : ℕ) (j p : ZMod n) :
 
 /-- The $n \times n$ cyclic-Pascal transition matrix $I + C_n$ governing Equation (331)
 (`banaxialextension.tex` lines 331--349). -/
+@[nolint defsWithUnderscore]
 def cyclicPascalMatrix (n : ℕ) : Matrix (ZMod n) (ZMod n) ℕ :=
   (1 : Matrix (ZMod n) (ZMod n) ℕ) +
     Matrix.of fun p q : ZMod n ↦ if q = p - 1 then 1 else 0
@@ -742,6 +748,7 @@ theorem treePhaseCount_succ_eq_mulVec (n k : ℕ) [NeZero n] (j : ZMod n) :
   ext p; simp [Matrix.mulVec, dotProduct]
 
 /-- Number of occurrences of generator `0 : Fin 2` in a tree word $w \in \mathcal{T}_2$. -/
+@[nolint defsWithUnderscore]
 def treeZeroCount (w : FreeMonoid (Fin 2)) : ℕ :=
   (w.toList.filter (· == (0 : Fin 2))).length
 

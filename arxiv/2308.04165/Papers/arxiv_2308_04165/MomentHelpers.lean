@@ -35,7 +35,7 @@ moment identities and inclusion theorems.
 ## Source correspondence
 
 * `main.tex` (`arXiv:2308.04165v1`, `2023-08-08`), Sections 2.2
-  (`L369-L417`, `\label{lem3eqn1}`) and 3.2 (`L856-L906`, `\label{chp5lem3eqn1}`).
+  (`L369-L417`, `lem3eqn1`) and 3.2 (`L856-L906`, `chp5lem3eqn1`).
 -/
 
 public section

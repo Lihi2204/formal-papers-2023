@@ -30,11 +30,11 @@ Formalization of Section 5.4 (Theorem 5.6, `work.tex:748–887`) of `arXiv:2301.
 
 ## Main declarations
 
-- `Papers.«arxiv-2301.11678».convergence_dennis_more_isLittleO`,
-  `Papers.«arxiv-2301.11678».convergence_dennis_more`,
-  `Papers.«arxiv-2301.11678».convergence_dennis_more_holder`,
-  `Papers.«arxiv-2301.11678».convergence_dennis_more_psb`,
-  `Papers.«arxiv-2301.11678».convergence_psb_cyclicBasis_joint_witness`.
+- `Papers.arxiv_2301_11678.convergence_dennis_more_isLittleO`,
+  `Papers.arxiv_2301_11678.convergence_dennis_more`,
+  `Papers.arxiv_2301_11678.convergence_dennis_more_holder`,
+  `Papers.arxiv_2301_11678.convergence_dennis_more_psb`,
+  `Papers.arxiv_2301_11678.convergence_psb_cyclicBasis_joint_witness`.
 
 ## Source correspondence
 

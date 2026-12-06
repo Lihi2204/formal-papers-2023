@@ -32,11 +32,11 @@ Unknowable Truths* (`arXiv:2310.05777v1`).
 ## Source correspondence
 
 - `Unknown_Truths_and_Unknowable_Truths.tex`
-  (`\label{sec.soundness}`, lines 688–729):
+  (Section 4, *Axiomatization and Soundness*, lines 688–729):
   - Definition 21 (lines 689–698): `Theorems`, `IsMPClosed`, `IsRUClosed`, `IsTheory`,
     `IsConsistent`, `IsConsistentTheory`, `IsMaximal`, `IsMaximalConsistentTheory`,
     `isTheory_theorems`, `theorems_subset_of_isTheory`.
-  - Proposition 22 (`\label{prop.theory-property}`, lines 700–723): `extendTheory`,
+  - Proposition 22 (lines 700–723): `extendTheory`,
     `isTheory_extendTheory`, `union_singleton_subset_extendTheory`,
     `isConsistent_extendTheory_iff`.
   - Lemma 23 (Lindenbaum's Lemma, lines 725–728):
@@ -47,7 +47,7 @@ Unknowable Truths* (`arXiv:2310.05777v1`).
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2310_05777
 
@@ -58,6 +58,7 @@ variable {P : Type u} {I : Type v}
 /-! ### Theories, Consistency, and Maximality -/
 
 /-- The set $\mathbf{Thm}$ of all theorems of $\mathbb{LUT}$. -/
+@[expose, nolint defsWithUnderscore]
 def Theorems (P : Type u) (I : Type v) : Set (Formula P I) :=
   {φ | φ.Proves}
 
@@ -69,6 +70,7 @@ lemma mem_theorems_iff (φ : Formula P I) : φ ∈ Theorems P I ↔ φ.Proves :=
 
 /-- A set of formulas $s$ is closed under Modus Ponens (`MP`) if $\varphi \in s$ and
 $\varphi \to \psi \in s$ imply $\psi \in s$. -/
+@[expose, nolint defsWithUnderscore]
 def IsMPClosed (s : Set (Formula P I)) : Prop :=
   ∀ ⦃φ ψ : Formula P I⦄, φ ∈ s → φ.imp ψ ∈ s → ψ ∈ s
 
@@ -79,6 +81,7 @@ lemma isMPClosed_def (s : Set (Formula P I)) :
 /-- A set of formulas $s$ is closed under the inference rule `RU` if whenever
 $\eta(\varphi \land [\psi]\neg\textit{K}_i\varphi) \in s$ for all $\psi \in \mathbf{EL}$, we have
 $\eta(U_i\varphi) \in s$. -/
+@[expose, nolint defsWithUnderscore]
 def IsRUClosed (s : Set (Formula P I)) : Prop :=
   ∀ (η : AdmissibleForm P I) (i : I) (φ : Formula P I),
     (∀ ψ : Formula P I, ψ.IsEL → η.apply (φ.and (.announce ψ (Formula.know i φ).neg)) ∈ s) →
@@ -93,6 +96,7 @@ lemma isRUClosed_def (s : Set (Formula P I)) :
 
 /-- A set of formulas $s$ is a *theory* if $\mathbf{Thm} \subseteq s$ and $s$ is closed under
 `MP` and `RU`. -/
+@[expose, nolint defsWithUnderscore]
 def IsTheory (s : Set (Formula P I)) : Prop :=
   Theorems P I ⊆ s ∧ IsMPClosed s ∧ IsRUClosed s
 
@@ -101,6 +105,7 @@ lemma isTheory_def (s : Set (Formula P I)) :
     IsTheory s = (Theorems P I ⊆ s ∧ IsMPClosed s ∧ IsRUClosed s) := rfl
 
 /-- A set of formulas $s$ is *consistent* if $\bot \notin s$. -/
+@[expose, nolint defsWithUnderscore]
 def IsConsistent [Inhabited P] (s : Set (Formula P I)) : Prop :=
   Formula.bot ∉ s
 
@@ -109,6 +114,7 @@ lemma isConsistent_def [Inhabited P] (s : Set (Formula P I)) :
     IsConsistent s = (Formula.bot ∉ s) := rfl
 
 /-- A set of formulas $s$ is a *consistent theory* if it is a theory and $\bot \notin s$. -/
+@[expose, nolint defsWithUnderscore]
 def IsConsistentTheory [Inhabited P] (s : Set (Formula P I)) : Prop :=
   IsTheory s ∧ IsConsistent s
 
@@ -118,6 +124,7 @@ lemma isConsistentTheory_def [Inhabited P] (s : Set (Formula P I)) :
 
 /-- A set of formulas $s$ is *maximal* if for all $\varphi$, either $\varphi \in s$ or
 $\neg\varphi \in s$. -/
+@[expose, nolint defsWithUnderscore]
 def IsMaximal (s : Set (Formula P I)) : Prop :=
   ∀ φ : Formula P I, φ ∈ s ∨ φ.neg ∈ s
 
@@ -127,6 +134,7 @@ lemma isMaximal_def (s : Set (Formula P I)) :
 
 /-- A set of formulas $s$ is a *maximal consistent theory* if it is a theory, consistent, and
 maximal. -/
+@[expose, nolint defsWithUnderscore]
 def IsMaximalConsistentTheory [Inhabited P] (s : Set (Formula P I)) : Prop :=
   IsTheory s ∧ IsConsistent s ∧ IsMaximal s
 
@@ -265,6 +273,7 @@ theorem isConsistentTheory_theorems [Inhabited P] : IsConsistentTheory (Theorems
 /-! ### Properties of Theory Extension $s + \varphi$ -/
 
 /-- Formula extension of a set of formulas: $s + \varphi = \{\psi \mid \varphi \to \psi \in s\}$. -/
+@[expose, nolint defsWithUnderscore]
 def extendTheory (s : Set (Formula P I)) (φ : Formula P I) : Set (Formula P I) :=
   {ψ | φ.imp ψ ∈ s}
 

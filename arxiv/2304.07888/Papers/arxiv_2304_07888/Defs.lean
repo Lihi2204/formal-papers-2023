@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wenxiong Chen, Lingwei Ma, "Gibbons'
-   conjecture for entire solutions of master equations", arXiv:2304.07888,
+   conjecture for entire solutions of master equations", arXiv:2304.07888 (v1),
    https://arxiv.org/abs/2304.07888, DOI: https://doi.org/10.1142/s0219199724500305. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -27,41 +27,41 @@ import Mathlib.Topology.MetricSpace.Pseudo.Basic
 This module establishes the shared definitions, symmetry-preservation lemmas, asymptotic and
 nonlinearity predicates, rescaled parabolic cutoff operators, and exterior parabolic cone
 normalization constant underlying the weighted average inequality, maximum principle on unbounded
-domains, and direct sliding proof of Gibbons' conjecture in `arXiv:2304.07888`, formalized under
+domains, and direct sliding proof of Gibbons' conjecture in `arXiv:2304.07888v1`, formalized under
 standard Lean axioms.
 
 ## Main declarations
 
-* `Papers.«arxiv-2304.07888».slideShift`, `Papers.«arxiv-2304.07888».slideFun`,
-  `Papers.«arxiv-2304.07888».slideDiff`, `Papers.«arxiv-2304.07888».vertSlideFun`,
-  `Papers.«arxiv-2304.07888».vertSlideDiff`: directional and vertical spatial sliding operators
+* `Papers.arxiv_2304_07888.slideShift`, `Papers.arxiv_2304_07888.slideFun`,
+  `Papers.arxiv_2304_07888.slideDiff`, `Papers.arxiv_2304_07888.vertSlideFun`,
+  `Papers.arxiv_2304_07888.vertSlideDiff`: directional and vertical spatial sliding operators
   and difference functions, with preservation of `ParabolicHolder.IsLocalParabolicHolder`,
   `FractionalHeat.MemSlowlyIncreasing`, and `FractionalHeat.masterOperator`.
-* `Papers.«arxiv-2304.07888».TendstoUniformlyLastCoord`,
-  `Papers.«arxiv-2304.07888».tendstoUniformlyLastCoord_iff_eps`,
-  `Papers.«arxiv-2304.07888».TendstoUniformlyLastCoord.exists_threshold`,
-  `Papers.«arxiv-2304.07888».IsTailNonincreasing`: uniform asymptotic convergence `u(x', x_n, t)
+* `Papers.arxiv_2304_07888.TendstoUniformlyLastCoord`,
+  `Papers.arxiv_2304_07888.tendstoUniformlyLastCoord_iff_eps`,
+  `Papers.arxiv_2304_07888.TendstoUniformlyLastCoord.exists_threshold`,
+  `Papers.arxiv_2304_07888.IsTailNonincreasing`: uniform asymptotic convergence `u(x', x_n, t)
   → ±1` as `x_n → ±∞` and tail monotonicity of `f(t, ·)` near `±1`.
-* `Papers.«arxiv-2304.07888».parabolicCyl`, `Papers.«arxiv-2304.07888».rescaleCutoff`,
-  `Papers.«arxiv-2304.07888».masterOperator_rescaleCutoff`: open parabolic cylinders `Q_r(x₀, t₀)`
+* `Papers.arxiv_2304_07888.parabolicCyl`, `Papers.arxiv_2304_07888.rescaleCutoff`,
+  `Papers.arxiv_2304_07888.masterOperator_rescaleCutoff`: open parabolic cylinders `Q_r(x₀, t₀)`
   and parabolically rescaled cutoff functions with exact `(∂_t - Δ)^s` scaling of order `r^{-2s}`.
-* `Papers.«arxiv-2304.07888».exteriorConeIntegral`,
-  `Papers.«arxiv-2304.07888».exteriorConeConst`,
-  `Papers.«arxiv-2304.07888».exteriorConeIntegral_pos`,
-  `Papers.«arxiv-2304.07888».exteriorConeConst_pos`,
-  `Papers.«arxiv-2304.07888».exteriorConeConst_mul_integral_eq_one`: exterior parabolic cone
+* `Papers.arxiv_2304_07888.exteriorConeIntegral`,
+  `Papers.arxiv_2304_07888.exteriorConeConst`,
+  `Papers.arxiv_2304_07888.exteriorConeIntegral_pos`,
+  `Papers.arxiv_2304_07888.exteriorConeConst_pos`,
+  `Papers.arxiv_2304_07888.exteriorConeConst_mul_integral_eq_one`: exterior parabolic cone
   normalization constant `C_0 > 0` and unit-mass identity on `B_r^c(x₀) × (-∞, t₀ - r²)`.
 
 ## Source correspondence
 
 * Directional and vertical sliding operators `x^λ`, `u_λ`, `w_λ`: `main.tex:944-948`, `1001`,
-  `1371-1376` (`\label{Application}`, `\label{Mainresult}`).
+  `1371-1376` (Corollary 1.5, Theorem 1.1).
 * Uniform asymptotic convergence as `x_n → ±∞` and tail monotonicity of `f(t, u)`:
-  `main.tex:457-465`, `1030-1033` (`\label{Mainresult}`, `\eqref{Main2}`).
+  `main.tex:457-465`, `1030-1033` (Theorem 1.1, Eq. (5.3)).
 * Parabolic cylinders `Q_r(x^k, t_k)` and rescaled cutoffs `η_r`: `main.tex:786-791`, `850-859`,
-  `872`, `1130` (`\label{coro1}`).
+  `872`, `1130` (Corollary 2.2).
 * Exterior parabolic cone constant `C_0` and unit-mass identity: `main.tex:480-486`, `810-825`
-  (`\label{weightAveIneq}`, `\eqref{measure}`).
+  (Theorem 1.2, Eq. (1.13)).
 -/
 
 public section

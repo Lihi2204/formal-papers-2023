@@ -13,6 +13,7 @@ public import Papers.arxiv_2301_01708.SpectralRadius
 public import PaperLib.Combinatorics.SimpleGraph.TreeSplitting
 public import PaperLib.Combinatorics.SpectralGraph.BipartiteSpectrum
 
+import Mathlib.Tactic.Linter.Style
 import Mathlib.Topology.Order.IntermediateValue
 import TauCeti.Analysis.Matrix.Eigenvalues.Interlacing
 
@@ -37,12 +38,12 @@ axioms.
 
 ## Source correspondence
 
-- Section 2 (`\label{sec-larg-min}`, `24-12-22.tex`, lines 204–206): `one_le_adjSecondEigenvalue`.
-- Section 2 (`\label{sec-larg-max}`, `24-12-22.tex`, lines 208–214, odd-order case and cubic):
+- Section 2, Theorem 2.5 (`24-12-22.tex`, lines 204–206): `one_le_adjSecondEigenvalue`.
+- Section 2, Theorem 2.6 (`24-12-22.tex`, lines 208–214, odd-order case and cubic):
   `hofmeisterCubic`, `hofmeisterRoot`, `adjSecondEigenvalue_odd_le_and_eq_iff`.
 -/
 
-@[expose] public section
+public section
 
 open SimpleGraph Polynomial
 open scoped Matrix
@@ -117,7 +118,7 @@ lemma adjSecondEigenvalue_lt_of_card_filter_ge_le_one
     {G : SimpleGraph V} [DecidableRel G.Adj] {μ : ℝ}
     (hcard : (((G.adjMatrix ℝ).charpoly.roots).filter (fun x ↦ μ ≤ x)).card ≤ 1) :
     adjSecondEigenvalue G < μ := by
-  by_contra! hge; rw [card_filter_charpoly_roots_eq] at hcard
+  by_contra! hge; rw [adjSecondEigenvalue_def] at hge; rw [card_filter_charpoly_roots_eq] at hcard
   have := two_le_card_filter_of_first_two Fintype.one_lt_card (P := fun i ↦ μ ≤ G.adjEigenvalues i)
     (hge.trans (G.adjEigenvalues_antitone (Fin.zero_le _))) hge
   omega
@@ -131,6 +132,7 @@ lemma adjSecondEigenvalue_eq_of_roots_cons
     adjSecondEigenvalue G = r₂ := by
   refine le_antisymm ?_ ?_
   · by_contra! hlt
+    rw [adjSecondEigenvalue_def] at hlt
     have hcard : (((G.adjMatrix ℝ).charpoly.roots).filter (fun x ↦ r₂ < x)).card ≤ 1 := by
       rw [hroots, Multiset.filter_cons, Multiset.filter_cons,
         Multiset.filter_eq_nil.mpr fun x hx ↦ not_lt.mpr (hS x hx)]
@@ -150,7 +152,7 @@ lemma adjSecondEigenvalue_eq_of_roots_cons
       · have h1 : (⟨1, Fintype.one_lt_card⟩ : Fin (Fintype.card V)) ≤ i :=
           Nat.one_le_iff_ne_zero.mpr fun h ↦ hi0 (Fin.ext h)
         have hle := G.adjEigenvalues_antitone h1
-        change G.adjEigenvalues i ≤ adjSecondEigenvalue G at hle
+        rw [← adjSecondEigenvalue_def] at hle
         linarith [(Finset.mem_filter.mp hi).2]
     have hone : (Finset.univ.filter (fun i ↦ r₂ ≤ G.adjEigenvalues i)).card ≤ 1 :=
       (Finset.card_le_card hsub).trans (by simp)
@@ -361,9 +363,11 @@ private lemma isTree_adjSpectralRadius_eq_sqrt_card_sub_one_iff {W : Type*} [Fin
         have := Finset.sum_sdiff (s₁ := ({i0, Fin.rev i0} : Finset _))
           (s₂ := Finset.univ) (Finset.subset_univ _) (f := fun i ↦ B.adjEigenvalues i ^ 2)
         linarith
-      have hsec0 : adjSecondEigenvalue B = 0 := sq_eq_zero_iff.mp <|
-        (Finset.sum_eq_zero_iff_of_nonneg fun _ _ ↦ sq_nonneg _).mp hsdiff i1
-          (Finset.mem_sdiff.mpr ⟨Finset.mem_univ i1, hi1_not⟩)
+      have hsec0 : adjSecondEigenvalue B = 0 := by
+        rw [adjSecondEigenvalue_def]
+        exact sq_eq_zero_iff.mp <|
+          (Finset.sum_eq_zero_iff_of_nonneg fun _ _ ↦ sq_nonneg _).mp hsdiff i1
+            (Finset.mem_sdiff.mpr ⟨Finset.mem_univ i1, hi1_not⟩)
       have hp4 : 0 < adjSecondEigenvalue (pathGraph 4) := by
         rw [adjSecondEigenvalue_iso (endStarTreeZeroZeroIsoPathGraph 3).symm]
         change 0 < adjSecondEigenvalue (treeT3 0 0)
@@ -461,12 +465,14 @@ section HofmeisterCubic
 
 /-- **Hofmeister's cubic polynomial** $x^3 + x^2 - (s + 1)x - s$ governing $\lambda_2$ of the
 even-order extremal family $T_{2s + 4, 5}^{s - 1, s - 1}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def hofmeisterCubic (s : ℕ) : ℝ[X] :=
   X ^ 3 + X ^ 2 - C ((s : ℝ) + 1) * X - C (s : ℝ)
 
 /-- Definitional unfolding of `hofmeisterCubic`. -/
 theorem hofmeisterCubic_def (s : ℕ) :
-    hofmeisterCubic s = X ^ 3 + X ^ 2 - C ((s : ℝ) + 1) * X - C (s : ℝ) := rfl
+    hofmeisterCubic s = X ^ 3 + X ^ 2 - C ((s : ℝ) + 1) * X - C (s : ℝ) := by
+  rfl
 
 /-- Pointwise evaluation of `hofmeisterCubic s`. -/
 @[simp, grind =]
@@ -495,13 +501,15 @@ theorem hofmeisterCubic_exists_pos_root {s : ℕ} (hs : 1 ≤ s) :
   exact ⟨r, hr1.lt_of_ne fun heq ↦ by subst heq; linarith, hr0⟩
 
 /-- The unique positive real root of `hofmeisterCubic s` for `1 ≤ s` (and `0` for `s = 0`). -/
+@[nolint defsWithUnderscore]
 noncomputable def hofmeisterRoot (s : ℕ) : ℝ :=
   if hs : 1 ≤ s then Classical.choose (hofmeisterCubic_exists_pos_root hs) else 0
 
 /-- Definitional unfolding of `hofmeisterRoot`. -/
 theorem hofmeisterRoot_def (s : ℕ) :
     hofmeisterRoot s =
-      if hs : 1 ≤ s then Classical.choose (hofmeisterCubic_exists_pos_root hs) else 0 := rfl
+      if hs : 1 ≤ s then Classical.choose (hofmeisterCubic_exists_pos_root hs) else 0 := by
+  rfl
 
 /-- For `1 ≤ s`, `1 < hofmeisterRoot s`. -/
 theorem one_lt_hofmeisterRoot {s : ℕ} (hs : 1 ≤ s) : 1 < hofmeisterRoot s := by
@@ -741,7 +749,7 @@ private lemma lt_adjSpectralRadius_and_le_adjSecondEigenvalue_of_zero_at
   refine ⟨hlt_rho, ?_⟩
   have hi_ne0 : i ≠ ⟨0, Fintype.card_pos⟩ := fun h0 ↦ by
     rw [h0, ← G.adjSpectralRadius_eq_adjEigenvalues_zero] at hi_eq; linarith
-  rw [← hi_eq]
+  rw [adjSecondEigenvalue_def, ← hi_eq]
   exact G.adjEigenvalues_antitone (Nat.one_le_iff_ne_zero.mpr fun h ↦ hi_ne0 (Fin.ext h))
 
 private lemma endStarTree_sum_neighborFinset {d a b : ℕ} (hd : 3 ≤ d)
@@ -930,6 +938,7 @@ private lemma adjSecondEigenvalue_lt_of_unique_branch_attaining
   refine hle.lt_of_ne fun heq ↦ ?_
   have hmem : μ ∈ T.spectrumMultiset := by
     rw [T.spectrumMultiset_eq_map_adjEigenvalues, Multiset.mem_map]
+    rw [adjSecondEigenvalue_def] at heq
     exact ⟨⟨1, Fintype.one_lt_card⟩, Finset.mem_val.mpr (Finset.mem_univ _), heq⟩
   obtain ⟨u, hu_ne, hu_eig_mem⟩ := (T.mem_spectrumMultiset_iff_exists_eigenvector μ).mp hmem
   have hu_sum := (T.mem_eigenspace_iff_sum_neighborFinset μ u).mp hu_eig_mem

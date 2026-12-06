@@ -19,15 +19,16 @@ Source paper attribution (adapted work):
 
 public import PaperLib.InformationTheory.Coding.Hull
 public import PaperLib.InformationTheory.Coding.PlessPierceBound
-public import Papers.arxiv_2306_00285.ArbitraryHull
+public import Mathlib.Data.ZMod.Basic
 
+import Papers.arxiv_2306_00285.GramRankAndLCD
+import Papers.arxiv_2306_00285.ArbitraryHull
 import PaperLib.InformationTheory.Coding.SpherePacking
-import Mathlib.Data.ZMod.Basic
 
 /-!
 # Gilbert–Varshamov Bounds for Self-Dual and $h$-Hull Codes (`arXiv:2306.00285v1`, Theorems 3.5–3.6)
 
-Formalization of **Theorem 3.5** (`\label{theoremlong}`, `main.tex:263–265`) and **Theorem 3.6**
+Formalization of **Theorem 3.5** (`main.tex:263–265`) and **Theorem 3.6**
 (`main.tex:269–271`) of Maouche Youcef's paper *Linear codes with arbitrary dimensional hull and
 pure LCD code* (`arXiv:2306.00285v1`), backed by the Pless–Pierce (1973) Gilbert–Varshamov bounds
 in `PaperLib.InformationTheory.Coding.PlessPierceBound` and Corollary 3.4 in
@@ -35,7 +36,7 @@ in `PaperLib.InformationTheory.Coding.PlessPierceBound` and Corollary 3.4 in
 
 ## Source correspondence (`main.tex`, Section 3)
 
-* Theorem 3.5 (`\label{theoremlong}`, lines 263–265):
+* Theorem 3.5 (lines 263–265):
   `theorem35_finite_selfDual_gilbertVarshamov_of_odd_card`,
   `theorem35_finite_selfDual_gilbertVarshamov`,
   `theorem35_asymptotic_selfDual_gilbertVarshamov`,
@@ -49,6 +50,12 @@ in `PaperLib.InformationTheory.Coding.PlessPierceBound` and Corollary 3.4 in
   `exists_isLCD_varshamov_gilbert`.
 * Unconditional non-vacuity witness over `ZMod 5`:
   `gilbertVarshamov_witness_zmod_five`.
+
+## Formalization Notes
+
+* Theorem 3.6 (`main.tex:267, 269–271`) combines Theorem 3.5 and Corollary 3.4, and therefore
+  inherits `3 < Fintype.card F` (`q > 3`) from Corollary 3.4 (while `theorem35_*` in
+  `PlessPierceBound` holds over every finite field, odd or even characteristic).
 -/
 
 public section
@@ -122,7 +129,7 @@ theorem theorem35_finite_selfDual_gilbertVarshamov
   InformationTheory.exists_isSelfDual_le_hammingMinDist hm hd
     (le_four_mul_of_hammingBallVolume_lt Fintype.one_lt_card hm hvol) hvol
 
-/-- **Theorem 3.5** (`\label{theoremlong}`, `main.tex:263–265`): over any finite field `F`, there
+/-- **Theorem 3.5** (`main.tex:263–265`): over any finite field `F`, there
 exists a sequence `C m` of self-dual linear codes of block length `4 * (m + 1) → ∞` and dimension
 `2 * (m + 1)` whose relative minimum Hamming distance eventually exceeds every `δ ∈ (0, 1 - 1 / q)`
 with `Real.qaryEntropy q δ / Real.log q < 1 / 2`. -/
@@ -198,7 +205,7 @@ private lemma exists_isSelfDual_relDist_ge_of_odd_card
   exact ⟨C, hCsd, hCdim, (le_div_iff₀ (by positivity : (0 : ℝ) < 4 * (m : ℝ))).mpr
     ((Nat.le_ceil _).trans (Nat.cast_le.mpr hCdist))⟩
 
-/-- **Theorem 3.5 (odd-cardinality form)** (`\label{theoremlong}`, `main.tex:263–265`): for any
+/-- **Theorem 3.5 (odd-cardinality form)** (`main.tex:263–265`): for any
 finite field `F` of odd cardinality `q`, there exists a sequence of self-dual linear codes of length
 `4 * (m + 1)` and dimension `2 * (m + 1)` asymptotically meeting the Gilbert–Varshamov bound. -/
 theorem theorem35_asymptotic_selfDual_gilbertVarshamov_odd_card

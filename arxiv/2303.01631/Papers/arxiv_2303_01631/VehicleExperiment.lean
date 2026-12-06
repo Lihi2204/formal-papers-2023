@@ -13,21 +13,22 @@ module
 
 public import PaperLib.Optimization.SumOfSquares.GramMatrix
 public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Papers.arxiv_2303_01631.MotionPrimitives
 public import Papers.arxiv_2303_01631.RiskContour
 public import Papers.arxiv_2303_01631.TubeVerification
-public import Papers.arxiv_2303_01631.OnlinePlanning
 public import Papers.arxiv_2303_01631.UnderwaterExperiment
 
 import Mathlib.Algebra.MvPolynomial.Funext
 import Mathlib.Analysis.Real.Pi.Bounds
+import Papers.arxiv_2303_01631.MotionPrimitives
+import Papers.arxiv_2303_01631.OnlinePlanning
+import Papers.arxiv_2303_01631.RiskBounds
 import TauCeti.Probability.Distributions.Rademacher.Basic
 
 /-!
 # Section 4.2 Ground Vehicle Lane-Changing Experiment
 
 This module formalizes the Section 4.2 autonomous ground-vehicle lane-changing experiment from
-Han, Jasour, and Williams (`arXiv:2303.01631v1`), including the elliptical uncertain vehicle
+Han, Jasour, and Williams (`arXiv:2303.01631v2`), including the elliptical uncertain vehicle
 obstacle `laneVehicleObstacle`, the degree-2 quadratic outer approximation `laneVehicleOuterQuad`
 of the degree-4 risk contour, the heading-penalty cost function `laneChangeCost` (contrasted with
 the literal preprint expression `laneChangeCostPaper`), the `N = 133` cycle risk numbers
@@ -36,27 +37,26 @@ the literal preprint expression `laneChangeCostPaper`), the `N = 133` cycle risk
 
 ## Main declarations
 
-- `Papers.«arxiv-2303.01631».laneVehicleObstacle`,
-  `Papers.«arxiv-2303.01631».laneVehicleObstacle_def`,
-  `Papers.«arxiv-2303.01631».evalObstaclePoly_laneVehicleObstacle`,
-  `Papers.«arxiv-2303.01631».mem_obstacleSet_laneVehicleObstacle_iff`.
-- `Papers.«arxiv-2303.01631».laneVehicleOuterQuad`,
-  `Papers.«arxiv-2303.01631».laneVehicleOuterQuad_def`,
-  `Papers.«arxiv-2303.01631».evalStateTimePoly_laneVehicleOuterQuad`,
-  `Papers.«arxiv-2303.01631».laneVehicleOuterQuad_subset_innerRiskContour`,
-  `Papers.«arxiv-2303.01631».laneVehicleOuterQuad_subset_riskContour`.
-- `Papers.«arxiv-2303.01631».laneChangeCost`,
-  `Papers.«arxiv-2303.01631».laneChangeCost_def`,
-  `Papers.«arxiv-2303.01631».laneChangeCostPaper`,
-  `Papers.«arxiv-2303.01631».laneChangeCostPaper_def`,
-  `Papers.«arxiv-2303.01631».laneChangeCost_goal_lt_tilted`.
-- `Papers.«arxiv-2303.01631».exp2_risk_numbers`,
-  `Papers.«arxiv-2303.01631».exp2_groundVehicle_endToEnd_witness`.
+- `Papers.arxiv_2303_01631.laneVehicleObstacle`,
+  `Papers.arxiv_2303_01631.laneVehicleObstacle_def`,
+  `Papers.arxiv_2303_01631.evalObstaclePoly_laneVehicleObstacle`,
+  `Papers.arxiv_2303_01631.mem_obstacleSet_laneVehicleObstacle_iff`.
+- `Papers.arxiv_2303_01631.laneVehicleOuterQuad`,
+  `Papers.arxiv_2303_01631.laneVehicleOuterQuad_def`,
+  `Papers.arxiv_2303_01631.evalStateTimePoly_laneVehicleOuterQuad`,
+  `Papers.arxiv_2303_01631.laneVehicleOuterQuad_subset_innerRiskContour`,
+  `Papers.arxiv_2303_01631.laneVehicleOuterQuad_subset_riskContour`.
+- `Papers.arxiv_2303_01631.laneChangeCost`,
+  `Papers.arxiv_2303_01631.laneChangeCost_def`,
+  `Papers.arxiv_2303_01631.laneChangeCostPaper`,
+  `Papers.arxiv_2303_01631.laneChangeCostPaper_def`,
+  `Papers.arxiv_2303_01631.laneChangeCost_goal_lt_tilted`.
+- `Papers.arxiv_2303_01631.exp2_risk_numbers`,
+  `Papers.arxiv_2303_01631.exp2_groundVehicle_endToEnd_witness`.
 
 ## Source correspondence
 
-In `arXiv:2303.01631v1`, Section 4.2 (`sec/experiments.tex`, lines 104--133,
-`\label{fig:outer_approx_car}`, `\label{fig:exp2}`, `\label{fig:exp2_hist}`):
+In `arXiv:2303.01631v2`, Section 4.2 (`sec/experiments.tex`, lines 104--133, Figures 5--7):
 - Elliptical uncertain surrounding vehicles `(x - x_i)^2 + 4(y - y_i)^2 ≤ w^2` with
   `w ~ Uniform[0.3, 0.4]` and degree-2 quadratic outer approximation of the degree-4 risk contour:
   `laneVehicleObstacle`, `laneVehicleOuterQuad`, `laneVehicleOuterQuad_subset_innerRiskContour`,
@@ -69,14 +69,14 @@ In `arXiv:2303.01631v1`, Section 4.2 (`sec/experiments.tex`, lines 104--133,
 
 ## Formalization notes
 
-In Section 4.2 (`sec/experiments.tex`, line 125 of `arXiv:2303.01631v1`), the terminal cost is
+In Section 4.2 (`sec/experiments.tex`, line 125 of `arXiv:2303.01631v2`), the terminal cost is
 written `(y - 1)^2 + 10 \theta^2 + 10^7 * I(|\theta - \pi/6| > 0)` (`laneChangeCostPaper`),
 which penalizes the desired aligned heading `\theta = 0` by `10^7` while assigning zero penalty to
 the tilted heading `\theta = \pi/6`. The intended large-heading threshold `|\theta| > \pi/6` is
 formalized in `laneChangeCost` and compared in `laneChangeCost_goal_lt_tilted`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2303_01631
 
@@ -87,6 +87,7 @@ section Experiment2GroundVehicle
 
 /-- Uncertain 2D elliptical vehicle obstacle polynomial
 `(x - cx) ^ 2 + 4 * (y - cy) ^ 2 - w ^ 2` in 4D ground-vehicle state space `(x, y, v, θ)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def laneVehicleObstacle (cx cy : ℝ) :
     MvPolynomial (Fin 4 ⊕ Fin 1 ⊕ Unit) ℝ :=
   (MvPolynomial.X (Sum.inl 0) - MvPolynomial.C cx) ^ 2 +
@@ -98,7 +99,7 @@ theorem laneVehicleObstacle_def (cx cy : ℝ) :
     laneVehicleObstacle cx cy =
       (MvPolynomial.X (Sum.inl 0) - MvPolynomial.C cx) ^ 2 +
         MvPolynomial.C 4 * (MvPolynomial.X (Sum.inl 1) - MvPolynomial.C cy) ^ 2 -
-        MvPolynomial.X (Sum.inr (Sum.inl 0)) ^ 2 := rfl
+        MvPolynomial.X (Sum.inr (Sum.inl 0)) ^ 2 := by rfl
 
 /-- Pointwise evaluation of `laneVehicleObstacle cx cy`. -/
 @[simp, grind =]
@@ -119,6 +120,7 @@ theorem mem_obstacleSet_laneVehicleObstacle_iff (cx cy : ℝ)
 
 /-- Quadratic outer-approximation polynomial `1 / 5 - ((x - cx) ^ 2 + 4 * (y - cy) ^ 2)`
 reducing degree-4 risk-contour verification to degree 2. -/
+@[nolint defsWithUnderscore]
 noncomputable def laneVehicleOuterQuad (cx cy : ℝ) : MvPolynomial (Fin 4 ⊕ Unit) ℝ :=
   MvPolynomial.C (1 / 5 : ℝ) -
     ((MvPolynomial.X (Sum.inl 0) - MvPolynomial.C cx) ^ 2 +
@@ -129,7 +131,7 @@ theorem laneVehicleOuterQuad_def (cx cy : ℝ) :
     laneVehicleOuterQuad cx cy =
       MvPolynomial.C (1 / 5 : ℝ) -
         ((MvPolynomial.X (Sum.inl 0) - MvPolynomial.C cx) ^ 2 +
-          MvPolynomial.C 4 * (MvPolynomial.X (Sum.inl 1) - MvPolynomial.C cy) ^ 2) := rfl
+          MvPolynomial.C 4 * (MvPolynomial.X (Sum.inl 1) - MvPolynomial.C cy) ^ 2) := by rfl
 
 /-- Pointwise evaluation of `laneVehicleOuterQuad cx cy`. -/
 @[simp, grind =]
@@ -167,23 +169,25 @@ theorem laneVehicleOuterQuad_subset_riskContour (cx cy t : ℝ) :
 
 /-- Repaired lane-change terminal cost `(y - 1) ^ 2 + 10 * θ ^ 2 + 10 ^ 7 * I(|θ| > π / 6)`
 penalizing heading magnitudes exceeding `π / 6`. -/
+@[nolint defsWithUnderscore]
 noncomputable def laneChangeCost (s : EuclideanSpace ℝ (Fin 4)) : ℝ :=
   (s 1 - 1) ^ 2 + 10 * s 3 ^ 2 + if |s 3| > Real.pi / 6 then 10 ^ 7 else 0
 
 /-- Definitional unfolding of `laneChangeCost`. -/
 theorem laneChangeCost_def (s : EuclideanSpace ℝ (Fin 4)) :
     laneChangeCost s =
-      (s 1 - 1) ^ 2 + 10 * s 3 ^ 2 + if |s 3| > Real.pi / 6 then 10 ^ 7 else 0 := rfl
+      (s 1 - 1) ^ 2 + 10 * s 3 ^ 2 + if |s 3| > Real.pi / 6 then 10 ^ 7 else 0 := by rfl
 
 /-- Literal lane-change cost formula `(y - 1) ^ 2 + 10 * θ ^ 2 + 10 ^ 7 * I(|θ - π / 6| > 0)`
 written in Section 4.2 of the paper. -/
+@[nolint defsWithUnderscore]
 noncomputable def laneChangeCostPaper (s : EuclideanSpace ℝ (Fin 4)) : ℝ :=
   (s 1 - 1) ^ 2 + 10 * s 3 ^ 2 + if |s 3 - Real.pi / 6| > 0 then 10 ^ 7 else 0
 
 /-- Definitional unfolding of `laneChangeCostPaper`. -/
 theorem laneChangeCostPaper_def (s : EuclideanSpace ℝ (Fin 4)) :
     laneChangeCostPaper s =
-      (s 1 - 1) ^ 2 + 10 * s 3 ^ 2 + if |s 3 - Real.pi / 6| > 0 then 10 ^ 7 else 0 := rfl
+      (s 1 - 1) ^ 2 + 10 * s 3 ^ 2 + if |s 3 - Real.pi / 6| > 0 then 10 ^ 7 else 0 := by rfl
 
 /-- Comparison of `laneChangeCost` and `laneChangeCostPaper` at the aligned goal state `θ = 0`
 versus the tilted state `θ = π / 6`, showing why the heading penalty requires `|θ| > π / 6`
@@ -317,6 +321,7 @@ private lemma isSOSTubeCertificate_laneVehicleObstacle_of_outerQuad
   have hτ₁ : IsSumSq τ₁ := (isSumSq_const (by norm_num)).mul hσ₁
   have hτ₂ : IsSumSq τ₂ := (isSumSq_const (by norm_num)).mul hσ₂
   have hτ₃ : IsSumSq τ₃ := (isSumSq_const (by norm_num)).add hσ₀
+  rw [isSOSTubeCertificate_iff]
   refine ⟨τ₀, τ₁, τ₂, τ₃, σ₁, σ₂, hτ₀, hτ₁, hτ₂, hτ₃, hσ₁, hσ₂, ?_, ?_⟩
   · rw [hP2_eq, hP1_eq]
     simp only [map_sub, map_add, map_mul, map_pow, tubeSubstHom_C]
@@ -457,7 +462,7 @@ theorem exp2_groundVehicle_endToEnd_witness :
         (groundVehicleTrackingPrimitive dt (fun _ ↦ 10) (fun _ ↦ 0))
         (fun _ ↦ WithLp.toLp 2 ![ω_x, 0]) 1
     let w : ℕ → Fin 3 → ℝ → Fin 1 → ℝ := fun _ _ ω_w _ ↦ ω_w
-    let p : ℕ → Fin 3 → MvPolynomial (Fin 4 ⊕ Fin 1 ⊕ Unit) ℝ := fun c i ↦
+    let p : ℕ → Fin 3 → ObstaclePoly 4 1 := fun c i ↦
       match i with
       | ⟨0, _⟩ => laneVehicleObstacle (2 * (c : ℝ)) 1
       | ⟨1, _⟩ => laneVehicleObstacle (2 * (c : ℝ) + 2) 1
@@ -475,13 +480,13 @@ theorem exp2_groundVehicle_endToEnd_witness :
       trajectories := fun c ↦ traj c.1
       shapeMatrices := fun _ ↦ Q
       cost := fun _ ↦ 0 }
-  let q : ℕ → Fin 3 → MvPolynomial (Fin 4 ⊕ Unit) ℝ := fun c i ↦
+  let q : ℕ → Fin 3 → StateTimePoly 4 := fun c i ↦
     match i with
     | ⟨0, _⟩ => laneVehicleOuterQuad (2 * (c : ℝ)) 1
     | ⟨1, _⟩ => laneVehicleOuterQuad (2 * (c : ℝ) + 2) 1
     | ⟨2, _⟩ => laneVehicleOuterQuad (2 * (c : ℝ) + 2) 0
   have hOuterCert : ∀ c : ℕ, ∀ i : Fin 3,
-      ∃ σ₀ σ₁ σ₂ : MvPolynomial (Unit ⊕ Fin 4) ℝ,
+      ∃ σ₀ σ₁ σ₂ : TubeSOSPoly 4,
         IsSumSq σ₀ ∧ IsSumSq σ₁ ∧ IsSumSq σ₂ ∧
         -tubeSubstHom (traj c) (q c i) =
           σ₀ + σ₁ * timeIntervalPoly 0 1 + σ₂ * ellipsoidGenPoly Q := by
@@ -517,7 +522,9 @@ theorem exp2_groundVehicle_endToEnd_witness :
       (fun i ↦ secondMomentPoly P_w (w c i) (p c i))
       (fun i ↦ firstMomentPoly P_w (w c i) (p c i))
       (lib.shapeMatrices (k_c c)) (lib.trajectories (k_c c)) (1 / 10) 0 1 := by
-    intro c hc i
+    intro c hc
+    rw [isJointSOSTubeCertificate_iff]
+    intro i
     rw [hTrajEq c hc]
     obtain ⟨σ₀, σ₁, σ₂, hσ₀, hσ₁, hσ₂, hcert⟩ := hOuterCert c i
     fin_cases i

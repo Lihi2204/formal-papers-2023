@@ -32,28 +32,34 @@ microgrid network stability) of *Interconnection of (Q,S,R)-Dissipative Systems 
 
 ## Main declarations & source correspondence
 
-* **Section IV-B & Appendix C (`\label{TheoremBounds}`, Eqs. `(14a)–(14d)`)**:
+* **Section IV-B & Appendix C (Theorem 2, Eqs. `(19a)–(19d)`)**:
   `theorem2_branch1`, `theorem2_branch2`, `theorem2_branch3`, `theorem2_branch4`,
   `theorem2_decentralized_primal`, `theorem2_branch1_alpha_one`.
-* **Section IV-C (`\label{prop:dualLMI}`, `\label{cor:LMI}`, Eqs. `(16)`, `(17a)–(17d)`)**:
+* **Section IV-C (Proposition 2, Corollary 2, Eqs. `(21)`, `(22a)–(22d)`)**:
   `prop2_dual_network_lmi_iff`, `prop2_dual_network_lmi_inv_iff`,
   `prop2_dual_network_lmi_blockDiagProd_iff`, `cor2_branch1`, `cor2_branch2`, `cor2_branch3`,
   `cor2_branch4_matrix`, `cor2_branch4_full`, `cor2_branch4_literal_not_neg_posDef_witness`.
-* **Section IV-C & V (CT comparison `\label{fact:chopra}` and Buck-converter DGU microgrid)**:
+* **Section IV-C & V (CT comparison Fact 1 and Buck-converter DGU microgrid)**:
   `coupledControlAffineCTDynamics`, `fact_chopra_ct_passive_network_lyapunov_stable`,
   `ct_buck_dgu_passivity_and_network_lyapunov`, `ct_buck_dgu_network_isLyapunovStable`,
-  `dt_buck_dgu_euler_network_stability_witness`, `coupled_two_node_nonlinear_stability_witness`.
+  `dt_buck_dgu_euler_network_stability_witness`, `coupled_two_node_nonlinear_stability_witness`,
+  `isQSRDissipative_posDef_R_not_hasPDQuadraticQSRStorage_witness`.
 
 ## Formalization notes
 
-* Corollary 2, branch `(17d)` (`\label{Thm2:fourth}`, line 808): `(17d)` implies the dual matrix
-  inequality of `(16)` and `ℛ ≻ 0` unconditionally (`cor2_branch4_matrix`), and implies
+* Section III-B, Lemma 3:
+  `isQSRDissipative_posDef_R_not_hasPDQuadraticQSRStorage_witness` complements
+  `isQSRDissipative_not_hasPDQuadraticQSRStorage_witness` by showing that even with `Q ≺ 0` and
+  `R ≻ 0`, general `IsQSRDissipative` does not imply `HasPDQuadraticQSRStorage` or `dualControlLMI`
+  feasibility.
+* Corollary 2, branch `(22d)` (line 808): `(22d)` implies the dual matrix
+  inequality of `(21)` and `ℛ ≻ 0` unconditionally (`cor2_branch4_matrix`), and implies
   `(-𝒬).PosDef ∧ ℛ.PosDef` when `∀ i, (-𝒬 i).PosDef` holds (`cor2_branch4_full`);
-  `cor2_branch4_literal_not_neg_posDef_witness` shows on `K₂` that `(17d)` does not force
+  `cor2_branch4_literal_not_neg_posDef_witness` shows on `K₂` that `(22d)` does not force
   `(-𝒬).PosDef`.
 -/
 
-@[expose] public section
+public section
 
 open Matrix Set Filter
 open scoped Kronecker Matrix Topology
@@ -705,9 +711,10 @@ theorem coupled_two_node_nonlinear_stability_witness :
     cor1_network_globally_asymptotically_stable f h H Q S R V_store hSys hV_pd hV_cont hV_rad
       hDiss hLMI hZSD⟩
 
-/-- Coupled continuous-time control-affine network dynamics (`Eq. (18)` / `\eqref{subsystemsCT}`):
+/-- Coupled continuous-time control-affine network dynamics (`Eqs. (23a)–(23b)`):
 `ẋᵢ = fᵢ(xᵢ) + gᵢ(xᵢ) uᵢ` under Laplacian coupling `u = -(A.outLaplacian ⊗ₖ I_m) y` with
 `yᵢ = hᵢ(xᵢ)`. -/
+@[expose, nolint defsWithUnderscore]
 def coupledControlAffineCTDynamics {V : Type*} [Fintype V] [DecidableEq V]
     {n : V → Type*} {m : Type*} [Fintype m] [DecidableEq m]
     (f : ∀ i : V, (n i → ℝ) → (n i → ℝ)) (g : ∀ i : V, (n i → ℝ) → Matrix (n i) m ℝ)
@@ -733,8 +740,8 @@ theorem coupledControlAffineCTDynamics_apply {V : Type*} [Fintype V] [DecidableE
       f i (x i) + g i (x i) *ᵥ
         (fun a ↦ (laplacianCouplingMatrix A m *ᵥ stackedOutput h x) (i, a)) := rfl
 
-/-- Continuous-time Laplacian network of passive control-affine subsystems (`Fact 4`,
-`\label{fact:chopra}`): if each subsystem `ẋᵢ = fᵢ(xᵢ) + gᵢ(xᵢ) uᵢ, yᵢ = hᵢ(xᵢ)` (`fᵢ(0) = 0`,
+/-- Continuous-time Laplacian network of passive control-affine subsystems (`Fact 1`):
+if each subsystem `ẋᵢ = fᵢ(xᵢ) + gᵢ(xᵢ) uᵢ, yᵢ = hᵢ(xᵢ)` (`fᵢ(0) = 0`,
 `hᵢ(0) = 0`) is passive with a differentiable positive definite storage function `V_store i`, then
 the origin `0` is Lyapunov stable under undirected nonnegative Laplacian coupling. -/
 theorem fact_chopra_ct_passive_network_lyapunov_stable {V : Type*} [Fintype V] [DecidableEq V]
@@ -840,7 +847,7 @@ theorem fact_chopra_ct_passive_network_lyapunov_stable {V : Type*} [Fintype V] [
     exact hlt_r.trans (half_lt_self hε)
 
 /-- Continuous-time Buck-converter DGU electrical passivity and Laplacian network energy
-dissipation (`Fact 4` / `Section V`): for parameters `Yᵢ, Rᵢ, Lᵢ, Cᵢ > 0` and proportional
+dissipation (`Fact 1` / `Section V`): for parameters `Yᵢ, Rᵢ, Lᵢ, Cᵢ > 0` and proportional
 current feedback `Kᵢ = [0, K_{I,i}]` with `K_{I,i} ≤ 0`, the closed-loop time derivative of the
 stored energy `Eᵢ(Vᵢ, Iᵢ) = (1/2) Cᵢ Vᵢ² + (1/2) Lᵢ Iᵢ²` satisfies
 `Ėᵢ = -(Yᵢ Vᵢ² + (Rᵢ - K_{I,i}) Iᵢ²) + yᵢ uᵢ` and sums to `∑ᵢ Ėᵢ ≤ 0` under resistive line
@@ -890,7 +897,7 @@ theorem ct_buck_dgu_passivity_and_network_lyapunov {V : Type*} [Fintype V] [Deci
   exact ⟨hlocal, hglobal, hle⟩
 
 /-- Continuous-time Lyapunov stability (`ODE.IsLyapunovStable ... 0`) of the resistive-line
-interconnected Buck-converter DGU microgrid (`Eqs. (19)–(20)` / `Section V`) with proportional
+interconnected Buck-converter DGU microgrid (`Eqs. (24)–(26)` / `Section V`) with proportional
 current feedback `K_I i ≤ 0`, instantiating `fact_chopra_ct_passive_network_lyapunov_stable`
 with electrical energy storage `Eᵢ(xᵢ) = (1/2) Cᵢ (xᵢ 0)² + (1/2) Lᵢ (xᵢ 1)²`. -/
 theorem ct_buck_dgu_network_isLyapunovStable {V : Type*} [Fintype V] [DecidableEq V]
@@ -1136,6 +1143,63 @@ theorem dt_buck_dgu_euler_network_stability_witness :
     exact (Dynamics.isDiscreteGloballyAsymptoticallyStableIn_homeomorph_iff e hconj).mpr hGAS
   exact ⟨hGAS, (isDiscreteGloballyAsymptoticallyStableIn_univ_and_isSchurStable_of_locallyAS_mulVec
     _ ⟨hGAS_mat.1, Set.univ, Filter.univ_mem, fun x hx _ ↦ hGAS_mat.2 x hx⟩).2⟩
+
+/-- **Separation between general `(Q, S, R)`-dissipativity and PD quadratic storage / dual LMI
+feasibility under `Q ≺ 0` and `R ≻ 0` (Lemma 3)**: the `1 × 1` system
+`A = 2, B = 0, G = 0, C = 0` with `Q = -1 ≺ 0`, `S = 0`, `R = 1 ≻ 0` is globally
+`(Q, S, R)`-dissipative (with `V ≡ 0`) for every gain `K`, yet admits no positive definite
+quadratic storage for any `K` and makes `dualControlLMI` infeasible for every `P ≻ 0` and `Z`. -/
+theorem isQSRDissipative_posDef_R_not_hasPDQuadraticQSRStorage_witness :
+    let A : Matrix (Fin 1) (Fin 1) ℝ := (2 : ℝ) • 1
+    let B : Matrix (Fin 1) (Fin 1) ℝ := 0
+    let G : Matrix (Fin 1) (Fin 1) ℝ := 0
+    let C : Matrix (Fin 1) (Fin 1) ℝ := 0
+    let Q : Matrix (Fin 1) (Fin 1) ℝ := -1
+    let S : Matrix (Fin 1) (Fin 1) ℝ := 0
+    let R : Matrix (Fin 1) (Fin 1) ℝ := 1
+    let M := (fromBlocks Q S Sᵀ R)⁻¹
+    (-Q).PosDef ∧ R.PosDef ∧
+      (∀ K : Matrix (Fin 1) (Fin 1) ℝ,
+        IsQSRDissipative (closedLoopDynamics A B K G) (closedLoopOutput C) Q S R ∧
+          ¬ HasPDQuadraticQSRStorage (A + B * K) G C Q S R) ∧
+      ¬ ∃ (P Z : Matrix (Fin 1) (Fin 1) ℝ), P.PosDef ∧
+        (dualControlLMI A B G C M.toBlocks₁₁ M.toBlocks₁₂ M.toBlocks₂₂ P Z).PosSemidef := by
+  intro A B G C Q S R M
+  have hQ : (-Q).PosDef := by simpa [Q] using (PosDef.one : (1 : Matrix (Fin 1) (Fin 1) ℝ).PosDef)
+  have hR : R.PosDef := PosDef.one
+  have hnot : ∀ K : Matrix (Fin 1) (Fin 1) ℝ,
+      IsQSRDissipative (closedLoopDynamics A B K G) (closedLoopOutput C) Q S R ∧
+        ¬ HasPDQuadraticQSRStorage (A + B * K) G C Q S R := by
+    intro K
+    refine ⟨⟨by simp [Q, IsSymm], by simp [R, IsSymm], fun _ ↦ 0,
+        ⟨mem_univ 0, rfl, fun _ _ ↦ le_rfl⟩, fun x _ u ↦ ?_⟩, fun hPD ↦ ?_⟩
+    · simp only [closedLoopOutput_apply, C, zero_mulVec, qsrSupply_zero_left, R, one_mulVec,
+        sub_self]
+      exact Finset.sum_nonneg fun i _ ↦ mul_self_nonneg (u i)
+    · obtain ⟨_, _, P, hP, hkyp⟩ := hPD
+      have h11 : (-(A + B * K)ᵀ * P * (A + B * K) + P).PosSemidef := by
+        have := hkyp.submatrix (Sum.inl : Fin 1 → Fin 1 ⊕ Fin 1)
+        rw [linearQSRKYP_def] at this
+        convert this using 1
+        ext i j; simp [B, C]; ring
+      have h11' : (-(3 : ℝ) • P).PosSemidef := by
+        convert h11 using 1
+        ext i j; fin_cases i; fin_cases j
+        simp [A, B]; ring
+      have hP00 : 0 < P 0 0 := hP.diag_pos (i := 0)
+      have hneg : 0 ≤ (-(3 : ℝ) • P) 0 0 := h11'.diag_nonneg (i := 0)
+      simp only [Matrix.smul_apply, smul_eq_mul] at hneg
+      linarith
+  refine ⟨hQ, hR, hnot, ?_⟩
+  rintro ⟨P, Z, hP, hlmi⟩
+  have hQs : Q.IsSymm := by simp [Q, IsSymm]
+  have hRs : R.IsSymm := isSymm_one
+  have hMu : IsUnit (fromBlocks Q S Sᵀ R) := isUnit_fromBlocks_of_neg_posDef_of_posDef hQ hR
+  obtain ⟨h𝒬, hℛ⟩ := (neg_posDef_and_posDef_inv_iff hQs hRs hMu).mp ⟨hQ, hR⟩
+  obtain ⟨⟨K, hK⟩, _⟩ :=
+    (exists_hasPDQuadraticQSRStorage_and_posDef_iff_dualControlLMI A B G C Q S R).mpr
+      ⟨hQs, hRs, h𝒬, hℛ, P, Z, hP, hlmi⟩
+  exact (hnot K).2 hK
 
 end MicrogridAndWitnesses
 

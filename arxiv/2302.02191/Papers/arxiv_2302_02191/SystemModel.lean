@@ -120,7 +120,7 @@ $\bar{\mathbf{h}}_\ell^{(n)} = \mathbf{H}^{(n)} \mathbf{f}_\ell^{(n)}$.
   `Papers.arxiv_2302_02191.scaledLayerSnr`, `Papers.arxiv_2302_02191.scaledLayerSnr_eq_inv`.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix
 
@@ -130,12 +130,13 @@ namespace Papers.arxiv_2302_02191
 
 /-- The squared Euclidean ($\ell_2$) norm $\sum_{i} |v_i|^2$ of a complex vector
 $v : \mathrm{Fin}\,n \to \mathbb{C}$. -/
+@[nolint defsWithUnderscore]
 def vecNormSq {n : ℕ} (v : Fin n → ℂ) : ℝ :=
   ∑ i : Fin n, Complex.normSq (v i)
 
 /-- Definitional expansion of `vecNormSq` as a sum of squared complex moduli. -/
 theorem vecNormSq_def {n : ℕ} (v : Fin n → ℂ) :
-    vecNormSq v = ∑ i : Fin n, Complex.normSq (v i) :=
+    vecNormSq v = ∑ i : Fin n, Complex.normSq (v i) := by
   rfl
 
 /-- The squared Euclidean norm of the zero vector is zero. -/
@@ -175,14 +176,15 @@ theorem vecNormSq_neg {n : ℕ} (v : Fin n → ℂ) :
 
 /-- A downlink transmit precoding vector $\mathbf{f} \in \mathbb{C}^{N_{\mathrm{t}}}$ has unit
 Euclidean norm if $\|\mathbf{f}\|_2^2 = 1$. -/
+@[nolint defsWithUnderscore]
 def IsUnitNormPrecoder {nTx : ℕ} (f : Fin nTx → ℂ) : Prop :=
   vecNormSq f = 1
 
 /-- Unfolding characterization of `IsUnitNormPrecoder`. -/
 @[simp, grind =]
 theorem isUnitNormPrecoder_iff {nTx : ℕ} {f : Fin nTx → ℂ} :
-    IsUnitNormPrecoder f ↔ vecNormSq f = 1 :=
-  Iff.rfl
+    IsUnitNormPrecoder f ↔ vecNormSq f = 1 := by
+  rfl
 
 /-- Any unit-norm precoding vector is nonzero. -/
 theorem ne_zero_of_isUnitNormPrecoder {nTx : ℕ} {f : Fin nTx → ℂ}
@@ -207,6 +209,7 @@ theorem nonempty_of_isUnitNormPrecoder {nTx : ℕ} {f : Fin nTx → ℂ}
 $\bar{\mathbf{h}}_\ell = \mathbf{H}\mathbf{f}_\ell \in \mathbb{C}^{N_{\mathrm{r}}}$ obtained by
 applying the channel matrix $\mathbf{H} \in \mathbb{C}^{N_{\mathrm{r}} \times N_{\mathrm{t}}}$ to
 a layer precoding vector $\mathbf{f}_\ell \in \mathbb{C}^{N_{\mathrm{t}}}$. -/
+@[nolint defsWithUnderscore]
 def dlEffectiveChannel {nRx nTx : ℕ}
     (H : Matrix (Fin nRx) (Fin nTx) ℂ) (f : Fin nTx → ℂ) : Fin nRx → ℂ :=
   H *ᵥ f
@@ -214,14 +217,14 @@ def dlEffectiveChannel {nRx nTx : ℕ}
 /-- Definitional expansion of `dlEffectiveChannel` as a matrix-vector product. -/
 theorem dlEffectiveChannel_def {nRx nTx : ℕ}
     (H : Matrix (Fin nRx) (Fin nTx) ℂ) (f : Fin nTx → ℂ) :
-    dlEffectiveChannel H f = H *ᵥ f :=
+    dlEffectiveChannel H f = H *ᵥ f := by
   rfl
 
 /-- Coordinate evaluation of the downlink effective channel vector at receive antenna $r$. -/
 @[simp, grind =]
 theorem dlEffectiveChannel_apply {nRx nTx : ℕ}
     (H : Matrix (Fin nRx) (Fin nTx) ℂ) (f : Fin nTx → ℂ) (r : Fin nRx) :
-    dlEffectiveChannel H f r = ∑ t : Fin nTx, H r t * f t :=
+    dlEffectiveChannel H f r = ∑ t : Fin nTx, H r t * f t := by
   rfl
 
 /-- The downlink effective channel of a zero precoding vector is zero. -/
@@ -254,6 +257,7 @@ theorem dlEffectiveChannel_add {nRx nTx : ℕ}
 /-- The $N_{\mathrm{r}} \times L$ downlink effective channel matrix $\overline{\mathbf{H}}$ whose
 $(r, \ell)$ entry is the $r$-th receive antenna component of the $\ell$-th layer effective channel
 vector $\mathbf{H}\mathbf{f}_\ell$. -/
+@[nolint defsWithUnderscore]
 def dlEffectiveChannelMatrix {nRx nTx nLayers : ℕ}
     (H : Matrix (Fin nRx) (Fin nTx) ℂ) (f : Fin nLayers → Fin nTx → ℂ) :
     Matrix (Fin nRx) (Fin nLayers) ℂ :=
@@ -262,7 +266,7 @@ def dlEffectiveChannelMatrix {nRx nTx nLayers : ℕ}
 /-- Definitional expansion of `dlEffectiveChannelMatrix`. -/
 theorem dlEffectiveChannelMatrix_def {nRx nTx nLayers : ℕ}
     (H : Matrix (Fin nRx) (Fin nTx) ℂ) (f : Fin nLayers → Fin nTx → ℂ) :
-    dlEffectiveChannelMatrix H f = Matrix.of fun r l ↦ dlEffectiveChannel H (f l) r :=
+    dlEffectiveChannelMatrix H f = Matrix.of fun r l ↦ dlEffectiveChannel H (f l) r := by
   rfl
 
 /-- Entrywise evaluation of `dlEffectiveChannelMatrix`. -/
@@ -270,7 +274,7 @@ theorem dlEffectiveChannelMatrix_def {nRx nTx nLayers : ℕ}
 theorem dlEffectiveChannelMatrix_apply {nRx nTx nLayers : ℕ}
     (H : Matrix (Fin nRx) (Fin nTx) ℂ) (f : Fin nLayers → Fin nTx → ℂ)
     (r : Fin nRx) (l : Fin nLayers) :
-    dlEffectiveChannelMatrix H f r l = dlEffectiveChannel H (f l) r :=
+    dlEffectiveChannelMatrix H f r l = dlEffectiveChannel H (f l) r := by
   rfl
 
 /-- The $\ell$-th column of `dlEffectiveChannelMatrix` is the $\ell$-th layer effective
@@ -278,7 +282,7 @@ channel vector $\mathbf{H}\mathbf{f}_\ell$. -/
 @[simp, grind =]
 theorem dlEffectiveChannelMatrix_col {nRx nTx nLayers : ℕ}
     (H : Matrix (Fin nRx) (Fin nTx) ℂ) (f : Fin nLayers → Fin nTx → ℂ) (l : Fin nLayers) :
-    (dlEffectiveChannelMatrix H f).transpose l = dlEffectiveChannel H (f l) :=
+    (dlEffectiveChannelMatrix H f).transpose l = dlEffectiveChannel H (f l) := by
   rfl
 
 /-- The effective channel matrix factors as the product of the physical channel matrix $\mathbf{H}$
@@ -293,6 +297,7 @@ theorem dlEffectiveChannelMatrix_eq_mul {nRx nTx nLayers : ℕ}
 $\overline{\mathbf{H}}_{\alpha} \in \mathbb{C}^{N_{\mathrm{r}} \times L}$ whose $\ell$-th column
 absorbs the layer amplitude factor $\sqrt{\alpha_\ell}$ into the effective channel vector
 $\mathbf{H}\mathbf{f}_\ell$. -/
+@[nolint defsWithUnderscore]
 noncomputable def dlWeightedEffectiveChannelMatrix {nRx nTx nLayers : ℕ}
     (H : Matrix (Fin nRx) (Fin nTx) ℂ) (α : Fin nLayers → ℝ)
     (f : Fin nLayers → Fin nTx → ℂ) :
@@ -304,7 +309,7 @@ theorem dlWeightedEffectiveChannelMatrix_def {nRx nTx nLayers : ℕ}
     (H : Matrix (Fin nRx) (Fin nTx) ℂ) (α : Fin nLayers → ℝ)
     (f : Fin nLayers → Fin nTx → ℂ) :
     dlWeightedEffectiveChannelMatrix H α f =
-      Matrix.of fun r l ↦ (Real.sqrt (α l) : ℂ) * dlEffectiveChannel H (f l) r :=
+      Matrix.of fun r l ↦ (Real.sqrt (α l) : ℂ) * dlEffectiveChannel H (f l) r := by
   rfl
 
 /-- Entrywise evaluation of `dlWeightedEffectiveChannelMatrix`. -/
@@ -313,7 +318,7 @@ theorem dlWeightedEffectiveChannelMatrix_apply {nRx nTx nLayers : ℕ}
     (H : Matrix (Fin nRx) (Fin nTx) ℂ) (α : Fin nLayers → ℝ)
     (f : Fin nLayers → Fin nTx → ℂ) (r : Fin nRx) (l : Fin nLayers) :
     dlWeightedEffectiveChannelMatrix H α f r l =
-      (Real.sqrt (α l) : ℂ) * dlEffectiveChannel H (f l) r :=
+      (Real.sqrt (α l) : ℂ) * dlEffectiveChannel H (f l) r := by
   rfl
 
 /-- The $\ell$-th column of `dlWeightedEffectiveChannelMatrix` is the amplitude-scaled
@@ -323,7 +328,7 @@ theorem dlWeightedEffectiveChannelMatrix_col {nRx nTx nLayers : ℕ}
     (H : Matrix (Fin nRx) (Fin nTx) ℂ) (α : Fin nLayers → ℝ)
     (f : Fin nLayers → Fin nTx → ℂ) (l : Fin nLayers) :
     (dlWeightedEffectiveChannelMatrix H α f).transpose l =
-      (Real.sqrt (α l) : ℂ) • dlEffectiveChannel H (f l) :=
+      (Real.sqrt (α l) : ℂ) • dlEffectiveChannel H (f l) := by
   rfl
 
 /-- The power-weighted effective channel matrix factors as the unweighted effective channel matrix
@@ -343,6 +348,7 @@ theorem dlWeightedEffectiveChannelMatrix_eq_mul_diagonal {nRx nTx nLayers : ℕ}
 $\mathbf{Y}^{(n)} \in \mathbb{C}^{N_{\mathrm{r}} \times N_{\mathrm{data}}}$ on sub-band $n$:
 $$\mathbf{Y}^{(n)} = \mathbf{H}^{(n)} \sum_{\ell=1}^{L} \sqrt{\alpha_\ell}\,
   \mathbf{f}_\ell^{(n)} \mathbf{x}_\ell^{\top(n)} + \mathbf{W}^{(n)}.$$ -/
+@[nolint defsWithUnderscore]
 noncomputable def dlReceivedSignal {nRx nTx nData nLayers : ℕ}
     (H : Matrix (Fin nRx) (Fin nTx) ℂ) (α : Fin nLayers → ℝ)
     (f : Fin nLayers → Fin nTx → ℂ) (x : Fin nLayers → Fin nData → ℂ)
@@ -356,7 +362,7 @@ theorem dlReceivedSignal_def {nRx nTx nData nLayers : ℕ}
     (f : Fin nLayers → Fin nTx → ℂ) (x : Fin nLayers → Fin nData → ℂ)
     (W : Matrix (Fin nRx) (Fin nData) ℂ) :
     dlReceivedSignal H α f x W =
-      H * (∑ l : Fin nLayers, ((Real.sqrt (α l) : ℂ) • Matrix.vecMulVec (f l) (x l))) + W :=
+      H * (∑ l : Fin nLayers, ((Real.sqrt (α l) : ℂ) • Matrix.vecMulVec (f l) (x l))) + W := by
   rfl
 
 /-- Entrywise evaluation of `dlReceivedSignal` at receive antenna $r$ and data symbol index
@@ -368,7 +374,7 @@ theorem dlReceivedSignal_apply {nRx nTx nData nLayers : ℕ}
     (W : Matrix (Fin nRx) (Fin nData) ℂ) (r : Fin nRx) (k : Fin nData) :
     dlReceivedSignal H α f x W r k =
       (H * (∑ l : Fin nLayers, ((Real.sqrt (α l) : ℂ) • Matrix.vecMulVec (f l) (x l)))) r k +
-        W r k :=
+        W r k := by
   rfl
 
 private theorem matrix_mul_vecMulVec {nRx nTx nData : ℕ}
@@ -410,12 +416,13 @@ theorem dlReceivedSignal_eq_weightedEffectiveChannelMatrix_mul {nRx nTx nData nL
 
 /-- The uniform per-layer power parameter $\alpha_\ell = 1 / \sqrt{L}$ across $L$ transmitted
 layers. -/
+@[nolint defsWithUnderscore]
 noncomputable def uniformLayerPower (nLayers : ℕ) : ℝ :=
   1 / Real.sqrt (nLayers : ℝ)
 
 /-- Definitional expansion of `uniformLayerPower`. -/
 theorem uniformLayerPower_def (nLayers : ℕ) :
-    uniformLayerPower nLayers = 1 / Real.sqrt (nLayers : ℝ) :=
+    uniformLayerPower nLayers = 1 / Real.sqrt (nLayers : ℝ) := by
   rfl
 
 /-- For a positive number of layers $0 < L$, the uniform layer power parameter $1 / \sqrt{L}$ is
@@ -427,6 +434,7 @@ theorem uniformLayerPower_pos {nLayers : ℕ} (hL : 0 < nLayers) :
 
 /-- The wideband (WB) average channel matrix $\frac{1}{N} \sum_{n=1}^{N} \mathbf{H}^{(n)}$ across
 $N$ sub-bands of the resource grid. -/
+@[nolint defsWithUnderscore]
 noncomputable def widebandAverageChannel {nSubbands nRx nTx : ℕ}
     (H : Fin nSubbands → Matrix (Fin nRx) (Fin nTx) ℂ) :
     Matrix (Fin nRx) (Fin nTx) ℂ :=
@@ -435,7 +443,7 @@ noncomputable def widebandAverageChannel {nSubbands nRx nTx : ℕ}
 /-- Definitional expansion of `widebandAverageChannel`. -/
 theorem widebandAverageChannel_def {nSubbands nRx nTx : ℕ}
     (H : Fin nSubbands → Matrix (Fin nRx) (Fin nTx) ℂ) :
-    widebandAverageChannel H = ((nSubbands : ℂ)⁻¹) • ∑ n : Fin nSubbands, H n :=
+    widebandAverageChannel H = ((nSubbands : ℂ)⁻¹) • ∑ n : Fin nSubbands, H n := by
   rfl
 
 /-- Entrywise evaluation of `widebandAverageChannel`. -/
@@ -459,12 +467,13 @@ theorem widebandAverageChannel_const {nSubbands nRx nTx : ℕ}
 /-- The signal-to-interference ratio $\mathrm{SIR} = \frac{\alpha_1}{1 - \alpha_1}$ for a
 two-layer transmission under a unit total power budget where the first layer has power $\alpha_1$
 and the second (interfering) layer has power $1 - \alpha_1$. -/
+@[nolint defsWithUnderscore]
 noncomputable def twoLayerSir (α₁ : ℝ) : ℝ :=
   α₁ / (1 - α₁)
 
 /-- Definitional expansion of `twoLayerSir`. -/
 theorem twoLayerSir_def (α₁ : ℝ) :
-    twoLayerSir α₁ = α₁ / (1 - α₁) :=
+    twoLayerSir α₁ = α₁ / (1 - α₁) := by
   rfl
 
 /-- For $\alpha_1 \in (0, 1)$, the two-layer signal-to-interference ratio
@@ -512,12 +521,13 @@ theorem secondLayerPower_eq_of_twoLayerSir {α₁ : ℝ} (h₁ : α₁ < 1) :
 
 /-- The effective first-layer signal-to-noise ratio when the first layer is allocated power
 $\alpha_1$ and the baseline noise variance $\sigma_0^2$ is scaled by $\alpha_1$. -/
+@[nolint defsWithUnderscore]
 noncomputable def scaledLayerSnr (α₁ σ₀Sq : ℝ) : ℝ :=
   α₁ / (α₁ * σ₀Sq)
 
 /-- Definitional expansion of `scaledLayerSnr`. -/
 theorem scaledLayerSnr_def (α₁ σ₀Sq : ℝ) :
-    scaledLayerSnr α₁ σ₀Sq = α₁ / (α₁ * σ₀Sq) :=
+    scaledLayerSnr α₁ σ₀Sq = α₁ / (α₁ * σ₀Sq) := by
   rfl
 
 /-- Scaling the noise variance by the first-layer power factor $\alpha_1 \neq 0$ keeps the first

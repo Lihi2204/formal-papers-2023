@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted from: Clinton T. Conley, Jan Grebík, and Oleg Pikhurko,
-   "Local version of Vizing's theorem for multi-graphs", arXiv:2306.04173v1,
+   "Local version of Vizing's theorem for multi-graphs", arXiv:2306.04173v2,
    https://arxiv.org/abs/2306.04173 (J. Graph Theory, https://doi.org/10.1002/jgt.23155).
    Copyright (c) 2023-2024 Clinton T. Conley, Jan Grebík, and Oleg Pikhurko,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/,
@@ -23,7 +23,7 @@ import Mathlib.Topology.Instances.Discrete
 # Local Vizing's Theorem for Multigraphs and Acyclic Maximum-Degree Colouring
 
 Formalization of the main existence theorems of Clinton T. Conley, Jan Grebík, and Oleg Pikhurko,
-*"Local version of Vizing's theorem for multi-graphs"* (`arXiv:2306.04173v1`), proved directly from
+*"Local version of Vizing's theorem for multi-graphs"* (`arXiv:2306.04173v2`), proved directly from
 the Local Fan Inequality on Mathlib's multigraph carrier `Graph α β` and simple-graph carrier
 `SimpleGraph α`, strictly isolated in `namespace Papers.arxiv_2306_04173`.
 
@@ -32,11 +32,16 @@ the Local Fan Inequality on Mathlib's multigraph carrier `Graph α β` and simpl
 - `isProperLocalKColoring_empty`, `coloredDegree_empty`, `safeColors_empty`,
   `card_safeColors_empty`, `card_safeColors_le`, `potential_le_mul_card`,
   `potential_empty_le_mul_card`, `potential_empty_le_sq_of_simple`,
-  `potential_empty_maxIncidenceCount_add_one_le_sq`: empty partial colourings and quadratic
-  $O(|V|^2)$ upper bounds on initial potential $\Phi(\phi_\emptyset)$.
-- `exists_no_improving_vizing_chain_within_potential`,
-  `exists_no_improving_vizing_chain_from_empty`: iterative descent along improving Vizing chains
-  terminating within at most $\Phi(\phi_0)$ steps.
+  `potential_empty_maxIncidenceCount_add_one_le_sq`, `potential_le_four_mul_card_edges`,
+  `potential_empty_le_four_mul_card_edges`: empty partial colourings, $O(|V|^2)$ bounds, and
+  sharp $4|E| = O(|E|)$ upper bounds on $\Phi(\phi)$ and $\Phi(\phi_\emptyset)$.
+- `IsImprovingVizingStep`, `isImprovingVizingStep_def`, `isImprovingVizingStep_iff`,
+  `exists_no_improving_vizing_chain_within_potential`,
+  `exists_no_improving_vizing_chain_from_empty`,
+  `exists_no_improving_vizing_chain_from_empty_le_four_mul_card_edges`,
+  `exists_total_local_coloring_from_empty_within_four_mul_card_edges`: one-step improving
+  Vizing-chain transitions and iterative descent trajectories terminating within at most
+  $\Phi(\phi_\emptyset) \le 4|E|$ steps.
 - `isSome_of_no_improving_vizing_chain`, `exists_isLocalEdgeColoring`,
   `IsLocalEdgeColoring.coe_le_maxIncidenceCount_add_maxMultiplicity`,
   `exists_isLocalEdgeColoring_of_simple`, `simpleGraph_exists_isLocalEdgeColoring`,
@@ -61,23 +66,27 @@ the Local Fan Inequality on Mathlib's multigraph carrier `Graph α β` and simpl
 
 ## Source correspondence
 
-- Sec. 1, line 184 (Christiansen's local edge-colouring theorem for simple graphs):
+- Sec. 1, line 103 (Christiansen's local edge-colouring theorem for simple graphs):
   `exists_isLocalEdgeColoring_of_simple`, `simpleGraph_exists_isLocalEdgeColoring`,
   `simpleGraph_exists_edgeColoring_le_max_degree_add_one`,
   `simpleGraph_exists_edgeLabeling_le_max_degree_add_one`.
-- `\label{th:main}` (Sec. 1, line 193; proof in Sec. 3, lines 399–405):
+- Theorem 1 (Sec. 1, line 112; proof in Sec. 3, lines 327–333):
   `isSome_of_no_improving_vizing_chain`, `exists_isLocalEdgeColoring`,
   `IsLocalEdgeColoring.coe_le_maxIncidenceCount_add_maxMultiplicity`.
-- Sec. 3, lines 399–407 (potential descent from $\phi_\emptyset$ in at most
-  $\Phi(\phi_\emptyset) = O(|V|^2)$ steps): `isProperLocalKColoring_empty`,
-  `exists_no_improving_vizing_chain_within_potential`,
-  `exists_no_improving_vizing_chain_from_empty`, `potential_empty_le_mul_card`,
-  `potential_empty_le_sq_of_simple`, `potential_empty_maxIncidenceCount_add_one_le_sq`.
-- `\label{cl:Delta}` (Sec. 3, lines 416–425): `IsMinPotentialUncoloredPair`,
+- Sec. 3, lines 327–335 (potential descent from $\phi_\emptyset$ in at most
+  $\Phi(\phi_\emptyset) \le 4|E| = O(|E|)$ steps): `isProperLocalKColoring_empty`,
+  `IsImprovingVizingStep`, `exists_no_improving_vizing_chain_within_potential`,
+  `exists_no_improving_vizing_chain_from_empty`,
+  `exists_no_improving_vizing_chain_from_empty_le_four_mul_card_edges`,
+  `exists_total_local_coloring_from_empty_within_four_mul_card_edges`,
+  `potential_le_four_mul_card_edges`, `potential_empty_le_four_mul_card_edges`,
+  `potential_empty_le_mul_card`, `potential_empty_le_sq_of_simple`,
+  `potential_empty_maxIncidenceCount_add_one_le_sq`.
+- Claim 2 (Sec. 3, lines 347–353): `IsMinPotentialUncoloredPair`,
   `no_improving_vizing_of_isMinPotentialUncoloredPair`,
   `exists_two_degree_eq_of_isMinPotentialUncoloredPair`,
   `exists_isLink_degree_eq_of_isMinPotentialUncoloredPair`.
-- `\label{th:Delta}` (Sec. 1, line 205; proof in Sec. 3, lines 416–429):
+- Theorem 2 (Sec. 1, line 124; proof in Sec. 3, lines 344–356):
   `exists_isLocalEdgeColoring_le_of_isAcyclic_degree_eq`,
   `simpleGraph_exists_isLocalEdgeColoring_le_of_isAcyclic_ofSimpleGraph_degree_eq`,
   `simpleGraph_exists_isLocalEdgeColoring_le_of_isAcyclic_degree_eq`,
@@ -217,19 +226,185 @@ theorem potential_empty_maxIncidenceCount_add_one_le_sq (G : Graph α β) [G.Sim
     potential G (G.maxIncidenceCount + 1) (fun _ ↦ none) ≤ Nat.card V(G) ^ 2 :=
   potential_empty_le_sq_of_simple G (G.maxIncidenceCount + 1)
 
+private noncomputable def mainIncidentVertexFinset (G : Graph α β) [Finite E(G)] :
+    Finset V(G) := by
+  classical
+  have _ := Fintype.ofFinite E(G)
+  exact Finset.univ.biUnion fun e : E(G) ↦
+    let h := G.exists_isLink_of_mem_edgeSet e.2
+    {⟨h.choose, h.choose_spec.choose_spec.left_mem⟩,
+      ⟨h.choose_spec.choose, h.choose_spec.choose_spec.right_mem⟩}
+
+private lemma mem_mainIncidentVertexFinset_of_inc {G : Graph α β} [Finite E(G)] {e : E(G)}
+    {x : V(G)} (hinc : G.Inc e.1 x.1) : x ∈ mainIncidentVertexFinset G := by
+  unfold mainIncidentVertexFinset
+  simp only [Finset.mem_biUnion, Finset.mem_univ, true_and, Finset.mem_insert,
+    Finset.mem_singleton]
+  exact ⟨e, (hinc.eq_or_eq_of_isLink
+    (G.exists_isLink_of_mem_edgeSet e.2).choose_spec.choose_spec).imp
+    Subtype.ext Subtype.ext⟩
+
+private lemma card_safeColors_eq_zero_of_notMem_mainIncident (G : Graph α β) [Finite E(G)]
+    (k : ℕ) (ϕ : E(G) → Option ℕ+) {x : V(G)} (hx : x ∉ mainIncidentVertexFinset G) :
+    (safeColors G k ϕ x.1).card = 0 := by
+  classical
+  rw [Finset.card_eq_zero]
+  apply safeColors_eq_empty_of_incidenceSet_eq_empty
+  ext b
+  simp only [Graph.mem_incidenceSet, mem_empty_iff_false, iff_false]
+  intro hinc
+  exact hx (mem_mainIncidentVertexFinset_of_inc (e := ⟨b, hinc.edge_mem⟩) hinc)
+
+private lemma sum_degree_mainIncidentVertexFinset (G : Graph α β) [G.Loopless] [Finite E(G)] :
+    ∑ x ∈ mainIncidentVertexFinset G, G.degree x.1 = 2 * Nat.card E(G) := by
+  classical
+  have _ := Fintype.ofFinite E(G)
+  have hdeg_eq : ∀ x : V(G),
+      G.degree x.1 = ∑ e : E(G), if G.Inc e.1 x.1 then 1 else 0 := fun x ↦ by
+    rw [G.degree_eq_incidenceCount, ← G.card_filter_inc_eq_incidenceCount x.1,
+      Finset.card_filter]
+  calc
+    ∑ x ∈ mainIncidentVertexFinset G, G.degree x.1
+        = ∑ x ∈ mainIncidentVertexFinset G, ∑ e : E(G), if G.Inc e.1 x.1 then 1 else 0 :=
+      Finset.sum_congr rfl fun x _ ↦ hdeg_eq x
+    _ = ∑ e : E(G), ∑ x ∈ mainIncidentVertexFinset G, if G.Inc e.1 x.1 then 1 else 0 :=
+      Finset.sum_comm
+    _ = ∑ e : E(G), (mainIncidentVertexFinset G |>.filter fun x : V(G) ↦ G.Inc e.1 x.1).card :=
+      Finset.sum_congr rfl fun e _ ↦ by rw [Finset.card_filter]
+    _ = ∑ _e : E(G), 2 := by
+      refine Finset.sum_congr rfl fun e _ ↦ ?_
+      obtain ⟨a, b, hab⟩ := G.exists_isLink_of_mem_edgeSet e.2
+      let xa : V(G) := ⟨a, hab.left_mem⟩
+      let xb : V(G) := ⟨b, hab.right_mem⟩
+      have hne : xa ≠ xb := fun heq ↦ hab.ne (congrArg Subtype.val heq)
+      have hxa_mem : xa ∈ mainIncidentVertexFinset G :=
+        mem_mainIncidentVertexFinset_of_inc hab.inc_left
+      have hxb_mem : xb ∈ mainIncidentVertexFinset G :=
+        mem_mainIncidentVertexFinset_of_inc hab.inc_right
+      have hfilt :
+          (mainIncidentVertexFinset G |>.filter fun x : V(G) ↦ G.Inc e.1 x.1) = {xa, xb} := by
+        ext x
+        simp only [Finset.mem_filter, Finset.mem_insert, Finset.mem_singleton]
+        constructor
+        · rintro ⟨_, hinc⟩
+          exact (hinc.eq_or_eq_of_isLink hab).imp Subtype.ext Subtype.ext
+        · rintro (rfl | rfl)
+          · exact ⟨hxa_mem, hab.inc_left⟩
+          · exact ⟨hxb_mem, hab.inc_right⟩
+      rw [hfilt, Finset.card_pair hne]
+    _ = 2 * Nat.card E(G) := by
+      rw [Finset.sum_const, Finset.card_univ, smul_eq_mul, mul_comm, Nat.card_eq_fintype_card]
+
+/-- On any loopless finite-edge multigraph, the potential `potential G k ϕ` of any partial
+colouring `ϕ` is at most `4 * Nat.card E(G)` (`O(|E|)`). -/
+theorem potential_le_four_mul_card_edges (G : Graph α β) [G.Loopless] [Finite E(G)]
+    (k : ℕ) (ϕ : E(G) → Option ℕ+) :
+    potential G k ϕ ≤ 4 * Nat.card E(G) := by
+  have hpot : potential G k ϕ =
+      ∑ x ∈ mainIncidentVertexFinset G, (safeColors G k ϕ x.1).card := by
+    rw [potential_def]
+    exact tsum_eq_sum fun x hx ↦ card_safeColors_eq_zero_of_notMem_mainIncident G k ϕ hx
+  have hle : ∀ x ∈ mainIncidentVertexFinset G,
+      (safeColors G k ϕ x.1).card ≤ 2 * G.degree x.1 := fun x _ ↦ by
+    have hsub : safeColors G k ϕ x.1 ⊆
+        Finset.Icc 1 (G.degree x.1 + maxMultiplicityAt G x.1) := fun c hc ↦ by
+      obtain ⟨h1, _, hloc, _⟩ := mem_safeColors_iff.mp hc
+      exact Finset.mem_Icc.mpr ⟨h1, hloc⟩
+    have hcard : (safeColors G k ϕ x.1).card ≤ G.degree x.1 + maxMultiplicityAt G x.1 := by
+      refine (Finset.card_le_card hsub).trans ?_
+      rw [Nat.card_Icc]; omega
+    have hmult := maxMultiplicityAt_le_degree (G := G) x.1
+    omega
+  calc
+    potential G k ϕ = ∑ x ∈ mainIncidentVertexFinset G, (safeColors G k ϕ x.1).card := hpot
+    _ ≤ ∑ x ∈ mainIncidentVertexFinset G, 2 * G.degree x.1 := Finset.sum_le_sum hle
+    _ = 2 * ∑ x ∈ mainIncidentVertexFinset G, G.degree x.1 := (Finset.mul_sum ..).symm
+    _ = 4 * Nat.card E(G) := by
+      rw [sum_degree_mainIncidentVertexFinset G]; omega
+
+/-- On any loopless finite-edge multigraph, the initial potential `potential G k (fun _ ↦ none)`
+is at most `4 * Nat.card E(G)` (`O(|E|)`). -/
+theorem potential_empty_le_four_mul_card_edges (G : Graph α β) [G.Loopless] [Finite E(G)]
+    (k : ℕ) :
+    potential G k (fun _ ↦ none) ≤ 4 * Nat.card E(G) :=
+  potential_le_four_mul_card_edges G k (fun _ ↦ none)
+
+/-- A partial colouring `ϕ'` is obtained from `ϕ` in one **improving Vizing-chain step** if there
+exists a `ϕ`-safe Vizing chain `C` such that either `ϕ' = chainShift ϕ C` strictly decreases the
+potential, or `ϕ'` extends `chainShift ϕ C` by colouring the final uncoloured edge `C.getLast _`
+with some colour `c : ℕ+` while remaining a proper local `[k]`-colouring. -/
+@[expose, nolint defsWithUnderscore]
+def IsImprovingVizingStep (G : Graph α β) (k : ℕ) (ϕ ϕ' : E(G) → Option ℕ+) : Prop :=
+  ∃ (C : List E(G)), IsVizingChain G ϕ C ∧ ∃ (hC : IsSafeChain G ϕ C),
+    (ϕ' = chainShift ϕ C ∧ potential G k ϕ' < potential G k ϕ) ∨
+      ∃ c : ℕ+, ϕ' = (by
+        classical exact Function.update (chainShift ϕ C) (C.getLast hC.1.1) (some c)) ∧
+        IsProperLocalKColoring G k ϕ'
+
+theorem isImprovingVizingStep_def (G : Graph α β) (k : ℕ) (ϕ ϕ' : E(G) → Option ℕ+) :
+    IsImprovingVizingStep G k ϕ ϕ' =
+      (∃ (C : List E(G)), IsVizingChain G ϕ C ∧ ∃ (hC : IsSafeChain G ϕ C),
+        (ϕ' = chainShift ϕ C ∧ potential G k ϕ' < potential G k ϕ) ∨
+          ∃ c : ℕ+, ϕ' = (by
+            classical exact Function.update (chainShift ϕ C) (C.getLast hC.1.1) (some c)) ∧
+            IsProperLocalKColoring G k ϕ') := rfl
+
+@[grind =]
+theorem isImprovingVizingStep_iff {G : Graph α β} {k : ℕ} {ϕ ϕ' : E(G) → Option ℕ+} :
+    IsImprovingVizingStep G k ϕ ϕ' ↔
+      ∃ (C : List E(G)), IsVizingChain G ϕ C ∧ ∃ (hC : IsSafeChain G ϕ C),
+        (ϕ' = chainShift ϕ C ∧ potential G k ϕ' < potential G k ϕ) ∨
+          ∃ c : ℕ+, ϕ' = (by
+            classical exact Function.update (chainShift ϕ C) (C.getLast hC.1.1) (some c)) ∧
+            IsProperLocalKColoring G k ϕ' := Iff.rfl
+
+/-- An improving Vizing-chain step preserves `IsProperLocalKColoring G k`. -/
+theorem IsImprovingVizingStep.isProperLocalKColoring [G.Loopless] [Finite E(G)] {k : ℕ}
+    {ϕ ϕ' : E(G) → Option ℕ+} (hϕ : IsProperLocalKColoring G k ϕ)
+    (hstep : IsImprovingVizingStep G k ϕ ϕ') : IsProperLocalKColoring G k ϕ' := by
+  obtain ⟨C, _, hC, ⟨rfl, _⟩ | ⟨_, _, hupd⟩⟩ := hstep
+  · exact isProperLocalKColoring_chainShift_of_isSafeChain hϕ hC
+  · exact hupd
+
+/-- An improving Vizing-chain step from a proper local `[k]`-colouring strictly decreases the
+potential `potential G k`. -/
+theorem IsImprovingVizingStep.potential_lt [G.Loopless] [Finite E(G)] {k : ℕ}
+    {ϕ ϕ' : E(G) → Option ℕ+} (hϕ : IsProperLocalKColoring G k ϕ)
+    (hstep : IsImprovingVizingStep G k ϕ ϕ') : potential G k ϕ' < potential G k ϕ := by
+  classical
+  obtain ⟨C, _, hC, ⟨rfl, hlt⟩ | ⟨c, hupd_eq, hupd⟩⟩ := hstep
+  · exact hlt
+  · rw [hupd_eq] at hupd ⊢
+    exact (potential_update_some_lt (chainShift_getLast ϕ hC.1.1) hupd).trans_le
+      (potential_chainShift_le_of_isSafeChain hϕ hC)
+
+/-- Every improving Vizing chain yields a one-step improving Vizing-chain transition. -/
+theorem exists_isImprovingVizingStep_of_exists_improving_vizing {k : ℕ}
+    {ϕ : E(G) → Option ℕ+} (h : ∃ C, IsVizingChain G ϕ C ∧ IsImprovingChain G k ϕ C) :
+    ∃ ϕ', IsImprovingVizingStep G k ϕ ϕ' := by
+  obtain ⟨C, hV, hC, hlt | ⟨c, hupd⟩⟩ := h
+  · exact ⟨chainShift ϕ C, C, hV, hC, Or.inl ⟨rfl, hlt⟩⟩
+  · exact ⟨_, C, hV, hC, Or.inr ⟨c, rfl, hupd⟩⟩
+
 /-- Starting from any proper local `[k]`-colouring `ϕ₀` of a loopless finite-edge multigraph,
-iteratively applying improving Vizing chains terminates in `steps ≤ potential G k ϕ₀` steps at a
-proper local `[k]`-colouring `ϕ` with `potential G k ϕ + steps ≤ potential G k ϕ₀` admitting no
-improving Vizing chain. -/
+iteratively applying improving Vizing chains along a concrete trajectory `seq` of length `steps`
+terminates in `steps ≤ potential G k ϕ₀` steps at a proper local `[k]`-colouring `ϕ` with
+`potential G k ϕ + steps ≤ potential G k ϕ₀` admitting no improving Vizing chain. -/
 theorem exists_no_improving_vizing_chain_within_potential [G.Loopless] [Finite E(G)] (k : ℕ)
     {ϕ₀ : E(G) → Option ℕ+} (hϕ₀ : IsProperLocalKColoring G k ϕ₀) :
-    ∃ (steps : ℕ) (ϕ : E(G) → Option ℕ+),
+    ∃ (steps : ℕ) (ϕ : E(G) → Option ℕ+)
+      (seq : Fin (steps + 1) → (E(G) → Option ℕ+)),
+      seq 0 = ϕ₀ ∧ seq (Fin.last steps) = ϕ ∧
+      (∀ t : Fin steps, IsImprovingVizingStep G k (seq t.castSucc) (seq t.succ)) ∧
       steps ≤ potential G k ϕ₀ ∧ IsProperLocalKColoring G k ϕ ∧
       potential G k ϕ + steps ≤ potential G k ϕ₀ ∧
       ∀ C, IsVizingChain G ϕ C → ¬ IsImprovingChain G k ϕ C := by
   suffices ∀ (m : ℕ) (ϕ₀ : E(G) → Option ℕ+),
       IsProperLocalKColoring G k ϕ₀ → potential G k ϕ₀ = m →
-      ∃ (steps : ℕ) (ϕ : E(G) → Option ℕ+),
+      ∃ (steps : ℕ) (ϕ : E(G) → Option ℕ+)
+        (seq : Fin (steps + 1) → (E(G) → Option ℕ+)),
+        seq 0 = ϕ₀ ∧ seq (Fin.last steps) = ϕ ∧
+        (∀ t : Fin steps, IsImprovingVizingStep G k (seq t.castSucc) (seq t.succ)) ∧
         steps ≤ potential G k ϕ₀ ∧ IsProperLocalKColoring G k ϕ ∧
         potential G k ϕ + steps ≤ potential G k ϕ₀ ∧
         ∀ C, IsVizingChain G ϕ C → ¬ IsImprovingChain G k ϕ C from
@@ -239,22 +414,51 @@ theorem exists_no_improving_vizing_chain_within_potential [G.Loopless] [Finite E
   | ind m ih =>
     intro ϕ₀ hϕ₀ hm
     by_cases hex : ∃ C, IsVizingChain G ϕ₀ C ∧ IsImprovingChain G k ϕ₀ C
-    · obtain ⟨ϕ₁, hϕ₁, hlt⟩ := exists_properLocal_potential_lt_of_exists_improving_vizing hϕ₀ hex
-      obtain ⟨steps, ϕ, hsteps, hϕ, hpot, hno⟩ :=
+    · obtain ⟨ϕ₁, hstep⟩ := exists_isImprovingVizingStep_of_exists_improving_vizing hex
+      have hϕ₁ : IsProperLocalKColoring G k ϕ₁ := hstep.isProperLocalKColoring hϕ₀
+      have hlt : potential G k ϕ₁ < potential G k ϕ₀ := hstep.potential_lt hϕ₀
+      obtain ⟨steps, ϕ, seq, h0, hlast, hseq, hsteps, hϕ, hpot, hno⟩ :=
         ih (potential G k ϕ₁) (hm ▸ hlt) ϕ₁ hϕ₁ rfl
-      exact ⟨steps + 1, ϕ, by omega, hϕ, by omega, hno⟩
-    · exact ⟨0, ϕ₀, Nat.zero_le _, hϕ₀, by omega, fun C hV hI ↦ hex ⟨C, hV, hI⟩⟩
+      refine ⟨steps + 1, ϕ, Fin.cons ϕ₀ seq, Fin.cons_zero _ _, ?_, ?_,
+        by omega, hϕ, by omega, hno⟩
+      · simpa [Fin.succ_last] using hlast
+      · intro t
+        refine Fin.cases ?_ (fun t₀ ↦ ?_) t
+        · simpa [Fin.cons_zero, Fin.cons_succ, h0] using hstep
+        · simpa [Fin.castSucc_succ, Fin.cons_succ] using hseq t₀
+    · exact ⟨0, ϕ₀, fun _ ↦ ϕ₀, rfl, rfl, fun t ↦ Fin.elim0 t, Nat.zero_le _, hϕ₀,
+        by omega, fun C hV hI ↦ hex ⟨C, hV, hI⟩⟩
 
 /-- Starting from the empty colouring `fun _ ↦ none` of a loopless finite-edge multigraph, there
-exists a proper local `[k]`-colouring admitting no improving Vizing chain reached in at most
-`potential G k (fun _ ↦ none)` improving steps. -/
+exists a proper local `[k]`-colouring admitting no improving Vizing chain reached along a trajectory
+of at most `potential G k (fun _ ↦ none)` improving Vizing-chain steps. -/
 theorem exists_no_improving_vizing_chain_from_empty (G : Graph α β) [G.Loopless] [Finite E(G)]
     (k : ℕ) :
-    ∃ (steps : ℕ) (ϕ : E(G) → Option ℕ+),
+    ∃ (steps : ℕ) (ϕ : E(G) → Option ℕ+)
+      (seq : Fin (steps + 1) → (E(G) → Option ℕ+)),
+      seq 0 = (fun _ ↦ none) ∧ seq (Fin.last steps) = ϕ ∧
+      (∀ t : Fin steps, IsImprovingVizingStep G k (seq t.castSucc) (seq t.succ)) ∧
       steps ≤ potential G k (fun _ ↦ none) ∧ IsProperLocalKColoring G k ϕ ∧
       potential G k ϕ + steps ≤ potential G k (fun _ ↦ none) ∧
       ∀ C, IsVizingChain G ϕ C → ¬ IsImprovingChain G k ϕ C :=
   exists_no_improving_vizing_chain_within_potential k (isProperLocalKColoring_empty G k)
+
+/-- Starting from the empty colouring `fun _ ↦ none` of a loopless finite-edge multigraph,
+potential descent along improving Vizing-chain steps terminates in at most `4 * Nat.card E(G)`
+(`O(|E|)`) steps. -/
+theorem exists_no_improving_vizing_chain_from_empty_le_four_mul_card_edges
+    (G : Graph α β) [G.Loopless] [Finite E(G)] (k : ℕ) :
+    ∃ (steps : ℕ) (ϕ : E(G) → Option ℕ+)
+      (seq : Fin (steps + 1) → (E(G) → Option ℕ+)),
+      seq 0 = (fun _ ↦ none) ∧ seq (Fin.last steps) = ϕ ∧
+      (∀ t : Fin steps, IsImprovingVizingStep G k (seq t.castSucc) (seq t.succ)) ∧
+      steps ≤ 4 * Nat.card E(G) ∧ IsProperLocalKColoring G k ϕ ∧
+      potential G k ϕ + steps ≤ potential G k (fun _ ↦ none) ∧
+      ∀ C, IsVizingChain G ϕ C → ¬ IsImprovingChain G k ϕ C := by
+  obtain ⟨steps, ϕ, seq, h0, hlast, hseq, hsteps, hϕ, hpot, hno⟩ :=
+    exists_no_improving_vizing_chain_from_empty G k
+  exact ⟨steps, ϕ, seq, h0, hlast, hseq,
+    hsteps.trans (potential_empty_le_four_mul_card_edges G k), hϕ, hpot, hno⟩
 
 end PotentialDescent
 
@@ -297,6 +501,25 @@ theorem isSome_of_no_improving_vizing_chain {α β : Type*} {G : Graph α β} [G
     omega
   omega
 
+/-- Algorithmic potential descent from the empty colouring `fun _ ↦ none` with palette bound
+`k ≥ max_{z ∈ V(G)} (d(z) + π(z))` reaches a total proper local `[k]`-colouring along a
+concrete trajectory of at most `4 * Nat.card E(G)` (`O(|E|)`) improving Vizing-chain steps
+(`main.tex:335`). -/
+theorem exists_total_local_coloring_from_empty_within_four_mul_card_edges {α β : Type*}
+    (G : Graph α β) [G.Loopless] [Finite E(G)] {k : ℕ}
+    (hk : ∀ z ∈ V(G), G.degree z + maxMultiplicityAt G z ≤ k) :
+    ∃ (steps : ℕ) (ϕ : E(G) → Option ℕ+)
+      (seq : Fin (steps + 1) → (E(G) → Option ℕ+)),
+      seq 0 = (fun _ ↦ none) ∧ seq (Fin.last steps) = ϕ ∧
+      (∀ t : Fin steps, IsImprovingVizingStep G k (seq t.castSucc) (seq t.succ)) ∧
+      steps ≤ 4 * Nat.card E(G) ∧ IsProperLocalKColoring G k ϕ ∧
+      (∀ e : E(G), (ϕ e).isSome) ∧
+      potential G k ϕ + steps ≤ potential G k (fun _ ↦ none) := by
+  obtain ⟨steps, ϕ, seq, h0, hlast, hseq, hsteps, hϕ, hpot, hno_imp⟩ :=
+    exists_no_improving_vizing_chain_from_empty_le_four_mul_card_edges G k
+  exact ⟨steps, ϕ, seq, h0, hlast, hseq, hsteps, hϕ,
+    isSome_of_no_improving_vizing_chain hk hϕ hno_imp, hpot⟩
+
 /-- **Local Vizing's theorem for multigraphs**: every loopless multigraph with finitely many edges
 admits a proper local edge colouring into `ℕ+`. -/
 theorem exists_isLocalEdgeColoring {α β : Type*} (G : Graph α β) [G.Loopless] [Finite E(G)] :
@@ -313,7 +536,7 @@ theorem exists_isLocalEdgeColoring {α β : Type*} (G : Graph α β) [G.Loopless
   let k : ℕ := sSup S
   have hk : ∀ z ∈ V(G), G.degree z + maxMultiplicityAt G z ≤ k :=
     fun z hz ↦ le_csSup hbdd ⟨z, hz, rfl⟩
-  obtain ⟨_, ϕ, _, hϕ, _, hno_imp⟩ :=
+  obtain ⟨_, ϕ, _, _, _, _, _, hϕ, _, hno_imp⟩ :=
     exists_no_improving_vizing_chain_within_potential k (isProperLocalKColoring_empty G k)
   have htotal : ∀ e : E(G), (ϕ e).isSome :=
     isSome_of_no_improving_vizing_chain hk hϕ hno_imp
@@ -410,7 +633,7 @@ variable {α β : Type*} {G : Graph α β}
 /-- A pair `(ϕ, e)` belongs to the minimum-potential uncoloured class for bound `k` if `ϕ` is a
 proper local `[k]`-colouring minimizing `potential G k` among all proper local `[k]`-colourings
 and leaving edge `e` uncoloured (`ϕ e = none`). -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def IsMinPotentialUncoloredPair (G : Graph α β) (k : ℕ) (ϕ : E(G) → Option ℕ+) (e : E(G)) :
     Prop :=
   IsProperLocalKColoring G k ϕ ∧

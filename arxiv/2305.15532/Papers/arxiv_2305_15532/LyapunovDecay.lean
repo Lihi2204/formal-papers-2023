@@ -64,19 +64,19 @@ Gonzalez Martinez, and Muñoz (`arXiv:2305.15532v1`).
 ## Source correspondence
 
 * `KdV-KdV-Boundary-time-dep-delay.tex` (`arXiv:2305.15532v1`):
-  * Main linear stabilization theorem (`\label{th:Lyapunov0}`, `\label{eq:r}`, `\label{eq:lambda}`,
+  * Main linear stabilization theorem (Theorem 1.1, Eqs. (1.9)--(1.10),
     Section 1.3): `lyapunovPrefactor`, `kdv_linear_exponential_stabilization`.
-  * Composite Lyapunov functional and energy equivalence (`\label{eq:EquivEV}`, Section 3.1):
+  * Composite Lyapunov functional and energy equivalence (Eq. (3.3), Section 3.1):
     `lyapunovV1`, `lyapunovV2`, `lyapunovFunctional`, `abs_lyapunovV1_le`, `lyapunovV2_bounds`,
     `lyapunovFunctional_bounds`, `one_sub_mul_totalEnergy_le_lyapunovFunctional`.
-  * Time derivatives of $E(t)$, $V_1(t)$, and $V_2(t)$ (`\label{I_1}`, `\label{I_2}`,
-    `\label{V_2'}`, Section 3.1): `hasDerivWithinAt_totalEnergy_on_classical`,
+  * Time derivatives of $E(t)$, $V_1(t)$, and $V_2(t)$ (Eqs. (3.4)--(3.5),
+    Eq. (3.6), Section 3.1): `hasDerivWithinAt_totalEnergy_on_classical`,
     `hasDerivWithinAt_lyapunovV1_on_classical`, `hasDerivWithinAt_lyapunovV2_on_classical`.
   * Differential inequality $V'(t) + \lambda V(t) \le 0$ and Gronwall estimate (Section 3.1):
     `lyapunovFunctional_deriv_add_mul_le_on_classical`,
     `lyapunovFunctional_le_exp_neg_of_psiMatrix_nonpos`,
     `totalEnergy_le_exp_neg_of_psiMatrix_nonpos`.
-  * Companion $(\mu_1, \mu_2)$ stabilization and optimal decay stabilization (`\label{llllll}`,
+  * Companion $(\mu_1, \mu_2)$ stabilization and optimal decay stabilization (Proposition 3.1,
     Section 3.2 and Section 4.1(6)): `totalEnergy_le_exp_neg_combinedDecayRate`,
     `totalEnergy_le_exp_neg_mu2Companion_of_lt_one`, `totalEnergy_le_exp_neg_optimalDecayRate`.
 
@@ -399,7 +399,7 @@ theorem lyapunovV1_boundary_quadForm2 (α β a b : ℝ) :
   ring
 
 /-- Exact right-hand time derivative of `lyapunovV1` on `[0, ∞)` along any classical trajectory
-starting in `kdvDelayDomain hL α β` (`\label{I_1}` and `\label{I_2}`), expressed in boundary
+starting in `kdvDelayDomain hL α β` (Eqs. (3.4) and (3.5)), expressed in boundary
 sum-of-squares form. -/
 theorem hasDerivWithinAt_lyapunovV1_on_classical_sum_sq {L M d α β : ℝ} {τ : ℝ → ℝ}
     (hL : 0 < L) (hτ : IsAdmissibleDelay M d τ) (hgain : IsFeedbackGain α β d)
@@ -446,7 +446,7 @@ theorem hasDerivWithinAt_lyapunovV1_on_classical_sum_sq {L M d α β : ℝ} {τ 
   ring
 
 /-- Exact right-hand time derivative of `lyapunovV1` on `[0, ∞)` along any classical trajectory
-starting in `kdvDelayDomain hL α β` (`\label{I_1}` and `\label{I_2}`), expressed in `quadForm2`
+starting in `kdvDelayDomain hL α β` (Eqs. (3.4) and (3.5)), expressed in `quadForm2`
 matrix form. -/
 theorem hasDerivWithinAt_lyapunovV1_on_classical {L M d α β : ℝ} {τ : ℝ → ℝ}
     (hL : 0 < L) (hτ : IsAdmissibleDelay M d τ) (hgain : IsFeedbackGain α β d)
@@ -468,7 +468,7 @@ theorem hasDerivWithinAt_lyapunovV1_on_classical {L M d α β : ℝ} {τ : ℝ �
   ring
 
 /-- Exact right-hand time derivative of `lyapunovV2` on `[0, ∞)` along any classical trajectory
-starting in `kdvDelayDomain hL α β` (`\label{V_2'}`). -/
+starting in `kdvDelayDomain hL α β` (Eq. (3.6)). -/
 theorem hasDerivWithinAt_lyapunovV2_on_classical {L M d α β : ℝ} {τ : ℝ → ℝ}
     (hL : 0 < L) (hτ : IsAdmissibleDelay M d τ) (hgain : IsFeedbackGain α β d)
     {u₀ : PhaseSpace L} (hu₀ : u₀ ∈ kdvDelayDomain hL α β) {t : ℝ} (ht : 0 ≤ t)
@@ -862,13 +862,14 @@ theorem totalEnergy_le_exp_neg_combinedDecayRate {L M d α β μ₁ : ℝ} {τ :
     have hb : mu1UpperBound α β d L ∈ Icc 0 (mu1UpperBound α β d L) :=
       ⟨(mu1UpperBound_pos hL hgain).le, le_rfl⟩
     have h := (strictAntiOn_delayDecayBranch hL hτ.M_pos hgain hβ).antitoneOn hμ₁_icc hb hμ₁_icc.2
-    rwa [delayDecayBranch_mu1UpperBound hL hgain] at h
+    rwa [delayDecayBranch_mu1UpperBound hL hτ.M_pos hgain hβ] at h
   have hlam0 : 0 ≤ combinedDecayRate α β d M L μ₁ := by
     rw [combinedDecayRate_def]; exact le_min hf_nn hg_nn
   have hlam : combinedDecayRate α β d M L μ₁ ≤
       min (spatialDecayBranch L μ₁)
         (mu2Companion α β d L μ₁ * (1 - d) / (M * (1 + mu2Companion α β d L μ₁))) := by
-    rw [mu2Companion_decay_eq_delayDecayBranch hgain hβ, ← combinedDecayRate_def]
+    rw [mu2Companion_decay_eq_delayDecayBranch hL hτ.M_pos hgain hβ hμ₁_icc.2,
+      ← combinedDecayRate_def]
   exact totalEnergy_le_exp_neg_of_psiMatrix_nonpos_of_mul_lt_one hL hτ hgain hμ₁.1
     (mu2Companion_nonneg hL hgain hβ hμ₁_icc.2) (mul_L_lt_one_of_lt_mu1UpperBound hL hgain hμ₁.2)
     (quadForm2_psiMatrix_mu2Companion_nonpos hL hgain hβ hμ₁_icc) hlam0 hlam u₀ ht
@@ -885,7 +886,8 @@ theorem totalEnergy_le_exp_neg_mu2Companion_of_lt_one {L M d α β μ₁ lam : �
         totalEnergy β (τ 0) u₀ * Real.exp (-lam * t) := by
   have hlam' : lam ≤ min (spatialDecayBranch L μ₁)
       (mu2Companion α β d L μ₁ * (1 - d) / (M * (1 + mu2Companion α β d L μ₁))) := by
-    rwa [mu2Companion_decay_eq_delayDecayBranch hgain hβ, ← combinedDecayRate_def]
+    rwa [mu2Companion_decay_eq_delayDecayBranch hL hτ.M_pos hgain hβ hμ₁.2.le,
+      ← combinedDecayRate_def]
   exact totalEnergy_le_exp_neg_of_psiMatrix_nonpos hL hτ hgain hμ₁.1
     (mu2Companion_pos hL hgain hβ hμ₁.2)
     (max_lt (mul_L_lt_one_of_lt_mu1UpperBound hL hgain hμ₁.2) hμ₂_lt)

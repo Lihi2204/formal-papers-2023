@@ -78,20 +78,23 @@ open scoped Gradient
 section Example1
 
 /-- One-dimensional open interval domain `(-1, 1)` for Example 1 (Eq. (7)). -/
-@[expose] def example1Domain : Set ℝ := Set.Ioo (-1) 1
+@[expose, nolint defsWithUnderscore]
+def example1Domain : Set ℝ := Set.Ioo (-1) 1
 
 /-- Definitional unfolding of `example1Domain`. -/
 theorem example1Domain_def : example1Domain = Set.Ioo (-1) 1 := rfl
 
 /-- Running cost `K_1(x) = K_2(x) = 2 |x| ≥ 0` so that with `R = 0`,
 `K_1(x) + λ(x) R(x) = K_2(x) + φ_2(x) R(x) = 2 |x| = F(x)` in Eq. (7). -/
-@[expose] def example1RunningCost (x : ℝ) : ℝ := 2 * |x|
+@[expose, nolint defsWithUnderscore]
+def example1RunningCost (x : ℝ) : ℝ := 2 * |x|
 
 /-- Definitional unfolding of `example1RunningCost`. -/
 theorem example1RunningCost_def (x : ℝ) : example1RunningCost x = 2 * |x| := rfl
 
 /-- Piecewise-quadratic solution family `u_1(x) = u_2(x) = min (1 - x^2) (x^2 + C)` on `ℝ`. -/
-@[expose] def example1FamilySol (C x : ℝ) : ℝ × ℝ :=
+@[expose, nolint defsWithUnderscore]
+def example1FamilySol (C x : ℝ) : ℝ × ℝ :=
   (min (1 - x ^ 2) (x ^ 2 + C), min (1 - x ^ 2) (x ^ 2 + C))
 
 /-- Definitional unfolding of `example1FamilySol`. -/

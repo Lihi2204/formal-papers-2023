@@ -1,0 +1,16 @@
+✔ [8014/8026] Built Papers.arxiv_2310_08422.Defs (5.2s)
+✖ [8016/8026] Building Papers.arxiv_2310_08422.ReductionLemmas (4.4s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2310_08422/ReductionLemmas.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2310_08422/ReductionLemmas.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2310_08422/ReductionLemmas.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2310_08422/ReductionLemmas.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2310_08422/ReductionLemmas.setup.json --json
+error: Papers/arxiv_2310_08422/ReductionLemmas.lean:184:10: Type mismatch
+  add_le_add_left (mul_le_mul_of_nonneg_right huM (distInt_nonneg ?m.415)) ?m.416
+has type
+  ↑u * distInt ?m.415 + ?m.416 ≤ ↑M * distInt ?m.415 + ?m.416
+but is expected to have type
+  ↑q * |↑u * τ - ↑v + μ| + ↑u * distInt (τ * ↑q) ≤ ↑q * |↑u * τ - ↑v + μ| + ↑M * distInt (τ * ↑q)
+
+Note: The following definitions were not unfolded because their definition is not exposed:
+  Real.instAdd ↦ 2
+  Real.instLE ↦ 4
+Some required targets logged failures:
+- Papers.arxiv_2310_08422.ReductionLemmas
+error: build failed

@@ -68,7 +68,7 @@ inside `namespace Papers.arxiv_2303_18079`.
 ## Source correspondence
 
 Corresponds to `Dispersion_Entropy_Arxiv.tex` (`arXiv:2303.18079`):
-- Lines 158 and 208–246 (`\label{eq:mix}`, $\mathrm{RGG}$ and $\mathrm{MIX}_G(p)$).
+- Lines 158 and 208–246 (Eq. (1), $\mathrm{RGG}$ and $\mathrm{MIX}_G(p)$).
 - Lines 248–263 (normalized Laplacian smoothness and spectral multiplicity).
 
 ## Formalization notes

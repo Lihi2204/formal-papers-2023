@@ -698,8 +698,7 @@ theorem cornerLeg12Chart_apply (A B C : Plane) {a₁ b₁ a₂ b₂ a₃ b₃ : 
     cornerLeg12Chart A B C ha₁ hb₁ ha₂ hb₂ ha₃ hb₃ u₁ hu₁ u₂ hu₂ σ₁₂ s₃ c =
       orientReflect (xor σ₁₂ s₃)
         (⟪c.P - A, EuclideanGeometry.rot90 u₁⟫ • planeBasisVec0 +
-          ⟪c.Q - B, EuclideanGeometry.rot90 u₂⟫ • planeBasisVec1) := by
-  rfl
+          ⟪c.Q - B, EuclideanGeometry.rot90 u₂⟫ • planeBasisVec1) := by rfl
 
 theorem cornerLeg12Chart_symm_toProd (A B C : Plane) {a₁ b₁ a₂ b₂ a₃ b₃ : ℝ}
     (ha₁ : 0 < a₁) (hb₁ : 0 < b₁) (ha₂ : 0 < a₂) (hb₂ : 0 < b₂)

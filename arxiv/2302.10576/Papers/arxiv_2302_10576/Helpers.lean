@@ -596,14 +596,15 @@ public theorem evalFoldLazy_congr_step (kind : FoldKind) (xs : LazyStream ValRes
     (hs : ∀ a b, s₁ a b = s₂ a b) :
     evalFoldLazy kind xs acc s₁ = evalFoldLazy kind xs acc s₂ := by
   have heq : s₁ = s₂ := funext fun a ↦ funext fun b ↦ hs a b
-  rw [heq]
+  exact congrArg (evalFoldLazy kind xs acc) heq
 
 /-- `evalFoldLazy` on `.err` accumulator returns `.singleton .err`. -/
 @[simp] public theorem evalFoldLazy_err (kind : FoldKind) (xs : LazyStream ValResult)
     (step : ValResult → ValResult → LazyStream ValResult) :
     evalFoldLazy kind xs .err step = LazyStream.singleton .err := by
   unfold evalFoldLazy
-  exact LazyStream.ωSup_of_eventually_eq _ _ 0 fun _ _ ↦ by simp [evalFoldPartial]
+  exact LazyStream.ωSup_of_eventually_eq _ _ 0 fun k _ ↦ by
+    cases LazyStream.takePrefix k xs <;> simp [evalFoldPartial]
 
 /-- `evalFoldLazy` on `LazyStream.div`. -/
 @[simp] public theorem evalFoldLazy_div (kind : FoldKind) (u : Val)

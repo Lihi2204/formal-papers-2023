@@ -676,4 +676,9 @@ theorem adpLPVal_le_ufLPVal_of_m_eq_zero (hv : HVModel) (hm : hv.m = 0) :
 
 end ADPLPComparison
 
+attribute [nolint defsWithUnderscore]
+  HVModel.T HVModel.m HVModel.n HVModel.C HVModel.r HVModel.a HVModel.D HVModel.lam minCap
+  arrivalProb survivalRate hvInitDist hvTrans hvNRMInstance IsUFFeasible ufObj ufLPVal
+  IsDualUFFeasible dualUFObj dualUFLPVal hvADPBeta hvADPThetaAux hvADPTheta
+
 end Papers.arxiv_2305_05829

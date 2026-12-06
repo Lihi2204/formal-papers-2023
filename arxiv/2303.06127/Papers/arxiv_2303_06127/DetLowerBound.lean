@@ -55,14 +55,14 @@ public noncomputable def chainCore (R : HalfOpenInterval) (i : ℤ) : HalfOpenIn
 /-- Length of `chainInterval R i` is `R.length / 6`. -/
 public theorem chainInterval_length (R : HalfOpenInterval) (i : ℤ) :
     (chainInterval R i).length = R.length / 6 := by
-  rw [HalfOpenInterval.length_eq]
+  rw [HalfOpenInterval.length_eq (chainInterval R i)]
   unfold chainInterval
   ring
 
 /-- Length of `chainCore R i` is `R.length / 12`. -/
 public theorem chainCore_length (R : HalfOpenInterval) (i : ℤ) :
     (chainCore R i).length = R.length / 12 := by
-  rw [HalfOpenInterval.length_eq]
+  rw [HalfOpenInterval.length_eq (chainCore R i)]
   unfold chainCore
   ring
 

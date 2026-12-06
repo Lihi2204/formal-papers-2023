@@ -10,67 +10,76 @@ module
    original authors is implied. See README.md.
 -/
 
-public import PaperLib.Geometry.Manifold.WhitneyTopology.MatherStability
-public import Papers.arxiv_2301_01553.NormalCrossingsAvoidance
-public import Papers.arxiv_2301_01553.PerturbationDensity
+public import PaperLib.Geometry.Manifold.WhitneyTopology.Stability
+
+import PaperLib.Geometry.Manifold.WhitneyTopology.MatherStability
+import Papers.arxiv_2301_01553.NormalCrossingsAvoidance
+import Papers.arxiv_2301_01553.PerturbationDensity
 
 /-!
 # Non-Density of $C^0$-Stable Mappings on Non-Compact Manifolds (Main Results)
 
 This module formalizes the main theorems, propositions, corollaries, and remarks of Shunsuke
 Ichiki, *"Non-density of $C^0$-stable mappings on non-compact manifolds"* (`arXiv:2301.01553v1`),
-together with sharp zero-dimensional-target counterexamples showing the necessity of $\dim P \ge 1$.
-The two combined compact/non-compact characterizations in Section 1 (`corollary_1_4`,
-`corollary_1_7`) take Mather's 1971 and 1973 compact-manifold stability density theorems as
-explicit hypotheses (`hMather`) so that every declaration in this module depends only on
-standard Lean axioms.
+together with sharp zero-dimensional-target and empty-manifold counterexamples showing the
+necessity of $\dim P \ge 1$ and manifold nonemptiness. The two combined compact/non-compact
+characterizations in Section 1 (`corollary_1_4`, `corollary_1_7`) directly invoke Mather's 1971
+and 1973 compact-manifold stability density theorems from
+`PaperLib.Geometry.Manifold.WhitneyTopology.MatherStability`.
 
 ## Main declarations
 
-- Remark 2.1 (`\label{rem:top}`, `\label{rem:top_p}`):
-  `Papers.«arxiv-2301.01553».remark_2_1_part1`,
-  `Papers.«arxiv-2301.01553».remark_2_1_part2`,
-  `Papers.«arxiv-2301.01553».remark_2_1_part3`,
-  `Papers.«arxiv-2301.01553».remark_2_1_part3_critical_not_preserved`.
-- Theorem 2.2 (`\label{thm:main_a}`): `Papers.«arxiv-2301.01553».theorem_2_2`.
-- Theorem 1.6 (`\label{thm:main}`): `Papers.«arxiv-2301.01553».theorem_1_6`.
-- Remark 1.8 (`(2)`): `Papers.«arxiv-2301.01553».remark_1_8_part2`.
-- Theorem 1.3 (`\label{thm:main2}`): `Papers.«arxiv-2301.01553».theorem_1_3`.
-- Proposition 1.2 (`\label{thm:dimca}`): `Papers.«arxiv-2301.01553».proposition_1_2`.
-- Mather combined characterizations (`\label{thm:combine}`, unlabelled Corollary on line 223):
-  `Papers.«arxiv-2301.01553».corollary_1_4`,
-  `Papers.«arxiv-2301.01553».corollary_1_7`.
-- Sharpness counterexamples at $\dim P = 0$ (`N = ℝ`, `P = EuclideanSpace ℝ (Fin 0)`):
-  `Papers.«arxiv-2301.01553».counterexample_dim_target_zero_theorem_1_6`,
-  `Papers.«arxiv-2301.01553».counterexample_dim_target_zero_theorem_1_3`,
-  `Papers.«arxiv-2301.01553».counterexample_dim_target_zero_theorem_2_2`,
-  `Papers.«arxiv-2301.01553».counterexample_dim_target_zero_corollary_1_4`,
-  `Papers.«arxiv-2301.01553».counterexample_dim_target_zero_corollary_1_7`.
+- Remark 2.1 (`main.tex:245-261`):
+  `Papers.arxiv_2301_01553.remark_2_1_part1`,
+  `Papers.arxiv_2301_01553.remark_2_1_part2`,
+  `Papers.arxiv_2301_01553.remark_2_1_part3`,
+  `Papers.arxiv_2301_01553.remark_2_1_part3_critical_not_preserved`.
+- Theorem 2.2: `Papers.arxiv_2301_01553.theorem_2_2`.
+- Theorem 1.6: `Papers.arxiv_2301_01553.theorem_1_6`.
+- Remark 1.8 (`(2)`): `Papers.arxiv_2301_01553.remark_1_8_part2`.
+- Theorem 1.3: `Papers.arxiv_2301_01553.theorem_1_3`.
+- Proposition 1.2: `Papers.arxiv_2301_01553.proposition_1_2`.
+- Mather combined characterizations (Corollary 1.4, and unlabelled Corollary 1.7 on line 223):
+  `Papers.arxiv_2301_01553.corollary_1_4`,
+  `Papers.arxiv_2301_01553.corollary_1_7`.
+- Sharpness counterexamples at $\dim P = 0$ (`N = ℝ`, `P = EuclideanSpace ℝ (Fin 0)`) and empty
+  target/source manifolds:
+  `Papers.arxiv_2301_01553.counterexample_dim_target_zero_theorem_1_6`,
+  `Papers.arxiv_2301_01553.counterexample_dim_target_zero_theorem_1_3`,
+  `Papers.arxiv_2301_01553.counterexample_dim_target_zero_theorem_2_2`,
+  `Papers.arxiv_2301_01553.counterexample_dim_target_zero_corollary_1_4`,
+  `Papers.arxiv_2301_01553.counterexample_dim_target_zero_corollary_1_7`,
+  `Papers.arxiv_2301_01553.counterexample_isEmpty_target_theorem_1_6`,
+  `Papers.arxiv_2301_01553.counterexample_isEmpty_target_theorem_1_3`,
+  `Papers.arxiv_2301_01553.counterexample_isEmpty_target_theorem_2_2`,
+  `Papers.arxiv_2301_01553.counterexample_isEmpty_target_corollary_1_4`,
+  `Papers.arxiv_2301_01553.counterexample_isEmpty_target_corollary_1_7`,
+  `Papers.arxiv_2301_01553.counterexample_isEmpty_source_corollary_1_4`.
 
 ## Source correspondence
 
 - `main.tex`:
-  - `\label{thm:mather}` (Theorem 1.1):
-    `Manifold.mather_1971_proper_smooth_stability_dense`
+  - Theorem 1.1 (`main.tex:174-189`):
+    `PaperLib.Manifold.mather_1971_proper_smooth_stability_dense`
     (in `PaperLib.Geometry.Manifold.WhitneyTopology.MatherStability`).
-  - `\label{thm:dimca}` (Proposition 1.2): `proposition_1_2`.
-  - `\label{thm:main2}` (Theorem 1.3): `theorem_1_3`.
-  - `\label{thm:combine}` (Corollary 1.4): `corollary_1_4`.
-  - `\label{thm:mather_t}` (Theorem 1.5):
-    `Manifold.mather_1973_proper_topological_stability_dense`
+  - Proposition 1.2 (`main.tex:195-198`): `proposition_1_2`.
+  - Theorem 1.3 (`main.tex:200-203`): `theorem_1_3`.
+  - Corollary 1.4 (`main.tex:205-208`): `corollary_1_4`.
+  - Theorem 1.5 (`main.tex:211-214`):
+    `PaperLib.Manifold.mather_1973_proper_topological_stability_dense`
     (in `PaperLib.Geometry.Manifold.WhitneyTopology.MatherStability`).
-  - `\label{thm:main}` (Theorem 1.6): `theorem_1_6`.
-  - Unlabelled Corollary (Corollary 1.7, line 223): `corollary_1_7`.
-  - Unlabelled Remark (Remark 1.8, line 227, item 2): `remark_1_8_part2`.
-  - `\label{rem:top}` (Remark 2.1): `remark_2_1_part1`, `remark_2_1_part2`,
+  - Theorem 1.6 (`main.tex:218-221`): `theorem_1_6`.
+  - Unlabelled Corollary (Corollary 1.7, `main.tex:223-226`): `corollary_1_7`.
+  - Unlabelled Remark (Remark 1.8, `main.tex:227-235`, item 2): `remark_1_8_part2`.
+  - Remark 2.1 (`main.tex:245-261`): `remark_2_1_part1`, `remark_2_1_part2`,
     `remark_2_1_part3`, `remark_2_1_part3_critical_not_preserved`.
-  - `\label{thm:main_a}` (Theorem 2.2): `theorem_2_2`.
+  - Theorem 2.2 (`main.tex:263-271`): `theorem_2_2`.
 -/
 
 public section
 
 open Filter Function Module Set Topology
-open scoped ContDiff Manifold Manifold.WhitneyCInf Topology
+open scoped ContDiff EuclideanSpace Manifold Manifold.WhitneyCInf Topology
 
 namespace Papers.arxiv_2301_01553
 
@@ -78,7 +87,7 @@ namespace Papers.arxiv_2301_01553
 
 section Remark21
 
-/-- **Remark 2.1 (1) (`\label{rem:top}`).** Every topologically critical point of a smooth map
+/-- **Remark 2.1 (1).** Every topologically critical point of a smooth map
 $f : N \to P$ between finite-dimensional boundaryless smooth manifolds is a differential critical
 point ($\mathrm{rank}\, df_q < \dim P$). -/
 theorem remark_2_1_part1
@@ -95,7 +104,7 @@ theorem remark_2_1_part1
   ⟨hq.not_isRegularPoint (f.contMDiff q) (by simp),
     hq.mfderivRank_lt (f.contMDiff q) (by simp)⟩
 
-/-- **Remark 2.1 (2) (`\label{rem:top}`).** A differential critical point need not be topologically
+/-- **Remark 2.1 (2).** A differential critical point need not be topologically
 critical: for $f(x) = x^3$ on $\mathbb{R}$, $0$ is a differential critical point that is not
 topologically critical. -/
 theorem remark_2_1_part2 :
@@ -103,7 +112,7 @@ theorem remark_2_1_part2 :
       ¬ Manifold.IsTopologicallyCriticalPoint (fun x : ℝ ↦ x ^ 3) 0 :=
   ⟨Manifold.not_isRegularPoint_cube_zero, Manifold.not_isTopologicallyCriticalPoint_cube_zero⟩
 
-/-- **Remark 2.1 (3) (`\label{rem:top}`, `\label{rem:top_p}`).** Topological criticality is
+/-- **Remark 2.1 (3).** Topological criticality is
 preserved by $C^0$-equivalence: if $g = \Psi \circ f \circ \Phi^{-1}$ for homeomorphisms
 $\Phi : N \simeq_t N$ and $\Psi : P \simeq_t P$, then $q$ is a topologically critical point of $f$
 if and only if $\Phi(q)$ is a topologically critical point of $g$. -/
@@ -115,7 +124,7 @@ theorem remark_2_1_part3
   rw [hfg]
   exact (Manifold.isTopologicallyCriticalPoint_conj_homeomorph_iff Φ Ψ f q).symm
 
-/-- **Remark 2.1 (3), contrast clause (`\label{rem:top}`, `\label{rem:top_p}`).** Usual
+/-- **Remark 2.1 (3), contrast clause.** Usual
 differential critical points are not necessarily preserved by homeomorphisms: for
 $f(x) = x^3$ and $g(x) = x$ on $\mathbb{R}$, there exist homeomorphisms
 $\Phi, \Psi : \mathbb{R} \simeq_t \mathbb{R}$ with $g = \Psi \circ f \circ \Phi^{-1}$ such
@@ -161,7 +170,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {N : Type*} [TopologicalSpace N] [ChartedSpace H N] [IsManifold IN ∞ N]
   {P : Type*} [TopologicalSpace P] [ChartedSpace G P] [IsManifold IP ∞ P]
 
-/-- **Theorem 2.2 (`\label{thm:main_a}`).** Let $N$ be a non-compact finite-dimensional
+/-- **Theorem 2.2.** Let $N$ be a non-compact finite-dimensional
 boundaryless second-countable Hausdorff smooth manifold, and let $P$ be a nonempty
 finite-dimensional boundaryless Hausdorff smooth manifold with $\dim P \ge 1$. Then there exists
 a nonempty strong-Whitney-open subset $\mathscr{U} \subseteq C^\infty(N, P)$ such that:
@@ -199,7 +208,7 @@ theorem theorem_2_2 [T2Space N] [SecondCountableTopology N] [NoncompactSpace N]
     exact hh₂_not_crit
       (((hW_equiv h₂ hh₂W).hasDistinctTopCriticalFiber_iff (Module.finrank ℝ F + 1)).mp hg_crit)
 
-/-- **Theorem 1.6 (`\label{thm:main}`).** If $N$ is a non-compact second-countable Hausdorff
+/-- **Theorem 1.6.** If $N$ is a non-compact second-countable Hausdorff
 manifold and $P$ is a nonempty Hausdorff manifold of dimension $\dim P \ge 1$, then the set of
 $C^0$-stable mappings is not dense in $C^\infty(N, P)$ endowed with the strong Whitney
 $C^\infty$-topology. -/
@@ -221,7 +230,7 @@ theorem remark_1_8_part2 [T2Space P]
   intro hdense
   exact h (hdense.mono fun _ hf ↦ Manifold.IsSmoothlyStable.isTopologicallyStable hf)
 
-/-- **Theorem 1.3 (`\label{thm:main2}`, Ichiki 2023).** If $N$ is a non-compact second-countable
+/-- **Theorem 1.3 (Ichiki 2023).** If $N$ is a non-compact second-countable
 Hausdorff manifold and $P$ is a nonempty Hausdorff manifold of dimension $\dim P \ge 1$, then the
 set of $C^\infty$-stable mappings is not dense in $C^\infty(N, P)$. -/
 theorem theorem_1_3 [T2Space N] [SecondCountableTopology N] [NoncompactSpace N]
@@ -229,7 +238,7 @@ theorem theorem_1_3 [T2Space N] [SecondCountableTopology N] [NoncompactSpace N]
     ¬ Dense { f : C^∞⟮IN, N; IP, P⟯ | Manifold.IsSmoothlyStable IN IP f } :=
   remark_1_8_part2 (theorem_1_6 hp)
 
-/-- **Proposition 1.2 (`\label{thm:dimca}`, Dimca 1979).** If $N$ is a non-compact
+/-- **Proposition 1.2 (Dimca 1979).** If $N$ is a non-compact
 second-countable Hausdorff manifold, then the set of $C^\infty$-stable functions is not dense in
 $C^\infty(N, \mathbb{R})$. -/
 theorem proposition_1_2 [T2Space N] [SecondCountableTopology N] [NoncompactSpace N] :
@@ -242,11 +251,13 @@ end MainResults
 
 section MatherCombinations
 
-/-- **Corollary 1.4 (`\label{thm:combine}`).** Combining Mather's 1971 compact-manifold
-smooth-stability density theorem (`hMather`) with Theorem 1.3 (`theorem_1_3`), for a
-nonempty second-countable Hausdorff manifold $N$ and a nonempty second-countable Hausdorff
-manifold $P$ of dimension $\dim P \ge 1$, the set of $C^\infty$-stable mappings is dense in
-$C^\infty(N, P)$ if and only if $N$ is compact and $(\dim N, \dim P)$ is a nice dimension pair. -/
+/-- **Corollary 1.4.** Combining Mather's 1971 compact-manifold
+smooth-stability density theorem
+(`PaperLib.Manifold.mather_1971_smooth_stability_dense_of_compactSpace`) with Theorem 1.3
+(`theorem_1_3`), for a nonempty second-countable Hausdorff manifold $N$ and a nonempty
+second-countable Hausdorff manifold $P$ of dimension $\dim P \ge 1$, the set of $C^\infty$-stable
+mappings is dense in $C^\infty(N, P)$ if and only if $N$ is compact and $(\dim N, \dim P)$ is a
+nice dimension pair. -/
 theorem corollary_1_4
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
     {H : Type*} [TopologicalSpace H] {IN : ModelWithCorners ℝ E H} [IN.Boundaryless]
@@ -255,10 +266,7 @@ theorem corollary_1_4
     {N : Type*} [TopologicalSpace N] [ChartedSpace H N] [IsManifold IN ∞ N]
     [T2Space N] [SecondCountableTopology N] [Nonempty N]
     {P : Type*} [TopologicalSpace P] [ChartedSpace G P] [IsManifold IP ∞ P]
-    [T2Space P] [SecondCountableTopology P] [Nonempty P] (hp : 1 ≤ Module.finrank ℝ F)
-    (hMather : CompactSpace N →
-      (Dense { f : C^∞⟮IN, N; IP, P⟯ | Manifold.IsSmoothlyStable IN IP f } ↔
-        Manifold.IsNiceDimension (Module.finrank ℝ E) (Module.finrank ℝ F))) :
+    [T2Space P] [SecondCountableTopology P] [Nonempty P] (hp : 1 ≤ Module.finrank ℝ F) :
     Dense { f : C^∞⟮IN, N; IP, P⟯ | Manifold.IsSmoothlyStable IN IP f } ↔
       CompactSpace N ∧ Manifold.IsNiceDimension (Module.finrank ℝ E) (Module.finrank ℝ F) := by
   constructor
@@ -267,12 +275,16 @@ theorem corollary_1_4
       by_contra hnc
       have : NoncompactSpace N := not_compactSpace_iff.mp hnc
       exact theorem_1_3 (IN := IN) (IP := IP) (N := N) (P := P) hp hdense
-    exact ⟨hcomp, (hMather hcomp).mp hdense⟩
+    exact ⟨hcomp,
+      (PaperLib.Manifold.mather_1971_smooth_stability_dense_of_compactSpace (IM := IN) (IN := IP)
+        (M := N) (N := P)).mp hdense⟩
   · rintro ⟨hcomp, hnice⟩
-    exact (hMather hcomp).mpr hnice
+    exact (PaperLib.Manifold.mather_1971_smooth_stability_dense_of_compactSpace (IM := IN)
+      (IN := IP) (M := N) (N := P)).mpr hnice
 
 /-- **Corollary 1.7 (unlabelled Corollary, Section 1, line 223).** Combining Mather's 1973
-compact-manifold topological-stability density theorem (`hMather`) with Theorem 1.6
+compact-manifold topological-stability density theorem
+(`PaperLib.Manifold.mather_1973_topological_stability_dense_of_compactSpace`) with Theorem 1.6
 (`theorem_1_6`), for a second-countable Hausdorff manifold $N$ and a nonempty second-countable
 Hausdorff manifold $P$ of dimension $\dim P \ge 1$, the set of $C^0$-stable mappings is dense in
 $C^\infty(N, P)$ if and only if $N$ is compact. -/
@@ -284,9 +296,7 @@ theorem corollary_1_7
     {N : Type*} [TopologicalSpace N] [ChartedSpace H N] [IsManifold IN ∞ N]
     [T2Space N] [SecondCountableTopology N]
     {P : Type*} [TopologicalSpace P] [ChartedSpace G P] [IsManifold IP ∞ P]
-    [T2Space P] [SecondCountableTopology P] [Nonempty P] (hp : 1 ≤ Module.finrank ℝ F)
-    (hMather : CompactSpace N →
-      Dense { f : C^∞⟮IN, N; IP, P⟯ | Manifold.IsTopologicallyStable IN IP f }) :
+    [T2Space P] [SecondCountableTopology P] [Nonempty P] (hp : 1 ≤ Module.finrank ℝ F) :
     Dense { f : C^∞⟮IN, N; IP, P⟯ | Manifold.IsTopologicallyStable IN IP f } ↔
       CompactSpace N := by
   constructor
@@ -295,7 +305,8 @@ theorem corollary_1_7
     have : NoncompactSpace N := not_compactSpace_iff.mp hnc
     exact theorem_1_6 (IN := IN) (IP := IP) (N := N) (P := P) hp hdense
   · intro hcomp
-    exact hMather hcomp
+    exact PaperLib.Manifold.mather_1973_topological_stability_dense_of_compactSpace
+      (IM := IN) (IN := IP) (M := N) (N := P)
 
 end MatherCombinations
 
@@ -307,7 +318,7 @@ private theorem finrank_euclideanSpace_fin_zero :
     Module.finrank ℝ (EuclideanSpace ℝ (Fin 0)) = 0 := by
   simp
 
-/-- Counterexample showing that `1 ≤ dim P` cannot be dropped from Theorem 1.6 (`\label{thm:main}`):
+/-- Counterexample showing that `1 ≤ dim P` cannot be dropped from Theorem 1.6:
 for the non-compact $1$-manifold $N = \mathbb{R}$ and the nonempty $0$-manifold
 $P = \mathbb{R}^0$, every smooth map is $C^0$-stable, so the set of $C^0$-stable maps equals
 `Set.univ` and is dense in $C^\infty(\mathbb{R}, \mathbb{R}^0)$. -/
@@ -325,8 +336,8 @@ theorem counterexample_dim_target_zero_theorem_1_6 :
   rw [huniv]
   exact dense_univ
 
-/-- Counterexample showing that `1 ≤ dim P` cannot be dropped from Theorem 1.3
-(`\label{thm:main2}`): for $N = \mathbb{R}$ and $P = \mathbb{R}^0$, every smooth map is
+/-- Counterexample showing that `1 ≤ dim P` cannot be dropped from Theorem 1.3:
+for $N = \mathbb{R}$ and $P = \mathbb{R}^0$, every smooth map is
 $C^\infty$-stable, so the set of $C^\infty$-stable maps is dense in
 $C^\infty(\mathbb{R}, \mathbb{R}^0)$. -/
 theorem counterexample_dim_target_zero_theorem_1_3 :
@@ -340,8 +351,8 @@ theorem counterexample_dim_target_zero_theorem_1_3 :
   rw [huniv]
   exact dense_univ
 
-/-- Counterexample showing that `1 ≤ dim P` cannot be dropped from Theorem 2.2
-(`\label{thm:main_a}`): for $N = \mathbb{R}$ and $P = \mathbb{R}^0$, no nonempty subset of
+/-- Counterexample showing that `1 ≤ dim P` cannot be dropped from Theorem 2.2:
+for $N = \mathbb{R}$ and $P = \mathbb{R}^0$, no nonempty subset of
 $C^\infty(\mathbb{R}, \mathbb{R}^0)$ consists of non-$C^0$-stable maps, and no map admits any
 topologically critical point. -/
 theorem counterexample_dim_target_zero_theorem_2_2 :
@@ -352,8 +363,8 @@ theorem counterexample_dim_target_zero_theorem_2_2 :
   exact hnot g hgU
     (Manifold.isTopologicallyStable_of_finrank_target_eq_zero finrank_euclideanSpace_fin_zero g)
 
-/-- Counterexample showing that `1 ≤ dim P` cannot be dropped from Corollary 1.4
-(`\label{thm:combine}`): for $N = \mathbb{R}$ and $P = \mathbb{R}^0$, the $C^\infty$-stable maps
+/-- Counterexample showing that `1 ≤ dim P` cannot be dropped from Corollary 1.4:
+for $N = \mathbb{R}$ and $P = \mathbb{R}^0$, the $C^\infty$-stable maps
 are dense and $(1, 0)$ is nice, yet $\mathbb{R}$ is not compact. -/
 theorem counterexample_dim_target_zero_corollary_1_4 :
     ¬ (Dense { f : C^∞⟮𝓘(ℝ, ℝ), ℝ; 𝓘(ℝ, EuclideanSpace ℝ (Fin 0)), EuclideanSpace ℝ (Fin 0)⟯ |
@@ -377,5 +388,106 @@ theorem counterexample_dim_target_zero_corollary_1_7 :
   exact not_compactSpace_iff.mpr inferInstance hcomp
 
 end ZeroDimTargetCounterexamples
+
+/-! ### Sharpness counterexamples for empty target and source manifolds -/
+
+section EmptyManifoldCounterexamples
+
+private theorem dense_of_isEmpty_contMDiffMap
+    {E H F G N P : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    [TopologicalSpace H] {IN : ModelWithCorners ℝ E H} [IN.Boundaryless]
+    [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
+    [TopologicalSpace G] {IP : ModelWithCorners ℝ F G} [IP.Boundaryless]
+    [TopologicalSpace N] [ChartedSpace H N] [Nonempty N]
+    [TopologicalSpace P] [ChartedSpace G P] [IsManifold IP ∞ P] [T2Space P]
+    [IsEmpty P] (Q : C^∞⟮IN, N; IP, P⟯ → Prop) :
+    Dense { f : C^∞⟮IN, N; IP, P⟯ | Q f } := by
+  rw [dense_iff_inter_open]
+  intro U _ ⟨f, _⟩
+  exact False.elim (IsEmpty.false (f (Classical.arbitrary N)))
+
+/-- Counterexample showing that `[Nonempty P]` cannot be dropped from Theorem 1.6:
+for $N = \mathbb{R}$ and the empty $1$-manifold $P = \emptyset$, the
+mapping space $C^\infty(\mathbb{R}, \emptyset)$ is empty, so $C^0$-stable maps are vacuously
+dense. -/
+theorem counterexample_isEmpty_target_theorem_1_6 :
+    let _ : ChartedSpace ℝ Empty := ChartedSpace.empty ℝ Empty
+    NoncompactSpace ℝ ∧ IsEmpty Empty ∧ 1 ≤ Module.finrank ℝ ℝ ∧
+      Dense { f : C^∞⟮𝓘(ℝ, ℝ), ℝ; 𝓘(ℝ, ℝ), Empty⟯ |
+        Manifold.IsTopologicallyStable 𝓘(ℝ, ℝ) 𝓘(ℝ, ℝ) f } := by
+  intro _
+  refine ⟨inferInstance, inferInstance, by simp, ?_⟩
+  exact dense_of_isEmpty_contMDiffMap (IN := 𝓘(ℝ, ℝ)) (IP := 𝓘(ℝ, ℝ))
+    (Manifold.IsTopologicallyStable 𝓘(ℝ, ℝ) 𝓘(ℝ, ℝ))
+
+/-- Counterexample showing that `[Nonempty P]` cannot be dropped from Theorem 1.3:
+for $N = \mathbb{R}$ and $P = \emptyset$, $C^\infty$-stable maps are
+vacuously dense in $C^\infty(\mathbb{R}, \emptyset)$. -/
+theorem counterexample_isEmpty_target_theorem_1_3 :
+    let _ : ChartedSpace ℝ Empty := ChartedSpace.empty ℝ Empty
+    Dense { f : C^∞⟮𝓘(ℝ, ℝ), ℝ; 𝓘(ℝ, ℝ), Empty⟯ |
+      Manifold.IsSmoothlyStable 𝓘(ℝ, ℝ) 𝓘(ℝ, ℝ) f } := by
+  intro _
+  exact dense_of_isEmpty_contMDiffMap (IN := 𝓘(ℝ, ℝ)) (IP := 𝓘(ℝ, ℝ))
+    (Manifold.IsSmoothlyStable 𝓘(ℝ, ℝ) 𝓘(ℝ, ℝ))
+
+/-- Counterexample showing that `[Nonempty P]` cannot be dropped from Theorem 2.2:
+for $N = \mathbb{R}$ and $P = \emptyset$, no nonempty subset of
+$C^\infty(\mathbb{R}, \emptyset)$ exists. -/
+theorem counterexample_isEmpty_target_theorem_2_2 :
+    let _ : ChartedSpace ℝ Empty := ChartedSpace.empty ℝ Empty
+    ¬ ∃ U : Set C^∞⟮𝓘(ℝ, ℝ), ℝ; 𝓘(ℝ, ℝ), Empty⟯,
+      U.Nonempty ∧
+        ∀ g ∈ U, ¬ Manifold.IsTopologicallyStable 𝓘(ℝ, ℝ) 𝓘(ℝ, ℝ) g := by
+  rintro _ ⟨U, ⟨g, _⟩, _⟩
+  exact IsEmpty.false (g (0 : ℝ))
+
+/-- Counterexample showing that `[Nonempty P]` cannot be dropped from Corollary 1.4. -/
+theorem counterexample_isEmpty_target_corollary_1_4 :
+    let _ : ChartedSpace ℝ Empty := ChartedSpace.empty ℝ Empty
+    ¬ (Dense { f : C^∞⟮𝓘(ℝ, ℝ), ℝ; 𝓘(ℝ, ℝ), Empty⟯ |
+        Manifold.IsSmoothlyStable 𝓘(ℝ, ℝ) 𝓘(ℝ, ℝ) f } ↔
+      CompactSpace ℝ ∧ Manifold.IsNiceDimension (Module.finrank ℝ ℝ) (Module.finrank ℝ ℝ)) := by
+  intro _ hiff
+  have hcomp : CompactSpace ℝ := (hiff.mp counterexample_isEmpty_target_theorem_1_3).1
+  exact not_compactSpace_iff.mpr inferInstance hcomp
+
+/-- Counterexample showing that `[Nonempty P]` cannot be dropped from Corollary 1.7. -/
+theorem counterexample_isEmpty_target_corollary_1_7 :
+    let _ : ChartedSpace ℝ Empty := ChartedSpace.empty ℝ Empty
+    ¬ (Dense { f : C^∞⟮𝓘(ℝ, ℝ), ℝ; 𝓘(ℝ, ℝ), Empty⟯ |
+        Manifold.IsTopologicallyStable 𝓘(ℝ, ℝ) 𝓘(ℝ, ℝ) f } ↔
+      CompactSpace ℝ) := by
+  intro _ hiff
+  have hcomp : CompactSpace ℝ := hiff.mp counterexample_isEmpty_target_theorem_1_6.2.2.2
+  exact not_compactSpace_iff.mpr inferInstance hcomp
+
+/-- Counterexample showing that `[Nonempty N]` cannot be dropped from Corollary 1.4:
+for the empty $9$-manifold $N = \emptyset$ and $P = \mathbb{R}^9$,
+every map is smoothly stable so density holds, while $(9, 9)$ is not nice. -/
+theorem counterexample_isEmpty_source_corollary_1_4 :
+    let _ : ChartedSpace (EuclideanSpace ℝ (Fin 9)) Empty :=
+      ChartedSpace.empty (EuclideanSpace ℝ (Fin 9)) Empty
+    ¬ (Dense { f : C^∞⟮𝓡 9, Empty; 𝓡 9, EuclideanSpace ℝ (Fin 9)⟯ |
+        Manifold.IsSmoothlyStable (𝓡 9) (𝓡 9) f } ↔
+      CompactSpace Empty ∧
+        Manifold.IsNiceDimension (Module.finrank ℝ (EuclideanSpace ℝ (Fin 9)))
+          (Module.finrank ℝ (EuclideanSpace ℝ (Fin 9)))) := by
+  intro _ hiff
+  have huniv :
+      { f : C^∞⟮𝓡 9, Empty; 𝓡 9, EuclideanSpace ℝ (Fin 9)⟯ |
+        Manifold.IsSmoothlyStable (𝓡 9) (𝓡 9) f } = Set.univ :=
+    Set.eq_univ_iff_forall.mpr fun f ↦
+      Manifold.isSmoothlyStable_of_isEmpty_source (IM := 𝓡 9) (IN := 𝓡 9) f
+  have hdense : Dense { f : C^∞⟮𝓡 9, Empty; 𝓡 9, EuclideanSpace ℝ (Fin 9)⟯ |
+      Manifold.IsSmoothlyStable (𝓡 9) (𝓡 9) f } := by
+    rw [huniv]
+    exact dense_univ
+  have hnice : Manifold.IsNiceDimension 9 9 := by
+    simpa [finrank_euclideanSpace_fin] using (hiff.mp hdense).2
+  rw [Manifold.isNiceDimension_def] at hnice
+  omega
+
+end EmptyManifoldCounterexamples
 
 end Papers.arxiv_2301_01553

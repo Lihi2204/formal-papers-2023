@@ -37,7 +37,7 @@ Boutle, Melvin, and Shipway (`arXiv:2310.01255`), using standard Lean axioms (`p
 - `Papers.arxiv_2310_01255.coarseMoistDensity`, `Papers.arxiv_2310_01255.fineMoistDensity`,
   `Papers.arxiv_2310_01255.coarseColumnMoistMass`,
   `Papers.arxiv_2310_01255.fineColumnMoistMass`: Shifted-mesh moisture densities and column
-  moist masses (Section 2.3, Eq. (5) at `main.tex:250` and Eq. (6) `\ref{eqn:moist mass}`).
+  moist masses (Section 2.3, Eq. (5) at `main.tex:250` and Eq. (6) at `main.tex:255-256`).
 - `Papers.arxiv_2310_01255.moistureRestriction`,
   `Papers.arxiv_2310_01255.moistureIdentification`,
   `Papers.arxiv_2310_01255.moistureProlongationRaw`,
@@ -47,8 +47,10 @@ Boutle, Melvin, and Shipway (`arXiv:2310.01255`), using standard Lean axioms (`p
   `Papers.arxiv_2310_01255.moistureRestriction_identification`,
   `Papers.arxiv_2310_01255.moistureRestriction_prolongationRaw`,
   `Papers.arxiv_2310_01255.moistureRestriction_mul_col`,
-  `Papers.arxiv_2310_01255.moistureRestriction_prolongation_of_col_const`: Reversibility
-  (Requirement 1 and Property 1) and boundary-coupled column-scaling commutation.
+  `Papers.arxiv_2310_01255.moistureRestriction_prolongation_of_col_const`,
+  `Papers.arxiv_2310_01255.moistureRestriction_prolongation_int`: Reversibility
+  (Requirement 1 and Property 1) — both unconditionally at strictly interior levels $0 < k < N_k$
+  and globally under boundary-coupled $\lambda$.
 - `Papers.arxiv_2310_01255.moistureRestriction_const`,
   `Papers.arxiv_2310_01255.moistureIdentification_const_of_eq`,
   `Papers.arxiv_2310_01255.moistureProlongationRaw_const`,
@@ -57,6 +59,8 @@ Boutle, Melvin, and Shipway (`arXiv:2310.01255`), using standard Lean axioms (`p
   \mathcal{I}_\rho[\mathcal{Q}[\rho_d]]$.
 - `Papers.arxiv_2310_01255.moistureRestriction_linear_corr`,
   `Papers.arxiv_2310_01255.moistureIdentification_linear_corr`,
+  `Papers.arxiv_2310_01255.moistureIdentification_affine_corr_of_eq`,
+  `Papers.arxiv_2310_01255.moistureIdentification_affine_corr`,
   `Papers.arxiv_2310_01255.moistureProlongationRaw_linear_corr`,
   `Papers.arxiv_2310_01255.moistureProlongation_linear_corr_homog`,
   `Papers.arxiv_2310_01255.moistureProlongation_linear_corr_of_eq`: Linear-correlation
@@ -64,17 +68,17 @@ Boutle, Melvin, and Shipway (`arXiv:2310.01255`), using standard Lean axioms (`p
 
 ## Source correspondence
 
-- Section 2.3 (, Eq. (5) at `main.tex:250` and
-  Eq. (6) `\ref{eqn:moist mass}`).
+- Section 2.3 (Eq. (5) at `main.tex:250` and Eq. (6) at `main.tex:255-256`).
 - Section 3: Properties 1, 6, and 8.
-- Section 4.5 (, lines 697–748): Requirement 1, Eq. (`\ref{def:Bm}`).
+- Section 4.5 (`main.tex:697-748`): Requirement 1, Eq. (46).
 
 ## Formalization Notes
 
-See Section 4.5 for conditions required by Properties 1, 6, and 8:
-$\mathcal{B}_m$ requires boundary-coupled $\lambda$ for Property 1, and
-$\mathcal{Q}[\widehat{\rho}_d] = \mathcal{I}_\rho[\mathcal{Q}[\rho_d]]$ for constant and
-affine-correlation preservation under $\mathcal{I}_m$ and $\mathcal{B}_m$ with $\lambda \neq 0$.
+See Section 4.5 for conditions required by Properties 1, 6, and 8: $\mathcal{B}_m$ holds
+unconditionally at strictly interior levels $0 < k < N_k$ and requires boundary-coupled $\lambda$
+for all-level Property 1, while $\mathcal{Q}[\widehat{\rho}_d] =
+\mathcal{I}_\rho[\mathcal{Q}[\rho_d]]$ is required for constant and affine-correlation
+preservation under $\mathcal{I}_m$ and $\mathcal{B}_m$ with $\lambda \neq 0$.
 Local moisture mass conservation, positivity limiting $\Lambda$, and Section 4.5 counterexamples
 are formalized in downstream modules.
 -/
@@ -179,7 +183,7 @@ private theorem fineMoistDensity_smul {N_j N_k : ℕ} (Vf : ι → Fin N_k → F
   simp only [Pi.smul_apply, smul_eq_mul, mul_assoc]
 
 /-- Total coarse-column moist mass $\sum_{k=0}^{N_k} \widetilde{\rho}_r|_i^k \widetilde{V}_i^k$
-(Section 2.3, Eq. `\ref{eqn:moist mass}`). -/
+(Section 2.3, Eq. (6)). -/
 noncomputable def coarseColumnMoistMass {N_k : ℕ} (Vc : ι → Fin N_k → ℝ)
     (VcTilde : ι → Fin (N_k + 1) → ℝ) (rho_d : ι → Fin N_k → ℝ)
     (m : ι → Fin (N_k + 1) → ℝ) (i : ι) : ℝ :=
@@ -198,8 +202,7 @@ theorem coarseColumnMoistMass_apply {N_k : ℕ} (Vc : ι → Fin N_k → ℝ)
       ∑ k : Fin (N_k + 1), coarseMoistDensity Vc VcTilde rho_d m i k * VcTilde i k := by rfl
 
 /-- Total fine-column moist mass $\sum_{k=0}^{N_k} \widetilde{\rho}_r|_{i,j}^k
-\widetilde{V}_{i,j}^k$ on nested fine column `(i, j)` (Section 2.3, Eq. `\ref{eqn:moist mass}`).
--/
+\widetilde{V}_{i,j}^k$ on nested fine column `(i, j)` (Section 2.3, Eq. (6)). -/
 noncomputable def fineColumnMoistMass {N_j N_k : ℕ} (Vf : ι → Fin N_k → Fin N_j → ℝ)
     (VfTilde : ι → Fin (N_k + 1) → Fin N_j → ℝ) (rhoHat_d : ι → Fin N_k → Fin N_j → ℝ)
     (mHat : ι → Fin (N_k + 1) → Fin N_j → ℝ) (i : ι) (j : Fin N_j) : ℝ :=
@@ -237,8 +240,8 @@ section MoistureOperators
 
 variable {ι : Type*}
 
-/-- Moisture mixing ratio restriction operator $\mathcal{A}_m$ (,
-Eq. at line 700): $\mathcal{A}_m[\widehat{m}_r] = \mathcal{M}^{-1}\left[
+/-- Moisture mixing ratio restriction operator $\mathcal{A}_m$ (Section 4.5,
+Eq. (42) at `main.tex:699-700`): $\mathcal{A}_m[\widehat{m}_r] = \mathcal{M}^{-1}\left[
 \mathcal{A}_\rho[\mathcal{M}[\widehat{m}_r] \times \mathcal{Q}[\widehat{\rho}_d]] /
 \mathcal{Q}[\mathcal{A}_\rho[\widehat{\rho}_d]]\right]$. -/
 noncomputable def moistureRestriction {N_j N_k : ℕ}
@@ -295,8 +298,8 @@ theorem moistureRestriction_apply {N_j N_k : ℕ}
           shiftedDensityOp Vc VcTilde (densityRestriction Vc Vf rhoHat) i' k') i k := by
   rw [moistureRestriction_def]; rfl
 
-/-- Moisture mixing ratio identification operator $\mathcal{I}_m$ (,
-Eq. at line 704): $\mathcal{I}_m[m_r] = \mathcal{M}^{-1}\left[
+/-- Moisture mixing ratio identification operator $\mathcal{I}_m$ (Section 4.5,
+Eq. (43) at `main.tex:703-705`): $\mathcal{I}_m[m_r] = \mathcal{M}^{-1}\left[
 \mathcal{I}_\rho[\mathcal{M}[m_r] \times \mathcal{Q}[\rho_d]] /
 \mathcal{Q}[\widehat{\rho}_d]\right]$, where $\widehat{\rho}_d$ is typically
 $\mathcal{B}_\rho[\rho_d]$ or $\mathcal{I}_\rho[\rho_d]$. -/
@@ -364,8 +367,8 @@ theorem moistureIdentification_apply (N_j : ℕ) {N_k : ℕ}
             (fun (ij' : ι × Fin N_j) r => rhoHat_d ij'.1 r ij'.2) ij k') (i, j) k := by
   rw [moistureIdentification_def]; rfl
 
-/-- Initial moisture prolongation operator $\mathcal{B}_m^\dagger$ (,
-Eq. at line 724): $\mathcal{B}_m^\dagger[m_r] = \mathcal{R}_\theta[m_r] -
+/-- Initial moisture prolongation operator $\mathcal{B}_m^\dagger$ (Section 4.5,
+Eq. (45) at `main.tex:723-726`): $\mathcal{B}_m^\dagger[m_r] = \mathcal{R}_\theta[m_r] -
 \mathcal{I}_m[\mathcal{A}_m[\mathcal{R}_\theta[m_r]]] + \mathcal{I}_m[m_r]$. -/
 noncomputable def moistureProlongationRaw (N_j : ℕ) {N_k : ℕ}
     (Vc : ι → Fin N_k → ℝ) (VcTilde : ι → Fin (N_k + 1) → ℝ)
@@ -399,8 +402,8 @@ theorem moistureProlongationRaw_apply (N_j : ℕ) {N_k : ℕ}
         moistureIdentification N_j Vc VcTilde Vf VfTilde rho_d rhoHat_d m i k j := by
   rw [moistureProlongationRaw_def]; rfl
 
-/-- Modified moisture prolongation operator $\mathcal{B}_m$ (,
-Eqs. `\ref{def:Bm}` and at line 739): $\mathcal{B}_m[m_r] = (1 - \lambda)
+/-- Modified moisture prolongation operator $\mathcal{B}_m$ (Section 4.5,
+Eq. (46) and `main.tex:739`): $\mathcal{B}_m[m_r] = (1 - \lambda)
 \mathcal{B}_m^\dagger[m_r] + \lambda \mathcal{I}_m[m_r]$. -/
 noncomputable def moistureProlongation (N_j : ℕ) {N_k : ℕ}
     (Vc : ι → Fin N_k → ℝ) (VcTilde : ι → Fin (N_k + 1) → ℝ)
@@ -443,7 +446,7 @@ theorem moistureProlongation_apply (N_j : ℕ) {N_k : ℕ}
         lam i k * moistureIdentification N_j Vc VcTilde Vf VfTilde rho_d rhoHat_d m i k j := by
   rw [moistureProlongation_def]
 
-/-- Expanded formula Eq. (`\ref{def:Bm}`): $\mathcal{B}_m[m_r] = (1 - \lambda)
+/-- Expanded formula (Eq. (46)): $\mathcal{B}_m[m_r] = (1 - \lambda)
 \mathcal{R}_\theta[m_r] - (1 - \lambda)\mathcal{I}_m[\mathcal{A}_m[\mathcal{R}_\theta[m_r]]] +
 \mathcal{I}_m[m_r]$. -/
 theorem moistureProlongation_apply_expanded (N_j : ℕ) {N_k : ℕ}
@@ -466,7 +469,7 @@ section ReversibilityAndConsistency
 
 variable {ι : Type*}
 
-/-- Simple reversibility of moisture operators (`\ref{req:simple reversibility}`, line 707) when
+/-- Simple reversibility of moisture operators (Requirement 1, `main.tex:707`) when
 fine dry density `rhoHat_d` restricts to `rho_d` (`densityRestriction Vc Vf rhoHat_d = rho_d`). -/
 theorem moistureRestriction_identification_of_eq {N_j N_k : ℕ} (hNk : 2 ≤ N_k) (hNj : 0 < N_j)
     {Vc : ι → Fin N_k → ℝ} {VcTilde : ι → Fin (N_k + 1) → ℝ}
@@ -512,8 +515,8 @@ theorem moistureRestriction_identification_of_eq {N_j N_k : ℕ} (hNk : 2 ≤ N_
     ext i' k'; exact mul_div_cancel_right₀ _ (hQrhoC i' k')
   rw [h2, unShiftMixingRatioOp_shiftMixingRatioOp hNk]
 
-/-- Requirement 1 (`\ref{req:simple reversibility}`, line 707): $\mathcal{A}_m[\mathcal{I}_m[m]] =
-m$ when fine dry density is $\mathcal{B}_\rho[\rho_d]$ (`densityProlongation`). -/
+/-- Requirement 1 (`main.tex:707`): $\mathcal{A}_m[\mathcal{I}_m[m]] = m$ when fine dry density is
+$\mathcal{B}_\rho[\rho_d]$ (`densityProlongation`). -/
 theorem moistureRestriction_identification {N_j N_k : ℕ} (hNk : 2 ≤ N_k) (hNj : 0 < N_j)
     {Vc : ι → Fin N_k → ℝ} {VcTilde : ι → Fin (N_k + 1) → ℝ}
     {Vf : ι → Fin N_k → Fin N_j → ℝ} {VfTilde : ι → Fin (N_k + 1) → Fin N_j → ℝ}
@@ -531,7 +534,7 @@ theorem moistureRestriction_identification {N_j N_k : ℕ} (hNk : 2 ≤ N_k) (hN
   moistureRestriction_identification_of_eq hNk hNj hVcT hVfT
     (densityRestriction_prolongation hNj hVc hVf R_rho rho_d) hQrhoC hQrhoF m
 
-/-- Property 1 (`\ref{prop:reversibility}`) for $\mathcal{B}_m^\dagger$:
+/-- Property 1 for $\mathcal{B}_m^\dagger$:
 $\mathcal{A}_m[\mathcal{B}_m^\dagger[m]] = m$. -/
 theorem moistureRestriction_prolongationRaw {N_j N_k : ℕ} (hNk : 2 ≤ N_k) (hNj : 0 < N_j)
     {Vc : ι → Fin N_k → ℝ} {VcTilde : ι → Fin (N_k + 1) → ℝ}
@@ -587,8 +590,8 @@ theorem moistureRestriction_mul_col {N_j N_k : ℕ} (hNk : 2 ≤ N_k)
     simp_rw [hsm, mul_assoc, ← Finset.mul_sum]; ring
   rw [hm]; exact unShiftMixingRatioOp_mul_col lam (fun _ => hlam0) (fun _ => hlamN) _ i k
 
-/-- Property 1 (`\ref{prop:reversibility}`) for $\mathcal{B}_m$ when $\lambda$ is constant across
-vertically coupled boundary levels (`lam i 0 = lam i 1` and `lam i (N_k - 1) = lam i N_k`). -/
+/-- Property 1 for $\mathcal{B}_m$ when $\lambda$ is constant across vertically coupled boundary
+levels (`lam i 0 = lam i 1` and `lam i (N_k - 1) = lam i N_k`). -/
 theorem moistureRestriction_prolongation_of_col_const {N_j N_k : ℕ} (hNk : 2 ≤ N_k) (hNj : 0 < N_j)
     {Vc : ι → Fin N_k → ℝ} {VcTilde : ι → Fin (N_k + 1) → ℝ}
     {Vf : ι → Fin N_k → Fin N_j → ℝ} {VfTilde : ι → Fin (N_k + 1) → Fin N_j → ℝ}
@@ -620,8 +623,68 @@ theorem moistureRestriction_prolongation_of_col_const {N_j N_k : ℕ} (hNk : 2 �
     moistureRestriction_identification_of_eq hNk hNj hVcT hVfT hRho hQrhoC hQrhoF m]
   ext i k; dsimp only [Pi.add_apply]; ring
 
-/-- Constant mixing ratio preservation for $\mathcal{A}_m$ (Property 6, `\ref{prop:moisture
-consistency}`, lines 712–715): $\mathcal{A}_m[C] = C$. -/
+/-- Pointwise interior vertical scaling commutation for `moistureRestriction`: at every strictly
+interior level $0 < k < N_k$, an arbitrary vertical weight `lam` pulls out of $\mathcal{A}_m$. -/
+theorem moistureRestriction_mul_col_int {N_j N_k : ℕ}
+    (Vc : ι → Fin N_k → ℝ) (VcTilde : ι → Fin (N_k + 1) → ℝ)
+    (Vf : ι → Fin N_k → Fin N_j → ℝ) (VfTilde : ι → Fin (N_k + 1) → Fin N_j → ℝ)
+    (rhoHat : ι → Fin N_k → Fin N_j → ℝ) (lam : ι → Fin (N_k + 1) → ℝ)
+    (mHat : ι → Fin (N_k + 1) → Fin N_j → ℝ) {i : ι} {k : Fin (N_k + 1)}
+    (hk0 : 0 < k.val) (hkN : k.val < N_k) :
+    moistureRestriction Vc VcTilde Vf VfTilde rhoHat
+        (fun i' k' j => lam i' k' * mHat i' k' j) i k =
+      lam i k * moistureRestriction Vc VcTilde Vf VfTilde rhoHat mHat i k := by
+  rw [moistureRestriction_apply, moistureRestriction_apply,
+    unShiftMixingRatioOp_int_k _ i hk0 hkN, unShiftMixingRatioOp_int_k _ i hk0 hkN]
+  simp only [densityRestriction_apply]
+  have hsm : ∀ j : Fin N_j,
+      shiftMixingRatioOp N_k (fun (ij : ι × Fin N_j) r => lam ij.1 r * mHat ij.1 r ij.2)
+          (i, j) k =
+        lam i k * shiftMixingRatioOp N_k (fun (ij : ι × Fin N_j) r => mHat ij.1 r ij.2)
+          (i, j) k := by
+    intro j
+    rw [shiftMixingRatioOp_int_k _ (i, j) hk0 hkN, shiftMixingRatioOp_int_k _ (i, j) hk0 hkN]
+  simp_rw [hsm, mul_assoc, ← Finset.mul_sum]
+  ring
+
+/-- Interior Property 1 (reversibility) for $\mathcal{B}_m$: at every strictly interior level
+$0 < k < N_k$, $\mathcal{A}_m[\mathcal{B}_m[m]]|_i^k = m|_i^k$ holds unconditionally for any
+vertically varying limiter $\lambda$. -/
+theorem moistureRestriction_prolongation_int {N_j N_k : ℕ} (hNj : 0 < N_j)
+    {Vc : ι → Fin N_k → ℝ} {VcTilde : ι → Fin (N_k + 1) → ℝ}
+    {Vf : ι → Fin N_k → Fin N_j → ℝ} {VfTilde : ι → Fin (N_k + 1) → Fin N_j → ℝ}
+    (hVcT : ∀ i k, VcTilde i k ≠ 0) (hVfT : ∀ i k j, VfTilde i k j ≠ 0)
+    {rho_d : ι → Fin N_k → ℝ} {rhoHat_d : ι → Fin N_k → Fin N_j → ℝ}
+    (hRho : densityRestriction Vc Vf rhoHat_d = rho_d)
+    (hQrhoC : ∀ i k, shiftedDensityOp Vc VcTilde rho_d i k ≠ 0)
+    (hQrhoF : ∀ i k j, shiftedDensityOp (fun (ij : ι × Fin N_j) r => Vf ij.1 r ij.2)
+      (fun (ij : ι × Fin N_j) k' => VfTilde ij.1 k' ij.2)
+      (fun (ij : ι × Fin N_j) r => rhoHat_d ij.1 r ij.2) (i, j) k ≠ 0)
+    (R_theta : (ι → Fin (N_k + 1) → ℝ) →ₗ[ℝ] (ι → Fin (N_k + 1) → Fin N_j → ℝ))
+    (lam : ι → Fin (N_k + 1) → ℝ) (m : ι → Fin (N_k + 1) → ℝ)
+    {i : ι} {k : Fin (N_k + 1)} (hk0 : 0 < k.val) (hkN : k.val < N_k) :
+    moistureRestriction Vc VcTilde Vf VfTilde rhoHat_d
+      (moistureProlongation N_j Vc VcTilde Vf VfTilde rho_d rhoHat_d R_theta lam m) i k =
+      m i k := by
+  have hNk : 2 ≤ N_k := by omega
+  have hsplit : moistureProlongation N_j Vc VcTilde Vf VfTilde rho_d rhoHat_d R_theta lam m =
+      (fun i' k' j => (1 - lam i' k') *
+        moistureProlongationRaw N_j Vc VcTilde Vf VfTilde rho_d rhoHat_d R_theta m i' k' j) +
+      (fun i' k' j => lam i' k' *
+        moistureIdentification N_j Vc VcTilde Vf VfTilde rho_d rhoHat_d m i' k' j) := by
+    ext i' k' j; exact moistureProlongation_apply ..
+  rw [hsplit, LinearMap.map_add, Pi.add_apply, Pi.add_apply,
+    moistureRestriction_mul_col_int Vc VcTilde Vf VfTilde rhoHat_d (fun i' k' => 1 - lam i' k')
+      _ hk0 hkN,
+    moistureRestriction_mul_col_int Vc VcTilde Vf VfTilde rhoHat_d lam _ hk0 hkN,
+    congrFun (congrFun (moistureRestriction_prolongationRaw hNk hNj hVcT hVfT hRho hQrhoC hQrhoF
+      R_theta m) i) k,
+    congrFun (congrFun (moistureRestriction_identification_of_eq hNk hNj hVcT hVfT hRho hQrhoC
+      hQrhoF m) i) k]
+  ring
+
+/-- Constant mixing ratio preservation for $\mathcal{A}_m$ (Property 6, lines 712–715):
+$\mathcal{A}_m[C] = C$. -/
 theorem moistureRestriction_const {N_j N_k : ℕ}
     {Vc : ι → Fin N_k → ℝ} {VcTilde : ι → Fin (N_k + 1) → ℝ}
     {Vf : ι → Fin N_k → Fin N_j → ℝ} {VfTilde : ι → Fin (N_k + 1) → Fin N_j → ℝ}
@@ -800,6 +863,47 @@ theorem moistureIdentification_linear_corr {N_j N_k : ℕ}
       α * moistureIdentification N_j Vc VcTilde Vf VfTilde rho_d rhoHat_d m₂ i k j := by
   have hm : m₁ = α • m₂ := by ext i k; simp [hcorr, smul_eq_mul]
   rw [hm, map_smul]; rfl
+
+/-- Affine linear-correlation preservation for $\mathcal{I}_m$ (Property 8) under
+$\mathcal{Q}[\widehat{\rho}_d] = \mathcal{I}_\rho[\mathcal{Q}[\rho_d]]$. -/
+theorem moistureIdentification_affine_corr_of_eq {N_j N_k : ℕ}
+    (Vc : ι → Fin N_k → ℝ) (VcTilde : ι → Fin (N_k + 1) → ℝ)
+    (Vf : ι → Fin N_k → Fin N_j → ℝ) (VfTilde : ι → Fin (N_k + 1) → Fin N_j → ℝ)
+    (rho_d : ι → Fin N_k → ℝ) (rhoHat_d : ι → Fin N_k → Fin N_j → ℝ)
+    (hQrhoEq : (fun i k j => shiftedDensityOp (fun (ij : ι × Fin N_j) r => Vf ij.1 r ij.2)
+        (fun (ij : ι × Fin N_j) k' => VfTilde ij.1 k' ij.2)
+        (fun (ij : ι × Fin N_j) r => rhoHat_d ij.1 r ij.2) (i, j) k) =
+      densityIdentification N_j VcTilde VfTilde (shiftedDensityOp Vc VcTilde rho_d))
+    (hQrhoF : ∀ i k j, shiftedDensityOp (fun (ij : ι × Fin N_j) r => Vf ij.1 r ij.2)
+      (fun (ij : ι × Fin N_j) k' => VfTilde ij.1 k' ij.2)
+      (fun (ij : ι × Fin N_j) r => rhoHat_d ij.1 r ij.2) (i, j) k ≠ 0)
+    {m₁ m₂ : ι → Fin (N_k + 1) → ℝ} {α β : ℝ}
+    (hcorr : m₁ = fun i k => α * m₂ i k + β) :
+    moistureIdentification N_j Vc VcTilde Vf VfTilde rho_d rhoHat_d m₁ = fun i k j =>
+      α * moistureIdentification N_j Vc VcTilde Vf VfTilde rho_d rhoHat_d m₂ i k j + β := by
+  have hm : m₁ = α • m₂ + fun _ _ => β := by ext i k; simp [hcorr, smul_eq_mul]
+  rw [hm, map_add, map_smul,
+    moistureIdentification_const_of_eq Vc VcTilde Vf VfTilde rho_d rhoHat_d hQrhoEq hQrhoF β]
+  rfl
+
+/-- Affine linear-correlation preservation for $\mathcal{I}_m$ (Property 8) when
+$\widehat{\rho}_d = \mathcal{I}_\rho[\rho_d]$. -/
+theorem moistureIdentification_affine_corr {N_j N_k : ℕ} (hNj : 0 < N_j)
+    {Vc : ι → Fin N_k → ℝ} {VcTilde : ι → Fin (N_k + 1) → ℝ}
+    {Vf : ι → Fin N_k → Fin N_j → ℝ} {VfTilde : ι → Fin (N_k + 1) → Fin N_j → ℝ}
+    (hVf : ∀ i r j, Vf i r j ≠ 0) (hVcT : ∀ i k, VcTilde i k ≠ 0)
+    (hVfT : ∀ i k j, VfTilde i k j ≠ 0) (rho_d : ι → Fin N_k → ℝ)
+    (hQrhoC : ∀ i k, shiftedDensityOp Vc VcTilde rho_d i k ≠ 0)
+    {m₁ m₂ : ι → Fin (N_k + 1) → ℝ} {α β : ℝ}
+    (hcorr : m₁ = fun i k => α * m₂ i k + β) :
+    moistureIdentification N_j Vc VcTilde Vf VfTilde rho_d
+      (densityIdentification N_j Vc Vf rho_d) m₁ = fun i k j =>
+      α * moistureIdentification N_j Vc VcTilde Vf VfTilde rho_d
+        (densityIdentification N_j Vc Vf rho_d) m₂ i k j + β :=
+  moistureIdentification_affine_corr_of_eq Vc VcTilde Vf VfTilde rho_d
+    (densityIdentification N_j Vc Vf rho_d)
+    (shiftedDensityOp_comm_densityIdentification Vc VcTilde Vf VfTilde hVf hVcT rho_d)
+    (shiftedDensityOp_densityIdentification_ne_zero hNj hVf hVcT hVfT hQrhoC) hcorr
 
 /-- Affine linear-correlation preservation for $\mathcal{B}_m^\dagger$ (Property 8). -/
 theorem moistureProlongationRaw_linear_corr {N_j N_k : ℕ}

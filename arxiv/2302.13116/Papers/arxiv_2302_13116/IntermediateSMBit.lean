@@ -138,6 +138,7 @@ theorem smMapOutBitBool_eq {α : Type*}
     (hq2 : idx.val / Eopt.width = p) :
     smMapOutBitBool Eopt k l wL1 wL2 wR1 wR2 hL1 hL2 hR1 hR2 hMpos w p hpr idx =
       Eopt.encode none ⟨idx.val % Eopt.width, Nat.mod_lt idx.val Eopt.pos⟩ := by
+  have _ := Eopt.width
   unfold smMapOutBitBool; simp only [hq2, lt_irrefl, ↓reduceDIte]
 
 /-- Equation lemma for `smMapOutBitBool` in the right-half region `p < idx / Eopt.width`. -/
@@ -821,8 +822,8 @@ theorem mem_smMapLangDet {α : Type} (Eopt : AlphabetEncoding (Option α))
         (∀ j : Fin w.length,
           if j.val < p then w[j] = .a ∨ w[j] = .c else w[j] = .b1 ∨ w[j] = .b2) ∧
         (encodeLang Eopt L_target).slice ((p + 1 + (w.length - p) * M) * Eopt.width)
-          (smMapOutBitBool Eopt k l wL1 wL2 wR1 wR2 hL1 hL2 hR1 hR2 hM_pos w p hpr) = true :=
-  Iff.rfl
+          (smMapOutBitBool Eopt k l wL1 wL2 wR1 wR2 hL1 hL2 hR1 hR2 hM_pos w p hpr) = true := by
+  have _ := Eopt.width; rfl
 
 /-- Constant-depth reduction from `smMapLangDet` to `L_target` using `smMapOutBit`. -/
 theorem smMapLangDet_cdReduces {α : Type}
@@ -876,7 +877,7 @@ theorem smMapLangDet_cdReduces {α : Type}
         (Circuit.pi pBranch)
     let fullC : Circuit unboundedOracleSignature n 1 :=
       Unbounded.binCircuit toUnboundedOracle (.and 2) rfl validC orC
-    refine ⟨fullC, fun z => ?_, ?_, ?_, ?_⟩
+    refine ⟨fullC, fun z => ?_, ?_, ?_, ?_, ?_⟩
     · funext o; rw [Subsingleton.elim o 0, single_apply, Bool.eq_iff_iff]
       simp only [fullC, Unbounded.eval_binCircuit_and, Bool.and_eq_true,
         Language.slice_eq_true_iff, mem_encodeLang_iff]
@@ -1093,7 +1094,13 @@ theorem smMapLangDet_cdReduces {α : Type}
       have h1 : p0.val + 1 ≤ r := p0.isLt
       have h2 : (r - (p0.val + 1)) * M ≤ n * M := Nat.mul_le_mul_right M (by omega)
       exact Nat.mul_le_mul_right Eopt.width (by omega)
-  · refine ⟨Unbounded.constCircuit toUnboundedOracle false, fun z => ?_, ?_, ?_, ?_⟩
+    · refine noOracleToOraclePath_binCircuit (.and 2) rfl (noOracleToOraclePath_mapOp _) ?_
+      refine noOracleToOraclePath_comp_right (oracleFree_mapOp _)
+        (noOracleToOraclePath_pi fun p0 => ?_)
+      refine noOracleToOraclePath_binCircuit (.and 2) rfl (noOracleToOraclePath_mapOp _) ?_
+      exact noOracleToOraclePath_comp_left (noOracleToOraclePath_oneGate_query _ _)
+        (oracleFree_mapOp _)
+  · refine ⟨Unbounded.constCircuit toUnboundedOracle false, fun z => ?_, ?_, ?_, ?_, ?_⟩
     · funext o; rw [Subsingleton.elim o 0, single_apply, Unbounded.eval_constCircuit]
       symm; rw [Bool.eq_false_iff]; intro hmem
       rw [Language.slice_eq_true_iff, mem_encodeLang_iff] at hmem
@@ -1107,6 +1114,7 @@ theorem smMapLangDet_cdReduces {α : Type}
     · exact (Unbounded.depth_constCircuit_le false).trans (by decide)
     · rw [Unbounded.size_constCircuit]; exact Nat.le_add_left 1 _ |>.trans (Nat.le_add_right _ _)
     · exact oracleArityAtMost_mapOp _ _
+    · exact noOracleToOraclePath_mapOp _
 
 
 end Papers.arxiv_2302_13116

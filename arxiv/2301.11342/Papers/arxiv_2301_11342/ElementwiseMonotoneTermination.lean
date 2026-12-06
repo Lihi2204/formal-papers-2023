@@ -79,10 +79,15 @@ minimisers.
 
 ## Formalization Notes
 
-None.
+* Section 4.4 (`main.tex:1148-1164`): `elem_monot_hyperrect_exists_terminating_run` explicitly
+  assumes `l ≤ u` (non-emptiness of the hyper-rectangle), feasibility of `R`, and existence of
+  `CR_k` local minimisers on feasible steps (implicitly assumed by Algorithm 1), whereas
+  `elem_monot_hyperrect_no_infinite_run_of_prefersVertex` and
+  `elem_monot_hyperrect_terminating_run_of_prefersVertex` require none of these existence
+  hypotheses (sharpness witnesses in `SpecificationsAndErrata.lean`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2301_11342
 
@@ -205,7 +210,7 @@ def singleNeuronAffine {n : ℕ} (w : Fin n → ℝ) (b : ℝ) (x : Fin n → �
 
 /-- Unfolding lemma for `singleNeuronAffine`. -/
 theorem singleNeuronAffine_def {n : ℕ} (w : Fin n → ℝ) (b : ℝ) (x : Fin n → ℝ) :
-    singleNeuronAffine w b x = (∑ i, w i * x i) + b :=
+    singleNeuronAffine w b x = (∑ i, w i * x i) + b := by
   rfl
 
 /-- Evaluating `singleNeuronAffine w b` along a single coordinate update separates the `i`-th
@@ -248,7 +253,7 @@ def reluNeuron {n : ℕ} (w : Fin n → ℝ) (b : ℝ) (x : Fin n → ℝ) : ℝ
 
 /-- Unfolding lemma for `reluNeuron`. -/
 theorem reluNeuron_def {n : ℕ} (w : Fin n → ℝ) (b : ℝ) (x : Fin n → ℝ) :
-    reluNeuron w b x = reluScalar (singleNeuronAffine w b x) :=
+    reluNeuron w b x = reluScalar (singleNeuronAffine w b x) := by
   rfl
 
 /-- A single ReLU neuron is element-wise monotone on every set `X`. -/
@@ -268,7 +273,7 @@ noncomputable def sigmoidNeuron {n : ℕ} (w : Fin n → ℝ) (b : ℝ) (x : Fin
 
 /-- Unfolding lemma for `sigmoidNeuron`. -/
 theorem sigmoidNeuron_def {n : ℕ} (w : Fin n → ℝ) (b : ℝ) (x : Fin n → ℝ) :
-    sigmoidNeuron w b x = sigmoidScalar (singleNeuronAffine w b x) :=
+    sigmoidNeuron w b x = sigmoidScalar (singleNeuronAffine w b x) := by
   rfl
 
 /-- A single sigmoid neuron is element-wise monotone on every set `X`. -/
@@ -557,12 +562,12 @@ theorem continuous_fSat_fcnnRealize_singleSigmoidNeuronSpec {n : ℕ}
 /-! ### Section 3.2 and Appendix A.4, Lemma A.6: Hyper-Rectangles and Optimal Vertices -/
 
 /-- The closed hyper-rectangle `∏_{i} [l i, u i]` in `ℝ^n`. -/
-def hyperRectangle {n : ℕ} (l u : Fin n → ℝ) : Set (Fin n → ℝ) :=
+@[expose] def hyperRectangle {n : ℕ} (l u : Fin n → ℝ) : Set (Fin n → ℝ) :=
   Set.univ.pi (fun i => Set.Icc (l i) (u i))
 
 /-- Unfolding lemma for `hyperRectangle`. -/
 theorem hyperRectangle_def {n : ℕ} (l u : Fin n → ℝ) :
-    hyperRectangle l u = Set.univ.pi (fun i => Set.Icc (l i) (u i)) :=
+    hyperRectangle l u = Set.univ.pi (fun i => Set.Icc (l i) (u i)) := by
   rfl
 
 /-- Membership characterization for `hyperRectangle`. -/
@@ -1047,7 +1052,7 @@ theorem elem_monot_hyperrect_exists_terminating_run {Θ : Type*} [TopologicalSpa
 
 /-- The repair problem for a single ReLU neuron (`singleReluNeuronSpec n`) with property `φ`,
 satisfaction function `fSat`, and objective `J`. -/
-def singleReluRepairProblem (n : ℕ) (φ : Property n 1) (fSat : (Fin 1 → ℝ) → ℝ)
+@[expose] def singleReluRepairProblem (n : ℕ) (φ : Property n 1) (fSat : (Fin 1 → ℝ) → ℝ)
     (J : (singleReluNeuronSpec n).Parameters → ℝ) :
     RepairProblem (singleReluNeuronSpec n).Parameters n 1 where
   net := fcnnRealize (m := 1) (singleReluNeuronSpec n) rfl rfl
@@ -1059,22 +1064,22 @@ def singleReluRepairProblem (n : ℕ) (φ : Property n 1) (fSat : (Fin 1 → ℝ
 theorem singleReluRepairProblem_net (n : ℕ) (φ : Property n 1) (fSat : (Fin 1 → ℝ) → ℝ)
     (J : (singleReluNeuronSpec n).Parameters → ℝ) :
     (singleReluRepairProblem n φ fSat J).net =
-      fcnnRealize (m := 1) (singleReluNeuronSpec n) rfl rfl := rfl
+      fcnnRealize (m := 1) (singleReluNeuronSpec n) rfl rfl := by rfl
 
 @[simp]
 theorem singleReluRepairProblem_property (n : ℕ) (φ : Property n 1) (fSat : (Fin 1 → ℝ) → ℝ)
     (J : (singleReluNeuronSpec n).Parameters → ℝ) :
-    (singleReluRepairProblem n φ fSat J).property = φ := rfl
+    (singleReluRepairProblem n φ fSat J).property = φ := by rfl
 
 @[simp]
 theorem singleReluRepairProblem_fSat (n : ℕ) (φ : Property n 1) (fSat : (Fin 1 → ℝ) → ℝ)
     (J : (singleReluNeuronSpec n).Parameters → ℝ) :
-    (singleReluRepairProblem n φ fSat J).fSat = fSat := rfl
+    (singleReluRepairProblem n φ fSat J).fSat = fSat := by rfl
 
 @[simp]
 theorem singleReluRepairProblem_objective (n : ℕ) (φ : Property n 1) (fSat : (Fin 1 → ℝ) → ℝ)
     (J : (singleReluNeuronSpec n).Parameters → ℝ) :
-    (singleReluRepairProblem n φ fSat J).objective = J := rfl
+    (singleReluRepairProblem n φ fSat J).objective = J := by rfl
 
 /-- For a single ReLU neuron with an affine satisfaction function on a non-empty hyper-rectangle,
 every verification subproblem `V` admits a global minimiser at an extreme point of `φ.inputSet`. -/
@@ -1123,8 +1128,8 @@ theorem singleReluRepairProblem_terminating_run {n : ℕ} {φ : Property n 1}
 
 /-- The repair problem for a single sigmoid neuron (`singleSigmoidNeuronSpec n`) with property `φ`,
 satisfaction function `fSat`, and objective `J`. -/
-noncomputable def singleSigmoidRepairProblem (n : ℕ) (φ : Property n 1) (fSat : (Fin 1 → ℝ) → ℝ)
-    (J : (singleSigmoidNeuronSpec n).Parameters → ℝ) :
+@[expose] noncomputable def singleSigmoidRepairProblem (n : ℕ) (φ : Property n 1)
+    (fSat : (Fin 1 → ℝ) → ℝ) (J : (singleSigmoidNeuronSpec n).Parameters → ℝ) :
     RepairProblem (singleSigmoidNeuronSpec n).Parameters n 1 where
   net := fcnnRealize (singleSigmoidNeuronSpec n) rfl rfl
   property := φ
@@ -1180,7 +1185,7 @@ theorem singleSigmoidRepairProblem_terminating_run {n : ℕ} {φ : Property n 1}
 /-- The repair problem for a depth-1 linear classifier `A : TauCeti.Neuromanifold.MLPSpec ℝ 1`
 with input width `n` and output width `1`, property `φ`, satisfaction function `fSat`, and
 objective `J`. -/
-def linearClassifierRepairProblem {n : ℕ} (A : TauCeti.Neuromanifold.MLPSpec ℝ 1)
+@[expose] def linearClassifierRepairProblem {n : ℕ} (A : TauCeti.Neuromanifold.MLPSpec ℝ 1)
     (hn : A.width 0 = n) (hm : A.width (Fin.last 1) = 1)
     (φ : Property n 1) (fSat : (Fin 1 → ℝ) → ℝ)
     (J : A.Parameters → ℝ) : RepairProblem A.Parameters n 1 where
@@ -1303,7 +1308,7 @@ theorem linearClassifierRepairProblem_global_terminating_run {n : ℕ}
 
 /-- Direct single ReLU neuron repair problem with parameters `(w, b) ∈ ℝ^n × ℝ` and network
 `x ↦ (fun _ => reluNeuron w b x)`. -/
-def directSingleReluRepairProblem (n : ℕ) (φ : Property n 1) (fSat : (Fin 1 → ℝ) → ℝ)
+@[expose] def directSingleReluRepairProblem (n : ℕ) (φ : Property n 1) (fSat : (Fin 1 → ℝ) → ℝ)
     (J : ((Fin n → ℝ) × ℝ) → ℝ) : RepairProblem ((Fin n → ℝ) × ℝ) n 1 where
   net := fun p x _ => reluNeuron p.1 p.2 x
   property := φ
@@ -1347,7 +1352,7 @@ theorem directSingleReluRepairProblem_terminating_run {n : ℕ} {φ : Property n
 
 /-- Direct single sigmoid neuron repair problem with parameters `(w, b) ∈ ℝ^n × ℝ` and network
 `x ↦ (fun _ => sigmoidNeuron w b x)`. -/
-noncomputable def directSingleSigmoidRepairProblem (n : ℕ) (φ : Property n 1)
+@[expose] noncomputable def directSingleSigmoidRepairProblem (n : ℕ) (φ : Property n 1)
     (fSat : (Fin 1 → ℝ) → ℝ) (J : ((Fin n → ℝ) × ℝ) → ℝ) :
     RepairProblem ((Fin n → ℝ) × ℝ) n 1 where
   net := fun p x _ => sigmoidNeuron p.1 p.2 x
@@ -1393,10 +1398,10 @@ theorem directSingleSigmoidRepairProblem_terminating_run {n : ℕ} {φ : Propert
 /-! ### Non-Degenerate Two-Dimensional Benchmark Instantiation -/
 
 /-- Lower corner `(-1, -1)` of the two-dimensional benchmark hyper-rectangle. -/
-def benchmarkBoxLower : Fin 2 → ℝ := ![-1, -1]
+@[expose] def benchmarkBoxLower : Fin 2 → ℝ := ![-1, -1]
 
 /-- Upper corner `(1, 1)` of the two-dimensional benchmark hyper-rectangle. -/
-def benchmarkBoxUpper : Fin 2 → ℝ := ![1, 1]
+@[expose] def benchmarkBoxUpper : Fin 2 → ℝ := ![1, 1]
 
 /-- Strict coordinate ordering `-1 < 1` on the two-dimensional benchmark hyper-rectangle. -/
 theorem benchmarkBox_lt : ∀ i : Fin 2, benchmarkBoxLower i < benchmarkBoxUpper i := by
@@ -1404,7 +1409,7 @@ theorem benchmarkBox_lt : ∀ i : Fin 2, benchmarkBoxLower i < benchmarkBoxUpper
   fin_cases i <;> norm_num [benchmarkBoxLower, benchmarkBoxUpper]
 
 /-- Two-dimensional output-nonnegativity property on `[-1, 1]^2`. -/
-def benchmarkProperty : Property 2 1 where
+@[expose] def benchmarkProperty : Property 2 1 where
   inputSet := hyperRectangle benchmarkBoxLower benchmarkBoxUpper
   outputSet := {y | 0 ≤ y 0}
 

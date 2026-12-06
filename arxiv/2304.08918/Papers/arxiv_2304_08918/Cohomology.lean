@@ -1049,6 +1049,15 @@ noncomputable def matrixComplexSigmaTauCohomologyZeroEquiv
         σ.toAlgHom τ.toAlgHom 0 ≃ₗ[ℂ] ℂ :=
   matrixSigmaTauCohomologyZeroEquiv σ τ
 
+/-- Degeneracy at `N = 0` for Proposition 3.6: when `N = 0`, `M_0(ℂ) = {0}`, so
+$H^0_{(\sigma,\tau)}(M_0(\mathbb{C}))$ is subsingleton and not isomorphic to `ℂ`
+(justifying `[NeZero N]` in `matrixComplexSigmaTauCohomologyZeroEquiv`). -/
+theorem subsingleton_matrixComplex_sigmaTauCohomology_zero_dim_zero
+    (σ τ : Matrix (Fin 0) (Fin 0) ℂ →ₐ[ℂ] Matrix (Fin 0) (Fin 0) ℂ) :
+    Subsingleton (SigmaTauCohomology ℂ (Matrix (Fin 0) (Fin 0) ℂ) (Matrix (Fin 0) (Fin 0) ℂ)
+      σ τ 0) :=
+  (sigmaTauCohomologyZeroEquiv σ τ).toEquiv.subsingleton
+
 end Prop36
 
 /-! ### Proposition 3.7: Vanishing of positive-degree cohomology for matrix algebras -/

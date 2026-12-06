@@ -24,79 +24,79 @@ This module formalizes the probabilistic guarantees and asymptotic convergence t
 al. (*Data-driven Distributionally Robust Optimization over Time*, `arXiv:2304.05377v1`, Section
 2.4 and Appendix A.1):
 
-1. **Distribution inclusion (`\label{thm:dist_incl}`)**: finite-sample and uniform horizon-wide
+1. **Distribution inclusion (Lemma 6.1)**: finite-sample and uniform horizon-wide
    containment guarantees (`thm_dist_incl_l2`, `thm_dist_incl_kernel`, `thm_dist_incl_uniform_l2`,
    `thm_dist_incl_uniform_kernel`) for `l2AmbiguitySetSeq` and `kernelAmbiguitySetSeq`.
-2. **Finite-sample out-of-sample guarantee (`\label{thm:finite_guaran}`)**:
+2. **Finite-sample out-of-sample guarantee (Lemma 6.2)**:
    `thm_finite_guaran`, `thm_finite_guaran_of_isDroOverTimeSeq`, and unconditional i.i.d.
    instantiations `thm_finite_guaran_l2` and `thm_finite_guaran_kernel`.
-3. **Convergence of distributions (`\label{lem:conv_of_distr}`)**: `ambRadiusToTrue`, deterministic
+3. **Convergence of distributions (Lemma 6.4)**: `ambRadiusToTrue`, deterministic
    shrinking bounds (`ambRadiusToTrue_l2AmbiguitySet_le`, `ambRadiusToTrue_kernelAmbiguitySet_le`,
    `ambRadiusToTrue_ciAmbiguitySet_le`), radius decay limits (`tendsto_l2Radius_deltaSeq`,
    `tendsto_kernelRadius_deltaSeq`, `tendsto_ciRadius_deltaSeq`), and Borel–Cantelli almost-sure
    shrinkage `lem_conv_of_distr` with instantiations `lem_conv_of_distr_l2`,
    `lem_conv_of_distr_kernel`, and `lem_conv_of_distr_ci`.
-4. **Asymptotic consistency (`\label{thm:asymp_consis}`)**: `thm_asymp_consis`, compactness
+4. **Asymptotic consistency (Theorem 2.2)**: `thm_asymp_consis`, compactness
    specialization `thm_asymp_consis_of_isCompact`, shifted-index (`P (t - 1) ω`) variants matching
-   Algorithm 1 (`Alg:DRO_over_time_draft`), and instantiations for all three ambiguity-set families.
-5. **Convergence of optimal solutions (`\label{thm:soln_conv}`)**: `thm_soln_conv`, existence of
+   Algorithm 1, and instantiations for all three ambiguity-set families.
+5. **Convergence of optimal solutions (Theorem 2.3)**: `thm_soln_conv`, existence of
    optimal cluster points `thm_soln_conv_exists`, shifted `IsDroOverTimeSeq` variants,
    instantiations for all three ambiguity-set families, and a joint `Fin 2` i.i.d. witness
    `exists_convergence_fin_two` on `fin2NonDiagKernel`.
 
 ## Main declarations
 
-- `Papers.«arxiv-2304.05377».thm_dist_incl_l2`,
-  `Papers.«arxiv-2304.05377».thm_dist_incl_kernel`,
-  `Papers.«arxiv-2304.05377».thm_dist_incl_uniform_l2`,
-  `Papers.«arxiv-2304.05377».thm_dist_incl_uniform_kernel`
-- `Papers.«arxiv-2304.05377».droInnerVal_eq_droOptVal_of_isMinOn`,
-  `Papers.«arxiv-2304.05377».expectedObj_le_droOptVal_of_mem_of_isMinOn`,
-  `Papers.«arxiv-2304.05377».thm_finite_guaran`,
-  `Papers.«arxiv-2304.05377».thm_finite_guaran_l2`,
-  `Papers.«arxiv-2304.05377».thm_finite_guaran_kernel`
-- `Papers.«arxiv-2304.05377».ambRadiusToTrue`,
-  `Papers.«arxiv-2304.05377».ambRadiusToTrue_l2AmbiguitySet_le`,
-  `Papers.«arxiv-2304.05377».ambRadiusToTrue_kernelAmbiguitySet_le`,
-  `Papers.«arxiv-2304.05377».ambRadiusToTrue_ciAmbiguitySet_le`,
-  `Papers.«arxiv-2304.05377».tendsto_l2Radius_deltaSeq`,
-  `Papers.«arxiv-2304.05377».tendsto_kernelRadius_deltaSeq`,
-  `Papers.«arxiv-2304.05377».tendsto_ciRadius_deltaSeq`,
-  `Papers.«arxiv-2304.05377».lem_conv_of_distr`,
-  `Papers.«arxiv-2304.05377».lem_conv_of_distr_l2`,
-  `Papers.«arxiv-2304.05377».lem_conv_of_distr_kernel`,
-  `Papers.«arxiv-2304.05377».lem_conv_of_distr_ci`
-- `Papers.«arxiv-2304.05377».thm_asymp_consis`,
-  `Papers.«arxiv-2304.05377».thm_asymp_consis_of_isCompact`,
-  `Papers.«arxiv-2304.05377».thm_asymp_consis_l2`,
-  `Papers.«arxiv-2304.05377».thm_asymp_consis_kernel`,
-  `Papers.«arxiv-2304.05377».thm_asymp_consis_ci`
-- `Papers.«arxiv-2304.05377».thm_soln_conv`,
-  `Papers.«arxiv-2304.05377».thm_soln_conv_exists`,
-  `Papers.«arxiv-2304.05377».thm_soln_conv_l2`,
-  `Papers.«arxiv-2304.05377».thm_soln_conv_kernel`,
-  `Papers.«arxiv-2304.05377».thm_soln_conv_ci`,
-  `Papers.«arxiv-2304.05377».exists_convergence_fin_two`
+- `Papers.arxiv_2304_05377.thm_dist_incl_l2`,
+  `Papers.arxiv_2304_05377.thm_dist_incl_kernel`,
+  `Papers.arxiv_2304_05377.thm_dist_incl_uniform_l2`,
+  `Papers.arxiv_2304_05377.thm_dist_incl_uniform_kernel`
+- `Papers.arxiv_2304_05377.droInnerVal_eq_droOptVal_of_isMinOn`,
+  `Papers.arxiv_2304_05377.expectedObj_le_droOptVal_of_mem_of_isMinOn`,
+  `Papers.arxiv_2304_05377.thm_finite_guaran`,
+  `Papers.arxiv_2304_05377.thm_finite_guaran_l2`,
+  `Papers.arxiv_2304_05377.thm_finite_guaran_kernel`
+- `Papers.arxiv_2304_05377.ambRadiusToTrue`,
+  `Papers.arxiv_2304_05377.ambRadiusToTrue_l2AmbiguitySet_le`,
+  `Papers.arxiv_2304_05377.ambRadiusToTrue_kernelAmbiguitySet_le`,
+  `Papers.arxiv_2304_05377.ambRadiusToTrue_ciAmbiguitySet_le`,
+  `Papers.arxiv_2304_05377.tendsto_l2Radius_deltaSeq`,
+  `Papers.arxiv_2304_05377.tendsto_kernelRadius_deltaSeq`,
+  `Papers.arxiv_2304_05377.tendsto_ciRadius_deltaSeq`,
+  `Papers.arxiv_2304_05377.lem_conv_of_distr`,
+  `Papers.arxiv_2304_05377.lem_conv_of_distr_l2`,
+  `Papers.arxiv_2304_05377.lem_conv_of_distr_kernel`,
+  `Papers.arxiv_2304_05377.lem_conv_of_distr_ci`
+- `Papers.arxiv_2304_05377.thm_asymp_consis`,
+  `Papers.arxiv_2304_05377.thm_asymp_consis_of_isCompact`,
+  `Papers.arxiv_2304_05377.thm_asymp_consis_l2`,
+  `Papers.arxiv_2304_05377.thm_asymp_consis_kernel`,
+  `Papers.arxiv_2304_05377.thm_asymp_consis_ci`
+- `Papers.arxiv_2304_05377.thm_soln_conv`,
+  `Papers.arxiv_2304_05377.thm_soln_conv_exists`,
+  `Papers.arxiv_2304_05377.thm_soln_conv_l2`,
+  `Papers.arxiv_2304_05377.thm_soln_conv_kernel`,
+  `Papers.arxiv_2304_05377.thm_soln_conv_ci`,
+  `Papers.arxiv_2304_05377.exists_convergence_fin_two`
 
 ## Source correspondence
 
-- `extension.tex`, `\label{thm:dist_incl}`: `thm_dist_incl_l2`, `thm_dist_incl_kernel`,
+- `extension.tex`, Lemma 6.1: `thm_dist_incl_l2`, `thm_dist_incl_kernel`,
   `thm_dist_incl_uniform_finite_l2`, `thm_dist_incl_uniform_l2`,
   `thm_dist_incl_uniform_finite_kernel`, `thm_dist_incl_uniform_kernel`.
-- `extension.tex`, `\label{thm:finite_guaran}`: `thm_finite_guaran`,
+- `extension.tex`, Lemma 6.2: `thm_finite_guaran`,
   `thm_finite_guaran_of_isDroOverTimeSeq`, `thm_finite_guaran_l2`, `thm_finite_guaran_kernel`.
-- `extension.tex`, `\label{lem:conv_of_distr}`: `ambRadiusToTrue`, `lem_conv_of_distr`,
+- `extension.tex`, Lemma 6.4: `ambRadiusToTrue`, `lem_conv_of_distr`,
   `lem_conv_of_distr_l2`, `lem_conv_of_distr_kernel`, `lem_conv_of_distr_ci`. The confidence
   interval radius bound `ambRadiusToTrue_ciAmbiguitySet_le_log` uses the sharp factor
   `4 * log (π * t / √(6 * δ))` inherited from `stdNormQuantile_sq_le`.
-- `data_driven_dro_v2.tex`, `\label{thm:asymp_consis}` and `extension.tex`, Proof of
-  `thm:asymp_consis`: `abs_expectedObj_sub_expectedObj_le`, `thm_asymp_consis`,
+- `data_driven_dro_v2.tex`, Theorem 2.2 and `extension.tex`, Proof of
+  Theorem 2.2: `abs_expectedObj_sub_expectedObj_le`, `thm_asymp_consis`,
   `thm_asymp_consis_of_isCompact`, `thm_asymp_consis_l2`, `thm_asymp_consis_kernel`,
   `thm_asymp_consis_ci`, plus shifted-index `P (t - 1) ω` variants (`thm_asymp_consis_shift*`).
   The Cauchy–Schwarz bound `abs_expectedObj_sub_expectedObj_le` carries the sharp factor
   `√|S| * G` from `∑ s, f x s ^ 2 ≤ |S| * G ^ 2`.
-- `data_driven_dro_v2.tex`, `\label{thm:soln_conv}` and `extension.tex`, Proof of
-  `thm:soln_conv`: `thm_soln_conv`, `thm_soln_conv_exists`, `thm_soln_conv_l2`,
+- `data_driven_dro_v2.tex`, Theorem 2.3 and `extension.tex`, Proof of
+  Theorem 2.3: `thm_soln_conv`, `thm_soln_conv_exists`, `thm_soln_conv_l2`,
   `thm_soln_conv_kernel`, `thm_soln_conv_ci`, and shifted `IsDroOverTimeSeq` variants.
 
 ## Formalization notes
@@ -708,11 +708,13 @@ theorem ae_eventually_mem_kernelAmbiguitySetSeq {Ω S : Type*} [MeasurableSpace 
     (fun t _ ↦ (measurableSet_mem_kernelAmbiguitySetSeq M C hX pStar δ t).nullMeasurableSet)
     (thm_dist_incl_kernel hM hdiag hX h_indep hpStar hlaw hδ0 hδ1)
 
-/-- **Convergence of distributions**: if failure events `{ω | pStar ∉ P t ω}` have summable
-measure, `pStar ∈ P t ω` bounds `ambRadiusToTrue (P t ω) pStar ≤ r t` for `t ≥ 1`, and `r t → 0`,
-then almost surely `ambRadiusToTrue (P t ω) pStar → 0` as `t → ∞`. -/
+/-- **Convergence of distributions**: if `P t ω ⊆ probSimplex S`, failure events
+`{ω | pStar ∉ P t ω}` have summable measure, `pStar ∈ P t ω` bounds
+`ambRadiusToTrue (P t ω) pStar ≤ r t` for `t ≥ 1`, and `r t → 0`, then almost surely
+`ambRadiusToTrue (P t ω) pStar → 0` as `t → ∞`. -/
 theorem lem_conv_of_distr {Ω S : Type*} [MeasurableSpace Ω] [Fintype S]
     {μ : Measure Ω} {P : ℕ → Ω → Set (S → ℝ)} {pStar : S → ℝ} {r : ℕ → ℝ}
+    (hP_sub : ∀ ω t, P t ω ⊆ probSimplex S)
     (hsum : ∑' t, μ {ω | pStar ∉ P t ω} ≠ ⊤)
     (hP_bound : ∀ t, 1 ≤ t → ∀ ω, pStar ∈ P t ω → ambRadiusToTrue (P t ω) pStar ≤ r t)
     (hr : Tendsto r atTop (𝓝 0)) :
@@ -720,6 +722,7 @@ theorem lem_conv_of_distr {Ω S : Type*} [MeasurableSpace Ω] [Fintype S]
   have hbc : ∀ᵐ ω ∂μ, ∀ᶠ t in atTop, pStar ∈ P t ω := by
     simpa using (lemma_borel_cantelli hsum).2
   filter_upwards [hbc] with ω hω
+  have _ := fun t ↦ bddAbove_l2Norm_image_of_subset (hP_sub ω t) pStar
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hr
     (Eventually.of_forall fun t ↦ ambRadiusToTrue_nonneg (P t ω) pStar) ?_
   filter_upwards [eventually_ge_atTop 1, hω] with t ht hmem
@@ -736,7 +739,7 @@ theorem lem_conv_of_distr_l2 {Ω S : Type*} [MeasurableSpace Ω] [Fintype S]
   have hsum := tsum_measure_notMem_ne_top_of_containment hδ0.le
     (fun t _ ↦ (measurableSet_mem_l2AmbiguitySetSeq hX pStar δ t).nullMeasurableSet)
     (thm_dist_incl_l2 hX h_indep hpStar hlaw hδ0 hδ1)
-  refine lem_conv_of_distr hsum ?_
+  refine lem_conv_of_distr (fun ω t ↦ l2AmbiguitySetSeq_subset_probSimplex X δ t ω) hsum ?_
     (by simpa only [mul_zero] using (tendsto_l2Radius_deltaSeq S hδ0).const_mul 2)
   intro t ht ω hmem
   have ht0 : t ≠ 0 := by omega
@@ -764,7 +767,8 @@ theorem lem_conv_of_distr_kernel {Ω S : Type*} [MeasurableSpace Ω] [Fintype S]
       Real.sqrt hM.isHermitian.minEigenvalue) atTop (𝓝 0) := by
     simpa using ((tendsto_kernelRadius_deltaSeq C hδ0).const_mul 2).div_const
       (Real.sqrt hM.isHermitian.minEigenvalue)
-  refine lem_conv_of_distr hsum ?_ hr
+  refine lem_conv_of_distr (fun ω t ↦ kernelAmbiguitySetSeq_subset_probSimplex M C X δ t ω) hsum ?_
+    hr
   intro t ht ω hmem
   have ht0 : t ≠ 0 := by omega
   have hmem' : pStar ∈ kernelAmbiguitySet M (empiricalDist X t ω)
@@ -780,7 +784,8 @@ theorem lem_conv_of_distr_ci_of_tsum {Ω S : Type*} [MeasurableSpace Ω] [Fintyp
     (hsum : ∑' t, μ {ω | pStar ∉ ciAmbiguitySet (pHat t ω) δ t} ≠ ⊤) :
     ∀ᵐ ω ∂μ, Tendsto (fun t ↦ ambRadiusToTrue (ciAmbiguitySet (pHat t ω) δ t) pStar)
       atTop (𝓝 0) :=
-  lem_conv_of_distr hsum (fun _ ht _ hmem ↦ ambRadiusToTrue_ciAmbiguitySet_le ht hmem)
+  lem_conv_of_distr (fun ω t ↦ ciAmbiguitySet_subset_probSimplex (pHat t ω) δ t) hsum
+    (fun _ ht _ hmem ↦ ambRadiusToTrue_ciAmbiguitySet_le ht hmem)
     (tendsto_ciAmbRadius_deltaSeq S hδ0 hδ1)
 
 /-- Almost-sure convergence of confidence-interval ambiguity sets `ciAmbiguitySet` to `{pStar}`
@@ -798,7 +803,7 @@ theorem lem_conv_of_distr_ci {Ω S : Type*} [MeasurableSpace Ω] [Fintype S]
 
 end ConvergenceOfDistributions
 
-/-! ### 4. Asymptotic Consistency (`\label{thm:asymp_consis}`) -/
+/-! ### 4. Asymptotic Consistency (Theorem 2.2) -/
 
 section AsymptoticConsistency
 
@@ -941,7 +946,7 @@ theorem thm_asymp_consis_of_isCompact {Ω χ S : Type*} [MeasurableSpace Ω] [To
   obtain ⟨G, -, hG⟩ := exists_uniform_bound_of_isCompact hX_comp hf_cont
   exact thm_asymp_consis hX_ne hG hpStar hP_sub h_ae_mem h_ae_rad
 
-/-- Asymptotic consistency for $\ell_2$-norm ambiguity sets (`\label{thm:asymp_consis}`). -/
+/-- Asymptotic consistency for $\ell_2$-norm ambiguity sets (Theorem 2.2). -/
 theorem thm_asymp_consis_l2 {Ω χ S : Type*} [MeasurableSpace Ω] [Fintype S]
     [DecidableEq S] [MeasurableSpace S] [MeasurableSingletonClass S]
     {μ : Measure Ω} [IsProbabilityMeasure μ] {f : χ → S → ℝ} {X : Set χ} {G : ℝ}
@@ -972,7 +977,7 @@ theorem thm_asymp_consis_shift_l2 {Ω χ S : Type*} [MeasurableSpace Ω]
   exact hω.comp tendsto_sub_one_atTop
 
 /-- Asymptotic consistency for positive-definite kernel-based ambiguity sets
-(`\label{thm:asymp_consis}`). -/
+(Theorem 2.2). -/
 theorem thm_asymp_consis_kernel {Ω χ S : Type*} [MeasurableSpace Ω]
     [Fintype S] [DecidableEq S] [MeasurableSpace S] [MeasurableSingletonClass S]
     {μ : Measure Ω} [IsProbabilityMeasure μ] {f : χ → S → ℝ} {X : Set χ} {G : ℝ}
@@ -1006,7 +1011,7 @@ theorem thm_asymp_consis_shift_kernel {Ω χ S : Type*} [MeasurableSpace Ω]
   exact hω.comp tendsto_sub_one_atTop
 
 /-- Asymptotic consistency for confidence-interval ambiguity sets under per-round containment
-(`\label{thm:asymp_consis}`). -/
+(Theorem 2.2). -/
 theorem thm_asymp_consis_ci {Ω χ S : Type*} [MeasurableSpace Ω] [Fintype S]
     {μ : Measure Ω} [IsProbabilityMeasure μ] {f : χ → S → ℝ} {X : Set χ} {G : ℝ}
     (hX_ne : X.Nonempty) (hf : ∀ x ∈ X, ∀ s, |f x s| ≤ G)
@@ -1038,7 +1043,7 @@ theorem thm_asymp_consis_shift_ci {Ω χ S : Type*} [MeasurableSpace Ω]
 
 end AsymptoticConsistency
 
-/-! ### 5. Convergence of Optimal Solutions (`\label{thm:soln_conv}`) -/
+/-! ### 5. Convergence of Optimal Solutions (Theorem 2.3) -/
 
 section SolutionConvergence
 

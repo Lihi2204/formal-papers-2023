@@ -31,13 +31,13 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 /-!
 # Far-Field Radial Asymptotics via the Lambert $W$ Function
 
-This module formalizes Section 5 (`\label{sec:ND}`, Footnote 4, and Figure 1) of Shigeru Takata and
+This module formalizes Section 5 (Footnote 4, and Figure 1) of Shigeru Takata and
 Aoto Takahashi, *Note on the summational invariant and corresponding local Maxwellian for the
 Enskog equation* (`arXiv:2312.03183`, `Note20231128.tex`), covering the normalized molecular volume
 fraction, the two-term radial Taylor expansion and spherical surface integral leading to the
 far-field differential equation, the exact Navier--Stokes--Fourier hydrostatic balance with the
 Boltzmann--Enskog equation of state, the closed-form Lambert $W$ radial density
-profile (`\eqref{eq:LW}`) and its general-solution uniqueness, the sub-Boltzmann growth comparison
+profile (Eq. (61)) and its general-solution uniqueness, the sub-Boltzmann growth comparison
 against the classical Boltzmann centrifugal Gaussian profile, and the sharp quadratic far-field
 asymptotic law as $P \to \infty$.
 
@@ -57,7 +57,7 @@ asymptotic law as $P \to \infty$.
   state $p = \rho R T [1 + \frac{2\pi}{3}\frac{\sigma^3}{m}\rho]$ and equivalence between radial
   centrifugal hydrostatic balance $\frac{dp}{dP} = \rho P \omega^2$ and the far-field ODE.
 * `lambertWRadialProfile`, `lambertWRadialProfile_eq_mul_lambertW`, `lambertWRadialProfile_pos`:
-  exact Lambert $W$ radial density profile (`\eqref{eq:LW}`), simplification via $W_0$, and strict
+  exact Lambert $W$ radial density profile (Eq. (61)), simplification via $W_0$, and strict
   positivity.
 * `hasDerivAt_lambertWRadialProfile_log_add_linear`, `eq_lambertWRadialProfile_of_ode`: forward ODE
   verification and converse uniqueness showing every positive solution equals
@@ -75,15 +75,15 @@ asymptotic law as $P \to \infty$.
 ## Source correspondence
 
 * `Note20231128.tex` (`arXiv:2312.03183`):
-  - `\label{sec:ND}` (lines 959–963): `shiftedRadialDist`, `shiftedRadialDist_taylor_zero`,
+  - Section 5 (lines 959–963): `shiftedRadialDist`, `shiftedRadialDist_taylor_zero`,
     `farField_taylor_spherical_integral`.
-  - `\label{fn:4}` (line 963): `boltzmannEnskogPressure`, `hydrostatic_balance_iff_farField_ode`,
+  - Footnote 4 (line 963): `boltzmannEnskogPressure`, `hydrostatic_balance_iff_farField_ode`,
     `eq_lambertWRadialProfile_of_ode`.
-  - `\label{eq:LW}` (lines 965–967): `lambertWRadialProfile`,
+  - Eq. (61) (lines 965–967): `lambertWRadialProfile`,
     `lambertWRadialProfile_eq_mul_lambertW`, `hasDerivAt_lambertWRadialProfile_log_add_linear`.
-  - `\label{sec:ND}` (lines 954–981): `strictMonoOn_lambertWRadialProfile_Ici`,
+  - Section 5 (lines 954–981): `strictMonoOn_lambertWRadialProfile_Ici`,
     `tendsto_lambertWRadialProfile_atTop`, `tendsto_lambertWRadialProfile_div_sq`.
-  - `\label{fig:1}` (lines 992–997): `normalizedDensity`, `closePackingFraction`,
+  - Figure 1 (lines 992–997): `normalizedDensity`, `closePackingFraction`,
     `boltzmannRadialProfile`, `boltzmannRadialProfile_zero_omega`,
     `hasDerivAt_boltzmannRadialProfile_log_ode`, `lambertWRadialProfile_zero_eq`,
     `lambertWRadialProfile_lt_boltzmannRadialProfile`.
@@ -91,7 +91,7 @@ asymptotic law as $P \to \infty$.
 ## Formalization Notes
 
 * In `Note20231128.tex` (`arXiv:2312.03183`, line 980), the far-field quadratic asymptotic of
-  `\eqref{eq:LW}` as $P \to \infty$ is stated with coefficient $C \omega^2 / (2 R T)$; the
+  Eq. (61) as $P \to \infty$ is stated with coefficient $C \omega^2 / (2 R T)$; the
   factor $C$ cancels against the prefactor $\frac{4\pi}{3}\frac{\sigma^3}{m} C$ inside $W_0$,
   yielding the sharp limit $\frac{3 m \omega^2}{8 \pi \sigma^3 R T}$ proved in
   `tendsto_lambertWRadialProfile_div_sq`.
@@ -233,7 +233,7 @@ private lemma integral_sphereMeasure_of_odd (g : Vec3 → ℝ) (hodd : ∀ x : V
   rw [integral_neg] at h1
   linarith
 
-/-- Evaluation of the two-term Taylor spherical integral in `\eqref{eq:ubd_tube}`
+/-- Evaluation of the two-term Taylor spherical integral in Eq. (39)
 (`Note20231128.tex`, lines 960–966): for any unit radial basis vector $\bm{e}_P \in \mathbb{R}^3$
 and azimuthal vector $\bm{e}_\phi \in \mathbb{R}^3$,
 $$-\frac{\sigma^2}{m} \int_{S^2} (\bm{\alpha}\cdot\bm{e}_P)
@@ -350,7 +350,7 @@ theorem hydrostatic_balance_iff_farField_ode {R T P ρ' : ℝ} {ρ : ℝ → ℝ
         rw [← hid, h, sub_self, mul_zero]
       exact sub_eq_zero.mp h0
 
-/-! ### Lambert $W$ radial density profile and ODE uniqueness (`\eqref{eq:LW}`) -/
+/-! ### Lambert $W$ radial density profile and ODE uniqueness (Eq. (61)) -/
 
 /-- Exact Lambert $W$ radial density profile for the two-term Taylor approximation (and exact
 Navier--Stokes--Fourier hydrostatic balance) of the Boltzmann--Enskog rigid-body rotation equation:
@@ -500,7 +500,7 @@ theorem hasDerivAt_lambertWRadialProfile_log_add_linear {σ m R T ω C : ℝ}
   field_simp [hR.ne', hT.ne', h1W_ne]
   ring
 
-/-- Converse general-solution uniqueness for `\eqref{eq:LW}` (`Note20231128.tex`, lines 963–967):
+/-- Converse general-solution uniqueness for Eq. (61) (`Note20231128.tex`, lines 963–967):
 every strictly positive differentiable solution $\rho : \mathbb{R} \to \mathbb{R}$ of
 $-P\frac{\omega^2}{R T} + \frac{\rho'(P)}{\rho(P)} = -\frac{4\pi}{3}\frac{\sigma^3}{m}\rho'(P)$
 coincides with `lambertWRadialProfile σ m R T ω C` for
@@ -580,7 +580,7 @@ theorem boltzmannRadialProfile_zero_omega (R T ρ₀ P : ℝ) :
   simp [boltzmannRadialProfile_def]
 
 /-- Exact differential equation satisfied by `boltzmannRadialProfile` (corresponding to
-`\eqref{eq:ubd_tube}` with the right-hand side omitted, `Note20231128.tex`, lines 995–996):
+Eq. (39) with the right-hand side omitted, `Note20231128.tex`, lines 995–996):
 $-P \frac{\omega^2}{R T} + \frac{d \ln \rho_{\mathrm{B}}}{d P} = 0$. -/
 theorem hasDerivAt_boltzmannRadialProfile_log_ode {R T ρ₀ : ℝ}
     (hR : 0 < R) (hT : 0 < T) (hρ₀ : 0 < ρ₀) (ω P : ℝ) :

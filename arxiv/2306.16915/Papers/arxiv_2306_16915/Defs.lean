@@ -40,11 +40,10 @@ transport, prefix truncation, strong-to-weak bounds, and concrete nontrivial wit
 
 ## Source correspondence
 
-`mergerdefs.tex` (`\label{sec2}`, `\label{def:somewhere-src}`,
-`\label{def:s-wheresrc}`, `\label{def-ntd-merger}`, `\label{def-ex-multimerger}`).
+`mergerdefs.tex` (Section 2, Definitions 2–5, lines 3–70).
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators ENNReal
 
@@ -182,6 +181,7 @@ theorem bind_uniformFintype_map_comm [Fintype β] [Nonempty β] (X : PMF α) (E 
   exact PMF.bind_comm X (PMF.uniformFintype β) (fun x j ↦ PMF.pure (E x j))
 
 /-- Canonical bijection `Fin (2 ^ n) ≃ (Fin n → Bool)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def finTwoPowEquivBoolVec (n : ℕ) : Fin (2 ^ n) ≃ (Fin n → Bool) :=
   (Fintype.equivFinOfCardEq (by simp : Fintype.card (Fin n → Bool) = 2 ^ n)).symm
 
@@ -196,6 +196,7 @@ end UniformPushforward
 section PrefixTruncation
 
 /-- Truncation of an `n`-bit string to its `m`-bit prefix when `m ≤ n`. -/
+@[expose, nolint defsWithUnderscore]
 def prefixTrunc {n m : ℕ} (hmn : m ≤ n) (x : Fin n → Bool) : Fin m → Bool :=
   fun i ↦ x (Fin.castLE hmn i)
 
@@ -220,6 +221,7 @@ section RandomSources
 
 /-- A `t`-part `D`-valued joint distribution `X` is a somewhere-random source if some coordinate
 `i : Fin t` has uniform marginal distribution over `D`. -/
+@[expose, nolint defsWithUnderscore]
 def IsSomewhereRandomSource {D : Type*} [Fintype D] [Nonempty D]
     (t : ℕ) (X : PMF (Fin t → D)) : Prop :=
   ∃ i : Fin t, X.map (fun x ↦ x i) = PMF.uniformFintype D
@@ -267,6 +269,7 @@ theorem isSomewhereRandomSource_of_fun {D : Type*} [Fintype D] [Nonempty D]
   rw [PMF.map_comp, show (fun x : Fin t → D ↦ x i₀) ∘ g = id from funext hg, PMF.map_id]⟩
 
 /-- The `2`-part source `(X, f(X))` where `X` is uniform on `D`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def pairFirstSource {D : Type*} [Fintype D] [Nonempty D] (f : D → D) :
     PMF (Fin 2 → D) := (PMF.uniformFintype D).map fun x ↦ ![x, f x]
 
@@ -280,6 +283,7 @@ theorem isSomewhereRandomSource_pairFirstSource {D : Type*} [Fintype D] [Nonempt
   isSomewhereRandomSource_of_fun 0 (fun x ↦ ![x, f x]) fun _ ↦ rfl
 
 /-- The `2`-part source `(f(Y), Y)` where `Y` is uniform on `D`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def pairSecondSource {D : Type*} [Fintype D] [Nonempty D] (f : D → D) :
     PMF (Fin 2 → D) := (PMF.uniformFintype D).map fun y ↦ ![f y, y]
 
@@ -294,6 +298,7 @@ theorem isSomewhereRandomSource_pairSecondSource {D : Type*} [Fintype D] [Nonemp
 
 /-- A `t`-part `D`-valued joint distribution `X` is an `s`-where random source if `0 < s` and
 some `s` distinct coordinates `ι : Fin s ↪ Fin t` are jointly uniform over `Fin s → D`. -/
+@[expose, nolint defsWithUnderscore]
 def IsSWhereRandomSource {D : Type*} [Fintype D] [Nonempty D] (t s : ℕ)
     (X : PMF (Fin t → D)) : Prop :=
   0 < s ∧ ∃ ι : Fin s ↪ Fin t, X.map (fun x j ↦ x (ι j)) = PMF.uniformFintype (Fin s → D)
@@ -374,6 +379,7 @@ section ExtractingMergersOn
 variable {A B C A₁ B₁ C₁ A₂ B₂ C₂ : Type*}
 
 /-- Strong `ε`-extracting merger on general finite types `A, B, C` (`A, C` nonempty). -/
+@[expose, nolint defsWithUnderscore]
 def IsStrongExtractingMergerOn [Fintype A] [Nonempty A] [Fintype B]
     [Fintype C] [Nonempty C] {t : ℕ} (ε : ℝ) (E : (Fin t → A) → B → C) : Prop :=
   ∀ X : PMF (Fin t → A), IsSomewhereRandomSource t X →
@@ -389,6 +395,7 @@ def IsStrongExtractingMergerOn [Fintype A] [Nonempty A] [Fintype B]
           (X.map fun x ↦ E x j) (PMF.uniformFintype C) ≤ ε) := Iff.rfl
 
 /-- Weak `ε`-extracting merger on general finite nonempty types `A, B, C`. -/
+@[expose, nolint defsWithUnderscore]
 def IsWeakExtractingMergerOn [Fintype A] [Nonempty A] [Fintype B] [Nonempty B]
     [Fintype C] [Nonempty C] {t : ℕ} (ε : ℝ) (E : (Fin t → A) → B → C) : Prop :=
   ∀ X : PMF (Fin t → A), IsSomewhereRandomSource t X → Computability.statisticalDistance
@@ -402,6 +409,7 @@ def IsWeakExtractingMergerOn [Fintype A] [Nonempty A] [Fintype B] [Nonempty B]
         (PMF.uniformFintype C) ≤ ε) := Iff.rfl
 
 /-- Strong `(ε, s)`-extracting multimerger on general finite types `A, B, C` (`A, C` nonempty). -/
+@[expose, nolint defsWithUnderscore]
 def IsStrongExtractingMultimergerOn [Fintype A] [Nonempty A] [Fintype B]
     [Fintype C] [Nonempty C] {t : ℕ} (ε : ℝ) (s : ℕ) (E : (Fin t → A) → B → C) : Prop :=
   ∀ X : PMF (Fin t → A), IsSWhereRandomSource t s X →
@@ -417,6 +425,7 @@ def IsStrongExtractingMultimergerOn [Fintype A] [Nonempty A] [Fintype B]
           (X.map fun x ↦ E x j) (PMF.uniformFintype C) ≤ ε) := Iff.rfl
 
 /-- Weak `(ε, s)`-extracting multimerger on general finite nonempty types `A, B, C`. -/
+@[expose, nolint defsWithUnderscore]
 def IsWeakExtractingMultimergerOn [Fintype A] [Nonempty A] [Fintype B] [Nonempty B]
     [Fintype C] [Nonempty C] {t : ℕ} (ε : ℝ) (s : ℕ) (E : (Fin t → A) → B → C) : Prop :=
   ∀ X : PMF (Fin t → A), IsSWhereRandomSource t s X → Computability.statisticalDistance
@@ -430,6 +439,7 @@ def IsWeakExtractingMultimergerOn [Fintype A] [Nonempty A] [Fintype B] [Nonempty
         (PMF.uniformFintype C) ≤ ε) := Iff.rfl
 
 /-- Transport a merger/multimerger along alphabet, seed, and output equivalences. -/
+@[expose, nolint defsWithUnderscore]
 def transportMerger {t : ℕ} (eA : A₂ ≃ A₁) (eB : B₂ ≃ B₁) (eC : C₁ ≃ C₂)
     (E : (Fin t → A₁) → B₁ → C₁) (x : Fin t → A₂) (j : B₂) : C₂ :=
   eC (E (fun i ↦ eA (x i)) (eB j))
@@ -651,6 +661,7 @@ end ExtractingMergersOn
 section ExtractingMergers
 
 /-- Strong `(n, t, d, m, ε)`-extracting merger on `{0,1}^n`. -/
+@[expose, nolint defsWithUnderscore]
 def IsStrongExtractingMerger {n t d m : ℕ} (ε : ℝ)
     (E : (Fin t → Fin n → Bool) → (Fin d → Bool) → (Fin m → Bool)) : Prop :=
   IsStrongExtractingMergerOn ε E
@@ -665,6 +676,7 @@ def IsStrongExtractingMerger {n t d m : ℕ} (ε : ℝ)
   change IsStrongExtractingMergerOn ε E ↔ _; simp
 
 /-- Weak `(n, t, d, m, ε)`-extracting merger on `{0,1}^n`. -/
+@[expose, nolint defsWithUnderscore]
 def IsWeakExtractingMerger {n t d m : ℕ} (ε : ℝ)
     (E : (Fin t → Fin n → Bool) → (Fin d → Bool) → (Fin m → Bool)) : Prop :=
   IsWeakExtractingMergerOn ε E
@@ -677,6 +689,7 @@ def IsWeakExtractingMerger {n t d m : ℕ} (ε : ℝ)
         fun j ↦ E x j) (PMF.uniformFintype (Fin m → Bool)) ≤ ε := Iff.rfl
 
 /-- Strong `(n, d, t, m, ε, s)`-extracting multimerger on `{0,1}^n`. -/
+@[expose, nolint defsWithUnderscore]
 def IsStrongExtractingMultimerger {n t d m : ℕ} (ε : ℝ) (s : ℕ)
     (E : (Fin t → Fin n → Bool) → (Fin d → Bool) → (Fin m → Bool)) : Prop :=
   IsStrongExtractingMultimergerOn ε s E
@@ -691,6 +704,7 @@ def IsStrongExtractingMultimerger {n t d m : ℕ} (ε : ℝ) (s : ℕ)
   change IsStrongExtractingMultimergerOn ε s E ↔ _; simp
 
 /-- Weak `(n, d, t, m, ε, s)`-extracting multimerger on `{0,1}^n`. -/
+@[expose, nolint defsWithUnderscore]
 def IsWeakExtractingMultimerger {n t d m : ℕ} (ε : ℝ) (s : ℕ)
     (E : (Fin t → Fin n → Bool) → (Fin d → Bool) → (Fin m → Bool)) : Prop :=
   IsWeakExtractingMultimergerOn ε s E
@@ -852,6 +866,7 @@ theorem exists_nontrivial_isSomewhereRandomSource_not_twoWhere : ∃ (D : Type) 
       (fun x : Fin 1 → Bool ↦ ![x, id x]) (fun _ ↦ rfl)⟩
 
 /-- Concrete `1`-bit seed selector on `2` inputs of length `1`. -/
+@[expose, nolint defsWithUnderscore]
 def coordSelect (x : Fin 2 → Fin 1 → Bool) (j : Fin 1 → Bool) : Fin 1 → Bool :=
   if j 0 then x 1 else x 0
 
@@ -918,6 +933,7 @@ theorem not_isStrongExtractingMerger_coordSelect :
   simp only [PMF.pure_apply, ↓reduceIte, ENNReal.toReal_one]; norm_num
 
 /-- Concrete seedless `2`-input `1`-bit XOR map `(x₀, x₁) ↦ x₀ ⊕ x₁`. -/
+@[expose, nolint defsWithUnderscore]
 def xorPair (x : Fin 2 → Fin 1 → Bool) (_ : Fin 0 → Bool) : Fin 1 → Bool :=
   fun k ↦ xor (x 0 k) (x 1 k)
 

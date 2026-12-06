@@ -11,9 +11,10 @@ module
    original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2309_05998.UniformMaxMarkers
+public import TauCeti.Probability.Distributions.Uniform.Basic
 public import TauCeti.Probability.GeneratingFunction
 
+import Papers.arxiv_2309_05998.UniformMaxMarkers
 import Mathlib.Probability.IdentDistribIndep
 
 /-!
@@ -53,7 +54,7 @@ schemes* (`arXiv:2309.05998`, `II.tex`).
 ## Source correspondence
 
 - `II.tex`:
-  - Section 3 (`\label{maxmarkers}`, `II.tex:204-224`):
+  - Section 3 (`II.tex:204-224`):
     `Papers.arxiv_2309_05998.blockMax`, `Papers.arxiv_2309_05998.blockMaxSup`,
     `Papers.arxiv_2309_05998.blockArgmax`, `Papers.arxiv_2309_05998.iIndepFun_blockMax`,
     `Papers.arxiv_2309_05998.identDistrib_blockMax`,
@@ -69,7 +70,7 @@ schemes* (`arXiv:2309.05998`, `II.tex`).
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -99,7 +100,7 @@ def blockMax {Ω : Type*} (U : ℕ → ℕ → Ω → ℝ) (N : ℕ → Ω → �
 
 /-- Definitional unfolding of `Papers.arxiv_2309_05998.blockMax`. -/
 theorem blockMax_def {Ω : Type*} (U : ℕ → ℕ → Ω → ℝ) (N : ℕ → Ω → ℕ) (k : ℕ) (ω : Ω) :
-    blockMax U N k ω = (Finset.range (N k ω)).sup fun j ↦ (U k j ω : EReal) := rfl
+    blockMax U N k ω = (Finset.range (N k ω)).sup fun j ↦ (U k j ω : EReal) := by rfl
 
 /-- Pointwise congruence for `Papers.arxiv_2309_05998.blockMax` across sample points with matching
 block
@@ -190,7 +191,7 @@ def blockMaxSup {Ω : Type*} (ℓ : ℕ) (S : ℕ → Ω → EReal) (ω : Ω) : 
 
 /-- Definitional unfolding of `Papers.arxiv_2309_05998.blockMaxSup`. -/
 theorem blockMaxSup_def {Ω : Type*} (ℓ : ℕ) (S : ℕ → Ω → EReal) (ω : Ω) :
-    blockMaxSup ℓ S ω = (Finset.range ℓ).sup fun k ↦ S k ω := rfl
+    blockMaxSup ℓ S ω = (Finset.range ℓ).sup fun k ↦ S k ω := by rfl
 
 /-- Pointwise congruence for `Papers.arxiv_2309_05998.blockMaxSup` across sample points with
 matching

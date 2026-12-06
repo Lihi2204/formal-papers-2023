@@ -49,14 +49,14 @@ Hilbert Spaces* (`arXiv:2303.01202v1`), proved under standard Lean axioms (`prop
 
 Corresponds to the first half of Section 3 (`Main.tex:312-462`) of
 `Main.tex` (`arXiv:2303.01202v1`):
-- Eq. `\eqref{mot1}` and Remark `\ref{rank1fusion}` (`Main.tex:316-391`)
-- Theorem `\ref{fusframesysTHM}` and Corollary `\ref{parsfusion}` (`Main.tex:401-432`)
-- Lemma `\ref{weights}` and following remark (`Main.tex:436-443`)
-- Lemma `\ref{weights2}` (`Main.tex:445-462`)
+- Eq. (7) and Remark 1 (`Main.tex:316-391`)
+- Theorem 10 and Corollary 2 (`Main.tex:401-432`)
+- Lemma 1 and following remark (`Main.tex:436-443`)
+- Lemma 2 (`Main.tex:445-462`)
 
 ## Formalization Notes
 
-- In the remark after Lemma `\ref{weights}` (`Main.tex:442`), `(H, 2^{-n})_{n=1}^∞` satisfies
+- In the remark after Lemma 1 (`Main.tex:442`), `(H, 2^{-n})_{n=1}^∞` satisfies
   `∑_{n=1}^∞ 4^{-n} = 1/3` and is therefore a `(1/3)`-tight fusion frame rather than Parseval; we
   formalize both this exact `(1/3)`-tightness/non-Parseval property and the Parseval witness
   `(H, (1/√2)^n)_{n=1}^∞`.

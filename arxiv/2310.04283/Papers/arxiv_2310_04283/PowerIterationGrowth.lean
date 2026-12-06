@@ -48,6 +48,7 @@ open scoped RealInnerProductSpace BigOperators
 
 /-- The uniform corrected growth constant `𝒢' = max_{k < K} (1 + c₀ λ_k* / 𝒯_k)` (with floor `1`
 when `K = 0`). -/
+@[nolint defsWithUnderscore]
 noncomputable def correctedGrowthMax {d : ℕ} (S : SpectrumSetup d) (c₀ : ℝ) (K : ℕ) : ℝ :=
   if h : 0 < K then
     (Finset.range K).sup' (Finset.nonempty_range_iff.mpr h.ne') (correctedGrowthConst S c₀)
@@ -78,14 +79,22 @@ theorem correctedGrowthConst_le_correctedGrowthMax {d : ℕ} (S : SpectrumSetup 
 /-- When `K = 0`, `correctedGrowthMax S c₀ 0 = 1`. -/
 theorem correctedGrowthMax_zero {d : ℕ} (S : SpectrumSetup d) (c₀ : ℝ) :
     correctedGrowthMax S c₀ 0 = 1 := by
-  simp [correctedGrowthMax]
+  change (if h : 0 < (0 : ℕ) then
+      (Finset.range 0).sup' (Finset.nonempty_range_iff.mpr h.ne') (correctedGrowthConst S c₀)
+    else 1) = 1
+  simp
 
 /-- For `0 < K`, `correctedGrowthMax S c₀ K ≤ b` iff `correctedGrowthConst S c₀ k ≤ b` for all
 `k < K`. -/
 theorem correctedGrowthMax_le_iff {d K : ℕ} (S : SpectrumSetup d) (c₀ : ℝ) (hK : 0 < K)
     {b : ℝ} :
     correctedGrowthMax S c₀ K ≤ b ↔ ∀ k < K, correctedGrowthConst S c₀ k ≤ b := by
-  simp [correctedGrowthMax, hK, Finset.sup'_le_iff]
+  have hmax : correctedGrowthMax S c₀ K =
+      (Finset.range K).sup' (Finset.nonempty_range_iff.mpr hK.ne')
+        (correctedGrowthConst S c₀) := by
+    simp [correctedGrowthMax, hK]
+  rw [hmax, Finset.sup'_le_iff]
+  simp
 
 /-- The paper's per-step growth constant `𝒢_k` is bounded by `correctedGrowthConst S c₀ k`. -/
 theorem powerIterGrowthConst_le_correctedGrowthConst {d : ℕ} (S : SpectrumSetup d) {c₀ : ℝ}

@@ -37,20 +37,25 @@ Client-Specific Adaptive Learning Rates Achieve Linear Speedup for Non-IID Data"
   `le_maxStepsBefore`, `maxStepsBefore_mono`, `maxStepsBefore_eq_last_of_mono`,
   `maxStepsBefore_const`, `le_cumSteps_of_pos`, `cumSteps_le_mul_maxStepsBefore`,
   `maxStepsBefore_isBigO_log`, `cumSteps_isBigO_mul_log`,
-  `div_cumSteps_mul_pow_maxStepsBefore_isBigO`,
+  `div_cumSteps_mul_pow_maxStepsBefore_isBigO`, `div_cumSteps_mul_pow_maxStepsBefore_isLittleO`,
   `rpow_three_halves_div_cumSteps_mul_pow_maxStepsBefore_isBigO`,
-  `adaptive_bound_isBigO_inv_sqrt`, `const_bound_isBigO_inv_sqrt`.
+  `rpow_three_halves_div_cumSteps_mul_pow_maxStepsBefore_isLittleO`,
+  `adaptive_bound_isBigO_inv_sqrt`, `adaptive_bound_eventually_le_inv_sqrt`,
+  `const_bound_isBigO_inv_sqrt`, `const_bound_eventually_le_inv_sqrt`.
 - **Fixed-interval iteration & communication complexity**:
   `fixedIntervalRounds`, `fixedIntervalRounds_def`, `fixed_interval_accuracy_of_ge`,
-  `fixed_interval_comm_complexity_le`, `fixed_interval_comm_complexity_isBigO`.
+  `fixed_interval_comm_complexity_le`, `fixed_interval_comm_complexity_le_of_le`,
+  `fixed_interval_comm_complexity_isBigO`.
 - **Logarithmic schedule sum & Lambert-$W$ communication complexity**:
   `mul_log_sub_add_one_le_sum_Icc_log`, `half_mul_log_le_sum_Icc_log`,
   `inv_sqrt_mul_sum_Icc_log_isBigO`, `sum_Icc_log_le_cumSteps_succ`,
-  `inv_sqrt_mul_cumSteps_succ_isBigO_mul_log`, `inv_sqrt_mul_cumSteps_isBigO_mul_log`,
-  `adaptiveContinuousRounds`, `adaptiveContinuousRounds_def`, `one_lt_adaptiveContinuousRounds`,
+  `inv_sqrt_mul_cumSteps_succ_isBigO_mul_log`, `inv_sqrt_mul_cumSteps_le_sqrt8_mul_log`,
+  `inv_sqrt_mul_cumSteps_isBigO_mul_log`, `adaptiveContinuousRounds`,
+  `adaptiveContinuousRounds_def`, `one_lt_adaptiveContinuousRounds`,
   `lambertW_rate_eq_iff`, `lambertW_rate_le_iff`, `adaptive_comm_complexity_eq`,
   `adaptiveDiscreteRounds`, `adaptiveDiscreteRounds_def`, `adaptive_discrete_accuracy_of_ge`,
-  `adaptive_discrete_comm_complexity_le`, `adaptive_discrete_comm_complexity_isBigO`.
+  `adaptive_discrete_comm_complexity_le`, `adaptive_discrete_comm_complexity_eventually_le`,
+  `adaptive_discrete_comm_complexity_isBigO`.
 
 ## Source correspondence
 
@@ -76,7 +81,7 @@ Client-Specific Adaptive Learning Rates Achieve Linear Speedup for Non-IID Data"
   to `K (T - 1)` when `Monotone K` via `maxStepsBefore_eq_last_of_mono`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2309_09719
 
@@ -86,7 +91,7 @@ open scoped Topology
 /-! ### 1. Asymptotic Dominance for Logarithmic Adaptive Schedules -/
 
 /-- Maximum local step count `max_{0 ≤ t < T} K_t` over the first `T` communication rounds. -/
-def maxStepsBefore (K : ℕ → ℕ) (T : ℕ) : ℕ := (Finset.range T).sup K
+@[expose] def maxStepsBefore (K : ℕ → ℕ) (T : ℕ) : ℕ := (Finset.range T).sup K
 
 /-- Definitional unfolding of `maxStepsBefore`. -/
 theorem maxStepsBefore_def (K : ℕ → ℕ) (T : ℕ) :
@@ -363,7 +368,173 @@ theorem adaptive_bound_isBigO_inv_sqrt (hN : 0 < N) (hK : ∀ t, 0 < K t)
     ((((((h1.add h21).add h22).add h23).add h31).add h32).add h41).add h42
   exact hRU.trans hUg
 
+/-- Under `0 < N`, `∀ t, 0 < K t`, and `K t = O(log t)`, every remainder term
+`(maxStepsBefore K T)^p / cumSteps K T` is `o(1 / √(N * cumSteps K T))` as `T → ∞`. -/
+theorem div_cumSteps_mul_pow_maxStepsBefore_isLittleO (hN : 0 < N) (hK : ∀ t, 0 < K t)
+    (hK_log : (fun t : ℕ ↦ (K t : ℝ)) =O[Filter.atTop] (fun t : ℕ ↦ Real.log (t : ℝ)))
+    (p : ℕ) :
+    (fun T : ℕ ↦ ((maxStepsBefore K T : ℝ) ^ p) / (cumSteps K T : ℝ)) =o[Filter.atTop]
+      (fun T : ℕ ↦ 1 / Real.sqrt ((N : ℝ) * (cumSteps K T : ℝ))) := by
+  have hNpos : (0 : ℝ) < N := Nat.cast_pos.mpr hN
+  obtain ⟨C, hC_pos, hC_ev⟩ := isBigO_iff'.mp (maxStepsBefore_isBigO_log hK_log)
+  have hlog_little :
+      (fun T : ℕ ↦ Real.log (T : ℝ) ^ (p : ℝ)) =o[Filter.atTop]
+        (fun T : ℕ ↦ (T : ℝ) ^ (1 / 2 : ℝ)) :=
+    (isLittleO_log_rpow_rpow_atTop (p : ℝ) (by norm_num : (0 : ℝ) < 1 / 2)).comp_tendsto
+      tendsto_natCast_atTop_atTop
+  refine isLittleO_iff.mpr fun c hc ↦ ?_
+  have hc' : 0 < c / (C ^ p * Real.sqrt (N : ℝ)) := by positivity
+  filter_upwards [eventually_ge_atTop 3, hC_ev, hlog_little.bound hc'] with T hT3 hM hlog_le
+  have hT1_real : (1 : ℝ) < (T : ℝ) := by exact_mod_cast (show 1 < T by omega)
+  have hT_pos : (0 : ℝ) < (T : ℝ) := zero_lt_one.trans hT1_real
+  have hlogT_pos : 0 < Real.log (T : ℝ) := Real.log_pos hT1_real
+  have hS_ge_T : (T : ℝ) ≤ (cumSteps K T : ℝ) := Nat.cast_le.mpr (le_cumSteps_of_pos hK T)
+  have hS_pos : 0 < (cumSteps K T : ℝ) := hT_pos.trans_le hS_ge_T
+  rw [Real.norm_of_nonneg (Nat.cast_nonneg _), Real.norm_of_nonneg hlogT_pos.le] at hM
+  rw [Real.rpow_natCast, ← Real.sqrt_eq_rpow, Real.norm_of_nonneg (pow_nonneg hlogT_pos.le p),
+    Real.norm_of_nonneg (Real.sqrt_nonneg _)] at hlog_le
+  have hpow_le : (maxStepsBefore K T : ℝ) ^ p ≤ (c / Real.sqrt (N : ℝ)) * Real.sqrt (T : ℝ) := by
+    calc
+      (maxStepsBefore K T : ℝ) ^ p ≤ (C * Real.log (T : ℝ)) ^ p :=
+        pow_le_pow_left₀ (Nat.cast_nonneg _) hM p
+      _ = C ^ p * Real.log (T : ℝ) ^ p := mul_pow C (Real.log (T : ℝ)) p
+      _ ≤ C ^ p * ((c / (C ^ p * Real.sqrt (N : ℝ))) * Real.sqrt (T : ℝ)) :=
+        mul_le_mul_of_nonneg_left hlog_le (pow_nonneg hC_pos.le p)
+      _ = (c / Real.sqrt (N : ℝ)) * Real.sqrt (T : ℝ) := by
+        have hCp_ne : C ^ p ≠ 0 := pow_ne_zero p hC_pos.ne'
+        have hsqN_ne : Real.sqrt (N : ℝ) ≠ 0 := (Real.sqrt_pos.mpr hNpos).ne'
+        field_simp [hCp_ne, hsqN_ne]
+  have hpow_le' :
+      (maxStepsBefore K T : ℝ) ^ p ≤ (c / Real.sqrt (N : ℝ)) * Real.sqrt (cumSteps K T : ℝ) :=
+    hpow_le.trans (mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt hS_ge_T) (by positivity))
+  rw [Real.norm_of_nonneg (div_nonneg (pow_nonneg (Nat.cast_nonneg _) p) hS_pos.le),
+    Real.norm_of_nonneg (div_nonneg zero_le_one (Real.sqrt_nonneg _))]
+  have hsqrtN_pos : 0 < Real.sqrt (N : ℝ) := Real.sqrt_pos.mpr hNpos
+  have hsqrtS_pos : 0 < Real.sqrt (cumSteps K T : ℝ) := Real.sqrt_pos.mpr hS_pos
+  calc
+    (maxStepsBefore K T : ℝ) ^ p / (cumSteps K T : ℝ)
+        ≤ ((c / Real.sqrt (N : ℝ)) * Real.sqrt (cumSteps K T : ℝ)) / (cumSteps K T : ℝ) :=
+      div_le_div_of_nonneg_right hpow_le' hS_pos.le
+    _ = c * (1 / Real.sqrt ((N : ℝ) * (cumSteps K T : ℝ))) := by
+      have hsqS : Real.sqrt (cumSteps K T : ℝ) ^ 2 = (cumSteps K T : ℝ) := Real.sq_sqrt hS_pos.le
+      rw [Real.sqrt_mul hNpos.le]
+      field_simp [hsqrtN_pos.ne', hsqrtS_pos.ne', hS_pos.ne']
+      rw [hsqS]
+
+/-- Under `0 < N`, `∀ t, 0 < K t`, and `K t = O(log t)`, every remainder term
+`(N / cumSteps K T)^(3/2) * (maxStepsBefore K T)^p` is `o(1 / √(N * cumSteps K T))`. -/
+theorem rpow_three_halves_div_cumSteps_mul_pow_maxStepsBefore_isLittleO
+    (hN : 0 < N) (hK : ∀ t, 0 < K t)
+    (hK_log : (fun t : ℕ ↦ (K t : ℝ)) =O[Filter.atTop] (fun t : ℕ ↦ Real.log (t : ℝ)))
+    (p : ℕ) :
+    (fun T : ℕ ↦ ((N : ℝ) / (cumSteps K T : ℝ)) ^ (3 / 2 : ℝ) *
+      ((maxStepsBefore K T : ℝ) ^ p)) =o[Filter.atTop]
+      (fun T : ℕ ↦ 1 / Real.sqrt ((N : ℝ) * (cumSteps K T : ℝ))) := by
+  have hdom :
+      (fun T : ℕ ↦ ((N : ℝ) / (cumSteps K T : ℝ)) ^ (3 / 2 : ℝ) *
+        ((maxStepsBefore K T : ℝ) ^ p)) =O[Filter.atTop]
+        (fun T : ℕ ↦ (N : ℝ) ^ (3 / 2 : ℝ) *
+          (((maxStepsBefore K T : ℝ) ^ p) / (cumSteps K T : ℝ))) := by
+    refine isBigO_iff.mpr ⟨1, ?_⟩
+    filter_upwards [eventually_ge_atTop 1] with T hT1
+    have hS1 : (1 : ℝ) ≤ (cumSteps K T : ℝ) := by
+      exact_mod_cast hT1.trans (le_cumSteps_of_pos hK T)
+    have hS_pos : 0 < (cumSteps K T : ℝ) := zero_lt_one.trans_le hS1
+    have hN_nonneg : (0 : ℝ) ≤ N := Nat.cast_nonneg N
+    have hS_rpow : (cumSteps K T : ℝ) ≤ (cumSteps K T : ℝ) ^ (3 / 2 : ℝ) := by
+      simpa only [Real.rpow_one] using
+        Real.rpow_le_rpow_of_exponent_le hS1 (by norm_num : (1 : ℝ) ≤ 3 / 2)
+    have hdiv_le :
+        ((N : ℝ) / (cumSteps K T : ℝ)) ^ (3 / 2 : ℝ) ≤
+          (N : ℝ) ^ (3 / 2 : ℝ) / (cumSteps K T : ℝ) := by
+      rw [Real.div_rpow hN_nonneg hS_pos.le]
+      exact div_le_div_of_nonneg_left (Real.rpow_nonneg hN_nonneg _) hS_pos hS_rpow
+    rw [one_mul,
+      Real.norm_of_nonneg (mul_nonneg (Real.rpow_nonneg (div_nonneg hN_nonneg hS_pos.le) _)
+        (pow_nonneg (Nat.cast_nonneg _) p)),
+      Real.norm_of_nonneg (mul_nonneg (Real.rpow_nonneg hN_nonneg _)
+        (div_nonneg (pow_nonneg (Nat.cast_nonneg _) p) hS_pos.le))]
+    exact (mul_le_mul_of_nonneg_right hdiv_le (pow_nonneg (Nat.cast_nonneg _) p)).trans_eq
+      (by ring)
+  exact hdom.trans_isLittleO
+    ((div_cumSteps_mul_pow_maxStepsBefore_isLittleO hN hK hK_log p).const_mul_left
+      ((N : ℝ) ^ (3 / 2 : ℝ)))
+
+/-- Eventual explicit-constant dominance for logarithmic adaptive schedules: for any `δ > 0`,
+all lower-order remainder terms are eventually absorbed into `δ / √(N * cumSteps K T)`, leaving
+leading constant `C₁ + δ` independent of `N`, `K`, and `T`. -/
+theorem adaptive_bound_eventually_le_inv_sqrt (hN : 0 < N) (hK : ∀ t, 0 < K t)
+    (hK_log : (fun t : ℕ ↦ (K t : ℝ)) =O[Filter.atTop] (fun t : ℕ ↦ Real.log (t : ℝ)))
+    {R : ℕ → ℝ} {C₁ C₂₁ C₂₂ C₂₃ C₃₁ C₃₂ C₄₁ C₄₂ : ℝ}
+    (hR_le : ∀ᶠ T in Filter.atTop,
+      R T ≤ C₁ / Real.sqrt ((N : ℝ) * (cumSteps K T : ℝ)) +
+        ((N : ℝ) / (cumSteps K T : ℝ)) *
+          (C₂₁ + C₂₂ * (maxStepsBefore K T : ℝ) ^ 2 + C₂₃ * (maxStepsBefore K T : ℝ) ^ 4) +
+        (1 / (cumSteps K T : ℝ)) * (C₃₁ * (maxStepsBefore K T : ℝ) + C₃₂) +
+        ((N : ℝ) / (cumSteps K T : ℝ)) ^ (3 / 2 : ℝ) *
+          (C₄₁ + C₄₂ * (maxStepsBefore K T : ℝ)))
+    {δ : ℝ} (hδ : 0 < δ) :
+    ∀ᶠ T in Filter.atTop,
+      R T ≤ (C₁ + δ) / Real.sqrt ((N : ℝ) * (cumSteps K T : ℝ)) := by
+  let g : ℕ → ℝ := fun T ↦ 1 / Real.sqrt ((N : ℝ) * (cumSteps K T : ℝ))
+  let Rem : ℕ → ℝ := fun T ↦
+    ((N : ℝ) * C₂₁) * (((maxStepsBefore K T : ℝ) ^ 0) / (cumSteps K T : ℝ)) +
+      ((N : ℝ) * C₂₂) * (((maxStepsBefore K T : ℝ) ^ 2) / (cumSteps K T : ℝ)) +
+      ((N : ℝ) * C₂₃) * (((maxStepsBefore K T : ℝ) ^ 4) / (cumSteps K T : ℝ)) +
+      C₃₁ * (((maxStepsBefore K T : ℝ) ^ 1) / (cumSteps K T : ℝ)) +
+      C₃₂ * (((maxStepsBefore K T : ℝ) ^ 0) / (cumSteps K T : ℝ)) +
+      C₄₁ * (((N : ℝ) / (cumSteps K T : ℝ)) ^ (3 / 2 : ℝ) * ((maxStepsBefore K T : ℝ) ^ 0)) +
+      C₄₂ * (((N : ℝ) / (cumSteps K T : ℝ)) ^ (3 / 2 : ℝ) * ((maxStepsBefore K T : ℝ) ^ 1))
+  have h21 := (div_cumSteps_mul_pow_maxStepsBefore_isLittleO hN hK hK_log 0).const_mul_left
+    ((N : ℝ) * C₂₁)
+  have h22 := (div_cumSteps_mul_pow_maxStepsBefore_isLittleO hN hK hK_log 2).const_mul_left
+    ((N : ℝ) * C₂₂)
+  have h23 := (div_cumSteps_mul_pow_maxStepsBefore_isLittleO hN hK hK_log 4).const_mul_left
+    ((N : ℝ) * C₂₃)
+  have h31 := (div_cumSteps_mul_pow_maxStepsBefore_isLittleO hN hK hK_log 1).const_mul_left C₃₁
+  have h32 := (div_cumSteps_mul_pow_maxStepsBefore_isLittleO hN hK hK_log 0).const_mul_left C₃₂
+  have h41 :=
+    (rpow_three_halves_div_cumSteps_mul_pow_maxStepsBefore_isLittleO hN hK hK_log 0).const_mul_left
+      C₄₁
+  have h42 :=
+    (rpow_three_halves_div_cumSteps_mul_pow_maxStepsBefore_isLittleO hN hK hK_log 1).const_mul_left
+      C₄₂
+  have hRem : Rem =o[Filter.atTop] g :=
+    (((((h21.add h22).add h23).add h31).add h32).add h41).add h42
+  filter_upwards [hR_le, hRem.bound hδ] with T hRT hRemT
+  have hRem_eq :
+      Rem T =
+        ((N : ℝ) / (cumSteps K T : ℝ)) *
+            (C₂₁ + C₂₂ * (maxStepsBefore K T : ℝ) ^ 2 + C₂₃ * (maxStepsBefore K T : ℝ) ^ 4) +
+          (1 / (cumSteps K T : ℝ)) * (C₃₁ * (maxStepsBefore K T : ℝ) + C₃₂) +
+          ((N : ℝ) / (cumSteps K T : ℝ)) ^ (3 / 2 : ℝ) *
+            (C₄₁ + C₄₂ * (maxStepsBefore K T : ℝ)) := by
+    dsimp only [Rem]; ring
+  rw [Real.norm_eq_abs, Real.norm_of_nonneg (by positivity)] at hRemT
+  have hRem_le : Rem T ≤ δ * g T := (le_abs_self _).trans hRemT
+  calc
+    R T ≤ C₁ * g T + Rem T := by
+      refine hRT.trans_eq ?_
+      dsimp only [g]; rw [hRem_eq]; ring
+    _ ≤ C₁ * g T + δ * g T := add_le_add le_rfl hRem_le
+    _ = (C₁ + δ) / Real.sqrt ((N : ℝ) * (cumSteps K T : ℝ)) := by
+      dsimp only [g]; ring
+
 end LogarithmicDominance
+
+private theorem const_isBigO_log (K₀ : ℕ) :
+    (fun _t : ℕ ↦ (K₀ : ℝ)) =O[Filter.atTop] (fun t : ℕ ↦ Real.log (t : ℝ)) := by
+  have hlog3 : 0 < Real.log (3 : ℝ) := Real.log_pos (by norm_num)
+  refine isBigO_iff.mpr ⟨(K₀ : ℝ) / Real.log (3 : ℝ), eventually_atTop.mpr ⟨3, fun t ht ↦ ?_⟩⟩
+  have ht1 : (1 : ℝ) < (t : ℝ) := by exact_mod_cast (show 1 < t by omega)
+  have ht3 : (3 : ℝ) ≤ (t : ℝ) := by exact_mod_cast ht
+  have hlogt : 0 < Real.log (t : ℝ) := Real.log_pos ht1
+  rw [Real.norm_of_nonneg (Nat.cast_nonneg _), Real.norm_of_nonneg hlogt.le]
+  calc
+    (K₀ : ℝ) = ((K₀ : ℝ) / Real.log (3 : ℝ)) * Real.log (3 : ℝ) := by field_simp [hlog3.ne']
+    _ ≤ ((K₀ : ℝ) / Real.log (3 : ℝ)) * Real.log (t : ℝ) :=
+      mul_le_mul_of_nonneg_left (Real.log_le_log (by norm_num) ht3)
+        (div_nonneg (Nat.cast_nonneg _) hlog3.le)
 
 /-- Constant-schedule (`K_t = K₀ > 0`) specialization of `adaptive_bound_isBigO_inv_sqrt`: any
 eventually nonnegative sequence `R` bounded by `C₁ / √(N K₀ T) + C₂ N / (K₀ T) + C₃ / (K₀ T) +
@@ -377,37 +548,44 @@ theorem const_bound_isBigO_inv_sqrt {N K₀ : ℕ} (hN : 0 < N) (hK₀ : 0 < K�
         C₃ / ((K₀ : ℝ) * (T : ℝ)) +
         C₄ * ((N : ℝ) / ((K₀ : ℝ) * (T : ℝ))) ^ (3 / 2 : ℝ)) :
     R =O[Filter.atTop] (fun T : ℕ ↦ 1 / Real.sqrt ((N : ℝ) * (K₀ : ℝ) * (T : ℝ))) := by
-  have hK_log :
-      (fun _t : ℕ ↦ (K₀ : ℝ)) =O[Filter.atTop] (fun t : ℕ ↦ Real.log (t : ℝ)) := by
-    have hlog3 : 0 < Real.log (3 : ℝ) := Real.log_pos (by norm_num)
-    refine isBigO_iff.mpr ⟨(K₀ : ℝ) / Real.log (3 : ℝ), eventually_atTop.mpr ⟨3, fun t ht ↦ ?_⟩⟩
-    have ht1 : (1 : ℝ) < (t : ℝ) := by exact_mod_cast (show 1 < t by omega)
-    have ht3 : (3 : ℝ) ≤ (t : ℝ) := by exact_mod_cast ht
-    have hlogt : 0 < Real.log (t : ℝ) := Real.log_pos ht1
-    rw [Real.norm_of_nonneg (Nat.cast_nonneg _), Real.norm_of_nonneg hlogt.le]
-    calc
-      (K₀ : ℝ) = ((K₀ : ℝ) / Real.log (3 : ℝ)) * Real.log (3 : ℝ) := by
-        field_simp [hlog3.ne']
-      _ ≤ ((K₀ : ℝ) / Real.log (3 : ℝ)) * Real.log (t : ℝ) :=
-        mul_le_mul_of_nonneg_left (Real.log_le_log (by norm_num) ht3)
-          (div_nonneg (Nat.cast_nonneg _) hlog3.le)
-  have hadap := adaptive_bound_isBigO_inv_sqrt (K := fun _ ↦ K₀) hN (fun _ ↦ hK₀) hK_log
-    (C₁ := C₁) (C₂₁ := C₂) (C₂₂ := 0) (C₂₃ := 0) (C₃₁ := 0) (C₃₂ := C₃) (C₄₁ := C₄) (C₄₂ := 0)
-    hR_nonneg ?_
+  have hadap := adaptive_bound_isBigO_inv_sqrt (K := fun _ ↦ K₀) hN (fun _ ↦ hK₀)
+    (const_isBigO_log K₀) (C₁ := C₁) (C₂₁ := C₂) (C₂₂ := 0) (C₂₃ := 0) (C₃₁ := 0) (C₃₂ := C₃)
+    (C₄₁ := C₄) (C₄₂ := 0) hR_nonneg ?_
   · refine hadap.congr' EventuallyEq.rfl ?_
     refine Eventually.of_forall fun T ↦ ?_
-    simp only [cumSteps_const, Nat.cast_mul]
-    ring_nf
+    simp only [cumSteps_const, Nat.cast_mul]; ring_nf
   · filter_upwards [hR_le] with T hRT
     refine hRT.trans_eq ?_
-    simp only [cumSteps_const, Nat.cast_mul]
-    ring_nf
+    simp only [cumSteps_const, Nat.cast_mul]; ring_nf
+
+/-- Eventual explicit-constant dominance for constant local intervals `K_t = K₀ > 0`: for any
+`δ > 0`, `R T ≤ (C₁ + δ) / √(N K₀ T)` holds eventually as `T → ∞`, with `C₁ + δ` independent of
+`N`, `K₀`, and `T`. -/
+theorem const_bound_eventually_le_inv_sqrt {N K₀ : ℕ} (hN : 0 < N) (hK₀ : 0 < K₀)
+    {R : ℕ → ℝ} {C₁ C₂ C₃ C₄ : ℝ}
+    (hR_le : ∀ᶠ T in Filter.atTop,
+      R T ≤ C₁ / Real.sqrt ((N : ℝ) * (K₀ : ℝ) * (T : ℝ)) +
+        C₂ * ((N : ℝ) / ((K₀ : ℝ) * (T : ℝ))) +
+        C₃ / ((K₀ : ℝ) * (T : ℝ)) +
+        C₄ * ((N : ℝ) / ((K₀ : ℝ) * (T : ℝ))) ^ (3 / 2 : ℝ))
+    {δ : ℝ} (hδ : 0 < δ) :
+    ∀ᶠ T in Filter.atTop,
+      R T ≤ (C₁ + δ) / Real.sqrt ((N : ℝ) * (K₀ : ℝ) * (T : ℝ)) := by
+  have hadap := adaptive_bound_eventually_le_inv_sqrt (K := fun _ ↦ K₀) hN (fun _ ↦ hK₀)
+    (const_isBigO_log K₀) (R := R) (C₁ := C₁) (C₂₁ := C₂) (C₂₂ := 0) (C₂₃ := 0) (C₃₁ := 0)
+    (C₃₂ := C₃) (C₄₁ := C₄) (C₄₂ := 0) (by
+      filter_upwards [hR_le] with T hRT
+      refine hRT.trans_eq ?_
+      simp only [cumSteps_const, Nat.cast_mul]; ring_nf) hδ
+  filter_upwards [hadap] with T hT
+  refine hT.trans_eq ?_
+  simp only [cumSteps_const, Nat.cast_mul]; ring_nf
 
 /-! ### 2. Fixed-Interval Iteration and Communication Complexity -/
 
 /-- Number of global synchronization rounds `⌈C^2 / (N K₀ ε_acc^2)⌉₊` sufficient to reach accuracy
 `ε_acc` under fixed local interval length `K₀`. -/
-noncomputable def fixedIntervalRounds (C : ℝ) (N K₀ : ℕ) (ε_acc : ℝ) : ℕ :=
+@[expose] noncomputable def fixedIntervalRounds (C : ℝ) (N K₀ : ℕ) (ε_acc : ℝ) : ℕ :=
   ⌈C ^ 2 / ((N : ℝ) * (K₀ : ℝ) * ε_acc ^ 2)⌉₊
 
 /-- Definitional unfolding of `fixedIntervalRounds`. -/
@@ -460,8 +638,32 @@ theorem fixed_interval_comm_complexity_le (C : ℝ) (N K₀ : ℕ) (ε_acc : ℝ
       _ = C ^ 2 / ((K₀ : ℝ) * ε_acc ^ 2) + (N : ℝ) := by
         rw [← mul_div_assoc, mul_div_mul_left (C ^ 2) _ hN_pos.ne']
 
+/-- Explicit `N, K₀`-independent communication complexity bound for `0 < ε_acc ≤ 1 / √(N K₀)`:
+`N * fixedIntervalRounds C N K₀ ε_acc ≤ (C ^ 2 + 1) / (K₀ * ε_acc ^ 2)`. -/
+theorem fixed_interval_comm_complexity_le_of_le {C : ℝ} {N K₀ : ℕ} {ε_acc : ℝ}
+    (hN : 0 < N) (hK₀ : 0 < K₀) (hε : 0 < ε_acc)
+    (hε_le : ε_acc ≤ 1 / Real.sqrt ((N : ℝ) * (K₀ : ℝ))) :
+    (N : ℝ) * (fixedIntervalRounds C N K₀ ε_acc : ℝ) ≤
+      (C ^ 2 + 1) / ((K₀ : ℝ) * ε_acc ^ 2) := by
+  have hN_pos : (0 : ℝ) < N := Nat.cast_pos.mpr hN
+  have hK₀_pos : (0 : ℝ) < K₀ := Nat.cast_pos.mpr hK₀
+  have hsq : ε_acc ^ 2 ≤ 1 / ((N : ℝ) * (K₀ : ℝ)) := by
+    have hpow := pow_le_pow_left₀ hε.le hε_le 2
+    rwa [one_div_pow, Real.sq_sqrt (by positivity)] at hpow
+  have hden_pos : 0 < (K₀ : ℝ) * ε_acc ^ 2 := by positivity
+  have hN_le : (N : ℝ) ≤ 1 / ((K₀ : ℝ) * ε_acc ^ 2) := by
+    rw [le_div_iff₀ hden_pos]
+    have hmul := mul_le_mul_of_nonneg_left hsq (by positivity : (0 : ℝ) ≤ (N : ℝ) * (K₀ : ℝ))
+    have hrhs : (N : ℝ) * (K₀ : ℝ) * (1 / ((N : ℝ) * (K₀ : ℝ))) = 1 := by
+      field_simp [hN_pos.ne', hK₀_pos.ne']
+    linarith
+  have hcomm := fixed_interval_comm_complexity_le C N K₀ ε_acc
+  linarith [show C ^ 2 / ((K₀ : ℝ) * ε_acc ^ 2) + 1 / ((K₀ : ℝ) * ε_acc ^ 2) =
+    (C ^ 2 + 1) / ((K₀ : ℝ) * ε_acc ^ 2) by ring]
+
 /-- As `ε_acc → 0⁺`, total fixed-interval communication complexity satisfies
-`N * fixedIntervalRounds C N K₀ ε_acc = O(1 / (K₀ * ε_acc^2))`. -/
+`N * fixedIntervalRounds C N K₀ ε_acc = O(1 / (K₀ * ε_acc^2))` with explicit `N, K₀`-independent
+constant `C ^ 2 + 1`. -/
 theorem fixed_interval_comm_complexity_isBigO (C : ℝ) (N K₀ : ℕ) :
     (fun ε_acc : ℝ ↦ (N : ℝ) * (fixedIntervalRounds C N K₀ ε_acc : ℝ))
       =O[nhdsWithin 0 (Set.Ioi 0)]
@@ -469,28 +671,17 @@ theorem fixed_interval_comm_complexity_isBigO (C : ℝ) (N K₀ : ℕ) :
   rcases Nat.eq_zero_or_pos K₀ with rfl | hK₀
   · simp only [fixedIntervalRounds, Nat.cast_zero, mul_zero, zero_mul, div_zero, Nat.ceil_zero]
     exact isBigO_zero _ _
-  · have hK₀_pos : (0 : ℝ) < K₀ := Nat.cast_pos.mpr hK₀
-    refine isBigO_iff.mpr ⟨C ^ 2 + (N : ℝ) * (K₀ : ℝ), ?_⟩
-    filter_upwards [Ioc_mem_nhdsGT zero_lt_one] with ε_acc hε
-    obtain ⟨hε_pos, hε_le⟩ := hε
-    have hsq_le : ε_acc ^ 2 ≤ 1 := by nlinarith
-    have hden_pos : 0 < (K₀ : ℝ) * ε_acc ^ 2 := by positivity
-    have hN_bound : (N : ℝ) ≤ ((N : ℝ) * (K₀ : ℝ)) * (1 / ((K₀ : ℝ) * ε_acc ^ 2)) := by
-      rw [mul_one_div, le_div_iff₀ hden_pos]
-      have h1 : (N : ℝ) * ((K₀ : ℝ) * ε_acc ^ 2) ≤ (N : ℝ) * ((K₀ : ℝ) * 1) :=
-        mul_le_mul_of_nonneg_left
-          (mul_le_mul_of_nonneg_left hsq_le hK₀_pos.le) (Nat.cast_nonneg N)
-      linarith
-    rw [Real.norm_of_nonneg (by positivity), Real.norm_of_nonneg (by positivity)]
-    calc
-      (N : ℝ) * (fixedIntervalRounds C N K₀ ε_acc : ℝ)
-          ≤ C ^ 2 / ((K₀ : ℝ) * ε_acc ^ 2) + (N : ℝ) :=
-        fixed_interval_comm_complexity_le C N K₀ ε_acc
-      _ ≤ C ^ 2 * (1 / ((K₀ : ℝ) * ε_acc ^ 2)) +
-            ((N : ℝ) * (K₀ : ℝ)) * (1 / ((K₀ : ℝ) * ε_acc ^ 2)) := by
-        rw [div_eq_mul_one_div]
-        linarith
-      _ = (C ^ 2 + (N : ℝ) * (K₀ : ℝ)) * (1 / ((K₀ : ℝ) * ε_acc ^ 2)) := by ring
+  · rcases Nat.eq_zero_or_pos N with rfl | hN
+    · simp only [Nat.cast_zero, zero_mul]
+      exact isBigO_zero _ _
+    · have hN_pos : (0 : ℝ) < N := Nat.cast_pos.mpr hN
+      have hK₀_pos : (0 : ℝ) < K₀ := Nat.cast_pos.mpr hK₀
+      have hδ_pos : 0 < 1 / Real.sqrt ((N : ℝ) * (K₀ : ℝ)) := by positivity
+      refine isBigO_iff.mpr ⟨C ^ 2 + 1, ?_⟩
+      filter_upwards [Ioc_mem_nhdsGT hδ_pos] with ε_acc hε
+      obtain ⟨hε_pos, hε_le⟩ := hε
+      rw [Real.norm_of_nonneg (by positivity), Real.norm_of_nonneg (by positivity)]
+      exact (fixed_interval_comm_complexity_le_of_le hN hK₀ hε_pos hε_le).trans_eq (by ring)
 
 /-! ### 3. Logarithmic Schedule Sum and Lambert-$W$ Communication Complexity -/
 
@@ -610,15 +801,13 @@ theorem inv_sqrt_mul_cumSteps_succ_isBigO_mul_log {N : ℕ} {K : ℕ → ℕ} (h
       (Real.sqrt_le_sqrt hle)
   exact hdom.trans (inv_sqrt_mul_sum_Icc_log_isBigO hN)
 
-/-- For `0 < N` and any integer schedule `K` with `log t ≤ K t` for `t ≥ 1`,
-`1 / √(N * cumSteps K T) = O(1 / √(N * T * log T))` as `T → ∞`. -/
-theorem inv_sqrt_mul_cumSteps_isBigO_mul_log {N : ℕ} {K : ℕ → ℕ} (hN : 0 < N)
-    (hK_ge : ∀ t : ℕ, 1 ≤ t → Real.log (t : ℝ) ≤ (K t : ℝ)) :
-    (fun T : ℕ ↦ 1 / Real.sqrt ((N : ℝ) * (cumSteps K T : ℝ))) =O[Filter.atTop]
-      (fun T : ℕ ↦ 1 / Real.sqrt ((N : ℝ) * (T : ℝ) * Real.log (T : ℝ))) := by
+/-- For `0 < N`, `log t ≤ K t` (`t ≥ 1`), and `10 ≤ T`,
+`1 / √(N * cumSteps K T) ≤ √8 / √(N * T * log T)`. -/
+theorem inv_sqrt_mul_cumSteps_le_sqrt8_mul_log {N : ℕ} {K : ℕ → ℕ} (hN : 0 < N)
+    (hK_ge : ∀ t : ℕ, 1 ≤ t → Real.log (t : ℝ) ≤ (K t : ℝ)) {T : ℕ} (hT10 : 10 ≤ T) :
+    1 / Real.sqrt ((N : ℝ) * (cumSteps K T : ℝ)) ≤
+      Real.sqrt 8 / Real.sqrt ((N : ℝ) * (T : ℝ) * Real.log (T : ℝ)) := by
   have hN_pos : (0 : ℝ) < N := Nat.cast_pos.mpr hN
-  refine isBigO_iff.mpr ⟨Real.sqrt 8, ?_⟩
-  filter_upwards [eventually_ge_atTop 10] with T hT10
   have hTm1_ge9 : 9 ≤ T - 1 := by omega
   have hT_pos : (0 : ℝ) < T := by exact_mod_cast (show 0 < T by omega)
   have hTm1_pos : (0 : ℝ) < ((T - 1 : ℕ) : ℝ) := by exact_mod_cast (show 0 < T - 1 by omega)
@@ -654,16 +843,29 @@ theorem inv_sqrt_mul_cumSteps_isBigO_mul_log {N : ℕ} {K : ℕ → ℕ} (hN : 0
   have hlhs_pos : 0 < ((N : ℝ) * (T : ℝ) * Real.log (T : ℝ)) / 8 := by positivity
   have hdiv := one_div_le_one_div_of_le (Real.sqrt_pos.mpr hlhs_pos) (Real.sqrt_le_sqrt hprod_le)
   rw [Real.sqrt_div (by positivity)] at hdiv
-  rw [Real.norm_of_nonneg (by positivity), Real.norm_of_nonneg (by positivity)]
   refine hdiv.trans_eq ?_
   have hsqrt_prod_ne : Real.sqrt ((N : ℝ) * (T : ℝ) * Real.log (T : ℝ)) ≠ 0 :=
     (Real.sqrt_pos.mpr (by positivity)).ne'
   have hsqrt8_ne : Real.sqrt 8 ≠ 0 := (Real.sqrt_pos.mpr (by norm_num)).ne'
   field_simp [hsqrt_prod_ne, hsqrt8_ne]
 
+/-- For `0 < N` and any integer schedule `K` with `log t ≤ K t` for `t ≥ 1`,
+`1 / √(N * cumSteps K T) = O(1 / √(N * T * log T))` as `T → ∞`. -/
+theorem inv_sqrt_mul_cumSteps_isBigO_mul_log {N : ℕ} {K : ℕ → ℕ} (hN : 0 < N)
+    (hK_ge : ∀ t : ℕ, 1 ≤ t → Real.log (t : ℝ) ≤ (K t : ℝ)) :
+    (fun T : ℕ ↦ 1 / Real.sqrt ((N : ℝ) * (cumSteps K T : ℝ))) =O[Filter.atTop]
+      (fun T : ℕ ↦ 1 / Real.sqrt ((N : ℝ) * (T : ℝ) * Real.log (T : ℝ))) := by
+  refine isBigO_iff.mpr ⟨Real.sqrt 8, ?_⟩
+  filter_upwards [eventually_ge_atTop 10] with T hT10
+  have hT_pos : (0 : ℝ) < T := by exact_mod_cast (show 0 < T by omega)
+  have hlogT_pos : 0 < Real.log (T : ℝ) :=
+    Real.log_pos (by exact_mod_cast (show 1 < T by omega))
+  rw [Real.norm_of_nonneg (by positivity), Real.norm_of_nonneg (by positivity)]
+  exact (inv_sqrt_mul_cumSteps_le_sqrt8_mul_log hN hK_ge hT10).trans_eq (mul_one_div _ _).symm
+
 /-- Continuous-relaxation synchronization round threshold
 `(1 / (N ε_acc^2)) / W₀(1 / (N ε_acc^2))` solving `1 / √(N T log T) = ε_acc` for `T > 1`. -/
-noncomputable def adaptiveContinuousRounds (N : ℕ) (ε_acc : ℝ) : ℝ :=
+@[expose] noncomputable def adaptiveContinuousRounds (N : ℕ) (ε_acc : ℝ) : ℝ :=
   (1 / ((N : ℝ) * ε_acc ^ 2)) / Real.lambertW (1 / ((N : ℝ) * ε_acc ^ 2))
 
 /-- Definitional unfolding of `adaptiveContinuousRounds`. -/
@@ -772,7 +974,7 @@ theorem adaptive_comm_complexity_eq {N : ℕ} {ε_acc : ℝ} (hN : 0 < N) (hε :
 /-- Discrete integer synchronization round threshold
 `⌈(C^2 / (N ε_acc^2)) / W₀(C^2 / (N ε_acc^2))⌉₊` for the logarithmic schedule rate
 `C / √(N T log T)`. -/
-noncomputable def adaptiveDiscreteRounds (C : ℝ) (N : ℕ) (ε_acc : ℝ) : ℕ :=
+@[expose] noncomputable def adaptiveDiscreteRounds (C : ℝ) (N : ℕ) (ε_acc : ℝ) : ℕ :=
   ⌈(C ^ 2 / ((N : ℝ) * ε_acc ^ 2)) / Real.lambertW (C ^ 2 / ((N : ℝ) * ε_acc ^ 2))⌉₊
 
 /-- Definitional unfolding of `adaptiveDiscreteRounds`. -/
@@ -824,13 +1026,14 @@ theorem adaptive_discrete_comm_complexity_le {C : ℝ} {N : ℕ} {ε_acc : ℝ}
       dsimp only [z]
       field_simp [hN_pos.ne', hε.ne', hW_pos.ne']
 
-/-- As `ε_acc → 0⁺`, the discrete adaptive communication complexity satisfies
-`N * adaptiveDiscreteRounds C N ε_acc = O(1 / (ε_acc^2 * W₀(1 / (N * ε_acc^2))))` for `0 < C`
-and `0 < N`. -/
-theorem adaptive_discrete_comm_complexity_isBigO {C : ℝ} {N : ℕ} (hC : 0 < C) (hN : 0 < N) :
-    (fun ε_acc : ℝ ↦ (N : ℝ) * (adaptiveDiscreteRounds C N ε_acc : ℝ))
-      =O[nhdsWithin 0 (Set.Ioi 0)]
-      (fun ε_acc : ℝ ↦ 1 / (ε_acc ^ 2 * Real.lambertW (1 / ((N : ℝ) * ε_acc ^ 2)))) := by
+/-- Explicit `N`-independent communication complexity bound for sufficiently small `ε_acc > 0`:
+there exists `δ > 0` such that for all `0 < ε_acc ≤ δ`,
+`N * adaptiveDiscreteRounds C N ε_acc ≤ (2 * C ^ 2 + 1) / (ε_acc^2 * W₀(1 / (N * ε_acc^2)))`. -/
+theorem adaptive_discrete_comm_complexity_eventually_le {C : ℝ} {N : ℕ}
+    (hC : 0 < C) (hN : 0 < N) :
+    ∃ δ > (0 : ℝ), ∀ ε_acc : ℝ, 0 < ε_acc → ε_acc ≤ δ →
+      (N : ℝ) * (adaptiveDiscreteRounds C N ε_acc : ℝ) ≤
+        (2 * C ^ 2 + 1) / (ε_acc ^ 2 * Real.lambertW (1 / ((N : ℝ) * ε_acc ^ 2))) := by
   have hN_pos : (0 : ℝ) < N := Nat.cast_pos.mpr hN
   have hneg_e : -Real.exp (-1) < 0 := neg_lt_zero.mpr (Real.exp_pos (-1))
   set M : ℝ := max 0 (2 * Real.log (1 / (2 * C ^ 2)))
@@ -838,10 +1041,7 @@ theorem adaptive_discrete_comm_complexity_isBigO {C : ℝ} {N : ℕ} (hC : 0 < C
   set X₀ : ℝ := max 1 (M * Real.exp M)
   have hX₀_pos : 0 < X₀ := zero_lt_one.trans_le (le_max_left _ _)
   set δ : ℝ := 1 / Real.sqrt ((N : ℝ) * X₀)
-  have hδ_pos : 0 < δ := by positivity
-  refine isBigO_iff.mpr ⟨2 * C ^ 2 + 1, ?_⟩
-  filter_upwards [Ioc_mem_nhdsGT hδ_pos] with ε_acc hε_mem
-  obtain ⟨hε, hε_le⟩ := hε_mem
+  refine ⟨δ, by positivity, fun ε_acc hε hε_le ↦ ?_⟩
   set x : ℝ := 1 / ((N : ℝ) * ε_acc ^ 2)
   have hx_pos : 0 < x := by positivity
   have hCx_pos : 0 < C ^ 2 * x := by positivity
@@ -909,7 +1109,28 @@ theorem adaptive_discrete_comm_complexity_isBigO {C : ℝ} {N : ℕ} (hC : 0 < C
       (N : ℝ) ≤ (N : ℝ) * (x / Real.lambertW x) := le_mul_of_one_le_right hN_pos.le h1
       _ = 1 / (ε_acc ^ 2 * Real.lambertW x) := by
         dsimp only [x]; field_simp [hN_pos.ne', hε.ne', hW_pos.ne']
+  calc
+    (N : ℝ) * (adaptiveDiscreteRounds C N ε_acc : ℝ)
+        ≤ C ^ 2 / (ε_acc ^ 2 * Real.lambertW (C ^ 2 * x)) + (N : ℝ) := hcomm_le
+    _ ≤ (2 * C ^ 2 + 1) * (1 / (ε_acc ^ 2 * Real.lambertW x)) := by linarith
+    _ = (2 * C ^ 2 + 1) / (ε_acc ^ 2 * Real.lambertW (1 / ((N : ℝ) * ε_acc ^ 2))) := by
+      dsimp only [x]; ring
+
+/-- As `ε_acc → 0⁺`, the discrete adaptive communication complexity satisfies
+`N * adaptiveDiscreteRounds C N ε_acc = O(1 / (ε_acc^2 * W₀(1 / (N * ε_acc^2))))` for `0 < C`
+and `0 < N`. -/
+theorem adaptive_discrete_comm_complexity_isBigO {C : ℝ} {N : ℕ} (hC : 0 < C) (hN : 0 < N) :
+    (fun ε_acc : ℝ ↦ (N : ℝ) * (adaptiveDiscreteRounds C N ε_acc : ℝ))
+      =O[nhdsWithin 0 (Set.Ioi 0)]
+      (fun ε_acc : ℝ ↦ 1 / (ε_acc ^ 2 * Real.lambertW (1 / ((N : ℝ) * ε_acc ^ 2)))) := by
+  obtain ⟨δ, hδ_pos, hδ⟩ := adaptive_discrete_comm_complexity_eventually_le hC hN
+  refine isBigO_iff.mpr ⟨2 * C ^ 2 + 1, ?_⟩
+  filter_upwards [Ioc_mem_nhdsGT hδ_pos] with ε_acc hε_mem
+  obtain ⟨hε, hε_le⟩ := hε_mem
+  have hN_pos : (0 : ℝ) < N := Nat.cast_pos.mpr hN
+  have hW_pos : 0 < Real.lambertW (1 / ((N : ℝ) * ε_acc ^ 2)) :=
+    Real.lambertW_pos (by positivity)
   rw [Real.norm_of_nonneg (by positivity), Real.norm_of_nonneg (by positivity)]
-  linarith
+  exact (hδ ε_acc hε hε_le).trans_eq (mul_one_div _ _).symm
 
 end Papers.arxiv_2309_09719

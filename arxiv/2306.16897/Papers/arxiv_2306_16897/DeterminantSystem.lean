@@ -39,19 +39,19 @@ its determinant formula, and the last-row minor recurrences.
 ## Source correspondence
 
 * `sn-article.tex` (compiled text before `\end{document}`):
-  - Eq. `\eqref{eq:system}` (lines 326–352): `survivalSystemMatrix`, `extendedVandermonde`,
+  - Eq. `(22)` (lines 326–352): `survivalSystemMatrix`, `extendedVandermonde`,
     `stepAccumMatrix`, `survivalSystemMatrix_eq_vandermonde_mul`, `det_survivalSystemMatrix`.
-  - Lemma `\ref{lem:determ}` (lines 431–458): `lastRowMinor`, `det_survivalSystemMatrix`,
+  - Lemma 2 (lines 431–458): `lastRowMinor`, `det_survivalSystemMatrix`,
     `lastRowMinor_rec_ring`, `lastRowMinor_rec`, `lastRowMinor_zero`, `lastRowMinor_one`,
     `lastRowMinor_two`, `lastRowMinor_last`.
 
 ## Formalization Notes
 
-* In Lemma `\ref{lem:determ}` (lines 443, 447, 448, 455), $\kappa$ in $M_{\kappa, 1}$,
-  $M_{\kappa, 2}$, and $M_{\kappa, \kappa-2}$ is a typographical slip for $m$.
+* In Lemma 2 (lines 443, 447, 448, 455), $\kappa$ in $M_{\kappa, 1}$, $M_{\kappa, 2}$, and
+  $M_{\kappa, \kappa-2}$ is a typographical slip for $m$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2306_16897
 
@@ -69,6 +69,7 @@ variable {R : Type*} [CommRing R]
 /-- The $(n + 1) \times (n + 1)$ linear system matrix for survival probabilities:
 row $i < n$, column $c$ is $\sum_{j=0}^{n-c} \alpha_i^{j+c} F(-(n+1) + j)$, and the last
 row `Fin.last n`, column $c$ is $\sum_{j=c+1}^{n+1} (j - c) f(-j)$. -/
+@[expose, nolint defsWithUnderscore]
 def survivalSystemMatrix {n : ℕ} (f F : ℤ → R) (α : Fin n → R) :
     Matrix (Fin (n + 1)) (Fin (n + 1)) R :=
   Matrix.of fun (i c : Fin (n + 1)) ↦ if hi : (i : ℕ) < n then
@@ -101,7 +102,9 @@ theorem survivalSystemMatrix_apply_of_lt {n : ℕ} (f F : ℤ → R) (α : Fin n
   simp [survivalSystemMatrix, hi]
 
 /-- Extended $(n + 1) \times (n + 1)$ Vandermonde matrix with nodes `Fin.snoc α 1`. -/
-def extendedVandermonde {n : ℕ} (α : Fin n → R) : Matrix (Fin (n + 1)) (Fin (n + 1)) R :=
+@[expose, nolint defsWithUnderscore]
+def extendedVandermonde {n : ℕ} (α : Fin n → R) :
+    Matrix (Fin (n + 1)) (Fin (n + 1)) R :=
   Matrix.vandermonde (Fin.snoc α 1)
 
 /-- Definitional unfolding of `extendedVandermonde`. -/
@@ -120,6 +123,7 @@ theorem extendedVandermonde_last {n : ℕ} (α : Fin n → R) (k : Fin (n + 1)) 
 
 /-- Lower-triangular step-accumulation matrix whose $(k, c)$ entry for $c \le k$ is
 $F(-(n+1) + (k - c))$ and $0$ for $k < c$. -/
+@[expose, nolint defsWithUnderscore]
 def stepAccumMatrix {n : ℕ} (F : ℤ → R) : Matrix (Fin (n + 1)) (Fin (n + 1)) R :=
   Matrix.of fun (k c : Fin (n + 1)) ↦
     if c ≤ k then F (-(n + 1 : ℤ) + ((k : ℕ) - (c : ℕ) : ℕ)) else 0
@@ -272,7 +276,9 @@ variable {R : Type*} [CommRing R]
 
 /-- The $(n + 1, c + 1)$-minor $M_{m, c + 1}$ of an $(n + 1) \times (n + 1)$ matrix,
 obtained by deleting the last row `Fin.last n` and column `c`. -/
-def lastRowMinor {n : ℕ} (A : Matrix (Fin (n + 1)) (Fin (n + 1)) R) (c : Fin (n + 1)) : R :=
+@[expose, nolint defsWithUnderscore]
+def lastRowMinor {n : ℕ} (A : Matrix (Fin (n + 1)) (Fin (n + 1)) R) (c : Fin (n + 1)) :
+    R :=
   (A.submatrix Fin.castSucc c.succAbove).det
 
 /-- Definitional unfolding of `lastRowMinor`. -/

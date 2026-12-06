@@ -9,17 +9,18 @@ module
    no endorsement by the original author is implied.
 -/
 
-public import Papers.arxiv_2312_05182.LeavesScaling
+public import Papers.arxiv_2312_05182.Model
 
 import Mathlib.Analysis.InnerProductSpace.Projection.Reflection
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import Papers.arxiv_2312_05182.LeavesScaling
 import TauCeti.Probability.Distributions.Uniform.Sphere.Circle
 
 /-!
 # Connection and Avoidance Probabilities of the Euclidean Yule Tree
 
-This module formalizes Section 4.2 (`\label{sec:connection}`, lines 446–492) of Lukas Schoug,
+This module formalizes Section 4.2 (lines 446–492) of Lukas Schoug,
 *Scaling properties of a random Yule tree embedded in $\mathbb{R}^{\mathfrak{D}}$*
 (`arXiv:2312.05182`), studying the connection probability
 $p_r^\lambda(t, x) = \mathbb{P}(\mathrm{dist}(\mathcal{T}_\lambda(t), x) \le r)$ and avoidance
@@ -44,23 +45,23 @@ probability $q_r^\lambda(t, x) = \mathbb{P}(\mathrm{dist}(\mathcal{T}_\lambda(t)
   `Papers.arxiv_2312_05182.yuleConnectProb_le_mul_intensity`:
   general-$D$ exponential no-branching lower bound
   $p_r^\lambda(t, x) \ge e^{-\lambda t} p_r^0(t, x)$, monotonicity in $(r, t)$, space-time scaling
-  identities `\eqref{eq:scaling_probabilities}`, and the rescaled intensity inequality
+  identities (Eq. (4.8)), and the rescaled intensity inequality
   $p_r^\lambda(t, x) \le p_r^{a\lambda}(t, x / a)$ for $a \ge 1$.
 - `Papers.arxiv_2312_05182.planarNoBranchAvoidProb`,
   `Papers.arxiv_2312_05182.yuleAvoidProb_two_zero_eq`,
   `Papers.arxiv_2312_05182.yuleAvoidProb_two_functional_eq`:
   explicit planar no-branching avoidance probability $f_r^\lambda(t, d)$ and the planar renewal
-  functional equation `\eqref{eq:connection_equation}` in dimension $D = 2$ (noting that for
+  functional equation (Eq. (4.6)) in dimension $D = 2$ (noting that for
   $d - r < t < \sqrt{d^2 - r^2}$ the first inner radial integral has upper limit
   $\min(t, s_0(\alpha))$, coinciding with $s_0(\alpha)$ once $t \ge \sqrt{d^2 - r^2}$).
 
 ## Source correspondence
 
 - `random_tree_mprf_revised.tex` (`arXiv:2312.05182`):
-  Section 4.2 (`\label{sec:connection}`, lines 446–492).
+  Section 4.2 (lines 446–492).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -75,12 +76,12 @@ section ConnectionBasic
 
 /-- Connection probability $p_r^\lambda(t, x) = \mathbb{P}(\mathrm{dist}(\mathcal{T}_\lambda(t), x)
 \le r)$ of the Euclidean Yule tree started at the origin. -/
-def yuleConnectProb (D : ℕ) (lam r t : ℝ) (x : EuclideanSpace ℝ (Fin D)) : ℝ :=
+@[expose] def yuleConnectProb (D : ℕ) (lam r t : ℝ) (x : EuclideanSpace ℝ (Fin D)) : ℝ :=
   (yuleMeasure D lam).real {ω | Metric.infDist x (yuleTreeSet 0 t ω) ≤ r}
 
 /-- Avoidance probability $q_r^\lambda(t, x) = \mathbb{P}(\mathrm{dist}(\mathcal{T}_\lambda(t), x)
 > r)$ of the Euclidean Yule tree started at the origin. -/
-def yuleAvoidProb (D : ℕ) (lam r t : ℝ) (x : EuclideanSpace ℝ (Fin D)) : ℝ :=
+@[expose] def yuleAvoidProb (D : ℕ) (lam r t : ℝ) (x : EuclideanSpace ℝ (Fin D)) : ℝ :=
   (yuleMeasure D lam).real {ω | r < Metric.infDist x (yuleTreeSet 0 t ω)}
 
 theorem yuleConnectProb_def (D : ℕ) (lam r t : ℝ) (x : EuclideanSpace ℝ (Fin D)) :
@@ -165,11 +166,11 @@ theorem yuleAvoidProb_eq_of_norm_eq (D : ℕ) [NeZero D] (lam r t : ℝ)
     yuleConnectProb_eq_of_norm_eq D lam r t hx]
 
 /-- Radial connection probability $p_r^\lambda(t, d)$ at radius $d \ge 0$. -/
-def yuleConnectProbRadial (D : ℕ) (lam r t d : ℝ) : ℝ :=
+@[expose] def yuleConnectProbRadial (D : ℕ) (lam r t d : ℝ) : ℝ :=
   if hD : 0 < D then yuleConnectProb D lam r t (EuclideanSpace.single ⟨0, hD⟩ d) else 0
 
 /-- Radial avoidance probability $q_r^\lambda(t, d)$ at radius $d \ge 0$. -/
-def yuleAvoidProbRadial (D : ℕ) (lam r t d : ℝ) : ℝ :=
+@[expose] def yuleAvoidProbRadial (D : ℕ) (lam r t d : ℝ) : ℝ :=
   if hD : 0 < D then yuleAvoidProb D lam r t (EuclideanSpace.single ⟨0, hD⟩ d) else 0
 
 theorem yuleConnectProbRadial_def (D : ℕ) (lam r t d : ℝ) : yuleConnectProbRadial D lam r t d =
@@ -321,7 +322,7 @@ theorem exp_neg_mul_yuleConnectProb_zero_le (D : ℕ) [NeZero D] {lam t : ℝ}
     ← ENNReal.toReal_ofReal (Real.exp_nonneg (-lam * t)), ← ENNReal.toReal_mul]
   exact ENNReal.toReal_mono (measure_ne_top _ _) henn
 
-/-- Monotonicity (`\eqref{eq:monotonicity}`): if $r_1 \le r_2$ and $t_1 \le t_2$, then
+/-- Monotonicity (Eq. (4.7)): if $r_1 \le r_2$ and $t_1 \le t_2$, then
 $p_{r_1}^\lambda(t_1, x) \le p_{r_2}^\lambda(t_2, x)$. -/
 theorem yuleConnectProb_mono (D : ℕ) [NeZero D] (lam : ℝ) {r₁ r₂ t₁ t₂ : ℝ}
     (hr : r₁ ≤ r₂) (ht : t₁ ≤ t₂) (x : EuclideanSpace ℝ (Fin D)) :
@@ -371,7 +372,7 @@ private lemma yuleConnectProb_scale_param (D : ℕ) [NeZero D] {lam c : ℝ}
     ← (measurePreserving_scaleYuleSample D hlam hc).measure_preimage hmeas.nullMeasurableSet,
     hpre]
 
-/-- Space-time scaling identity (`\eqref{eq:scaling_probabilities}`, first equality): for
+/-- Space-time scaling identity (Eq. (4.8), first equality): for
 `0 ≤ lam`, `0 < t`, and `0 < s`,
 $p_r^\lambda(t, x) = p_{r s / t}^{\lambda t / s}(s, (s / t) x)$. -/
 theorem yuleConnectProb_scaling (D : ℕ) [NeZero D] {lam t s : ℝ}
@@ -383,7 +384,7 @@ theorem yuleConnectProb_scaling (D : ℕ) [NeZero D] {lam t s : ℝ}
     show lam * (t / s) = lam * t / s by ring, inv_div] at h
   exact h
 
-/-- Space-time scaling to unit time (`\eqref{eq:scaling_probabilities}`, second equality):
+/-- Space-time scaling to unit time (Eq. (4.8), second equality):
 $p_r^\lambda(t, x) = p_{r / t}^{\lambda t}(1, (1 / t) x)$ for `0 ≤ lam` and `0 < t`. -/
 theorem yuleConnectProb_scaling_one (D : ℕ) [NeZero D] {lam t : ℝ}
     (hlam : 0 ≤ lam) (ht : 0 < t) (r : ℝ) (x : EuclideanSpace ℝ (Fin D)) :
@@ -391,7 +392,7 @@ theorem yuleConnectProb_scaling_one (D : ℕ) [NeZero D] {lam t : ℝ}
       yuleConnectProb D (lam * t) (r / t) 1 ((1 / t) • x) := by
   simpa using yuleConnectProb_scaling D hlam ht zero_lt_one r x
 
-/-- Space-time scaling to unit radius (`\eqref{eq:scaling_probabilities}`, third equality):
+/-- Space-time scaling to unit radius (Eq. (4.8), third equality):
 $p_r^\lambda(t, x) = p_{r / \|x\|}^{\lambda \|x\|}(t / \|x\|, e)$ for `0 ≤ lam`, `x ≠ 0`, and
 `‖e‖ = 1`. -/
 theorem yuleConnectProb_scaling_unit (D : ℕ) [NeZero D] {lam : ℝ} (hlam : 0 ≤ lam)
@@ -452,7 +453,7 @@ section PlanarFunctionalEquation
 
 /-- Planar ($D = 2$) no-branching avoidance probability $f_r^\lambda(t, d)$ (lines 461–466)
 for $\|x\| = d > r \ge 0$ and $t \ge d - r$. -/
-def planarNoBranchAvoidProb (r t d : ℝ) : ℝ :=
+@[expose] def planarNoBranchAvoidProb (r t d : ℝ) : ℝ :=
   if t ≤ Real.sqrt (d ^ 2 - r ^ 2) then
     1 - Real.arccos ((d ^ 2 + t ^ 2 - r ^ 2) / (2 * t * d)) / Real.pi
   else
@@ -1315,7 +1316,7 @@ private lemma yuleAvoidProb_two_branch_part {lam r t d : ℝ} (hlam : 0 < lam) (
   simp only [planarBranchSliceFn, planarRay, norm_planarBasePt_sub_smul_planarDir]
   exact mul_left_comm _ _ _
 
-/-- Planar ($D = 2$) renewal functional equation (`\eqref{eq:connection_equation}`, lines 456–459):
+/-- Planar ($D = 2$) renewal functional equation (Section 4.2, Eq. (4.6), lines 456–459):
 for $\lambda > 0$, $\|x\| = d > r \ge 0$, and $t \ge d - r$, expresses $q_r^\lambda(t, x)$ in terms
 of $f_r^\lambda(t, d)$ and the two angular integrals over $(-\alpha_0, \alpha_0)$ (with upper radial
 limit $\min(t, s_0(\alpha))$) and $(\alpha_0, 2\pi - \alpha_0)$ (with upper radial limit $t$). -/
@@ -1457,7 +1458,7 @@ theorem yuleAvoidProb_two_functional_eq {lam r t d : ℝ} {x : EuclideanSpace �
   dsimp only [α₀, F_rad]; rw [← add_assoc (G := ℝ)]
 
 /-- Special case of `yuleAvoidProb_two_functional_eq` when $t \ge \sqrt{d^2 - r^2}$, where
-$\min(t, s_0(\alpha)) = s_0(\alpha)$ (`\eqref{eq:connection_equation}`). -/
+$\min(t, s_0(\alpha)) = s_0(\alpha)$ (Eq. (4.6)). -/
 theorem yuleAvoidProb_two_functional_eq_of_sqrt_sub_sq_le {lam r t d : ℝ}
     {x : EuclideanSpace ℝ (Fin 2)} (hlam : 0 < lam) (hx : ‖x‖ = d) (hr : 0 ≤ r) (hrd : r < d)
     (ht : Real.sqrt (d ^ 2 - r ^ 2) ≤ t) :

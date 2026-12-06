@@ -55,7 +55,7 @@ Hamiltonian Systems* (`arXiv:2310.04998v1`), under standard Lean axioms:
   Eq. 7).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2310_04998
 
@@ -76,7 +76,7 @@ theorem mimeticBoundaryOp_corbino4_interior {N : ℕ} (hN : 8 ≤ N)
     ext; simp only [Fin.val_succ, Fin.val_castSucc, i]; omega
   rw [mimeticBoundaryOp_apply, hk_eq, augmentDiv_castSucc_succ_row, corbinoQuadQ4_apply,
     corbinoDiv4_apply, corbinoGrad4_apply, corbinoQuadP4_apply]
-  have hi1 : i.1 = k.1 - 1 := rfl
+  have hi1 : i.1 = k.1 - 1 := by rfl
   have hk_le : k.1 ≤ N := by omega
   have hj_le : j.1 ≤ N := by omega
   have hi_val : i.castSucc.succ.1 = k.1 := by simp only [Fin.val_succ, Fin.val_castSucc]; omega

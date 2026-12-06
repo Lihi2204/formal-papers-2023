@@ -52,10 +52,11 @@ and endpoint/non-degenerate witnesses from Section 3.1 of Chung-Han Hsieh,
 
 ## Source correspondence
 
-- `\label{eq: modulator }` (Section 3.1): `modulationState`, `modulationValue`, `modulationPolicy`,
-  `modulationValue_eq_accountValue`, `modulationValue_succ_eq_mul`, `feasibleGainSetAt`,
-  `feasibleGainSet`, `exists_counterexample_paper_gamma_lower_endpoint`.
-- `\label{section: drawdown modulaiton with restart}` (Remark 3.1 and Corollary 3.1):
+- Section 3.1, Eq. (1) (`IFAC_drawdown_restart_submitted_ver.tex:318-325`): `modulationState`,
+  `modulationValue`, `modulationPolicy`, `modulationValue_eq_accountValue`,
+  `modulationValue_succ_eq_mul`, `feasibleGainSetAt`, `feasibleGainSet`,
+  `exists_counterexample_paper_gamma_lower_endpoint`.
+- Section 3.1, Remark 3.1 and Corollary 3.1 (`IFAC_drawdown_restart_submitted_ver.tex:328-344`):
   `modulationPolicy_satisfies_bounds_of_timeVarying`,
   `modulationPolicy_satisfies_bounds_of_mem_feasibleGainSetAt`,
   `maxPercentageDrawdown_modulationValue_le_of_timeVarying_bounds`,

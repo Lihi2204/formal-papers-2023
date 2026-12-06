@@ -20,7 +20,7 @@ public import Papers.arxiv_2311_12624.ReproducingKernels
 # Optimal Recovery Minimax Game, Variational RKHS Norm, and Representer Theorem (Section 2)
 
 Formalization of the optimal recovery and classical representer foundations from Section 2
-(`\label{sec:kfs_gps}`, lines 126–155) of Boumediene Hamzi, Marcus Hutter, and Houman Owhadi,
+(lines 126–155) of Boumediene Hamzi, Marcus Hutter, and Houman Owhadi,
 *"Bridging Algorithmic Information Theory and Machine Learning: A New Approach to Kernel Learning"*
 (`arXiv:2311.12624v1`):
 
@@ -34,7 +34,7 @@ Formalization of the optimal recovery and classical representer foundations from
      Pythagorean decomposition (`norm_sq_add_optimalRecoveryQ`), minimum-norm optimality
      (`optimalRecoveryQ_min_norm`), best representer approximation (`optimalRecoveryQ_best_approx`),
      and minimax saddle-point optimality (`optimalRecoveryQ_minimax_game`,
-     `minimaxRelError_eq_one_of_ne_zero`, `optimalRecoveryQ_minimax_linear`).
+     `minimaxRelError_eq_one`, `optimalRecoveryQ_minimax_linear`).
 2. **Dual variational norm formula and forward `(ℬ, Q, δ) → RKHS` bridge**:
    - Exact dual variational norm characterization
      `‖u‖ ^ 2 = sSup {r | ∃ φ : StrongDual ℝ ℬ, 0 < φ (Q φ) ∧ r = (φ u) ^ 2 / φ (Q φ)}`
@@ -57,30 +57,40 @@ Formalization of the optimal recovery and classical representer foundations from
 ## Source correspondence
 
 * `main_accepted_29032024_arxiv.tex`:
-  - Minimax game and quadratic operator
-    representation (`\label{sol_rep}`, lines 126–146): `interpSlice`, `interpNullspace`,
-    `relRecoveryError`, `worstCaseRelError`, `minimaxRelError`, `gramQ`, `optimalRecoveryQ`,
-    `optimalRecoveryQOf`, `optimalRecoveryQ_mem_interpSlice`, `norm_sq_add_optimalRecoveryQ`,
-    `optimalRecoveryQ_min_norm`, `optimalRecoveryQ_best_approx`, `optimalRecoveryQ_minimax_game`,
-    `minimaxRelError_eq_one_of_ne_zero`, `optimalRecoveryQ_minimax_linear`.
-  - Dual variational norm and forward RKHS bridge (lines 148–150): `quadDual_norm_sq_eq_sSup`,
-    `isClassicalRKHS_of_quadDual`.
-  - Classical representer theorem (`\label{eqkjelkjefffhb}`, lines 151–155): `kernelGram`,
-    `rkhsInterpolant`, `rkhsInterpolant_apply`, `rkhsInterpolant_eq_at_node`,
-    `rkhsInterpolant_norm_sq`, `inner_sub_rkhsInterpolant_eq_zero`,
-    `norm_sq_eq_sub_add_rkhsInterpolant`, `sqrt_quadForm_le_norm`,
-    `rkhsInterpolant_eq_optimalRecoveryQ`.
-  - Concrete witness: `euclideanTwoOptimalRecoveryWitness`.
+   - Minimax game and quadratic operator representation (Eq. (1), Eq. (3), lines 126–146):
+     `interpSlice`, `interpNullspace`, `relRecoveryError`, `worstCaseRelError`, `minimaxRelError`,
+     `gramQ`, `optimalRecoveryQ`, `optimalRecoveryQOf`, `optimalRecoveryQ_mem_interpSlice`,
+     `norm_sq_add_optimalRecoveryQ`, `optimalRecoveryQ_min_norm`, `optimalRecoveryQ_best_approx`,
+     `optimalRecoveryQ_minimax_game`, `optimalRecoveryQ_isMinOn_worstCaseRelError`,
+     `worstCaseRelError_zero_eq_top`, `minimaxRelError_eq_one`, `optimalRecoveryQ_minimax_linear`.
+   - Dual variational norm and forward RKHS bridge (lines 148–150): `quadDual_norm_sq_eq_sSup`,
+     `isClassicalRKHS_of_quadDual`.
+   - Classical representer theorem (Eq. (4), lines 151–155): `kernelGram`,
+     `rkhsInterpolant`, `rkhsInterpolant_apply`, `rkhsInterpolant_eq_at_node`,
+     `rkhsInterpolant_norm_sq`, `inner_sub_rkhsInterpolant_eq_zero`,
+     `norm_sq_eq_sub_add_rkhsInterpolant`, `sqrt_quadForm_le_norm`,
+     `rkhsInterpolant_eq_optimalRecoveryQ`.
+   - Concrete witness: `euclideanTwoOptimalRecoveryWitness`.
 
 ## Formalization Notes
 
-None.
+- **Extended-nonnegative (`ℝ≥0∞`) minimax game in Eq. (1)**: For homogeneous observations
+  `y = 0` with a nontrivial observation nullspace `interpNullspace φ`, any nonzero candidate
+  `v ∈ interpSlice φ 0` (or any `v ≠ 0`) has unbounded worst-case squared relative recovery error
+  `relRecoveryError (t • w) v → +∞` as `t → 0+` (`worstCaseRelError_zero_eq_top`), whereas the
+  optimal recovery `optimalRecoveryQ Q φ 0 = 0` achieves worst-case error `1`. Defining
+  `worstCaseRelError` and `minimaxRelError` in `ℝ≥0∞` (via `ENNReal.ofReal`) maps unbounded
+  worst-case loss faithfully to `⊤` (rather than `ℝ`-valued `Real.sSup` mapping unbounded sets to
+  `0`), yielding `minimaxRelError φ y = 1` (`minimaxRelError_eq_one`) and
+  `IsMinOn (worstCaseRelError φ y) (interpSlice φ y) (optimalRecoveryQ Q φ y)`
+  (`optimalRecoveryQ_isMinOn_worstCaseRelError`) unconditionally for all `y : Fin N → ℝ`,
+  including `y = 0`.
 -/
 
 public section
 
 open InnerProductSpace Submodule
-open scoped Matrix Real RealInnerProductSpace
+open scoped ENNReal Matrix Real RealInnerProductSpace
 
 namespace Papers.arxiv_2311_12624
 
@@ -93,7 +103,7 @@ section RelError
 variable {ℬ : Type*} [NormedAddCommGroup ℬ]
 
 /-- Squared relative recovery error `‖u - v‖ ^ 2 / ‖u‖ ^ 2`. -/
-@[expose] noncomputable def relRecoveryError (u v : ℬ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def relRecoveryError (u v : ℬ) : ℝ :=
   ‖u - v‖ ^ 2 / ‖u‖ ^ 2
 
 /-- Unfolding equation for `relRecoveryError`. -/
@@ -105,7 +115,8 @@ end RelError
 variable {ℬ : Type*} [NormedAddCommGroup ℬ] [NormedSpace ℝ ℬ] {N : ℕ}
 
 /-- Affine slice of functions `v : ℬ` matching observations `φ i v = y i` for all `i : Fin N`. -/
-@[expose] def interpSlice (φ : Fin N → StrongDual ℝ ℬ) (y : Fin N → ℝ) : Set ℬ :=
+@[expose, nolint defsWithUnderscore] def interpSlice
+    (φ : Fin N → StrongDual ℝ ℬ) (y : Fin N → ℝ) : Set ℬ :=
   {v : ℬ | ∀ i, φ i v = y i}
 
 /-- Unfolding equation for `interpSlice`. -/
@@ -118,7 +129,8 @@ theorem mem_interpSlice_iff {φ : Fin N → StrongDual ℝ ℬ} {y : Fin N → �
     v ∈ interpSlice φ y ↔ ∀ i, φ i v = y i := Iff.rfl
 
 /-- Nullspace of the observation functionals `φ : Fin N → StrongDual ℝ ℬ`. -/
-@[expose] def interpNullspace (φ : Fin N → StrongDual ℝ ℬ) : Submodule ℝ ℬ where
+@[expose, nolint defsWithUnderscore] def interpNullspace
+    (φ : Fin N → StrongDual ℝ ℬ) : Submodule ℝ ℬ where
   carrier := {w : ℬ | ∀ i, φ i w = 0}
   zero_mem' i := map_zero (φ i)
   add_mem' ha hb i := by rw [map_add, ha i, hb i, add_zero]
@@ -129,18 +141,24 @@ theorem mem_interpSlice_iff {φ : Fin N → StrongDual ℝ ℬ} {y : Fin N → �
 theorem mem_interpNullspace_iff {φ : Fin N → StrongDual ℝ ℬ} {w : ℬ} :
     w ∈ interpNullspace φ ↔ ∀ i, φ i w = 0 := Iff.rfl
 
-/-- Worst-case squared relative recovery error over nonzero `u ∈ interpSlice φ y`. -/
-@[expose] noncomputable def worstCaseRelError (φ : Fin N → StrongDual ℝ ℬ) (y : Fin N → ℝ)
-    (v : ℬ) : ℝ :=
-  sSup {r : ℝ | ∃ u ∈ interpSlice φ y, u ≠ 0 ∧ r = relRecoveryError u v}
+/-- Worst-case squared relative recovery error over nonzero `u ∈ interpSlice φ y`, valued in
+`ℝ≥0∞` so unbounded error evaluates to `⊤`. -/
+@[expose, nolint defsWithUnderscore] noncomputable def worstCaseRelError
+    (φ : Fin N → StrongDual ℝ ℬ) (y : Fin N → ℝ)
+    (v : ℬ) : ℝ≥0∞ :=
+  sSup {r : ℝ≥0∞ | ∃ u ∈ interpSlice φ y, u ≠ 0 ∧ r = ENNReal.ofReal (relRecoveryError u v)}
 
 /-- Unfolding equation for `worstCaseRelError`. -/
 theorem worstCaseRelError_def (φ : Fin N → StrongDual ℝ ℬ) (y : Fin N → ℝ) (v : ℬ) :
     worstCaseRelError φ y v =
-      sSup {r : ℝ | ∃ u ∈ interpSlice φ y, u ≠ 0 ∧ r = relRecoveryError u v} := rfl
+      sSup {r : ℝ≥0∞ |
+        ∃ u ∈ interpSlice φ y, u ≠ 0 ∧ r = ENNReal.ofReal (relRecoveryError u v)} := rfl
 
-/-- Minimax squared relative recovery error over candidates `v ∈ interpSlice φ y`. -/
-@[expose] noncomputable def minimaxRelError (φ : Fin N → StrongDual ℝ ℬ) (y : Fin N → ℝ) : ℝ :=
+/-- Minimax squared relative recovery error over candidates `v ∈ interpSlice φ y`, valued in
+`ℝ≥0∞`. -/
+@[expose, nolint defsWithUnderscore] noncomputable def minimaxRelError
+    (φ : Fin N → StrongDual ℝ ℬ) (y : Fin N → ℝ) :
+    ℝ≥0∞ :=
   sInf {worstCaseRelError φ y v | v ∈ interpSlice φ y}
 
 /-- Unfolding equation for `minimaxRelError`. -/
@@ -148,7 +166,7 @@ theorem minimaxRelError_def (φ : Fin N → StrongDual ℝ ℬ) (y : Fin N → �
     minimaxRelError φ y = sInf {worstCaseRelError φ y v | v ∈ interpSlice φ y} := rfl
 
 /-- Gram matrix `Θ_{i, j} = φ_i (Q φ_j)` associated to `Q : StrongDual ℝ ℬ →ₗ[ℝ] ℬ`. -/
-@[expose] noncomputable def gramQ (Q : StrongDual ℝ ℬ →ₗ[ℝ] ℬ)
+@[expose, nolint defsWithUnderscore] noncomputable def gramQ (Q : StrongDual ℝ ℬ →ₗ[ℝ] ℬ)
     (φ : Fin N → StrongDual ℝ ℬ) : Matrix (Fin N) (Fin N) ℝ :=
   Matrix.of fun i j ↦ φ i (Q (φ j))
 
@@ -159,7 +177,7 @@ theorem gramQ_apply (Q : StrongDual ℝ ℬ →ₗ[ℝ] ℬ) (φ : Fin N → Str
     gramQ Q φ i j = φ i (Q (φ j)) := rfl
 
 /-- Explicit optimal recovery solution `v* = ∑ i, ∑ j, y_i Θ⁻¹_{i, j} Q φ_j`. -/
-@[expose] noncomputable def optimalRecoveryQ (Q : StrongDual ℝ ℬ →ₗ[ℝ] ℬ)
+@[expose, nolint defsWithUnderscore] noncomputable def optimalRecoveryQ (Q : StrongDual ℝ ℬ →ₗ[ℝ] ℬ)
     (φ : Fin N → StrongDual ℝ ℬ) (y : Fin N → ℝ) : ℬ :=
   ∑ i : Fin N, ∑ j : Fin N, (y i * (gramQ Q φ)⁻¹ i j) • Q (φ j)
 
@@ -170,7 +188,8 @@ theorem optimalRecoveryQ_def (Q : StrongDual ℝ ℬ →ₗ[ℝ] ℬ) (φ : Fin 
       ∑ i : Fin N, ∑ j : Fin N, (y i * (gramQ Q φ)⁻¹ i j) • Q (φ j) := rfl
 
 /-- Optimal recovery map applied to the observations `i ↦ φ i u` of an element `u : ℬ`. -/
-@[expose] noncomputable def optimalRecoveryQOf (Q : StrongDual ℝ ℬ →ₗ[ℝ] ℬ)
+@[expose, nolint defsWithUnderscore] noncomputable def optimalRecoveryQOf
+    (Q : StrongDual ℝ ℬ →ₗ[ℝ] ℬ)
     (φ : Fin N → StrongDual ℝ ℬ) (u : ℬ) : ℬ :=
   optimalRecoveryQ Q φ (fun i ↦ φ i u)
 
@@ -419,9 +438,28 @@ private lemma exists_relRecoveryError_gt_of_nullspace
     rw [relRecoveryError_def]
     exact hMr.trans_lt ((lt_div_iff₀ (sq_pos_of_pos hu_norm_pos)).mpr hsq_lt)
 
+private lemma one_le_sSup_ofReal_of_forall_lt {P : ℝ → Prop}
+    (h : ∀ M : ℝ, M < 1 → ∃ r : ℝ, P r ∧ M < r) :
+    1 ≤ sSup {q : ℝ≥0∞ | ∃ r : ℝ, P r ∧ q = ENNReal.ofReal r} := by
+  by_contra hlt
+  push Not at hlt
+  set S : Set ℝ≥0∞ := {q : ℝ≥0∞ | ∃ r : ℝ, P r ∧ q = ENNReal.ofReal r}
+  have hS_ne_top : sSup S ≠ ⊤ := (hlt.trans ENNReal.one_lt_top).ne
+  have ha_lt : (sSup S).toReal < 1 := by
+    rw [← ENNReal.toReal_one]
+    exact (ENNReal.toReal_lt_toReal hS_ne_top ENNReal.one_ne_top).mpr hlt
+  obtain ⟨r, hr_P, hr_gt⟩ := h (sSup S).toReal ha_lt
+  have hr_pos : 0 < r := (ENNReal.toReal_nonneg).trans_lt hr_gt
+  have hofReal_lt : sSup S < ENNReal.ofReal r := by
+    rw [← ENNReal.ofReal_toReal hS_ne_top]
+    exact (ENNReal.ofReal_lt_ofReal_iff hr_pos).mpr hr_gt
+  have hle : ENNReal.ofReal r ≤ sSup S := le_sSup ⟨r, hr_P, rfl⟩
+  exact (not_le_of_gt hofReal_lt) hle
+
 /-- Solution of both the fixed-data optimal recovery minimax game and the recovery-map minimax
 game: when `interpNullspace φ` is nontrivial, `optimalRecoveryQ Q φ y` achieves relative error
-`≤ 1` on `interpSlice φ y` with exact worst-case relative error `1`, `optimalRecoveryQOf Q φ`
+`≤ 1` on `interpSlice φ y` with exact worst-case relative error `1`, minimizes `worstCaseRelError`
+on `interpSlice φ y` for every `y : Fin N → ℝ` (including `y = 0`), `optimalRecoveryQOf Q φ`
 achieves global worst-case relative error `1`, and no recovery map `Ψ : (Fin N → ℝ) → ℬ` (linear
 or nonlinear) achieves worst-case relative error `< 1`. -/
 theorem optimalRecoveryQ_minimax_game (Q : StrongDual ℝ ℬ ≃ₗ[ℝ] ℬ)
@@ -435,16 +473,16 @@ theorem optimalRecoveryQ_minimax_game (Q : StrongDual ℝ ℬ ≃ₗ[ℝ] ℬ)
     (∀ y : Fin N → ℝ,
       worstCaseRelError φ y (optimalRecoveryQ (Q : StrongDual ℝ ℬ →ₗ[ℝ] ℬ) φ y) = 1) ∧
     (∀ (y : Fin N → ℝ) (v : ℬ), v ∈ interpSlice φ y →
-      (∀ M < 1, ∃ u ∈ interpSlice φ y, u ≠ 0 ∧ M < relRecoveryError u v) ∧
-      (BddAbove {r : ℝ | ∃ u ∈ interpSlice φ y, u ≠ 0 ∧ r = relRecoveryError u v} →
-        1 ≤ worstCaseRelError φ y v)) ∧
-    (sSup {r : ℝ | ∃ u : ℬ, u ≠ 0 ∧
-      r = relRecoveryError u (optimalRecoveryQOf (Q : StrongDual ℝ ℬ →ₗ[ℝ] ℬ) φ u)} = 1) ∧
+      1 ≤ worstCaseRelError φ y v) ∧
+    (∀ y : Fin N → ℝ,
+      IsMinOn (worstCaseRelError φ y) (interpSlice φ y)
+        (optimalRecoveryQ (Q : StrongDual ℝ ℬ →ₗ[ℝ] ℬ) φ y)) ∧
+    (sSup {r : ℝ≥0∞ | ∃ u : ℬ, u ≠ 0 ∧
+      r = ENNReal.ofReal
+        (relRecoveryError u (optimalRecoveryQOf (Q : StrongDual ℝ ℬ →ₗ[ℝ] ℬ) φ u))} = 1) ∧
     (∀ Ψ : (Fin N → ℝ) → ℬ,
-      (∀ M < 1, ∃ u : ℬ, u ≠ 0 ∧ M < relRecoveryError u (Ψ (fun i ↦ φ i u))) ∧
-      (BddAbove {r : ℝ | ∃ u : ℬ, u ≠ 0 ∧ r = relRecoveryError u (Ψ (fun i ↦ φ i u))} →
-        1 ≤ sSup {r : ℝ | ∃ u : ℬ, u ≠ 0 ∧
-          r = relRecoveryError u (Ψ (fun i ↦ φ i u))})) := by
+      1 ≤ sSup {r : ℝ≥0∞ | ∃ u : ℬ, u ≠ 0 ∧
+        r = ENNReal.ofReal (relRecoveryError u (Ψ (fun i ↦ φ i u)))}) := by
   obtain ⟨w, hw_mem, hw_ne⟩ := hw
   have ha1 : ∀ (y : Fin N → ℝ) (u : ℬ), u ∈ interpSlice φ y → u ≠ 0 →
       relRecoveryError u (optimalRecoveryQ (Q : StrongDual ℝ ℬ →ₗ[ℝ] ℬ) φ y) ≤ 1 := by
@@ -454,134 +492,199 @@ theorem optimalRecoveryQ_minimax_game (Q : StrongDual ℝ ℬ ≃ₗ[ℝ] ℬ)
     rw [div_le_one hu_pos]
     have hpyth := norm_sq_add_optimalRecoveryQ Q hsymm hnorm φ y hdet hu
     linarith [sq_nonneg ‖optimalRecoveryQ (Q : StrongDual ℝ ℬ →ₗ[ℝ] ℬ) φ y‖]
+  have ha3 : ∀ (y : Fin N → ℝ) (v : ℬ), v ∈ interpSlice φ y →
+      1 ≤ worstCaseRelError φ y v := by
+    intro y v _
+    rw [worstCaseRelError_def]
+    have hsub : {q : ℝ≥0∞ | ∃ r : ℝ,
+        (∃ u ∈ interpSlice φ y, u ≠ 0 ∧ r = relRecoveryError u v) ∧
+        q = ENNReal.ofReal r} ⊆
+        {r : ℝ≥0∞ | ∃ u ∈ interpSlice φ y, u ≠ 0 ∧ r = ENNReal.ofReal (relRecoveryError u v)} := by
+      rintro q ⟨r, ⟨u, hu, hu_ne, rfl⟩, rfl⟩
+      exact ⟨u, hu, hu_ne, rfl⟩
+    refine le_trans (one_le_sSup_ofReal_of_forall_lt fun M hM ↦ ?_) (sSup_le_sSup hsub)
+    obtain ⟨t, _, hut_mem, hut_ne, hut_gt⟩ :=
+      exists_relRecoveryError_gt_of_nullspace Q hsymm hnorm φ y hdet hw_mem hw_ne v hM
+    exact ⟨_, ⟨_, hut_mem, hut_ne, rfl⟩, hut_gt⟩
   have ha2 : ∀ y : Fin N → ℝ,
       worstCaseRelError φ y (optimalRecoveryQ (Q : StrongDual ℝ ℬ →ₗ[ℝ] ℬ) φ y) = 1 := by
     intro y
     set vStar := optimalRecoveryQ (Q : StrongDual ℝ ℬ →ₗ[ℝ] ℬ) φ y
-    set S : Set ℝ := {r : ℝ | ∃ u ∈ interpSlice φ y, u ≠ 0 ∧ r = relRecoveryError u vStar}
-    obtain ⟨t, _, hut_mem, hut_ne, _⟩ :=
-      exists_relRecoveryError_gt_of_nullspace Q hsymm hnorm φ y hdet hw_mem hw_ne vStar
-        zero_lt_one
-    have hS_ne : S.Nonempty :=
-      ⟨relRecoveryError (vStar + t • w) vStar, vStar + t • w, hut_mem, hut_ne, rfl⟩
-    have hS_ub : ∀ r ∈ S, r ≤ 1 := by
-      rintro r ⟨u, hu, hu_ne, rfl⟩
-      exact ha1 y u hu hu_ne
-    have hle : sSup S ≤ 1 := csSup_le hS_ne hS_ub
-    have hge : 1 ≤ sSup S := by
-      by_contra hlt
-      push Not at hlt
-      obtain ⟨t', _, hut'_mem, hut'_ne, hut'_gt⟩ :=
-        exists_relRecoveryError_gt_of_nullspace Q hsymm hnorm φ y hdet hw_mem hw_ne vStar hlt
-      have hle' : relRecoveryError (vStar + t' • w) vStar ≤ sSup S :=
-        le_csSup ⟨1, hS_ub⟩ ⟨vStar + t' • w, hut'_mem, hut'_ne, rfl⟩
-      linarith
-    exact le_antisymm hle hge
-  have ha3 : ∀ (y : Fin N → ℝ) (v : ℬ), v ∈ interpSlice φ y →
-      (∀ M < 1, ∃ u ∈ interpSlice φ y, u ≠ 0 ∧ M < relRecoveryError u v) ∧
-      (BddAbove {r : ℝ | ∃ u ∈ interpSlice φ y, u ≠ 0 ∧ r = relRecoveryError u v} →
-        1 ≤ worstCaseRelError φ y v) := by
-    intro y v _
-    have hlt_ex : ∀ M < 1, ∃ u ∈ interpSlice φ y, u ≠ 0 ∧ M < relRecoveryError u v := by
-      intro M hM
-      obtain ⟨t, _, hut_mem, hut_ne, hut_gt⟩ :=
-        exists_relRecoveryError_gt_of_nullspace Q hsymm hnorm φ y hdet hw_mem hw_ne v hM
-      exact ⟨_, hut_mem, hut_ne, hut_gt⟩
-    refine ⟨hlt_ex, fun hbdd ↦ ?_⟩
-    by_contra hlt
-    push Not at hlt
-    obtain ⟨u, hu, hu_ne, hu_gt⟩ := hlt_ex _ hlt
-    have hle' := le_csSup hbdd ⟨u, hu, hu_ne, rfl⟩
-    rw [← worstCaseRelError_def] at hle'
-    linarith
-  have hb1 : sSup {r : ℝ | ∃ u : ℬ, u ≠ 0 ∧
-      r = relRecoveryError u (optimalRecoveryQOf (Q : StrongDual ℝ ℬ →ₗ[ℝ] ℬ) φ u)} = 1 := by
-    set T : Set ℝ := {r : ℝ | ∃ u : ℬ, u ≠ 0 ∧
-      r = relRecoveryError u (optimalRecoveryQOf (Q : StrongDual ℝ ℬ →ₗ[ℝ] ℬ) φ u)}
+    have hvStar_mem : vStar ∈ interpSlice φ y := optimalRecoveryQ_mem_interpSlice Q hsymm φ y hdet
+    have hle : worstCaseRelError φ y vStar ≤ 1 := by
+      rw [worstCaseRelError_def]
+      refine sSup_le ?_
+      rintro q ⟨u, hu, hu_ne, rfl⟩
+      exact ENNReal.ofReal_le_one.mpr (ha1 y u hu hu_ne)
+    exact le_antisymm hle (ha3 y vStar hvStar_mem)
+  have ha4 : ∀ y : Fin N → ℝ,
+      IsMinOn (worstCaseRelError φ y) (interpSlice φ y)
+        (optimalRecoveryQ (Q : StrongDual ℝ ℬ →ₗ[ℝ] ℬ) φ y) := by
+    intro y v hv
+    rw [ha2 y]
+    exact ha3 y v hv
+  have hb1 : sSup {r : ℝ≥0∞ | ∃ u : ℬ, u ≠ 0 ∧
+      r = ENNReal.ofReal
+        (relRecoveryError u (optimalRecoveryQOf (Q : StrongDual ℝ ℬ →ₗ[ℝ] ℬ) φ u))} = 1 := by
+    set T : Set ℝ≥0∞ := {r : ℝ≥0∞ | ∃ u : ℬ, u ≠ 0 ∧
+      r = ENNReal.ofReal
+        (relRecoveryError u (optimalRecoveryQOf (Q : StrongDual ℝ ℬ →ₗ[ℝ] ℬ) φ u))}
     have h0_eq : optimalRecoveryQOf (Q : StrongDual ℝ ℬ →ₗ[ℝ] ℬ) φ w = 0 := by
       rw [optimalRecoveryQOf_def, optimalRecoveryQ_def]
       refine Finset.sum_eq_zero fun i _ ↦ Finset.sum_eq_zero fun j _ ↦ ?_
       rw [hw_mem i, zero_mul, zero_smul]
-    have h1_mem : (1 : ℝ) ∈ T := by
+    have h1_mem : (1 : ℝ≥0∞) ∈ T := by
       refine ⟨w, hw_ne, ?_⟩
       rw [h0_eq, relRecoveryError_def, sub_zero,
-        div_self (sq_pos_of_pos (norm_pos_iff.mpr hw_ne)).ne']
+        div_self (sq_pos_of_pos (norm_pos_iff.mpr hw_ne)).ne', ENNReal.ofReal_one]
     have hT_ub : ∀ r ∈ T, r ≤ 1 := by
       rintro r ⟨u, hu_ne, rfl⟩
-      exact ha1 (fun i ↦ φ i u) u (fun _ ↦ rfl) hu_ne
-    exact le_antisymm (csSup_le ⟨1, h1_mem⟩ hT_ub) (le_csSup ⟨1, hT_ub⟩ h1_mem)
+      exact ENNReal.ofReal_le_one.mpr (ha1 (fun i ↦ φ i u) u (fun _ ↦ rfl) hu_ne)
+    exact le_antisymm (sSup_le hT_ub) (le_sSup h1_mem)
   have hb2 : ∀ Ψ : (Fin N → ℝ) → ℬ,
-      (∀ M < 1, ∃ u : ℬ, u ≠ 0 ∧ M < relRecoveryError u (Ψ (fun i ↦ φ i u))) ∧
-      (BddAbove {r : ℝ | ∃ u : ℬ, u ≠ 0 ∧ r = relRecoveryError u (Ψ (fun i ↦ φ i u))} →
-        1 ≤ sSup {r : ℝ | ∃ u : ℬ, u ≠ 0 ∧
-          r = relRecoveryError u (Ψ (fun i ↦ φ i u))}) := by
+      1 ≤ sSup {r : ℝ≥0∞ | ∃ u : ℬ, u ≠ 0 ∧
+        r = ENNReal.ofReal (relRecoveryError u (Ψ (fun i ↦ φ i u)))} := by
     intro Ψ
-    have hlt_ex : ∀ M < 1, ∃ u : ℬ, u ≠ 0 ∧ M < relRecoveryError u (Ψ (fun i ↦ φ i u)) := by
-      intro M hM
-      obtain ⟨t, _, hut_mem, hut_ne, hut_gt⟩ :=
-        exists_relRecoveryError_gt_of_nullspace Q hsymm hnorm φ 0 hdet hw_mem hw_ne (Ψ 0) hM
-      have h0_eq : optimalRecoveryQ (Q : StrongDual ℝ ℬ →ₗ[ℝ] ℬ) φ 0 = 0 := by
-        rw [optimalRecoveryQ_def]
-        exact Finset.sum_eq_zero fun i _ ↦ Finset.sum_eq_zero fun j _ ↦ by simp
-      rw [h0_eq, zero_add] at hut_mem hut_ne hut_gt
-      have hphi : (fun i ↦ φ i (t • w)) = 0 := funext fun i ↦ hut_mem i
-      refine ⟨t • w, hut_ne, ?_⟩
-      simpa only [hphi] using hut_gt
-    refine ⟨hlt_ex, fun hbdd ↦ ?_⟩
-    by_contra hlt
-    push Not at hlt
-    obtain ⟨u, hu_ne, hu_gt⟩ := hlt_ex _ hlt
-    have hle' := le_csSup hbdd ⟨u, hu_ne, rfl⟩
-    linarith
-  exact ⟨ha1, ha2, ha3, hb1, hb2⟩
+    have hsub : {q : ℝ≥0∞ | ∃ r : ℝ,
+        (∃ u : ℬ, u ≠ 0 ∧ r = relRecoveryError u (Ψ (fun i ↦ φ i u))) ∧
+        q = ENNReal.ofReal r} ⊆
+        {r : ℝ≥0∞ | ∃ u : ℬ, u ≠ 0 ∧
+          r = ENNReal.ofReal (relRecoveryError u (Ψ (fun i ↦ φ i u)))} := by
+      rintro q ⟨r, ⟨u, hu_ne, rfl⟩, rfl⟩
+      exact ⟨u, hu_ne, rfl⟩
+    refine le_trans (one_le_sSup_ofReal_of_forall_lt fun M hM ↦ ?_) (sSup_le_sSup hsub)
+    obtain ⟨t, _, hut_mem, hut_ne, hut_gt⟩ :=
+      exists_relRecoveryError_gt_of_nullspace Q hsymm hnorm φ 0 hdet hw_mem hw_ne (Ψ 0) hM
+    have h0_eq : optimalRecoveryQ (Q : StrongDual ℝ ℬ →ₗ[ℝ] ℬ) φ 0 = 0 := by
+      rw [optimalRecoveryQ_def]
+      exact Finset.sum_eq_zero fun i _ ↦ Finset.sum_eq_zero fun j _ ↦ by simp
+    rw [h0_eq, zero_add] at hut_mem hut_ne hut_gt
+    have hphi : (fun i ↦ φ i (t • w)) = 0 := funext fun i ↦ hut_mem i
+    refine ⟨_, ⟨t • w, hut_ne, rfl⟩, ?_⟩
+    simpa only [hphi] using hut_gt
+  exact ⟨ha1, ha2, ha3, ha4, hb1, hb2⟩
 
-/-- When `y ≠ 0`, every candidate in `interpSlice φ y` has bounded relative error and the minimax
-relative error equals `1`. -/
-theorem minimaxRelError_eq_one_of_ne_zero (Q : StrongDual ℝ ℬ ≃ₗ[ℝ] ℬ)
+/-- For homogeneous observations `y = 0` and nontrivial `interpNullspace φ`, every nonzero
+candidate `v ≠ 0` (in particular every nonzero `v ∈ interpSlice φ 0`) has worst-case relative
+recovery error `⊤`. -/
+theorem worstCaseRelError_zero_eq_top (φ : Fin N → StrongDual ℝ ℬ)
+    (hw : ∃ w ∈ interpNullspace φ, w ≠ 0) {v : ℬ} (hv : v ≠ 0) :
+    worstCaseRelError φ 0 v = ⊤ := by
+  obtain ⟨w, hw_mem, hw_ne⟩ := hw
+  have hv_pos : 0 < ‖v‖ := norm_pos_iff.mpr hv
+  have hw_pos : 0 < ‖w‖ := norm_pos_iff.mpr hw_ne
+  rw [worstCaseRelError_def, eq_top_iff]
+  refine le_of_forall_lt_imp_le_of_dense fun a ha ↦ ?_
+  by_contra! hlt
+  have ha_ne_top : a ≠ ⊤ := ha.ne
+  obtain ⟨n : ℕ, hn⟩ :=
+    exists_nat_gt (2 * ‖w‖ * (Real.sqrt (max a.toReal 1)) / ‖v‖ + 1)
+  have hn_pos : (0 : ℝ) < n := by
+    have hnn : 0 ≤ 2 * ‖w‖ * (Real.sqrt (max a.toReal 1)) / ‖v‖ := by positivity
+    linarith
+  let t : ℝ := (n : ℝ)⁻¹
+  have ht_pos : 0 < t := inv_pos.mpr hn_pos
+  have hu_mem : t • w ∈ interpSlice φ 0 := fun i ↦ by
+    rw [map_smul, smul_eq_mul, hw_mem i, mul_zero]; rfl
+  have hu_ne : t • w ≠ 0 := smul_ne_zero ht_pos.ne' hw_ne
+  have htw_lt : t * ‖w‖ < ‖v‖ / 2 := by
+    have hgt1 : 2 * ‖w‖ * Real.sqrt (max a.toReal 1) / ‖v‖ < (n : ℝ) := by linarith
+    have hsqrt_ge : 1 ≤ Real.sqrt (max a.toReal 1) :=
+      Real.one_le_sqrt.mpr (le_max_right _ _)
+    have hgt2 : 2 * ‖w‖ / ‖v‖ < (n : ℝ) := by
+      have hle : 2 * ‖w‖ / ‖v‖ ≤ 2 * ‖w‖ * Real.sqrt (max a.toReal 1) / ‖v‖ :=
+        div_le_div_of_nonneg_right (le_mul_of_one_le_right (by positivity) hsqrt_ge) hv_pos.le
+      exact hle.trans_lt hgt1
+    have hmul : 2 * ‖w‖ < (n : ℝ) * ‖v‖ := (div_lt_iff₀ hv_pos).mp hgt2
+    have hdiv : ‖w‖ / (n : ℝ) < ‖v‖ / 2 := by
+      rw [div_lt_div_iff₀ hn_pos zero_lt_two]
+      linarith
+    simpa only [t, inv_mul_eq_div] using hdiv
+  have hnum_gt : ‖v‖ / 2 < ‖t • w - v‖ := by
+    have htri : ‖v‖ ≤ ‖t • w - v‖ + ‖t • w‖ := by
+      calc ‖v‖ = ‖(t • w) - (t • w - v)‖ := by congr 1; abel
+        _ ≤ ‖t • w‖ + ‖t • w - v‖ := norm_sub_le _ _
+        _ = ‖t • w - v‖ + ‖t • w‖ := add_comm _ _
+    rw [norm_smul, Real.norm_of_nonneg ht_pos.le] at htri
+    linarith
+  have hden_pos : 0 < t * ‖w‖ := mul_pos ht_pos hw_pos
+  have hden_lt : t * ‖w‖ < ‖v‖ / (2 * Real.sqrt (max a.toReal 1)) := by
+    have hsqrt_pos : 0 < Real.sqrt (max a.toReal 1) :=
+      Real.sqrt_pos.mpr (lt_of_lt_of_le zero_lt_one (le_max_right _ _))
+    have hgt1 : 2 * ‖w‖ * Real.sqrt (max a.toReal 1) / ‖v‖ < (n : ℝ) := by linarith
+    have hmul : 2 * ‖w‖ * Real.sqrt (max a.toReal 1) < (n : ℝ) * ‖v‖ :=
+      (div_lt_iff₀ hv_pos).mp hgt1
+    have hdiv : ‖w‖ / (n : ℝ) < ‖v‖ / (2 * Real.sqrt (max a.toReal 1)) := by
+      rw [div_lt_div_iff₀ hn_pos (by positivity)]
+      linarith
+    simpa only [t, inv_mul_eq_div] using hdiv
+  have hratio_gt : Real.sqrt (max a.toReal 1) < (‖v‖ / 2) / (t * ‖w‖) := by
+    rw [lt_div_iff₀ hden_pos]
+    have h1 : (t * ‖w‖) * (2 * Real.sqrt (max a.toReal 1)) < ‖v‖ :=
+      (lt_div_iff₀ (by positivity)).mp hden_lt
+    linarith
+  have hratio_sq_gt : max a.toReal 1 < relRecoveryError (t • w) v := by
+    have hsqrt_nonneg : 0 ≤ Real.sqrt (max a.toReal 1) := Real.sqrt_nonneg _
+    have hnorm_tw : ‖t • w‖ = t * ‖w‖ := by
+      rw [norm_smul, Real.norm_of_nonneg ht_pos.le]
+    have hquot_gt : Real.sqrt (max a.toReal 1) < ‖t • w - v‖ / ‖t • w‖ := by
+      calc Real.sqrt (max a.toReal 1) < (‖v‖ / 2) / (t * ‖w‖) := hratio_gt
+        _ < ‖t • w - v‖ / (t * ‖w‖) := div_lt_div_of_pos_right hnum_gt hden_pos
+        _ = ‖t • w - v‖ / ‖t • w‖ := by rw [hnorm_tw]
+    have hsq : (Real.sqrt (max a.toReal 1)) ^ 2 < (‖t • w - v‖ / ‖t • w‖) ^ 2 :=
+      sq_lt_sq' (by linarith) hquot_gt
+    rw [Real.sq_sqrt (le_trans zero_le_one (le_max_right _ _)), div_pow] at hsq
+    simpa only [relRecoveryError_def] using hsq
+  have ha_lt_rel : a.toReal < relRecoveryError (t • w) v :=
+    (le_max_left _ _).trans_lt hratio_sq_gt
+  have hrel_pos : 0 < relRecoveryError (t • w) v :=
+    (ENNReal.toReal_nonneg).trans_lt ha_lt_rel
+  have ha_lt_ofReal : a < ENNReal.ofReal (relRecoveryError (t • w) v) := by
+    rw [← ENNReal.ofReal_toReal ha_ne_top]
+    exact (ENNReal.ofReal_lt_ofReal_iff hrel_pos).mpr ha_lt_rel
+  have hle_sSup : ENNReal.ofReal (relRecoveryError (t • w) v) ≤
+      sSup {r : ℝ≥0∞ | ∃ u ∈ interpSlice φ 0, u ≠ 0 ∧ r = ENNReal.ofReal (relRecoveryError u v)} :=
+    le_sSup ⟨t • w, hu_mem, hu_ne, rfl⟩
+  exact (not_le_of_gt (ha_lt_ofReal.trans_le hle_sSup)) hlt.le
+
+/-- `optimalRecoveryQ Q φ y` minimizes `worstCaseRelError φ y` on `interpSlice φ y` for every
+`y : Fin N → ℝ` (including `y = 0`). -/
+theorem optimalRecoveryQ_isMinOn_worstCaseRelError (Q : StrongDual ℝ ℬ ≃ₗ[ℝ] ℬ)
     (hsymm : ∀ ψ₁ ψ₂ : StrongDual ℝ ℬ, ψ₁ (Q ψ₂) = ψ₂ (Q ψ₁))
     (hnorm : ∀ u : ℬ, ‖u‖ ^ 2 = (Q.symm u) u)
-    (φ : Fin N → StrongDual ℝ ℬ) {y : Fin N → ℝ} (hy : y ≠ 0)
+    (φ : Fin N → StrongDual ℝ ℬ) (y : Fin N → ℝ)
+    (hdet : IsUnit (gramQ (Q : StrongDual ℝ ℬ →ₗ[ℝ] ℬ) φ).det)
+    (hw : ∃ w ∈ interpNullspace φ, w ≠ 0) :
+    IsMinOn (worstCaseRelError φ y) (interpSlice φ y)
+      (optimalRecoveryQ (Q : StrongDual ℝ ℬ →ₗ[ℝ] ℬ) φ y) :=
+  (optimalRecoveryQ_minimax_game Q hsymm hnorm φ hdet hw).2.2.2.1 y
+
+/-- For every observation vector `y : Fin N → ℝ` (including `y = 0`), the minimax relative
+recovery error equals `1`. -/
+theorem minimaxRelError_eq_one (Q : StrongDual ℝ ℬ ≃ₗ[ℝ] ℬ)
+    (hsymm : ∀ ψ₁ ψ₂ : StrongDual ℝ ℬ, ψ₁ (Q ψ₂) = ψ₂ (Q ψ₁))
+    (hnorm : ∀ u : ℬ, ‖u‖ ^ 2 = (Q.symm u) u)
+    (φ : Fin N → StrongDual ℝ ℬ) (y : Fin N → ℝ)
     (hdet : IsUnit (gramQ (Q : StrongDual ℝ ℬ →ₗ[ℝ] ℬ) φ).det)
     (hw : ∃ w ∈ interpNullspace φ, w ≠ 0) :
     minimaxRelError φ y = 1 := by
   set vStar := optimalRecoveryQ (Q : StrongDual ℝ ℬ →ₗ[ℝ] ℬ) φ y
   have hvStar_mem : vStar ∈ interpSlice φ y := optimalRecoveryQ_mem_interpSlice Q hsymm φ y hdet
-  have hvStar_ne : vStar ≠ 0 := by
-    intro h0
-    apply hy
-    ext i
-    have hi := hvStar_mem i
-    rw [h0, map_zero] at hi
-    exact hi.symm
-  have hvStar_pos : 0 < ‖vStar‖ ^ 2 := sq_pos_of_pos (norm_pos_iff.mpr hvStar_ne)
-  obtain ⟨_, ha2, ha3, _, _⟩ := optimalRecoveryQ_minimax_game Q hsymm hnorm φ hdet hw
-  set S : Set ℝ := {worstCaseRelError φ y v | v ∈ interpSlice φ y}
-  have h1_mem : (1 : ℝ) ∈ S := ⟨vStar, hvStar_mem, ha2 y⟩
-  have hS_lb : ∀ r ∈ S, 1 ≤ r := by
-    rintro r ⟨v, hv, rfl⟩
-    refine (ha3 y v hv).2 ⟨2 + 2 * ‖vStar - v‖ ^ 2 / ‖vStar‖ ^ 2, ?_⟩
-    rintro q ⟨u, hu, hu_ne, rfl⟩
-    have hu_pos : 0 < ‖u‖ ^ 2 := sq_pos_of_pos (norm_pos_iff.mpr hu_ne)
-    have hpyth := norm_sq_add_optimalRecoveryQ Q hsymm hnorm φ y hdet hu
-    have huvStar_le : ‖u - vStar‖ ^ 2 ≤ ‖u‖ ^ 2 := by
-      linarith [sq_nonneg ‖vStar‖]
-    have hvStar_le_u : ‖vStar‖ ^ 2 ≤ ‖u‖ ^ 2 := by
-      linarith [sq_nonneg ‖u - vStar‖]
-    have huv_le : ‖u - v‖ ^ 2 ≤ 2 * ‖u - vStar‖ ^ 2 + 2 * ‖vStar - v‖ ^ 2 := by
-      have htri : ‖u - v‖ ≤ ‖u - vStar‖ + ‖vStar - v‖ := by
-        simpa only [sub_add_sub_cancel] using norm_add_le (u - vStar) (vStar - v)
-      have hsq : ‖u - v‖ ^ 2 ≤ (‖u - vStar‖ + ‖vStar - v‖) ^ 2 :=
-        sq_le_sq₀ (norm_nonneg _) (by positivity) |>.mpr htri
-      nlinarith [sq_nonneg (‖u - vStar‖ - ‖vStar - v‖)]
-    rw [relRecoveryError_def, div_le_iff₀ hu_pos]
-    have hterm2 : 2 * ‖vStar - v‖ ^ 2 ≤ (2 * ‖vStar - v‖ ^ 2 / ‖vStar‖ ^ 2) * ‖u‖ ^ 2 := by
-      rw [div_mul_eq_mul_div, le_div_iff₀ hvStar_pos]
-      exact mul_le_mul_of_nonneg_left hvStar_le_u (by positivity)
-    calc ‖u - v‖ ^ 2 ≤ 2 * ‖u - vStar‖ ^ 2 + 2 * ‖vStar - v‖ ^ 2 := huv_le
-      _ ≤ 2 * ‖u‖ ^ 2 + (2 * ‖vStar - v‖ ^ 2 / ‖vStar‖ ^ 2) * ‖u‖ ^ 2 :=
-          add_le_add (mul_le_mul_of_nonneg_left huvStar_le zero_le_two) hterm2
-      _ = (2 + 2 * ‖vStar - v‖ ^ 2 / ‖vStar‖ ^ 2) * ‖u‖ ^ 2 := by ring
-  exact le_antisymm (csInf_le ⟨1, hS_lb⟩ h1_mem) (le_csInf ⟨1, h1_mem⟩ hS_lb)
+  obtain ⟨_, ha2, ha3, _, _, _⟩ := optimalRecoveryQ_minimax_game Q hsymm hnorm φ hdet hw
+  rw [minimaxRelError_def]
+  refine le_antisymm (sInf_le ⟨vStar, hvStar_mem, ha2 y⟩) (le_sInf ?_)
+  rintro r ⟨v, hv, rfl⟩
+  exact ha3 y v hv
+
+/-- Backward-compatible corollary of `minimaxRelError_eq_one` for nonzero observations `y ≠ 0`. -/
+theorem minimaxRelError_eq_one_of_ne_zero (Q : StrongDual ℝ ℬ ≃ₗ[ℝ] ℬ)
+    (hsymm : ∀ ψ₁ ψ₂ : StrongDual ℝ ℬ, ψ₁ (Q ψ₂) = ψ₂ (Q ψ₁))
+    (hnorm : ∀ u : ℬ, ‖u‖ ^ 2 = (Q.symm u) u)
+    (φ : Fin N → StrongDual ℝ ℬ) {y : Fin N → ℝ} (_hy : y ≠ 0)
+    (hdet : IsUnit (gramQ (Q : StrongDual ℝ ℬ →ₗ[ℝ] ℬ) φ).det)
+    (hw : ∃ w ∈ interpNullspace φ, w ≠ 0) :
+    minimaxRelError φ y = 1 :=
+  minimaxRelError_eq_one Q hsymm hnorm φ y hdet hw
 
 /-- For every continuous or linear recovery map `Ψ : (Fin N → ℝ) →ₗ[ℝ] ℬ`, the global worst-case
 relative recovery error is at least `1`. -/
@@ -592,39 +695,9 @@ theorem optimalRecoveryQ_minimax_linear (Q : StrongDual ℝ ℬ ≃ₗ[ℝ] ℬ)
     (hdet : IsUnit (gramQ (Q : StrongDual ℝ ℬ →ₗ[ℝ] ℬ) φ).det)
     (hw : ∃ w ∈ interpNullspace φ, w ≠ 0)
     (Ψ : (Fin N → ℝ) →ₗ[ℝ] ℬ) :
-    1 ≤ sSup {r : ℝ | ∃ u : ℬ, u ≠ 0 ∧ r = relRecoveryError u (Ψ (fun i ↦ φ i u))} := by
-  obtain ⟨_, _, _, _, hb2⟩ := optimalRecoveryQ_minimax_game Q hsymm hnorm φ hdet hw
-  refine (hb2 Ψ).2 ?_
-  set C : ℝ := ∑ i : Fin N, ‖φ i‖ * ‖Ψ (Pi.single i 1)‖
-  have hC_nonneg : 0 ≤ C := Finset.sum_nonneg fun i _ ↦ mul_nonneg (norm_nonneg _) (norm_nonneg _)
-  refine ⟨(1 + C) ^ 2, ?_⟩
-  rintro r ⟨u, hu_ne, rfl⟩
-  have hu_pos : 0 < ‖u‖ ^ 2 := sq_pos_of_pos (norm_pos_iff.mpr hu_ne)
-  have hvec : (fun i : Fin N ↦ φ i u) = ∑ i : Fin N, φ i u • Pi.single i (1 : ℝ) := by
-    ext j
-    simp [Pi.single_apply]
-  have hΨ_norm : ‖Ψ (fun i ↦ φ i u)‖ ≤ C * ‖u‖ := by
-    rw [hvec, map_sum]
-    calc ‖∑ i : Fin N, Ψ (φ i u • Pi.single i (1 : ℝ))‖
-        ≤ ∑ i : Fin N, ‖Ψ (φ i u • Pi.single i (1 : ℝ))‖ := norm_sum_le _ _
-      _ = ∑ i : Fin N, |φ i u| * ‖Ψ (Pi.single i (1 : ℝ))‖ := by
-          refine Finset.sum_congr rfl fun i _ ↦ ?_
-          rw [map_smul, norm_smul, Real.norm_eq_abs]
-      _ ≤ ∑ i : Fin N, (‖φ i‖ * ‖u‖) * ‖Ψ (Pi.single i (1 : ℝ))‖ := by
-          refine Finset.sum_le_sum fun i _ ↦ ?_
-          exact mul_le_mul_of_nonneg_right ((φ i).le_opNorm u) (norm_nonneg _)
-      _ = C * ‖u‖ := by
-          rw [Finset.sum_mul]
-          refine Finset.sum_congr rfl fun i _ ↦ ?_
-          ring
-  have hdiff : ‖u - Ψ (fun i ↦ φ i u)‖ ≤ (1 + C) * ‖u‖ := by
-    calc ‖u - Ψ (fun i ↦ φ i u)‖ ≤ ‖u‖ + ‖Ψ (fun i ↦ φ i u)‖ := norm_sub_le _ _
-      _ ≤ ‖u‖ + C * ‖u‖ := by linarith
-      _ = (1 + C) * ‖u‖ := by ring
-  rw [relRecoveryError_def, div_le_iff₀ hu_pos]
-  calc ‖u - Ψ (fun i ↦ φ i u)‖ ^ 2 ≤ ((1 + C) * ‖u‖) ^ 2 :=
-        (sq_le_sq₀ (norm_nonneg _) (by positivity)).mpr hdiff
-    _ = (1 + C) ^ 2 * ‖u‖ ^ 2 := by ring
+    1 ≤ sSup {r : ℝ≥0∞ | ∃ u : ℬ, u ≠ 0 ∧
+      r = ENNReal.ofReal (relRecoveryError u (Ψ (fun i ↦ φ i u)))} :=
+  (optimalRecoveryQ_minimax_game Q hsymm hnorm φ hdet hw).2.2.2.2.2 Ψ
 
 /-- **Dual Variational Norm Formula**: for a quadratic norm `‖u‖ ^ 2 = (Q.symm u) u` induced by a
 positive symmetric linear bijection `Q : StrongDual ℝ ℬ ≃ₗ[ℝ] ℬ`, every `u : ℬ` satisfies
@@ -689,7 +762,8 @@ end OptimalRecovery
 section ClassicalRepresenter
 
 /-- Kernel Gram matrix `Θ_{i, j} = K (x i) (x j)` on `Fin N → X`. -/
-@[expose] def kernelGram {X : Type*} {N : ℕ} (K : X → X → ℝ) (x : Fin N → X) :
+@[expose, nolint defsWithUnderscore] def kernelGram
+    {X : Type*} {N : ℕ} (K : X → X → ℝ) (x : Fin N → X) :
     Matrix (Fin N) (Fin N) ℝ :=
   Matrix.of fun i j ↦ K (x i) (x j)
 
@@ -702,7 +776,8 @@ variable {H X : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [Complet
   [FunLike H X ℝ] {K : X → X → ℝ}
 
 /-- Classical RKHS optimal interpolant `v*(·) = ∑ i, ∑ j, y_i Θ⁻¹_{i, j} K(x_j, ·)`. -/
-@[expose] noncomputable def rkhsInterpolant {N : ℕ} (hH : IsClassicalRKHS H K)
+@[expose, nolint defsWithUnderscore] noncomputable def rkhsInterpolant
+    {N : ℕ} (hH : IsClassicalRKHS H K)
     (x : Fin N → X) (y : Fin N → ℝ) : H :=
   ∑ i : Fin N, ∑ j : Fin N, (y i * (kernelGram K x)⁻¹ i j) • classicalKerFun hH (x j)
 
@@ -729,7 +804,7 @@ theorem rkhsInterpolant_apply {N : ℕ} (hH : IsClassicalRKHS H K) (x : Fin N �
 theorem rkhsInterpolant_eq_at_node {N : ℕ} (hH : IsClassicalRKHS H K) (x : Fin N → X)
     (y : Fin N → ℝ) (hdet : IsUnit (kernelGram K x).det) (k : Fin N) :
     rkhsInterpolant hH x y (x k) = y k := by
-  rw [rkhsInterpolant_apply]
+  rw [rkhsInterpolant_apply hH]
   have hterm : ∀ i j : Fin N,
       y i * (kernelGram K x)⁻¹ i j * K (x j) (x k) =
         y i * ((kernelGram K x)⁻¹ i j * kernelGram K x j k) := fun i j ↦ by
@@ -936,9 +1011,10 @@ end ForwardDualRKHS
 section ConcreteWitness
 
 /-- Non-degenerate intended-domain witness on `EuclideanTwoGaussianRKHS` with `N = 2` distinct
-nodes `(0, 0), (1, 0)` and observations `y = ![1, 2]`: verifies joint satisfiability of the
-quadratic-operator axioms, invertible Gram determinant, nontrivial observation nullspace, minimax
-recovery game value `1`, and dual variational norm formula. -/
+nodes `(0, 0), (1, 0)` and observations `y = ![1, 2]` (plus `y = 0`): verifies joint satisfiability
+of the quadratic-operator axioms, invertible Gram determinant, nontrivial observation nullspace,
+minimax recovery game value `1` for both `y = ![1, 2]` and `y = 0`, `IsMinOn` optimality, `⊤`
+worst-case error on nonzero nullspace elements at `y = 0`, and dual variational norm formula. -/
 theorem euclideanTwoOptimalRecoveryWitness :
     let H := EuclideanTwoGaussianRKHS
     let hH := isClassicalRKHS_euclideanTwoGaussianRKHS
@@ -950,6 +1026,10 @@ theorem euclideanTwoOptimalRecoveryWitness :
     IsUnit (gramQ (Q : StrongDual ℝ H →ₗ[ℝ] H) φ).det ∧
     (∃ w ∈ interpNullspace φ, w ≠ 0) ∧
     minimaxRelError φ y = 1 ∧
+    minimaxRelError φ 0 = 1 ∧
+    IsMinOn (worstCaseRelError φ 0) (interpSlice φ 0)
+      (optimalRecoveryQ (Q : StrongDual ℝ H →ₗ[ℝ] H) φ 0) ∧
+    (∀ w ∈ interpNullspace φ, w ≠ 0 → worstCaseRelError φ 0 w = ⊤) ∧
     (∀ u : H,
       ‖u‖ ^ 2 =
         sSup {r : ℝ | ∃ ψ : StrongDual ℝ H, 0 < ψ (Q ψ) ∧ r = (ψ u) ^ 2 / ψ (Q ψ)}) := by
@@ -984,8 +1064,10 @@ theorem euclideanTwoOptimalRecoveryWitness :
       intro u hu
       exact hno u (fun i ↦ congrFun hu i)
     exact hnot_fin (FiniteDimensional.of_injective evalMap hinj)
-  have hy_ne : y ≠ 0 := fun h0 ↦ one_ne_zero (congrFun h0 0)
-  exact ⟨hdet, hw, minimaxRelError_eq_one_of_ne_zero Q hsymm hnorm φ hy_ne hdet hw,
+  exact ⟨hdet, hw, minimaxRelError_eq_one Q hsymm hnorm φ y hdet hw,
+    minimaxRelError_eq_one Q hsymm hnorm φ 0 hdet hw,
+    optimalRecoveryQ_isMinOn_worstCaseRelError Q hsymm hnorm φ 0 hdet hw,
+    fun _ _ hne ↦ worstCaseRelError_zero_eq_top φ hw hne,
     fun u ↦ quadDual_norm_sq_eq_sSup Q hsymm hnorm u⟩
 
 end ConcreteWitness

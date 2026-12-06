@@ -10,8 +10,11 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2305_15361.MainTheorem
+public import Papers.arxiv_2305_15361.Defs
+public import Papers.arxiv_2305_15361.AlgebraicIdentities
 
+import Papers.arxiv_2305_15361.MesProperties
+import Papers.arxiv_2305_15361.MainTheorem
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -24,11 +27,10 @@ This module formalizes the concrete worked examples, iteration tables, and non-v
 from Geremias Polanco's *Decomposition of Beatty and Complementary Sequences* (`arXiv:2305.15361`):
 
 - `golden_mes_table_values`, `golden_mes_table_12_values`: verification of the first eight
-  iterations of the MES algorithm (Example 3.3 `\label{goldenMESexample}`, Table 2
-  `\label{messtable5}`) and all 12 rows of Tables 3–5 (`\label{tab:t0}`–`\label{tab:t1}`)
+  iterations of the MES algorithm (Example 2, Table 2) and all 12 rows of Tables 3–5
   together with the exact golden-ratio Beatty sequences and sortjoin $C = A \star \mathbb{Z}_0$.
 - `sortjoin_even_example_values`: verification of the inline sortjoin example in Definition
-  `\ref{sortjoin}` (`main.tex` line 376), showing that the first 14 positive-index terms of
+  3.5 (`main.tex` line 376), showing that the first 14 positive-index terms of
   $\{2n\}_{n \ge 1} \star \mathbb{Z}_{\{0\}}^2$ are $(0, 0, 1, 1, 2, 2, 2, 3, 3, 4, 4, 4, 5, 5)$.
 - `sqrt13_mes_alpha_eq`: exact parameter correspondence for frequency $k = 3$ and defining slope
   $\delta = \sqrt{13}/2$, verifying $\delta > 1$, irrationality of $\delta$,
@@ -56,12 +58,11 @@ from Geremias Polanco's *Decomposition of Beatty and Complementary Sequences* (`
 
 ## Source correspondence
 
-* Section 3 (Example 3.3 `\label{goldenMESexample}`, Table 2 `\label{messtable5}`, Tables 3–5
-  `\label{tab:t0}`):
+* Section 3 (Example 2, Table 2, Tables 3–5):
   `golden_mes_table_values`, `golden_mes_table_12_values`.
-* Section 3 (Definition `\label{sortjoin}`, inline example at line 376):
+* Section 3 (Definition 3.5, inline example at line 376):
   `sortjoin_even_example_values`.
-* Section 4 (Example 4.1 at line 800, Table 6 `\label{tab:t5}`): `sqrt13_mes_alpha_eq`,
+* Section 4 (worked example at line 800, Table 6): `sqrt13_mes_alpha_eq`,
   `sqrt13_mes_table_values`, `sqrt13_mes_table_12_values`.
 * Sections 1 and 4: `headline_nonvacuity_witness`.
 
@@ -74,7 +75,7 @@ from Geremias Polanco's *Decomposition of Beatty and Complementary Sequences* (`
   value $(187 + 2\sqrt{13})/113$ is exact (`sqrt13_mes_alpha_eq`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2305_15361
 
@@ -175,8 +176,7 @@ private lemma sqrt13_mes_six_steps {c : ℕ → ℕ}
     ha6, hb6, hr6⟩, hb6, hA6, hB6⟩
 
 /-- Verification of the first eight iterations of the MES algorithm for the golden-ratio skipping
-sequence $c = (0, 1, 1, 2, 3, 3, 4, 4, \dots)$ (Example `\label{goldenMESexample}`,
-Table `\label{messtable5}`, and Tables `\ref{tab:t0}`–`\ref{tab:t1}`). -/
+sequence $c = (0, 1, 1, 2, 3, 3, 4, 4, \dots)$ (Example 2, Table 2, and Tables 3–5). -/
 theorem golden_mes_table_values :
     let c : ℕ → ℕ := fun n ↦
       match n with
@@ -245,7 +245,7 @@ private lemma sortjoin_even_eq_of_bounds {m t : ℕ} (ht : t ≤ 5)
       omega
     omega
 
-/-- Verification of the inline sortjoin example in Definition `\ref{sortjoin}` (`main.tex` line
+/-- Verification of the inline sortjoin example in Definition 3.5 (`main.tex` line
 376): for $A = \{2n\}_{n \ge 1}$, the first 14 positive-index terms of $A \star
 \mathbb{Z}_{\{0\}}^2$
 are $(0, 0, 1, 1, 2, 2, 2, 3, 3, 4, 4, 4, 5, 5)$. -/
@@ -275,7 +275,7 @@ private lemma sqrt13_bounds : (18 / 5 : ℝ) < Real.sqrt 13 ∧ Real.sqrt 13 < (
     norm_num
 
 /-- Parameter verification for the Section 4 worked example ($k = 3$, $\delta = \sqrt{13} / 2$):
-$\delta > 1$ is irrational, $\mathrm{mesAlpha}\;(\sqrt{13}/2)\;3 = (187 + 2\sqrt{13}) / 113 \in
+$\delta > 1$ is irrational, $\mathrm{mesAlpha}\;(\sqrt{13}/2)\;3 = (187 + 2\sqrt{13})/113 \in
 (5/3, 7/4)$, and the first six terms of $\lfloor n \delta \rfloor_+$ are $1, 3, 5, 7, 9, 10$. -/
 theorem sqrt13_mes_alpha_eq :
     let δ := Real.sqrt 13 / 2
@@ -316,7 +316,7 @@ theorem sqrt13_mes_alpha_eq :
     hfloor 5 9 (by dsimp only [δ]; push_cast; linarith) (by dsimp only [δ]; push_cast; linarith),
     hfloor 6 10 (by dsimp only [δ]; push_cast; linarith) (by dsimp only [δ]; push_cast; linarith)⟩
 
-/-- Verification of the first six rows of Table `\label{tab:t5}` ($k = 3$,
+/-- Verification of the first six rows of Table 6 ($k = 3$,
 $D = \{1, 3, 5, 7, 9, 10, \dots\}$, $C = \{0, 0, 1, 1, 1, 2, \dots\}$) together with
 $b_n - a_n = c_n + r_n + 1$. -/
 theorem sqrt13_mes_table_values :
@@ -367,7 +367,7 @@ private lemma natSeq_eq_of_bounds {r lo hi : ℝ} {n v : ℕ} (hr : 0 ≤ r)
   rw [Beatty.natSeq_def, Nat.floor_eq_iff (mul_nonneg hn_pos.le hr)]
   exact ⟨h1, h2⟩
 
-/-- Verification of all 12 rows of Tables 3–5 (`\label{tab:t0}`–`\label{tab:t1}`) for the
+/-- Verification of all 12 rows of Tables 3–5 for the
 golden-ratio MES algorithm, together with the exact golden-ratio Beatty terms
 $\lfloor n \varphi \rfloor_+$ and sortjoin identity $c_n = (\lfloor \cdot \varphi \rfloor_+ \star
 \mathbb{Z}_0)_n$. -/

@@ -4,11 +4,12 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dmitry A. Pasechnyuk, Michael Persiianov,
    Pavel Dvurechensky, Alexander Gasnikov, "Algorithms for Euclidean-regularised Optimal
-   Transport", arXiv:2307.00321, https://arxiv.org/abs/2307.00321. Original paper copyright (c)
-   2023 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
-   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
-   Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
-   endorsement by the original authors is implied. See README.md.
+   Transport", arXiv:2307.00321 (v1), https://arxiv.org/abs/2307.00321. Original paper copyright
+   (c) 2023 the author(s), licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
+   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
+   statements and proofs translated and formalized in Lean 4; no endorsement by the original
+   authors is implied. See README.md.
 -/
 
 public import Papers.arxiv_2307_00321.BreakpointSelect
@@ -18,14 +19,14 @@ public import Papers.arxiv_2307_00321.Rounding
 /-!
 # Euclidean Sinkhorn--Knopp Coordinate Updates, Algorithm 1, and Arithmetic Complexity
 
-Formalizes Section 3.2 (`\eqref{conds}`, `\eqref{eq:altern}`, Algorithm 1 `alg:sinkhorn`, and
-Proposition 1) of Pasechnyuk–Persiianov–Dvurechensky–Gasnikov (`arXiv:2307.00321`):
+Formalizes Section 3.2 (Equations (4)–(6), Algorithm 1 `main.tex:186-208`, and
+Proposition 1) of Pasechnyuk–Persiianov–Dvurechensky–Gasnikov (`arXiv:2307.00321v1`):
 
 * `Papers.arxiv_2307_00321.rowPosSum`, `Papers.arxiv_2307_00321.colPosSum`: row and column
-  piecewise-linear marginal sums $f_i(\lambda)$ and $g_j(\mu)$ in `\eqref{conds}`, bridged to
+  piecewise-linear marginal sums $f_i(\lambda)$ and $g_j(\mu)$ in Equation (4), bridged to
   `hingeSum` and `primalFromDual`.
 * `Papers.arxiv_2307_00321.sinkhornUpdateLam`, `Papers.arxiv_2307_00321.sinkhornUpdateMu`:
-  exact closed-form order-statistic coordinate maximizers `\eqref{eq:altern}`, together with exact
+  exact closed-form order-statistic coordinate maximizers (Equation (6)), together with exact
   marginal feasibility and coordinate optimality on `dualObj`.
 * `Papers.arxiv_2307_00321.sinkhornStep`, `Papers.arxiv_2307_00321.sinkhornIter`,
   `Papers.arxiv_2307_00321.sinkhornPlan`, `Papers.arxiv_2307_00321.sinkhornRun`:
@@ -47,7 +48,7 @@ Proposition 1) of Pasechnyuk–Persiianov–Dvurechensky–Gasnikov (`arXiv:2307
 ## Formalization Notes
 
 None in this module (see `SinkhornConvergence.lean` and `README.md#formalization-notes` for Lemma 1
-and Theorem 1).
+and Theorem 3.1).
 -/
 
 public section
@@ -58,14 +59,14 @@ open scoped BigOperators RealInnerProductSpace
 
 namespace Papers.arxiv_2307_00321
 
-/-! ### Row and column positive-part marginal functions `\eqref{conds}` -/
+/-! ### Row and column positive-part marginal functions (Equation (4)) -/
 
 section MarginalsAndUpdates
 
 variable {ι κ : Type*} [Fintype ι] [Fintype κ]
 
 /-- Row piecewise-linear marginal function `f_i(t) = ∑_j max 0 (-C i j - t - mu j)` in
-`\eqref{conds}`. -/
+Equation (4) (`main.tex:165-171`). -/
 def rowPosSum (C : Matrix ι κ ℝ) (mu : κ → ℝ) (i : ι) (t : ℝ) : ℝ :=
   ∑ j : κ, max 0 (-C i j - t - mu j)
 
@@ -75,7 +76,7 @@ theorem rowPosSum_def (C : Matrix ι κ ℝ) (mu : κ → ℝ) (i : ι) (t : ℝ
   unfold rowPosSum; rfl
 
 /-- Column piecewise-linear marginal function `g_j(t) = ∑_i max 0 (-C i j - lam i - t)` in
-`\eqref{conds}`. -/
+Equation (4) (`main.tex:165-171`). -/
 def colPosSum (C : Matrix ι κ ℝ) (lam : ι → ℝ) (j : κ) (t : ℝ) : ℝ :=
   ∑ i : ι, max 0 (-C i j - lam i - t)
 
@@ -132,7 +133,7 @@ theorem colPosSum_eq_gamma_mul_colSum (C : Matrix ι κ ℝ) {γ : ℝ} (hγ : 0
   rw [primalFromDual_apply hγ]
   field_simp [hγ.ne']
 
-/-- Exact closed-form row dual update `\eqref{eq:altern}`:
+/-- Exact closed-form row dual update (Equation (6), `main.tex:174-179`):
 `λ_i = - (γ a_i + ∑_{j=1}^l (C^T_i + μ)_{(j)}) / l`. -/
 def sinkhornUpdateLam (C : Matrix ι κ ℝ) (γ : ℝ) (a : ι → ℝ) (mu : κ → ℝ) (i : ι) : ℝ :=
   orderStatRoot (Finset.univ.toList.map fun j ↦ C i j + mu j) (γ * a i)
@@ -143,7 +144,7 @@ theorem sinkhornUpdateLam_def (C : Matrix ι κ ℝ) (γ : ℝ) (a : ι → ℝ)
       orderStatRoot (Finset.univ.toList.map fun j ↦ C i j + mu j) (γ * a i) := by
   unfold sinkhornUpdateLam; rfl
 
-/-- Exact closed-form column dual update `\eqref{eq:altern}`:
+/-- Exact closed-form column dual update (Equation (6), `main.tex:174-179`):
 `μ_j = - (γ b_j + ∑_{i=1}^k (C_j + λ)_{(i)}) / k`. -/
 def sinkhornUpdateMu (C : Matrix ι κ ℝ) (γ : ℝ) (b : κ → ℝ) (lam : ι → ℝ) (j : κ) : ℝ :=
   orderStatRoot (Finset.univ.toList.map fun i ↦ C i j + lam i) (γ * b j)
@@ -155,7 +156,7 @@ theorem sinkhornUpdateMu_def (C : Matrix ι κ ℝ) (γ : ℝ) (b : κ → ℝ) 
   unfold sinkhornUpdateMu; rfl
 
 omit [Fintype ι] in
-/-- Row optimality equation `f_i(λ'_i) = γ a_i` in `\eqref{conds}` after `sinkhornUpdateLam`. -/
+/-- Row optimality equation `f_i(λ'_i) = γ a_i` in Equation (4) after `sinkhornUpdateLam`. -/
 theorem rowPosSum_sinkhornUpdateLam [Nonempty κ] (C : Matrix ι κ ℝ) {γ : ℝ} (hγ : 0 < γ)
     {a : ι → ℝ} (ha : ∀ i, 0 ≤ a i) (mu : κ → ℝ) (i : ι) :
     rowPosSum C mu i (sinkhornUpdateLam C γ a mu i) = γ * a i := by
@@ -166,7 +167,7 @@ theorem rowPosSum_sinkhornUpdateLam [Nonempty κ] (C : Matrix ι κ ℝ) {γ : �
   exact hingeSum_orderStatRoot _ hne (mul_nonneg hγ.le (ha i))
 
 omit [Fintype κ] in
-/-- Column optimality equation `g_j(μ'_j) = γ b_j` in `\eqref{conds}` after `sinkhornUpdateMu`. -/
+/-- Column optimality equation `g_j(μ'_j) = γ b_j` in Equation (4) after `sinkhornUpdateMu`. -/
 theorem colPosSum_sinkhornUpdateMu [Nonempty ι] (C : Matrix ι κ ℝ) {γ : ℝ} (hγ : 0 < γ)
     {b : κ → ℝ} (hb : ∀ j, 0 ≤ b j) (lam : ι → ℝ) (j : κ) :
     colPosSum C lam j (sinkhornUpdateMu C γ b lam j) = γ * b j := by
@@ -256,7 +257,7 @@ theorem isMaxOn_dualObj_mu_sinkhornUpdateMu [Nonempty ι] (C : Matrix ι κ ℝ)
 
 end MarginalsAndUpdates
 
-/-! ### Algorithm 1: Euclidean Sinkhorn--Knopp iteration (`alg:sinkhorn`) -/
+/-! ### Algorithm 1: Euclidean Sinkhorn--Knopp iteration (`main.tex:186-208`) -/
 
 section SinkhornAlgorithm
 
@@ -331,7 +332,7 @@ def sinkhornLoop (C : Matrix ι κ ℝ) (γ : ℝ) (a : ι → ℝ) (b : κ → 
     else p
 termination_by k => K - k
 
-/-- Output of Algorithm 1 (`alg:sinkhorn`) run with horizon `K` and tolerance `ε`. -/
+/-- Output of Algorithm 1 (`main.tex:186-208`) run with horizon `K` and tolerance `ε`. -/
 def sinkhornRun (C : Matrix ι κ ℝ) (γ : ℝ) (a : ι → ℝ) (b : κ → ℝ) (ε : ℝ) (K : ℕ) :
     (ι → ℝ) × (κ → ℝ) :=
   sinkhornLoop C γ a b ε K 0
@@ -754,7 +755,7 @@ theorem fastSinkhornStep_dual_eq.{u, v} {ι : Type u} {κ : Type v} [Fintype ι]
     exact lookup_map_pair (sinkhornUpdateMu C γ b p.1) j Finset.univ.toList
       (Finset.mem_toList.2 (Finset.mem_univ j))
 
-/-- **Proposition 1 (`prop:sinkhorn_arith`)**: one iteration of Algorithm 1 (`fastSinkhornStep`)
+/-- **Proposition 1 (`main.tex:182-184`)**: one iteration of Algorithm 1 (`fastSinkhornStep`)
 uses `O((n + m)^2)` arithmetic operations (`≤ 12 n m + 6 (n + m) + 1` additions/subtractions,
 `≤ 3 n m + 2 (n + m)` multiplications, `≤ 411 n m + 3 (n + m)` comparisons), at most
 `n + m + 1` divisions (`O(n + m)`), and zero built-in transcendental functions. -/

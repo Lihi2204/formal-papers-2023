@@ -8,28 +8,31 @@ warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifica
 statements and proofs translated and formalized in Lean 4; no endorsement by the original author is
 implied. See README.md. -/
 
-public import Papers.arxiv_2311_04065.EnvelopesMinorant
+public import Papers.arxiv_2311_04065.DeformedODE
+public import Papers.arxiv_2311_04065.ExactSolutions
+public import Papers.arxiv_2311_04065.Residue
 public import Papers.arxiv_2311_04065.EnvelopesMajorantIterates
-public import Papers.arxiv_2311_04065.EnvelopesMajorantBounds
-public import Papers.arxiv_2311_04065.EnvelopesMajorantParams
-public import Papers.arxiv_2311_04065.EnvelopesMajorantResidue
-public import Papers.arxiv_2311_04065.EnvelopesMajorantSlope
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2311_04065.EnvelopesMajorantBounds
+import Papers.arxiv_2311_04065.EnvelopesMajorantParams
+import Papers.arxiv_2311_04065.EnvelopesMajorantResidue
+import Papers.arxiv_2311_04065.EnvelopesMajorantSlope
+import Papers.arxiv_2311_04065.EnvelopesMajorantTwoThirds
 import TauCeti.Analysis.SpecialFunctions.Hyperbolic
 
 /-!
 # Global Minorant and Partial Boundary-Layer Envelopes for Radiative Heat Conduction
 
-Formalization of Section 5 of Halic (`arXiv:2311.04065`), re-exporting the
-global and partial lower envelopes from `Papers.arxiv_2311_04065.EnvelopesMinorant` (Section 5.1)
-and the partial upper envelope parameters, bounds, slope estimate, and residue estimate from
-`Papers.arxiv_2311_04065.EnvelopesMajorant*` (Section 5.2), and proving:
+Formalization of Section 5 of Halic (`arXiv:2311.04065`), building on the
+partial upper envelope parameters, bounds, slope estimate, and residue estimate from
+`Papers.arxiv_2311_04065.EnvelopesMajorant*` (Section 5.2; see `EnvelopesMinorant` for
+Section 5.1), and proving:
 
-* **Proposition 5.3 (`\label{prop:partial+}`, `yHeat_le_yPartialPlus`)**: For `1 ≤ B` and
-  `t ∈ (0, 1 / 2)`, `yPartialPlus B t` satisfies the deformed ODE on `(-∞, 1]` and bounds
-  `yHeat B t⁻¹` from above whenever `yHeat B t⁻¹ x ∈ [√(t⁻¹), t⁻¹]`.
+* **Proposition 5.3 (`yHeat_le_yPartialPlus`)**: For `1 ≤ B` and `t ∈ (0, 2 / 3)`,
+  `yPartialPlus B t` satisfies the deformed ODE on `(-∞, 1]` and bounds `yHeat B t⁻¹` from above
+  whenever `yHeat B t⁻¹ x ∈ [√(t⁻¹), t⁻¹]`.
 * **Small-`B` breakdown witness (`prop_partialPlus_small_B_witness`)**: At `B = 1 / 2` and
   `t = 1 / 10`, `cZeroPlus (1 / 2) < 1 / 2` and `20 < residueFunc 10 (qZeroPlus (1 / 10))
   (cZeroPlus (1 / 2)) ε` across `[1 + (2 / 5) t³, 1 + (13 / 20) t³]`, explaining why `1 ≤ B`
@@ -37,9 +40,7 @@ and the partial upper envelope parameters, bounds, slope estimate, and residue e
 
 ## Source correspondence
 
-* `heat-arxiv.tex`, Section 5:
-  `\label{ssct:ee-lower}`,
-  `\label{sssct:part-max}`.
+* `heat-arxiv.tex`, Section 5: Section 5.1, Section 5.2.1.
 
 ## Formalization Notes
 
@@ -55,10 +56,8 @@ namespace Papers.arxiv_2311_04065
 
 open Filter MeasureTheory Set Topology
 
-/-- **Proposition 5.3 (`prop:partial+`)**: For `1 ≤ B` and `t ∈ (0, 1 / 2)`, `yPartialPlus B t`
-satisfies the deformed ODE on `(-∞, 1]` and bounds `yHeat B t⁻¹` from above whenever
-`yHeat B t⁻¹ x ∈ [√(t⁻¹), t⁻¹]`. -/
-theorem yHeat_le_yPartialPlus {B t : ℝ} (hB : 1 ≤ B) (ht : t ∈ Ioo (0 : ℝ) (1 / 2)) :
+private lemma yHeat_le_yPartialPlus_half {B t : ℝ} (hB : 1 ≤ B)
+    (ht : t ∈ Ioo (0 : ℝ) (1 / 2)) :
     (∀ x ≤ 1, HasDerivAt (yPartialPlus B t)
       (Real.sqrt 2 * deformedSlope (B / qTwoPlus B t) (cTwoPlus B t)
         (epsPlus B t) (yPartialPlus B t x)) x) ∧
@@ -148,6 +147,19 @@ theorem yHeat_le_yPartialPlus {B t : ℝ} (hB : 1 ≤ B) (ht : t ∈ Ioo (0 : �
     (yDeformed_at_one hep_pos hC_pos (zero_lt_one.trans hT1).le) (yHeat_one hB0 hT1)
     (fun x hx _ ↦ hasDerivAt_yDeformed htB hep_pos hC_pos hεCT hx.2.le)
     (fun x hx _ ↦ (yHeat_hasDerivAt hB0 hT1 hx).congr_deriv (by dsimp [G]; ring)) hFG
+
+/-- **Proposition 5.3**: For `1 ≤ B` and `t ∈ (0, 2 / 3)`, `yPartialPlus B t` satisfies the
+deformed ODE on `(-∞, 1]` and bounds `yHeat B t⁻¹` from above whenever
+`yHeat B t⁻¹ x ∈ [√(t⁻¹), t⁻¹]`. -/
+theorem yHeat_le_yPartialPlus {B t : ℝ} (hB : 1 ≤ B) (ht : t ∈ Ioo (0 : ℝ) (2 / 3)) :
+    (∀ x ≤ 1, HasDerivAt (yPartialPlus B t)
+      (Real.sqrt 2 * deformedSlope (B / qTwoPlus B t) (cTwoPlus B t)
+        (epsPlus B t) (yPartialPlus B t x)) x) ∧
+    (∀ x ∈ Icc (0 : ℝ) 1, yHeat B t⁻¹ x ∈ Icc (Real.sqrt t⁻¹) t⁻¹ →
+      yHeat B t⁻¹ x ≤ yPartialPlus B t x) := by
+  rcases lt_or_ge t (1 / 2) with ht1 | ht_ge
+  · exact yHeat_le_yPartialPlus_half hB ⟨ht.1, ht1⟩
+  · exact yHeat_le_yPartialPlus_two_thirds hB ⟨ht_ge, ht.2⟩
 
 /-- Witness at `B = 1 / 2` and `t = 1 / 10` demonstrating why `1 ≤ B` is required in Section 5.2
 (as noted in Section 7.1, line 1429): `cZeroPlus (1 / 2) < 1 / 2` (outside `[24 / 25, 1]`), and

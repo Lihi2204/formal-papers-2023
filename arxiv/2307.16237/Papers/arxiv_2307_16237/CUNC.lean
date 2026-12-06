@@ -16,19 +16,22 @@ import Mathlib.Tactic.NoncommRing
 /-!
 # Clean Elements Are Uniquely Nil-Clean
 
-This module formalizes the first part of Section 3 ("Clean elements are uniquely nil-clean") of
-Jian Cui, Peter Danchev, and Danya Jin, *Rings whose Nil-Clean and Clean Elements are Uniquely
-Nil-Clean*, `arXiv:2307.16237v1` (`main.tex`, lines 343–483).
+This module formalizes Section 3 ("Clean elements are uniquely nil-clean") of Jian Cui, Peter
+Danchev, and Danya Jin, *Rings whose Nil-Clean and Clean Elements are Uniquely Nil-Clean*,
+`arXiv:2307.16237v1` (`main.tex`, lines 343–541).
 
 Over an arbitrary associative unital ring `R`, we introduce the class `Ring.IsCUNCRing R` of
 CUNC-rings (rings in which every clean element is uniquely nil-clean), prove that CUNC-rings
-coincide with abelian $UU$-rings (`Ring.IsIdempotentCentral R ∧ Ring.IsUURing R`), establish the
-clean-to-nil-clean and Jacobson-radical quotient characterizations, verify that full matrix rings
-`Matrix (Fin n) (Fin n) R` and upper-triangular matrix rings
-`Matrix.upperTriangularSubring (Fin n) R` over nontrivial rings fail to be CUNC-rings for `2 ≤ n`
-(including the $UU$ separation witness `T_2(ZMod 2)`), and establish closure and non-closure
-properties for idempotent corners, (not necessarily unital) subrings, direct products, formal
-power series rings `R⟦X⟧`, and commutative polynomial rings `R[X]`.
+coincide with abelian $UU$-rings (`Ring.IsIdempotentCentral R ∧ PaperLib.Ring.IsUURing R`),
+establish the clean-to-nil-clean and Jacobson-radical quotient characterizations, verify that full
+matrix rings `Matrix (Fin n) (Fin n) R` and upper-triangular matrix rings
+`Matrix.upperTriangularSubring (Fin n) R` are CUNC-rings for `2 ≤ n` if and only if `R` is a
+subsingleton (and hence never CUNC when `R` is nontrivial, including the $UU$ separation witness
+`T_2(ZMod 2)`), establish closure and non-closure properties for idempotent corners, (not
+necessarily unital) subrings, direct products (with the infinite-product counterexample
+`∀ n : ℕ, ZMod (2 ^ (n + 1))`), formal power series rings `R⟦X⟧`, and commutative polynomial
+rings `R[X]`, and prove the semipotent characterization of uniquely nil-clean rings as well as the
+semipotent comparison with CUC-rings (`Ring.IsCUCRing R`).
 
 ## Main declarations
 
@@ -46,9 +49,11 @@ power series rings `R⟦X⟧`, and commutative polynomial rings `R[X]`.
   Jacobson-radical reduction characterizing `Ring.IsCUNCRing R` by `Ring.jacobson R` being nil,
   `R ⧸ Ring.jacobson R` being CUNC, and idempotents lifting uniquely modulo `Ring.jacobson R`.
 * `Matrix.isUURing_and_not_isCUNCRing_upperTriangular_two_zmod_two`,
-  `Matrix.not_isCUNCRing_upperTriangularSubring_of_two_le`, `Matrix.not_isCUNCRing_of_two_le`:
-  `T_2(ZMod 2)` is a $UU$-ring that is not CUNC, and neither `T_n(R)` nor `M_n(R)` is CUNC for any
-  nontrivial ring `R` and `2 ≤ n`.
+  `Matrix.not_isCUNCRing_upperTriangularSubring_of_two_le`, `Matrix.not_isCUNCRing_of_two_le`,
+  `Matrix.isCUNCRing_upperTriangularSubring_iff_subsingleton`,
+  `Matrix.isCUNCRing_iff_subsingleton`, `Matrix.isCUNCRing_punit_two`:
+  `T_2(ZMod 2)` is a $UU$-ring that is not CUNC, and for `2 ≤ n`, `T_n(R)` and `M_n(R)` are CUNC
+  iff `Subsingleton R` (hence never CUNC when `R` is nontrivial, with zero-ring witness `PUnit`).
 * `IsIdempotentElem.instIsCUNCRingCorner`, `IsIdempotentElem.isCUNCRing_corner`: every idempotent
   corner `e R e` of a CUNC-ring is a CUNC-ring.
 * `Ring.IsCUNCRing.of_nonUnitalRingHom_injective`, `Subring.instIsCUNCRing`,
@@ -57,43 +62,70 @@ power series rings `R⟦X⟧`, and commutative polynomial rings `R[X]`.
   inheritance by subrings, unconditional factor projection from arbitrary indexed products, and
   equivalence for binary and finite indexed direct products.
 * `ZMod.instIsCUNCRingTwoPow`, `ZMod.isCleanElem_and_not_isNilCleanElement_neg_one_pi_two_pow_succ`,
-  `ZMod.not_isCUNCRing_pi_two_pow_succ`: each `ZMod (2 ^ n)` is a CUNC-ring, whereas in the
-  infinite direct product `∀ n : ℕ, ZMod (2 ^ (n + 1))` the clean unit `-1` is not nil-clean and
-  the product is not a CUNC-ring.
+  `ZMod.not_isCUNCRing_pi_two_pow_succ`, `Pi.not_forall_isCUNCRing_of_forall_isCUNCRing`:
+  each `ZMod (2 ^ n)` is a CUNC-ring, whereas in `∀ n : ℕ, ZMod (2 ^ (n + 1))` the clean unit
+  `-1` is not nil-clean and the infinite product is not a CUNC-ring (refuting arbitrary infinite
+  products).
 * `PowerSeries.isCUNCRing_iff_subsingleton`, `PowerSeries.not_isCUNCRing`,
-  `Polynomial.instIsCUNCRing`, `Polynomial.isCUNCRing_iff`: formal power series and commutative
-  polynomial extensions.
+  `PowerSeries.isCUNCRing_punit`, `Polynomial.instIsCUNCRing`, `Polynomial.isCUNCRing_iff`:
+  formal power series and commutative polynomial extensions.
+* `Ring.IsCUCRing`, `Ring.isCUCRing_iff`, `Ring.isUniquelyNilCleanRing_tfae_cunc`,
+  `Ring.isUniquelyNilCleanRing_iff_isSemipotentRing_and_isCUNCRing`,
+  `Ring.isUniquelyNilCleanRing_tfae_of_isCUNCRing`,
+  `Ring.isCUNCRing_iff_isCUCRing_and_jacobson_isNil`: semipotent CUNC-rings, uniquely nil-clean
+  rings, and comparison with CUC-rings.
 
 ## Source correspondence
 
-Corresponds to the first part of Section 3 of `main.tex`
-(`arXiv:2307.16237v1`, `lines 343–483`):
+Corresponds to Section 3 of `main.tex` (`arXiv:2307.16237v1`, `lines 343–541`):
 * Definition of CUNC-ring (`lines 348–349`): `Ring.IsCUNCRing`, `Ring.isCUNCRing_iff`,
   `Ring.instIsCUNCRingOfSubsingleton`, `RingEquiv.isCUNCRing_iff`,
   `Ring.IsUniquelyNilCleanRing.toIsCUNCRing`.
-* Theorem 3.1 (`\label{3-01}`, `lines 356–360`):
+* Theorem 3.1 (`lines 356–360`):
   `Ring.isCUNCRing_iff_isIdempotentCentral_and_isUURing`, `Ring.isCUNCRing_tfae`,
   `Ring.IsCUNCRing.toIsIdempotentCentral`, `Ring.IsCUNCRing.toIsUURing`,
   `Ring.IsCUNCRing.toIsNCUNCRing`, `Ring.isCUNCRing_of_isIdempotentCentral_of_isUURing`.
-* Corollary 3.2 (`\label{3-06}`, `lines 387–392`): `Ring.isCUNCRing_tfae_clean_nilClean`.
-* Corollary 3.3 (`\label{3-04}`, `lines 396–401`):
+* Corollary 3.2 (`lines 387–392`): `Ring.isCUNCRing_tfae_clean_nilClean`.
+* Corollary 3.3 (`lines 396–401`):
   `Ring.isCUNCRing_iff_jacobson_isNil_and_quotient`, `Ring.isCUNCRing_jacobson_tfae`.
 * Matrix and upper-triangular non-CUNC notes (`lines 418–423`):
   `Matrix.isUURing_and_not_isCUNCRing_upperTriangular_two_zmod_two`,
-  `Matrix.not_isCUNCRing_upperTriangularSubring_of_two_le`, `Matrix.not_isCUNCRing_of_two_le`.
-* Corollary 3.4 (`\label{3-08}`, `lines 424–427`): `IsIdempotentElem.instIsCUNCRingCorner`,
+  `Matrix.not_isCUNCRing_upperTriangularSubring_of_two_le`, `Matrix.not_isCUNCRing_of_two_le`,
+  `Matrix.isCUNCRing_upperTriangularSubring_iff_subsingleton`,
+  `Matrix.isCUNCRing_iff_subsingleton`, `Matrix.isCUNCRing_punit_two`.
+* Corollary 3.4 (`lines 424–427`): `IsIdempotentElem.instIsCUNCRingCorner`,
   `IsIdempotentElem.isCUNCRing_corner`.
-* Proposition 3.5 (`\label{3-03}`, `lines 437–441`):
+* Proposition 3.5 (`lines 437–441`):
   `Ring.IsCUNCRing.of_nonUnitalRingHom_injective`, `Subring.instIsCUNCRing`,
   `Prod.instIsCUNCRing`, `Prod.isCUNCRing_iff`, `Pi.forall_isCUNCRing_of_isCUNCRing`,
   `Pi.instIsCUNCRing`, `Pi.isCUNCRing_iff`, `ZMod.instIsCUNCRingTwoPow`,
   `ZMod.isCleanElem_and_not_isNilCleanElement_neg_one_pi_two_pow_succ`,
-  `ZMod.not_isCUNCRing_pi_two_pow_succ`.
-* Proposition 3.6 (unlabelled, `lines 463–467`): `PowerSeries.isCUNCRing_iff_subsingleton`,
-  `PowerSeries.not_isCUNCRing`, `Polynomial.instIsCUNCRing`, `Polynomial.isCUNCRing_iff`.
+  `ZMod.not_isCUNCRing_pi_two_pow_succ`, `Pi.not_forall_isCUNCRing_of_forall_isCUNCRing`.
+* Proposition 3.6 (`lines 463–467`): `PowerSeries.isCUNCRing_iff_subsingleton`,
+  `PowerSeries.not_isCUNCRing`, `PowerSeries.isCUNCRing_punit`, `Polynomial.instIsCUNCRing`,
+  `Polynomial.isCUNCRing_iff`.
+* Theorem 3.7 (`lines 493–498`): `Ring.isUniquelyNilCleanRing_tfae_cunc`,
+  `Ring.isUniquelyNilCleanRing_iff_isSemipotentRing_and_isCUNCRing`.
+* Corollary 3.8 (`lines 525–532`): `Ring.isUniquelyNilCleanRing_tfae_of_isCUNCRing`.
+* Proposition 3.9 (`lines 536–537`): `Ring.IsCUCRing`,
+  `Ring.isCUNCRing_iff_isCUCRing_and_jacobson_isNil`.
+
+## Formalization Notes
+
+1. **Proposition 3.5(2) (`main.tex` lines 439–440 and 452–458)**: The paper asserts that an
+   arbitrary direct product `∏ R_i` is CUNC iff each `R_i` is CUNC, which fails over infinite
+   index types because coordinatewise nilpotency indices need not be uniformly bounded
+   (counterexample `ZMod.not_isCUNCRing_pi_two_pow_succ` and refutation
+   `Pi.not_forall_isCUNCRing_of_forall_isCUNCRing`). Necessity holds unconditionally
+   (`Pi.forall_isCUNCRing_of_isCUNCRing`), and the full equivalence holds under `[Finite ι]`
+   (`Pi.isCUNCRing_iff`).
+2. **Tacit `1 ≠ 0` (`[Nontrivial R]`, `main.tex` lines 174, 420–422, 464, 469–470)**: Over the zero
+   ring (`Subsingleton R`), `T_n(R)`, `M_n(R)`, and `R⟦X⟧` are all zero rings and hence CUNC.
+   Non-CUNC statements require `[Nontrivial R]` and are paired with unconditional
+   `↔ Subsingleton R` characterizations and `PUnit` witnesses.
 -/
 
-@[expose] public section
+public section
 
 open PaperLib
 open scoped Polynomial PowerSeries
@@ -109,7 +141,7 @@ nil-clean. -/
 class IsCUNCRing (R : Type*) [Ring R] : Prop where
   /-- Every clean element of a CUNC-ring is uniquely nil-clean. -/
   isUniquelyNilCleanElement_of_isCleanElem :
-    ∀ ⦃r : R⦄, Ring.IsCleanElem r → Ring.IsUniquelyNilCleanElement r
+    ∀ ⦃r : R⦄, _root_.Ring.IsCleanElem r → PaperLib.Ring.IsUniquelyNilCleanElement r
 
 section CUNCDefs
 
@@ -119,13 +151,13 @@ variable {R S : Type*} [Ring R] [Ring S]
 @[grind =]
 theorem isCUNCRing_iff :
     Ring.IsCUNCRing R ↔
-      ∀ ⦃r : R⦄, Ring.IsCleanElem r → Ring.IsUniquelyNilCleanElement r :=
+      ∀ ⦃r : R⦄, _root_.Ring.IsCleanElem r → PaperLib.Ring.IsUniquelyNilCleanElement r :=
   ⟨fun h ↦ h.1, fun h ↦ ⟨h⟩⟩
 
 /-- Every subsingleton ring is a CUNC-ring. -/
 instance instIsCUNCRingOfSubsingleton [Subsingleton R] : Ring.IsCUNCRing R where
   isUniquelyNilCleanElement_of_isCleanElem {r} _ :=
-    Ring.IsUniquelyNilCleanRing.isUniquelyNilCleanElement r
+    PaperLib.Ring.IsUniquelyNilCleanRing.isUniquelyNilCleanElement r
 
 end CUNCDefs
 
@@ -138,10 +170,10 @@ theorem isCUNCRing_iff {R S : Type*} [Ring R] [Ring S] (e : R ≃+* S) :
     Ring.IsCUNCRing R ↔ Ring.IsCUNCRing S := by
   rw [Ring.isCUNCRing_iff, Ring.isCUNCRing_iff]
   refine ⟨fun h s hs ↦ ?_, fun h r hr ↦ ?_⟩
-  · have hsymm : Ring.IsCleanElem (e.symm s) := hs.map e.symm.toRingHom
+  · have hsymm : _root_.Ring.IsCleanElem (e.symm s) := hs.map e.symm.toRingHom
     simpa only [e.apply_symm_apply] using
-      (e.isUniquelyNilCleanElement_iff (x := e.symm s)).mpr (h hsymm)
-  · exact (e.isUniquelyNilCleanElement_iff (x := r)).mp (h (hr.map e.toRingHom))
+      (PaperLib.RingEquiv.isUniquelyNilCleanElement_iff e (x := e.symm s)).mpr (h hsymm)
+  · exact (PaperLib.RingEquiv.isUniquelyNilCleanElement_iff e (x := r)).mp (h (hr.map e.toRingHom))
 
 end RingEquiv
 
@@ -152,10 +184,11 @@ section CUNCDefs
 variable {R : Type*} [Ring R]
 
 /-- Every uniquely nil-clean ring is a CUNC-ring. -/
-instance (priority := 100) IsUniquelyNilCleanRing.toIsCUNCRing [Ring.IsUniquelyNilCleanRing R] :
+instance (priority := 100) IsUniquelyNilCleanRing.toIsCUNCRing
+    [PaperLib.Ring.IsUniquelyNilCleanRing R] :
     Ring.IsCUNCRing R where
   isUniquelyNilCleanElement_of_isCleanElem {r} _ :=
-    Ring.IsUniquelyNilCleanRing.isUniquelyNilCleanElement r
+    PaperLib.Ring.IsUniquelyNilCleanRing.isUniquelyNilCleanElement r
 
 end CUNCDefs
 
@@ -175,9 +208,10 @@ private lemma eq_zero_of_isIdempotentElem_of_isNilpotent {x : R} (hx : IsIdempot
   · rwa [hx.pow_eq hk_pos.ne'] at hk
 
 private lemma isNilpotent_sub_one_of_isUnit_of_isNilCleanElement
-    (hab : Ring.IsIdempotentCentral R) {u : R} (hu : IsUnit u) (hnc : Ring.IsNilCleanElement u) :
+    (hab : Ring.IsIdempotentCentral R) {u : R} (hu : IsUnit u)
+    (hnc : PaperLib.Ring.IsNilCleanElement u) :
     IsNilpotent (u - 1) := by
-  obtain ⟨e, b, he, ⟨k, hk⟩, hu_eq⟩ := Ring.isNilCleanElement_iff.mp hnc
+  obtain ⟨e, b, he, ⟨k, hk⟩, hu_eq⟩ := PaperLib.Ring.isNilCleanElement_iff.mp hnc
   have h1e_u : (1 - e) * u = (1 - e) * b := by
     rw [hu_eq, mul_add, he.one_sub_mul_self, zero_add]
   have hc_u : Commute (1 - e) u :=
@@ -193,41 +227,43 @@ private lemma isNilpotent_sub_one_of_isUnit_of_isNilCleanElement
   exact hsub ▸ ⟨k, hk⟩
 
 private lemma isNilCleanElement_of_isCleanElem_of_ab_uu (hab : Ring.IsIdempotentCentral R)
-    (huu : Ring.IsUURing R) {a : R} (ha : Ring.IsCleanElem a) : Ring.IsNilCleanElement a := by
-  obtain ⟨f, u, hf, hu, rfl⟩ := Ring.isCleanElem_iff.mp ha
+    (huu : PaperLib.Ring.IsUURing R) {a : R} (ha : _root_.Ring.IsCleanElem a) :
+    PaperLib.Ring.IsNilCleanElement a := by
+  obtain ⟨f, u, hf, hu, rfl⟩ := _root_.Ring.isCleanElem_iff.mp ha
   have hc2 : ∀ x : R, Commute (2 : R) x := fun x ↦ by
     simpa only [Nat.cast_ofNat] using Nat.cast_commute 2 x
-  have h2_nil : IsNilpotent (2 : R) := @Ring.IsUURing.isNilpotent_two R _ huu
+  have h2_nil : IsNilpotent (2 : R) := @PaperLib.Ring.IsUURing.isNilpotent_two R _ huu
   have h2f_nil : IsNilpotent ((2 : R) * f) := (hc2 f).isNilpotent_mul_right h2_nil
-  have hb_nil : IsNilpotent (u - 1) := @Ring.IsUURing.isNilpotent_sub_one_of_isUnit R _ huu u hu
+  have hb_nil : IsNilpotent (u - 1) :=
+    @PaperLib.Ring.IsUURing.isNilpotent_sub_one_of_isUnit R _ huu u hu
   have hcf : Commute f (u - 1) :=
     @Ring.IsIdempotentCentral.commute_of_isIdempotentElem R _ hab f hf (u - 1)
   have hc_sum : Commute ((2 : R) * f) (u - 1) := (hc2 (u - 1)).mul_left hcf
-  exact Ring.isNilCleanElement_iff.mpr
+  exact PaperLib.Ring.isNilCleanElement_iff.mpr
     ⟨1 - f, (2 : R) * f + (u - 1), hf.one_sub, hc_sum.isNilpotent_add h2f_nil hb_nil,
       by noncomm_ring⟩
 
 /-- An associative unital ring `R` is a CUNC-ring if and only if `R` is abelian
-(`Ring.IsIdempotentCentral R`) and a $UU$-ring (`Ring.IsUURing R`). -/
+(`Ring.IsIdempotentCentral R`) and a $UU$-ring (`PaperLib.Ring.IsUURing R`). -/
 theorem isCUNCRing_iff_isIdempotentCentral_and_isUURing :
-    Ring.IsCUNCRing R ↔ Ring.IsIdempotentCentral R ∧ Ring.IsUURing R := by
+    Ring.IsCUNCRing R ↔ Ring.IsIdempotentCentral R ∧ PaperLib.Ring.IsUURing R := by
   refine ⟨fun h ↦ ?_, fun ⟨hab, huu⟩ ↦ ?_⟩
   · have hab : Ring.IsIdempotentCentral R :=
       Ring.isIdempotentCentral_iff.mpr fun e he ↦
         Subsemiring.mem_center_iff.mpr <| Subring.mem_center_iff.mp <|
-          he.isUniquelyNilCleanElement_iff_mem_center.mp
-            ((isCUNCRing_iff.mp h) he.isStronglyCleanElem.isCleanElem)
-    refine ⟨hab, Ring.isUURing_iff.mpr fun u hu ↦
+          (PaperLib.IsIdempotentElem.isUniquelyNilCleanElement_iff_mem_center he).mp
+            ((isCUNCRing_iff.mp h) (_root_.IsIdempotentElem.isStronglyCleanElem he).isCleanElem)
+    refine ⟨hab, PaperLib.Ring.isUURing_iff.mpr fun u hu ↦
       isNilpotent_sub_one_of_isUnit_of_isNilCleanElement hab hu
-        (((isCUNCRing_iff.mp h) (Ring.isStronglyCleanElem_of_isUnit hu).isCleanElem
-          ).isNilCleanElement)⟩
+        (((isCUNCRing_iff.mp h)
+          (_root_.Ring.isStronglyCleanElem_of_isUnit hu).isCleanElem).isNilCleanElement)⟩
   · have hnc : Ring.IsNCUNCRing R := Ring.isNCUNCRing_iff_isIdempotentCentral.mpr hab
     exact isCUNCRing_iff.mpr fun a ha ↦
       (Ring.isNCUNCRing_iff.mp hnc) (isNilCleanElement_of_isCleanElem_of_ab_uu hab huu ha)
 
 /-- `List.TFAE` formulation of `Ring.isCUNCRing_iff_isIdempotentCentral_and_isUURing`. -/
 theorem isCUNCRing_tfae :
-    List.TFAE [Ring.IsCUNCRing R, Ring.IsIdempotentCentral R ∧ Ring.IsUURing R] := by
+    List.TFAE [Ring.IsCUNCRing R, Ring.IsIdempotentCentral R ∧ PaperLib.Ring.IsUURing R] := by
   tfae_have 1 ↔ 2 := isCUNCRing_iff_isIdempotentCentral_and_isUURing
   tfae_finish
 
@@ -236,8 +272,9 @@ instance (priority := 100) IsCUNCRing.toIsIdempotentCentral [Ring.IsCUNCRing R] 
     Ring.IsIdempotentCentral R :=
   (isCUNCRing_iff_isIdempotentCentral_and_isUURing.mp ‹_›).1
 
-/-- Every CUNC-ring is a $UU$-ring (`Ring.IsUURing`). -/
-instance (priority := 100) IsCUNCRing.toIsUURing [Ring.IsCUNCRing R] : Ring.IsUURing R :=
+/-- Every CUNC-ring is a $UU$-ring (`PaperLib.Ring.IsUURing`). -/
+instance (priority := 100) IsCUNCRing.toIsUURing [Ring.IsCUNCRing R] :
+    PaperLib.Ring.IsUURing R :=
   (isCUNCRing_iff_isIdempotentCentral_and_isUURing.mp ‹_›).2
 
 /-- Every CUNC-ring is an NCUNC-ring (`Ring.IsNCUNCRing`). -/
@@ -247,7 +284,7 @@ instance (priority := 100) IsCUNCRing.toIsNCUNCRing [Ring.IsCUNCRing R] : Ring.I
 /-- Every abelian $UU$-ring is a CUNC-ring (kept as a `theorem` rather than an `instance` to avoid
 typeclass cycles with `Ring.IsCUNCRing.toIsIdempotentCentral` and `Ring.IsCUNCRing.toIsUURing`). -/
 theorem isCUNCRing_of_isIdempotentCentral_of_isUURing [Ring.IsIdempotentCentral R]
-    [Ring.IsUURing R] : Ring.IsCUNCRing R :=
+    [PaperLib.Ring.IsUURing R] : Ring.IsCUNCRing R :=
   isCUNCRing_iff_isIdempotentCentral_and_isUURing.mpr ⟨‹_›, ‹_›⟩
 
 /-- For an associative unital ring `R`, the following three conditions are equivalent:
@@ -257,17 +294,18 @@ theorem isCUNCRing_of_isIdempotentCentral_of_isUURing [Ring.IsIdempotentCentral 
 theorem isCUNCRing_tfae_clean_nilClean :
     List.TFAE
       [Ring.IsCUNCRing R,
-       Ring.IsIdempotentCentral R ∧ ∀ a : R, Ring.IsCleanElem a → Ring.IsNilCleanElement a,
-       Ring.IsNCUNCRing R ∧ ∀ u : R, IsUnit u → Ring.IsNilCleanElement u] := by
+       Ring.IsIdempotentCentral R ∧
+         ∀ a : R, _root_.Ring.IsCleanElem a → PaperLib.Ring.IsNilCleanElement a,
+       Ring.IsNCUNCRing R ∧ ∀ u : R, IsUnit u → PaperLib.Ring.IsNilCleanElement u] := by
   tfae_have 1 → 2 := fun h ↦
     ⟨h.toIsIdempotentCentral,
       fun a ha ↦ ((isCUNCRing_iff.mp h) ha).isNilCleanElement⟩
   tfae_have 2 → 3 := fun ⟨hab, hclean⟩ ↦
     ⟨Ring.isNCUNCRing_iff_isIdempotentCentral.mpr hab,
-      fun u hu ↦ hclean u (Ring.isStronglyCleanElem_of_isUnit hu).isCleanElem⟩
+      fun u hu ↦ hclean u (_root_.Ring.isStronglyCleanElem_of_isUnit hu).isCleanElem⟩
   tfae_have 3 → 1 := fun ⟨hnc, hunit⟩ ↦ by
     have hab : Ring.IsIdempotentCentral R := hnc.toIsIdempotentCentral
-    have huu : Ring.IsUURing R := Ring.isUURing_iff.mpr fun u hu ↦
+    have huu : PaperLib.Ring.IsUURing R := PaperLib.Ring.isUURing_iff.mpr fun u hu ↦
       isNilpotent_sub_one_of_isUnit_of_isNilCleanElement hab hu (hunit u hu)
     exact isCUNCRing_iff_isIdempotentCentral_and_isUURing.mpr ⟨hab, huu⟩
   tfae_finish
@@ -283,7 +321,7 @@ theorem isCUNCRing_iff_jacobson_isNil_and_quotient :
           ∃! e : R, IsIdempotentElem e ∧ Ideal.Quotient.mk (Ring.jacobson R) e = ebar := by
   refine ⟨fun hc ↦ ?_, fun ⟨hJ, hcq, hlift⟩ ↦ ?_⟩
   · obtain ⟨hab, huu⟩ := isCUNCRing_iff_isIdempotentCentral_and_isUURing.mp hc
-    obtain ⟨hJ, huu_q⟩ := Ring.isUURing_iff_jacobson_isNil_and_quotient.mp huu
+    obtain ⟨hJ, huu_q⟩ := PaperLib.Ring.isUURing_iff_jacobson_isNil_and_quotient.mp huu
     obtain ⟨hab_q, hlift⟩ :=
       (Ring.isIdempotentCentral_iff_quotient_and_existsUnique_lift_of_isNil
         (Ring.jacobson R) hJ).mp hab
@@ -292,8 +330,8 @@ theorem isCUNCRing_iff_jacobson_isNil_and_quotient :
     have hab : Ring.IsIdempotentCentral R :=
       (Ring.isIdempotentCentral_iff_quotient_and_existsUnique_lift_of_isNil
         (Ring.jacobson R) hJ).mpr ⟨hab_q, hlift⟩
-    have huu : Ring.IsUURing R :=
-      Ring.isUURing_iff_jacobson_isNil_and_quotient.mpr ⟨hJ, huu_q⟩
+    have huu : PaperLib.Ring.IsUURing R :=
+      PaperLib.Ring.isUURing_iff_jacobson_isNil_and_quotient.mpr ⟨hJ, huu_q⟩
     exact isCUNCRing_iff_isIdempotentCentral_and_isUURing.mpr ⟨hab, huu⟩
 
 /-- `List.TFAE` formulation of `Ring.isCUNCRing_iff_jacobson_isNil_and_quotient`. -/
@@ -317,7 +355,7 @@ theorem IsCUNCRing.of_nonUnitalRingHom_injective {S R : Type*} [Ring S] [Ring R]
     [Ring.IsCUNCRing R] (f : S →ₙ+* R) (hf : Function.Injective f) : Ring.IsCUNCRing S :=
   isCUNCRing_iff_isIdempotentCentral_and_isUURing.mpr
     ⟨Ring.IsIdempotentCentral.of_nonUnitalRingHom_injective f hf,
-      Ring.IsUURing.of_nonUnitalRingHom_injective f hf⟩
+      PaperLib.Ring.IsUURing.of_nonUnitalRingHom_injective f hf⟩
 
 end Ring
 
@@ -328,18 +366,19 @@ namespace Matrix
 /-- The upper-triangular matrix ring `T_2(ZMod 2)` is a $UU$-ring, yet it is not a CUNC-ring
 because it is not abelian. -/
 theorem isUURing_and_not_isCUNCRing_upperTriangular_two_zmod_two :
-    Ring.IsUURing (Matrix.upperTriangularSubring (Fin 2) (ZMod 2)) ∧
+    PaperLib.Ring.IsUURing (Matrix.upperTriangularSubring (Fin 2) (ZMod 2)) ∧
       ¬ Ring.IsCUNCRing (Matrix.upperTriangularSubring (Fin 2) (ZMod 2)) :=
-  ⟨Matrix.isUURing_and_not_isIdempotentCentral_upperTriangular_two_zmod_two.2.1,
+  ⟨PaperLib.Matrix.isUURing_and_not_isIdempotentCentral_upperTriangular_two_zmod_two.2.1,
     fun hc ↦
-      Matrix.isUURing_and_not_isIdempotentCentral_upperTriangular_two_zmod_two.2.2
+      PaperLib.Matrix.isUURing_and_not_isIdempotentCentral_upperTriangular_two_zmod_two.2.2
         hc.toIsIdempotentCentral⟩
 
 section TwoLe
 
-variable {R : Type*} [Ring R] [Nontrivial R] {n : ℕ}
+variable {R : Type*} [Ring R] {n : ℕ}
 
-private lemma not_isIdempotentCentral_upperTriangularSubring_of_two_le (hn : 2 ≤ n) :
+private lemma not_isIdempotentCentral_upperTriangularSubring_of_two_le [Nontrivial R]
+    (hn : 2 ≤ n) :
     ¬ Ring.IsIdempotentCentral (Matrix.upperTriangularSubring (Fin n) R) := by
   intro hab
   let i₀ : Fin n := ⟨0, by omega⟩
@@ -371,19 +410,44 @@ private lemma not_isIdempotentCentral_upperTriangularSubring_of_two_le (hn : 2 �
 
 /-- Over any nontrivial associative unital ring `R` and any `n ≥ 2`, the upper-triangular matrix
 ring `Matrix.upperTriangularSubring (Fin n) R` is not a CUNC-ring. -/
-theorem not_isCUNCRing_upperTriangularSubring_of_two_le (hn : 2 ≤ n) :
+theorem not_isCUNCRing_upperTriangularSubring_of_two_le [Nontrivial R] (hn : 2 ≤ n) :
     ¬ Ring.IsCUNCRing (Matrix.upperTriangularSubring (Fin n) R) :=
   fun hc ↦ not_isIdempotentCentral_upperTriangularSubring_of_two_le hn hc.toIsIdempotentCentral
 
 /-- Over any nontrivial associative unital ring `R` and any `n ≥ 2`, the full matrix ring
 `Matrix (Fin n) (Fin n) R` is not a CUNC-ring. -/
-theorem not_isCUNCRing_of_two_le (hn : 2 ≤ n) :
+theorem not_isCUNCRing_of_two_le [Nontrivial R] (hn : 2 ≤ n) :
     ¬ Ring.IsCUNCRing (Matrix (Fin n) (Fin n) R) := fun hc ↦
   not_isIdempotentCentral_upperTriangularSubring_of_two_le (R := R) hn <|
     @Ring.IsIdempotentCentral.of_nonUnitalRingHom_injective
       (Matrix.upperTriangularSubring (Fin n) R) (Matrix (Fin n) (Fin n) R) _ _
       hc.toIsIdempotentCentral
       (Matrix.upperTriangularSubring (Fin n) R).subtype.toNonUnitalRingHom Subtype.val_injective
+
+/-- Unconditional characterization for `n ≥ 2`: `Matrix.upperTriangularSubring (Fin n) R` is a
+CUNC-ring if and only if `R` is a subsingleton. -/
+theorem isCUNCRing_upperTriangularSubring_iff_subsingleton (hn : 2 ≤ n) :
+    Ring.IsCUNCRing (Matrix.upperTriangularSubring (Fin n) R) ↔ Subsingleton R := by
+  refine ⟨fun hc ↦ ?_, fun _ ↦ inferInstance⟩
+  by_contra hnot
+  have _ : Nontrivial R := not_subsingleton_iff_nontrivial.mp hnot
+  exact not_isCUNCRing_upperTriangularSubring_of_two_le hn hc
+
+/-- Unconditional characterization for `n ≥ 2`: `Matrix (Fin n) (Fin n) R` is a CUNC-ring if and
+only if `R` is a subsingleton. -/
+theorem isCUNCRing_iff_subsingleton (hn : 2 ≤ n) :
+    Ring.IsCUNCRing (Matrix (Fin n) (Fin n) R) ↔ Subsingleton R := by
+  refine ⟨fun hc ↦ ?_, fun _ ↦ inferInstance⟩
+  by_contra hnot
+  have _ : Nontrivial R := not_subsingleton_iff_nontrivial.mp hnot
+  exact not_isCUNCRing_of_two_le hn hc
+
+/-- Sharpness of `[Nontrivial R]` in matrix non-CUNC results: over the zero ring `PUnit`, both
+`Matrix (Fin 2) (Fin 2) PUnit` and `Matrix.upperTriangularSubring (Fin 2) PUnit` are CUNC-rings. -/
+theorem isCUNCRing_punit_two :
+    Ring.IsCUNCRing (Matrix (Fin 2) (Fin 2) PUnit) ∧
+      Ring.IsCUNCRing (Matrix.upperTriangularSubring (Fin 2) PUnit) :=
+  ⟨inferInstance, inferInstance⟩
 
 end TwoLe
 
@@ -416,13 +480,12 @@ instance Prod.instIsCUNCRing {R₁ R₂ : Type*} [Ring R₁] [Ring R₂]
 
 /-- A binary direct product `R₁ × R₂` is a CUNC-ring if and only if both `R₁` and `R₂` are
 CUNC-rings. -/
-@[simp]
 theorem Prod.isCUNCRing_iff {R₁ R₂ : Type*} [Ring R₁] [Ring R₂] :
     Ring.IsCUNCRing (R₁ × R₂) ↔ Ring.IsCUNCRing R₁ ∧ Ring.IsCUNCRing R₂ := by
   rw [Ring.isCUNCRing_iff_isIdempotentCentral_and_isUURing,
     Ring.isCUNCRing_iff_isIdempotentCentral_and_isUURing,
     Ring.isCUNCRing_iff_isIdempotentCentral_and_isUURing,
-    Prod.isIdempotentCentral_iff, Prod.isUURing_iff]
+    Prod.isIdempotentCentral_iff, PaperLib.Prod.isUURing_iff]
   tauto
 
 /-- Over any (possibly infinite) index type `ι`, if `∀ i, A i` is a CUNC-ring, then every factor
@@ -431,7 +494,7 @@ theorem Pi.forall_isCUNCRing_of_isCUNCRing {ι : Type*} {A : ι → Type*} [∀ 
     [Ring.IsCUNCRing (∀ i, A i)] (i : ι) : Ring.IsCUNCRing (A i) :=
   Ring.isCUNCRing_iff_isIdempotentCentral_and_isUURing.mpr
     ⟨(Pi.isIdempotentCentral_iff.mp Ring.IsCUNCRing.toIsIdempotentCentral) i,
-      Pi.forall_isUURing_of_isUURing Ring.IsCUNCRing.toIsUURing i⟩
+      PaperLib.Pi.forall_isUURing_of_isUURing Ring.IsCUNCRing.toIsUURing i⟩
 
 /-- Finite indexed direct products of CUNC-rings are CUNC-rings. -/
 instance Pi.instIsCUNCRing {ι : Type*} [Finite ι] {A : ι → Type*} [∀ i, Ring (A i)]
@@ -440,7 +503,6 @@ instance Pi.instIsCUNCRing {ι : Type*} [Finite ι] {A : ι → Type*} [∀ i, R
 
 /-- Over a finite index type `ι`, `∀ i, A i` is a CUNC-ring if and only if every factor `A i` is a
 CUNC-ring. -/
-@[simp]
 theorem Pi.isCUNCRing_iff {ι : Type*} [Finite ι] {A : ι → Type*} [∀ i, Ring (A i)] :
     Ring.IsCUNCRing (∀ i, A i) ↔ ∀ i, Ring.IsCUNCRing (A i) :=
   ⟨fun h i ↦ @Pi.forall_isCUNCRing_of_isCUNCRing ι A _ h i, fun _ ↦ inferInstance⟩
@@ -458,9 +520,9 @@ instance instIsCUNCRingTwoPow (n : ℕ) : Ring.IsCUNCRing (ZMod (2 ^ n)) :=
 /-- In the infinite direct product `∀ n : ℕ, ZMod (2 ^ (n + 1))`, the element `-1` is clean
 (since it is a unit), yet `-1` is not nil-clean (because `-1 - 1 = -2` is not nilpotent). -/
 theorem isCleanElem_and_not_isNilCleanElement_neg_one_pi_two_pow_succ :
-    Ring.IsCleanElem (-1 : ∀ n : ℕ, ZMod (2 ^ (n + 1))) ∧
-      ¬ Ring.IsNilCleanElement (-1 : ∀ n : ℕ, ZMod (2 ^ (n + 1))) := by
-  refine ⟨(Ring.isStronglyCleanElem_of_isUnit isUnit_one.neg).isCleanElem, fun hnc ↦ ?_⟩
+    _root_.Ring.IsCleanElem (-1 : ∀ n : ℕ, ZMod (2 ^ (n + 1))) ∧
+      ¬ PaperLib.Ring.IsNilCleanElement (-1 : ∀ n : ℕ, ZMod (2 ^ (n + 1))) := by
+  refine ⟨(_root_.Ring.isStronglyCleanElem_of_isUnit isUnit_one.neg).isCleanElem, fun hnc ↦ ?_⟩
   have hnil_sub : IsNilpotent ((-1 : ∀ n : ℕ, ZMod (2 ^ (n + 1))) - 1) :=
     Ring.isNilpotent_sub_one_of_isUnit_of_isNilCleanElement inferInstance isUnit_one.neg hnc
   have heq : (2 : ∀ n : ℕ, ZMod (2 ^ (n + 1))) = -((-1 : ∀ n : ℕ, ZMod (2 ^ (n + 1))) - 1) := by
@@ -480,11 +542,20 @@ CUNC-ring. -/
 theorem not_isCUNCRing_pi_two_pow_succ :
     (∀ n : ℕ, Nontrivial (ZMod (2 ^ (n + 1))) ∧ Ring.IsCUNCRing (ZMod (2 ^ (n + 1)))) ∧
       ¬ Ring.IsCUNCRing (∀ n : ℕ, ZMod (2 ^ (n + 1))) := by
-  refine ⟨fun n ↦ ⟨(ZMod.not_isUURing_pi_two_pow_succ.1 n).1, inferInstance⟩, fun hc ↦ ?_⟩
+  refine ⟨fun n ↦ ⟨(PaperLib.ZMod.not_isUURing_pi_two_pow_succ.1 n).1, inferInstance⟩,
+    fun hc ↦ ?_⟩
   obtain ⟨hclean, hnot_nc⟩ := isCleanElem_and_not_isNilCleanElement_neg_one_pi_two_pow_succ
   exact hnot_nc (((Ring.isCUNCRing_iff.mp hc) hclean).isNilCleanElement)
 
 end ZMod
+
+/-- Direct refutation of the unguarded infinite-product sufficiency claim in Proposition 3.5(2)
+(`main.tex` lines 439–440 and 452–458). -/
+theorem Pi.not_forall_isCUNCRing_of_forall_isCUNCRing :
+    ¬ (∀ {ι : Type} {A : ι → Type} [∀ i, Ring (A i)],
+      (∀ i, Ring.IsCUNCRing (A i)) → Ring.IsCUNCRing (∀ i, A i)) :=
+  fun h ↦ ZMod.not_isCUNCRing_pi_two_pow_succ.2
+    (h fun n ↦ (ZMod.not_isCUNCRing_pi_two_pow_succ.1 n).2)
 
 /-! ### 7. Formal Power Series and Commutative Polynomial Extensions -/
 
@@ -494,13 +565,18 @@ namespace PowerSeries
 only if `R` is a subsingleton. -/
 theorem isCUNCRing_iff_subsingleton {R : Type*} [Ring R] :
     Ring.IsCUNCRing R⟦X⟧ ↔ Subsingleton R :=
-  ⟨fun hc ↦ PowerSeries.isUURing_iff_subsingleton.mp hc.toIsUURing, fun _ ↦ inferInstance⟩
+  ⟨fun hc ↦ PaperLib.PowerSeries.isUURing_iff_subsingleton.mp hc.toIsUURing, fun _ ↦ inferInstance⟩
 
 /-- Over any nontrivial associative unital ring `R`, the formal power series ring `R⟦X⟧` is never
 a CUNC-ring. -/
 theorem not_isCUNCRing {R : Type*} [Ring R] [Nontrivial R] : ¬ Ring.IsCUNCRing R⟦X⟧ := by
   rw [isCUNCRing_iff_subsingleton]
   exact not_subsingleton R
+
+/-- Sharpness of `[Nontrivial R]` in `PowerSeries.not_isCUNCRing`: over `PUnit`, `PUnit⟦X⟧` is a
+CUNC-ring. -/
+theorem isCUNCRing_punit : Ring.IsCUNCRing PUnit⟦X⟧ :=
+  inferInstance
 
 end PowerSeries
 
@@ -512,7 +588,6 @@ instance instIsCUNCRing {R : Type*} [CommRing R] [Ring.IsCUNCRing R] : Ring.IsCU
 
 /-- Over a commutative ring `R`, the polynomial ring `R[X]` is a CUNC-ring if and only if `R` is a
 CUNC-ring. -/
-@[simp]
 theorem isCUNCRing_iff {R : Type*} [CommRing R] :
     Ring.IsCUNCRing R[X] ↔ Ring.IsCUNCRing R :=
   ⟨fun hc ↦ @Ring.IsCUNCRing.of_nonUnitalRingHom_injective R R[X] _ _ hc
@@ -529,7 +604,7 @@ namespace Ring
 class IsCUCRing (R : Type*) [Ring R] : Prop where
   /-- Every clean element of a CUC-ring is uniquely clean. -/
   isUniquelyCleanElem_of_isCleanElem :
-    ∀ ⦃r : R⦄, Ring.IsCleanElem r → Ring.IsUniquelyCleanElem r
+    ∀ ⦃r : R⦄, _root_.Ring.IsCleanElem r → _root_.Ring.IsUniquelyCleanElem r
 
 section SemipotentCUNC
 
@@ -538,19 +613,19 @@ variable {R : Type*} [Ring R]
 /-- Unfolding characterization of `Ring.IsCUCRing`. -/
 @[grind =]
 theorem isCUCRing_iff :
-    Ring.IsCUCRing R ↔ ∀ ⦃r : R⦄, Ring.IsCleanElem r → Ring.IsUniquelyCleanElem r :=
+    Ring.IsCUCRing R ↔ ∀ ⦃r : R⦄, _root_.Ring.IsCleanElem r → _root_.Ring.IsUniquelyCleanElem r :=
   ⟨fun h ↦ h.1, fun h ↦ ⟨h⟩⟩
 
 /-- Every uniquely clean ring is a CUC-ring. -/
-instance (priority := 100) IsUniquelyCleanRing.toIsCUCRing [Ring.IsUniquelyCleanRing R] :
+instance (priority := 100) IsUniquelyCleanRing.toIsCUCRing [_root_.Ring.IsUniquelyCleanRing R] :
     Ring.IsCUCRing R where
-  isUniquelyCleanElem_of_isCleanElem {r} _ := Ring.IsUniquelyCleanRing.isUniquelyCleanElem r
+  isUniquelyCleanElem_of_isCleanElem {r} _ := _root_.Ring.IsUniquelyCleanRing.isUniquelyCleanElem r
 
-/-- Over a clean ring, `Ring.IsCUCRing R` coincides with `Ring.IsUniquelyCleanRing R`. -/
-theorem isCUCRing_iff_isUniquelyCleanRing_of_isCleanRing [Ring.IsCleanRing R] :
-    Ring.IsCUCRing R ↔ Ring.IsUniquelyCleanRing R :=
-  ⟨fun hc ↦ Ring.isUniquelyCleanRing_iff.mpr fun r ↦
-      (isCUCRing_iff.mp hc) (Ring.IsCleanRing.isCleanElem r),
+/-- Over a clean ring, `Ring.IsCUCRing R` coincides with `_root_.Ring.IsUniquelyCleanRing R`. -/
+theorem isCUCRing_iff_isUniquelyCleanRing_of_isCleanRing [_root_.Ring.IsCleanRing R] :
+    Ring.IsCUCRing R ↔ _root_.Ring.IsUniquelyCleanRing R :=
+  ⟨fun hc ↦ _root_.Ring.isUniquelyCleanRing_iff.mpr fun r ↦
+      (isCUCRing_iff.mp hc) (_root_.Ring.IsCleanRing.isCleanElem r),
     fun _ ↦ inferInstance⟩
 
 private lemma corner_add_one_sub_mul {e : R} (he : IsIdempotentElem e)
@@ -595,14 +670,14 @@ private lemma mul_eq_idempotent_comm_of_isIdempotentCentral
     _ = e := hxy
 
 private lemma exists_idempotent_clean_pair_of_not_isBoolean_quotient_jacobson
-    (hsemi : _root_.IsSemipotentRing R) (hab : Ring.IsIdempotentCentral R)
-    (hnotb : ¬ Ring.IsBoolean (R ⧸ Ring.jacobson R)) :
+    (hsemi : PaperLib.IsSemipotentRing R) (hab : Ring.IsIdempotentCentral R)
+    (hnotb : ¬ PaperLib.Ring.IsBoolean (R ⧸ Ring.jacobson R)) :
     ∃ e u w : R, IsIdempotentElem e ∧ e ≠ 0 ∧ e ∈ Subring.center R ∧
       IsUnit u ∧ IsUnit w ∧ u = e + w ∧ u - 1 = e * (u - 1) ∧ w - 1 = e * (w - 1) := by
   have hex : ∃ xbar : R ⧸ Ring.jacobson R, ¬ IsIdempotentElem xbar := by
     by_contra hall
     push Not at hall
-    exact hnotb (Ring.isBoolean_iff.mpr hall)
+    exact hnotb (PaperLib.Ring.isBoolean_iff.mpr hall)
   obtain ⟨xbar, hxbar⟩ := hex
   obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective xbar
   have hnotJ : a - a * a ∉ Ring.jacobson R := by
@@ -611,7 +686,8 @@ private lemma exists_idempotent_clean_pair_of_not_isBoolean_quotient_jacobson
     change Ideal.Quotient.mk (Ring.jacobson R) (a * a) = Ideal.Quotient.mk (Ring.jacobson R) a
     rw [Ideal.Quotient.eq]
     simpa only [neg_sub] using (Ring.jacobson R).neg_mem hmem
-  obtain ⟨t, he_ne, he⟩ := (isSemipotentRing_iff_exists_mul_right.mp hsemi) (a - a * a) hnotJ
+  obtain ⟨t, he_ne, he⟩ :=
+    (PaperLib.isSemipotentRing_iff_exists_mul_right.mp hsemi) (a - a * a) hnotJ
   let e : R := (a - a * a) * t
   have he_eq : e = (a - a * a) * t := rfl
   have he_cent : e ∈ Subring.center R :=
@@ -672,15 +748,15 @@ private lemma exists_idempotent_clean_pair_of_not_isBoolean_quotient_jacobson
   dsimp only [u, w]; noncomm_ring
 
 private lemma isBoolean_quotient_jacobson_of_semipotent_ab_uu
-    (hsemi : _root_.IsSemipotentRing R) (hab : Ring.IsIdempotentCentral R)
-    (huu : Ring.IsUURing R) : Ring.IsBoolean (R ⧸ Ring.jacobson R) := by
+    (hsemi : PaperLib.IsSemipotentRing R) (hab : Ring.IsIdempotentCentral R)
+    (huu : PaperLib.Ring.IsUURing R) : PaperLib.Ring.IsBoolean (R ⧸ Ring.jacobson R) := by
   by_contra hnotb
   obtain ⟨e, u, w, he, he_ne, he_cent, hu, hw, huw, _, _⟩ :=
     exists_idempotent_clean_pair_of_not_isBoolean_quotient_jacobson hsemi hab hnotb
   have hu_nil : IsNilpotent (u - 1) :=
-    @Ring.IsUURing.isNilpotent_sub_one_of_isUnit R _ huu u hu
+    @PaperLib.Ring.IsUURing.isNilpotent_sub_one_of_isUnit R _ huu u hu
   have hw_nil : IsNilpotent (w - 1) :=
-    @Ring.IsUURing.isNilpotent_sub_one_of_isUnit R _ huu w hw
+    @PaperLib.Ring.IsUURing.isNilpotent_sub_one_of_isUnit R _ huu w hw
   have hcomm_uw : Commute (u - 1) (w - 1) := by
     have hcw : Commute e (w - 1) := (Subring.mem_center_iff.mp he_cent (w - 1)).symm
     have huw' : u - 1 = e + (w - 1) := by rw [huw]; abel
@@ -692,39 +768,39 @@ private lemma isBoolean_quotient_jacobson_of_semipotent_ab_uu
 
 /-- **Characterization of Uniquely Nil-Clean Rings**: for an associative unital ring `R`, the
 following three conditions are equivalent:
-1. `R` is a uniquely nil-clean ring (`Ring.IsUniquelyNilCleanRing R`);
-2. `R` is a semipotent CUNC-ring (`IsSemipotentRing R ∧ Ring.IsCUNCRing R`);
+1. `R` is a uniquely nil-clean ring (`PaperLib.Ring.IsUniquelyNilCleanRing R`);
+2. `R` is a semipotent CUNC-ring (`PaperLib.IsSemipotentRing R ∧ Ring.IsCUNCRing R`);
 3. `R` is abelian (`Ring.IsIdempotentCentral R`), `Ring.jacobson R` is nil, and
-   `R ⧸ Ring.jacobson R` is Boolean (`Ring.IsBoolean`). -/
+   `R ⧸ Ring.jacobson R` is Boolean (`PaperLib.Ring.IsBoolean`). -/
 theorem isUniquelyNilCleanRing_tfae_cunc :
     List.TFAE
-      [Ring.IsUniquelyNilCleanRing R,
-       _root_.IsSemipotentRing R ∧ Ring.IsCUNCRing R,
+      [PaperLib.Ring.IsUniquelyNilCleanRing R,
+       PaperLib.IsSemipotentRing R ∧ Ring.IsCUNCRing R,
        Ring.IsIdempotentCentral R ∧ (∀ x ∈ Ring.jacobson R, IsNilpotent x) ∧
-         Ring.IsBoolean (R ⧸ Ring.jacobson R)] := by
+         PaperLib.Ring.IsBoolean (R ⧸ Ring.jacobson R)] := by
   tfae_have 1 → 2 := fun hunc ↦ ⟨inferInstance, inferInstance⟩
   tfae_have 2 → 3 := fun ⟨hsemi, hc⟩ ↦ by
     obtain ⟨hab, huu⟩ := isCUNCRing_iff_isIdempotentCentral_and_isUURing.mp hc
     obtain ⟨hJ, _, _⟩ := isCUNCRing_iff_jacobson_isNil_and_quotient.mp hc
     exact ⟨hab, hJ, isBoolean_quotient_jacobson_of_semipotent_ab_uu hsemi hab huu⟩
-  tfae_have 3 → 1 := ((Ring.isUniquelyNilCleanRing_tfae_abelian (R := R)).out 3 1).mp
+  tfae_have 3 → 1 := ((PaperLib.Ring.isUniquelyNilCleanRing_tfae_abelian (R := R)).out 3 1).mp
   tfae_finish
 
 /-- An associative unital ring `R` is uniquely nil-clean if and only if `R` is a semipotent
 CUNC-ring. -/
 theorem isUniquelyNilCleanRing_iff_isSemipotentRing_and_isCUNCRing :
-    Ring.IsUniquelyNilCleanRing R ↔ _root_.IsSemipotentRing R ∧ Ring.IsCUNCRing R :=
+    PaperLib.Ring.IsUniquelyNilCleanRing R ↔ PaperLib.IsSemipotentRing R ∧ Ring.IsCUNCRing R :=
   (isUniquelyNilCleanRing_tfae_cunc (R := R)).out 1 2
 
 /-- Over any CUNC-ring `R`, the five properties of being uniquely nil-clean, nil-clean, clean,
 exchange, and semipotent are equivalent. -/
 theorem isUniquelyNilCleanRing_tfae_of_isCUNCRing [Ring.IsCUNCRing R] :
     List.TFAE
-      [Ring.IsUniquelyNilCleanRing R,
-       Ring.IsNilCleanRing R,
-       Ring.IsCleanRing R,
-       Ring.IsExchangeRing R,
-       _root_.IsSemipotentRing R] := by
+      [PaperLib.Ring.IsUniquelyNilCleanRing R,
+       PaperLib.Ring.IsNilCleanRing R,
+       _root_.Ring.IsCleanRing R,
+       _root_.Ring.IsExchangeRing R,
+       PaperLib.IsSemipotentRing R] := by
   tfae_have 1 → 2 := fun _ ↦ inferInstance
   tfae_have 2 → 3 := fun _ ↦ inferInstance
   tfae_have 3 → 4 := fun _ ↦ inferInstance
@@ -735,34 +811,36 @@ theorem isUniquelyNilCleanRing_tfae_of_isCUNCRing [Ring.IsCUNCRing R] :
 
 /-- Over a semipotent ring `R`, `R` is a CUNC-ring if and only if `R` is a CUC-ring and
 `Ring.jacobson R` is nil. -/
-theorem isCUNCRing_iff_isCUCRing_and_jacobson_isNil [_root_.IsSemipotentRing R] :
+theorem isCUNCRing_iff_isCUCRing_and_jacobson_isNil [PaperLib.IsSemipotentRing R] :
     Ring.IsCUNCRing R ↔ Ring.IsCUCRing R ∧ ∀ x ∈ Ring.jacobson R, IsNilpotent x := by
   refine ⟨fun hc ↦ ?_, fun ⟨hcuc, hJ⟩ ↦ ?_⟩
-  · have hunc : Ring.IsUniquelyNilCleanRing R :=
+  · have hunc : PaperLib.Ring.IsUniquelyNilCleanRing R :=
       isUniquelyNilCleanRing_iff_isSemipotentRing_and_isCUNCRing.mpr ⟨‹_›, hc⟩
-    obtain ⟨_, hJ, _⟩ := ((Ring.isUniquelyNilCleanRing_tfae_abelian (R := R)).out 1 3).mp hunc
+    obtain ⟨_, hJ, _⟩ :=
+      ((PaperLib.Ring.isUniquelyNilCleanRing_tfae_abelian (R := R)).out 1 3).mp hunc
     exact ⟨inferInstance, hJ⟩
   · have hab : Ring.IsIdempotentCentral R := Ring.isIdempotentCentral_iff.mpr fun e he ↦ by
-      have hclean : Ring.IsCleanElem (e + 1) :=
-        Ring.isCleanElem_iff.mpr ⟨e, 1, he, isUnit_one, rfl⟩
-      exact Subsemiring.mem_center_iff.mpr <| Subring.mem_center_iff.mp <|
-        he.mem_center_of_isUniquelyCleanElem_add_one ((isCUCRing_iff.mp hcuc) hclean)
-    have hbool : Ring.IsBoolean (R ⧸ Ring.jacobson R) := by
+      have hclean : _root_.Ring.IsCleanElem (e + 1) :=
+        _root_.Ring.isCleanElem_iff.mpr ⟨e, 1, he, isUnit_one, rfl⟩
+      exact _root_.IsIdempotentElem.mem_center_of_isUniquelyCleanElem_add_one he
+        ((isCUCRing_iff.mp hcuc) hclean)
+    have hbool : PaperLib.Ring.IsBoolean (R ⧸ Ring.jacobson R) := by
       by_contra hnotb
       obtain ⟨e, u, w, he, he_ne, _, hu, hw, huw, _, _⟩ :=
         exists_idempotent_clean_pair_of_not_isBoolean_quotient_jacobson ‹_› hab hnotb
-      have huc_u : Ring.IsUniquelyCleanElem u :=
-        (isCUCRing_iff.mp hcuc) (Ring.isStronglyCleanElem_of_isUnit hu).isCleanElem
-      obtain ⟨e₀, _, huniq⟩ := Ring.isUniquelyCleanElem_iff.mp huc_u
+      have huc_u : _root_.Ring.IsUniquelyCleanElem u :=
+        (isCUCRing_iff.mp hcuc) (_root_.Ring.isStronglyCleanElem_of_isUnit hu).isCleanElem
+      obtain ⟨e₀, _, huniq⟩ := _root_.Ring.isUniquelyCleanElem_iff.mp huc_u
       have h0_eq : (0 : R) = e₀ :=
         huniq 0 ⟨IsIdempotentElem.zero, by simpa only [sub_zero] using hu⟩
       have he_sub : u - e = w := by rw [huw]; abel
       have he_eq : e = e₀ := huniq e ⟨he, he_sub ▸ hw⟩
       exact he_ne (he_eq.trans h0_eq.symm)
-    have hunc : Ring.IsUniquelyNilCleanRing R :=
-      ((Ring.isUniquelyNilCleanRing_tfae_abelian (R := R)).out 3 1).mp
+    have hunc : PaperLib.Ring.IsUniquelyNilCleanRing R :=
+      ((PaperLib.Ring.isUniquelyNilCleanRing_tfae_abelian (R := R)).out 3 1).mp
         (⟨hab, hJ, hbool⟩ : Ring.IsIdempotentCentral R ∧
-          (∀ x ∈ Ring.jacobson R, IsNilpotent x) ∧ Ring.IsBoolean (R ⧸ Ring.jacobson R))
+          (∀ x ∈ Ring.jacobson R, IsNilpotent x) ∧
+            PaperLib.Ring.IsBoolean (R ⧸ Ring.jacobson R))
     infer_instance
 
 end SemipotentCUNC

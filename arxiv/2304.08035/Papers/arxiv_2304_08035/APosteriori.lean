@@ -20,7 +20,7 @@ import Mathlib.Analysis.Real.Pi.Bounds
 Formalization of Theorem 4.7 and Remark 4.8 in Subsection 4.2 of Subhankar Mondal and M. Thamban
 Nair,
 *A source identification problem in a bi-parabolic equation: convergence rates and some optimal
-results* (`arXiv:2304.08035v1`), together with discrepancy-principle errata counterexamples and
+results* (`arXiv:2304.08035v1`), together with discrepancy-principle counterexamples and
 repaired sharp statements.
 
 ## Main declarations
@@ -29,7 +29,7 @@ repaired sharp statements.
   `qrm_err_est_apost_gt_two`, `qrm_err_est_apost_eq_two`, `qrm_err_est_apost`,
   `qrm_err_est_apost_of_piecewise`, `qrm_err_est_apost_of_assumptionMain`, `qrmApostOp`,
   `norm_sub_qrmApostOp_le`, `half_lt_apost_exponent`, `two_thirds_lt_apost_exponent`.
-- **Errata counterexamples and domain non-vacuity witness**:
+- **Statement-discrepancy counterexamples and domain non-vacuity witness**:
   `not_exists_discrepancyParam_eq_norm`, `exists_unitSquareDomain_apost_eq_norm_counterexample`,
   `exists_unitSquareDomain_apost_gt_one_no_root_counterexample`,
   `exists_unitSquareDomain_apost_gt_one_rate_counterexample`,
@@ -64,7 +64,7 @@ Subsection 4.2 (lines 649–811):
   (`exists_unitSquareDomain_apost_gt_one_rate_counterexample`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2304_08035
 
@@ -536,8 +536,8 @@ theorem qrmApostOp_def
         qrmRegularizer basis κ hκ ψ τ b
           (discrepancyParam basis κ hκ b hNoisy (ξ * δ)) C hb
           (discrepancyParam_pos basis hκ b hne (mul_pos hξ hδ) hthresh) hC_pos hC hNoisy
-      else 0 :=
-  rfl
+      else 0 := by
+  unfold qrmApostOp; rfl
 
 /-- Evaluation of `qrmApostOp` above the noise threshold $\xi \delta < \|h^\delta\|$. -/
 theorem qrmApostOp_of_lt
@@ -658,9 +658,9 @@ theorem two_thirds_lt_apost_exponent {b p : ℝ}
 
 end ApostTheorem
 
-/-! ### 2. Theorem 4.7 Errata Counterexamples and Domain Non-Vacuity Witness -/
+/-! ### 2. Theorem 4.7 Discrepancy Counterexamples and Domain Non-Vacuity Witness -/
 
-section ApostErrataAndWitnesses
+section ApostCounterexamplesAndWitnesses
 
 variable {d : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin d))}
 
@@ -1127,6 +1127,6 @@ theorem exists_unitSquareDomain_apost_witness :
   · simpa only [show ¬ (4 : ℝ) < 4 - 2 by norm_num, ↓reduceIte] using hgt4.2.2.2.2.2
   · exact heq2.2.2.2
 
-end ApostErrataAndWitnesses
+end ApostCounterexamplesAndWitnesses
 
 end Papers.arxiv_2304_08035

@@ -64,7 +64,7 @@ Differential Equations with Proportional Delay* (`arXiv:2303.09543v1`):
     `sysFracPropDelay_satisfies_thm21_hypotheses`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2303_09543
 
@@ -75,6 +75,7 @@ open scoped ContDiff Topology
 
 /-- The system rectangle $R = \{(t, \bar{u}, \bar{v}) \in \mathbb{R} \times \mathbb{R}^n \times
 \mathbb{R}^n \mid |t| \le a,\ |u_i - y_{0,i}| \le b_i,\ |v_i - y_{0,i}| \le b_i\ \forall i\}$. -/
+@[expose, nolint defsWithUnderscore]
 def sysPropDelayRect {n : ℕ} (a : ℝ) (b y₀ : Fin n → ℝ) :
     Set (ℝ × (Fin n → ℝ) × (Fin n → ℝ)) :=
   {p | |p.1| ≤ a ∧ (∀ i, |p.2.1 i - y₀ i| ≤ b i) ∧ (∀ i, |p.2.2 i - y₀ i| ≤ b i)}
@@ -106,6 +107,7 @@ theorem isClosed_sysPropDelayRect {n : ℕ} (a : ℝ) (b y₀ : Fin n → ℝ) :
 with the general $m$-th order Caputo derivative `caputoDerivGeneral 1`:
 for $\alpha = 1$ this is the classical derivative $f'(t)$, and for $\alpha \ne 1$ it is
 $({}^C D_{0^+}^\alpha f)(t) = (I_{0^+}^{1 - \alpha} f')(t)$. -/
+@[nolint defsWithUnderscore]
 noncomputable abbrev sysCaputoOrderLeOne (α : ℝ) (f : ℝ → ℝ) (t : ℝ) : ℝ :=
   caputoDerivGeneral 1 α f t
 
@@ -130,6 +132,7 @@ theorem sysCaputoOrderLeOne_of_ne_one {α : ℝ} (hα : α ≠ 1) (f : ℝ → �
 regularized Caputo fractional initial value problem
 $({}^C D_{0^+}^{\alpha_i} y_i)(t) = f_i(t, \bar{y}(t), \bar{y}(qt))$, $y_i(0) = y_{0,i}$ on
 $I \subseteq \mathbb{R}$. -/
+@[expose, nolint defsWithUnderscore]
 def IsSysFracPropDelayIVPSolOn {n : ℕ} (α : Fin n → ℝ)
     (f : ℝ → (Fin n → ℝ) → (Fin n → ℝ) → (Fin n → ℝ)) (q : ℝ) (y₀ : Fin n → ℝ)
     (I : Set ℝ) (φ : ℝ → Fin n → ℝ) : Prop :=
@@ -173,6 +176,7 @@ theorem IsSysFracPropDelayIVPSolOn.sysCaputoOrderLeOne_eq {n : ℕ} {α : Fin n 
 fractional Volterra integral equation
 $y_i(t) = y_{0,i} + (I_{0^+}^{\alpha_i} (x \mapsto f_i(x, \bar{y}(x), \bar{y}(qx))))(t)$
 on $I \subseteq \mathbb{R}$. -/
+@[expose, nolint defsWithUnderscore]
 def IsSysFracPropDelayIntegralSolOn {n : ℕ} (α : Fin n → ℝ)
     (f : ℝ → (Fin n → ℝ) → (Fin n → ℝ) → (Fin n → ℝ)) (q : ℝ) (y₀ : Fin n → ℝ)
     (I : Set ℝ) (φ : ℝ → Fin n → ℝ) : Prop :=
@@ -252,6 +256,7 @@ theorem isSysFracPropDelayIVPSolOn_iff_integral_Icc {n : ℕ} {α : Fin n → �
 proportional-delay differential equations, defined by $\phi_{0,i}(t) = y_{0,i}$ and
 $\phi_{k+1,i}(t) = y_{0,i} + (I_{0^+}^{\alpha_i}(x \mapsto f_i(x, \bar{\phi}_k(x),
 \bar{\phi}_k(qx))))(t)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def sysFracPropDelayApprox {n : ℕ} (α : Fin n → ℝ)
     (f : ℝ → (Fin n → ℝ) → (Fin n → ℝ) → (Fin n → ℝ)) (q : ℝ) (y₀ : Fin n → ℝ) :
     ℕ → ℝ → (Fin n → ℝ)
@@ -287,6 +292,7 @@ theorem sysFracPropDelayApprox_succ {n : ℕ} (α : Fin n → ℝ)
 
 /-- Existence radius $\zeta = \min\{a, \min_i (\Gamma(\alpha_i + 1) b_i / M)^{1 / \alpha_i}\}$
 for the system of fractional proportional-delay equations. -/
+@[nolint defsWithUnderscore]
 noncomputable def sysFracPropDelayRadius {n : ℕ} (α : Fin n → ℝ) (a : ℝ) (b : Fin n → ℝ)
     (M : ℝ) : ℝ := by
   classical

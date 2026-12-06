@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Salman Ashraf, "Boundedness of $p$-adic
-   Hardy-Hilbert type integral operator on Block spaces", arXiv:2303.11652,
+   Hardy-Hilbert type integral operator on Block spaces", arXiv:2303.11652 (v1),
    https://arxiv.org/abs/2303.11652. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.Set
 /-!
 # $p$-Adic Central Morrey Spaces and the Zorko Subspace
 
-This module formalizes Sections 2.2--2.3 of `arXiv:2303.11652` under standard Lean axioms:
+This module formalizes Sections 2.2--2.3 of `arXiv:2303.11652v1` under standard Lean axioms:
 the $p$-adic central Morrey space $M_{r,\alpha}(\mathbb{Q}_p)$, its Banach space structure, its
 $M_{r,0}(\mathbb{Q}_p) = L^r(\mathbb{Q}_p)$ specialization, the Zorko subspace
 $\widetilde{M}_{r,\alpha}(\mathbb{Q}_p)$, the divergence counterexample for the literal power-law
@@ -37,8 +37,8 @@ formula in Section 2.3, and the repaired lacunary-shell non-density theorem.
 * `Papers.arxiv_2303_11652.paperLiteralMorreyWitness`,
   `Papers.arxiv_2303_11652.eCentralMorreyNorm_paperLiteralMorreyWitness_eq_top`,
   `Papers.arxiv_2303_11652.not_memCentralMorrey_paperLiteralMorreyWitness`:
-  formalized counterexample showing the literal power-law formula diverges in $L^r(B^0)$ for all
-  $r > 0$ and $\alpha < 1$.
+  formalized counterexample showing the literal power-law formula has infinite
+  $M_{r,\alpha}(\mathbb{Q}_p)$ norm for all $1 < r < \infty$ and $\alpha > 0$.
 * `Papers.arxiv_2303_11652.morreyNonDensityWitness`,
   `Papers.arxiv_2303_11652.memCentralMorrey_morreyNonDensityWitness`,
   `Papers.arxiv_2303_11652.exists_pos_le_eCentralMorreyNorm_morreyNonDensityWitness_sub`,
@@ -65,14 +65,17 @@ formula in Section 2.3, and the repaired lacunary-shell non-density theorem.
 ## Formalization Notes
 
 * Section 2.3 (lines 281--292): the literal formula $f(x) = |x|_p^{(\alpha - 1)/r}$ on
-  $|x|_p \le 1$ has $\int_{B^k} |f(x)|^r \, dx = (1 - p^{-1}) \sum_{j \le k} p^{j \alpha} = \infty$
-  because $\sum_{j=-\infty}^k p^{j \alpha}$ sums over $j \to -\infty$ where $|x|_p = p^j \to 0$
-  rather than $j \ge -k$. Formalized in `eCentralMorreyNorm_paperLiteralMorreyWitness_eq_top` and
+  $|x|_p \le 1$ satisfies $|B^{-n}|^{-\alpha r} \int_{B^{-n}} |f(x)|^r \, dx \ge (1 - p^{-1})
+  p^{n \alpha (r - 1)} \to \infty$ ($n \to \infty$) for every $1 < r < \infty$ and $\alpha > 0$.
+  Formalized in `eCentralMorreyNorm_paperLiteralMorreyWitness_eq_top` and
   `not_memCentralMorrey_paperLiteralMorreyWitness`, and repaired for all $1 \le r < \infty$ and
   $\alpha > 0$ (including $\alpha = 1/r$) by `morreyNonDensityWitness`.
+  Because Schwartz functions nonzero at $0$ leave $M_{r,\alpha}(\mathbb{Q}_p)$ when
+  $\alpha > 1/r$, `zorkoCentralMorreySubspace` is defined as the closure of
+  $S(\mathbb{Q}_p) \cap M_{r,\alpha}(\mathbb{Q}_p)$ in $M_{r,\alpha}(\mathbb{Q}_p)$.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Measure Set Topology
 open scoped ENNReal NNReal Pointwise
@@ -99,6 +102,7 @@ variable (p : ℕ) [Fact p.Prime]
 /-- Extended $p$-adic central Morrey seminorm
 $\|f\|_{M_{r,\alpha}(\mathbb{Q}_p)} = \sup_{k \in \mathbb{Z}} |B^k|^{-\alpha}
 \|f\|_{L^r(B^k)} \in [0, \infty]$. -/
+@[expose]
 noncomputable def eCentralMorreyNorm (r α : ℝ) (f : ℚ_[p] → ℂ) : ℝ≥0∞ :=
   ⨆ k : ℤ, (padicHaar p (centralBall p k)) ^ (-α) *
     eLpNorm f (ENNReal.ofReal r) ((padicHaar p).restrict (centralBall p k))
@@ -109,6 +113,7 @@ theorem eCentralMorreyNorm_def (r α : ℝ) (f : ℚ_[p] → ℂ) :
         eLpNorm f (ENNReal.ofReal r) ((padicHaar p).restrict (centralBall p k)) := rfl
 
 /-- Membership predicate for the $p$-adic central Morrey space $M_{r,\alpha}(\mathbb{Q}_p)$. -/
+@[expose]
 def MemCentralMorrey (r α : ℝ) (f : ℚ_[p] → ℂ) : Prop :=
   AEStronglyMeasurable f (padicHaar p) ∧ eCentralMorreyNorm p r α f < ⊤
 
@@ -122,6 +127,7 @@ theorem memCentralMorrey_iff {r α : ℝ} {f : ℚ_[p] → ℂ} :
       AEStronglyMeasurable f (padicHaar p) ∧ eCentralMorreyNorm p r α f < ⊤ := Iff.rfl
 
 /-- Real-valued $p$-adic central Morrey norm $\|f\|_{M_{r,\alpha}(\mathbb{Q}_p)}$. -/
+@[expose]
 noncomputable def centralMorreyNorm (r α : ℝ) (f : ℚ_[p] → ℂ) : ℝ :=
   (eCentralMorreyNorm p r α f).toReal
 
@@ -464,6 +470,7 @@ instance instIsScalarTower (r α : ℝ) : IsScalarTower ℝ ℂ (CentralMorreySp
 
 /-- Constructor lifting a function $f$ satisfying `MemCentralMorrey p r α f` to
 `CentralMorreySpace p r α`. -/
+@[expose]
 noncomputable def ofFn {r α : ℝ} (f : ℚ_[p] → ℂ) (hf : MemCentralMorrey p r α f) :
     CentralMorreySpace p r α :=
   ⟨AEEqFun.mk f hf.1, (eCentralMorreyNorm_congr_ae p (AEEqFun.coeFn_mk f hf.1)).trans_lt hf.2⟩
@@ -642,6 +649,7 @@ end CentralMorreySpace
 
 /-- Banach-space linear isometric equivalence
 $M_{r,0}(\mathbb{Q}_p) \simeq_{\mathrm{li}} L^r(\mathbb{Q}_p)$ for $1 \le r < \infty$. -/
+@[expose]
 noncomputable def centralMorreyZeroLinearIsometryEquivLp (r : ℝ) [Fact (1 ≤ r)] :
     CentralMorreySpace p r 0 ≃ₗᵢ[ℂ] Lp ℂ (ENNReal.ofReal r) (padicHaar p) where
   toFun u := ⟨u.toAEEqFun, by
@@ -689,6 +697,7 @@ variable (p : ℕ) [Fact p.Prime]
 
 /-- The literal power-law witness written in `arXiv:2303.11652`:
 $f(x) = \|x\|_p^{(\alpha - 1)/r}$ for $0 < \|x\|_p \le 1$ and $0$ otherwise. -/
+@[expose]
 noncomputable def paperLiteralMorreyWitness (r α : ℝ) (x : ℚ_[p]) : ℂ :=
   by classical exact if x ≠ 0 ∧ ‖x‖ ≤ 1 then ((‖x‖ ^ ((α - 1) / r) : ℝ) : ℂ) else 0
 
@@ -821,6 +830,7 @@ theorem not_memCentralMorrey_paperLiteralMorreyWitness
 $f(x) = p^{n(\alpha - 1/r)}$ on $S^{2^n}$ for each $n \in \mathbb{N}$, and $0$ outside
 $\bigcup_{n \in \mathbb{N}} S^{2^n}$. This single witness works uniformly for all $0 < r < \infty$
 and all $\alpha > 0$ (including $\alpha = 1/r$). -/
+@[expose]
 noncomputable def morreyNonDensityWitness (r α : ℝ) (x : ℚ_[p]) : ℂ :=
   ∑' n : ℕ, (centralSphere p ((2 ^ n : ℕ) : ℤ)).indicator
     (fun _ ↦ (((p : ℝ) ^ (((2 ^ n : ℕ) : ℝ) * (α - 1 / r)) : ℝ) : ℂ)) x
@@ -1169,6 +1179,7 @@ theorem exists_pos_le_eCentralMorreyNorm_morreyNonDensityWitness_sub
 /-- Unclosed linear span of $(S(\mathbb{Q}_p) \cap M_{r,\alpha}(\mathbb{Q}_p))$ inside
 `CentralMorreySpace p r α`. (Intersecting with `MemCentralMorrey` handles all $\alpha > 0$,
 including $\alpha > 1/r$ where Schwartz functions nonzero at $0$ leave $M_{r,\alpha}$.) -/
+@[expose]
 noncomputable def schwartzMorreySubmodule (r α : ℝ) :
     Submodule ℂ (CentralMorreySpace p r α) where
   carrier := {u | ∃ (φ : ℚ_[p] → ℂ) (_ : φ ∈ TauCeti.localSchwartz ℚ_[p])
@@ -1210,6 +1221,7 @@ noncomputable def schwartzMorreySubmodule (r α : ℝ) :
 
 /-- The Zorko-type closed subspace $\widetilde{M}_{r,\alpha}(\mathbb{Q}_p)$, defined as the
 closure in $M_{r,\alpha}(\mathbb{Q}_p)$ of $S(\mathbb{Q}_p) \cap M_{r,\alpha}(\mathbb{Q}_p)$. -/
+@[expose]
 noncomputable def zorkoCentralMorreySubspace (r α : ℝ) [Fact (1 ≤ r)] :
     Submodule ℂ (CentralMorreySpace p r α) :=
   (schwartzMorreySubmodule p r α).topologicalClosure

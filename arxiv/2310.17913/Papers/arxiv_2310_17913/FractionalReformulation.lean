@@ -17,7 +17,7 @@ public import Mathlib.Order.ConditionallyCompleteLattice.Basic
 /-!
 # Konno–Kuno–Yajima Fractional Programming Reformulation of Fuel Consumption
 
-Formalizes Section 2.2 (`\label{System_Efficiency:section2.2}`, Equations (16)–(21)) of Md Isfakul
+Formalizes Section 2.2 (Equations (16)–(21)) of Md Isfakul
 Anam and Tuyen Vu, *An Advanced Fuel Efficiency Optimization Model with Fractional Programming*
 (`arXiv:2310.17913`).
 
@@ -33,18 +33,20 @@ Anam and Tuyen Vu, *An Advanced Fuel Efficiency Optimization Model with Fraction
   $H(x) \le F(x, \zeta, \beta)$ for all hyperbolic-feasible $(\zeta, \beta)$.
 - `Papers.arxiv_2310_17913.ratioAuxObjective_optRatio_eq`: exactness of `ratioAuxObjective` at
   the closed-form multipliers $\zeta_i = 1 / (A_i(x) B_i(x))$ and $\beta_i = A_i(x) B_i(x)$.
-- `Papers.arxiv_2310_17913.isMinOn_sumOfRatiosObj_of_isMinOn_ratioAuxObjective`: global optimality
-  transfer from `(xStar, ζStar, βStar)` minimizing `ratioAuxObjective` to `xStar` minimizing
-  `sumOfRatiosObj` with equal optimal objective values.
+- `Papers.arxiv_2310_17913.isMinOn_sumOfRatiosObj_of_isMinOn_ratioAuxObjective` and
+  `Papers.arxiv_2310_17913.isMinOn_ratioAuxObjective_of_isMinOn_sumOfRatiosObj`: global
+  optimality equivalence between `ratioAuxObjective` and `sumOfRatiosObj` over $A_i(x) \ge 0$
+  (requiring strict positivity only at $x^*$ for the original-to-auxiliary transfer).
 - `Papers.arxiv_2310_17913.sInf_ratioAuxObjective_eq_sumOfRatiosObj`: infimal equivalence over
   $\zeta_i \beta_i \ge 1, (\zeta, \beta) > 0$ when $A_i(x) \ge 0$ (accommodating $A_i(x) = 0$
   via $\varepsilon$-perturbation as $\varepsilon \to 0^+$).
 - `Papers.arxiv_2310_17913.fuelAuxObjective`: multi-period fuel consumption auxiliary objective
   (repaired Equation (19)).
 - `Papers.arxiv_2310_17913.fuelConsumption_le_fuelAuxObjective`,
-  `Papers.arxiv_2310_17913.fuelAuxObjective_optRatio_eq`, and
-  `Papers.arxiv_2310_17913.isMinOn_fuelConsumption_of_isMinOn_fuelAuxObjective`: majorization,
-  exactness, and global optimality transfer for the AC-OPF + ESS fuel objective.
+  `Papers.arxiv_2310_17913.fuelAuxObjective_optRatio_eq`,
+  `Papers.arxiv_2310_17913.isMinOn_fuelConsumption_of_isMinOn_fuelAuxObjective`, and
+  `Papers.arxiv_2310_17913.isMinOn_fuelAuxObjective_of_isMinOn_fuelConsumption`: majorization,
+  exactness, and global optimality equivalence for the AC-OPF + ESS fuel objective.
 - `Papers.arxiv_2310_17913.convexOn_fuelAuxObjective_genActive`: convexity of `fuelAuxObjective`
   with respect to generator real power $P_{i,g}^t \ge 0$ (on $\{\eta_{i,g}(P_{i,g}^t) > 0\}$) for
   fixed nonnegative multipliers when $a_i \le 0$.
@@ -64,7 +66,7 @@ reciprocal denominators $(1 / B_i(x))^2$ and $(1 / \eta_{i,g})^2$ and include $1
 majorization and global optimality equivalence hold.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2310_17913
 
@@ -73,7 +75,8 @@ open PaperLib
 /-! ### 1. General sum-of-ratios and Konno–Kuno–Yajima auxiliary reformulation -/
 
 /-- General sum-of-ratios objective $H(x) = \sum_{i} A_i(x) / B_i(x)$. -/
-noncomputable def sumOfRatiosObj {α ι : Type*} [Fintype ι] (A B : α → ι → ℝ) (x : α) : ℝ :=
+@[expose] noncomputable def sumOfRatiosObj {α ι : Type*} [Fintype ι]
+    (A B : α → ι → ℝ) (x : α) : ℝ :=
   ∑ i, A x i / B x i
 
 lemma sumOfRatiosObj_def {α ι : Type*} [Fintype ι] (A B : α → ι → ℝ) :
@@ -92,7 +95,7 @@ theorem sumOfRatiosObj_nonneg {α ι : Type*} [Fintype ι] (A B : α → ι → 
 
 /-- Hyperbolic multiplier feasibility predicate requiring `0 < ζ i`, `0 < β i`, and
 `1 ≤ ζ i * β i` for every component `i`. -/
-def IsHyperbolicMultiplier {ι : Type*} (ζ β : ι → ℝ) : Prop :=
+@[expose] def IsHyperbolicMultiplier {ι : Type*} (ζ β : ι → ℝ) : Prop :=
   ∀ i, 0 < ζ i ∧ 0 < β i ∧ 1 ≤ ζ i * β i
 
 lemma isHyperbolicMultiplier_def {ι : Type*} (ζ β : ι → ℝ) :
@@ -124,7 +127,7 @@ theorem isHyperbolicMultiplier_optRatio {ι : Type*} {a b : ι → ℝ}
 /-- Konno–Kuno–Yajima quadratic auxiliary objective
 `F(x, ζ, β) = (1 / 2) * ∑ i, (ζ i * (A x i) ^ 2 + β i * (1 / B x i) ^ 2)` for the sum-of-ratios
 problem `∑ i, A x i / B x i`. -/
-noncomputable def ratioAuxObjective {α ι : Type*} [Fintype ι]
+@[expose] noncomputable def ratioAuxObjective {α ι : Type*} [Fintype ι]
     (A B : α → ι → ℝ) (x : α) (ζ β : ι → ℝ) : ℝ :=
   Optimization.hyperbolicAuxObj (A x) (fun i ↦ 1 / B x i) ζ β
 
@@ -166,50 +169,6 @@ theorem ratioAuxObjective_optRatio_eq {α ι : Type*} [Fintype ι]
   ⟨isHyperbolicMultiplier_optRatio hA hB,
     Optimization.hyperbolicAuxObj_optRatio_self
       (fun i ↦ (hA i).ne') (fun i ↦ (hB i).ne')⟩
-
-/-- **Global optimality equivalence (auxiliary-to-original)**: if `(xStar, ζStar, βStar)` minimizes
-`ratioAuxObjective` over `{p | p.1 ∈ X ∧ IsHyperbolicMultiplier p.2.1 p.2.2}` where `A` and `B`
-are strictly positive on `X`, then `xStar` globally minimizes `sumOfRatiosObj A B` on `X` and the
-optimal objective values coincide. -/
-theorem isMinOn_sumOfRatiosObj_of_isMinOn_ratioAuxObjective {α ι : Type*} [Fintype ι]
-    (A B : α → ι → ℝ) (X : Set α) (xStar : α) (ζStar βStar : ι → ℝ)
-    (hxStar : xStar ∈ X) (hmultStar : IsHyperbolicMultiplier ζStar βStar)
-    (hpos : ∀ x ∈ X, ∀ i, 0 < A x i ∧ 0 < B x i)
-    (hmin : IsMinOn (fun p : α × (ι → ℝ) × (ι → ℝ) ↦ ratioAuxObjective A B p.1 p.2.1 p.2.2)
-      {p | p.1 ∈ X ∧ IsHyperbolicMultiplier p.2.1 p.2.2} (xStar, ζStar, βStar)) :
-    IsMinOn (sumOfRatiosObj A B) X xStar ∧
-      sumOfRatiosObj A B xStar = ratioAuxObjective A B xStar ζStar βStar := by
-  have hle_star : sumOfRatiosObj A B xStar ≤ ratioAuxObjective A B xStar ζStar βStar :=
-    sumOfRatiosObj_le_ratioAuxObjective A B xStar hmultStar
-  have hopt_le : ∀ x ∈ X, ratioAuxObjective A B xStar ζStar βStar ≤ sumOfRatiosObj A B x := by
-    intro x hx
-    obtain ⟨hmultx, heqx⟩ :=
-      ratioAuxObjective_optRatio_eq A B x (fun i ↦ (hpos x hx i).1) (fun i ↦ (hpos x hx i).2)
-    have hp : (x, fun i ↦ Optimization.optRatioZeta (A x i) (B x i),
-        fun i ↦ Optimization.optRatioBeta (A x i) (B x i)) ∈
-        {p : α × (ι → ℝ) × (ι → ℝ) | p.1 ∈ X ∧ IsHyperbolicMultiplier p.2.1 p.2.2} :=
-      ⟨hx, hmultx⟩
-    exact (hmin hp).trans_eq heqx
-  exact ⟨fun x hx ↦ hle_star.trans (hopt_le x hx),
-    le_antisymm hle_star (hopt_le xStar hxStar)⟩
-
-/-- **Global optimality equivalence (original-to-auxiliary)**: if `xStar ∈ X` globally minimizes
-`sumOfRatiosObj A B` on `X` where `A` and `B` are strictly positive, then pairing `xStar` with
-its closed-form ratio multipliers globally minimizes `ratioAuxObjective`. -/
-theorem isMinOn_ratioAuxObjective_of_isMinOn_sumOfRatiosObj {α ι : Type*} [Fintype ι]
-    (A B : α → ι → ℝ) (X : Set α) (xStar : α) (hxStar : xStar ∈ X)
-    (hpos : ∀ x ∈ X, ∀ i, 0 < A x i ∧ 0 < B x i)
-    (hmin : IsMinOn (sumOfRatiosObj A B) X xStar) :
-    IsMinOn (fun p : α × (ι → ℝ) × (ι → ℝ) ↦ ratioAuxObjective A B p.1 p.2.1 p.2.2)
-      {p | p.1 ∈ X ∧ IsHyperbolicMultiplier p.2.1 p.2.2}
-      (xStar, fun i ↦ Optimization.optRatioZeta (A xStar i) (B xStar i),
-        fun i ↦ Optimization.optRatioBeta (A xStar i) (B xStar i)) := by
-  rintro ⟨x, ζ, β⟩ ⟨hx, hmult⟩
-  obtain ⟨_, heqStar⟩ := ratioAuxObjective_optRatio_eq A B xStar
-    (fun i ↦ (hpos xStar hxStar i).1) (fun i ↦ (hpos xStar hxStar i).2)
-  change ratioAuxObjective A B xStar _ _ ≤ ratioAuxObjective A B x ζ β
-  rw [heqStar]
-  exact (hmin hx).trans (sumOfRatiosObj_le_ratioAuxObjective A B x hmult)
 
 /-- Scalar $\varepsilon$-perturbation bound for `Optimization.hyperbolicAuxTerm` when `0 ≤ a`,
 `0 < b`, and `0 < ε`. -/
@@ -287,12 +246,59 @@ theorem sInf_ratioAuxObjective_eq_sumOfRatiosObj {α ι : Type*} [Fintype ι]
     linarith
   exact le_antisymm hub hlb
 
+/-- **Global optimality equivalence (auxiliary-to-original)**: if `(xStar, ζStar, βStar)` minimizes
+`ratioAuxObjective` over `{p | p.1 ∈ X ∧ IsHyperbolicMultiplier p.2.1 p.2.2}` where `A` is
+nonnegative and `B` is strictly positive on `X`, then `xStar` globally minimizes
+`sumOfRatiosObj A B` on `X` and the optimal objective values coincide. -/
+theorem isMinOn_sumOfRatiosObj_of_isMinOn_ratioAuxObjective {α ι : Type*} [Fintype ι]
+    (A B : α → ι → ℝ) (X : Set α) (xStar : α) (ζStar βStar : ι → ℝ)
+    (hxStar : xStar ∈ X) (hmultStar : IsHyperbolicMultiplier ζStar βStar)
+    (hnonneg : ∀ x ∈ X, ∀ i, 0 ≤ A x i ∧ 0 < B x i)
+    (hmin : IsMinOn (fun p : α × (ι → ℝ) × (ι → ℝ) ↦ ratioAuxObjective A B p.1 p.2.1 p.2.2)
+      {p | p.1 ∈ X ∧ IsHyperbolicMultiplier p.2.1 p.2.2} (xStar, ζStar, βStar)) :
+    IsMinOn (sumOfRatiosObj A B) X xStar ∧
+      sumOfRatiosObj A B xStar = ratioAuxObjective A B xStar ζStar βStar := by
+  have hle_star : sumOfRatiosObj A B xStar ≤ ratioAuxObjective A B xStar ζStar βStar :=
+    sumOfRatiosObj_le_ratioAuxObjective A B xStar hmultStar
+  have hopt_le : ∀ x ∈ X, ratioAuxObjective A B xStar ζStar βStar ≤ sumOfRatiosObj A B x := by
+    intro x hx
+    rw [← sInf_ratioAuxObjective_eq_sumOfRatiosObj A B x
+      (fun i ↦ (hnonneg x hx i).1) (fun i ↦ (hnonneg x hx i).2)]
+    refine le_csInf ?_ ?_
+    · exact ⟨ratioAuxObjective A B x (fun _ ↦ 1) (fun _ ↦ 1),
+        ⟨((fun _ ↦ 1), (fun _ ↦ 1)), fun _ ↦ ⟨zero_lt_one, zero_lt_one, (mul_one (1 : ℝ)).ge⟩,
+          rfl⟩⟩
+    · rintro _ ⟨p, hp, rfl⟩
+      have hp' : IsHyperbolicMultiplier p.1 p.2 := hp
+      exact hmin (a := (x, p.1, p.2)) ⟨hx, hp'⟩
+  exact ⟨fun x hx ↦ hle_star.trans (hopt_le x hx),
+    le_antisymm hle_star (hopt_le xStar hxStar)⟩
+
+/-- **Global optimality equivalence (original-to-auxiliary)**: if `xStar ∈ X` globally minimizes
+`sumOfRatiosObj A B` on `X` and `A`, `B` are strictly positive at `xStar`, then pairing `xStar`
+with its closed-form ratio multipliers globally minimizes `ratioAuxObjective`. -/
+theorem isMinOn_ratioAuxObjective_of_isMinOn_sumOfRatiosObj {α ι : Type*} [Fintype ι]
+    (A B : α → ι → ℝ) (X : Set α) (xStar : α) (hxStar : xStar ∈ X)
+    (hposStar : ∀ i, 0 < A xStar i ∧ 0 < B xStar i)
+    (hmin : IsMinOn (sumOfRatiosObj A B) X xStar) :
+    IsMinOn (fun p : α × (ι → ℝ) × (ι → ℝ) ↦ ratioAuxObjective A B p.1 p.2.1 p.2.2)
+      {p | p.1 ∈ X ∧ IsHyperbolicMultiplier p.2.1 p.2.2}
+      (xStar, fun i ↦ Optimization.optRatioZeta (A xStar i) (B xStar i),
+        fun i ↦ Optimization.optRatioBeta (A xStar i) (B xStar i)) := by
+  have _ := hxStar
+  rintro ⟨x, ζ, β⟩ ⟨hx, hmult⟩
+  obtain ⟨_, heqStar⟩ := ratioAuxObjective_optRatio_eq A B xStar
+    (fun i ↦ (hposStar i).1) (fun i ↦ (hposStar i).2)
+  change ratioAuxObjective A B xStar _ _ ≤ ratioAuxObjective A B x ζ β
+  rw [heqStar]
+  exact (hmin hx).trans (sumOfRatiosObj_le_ratioAuxObjective A B x hmult)
+
 /-! ### 2. Multi-period fuel consumption auxiliary reformulation -/
 
 /-- Repaired multi-period fuel consumption auxiliary objective for the AC-OPF + ESS model,
 replacing each instantaneous fuel-rate ratio $P_{i,g}^t / \eta_{i,g}(P_{i,g}^t)$ in
 `fuelConsumption` by its hyperbolic quadratic surrogate. -/
-noncomputable def fuelAuxObjective {nB nG nS horizon : ℕ}
+@[expose] noncomputable def fuelAuxObjective {nB nG nS horizon : ℕ}
     (grid : PowerGrid nB nG nS horizon) (d : AcDispatch nB nG nS horizon)
     (ζ β : Fin (horizon + 1) → Fin nG → ℝ) : ℝ :=
   (1 / grid.fuelDensity) *
@@ -329,7 +335,7 @@ theorem fuelAuxObjective_nonneg {nB nG nS horizon : ℕ}
     (hα : 0 < grid.fuelDensity) (hdt : 0 ≤ grid.timeStep)
     (hζ : ∀ t i, 0 ≤ ζ t i) (hβ : ∀ t i, 0 ≤ β t i) :
     0 ≤ fuelAuxObjective grid d ζ β := by
-  rw [fuelAuxObjective_apply]
+  rw [fuelAuxObjective_apply grid d]
   refine mul_nonneg (one_div_nonneg.mpr hα.le) (Finset.sum_nonneg fun t _ ↦ ?_)
   exact Finset.sum_nonneg fun i _ ↦
     mul_nonneg (Optimization.hyperbolicAuxTerm_nonneg _ _ (hζ t i) (hβ t i)) hdt
@@ -345,7 +351,7 @@ theorem fuelConsumption_eq_mul_sumOfRatiosObj {nB nG nS horizon : ℕ}
             d'.genActive k.1 k.2)
           (fun d' : AcDispatch nB nG nS horizon ↦ fun k : Fin (horizon + 1) × Fin nG ↦
             (grid.generators k.2).efficiency (d'.genActive k.1 k.2)) d := by
-  rw [fuelConsumption_def, sumOfRatiosObj_apply, Fintype.sum_prod_type]
+  rw [fuelConsumption_def grid d, sumOfRatiosObj_apply, Fintype.sum_prod_type]
   simp only [GeneratorUnit.fuelRateRatio_apply, ← Finset.sum_mul]
   ring
 
@@ -362,7 +368,7 @@ theorem fuelAuxObjective_eq_mul_ratioAuxObjective {nB nG nS horizon : ℕ}
           (fun d' : AcDispatch nB nG nS horizon ↦ fun k : Fin (horizon + 1) × Fin nG ↦
             (grid.generators k.2).efficiency (d'.genActive k.1 k.2))
           d (Function.uncurry ζ) (Function.uncurry β) := by
-  rw [fuelAuxObjective_apply, ratioAuxObjective_apply, Optimization.hyperbolicAuxObj_apply,
+  rw [fuelAuxObjective_apply grid d, ratioAuxObjective_apply, Optimization.hyperbolicAuxObj_apply,
     Fintype.sum_prod_type]
   simp only [Function.uncurry_apply_pair, ← Finset.sum_mul]
   ring
@@ -416,18 +422,18 @@ theorem fuelAuxObjective_optRatio_eq {nB nG nS horizon : ℕ}
   rw [fuelAuxObjective_eq_mul_ratioAuxObjective, fuelConsumption_eq_mul_sumOfRatiosObj]
   exact congrArg ((grid.timeStep / grid.fuelDensity) * ·) heq
 
-/-- **Global optimality equivalence for multi-period fuel minimization**: if `(dStar, ζStar, βStar)`
-minimizes `fuelAuxObjective` over feasible dispatches `X` (where $P_{i,g}^t > 0$ and
-$\eta_{i,g}(P_{i,g}^t) > 0$) and hyperbolic multipliers, then `dStar` globally minimizes
-`fuelConsumption grid` on `X` with equal objective value. -/
+/-- **Global optimality equivalence for multi-period fuel minimization (auxiliary-to-original)**:
+if `(dStar, ζStar, βStar)` minimizes `fuelAuxObjective` over feasible dispatches `X` (where
+$P_{i,g}^t \ge 0$ and $\eta_{i,g}(P_{i,g}^t) > 0$) and hyperbolic multipliers, then `dStar`
+globally minimizes `fuelConsumption grid` on `X` with equal objective value. -/
 theorem isMinOn_fuelConsumption_of_isMinOn_fuelAuxObjective {nB nG nS horizon : ℕ}
     (grid : PowerGrid nB nG nS horizon) (X : Set (AcDispatch nB nG nS horizon))
     (dStar : AcDispatch nB nG nS horizon) (ζStar βStar : Fin (horizon + 1) → Fin nG → ℝ)
     (hα : 0 < grid.fuelDensity) (hdt : 0 ≤ grid.timeStep)
     (hdStar : dStar ∈ X)
     (hmultStar : ∀ t i, 0 < ζStar t i ∧ 0 < βStar t i ∧ 1 ≤ ζStar t i * βStar t i)
-    (hpos : ∀ d ∈ X, ∀ t i,
-      0 < d.genActive t i ∧ 0 < (grid.generators i).efficiency (d.genActive t i))
+    (hnonneg : ∀ d ∈ X, ∀ t i,
+      0 ≤ d.genActive t i ∧ 0 < (grid.generators i).efficiency (d.genActive t i))
     (hmin : IsMinOn
       (fun p : AcDispatch nB nG nS horizon × (Fin (horizon + 1) → Fin nG → ℝ) ×
           (Fin (horizon + 1) → Fin nG → ℝ) ↦ fuelAuxObjective grid p.1 p.2.1 p.2.2)
@@ -439,16 +445,72 @@ theorem isMinOn_fuelConsumption_of_isMinOn_fuelAuxObjective {nB nG nS horizon : 
     fuelConsumption_le_fuelAuxObjective grid dStar hα hdt hmultStar
   have hopt_le : ∀ d ∈ X, fuelAuxObjective grid dStar ζStar βStar ≤ fuelConsumption grid d := by
     intro d hd
-    obtain ⟨hmultd, heqd⟩ := fuelAuxObjective_optRatio_eq grid d
-      (fun t i ↦ (hpos d hd t i).1) (fun t i ↦ (hpos d hd t i).2)
-    have hstep := hmin (a := (d,
-      fun t i ↦ Optimization.optRatioZeta (d.genActive t i)
-        ((grid.generators i).efficiency (d.genActive t i)),
-      fun t i ↦ Optimization.optRatioBeta (d.genActive t i)
-        ((grid.generators i).efficiency (d.genActive t i)))) ⟨hd, hmultd⟩
-    exact hstep.trans_eq heqd
+    let A : AcDispatch nB nG nS horizon → Fin (horizon + 1) × Fin nG → ℝ :=
+      fun d' k ↦ d'.genActive k.1 k.2
+    let B : AcDispatch nB nG nS horizon → Fin (horizon + 1) × Fin nG → ℝ :=
+      fun d' k ↦ (grid.generators k.2).efficiency (d'.genActive k.1 k.2)
+    rw [fuelAuxObjective_eq_mul_ratioAuxObjective, fuelConsumption_eq_mul_sumOfRatiosObj]
+    rcases eq_or_lt_of_le hdt with hdt0 | hdtpos
+    · simp [← hdt0]
+    · have hc : 0 < grid.timeStep / grid.fuelDensity := div_pos hdtpos hα
+      refine mul_le_mul_of_nonneg_left ?_ hc.le
+      change ratioAuxObjective A B dStar (Function.uncurry ζStar) (Function.uncurry βStar) ≤
+        sumOfRatiosObj A B d
+      rw [← sInf_ratioAuxObjective_eq_sumOfRatiosObj A B d
+        (fun ⟨t, i⟩ ↦ (hnonneg d hd t i).1) (fun ⟨t, i⟩ ↦ (hnonneg d hd t i).2)]
+      refine le_csInf ?_ ?_
+      · exact ⟨ratioAuxObjective A B d (fun _ ↦ 1) (fun _ ↦ 1),
+          ⟨((fun _ ↦ 1), (fun _ ↦ 1)), fun _ ↦ ⟨zero_lt_one, zero_lt_one, (mul_one (1 : ℝ)).ge⟩,
+            rfl⟩⟩
+      · rintro _ ⟨p, hp, rfl⟩
+        have hp' : IsHyperbolicMultiplier p.1 p.2 := hp
+        have hstep :
+            fuelAuxObjective grid dStar ζStar βStar ≤
+              fuelAuxObjective grid d (Function.curry p.1) (Function.curry p.2) :=
+          hmin (a := (d, Function.curry p.1, Function.curry p.2)) ⟨hd, fun t i ↦ hp' (t, i)⟩
+        have hlhs :
+            fuelAuxObjective grid dStar ζStar βStar =
+              (grid.timeStep / grid.fuelDensity) *
+                ratioAuxObjective A B dStar (Function.uncurry ζStar) (Function.uncurry βStar) :=
+          fuelAuxObjective_eq_mul_ratioAuxObjective grid dStar ζStar βStar
+        have hrhs :
+            fuelAuxObjective grid d (Function.curry p.1) (Function.curry p.2) =
+              (grid.timeStep / grid.fuelDensity) * ratioAuxObjective A B d p.1 p.2 := by
+          rw [fuelAuxObjective_eq_mul_ratioAuxObjective]
+          rfl
+        rw [hlhs, hrhs] at hstep
+        exact (mul_le_mul_iff_right₀ hc).mp hstep
   exact ⟨fun d hd ↦ hle_star.trans (hopt_le d hd),
     le_antisymm hle_star (hopt_le dStar hdStar)⟩
+
+/-- **Global optimality equivalence for multi-period fuel minimization (original-to-auxiliary)**:
+if `dStar ∈ X` globally minimizes `fuelConsumption grid` on `X` and `dStar` has strictly positive
+active generation and efficiency at every `(t, i)`, then pairing `dStar` with its closed-form
+ratio multipliers globally minimizes `fuelAuxObjective`. -/
+theorem isMinOn_fuelAuxObjective_of_isMinOn_fuelConsumption {nB nG nS horizon : ℕ}
+    (grid : PowerGrid nB nG nS horizon) (X : Set (AcDispatch nB nG nS horizon))
+    (dStar : AcDispatch nB nG nS horizon)
+    (hα : 0 < grid.fuelDensity) (hdt : 0 ≤ grid.timeStep)
+    (hdStar : dStar ∈ X)
+    (hposStar : ∀ t i,
+      0 < dStar.genActive t i ∧ 0 < (grid.generators i).efficiency (dStar.genActive t i))
+    (hmin : IsMinOn (fuelConsumption grid) X dStar) :
+    IsMinOn
+      (fun p : AcDispatch nB nG nS horizon × (Fin (horizon + 1) → Fin nG → ℝ) ×
+          (Fin (horizon + 1) → Fin nG → ℝ) ↦ fuelAuxObjective grid p.1 p.2.1 p.2.2)
+      {p | p.1 ∈ X ∧ ∀ t i, 0 < p.2.1 t i ∧ 0 < p.2.2 t i ∧ 1 ≤ p.2.1 t i * p.2.2 t i}
+      (dStar,
+        fun t i ↦ Optimization.optRatioZeta (dStar.genActive t i)
+          ((grid.generators i).efficiency (dStar.genActive t i)),
+        fun t i ↦ Optimization.optRatioBeta (dStar.genActive t i)
+          ((grid.generators i).efficiency (dStar.genActive t i))) := by
+  have _ := hdStar
+  rintro ⟨d, ζ, β⟩ ⟨hd, hmult⟩
+  obtain ⟨_, heqStar⟩ := fuelAuxObjective_optRatio_eq grid dStar
+    (fun t i ↦ (hposStar t i).1) (fun t i ↦ (hposStar t i).2)
+  change fuelAuxObjective grid dStar _ _ ≤ fuelAuxObjective grid d ζ β
+  rw [heqStar]
+  exact (hmin hd).trans (fuelConsumption_le_fuelAuxObjective grid d hα hdt hmult)
 
 /-- Specialization of `isMinOn_fuelConsumption_of_isMinOn_fuelAuxObjective` to the full AC-OPF +
 ESS feasible dispatch set `{d | IsAcFeasible grid d}`. -/
@@ -458,8 +520,8 @@ theorem isMinOn_fuelConsumption_acFeasible_of_isMinOn_fuelAuxObjective {nB nG nS
     (hα : 0 < grid.fuelDensity) (hdt : 0 ≤ grid.timeStep)
     (hdStar : IsAcFeasible grid dStar)
     (hmultStar : ∀ t i, 0 < ζStar t i ∧ 0 < βStar t i ∧ 1 ≤ ζStar t i * βStar t i)
-    (hpos : ∀ d, IsAcFeasible grid d → ∀ t i,
-      0 < d.genActive t i ∧ 0 < (grid.generators i).efficiency (d.genActive t i))
+    (hnonneg : ∀ d, IsAcFeasible grid d → ∀ t i,
+      0 ≤ d.genActive t i ∧ 0 < (grid.generators i).efficiency (d.genActive t i))
     (hmin : IsMinOn
       (fun p : AcDispatch nB nG nS horizon × (Fin (horizon + 1) → Fin nG → ℝ) ×
           (Fin (horizon + 1) → Fin nG → ℝ) ↦ fuelAuxObjective grid p.1 p.2.1 p.2.2)
@@ -469,7 +531,7 @@ theorem isMinOn_fuelConsumption_acFeasible_of_isMinOn_fuelAuxObjective {nB nG nS
     IsMinOn (fuelConsumption grid) {d | IsAcFeasible grid d} dStar ∧
       fuelConsumption grid dStar = fuelAuxObjective grid dStar ζStar βStar :=
   isMinOn_fuelConsumption_of_isMinOn_fuelAuxObjective grid {d | IsAcFeasible grid d}
-    dStar ζStar βStar hα hdt hdStar hmultStar (fun d hd ↦ hpos d hd) hmin
+    dStar ζStar βStar hα hdt hdStar hmultStar (fun d hd ↦ hnonneg d hd) hmin
 
 /-! ### 3. Convexity of the fuel auxiliary objective in generator active power -/
 

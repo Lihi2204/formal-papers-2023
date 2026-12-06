@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Benedek Kovács, Zoltán Lóránt Nagy,
-   "Avoiding intersections of given size in finite affine spaces AG(n,2)", arXiv:2305.05632,
+   "Avoiding intersections of given size in finite affine spaces AG(n,2)", arXiv:2305.05632v3,
    https://arxiv.org/abs/2305.05632, DOI: https://doi.org/10.1016/j.jcta.2024.105959. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -28,8 +28,8 @@ import Papers.arxiv_2305_05632.SmallCases
 This module formalizes the additive-energy identity, the equality characterization $E(S) = |S|^3$
 if and only if $S$ is a flat (with $|S|$ a power of $2$), the $[2, 3]$-flat count identity, the
 rich-difference bound via disjoint-union hypercube cuts, and the main additive-energy upper bound
-in Section 5 (`3power2_flats_section` / `energy_bound_section`) of `arXiv:2305.05632` under standard
-Lean axioms.
+in Section 5 (`3power2_flats_section` / `energy_bound_section`) of `arXiv:2305.05632v3` under
+standard Lean axioms.
 
 ## Main declarations
 
@@ -51,14 +51,14 @@ Lean axioms.
 ## Source correspondence
 
 * Section 5 additive energy formula and equality characterization
-  (`main.tex`, lines 628–630, 650–658):
+  (`main.tex`, lines 649–653, 673–681):
   `addEnergy_eq_card_sq_add_four_sum`, `addEnergy_le_card_pow_three`,
   `addEnergy_eq_card_pow_three_iff`, `exists_card_eq_two_pow_of_addEnergy_eq`.
-* Lemma `23flats_energy` (`main.tex`, lines 662–667):
+* Lemma 5.4 (`23flats_energy`, `main.tex`, lines 685–690):
   `six_mul_flatCount_two_three_add_addEnergy`, `flatCount_two_three_eq`.
-* Proposition `manyrichdiff` (`main.tex`, lines 770–788):
+* Proposition 5.11 (`manyrichdiff`, `main.tex`, lines 793–811):
   `manyrichdiff`, `manyrichdiff_real`.
-* Proposition `energybound` (`main.tex`, lines 640–642, 803–848):
+* Proposition 5.2 (`energybound`, `main.tex`, lines 663–665, 826–871):
   `energybound`.
 
 ## Formalization Notes
@@ -594,7 +594,7 @@ theorem flatCount_two_three_eq {n : ℕ} (S : Finset (Fin n → ZMod 2)) :
   linarith
 
 /-- Equality in $E(S) \le |S|^3$ holds for nonempty $S \subseteq \mathbb{F}_2^n$ if and only if
-$S$ is a $d$-flat for some $d \le n$ (`main.tex`, line 630). -/
+$S$ is a $d$-flat for some $d \le n$ (`main.tex`, line 653). -/
 theorem addEnergy_eq_card_pow_three_iff {n : ℕ} {S : Finset (Fin n → ZMod 2)}
     (hS : S.Nonempty) :
     Finset.addEnergy S S = S.card ^ 3 ↔
@@ -617,7 +617,7 @@ theorem addEnergy_eq_card_pow_three_iff {n : ℕ} {S : Finset (Fin n → ZMod 2)
   exact hiff.trans (forall_add_three_mem_iff_exists_kFlat hS)
 
 /-- If a nonempty subset $S \subseteq \mathbb{F}_2^n$ attains the maximal additive energy
-$E(S) = |S|^3$, then $|S| = 2^d$ for some $d \le n$ (`main.tex`, line 630). -/
+$E(S) = |S|^3$, then $|S| = 2^d$ for some $d \le n$ (`main.tex`, line 653). -/
 theorem exists_card_eq_two_pow_of_addEnergy_eq {n : ℕ} {S : Finset (Fin n → ZMod 2)}
     (hS : S.Nonempty) (hE : Finset.addEnergy S S = S.card ^ 3) :
     ∃ d : ℕ, d ≤ n ∧ S.card = 2 ^ d := by

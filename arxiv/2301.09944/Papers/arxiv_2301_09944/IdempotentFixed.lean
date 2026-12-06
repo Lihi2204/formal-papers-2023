@@ -22,7 +22,7 @@ Stefanelli, *Set-theoretical solutions of the pentagon equation on Clifford semi
 
 1. **Idempotent-fixed solutions**: the predicate `IsIdempotentFixed`
    ($\theta_a(e) = e$ for all $a \in S$ and $e \in E(S)$), verification for the canonical solutions
-   $\mathcal{I}$ (`PentagonEquation.idTheta`) and $\mathcal{F}$ (`cliffordIdemTheta`), and
+   $\mathcal{I}$ (`PaperLib.PentagonEquation.idTheta`) and $\mathcal{F}$ (`cliffordIdemTheta`), and
    disjointness from idempotent-invariant solutions (`IsIdempotentInvariant`) whenever
    $|E(S)| > 1$.
 2. **General and Clifford structural identities**: the composition law
@@ -39,7 +39,7 @@ Stefanelli, *Set-theoretical solutions of the pentagon equation on Clifford semi
    `S` (Theorem 20), specialized to compatible families of idempotent group endomorphisms
    (Example 3).
 4. **Epimorphic connecting-homomorphism construction**: the normal subgroup
-   $N_e = \bigsqcup_{f \le e} \ker \varphi_{e, f}$ (`kernelProd`), canonical lift
+   $N_e = \prod_{f \le e} \ker \varphi_{e, f}$ (`kernelProd`), canonical lift
    `epimorphicLift`, global idempotent-fixed pentagon solution `epimorphicExtensionTheta` when all
    connecting homomorphisms $\varphi_{e, f}$ ($f \le e$) are surjective (Corollary 21), and a
    concrete 6-element Clifford semigroup witness (`ZMod4Zmod2Clifford`,
@@ -82,17 +82,17 @@ Stefanelli, *Set-theoretical solutions of the pentagon equation on Clifford semi
 ## Source correspondence
 
 References `main.tex` (`arXiv:2301.09944v1`, Section 4):
-- Definition 17 (, lines 730–738): `IsIdempotentFixed`,
+- Definition 17 (lines 730–738): `IsIdempotentFixed`,
   `isIdempotentFixed_idTheta`, `isIdempotentFixed_cliffordIdemTheta`,
   `IsIdempotentFixed.not_isIdempotentInvariant_of_nontrivial_idempotents`.
 - Proposition 18 (lines 742–747): `IsIdempotentFixed.theta_idempotent_comp_mul`,
   `IsIdempotentFixed.theta_idempotent_idem`.
-- Proposition 19 (, lines 750–801):
+- Proposition 19 (lines 750–801):
   `IsIdempotentFixed.mul_star_mul_theta`, `IsIdempotentFixed.star_theta_eq`,
   `IsIdempotentFixed.theta_mul_star_theta`, `IsIdempotentFixed.greenH_theta_self`,
   `IsIdempotentFixed.greenH_theta_of_greenH`, `IsIdempotentFixed.theta_mul_mul_star`,
   `IsIdempotentFixed.theta_coe_eq_connectingHom`, `IsIdempotentFixed.solu_fix_idemp`.
-- Theorem 20 (, , , lines 804–859):
+- Theorem 20 (lines 804–859):
   `fixedExtensionTheta`, `fixedExtensionTheta_mem_fiber`,
   `isSemigroupPentagon_fixedExtensionTheta`, `isIdempotentFixed_fixedExtensionTheta`.
 - Example 3 (lines 863–870): `idempotentEndEpsilon`,
@@ -104,7 +104,7 @@ References `main.tex` (`arXiv:2301.09944v1`, Section 4):
   `isIdempotentFixed_epimorphicExtensionTheta`, `zmod4Zmod2_epimorphic_witness`.
 - Proposition 22 (lines 897–913): `IsIdempotentFixed.mem_cliffordKernel_iff`,
   `IsIdempotentFixed.cliffordKernel_eq`, `cliffordKernel_fixedExtensionTheta`.
-- Example 4 (, lines 924–931): `threeElemOutTheta`,
+- Example 4 (lines 924–931): `threeElemOutTheta`,
   `isSemigroupPentagon_threeElemOutTheta`, `not_isIdempotentInvariant_threeElemOutTheta`,
   `not_isIdempotentFixed_threeElemOutTheta`.
 
@@ -113,10 +113,10 @@ References `main.tex` (`arXiv:2301.09944v1`, Section 4):
 In `main.tex` (`arXiv:2301.09944v1`, Section 4, Corollary 21 proof,
 lines 885–888), the proof defines $\epsilon_{e, f}(a) \in T_{e, f}$ via coset representatives of
 $\ker \varphi_{f, e f}$ in $G_f$ satisfying $\varphi_{f, e f}(\epsilon_{e, f}(a)) =
-\varphi_{e, e f}(a)$ and states that condition `\eqref{2}` of Theorem 20 holds for $\epsilon$. On
+\varphi_{e, e f}(a)$ and states that condition Eq. (10) of Theorem 20 holds for $\epsilon$. On
 `ZMod4Zmod2Clifford` ($\mathbb{Z}/4\mathbb{Z} \sqcup \mathbb{Z}/2\mathbb{Z}$), all hypotheses of
 Corollary 21 hold, yet no family $\epsilon_{e, f}$ satisfying
-$\varphi_{f, e f}(\epsilon_{e, f}(a)) = \varphi_{e, e f}(a)$ satisfies condition `\eqref{2}` of
+$\varphi_{f, e f}(\epsilon_{e, f}(a)) = \varphi_{e, e f}(a)$ satisfies condition Eq. (10) of
 Theorem 20 (see `zmod4Zmod2_epimorphic_witness`). Corollary 21 itself (with $b'$ in
 $\varphi_{f, e f}(b') = \varphi_{e, e f}(a)$ at line 882) holds unconditionally and is proved
 directly in `isSemigroupPentagon_epimorphicExtensionTheta`.
@@ -124,9 +124,9 @@ directly in `isSemigroupPentagon_epimorphicExtensionTheta`.
 
 namespace Papers.arxiv_2301_09944
 
-open PentagonEquation InverseSemigroup Semigroup
+open YangBaxter PaperLib.PentagonEquation InverseSemigroup Semigroup
 
-@[expose] public section CoreIdempotentFixed
+public section CoreIdempotentFixed
 
 /-! ### 1. Idempotent-Fixed Solutions and General Identities -/
 
@@ -136,15 +136,16 @@ variable {S : Type*} [InverseSemigroup S]
 
 /-- A map family $\theta : S \to S \to S$ on an inverse semigroup `S` is *idempotent-fixed*
 ($E(S)$-fixed) if $\theta_a(e) = e$ for all $a \in S$ and $e \in E(S)$. -/
+@[nolint defsWithUnderscore]
 def IsIdempotentFixed (θ : S → S → S) : Prop :=
   ∀ a : S, ∀ e ∈ idempotents S, θ a e = e
 
 lemma isIdempotentFixed_def (θ : S → S → S) :
-    IsIdempotentFixed θ = ∀ a : S, ∀ e ∈ idempotents S, θ a e = e := rfl
+    IsIdempotentFixed θ = ∀ a : S, ∀ e ∈ idempotents S, θ a e = e := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isIdempotentFixed_iff {θ : S → S → S} :
-    IsIdempotentFixed θ ↔ ∀ a : S, ∀ e ∈ idempotents S, θ a e = e := Iff.rfl
+    IsIdempotentFixed θ ↔ ∀ a : S, ∀ e ∈ idempotents S, θ a e = e := by exact Iff.rfl
 
 /-- Evaluation of an idempotent-fixed map family $\theta$ at any idempotent $e \in E(S)$. -/
 theorem IsIdempotentFixed.apply_idempotent {θ : S → S → S} (hfix : IsIdempotentFixed θ)
@@ -153,7 +154,7 @@ theorem IsIdempotentFixed.apply_idempotent {θ : S → S → S} (hfix : IsIdempo
 
 /-- Transport of `IsIdempotentFixed` across a semigroup pentagon isomorphism. -/
 theorem isIdempotentFixed_iff_of_isSemigroupPentagonIso {T : Type*} [InverseSemigroup T]
-    {ψ : S ≃* T} {θ : S → S → S} {η : T → T → T} (hψ : IsSemigroupPentagonIso ψ θ η) :
+    {ψ : S ≃* T} {θ : S → S → S} {η : T → T → T} (hψ : IsPentagonThetaIso θ η ψ) :
     IsIdempotentFixed θ ↔ IsIdempotentFixed η := by
   constructor
   · intro hfix u f hf
@@ -170,7 +171,7 @@ theorem isIdempotentFixed_iff_of_isSemigroupPentagonIso {T : Type*} [InverseSemi
 variable (S) in
 /-- The identity family $\mathcal{I}(a, b) = (a b, b)$ (`idTheta S`) is idempotent-fixed. -/
 theorem isIdempotentFixed_idTheta : IsIdempotentFixed (idTheta S) :=
-  fun _ _ _ ↦ rfl
+  fun a e _ ↦ idTheta_apply a e
 
 variable (S) in
 /-- The idempotent-projection family $\mathcal{F}(a, b) = (a b, b b^*)$ (`cliffordIdemTheta S`) is
@@ -180,7 +181,7 @@ theorem isIdempotentFixed_cliffordIdemTheta : IsIdempotentFixed (cliffordIdemThe
   rw [cliffordIdemTheta_apply, star_eq_self_of_mem_idempotents he, mem_idempotents_iff.mp he]
 
 /-- On an inverse semigroup with more than one idempotent, no idempotent-fixed map family is also
-idempotent-invariant (`PentagonEquation.IsIdempotentInvariant`). -/
+idempotent-invariant (`IsIdempotentInvariant`). -/
 theorem IsIdempotentFixed.not_isIdempotentInvariant_of_nontrivial_idempotents
     [Nontrivial (IdempotentPoset S)] {θ : S → S → S} (hfix : IsIdempotentFixed θ) :
     ¬ IsIdempotentInvariant θ := by
@@ -196,30 +197,30 @@ theorem IsIdempotentFixed.not_isIdempotentInvariant_of_nontrivial_idempotents
 /-- For any idempotent-fixed semigroup pentagon family $\theta$, $\theta_e \circ \theta_{a e} =
 \theta_e$ for all $a \in S$ and $e \in E(S)$. -/
 theorem IsIdempotentFixed.theta_idempotent_comp_mul {θ : S → S → S}
-    (hθ : IsSemigroupPentagon θ) (hfix : IsIdempotentFixed θ) (a : S) {e : S}
+    (hθ : IsPentagonTheta θ) (hfix : IsIdempotentFixed θ) (a : S) {e : S}
     (he : e ∈ idempotents S) : θ e ∘ θ (a * e) = θ e := by
   funext b
-  have hp2 := hθ.theta_theta a e b
+  have hp2 := hθ.theta_theta_eq a e b
   rwa [hfix a e he] at hp2
 
 /-- Pointwise form of `IsIdempotentFixed.theta_idempotent_comp_mul`:
 $\theta_e(\theta_{a e}(b)) = \theta_e(b)$ for all $a, b \in S$ and $e \in E(S)$. -/
 theorem IsIdempotentFixed.theta_idempotent_theta_mul {θ : S → S → S}
-    (hθ : IsSemigroupPentagon θ) (hfix : IsIdempotentFixed θ) (a : S) {e : S}
+    (hθ : IsPentagonTheta θ) (hfix : IsIdempotentFixed θ) (a : S) {e : S}
     (he : e ∈ idempotents S) (b : S) : θ e (θ (a * e) b) = θ e b :=
   congr_fun (hfix.theta_idempotent_comp_mul hθ a he) b
 
 /-- For any idempotent-fixed semigroup pentagon family $\theta$ and $e \in E(S)$, the component map
 $\theta_e : S \to S$ is idempotent ($\theta_e \circ \theta_e = \theta_e$). -/
 theorem IsIdempotentFixed.theta_idempotent_idem {θ : S → S → S}
-    (hθ : IsSemigroupPentagon θ) (hfix : IsIdempotentFixed θ) {e : S}
+    (hθ : IsPentagonTheta θ) (hfix : IsIdempotentFixed θ) {e : S}
     (he : e ∈ idempotents S) : θ e ∘ θ e = θ e := by
   have h := hfix.theta_idempotent_comp_mul hθ e he
   rwa [mem_idempotents_iff.mp he] at h
 
 /-- Pointwise idempotence $\theta_e(\theta_e(b)) = \theta_e(b)$ for $e \in E(S)$. -/
 theorem IsIdempotentFixed.theta_idempotent_apply_idem {θ : S → S → S}
-    (hθ : IsSemigroupPentagon θ) (hfix : IsIdempotentFixed θ) {e : S}
+    (hθ : IsPentagonTheta θ) (hfix : IsIdempotentFixed θ) {e : S}
     (he : e ∈ idempotents S) (b : S) : θ e (θ e b) = θ e b :=
   congr_fun (hfix.theta_idempotent_idem hθ he) b
 
@@ -234,20 +235,20 @@ variable {S : Type*} [InverseSemigroup S] {θ : S → S → S}
 /-- Right absorption $\theta_a(b) (b b^*) = \theta_a(b)$ for any idempotent-fixed semigroup
 pentagon family on a Clifford semigroup `S`. -/
 theorem IsIdempotentFixed.theta_mul_star_mul (hC : IsCliffordSemigroup S)
-    (hθ : IsSemigroupPentagon θ) (hfix : IsIdempotentFixed θ) (a b : S) :
+    (hθ : IsPentagonTheta θ) (hfix : IsIdempotentFixed θ) (a b : S) :
     θ a b * (b * star b) = θ a b := by
   have hb_eq : b * (star b * b) = b := by rw [← mul_assoc, InverseSemigroup.mul_star_mul_self b]
   calc
     θ a b * (b * star b) = θ a b * (star b * b) := by rw [hC.mul_star_eq_star_mul b]
     _ = θ a b * θ (a * b) (star b * b) := by
           rw [hfix (a * b) (star b * b) (star_mul_self_mem_idempotents b)]
-    _ = θ a (b * (star b * b)) := hθ.theta_mul a b (star b * b)
+    _ = θ a (b * (star b * b)) := hθ.mul_theta_mul a b (star b * b)
     _ = θ a b := by rw [hb_eq]
 
 /-- Left absorption $(b b^*) \theta_a(b) = \theta_a(b)$ for any idempotent-fixed semigroup pentagon
 family on a Clifford semigroup `S`. -/
 theorem IsIdempotentFixed.mul_star_mul_theta (hC : IsCliffordSemigroup S)
-    (hθ : IsSemigroupPentagon θ) (hfix : IsIdempotentFixed θ) (a b : S) :
+    (hθ : IsPentagonTheta θ) (hfix : IsIdempotentFixed θ) (a b : S) :
     (b * star b) * θ a b = θ a b :=
   (hC (b * star b) (mul_star_self_mem_idempotents b) (θ a b)).trans
     (hfix.theta_mul_star_mul hC hθ a b)
@@ -255,19 +256,19 @@ theorem IsIdempotentFixed.mul_star_mul_theta (hC : IsCliffordSemigroup S)
 /-- For any idempotent-fixed semigroup pentagon family $\theta$ on a Clifford semigroup `S`,
 $\theta_{a b}(b^*)$ is the semigroup inverse of $\theta_a(b)$ for all $a, b \in S$. -/
 theorem IsIdempotentFixed.isSemigroupInverse_theta (hC : IsCliffordSemigroup S)
-    (hθ : IsSemigroupPentagon θ) (hfix : IsIdempotentFixed θ) (a b : S) :
+    (hθ : IsPentagonTheta θ) (hfix : IsIdempotentFixed θ) (a b : S) :
     IsSemigroupInverse (θ a b) (θ (a * b) (star b)) := by
   rw [isSemigroupInverse_iff]
   refine ⟨?_, ?_⟩
   · calc
       θ a b * θ (a * b) (star b) * θ a b
-          = θ a (b * star b) * θ a b := by rw [hθ.theta_mul a b (star b)]
+          = θ a (b * star b) * θ a b := by rw [hθ.mul_theta_mul a b (star b)]
       _ = (b * star b) * θ a b := by rw [hfix a (b * star b) (mul_star_self_mem_idempotents b)]
       _ = θ a b := hfix.mul_star_mul_theta hC hθ a b
   · calc
       θ (a * b) (star b) * θ a b * θ (a * b) (star b)
           = θ (a * b) (star b) * (θ a b * θ (a * b) (star b)) := mul_assoc _ _ _
-      _ = θ (a * b) (star b) * θ a (b * star b) := by rw [hθ.theta_mul a b (star b)]
+      _ = θ (a * b) (star b) * θ a (b * star b) := by rw [hθ.mul_theta_mul a b (star b)]
       _ = θ (a * b) (star b) * (b * star b) := by
             rw [hfix a (b * star b) (mul_star_self_mem_idempotents b)]
       _ = θ (a * b) (star b) * (star b * star (star b)) := by
@@ -277,7 +278,7 @@ theorem IsIdempotentFixed.isSemigroupInverse_theta (hC : IsCliffordSemigroup S)
 /-- Involution formula $(\theta_a(b))^* = \theta_{a b}(b^*)$ for any idempotent-fixed semigroup
 pentagon family on a Clifford semigroup `S`. -/
 theorem IsIdempotentFixed.star_theta_eq (hC : IsCliffordSemigroup S)
-    (hθ : IsSemigroupPentagon θ) (hfix : IsIdempotentFixed θ) (a b : S) :
+    (hθ : IsPentagonTheta θ) (hfix : IsIdempotentFixed θ) (a b : S) :
     star (θ a b) = θ (a * b) (star b) :=
   ((isSemigroupInverse_iff_eq_star (θ a b) (θ (a * b) (star b))).mp
     (hfix.isSemigroupInverse_theta hC hθ a b)).symm
@@ -285,15 +286,15 @@ theorem IsIdempotentFixed.star_theta_eq (hC : IsCliffordSemigroup S)
 /-- Fiber-preservation identity $\theta_a(b) (\theta_a(b))^* = b b^*$ for any idempotent-fixed
 semigroup pentagon family on a Clifford semigroup `S`. -/
 theorem IsIdempotentFixed.theta_mul_star_theta (hC : IsCliffordSemigroup S)
-    (hθ : IsSemigroupPentagon θ) (hfix : IsIdempotentFixed θ) (a b : S) :
+    (hθ : IsPentagonTheta θ) (hfix : IsIdempotentFixed θ) (a b : S) :
     θ a b * star (θ a b) = b * star b := by
-  rw [hfix.star_theta_eq hC hθ a b, hθ.theta_mul a b (star b),
+  rw [hfix.star_theta_eq hC hθ a b, hθ.mul_theta_mul a b (star b),
     hfix a (b * star b) (mul_star_self_mem_idempotents b)]
 
 /-- For any idempotent-fixed semigroup pentagon family $\theta$ on a Clifford semigroup `S`,
 $\theta_a(b)$ belongs to the maximal subgroup $G_{b b^*}$. -/
 theorem IsIdempotentFixed.greenH_theta_self (hC : IsCliffordSemigroup S)
-    (hθ : IsSemigroupPentagon θ) (hfix : IsIdempotentFixed θ) (a b : S) :
+    (hθ : IsPentagonTheta θ) (hfix : IsIdempotentFixed θ) (a b : S) :
     GreenH (θ a b) (b * star b) :=
   (greenH_idempotent_iff hC ⟨b * star b, mul_star_self_mem_idempotents b⟩).mpr
     (hfix.theta_mul_star_theta hC hθ a b)
@@ -301,7 +302,7 @@ theorem IsIdempotentFixed.greenH_theta_self (hC : IsCliffordSemigroup S)
 /-- Every maximal subgroup $G_e$ of a Clifford semigroup `S` is invariant under $\theta_a$ for any
 idempotent-fixed semigroup pentagon family $\theta$. -/
 theorem IsIdempotentFixed.greenH_theta_of_greenH (hC : IsCliffordSemigroup S)
-    (hθ : IsSemigroupPentagon θ) (hfix : IsIdempotentFixed θ) (a : S)
+    (hθ : IsPentagonTheta θ) (hfix : IsIdempotentFixed θ) (a : S)
     {e : IdempotentPoset S} {b : S} (hb : GreenH b e.val) :
     GreenH (θ a b) e.val := by
   have hbe : b * star b = e.val := (greenH_idempotent_iff hC e).mp hb
@@ -310,11 +311,11 @@ theorem IsIdempotentFixed.greenH_theta_of_greenH (hC : IsCliffordSemigroup S)
 /-- First-argument idempotent restriction $\theta_a(b) = \theta_{a (b b^*)}(b)$ for any
 idempotent-fixed semigroup pentagon family on a Clifford semigroup `S`. -/
 theorem IsIdempotentFixed.theta_mul_mul_star (hC : IsCliffordSemigroup S)
-    (hθ : IsSemigroupPentagon θ) (hfix : IsIdempotentFixed θ) (a b : S) :
+    (hθ : IsPentagonTheta θ) (hfix : IsIdempotentFixed θ) (a b : S) :
     θ a b = θ (a * (b * star b)) b := by
   calc
     θ a b = θ a ((b * star b) * b) := by rw [InverseSemigroup.mul_star_mul_self b]
-    _ = θ a (b * star b) * θ (a * (b * star b)) b := (hθ.theta_mul a (b * star b) b).symm
+    _ = θ a (b * star b) * θ (a * (b * star b)) b := (hθ.mul_theta_mul a (b * star b) b).symm
     _ = (b * star b) * θ (a * (b * star b)) b := by
           rw [hfix a (b * star b) (mul_star_self_mem_idempotents b)]
     _ = θ (a * (b * star b)) b := hfix.mul_star_mul_theta hC hθ (a * (b * star b)) b
@@ -323,7 +324,7 @@ theorem IsIdempotentFixed.theta_mul_mul_star (hC : IsCliffordSemigroup S)
 $a \in G_e$, and $b \in G_f$ under an idempotent-fixed semigroup pentagon family on a Clifford
 semigroup `S`. -/
 theorem IsIdempotentFixed.theta_coe_eq_connectingHom (hC : IsCliffordSemigroup S)
-    (hθ : IsSemigroupPentagon θ) (hfix : IsIdempotentFixed θ)
+    (hθ : IsPentagonTheta θ) (hfix : IsIdempotentFixed θ)
     {e f : IdempotentPoset S} (hfe : f ≤ e) (a : MaximalSubgroup e) (b : MaximalSubgroup f) :
     θ (a : S) (b : S) = θ ((connectingHom hC hfe a : MaximalSubgroup f) : S) (b : S) := by
   rw [hfix.theta_mul_mul_star hC hθ (a : S) (b : S), b.mul_star_coe,
@@ -332,7 +333,7 @@ theorem IsIdempotentFixed.theta_coe_eq_connectingHom (hC : IsCliffordSemigroup S
 /-- Bundled three-part Clifford structural identity for an idempotent-fixed semigroup pentagon
 family on a Clifford semigroup `S`. -/
 theorem IsIdempotentFixed.solu_fix_idemp (hC : IsCliffordSemigroup S)
-    (hθ : IsSemigroupPentagon θ) (hfix : IsIdempotentFixed θ) (a b : S) :
+    (hθ : IsPentagonTheta θ) (hfix : IsIdempotentFixed θ) (a b : S) :
     θ a b = (b * star b) * θ a b ∧
       θ a b * star (θ a b) = b * star b ∧
       θ a b = θ (a * (b * star b)) b :=
@@ -351,6 +352,7 @@ variable {S : Type*} [InverseSemigroup S]
 /-- Assemble fiberwise maps $\theta^{[f]} : G_f \to G_f \to G_f$ and transition maps
 $\epsilon_{e, f} : G_e \to G_f$ on a Clifford semigroup `S` into $\theta : S \to S \to S$ via
 $\theta_a(b) = \theta^{[b b^*]}_{\epsilon_{a a^*, b b^*}(a)}(b)$. -/
+@[nolint defsWithUnderscore]
 def fixedExtensionTheta (hC : IsCliffordSemigroup S)
     (θG : ∀ e : IdempotentPoset S, MaximalSubgroup e → MaximalSubgroup e → MaximalSubgroup e)
     (ε : ∀ e f : IdempotentPoset S, MaximalSubgroup e → MaximalSubgroup f) (a b : S) : S :=
@@ -368,7 +370,7 @@ lemma fixedExtensionTheta_def (hC : IsCliffordSemigroup S)
         (ε ⟨a * star a, mul_star_self_mem_idempotents a⟩
           ⟨b * star b, mul_star_self_mem_idempotents b⟩
           (toMaximalSubgroup hC a))
-        (toMaximalSubgroup hC b) : S) := rfl
+        (toMaximalSubgroup hC b) : S) := by rfl
 
 private lemma fixedExtensionTheta_congr
     (θG : ∀ e : IdempotentPoset S, MaximalSubgroup e → MaximalSubgroup e → MaximalSubgroup e)
@@ -392,11 +394,12 @@ theorem fixedExtensionTheta_mem_fiber (hC : IsCliffordSemigroup S)
     fixedExtensionTheta hC θG ε (a : S) (b : S) = (θG f (ε e f a) b : S) :=
   fixedExtensionTheta_congr θG ε
     (IdempotentPoset.ext a.mul_star_coe) (IdempotentPoset.ext b.mul_star_coe)
-    (toMaximalSubgroup hC (a : S)) a rfl (toMaximalSubgroup hC (b : S)) b rfl
+    (toMaximalSubgroup hC (a : S)) a (coe_toMaximalSubgroup hC (a : S))
+    (toMaximalSubgroup hC (b : S)) b (coe_toMaximalSubgroup hC (b : S))
 
 private lemma isSemigroupPentagon_fixedExtensionTheta_aux (hC : IsCliffordSemigroup S)
     {θG : ∀ e : IdempotentPoset S, MaximalSubgroup e → MaximalSubgroup e → MaximalSubgroup e}
-    (hθG : ∀ e : IdempotentPoset S, IsSemigroupPentagon (θG e))
+    (hθG : ∀ e : IdempotentPoset S, IsPentagonTheta (θG e))
     {ε : ∀ e f : IdempotentPoset S, MaximalSubgroup e → MaximalSubgroup f}
     (hε1_conn : ∀ (e f : IdempotentPoset S) {k : IdempotentPoset S} (hkf : k ≤ f)
       (a : MaximalSubgroup e) (b : MaximalSubgroup f) (c : MaximalSubgroup k),
@@ -410,7 +413,7 @@ private lemma isSemigroupPentagon_fixedExtensionTheta_aux (hC : IsCliffordSemigr
       connectingHom hC hkf (θG f (ε e f a) b) = θG k (ε e k a) (connectingHom hC hkf b))
     (hε2_theta : ∀ (e f h : IdempotentPoset S) (a : MaximalSubgroup e) (b : MaximalSubgroup f),
       θG h (ε f h (θG f (ε e f a) b)) = θG h (θG h (ε e h a) (ε f h b))) :
-    IsSemigroupPentagon (fixedExtensionTheta hC θG ε) := by
+    IsPentagonTheta (fixedExtensionTheta hC θG ε) := by
   suffices ∀ x y z : S,
       (fixedExtensionTheta hC θG ε x y * fixedExtensionTheta hC θG ε (x * y) z =
         fixedExtensionTheta hC θG ε x (y * z)) ∧
@@ -424,32 +427,37 @@ private lemma isSemigroupPentagon_fixedExtensionTheta_aux (hC : IsCliffordSemigr
   let a : MaximalSubgroup e := toMaximalSubgroup hC x
   let b : MaximalSubgroup f := toMaximalSubgroup hC y
   let c : MaximalSubgroup h := toMaximalSubgroup hC z
+  have hxa : x = (a : S) := (coe_toMaximalSubgroup hC x).symm
+  have hyb : y = (b : S) := (coe_toMaximalSubgroup hC y).symm
+  have hzc : z = (c : S) := (coe_toMaximalSubgroup hC z).symm
   let ab : MaximalSubgroup (e ⊓ f) :=
     connectingHom hC inf_le_left a * connectingHom hC inf_le_right b
   let bc : MaximalSubgroup (f ⊓ h) :=
     connectingHom hC inf_le_left b * connectingHom hC inf_le_right c
-  have hab : x * y = (ab : S) := mul_eq_connectingHom_mul hC a b
-  have hbc : y * z = (bc : S) := mul_eq_connectingHom_mul hC b c
+  have hab : x * y = (ab : S) := by
+    rw [hxa, hyb]; exact mul_eq_connectingHom_mul hC a b
+  have hbc : y * z = (bc : S) := by
+    rw [hyb, hzc]; exact mul_eq_connectingHom_mul hC b c
   refine ⟨?_, ?_⟩
-  · change fixedExtensionTheta hC θG ε (a : S) (b : S) *
-        fixedExtensionTheta hC θG ε (x * y) (c : S) =
-      fixedExtensionTheta hC θG ε (a : S) (y * z)
-    rw [hab, hbc, fixedExtensionTheta_mem_fiber, fixedExtensionTheta_mem_fiber,
+  · rw [hab, hbc]
+    conv_lhs => rw [hxa, hyb, hzc]
+    conv_rhs => rw [hxa]
+    rw [fixedExtensionTheta_mem_fiber, fixedExtensionTheta_mem_fiber,
       fixedExtensionTheta_mem_fiber, mul_eq_connectingHom_mul hC]
     apply congrArg Subtype.val
     rw [hε2_le e f inf_le_left a b, hε2_le (e ⊓ f) h inf_le_right ab c,
       hε1_conn e f inf_le_left a b (connectingHom hC inf_le_right c)]
-    exact (hθG (f ⊓ h)).theta_mul (ε e (f ⊓ h) a)
+    exact (hθG (f ⊓ h)).mul_theta_mul (ε e (f ⊓ h) a)
       (connectingHom hC inf_le_left b) (connectingHom hC inf_le_right c)
-  · change fixedExtensionTheta hC θG ε (fixedExtensionTheta hC θG ε (a : S) (b : S))
-        (fixedExtensionTheta hC θG ε (x * y) (c : S)) =
-      fixedExtensionTheta hC θG ε (b : S) (c : S)
-    rw [hab, fixedExtensionTheta_mem_fiber, fixedExtensionTheta_mem_fiber,
+  · rw [hab]
+    conv_lhs => rw [hxa, hyb, hzc]
+    conv_rhs => rw [hyb, hzc]
+    rw [fixedExtensionTheta_mem_fiber, fixedExtensionTheta_mem_fiber,
       fixedExtensionTheta_mem_fiber, fixedExtensionTheta_mem_fiber]
     apply congrArg Subtype.val
     rw [congr_fun (hε2_theta e f h a b) (θG h (ε (e ⊓ f) h ab) c),
       congr_fun (hε1 e f h a b) c]
-    exact (hθG h).theta_theta (ε e h a) (ε f h b) c
+    exact (hθG h).theta_theta_eq (ε e h a) (ε f h b) c
 
 /-- Fiberwise construction of global pentagon solutions on a Clifford semigroup `S`: if each
 $\theta^{[e]}$ is a semigroup pentagon family on $G_e$ and $\epsilon_{e, f} : G_e \to G_f$ extends
@@ -458,10 +466,10 @@ $\theta^{[h]}_{\epsilon_{e \sqcap f, h}(a b)} =
 \theta^{[h]}_{\epsilon_{e, h}(a) \epsilon_{f, h}(b)}$ and
 $\epsilon_{f, h}(\theta^{[f]}_{\epsilon_{e, f}(a)}(b)) =
 \theta^{[h]}_{\epsilon_{e, h}(a)}(\epsilon_{f, h}(b))$, then `fixedExtensionTheta hC θG ε`
-satisfies `IsSemigroupPentagon`. -/
+satisfies `IsPentagonTheta`. -/
 theorem isSemigroupPentagon_fixedExtensionTheta (hC : IsCliffordSemigroup S)
     {θG : ∀ e : IdempotentPoset S, MaximalSubgroup e → MaximalSubgroup e → MaximalSubgroup e}
-    (hθG : ∀ e : IdempotentPoset S, IsSemigroupPentagon (θG e))
+    (hθG : ∀ e : IdempotentPoset S, IsPentagonTheta (θG e))
     {ε : ∀ e f : IdempotentPoset S, MaximalSubgroup e → MaximalSubgroup f}
     (hε_le : ∀ ⦃e f : IdempotentPoset S⦄ (hfe : f ≤ e), ε e f = connectingHom hC hfe)
     (hε1 : ∀ (e f h : IdempotentPoset S) (a : MaximalSubgroup e) (b : MaximalSubgroup f),
@@ -469,7 +477,7 @@ theorem isSemigroupPentagon_fixedExtensionTheta (hC : IsCliffordSemigroup S)
         θG h (ε e h a * ε f h b))
     (hε2 : ∀ (e f h : IdempotentPoset S) (a : MaximalSubgroup e) (b : MaximalSubgroup f),
       ε f h (θG f (ε e f a) b) = θG h (ε e h a) (ε f h b)) :
-    IsSemigroupPentagon (fixedExtensionTheta hC θG ε) :=
+    IsPentagonTheta (fixedExtensionTheta hC θG ε) :=
   isSemigroupPentagon_fixedExtensionTheta_aux hC hθG
     (fun e f {k} hkf a b c ↦ by rw [congr_fun (hε1 e f k a b) c, hε_le hkf])
     hε1
@@ -482,19 +490,20 @@ theorem isSemigroupPentagon_fixedExtensionTheta (hC : IsCliffordSemigroup S)
 `fixedExtensionTheta hC θG ε` is idempotent-fixed on `S`. -/
 theorem isIdempotentFixed_fixedExtensionTheta (hC : IsCliffordSemigroup S)
     {θG : ∀ e : IdempotentPoset S, MaximalSubgroup e → MaximalSubgroup e → MaximalSubgroup e}
-    (hθG : ∀ e : IdempotentPoset S, IsSemigroupPentagon (θG e))
+    (hθG : ∀ e : IdempotentPoset S, IsPentagonTheta (θG e))
     (ε : ∀ e f : IdempotentPoset S, MaximalSubgroup e → MaximalSubgroup f) :
     IsIdempotentFixed (fixedExtensionTheta hC θG ε) := by
   intro x f₀ hf₀
   let e : IdempotentPoset S := ⟨x * star x, mul_star_self_mem_idempotents x⟩
   let f : IdempotentPoset S := ⟨f₀, hf₀⟩
   let a : MaximalSubgroup e := toMaximalSubgroup hC x
-  change fixedExtensionTheta hC θG ε (a : S) ((1 : MaximalSubgroup f) : S) = f₀
-  rw [fixedExtensionTheta_mem_fiber, (hθG f).theta_one]
-  rfl
+  have hx : x = (a : S) := (coe_toMaximalSubgroup hC x).symm
+  have hf₀' : f₀ = ((1 : MaximalSubgroup f) : S) := rfl
+  rw [hx, hf₀', fixedExtensionTheta_mem_fiber, (hθG f).apply_one]
 
 /-- Transition family extending the connecting homomorphisms $\varphi_{e, f}$ ($f \le e$) by the
 group identity $1 \in G_f$ when $f \not\le e$. -/
+@[nolint defsWithUnderscore]
 noncomputable def idempotentEndEpsilon (hC : IsCliffordSemigroup S)
     (e f : IdempotentPoset S) (x : MaximalSubgroup e) : MaximalSubgroup f :=
   let _ := Classical.propDecidable (f ≤ e)
@@ -504,7 +513,7 @@ lemma idempotentEndEpsilon_def (hC : IsCliffordSemigroup S)
     (e f : IdempotentPoset S) (x : MaximalSubgroup e) :
     idempotentEndEpsilon hC e f x =
       @dite _ (f ≤ e) (Classical.propDecidable (f ≤ e))
-        (fun hfe ↦ connectingHom hC hfe x) (fun _ ↦ 1) := rfl
+        (fun hfe ↦ connectingHom hC hfe x) (fun _ ↦ 1) := by rfl
 
 @[simp, grind =]
 theorem idempotentEndEpsilon_of_le (hC : IsCliffordSemigroup S)
@@ -526,14 +535,16 @@ theorem isSemigroupPentagon_fixedExtensionTheta_idempotentEnd (hC : IsCliffordSe
     (hγ_idem : ∀ (e : IdempotentPoset S) (b : MaximalSubgroup e), γ e (γ e b) = γ e b)
     (hγ_comm : ∀ ⦃e f : IdempotentPoset S⦄ (hfe : f ≤ e) (b : MaximalSubgroup e),
       connectingHom hC hfe (γ e b) = γ f (connectingHom hC hfe b)) :
-    IsSemigroupPentagon
+    IsPentagonTheta
       (fixedExtensionTheta hC (fun e ↦ ofIdempotentEnd (γ e).toMulHom)
         (idempotentEndEpsilon hC)) := by
   refine isSemigroupPentagon_fixedExtensionTheta hC
-    (fun e ↦ isSemigroupPentagon_ofIdempotentEnd (hγ_idem e))
+    (fun e ↦ isPentagonTheta_ofIdempotentEnd (hγ_idem e))
     (fun e f hfe ↦ funext (idempotentEndEpsilon_of_le hC hfe))
-    (fun _ _ _ _ _ ↦ rfl)
+    (fun _ _ _ _ _ ↦ funext fun _ ↦
+      (ofIdempotentEnd_apply _ _ _).trans (ofIdempotentEnd_apply _ _ _).symm)
     (fun _ f h _ b ↦ ?_)
+  rw [ofIdempotentEnd_apply, ofIdempotentEnd_apply]
   change idempotentEndEpsilon hC f h (γ f b) = γ h (idempotentEndEpsilon hC f h b)
   by_cases hhf : h ≤ f
   · rw [idempotentEndEpsilon_of_le hC hhf, idempotentEndEpsilon_of_le hC hhf, hγ_comm hhf b]
@@ -549,7 +560,7 @@ theorem isIdempotentFixed_fixedExtensionTheta_idempotentEnd (hC : IsCliffordSemi
       (fixedExtensionTheta hC (fun e ↦ ofIdempotentEnd (γ e).toMulHom)
         (idempotentEndEpsilon hC)) :=
   isIdempotentFixed_fixedExtensionTheta hC
-    (fun e ↦ isSemigroupPentagon_ofIdempotentEnd (hγ_idem e))
+    (fun e ↦ isPentagonTheta_ofIdempotentEnd (hγ_idem e))
     (idempotentEndEpsilon hC)
 
 /-- Fiberwise formula $\theta_a(b) = \gamma^{[f]}(b)$ for $a \in G_e$ and $b \in G_f$ in the
@@ -558,9 +569,9 @@ theorem fixedExtensionTheta_idempotentEnd_mem_fiber (hC : IsCliffordSemigroup S)
     (γ : ∀ e : IdempotentPoset S, MaximalSubgroup e →* MaximalSubgroup e)
     {e f : IdempotentPoset S} (a : MaximalSubgroup e) (b : MaximalSubgroup f) :
     fixedExtensionTheta hC (fun u ↦ ofIdempotentEnd (γ u).toMulHom)
-        (idempotentEndEpsilon hC) (a : S) (b : S) = (γ f b : S) :=
-  fixedExtensionTheta_mem_fiber hC (fun u ↦ ofIdempotentEnd (γ u).toMulHom)
-    (idempotentEndEpsilon hC) a b
+        (idempotentEndEpsilon hC) (a : S) (b : S) = (γ f b : S) := by
+  rw [fixedExtensionTheta_mem_fiber, ofIdempotentEnd_apply]
+  rfl
 
 end FiberwiseExtension
 
@@ -570,15 +581,16 @@ section EpimorphicExtension
 
 variable {S : Type*} [InverseSemigroup S]
 
-/-- The normal subgroup $N_e = \bigsqcup_{f \le e} \ker \varphi_{e, f}$ of $G_e$ generated by the
+/-- The normal subgroup $N_e = \prod_{f \le e} \ker \varphi_{e, f}$ of $G_e$ generated by the
 kernels of all connecting homomorphisms out of $G_e$. -/
+@[nolint defsWithUnderscore]
 def kernelProd (hC : IsCliffordSemigroup S) (e : IdempotentPoset S) :
     Subgroup (MaximalSubgroup e) :=
   ⨆ (f : IdempotentPoset S) (hfe : f ≤ e), (connectingHom hC hfe).ker
 
 lemma kernelProd_def (hC : IsCliffordSemigroup S) (e : IdempotentPoset S) :
     kernelProd hC e =
-      ⨆ (f : IdempotentPoset S) (hfe : f ≤ e), (connectingHom hC hfe).ker := rfl
+      ⨆ (f : IdempotentPoset S) (hfe : f ≤ e), (connectingHom hC hfe).ker := by rfl
 
 /-- Every connecting-homomorphism kernel $\ker \varphi_{e, f}$ ($f \le e$) is contained in
 `kernelProd hC e`. -/
@@ -590,6 +602,7 @@ theorem ker_connectingHom_le_kernelProd (hC : IsCliffordSemigroup S)
 /-- Canonical lift $\epsilon_{e, f}(a) \in G_f$ satisfying
 $\varphi_{f, e \sqcap f}(\epsilon_{e, f}(a)) = \varphi_{e, e \sqcap f}(a)$ when all connecting
 homomorphisms $\varphi_{u, v}$ ($v \le u$) are surjective. -/
+@[nolint defsWithUnderscore]
 noncomputable def epimorphicLift (hC : IsCliffordSemigroup S)
     (hsurj : ∀ ⦃e f : IdempotentPoset S⦄ (hfe : f ≤ e),
       Function.Surjective (connectingHom hC hfe))
@@ -601,7 +614,7 @@ lemma epimorphicLift_def (hC : IsCliffordSemigroup S)
       Function.Surjective (connectingHom hC hfe))
     (e f : IdempotentPoset S) (a : MaximalSubgroup e) :
     epimorphicLift hC hsurj e f a =
-      (hsurj inf_le_right (connectingHom hC inf_le_left a)).choose := rfl
+      (hsurj inf_le_right (connectingHom hC inf_le_left a)).choose := by rfl
 
 @[simp, grind =]
 theorem connectingHom_epimorphicLift (hC : IsCliffordSemigroup S)
@@ -615,6 +628,7 @@ theorem connectingHom_epimorphicLift (hC : IsCliffordSemigroup S)
 /-- Global map family $\theta_a(b) = \theta^{[f]}_{b'}(b)$ ($\varphi_{f, e \sqcap f}(b') =
 \varphi_{e, e \sqcap f}(a)$) on a Clifford semigroup `S` whose connecting homomorphisms are
 surjective. -/
+@[nolint defsWithUnderscore]
 noncomputable def epimorphicExtensionTheta (hC : IsCliffordSemigroup S)
     (hsurj : ∀ ⦃e f : IdempotentPoset S⦄ (hfe : f ≤ e),
       Function.Surjective (connectingHom hC hfe))
@@ -628,7 +642,7 @@ lemma epimorphicExtensionTheta_def (hC : IsCliffordSemigroup S)
     (θG : ∀ e : IdempotentPoset S, MaximalSubgroup e → MaximalSubgroup e → MaximalSubgroup e)
     (a b : S) :
     epimorphicExtensionTheta hC hsurj θG a b =
-      fixedExtensionTheta hC θG (epimorphicLift hC hsurj) a b := rfl
+      fixedExtensionTheta hC θG (epimorphicLift hC hsurj) a b := by rfl
 
 private lemma thetaG_eq_of_connectingHom_eq (hC : IsCliffordSemigroup S)
     {θG : ∀ e : IdempotentPoset S, MaximalSubgroup e → MaximalSubgroup e → MaximalSubgroup e}
@@ -703,19 +717,19 @@ private lemma epimorphicLift_le_compat (hC : IsCliffordSemigroup S)
   rw [congr_fun (thetaG_eq_of_connectingHom_eq hC h1 (inf_le_right : e ⊓ k ≤ k) hproj)]
 
 /-- When every connecting homomorphism $\varphi_{e, f}$ ($f \le e$) of a Clifford semigroup `S` is
-surjective, `epimorphicExtensionTheta hC hsurj θG` satisfies `IsSemigroupPentagon` under left-coset
+surjective, `epimorphicExtensionTheta hC hsurj θG` satisfies `IsPentagonTheta` under left-coset
 invariance along $N_e$ and $\varphi_{e, f}$-equivariance. -/
 theorem isSemigroupPentagon_epimorphicExtensionTheta (hC : IsCliffordSemigroup S)
     (hsurj : ∀ ⦃e f : IdempotentPoset S⦄ (hfe : f ≤ e),
       Function.Surjective (connectingHom hC hfe))
     {θG : ∀ e : IdempotentPoset S, MaximalSubgroup e → MaximalSubgroup e → MaximalSubgroup e}
-    (hθG : ∀ e : IdempotentPoset S, IsSemigroupPentagon (θG e))
+    (hθG : ∀ e : IdempotentPoset S, IsPentagonTheta (θG e))
     (h1 : ∀ (e : IdempotentPoset S) ⦃a b : MaximalSubgroup e⦄,
       a⁻¹ * b ∈ kernelProd hC e → θG e a = θG e b)
     (h2 : ∀ ⦃e f : IdempotentPoset S⦄ (hfe : f ≤ e) (a b : MaximalSubgroup e),
       connectingHom hC hfe (θG e a b) =
         θG f (connectingHom hC hfe a) (connectingHom hC hfe b)) :
-    IsSemigroupPentagon (epimorphicExtensionTheta hC hsurj θG) := by
+    IsPentagonTheta (epimorphicExtensionTheta hC hsurj θG) := by
   have hmul : ∀ (e f h : IdempotentPoset S) (a : MaximalSubgroup e) (b : MaximalSubgroup f),
       θG h (epimorphicLift hC hsurj (e ⊓ f) h
           (connectingHom hC inf_le_left a * connectingHom hC inf_le_right b)) =
@@ -779,7 +793,7 @@ theorem isIdempotentFixed_epimorphicExtensionTheta (hC : IsCliffordSemigroup S)
     (hsurj : ∀ ⦃e f : IdempotentPoset S⦄ (hfe : f ≤ e),
       Function.Surjective (connectingHom hC hfe))
     {θG : ∀ e : IdempotentPoset S, MaximalSubgroup e → MaximalSubgroup e → MaximalSubgroup e}
-    (hθG : ∀ e : IdempotentPoset S, IsSemigroupPentagon (θG e)) :
+    (hθG : ∀ e : IdempotentPoset S, IsPentagonTheta (θG e)) :
     IsIdempotentFixed (epimorphicExtensionTheta hC hsurj θG) :=
   isIdempotentFixed_fixedExtensionTheta hC hθG (epimorphicLift hC hsurj)
 
@@ -795,7 +809,7 @@ variable {S : Type*} [InverseSemigroup S]
 element $a \in S$ belongs to `cliffordKernel θ` if and only if $\theta_e(a) = a a^*$ for every
 $e \in E(S)$ with $e \le a$. -/
 theorem IsIdempotentFixed.mem_cliffordKernel_iff {θ : S → S → S}
-    (hC : IsCliffordSemigroup S) (hθ : IsSemigroupPentagon θ) (hfix : IsIdempotentFixed θ)
+    (hC : IsCliffordSemigroup S) (hθ : IsPentagonTheta θ) (hfix : IsIdempotentFixed θ)
     {a : S} :
     a ∈ cliffordKernel θ ↔
       ∀ e ∈ idempotents S, cliffordLE e a → θ e a = a * star a := by
@@ -809,7 +823,7 @@ theorem IsIdempotentFixed.mem_cliffordKernel_iff {θ : S → S → S}
 /-- Set-equality form of `IsIdempotentFixed.mem_cliffordKernel_iff`:
 $K = \{a \in S \mid \forall e \in E(S),\; e \le a \implies \theta_e(a) = a a^*\}$. -/
 theorem IsIdempotentFixed.cliffordKernel_eq {θ : S → S → S}
-    (hC : IsCliffordSemigroup S) (hθ : IsSemigroupPentagon θ) (hfix : IsIdempotentFixed θ) :
+    (hC : IsCliffordSemigroup S) (hθ : IsPentagonTheta θ) (hfix : IsIdempotentFixed θ) :
     cliffordKernel θ =
       {a : S | ∀ e ∈ idempotents S, cliffordLE e a → θ e a = a * star a} :=
   Set.ext fun _ ↦ hfix.mem_cliffordKernel_iff hC hθ
@@ -819,13 +833,13 @@ theorem IsIdempotentFixed.cliffordKernel_eq {θ : S → S → S}
 kernels $K_e = \{a \in G_e \mid \theta^{[e]}_e(a) = e\}$. -/
 theorem cliffordKernel_fixedExtensionTheta (hC : IsCliffordSemigroup S)
     {θG : ∀ e : IdempotentPoset S, MaximalSubgroup e → MaximalSubgroup e → MaximalSubgroup e}
-    (hθG : ∀ e : IdempotentPoset S, IsSemigroupPentagon (θG e))
+    (hθG : ∀ e : IdempotentPoset S, IsPentagonTheta (θG e))
     {ε : ∀ e f : IdempotentPoset S, MaximalSubgroup e → MaximalSubgroup f}
     (hε_one : ∀ ⦃e f : IdempotentPoset S⦄, e ≤ f → ε e f 1 = 1) :
     cliffordKernel (fixedExtensionTheta hC θG ε) =
       ⋃ e : IdempotentPoset S,
         (fun a : MaximalSubgroup e ↦ (a : S)) ''
-          ((hθG e).groupKernel : Set (MaximalSubgroup e)) := by
+          (thetaOneKer (hθG e) : Set (MaximalSubgroup e)) := by
   ext x
   rw [mem_cliffordKernel_iff, Set.mem_iUnion]
   constructor
@@ -837,24 +851,25 @@ theorem cliffordKernel_fixedExtensionTheta (hC : IsCliffordSemigroup S)
       exact mem_idempotents_iff.mp e.isIdempotent
     have hidem : fixedExtensionTheta hC θG ε e.val x ∈ idempotents S :=
       hx e.val e.isIdempotent hle
-    change fixedExtensionTheta hC θG ε ((1 : MaximalSubgroup e) : S) (a : S) ∈ idempotents S
-      at hidem
-    rw [fixedExtensionTheta_mem_fiber, hε_one (le_refl e)] at hidem
+    have hx_eq : x = (a : S) := (coe_toMaximalSubgroup hC x).symm
+    have he_eq : e.val = ((1 : MaximalSubgroup e) : S) := rfl
+    rw [he_eq, hx_eq, fixedExtensionTheta_mem_fiber, hε_one (le_refl e)] at hidem
     have hsq : θG e 1 a * θG e 1 a = θG e 1 a :=
       MaximalSubgroup.ext (mem_idempotents_iff.mp hidem)
-    have hker : a ∈ (hθG e).groupKernel :=
-      (hθG e).mem_groupKernel_iff.mpr (mul_left_cancel (hsq.trans (mul_one _).symm))
-    exact ⟨e, a, hker, rfl⟩
+    have hker : a ∈ thetaOneKer (hθG e) :=
+      (mem_thetaOneKer_iff (hθG e) a).mpr (mul_left_cancel (hsq.trans (mul_one _).symm))
+    exact ⟨e, a, hker, hx_eq.symm⟩
   · rintro ⟨e, a, ha, rfl⟩ f₀ hf₀ hle
     let f : IdempotentPoset S := ⟨f₀, hf₀⟩
     have hfe : f ≤ e := (cliffordLE_of_greenH hC (GreenH.refl f.val) a.2).mp hle
     change fixedExtensionTheta hC θG ε ((1 : MaximalSubgroup f) : S) (a : S) ∈ idempotents S
-    rw [fixedExtensionTheta_mem_fiber, hε_one hfe, (hθG e).mem_groupKernel_iff.mp ha]
+    rw [fixedExtensionTheta_mem_fiber, hε_one hfe, (mem_thetaOneKer_iff (hθG e) a).mp ha]
     exact e.isIdempotent
 
 /-- The map family $\theta$ on `ThreeElemClifford` ($\{1, a, b\}$) sending
 $\theta_1(x) = a$, $\theta_a(1) = \theta_b(1) = 1$, and
 $\theta_a(a) = \theta_a(b) = \theta_b(a) = \theta_b(b) = a$. -/
+@[nolint defsWithUnderscore]
 def threeElemOutTheta (x y : ThreeElemClifford) : ThreeElemClifford :=
   match x.idx, y.idx with
   | true, _ => threeA
@@ -866,25 +881,25 @@ lemma threeElemOutTheta_def (x y : ThreeElemClifford) :
       match x.idx, y.idx with
       | true, _ => threeA
       | false, true => threeOne
-      | false, false => threeA := rfl
+      | false, false => threeA := by rfl
 
 @[simp, grind =] theorem threeElemOutTheta_threeOne (y : ThreeElemClifford) :
-    threeElemOutTheta threeOne y = threeA := rfl
+    threeElemOutTheta threeOne y = threeA := by rfl
 @[simp, grind =] theorem threeElemOutTheta_threeA_threeOne :
-    threeElemOutTheta threeA threeOne = threeOne := rfl
+    threeElemOutTheta threeA threeOne = threeOne := by rfl
 @[simp, grind =] theorem threeElemOutTheta_threeA_threeA :
-    threeElemOutTheta threeA threeA = threeA := rfl
+    threeElemOutTheta threeA threeA = threeA := by rfl
 @[simp, grind =] theorem threeElemOutTheta_threeA_threeB :
-    threeElemOutTheta threeA threeB = threeA := rfl
+    threeElemOutTheta threeA threeB = threeA := by rfl
 @[simp, grind =] theorem threeElemOutTheta_threeB_threeOne :
-    threeElemOutTheta threeB threeOne = threeOne := rfl
+    threeElemOutTheta threeB threeOne = threeOne := by rfl
 @[simp, grind =] theorem threeElemOutTheta_threeB_threeA :
-    threeElemOutTheta threeB threeA = threeA := rfl
+    threeElemOutTheta threeB threeA = threeA := by rfl
 @[simp, grind =] theorem threeElemOutTheta_threeB_threeB :
-    threeElemOutTheta threeB threeB = threeA := rfl
+    threeElemOutTheta threeB threeB = threeA := by rfl
 
-/-- `threeElemOutTheta` satisfies `IsSemigroupPentagon` on `ThreeElemClifford`. -/
-theorem isSemigroupPentagon_threeElemOutTheta : IsSemigroupPentagon threeElemOutTheta := by
+/-- `threeElemOutTheta` satisfies `IsPentagonTheta` on `ThreeElemClifford`. -/
+theorem isSemigroupPentagon_threeElemOutTheta : IsPentagonTheta threeElemOutTheta := by
   refine ⟨fun x y z ↦ ?_, fun x y z ↦ ?_⟩ <;>
     rcases threeElemClifford_cases x with rfl | rfl | rfl <;>
     rcases threeElemClifford_cases y with rfl | rfl | rfl <;>
@@ -920,15 +935,17 @@ end CoreIdempotentFixed
 
 /-! ### 6. Concrete Epimorphic Witness on $\mathbb{Z}/4\mathbb{Z} \sqcup \mathbb{Z}/2\mathbb{Z}$ -/
 
-@[expose] public section EpimorphicWitness
+public section EpimorphicWitness
 
 /-- Fiber group family over `Bool`: `Multiplicative (ZMod 2)` at `false` and
 `Multiplicative (ZMod 4)` at `true`. -/
+@[nolint defsWithUnderscore]
 abbrev zmod4Zmod2Fiber : Bool → Type
   | false => Multiplicative (ZMod 2)
   | true => Multiplicative (ZMod 4)
 
 /-- Canonical group structure on each fiber `zmod4Zmod2Fiber b`. -/
+@[nolint defsWithUnderscore]
 instance instGroupZmod4Zmod2Fiber (b : Bool) : Group (zmod4Zmod2Fiber b) :=
   match b with
   | false => inferInstanceAs (Group (Multiplicative (ZMod 2)))
@@ -936,19 +953,21 @@ instance instGroupZmod4Zmod2Fiber (b : Bool) : Group (zmod4Zmod2Fiber b) :=
 
 /-- Reduction homomorphism $\mathbb{Z}/4\mathbb{Z} \to \mathbb{Z}/2\mathbb{Z}$ in multiplicative
 form. -/
+@[nolint defsWithUnderscore]
 def zmod4ToZmod2 : Multiplicative (ZMod 4) →ₙ* Multiplicative (ZMod 2) where
   toFun x := Multiplicative.ofAdd (((Multiplicative.toAdd x).val : ℕ) : ZMod 2)
   map_mul' := by decide
 
 lemma zmod4ToZmod2_def (x : Multiplicative (ZMod 4)) :
-    zmod4ToZmod2 x = Multiplicative.ofAdd (((Multiplicative.toAdd x).val : ℕ) : ZMod 2) := rfl
+    zmod4ToZmod2 x = Multiplicative.ofAdd (((Multiplicative.toAdd x).val : ℕ) : ZMod 2) := by rfl
 
 @[simp, grind =]
 theorem zmod4ToZmod2_apply (x : Multiplicative (ZMod 4)) :
-    zmod4ToZmod2 x = Multiplicative.ofAdd (((Multiplicative.toAdd x).val : ℕ) : ZMod 2) := rfl
+    zmod4ToZmod2 x = Multiplicative.ofAdd (((Multiplicative.toAdd x).val : ℕ) : ZMod 2) := by rfl
 
 /-- Strong semilattice bundle over `Bool` projecting `Multiplicative (ZMod 4)` onto
 `Multiplicative (ZMod 2)` modulo `2`. -/
+@[expose, nolint defsWithUnderscore]
 def zmod4Zmod2Bundle : StrongSemilatticeBundle Bool zmod4Zmod2Fiber where
   map
     | false, false, _ => MulHom.id (zmod4Zmod2Fiber false)
@@ -962,6 +981,7 @@ def zmod4Zmod2Bundle : StrongSemilatticeBundle Bool zmod4Zmod2Fiber where
         exact False.elim (absurd h₂ (by decide))
 
 /-- Six-element Clifford semigroup `Multiplicative (ZMod 4) ⊔ Multiplicative (ZMod 2)`. -/
+@[nolint defsWithUnderscore]
 abbrev ZMod4Zmod2Clifford : Type := StrongSemilattice zmod4Zmod2Bundle.toGroupInverse
 
 private abbrev z4z2Bot : IdempotentPoset ZMod4Zmod2Clifford :=
@@ -1019,7 +1039,7 @@ private def zmod4Zmod2FromFiber (e : IdempotentPoset ZMod4Zmod2Clifford) :
 private def zmod4Zmod2ThetaFiber :
     ∀ b : Bool, zmod4Zmod2Fiber b → zmod4Zmod2Fiber b → zmod4Zmod2Fiber b
   | false => idTheta (Multiplicative (ZMod 2))
-  | true => ofGroupTransversal zmod4Transversal
+  | true => groupTheta zmod4Transversal
 
 private def zmod4Zmod2ThetaG (e : IdempotentPoset ZMod4Zmod2Clifford)
     (a b : MaximalSubgroup e) : MaximalSubgroup e :=
@@ -1036,7 +1056,7 @@ private lemma z4z2_connectingHom_bot_top (hfe : z4z2Bot ≤ z4z2Top)
   rw [MulEquiv.apply_symm_apply]
   apply MaximalSubgroup.ext
   obtain ⟨g, rfl⟩ := (zmod4Zmod2FromFiber z4z2Top).surjective x
-  rw [MulEquiv.symm_apply_apply]
+  rw [MulEquiv.symm_apply_apply, coe_connectingHom]
   refine (StrongSemilattice.mul_of_ge (B := zmod4Zmod2Bundle.toGroupInverse)
     (show (false : Bool) ≤ true by decide) 1 ⟨g⟩).trans ?_
   exact (StrongSemilattice.mk_inj_iff (B := zmod4Zmod2Bundle.toGroupInverse)).mpr (one_mul _)
@@ -1053,7 +1073,7 @@ theorem zmod4Zmod2_epimorphic_witness :
       Function.Surjective (connectingHom hC hfe)) ∧
     ∃ θG : ∀ e : IdempotentPoset ZMod4Zmod2Clifford,
         MaximalSubgroup e → MaximalSubgroup e → MaximalSubgroup e,
-      (∀ e : IdempotentPoset ZMod4Zmod2Clifford, IsSemigroupPentagon (θG e)) ∧
+      (∀ e : IdempotentPoset ZMod4Zmod2Clifford, IsPentagonTheta (θG e)) ∧
       (∀ (e : IdempotentPoset ZMod4Zmod2Clifford) ⦃a b : MaximalSubgroup e⦄,
         a⁻¹ * b ∈ kernelProd hC e → θG e a = θG e b) ∧
       (∀ ⦃e f : IdempotentPoset ZMod4Zmod2Clifford⦄ (hfe : f ≤ e) (a b : MaximalSubgroup e),
@@ -1092,18 +1112,19 @@ theorem zmod4Zmod2_epimorphic_witness :
       rw [hconn_tf hfe, MulEquiv.symm_apply_apply, hu]
     · exact ⟨y, by rw [connectingHom_refl hC]; rfl⟩
   · intro e
-    have hiso : IsSemigroupPentagonIso (zmod4Zmod2FromFiber e)
-        (zmod4Zmod2ThetaFiber e.val.idx) (zmod4Zmod2ThetaG e) := fun u v ↦ by
+    have hiso : IsPentagonThetaIso (zmod4Zmod2ThetaFiber e.val.idx) (zmod4Zmod2ThetaG e)
+        (zmod4Zmod2FromFiber e) := fun u v ↦ by
       change zmod4Zmod2FromFiber e _ = zmod4Zmod2FromFiber e _
       rw [MulEquiv.symm_apply_apply, MulEquiv.symm_apply_apply]
-    rw [← hiso.isSemigroupPentagon_iff]
+    rw [← hiso.isPentagonTheta_iff]
     rcases z4z2_idem_cases e with rfl | rfl
-    · exact isSemigroupPentagon_idTheta
-    · exact isSemigroupPentagon_zmod4
+    · exact isPentagonTheta_idTheta
+    · exact isPentagonTheta_zmod4
   · intro e a b hab
     rcases z4z2_idem_cases e with rfl | rfl
     · funext c
-      exact congrArg (zmod4Zmod2FromFiber z4z2Bot) rfl
+      exact congrArg (zmod4Zmod2FromFiber z4z2Bot)
+        (by simp only [zmod4Zmod2ThetaFiber, idTheta_apply])
     · have hle_ker : kernelProd hC z4z2Top ≤
           zmod4EvenSubgroup.comap (zmod4Zmod2FromFiber z4z2Top).symm.toMonoidHom := by
         refine iSup₂_le fun f hfe x hx ↦ ?_
@@ -1124,9 +1145,9 @@ theorem zmod4Zmod2_epimorphic_witness :
         have hc : (zmod4Zmod2FromFiber z4z2Top).symm (a⁻¹ * b) ∈ zmod4EvenSubgroup := hle_ker hab
         rwa [map_mul, map_inv] at hc
       have hgk : ((zmod4Zmod2FromFiber z4z2Top).symm a)⁻¹ *
-          (zmod4Zmod2FromFiber z4z2Top).symm b ∈ isSemigroupPentagon_zmod4.groupKernel :=
-        groupKernel_zmod4.symm ▸ hmem
-      have hth := isSemigroupPentagon_zmod4.theta_mul_mem_groupKernel
+          (zmod4Zmod2FromFiber z4z2Top).symm b ∈ thetaOneKer isPentagonTheta_zmod4 :=
+        thetaOneKer_zmod4.symm ▸ hmem
+      have hth := theta_mul_mem_thetaOneKer isPentagonTheta_zmod4
         ((zmod4Zmod2FromFiber z4z2Top).symm a) hgk
       rw [mul_inv_cancel_left] at hth
       funext c
@@ -1141,9 +1162,15 @@ theorem zmod4Zmod2_epimorphic_witness :
       change zmod4ToZmod2 ((zmod4Zmod2FromFiber z4z2Top).symm (zmod4Zmod2FromFiber z4z2Top _)) =
         (zmod4Zmod2FromFiber z4z2Bot).symm (zmod4Zmod2FromFiber z4z2Bot _)
       rw [MulEquiv.symm_apply_apply, MulEquiv.symm_apply_apply, hconn_tf hfe, hconn_tf hfe]
+      change zmod4ToZmod2 (groupTheta zmod4Transversal _ _) =
+        idTheta (Multiplicative (ZMod 2)) _ _
+      rw [idTheta_apply]
       have hd : ∀ u v : Multiplicative (ZMod 4),
-          zmod4ToZmod2 (ofGroupTransversal zmod4Transversal u v) =
-            zmod4ToZmod2 v := by decide
+          zmod4ToZmod2 (groupTheta zmod4Transversal u v) =
+            zmod4ToZmod2 v := by
+        intro u v
+        simp only [groupTheta_apply, zmod4Transversal_def]
+        revert u v; decide
       exact hd ((zmod4Zmod2FromFiber z4z2Top).symm a) ((zmod4Zmod2FromFiber z4z2Top).symm b)
     · rw [connectingHom_refl hC]; rfl
   · rintro ⟨ε, -, hε_lift, hε2⟩
@@ -1167,29 +1194,31 @@ theorem zmod4Zmod2_epimorphic_witness :
       have hsymm := congrArg (zmod4Zmod2FromFiber z4z2Bot).symm hsub
       rwa [hconn_tf h01, MulEquiv.symm_apply_apply] at hsymm
     have hs_eq : ∀ x y : Multiplicative (ZMod 2),
-        s y = ofGroupTransversal zmod4Transversal (s x) (s y) := by
+        s y = groupTheta zmod4Transversal (s x) (s y) := by
       intro x y
       have h := congrArg (zmod4Zmod2FromFiber z4z2Top).symm
         (hε2 z4z2Bot z4z2Bot z4z2Top (zmod4Zmod2FromFiber z4z2Bot x)
           (zmod4Zmod2FromFiber z4z2Bot y))
       have hbot : zmod4Zmod2ThetaG z4z2Bot
           (ε z4z2Bot z4z2Bot (zmod4Zmod2FromFiber z4z2Bot x))
-          (zmod4Zmod2FromFiber z4z2Bot y) = zmod4Zmod2FromFiber z4z2Bot y :=
-        (zmod4Zmod2FromFiber z4z2Bot).apply_symm_apply _
+          (zmod4Zmod2FromFiber z4z2Bot y) = zmod4Zmod2FromFiber z4z2Bot y := by
+        change zmod4Zmod2FromFiber z4z2Bot (idTheta _ _ _) = _
+        rw [idTheta_apply, MulEquiv.apply_symm_apply]
       have htop : (zmod4Zmod2FromFiber z4z2Top).symm
           (zmod4Zmod2ThetaG z4z2Top (ε z4z2Bot z4z2Top (zmod4Zmod2FromFiber z4z2Bot x))
             (ε z4z2Bot z4z2Top (zmod4Zmod2FromFiber z4z2Bot y))) =
-          ofGroupTransversal zmod4Transversal (s x) (s y) :=
+          groupTheta zmod4Transversal (s x) (s y) :=
         (zmod4Zmod2FromFiber z4z2Top).symm_apply_apply _
       rwa [hbot, htop] at h
     let u₀ : Multiplicative (ZMod 4) := s (Multiplicative.ofAdd 0)
     let u₁ : Multiplicative (ZMod 4) := s (Multiplicative.ofAdd 1)
     have hp0 : zmod4ToZmod2 u₀ = Multiplicative.ofAdd 0 := hs_proj (Multiplicative.ofAdd 0)
     have hp1 : zmod4ToZmod2 u₁ = Multiplicative.ofAdd 1 := hs_proj (Multiplicative.ofAdd 1)
-    have he01 : u₁ = ofGroupTransversal zmod4Transversal u₀ u₁ :=
+    have he01 : u₁ = groupTheta zmod4Transversal u₀ u₁ :=
       hs_eq (Multiplicative.ofAdd 0) (Multiplicative.ofAdd 1)
-    have he11 : u₁ = ofGroupTransversal zmod4Transversal u₁ u₁ :=
+    have he11 : u₁ = groupTheta zmod4Transversal u₁ u₁ :=
       hs_eq (Multiplicative.ofAdd 1) (Multiplicative.ofAdd 1)
+    simp only [groupTheta_apply, zmod4Transversal_def] at he01 he11
     revert hp0 hp1 he01 he11
     generalize u₀ = v₀; generalize u₁ = v₁
     revert v₀ v₁; decide

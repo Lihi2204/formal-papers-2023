@@ -68,15 +68,15 @@ Zheng, Chouzenoux, and Duval (`arXiv:2301.01514v1`).
 Anchored to `main.tex` (`arXiv:2301.01514v1`) and
 `supplementary_final.tex`:
 
-- `main.tex`, Section `\label{Sec_Problem}`, Eqs. (6)–(9): `ellPAlpha`, `ellQEta`,
+- `main.tex`, Section II-B (`main.tex:208–235`), Eqs. (6)–(9): `ellPAlpha`, `ellQEta`,
   `spoqPenalty`, `SpoqCondition`, `hasGradientAt_spoqPenalty`,
   `exists_lipschitzWith_gradSpoqPenalty`, `contDiff_spoqPenalty`,
   `isStrictLocalMin_spoqPenalty_zero`, `isLocalMin_spoqPenalty_zero`.
-- `main.tex`, Section `\label{Sec_Algorithm}`, Eqs. (13)–(16): `closedBallComplement`,
+- `main.tex`, Section III-B.1 (`main.tex:290–322`), Eqs. (13)–(16): `closedBallComplement`,
   `spoqPenalty_majorant_on_closedBallComplement`, `composite_majorant_on_closedBallComplement`,
   `mmMetricOp`, `chiQ`, `mem_closedBallComplement_lqqNorm`,
   `counterexample_unguarded_eq14_and_eq16`.
-- `supplementary_final.tex`, Lemma `\label{lem:1}`: `loewner_mmMetricOp`.
+- `supplementary_final.tex`, Lemma 1 (`supplementary_final.tex:131–143`): `loewner_mmMetricOp`.
 
 ## Formalization Notes
 
@@ -94,7 +94,7 @@ Anchored to `main.tex` (`arXiv:2301.01514v1`) and
   restores majorization (`spoqPenalty_majorant_on_closedBallComplement`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -201,7 +201,7 @@ def ellPAlphaPow {N : ℕ} (p α : ℝ) (s : EuclideanSpace ℝ (Fin N)) : ℝ :
 
 /-- Definitional unfolding of `ellPAlphaPow`. -/
 theorem ellPAlphaPow_def {N : ℕ} (p α : ℝ) (s : EuclideanSpace ℝ (Fin N)) :
-    ellPAlphaPow p α s = ∑ n : Fin N, ((s n ^ 2 + α ^ 2) ^ (p / 2) - α ^ p) := rfl
+    ellPAlphaPow p α s = ∑ n : Fin N, ((s n ^ 2 + α ^ 2) ^ (p / 2) - α ^ p) := by rfl
 
 @[simp, grind =]
 theorem ellPAlphaPow_zero {N : ℕ} (p α : ℝ) (hα : 0 ≤ α) :
@@ -248,7 +248,7 @@ def ellQEtaPow {N : ℕ} (q η : ℝ) (s : EuclideanSpace ℝ (Fin N)) : ℝ :=
 
 /-- Definitional unfolding of `ellQEtaPow`. -/
 theorem ellQEtaPow_def {N : ℕ} (q η : ℝ) (s : EuclideanSpace ℝ (Fin N)) :
-    ellQEtaPow q η s = η ^ q + ∑ n : Fin N, |s n| ^ q := rfl
+    ellQEtaPow q η s = η ^ q + ∑ n : Fin N, |s n| ^ q := by rfl
 
 @[simp, grind =]
 theorem ellQEtaPow_zero {N : ℕ} {q : ℝ} (hq : 0 < q) (η : ℝ) :
@@ -319,7 +319,7 @@ def SpoqCondition (p q α β η : ℝ) : Prop :=
 /-- Characterization of `SpoqCondition`. -/
 @[simp, grind =]
 theorem spoqCondition_iff {p q α β η : ℝ} :
-    SpoqCondition p q α β η ↔ 2 < q ∨ (q = 2 ∧ β ^ p < η ^ 2 * α ^ (p - 2)) := Iff.rfl
+    SpoqCondition p q α β η ↔ 2 < q ∨ (q = 2 ∧ β ^ p < η ^ 2 * α ^ (p - 2)) := by exact Iff.rfl
 
 /-- The canonical SOOT parameter setting $(p, q) = (1, 2)$ with $\alpha = 7 \times 10^{-7}$ and
 $\beta = \eta = 1$ (Section IV-C) satisfies Condition (9) (`SpoqCondition`). -/
@@ -347,7 +347,7 @@ def closedBallComplement {N : ℕ} (q ρ : ℝ) : Set (EuclideanSpace ℝ (Fin N
 /-- Membership characterization for `closedBallComplement`. -/
 @[simp, grind =]
 theorem mem_closedBallComplement_iff {N : ℕ} {q ρ : ℝ} {s : EuclideanSpace ℝ (Fin N)} :
-    s ∈ closedBallComplement q ρ ↔ ρ ^ q ≤ ∑ n : Fin N, |s n| ^ q := Iff.rfl
+    s ∈ closedBallComplement q ρ ↔ ρ ^ q ≤ ∑ n : Fin N, |s n| ^ q := by exact Iff.rfl
 
 /-- For `0 < q`, setting $\rho = 0$ makes $\overline{\mathcal{B}}_{q,0}$ the entire space. -/
 @[simp, grind =]
@@ -382,6 +382,9 @@ theorem mem_closedBallComplement_of_le_lqqNorm {N : ℕ} {q ρ : ℝ} (hq : 0 < 
 /-- Trust-region curvature constant $\chi_{q,\rho} = (q - 1) / (\eta^q + \rho^q)^{2/q}$. -/
 def chiQ (q η ρ : ℝ) : ℝ := (q - 1) / (η ^ q + ρ ^ q) ^ (2 / q)
 
+/-- Definitional unfolding of `chiQ`. -/
+theorem chiQ_def (q η ρ : ℝ) : chiQ q η ρ = (q - 1) / (η ^ q + ρ ^ q) ^ (2 / q) := by rfl
+
 /-- Positivity of `chiQ` for `2 ≤ q`, `0 < η`, and `0 ≤ ρ`. -/
 theorem chiQ_pos {q η ρ : ℝ} (hq : 2 ≤ q) (hη : 0 < η) (hρ : 0 ≤ ρ) : 0 < chiQ q η ρ :=
   div_pos (by linarith) (Real.rpow_pos_of_pos
@@ -401,6 +404,13 @@ def mmDiagWeight {N : ℕ} (Λ₁ lam p q α β η ρ : ℝ)
     (sk : EuclideanSpace ℝ (Fin N)) (n : Fin N) : ℝ :=
   Λ₁ + lam * chiQ q η ρ +
     lam * (sk n ^ 2 + α ^ 2) ^ (p / 2 - 1) / (ellPAlphaPow p α sk + β ^ p)
+
+/-- Definitional unfolding of `mmDiagWeight`. -/
+theorem mmDiagWeight_def {N : ℕ} (Λ₁ lam p q α β η ρ : ℝ)
+    (sk : EuclideanSpace ℝ (Fin N)) (n : Fin N) :
+    mmDiagWeight Λ₁ lam p q α β η ρ sk n =
+      Λ₁ + lam * chiQ q η ρ +
+        lam * (sk n ^ 2 + α ^ 2) ^ (p / 2 - 1) / (ellPAlphaPow p α sk + β ^ p) := by rfl
 
 /-- Lower bound `Λ₁ ≤ mmDiagWeight Λ₁ lam p q α β η ρ sk n` under standing parameter bounds. -/
 theorem mmDiagWeight_ge_left {N : ℕ} {Λ₁ lam p q α β η ρ : ℝ} (hlam : 0 ≤ lam)
@@ -451,7 +461,7 @@ def mmMetricOp {N : ℕ} (Λ₁ lam p q α β η ρ : ℝ) (sk : EuclideanSpace 
 @[simp, grind =]
 theorem mmMetricOp_apply {N : ℕ} (Λ₁ lam p q α β η ρ : ℝ) (sk z : EuclideanSpace ℝ (Fin N))
     (n : Fin N) :
-    mmMetricOp Λ₁ lam p q α β η ρ sk z n = mmDiagWeight Λ₁ lam p q α β η ρ sk n * z n := rfl
+    mmMetricOp Λ₁ lam p q α β η ρ sk z n = mmDiagWeight Λ₁ lam p q α β η ρ sk n * z n := by rfl
 
 /-- Weighted quadratic form
 $\|\bm{z}\|_{\bm{A}_{1,\rho}(\bm{s}_k)}^2 = \bm{z}^\top \bm{A}_{1,\rho}(\bm{s}_k) \bm{z}$. -/
@@ -461,7 +471,7 @@ def mmNormSq {N : ℕ} (Λ₁ lam p q α β η ρ : ℝ) (sk z : EuclideanSpace 
 /-- Definitional unfolding of `mmNormSq`. -/
 theorem mmNormSq_def {N : ℕ} (Λ₁ lam p q α β η ρ : ℝ) (sk z : EuclideanSpace ℝ (Fin N)) :
     mmNormSq Λ₁ lam p q α β η ρ sk z =
-      ∑ n : Fin N, mmDiagWeight Λ₁ lam p q α β η ρ sk n * z n ^ 2 := rfl
+      ∑ n : Fin N, mmDiagWeight Λ₁ lam p q α β η ρ sk n * z n ^ 2 := by rfl
 
 /-- Weighted MM norm
 $\|\bm{z}\|_{\bm{A}_{1,\rho}(\bm{s}_k)} = \sqrt{\|\bm{z}\|_{\bm{A}_{1,\rho}(\bm{s}_k)}^2}$. -/
@@ -552,7 +562,7 @@ theorem gradSpoqPenalty_apply {N : ℕ} (p q α β η : ℝ) (s : EuclideanSpace
     (n : Fin N) :
     gradSpoqPenalty p q α β η s n =
       s n * (s n ^ 2 + α ^ 2) ^ (p / 2 - 1) / (ellPAlphaPow p α s + β ^ p) -
-        s n * |s n| ^ (q - 2) / ellQEtaPow q η s := rfl
+        s n * |s n| ^ (q - 2) / ellQEtaPow q η s := by rfl
 
 /-- The gradient of `spoqPenalty` vanishes at the origin. -/
 @[simp, grind =]

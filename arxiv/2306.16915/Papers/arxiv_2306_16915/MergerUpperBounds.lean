@@ -20,26 +20,27 @@ public import Papers.arxiv_2306_16915.Defs
 Formalization of Section 3 (`results.tex` and
 `mergerupperbound.tex`) of Kopparty and Vishvajeet N, *Extracting
 Mergers and Projections of Partitions* (`arXiv:2306.16915v1`):
-1. **No seedless mergers** (`\label{sec31}`): no seed-length `0` map is a weak or strong
+1. **No seedless mergers** (Section 3.1): no seed-length `0` map is a weak or strong
    `ε`-extracting merger for `ε < 1 / 2`.
-2. **Extracting merger and multimerger upper bounds & errata** (`\label{sec32}`, `\label{sec33}`,
-   `\label{thm:mergerupperbound}`, `\label{thm:multimergerupperbound}`): zero-entropy-loss
-   counterexamples at `n = m = 1, t = 2` (`ε < 1 / 3`) and for `Ext₀`, min-entropy flattening of
-   `s`-where random sources, repaired upper bounds with truncation length `b ≤ n`, and random `E`
-   failure bounds under `uniformMergerMeasure`.
-3. **Seedless majority multimerger** (`\label{sec34}`): majority on the first bit of each part is a
+2. **Extracting merger and multimerger upper bounds** (Sections 3.2–3.3, Theorems 2–3):
+   zero-entropy-loss counterexamples at `n = m = 1, t = 2` (`ε < 1 / 3`) and for `Ext₀`,
+   min-entropy flattening of `s`-where random sources, zero-entropy-loss weak bounds for all
+   `m ≤ n` (resp. `a ≤ n`), strong/average-case-strong upper bounds with truncation length `b ≤ n`,
+   and random `E` failure bounds under `uniformMergerMeasure`.
+3. **Seedless majority multimerger** (Section 3.4): majority on the first bit of each part is a
    seedless `(1 / Real.sqrt t, t - 1)`-extracting multimerger (`1 / (2 * Real.sqrt t)` for `Odd t`).
 
 ## Main declarations
 
 - **Section 3.1**: `not_isWeakExtractingMerger_seed_zero`, `not_isStrongExtractingMerger_seed_zero`,
   `not_isWeakExtractingMerger_of_seed_zero`, `not_isStrongExtractingMerger_of_seed_zero`.
-- **Section 3.2 errata**: `not_exists_strongExtractingMerger_n_one_t_two`,
+- **Section 3.2 zero-loss counterexamples**: `not_exists_strongExtractingMerger_n_one_t_two`,
   `not_exists_zero_loss_paper_extractor`, `not_exists_zero_loss_paper_avgExtractor`.
 - **Sections 3.2 & 3.3**: `isSWhereRandomSource_flatten_isKSource`,
   `exists_isWeakExtractingMultimerger_upper`, `exists_isStrongExtractingMultimerger_upper`,
   `exists_isWeakExtractingMerger_upper`, `exists_isStrongExtractingMerger_upper`,
-  `exists_isWeakExtractingMultimerger_mul`, `exists_isStrongExtractingMultimerger_mul`.
+  `exists_isWeakExtractingMultimerger_mul`, `exists_isStrongExtractingMultimerger_mul`,
+  `exists_isWeakExtractingMultimerger_mul_of_le`, `exists_isWeakExtractingMerger_of_le`.
 - **Random `E` failure**: `uniformMergerMeasure`, `uniformMergerMeasure_def`,
   `isProbabilityMeasure_uniformMergerMeasure`, `measureReal_forall_seed_exists_zero_ge`,
   `measureReal_not_isWeakExtractingMerger_ge`, `measureReal_not_isStrongExtractingMerger_ge`.
@@ -54,27 +55,28 @@ Mergers and Projections of Partitions* (`arXiv:2306.16915v1`):
 
 ## Source correspondence
 
-- `results.tex` (`\label{sec3}`, `\label{sec31}`):
+- `results.tex` (Section 3, Section 3.1, Theorem 1, lines 1–27):
   `not_isWeakExtractingMerger_seed_zero`, `not_isStrongExtractingMerger_seed_zero`,
   `not_isWeakExtractingMerger_of_seed_zero`, `not_isStrongExtractingMerger_of_seed_zero`.
 - `mergerupperbound.tex`:
-  - `\label{sec32}`, `\label{thm:mergerupperbound}` (lines 6–55): repaired in
-    `exists_isWeakExtractingMerger_upper`, `exists_isStrongExtractingMerger_upper`; literal claim
-    and zero-loss step refuted in `not_exists_strongExtractingMerger_n_one_t_two`,
+  - Section 3.2, Theorem 2 (lines 2–55): zero-loss weak bound in
+    `exists_isWeakExtractingMerger_of_le`, strong/avg-strong slack bounds in
+    `exists_isWeakExtractingMerger_upper`, `exists_isStrongExtractingMerger_upper`; strong and
+    zero-loss `Ext₀` counterexamples in `not_exists_strongExtractingMerger_n_one_t_two`,
     `not_exists_zero_loss_paper_extractor`, `not_exists_zero_loss_paper_avgExtractor`.
   - Lines 59–64 (random `E` failure): `uniformMergerMeasure`,
     `measureReal_forall_seed_exists_zero_ge`, `measureReal_not_isWeakExtractingMerger_ge`,
     `measureReal_not_isStrongExtractingMerger_ge`.
-  - `\label{sec33}`, `\label{thm:multimergerupperbound}` (lines 71–83):
-    `isSWhereRandomSource_flatten_isKSource`, `exists_isWeakExtractingMultimerger_upper`,
+  - Section 3.3, Theorem 3 (lines 71–83): `isSWhereRandomSource_flatten_isKSource`,
+    `exists_isWeakExtractingMultimerger_mul_of_le`, `exists_isWeakExtractingMultimerger_upper`,
     `exists_isStrongExtractingMultimerger_upper`, `exists_isWeakExtractingMultimerger_mul`,
     `exists_isStrongExtractingMultimerger_mul`.
-  - `\label{sec34}` (lines 93–101): `seedlessMaj`, `centralBinom_div_four_pow_le`,
+  - Section 3.4 (lines 93–101): `seedlessMaj`, `centralBinom_div_four_pow_le`,
     `isStrongExtractingMultimerger_seedlessMaj_odd`, `isWeakExtractingMultimerger_seedlessMaj_odd`,
     `isStrongExtractingMultimerger_seedlessMaj`, `isWeakExtractingMultimerger_seedlessMaj`.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators ENNReal
 
@@ -216,7 +218,7 @@ theorem not_isStrongExtractingMerger_of_seed_zero {n t d m : ℕ} (ht : 2 ≤ t)
 
 end SeedlessMergersImpossibility
 
-/-! ### Section 3.2 erratum: Zero-entropy-loss counterexamples -/
+/-! ### Section 3.2: Zero-entropy-loss counterexamples -/
 
 section MergerUpperBoundErratum
 
@@ -236,9 +238,9 @@ private lemma dist_map_const_half {α : Type*} [Fintype α] [Nonempty α]
   rw [show h = Function.const α c from funext hc, PMF.map_const,
     statisticalDistance_pure_fin_one_bool]
 
-/-- **Erratum counterexample for `thm:mergerupperbound` at `n = m = 1, t = 2`**: for any seed
-length `d` and `ε < 1 / 3`, there is no strong `ε`-extracting merger
-`(Fin 2 → Fin 1 → Bool) → (Fin d → Bool) → (Fin 1 → Bool)`. -/
+/-- **Zero-entropy-loss counterexample for Theorem 2 (`mergerupperbound.tex`, lines 6–55) at
+`n = m = 1, t = 2`**: for any seed length `d` and `ε < 1 / 3`, there is no strong `ε`-extracting
+merger `(Fin 2 → Fin 1 → Bool) → (Fin d → Bool) → (Fin 1 → Bool)`. -/
 theorem not_exists_strongExtractingMerger_n_one_t_two {d : ℕ} {ε : ℝ} (hε : ε < 1 / 3) :
     ¬ ∃ E : (Fin 2 → Fin 1 → Bool) → (Fin d → Bool) → (Fin 1 → Bool),
       IsStrongExtractingMerger ε E := by
@@ -521,6 +523,63 @@ theorem exists_isStrongExtractingMultimerger_mul {n t s b a : ℕ} (hs : 1 ≤ s
   exists_isStrongExtractingMultimerger_upper hs hst hbn hε0 hε1
     (mul_output_bound hs (by norm_num) hε0 hε1 ha)
 
+/-- **Zero-entropy-loss weak extracting multimerger existence (Theorem 3,
+`mergerupperbound.tex`, lines 76–83)**: for `1 ≤ s < t`, `a ≤ n`, `m ≤ s * a`, and `0 < ε ≤ 1`,
+truncating each input block to `a` bits yields a weak `(ε, s)`-extracting multimerger with seed
+length `d ≤ Real.logb 2 ((t - s) * a + 1) + 2 * Real.logb 2 (1 / ε) + 3`. -/
+theorem exists_isWeakExtractingMultimerger_of_le {n t s a m : ℕ} (_hs : 1 ≤ s) (hst : s < t)
+    (han : a ≤ n) (hm : m ≤ s * a) {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε ≤ 1) :
+    ∃ d : ℕ, (d : ℝ) ≤ Real.logb 2 ((((t - s) * a : ℕ) : ℝ) + 1) + 2 * Real.logb 2 (1 / ε) + 3 ∧
+      ∃ E : (Fin t → Fin n → Bool) → (Fin d → Bool) → (Fin m → Bool),
+        IsWeakExtractingMultimerger ε s E := by
+  have hk0 : (0 : ℝ) ≤ ((s * a : ℕ) : ℝ) := Nat.cast_nonneg _
+  have hle : ((s * a : ℕ) : ℝ) ≤ ((t * a : ℕ) : ℝ) := by
+    exact_mod_cast Nat.mul_le_mul_right a hst.le
+  have hlog : (1 : ℝ) ≤ Real.logb 2 (((t * a : ℕ) : ℝ) - ((s * a : ℕ) : ℝ) + 3) := by
+    rw [sub_mul_cast_eq hst.le, Real.le_logb_iff_rpow_le one_lt_two (by positivity)]
+    have hnn : (0 : ℝ) ≤ ((t - s : ℕ) : ℝ) * (a : ℝ) := by positivity
+    norm_num; linarith
+  have hm_real : (m : ℝ) ≤
+      ((s * a : ℕ) : ℝ) + Real.logb 2 (((t * a : ℕ) : ℝ) - ((s * a : ℕ) : ℝ) + 3) - 1 := by
+    have hm_le : (m : ℝ) ≤ ((s * a : ℕ) : ℝ) := by exact_mod_cast hm
+    linarith
+  obtain ⟨d, hd, Ext, hExt⟩ := exists_bitstring_isWeakExtractor (n' := t * a) (m := m)
+    (k := ((s * a : ℕ) : ℝ)) hk0 hle hε0 hε1 hm_real
+  rw [sub_mul_cast_eq hst.le] at hd
+  let e := finProdFinEquiv (m := t) (n := a)
+  let flatten : (Fin t → Fin a → Bool) → (Fin (t * a) → Bool) :=
+    fun y k ↦ y (e.symm k).1 (e.symm k).2
+  let trunc : (Fin t → Fin n → Bool) → (Fin t → Fin a → Bool) := fun x i ↦ prefixTrunc han (x i)
+  refine ⟨d, hd, fun x j ↦ Ext (flatten (trunc x)) j, isWeakExtractingMultimerger_iff.mpr ?_⟩
+  intro X hX
+  have hdist := hExt ((X.map trunc).map flatten)
+    (isSWhereRandomSource_flatten_isKSource e (hX.truncate han))
+  rw [pmf_prod_map_eq_bind] at hdist; simpa [PMF.bind_map, Function.comp_def] using hdist
+
+/-- **Product-length zero-entropy-loss weak multimerger (`m = s * a`, Theorem 3,
+`mergerupperbound.tex`, lines 76–83)**: for `1 ≤ s < t`, `a ≤ n`, and `0 < ε ≤ 1`, there exists
+a weak `(ε, s)`-extracting multimerger outputting `s * a` bits with seed length
+`d ≤ Real.logb 2 ((t - s) * a + 1) + 2 * Real.logb 2 (1 / ε) + 3`. -/
+theorem exists_isWeakExtractingMultimerger_mul_of_le {n t s a : ℕ} (hs : 1 ≤ s) (hst : s < t)
+    (han : a ≤ n) {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε ≤ 1) :
+    ∃ d : ℕ, (d : ℝ) ≤ Real.logb 2 ((((t - s) * a : ℕ) : ℝ) + 1) + 2 * Real.logb 2 (1 / ε) + 3 ∧
+      ∃ E : (Fin t → Fin n → Bool) → (Fin d → Bool) → (Fin (s * a) → Bool),
+        IsWeakExtractingMultimerger ε s E :=
+  exists_isWeakExtractingMultimerger_of_le hs hst han le_rfl hε0 hε1
+
+/-- **Zero-entropy-loss weak extracting merger existence (Theorem 2, `mergerupperbound.tex`,
+lines 6–55)**: for `2 ≤ t`, any `m ≤ n`, and `0 < ε ≤ 1`, truncating each input block to `m` bits
+yields a weak `ε`-extracting merger outputting `m` bits with seed length
+`d ≤ Real.logb 2 ((t - 1) * m + 1) + 2 * Real.logb 2 (1 / ε) + 3`. -/
+theorem exists_isWeakExtractingMerger_of_le {n t m : ℕ} (ht : 2 ≤ t) (hmn : m ≤ n)
+    {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε ≤ 1) :
+    ∃ d : ℕ, (d : ℝ) ≤ Real.logb 2 ((((t - 1) * m : ℕ) : ℝ) + 1) + 2 * Real.logb 2 (1 / ε) + 3 ∧
+      ∃ E : (Fin t → Fin n → Bool) → (Fin d → Bool) → (Fin m → Bool),
+        IsWeakExtractingMerger ε E := by
+  obtain ⟨d, hd, E, hE⟩ := exists_isWeakExtractingMultimerger_of_le
+    (s := 1) (a := m) (m := m) le_rfl ht hmn (by simp) hε0 hε1
+  exact ⟨d, hd, E, isWeakExtractingMultimerger_one_iff.mp hE⟩
+
 end ExtractingMergerUpperBounds
 
 /-! ### Section 3.2: Random functions fail to be extracting mergers -/
@@ -548,6 +607,7 @@ private lemma uniformBitMeasure_singleton (b : Fin 1 → Bool) :
 /-- Uniform product probability measure on
 `(Fin 2 → Fin n → Bool) → (Fin d → Bool) → (Fin 1 → Bool)` via `MeasureTheory.Measure.pi` and
 `MeasureTheory.Measure.uniformOfFinset`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def uniformMergerMeasure (n d : ℕ) :
     MeasureTheory.Measure ((Fin 2 → Fin n → Bool) → (Fin d → Bool) → (Fin 1 → Bool)) :=
   MeasureTheory.Measure.pi fun _ : Fin 2 → Fin n → Bool ↦
@@ -770,6 +830,7 @@ section SeedlessMajorityMultimerger
 
 /-- Seedless majority map on `t` bitstrings of length `n`, returning the majority of their first
 bits (defaulting to `false` when `n = 0`). -/
+@[expose, nolint defsWithUnderscore]
 def seedlessMaj (n t : ℕ) (x : Fin t → Fin n → Bool) (_ : Fin 0 → Bool) : Fin 1 → Bool :=
   fun _ ↦ if hn : 0 < n then
     decide (t / 2 < (Finset.univ.filter fun i : Fin t ↦ x i ⟨0, hn⟩ = true).card)
@@ -1218,6 +1279,21 @@ theorem exists_nontrivial_seedlessMaj_witness :
     ⟨1, rfl⟩
   have h3 := isStrongExtractingMultimerger_seedlessMaj (n := 1) (t := 3) le_rfl (by omega)
   rw [show (3 : ℕ) - 1 = 2 from rfl, Nat.cast_ofNat] at h1 h2 h3; exact ⟨h1, h2, h3⟩
+
+/-- Concrete nontrivial witness for zero-entropy-loss weak extracting mergers
+(`exists_isWeakExtractingMerger_of_le`) at `n = 1, t = 2, m = 1, ε = 1 / 4` (`d ≤ 8`), contrasting
+directly with `not_exists_strongExtractingMerger_n_one_t_two`. -/
+theorem exists_nontrivial_weakExtractingMerger_of_le_witness :
+    ∃ d : ℕ, (d : ℝ) ≤ 8 ∧ ∃ E : (Fin 2 → Fin 1 → Bool) → (Fin d → Bool) → (Fin 1 → Bool),
+      IsWeakExtractingMerger (1 / 4 : ℝ) E := by
+  obtain ⟨d, hd, E, hE⟩ := exists_isWeakExtractingMerger_of_le (n := 1) (t := 2) (m := 1)
+    (ε := 1 / 4) le_rfl le_rfl (by norm_num) (by norm_num)
+  have h4 : Real.logb 2 (4 : ℝ) = 2 := by
+    rw [show (4 : ℝ) = (2 : ℝ) ^ (2 : ℕ) by norm_num, Real.logb_pow,
+      Real.logb_self_eq_one one_lt_two]; norm_num
+  rw [show ((((2 - 1) * 1 : ℕ) : ℝ) + 1) = 2 by norm_num,
+    show (1 : ℝ) / (1 / 4 : ℝ) = 4 by norm_num, Real.logb_self_eq_one one_lt_two, h4] at hd
+  exact ⟨d, by linarith, E, hE⟩
 
 end Witnesses
 

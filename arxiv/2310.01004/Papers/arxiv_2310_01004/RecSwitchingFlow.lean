@@ -1053,6 +1053,9 @@ theorem unique_inc_rsf [NeZero k] {X : G.RecFlow} (hX : G.IsRunLikeRSF X) :
 
 end Flows
 
+attribute [nolint defsWithUnderscore] completeComps pendingComps pendingNext pendingEdge
+  completedEdge callDepEdge IsPendingChain activeComp IsCompleteRSF IsLassoedRSF
+
 end RecArrivalGraph
 
 end Papers.arxiv_2310_01004

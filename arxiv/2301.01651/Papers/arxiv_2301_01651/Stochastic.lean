@@ -50,7 +50,7 @@ Matteo Cacciola, Antonio Frangioni, Masoud Asgharian, Alireza Ghaffari, and Vahi
   `theorem3_indep`
 * `Papers.arxiv_2301_01651.stochErrorBound_stochOptStepSize`, `stochOptStepSize_min`,
   `stochOptStepSize_min_eq_iff`, `stochObjBound_stochOptStepSize_le`, `corollary2`,
-  `stochOptStepSize_tendsto_div` (`\label{corollary2}` and large-dimension remark)
+  `stochOptStepSize_tendsto_div` (Corollary 2, `main.tex:486-491`)
 
 ## Formalization Notes
 
@@ -69,11 +69,11 @@ open scoped InnerProductSpace RealInnerProductSpace Topology ENNReal
 
 namespace Papers.arxiv_2301_01651
 
-/-! ### Definition 1, repaired Lemma 2, and Lemma 3 -/
+/-! ### Definition 4.1, repaired Lemma 7.3, and Lemma 7.4 -/
 
 section PreliminaryLemmas
 
-/-- Characterization of Definition 1 (`\label{definition1}`, `main.tex:457-464`): `g` is a unit
+/-- Characterization of Definition 4.1 (`main.tex:457-464`): `g` is a unit
 noisy quasi-subgradient of `f` at `w` under `P` if and only if almost surely `‖g ω‖ = 1` and
 `g ω ∈ Optimization.quasiSubdiff f (w ω)`. -/
 theorem unitNoisyQuasiSubgrad_iff {Ω₀ H : Type*} {mΩ₀ : MeasurableSpace Ω₀}
@@ -83,7 +83,7 @@ theorem unitNoisyQuasiSubgrad_iff {Ω₀ H : Type*} {mΩ₀ : MeasurableSpace Ω
       ∀ᵐ ω ∂P, ‖g ω‖ = 1 ∧ g ω ∈ Optimization.quasiSubdiff f (w ω) :=
   Optimization.isUnitNoisyQuasiSubgrad_iff_ae_mem_quasiSubdiff
 
-/-- Repaired Lemma 2 (`\label{lemma2}`, `main.tex:1217-1222`, Hu et al. 2016 Lemma 2.4), almost
+/-- Repaired Lemma 7.3 (`main.tex:1217-1222`, Hu et al. 2016 Lemma 2.4), almost
 sure form. -/
 theorem hu_lemma24_ae {Ω₀ H : Type*} {mΩ₀ : MeasurableSpace Ω₀}
     [NormedAddCommGroup H] [InnerProductSpace ℝ H] {P : Measure Ω₀} {f : H → ℝ} {Ω : Set H}
@@ -94,7 +94,7 @@ theorem hu_lemma24_ae {Ω₀ H : Type*} {mΩ₀ : MeasurableSpace Ω₀}
     ∀ᵐ ω ∂P, ((f (w ω) - sInf (f '' Ω)) / L) ^ (1 / p) ≤ ⟪g ω, w ω - wStar⟫_ℝ :=
   Optimization.ae_inner_sub_ge_of_hasHolderGrowth hf hwStar hg hfw
 
-/-- Repaired Lemma 2 (`\label{lemma2}`, `main.tex:1217-1222`, Hu et al. 2016 Lemma 2.4),
+/-- Repaired Lemma 7.3 (`main.tex:1217-1222`, Hu et al. 2016 Lemma 2.4),
 conditional expectation form. -/
 theorem hu_lemma24_condExp {Ω₀ H : Type*} {m mΩ₀ : MeasurableSpace Ω₀}
     [NormedAddCommGroup H] [InnerProductSpace ℝ H] {P : Measure Ω₀} [IsFiniteMeasure P]
@@ -109,7 +109,7 @@ theorem hu_lemma24_condExp {Ω₀ H : Type*} {m mΩ₀ : MeasurableSpace Ω₀}
       P[fun ω ↦ ⟪g ω, w ω - wStar⟫_ℝ | m] :=
   Optimization.le_condExp_inner_sub_of_hasHolderGrowth hm hf hwStar hg hfw hlhs_sm hint
 
-/-- Lemma 3 (`\label{lemma3}`, `main.tex:1225-1233`, Hu et al. 2016 Lemma 2.5): Robbins–Siegmund
+/-- Lemma 7.4 (`main.tex:1225-1233`, Hu et al. 2016 Lemma 2.5): Robbins–Siegmund
 convergence theorem with `β = 0`. -/
 theorem robbins_siegmund_zero_beta {Ω₀ : Type*} {mΩ₀ : MeasurableSpace Ω₀} {P : Measure Ω₀}
     [IsFiniteMeasure P] {ℱ : Filtration ℕ mΩ₀} {Y Z W : ℕ → Ω₀ → ℝ}
@@ -358,7 +358,7 @@ end Theorem3Helpers
 
 section Theorem3
 
-/-- **Theorem 3 (`\label{theorem3}`, `main.tex:468-472`) under conditional expectation
+/-- **Theorem 4.3 (`main.tex:468-472`) under conditional expectation
 assumptions** on a complete real inner product space `H`. -/
 theorem theorem3_of_condExp {Ω₀ H : Type*} {mΩ₀ : MeasurableSpace Ω₀} {P : Measure Ω₀}
     [IsProbabilityMeasure P] {ℱ : Filtration ℕ mΩ₀}
@@ -581,7 +581,7 @@ private lemma condExp_inner_proj_eq_zero_of_indep {Ω₀ H : Type*} {mF mΩ₀ :
   have hcongr := condExp_congr_ae (m := mF) hce_zero
   rw [condExp_zero] at hcongr; exact htower.symm.trans hcongr
 
-/-- **Theorem 3 (`\label{theorem3}`, `main.tex:468-472`) under independence and moment
+/-- **Theorem 4.3 (`main.tex:468-472`) under independence and moment
 assumptions** on a separable complete real inner product space `H`. -/
 theorem theorem3_of_indep {Ω₀ H : Type*} {mΩ₀ : MeasurableSpace Ω₀} {P : Measure Ω₀}
     [IsProbabilityMeasure P] {ℱ : Filtration ℕ mΩ₀}
@@ -650,7 +650,7 @@ theorem theorem3_of_indep {Ω₀ H : Type*} {mΩ₀ : MeasurableSpace Ω₀} {P 
     (fun k ↦ condExp_inner_proj_eq_zero_of_indep (ℱ.le k) (hg_meas k) (hg_sq k) (hr_meas k)
       (hs_meas k) (ContinuousLinearMap.snd ℝ H H) (hs_L2 k) (hindep k) (hs_mean k)) hrs_ce
 
-/-- **Theorem 3 (`\label{theorem3}`, `main.tex:468-472`) on `EuclideanSpace ℝ (Fin d)`** under
+/-- **Theorem 4.3 (`main.tex:468-472`) on `EuclideanSpace ℝ (Fin d)`** under
 conditional expectation assumptions with `V = d * σr ^ 2` and `W = d * σs ^ 2`. -/
 theorem theorem3 {Ω₀ : Type*} {mΩ₀ : MeasurableSpace Ω₀} {P : Measure Ω₀}
     [IsProbabilityMeasure P] {ℱ : Filtration ℕ mΩ₀} {d : ℕ}
@@ -676,7 +676,7 @@ theorem theorem3 {Ω₀ : Type*} {mΩ₀ : MeasurableSpace Ω₀} {P : Measure �
   (theorem3_of_condExp hf_meas hΩcl hΩcvx hf_hg hη hw_adp hw_step hw0_L2 hg_sm hg_qsg
     hr_sm hs_sm hr_L2 hs_L2 hr_ce hs_ce hr_sq_ce hs_sq_ce hgr_ce hgs_ce hrs_ce).2.2
 
-/-- **Theorem 3 (`\label{theorem3}`, `main.tex:468-472`) on `EuclideanSpace ℝ (Fin d)`** under
+/-- **Theorem 4.3 (`main.tex:468-472`) on `EuclideanSpace ℝ (Fin d)`** under
 independence and moment assumptions with `V = d * σr ^ 2` and `W = d * σs ^ 2`. -/
 theorem theorem3_indep {Ω₀ : Type*} {mΩ₀ : MeasurableSpace Ω₀} {P : Measure Ω₀}
     [IsProbabilityMeasure P] {ℱ : Filtration ℕ mΩ₀} {d : ℕ}
@@ -727,7 +727,7 @@ theorem stochErrorBound_stochOptStepSize {V W : ℝ} (hV : 0 ≤ V) (hW : 0 < W)
       mul_div_cancel₀ _ (Real.sqrt_pos.mpr (by linarith)).ne', sub_self]
   rw [hzero, zero_pow two_ne_zero, zero_div] at hsub; linarith
 
-/-- Corollary 2 (`\label{corollary2}`, `main.tex:486-491`), general form: for `0 ≤ V` and
+/-- Corollary 2 (`main.tex:486-491`), general form: for `0 ≤ V` and
 `0 < W`, `η^* = stochOptStepSize V W` minimizes `stochErrorBound V W η` over all `η > 0`. -/
 theorem stochOptStepSize_min {V W η : ℝ} (hV : 0 ≤ V) (hW : 0 < W) (hη : 0 < η) :
     stochErrorBound V W (stochOptStepSize V W) ≤ stochErrorBound V W η := by
@@ -746,7 +746,7 @@ theorem stochOptStepSize_min_eq_iff {V W η : ℝ} (hV : 0 ≤ V) (hW : 0 < W) (
   rw [stochOptStepSize_def, Real.sqrt_div hW.le, show V + 1 = 1 + V by ring]
   exact ⟨fun h ↦ eq_div_of_mul_eq hsq1V (by linarith), fun h ↦ by rw [h, mul_div_cancel₀ _ hsq1V]⟩
 
-/-- Lifting `stochOptStepSize_min` to the Theorem 3 objective bound
+/-- Lifting `stochOptStepSize_min` to the Theorem 4.3 objective bound
 `fStar + L * (stochErrorBound V W η) ^ p`. -/
 theorem stochObjBound_stochOptStepSize_le (fStar : ℝ) {p L V W η : ℝ}
     (hp : 0 ≤ p) (hL : 0 ≤ L) (hV : 0 ≤ V) (hW : 0 < W) (hη : 0 < η) :
@@ -756,7 +756,7 @@ theorem stochObjBound_stochOptStepSize_le (fStar : ℝ) {p L V W η : ℝ}
     (stochErrorBound_stochOptStepSize hV hW).symm ▸ Real.sqrt_nonneg _
   have hpow := Real.rpow_le_rpow hnn (stochOptStepSize_min hV hW hη) hp; gcongr
 
-/-- Corollary 2 (`\label{corollary2}`, `main.tex:486-491`) specialized to `V = d * σr ^ 2` and
+/-- Corollary 2 (`main.tex:486-491`) specialized to `V = d * σr ^ 2` and
 `W = d * σs ^ 2` (`0 < d`, `0 < σs`). -/
 theorem corollary2 {d : ℕ} (hd : 0 < d) {σr σs η : ℝ} (hσs : 0 < σs) (hη : 0 < η) :
     stochErrorBound ((d : ℝ) * σr ^ 2) ((d : ℝ) * σs ^ 2)

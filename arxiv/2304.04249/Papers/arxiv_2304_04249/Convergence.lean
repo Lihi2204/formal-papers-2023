@@ -11,6 +11,7 @@ module
 -/
 
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
+public import Mathlib.Probability.ConditionalProbability
 public import Papers.arxiv_2304_04249.Defs
 
 import Mathlib.Analysis.Calculus.ContDiff.Operations
@@ -51,29 +52,35 @@ spatial mean $r = R / S$.
   `variance_weightedDenominator_uniformWeight`, and `standardized_deviation_uniformWeight`.
 - **Dominated convergence for $\mathbf{E}[f]$, $\mathbf{E}[f^2]$, and $\mathrm{Var}(f)$**:
   `tendsto_integral_taylor_partialSum_of_ae_bound`, `memLp_weightedNumerator`,
-  `tendsto_integral_taylor_spatialMean`, `tendsto_integral_sq_taylor_spatialMean`,
-  `tendsto_integral_cauchy_spatialMean`, `tendsto_variance_taylor_spatialMean`,
-  `variance_spatialMean_le_integral_sq`, `tendsto_integral_taylor_of_pos_bound`, and
-  `tendsto_integral_taylor_of_Ioc_one_half_lt`.
+  `memLp_spatialMean`, `tendsto_integral_taylor_spatialMean`,
+  `tendsto_integral_sq_taylor_spatialMean`, `tendsto_integral_cauchy_spatialMean`,
+  `tendsto_variance_taylor_spatialMean`, `variance_spatialMean_eq_sub`,
+  `variance_spatialMean_le_integral_sq`, `tendsto_integral_taylor_of_pos_bound`,
+  `tendsto_integral_taylor_of_Ioc_one_half_lt`, and `tendsto_taylor_spatialMean_cond`.
 
 ## Source correspondence
 
 - `manuscript_arXiv.tex` (`arXiv:2304.04249v1`), Section 2.1:
-  - – (lines 171–188): bivariate Taylor expansion and `hasSum_*`.
-  -  (lines 189–196): `cauchyTerm`, Mertens' theorem, and square expansion.
-  - –, – (lines 197–223, 262–273):
+  - Eqs. (2)–(4) (lines 171–188): bivariate Taylor expansion and `hasSum_*`.
+  - Eq. (5) (lines 189–196): `cauchyTerm`, Mertens' theorem, and square expansion.
+  - Eqs. (6)–(9), Eqs. (11)–(12) (lines 197–223, 262–273):
     triangle bound, geometric majorants, ratio test, and $\alpha > 1/2$ criterion.
-  -  (lines 225–260): Hoeffding inequality for `weightedDenominator`, uniform
+  - Eq. (10) (lines 225–260): Hoeffding inequality for `weightedDenominator`, uniform
     weights bound, binomial mean/variance, and standardized deviation.
-  -  (lines 275–288): dominated convergence of partial sums for
+  - Eq. (13) (lines 275–288): dominated convergence of partial sums for
     $\mathbf{E}[f]$, $\mathbf{E}[f^2]$, Cauchy product partial sums, and $\sigma_f^2$.
 
 ## Formalization Notes
 
-None for Section 2.1.
+- Under the unconditional product measure $\mu$ with $\alpha < 1$, the zero-denominator event
+  $\{S = 0\}$ has positive probability $(1 - \alpha)^N$, on which Lean's totalization sets
+  `spatialMean = 0 / 0 = 0` (matching `taylorTermC = 0`). The manuscript (line 217) precludes
+  $S = 0$ by conditioning on at least one reported observation; `tendsto_taylor_spatialMean_cond`
+  and `tendsto_integral_taylor_of_Ioc_one_half_lt` establish the full convergence package in that
+  strictly positive denominator regime.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2304_04249
 
@@ -424,7 +431,8 @@ theorem hasSum_taylorTermC {mR mS R S : ℝ} (hmS : 0 < mS) (hS : |S - mS| < mS)
   have hsum : (R - mR) / S + mR / S = ratioMap (R, S) := by
     rw [ratioMap_apply, ← add_div, sub_add_cancel]
   rw [← hsum]
-  exact (hasSum_taylorTermA hmS hS).add (hasSum_taylorTermB hmS hS)
+  exact ((hasSum_taylorTermA hmS hS).add (hasSum_taylorTermB hmS hS)).congr_fun fun n ↦
+    taylorTermC_apply mR mS R S n
 
 /-- Identity $\sum_{n=0}^{\infty} a_n + \sum_{n=0}^{\infty} b_n = \sum_{n=0}^{\infty} c_n =
 R / S$ when $m_S > 0$ and $|S - m_S| < m_S$. -/
@@ -609,12 +617,12 @@ def cauchyTerm (u v : ℕ → ℝ) (n : ℕ) : ℝ :=
 
 /-- Definitional equation for `cauchyTerm`. -/
 theorem cauchyTerm_def (u v : ℕ → ℝ) (n : ℕ) :
-    cauchyTerm u v n = ∑ k ∈ Finset.range (n + 1), u k * v (n - k) := rfl
+    cauchyTerm u v n = ∑ k ∈ Finset.range (n + 1), u k * v (n - k) := by rfl
 
 /-- Evaluation of `cauchyTerm` at index $n$. -/
 @[simp, grind =]
 theorem cauchyTerm_apply (u v : ℕ → ℝ) (n : ℕ) :
-    cauchyTerm u v n = ∑ k ∈ Finset.range (n + 1), u k * v (n - k) := rfl
+    cauchyTerm u v n = ∑ k ∈ Finset.range (n + 1), u k * v (n - k) := by rfl
 
 private theorem sum_range_cauchyTerm_eq (u v : ℕ → ℝ) (N : ℕ) :
     ∑ n ∈ Finset.range (N + 1), cauchyTerm u v n =
@@ -1079,26 +1087,25 @@ theorem tendsto_integral_taylor_partialSum_of_ae_bound {Ω : Type*} [MeasurableS
     (Finset.aemeasurable_fun_sum (Finset.range N) fun n _ ↦
       aemeasurable_cauchyTerm_taylorTermC hR.aemeasurable hS mR mS n).aestronglyMeasurable
   have hf_meas : AEStronglyMeasurable f μ := by
-    have hdiv : f = R / S := rfl
+    have hdiv : f = R / S := funext fun ω ↦ ratioMap_apply (R ω, S ω)
     rw [hdiv]
     exact (hR.aemeasurable.div hS).aestronglyMeasurable
-  have hfN_bound : ∀ N, ∀ᵐ ω ∂μ, ‖fN N ω‖ ≤ bound1 ω := fun N ↦ by
-    filter_upwards [hdom] with ω hω
-    rw [Real.norm_eq_abs]
+  have hsum_abs_le : ∀ N ω, ((S ω = 0 → R ω = 0) ∧ (S ω ≠ 0 → |S ω - mS| / mS ≤ q)) →
+      ∑ n ∈ Finset.range N, |taylorTermC mR mS (R ω) (S ω) n| ≤ bound1 ω := fun N ω hω ↦ by
     calc
-      |fN N ω| ≤ ∑ n ∈ Finset.range N, |taylorTermC mR mS (R ω) (S ω) n| :=
-        Finset.abs_sum_le_sum_abs _ _
-      _ ≤ ∑ n ∈ Finset.range N, (|R ω| / mS) * q ^ n :=
-        Finset.sum_le_sum fun n _ ↦ taylorTermC_abs_le_of_dom hmS hω n
+      ∑ n ∈ Finset.range N, |taylorTermC mR mS (R ω) (S ω) n|
+          ≤ ∑ n ∈ Finset.range N, (|R ω| / mS) * q ^ n :=
+            Finset.sum_le_sum fun n _ ↦ taylorTermC_abs_le_of_dom hmS hω n
       _ = (|R ω| / mS) * ∑ n ∈ Finset.range N, q ^ n := by rw [← Finset.mul_sum]
       _ ≤ (|R ω| / mS) * (1 - q)⁻¹ := by
           refine mul_le_mul_of_nonneg_left ?_ (by positivity)
           exact ((summable_geometric_of_lt_one hq0 hq1).sum_le_tsum (Finset.range N)
             fun _ _ ↦ pow_nonneg hq0 _).trans_eq (tsum_geometric_of_lt_one hq0 hq1)
-      _ = bound1 ω := by
-          simp only [bound1, C1]
-          rw [mul_inv, div_eq_mul_inv]
-          ring
+      _ = bound1 ω := by simp only [bound1, C1]; rw [mul_inv, div_eq_mul_inv]; ring
+  have hfN_bound : ∀ N, ∀ᵐ ω ∂μ, ‖fN N ω‖ ≤ bound1 ω := fun N ↦ by
+    filter_upwards [hdom] with ω hω
+    rw [Real.norm_eq_abs]
+    exact (Finset.abs_sum_le_sum_abs _ _).trans (hsum_abs_le N ω hω)
   have hfN_lim : ∀ᵐ ω ∂μ, Tendsto (fun N ↦ fN N ω) atTop (𝓝 (f ω)) := by
     filter_upwards [hdom] with ω hω
     exact (hasSum_taylorTermC_of_dom hmS hq1 hω).tendsto_sum_nat
@@ -1108,52 +1115,17 @@ theorem tendsto_integral_taylor_partialSum_of_ae_bound {Ω : Type*} [MeasurableS
     have h1 : |gN N ω| ≤ ∑ n ∈ Finset.range N,
         cauchyTerm (fun k ↦ |taylorTermC mR mS (R ω) (S ω) k|)
           (fun k ↦ |taylorTermC mR mS (R ω) (S ω) k|) n := by
-      calc
-        |gN N ω| ≤ ∑ n ∈ Finset.range N,
-            |cauchyTerm (taylorTermC mR mS (R ω) (S ω))
-              (taylorTermC mR mS (R ω) (S ω)) n| := Finset.abs_sum_le_sum_abs _ _
-        _ ≤ ∑ n ∈ Finset.range N,
-            ∑ k ∈ Finset.range (n + 1),
-              |taylorTermC mR mS (R ω) (S ω) k| *
-                |taylorTermC mR mS (R ω) (S ω) (n - k)| := by
-            refine Finset.sum_le_sum fun n _ ↦ ?_
-            calc
-              |∑ k ∈ Finset.range (n + 1),
-                  taylorTermC mR mS (R ω) (S ω) k *
-                    taylorTermC mR mS (R ω) (S ω) (n - k)|
-                  ≤ ∑ k ∈ Finset.range (n + 1),
-                      |taylorTermC mR mS (R ω) (S ω) k *
-                        taylorTermC mR mS (R ω) (S ω) (n - k)| :=
-                    Finset.abs_sum_le_sum_abs _ _
-              _ = ∑ k ∈ Finset.range (n + 1),
-                      |taylorTermC mR mS (R ω) (S ω) k| *
-                        |taylorTermC mR mS (R ω) (S ω) (n - k)| := by
-                    simp_rw [abs_mul]
+      refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun n _ ↦ ?_)
+      exact (Finset.abs_sum_le_sum_abs _ _).trans_eq (by simp_rw [abs_mul]; rfl)
     have h2 : ∑ n ∈ Finset.range N,
         cauchyTerm (fun k ↦ |taylorTermC mR mS (R ω) (S ω) k|)
           (fun k ↦ |taylorTermC mR mS (R ω) (S ω) k|) n ≤
         (∑ k ∈ Finset.range N, |taylorTermC mR mS (R ω) (S ω) k|) ^ 2 :=
       sum_range_cauchyTerm_abs_le _ (fun _ ↦ abs_nonneg _) N
-    have h3 : ∑ k ∈ Finset.range N, |taylorTermC mR mS (R ω) (S ω) k| ≤ bound1 ω := by
-      calc
-        ∑ k ∈ Finset.range N, |taylorTermC mR mS (R ω) (S ω) k|
-            ≤ ∑ k ∈ Finset.range N, (|R ω| / mS) * q ^ k :=
-              Finset.sum_le_sum fun k _ ↦ taylorTermC_abs_le_of_dom hmS hω k
-        _ = (|R ω| / mS) * ∑ k ∈ Finset.range N, q ^ k := by rw [← Finset.mul_sum]
-        _ ≤ (|R ω| / mS) * (1 - q)⁻¹ := by
-            refine mul_le_mul_of_nonneg_left ?_ (by positivity)
-            exact ((summable_geometric_of_lt_one hq0 hq1).sum_le_tsum (Finset.range N)
-              fun _ _ ↦ pow_nonneg hq0 _).trans_eq (tsum_geometric_of_lt_one hq0 hq1)
-        _ = bound1 ω := by
-            simp only [bound1, C1]
-            rw [mul_inv, div_eq_mul_inv]
-            ring
     have h4 : (∑ k ∈ Finset.range N, |taylorTermC mR mS (R ω) (S ω) k|) ^ 2 ≤
         (bound1 ω) ^ 2 :=
-      pow_le_pow_left₀ (Finset.sum_nonneg fun _ _ ↦ abs_nonneg _) h3 2
-    have hsq : bound1 ω ^ 2 = bound2 ω := by
-      simp only [bound1, bound2, mul_pow, sq_abs]
-    exact h1.trans (h2.trans (h4.trans_eq hsq))
+      pow_le_pow_left₀ (Finset.sum_nonneg fun _ _ ↦ abs_nonneg _) (hsum_abs_le N ω hω) 2
+    exact h1.trans (h2.trans (h4.trans_eq (by simp only [bound1, bound2, mul_pow, sq_abs])))
   have hgN_lim : ∀ᵐ ω ∂μ, Tendsto (fun N ↦ gN N ω) atTop (𝓝 (f ω ^ 2)) := by
     filter_upwards [hdom] with ω hω
     exact (hasSum_cauchyTerm_of_dom hmS hq1 hω).tendsto_sum_nat
@@ -1295,11 +1267,17 @@ private lemma spatialMean_taylor_summary {ι Ω : Type*} [Fintype ι] [Nonempty 
     aemeasurable_weightedDenominator fun i ↦ (hs i).aemeasurable
   have hmain := tendsto_integral_taylor_partialSum_of_ae_bound (mR := mR)
     hR hS (by linarith) hq0 hq1 hdom
-  have heq : (fun ω ↦ ratioMap (weightedNumerator β s r ω, weightedDenominator β s ω)) =
-      spatialMean β s r :=
-    funext fun ω ↦ (spatialMean_eq_ratioMap β s r ω).symm
-  rw [heq] at hmain
+  simp_rw [← spatialMean_eq_ratioMap] at hmain
   exact hmain
+
+/-- Under $\alpha > 1/2$, strictly positive weights summing to $1$, Bernoulli indicators $s_i$,
+and $r_i \in L^2(\mu)$, `spatialMean β s r` belongs to $L^2(\mu)$. -/
+theorem memLp_spatialMean {ι Ω : Type*} [Fintype ι] [Nonempty ι] [MeasurableSpace Ω]
+    {μ : Measure Ω} [IsProbabilityMeasure μ] {β : ι → ℝ} {α : ℝ} {s r : ι → Ω → ℝ}
+    (hα : 1 / 2 < α) (hβ_pos : ∀ i, 0 < β i) (hβ_sum : ∑ i, β i = 1)
+    (hs : ∀ i, IsBernoulliIndicator μ α (s i)) (hr : ∀ i, MemLp (r i) 2 μ) :
+    MemLp (spatialMean β s r) 2 μ :=
+  (spatialMean_taylor_summary 0 hα hβ_pos hβ_sum hs hr).1
 
 /-- Convergence of the Taylor partial-sum expectations $\mathbf{E}[f_N] \to \mathbf{E}[r]$ for
 `spatialMean β s r` whenever $\alpha > 1/2$, weights are strictly positive with sum $1$, and each
@@ -1356,13 +1334,22 @@ theorem tendsto_variance_taylor_spatialMean {ι Ω : Type*} [Fintype ι] [Nonemp
       atTop (𝓝 (variance (spatialMean β s r) μ)) :=
   (spatialMean_taylor_summary mR hα hβ_pos hβ_sum hs hr).2.2.2.2
 
-/-- Variance bound $\sigma_f^2 = \mathbf{E}[f^2] - (\mathbf{E}[f])^2 \le \mathbf{E}[f^2]$
-for `spatialMean β s r`. -/
+/-- Equation (13) variance identity $\sigma_f^2 = \mathbf{E}[f^2] - (\mathbf{E}[f])^2$ for
+`spatialMean β s r ∈ L²(μ)`. -/
+theorem variance_spatialMean_eq_sub {ι Ω : Type*} [Fintype ι] [MeasurableSpace Ω]
+    {μ : Measure Ω} [IsProbabilityMeasure μ] {β : ι → ℝ} {s r : ι → Ω → ℝ}
+    (hmem : MemLp (spatialMean β s r) 2 μ) :
+    variance (spatialMean β s r) μ =
+      (∫ ω, spatialMean β s r ω ^ 2 ∂μ) - (∫ ω, spatialMean β s r ω ∂μ) ^ 2 :=
+  variance_eq_sub hmem
+
+/-- Equation (13) variance bound $\sigma_f^2 = \mathbf{E}[f^2] - (\mathbf{E}[f])^2 \le
+\mathbf{E}[f^2]$ for `spatialMean β s r ∈ L²(μ)`. -/
 theorem variance_spatialMean_le_integral_sq {ι Ω : Type*} [Fintype ι] [MeasurableSpace Ω]
     {μ : Measure Ω} [IsProbabilityMeasure μ] {β : ι → ℝ} {s r : ι → Ω → ℝ}
-    (hs : ∀ i, AEMeasurable (s i) μ) (hr : ∀ i, AEMeasurable (r i) μ) :
+    (hmem : MemLp (spatialMean β s r) 2 μ) :
     variance (spatialMean β s r) μ ≤ ∫ ω, spatialMean β s r ω ^ 2 ∂μ :=
-  variance_le_expectation_sq (aemeasurable_spatialMean hs hr).aestronglyMeasurable
+  variance_le_expectation_sq hmem.aestronglyMeasurable
 
 /-- General dominated convergence theorem in the strictly positive denominator regime
 ($S(\omega) > 0$ and $|S(\omega) - m_S| / m_S \le q < 1$ a.e.). -/
@@ -1430,6 +1417,74 @@ theorem tendsto_integral_taylor_of_Ioc_one_half_lt {Ω : Type*} [MeasurableSpace
   filter_upwards [hω_ae] with ω hω
   exact ⟨lt_of_lt_of_le hβmin hω.1,
     (abs_sub_div_le_uniform_bound hα hβmin hω.1 hω.2).1⟩
+
+/-- Conditional Taylor convergence on the strictly positive denominator event $\{S > 0\}$:
+in the setting of Section 2.1 (`manuscript_arXiv.tex`, lines 216–218) where $S = 0$ is precluded,
+conditioning $\mu$ on $\{\omega \mid 0 < S(\omega)\}$ gives a probability measure $\mu'$ with
+$0 < S(\omega)$ a.e., `spatialMean β s r ∈ L²(μ')`, convergence of all Taylor and Cauchy partial-sum
+moments and variances, and $\mathrm{Var}_{\mu'}(r) \le \mathbf{E}_{\mu'}[r^2]$. -/
+theorem tendsto_taylor_spatialMean_cond {ι Ω : Type*} [Fintype ι] [Nonempty ι]
+    [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ] {β : ι → ℝ} {α : ℝ}
+    {s r : ι → Ω → ℝ} (mR : ℝ) (hα : 1 / 2 < α) (hβ_pos : ∀ i, 0 < β i)
+    (hβ_sum : ∑ i, β i = 1) (hs : ∀ i, IsBernoulliIndicator μ α (s i))
+    (hr : ∀ i, MemLp (r i) 2 μ) :
+    let μ' : Measure Ω := μ[| {ω | 0 < weightedDenominator β s ω}]
+    IsProbabilityMeasure μ' ∧
+      (∀ᵐ ω ∂μ', 0 < weightedDenominator β s ω) ∧
+      MemLp (spatialMean β s r) 2 μ' ∧
+      Tendsto (fun N ↦
+          ∫ ω, ∑ n ∈ Finset.range N,
+            taylorTermC mR α (weightedNumerator β s r ω) (weightedDenominator β s ω) n ∂μ')
+        atTop (𝓝 (∫ ω, spatialMean β s r ω ∂μ')) ∧
+      Tendsto (fun N ↦
+          ∫ ω, (∑ n ∈ Finset.range N,
+            taylorTermC mR α (weightedNumerator β s r ω) (weightedDenominator β s ω) n) ^ 2 ∂μ')
+        atTop (𝓝 (∫ ω, spatialMean β s r ω ^ 2 ∂μ')) ∧
+      Tendsto (fun N ↦
+          ∫ ω, ∑ n ∈ Finset.range N,
+            cauchyTerm
+              (taylorTermC mR α (weightedNumerator β s r ω) (weightedDenominator β s ω))
+              (taylorTermC mR α (weightedNumerator β s r ω) (weightedDenominator β s ω)) n ∂μ')
+        atTop (𝓝 (∫ ω, spatialMean β s r ω ^ 2 ∂μ')) ∧
+      Tendsto (fun N ↦
+          variance (fun ω ↦ ∑ n ∈ Finset.range N,
+            taylorTermC mR α (weightedNumerator β s r ω) (weightedDenominator β s ω) n) μ')
+        atTop (𝓝 (variance (spatialMean β s r) μ')) ∧
+      variance (spatialMean β s r) μ' ≤ ∫ ω, spatialMean β s r ω ^ 2 ∂μ' := by
+  intro μ'
+  let A : Set Ω := {ω | 0 < weightedDenominator β s ω}
+  have hS_meas : AEMeasurable (weightedDenominator β s) μ :=
+    aemeasurable_weightedDenominator fun i ↦ (hs i).aemeasurable
+  have hA_ne0 : μ A ≠ 0 := fun hA0 ↦ by
+    have hnonpos : ∀ᵐ ω ∂μ, weightedDenominator β s ω ≤ 0 := by
+      rw [ae_iff]; simpa [A, not_le] using hA0
+    have hzero : ∀ᵐ ω ∂μ, weightedDenominator β s ω = 0 := by
+      filter_upwards [hnonpos,
+        weightedDenominator_nonneg_ae (fun i ↦ (hβ_pos i).le) hs] with ω h1 h2
+      exact le_antisymm h1 h2
+    have hint0 := integral_eq_zero_of_ae hzero
+    rw [integral_weightedDenominator_eq_alpha hβ_sum hs] at hint0
+    linarith
+  have : IsProbabilityMeasure μ' := cond_isProbabilityMeasure hA_ne0
+  have hA_ae : ∀ᵐ ω ∂μ', 0 < weightedDenominator β s ω :=
+    ae_cond_mem₀ (hS_meas.nullMeasurable measurableSet_Ioi)
+  have hR_mem : MemLp (weightedNumerator β s r) 2 μ' :=
+    ((memLp_weightedNumerator hs hr).restrict A).smul_measure (ENNReal.inv_ne_top.mpr hA_ne0)
+  let βmin : ℝ := Finset.inf' Finset.univ Finset.univ_nonempty β
+  have hle1 : ∀ᵐ ω ∂μ', weightedDenominator β s ω ≤ 1 := by
+    have h1 := weightedDenominator_le_sum_ae (fun i ↦ (hβ_pos i).le) hs
+    rw [hβ_sum] at h1
+    exact h1.filter_mono cond_absolutelyContinuous.ae_le
+  have hbool : ∀ᵐ ω ∂μ', ∀ i, s i ω = 0 ∨ s i ω = 1 :=
+    (ae_all_iff.mpr fun i ↦ (hs i).ae_eq_zero_or_one).filter_mono cond_absolutelyContinuous.ae_le
+  have hbound' : ∀ᵐ ω ∂μ', βmin ≤ weightedDenominator β s ω ∧ weightedDenominator β s ω ≤ 1 := by
+    filter_upwards [hA_ae, hle1, hbool] with ω hpos hhi hω_bool
+    exact ⟨inf'_le_weightedDenominator_of_ne_zero hβ_pos hω_bool hpos.ne', hhi⟩
+  have hmain := tendsto_integral_taylor_of_Ioc_one_half_lt (mR := mR) hR_mem
+    (hS_meas.mono_ac cond_absolutelyContinuous) hα
+    ⟨βmin, (Finset.lt_inf'_iff Finset.univ_nonempty).mpr fun i _ ↦ hβ_pos i, hbound'⟩
+  simp_rw [← spatialMean_eq_ratioMap] at hmain
+  exact ⟨inferInstance, hA_ae, hmain⟩
 
 end DominatedConvergence
 

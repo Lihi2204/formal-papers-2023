@@ -54,17 +54,17 @@ to shifted classical Meixner polynomials.
 ## Source correspondence
 
 Source file: `main.tex` (`arXiv:2306.05371v1`), Subsection 2.1:
-* `\eqref{AMPP_4F3}` (lines 107–117): `eval_assocMeixnerPollaczekPoly_eq_sum_terminating4F3One`,
+* `(2.2)` (lines 107–117): `eval_assocMeixnerPollaczekPoly_eq_sum_terminating4F3One`,
   `eval_assocMeixnerPollaczekPoly_eq_sum_generalized`.
-* Proposition 2.1, `\eqref{AMP_4F3}` (lines 130–144): `eval_assocMeixnerPoly_eq_doubleSum`,
+* Proposition 2.1, `(2.5)` (lines 130–144): `eval_assocMeixnerPoly_eq_doubleSum`,
   `eval_assocMeixnerPoly_eq_sum_terminating4F3One`, `eval_assocMeixnerPoly_eq_sum_generalized`,
   `eval_assocMeixnerPoly_real_eq_sum_terminating4F3One`.
-* `\eqref{AMP_4F3_2}` (lines 145–157): `eval_assocMeixnerPoly_eq_doubleSum_tilde`,
+* `(2.6)` (lines 145–157): `eval_assocMeixnerPoly_eq_doubleSum_tilde`,
   `eval_assocMeixnerPoly_eq_sum_terminating4F3One_tilde`,
   `eval_assocMeixnerPoly_eq_sum_generalized_tilde`.
-* `\eqref{Meixner_poly}` (lines 157–165): `eval_meixnerPoly_eq_sum_choose`,
+* `(2.7)` (lines 157–165): `eval_meixnerPoly_eq_sum_choose`,
   `eval_meixnerPoly_eq_terminatingGeneralized`, `eval_meixnerPoly_eq_ordinaryHypergeometric`.
-* `\eqref{MP_2}` and connection formula (lines 166–179):
+* `(2.8)` and connection formula (lines 166–179):
   `assocMeixnerPoly_one_sub_eq_meixnerPoly`, `eval_assocMeixnerPoly_one_sub_eq_meixnerPoly`,
   `eval_assocMeixnerPoly_one_sub_eq_sum`, `eval_assocMeixnerPoly_one_sub_eq_ordinaryHypergeometric`.
 
@@ -78,6 +78,7 @@ open Finset
 
 /-- Pole-free bivariate hypergeometric summand for the associated Meixner polynomial expansion in
 powers of $(1 - c) / c$, supported on $k + j \le n$. -/
+@[nolint defsWithUnderscore]
 noncomputable def ampTerm (K : Type*) [Field K] (x β γ : K) (n k j : ℕ) : K :=
   if k + j ≤ n then
     (-1 : K) ^ j / (((n - k - j).factorial : K) * (j.factorial : K)) *

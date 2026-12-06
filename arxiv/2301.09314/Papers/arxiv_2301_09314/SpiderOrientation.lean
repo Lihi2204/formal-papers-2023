@@ -898,18 +898,23 @@ instance instHasGroupoidOrientationPreservingSpiderConfiguration (A B C : Plane)
     · rw [atlas_spiderConfiguration_eq_empty hne] at he
       exact absurd he (Set.notMem_empty e)
 
+section
+open TauCeti (isOrientedAtlas_atlas Orientable)
+
 /-- The explicit atlas of `SpiderConfiguration` is a smooth oriented atlas (`IsOrientedAtlas`). -/
 theorem isOrientedAtlas_spider (A B C : Plane) (a₁ b₁ a₂ b₂ a₃ b₃ : ℝ)
     [Fact (IsGenericSpider A B C a₁ b₁ a₂ b₂ a₃ b₃)] :
     TauCeti.IsOrientedAtlas 𝓘(ℝ, Plane) ∞
       (atlas Plane (SpiderConfiguration A B C a₁ b₁ a₂ b₂ a₃ b₃)) :=
-  TauCeti.isOrientedAtlas_atlas 𝓘(ℝ, Plane) ∞ (SpiderConfiguration A B C a₁ b₁ a₂ b₂ a₃ b₃)
+  isOrientedAtlas_atlas 𝓘(ℝ, Plane) ∞ (SpiderConfiguration A B C a₁ b₁ a₂ b₂ a₃ b₃)
 
 /-- `SpiderConfiguration` is orientable under `[Fact (IsGenericSpider ...)]`. -/
 theorem spiderOrientable (A B C : Plane) (a₁ b₁ a₂ b₂ a₃ b₃ : ℝ)
     [Fact (IsGenericSpider A B C a₁ b₁ a₂ b₂ a₃ b₃)] :
     TauCeti.Orientable 𝓘(ℝ, Plane) (SpiderConfiguration A B C a₁ b₁ a₂ b₂ a₃ b₃) :=
-  TauCeti.Orientable.of_hasGroupoid
+  Orientable.of_hasGroupoid
+
+end
 
 /-- Canonical smooth manifold orientation on `SpiderConfiguration`. -/
 noncomputable def spiderOrientation (A B C : Plane) (a₁ b₁ a₂ b₂ a₃ b₃ : ℝ)

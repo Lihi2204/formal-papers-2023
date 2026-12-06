@@ -18,126 +18,121 @@ public import Papers.arxiv_2309_07703.CausalEntropy
 /-!
 # Running Example: Comparing Observational Mutual Information and Causal Information Gain
 
-Formalization of Section 3 (`\label{sec:example}`, `\label{ex:example-scm}`,
-`\label{fig:example-scm}`, `\label{table:mi-example}`), Section 5.1
-(`\label{sec:app-macro-selec}`, `\label{table:hc-example}`), and Appendix A
-(`\label{appendix:computations_example}`) of
+Formalization of Section 3 (Example 1, Figure 1, Table 1), Section 5.1 (Table 2), and Appendix A of
 Francisco Nunes Ferreira Quialheiro Simoes, Mehdi Dastani, and Thijs van Ommen,
 *Causal Entropy and Information Gain for Measuring Causal Control* (`arXiv:2309.07703v1`).
 
 ## Main declarations
 
-- **Running example SCM (`\label{ex:example-scm}`, `\label{fig:example-scm}`)**:
-  - `InformationTheory.RunningExampleVar`: endogenous variable indices $\{W, X_1, X_2, Y\}$.
-  - `InformationTheory.RunningExampleRange`: endogenous value ranges ($W, X_2 \in \mathrm{Fin}\ 2$
-    and $X_1, Y \in \mathrm{Fin}\ 3$).
-  - `InformationTheory.runningExampleGraph`,
-    `InformationTheory.isAcyclic_runningExampleGraph`: directed acyclic causal graph with edges
-    $W \to X_1$, $W \to Y$, and $X_2 \to Y$.
-  - `InformationTheory.runningExampleQ`, `InformationTheory.runningExampleSCM`: the ice-cream shop
-    structural causal model with noise parameter $q = 1 / 2^6 = 1 / 64$.
-- **Observational distributions, entropies, and mutual information (`\label{table:mi-example}`,
-  `\label{appendix:computations_example}`)**:
-  - `InformationTheory.entailedMarginal_runningExampleSCM_W`,
-    `InformationTheory.entailedMarginal_runningExampleSCM_X2`,
-    `InformationTheory.entailedMarginal_runningExampleSCM_Y_zero`,
-    `InformationTheory.entailedMarginal_runningExampleSCM_Y_one`,
-    `InformationTheory.entailedMarginal_runningExampleSCM_Y_two`,
-    `InformationTheory.entailedMarginal_runningExampleSCM_X1_zero`,
-    `InformationTheory.entailedMarginal_runningExampleSCM_X1_one`,
-    `InformationTheory.entailedMarginal_runningExampleSCM_X1_two`: exact observational marginals of
-    $W, X_2, Y, X_1$.
-  - `InformationTheory.varEntropy_runningExampleSCM_W`,
-    `InformationTheory.varEntropy_runningExampleSCM_Y`,
-    `InformationTheory.varCondEntropy_runningExampleSCM_Y_W`,
-    `InformationTheory.varCondEntropyPointwise_runningExampleSCM_Y_X1_one`,
-    `InformationTheory.varCondEntropy_runningExampleSCM_Y_X1_eq_weighted_sum`,
-    `InformationTheory.varCondEntropy_runningExampleSCM_Y_X1`,
-    `InformationTheory.varCondEntropy_runningExampleSCM_Y_X2`: exact closed-form expressions for
-    $H(W)$, $H(Y)$, $H(Y \mid W)$, $H(Y \mid X_1 = 1)$, $H(Y \mid X_1)$, and $H(Y \mid X_2)$.
-  - `InformationTheory.varMutualInfo_runningExampleSCM_Y_W`,
-    `InformationTheory.varMutualInfo_runningExampleSCM_Y_X2`,
-    `InformationTheory.varMutualInfo_runningExampleSCM_Y_X1_lt_Y_W`,
-    `InformationTheory.varMutualInfo_runningExampleSCM_Y_X2_lt_Y_X1`: exact mutual information
-    formulas and strict observational ranking $I(Y; X_2) < I(Y; X_1) < I(Y; W)$.
+- **Running example SCM (Section 3, Example 1, Figure 1)**:
+  - `Papers.arxiv_2309_07703.RunningExampleVar`: endogenous variable indices $\{W, X_1, X_2, Y\}$.
+  - `Papers.arxiv_2309_07703.RunningExampleRange`: endogenous value ranges
+    ($W, X_2 \in \mathrm{Fin}\ 2$ and $X_1, Y \in \mathrm{Fin}\ 3$).
+  - `Papers.arxiv_2309_07703.runningExampleGraph`,
+    `Papers.arxiv_2309_07703.isAcyclic_runningExampleGraph`: directed acyclic causal graph with
+    edges $W \to X_1$, $W \to Y$, and $X_2 \to Y$.
+  - `Papers.arxiv_2309_07703.runningExampleQ`, `Papers.arxiv_2309_07703.runningExampleSCM`: the
+    ice-cream shop structural causal model with noise parameter $q = 1 / 2^6 = 1 / 64$.
+- **Observational distributions, entropies, and mutual information (Table 1, Appendix A)**:
+  - `Papers.arxiv_2309_07703.entailedMarginal_runningExampleSCM_W`,
+    `Papers.arxiv_2309_07703.entailedMarginal_runningExampleSCM_X2`,
+    `Papers.arxiv_2309_07703.entailedMarginal_runningExampleSCM_Y_zero`,
+    `Papers.arxiv_2309_07703.entailedMarginal_runningExampleSCM_Y_one`,
+    `Papers.arxiv_2309_07703.entailedMarginal_runningExampleSCM_Y_two`,
+    `Papers.arxiv_2309_07703.entailedMarginal_runningExampleSCM_X1_zero`,
+    `Papers.arxiv_2309_07703.entailedMarginal_runningExampleSCM_X1_one`,
+    `Papers.arxiv_2309_07703.entailedMarginal_runningExampleSCM_X1_two`: exact observational
+    marginals of $W, X_2, Y, X_1$.
+  - `Papers.arxiv_2309_07703.varEntropy_runningExampleSCM_W`,
+    `Papers.arxiv_2309_07703.varEntropy_runningExampleSCM_Y`,
+    `Papers.arxiv_2309_07703.varCondEntropy_runningExampleSCM_Y_W`,
+    `Papers.arxiv_2309_07703.varCondEntropyPointwise_runningExampleSCM_Y_X1_one`,
+    `Papers.arxiv_2309_07703.varCondEntropy_runningExampleSCM_Y_X1_eq_weighted_sum`,
+    `Papers.arxiv_2309_07703.varCondEntropy_runningExampleSCM_Y_X1`,
+    `Papers.arxiv_2309_07703.varCondEntropy_runningExampleSCM_Y_X2`: exact closed-form expressions
+    for $H(W)$, $H(Y)$, $H(Y \mid W)$, $H(Y \mid X_1 = 1)$, $H(Y \mid X_1)$, and $H(Y \mid X_2)$.
+  - `Papers.arxiv_2309_07703.varMutualInfo_runningExampleSCM_Y_W`,
+    `Papers.arxiv_2309_07703.varMutualInfo_runningExampleSCM_Y_X2`,
+    `Papers.arxiv_2309_07703.varMutualInfo_runningExampleSCM_Y_X1_lt_Y_W`,
+    `Papers.arxiv_2309_07703.varMutualInfo_runningExampleSCM_Y_X2_lt_Y_X1`: exact mutual
+    information formulas and strict observational ranking $I(Y; X_2) < I(Y; X_1) < I(Y; W)$.
 - **Interventional distributions, causal entropy, and causal information gain
-  (`\label{sec:app-macro-selec}`, `\label{table:hc-example}`,
-  `\label{appendix:computations_example}`)**:
-  - `InformationTheory.not_hasTotalCausalEffect_runningExampleSCM_X1_Y`,
-    `InformationTheory.hasTotalCausalEffect_runningExampleSCM_X2_Y`,
-    `InformationTheory.hasTotalCausalEffect_runningExampleSCM_W_Y`,
-    `InformationTheory.hasTotalCausalEffect_runningExampleSCM_W_X1`: total causal effect relations
-    in `runningExampleSCM`.
-  - `InformationTheory.postInterventionEntropy_runningExampleSCM_Y_X1`,
-    `InformationTheory.postInterventionEntropy_runningExampleSCM_Y_X2`,
-    `InformationTheory.causalEntropy_runningExampleSCM_Y_X1`,
-    `InformationTheory.causalEntropy_runningExampleSCM_Y_X2`: protocol-independent interventional
-    and causal entropies $H_c(Y \mid \mathrm{do}(X_1 \sim X_1')) = H(Y) = 2 - \frac{3}{8}\log_2 3$
-    and $H_c(Y \mid \mathrm{do}(X_2 \sim X_2')) = 1$.
-  - `InformationTheory.causalInfoGain_runningExampleSCM_Y_X1`,
-    `InformationTheory.causalInfoGain_runningExampleSCM_Y_X2`,
-    `InformationTheory.causalInfoGain_runningExampleSCM_Y_X2_pos`,
-    `InformationTheory.causalInfoGain_runningExampleSCM_Y_X1_lt_Y_X2`,
-    `InformationTheory.runningExampleSCM_mutualInfo_vs_causalInfoGain`: protocol-independent causal
-    information gains $I_c(Y \mid \mathrm{do}(X_1 \sim X_1')) = 0$ and
+  (Section 5.1, Table 2, Appendix A)**:
+  - `Papers.arxiv_2309_07703.not_hasTotalCausalEffect_runningExampleSCM_X1_Y`,
+    `Papers.arxiv_2309_07703.hasTotalCausalEffect_runningExampleSCM_X2_Y`,
+    `Papers.arxiv_2309_07703.hasTotalCausalEffect_runningExampleSCM_W_Y`,
+    `Papers.arxiv_2309_07703.hasTotalCausalEffect_runningExampleSCM_W_X1`: total causal effect
+    relations in `runningExampleSCM`.
+  - `Papers.arxiv_2309_07703.postInterventionEntropy_runningExampleSCM_Y_X1`,
+    `Papers.arxiv_2309_07703.postInterventionEntropy_runningExampleSCM_Y_X2`,
+    `Papers.arxiv_2309_07703.causalEntropy_runningExampleSCM_Y_X1`,
+    `Papers.arxiv_2309_07703.causalEntropy_runningExampleSCM_Y_X2`: protocol-independent
+    interventional and causal entropies
+    $H_c(Y \mid \mathrm{do}(X_1 \sim X_1')) = H(Y) = 2 - \frac{3}{8}\log_2 3$ and
+    $H_c(Y \mid \mathrm{do}(X_2 \sim X_2')) = 1$.
+  - `Papers.arxiv_2309_07703.causalInfoGain_runningExampleSCM_Y_X1`,
+    `Papers.arxiv_2309_07703.causalInfoGain_runningExampleSCM_Y_X2`,
+    `Papers.arxiv_2309_07703.causalInfoGain_runningExampleSCM_Y_X2_pos`,
+    `Papers.arxiv_2309_07703.causalInfoGain_runningExampleSCM_Y_X1_lt_Y_X2`,
+    `Papers.arxiv_2309_07703.runningExampleSCM_mutualInfo_vs_causalInfoGain`: protocol-independent
+    causal information gains $I_c(Y \mid \mathrm{do}(X_1 \sim X_1')) = 0$ and
     $I_c(Y \mid \mathrm{do}(X_2 \sim X_2')) = 1 - \frac{3}{8}\log_2 3 > 0$, proving the strict
     ranking reversal between observational mutual information ($I(Y; X_2) < I(Y; X_1)$) and causal
-    information gain ($I_c(Y \mid \mathrm{do}(X_1 \sim X_1')) <
-    I_c(Y \mid \mathrm{do}(X_2 \sim X_2'))$).
+    information gain
+    ($I_c(Y \mid \mathrm{do}(X_1 \sim X_1')) < I_c(Y \mid \mathrm{do}(X_2 \sim X_2'))$).
 
 ## Source correspondence
 
-- `\label{sec:example}`, `\label{ex:example-scm}`, `\label{fig:example-scm}`
-  (`ecai23_article.tex:262-315`):
-  `InformationTheory.RunningExampleVar`,
-  `InformationTheory.RunningExampleRange`,
-  `InformationTheory.runningExampleGraph`,
-  `InformationTheory.isAcyclic_runningExampleGraph`,
-  `InformationTheory.runningExampleQ`,
-  `InformationTheory.runningExampleSCM`
-- `\label{table:mi-example}` (`ecai23_article.tex:321-337`):
-  `InformationTheory.varEntropy_runningExampleSCM_Y`,
-  `InformationTheory.varCondEntropy_runningExampleSCM_Y_X1`,
-  `InformationTheory.varCondEntropy_runningExampleSCM_Y_X2`,
-  `InformationTheory.varMutualInfo_runningExampleSCM_Y_W`,
-  `InformationTheory.varMutualInfo_runningExampleSCM_Y_X2`,
-  `InformationTheory.varMutualInfo_runningExampleSCM_Y_X1`,
-  `InformationTheory.varMutualInfo_runningExampleSCM_Y_X1_lt_Y_W`,
-  `InformationTheory.varMutualInfo_runningExampleSCM_Y_X2_lt_Y_X1`
-- `\label{sec:app-macro-selec}`, `\label{table:hc-example}` (`ecai23_article.tex:450-478`):
-  `InformationTheory.not_hasTotalCausalEffect_runningExampleSCM_X1_Y`,
-  `InformationTheory.hasTotalCausalEffect_runningExampleSCM_X2_Y`,
-  `InformationTheory.postInterventionEntropy_runningExampleSCM_Y_X1`,
-  `InformationTheory.postInterventionEntropy_runningExampleSCM_Y_X2`,
-  `InformationTheory.causalEntropy_runningExampleSCM_Y_X1`,
-  `InformationTheory.causalEntropy_runningExampleSCM_Y_X2`,
-  `InformationTheory.causalInfoGain_runningExampleSCM_Y_X1`,
-  `InformationTheory.causalInfoGain_runningExampleSCM_Y_X2`,
-  `InformationTheory.causalInfoGain_runningExampleSCM_Y_X2_pos`,
-  `InformationTheory.causalInfoGain_runningExampleSCM_Y_X1_lt_Y_X2`,
-  `InformationTheory.runningExampleSCM_mutualInfo_vs_causalInfoGain`
-- `\label{appendix:computations_example}` (`ecai23_article.tex:539-582`):
-  `InformationTheory.entailedMarginal_runningExampleSCM_Y_zero`,
-  `InformationTheory.entailedMarginal_runningExampleSCM_Y_one`,
-  `InformationTheory.entailedMarginal_runningExampleSCM_Y_two`,
-  `InformationTheory.entailedMarginal_runningExampleSCM_X1_zero`,
-  `InformationTheory.entailedMarginal_runningExampleSCM_X1_one`,
-  `InformationTheory.entailedMarginal_runningExampleSCM_X1_two`,
-  `InformationTheory.varCondEntropyPointwise_runningExampleSCM_Y_W_zero`,
-  `InformationTheory.varCondEntropyPointwise_runningExampleSCM_Y_W_one`,
-  `InformationTheory.varCondEntropy_runningExampleSCM_Y_W`,
-  `InformationTheory.varCondEntropyPointwise_runningExampleSCM_Y_X1_zero`,
-  `InformationTheory.varCondEntropyPointwise_runningExampleSCM_Y_X1_two`,
-  `InformationTheory.condProb_runningExampleSCM_Y_zero_given_X1_one`,
-  `InformationTheory.condProb_runningExampleSCM_Y_one_given_X1_one`,
-  `InformationTheory.condProb_runningExampleSCM_Y_two_given_X1_one`,
-  `InformationTheory.varCondEntropyPointwise_runningExampleSCM_Y_X1_one`,
-  `InformationTheory.varCondEntropy_runningExampleSCM_Y_X1_eq_weighted_sum`,
-  `InformationTheory.varCondEntropyPointwise_runningExampleSCM_Y_X2_zero`,
-  `InformationTheory.varCondEntropyPointwise_runningExampleSCM_Y_X2_one`
+- Section 3, Example 1, Figure 1 (`ecai23_article.tex:262-315`):
+  `Papers.arxiv_2309_07703.RunningExampleVar`,
+  `Papers.arxiv_2309_07703.RunningExampleRange`,
+  `Papers.arxiv_2309_07703.runningExampleGraph`,
+  `Papers.arxiv_2309_07703.isAcyclic_runningExampleGraph`,
+  `Papers.arxiv_2309_07703.runningExampleQ`,
+  `Papers.arxiv_2309_07703.runningExampleSCM`
+- Table 1 (`ecai23_article.tex:321-337`):
+  `Papers.arxiv_2309_07703.varEntropy_runningExampleSCM_Y`,
+  `Papers.arxiv_2309_07703.varCondEntropy_runningExampleSCM_Y_X1`,
+  `Papers.arxiv_2309_07703.varCondEntropy_runningExampleSCM_Y_X2`,
+  `Papers.arxiv_2309_07703.varMutualInfo_runningExampleSCM_Y_W`,
+  `Papers.arxiv_2309_07703.varMutualInfo_runningExampleSCM_Y_X2`,
+  `Papers.arxiv_2309_07703.varMutualInfo_runningExampleSCM_Y_X1`,
+  `Papers.arxiv_2309_07703.varMutualInfo_runningExampleSCM_Y_X1_lt_Y_W`,
+  `Papers.arxiv_2309_07703.varMutualInfo_runningExampleSCM_Y_X2_lt_Y_X1`
+- Section 5.1, Table 2 (`ecai23_article.tex:450-478`):
+  `Papers.arxiv_2309_07703.not_hasTotalCausalEffect_runningExampleSCM_X1_Y`,
+  `Papers.arxiv_2309_07703.hasTotalCausalEffect_runningExampleSCM_X2_Y`,
+  `Papers.arxiv_2309_07703.postInterventionEntropy_runningExampleSCM_Y_X1`,
+  `Papers.arxiv_2309_07703.postInterventionEntropy_runningExampleSCM_Y_X2`,
+  `Papers.arxiv_2309_07703.causalEntropy_runningExampleSCM_Y_X1`,
+  `Papers.arxiv_2309_07703.causalEntropy_runningExampleSCM_Y_X2`,
+  `Papers.arxiv_2309_07703.causalInfoGain_runningExampleSCM_Y_X1`,
+  `Papers.arxiv_2309_07703.causalInfoGain_runningExampleSCM_Y_X2`,
+  `Papers.arxiv_2309_07703.causalInfoGain_runningExampleSCM_Y_X2_pos`,
+  `Papers.arxiv_2309_07703.causalInfoGain_runningExampleSCM_Y_X1_lt_Y_X2`,
+  `Papers.arxiv_2309_07703.runningExampleSCM_mutualInfo_vs_causalInfoGain`
+- Appendix A (`ecai23_article.tex:539-582`):
+  `Papers.arxiv_2309_07703.entailedMarginal_runningExampleSCM_Y_zero`,
+  `Papers.arxiv_2309_07703.entailedMarginal_runningExampleSCM_Y_one`,
+  `Papers.arxiv_2309_07703.entailedMarginal_runningExampleSCM_Y_two`,
+  `Papers.arxiv_2309_07703.entailedMarginal_runningExampleSCM_X1_zero`,
+  `Papers.arxiv_2309_07703.entailedMarginal_runningExampleSCM_X1_one`,
+  `Papers.arxiv_2309_07703.entailedMarginal_runningExampleSCM_X1_two`,
+  `Papers.arxiv_2309_07703.varCondEntropyPointwise_runningExampleSCM_Y_W_zero`,
+  `Papers.arxiv_2309_07703.varCondEntropyPointwise_runningExampleSCM_Y_W_one`,
+  `Papers.arxiv_2309_07703.varCondEntropy_runningExampleSCM_Y_W`,
+  `Papers.arxiv_2309_07703.varCondEntropyPointwise_runningExampleSCM_Y_X1_zero`,
+  `Papers.arxiv_2309_07703.varCondEntropyPointwise_runningExampleSCM_Y_X1_two`,
+  `Papers.arxiv_2309_07703.condProb_runningExampleSCM_Y_zero_given_X1_one`,
+  `Papers.arxiv_2309_07703.condProb_runningExampleSCM_Y_one_given_X1_one`,
+  `Papers.arxiv_2309_07703.condProb_runningExampleSCM_Y_two_given_X1_one`,
+  `Papers.arxiv_2309_07703.varCondEntropyPointwise_runningExampleSCM_Y_X1_one`,
+  `Papers.arxiv_2309_07703.varCondEntropy_runningExampleSCM_Y_X1_eq_weighted_sum`,
+  `Papers.arxiv_2309_07703.varCondEntropyPointwise_runningExampleSCM_Y_X2_zero`,
+  `Papers.arxiv_2309_07703.varCondEntropyPointwise_runningExampleSCM_Y_X2_one`
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -167,7 +162,7 @@ instance instFintypeRunningExampleVar : Fintype RunningExampleVar where
   complete v := by cases v <;> simp
 
 /-- Topological index `RunningExampleVar ≃ Fin 4` mapping `W ↦ 0`, `X2 ↦ 1`, `X1 ↦ 2`, `Y ↦ 3`. -/
-def runningExampleVarEquivFin4 : RunningExampleVar ≃ Fin 4 where
+@[expose] def runningExampleVarEquivFin4 : RunningExampleVar ≃ Fin 4 where
   toFun
     | .W => 0
     | .X2 => 1
@@ -214,7 +209,7 @@ instance instNonemptyRunningExampleRange (v : RunningExampleVar) :
 
 /-- Causal graph $G^{\mathcal{C}}$ of the running example SCM on $\{W, X_1, X_2, Y\}$ with directed
 edges $W \to X_1$, $W \to Y$, and $X_2 \to Y$. -/
-def runningExampleGraph : Digraph RunningExampleVar where
+@[expose] def runningExampleGraph : Digraph RunningExampleVar where
   Adj u v :=
     match u, v with
     | .W, .X1 => True
@@ -240,7 +235,7 @@ theorem isAcyclic_runningExampleGraph : runningExampleGraph.IsAcyclic := by
 
 /-- Noise parameter $q = 1 / 64 = 1 / 2^6$ for $N_{X_1} \sim \mathrm{Bern}(1 / 2^6)$ in the running
 example SCM. -/
-def runningExampleQ : ℝ := 1 / 64
+@[expose] def runningExampleQ : ℝ := 1 / 64
 
 /-- Definitional unfolding of `runningExampleQ`. -/
 lemma runningExampleQ_def : runningExampleQ = 1 / 64 := rfl
@@ -266,7 +261,7 @@ assignments:
 - $X_2 := N_{X_2}$ with $N_{X_2} \sim \mathrm{Bern}(1 / 4)$,
 - $X_1 := W + N_{X_1}$ with $N_{X_1} \sim \mathrm{Bern}(1 / 2^6)$,
 - $Y := X_2 + W$ with $N_Y \sim \delta_0$. -/
-def runningExampleSCM : StructuralCausalModel RunningExampleVar RunningExampleRange where
+@[expose] def runningExampleSCM : StructuralCausalModel RunningExampleVar RunningExampleRange where
   NoiseRange _ := Fin 2
   graph := runningExampleGraph
   isAcyclic := isAcyclic_runningExampleGraph
@@ -1195,5 +1190,16 @@ theorem runningExampleSCM_mutualInfo_vs_causalInfoGain :
           runningExampleSCM.causalInfoGain .Y .X2 p2 :=
   ⟨varMutualInfo_runningExampleSCM_Y_X2_lt_Y_X1,
     causalInfoGain_runningExampleSCM_Y_X1_lt_Y_X2⟩
+
+attribute [nolint defsWithUnderscore]
+  instDecidableEqRunningExampleVar
+  instFintypeRunningExampleVar
+  runningExampleVarEquivFin4
+  RunningExampleRange
+  instFintypeRunningExampleRange
+  instDecidableEqRunningExampleRange
+  runningExampleGraph
+  runningExampleQ
+  runningExampleSCM
 
 end Papers.«arxiv_2309_07703»

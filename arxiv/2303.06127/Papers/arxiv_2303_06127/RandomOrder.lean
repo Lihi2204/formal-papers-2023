@@ -49,10 +49,9 @@ open scoped ENNReal
 /-! ### Overlap-Based Deterministic Memoryless Model (`main.tex:628, 695-766`) -/
 
 /-- Overlap-determined deterministic memoryless algorithm on length-`L` intervals (`main.tex:628`):
-accepts any single length-`L` interval into `∅`, and on a single-interval partial conflict decides
-by `Fl (overlap)` on the left and `Fr (overlap)` on the right. -/
+on a single-interval partial conflict decides by `Fl (overlap)` on the left and `Fr (overlap)`
+on the right. -/
 public def IsOverlapBased (A : DetMemAlg) (L : ℝ) (Fl Fr : ℝ → Bool) : Prop :=
-  (∀ I : HalfOpenInterval, I.length = L → A.accept I ∅ = true) ∧
   (∀ Iold Inew : HalfOpenInterval, Iold.length = L → Inew.length = L →
     Iold.LeftConflict Inew → A.accept Inew {Iold} = Fl (Iold.overlap Inew)) ∧
   (∀ Iold Inew : HalfOpenInterval, Iold.length = L → Inew.length = L →
@@ -61,7 +60,6 @@ public def IsOverlapBased (A : DetMemAlg) (L : ℝ) (Fl Fr : ℝ → Bool) : Pro
 /-- Characterization of `IsOverlapBased`. -/
 public theorem isOverlapBased_iff (A : DetMemAlg) (L : ℝ) (Fl Fr : ℝ → Bool) :
     IsOverlapBased A L Fl Fr ↔
-      (∀ I : HalfOpenInterval, I.length = L → A.accept I ∅ = true) ∧
       (∀ Iold Inew : HalfOpenInterval, Iold.length = L → Inew.length = L →
         Iold.LeftConflict Inew → A.accept Inew {Iold} = Fl (Iold.overlap Inew)) ∧
       (∀ Iold Inew : HalfOpenInterval, Iold.length = L → Inew.length = L →
@@ -147,8 +145,34 @@ public theorem lemma_endpoint_dependent_local_cr_2 {A : DetMemAlg} {L : ℝ}
     (hrun_pair (hcycle h12 hret2) (hcycle h13 hret3))
     (hrun_pair (hcycle h13 hret3) (hcycle h12 hret2))
 
+private theorem lift_rom_cr_2_whp {A : DetMemAlg} {L : ℝ}
+    (h : (∀ c : ℝ, c < 2 → ∃ inst : List HalfOpenInterval,
+        numDistinctLengths inst = 1 ∧ (∀ I ∈ inst, I.length = L) ∧
+        c * randomOrderExpectedSize A inst < (optSize inst : ℝ)) ∧
+      (∀ p : ℝ, p < 1 → ∃ inst : List HalfOpenInterval,
+        numDistinctLengths inst = 1 ∧ (∀ I ∈ inst, I.length = L) ∧
+        optSize inst = 2 ∧
+        ENNReal.ofReal p ≤ (randomOrderPMF A inst).toOuterMeasure {S | S.card ≤ 1})) :
+    (∀ c : ℝ, c < 2 → ∃ inst : List HalfOpenInterval,
+      numDistinctLengths inst = 1 ∧ (∀ I ∈ inst, I.length = L) ∧
+      c * randomOrderExpectedSize A inst < (optSize inst : ℝ)) ∧
+    (∀ p : ℝ, p < 1 → ∃ inst : List HalfOpenInterval,
+      numDistinctLengths inst = 1 ∧ (∀ I ∈ inst, I.length = L) ∧
+      1 ≤ optSize inst ∧
+      ENNReal.ofReal p ≤
+        (randomOrderPMF A inst).toOuterMeasure {S | 2 * S.card ≤ optSize inst}) := by
+  refine ⟨h.1, fun p hp ↦ ?_⟩
+  obtain ⟨inst, hnd, hlen, hopt2, hprob⟩ := h.2 p hp
+  refine ⟨inst, hnd, hlen, by omega, ?_⟩
+  refine le_trans hprob ((randomOrderPMF A inst).toOuterMeasure.mono ?_)
+  intro S hS
+  change 2 * S.card ≤ optSize inst
+  change S.card ≤ 1 at hS
+  omega
+
 /-- Helper: specialize `lemma_endpoint_dependent_local_cr_2` to an overlap-based algorithm on the
-3-interval configuration `(cfgI1 L, cfgI2 L α, cfgI3 L β)`. -/
+3-interval configuration `(cfgI1 L, cfgI2 L α, cfgI3 L β)`, dispatching `accept (cfgI1 L) ∅ = false`
+via `rom_reject_empty_cr_2`. -/
 private theorem overlapBased_cr_2_of_cfg {A : DetMemAlg} {L α β : ℝ}
     {Fl Fr : ℝ → Bool} (hL : 0 < L) (hOB : IsOverlapBased A L Fl Fr)
     (hα0 : 0 < α) (hαL : α < L) (hβ0 : 0 < β) (hβL : β < L) (hsum : α + β ≤ L)
@@ -159,26 +183,32 @@ private theorem overlapBased_cr_2_of_cfg {A : DetMemAlg} {L α β : ℝ}
       c * randomOrderExpectedSize A inst < (optSize inst : ℝ)) ∧
     (∀ p : ℝ, p < 1 → ∃ inst : List HalfOpenInterval,
       numDistinctLengths inst = 1 ∧ (∀ I ∈ inst, I.length = L) ∧
-      optSize inst = 2 ∧
-      ENNReal.ofReal p ≤ (randomOrderPMF A inst).toOuterMeasure {S | S.card ≤ 1}) := by
+      1 ≤ optSize inst ∧
+      ENNReal.ofReal p ≤
+        (randomOrderPMF A inst).toOuterMeasure {S | 2 * S.card ≤ optSize inst}) := by
   let I₁ := cfgI1 L hL
   let I₂ := cfgI2 L α hL
   let I₃ := cfgI3 L β hL
   obtain ⟨hl1, hl2, hl3, hlc, hov2, hrc, hov3, h12, h13, h23⟩ :=
     cfg_props hL hα0 hαL hβ0 hβL hsum
-  have hrc21 : I₂.RightConflict I₁ :=
-    (HalfOpenInterval.leftConflict_iff_rightConflict I₁ I₂).mp hlc
-  have hlc31 : I₃.LeftConflict I₁ :=
-    (HalfOpenInterval.leftConflict_iff_rightConflict I₃ I₁).mpr hrc
-  have hret2 : A.accept I₂ {I₁} = false ∨ (A.accept I₂ {I₁} = true ∧ A.accept I₁ {I₂} = true) :=
-    hleft.imp (fun h ↦ by rw [hOB.2.1 I₁ I₂ hl1 hl2 hlc, hov2, h])
-      (fun ⟨h1, h2⟩ ↦ ⟨by rw [hOB.2.1 I₁ I₂ hl1 hl2 hlc, hov2, h1],
-        by rw [hOB.2.2 I₂ I₁ hl2 hl1 hrc21, HalfOpenInterval.overlap_comm, hov2, h2]⟩)
-  have hret3 : A.accept I₃ {I₁} = false ∨ (A.accept I₃ {I₁} = true ∧ A.accept I₁ {I₃} = true) :=
-    hright.imp (fun h ↦ by rw [hOB.2.2 I₁ I₃ hl1 hl3 hrc, hov3, h])
-      (fun ⟨h1, h2⟩ ↦ ⟨by rw [hOB.2.2 I₁ I₃ hl1 hl3 hrc, hov3, h2],
-        by rw [hOB.2.1 I₃ I₁ hl3 hl1 hlc31, HalfOpenInterval.overlap_comm, hov3, h1]⟩)
-  exact lemma_endpoint_dependent_local_cr_2 hl1 hl2 hl3 h12 h13 h23 (hOB.1 I₁ hl1) hret2 hret3
+  by_cases hacc0 : A.accept I₁ ∅ = true
+  · have hrc21 : I₂.RightConflict I₁ :=
+      (HalfOpenInterval.leftConflict_iff_rightConflict I₁ I₂).mp hlc
+    have hlc31 : I₃.LeftConflict I₁ :=
+      (HalfOpenInterval.leftConflict_iff_rightConflict I₃ I₁).mpr hrc
+    have hret2 :
+        A.accept I₂ {I₁} = false ∨ (A.accept I₂ {I₁} = true ∧ A.accept I₁ {I₂} = true) :=
+      hleft.imp (fun h ↦ by rw [hOB.1 I₁ I₂ hl1 hl2 hlc, hov2, h])
+        (fun ⟨h1, h2⟩ ↦ ⟨by rw [hOB.1 I₁ I₂ hl1 hl2 hlc, hov2, h1],
+          by rw [hOB.2 I₂ I₁ hl2 hl1 hrc21, HalfOpenInterval.overlap_comm, hov2, h2]⟩)
+    have hret3 :
+        A.accept I₃ {I₁} = false ∨ (A.accept I₃ {I₁} = true ∧ A.accept I₁ {I₃} = true) :=
+      hright.imp (fun h ↦ by rw [hOB.2 I₁ I₃ hl1 hl3 hrc, hov3, h])
+        (fun ⟨h1, h2⟩ ↦ ⟨by rw [hOB.2 I₁ I₃ hl1 hl3 hrc, hov3, h2],
+          by rw [hOB.1 I₃ I₁ hl3 hl1 hlc31, HalfOpenInterval.overlap_comm, hov3, h1]⟩)
+    exact lift_rom_cr_2_whp
+      (lemma_endpoint_dependent_local_cr_2 hl1 hl2 hl3 h12 h13 h23 hacc0 hret2 hret3)
+  · exact rom_reject_empty_cr_2 hl1 (Bool.eq_false_iff.mpr hacc0)
 
 /-! ### Section 5.1 & 5.2 Lemmas (`main.tex:695-714`) -/
 
@@ -193,8 +223,9 @@ public theorem section5_1_small_overlap_one_directional {A : DetMemAlg} {L : ℝ
       c * randomOrderExpectedSize A inst < (optSize inst : ℝ)) ∧
     (∀ p : ℝ, p < 1 → ∃ inst : List HalfOpenInterval,
       numDistinctLengths inst = 1 ∧ (∀ I ∈ inst, I.length = L) ∧
-      optSize inst = 2 ∧
-      ENNReal.ofReal p ≤ (randomOrderPMF A inst).toOuterMeasure {S | S.card ≤ 1}) := by
+      1 ≤ optSize inst ∧
+      ENNReal.ofReal p ≤
+        (randomOrderPMF A inst).toOuterMeasure {S | 2 * S.card ≤ optSize inst}) := by
   by_cases hsame : ∃ v, 0 < v ∧ v ≤ L / 2 ∧ Fl v = Fr v
   · obtain ⟨v, hv0, hv2, heq⟩ := hsame
     have hvL : v < L := by linarith
@@ -230,8 +261,9 @@ public theorem lemma_large_overlap_fl_zero {A : DetMemAlg} {L : ℝ} {Fl Fr : �
       c * randomOrderExpectedSize A inst < (optSize inst : ℝ)) ∧
     (∀ p : ℝ, p < 1 → ∃ inst : List HalfOpenInterval,
       numDistinctLengths inst = 1 ∧ (∀ I ∈ inst, I.length = L) ∧
-      optSize inst = 2 ∧
-      ENNReal.ofReal p ≤ (randomOrderPMF A inst).toOuterMeasure {S | S.card ≤ 1}) := by
+      1 ≤ optSize inst ∧
+      ENNReal.ofReal p ≤
+        (randomOrderPMF A inst).toOuterMeasure {S | 2 * S.card ≤ optSize inst}) := by
   let α := (L - γ) / 2
   have hα0 : 0 < α := by unfold α; linarith
   have hα2 : α ≤ L / 2 := by unfold α; linarith
@@ -239,26 +271,30 @@ public theorem lemma_large_overlap_fl_zero {A : DetMemAlg} {L : ℝ} {Fl Fr : �
   exact overlapBased_cr_2_of_cfg hL hOB (by linarith) hγ2 hα0 (by linarith)
     (by unfold α; linarith) (Or.inl hFlγ) (Or.inl hFrα)
 
-/-- Lemma 5.4 (`main.tex:709-714`): assuming `Fl v = true` and `Fr v = false` for `v ≤ L/2` and
-`Fl γ = true` for `γ ∈ (L/2, L)`, if `Fr γ = true` then the adversary forces CR `≥ 2`. -/
+/-- Lemma 5.4 (`main.tex:709-714`): assuming `Fl v = true` and `Fr v = false` for `v ≤ L/2`, if
+there exists `γ ∈ (L/2, L)` with `Fr γ = true`, the adversary forces competitive ratio `≥ 2`
+(reducing `Fl γ = false` to Lemma 5.3). -/
 public theorem lemma_large_overlap_fr_one {A : DetMemAlg} {L : ℝ} {Fl Fr : ℝ → Bool}
     (hL : 0 < L) (hOB : IsOverlapBased A L Fl Fr)
     (hsmall : ∀ v, 0 < v → v ≤ L / 2 → Fl v = true ∧ Fr v = false)
-    {γ : ℝ} (hγ1 : L / 2 < γ) (hγ2 : γ < L)
-    (hFlγ : Fl γ = true) (hFrγ : Fr γ = true) :
+    {γ : ℝ} (hγ1 : L / 2 < γ) (hγ2 : γ < L) (hFrγ : Fr γ = true) :
     (∀ c : ℝ, c < 2 → ∃ inst : List HalfOpenInterval,
       numDistinctLengths inst = 1 ∧ (∀ I ∈ inst, I.length = L) ∧
       c * randomOrderExpectedSize A inst < (optSize inst : ℝ)) ∧
     (∀ p : ℝ, p < 1 → ∃ inst : List HalfOpenInterval,
       numDistinctLengths inst = 1 ∧ (∀ I ∈ inst, I.length = L) ∧
-      optSize inst = 2 ∧
-      ENNReal.ofReal p ≤ (randomOrderPMF A inst).toOuterMeasure {S | S.card ≤ 1}) := by
-  let α := (L - γ) / 2
-  have hα0 : 0 < α := by unfold α; linarith
-  have hα2 : α ≤ L / 2 := by unfold α; linarith
-  have hFrα : Fr α = false := (hsmall α hα0 hα2).2
-  exact overlapBased_cr_2_of_cfg hL hOB (by linarith) hγ2 hα0 (by linarith)
-    (by unfold α; linarith) (Or.inr ⟨hFlγ, hFrγ⟩) (Or.inl hFrα)
+      1 ≤ optSize inst ∧
+      ENNReal.ofReal p ≤
+        (randomOrderPMF A inst).toOuterMeasure {S | 2 * S.card ≤ optSize inst}) := by
+  cases hFlγ : Fl γ with
+  | false => exact lemma_large_overlap_fl_zero hL hOB hsmall hγ1 hγ2 hFlγ
+  | true =>
+    let α := (L - γ) / 2
+    have hα0 : 0 < α := by unfold α; linarith
+    have hα2 : α ≤ L / 2 := by unfold α; linarith
+    have hFrα : Fr α = false := (hsmall α hα0 hα2).2
+    exact overlapBased_cr_2_of_cfg hL hOB (by linarith) hγ2 hα0 (by linarith)
+      (by unfold α; linarith) (Or.inr ⟨hFlγ, hFrγ⟩) (Or.inl hFrα)
 
 /-! ### 2-Conflict Replacement (`main.tex:761-762`) -/
 
@@ -432,8 +468,9 @@ public theorem theorem_random_order_one_directional {A : DetMemAlg} {L : ℝ}
       c * randomOrderExpectedSize A inst < (optSize inst : ℝ)) ∧
     (∀ p : ℝ, p < 1 → ∃ inst : List HalfOpenInterval,
       numDistinctLengths inst = 1 ∧ (∀ I ∈ inst, I.length = L) ∧
-      optSize inst = 2 ∧
-      ENNReal.ofReal p ≤ (randomOrderPMF A inst).toOuterMeasure {S | S.card ≤ 1}) := by
+      1 ≤ optSize inst ∧
+      ENNReal.ofReal p ≤
+        (randomOrderPMF A inst).toOuterMeasure {S | 2 * S.card ≤ optSize inst}) := by
   by_cases hsmall : (∀ v, 0 < v → v ≤ L / 2 → Fl v = true ∧ Fr v = false) ∨
       (∀ v, 0 < v → v ≤ L / 2 → Fl v = false ∧ Fr v = true)
   · rcases hsmall with hLdir | hRdir
@@ -450,11 +487,9 @@ public theorem theorem_random_order_one_directional {A : DetMemAlg} {L : ℝ}
           obtain ⟨h1, h2⟩ := hall v hv2 hvL
           exact ⟨by cases h : Fl v <;> simp_all, by cases h : Fr v <;> simp_all⟩
       obtain ⟨γ, hγ1, hγ2, hviol⟩ := hbad
-      by_cases hFlγ : Fl γ = false
+      rcases hviol with hFlγ | hFrγ
       · exact lemma_large_overlap_fl_zero hL hOB hLdir hγ1 hγ2 hFlγ
-      · have hFlT : Fl γ = true := by cases h : Fl γ <;> simp_all
-        have hFrT : Fr γ = true := hviol.elim (fun h ↦ absurd h hFlγ) id
-        exact lemma_large_overlap_fr_one hL hOB hLdir hγ1 hγ2 hFlT hFrT
+      · exact lemma_large_overlap_fr_one hL hOB hLdir hγ1 hγ2 hFrγ
     · -- Mirror: small overlaps replace right; some `γ ∈ (L/2, L)` violates right-only.
       have hbad : ∃ γ, L / 2 < γ ∧ γ < L ∧ (Fr γ = false ∨ Fl γ = true) := by
         by_contra hall
@@ -719,12 +754,72 @@ public theorem outwardAlg_three_interval_bound {I₁ I₂ I₃ : HalfOpenInterva
   rw [le_div_iff₀ hNpos]
   linarith
 
+/-- General endpoint-dependent dichotomy (`main.tex:629`): for ANY deterministic memoryless
+algorithm `A` (without assuming `IsOverlapBased`), if `A` is not forced to random-order competitive
+ratio `≥ 2` on single-length instances of length `L`, then `A` accepts every length-`L`
+interval into `∅`, satisfies `RejectsTwoConflicts A L`, and around every length-`L` interval `I₁`
+no disjoint left/right neighbor pair `(I₂, I₃)` (`I₁.overlap I₂ + I₁.overlap I₃ ≤ L`) can both
+fail strict replacement of `I₁`. -/
+public theorem theorem_endpoint_dependent_local_dichotomy {A : DetMemAlg} {L : ℝ}
+    (hbeat : ¬ ((∀ c : ℝ, c < 2 → ∃ inst : List HalfOpenInterval,
+        numDistinctLengths inst = 1 ∧ (∀ I ∈ inst, I.length = L) ∧
+        c * randomOrderExpectedSize A inst < (optSize inst : ℝ)) ∧
+      (∀ p : ℝ, p < 1 → ∃ inst : List HalfOpenInterval,
+        numDistinctLengths inst = 1 ∧ (∀ I ∈ inst, I.length = L) ∧
+        1 ≤ optSize inst ∧
+        ENNReal.ofReal p ≤
+          (randomOrderPMF A inst).toOuterMeasure {S | 2 * S.card ≤ optSize inst}))) :
+    (∀ I : HalfOpenInterval, I.length = L → A.accept I ∅ = true) ∧
+    RejectsTwoConflicts A L ∧
+    (∀ I₁ I₂ I₃ : HalfOpenInterval,
+      I₁.length = L → I₂.length = L → I₃.length = L →
+      I₁.LeftConflict I₂ → I₁.RightConflict I₃ →
+      I₁.overlap I₂ + I₁.overlap I₃ ≤ L →
+      (A.accept I₂ {I₁} = true ∧ A.accept I₁ {I₂} = false) ∨
+      (A.accept I₃ {I₁} = true ∧ A.accept I₁ {I₃} = false)) := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro I hlI
+    by_contra hne
+    exact hbeat (rom_reject_empty_cr_2 hlI (Bool.eq_false_iff.mpr hne))
+  · by_contra hnot
+    exact hbeat (lift_rom_cr_2_whp (lemma_two_conflict_forces_cr_2 hnot))
+  · intro I₁ I₂ I₃ hl1 hl2 hl3 hlc hrc hsum
+    have hacc0 : A.accept I₁ ∅ = true := by
+      by_contra hne
+      exact hbeat (rom_reject_empty_cr_2 hl1 (Bool.eq_false_iff.mpr hne))
+    have h12 : I₁.Conflicts I₂ :=
+      ((HalfOpenInterval.partialConflict_iff _ _).mpr (Or.inl hlc)).conflicts
+    have h13 : I₁.Conflicts I₃ :=
+      ((HalfOpenInterval.partialConflict_iff _ _).mpr (Or.inr hrc)).conflicts
+    have h23 : ¬ I₂.Conflicts I₃ := by
+      have hov2 : I₁.overlap I₂ = I₂.finish - I₁.start :=
+        HalfOpenInterval.overlap_of_leftConflict hlc
+      have hov3 : I₁.overlap I₃ = I₁.finish - I₃.start :=
+        HalfOpenInterval.overlap_of_rightConflict hrc
+      have hl1' : I₁.finish - I₁.start = L := by rw [← HalfOpenInterval.length_eq, hl1]
+      exact HalfOpenInterval.not_conflicts_of_finish_le_start (by linarith)
+    by_contra hneither
+    push Not at hneither
+    obtain ⟨hbad2, hbad3⟩ := hneither
+    have hret2 :
+        A.accept I₂ {I₁} = false ∨ (A.accept I₂ {I₁} = true ∧ A.accept I₁ {I₂} = true) := by
+      cases h21 : A.accept I₂ {I₁}
+      · exact Or.inl rfl
+      · exact Or.inr ⟨rfl, by cases h12' : A.accept I₁ {I₂} <;> simp_all⟩
+    have hret3 :
+        A.accept I₃ {I₁} = false ∨ (A.accept I₃ {I₁} = true ∧ A.accept I₁ {I₃} = true) := by
+      cases h31 : A.accept I₃ {I₁}
+      · exact Or.inl rfl
+      · exact Or.inr ⟨rfl, by cases h13' : A.accept I₁ {I₃} <;> simp_all⟩
+    exact hbeat (lift_rom_cr_2_whp
+      (lemma_endpoint_dependent_local_cr_2 hl1 hl2 hl3 h12 h13 h23 hacc0 hret2 hret3))
+
 /-! ### Unconditional Non-Degenerate Joint-Hypothesis Non-Vacuity Witnesses -/
 
 /-- Non-degenerate witness (`L = 2`) for `IsAlwaysReplace`. -/
 public theorem witness_alwaysReplace :
     ∃ A : DetMemAlg, IsAlwaysReplace A 2 :=
-  ⟨⟨fun _ _ ↦ true⟩, (isAlwaysReplace_iff _ _).mpr fun _ _ _ _ _ ↦ rfl⟩
+  ⟨⟨fun _ _ ↦ true⟩, (isAlwaysReplace_iff _ _).mpr fun _ _ _ _ _ _ ↦ rfl⟩
 
 /-- Non-degenerate witness (`L = 2`) for `IsNeverReplace`. -/
 public theorem witness_neverReplace :
@@ -740,8 +835,8 @@ satisfiable (applying `theorem_random_order_one_directional` non-vacuously). -/
 public theorem witness_nonOneDirectional_overlapBased :
     ∃ (A : DetMemAlg) (Fl Fr : ℝ → Bool),
       IsOverlapBased A 2 Fl Fr ∧ ¬ IsOneDirectional Fl Fr 2 := by
-  refine ⟨⟨fun _ _ ↦ true⟩, fun _ ↦ true, fun _ ↦ true, ⟨fun _ _ ↦ rfl, fun _ _ _ _ _ ↦ rfl,
-    fun _ _ _ _ _ ↦ rfl⟩, ?_⟩
+  refine ⟨⟨fun _ _ ↦ true⟩, fun _ ↦ true, fun _ ↦ true,
+    ⟨fun _ _ _ _ _ ↦ rfl, fun _ _ _ _ _ ↦ rfl⟩, ?_⟩
   rintro (h1 | h2)
   · have := (h1 1 (by norm_num) (by norm_num)).2; simp at this
   · have := (h2 1 (by norm_num) (by norm_num)).1; simp at this

@@ -121,16 +121,14 @@ noncomputable def llrStep [MeasurableSpace 𝔸] [Nonempty 𝔸]
 theorem llrStep_def [MeasurableSpace 𝔸] [Nonempty 𝔸]
     (M : DensityModel lam 𝔸 Θ) (θ : Θ) (A : ControlPolicy 𝓧 𝔸) (m : ℕ) :
     llrStep M θ A m = fun ω ↦
-      Real.log (M.fPost θ (A.act m ω) (obs m ω) / M.fPre (A.act m ω) (obs m ω)) := by
-  rfl
+      Real.log (M.fPost θ (A.act m ω) (obs m ω) / M.fPre (A.act m ω) (obs m ω)) := by rfl
 
 /-- Pointwise evaluation of `llrStep`. -/
 @[simp]
 theorem llrStep_apply [MeasurableSpace 𝔸] [Nonempty 𝔸]
     (M : DensityModel lam 𝔸 Θ) (θ : Θ) (A : ControlPolicy 𝓧 𝔸) (m : ℕ) (ω : PathSpace 𝓧) :
     llrStep M θ A m ω =
-      Real.log (M.fPost θ (A.act m ω) (obs m ω) / M.fPre (A.act m ω) (obs m ω)) := by
-  rfl
+      Real.log (M.fPost θ (A.act m ω) (obs m ω) / M.fPre (A.act m ω) (obs m ω)) := by rfl
 
 /-- For `1 ≤ m`, `llrStep M θ A m` is measurable with respect to `obsFiltration 𝓧 m`. -/
 theorem measurable_llrStep_obsFiltration [Countable 𝔸] [MeasurableSpace 𝔸]
@@ -189,16 +187,14 @@ noncomputable def llrPartialSum [MeasurableSpace 𝔸] [Nonempty 𝔸]
 /-- Definitional formula for `llrPartialSum`. -/
 theorem llrPartialSum_def [MeasurableSpace 𝔸] [Nonempty 𝔸]
     (M : DensityModel lam 𝔸 Θ) (θ : Θ) (A : ControlPolicy 𝓧 𝔸) (ν t : ℕ) :
-    llrPartialSum M θ A ν t = fun ω ↦ ∑ m ∈ Finset.Icc ν (ν + t), llrStep M θ A m ω := by
-  rfl
+    llrPartialSum M θ A ν t = fun ω ↦ ∑ m ∈ Finset.Icc ν (ν + t), llrStep M θ A m ω := by rfl
 
 /-- Pointwise evaluation of `llrPartialSum`. -/
 @[simp]
 theorem llrPartialSum_apply [MeasurableSpace 𝔸] [Nonempty 𝔸]
     (M : DensityModel lam 𝔸 Θ) (θ : Θ) (A : ControlPolicy 𝓧 𝔸)
     (ν t : ℕ) (ω : PathSpace 𝓧) :
-    llrPartialSum M θ A ν t ω = ∑ m ∈ Finset.Icc ν (ν + t), llrStep M θ A m ω := by
-  rfl
+    llrPartialSum M θ A ν t ω = ∑ m ∈ Finset.Icc ν (ν + t), llrStep M θ A m ω := by rfl
 
 /-- For `1 ≤ ν`, `llrPartialSum M θ A ν t` is measurable with respect to
 `obsFiltration 𝓧 (ν + t)`. -/
@@ -260,8 +256,7 @@ noncomputable def centeredLLRSum [MeasurableSpace 𝔸] [Nonempty 𝔸]
 theorem centeredLLRSum_def [MeasurableSpace 𝔸] [Nonempty 𝔸]
     (M : DensityModel lam 𝔸 Θ) (θ : Θ) (A : ControlPolicy 𝓧 𝔸) (ν k : ℕ) :
     centeredLLRSum M θ A ν k = fun ω ↦
-      ∑ m ∈ Finset.Ico ν (ν + k), (llrStep M θ A m ω - klStep M θ (A.act m ω)) := by
-  rfl
+      ∑ m ∈ Finset.Ico ν (ν + k), (llrStep M θ A m ω - klStep M θ (A.act m ω)) := by rfl
 
 /-- Pointwise evaluation of `centeredLLRSum`. -/
 @[simp]
@@ -269,14 +264,14 @@ theorem centeredLLRSum_apply [MeasurableSpace 𝔸] [Nonempty 𝔸]
     (M : DensityModel lam 𝔸 Θ) (θ : Θ) (A : ControlPolicy 𝓧 𝔸)
     (ν k : ℕ) (ω : PathSpace 𝓧) :
     centeredLLRSum M θ A ν k ω =
-      ∑ m ∈ Finset.Ico ν (ν + k), (llrStep M θ A m ω - klStep M θ (A.act m ω)) := by
-  rfl
+      ∑ m ∈ Finset.Ico ν (ν + k), (llrStep M θ A m ω - klStep M θ (A.act m ω)) := by rfl
 
 /-- At `k = 0`, `centeredLLRSum M θ A ν 0 = 0`. -/
 theorem centeredLLRSum_zero [MeasurableSpace 𝔸] [Nonempty 𝔸]
     (M : DensityModel lam 𝔸 Θ) (θ : Θ) (A : ControlPolicy 𝓧 𝔸) (ν : ℕ) :
     centeredLLRSum M θ A ν 0 = 0 := by
   ext ω
+  rw [centeredLLRSum_apply M θ A]
   simp
 
 /-- One-step increment of `centeredLLRSum`. -/
@@ -284,7 +279,7 @@ theorem centeredLLRSum_succ_sub [MeasurableSpace 𝔸] [Nonempty 𝔸]
     (M : DensityModel lam 𝔸 Θ) (θ : Θ) (A : ControlPolicy 𝓧 𝔸) (ν k : ℕ) (ω : PathSpace 𝓧) :
     centeredLLRSum M θ A ν (k + 1) ω - centeredLLRSum M θ A ν k ω =
       llrStep M θ A (ν + k) ω - klStep M θ (A.act (ν + k) ω) := by
-  rw [centeredLLRSum_apply, centeredLLRSum_apply, ← add_assoc,
+  rw [centeredLLRSum_apply M θ A, centeredLLRSum_apply M θ A, ← add_assoc,
     Finset.sum_Ico_succ_top (Nat.le_add_right ν k), add_sub_cancel_left]
 
 private lemma obsFiltration_le_piLE (n : ℕ) :

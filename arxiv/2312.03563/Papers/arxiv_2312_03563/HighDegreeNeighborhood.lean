@@ -37,7 +37,7 @@ $G_{n, c/n}$ (`Papers.arxiv_2312_03563.Defs`) in Lean with standard axioms.
 ## Source correspondence
 
 Corresponds to `main.tex`:
-- Section 2.1 (`\label{lem1}`, Figures 2a–2b,
+- Section 2.1 (Lemma 2, Lemma 3, Corollaries 4–5, Figures 2a–2b,
   lines 348–474) and Section 3.1–3.2 (lines 636–656).
 -/
 

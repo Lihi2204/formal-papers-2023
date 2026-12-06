@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kirpa Garg, Sartaj Ul Hasan, Pantelimon
    Stanica, "The differential properties of certain permutation polynomials over finite fields",
-   arXiv:2310.20205 (v1), https://arxiv.org/abs/2310.20205, DOI:
+   arXiv:2310.20205 (v2), https://arxiv.org/abs/2310.20205, DOI:
    https://doi.org/10.1142/S012905412550008X. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -64,7 +64,7 @@ axioms:
 
 ## Source correspondence
 
-* Theorem 4.1(2) (`\label{T6}`, `main.tex`, lines 963–969):
+* Theorem 4.1(2) (`main.tex`, lines 963–969):
   counterexamples `counterexample_thm4_1_zero_trace_galoisField_three_four`,
   `counterexample_thm4_1_odd_m_galoisField_three_six`, and refutation
   `not_theorem_4_1_two_literal`.
@@ -79,8 +79,7 @@ axioms:
 2. Example 4.2 writes $(X^9 - X + g^{33})^5$ instead of $(X^9 - X + g^{10})^5$ in the second term
    of $F(X)$ (the literal polynomial is not a permutation polynomial, taking the value $1 + g^3$ at
    both $2g + 2g^2$ and $1 + 2g^3$ modulo $g^4 + 2g^3 + 2 = 0$), and lists $g^{80} = 1$ among the
-   P$c$N multipliers even though ${}_1\Delta_F = 81$. See `Papers/arxiv_2310_20205/README.md`
-   (`## Formalization Notes`).
+   P$c$N multipliers even though ${}_1\Delta_F = 81$. See `README.md` (`## Formalization Notes`).
 -/
 
 public section
@@ -342,8 +341,8 @@ theorem counterexample_thm4_1_odd_m_galoisField_three_six :
     decide
   exact ⟨δ, c, htr_ne, hsq_δ, hc_not_mem, hcu, by rw [hcu]; decide⟩
 
-/-- Direct negation of the literal universal statement of Theorem 4.1(2) (`\label{T6}`,
-`main.tex`, lines 963–969), witnessed by
+/-- Direct negation of the literal universal statement of Theorem 4.1(2)
+(`main.tex`, lines 963–969), witnessed by
 `counterexample_thm4_1_zero_trace_galoisField_three_four`. -/
 theorem not_theorem_4_1_two_literal :
     ¬ ∀ (K : Type) [Field K] [Finite K] [CharP K 3] [Algebra (ZMod 3) K]

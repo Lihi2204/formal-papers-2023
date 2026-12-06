@@ -736,18 +736,25 @@ theorem SharpDeclaredSAT_toCubicDeclaredCNF_mod (k M : ℕ) (hk : 1 ≤ k) (hM :
 
 /-! ### 3. Lemma 13a (`sattocubicsatlemma`) and Theorem 6 (`sattocubicsattheorem`) -/
 
-/-- **Lemma 13a (, `qpl_paper.tex:649–658`)**: given `k > 1`,
-`toCubicDeclaredCNF k` is a polynomial-time procedure mapping any CNF formula `φ` to a `3DEG-SAT`
-instance preserving maximum clause width (`w ≥ 2`), positivity/monotonicity, and bipartiteness,
-such that `#(toCubicDeclaredCNF k φ) ≡ F_{k - 1}^{K(φ)} * #φ [MOD F_k]` for polynomial-time
-computable `K(φ) = 2 * cubicChainNumOccs φ`. -/
+/-- **Lemma 13 (`sattocubicsatlemma`, `qpl_paper.tex:643–658`)**: given `k > 1`,
+`toCubicDeclaredCNF k` is a polynomial-time procedure (uniformly in unary `k` and `φ`) mapping any
+CNF formula `φ` (`n` variables, `m` clauses) to a `3DEG-SAT` instance with `O(nmk)` variables and
+clauses preserving maximum clause width (`w ≥ 2`), positivity/monotonicity, and bipartiteness, such
+that `#(toCubicDeclaredCNF k φ) ≡ F_{k - 1}^{K(φ)} * #φ [MOD F_k]` for polynomial-time computable
+`K(φ) = 2 * cubicChainNumOccs φ`. -/
 theorem sattocubicsatlemma (k : ℕ) (hk : 1 < k) :
     ComputableInPolyTime (toCubicDeclaredCNF k) encUnaryDeclaredCNF encUnaryDeclaredCNF ∧
+    ComputableInPolyTime (fun p : ℕ × DeclaredCNF ↦ toCubicDeclaredCNF p.1 p.2)
+      (encPair encUnary encUnaryDeclaredCNF) encUnaryDeclaredCNF ∧
     ComputableInPolyTime (fun φ ↦ 2 * cubicChainNumOccs φ) encUnaryDeclaredCNF encUnary ∧
     (∀ φ, IsThreeDegCNF (toCubicDeclaredCNF k φ)) ∧
     (∀ w ≥ 2, ∀ φ, IsKSAT w φ → IsKSAT w (toCubicDeclaredCNF k φ)) ∧
     (∀ φ, IsPositiveCNF φ → IsPositiveCNF (toCubicDeclaredCNF k φ)) ∧
     (∀ φ, IsBipartiteCNF φ → IsBipartiteCNF (toCubicDeclaredCNF k φ)) ∧
+    (∀ φ, (toCubicDeclaredCNF k φ).numVars ≤
+        φ.numVars + 2 * φ.numVars * φ.formula.length * k ∧
+      (toCubicDeclaredCNF k φ).formula.length ≤
+        φ.formula.length + 2 * φ.numVars * φ.formula.length * k + 1) ∧
     (∀ φ, SharpDeclaredSAT (toCubicDeclaredCNF k φ) ≡
       Nat.fib (k - 1) ^ (2 * cubicChainNumOccs φ) * SharpDeclaredSAT φ [MOD Nat.fib k]) := by
   have hk_cnt : ComputableInPolyTime (fun φ ↦ 2 * cubicChainNumOccs φ)
@@ -757,11 +764,61 @@ theorem sattocubicsatlemma (k : ℕ) (hk : 1 < k) :
       have hc := computableInPolyTime_cubicChainNumOccs
       fun_prop
     exact h1.of_enc_eq fun φ ↦ by congr 1; omega
-  exact ⟨computableInPolyTime_toCubicDeclaredCNF k, hk_cnt,
+  have hsize : ∀ φ, (toCubicDeclaredCNF k φ).numVars ≤
+      φ.numVars + 2 * φ.numVars * φ.formula.length * k ∧
+      (toCubicDeclaredCNF k φ).formula.length ≤
+        φ.formula.length + 2 * φ.numVars * φ.formula.length * k + 1 := by
+    intro φ
+    by_cases hwf : φ.wellFormed = true
+    · have hk0 : k ≠ 0 := by omega
+      rw [toCubicDeclaredCNF_of_wellFormed hk0 hwf]
+      dsimp only
+      set Cs := normCNF φ.numVars φ.formula
+      set L := (flatLits Cs).length
+      have hCs_len : Cs.length ≤ φ.formula.length := length_normCNF_le φ.numVars φ.formula
+      have hL_le : L ≤ φ.numVars * φ.formula.length := by
+        have hlen_sum : ∀ r ≤ Cs.length, litPrefixLen Cs r ≤ φ.numVars * r := by
+          intro r
+          induction r with
+          | zero => intro _; rw [litPrefixLen_zero]; exact Nat.zero_le _
+          | succ r ih =>
+            intro hr
+            have hr' : r < Cs.length := hr
+            rw [litPrefixLen_succ, List.getD_eq_getElem _ _ hr']
+            obtain ⟨c₀, _, _, hc_eq⟩ := mem_normCNF_iff.mp (List.getElem_mem hr')
+            have hc_len : Cs[r].length ≤ φ.numVars := by
+              rw [← hc_eq]; exact length_normClause_le_n φ.numVars c₀
+            have := ih (Nat.le_of_succ_le hr)
+            nlinarith
+        rw [show L = litPrefixLen Cs Cs.length from flatLits_length Cs]
+        exact (hlen_sum Cs.length le_rfl).trans (Nat.mul_le_mul_left _ hCs_len)
+      have h2k : L + L * (2 * k - 1) = 2 * L * k := by
+        have : 1 + (2 * k - 1) = 2 * k := by omega
+        calc L + L * (2 * k - 1) = L * (1 + (2 * k - 1)) := by ring
+          _ = L * (2 * k) := by rw [this]
+          _ = 2 * L * k := by ring
+      have h2Lk_le : 2 * L * k ≤ 2 * φ.numVars * φ.formula.length * k := by
+        have h1 : 2 * L * k ≤ 2 * (φ.numVars * φ.formula.length) * k :=
+          Nat.mul_le_mul_right k (Nat.mul_le_mul_left 2 hL_le)
+        nlinarith
+      constructor
+      · omega
+      · simp only [List.length_append, List.length_map, List.length_range, List.length_flatMap]
+        have hsum_2k : ((List.range L).map fun _ ↦ 2 * k).sum = L * (2 * k) := by
+          simp
+        rw [hsum_2k]
+        have hL2k_eq : L * (2 * k) = 2 * L * k := by ring
+        omega
+    · have hwf_f : φ.wellFormed = false := Bool.eq_false_iff.mpr hwf
+      rw [toCubicDeclaredCNF_of_not_wellFormed k hwf_f]
+      simp
+  exact ⟨computableInPolyTime_toCubicDeclaredCNF k, computableInPolyTime_toCubicDeclaredCNF_pair,
+    hk_cnt,
     toCubicDeclaredCNF_isThreeDeg k,
     fun w hw φ hφ ↦ toCubicDeclaredCNF_isKSAT hw k hφ,
     fun φ hφ ↦ toCubicDeclaredCNF_isPositive k hφ,
     fun φ hφ ↦ toCubicDeclaredCNF_isBipartite k hφ,
+    hsize,
     fun φ ↦ SharpDeclaredSAT_toCubicDeclaredCNF_mod k (Nat.fib k) (by omega) (dvd_refl _) φ⟩
 
 /-- Exact congruence modulo `M` at any even parameter `2 * m` (`m ≥ 1`) when `M ∣ F_{2 m}`:
@@ -814,7 +871,7 @@ theorem sattocubicsattheorem_part1 (M : ℕ) (hM : 1 ≤ M) (w : ℕ) (hw : 2 �
           rw [Nat.mod_one]; decide)
         (fun _ ↦ rfl)
     have hmem0 : (⟨0, [[]]⟩ : DeclaredCNF) ∈ threeDegKSATSet w :=
-      ⟨⟨fun v hv ↦ by simp [CNF.vars] at hv, fun _ _ ↦ by simp [CNF.vars]⟩,
+      ⟨⟨fun v hv ↦ by simp [CNF.vars] at hv, fun _ _ ↦ by simp⟩,
        ⟨fun v hv ↦ by simp [CNF.vars] at hv,
         fun c hc ↦ List.mem_singleton.mp hc ▸ by simp⟩⟩
     exact ⟨htriv _ ⟨⟨0, [[]]⟩, hmem0⟩, htriv _ ⟨⟨0, [[]]⟩, hmem0.1⟩⟩

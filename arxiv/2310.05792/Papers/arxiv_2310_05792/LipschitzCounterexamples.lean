@@ -51,10 +51,10 @@ All results are proved under standard Lean axioms (`propext`, `Classical.choice`
 
 Read against `arXiv:2310.05792v1`:
 
-* `appendix.tex`, `\label{lem:bound_term_2}` (Lemma C.2, lines 105–232) and `proof_outline.tex`,
-  `\label{lem:bound_four_terms}` (Lemma 4.2, lines 89–115):
+* `appendix.tex`, Lemma C.2 (lines 105–232) and `proof_outline.tex`,
+  Lemma 4.2 (lines 89–115):
   `counterexample_lemmaC2_missing_lipschitzLoss`.
-* `main_results.tex`, `\label{thm1}` (Theorem 3.1, lines 45–66):
+* `main_results.tex`, Theorem 3.1 (lines 45–66):
   `counterexample_thm1_missing_lipschitzLoss`.
 
 ## Formalization notes

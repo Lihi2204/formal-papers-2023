@@ -74,6 +74,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- The unit vector pointing from `P` toward `Q` in a real normed space,
 `u(P, Q) = ‖Q - P‖⁻¹ • (Q - P)` (taking the totalized value `0` when `Q = P`). -/
+@[nolint defsWithUnderscore]
 def unitVec (P Q : E) : E :=
   ‖Q - P‖⁻¹ • (Q - P)
 
@@ -113,6 +114,7 @@ theorem unitVec_swap (P Q : E) : unitVec Q P = -unitVec P Q := by
   rw [unitVec, unitVec, ← neg_sub Q P, norm_neg, smul_neg]
 
 /-- Point reflection of `P` across `A₀`, denoted `P' = 2 • A₀ - P`. -/
+@[nolint defsWithUnderscore]
 def reflectPoint (A₀ P : E) : E :=
   (2 : ℝ) • A₀ - P
 
@@ -186,6 +188,7 @@ variable {E ι : Type*} [NormedAddCommGroup E]
 
 /-- Weighted sum of Euclidean distances from `x` to fixed pulley anchor points `A i`,
 `f(x) = ∑ i ∈ s, b i * ‖x - A i‖`. -/
+@[nolint defsWithUnderscore]
 def pulleyPotential (s : Finset ι) (b : ι → ℝ) (A : ι → E) (x : E) : ℝ :=
   ∑ i ∈ s, b i * ‖x - A i‖
 
@@ -272,6 +275,7 @@ theorem fderiv_pulleyPotential_apply {s : Finset ι} {b : ι → ℝ} {A : ι �
 /-- **D'Alembert-Lagrange static virtual-work equilibrium**: the pulley potential is differentiable
 at `A₀` and the virtual work of the constraint forces (its Fréchet derivative) vanishes on every
 virtual variation `ξ : E`. -/
+@[nolint defsWithUnderscore]
 def IsDALEquilibrium (s : Finset ι) (b : ι → ℝ) (A : ι → E) (A₀ : E) : Prop :=
   DifferentiableAt ℝ (pulleyPotential s b A) A₀ ∧
     ∀ ξ : E, fderiv ℝ (pulleyPotential s b A) A₀ ξ = 0
@@ -293,6 +297,7 @@ theorem isDALEquilibrium_iff {s : Finset ι} {b : ι → ℝ} {A : ι → E} {A�
 /-- **Directional virtual-work equilibrium along the string rays**: for every pulley direction
 `j ∈ s`, the virtual work along `u(A₀, Aⱼ)` vanishes:
 `∑ i ∈ s, b i * ⟪u(A₀, Aᵢ), u(A₀, Aⱼ)⟫ = 0`. -/
+@[nolint defsWithUnderscore]
 def IsDirectionalWorkEquilibrium (s : Finset ι) (b : ι → ℝ) (A : ι → E) (A₀ : E) : Prop :=
   ∀ j ∈ s, ∑ i ∈ s, b i * ⟪unitVec A₀ (A i), unitVec A₀ (A j)⟫ = 0
 

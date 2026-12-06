@@ -45,14 +45,13 @@ multiplicative transference inequality from `mult_mahler_transference`.
 ## Source correspondence
 
 Corresponds to Section 4 of `arXiv:2301.01646v1` (`main.tex` lines 533–599):
-`\mathcal{F}(t, \gamma)` and `\mathcal{G}(s, \delta)` (`main.tex` lines 537–549),
-`\eqref{eq:lambda_mu_for_omega_mult}` and `\eqref{eq:lambda_mu_for_omega_mult_transpose}` (lines
-550–562), `\eqref{eq:omega_mult_vs_parallelepipeds}` (lines 563–576), pseudocompound inversion
-(lines 577–580), and `\eqref{eq:german_multiplicative_dysonlike}` (lines 581–598).
+$\mathcal{F}(t, \gamma)$ and $\mathcal{G}(s, \delta)$ (`main.tex` lines 537–549),
+Eq. (21) and Eq. (22) (`main.tex` lines 550–562), Eq. (23) (`main.tex` lines 563–576),
+pseudocompound inversion (`main.tex` lines 577–580), and Eq. (5) (`main.tex` lines 581–598).
 
 ## Formalization Notes
 
-* Unprojected lattice-point condition in `\eqref{eq:omega_mult_vs_parallelepipeds}` (`main.tex`
+* Unprojected lattice-point condition in Eq. (23) (`main.tex`
   lines 565 and 570): anisotropic boxes in $\mathcal{F}(t, \gamma)$ ($n \ge 2$) and
   $\mathcal{G}(s, \delta)$ ($m \ge 2$) can assign weight $1$ to one error coordinate while
   shrinking another, admitting axis vectors $(0, e_i) \in \Lambda(\Theta)$ and
@@ -808,7 +807,7 @@ theorem mult_dyson_transference_transpose_le {n m : ℕ} (hm : 0 < m) (hn : 0 < 
       ((div_pos hn_pos hm_pos).trans hδ_gt).le hlam hmu hP_pseudo
     obtain ⟨hhat_one, _, hhat_pi, z, ⟨hz_box, hz_lat⟩, hz0⟩ :=
       mult_mahler_transference hm hn Θ hlam hmu (hpi_lam.symm ▸ ht_gt1.le)
-        (by rw [hlam_eq, hmu_eq]; exact ⟨w, ⟨hw_box, hw_lat⟩, ⟨i₀, hi₀⟩⟩)
+        (by rw [hlam_eq, hmu_eq]; exact ⟨w, ⟨hw_box, hw_lat⟩, Or.inl ⟨i₀, hi₀⟩⟩)
     rw [smul_multBox _ _ hc₁_pos, mem_multBox] at hz_box
     rw [SetLike.mem_coe, mem_primalLattice_iff] at hz_lat
     obtain ⟨x, y, hzx, hzy⟩ := hz_lat

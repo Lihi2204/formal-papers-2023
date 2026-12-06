@@ -8,7 +8,7 @@ The notes below record discrepancies found in the compiled text of `main.tex` (`
 
 ### 1. Unoriented Angles in the Intermediate Sine Equation of Theorem 1
 
-- **Location**: `main.tex`, Section 2, lines 124, 137, and 165–180 (proof of Theorem 1, equation `\label{sumsinr2}`).
+- **Location**: `main.tex`, Section 2, lines 124, 137, and 165–180 (proof of Theorem 1, Eq. (2.3)).
 - **Note**: The text sets $\alpha_{i0j} \equiv \angle A_i A_0 A_j$ with $0 < \alpha_{j0i} < \pi$ (unoriented angle in $(0, \pi)$) and applies the angle-addition identity $\angle A_j A_0 A_i = \angle A_j A_0 A_k + \angle A_k A_0 A_i$ to deduce the sine equation
   $$\sum_{i=1}^{m} b_i \sin \alpha_{j0i} = 0.$$
   For unoriented angles $\alpha_{j0i} \in [0, \pi]$, every sine term satisfies $\sin \alpha_{j0i} \ge 0$, so the weighted sum with positive weights $b_i > 0$ cannot vanish unless all rays are collinear.
@@ -20,11 +20,11 @@ The notes below record discrepancies found in the compiled text of `main.tex` (`
 - **Location**: `main.tex`, Section 2, lines 194–196 and 199–209 (setup and statement of Theorem 2).
 - **Note**: The setup takes a bounded connected region $D \subset B_{X; I}$ inside an open geodesic ball of radius $R = I = \mathrm{inj}(M)$ containing $\{A_0, A_1, \ldots, A_m\}$ and asserts that every geodesic arc connecting points in $D$ is a unique shortest segment so that $\exp_{A_0}^{-1}(A_i)$ is well defined. However, points inside a ball of radius $I$ can be at distance up to $2 I > I$, reaching or exceeding the cut locus of $A_0$.
 - **Counterexample**: `Papers.arxiv_2307_05737.sphere_two_inj_ball_counterexample` in `Papers/arxiv_2307_05737/SurfaceLagrangeMach.lean`. On the round unit 2-sphere $S^2 \subset \mathbb{R}^3$ equipped with its intrinsic Riemannian metric, $\mathrm{inj}(S^2) = \pi$ (`injectivityRadius_sphere_two`), the open disk $B(X, \pi)$ centered at the North pole $X = (0, 0, 1)$ is bounded and connected, and the antipodal equatorial points $A_0 = (1, 0, 0)$ and $A_1 = (-1, 0, 0)$ both lie in $B(X, \pi)$ at distance $\pi/2 < \pi$ from $X$. Yet $\mathrm{dist}(A_0, A_1) = \pi$, $A_1 \notin \exp_{A_0}(B(0, \pi))$, and two distinct minimizing great-circle geodesics join $A_0$ to $A_1$.
-- **Formalization**: Requiring $D \subseteq B(X, R)$ with $2 R \le I \le \mathrm{inj}(M)$ (so $\mathrm{dist}(A_i, A_0) < I$ for all $i$ by the triangle inequality), or directly assuming overlapping normal balls around $A_0$ and each $A_i$, ensures $\exp_{A_0}^{-1}(A_i)$ is well defined and smooth and yields Theorem 2 (`dalembertLagrangeMach_surface`, `dalembertLagrangeMach_manifold`), witnessed on $S^2 \subset \mathbb{R}^3$ by `sphere_two_dalembertLagrangeMach_witness`.
+- **Formalization**: Requiring $D \subseteq B(X, R)$ with $2 R \le I \le \mathrm{inj}(M)$ on a complete Riemannian manifold (so $\mathrm{dist}(A_i, A_0) < I$ for all $i$ by the triangle inequality), or directly assuming overlapping normal balls around $A_0$ and each $A_i$ without completeness, ensures $\exp_{A_0}^{-1}(A_i)$ is well defined and smooth and yields Theorem 2 (`dalembertLagrangeMach_surface`, `dalembertLagrangeMach_manifold`), witnessed on $S^2 \subset \mathbb{R}^3$ by `sphere_two_dalembertLagrangeMach_witness`.
 
 ### 3. Unsigned Elevation Angles and Negative Projection-Branch Sign in Section 3
 
-- **Location**: `main.tex`, Section 3, lines 227–233 and 347–363 (definition of $\alpha_{i,j0k}$, $c_{i,j0k}$, and proof of Theorem 3, equation `\label{sumsin102r3}`).
+- **Location**: `main.tex`, Section 3, lines 227–233 and 347–363 (definition of $\alpha_{i,j0k}$, $c_{i,j0k}$, and proof of Theorem 3, Eq. (3.15)).
 - **Discrepancy (a) — Unsigned elevation angle**: Defining $\alpha_{k, 102} \equiv \angle A_k A_0 A_{k, 102}$ as an unsigned angle in $[0, \pi/2]$ forces $\sin \alpha_{k, 102} \ge 0$, so the third scalar balancing equation $\sum_{k=1}^m b_k \sin \alpha_{k, 102} = 0$ cannot hold on any non-coplanar equilibrium with positive weights.
   - **Counterexample**: `Papers.arxiv_2307_05737.regularTetrahedron_unsigned_elevation_sum_sin_ne_zero` in `Papers/arxiv_2307_05737/SpatialLagrangeMach.lean`. On the regular tetrahedron equilibrium around $A_0 = 0$ with equal unit weights (`regularTetrahedron_spatial_witness`), the unsigned elevation-angle sine sum is strictly positive.
   - **Formalization**: Defining `elevationAngle e₂ u = Real.arcsin ⟪u, e₂⟫` in $[-\pi/2, \pi/2]$ and `azimuthAngle e₀ e₁ u` in $(-\pi, \pi]$ relative to the adapted orthonormal frame $(e_0, e_1, e_2)$ yields the exact spherical-coordinate representation (`orthonormal_triple_spherical_coords`), all three scalar equations (`sum_cos_cos_eq_zero_of_directional`, `sum_cos_sin_eq_zero_of_directional`, `sum_sin_elevation_eq_zero_of_directional`), and Theorem 3 (`dalembertLagrangeMach_spatial_of_noncoplanar`, `dalembertLagrangeMach_spatial`).
@@ -32,7 +32,13 @@ The notes below record discrepancies found in the compiled text of `main.tex` (`
   - **Counterexample**: `Papers.arxiv_2307_05737.spatialProjCoeff_raw_neg_branch_ne_inner` in `Papers/arxiv_2307_05737/SpatialLagrangeMach.lean`. For vertices $A_0, A_1$ of the regular tetrahedron around $0$ with $\delta = 1$, $\langle u(0, A_0), u(0, A_1) \rangle = -1/3$, whereas $-\cos \omega \cos \alpha = +1/3 \ne -1/3$.
   - **Formalization**: Replacing $\omega_{i,j0k}$ by the reflected azimuth angle $\angle A_{i', j0k} A_0 A_j = \pi - \omega_{i,j0k}$ in the negative branch (`spatialProjCoeff`) makes both branches agree with $\delta \langle u(A_0, A_i), u(A_0, A_j) \rangle$ (`spatialProjCoeff_eq_mul_inner`).
 
-### 4. Minor Typographical Index Slips Noted
+### 4. Explicit Positivity and Pairwise Distinctness Hypotheses in Lemma 1
+
+- **Location**: `main.tex`, Section 1, lines 75 and 92–107 (Problem 1 and Lemma 1).
+- **Note**: The source text leaves implicit that the physical weights satisfy $b_i > 0$ (uniqueness in Lemma 1(I) fails when $b_i = 0$ for all $i$) and that the $m$ anchor points $\{A_1, \ldots, A_m\}$ are pairwise distinct (if two anchors coincide, e.g., $A_1 = A_2 = 0$ with $b_1 = b_2 = 1$ and $A_3 = (1,0,0)$ with $b_3 = 3/2$, the dominance inequality $\|\sum_{j \ne i} b_j u(A_j, A_i)\| > b_i$ holds at every index $i$, yet the minimizer is $A_0 = 0 \in \{A_1, A_2, A_3\}$, violating Lemma 1(II)(a)).
+- **Formalization**: `WeightedFermat.lean` (`existsUnique_isWeightedFermatPoint`, `weightedFermatPoint_not_mem_and_balancing`, `weightedFermat_R3_char`) makes `0 < b i` (or `0 ≤ b i` where sufficient) and `Set.InjOn A s` / `Function.Injective A` explicit.
+
+### 5. Minor Typographical Index Slips Noted
 
 The compiled text also contains minor notational typos that are normalized transparently in the formalization without affecting mathematical truth: $\delta \xi_i$ for $\delta \xi_j$ in `main.tex:155`; the two-argument notation $\exp_{A_0}^{-1}(A_0, A_i)$ for $\exp_{A_0}^{-1}(A_i)$ in `main.tex:202`; doubled $\delta \xi_k$ in `main.tex:278`; and $b_i$ under $\sum_{k=1}^m$ in `main.tex:300, 328, 334, 341, 353, 357–361`.
 
@@ -61,7 +67,6 @@ Statement and proof discrepancies encountered in `arXiv:2307.05737v1` (with comp
 
 | Module | Contents |
 |:--- |:--- |
-| `Papers/arxiv_2307_05737.lean` | Umbrella re-exporting all paper modules |
 | `Papers/arxiv_2307_05737/Defs.lean` | `unitVec`, `reflectPoint`, `pulleyPotential`, `IsDALEquilibrium`, `IsDirectionalWorkEquilibrium`, core inner-product balancing |
 | `Papers/arxiv_2307_05737/WeightedFermat.lean` | Problem 1, Lemma 1 (existence, uniqueness, dominance exteriority, balancing), $\mathbb{R}^3$ specialization, regular tetrahedron witness |
 | `Papers/arxiv_2307_05737/PlanarLagrangeMach.lean` | Section 2 planar pulley geometry, oriented-angle trigonometric proof of Theorem 1, Corollary 1, equilateral witness, unoriented-angle counterexample |

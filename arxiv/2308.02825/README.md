@@ -35,11 +35,11 @@ All definitions, propositions, theorems, corollaries, and proofs are formalized 
 
 ## Module Map
 
-- `Papers/arxiv_2308_02825.lean`: Umbrella export module.
 - `Papers/arxiv_2308_02825/Defs.lean`: Section 1 & Section 2
   definitions of rooted binary tree classes (`IsBinaryTree`, `IsFullBinaryTree`,
-  `IsPerfectBinaryTree`, `IsFBTNP`, `NeedsOneLeafToBePerfect`, `IsCompleteBinaryTree`,
-  `IsCompleteBinaryTreeMissingTwoLeaves`, `IsThreeKAryTree`), levels (`vertexLevel`, `levelSet`,
+  `IsPerfectBinaryTree`, `IsFBTNP`, `NeedsOneLeafToBePerfect`, `completeBinaryHeapGraph`,
+  `IsCompleteBinaryTree`, `IsCompleteBinaryTreeMissingTwoLeaves`, `IsThreeKAryTree`), levels
+  (`vertexLevel`, `levelSet`,
   `levelFinset`, `sectorLevelFinset`), parent-leaves (`IsParentLeaf`), siblings (`AreSiblings`),
   degree-`2` vertex count (`degreeTwoCount`), sector bridge distance, level cardinality bounds, and
   closed-ball level intersection bounds.

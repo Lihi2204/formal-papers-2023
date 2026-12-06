@@ -51,15 +51,19 @@ namespace Papers.arxiv_2305_01570
 section CounterGraph
 
 /-- Spine vertex $A_n$ of the countably infinite counterexample graph on `ℕ × Fin 4`. -/
+@[nolint defsWithUnderscore]
 abbrev vA (n : ℕ) : ℕ × Fin 4 := (n, 0)
 
 /-- Parallel spine vertex $F_n$ of the countably infinite counterexample graph. -/
+@[nolint defsWithUnderscore]
 abbrev vF (n : ℕ) : ℕ × Fin 4 := (n, 1)
 
 /-- Parallelogram vertex $B_n$ adjacent to $A_{n+1}, F_{n+1}, C_n$. -/
+@[nolint defsWithUnderscore]
 abbrev vB (n : ℕ) : ℕ × Fin 4 := (n, 2)
 
 /-- Parallelogram vertex $C_n$ adjacent to $A_n, B_n$, and (for $n \ge 1$) $A_{n-1}$. -/
+@[nolint defsWithUnderscore]
 abbrev vC (n : ℕ) : ℕ × Fin 4 := (n, 3)
 
 /-- Directed adjacency relation before symmetrization. The edges at level $n \in \mathbb{N}$ are:
@@ -84,6 +88,7 @@ private theorem infCounterDir_irrefl (u : ℕ × Fin 4) : ¬infCounterDir u u :=
     (have h := h1.symm.trans h2; simp [vA, vF, vB, vC] at h)
 
 /-- The countably infinite connected simple graph on `ℕ × Fin 4`. -/
+@[nolint defsWithUnderscore]
 def infCounterGraph : SimpleGraph (ℕ × Fin 4) where
   Adj u v := infCounterDir u v ∨ infCounterDir v u
   symm := ⟨fun _ _ h ↦ h.symm⟩
@@ -528,6 +533,7 @@ section AntiparallelogramFlex
 
 /-- Period-3 short side lengths $r_n \in \{1, 4/5, 7/10\}$ of the $n$-th parallelogram $Q_n$
 (period-3 alternation separates $B_{n-1}$, $C_n$, and braced-parallelogram vertices at $t = 0$). -/
+@[nolint defsWithUnderscore]
 noncomputable def sideLen (n : ℕ) : ℝ :=
   if n % 3 = 0 then 1 else if n % 3 = 1 then 4 / 5 else 7 / 10
 
@@ -549,6 +555,7 @@ theorem sideLen_ne_add_two (n : ℕ) : sideLen n ≠ sideLen (n + 2) := by
   split_ifs <;> first | omega | norm_num
 
 /-- Base tilt angle $c_0 = 1/20$ of the initial placement. -/
+@[nolint defsWithUnderscore]
 noncomputable def baseAngle : ℝ := 1 / 20
 
 theorem baseAngle_pos : 0 < baseAngle := by norm_num [baseAngle]
@@ -566,6 +573,7 @@ theorem cos_baseAngle_gt : (9 : ℝ) / 10 < Real.cos baseAngle := by
   linarith
 
 /-- Unit vector $u(\phi) = (\cos \phi, \sin \phi) \in \mathbb{R}^2$. -/
+@[nolint defsWithUnderscore]
 noncomputable def unitVec (φ : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   !₂[Real.cos φ, Real.sin φ]
 
@@ -597,6 +605,7 @@ private theorem inner_unitVec (φ ψ : ℝ) : ⟪unitVec φ, unitVec ψ⟫_ℝ =
 
 /-- Explicit closed-form antiparallelogram angle map
 $\psi_r(\beta) = \beta / 2 - \arcsin((r/2)\sin(\beta/2))$. -/
+@[nolint defsWithUnderscore]
 noncomputable def antiParAngle (r β : ℝ) : ℝ :=
   β / 2 - Real.arcsin (r / 2 * Real.sin (β / 2))
 
@@ -674,6 +683,7 @@ private theorem antiParAngle_norm_eq {r β : ℝ} (hr0 : 7 / 10 ≤ r) (hr1 : r 
 
 /-- Flip time $t_n = 2^{-(n+1)}$ at which parallelogram $Q_n$ passes through its flat position
 and flips to an antiparallelogram. -/
+@[nolint defsWithUnderscore]
 noncomputable def flipTime (n : ℕ) : ℝ :=
   (1 / 2 : ℝ) ^ (n + 1)
 
@@ -686,6 +696,7 @@ private theorem flipTime_succ_lt (n : ℕ) : flipTime (n + 1) < flipTime n := by
   rw [flipTime_succ]; linarith [flipTime_pos n]
 
 /-- Continuous ramp from $0$ at $t_{n+1}$ to $c_0$ at $t_n$. -/
+@[nolint defsWithUnderscore]
 noncomputable def rampAngle (n : ℕ) (t : ℝ) : ℝ :=
   baseAngle * min 1 (max 0 ((t - flipTime (n + 1)) / (flipTime n - flipTime (n + 1))))
 
@@ -729,6 +740,7 @@ private theorem rampAngle_pos_of_gt {n : ℕ} {t : ℝ} (ht : flipTime (n + 1) <
   exact mul_pos baseAngle_pos hmin
 
 /-- Recursively defined rotation angle $\beta_n(t)$ of the edge $A_n C_n$. -/
+@[nolint defsWithUnderscore]
 noncomputable def betaAngle : ℕ → ℝ → ℝ
   | 0, t => max 0 ((t - flipTime 0) / 4)
   | n + 1, t => rampAngle n t + antiParAngle (sideLen n) (betaAngle n t)
@@ -772,6 +784,7 @@ private theorem betaAngle_succ_pos_of_gt (n : ℕ) {t : ℝ} (ht1 : t < 1)
   linarith
 
 /-- Spine edge angle $\theta_n(t) = c_0 - \beta_{n+1}(t)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def spineAngle (n : ℕ) (t : ℝ) : ℝ :=
   baseAngle - betaAngle (n + 1) t
 
@@ -783,6 +796,7 @@ private theorem spineAngle_zero (n : ℕ) : spineAngle n 0 = baseAngle := by
 
 /-- Recursive spine vertex position $A_n(t)$ with $A_0(t) = 0$ and
 $A_{n+1}(t) = A_n(t) - 2\,u(\theta_n(t))$. -/
+@[nolint defsWithUnderscore]
 noncomputable def spinePos : ℕ → ℝ → EuclideanSpace ℝ (Fin 2)
   | 0, _ => 0
   | n + 1, t => spinePos n t - (2 : ℝ) • unitVec (spineAngle n t)
@@ -808,6 +822,7 @@ theorem spinePos_zero (n : ℕ) :
     push_cast; ring
 
 /-- Vertical strut offset $e_F = (0, -3)$ from $A_n$ to $F_n$. -/
+@[nolint defsWithUnderscore]
 def strutVec : EuclideanSpace ℝ (Fin 2) :=
   !₂[0, -3]
 
@@ -816,6 +831,7 @@ def strutVec : EuclideanSpace ℝ (Fin 2) :=
 
 /-- Explicit continuous 1-parameter family of placements
 $\rho_t : \mathbb{N} \times \mathrm{Fin}\,4 \to \mathbb{R}^2$ for $t \in [0, 1)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def infCounterPath (t : ℝ) : ℕ × Fin 4 → EuclideanSpace ℝ (Fin 2)
   | (n, ⟨0, _⟩) => spinePos n t
   | (n, ⟨1, _⟩) => spinePos n t + strutVec
@@ -823,6 +839,7 @@ noncomputable def infCounterPath (t : ℝ) : ℕ × Fin 4 → EuclideanSpace ℝ
   | (n, ⟨3, _⟩) => spinePos n t + sideLen n • unitVec (-betaAngle n t)
 
 /-- The initial placement $\rho = \rho_0$ of the countably infinite counterexample framework. -/
+@[nolint defsWithUnderscore]
 noncomputable def infCounterPlacement : ℕ × Fin 4 → EuclideanSpace ℝ (Fin 2) :=
   infCounterPath 0
 

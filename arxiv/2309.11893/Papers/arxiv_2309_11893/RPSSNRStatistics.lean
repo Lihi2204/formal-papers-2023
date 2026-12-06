@@ -57,7 +57,7 @@ extraction at $t = 0$, and Rayleigh integrability results.
   $\Phi_{X_n}(t) = {}_2F_1(m_{h_n}, m_{g_n}; 1; -\frac{1}{4}\Lambda_n t^2)$ (Eqs. (6a)–(6b)),
   proved globally for all $t \in \mathbb{R}$ via `hankelTransform_nakagamiPDFReal_eq_kummerM`
   and `hankelTransform_doubleNakagami_eq_ordinaryHypergeometric`.
-- `rpsCharacteristicHankel` & `rpsCharacteristicHankel_noDirect`: Product Hankel characteristic
+- `rpsCharacteristicHankel` & `rpsCharacteristicHankelNoDirect`: Product Hankel characteristic
   functions $\mathcal{H}(t)$ with and without a direct link (Eq. (5)).
 - `doubleNakagamiHankelTransform_abs_le`, `doubleNakagamiHankelTransform_abs_le_rpow`, and
   `integrableOn_mul_rpsCharacteristicHankel_noDirect`: Global polynomial-logarithmic and power
@@ -71,7 +71,7 @@ extraction at $t = 0$, and Rayleigh integrability results.
 - Eq. (4) (`RISCOMMLsubmitted.tex:101`): `doubleNakagamiScale`, `doubleNakagamiMoment`,
   `integral_rpow_mul_of_hasLaw_nakagamiMeasure`.
 - Eqs. (5)–(6) (`RISCOMMLsubmitted.tex:118-131`): `nakagamiHankelTransform`,
-  `doubleNakagamiHankelTransform`, `rpsCharacteristicHankel`, `rpsCharacteristicHankel_noDirect`,
+  `doubleNakagamiHankelTransform`, `rpsCharacteristicHankel`, `rpsCharacteristicHankelNoDirect`,
   `hankelTransform_nakagamiPDFReal_eq_kummerM`,
   `hankelTransform_doubleNakagami_eq_ordinaryHypergeometric`.
 - Large-$N$ RPS (`RISCOMMLsubmitted.tex:141-143`): `rpsLargeNVariance`, `rpsLargeNExpRate`,
@@ -96,7 +96,8 @@ public section
 
 /-- Cascaded scale parameter $\Lambda_n = \frac{\Omega_{h_n}\Omega_{g_n}}{m_{h_n} m_{g_n}}$
 (Section III, Eq. (4)). -/
-@[expose] noncomputable def doubleNakagamiScale (mH mG ΩH ΩG : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def doubleNakagamiScale (mH mG ΩH ΩG : ℝ) : ℝ :=
   (ΩH * ΩG) / (mH * mG)
 
 /-- Unfolding lemma for `doubleNakagamiScale`. -/
@@ -114,7 +115,8 @@ theorem doubleNakagamiScale_pos {mH mG ΩH ΩG : ℝ} (hmH : 0 < mH) (hmG : 0 < 
 /-- Closed-form $k$-th moment $\mu_{X_n}(k) = \Lambda_n^{k/2}
 \frac{\Gamma(m_{h_n} + k/2)\Gamma(m_{g_n} + k/2)}{\Gamma(m_{h_n})\Gamma(m_{g_n})}$
 of a double Nakagami-$m$ random variable $X_n = |h_n||g_n|$ (Section III, Eq. (4)). -/
-@[expose] noncomputable def doubleNakagamiMoment (mH mG ΩH ΩG k : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def doubleNakagamiMoment (mH mG ΩH ΩG k : ℝ) : ℝ :=
   doubleNakagamiScale mH mG ΩH ΩG ^ (k / 2) *
     (Real.Gamma (mH + k / 2) * Real.Gamma (mG + k / 2)) / (Real.Gamma mH * Real.Gamma mG)
 
@@ -202,7 +204,8 @@ theorem integral_pow_mul_of_hasLaw_nakagamiMeasure {Ω₀ : Type*} [MeasurableSp
 /-- Hankel transform $\Phi_{|h_d|}(t) = {}_1F_1(m_{h_d}; 1; -\frac{1}{4}\Lambda_d t^2)$
 of a Nakagami-$m$ envelope with parameters $(m, \Omega)$ and $\Lambda = \Omega / m$
 (Section III, Eq. (6a)). -/
-@[expose] noncomputable def nakagamiHankelTransform (m Ω t : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def nakagamiHankelTransform (m Ω t : ℝ) : ℝ :=
   Real.kummerM m 1 (-0.25 * (Ω / m) * t ^ 2)
 
 /-- Unfolding lemma for `nakagamiHankelTransform`. -/
@@ -219,7 +222,8 @@ theorem nakagamiHankelTransform_zero (m Ω : ℝ) :
 /-- Hankel transform $\Phi_{X_n}(t) = {}_2F_1(m_{h_n}, m_{g_n}; 1; -\frac{1}{4}\Lambda_n t^2)$
 of a double Nakagami-$m$ envelope $X_n = |h_n||g_n|$ represented globally on $\mathbb{R}$ via
 its Pfaff analytic continuation `Real.ordinaryHypergeometricPfaff` (Section III, Eq. (6b)). -/
-@[expose] noncomputable def doubleNakagamiHankelTransform (mH mG ΩH ΩG t : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def doubleNakagamiHankelTransform (mH mG ΩH ΩG t : ℝ) : ℝ :=
   Real.ordinaryHypergeometricPfaff mH mG 1
     (-0.25 * doubleNakagamiScale mH mG ΩH ΩG * t ^ 2)
 
@@ -878,7 +882,8 @@ theorem nakagamiHankelTransform_erratum_counterexample :
 
 /-- Product Hankel characteristic function $\mathcal{H}(t) = \Phi_{|h_d|}(t) \prod_{n \in s}
 \Phi_{X_n}(t)$ of the cascaded RIS fading channel (Section III, Eq. (5)). -/
-@[expose] noncomputable def rpsCharacteristicHankel {ι : Type*} (s : Finset ι)
+@[expose, nolint defsWithUnderscore]
+noncomputable def rpsCharacteristicHankel {ι : Type*} (s : Finset ι)
     (mH mG ΩH ΩG : ι → ℝ) (mHd ΩHd t : ℝ) : ℝ :=
   nakagamiHankelTransform mHd ΩHd t *
     ∏ n ∈ s, doubleNakagamiHankelTransform (mH n) (mG n) (ΩH n) (ΩG n) t
@@ -894,22 +899,23 @@ theorem rpsCharacteristicHankel_def {ι : Type*} (s : Finset ι)
 /-- Product Hankel characteristic function $\mathcal{H}_{\mathrm{noDirect}}(t) =
 \prod_{n \in s} \Phi_{X_n}(t)$ of the cascaded RIS fading channel without a direct link
 (Section III, Eq. (5) with $|h_d| = 0$). -/
-@[expose] noncomputable def rpsCharacteristicHankel_noDirect {ι : Type*} (s : Finset ι)
+@[expose, nolint defsWithUnderscore]
+noncomputable def rpsCharacteristicHankelNoDirect {ι : Type*} (s : Finset ι)
     (mH mG ΩH ΩG : ι → ℝ) (t : ℝ) : ℝ :=
   ∏ n ∈ s, doubleNakagamiHankelTransform (mH n) (mG n) (ΩH n) (ΩG n) t
 
-/-- Unfolding lemma for `rpsCharacteristicHankel_noDirect`. -/
+/-- Unfolding lemma for `rpsCharacteristicHankelNoDirect`. -/
 theorem rpsCharacteristicHankel_noDirect_def {ι : Type*} (s : Finset ι)
     (mH mG ΩH ΩG : ι → ℝ) (t : ℝ) :
-    rpsCharacteristicHankel_noDirect s mH mG ΩH ΩG t =
+    rpsCharacteristicHankelNoDirect s mH mG ΩH ΩG t =
       ∏ n ∈ s, doubleNakagamiHankelTransform (mH n) (mG n) (ΩH n) (ΩG n) t :=
   rfl
 
-/-- At $t = 0$, `rpsCharacteristicHankel_noDirect s mH mG ΩH ΩG 0 = 1`. -/
+/-- At $t = 0$, `rpsCharacteristicHankelNoDirect s mH mG ΩH ΩG 0 = 1`. -/
 @[simp]
 theorem rpsCharacteristicHankel_noDirect_zero {ι : Type*} (s : Finset ι)
     (mH mG ΩH ΩG : ι → ℝ) :
-    rpsCharacteristicHankel_noDirect s mH mG ΩH ΩG 0 = 1 := by
+    rpsCharacteristicHankelNoDirect s mH mG ΩH ΩG 0 = 1 := by
   simp [rpsCharacteristicHankel_noDirect_def]
 
 private lemma log_add_one_le_harmonic (k : ℕ) :
@@ -1200,7 +1206,7 @@ theorem integrableOn_mul_rpsCharacteristicHankel_noDirect {ι : Type*} (s : Fins
     {mH mG ΩH ΩG : ι → ℝ} (hmH : ∀ n ∈ s, 0 < mH n) (hmG : ∀ n ∈ s, 0 < mG n)
     (hΩH : ∀ n ∈ s, 0 < ΩH n) (hΩG : ∀ n ∈ s, 0 < ΩG n)
     (hsum : 1 < ∑ n ∈ s, min (mH n) (mG n)) :
-    let H := rpsCharacteristicHankel_noDirect s mH mG ΩH ΩG
+    let H := rpsCharacteristicHankelNoDirect s mH mG ΩH ΩG
     Continuous H ∧
       IntegrableOn H (Ioi 0) ∧
       IntegrableOn (fun t ↦ t * ‖H t‖) (Ioi 0) := by
@@ -1302,7 +1308,8 @@ theorem integrableOn_mul_rpsCharacteristicHankel_noDirect {ι : Type*} (s : Fins
 
 /-- Large-$N$ quadrature variance $\sigma_1^2 = N \rho \Omega_g \Omega_h / 2$ of the real and
 imaginary parts of $Y = \sqrt{\rho}\sum_{n=1}^N X_n \exp(\jmath \phi_n)$ (Section III). -/
-@[expose] noncomputable def rpsLargeNVariance (N : ℕ) (ρ ΩH ΩG : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def rpsLargeNVariance (N : ℕ) (ρ ΩH ΩG : ℝ) : ℝ :=
   (N : ℝ) * ρ * ΩG * ΩH / 2
 
 /-- Unfolding lemma for `rpsLargeNVariance`. -/
@@ -1312,7 +1319,8 @@ theorem rpsLargeNVariance_def (N : ℕ) (ρ ΩH ΩG : ℝ) :
 
 /-- Exponential rate parameter $1 / (2\sigma_1^2)$ of $|Y|^2$ in the large-$N$ RPS Gaussian
 limit (Section III). -/
-@[expose] noncomputable def rpsLargeNExpRate (N : ℕ) (ρ ΩH ΩG : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def rpsLargeNExpRate (N : ℕ) (ρ ΩH ΩG : ℝ) : ℝ :=
   1 / (2 * rpsLargeNVariance N ρ ΩH ΩG)
 
 /-- Unfolding lemma for `rpsLargeNExpRate`. -/

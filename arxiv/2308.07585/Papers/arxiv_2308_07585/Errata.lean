@@ -5,6 +5,15 @@ Authors: The Formal Papers contributors
 -/
 module
 
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Sergii Favorov, "Generalized Fourier
+   quasicrystals and almost periodic sets", arXiv:2308.07585v1,
+   https://arxiv.org/abs/2308.07585. Public domain dedication under CC0 1.0
+   (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
+   https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
+   Lean 4; no endorsement by the original authors is implied. See README.md.
+-/
+
 public import Papers.arxiv_2308_07585.SmallFreq
 
 import Mathlib.Analysis.Fourier.PoissonSummation
@@ -12,11 +21,11 @@ import Mathlib.Analysis.PSeries
 import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
 
 /-!
-# Formalization Notes Counterexamples (`arXiv:2308.07585`)
+# Formalization Notes Counterexamples (`arXiv:2308.07585v1`)
 
 Genuine-carrier counterexample `halfIntSeq : ℤ → ℝ := fun n ↦ (n : ℝ) + 1 / 2` verifying all
 standing assumptions of Section 3 of S. Yu. Favorov, *"Generalized Fourier quasicrystals and
-almost periodic sets"* (`arXiv:2308.07585`):
+almost periodic sets"* (`arXiv:2308.07585v1`):
 
 1. `halfIntSeq` is strictly monotone, vanishes nowhere (`∀ n : ℤ, halfIntSeq n ≠ 0`), and is an
    almost periodic multiset (`IsAlmostPeriodicMultiset halfIntSeq`).
@@ -25,12 +34,14 @@ almost periodic sets"* (`arXiv:2308.07585`):
    transform is `∑_{m ∈ ℤ} (-1)^m δ_m`, giving `IsPurePointTemperedFourier halfIntSeq halfIntFreq
    halfIntCoeff` with `halfIntCoeff 0 = 1 ≠ 0`.
 3. This single witness simultaneously refutes the missing-`b₀` forms of:
-   - `\eqref{n1}` (`prop4_logDeriv_upper_uncorrected_false`, missing `-π i b₀` on `z.im > 0`),
-   - `\eqref{n2}` (`prop4_logDeriv_lower_uncorrected_false`, missing `+π i b₀` on `z.im < 0`),
-   - `\eqref{pr}` (`theorem2_pr_uncorrected_false`, missing `-π i b₀ x` in the horizontal
-     logarithmic integral), and
-   - `\eqref{c}` (`theorem2_c_uncorrected_false`, where `smallFreqExponent = 0` yet
-     `‖horizLogIntegral halfIntSeq 1 x‖` is unbounded as `|x| → ∞`).
+   - Equation (10) (`main.tex:370`, `prop4_logDeriv_upper_uncorrected_false`, missing `-π i b₀` on
+     `z.im > 0`),
+   - Equation (11) (`main.tex:374`, `prop4_logDeriv_lower_uncorrected_false`, missing `+π i b₀` on
+     `z.im < 0`),
+   - Equation (21) (`main.tex:473`, `theorem2_pr_uncorrected_false`, missing `-π i b₀ x` in the
+     horizontal logarithmic integral), and
+   - Equation (22) (`main.tex:481`, `theorem2_c_uncorrected_false`, where `smallFreqExponent = 0`
+     yet `‖horizLogIntegral halfIntSeq 1 x‖` is unbounded as `|x| → ∞`).
 
 ## Main declarations
 
@@ -49,14 +60,14 @@ almost periodic sets"* (`arXiv:2308.07585`):
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2308.07585`, `\eqref{n1}`,
-  `\eqref{n2}`, `\eqref{eps}`, `\eqref{pr}`, `\eqref{c}`).
+* `main.tex` (`arXiv:2308.07585v1`, Equations (10), (11), (13), (21), (22),
+  `main.tex:370,374,390,473,481`).
 
 ## Formalization Notes
 
-* `\label{P4}`, `\eqref{n1}`, `\eqref{n2}`, `\eqref{eps}`, `\eqref{pr}`, `\eqref{c}` omit the
-  `γ = 0` atom contribution (`-π i b₀` in `\eqref{n1}`, `+π i b₀` in `\eqref{n2}`, `-π i b₀ x`
-  in `\eqref{pr}` and `\eqref{c}`).
+* Proposition 4 (Equations (10)–(11), (13), `main.tex:367-390`) and Theorem 2 intermediate
+  Equations (21)–(22) (`main.tex:473,481`) omit the `γ = 0` atom contribution (`-π i b₀` in
+  Eq. (10), `+π i b₀` in Eq. (11), `-π i b₀ x` in Eqs. (21) and (22)).
 -/
 
 open Filter MeasureTheory Metric Set
@@ -64,10 +75,10 @@ open scoped Topology SchwartzMap FourierTransform
 
 namespace Papers.arxiv_2308_07585
 
-@[expose] public section
+public section
 
 /-- The half-integer sequence `n ↦ n + 1 / 2`. -/
-noncomputable def halfIntSeq (n : ℤ) : ℝ :=
+@[expose] noncomputable def halfIntSeq (n : ℤ) : ℝ :=
   (n : ℝ) + 1 / 2
 
 /-- Definitional unfolding of `halfIntSeq`. -/
@@ -75,7 +86,7 @@ lemma halfIntSeq_def (n : ℤ) : halfIntSeq n = (n : ℝ) + 1 / 2 :=
   rfl
 
 /-- The integer frequency support `ℤ ⊂ ℝ` of the Fourier transform of `∑ δ_{n + 1/2}`. -/
-def halfIntFreq : Set ℝ :=
+@[expose] def halfIntFreq : Set ℝ :=
   Set.range (Int.cast : ℤ → ℝ)
 
 /-- Definitional unfolding of `halfIntFreq`. -/
@@ -83,7 +94,7 @@ lemma halfIntFreq_def : halfIntFreq = Set.range (Int.cast : ℤ → ℝ) :=
   rfl
 
 /-- Spectral coefficients `b_m = (-1)^m` for `m ∈ ℤ` and `0` outside `ℤ`. -/
-noncomputable def halfIntCoeff (γ : ℝ) : ℂ :=
+@[expose] noncomputable def halfIntCoeff (γ : ℝ) : ℂ :=
   by
     classical
     exact if h : ∃ m : ℤ, (m : ℝ) = γ then (-1 : ℂ) ^ h.choose else 0
@@ -341,9 +352,9 @@ theorem halfIntSeq_isPurePointTemperedFourier :
     rw [htrans]
     exact e.tsum_eq (fun γ : halfIntFreq ↦ halfIntCoeff γ.1 * ψ γ.1)
 
-/-- Refutation of the uncorrected upper half-plane formula `\eqref{n1}` (`main.tex:370`,
-`arXiv:2308.07585`), which omits `-π i b_0`: `halfIntSeq` satisfies all hypotheses of Proposition 4
-with `halfIntCoeff 0 = 1 ≠ 0`, refuting `\eqref{n1}` at `z = Complex.I`. -/
+/-- Refutation of the uncorrected upper half-plane formula Equation (10) (`main.tex:370`,
+`arXiv:2308.07585v1`), which omits `-π i b_0`: `halfIntSeq` satisfies all hypotheses of
+Proposition 4 with `halfIntCoeff 0 = 1 ≠ 0`, refuting Equation (10) at `z = Complex.I`. -/
 theorem prop4_logDeriv_upper_uncorrected_false :
     ¬ ∀ (a : ℤ → ℝ) (Γ : Set ℝ) (b : ℝ → ℂ),
       IsAlmostPeriodicMultiset a → Monotone a → (∀ n : ℤ, a n ≠ 0) →
@@ -364,9 +375,9 @@ theorem prop4_logDeriv_upper_uncorrected_false :
   have him := congrArg Complex.im hzero
   simp [Real.pi_ne_zero] at him
 
-/-- Refutation of the uncorrected lower half-plane formula `\eqref{n2}` (`main.tex:374`,
-`arXiv:2308.07585`), which omits `+π i b_0`: `halfIntSeq` satisfies all hypotheses of Proposition 4
-with `halfIntCoeff 0 = 1 ≠ 0`, refuting `\eqref{n2}` at `z = -Complex.I`. -/
+/-- Refutation of the uncorrected lower half-plane formula Equation (11) (`main.tex:374`,
+`arXiv:2308.07585v1`), which omits `+π i b_0`: `halfIntSeq` satisfies all hypotheses of
+Proposition 4 with `halfIntCoeff 0 = 1 ≠ 0`, refuting Equation (11) at `z = -Complex.I`. -/
 theorem prop4_logDeriv_lower_uncorrected_false :
     ¬ ∀ (a : ℤ → ℝ) (Γ : Set ℝ) (b : ℝ → ℂ),
       IsAlmostPeriodicMultiset a → Monotone a → (∀ n : ℤ, a n ≠ 0) →
@@ -387,8 +398,8 @@ theorem prop4_logDeriv_lower_uncorrected_false :
   have him := congrArg Complex.im hzero
   simp [Real.pi_ne_zero] at him
 
-/-- Refutation of the uncorrected horizontal logarithmic integral identity `\eqref{pr}`
-(`main.tex:473`, `arXiv:2308.07585`), which omits `-π i b_0 x`: refuted by `halfIntSeq` at
+/-- Refutation of the uncorrected horizontal logarithmic integral identity Equation (21)
+(`main.tex:473`, `arXiv:2308.07585v1`), which omits `-π i b_0 x`: refuted by `halfIntSeq` at
 `y = 1`, `x = 1`. -/
 theorem theorem2_pr_uncorrected_false :
     ¬ ∀ (a : ℤ → ℝ) (Γ : Set ℝ) (b : ℝ → ℂ),
@@ -411,8 +422,8 @@ theorem theorem2_pr_uncorrected_false :
   have him := congrArg Complex.im hzero
   simp [Real.pi_ne_zero] at him
 
-/-- Refutation of the uncorrected complex-logarithm strip estimate `\eqref{c}` (`main.tex:481`,
-`arXiv:2308.07585`), which omits `-π i b_0 x`: for `halfIntSeq`, `smallFreqExponent = 0` while
+/-- Refutation of the uncorrected complex-logarithm strip estimate Equation (22) (`main.tex:481`,
+`arXiv:2308.07585v1`), which omits `-π i b_0 x`: for `halfIntSeq`, `smallFreqExponent = 0` while
 `horizLogIntegral halfIntSeq 1 x` has unbounded imaginary linear drift `-π i x`. -/
 theorem theorem2_c_uncorrected_false :
     ¬ ∀ (a : ℤ → ℝ) (Γ : Set ℝ) (b : ℝ → ℂ),

@@ -10,7 +10,9 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2309_08606.MainTheorems
+public import Papers.arxiv_2309_08606.Defs
+
+import Papers.arxiv_2309_08606.MainTheorems
 
 /-!
 # Worked Example and Source Discrepancy Counterexamples
@@ -47,29 +49,29 @@ together with Lean 4 counterexamples documenting the discrepancies in the compil
 ## Source correspondence
 
 - Source: `main.tex` (`arXiv:2309.08606v1`).
-- Section 3, worked example (lines 551–605): `TriangularSpace`, `exampleA`, `exampleB`,
+- Section 3, Example 3.6 (`main.tex:551–605`): `TriangularSpace`, `exampleA`, `exampleB`,
   `exampleT`, `isGenThetaPhiProximalContraction2_exampleT`,
   `isGenThetaPhiProximalContraction2_exampleT_global`, and `example_unique_bestProximityPoint`.
-- Section 3, Definitions 1–2 and Theorems `\label{T1}`–`\label{T3}`:
+- Section 3, Definitions 3.1–3.2 and Theorems 3.3–3.5 (`main.tex:131–549`):
   `erratum1_uniqueness_counterexample`, `erratum1_domain_zero_counterexample`,
   `erratum2_existence_counterexample`, `erratum3_example_discrepancy`, and
   `not_rpow_half_contraction_exampleT`.
 
 ## Formalization Notes
 
-- Erratum 1 (distinctness side condition): in `arXiv:2309.08606v1` (Definitions 1 and 2, lines 143
-  and 159), the side conditions are printed as $u_1 \neq v_1$ and $T u_1 \neq T v_1$ instead of
-  $u_1 \neq u_2$ and $T u_1 \neq T u_2$. Under the literal side conditions, `id` on $[0, 1]$
-  vacuously satisfies both contractions while having multiple best proximity points
+- Distinctness side condition (Definitions 3.1 and 3.2, `main.tex:143,159`): the side conditions
+  are printed as $u_1 \neq v_1$ and $T u_1 \neq T v_1$ instead of $u_1 \neq u_2$ and
+  $T u_1 \neq T u_2$. Under the literal side conditions, `id` on $[0, 1]$ vacuously satisfies
+  both contractions while having multiple best proximity points
   (`erratum1_uniqueness_counterexample`), and a constant map allows $u_1 = u_2$ with
   $d(u_1, u_2) = 0 \notin (0, \infty)$ (`erratum1_domain_zero_counterexample`).
-- Erratum 2 (corrupted parameter sum bound): in `arXiv:2309.08606v1` (Definitions 1 and 2, lines
-  133 and 147), the parameter bound $a + b + c + 2h \le 1$ is corrupted to `$a+b++2ch$`. Without
-  $a + b + c + 2h \le 1$, $T(x) = 2x$ on $[1, \infty)$ satisfies the contraction condition with
-  $a = 3, b = c = h = 0$, $\theta(t) = e^t$, and $\varphi(t) = t^{3/4}$ while admitting no best
-  proximity point (`erratum2_existence_counterexample`).
-- Erratum 3 (worked example discrepancies): in `arXiv:2309.08606v1` (Section 3, lines 563–601),
-  $A_0 = \{\lambda_3\} \neq A$ (`erratum3_example_discrepancy`), $\theta(t) = e^t + 1 \notin \Theta$
+- Parameter sum bound (Definitions 3.1 and 3.2, `main.tex:133,147`): the parameter bound
+  $a + b + c + 2h \le 1$ is printed as `$a+b++2ch$`. Without $a + b + c + 2h \le 1$,
+  $T(x) = 2x$ on $[1, \infty)$ satisfies the contraction condition with $a = 3, b = c = h = 0$,
+  $\theta(t) = e^t$, and $\varphi(t) = t^{3/4}$ while admitting no best proximity point
+  (`erratum2_existence_counterexample`).
+- Worked example discrepancies (Example 3.6, `main.tex:563–601`): $A_0 = \{\lambda_3\} \neq A$
+  (`erratum3_example_discrepancy`), $\theta(t) = e^t + 1 \notin \Theta$
   (`not_isThetaFunction_exp_add_one`), and $\varphi(t) = t^{1/2}$ fails globally at
   $(\lambda_3, \lambda_9)$ (`not_rpow_half_contraction_exampleT`), while still validating
   `IsGenThetaPhiProximalContraction2 exampleT` on $A_0 \times A_0$
@@ -88,6 +90,7 @@ namespace Papers.arxiv_2309_08606
 section WorkedExample
 
 /-- The $n$-th triangular number $\lambda_n = \frac{n(n + 1)}{2}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def triangularNum (n : ℕ) : ℝ := (n * (n + 1) : ℝ) / 2
 
 /-- Unfolding identity for `triangularNum`. -/
@@ -142,6 +145,7 @@ private lemma two_le_dist_triangularNum_of_ne {n m : ℕ} (hn : 1 ≤ n) (hm : 1
 
 /-- The set $X = \{\lambda_n : n \in \mathbb{N},\, n \ge 1\}$ of positive triangular numbers in
 $\mathbb{R}$. -/
+@[nolint defsWithUnderscore]
 def triangularSet : Set ℝ := { x : ℝ | ∃ n : ℕ, 1 ≤ n ∧ x = triangularNum n }
 
 /-- Unfolding identity for `triangularSet`. -/
@@ -176,12 +180,13 @@ theorem isClosed_triangularSet : IsClosed triangularSet := by
 
 /-- The metric subspace $X = \{\lambda_n : n \ge 1\} \subseteq \mathbb{R}$ equipped with the
 inherited Euclidean metric. -/
+@[nolint defsWithUnderscore]
 abbrev TriangularSpace : Type := triangularSet
 
-instance instCompleteSpaceTriangularSpace : CompleteSpace TriangularSpace :=
+local instance instCompleteSpaceTriangularSpace : CompleteSpace TriangularSpace :=
   isClosed_triangularSet.completeSpace_coe
 
-instance instDiscreteTopologyTriangularSpace : DiscreteTopology TriangularSpace := by
+local instance instDiscreteTopologyTriangularSpace : DiscreteTopology TriangularSpace := by
   refine discreteTopology_iff_isOpen_singleton.mpr fun x ↦ ?_
   have hball : Metric.ball x 1 = {x} := by
     ext y
@@ -204,6 +209,7 @@ instance instDiscreteTopologyTriangularSpace : DiscreteTopology TriangularSpace 
   exact Metric.isOpen_ball
 
 /-- Canonical point $\lambda_n \in X$ for $n \ge 1$. -/
+@[nolint defsWithUnderscore]
 noncomputable def examplePt (n : ℕ) (hn : 1 ≤ n) : TriangularSpace :=
   ⟨triangularNum n, mem_triangularSet_iff.mpr ⟨n, hn, rfl⟩⟩
 
@@ -231,6 +237,7 @@ theorem dist_examplePt {n m : ℕ} (hn : 1 ≤ n) (hm : 1 ≤ m) :
   rfl
 
 /-- The subset $A = \{\lambda_{3n} : n \ge 1\} \subseteq X$. -/
+@[nolint defsWithUnderscore]
 def exampleA : Set TriangularSpace :=
   { x | ∃ n : ℕ, 1 ≤ n ∧ x.1 = triangularNum (3 * n) }
 
@@ -246,6 +253,7 @@ theorem mem_exampleA_iff {x : TriangularSpace} :
   Iff.rfl
 
 /-- The subset $B = \{\lambda_{3n-1} : n \ge 1\} \subseteq X$. -/
+@[nolint defsWithUnderscore]
 def exampleB : Set TriangularSpace :=
   { y | ∃ n : ℕ, 1 ≤ n ∧ y.1 = triangularNum (3 * n - 1) }
 
@@ -261,6 +269,7 @@ theorem mem_exampleB_iff {y : TriangularSpace} :
   Iff.rfl
 
 /-- The mapping $T : A \to B$ sending $\lambda_{3n} \mapsto \lambda_{3n-1}$ for $n \ge 1$. -/
+@[nolint defsWithUnderscore]
 noncomputable def exampleT (x : exampleA) : exampleB :=
   ⟨examplePt (3 * (mem_exampleA_iff.mp x.2).choose - 1)
     (by have := (mem_exampleA_iff.mp x.2).choose_spec.1; omega),
@@ -542,6 +551,7 @@ section ErrataCounterexamples
 
 /-- Literal compiled contraction condition of the first kind using $u_1 \neq v_1$ in place of
 $u_1 \neq u_2$ while retaining $a + b + c + 2h \le 1$. -/
+@[nolint defsWithUnderscore]
 def IsLiteralContraction1WithBound {X : Type*} [PseudoMetricSpace X] {A B : Set X}
     (T : A → B) : Prop :=
   ∃ θ φ : ℝ → ℝ, ∃ a b c h : ℝ, IsThetaFunction θ ∧ IsPhiFunction φ ∧
@@ -569,6 +579,7 @@ theorem isLiteralContraction1WithBound_def {X : Type*} [PseudoMetricSpace X] {A 
 
 /-- Literal compiled contraction condition of the second kind using $T u_1 \neq T v_1$ in place of
 $T u_1 \neq T u_2$ while retaining $a + b + c + 2h \le 1$. -/
+@[nolint defsWithUnderscore]
 def IsLiteralContraction2WithBound {X : Type*} [PseudoMetricSpace X] {A B : Set X}
     (T : A → B) : Prop :=
   ∃ θ φ : ℝ → ℝ, ∃ a b c h : ℝ, IsThetaFunction θ ∧ IsPhiFunction φ ∧
@@ -598,6 +609,7 @@ theorem isLiteralContraction2WithBound_def {X : Type*} [PseudoMetricSpace X] {A 
 
 /-- Generalized $\theta$-$\phi$-proximal contraction of the first kind omitting the parameter sum
 bound $a + b + c + 2h \le 1$. -/
+@[nolint defsWithUnderscore]
 def IsUnboundedContraction1 {X : Type*} [PseudoMetricSpace X] {A B : Set X}
     (T : A → B) : Prop :=
   ∃ θ φ : ℝ → ℝ, ∃ a b c h : ℝ, IsThetaFunction θ ∧ IsPhiFunction φ ∧
@@ -625,6 +637,7 @@ theorem isUnboundedContraction1_def {X : Type*} [PseudoMetricSpace X] {A B : Set
 
 /-- Generalized $\theta$-$\phi$-proximal contraction of the second kind omitting the parameter sum
 bound $a + b + c + 2h \le 1$. -/
+@[nolint defsWithUnderscore]
 def IsUnboundedContraction2 {X : Type*} [PseudoMetricSpace X] {A B : Set X}
     (T : A → B) : Prop :=
   ∃ θ φ : ℝ → ℝ, ∃ a b c h : ℝ, IsThetaFunction θ ∧ IsPhiFunction φ ∧

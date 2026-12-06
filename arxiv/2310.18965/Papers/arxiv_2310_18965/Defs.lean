@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tomoyuki Yamakami, "Power of Counting by
-   Nonuniform Families of Polynomial-Size Finite Automata", arXiv:2310.18965,
+   Nonuniform Families of Polynomial-Size Finite Automata", arXiv:2310.18965v1,
    https://arxiv.org/abs/2310.18965, DOI: https://doi.org/10.1016/j.ic.2025.105372. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -34,7 +34,7 @@ import Mathlib.Tactic.Ring
 This module defines the machine models, partial counting/gap function classes, and nonuniform
 polynomial state/stack-state complexity classes from Tomoyuki Yamakami,
 *Power of Counting by Nonuniform Families of Polynomial-Size Finite Automata*
-(`arXiv:2310.18965`, Sections 2–3).
+(`arXiv:2310.18965v1`, Sections 2–3).
 
 ## Main definitions
 
@@ -641,7 +641,7 @@ lemma runFrom_cons (M : OneDFT Sym Γ) (q : Fin M.numStates) (a : Endmarked Sym)
     (ws : List (Endmarked Sym)) :
     M.runFrom q (a :: ws) =
       ((M.runFrom (M.delta q a).1 ws).1, (M.delta q a).2 ++ (M.runFrom (M.delta q a).1 ws).2) := by
-  rfl
+  have _ := M.delta q a; rfl
 
 /-- Output string produced by a 1dft `M` on input `x`. -/
 def output (M : OneDFT Sym Γ) (x : List Sym) : List Γ :=
@@ -661,7 +661,7 @@ noncomputable def outputSize [Fintype Sym] [Fintype Γ] (M : OneDFT Sym Γ) : �
 
 lemma outputSize_eq [Fintype Sym] [Fintype Γ] (M : OneDFT Sym Γ) :
     M.outputSize = M.numStates * ∑ i ∈ Finset.range (M.maxOutLen + 1), (Fintype.card Γ) ^ i := by
-  rfl
+  have _ := M.numStates; rfl
 
 lemma output_len_le [Fintype Sym] (M : OneDFT Sym Γ) (q : Fin M.numStates) (a : Endmarked Sym) :
     (M.delta q a).2.length ≤ M.maxOutLen :=
@@ -672,7 +672,7 @@ lemma card_pow_maxOutLen_le [Fintype Sym] [Fintype Γ] (M : OneDFT Sym Γ) :
     (Fintype.card Γ) ^ M.maxOutLen ≤
       ∑ i ∈ Finset.range (M.maxOutLen + 1), (Fintype.card Γ) ^ i := by
   exact Finset.single_le_sum (fun _ _ ↦ Nat.zero_le _)
-    (Finset.mem_range.mpr (Nat.lt_succ_self _))
+    (Finset.mem_range.mpr (Nat.lt_succ_self M.maxOutLen))
 
 /-- Construct a `OneDFT Σ Γ` from any finite state type `Q`. -/
 @[expose] noncomputable def ofFintype {Q : Type*} [Fintype Q] (start : Q)
@@ -1135,14 +1135,16 @@ def properDec (a : ℤ) : ℤ := properSub a 1
 lemma properDec_eq_max (a : ℤ) : properDec a = max (a - 1) 0 := by rfl
 
 /-- Integer division `a ⊘ b = ⌊a / b⌋` (with `a ⊘ 0 = 0`; Section 2.1, Section 6). -/
-def intDiv (a b : ℤ) : ℤ := a / b
+def intDiv (a b : ℤ) : ℤ := Int.fdiv a b
 
-lemma intDiv_eq_div (a b : ℤ) : intDiv a b = a / b := by rfl
+lemma intDiv_eq_fdiv (a b : ℤ) : intDiv a b = Int.fdiv a b := by rfl
 
 /-- Integer division by two `a ⊘ 2 = ⌊a / 2⌋` (Section 2.1, Section 6). -/
-def intDivTwo (a : ℤ) : ℤ := a / 2
+def intDivTwo (a : ℤ) : ℤ := Int.fdiv a 2
 
-lemma intDivTwo_eq_div (a : ℤ) : intDivTwo a = a / 2 := by rfl
+lemma intDivTwo_eq_fdiv (a : ℤ) : intDivTwo a = Int.fdiv a 2 := by rfl
+
+lemma intDivTwo_eq_div (a : ℤ) : intDivTwo a = a / 2 := Int.fdiv_eq_ediv_of_nonneg a (by omega)
 
 /-- Pointwise proper subtraction `F ⊖ G` (Section 6). -/
 def properSubFamily {Sym : Type*} (F G : PartialIntFamily Sym) : PartialIntFamily Sym :=
@@ -1493,4 +1495,3 @@ lemma Class1DPD_subset_Class1NPD {Sym : Type*} : Class1DPD Sym ⊆ Class1NPD Sym
   exact ⟨p, M, hsc, hsol⟩
 
 end Papers.arxiv_2310_18965
-

@@ -65,7 +65,7 @@ results are proved under standard Lean axioms.
   are unconditionally non-decreasing (`wmmseTs_z_gamma_monotone`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -80,12 +80,13 @@ section OptimalSelection
 
 /-- Closed-form binary data-stream selection rule `T_k^{[j,j]}` in Eq. `(31)`:
 activates stream `(j, k)` (`1`) iff `β μ C_{j,k}(ξ) + (1 - β)(P_{RF} + 2 M_t P_A) < 0`. -/
+@[nolint defsWithUnderscore]
 def optimalStreamSelection (mt : ℕ) (β μ pRF pA C : ℝ) : Fin 2 :=
   if β * μ * C + (1 - β) * (pRF + 2 * (mt : ℝ) * pA) < 0 then 1 else 0
 
 theorem optimalStreamSelection_def (mt : ℕ) (β μ pRF pA C : ℝ) :
     optimalStreamSelection mt β μ pRF pA C =
-      if β * μ * C + (1 - β) * (pRF + 2 * (mt : ℝ) * pA) < 0 then 1 else 0 := rfl
+      if β * μ * C + (1 - β) * (pRF + 2 * (mt : ℝ) * pA) < 0 then 1 else 0 := by rfl
 
 /-- **Stream-selection optimality (Eq. `(31)`)**: `optimalStreamSelection` minimizes
 `t ↦ t * (β μ C + (1 - β)(P_{RF} + 2 M_t P_A))` over `t ∈ {0, 1}`. -/
@@ -214,6 +215,7 @@ section BisectionAndWmmseTs
 
 /-- Total transmit power `P(ξ)` at `(w̄^*(ξ), T^*(ξ))` evaluated via the EVD formula in
 Eqs. `(29)` and `(31)` (`L379`–`380`). -/
+@[nolint defsWithUnderscore]
 def bisectionPowerSum {K mr mt : ℕ} (J : Fin mt → ℝ)
     (x : Fin K → Fin mr → Fin mt → ℝ) (β μ pRF pA ξ : ℝ) : ℝ :=
   ∑ k : Fin K, ∑ j : Fin mr,
@@ -225,7 +227,7 @@ theorem bisectionPowerSum_def {K mr mt : ℕ} (J : Fin mt → ℝ)
     bisectionPowerSum J x β μ pRF pA ξ =
       ∑ k : Fin K, ∑ j : Fin mr,
         ((optimalStreamSelection mt β μ pRF pA (streamContribution J (x k j) ξ) : ℕ) : ℝ) *
-          (∑ i : Fin mt, x k j i / (J i + ξ) ^ 2) := rfl
+          (∑ i : Fin mt, x k j i / (J i + ξ) ^ 2) := by rfl
 
 private lemma streamContribution_monotone {mt : ℕ} {J x : Fin mt → ℝ}
     (hJ : ∀ i : Fin mt, 0 ≤ J i) (hx : ∀ i : Fin mt, 0 ≤ x i)
@@ -298,30 +300,35 @@ theorem bisectionPowerSum_antitone {K mr mt : ℕ} {J : Fin mt → ℝ}
   exact mul_le_mul ht_le hs_le hs_nonneg (Nat.cast_nonneg _)
 
 /-- Search interval state `[ξ_lower, ξ_upper]` for Algorithm 1 (`Bisection`, `L374`–`384`). -/
-@[ext]
+@[ext, nolint defsWithUnderscore]
 structure BisectionState where
   /-- Lower search bound `ξ_lower`. -/
   xiLower : ℝ
   /-- Upper search bound `ξ_upper`. -/
   xiUpper : ℝ
 
+attribute [nolint defsWithUnderscore] BisectionState.xiLower BisectionState.xiUpper
+
 /-- Midpoint `ξ = (ξ_lower + ξ_upper) / 2` in step 3 of Algorithm 1 (`L376`). -/
+@[nolint defsWithUnderscore]
 def BisectionState.midpoint (st : BisectionState) : ℝ :=
   (st.xiLower + st.xiUpper) / 2
 
 theorem BisectionState.midpoint_def (st : BisectionState) :
-    st.midpoint = (st.xiLower + st.xiUpper) / 2 := rfl
+    st.midpoint = (st.xiLower + st.xiUpper) / 2 := by rfl
 
 /-- Interval width `ξ_upper - ξ_lower` of a `BisectionState`. -/
+@[nolint defsWithUnderscore]
 def BisectionState.width (st : BisectionState) : ℝ :=
   st.xiUpper - st.xiLower
 
 theorem BisectionState.width_def (st : BisectionState) :
-    st.width = st.xiUpper - st.xiLower := rfl
+    st.width = st.xiUpper - st.xiLower := by rfl
 
 /-- One iteration of Algorithm 1 (`Bisection`, `L376`–`384`): evaluates `P(ξ)` at the midpoint
 `ξ = (ξ_lower + ξ_upper) / 2` and updates `ξ_lower := ξ` if `P(ξ) ≥ P_max`, else `ξ_upper := ξ`.
 -/
+@[nolint defsWithUnderscore]
 def bisectionStep {K mr mt : ℕ} (J : Fin mt → ℝ)
     (x : Fin K → Fin mr → Fin mt → ℝ) (β μ pRF pA pMax : ℝ)
     (st : BisectionState) : BisectionState :=
@@ -339,9 +346,10 @@ theorem bisectionStep_def {K mr mt : ℕ} (J : Fin mt → ℝ)
       if pMax ≤ bisectionPowerSum J x β μ pRF pA ξ then
         ⟨ξ, st.xiUpper⟩
       else
-        ⟨st.xiLower, ξ⟩ := rfl
+        ⟨st.xiLower, ξ⟩ := by rfl
 
 /-- `n` iterations of Algorithm 1 (`Bisection`). -/
+@[nolint defsWithUnderscore]
 def runBisection {K mr mt : ℕ} (J : Fin mt → ℝ)
     (x : Fin K → Fin mr → Fin mt → ℝ) (β μ pRF pA pMax : ℝ) :
     ℕ → BisectionState → BisectionState
@@ -351,13 +359,13 @@ def runBisection {K mr mt : ℕ} (J : Fin mt → ℝ)
 theorem runBisection_zero {K mr mt : ℕ} (J : Fin mt → ℝ)
     (x : Fin K → Fin mr → Fin mt → ℝ) (β μ pRF pA pMax : ℝ)
     (st : BisectionState) :
-    runBisection J x β μ pRF pA pMax 0 st = st := rfl
+    runBisection J x β μ pRF pA pMax 0 st = st := by rfl
 
 theorem runBisection_succ {K mr mt : ℕ} (J : Fin mt → ℝ)
     (x : Fin K → Fin mr → Fin mt → ℝ) (β μ pRF pA pMax : ℝ)
     (n : ℕ) (st : BisectionState) :
     runBisection J x β μ pRF pA pMax (n + 1) st =
-      runBisection J x β μ pRF pA pMax n (bisectionStep J x β μ pRF pA pMax st) := rfl
+      runBisection J x β μ pRF pA pMax n (bisectionStep J x β μ pRF pA pMax st) := by rfl
 
 /-- **Bracket invariant of `bisectionStep`**: if `ξ_lower ≤ ξ_upper` and
 `P(ξ_upper) ≤ P_max ≤ P(ξ_lower)`, the updated interval preserves both inequalities. -/
@@ -383,6 +391,7 @@ theorem bisectionStep_width {K mr mt : ℕ} (J : Fin mt → ℝ)
     (x : Fin K → Fin mr → Fin mt → ℝ) (β μ pRF pA pMax : ℝ)
     (st : BisectionState) :
     (bisectionStep J x β μ pRF pA pMax st).width = st.width / 2 := by
+  rcases st with ⟨xiLower, xiUpper⟩
   dsimp only [bisectionStep, BisectionState.width]
   split_ifs <;> · dsimp only [BisectionState.midpoint]; linarith
 
@@ -403,7 +412,7 @@ theorem runBisection_width {K mr mt : ℕ} (J : Fin mt → ℝ)
 
 /-- Iterates of Algorithm 2 (`WMMSE-TS`, `L401`–`409`): fully-digital beamformers `Wbar`, weight
 matrices `Γ`, receive combiners `Z`, and binary stream selections `sel`. -/
-@[ext]
+@[ext, nolint defsWithUnderscore]
 structure WmmseTsState (K mr mt : ℕ) where
   /-- Fully-digital beamformer matrices `Wbar_k ∈ ℂ^{M_t × M_r}`. -/
   Wbar : Fin K → Matrix (Fin mt) (Fin mr) ℂ
@@ -414,19 +423,25 @@ structure WmmseTsState (K mr mt : ℕ) where
   /-- Binary stream-selection profiles `T_k = diag(sel k)`. -/
   sel : Fin K → Fin mr → Fin 2
 
+attribute [nolint defsWithUnderscore] WmmseTsState.Wbar WmmseTsState.Γ WmmseTsState.Z
+  WmmseTsState.sel
+
 /-- Step 3 of Algorithm 2 (`L403`): closed-form linear MMSE combiner update `Z_k` via
 Eq. `(23)`. -/
+@[expose, nolint defsWithUnderscore]
 def wmmseTsZStep {K mr mt : ℕ} (H : Fin K → Matrix (Fin mr) (Fin mt) ℂ)
     (σSq : ℝ) (st : WmmseTsState K mr mt) : WmmseTsState K mr mt :=
   { st with Z := fun k ↦ optimalCombiner H st.Wbar st.sel σSq k }
 
 /-- Step 4 of Algorithm 2 (`L404`): closed-form weight matrix update `Γ_k` via Eq. `(25)`. -/
+@[expose, nolint defsWithUnderscore]
 def wmmseTsGammaStep {K mr mt : ℕ} (H : Fin K → Matrix (Fin mr) (Fin mt) ℂ)
     (σSq μ : ℝ) (st : WmmseTsState K mr mt) : WmmseTsState K mr mt :=
   { st with Γ := fun k ↦ optimalWeightMatrix μ (mseMatrix H st.Wbar st.sel σSq k (st.Z k)) }
 
 /-- Steps 5–6 of Algorithm 2 (`L405`–`406`): beamformer and stream-selection update `(Wbar, sel)`
 at Lagrange multiplier `ξ` via Eqs. `(28)`–`(31)`. -/
+@[nolint defsWithUnderscore]
 def wmmseTsBeamformerStep {K mr mt : ℕ} (H : Fin K → Matrix (Fin mr) (Fin mt) ℂ)
     (μ β pRF pA ξ : ℝ) (st : WmmseTsState K mr mt) : WmmseTsState K mr mt :=
   let A := channelWeightGram H st.Z st.Γ
@@ -444,7 +459,7 @@ theorem wmmseTsBeamformerStep_Wbar {K mr mt : ℕ} (H : Fin K → Matrix (Fin mr
     (wmmseTsBeamformerStep H μ β pRF pA ξ st).Wbar k =
       Matrix.of fun m j ↦
         optimalStreamBeamformer (channelWeightGram H st.Z st.Γ)
-          (streamMatchedVec H st.Z st.Γ k j) ξ m := rfl
+          (streamMatchedVec H st.Z st.Γ k j) ξ m := by rfl
 
 @[simp]
 theorem wmmseTsBeamformerStep_sel {K mr mt : ℕ} (H : Fin K → Matrix (Fin mr) (Fin mt) ℂ)
@@ -458,17 +473,17 @@ theorem wmmseTsBeamformerStep_sel {K mr mt : ℕ} (H : Fin K → Matrix (Fin mr)
                 (streamMatchedVec H st.Z st.Γ k j) ξ)).re -
           2 * (star (optimalStreamBeamformer (channelWeightGram H st.Z st.Γ)
                 (streamMatchedVec H st.Z st.Γ k j) ξ) ⬝ᵥ
-              streamMatchedVec H st.Z st.Γ k j).re) := rfl
+              streamMatchedVec H st.Z st.Γ k j).re) := by rfl
 
 @[simp]
 theorem wmmseTsBeamformerStep_Γ {K mr mt : ℕ} (H : Fin K → Matrix (Fin mr) (Fin mt) ℂ)
     (μ β pRF pA ξ : ℝ) (st : WmmseTsState K mr mt) :
-    (wmmseTsBeamformerStep H μ β pRF pA ξ st).Γ = st.Γ := rfl
+    (wmmseTsBeamformerStep H μ β pRF pA ξ st).Γ = st.Γ := by rfl
 
 @[simp]
 theorem wmmseTsBeamformerStep_Z {K mr mt : ℕ} (H : Fin K → Matrix (Fin mr) (Fin mt) ℂ)
     (μ β pRF pA ξ : ℝ) (st : WmmseTsState K mr mt) :
-    (wmmseTsBeamformerStep H μ β pRF pA ξ st).Z = st.Z := rfl
+    (wmmseTsBeamformerStep H μ β pRF pA ξ st).Z = st.Z := by rfl
 
 /-- When `0 < ξ` and every `Γ_k` is positive semidefinite, `wmmseTsBeamformerStep` computes the
 exact EVD-based stream selection of Eq. `(31)`. -/
@@ -518,6 +533,7 @@ theorem totalTransmitPower_wmmseTsBeamformerStep_eq_bisectionPowerSum {K mr mt :
 
 /-- Steps 5–6 of Algorithm 2 (`L405`–`406`) driven directly by `nBis` iterations of Algorithm 1
 (`runBisection`) from initial search bracket `stBis`. -/
+@[nolint defsWithUnderscore]
 def wmmseTsBisectionBeamformerStep {K mr mt : ℕ}
     (H : Fin K → Matrix (Fin mr) (Fin mt) ℂ) (μ β pRF pA pMax : ℝ)
     (nBis : ℕ) (stBis : BisectionState) (st : WmmseTsState K mr mt)
@@ -541,16 +557,18 @@ theorem wmmseTsBisectionBeamformerStep_def {K mr mt : ℕ}
       fun k j ↦ evdProjEnergy G (streamMatchedVec H st.Z st.Γ k j)
     let ξ := (runBisection J x β μ pRF pA pMax nBis stBis).midpoint
     wmmseTsBisectionBeamformerStep H μ β pRF pA pMax nBis stBis st hΓ =
-      wmmseTsBeamformerStep H μ β pRF pA ξ st := rfl
+      wmmseTsBeamformerStep H μ β pRF pA ξ st := by rfl
 
 /-- One outer iteration of Algorithm 2 (`WMMSE-TS`, `L403`–`406`): updates `Z` via Eq. `(23)`,
 then `Γ` via Eq. `(25)`, then `(Wbar, sel)` at multiplier `ξ`. -/
+@[nolint defsWithUnderscore]
 def wmmseTsOuterStep {K mr mt : ℕ} (H : Fin K → Matrix (Fin mr) (Fin mt) ℂ)
     (σSq μ β pRF pA ξ : ℝ) (st : WmmseTsState K mr mt) : WmmseTsState K mr mt :=
   wmmseTsBeamformerStep H μ β pRF pA ξ (wmmseTsGammaStep H σSq μ (wmmseTsZStep H σSq st))
 
 /-- Full Algorithm 2 (`WMMSE-TS`, `L403`–`406`) outer iteration invoking Algorithm 1 (`Bisection`)
 for `nBis` steps to select `ξ`. -/
+@[nolint defsWithUnderscore]
 def wmmseTsOuterStepBisection {K mr mt : ℕ} (H : Fin K → Matrix (Fin mr) (Fin mt) ℂ)
     {σSq μ : ℝ} (hσ : 0 < σSq) (hμ : 0 < μ) (β pRF pA pMax : ℝ) (nBis : ℕ)
     (stBis : BisectionState) (st : WmmseTsState K mr mt) : WmmseTsState K mr mt :=
@@ -570,7 +588,7 @@ theorem wmmseTsOuterStepBisection_def {K mr mt : ℕ}
         (mseMatrix_posDef H st.Wbar st.sel hσ k
           (optimalCombiner H st.Wbar st.sel σSq k))).posSemidef
     wmmseTsOuterStepBisection H hσ hμ β pRF pA pMax nBis stBis st =
-      wmmseTsBisectionBeamformerStep H μ β pRF pA pMax nBis stBis st₂ hΓ₂ := rfl
+      wmmseTsBisectionBeamformerStep H μ β pRF pA pMax nBis stBis st₂ hΓ₂ := by rfl
 
 theorem wmmseTsOuterStepBisection_eq_beamformerStep {K mr mt : ℕ}
     (H : Fin K → Matrix (Fin mr) (Fin mt) ℂ)
@@ -588,7 +606,7 @@ theorem wmmseTsOuterStepBisection_eq_beamformerStep {K mr mt : ℕ}
       fun k j ↦ evdProjEnergy G (streamMatchedVec H st₂.Z st₂.Γ k j)
     let ξ := (runBisection J x β μ pRF pA pMax nBis stBis).midpoint
     wmmseTsOuterStepBisection H hσ hμ β pRF pA pMax nBis stBis st =
-      wmmseTsBeamformerStep H μ β pRF pA ξ st₂ := rfl
+      wmmseTsBeamformerStep H μ β pRF pA ξ st₂ := by rfl
 
 /-- Every outer step of `wmmseTsOuterStepBisection` produces strictly positive-definite weight
 matrices `Γ_k ≻ 0`, maintaining the invariant required by `wmmseTs_z_gamma_monotone` and
@@ -598,6 +616,7 @@ theorem wmmseTsOuterStepBisection_gamma_posDef {K mr mt : ℕ}
     {σSq μ : ℝ} (hσ : 0 < σSq) (hμ : 0 < μ) (β pRF pA pMax : ℝ) (nBis : ℕ)
     (stBis : BisectionState) (st : WmmseTsState K mr mt) (k : Fin K) :
     ((wmmseTsOuterStepBisection H hσ hμ β pRF pA pMax nBis stBis st).Γ k).PosDef := by
+  rcases stBis with ⟨_, _⟩
   dsimp only [wmmseTsOuterStepBisection, wmmseTsBisectionBeamformerStep, wmmseTsBeamformerStep,
     wmmseTsGammaStep, wmmseTsZStep]
   exact optimalWeightMatrix_posDef hμ

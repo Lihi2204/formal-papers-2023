@@ -50,7 +50,7 @@ supports Fig. 9 (`fig:w-order-2`) and Fig. 12 (`fig:g4-second-order`) in
 
 ## Formalization Notes
 
-Establishes the Case-1 combinatorial correction `1/16 → 1/12` on the 4-leg tadpole diagram of
+Establishes the combinatorial correction `1/16 → 1/12` on the 4-leg tadpole diagram of
 Fig. 1 (`DiagramsForW.pdf`, row 2, 1st diagram); see `README.md#formalization-notes`.
 -/
 

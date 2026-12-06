@@ -53,7 +53,7 @@ continuous-time branching trees under various sampling schemes* (`arXiv:2309.059
 ## Source correspondence
 
 - `II.tex`:
-  - Section 5 (`\label{secCRW}`, `II.tex:280`):
+  - Section 5 (`II.tex:280`):
     `Papers.arxiv_2309_05998.bbmMeasure`, `Papers.arxiv_2309_05998.bbmPos`,
     `Papers.arxiv_2309_05998.isTreeIndependentMarker_bbmPos`,
     `Papers.arxiv_2309_05998.hasPairwiseDistinctAliveMarkers_bbmPos`,
@@ -66,7 +66,7 @@ continuous-time branching trees under various sampling schemes* (`arXiv:2309.059
 None (see `Papers/arxiv_2309_05998/ConditionedMarker.lean` for general Section 5 boundary notes).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -116,7 +116,7 @@ def bbmOffspringMeasure : Measure ℕ := binaryOffspringMeasure (1 / 4) 0 (3 / 4
 
 /-- Definitional unfolding of `Papers.arxiv_2309_05998.bbmOffspringMeasure`. -/
 theorem bbmOffspringMeasure_def :
-    bbmOffspringMeasure = binaryOffspringMeasure (1 / 4) 0 (3 / 4) := rfl
+    bbmOffspringMeasure = binaryOffspringMeasure (1 / 4) 0 (3 / 4) := by rfl
 
 instance instIsProbabilityMeasureBbmOffspringMeasure :
     IsProbabilityMeasure bbmOffspringMeasure := by
@@ -140,7 +140,7 @@ def bbmMeasure : Measure ((List ℕ → ℕ × ℝ≥0) × (List ℕ → ℝ × 
 theorem bbmMeasure_def :
     bbmMeasure =
       (bhTreeMeasure bbmOffspringMeasure (nnrealExpMeasure 1)).prod
-        (Measure.infinitePi fun _ : List ℕ ↦ (gaussianReal 0 1).prod (gaussianReal 0 1)) := rfl
+        (Measure.infinitePi fun _ : List ℕ ↦ (gaussianReal 0 1).prod (gaussianReal 0 1)) := by rfl
 
 instance instIsProbabilityMeasureBbmMeasure : IsProbabilityMeasure bbmMeasure := by
   have h1 := isProbabilityMeasure_nnrealExpMeasure (r := 1) one_pos
@@ -157,7 +157,7 @@ def bbmPos (T : ℝ≥0) (ω : (List ℕ → ℕ × ℝ≥0) × (List ℕ → �
 theorem bbmPos_def (T : ℝ≥0) (ω : (List ℕ → ℕ × ℝ≥0) × (List ℕ → ℝ × ℝ)) (u : List ℕ) :
     bbmPos T ω u =
       (∑ r ∈ Finset.range u.length, √(bhLifetime ω.1 (u.take r) : ℝ) * (ω.2 (u.take r)).1) +
-        √(max 0 ((T : ℝ) - bhBirthTime ω.1 u)) * (ω.2 u).2 := rfl
+        √(max 0 ((T : ℝ) - bhBirthTime ω.1 u)) * (ω.2 u).2 := by rfl
 
 /-- Measurability of `Papers.arxiv_2309_05998.bbmPos T · u`. -/
 @[fun_prop]
@@ -285,6 +285,7 @@ under `Papers.arxiv_2309_05998.bbmMeasure` with marginal law `gaussianReal 0 T`.
 theorem isTreeIndependentMarker_bbmPos (T : ℝ≥0) :
     IsTreeIndependentMarker bbmMeasure Prod.fst (bbmPos T) (gaussianReal 0 T) T := by
   have h1 := isProbabilityMeasure_nnrealExpMeasure (r := 1) one_pos
+  rw [isTreeIndependentMarker_iff]
   refine ⟨fun u ↦ (measurable_bbmPos T u).aemeasurable, fun u {S B} hS hB ↦ ?_⟩
   let P_t := bhTreeMeasure bbmOffspringMeasure (nnrealExpMeasure 1)
   let P_g : Measure (List ℕ → ℝ × ℝ) :=

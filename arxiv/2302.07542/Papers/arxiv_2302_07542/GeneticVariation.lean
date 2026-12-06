@@ -55,7 +55,7 @@ Kaj, Mugal, and Müller (`arXiv:2302.07542`).
   and pair-symmetrized remainder nonnegativity for Theorem 2 part 2.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2302_07542
 
@@ -67,7 +67,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 
 /-- Per-locus mutation rate $\lambda_{uv} = \theta_{uv} / L$ for $L$ independent loci
 (Section 3.3, line 700). -/
-noncomputable def locusMutationRate (theta : V → V → ℝ) (L : ℕ) (u v : V) : ℝ :=
+@[expose] noncomputable def locusMutationRate (theta : V → V → ℝ) (L : ℕ) (u v : V) : ℝ :=
   theta u v / (L : ℝ)
 
 omit [Fintype V] [DecidableEq V] in
@@ -90,7 +90,7 @@ theorem reverse_theta_mul_eq {L : ℕ} (hL : 0 < L)
 
 /-- Total sequence-wide mutation intensity $\theta_u = \sum_{v \ne u} \theta_{uv}$ from type $u$
 (Section 3.3, line 700). -/
-def totalLocusMutationRate (theta : V → V → ℝ) (u : V) : ℝ :=
+@[expose] def totalLocusMutationRate (theta : V → V → ℝ) (u : V) : ℝ :=
   ∑ v ∈ Finset.univ.erase u, theta u v
 
 lemma totalLocusMutationRate_def (theta : V → V → ℝ) (u : V) :
@@ -98,7 +98,7 @@ lemma totalLocusMutationRate_def (theta : V → V → ℝ) (u : V) :
 
 /-- Single-site total boundary mutation rate $\widehat{\theta}^j = \sum_{u \in \mathcal{V}}
 \eta_u^j \theta_u$ (`eq:thetahat`). -/
-def siteBoundaryMutationRate {L : ℕ} (theta : V → V → ℝ) (eta : Fin L → V → ℝ)
+@[expose] def siteBoundaryMutationRate {L : ℕ} (theta : V → V → ℝ) (eta : Fin L → V → ℝ)
     (j : Fin L) : ℝ :=
   ∑ u : V, eta j u * totalLocusMutationRate theta u
 
@@ -108,7 +108,7 @@ lemma siteBoundaryMutationRate_def {L : ℕ} (theta : V → V → ℝ) (eta : Fi
 
 /-- Average boundary mutation rate $\widehat{\theta} = \frac{1}{L} \sum_{j=1}^L \widehat{\theta}^j$
 across $L$ loci (`eq:thetahat`). -/
-noncomputable def avgBoundaryMutationRate {L : ℕ} (theta : V → V → ℝ)
+@[expose] noncomputable def avgBoundaryMutationRate {L : ℕ} (theta : V → V → ℝ)
     (eta : Fin L → V → ℝ) : ℝ :=
   (1 / (L : ℝ)) * ∑ j : Fin L, siteBoundaryMutationRate theta eta j
 
@@ -118,7 +118,7 @@ lemma avgBoundaryMutationRate_def {L : ℕ} (theta : V → V → ℝ) (eta : Fin
 
 /-- Minimum total vertex mutation rate $\theta_{\min} = \min_{u \in \mathcal{V}} \theta_u$
 (`eq:thetamax`). -/
-def minVertexMutationRate [Nonempty V] (theta : V → V → ℝ) : ℝ :=
+@[expose] def minVertexMutationRate [Nonempty V] (theta : V → V → ℝ) : ℝ :=
   Finset.univ.inf' Finset.univ_nonempty (totalLocusMutationRate theta)
 
 lemma minVertexMutationRate_def [Nonempty V] (theta : V → V → ℝ) :
@@ -127,7 +127,7 @@ lemma minVertexMutationRate_def [Nonempty V] (theta : V → V → ℝ) :
 
 /-- Maximum total vertex mutation rate $\theta_{\max} = \max_{u \in \mathcal{V}} \theta_u$
 (`eq:thetamax`). -/
-def maxVertexMutationRate [Nonempty V] (theta : V → V → ℝ) : ℝ :=
+@[expose] def maxVertexMutationRate [Nonempty V] (theta : V → V → ℝ) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty (totalLocusMutationRate theta)
 
 lemma maxVertexMutationRate_def [Nonempty V] (theta : V → V → ℝ) :
@@ -199,7 +199,7 @@ theorem avgBoundaryMutationRate_le_maxVertexMutationRate [Nonempty V] {L : ℕ} 
           rw [← mul_assoc, one_div_mul_cancel hLpos.ne', one_mul]
 
 /-- Single-site large-$N$ normalization constant $\Omega_N^j$ (Section 3.3, line 717). -/
-noncomputable def siteApproxNorm {L : ℕ} (theta : V → V → ℝ) (gamma : Fin L → V → V → ℝ)
+@[expose] noncomputable def siteApproxNorm {L : ℕ} (theta : V → V → ℝ) (gamma : Fin L → V → V → ℝ)
     (eta : Fin L → V → ℝ) (N : ℝ) (j : Fin L) : ℝ :=
   approxNorm (locusMutationRate theta L) (gamma j) (eta j) N
 
@@ -210,14 +210,14 @@ lemma siteApproxNorm_def {L : ℕ} (theta : V → V → ℝ) (gamma : Fin L → 
 
 /-- Site-averaged monomorphic stationary probability
 $\widehat{\mu}_u = \frac{1}{L} \sum_{j=1}^L \frac{\eta_u^j}{\Omega_N^j}$ (`eq:thetahateff`). -/
-noncomputable def avgMonomorphicProb {L : ℕ} (theta : V → V → ℝ) (gamma : Fin L → V → V → ℝ)
-    (eta : Fin L → V → ℝ) (N : ℝ) (u : V) : ℝ :=
+@[expose] noncomputable def avgMonomorphicProb {L : ℕ} (theta : V → V → ℝ)
+    (gamma : Fin L → V → V → ℝ) (eta : Fin L → V → ℝ) (N : ℝ) (u : V) : ℝ :=
   (1 / (L : ℝ)) * ∑ j : Fin L, eta j u / siteApproxNorm theta gamma eta N j
 
 /-- Effective mutation rate $\widehat{\theta}_{\mathrm{eff}} =
 \sum_{u \in \mathcal{V}} \widehat{\mu}_u \theta_u$ weighted by the average monomorphic
 probability (`eq:thetahateff`). -/
-noncomputable def effectiveMutationRate {L : ℕ} (theta : V → V → ℝ)
+@[expose] noncomputable def effectiveMutationRate {L : ℕ} (theta : V → V → ℝ)
     (gamma : Fin L → V → V → ℝ) (eta : Fin L → V → ℝ) (N : ℝ) : ℝ :=
   ∑ u : V, avgMonomorphicProb theta gamma eta N u * totalLocusMutationRate theta u
 
@@ -238,7 +238,7 @@ theorem effectiveMutationRate_eq_avg {L : ℕ} (theta : V → V → ℝ)
 
 /-- Homogeneous mutation predicate: the total outgoing mutation rate $\theta_u = \theta$ is
 identical for every vertex $u \in \mathcal{V}$ (Section 3.3, line 719). -/
-def IsHomogeneousMutation (theta : V → V → ℝ) (thetaVal : ℝ) : Prop :=
+@[expose] def IsHomogeneousMutation (theta : V → V → ℝ) (thetaVal : ℝ) : Prop :=
   ∀ u : V, totalLocusMutationRate theta u = thetaVal
 
 theorem avgBoundaryMutationRate_of_homogeneous {L : ℕ} (hL : 0 < L)
@@ -266,7 +266,7 @@ theorem effectiveMutationRate_of_homogeneous {L : ℕ}
 
 /-- Multi-locus steady-state expectation $\mathbb{E}_N \langle \mathcal{X}_\infty, f \rangle$
 under the large-$N$ approximate stationary distribution (`eq:mean_steadystate`). -/
-noncomputable def multiLocusApproxMean {L : ℕ} (theta : V → V → ℝ)
+@[expose] noncomputable def multiLocusApproxMean {L : ℕ} (theta : V → V → ℝ)
     (gamma : Fin L → V → V → ℝ) (eta : Fin L → V → ℝ) (N : ℝ)
     (f : V → V → ℝ → ℝ) : ℝ :=
   ∑ j : Fin L,
@@ -294,7 +294,7 @@ section NeutralSummaryStatistics
 /-- Neutral average effective mutation rate $\widehat{\theta}_{\mathrm{eff}}^{\,0} =
 \frac{\widehat{\theta}^{\,0}}{1 + 2 L^{-1}(1 + \ln N)\widehat{\theta}^{\,0}}$
 (`lst:summary_statistics_neutral` i)). -/
-noncomputable def neutralAvgEffectiveMutationRate (theta0 N : ℝ) (L : ℕ) : ℝ :=
+@[expose] noncomputable def neutralAvgEffectiveMutationRate (theta0 N : ℝ) (L : ℕ) : ℝ :=
   theta0 / (1 + 2 * (1 + Real.log N) * theta0 / (L : ℝ))
 
 /-- Expected number of monomorphic sites $L / \Omega_N$ under neutral evolution
@@ -320,7 +320,7 @@ theorem neutralBoundarySites_add_polymorphicSites {theta0 N : ℝ} {L : ℕ} (hL
 
 /-- Sample polymorphism probability kernel $g_m(y) = 1 - y^m - (1 - y)^m$ for a sample of size $m$
 (`lst:summary_statistics_neutral` v)). -/
-def samplePolymorphicProb (m : ℕ) (y : ℝ) : ℝ :=
+@[expose] def samplePolymorphicProb (m : ℕ) (y : ℝ) : ℝ :=
   1 - y ^ m - (1 - y) ^ m
 
 lemma samplePolymorphicProb_def (m : ℕ) (y : ℝ) :
@@ -409,7 +409,7 @@ theorem integral_samplePolymorphicProb_div_id :
 
 /-- Pairwise nucleotide diversity kernel $h_m(y) = 2 y (1 - y)$
 (`lst:summary_statistics_neutral` vi)). -/
-def pairwiseDiversityKernel (y : ℝ) : ℝ :=
+@[expose] def pairwiseDiversityKernel (y : ℝ) : ℝ :=
   2 * y * (1 - y)
 
 lemma pairwiseDiversityKernel_def (y : ℝ) :
@@ -500,7 +500,7 @@ theorem integral_pairwiseDiversityKernel_div_id :
 
 /-- Continuous extension of the edge selection kernel $\frac{1 - e^{-2\gamma(1-y)}}{2\gamma(1-y)}$
 with value $1$ at $\gamma = 0$ and at the right endpoint $y = 1$. -/
-noncomputable def edgeSelectionKernelExt (g y : ℝ) : ℝ :=
+@[expose] noncomputable def edgeSelectionKernelExt (g y : ℝ) : ℝ :=
   if g = 0 then 1
   else if y = 1 then 1
   else (1 - Real.exp (-2 * g * (1 - y))) / (2 * g * (1 - y))

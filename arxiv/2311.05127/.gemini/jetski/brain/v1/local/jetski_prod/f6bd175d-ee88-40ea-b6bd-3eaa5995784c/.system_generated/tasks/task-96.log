@@ -1,0 +1,69 @@
+✔ [8102/8116] Built Papers.arxiv_2311_05127.ContinuumBackground (3.6s)
+✔ [8104/8116] Built PaperLib.Combinatorics.Additive.RadialProjection.SubspaceSampling (3.8s)
+✔ [8106/8116] Built PaperLib.Combinatorics.Additive.RadialProjection.Basic (4.5s)
+✔ [8108/8116] Built PaperLib.Combinatorics.Additive.RadialProjection.ExceptionalSet (10s)
+✔ [8110/8116] Built Papers.arxiv_2311_05127.FiniteGeometry (3.6s)
+✔ [8112/8116] Built Papers.arxiv_2311_05127.LargeSetBound (8.8s)
+✖ [8114/8116] Building Papers.arxiv_2311_05127.RadialConjecture (9.2s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2311_05127/RadialConjecture.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2311_05127/RadialConjecture.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2311_05127/RadialConjecture.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2311_05127/RadialConjecture.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2311_05127/RadialConjecture.setup.json --json
+error: Papers/arxiv_2311_05127/RadialConjecture.lean:45:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+error: Papers/arxiv_2311_05127/RadialConjecture.lean:146:93: unsolved goals
+case e_a.e_s
+F : Type u_1
+V : Type u_2
+inst✝⁴ : Field F
+inst✝³ : Finite F
+inst✝² : AddCommGroup V
+inst✝¹ : Module F V
+inst✝ : FiniteDimensional F V
+A U : Set V
+L2 : Finset { ℓ // IsAffineLine F ℓ }
+hL2 : ∀ (ℓ : { ℓ // IsAffineLine F ℓ }), 2 ≤ (A ∩ ↑↑ℓ).ncard → ℓ ∈ L2
+hA2 : 2 ≤ A.ncard
+hU : ∀ w ∈ U, ↑(radialProj F w A).ncard ≤ 10⁻¹ * ↑A.ncard
+this : Finite V
+val✝ : Fintype V
+w : V
+hw : w ∈ U.toFinset
+Lw : Finset (AffineSubspace F V) := (radialProj F w A).toFinset
+hA_le_sum : A.ncard ≤ ∑ ℓ ∈ Lw, (A ∩ ↑ℓ).ncard
+Lw_poor : Finset (AffineSubspace F V) := {ℓ ∈ Lw | (A ∩ ↑ℓ).ncard < 2}
+Lw_rich : Finset (AffineSubspace F V) := {ℓ ∈ Lw | 2 ≤ (A ∩ ↑ℓ).ncard}
+ℓ : AffineSubspace F V
+⊢ ℓ ∈ Lw → ((A ∩ ↑ℓ).Nontrivial ↔ 2 ≤ (A ∩ ↑ℓ).ncard)
+error: Papers/arxiv_2311_05127/RadialConjecture.lean:310:12: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  j ≥ 1
+  i ≥ 0
+  h ≥ 0
+  9*h - i ≥ 0
+  g ≥ 0
+  f ≥ 0
+  f - g ≥ 0
+  0 ≤ e ≤ 10
+  c ≥ 1
+  b ≥ 2
+  a ≥ 11
+  a - g ≤ 1
+  a - 10*h ≥ 0
+where
+ a := ↑E.ncard
+ b := ↑d
+ c := ↑(q ^ (d - 1))
+ e := ↑(Fintype.card F)
+ f := ↑(Fintype.card F - 1) * ↑(radialProj F y₀ E).ncard
+ g := ↑(E \ {y₀}).ncard
+ h := ↑(radialProj F y₀ E).ncard
+ i := ↑(q - 1) * ↑(radialProj F y₀ E).ncard
+ j := ↑U.ncard
+error: Papers/arxiv_2311_05127/RadialConjecture.lean:367:84: Unknown identifier `hU_nonempty`
+error: Papers/arxiv_2311_05127/RadialConjecture.lean:755:8: Unknown constant `AffineSubspace.card_eq_pow_finrank_direction`
+error: Papers/arxiv_2311_05127/RadialConjecture.lean:774:38: maximum recursion depth has been reached
+use `set_option maxRecDepth <num>` to increase limit
+use `set_option diagnostics true` to get diagnostic information
+error: Papers/arxiv_2311_05127/RadialConjecture.lean:813:8: Unknown constant `AffineSubspace.card_eq_pow_finrank_direction`
+Some required targets logged failures:
+- Papers.arxiv_2311_05127.RadialConjecture
+error: build failed

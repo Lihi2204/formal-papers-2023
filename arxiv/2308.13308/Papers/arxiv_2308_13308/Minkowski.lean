@@ -20,7 +20,7 @@ public import Papers.arxiv_2308_13308.FieldEquations
 /-!
 # Anisotropic Conformal Minkowski Spacetime
 
-Formalizes Section 4 (`\label{secflat}`, lines 350--415 of `apssamp.tex`) under standard Lean
+Formalizes Section 4 (lines 350--415 of `apssamp.tex`) under standard Lean
 axioms from *Anisotropic Conformal Dark Gravity on the Lorentz Tangent Bundle Spacetime*
 (`arXiv:2308.13308v1`). The auxiliary separated ansatz and thermodynamic metric law
 (lines 417--443) are formalized in `Papers.arxiv_2308_13308.MinkowskiAnsatz`.
@@ -33,19 +33,18 @@ axioms from *Anisotropic Conformal Dark Gravity on the Lorentz Tangent Bundle Sp
   `baseChristoffel_minkowskiPlusMinus`, `cartanNonlinearConn_minkowskiPlusMinus`,
   `baseRiemannK_minkowskiPlusMinus`, `baseRicci_minkowskiPlusMinus`,
   `baseScalarK_minkowskiPlusMinus`.
-* **Curvature, Ricci, and scalar evaluations (`\label{confflatcurvtr}`--`\label{confflatcurvSs}`,
-  lines 362--378)**: `horizCurvR_minkowskiPlusMinus`, `mixedCurvR_minkowskiPlusMinus`,
-  `horizCurvS_minkowskiPlusMinus`, `vertCurvS_minkowskiPlusMinus`, `horizRicci_minkowskiPlusMinus`,
-  `vertRicci_minkowskiPlusMinus`, `horizScalarR_minkowskiPlusMinus`,
-  `vertScalarS_minkowskiPlusMinus`, `bundleScalarR_minkowskiPlusMinus`, `paperMinkowskiR`,
-  `paperMinkowskiS`, and the direction-only `f(y)` results
-  (`horizCurvR_minkowskiPlusMinus_vertOnly`, `horizRicci_minkowskiPlusMinus_vertOnly`,
-  `horizScalarR_minkowskiPlusMinus_vertOnly`, `vertOnly_nonflat_witness`).
-* **Fluid stress tensors and field equations (`\label{flatfieldh}`--`\label{flatfield8}`,
-  lines 380--415)**: `diagFluidStress`, `satisfiesBundleFieldEqs_minkowski_offdiag`,
-  `satisfiesBundleFieldEqs_minkowski_diag`, `satisfiesBundleFieldEqs_minkowski_spatial_diff`,
-  `paperFlatFieldLHS`, `paperFlatFieldRHS`, `paperFlatFieldEquations`,
-  `paperFlatFieldEquations_spatial_diff`.
+* **Curvature, Ricci, and scalar evaluations (lines 362--378)**: `horizCurvR_minkowskiPlusMinus`,
+  `mixedCurvR_minkowskiPlusMinus`, `horizCurvS_minkowskiPlusMinus`, `vertCurvS_minkowskiPlusMinus`,
+  `horizRicci_minkowskiPlusMinus`, `vertRicci_minkowskiPlusMinus`,
+  `horizScalarR_minkowskiPlusMinus`, `vertScalarS_minkowskiPlusMinus`,
+  `bundleScalarR_minkowskiPlusMinus`, `paperMinkowskiR`, `paperMinkowskiS`, and the
+  direction-only `f(y)` results (`horizCurvR_minkowskiPlusMinus_vertOnly`,
+  `horizRicci_minkowskiPlusMinus_vertOnly`, `horizScalarR_minkowskiPlusMinus_vertOnly`,
+  `vertOnly_nonflat_witness`).
+* **Fluid stress tensors and field equations (lines 380--415)**: `diagFluidStress`,
+  `satisfiesBundleFieldEqs_minkowski_offdiag`, `satisfiesBundleFieldEqs_minkowski_diag`,
+  `satisfiesBundleFieldEqs_minkowski_spatial_diff`, `paperFlatFieldLHS`, `paperFlatFieldRHS`,
+  `paperFlatFieldEquations`, `paperFlatFieldEquations_spatial_diff`.
 
 See `README.md#formalization-notes` for discrepancies in the paper's `4D` Ricci/scalar
 formulas and stated diagonal field equations.
@@ -65,6 +64,7 @@ section BaseMinkowski
 
 /-- Four-dimensional Minkowski bilinear form with signature `diag(1, -1, -1, -1)`
 on `EuclideanSpace ℝ (Fin 4)`, defined as `-TauCeti.Manifold.minkowskiBilin4CLM`. -/
+@[nolint defsWithUnderscore]
 def minkowskiPlusMinus :
     EuclideanSpace ℝ (Fin 4) →L[ℝ] EuclideanSpace ℝ (Fin 4) →L[ℝ] ℝ :=
   -TauCeti.Manifold.minkowskiBilin4CLM
@@ -518,6 +518,7 @@ theorem bundleScalarR_minkowskiPlusMinus
   ring
 
 /-- Paper's stated 4D horizontal scalar curvature formula `(3/4) e^{-f} (-2 □_H f + |∇_H f|²)`. -/
+@[nolint defsWithUnderscore]
 def paperMinkowskiR
     (f : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) → ℝ)
     (p : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4)) : ℝ :=
@@ -535,6 +536,7 @@ theorem paperMinkowskiR_def
           horizGradSqF (fun _ ↦ minkowskiPlusMinus) (fun _ _ _ ↦ 0) f p) := by rfl
 
 /-- Paper's stated 4D vertical scalar curvature formula `(3/4) e^{-f} (-2 □_V f + |∇_V f|²)`. -/
+@[nolint defsWithUnderscore]
 def paperMinkowskiS
     (f : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) → ℝ)
     (p : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4)) : ℝ :=
@@ -658,6 +660,7 @@ end ConformalMinkowskiCurvature
 section FluidFieldEquations
 
 /-- Diagonal fluid energy-momentum matrix `diag(a, b, b, b)`. -/
+@[nolint defsWithUnderscore]
 def diagFluidStress (a b : ℝ) : Fin 4 → Fin 4 → ℝ := Matrix.diagonal ![a, b, b, b]
 
 /-- Definitional formula for `diagFluidStress`. -/
@@ -862,6 +865,7 @@ theorem satisfiesBundleFieldEqs_minkowski_spatial_diff
     linarith
 
 /-- Left-hand sides of the paper's eight stated diagonal flat-base field equations. -/
+@[nolint defsWithUnderscore]
 def paperFlatFieldLHS
     (f : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) → ℝ)
     (p : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4)) : Fin 8 → ℝ
@@ -922,6 +926,7 @@ theorem paperFlatFieldLHS_apply
   fin_cases k <;> rfl
 
 /-- Right-hand sides of the paper's eight stated diagonal flat-base field equations. -/
+@[nolint defsWithUnderscore]
 def paperFlatFieldRHS
     (f : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) → ℝ)
     (p : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4))
@@ -944,6 +949,7 @@ theorem paperFlatFieldRHS_apply
   fin_cases k <;> rfl
 
 /-- Predicate asserting that all eight stated diagonal flat-base field equations hold. -/
+@[nolint defsWithUnderscore]
 def paperFlatFieldEquations
     (f : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) → ℝ)
     (p : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4))

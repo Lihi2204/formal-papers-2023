@@ -264,7 +264,7 @@ theorem decideDVPANonempty_iff {α Q Γ : Type} [FinEnum α]
   have hcard : Fintype.card (Option (Q × Γ × Q)) ≤
       FinEnum.card Q * FinEnum.card Γ * FinEnum.card Q + 1 := by
     simp [Fintype.card_option, Fintype.card_prod, FinEnum.card_eq_fintypeCard, mul_assoc]
-  rw [decideDVPANonempty, decideCFGNonempty_iff _ _ hcard, dvpaToCFG_language]
+  rw [decideDVPANonempty, decideCFGNonempty_iff (dvpaToCFG A) _ hcard, dvpaToCFG_language]
 
 /-- Computable semilinear presentation of the weighted Parikh image `{ wordWeight wt w | w ∈ L(A) }`
 of a DVPA `A`. -/
@@ -282,7 +282,7 @@ theorem dvpaParikhRep_spec {α Q Γ : Type} [FinEnum α]
   have hcard : Fintype.card (Option (Q × Γ × Q)) ≤
       FinEnum.card Q * FinEnum.card Γ * FinEnum.card Q + 1 := by
     simp [Fintype.card_option, Fintype.card_prod, FinEnum.card_eq_fintypeCard, mul_assoc]
-  rw [dvpaParikhRep, cfgParikhRep_spec _ _ hcard, dvpaToCFG_language]
+  rw [dvpaParikhRep, cfgParikhRep_spec (dvpaToCFG A) _ hcard, dvpaToCFG_language]
 
 /-! ### Lemma `lemma semilinear`: two-component length Parikh image for `u # v ∈ L(A)` -/
 

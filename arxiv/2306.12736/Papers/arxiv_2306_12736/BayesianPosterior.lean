@@ -94,12 +94,11 @@ Martin Stoll):
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2306.12736v1`):
-* `\label{sec:posterior_covariance_matrix}`, `\label{eq:parameter_to_observable}`,
-  `\label{eq:post_density}`, `\label{eq:prior_Gaussian}`, `\label{eq:noise_Gaussian}`:
+* Section 3 (*Posterior Covariance Matrix*), eqs. `(3.3)`–`(3.6)`:
   `unnormGaussianPdf`, `gaussianPdf`, `negLogPostPotential`,
   `unnormGaussianPdf_mul_noise_eq_exp_negLogPostPotential`,
   `unnormGaussianPdf_posterior_eq_div`.
-* `\label{eq:map}`, `\label{eq:post_covar}`, `\label{eq:post_variance}`:
+* Eqs. `(3.7)`–`(3.9)`:
   `postPrecision_mulVec_mapEstimator`, `negLogPostPotential_eq_add_quad`,
   `negLogPostPotential_mapEstimator_le`, `negLogPostPotential_eq_at_mapEstimator_iff`,
   `unnormPostDensity_le_at_mapEstimator`, `unnormPostDensity_eq_at_mapEstimator_iff`,
@@ -107,20 +106,17 @@ Corresponds to `main.tex` (`arXiv:2306.12736v1`):
   `fderiv_negLogPostPotential`, `hasFDerivAt_fderiv_negLogPostPotential`,
   `fderiv_fderiv_negLogPostPotential`, `hessianMatrix_negLogPostPotential_eq_and_inv`,
   `posSemidef_sub_postCov`, `nodalVariance_postCov_le`.
-* `\label{subsection:Low-rank_approximation}`, `\label{eq:HmisApprox}`, `\label{eq:hMis:genEig}`,
-  `\label{eq:gammaPostInverse}`,
-  `\label{eq:evaluation_of_diagonal_entries_of_posterior_covariance}`:
+* Section 3.1 (*Low-Rank Approximation Method*), eqs. `(3.11)`–`(3.14)`:
   `postCov_eq_inv_precondMisfit_mul`, `priorAdjoint`, `mInner_prior_inv_mulVec_eq_dotProduct`,
   `precondMisfit_mulVec_eq_smul_iff`, `genEigenvalue_nonneg_and_add_one_pos`,
   `exists_genEigenbasis_precondMisfit`, `inv_lowRank_add_one`, `inv_precondMisfit_add_one_eq`,
   `one_sub_lowRank_mul_prior_eq`, `nodalVariance_lowRankPostApprox`, `postCov_eq_full_spectral`,
   `prior_eq_mul_transpose_of_orth`, `nodalVariance_lowRankPostApprox_sub_postCov_bounds`.
-* `\label{eq:rootO}`, `\label{eq:hMis:genEigO}`, `\label{eq:hMis:genEigO:decomposition}`,
-  `\label{eq:evaluation_of_diagonal_entries_of_posterior_covarianceO}`:
+* Section 3.1, eqs. `(3.15)`–`(3.18)`:
   `isSymm_prior_mul_inv_iff`, `inv_mul_transpose_eq_mul_inv_iff_mInner`,
   `postCov_squareRoot_three_forms`, `genEigenpair_iff_squareRoot`,
   `orthonormality_and_decomp_squareRoot`, `lowRankPostApprox_eq_squareRoot`.
-* `\label{sec:prior_selection}`, `\label{eq:prior:discretePDE}`:
+* Section 3.2 (*Construction of the Prior Covariance*), eq. `(3.19)`:
   `laplacianEllipticOp_eq_smul`, `laplacianPriorCov_scale`,
   `existsUnique_pos_average_nodalVariance_laplacianPriorCov`,
   `ThermalGalerkin.componentLaplacianPrior`, `ThermalGalerkin.posDef_componentLaplacianPrior`,

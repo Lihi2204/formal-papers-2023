@@ -35,7 +35,11 @@ Kyunghyun Park, *Feature-aligned N-BEATS with Sinkhorn divergence* (`arXiv:2305.
 
 ## Formalization notes
 
-None.
+* `klAlignmentRegularizer` aggregates real-valued `klDiscrepancy`
+  (`(InformationTheory.klDiv μ ν).toReal`), whereas `mmdAlignmentRegularizer_nonneg_of_zero_mem`
+  guards nonnegativity with finite IPM distance (`MeasureTheory.ipmEDist ≠ ⊤`).
+* `empiricalAlignmentLoss` is evaluated on `TauCeti.Probability.empiricalFiniteMeasure` and its
+  bound `empirical_sinkhornAlignmentLoss_le` holds unconditionally without moment hypotheses.
 -/
 
 public section
@@ -48,6 +52,7 @@ open scoped ENNReal NNReal
 /-! ### Composite training objective and baseline divergence regularizers -/
 
 /-- Total training objective `𝐋_λ(Ψ, Ξ_↓, Ξ_↑) := ℒ(𝔉(Ψ, Ξ_↓, Ξ_↑)) + λ ℒ_align(Ψ, Ξ_↑)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def totalTrainingObjective {α β γ M K : ℕ}
     {Ztilde : Set (EuclideanSpace ℝ (Fin γ))} (hK : 2 ≤ K) (L : ℕ) (ε : ℝ≥0) (lam : ℝ)
     (P : Fin K → Measure (EuclideanSpace ℝ (Fin α) × EuclideanSpace ℝ (Fin β)))
@@ -95,6 +100,7 @@ theorem totalTrainingObjective_le_of_memLp_two {α β γ M K : ℕ}
 
 /-- Parameterized composite training objective
 `𝐋_λ(Φ, Θ_↓, Θ_↑) := ℒ(𝔉(Φ, Θ_↓, Θ_↑)) + λ ℒ_align(Φ, Θ_↑)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def parameterizedTotalTrainingObjective {α β γ M K : ℕ} {γDown γUp : Fin M → ℕ}
     {Ztilde : Set (EuclideanSpace ℝ (Fin γ))} (hK : 2 ≤ K) (L : ℕ) (ε : ℝ≥0) (lam : ℝ)
     (P : Fin K → Measure (EuclideanSpace ℝ (Fin α) × EuclideanSpace ℝ (Fin β)))
@@ -168,6 +174,7 @@ theorem parameterizedTotalTrainingObjective_tanh_le {α β γ M K : ℕ}
   linarith [mul_le_mul_of_nonneg_left halign hlam]
 
 /-- Stack-wise Kullback–Leibler alignment regularizer (Appendix E). -/
+@[nolint defsWithUnderscore]
 noncomputable def klAlignmentRegularizer {α β γ M K : ℕ} {Ztilde : Set (EuclideanSpace ℝ (Fin γ))}
     (hK : 2 ≤ K) (L : ℕ) (σ : EuclideanSpace ℝ (Fin γ) → Ztilde)
     (ψ : Fin M → EuclideanSpace ℝ (Fin α) → EuclideanSpace ℝ (Fin γ))
@@ -198,6 +205,7 @@ theorem klAlignmentRegularizer_nonneg {α β γ M K : ℕ} {Ztilde : Set (Euclid
       (marginalFeatureMeasure L σ ψ ξUp P m q.2)) hp)
 
 /-- Stack-wise Maximum Mean Discrepancy alignment regularizer over `Fclass` (Appendix E). -/
+@[nolint defsWithUnderscore]
 noncomputable def mmdAlignmentRegularizer {α β γ M K : ℕ} {Ztilde : Set (EuclideanSpace ℝ (Fin γ))}
     (hK : 2 ≤ K) (L : ℕ) (Fclass : Set (Ztilde → ℝ)) (σ : EuclideanSpace ℝ (Fin γ) → Ztilde)
     (ψ : Fin M → EuclideanSpace ℝ (Fin α) → EuclideanSpace ℝ (Fin γ))
@@ -250,6 +258,7 @@ theorem mmdAlignmentRegularizer_nonneg_of_zero_mem {α β γ M K : ℕ}
 
 /-- Empirical mini-batch input distribution `(1 / B) ∑_{b=1}^B δ_{x_b}` on `ℝ^α`, realized via
 `TauCeti.Probability.empiricalFiniteMeasure`. -/
+@[nolint defsWithUnderscore]
 noncomputable def empiricalInputMeasure {α B : ℕ}
     (xBatch : Fin B → EuclideanSpace ℝ (Fin α)) : Measure (EuclideanSpace ℝ (Fin α)) :=
   (TauCeti.Probability.empiricalFiniteMeasure xBatch : Measure _)
@@ -261,6 +270,7 @@ theorem empiricalInputMeasure_def {α B : ℕ} (xBatch : Fin B → EuclideanSpac
 
 /-- Empirical mini-batch joint distribution `(1 / B) ∑_{b=1}^B δ_{(x_b, y_b)}` on `ℝ^α × ℝ^β`,
 realized via `TauCeti.Probability.empiricalFiniteMeasure`. -/
+@[nolint defsWithUnderscore]
 noncomputable def empiricalJointMeasure {α β B : ℕ}
     (batch : Fin B → EuclideanSpace ℝ (Fin α) × EuclideanSpace ℝ (Fin β)) :
     Measure (EuclideanSpace ℝ (Fin α) × EuclideanSpace ℝ (Fin β)) :=
@@ -275,6 +285,7 @@ theorem empiricalJointMeasure_def {α β B : ℕ}
 /-- Empirical mini-batch feature measure
 `μ^{m,(k)} := (1 / B) ∑_{b=1}^B δ_{(σ ∘ g^m)(x_b^{(k)})}`, realized via
 `TauCeti.Probability.empiricalFiniteMeasure`. -/
+@[nolint defsWithUnderscore]
 noncomputable def empiricalFeatureMeasure {α γ M B : ℕ} {Ztilde : Set (EuclideanSpace ℝ (Fin γ))}
     (L : ℕ) (σ : EuclideanSpace ℝ (Fin γ) → Ztilde)
     (ψ : Fin M → EuclideanSpace ℝ (Fin α) → EuclideanSpace ℝ (Fin γ))
@@ -380,6 +391,7 @@ theorem memLp_two_empiricalInputMeasure {α B : ℕ}
 
 /-- Empirical mini-batch Sinkhorn alignment loss
 `∑_{m=1}^M max_{i ≠ j} Ŵ_{ε,Z̃}(μ^{m,(i)}, μ^{m,(j)})`. -/
+@[nolint defsWithUnderscore]
 noncomputable def empiricalAlignmentLoss {α β γ M K B : ℕ}
     {Ztilde : Set (EuclideanSpace ℝ (Fin γ))} (hK : 2 ≤ K) (L : ℕ) (ε : ℝ≥0)
     (σ : EuclideanSpace ℝ (Fin γ) → Ztilde)
@@ -471,6 +483,7 @@ theorem empirical_sinkhornAlignmentLoss_le {α β γ M K B : ℕ}
 
 /-- Alternating optimality condition: `(ξDownStar, ξUpStar)` minimizes forecasting risk for fixed
 `ψStar`, while `ψStar` minimizes `totalTrainingObjective` for fixed `(ξDownStar, ξUpStar)`. -/
+@[nolint defsWithUnderscore]
 def IsAlternatingOptimal {α β γ M K : ℕ}
     {Ztilde : Set (EuclideanSpace ℝ (Fin γ))} (hK : 2 ≤ K) (L : ℕ) (ε : ℝ≥0) (lam : ℝ)
     (P : Fin K → Measure (EuclideanSpace ℝ (Fin α) × EuclideanSpace ℝ (Fin β)))
@@ -513,6 +526,7 @@ theorem isAlternatingOptimal_iff {α β γ M K : ℕ}
 
 /-- Parameterized alternating optimality condition over `(net, WDown, WUp)` with fixed basis
 matrices `VDown`, `VUp`. -/
+@[nolint defsWithUnderscore]
 def IsAlternatingOptimalParam {α β γ M K : ℕ} {γDown γUp : Fin M → ℕ}
     {Ztilde : Set (EuclideanSpace ℝ (Fin γ))} (hK : 2 ≤ K) (L : ℕ) (ε : ℝ≥0) (lam : ℝ)
     (P : Fin K → Measure (EuclideanSpace ℝ (Fin α) × EuclideanSpace ℝ (Fin β)))

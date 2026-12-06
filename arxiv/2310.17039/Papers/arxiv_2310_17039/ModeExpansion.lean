@@ -10,12 +10,14 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.Basic
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Papers.arxiv_2310_17039.TransformedDensity
 
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.Basic
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Sinc
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Topology.Algebra.Polynomial
+import Papers.arxiv_2310_17039.Preliminaries
 
 /-!
 # Chebyshev Mode Expansion and Trigonometric Closed Forms
@@ -29,26 +31,25 @@ Section 5 (lines 169–240) of Javier Chico Vázquez and Andrew J. Horning,
 
 ## Main declarations
 
-- `Papers.«arxiv-2310.17039».chebyshevNormalization_constraint`: the linear constraint
+- `Papers.arxiv_2310_17039.chebyshevNormalization_constraint`: the linear constraint
   $1 = 2\mu_0 + \sum_{l=2}^\infty \mu_l \frac{(-1)^l + 1}{1 - l^2}$ arising from
-  $\int_{-1}^1 f_X(x)\,dx = 1$ (`\label{eq:constraint_general}`).
-- `Papers.«arxiv-2310.17039».chebyshevModeSum`: the $l$-th mode sum $I_{2m,l}(z)$.
-- `Papers.«arxiv-2310.17039».chebyshevSumEven_eq_tsum_modeSum`: absolute-convergence exchange of
-  summation $S_{2m}(z) = \sum_{l=0}^\infty \mu_l I_{2m,l}(z)$ (`\label{eq:full_sum}`).
-- `Papers.«arxiv-2310.17039».abs_chebyshevModeSum_le_one`: uniform bound $|I_{2m,l}(z)| \le 1$.
-- `Papers.«arxiv-2310.17039».chebyshevModeSum_zero`,
-  `Papers.«arxiv-2310.17039».chebyshevModeSum_one`,
-  `Papers.«arxiv-2310.17039».chebyshevModeSum_odd`,
-  `Papers.«arxiv-2310.17039».chebyshevModeSum_even_two_term`, and
-  `Papers.«arxiv-2310.17039».chebyshevModeSum_ge_two`: exact trigonometric closed forms for
+  $\int_{-1}^1 f_X(x)\,dx = 1$ (Eq. (5.1)).
+- `Papers.arxiv_2310_17039.chebyshevModeSum`: the $l$-th mode sum $I_{2m,l}(z)$.
+- `Papers.arxiv_2310_17039.chebyshevSumEven_eq_tsum_modeSum`: absolute-convergence exchange of
+  summation $S_{2m}(z) = \sum_{l=0}^\infty \mu_l I_{2m,l}(z)$ (Eq. (5.3a)).
+- `Papers.arxiv_2310_17039.abs_chebyshevModeSum_le_one`: uniform bound $|I_{2m,l}(z)| \le 1$.
+- `Papers.arxiv_2310_17039.chebyshevModeSum_zero`,
+  `Papers.arxiv_2310_17039.chebyshevModeSum_one`,
+  `Papers.arxiv_2310_17039.chebyshevModeSum_odd`,
+  `Papers.arxiv_2310_17039.chebyshevModeSum_even_two_term`, and
+  `Papers.arxiv_2310_17039.chebyshevModeSum_ge_two`: exact trigonometric closed forms for
   $l = 0$, $l = 1$, odd $l$, and even $l \ge 2$.
-- `Papers.«arxiv-2310.17039».tendsto_chebyshevModeSum`: limit of $I_{2m,l}(z)$ as $m \to \infty$
+- `Papers.arxiv_2310_17039.tendsto_chebyshevModeSum`: limit of $I_{2m,l}(z)$ as $m \to \infty$
   for every mode $l \in \mathbb{N}$.
 
 ## Source correspondence
 
-- `main.tex`, Section 5 (lines 169–240), Eqs.
-  `\label{eq:constraint_general}` and `\label{eq:full_sum}`.
+- `main.tex`, Section 5 (lines 169–240), Eqs. (5.1) and (5.3a).
 -/
 
 namespace Papers.arxiv_2310_17039
@@ -60,7 +61,8 @@ public section
 
 /-- The `l`-th Chebyshev mode contribution `I_{2m, l}(z)` to `S_{2m}(z)` for `k = 2 * m`
 (Section 5, lines 193–198 of `arXiv:2310.17039`). -/
-@[expose] noncomputable def chebyshevModeSum (m l : ℕ) (z : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def chebyshevModeSum (m l : ℕ) (z : ℝ) : ℝ :=
   (1 / (2 * (m : ℝ))) *
     ∑ j ∈ Finset.Icc (1 : ℕ) m,
       (Real.sin ((Real.pi / (m : ℝ)) * (j : ℝ) - Real.arccos z / (2 * (m : ℝ))) *
@@ -81,7 +83,7 @@ lemma chebyshevModeSum_def (m l : ℕ) (z : ℝ) :
   rfl
 
 /-- Normalization constraint on the Chebyshev expansion coefficients `μ_l` of a density `f_X`
-with `∫_{-1}^1 f_X(x) dx = 1` (`\label{eq:constraint_general}`, lines 174–181). -/
+with `∫_{-1}^1 f_X(x) dx = 1` (Eq. (5.1), lines 174–181). -/
 theorem chebyshevNormalization_constraint {fX : ℝ → ℝ} {μ : ℕ → ℝ}
     (hsum : Summable μ)
     (hf_series : ∀ x ∈ Icc (-1 : ℝ) 1, fX x = ∑' l : ℕ, μ l * (T ℝ l).eval x)
@@ -177,7 +179,7 @@ theorem abs_chebyshevModeSum_le_one {m : ℕ} (hm : 1 ≤ m) (l : ℕ) (z : ℝ)
     _ = 1 := one_div_mul_cancel (by positivity)
 
 /-- Series representation of `S_{2m}(z)` obtained by exchanging summation over `j` and `l`
-(Section 5, lines 192–198 and corrected Eq. `\label{eq:full_sum}`). -/
+(Section 5, lines 192–198 and corrected Eq. (5.3a)). -/
 theorem chebyshevSumEven_eq_tsum_modeSum {fX : ℝ → ℝ} {μ : ℕ → ℝ}
     (hsum : Summable μ)
     (hf_series : ∀ x ∈ Icc (-1 : ℝ) 1, fX x = ∑' l : ℕ, μ l * (T ℝ l).eval x)

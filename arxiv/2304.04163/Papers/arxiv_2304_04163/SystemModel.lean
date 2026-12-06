@@ -72,13 +72,13 @@ joint resource allocation feasibility predicates.
 
 ## Source correspondence
 
-* Section II.A, Eqs. (1)–(2) (`\label{eq_received_signal}`, lines 392–406):
+* Section II.A, Eqs. (1)–(2) (lines 392–406):
   `Papers.arxiv_2304_04163.risPhaseMatrix`, `Papers.arxiv_2304_04163.cascadedGain`,
   `Papers.arxiv_2304_04163.uavReceivedSignal`, `Papers.arxiv_2304_04163.uavSnr`,
   `Papers.arxiv_2304_04163.robotReceivedSignal`, `Papers.arxiv_2304_04163.robotSnr`.
-* Section II.B, Eq. (3) (`\label{eq_H_matrix}`, line 415):
+* Section II.B, Eq. (3) (line 415):
   `Papers.arxiv_2304_04163.ulaSteeringVec`, `Papers.arxiv_2304_04163.bsHapChannel`.
-* Section II.C, Eq. (4) (`\label{eq_h_multipath}`, line 432):
+* Section II.C, Eq. (4) (line 432):
   `Papers.arxiv_2304_04163.hapUavChannel`.
 * Section II.D, MAR equation (line 464) and Eq. (5) (lines 469–478):
   `Papers.arxiv_2304_04163.channelDispersion`, `Papers.arxiv_2304_04163.codingRate`,
@@ -130,6 +130,7 @@ namespace Papers.arxiv_2304_04163
 /-- Uniform linear array (ULA) steering vector of length `d` with wavelength-normalized
 inter-element spacing `dBar` and angle `υ`, given by
 $n \mapsto \exp(-j 2\pi n \bar{d} \sin \upsilon)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def ulaSteeringVec (d : ℕ) (dBar υ : ℝ) : Fin d → ℂ :=
   fun n ↦ Complex.exp (-Complex.I * (2 * Real.pi * (n : ℝ) * dBar * Real.sin υ))
 
@@ -182,6 +183,7 @@ theorem dotProduct_star_ulaSteeringVec_self (d : ℕ) (dBar υ : ℝ) :
 
 /-- Diagonal phase shift matrix $\bm{\Theta} = \mathrm{diag}(e^{j\theta_1}, \dots, e^{j\theta_N})$
 of an `N`-element reconfigurable intelligent surface (RIS). -/
+@[nolint defsWithUnderscore]
 noncomputable def risPhaseMatrix {N : ℕ} (θ : Fin N → ℝ) : Matrix (Fin N) (Fin N) ℂ :=
   Matrix.diagonal (fun n ↦ Complex.exp (Complex.I * (θ n : ℂ)))
 
@@ -249,6 +251,7 @@ theorem risPhaseMatrix_mul_conjTranspose {N : ℕ} (θ : Fin N → ℝ) :
 /-- Line-of-sight BS-HAP channel matrix
 $\bm{H} = \alpha \bm{a}_{\mathrm{RIS}}(\upsilon_{\mathrm{RIS}})
 \bm{a}_{\mathrm{BS}}^{\mathrm{H}}(\upsilon_{\mathrm{BS}}) \in \mathbb{C}^{N \times M}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def bsHapChannel {N M : ℕ} (α : ℂ) (dBarRis dBarBs υRis υBs : ℝ) :
     Matrix (Fin N) (Fin M) ℂ :=
   α • Matrix.vecMulVec (ulaSteeringVec N dBarRis υRis) (star (ulaSteeringVec M dBarBs υBs))
@@ -270,6 +273,7 @@ lemma bsHapChannel_apply {N M : ℕ} (α : ℂ) (dBarRis dBarBs υRis υBs : ℝ
 
 /-- Narrowband flat-fading multipath HAP-UAV channel vector
 $\bm{h} = \sum_{l=1}^L \beta_l \bm{a}_{\mathrm{RIS}}(\omega_l) \in \mathbb{C}^N$. -/
+@[nolint defsWithUnderscore]
 noncomputable def hapUavChannel {N L : ℕ} (β : Fin L → ℂ) (dBarRis : ℝ) (ω : Fin L → ℝ) :
     Fin N → ℂ :=
   ∑ l : Fin L, β l • ulaSteeringVec N dBarRis (ω l)
@@ -287,12 +291,12 @@ lemma hapUavChannel_apply {N L : ℕ} (β : Fin L → ℂ) (dBarRis : ℝ) (ω :
 
 /-- Effective cascaded complex channel amplitude $\bm{h}^{\mathrm{H}} \bm{\Theta} \bm{H} \bm{v}$
 across the BS-HAP-UAV link. -/
+@[nolint defsWithUnderscore]
 noncomputable def cascadedGain {N M : ℕ} (h : Fin N → ℂ) (Θ : Matrix (Fin N) (Fin N) ℂ)
     (H : Matrix (Fin N) (Fin M) ℂ) (v : Fin M → ℂ) : ℂ :=
   dotProduct (star h) (Θ.mulVec (H.mulVec v))
 
 /-- Definitional unfolding of `cascadedGain`. -/
-@[simp, grind =]
 theorem cascadedGain_def {N M : ℕ} (h : Fin N → ℂ) (Θ : Matrix (Fin N) (Fin N) ℂ)
     (H : Matrix (Fin N) (Fin M) ℂ) (v : Fin M → ℂ) :
     cascadedGain h Θ H v = dotProduct (star h) (Θ.mulVec (H.mulVec v)) := by
@@ -300,13 +304,13 @@ theorem cascadedGain_def {N M : ℕ} (h : Fin N → ℂ) (Θ : Matrix (Fin N) (F
 
 /-- Signal received at the UAV from the BS via the RIS-mounted HAP relay:
 $y = \sqrt{P_b G}\,\bm{h}^{\mathrm{H}}\bm{\Theta}\bm{H}\bm{v}\,u_1 + n$. -/
+@[nolint defsWithUnderscore]
 noncomputable def uavReceivedSignal {N M : ℕ} (Pb G : ℝ) (h : Fin N → ℂ)
     (Θ : Matrix (Fin N) (Fin N) ℂ) (H : Matrix (Fin N) (Fin M) ℂ) (v : Fin M → ℂ)
     (u1 nNoise : ℂ) : ℂ :=
   (Real.sqrt (Pb * G) : ℂ) * cascadedGain h Θ H v * u1 + nNoise
 
 /-- Definitional unfolding of `uavReceivedSignal`. -/
-@[simp, grind =]
 theorem uavReceivedSignal_def {N M : ℕ} (Pb G : ℝ) (h : Fin N → ℂ)
     (Θ : Matrix (Fin N) (Fin N) ℂ) (H : Matrix (Fin N) (Fin M) ℂ) (v : Fin M → ℂ)
     (u1 nNoise : ℂ) :
@@ -316,12 +320,12 @@ theorem uavReceivedSignal_def {N M : ℕ} (Pb G : ℝ) (h : Fin N → ℂ)
 
 /-- Normalized BS-HAP-UAV cascaded power gain factor
 $\Delta B = G |\bm{h}^{\mathrm{H}}\bm{\Theta}\bm{H}\bm{v}|^2 / \sigma_0^2$. -/
+@[nolint defsWithUnderscore]
 noncomputable def channelGainFactor {N M : ℕ} (G σ0Sq : ℝ) (h : Fin N → ℂ)
     (Θ : Matrix (Fin N) (Fin N) ℂ) (H : Matrix (Fin N) (Fin M) ℂ) (v : Fin M → ℂ) : ℝ :=
   G * ‖cascadedGain h Θ H v‖ ^ 2 / σ0Sq
 
 /-- Definitional unfolding of `channelGainFactor`. -/
-@[simp, grind =]
 theorem channelGainFactor_def {N M : ℕ} (G σ0Sq : ℝ) (h : Fin N → ℂ)
     (Θ : Matrix (Fin N) (Fin N) ℂ) (H : Matrix (Fin N) (Fin M) ℂ) (v : Fin M → ℂ) :
     channelGainFactor G σ0Sq h Θ H v = G * ‖cascadedGain h Θ H v‖ ^ 2 / σ0Sq := by
@@ -338,12 +342,12 @@ theorem channelGainFactor_nonneg {N M : ℕ} {G σ0Sq : ℝ} (hG : 0 ≤ G) (hσ
 
 /-- Instantaneous SNR experienced by the UAV on the BS-HAP-UAV link:
 $\mathrm{SNR}_u = P_b G |\bm{h}^{\mathrm{H}}\bm{\Theta}\bm{H}\bm{v}|^2 / \sigma_0^2$. -/
+@[nolint defsWithUnderscore]
 noncomputable def uavSnr {N M : ℕ} (Pb G σ0Sq : ℝ) (h : Fin N → ℂ)
     (Θ : Matrix (Fin N) (Fin N) ℂ) (H : Matrix (Fin N) (Fin M) ℂ) (v : Fin M → ℂ) : ℝ :=
   Pb * G * ‖cascadedGain h Θ H v‖ ^ 2 / σ0Sq
 
 /-- Definitional unfolding of `uavSnr`. -/
-@[simp, grind =]
 theorem uavSnr_def {N M : ℕ} (Pb G σ0Sq : ℝ) (h : Fin N → ℂ)
     (Θ : Matrix (Fin N) (Fin N) ℂ) (H : Matrix (Fin N) (Fin M) ℂ) (v : Fin M → ℂ) :
     uavSnr Pb G σ0Sq h Θ H v = Pb * G * ‖cascadedGain h Θ H v‖ ^ 2 / σ0Sq := by
@@ -367,22 +371,22 @@ theorem uavSnr_eq_mul_channelGainFactor {N M : ℕ} (Pb G σ0Sq : ℝ) (h : Fin 
 
 /-- Signal received at ground robot `k` from the UAV in the second transmission phase:
 $y_k = \sqrt{P_u} g_k u_2 + n_k$. -/
+@[nolint defsWithUnderscore]
 noncomputable def robotReceivedSignal (Pu : ℝ) (gk u2 nk : ℂ) : ℂ :=
   (Real.sqrt Pu : ℂ) * gk * u2 + nk
 
 /-- Definitional unfolding of `robotReceivedSignal`. -/
-@[simp, grind =]
 theorem robotReceivedSignal_def (Pu : ℝ) (gk u2 nk : ℂ) :
     robotReceivedSignal Pu gk u2 nk = (Real.sqrt Pu : ℂ) * gk * u2 + nk := by
   rfl
 
 /-- Instantaneous SNR experienced by ground robot `k` on the UAV-to-ground (UtG) link:
 $\mathrm{SNR}_k = P_u |g_k|^2 / \sigma_k^2$. -/
+@[nolint defsWithUnderscore]
 noncomputable def robotSnr (Pu : ℝ) (gk : ℂ) (σkSq : ℝ) : ℝ :=
   Pu * ‖gk‖ ^ 2 / σkSq
 
 /-- Definitional unfolding of `robotSnr`. -/
-@[simp, grind =]
 theorem robotSnr_def (Pu : ℝ) (gk : ℂ) (σkSq : ℝ) :
     robotSnr Pu gk σkSq = Pu * ‖gk‖ ^ 2 / σkSq := by
   rfl
@@ -397,11 +401,11 @@ theorem robotSnr_nonneg {Pu σkSq : ℝ} (hPu : 0 ≤ Pu) (hσ : 0 < σkSq) (gk 
 /-! ### Section II.D: Finite-Blocklength URLLC Coding Rate and Decoding Error Probability -/
 
 /-- Finite-blocklength channel dispersion $V(\mathrm{SNR}) = 1 - (1 + \mathrm{SNR})^{-2}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def channelDispersion (snr : ℝ) : ℝ :=
   1 - (1 + snr) ^ (-2 : ℤ)
 
 /-- Definitional unfolding of `channelDispersion`. -/
-@[simp, grind =]
 theorem channelDispersion_def (snr : ℝ) :
     channelDispersion snr = 1 - (1 + snr) ^ (-2 : ℤ) := by
   rfl
@@ -424,6 +428,7 @@ theorem channelDispersion_lt_one {snr : ℝ} (h : 0 < snr) :
 
 /-- Channel coding rate $R_* = F_* / b_*$ (bits per symbol) for packet size $F_*$ and
 blocklength $b_*$. -/
+@[nolint defsWithUnderscore]
 noncomputable def codingRate (F b : ℝ) : ℝ :=
   F / b
 
@@ -441,6 +446,7 @@ theorem codingRate_pos {F b : ℝ} (hF : 0 < F) (hb : 0 < b) :
 $R_* = \log_2(1 + \mathrm{SNR}_*) - \sqrt{\frac{1 - (1 + \mathrm{SNR}_*)^{-2}}{b_*}}
 \frac{Q^{-1}(\varepsilon_*)}{\ln 2}$, where $Q^{-1}(\varepsilon_*)$ is represented via the
 canonical standard Gaussian upper quantile `(gaussianReal 0 1).quantile (1 - ε)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def marRate (snr b ε : ℝ) : ℝ :=
   Real.logb 2 (1 + snr) -
     Real.sqrt (channelDispersion snr / b) *
@@ -468,6 +474,7 @@ theorem marRate_eq_erfInv (snr b : ℝ) {ε : ℝ} (hε : ε ∈ Set.Ioo 0 1) :
 /-- Finite-blocklength argument $f(b_*, \mathrm{SNR}_*) =
 \sqrt{\frac{b_*}{1 - (1 + \mathrm{SNR}_*)^{-2}}} (\log_2(1 + \mathrm{SNR}_*) - R_*) \ln 2$
 of the Gaussian Q-function in the Polyanskiy-Poor-Verdú normal approximation. -/
+@[nolint defsWithUnderscore]
 noncomputable def urllcScore (F b snr : ℝ) : ℝ :=
   Real.sqrt (b / channelDispersion snr) * (Real.logb 2 (1 + snr) - codingRate F b) * Real.log 2
 
@@ -480,6 +487,7 @@ theorem urllcScore_def (F b snr : ℝ) :
 
 /-- Finite-blocklength URLLC decoding error probability
 $\varepsilon_* = Q(f(b_*, \mathrm{SNR}_*))$ using canonical `ProbabilityTheory.gaussianQ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def urllcDep (F b snr : ℝ) : ℝ :=
   gaussianQ (urllcScore F b snr)
 
@@ -633,6 +641,7 @@ theorem urllcDep_two_rpow_codingRate_sub_one (F b : ℝ) :
 
 /-- Overall two-hop decoding error probability $\varepsilon = (1 - \varepsilon_u)\varepsilon_k +
 \varepsilon_u$ experienced by robot `k` under decode-and-forward relaying at the UAV. -/
+@[nolint defsWithUnderscore]
 def overallDep (εu εk : ℝ) : ℝ :=
   (1 - εu) * εk + εu
 
@@ -671,11 +680,11 @@ theorem overallDep_mem_Icc {εu εk : ℝ} (hu : εu ∈ Set.Icc 0 1) (hk : εk 
     linarith
 
 /-- Normalized transmit power $\bar{p}_* = P_* / P_{\max}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def normPower (P Pmax : ℝ) : ℝ :=
   P / Pmax
 
 /-- Definitional unfolding of `normPower`. -/
-@[simp, grind =]
 theorem normPower_def (P Pmax : ℝ) :
     normPower P Pmax = P / Pmax := by
   rfl
@@ -689,11 +698,11 @@ theorem normPower_mem_Ioc {P Pmax : ℝ} (hP0 : 0 < P) (hPM : P ≤ Pmax) :
 
 /-- Normalized decoding error probability $\epsilon_* = \varepsilon_* / \varepsilon_*^{\mathrm{th}}$
 relative to the tolerable threshold $\varepsilon_*^{\mathrm{th}}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def normDep (ε εTh : ℝ) : ℝ :=
   ε / εTh
 
 /-- Definitional unfolding of `normDep`. -/
-@[simp, grind =]
 theorem normDep_def (ε εTh : ℝ) :
     normDep ε εTh = ε / εTh := by
   rfl
@@ -707,6 +716,7 @@ theorem normDep_le_one_iff {ε εTh : ℝ} (hTh : 0 < εTh) :
 /-- Per-robot energy efficiency
 $\eta_k = \frac{R_u(1 - \varepsilon_u/\varepsilon_u^{\mathrm{th}}) +
 R_k(1 - \varepsilon_k/\varepsilon_k^{\mathrm{th}})}{P_b/P_B + P_u/P_U}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def robotEnergyEfficiency (Ru Rk εu εuTh εk εkTh Pb PB Pu PU : ℝ) : ℝ :=
   (Ru * (1 - normDep εu εuTh) + Rk * (1 - normDep εk εkTh)) /
     (normPower Pb PB + normPower Pu PU)
@@ -739,6 +749,7 @@ theorem robotEnergyEfficiency_nonneg {Ru Rk εu εuTh εk εkTh Pb PB Pu PU : �
 /-- Worst-case (minimum over all robots $k \in \mathcal{K}$) system energy efficiency
 $\min_{k \in \mathcal{K}} \eta_k$, forming the max-min objective function of the joint resource
 optimization problem. -/
+@[nolint defsWithUnderscore]
 noncomputable def sysEnergyEfficiency {K : Type*} [Fintype K] [Nonempty K]
     (Ru : ℝ) (Rk : K → ℝ) (εu εuTh : ℝ) (εk εkTh : K → ℝ) (Pb PB Pu PU : ℝ) : ℝ :=
   Finset.univ.inf' Finset.univ_nonempty
@@ -762,6 +773,7 @@ theorem sysEnergyEfficiency_le_robotEnergyEfficiency {K : Type*} [Fintype K] [No
 
 /-- Feasibility of a positive integer blocklength $b \in \mathbb{Z}^+$ within
 $[B^{\min}, B^{\max}]$. -/
+@[nolint defsWithUnderscore]
 def IsFeasibleBlocklength (Bmin Bmax b : ℕ) : Prop :=
   0 < b ∧ Bmin ≤ b ∧ b ≤ Bmax
 
@@ -771,12 +783,12 @@ theorem IsFeasibleBlocklength_def (Bmin Bmax b : ℕ) :
   rfl
 
 /-- Characterization of `IsFeasibleBlocklength`. -/
-@[simp, grind =]
 lemma isFeasibleBlocklength_iff (Bmin Bmax b : ℕ) :
     IsFeasibleBlocklength Bmin Bmax b ↔ 0 < b ∧ Bmin ≤ b ∧ b ≤ Bmax :=
   Iff.rfl
 
 /-- Feasibility of transmit power $0 < P \le P_{\max}$. -/
+@[nolint defsWithUnderscore]
 def IsFeasiblePower (Pmax P : ℝ) : Prop :=
   0 < P ∧ P ≤ Pmax
 
@@ -786,12 +798,12 @@ theorem IsFeasiblePower_def (Pmax P : ℝ) :
   rfl
 
 /-- Characterization of `IsFeasiblePower`. -/
-@[simp, grind =]
 lemma isFeasiblePower_iff (Pmax P : ℝ) :
     IsFeasiblePower Pmax P ↔ 0 < P ∧ P ≤ Pmax :=
   Iff.rfl
 
 /-- Feasibility of RIS phase shifts $\phi_n \in [0, 2\pi)$ for all $n \in \{1, \dots, N\}$. -/
+@[nolint defsWithUnderscore]
 def IsFeasibleRisPhase {N : ℕ} (φ : Fin N → ℝ) : Prop :=
   ∀ n : Fin N, φ n ∈ Set.Ico 0 (2 * Real.pi)
 
@@ -807,12 +819,13 @@ lemma isFeasibleRisPhase_iff {N : ℕ} (φ : Fin N → ℝ) :
   Iff.rfl
 
 /-- Coupled feasibility predicate for the joint resource optimization problem (Eq. (11),
-`\label{eq:formualted_problem}` together with probability/measurability regularity on `(P, gk)`
+together with probability/measurability regularity on `(P, gk)`
 and unit-norm BS precoder constraint) over BS precoding vector $\bm{v}$, BS blocklength $b_u$,
 UAV-robot blocklengths $\{b_k\}$, transmit powers $P_b, P_u$, and RIS phase shifts $\{\phi_n\}$,
 binding `IsProbabilityMeasure P`, `∀ k, AEMeasurable (gk k) P`, $\sum_{m=1}^M |v_m|^2 = 1$,
 $\varepsilon_u = Q(f(b_u, \mathrm{SNR}_u)) \le \varepsilon_u^{\mathrm{th}}$, and
 $\mathbb{E}[Q(f(b_k, \mathrm{SNR}_k))] \le \varepsilon_k^{\mathrm{th}}$. -/
+@[nolint defsWithUnderscore]
 def IsFeasibleJointResource {K Ω : Type*} [MeasurableSpace Ω] {N M : ℕ}
     (P : Measure Ω) (BuMin BuMax Bmin Bmax : ℕ) (PB PU FB G σ0Sq εuTh : ℝ)
     (Fk : K → ℝ) (gk : K → Ω → ℂ) (σkSq εkTh : K → ℝ)
@@ -852,7 +865,6 @@ theorem IsFeasibleJointResource_def {K Ω : Type*} [MeasurableSpace Ω] {N M : �
   rfl
 
 /-- Characterization of `IsFeasibleJointResource`. -/
-@[simp, grind =]
 lemma isFeasibleJointResource_iff {K Ω : Type*} [MeasurableSpace Ω] {N M : ℕ}
     (P : Measure Ω) (BuMin BuMax Bmin Bmax : ℕ) (PB PU FB G σ0Sq εuTh : ℝ)
     (Fk : K → ℝ) (gk : K → Ω → ℂ) (σkSq εkTh : K → ℝ)

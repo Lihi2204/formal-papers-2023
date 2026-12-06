@@ -53,11 +53,11 @@ the continuous-time Euclidean Yule tree $\mathcal{T}_\lambda^x(t) \subseteq \mat
 ## Source correspondence
 
 - `random_tree_mprf_revised.tex` (`arXiv:2312.05182`):
-  - Proposition 2.2 (`\label{prop:number_of_leaves}`, lines 201–208):
+  - Proposition 2.2 (lines 201–208):
     `Papers.arxiv_2312_05182.yuleMeasure_real_yuleLeafCount_eq`,
     `Papers.arxiv_2312_05182.yuleMeasure_yuleLeafCount_eq_zero`,
     `Papers.arxiv_2312_05182.integral_yuleLeafCount`.
-  - Lemma 4.1 (`\label{lem:scaling}`, lines 320–329):
+  - Lemma 4.1 (lines 320–329):
     `Papers.arxiv_2312_05182.measurePreserving_scaleYuleSample`,
     `Papers.arxiv_2312_05182.yuleTreeSet_scaleYuleSample`,
     `Papers.arxiv_2312_05182.yuleMeasure_map_scaleNonemptyCompacts_yuleTreeCompact`,
@@ -75,7 +75,7 @@ the continuous-time Euclidean Yule tree $\mathcal{T}_\lambda^x(t) \subseteq \mat
   `Papers.arxiv_2312_05182.yuleMeasure_map_scale_inv_one_two_ne` at $\lambda = 1$, $t = 2$.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -90,7 +90,7 @@ section ActiveLeaves
 
 /-- Node `u` is an active leaf at time `t` when born on or before `max t 0` and splitting strictly
 after `max t 0`. -/
-def isYuleLeafAt {D : ℕ} (t : ℝ) (u : List Bool) (ω : YuleSampleSpace D) : Prop :=
+@[expose] def isYuleLeafAt {D : ℕ} (t : ℝ) (u : List Bool) (ω : YuleSampleSpace D) : Prop :=
   yuleBirthTime u ω ≤ ENNReal.ofReal (max t 0) ∧ ENNReal.ofReal (max t 0) < yuleSplitTime u ω
 
 theorem isYuleLeafAt_def {D : ℕ} (t : ℝ) (u : List Bool) (ω : YuleSampleSpace D) :
@@ -99,14 +99,14 @@ theorem isYuleLeafAt_def {D : ℕ} (t : ℝ) (u : List Bool) (ω : YuleSampleSpa
   Iff.rfl
 
 /-- Extended cardinality in `ℕ∞` of active leaves at time `t`. -/
-def yuleLeafEncard (D : ℕ) (t : ℝ) (ω : YuleSampleSpace D) : ℕ∞ :=
+@[expose] def yuleLeafEncard (D : ℕ) (t : ℝ) (ω : YuleSampleSpace D) : ℕ∞ :=
   {u : List Bool | isYuleLeafAt t u ω}.encard
 
 theorem yuleLeafEncard_def (D : ℕ) (t : ℝ) (ω : YuleSampleSpace D) :
     yuleLeafEncard D t ω = {u : List Bool | isYuleLeafAt t u ω}.encard := rfl
 
 /-- Natural-number count $\mathcal{N}(t)$ of active leaves at time `t`. -/
-def yuleLeafCount (D : ℕ) (t : ℝ) (ω : YuleSampleSpace D) : ℕ :=
+@[expose] def yuleLeafCount (D : ℕ) (t : ℝ) (ω : YuleSampleSpace D) : ℕ :=
   {u : List Bool | isYuleLeafAt t u ω}.ncard
 
 theorem yuleLeafCount_def (D : ℕ) (t : ℝ) (ω : YuleSampleSpace D) :
@@ -769,7 +769,7 @@ section Scaling
 
 /-- Sample-space scaling dividing every waiting time `(ω u).1` by `ENNReal.ofReal s` while keeping
 unit directions `(ω u).2` unchanged. -/
-def scaleYuleSample {D : ℕ} (s : ℝ) (ω : YuleSampleSpace D) : YuleSampleSpace D :=
+@[expose] def scaleYuleSample {D : ℕ} (s : ℝ) (ω : YuleSampleSpace D) : YuleSampleSpace D :=
   fun u ↦ ((ω u).1 / ENNReal.ofReal s, (ω u).2)
 
 theorem scaleYuleSample_def {D : ℕ} (s : ℝ) (ω : YuleSampleSpace D) :
@@ -806,7 +806,7 @@ theorem measurePreserving_scaleYuleSample (D : ℕ) [NeZero D] {lam s : ℝ}
 
 /-- Scalar dilation on `NonemptyCompacts (EuclideanSpace ℝ (Fin D))` sending `K` to
 `(c • ·) '' K`. -/
-def scaleNonemptyCompacts {D : ℕ} (c : ℝ)
+@[expose] def scaleNonemptyCompacts {D : ℕ} (c : ℝ)
     (K : NonemptyCompacts (EuclideanSpace ℝ (Fin D))) :
     NonemptyCompacts (EuclideanSpace ℝ (Fin D)) :=
   K.map (c • ·) (continuous_const_smul c)

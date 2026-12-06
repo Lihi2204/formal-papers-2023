@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anthony Christiana, Huizheng Guo, Jozef H.
    Przytycki, "Using Fibonacci Numbers and Chebyshev Polynomials to Express Fox Coloring Groups
-   and Alexander-Burau-Fox Modules of Diagrams of Wheel Graphs", arXiv:2310.19979,
+   and Alexander-Burau-Fox Modules of Diagrams of Wheel Graphs", arXiv:2310.19979v2,
    https://arxiv.org/abs/2310.19979. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import TauCeti.KnotTheory.PDCode.Alexander.Basic
 # Alexander-Burau-Fox Module and 3-Braid Recurrences
 
 Formalizes Section 3 (Definitions 3.1–3.2, Lemmas 3.4–3.6, Corollary 3.9, Lemma 3.13,
-Proposition 3.14, and Proposition 3.16) of Christiana, Guo, and Przytycki (`arXiv:2310.19979`):
+Proposition 3.14, and Proposition 3.16) of Christiana, Guo, and Przytycki (`arXiv:2310.19979v2`):
 - `ABFModule D` (`D.AlexanderModule` over `ℤ[T;T⁻¹]`) and `ReducedABFModule D base`,
 - Specialization of `ABFModule D` at `t = -1` to `FoxColoringGroup D.toPDCode`,
 - The 3-braid ABF representation on `(Fin 3 → M)`, the invariant relation
@@ -31,7 +31,7 @@ Proposition 3.14, and Proposition 3.16) of Christiana, Guo, and Przytycki (`arXi
   matrix `A'_n` (Proposition 3.16).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -50,17 +50,84 @@ abbrev ABFGen {m : ℕ} (D : OrientedPDCode m) : Type :=
 abbrev ABFModule {m : ℕ} (D : OrientedPDCode m) : Type :=
   D.AlexanderModule
 
+/-- The generator of `ABFModule D` indexed by a diagram arc `a : PDArc D.toPDCode`. -/
+def alexanderArcGenerator {m : ℕ} (D : OrientedPDCode m) :
+    PDArc D.toPDCode → ABFModule D :=
+  Quotient.lift D.alexanderGenerator fun _ _ h ↦ by
+    induction h with
+    | rel _ _ hr =>
+      cases hr with
+      | edgePair h => exact (D.alexanderGenerator_edgePair h).symm
+      | over i slot hs => exact (D.alexanderGenerator_crossing_add_two_of_isOver hs).symm
+    | refl _ => rfl
+    | symm _ _ _ ih => exact ih.symm
+    | trans _ _ _ _ _ ih1 ih2 => exact ih1.trans ih2
+
+@[simp]
+theorem alexanderArcGenerator_pdArcMk {m : ℕ} (D : OrientedPDCode m) (g : ABFGen D) :
+    alexanderArcGenerator D (pdArcMk D.toPDCode g) = D.alexanderGenerator g := by rfl
+
 /-- The reduced Alexander-Burau-Fox module `ABF^{red}(D)` obtained by setting one base generator
 to zero (Definition 3.2). -/
 abbrev ReducedABFModule {m : ℕ} (D : OrientedPDCode m) (base : ABFGen D) : Type :=
   D.AlexanderModule ⧸ Submodule.span ℤ[T;T⁻¹] ({D.alexanderGenerator base} : Set D.AlexanderModule)
 
-/-- The sum-all-generators quotient of Definition 3.2. On `D_2 = wheelDiagram 2`, the augmentation
-of the sum of all `16` generators is `16` (and of the `4` distinct arcs is `4`), so this quotient
-is not isomorphic to `ABF^{red}(D_2)` obtained by setting one generator to zero. -/
+/-- Canonical `ℤ[T;T⁻¹]`-linear isomorphism `ABF(D) / ⟨a_s⟩ ≃ ker(ε)` with the augmentation
+kernel. -/
+def reducedABFModuleEquivKerAug {m : ℕ} (D : OrientedPDCode m) (base : ABFGen D) :
+    ReducedABFModule D base ≃ₗ[ℤ[T;T⁻¹]] LinearMap.ker D.alexanderAugmentation where
+  toFun :=
+    (Submodule.span ℤ[T;T⁻¹] ({D.alexanderGenerator base} : Set D.AlexanderModule)).liftQ
+      ({ toFun := fun x ↦
+           ⟨x - D.alexanderAugmentation x • D.alexanderGenerator base, by
+             simp [LinearMap.mem_ker]⟩
+         map_add' := fun x y ↦ by
+           ext; simp [add_smul]; abel
+         map_smul' := fun r x ↦ by
+           ext; simp [mul_smul, smul_sub] } :
+        D.AlexanderModule →ₗ[ℤ[T;T⁻¹]] LinearMap.ker D.alexanderAugmentation)
+      ((Submodule.span_singleton_le_iff_mem _ _).2 (by simp))
+  invFun y := Submodule.Quotient.mk y.1
+  left_inv x := by
+    induction x using Submodule.Quotient.induction_on with
+    | H x =>
+      symm
+      rw [Submodule.liftQ_apply, Submodule.Quotient.eq]
+      dsimp only [LinearMap.coe_mk, AddHom.coe_mk]
+      have : x - (x - D.alexanderAugmentation x • D.alexanderGenerator base) =
+          D.alexanderAugmentation x • D.alexanderGenerator base := by abel
+      rw [this]
+      exact Submodule.smul_mem _ _ (Submodule.subset_span rfl)
+  right_inv y := by
+    ext
+    rw [Submodule.liftQ_apply]
+    simp [LinearMap.mem_ker.1 y.2]
+  map_add' x y := by
+    induction x using Submodule.Quotient.induction_on with
+    | H x =>
+      induction y using Submodule.Quotient.induction_on with
+      | H y =>
+        rw [← Submodule.Quotient.mk_add, Submodule.liftQ_apply, Submodule.liftQ_apply,
+          Submodule.liftQ_apply, map_add]
+  map_smul' r x := by
+    induction x using Submodule.Quotient.induction_on with
+    | H x =>
+      rw [← Submodule.Quotient.mk_smul, Submodule.liftQ_apply, Submodule.liftQ_apply, map_smul,
+        RingHom.id_apply]
+
+/-- Independence of `ReducedABFModule D base` from the choice of base arc generator. -/
+def reducedABFModuleEquivOfBase {m : ℕ} (D : OrientedPDCode m) (s t : ABFGen D) :
+    ReducedABFModule D s ≃ₗ[ℤ[T;T⁻¹]] ReducedABFModule D t :=
+  (reducedABFModuleEquivKerAug D s).trans (reducedABFModuleEquivKerAug D t).symm
+
+/-- The literal sum-of-all-arcs quotient `M(D) / ⟨∑_{a ∈ arcs(D)} a⟩` of Definition 3.2.
+On `D_2 = wheelDiagram 2`, there are `4` distinct arcs (`card (PDArc D_2) = 4`), so the
+augmentation of the sum of all arcs is `4`, yielding a quotient that surjects onto `ℤ / 4ℤ` (at
+`t = -1`) and is not isomorphic to `ABF^{red}(D_2)` obtained by setting one arc to zero. -/
 abbrev sumZeroReducedABFModule {m : ℕ} (D : OrientedPDCode m) : Type :=
   D.AlexanderModule ⧸
-    Submodule.span ℤ[T;T⁻¹] ({∑ g : ABFGen D, D.alexanderGenerator g} : Set D.AlexanderModule)
+    Submodule.span ℤ[T;T⁻¹]
+      ({∑ a : PDArc D.toPDCode, alexanderArcGenerator D a} : Set D.AlexanderModule)
 
 theorem alexanderAugmentation_sum_all_wheelDiagram_two :
     (wheelDiagram 2).alexanderAugmentation
@@ -78,7 +145,7 @@ def evalNegOne : ℤ[T;T⁻¹] →+* ℤ :=
   LaurentPolynomial.eval₂ (RingHom.id ℤ) (-1 : Units ℤ)
 
 theorem evalNegOne_def :
-    evalNegOne = LaurentPolynomial.eval₂ (RingHom.id ℤ) (-1 : Units ℤ) := rfl
+    evalNegOne = LaurentPolynomial.eval₂ (RingHom.id ℤ) (-1 : Units ℤ) := by rfl
 
 @[simp]
 theorem evalNegOne_T (n : ℤ) : evalNegOne (T n) = ((-1 : Units ℤ) ^ n : Units ℤ) := by
@@ -158,12 +225,12 @@ variable {R : Type*} [CommRing R] (t tInv : R)
 /-- The parameter `z = 1 - t - t⁻¹` of Section 3. -/
 def abfZ : R := 1 - t - tInv
 
-theorem abfZ_def : abfZ t tInv = 1 - t - tInv := rfl
+theorem abfZ_def : abfZ t tInv = 1 - t - tInv := by rfl
 
 /-- Chebyshev polynomial of the second kind evaluated at `z = 1 - t - t⁻¹`. -/
 def abfS (n : ℤ) : R := chebS (abfZ t tInv) n
 
-theorem abfS_def (n : ℤ) : abfS t tInv n = chebS (abfZ t tInv) n := rfl
+theorem abfS_def (n : ℤ) : abfS t tInv n = chebS (abfZ t tInv) n := by rfl
 
 /-- Action of `σ₁` on `(a, b, c)` in the ABF representation:
 `(a, b, c) ↦ (b, t a + (1 - t) b, c)`. -/
@@ -171,7 +238,7 @@ def abfSigmaZero (v : Fin 3 → R) : Fin 3 → R :=
   ![v 1, t * v 0 + (1 - t) * v 1, v 2]
 
 theorem abfSigmaZero_def (v : Fin 3 → R) :
-    abfSigmaZero t v = ![v 1, t * v 0 + (1 - t) * v 1, v 2] := rfl
+    abfSigmaZero t v = ![v 1, t * v 0 + (1 - t) * v 1, v 2] := by rfl
 
 /-- Action of `σ₂⁻¹` on `(a, b, c)` in the ABF representation:
 `(a, b, c) ↦ (a, (1 - t⁻¹) b + t⁻¹ c, b)`. -/
@@ -179,7 +246,7 @@ def abfSigmaOneInv (v : Fin 3 → R) : Fin 3 → R :=
   ![v 0, (1 - tInv) * v 1 + tInv * v 2, v 1]
 
 theorem abfSigmaOneInv_def (v : Fin 3 → R) :
-    abfSigmaOneInv tInv v = ![v 0, (1 - tInv) * v 1 + tInv * v 2, v 1] := rfl
+    abfSigmaOneInv tInv v = ![v 0, (1 - tInv) * v 1 + tInv * v 2, v 1] := by rfl
 
 /-- One full twist step `σ₁ σ₂⁻¹` on `(a, b, c)` (acting left-to-right on braid letters:
 first `σ₁`, then `σ₂⁻¹`). -/
@@ -187,7 +254,7 @@ def abfTwistStep (v : Fin 3 → R) : Fin 3 → R :=
   abfSigmaOneInv tInv (abfSigmaZero t v)
 
 theorem abfTwistStep_def (v : Fin 3 → R) :
-    abfTwistStep t tInv v = abfSigmaOneInv tInv (abfSigmaZero t v) := rfl
+    abfTwistStep t tInv v = abfSigmaOneInv tInv (abfSigmaZero t v) := by rfl
 
 /-- The linear invariant `t² (a' - a) + t (b' - b) + (c' - c)` is preserved by `abfTwistStep`
 when `t * tInv = 1` (Section 3, line 643). -/
@@ -215,17 +282,17 @@ def abfP (n : ℕ) (a c : R) : R := (abfPQ t tInv n a c).1
 /-- Second component `Q_n(a, c)` of `(σ₁ σ₂⁻¹)^n` in the ABF action with `b = 0`. -/
 def abfQ (n : ℕ) (a c : R) : R := (abfPQ t tInv n a c).2
 
-@[simp] theorem abfP_zero (a c : R) : abfP t tInv 0 a c = 0 := rfl
-@[simp] theorem abfQ_zero (a c : R) : abfQ t tInv 0 a c = 0 := rfl
+@[simp] theorem abfP_zero (a c : R) : abfP t tInv 0 a c = 0 := by rfl
+@[simp] theorem abfQ_zero (a c : R) : abfQ t tInv 0 a c = 0 := by rfl
 
 /-- Lemma 3.4 (1): `P_{n+1} = -t P_n - t⁻¹ Q_n - a`. -/
 theorem abfP_succ (n : ℕ) (a c : R) :
-    abfP t tInv (n + 1) a c = -t * abfP t tInv n a c - tInv * abfQ t tInv n a c - a := rfl
+    abfP t tInv (n + 1) a c = -t * abfP t tInv n a c - tInv * abfQ t tInv n a c - a := by rfl
 
 /-- Lemma 3.4 (2): `Q_{n+1} = (1 - t) P_{n+1} + t P_n + a - c`. -/
 theorem abfQ_succ (n : ℕ) (a c : R) :
     abfQ t tInv (n + 1) a c =
-      (1 - t) * abfP t tInv (n + 1) a c + t * abfP t tInv n a c + a - c := rfl
+      (1 - t) * abfP t tInv (n + 1) a c + t * abfP t tInv n a c + a - c := by rfl
 
 /-- Connection with `abfTwistStep` starting at `(a, 0, c)`: after `n` steps of `σ₁ σ₂⁻¹`,
 the output is `(abfP n a c + a, -t * abfP n a c - tInv * abfQ n a c, abfQ n a c + c)`. -/
@@ -269,15 +336,15 @@ def abfQa (n : ℕ) : R := abfQ t tInv n 1 0
 /-- Coefficient polynomial `Q_n^c = Q_n(0, 1)` (Section 3, lines 649–661). -/
 def abfQc (n : ℕ) : R := abfQ t tInv n 0 1
 
-theorem abfPa_def (n : ℕ) : abfPa t tInv n = abfP t tInv n 1 0 := rfl
-theorem abfPc_def (n : ℕ) : abfPc t tInv n = abfP t tInv n 0 1 := rfl
-theorem abfQa_def (n : ℕ) : abfQa t tInv n = abfQ t tInv n 1 0 := rfl
-theorem abfQc_def (n : ℕ) : abfQc t tInv n = abfQ t tInv n 0 1 := rfl
+theorem abfPa_def (n : ℕ) : abfPa t tInv n = abfP t tInv n 1 0 := by rfl
+theorem abfPc_def (n : ℕ) : abfPc t tInv n = abfP t tInv n 0 1 := by rfl
+theorem abfQa_def (n : ℕ) : abfQa t tInv n = abfQ t tInv n 1 0 := by rfl
+theorem abfQc_def (n : ℕ) : abfQc t tInv n = abfQ t tInv n 0 1 := by rfl
 
-@[simp] theorem abfPa_zero : abfPa t tInv 0 = 0 := rfl
-@[simp] theorem abfPc_zero : abfPc t tInv 0 = 0 := rfl
-@[simp] theorem abfQa_zero : abfQa t tInv 0 = 0 := rfl
-@[simp] theorem abfQc_zero : abfQc t tInv 0 = 0 := rfl
+@[simp] theorem abfPa_zero : abfPa t tInv 0 = 0 := by rfl
+@[simp] theorem abfPc_zero : abfPc t tInv 0 = 0 := by rfl
+@[simp] theorem abfQa_zero : abfQa t tInv 0 = 0 := by rfl
+@[simp] theorem abfQc_zero : abfQc t tInv 0 = 0 := by rfl
 
 @[simp] theorem abfPa_one : abfPa t tInv 1 = -1 := by simp [abfPa, abfP_succ]
 @[simp] theorem abfPc_one : abfPc t tInv 1 = 0 := by simp [abfPc, abfP_succ]
@@ -453,19 +520,21 @@ def abfMatrix (n : ℕ) : Matrix (Fin 2) (Fin 2) R :=
 
 theorem abfMatrix_def (n : ℕ) :
     abfMatrix t tInv n =
-      !![abfPa t tInv n, abfPc t tInv n; abfQa t tInv n, abfQc t tInv n] := rfl
+      !![abfPa t tInv n, abfPc t tInv n; abfQa t tInv n, abfQc t tInv n] := by rfl
 
-/-- Proposition 3.14 (`\label{fullmatrix}`, corrected diagonal signs): closed form of `A_n` in
-terms of `g_n`. -/
-theorem abfMatrix_eq_chebG (ht : t * tInv = 1) {n : ℕ} (hn : 1 ≤ n) :
+/-- Proposition 3.14 (corrected diagonal signs): closed form of `A_n` in terms of `g_n`. -/
+theorem abfMatrix_eq_chebG (ht : t * tInv = 1) {n : ℕ} :
     abfMatrix t tInv n =
       !![-abfG t tInv n * (abfG t tInv ((n : ℤ) + 1) + tInv * abfG t tInv ((n : ℤ) - 1)),
          tInv * abfG t tInv n * abfG t tInv ((n : ℤ) - 1);
          t * abfG t tInv n * abfG t tInv ((n : ℤ) + 1),
          -abfG t tInv n * (abfG t tInv ((n : ℤ) + 1) + t * abfG t tInv ((n : ℤ) - 1))] := by
   rcases Nat.even_or_odd n with ⟨k, rfl⟩ | ⟨k, rfl⟩
-  · rw [← two_mul] at hn ⊢
-    obtain ⟨m, rfl⟩ : ∃ m, k = m + 1 := ⟨k - 1, by omega⟩
+  · rcases k with _ | m
+    · have hg0 : abfG t tInv 0 = 0 := by
+        simpa [abfS_def, chebS_neg_one] using abfG_two_mul t tInv 0
+      simp [abfMatrix, hg0]
+    rw [← two_mul]
     have hg2k : abfG t tInv ((2 * (m + 1) : ℕ) : ℤ) = abfS t tInv (m : ℤ) := by
       have h := abfG_two_mul t tInv ((m : ℤ) + 1)
       rw [show ((2 * (m + 1) : ℕ) : ℤ) = 2 * ((m : ℤ) + 1) by push_cast; ring, h]
@@ -584,15 +653,15 @@ def abfReducedMatrix (n : ℤ) : Matrix (Fin 2) (Fin 2) R :=
 theorem abfReducedMatrix_def (n : ℤ) :
     abfReducedMatrix t tInv n =
       !![abfG t tInv (n + 1) + tInv * abfG t tInv (n - 1), -tInv * abfG t tInv (n - 1);
-         -t * abfG t tInv (n + 1), abfG t tInv (n + 1) + t * abfG t tInv (n - 1)] := rfl
+         -t * abfG t tInv (n + 1), abfG t tInv (n + 1) + t * abfG t tInv (n - 1)] := by rfl
 
-theorem neg_abfG_smul_abfReducedMatrix (ht : t * tInv = 1) {n : ℕ} (hn : 1 ≤ n) :
+theorem neg_abfG_smul_abfReducedMatrix (ht : t * tInv = 1) {n : ℕ} :
     (-abfG t tInv n) • abfReducedMatrix t tInv n = abfMatrix t tInv n := by
-  rw [abfMatrix_eq_chebG t tInv ht hn]
+  rw [abfMatrix_eq_chebG t tInv ht]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [abfReducedMatrix] <;> ring
 
-/-- Concrete counterexample on `ℤ[T;T⁻¹]` at `n = 1` (`g_0 = S_{-1} = 0`, `g_1 = S_{-1} + S_0 = 1`,
+/-- Concrete counterexample on `ℤ[T;T⁻¹]` at `n = 2` (`g_0 = S_{-1} = 0`, `g_1 = S_{-1} + S_0 = 1`,
 `g_2 = S_0 = 1`) showing that Proposition 3.14 and Subsection 3.3 require
 `+t⁻¹ g_{n-1}` rather than `-t⁻¹ g_{n-1}` in the `(1, 1)` entry: at `n = 2`,
 `(A_2)_{0,0} = -g_2 (g_3 + t⁻¹ g_1) = -(2 - t - t⁻¹ + t⁻¹) = t - 2 ≠ -g_2 (g_3 - t⁻¹ g_1)`. -/
@@ -601,7 +670,7 @@ theorem abfMatrix_two_entry_counterexample :
       -abfG (T (1 : ℤ)) (T (-1)) 2 *
         (abfG (T (1 : ℤ)) (T (-1)) 3 - T (-1) * abfG (T (1 : ℤ)) (T (-1)) 1) := by
   have htt : (T (1 : ℤ) : ℤ[T;T⁻¹]) * T (-1) = 1 := by rw [← T_add]; simp
-  rw [abfMatrix_eq_chebG (T 1) (T (-1)) htt (by omega)]
+  rw [abfMatrix_eq_chebG (T 1) (T (-1)) htt]
   have hg1 : abfG (T (1 : ℤ) : ℤ[T;T⁻¹]) (T (-1)) 1 = 1 := by
     simpa [abfS] using abfG_two_mul_add_one (T (1 : ℤ) : ℤ[T;T⁻¹]) (T (-1)) 0
   have hg2 : abfG (T (1 : ℤ) : ℤ[T;T⁻¹]) (T (-1)) 2 = 1 := by

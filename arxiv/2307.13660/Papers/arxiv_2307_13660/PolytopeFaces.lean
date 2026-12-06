@@ -85,7 +85,8 @@ private theorem two_le_rpow_add_rpow_neg {c : ℝ} (hc : 1 ≤ c) (t : ℝ) :
 
 /-- A face $\Phi$ of the bi-mapping polytope $\mathcal{S}$: a convex extreme subset of
 `biMappingPolytope X Y`. -/
-@[expose] def IsPolytopeFace (X Y : Type*) [Fintype X] [Fintype Y]
+@[nolint defsWithUnderscore, expose]
+def IsPolytopeFace (X Y : Type*) [Fintype X] [Fintype Y]
     (Φ : Set (Matrix (X ⊕ Y) (Y ⊕ X) ℝ)) : Prop :=
   Convex ℝ Φ ∧ IsExtreme ℝ (biMappingPolytope X Y) Φ
 
@@ -96,7 +97,8 @@ theorem isPolytopeFace_def (X Y : Type*) [Fintype X] [Fintype Y]
   rfl
 
 /-- The coordinate index set of entries vanishing identically across $\Phi$. -/
-@[expose] def faceZeroSet {X Y : Type*} (Φ : Set (Matrix (X ⊕ Y) (Y ⊕ X) ℝ)) :
+@[nolint defsWithUnderscore, expose]
+def faceZeroSet {X Y : Type*} (Φ : Set (Matrix (X ⊕ Y) (Y ⊕ X) ℝ)) :
     Set ((X ⊕ Y) × (Y ⊕ X)) :=
   {p | ∀ S ∈ Φ, S p.1 p.2 = 0}
 
@@ -113,7 +115,8 @@ theorem mem_faceZeroSet_iff {X Y : Type*} {Φ : Set (Matrix (X ⊕ Y) (Y ⊕ X) 
   Iff.rfl
 
 /-- The face of `biMappingPolytope X Y` cut out by requiring all entries in $Z$ to vanish. -/
-@[expose] def faceOfZeroSet (X Y : Type*) [Fintype X] [Fintype Y]
+@[nolint defsWithUnderscore, expose]
+def faceOfZeroSet (X Y : Type*) [Fintype X] [Fintype Y]
     (Z : Set ((X ⊕ Y) × (Y ⊕ X))) : Set (Matrix (X ⊕ Y) (Y ⊕ X) ℝ) :=
   {S ∈ biMappingPolytope X Y | ∀ p ∈ Z, S p.1 p.2 = 0}
 
@@ -261,7 +264,8 @@ theorem face_eq_zeroSet [Fintype X] [Fintype Y] [Nonempty X]
 
 /-- Relative interior of a subset $\Phi$: $S \in \Phi$ can be extended strictly past itself toward
 any $S' \in \Phi$. -/
-@[expose] def IsRelInterior {X Y : Type*} (S : Matrix (X ⊕ Y) (Y ⊕ X) ℝ)
+@[nolint defsWithUnderscore, expose]
+def IsRelInterior {X Y : Type*} (S : Matrix (X ⊕ Y) (Y ⊕ X) ℝ)
     (Φ : Set (Matrix (X ⊕ Y) (Y ⊕ X) ℝ)) : Prop :=
   S ∈ Φ ∧ ∀ S' ∈ Φ, ∃ t : ℝ, 1 < t ∧ (1 - t) • S' + t • S ∈ Φ
 

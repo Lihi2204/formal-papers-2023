@@ -39,8 +39,8 @@ import TauCeti.NumberTheory.LFunctions.Theta.Inversion
 
 This module formalizes Section 1.6 of Subham De,
 *Meromorphic Continuation Of Global Zeta Function For Number Fields* (`arXiv:2307.12007v1`), in Lean
-with standard axioms. Section 3 (Poisson summation and Tate's adelic Riemann–Roch theorem) is
-formalized in `Papers.arxiv-2307.12007.PoissonAndRiemannRoch` (`PoissonAndRiemannRoch.lean`).
+with standard Lean axioms. Section 3 (Poisson summation and Tate's adelic Riemann–Roch theorem) is
+formalized in `Papers.arxiv_2307_12007.PoissonAndRiemannRoch` (`PoissonAndRiemannRoch.lean`).
 
 ## Main declarations
 
@@ -71,9 +71,9 @@ formalized in `Papers.arxiv-2307.12007.PoissonAndRiemannRoch` (`PoissonAndRieman
 ## Source correspondence
 
 * Section 1.6 (`arXiv:2307.12007v1`, lines 450–476):
-  - `\label{rmk11}`: `denseRange_adelicSchwartzToL2`.
-  - `\label{def14}`: `adelicFourierIntegral`, `adelicFourierIntegral_eq_adelicFourierFun`.
-  - `\label{rmk12}`: `adelicFourierEquiv`, `adelicFourierPlancherel`,
+  - Remark 1.6.1: `denseRange_adelicSchwartzToL2`.
+  - Definition 1.6.1: `adelicFourierIntegral`, `adelicFourierIntegral_eq_adelicFourierFun`.
+  - Remark 1.6.2: `adelicFourierEquiv`, `adelicFourierPlancherel`,
     `adelicFourierL2Isometry`, `adelicFourierL2Isometry_apply_adelicSchwartzToL2`.
 -/
 
@@ -98,12 +98,14 @@ section GlobalMeasureAndChar
 variable (K : Type*) [Field K] [NumberField K]
 
 /-- Borel measurable space on `InfiniteAdeleRing K` (scoped to this paper's namespace). -/
+@[nolint defsWithUnderscore]
 local instance instMeasurableSpaceInfiniteAdele : MeasurableSpace (InfiniteAdeleRing K) :=
   borel (InfiniteAdeleRing K)
 
 local instance instBorelSpaceInfiniteAdele : BorelSpace (InfiniteAdeleRing K) := ⟨rfl⟩
 
 /-- Borel measurable space on `𝔸ᶠ[K]` (scoped to this paper's namespace). -/
+@[nolint defsWithUnderscore]
 local instance instMeasurableSpaceFiniteAdele : MeasurableSpace 𝔸ᶠ[K] :=
   borel 𝔸ᶠ[K]
 
@@ -111,6 +113,7 @@ local instance instBorelSpaceFiniteAdele : BorelSpace 𝔸ᶠ[K] := ⟨rfl⟩
 
 /-- Borel measurable space on `𝔸[K]`, matching the product Borel measurable space on
 `InfiniteAdeleRing K × 𝔸ᶠ[K]`. -/
+@[nolint defsWithUnderscore]
 local instance instMeasurableSpaceAdele : MeasurableSpace 𝔸[K] :=
   borel 𝔸[K]
 
@@ -133,6 +136,7 @@ private lemma secondCountable_adele : SecondCountableTopology 𝔸[K] := by
 
 /-- Self-dual additive Haar measure on `InfiniteAdeleRing K`, transported from
 `archSelfDualHaar K = 2^{r₂} • volume` on `mixedSpace K`. -/
+@[nolint defsWithUnderscore]
 def infiniteSelfDualHaar : Measure (InfiniteAdeleRing K) :=
   Measure.map (InfiniteAdeleRing.homeomorphMixedSpace K).symm (archSelfDualHaar K)
 
@@ -144,6 +148,7 @@ theorem infiniteSelfDualHaar_def :
 
 /-- Self-dual global additive Haar measure on `𝔸[K] = InfiniteAdeleRing K × 𝔸ᶠ[K]`, defined as the
 product of `infiniteSelfDualHaar K` and `finiteAdelicHaar K`. -/
+@[nolint defsWithUnderscore]
 def globalAdeleHaar : Measure 𝔸[K] :=
   Measure.map (adeleProdHomeomorph K).symm
     ((infiniteSelfDualHaar K).prod (finiteAdelicHaar K))
@@ -241,6 +246,7 @@ private lemma regular_globalAdeleHaar : (globalAdeleHaar K).Regular := by
 
 /-- Standard continuous archimedean additive character `x_∞ ↦ 𝐞(-Tr(x_∞))` on
 `InfiniteAdeleRing K`. -/
+@[nolint defsWithUnderscore]
 def infiniteAddChar : AddChar (InfiniteAdeleRing K) ℂ where
   toFun x :=
     (𝐞 (-mixedInner K (InfiniteAdeleRing.ringEquiv_mixedSpace K x) (traceToEuclidean K 1)) : ℂ)
@@ -277,6 +283,7 @@ theorem continuous_infiniteAddChar : Continuous (infiniteAddChar K) := by
 
 /-- Standard global unitary additive character `ψ_K(a) = ψ_∞(a_∞) · ψ_f(a_f)` on `𝔸[K]`, trivial
 on the diagonal copy of `K`. -/
+@[nolint defsWithUnderscore]
 def globalAddChar : AddChar 𝔸[K] ℂ where
   toFun a := infiniteAddChar K a.1 * finiteAddChar K a.2
   map_zero_eq_one' := by
@@ -526,6 +533,7 @@ theorem forall_globalAddChar_algebraMap_mul_eq_one_iff (x : 𝔸[K]) :
 
 /-- Global adelic Fourier transform defined directly as a Bochner integral over `𝔸[K]` with respect
 to `globalAdeleHaar K` and `globalAddChar K` (Definition 14). -/
+@[nolint defsWithUnderscore]
 def adelicFourierIntegral (f : 𝔸[K] → ℂ) (y : 𝔸[K]) : ℂ :=
   ∫ x, f x * globalAddChar K (x * y) ∂(globalAdeleHaar K)
 
@@ -748,6 +756,7 @@ theorem adelicFourierIntegral_eq_adelicFourierFun {f : 𝔸[K] → ℂ} (hf : f 
 /-! ### Part 2: `L^2`-Density of `𝒮(𝔸_K)`, Plancherel Isometry, and `L^2` Extension -/
 
 /-- Canonical `ℂ`-linear embedding of `adelicSchwartz K` into `L^2(𝔸[K], globalAdeleHaar K)`. -/
+@[nolint defsWithUnderscore]
 def adelicSchwartzToL2 : adelicSchwartz K →ₗ[ℂ] Lp ℂ 2 (globalAdeleHaar K) where
   toFun f := (memLp_two_of_mem_adelicSchwartz K f.2).toLp f.1
   map_add' f g := MemLp.toLp_add (memLp_two_of_mem_adelicSchwartz K f.2)
@@ -1190,6 +1199,7 @@ private lemma adelicFourier_four (f : adelicSchwartz K) :
 /-- **Remark 12 (automorphism part)**: The global adelic Fourier transform defines a `ℂ`-linear
 automorphism `adelicFourierEquiv K : adelicSchwartz K ≃ₗ[ℂ] adelicSchwartz K`, with two-sided
 inverse given by its threefold iterate `f ↦ (AdelicTheta.adelicFourier K)^3 f`. -/
+@[nolint defsWithUnderscore]
 def adelicFourierEquiv : adelicSchwartz K ≃ₗ[ℂ] adelicSchwartz K where
   toFun := AdelicTheta.adelicFourier K
   map_add' := (AdelicTheta.adelicFourier K).map_add
@@ -1304,6 +1314,7 @@ private lemma norm_adelicSchwartzToL2_adelicFourierEquiv (f : adelicSchwartz K) 
 /-- **Remark 12 (Plancherel–Parseval unitary extension)**: Unique extension of the global adelic
 Fourier transform `adelicFourierEquiv K` from the dense subspace `adelicSchwartz K` to a
 `ℂ`-linear isometric equivalence on `L^2(𝔸[K], globalAdeleHaar K)`. -/
+@[nolint defsWithUnderscore]
 def adelicFourierL2Isometry :
     Lp ℂ 2 (globalAdeleHaar K) ≃ₗᵢ[ℂ] Lp ℂ 2 (globalAdeleHaar K) :=
   (adelicFourierEquiv K).extendOfIsometry

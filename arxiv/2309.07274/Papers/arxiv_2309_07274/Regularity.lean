@@ -29,13 +29,13 @@ Starting from the recursive distribution-function estimate established in Sectio
 sequence of successive distribution approximations `λ_k(β)` (`iteratedDistBound`) for a nonnegative
 measure bound `M`, prove that any nonnegative function bounded above by `M` and satisfying the
 normalized distribution recursion lies below `λ_k` for every `k ∈ ℕ`, and establish the dyadic step
-inequality choosing `α = β / 2` (`\label{recur}`).
+inequality choosing `α = β / 2` (Eq. (7)).
 
 * **Subcritical regime (`1 < q < n / p`):** Introducing the iteration ratio
   `ℓ = (q - 1) n / (q (n - p)) < 1` (`iterRatio`), we iterate the dyadic step inductively, pass to
   `k → ∞` to obtain algebraic tail decay of order `β^{-pPoissonCritExponent n p q}`, and integrate
   via the layer-cake representation on `(0, 2] ∪ (2, ∞)` to prove `u ∈ L^r(Ω)` and
-  `‖u‖_{L^r(Ω)} ≤ C ‖f‖_{L^q(Ω)}^{1 / (p - 1)}` (`\label{Lp Bound}`) for every
+  `‖u‖_{L^r(Ω)} ≤ C ‖f‖_{L^q(Ω)}^{1 / (p - 1)}` (Eq. (2)) for every
   `0 < r < (p - 1) q n / (n - p q)`.
 * **Critical regime (`q = n / p`):** At `ℓ = 1`, we prove the optimal recursive bound
   `λ_k(β) ≤ M (k^k / β^k)^{(p - 1) n / (n - p)}` by choosing `α = k β / (k + 1)`, evaluate at
@@ -53,7 +53,7 @@ inequality choosing `α = β / 2` (`\label{recur}`).
   `Papers.«arxiv-2309.07274».iteratedDistBound_succ_le_of_mem_Ico`,
   `Papers.«arxiv-2309.07274».le_iteratedDistBound`,
   `Papers.«arxiv-2309.07274».iteratedDistBound_succ_le_half`: successive distribution
-  approximations `λ_k(β)`, inductive comparison, and the dyadic recursion step (`\label{recur}`).
+  approximations `λ_k(β)`, inductive comparison, and the dyadic recursion step (Eq. (7)).
 * `Papers.«arxiv-2309.07274».iterRatio`, `Papers.«arxiv-2309.07274».iterRatio_def`,
   `Papers.«arxiv-2309.07274».iterRatio_pos`, `Papers.«arxiv-2309.07274».iterRatio_lt_one_iff`,
   `Papers.«arxiv-2309.07274».iterRatio_eq_one`,
@@ -79,7 +79,7 @@ inequality choosing `α = β / 2` (`\label{recur}`).
 * `arXiv.tex`, Section 1 & Section 4 (`arXiv:2309.07274v1`):
   * Lines 161–168 (successive approximations `λ_k` and comparison `λ_v ≤ λ_k`):
     `Papers.«arxiv-2309.07274».iteratedDistBound`, `Papers.«arxiv-2309.07274».le_iteratedDistBound`.
-  * Equation `\label{recur}` (lines 171–174):
+  * Eq. (7) (lines 171–174):
     `Papers.«arxiv-2309.07274».iteratedDistBound_succ_le_half`.
   * Lines 175–192 (subcritical iteration ratio `ℓ` and algebraic tail decay):
     `Papers.«arxiv-2309.07274».iterRatio`,
@@ -89,7 +89,7 @@ inequality choosing `α = β / 2` (`\label{recur}`).
   * Lines 204–227 (critical `q = n / p` iteration and exponential tail decay):
     `Papers.«arxiv-2309.07274».iteratedDistBound_critical_le`,
     `Papers.«arxiv-2309.07274».le_mul_exp_critical`.
-  * Theorem 1, `\label{main}`, and Equation `\label{Lp Bound}` (lines 63–69, 193–201, 228–241):
+  * Theorem 1 and Eq. (2) (lines 63–69, 193–201, 228–241):
     `Papers.«arxiv-2309.07274».exists_memLp_and_norm_le_subcritical_finrank`,
     `Papers.«arxiv-2309.07274».exists_memLp_and_norm_le_subcritical`,
     `Papers.«arxiv-2309.07274».exists_memLp_and_norm_le_critical_finrank`,
@@ -113,7 +113,7 @@ section IteratedDistBound
 /-- Successive recursive upper approximations `λ_k(β)` (`k ∈ ℕ`) of a distribution function bounded
 above by `M`, defined by `λ_0(β) = M` and, for `β > 0`,
 `λ_{k + 1}(β) = inf_{0 ≤ α < β} (λ_k(α)^{(q - 1) / q} / (β - α)^{p - 1})^{n / (n - p)}`. -/
-@[expose] def iteratedDistBound (M p q : ℝ) (n : ℕ) : ℕ → ℝ → ℝ
+@[expose, nolint defsWithUnderscore] def iteratedDistBound (M p q : ℝ) (n : ℕ) : ℕ → ℝ → ℝ
   | 0, _ => M
   | k + 1, β =>
       if β ≤ 0 then M
@@ -237,7 +237,7 @@ theorem le_iteratedDistBound {M p q : ℝ} {n : ℕ} (hp1 : 1 < p) (hpn : p < (n
                 (Real.rpow_le_rpow hgα_nn (ih hα) hq_exp_nn) hden_nn)
               hγ_nn
 
-/-- **Dyadic step inequality (`\label{recur}`).** Choosing `α = β / 2 ∈ [0, β)` for `0 < β` and
+/-- **Dyadic step inequality (Eq. (7)).** Choosing `α = β / 2 ∈ [0, β)` for `0 < β` and
 `0 ≤ M` yields
 `λ_{k + 1}(β) ≤ (2 / β)^{(p - 1) n / (n - p)} λ_k(β / 2)^{((q - 1) / q) (n / (n - p))}`. -/
 theorem iteratedDistBound_succ_le_half {M p q : ℝ} {n : ℕ} (hM : 0 ≤ M) (k : ℕ) {β : ℝ}
@@ -267,7 +267,7 @@ section SubcriticalIteration
 
 /-- The iteration exponent ratio `ℓ = (q - 1) * n / (q * (n - p))` governing successive
 distribution-function approximations. -/
-@[expose] def iterRatio (n : ℕ) (p q : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] def iterRatio (n : ℕ) (p q : ℝ) : ℝ :=
   (q - 1) * (n : ℝ) / (q * ((n : ℝ) - p))
 
 /-- Definitional formula for `iterRatio n p q`. -/
@@ -908,8 +908,8 @@ theorem exists_memLp_and_norm_le_subcritical_finrank {E : Type*} [MeasurableSpac
       (two_pos.trans (mem_Ioi.mp hα))).trans (min_le_right _ _))
     hint_le hint_dom
 
-/-- **Subcritical `L^r(Ω)` regularity and norm bound on `ℝ^n` (`\label{main}`,
-`\label{Lp Bound}`).** Let `Ω ⊆ ℝ^n` be a bounded open set, `1 < p`, `1 < q < n / p`, and
+/-- **Subcritical `L^r(Ω)` regularity and norm bound on `ℝ^n` (Theorem 1, Eq. (2)).**
+Let `Ω ⊆ ℝ^n` be a bounded open set, `1 < p`, `1 < q < n / p`, and
 `0 < r < (p - 1) q n / (n - p q)`. There exists `C > 0` depending only on `(Ω, p, q, r)` such that
 every weak `p`-Poisson solution `u ∈ W^{1,p}_0(Ω)` for `f ∈ L^q(Ω)` satisfies `u ∈ L^r(Ω)` and
 `‖u‖_{L^r(Ω)} ≤ C ‖f‖_{L^q(Ω)}^{1 / (p - 1)}`. -/
@@ -1010,7 +1010,7 @@ theorem exists_memLp_and_norm_le_critical_finrank {E : Type*} [MeasurableSpace E
     (fun α hα ↦ le_mul_exp_critical hp1 hpn hgv_bounds hv_step (mem_Ioi.mp hα).le)
     hint_le hint_dom
 
-/-- **Critical `L^r(Ω)` regularity and norm bound on `ℝ^n` (`q = n / p`, `\label{main}`).**
+/-- **Critical `L^r(Ω)` regularity and norm bound on `ℝ^n` (`q = n / p`, Theorem 1).**
 Let `Ω ⊆ ℝ^n` be a bounded open set, `1 < p < n`, and `0 < r < ∞`. There exists `C > 0` depending
 only on `(Ω, p, r)` such that every weak `p`-Poisson solution `u ∈ W^{1,p}_0(Ω)` for
 `f ∈ L^{n / p}(Ω)` satisfies `u ∈ L^r(Ω)` and `‖u‖_{L^r(Ω)} ≤ C ‖f‖_{L^{n / p}(Ω)}^{1 / (p - 1)}`.

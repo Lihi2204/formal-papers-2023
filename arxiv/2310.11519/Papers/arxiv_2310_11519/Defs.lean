@@ -72,6 +72,7 @@ variable {A : Type*} [NonUnitalNonAssocRing A]
 
 /-- The inner quadratic annihilator `^{\perp_q}\mathcal{B}` of a subset `B` of an algebra `A`,
 consisting of all `a : A` satisfying `s * a * s = 0` for all `s ∈ B`. -/
+@[nolint defsWithUnderscore]
 def innerQuadAnn (B : Set A) : Set A :=
   {a : A | ∀ s ∈ B, s * a * s = 0}
 
@@ -97,6 +98,7 @@ theorem innerQuadAnn_singleton_zero :
   simp
 
 /-- The set of squares `{a * a | a ∈ T}` of elements of `T`. -/
+@[nolint defsWithUnderscore]
 def sqSet (T : Set A) : Set A :=
   {x : A | ∃ a ∈ T, a * a = x}
 
@@ -118,6 +120,7 @@ theorem zero_mem_sqSet {T : Set A} (h0 : (0 : A) ∈ T) : (0 : A) ∈ sqSet T :=
   ⟨0, h0, zero_mul 0⟩
 
 /-- The set of cubes `{a * a * a | a ∈ T}` of elements of `T`. -/
+@[nolint defsWithUnderscore]
 def cubeSet (T : Set A) : Set A :=
   {x : A | ∃ a ∈ T, a * a * a = x}
 
@@ -131,6 +134,7 @@ theorem mem_cubeSet_iff {T : Set A} {x : A} :
     x ∈ cubeSet T ↔ ∃ a ∈ T, a * a * a = x := by rfl
 
 /-- The Peirce corner `e * A * e = {e * a * e | a : A}` associated with `e : A`. -/
+@[nolint defsWithUnderscore]
 def peirceCorner (e : A) : Set A :=
   {x : A | ∃ a : A, e * a * e = x}
 
@@ -178,6 +182,7 @@ variable {F A : Type*} [CommSemiring F] [NonUnitalNonAssocRing A] [Module F A]
 
 /-- A non-unital subalgebra `N` is a two-sided ideal of `A` if it is closed under left and right
 multiplication by arbitrary elements of `A`. -/
+@[nolint defsWithUnderscore]
 def IsTwoSided (N : NonUnitalSubalgebra F A) : Prop :=
   ∀ a : A, ∀ x ∈ N, a * x ∈ N ∧ x * a ∈ N
 
@@ -213,6 +218,7 @@ theorem isTwoSided_bot [IsScalarTower F A A] [SMulCommClass F A A] :
   simp
 
 /-- A non-unital subalgebra `N` is commutative if `x * y = y * x` for all `x, y ∈ N`. -/
+@[nolint defsWithUnderscore]
 def IsCommSubalg (N : NonUnitalSubalgebra F A) : Prop :=
   ∀ x ∈ N, ∀ y ∈ N, x * y = y * x
 
@@ -231,6 +237,7 @@ section Nilpotency
 variable {A : Type*}
 
 /-- Left-associated `(n + 1)`-fold product `f 0 * f 1 * ... * f n` in an algebra without unit. -/
+@[nolint defsWithUnderscore]
 def prodPow [Mul A] (f : ℕ → A) : ℕ → A
   | 0 => f 0
   | n + 1 => prodPow f n * f (n + 1)
@@ -256,6 +263,7 @@ theorem prodPow_const [Semigroup A] (a : A) (n : ℕ) :
 
 /-- An associative non-unital algebra `A` is nilpotent if there exists `m` such that every
 `(m + 1)`-fold product vanishes. -/
+@[nolint defsWithUnderscore]
 def IsNilpotentAlg (A : Type*) [NonUnitalRing A] : Prop :=
   ∃ m : ℕ, ∀ f : ℕ → A, prodPow f m = 0
 
@@ -268,6 +276,7 @@ theorem isNilpotentAlg_iff {A : Type*} [NonUnitalRing A] :
     IsNilpotentAlg A ↔ ∃ m : ℕ, ∀ f : ℕ → A, prodPow f m = 0 := by rfl
 
 /-- An element `a` of a semigroup with zero is nilpotent if some positive power `a^k` vanishes. -/
+@[nolint defsWithUnderscore]
 def IsElemNilpotent [Zero A] [Semigroup A] (a : A) : Prop :=
   ∃ k : ℕ+, Semigroup.ppow a k = 0
 
@@ -329,6 +338,7 @@ theorem IsNilpotentAlg.eq_zero_of_isIdempotentElem [NonUnitalRing A] (hA : IsNil
   (hA.isElemNilpotent e).eq_zero_of_isIdempotentElem he
 
 /-- A non-unital subalgebra `N` is nilpotent if `N` as a non-unital ring is nilpotent. -/
+@[nolint defsWithUnderscore]
 def IsNilpotentSubalg {F : Type*} [CommRing F] [NonUnitalRing A] [Module F A]
     (N : NonUnitalSubalgebra F A) : Prop :=
   IsNilpotentAlg N
@@ -395,7 +405,7 @@ section SemisimpleSubalg
 
 /-- Endow a `NonUnitalRing S` with a `Ring` structure given a two-sided multiplicative identity
 `u : S`. Kept as an explicit `def` rather than a global instance. -/
-@[expose, instance_reducible]
+@[expose, instance_reducible, nolint defsWithUnderscore]
 def nonUnitalRingToRing {S : Type*} [NonUnitalRing S] (u : S)
     (hul : ∀ x : S, u * x = x) (hur : ∀ x : S, x * u = x) : Ring S where
   one := u
@@ -404,7 +414,7 @@ def nonUnitalRingToRing {S : Type*} [NonUnitalRing S] (u : S)
 
 /-- Endow a `NonUnitalRing S` over `F` with an `Algebra F S` structure given a two-sided unit `u`.
 Kept as an explicit `def` rather than a global instance. -/
-@[expose, instance_reducible]
+@[expose, instance_reducible, nolint defsWithUnderscore]
 def nonUnitalAlgToAlgebra {F S : Type*} [CommSemiring F] [NonUnitalRing S] [Module F S]
     [SMulCommClass F S S] [IsScalarTower F S S] (u : S)
     (hul : ∀ x : S, u * x = x) (hur : ∀ x : S, x * u = x) :
@@ -429,6 +439,7 @@ def nonUnitalAlgToAlgebra {F S : Type*} [CommSemiring F] [NonUnitalRing S] [Modu
 /-- A non-unital ring `S` is semisimple in the finite-dimensional/Artinian sense if it admits a
 two-sided multiplicative identity making it an `IsSemisimpleRing` (note that `Subsingleton S` is
 automatically covered with `u = 0`). -/
+@[nolint defsWithUnderscore]
 def IsSemisimpleNonUnitalRing (S : Type*) [NonUnitalRing S] : Prop :=
   ∃ (u : S) (hul : ∀ x : S, u * x = x) (hur : ∀ x : S, x * u = x),
     @IsSemisimpleRing S (nonUnitalRingToRing u hul hur)
@@ -472,6 +483,7 @@ theorem isSemisimpleNonUnitalRing_bot {F A : Type*} [CommRing F] [NonUnitalRing 
 
 /-- A non-unital `F`-algebra `S` is a one-dimensional simple algebra if `Module.finrank F S = 1`
 and multiplication on `S` is not identically zero. -/
+@[nolint defsWithUnderscore]
 def IsSimpleOneDimAlg (F S : Type*) [Field F] [NonUnitalRing S] [Module F S] : Prop :=
   Module.finrank F S = 1 ∧ ∃ a b : S, a * b ≠ 0
 
@@ -649,6 +661,7 @@ variable {F A : Type*} [CommSemiring F] [NonUnitalRing A] [Module F A]
 /-- Condition (A): An associative algebra `A` decomposed as `S ⊕ N` is an **almost inner Rickart
 algebra** if for every `x : A`, there exists an idempotent `e : A` such that
 `^{\perp_q}{x} ∩ (S^2 ∪ N^2) = e A e ∩ (S^2 ∪ N^2)`. -/
+@[nolint defsWithUnderscore]
 def IsAlmostInnerRickart (S N : NonUnitalSubalgebra F A) : Prop :=
   ∀ x : A, ∃ e : A, IsIdempotentElem e ∧
     innerQuadAnn ({x} : Set A) ∩ (sqSet (S : Set A) ∪ sqSet (N : Set A)) =
@@ -670,6 +683,7 @@ theorem isAlmostInnerRickart_iff {S N : NonUnitalSubalgebra F A} :
 
 /-- Condition (B) as stated in the paper: every idempotent `e : A` witnessing Condition (A)
 for some `x : A` lies in `S`. -/
+@[nolint defsWithUnderscore]
 def SatisfiesConditionB (S N : NonUnitalSubalgebra F A) : Prop :=
   ∀ x e : A, IsIdempotentElem e →
     innerQuadAnn ({x} : Set A) ∩ (sqSet (S : Set A) ∪ sqSet (N : Set A)) =
@@ -695,6 +709,7 @@ theorem satisfiesConditionB_iff {S N : NonUnitalSubalgebra F A} :
 /-- Existential Condition (B): for every `x : A`, there exists an idempotent `e ∈ S` witnessing
 Condition (A) at `x`. This is the exact consequence of Condition (A) + Condition (B) used in
 the proofs of Lemma 2.71, Lemma 1.1, and Theorem 2.7. -/
+@[nolint defsWithUnderscore]
 def SatisfiesExistentialConditionB (S N : NonUnitalSubalgebra F A) : Prop :=
   ∀ x : A, ∃ e ∈ S, IsIdempotentElem e ∧
     innerQuadAnn ({x} : Set A) ∩ (sqSet (S : Set A) ∪ sqSet (N : Set A)) =
@@ -738,6 +753,7 @@ decomposition `S ⊕ N` is an **almost inner RJ-algebra** if for every `a : J`, 
 idempotent `e ∈ S` such that
 `{x : J | U_a(x) = 0} ∩ (S^2 ∪ N^2) = U_e(J) ∩ (S^2 ∪ N^2)`,
 where `U_x = CommJordan.quadOp F x`. -/
+@[nolint defsWithUnderscore]
 def IsAlmostInnerRJJordan {F J : Type*} [CommRing F] [NonUnitalNonAssocCommRing J]
     [Module F J] [SMulCommClass F J J] (S N : Submodule F J) : Prop :=
   ∀ a : J, ∃ e ∈ S, IsIdempotentElem e ∧

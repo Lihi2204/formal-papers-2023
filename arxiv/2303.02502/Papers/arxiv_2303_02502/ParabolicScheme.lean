@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Félix del Teso, María Medina, Pablo Ochoa,
    "Higher-order asymptotic expansions and finite difference schemes for the fractional
-   p-Laplacian", arXiv:2303.02502, https://arxiv.org/abs/2303.02502, DOI:
+   p-Laplacian", arXiv:2303.02502v1, https://arxiv.org/abs/2303.02502, DOI:
    https://doi.org/10.1007/s00208-023-02748-x. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -47,15 +47,16 @@ bounds, bounded Hölder data predicates, and `ℓ^∞` well-posedness for the ex
 
 ## Source correspondence
 * `2023-03-04-OrdersMVP.tex` (`arXiv:2303.02502v1`):
-  `\label{subsec:disc}`, `\label{shceme1}`.
+  Subsection 2.2 (lines 481–490), Eq. (2.17) (lines 554–558), Lemma 5.1 (lines 1379–1388), and
+  Lemma 5.2 / Eq. (5.1) (lines 1421–1428).
 
 ## Formalization notes
-* At `ν = s * p` in `\label{lem:propwe-item2}`, `S_ν(r) = |log r| → 0` as `r → 1⁻` while `α = 1`
+* At `ν = s * p` in Lemma 5.1(b), `S_ν(r) = |log r| → 0` as `r → 1⁻` while `α = 1`
   at `h = r / 4` gives `1 / 8` (`not_lem_propwe_verbatim_near_one`). Repaired with
   `1 + |log r|` on `(0, 1)` and with `S_ν(r)` on `(0, r₀]` for every `r₀ ∈ (0, 1)`.
 -/
 
-@[expose] public section
+public section
 open Filter Function MeasureTheory Metric Set
 open scoped ENNReal NNReal RealInnerProductSpace Topology
 noncomputable section
@@ -70,9 +71,9 @@ variable {d : ℕ}
 def gridPoint (h : ℝ) (α : Fin d → ℤ) : EuclideanSpace ℝ (Fin d) :=
   WithLp.toLp 2 (fun i ↦ h * (α i : ℝ))
 theorem gridPoint_def (h : ℝ) (α : Fin d → ℤ) :
-    gridPoint h α = WithLp.toLp 2 (fun i ↦ h * (α i : ℝ)) := rfl
+    gridPoint h α = WithLp.toLp 2 (fun i ↦ h * (α i : ℝ)) := by rfl
 @[simp, grind =] theorem gridPoint_apply (h : ℝ) (α : Fin d → ℤ) (i : Fin d) :
-    gridPoint h α i = h * (α i : ℝ) := rfl
+    gridPoint h α i = h * (α i : ℝ) := by rfl
 @[simp, grind =] theorem gridPoint_zero (h : ℝ) : gridPoint h (0 : Fin d → ℤ) = 0 := by ext i; simp
 @[simp, grind =] theorem gridPoint_neg (h : ℝ) (α : Fin d → ℤ) :
     gridPoint h (-α) = -gridPoint h α := by ext i; simp
@@ -110,10 +111,10 @@ theorem le_norm_gridPoint_of_ne_zero {h : ℝ} (hh : 0 ≤ h) {α : Fin d → �
 def gridCube (h : ℝ) (α : Fin d → ℤ) : Set (EuclideanSpace ℝ (Fin d)) :=
   {y | ∀ i : Fin d, h * (α i : ℝ) - h / 2 ≤ y i ∧ y i < h * (α i : ℝ) + h / 2}
 theorem gridCube_def (h : ℝ) (α : Fin d → ℤ) : gridCube h α =
-    {y | ∀ i : Fin d, h * (α i : ℝ) - h / 2 ≤ y i ∧ y i < h * (α i : ℝ) + h / 2} := rfl
+    {y | ∀ i : Fin d, h * (α i : ℝ) - h / 2 ≤ y i ∧ y i < h * (α i : ℝ) + h / 2} := by rfl
 @[simp, grind =] theorem mem_gridCube_iff {h : ℝ} {α : Fin d → ℤ} {y : EuclideanSpace ℝ (Fin d)} :
     y ∈ gridCube h α ↔
-      ∀ i : Fin d, h * (α i : ℝ) - h / 2 ≤ y i ∧ y i < h * (α i : ℝ) + h / 2 := Iff.rfl
+      ∀ i : Fin d, h * (α i : ℝ) - h / 2 ≤ y i ∧ y i < h * (α i : ℝ) + h / 2 := by rfl
 /-- Every half-open grid cube `gridCube h α` is Borel measurable. -/
 theorem measurableSet_gridCube (h : ℝ) (α : Fin d → ℤ) : MeasurableSet (gridCube h α) := by
   have heq : gridCube h α = ⋂ i : Fin d, (fun y : EuclideanSpace ℝ (Fin d) ↦ y i) ⁻¹'
@@ -239,7 +240,7 @@ theorem finite_gridPoint_mem_ball {h : ℝ} (hh : 0 < h) (r : ℝ) :
 def gridBallFinset (h r : ℝ) : Finset (Fin d → ℤ) :=
   if hh : 0 < h then (finite_gridPoint_mem_ball hh r).toFinset else ∅
 theorem gridBallFinset_def (h r : ℝ) : gridBallFinset (d := d) h r =
-    if hh : 0 < h then (finite_gridPoint_mem_ball hh r).toFinset else ∅ := rfl
+    if hh : 0 < h then (finite_gridPoint_mem_ball hh r).toFinset else ∅ := by rfl
 @[simp, grind =] theorem mem_gridBallFinset_iff {h : ℝ} (hh : 0 < h) {r : ℝ} {α : Fin d → ℤ} :
     α ∈ gridBallFinset h r ↔ gridPoint h α ∈ Metric.ball 0 r := by simp [gridBallFinset_def, hh]
 /-- Volume-packing bound `(#{y_α ∈ B_r}) * h^d ≤ |B_{r + (√d / 2) h}|` for `0 < h`. -/
@@ -329,7 +330,7 @@ theorem integrableOn_inv_norm_rpow_gridCube {h : ℝ} (hh : 0 < h) {α : Fin d �
 def tailWeightInt (s p h : ℝ) (α : Fin d → ℤ) : ℝ :=
   ∫ y in gridCube h α, (‖y‖ ^ ((d : ℝ) + s * p))⁻¹
 theorem tailWeightInt_def (s p h : ℝ) (α : Fin d → ℤ) :
-    tailWeightInt s p h α = ∫ y in gridCube h α, (‖y‖ ^ ((d : ℝ) + s * p))⁻¹ := rfl
+    tailWeightInt s p h α = ∫ y in gridCube h α, (‖y‖ ^ ((d : ℝ) + s * p))⁻¹ := by rfl
 @[simp, grind =] theorem tailWeightInt_neg (s p h : ℝ) (α : Fin d → ℤ) :
     tailWeightInt s p h (-α) = tailWeightInt s p h α := by
   rw [tailWeightInt_def, tailWeightInt_def]
@@ -346,7 +347,7 @@ theorem tailWeightInt_nonneg (s p h : ℝ) (α : Fin d → ℤ) : 0 ≤ tailWeig
 def tailWeightMid (s p h : ℝ) (α : Fin d → ℤ) : ℝ :=
   h ^ d / ‖gridPoint h α‖ ^ ((d : ℝ) + s * p)
 theorem tailWeightMid_def (s p h : ℝ) (α : Fin d → ℤ) :
-    tailWeightMid s p h α = h ^ d / ‖gridPoint h α‖ ^ ((d : ℝ) + s * p) := rfl
+    tailWeightMid s p h α = h ^ d / ‖gridPoint h α‖ ^ ((d : ℝ) + s * p) := by rfl
 @[simp, grind =] theorem tailWeightMid_neg (s p h : ℝ) (α : Fin d → ℤ) :
     tailWeightMid s p h (-α) = tailWeightMid s p h α := by simp [tailWeightMid_def]
 /-- `tailWeightMid` is nonnegative whenever `0 ≤ h`. -/
@@ -386,7 +387,7 @@ def schemeWeightInt (s p h r : ℝ) (α : Fin d → ℤ) : ℝ :=
 theorem schemeWeightInt_def (s p h r : ℝ) (α : Fin d → ℤ) : schemeWeightInt s p h r α =
     if α = 0 then 0 else if ‖gridPoint h α‖ < |r| then
       ((p + (d : ℝ)) / (p * (1 - s))) * (h ^ d / r ^ ((d : ℝ) + s * p))
-    else tailWeightInt s p h α := rfl
+    else tailWeightInt s p h α := by rfl
 @[simp, grind =] theorem schemeWeightInt_zero (s p h r : ℝ) :
     schemeWeightInt s p h r (0 : Fin d → ℤ) = 0 := by simp [schemeWeightInt_def]
 @[simp, grind =] theorem schemeWeightInt_neg (s p h r : ℝ) (α : Fin d → ℤ) :
@@ -399,7 +400,7 @@ def schemeWeightMid (s p h r : ℝ) (α : Fin d → ℤ) : ℝ :=
 theorem schemeWeightMid_def (s p h r : ℝ) (α : Fin d → ℤ) : schemeWeightMid s p h r α =
     if α = 0 then 0 else if ‖gridPoint h α‖ < |r| then
       ((p + (d : ℝ)) / (p * (1 - s))) * (h ^ d / r ^ ((d : ℝ) + s * p))
-    else tailWeightMid s p h α := rfl
+    else tailWeightMid s p h α := by rfl
 @[simp, grind =] theorem schemeWeightMid_zero (s p h r : ℝ) :
     schemeWeightMid s p h r (0 : Fin d → ℤ) = 0 := by simp [schemeWeightMid_def]
 @[simp, grind =] theorem schemeWeightMid_neg (s p h r : ℝ) (α : Fin d → ℤ) :
@@ -438,10 +439,10 @@ def IsSchemeWeightFamily (s p h r : ℝ) (ω : (Fin d → ℤ) → ℝ) : Prop :
   (∀ α ≠ 0, ω α = schemeWeightInt s p h r α) ∨ (∀ α ≠ 0, ω α = schemeWeightMid s p h r α)
 theorem isSchemeWeightFamily_def (s p h r : ℝ) (ω : (Fin d → ℤ) → ℝ) :
     IsSchemeWeightFamily s p h r ω = ((∀ α ≠ 0, ω α = schemeWeightInt s p h r α) ∨
-      (∀ α ≠ 0, ω α = schemeWeightMid s p h r α)) := rfl
+      (∀ α ≠ 0, ω α = schemeWeightMid s p h r α)) := by rfl
 @[simp, grind =] theorem isSchemeWeightFamily_iff {s p h r : ℝ} {ω : (Fin d → ℤ) → ℝ} :
     IsSchemeWeightFamily s p h r ω ↔ (∀ α ≠ 0, ω α = schemeWeightInt s p h r α) ∨
-      (∀ α ≠ 0, ω α = schemeWeightMid s p h r α) := Iff.rfl
+      (∀ α ≠ 0, ω α = schemeWeightMid s p h r α) := by rfl
 /-- `schemeWeightInt` satisfies `IsSchemeWeightFamily`. -/
 theorem isSchemeWeightFamily_int (s p h r : ℝ) :
     IsSchemeWeightFamily (d := d) s p h r (schemeWeightInt s p h r) := Or.inl fun _ _ ↦ rfl
@@ -478,7 +479,7 @@ def discreteNonlocalOp (ω : (Fin d → ℤ) → ℝ) (p h : ℝ)
 theorem discreteNonlocalOp_def (ω : (Fin d → ℤ) → ℝ) (p h : ℝ)
     (φ : EuclideanSpace ℝ (Fin d) → ℝ) (x : EuclideanSpace ℝ (Fin d)) :
     discreteNonlocalOp ω p h φ x = ∑' α : {α : Fin d → ℤ // α ≠ 0},
-      pLaplaceVec p (φ (x + gridPoint h α.1) - φ x) * ω α.1 := rfl
+      pLaplaceVec p (φ (x + gridPoint h α.1) - φ x) * ω α.1 := by rfl
 @[simp] theorem discreteNonlocalOp_const (ω : (Fin d → ℤ) → ℝ) (p h c : ℝ)
     (x : EuclideanSpace ℝ (Fin d)) : discreteNonlocalOp ω p h (fun _ ↦ c) x = 0 := by
   simp [discreteNonlocalOp_def]
@@ -505,7 +506,7 @@ theorem negDiscreteFracPLapInt_def (s p h r : ℝ)
           (∑' α : {α // gridPoint h α ∈ Metric.ball 0 r},
             pLaplaceVec p (φ (x + gridPoint h α.1) - φ x)) +
         ∑' α : {α // gridPoint h α ∉ Metric.ball 0 r},
-          pLaplaceVec p (φ (x + gridPoint h α.1) - φ x) * tailWeightInt s p h α.1 := rfl
+          pLaplaceVec p (φ (x + gridPoint h α.1) - φ x) * tailWeightInt s p h α.1 := by rfl
 /-- Negated discrete fractional `p`-Laplacian `-(-\Delta)_{p,2}^{s,h} φ(x)` (`W_{α,2}`). -/
 def negDiscreteFracPLapMid (s p h r : ℝ)
     (φ : EuclideanSpace ℝ (Fin d) → ℝ) (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
@@ -521,19 +522,19 @@ theorem negDiscreteFracPLapMid_def (s p h r : ℝ)
           (∑' α : {α // gridPoint h α ∈ Metric.ball 0 r},
             pLaplaceVec p (φ (x + gridPoint h α.1) - φ x)) +
         ∑' α : {α // gridPoint h α ∉ Metric.ball 0 r},
-          pLaplaceVec p (φ (x + gridPoint h α.1) - φ x) * tailWeightMid s p h α.1 := rfl
+          pLaplaceVec p (φ (x + gridPoint h α.1) - φ x) * tailWeightMid s p h α.1 := by rfl
 /-- Positive discrete fractional `p`-Laplacian `(-\Delta)_{p,1}^{s,h} φ(x)`. -/
 def discreteFracPLapInt (s p h r : ℝ) (φ : EuclideanSpace ℝ (Fin d) → ℝ)
     (x : EuclideanSpace ℝ (Fin d)) : ℝ := -negDiscreteFracPLapInt s p h r φ x
 theorem discreteFracPLapInt_def (s p h r : ℝ) (φ : EuclideanSpace ℝ (Fin d) → ℝ)
     (x : EuclideanSpace ℝ (Fin d)) :
-    discreteFracPLapInt s p h r φ x = -negDiscreteFracPLapInt s p h r φ x := rfl
+    discreteFracPLapInt s p h r φ x = -negDiscreteFracPLapInt s p h r φ x := by rfl
 /-- Positive discrete fractional `p`-Laplacian `(-\Delta)_{p,2}^{s,h} φ(x)`. -/
 def discreteFracPLapMid (s p h r : ℝ) (φ : EuclideanSpace ℝ (Fin d) → ℝ)
     (x : EuclideanSpace ℝ (Fin d)) : ℝ := -negDiscreteFracPLapMid s p h r φ x
 theorem discreteFracPLapMid_def (s p h r : ℝ) (φ : EuclideanSpace ℝ (Fin d) → ℝ)
     (x : EuclideanSpace ℝ (Fin d)) :
-    discreteFracPLapMid s p h r φ x = -negDiscreteFracPLapMid s p h r φ x := rfl
+    discreteFracPLapMid s p h r φ x = -negDiscreteFracPLapMid s p h r φ x := by rfl
 private theorem discreteNonlocalOp_eq_split_of_summable {p h r : ℝ} (hr : 0 < r) (c : ℝ)
     (W ω : (Fin d → ℤ) → ℝ) (hω_in : ∀ α ≠ 0, ‖gridPoint h α‖ < r → ω α = c)
     (hω_out : ∀ α ≠ 0, ¬ ‖gridPoint h α‖ < r → ω α = W α)
@@ -571,7 +572,7 @@ section WeightMoments
 def weightMomentScale (s p ν r : ℝ) : ℝ :=
   if ν < s * p then r ^ (-s * p + ν) else if ν = s * p then |Real.log r| else 1
 theorem weightMomentScale_def (s p ν r : ℝ) : weightMomentScale s p ν r =
-    if ν < s * p then r ^ (-s * p + ν) else if ν = s * p then |Real.log r| else 1 := rfl
+    if ν < s * p then r ^ (-s * p + ν) else if ν = s * p then |Real.log r| else 1 := by rfl
 /-- Subcritical case `ν < s * p`: `weightMomentScale s p ν r = r ^ (-s * p + ν)`. -/
 theorem weightMomentScale_of_lt {s p ν : ℝ} (h : ν < s * p) (r : ℝ) :
     weightMomentScale s p ν r = r ^ (-s * p + ν) := by simp [weightMomentScale_def, h]
@@ -882,7 +883,7 @@ private theorem tsum_exterior_tailWeightInt_le {ι : Type*} (emb : ι → Fin d 
     ((integral_inv_norm_rpow_compl_closedBall hd hsp (by positivity)).trans ?_)
   rw [Real.rpow_neg (by positivity), Real.div_rpow hR.le (by norm_num), inv_div,
     Real.rpow_neg hR.le]; ring
-/-- **First two bounds of `\label{lem:propwe-item2}` (valid globally on `h, r ∈ (0, 1)`).** -/
+/-- **First two bounds of Lemma 5.1(b) (valid globally on `h, r ∈ (0, 1)`).** -/
 theorem exists_tsum_schemeWeight_bounds (hd : 1 ≤ d) {s p : ℝ} (hs₀ : 0 < s) (hs₁ : s < 1)
     (hp : 0 < p) :
     ∃ C ≥ (1 : ℝ), ∀ h ∈ Set.Ioo (0 : ℝ) 1, ∀ r ∈ Set.Ioo (0 : ℝ) 1,
@@ -1082,7 +1083,7 @@ theorem exists_tsum_moment_le_global (hd : 1 ≤ d) {s p ν : ℝ} (hs₀ : 0 < 
     _ ≤ C * (if ν = s * p then 1 + |Real.log r| else weightMomentScale s p ν r) :=
         ((mul_le_mul_of_nonneg_left hcomb_int hκ.le).trans_eq (by ring)).trans
           (mul_le_mul_of_nonneg_right (le_max_right _ _) hscale_nn)
-/-- **Sharp repaired third inequality of `\label{lem:propwe-item2}` on `r ∈ (0, r₀]`.** -/
+/-- **Sharp repaired third inequality of Lemma 5.1(b) on `r ∈ (0, r₀]`.** -/
 theorem exists_tsum_moment_le_weightMomentScale (hd : 1 ≤ d) {s p ν r₀ : ℝ}
     (hs₀ : 0 < s) (hs₁ : s < 1) (hp : 0 < p) (hν : 0 < ν) (hr₀ : r₀ ∈ Set.Ioo (0 : ℝ) 1) :
     ∃ C ≥ (1 : ℝ), ∀ h ∈ Set.Ioo (0 : ℝ) 1, ∀ r ∈ Set.Ioc (0 : ℝ) r₀,
@@ -1154,7 +1155,8 @@ def weightSumConst (s p : ℝ) (d : ℕ) (a : ℝ) : ℝ :=
     Classical.choose (exists_weightSumConst h.1 h.2.1 h.2.2.1 h.2.2.2.1 h.2.2.2.2) else 1
 theorem weightSumConst_def (s p : ℝ) (d : ℕ) (a : ℝ) : weightSumConst s p d a =
     if h : 1 ≤ d ∧ 0 < s ∧ s < 1 ∧ 2 < p ∧ a ∈ Set.Ioc (0 : ℝ) 1 then
-      Classical.choose (exists_weightSumConst h.1 h.2.1 h.2.2.1 h.2.2.2.1 h.2.2.2.2) else 1 := rfl
+      Classical.choose (exists_weightSumConst h.1 h.2.1 h.2.2.1 h.2.2.2.1 h.2.2.2.2) else 1 := by
+  rfl
 /-- Unconditional lower bound `1 ≤ weightSumConst s p d a`. -/
 theorem one_le_weightSumConst (s p : ℝ) (d : ℕ) (a : ℝ) : 1 ≤ weightSumConst s p d a := by
   rw [weightSumConst_def]; split_ifs with h
@@ -1164,7 +1166,7 @@ theorem one_le_weightSumConst (s p : ℝ) (d : ℕ) (a : ℝ) : 1 ≤ weightSumC
 /-- Unconditional strict positivity `0 < weightSumConst s p d a`. -/
 theorem weightSumConst_pos (s p : ℝ) (d : ℕ) (a : ℝ) : 0 < weightSumConst s p d a :=
   zero_lt_one.trans_le (one_le_weightSumConst s p d a)
-/-- **Combined specification of `weightSumConst` (`\label{lem:propwe-item2}` on `(0, e⁻¹]`).** -/
+/-- **Combined specification of `weightSumConst` (Lemma 5.1(b) on `(0, e⁻¹]`).** -/
 theorem weightSumConst_spec {d : ℕ} {s p a h r : ℝ} {ω : (Fin d → ℤ) → ℝ}
     (hd : 1 ≤ d) (hs₀ : 0 < s) (hs₁ : s < 1) (hp : 2 < p) (ha : a ∈ Set.Ioc (0 : ℝ) 1)
     (hh : h ∈ Set.Ioo (0 : ℝ) 1) (hr : r ∈ Set.Ioc (0 : ℝ) (Real.exp (-1)))
@@ -1186,7 +1188,7 @@ end WeightMoments
 section DataAndScheme
 /-- Supremum norm `⨆ x, |g x|` of a real-valued function on `X` (guarded under `BddAbove`). -/
 def supNorm {X : Type*} (g : X → ℝ) : ℝ := ⨆ x, |g x|
-theorem supNorm_def {X : Type*} (g : X → ℝ) : supNorm g = ⨆ x, |g x| := rfl
+theorem supNorm_def {X : Type*} (g : X → ℝ) : supNorm g = ⨆ x, |g x| := by rfl
 /-- `supNorm` is always nonnegative. -/
 theorem supNorm_nonneg {X : Type*} (g : X → ℝ) : 0 ≤ supNorm g :=
   Real.iSup_nonneg fun x ↦ abs_nonneg (g x)
@@ -1198,7 +1200,7 @@ theorem abs_le_supNorm {X : Type*} {g : X → ℝ}
 def holderSeminorm {X : Type*} [PseudoMetricSpace X] (a : ℝ) (g : X → ℝ) : ℝ :=
   (eHolderNorm (Real.toNNReal a) g).toReal
 theorem holderSeminorm_def {X : Type*} [PseudoMetricSpace X] (a : ℝ) (g : X → ℝ) :
-    holderSeminorm a g = (eHolderNorm (Real.toNNReal a) g).toReal := rfl
+    holderSeminorm a g = (eHolderNorm (Real.toNNReal a) g).toReal := by rfl
 /-- `holderSeminorm` is always nonnegative. -/
 theorem holderSeminorm_nonneg {X : Type*} [PseudoMetricSpace X] (a : ℝ) (g : X → ℝ) :
     0 ≤ holderSeminorm a g := ENNReal.toReal_nonneg
@@ -1223,10 +1225,10 @@ def IsBoundedHolderData (a : ℝ) (g : EuclideanSpace ℝ (Fin d) → ℝ) : Pro
   BddAbove ((fun x ↦ |g x|) '' Set.univ) ∧ ∃ C : ℝ≥0, HolderWith C (Real.toNNReal a) g
 theorem isBoundedHolderData_def (a : ℝ) (g : EuclideanSpace ℝ (Fin d) → ℝ) :
     IsBoundedHolderData a g = (BddAbove ((fun x ↦ |g x|) '' Set.univ) ∧
-      ∃ C : ℝ≥0, HolderWith C (Real.toNNReal a) g) := rfl
-@[simp, grind =] theorem isBoundedHolderData_iff {a : ℝ} {g : EuclideanSpace ℝ (Fin d) → ℝ} :
+      ∃ C : ℝ≥0, HolderWith C (Real.toNNReal a) g) := by rfl
+@[grind =] theorem isBoundedHolderData_iff {a : ℝ} {g : EuclideanSpace ℝ (Fin d) → ℝ} :
     IsBoundedHolderData a g ↔ BddAbove ((fun x ↦ |g x|) '' Set.univ) ∧
-      ∃ C : ℝ≥0, HolderWith C (Real.toNNReal a) g := Iff.rfl
+      ∃ C : ℝ≥0, HolderWith C (Real.toNNReal a) g := by rfl
 /-- Constant functions satisfy `IsBoundedHolderData a` for every `a : ℝ`. -/
 theorem isBoundedHolderData_const (a c : ℝ) : IsBoundedHolderData (d := d) a (fun _ ↦ c) :=
   ⟨⟨|c|, by rintro _ ⟨_, _, rfl⟩; exact le_rfl⟩, 0, HolderWith.const⟩
@@ -1243,7 +1245,7 @@ theorem IsBoundedHolderData.sub {a : ℝ} {g₁ g₂ : EuclideanSpace ℝ (Fin d
 def dataConst (a : ℝ) (g : EuclideanSpace ℝ (Fin d) → ℝ) : ℝ :=
   max (holderSeminorm a g) (supNorm g)
 theorem dataConst_def (a : ℝ) (g : EuclideanSpace ℝ (Fin d) → ℝ) :
-    dataConst a g = max (holderSeminorm a g) (supNorm g) := rfl
+    dataConst a g = max (holderSeminorm a g) (supNorm g) := by rfl
 /-- `dataConst` is always nonnegative. -/
 theorem dataConst_nonneg (a : ℝ) (g : EuclideanSpace ℝ (Fin d) → ℝ) : 0 ≤ dataConst a g :=
   (holderSeminorm_nonneg a g).trans (le_max_left _ _)
@@ -1258,7 +1260,7 @@ theorem IsBoundedHolderData.holderWith_dataConst {a : ℝ} {g : EuclideanSpace �
 /-- Hölder modulus `\Lambda_g(δ) = L_g δ^a = dataConst a g * δ ^ a`. -/
 def holderModulus (a : ℝ) (g : EuclideanSpace ℝ (Fin d) → ℝ) (δ : ℝ) : ℝ := dataConst a g * δ ^ a
 theorem holderModulus_def (a : ℝ) (g : EuclideanSpace ℝ (Fin d) → ℝ) (δ : ℝ) :
-    holderModulus a g δ = dataConst a g * δ ^ a := rfl
+    holderModulus a g δ = dataConst a g * δ ^ a := by rfl
 /-- Pointwise Hölder difference bound `|g x - g y| ≤ holderModulus a g ‖x - y‖` for `0 ≤ a`. -/
 theorem IsBoundedHolderData.abs_sub_le_holderModulus {a : ℝ} (ha : 0 ≤ a)
     {g : EuclideanSpace ℝ (Fin d) → ℝ} (hg : IsBoundedHolderData a g)
@@ -1268,7 +1270,7 @@ theorem IsBoundedHolderData.abs_sub_le_holderModulus {a : ℝ} (ha : 0 ≤ a)
     (mul_le_mul_of_nonneg_right (le_max_left _ _) (Real.rpow_nonneg dist_nonneg a))
 /-- Uniform discrete time-grid point `t_j = τ * j`. -/
 def timeGridPoint (τ : ℝ) (j : ℕ) : ℝ := τ * (j : ℝ)
-theorem timeGridPoint_def (τ : ℝ) (j : ℕ) : timeGridPoint τ j = τ * (j : ℝ) := rfl
+theorem timeGridPoint_def (τ : ℝ) (j : ℕ) : timeGridPoint τ j = τ * (j : ℝ) := by rfl
 @[simp, grind =] theorem timeGridPoint_zero (τ : ℝ) : timeGridPoint τ 0 = 0 := by
   simp [timeGridPoint_def]
 @[simp, grind =] theorem timeGridPoint_succ (τ : ℝ) (j : ℕ) :
@@ -1277,12 +1279,12 @@ theorem timeGridPoint_def (τ : ℝ) (j : ℕ) : timeGridPoint τ j = τ * (j : 
 /-- Discrete `ℓ^∞(ℤ^d)` boundedness predicate on lattice sequences `ψ : (Fin d → ℤ) → ℝ`. -/
 def IsBoundedGridSeq (ψ : (Fin d → ℤ) → ℝ) : Prop := BddAbove ((fun α ↦ |ψ α|) '' Set.univ)
 theorem isBoundedGridSeq_def (ψ : (Fin d → ℤ) → ℝ) :
-    IsBoundedGridSeq ψ = BddAbove ((fun α ↦ |ψ α|) '' Set.univ) := rfl
+    IsBoundedGridSeq ψ = BddAbove ((fun α ↦ |ψ α|) '' Set.univ) := by rfl
 @[simp, grind =] theorem isBoundedGridSeq_iff {ψ : (Fin d → ℤ) → ℝ} :
-    IsBoundedGridSeq ψ ↔ BddAbove ((fun α ↦ |ψ α|) '' Set.univ) := Iff.rfl
+    IsBoundedGridSeq ψ ↔ BddAbove ((fun α ↦ |ψ α|) '' Set.univ) := by rfl
 /-- Discrete `ℓ^∞(ℤ^d)` supremum norm `⨆ α, |ψ α|`. -/
 def gridSupNorm (ψ : (Fin d → ℤ) → ℝ) : ℝ := ⨆ α, |ψ α|
-theorem gridSupNorm_def (ψ : (Fin d → ℤ) → ℝ) : gridSupNorm ψ = ⨆ α, |ψ α| := rfl
+theorem gridSupNorm_def (ψ : (Fin d → ℤ) → ℝ) : gridSupNorm ψ = ⨆ α, |ψ α| := by rfl
 /-- `gridSupNorm` is always nonnegative. -/
 theorem gridSupNorm_nonneg (ψ : (Fin d → ℤ) → ℝ) : 0 ≤ gridSupNorm ψ := supNorm_nonneg ψ
 /-- Pointwise bound `|ψ α| ≤ gridSupNorm ψ` under `IsBoundedGridSeq ψ`. -/
@@ -1299,7 +1301,7 @@ def discreteGridOp (ω : (Fin d → ℤ) → ℝ) (p : ℝ) (ψ : (Fin d → ℤ
   ∑' β : {β : Fin d → ℤ // β ≠ 0}, pLaplaceVec p (ψ (α + β.1) - ψ α) * ω β.1
 theorem discreteGridOp_def (ω : (Fin d → ℤ) → ℝ) (p : ℝ) (ψ : (Fin d → ℤ) → ℝ)
     (α : Fin d → ℤ) : discreteGridOp ω p ψ α =
-      ∑' β : {β : Fin d → ℤ // β ≠ 0}, pLaplaceVec p (ψ (α + β.1) - ψ α) * ω β.1 := rfl
+      ∑' β : {β : Fin d → ℤ // β ≠ 0}, pLaplaceVec p (ψ (α + β.1) - ψ α) * ω β.1 := by rfl
 @[simp] theorem discreteGridOp_const (ω : (Fin d → ℤ) → ℝ) (p c : ℝ) (α : Fin d → ℤ) :
     discreteGridOp ω p (fun _ ↦ c) α = 0 := by simp [discreteGridOp_def]
 /-- Evaluating `discreteNonlocalOp ω p h φ` at `gridPoint h α` agrees with `discreteGridOp`. -/
@@ -1323,7 +1325,7 @@ theorem summable_discreteGridOp_term {ω : (Fin d → ℤ) → ℝ} {p : ℝ} (h
     (hω_sum : Summable fun β : {β : Fin d → ℤ // β ≠ 0} ↦ ω β.1) (α : Fin d → ℤ) :
     Summable fun β : {β : Fin d → ℤ // β ≠ 0} ↦ pLaplaceVec p (ψ (α + β.1) - ψ α) * ω β.1 :=
   Summable.of_norm_bounded (hω_sum.mul_left _) (norm_discreteGridOp_term_le hp hψ hω_nn α)
-/-- **`ℓ^∞` operator bound `\eqref{shceme1}`** for `discreteGridOp ω p ψ`. -/
+/-- **`ℓ^∞` operator bound Eq. (5.1)** for `discreteGridOp ω p ψ`. -/
 theorem abs_discreteGridOp_le {ω : (Fin d → ℤ) → ℝ} {p : ℝ} (hp : 1 < p)
     {ψ : (Fin d → ℤ) → ℝ} (hψ : IsBoundedGridSeq ψ)
     (hω_nn : ∀ β : {β : Fin d → ℤ // β ≠ 0}, 0 ≤ ω β.1)
@@ -1342,7 +1344,7 @@ theorem isBoundedGridSeq_discreteGridOp {ω : (Fin d → ℤ) → ℝ} {p : ℝ}
     IsBoundedGridSeq (discreteGridOp ω p ψ) :=
   ⟨(2 * gridSupNorm ψ) ^ (p - 1) * ∑' β : {β : Fin d → ℤ // β ≠ 0}, ω β.1,
     by rintro _ ⟨α, _, rfl⟩; exact abs_discreteGridOp_le hp hψ hω_nn hω_sum α⟩
-/-- Solution predicate for the explicit parabolic finite-difference scheme `\eqref{scheme}`. -/
+/-- Solution predicate for the explicit parabolic finite-difference scheme Eq. (2.17). -/
 def IsGridSchemeSol (ω : (Fin d → ℤ) → ℝ) (p h τ : ℝ) (N : ℕ)
     (u₀ f : EuclideanSpace ℝ (Fin d) → ℝ) (U : Fin (N + 1) → (Fin d → ℤ) → ℝ) : Prop :=
   (∀ α : Fin d → ℤ, U 0 α = u₀ (gridPoint h α)) ∧
@@ -1352,13 +1354,13 @@ theorem isGridSchemeSol_def (ω : (Fin d → ℤ) → ℝ) (p h τ : ℝ) (N : �
     (u₀ f : EuclideanSpace ℝ (Fin d) → ℝ) (U : Fin (N + 1) → (Fin d → ℤ) → ℝ) :
     IsGridSchemeSol ω p h τ N u₀ f U = ((∀ α : Fin d → ℤ, U 0 α = u₀ (gridPoint h α)) ∧
       ∀ (j : Fin N) (α : Fin d → ℤ), U j.succ α = U j.castSucc α +
-        τ * (discreteGridOp ω p (U j.castSucc) α + f (gridPoint h α))) := rfl
-@[simp, grind =] theorem isGridSchemeSol_iff {ω : (Fin d → ℤ) → ℝ} {p h τ : ℝ} {N : ℕ}
+        τ * (discreteGridOp ω p (U j.castSucc) α + f (gridPoint h α))) := by rfl
+@[grind =] theorem isGridSchemeSol_iff {ω : (Fin d → ℤ) → ℝ} {p h τ : ℝ} {N : ℕ}
     {u₀ f : EuclideanSpace ℝ (Fin d) → ℝ} {U : Fin (N + 1) → (Fin d → ℤ) → ℝ} :
     IsGridSchemeSol ω p h τ N u₀ f U ↔ (∀ α : Fin d → ℤ, U 0 α = u₀ (gridPoint h α)) ∧
       ∀ (j : Fin N) (α : Fin d → ℤ), U j.succ α = U j.castSucc α +
-        τ * (discreteGridOp ω p (U j.castSucc) α + f (gridPoint h α)) := Iff.rfl
-/-- Canonical recursive solution `U : Fin (N + 1) → (Fin d → ℤ) → ℝ` of `\eqref{scheme}`. -/
+        τ * (discreteGridOp ω p (U j.castSucc) α + f (gridPoint h α)) := by rfl
+/-- Canonical recursive solution `U : Fin (N + 1) → (Fin d → ℤ) → ℝ` of Eq. (2.17). -/
 def gridSchemeSol (ω : (Fin d → ℤ) → ℝ) (p h τ : ℝ) (N : ℕ)
     (u₀ f : EuclideanSpace ℝ (Fin d) → ℝ) : Fin (N + 1) → (Fin d → ℤ) → ℝ :=
   Fin.induction (fun α ↦ u₀ (gridPoint h α))
@@ -1366,7 +1368,7 @@ def gridSchemeSol (ω : (Fin d → ℤ) → ℝ) (p h τ : ℝ) (N : ℕ)
 theorem gridSchemeSol_def (ω : (Fin d → ℤ) → ℝ) (p h τ : ℝ) (N : ℕ)
     (u₀ f : EuclideanSpace ℝ (Fin d) → ℝ) : gridSchemeSol ω p h τ N u₀ f =
       Fin.induction (fun α ↦ u₀ (gridPoint h α))
-        (fun _ prev α ↦ prev α + τ * (discreteGridOp ω p prev α + f (gridPoint h α))) := rfl
+        (fun _ prev α ↦ prev α + τ * (discreteGridOp ω p prev α + f (gridPoint h α))) := by rfl
 @[simp, grind =] theorem gridSchemeSol_zero (ω : (Fin d → ℤ) → ℝ) (p h τ : ℝ) (N : ℕ)
     (u₀ f : EuclideanSpace ℝ (Fin d) → ℝ) (α : Fin d → ℤ) :
     gridSchemeSol ω p h τ N u₀ f 0 α = u₀ (gridPoint h α) := by simp [gridSchemeSol_def]
@@ -1380,7 +1382,7 @@ theorem isGridSchemeSol_gridSchemeSol (ω : (Fin d → ℤ) → ℝ) (p h τ : �
     (u₀ f : EuclideanSpace ℝ (Fin d) → ℝ) :
     IsGridSchemeSol ω p h τ N u₀ f (gridSchemeSol ω p h τ N u₀ f) :=
   ⟨gridSchemeSol_zero ω p h τ N u₀ f, gridSchemeSol_succ ω p h τ N u₀ f⟩
-/-- Uniqueness of solutions to the explicit scheme `\eqref{scheme}`. -/
+/-- Uniqueness of solutions to the explicit scheme Eq. (2.17). -/
 theorem IsGridSchemeSol.eq_gridSchemeSol {ω : (Fin d → ℤ) → ℝ} {p h τ : ℝ} {N : ℕ}
     {u₀ f : EuclideanSpace ℝ (Fin d) → ℝ} {U : Fin (N + 1) → (Fin d → ℤ) → ℝ}
     (hU : IsGridSchemeSol ω p h τ N u₀ f U) : U = gridSchemeSol ω p h τ N u₀ f := by
@@ -1409,7 +1411,7 @@ theorem isBoundedGridSeq_gridSchemeSol (hd : 1 ≤ d) {s p h τ r : ℝ} (hs₀ 
   rw [abs_mul]; exact mul_le_mul_of_nonneg_left
     ((abs_add_le _ _).trans (add_le_add (hM₂ ⟨α, mem_univ α, rfl⟩) (hM₃ ⟨α, mem_univ α, rfl⟩)))
     (abs_nonneg τ)
-/-- **`ℓ^∞` Existence and Uniqueness for the Explicit Parabolic Scheme (`\eqref{scheme}`).** -/
+/-- **`ℓ^∞` Existence and Uniqueness for the Explicit Parabolic Scheme (Eq. (2.17)).** -/
 theorem existsUnique_bounded_gridSchemeSol (hd : 1 ≤ d) {s p h r a : ℝ} (τ : ℝ) (N : ℕ)
     (hs₀ : 0 < s) (hs₁ : s < 1) (hp : 1 < p) (hh : 0 < h) (hr : 0 < r)
     {ω : (Fin d → ℤ) → ℝ} (hω : IsSchemeWeightFamily s p h r ω)

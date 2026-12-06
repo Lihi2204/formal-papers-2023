@@ -38,19 +38,26 @@ Roman Kniazev, and Jérémy Ledent, *A many-sorted epistemic logic for chromatic
 - `Papers.arxiv_2308_00477.WorldFormula.safeKnowledge`, `WorldFormula.unsafeKnowledge`
 
 ## Source correspondence
-- Section 2.1, Definition 4 ↔ `AgentFormula`, `WorldFormula`, `AgentFormula.boxWorld`,
+- Section 2.1, Definition 5 ↔ `AgentFormula`, `WorldFormula`, `AgentFormula.boxWorld`,
   `WorldFormula.forallAgent`
-- `\label{def:chr-hypergraph}` (Section 2.2, Definition 5) ↔ `ChromaticHypergraph`
-- Section 2.2, Definition 8 ↔ `ChromaticHypergraphModel`,
+- Section 2.2, Definition 6 (`arxiv.tex:461–469`) ↔ `ChromaticHypergraph`
+- Section 2.2, Definition 9 (`arxiv.tex:526–528`) ↔ `ChromaticHypergraphModel`,
   `ChromaticHypergraphModel.satisfiesAgent`, `ChromaticHypergraphModel.satisfiesWorld`
-- `\label{sec:safe-knowledge}` (Section 2.4) ↔ `WorldFormula.safeKnowledge`,
+- Section 2.4 (`arxiv.tex:604–618`) ↔ `WorldFormula.safeKnowledge`,
   `WorldFormula.unsafeKnowledge`,
   `ChromaticHypergraphModel.not_satisfiesWorld_safeKnowledge_of_isDead`,
   `ChromaticHypergraphModel.satisfiesWorld_unsafeKnowledge_of_isDead`,
   `ChromaticHypergraphModel.satisfiesWorld_safeKnowledge_iff_unsafeKnowledge_of_isAlive`
 
 ## Formalization Notes
-None.
+- Definition 5 (`arxiv.tex:414–437`) omits primitive $\bot$/$\top$ from the base grammar and
+  Example 10 (`arxiv.tex:568`) notes that $\mathrm{AP}_\ast \neq \varnothing$ is assumed when
+  defining $\top := p \lor \neg p$; however, `ax_nonemptiness` (`arxiv.tex:670`) uses $\top$ and
+  Corollary 26 (`arxiv.tex:890–892`) takes $\mathrm{AP}_a = \varnothing$. We include primitive
+  `.bot` in `AgentFormula` and `WorldFormula` (with `top := .neg .bot`) so `alive a` and
+  `ax_nonemptiness` remain well-formed even when `Ap a` or `ApE` is empty, while remaining
+  equivalent to $p \land \neg p$ whenever atomic proposition types are nonempty
+  (`satisfiesAgent_bot_iff_var_conj_neg`, `satisfiesWorld_bot_iff_var_conj_neg`).
 -/
 
 public section
@@ -414,6 +421,19 @@ end
 @[simp, grind =] theorem satisfiesWorld_top (e : M.Edge) :
     M.satisfiesWorld e (.top : WorldFormula A Ap ApE) ↔ True := by simp [WorldFormula.top_def]
 
+/-- Whenever `Ap a` is inhabited by `p`, primitive `.bot` is semantically equivalent to
+$p \land \neg p$. -/
+theorem satisfiesAgent_bot_iff_var_conj_neg {a : A} (v : M.View a) (p : Ap a) :
+    M.satisfiesAgent v (.bot : AgentFormula A Ap ApE a) ↔
+      M.satisfiesAgent v (.conj (.var p) (.neg (.var p))) := by
+  simp
+
+/-- Whenever `Ap a` is inhabited by `p`, `.top` is semantically equivalent to $p \lor \neg p$. -/
+theorem satisfiesAgent_top_iff_var_disj_neg {a : A} (v : M.View a) (p : Ap a) :
+    M.satisfiesAgent v (.top : AgentFormula A Ap ApE a) ↔
+      M.satisfiesAgent v (.disj (.var p) (.neg (.var p))) := by
+  simp [em]
+
 @[simp, grind =] theorem satisfiesWorld_disj (e : M.Edge) (Φ Ψ : WorldFormula A Ap ApE) :
     M.satisfiesWorld e (.disj Φ Ψ) ↔ M.satisfiesWorld e Φ ∨ M.satisfiesWorld e Ψ := by
   simp only [WorldFormula.disj_def, satisfiesWorld_neg, satisfiesWorld_conj]; tauto
@@ -425,6 +445,19 @@ end
 @[simp, grind =] theorem satisfiesWorld_biImp (e : M.Edge) (Φ Ψ : WorldFormula A Ap ApE) :
     M.satisfiesWorld e (.biImp Φ Ψ) ↔ (M.satisfiesWorld e Φ ↔ M.satisfiesWorld e Ψ) := by
   simp only [WorldFormula.biImp_def, satisfiesWorld_conj, satisfiesWorld_imp]; tauto
+
+/-- Whenever `ApE` is inhabited by `p`, primitive `.bot` is semantically equivalent to
+$p \land \neg p$. -/
+theorem satisfiesWorld_bot_iff_var_conj_neg (e : M.Edge) (p : ApE) :
+    M.satisfiesWorld e (.bot : WorldFormula A Ap ApE) ↔
+      M.satisfiesWorld e (.conj (.var p) (.neg (.var p))) := by
+  simp
+
+/-- Whenever `ApE` is inhabited by `p`, `.top` is semantically equivalent to $p \lor \neg p$. -/
+theorem satisfiesWorld_top_iff_var_disj_neg (e : M.Edge) (p : ApE) :
+    M.satisfiesWorld e (.top : WorldFormula A Ap ApE) ↔
+      M.satisfiesWorld e (.disj (.var p) (.neg (.var p))) := by
+  simp [em]
 
 @[simp, grind =] theorem satisfiesWorld_conjList (e : M.Edge)
     (Φs : List (WorldFormula A Ap ApE)) :

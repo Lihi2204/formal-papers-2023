@@ -434,61 +434,84 @@ $\mathbf{D}_{s,t}(a \oplus_{u,v} x)_{s,t}^{(\alpha)} =
 \{\alpha\}_{s,t} (a \oplus_{u,v} vx)_{s,t}^{(\alpha - 1)}$. -/
 theorem stDeriv_deformedBinom_right {s t : ℂ} (hd : s ^ 2 + 4 * t ≠ 0)
     (hfk : ∀ k : ℕ, 1 ≤ k → genFib s t k ≠ 0)
-    (u v a : ℂ) {x : ℂ} (hx : x ≠ 0) (α : ℂ)
-    (hsum1 : Summable (fun k : ℕ =>
+    (u v a x α : ℂ) {R : ℝ}
+    (hR1 : ‖phi s t * x‖ < R) (hR2 : ‖phi' s t * x‖ < R)
+    (hsum : Summable (fun k : ℕ =>
       fibonomial s t α k * u ^ chooseTwo (α - k) * v ^ chooseTwo k *
-        a ^ (α - k) * (phi s t * x) ^ k))
-    (hsum2 : Summable (fun k : ℕ =>
-      fibonomial s t α k * u ^ chooseTwo (α - k) * v ^ chooseTwo k *
-        a ^ (α - k) * (phi' s t * x) ^ k)) :
+        a ^ (α - k) * (R : ℂ) ^ k)) :
     stDeriv s t (fun z => deformedBinomSeries s t u v a z α) x =
       genFib s t α * deformedBinomSeries s t u v a (v * x) (α - 1) := by
-  have hsub_sum := (hsum1.sub hsum2).div_const ((phi s t - phi' s t) * x)
-  rw [stDeriv_of_disc_ne_zero hd _ hx, deformedBinomSeries_def, deformedBinomSeries_def,
-    ← hsum1.tsum_sub hsum2, ← tsum_div_const, hsub_sum.tsum_eq_zero_add]
-  simp only [pow_zero, sub_self, zero_div, zero_add, deformedBinomSeries_def, ← tsum_mul_left]
-  refine tsum_congr fun k => ?_
-  have hfk1 : genFib s t ((k : ℂ) + 1) ≠ 0 := by
-    simpa [Nat.cast_succ] using hfk (k + 1) (by omega)
-  have hcp : ∀ w : ℂ, w ^ (k + 1) = w ^ ((k : ℂ) + 1) := fun w => by
-    rw [← Complex.cpow_natCast]; push_cast; rfl
-  rw [mul_pow (phi s t) x, mul_pow (phi' s t) x,
-    show (fibonomial s t α (k + 1) * u ^ chooseTwo (α - ↑(k + 1)) * v ^ chooseTwo ↑(k + 1) *
-          a ^ (α - ↑(k + 1)) * (phi s t ^ (k + 1) * x ^ (k + 1)) -
-        fibonomial s t α (k + 1) * u ^ chooseTwo (α - ↑(k + 1)) * v ^ chooseTwo ↑(k + 1) *
-          a ^ (α - ↑(k + 1)) * (phi' s t ^ (k + 1) * x ^ (k + 1))) /
-        ((phi s t - phi' s t) * x) =
-      (fibonomial s t α (k + 1) *
-          ((phi s t ^ ((k : ℂ) + 1) - phi' s t ^ ((k : ℂ) + 1)) / (phi s t - phi' s t))) *
-        u ^ chooseTwo (α - ↑(k + 1)) * (v ^ chooseTwo ↑(k + 1) * (x ^ (k + 1) / x)) *
-        a ^ (α - ↑(k + 1)) by
-      rw [hcp (phi s t), hcp (phi' s t)]; field_simp [phi_sub_phi'_ne_zero hd, hx],
-    ← genFib_def, fibonomial_succ_mul_genFib hfk1,
-    show x ^ (k + 1) / x = x ^ k by rw [pow_succ, mul_div_cancel_right₀ _ hx],
-    show α - ((k + 1 : ℕ) : ℂ) = α - 1 - k by push_cast; ring, pow_chooseTwo_succ_mul]
-  ring
+  by_cases hx : x = 0
+  · subst hx
+    have hR0 : 0 < R := (norm_nonneg (phi s t * 0)).trans_lt hR1
+    have hd0 := hasDerivAt_tsum_pow_zero hR0 hsum
+    have hderiv :
+        deriv (fun z => deformedBinomSeries s t u v a z α) 0 =
+          fibonomial s t α 1 * u ^ chooseTwo (α - 1) * v ^ chooseTwo 1 * a ^ (α - 1) := by
+      simpa [deformedBinomSeries_def] using hd0.deriv
+    have hrhs :
+        deformedBinomSeries s t u v a (v * 0) (α - 1) =
+          u ^ chooseTwo (α - 1) * a ^ (α - 1) := by
+      rw [mul_zero, deformedBinomSeries_def, tsum_eq_single 0]
+      · simp
+      · intro k hk; simp [hk]
+    rw [stDeriv_at_zero hd, hderiv, hrhs, fibonomial_one hd, chooseTwo_one, Complex.cpow_zero]
+    ring
+  · have hsum1 : Summable (fun k : ℕ =>
+        fibonomial s t α k * u ^ chooseTwo (α - k) * v ^ chooseTwo k *
+          a ^ (α - k) * (phi s t * x) ^ k) :=
+      summable_pow_of_summable_real hsum hR1
+    have hsum2 : Summable (fun k : ℕ =>
+        fibonomial s t α k * u ^ chooseTwo (α - k) * v ^ chooseTwo k *
+          a ^ (α - k) * (phi' s t * x) ^ k) :=
+      summable_pow_of_summable_real hsum hR2
+    have hsub_sum := (hsum1.sub hsum2).div_const ((phi s t - phi' s t) * x)
+    rw [stDeriv_of_disc_ne_zero hd _ hx, deformedBinomSeries_def, deformedBinomSeries_def,
+      ← hsum1.tsum_sub hsum2, ← tsum_div_const, hsub_sum.tsum_eq_zero_add]
+    simp only [pow_zero, sub_self, zero_div, zero_add, deformedBinomSeries_def, ← tsum_mul_left]
+    refine tsum_congr fun k => ?_
+    have hfk1 : genFib s t ((k : ℂ) + 1) ≠ 0 := by
+      simpa [Nat.cast_succ] using hfk (k + 1) (by omega)
+    have hcp : ∀ w : ℂ, w ^ (k + 1) = w ^ ((k : ℂ) + 1) := fun w => by
+      rw [← Complex.cpow_natCast]; push_cast; rfl
+    rw [mul_pow (phi s t) x, mul_pow (phi' s t) x,
+      show (fibonomial s t α (k + 1) * u ^ chooseTwo (α - ↑(k + 1)) * v ^ chooseTwo ↑(k + 1) *
+            a ^ (α - ↑(k + 1)) * (phi s t ^ (k + 1) * x ^ (k + 1)) -
+          fibonomial s t α (k + 1) * u ^ chooseTwo (α - ↑(k + 1)) * v ^ chooseTwo ↑(k + 1) *
+            a ^ (α - ↑(k + 1)) * (phi' s t ^ (k + 1) * x ^ (k + 1))) /
+          ((phi s t - phi' s t) * x) =
+        (fibonomial s t α (k + 1) *
+            ((phi s t ^ ((k : ℂ) + 1) - phi' s t ^ ((k : ℂ) + 1)) / (phi s t - phi' s t))) *
+          u ^ chooseTwo (α - ↑(k + 1)) * (v ^ chooseTwo ↑(k + 1) * (x ^ (k + 1) / x)) *
+          a ^ (α - ↑(k + 1)) by
+        rw [hcp (phi s t), hcp (phi' s t)]; field_simp [phi_sub_phi'_ne_zero hd, hx],
+      ← genFib_def, fibonomial_succ_mul_genFib hfk1,
+      show x ^ (k + 1) / x = x ^ k by rw [pow_succ, mul_div_cancel_right₀ _ hx],
+      show α - ((k + 1 : ℕ) : ℂ) = α - 1 - k by push_cast; ring, pow_chooseTwo_succ_mul]
+    ring
 
 /-- Theorem 4(3) (`theo_der_bino_a`, line 511, repairing source $\oplus \to \ominus$):
 $\mathbf{D}_{s,t}(a \ominus_{u,v} x)_{s,t}^{(\alpha)} =
 -\{\alpha\}_{s,t} (a \ominus_{u,v} vx)_{s,t}^{(\alpha - 1)}$. -/
 theorem stDeriv_deformedSubBinom_right {s t : ℂ} (hd : s ^ 2 + 4 * t ≠ 0)
     (hfk : ∀ k : ℕ, 1 ≤ k → genFib s t k ≠ 0)
-    (u v a : ℂ) {x : ℂ} (hx : x ≠ 0) (α : ℂ)
-    (hsum1 : Summable (fun k : ℕ =>
+    (u v a x α : ℂ) {R : ℝ}
+    (hR1 : ‖phi s t * x‖ < R) (hR2 : ‖phi' s t * x‖ < R)
+    (hsum : Summable (fun k : ℕ =>
       fibonomial s t α k * u ^ chooseTwo (α - k) * v ^ chooseTwo k *
-        a ^ (α - k) * (phi s t * x) ^ k))
-    (hsum2 : Summable (fun k : ℕ =>
-      fibonomial s t α k * u ^ chooseTwo (α - k) * v ^ chooseTwo k *
-        a ^ (α - k) * (phi' s t * x) ^ k)) :
+        a ^ (α - k) * (R : ℂ) ^ k)) :
     stDeriv s t (fun z => deformedSubBinomSeries s t u v a z α) x =
       -genFib s t α * deformedSubBinomSeries s t u v a (v * x) (α - 1) := by
+  have hR0 : 0 < R := (norm_nonneg (phi s t * x)).trans_lt hR1
+  have hdiff0 : DifferentiableAt ℂ (fun z => deformedBinomSeries s t u v a z α) 0 := by
+    simpa only [deformedBinomSeries_def] using (hasDerivAt_tsum_pow_zero hR0 hsum).differentiableAt
   have hfun : (fun z => deformedSubBinomSeries s t u v a z α) =
       fun z => deformedBinomSeries s t u v a ((-1 : ℂ) * z) α := by
     ext z; simp [deformedSubBinomSeries_def]
-  rw [hfun, stDeriv_comp_const_mul hd (-1)
-      (f := fun z => deformedBinomSeries s t u v a z α) x (fun h => absurd h hx),
-    stDeriv_deformedBinom_right hd hfk u v a (mul_ne_zero (by norm_num) hx) α
-      (summable_mul_neg_one hsum1) (summable_mul_neg_one hsum2),
+  rw [hfun, stDeriv_comp_const_mul hd (-1) x (fun _ => hdiff0),
+    stDeriv_deformedBinom_right hd hfk u v a ((-1 : ℂ) * x) α
+      (by simpa [mul_neg, mul_one, norm_neg] using hR1)
+      (by simpa [mul_neg, mul_one, norm_neg] using hR2) hsum,
     deformedSubBinomSeries_def, show v * ((-1 : ℂ) * x) = -(v * x) by ring]
   ring
 
@@ -588,11 +611,11 @@ theorem stDerivIter_deformedBinom_left {s t : ℂ} (ht : t ≠ 0) (hd : s ^ 2 + 
       (by simpa [mul_assoc] using hs m (by omega) 0 1 (by omega) (by omega))
 
 private lemma stDerivIter_deformedBinom_right_vzero {s t : ℂ} (hd : s ^ 2 + 4 * t ≠ 0)
-    (hfk : ∀ m : ℕ, 1 ≤ m → genFib s t m ≠ 0) (u a : ℂ) (k : ℕ) (α : ℂ) {x : ℂ} (hx : x ≠ 0)
-    (hsum : ∀ j < k, ∀ a' b' : ℕ, 1 ≤ a' + b' → a' + b' + j ≤ k + 1 →
-      Summable (fun n : ℕ =>
-        fibonomial s t (α - j) n * u ^ chooseTwo (α - j - n) * (0 : ℂ) ^ chooseTwo n *
-          a ^ (α - j - n) * (phi s t ^ a' * phi' s t ^ b' * (0 : ℂ) ^ j * x) ^ n)) :
+    (hfk : ∀ m : ℕ, 1 ≤ m → genFib s t m ≠ 0) (u a : ℂ) (k : ℕ) (α x : ℂ) {R : ℝ}
+    (hR1 : k = 1 → ‖phi s t * x‖ < R) (hR2 : k = 1 → ‖phi' s t * x‖ < R)
+    (hsum : k = 1 → Summable (fun n : ℕ =>
+      fibonomial s t α n * u ^ chooseTwo (α - n) * (0 : ℂ) ^ chooseTwo n *
+        a ^ (α - n) * (R : ℂ) ^ n)) :
     stDerivIter s t k (fun z => deformedBinomSeries s t u 0 a z α) x =
       (0 : ℂ) ^ chooseTwo k * genFibFactorial s t k * fibonomial s t α k *
         deformedBinomSeries s t u 0 a ((0 : ℂ) ^ k * x) (α - k) := by
@@ -602,9 +625,7 @@ private lemma stDerivIter_deformedBinom_right_vzero {s t : ℂ} (hd : s ^ 2 + 4 
     cases k with
     | zero =>
       simpa [fibonomial_one hd, genFib_one hd] using
-        stDeriv_deformedBinom_right hd hfk u 0 a hx α
-          (by simpa using hsum 0 (by omega) 1 0 (by omega) (by omega))
-          (by simpa using hsum 0 (by omega) 0 1 (by omega) (by omega))
+        stDeriv_deformedBinom_right hd hfk u 0 a x α (hR1 rfl) (hR2 rfl) (hsum rfl)
     | succ m =>
       have hseries : (fun z => deformedBinomSeries s t u 0 a z α) =
           fun z => ∑ n ∈ Finset.range 2,
@@ -628,6 +649,85 @@ private lemma stDerivIter_deformedBinom_right_vzero {s t : ℂ} (hd : s ^ 2 + 4 
       rw [hiter2 m x, chooseTwo_natCast (m + 2), Complex.zero_cpow (Nat.cast_ne_zero.mpr
         (Nat.choose_pos (by omega : 2 ≤ m + 2)).ne')]; ring
 
+private lemma stDerivIter_deformedBinom_right_ne_zero {s t : ℂ} (ht : t ≠ 0)
+    (hd : s ^ 2 + 4 * t ≠ 0) (hfk : ∀ m : ℕ, 1 ≤ m → genFib s t m ≠ 0)
+    {u v a : ℂ} (hv : v ≠ 0) (k : ℕ) (α : ℂ) {x : ℂ} (hx : x ≠ 0) {R : ℝ}
+    (hRx : ∀ j < k, ∀ a' b' : ℕ, 1 ≤ a' + b' → a' + b' + j ≤ k + 1 →
+      ‖phi s t ^ a' * phi' s t ^ b' * v ^ j * x‖ < R)
+    (hsum : ∀ j < k, Summable (fun n : ℕ =>
+      fibonomial s t (α - j) n * u ^ chooseTwo (α - j - n) * v ^ chooseTwo n *
+        a ^ (α - j - n) * (R : ℂ) ^ n)) :
+    stDerivIter s t k (fun z => deformedBinomSeries s t u v a z α) x =
+      v ^ chooseTwo k * genFibFactorial s t k * fibonomial s t α k *
+        deformedBinomSeries s t u v a (v ^ k * x) (α - k) := by
+  let P (m : ℕ) (y : ℂ) : Prop :=
+    m ≤ k ∧ ∀ j < m, ∀ a' b' : ℕ, 1 ≤ a' + b' → a' + b' + j ≤ m + 1 →
+      ‖phi s t ^ a' * phi' s t ^ b' * v ^ j * y‖ < R
+  refine stDerivIter_series_aux ht hd hfk (fun β z => deformedBinomSeries s t u v a z β)
+    v α hv P ?_ ?_ ?_ k hx ⟨le_rfl, hRx⟩
+  · intro m y ⟨hm_le, hm⟩
+    refine ⟨by omega, fun j hj a' b' h1 h2 => ?_⟩
+    simpa only [← mul_pow_shift₁] using hm j (by omega) (a' + 1) b' (by omega) (by omega)
+  · intro m y ⟨hm_le, hm⟩
+    refine ⟨by omega, fun j hj a' b' h1 h2 => ?_⟩
+    simpa only [← mul_pow_shift₂] using hm j (by omega) a' (b' + 1) (by omega) (by omega)
+  · intro m y hy ⟨hm_le, hm⟩
+    exact stDeriv_deformedBinom_right hd hfk u v a (v ^ m * y) (α - m)
+      (by simpa [mul_assoc] using hm m (by omega) 1 0 (by omega) (by omega))
+      (by simpa [mul_assoc] using hm m (by omega) 0 1 (by omega) (by omega))
+      (hsum m (by omega))
+
+private lemma hasDerivAt_deformedBinomSeries_scaled_zero {s t : ℂ} (hd : s ^ 2 + 4 * t ≠ 0)
+    (u v a β c : ℂ) {R : ℝ} (hR0 : 0 < R)
+    (hsum : Summable (fun n : ℕ =>
+      fibonomial s t β n * u ^ chooseTwo (β - n) * v ^ chooseTwo n *
+        a ^ (β - n) * (R : ℂ) ^ n)) :
+    HasDerivAt (fun z => deformedBinomSeries s t u v a (c * z) β)
+      (c * genFib s t β * u ^ chooseTwo (β - 1) * a ^ (β - 1)) 0 := by
+  have hbase : HasDerivAt (fun w => deformedBinomSeries s t u v a w β)
+      (fibonomial s t β 1 * u ^ chooseTwo (β - 1) * v ^ chooseTwo 1 * a ^ (β - 1)) (c * 0) := by
+    simpa [deformedBinomSeries_def, mul_zero] using hasDerivAt_tsum_pow_zero hR0 hsum
+  have hmul : HasDerivAt (fun z : ℂ => c * z) c 0 := by
+    simpa using (hasDerivAt_id (0 : ℂ)).const_mul c
+  have hcomp := hbase.comp (0 : ℂ) hmul
+  have hval : fibonomial s t β 1 * u ^ chooseTwo (β - 1) * v ^ chooseTwo 1 * a ^ (β - 1) * c =
+      c * genFib s t β * u ^ chooseTwo (β - 1) * a ^ (β - 1) := by
+    rw [fibonomial_one hd, chooseTwo_one, Complex.cpow_zero]; ring
+  simpa only [Function.comp_def, hval] using hcomp
+
+private lemma norm_pow_mul_lt_of_ball {s t v z : ℂ} {k r : ℕ} {R : ℝ} (hR0 : 0 < R)
+    (hrk : r ≤ k)
+    (hz : z ∈ Metric.ball (0 : ℂ)
+      (R / ((max 1 (max ‖phi s t‖ ‖phi' s t‖)) ^ (k + 1) * (max 1 ‖v‖) ^ k * 2))) :
+    ∀ j < r, ∀ a' b' : ℕ, 1 ≤ a' + b' → a' + b' + j ≤ r + 1 →
+      ‖phi s t ^ a' * phi' s t ^ b' * v ^ j * z‖ < R := by
+  intro j hj a' b' _ hab
+  set M : ℝ := max 1 (max ‖phi s t‖ ‖phi' s t‖)
+  set V : ℝ := max 1 ‖v‖
+  have hM1 : 1 ≤ M := le_max_left _ _
+  have hV1 : 1 ≤ V := le_max_left _ _
+  have hφM : ‖phi s t‖ ≤ M := (le_max_left _ _).trans (le_max_right _ _)
+  have hφ'M : ‖phi' s t‖ ≤ M := (le_max_right _ _).trans (le_max_right _ _)
+  have hvV : ‖v‖ ≤ V := le_max_right _ _
+  have hMV_pos : 0 < M ^ (k + 1) * V ^ k := by positivity
+  rw [Metric.mem_ball, dist_zero_right] at hz
+  have hpow : ‖phi s t ^ a' * phi' s t ^ b' * v ^ j‖ ≤ M ^ (k + 1) * V ^ k := by
+    rw [norm_mul, norm_mul, norm_pow, norm_pow, norm_pow]
+    calc
+      ‖phi s t‖ ^ a' * ‖phi' s t‖ ^ b' * ‖v‖ ^ j ≤ M ^ a' * M ^ b' * V ^ j := by gcongr
+      _ = M ^ (a' + b') * V ^ j := by rw [pow_add]
+      _ ≤ M ^ (k + 1) * V ^ k :=
+        mul_le_mul (pow_le_pow_right₀ hM1 (by omega)) (pow_le_pow_right₀ hV1 (by omega))
+          (by positivity) (by positivity)
+  calc
+    ‖phi s t ^ a' * phi' s t ^ b' * v ^ j * z‖ =
+        ‖phi s t ^ a' * phi' s t ^ b' * v ^ j‖ * ‖z‖ := norm_mul _ _
+    _ ≤ (M ^ (k + 1) * V ^ k) * ‖z‖ := mul_le_mul_of_nonneg_right hpow (norm_nonneg z)
+    _ < (M ^ (k + 1) * V ^ k) * (R / (M ^ (k + 1) * V ^ k * 2)) :=
+      mul_lt_mul_of_pos_left hz hMV_pos
+    _ = R / 2 := by field_simp [hMV_pos.ne']
+    _ < R := half_lt_self hR0
+
 /-- Theorem 5(2) (`theo_diff_k_binom`, line 535, repairing $u^{\binom{k}{2}} \to v^{\binom{k}{2}}$
 and $v^4 \to v^k x$):
 $\mathbf{D}_{s,t}^k(a \oplus_{u,v} x)_{s,t}^{(\alpha)} =
@@ -635,31 +735,74 @@ v^{\binom{k}{2}} \{k\}_{s,t}! \fibonomial{\alpha}{k}_{s,t}
 (a \oplus_{u,v} v^k x)_{s,t}^{(\alpha - k)}$. -/
 theorem stDerivIter_deformedBinom_right {s t : ℂ} (ht : t ≠ 0) (hd : s ^ 2 + 4 * t ≠ 0)
     (hfk : ∀ m : ℕ, 1 ≤ m → genFib s t m ≠ 0)
-    (u v a : ℂ) (k : ℕ) (α : ℂ) {x : ℂ} (hx : x ≠ 0)
-    (hsum : ∀ j < k, ∀ a' b' : ℕ, 1 ≤ a' + b' → a' + b' + j ≤ k + 1 →
-      Summable (fun n : ℕ =>
-        fibonomial s t (α - j) n * u ^ chooseTwo (α - j - n) * v ^ chooseTwo n *
-          a ^ (α - j - n) * (phi s t ^ a' * phi' s t ^ b' * v ^ j * x) ^ n)) :
+    (u v a : ℂ) (k : ℕ) (α x : ℂ) {R : ℝ} (hR0 : 0 < R)
+    (hRx : ∀ j < k, ∀ a' b' : ℕ, 1 ≤ a' + b' → a' + b' + j ≤ k + 1 →
+      ‖phi s t ^ a' * phi' s t ^ b' * v ^ j * x‖ < R)
+    (hsum : ∀ j < k, Summable (fun n : ℕ =>
+      fibonomial s t (α - j) n * u ^ chooseTwo (α - j - n) * v ^ chooseTwo n *
+        a ^ (α - j - n) * (R : ℂ) ^ n)) :
     stDerivIter s t k (fun z => deformedBinomSeries s t u v a z α) x =
       v ^ chooseTwo k * genFibFactorial s t k * fibonomial s t α k *
         deformedBinomSeries s t u v a (v ^ k * x) (α - k) := by
   by_cases hv : v = 0
-  · subst hv; exact stDerivIter_deformedBinom_right_vzero hd hfk u a k α hx hsum
-  · let P (m : ℕ) (y : ℂ) : Prop :=
-      ∀ j < m, ∀ a' b' : ℕ, 1 ≤ a' + b' → a' + b' + j ≤ m + 1 →
-        Summable (fun n : ℕ =>
-          fibonomial s t (α - j) n * u ^ chooseTwo (α - j - n) * v ^ chooseTwo n *
-            a ^ (α - j - n) * (phi s t ^ a' * phi' s t ^ b' * v ^ j * y) ^ n)
-    refine stDerivIter_series_aux ht hd hfk (fun β z => deformedBinomSeries s t u v a z β)
-      v α hv P ?_ ?_ ?_ k hx hsum
-    · intro m y hm j hj a' b' h1 h2
-      simpa only [← mul_pow_shift₁] using hm j (by omega) (a' + 1) b' (by omega) (by omega)
-    · intro m y hm j hj a' b' h1 h2
-      simpa only [← mul_pow_shift₂] using hm j (by omega) a' (b' + 1) (by omega) (by omega)
-    · intro m y hy hm
-      exact stDeriv_deformedBinom_right hd hfk u v a (mul_ne_zero (pow_ne_zero m hv) hy) (α - m)
-        (by simpa [mul_assoc] using hm m (by omega) 1 0 (by omega) (by omega))
-        (by simpa [mul_assoc] using hm m (by omega) 0 1 (by omega) (by omega))
+  · subst hv
+    exact stDerivIter_deformedBinom_right_vzero hd hfk u a k α x
+      (fun hk1 => by subst hk1; simpa using hRx 0 (by omega) 1 0 (by omega) (by omega))
+      (fun hk1 => by subst hk1; simpa using hRx 0 (by omega) 0 1 (by omega) (by omega))
+      (fun hk1 => by subst hk1; simpa using hsum 0 (by omega))
+  · by_cases hx : x = 0
+    · subst hx
+      suffices hzero : ∀ r ≤ k,
+          stDerivIter s t r (fun z => deformedBinomSeries s t u v a z α) 0 =
+            v ^ chooseTwo r * genFibFactorial s t r * fibonomial s t α r *
+              deformedBinomSeries s t u v a (v ^ r * 0) (α - r) from hzero k le_rfl
+      intro r hr
+      induction r with
+      | zero => simp
+      | succ r ih =>
+        let ε : ℝ := R / ((max 1 (max ‖phi s t‖ ‖phi' s t‖)) ^ (k + 1) * (max 1 ‖v‖) ^ k * 2)
+        have hε0 : 0 < ε := by positivity
+        let g : ℂ → ℂ := fun z =>
+          v ^ chooseTwo r * genFibFactorial s t r * fibonomial s t α r *
+            deformedBinomSeries s t u v a (v ^ r * z) (α - r)
+        have hev : stDerivIter s t r (fun z => deformedBinomSeries s t u v a z α) =ᶠ[nhds 0] g := by
+          refine Filter.eventually_of_mem (Metric.ball_mem_nhds 0 hε0) fun z hz => ?_
+          by_cases hz0 : z = 0
+          · subst hz0; exact ih (by omega)
+          · exact stDerivIter_deformedBinom_right_ne_zero ht hd hfk hv r α hz0
+              (norm_pow_mul_lt_of_ball hR0 (by omega) hz)
+              (fun j hj => hsum j (by omega))
+        have hder_eq :
+            stDeriv s t (stDerivIter s t r (fun z => deformedBinomSeries s t u v a z α)) 0 =
+              deriv g 0 := by
+          rw [stDeriv_at_zero hd, hev.deriv_eq]
+        have hg_der := (hasDerivAt_deformedBinomSeries_scaled_zero hd u v a (α - r) (v ^ r)
+          hR0 (hsum r (by omega))).const_mul
+            (v ^ chooseTwo r * genFibFactorial s t r * fibonomial s t α r)
+        have hfk1 : genFib s t ((r : ℂ) + 1) ≠ 0 := by
+          simpa [Nat.cast_succ] using hfk (r + 1) (by omega)
+        have hrhs0 :
+            deformedBinomSeries s t u v a (v ^ (r + 1) * 0) (α - ((r + 1 : ℕ) : ℂ)) =
+              u ^ chooseTwo (α - r - 1) * a ^ (α - r - 1) := by
+          rw [mul_zero, deformedBinomSeries_def, tsum_eq_single 0]
+          · simp only [Nat.cast_add, Nat.cast_one, fibonomial_zero, CharP.cast_eq_zero,
+              sub_zero, one_mul, chooseTwo_zero, Complex.cpow_zero, mul_one, pow_zero]
+            rw [show α - ((r : ℂ) + 1) = α - r - 1 by ring]
+          · intro n hn; simp [hn]
+        rw [stDerivIter_succ, hder_eq, hg_der.deriv, hrhs0,
+          show α - (r : ℂ) - 1 = α - r - 1 by rfl,
+          show v ^ chooseTwo ↑r * genFibFactorial s t r * fibonomial s t α r *
+              (v ^ r * genFib s t (α - ↑r) * u ^ chooseTwo (α - ↑r - 1) * a ^ (α - ↑r - 1)) =
+            (v ^ chooseTwo ↑r * v ^ r) * genFibFactorial s t r *
+              (fibonomial s t α r * genFib s t (α - ↑r)) *
+              (u ^ chooseTwo (α - ↑r - 1) * a ^ (α - ↑r - 1)) by ring,
+          pow_chooseTwo_mul_pow v r,
+          show fibonomial s t α r * genFib s t (α - r) =
+            fibonomial s t α (r + 1) * genFib s t ((r : ℂ) + 1) by
+              rw [fibonomial_succ, mul_assoc, div_mul_cancel₀ _ hfk1],
+          genFibFactorial_succ]
+        push_cast; ring
+    · exact stDerivIter_deformedBinom_right_ne_zero ht hd hfk hv k α hx hRx hsum
 
 /-- Theorem 5(3) (`theo_diff_k_binom`, line 536):
 $\mathbf{D}_{s,t}^k(a \ominus_{u,v} x)_{s,t}^{(\alpha)} =
@@ -667,29 +810,95 @@ $\mathbf{D}_{s,t}^k(a \ominus_{u,v} x)_{s,t}^{(\alpha)} =
 (a \ominus_{u,v} v^k x)_{s,t}^{(\alpha - k)}$. -/
 theorem stDerivIter_deformedSubBinom_right {s t : ℂ} (ht : t ≠ 0) (hd : s ^ 2 + 4 * t ≠ 0)
     (hfk : ∀ m : ℕ, 1 ≤ m → genFib s t m ≠ 0)
-    (u v a : ℂ) (k : ℕ) (α : ℂ) {x : ℂ} (hx : x ≠ 0)
-    (hsum : ∀ j < k, ∀ a' b' : ℕ, 1 ≤ a' + b' → a' + b' + j ≤ k + 1 →
-      Summable (fun n : ℕ =>
-        fibonomial s t (α - j) n * u ^ chooseTwo (α - j - n) * v ^ chooseTwo n *
-          a ^ (α - j - n) * (phi s t ^ a' * phi' s t ^ b' * v ^ j * x) ^ n)) :
+    (u v a : ℂ) (k : ℕ) (α x : ℂ) {R : ℝ} (hR0 : 0 < R)
+    (hRx : ∀ j < k, ∀ a' b' : ℕ, 1 ≤ a' + b' → a' + b' + j ≤ k + 1 →
+      ‖phi s t ^ a' * phi' s t ^ b' * v ^ j * x‖ < R)
+    (hsum : ∀ j < k, Summable (fun n : ℕ =>
+      fibonomial s t (α - j) n * u ^ chooseTwo (α - j - n) * v ^ chooseTwo n *
+        a ^ (α - j - n) * (R : ℂ) ^ n)) :
     stDerivIter s t k (fun z => deformedSubBinomSeries s t u v a z α) x =
       (-1 : ℂ) ^ k * v ^ chooseTwo k * genFibFactorial s t k * fibonomial s t α k *
         deformedSubBinomSeries s t u v a (v ^ k * x) (α - k) := by
   have hfun : (fun z => deformedSubBinomSeries s t u v a z α) =
       fun z => deformedBinomSeries s t u v a ((-1 : ℂ) * z) α := by
     ext z; simp [deformedSubBinomSeries_def]
-  rw [hfun, stDerivIter_comp_neg ht hd k (fun z => deformedBinomSeries s t u v a z α) hx,
-    stDerivIter_deformedBinom_right ht hd hfk u v a k α (mul_ne_zero (by norm_num) hx)
-      (fun j hj a' b' h1 h2 => summable_mul_neg_one (hsum j hj a' b' h1 h2)),
-    deformedSubBinomSeries_def, show v ^ k * ((-1 : ℂ) * x) = -(v ^ k * x) by ring]
-  ring
+  have hne : ∀ y : ℂ, y ≠ 0 → ∀ (r : ℕ), r ≤ k →
+      (∀ j < r, ∀ a' b' : ℕ, 1 ≤ a' + b' → a' + b' + j ≤ r + 1 →
+        ‖phi s t ^ a' * phi' s t ^ b' * v ^ j * y‖ < R) →
+      stDerivIter s t r (fun z => deformedSubBinomSeries s t u v a z α) y =
+        (-1 : ℂ) ^ r * v ^ chooseTwo r * genFibFactorial s t r * fibonomial s t α r *
+          deformedSubBinomSeries s t u v a (v ^ r * y) (α - r) := by
+    intro y hy r hr hyR
+    rw [hfun, stDerivIter_comp_neg ht hd r (fun z => deformedBinomSeries s t u v a z α) hy,
+      stDerivIter_deformedBinom_right ht hd hfk u v a r α ((-1 : ℂ) * y) hR0
+        (fun j hj a' b' h1 h2 => by
+          simpa [mul_assoc, norm_mul, norm_neg, norm_one, mul_one] using hyR j hj a' b' h1 h2)
+        (fun j hj => hsum j (by omega)),
+      deformedSubBinomSeries_def, show v ^ r * ((-1 : ℂ) * y) = -(v ^ r * y) by ring]
+    ring
+  by_cases hx : x = 0
+  · subst hx
+    suffices hzero : ∀ r ≤ k,
+        stDerivIter s t r (fun z => deformedSubBinomSeries s t u v a z α) 0 =
+          (-1 : ℂ) ^ r * v ^ chooseTwo r * genFibFactorial s t r * fibonomial s t α r *
+            deformedSubBinomSeries s t u v a (v ^ r * 0) (α - r) from hzero k le_rfl
+    intro r hr
+    induction r with
+    | zero => simp
+    | succ r ih =>
+      let ε : ℝ := R / ((max 1 (max ‖phi s t‖ ‖phi' s t‖)) ^ (k + 1) * (max 1 ‖v‖) ^ k * 2)
+      have hε0 : 0 < ε := by positivity
+      let g : ℂ → ℂ := fun z =>
+        (-1 : ℂ) ^ r * v ^ chooseTwo r * genFibFactorial s t r * fibonomial s t α r *
+          deformedBinomSeries s t u v a (-(v ^ r) * z) (α - r)
+      have hev :
+          stDerivIter s t r (fun z => deformedSubBinomSeries s t u v a z α) =ᶠ[nhds 0] g := by
+        refine Filter.eventually_of_mem (Metric.ball_mem_nhds 0 hε0) fun z hz => ?_
+        by_cases hz0 : z = 0
+        · subst hz0
+          simpa [g, deformedSubBinomSeries_def] using ih (by omega)
+        · simpa [g, deformedSubBinomSeries_def, neg_mul] using
+            hne z hz0 r (by omega) (norm_pow_mul_lt_of_ball hR0 (by omega) hz)
+      have hder_eq :
+          stDeriv s t (stDerivIter s t r (fun z => deformedSubBinomSeries s t u v a z α)) 0 =
+            deriv g 0 := by
+        rw [stDeriv_at_zero hd, hev.deriv_eq]
+      have hg_der := (hasDerivAt_deformedBinomSeries_scaled_zero hd u v a (α - r) (-(v ^ r))
+        hR0 (hsum r (by omega))).const_mul
+          ((-1 : ℂ) ^ r * v ^ chooseTwo r * genFibFactorial s t r * fibonomial s t α r)
+      have hfk1 : genFib s t ((r : ℂ) + 1) ≠ 0 := by
+        simpa [Nat.cast_succ] using hfk (r + 1) (by omega)
+      have hrhs0 :
+          deformedSubBinomSeries s t u v a (v ^ (r + 1) * 0) (α - ((r + 1 : ℕ) : ℂ)) =
+            u ^ chooseTwo (α - r - 1) * a ^ (α - r - 1) := by
+        rw [mul_zero, deformedSubBinomSeries_def, neg_zero, deformedBinomSeries_def,
+          tsum_eq_single 0]
+        · simp only [Nat.cast_add, Nat.cast_one, fibonomial_zero, CharP.cast_eq_zero,
+            sub_zero, one_mul, chooseTwo_zero, Complex.cpow_zero, mul_one, pow_zero]
+          rw [show α - ((r : ℂ) + 1) = α - r - 1 by ring]
+        · intro n hn; simp [hn]
+      rw [stDerivIter_succ, hder_eq, hg_der.deriv, hrhs0,
+        show α - (r : ℂ) - 1 = α - r - 1 by rfl,
+        show (-1 : ℂ) ^ r * v ^ chooseTwo ↑r * genFibFactorial s t r * fibonomial s t α r *
+            (-(v ^ r) * genFib s t (α - ↑r) * u ^ chooseTwo (α - ↑r - 1) *
+              a ^ (α - ↑r - 1)) =
+          (-1 : ℂ) ^ (r + 1) * (v ^ chooseTwo ↑r * v ^ r) * genFibFactorial s t r *
+            (fibonomial s t α r * genFib s t (α - ↑r)) *
+            (u ^ chooseTwo (α - ↑r - 1) * a ^ (α - ↑r - 1)) by rw [pow_succ]; ring,
+        pow_chooseTwo_mul_pow v r,
+        show fibonomial s t α r * genFib s t (α - r) =
+          fibonomial s t α (r + 1) * genFib s t ((r : ℂ) + 1) by
+            rw [fibonomial_succ, mul_assoc, div_mul_cancel₀ _ hfk1],
+        genFibFactorial_succ]
+      push_cast; ring
+  · exact hne x hx k le_rfl hRx
 
 /-! ### Joint Non-Vacuity Witness -/
 
 /-- Joint non-vacuity witness for `stDeriv_deformedBinom_right` at
 $(s, t, u, v, a, x, \alpha) = (3, -2, 1, 1, 1, 1, 1/2)$, where $|uv| = 1 < 2 = |t|$ and
-$|q| = |\varphi'_{3,-2}/\varphi_{3,-2}| = 1/2 \ne 1$, discharging the `Summable` hypotheses via
-`deformedBinom_summable_of_mul_lt`. -/
+$|q| = |\varphi'_{3,-2}/\varphi_{3,-2}| = 1/2 \ne 1$, discharging the convergence-disk
+`Summable` hypothesis via `deformedBinom_summable_of_mul_lt`. -/
 theorem stDeriv_deformedBinom_right_witness :
     stDeriv 3 (-2) (fun z => deformedBinomSeries 3 (-2) 1 1 1 z ((1 : ℂ) / 2)) 1 =
       genFib 3 (-2) ((1 : ℂ) / 2) *
@@ -706,16 +915,16 @@ theorem stDeriv_deformedBinom_right_witness :
     have hnorm := congrArg norm (sub_eq_zero.mp h0)
     rw [norm_pow, norm_one, show ‖(2 : ℂ)‖ = 2 by norm_num] at hnorm
     linarith [one_lt_pow₀ (by norm_num : (1 : ℝ) < 2) (by omega : k ≠ 0)]
-  have hs : ∀ w : ℂ, Summable (fun k : ℕ =>
+  have hs : Summable (fun k : ℕ =>
       fibonomial 3 (-2) ((1 : ℂ) / 2) k * (1 : ℂ) ^ chooseTwo ((1 : ℂ) / 2 - k) *
-        (1 : ℂ) ^ chooseTwo k * (1 : ℂ) ^ ((1 : ℂ) / 2 - k) * w ^ k) := fun w => by
+        (1 : ℂ) ^ chooseTwo k * (1 : ℂ) ^ ((1 : ℂ) / 2 - k) * ((3 : ℝ) : ℂ) ^ k) := by
     have hsum := deformedBinom_summable_of_mul_lt (u := 1) (v := 1) (by norm_num) hd
-      one_ne_zero hfk (by rw [hφ', hφ]; norm_num) (by norm_num) ((1 : ℂ) / 2) w
+      one_ne_zero hfk (by rw [hφ', hφ]; norm_num) (by norm_num) ((1 : ℂ) / 2) ((3 : ℝ) : ℂ)
     exact (congrArg Summable (funext fun k => by
       rw [deformedBinomCoeff_def]; simp [Complex.one_cpow])).mp hsum
   simpa only [one_mul] using
-    stDeriv_deformedBinom_right hd hfk 1 1 1 one_ne_zero ((1 : ℂ) / 2)
-      (hs (phi 3 (-2) * 1)) (hs (phi' 3 (-2) * 1))
+    stDeriv_deformedBinom_right hd hfk 1 1 1 1 ((1 : ℂ) / 2) (R := 3)
+      (by rw [hφ]; norm_num) (by rw [hφ']; norm_num) hs
 
 end
 

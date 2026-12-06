@@ -32,7 +32,10 @@ singleton fixed-point theorems; and (5) generalized collage bounds.
   `Papers.arxiv_2306_00729.thm31_gifs_existsUnique_commonAttractor`,
   `Papers.arxiv_2306_00729.thm31_gifs_altIterate_tendsto`,
   `Papers.arxiv_2306_00729.cor34_gifs_unique_commonAttractor`,
-  `Papers.arxiv_2306_00729.thm31_of_isSelfComplete`.
+  `Papers.arxiv_2306_00729.thm31_of_isSelfComplete`,
+  `Papers.arxiv_2306_00729.thm31_gifs_isClosedBoundedCommonAttractor`,
+  `Papers.arxiv_2306_00729.thm31_gifs_existsUnique_closedBoundedCommonAttractor`,
+  `Papers.arxiv_2306_00729.thm31_gifs_closedBoundedBasin_eq_univ`.
 - `Papers.arxiv_2306_00729.IsSingletonSubset`, `Papers.arxiv_2306_00729.SingletonSubsets`,
   `Papers.arxiv_2306_00729.singletonMap`,
   `Papers.arxiv_2306_00729.hausdorffDist_singletonMap`.
@@ -61,6 +64,9 @@ singleton fixed-point theorems; and (5) generalized collage bounds.
     `Papers.arxiv_2306_00729.thm31_gifs_existsUnique_commonAttractor`,
     `Papers.arxiv_2306_00729.thm31_gifs_altIterate_tendsto`,
     `Papers.arxiv_2306_00729.thm31_of_isSelfComplete`,
+    `Papers.arxiv_2306_00729.thm31_gifs_isClosedBoundedCommonAttractor`,
+    `Papers.arxiv_2306_00729.thm31_gifs_existsUnique_closedBoundedCommonAttractor`,
+    `Papers.arxiv_2306_00729.thm31_gifs_closedBoundedBasin_eq_univ`,
     `Papers.arxiv_2306_00729.existsUnique_commonFixedPt_of_isSymGenRationalContraction`.
   - Remark 3.2 (`lines 1183–1195`): `Papers.arxiv_2306_00729.IsSingletonSubset`,
     `Papers.arxiv_2306_00729.SingletonSubsets`, `Papers.arxiv_2306_00729.singletonMap`,
@@ -214,6 +220,111 @@ theorem thm31_of_isSelfComplete [Nonempty X] [NeZero N] (hd : IsDislocatedMetric
   ⟨thm31_gifs_existsUnique_commonAttractor hd (hself.isZeroComplete hd) hgifs,
     thm31_gifs_altIterate_tendsto hd (hself.isZeroComplete hd) hgifs⟩
 
+private lemma tendsto_setHutchinsonOp_left_of_gifs [Nonempty X] [NeZero N]
+    (hd : IsDislocatedMetric δ) (hcomp : IsZeroComplete δ) {f g : Fin N → X → X}
+    {α : Fin N → ℝ} (hgifs : IsGIFS δ f g α) (B : ClosedBoundedSubsets δ) :
+    Tendsto (fun k ↦ hausdorffDist δ ((setHutchinsonOp f)^[k] (B : Set X))
+      ((hutchinsonAttractor hd hcomp hgifs).toClosedBoundedSubsets hd : Set X)) atTop (nhds 0) := by
+  let Astar := hutchinsonAttractor hd hcomp hgifs
+  have hTU : setHutchinsonOp f (Astar : Set X) = Astar := by
+    have := congrArg (SetLike.coe : CompactSubsets δ → Set X)
+      (hutchinsonAttractor_left hd hcomp hgifs)
+    simpa [coe_compactHutchinsonOp] using this
+  have hSU : setHutchinsonOp g (Astar : Set X) = Astar := by
+    have := congrArg (SetLike.coe : CompactSubsets δ → Set X)
+      (hutchinsonAttractor_right hd hcomp hgifs)
+    simpa [coe_compactHutchinsonOp] using this
+  have hpow : Tendsto (fun k ↦ (maxFactor α) ^ k * hausdorffDist δ (B : Set X) Astar)
+      atTop (nhds 0) := by
+    simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one hgifs.maxFactor_nonneg
+      hgifs.maxFactor_lt_one).mul_const (hausdorffDist δ (B : Set X) Astar)
+  refine squeeze_zero (fun k ↦ hd.hausdorffDist_nonneg
+    (iterate_setHutchinsonOp_nonempty f B.nonempty k)
+    (iterate_setHutchinsonOp_isBoundedSet hd hgifs B.nonempty B.isBoundedSet k)
+    Astar.nonempty) (fun k ↦ ?_) hpow
+  exact hausdorffDist_iterate_setHutchinsonOp_left_le hd hgifs Astar.nonempty
+    (Astar.isClosedBoundedSet hd).isBoundedSet hSU B.nonempty B.isBoundedSet k
+
+private lemma tendsto_setHutchinsonOp_right_of_gifs [Nonempty X] [NeZero N]
+    (hd : IsDislocatedMetric δ) (hcomp : IsZeroComplete δ) {f g : Fin N → X → X}
+    {α : Fin N → ℝ} (hgifs : IsGIFS δ f g α) (B : ClosedBoundedSubsets δ) :
+    Tendsto (fun k ↦ hausdorffDist δ ((setHutchinsonOp g)^[k] (B : Set X))
+      ((hutchinsonAttractor hd hcomp hgifs).toClosedBoundedSubsets hd : Set X)) atTop (nhds 0) := by
+  let Astar := hutchinsonAttractor hd hcomp hgifs
+  have hTU : setHutchinsonOp f (Astar : Set X) = Astar := by
+    have := congrArg (SetLike.coe : CompactSubsets δ → Set X)
+      (hutchinsonAttractor_left hd hcomp hgifs)
+    simpa [coe_compactHutchinsonOp] using this
+  have hpow : Tendsto (fun k ↦ (maxFactor α) ^ k * hausdorffDist δ (B : Set X) Astar)
+      atTop (nhds 0) := by
+    simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one hgifs.maxFactor_nonneg
+      hgifs.maxFactor_lt_one).mul_const (hausdorffDist δ (B : Set X) Astar)
+  refine squeeze_zero (fun k ↦ hd.hausdorffDist_nonneg
+    (iterate_setHutchinsonOp_nonempty g B.nonempty k)
+    (iterate_setHutchinsonOp_isBoundedSet hd (fun i ↦ (hgifs i).symm hd) B.nonempty
+      B.isBoundedSet k) Astar.nonempty) (fun k ↦ ?_) hpow
+  exact hausdorffDist_iterate_setHutchinsonOp_right_le hd hgifs Astar.nonempty
+    (Astar.isClosedBoundedSet hd).isBoundedSet hTU B.nonempty B.isBoundedSet k
+
+/-- Literal $\mathcal{B}(X)$ version of Theorem 3.1 / Definition 2.4: for any nonempty GIFS on
+a nonempty $0$-complete dislocated metric space $(X, \delta)$, the compact attractor
+`hutchinsonAttractor hd hcomp hgifs` viewed in `ClosedBoundedSubsets δ` is a closed-bounded
+common attractor of `(setHutchinsonOp f, setHutchinsonOp g)`, attracting all $B \in \mathcal{B}(X)$
+in $H_\delta$. -/
+theorem thm31_gifs_isClosedBoundedCommonAttractor [Nonempty X] [NeZero N]
+    (hd : IsDislocatedMetric δ) (hcomp : IsZeroComplete δ) {f g : Fin N → X → X}
+    {α : Fin N → ℝ} (hgifs : IsGIFS δ f g α) :
+    IsClosedBoundedCommonAttractor δ (setHutchinsonOp f) (setHutchinsonOp g)
+      ((hutchinsonAttractor hd hcomp hgifs).toClosedBoundedSubsets hd) := by
+  have hTU : setHutchinsonOp f
+      ((hutchinsonAttractor hd hcomp hgifs).toClosedBoundedSubsets hd : Set X) =
+      (hutchinsonAttractor hd hcomp hgifs).toClosedBoundedSubsets hd := by
+    have := congrArg (SetLike.coe : CompactSubsets δ → Set X)
+      (hutchinsonAttractor_left hd hcomp hgifs)
+    simpa [coe_compactHutchinsonOp] using this
+  have hSU : setHutchinsonOp g
+      ((hutchinsonAttractor hd hcomp hgifs).toClosedBoundedSubsets hd : Set X) =
+      (hutchinsonAttractor hd hcomp hgifs).toClosedBoundedSubsets hd := by
+    have := congrArg (SetLike.coe : CompactSubsets δ → Set X)
+      (hutchinsonAttractor_right hd hcomp hgifs)
+    simpa [coe_compactHutchinsonOp] using this
+  exact IsClosedBoundedCommonAttractor.of_global hTU hSU
+    (fun B k ↦ ⟨iterate_setHutchinsonOp_nonempty f B.nonempty k,
+      iterate_setHutchinsonOp_isBoundedSet hd hgifs B.nonempty B.isBoundedSet k⟩)
+    (fun B k ↦ ⟨iterate_setHutchinsonOp_nonempty g B.nonempty k,
+      iterate_setHutchinsonOp_isBoundedSet hd (fun i ↦ (hgifs i).symm hd)
+        B.nonempty B.isBoundedSet k⟩)
+    (tendsto_setHutchinsonOp_left_of_gifs hd hcomp hgifs)
+    (tendsto_setHutchinsonOp_right_of_gifs hd hcomp hgifs)
+
+/-- Existence and uniqueness of the closed-bounded common attractor in $\mathcal{B}(X)$ for any
+nonempty GIFS on a nonempty $0$-complete dislocated metric space. -/
+theorem thm31_gifs_existsUnique_closedBoundedCommonAttractor [Nonempty X] [NeZero N]
+    (hd : IsDislocatedMetric δ) (hcomp : IsZeroComplete δ) {f g : Fin N → X → X}
+    {α : Fin N → ℝ} (hgifs : IsGIFS δ f g α) :
+    ∃! U : ClosedBoundedSubsets δ,
+      IsClosedBoundedCommonAttractor δ (setHutchinsonOp f) (setHutchinsonOp g) U :=
+  ⟨(hutchinsonAttractor hd hcomp hgifs).toClosedBoundedSubsets hd,
+    thm31_gifs_isClosedBoundedCommonAttractor hd hcomp hgifs,
+    fun _ hU ↦ IsClosedBoundedCommonAttractor.isGIFS_unique hd hgifs hU
+      (thm31_gifs_isClosedBoundedCommonAttractor hd hcomp hgifs)⟩
+
+/-- The closed-bounded basin of attraction of `hutchinsonAttractor hd hcomp hgifs` for a nonempty
+GIFS on a nonempty $0$-complete dislocated metric space is the entire space `Set.univ`. -/
+theorem thm31_gifs_closedBoundedBasin_eq_univ [Nonempty X] [NeZero N]
+    (hd : IsDislocatedMetric δ) (hcomp : IsZeroComplete δ) {f g : Fin N → X → X}
+    {α : Fin N → ℝ} (hgifs : IsGIFS δ f g α) :
+    closedBoundedBasinOfAttraction δ (setHutchinsonOp f) (setHutchinsonOp g)
+      ((hutchinsonAttractor hd hcomp hgifs).toClosedBoundedSubsets hd) = Set.univ :=
+  closedBoundedBasinOfAttraction_eq_univ_of_global
+    (fun B k ↦ ⟨iterate_setHutchinsonOp_nonempty f B.nonempty k,
+      iterate_setHutchinsonOp_isBoundedSet hd hgifs B.nonempty B.isBoundedSet k⟩)
+    (fun B k ↦ ⟨iterate_setHutchinsonOp_nonempty g B.nonempty k,
+      iterate_setHutchinsonOp_isBoundedSet hd (fun i ↦ (hgifs i).symm hd)
+        B.nonempty B.isBoundedSet k⟩)
+    (tendsto_setHutchinsonOp_left_of_gifs hd hcomp hgifs)
+    (tendsto_setHutchinsonOp_right_of_gifs hd hcomp hgifs)
+
 end GIFSCommonAttractor
 
 /-! ### Singleton Hyperspace $\mathcal{S}(X)$ and Induced Singleton Operators -/
@@ -276,12 +387,12 @@ def toCompactSubsets (U : SingletonSubsets δ) : CompactSubsets δ :=
 
 lemma toCompactSubsets_def (U : SingletonSubsets δ) :
     U.toCompactSubsets = ⟨(U : Set X), U.isSingleton.isCompactNonemptySet δ⟩ := by
-  unfold toCompactSubsets; rfl
+  cases U; unfold toCompactSubsets; rfl
 
 @[simp]
 lemma coe_toCompactSubsets (U : SingletonSubsets δ) :
     ((U.toCompactSubsets : CompactSubsets δ) : Set X) = (U : Set X) := by
-  rw [toCompactSubsets_def]; rfl
+  rw [toCompactSubsets_def U]; rfl
 
 @[simp]
 lemma toCompactSubsets_singleton (x : X) :
@@ -301,12 +412,12 @@ def singletonMap (f : X → X) (U : SingletonSubsets δ) : SingletonSubsets δ :
 lemma singletonMap_def (f : X → X) (U : SingletonSubsets δ) :
     singletonMap f U = ⟨f '' (U : Set X), by
       rcases U.isSingleton with ⟨x, hx⟩; exact ⟨f x, by rw [hx, image_singleton]⟩⟩ := by
-  unfold singletonMap; rfl
+  cases U; unfold singletonMap; rfl
 
 @[simp, grind =]
 lemma coe_singletonMap (f : X → X) (U : SingletonSubsets δ) :
     ((singletonMap f U : SingletonSubsets δ) : Set X) = f '' (U : Set X) := by
-  rw [singletonMap_def]; rfl
+  rw [singletonMap_def f U]; rfl
 
 @[simp]
 lemma singletonMap_singleton (f : X → X) (x : X) :
@@ -318,8 +429,8 @@ lemma singletonMap_singleton (f : X → X) (x : X) :
 $\tau_\delta^{\mathrm{HS}}$-continuity. -/
 theorem toCompactSubsets_singletonMap (f : X → X)
     (hf : @Continuous X X (hsTopology δ) (hsTopology δ) f) (U : SingletonSubsets δ) :
-    (singletonMap f U).toCompactSubsets = U.toCompactSubsets.image f hf :=
-  SetLike.coe_injective rfl
+    (singletonMap f U).toCompactSubsets = U.toCompactSubsets.image f hf := by
+  cases U; exact SetLike.coe_injective rfl
 
 /-- When all component maps of a finite family equal $f$,
 `Papers.arxiv_2306_00729.hutchinsonOp` restricts on $\mathcal{S}(X)$ to

@@ -31,7 +31,7 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
 /-!
-# Semi-Discrete R2CH Scheme, Conservation Laws, Local Well-Posedness, and Erratum Witness
+# Semi-Discrete R2CH Scheme, Conservation Laws, Local Well-Posedness, and Counterexample
 
 This module formalizes the semi-discrete finite-difference scheme for the periodic
 rotation-two-component Camassa-Holm (R2CH) system on `ZMod M`, its semi-discrete invariants
@@ -63,13 +63,13 @@ and counterexample for `Ω ≠ 0`.
 ## Source correspondence
 
 * `arXiv:2304.05679v1` (`template.tex`):
-  * Section `\ref{sec2}` (lines 149–253): semi-discrete scheme `\eqref{eq2.1}`–`\eqref{eq2.3}`,
-    invariants `\eqref{eq2.5}`–`\eqref{eq2.7}`, intermediate identities
-    `\eqref{eq2.9}`–`\eqref{eq2.11}`, and Theorem `\ref{Theorem2_1}`.
+  * Section 2 (lines 149–253): semi-discrete scheme Eqs. (2.1)–(2.3) (lines 152–161),
+    invariants Eqs. (2.4)–(2.6) (lines 176–180), intermediate identities Eqs. (2.7)–(2.9)
+    (lines 205–226), and Theorem 2.1 (lines 182–187).
 
 ## Formalization Notes
 
-* Theorem `\ref{Theorem2_1}` (Part III, lines 182–187 and proof lines 236–251) asserts
+* Theorem 2.1 (Part III, lines 182–187 and proof lines 236–251) asserts
   $\frac{d}{dt} E(t) = 0$ for $\sigma = 1$ without requiring $\Omega = 0$; the exact derivative
   contains `omegaEnergyResidual` and fails to vanish for $\Omega = 1 / 10 \in [0, 1/4)$, as
   certified by `semiDiscrete_energy_not_conserved_of_omega_ne_zero`.

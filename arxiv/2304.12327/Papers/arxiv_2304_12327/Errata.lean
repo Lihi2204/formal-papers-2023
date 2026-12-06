@@ -62,21 +62,21 @@ together with sharp repaired formulations for four mathematical discrepancies in
   `maximizer_satisfies_ge_not_le`, `witnessOutput1`, `witnessLikelihood1`,
   `counterexample_theorem3_reversed_inequality`, `asymptotic_maximizer_ge_of_tendsto`.
 
-## Source correspondence & errata
+## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2304.12327v1`):
-1. **Section 2 (`\label{sec:2}`, lines 238–248)**: `B_\epsilon(P)` tests against unbounded
+1. **Section 2 (lines 238–248)**: `B_\epsilon(P)` tests against unbounded
    `f \in C_b(Q)` (`| \int_Q f d\tilde{P} - \int_Q f dP | < \epsilon`) and equates this with
    `\rho(P, \tilde{P}) < \epsilon` (line 245); scaling `f` gives `B_\epsilon(P) = {P}`.
-2. **Section 4 (`\label{sec:4}`, Theorem 2, lines 367–378)**: Product CDF identifiability at
+2. **Section 4 (Theorem 2, lines 367–378)**: Product CDF identifiability at
    fixed `m` (line 370) and the Kiefer–Wolfowitz bound (line 375) allow `u_{0,i} = 0` for all
    `i \ge 1`, causing every global maximizer to concentrate at a single Dirac atom at Prohorov
    distance `1 / 2` from `P_0` a.s.
-3. **Section 2 (`\ref{eq.Ptilde}`, line 272) & Section 5 (`\ref{eq.PhatnmNM}`, Theorem 3 line
+3. **Section 2 (Eq. (6), line 272) & Section 5 (Eq. (13), Theorem 3 line
    400, line 434)**: Rational weights `p_j \in [0, 1] \cap \mathbb{Q}` make `\mathcal{P}_M(Q)`
    non-compact (`p^* = (9 - \sqrt{39})/6 \notin \mathbb{Q}`), and `p_j \in \mathbb{R}^+ =
    (0, \infty)` (line 434) excludes boundary maximizers such as `(1, 0)`.
-4. **Section 5 (`\label{sec:5}`, `\ref{eq.inequality}` line 414, line 420)**: The proof writes
+4. **Section 5 (Eq. (14), line 414 and line 420)**: The proof writes
    `\mathcal{L}^N(\hat{P}^N) \le \mathcal{L}^N(P_M)` and `\mathcal{L}(\hat{P}) \le \mathcal{L}(P)`
    for a maximizer `\hat{P}^N`, reversing the required `\ge` inequalities.
 -/

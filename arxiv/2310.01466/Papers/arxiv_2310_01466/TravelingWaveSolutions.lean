@@ -11,6 +11,7 @@ module
 -/
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import PaperLib.Analysis.SpecialFunctions.LambertW
 public import Papers.arxiv_2310_01466.SelfSimilarReduction
 
 import Mathlib.Analysis.Calculus.Deriv.Add
@@ -32,11 +33,11 @@ Barna and Mátyás (`arXiv:2310.01466v1`).
 
 ## Main declarations
 
-- **Traveling wave Ansatz and reduced ODE**:
-  - `travelingWaveAnsatz`: $C(x,t) = g(x + c t)$.
-  - `IsTravelingWavePowerLawODE`: reduced ODE.
+- **Traveling wave Ansatz and reduced ODE (Eqs. (29)–(31))**:
+  - `travelingWaveAnsatz`: $C(x,t) = g(x + c t)$ (Eq. (29)).
+  - `IsTravelingWavePowerLawODE`: reduced ODE (Eq. (31)).
   - `isPowerLawDiffusionSol_travelingWaveAnsatz_iff`: PDE–ODE equivalence along $\omega = x + c t$.
-- **First integral and implicit quadrature (Eq. 531)**:
+- **First integral and implicit quadrature (Eq. (32), line 531)**:
   - `travelingWaveMomentum`: $a g(\omega)^n g'(\omega) - \rho c_p c g(\omega)$.
   - `isTravelingWavePowerLawODE_iff_deriv_travelingWaveMomentum_eq_zero`,
     `travelingWaveQuadrature_deriv_eq_one`.
@@ -44,22 +45,30 @@ Barna and Mátyás (`arXiv:2310.01466v1`).
   - `travelingWaveLinearFront`, `isTravelingWavePowerLawODE_travelingWaveLinearFront`,
     `isPowerLawDiffusionSol_travelingWaveLinearFront` (`n = 0`).
   - `travelingWaveLinearCondImplicit`, `hasDerivAt_travelingWaveLinearCondImplicit`,
-    `isTravelingWavePowerLawODE_of_travelingWaveLinearCondImplicit` (`n = 1`).
+    `isTravelingWavePowerLawODE_of_travelingWaveLinearCondImplicit`,
+    `travelingWaveLinearCondLambertWShape`, `travelingWaveLinearCondLambertWSol`,
+    `isPowerLawDiffusionSol_travelingWaveLinearCondLambertWSol`,
+    `tendsto_travelingWaveLinearCondLambertWShape_atTop` (`n = 1`, via `Real.lambertW`).
   - `travelingWaveNegOneShape`, `travelingWaveNegOneSol`,
     `isTravelingWavePowerLawODE_travelingWaveNegOneShape`,
-    `isPowerLawDiffusionSol_travelingWaveNegOneSol` (`n = -1`, ,
-    ), plus strict positivity and PDE verification on Figure 3.
+    `isPowerLawDiffusionSol_travelingWaveNegOneSol` (`n = -1`, Eqs. (33)–(34)), plus strict
+    positivity and PDE verification on Figure 3 (lines 571–576).
 
 ## Source correspondence
 
-* `non-linear-diffusion-5h.tex`, Subsection 2.4
-  (, , Eq. 531, , , and
-  Figure 3 ).
+* `non-linear-diffusion-5h.tex`, Subsection 2.4 (lines 504–577: Eqs. (29)–(34) and Figure 3).
 
 ## Formalization Notes
 
-* None in this module; see `README.md#formalization-notes` for discrepancies in
-  Subsection 2.3.
+* For $n = 1$, the paper mentions only in prose (lines 536–537) that the solution is expressible
+  via the Lambert-$W$ function ("with the pure argument of $\omega$ plus a function of $\omega$")
+  and diverges at large $x, t$. Inverting Eq. (32) at $n = 1$ yields the implicit logarithmic
+  relation `travelingWaveLinearCondImplicit` and the exact Lambert-$W$ branch
+  $g(\omega) = -\frac{c_1 a}{\rho c_p c}\bigl(1 + W_0(-\frac{1}{c_1 a}
+  e^{-1 - (\rho c_p c)^2 (\omega + c_2) / (c_1 a^2)})\bigr)$
+  (`travelingWaveLinearCondLambertWShape`), whose ODE/PDE satisfaction and divergence to
+  $+\infty$ as $\omega \to +\infty$ (for $\rho c_p c > 0, c_1 < 0, a > 0$) are proved here.
+* See `README.md#formalization-notes` for notes on Subsection 2.3.
 -/
 
 public section
@@ -158,7 +167,7 @@ theorem isPowerLawDiffusionSol_travelingWaveAnsatz_iff {ρ cp c a n x t : ℝ} {
   have hlhs : ρ * cp * (c * deriv g (x + c * t)) = ρ * cp * c * deriv g (x + c * t) := by ring
   rw [hlhs]
 
-/-! ### First integral and implicit quadrature equation (Eq. 531) -/
+/-! ### First integral and implicit quadrature equation (Eq. (32), line 531) -/
 
 /-- First integral $a g(\omega)^n g'(\omega) - \rho c_p c g(\omega)$ associated with the
 traveling wave ODE. -/
@@ -203,8 +212,8 @@ theorem isTravelingWavePowerLawODE_iff_deriv_travelingWaveMomentum_eq_zero
   rw [isTravelingWavePowerLawODE_iff,
     (hasDerivAt_travelingWaveMomentum hg_pos hg_at hg'_at).deriv, sub_eq_zero, eq_comm]
 
-/-- Differentiated form of the implicit quadrature equation (Eq. 531): when the first integral
-equals $c_1 a$ and $c_1 a + g(\omega) \rho c_p c \ne 0$,
+/-- Differentiated form of the implicit quadrature equation (Eq. (32), line 531): when the first
+integral equals $c_1 a$ and $c_1 a + g(\omega) \rho c_p c \ne 0$,
 $\frac{a g(\omega)^n}{c_1 a + g(\omega) \rho c_p c} g'(\omega) = 1$. -/
 theorem travelingWaveQuadrature_deriv_eq_one {ρ cp c a n c₁ ω : ℝ} {g : ℝ → ℝ}
     (hmom : travelingWaveMomentum ρ cp c a n g ω = c₁ * a)
@@ -276,7 +285,7 @@ theorem isPowerLawDiffusionSol_travelingWaveLinearFront {ρ cp c a A B x t : ℝ
 /-! ### Case `n = 1` logarithmic / Lambert-W implicit solution -/
 
 /-- Implicit integral relation for the linear-conductivity ($n = 1$) traveling wave
-(Eq. 531 at $n = 1$, whose inversion yields the Lambert-$W$ form in Subsection 2.4):
+(Eq. (32), line 531 at $n = 1$, whose inversion yields the Lambert-$W$ form in Subsection 2.4):
 $\frac{a}{\rho c_p c} y - \frac{c_1 a^2}{(\rho c_p c)^2} \ln \lvert c_1 a + \rho c_p c y \rvert
   - \omega - c_2$. -/
 noncomputable def travelingWaveLinearCondImplicit (ρ cp c a c₁ c₂ y ω : ℝ) : ℝ :=
@@ -369,9 +378,272 @@ theorem isTravelingWavePowerLawODE_of_travelingWaveLinearCondImplicit
   exact (isTravelingWavePowerLawODE_iff_deriv_travelingWaveMomentum_eq_zero
     hg_pos hg_at hg'_at).mpr hderiv_zero
 
+/-- Explicit Lambert-$W$ traveling wave profile for $n = 1$ (inverting Eq. (32), Subsection 2.4):
+$g(\omega) = -\frac{c_1 a}{\rho c_p c}\left(1 + W_0\!\left(-\frac{1}{c_1 a}
+  e^{-1 - \frac{(\rho c_p c)^2}{c_1 a^2}(\omega + c_2)}\right)\right)$. -/
+noncomputable def travelingWaveLinearCondLambertWShape (ρ cp c a c₁ c₂ ω : ℝ) : ℝ :=
+  -(c₁ * a / (ρ * cp * c)) *
+    (1 + Real.lambertW
+      (-(1 / (c₁ * a)) * Real.exp (-1 - (ρ * cp * c) ^ 2 / (c₁ * a ^ 2) * (ω + c₂))))
+
+/-- Explicit Lambert-$W$ spacetime solution $C(x,t) = g(x + c t)$ for the $n = 1$ power-law
+diffusion equation (Subsection 2.4). -/
+noncomputable def travelingWaveLinearCondLambertWSol (ρ cp c a c₁ c₂ x t : ℝ) : ℝ :=
+  travelingWaveLinearCondLambertWShape ρ cp c a c₁ c₂ (x + c * t)
+
+private lemma linearCondLambertW_den_pos {ρ cp c a c₁ c₂ ω : ℝ}
+    (hc₁ : c₁ ≠ 0) (ha : a ≠ 0) (hρcpc : ρ * cp * c ≠ 0)
+    (hz : -Real.exp (-1) <
+      -(1 / (c₁ * a)) * Real.exp (-1 - (ρ * cp * c) ^ 2 / (c₁ * a ^ 2) * (ω + c₂))) :
+    0 < c₁ * a + ρ * cp * c * travelingWaveLinearCondLambertWShape ρ cp c a c₁ c₂ ω := by
+  set z := -(1 / (c₁ * a)) * Real.exp (-1 - (ρ * cp * c) ^ 2 / (c₁ * a ^ 2) * (ω + c₂))
+  have hden_eq : c₁ * a + ρ * cp * c * travelingWaveLinearCondLambertWShape ρ cp c a c₁ c₂ ω =
+      -c₁ * a * Real.lambertW z := by
+    change c₁ * a + ρ * cp * c * (-(c₁ * a / (ρ * cp * c)) * (1 + Real.lambertW z)) =
+      -c₁ * a * Real.lambertW z
+    rw [show ρ * cp * c * (-(c₁ * a / (ρ * cp * c)) * (1 + Real.lambertW z)) =
+      -(ρ * cp * c * (c₁ * a / (ρ * cp * c)) * (1 + Real.lambertW z)) by ring,
+      mul_div_cancel₀ _ hρcpc]
+    ring
+  rw [hden_eq]
+  rcases lt_or_gt_of_ne (mul_ne_zero hc₁ ha) with hneg | hpos
+  · have hz_pos : 0 < z := by
+      dsimp [z]
+      exact mul_pos (neg_pos.mpr (one_div_neg.mpr hneg)) (Real.exp_pos _)
+    have hw_pos : 0 < Real.lambertW z := Real.lambertW_pos hz_pos
+    nlinarith
+  · have hz_neg : z < 0 := by
+      dsimp [z]
+      exact mul_neg_of_neg_of_pos (neg_neg_iff_pos.mpr (one_div_pos.mpr hpos)) (Real.exp_pos _)
+    have hw_neg : Real.lambertW z < 0 :=
+      not_le.mp ((Real.lambertW_nonneg_iff hz.le).not.mpr (not_le_of_gt hz_neg))
+    nlinarith
+
+/-- `travelingWaveLinearCondLambertWShape` satisfies the $n = 1$ implicit logarithmic quadrature
+`travelingWaveLinearCondImplicit` on its Lambert-$W$ domain. -/
+theorem travelingWaveLinearCondImplicit_lambertWShape {ρ cp c a c₁ c₂ ω : ℝ}
+    (hc₁ : c₁ ≠ 0) (ha : a ≠ 0) (hρcpc : ρ * cp * c ≠ 0)
+    (hz : -Real.exp (-1) <
+      -(1 / (c₁ * a)) * Real.exp (-1 - (ρ * cp * c) ^ 2 / (c₁ * a ^ 2) * (ω + c₂))) :
+    travelingWaveLinearCondImplicit ρ cp c a c₁ c₂
+      (travelingWaveLinearCondLambertWShape ρ cp c a c₁ c₂ ω) ω = 0 := by
+  set z := -(1 / (c₁ * a)) * Real.exp (-1 - (ρ * cp * c) ^ 2 / (c₁ * a ^ 2) * (ω + c₂))
+  set w := Real.lambertW z
+  have hden_pos := linearCondLambertW_den_pos hc₁ ha hρcpc hz
+  have hden_eq : c₁ * a + ρ * cp * c * travelingWaveLinearCondLambertWShape ρ cp c a c₁ c₂ ω =
+      -c₁ * a * w := by
+    change c₁ * a + ρ * cp * c * (-(c₁ * a / (ρ * cp * c)) * (1 + w)) = -c₁ * a * w
+    rw [show ρ * cp * c * (-(c₁ * a / (ρ * cp * c)) * (1 + w)) =
+      -(ρ * cp * c * (c₁ * a / (ρ * cp * c)) * (1 + w)) by ring, mul_div_cancel₀ _ hρcpc]
+    ring
+  have hu_pos : 0 < -c₁ * a * w := hden_eq ▸ hden_pos
+  have hexp_eq : (-c₁ * a * w) * Real.exp w =
+      Real.exp (-1 - (ρ * cp * c) ^ 2 / (c₁ * a ^ 2) * (ω + c₂)) := by
+    have hmul := Real.lambertW_mul_exp hz.le
+    calc
+      (-c₁ * a * w) * Real.exp w = -(c₁ * a) * (w * Real.exp w) := by ring
+      _ = -(c₁ * a) * z := by rw [hmul]
+      _ = Real.exp (-1 - (ρ * cp * c) ^ 2 / (c₁ * a ^ 2) * (ω + c₂)) := by
+        dsimp [z]; field_simp [hc₁, ha]
+  have hlog_eq : Real.log (-c₁ * a * w) + w =
+      -1 - (ρ * cp * c) ^ 2 / (c₁ * a ^ 2) * (ω + c₂) := by
+    have h1 := congrArg Real.log hexp_eq
+    rw [Real.log_mul hu_pos.ne' (Real.exp_pos w).ne', Real.log_exp, Real.log_exp] at h1
+    exact h1
+  rw [travelingWaveLinearCondImplicit_apply, hden_eq, abs_of_pos hu_pos]
+  have hy_eq : travelingWaveLinearCondLambertWShape ρ cp c a c₁ c₂ ω =
+      -(c₁ * a / (ρ * cp * c)) * (1 + w) := rfl
+  have hsub : Real.log (-c₁ * a * w) =
+      -1 - (ρ * cp * c) ^ 2 / (c₁ * a ^ 2) * (ω + c₂) - w := by linarith
+  have hρ : ρ ≠ 0 := left_ne_zero_of_mul (left_ne_zero_of_mul hρcpc)
+  have hcp : cp ≠ 0 := right_ne_zero_of_mul (left_ne_zero_of_mul hρcpc)
+  have hc : c ≠ 0 := right_ne_zero_of_mul hρcpc
+  rw [hy_eq, hsub]
+  field_simp [hc₁, ha, hρ, hcp, hc]
+  ring
+
+/-- Strict positivity of `travelingWaveLinearCondLambertWShape` when
+`-(c₁ * a / (ρ * cp * c)) > 0` on the Lambert-$W$ domain. -/
+theorem travelingWaveLinearCondLambertWShape_pos {ρ cp c a c₁ c₂ ω : ℝ}
+    (hpref : 0 < -(c₁ * a / (ρ * cp * c)))
+    (hz : -Real.exp (-1) <
+      -(1 / (c₁ * a)) * Real.exp (-1 - (ρ * cp * c) ^ 2 / (c₁ * a ^ 2) * (ω + c₂))) :
+    0 < travelingWaveLinearCondLambertWShape ρ cp c a c₁ c₂ ω := by
+  have hw := Real.lambertW_neg_one_lt hz
+  exact mul_pos hpref (by linarith)
+
+/-- `travelingWaveLinearCondLambertWShape` solves the $n = 1$ reduced traveling wave ODE on its
+positive Lambert-$W$ domain. -/
+theorem isTravelingWavePowerLawODE_travelingWaveLinearCondLambertWShape
+    {ρ cp c a c₁ c₂ ω : ℝ}
+    (hc₁ : c₁ ≠ 0) (ha : a ≠ 0) (hρcpc : ρ * cp * c ≠ 0)
+    (hpref : 0 < -(c₁ * a / (ρ * cp * c)))
+    (hz : -Real.exp (-1) <
+      -(1 / (c₁ * a)) * Real.exp (-1 - (ρ * cp * c) ^ 2 / (c₁ * a ^ 2) * (ω + c₂))) :
+    IsTravelingWavePowerLawODE ρ cp c a 1
+      (travelingWaveLinearCondLambertWShape ρ cp c a c₁ c₂) ω := by
+  let z : ℝ → ℝ := fun ξ ↦
+    -(1 / (c₁ * a)) * Real.exp (-1 - (ρ * cp * c) ^ 2 / (c₁ * a ^ 2) * (ξ + c₂))
+  let z' : ℝ → ℝ := fun ξ ↦
+    -(1 / (c₁ * a)) * (Real.exp (-1 - (ρ * cp * c) ^ 2 / (c₁ * a ^ 2) * (ξ + c₂)) *
+      (-((ρ * cp * c) ^ 2 / (c₁ * a ^ 2))))
+  have hz_cont : Continuous z := by dsimp [z]; fun_prop
+  have hz_nhds : ∀ᶠ ξ in 𝓝 ω, -Real.exp (-1) < z ξ :=
+    hz_cont.continuousAt.eventually (eventually_gt_nhds hz)
+  have hz_deriv : ∀ ξ : ℝ, HasDerivAt z (z' ξ) ξ := fun ξ ↦ by
+    have hlin : HasDerivAt
+        (fun τ : ℝ ↦ -1 - (ρ * cp * c) ^ 2 / (c₁ * a ^ 2) * (τ + c₂))
+        (-((ρ * cp * c) ^ 2 / (c₁ * a ^ 2))) ξ := by
+      simpa using (((hasDerivAt_id ξ).add_const c₂).const_mul
+        ((ρ * cp * c) ^ 2 / (c₁ * a ^ 2))).const_sub (-1 : ℝ)
+    exact (hlin.exp.const_mul (-(1 / (c₁ * a)))).congr_deriv (by ring)
+  have hg_deriv : ∀ᶠ ξ in 𝓝 ω,
+      HasDerivAt (travelingWaveLinearCondLambertWShape ρ cp c a c₁ c₂)
+        (-(c₁ * a / (ρ * cp * c)) *
+          ((Real.exp (-Real.lambertW (z ξ)) / (1 + Real.lambertW (z ξ))) * z' ξ)) ξ := by
+    filter_upwards [hz_nhds] with ξ hξ
+    have hW := (Real.hasDerivAt_lambertW hξ).comp ξ (hz_deriv ξ)
+    exact ((hW.const_add 1).const_mul (-(c₁ * a / (ρ * cp * c)))).congr_of_eventuallyEq
+      (Eventually.of_forall fun _ ↦ rfl)
+  have hg_nhds : ∀ᶠ ξ in 𝓝 ω,
+      DifferentiableAt ℝ (travelingWaveLinearCondLambertWShape ρ cp c a c₁ c₂) ξ :=
+    hg_deriv.mono fun ξ hξ ↦ hξ.differentiableAt
+  have hg'_at : DifferentiableAt ℝ
+      (deriv (travelingWaveLinearCondLambertWShape ρ cp c a c₁ c₂)) ω := by
+    have hev : deriv (travelingWaveLinearCondLambertWShape ρ cp c a c₁ c₂) =ᶠ[𝓝 ω]
+        fun ξ ↦ -(c₁ * a / (ρ * cp * c)) *
+          ((Real.exp (-Real.lambertW (z ξ)) / (1 + Real.lambertW (z ξ))) * z' ξ) :=
+      hg_deriv.mono fun ξ hξ ↦ hξ.deriv
+    have hWz : DifferentiableAt ℝ (fun ξ ↦ Real.lambertW (z ξ)) ω :=
+      ((Real.hasDerivAt_lambertW hz).comp ω (hz_deriv ω)).differentiableAt
+    have hden_ne : 1 + Real.lambertW (z ω) ≠ 0 := by linarith [Real.lambertW_neg_one_lt hz]
+    have hz'_diff : DifferentiableAt ℝ z' ω := by dsimp [z']; fun_prop
+    have hprod_diff : DifferentiableAt ℝ
+        (fun ξ ↦ -(c₁ * a / (ρ * cp * c)) *
+          ((Real.exp (-Real.lambertW (z ξ)) / (1 + Real.lambertW (z ξ))) * z' ξ)) ω :=
+      ((hWz.neg.exp.div ((differentiableAt_const 1).add hWz) hden_ne).mul hz'_diff).const_mul
+        (-(c₁ * a / (ρ * cp * c)))
+    exact hprod_diff.congr_of_eventuallyEq hev
+  have himpl : ∀ᶠ ξ in 𝓝 ω,
+      travelingWaveLinearCondImplicit ρ cp c a c₁ c₂
+        (travelingWaveLinearCondLambertWShape ρ cp c a c₁ c₂ ξ) ξ = 0 :=
+    hz_nhds.mono fun ξ hξ ↦ travelingWaveLinearCondImplicit_lambertWShape hc₁ ha hρcpc hξ
+  exact isTravelingWavePowerLawODE_of_travelingWaveLinearCondImplicit hρcpc
+    (travelingWaveLinearCondLambertWShape_pos hpref hz)
+    (linearCondLambertW_den_pos hc₁ ha hρcpc hz).ne' hg_nhds hg'_at himpl
+
+/-- `travelingWaveLinearCondLambertWSol` solves the power-law diffusion PDE at $n = 1$ on its
+positive Lambert-$W$ domain. -/
+theorem isPowerLawDiffusionSol_travelingWaveLinearCondLambertWSol
+    {ρ cp c a c₁ c₂ x t : ℝ}
+    (hc₁ : c₁ ≠ 0) (ha : a ≠ 0) (hρcpc : ρ * cp * c ≠ 0)
+    (hpref : 0 < -(c₁ * a / (ρ * cp * c)))
+    (hz : -Real.exp (-1) <
+      -(1 / (c₁ * a)) * Real.exp (-1 - (ρ * cp * c) ^ 2 / (c₁ * a ^ 2) * (x + c * t + c₂))) :
+    IsPowerLawDiffusionSol ρ cp a 1
+      (travelingWaveLinearCondLambertWSol ρ cp c a c₁ c₂) x t := by
+  let z : ℝ → ℝ := fun ξ ↦
+    -(1 / (c₁ * a)) * Real.exp (-1 - (ρ * cp * c) ^ 2 / (c₁ * a ^ 2) * (ξ + c₂))
+  let z' : ℝ → ℝ := fun ξ ↦
+    -(1 / (c₁ * a)) * (Real.exp (-1 - (ρ * cp * c) ^ 2 / (c₁ * a ^ 2) * (ξ + c₂)) *
+      (-((ρ * cp * c) ^ 2 / (c₁ * a ^ 2))))
+  have hz_cont : Continuous z := by dsimp [z]; fun_prop
+  have hz_nhds : ∀ᶠ ξ in 𝓝 (x + c * t), -Real.exp (-1) < z ξ :=
+    hz_cont.continuousAt.eventually (eventually_gt_nhds hz)
+  have hz_deriv : ∀ ξ : ℝ, HasDerivAt z (z' ξ) ξ := fun ξ ↦ by
+    have hlin : HasDerivAt
+        (fun τ : ℝ ↦ -1 - (ρ * cp * c) ^ 2 / (c₁ * a ^ 2) * (τ + c₂))
+        (-((ρ * cp * c) ^ 2 / (c₁ * a ^ 2))) ξ := by
+      simpa using (((hasDerivAt_id ξ).add_const c₂).const_mul
+        ((ρ * cp * c) ^ 2 / (c₁ * a ^ 2))).const_sub (-1 : ℝ)
+    exact (hlin.exp.const_mul (-(1 / (c₁ * a)))).congr_deriv (by ring)
+  have hg_deriv : ∀ᶠ ξ in 𝓝 (x + c * t),
+      HasDerivAt (travelingWaveLinearCondLambertWShape ρ cp c a c₁ c₂)
+        (-(c₁ * a / (ρ * cp * c)) *
+          ((Real.exp (-Real.lambertW (z ξ)) / (1 + Real.lambertW (z ξ))) * z' ξ)) ξ := by
+    filter_upwards [hz_nhds] with ξ hξ
+    have hW := (Real.hasDerivAt_lambertW hξ).comp ξ (hz_deriv ξ)
+    exact ((hW.const_add 1).const_mul (-(c₁ * a / (ρ * cp * c)))).congr_of_eventuallyEq
+      (Eventually.of_forall fun _ ↦ rfl)
+  have hg_nhds : ∀ᶠ ξ in 𝓝 (x + c * t),
+      DifferentiableAt ℝ (travelingWaveLinearCondLambertWShape ρ cp c a c₁ c₂) ξ :=
+    hg_deriv.mono fun ξ hξ ↦ hξ.differentiableAt
+  have hg'_at : DifferentiableAt ℝ
+      (deriv (travelingWaveLinearCondLambertWShape ρ cp c a c₁ c₂)) (x + c * t) := by
+    have hev : deriv (travelingWaveLinearCondLambertWShape ρ cp c a c₁ c₂) =ᶠ[𝓝 (x + c * t)]
+        fun ξ ↦ -(c₁ * a / (ρ * cp * c)) *
+          ((Real.exp (-Real.lambertW (z ξ)) / (1 + Real.lambertW (z ξ))) * z' ξ) :=
+      hg_deriv.mono fun ξ hξ ↦ hξ.deriv
+    have hWz : DifferentiableAt ℝ (fun ξ ↦ Real.lambertW (z ξ)) (x + c * t) :=
+      ((Real.hasDerivAt_lambertW hz).comp (x + c * t) (hz_deriv (x + c * t))).differentiableAt
+    have hden_ne : 1 + Real.lambertW (z (x + c * t)) ≠ 0 := by
+      linarith [Real.lambertW_neg_one_lt hz]
+    have hz'_diff : DifferentiableAt ℝ z' (x + c * t) := by dsimp [z']; fun_prop
+    have hprod_diff : DifferentiableAt ℝ
+        (fun ξ ↦ -(c₁ * a / (ρ * cp * c)) *
+          ((Real.exp (-Real.lambertW (z ξ)) / (1 + Real.lambertW (z ξ))) * z' ξ)) (x + c * t) :=
+      ((hWz.neg.exp.div ((differentiableAt_const 1).add hWz) hden_ne).mul hz'_diff).const_mul
+        (-(c₁ * a / (ρ * cp * c)))
+    exact hprod_diff.congr_of_eventuallyEq hev
+  change IsPowerLawDiffusionSol ρ cp a 1
+    (travelingWaveAnsatz c (travelingWaveLinearCondLambertWShape ρ cp c a c₁ c₂)) x t
+  rw [isPowerLawDiffusionSol_travelingWaveAnsatz_iff
+    (travelingWaveLinearCondLambertWShape_pos hpref hz) hg_nhds hg'_at]
+  exact isTravelingWavePowerLawODE_travelingWaveLinearCondLambertWShape hc₁ ha hρcpc hpref hz
+
+/-- Divergence of the $n = 1$ Lambert-$W$ traveling wave profile as $\omega \to +\infty$ when
+$\rho c_p c > 0$, $c_1 < 0$, and $a > 0$ (Subsection 2.4, line 537). -/
+theorem tendsto_travelingWaveLinearCondLambertWShape_atTop {ρ cp c a c₁ c₂ : ℝ}
+    (hρcpc : 0 < ρ * cp * c) (hc₁ : c₁ < 0) (ha : 0 < a) :
+    Tendsto (travelingWaveLinearCondLambertWShape ρ cp c a c₁ c₂) atTop atTop := by
+  have hc₁a : c₁ * a < 0 := mul_neg_of_neg_of_pos hc₁ ha
+  have hslope : 0 < -(ρ * cp * c) ^ 2 / (c₁ * a ^ 2) := by
+    have hnum : 0 < (ρ * cp * c) ^ 2 := sq_pos_of_ne_zero hρcpc.ne'
+    have hden : c₁ * a ^ 2 < 0 := mul_neg_of_neg_of_pos hc₁ (sq_pos_of_pos ha)
+    exact div_pos_of_neg_of_neg (neg_neg_iff_pos.mpr hnum) hden
+  have harg : Tendsto
+      (fun ω : ℝ ↦ -(1 / (c₁ * a)) * Real.exp (-1 - (ρ * cp * c) ^ 2 / (c₁ * a ^ 2) * (ω + c₂)))
+      atTop atTop := by
+    have hexp_arg : Tendsto
+        (fun ω : ℝ ↦ -1 - (ρ * cp * c) ^ 2 / (c₁ * a ^ 2) * (ω + c₂)) atTop atTop := by
+      have heq : (fun ω : ℝ ↦ -1 - (ρ * cp * c) ^ 2 / (c₁ * a ^ 2) * (ω + c₂)) =
+          fun ω ↦ (-(ρ * cp * c) ^ 2 / (c₁ * a ^ 2)) * ω +
+            (-1 - (ρ * cp * c) ^ 2 / (c₁ * a ^ 2) * c₂) := by ext ω; ring
+      rw [heq]
+      exact (tendsto_id.const_mul_atTop hslope).atTop_add tendsto_const_nhds
+    exact (Real.tendsto_exp_atTop.comp hexp_arg).const_mul_atTop
+      (neg_pos.mpr (one_div_neg.mpr hc₁a))
+  have hW : Tendsto
+      (fun ω : ℝ ↦ 1 + Real.lambertW
+        (-(1 / (c₁ * a)) * Real.exp (-1 - (ρ * cp * c) ^ 2 / (c₁ * a ^ 2) * (ω + c₂))))
+      atTop atTop :=
+    tendsto_const_nhds.add_atTop (Real.tendsto_lambertW_atTop.comp harg)
+  have hpref : 0 < -(c₁ * a / (ρ * cp * c)) :=
+    neg_pos.mpr (div_neg_of_neg_of_pos hc₁a hρcpc)
+  exact hW.const_mul_atTop hpref
+
+/-- Non-vacuity witness for the $n = 1$ traveling wave: at `(ρ, cp, c, a, c₁, c₂) =
+(1, 1, 1, 1, -1, 0)`, `travelingWaveLinearCondLambertWSol` is strictly positive and solves
+`IsPowerLawDiffusionSol 1 1 1 1` globally for all `x t : ℝ`. -/
+theorem isPowerLawDiffusionSol_travelingWaveLinearCondLambertWSol_witness (x t : ℝ) :
+    0 < travelingWaveLinearCondLambertWSol 1 1 1 1 (-1) 0 x t ∧
+      IsPowerLawDiffusionSol 1 1 1 1
+        (travelingWaveLinearCondLambertWSol 1 1 1 1 (-1) 0) x t := by
+  have hz : -Real.exp (-1) <
+      -(1 / ((-1 : ℝ) * 1)) *
+        Real.exp (-1 - (1 * 1 * 1 : ℝ) ^ 2 / ((-1) * 1 ^ 2) * (x + 1 * t + 0)) := by
+    have hpos : 0 < -(1 / ((-1 : ℝ) * 1)) *
+        Real.exp (-1 - (1 * 1 * 1 : ℝ) ^ 2 / ((-1) * 1 ^ 2) * (x + 1 * t + 0)) := by
+      rw [show -(1 / ((-1 : ℝ) * 1)) = 1 by norm_num, one_mul]
+      exact Real.exp_pos _
+    linarith [Real.exp_pos (-1 : ℝ)]
+  exact ⟨travelingWaveLinearCondLambertWShape_pos (by norm_num) hz,
+    isPowerLawDiffusionSol_travelingWaveLinearCondLambertWSol
+      (by norm_num) (by norm_num) (by norm_num) (by norm_num) hz⟩
+
 /-! ### Case `n = -1` closed-form solution -/
 
-/-- Closed-form traveling wave profile for $n = -1$:
+/-- Closed-form traveling wave profile for $n = -1$ (Eq. (33), line 542):
 $g(\omega) = e^{-(\omega + c_2)/(c_1 a)} / (c_1 \rho c_p c \, e^{-(\omega + c_2)/(c_1 a)} - 1)$. -/
 noncomputable def travelingWaveNegOneShape (ρ cp c a c₁ c₂ ω : ℝ) : ℝ :=
   Real.exp (-(ω + c₂) / (c₁ * a)) /

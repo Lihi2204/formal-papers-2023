@@ -11,8 +11,10 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2304_11792.HardyBounds
+public import Papers.arxiv_2304_11792.Operators
+public import Papers.arxiv_2304_11792.RadialKernelEngine
 
+import Papers.arxiv_2304_11792.HardyBounds
 import TauCeti.Analysis.SpecialFunctions.Pow.Integral
 import TauCeti.MeasureTheory.Constructions.HaarToSphere
 import TauCeti.MeasureTheory.Integral.MinkowskiIntegral
@@ -20,32 +22,32 @@ import TauCeti.MeasureTheory.Integral.MinkowskiIntegral
 /-!
 # Sharp Mixed Radial–Angular Bounds for Weighted Hardy and Cesàro Operators on $\mathbf{H}_n$
 
-This module formalizes Theorems 3 and 4 (`\label{thm3}` and `\label{thm4}`, `main.tex:287-374`)
-of Hang–Li–Yan (`arXiv:2304.11792`), establishing the sharp mixed radial–angular operator norms
+This module formalizes Theorems 3 and 4 (`main.tex:287-374`)
+of Hang–Li–Yan (`arXiv:2304.11792v1`), establishing the sharp mixed radial–angular operator norms
 of the weighted Heisenberg Hardy operator $\mathcal{H}_{hw}$ and the weighted Heisenberg Cesàro
 operator $\mathcal{H}^*_{hw}$ from $L^p_{|x|_h} L^{\bar p_1}_\theta(\mathbf{H}_n)$ to
 $L^p_{|x|_h} L^{\bar p_2}_\theta(\mathbf{H}_n)$.
 
 ## Main declarations
 
-* `Papers.«arxiv-2304.11792».weightedHardyOp_mixedLp_le`,
-  `Papers.«arxiv-2304.11792».weightedHardyOp_radial_mixedLp_le`,
-  `Papers.«arxiv-2304.11792».weightedHardyOp_extremizer_lower`,
-  `Papers.«arxiv-2304.11792».weightedHardyOp_sharp_bound`,
-  `Papers.«arxiv-2304.11792».weightedHardyOp_sharp_bound_gamma` (`\label{thm3}`).
-* `Papers.«arxiv-2304.11792».weightedCesaroOp_mixedLp_le`,
-  `Papers.«arxiv-2304.11792».weightedCesaroOp_radial_mixedLp_le`,
-  `Papers.«arxiv-2304.11792».weightedCesaroOp_extremizer_lower`,
-  `Papers.«arxiv-2304.11792».weightedCesaroOp_sharp_bound`,
-  `Papers.«arxiv-2304.11792».weightedCesaroOp_sharp_bound_gamma` (`\label{thm4}`).
+* `Papers.arxiv_2304_11792.weightedHardyOp_mixedLp_le`,
+  `Papers.arxiv_2304_11792.weightedHardyOp_radial_mixedLp_le`,
+  `Papers.arxiv_2304_11792.weightedHardyOp_extremizer_lower`,
+  `Papers.arxiv_2304_11792.weightedHardyOp_sharp_bound`,
+  `Papers.arxiv_2304_11792.weightedHardyOp_sharp_bound_gamma` (Theorem 3).
+* `Papers.arxiv_2304_11792.weightedCesaroOp_mixedLp_le`,
+  `Papers.arxiv_2304_11792.weightedCesaroOp_radial_mixedLp_le`,
+  `Papers.arxiv_2304_11792.weightedCesaroOp_extremizer_lower`,
+  `Papers.arxiv_2304_11792.weightedCesaroOp_sharp_bound`,
+  `Papers.arxiv_2304_11792.weightedCesaroOp_sharp_bound_gamma` (Theorem 4).
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2304.11792`, Section 3):
-  * Theorem 3 (`\label{thm3}`, `main.tex:287-293`): `weightedHardyOp_mixedLp_le`,
+* `main.tex` (`arXiv:2304.11792v1`, Section 3):
+  * Theorem 3 (`main.tex:287-293`): `weightedHardyOp_mixedLp_le`,
     `weightedHardyOp_extremizer_lower`, `weightedHardyOp_sharp_bound`,
     `weightedHardyOp_sharp_bound_gamma`.
-  * Theorem 4 (`\label{thm4}`, `main.tex:294-374`): `weightedCesaroOp_mixedLp_le`,
+  * Theorem 4 (`main.tex:294-374`): `weightedCesaroOp_mixedLp_le`,
     `weightedCesaroOp_extremizer_lower`, `weightedCesaroOp_sharp_bound`,
     `weightedCesaroOp_sharp_bound_gamma`.
 
@@ -56,18 +58,21 @@ $L^p_{|x|_h} L^{\bar p_2}_\theta(\mathbf{H}_n)$.
   $\mathcal{H}^*_{hw} f$ equals that of its spherical average for non-radial $f$. Since
   $\mathcal{H}_{hw}$ and $\mathcal{H}^*_{hw}$ act purely radially and preserve angular factors
   $u(\theta)$, they are unbounded when $\bar p_2 > \bar p_1$ (see
-  `Papers/arxiv-2304.11792/ErrataCounterexamples.lean` and `README.md#formalization-notes`), while
+  `Papers/arxiv_2304_11792/ErrataCounterexamples.lean` and `README.md#formalization-notes`), while
   for
   $1 \le \bar p_2 \le \bar p_1 < \infty$ the exact norm formulas of Theorems 3 and 4 hold (and for
   radial inputs $f(\eta) = g_0(|\eta|_{\mathbf{H}_n})$ they hold for all $1 \le \bar p_1,
   \bar p_2 < \infty$).
 * In `main.tex:288` and `295`, `$n \le 2$` is a typographical error for $n \ge 1$ (and the
   sphere-area forms hold for all $n \in \mathbb{N}$).
-* In `main.tex:290, 297, 315, 325`, the written formula has an extra factor of $Q^{1/\bar p_2 -
-  1/\bar p_1}$ multiplying $|\mathbf{S}_{\mathbf{H}_n}|^{1/\bar p_2 - 1/\bar p_1}$.
+* In `main.tex:290, 297, 315, 325`, substituting $\Omega_Q^{\text{paper}} = 2\,\Omega_Q$ into
+  $(Q\,\Omega_Q)^{1/\bar p_2 - 1/\bar p_1} = |\mathbf{S}_{\mathbf{H}_n}|^{1/\bar p_2 -
+  1/\bar p_1}$ yields $(2\,|\mathbf{S}_{\mathbf{H}_n}|)^{1/\bar p_2 - 1/\bar p_1}$,
+  introducing an extra factor of $2^{1/\bar p_2 - 1/\bar p_1}$ multiplying
+  $|\mathbf{S}_{\mathbf{H}_n}|^{1/\bar p_2 - 1/\bar p_1}$.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function HeisenbergGroupN MeasureTheory Metric Set Topology
 open scoped ENNReal NNReal
@@ -78,24 +83,24 @@ namespace Papers.arxiv_2304_11792
 
 section SharedWeightedEngine
 
-private lemma weightedIntegral_ae_eq_measurable {n : ℕ} {f : HeisenbergGroupN n → ℝ}
+private lemma weightedIntegral_ae_eq_measurable {n : ℕ} {f : HeisenbergGroupN n → ℂ}
     (hf : AEStronglyMeasurable f (volume : Measure (HeisenbergGroupN n)))
     {k : ℝ → ℝ} (hk : Measurable k) {lam : ℝ → ℝ} (hlam_meas : Measurable lam)
     (hlam_pos : ∀ t ∈ Set.Ioo (0 : ℝ) 1, 0 < lam t) :
     ((fun η : HeisenbergGroupN n ↦
-        ∫ t in Set.Ioo (0 : ℝ) 1, k t * f (dilation (lam t) η)) =ᵐ[volume]
+        ∫ t in Set.Ioo (0 : ℝ) 1, k t • f (dilation (lam t) η)) =ᵐ[volume]
       fun η : HeisenbergGroupN n ↦
-        ∫ t in Set.Ioo (0 : ℝ) 1, k t * hf.mk f (dilation (lam t) η)) ∧
+        ∫ t in Set.Ioo (0 : ℝ) 1, k t • hf.mk f (dilation (lam t) η)) ∧
     Measurable (fun η : HeisenbergGroupN n ↦
-      ∫ t in Set.Ioo (0 : ℝ) 1, k t * hf.mk f (dilation (lam t) η)) := by
-  let fm : HeisenbergGroupN n → ℝ := hf.mk f
+      ∫ t in Set.Ioo (0 : ℝ) 1, k t • hf.mk f (dilation (lam t) η)) := by
+  let fm : HeisenbergGroupN n → ℂ := hf.mk f
   have hfm_meas : Measurable fm := hf.measurable_mk
   have hfm_ae : f =ᵐ[volume] fm := hf.ae_eq_mk
   have hg_m_meas : Measurable (fun η : HeisenbergGroupN n ↦
-      ∫ t in Set.Ioo (0 : ℝ) 1, k t * fm (dilation (lam t) η)) := by
+      ∫ t in Set.Ioo (0 : ℝ) 1, k t • fm (dilation (lam t) η)) := by
     have hjoint : Measurable (fun q : HeisenbergGroupN n × ℝ ↦
-        k q.2 * fm (dilation (lam q.2) q.1)) :=
-      (hk.comp measurable_snd).mul
+        k q.2 • fm (dilation (lam q.2) q.1)) :=
+      (hk.comp measurable_snd).smul
         (hfm_meas.comp (continuous_dilation_prod.measurable.comp
           ((hlam_meas.comp measurable_snd).prodMk measurable_fst)))
     exact hjoint.stronglyMeasurable.integral_prod_right'.measurable
@@ -148,7 +153,7 @@ private lemma weightedIntegral_ae_eq_measurable {n : ℕ} {f : HeisenbergGroupN 
   rw [hnot]
 
 private lemma measurable_eLpNorm_dilation_sphere {n : ℕ} {Y : Type*} [MeasurableSpace Y]
-    {fm : HeisenbergGroupN n → ℝ} (hfm_meas : Measurable fm)
+    {fm : HeisenbergGroupN n → ℂ} (hfm_meas : Measurable fm)
     {lam : Y → ℝ} (hlam_meas : Measurable lam) (pBar : ℝ≥0∞) :
     Measurable (fun q : Set.Ioi (0 : ℝ) × Y ↦
       eLpNorm (fun ω : Metric.sphere (1 : HeisenbergGroupN n) 1 ↦
@@ -172,9 +177,9 @@ private lemma eLpNorm_dilation_sphere_le {n : ℕ} {Y : Type*} [MeasurableSpace 
     {pBar : ℝ} (hpBar : 1 ≤ pBar)
     {K lam : Y → ℝ} (hK_meas : Measurable K) (hK_nonneg : ∀ y, 0 ≤ K y)
     (hlam_meas : Measurable lam)
-    {fm : HeisenbergGroupN n → ℝ} (hfm_meas : Measurable fm)
+    {fm : HeisenbergGroupN n → ℂ} (hfm_meas : Measurable fm)
     {H : HeisenbergGroupN n → ℝ} (hH_meas : Measurable H)
-    (hH_eq : ∀ η : HeisenbergGroupN n, H η = ∫ y, K y * |fm (dilation (lam y) η)| ∂ν)
+    (hH_eq : ∀ η : HeisenbergGroupN n, H η = ∫ y, K y * ‖fm (dilation (lam y) η)‖ ∂ν)
     (r : Set.Ioi (0 : ℝ)) :
     eLpNorm (fun ω : Metric.sphere (1 : HeisenbergGroupN n) 1 ↦
       koranyiPolarPullback H (ω, r)) (ENNReal.ofReal pBar) (koranyiSurfaceMeasure n) ≤
@@ -212,8 +217,8 @@ private lemma eLpNorm_dilation_sphere_le {n : ℕ} {Y : Type*} [MeasurableSpace 
     rw [koranyiPolarPullback_apply, hH_eq]
     refine (eNorm_integral_le_lintegral_eNorm _).trans (lintegral_mono fun y ↦ ?_)
     dsimp only [F₁]
-    rw [dilation_dilation, Real.eNorm_eq_ofReal_abs, abs_mul, abs_of_nonneg (hK_nonneg y),
-      abs_abs, ENNReal.ofReal_mul (hK_nonneg y), ← Real.eNorm_eq_ofReal_abs]
+    rw [dilation_dilation, eNorm_mul, Real.eNorm_eq_ofReal_abs, abs_of_nonneg (hK_nonneg y),
+      eNorm_norm]
   have hmink1 := TauCeti.lintegral_Lp_lintegral_le (μ := koranyiSurfaceMeasure n) (ν := ν)
     hF₁_meas.aemeasurable hpBar
   have hrhs1 : (∫⁻ y, (∫⁻ ω : Metric.sphere (1 : HeisenbergGroupN n) 1, F₁ ω y ^ pBar
@@ -259,11 +264,11 @@ private lemma weightedDilationIntegral_mixedLp_le {n : ℕ} {Y : Type*} [Measura
     {K lam : Y → ℝ} (hK_meas : Measurable K) (hK_nonneg : ∀ y, 0 ≤ K y)
     (hlam_meas : Measurable lam) (hlam_pos : ∀ y, 0 < lam y)
     (hK_int : Integrable (fun y ↦ K y * lam y ^ (-((2 * n + 2 : ℝ) / p))) ν)
-    {Tf : HeisenbergGroupN n → ℝ} {f : HeisenbergGroupN n → ℝ}
+    {Tf : HeisenbergGroupN n → ℂ} {f : HeisenbergGroupN n → ℂ}
     (hf : MemKoranyiMixedLp f (ENNReal.ofReal p) (ENNReal.ofReal pBar))
     (hTf_meas : AEStronglyMeasurable Tf (volume : Measure (HeisenbergGroupN n)))
     (hdom : ∀ η : HeisenbergGroupN n,
-      ‖Tf η‖ ≤ ∫ y, K y * |hf.aestronglyMeasurable.mk f (dilation (lam y) η)| ∂ν) :
+      ‖Tf η‖ ≤ ∫ y, K y * ‖hf.aestronglyMeasurable.mk f (dilation (lam y) η)‖ ∂ν) :
     MemKoranyiMixedLp Tf (ENNReal.ofReal p) (ENNReal.ofReal pBar) ∧
     koranyiMixedLpNorm Tf (ENNReal.ofReal p) (ENNReal.ofReal pBar) ≤
       (∫ y, K y * lam y ^ (-((2 * n + 2 : ℝ) / p)) ∂ν) *
@@ -272,13 +277,13 @@ private lemma weightedDilationIntegral_mixedLp_le {n : ℕ} {Y : Type*} [Measura
   have hp0 : ENNReal.ofReal p ≠ 0 := (ENNReal.ofReal_pos.mpr hp_pos).ne'
   have hptop : ENNReal.ofReal p ≠ ∞ := ENNReal.ofReal_ne_top
   have hp_toReal : (ENNReal.ofReal p).toReal = p := ENNReal.toReal_ofReal hp_pos.le
-  let fm : HeisenbergGroupN n → ℝ := hf.aestronglyMeasurable.mk f
+  let fm : HeisenbergGroupN n → ℂ := hf.aestronglyMeasurable.mk f
   have hfm_meas : Measurable fm := hf.aestronglyMeasurable.measurable_mk
   have hfm_ae : f =ᵐ[volume] fm := hf.aestronglyMeasurable.ae_eq_mk
-  let H : HeisenbergGroupN n → ℝ := fun η ↦ ∫ y, K y * |fm (dilation (lam y) η)| ∂ν
+  let H : HeisenbergGroupN n → ℝ := fun η ↦ ∫ y, K y * ‖fm (dilation (lam y) η)‖ ∂ν
   have hH_meas : Measurable H := by
     have hjoint : Measurable (fun q : HeisenbergGroupN n × Y ↦
-        K q.2 * |fm (dilation (lam q.2) q.1)|) :=
+        K q.2 * ‖fm (dilation (lam q.2) q.1)‖) :=
       (hK_meas.comp measurable_snd).mul
         ((hfm_meas.comp (continuous_dilation_prod.measurable.comp
           ((hlam_meas.comp measurable_snd).prodMk measurable_fst))).norm)
@@ -545,7 +550,7 @@ theorem weightedHardyOp_mixedLp_le {n : ℕ} {w : ℝ → ℝ}
     {p pBar₁ pBar₂ : ℝ} (hp : 1 < p) (hpBar₂ : 1 ≤ pBar₂) (hpBar₂_le : pBar₂ ≤ pBar₁)
     (hw_int : IntegrableOn (fun t : ℝ ↦ t ^ (-((2 * n + 2 : ℝ) / p)) * w t)
       (Set.Ioo (0 : ℝ) 1) volume)
-    {f : HeisenbergGroupN n → ℝ}
+    {f : HeisenbergGroupN n → ℂ}
     (hf : MemKoranyiMixedLp f (ENNReal.ofReal p) (ENNReal.ofReal pBar₁)) :
     MemKoranyiMixedLp (weightedHardyOp n w f) (ENNReal.ofReal p) (ENNReal.ofReal pBar₂) ∧
     koranyiMixedLpNorm (weightedHardyOp n w f) (ENNReal.ofReal p) (ENNReal.ofReal pBar₂) ≤
@@ -578,23 +583,23 @@ theorem weightedHardyOp_mixedLp_le {n : ℕ} {w : ℝ → ℝ}
     hw_int.congr_fun hK_eq.symm measurableSet_Ioo
   obtain ⟨hae_eq, hgm_meas⟩ := weightedIntegral_ae_eq_measurable hf₂.aestronglyMeasurable
     hw_meas hlam_meas (fun t ht ↦ by simp only [lam, ht.1, ↓reduceIte])
-  let gm : HeisenbergGroupN n → ℝ := fun η ↦
-    ∫ t in Set.Ioo (0 : ℝ) 1, w t * hf₂.aestronglyMeasurable.mk f (dilation (lam t) η)
+  let gm : HeisenbergGroupN n → ℂ := fun η ↦
+    ∫ t in Set.Ioo (0 : ℝ) 1, w t • hf₂.aestronglyMeasurable.mk f (dilation (lam t) η)
   have hTf_eq : weightedHardyOp n w f =ᵐ[volume] gm := by
     filter_upwards [hae_eq] with η hη
     rw [weightedHardyOp_def]
-    calc ∫ t in Set.Ioo (0 : ℝ) 1, f (dilation t η) * w t
-        = ∫ t in Set.Ioo (0 : ℝ) 1, w t * f (dilation (lam t) η) := by
+    calc ∫ t in Set.Ioo (0 : ℝ) 1, w t • f (dilation t η)
+        = ∫ t in Set.Ioo (0 : ℝ) 1, w t • f (dilation (lam t) η) := by
           refine setIntegral_congr_fun measurableSet_Ioo fun t ht ↦ ?_
-          simp only [lam, ht.1, ↓reduceIte, mul_comm]
+          simp only [lam, ht.1, ↓reduceIte]
       _ = gm η := hη
   have hdom : ∀ η : HeisenbergGroupN n,
-      ‖gm η‖ ≤ ∫ t, K t * |hf₂.aestronglyMeasurable.mk f (dilation (lam t) η)| ∂ν := fun η ↦ by
+      ‖gm η‖ ≤ ∫ t, K t * ‖hf₂.aestronglyMeasurable.mk f (dilation (lam t) η)‖ ∂ν := fun η ↦ by
     dsimp only [gm]
-    rw [Real.norm_eq_abs]
-    refine (abs_integral_le_integral_abs).trans (le_of_eq ?_)
+    refine (norm_integral_le_integral_norm _).trans (le_of_eq ?_)
     refine setIntegral_congr_fun measurableSet_Ioo fun t ht ↦ ?_
-    simp only [K, lam, ht, ht.1, ↓reduceIte, abs_mul, abs_of_nonneg (hw_nonneg t ht)]
+    simp only [K, lam, ht, ht.1, ↓reduceIte, norm_smul, Real.norm_eq_abs,
+      abs_of_nonneg (hw_nonneg t ht)]
   obtain ⟨hmem_gm, hle_gm⟩ := weightedDilationIntegral_mixedLp_le hp hpBar₂ hK_meas hK_nonneg
     hlam_meas hlam_pos hK_int hf₂ hgm_meas.aestronglyMeasurable hdom
   refine ⟨hmem_gm.congr_ae hTf_eq.symm, ?_⟩
@@ -630,7 +635,7 @@ theorem weightedHardyOp_radial_mixedLp_le {n : ℕ} {w : ℝ → ℝ}
     {p pBar₁ pBar₂ : ℝ} (hp : 1 < p) (hpBar₁ : 1 ≤ pBar₁) (hpBar₂ : 1 ≤ pBar₂)
     (hw_int : IntegrableOn (fun t : ℝ ↦ t ^ (-((2 * n + 2 : ℝ) / p)) * w t)
       (Set.Ioo (0 : ℝ) 1) volume)
-    {g₀ : ℝ → ℝ} (hg₀ : Measurable g₀)
+    {g₀ : ℝ → ℂ} (hg₀ : Measurable g₀)
     (hf : MemKoranyiMixedLp (fun η : HeisenbergGroupN n ↦ g₀ (koranyiNorm η))
       (ENNReal.ofReal p) (ENNReal.ofReal pBar₁)) :
     MemKoranyiMixedLp (weightedHardyOp n w (fun η ↦ g₀ (koranyiNorm η)))
@@ -711,8 +716,9 @@ theorem weightedHardyOp_extremizer_lower {n : ℕ} {w : ℝ → ℝ}
     (hε0 : 0 < ε) (hε1 : ε < 1) :
     (ε ^ ε * ∫ t in Set.Ioo ε 1, t ^ (-((2 * n + 2 : ℝ) / p) - ε) * w t) *
         koranyiSphereArea n ^ (pBar₂⁻¹ - pBar₁⁻¹) *
-        koranyiMixedLpNorm (extremizerFn n p ε) (ENNReal.ofReal p) (ENNReal.ofReal pBar₁) ≤
-      koranyiMixedLpNorm (weightedHardyOp n w (extremizerFn n p ε))
+        koranyiMixedLpNorm (fun η ↦ (extremizerFn n p ε η : ℂ))
+          (ENNReal.ofReal p) (ENNReal.ofReal pBar₁) ≤
+      koranyiMixedLpNorm (weightedHardyOp n w (fun η ↦ (extremizerFn n p ε η : ℂ)))
         (ENNReal.ofReal p) (ENNReal.ofReal pBar₂) := by
   have hp_pos : 0 < p := zero_lt_one.trans hp
   have hpBar₁_pos : 0 < pBar₁ := zero_lt_one.trans_le hpBar₁
@@ -725,14 +731,9 @@ theorem weightedHardyOp_extremizer_lower {n : ℕ} {w : ℝ → ℝ}
   let tailFn : HeisenbergGroupN n → ℝ := fun η ↦
     Set.indicator (Set.Ioi ε⁻¹) (fun r ↦ r ^ (-((2 * n + 2 : ℝ) / p + ε))) (koranyiNorm η)
   have hpt : ∀ η : HeisenbergGroupN n,
-      ‖(c₀ • tailFn) η‖ ≤ ‖weightedHardyOp n w (extremizerFn n p ε) η‖ := by
+      ‖(c₀ • tailFn) η‖ ≤ ‖weightedHardyOp n w (fun ζ ↦ (extremizerFn n p ε ζ : ℂ)) η‖ := by
     intro η
     simp only [Pi.smul_apply, smul_eq_mul]
-    have hH_nonneg : 0 ≤ weightedHardyOp n w (extremizerFn n p ε) η := by
-      rw [weightedHardyOp_def]
-      refine setIntegral_nonneg measurableSet_Ioo fun t ht ↦ mul_nonneg ?_ (hw_nonneg t ht)
-      rw [extremizerFn_def, extremizerProfile_def]
-      exact Set.indicator_nonneg (fun r _ ↦ Real.rpow_nonneg (koranyiNorm_nonneg _) _) _
     by_cases hnorm : ε⁻¹ < koranyiNorm η
     · have hinv1 : 1 < ε⁻¹ := (one_lt_inv₀ hε0).mpr hε1
       have hη_pos : 0 < koranyiNorm η := lt_trans (lt_trans zero_lt_one hinv1) hnorm
@@ -772,6 +773,12 @@ theorem weightedHardyOp_extremizer_lower {n : ℕ} {w : ℝ → ℝ}
           exact mul_le_of_le_one_right (Real.rpow_nonneg ht.1.le _) hη_rpow
         · rw [Set.indicator_of_notMem hm1]
           exact Real.rpow_nonneg ht.1.le _
+      have hF_nonneg : 0 ≤ ∫ t in Set.Ioo (0 : ℝ) 1, F_int t :=
+        setIntegral_nonneg measurableSet_Ioo fun t ht ↦ by
+          dsimp only [F_int]
+          refine mul_nonneg ?_ (hw_nonneg t ht)
+          rw [extremizerFn_def, extremizerProfile_def]
+          exact Set.indicator_nonneg (fun r _ ↦ Real.rpow_nonneg (koranyiNorm_nonneg _) _) _
       have hmono_set : ∫ t in Set.Ioo ε 1, F_int t ≤ ∫ t in Set.Ioo (0 : ℝ) 1, F_int t := by
         refine setIntegral_mono_set hF_int_on ?_
           (ae_of_all _ fun _ hx ↦ Set.Ioo_subset_Ioo_left hε0.le hx)
@@ -800,27 +807,35 @@ theorem weightedHardyOp_extremizer_lower {n : ℕ} {w : ℝ → ℝ}
       have hsub_int : c₀ * tailFn η = ∫ t in Set.Ioo ε 1, F_int t := by
         rw [setIntegral_congr_fun measurableSet_Ioo hF_eq_Ioo, integral_const_mul, htail_val,
           mul_comm]
-      have hle_H : c₀ * tailFn η ≤ weightedHardyOp n w (extremizerFn n p ε) η := by
-        rw [hsub_int, weightedHardyOp_def]
-        exact hmono_set
+      have hH_val : weightedHardyOp n w (fun ζ ↦ (extremizerFn n p ε ζ : ℂ)) η =
+          ((∫ t in Set.Ioo (0 : ℝ) 1, F_int t : ℝ) : ℂ) := by
+        rw [weightedHardyOp_def]
+        have hcongr : ∀ t : ℝ,
+            w t • (extremizerFn n p ε (dilation t η) : ℂ) = ((F_int t : ℝ) : ℂ) := fun t ↦ by
+          dsimp only [F_int]
+          rw [Complex.real_smul, Complex.ofReal_mul, mul_comm]
+        simp_rw [hcongr]
+        exact integral_ofReal
       have h0_le : 0 ≤ c₀ * tailFn η :=
         mul_nonneg hc₀_nonneg
           (Set.indicator_nonneg (fun r _ ↦ Real.rpow_nonneg (koranyiNorm_nonneg η) _) _)
-      rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg h0_le, abs_of_nonneg hH_nonneg]
-      exact hle_H
+      rw [hH_val, Complex.norm_real, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg h0_le,
+        abs_of_nonneg hF_nonneg, hsub_int]
+      exact hmono_set
     · have hm : koranyiNorm η ∉ Set.Ioi ε⁻¹ := hnorm
       simp only [tailFn, Set.indicator_of_notMem hm, mul_zero, norm_zero, norm_nonneg]
   have htail_meas : AEStronglyMeasurable (c₀ • tailFn)
       (volume : Measure (HeisenbergGroupN n)) :=
     (measurable_const.mul (((measurable_id.pow_const _).indicator measurableSet_Ioi).comp
       measurable_koranyiNorm)).aestronglyMeasurable
-  have hmem_H : MemKoranyiMixedLp (weightedHardyOp n w (extremizerFn n p ε))
+  have hmem_H : MemKoranyiMixedLp (weightedHardyOp n w (fun η ↦ (extremizerFn n p ε η : ℂ)))
       (ENNReal.ofReal p) (ENNReal.ofReal pBar₂) :=
     (weightedHardyOp_radial_mixedLp_le hw_meas hw_nonneg hp hpBar₁ hpBar₂ hw_int
-      (measurable_extremizerProfile n p ε)
-      (memKoranyiMixedLp_extremizerFn n hp_pos hε0 (ENNReal.ofReal pBar₁))).1
+      (Complex.continuous_ofReal.measurable.comp (measurable_extremizerProfile n p ε))
+      ((memKoranyiMixedLp_ofReal_iff _ _ _).mpr
+        (memKoranyiMixedLp_extremizerFn n hp_pos hε0 (ENNReal.ofReal pBar₁)))).1
   have hnorm_mono := koranyiMixedLpNorm_mono_ae
-    (f := c₀ • tailFn) (g := weightedHardyOp n w (extremizerFn n p ε))
+    (f := c₀ • tailFn) (g := weightedHardyOp n w (fun η ↦ (extremizerFn n p ε η : ℂ)))
     htail_meas (ae_of_all _ hpt) hmem_H.eKoranyiMixedLpNorm_ne_top
   have htail_norm : koranyiMixedLpNorm (c₀ • tailFn) (ENNReal.ofReal p) (ENNReal.ofReal pBar₂) =
       c₀ * (koranyiSphereArea n ^ (pBar₂⁻¹ - pBar₁⁻¹) * (ε ^ ε) *
@@ -835,12 +850,13 @@ theorem weightedHardyOp_extremizer_lower {n : ℕ} {w : ℝ → ℝ}
     congr 1
     exact tailRadialNorm_rpow n hp_pos hε0 hpBar₁_pos hpBar₂_pos
   rw [htail_norm] at hnorm_mono
+  rw [koranyiMixedLpNorm_ofReal]
   calc (ε ^ ε * c₀) * koranyiSphereArea n ^ (pBar₂⁻¹ - pBar₁⁻¹) *
         koranyiMixedLpNorm (extremizerFn n p ε) (ENNReal.ofReal p) (ENNReal.ofReal pBar₁)
       = c₀ * (koranyiSphereArea n ^ (pBar₂⁻¹ - pBar₁⁻¹) * (ε ^ ε) *
           koranyiMixedLpNorm (extremizerFn n p ε) (ENNReal.ofReal p) (ENNReal.ofReal pBar₁)) := by
         ring
-    _ ≤ koranyiMixedLpNorm (weightedHardyOp n w (extremizerFn n p ε))
+    _ ≤ koranyiMixedLpNorm (weightedHardyOp n w (fun η ↦ (extremizerFn n p ε η : ℂ)))
           (ENNReal.ofReal p) (ENNReal.ofReal pBar₂) := hnorm_mono
 
 /-- **Sharp mixed radial–angular operator norm of $\mathcal{H}_{hw}$ (Theorem 3, sphere-area
@@ -875,14 +891,17 @@ theorem weightedHardyOp_sharp_bound {n : ℕ} {w : ℝ → ℝ}
     simpa [c, mul_comm] using hlim
   exact mixedOpNorm_eq_of_le_and_tendsto hp0 ENNReal.ofReal_ne_top hpBar₁_ne0
     (fun f hf ↦ (weightedHardyOp_mixedLp_le hw_meas hw_nonneg hp hpBar₂ hpBar₂_le hw_int hf).2)
-    zero_lt_one (fun ε ↦ extremizerFn n p ε) c
-    (fun ε hε0' _ ↦ memKoranyiMixedLp_extremizerFn n hp_pos hε0' _)
-    (fun ε hε0' _ ↦ koranyiMixedLpNorm_extremizerFn_ne_zero n hp_pos hε0' hpBar₁_pos)
+    zero_lt_one (fun ε η ↦ (extremizerFn n p ε η : ℂ)) c
+    (fun ε hε0' _ ↦ (memKoranyiMixedLp_ofReal_iff _ _ _).mpr
+      (memKoranyiMixedLp_extremizerFn n hp_pos hε0' _))
+    (fun ε hε0' _ ↦ by
+      rw [koranyiMixedLpNorm_ofReal]
+      exact koranyiMixedLpNorm_extremizerFn_ne_zero n hp_pos hε0' hpBar₁_pos)
     (fun ε hε0' hε1' ↦
       weightedHardyOp_extremizer_lower hw_meas hw_nonneg hp hpBar₁ hpBar₂ hw_int hε0' hε1')
     htend
 
-/-- **Theorem 3 (`\label{thm3}`, `main.tex:287-293`)**: closed-form Gamma-function expression
+/-- **Theorem 3 (`main.tex:287-293`)**: closed-form Gamma-function expression
 for the sharp mixed radial–angular operator norm of $\mathcal{H}_{hw}$ for $n \ge 1$,
 $1 < p < \infty$, $1 \le \bar p_2 \le \bar p_1 < \infty$, and a measurable weight $w \ge 0$
 with $\int_0^1 t^{-Q/p} w(t)\,dt < \infty$:
@@ -926,7 +945,7 @@ theorem weightedCesaroOp_mixedLp_le {n : ℕ} {w : ℝ → ℝ}
     {p pBar₁ pBar₂ : ℝ} (hp : 1 < p) (hpBar₂ : 1 ≤ pBar₂) (hpBar₂_le : pBar₂ ≤ pBar₁)
     (hw_int : IntegrableOn (fun t : ℝ ↦ t ^ (-((2 * n + 2 : ℝ) * (1 - 1 / p))) * w t)
       (Set.Ioo (0 : ℝ) 1) volume)
-    {f : HeisenbergGroupN n → ℝ}
+    {f : HeisenbergGroupN n → ℂ}
     (hf : MemKoranyiMixedLp f (ENNReal.ofReal p) (ENNReal.ofReal pBar₁)) :
     MemKoranyiMixedLp (weightedCesaroOp n w f) (ENNReal.ofReal p) (ENNReal.ofReal pBar₂) ∧
     koranyiMixedLpNorm (weightedCesaroOp n w f) (ENNReal.ofReal p) (ENNReal.ofReal pBar₂) ≤
@@ -969,27 +988,25 @@ theorem weightedCesaroOp_mixedLp_le {n : ℕ} {w : ℝ → ℝ}
     hw_int.congr_fun hK_eq.symm measurableSet_Ioo
   obtain ⟨hae_eq, hgm_meas⟩ := weightedIntegral_ae_eq_measurable hf₂.aestronglyMeasurable
     hk_meas hlam_meas (fun t ht ↦ by simp only [lam, ht.1, ↓reduceIte]; exact inv_pos.mpr ht.1)
-  let gm : HeisenbergGroupN n → ℝ := fun η ↦
-    ∫ t in Set.Ioo (0 : ℝ) 1, k t * hf₂.aestronglyMeasurable.mk f (dilation (lam t) η)
+  let gm : HeisenbergGroupN n → ℂ := fun η ↦
+    ∫ t in Set.Ioo (0 : ℝ) 1, k t • hf₂.aestronglyMeasurable.mk f (dilation (lam t) η)
   have hTf_eq : weightedCesaroOp n w f =ᵐ[volume] gm := by
     filter_upwards [hae_eq] with η hη
     rw [weightedCesaroOp_def]
     have hlhs : ∫ t in Set.Ioo (0 : ℝ) 1,
-        t ^ (-(2 * n + 2 : ℝ)) * f (dilation t⁻¹ η) * w t =
-        ∫ t in Set.Ioo (0 : ℝ) 1, k t * f (dilation (lam t) η) := by
+        (t ^ (-(2 * n + 2 : ℝ)) * w t) • f (dilation t⁻¹ η) =
+        ∫ t in Set.Ioo (0 : ℝ) 1, k t • f (dilation (lam t) η) := by
       refine setIntegral_congr_fun measurableSet_Ioo fun t ht ↦ ?_
       simp only [k, lam, ht.1, ↓reduceIte]
-      ring
     rw [hlhs]
     exact hη
   have hdom : ∀ η : HeisenbergGroupN n,
-      ‖gm η‖ ≤ ∫ t, K t * |hf₂.aestronglyMeasurable.mk f (dilation (lam t) η)| ∂ν := fun η ↦ by
+      ‖gm η‖ ≤ ∫ t, K t * ‖hf₂.aestronglyMeasurable.mk f (dilation (lam t) η)‖ ∂ν := fun η ↦ by
     dsimp only [gm]
-    rw [Real.norm_eq_abs]
-    refine (abs_integral_le_integral_abs).trans (le_of_eq ?_)
+    refine (norm_integral_le_integral_norm _).trans (le_of_eq ?_)
     refine setIntegral_congr_fun measurableSet_Ioo fun t ht ↦ ?_
-    simp only [K, k, ht, ↓reduceIte, abs_mul,
-      abs_of_nonneg (Real.rpow_nonneg ht.1.le _), abs_of_nonneg (hw_nonneg t ht)]
+    simp only [K, k, ht, ↓reduceIte, norm_smul, Real.norm_eq_abs,
+      abs_of_nonneg (mul_nonneg (Real.rpow_nonneg ht.1.le _) (hw_nonneg t ht))]
   obtain ⟨hmem_gm, hle_gm⟩ := weightedDilationIntegral_mixedLp_le hp hpBar₂ hK_meas hK_nonneg
     hlam_meas hlam_pos hK_int hf₂ hgm_meas.aestronglyMeasurable hdom
   refine ⟨hmem_gm.congr_ae hTf_eq.symm, ?_⟩
@@ -1026,7 +1043,7 @@ theorem weightedCesaroOp_radial_mixedLp_le {n : ℕ} {w : ℝ → ℝ}
     {p pBar₁ pBar₂ : ℝ} (hp : 1 < p) (hpBar₁ : 1 ≤ pBar₁) (hpBar₂ : 1 ≤ pBar₂)
     (hw_int : IntegrableOn (fun t : ℝ ↦ t ^ (-((2 * n + 2 : ℝ) * (1 - 1 / p))) * w t)
       (Set.Ioo (0 : ℝ) 1) volume)
-    {g₀ : ℝ → ℝ} (hg₀ : Measurable g₀)
+    {g₀ : ℝ → ℂ} (hg₀ : Measurable g₀)
     (hf : MemKoranyiMixedLp (fun η : HeisenbergGroupN n ↦ g₀ (koranyiNorm η))
       (ENNReal.ofReal p) (ENNReal.ofReal pBar₁)) :
     MemKoranyiMixedLp (weightedCesaroOp n w (fun η ↦ g₀ (koranyiNorm η)))
@@ -1109,8 +1126,9 @@ theorem weightedCesaroOp_extremizer_lower {n : ℕ} {w : ℝ → ℝ}
     (hε0 : 0 < ε) (hε1 : ε < 1) :
     (ε ^ ε * ∫ t in Set.Ioo ε 1, t ^ (-((2 * n + 2 : ℝ) * (1 - 1 / p)) + ε) * w t) *
         koranyiSphereArea n ^ (pBar₂⁻¹ - pBar₁⁻¹) *
-        koranyiMixedLpNorm (extremizerFn n p ε) (ENNReal.ofReal p) (ENNReal.ofReal pBar₁) ≤
-      koranyiMixedLpNorm (weightedCesaroOp n w (extremizerFn n p ε))
+        koranyiMixedLpNorm (fun η ↦ (extremizerFn n p ε η : ℂ))
+          (ENNReal.ofReal p) (ENNReal.ofReal pBar₁) ≤
+      koranyiMixedLpNorm (weightedCesaroOp n w (fun η ↦ (extremizerFn n p ε η : ℂ)))
         (ENNReal.ofReal p) (ENNReal.ofReal pBar₂) := by
   have hp_pos : 0 < p := zero_lt_one.trans hp
   have hpBar₁_pos : 0 < pBar₁ := zero_lt_one.trans_le hpBar₁
@@ -1123,15 +1141,10 @@ theorem weightedCesaroOp_extremizer_lower {n : ℕ} {w : ℝ → ℝ}
   let tailFn : HeisenbergGroupN n → ℝ := fun η ↦
     Set.indicator (Set.Ioi ε⁻¹) (fun r ↦ r ^ (-((2 * n + 2 : ℝ) / p + ε))) (koranyiNorm η)
   have hpt : ∀ η : HeisenbergGroupN n,
-      ‖(c₀ • tailFn) η‖ ≤ ‖weightedCesaroOp n w (extremizerFn n p ε) η‖ := by
+      ‖(c₀ • tailFn) η‖ ≤
+        ‖weightedCesaroOp n w (fun ζ ↦ (extremizerFn n p ε ζ : ℂ)) η‖ := by
     intro η
     simp only [Pi.smul_apply, smul_eq_mul]
-    have hH_nonneg : 0 ≤ weightedCesaroOp n w (extremizerFn n p ε) η := by
-      rw [weightedCesaroOp_def]
-      refine setIntegral_nonneg measurableSet_Ioo fun t ht ↦
-        mul_nonneg (mul_nonneg (Real.rpow_nonneg ht.1.le _) ?_) (hw_nonneg t ht)
-      rw [extremizerFn_def, extremizerProfile_def]
-      exact Set.indicator_nonneg (fun r _ ↦ Real.rpow_nonneg (koranyiNorm_nonneg _) _) _
     by_cases hnorm : ε⁻¹ < koranyiNorm η
     · have hinv1 : 1 < ε⁻¹ := (one_lt_inv₀ hε0).mpr hε1
       have hη_pos : 0 < koranyiNorm η := lt_trans (lt_trans zero_lt_one hinv1) hnorm
@@ -1180,6 +1193,12 @@ theorem weightedCesaroOp_extremizer_lower {n : ℕ} {w : ℝ → ℝ}
               rw [← Real.rpow_add ht_pos]
               congr 2
               ring
+      have hF_nonneg : 0 ≤ ∫ t in Set.Ioo (0 : ℝ) 1, F_int t :=
+        setIntegral_nonneg measurableSet_Ioo fun t ht ↦ by
+          dsimp only [F_int]
+          refine mul_nonneg (mul_nonneg (Real.rpow_nonneg ht.1.le _) ?_) (hw_nonneg t ht)
+          rw [extremizerFn_def, extremizerProfile_def]
+          exact Set.indicator_nonneg (fun r _ ↦ Real.rpow_nonneg (koranyiNorm_nonneg _) _) _
       have hmono_set : ∫ t in Set.Ioo ε 1, F_int t ≤ ∫ t in Set.Ioo (0 : ℝ) 1, F_int t := by
         refine setIntegral_mono_set hF_int_on ?_
           (ae_of_all _ fun _ hx ↦ Set.Ioo_subset_Ioo_left hε0.le hx)
@@ -1217,27 +1236,40 @@ theorem weightedCesaroOp_extremizer_lower {n : ℕ} {w : ℝ → ℝ}
       have hsub_int : c₀ * tailFn η = ∫ t in Set.Ioo ε 1, F_int t := by
         rw [setIntegral_congr_fun measurableSet_Ioo hF_eq_Ioo, integral_const_mul, htail_val,
           mul_comm]
-      have hle_H : c₀ * tailFn η ≤ weightedCesaroOp n w (extremizerFn n p ε) η := by
-        rw [hsub_int, weightedCesaroOp_def]
-        exact hmono_set
+      have hH_val : weightedCesaroOp n w (fun ζ ↦ (extremizerFn n p ε ζ : ℂ)) η =
+          ((∫ t in Set.Ioo (0 : ℝ) 1, F_int t : ℝ) : ℂ) := by
+        rw [weightedCesaroOp_def]
+        have hcongr : ∀ t : ℝ,
+            (t ^ (-(2 * n + 2 : ℝ)) * w t) • (extremizerFn n p ε (dilation t⁻¹ η) : ℂ) =
+              ((F_int t : ℝ) : ℂ) := fun t ↦ by
+          dsimp only [F_int]
+          rw [Complex.real_smul, ← Complex.ofReal_mul]
+          congr 1
+          ring
+        simp_rw [hcongr]
+        exact integral_ofReal
       have h0_le : 0 ≤ c₀ * tailFn η :=
         mul_nonneg hc₀_nonneg
           (Set.indicator_nonneg (fun r _ ↦ Real.rpow_nonneg (koranyiNorm_nonneg η) _) _)
-      rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg h0_le, abs_of_nonneg hH_nonneg]
-      exact hle_H
+      rw [hH_val, Complex.norm_real, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg h0_le,
+        abs_of_nonneg hF_nonneg, hsub_int]
+      exact hmono_set
     · have hm : koranyiNorm η ∉ Set.Ioi ε⁻¹ := hnorm
       simp only [tailFn, Set.indicator_of_notMem hm, mul_zero, norm_zero, norm_nonneg]
   have htail_meas : AEStronglyMeasurable (c₀ • tailFn)
       (volume : Measure (HeisenbergGroupN n)) :=
     (measurable_const.mul (((measurable_id.pow_const _).indicator measurableSet_Ioi).comp
       measurable_koranyiNorm)).aestronglyMeasurable
-  have hmem_H : MemKoranyiMixedLp (weightedCesaroOp n w (extremizerFn n p ε))
+  have hmem_H : MemKoranyiMixedLp
+      (weightedCesaroOp n w (fun η ↦ (extremizerFn n p ε η : ℂ)))
       (ENNReal.ofReal p) (ENNReal.ofReal pBar₂) :=
     (weightedCesaroOp_radial_mixedLp_le hw_meas hw_nonneg hp hpBar₁ hpBar₂ hw_int
-      (measurable_extremizerProfile n p ε)
-      (memKoranyiMixedLp_extremizerFn n hp_pos hε0 (ENNReal.ofReal pBar₁))).1
+      (Complex.continuous_ofReal.measurable.comp (measurable_extremizerProfile n p ε))
+      ((memKoranyiMixedLp_ofReal_iff _ _ _).mpr
+        (memKoranyiMixedLp_extremizerFn n hp_pos hε0 (ENNReal.ofReal pBar₁)))).1
   have hnorm_mono := koranyiMixedLpNorm_mono_ae
-    (f := c₀ • tailFn) (g := weightedCesaroOp n w (extremizerFn n p ε))
+    (f := c₀ • tailFn)
+    (g := weightedCesaroOp n w (fun η ↦ (extremizerFn n p ε η : ℂ)))
     htail_meas (ae_of_all _ hpt) hmem_H.eKoranyiMixedLpNorm_ne_top
   have htail_norm : koranyiMixedLpNorm (c₀ • tailFn) (ENNReal.ofReal p) (ENNReal.ofReal pBar₂) =
       c₀ * (koranyiSphereArea n ^ (pBar₂⁻¹ - pBar₁⁻¹) * (ε ^ ε) *
@@ -1252,12 +1284,13 @@ theorem weightedCesaroOp_extremizer_lower {n : ℕ} {w : ℝ → ℝ}
     congr 1
     exact tailRadialNorm_rpow n hp_pos hε0 hpBar₁_pos hpBar₂_pos
   rw [htail_norm] at hnorm_mono
+  rw [koranyiMixedLpNorm_ofReal]
   calc (ε ^ ε * c₀) * koranyiSphereArea n ^ (pBar₂⁻¹ - pBar₁⁻¹) *
         koranyiMixedLpNorm (extremizerFn n p ε) (ENNReal.ofReal p) (ENNReal.ofReal pBar₁)
       = c₀ * (koranyiSphereArea n ^ (pBar₂⁻¹ - pBar₁⁻¹) * (ε ^ ε) *
           koranyiMixedLpNorm (extremizerFn n p ε) (ENNReal.ofReal p) (ENNReal.ofReal pBar₁)) := by
         ring
-    _ ≤ koranyiMixedLpNorm (weightedCesaroOp n w (extremizerFn n p ε))
+    _ ≤ koranyiMixedLpNorm (weightedCesaroOp n w (fun η ↦ (extremizerFn n p ε η : ℂ)))
           (ENNReal.ofReal p) (ENNReal.ofReal pBar₂) := hnorm_mono
 
 /-- **Sharp mixed radial–angular operator norm of $\mathcal{H}^*_{hw}$ (Theorem 4, sphere-area
@@ -1292,14 +1325,17 @@ theorem weightedCesaroOp_sharp_bound {n : ℕ} {w : ℝ → ℝ}
     simpa [c, mul_comm] using hlim
   exact mixedOpNorm_eq_of_le_and_tendsto hp0 ENNReal.ofReal_ne_top hpBar₁_ne0
     (fun f hf ↦ (weightedCesaroOp_mixedLp_le hw_meas hw_nonneg hp hpBar₂ hpBar₂_le hw_int hf).2)
-    zero_lt_one (fun ε ↦ extremizerFn n p ε) c
-    (fun ε hε0' _ ↦ memKoranyiMixedLp_extremizerFn n hp_pos hε0' _)
-    (fun ε hε0' _ ↦ koranyiMixedLpNorm_extremizerFn_ne_zero n hp_pos hε0' hpBar₁_pos)
+    zero_lt_one (fun ε η ↦ (extremizerFn n p ε η : ℂ)) c
+    (fun ε hε0' _ ↦ (memKoranyiMixedLp_ofReal_iff _ _ _).mpr
+      (memKoranyiMixedLp_extremizerFn n hp_pos hε0' _))
+    (fun ε hε0' _ ↦ by
+      rw [koranyiMixedLpNorm_ofReal]
+      exact koranyiMixedLpNorm_extremizerFn_ne_zero n hp_pos hε0' hpBar₁_pos)
     (fun ε hε0' hε1' ↦
       weightedCesaroOp_extremizer_lower hw_meas hw_nonneg hp hpBar₁ hpBar₂ hw_int hε0' hε1')
     htend
 
-/-- **Theorem 4 (`\label{thm4}`, `main.tex:294-300`)**: closed-form Gamma-function expression
+/-- **Theorem 4 (`main.tex:294-300`)**: closed-form Gamma-function expression
 for the sharp mixed radial–angular operator norm of $\mathcal{H}^*_{hw}$ for $n \ge 1$,
 $1 < p < \infty$, $1 \le \bar p_2 \le \bar p_1 < \infty$, and a measurable weight $w \ge 0$
 with $\int_0^1 t^{-Q(1 - 1/p)} w(t)\,dt < \infty$:

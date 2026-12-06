@@ -74,7 +74,7 @@ private noncomputable def assortSetMarginOf (thresh : Fin (inst.n + 1) → S →
 
 private def PosMarginAssortOf (thresh : Fin (inst.n + 1) → S → ℝ)
     (s : S) (A : Finset (Fin (inst.n + 1))) : Prop :=
-  inst.feasible A ∧ ∀ j ∈ A, 0 ≤ inst.r j - thresh j s
+  A ∈ inst.feasible ∧ ∀ j ∈ A, 0 ≤ inst.r j - thresh j s
 
 private lemma posMarginAssortOf_null {thresh : Fin (inst.n + 1) → S → ℝ} {s : S}
     (h0 : thresh 0 s = 0) : PosMarginAssortOf inst thresh s {0} :=
@@ -113,7 +113,7 @@ private lemma optAssortSetOf_max {thresh : Fin (inst.n + 1) → S → ℝ} {s : 
   · exact False.elim (h hne)
 
 private lemma sum_phi_posPart_le_optAssortSetOf {thresh : Fin (inst.n + 1) → S → ℝ} {s : S}
-    (h0 : thresh 0 s = 0) {A : Finset (Fin (inst.n + 1))} (hA : inst.feasible A) :
+    (h0 : thresh 0 s = 0) {A : Finset (Fin (inst.n + 1))} (hA : A ∈ inst.feasible) :
     ∑ j ∈ A, inst.phi A s j * posPart (inst.r j - thresh j s) ≤
       assortSetMarginOf inst thresh s (optAssortSetOf inst thresh s) := by
   classical
@@ -191,7 +191,7 @@ def PosMarginAssort (t : ℕ) (s : S) (A : Finset (Fin (inst.n + 1))) : Prop :=
 
 lemma posMarginAssort_iff {t : ℕ} {s : S} {A : Finset (Fin (inst.n + 1))} :
     PosMarginAssort inst t s A ↔
-      inst.feasible A ∧ ∀ j ∈ A, 0 ≤ inst.r j - assortBidThreshold inst t j s := by rfl
+      A ∈ inst.feasible ∧ ∀ j ∈ A, 0 ≤ inst.r j - assortBidThreshold inst t j s := by rfl
 
 lemma posMarginAssort_null (t : ℕ) (s : S) : PosMarginAssort inst t s {0} :=
   posMarginAssortOf_null inst (assortBidThreshold_zero_prod inst t s)
@@ -205,7 +205,7 @@ lemma optAssortSet_posMargin (t : ℕ) (s : S) :
     PosMarginAssort inst t s (optAssortSet inst t s) :=
   optAssortSetOf_mem inst (assortBidThreshold_zero_prod inst t s)
 
-lemma optAssortSet_feasible (t : ℕ) (s : S) : inst.feasible (optAssortSet inst t s) :=
+lemma optAssortSet_feasible (t : ℕ) (s : S) : optAssortSet inst t s ∈ inst.feasible :=
   (posMarginAssort_iff inst).mp (optAssortSet_posMargin inst t s) |>.1
 
 lemma optAssortSet_margin_nonneg (t : ℕ) (s : S) {j : Fin (inst.n + 1)}
@@ -222,7 +222,7 @@ lemma optAssortSet_le {t : ℕ} {s : S} {A : Finset (Fin (inst.n + 1))}
 products and applying substitutability (`phi_antitone_subset`) bounds the positive-part sum by
 `assortSetMargin inst t s (optAssortSet inst t s)`. -/
 theorem sum_phi_posPart_le_optAssortSet (t : ℕ) (s : S) {A : Finset (Fin (inst.n + 1))}
-    (hA : inst.feasible A) :
+    (hA : A ∈ inst.feasible) :
     ∑ j ∈ A, inst.phi A s j * posPart (inst.r j - assortBidThreshold inst t j s) ≤
       assortSetMargin inst t s (optAssortSet inst t s) :=
   sum_phi_posPart_le_optAssortSetOf inst (assortBidThreshold_zero_prod inst t s) hA
@@ -367,13 +367,13 @@ lemma assortCapFilter_subset (c : Fin inst.m → ℝ) (A : Finset (Fin (inst.n +
   classical rw [assortCapFilter_def]; exact Finset.filter_subset _ A
 
 lemma zero_mem_assortCapFilter {c : Fin inst.m → ℝ} {A : Finset (Fin (inst.n + 1))}
-    (hA : inst.feasible A) (hc : ∀ i, 0 ≤ c i) :
+    (hA : A ∈ inst.feasible) (hc : ∀ i, 0 ≤ c i) :
     (0 : Fin (inst.n + 1)) ∈ assortCapFilter inst c A :=
   (mem_assortCapFilter_iff inst).mpr ⟨inst.mem_null_of_feasible A hA,
     (assortCanServe_zero inst).mpr hc⟩
 
 lemma assortFeasibleCap_assortCapFilter {c : Fin inst.m → ℝ} {A : Finset (Fin (inst.n + 1))}
-    (hA : inst.feasible A) (hc : ∀ i, 0 ≤ c i) :
+    (hA : A ∈ inst.feasible) (hc : ∀ i, 0 ≤ c i) :
     assortFeasibleCap inst c (assortCapFilter inst c A) :=
   (assortFeasibleCap_iff inst).mpr
     ⟨inst.feasible_subset hA (zero_mem_assortCapFilter inst hA hc)
@@ -444,7 +444,7 @@ private lemma pexp_le {α : Type*} [Fintype α] (μ : PMF α) {f g : α → ℝ}
     rw [hx, ENNReal.toReal_zero, zero_mul, zero_mul]
   else mul_le_mul_of_nonneg_left (h x ((PMF.mem_support_iff _ _).mpr hx)) ENNReal.toReal_nonneg
 
-private lemma sum_choicePMF_mul {A : Finset (Fin (inst.n + 1))} (hA : inst.feasible A) (s : S)
+private lemma sum_choicePMF_mul {A : Finset (Fin (inst.n + 1))} (hA : A ∈ inst.feasible) (s : S)
     (f : Fin (inst.n + 1) → ℝ) :
     ∑ j : Fin (inst.n + 1), (choicePMF inst A hA s j).toReal * f j =
       ∑ j ∈ A, inst.phi A s j * f j := by
@@ -1391,7 +1391,7 @@ theorem exists_nondegenerate_assort_cr_witness :
       (∀ i : Fin inst.m, ∃ k : ℕ, 0 < k ∧ inst.C i = k) ∧
       0 < assortMaxResources inst ∧
       (∃ (A : Finset (Fin (inst.n + 1))) (s : Fin 2) (j j' : Fin (inst.n + 1)),
-        inst.feasible A ∧ inst.feasible (insert j' A) ∧ j ∈ A ∧ j' ∉ A ∧
+        A ∈ inst.feasible ∧ insert j' A ∈ inst.feasible ∧ j ∈ A ∧ j' ∉ A ∧
         inst.phi (insert j' A) s j < inst.phi A s j) ∧
       0 < assortExpectedReward inst (assortBidPricePolicy inst) ∧
       assortOptReward inst ≤
@@ -1407,7 +1407,7 @@ theorem exists_nondegenerate_assort_cr_witness :
     { T := 2, m := 2, n := 2, C := fun _ ↦ 1, hC := fun _ ↦ zero_le_one
       r := fun j ↦ if j = 0 then 0 else 2, hr0 := rfl
       a := fun j i ↦ (j == 1) || (j == 2 && i == 0), ha0 := fun i ↦ by fin_cases i <;> rfl
-      feasible := fun A ↦ (0 : Fin 3) ∈ A, feasible_null := Finset.mem_singleton_self 0
+      feasible := {A | (0 : Fin 3) ∈ A}, feasible_null := Finset.mem_singleton_self 0
       mem_null_of_feasible := fun _ h ↦ h, feasible_subset := fun _ h0B _ ↦ h0B
       phi := phiFn
       phi_nonneg := fun A _ j ↦ by
@@ -1433,10 +1433,10 @@ theorem exists_nondegenerate_assort_cr_witness :
     (Finset.card_pos.mpr ⟨0, (mem_assortReqSet_iff inst).mpr rfl⟩).trans_le
       (card_assortReqSet_le_assortMaxResources inst 1)
   have hsubst : ∃ (A : Finset (Fin (inst.n + 1))) (s : Fin 2) (j j' : Fin (inst.n + 1)),
-      inst.feasible A ∧ inst.feasible (insert j' A) ∧ j ∈ A ∧ j' ∉ A ∧
+      A ∈ inst.feasible ∧ insert j' A ∈ inst.feasible ∧ j ∈ A ∧ j' ∉ A ∧
       inst.phi (insert j' A) s j < inst.phi A s j :=
     ⟨{0, 1}, 0, 1, 2, by change (0 : Fin 3) ∈ ({0, 1} : Finset (Fin 3)); simp,
-      by change (0 : Fin 3) ∈ insert (2 : Fin 3) {0, 1}; simp, by simp,
+      by change (0 : Fin 3) ∈ insert (2 : Fin 3) ({0, 1} : Finset (Fin 3)); simp, by simp,
       by change (2 : Fin 3) ∉ ({0, 1} : Finset (Fin 3)); simp [Fin.ext_iff], by
         change phiFn (insert 2 {0, 1}) 0 1 < phiFn {0, 1} 0 1
         dsimp only [phiFn, w]; simp only [Finset.mem_insert, Finset.mem_singleton]; norm_num⟩
@@ -1478,5 +1478,9 @@ theorem exists_nondegenerate_assort_cr_witness :
     one_add_maxResources_mul_assortBidPricePolicy_ge_optReward inst hCint⟩
 
 end AssortUpperBoundAndCR
+
+attribute [nolint defsWithUnderscore]
+  assortBidPrice assortBidThreshold assortSetMargin PosMarginAssort optAssortSet
+  assortCapFilter assortBidPricePolicy assortHatBeta assortHatTheta
 
 end Papers.arxiv_2305_05829

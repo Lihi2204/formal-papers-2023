@@ -48,13 +48,13 @@ up to a sharp `O(ρ ^ 2)` Lipschitz-Hessian Taylor remainder.
 ## Source correspondence
 
 From `text/appendix.tex` (`arXiv:2302.10429v1`, lines 5–48):
-* `\label{perturbation}` (`text/appendix.tex:5-9`): `gradPenalizedLoss`, `detAscentPoint`,
+* Appendix A.1 (`text/appendix.tex:5-9`): `gradPenalizedLoss`, `detAscentPoint`,
   `detQuasiGrad`, `stationary_point_consistency`.
-* `\label{gradient_form}` (`text/appendix.tex:10-13`, Eq. 6): `hasGradientAt_gradPenalizedLoss`,
+* Eq. (8) (`text/appendix.tex:10-13`): `hasGradientAt_gradPenalizedLoss`,
   `gradient_gradPenalizedLoss`.
-* `\label{hessiang}` (`text/appendix.tex:15-27`, Eq. 7): `abs_taylor_remainder_le`,
+* Eq. (9) (`text/appendix.tex:15-27`): `abs_taylor_remainder_le`,
   `norm_gradient_taylor_remainder_le`, `hessianGradApprox`, `norm_hessianGradApprox_sub_le`.
-* `\label{quasi_g}` (`text/appendix.tex:29-47`, Eq. 8): `gradient_add_smul_hessianGradApprox`,
+* Eq. (10) (`text/appendix.tex:29-47`): `gradient_add_smul_hessianGradApprox`,
   `gradient_add_mul_smul_hessianGradApprox`, `norm_gradient_gradPenalizedLoss_sub_detQuasiGrad_le`,
   `norm_gradient_gradPenalizedLoss_sub_detQuasiGrad_div_le`,
   `tendsto_gradient_gradPenalizedLoss_sub_detQuasiGrad`,
@@ -65,7 +65,7 @@ From `text/appendix.tex` (`arXiv:2302.10429v1`, lines 5–48):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2302_10429
 
@@ -77,7 +77,7 @@ variable {d : ℕ}
 /-! ### Penalized gradient-norm objective, ascent point, and deterministic quasi-gradient -/
 
 /-- Gradient-penalized objective `ℒ(x) = ℒ_p(x) + (β / 2) * ‖∇ ℒ_p(x)‖ ^ 2`. -/
-noncomputable def gradPenalizedLoss (β : ℝ) (Lp : EuclideanSpace ℝ (Fin d) → ℝ)
+@[expose] noncomputable def gradPenalizedLoss (β : ℝ) (Lp : EuclideanSpace ℝ (Fin d) → ℝ)
     (x : EuclideanSpace ℝ (Fin d)) : ℝ := Lp x + (β / 2) * ‖gradient Lp x‖ ^ 2
 /-- Defining formula for `gradPenalizedLoss`. -/
 theorem gradPenalizedLoss_def (β : ℝ) (Lp : EuclideanSpace ℝ (Fin d) → ℝ)
@@ -88,7 +88,7 @@ theorem gradPenalizedLoss_def (β : ℝ) (Lp : EuclideanSpace ℝ (Fin d) → �
   simp [gradPenalizedLoss_def]
 
 /-- Deterministic gradient-ascent perturbation point `x + ρ • ∇ ℒ_p(x)`. -/
-noncomputable def detAscentPoint (ρ : ℝ) (Lp : EuclideanSpace ℝ (Fin d) → ℝ)
+@[expose] noncomputable def detAscentPoint (ρ : ℝ) (Lp : EuclideanSpace ℝ (Fin d) → ℝ)
     (x : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) := x + ρ • gradient Lp x
 /-- Defining formula for `detAscentPoint`. -/
 theorem detAscentPoint_def (ρ : ℝ) (Lp : EuclideanSpace ℝ (Fin d) → ℝ)
@@ -101,7 +101,7 @@ theorem detAscentPoint_sub_self (ρ : ℝ) (Lp : EuclideanSpace ℝ (Fin d) → 
   rw [detAscentPoint_def, add_sub_cancel_left]
 
 /-- Deterministic weighted quasi-gradient `(1 - α) • ∇ ℒ_p(x) + α • ∇ ℒ_p(x + ρ • ∇ ℒ_p(x))`. -/
-noncomputable def detQuasiGrad (α ρ : ℝ) (Lp : EuclideanSpace ℝ (Fin d) → ℝ)
+@[expose] noncomputable def detQuasiGrad (α ρ : ℝ) (Lp : EuclideanSpace ℝ (Fin d) → ℝ)
     (x : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
   (1 - α) • gradient Lp x + α • gradient Lp (detAscentPoint ρ Lp x)
 /-- Defining formula for `detQuasiGrad`. -/
@@ -198,7 +198,7 @@ theorem gradient_gradPenalizedLoss_of_hasLipschitzHessian (β : ℝ) {M : ℝ}
 
 /-- Finite-difference approximation `ρ⁻¹ • (∇ ℒ_p(x + ρ • ∇ ℒ_p(x)) - ∇ ℒ_p(x))` to
 `∇² ℒ_p(x) ∇ ℒ_p(x)`. -/
-noncomputable def hessianGradApprox (ρ : ℝ) (Lp : EuclideanSpace ℝ (Fin d) → ℝ)
+@[expose] noncomputable def hessianGradApprox (ρ : ℝ) (Lp : EuclideanSpace ℝ (Fin d) → ℝ)
     (x : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
   ρ⁻¹ • (gradient Lp (detAscentPoint ρ Lp x) - gradient Lp x)
 /-- Defining formula for `hessianGradApprox`. -/
@@ -337,7 +337,8 @@ theorem gradient_gradPenalizedLoss_quad_eq_detQuasiGrad (c α ρ : ℝ)
   gradient_gradPenalizedLoss_eq_detQuasiGrad_of_zero α ρ (hasLipschitzHessian_zero_quad c) x
 
 /-- Smooth rank-one cubic objective `x ↦ ⟪u, x⟫_ℝ ^ 3 / 6` on `EuclideanSpace ℝ (Fin d)`. -/
-noncomputable def rankOneCubicLoss (u x : EuclideanSpace ℝ (Fin d)) : ℝ := ⟪u, x⟫_ℝ ^ 3 / 6
+@[expose] noncomputable def rankOneCubicLoss (u x : EuclideanSpace ℝ (Fin d)) : ℝ :=
+  ⟪u, x⟫_ℝ ^ 3 / 6
 /-- Defining formula for `rankOneCubicLoss`. -/
 theorem rankOneCubicLoss_def (u x : EuclideanSpace ℝ (Fin d)) :
     rankOneCubicLoss u x = ⟪u, x⟫_ℝ ^ 3 / 6 := rfl

@@ -19,6 +19,7 @@ import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Convex.Deriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+import Papers.arxiv_2304_02355.GaussianGrowth
 
 /-!
 # Formal Counterexamples to Literal Assumption 5
@@ -64,12 +65,11 @@ for the uniform `O(σ^2)` mixed-strategy perturbation bound in Proposition 1:
 ## Source correspondence
 
 Anchored to `ECC2024_Arxiv.tex` (`arXiv:2304.02355v2`),
-Section IV, Assumption 5 (`\label{assum:Lipschitz}`, L455–458) and
-Proposition 1 (`\label{prop:strMon}`, L506–544); see `Papers/arxiv_2304_02355/README.md`
-(`## Formalization Notes`).
+Section IV, Assumption 5 (L455–458) and
+Proposition 1 (L506–544); see `README.md` (`## Formalization Notes`).
 -/
 
-@[expose] public section
+public section
 
 open Bornology Filter MeasureTheory Metric ProbabilityTheory Set GameTheory
 open scoped BigOperators ENNReal NNReal RealInnerProductSpace Topology
@@ -84,11 +84,11 @@ def unitIntervalActionSet : Fin 1 → Set (EuclideanSpace ℝ (Fin 1)) :=
 
 /-- Definitional equality for `Papers.arxiv_2304_02355.unitIntervalActionSet`. -/
 theorem unitIntervalActionSet_def :
-    unitIntervalActionSet = fun _ ↦ {x | x 0 ∈ Set.Icc (-1) 1} := rfl
+    unitIntervalActionSet = fun _ ↦ {x | x 0 ∈ Set.Icc (-1) 1} := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_unitIntervalActionSet_iff {i : Fin 1} {x : EuclideanSpace ℝ (Fin 1)} :
-    x ∈ unitIntervalActionSet i ↔ (-1 : ℝ) ≤ x 0 ∧ x 0 ≤ 1 := Iff.rfl
+    x ∈ unitIntervalActionSet i ↔ (-1 : ℝ) ≤ x 0 ∧ x 0 ≤ 1 := by exact Iff.rfl
 
 private noncomputable def ja11Equiv : JointAction 1 1 ≃ₗᵢ[ℝ] ℝ where
   toFun x := x 0 0
@@ -187,7 +187,8 @@ private lemma isCompactConvexGame_unitInterval_of_hasDerivAt {g g₁ g₂ : ℝ 
   have hc1_g : ContDiff ℝ 1 g :=
     contDiff_one_iff_deriv.mpr ⟨hd_g, by rw [hderiv_g]; exact hd_g1.continuous⟩
   rw [isCompactConvexGame_iff, isConvexGame_iff]
-  refine ⟨⟨fun _ ↦ ⟨⟨0, by simp⟩, ?_, ?_⟩, fun _ ↦ ?_, fun i x ↦ ?_⟩, fun i ↦ ?_⟩
+  refine ⟨⟨fun _ ↦ ⟨⟨0, by simp [mem_unitIntervalActionSet_iff]⟩, ?_, ?_⟩, fun _ ↦ ?_,
+    fun i x ↦ ?_⟩, fun i ↦ ?_⟩
   · intro u hu v hv a b ha hb hab
     simp only [mem_unitIntervalActionSet_iff, PiLp.add_apply, PiLp.smul_apply,
       smul_eq_mul] at hu hv ⊢
@@ -218,11 +219,11 @@ def quarticGameCost : Fin 1 → (Fin 1 → EuclideanSpace ℝ (Fin 1)) → ℝ :
 
 /-- Definitional equality for `Papers.arxiv_2304_02355.quarticGameCost`. -/
 theorem quarticGameCost_def :
-    quarticGameCost = fun _ a ↦ a 0 0 ^ 4 + a 0 0 ^ 2 := rfl
+    quarticGameCost = fun _ a ↦ a 0 0 ^ 4 + a 0 0 ^ 2 := by rfl
 
 @[simp, grind =]
 theorem quarticGameCost_apply (i : Fin 1) (a : Fin 1 → EuclideanSpace ℝ (Fin 1)) :
-    quarticGameCost i a = a 0 0 ^ 4 + a 0 0 ^ 2 := rfl
+    quarticGameCost i a = a 0 0 ^ 4 + a 0 0 ^ 2 := by rfl
 
 private lemma hasDerivAt_quartic (t : ℝ) :
     HasDerivAt (fun s : ℝ ↦ s ^ 4 + s ^ 2) (4 * t ^ 3 + 2 * t) t :=
@@ -245,7 +246,7 @@ theorem isStronglyVariationallyStableOn_quarticGame_zero :
   rw [isStronglyVariationallyStableOn_iff]
   refine ⟨by norm_num, ?_, fun a _ ↦ ?_⟩
   · rw [isCostNashEquilibriumOn_iff]
-    refine ⟨fun _ ↦ by simp, fun i y _ ↦ ?_⟩
+    refine ⟨fun _ ↦ by simp [mem_unitIntervalActionSet_iff], fun i y _ ↦ ?_⟩
     obtain rfl : i = 0 := Subsingleton.elim i 0
     simp only [quarticGameCost_apply, WithLp.ofLp_zero, Pi.zero_apply, PiLp.zero_apply,
       Function.update_self]
@@ -368,12 +369,12 @@ noncomputable def oscTwiceDiffCost : Fin 1 → (Fin 1 → EuclideanSpace ℝ (Fi
 /-- Definitional equality for `Papers.arxiv_2304_02355.oscTwiceDiffCost`. -/
 theorem oscTwiceDiffCost_def :
     oscTwiceDiffCost = fun _ a ↦ 50 * a 0 0 ^ 2 + 2 * a 0 0 ^ 8 +
-      a 0 0 ^ 8 * Real.sin ((a 0 0 ^ 2)⁻¹) := rfl
+      a 0 0 ^ 8 * Real.sin ((a 0 0 ^ 2)⁻¹) := by rfl
 
 @[simp, grind =]
 theorem oscTwiceDiffCost_apply (i : Fin 1) (a : Fin 1 → EuclideanSpace ℝ (Fin 1)) :
     oscTwiceDiffCost i a = 50 * a 0 0 ^ 2 + 2 * a 0 0 ^ 8 +
-      a 0 0 ^ 8 * Real.sin ((a 0 0 ^ 2)⁻¹) := rfl
+      a 0 0 ^ 8 * Real.sin ((a 0 0 ^ 2)⁻¹) := by rfl
 
 private lemma oscTwiceDiffCost_eq_oscFun :
     oscTwiceDiffCost = fun _ a ↦ oscFun (a 0 0) := rfl
@@ -553,7 +554,7 @@ theorem isStronglyVariationallyStableOn_oscTwiceDiff_zero :
   rw [isStronglyVariationallyStableOn_iff]
   refine ⟨zero_lt_one, ?_, fun a ha ↦ ?_⟩
   · rw [isCostNashEquilibriumOn_iff]
-    refine ⟨fun _ ↦ by simp, fun i y _ ↦ ?_⟩
+    refine ⟨fun _ ↦ by simp [mem_unitIntervalActionSet_iff], fun i y _ ↦ ?_⟩
     obtain rfl : i = 0 := Subsingleton.elim i 0
     simp only [oscTwiceDiffCost_apply, WithLp.ofLp_zero, Pi.zero_apply, PiLp.zero_apply,
       Function.update_self]
@@ -697,7 +698,8 @@ imply `HasLocallyLipschitzGradPseudoGrad`, even under all standing Assumptions 1
 theorem not_hasLocallyLipschitzGradPseudoGrad_oscTwiceDiffCost :
     ¬ HasLocallyLipschitzGradPseudoGrad oscTwiceDiffCost := by
   intro hlip
-  obtain ⟨K, s, hs_nhds, hK⟩ := hlip.2 (0 : JointAction 1 1)
+  obtain ⟨K, s, hs_nhds, hK⟩ :=
+    (hasLocallyLipschitzGradPseudoGrad_iff.mp hlip).2 (0 : JointAction 1 1)
   obtain ⟨r, hr, hball⟩ := Metric.mem_nhds_iff.mp hs_nhds
   obtain ⟨x, hx_pos, hx_lt_r, _, hx_big⟩ :=
     exists_oscPoint_lt_and_oscDeriv3_gt (M := (K : ℝ)) hr

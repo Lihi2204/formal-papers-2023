@@ -22,23 +22,23 @@ root-subgroup separation `signedRootSubgroup_ne_of_ne` over characteristic-zero 
 sign-adjusted $F_4$ root elements `f4SignedRootSubgroup`, Carter's rational coefficients
 $M_{r,s,i}$ and $C_{ij,rs}$, the general one-factor and two-factor Chevalley commutator identities
 for $[x_s(u), x_r(t)]$ and $[x_{-s}(u), x_{-r}(t)]$ over arbitrary commutative rings, and the
-general erratum disproof for line 2284, all under standard Lean axioms.
+general line 2284 printed-formula disproof, all under standard Lean axioms.
 
 ## Main declarations
 
-* `Papers.«arxiv-2312.03439».signedRootSubgroup_ne_of_ne`: distinct roots yield distinct
-  nontrivial root-subgroup elements over any characteristic-zero field.
-* `Papers.«arxiv-2312.03439».f4SignedRootSubgroup`: sign-adjusted Chevalley root element
+* `Papers.arxiv_2312_03439.signedRootSubgroup_ne_of_ne`: distinct roots yield distinct nontrivial
+  root-subgroup elements over any characteristic-zero field.
+* `Papers.arxiv_2312_03439.f4SignedRootSubgroup`: sign-adjusted Chevalley root element
   $x_\alpha(u) \in F_4.\mathrm{chevalleyGroup}\;R$ associated with `s : ExtraspecialSigns`.
-* `Papers.«arxiv-2312.03439».chevalleyM`, `chevalleyC`: Carter's commutator coefficients
+* `Papers.arxiv_2312_03439.chevalleyM`, `chevalleyC`: Carter's commutator coefficients
   $M_{r,s,i}$ and $C_{ij,rs}$ together with their positive/negative-root symmetries.
-* `Papers.«arxiv-2312.03439».signedRootSubgroup_comm_case1`,
+* `Papers.arxiv_2312_03439.signedRootSubgroup_comm_case1`,
   `signedRootSubgroup_comm_neg_case1`, `signedRootSubgroup_comm_case2`,
   `signedRootSubgroup_comm_neg_case2`, `signedRootSubgroup_comm_case3`,
   `signedRootSubgroup_comm_neg_case3`, `f4SignedRootSubgroup_comm_case1`,
   `f4SignedRootSubgroup_comm_case2`, `f4SignedRootSubgroup_comm_case3`: exact Chevalley commutator
   identities for cases 1)–3) of §1.3 over arbitrary commutative rings.
-* `Papers.«arxiv-2312.03439».signedRootSubgroup_comm_neg_case1_printedLine2284_ne`: general
+* `Papers.arxiv_2312_03439.signedRootSubgroup_comm_neg_case1_printedLine2284_ne`: general
   disproof of the line 2284 typo printing $x_{r+s}(-N_{sr} t u)$ in place of $x_{-r-s}(-N_{sr} t u)$
   over any characteristic-zero field.
 
@@ -54,6 +54,15 @@ general erratum disproof for line 2284, all under standard Lean axioms.
   on the right-hand side instead of $x_{-r-s}$. We prove the repaired identity
   `signedRootSubgroup_comm_neg_case1` and refute the literal printed formula over any
   characteristic-zero field in `signedRootSubgroup_comm_neg_case1_printedLine2284_ne`.
+* In §1.3 Cases 2)–3) (lines 2226, 2287–2315 of `arXiv:2312.03439v1`), the source states the
+  2-factor commutator formulas for an arbitrary reduced indecomposable root system $\Phi$ over a
+  field $K$ assuming only $2r+s \in \Phi, r+2s \notin \Phi$ (Case 2) or
+  $2r+s \notin \Phi, r+2s \in \Phi$ (Case 3). Because length-4 root strings in type $G_2$ produce
+  additional higher factors, `signedRootSubgroup_comm_case2`, `signedRootSubgroup_comm_neg_case2`,
+  `signedRootSubgroup_comm_case3`, `signedRootSubgroup_comm_neg_case3`, and their `F4`
+  specializations explicitly include $3r+s, 3r+2s \notin \Phi$ (Case 2) and $r+3s \notin \Phi$
+  (Case 3)—all automatic for $F_4$ and every non-$G_2$ type—while generalizing $K$ to any
+  `[CommRing R]`.
 -/
 
 public section

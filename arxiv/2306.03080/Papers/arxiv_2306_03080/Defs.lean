@@ -42,7 +42,7 @@ canonical `TauCeti` symplectic carriers under standard Lean axioms.
 
 ## Source correspondence
 
-`main.tex` (`\label{sec:HT}`, `arXiv:2306.03080v1`):
+`main.tex` (Section 2, `arXiv:2306.03080v1`):
 * Lines 148–168: `canonicalEnergy`, `primaryConstraintSurface`, `PrimaryConstrained`,
   `totalHamiltonian`, `totalHamiltonianAction`.
 * Lines 170–204: `IsTotalHamiltonianTraj`, `diracSecondaryConstraint`, `timeDerivConstraint`,
@@ -50,7 +50,7 @@ canonical `TauCeti` symplectic carriers under standard Lean axioms.
 
 ## Formalization Notes
 
-See `README.md#formalization-notes` for the sign convention in `\eqref{nary}` (`main.tex:182`).
+See `README.md#formalization-notes` for the sign convention in Eq. (7) (`main.tex:182`).
 -/
 
 public section
@@ -66,19 +66,19 @@ section ConstraintsAndHamiltonian
 variable {V ι : Type*}
 
 /-- The **primary constraint surface** cut out by a family of constraint functions `c₀`. -/
+@[nolint defsWithUnderscore]
 def primaryConstraintSurface (c₀ : ι → V → ℝ) : Set V :=
   {x | ∀ i, c₀ i x = 0}
 
-@[simp]
 theorem mem_primaryConstraintSurface_iff (c₀ : ι → V → ℝ) (x : V) :
     x ∈ primaryConstraintSurface c₀ ↔ ∀ i, c₀ i x = 0 :=
   Iff.rfl
 
 /-- Predicate expressing that a phase-space point satisfies all primary constraints `c₀`. -/
+@[nolint defsWithUnderscore]
 def PrimaryConstrained (c₀ : ι → V → ℝ) (x : V) : Prop :=
   ∀ i, c₀ i x = 0
 
-@[simp]
 theorem primaryConstrained_iff (c₀ : ι → V → ℝ) (x : V) :
     PrimaryConstrained c₀ x ↔ ∀ i, c₀ i x = 0 :=
   Iff.rfl
@@ -90,6 +90,7 @@ theorem primaryConstrained_iff_mem_surface (c₀ : ι → V → ℝ) (x : V) :
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- The **Lagrangian canonical energy** `E_L(q, v) = (∂_v L)(q, v)(v) - L(q, v)`. -/
+@[nolint defsWithUnderscore]
 def canonicalEnergy (L : E × E → ℝ) (q v : E) : ℝ :=
   fderiv ℝ (fun u ↦ L (q, u)) v v - L (q, v)
 
@@ -102,6 +103,7 @@ variable [Fintype ι]
 
 /-- The **total Hamiltonian** `H_T(x) = H_C(x) + ∑ i, μ i * c₀ i x` formed from a canonical
 Hamiltonian `H_C`, primary constraints `c₀`, and Lagrange multipliers `μ`. -/
+@[nolint defsWithUnderscore]
 def totalHamiltonian (H_C : V → ℝ) (c₀ : ι → V → ℝ) (μ : ι → ℝ) (x : V) : ℝ :=
   H_C x + ∑ i, μ i * c₀ i x
 
@@ -116,6 +118,7 @@ theorem totalHamiltonian_apply (H_C : V → ℝ) (c₀ : ι → V → ℝ) (μ :
 
 /-- The **total Hamiltonian action** `S_T(q, p, μ) = ∫_a^b (p(t)(q'(t)) - H_T(q(t), p(t))) dt`
 on `E × StrongDual ℝ E`. -/
+@[nolint defsWithUnderscore]
 def totalHamiltonianAction (H_C : E × StrongDual ℝ E → ℝ)
     (c₀ : ι → E × StrongDual ℝ E → ℝ) (q : ℝ → E) (p : ℝ → StrongDual ℝ E)
     (μ : ℝ → ι → ℝ) (a b : ℝ) : ℝ :=
@@ -152,7 +155,6 @@ structure IsTotalHamiltonianTraj [Fintype ι] (σ : SymplecticForm V) (H_C : V �
   /-- At each time `t`, `γ t` lies on the primary constraint surface. -/
   primary_eq_zero : ∀ t i, c₀ i (γ t) = 0
 
-@[simp]
 theorem isTotalHamiltonianTraj_iff [Fintype ι] (σ : SymplecticForm V) (H_C : V → ℝ)
     (c₀ : ι → V → ℝ) (μ : ℝ → ι → ℝ) (γ : ℝ → V) :
     IsTotalHamiltonianTraj σ H_C c₀ μ γ ↔
@@ -162,6 +164,7 @@ theorem isTotalHamiltonianTraj_iff [Fintype ι] (σ : SymplecticForm V) (H_C : V
 
 /-- The **Dirac secondary constraint chain** generated iteratively by `H_T` from a constraint
 `c₀`: `c_{(0)} = c₀` and `c_{(n+1)} = {H_T, c_{(n)}}`. -/
+@[nolint defsWithUnderscore]
 def diracSecondaryConstraint (σ : SymplecticForm V) (H_T : V → ℝ) (c₀ : V → ℝ) : ℕ → V → ℝ
   | 0 => c₀
   | n + 1 => fun x ↦ σ.poissonBracket H_T (diracSecondaryConstraint σ H_T c₀ n) x
@@ -191,6 +194,7 @@ theorem diracSecondaryConstraint_succ_apply (σ : SymplecticForm V) (H_T : V →
   (rfl)
 
 /-- The Poisson-bracket time derivative `{c_{(n)}, H_T}` of the `n`-th constraint. -/
+@[nolint defsWithUnderscore]
 def timeDerivConstraint (σ : SymplecticForm V) (H_T : V → ℝ) (c₀ : V → ℝ) (n : ℕ)
     (x : V) : ℝ :=
   σ.poissonBracket (diracSecondaryConstraint σ H_T c₀ n) H_T x
@@ -204,10 +208,10 @@ theorem timeDerivConstraint_apply (σ : SymplecticForm V) (H_T : V → ℝ) (c�
 
 /-- A family `Φ` of constraints is **first-class on `S`** when all pairwise Poisson brackets
 vanish on `S`. -/
+@[nolint defsWithUnderscore]
 def IsFirstClassOn (σ : SymplecticForm V) (Φ : ι → V → ℝ) (S : Set V) : Prop :=
   ∀ i j, ∀ x ∈ S, σ.poissonBracket (Φ i) (Φ j) x = 0
 
-@[simp]
 theorem isFirstClassOn_iff (σ : SymplecticForm V) (Φ : ι → V → ℝ) (S : Set V) :
     IsFirstClassOn σ Φ S ↔ ∀ i j, ∀ x ∈ S, σ.poissonBracket (Φ i) (Φ j) x = 0 :=
   Iff.rfl
@@ -220,6 +224,7 @@ variable {V : Type*}
 
 /-- The **Castellani gauge-symmetry generator chain**
 `G(t, x) = ∑ n : Fin (k + 1), ε^{(k - n)}(t) * G_n(x)`. -/
+@[nolint defsWithUnderscore]
 def castellaniGenerator {k : ℕ} (G : Fin (k + 1) → V → ℝ) (ε : ℝ → ℝ) (t : ℝ) (x : V) : ℝ :=
   ∑ n : Fin (k + 1), iteratedDeriv (k - n.val) ε t * G n x
 
@@ -241,10 +246,10 @@ theorem castellaniGenerator_zero_order (G : Fin 1 → V → ℝ) (ε : ℝ → �
 
 /-- A constraint `Φ` is **ineffective on `S`** when its exterior derivative `fderiv ℝ Φ x`
 vanishes at every point `x ∈ S`. -/
+@[nolint defsWithUnderscore]
 def IsIneffectiveOn [NormedAddCommGroup V] [NormedSpace ℝ V] (Φ : V → ℝ) (S : Set V) : Prop :=
   ∀ x ∈ S, fderiv ℝ Φ x = 0
 
-@[simp]
 theorem isIneffectiveOn_iff [NormedAddCommGroup V] [NormedSpace ℝ V] (Φ : V → ℝ) (S : Set V) :
     IsIneffectiveOn Φ S ↔ ∀ x ∈ S, fderiv ℝ Φ x = 0 :=
   Iff.rfl

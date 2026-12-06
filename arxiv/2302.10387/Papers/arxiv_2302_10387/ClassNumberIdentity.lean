@@ -73,24 +73,26 @@ theorem mem_Icc_of_sq_le_four_mul {q : ℕ} {t : ℤ} (ht : t ^ 2 ≤ 4 * (q : �
 
 /-- Finite set of Frobenius traces appearing among AGM square Legendre curves over `F`:
 `t^2 ≤ 4 * q`, `8 ∣ q + 1 - t`, and `(p ∤ t ∨ t = 0)`. -/
-noncomputable def agmTraceFinset (F : Type*) [Field F] : Finset ℤ :=
-  (Finset.Icc (-2 * (Nat.card F : ℤ)) (2 * (Nat.card F : ℤ))).filter
-    (fun t ↦ t ^ 2 ≤ 4 * (Nat.card F : ℤ) ∧
-      (8 : ℤ) ∣ (Nat.card F : ℤ) + 1 - t ∧
+noncomputable def agmTraceFinset (F : Type*) [Field F] [Finite F] : Finset ℤ :=
+  let _ : Fintype F := Fintype.ofFinite F
+  (Finset.Icc (-2 * (Fintype.card F : ℤ)) (2 * (Fintype.card F : ℤ))).filter
+    (fun t ↦ t ^ 2 ≤ 4 * (Fintype.card F : ℤ) ∧
+      (8 : ℤ) ∣ (Fintype.card F : ℤ) + 1 - t ∧
       (¬ ((ringChar F : ℕ) : ℤ) ∣ t ∨ t = 0))
 
 /-- Unapplied definition of `agmTraceFinset`. -/
-theorem agmTraceFinset_def (F : Type*) [Field F] :
+theorem agmTraceFinset_def (F : Type*) [Field F] [Finite F] :
     agmTraceFinset F =
       (Finset.Icc (-2 * (Nat.card F : ℤ)) (2 * (Nat.card F : ℤ))).filter
         (fun t ↦ t ^ 2 ≤ 4 * (Nat.card F : ℤ) ∧
           (8 : ℤ) ∣ (Nat.card F : ℤ) + 1 - t ∧
           (¬ ((ringChar F : ℕ) : ℤ) ∣ t ∨ t = 0)) := by
-  rfl
+  let _ : Fintype F := Fintype.ofFinite F
+  simp only [agmTraceFinset, Nat.card_eq_fintype_card]
 
 /-- Membership characterization for `agmTraceFinset F`. -/
 @[simp]
-theorem mem_agmTraceFinset {F : Type*} [Field F] {t : ℤ} :
+theorem mem_agmTraceFinset {F : Type*} [Field F] [Finite F] {t : ℤ} :
     t ∈ agmTraceFinset F ↔
       t ^ 2 ≤ 4 * (Nat.card F : ℤ) ∧ (8 : ℤ) ∣ (Nat.card F : ℤ) + 1 - t ∧
         (¬ ((ringChar F : ℕ) : ℤ) ∣ t ∨ t = 0) := by
@@ -99,18 +101,18 @@ theorem mem_agmTraceFinset {F : Type*} [Field F] {t : ℤ} :
 
 /-- Finite set of ordinary Frobenius traces appearing among AGM square Legendre curves over `F`:
 `t^2 ≤ 4 * q`, `8 ∣ q + 1 - t`, and `p ∤ t`. -/
-noncomputable def agmOrdinaryTraceFinset (F : Type*) [Field F] : Finset ℤ :=
+noncomputable def agmOrdinaryTraceFinset (F : Type*) [Field F] [Finite F] : Finset ℤ :=
   (agmTraceFinset F).filter (fun t ↦ ¬ ((ringChar F : ℕ) : ℤ) ∣ t)
 
 /-- Unapplied definition of `agmOrdinaryTraceFinset`. -/
-theorem agmOrdinaryTraceFinset_def (F : Type*) [Field F] :
+theorem agmOrdinaryTraceFinset_def (F : Type*) [Field F] [Finite F] :
     agmOrdinaryTraceFinset F =
       (agmTraceFinset F).filter (fun t ↦ ¬ ((ringChar F : ℕ) : ℤ) ∣ t) := by
   rfl
 
 /-- Membership characterization for `agmOrdinaryTraceFinset F`. -/
 @[simp]
-theorem mem_agmOrdinaryTraceFinset {F : Type*} [Field F] {t : ℤ} :
+theorem mem_agmOrdinaryTraceFinset {F : Type*} [Field F] [Finite F] {t : ℤ} :
     t ∈ agmOrdinaryTraceFinset F ↔
       t ^ 2 ≤ 4 * (Nat.card F : ℤ) ∧ (8 : ℤ) ∣ (Nat.card F : ℤ) + 1 - t ∧
         ¬ ((ringChar F : ℕ) : ℤ) ∣ t := by
@@ -293,7 +295,7 @@ theorem card_eq_three_add_four_mul_sum_traceIsoClassCount {F : Type*} [Field F] 
 
 /-- When `|F| ≡ 3 (mod 8)`, every appearing trace is ordinary:
 `agmTraceFinset F = agmOrdinaryTraceFinset F`. -/
-theorem agmTraceFinset_eq_ordinary_of_mod_three_eight {F : Type*} [Field F]
+theorem agmTraceFinset_eq_ordinary_of_mod_three_eight {F : Type*} [Field F] [Finite F]
     (hq8 : Nat.card F % 8 = 3) :
     agmTraceFinset F = agmOrdinaryTraceFinset F := by
   ext t
@@ -307,7 +309,7 @@ theorem agmTraceFinset_eq_ordinary_of_mod_three_eight {F : Type*} [Field F]
 
 /-- When `|F| ≡ 7 (mod 8)`, `agmTraceFinset F = insert 0 (agmOrdinaryTraceFinset F)` with
 `0 ∉ agmOrdinaryTraceFinset F`. -/
-theorem agmTraceFinset_eq_insert_zero_ordinary_of_mod_seven_eight {F : Type*} [Field F]
+theorem agmTraceFinset_eq_insert_zero_ordinary_of_mod_seven_eight {F : Type*} [Field F] [Finite F]
     (hq8 : Nat.card F % 8 = 7) :
     agmTraceFinset F = insert 0 (agmOrdinaryTraceFinset F) ∧
       0 ∉ agmOrdinaryTraceFinset F := by

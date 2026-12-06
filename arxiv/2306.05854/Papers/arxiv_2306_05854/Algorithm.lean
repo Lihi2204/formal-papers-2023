@@ -13,6 +13,7 @@ module
 
 public import CslibFrontier.Algorithms.Lean.CDCL.System
 public import CslibFrontier.Algorithms.Lean.CDCL.VSIDS
+public import Mathlib.Basic.NNReal.Basic
 public import Papers.arxiv_2306_05854.Partitioning
 
 /-!
@@ -229,9 +230,9 @@ structure PartitionConfig where
   /-- Partition construction method (`main.tex:631`). -/
   ptype : PartitionType
   /-- Wait threshold before the first partition (`main.tex:632`, `733`). -/
-  t1 : ℕ
+  t1 : NNReal
   /-- Wait threshold between consecutive partitions (`main.tex:632`, `733`). -/
-  t2 : ℕ
+  t2 : NNReal
   /-- Timing metric (`main.tex:632`, `730-731`). -/
   tHeur : TimingHeur
 
@@ -254,7 +255,7 @@ structure SolverSnapshot (S : MSSignature.{u, v})
   /-- Candidate random ordering for `AtomSelHeur.rand`. -/
   randOrder : List ℕ
   /-- Wall-clock elapsed time at this call (for `TimingHeur.time`). -/
-  elapsedTime : ℕ
+  elapsedTime : NNReal
   /-- Polarity assigned to each selected atom when forming a single cube for `SCATTER`. -/
   polarities : ℕ → Bool
 
@@ -372,7 +373,8 @@ theorem heapSpecVars_eq_of_sorted (snap : SolverSnapshot S IntFuncs V)
 (`main.tex:665-666`). -/
 theorem decisionSpecVars_eq_reverse_decisionVars (snap : SolverSnapshot S IntFuncs V) :
     decisionSpecVars snap = (decisionVars snap.trail).reverse := by
-  simp [decisionSpecVars, decisionVars, List.filter_reverse, List.map_reverse]
+  change ((snap.trail.reverse).filter Entry.decision).map Entry.var = _
+  simp [decisionVars, List.filter_reverse, List.map_reverse]
 
 /-- `CL` + `SPEC` orders conflict/lemma variables in non-increasing occurrence count
 (`main.tex:671`). -/
@@ -407,16 +409,13 @@ def collectAtoms (source : AtomSource) (heur : AtomSelHeur)
     (tryRestrictAtom (snap.atomOfVar x)).map fun a₀ => (a₀, snap.polarities x)
 
 @[simp] theorem collectVars_heap_spec (snap : SolverSnapshot S IntFuncs V) :
-    collectVars .heap .spec snap = heapSpecVars snap := by
-  rfl
+    collectVars .heap .spec snap = heapSpecVars snap := by rfl
 
 @[simp] theorem collectVars_decision_spec (snap : SolverSnapshot S IntFuncs V) :
-    collectVars .decision .spec snap = decisionSpecVars snap := by
-  rfl
+    collectVars .decision .spec snap = decisionSpecVars snap := by rfl
 
 @[simp] theorem collectVars_cl_spec (snap : SolverSnapshot S IntFuncs V) :
-    collectVars .cl .spec snap = clSpecVars snap := by
-  rfl
+    collectVars .cl .spec snap = clSpecVars snap := by rfl
 
 /-- Characterization of `collectAtoms` given the collected candidate variable list `vs`. -/
 theorem collectAtoms_eq_of_vars {source : AtomSource} {heur : AtomSelHeur}
@@ -483,37 +482,55 @@ end AtomSelection
 /-! ### Partition Timing and Algorithm 1 State Machine (`main.tex:624-646`, `726-740`) -/
 
 /-- Current tick (call count for `CHECK`, elapsed time for `TIME`, `main.tex:730-732`). -/
-def currentTick (tHeur : TimingHeur) (checks elapsedTime : ℕ) : ℕ :=
+def currentTick (tHeur : TimingHeur) (checks : ℕ) (elapsedTime : NNReal) : NNReal :=
   match tHeur with
-  | .check => checks
+  | .check => (checks : NNReal)
   | .time => elapsedTime
 
-@[simp] theorem currentTick_check (checks elapsedTime : ℕ) :
-    currentTick .check checks elapsedTime = checks := by
+@[simp] theorem currentTick_check (checks : ℕ) (elapsedTime : NNReal) :
+    currentTick .check checks elapsedTime = (checks : NNReal) := by
   rfl
 
-@[simp] theorem currentTick_time (checks elapsedTime : ℕ) :
+@[simp] theorem currentTick_time (checks : ℕ) (elapsedTime : NNReal) :
     currentTick .time checks elapsedTime = elapsedTime := by
   rfl
 
 /-- Timing predicate `isTimeToPartition(t₁, t₂, tHeur)` (`main.tex:634`, `732-734`): wait at least
 `t₁` before the first partition and at least `t₂` between consecutive partitions. -/
-def isTimeToPartition (cfg : PartitionConfig) (checks : ℕ)
-    (lastTick : Option ℕ) (elapsedTime : ℕ) : Bool :=
-  let now := currentTick cfg.tHeur checks elapsedTime
-  match lastTick with
-  | none => decide (cfg.t1 ≤ now)
-  | some prev => decide (prev + cfg.t2 ≤ now)
+noncomputable def isTimeToPartition (cfg : PartitionConfig) (checks : ℕ)
+    (lastTick : Option NNReal) (elapsedTime : NNReal) : Bool := by
+  classical
+  exact
+    let now := currentTick cfg.tHeur checks elapsedTime
+    match lastTick with
+    | none => decide (cfg.t1 ≤ now)
+    | some prev => decide (prev + cfg.t2 ≤ now)
 
-@[simp] theorem isTimeToPartition_none (cfg : PartitionConfig) (checks elapsedTime : ℕ) :
-    isTimeToPartition cfg checks none elapsedTime =
-      decide (cfg.t1 ≤ currentTick cfg.tHeur checks elapsedTime) := by
-  rfl
+@[simp] theorem isTimeToPartition_none (cfg : PartitionConfig) (checks : ℕ)
+    (elapsedTime : NNReal) :
+    isTimeToPartition cfg checks none elapsedTime = true ↔
+      cfg.t1 ≤ currentTick cfg.tHeur checks elapsedTime := by
+  classical
+  cases hth : cfg.tHeur <;> simp [isTimeToPartition, hth]
 
-@[simp] theorem isTimeToPartition_some (cfg : PartitionConfig) (checks prev elapsedTime : ℕ) :
-    isTimeToPartition cfg checks (some prev) elapsedTime =
-      decide (prev + cfg.t2 ≤ currentTick cfg.tHeur checks elapsedTime) := by
-  rfl
+@[simp] theorem isTimeToPartition_some (cfg : PartitionConfig) (checks : ℕ)
+    (prev elapsedTime : NNReal) :
+    isTimeToPartition cfg checks (some prev) elapsedTime = true ↔
+      prev + cfg.t2 ≤ currentTick cfg.tHeur checks elapsedTime := by
+  classical
+  cases hth : cfg.tHeur <;> simp [isTimeToPartition, hth]
+
+theorem isTimeToPartition_none_eq_true (cfg : PartitionConfig) (checks : ℕ)
+    (elapsedTime : NNReal) :
+    isTimeToPartition cfg checks none elapsedTime = true ↔
+      cfg.t1 ≤ currentTick cfg.tHeur checks elapsedTime :=
+  isTimeToPartition_none cfg checks elapsedTime
+
+theorem isTimeToPartition_some_eq_true (cfg : PartitionConfig) (checks : ℕ)
+    (prev elapsedTime : NNReal) :
+    isTimeToPartition cfg checks (some prev) elapsedTime = true ↔
+      prev + cfg.t2 ≤ currentTick cfg.tHeur checks elapsedTime :=
+  isTimeToPartition_some cfg checks prev elapsedTime
 
 /-- Mutable state of the partitioning solver across calls to Algorithm 1
 (`main.tex:603-613`, `624-646`, `687-701`). -/
@@ -527,7 +544,7 @@ structure PartitionState (S : MSSignature.{u, v}) (V : Option S.Sorts → Type w
   /-- Total number of calls to Algorithm 1 so far. -/
   checks : ℕ
   /-- Tick (check count or elapsed time) at which the most recent partition was emitted. -/
-  lastPartTick : Option ℕ
+  lastPartTick : Option NNReal
   /-- Whether partitioning has completed (`Algorithm 1` returned `true`). -/
   done : Bool
 
@@ -580,7 +597,7 @@ variable {V : Option S.Sorts → Type w}
   `N - 1` cubes have been used, immediately emits the final `N`-th partition `¬C₁ ∧ ⋯ ∧ ¬C_{N-1}`
   and returns `true`. -/
 def makePartitions (cfg : PartitionConfig) (selected : List (MSLiteral S V))
-    (st : PartitionState S V) (tick : ℕ) : PartitionState S V × Bool :=
+    (st : PartitionState S V) (tick : NNReal) : PartitionState S V × Bool :=
   match cfg.ptype with
   | .cube =>
       let ps := cubePartitionFormulas (selected.map Prod.fst)
@@ -609,9 +626,9 @@ def makePartitions (cfg : PartitionConfig) (selected : List (MSLiteral S V))
             lastPartTick := some tick
             done := false }, false)
 
-/-- One invocation of Algorithm 1 (`\label{alg:cap}`, `main.tex:624-646`). Once `st.done = true`,
+/-- One invocation of Algorithm 1 (`main.tex:624-646`). Once `st.done = true`,
 partitioning has already terminated and subsequent ticks leave `st` unchanged. -/
-def algorithm1Step (cfg : PartitionConfig) (st : PartitionState S V)
+noncomputable def algorithm1Step (cfg : PartitionConfig) (st : PartitionState S V)
     (snap : SolverSnapshot S IntFuncs V) : PartitionState S V × Bool :=
   if st.done then
     (st, true)
@@ -630,39 +647,36 @@ def algorithm1Step (cfg : PartitionConfig) (st : PartitionState S V)
 
 /-- Execute Algorithm 1 over a sequence of solver snapshots (`trace`), starting from
 `PartitionState.init`. -/
-def algorithm1Run (cfg : PartitionConfig)
+noncomputable def algorithm1Run (cfg : PartitionConfig)
     (trace : List (SolverSnapshot S IntFuncs V)) : PartitionState S V :=
   trace.foldl (fun st snap => (algorithm1Step cfg st snap).1) PartitionState.init
 
 /-- Helper: running from an arbitrary starting state `st`. -/
-def algorithm1RunFrom (cfg : PartitionConfig) (st : PartitionState S V)
+noncomputable def algorithm1RunFrom (cfg : PartitionConfig) (st : PartitionState S V)
     (trace : List (SolverSnapshot S IntFuncs V)) : PartitionState S V :=
   trace.foldl (fun s snap => (algorithm1Step cfg s snap).1) st
 
 @[simp] theorem algorithm1Run_nil (cfg : PartitionConfig) :
-    algorithm1Run cfg ([] : List (SolverSnapshot S IntFuncs V)) = PartitionState.init := by
-  rfl
+    algorithm1Run cfg ([] : List (SolverSnapshot S IntFuncs V)) = PartitionState.init := by rfl
 
 theorem algorithm1Run_cons (cfg : PartitionConfig) (snap : SolverSnapshot S IntFuncs V)
     (rest : List (SolverSnapshot S IntFuncs V)) :
     algorithm1Run cfg (snap :: rest) =
-      algorithm1RunFrom cfg (algorithm1Step cfg PartitionState.init snap).1 rest := by
-  rfl
+      algorithm1RunFrom cfg (algorithm1Step cfg PartitionState.init snap).1 rest := by rfl
 
 @[simp] theorem algorithm1RunFrom_nil (cfg : PartitionConfig) (st : PartitionState S V) :
-    algorithm1RunFrom cfg st ([] : List (SolverSnapshot S IntFuncs V)) = st := by
-  rfl
+    algorithm1RunFrom cfg st ([] : List (SolverSnapshot S IntFuncs V)) = st := by rfl
 
 @[simp] theorem algorithm1RunFrom_cons (cfg : PartitionConfig) (st : PartitionState S V)
     (snap : SolverSnapshot S IntFuncs V) (rest : List (SolverSnapshot S IntFuncs V)) :
     algorithm1RunFrom cfg st (snap :: rest) =
-      algorithm1RunFrom cfg (algorithm1Step cfg st snap).1 rest := by
-  rfl
+      algorithm1RunFrom cfg (algorithm1Step cfg st snap).1 rest := by rfl
 
 /-- Once partitioning has completed, `algorithm1Step` is a no-op returning `true`. -/
 theorem algorithm1Step_of_done {cfg : PartitionConfig} {st : PartitionState S V}
     (hdone : st.done = true) (snap : SolverSnapshot S IntFuncs V) :
     algorithm1Step cfg st snap = (st, true) := by
+  cases snap
   simp [algorithm1Step, hdone]
 
 /-- State transition of Algorithm 1 when the timing predicate is not yet satisfied
@@ -1003,7 +1017,7 @@ theorem scatter_min_calls_to_finish {cfg : PartitionConfig} (hN : 2 ≤ cfg.numP
 "Note that for the `CUBE` partition type, `t₂` is irrelevant, because all partitions are created
 at once." Changing `cfg.t2` to any `t2'` leaves the entire execution of Algorithm 1 identical. -/
 theorem cube_t2_irrelevant {cfg : PartitionConfig} (hN : 2 ≤ cfg.numPartitions)
-    (hpt : cfg.ptype = .cube) (t2' : ℕ)
+    (hpt : cfg.ptype = .cube) (t2' : NNReal)
     (trace : List (SolverSnapshot S IntFuncs V)) :
     algorithm1Run { cfg with t2 := t2' } trace = algorithm1Run cfg trace := by
   have haux : ∀ (st : PartitionState S V) (tr : List (SolverSnapshot S IntFuncs V)),

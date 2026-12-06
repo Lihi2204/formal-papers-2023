@@ -27,7 +27,8 @@ Thomas Webster, *The Recursive Arrival Problem* (`arXiv:2310.01004`):
 * **Theorem 4.4 (`srecarrivalinueopl`)**: `searchRecursiveArrival_mem_UEOPL`,
   `searchRecursiveArrival_searchReducible_UniqueEOPL`, and `EOPL`, `PLS ∩ PPAD`, `SOPL`, and `TFNP`
   corollaries.
-* Unconditional non-degenerate multi-component witness theorem `recursiveArrival_nonvacuity`.
+* Unconditional non-degenerate witness theorems `recursiveArrival_nonvacuity` and
+  `emptyExitGraph_nonvacuity`.
 -/
 
 public section
@@ -48,6 +49,11 @@ private theorem flowBitWidth_le_eval (I : RecursiveArrivalInstance) :
   simpa only [flowWitnessPoly, Polynomial.eval_mul, Polynomial.eval_ofNat, Polynomial.eval_pow,
     Polynomial.eval_add, Polynomial.eval_X, Polynomial.eval_one] using I.flowBitWidth_poly_le
 
+private theorem graphFlowBitWidth_le_eval (G : RecArrivalGraphInstance) :
+    G.flowBitWidth ≤ flowWitnessPoly.eval (encRecArrivalGraph G).length := by
+  simpa only [flowWitnessPoly, Polynomial.eval_mul, Polynomial.eval_ofNat, Polynomial.eval_pow,
+    Polynomial.eval_add, Polynomial.eval_X, Polynomial.eval_one] using G.flowBitWidth_poly_le
+
 /-- **Theorem 4.3 (`thm:ra-in-np-conp`, `local-rec-arrival.tex:351-359`, `UP ∩ coUP` form):**
 `Recursive Arrival` lies in `UP ∩ coUP` — every instance `I` admits a unique polynomially bounded
 finished run-like recursive switching flow `X* ∈ 𝒳 ∩ ℱ^N`, verifiable in polynomial time, which
@@ -59,14 +65,16 @@ theorem recursiveArrival_mem_UP_inter_coUP :
     computableInPolyTime_isFinishedWitness
     computableInPolyTime_acceptTarget
     (fun I w₁ w₂ h₁ h₂ => by
-      obtain ⟨_, -, hu⟩ := searchRecursiveArrival_existsUnique I
-      exact (hu w₁ ((I.rawCheckFinishedWitness_iff w₁).mp h₁)).trans
-        (hu w₂ ((I.rawCheckFinishedWitness_iff w₂).mp h₂)).symm)
+      obtain ⟨_, -, hu⟩ := searchRecursiveArrival_existsUnique I.toGraphInst
+      exact (hu w₁ ((I.toGraphInst.rawCheckFinishedWitness_iff w₁).mp h₁)).trans
+        (hu w₂ ((I.toGraphInst.rawCheckFinishedWitness_iff w₂).mp h₂)).symm)
     (fun I => by
       obtain ⟨X₀, ⟨hrl₀, hfin₀⟩, -⟩ := I.toGraph.existsUnique_finished_runLikeRSF
-      refine ⟨I.encodeFlow X₀, (I.rawCheckFinishedWitness_iff _).mpr ⟨X₀, hrl₀, hfin₀, rfl⟩, ?_⟩
+      refine ⟨I.encodeFlow X₀,
+        (I.toGraphInst.rawCheckFinishedWitness_iff _).mpr ⟨X₀, hrl₀, hfin₀, rfl⟩, ?_⟩
       simpa only [encBits_apply, I.length_encodeFlow] using flowBitWidth_le_eval I)
-    (fun I w hw => (I.rawCheckAcceptTarget_iff ((I.rawCheckFinishedWitness_iff w).mp hw)).symm)
+    (fun I w hw => (I.rawCheckAcceptTarget_iff
+      ((I.toGraphInst.rawCheckFinishedWitness_iff w).mp hw)).symm)
 
 /-- **Theorem 4.3 (`thm:ra-in-np-conp`, `local-rec-arrival.tex:351-359`, `NP ∩ coNP` form):**
 `Recursive Arrival` lies in `NP ∩ coNP`. -/
@@ -102,16 +110,18 @@ theorem twoExitRecursiveArrival_mem_UP_inter_coUP :
     (bool_and' (computableInPolyTime_checkIsTwoExit.comp (fst _ _))
       computableInPolyTime_acceptTarget)
     (fun I w₁ w₂ h₁ h₂ => by
-      obtain ⟨_, -, hu⟩ := searchRecursiveArrival_existsUnique I
-      exact (hu w₁ ((I.rawCheckFinishedWitness_iff w₁).mp h₁)).trans
-        (hu w₂ ((I.rawCheckFinishedWitness_iff w₂).mp h₂)).symm)
+      obtain ⟨_, -, hu⟩ := searchRecursiveArrival_existsUnique I.toGraphInst
+      exact (hu w₁ ((I.toGraphInst.rawCheckFinishedWitness_iff w₁).mp h₁)).trans
+        (hu w₂ ((I.toGraphInst.rawCheckFinishedWitness_iff w₂).mp h₂)).symm)
     (fun I => by
       obtain ⟨X₀, ⟨hrl₀, hfin₀⟩, -⟩ := I.toGraph.existsUnique_finished_runLikeRSF
-      refine ⟨I.encodeFlow X₀, (I.rawCheckFinishedWitness_iff _).mpr ⟨X₀, hrl₀, hfin₀, rfl⟩, ?_⟩
+      refine ⟨I.encodeFlow X₀,
+        (I.toGraphInst.rawCheckFinishedWitness_iff _).mpr ⟨X₀, hrl₀, hfin₀, rfl⟩, ?_⟩
       simpa only [encBits_apply, I.length_encodeFlow] using flowBitWidth_le_eval I)
     (fun I w hw => by
       simp only [twoExitRecursiveArrival_eq, Set.mem_ofPred, Function.comp_apply, Bool.and_eq_true,
-        checkIsTwoExit_iff, I.rawCheckAcceptTarget_iff ((I.rawCheckFinishedWitness_iff w).mp hw)])
+        checkIsTwoExit_iff,
+        I.rawCheckAcceptTarget_iff ((I.toGraphInst.rawCheckFinishedWitness_iff w).mp hw)])
 
 /-- Corollary of Theorem 4.3: `2-exit Recursive Arrival` lies in `NP ∩ coNP`. -/
 theorem twoExitRecursiveArrival_mem_NP_inter_coNP :
@@ -122,145 +132,145 @@ theorem twoExitRecursiveArrival_mem_NP_inter_coNP :
 /-! ### 3. Theorem 4.4 (`SearchRecursiveArrival ∈ UEOPL`) and TFNP Subclass Corollaries -/
 
 /-- `SearchRecursiveArrival` lies in `FNP`. -/
-theorem searchRecursiveArrival_mem_FNP : SearchRecursiveArrival ∈ FNP encRecursiveArrival :=
-  ⟨⟨flowWitnessPoly, fun I _ h => by
+theorem searchRecursiveArrival_mem_FNP : SearchRecursiveArrival ∈ FNP encRecArrivalGraph :=
+  ⟨⟨flowWitnessPoly, fun G _ h => by
       obtain ⟨X, -, -, rfl⟩ := h
-      simpa only [I.length_encodeFlow] using flowBitWidth_le_eval I⟩,
-    fun p => rawCheckFinishedWitness p.1.raw.1 p.2,
-    computableInPolyTime_isFinishedWitness,
-    fun I w => (I.rawCheckFinishedWitness_iff w).symm⟩
+      simpa only [G.length_encodeFlow] using graphFlowBitWidth_le_eval G⟩,
+    fun p => rawCheckFinishedWitness p.1.raw p.2,
+    computableInPolyTime_graphFinishedWitness,
+    fun G w => (G.rawCheckFinishedWitness_iff w).symm⟩
 
 /-- **Theorem 4.4 (`srecarrivalinueopl`, `local-rec-arrival.tex:374-409`):** the total search
 problem `Search Recursive Arrival` lies in **`UEOPL`** (Unique End of Potential Line), via the
 single active line on `ℱ^N` with successor `Adv`, predecessor `Prev`, and odometer `Val`. -/
-theorem searchRecursiveArrival_mem_UEOPL : SearchRecursiveArrival ∈ UEOPL encRecursiveArrival := by
-  have hz_enc : ∀ I : RecursiveArrivalInstance,
-      zeroVertex I.flowBitWidth = I.encodeFlow I.toGraph.zeroFlow :=
-    fun I => I.encodeFlow_zeroFlow.symm
-  have hz_bnd : ∀ I : RecursiveArrivalInstance,
-      I.toGraph.IsBoundedFlow I.toGraph.maxFlowBound I.toGraph.zeroFlow :=
-    fun I => ⟨fun _ _ _ => rfl, fun _ _ _ => Nat.zero_le _⟩
+theorem searchRecursiveArrival_mem_UEOPL : SearchRecursiveArrival ∈ UEOPL encRecArrivalGraph := by
+  have hz_enc : ∀ G : RecArrivalGraphInstance,
+      zeroVertex G.flowBitWidth = G.encodeFlow G.toGraph.zeroFlow :=
+    fun G => G.encodeFlow_zeroFlow.symm
+  have hz_bnd : ∀ G : RecArrivalGraphInstance,
+      G.toGraph.IsBoundedFlow G.toGraph.maxFlowBound G.toGraph.zeroFlow :=
+    fun G => ⟨fun _ _ _ => rfl, fun _ _ _ => Nat.zero_le _⟩
   refine mem_UEOPL_of_singleLine
     searchRecursiveArrival_mem_FNP
-    computableInPolyTime_flowBitWidth
-    computableInPolyTime_prevFlowBits
-    computableInPolyTime_advFlowBits
-    computableInPolyTime_valFlowBits
-    (snd encRecursiveArrival encBits)
-    (fun I w hw => length_rawPrevFlow I.raw.1 w hw)
-    (fun I w hw => length_rawAdvFlow I.raw.1 w hw)
-    (fun I => by
-      rw [hz_enc I, I.rawPrevFlow_eq_of_valid _ (I.isValidFlowBits_encodeFlow (hz_bnd I)),
-        I.unpackFlow_encodeFlow (hz_bnd I), I.toGraph.prevFlow_zeroFlow])
-    (fun I => by
-      rw [hz_enc I, I.rawValFlow_eq _ (I.isValidFlowBits_encodeFlow (hz_bnd I)),
-        I.unpackFlow_encodeFlow (hz_bnd I), I.toGraph.flowVal_zeroFlow])
-    (fun I w _ hne => by
-      cases hv : I.isValidFlowBits w with
-      | false => exact (hne (I.rawAdvFlow_eq_self_of_invalid w hv).symm).elim
+    computableInPolyTime_graphFlowBitWidth
+    computableInPolyTime_graphPrevFlowBits
+    computableInPolyTime_graphAdvFlowBits
+    computableInPolyTime_graphValFlowBits
+    (snd encRecArrivalGraph encBits)
+    (fun G w hw => length_rawPrevFlow G.raw w hw)
+    (fun G w hw => length_rawAdvFlow G.raw w hw)
+    (fun G => by
+      rw [hz_enc G, G.rawPrevFlow_eq_of_valid _ (G.isValidFlowBits_encodeFlow (hz_bnd G)),
+        G.unpackFlow_encodeFlow (hz_bnd G), G.toGraph.prevFlow_zeroFlow])
+    (fun G => by
+      rw [hz_enc G, G.rawValFlow_eq _ (G.isValidFlowBits_encodeFlow (hz_bnd G)),
+        G.unpackFlow_encodeFlow (hz_bnd G), G.toGraph.flowVal_zeroFlow])
+    (fun G w _ hne => by
+      cases hv : G.isValidFlowBits w with
+      | false => exact (hne (G.rawAdvFlow_eq_self_of_invalid w hv).symm).elim
       | true =>
-        obtain ⟨hb, henc⟩ := I.unpackFlow_isBoundedFlow_and_encode hv
-        have hadv_eq := I.rawAdvFlow_eq_of_valid w hv
-        have hb' := I.toGraph.advFlow_isBoundedFlow hb
-        have hXne : I.toGraph.advFlow (I.unpackFlow w) ≠ I.unpackFlow w :=
+        obtain ⟨hb, henc⟩ := G.unpackFlow_isBoundedFlow_and_encode hv
+        have hadv_eq := G.rawAdvFlow_eq_of_valid w hv
+        have hb' := G.toGraph.advFlow_isBoundedFlow hb
+        have hXne : G.toGraph.advFlow (G.unpackFlow w) ≠ G.unpackFlow w :=
           fun he => hne (by rw [hadv_eq, he, henc])
-        rw [hadv_eq, I.rawValFlow_eq _ (I.isValidFlowBits_encodeFlow hb'),
-          I.unpackFlow_encodeFlow hb', I.rawValFlow_eq w hv,
-          I.toGraph.flowVal_advFlow_of_ne hXne])
-    (fun I w _ hnz => by
-      cases hv : I.isValidFlowBits w with
+        rw [hadv_eq, G.rawValFlow_eq _ (G.isValidFlowBits_encodeFlow hb'),
+          G.unpackFlow_encodeFlow hb', G.rawValFlow_eq w hv,
+          G.toGraph.flowVal_advFlow_of_ne hXne])
+    (fun G w _ hnz => by
+      cases hv : G.isValidFlowBits w with
       | false =>
-        rw [I.rawPrevFlow_eq_self_of_invalid w hv, I.rawAdvFlow_eq_self_of_invalid w hv]
+        rw [G.rawPrevFlow_eq_self_of_invalid w hv, G.rawAdvFlow_eq_self_of_invalid w hv]
       | true =>
-        obtain ⟨hb, henc⟩ := I.unpackFlow_isBoundedFlow_and_encode hv
-        have hXnz : I.unpackFlow w ≠ I.toGraph.zeroFlow :=
-          fun hz => hnz (by rw [← henc, hz, ← hz_enc I])
-        have hbP := I.toGraph.prevFlow_isBoundedFlow hb
-        rw [I.rawPrevFlow_eq_of_valid w hv,
-          I.rawAdvFlow_eq_of_valid _ (I.isValidFlowBits_encodeFlow hbP),
-          I.unpackFlow_encodeFlow hbP, I.toGraph.advFlow_prevFlow_eq_self hXnz, henc])
-    (fun I x y _ _ hxS hyS hVeq => by
-      cases hvx : I.isValidFlowBits x with
-      | false => exact (hxS (I.rawAdvFlow_eq_self_of_invalid x hvx).symm).elim
+        obtain ⟨hb, henc⟩ := G.unpackFlow_isBoundedFlow_and_encode hv
+        have hXnz : G.unpackFlow w ≠ G.toGraph.zeroFlow :=
+          fun hz => hnz (by rw [← henc, hz, ← hz_enc G])
+        have hbP := G.toGraph.prevFlow_isBoundedFlow hb
+        rw [G.rawPrevFlow_eq_of_valid w hv,
+          G.rawAdvFlow_eq_of_valid _ (G.isValidFlowBits_encodeFlow hbP),
+          G.unpackFlow_encodeFlow hbP, G.toGraph.advFlow_prevFlow_eq_self hXnz, henc])
+    (fun G x y _ _ hxS hyS hVeq => by
+      cases hvx : G.isValidFlowBits x with
+      | false => exact (hxS (G.rawAdvFlow_eq_self_of_invalid x hvx).symm).elim
       | true =>
-        cases hvy : I.isValidFlowBits y with
-        | false => exact (hyS (I.rawAdvFlow_eq_self_of_invalid y hvy).symm).elim
+        cases hvy : G.isValidFlowBits y with
+        | false => exact (hyS (G.rawAdvFlow_eq_self_of_invalid y hvy).symm).elim
         | true =>
-          have hrl_of : ∀ z (hv : I.isValidFlowBits z = true),
-              z ≠ rawAdvFlow I.raw.1 z → I.toGraph.IsRunLikeRSF (I.unpackFlow z) := by
+          have hrl_of : ∀ z (hv : G.isValidFlowBits z = true),
+              z ≠ rawAdvFlow G.raw z → G.toGraph.IsRunLikeRSF (G.unpackFlow z) := by
             intro z hv hne
             classical
-            obtain ⟨_, henc⟩ := I.unpackFlow_isBoundedFlow_and_encode hv
-            rw [I.rawAdvFlow_eq_of_valid z hv] at hne
+            obtain ⟨_, henc⟩ := G.unpackFlow_isBoundedFlow_and_encode hv
+            rw [G.rawAdvFlow_eq_of_valid z hv] at hne
             by_contra hnrl
-            have : I.toGraph.advFlow (I.unpackFlow z) = I.unpackFlow z := by
+            have : G.toGraph.advFlow (G.unpackFlow z) = G.unpackFlow z := by
               simp only [RecArrivalGraph.advFlow_apply]; simp [hnrl]
             exact hne (by rw [this, henc])
           have hxrl := hrl_of x hvx hxS
           have hyrl := hrl_of y hvy hyS
-          rw [I.rawValFlow_eq x hvx, I.rawValFlow_eq y hvy] at hVeq
-          have hXY := I.toGraph.isRunLikeRSF_eq_of_flowVal_eq hxrl hyrl hVeq
-          rw [← (I.unpackFlow_isBoundedFlow_and_encode hvx).2,
-            ← (I.unpackFlow_isBoundedFlow_and_encode hvy).2, hXY])
-    (fun I x _ hend => by
+          rw [G.rawValFlow_eq x hvx, G.rawValFlow_eq y hvy] at hVeq
+          have hXY := G.toGraph.isRunLikeRSF_eq_of_flowVal_eq hxrl hyrl hVeq
+          rw [← (G.unpackFlow_isBoundedFlow_and_encode hvx).2,
+            ← (G.unpackFlow_isBoundedFlow_and_encode hvy).2, hXY])
+    (fun G x _ hend => by
       rcases hend with hU1 | ⟨rfl, hfix0⟩
-      · cases hv : I.isValidFlowBits x with
+      · cases hv : G.isValidFlowBits x with
         | false =>
-          rw [I.rawAdvFlow_eq_self_of_invalid x hv, I.rawPrevFlow_eq_self_of_invalid x hv] at hU1
+          rw [G.rawAdvFlow_eq_self_of_invalid x hv, G.rawPrevFlow_eq_self_of_invalid x hv] at hU1
           exact (hU1 rfl).elim
         | true =>
-          obtain ⟨hb, henc⟩ := I.unpackFlow_isBoundedFlow_and_encode hv
-          have hbA := I.toGraph.advFlow_isBoundedFlow hb
-          have hPA : I.toGraph.prevFlow (I.toGraph.advFlow (I.unpackFlow x)) ≠ I.unpackFlow x :=
+          obtain ⟨hb, henc⟩ := G.unpackFlow_isBoundedFlow_and_encode hv
+          have hbA := G.toGraph.advFlow_isBoundedFlow hb
+          have hPA : G.toGraph.prevFlow (G.toGraph.advFlow (G.unpackFlow x)) ≠ G.unpackFlow x :=
             fun he => hU1 (by
-              rw [I.rawAdvFlow_eq_of_valid x hv,
-                I.rawPrevFlow_eq_of_valid _ (I.isValidFlowBits_encodeFlow hbA),
-                I.unpackFlow_encodeFlow hbA, he, henc])
-          obtain ⟨-, hrl, hfin⟩ := I.toGraph.prevFlow_advFlow_ne_iff.mp hPA
-          exact ⟨I.unpackFlow x, hrl, hfin, henc.symm⟩
-      · have hv0 := I.isValidFlowBits_encodeFlow (hz_bnd I)
-        rw [hz_enc I, I.rawAdvFlow_eq_of_valid _ hv0, I.unpackFlow_encodeFlow (hz_bnd I)] at hfix0
-        have hadv0 : I.toGraph.advFlow I.toGraph.zeroFlow = I.toGraph.zeroFlow :=
-          I.encodeFlow_injective (I.toGraph.advFlow_isBoundedFlow (hz_bnd I)) (hz_bnd I) hfix0
-        have hrl0 : I.toGraph.IsRunLikeRSF I.toGraph.zeroFlow := I.toGraph.zeroFlow_isRunLikeRSF
-        have hno0 : ¬I.toGraph.IsOverflowing I.toGraph.zeroFlow :=
-          I.toGraph.not_isOverflowing_zeroFlow
-        have hcl0 : I.toGraph.IsCompleteRSF I.toGraph.zeroFlow ∨
-            I.toGraph.IsLassoedRSF I.toGraph.zeroFlow := by
+              rw [G.rawAdvFlow_eq_of_valid x hv,
+                G.rawPrevFlow_eq_of_valid _ (G.isValidFlowBits_encodeFlow hbA),
+                G.unpackFlow_encodeFlow hbA, he, henc])
+          obtain ⟨-, hrl, hfin⟩ := G.toGraph.prevFlow_advFlow_ne_iff.mp hPA
+          exact ⟨G.unpackFlow x, hrl, hfin, henc.symm⟩
+      · have hv0 := G.isValidFlowBits_encodeFlow (hz_bnd G)
+        rw [hz_enc G, G.rawAdvFlow_eq_of_valid _ hv0, G.unpackFlow_encodeFlow (hz_bnd G)] at hfix0
+        have hadv0 : G.toGraph.advFlow G.toGraph.zeroFlow = G.toGraph.zeroFlow :=
+          G.encodeFlow_injective (G.toGraph.advFlow_isBoundedFlow (hz_bnd G)) (hz_bnd G) hfix0
+        have hrl0 : G.toGraph.IsRunLikeRSF G.toGraph.zeroFlow := G.toGraph.zeroFlow_isRunLikeRSF
+        have hno0 : ¬G.toGraph.IsOverflowing G.toGraph.zeroFlow :=
+          G.toGraph.not_isOverflowing_zeroFlow
+        have hcl0 : G.toGraph.IsCompleteRSF G.toGraph.zeroFlow ∨
+            G.toGraph.IsLassoedRSF G.toGraph.zeroFlow := by
           classical
           by_contra hncl
           obtain ⟨hnc, hnl⟩ := not_or.mp hncl
           obtain ⟨p, hp, hpm, -, -⟩ := hrl0.computeIncPair_spec.2 ⟨hnc, hnl⟩
-          have hfv := congrArg I.toGraph.flowVal hadv0
+          have hfv := congrArg G.toGraph.flowVal hadv0
           simp only [RecArrivalGraph.advFlow_apply] at hfv
           simp only [hrl0, hnc, hnl, hno0, not_false_eq_true, and_self, ↓reduceIte, hp,
-            I.toGraph.flowVal_add_unit _ hpm, I.toGraph.flowVal_zeroFlow] at hfv
+            G.toGraph.flowVal_add_unit _ hpm, G.toGraph.flowVal_zeroFlow] at hfv
           omega
-        have hfin0 : I.toGraph.IsFinishedRSF I.toGraph.zeroFlow :=
-          hcl0.elim .inl fun hl => .inr (.inl ⟨hl, hno0⟩)
-        exact ⟨I.toGraph.zeroFlow, hrl0, hfin0, hz_enc I⟩)
+        have hfin0 : G.toGraph.IsFinishedRSF G.toGraph.zeroFlow :=
+          hcl0.elim .inl (.inr ∘ .inl)
+        exact ⟨G.toGraph.zeroFlow, hrl0, hfin0, hz_enc G⟩)
 
 /-- **Theorem 4.4 (circuit reduction form):** `Search Recursive Arrival` is polynomial-time
 search-reducible to canonical Boolean-circuit `UniqueEOPL`. -/
 theorem searchRecursiveArrival_searchReducible_UniqueEOPL :
-    SearchReducible encRecursiveArrival encUniqueEOPL SearchRecursiveArrival UniqueEOPL :=
+    SearchReducible encRecArrivalGraph encUniqueEOPL SearchRecursiveArrival UniqueEOPL :=
   (mem_UEOPL_iff_searchReducible_UniqueEOPL.mp searchRecursiveArrival_mem_UEOPL).2
 
 /-- Corollary of Theorem 4.4: `Search Recursive Arrival ∈ EOPL`. -/
-theorem searchRecursiveArrival_mem_EOPL : SearchRecursiveArrival ∈ EOPL encRecursiveArrival :=
+theorem searchRecursiveArrival_mem_EOPL : SearchRecursiveArrival ∈ EOPL encRecArrivalGraph :=
   UEOPL_subset_EOPL searchRecursiveArrival_mem_UEOPL
 
 /-- Corollary of Theorem 4.4: `Search Recursive Arrival ∈ PLS ∩ PPAD`. -/
 theorem searchRecursiveArrival_mem_PLS_inter_PPAD :
-    SearchRecursiveArrival ∈ PLS encRecursiveArrival ∩ PPAD encRecursiveArrival :=
+    SearchRecursiveArrival ∈ PLS encRecArrivalGraph ∩ PPAD encRecArrivalGraph :=
   UEOPL_subset_PLS_inter_PPAD searchRecursiveArrival_mem_UEOPL
 
 /-- Corollary of Theorem 4.4: `Search Recursive Arrival ∈ SOPL`. -/
-theorem searchRecursiveArrival_mem_SOPL : SearchRecursiveArrival ∈ SOPL encRecursiveArrival :=
+theorem searchRecursiveArrival_mem_SOPL : SearchRecursiveArrival ∈ SOPL encRecArrivalGraph :=
   UEOPL_subset_SOPL searchRecursiveArrival_mem_UEOPL
 
 /-- Corollary of Theorem 4.4: `Search Recursive Arrival ∈ TFNP`. -/
-theorem searchRecursiveArrival_mem_TFNP : SearchRecursiveArrival ∈ TFNP encRecursiveArrival :=
+theorem searchRecursiveArrival_mem_TFNP : SearchRecursiveArrival ∈ TFNP encRecArrivalGraph :=
   UEOPL_subset_TFNP searchRecursiveArrival_mem_UEOPL
 
 /-! ### 4. Non-Degenerate Multi-Component Joint-Hypothesis Witnesses -/
@@ -437,5 +447,57 @@ theorem recursiveArrival_nonvacuity :
     exact Nat.zero_ne_one hdep
   exact ⟨rfl, ⟨ht2, hterm⟩, hterm, rfl, hl2, hnt_lasso, fun h => hnt_lasso ⟨_, h⟩,
     rfl, ho2, hnt_ov, fun h => hnt_ov ⟨_, h⟩⟩
+
+/-- Non-degenerate `RecArrivalGraphInstance` with `Ex_1 = ∅` (demonstrating that
+`SearchRecursiveArrival` accepts graphs without a target exit in `Ex_1`). -/
+def emptyExitGraphWitness : RecArrivalGraphInstance where
+  raw :=
+    [mkRawComponent 3 0 [] []
+      [(0, ((false, 1), (false, 1))), (1, ((false, 2), (false, 2))),
+       (2, ((false, 1), (false, 1)))] []]
+  wf := by decide
+
+/-- Unconditional non-vacuity theorem for `SearchRecursiveArrival` when `Ex_1 = ∅`:
+`emptyExitGraphWitness` has empty exit set `Ex_1 = ∅`, does not terminate, and admits a unique
+finished run-like RSF witness which is necessarily just-overflowing. -/
+theorem emptyExitGraph_nonvacuity :
+    emptyExitGraphWitness.toGraph.exits 0 = ∅ ∧
+    ¬emptyExitGraphWitness.toGraph.Terminates ∧
+    ∃! w : List Bool, SearchRecursiveArrival emptyExitGraphWitness w ∧
+      ∃ X, emptyExitGraphWitness.toGraph.IsRunLikeRSF X ∧
+        emptyExitGraphWitness.toGraph.IsJustOverflowing X ∧
+        w = emptyExitGraphWitness.encodeFlow X := by
+  have hex : emptyExitGraphWitness.toGraph.exits 0 = ∅ :=
+    Finset.card_eq_zero.mp (emptyExitGraphWitness.exits_card_eq 0)
+  have hnt : ¬emptyExitGraphWitness.toGraph.Terminates := by
+    rintro ⟨d, hd, -⟩; rw [hex] at hd; exact Finset.notMem_empty _ hd
+  obtain ⟨w, hw, hu⟩ := searchRecursiveArrival_existsUnique emptyExitGraphWitness
+  obtain ⟨X, hrl, hfin, rfl⟩ := hw
+  have hnc : ¬emptyExitGraphWitness.toGraph.IsCompleteRSF X := by
+    intro hc
+    rw [RecArrivalGraph.isCompleteRSF_iff, RecArrivalGraph.mem_completeComps_iff] at hc
+    cases hcv : emptyExitGraphWitness.toGraph.currVertex 0 (X 0) <;> rw [hcv] at hc
+    · rw [CompVertex.isExit_node, hex] at hc; exact Finset.notMem_empty _ hc
+    · exact hc
+    · exact hc
+  have hnl : ¬emptyExitGraphWitness.toGraph.IsLassoedRSF X := by
+    intro hl
+    have hact : emptyExitGraphWitness.toGraph.activeComp X = 0 :=
+      Fin.ext (Nat.lt_one_iff.mp (emptyExitGraphWitness.toGraph.activeComp X).isLt)
+    rw [RecArrivalGraph.isLassoedRSF_iff, RecArrivalGraph.mem_pendingComps_iff, hact] at hl
+    cases hcv : emptyExitGraphWitness.toGraph.currVertex 0 (X 0) <;> rw [hcv] at hl
+    · exact hl
+    · exact Fin.elim0 ‹_›
+    · exact hl
+  have hjo : emptyExitGraphWitness.toGraph.IsJustOverflowing X := by
+    rcases hfin with hc | hl | hjo
+    · exact absurd hc hnc
+    · exact absurd hl hnl
+    · exact hjo
+  refine ⟨hex, hnt, emptyExitGraphWitness.encodeFlow X,
+    ⟨⟨X, hrl, hfin, rfl⟩, X, hrl, hjo, rfl⟩, fun w' ⟨hw', _⟩ => hu w' hw'⟩
+
+attribute [nolint defsWithUnderscore] flowWitnessPoly checkIsTwoExit lassoedTwoExitWitness
+  overflowingTwoExitWitness emptyExitGraphWitness
 
 end Papers.arxiv_2310_01004

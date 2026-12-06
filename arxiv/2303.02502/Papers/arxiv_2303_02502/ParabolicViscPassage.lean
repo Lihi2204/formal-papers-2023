@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Félix del Teso, María Medina, Pablo Ochoa,
    "Higher-order asymptotic expansions and finite difference schemes for the fractional
-   p-Laplacian", arXiv:2303.02502, https://arxiv.org/abs/2303.02502, DOI:
+   p-Laplacian", arXiv:2303.02502v1, https://arxiv.org/abs/2303.02502, DOI:
    https://doi.org/10.1007/s00208-023-02748-x. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -21,7 +21,7 @@ import TauCeti.MeasureTheory.Measure.Haar.NormedSpace
 /-!
 # Discrete Viscosity Step Monotonicity, Moving-Point Consistency, and Strictifier Test Functions
 
-Discrete Euler viscosity comparison step (`\eqref{varphi-visc}`), `a = s` CFL specialization,
+Discrete Euler viscosity comparison step (Eq. (5.16)), `a = s` CFL specialization,
 moving-point nonlocal discrete-to-continuous consistency for `p > 2`, and smooth cutoff
 strictifier test functions (`spatialStrictifier`, `cutoffBump`, `viscTestStrictifier`) for
 parabolic viscosity limit passage on `ℝ^d × [0, T]`.
@@ -37,16 +37,16 @@ parabolic viscosity limit passage on `ℝ^d × [0, T]`.
 
 ## Source correspondence
 * `2023-03-04-OrdersMVP.tex` (`arXiv:2303.02502v1`):
-  CFL remark at `a = s` (lines 548–550) and viscosity comparison step `\eqref{varphi-visc}`
-  together with limit passage in the proof of `\label{Solutionparabolic prob}` (lines 1625–1678).
+  CFL Remark 2.7 at `a = s` (lines 548–550) and viscosity comparison step Eq. (5.16)
+  together with limit passage in the proof of Theorem 2.8 (lines 1625–1678).
 
 ## Formalization notes
-* **Missing `r \to 0^+` hypothesis in `\label{Solutionparabolic prob}`**: Lines 563–568 state
-  convergence to a viscosity solution for all sequences `h, \tau \to 0^+` under `\eqref{as:cfl}`,
-  without requiring `r \to 0^+`. Moving-point consistency
-  (`tendsto_discreteNonlocalOp_negFracPLaplacianPV`) holds whenever `r_k \to 0^+` with
-  `h_k \le (\sqrt{d} / 2) r_k`; see `Papers.arxiv_2303_02502.ParabolicConvergence` for the
-  fixed-radius counterexample at `r = 1 / 4`.
+* **Missing `r \to 0^+` hypothesis in Theorem 2.8**: Lines 563–568 state convergence to a
+  viscosity solution for all sequences `h, \tau \to 0^+` under `(A_{CFL})`, without requiring
+  `r \to 0^+`. Moving-point consistency (`tendsto_discreteNonlocalOp_negFracPLaplacianPV`) holds
+  whenever `r_k \to 0^+` with `h_k \le (\sqrt{d} / 2) r_k`; see
+  `Papers.arxiv_2303_02502.ParabolicFixedRadiusCounterexample` for the fixed-radius
+  counterexample at `r = 1 / 4`.
 -/
 
 public section
@@ -90,7 +90,7 @@ theorem exists_euler_interval_of_pos {τ : ℝ} (hτ : 0 < τ) {N : ℕ} {t : �
 
 end CFLRemarkAndInterval
 
-/-! ### Section 2: Discrete Viscosity Step Monotonicity (`\eqref{varphi-visc}`) -/
+/-! ### Section 2: Discrete Viscosity Step Monotonicity (Eq. (5.16)) -/
 
 section DiscreteViscStep
 
@@ -558,8 +558,9 @@ private lemma spatial_slice_supNorm_le {k j : ℕ} (hj : j ≤ k)
       ⟨mem_ball.mpr ((dist_triangle z x x₀).trans_lt
         ((add_lt_add (mem_ball.mp hz) (mem_ball.mp hx)).trans (by linarith))),
         by linarith [ht.1, hs.1], by linarith [ht.2, hs.2]⟩
-  refine ⟨isBoundedContDiffOn_spatial_slice (half_pos hR) (hΨ.mono hsub),
-    csSup_le ((Metric.nonempty_ball.mpr (half_pos hR)).image _) ?_⟩
+  refine ⟨isBoundedContDiffOn_spatial_slice (half_pos hR) (hΨ.mono hsub), ?_⟩
+  rw [iteratedFDerivSupNorm_def]
+  refine csSup_le ((Metric.nonempty_ball.mpr (half_pos hR)).image _) ?_
   rintro _ ⟨z, hz, rfl⟩; dsimp only
   have hΩ_open : IsOpen Ω := isOpen_ball.prod isOpen_Ioo
   have hzt : (z, t) ∈ Ω := hsub ⟨hz, by linarith, by linarith⟩
@@ -749,8 +750,8 @@ private def cubeIndex (h : ℝ) (y : EuclideanSpace ℝ (Fin d)) : Fin d → ℤ
   fun i ↦ ⌊y i / h + 1 / 2⌋
 
 private lemma mem_gridCube_cubeIndex {h : ℝ} (hh : 0 < h) (y : EuclideanSpace ℝ (Fin d)) :
-    y ∈ gridCube h (cubeIndex h y) := fun i ↦ by
-  dsimp [cubeIndex]
+    y ∈ gridCube h (cubeIndex h y) := mem_gridCube_iff.mpr fun i ↦ by
+  dsimp only [cubeIndex]
   have hm1 := mul_le_mul_of_nonneg_left (Int.floor_le (y i / h + 1 / 2)) hh.le
   have hm2 := mul_lt_mul_of_pos_left (Int.lt_floor_add_one (y i / h + 1 / 2)) hh
   have heq : h * (y i / h + 1 / 2) = y i + h / 2 := by field_simp [hh.ne']
@@ -811,7 +812,7 @@ private lemma setIntegral_extKernel_eq {s p h r : ℝ} (hh : 0 < h) (hr : 0 < r)
   have hge_abs : ¬ ‖gridPoint h α‖ < |r| := (abs_of_pos hr).symm ▸ hge
   dsimp [extKernel]; split_ifs with heq
   · rw [heq, tailWeightInt_def]
-  · rcases hω with hint | hmid
+  · rcases isSchemeWeightFamily_iff.mp hω with hint | hmid
     · exfalso; apply heq; rw [hint α hα, schemeWeightInt_def]; simp [hα, hge_abs]
     · rw [setIntegral_const, smul_eq_mul, volume_real_gridCube hh.le α, hmid α hα,
         schemeWeightMid_def]
@@ -911,7 +912,7 @@ private lemma abs_tsum_inner_symmPairPLap_le {s p h r C_loc : ℝ}
   have hc₀ : 0 ≤ c₀ := div_nonneg (by positivity) (mul_nonneg hp.le (sub_pos.mpr hs₁).le)
   have hω_eq (z : A) : ω z.1.1 = c₀ * (h ^ d / r ^ ((d : ℝ) + s * p)) := by
     have hlt_abs : ‖gridPoint h z.1.1‖ < |r| := (abs_of_pos hr).symm ▸ z.2
-    rcases hω with hint | hmid
+    rcases isSchemeWeightFamily_iff.mp hω with hint | hmid
     · rw [hint z.1.1 z.1.2, schemeWeightInt_def]; simp [z.1.2, hlt_abs, c₀]
     · rw [hmid z.1.1 z.1.2, schemeWeightMid_def]; simp [z.1.2, hlt_abs, c₀]
   have hω_nn (z : A) : 0 ≤ ω z.1.1 := hω.nonneg hs₁ hp hh.le hr z.1.2
@@ -1262,7 +1263,7 @@ private lemma contDiff_strictifierPert (x₀ : EuclideanSpace ℝ (Fin d)) (t₀
 private lemma isBoundedContDiffOn_of_contDiff_subset_compact {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] {k : ℕ} {Ω K : Set E} (hK : IsCompact K) (hsub : Ω ⊆ K)
     {ψ : E → ℝ} (hψ : ContDiff ℝ (k : ℕ∞) ψ) : IsBoundedContDiffOn k Ω ψ :=
-  ⟨hψ.contDiffOn, fun j hj ↦
+  isBoundedContDiffOn_iff.mpr ⟨hψ.contDiffOn, fun j hj ↦
     ((hK.image ((hψ.continuous_iteratedFDeriv (by exact_mod_cast hj)).norm)).bddAbove).mono
       (Set.image_mono hsub)⟩
 
@@ -1397,6 +1398,7 @@ theorem tendsto_posFracPLaplacianPV_viscTestStrictifier (hd : 1 ≤ d) {s p T R 
   have hsup_le (m : ℕ) {j : ℕ} (hj : j ≤ 2) :
       iteratedFDerivSupNorm j B (ψ m) ≤
         iteratedFDerivSupNorm j B φ₀ + iteratedFDerivSupNorm j B str₀ := by
+    rw [iteratedFDerivSupNorm_def]
     refine csSup_le ((Metric.nonempty_ball.mpr hR).image _) ?_
     rintro _ ⟨z, hz, rfl⟩; dsimp only
     have heq_B : Set.EqOn (ψ m) (φ₀ - δ m • str₀) B := fun w hw ↦ by

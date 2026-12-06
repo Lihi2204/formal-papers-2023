@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Owusu Adu, Daniel Keliher, "Optimal
-   transport for some symmetric, multidimensional integer partitions", arXiv:2310.10474,
+   transport for some symmetric, multidimensional integer partitions", arXiv:2310.10474v1,
    https://arxiv.org/abs/2310.10474. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -14,23 +14,22 @@ public import Papers.arxiv_2310_10474.Symmetry
 public import TauCeti.MeasureTheory.OptimalTransport.Cost.CyclicalMonotonicity
 public import TauCeti.MeasureTheory.OptimalTransport.Finite.CyclicalMonotonicity
 public import TauCeti.MeasureTheory.OptimalTransport.GraphPlan.Basic
-public import TauCeti.MeasureTheory.OptimalTransport.Monge
 public import TauCeti.MeasureTheory.OptimalTransport.Wasserstein.Basic
 
 import PaperLib.MeasureTheory.OptimalTransport.BirkhoffMatching
 import Mathlib.Analysis.Convex.Birkhoff
 import Mathlib.Topology.MetricSpace.Polish
 import TauCeti.MeasureTheory.OptimalTransport.Duality.SchachermayerTeichmann
-import TauCeti.MeasureTheory.OptimalTransport.Finite.Duality
 
 /-!
 # Optimal Transport Framework, Cyclical Monotonicity, and Lattice Lower Bounds
 
-This module formalizes Section 3 (`\label{sec:OT}`) of Daniel Owusu Adu and Daniel Keliher,
-*"Optimal transport for some symmetric, multidimensional integer partitions"* (`arXiv:2310.10474`),
-together with the Birkhoff–von Neumann empirical matching identities, Schachermayer–Teichmann
-cyclical-monotonicity equivalence, `TauCeti.graphPlan` / `TauCeti.TransportMatrix` bridges, and
-universal quantitative lattice lower bounds for `W₂²` and `W₁` between multidimensional partitions.
+This module formalizes Section 3 of Daniel Owusu Adu and Daniel Keliher,
+*"Optimal transport for some symmetric, multidimensional integer partitions"*
+(`arXiv:2310.10474v1`), together with the Birkhoff–von Neumann empirical matching identities,
+Schachermayer–Teichmann cyclical-monotonicity equivalence, `TauCeti.graphPlan` /
+`TauCeti.TransportMatrix` bridges, and universal quantitative lattice lower bounds for `W₂²` and
+`W₁` between multidimensional partitions.
 
 ## Main declarations
 
@@ -60,10 +59,10 @@ universal quantitative lattice lower bounds for `W₂²` and `W₁` between mult
 
 ## Source correspondence
 
-- Section 3 (`\label{sec:OT}`), Equations `\eqref{eq:into2}`–`\eqref{eq:begset2}`:
+- Section 3, Eqs. (3.1)–(3.2):
   `cellUniformPMF`, `PartitionTransportPlan`, `exists_optimal_partitionTransportPlan`,
   `erratum_kantorovich_matrix_dim_mismatch`.
-- Section 3, Definition 3.1 & Theorem 3.1 (`\label{thm: CCM}`):
+- Section 3, Definition 3.1 & Theorem 3.1:
   `kantorovich_optimal_support_cyclicallyMonotone`,
   `partitionTransportPlan_optimal_cyclicallyMonotone`.
 - Birkhoff–von Neumann empirical matching and Schachermayer–Teichmann optimality equivalence:
@@ -81,7 +80,7 @@ universal quantitative lattice lower bounds for `W₂²` and `W₁` between mult
 
 ## Design notes
 
-- Section 3 (`\eqref{eq:begset2}`) writes the set of discrete transport plans
+- Section 3, Eq. (3.2) writes the set of discrete transport plans
   $\Pi(\delta_\pi, \delta_{\mathrm{sym}_\sigma(\pi)})$ as matrices in
   $\mathbb{R}^{(m+1) \times (m+1)}$. However, for $\pi \in \mathcal{P}_m(n)$, the empirical
   measure $\delta_\pi$ is uniformly supported on the $n$ lattice cells of $\pi$ rather than on
@@ -91,7 +90,7 @@ universal quantitative lattice lower bounds for `W₂²` and `W₁` between mult
   matrices (`PartitionTransportPlan π₁ π₂`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -104,6 +103,7 @@ namespace Papers.arxiv_2310_10474
 
 /-- The uniform probability mass function on the `n` cells of `π : MultiDimPartition m n`,
 assigning probability `n⁻¹` to each cell. -/
+@[expose]
 def cellUniformPMF {m n : ℕ} [NeZero n] (π : MultiDimPartition m n) :
     PMF π.diagram.cells :=
   PMF.ofFintype (fun _ ↦ (n : ℝ≥0∞)⁻¹) <| by
@@ -184,6 +184,7 @@ theorem partitionTransportPlan_optimal_cyclicallyMonotone {m n : ℕ} [NeZero n]
 /-! ### 3. Euclidean costs, graph plans, and Birkhoff–von Neumann matching -/
 
 /-- Squared Euclidean ground cost `(x, y) ↦ edist x y ^ 2` on `ℝ^d × ℝ^d`. -/
+@[expose]
 def sqEuclidCost (d : ℕ) :
     EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d) → ℝ≥0∞ :=
   fun z ↦ edist z.1 z.2 ^ 2
@@ -212,6 +213,7 @@ theorem continuous_sqEuclidCost (d : ℕ) : Continuous (sqEuclidCost d) := by
   exact ENNReal.continuous_rpow_const.comp continuous_edist
 
 /-- Euclidean ground cost `(x, y) ↦ edist x y` on `ℝ^d × ℝ^d`. -/
+@[expose]
 def euclidCost (d : ℕ) :
     EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d) → ℝ≥0∞ :=
   fun z ↦ edist z.1 z.2
@@ -235,6 +237,7 @@ theorem continuous_euclidCost (d : ℕ) : Continuous (euclidCost d) :=
 
 /-- The uniform coupling measure on `ℝ^{m+1} × ℝ^{m+1}` induced by a bijection
 `τ : π₁.diagram.cells ≃ π₂.diagram.cells` between the cells of two partitions of `n`. -/
+@[expose]
 def inducedBijectionCoupling {m n : ℕ} (π₁ π₂ : MultiDimPartition m n)
     (τ : π₁.diagram.cells ≃ π₂.diagram.cells) :
     Measure (EuclideanSpace ℝ (Fin (m + 1)) × EuclideanSpace ℝ (Fin (m + 1))) :=

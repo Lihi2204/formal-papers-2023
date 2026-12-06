@@ -53,13 +53,12 @@ from *Decomposition of Beatty and Complementary Sequences* (`arXiv:2305.15361`).
 
 ## Source correspondence
 
-* Section 1 (`\eqref{wythoff}`): `wythoff_diff_identity`.
+* Section 1, Eq. `(1.1)`: `wythoff_diff_identity`.
 * Section 1 ($\sqrt{3}$ example): `sqrt_three_diff_identity`.
-* Section 1 & Section 2 (`\label{corollary1}`, `\eqref{mes5}`–`\eqref{mes9}`):
+* Section 1 & Section 2 (Corollary 1.1, Eqs. `(2.1)`–`(2.6)`):
   `alpha_lt_two_of_conj`, `beta_eq_of_conj`, `beta_div_alpha_sub_one_eq`,
   `one_sub_alpha_div_beta_eq`, `corollary1_int`, `corollary1`.
-* Section 4 (`\label{mesprop8}`, `\eqref{mes17}`,
-  `\eqref{mes21}`, `\eqref{mes21a}`): `interval_index_iff_two_sub`,
+* Section 4 (Lemma 4.6, Eq. `(4.14)`, Eqs. `(4.16)`–`(4.17)`): `interval_index_iff_two_sub`,
   `existsUnique_interval_index`, `mesDelta`, `mesDelta_def`, `mesAlpha`, `mesAlpha_def`,
   `mesDelta_eq_iterStepSlope`, `mesDelta_eq_iterCF`, `mesDelta_one`, `mesDelta_gt_one`,
   `irrational_mesDelta`, `mesAlpha_mesDelta`, `mesDelta_mesAlpha`, `mesAlpha_bounds`,
@@ -69,7 +68,7 @@ from *Decomposition of Beatty and Complementary Sequences* (`arXiv:2305.15361`).
   `mesAlpha_selfGenAlpha`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2305_15361
 
@@ -303,7 +302,7 @@ theorem existsUnique_interval_index {α : ℝ} (h1 : 1 < α) (h2 : α < 2) (hi :
 
 /-- Parameter transformation $\delta = (2 - \alpha) / (k \alpha - 2k + 1)$ mapping an output
 Beatty slope $\alpha$ and integer index $k$ to the defining Beatty slope $\delta$. -/
-noncomputable def mesDelta (α : ℝ) (k : ℕ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def mesDelta (α : ℝ) (k : ℕ) : ℝ :=
   (2 - α) / ((k : ℝ) * α - 2 * (k : ℝ) + 1)
 
 /-- Definitional unfolding of `mesDelta`. -/
@@ -313,7 +312,7 @@ theorem mesDelta_def (α : ℝ) (k : ℕ) :
 
 /-- Inverse parameter transformation $\alpha = (2 - \delta + 2k\delta) / (1 + k\delta)$ mapping a
 defining Beatty slope $\delta$ and integer index $k$ to the output Beatty slope $\alpha$. -/
-noncomputable def mesAlpha (δ : ℝ) (k : ℕ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def mesAlpha (δ : ℝ) (k : ℕ) : ℝ :=
   (2 - δ + 2 * (k : ℝ) * δ) / (1 + (k : ℝ) * δ)
 
 /-- Definitional unfolding of `mesAlpha`. -/
@@ -505,7 +504,7 @@ section SelfGenerating
 
 /-- Fixed-point quadratic irrational $\alpha_k = (k - 1 + \sqrt{k^2 + 1}) / k$ for
 $k \in \mathbb{N}$, solving $\mathrm{mesDelta}\;\alpha_k\;k = \alpha_k$. -/
-noncomputable def selfGenAlpha (k : ℕ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def selfGenAlpha (k : ℕ) : ℝ :=
   ((k : ℝ) - 1 + Real.sqrt ((k : ℝ) ^ 2 + 1)) / (k : ℝ)
 
 /-- Definitional unfolding of `selfGenAlpha`. -/

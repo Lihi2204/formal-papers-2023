@@ -19,7 +19,7 @@ import TauCeti.Analysis.Analytic.Binomial
 # Generating Functions and Convolution Formula for Classical and Associated Meixner Polynomials
 
 This module formalizes under standard Lean axioms the classical and weighted Meixner generating
-functions (`\eqref{gener_MPP}` and `\eqref{gen_MP}`), the convolution identity expressing
+functions (`(2.15)` and `(2.18)`), the convolution identity expressing
 associated Meixner polynomials in terms of classical Meixner polynomials (Proposition 2.2), and
 the convergence-domain counterexample for the weighted generating function from Section 2 (with
 Section 7 proofs) of Khalid Ahbli, *New results on the associated Meixner, Charlier, Laguerre, and
@@ -215,7 +215,7 @@ theorem hasSum_meixnerPoly_genFun (β x : ℝ) {c t : ℝ} (hc : c ≠ 0) (ht : 
   rw [h1.tsum_eq, h2.tsum_eq] at hcauchy
   exact hcauchy.congr_fun fun n ↦ (meixnerPoly_cauchy_summand_eq β x c t hc n).symm
 
-/-- `tsum` form of the classical Meixner generating function (`\eqref{gener_MPP}`). -/
+/-- `tsum` form of the classical Meixner generating function (`(2.15)`). -/
 theorem tsum_meixnerPoly_genFun (β x : ℝ) {c t : ℝ} (hc : c ≠ 0) (ht : |t| < 1)
     (hct : |c * t| < 1) :
     (∑' n : ℕ, (c * t) ^ n / (n ! : ℝ) * (meixnerPoly ℝ β c n).eval x) =
@@ -246,7 +246,7 @@ private lemma ascPochhammer_div_succ_eq {K : Type*} [Field K] {γ : K} (n : ℕ)
   linear_combination h2.symm.trans h1
 
 /-- Weighted generating function (`HasSum` form) for the classical Meixner polynomials in terms of
-Appell's `F₁` (`\eqref{gen_MP}`), valid for `c ≠ 0`, `|t| < 1`, `|c * t| < 1`, and
+Appell's `F₁` (`(2.18)`), valid for `c ≠ 0`, `|t| < 1`, `|c * t| < 1`, and
 `∀ n : ℕ, (n : ℝ) + γ ≠ 0`. -/
 theorem hasSum_meixnerPoly_weighted_genFun (β x : ℝ) {γ c t : ℝ} (hc : c ≠ 0)
     (ht : |t| < 1) (hct : |c * t| < 1) (hγ : ∀ n : ℕ, (n : ℝ) + γ ≠ 0) :
@@ -326,7 +326,7 @@ theorem hasSum_meixnerPoly_weighted_genFun (β x : ℝ) {γ c t : ℝ} (hc : c �
   rw [hdiag, ← tsum_congr hterm_eq]
   exact hsummable.hasSum
 
-/-- `tsum` form of the weighted classical Meixner generating function (`\eqref{gen_MP}`). -/
+/-- `tsum` form of the weighted classical Meixner generating function (`(2.18)`). -/
 theorem tsum_meixnerPoly_weighted_genFun (β x : ℝ) {γ c t : ℝ} (hc : c ≠ 0)
     (ht : |t| < 1) (hct : |c * t| < 1) (hγ : ∀ n : ℕ, (n : ℝ) + γ ≠ 0) :
     (∑' n : ℕ, γ * (c * t) ^ n / (((n : ℝ) + γ) * (n ! : ℝ)) * (meixnerPoly ℝ β c n).eval x) =
@@ -691,7 +691,7 @@ theorem eval_assocMeixnerPoly_convolution_pos (β x : ℝ) {c γ : ℝ} (n : ℕ
         (meixnerPoly ℝ β c (n - k)).eval x * (meixnerPoly ℝ (2 - β) c k).eval (-x - 1) :=
   eval_assocMeixnerPoly_convolution ℝ β x hc fun k _ ↦ by linarith [Nat.cast_nonneg (α := ℝ) k]
 
-/-- Counterexample to the stated convergence condition `|t| < |c|⁻¹` of `\eqref{gen_MP}` when
+/-- Counterexample to the stated convergence condition `|t| < |c|⁻¹` of `(2.18)` when
 `|c| < 1`: at `c = 1 / 4`, `β = 2`, `γ = 1`, `x = -1`, `t = 2`, all stated conditions `0 < c`,
 `c < 1`, `0 < β`, `0 < γ`, and `|t| = 2 < |c|⁻¹ = 4` hold, yet both the LHS generating series and
 the RHS Appell `F₁` double series diverge because `|t| > 1`. -/

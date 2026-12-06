@@ -10,13 +10,12 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
+public import Mathlib.Analysis.Convex.Extreme
 public import Mathlib.Analysis.Convex.Mul
 public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 public import Mathlib.Topology.Instances.Matrix
 public import Mathlib.Topology.MetricSpace.Bounded
 public import Papers.arxiv_2301_11342.ProblemFormulation
-public import TauCeti.Analysis.Convex.Polyhedron.Extreme
-public import TauCeti.Analysis.Convex.Polyhedron.Pi.Basic
 public import TauCeti.Geometry.Neuromanifold.MLP.Linear
 
 import Mathlib.Algebra.BigOperators.Pi
@@ -26,6 +25,8 @@ import Mathlib.Analysis.Convex.Topology
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith
+import TauCeti.Analysis.Convex.Polyhedron.Extreme
+import TauCeti.Analysis.Convex.Polyhedron.Pi.Basic
 
 /-!
 # Termination of Counterexample-Guided Repair for Linear Constraints
@@ -78,9 +79,14 @@ of counterexample-guided repair (CGR) for robust optimisation problems with line
   without vertex tie-breaking (`README.md#formalization-notes` §2; counterexample in
   `SpecificationsAndErrata.lean`);
   Theorem 4.3 is proved unconditionally via `active_min_vertex_face_nonempty_and_mem_convexHull`.
+* Section 4.3 (`main.tex:1092-1107`): `lin_term_exists_terminating_run` explicitly assumes
+  non-emptiness of `X_φ`, feasibility of `R`, and existence of `CR_k` local minimisers on feasible
+  steps (all implicitly assumed in Algorithm 1), whereas `lin_term_no_infinite_run` and
+  `lin_term_terminating_run_bound_and_optimality` require none of these existence hypotheses
+  (sharpness witnesses in `SpecificationsAndErrata.lean`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2301_11342
 
@@ -737,12 +743,12 @@ def linearRegressionNet {n : ℕ} (θ : (Fin n → ℝ) × ℝ) (x : Fin n → �
 
 /-- Unfolding lemma for `linearRegressionNet`. -/
 theorem linearRegressionNet_def {n : ℕ} (θ : (Fin n → ℝ) × ℝ) (x : Fin n → ℝ) :
-    linearRegressionNet θ x = fun _ => (∑ i, θ.1 i * x i) + θ.2 := rfl
+    linearRegressionNet θ x = fun _ => (∑ i, θ.1 i * x i) + θ.2 := by rfl
 
 /-- Coordinate evaluation of `linearRegressionNet`. -/
 @[simp]
 theorem linearRegressionNet_apply {n : ℕ} (θ : (Fin n → ℝ) × ℝ) (x : Fin n → ℝ) (j : Fin 1) :
-    linearRegressionNet θ x j = (∑ i, θ.1 i * x i) + θ.2 := rfl
+    linearRegressionNet θ x j = (∑ i, θ.1 i * x i) + θ.2 := by rfl
 
 /-- A binary linear support vector machine (SVM) decision-score model `x ↦ ∑ i, w_i x_i + b`
 as a network `ℝ^n → ℝ^1`. -/
@@ -751,12 +757,12 @@ def linearSvmNet {n : ℕ} (θ : (Fin n → ℝ) × ℝ) (x : Fin n → ℝ) : F
 
 /-- Unfolding lemma for `linearSvmNet`. -/
 theorem linearSvmNet_def {n : ℕ} (θ : (Fin n → ℝ) × ℝ) (x : Fin n → ℝ) :
-    linearSvmNet θ x = fun _ => (∑ i, θ.1 i * x i) + θ.2 := rfl
+    linearSvmNet θ x = fun _ => (∑ i, θ.1 i * x i) + θ.2 := by rfl
 
 /-- Coordinate evaluation of `linearSvmNet`. -/
 @[simp]
 theorem linearSvmNet_apply {n : ℕ} (θ : (Fin n → ℝ) × ℝ) (x : Fin n → ℝ) (j : Fin 1) :
-    linearSvmNet θ x j = (∑ i, θ.1 i * x i) + θ.2 := rfl
+    linearSvmNet θ x j = (∑ i, θ.1 i * x i) + θ.2 := by rfl
 
 /-- A general multi-output affine model `x ↦ W x + b` as a network `ℝ^n → ℝ^m`. -/
 def linearAffineNet {n m : ℕ} (θ : Matrix (Fin m) (Fin n) ℝ × (Fin m → ℝ))
@@ -766,13 +772,13 @@ def linearAffineNet {n m : ℕ} (θ : Matrix (Fin m) (Fin n) ℝ × (Fin m → �
 /-- Unfolding lemma for `linearAffineNet`. -/
 theorem linearAffineNet_def {n m : ℕ} (θ : Matrix (Fin m) (Fin n) ℝ × (Fin m → ℝ))
     (x : Fin n → ℝ) :
-    linearAffineNet θ x = Matrix.mulVec θ.1 x + θ.2 := rfl
+    linearAffineNet θ x = Matrix.mulVec θ.1 x + θ.2 := by rfl
 
 /-- Coordinate evaluation of `linearAffineNet`. -/
 @[simp]
 theorem linearAffineNet_apply {n m : ℕ} (θ : Matrix (Fin m) (Fin n) ℝ × (Fin m → ℝ))
     (x : Fin n → ℝ) (j : Fin m) :
-    linearAffineNet θ x j = (∑ i, θ.1 j i * x i) + θ.2 j := rfl
+    linearAffineNet θ x j = (∑ i, θ.1 j i * x i) + θ.2 j := by rfl
 
 /-- Realization of a deep linear network `TauCeti.Neuromanifold.MLPSpec.linear d` with input
 dimension `n = d 0` and output dimension `m = d (Fin.last L)`. -/
@@ -797,7 +803,7 @@ theorem deepLinearNet_def {L n m : ℕ} (d : Fin (L + 1) → ℕ)
           ((congrFun (TauCeti.Neuromanifold.MLPSpec.linear_width d) 0).trans hd0))) ∘
       Fin.cast
         ((congrFun (TauCeti.Neuromanifold.MLPSpec.linear_width d) (Fin.last L)).trans
-          hdm).symm :=
+          hdm).symm := by
   rfl
 
 /-- Coordinate evaluation of `deepLinearNet`. -/
@@ -812,7 +818,7 @@ theorem deepLinearNet_apply {L n m : ℕ} (d : Fin (L + 1) → ℕ)
           ((congrFun (TauCeti.Neuromanifold.MLPSpec.linear_width d) 0).trans hd0)))
         (j.cast
           ((congrFun (TauCeti.Neuromanifold.MLPSpec.linear_width d) (Fin.last L)).trans
-            hdm).symm) :=
+            hdm).symm) := by
   rfl
 
 /-- Each coordinate of `linearRegressionNet θ` is an affine function of the input. -/
@@ -1184,7 +1190,7 @@ noncomputable def mseObjective {D n : ℕ} (xs : Fin D → (Fin n → ℝ)) (ys 
 theorem mseObjective_def {D n : ℕ} (xs : Fin D → (Fin n → ℝ)) (ys : Fin D → ℝ)
     (θ : (Fin n → ℝ) × ℝ) :
     mseObjective xs ys θ =
-      (∑ d : Fin D, (linearRegressionNet θ (xs d) 0 - ys d) ^ 2) / (D : ℝ) :=
+      (∑ d : Fin D, (linearRegressionNet θ (xs d) 0 - ys d) ^ 2) / (D : ℝ) := by
   rfl
 
 /-- The MSE objective of a linear regression model is convex in the parameters `(w, b)`. -/

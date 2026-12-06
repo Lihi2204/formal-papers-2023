@@ -57,29 +57,29 @@ canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers (`Group.IsIsoclinic`,
 
 `main.tex` (`arXiv:2305.17621`):
 
-* Section 1 example (line 82): `intro_five_centralizer_not_isIsoclinic`.
-* `\label{b439}` (lines 105–116): `prop_isoclinism_invariants` (parts (a)–(f) plus conjugacy class
-  size equality), `prop_isoclinism_isIGroup` (repaired part (g) with `[Finite H]`), and
-  `prop_isoclinism_isIGroup_counterexample` (sharpness of `[Finite H]`).
-* `\label{ff1}` (lines 128–130): `thm_exists_isIsoclinic_center_le_commutator`.
-* `\label{ff155}` (lines 134–136): `thm_isIsoclinic_pGroup_same_conjugate_type`.
-* `\label{ff3}` (lines 141–143): `thm_exists_finite_isIsoclinic_of_hasCentralizerCount`.
-* `\label{b0}` (lines 154–156): `lem_subgroup_centralizer_lower_bound`,
+* Section 1 example (`main.tex:82`): `intro_five_centralizer_not_isIsoclinic`.
+* Proposition 2.1 (`main.tex:105-116`): `prop_isoclinism_invariants` (parts (a)–(f) plus
+  conjugacy class size equality), `prop_isoclinism_isIGroup` (repaired part (g) with `[Finite H]`),
+  and `prop_isoclinism_isIGroup_counterexample` (sharpness of `[Finite H]`).
+* Theorem 2.2 (`main.tex:128-130`): `thm_exists_isIsoclinic_center_le_commutator`.
+* Theorem 2.3 (`main.tex:134-136`): `thm_isIsoclinic_pGroup_same_conjugate_type`.
+* Theorem 2.4 (`main.tex:141-143`): `thm_exists_finite_isIsoclinic_of_hasCentralizerCount`.
+* Lemma 2.5 (`main.tex:154-156`): `lem_subgroup_centralizer_lower_bound`,
   `lem_subgroup_centralizer_lower_bound_ncard`.
-* `\label{np101}` (lines 167–169): `lem_noncentral_prime_order_centralizer_bound`.
-* `\label{b1}` (lines 180–182): `prop_quotient_disjoint_commutator_centralizer_count`.
-* `\label{bcc1}` (lines 192–195): `prop_semidirect_cyclic_prime_centralizer_count`.
-* `\label{bcor1}` (lines 204–206): `cor_exists_n_centralizer_ca_group`.
-* `\label{rem111}` (lines 219–221): `rem_extraspecial_isIsoclinic`,
+* Lemma 2.6 (`main.tex:167-169`): `lem_noncentral_prime_order_centralizer_bound`.
+* Proposition 2.7 (`main.tex:180-182`): `prop_quotient_disjoint_commutator_centralizer_count`.
+* Proposition 2.8 (`main.tex:192-195`): `prop_semidirect_cyclic_prime_centralizer_count`.
+* Corollary 2.9 (`main.tex:204-206`): `cor_exists_n_centralizer_ca_group`.
+* Remark 2.10 (`main.tex:219-221`): `rem_extraspecial_isIsoclinic`,
   `rem_prod_abelian_isIsoclinic`.
-* `\label{bcor2}` (lines 227–229): `prop_exists_pow_two_centralizer_f_group_not_ca`.
+* Proposition 2.11 (`main.tex:227-229`): `prop_exists_pow_two_centralizer_f_group_not_ca`.
 
 ## Formalization Notes
 
-* `\label{b439}`(g) (`main.tex`, line 114) states that if an
+* Proposition 2.1(g) (`main.tex:102, 114`) states that if an
   $n$-centralizer group $G$ is isoclinic with an arbitrary group $H$ and $G$ is an I-group, then
-  $H$ is also an I-group, whereas line 102 defines I-groups as *finite* groups having exactly two
-  conjugacy class sizes. Without assuming `Finite H`, the implication fails:
+  $H$ is also an I-group, whereas `main.tex:102` defines I-groups as *finite* groups having
+  exactly two conjugacy class sizes. Without assuming `Finite H`, the implication fails:
   `QuaternionGroup 2` ($Q_8$) is a $4$-centralizer I-group isoclinic to the infinite group
   `QuaternionGroup 2 × Multiplicative ℤ`, which is not an I-group. In this file,
   `prop_isoclinism_invariants` records the unconditional equality of conjugacy class sizes

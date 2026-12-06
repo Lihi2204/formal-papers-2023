@@ -82,6 +82,7 @@ variable {V : Type*} {G : SimpleGraph V}
 
 /-- The finite set $f(V) \subset \mathbb{N}$ of vertex labels assigned by a total labeling
 `f : V ⊕ G.edgeSet → ℕ`. -/
+@[nolint defsWithUnderscore]
 def vertexLabelFinset (G : SimpleGraph V) [Fintype V] (f : V ⊕ G.edgeSet → ℕ) : Finset ℕ :=
   Finset.univ.image (f ∘ .inl)
 
@@ -116,6 +117,7 @@ lemma vertexLabelFinset_eq_Icc_of_isSuperEdgeMagicLabeling [Fintype V]
 /-- The **sorted vertex-label sequence** $\ell_f : \mathrm{Fin}\,|V| \to \mathbb{N}$ of a total
 labeling `f : V ⊕ G.edgeSet → ℕ`, enumerating `vertexLabelFinset G f` in strictly increasing order
 whenever `f ∘ .inl` is injective (and `0` otherwise). -/
+@[nolint defsWithUnderscore]
 noncomputable def sortedVertexLabels (G : SimpleGraph V) [Fintype V]
     (f : V ⊕ G.edgeSet → ℕ) : Fin (Fintype.card V) → ℕ :=
   fun i ↦
@@ -197,6 +199,7 @@ theorem sortedVertexLabels_apply_of_isSuperEdgeMagicLabeling [Fintype V]
 /-- The `{0, 1}` **sorted adjacency matrix** $M(G_f) \in \{0, 1\}^{|V| \times |V|}$ whose `(i, j)`
 entry is `1` if vertices receiving the sorted labels $\ell_f(i)$ and $\ell_f(j)$ are adjacent in
 `G`, and `0` otherwise. -/
+@[nolint defsWithUnderscore]
 noncomputable def sortedAdjacencyMatrix (G : SimpleGraph V) [Fintype V]
     (f : V ⊕ G.edgeSet → ℕ) : Matrix (Fin (Fintype.card V)) (Fin (Fintype.card V)) ℕ :=
   Matrix.of fun i j ↦
@@ -240,6 +243,7 @@ lemma sortedAdjacencyMatrix_eq_zero_iff [Fintype V] {f : V ⊕ G.edgeSet → ℕ
 
 /-- The **bordered adjacency matrix** $A(G_f) := (\ell_f, M(G_f))$ pairing the sorted vertex-label
 sequence with the `{0, 1}` adjacency matrix in that vertex-label order. -/
+@[nolint defsWithUnderscore]
 noncomputable def borderedAdjacencyMatrix (G : SimpleGraph V) [Fintype V]
     (f : V ⊕ G.edgeSet → ℕ) :
     (Fin (Fintype.card V) → ℕ) × Matrix (Fin (Fintype.card V)) (Fin (Fintype.card V)) ℕ :=
@@ -258,6 +262,7 @@ lemma borderedAdjacencyMatrix_snd [Fintype V] (f : V ⊕ G.edgeSet → ℕ) :
 
 /-- Two total labelings `f, g : V ⊕ G.edgeSet → ℕ` of `G` are **isomorphic labelings**
 ($f \cong g$) if their bordered adjacency matrices coincide: $A(G_f) = A(G_g)$. -/
+@[nolint defsWithUnderscore]
 def AreIsomorphicLabelings (G : SimpleGraph V) [Fintype V]
     (f g : V ⊕ G.edgeSet → ℕ) : Prop :=
   borderedAdjacencyMatrix G f = borderedAdjacencyMatrix G g
@@ -299,6 +304,7 @@ theorem areIsomorphicLabelings_equiv (G : SimpleGraph V) [Fintype V] :
   ⟨AreIsomorphicLabelings.refl, AreIsomorphicLabelings.symm, AreIsomorphicLabelings.trans⟩
 
 /-- The `Setoid` of total labelings `V ⊕ G.edgeSet → ℕ` up to `AreIsomorphicLabelings G`. -/
+@[nolint defsWithUnderscore]
 def isomorphicLabelingsSetoid (G : SimpleGraph V) [Fintype V] :
     Setoid (V ⊕ G.edgeSet → ℕ) where
   r := AreIsomorphicLabelings G
@@ -512,6 +518,7 @@ section CycleFourUnionOneExample
 
 /-- Canonical simple graph carrier for $C_4 \sqcup K_1$:
 `cycleGraph 4 ⊕g (⊥ : SimpleGraph (Fin 1))`. -/
+@[nolint defsWithUnderscore]
 abbrev cycleFourUnionOne : SimpleGraph (Fin 4 ⊕ Fin 1) :=
   cycleGraph 4 ⊕g (⊥ : SimpleGraph (Fin 1))
 

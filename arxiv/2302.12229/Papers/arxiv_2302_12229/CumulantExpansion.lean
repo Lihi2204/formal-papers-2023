@@ -55,24 +55,21 @@ Pooladian (`arXiv:2302.12229v1`), and a concrete Gaussian non-vacuity witness.
 
 ## Source correspondence
 
-* Section 3 (, Assumptions **(A1)**, **(A2)**, **(B)**, ,
-  , , ,
-  , ) in
-  `main.tex`.
-* Appendix A in
-  `main.tex`.
+* Section 3 (`main.tex:279-384`, Assumptions **(A1)**, **(A2)**, **(B)**, Theorem 1, Remark 1,
+  Propositions 2–3) in `main.tex`.
+* Appendix A (`main.tex:488-579`, Lemmas 1–2) in `main.tex`.
 
 ## Formalization notes
 
-* In `main.tex`,
-  when $\alpha > 0$ in **(A2)**, condition **(A1)** ($V_* \in L^1(\pi)$) alone does not guarantee
-  that $\int_{\mathbb{R}^d} e^{-(1 - \epsilon_1) V_*(x)} \, dx < \infty$ for some $\epsilon_1 > 0$
+* In `main.tex:297-303, 349-353, 500`, when $\alpha > 0$ in **(A2)**, condition **(A1)**
+  ($V_* \in L^1(\pi)$) alone does not guarantee that
+  $\int_{\mathbb{R}^d} e^{-(1 - \epsilon_1) V_*(x)} \, dx < \infty$ for some $\epsilon_1 > 0$
   (`HasSubcriticalPartitionTail Vstar`); when $\alpha = 0$ (Assumption **(B)**), no tail condition
-  beyond $e^{-V_*} \in L^1$ is needed. See `Papers/arxiv_2302_12229/README.md` and
+  beyond $e^{-V_*} \in L^1$ is needed. See `README.md` and
   `Papers/arxiv_2302_12229/Counterexample.lean`.
 -/
 
-@[expose] public section
+public section
 
 open Asymptotics Complex Filter MeasureTheory ProbabilityTheory Real Set InformationTheory
 open scoped ENNReal NNReal ProbabilityTheory Topology
@@ -188,7 +185,7 @@ theorem cgf_gibbsLogRatio_eq {d : ℕ}
     Real.log_div (Real.exp_pos _).ne' hZ₁_pos.ne', Real.log_exp]
   ring
 
-/-- **Eq. (19)**: relation between the annealed log-partition function
+/-- **Eq. (25)** (`main.tex:326`): relation between the annealed log-partition function
 $\log Z_\tau$ and $K_Y(1 - \tau)$ for $\tau \in [0, 1]$, retaining the general normalization-ratio
 offset $(1 - \tau)(\log Z_1 - \log Z_0)$. -/
 theorem log_annealedPartition_eq_cgf {d : ℕ}
@@ -247,7 +244,7 @@ theorem hasDerivAt_cgf_gibbsLogRatio {d : ℕ}
     (hlin.add hlog).sub_const (Real.log (gibbsPartition Vstar))
   exact hg.congr_of_eventuallyEq hev
 
-/-- **Proposition 2 (KL divergence, , )**: for every
+/-- **Proposition 2 (KL divergence, Eq. (23), `main.tex:320`)**: for every
 $\tau \in (0, 1)$,
 $\mathrm{KL}(\mu_\tau \Vert \pi) = (1 - \tau) K_Y'(1 - \tau) - K_Y(1 - \tau)$. -/
 theorem toReal_klDiv_annealedMeasure_eq {d : ℕ}
@@ -320,7 +317,7 @@ theorem toReal_klDiv_annealedMeasure_eq {d : ℕ}
     log_annealedPartition_eq_cgf hV₀ hVstar hτ_mem]
   ring
 
-/-- **Proposition 2 ($q$-Rényi divergence, )**: for every $q > 1$ and
+/-- **Proposition 2 ($q$-Rényi divergence, Eq. (24), `main.tex:321`)**: for every $q > 1$ and
 $\tau \in [0, 1]$ such that $q(1 - \tau) \in \mathrm{integrableExpSet}\;Y\;\pi$,
 $\mathcal{R}_q(\mu_\tau \Vert \pi) = \frac{1}{q - 1} K_Y(q(1 - \tau))
 - \frac{q}{q - 1} K_Y(1 - \tau)$. -/
@@ -426,6 +423,7 @@ end PropositionTwo
 section PropositionThree
 
 /-- **Assumption (A1)**: the target potential $V_*$ belongs to $L^1(\pi)$. -/
+@[expose]
 def SatisfiesAssumptionA1 {d : ℕ} (Vstar : EuclideanSpace ℝ (Fin d) → ℝ) : Prop :=
   Integrable Vstar (gibbsMeasure Vstar)
 
@@ -436,6 +434,7 @@ theorem satisfiesAssumptionA1_iff {d : ℕ} (Vstar : EuclideanSpace ℝ (Fin d) 
 
 /-- **Assumption (A2)**: there exists $\alpha \ge 0$ such that
 $\inf_{x \in \mathbb{R}^d} \frac{\rho_0(x)}{\pi(x)^{1 + \alpha}} > 0$. -/
+@[expose]
 def SatisfiesAssumptionA2 {d : ℕ} (V₀ Vstar : EuclideanSpace ℝ (Fin d) → ℝ) (α : ℝ) : Prop :=
   0 ≤ α ∧ 0 < ⨅ x, gibbsDensity V₀ x / gibbsDensity Vstar x ^ (1 + α)
 
@@ -448,6 +447,7 @@ theorem satisfiesAssumptionA2_iff {d : ℕ} (V₀ Vstar : EuclideanSpace ℝ (Fi
 /-- **Assumption (B)**: there exists $M > 0$ such that
 $\rho_0(x) / \pi(x) \ge e^{-M}$ for all $x \in \mathbb{R}^d$ (the $\alpha = 0$ case of
 **(A2)**). -/
+@[expose]
 def SatisfiesAssumptionB {d : ℕ} (V₀ Vstar : EuclideanSpace ℝ (Fin d) → ℝ) : Prop :=
   ∃ M > 0, ∀ x, Real.exp (-M) ≤ gibbsDensity V₀ x / gibbsDensity Vstar x
 
@@ -472,6 +472,7 @@ theorem satisfiesAssumptionB_iff_exists_real {d : ℕ}
 
 /-- Subcritical partition-function tail condition: there exists $\varepsilon_1 > 0$ such that
 $\int_{\mathbb{R}^d} e^{-(1 - \varepsilon_1) V_*(x)} \, dx < \infty$. -/
+@[expose]
 def HasSubcriticalPartitionTail {d : ℕ} (Vstar : EuclideanSpace ℝ (Fin d) → ℝ) : Prop :=
   ∃ ε₁ > 0, Integrable (fun x ↦ Real.exp (-(1 - ε₁) * Vstar x)) volume
 
@@ -533,7 +534,7 @@ theorem Ioo_subset_integrableExpSet_gibbsLogRatio_of_assumptionB {d : ℕ}
       mul_le_mul_of_nonpos_left (hξ x) hs_neg.le
     linarith
 
-/-- **Proposition 3 (, repaired sharp version)**: under Assumption
+/-- **Proposition 3 (`main.tex:349-353`, repaired sharp version)**: under Assumption
 **(A2)** with $\alpha \ge 0$ and either $\alpha = 0$ or `HasSubcriticalPartitionTail Vstar`, there
 exists $\varepsilon_0 > 0$ such that
 $(-\varepsilon_0, \varepsilon_0) \subseteq \mathrm{integrableExpSet}\;Y\;\pi$,
@@ -637,7 +638,7 @@ theorem exists_Ioo_subset_integrableExpSet_gibbsLogRatio {d : ℕ}
               exact Real.exp_le_exp.2 (mul_le_mul_of_nonpos_left (hξ x) (by linarith))
     exact ⟨ε₀, hε₀_pos, hsub, zero_mem_interior_integrableExpSet_of_Ioo_subset hε₀_pos hsub⟩
 
-/-- **Lemma 1**: when $K_Y$ is finite on
+/-- **Lemma 1** (`main.tex:548-554`): when $K_Y$ is finite on
 $(-\varepsilon_0, \varepsilon_0)$, the complex cumulant-generating function
 $K_Y(z) = \log \mathbb{E}_\pi[e^{z Y}]$ is holomorphic on an open disk
 $B_\varepsilon(0) \subseteq \mathbb{C}$ ($\varepsilon > 0$) and admits the unconditionally
@@ -666,7 +667,7 @@ end PropositionThree
 
 section TheoremOne
 
-/-- **Explicit infinite cumulant series for $\mathrm{KL}(\rho_t \Vert \pi)$ (Eq. 24)**:
+/-- **Explicit infinite cumulant series for $\mathrm{KL}(\rho_t \Vert \pi)$ (`main.tex:368-370`)**:
 whenever $0 \in \mathrm{interior}(\mathrm{integrableExpSet}\;Y\;\pi)$, there exists
 $T \in \mathbb{R}$ such that for all $t \ge T$,
 $\mathrm{KL}(\rho_t \Vert \pi) = \sum_{n=2}^\infty \frac{\kappa_n}{n (n - 2)!} e^{-n t}$. -/
@@ -736,7 +737,7 @@ theorem hasSum_toReal_klDiv_fisherRaoKLFlow_tail {d : ℕ}
   have hn : n + 1 + 2 = n + 3 := by omega
   rw [hn]
 
-/-- **Theorem 1 & Lemma 2 (, , KL divergence)**:
+/-- **Theorem 1 & Lemma 2 (`main.tex:297-303, 556-560`, KL divergence)**:
 along any Fisher–Rao gradient flow $\rho_t$ initialized at $\rho_0 \propto e^{-V_0}$,
 $\mathrm{KL}(\rho_t \Vert \pi) - \frac{\kappa_2}{2} e^{-2t} = O(e^{-3t})$ as $t \to \infty$,
 where $\kappa_2 = \mathrm{Var}_\pi(\log(\rho_0 / \pi))$. -/
@@ -775,7 +776,7 @@ theorem isBigO_toReal_klDiv_fisherRaoKLFlow_sub_quad {d : ℕ}
     ring_nf
 
 /-- Explicit constant-and-threshold form of
-**Theorem 1 (, KL divergence)**:
+**Theorem 1 (`main.tex:297-303`, KL divergence)**:
 there exist $C > 0$ and $T \in \mathbb{R}$ such that for all $t \ge T$,
 $\left|\mathrm{KL}(\rho_t \Vert \pi) - \frac{\kappa_2}{2} e^{-2t}\right| \le C e^{-3t}$. -/
 theorem exists_bound_toReal_klDiv_fisherRaoKLFlow_sub_quad {d : ℕ}
@@ -798,8 +799,8 @@ theorem exists_bound_toReal_klDiv_fisherRaoKLFlow_sub_quad {d : ℕ}
   rw [Real.norm_eq_abs, Real.norm_of_nonneg (Real.exp_pos _).le] at h1
   exact h1.trans (mul_le_mul_of_nonneg_right (le_max_left _ _) (Real.exp_pos _).le)
 
-/-- **Explicit infinite cumulant series for $\mathcal{R}_q(\rho_t \Vert \pi)$ (Eq. 25)**:
-for $q \in (1, \infty)$ and all sufficiently large $t$,
+/-- **Explicit infinite cumulant series for $\mathcal{R}_q(\rho_t \Vert \pi)$
+(`main.tex:379-381`)**: for $q \in (1, \infty)$ and all sufficiently large $t$,
 $\mathcal{R}_q(\rho_t \Vert \pi) = \sum_{n=2}^\infty \frac{q^n - q}{q - 1} \frac{\kappa_n}{n!}
 e^{-n t}$. -/
 theorem hasSum_toReal_renyiDiv_fisherRaoKLFlow {d : ℕ}
@@ -890,7 +891,7 @@ theorem hasSum_toReal_renyiDiv_fisherRaoKLFlow_tail {d : ℕ}
   have hn : n + 1 + 2 = n + 3 := by omega
   rw [hn]
 
-/-- **Theorem 1 & Lemma 2 (, , $q$-Rényi divergence)**:
+/-- **Theorem 1 & Lemma 2 (`main.tex:297-303, 556-560`, $q$-Rényi divergence)**:
 for $q \in (1, \infty)$ along any Fisher–Rao gradient flow $\rho_t$ initialized at
 $\rho_0 \propto e^{-V_0}$,
 $\mathcal{R}_q(\rho_t \Vert \pi) - \frac{q \kappa_2}{2} e^{-2t} = O_q(e^{-3t})$ as $t \to \infty$,
@@ -949,7 +950,7 @@ theorem isBigO_toReal_renyiDiv_fisherRaoKLFlow_sub_quad {d : ℕ}
     ring_nf
 
 /-- Explicit constant-and-threshold form of
-**Theorem 1 (, $q$-Rényi divergence)**:
+**Theorem 1 (`main.tex:297-303`, $q$-Rényi divergence)**:
 for $q \in (1, \infty)$ there exist $C > 0$ and $T \in \mathbb{R}$ such that for all $t \ge T$,
 $\left|\mathcal{R}_q(\rho_t \Vert \pi) - \frac{q \kappa_2}{2} e^{-2t}\right| \le C e^{-3t}$. -/
 theorem exists_bound_toReal_renyiDiv_fisherRaoKLFlow_sub_quad {d : ℕ}

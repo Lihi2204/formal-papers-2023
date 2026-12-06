@@ -13,6 +13,7 @@ module
 public import PaperLib.Analysis.Convex.PerspectiveRecession
 public import Papers.arxiv_2303_05888.Defs
 
+import Mathlib.Analysis.Convex.Continuous
 import Mathlib.Analysis.LocallyConvex.Separation
 import TauCeti.Analysis.Convex.FenchelMoreau
 
@@ -27,11 +28,12 @@ robust social surplus `droSurplus φ F ρ u` for `arXiv:2303.05888v1` inside
 
 * **Perspective conjugate API**:
   `perspConj_eq_mul_phiConj_of_pos`, `perspConj_zero_eq_iSup`, `young_perspConj_le`,
-  `young_perspConj_toReal_le`, `dualObj_eq_coe_realDualObj`.
+  `young_perspConj_toReal_le`, `dualObj_eq_coe_realDualObj`, `dualObj_eq_top_of_not_integrable`.
 * **Weak duality**:
   `droSurplus_le_dualObj`, `droSurplus_le_iInf_dualObj`.
 * **Strong duality (`ρ > 0`)**:
-  `droSurplus_eq_iInf_dualObj`, `iInf_dualObj_eq_iInf_pos`, `droSurplus_eq_iInf_realDualObj`.
+  `droSurplus_eq_iInf_dualObj`, `iInf_dualObj_eq_iInf_pos`, `droSurplus_eq_iInf_realDualObj_ite`,
+  `droSurplus_eq_iInf_realDualObj`.
 * **Joint convexity in `(λ, μ)`**:
   `convexOn_realDualObj`, `convexOn_realDualObj_of_smooth`.
 
@@ -39,8 +41,7 @@ robust social surplus `droSurplus φ F ρ u` for `arXiv:2303.05888v1` inside
 
 Compiled source `Robust_RUM_March_2023_copy.tex`
 (`arXiv:2303.05888v1`):
-* Sec. 3.2, Prop. 2 (`\label{RSCM_Characterization}`), Eqs. (`\label{RSCM_Duality}`),
-  (`\label{RSCM_Program_11}`)–(`\label{RSCM_Lagrangian_4}`).
+* Sec. 3.2, Prop. 2, Eqs. (14)–(19).
 -/
 
 public section
@@ -63,47 +64,32 @@ theorem perspConj_eq_mul_phiConj_of_pos (φ : ℝ → EReal) {lam : ℝ} (hlam :
   rw [perspConj_def, phiConj_apply]
   have hterm : ∀ t : ℝ,
       (if φ t = ⊤ then (⊥ : EReal) else ((t * y : ℝ) : EReal) - (lam : EReal) * φ t) =
-        (lam : EReal) * (((t * (y / lam) : ℝ) : EReal) - φ t) := by
-    intro t
+        (lam : EReal) * (((t * (y / lam) : ℝ) : EReal) - φ t) := fun t ↦ by
     rcases eq_or_ne (φ t) ⊤ with ht | ht
-    · rw [ite_eq_left ht, ht]
-      simp [EReal.coe_mul_bot_of_pos hlam]
+    · rw [ite_eq_left ht, ht]; simp [EReal.coe_mul_bot_of_pos hlam]
     · rw [ite_eq_right ht]
       rcases eq_or_ne (φ t) ⊥ with hbot | hbot
       · rw [hbot, EReal.coe_mul_bot_of_pos hlam, EReal.sub_bot (EReal.coe_ne_bot _),
           EReal.sub_bot (EReal.coe_ne_bot _), EReal.coe_mul_top_of_pos hlam]
-      · set r := (φ t).toReal
-        have hr : (r : EReal) = φ t := EReal.coe_toReal ht hbot
+      · set r := (φ t).toReal; have hr : (r : EReal) = φ t := EReal.coe_toReal ht hbot
         rw [← hr, ← EReal.coe_mul, ← EReal.coe_sub, ← EReal.coe_sub, ← EReal.coe_mul]
-        congr 1
-        field_simp [hlam.ne']
-  simp_rw [hterm]
-  apply le_antisymm
-  · refine iSup_le fun t ↦ ?_
-    exact mul_le_mul_of_nonneg_left
-      (le_iSup (fun s : ℝ ↦ ((s * (y / lam) : ℝ) : EReal) - φ s) t)
-      (EReal.coe_nonneg.mpr hlam.le)
-  · have hinv : 0 < lam⁻¹ := inv_pos.mpr hlam
-    have h1 : (⨆ t : ℝ, ((t * (y / lam) : ℝ) : EReal) - φ t) ≤
-        ((lam⁻¹ : ℝ) : EReal) *
-          ⨆ t : ℝ, (lam : EReal) * (((t * (y / lam) : ℝ) : EReal) - φ t) := by
-      refine iSup_le fun t ↦ ?_
-      refine le_trans ?_ (mul_le_mul_of_nonneg_left (le_iSup _ t) (EReal.coe_nonneg.mpr hinv.le))
+        congr 1; field_simp [hlam.ne']
+  simp_rw [hterm]; apply le_antisymm
+  · exact iSup_le fun t ↦ mul_le_mul_of_nonneg_left
+      (le_iSup (fun s : ℝ ↦ ((s * (y / lam) : ℝ) : EReal) - φ s) t) (EReal.coe_nonneg.mpr hlam.le)
+  · have h1 : (⨆ t : ℝ, ((t * (y / lam) : ℝ) : EReal) - φ t) ≤ ((lam⁻¹ : ℝ) : EReal) *
+        ⨆ t : ℝ, (lam : EReal) * (((t * (y / lam) : ℝ) : EReal) - φ t) := iSup_le fun t ↦ by
+      refine le_trans ?_ (mul_le_mul_of_nonneg_left (le_iSup _ t)
+        (EReal.coe_nonneg.mpr (inv_pos.mpr hlam).le))
       rw [← mul_assoc, ← EReal.coe_mul, inv_mul_cancel₀ hlam.ne', EReal.coe_one, one_mul]
-    calc
-      (lam : EReal) * ⨆ t : ℝ, ((t * (y / lam) : ℝ) : EReal) - φ t
-        ≤ (lam : EReal) * (((lam⁻¹ : ℝ) : EReal) *
-            ⨆ t : ℝ, (lam : EReal) * (((t * (y / lam) : ℝ) : EReal) - φ t)) :=
-          mul_le_mul_of_nonneg_left h1 (EReal.coe_nonneg.mpr hlam.le)
-      _ = ⨆ t : ℝ, (lam : EReal) * (((t * (y / lam) : ℝ) : EReal) - φ t) := by
-          rw [← mul_assoc, ← EReal.coe_mul, mul_inv_cancel₀ hlam.ne', EReal.coe_one, one_mul]
+    exact (mul_le_mul_of_nonneg_left h1 (EReal.coe_nonneg.mpr hlam.le)).trans_eq
+      (by rw [← mul_assoc, ← EReal.coe_mul, mul_inv_cancel₀ hlam.ne', EReal.coe_one, one_mul])
 
 /-- At `λ = 0`, the perspective conjugate reduces to the support function `sup_{t ∈ dom φ} (t * y)`.
 -/
 theorem perspConj_zero_eq_iSup (φ : ℝ → EReal) (y : ℝ) :
     perspConj φ 0 y = ⨆ t : ℝ, if φ t = ⊤ then ⊥ else ((t * y : ℝ) : EReal) := by
-  rw [perspConj_def]
-  simp
+  rw [perspConj_def]; simp
 
 /-- Young's inequality in `EReal` for the perspective conjugate `(λ φ)*(y)`. -/
 theorem young_perspConj_le {φ : ℝ → EReal} (hφ : ∀ t : ℝ, 0 ≤ φ t) (lam : ℝ) {t : ℝ}
@@ -111,36 +97,29 @@ theorem young_perspConj_le {φ : ℝ → EReal} (hφ : ∀ t : ℝ, 0 ≤ φ t) 
     ((t * y : ℝ) : EReal) ≤ (lam : EReal) * φ t + perspConj φ lam y := by
   have hbot : φ t ≠ ⊥ := ne_of_gt ((EReal.bot_lt_coe 0).trans_le (hφ t))
   have hle := le_perspConj φ ht lam y
-  set r := (φ t).toReal
-  have hr : (r : EReal) = φ t := EReal.coe_toReal ht hbot
+  set r := (φ t).toReal; have hr : (r : EReal) = φ t := EReal.coe_toReal ht hbot
   rw [← hr, ← EReal.coe_mul, ← EReal.coe_sub] at hle
   by_cases hp : perspConj φ lam y = ⊤
-  · rw [hp, ← hr, ← EReal.coe_mul, EReal.coe_add_top]
-    exact le_top
-  · have hp_bot : perspConj φ lam y ≠ ⊥ :=
-      ne_of_gt ((EReal.bot_lt_coe _).trans_le hle)
-    set p := (perspConj φ lam y).toReal
-    have hp_coe : (p : EReal) = perspConj φ lam y := EReal.coe_toReal hp hp_bot
+  · rw [hp, ← hr, ← EReal.coe_mul, EReal.coe_add_top]; exact le_top
+  · have hp_bot : perspConj φ lam y ≠ ⊥ := ne_of_gt ((EReal.bot_lt_coe _).trans_le hle)
+    have hp_coe : ((perspConj φ lam y).toReal : EReal) = perspConj φ lam y :=
+      EReal.coe_toReal hp hp_bot
     rw [← hr, ← hp_coe, ← EReal.coe_mul, ← EReal.coe_add, EReal.coe_le_coe_iff]
-    rw [← hp_coe, EReal.coe_le_coe_iff] at hle
-    linarith
+    rw [← hp_coe, EReal.coe_le_coe_iff] at hle; linarith
 
 /-- Real-valued Young's inequality for `(λ φ)*(y)` when `(λ φ)*(y) < ⊤`. -/
 theorem young_perspConj_toReal_le {φ : ℝ → EReal} (hφ : ∀ t : ℝ, 0 ≤ φ t) (lam : ℝ) {t : ℝ}
     (ht : φ t ≠ ⊤) {y : ℝ} (hy : perspConj φ lam y ≠ ⊤) :
     t * y ≤ lam * (φ t).toReal + (perspConj φ lam y).toReal := by
   have hbot : φ t ≠ ⊥ := ne_of_gt ((EReal.bot_lt_coe 0).trans_le (hφ t))
-  set r := (φ t).toReal
-  have hr : (r : EReal) = φ t := EReal.coe_toReal ht hbot
+  set r := (φ t).toReal; have hr : (r : EReal) = φ t := EReal.coe_toReal ht hbot
   have hle0 := le_perspConj φ ht lam y
   rw [← hr, ← EReal.coe_mul, ← EReal.coe_sub] at hle0
   have hy_bot : perspConj φ lam y ≠ ⊥ :=
     ne_of_gt ((EReal.bot_lt_coe (t * y - lam * r)).trans_le hle0)
   have hle := young_perspConj_le hφ lam ht y
-  set p := (perspConj φ lam y).toReal
-  have hp : (p : EReal) = perspConj φ lam y := EReal.coe_toReal hy hy_bot
-  rw [← hr, ← hp, ← EReal.coe_mul, ← EReal.coe_add, EReal.coe_le_coe_iff] at hle
-  exact hle
+  have hp : ((perspConj φ lam y).toReal : EReal) = perspConj φ lam y := EReal.coe_toReal hy hy_bot
+  rwa [← hr, ← hp, ← EReal.coe_mul, ← EReal.coe_add, EReal.coe_le_coe_iff] at hle
 
 private lemma young_perspConj_shifted_ennreal {φ : ℝ → EReal} (hφ : IsPhiDivGen φ) {lam t : ℝ}
     (hlam : 0 ≤ lam) (ht : φ t ≠ ⊤) (y : ℝ) :
@@ -148,19 +127,15 @@ private lemma young_perspConj_shifted_ennreal {φ : ℝ → EReal} (hφ : IsPhiD
       ENNReal.ofReal (lam * (φ t).toReal) +
         erealToENNReal (perspConj φ lam y - (y : EReal)) := by
   by_cases hy : perspConj φ lam y = ⊤
-  · rw [hy, EReal.top_sub_coe, erealToENNReal_top, add_top]
-    exact le_top
+  · rw [hy, EReal.top_sub_coe, erealToENNReal_top, add_top]; exact le_top
   · have hy_ge : (y : EReal) ≤ perspConj φ lam y := id_le_perspConj hφ.map_one lam y
-    have hy_bot : perspConj φ lam y ≠ ⊥ :=
-      ne_of_gt ((EReal.bot_lt_coe y).trans_le hy_ge)
+    have hy_bot : perspConj φ lam y ≠ ⊥ := ne_of_gt ((EReal.bot_lt_coe y).trans_le hy_ge)
     have hyoung := young_perspConj_toReal_le hφ.nonneg lam ht hy
-    set p := (perspConj φ lam y).toReal
-    have hp : (p : EReal) = perspConj φ lam y := EReal.coe_toReal hy hy_bot
-    rw [← hp, ← EReal.coe_sub, erealToENNReal_coe, ← ENNReal.ofReal_add]
-    · exact ENNReal.ofReal_le_ofReal (by linarith)
-    · exact mul_nonneg hlam (EReal.toReal_nonneg (hφ.nonneg t))
-    · rw [← hp, EReal.coe_le_coe_iff] at hy_ge
-      exact sub_nonneg.mpr hy_ge
+    have hp : ((perspConj φ lam y).toReal : EReal) = perspConj φ lam y := EReal.coe_toReal hy hy_bot
+    rw [← hp, ← EReal.coe_sub, erealToENNReal_coe, ← ENNReal.ofReal_add
+      (mul_nonneg hlam (EReal.toReal_nonneg (hφ.nonneg t)))
+      (sub_nonneg.mpr (by rwa [← hp, EReal.coe_le_coe_iff] at hy_ge))]
+    exact ENNReal.ofReal_le_ofReal (by linarith)
 
 /-- Under a finite conjugate representation `φ* = φStar` and `λ > 0`, the extended-real dual
 objective `dualObj` coincides with the real-valued objective `realDualObj`. -/
@@ -1289,8 +1264,7 @@ theorem iInf_dualObj_eq_iInf_pos {J : ℕ} {φ : ℝ → EReal}
     (⨅ (lam : ℝ) (_ : 0 ≤ lam), ⨅ mu : ℝ, dualObj φ F ρ u lam mu) =
       ⨅ (lam : ℝ) (_ : 0 < lam), ⨅ mu : ℝ, dualObj φ F ρ u lam mu := by
   apply le_antisymm
-  · refine le_iInf fun lam ↦ le_iInf fun hlam ↦ ?_
-    exact iInf₂_le_of_le lam hlam.le le_rfl
+  · exact le_iInf fun lam ↦ le_iInf fun hlam ↦ iInf₂_le_of_le lam hlam.le le_rfl
   · refine le_iInf fun lam ↦ le_iInf fun hlam ↦ le_iInf fun mu ↦ ?_
     rcases lt_or_eq_of_le hlam with hpos | rfl
     · exact iInf₂_le_of_le lam hpos (iInf_le (fun m ↦ dualObj φ F ρ u lam m) mu)
@@ -1299,49 +1273,28 @@ theorem iInf_dualObj_eq_iInf_pos {J : ℕ} {φ : ℝ → EReal}
         (perspConj φ 0 (surplusKernel u ε - mu) - ((surplusKernel u ε - mu : ℝ) : EReal)) ∂F
       have h_upper : ∀ {l : ℝ}, 0 < l →
           dualObj φ F ρ u l mu ≤ ((l * ρ + rumSurplus F u : ℝ) : EReal) + (I : EReal) := by
-        intro l hl
-        rw [dualObj_def]
-        refine add_le_add_right
-          (EReal.coe_ennreal_le_coe_ennreal_iff.mpr (lintegral_mono fun ε ↦ ?_)) _
-        refine erealToENNReal_mono ?_ ?_
-        · rw [EReal.le_sub_iff_add_le (Or.inl (EReal.coe_ne_bot _)) (Or.inl (EReal.coe_ne_top _)),
-            zero_add]
-          exact id_le_perspConj hφ.map_one l (surplusKernel u ε - mu)
-        · exact EReal.sub_le_sub (perspConj_antitone_lam hφ.nonneg hl.le _) le_rfl
+        intro l hl; rw [dualObj_def]
+        refine add_le_add_right (EReal.coe_ennreal_le_coe_ennreal_iff.mpr (lintegral_mono fun ε ↦
+          erealToENNReal_mono ?_ (EReal.sub_le_sub (perspConj_antitone_lam hφ.nonneg hl.le _)
+            le_rfl))) _
+        rw [EReal.le_sub_iff_add_le (Or.inl (EReal.coe_ne_bot _)) (Or.inl (EReal.coe_ne_top _)),
+          zero_add]
+        exact id_le_perspConj hφ.map_one l (surplusKernel u ε - mu)
       rcases eq_or_ne I ⊤ with hI | hI
-      · have hI_top : (∫⁻ ε, erealToENNReal
-            (perspConj φ 0 (surplusKernel u ε - mu) -
-              ((surplusKernel u ε - mu : ℝ) : EReal)) ∂F) = ⊤ :=
-          hI
-        rw [dualObj_def, hI_top, EReal.coe_ennreal_top, EReal.coe_add_top]
-        exact le_top
+      · rw [dualObj_def, show (∫⁻ ε, erealToENNReal (perspConj φ 0 (surplusKernel u ε - mu) -
+            ((surplusKernel u ε - mu : ℝ) : EReal)) ∂F) = ⊤ from hI,
+          EReal.coe_ennreal_top, EReal.coe_add_top]; exact le_top
       · have hB_le : ∀ {l : ℝ}, 0 < l →
-            B ≤ ((l * ρ + rumSurplus F u + I.toReal : ℝ) : EReal) := by
-          intro l hl
-          have h1 : B ≤ dualObj φ F ρ u l mu :=
-            iInf₂_le_of_le l hl (iInf_le (fun m ↦ dualObj φ F ρ u l m) mu)
-          calc
-            B ≤ dualObj φ F ρ u l mu := h1
-            _ ≤ ((l * ρ + rumSurplus F u : ℝ) : EReal) + (I : EReal) := h_upper hl
-            _ = ((l * ρ + rumSurplus F u : ℝ) : EReal) + (I.toReal : EReal) := by
-                rw [EReal.coe_ennreal_toReal hI]
-            _ = ((l * ρ + rumSurplus F u + I.toReal : ℝ) : EReal) := by
-                rw [← EReal.coe_add]
-        have hB_ne_top : B ≠ ⊤ := by
-          have h1 := hB_le zero_lt_one
-          exact ne_top_of_le_ne_top (EReal.coe_ne_top _) h1
-        have hI_ne : (∫⁻ ε, erealToENNReal
-            (perspConj φ 0 (surplusKernel u ε - mu) -
-              ((surplusKernel u ε - mu : ℝ) : EReal)) ∂F) ≠ ⊤ :=
-          hI
+            B ≤ ((l * ρ + rumSurplus F u + I.toReal : ℝ) : EReal) := fun {l} hl ↦
+          ((iInf₂_le_of_le l hl (iInf_le (fun m ↦ dualObj φ F ρ u l m) mu)).trans
+            (h_upper hl)).trans_eq (by rw [← EReal.coe_ennreal_toReal hI, ← EReal.coe_add])
+        have hB_ne_top : B ≠ ⊤ := ne_top_of_le_ne_top (EReal.coe_ne_top _) (hB_le zero_lt_one)
         have h0_eq : dualObj φ F ρ u 0 mu = ((rumSurplus F u + I.toReal : ℝ) : EReal) := by
-          rw [dualObj_def, zero_mul, zero_add, ← EReal.coe_ennreal_toReal hI_ne, ← EReal.coe_add]
-        rw [h0_eq]
-        by_contra! hlt
+          rw [dualObj_def, zero_mul, zero_add, ← EReal.coe_ennreal_toReal hI, ← EReal.coe_add]
+        rw [h0_eq]; by_contra! hlt
         have hB_ne_bot : B ≠ ⊥ := ne_of_gt ((EReal.bot_lt_coe _).trans hlt)
         have hB_lt : rumSurplus F u + I.toReal < B.toReal := by
-          rw [← EReal.coe_lt_coe_iff, EReal.coe_toReal hB_ne_top hB_ne_bot]
-          exact hlt
+          rwa [← EReal.coe_lt_coe_iff, EReal.coe_toReal hB_ne_top hB_ne_bot]
         set eps := B.toReal - (rumSurplus F u + I.toReal)
         have heps : 0 < eps := sub_pos.mpr hB_lt
         let l : ℝ := eps / (2 * (|ρ| + 1))
@@ -1352,26 +1305,111 @@ theorem iInf_dualObj_eq_iInf_pos {J : ℕ} {φ : ℝ → EReal}
           have h1 : l * ρ ≤ l * (|ρ| + 1) :=
             mul_le_mul_of_nonneg_left ((le_abs_self ρ).trans (by linarith)) hl_pos.le
           have h2 : l * (|ρ| + 1) = eps / 2 := by
-            dsimp [l]
-            have hpos_d : (|ρ| + 1) ≠ 0 := by linarith [abs_nonneg ρ]
-            field_simp [hpos_d]
+            dsimp [l]; field_simp [show (|ρ| + 1) ≠ 0 by linarith [abs_nonneg ρ]]
           linarith
-        dsimp [eps] at hlρ
-        linarith
+        dsimp [eps] at hlρ; linarith
 
-/-- Real-valued strong duality for `ρ > 0` when `φ*` is represented by `φStar : ℝ → ℝ` with
-integrable dual expectations on `λ > 0`. -/
-theorem droSurplus_eq_iInf_realDualObj {J : ℕ} {φ : ℝ → EReal} {φStar : ℝ → ℝ}
+private lemma convexOn_of_phiConj_eq {φ : ℝ → EReal} {φStar : ℝ → ℝ} (hφ : IsPhiDivGen φ)
+    (hconj : ∀ s : ℝ, phiConj φ s = (φStar s : EReal)) : ConvexOn ℝ Set.univ φStar := by
+  refine ⟨convex_univ, fun s₁ _ s₂ _ a b ha hb hab ↦ ?_⟩
+  simp only [smul_eq_mul]
+  rw [← EReal.coe_le_coe_iff, ← hconj, EReal.coe_add, EReal.coe_mul, EReal.coe_mul, phiConj_apply]
+  refine iSup_le fun t ↦ ?_
+  rcases eq_or_ne (φ t) ⊤ with ht | ht
+  · rw [ht, EReal.sub_top]; exact bot_le
+  · have ht_bot : φ t ≠ ⊥ := ne_of_gt ((EReal.bot_lt_coe 0).trans_le (hφ.nonneg t))
+    set r := (φ t).toReal; have hr : (r : EReal) = φ t := EReal.coe_toReal ht ht_bot
+    have hle : ∀ s, t * s - r ≤ φStar s := fun s ↦ by
+      have h1 : ((t * s : ℝ) : EReal) - φ t ≤ phiConj φ s := by
+        rw [phiConj_apply]; exact le_iSup (fun x ↦ ((x * s : ℝ) : EReal) - φ x) t
+      rwa [← hr, ← EReal.coe_sub, hconj, EReal.coe_le_coe_iff] at h1
+    rw [← hr, ← EReal.coe_sub, ← EReal.coe_mul, ← EReal.coe_mul, ← EReal.coe_add,
+      EReal.coe_le_coe_iff]
+    calc t * (a * s₁ + b * s₂) - r = a * (t * s₁ - r) + b * (t * s₂ - r) := by
+          calc t * (a * s₁ + b * s₂) - r
+              = t * (a * s₁ + b * s₂) - (a + b) * r := by rw [hab, one_mul]
+            _ = a * (t * s₁ - r) + b * (t * s₂ - r) := by ring
+      _ ≤ a * φStar s₁ + b * φStar s₂ :=
+        add_le_add (mul_le_mul_of_nonneg_left (hle s₁) ha) (mul_le_mul_of_nonneg_left (hle s₂) hb)
+
+/-- When `φ* = φStar` on `ℝ` and `λ > 0`, failure of `F`-integrability of
+`ε ↦ φStar ((H(u, ε) - μ) / λ)` forces `dualObj φ F ρ u λ μ = ⊤`. -/
+theorem dualObj_eq_top_of_not_integrable {J : ℕ} {φ : ℝ → EReal} {φStar : ℝ → ℝ}
+    {F : Measure (EuclideanSpace ℝ (Fin (J + 1)))} (hφ : IsPhiDivGen φ) (hF : IsRumNominal F)
+    (hconj : ∀ s : ℝ, phiConj φ s = (φStar s : EReal)) (ρ : ℝ)
+    (u : EuclideanSpace ℝ (Fin (J + 1))) {lam : ℝ} (hlam : 0 < lam) (mu : ℝ)
+    (hnint : ¬ Integrable (fun ε ↦ φStar ((surplusKernel u ε - mu) / lam)) F) :
+    dualObj φ F ρ u lam mu = ⊤ := by
+  have : IsProbabilityMeasure F := hF.isProb
+  have hH_int := integrable_surplusKernel_of_coords F hF.integrable_coord u
+  have hcont_phiStar : Continuous φStar :=
+    continuousOn_univ.mp ((convexOn_of_phiConj_eq hφ hconj).continuousOn isOpen_univ)
+  let g : EuclideanSpace ℝ (Fin (J + 1)) → ℝ :=
+    fun ε ↦ lam * φStar ((surplusKernel u ε - mu) / lam) - (surplusKernel u ε - mu)
+  have hg_cont : Continuous g :=
+    (continuous_const.mul (hcont_phiStar.comp
+      (((continuous_surplusKernel_right u).sub continuous_const).div_const lam))).sub
+      ((continuous_surplusKernel_right u).sub continuous_const)
+  have hg_eq : ∀ ε, perspConj φ lam (surplusKernel u ε - mu) -
+      ((surplusKernel u ε - mu : ℝ) : EReal) = (g ε : EReal) := fun ε ↦ by
+    rw [perspConj_eq_mul_phiConj_of_pos φ hlam, hconj, ← EReal.coe_mul, ← EReal.coe_sub]
+  have hg_nonneg : ∀ ε, 0 ≤ g ε := fun ε ↦ by
+    have hge := id_le_perspConj hφ.map_one lam (surplusKernel u ε - mu)
+    rw [perspConj_eq_mul_phiConj_of_pos φ hlam, hconj, ← EReal.coe_mul,
+      EReal.coe_le_coe_iff] at hge
+    exact sub_nonneg.mpr hge
+  have hlint_top : ∫⁻ ε, erealToENNReal (perspConj φ lam (surplusKernel u ε - mu) -
+      ((surplusKernel u ε - mu : ℝ) : EReal)) ∂F = ⊤ := by
+    simp_rw [hg_eq, erealToENNReal_coe]; by_contra hne
+    have hfi : HasFiniteIntegral g F := by
+      simpa [HasFiniteIntegral, Real.eNorm_eq_ofReal_abs, abs_of_nonneg (hg_nonneg _)] using
+        lt_top_iff_ne_top.mpr hne
+    have hmul_int : Integrable (fun ε ↦ lam * φStar ((surplusKernel u ε - mu) / lam)) F :=
+      (Integrable.add ⟨hg_cont.measurable.aestronglyMeasurable, hfi⟩
+        (hH_int.sub (integrable_const mu))).congr (Filter.Eventually.of_forall fun ε ↦ by simp [g])
+    exact hnint ((hmul_int.const_mul lam⁻¹).congr
+      (Filter.Eventually.of_forall fun ε ↦ by simp [hlam.ne']))
+  rw [dualObj_def, hlint_top, EReal.coe_ennreal_top, EReal.coe_add_top]
+
+/-- Unconditional real-valued strong duality for `ρ > 0` when `φ* = φStar` on `ℝ`, setting
+non-integrable `(λ, μ)` pairs to `⊤`. -/
+theorem droSurplus_eq_iInf_realDualObj_ite {J : ℕ} {φ : ℝ → EReal} {φStar : ℝ → ℝ}
     {F : Measure (EuclideanSpace ℝ (Fin (J + 1)))} (hφ : IsPhiDivGen φ) (hF : IsRumNominal F)
     (hconj : ∀ s : ℝ, phiConj φ s = (φStar s : EReal)) {ρ : ℝ} (hρ : 0 < ρ)
-    (u : EuclideanSpace ℝ (Fin (J + 1))) (hfin : droSurplus φ F ρ u < ⊤)
-    (hint : ∀ (lam mu : ℝ), 0 < lam →
-      Integrable (fun ε ↦ φStar ((surplusKernel u ε - mu) / lam)) F) :
+    (u : EuclideanSpace ℝ (Fin (J + 1))) (hfin : droSurplus φ F ρ u < ⊤) :
     droSurplus φ F ρ u =
-      ⨅ (lam : ℝ) (_ : 0 < lam), ⨅ mu : ℝ, (realDualObj φStar F ρ u lam mu : EReal) := by
+      ⨅ (lam : ℝ) (_ : 0 < lam), ⨅ mu : ℝ,
+        @ite EReal (Integrable (fun ε ↦ φStar ((surplusKernel u ε - mu) / lam)) F)
+          (Classical.propDecidable _) (realDualObj φStar F ρ u lam mu : EReal) ⊤ := by
   rw [droSurplus_eq_iInf_dualObj hφ hF hρ u hfin, iInf_dualObj_eq_iInf_pos hφ ρ u]
   refine iInf_congr fun lam ↦ iInf_congr fun hlam ↦ iInf_congr fun mu ↦ ?_
-  exact dualObj_eq_coe_realDualObj hφ hF hconj ρ u hlam mu (hint lam mu hlam)
+  by_cases hint : Integrable (fun ε ↦ φStar ((surplusKernel u ε - mu) / lam)) F
+  · rw [ite_eq_left hint]; exact dualObj_eq_coe_realDualObj hφ hF hconj ρ u hlam mu hint
+  · rw [ite_eq_right hint]; exact dualObj_eq_top_of_not_integrable hφ hF hconj ρ u hlam mu hint
+
+/-- Real-valued strong duality for `ρ > 0` with general integrability threshold `lam₀ ≥ 0`:
+when `φ* = φStar` is integrable for `λ > lam₀` and non-integrable for `0 < λ ≤ lam₀`
+(vacuous when `lam₀ = 0`), `W^{DRO}(u)` equals the infimum of `realDualObj` over `λ > lam₀`. -/
+theorem droSurplus_eq_iInf_realDualObj {J : ℕ} {φ : ℝ → EReal} {φStar : ℝ → ℝ}
+    {F : Measure (EuclideanSpace ℝ (Fin (J + 1)))} (hφ : IsPhiDivGen φ) (hF : IsRumNominal F)
+    (hconj : ∀ s : ℝ, phiConj φ s = (φStar s : EReal)) {ρ lam₀ : ℝ} (hρ : 0 < ρ)
+    (hlam₀ : 0 ≤ lam₀) (u : EuclideanSpace ℝ (Fin (J + 1))) (hfin : droSurplus φ F ρ u < ⊤)
+    (hint : ∀ (lam mu : ℝ), lam₀ < lam →
+      Integrable (fun ε ↦ φStar ((surplusKernel u ε - mu) / lam)) F)
+    (hnonint : ∀ (lam mu : ℝ), 0 < lam → lam ≤ lam₀ →
+      ¬ Integrable (fun ε ↦ φStar ((surplusKernel u ε - mu) / lam)) F) :
+    droSurplus φ F ρ u =
+      ⨅ (lam : ℝ) (_ : lam₀ < lam), ⨅ mu : ℝ, (realDualObj φStar F ρ u lam mu : EReal) := by
+  rw [droSurplus_eq_iInf_realDualObj_ite hφ hF hconj hρ u hfin]
+  apply le_antisymm
+  · refine le_iInf fun lam ↦ le_iInf fun hlam ↦ le_iInf fun mu ↦ ?_
+    refine iInf₂_le_of_le lam (hlam₀.trans_lt hlam) (iInf_le_of_le mu ?_)
+    rw [ite_eq_left (hint lam mu hlam)]
+  · refine le_iInf fun lam ↦ le_iInf fun hlam_pos ↦ le_iInf fun mu ↦ ?_
+    by_cases hgt : lam₀ < lam
+    · rw [ite_eq_left (hint lam mu hgt)]
+      exact iInf₂_le_of_le lam hgt (iInf_le (fun m ↦ (realDualObj φStar F ρ u lam m : EReal)) mu)
+    · rw [ite_eq_right (hnonint lam mu hlam_pos (not_lt.mp hgt))]; exact le_top
 
 end StrongDuality
 
@@ -1379,79 +1417,75 @@ end StrongDuality
 
 section DualConvexity
 
-/-- Joint convexity of `p ↦ realDualObj φStar F ρ u p.1 p.2` on `{p : ℝ × ℝ | 0 < p.1}` when
-`φStar` is convex on `ℝ`. -/
+/-- Joint convexity of `p ↦ realDualObj φStar F ρ u p.1 p.2` on `{p : ℝ × ℝ | lam₀ < p.1}` for
+any threshold `lam₀ ≥ 0` when `φStar` is convex on `ℝ`. -/
 theorem convexOn_realDualObj {J : ℕ} {φStar : ℝ → ℝ}
     {F : Measure (EuclideanSpace ℝ (Fin (J + 1)))} (hF : IsRumNominal F)
     (hφStar : ConvexOn ℝ Set.univ φStar) (ρ : ℝ) (u : EuclideanSpace ℝ (Fin (J + 1)))
-    (hint : ∀ p : ℝ × ℝ, 0 < p.1 →
+    {lam₀ : ℝ} (hlam₀ : 0 ≤ lam₀)
+    (hint : ∀ p : ℝ × ℝ, lam₀ < p.1 →
       Integrable (fun ε ↦ φStar ((surplusKernel u ε - p.2) / p.1)) F) :
-    ConvexOn ℝ { p : ℝ × ℝ | 0 < p.1 } (fun p : ℝ × ℝ ↦ realDualObj φStar F ρ u p.1 p.2) := by
+    ConvexOn ℝ { p : ℝ × ℝ | lam₀ < p.1 }
+      (fun p : ℝ × ℝ ↦ realDualObj φStar F ρ u p.1 p.2) := by
   have : IsProbabilityMeasure F := hF.isProb
   have hpersp := TauCeti.convexOn_realPerspective hφStar
-  refine ⟨?_, fun p₁ hp₁ p₂ hp₂ a b ha hb hab ↦ ?_⟩
-  · intro p₁ hp₁ p₂ hp₂ a b ha hb hab
+  have hconv_dom : Convex ℝ { p : ℝ × ℝ | lam₀ < p.1 } := by
+    intro p₁ hp₁ p₂ hp₂ a b ha hb hab
     simp only [mem_ofPred_eq, Prod.fst_add, Prod.smul_fst, smul_eq_mul] at hp₁ hp₂ ⊢
     rcases eq_or_lt_of_le ha with rfl | ha_pos
     · rw [zero_add] at hab; subst hab; simpa using hp₂
-    · exact add_pos_of_pos_of_nonneg (mul_pos ha_pos hp₁) (mul_nonneg hb hp₂.le)
-  · simp only [mem_ofPred_eq] at hp₁ hp₂
-    have hp_pos : 0 < (a • p₁ + b • p₂).1 := by
-      simp only [Prod.fst_add, Prod.smul_fst, smul_eq_mul]
-      rcases eq_or_lt_of_le ha with rfl | ha_pos
-      · rw [zero_add] at hab; subst hab; simpa using hp₂
-      · exact add_pos_of_pos_of_nonneg (mul_pos ha_pos hp₁) (mul_nonneg hb hp₂.le)
-    have hpt : ∀ ε,
-        (a • p₁ + b • p₂).1 *
-            φStar ((surplusKernel u ε - (a • p₁ + b • p₂).2) / (a • p₁ + b • p₂).1) ≤
-          a * (p₁.1 * φStar ((surplusKernel u ε - p₁.2) / p₁.1)) +
-            b * (p₂.1 * φStar ((surplusKernel u ε - p₂.2) / p₂.1)) := by
-      intro ε
-      let q₁ : ℝ × ℝ := (surplusKernel u ε - p₁.2, p₁.1)
-      let q₂ : ℝ × ℝ := (surplusKernel u ε - p₂.2, p₂.1)
-      have hq₁ : q₁ ∈ { q : ℝ × ℝ | 0 < q.2 ∧ q.2⁻¹ • q.1 ∈ Set.univ } := ⟨hp₁, trivial⟩
-      have hq₂ : q₂ ∈ { q : ℝ × ℝ | 0 < q.2 ∧ q.2⁻¹ • q.1 ∈ Set.univ } := ⟨hp₂, trivial⟩
-      have hq_combo : a • q₁ + b • q₂ =
-          (surplusKernel u ε - (a • p₁ + b • p₂).2, (a • p₁ + b • p₂).1) := by
-        ext
-        · simp only [q₁, q₂, Prod.fst_add, Prod.smul_fst, Prod.snd_add, Prod.smul_snd, smul_eq_mul]
-          calc
-            a * (surplusKernel u ε - p₁.2) + b * (surplusKernel u ε - p₂.2)
-              = (a + b) * surplusKernel u ε - (a * p₁.2 + b * p₂.2) := by ring
-            _ = surplusKernel u ε - (a * p₁.2 + b * p₂.2) := by rw [hab, one_mul]
-        · simp [q₁, q₂]
-      have hineq := hpersp.2 hq₁ hq₂ ha hb hab
-      rw [hq_combo, TauCeti.realPerspective_of_pos _ hp_pos,
-        TauCeti.realPerspective_of_pos _ hp₁, TauCeti.realPerspective_of_pos _ hp₂] at hineq
-      simpa [q₁, q₂, smul_eq_mul, inv_mul_eq_div] using hineq
-    have hint_combo :
-        Integrable (fun ε ↦ (a • p₁ + b • p₂).1 *
-          φStar ((surplusKernel u ε - (a • p₁ + b • p₂).2) / (a • p₁ + b • p₂).1)) F :=
-      (hint (a • p₁ + b • p₂) hp_pos).const_mul _
-    have hint_rhs :
-        Integrable (fun ε ↦ a * (p₁.1 * φStar ((surplusKernel u ε - p₁.2) / p₁.1)) +
-          b * (p₂.1 * φStar ((surplusKernel u ε - p₂.2) / p₂.1))) F :=
-      ((hint p₁ hp₁).const_mul p₁.1 |>.const_mul a).add
-        ((hint p₂ hp₂).const_mul p₂.1 |>.const_mul b)
-    have hint_le := integral_mono hint_combo hint_rhs hpt
-    rw [integral_const_mul, integral_add
-      ((hint p₁ hp₁).const_mul p₁.1 |>.const_mul a)
-      ((hint p₂ hp₂).const_mul p₂.1 |>.const_mul b),
-      integral_const_mul, integral_const_mul,
-      integral_const_mul, integral_const_mul] at hint_le
-    simp only [realDualObj_def, Prod.fst_add, Prod.smul_fst, Prod.snd_add, Prod.smul_snd,
-      smul_eq_mul] at hint_le ⊢
-    linarith
+    · exact calc lam₀ = a * lam₀ + b * lam₀ := by rw [← add_mul, hab, one_mul]
+        _ < a * p₁.1 + b * p₂.1 := add_lt_add_of_lt_of_le
+          (mul_lt_mul_of_pos_left hp₁ ha_pos) (mul_le_mul_of_nonneg_left hp₂.le hb)
+  refine ⟨hconv_dom, fun p₁ hp₁ p₂ hp₂ a b ha hb hab ↦ ?_⟩
+  simp only [mem_ofPred_eq] at hp₁ hp₂
+  have hp_gt : lam₀ < (a • p₁ + b • p₂).1 := hconv_dom hp₁ hp₂ ha hb hab
+  have hp₁_pos : 0 < p₁.1 := hlam₀.trans_lt hp₁
+  have hp₂_pos : 0 < p₂.1 := hlam₀.trans_lt hp₂
+  have hp_pos : 0 < (a • p₁ + b • p₂).1 := hlam₀.trans_lt hp_gt
+  have hpt : ∀ ε, (a • p₁ + b • p₂).1 *
+        φStar ((surplusKernel u ε - (a • p₁ + b • p₂).2) / (a • p₁ + b • p₂).1) ≤
+      a * (p₁.1 * φStar ((surplusKernel u ε - p₁.2) / p₁.1)) +
+        b * (p₂.1 * φStar ((surplusKernel u ε - p₂.2) / p₂.1)) := fun ε ↦ by
+    let q₁ : ℝ × ℝ := (surplusKernel u ε - p₁.2, p₁.1)
+    let q₂ : ℝ × ℝ := (surplusKernel u ε - p₂.2, p₂.1)
+    have hq₁ : q₁ ∈ { q : ℝ × ℝ | 0 < q.2 ∧ q.2⁻¹ • q.1 ∈ Set.univ } := ⟨hp₁_pos, trivial⟩
+    have hq₂ : q₂ ∈ { q : ℝ × ℝ | 0 < q.2 ∧ q.2⁻¹ • q.1 ∈ Set.univ } := ⟨hp₂_pos, trivial⟩
+    have hq_combo : a • q₁ + b • q₂ =
+        (surplusKernel u ε - (a • p₁ + b • p₂).2, (a • p₁ + b • p₂).1) := by
+      ext <;> simp only [q₁, q₂, Prod.fst_add, Prod.smul_fst, smul_eq_mul, Prod.snd_add,
+        Prod.smul_snd]
+      calc a * (surplusKernel u ε - p₁.2) + b * (surplusKernel u ε - p₂.2)
+          = (a + b) * surplusKernel u ε - (a * p₁.2 + b * p₂.2) := by ring
+        _ = surplusKernel u ε - (a * p₁.2 + b * p₂.2) := by rw [hab, one_mul]
+    have hineq := hpersp.2 hq₁ hq₂ ha hb hab
+    rw [hq_combo, TauCeti.realPerspective_of_pos _ hp_pos,
+      TauCeti.realPerspective_of_pos _ hp₁_pos,
+      TauCeti.realPerspective_of_pos _ hp₂_pos] at hineq
+    simpa [q₁, q₂, smul_eq_mul, inv_mul_eq_div] using hineq
+  have hint_combo := (hint (a • p₁ + b • p₂) hp_gt).const_mul (a • p₁ + b • p₂).1
+  have hint_1 := (hint p₁ hp₁).const_mul p₁.1 |>.const_mul a
+  have hint_2 := (hint p₂ hp₂).const_mul p₂.1 |>.const_mul b
+  have hint_rhs : Integrable (fun ε ↦ a * (p₁.1 * φStar ((surplusKernel u ε - p₁.2) / p₁.1)) +
+      b * (p₂.1 * φStar ((surplusKernel u ε - p₂.2) / p₂.1))) F := hint_1.add hint_2
+  have hint_le := integral_mono hint_combo hint_rhs hpt
+  rw [integral_const_mul, integral_add hint_1 hint_2,
+    integral_const_mul, integral_const_mul, integral_const_mul, integral_const_mul] at hint_le
+  simp only [realDualObj_def, Prod.fst_add, Prod.smul_fst, Prod.snd_add, Prod.smul_snd,
+    smul_eq_mul] at hint_le ⊢
+  linarith
 
 /-- Under Assumption 2 (`IsSmoothDualPhiGen φ φStar`), `realDualObj φStar F ρ u` is jointly
-convex in `(λ, μ)` on `{p : ℝ × ℝ | 0 < p.1}`. -/
+convex in `(λ, μ)` on `{p : ℝ × ℝ | lam₀ < p.1}` for any threshold `lam₀ ≥ 0`. -/
 theorem convexOn_realDualObj_of_smooth {J : ℕ} {φ : ℝ → EReal} {φStar : ℝ → ℝ}
     {F : Measure (EuclideanSpace ℝ (Fin (J + 1)))} (hF : IsRumNominal F)
     (hdual : IsSmoothDualPhiGen φ φStar) (ρ : ℝ) (u : EuclideanSpace ℝ (Fin (J + 1)))
-    (hint : ∀ p : ℝ × ℝ, 0 < p.1 →
+    {lam₀ : ℝ} (hlam₀ : 0 ≤ lam₀)
+    (hint : ∀ p : ℝ × ℝ, lam₀ < p.1 →
       Integrable (fun ε ↦ φStar ((surplusKernel u ε - p.2) / p.1)) F) :
-    ConvexOn ℝ { p : ℝ × ℝ | 0 < p.1 } (fun p : ℝ × ℝ ↦ realDualObj φStar F ρ u p.1 p.2) :=
-  convexOn_realDualObj hF hdual.strictConvex.convexOn ρ u hint
+    ConvexOn ℝ { p : ℝ × ℝ | lam₀ < p.1 }
+      (fun p : ℝ × ℝ ↦ realDualObj φStar F ρ u p.1 p.2) :=
+  convexOn_realDualObj hF hdual.strictConvex.convexOn ρ u hlam₀ hint
 
 end DualConvexity
 

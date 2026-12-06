@@ -678,4 +678,11 @@ lemma pathPMF_eval [Finite S] (t : Fin inst.T) :
 
 end MarkovChain
 
+attribute [nolint defsWithUnderscore]
+  NRMInstance.T NRMInstance.m NRMInstance.n NRMInstance.C NRMInstance.r NRMInstance.a
+  NRMInstance.typeOf NRMInstance.initDist NRMInstance.trans
+  reqVal reqSet prodSet maxResources canServe consumeCap
+  markovKernel markovChainMeasure marginalPMF marginalProb condPMF condProb
+  prefixPathPMF pathPMF
+
 end Papers.arxiv_2305_05829

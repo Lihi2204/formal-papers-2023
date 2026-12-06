@@ -48,8 +48,8 @@ Section 5 Volterra exponential problem with the main regularization theorems fro
   `(volterraExpF (holderSol p) : ℝ → ℝ) =ᵐ[μ01] fun x ↦ exp (x ^ (p + 1) / (p + 1))`.
 * Joint end-to-end Section 5/6 instantiation (`volterraExp_holderSol_joint_theorems` and
   `volterraExp_discrepancy_holder_rate`), showing that all hypotheses of `MainAssumptions`,
-  Remark 2 (`\ref{rem:rem1}`) non-existence in `range volterraLinf`, Tikhonov well-posedness, the
-  sequential discrepancy principle, `upardel_esti`, `apriori_holder`, and
+  Remark 2 (`HKP_arxiv.tex:316-321`) non-existence in `range volterraLinf`, Tikhonov
+  well-posedness, the sequential discrepancy principle, `upardel_esti`, `apriori_holder`, and
   `discrepancy_main_result` hold simultaneously on `Linf01` for `holderSol p` (`0 < p < 1`),
   yielding the concrete convergence rate `O(δ ^ (p / (p + 1)))`.
 
@@ -68,8 +68,8 @@ Section 5 Volterra exponential problem with the main regularization theorems fro
 
 ## Source correspondence
 
-Formalizes `HKP_arxiv.tex` (`arXiv:2305.00232v1`), Sections 5
-and 6 (`\label{sec:example}`, lines 572--732; `\label{sec:study}`, lines 734--755).
+Formalizes `HKP_arxiv.tex` (`arXiv:2305.00232v1`), Sections 5 (`HKP_arxiv.tex:572-732`) and 6
+(`HKP_arxiv.tex:734-755`).
 
 ## Formalization Notes
 
@@ -654,8 +654,8 @@ theorem volterraExp_discrepancy_holder_rate {p r b θ α₀ : ℝ} (hp0 : 0 < p)
   have hAF : A.F = volterraExpF := volterraExpMainAssumptions_F _ _ _ _
   have hADF : A.DF = Set.univ := volterraExpMainAssumptions_DF _ _ _ _
   have hAr : A.r = r := volterraExpMainAssumptions_r _ _ _ _
-  have hAu : A.u_dag = holderSol p := volterraExpMainAssumptions_u_dag _ _ _ _
-  have hAf : A.f_dag = volterraExpF (holderSol p) := volterraExpMainAssumptions_f_dag _ _ _ _
+  have hAu : A.uDag = holderSol p := volterraExpMainAssumptions_u_dag _ _ _ _
+  have hAf : A.fDag = volterraExpF (holderSol p) := volterraExpMainAssumptions_f_dag _ _ _ _
   have hAub : A.ubar = ubar := volterraExpMainAssumptions_ubar _ _ _ _
   have hAa : A.a = 1 := volterraExpMainAssumptions_a _ _ _ _
   let u : ℝ → ℝ → Linf01 := fun δ α ↦
@@ -698,9 +698,10 @@ theorem volterraExp_discrepancy_holder_rate {p r b θ α₀ : ℝ} (hp0 : 0 < p)
 
 /-- Joint end-to-end Section 5/6 theorem package on the non-reflexive, non-separable space
 `L^∞(0, 1)` (`u† = holderSol p`, `0 < p < 1`, `ubar = 0`, `r > 0`): simultaneously verifies
-Remark 2 (`\ref{rem:rem1}`) non-existence in `range volterraLinf`, Tikhonov well-posedness, the
-a priori error estimate `upardel_esti`, a priori Hölder convergence rate `O(δ ^ (p / (p + 1)))`,
-and discrepancy-principle convergence rate `O(δ ^ (p / (p + 1)))` from `discrepancy_main_result`. -/
+Remark 2 (`HKP_arxiv.tex:316-321`) non-existence in `range volterraLinf`, Tikhonov
+well-posedness, the a priori error estimate `upardel_esti`, a priori Hölder convergence rate
+`O(δ ^ (p / (p + 1)))`, and discrepancy-principle convergence rate `O(δ ^ (p / (p + 1)))` from
+`discrepancy_main_result`. -/
 theorem volterraExp_holderSol_joint_theorems {p r b θ α₀ : ℝ} (hp0 : 0 < p) (hp1 : p < 1)
     (hr : 0 < r) (hb : erConst r < b) (hθ : 1 < θ) (hα₀ : 0 < α₀)
     {fδ : ℝ → Linf01} (hfδ : ∀ᶠ δ in 𝓝[>] (0 : ℝ), ‖fδ δ - volterraExpF (holderSol p)‖ ≤ δ) :
@@ -736,8 +737,8 @@ theorem volterraExp_holderSol_joint_theorems {p r b θ α₀ : ℝ} (hp0 : 0 < p
   have hAF : A.F = volterraExpF := volterraExpMainAssumptions_F _ _ _ _
   have hADF : A.DF = Set.univ := volterraExpMainAssumptions_DF _ _ _ _
   have hAr : A.r = r := volterraExpMainAssumptions_r _ _ _ _
-  have hAu : A.u_dag = holderSol p := volterraExpMainAssumptions_u_dag _ _ _ _
-  have hAf : A.f_dag = volterraExpF (holderSol p) := volterraExpMainAssumptions_f_dag _ _ _ _
+  have hAu : A.uDag = holderSol p := volterraExpMainAssumptions_u_dag _ _ _ _
+  have hAf : A.fDag = volterraExpF (holderSol p) := volterraExpMainAssumptions_f_dag _ _ _ _
   have hAub : A.ubar = 0 := volterraExpMainAssumptions_ubar _ _ _ _
   have hAa : A.a = 1 := volterraExpMainAssumptions_a _ _ _ _
   refine ⟨?_, ?_, ?_, ?_⟩

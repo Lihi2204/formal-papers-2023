@@ -1,10 +1,10 @@
-# Generalized Fourier Quasicrystals and Almost Periodic Sets (`arXiv:2308.07585`)
+# Generalized Fourier Quasicrystals and Almost Periodic Sets (`arXiv:2308.07585v1`)
 
-Lean 4 formalization of Sergii Yu. Favorov, *"Generalized Fourier quasicrystals and almost periodic sets"* (`arXiv:2308.07585`), constructed on top of `Mathlib`, `TauCeti`, `PaperLib.Analysis.AlmostPeriodic.Basic`, and `PaperLib.Analysis.AlmostPeriodic.BochnerCriterion`.
+Lean 4 formalization of Sergii Yu. Favorov, *"Generalized Fourier quasicrystals and almost periodic sets"* (`arXiv:2308.07585v1`), constructed on top of `Mathlib`, `TauCeti`, `PaperLib.Analysis.AlmostPeriodic.Basic`, and `PaperLib.Analysis.AlmostPeriodic.BochnerCriterion`.
 
 ## Formalization Notes
 
-This section records mathematical statement discrepancies identified between `main.tex` (S. Yu. Favorov, *"Generalized Fourier quasicrystals and almost periodic sets"*, `arXiv:2308.07585`) and the exact Lean 4 theorems verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+This section records mathematical statement discrepancies identified between `main.tex` (S. Yu. Favorov, *"Generalized Fourier quasicrystals and almost periodic sets"*, `arXiv:2308.07585v1`) and the exact Lean 4 theorems verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### 1. Omitted `γ = 0` Spectral Atom in Proposition 4 and Theorem 2 Intermediate Equations
 
@@ -27,11 +27,21 @@ This section records mathematical statement discrepancies identified between `ma
   * In `SmallFreq.lean`, `horizLogIntegral_upper_formula`, `horizLogIntegral_lower_formula`, and `smallFreqExponent_add_horizLogIntegral_upper_bound` prove the repaired Equations (21) and (22) bounds including `±π i b₀ x`.
   * Because `μ_A` is real-valued, Hermitian symmetry (`IsPurePointTemperedFourier.conj_neg`) gives `b₀ ∈ ℝ` (`b_zero_ofReal`). Hence `-π i b₀` is constant (so `prop4_logDeriv_isBohrAlmostPeriodic` holds verbatim), and `e^{-π i b₀ x}` has unit modulus and is Bohr almost periodic on `ℝ`, so **Theorem 2, Theorem 3, and Corollary 2 hold verbatim without modification** (`theorem2_canonicalEntireAP`, `theorem3_canonicalProduct_isEntireAP`, `theorem3_entireAP_exp_type_iff`, `corollary2_canonicalProduct_isEntireAP`, `corollary2_entireAP_exp_type_of_summable`).
 
-### 2. Minor Notational / Typographical Notes in Source Prose
+### 2. Explicit Enumeration-Order and Interval-Length Hypotheses
+
+* **Nondecreasing enumeration (`Monotone a`, `main.tex:232-238, 302, 345-346`)**:
+  In Section 2, Theorem 1 shows that every almost periodic multiset `a : ℤ → ℝ` can be re-indexed in nondecreasing order (`IsAlmostPeriodicMultiset.exists_perm_monotone` in `Density.lean`), and Corollary 1's proof (`main.tex:302`) and the symmetric canonical product Equation (9) (`main.tex:345-346`) fix such a nondecreasing enumeration `a_n ≤ a_{n+1}` so that the paired terms `1/(z - a_n) + 1/(z - a_{-n})` cancel at infinity.
+  * All enumeration-independent results are proved **without** `Monotone a`: `favorov2019_lemma1` (`MeasureAP.lean`), `corollary1_principal_value` (`Structure.lean`), `b_zero_pos_re` and `b_zero_ne_zero` (`Prop4.lean`), and `theorem3_entireAP_exp_type_iff` and `corollary2_entireAP_exp_type_of_summable` (`Criterion.lean`).
+  * Statements that explicitly depend on the ordered pairing `(a_n, a_{-n})` (`corollary1_symm_summable_norm`, `corollary1_symm_summable`, `canonicalProduct` in `CanonicalProduct.lean`, `prop4_logDeriv_*` in `Prop4.lean`, `horizLogIntegral_*` in `SmallFreq.lean`, `theorem2_canonicalEntireAP` in `EntireAP.lean`, and `theorem3_canonicalProduct_isEntireAP` / `corollary2_canonicalProduct_isEntireAP` in `Criterion.lean`) retain `(hmono : Monotone a)` explicitly. This condition is genuinely necessary for the paired-term series: permuting `halfIntSeq n = n + 1/2` by a bijection on `ℤ` that pairs two positive terms at `±(2k + 1)` preserves `IsAlmostPeriodicMultiset` and `IsPurePointTemperedFourier` while causing `∑_{n ≥ 1} (1/(z - a_n) + 1/(z - a_{-n}))` to diverge.
+* **Interval and subdivision guards in Propositions 1–2 (`Density.lean`, `main.tex:166, 173-177`)**:
+  * `IsAlmostPeriodicMultiset.exists_interval_bound` (Proposition 1, `main.tex:166`) requires `0 ≤ h` since `[x, x + h)` is empty for `h < 0` whereas `k₁ ≥ 1` gives negative `k₁(h + 1)` when `h < -1`.
+  * `IsAlmostPeriodicMultiset.exists_shift_diff_bound` and the first inequality of `IsAlmostPeriodicMultiset.exists_subdivision_bound` (Proposition 2, `main.tex:173-174`) hold for all `h : ℝ`.
+  * The subdivision inequality Equation (4) (`exists_subdivision_bound`, `main.tex:174-177, 188`) requires `0 < h` and `1 ≤ M`, matching the source's `h > 0, M ∈ ℕ` (`1/M`, `m = 1, ..., M`).
+
+### 3. Minor Notational Notes in Source Prose
 
 For reference when comparing with `main.tex` (not requiring changes to theorem statements):
 * `main.tex:114` writes `{αn + φ(n)}_{n ∈ ℕ}` in the introductory overview; Theorem 1 (`main.tex:232-238`) uses `n ∈ ℤ` throughout.
-* `main.tex:173` (Proposition 2) quantifies "for every `h`" meaning `h ≥ 0`, as used in `[x_1, x_1 + h)` (`main.tex:173-174`).
 * `main.tex:509` (Equation (24)) prints `∑_{ε ≤ γ < T₀}` in place of `∑_{ε ≤ γ < 1}`, and `main.tex:517` omits the factor `γ` in the exponent `2π i γ x - 2π γ y`.
 
 ## Source & Attribution
@@ -39,7 +49,7 @@ For reference when comparing with `main.tex` (not requiring changes to theorem s
 - **Title**: *Generalized Fourier quasicrystals and almost periodic sets*
 - **Author(s)**: Sergii Favorov
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2308.07585 (`arXiv:2308.07585`); arXiv math.FA (2023)
+- **Source**: https://arxiv.org/abs/2308.07585 (`arXiv:2308.07585v1`); arXiv math.FA (2023)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -56,9 +66,8 @@ All definitions, intermediate analytic and combinatorial lemmas, and main result
 
 | Module | Source Correspondence | Key Public Declarations |
 |:--- |:--- |:--- |
-| [`Papers/arxiv_2308_07585.lean`](Papers/arxiv_2308_07585/) | Root export | Re-exports all 14 modules below |
 | [`Defs.lean`](Papers/arxiv_2308_07585/Defs.lean) | Definitions 1–2, Equations (1)–(3), (9), (19)–(20) | `IsStripAlmostPeriodic`, `IsEntireAlmostPeriodic`, `IsAlmostPeriodicMultiset`, `IsIntBohrAlmostPeriodic`, `canonicalProduct`, `smallFreqExponent`, `canonicalEntireAP`, `multisetMeasure`, `spectralTotalVariation`, `IsPurePointTemperedFourier` |
-| [`Density.lean`](Papers/arxiv_2308_07585/Density.lean) | Propositions 1–3, Equations (4), (5) | `IsAlmostPeriodicMultiset.exists_unit_bound`, `exists_interval_bound`, `exists_shift_diff_bound`, `exists_subdivision_bound`, `multisetDensity`, `multisetDensity_pos`, `multisetDensity_spec` |
+| [`Density.lean`](Papers/arxiv_2308_07585/Density.lean) | Propositions 1–3, Equations (4), (5) | `IsAlmostPeriodicMultiset.exists_unit_bound`, `exists_interval_bound`, `exists_shift_diff_bound`, `exists_subdivision_bound`, `exists_perm_monotone`, `multisetDensity`, `multisetDensity_pos`, `multisetDensity_spec` |
 | [`Structure.lean`](Papers/arxiv_2308_07585/Structure.lean) | Theorem 1 (Equation (6)), Corollary 1 | `theorem1_representation`, `theorem1_exists_perturbation`, `theorem1_bounded_perturbation`, `corollary1_principal_value`, `corollary1_symm_summable_norm`, `corollary1_symm_summable` |
 | [`CanonicalProduct.lean`](Papers/arxiv_2308_07585/CanonicalProduct.lean) | Equation (9), log-derivative of `f` | `differentiable_canonicalProduct`, `canonicalProduct_eq_zero_iff`, `canonicalProduct_analyticOrderAt`, `canonicalProduct_exponential_type`, `canonicalProduct_logDeriv` |
 | [`StripAP.lean`](Papers/arxiv_2308_07585/StripAP.lean) | Strip Phragmén–Lindelöf, Levitan (1953) Theorems 1.2.3 & 2.7.1 | `bounded_on_strip_of_exp_growth`, `isStripAlmostPeriodic_of_bounded_and_line`, `IsEntireAlmostPeriodic.mul`, `bohr_exp_representation` |

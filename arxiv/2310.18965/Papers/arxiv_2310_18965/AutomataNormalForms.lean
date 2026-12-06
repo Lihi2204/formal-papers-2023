@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tomoyuki Yamakami, "Power of Counting by
-   Nonuniform Families of Polynomial-Size Finite Automata", arXiv:2310.18965,
+   Nonuniform Families of Polynomial-Size Finite Automata", arXiv:2310.18965v1,
    https://arxiv.org/abs/2310.18965, DOI: https://doi.org/10.1016/j.ic.2025.105372. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -23,13 +23,12 @@ import Mathlib.Tactic.Ring
 # Automata Normal Forms
 
 This module formalizes the foundational 1nfa normal-form transformations from Section 2.2 of
-`arXiv:2310.18965`:
+`arXiv:2310.18965v1` (`counting-nfa-2023-web-posting-ver01.tex`):
 
 * Delayed-halting normal form preserving both `#M(x)` and `#M̄(x)`.
 * **Lemma 2.1 (`lemma_2_1_branching_normal_form`)**: branching normal form for solving any promise
   problem with `sc(N) ≤ 3 * sc(M) + 1`.
-* Counting-preserving power-of-two branching normal form (`toCountingBranchingNormalForm`) and
-  even-factor gap-doubling branching normal form (`toGapDoublingBNF`).
+* Counting-preserving power-of-two branching normal form (`OneNFA.exists_counting_pow2_bnf`).
 -/
 
 public section
@@ -247,8 +246,8 @@ lemma OneNFA.toDelayedHalting_delta_sym_not_halt {Sym : Type*} (M : OneNFA Sym)
 
 /-! ### 3. Lemma 2.1: Branching Normal Form -/
 
-/-- **Lemma 2.1 (`\label{branching-normal-form}`, line 646)**: Every 1nfa `M` solving a promise
-problem `Q` admits an equivalent 1nfa `N` in branching normal form with
+/-- **Lemma 2.1 (`counting-nfa-2023-web-posting-ver01.tex:646-648`)**: Every 1nfa `M` solving a
+promise problem `Q` admits an equivalent 1nfa `N` in branching normal form with
 `sc(N) ≤ 3 * sc(M) + 1`. -/
 theorem lemma_2_1_branching_normal_form {Sym : Type*} (M : OneNFA Sym)
     (Q : Cslib.Complexity.PromiseProblem (List Sym)) (hM : M.Solves Q) :

@@ -44,14 +44,14 @@ the `β`-omitted formula, and analytical instantiations of the sparse and dense 
 ## Source correspondence
 
 * `mdp-arxiv.tex` (`arXiv:2309.03752v1`):
-  * Section 3.1 (`\label{t:hardcore}`, lines 590–771): `measurable_hardCoreBallVolume`,
+  * Section 3.1 (Theorem 2 & Corollary 1, lines 590–771): `measurable_hardCoreBallVolume`,
     `hardCoreLowerValueStep`, `hardCoreUpperValueStep`, `hardCoreDpIter_bounds`,
     `hardCoreTildeFactorStep_logisticGrowth_eq`, `hardCoreHatFactorStep_logisticGrowth_eq`,
     `hardCoreLowerValue`, `hardCoreUpperValue`, `tendsto_hardCoreLowerValueStep`,
     `tendsto_hardCoreUpperValueStep`, `hardCoreOptValue_bounds`,
     `hardCoreLowerValue_zero_eq_upperValue`, `hardCoreFactors_mem_Icc_and_tendsto`,
     `exists_hardCore_counterexample_corollary_one_noBeta`.
-  * Section 3.2 (`\label{S:simu}`, lines 776–788): `hardCore_sparse_simulation_bounds`,
+  * Section 3.2 (lines 776–788): `hardCore_sparse_simulation_bounds`,
     `hardCore_dense_simulation_bounds`.
 
 ## Formalization Notes
@@ -164,7 +164,8 @@ theorem hardCoreLowerValueStep_def {W : Set Plane} (hW : IsCompact W) (K R α pd
 @[simp, grind =]
 theorem hardCoreLowerValueStep_zero {W : Set Plane} (hW : IsCompact W) (K R α pd β : ℝ)
     (g : ℝ → ℝ) (ν : Measure (Mark K)) (x : HardCorePattern W K) :
-    hardCoreLowerValueStep hW K R α pd β g ν 0 x = 0 := by simp [hardCoreLowerValueStep_def]
+    hardCoreLowerValueStep hW K R α pd β g ν 0 x = 0 := by
+  simp [hardCoreLowerValueStep_def (x := x)]
 
 /-- Finite-horizon hard-core upper-bound value function $\hat v_n(\mathbf{x})$. -/
 @[expose] def hardCoreUpperValueStep {W : Set Plane} (hW : IsCompact W) (K R α pd β : ℝ)
@@ -183,7 +184,8 @@ theorem hardCoreUpperValueStep_def {W : Set Plane} (hW : IsCompact W) (K R α pd
 @[simp, grind =]
 theorem hardCoreUpperValueStep_zero {W : Set Plane} (hW : IsCompact W) (K R α pd β : ℝ)
     (g : ℝ → ℝ) (ν : Measure (Mark K)) (x : HardCorePattern W K) :
-    hardCoreUpperValueStep hW K R α pd β g ν 0 x = 0 := by simp [hardCoreUpperValueStep_def]
+    hardCoreUpperValueStep hW K R α pd β g ν 0 x = 0 := by
+  simp [hardCoreUpperValueStep_def (x := x)]
 private lemma shift_Ico_sum (c α : ℝ) {I : ℕ → ℝ} (hI0 : I 0 = 0) (n : ℕ) :
     c * (α * I n + α * ∑ k ∈ Finset.Ico 1 n, α ^ k * I (n - k)) =
       c * ∑ k ∈ Finset.Ico 1 (n + 1), α ^ k * I (n + 1 - k) := by

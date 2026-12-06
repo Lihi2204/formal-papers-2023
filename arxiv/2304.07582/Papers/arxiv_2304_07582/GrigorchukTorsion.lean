@@ -21,27 +21,27 @@ This module completes the analysis of Grigorchuk's first group `GrigorchukGroup`
 axioms, proving by alternating word reduction and wreath-recursion length contraction that every
 element of `GrigorchukGroup` has finite $2$-power order (`IsMulTorsion GrigorchukGroup`). Combining
 this torsion property with finite generation and infiniteness from
-`Papers.«arxiv-2304.07582».GrigorchukWreath`, we deduce that `GrigorchukGroup` is not locally
+`Papers.arxiv_2304_07582.GrigorchukWreath`, we deduce that `GrigorchukGroup` is not locally
 finite (`¬ TauCeti.Group.IsLocallyFinite GrigorchukGroup`) and lift it to a universe-polymorphic
 witness of a finitely generated, countable, infinite torsion group.
 
 ## Main declarations
 
-* `Papers.«arxiv-2304.07582».exists_pow_two_pow_eq_one_grigorchukGroup`: every element of
+* `Papers.arxiv_2304_07582.exists_pow_two_pow_eq_one_grigorchukGroup`: every element of
   `GrigorchukGroup` has order dividing a power of $2$.
-* `Papers.«arxiv-2304.07582».isMulTorsion_grigorchukGroup`: `GrigorchukGroup` is a periodic
+* `Papers.arxiv_2304_07582.isMulTorsion_grigorchukGroup`: `GrigorchukGroup` is a periodic
   (torsion) group.
-* `Papers.«arxiv-2304.07582».not_isLocallyFinite_grigorchukGroup`: `GrigorchukGroup` is not locally
+* `Papers.arxiv_2304_07582.not_isLocallyFinite_grigorchukGroup`: `GrigorchukGroup` is not locally
   finite.
-* `Papers.«arxiv-2304.07582».exists_fg_countable_infinite_isMulTorsion_group`: universe-polymorphic
+* `Papers.arxiv_2304_07582.exists_fg_countable_infinite_isMulTorsion_group`: universe-polymorphic
   witness under standard Lean axioms of a finitely generated, countable, infinite torsion group that
   is not locally finite.
 
 ## Source correspondence
 
 * `main.tex` (`arXiv:2304.07582`):
-  - Section 2.1 (`\label{DEF}`, line 109, periodic/atypical/locally typical groups)
-  - Section 4.2.3 (`\label{LF-sft_ent}`, lines 1047--1056) and Section 5 (`\label{FR}`,
+  - Section 2.1 (Definitions and Notation, line 109, periodic/atypical/locally typical groups)
+  - Section 4.2.3 (lines 1047--1056) and Section 5 (Final Remarks,
     lines 1129--1138, finitely generated infinite periodic groups vs. locally finite groups):
     `exists_pow_two_pow_eq_one_grigorchukGroup`, `isMulTorsion_grigorchukGroup`,
     `not_isLocallyFinite_grigorchukGroup`, `exists_fg_countable_infinite_isMulTorsion_group`.

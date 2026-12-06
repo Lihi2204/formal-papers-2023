@@ -17,11 +17,11 @@ import PaperLib.Probability.Combinatorics.BinomialRandomGraph.Correlation
 import PaperLib.Probability.Combinatorics.SetBernoulli.SecondMoment
 
 /-!
-# Global and Small-Set Square-Edge Density Bounds (`\ref{lem3}`, `\eqref{eq1}`, `\eqref{eq4}`)
+# Global and Small-Set Square-Edge Density Bounds (Lemma 6, Equations (2) and (3))
 
 This module formalizes the global edge-count bound for $G^2$ (Lemma 6), the
-large-set extremal square-edge density bound (`\eqref{eq1}`), and the small-set $G$-edge
-density bounds (`\eqref{eq4}` and the sublinear edge-density regimes for Lemma 8) in
+large-set extremal square-edge density bound (Equation (2)), and the small-set $G$-edge
+density bounds (Equation (3) and the sublinear edge-density regimes for Lemma 8) in
 $G_{n, c / n}$ in Lean with standard axioms.
 
 ## Main declarations
@@ -31,23 +31,25 @@ $G_{n, c / n}$ in Lean with standard axioms.
   $2$-path count $\sum_v \binom{d_G(v)}{2}$.
 - `holdsWhp_maxSquareEdgesOfCard_le_of_lem3`: direct Lemma 6 corollary $\nu_s \le
   10 k_0 c^2 (c + 1) s$ for $s \ge s_0$.
-- `holdsWhp_maxSquareEdgesOfCard_le`: `\eqref{eq1}`, showing w.h.p. $\nu_s \le 10 k_0 c^3 s$ for
+- `holdsWhp_maxSquareEdgesOfCard_le`: Equation (2), showing w.h.p. $\nu_s \le 10 k_0 c^3 s$ for
   all $s \ge s_0$ from the $2$-path bound of Lemma 6 combined with the small-set $G$-edge bound
   below $(c + 1) n / (10 c^2 k_0)$.
-- `holdsWhp_inducedEdgeCount_le_half_eps_maxDeg`: `\eqref{eq4}`, showing w.h.p.
+- `holdsWhp_inducedEdgeCount_le_half_eps_maxDeg`: Equation (3), showing w.h.p.
   $e_G(S) \le \frac{\varepsilon \Delta}{2} |S|$ for all $|S| \le s_0$.
-- `holdsWhp_inducedEdgeCount_le_two_mul_c`, `holdsWhp_inducedEdgeCount_le_one_add_half_c`:
-  small-set $G$-edge density bounds $e_G(S) \le 2 c |S|$ (for $c \ge 1$) and
-  $e_G(S) \le (1 + c / 2) |S|$ (for $0 < c \le 1$) on $|S| \le s_0$ (for Lemma 8).
+- `holdsWhp_inducedEdgeCount_le_two_mul_c`, `holdsWhp_inducedEdgeCount_le_one_add_half_c`,
+  `holdsWhp_inducedEdgeCount_le_five_fourths`:
+  small-set $G$-edge density bounds $e_G(S) \le 2 c |S|$ (for $c \ge 1$),
+  $e_G(S) \le (1 + c / 2) |S|$ (for $0 < c \le 1$), and $e_G(S) \le \frac{5}{4}|S|$ (for $c > 0$)
+  on $|S| \le s_0$.
 
 ## Source correspondence
 
 Corresponds to `main.tex`:
-- Section 2 (Lemma 6, `\eqref{eq1}`, `\eqref{eq4}`, lines 480–501):
+- Section 2 (Lemma 6, Equations (2)–(3), lines 480–501):
   `holdsWhp_totalEdgeCount_graphSquare_lt`, `holdsWhp_maxSquareEdgesOfCard_le`,
   `holdsWhp_maxSquareEdgesOfCard_le_of_lem3`, `holdsWhp_inducedEdgeCount_le_half_eps_maxDeg`.
 - Section 3.3 (Lemma 6 proof, lines 658–677): `holdsWhp_totalEdgeCount_graphSquare_lt`.
-- Section 3.5 (`\ref{lem5}` small-set $G$-edge bound, lines 742–746):
+- Section 3.5 (Lemma 8 small-set $G$-edge bound, lines 742–746):
   `holdsWhp_inducedEdgeCount_le_two_mul_c`, `holdsWhp_inducedEdgeCount_le_one_add_half_c`.
 -/
 
@@ -764,7 +766,7 @@ theorem holdsWhp_totalEdgeCount_graphSquare_lt {c : ℝ} (hc : 0 < c) :
     2 * (totalEdgeCount G : ℝ) + ∑ v : Fin n, ((deg G v).choose 2 : ℝ) by
     exact_mod_cast sum_deg_choose_two_eq_weight_sub G]
 
-/-! ### 4. Large-Set Extremal Square-Edge Bound (`\eqref{eq1}`) -/
+/-! ### 4. Large-Set Extremal Square-Edge Bound (Equation (2)) -/
 
 /-- Direct Lemma 6 corollary: w.h.p. $\nu_s(G) \le 10 k_0 c^2 (c + 1) s$ for all $s \ge s_0$. -/
 theorem holdsWhp_maxSquareEdgesOfCard_le_of_lem3 {c : ℝ} (hc : 0 < c) :
@@ -820,7 +822,7 @@ private lemma inducedEdgeCount_graphSquare_le_add_sum_choose_two {V : Type*} [Fi
   exact (Finset.card_le_card hcov).trans ((Finset.card_union_le _ _).trans
     (Nat.add_le_add_left (Finset.card_biUnion_le.trans (Finset.sum_le_sum fun v _ ↦ hpairs v)) _))
 
-/-- **Equation `\eqref{eq1}`**: w.h.p. for all $s \ge s_0 = n / (10 c k_0)$,
+/-- **Equation (2)**: w.h.p. for all $s \ge s_0 = n / (10 c k_0)$,
 $\nu_s(G) \le 10 k_0 c^3 s$. -/
 theorem holdsWhp_maxSquareEdgesOfCard_le {c : ℝ} (hc : 0 < c) :
     HoldsWhp c (fun n G ↦ ∀ s : ℕ, sZeroThreshold c n ≤ (s : ℝ) →
@@ -888,7 +890,7 @@ theorem holdsWhp_maxSquareEdgesOfCard_le {c : ℝ} (hc : 0 < c) :
         _ = 10 * kZeroParam n * c ^ 3 * (s : ℝ) := by ring
     exact (Nat.cast_le.mpr hsup).trans (Nat.floor_le (by positivity))
 
-/-! ### 5. Small-Set Edge-Density Bounds (`\eqref{eq4}` and Lemma 8 Regimes) -/
+/-! ### 5. Small-Set Edge-Density Bounds (Equation (3) and Lemma 8 Regimes) -/
 
 private lemma tendsto_log_div_log_log_sq_atTop :
     Tendsto (fun n : ℕ ↦ Real.log (n : ℝ) / Real.log (Real.log (n : ℝ)) ^ 2) atTop atTop := by
@@ -925,12 +927,13 @@ private lemma eventually_eps_mul_fkLower_bounds :
     rw [epsParam_sq hth.le, thetaParam_def]
     calc 4 / ℓ = 4 * 1 / ℓ := by ring
       _ ≤ 4 * ℓ₃ / ℓ := by gcongr
+  have heps_nn : 0 ≤ epsParam n := epsParam_def n ▸ Real.sqrt_nonneg _
   have heps_lb : 2 / ℓ ≤ epsParam n := by
     have h1 : (2 / ℓ) ^ 2 ≤ (epsParam n) ^ 2 := by
       calc (2 / ℓ) ^ 2 = 4 / ℓ ^ 2 := by ring
         _ ≤ 4 / ℓ := div_le_div_of_nonneg_left (by norm_num) (by linarith) (by nlinarith)
         _ ≤ (epsParam n) ^ 2 := heps2
-    exact le_of_sq_le_sq h1 (Real.sqrt_nonneg _)
+    exact le_of_sq_le_sq h1 heps_nn
   have hF_lb : L / (2 * ℓ) ≤ friezeKaronskiLower n := by
     rw [friezeKaronskiLower_def]
     calc L / (2 * ℓ) = (L / ℓ) * (1 / 2) := by ring
@@ -939,14 +942,24 @@ private lemma eventually_eps_mul_fkLower_bounds :
   refine ⟨hll1, heps2, ?_⟩
   calc L / ℓ ^ 2 = (2 / ℓ) * (L / (2 * ℓ)) := by field_simp [(by linarith : ℓ ≠ 0)]
     _ ≤ epsParam n * friezeKaronskiLower n :=
-        mul_le_mul heps_lb hF_lb (by positivity) (Real.sqrt_nonneg _)
+        mul_le_mul heps_lb hF_lb (by positivity) heps_nn
 
 private lemma tendsto_epsParam_mul_friezeKaronskiLower_atTop :
     Tendsto (fun n : ℕ ↦ epsParam n * friezeKaronskiLower n) atTop atTop :=
   tendsto_atTop_mono' _ (eventually_eps_mul_fkLower_bounds.mono fun _ h ↦ h.2.2)
     tendsto_log_div_log_log_sq_atTop
 
-/-- **Equation `\eqref{eq4}`**: w.h.p. every vertex subset $S$ with $|S| \le s_0$ satisfies
+private lemma mem_Icc_sZeroThreshold_div_n_le {c : ℝ} (hc : 0 < c) {n s : ℕ}
+    (hn1 : 1 ≤ n) (heps : 0 < epsParam n) (hs : s ∈ Finset.Icc 4 ⌊sZeroThreshold c n⌋₊) :
+    (s : ℝ) / (n : ℝ) ≤ (epsParam n) ^ 2 / (20 * c) := by
+  have hss0 : (s : ℝ) ≤ sZeroThreshold c n :=
+    (Nat.cast_le.mpr (Finset.mem_Icc.mp hs).2).trans (Nat.floor_le (by
+      rw [sZeroThreshold_eq_mul_epsParam_sq heps.ne']; positivity))
+  have hn_pos : (0 : ℝ) < (n : ℝ) := Nat.cast_pos.mpr hn1
+  rw [sZeroThreshold_eq_mul_epsParam_sq heps.ne'] at hss0
+  exact (div_le_div_of_nonneg_right hss0 hn_pos.le).trans_eq (by field_simp [hn_pos.ne', hc.ne'])
+
+/-- **Equation (3)**: w.h.p. every vertex subset $S$ with $|S| \le s_0$ satisfies
 $e_G(S) \le \frac{\varepsilon(n) \Delta(G)}{2} |S|$. -/
 theorem holdsWhp_inducedEdgeCount_le_half_eps_maxDeg {c : ℝ} (hc : 0 < c) :
     HoldsWhp c (fun n G ↦ ∀ S : Finset (Fin n), (S.card : ℝ) ≤ sZeroThreshold c n →
@@ -1032,15 +1045,11 @@ theorem holdsWhp_inducedEdgeCount_le_half_eps_maxDeg {c : ℝ} (hc : 0 < c) :
     filter_upwards [eventually_ge_atTop (1 : ℕ), eventually_epsParam_pos,
       eventually_friezeKaronskiLower_pos, hμ_atTop.eventually_ge_atTop 2, hbe] with
       n hn1 heps hF hμ2 hbe_n s hs
-    have hss0 : (s : ℝ) ≤ sZeroThreshold c n :=
-      (Nat.cast_le.mpr (Finset.mem_Icc.mp hs).2).trans (Nat.floor_le (by
-        rw [sZeroThreshold_eq_mul_epsParam_sq heps.ne']; positivity))
     have hn_pos : (0 : ℝ) < (n : ℝ) := Nat.cast_pos.mpr hn1
     have hspos : (0 : ℝ) < (s : ℝ) :=
       Nat.cast_pos.mpr (by have := (Finset.mem_Icc.mp hs).1; omega)
-    have hs_n : (s : ℝ) / (n : ℝ) ≤ (epsParam n) ^ 2 / (20 * c) := by
-      rw [sZeroThreshold_eq_mul_epsParam_sq heps.ne'] at hss0
-      exact (div_le_div_of_nonneg_right hss0 hn_pos.le).trans_eq (by field_simp [hn_pos.ne'])
+    have hs_n : (s : ℝ) / (n : ℝ) ≤ (epsParam n) ^ 2 / (20 * c) :=
+      mem_Icc_sZeroThreshold_div_n_le hc hn1 heps hs
     have hm2 : 2 ≤ m n := Nat.le_floor hμ2
     have hms_le : m n * s ≤ ⌊μ n * (s : ℝ)⌋₊ + 1 := by
       have hlt : ((m n * s : ℕ) : ℝ) < ((⌊μ n * (s : ℝ)⌋₊ + 1 : ℕ) : ℝ) := by
@@ -1155,15 +1164,11 @@ theorem holdsWhp_inducedEdgeCount_le_one_add_half_c {c : ℝ} (hc0 : 0 < c) (hc1
       ((tendsto_order.mp hb_lim).2 1 one_pos).mono fun _ h ↦ h.le
     filter_upwards [eventually_ge_atTop (1 : ℕ), eventually_epsParam_pos, hb1] with
       n hn1 heps hb1_le s hs
-    have hss0 : (s : ℝ) ≤ sZeroThreshold c n :=
-      (Nat.cast_le.mpr (Finset.mem_Icc.mp hs).2).trans (Nat.floor_le (by
-        rw [sZeroThreshold_eq_mul_epsParam_sq heps.ne']; positivity))
     have hn_pos : (0 : ℝ) < (n : ℝ) := Nat.cast_pos.mpr hn1
     have hspos : (0 : ℝ) < (s : ℝ) :=
       Nat.cast_pos.mpr (by have := (Finset.mem_Icc.mp hs).1; omega)
-    have hs_n : (s : ℝ) / (n : ℝ) ≤ (epsParam n) ^ 2 / (20 * c) := by
-      rw [sZeroThreshold_eq_mul_epsParam_sq heps.ne'] at hss0
-      exact (div_le_div_of_nonneg_right hss0 hn_pos.le).trans_eq (by field_simp [hn_pos.ne'])
+    have hs_n : (s : ℝ) / (n : ℝ) ≤ (epsParam n) ^ 2 / (20 * c) :=
+      mem_Icc_sZeroThreshold_div_n_le hc0 hn1 heps hs
     set x : ℝ := (s : ℝ) * Real.exp 1 * c / (2 * (1 + c / 2) * (n : ℝ))
     have hx_pos : 0 < x := by dsimp only [x]; positivity
     have hx_le_b : x ≤ b n :=
@@ -1193,6 +1198,70 @@ theorem holdsWhp_inducedEdgeCount_le_one_add_half_c {c : ℝ} (hc0 : 0 < c) (hc1
           rw [← mul_pow, ← mul_pow]; congr 1
           dsimp only [q]; field_simp [hspos.ne', hn_pos.ne']
   exact holdsWhp_inducedEdgeCount_le_of_union hc0 (sZeroThreshold c) (fun _ ↦ 1 + c / 2) q
+    hq_lim (Eventually.of_forall fun _ ↦ by dsimp only [q]; positivity)
+    hB_nn (Eventually.of_forall fun _ ↦ by positivity) hsm htm
+
+/-- **Small-set edge density (`c > 0`, `5 / 4` bound)**: w.h.p. every subset $S$ with
+$|S| \le s_0$ satisfies $e_G(S) \le \frac{5}{4} |S|$. -/
+theorem holdsWhp_inducedEdgeCount_le_five_fourths {c : ℝ} (hc : 0 < c) :
+    HoldsWhp c (fun n G ↦ ∀ S : Finset (Fin n), (S.card : ℝ) ≤ sZeroThreshold c n →
+      (inducedEdgeCount G S : ℝ) ≤ (5 / 4 : ℝ) * (S.card : ℝ)) := by
+  let b : ℕ → ℝ := fun n ↦ (Real.exp 1 / 50) * (epsParam n) ^ 2
+  let q : ℕ → ℝ := fun n ↦ (2 * Real.exp 1 ^ 2 * c / 5) * (b n) ^ ((1 : ℝ) / 4)
+  have hb_lim : Tendsto b atTop (nhds 0) := by
+    simpa using (tendsto_const_nhds (x := Real.exp 1 / 50)).mul (tendsto_epsParam_zero.pow 2)
+  have hq_lim : Tendsto q atTop (nhds 0) := by
+    have hrpow : Tendsto (fun x : ℝ ↦ x ^ ((1 : ℝ) / 4)) (nhds 0)
+        (nhds ((0 : ℝ) ^ ((1 : ℝ) / 4))) :=
+      (Real.continuousAt_rpow_const 0 ((1 : ℝ) / 4) (Or.inr (by norm_num))).tendsto
+    rw [Real.zero_rpow (by norm_num)] at hrpow
+    simpa only [q, Function.comp_apply, mul_zero] using
+      (tendsto_const_nhds (x := 2 * Real.exp 1 ^ 2 * c / 5)).mul (hrpow.comp hb_lim)
+  have hB_nn : ∀ᶠ n : ℕ in atTop, 0 ≤ sZeroThreshold c n := eventually_epsParam_pos.mono
+    fun n heps ↦ by rw [sZeroThreshold_eq_mul_epsParam_sq heps.ne']; positivity
+  have hsm : ∀ᶠ n : ℕ in atTop, ∀ s : ℕ, s ≤ 3 → (s.choose 2 : ℝ) ≤ (5 / 4 : ℝ) * (s : ℝ) :=
+    Eventually.of_forall fun _ s hs ↦ by
+      have hnat : s.choose 2 ≤ s := by interval_cases s <;> decide
+      have hreal : (s.choose 2 : ℝ) ≤ (s : ℝ) := Nat.cast_le.mpr hnat
+      linarith
+  have htm : ∀ᶠ n : ℕ in atTop, ∀ s ∈ Finset.Icc 4 ⌊sZeroThreshold c n⌋₊,
+      ((n : ℝ) * Real.exp 1 / (s : ℝ)) ^ s *
+        ((s : ℝ) * Real.exp 1 * c / (2 * (5 / 4 : ℝ) * (n : ℝ))) ^
+          (⌊(5 / 4 : ℝ) * (s : ℝ)⌋₊ + 1) ≤ (q n) ^ s := by
+    have hb1 : ∀ᶠ n : ℕ in atTop, b n ≤ 1 :=
+      ((tendsto_order.mp hb_lim).2 1 one_pos).mono fun _ h ↦ h.le
+    filter_upwards [eventually_ge_atTop (1 : ℕ), eventually_epsParam_pos, hb1] with
+      n hn1 heps hb1_le s hs
+    have hn_pos : (0 : ℝ) < (n : ℝ) := Nat.cast_pos.mpr hn1
+    have hspos : (0 : ℝ) < (s : ℝ) :=
+      Nat.cast_pos.mpr (by have := (Finset.mem_Icc.mp hs).1; omega)
+    have hs_n : (s : ℝ) / (n : ℝ) ≤ (epsParam n) ^ 2 / (20 * c) :=
+      mem_Icc_sZeroThreshold_div_n_le hc hn1 heps hs
+    set x : ℝ := (s : ℝ) * Real.exp 1 * c / (2 * (5 / 4 : ℝ) * (n : ℝ))
+    have hx_pos : 0 < x := by dsimp only [x]; positivity
+    have hx_le_b : x ≤ b n :=
+      calc x = ((s : ℝ) / (n : ℝ)) * Real.exp 1 * c / (5 / 2) := by dsimp only [x]; ring
+        _ ≤ ((epsParam n) ^ 2 / (20 * c)) * Real.exp 1 * c / (5 / 2) := by gcongr
+        _ = b n := by dsimp only [b]; field_simp [hc.ne']; ring
+    have hrpow_x :
+        x ^ (⌊(5 / 4 : ℝ) * (s : ℝ)⌋₊ + 1) ≤ x ^ (s : ℝ) * x ^ ((1 / 4 : ℝ) * (s : ℝ)) := by
+      rw [← Real.rpow_natCast x _, ← Real.rpow_add hx_pos]
+      exact Real.rpow_le_rpow_of_exponent_ge hx_pos (hx_le_b.trans hb1_le)
+        (by push_cast; linarith [Nat.lt_floor_add_one ((5 / 4 : ℝ) * (s : ℝ))])
+    have hxc : x ^ ((1 / 4 : ℝ) * (s : ℝ)) ≤ ((b n) ^ ((1 : ℝ) / 4)) ^ s := by
+      rw [Real.rpow_mul hx_pos.le, Real.rpow_natCast]
+      exact pow_le_pow_left₀ (by positivity)
+        (Real.rpow_le_rpow hx_pos.le hx_le_b (by positivity)) s
+    calc ((n : ℝ) * Real.exp 1 / (s : ℝ)) ^ s * x ^ (⌊(5 / 4 : ℝ) * (s : ℝ)⌋₊ + 1)
+        ≤ ((n : ℝ) * Real.exp 1 / (s : ℝ)) ^ s *
+            (x ^ (s : ℝ) * x ^ ((1 / 4 : ℝ) * (s : ℝ))) :=
+          mul_le_mul_of_nonneg_left hrpow_x (by positivity)
+      _ ≤ ((n : ℝ) * Real.exp 1 / (s : ℝ)) ^ s *
+            (x ^ (s : ℝ) * ((b n) ^ ((1 : ℝ) / 4)) ^ s) := by gcongr
+      _ = (q n) ^ s := by
+          rw [Real.rpow_natCast, ← mul_pow, ← mul_pow]; congr 1
+          dsimp only [q, x]; field_simp [hspos.ne', hn_pos.ne']; ring
+  exact holdsWhp_inducedEdgeCount_le_of_union hc (sZeroThreshold c) (fun _ ↦ 5 / 4) q
     hq_lim (Eventually.of_forall fun _ ↦ by dsimp only [q]; positivity)
     hB_nn (Eventually.of_forall fun _ ↦ by positivity) hsm htm
 

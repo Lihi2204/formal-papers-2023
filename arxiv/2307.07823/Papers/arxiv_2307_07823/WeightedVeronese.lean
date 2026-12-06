@@ -74,14 +74,15 @@ subalgebras of multivariate polynomial algebras `K[X_ι]` over a field `K`:
 
 Cites `main.tex` (`arXiv:2307.07823v1`):
 
-- `\label{h7}`: `ZMod d`-grading and `d`-graded derivations
+- Equation (7) (`main.tex:253`): `ZMod d`-grading and `d`-graded derivations
   (`weightedVeroneseSubalgebra`, `weightedModSubmodule`, `IsModGradedDerivation`).
-- `\label{m2}`, `\label{c2}`: polynomial core of the unique derivation extension theorem
-  (`isModGradedDerivation_of_preserves_weightedVeronese`,
+- Lemma 2 (`main.tex:332`) and Corollary 2 (`main.tex:600`): polynomial core of the unique
+  derivation extension theorem (`isModGradedDerivation_of_preserves_weightedVeronese`,
   `existsUnique_weightedVeronese_derivation_extension`,
   `existsUnique_isModGradedDerivation_weightedVeronese`).
-- `\label{m3}`, `\label{c3}`: ascent of locally nilpotent derivations along integral radical
-  extensions (`exists_iterate_eq_zero_of_pow_mem_integral_subalgebra`,
+- Lemma 3 (`main.tex:413`) and Corollary 3 (`main.tex:606`): ascent of locally nilpotent
+  derivations along integral radical extensions
+  (`exists_iterate_eq_zero_of_pow_mem_integral_subalgebra`,
   `isLocallyNilpotent_of_weightedVeronese`,
   `extendWeightedVeroneseDerivation_isLocallyNilpotent`).
 
@@ -90,7 +91,7 @@ Cites `main.tex` (`arXiv:2307.07823v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2307_07823
 
@@ -105,6 +106,7 @@ variable {R B : Type*} [CommSemiring R] [CommSemiring B] [Algebra R B]
 
 /-- The restriction of an `R`-derivation `S : Derivation R B B` to an `S`-invariant
 `R`-subalgebra `A ≤ B`. -/
+@[expose]
 def derivationRestrictSubalgebra (S : Derivation R B B) (A : Subalgebra R B)
     (hSA : ∀ a ∈ A, S a ∈ A) : Derivation R A A where
   toFun a := ⟨S a.1, hSA a.1 a.2⟩
@@ -116,12 +118,12 @@ def derivationRestrictSubalgebra (S : Derivation R B B) (A : Subalgebra R B)
 /-- Definitional characterization of `derivationRestrictSubalgebra` on underlying elements. -/
 theorem derivationRestrictSubalgebra_def (S : Derivation R B B) (A : Subalgebra R B)
     (hSA : ∀ a ∈ A, S a ∈ A) :
-    (derivationRestrictSubalgebra S A hSA : A → A) = fun a ↦ ⟨S a.1, hSA a.1 a.2⟩ := rfl
+    (derivationRestrictSubalgebra S A hSA : A → A) = fun a ↦ ⟨S a.1, hSA a.1 a.2⟩ := by rfl
 
 @[simp, grind =]
 theorem coe_derivationRestrictSubalgebra_apply (S : Derivation R B B) (A : Subalgebra R B)
     (hSA : ∀ a ∈ A, S a ∈ A) (a : A) :
-    (derivationRestrictSubalgebra S A hSA a : B) = S a := rfl
+    (derivationRestrictSubalgebra S A hSA a : B) = S a := by rfl
 
 /-- Iterates of `derivationRestrictSubalgebra S A hSA` coerce in `B` to iterates of `S`. -/
 theorem coe_iterate_derivationRestrictSubalgebra (S : Derivation R B B) (A : Subalgebra R B)
@@ -243,13 +245,13 @@ def IsModGradedDerivation {K : Type*} [Field K] {ι : Type*} (w : ι → ℕ) (d
 theorem isModGradedDerivation_def {K : Type*} [Field K] {ι : Type*} (w : ι → ℕ) (d : ℕ)
     (S : Derivation K (MvPolynomial ι K) (MvPolynomial ι K)) :
     IsModGradedDerivation w d S =
-      ∀ j : ι, S (X j) ∈ weightedModSubmodule K w d (w j : ZMod d) := rfl
+      ∀ j : ι, S (X j) ∈ weightedModSubmodule K w d (w j : ZMod d) := by rfl
 
 @[simp, grind =]
 theorem isModGradedDerivation_iff {K : Type*} [Field K] {ι : Type*} (w : ι → ℕ) (d : ℕ)
     (S : Derivation K (MvPolynomial ι K) (MvPolynomial ι K)) :
     IsModGradedDerivation w d S ↔
-      ∀ j : ι, S (X j) ∈ weightedModSubmodule K w d (w j : ZMod d) := Iff.rfl
+      ∀ j : ι, S (X j) ∈ weightedModSubmodule K w d (w j : ZMod d) := by exact Iff.rfl
 
 private theorem isModGradedDerivation_apply_X_pow {K : Type*} [Field K] {ι : Type*}
     {w : ι → ℕ} {d : ℕ} {S : Derivation K (MvPolynomial ι K) (MvPolynomial ι K)}
@@ -626,7 +628,7 @@ theorem extendWeightedVeroneseDerivation_def
     {i₁ i₂ : ι} (hne : i₁ ≠ i₂) (hw₁ : w i₁ = 1) (hw₂ : w i₂ = 1)
     (D : Derivation K (weightedVeroneseSubalgebra K w d) (weightedVeroneseSubalgebra K w d)) :
     extendWeightedVeroneseDerivation hd hne hw₁ hw₂ D =
-      (existsUnique_weightedVeronese_derivation_extension hd hne hw₁ hw₂ D).choose := rfl
+      (existsUnique_weightedVeronese_derivation_extension hd hne hw₁ hw₂ D).choose := by rfl
 
 @[simp, grind =]
 theorem extendWeightedVeroneseDerivation_apply

@@ -50,6 +50,7 @@ open scoped ContDiff Gradient NNReal RealInnerProductSpace Topology
 /-! ### Five-dimensional Problem 1 and convexity vs. nonconvexity -/
 
 /-- Fixed `5 × 5` symmetric matrix `M` of Problem 1. -/
+@[nolint defsWithUnderscore]
 def problem1Matrix : Matrix (Fin 5) (Fin 5) ℝ :=
   Matrix.of ![![5, -1, 2, 0, 2], ![-1, 6, -1, 3, 0], ![2, -1, 3, 0, 1],
     ![0, 3, 0, 5, 0], ![2, 0, 1, 0, 4]]
@@ -64,6 +65,7 @@ theorem problem1Matrix_def :
       ![0, 3, 0, 5, 0], ![2, 0, 1, 0, 4]] : Fin 5 → Fin 5 → ℝ) i j := by rfl
 
 /-- Linear numerator vector `a = (1, 2, -1, -2, 1)ᵀ` of Problem 1. -/
+@[nolint defsWithUnderscore]
 noncomputable def problem1VecA : EuclideanSpace ℝ (Fin 5) := WithLp.toLp 2 ![1, 2, -1, -2, 1]
 
 /-- Definitional unfolding of `problem1VecA`. -/
@@ -73,6 +75,7 @@ theorem problem1VecA_def : problem1VecA = WithLp.toLp 2 ![1, 2, -1, -2, 1] := by
     problem1VecA i = (![1, 2, -1, -2, 1] : Fin 5 → ℝ) i := by rfl
 
 /-- Linear denominator vector `b = (1, 0, -1, 0, 1)ᵀ` of Problem 1. -/
+@[nolint defsWithUnderscore]
 noncomputable def problem1VecB : EuclideanSpace ℝ (Fin 5) := WithLp.toLp 2 ![1, 0, -1, 0, 1]
 
 /-- Definitional unfolding of `problem1VecB`. -/
@@ -82,6 +85,7 @@ theorem problem1VecB_def : problem1VecB = WithLp.toLp 2 ![1, 0, -1, 0, 1] := by 
     problem1VecB i = (![1, 0, -1, 0, 1] : Fin 5 → ℝ) i := by rfl
 
 /-- Objective function of Problem 1 with `c = -2` and `d = 20`. -/
+@[nolint defsWithUnderscore]
 noncomputable def problem1Obj (x : EuclideanSpace ℝ (Fin 5)) : ℝ :=
   quadFracObj problem1Matrix problem1VecA problem1VecB (-2) 20 x
 
@@ -318,6 +322,7 @@ theorem qfpSplitObj_problem1_notMem_box_eq_top (y : EuclideanSpace ℝ (Fin 5)) 
 
 /-- Unrepaired literal Section 4.3 quadratic-penalty splitting objective (`TeX` line 1053):
 `f(x) + (γ / 2) ‖x - y‖² + ι_C(y)` without restricting `x` to `qfpBox m ∩ qfpHalfspace b d`. -/
+@[nolint defsWithUnderscore]
 noncomputable def literalQfpSplitObj {m : ℕ} (M : Matrix (Fin m) (Fin m) ℝ)
     (a b : EuclideanSpace ℝ (Fin m)) (c d γ : ℝ) (x y : EuclideanSpace ℝ (Fin m)) : EReal :=
   (quadFracObj M a b c d x : EReal) + (((γ / 2) * ‖x - y‖ ^ 2 : ℝ) : EReal) +

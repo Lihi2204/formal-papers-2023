@@ -10,10 +10,11 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2308_13188.BohrRogosinski
+public import Papers.arxiv_2308_13188.Defs
 public import Mathlib.Analysis.Complex.Basic
 
 import PaperLib.Analysis.Complex.BohrInequality.KayumovPonnusamy
+import Papers.arxiv_2308_13188.BohrRogosinski
 import Mathlib.Analysis.Analytic.OfScalars
 import Mathlib.Analysis.Calculus.DSlope
 import Mathlib.Analysis.Complex.RemovableSingularity
@@ -52,13 +53,13 @@ Remark 2.1, and Section 2.1(I) refined Bohr applications) of Molla Basir Ahamed,
 
 ## Source correspondence
 
-- `main.tex`: Section 1 (line 249), `\label{B-thm-4.2}`
-  (Theorem 2.1, lines 267–295, 444–491), `\label{Cor-2.1}` (Corollary 2.1, lines 297–307),
-  Remark 2.1 (lines 308–313), and Section 2.1 Applications (I)(i)–(iv) (lines 314–389).
+- `main.tex`: Section 1 (line 249), Theorem 2.1 (lines 267–295, 444–491), Corollary 2.1
+  (lines 297–307), Remark 2.1 (lines 308–313), and Section 2.1 Applications (I)(i)–(iv)
+  (lines 314–389).
 
 ## Formalization notes
 
-- `\label{B-thm-4.2}` (`main.tex:272, 287–290`) and `\label{Cor-2.1}` (`main.tex:298`):
+- Theorem 2.1 (`main.tex:272, 287–290`) and Corollary 2.1 (`main.tex:298`):
   the printed exponent range $p \in (0, 2\pi]$ fails for $p \in (2, 2\pi]$
   (`generalized_bohr_C_counterexample_p_gt_two`, `generalized_bohr_A_counterexample_p_gt_two`);
   the repaired sharp range is $p \in (0, 2]$. In addition, when $\Phi_k > 0$, $(1 - a^2)^2 =
@@ -312,7 +313,7 @@ private lemma comp_pow_taylorCoeffAtZero {g : ℂ → ℂ} (hg : Complex.IsUnitD
 
 end Helpers
 
-/-! ### Generalized Bohr Inequalities (`\label{B-thm-4.2}` and `\label{Cor-2.1}`) -/
+/-! ### Generalized Bohr Inequalities (Theorem 2.1 and Corollary 2.1) -/
 
 section GeneralizedBohr
 
@@ -327,7 +328,7 @@ private lemma half_mul_one_sub_sq_le_one_sub_rpow {p x : ℝ}
   rw [hxpow, Real.one_rpow, mul_one] at hamgm
   linarith
 
-/-- **Generalized weighted Bohr inequality** (`\label{B-thm-4.2}`, repaired exponent range
+/-- **Generalized weighted Bohr inequality** (Theorem 2.1, repaired exponent range
 $p \in (0, 2]$): if $\varphi_k(r), \Phi_k(r) \ge 0$, $\sum_{k=1}^\infty \varphi_k(r)$ and
 $\sum_{k=1}^\infty \Phi_k(r) \varphi_k(r)^2$ are summable, $f \in \mathcal{B}$, $p \in (0, 2]$,
 and $\varphi_0(r) \ge \frac{2}{p} \sum_{k=1}^\infty (\varphi_k(r) + \Phi_k(r) \varphi_k(r)^2)$,
@@ -392,7 +393,7 @@ theorem generalized_bohr_ineq_C {f : ℂ → ℂ} (hf : Complex.IsUnitDiscSelfMa
   have hpsi := mul_le_mul_of_nonneg_left hcond' ha2_nn
   linarith
 
-/-- **Generalized unweighted Bohr inequality** (`\label{Cor-2.1}`, Kayumov–Khammatova–Ponnusamy,
+/-- **Generalized unweighted Bohr inequality** (Corollary 2.1, Kayumov–Khammatova–Ponnusamy,
 repaired exponent range $p \in (0, 2]$): setting $\Phi_k = 0$ in `generalized_bohr_ineq_C`,
 if $\varphi_0(r) \ge \frac{2}{p} \sum_{k=1}^\infty \varphi_k(r)$, then
 $A_f(\varphi, p, r) \le \varphi_0(r)$. -/
@@ -406,10 +407,10 @@ theorem generalized_bohr_ineq_A {f : ℂ → ℂ} (hf : Complex.IsUnitDiscSelfMa
   simpa [bohrFunctionalC_def, bohrFunctionalA_def] using hC
 
 /-- **Sharpness when $\varphi_0(r) < \frac{2}{p} \sum_{k=1}^\infty \varphi_k(r)$**
-(`\label{Cor-2.1}` and Remark 2.1): for any $p > 0$ and non-negative summable $\varphi_k(r)$
+(Corollary 2.1 and Remark 2.1): for any $p > 0$ and non-negative summable $\varphi_k(r)$
 satisfying $\varphi_0(r) < \frac{2}{p} \sum_{k=1}^\infty \varphi_k(r)$, there exists $a \in (0, 1)$
 such that $f_a \in \mathcal{B}$ satisfies $A_{f_a}(\varphi, p, r) > \varphi_0(r)$. -/
-theorem generalized_bohr_ineq_A_sharp {φ : ℕ → ℝ → ℝ} {p r : ℝ} (hp0 : 0 < p)
+theorem generalized_bohr_ineq_A_sharp {φ : ℕ → ℝ → ℝ} (p : ℝ) {r : ℝ} (hp0 : 0 < p)
     (hφ_nn : ∀ k : ℕ, 0 ≤ φ k r) (hφ_summ : Summable fun k : ℕ ↦ φ (k + 1) r)
     (hgt : φ 0 r < (2 / p) * ∑' k : ℕ, φ (k + 1) r) :
     ∃ a ∈ Ioo (0 : ℝ) 1,
@@ -480,14 +481,14 @@ theorem generalized_bohr_ineq_A_sharp {φ : ℕ → ℝ → ℝ} {p r : ℝ} (hp
 /-- **Sharpness for $\mathcal{C}_f$ whenever the linear term exceeds $\varphi_0(r)$**:
 for non-negative $\Phi_k(r)$, if $\varphi_0(r) < \frac{2}{p} \sum_{k=1}^\infty \varphi_k(r)$, then
 there exists $a \in (0, 1)$ with $\mathcal{C}_{f_a}(\varphi, \Phi, p, r) > \varphi_0(r)$. -/
-theorem generalized_bohr_sharp_of_linear_exceeds {φ Φ : ℕ → ℝ → ℝ} {p r : ℝ} (hp0 : 0 < p)
+theorem generalized_bohr_sharp_of_linear_exceeds {φ Φ : ℕ → ℝ → ℝ} (p : ℝ) {r : ℝ} (hp0 : 0 < p)
     (hφ_nn : ∀ k : ℕ, 0 ≤ φ k r) (hΦ_nn : ∀ k : ℕ, 0 ≤ Φ (k + 1) r)
     (hφ_summ : Summable fun k : ℕ ↦ φ (k + 1) r)
     (hgt : φ 0 r < (2 / p) * ∑' k : ℕ, φ (k + 1) r) :
     ∃ a ∈ Ioo (0 : ℝ) 1,
       Complex.IsUnitDiscSelfMap (Complex.bohrExtremal a) ∧
         φ 0 r < bohrFunctionalC (Complex.bohrExtremal a) φ Φ p r := by
-  obtain ⟨a, ha_mem, hfB, hA⟩ := generalized_bohr_ineq_A_sharp hp0 hφ_nn hφ_summ hgt
+  obtain ⟨a, ha_mem, hfB, hA⟩ := generalized_bohr_ineq_A_sharp p hp0 hφ_nn hφ_summ hgt
   refine ⟨a, ha_mem, hfB, hA.trans_le ?_⟩
   rw [bohrFunctionalA_def, bohrFunctionalC_def]
   have hnn : 0 ≤ ∑' k : ℕ, Φ (k + 1) r *
@@ -519,7 +520,7 @@ theorem generalized_bohr_deriv_sufficient {φ0 S : ℝ → ℝ} {p R d0 d1 : ℝ
   rw [slope_def_field, hG_R, sub_zero, div_pos_iff_of_pos_right (sub_pos.mpr hr.1)] at hsl
   dsimp [G] at hsl; linarith
 
-/-- **Counterexample to `\label{Cor-2.1}` (`main.tex:298`) for $p \in (2, 2\pi]$**:
+/-- **Counterexample to Corollary 2.1 (`main.tex:298`) for $p \in (2, 2\pi]$**:
 at $p = 4 \in (0, 2\pi]$, there exist continuous non-negative $\varphi_k$ with minimal positive
 root $R_1 = 2/3 \in (0, 1)$ of $\varphi_0(r) = \frac{2}{p} \sum_{k=1}^\infty \varphi_k(r)$,
 $\varphi_0(r) > \frac{2}{p} \sum_{k=1}^\infty \varphi_k(r)$ on $[0, R_1)$, and $f \in \mathcal{B}$
@@ -572,7 +573,7 @@ theorem generalized_bohr_A_counterexample_p_gt_two :
     dsimp [φ, p, R₁]
     norm_num
 
-/-- **Counterexample to `\label{B-thm-4.2}` (`main.tex:272`) for $p \in (2, 2\pi]$**. -/
+/-- **Counterexample to Theorem 2.1 (`main.tex:272`) for $p \in (2, 2\pi]$**. -/
 theorem generalized_bohr_C_counterexample_p_gt_two :
     let p : ℝ := 4
     let φ : ℕ → ℝ → ℝ := fun k r ↦ if k = 0 then 1 else if k = 1 then 3 * r else 0
@@ -590,8 +591,8 @@ theorem generalized_bohr_C_counterexample_p_gt_two :
   · simpa [p, φ, Φ, R] using heq
   · simpa [bohrFunctionalC_def, bohrFunctionalA_def, p, φ, Φ, R] using hA
 
-/-- **Counterexample to the $\Phi_k > 0$ sharpness claim in `\label{B-thm-4.2}`
-(`main.tex:287–290`)**: for $p = 1$, $\varphi_0 = 1$, $\varphi_1(r) = r$, $\Phi_1(r) = 4$, and
+/-- **Counterexample to the $\Phi_k > 0$ sharpness claim in Theorem 2.1 (`main.tex:287–290`)**:
+for $p = 1$, $\varphi_0 = 1$, $\varphi_1(r) = r$, $\Phi_1(r) = 4$, and
 $\varphi_{k \ge 2} = \Phi_{k \ge 2} = 0$, the minimal positive root of
 $\varphi_0(r) = \frac{2}{p} \sum_{k=1}^\infty (\varphi_k(r) + \Phi_k(r) \varphi_k(r)^2)$ is
 $R = 1/4$, $\varphi_0(r) < \frac{2}{p} \sum_{k=1}^\infty (\varphi_k(r) + \Phi_k(r)\varphi_k(r)^2)$
@@ -711,7 +712,7 @@ theorem classical_bohr_ineq_sharp {r : ℝ} (hr_gt : 1 / 3 < r) (hr1 : r < 1) :
   let φ : ℕ → ℝ → ℝ := fun k x ↦ x ^ k
   have hgeo : (∑' k : ℕ, φ (k + 1) r) = r / (1 - r) := by
     dsimp [φ]; simp_rw [pow_succ', tsum_mul_left, tsum_geometric_of_lt_one hr0 hr1, div_eq_mul_inv]
-  obtain ⟨a, ha_mem, hfB, hA⟩ := generalized_bohr_ineq_A_sharp (φ := φ) (p := 1) (r := r)
+  obtain ⟨a, ha_mem, hfB, hA⟩ := generalized_bohr_ineq_A_sharp (φ := φ) 1 (r := r)
     zero_lt_one (fun k ↦ pow_nonneg hr0 k)
     ((summable_geometric_of_lt_one hr0 hr1).comp_injective Nat.succ_injective)
     (by
@@ -738,7 +739,7 @@ for $f \in \mathcal{B}$, $a = |a_0|$, and $0 \le r \le 1 / (2 + a)$,
 $\sum_{k=0}^\infty |a_k| r^k + \left(\frac{1}{1+a} + \frac{r}{1-r}\right)
 \sum_{k=1}^\infty |a_k|^2 r^{2k} \le 1$. -/
 theorem app_I_i_a_refined {f : ℂ → ℂ} (hf : Complex.IsUnitDiscSelfMap f)
-    {r : ℝ} (hr0 : 0 ≤ r) (hr : r ≤ 1 / (2 + ‖Complex.taylorCoeffAtZero f 0‖)) :
+    (r : ℝ) (hr0 : 0 ≤ r) (hr : r ≤ 1 / (2 + ‖Complex.taylorCoeffAtZero f 0‖)) :
     (∑' k : ℕ, ‖Complex.taylorCoeffAtZero f k‖ * r ^ k) +
         (1 / (1 + ‖Complex.taylorCoeffAtZero f 0‖) + r / (1 - r)) *
           (∑' k : ℕ, ‖Complex.taylorCoeffAtZero f (k + 1)‖ ^ 2 * r ^ (2 * (k + 1))) ≤ 1 := by
@@ -1173,7 +1174,7 @@ repaired): for $f \in \mathcal{B}$ with $f(0) = 0$ and $0 \le r \le (5 - \sqrt{1
 $\sum_{k=1}^\infty |a_k| r^k + \left(\frac{1}{1+|a_1|} + \frac{r}{1-r}\right)
 \sum_{k=1}^\infty |a_k|^2 r^{2k-1} \le 1$. -/
 theorem app_I_iii_refined_schwarz {f : ℂ → ℂ} (hf : Complex.IsUnitDiscSelfMap f) (hf0 : f 0 = 0)
-    {r : ℝ} (hr0 : 0 ≤ r) (hr : r ≤ (5 - Real.sqrt 17) / 2) :
+    (r : ℝ) (hr0 : 0 ≤ r) (hr : r ≤ (5 - Real.sqrt 17) / 2) :
     (∑' k : ℕ, ‖Complex.taylorCoeffAtZero f (k + 1)‖ * r ^ (k + 1)) +
         (1 / (1 + ‖Complex.taylorCoeffAtZero f 1‖) + r / (1 - r)) *
           (∑' k : ℕ, ‖Complex.taylorCoeffAtZero f (k + 1)‖ ^ 2 * r ^ (2 * (k + 1) - 1)) ≤ 1 := by
@@ -1318,7 +1319,7 @@ for any $f \in \mathcal{B}$, $q \ge 1$, $a = |a_0|$, and $0 \le r$ with $r^q \le
 $\sum_{k=0}^\infty |a_{qk}| r^{qk} + \left(\frac{1}{1+a} + \frac{r^q}{1-r^q}\right)
 \sum_{k=1}^\infty |a_{qk}|^2 r^{2qk} \le 1$. -/
 theorem app_I_iv_a_lacunary {f : ℂ → ℂ} (hf : Complex.IsUnitDiscSelfMap f) {q : ℕ} (hq : 1 ≤ q)
-    {r : ℝ} (hr0 : 0 ≤ r) (hr : r ^ q ≤ 1 / (2 + ‖Complex.taylorCoeffAtZero f 0‖)) :
+    (r : ℝ) (hr0 : 0 ≤ r) (hr : r ^ q ≤ 1 / (2 + ‖Complex.taylorCoeffAtZero f 0‖)) :
     (∑' k : ℕ, ‖Complex.taylorCoeffAtZero f (q * k)‖ * r ^ (q * k)) +
         (1 / (1 + ‖Complex.taylorCoeffAtZero f 0‖) + r ^ q / (1 - r ^ q)) *
           (∑' k : ℕ,
@@ -1326,7 +1327,7 @@ theorem app_I_iv_a_lacunary {f : ℂ → ℂ} (hf : Complex.IsUnitDiscSelfMap f)
   obtain ⟨g, hg_B, hg_coeff⟩ := subseries_isUnitDiscSelfMap hf hq
   have hg0 := hg_coeff 0
   rw [mul_zero] at hg0
-  have hbase := app_I_i_a_refined hg_B (pow_nonneg hr0 q) (by rwa [hg0])
+  have hbase := app_I_i_a_refined hg_B (r ^ q) (pow_nonneg hr0 q) (by rwa [hg0])
   rw [hg0] at hbase
   refine (le_of_eq ?_).trans hbase
   congr 1

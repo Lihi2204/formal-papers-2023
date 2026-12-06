@@ -142,7 +142,7 @@ theorem EqCNF.modelCount_eq_card (E : EqCNF) :
 
 theorem EqCNF.modelCount_le_two_pow (E : EqCNF) :
     E.modelCount ≤ 2 ^ E.numVars :=
-  (Finset.card_filter_le _ _).trans (by simp)
+  (Finset.card_filter_le (Finset.univ : Finset (Fin E.numVars → Bool)) _).trans (by simp)
 
 /-- Total incidence degree of variable `v` in `E` (clause occurrences plus equality endpoints). -/
 @[expose]
@@ -173,12 +173,17 @@ def EqCNF.bipartiteGraph (E : EqCNF) :
   loopless := ⟨by rintro (w | (j | l)) h <;> exact h⟩
 
 @[simp] theorem EqCNF.bipartiteGraph_adj_inl_inl (E : EqCNF) (w₁ w₂ : Fin E.numVars) :
-    E.bipartiteGraph.Adj (Sum.inl w₁) (Sum.inl w₂) ↔ False := Iff.rfl
+    E.bipartiteGraph.Adj (Sum.inl w₁) (Sum.inl w₂) ↔ False :=
+  (Iff.rfl : E.bipartiteGraph.Adj (Sum.inl w₁) (Sum.inl w₂) ↔ False)
 
 @[simp] theorem EqCNF.bipartiteGraph_adj_inr_inr (E : EqCNF)
     (u₁ u₂ : Fin E.clauses.length ⊕ Fin E.eqs.length) :
     E.bipartiteGraph.Adj (Sum.inr u₁) (Sum.inr u₂) ↔ False := by
-  cases u₁ <;> cases u₂ <;> exact Iff.rfl
+  rcases u₁ with j₁ | l₁ <;> rcases u₂ with j₂ | l₂
+  · exact (Iff.rfl : E.bipartiteGraph.Adj (Sum.inr (Sum.inl j₁)) (Sum.inr (Sum.inl j₂)) ↔ False)
+  · exact (Iff.rfl : E.bipartiteGraph.Adj (Sum.inr (Sum.inl j₁)) (Sum.inr (Sum.inr l₂)) ↔ False)
+  · exact (Iff.rfl : E.bipartiteGraph.Adj (Sum.inr (Sum.inr l₁)) (Sum.inr (Sum.inl j₂)) ↔ False)
+  · exact (Iff.rfl : E.bipartiteGraph.Adj (Sum.inr (Sum.inr l₁)) (Sum.inr (Sum.inr l₂)) ↔ False)
 
 /-- Straight-line planarity of `E : EqCNF`. -/
 @[expose]

@@ -12,7 +12,6 @@ module
 
 public import CslibFrontier.Computability.Circuit.Quantum.Basic
 public import CslibFrontier.Foundations.Quantum.Measurement
-public import Papers.arxiv_2301_02944.Gates
 
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.Chebyshev
@@ -21,6 +20,7 @@ import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2301_02944.Gates
 
 /-!
 # Associative Measuring Neurons, Parameterized Oracles, Z-Score Repetitions, and Normalization
@@ -48,10 +48,11 @@ Marcus Edwards, `main.tex:82-194`), using `CslibFrontier`'s canonical `Cslib.Qua
 
 * `oracleU_eval_join_ket`, `oracleU_tags_matching_state`, `oracleU_fixes_mismatched_input`:
   exact phase-tagging semantics of $U_{ki}$ (`main.tex:169`).
-* `weightZScore_fin_one`, `sum_weightZScore_eq_zero`, `sum_weightZScore_sq`,
-  `weightZScore_le_iff`, `repetitionCount_mono`, `weightZScore_affine_invariant`,
-  `abs_weightZScore_le_sqrt_pred`: algebraic, monotonicity, invariance, and Samuelson-bound
-  properties of Eq. (2) (`main.tex:157-168`).
+* `weightZScore_fin_one`, `repetitionCount_fin_one_one`, `two_le_of_weightStdDev_pos`,
+  `sum_weightZScore_eq_zero`, `sum_weightZScore_sq`, `weightZScore_le_iff`,
+  `repetitionCount_mono`, `weightZScore_affine_invariant`, `abs_weightZScore_le_sqrt_pred`:
+  algebraic, monotonicity, invariance, single-weight guard, and Samuelson-bound properties
+  of Eq. (2) (`main.tex:157-168`).
 * `ketPlus_measureProb`, `ketMinus_measureProb`, `senderEncode_measureProb`: exact uniform
   $\{0, 1\}$ replacement of `2`s via Hadamard gates while preserving `0` and `1` entries
   deterministically (`main.tex:171, 400`).
@@ -306,9 +307,11 @@ number of standard deviations `w i` lies above the mean weight. -/
 noncomputable def weightZScore {l : ℕ} (w : Fin l → ℝ) (i : Fin l) : ℝ :=
   (w i - weightMean w) / weightStdDev w
 
-/-- Total repetition count $\lfloor b_k + N_i \rfloor$ (`main.tex:167`). -/
-noncomputable def repetitionCount {l : ℕ} (b : ℝ) (w : Fin l → ℝ) (i : Fin l) : ℤ :=
-  ⌊b + weightZScore w i⌋
+/-- Total repetition count (`main.tex:157, 167`): returns `0` when there is only one weight and
+it is `1` (`main.tex:157`), and otherwise $\lfloor b_k + N_i \rfloor$. -/
+noncomputable def repetitionCount {l : ℕ} (b : ℝ) (w : Fin l → ℝ) (i : Fin l) : ℤ := by
+  classical
+  exact if l = 1 ∧ w i = 1 then 0 else ⌊b + weightZScore w i⌋
 
 /-- Population variance is nonnegative. -/
 theorem weightVar_nonneg {l : ℕ} (w : Fin l → ℝ) : 0 ≤ weightVar w := by
@@ -367,19 +370,42 @@ theorem weightStdDev_pos_iff {l : ℕ} (hl : 0 < l) (w : Fin l → ℝ) :
       exact hij ((hall i).trans (hall j).symm)
     exact lt_of_le_of_ne (weightStdDev_nonneg w) hne.symm
 
-/-- Single-weight degeneracy (`main.tex:157`): when `l = 1`, the standard deviation and z-score
-both vanish. -/
-theorem weightZScore_fin_one (w : Fin 1 → ℝ) :
-    weightStdDev w = 0 ∧ weightZScore w 0 = 0 := by
+/-- Single-weight degeneracy (`main.tex:157, 162`): when `l = 1`, the population standard
+deviation vanishes (`weightStdDev w = 0`), so Eq. (2)'s denominator is `0` and the single-weight
+`w 0 = 1` case is handled separately (`repetitionCount_fin_one_one`). -/
+theorem weightZScore_fin_one (w : Fin 1 → ℝ) : weightStdDev w = 0 := by
   have hmean : weightMean w = w 0 := by simp [weightMean]
-  have hsd : weightStdDev w = 0 := by
-    rw [weightStdDev_eq_zero_iff (by omega)]
-    intro j; fin_cases j; exact hmean.symm
-  exact ⟨hsd, by simp [weightZScore, hmean, hsd]⟩
+  rw [weightStdDev_eq_zero_iff (by omega)]
+  intro j; fin_cases j; exact hmean.symm
 
-/-- The z-scores of any weight vector sum to `0` (`0 < l`). -/
-theorem sum_weightZScore_eq_zero {l : ℕ} (hl : 0 < l) (w : Fin l → ℝ) :
+/-- Single-weight repetition guard (`main.tex:157`): when there is only one weight and it is `1`,
+the operator is not applied at all (`repetitionCount b w 0 = 0`). -/
+theorem repetitionCount_fin_one_one (b : ℝ) (w : Fin 1 → ℝ) (hw : w 0 = 1) :
+    repetitionCount b w 0 = 0 := by
+  simp [repetitionCount, hw]
+
+/-- Positive standard deviation requires at least two weights (`2 ≤ l`). -/
+theorem two_le_of_weightStdDev_pos {l : ℕ} {w : Fin l → ℝ} (hsd : 0 < weightStdDev w) :
+    2 ≤ l := by
+  by_contra hlt
+  have hle : l ≤ 1 := by omega
+  rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hle with rfl | rfl
+  · simp [weightStdDev, weightVar] at hsd
+  · linarith [weightZScore_fin_one w]
+
+/-- Whenever `0 < weightStdDev w` (so `2 ≤ l`), `repetitionCount b w i` equals
+$\lfloor b + N_i \rfloor$. -/
+theorem repetitionCount_eq_floor {l : ℕ} (b : ℝ) {w : Fin l → ℝ} (hsd : 0 < weightStdDev w)
+    (i : Fin l) :
+    repetitionCount b w i = ⌊b + weightZScore w i⌋ := by
+  have hl : 2 ≤ l := two_le_of_weightStdDev_pos hsd
+  have hne : l ≠ 1 := by omega
+  simp [repetitionCount, hne]
+
+/-- When `0 < weightStdDev w`, the z-scores sum to `0`. -/
+theorem sum_weightZScore_eq_zero {l : ℕ} (w : Fin l → ℝ) (hsd : 0 < weightStdDev w) :
     ∑ i : Fin l, weightZScore w i = 0 := by
+  have hl : 0 < l := Nat.lt_of_lt_of_le (by omega) (two_le_of_weightStdDev_pos hsd)
   simp only [weightZScore, ← Finset.sum_div, sum_sub_weightMean hl w, zero_div]
 
 /-- When `0 < weightStdDev w`, the squared z-scores sum to `l` (unit variance). -/
@@ -408,18 +434,20 @@ theorem weightZScore_le_iff {l : ℕ} {w : Fin l → ℝ} (hsd : 0 < weightStdDe
   simp only [weightZScore, div_le_div_iff_of_pos_right hsd, sub_le_sub_iff_right]
 
 /-- Monotonicity of repetitions (`main.tex:157, 167`): larger weight produces at least as many
-Grover repetitions. -/
+Grover repetitions whenever `0 < weightStdDev w`. -/
 theorem repetitionCount_mono {l : ℕ} {b : ℝ} {w : Fin l → ℝ} (hsd : 0 < weightStdDev w)
     {i j : Fin l} (hw : w i ≤ w j) :
     repetitionCount b w i ≤ repetitionCount b w j := by
+  rw [repetitionCount_eq_floor b hsd i, repetitionCount_eq_floor b hsd j]
   apply Int.floor_mono
   linarith [(weightZScore_le_iff hsd i j).mpr hw]
 
-/-- Positive affine invariance of the z-score $N_i$: replacing $w_j$ with $\alpha w_j + \beta$
-($\alpha > 0$) leaves $N_i$ unchanged. -/
-theorem weightZScore_affine_invariant {l : ℕ} (hl : 0 < l) (w : Fin l → ℝ) {α : ℝ}
-    (hα : 0 < α) (β : ℝ) (i : Fin l) :
+/-- Positive affine invariance of the z-score $N_i$ whenever `0 < weightStdDev w`: replacing
+$w_j$ with $\alpha w_j + \beta$ ($\alpha > 0$) leaves $N_i$ unchanged. -/
+theorem weightZScore_affine_invariant {l : ℕ} (w : Fin l → ℝ) (hsd : 0 < weightStdDev w)
+    {α : ℝ} (hα : 0 < α) (β : ℝ) (i : Fin l) :
     weightZScore (fun j ↦ α * w j + β) i = weightZScore w i := by
+  have hl : 0 < l := Nat.lt_of_lt_of_le (by omega) (two_le_of_weightStdDev_pos hsd)
   have hlR : (l : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hl.ne'
   have hmean : weightMean (fun j ↦ α * w j + β) = α * weightMean w + β := by
     simp only [weightMean, Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_const,
@@ -431,9 +459,9 @@ theorem weightZScore_affine_invariant {l : ℕ} (hl : 0 < l) (w : Fin l → ℝ)
         α ^ 2 * (w j - weightMean w) ^ 2 := fun j ↦ by ring
     simp_rw [hterm, ← Finset.mul_sum]
     ring
-  have hsd : weightStdDev (fun j ↦ α * w j + β) = α * weightStdDev w := by
+  have hsd_aff : weightStdDev (fun j ↦ α * w j + β) = α * weightStdDev w := by
     rw [weightStdDev, hvar, Real.sqrt_mul (sq_nonneg α), Real.sqrt_sq hα.le, weightStdDev]
-  rw [weightZScore, hmean, hsd]
+  rw [weightZScore, hmean, hsd_aff]
   have hnum : α * w i + β - (α * weightMean w + β) = α * (w i - weightMean w) := by ring
   rw [hnum, mul_div_mul_left _ _ hα.ne', weightZScore]
 
@@ -446,7 +474,7 @@ theorem weightZScore_sq_le_pred {l : ℕ} (w : Fin l → ℝ) (hsd : 0 < weightS
     have hl0 : l = 0 := by omega
     subst hl0
     simp [weightStdDev, weightVar] at hsd
-  have hsum0 : ∑ j : Fin l, weightZScore w j = 0 := sum_weightZScore_eq_zero hl w
+  have hsum0 : ∑ j : Fin l, weightZScore w j = 0 := sum_weightZScore_eq_zero w hsd
   have hsum2 : ∑ j : Fin l, weightZScore w j ^ 2 = (l : ℝ) := sum_weightZScore_sq w hsd
   have herase_sum : ∑ j ∈ Finset.univ.erase i, weightZScore w j = -weightZScore w i := by
     have h := Finset.add_sum_erase Finset.univ (fun j ↦ weightZScore w j) (Finset.mem_univ i)
@@ -472,11 +500,12 @@ theorem abs_weightZScore_le_sqrt_pred {l : ℕ} (w : Fin l → ℝ) (hsd : 0 < w
   rw [← Real.sqrt_sq_eq_abs]
   exact Real.sqrt_le_sqrt (weightZScore_sq_le_pred w hsd i)
 
-/-- Sum of continuous repetition budgets $\sum_{i=1}^l (b_k + N_i) = l \cdot b_k$ (`0 < l`). -/
-theorem sum_bias_add_weightZScore {l : ℕ} (hl : 0 < l) (b : ℝ) (w : Fin l → ℝ) :
+/-- Sum of continuous repetition budgets $\sum_{i=1}^l (b_k + N_i) = l \cdot b_k$ whenever
+`0 < weightStdDev w`. -/
+theorem sum_bias_add_weightZScore {l : ℕ} (b : ℝ) (w : Fin l → ℝ) (hsd : 0 < weightStdDev w) :
     ∑ i : Fin l, (b + weightZScore w i) = (l : ℝ) * b := by
   rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
-    sum_weightZScore_eq_zero hl w, add_zero]
+    sum_weightZScore_eq_zero w hsd, add_zero]
 
 /-! ### 4. Sender's Hadamard Encoding of `2`s in $L_1$ (`main.tex:84, 171, 400, 408`) -/
 

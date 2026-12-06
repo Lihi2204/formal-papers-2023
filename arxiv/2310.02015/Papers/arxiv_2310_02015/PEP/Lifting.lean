@@ -21,8 +21,8 @@ import TauCeti.Analysis.Matrix.GramFactorization
 # Performance Estimation Problems: Gram Lifting, Primal–Dual Formulations, and Weak Duality
 
 Formalization of SDP lifting (Section 2.2), the primal Performance Estimation Problem
-(`\label{eq:pep_primal}`, Section 3), the dual PEP (`\label{eq:pep_dual}`, Section 4.1), and generic
-proof certificates (`\label{eq:generic_proof}`, Section 4.1) from Baptiste Goujaud, Aymeric
+(Eq. `(PEP-primal)`, Section 3), the dual PEP (Eq. `(PEP-dual)`, Section 4.1), and generic
+proof certificates (Eq. `(Generic proof)`, Section 4.1) from Baptiste Goujaud, Aymeric
 Dieuleveut, and Adrien Taylor, *On Fundamental Proof Structures in First-Order Optimization*
 (`arXiv:2310.02015`, `arxiv_version.tex`).
 
@@ -56,8 +56,8 @@ From `arxiv_version.tex` (`arXiv:2310.02015`):
 - Section 2.2 (SDP lifting, lines 202–249): `gramSymm`, `gramSymm_mem_psdCone`,
   `inner_gramSymm_eq_sum`, `inner_gramSymm_outerSelf`, `mem_psdCone_iff_exists_gramSymm`,
   `explicit_fom_norm_sq_eq_inner_gramSymm`.
-- Section 3 and `\label{eq:pep_primal}`: `pepEval`, `pepPrimalFeasible`, `pepPrimalOptVal`.
-- Section 4.1, and `\label{eq:generic_proof}`: `pepDualFeasible`,
+- Section 3 and Eq. `(PEP-primal)`: `pepEval`, `pepPrimalFeasible`, `pepPrimalOptVal`.
+- Section 4.1, and Eq. `(Generic proof)`: `pepDualFeasible`,
   `pepLagrangian`, `pepLagrangian_eq_rearranged`, `pepDualOptVal`, `pep_residual_identity`,
   `pep_generic_proof_le`, `pep_generic_proof_nonpos_of_feasible`, `pep_weak_duality`,
   `pepPrimalOptVal_le_pepDualOptVal`.
@@ -67,7 +67,7 @@ From `arxiv_version.tex` (`arXiv:2310.02015`):
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped RealInnerProductSpace
 
@@ -79,6 +79,7 @@ section GramLifting
 
 /-- Symmetric Gram matrix `G ∈ Matrix.SymmFrobenius n` of a family `v : n → E` in a real
 inner product space, with entries `G i j = ⟪v i, v j⟫_ℝ`. -/
+@[nolint defsWithUnderscore]
 def gramSymm {n E : Type*} [SeminormedAddCommGroup E] [InnerProductSpace ℝ E]
     (v : n → E) : Matrix.SymmFrobenius n :=
   Matrix.SymmFrobenius.ofIsSymm (Matrix.gram ℝ v)
@@ -88,12 +89,16 @@ def gramSymm {n E : Type*} [SeminormedAddCommGroup E] [InnerProductSpace ℝ E]
 lemma gramSymm_def {n E : Type*} [SeminormedAddCommGroup E] [InnerProductSpace ℝ E]
     (v : n → E) :
     gramSymm v = Matrix.SymmFrobenius.ofIsSymm (Matrix.gram ℝ v)
-      (Matrix.isHermitian_iff_isSymm.mp (Matrix.isHermitian_gram ℝ v)) := rfl
+      (Matrix.isHermitian_iff_isSymm.mp (Matrix.isHermitian_gram ℝ v)) := by
+  unfold gramSymm
+  rfl
 
 /-- The underlying matrix of `gramSymm v` is `Matrix.gram ℝ v`. -/
 @[simp, grind =] lemma toMatrix_gramSymm {n E : Type*} [SeminormedAddCommGroup E]
     [InnerProductSpace ℝ E] (v : n → E) :
-    (gramSymm v).toMatrix = Matrix.gram ℝ v := rfl
+    (gramSymm v).toMatrix = Matrix.gram ℝ v := by
+  unfold gramSymm
+  rfl
 
 /-- Every symmetric Gram matrix `gramSymm v` lies in the positive semidefinite cone
 `ProperCone.psdCone n`. -/
@@ -160,7 +165,7 @@ theorem mem_psdCone_iff_exists_gramSymm {n : Type*} [Fintype n] {G : Matrix.Symm
 
 /-- Positive definiteness of a Gram matrix `gramSymm v` is equivalent to linear independence of
 the underlying family `v : n → E`. -/
-theorem posDef_toMatrix_gramSymm_iff_linearIndependent {n E : Type*} [Finite n]
+theorem posDef_toMatrix_gramSymm_iff_linearIndependent {n E : Type*}
     [NormedAddCommGroup E] [InnerProductSpace ℝ E] {v : n → E} :
     (gramSymm v).toMatrix.PosDef ↔ LinearIndependent ℝ v := by
   rw [toMatrix_gramSymm, Matrix.posDef_gram_iff_linearIndependent]
@@ -183,6 +188,7 @@ variable {p n : Type*} [Fintype p] [Fintype n]
 
 /-- Linear pairing `⟨F, v⟩ + ⟨G, M⟩` evaluating a PEP objective or constraint `(v, M)` at
 function-value vector `F` and symmetric Gram matrix `G`. -/
+@[nolint defsWithUnderscore]
 noncomputable def pepEval (v : EuclideanSpace ℝ p) (M : Matrix.SymmFrobenius n)
     (F : EuclideanSpace ℝ p) (G : Matrix.SymmFrobenius n) : ℝ :=
   inner ℝ F v + inner ℝ G M
@@ -190,7 +196,9 @@ noncomputable def pepEval (v : EuclideanSpace ℝ p) (M : Matrix.SymmFrobenius n
 /-- Definitional formula for `pepEval`. -/
 lemma pepEval_def (v : EuclideanSpace ℝ p) (M : Matrix.SymmFrobenius n)
     (F : EuclideanSpace ℝ p) (G : Matrix.SymmFrobenius n) :
-    pepEval v M F G = inner ℝ F v + inner ℝ G M := rfl
+    pepEval v M F G = inner ℝ F v + inner ℝ G M := by
+  unfold pepEval
+  rfl
 
 /-- Evaluation of `pepEval` at `(0, 0)` vanishes. -/
 @[simp] lemma pepEval_zero_right (v : EuclideanSpace ℝ p) (M : Matrix.SymmFrobenius n) :
@@ -219,6 +227,7 @@ variable {p n κ ι : Type*} [Fintype p] [Fintype n]
 
 /-- Primal feasibility of `(F, G)` for a PEP with initialization `(vI, MI, Rsq)`, class
 constraints `(vF, MF)`, and algorithm constraints `(vA, MA)`. -/
+@[nolint defsWithUnderscore]
 def pepPrimalFeasible
     (vI : EuclideanSpace ℝ p) (MI : Matrix.SymmFrobenius n)
     (vF : κ → EuclideanSpace ℝ p) (MF : κ → Matrix.SymmFrobenius n)
@@ -235,20 +244,25 @@ lemma pepPrimalFeasible_def
     (Rsq : ℝ) (F : EuclideanSpace ℝ p) (G : Matrix.SymmFrobenius n) :
     pepPrimalFeasible vI MI vF MF vA MA Rsq F G =
       (G ∈ ProperCone.psdCone n ∧ pepEval vI MI F G ≤ Rsq ∧
-        (∀ k, pepEval (vF k) (MF k) F G ≤ 0) ∧ (∀ l, pepEval (vA l) (MA l) F G ≤ 0)) := rfl
+        (∀ k, pepEval (vF k) (MF k) F G ≤ 0) ∧ (∀ l, pepEval (vA l) (MA l) F G ≤ 0)) := by
+  unfold pepPrimalFeasible
+  rfl
 
 /-- Characterization of `pepPrimalFeasible`. -/
-@[simp, grind =] lemma pepPrimalFeasible_iff
+@[grind =] lemma pepPrimalFeasible_iff
     {vI : EuclideanSpace ℝ p} {MI : Matrix.SymmFrobenius n}
     {vF : κ → EuclideanSpace ℝ p} {MF : κ → Matrix.SymmFrobenius n}
     {vA : ι → EuclideanSpace ℝ p} {MA : ι → Matrix.SymmFrobenius n}
     {Rsq : ℝ} {F : EuclideanSpace ℝ p} {G : Matrix.SymmFrobenius n} :
     pepPrimalFeasible vI MI vF MF vA MA Rsq F G ↔
       G ∈ ProperCone.psdCone n ∧ pepEval vI MI F G ≤ Rsq ∧
-        (∀ k, pepEval (vF k) (MF k) F G ≤ 0) ∧ (∀ l, pepEval (vA l) (MA l) F G ≤ 0) := .rfl
+        (∀ k, pepEval (vF k) (MF k) F G ≤ 0) ∧ (∀ l, pepEval (vA l) (MA l) F G ≤ 0) := by
+  unfold pepPrimalFeasible
+  rfl
 
 /-- Primal optimal value `sup {⟨F, vP⟩ + ⟨G, MP⟩}` over primal feasible `(F, G)` in `EReal`
 (`⊥` when the primal feasible set is empty). -/
+@[nolint defsWithUnderscore]
 noncomputable def pepPrimalOptVal
     (vP : EuclideanSpace ℝ p) (MP : Matrix.SymmFrobenius n)
     (vI : EuclideanSpace ℝ p) (MI : Matrix.SymmFrobenius n)
@@ -267,7 +281,9 @@ lemma pepPrimalOptVal_def
     (Rsq : ℝ) :
     pepPrimalOptVal vP MP vI MI vF MF vA MA Rsq =
       sSup {r : EReal | ∃ F G,
-        pepPrimalFeasible vI MI vF MF vA MA Rsq F G ∧ r = (pepEval vP MP F G : EReal)} := rfl
+        pepPrimalFeasible vI MI vF MF vA MA Rsq F G ∧ r = (pepEval vP MP F G : EReal)} := by
+  unfold pepPrimalOptVal
+  rfl
 
 /-- Every primal feasible point `(F, G)` lower-bounds `pepPrimalOptVal`. -/
 theorem le_pepPrimalOptVal_of_feasible
@@ -304,6 +320,7 @@ variable {p n κ ι : Type*} [Fintype n] [Fintype κ] [Fintype ι]
 /-- Dual feasibility of multipliers `(τ, lamF, lamA)` for a PEP: nonnegativity of all
 multipliers, vanishing of the combined function-value vector, and negative semidefiniteness of
 the combined symmetric matrix. -/
+@[nolint defsWithUnderscore]
 def pepDualFeasible
     (vP : EuclideanSpace ℝ p) (MP : Matrix.SymmFrobenius n)
     (vI : EuclideanSpace ℝ p) (MI : Matrix.SymmFrobenius n)
@@ -324,10 +341,12 @@ lemma pepDualFeasible_def
     pepDualFeasible vP MP vI MI vF MF vA MA τ lamF lamA =
       (0 ≤ τ ∧ (∀ k, 0 ≤ lamF k) ∧ (∀ l, 0 ≤ lamA l) ∧
         vP - τ • vI - ∑ k, lamF k • vF k - ∑ l, lamA l • vA l = 0 ∧
-        -(MP - τ • MI - ∑ k, lamF k • MF k - ∑ l, lamA l • MA l) ∈ ProperCone.psdCone n) := rfl
+        -(MP - τ • MI - ∑ k, lamF k • MF k - ∑ l, lamA l • MA l) ∈ ProperCone.psdCone n) := by
+  unfold pepDualFeasible
+  rfl
 
 /-- Characterization of `pepDualFeasible`. -/
-@[simp, grind =] lemma pepDualFeasible_iff
+@[grind =] lemma pepDualFeasible_iff
     {vP : EuclideanSpace ℝ p} {MP : Matrix.SymmFrobenius n}
     {vI : EuclideanSpace ℝ p} {MI : Matrix.SymmFrobenius n}
     {vF : κ → EuclideanSpace ℝ p} {MF : κ → Matrix.SymmFrobenius n}
@@ -336,10 +355,13 @@ lemma pepDualFeasible_def
     pepDualFeasible vP MP vI MI vF MF vA MA τ lamF lamA ↔
       0 ≤ τ ∧ (∀ k, 0 ≤ lamF k) ∧ (∀ l, 0 ≤ lamA l) ∧
         vP - τ • vI - ∑ k, lamF k • vF k - ∑ l, lamA l • vA l = 0 ∧
-        -(MP - τ • MI - ∑ k, lamF k • MF k - ∑ l, lamA l • MA l) ∈ ProperCone.psdCone n := .rfl
+        -(MP - τ • MI - ∑ k, lamF k • MF k - ∑ l, lamA l • MA l) ∈ ProperCone.psdCone n := by
+  unfold pepDualFeasible
+  rfl
 
 /-- Dual optimal value `inf {τ * Rsq}` over dual feasible `(τ, lamF, lamA)` in `EReal` (`⊤` when
 the dual feasible set is empty). -/
+@[nolint defsWithUnderscore]
 noncomputable def pepDualOptVal
     (vP : EuclideanSpace ℝ p) (MP : Matrix.SymmFrobenius n)
     (vI : EuclideanSpace ℝ p) (MI : Matrix.SymmFrobenius n)
@@ -358,7 +380,9 @@ lemma pepDualOptVal_def
     (Rsq : ℝ) :
     pepDualOptVal vP MP vI MI vF MF vA MA Rsq =
       sInf {r : EReal | ∃ τ lamF lamA,
-        pepDualFeasible vP MP vI MI vF MF vA MA τ lamF lamA ∧ r = (τ * Rsq : EReal)} := rfl
+        pepDualFeasible vP MP vI MI vF MF vA MA τ lamF lamA ∧ r = (τ * Rsq : EReal)} := by
+  unfold pepDualOptVal
+  rfl
 
 /-- Every dual feasible triple `(τ, lamF, lamA)` upper-bounds `pepDualOptVal`. -/
 theorem pepDualOptVal_le_of_feasible
@@ -393,6 +417,7 @@ section WeakDuality
 variable {p n κ ι : Type*} [Fintype p] [Fintype n] [Fintype κ] [Fintype ι]
 
 /-- Lagrangian functional associated with a primal PEP and dual multipliers `(τ, lamF, lamA)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def pepLagrangian
     (vP : EuclideanSpace ℝ p) (MP : Matrix.SymmFrobenius n)
     (vI : EuclideanSpace ℝ p) (MI : Matrix.SymmFrobenius n)
@@ -415,7 +440,9 @@ lemma pepLagrangian_def
     pepLagrangian vP MP vI MI vF MF vA MA Rsq F G τ lamF lamA =
       pepEval vP MP F G - τ * (pepEval vI MI F G - Rsq) -
         ∑ k, lamF k * pepEval (vF k) (MF k) F G -
-        ∑ l, lamA l * pepEval (vA l) (MA l) F G := rfl
+        ∑ l, lamA l * pepEval (vA l) (MA l) F G := by
+  unfold pepLagrangian
+  rfl
 
 /-- Exact algebraic rearrangement of `pepLagrangian` grouping terms linearly in `F` and `G`. -/
 theorem pepLagrangian_eq_rearranged

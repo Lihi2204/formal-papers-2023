@@ -50,16 +50,16 @@ compact witness.
 
 ## Source correspondence
 
-- `\label{sec-precompact-subsection3-ex1}`: `closedIntervalPointSet`, `halfOpenIntervalPointSet`,
-  `totallyBounded_closedIntervalPointSet`, `totallyBounded_halfOpenIntervalPointSet`,
-  `infinite_gt_two_dist_three_closedIntervalPointSet`,
+- Subsection 3.3, Example 3.7 (`main.tex`, lines 614–621): `closedIntervalPointSet`,
+  `halfOpenIntervalPointSet`, `totallyBounded_closedIntervalPointSet`,
+  `totallyBounded_halfOpenIntervalPointSet`, `infinite_gt_two_dist_three_closedIntervalPointSet`,
   `not_exists_isNoncontractive_closedIntervalPoint_halfOpenIntervalPoint`,
   `isStronglyPlasticPair_closedIntervalPoint_halfOpenIntervalPoint`, `intervalPointScaling`,
   `dist_zero_three_lt_intervalPointScaling`, `dist_sub_le_dist_intervalPointScaling`,
   `strongPlasticityModulus_closedIntervalPoint_halfOpenIntervalPoint_half`,
   `not_isUniformlyStronglyPlasticPair_closedIntervalPoint_halfOpenIntervalPoint`,
   `closedIntervalPoint_halfOpenIntervalPoint_stronglyPlastic_not_uniform`
-- `\label{sec3-theor-cpimp-unif}`: `isUniformlyStronglyPlasticPair_of_compactSpace`,
+- Theorem 3.8 (`main.tex`, lines 626–707): `isUniformlyStronglyPlasticPair_of_compactSpace`,
   `isUniformlyStronglyPlasticSpace_of_compactSpace`, `isUniformlyECPlasticPair_of_compactSpace`,
   `isStronglyPlasticPair_Icc_two_one`, `isUniformlyStronglyPlasticPair_Icc_two_one`
 

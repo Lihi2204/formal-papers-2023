@@ -130,6 +130,7 @@ theorem connected_join {V W : Type*} [Nonempty V] [Nonempty W]
 
 /-- Deleting the left summand `Finset.univ.map Function.Embedding.inl` from `G₁.join G₂` leaves
 an induced subgraph canonically isomorphic to `G₂`. -/
+@[nolint defsWithUnderscore]
 def induceComplInlJoinIso {W₁ W₂ : Type*} [Fintype W₁]
     (G₁ : SimpleGraph W₁) (G₂ : SimpleGraph W₂) :
     (G₁.join G₂).induce
@@ -264,7 +265,7 @@ private lemma exists_meanZero_orthonormal_lapMatrix_eigenfamily
       Orthonormal ℝ u ∧
       (∀ j, ∑ v : V, (u j) v = 0) ∧
       (∀ j, G.lapMatrix ℝ *ᵥ ⇑(u j) =
-        G.lapMatrixEigenvalues ⟨j.val, Nat.lt_of_lt_pred j.isLt⟩ • ⇑(u j)) := by
+        lapMatrixEigenvalues G ⟨j.val, Nat.lt_of_lt_pred j.isLt⟩ • ⇑(u j)) := by
   set n : ℕ := Fintype.card V
   have hn_pos_nat : 0 < n := Fintype.card_pos
   have hn_pos : (0 : ℝ) < (n : ℝ) := Nat.cast_pos.mpr hn_pos_nat
@@ -371,8 +372,8 @@ private lemma exists_meanZero_orthonormal_lapMatrix_eigenfamily
         lamW j • ⇑(bW j : EuclideanSpace ℝ V) :=
       congrArg WithLp.ofLp (congrArg Subtype.val (hLW_symm.apply_eigenvectorBasis hm j))
     have hj_lt : j.val < n - 1 := j.isLt
-    have hlam_eq : lamW j = G.lapMatrixEigenvalues ⟨j.val, Nat.lt_of_lt_pred j.isLt⟩ := by
-      rw [G.lapMatrixEigenvalues_def, heig0]
+    have hlam_eq : lamW j = lapMatrixEigenvalues G ⟨j.val, Nat.lt_of_lt_pred j.isLt⟩ := by
+      rw [lapMatrixEigenvalues_def, heig0]
       simp [lam, hj_lt]
     rwa [← hlam_eq]
 
@@ -425,10 +426,10 @@ private lemma exists_join_orthonormal_lapMatrix_eigenbasis
         1 / Real.sqrt ((Fintype.card V + Fintype.card W : ℕ) : ℝ)) ∧
       (∀ j : Fin (Fintype.card V - 1),
         μ (Sum.inr (Sum.inl j)) =
-          G.lapMatrixEigenvalues ⟨j.val, Nat.lt_of_lt_pred j.isLt⟩ + (Fintype.card W : ℝ)) ∧
+          lapMatrixEigenvalues G ⟨j.val, Nat.lt_of_lt_pred j.isLt⟩ + (Fintype.card W : ℝ)) ∧
       (∀ k : Fin (Fintype.card W - 1),
         μ (Sum.inr (Sum.inr k)) =
-          (Fintype.card V : ℝ) + H.lapMatrixEigenvalues ⟨k.val, Nat.lt_of_lt_pred k.isLt⟩) ∧
+          (Fintype.card V : ℝ) + lapMatrixEigenvalues H ⟨k.val, Nat.lt_of_lt_pred k.isLt⟩) ∧
       (∀ idx : JoinEigenIdx V W,
         (G.join H).lapMatrix ℝ *ᵥ ⇑(B idx) = μ idx • ⇑(B idx)) := by
   obtain ⟨uG, huG_orth, huG_sum, huG_eig⟩ := exists_meanZero_orthonormal_lapMatrix_eigenfamily G
@@ -458,9 +459,9 @@ private lemma exists_join_orthonormal_lapMatrix_eigenbasis
     | Sum.inl 0 => ((n + m : ℕ) : ℝ)
     | Sum.inl 1 => 0
     | Sum.inr (Sum.inl j) =>
-        G.lapMatrixEigenvalues ⟨j.val, Nat.lt_of_lt_pred j.isLt⟩ + M
+        lapMatrixEigenvalues G ⟨j.val, Nat.lt_of_lt_pred j.isLt⟩ + M
     | Sum.inr (Sum.inr k) =>
-        N + H.lapMatrixEigenvalues ⟨k.val, Nat.lt_of_lt_pred k.isLt⟩
+        N + lapMatrixEigenvalues H ⟨k.val, Nat.lt_of_lt_pred k.isLt⟩
   have hab : N * a + M * b = 0 := by
     dsimp [a, b]
     ring
@@ -589,7 +590,7 @@ private lemma exists_join_orthonormal_lapMatrix_eigenbasis
           ext (v | w) <;> rfl
         rw [hconst, lapMatrix_mulVec_const_eq_zero]
     · change (G.join H).lapMatrix ℝ *ᵥ Sum.elim ⇑(uG j) (0 : W → ℝ) =
-        (G.lapMatrixEigenvalues ⟨j.val, Nat.lt_of_lt_pred j.isLt⟩ + M) •
+        (lapMatrixEigenvalues G ⟨j.val, Nat.lt_of_lt_pred j.isLt⟩ + M) •
           Sum.elim ⇑(uG j) (0 : W → ℝ)
       ext (v | w)
       · rw [lapMatrix_join_mulVec_inl]
@@ -603,7 +604,7 @@ private lemma exists_join_orthonormal_lapMatrix_eigenbasis
         rw [hcomp, Matrix.mulVec_zero]
         simp [huG_sum j]
     · change (G.join H).lapMatrix ℝ *ᵥ Sum.elim (0 : V → ℝ) ⇑(uH k) =
-        (N + H.lapMatrixEigenvalues ⟨k.val, Nat.lt_of_lt_pred k.isLt⟩) •
+        (N + lapMatrixEigenvalues H ⟨k.val, Nat.lt_of_lt_pred k.isLt⟩) •
           Sum.elim (0 : V → ℝ) ⇑(uH k)
       ext (v | w)
       · rw [lapMatrix_join_mulVec_inl]
@@ -645,14 +646,14 @@ theorem multiset_lapMatrixEigenvalues_join
     {V W : Type*} [Fintype V] [Fintype W] [DecidableEq V] [DecidableEq W]
     [Nonempty V] [Nonempty W]
     (G : SimpleGraph V) (H : SimpleGraph W) [DecidableRel G.Adj] [DecidableRel H.Adj] :
-    Multiset.map (G.join H).lapMatrixEigenvalues Finset.univ.val =
+    Multiset.map (lapMatrixEigenvalues (G.join H)) Finset.univ.val =
       ({((Fintype.card V + Fintype.card W : ℕ) : ℝ), 0} : Multiset ℝ) +
         ((Finset.univ.erase ⟨Fintype.card V - 1, Nat.sub_lt Fintype.card_pos zero_lt_one⟩).val.map
-          fun i ↦ G.lapMatrixEigenvalues i + (Fintype.card W : ℝ)) +
+          fun i ↦ lapMatrixEigenvalues G i + (Fintype.card W : ℝ)) +
         ((Finset.univ.erase ⟨Fintype.card W - 1, Nat.sub_lt Fintype.card_pos zero_lt_one⟩).val.map
-          fun j ↦ (Fintype.card V : ℝ) + H.lapMatrixEigenvalues j) := by
+          fun j ↦ (Fintype.card V : ℝ) + lapMatrixEigenvalues H j) := by
   obtain ⟨B, μ, hμ0, hμ1, _, hμG, hμH, hBeig⟩ := exists_join_orthonormal_lapMatrix_eigenbasis G H
-  rw [(G.join H).lapMatrixEigenvalues_def,
+  rw [lapMatrixEigenvalues_def,
     multiset_eigenvalues₀_eq_of_orthonormalBasis ((G.join H).isHermitian_lapMatrix ℝ) B μ hBeig]
   have huniv_sum : ∀ (α β : Type) [Fintype α] [Fintype β],
       (Finset.univ : Finset (α ⊕ β)).val =
@@ -674,7 +675,7 @@ theorem multiset_lapMatrixEigenvalues_join
           (Multiset.map Sum.inl (Finset.univ : Finset (Fin (Fintype.card V - 1))).val)) =
         (Finset.univ.erase
           ⟨Fintype.card V - 1, Nat.sub_lt Fintype.card_pos zero_lt_one⟩).val.map
-          fun i ↦ G.lapMatrixEigenvalues i + (Fintype.card W : ℝ) := by
+          fun i ↦ lapMatrixEigenvalues G i + (Fintype.card W : ℝ) := by
     rw [← finset_map_castPredEmb_eq_erase_last (Fintype.card_pos (α := V)), Finset.map_val,
       Multiset.map_map, Multiset.map_map, Multiset.map_map]
     exact Multiset.map_congr rfl fun j _ ↦ hμG j
@@ -684,7 +685,7 @@ theorem multiset_lapMatrixEigenvalues_join
           (Multiset.map Sum.inr (Finset.univ : Finset (Fin (Fintype.card W - 1))).val)) =
         (Finset.univ.erase
           ⟨Fintype.card W - 1, Nat.sub_lt Fintype.card_pos zero_lt_one⟩).val.map
-          fun j ↦ (Fintype.card V : ℝ) + H.lapMatrixEigenvalues j := by
+          fun j ↦ (Fintype.card V : ℝ) + lapMatrixEigenvalues H j := by
     rw [← finset_map_castPredEmb_eq_erase_last (Fintype.card_pos (α := W)), Finset.map_val,
       Multiset.map_map, Multiset.map_map, Multiset.map_map]
     exact Multiset.map_congr rfl fun k _ ↦ hμH k
@@ -694,10 +695,10 @@ private lemma multiset_ascLapEigenvalue_eq_lapMatrixEigenvalues
     {U : Type*} [Fintype U] [DecidableEq U]
     (K : SimpleGraph U) [DecidableRel K.Adj] :
     Multiset.map K.ascLapEigenvalue Finset.univ.val =
-      Multiset.map K.lapMatrixEigenvalues Finset.univ.val := by
-  have hcomp : K.ascLapEigenvalue = K.lapMatrixEigenvalues ∘ Fin.revPerm := by
+      Multiset.map (lapMatrixEigenvalues K) Finset.univ.val := by
+  have hcomp : K.ascLapEigenvalue = lapMatrixEigenvalues K ∘ Fin.revPerm := by
     ext i
-    rw [SimpleGraph.ascLapEigenvalue_apply, K.lapMatrixEigenvalues_def]
+    rw [SimpleGraph.ascLapEigenvalue_apply, lapMatrixEigenvalues_def]
     rfl
   rw [hcomp, ← Multiset.map_map, Multiset.map_univ_val_equiv Fin.revPerm]
 
@@ -741,20 +742,20 @@ theorem multiset_ascLapEigenvalue_join
     multiset_lapMatrixEigenvalues_join G H]
   have hG_part :
       ((Finset.univ.erase ⟨Fintype.card V - 1, Nat.sub_lt Fintype.card_pos zero_lt_one⟩).val.map
-        fun i ↦ G.lapMatrixEigenvalues i + (Fintype.card W : ℝ)) =
+        fun i ↦ lapMatrixEigenvalues G i + (Fintype.card W : ℝ)) =
       ((Finset.univ.erase ⟨0, Fintype.card_pos⟩).val.map
         fun i ↦ G.ascLapEigenvalue i + (Fintype.card W : ℝ)) := by
-    simp_rw [SimpleGraph.ascLapEigenvalue_apply, ← SimpleGraph.lapMatrixEigenvalues_def]
+    simp_rw [SimpleGraph.ascLapEigenvalue_apply, ← lapMatrixEigenvalues_def]
     exact (multiset_erase_zero_map_rev Fintype.card_pos
-      (fun i ↦ G.lapMatrixEigenvalues i + (Fintype.card W : ℝ))).symm
+      (fun i ↦ lapMatrixEigenvalues G i + (Fintype.card W : ℝ))).symm
   have hH_part :
       ((Finset.univ.erase ⟨Fintype.card W - 1, Nat.sub_lt Fintype.card_pos zero_lt_one⟩).val.map
-        fun j ↦ (Fintype.card V : ℝ) + H.lapMatrixEigenvalues j) =
+        fun j ↦ (Fintype.card V : ℝ) + lapMatrixEigenvalues H j) =
       ((Finset.univ.erase ⟨0, Fintype.card_pos⟩).val.map
         fun j ↦ (Fintype.card V : ℝ) + H.ascLapEigenvalue j) := by
-    simp_rw [SimpleGraph.ascLapEigenvalue_apply, ← SimpleGraph.lapMatrixEigenvalues_def]
+    simp_rw [SimpleGraph.ascLapEigenvalue_apply, ← lapMatrixEigenvalues_def]
     exact (multiset_erase_zero_map_rev Fintype.card_pos
-      (fun j ↦ (Fintype.card V : ℝ) + H.lapMatrixEigenvalues j)).symm
+      (fun j ↦ (Fintype.card V : ℝ) + lapMatrixEigenvalues H j)).symm
   rw [hG_part, hH_part]
 
 end JoinSpectrum
@@ -799,18 +800,18 @@ theorem algebraicConnectivity_eq_zero_of_not_connected {W : Type*} [Fintype W]
 private lemma lapMatrixEigenvalues_penultimate_eq_algebraicConnectivity
     {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V]
     (G : SimpleGraph V) [DecidableRel G.Adj] :
-    G.lapMatrixEigenvalues ⟨Fintype.card V - 2, by have := Fintype.one_lt_card (α := V); omega⟩ =
+    lapMatrixEigenvalues G ⟨Fintype.card V - 2, by have := Fintype.one_lt_card (α := V); omega⟩ =
       G.algebraicConnectivity := by
   rw [← SimpleGraph.ascLapEigenvalue_one_eq_algebraicConnectivity G,
-    SimpleGraph.ascLapEigenvalue_apply, G.lapMatrixEigenvalues_def]
+    SimpleGraph.ascLapEigenvalue_apply, lapMatrixEigenvalues_def]
   congr 1
 
 private lemma algebraicConnectivity_le_lapMatrixEigenvalues_of_lt_pred
     {V : Type*} [Fintype V] [DecidableEq V] [Nontrivial V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (j : Fin (Fintype.card V - 1)) :
-    G.algebraicConnectivity ≤ G.lapMatrixEigenvalues ⟨j.val, Nat.lt_of_lt_pred j.isLt⟩ := by
+    G.algebraicConnectivity ≤ lapMatrixEigenvalues G ⟨j.val, Nat.lt_of_lt_pred j.isLt⟩ := by
   rw [← lapMatrixEigenvalues_penultimate_eq_algebraicConnectivity G]
-  refine G.lapMatrixEigenvalues_antitone (Fin.le_def.mpr ?_)
+  refine lapMatrixEigenvalues_antitone G (Fin.le_def.mpr ?_)
   change j.val ≤ Fintype.card V - 2
   have := j.isLt
   omega
@@ -890,7 +891,7 @@ theorem algebraicConnectivity_join_eq_min_of_not_connected
         · exact False.elim (hne rfl)
       · exact False.elim (by have := j.isLt; omega)
       · rw [hμH k]
-        linarith [H.lapMatrixEigenvalues_nonneg ⟨k.val, Nat.lt_of_lt_pred k.isLt⟩]
+        linarith [lapMatrixEigenvalues_nonneg H ⟨k.val, Nat.lt_of_lt_pred k.isLt⟩]
     rw [hjoin_eq, hG0, zero_add, eq_comm, min_eq_right_iff, hcardV, Nat.cast_one]
     linarith
   · have : Nontrivial V := not_subsingleton_iff_nontrivial.mp hsub

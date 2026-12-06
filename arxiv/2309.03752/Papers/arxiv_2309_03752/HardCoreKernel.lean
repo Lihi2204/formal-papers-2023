@@ -41,7 +41,7 @@ stationary policy.
 ## Source correspondence
 
 * `mdp-arxiv.tex` (`arXiv:2309.03752v1`), Section 3.1
-  (`\label{S:bounds}`, lines 526–576): `hardCoreBDGKernel`, `isMarkovKernel_hardCoreBDGKernel`,
+  (lines 526–576): `hardCoreBDGKernel`, `isMarkovKernel_hardCoreBDGKernel`,
   `integral_sum_hardCoreBDGKernel`, `hardCoreEnnrealOptValue_bdd`,
   `hardCoreOptValue_eq_iSup_markovPolicy`, `hardCoreOptValue_eq_bellmanOp`,
   `tendsto_hardCoreDpIter_optValue`, `hardCorePolicyValue_stationaryPolicy_eq_optValue_iff`,
@@ -436,7 +436,8 @@ theorem hardCoreBDGKernel_eq_of_snd_eq (P_hc : Measure (PointConfig Plane))
     (x₁ x₂ a : HardCorePattern W K) :
     hardCoreBDGKernel hW hK hg_cont hg_maps hpd P_hc hP ν (x₁, a) =
       hardCoreBDGKernel hW hK hg_cont hg_maps hpd P_hc hP ν (x₂, a) := by
-  simp only [hardCoreBDGKernel_apply]
+  exact (hardCoreBDGKernel_apply hW hK hg_cont hg_maps hpd P_hc hP ν (x₁, a)).trans
+    (hardCoreBDGKernel_apply hW hK hg_cont hg_maps hpd P_hc hP ν (x₂, a)).symm
 
 /-- `hardCoreBDGKernel` is a Markov kernel. -/
 instance isMarkovKernel_hardCoreBDGKernel (P_hc : Measure (PointConfig Plane))

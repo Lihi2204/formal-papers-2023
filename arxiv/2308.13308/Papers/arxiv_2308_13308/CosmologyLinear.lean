@@ -12,17 +12,18 @@ module
 -/
 
 public import Papers.arxiv_2308_13308.Defs
-public import Papers.arxiv_2308_13308.AdaptedCalculus
-public import Papers.arxiv_2308_13308.Curvature
-public import Papers.arxiv_2308_13308.RicciCurvature
 public import Papers.arxiv_2308_13308.FieldEquations
 public import Papers.arxiv_2308_13308.FLRWBase
-public import Papers.arxiv_2308_13308.FLRWRicci
 public import Papers.arxiv_2308_13308.FLRWConformalRicci
 public import Papers.arxiv_2308_13308.Cosmology
 public import Papers.arxiv_2308_13308.CosmologyPaperEqs
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+
+import Papers.arxiv_2308_13308.AdaptedCalculus
+import Papers.arxiv_2308_13308.Curvature
+import Papers.arxiv_2308_13308.RicciCurvature
+import Papers.arxiv_2308_13308.FLRWRicci
 
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.Deriv.Add
@@ -71,7 +72,7 @@ axioms, together with exact solution witnesses.
 
 ## Formalization Notes
 
-* Line 579 prints `X = -3 β H`, whereas `paperFRW_X` gives `+3 β H` (`paperFRW_X_linear`);
+* Line 579 prints `X = -3 β H`, whereas `paperFRWX` gives `+3 β H` (`paperFRW_X_linear`);
   `paper_eq588_590_from_printedX` verifies how `-3 β H` yields Eqs. (588)--(590).
 -/
 
@@ -93,6 +94,7 @@ private lemma fin4_cases (i : Fin 4) : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 := by
 section LinearConformalCosmology
 
 /-- Linear conformal factor `f(x, y) = β t + μ y⁰ + ν y¹` (`apssamp.tex` line 577). -/
+@[nolint defsWithUnderscore]
 def linearConformalFactor (β μ ν : ℝ)
     (q : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4)) : ℝ :=
   β * q.1 0 + μ * q.2 0 + ν * q.2 1
@@ -204,12 +206,12 @@ private lemma vertGradSqF_flrw_flat_linear (a : ℝ → ℝ) (β μ ν : ℝ)
   rw [vertGradSqF_flrw (linearConformalFactor β μ ν) ha (by norm_num) hr hsin]
   simp only [vertPartial_linearConformalFactor]; norm_num; ring
 
-/-- Exact evaluation of `rhoDE_true` on `linearConformalFactor β μ ν` (`κ = 0`, `N = 0`). -/
+/-- Exact evaluation of `rhoDETrue` on `linearConformalFactor β μ ν` (`κ = 0`, `N = 0`). -/
 theorem rhoDE_true_linear (a : ℝ → ℝ) (β μ ν : ℝ)
     {p : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4)}
     (hdiff : DifferentiableAt ℝ a (p.1 0)) (ha : a (p.1 0) ≠ 0)
     (hr : p.1 1 ≠ 0) (hsin : Real.sin (p.1 2) ≠ 0) :
-    rhoDE_true (flrwBaseMetric a 0) (fun _ _ _ ↦ 0) (linearConformalFactor β μ ν) p =
+    rhoDETrue (flrwBaseMetric a 0) (fun _ _ _ ↦ 0) (linearConformalFactor β μ ν) p =
       -(3 / 4 : ℝ) * μ ^ 2 + (3 / 4 : ℝ) * (ν ^ 2 / a (p.1 0) ^ 2) -
         3 * β * (deriv a (p.1 0) / a (p.1 0)) - (3 / 4 : ℝ) * β ^ 2 := by
   rw [rhoDE_true_def, horizLaplacianF_flrw_zero_linear a 0 β μ ν hdiff ha (by norm_num) hr hsin,
@@ -219,12 +221,12 @@ theorem rhoDE_true_linear (a : ℝ → ℝ) (β μ ν : ℝ)
     vertLaplacianF_flrw_linear a 0 β μ ν ha (by norm_num) hr hsin,
     vertGradSqF_flrw_flat_linear a β μ ν ha hr hsin]; norm_num; ring
 
-/-- Exact evaluation of `pDE_true` on `linearConformalFactor β μ ν` (`κ = 0`, `N = 0`). -/
+/-- Exact evaluation of `pDETrue` on `linearConformalFactor β μ ν` (`κ = 0`, `N = 0`). -/
 theorem pDE_true_linear (a : ℝ → ℝ) (β μ ν : ℝ)
     {p : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4)}
     (hdiff : DifferentiableAt ℝ a (p.1 0)) (ha : a (p.1 0) ≠ 0)
     (hr : p.1 1 ≠ 0) (hsin : Real.sin (p.1 2) ≠ 0) :
-    pDE_true (flrwBaseMetric a 0) (fun _ _ _ ↦ 0) (linearConformalFactor β μ ν) p =
+    pDETrue (flrwBaseMetric a 0) (fun _ _ _ ↦ 0) (linearConformalFactor β μ ν) p =
       (3 / 4 : ℝ) * μ ^ 2 - (3 / 4 : ℝ) * (ν ^ 2 / a (p.1 0) ^ 2) +
         2 * β * (deriv a (p.1 0) / a (p.1 0)) + (1 / 4 : ℝ) * β ^ 2 := by
   rw [pDE_true_def, horizLaplacianF_flrw_zero_linear a 0 β μ ν hdiff ha (by norm_num) hr hsin,
@@ -262,53 +264,53 @@ theorem horizFriedmann_linear_true {a : ℝ → ℝ} {β μ ν : ℝ}
   rw [pDE_true_linear a β μ ν hdiff ha hr hsin] at h2
   simp only [zero_div, add_zero, mul_zero, zero_add] at h1 h2; exact ⟨h1, h2⟩
 
-/-- Exact evaluation of `paperFRW_X` on `linearConformalFactor β μ ν` (`κ = 0`, `N = 0`) equals
+/-- Exact evaluation of `paperFRWX` on `linearConformalFactor β μ ν` (`κ = 0`, `N = 0`) equals
 `+3 β H` (in contrast to `-3 β H` printed at `apssamp.tex` line 579). -/
 theorem paperFRW_X_linear (a : ℝ → ℝ) (β μ ν : ℝ)
     (p : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4)) :
-    paperFRW_X a 0 (fun _ _ _ ↦ 0) (linearConformalFactor β μ ν) p =
+    paperFRWX a 0 (fun _ _ _ ↦ 0) (linearConformalFactor β μ ν) p =
       3 * β * (deriv a (p.1 0) / a (p.1 0)) := by
   rw [paperFRW_X_def]; simp only [adaptedDeriv2_zero_linearConformalFactor]
   simp only [adaptedDeriv_zero_linearConformalFactor]; norm_num; ring
 
-/-- Exact evaluation of `paperFRW_Phi` on `linearConformalFactor β μ ν` (`κ = 0`, `N = 0`). -/
+/-- Exact evaluation of `paperFRWPhi` on `linearConformalFactor β μ ν` (`κ = 0`, `N = 0`). -/
 theorem paperFRW_Phi_linear (a : ℝ → ℝ) (β μ ν : ℝ)
     (p : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4)) :
-    paperFRW_Phi a 0 (fun _ _ _ ↦ 0) (linearConformalFactor β μ ν) p = β ^ 2 := by
+    paperFRWPhi a 0 (fun _ _ _ ↦ 0) (linearConformalFactor β μ ν) p = β ^ 2 := by
   rw [paperFRW_Phi_def]; simp only [adaptedDeriv_zero_linearConformalFactor]; norm_num
 
-/-- Exact evaluation of `paperFRW_STilde` on `linearConformalFactor β μ ν` (`κ = 0`). -/
+/-- Exact evaluation of `paperFRWSTilde` on `linearConformalFactor β μ ν` (`κ = 0`). -/
 theorem paperFRW_STilde_linear (a : ℝ → ℝ) (β μ ν : ℝ)
     (p : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4)) :
-    paperFRW_STilde a 0 (linearConformalFactor β μ ν) p = -(μ ^ 2) + ν ^ 2 / a (p.1 0) ^ 2 := by
+    paperFRWSTilde a 0 (linearConformalFactor β μ ν) p = -(μ ^ 2) + ν ^ 2 / a (p.1 0) ^ 2 := by
   rw [paperFRW_STilde_def]
   simp only [vertPartial2_linearConformalFactor, vertPartial_linearConformalFactor]
   norm_num; ring
 
-/-- Exact evaluation of `paperFRW_Psi` on `linearConformalFactor β μ ν` (`κ = 0`, `N = 0`). -/
+/-- Exact evaluation of `paperFRWPsi` on `linearConformalFactor β μ ν` (`κ = 0`, `N = 0`). -/
 theorem paperFRW_Psi_linear (a : ℝ → ℝ) (β μ ν : ℝ)
     (p : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4)) :
-    paperFRW_Psi a 0 (fun _ _ _ ↦ 0) (linearConformalFactor β μ ν) p = 0 := by
+    paperFRWPsi a 0 (fun _ _ _ ↦ 0) (linearConformalFactor β μ ν) p = 0 := by
   rw [paperFRW_Psi_def]; simp only [adaptedDeriv2_zero_linearConformalFactor]; norm_num
 
-/-- Exact evaluation of `paperFRW_D` on `linearConformalFactor β μ ν` (`N = 0`). -/
+/-- Exact evaluation of `paperFRWD` on `linearConformalFactor β μ ν` (`N = 0`). -/
 theorem paperFRW_D_linear (β μ ν : ℝ)
     (p : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4)) :
-    paperFRW_D (fun _ _ _ ↦ 0) (linearConformalFactor β μ ν) p = β ^ 2 := by
+    paperFRWD (fun _ _ _ ↦ 0) (linearConformalFactor β μ ν) p = β ^ 2 := by
   rw [paperFRW_D_def, adaptedDeriv_zero_linearConformalFactor]; norm_num
 
-/-- Exact evaluation of `paperFRW_rhoDE` on `linearConformalFactor β μ ν` (`κ = 0`, `N = 0`). -/
+/-- Exact evaluation of `paperFRWRhoDE` on `linearConformalFactor β μ ν` (`κ = 0`, `N = 0`). -/
 theorem paperFRW_rhoDE_linear (a : ℝ → ℝ) (β μ ν : ℝ)
     (p : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4)) :
-    paperFRW_rhoDE a 0 (fun _ _ _ ↦ 0) (linearConformalFactor β μ ν) p =
+    paperFRWRhoDE a 0 (fun _ _ _ ↦ 0) (linearConformalFactor β μ ν) p =
       8⁻¹ * (3 * μ ^ 2 - β ^ 2) - (3 / 8 : ℝ) * (ν ^ 2 / a (p.1 0) ^ 2) -
         (3 / 4 : ℝ) * β * (deriv a (p.1 0) / a (p.1 0)) := by
   rw [paperFRW_rhoDE_def, paperFRW_STilde_linear, paperFRW_X_linear, paperFRW_Phi_linear]; ring
 
-/-- Exact evaluation of `paperFRW_pDE` on `linearConformalFactor β μ ν` (`κ = 0`, `N = 0`). -/
+/-- Exact evaluation of `paperFRWPDE` on `linearConformalFactor β μ ν` (`κ = 0`, `N = 0`). -/
 theorem paperFRW_pDE_linear (a : ℝ → ℝ) (β μ ν : ℝ)
     (p : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4)) :
-    paperFRW_pDE a 0 (fun _ _ _ ↦ 0) (linearConformalFactor β μ ν) p =
+    paperFRWPDE a 0 (fun _ _ _ ↦ 0) (linearConformalFactor β μ ν) p =
       -8⁻¹ * (3 * μ ^ 2 + β ^ 2) + (3 / 8 : ℝ) * (ν ^ 2 / a (p.1 0) ^ 2) +
         4⁻¹ * β * (deriv a (p.1 0) / a (p.1 0)) := by
   rw [paperFRW_pDE_def, paperFRW_STilde_linear, paperFRW_X_linear, paperFRW_Phi_linear,
@@ -324,16 +326,17 @@ theorem paper_eq588_590_from_printedX (a H β μ ν : ℝ) :
         -8⁻¹ * (3 * μ ^ 2 + β ^ 2) + (3 / 8 : ℝ) * (ν ^ 2 / a ^ 2) - 4⁻¹ * β * H := by
   constructor <;> ring
 
-/-- Explicit sign discrepancy between `paperFRW_X` and `apssamp.tex` line 579 (`-3 β H`):
-for `a = Real.exp`, `β = 1`, `μ = 0`, `ν = 0`, `paperFRW_X = 3 ≠ -3`. -/
+/-- Explicit sign discrepancy between `paperFRWX` and `apssamp.tex` line 579 (`-3 β H`):
+for `a = Real.exp`, `β = 1`, `μ = 0`, `ν = 0`, `paperFRWX = 3 ≠ -3`. -/
 theorem paperFRW_X_linear_sign_discrepancy
     (p : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4)) :
-    paperFRW_X Real.exp 0 (fun _ _ _ ↦ 0) (linearConformalFactor 1 0 0) p = 3 ∧
-      paperFRW_X Real.exp 0 (fun _ _ _ ↦ 0) (linearConformalFactor 1 0 0) p ≠
+    paperFRWX Real.exp 0 (fun _ _ _ ↦ 0) (linearConformalFactor 1 0 0) p = 3 ∧
+      paperFRWX Real.exp 0 (fun _ _ _ ↦ 0) (linearConformalFactor 1 0 0) p ≠
         -3 * (1 : ℝ) * (deriv Real.exp (p.1 0) / Real.exp (p.1 0)) := by
   rw [paperFRW_X_linear, Real.deriv_exp, div_self (Real.exp_ne_zero _)]; norm_num
 
 /-- Dust matter energy density `ρ(t) = ρ₀ a(t)⁻³` (`apssamp.tex` line 593). -/
+@[nolint defsWithUnderscore]
 def dustDensity (rho0 : ℝ) (a : ℝ → ℝ) (t : ℝ) : ℝ := rho0 * a t ^ (-3 : ℤ)
 
 /-- Definitional formula for `dustDensity`. -/
@@ -363,12 +366,14 @@ theorem deriv_dustDensity (rho0 : ℝ) {a : ℝ → ℝ} {t : ℝ}
   field_simp [ha]
 
 /-- Dark-energy equation-of-state parameter `w_DE = p_DE / ρ_DE` (`apssamp.tex` l. 593). -/
+@[nolint defsWithUnderscore]
 def effDEEoS (pDE rhoDE : ℝ) : ℝ := pDE / rhoDE
 
 /-- Definitional formula for `effDEEoS`. -/
 theorem effDEEoS_def (pDE rhoDE : ℝ) : effDEEoS pDE rhoDE = pDE / rhoDE := by rfl
 
 /-- Dimensionless matter density parameter `Ω_m = ρ / (3 H²)` (`apssamp.tex` line 594). -/
+@[nolint defsWithUnderscore]
 def matterDensityParam (rho H : ℝ) : ℝ := rho / (3 * H ^ 2)
 
 /-- Definitional formula for `matterDensityParam`. -/
@@ -376,6 +381,7 @@ theorem matterDensityParam_def (rho H : ℝ) :
     matterDensityParam rho H = rho / (3 * H ^ 2) := by rfl
 
 /-- Dimensionless dark-energy density parameter `Ω_DE = ρ_DE / (3 H²)` (`apssamp.tex` l. 594). -/
+@[nolint defsWithUnderscore]
 def deDensityParam (rhoDE H : ℝ) : ℝ := rhoDE / (3 * H ^ 2)
 
 /-- Definitional formula for `deDensityParam`. -/
@@ -390,6 +396,7 @@ theorem densityParam_sum_eq_one {rho rhoDE H : ℝ} (hH : H ≠ 0)
     div_self (mul_ne_zero (by norm_num) (pow_ne_zero 2 hH))]
 
 /-- Cosmological redshift `z(t) = a₀ / a(t) - 1` (`apssamp.tex` line 594). -/
+@[nolint defsWithUnderscore]
 def cosmoRedshift (a0 : ℝ) (a : ℝ → ℝ) (t : ℝ) : ℝ := a0 / a t - 1
 
 /-- Definitional formula for `cosmoRedshift`. -/
@@ -405,6 +412,7 @@ theorem scaleFactor_eq_inv_one_add_cosmoRedshift (a : ℝ → ℝ) (t : ℝ) :
     a t = (1 + cosmoRedshift 1 a t)⁻¹ := by rw [one_add_cosmoRedshift, one_div, inv_inv]
 
 /-- Predicted luminosity distance `d_L(z) = (1 + z) ∫₀^z H(z')⁻¹ dz'` (`apssamp.tex` line 624). -/
+@[nolint defsWithUnderscore]
 def luminosityDistance (H : ℝ → ℝ) (z : ℝ) : ℝ := (1 + z) * ∫ z' in (0 : ℝ)..z, (H z')⁻¹
 
 /-- Definitional formula for `luminosityDistance`. -/
@@ -456,6 +464,7 @@ theorem hasDerivAt_luminosityDistance_div {H : ℝ → ℝ} {z : ℝ} (hz : -1 <
     fun z' hz' ↦ ⟨hcont.continuousAt (isOpen_Ioi.mem_nhds hz'), (hpos z' hz').ne'⟩
 
 /-- Distance modulus `μ(d_L) = 5 log₁₀(d_L) + 25` (`apssamp.tex` lines 617--618). -/
+@[nolint defsWithUnderscore]
 def distanceModulus (dL : ℝ) : ℝ := 5 * (Real.log dL / Real.log 10) + 25
 
 /-- Definitional formula for `distanceModulus`. -/
@@ -488,9 +497,9 @@ private lemma horizEinsteinTensor_flrw_exp_linear (β μ ν rho pr : ℝ)
         12 + 9 * β + (3 / 2 : ℝ) * β ^ 2 + (3 / 2 : ℝ) * μ ^ 2 - (3 / 2 : ℝ) * ν ^ 2 ∧
       (∀ alpha gamma : Fin 4, horizEinsteinTensor (flrwBaseMetric a 0) N f p alpha gamma =
         flrwFluidStress a 0 f p rho pr alpha gamma) ∧
-      rhoDE_true (flrwBaseMetric a 0) N f p =
+      rhoDETrue (flrwBaseMetric a 0) N f p =
         -(3 / 4 : ℝ) * μ ^ 2 + (3 / 4 : ℝ) * ν ^ 2 - 3 * β - (3 / 4 : ℝ) * β ^ 2 ∧
-      pDE_true (flrwBaseMetric a 0) N f p =
+      pDETrue (flrwBaseMetric a 0) N f p =
         (3 / 4 : ℝ) * μ ^ 2 - (3 / 4 : ℝ) * ν ^ 2 + 2 * β + (1 / 4 : ℝ) * β ^ 2 ∧
       deriv a (p.1 0) / a (p.1 0) = 1 := by
   intro a N f p
@@ -574,7 +583,7 @@ private lemma horizEinsteinTensor_flrw_exp_linear (β μ ν rho pr : ℝ)
 field equations (`a = exp`, `κ = 0`, `N = 0`, `f(x, y) = -3 x⁰ + y⁰`, `p = ((0, 1, π/2, 0), 0)`,
 `ρ = 3/2`, `p_r = 0`, `φ = 0`, `ψ = 2⁻¹`). -/
 theorem cosmology_exp_linear_witness :
-    let a : ℝ → ℝ := Real.exp
+    (let a : ℝ → ℝ := Real.exp
     let κ : ℝ := 0
     let N : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) → Fin 4 → Fin 4 → ℝ :=
       fun _ _ _ ↦ 0
@@ -595,13 +604,13 @@ theorem cosmology_exp_linear_witness :
       horizScalarR (flrwBaseMetric a κ) N f p = -(3 / 2 : ℝ) ∧
       vertScalarS (flrwBaseMetric a κ) f p = 3 / 2 ∧
       bundleScalarR (flrwBaseMetric a κ) N f p = 0 ∧
-      rhoDE_true (flrwBaseMetric a κ) N f p = 3 / 2 ∧
-      pDE_true (flrwBaseMetric a κ) N f p = -3 ∧
+      rhoDETrue (flrwBaseMetric a κ) N f p = 3 / 2 ∧
+      pDETrue (flrwBaseMetric a κ) N f p = -3 ∧
       matterDensityParam rho (deriv a (p.1 0) / a (p.1 0)) = 1 / 2 ∧
-      deDensityParam (rhoDE_true (flrwBaseMetric a κ) N f p)
+      deDensityParam (rhoDETrue (flrwBaseMetric a κ) N f p)
         (deriv a (p.1 0) / a (p.1 0)) = 1 / 2 ∧
-      effDEEoS (pDE_true (flrwBaseMetric a κ) N f p)
-        (rhoDE_true (flrwBaseMetric a κ) N f p) = -2 := by
+      effDEEoS (pDETrue (flrwBaseMetric a κ) N f p)
+        (rhoDETrue (flrwBaseMetric a κ) N f p) = -2) := by
   intro a κ N f x p rho pr phi ps
   obtain ⟨ha2, ha_ne, hk_ne, hr_ne, hsin_ne, hf_cd, hsymm, hnd, hR_raw, hS_raw, hRtot_raw,
       hhet, hrhoDE_raw, hpDE_raw, hH_val⟩ :=
@@ -629,9 +638,9 @@ theorem cosmology_exp_linear_witness :
         norm_num [ps]
     · rw [vertRicci_flrw_timeOnly_of_ne ha_ne hk_ne hr_ne hsin_ne hg_cd hbc,
         flrwFluidStress_of_ne a κ (fun q ↦ g (q.1, q.2 0)) p phi ps hbc]
-  have hrhoDE : rhoDE_true (flrwBaseMetric a κ) N f p = 3 / 2 := by
+  have hrhoDE : rhoDETrue (flrwBaseMetric a κ) N f p = 3 / 2 := by
     dsimp only [κ, N, f]; rw [hrhoDE_raw]; norm_num
-  have hpDE : pDE_true (flrwBaseMetric a κ) N f p = -3 := by
+  have hpDE : pDETrue (flrwBaseMetric a κ) N f p = -3 := by
     dsimp only [κ, N, f]; rw [hpDE_raw]; norm_num
   exact ⟨ha2, ha_ne, hk_ne, hr_ne, hsin_ne, hf_cd, hsymm, hnd, hfe,
     by dsimp only [κ, N, f]; rw [hR_raw]; norm_num, by dsimp only [κ, f]; rw [hS_raw]; norm_num,
@@ -643,7 +652,7 @@ theorem cosmology_exp_linear_witness :
 `ν ≠ 0` (`a = exp`, `κ = 0`, `N = 0`, `β = 1`, `μ = 3`, `ν = 4`, `p = ((0, 1, π/2, 0), 0)`,
 `ρ = 3/2`, `p_r = 0`). -/
 theorem horizFriedmann_linear_nu_nonzero_witness :
-    let a : ℝ → ℝ := Real.exp
+    (let a : ℝ → ℝ := Real.exp
     let κ : ℝ := 0
     let N : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) → Fin 4 → Fin 4 → ℝ :=
       fun _ _ _ ↦ 0
@@ -661,11 +670,11 @@ theorem horizFriedmann_linear_nu_nonzero_witness :
       (flrwBaseMetric a κ p.1).toBilinForm.Nondegenerate ∧
       (∀ alpha gamma : Fin 4, horizEinsteinTensor (flrwBaseMetric a κ) N f p alpha gamma =
         flrwFluidStress a κ f p rho 0 alpha gamma) ∧
-      rhoDE_true (flrwBaseMetric a κ) N f p = 3 / 2 ∧
-      pDE_true (flrwBaseMetric a κ) N f p = -3 ∧
-      3 * (deriv a (p.1 0) / a (p.1 0)) ^ 2 = rho + rhoDE_true (flrwBaseMetric a κ) N f p ∧
+      rhoDETrue (flrwBaseMetric a κ) N f p = 3 / 2 ∧
+      pDETrue (flrwBaseMetric a κ) N f p = -3 ∧
+      3 * (deriv a (p.1 0) / a (p.1 0)) ^ 2 = rho + rhoDETrue (flrwBaseMetric a κ) N f p ∧
       2 * deriv (fun t ↦ deriv a t / a t) (p.1 0) +
-        3 * (deriv a (p.1 0) / a (p.1 0)) ^ 2 = -pDE_true (flrwBaseMetric a κ) N f p := by
+        3 * (deriv a (p.1 0) / a (p.1 0)) ^ 2 = -pDETrue (flrwBaseMetric a κ) N f p) := by
   intro a κ N β μ ν f x p rho
   obtain ⟨ha2, ha_ne, hk_ne, hr_ne, hsin_ne, hf_cd, hsymm, hnd, _, _, _, hfeH,
       hrhoDE_raw, hpDE_raw, _⟩ :=

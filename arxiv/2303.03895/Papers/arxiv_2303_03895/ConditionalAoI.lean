@@ -53,7 +53,7 @@ transmission success probability `μ ∈ (0, 1]`, under standard Lean axioms.
   hypotheses of the conditional AoI and power consumption limit theorems simultaneously.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2303_03895
 
@@ -70,7 +70,7 @@ noncomputable def conditionalAvgAoI (F : ℕ) (η μ : ℝ) : ℝ :=
 /-- Definitional unfolding of `conditionalAvgAoI`. -/
 theorem conditionalAvgAoI_def (F : ℕ) (η μ : ℝ) :
     conditionalAvgAoI F η μ =
-      ((F : ℝ) ^ 2 - 1) / (12 * (F : ℝ)) * (η * μ) + (F : ℝ) / (η * μ) + (1 - (F : ℝ)) / 2 :=
+      ((F : ℝ) ^ 2 - 1) / (12 * (F : ℝ)) * (η * μ) + (F : ℝ) / (η * μ) + (1 - (F : ℝ)) / 2 := by
   rfl
 
 /-- Closed-form conditional average quadratic AoI under Frame Slotted ALOHA with frame size `F`,
@@ -83,7 +83,7 @@ noncomputable def conditionalQuadAoI (F : ℕ) (η μ : ℝ) : ℝ :=
 theorem conditionalQuadAoI_def (F : ℕ) (η μ : ℝ) :
     conditionalQuadAoI F η μ =
       2 * (F : ℝ) ^ 2 / (η * μ) ^ 2 - (F : ℝ) * (2 * (F : ℝ) - 1) / (η * μ) +
-        ((F : ℝ) ^ 2 - 1) / (12 * (F : ℝ)) * (η * μ) + (F : ℝ) * ((F : ℝ) - 1) / 2 :=
+        ((F : ℝ) ^ 2 - 1) / (12 * (F : ℝ)) * (η * μ) + (F : ℝ) * ((F : ℝ) - 1) / 2 := by
   rfl
 
 /-- Specialization of conditional average AoI to slotted ALOHA (`F = 1`). -/
@@ -132,7 +132,7 @@ noncomputable def fsaSuccessProb (η μ : ℝ)
 /-- Definitional value of `fsaSuccessProb`. -/
 theorem fsaSuccessProb_coe (η μ : ℝ)
     (hη0 : 0 ≤ η) (hη1 : η ≤ 1) (hμ0 : 0 ≤ μ) (hμ1 : μ ≤ 1) :
-    (fsaSuccessProb η μ hη0 hη1 hμ0 hμ1 : ℝ) = η * μ :=
+    (fsaSuccessProb η μ hη0 hη1 hμ0 hμ1 : ℝ) = η * μ := by
   rfl
 
 private lemma norm_one_sub_lt_one {p : unitInterval} (hp : p ≠ 0) :
@@ -243,7 +243,7 @@ noncomputable def slotUniformMeasure (F : ℕ) : Measure ℕ :=
 
 /-- Definitional unfolding of `slotUniformMeasure`. -/
 theorem slotUniformMeasure_def (F : ℕ) :
-    slotUniformMeasure F = Measure.uniformOfFinset (Finset.Icc 1 F) :=
+    slotUniformMeasure F = Measure.uniformOfFinset (Finset.Icc 1 F) := by
   rfl
 
 /-- For `F ≥ 1`, `slotUniformMeasure F` is a probability measure. -/
@@ -331,7 +331,7 @@ def fsaInterUpdate (F : ℕ) (G N : ℕ → ℕ) (w : ℕ) : ℕ :=
 
 /-- Definitional unfolding of `fsaInterUpdate`. -/
 theorem fsaInterUpdate_def (F : ℕ) (G N : ℕ → ℕ) (w : ℕ) :
-    fsaInterUpdate F G N w = F * (G (w + 1) + 1) + N (w + 1) - N w :=
+    fsaInterUpdate F G N w = F * (G (w + 1) + 1) + N (w + 1) - N w := by
   rfl
 
 /-- Every inter-update interval is strictly positive when slot indices lie in `{1, ..., F}`. -/
@@ -361,13 +361,13 @@ def fsaReceptionTime (F : ℕ) (G N : ℕ → ℕ) : ℕ → ℕ
 /-- Initial reception time equals the initial slot index `N 0`. -/
 @[simp]
 theorem fsaReceptionTime_zero (F : ℕ) (G N : ℕ → ℕ) :
-    fsaReceptionTime F G N 0 = N 0 :=
+    fsaReceptionTime F G N 0 = N 0 := by
   rfl
 
 /-- Recursive step for reception times. -/
 @[simp]
 theorem fsaReceptionTime_succ (F : ℕ) (G N : ℕ → ℕ) (w : ℕ) :
-    fsaReceptionTime F G N (w + 1) = fsaReceptionTime F G N w + fsaInterUpdate F G N w :=
+    fsaReceptionTime F G N (w + 1) = fsaReceptionTime F G N w + fsaInterUpdate F G N w := by
   rfl
 
 /-- Most recent reception time strictly before slot `t` (or `0` before the first reception). -/
@@ -379,7 +379,7 @@ def fsaLastUpdate (F : ℕ) (G N : ℕ → ℕ) (t : ℕ) : ℕ :=
 theorem fsaLastUpdate_def (F : ℕ) (G N : ℕ → ℕ) (t : ℕ) :
     fsaLastUpdate F G N t =
       ((Finset.range t).filter (fun w ↦ fsaReceptionTime F G N w < t)).sup
-        (fsaReceptionTime F G N) :=
+        (fsaReceptionTime F G N) := by
   rfl
 
 /-- Discrete-time Age of Information sample path `Δ_0(t) = t - G_0(t)`. -/
@@ -388,7 +388,7 @@ def fsaAoI (F : ℕ) (G N : ℕ → ℕ) (t : ℕ) : ℕ :=
 
 /-- Definitional unfolding of `fsaAoI`. -/
 theorem fsaAoI_def (F : ℕ) (G N : ℕ → ℕ) (t : ℕ) :
-    fsaAoI F G N t = t - fsaLastUpdate F G N t :=
+    fsaAoI F G N t = t - fsaLastUpdate F G N t := by
   rfl
 
 private lemma fsaReceptionTime_eq_add_sum (F : ℕ) (G N : ℕ → ℕ) (W : ℕ) :
@@ -1152,7 +1152,7 @@ noncomputable def fsaFailedTxProb (η μ : ℝ) (hη0 : 0 ≤ η) (hη1 : η ≤
 /-- Definitional unfolding of the value of `fsaFailedTxProb`. -/
 theorem fsaFailedTxProb_coe (η μ : ℝ) (hη0 : 0 ≤ η) (hη1 : η ≤ 1) (hμ1 : μ ≤ 1) :
     (fsaFailedTxProb η μ hη0 hη1 hμ1 : ℝ) =
-      if η * μ < 1 then η * (1 - μ) / (1 - η * μ) else 0 :=
+      if η * μ < 1 then η * (1 - μ) / (1 - η * μ) else 0 := by
   rfl
 
 /-- Energy consumed during renewal cycle `w`: one successful transmission plus any failed
@@ -1163,7 +1163,7 @@ def fsaCycleEnergy (G : ℕ → ℕ) (B : ℕ → ℕ → ℕ) (P_tx : ℝ) (w :
 /-- Definitional unfolding of `fsaCycleEnergy`. -/
 theorem fsaCycleEnergy_def (G : ℕ → ℕ) (B : ℕ → ℕ → ℕ) (P_tx : ℝ) (w : ℕ) :
     fsaCycleEnergy G B P_tx w =
-      ((1 + ∑ j ∈ Finset.range (G (w + 1)), B (w + 1) j : ℕ) : ℝ) * P_tx :=
+      ((1 + ∑ j ∈ Finset.range (G (w + 1)), B (w + 1) j : ℕ) : ℝ) * P_tx := by
   rfl
 
 private noncomputable abbrev fsaFailedSeqLaw (q : unitInterval) : Measure (ℕ → ℕ) :=

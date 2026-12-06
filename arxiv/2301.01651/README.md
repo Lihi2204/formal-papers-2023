@@ -159,6 +159,31 @@ statements formalized and proved in Lean 4.
   and `Papers.arxiv_2301_01651.isFloatRound_of_opError` (`Defs.lean`) enforces the symmetric
   bound `|δ₀| ≤ floatUnitRoundoff β t`.
 
+### 8. Explicit Domain, Totalization, and Stochastic Hypotheses (`main.tex:399-491`)
+
+- **Theorem 4.1 (`main.tex:399-410` $\to$ `Papers.arxiv_2301_01651.theorem1`)**:
+  makes explicit `Ω.Nonempty`, `Convex ℝ Ω` (required for non-expansiveness of the convex
+  projection $\mathsf{P}_\Omega$, left implicit in Theorem 4.1 though stated in Theorem 4.3 at
+  `main.tex:469`), `0 < η` (guarding $S / \eta$), `0 ≤ S`, and `∀ k, g k ≠ 0` (guarding
+  normalization $g_k / \|g_k\|$), while relaxing $\|r_k\| < R < 1$ to $\|r_k\| \le R$ and
+  omitting unused quasiconvexity beyond quasi-subgradient membership.
+- **Corollary 1 and Theorem 4.2 (`main.tex:414-447` $\to$ `corollary1_sharp`, `theorem2_sharp`)**:
+  `corollary1_sharp` makes explicit the interior regime `0 < R < 1`, `0 < S < c`, `0 < L`, `0 < p`
+  (with boundary regimes handled separately in `corollary1_le_S` and `corollary1_R_zero`);
+  `theorem2_sharp` makes explicit `0 < K`, `0 < η`, `0 ≤ S`, and `∀ k, g k ≠ 0`, while relaxing
+  $\|r_k\| < R$ to $\|r_k\| \le R$.
+- **Theorem 4.3 (`main.tex:468-472` $\to$ `theorem3`, `theorem3_indep`)**:
+  makes explicit `0 < η` (guarding $W / (2\eta)$), adaptedness `StronglyAdapted ℱ w` to a
+  filtration `ℱ`, initial second-moment integrability `Integrable (fun ω ↦ ‖w 0 ω‖ ^ 2) P`,
+  measurability and $L^2$-integrability of $g_k, r_k, s_k$, and either conditional-moment
+  martingale-difference conditions (`theorem3` / `theorem3_of_condExp`) or stepwise independence
+  of $(r_k, s_k)$ from $\mathcal{F}_k \vee \sigma(g_k)$ together with $\mathbb{E}[\langle r_k, s_k
+  \rangle] = 0$ (`theorem3_indep` / `theorem3_of_indep`), while relaxing continuity of $f$ to
+  `Measurable f` and variance equalities to upper bounds.
+- **Corollary 2 and large-dimension remark (`main.tex:486-491` $\to$ `corollary2`, `stochOptStepSize_tendsto_div`)**:
+  `corollary2` makes explicit `0 < d`, `0 < σs`, and `0 < η` (avoiding degenerate $W = 0$ where
+  $\eta^* = 0$), and `stochOptStepSize_tendsto_div` makes explicit `0 < σr` and `0 ≤ σs`.
+
 ## Source & Attribution
 
 - **Title**: *On the Convergence of Stochastic Gradient Descent in Low-precision Number Formats*
@@ -167,7 +192,7 @@ statements formalized and proved in Lean 4.
 - **Source**: https://arxiv.org/abs/2301.01651 (`arXiv:2301.01651v1`); arXiv cs.LG (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied. See `README.md ## Formalization Notes`.
 
 ## Scope
 
@@ -180,12 +205,13 @@ Supplementary Materials Sections 2–3 lie outside the scope of formal proof, wh
 analytical radial objective $f(w) = 3\|w\|^{1/5}$ of Section 5.1 is instantiated as joint
 deterministic, stochastic, and floating-point witnesses in `ErrataAndWitnesses.lean`.
 
-Seven mathematical discrepancies identified in `arXiv:2301.01651v1` (`main.tex`) are documented
-together with compiling counterexamples and adjusted formulations in `## Formalization Notes`.
+Seven mathematical discrepancies identified in `arXiv:2301.01651v1` (`main.tex`), together with
+the standard domain, convexity, adaptedness, and integrability hypotheses made explicit for
+soundness, are documented with compiling counterexamples and adjusted formulations in
+`## Formalization Notes`.
 
 ## Module Map
 
-- **`Papers/arxiv_2301_01651.lean`**: top-level module re-exporting all submodules below.
 - **`Papers/arxiv_2301_01651/Defs.lean`** (Section 3, Section 4):
   deterministic radius bound `gammaBound`, candidate step sizes (`stepSize1`, `stepSize2Paper`,
   `stepSize2Sharp`, `stepSize3`), stochastic radius `stochErrorBound` and `stochOptStepSize`,

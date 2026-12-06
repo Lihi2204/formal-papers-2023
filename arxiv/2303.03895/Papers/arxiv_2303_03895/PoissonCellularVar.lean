@@ -59,20 +59,20 @@ standard Lean axioms.
 
 ## Source correspondence
 
-- `\label{equ:vari_cell}`, and the `F = 1` variance
-  corollary in Section V-B of `arXiv:2303.03895v1`.
+- Theorem 6 / Eq. (40) (`FSA_final_1.tex` lines 1081–1107) and Corollary 3 / Eq. (43)
+  (`FSA_final_1.tex` lines 1126–1136) in Section V-B of `arXiv:2303.03895v1`.
 
 ## Formalization Notes
 
-- `\label{equ:vari_cell}` and its `F = 1` corollary set `ϱ = 0` in the `gTheta`-type six-tuples,
-  making `c * (d + W)^l + ϱ = 0`; setting `ϱ = 1` recovers `gTheta` (`GTheta_eq_gTheta`,
-  `GTheta_zero_rho`).
-- Even with `ϱ = 1`, `\label{equ:vari_cell}` multiplies the second-moment `GTheta` term by
-  `2 η / F` instead of `η / F`, integrates `e^{-2z}` inside one `z`-integral instead of squaring
-  and multiplying unconditional `z`-integrals from `(𝔼[Δ₀])²`, flips the `-` sign in the
-  `(F² - 1) η / 12` exponent, and writes `(F² + 2F - 3) / 4` instead of `(F² - 1) / 4` (with
-  analogous `2 η` and `∫ e^{-2z}` discrepancies at `F = 1`). Both literal and `ϱ = 1`-patched
-  formulas are refuted in `cellular_var_aoi_source_erratum_counterexample` and
+- Eq. (40) (`FSA_final_1.tex` lines 1082–1090) and Corollary 3 (`FSA_final_1.tex` lines
+  1129–1135) set `ϱ = 0` in the `gTheta`-type six-tuples, making `c * (d + W)^l + ϱ = 0`; setting
+  `ϱ = 1` recovers `gTheta` (`GTheta_eq_gTheta`, `GTheta_zero_rho`).
+- Even with `ϱ = 1`, Eq. (40) multiplies the second-moment `GTheta` term by `2 η / F` instead of
+  `η / F`, integrates `e^{-2z}` inside one `z`-integral instead of squaring and multiplying
+  unconditional `z`-integrals from `(𝔼[Δ₀])²`, flips the `-` sign in the `(F² - 1) η / 12`
+  exponent, and writes `(F² + 2F - 3) / 4` instead of `(F² - 1) / 4` (with analogous `2 η` and
+  `∫ e^{-2z}` discrepancies at `F = 1`). Both literal and `ϱ = 1`-patched formulas are refuted in
+  `cellular_var_aoi_source_erratum_counterexample` and
   `cellular_sa_var_aoi_source_erratum_counterexample`.
 -/
 

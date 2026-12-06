@@ -2,8 +2,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Arne Bouillon, Giovanni Samaey, Karl
    Meerbergen, "Diagonalization-Based Preconditioners and Generalized Convergence Bounds for
-   ParaOpt", arXiv:2304.09235, https://arxiv.org/abs/2304.09235, DOI:
-   https://doi.org/10.1137/23m1571423. Original paper copyright (c) 2024 the author(s), licensed
+   ParaOpt", arXiv:2304.09235v2, https://arxiv.org/abs/2304.09235, DOI:
+   https://doi.org/10.1137/23m1571423. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -15,12 +15,12 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Papers.arxiv_2304_09235.ModalDecomposition
 
 /-!
-# Tracking ParaOpt Convergence Bound (`arXiv:2304.09235`)
+# Tracking ParaOpt Convergence Bound (`arXiv:2304.09235v2`)
 
 Formalizes Theorem 3.6 (`src/conv/conv.tex:3-11`) and Section 5
 (`src/proof-tr/proof-tr.tex:1-156`, Lemmas 5.1, 5.2, and 5.3), together with the sharp strictness
 equivalence and the Erratum 3 equal-propagator counterexample, from Bouillon, Samaey, and
-Meerbergen (`arXiv:2304.09235`), under standard Lean axioms.
+Meerbergen (`arXiv:2304.09235v2`), under standard Lean axioms.
 -/
 
 public section
@@ -99,7 +99,7 @@ private lemma map_ofReal_smul_one {m : Type*} [DecidableEq m] (c : ℝ) :
     (c • (1 : Matrix m m ℝ)).map Complex.ofReal = (c : ℂ) • 1 := by
   ext i j; by_cases h : i = j <;> simp [h]
 
-/-- Quadratic coefficient `a = v* (B̃ᵀ B̃ + ψ̃² I) v` in Eq. (5.4). -/
+/-- Quadratic coefficient `a = v* (B̃ᵀ B̃ + ψ̃² I) v` in Eq. (5.8). -/
 def trackingQuadA {Lhat : ℕ} (Btilde : Matrix (Fin Lhat) (Fin Lhat) ℝ) (ψtilde : ℝ)
     (v : Fin Lhat → ℂ) : ℝ :=
   (star v ⬝ᵥ (((Btildeᵀ * Btilde + ψtilde ^ 2 • 1).map Complex.ofReal) *ᵥ v)).re
@@ -107,7 +107,7 @@ theorem trackingQuadA_def {Lhat : ℕ} (Btilde : Matrix (Fin Lhat) (Fin Lhat) �
     (v : Fin Lhat → ℂ) : trackingQuadA Btilde ψtilde v =
       (star v ⬝ᵥ (((Btildeᵀ * Btilde + ψtilde ^ 2 • 1).map Complex.ofReal) *ᵥ v)).re := by rfl
 
-/-- Quadratic coefficient `b = v* (Bᵀ B̃ + 2 ψ ψ̃ I + B̃ᵀ B) v` in Equation (5.4). -/
+/-- Quadratic coefficient `b = v* (Bᵀ B̃ + 2 ψ ψ̃ I + B̃ᵀ B) v` in Equation (5.8). -/
 def trackingQuadB {Lhat : ℕ} (B Btilde : Matrix (Fin Lhat) (Fin Lhat) ℝ) (ψ ψtilde : ℝ)
     (v : Fin Lhat → ℂ) : ℝ :=
   (star v ⬝ᵥ (((Bᵀ * Btilde + (2 * ψ * ψtilde) • 1 + Btildeᵀ * B).map Complex.ofReal) *ᵥ v)).re
@@ -116,7 +116,7 @@ theorem trackingQuadB_def {Lhat : ℕ} (B Btilde : Matrix (Fin Lhat) (Fin Lhat) 
       (star v ⬝ᵥ (((Bᵀ * Btilde + (2 * ψ * ψtilde) • 1 + Btildeᵀ * B).map
         Complex.ofReal) *ᵥ v)).re := by rfl
 
-/-- Quadratic coefficient `c = v* (Bᵀ B + ψ² I) v` in Eq. (5.4). -/
+/-- Quadratic coefficient `c = v* (Bᵀ B + ψ² I) v` in Eq. (5.8). -/
 def trackingQuadC {Lhat : ℕ} (B : Matrix (Fin Lhat) (Fin Lhat) ℝ) (ψ : ℝ)
     (v : Fin Lhat → ℂ) : ℝ :=
   (star v ⬝ᵥ (((Bᵀ * B + ψ ^ 2 • 1).map Complex.ofReal) *ᵥ v)).re
@@ -149,8 +149,8 @@ private lemma trackingQuadA_eq_sum_sq {Lhat : ℕ} (X : Matrix (Fin Lhat) (Fin L
   simp only [quadRealVec, Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr, dotProduct]
   simp_rw [sq, mul_mul_mul_comm, ← Finset.mul_sum]; ring
 
-/-- **Lemma 5.2** (`\label{lmm:paraopt:b^2-4ac}`, `src/proof-tr/proof-tr.tex:95-111`):
-in Equation (5.4), the discriminant satisfies `b² - 4ac ≤ 0`. -/
+/-- **Lemma 5.2** (`src/proof-tr/proof-tr.tex:95-111`):
+in Equation (5.8), the discriminant satisfies `b² - 4ac ≤ 0`. -/
 theorem trackingQuad_discriminant_nonpos {Lhat : ℕ} (B Btilde : Matrix (Fin Lhat) (Fin Lhat) ℝ)
     (ψ ψtilde : ℝ) (v : Fin Lhat → ℂ) :
     (trackingQuadB B Btilde ψ ψtilde v) ^ 2 -
@@ -223,9 +223,9 @@ private lemma coe_trackingQuadA_expand {Lhat : ℕ} (X : Matrix (Fin Lhat) (Fin 
     dotProduct_add, ← Matrix.mulVec_mulVec, star_dotProduct_transpose_map_ofReal_mulVec,
     Matrix.smul_mulVec, Matrix.one_mulVec, dotProduct_smul, smul_eq_mul, Complex.ofReal_pow]
 
-/-- **Lemma 5.1** (`\label{lmm:proof-tr:1-theta2}`, `src/proof-tr/proof-tr.tex:13-28`):
+/-- **Lemma 5.1** (`src/proof-tr/proof-tr.tex:13-28`):
 for any eigenvalue `θ` of `[[B̃, ψ̃ I], [-ψ̃ I, B̃ᵀ]]⁻¹ [[B, ψ I], [-ψ I, Bᵀ]]`, there exists
-`v ≠ 0` in `ℂ^{L̂}` with positive denominator expressing `|1 - θ|²` as Equation (5.2). -/
+`v ≠ 0` in `ℂ^{L̂}` with positive denominator expressing `|1 - θ|²` as Equation (5.3). -/
 theorem exists_rayleigh_quotient_of_mem_spectrum_pencil {Lhat : ℕ}
     (B Btilde : Matrix (Fin Lhat) (Fin Lhat) ℝ) (ψ ψtilde : ℝ)
     (hAtilde : IsUnit (Matrix.fromBlocks Btilde (ψtilde • 1) (-ψtilde • 1) Btildeᵀ)) {θ : ℂ}
@@ -323,7 +323,7 @@ theorem exists_rayleigh_quotient_of_mem_spectrum_pencil {Lhat : ℕ}
 
 /-! ### Section 5.2: Matrices `M_1`, `M_2`, `M̂_2` and Lemma 5.3 -/
 
-/-- Matrix `M_1 := (B - B̃)ᵀ (B - B̃)` for `B = I + φ B_sub`, `B̃ = I + φ̃ B_sub` (Eq. (5.8a)). -/
+/-- Matrix `M_1 := (B - B̃)ᵀ (B - B̃)` for `B = I + φ B_sub`, `B̃ = I + φ̃ B_sub` (Eq. (5.15a)). -/
 def trackingM1 (Lhat : ℕ) (φ φtilde : ℝ) : Matrix (Fin Lhat) (Fin Lhat) ℝ :=
   (bidiagSub Lhat φ - bidiagSub Lhat φtilde)ᵀ * (bidiagSub Lhat φ - bidiagSub Lhat φtilde)
 theorem trackingM1_def (Lhat : ℕ) (φ φtilde : ℝ) : trackingM1 Lhat φ φtilde =
@@ -350,7 +350,7 @@ private lemma transpose_subdiagNeg_mul_self (Lhat : ℕ) [NeZero Lhat] :
   · simp only [hij, ↓reduceIte]; refine Finset.sum_eq_zero fun k _ ↦ ?_
     by_cases hki : (k : ℕ) = (i : ℕ) + 1 <;> simp [hki, Fin.val_inj.not.mpr hij]
 
-/-- Diagonal structure of `M_1` (Equation (5.8a)). -/
+/-- Diagonal structure of `M_1` (Equation (5.15a)). -/
 theorem trackingM1_eq_diagonal (Lhat : ℕ) [NeZero Lhat] (φ φtilde : ℝ) :
     trackingM1 Lhat φ φtilde = Matrix.diagonal (fun i : Fin Lhat ↦
       if i = lastTimeIdx Lhat then 0 else (φtilde - φ) ^ 2) := by
@@ -388,7 +388,7 @@ theorem re_quadForm_trackingM1_le (Lhat : ℕ) [NeZero Lhat] (φ φtilde : ℝ) 
   rw [re_quadForm_trackingM1_eq]
   nlinarith [sq_nonneg ‖v (lastTimeIdx Lhat)‖, sq_nonneg (φtilde - φ)]
 
-/-- Matrix `M_2 := B̃ᵀ B̃` for `B̃ = I + φ̃ B_sub` (Equation (5.8b)). -/
+/-- Matrix `M_2 := B̃ᵀ B̃` for `B̃ = I + φ̃ B_sub` (Equation (5.15b)). -/
 def trackingM2 (Lhat : ℕ) (φtilde : ℝ) : Matrix (Fin Lhat) (Fin Lhat) ℝ :=
   (bidiagSub Lhat φtilde)ᵀ * bidiagSub Lhat φtilde
 theorem trackingM2_def (Lhat : ℕ) (φtilde : ℝ) :
@@ -410,7 +410,7 @@ private lemma trackingM2_eq_decomp (Lhat : ℕ) [NeZero Lhat] (φtilde : ℝ) :
     transpose_subdiagNeg_mul_self]
   ext i j; simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, sq]; ring
 
-/-- Tridiagonal entry formula for `M_2` (Equation (5.8b)). -/
+/-- Tridiagonal entry formula for `M_2` (Equation (5.15b)). -/
 theorem trackingM2_apply (Lhat : ℕ) [NeZero Lhat] (φtilde : ℝ) (i j : Fin Lhat) :
     trackingM2 Lhat φtilde i j =
       (if i = j then (if i = lastTimeIdx Lhat then 1 else 1 + φtilde ^ 2) else 0) +
@@ -423,7 +423,7 @@ theorem trackingM2_apply (Lhat : ℕ) [NeZero Lhat] (φtilde : ℝ) (i j : Fin L
   · simp only [hij, ↓reduceIte, mul_zero, add_zero, zero_add]
     split_ifs with h1 h2 h3 <;> first | omega | ring
 
-/-- Perturbed tridiagonal matrix `M̂_2 := M_2 - (φ̃ - φ̃²) E` (Equation (5.10)). -/
+/-- Perturbed tridiagonal matrix `M̂_2 := M_2 - (φ̃ - φ̃²) E` (Equation (5.17)). -/
 def trackingM2Hat (Lhat : ℕ) [NeZero Lhat] (φtilde : ℝ) : Matrix (Fin Lhat) (Fin Lhat) ℝ :=
   trackingM2 Lhat φtilde - (φtilde - φtilde ^ 2) • lastDiagUnit Lhat
 theorem trackingM2Hat_def (Lhat : ℕ) [NeZero Lhat] (φtilde : ℝ) : trackingM2Hat Lhat φtilde =
@@ -447,7 +447,7 @@ theorem trackingM2Hat_apply (Lhat : ℕ) [NeZero Lhat] (φtilde : ℝ) (i j : Fi
       fun ⟨h1, h2⟩ ↦ hij (h1.trans h2.symm)]
 
 /-- Explicit `j`-th trigonometric eigenvalue `ξ̂_j = 1 + φ̃² + 2 φ̃ cos(2(j+1)π/(2L̂+1))`
-of `M̂_2` (Equation (5.11)). -/
+of `M̂_2` (Equation (5.18)). -/
 noncomputable def trackingM2HatEigenvalue (Lhat : ℕ) (φtilde : ℝ) (j : Fin Lhat) : ℝ :=
   1 + φtilde ^ 2 + 2 * φtilde * Real.cos (2 * ((j : ℝ) + 1) * Real.pi / (2 * (Lhat : ℝ) + 1))
 theorem trackingM2HatEigenvalue_def (Lhat : ℕ) (φtilde : ℝ) (j : Fin Lhat) :
@@ -616,7 +616,7 @@ private lemma exists_eigenvector_expansion (Lhat : ℕ) [NeZero Lhat] (w : Fin L
   exact ⟨U⁻¹ *ᵥ w, by rw [← hmul, Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ hdet,
     Matrix.one_mulVec]⟩
 
-/-- Complete eigenvalue set of `M̂_2` (Equation (5.11)):
+/-- Complete eigenvalue set of `M̂_2` (Equation (5.18)):
 `spectrum ℝ (trackingM2Hat Lhat φ̃) = {ξ̂_j | j : Fin L̂}`. -/
 theorem spectrum_real_trackingM2Hat (Lhat : ℕ) [NeZero Lhat] (φtilde : ℝ) :
     spectrum ℝ (trackingM2Hat Lhat φtilde) =
@@ -700,7 +700,7 @@ theorem re_quadForm_trackingM2_gt (Lhat : ℕ) [NeZero Lhat] {φtilde : ℝ}
   · linarith [quadForm_trackingM2_gt_real Lhat h0 h1 (w := fun j ↦ (v j).re)
       (fun h ↦ hre (congrFun h i)), hge (fun j ↦ (v j).im)]
 
-/-- **Lemma 5.3** (`\label{lmm:paraopt:M2eig}`, `src/proof-tr/proof-tr.tex:137-155`):
+/-- **Lemma 5.3** (`src/proof-tr/proof-tr.tex:137-155`):
 when `0 < φ̃ < 1`, every eigenvalue `ξ` of `M_2` satisfies `(1 - φ̃)² < ξ`. -/
 theorem trackingM2_eigenvalue_gt_sq_one_sub (Lhat : ℕ) [NeZero Lhat] {φtilde : ℝ}
     (h0 : 0 < φtilde) (h1 : φtilde < 1) {ξ : ℝ} (hξ : ξ ∈ spectrum ℝ (trackingM2 Lhat φtilde)) :
@@ -722,7 +722,7 @@ theorem lt_eigenvalues_trackingM2 (Lhat : ℕ) [NeZero Lhat] {φtilde : ℝ}
 /-! ### Section 5.3 & Theorem 3.6: Tracking Convergence Factor Bound and Erratum 3 -/
 
 /-- Single-mode tracking convergence bound `√(((φ̃ - φ)² + (ψ̃ - ψ)²) / ((1 - φ̃)² + ψ̃²))`
-in Equation (3.14). -/
+in Equation (3.17). -/
 noncomputable def trackingModalBound (φ ψ φtilde ψtilde : ℝ) : ℝ :=
   Real.sqrt (((φtilde - φ) ^ 2 + (ψtilde - ψ) ^ 2) / ((1 - φtilde) ^ 2 + ψtilde ^ 2))
 theorem trackingModalBound_def (φ ψ φtilde ψtilde : ℝ) : trackingModalBound φ ψ φtilde ψtilde =
@@ -747,7 +747,7 @@ theorem trackingModalBound_pos_iff {φ ψ φtilde ψtilde : ℝ}
     sq_eq_zero_iff.mp (le_antisymm (by nlinarith [sq_nonneg (φtilde - φ)]) (sq_nonneg _))
   exact hne (Prod.ext (sub_eq_zero.mp h1) (sub_eq_zero.mp h2))
 
-/-- Global tracking convergence bound `ρ*` across `M` spatial modes (Theorem 3.6, Eq. (3.14)). -/
+/-- Global tracking convergence bound `ρ*` across `M` spatial modes (Theorem 3.6, Eq. (3.17)). -/
 noncomputable def trackingRhoStar {M : ℕ} [NeZero M] (φ ψ φtilde ψtilde : Fin M → ℝ) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty
     (fun m : Fin M ↦ trackingModalBound (φ m) (ψ m) (φtilde m) (ψtilde m))
@@ -772,7 +772,7 @@ theorem trackingRhoStar_nonneg {M : ℕ} [NeZero M] (φ ψ φtilde ψtilde : Fin
     ((Finset.le_sup' (fun m : Fin M ↦ trackingModalBound (φ m) (ψ m) (φ m) (ψ m))
       (Finset.mem_univ (0 : Fin M))).trans_eq' (by simp))
 
-/-- Equation (5.7) (`src/proof-tr/proof-tr.tex:113-116`): Rayleigh expression for `‖μ‖²`. -/
+/-- Equation (5.14) (`src/proof-tr/proof-tr.tex:113-116`): Rayleigh expression for `‖μ‖²`. -/
 theorem exists_rayleigh_quotient_trackingModalIterMatrix (Lhat : ℕ) (φtilde ψtilde φ ψ : ℝ)
     {μ : ℂ}
     (hμ : μ ∈ spectrum ℂ ((trackingModalIterMatrix Lhat φtilde ψtilde φ ψ).map Complex.ofReal)) :
@@ -815,7 +815,7 @@ theorem exists_rayleigh_quotient_trackingModalIterMatrix (Lhat : ℕ) (φtilde �
   exact ⟨v, hv, hden_pos, hnorm⟩
 
 /-- Strict modal spectral radius bound `ρ(S_σ) < trackingModalBound φ ψ φ̃ ψ̃` whenever
-`0 < φ̃ < 1` and `(φ̃, ψ̃) ≠ (φ, ψ)` (Equation (5.9)). -/
+`0 < φ̃ < 1` and `(φ̃, ψ̃) ≠ (φ, ψ)` (Equation (5.16)). -/
 theorem realSpectralRadius_trackingModalIterMatrix_lt_trackingModalBound (Lhat : ℕ) [NeZero Lhat]
     {φ ψ φtilde ψtilde : ℝ} (h0 : 0 < φtilde) (h1 : φtilde < 1)
     (hne : (φtilde, ψtilde) ≠ (φ, ψ)) :
@@ -848,7 +848,7 @@ theorem realSpectralRadius_trackingModalIterMatrix_lt_trackingModalBound (Lhat :
     _ < _ := mul_lt_mul_of_pos_left hden_lt hnum_pos
 
 /-- Unconditional modal spectral radius bound `ρ(S_σ) ≤ trackingModalBound φ ψ φ̃ ψ̃`
-when `0 < φ̃ < 1` (Equation (5.9), non-strict general case). -/
+when `0 < φ̃ < 1` (Equation (5.16), non-strict general case). -/
 theorem realSpectralRadius_trackingModalIterMatrix_le_trackingModalBound (Lhat : ℕ) [NeZero Lhat]
     (φ ψ : ℝ) {φtilde : ℝ} (ψtilde : ℝ) (h0 : 0 < φtilde) (h1 : φtilde < 1) :
     realSpectralRadius (trackingModalIterMatrix Lhat φtilde ψtilde φ ψ) ≤
@@ -880,8 +880,8 @@ theorem realSpectralRadius_trackingIterMatrix_le_trackingRhoStar
   exact (realSpectralRadius_trackingModalIterMatrix_le_trackingModalBound
     Lhat (φ m) (ψ m) (ψtilde m) h0 h1).trans (le_trackingRhoStar φ ψ φtilde ψtilde m)
 
-/-- **Theorem 3.6 (sharp strict bound)** (`\label{thm:conv:conv:tr-gen}`,
-`src/conv/conv.tex:3-11`): if `∃ m, (φ̃_m, ψ̃_m) ≠ (φ_m, ψ_m)`, then `ρ < ρ*`. -/
+/-- **Theorem 3.6 (sharp strict bound)** (`src/conv/conv.tex:3-11`):
+if `∃ m, (φ̃_m, ψ̃_m) ≠ (φ_m, ψ_m)`, then `ρ < ρ*`. -/
 theorem realSpectralRadius_trackingIterMatrix_lt_trackingRhoStar
     (hsim : IsSimultaneousEigenbasis V K Φ Ψ Φtilde Ψtilde σ φ ψ φtilde ψtilde)
     (hadm : ∀ m : Fin M, IsAdmissibleModalPair (φ m) (ψ m) (φtilde m) (ψtilde m))

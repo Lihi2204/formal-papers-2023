@@ -23,7 +23,7 @@ public import Papers.arxiv_2305_01570.InfiniteCounterexample
 This module upgrades the countably infinite counterexample `(infCounterGraph, infCounterPlacement)`
 to a genuine TP-framework (for Theorem 1.24 of Grasegger and Legerský, `arXiv:2305.01570v2`) and
 constructs a countably infinite $\mathcal{C}_2$-symmetric TP-framework counterexample (for
-Proposition 2.5 and Theorem 2.10), all proved under standard Lean axioms:
+Proposition 2.5 and Theorem 2.11), all proved under standard Lean axioms:
 
 * **Part 1 (Infinite TP-Framework)**:
   - `infCounterGraph_tpComplex_simplyConnected`: simple connectedness of
@@ -516,6 +516,7 @@ section SymmetricInfiniteTPFramework
 /-- The countably infinite $\mathcal{C}_2$-symmetric graph on `Bool × (ℕ × Fin 4)` obtained from
 two copies of `infCounterGraph` by adding all four cross-edges between `{(false, vA 0),
 (false, vF 0)}` and `{(true, vA 0), (true, vF 0)}` to form a central $K_4$. -/
+@[nolint defsWithUnderscore]
 def symCounterGraph : SimpleGraph (Bool × (ℕ × Fin 4)) where
   Adj u v :=
     (u.1 = v.1 ∧ infCounterGraph.Adj u.2 v.2) ∨
@@ -556,6 +557,7 @@ private theorem symCounterGraph_adj_of_hub {u v : Bool × (ℕ × Fin 4)} (hne :
   · exact Or.inr ⟨hb, hu, hv⟩
 
 /-- The fixed-point-free $\mathcal{C}_2$-symmetry of `symCounterGraph` swapping the two copies. -/
+@[nolint defsWithUnderscore]
 def symCounterC2 : CnSymmetry symCounterGraph 2 where
   hn := le_rfl
   ω :=
@@ -583,6 +585,7 @@ theorem symCounterC2_omega_apply (p : Bool × (ℕ × Fin 4)) :
     symCounterC2.ω p = (!p.1, p.2) := by rfl
 
 /-- Horizontal translation vector `(-2, 0)` separating the two symmetric copies. -/
+@[nolint defsWithUnderscore]
 def shiftVec : EuclideanSpace ℝ (Fin 2) :=
   !₂[-2, 0]
 
@@ -590,6 +593,7 @@ def shiftVec : EuclideanSpace ℝ (Fin 2) :=
 @[simp] theorem shiftVec_one : shiftVec 1 = 0 := by rfl
 
 /-- Explicit $\mathcal{C}_2$-symmetric continuous 1-parameter family of placements on $[0, 1)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def symCounterPath (t : ℝ) : Bool × (ℕ × Fin 4) → EuclideanSpace ℝ (Fin 2)
   | (false, x) => infCounterPath t x + shiftVec
   | (true, x) => -(infCounterPath t x + shiftVec)
@@ -601,6 +605,7 @@ noncomputable def symCounterPath (t : ℝ) : Bool × (ℕ × Fin 4) → Euclidea
     symCounterPath t (true, x) = -(infCounterPath t x + shiftVec) := by rfl
 
 /-- The initial $\mathcal{C}_2$-symmetric placement `symCounterPath 0`. -/
+@[nolint defsWithUnderscore]
 noncomputable def symCounterPlacement : Bool × (ℕ × Fin 4) → EuclideanSpace ℝ (Fin 2) :=
   symCounterPath 0
 

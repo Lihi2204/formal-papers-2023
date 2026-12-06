@@ -17,7 +17,7 @@ public import Papers.arxiv_2307_00078.FarFieldDerivatives
 # Far-Field $3 \times 3$ Localization Limits and Appendix A Unestimability
 
 Formalizes the single-parameter far-field theoretical limits of `arXiv:2307.00078v1`
-(Section II-B, Section IV Table 1, Section V, and Appendix A `\label{appendix_joint_estimation}`):
+(Section II-B, Section IV Table 1, Section V, and Appendix A, `lines 714–737`):
 
 1. **Appendix A Theorem (`farField_sourceOrientation_efim_eq_zero`)**: Under the far-field model
    with any time-invariant transmit beam $\mathbf{F}_t \mathbf{x}_t = \mathbf{w}$ satisfying
@@ -41,7 +41,12 @@ Formalizes the single-parameter far-field theoretical limits of `arXiv:2307.0007
 - `Papers.arxiv_2307_00078.farField_sourceOrientation_efim_eq_zero`,
   `Papers.arxiv_2307_00078.farField_sourceOrientation_efim_eq_zero_of_identity`: Appendix A
   vanishing of $\mathbf{J}_{\mathbf{\Phi}_B}^{\mathrm{e}}$ under time-invariant / identity
-  beamforming.
+  beamforming with non-null array response $\mathbf{a}_{BU}^H \mathbf{w} \neq 0$.
+- `Papers.arxiv_2307_00078.farField_sourceOrientation_not_isEstimable`,
+  `Papers.arxiv_2307_00078.farField_sourceOrientation_not_isEstimable_of_identity`: unconditional
+  unestimability (`¬ isEstimable`) and rank ceiling `≤ 2` of
+  $\mathbf{J}_{\mathbf{\Phi}_B}^{\mathrm{e}}$ without requiring the non-null array-response
+  condition $\mathbf{a}_{BU}^H \mathbf{w} \neq 0$.
 - `Papers.arxiv_2307_00078.exists_farFieldSourceEuler_linDep`,
   `Papers.arxiv_2307_00078.exists_farFieldDestEuler_linDep`: passive-rotation linear
   dependence of far-field Euler-angle signal derivatives.
@@ -57,7 +62,7 @@ Formalizes the single-parameter far-field theoretical limits of `arXiv:2307.0007
 
 - `main.tex` Section II-B (`lines 519–524`), Section IV
   (`Table 1`, `lines 670–710`), Section V (`lines 711–712`), and Appendix A
-  (`\label{appendix_joint_estimation}`, `lines 714–737`).
+  (Eq. `(11)`, `lines 714–737`).
 -/
 
 public section
@@ -77,8 +82,13 @@ response $\mathbf{a}_{BU}^H \mathbf{w} \neq 0$, the $3 \times 3$ source-orientat
 $\mathbf{J}_{\mathbf{\Phi}_B}^{\mathrm{e}}$ (with nuisance parameters
 $[\beta_{\mathrm{R}}, \beta_{\mathrm{I}}]^T$) vanishes identically. Consequently,
 $\mathbf{J}_{\mathbf{\Phi}_B}^{\mathrm{e}}$ is not positive definite (`¬ isEstimable`), so the
-source orientation $\mathbf{\Phi}_B$ cannot be estimated under time-invariant precoding in the
-far-field. -/
+$\mathbf{\Phi}_B$ cannot be estimated without beamforming in the far-field. The hypothesis `hbeam`
+($\mathbf{a}_{BU}^H \mathbf{w} \neq 0$) is omitted in `main.tex` Appendix A (`Eq. (11)`), but is
+mathematically required for $[\mathbf{J}_{\beta_{\mathrm{R}}}]^{-1}$ to exist and for
+$\mathbf{J}_{\mathbf{\Phi}_B}^{\mathrm{e}} = \mathbf{0}$ (when $\mathbf{a}_{BU}^H \mathbf{w} = 0$,
+$\mathbf{J}_{\mathbf{\Phi}_B}^{\mathrm{e}}$ can be nonzero; see
+`erratum_appendixA_null_beam_efim_ne_zero`, while `¬ isEstimable (efim J)` still holds
+unconditionally by `farField_sourceOrientation_not_isEstimable`). -/
 theorem farField_sourceOrientation_efim_eq_zero {NB NU ND T : ℕ} (σSq : ℝ) (β : ℂ) (fc c lam : ℝ)
     (pB ΦB : Fin 3 → ℝ) (tildeSB : Fin NB → Fin 3 → ℝ)
     (pU ΦU : Fin 3 → ℝ) (tildeSU : Fin NU → Fin 3 → ℝ)
@@ -273,6 +283,56 @@ theorem farField_sourceOrientation_efim_rank_le_two {NB NU ND T : ℕ} {n : Type
   have hJeγ := efim_mulVec_eq_zero_of_linDep σSq
     (farFieldDerivSourceEuler β fc c lam pB ΦB tildeSB pU ΦU tildeSU F x) dμNuis γ hlin
   exact rank_le_two_of_mulVec_eq_zero hγ0 hJeγ
+
+/-- **Unconditional Appendix A Unestimability (`main.tex` lines 714–737)**:
+Even without the non-null array-response assumption $\mathbf{a}_{BU}^H \mathbf{w} \neq 0$
+(and even for arbitrary time-varying beamforming $\mathbf{F}_t, \mathbf{x}_t$ and any geometry
+$\mathbf{p}_B, \mathbf{p}_U$), the $3 \times 3$ far-field source-orientation EFIM
+$\mathbf{J}_{\mathbf{\Phi}_B}^{\mathrm{e}}$ has rank at most $2$ and is never positive
+definite (`¬ isEstimable (efim J)`). -/
+theorem farField_sourceOrientation_not_isEstimable {NB NU ND T : ℕ} {n : Type*} [Fintype n]
+    (σSq : ℝ) (β : ℂ) (fc c lam : ℝ)
+    (pB ΦB : Fin 3 → ℝ) (tildeSB : Fin NB → Fin 3 → ℝ)
+    (pU ΦU : Fin 3 → ℝ) (tildeSU : Fin NU → Fin 3 → ℝ)
+    (F : Fin T → Matrix (Fin NB) (Fin ND) ℂ) (x : Fin T → Fin ND → ℂ)
+    (dμNuis : n → Fin T → Fin NU → ℂ) :
+    let dμΦ := farFieldDerivSourceEuler β fc c lam pB ΦB tildeSB pU ΦU tildeSU F x
+    let J := gaussianFIM σSq (Sum.elim dμΦ dμNuis)
+    (efim J).rank ≤ 2 ∧ ¬ isEstimable (efim J) := by
+  dsimp only
+  by_cases hne : pU = pB
+  · have hlos : unitLOS pB pU = 0 := by
+      simp [unitLOS_def, hne]
+    have hdμ0 : ∀ k t u,
+        farFieldDerivSourceEuler β fc c lam pB ΦB tildeSB pU ΦU tildeSU F x k t u = 0 := by
+      intro k t u
+      simp [farFieldDerivSourceEuler_apply, farFieldP_def, hlos]
+    have hJeγ := efim_mulVec_eq_zero_of_linDep σSq
+      (farFieldDerivSourceEuler β fc c lam pB ΦB tildeSB pU ΦU tildeSU F x)
+      dμNuis (![1, 0, 0]) (fun t u ↦ by simp_rw [hdμ0]; simp)
+    have hγ0 : (![1, 0, 0] : Fin 3 → ℝ) ≠ 0 := by
+      intro h
+      simpa using congr_fun h 0
+    exact rank_le_two_of_mulVec_eq_zero hγ0 hJeγ
+  · exact farField_sourceOrientation_efim_rank_le_two σSq β fc c lam
+      pB ΦB tildeSB pU ΦU tildeSU F x dμNuis hne
+
+/-- Specialization of `farField_sourceOrientation_not_isEstimable` to identity beamforming
+$\mathbf{F}_t = \mathbf{I}_{N_B}$ ($N_D = N_B$) with constant pilot $\mathbf{x}$ and unknown
+complex path gain $[\beta_{\mathrm{R}}, \beta_{\mathrm{I}}]^T$, without requiring
+$\mathbf{a}_{BU}^H \mathbf{x} \neq 0$. -/
+theorem farField_sourceOrientation_not_isEstimable_of_identity {NB NU T : ℕ} (σSq : ℝ) (β : ℂ)
+    (fc c lam : ℝ) (pB ΦB : Fin 3 → ℝ) (tildeSB : Fin NB → Fin 3 → ℝ)
+    (pU ΦU : Fin 3 → ℝ) (tildeSU : Fin NU → Fin 3 → ℝ) (x : Fin NB → ℂ) :
+    let F : Fin T → Matrix (Fin NB) (Fin NB) ℂ := fun _ ↦ 1
+    let xT : Fin T → Fin NB → ℂ := fun _ ↦ x
+    let dμΦ := farFieldDerivSourceEuler β fc c lam pB ΦB tildeSB pU ΦU tildeSU F xT
+    let dμR := farFieldDerivBetaRe fc c lam pB ΦB tildeSB pU ΦU tildeSU F xT
+    let dμI := farFieldDerivBetaIm fc c lam pB ΦB tildeSB pU ΦU tildeSU F xT
+    let J := gaussianFIM σSq (Sum.elim dμΦ (fun b : Fin 2 ↦ if b = 0 then dμR else dμI))
+    (efim J).rank ≤ 2 ∧ ¬ isEstimable (efim J) :=
+  farField_sourceOrientation_not_isEstimable σSq β fc c lam pB ΦB tildeSB pU ΦU tildeSU
+    (fun _ ↦ 1) (fun _ ↦ x) _
 
 /-- **Far-Field 2D Orientation Rank Limit (Destination Orientation $\mathbf{\Phi}_U$)**:
 Under the far-field model with arbitrary beamforming $\mathbf{F}_t$, the $3 \times 3$

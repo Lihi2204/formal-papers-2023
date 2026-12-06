@@ -120,7 +120,7 @@ both equations of the linearized system hold). -/
 theorem mi_linearization_deriv {N : ℕ} [NeZero N] {k γ δ L Astar : ℝ}
     (hL : L ≠ 0) (hbal : γ + δ * Astar ^ 2 = 0) (K : ℕ) (t : ℝ)
     (b b' ψ ψ' : ZMod N → ℝ) (n : ZMod N) :
-    let h := 2 * L / (N : ℝ)
+    (let h := 2 * L / (N : ℝ)
     let q := (K : ℝ) * Real.pi / L
     let ω := planeWaveDispFreq k h q Astar
     let θ : ZMod N → ℝ := fun m ↦ q * latticeCoord L m - ω * t
@@ -141,7 +141,7 @@ theorem mi_linearization_deriv {N : ℕ} [NeZero N] {k γ δ L Astar : ℝ}
       (((miLinearEq1 k h q Astar b ψ ψ' n : ℝ) : ℂ) +
         Complex.I * ((miLinearEq2 k δ h q Astar b b' ψ n : ℝ) : ℂ)) 0 ∧
     (deriv res 0 = 0 ↔
-      miLinearEq1 k h q Astar b ψ ψ' n = 0 ∧ miLinearEq2 k δ h q Astar b b' ψ n = 0) := by
+      miLinearEq1 k h q Astar b ψ ψ' n = 0 ∧ miLinearEq2 k δ h q Astar b b' ψ n = 0)) := by
   intro h q ω θ u du res
   have hshift_p : Complex.exp (Complex.I * ((θ (n + 1) - θ n : ℝ) : ℂ)) =
       Complex.exp (Complex.I * ((q * h : ℝ) : ℂ)) := by

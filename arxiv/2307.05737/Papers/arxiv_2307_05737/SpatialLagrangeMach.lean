@@ -44,9 +44,11 @@ unsigned-angle and sign-branch discrepancies.
 * `spatialProjCoeff`, `spatialProjCoeff_eq_mul_inner`: repaired piecewise virtual-displacement
   projection coefficient `c_{i, j0k}` matching `δ * ⟪u(A₀, Aᵢ), u(A₀, Aⱼ)⟫`.
 * `vecCross`, `adaptedAxis0`, `adaptedAxis1`, `adaptedAxis2`, `elevationAngle`, `azimuthAngle`,
-  `adaptedFrame_spherical_coords`, `adaptedFrame_inner_spherical`: adapted orthonormal frame in
-  `ℝ³` placing `u(A₀, A_{j₁}) = (1, 0, 0)`, `u(A₀, A_{j₂}) = (cos α₁₀₂, sin α₁₀₂, 0)`, and
-  arbitrary unit rays in signed spherical coordinates `(cos α cos ω, cos α sin ω, sin α)`.
+  `adaptedFrame_orthonormal`, `adaptedFrame_axis0_coords`, `adaptedFrame_axis1_coords`,
+  `orthonormal_triple_spherical_coords`, `unitVec_spherical_expansion`, `inner_spherical_eq`:
+  adapted orthonormal frame in `ℝ³` placing `u(A₀, A_{j₁}) = (1, 0, 0)`,
+  `u(A₀, A_{j₂}) = (cos α₁₀₂, sin α₁₀₂, 0)`, and arbitrary unit rays in signed spherical
+  coordinates `(cos α cos ω, cos α sin ω, sin α)`.
 * `sum_cos_cos_eq_zero_of_directional`, `sum_cos_sin_eq_zero_of_directional`,
   `sum_sin_elevation_eq_zero_of_directional`, `spherical_system_implies_balancing`,
   `dalembertLagrangeMach_spatial_of_noncoplanar`: full faithful spherical-coordinate derivation of
@@ -57,23 +59,22 @@ unsigned-angle and sign-branch discrepancies.
   Fermat problem.
 * `regularTetrahedron_spatial_witness`, `regularTetrahedron_unsigned_elevation_sum_sin_ne_zero`,
   `spatialProjCoeff_raw_neg_branch_ne_inner`: concrete regular-tetrahedron witness and Section 3
-  errata counterexamples.
+  counterexamples.
 
 ## Source correspondence
 
 * `main.tex` (`arXiv:2307.05737v1`), Section 3 (lines 214–366):
   projection traces `A_{k, i0j}`, `A_{0'', (0k', i0j)}`, `A_{0''', 0k'}` (lines 221–233),
-  Theorem 3, spherical
-  coordinate system (`\label{spherical1102}`–`\label{spherical3102}`), and scalar equilibrium
-  equations.
+  Theorem 3 (`main.tex:239–244`, Eq. (3.1)), spherical coordinate system (Eqs. (3.9)–(3.11)),
+  and scalar equilibrium equations (Eqs. (3.7), (3.14), (3.15)).
 
 ## Formalization Notes
 
 * In `main.tex:227, 353`, defining `α_{k, 102}` as the unsigned angle
-  `∠ Aₖ A₀ A_{k, 102} ∈ [0, π/2]` makes `sin α_{k, 102} ≥ 0`, refuting equation on the regular
+  `∠ Aₖ A₀ A_{k, 102} ∈ [0, π/2]` makes `sin α_{k, 102} ≥ 0`, refuting Eq. (3.15) on the regular
   tetrahedron equilibrium (`regularTetrahedron_unsigned_elevation_sum_sin_ne_zero`). Replacing
   `α_{k, 102}` by the signed elevation angle `Real.arcsin ⟪u(A₀, Aₖ), e₂⟫ ∈ [-π/2, π/2]` repairs
-  the spherical representation and equation.
+  the spherical representation and Eq. (3.15).
 * In `main.tex:231`, the negative-projection branch of `c_{i, j0k}` negates
   `cos ω_{i, j0k} cos α_{i, j0k}` without replacing `ω_{i, j0k}` by the reflected angle
   `π - ω_{i, j0k}`, yielding the opposite sign on obtuse angles
@@ -103,6 +104,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 /-- The linear subspace spanned by the two ray vectors `Aᵢ - A₀` and `Aⱼ - A₀` (direction space of
 the plane `△ Aᵢ A₀ Aⱼ`). -/
+@[nolint defsWithUnderscore]
 def planeSubspace (A₀ Aᵢ Aⱼ : E) : Submodule ℝ E :=
   Submodule.span ℝ ({Aᵢ - A₀, Aⱼ - A₀} : Set E)
 
@@ -127,6 +129,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 
 /-- Orthogonal projection trace `A_{k, i0j}` of a point `P` onto the plane through `A₀` spanned by
 `Aᵢ - A₀` and `Aⱼ - A₀`. -/
+@[nolint defsWithUnderscore]
 def orthProjOntoPlane (A₀ Aᵢ Aⱼ P : E) : E :=
   A₀ + (planeSubspace A₀ Aᵢ Aⱼ).starProjection (P - A₀)
 
@@ -170,6 +173,7 @@ theorem inner_orthProjOntoPlane_sub_right (A₀ Aᵢ Aⱼ P : E) :
 /-- First step of the Section 3 projection chain (`A_{0'', (0k', i0j)}`): orthogonal projection of
 `virtualStep A₀ Aⱼ δ` onto the line through `A₀` and the reflection of
 `orthProjOntoPlane A₀ Aᵢ Aⱼ Aₖ` across `A₀`. -/
+@[nolint defsWithUnderscore]
 def spatialLineProj (A₀ Aᵢ Aⱼ Aₖ : E) (δ : ℝ) : E :=
   orthProjOntoLine A₀ (reflectPoint A₀ (orthProjOntoPlane A₀ Aᵢ Aⱼ Aₖ)) (virtualStep A₀ Aⱼ δ)
 
@@ -182,6 +186,7 @@ theorem spatialLineProj_def (A₀ Aᵢ Aⱼ Aₖ : E) (δ : ℝ) :
 
 /-- Second step of the Section 3 projection chain (`A_{0''', 0k'}`): orthogonal projection of
 `spatialLineProj A₀ Aᵢ Aⱼ Aₖ δ` onto the line through `A₀` and `reflectPoint A₀ Aₖ`. -/
+@[nolint defsWithUnderscore]
 def spatialTwoStepProj (A₀ Aᵢ Aⱼ Aₖ : E) (δ : ℝ) : E :=
   orthProjOntoLine A₀ (reflectPoint A₀ Aₖ) (spatialLineProj A₀ Aᵢ Aⱼ Aₖ δ)
 
@@ -275,6 +280,7 @@ theorem spatialTwoStepProj_eq {A₀ Aᵢ Aⱼ Aₖ : E} (hAⱼ : Aⱼ ≠ A₀) 
 (`main.tex:231–233`): when `spatialTwoStepProj A₀ Aₖ Aⱼ Aᵢ δ ∉ segment ℝ A₀ Aᵢ`, the azimuth
 angle is taken to the reflected projected ray `reflectPoint A₀ (orthProjOntoPlane A₀ Aₖ Aⱼ Aᵢ)`
 with a leading minus sign; otherwise the direct azimuth angle is used. -/
+@[nolint defsWithUnderscore]
 def spatialProjCoeff (A₀ Aᵢ Aⱼ Aₖ : E) (δ : ℝ) : ℝ :=
   @ite ℝ (spatialTwoStepProj A₀ Aₖ Aⱼ Aᵢ δ ∈ segment ℝ A₀ Aᵢ)
     (Classical.propDecidable _)
@@ -327,6 +333,7 @@ section AdaptedSphericalFrame
 
 /-- Three-dimensional Euclidean cross product on `EuclideanSpace ℝ (Fin 3)`, wrapping
 `Matrix.crossProduct`. -/
+@[nolint defsWithUnderscore]
 def vecCross (u v : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin 3) :=
   WithLp.toLp 2 (crossProduct (WithLp.ofLp u) (WithLp.ofLp v))
 
@@ -368,6 +375,7 @@ theorem norm_vecCross_of_orthonormal {u v : EuclideanSpace ℝ (Fin 3)}
 
 /-- First basis vector `e₀ = u₁` of the orthonormal frame adapted to two non-collinear unit
 vectors `u₁, u₂` in `ℝ³`. -/
+@[nolint defsWithUnderscore]
 def adaptedAxis0 (u₁ : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin 3) :=
   u₁
 
@@ -376,6 +384,7 @@ theorem adaptedAxis0_def (u₁ : EuclideanSpace ℝ (Fin 3)) : adaptedAxis0 u₁
   rw [adaptedAxis0]
 
 /-- Second basis vector `e₁` obtained by Gram-Schmidt orthogonalization of `u₂` against `u₁`. -/
+@[nolint defsWithUnderscore]
 def adaptedAxis1 (u₁ u₂ : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin 3) :=
   ‖u₂ - ⟪u₂, u₁⟫ • u₁‖⁻¹ • (u₂ - ⟪u₂, u₁⟫ • u₁)
 
@@ -385,6 +394,7 @@ theorem adaptedAxis1_def (u₁ u₂ : EuclideanSpace ℝ (Fin 3)) :
   rw [adaptedAxis1]
 
 /-- Third basis vector `e₂ = e₀ × e₁` normal to the plane spanned by `u₁` and `u₂`. -/
+@[nolint defsWithUnderscore]
 def adaptedAxis2 (u₁ u₂ : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin 3) :=
   vecCross (adaptedAxis0 u₁) (adaptedAxis1 u₁ u₂)
 
@@ -395,6 +405,7 @@ theorem adaptedAxis2_def (u₁ u₂ : EuclideanSpace ℝ (Fin 3)) :
 
 /-- Signed elevation angle `α ∈ [-π/2, π/2]` of a unit vector `u` relative to the plane with unit
 normal `e₂`. -/
+@[nolint defsWithUnderscore]
 def elevationAngle (e₂ u : EuclideanSpace ℝ (Fin 3)) : ℝ :=
   Real.arcsin ⟪u, e₂⟫
 
@@ -405,6 +416,7 @@ theorem elevationAngle_def (e₂ u : EuclideanSpace ℝ (Fin 3)) :
 
 /-- Oriented azimuthal angle `ω ∈ (-π, π]` of the orthogonal projection of `u` onto the plane
 spanned by `(e₀, e₁)`. -/
+@[nolint defsWithUnderscore]
 def azimuthAngle (e₀ e₁ u : EuclideanSpace ℝ (Fin 3)) : ℝ :=
   Complex.arg ⟨⟪u, e₀⟫, ⟪u, e₁⟫⟩
 
@@ -631,7 +643,7 @@ section SpatialMain
 
 variable {ι : Type*}
 
-/-- First scalar equilibrium equation (`\label{sumcosr3bis}`, `main.tex:357`): evaluating the
+/-- First scalar equilibrium equation (Eq. (3.7), `main.tex:288, 357`): evaluating the
 directional virtual-work equation at `j₁` yields `∑ k ∈ s, b k * (cos α_k * cos ω_k) = 0`. -/
 theorem sum_cos_cos_eq_zero_of_directional {s : Finset ι} {b : ι → ℝ}
     {A : ι → EuclideanSpace ℝ (Fin 3)} {A₀ : EuclideanSpace ℝ (Fin 3)} {j₁ j₂ : ι}
@@ -653,7 +665,7 @@ theorem sum_cos_cos_eq_zero_of_directional {s : Finset ι} {b : ι → ℝ}
   obtain ⟨hkx, _, _⟩ := orthonormal_triple_spherical_coords he0 he1 he2 h01 h02 h12 huk
   rw [← hkx, adaptedAxis0_def]
 
-/-- Second scalar equilibrium equation (`\label{sumcossin102r3}`, `main.tex:341, 359`): substituting
+/-- Second scalar equilibrium equation (Eq. (3.14), `main.tex:340, 359`): substituting
 the spherical inner product with `u(A₀, A_{j₂})` and cancelling `sin α₁₀₂ ≠ 0` yields
 `∑ k ∈ s, b k * (cos α_k * sin ω_k) = 0`. -/
 theorem sum_cos_sin_eq_zero_of_directional {s : Finset ι} {b : ι → ℝ}
@@ -714,7 +726,7 @@ theorem sum_cos_sin_eq_zero_of_directional {s : Finset ι} {b : ι → ℝ}
     nlinarith
   exact (mul_eq_zero.mp hexpand.symm).resolve_left hsin_pos.ne'
 
-/-- Third scalar equilibrium equation (`\label{sumsin102r3}`, `main.tex:353, 361`): substituting the
+/-- Third scalar equilibrium equation (Eq. (3.15), `main.tex:352, 361`): substituting the
 spherical inner product with an out-of-plane ray `u(A₀, A_{j₃})` (`sin α₃ ≠ 0`) and the first two
 scalar equations yields `∑ k ∈ s, b k * sin α_k = 0`. -/
 theorem sum_sin_elevation_eq_zero_of_directional {s : Finset ι} {b : ι → ℝ}
@@ -793,8 +805,8 @@ theorem spherical_system_implies_balancing {e₀ e₁ e₂ : EuclideanSpace ℝ 
           ← Finset.sum_smul, ← Finset.sum_smul, ← Finset.sum_smul]
     _ = 0 := by rw [hsum_x, hsum_y, hsum_z, zero_smul, zero_smul, zero_smul, add_zero, add_zero]
 
-/-- **Spherical-coordinate proof of Theorem 3 (`\label{DalembertLagrangeMachR3}`,
-`main.tex:247–366`)** when three rays `j₁, j₂, j₃ ∈ s` are non-coplanar with `A₀`. -/
+/-- **Spherical-coordinate proof of Theorem 3 (`main.tex:247–366`)**
+when three rays `j₁, j₂, j₃ ∈ s` are non-coplanar with `A₀`. -/
 theorem dalembertLagrangeMach_spatial_of_noncoplanar {s : Finset ι} {b : ι → ℝ}
     {A : ι → EuclideanSpace ℝ (Fin 3)} {A₀ : EuclideanSpace ℝ (Fin 3)} {j₁ j₂ j₃ : ι}
     (hsep : ∀ i ∈ s, A₀ ≠ A i) (hj₁ : j₁ ∈ s) (hj₂ : j₂ ∈ s) (hj₃ : j₃ ∈ s)
@@ -811,7 +823,7 @@ theorem dalembertLagrangeMach_spatial_of_noncoplanar {s : Finset ι} {b : ι →
     (sum_cos_sin_eq_zero_of_directional hsep hj₁ hj₂ hnc12 hdir)
     (sum_sin_elevation_eq_zero_of_directional hsep hj₁ hj₂ hj₃ hnc12 hnc3 hdir)
 
-/-- **Unconditional Theorem 3 in `ℝ³` (`\label{DalembertLagrangeMachR3}`, `main.tex:239–244`).**
+/-- **Unconditional Theorem 3 in `ℝ³` (`main.tex:239–244`).**
 D'Alembert-Lagrange static equilibrium for the three-dimensional Lagrange-Mach pulley construction
 implies `∑ i ∈ s, b i • unitVec A₀ (A i) = 0` for every configuration avoiding the anchor points,
 reducing to the spherical-coordinate proof in the non-coplanar case and holding equally in
@@ -1009,7 +1021,7 @@ On the regular tetrahedron equilibrium around `A₀ = 0` with equal unit weights
 `α_{k, 01}` as the unsigned angle
 `InnerProductGeometry.angle (A k - 0) (orthProjOntoPlane 0 (A 0) (A 1) (A k) - 0)`
 in `[0, π]` makes every `sin α_{k, 01} ≥ 0` with `sin α_{2, 01} > 0`, so
-`∑ k : Fin 4, (1 : ℝ) * Real.sin α_{k, 01} ≠ 0`, refuting equation unless
+`∑ k : Fin 4, (1 : ℝ) * Real.sin α_{k, 01} ≠ 0`, refuting Eq. (3.15) unless
 signed elevation angles `elevationAngle` in `[-π/2, π/2]` are used. -/
 theorem regularTetrahedron_unsigned_elevation_sum_sin_ne_zero :
     let A := regularTetrahedronVertex

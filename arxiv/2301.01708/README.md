@@ -33,9 +33,9 @@ standing convention.)*
   $2x < \sqrt{6} < \xi_2(P_6^c)$.
 - **Counterexamples**:
   - `Papers.arxiv_2301_01708.exists_counterexample_thm_2_6_misprinted_cubic`
-    (`Papers/arxiv-2301.01708/AdjacencySecondEigenvalue.lean`)
+    (`Papers/arxiv_2301_01708/AdjacencySecondEigenvalue.lean`)
   - `Papers.arxiv_2301_01708.counterexample_thm_4_3_misprinted_cubic`
-    (`Papers/arxiv-2301.01708/SecondLargestComplement.lean`)
+    (`Papers/arxiv_2301_01708/SecondLargestComplement.lean`)
 - **Formalization**: `hofmeisterCubic s = X^3 + X^2 - C (s + 1) * X - C s` and its unique
   positive root `hofmeisterRoot s` in `HofmeisterOdd.lean`, used in
   `adjSecondEigenvalue_endStarTree_five_eq_hofmeisterRoot`,
@@ -65,7 +65,7 @@ standing convention.)*
 - **Counterexamples**:
   - `Papers.arxiv_2301_01708.counterexample_lemma_2_2_treeT3_two_two`
   - `Papers.arxiv_2301_01708.exists_counterexample_lemma_2_2_cospectral_eight`
-    (`Papers/arxiv-2301.01708/LowerTreeEnergyOrdering.lean`)
+    (`Papers/arxiv_2301_01708/LowerTreeEnergyOrdering.lean`)
 - **Formalization**: `energy_endStarTree_four_le_of_not_iso_four_smallest` (weak inequality for
   all $n \ge 6$), `energy_endStarTree_four_eq_iff_of_not_iso_four_smallest` (equality iff
   $n = 8 \land T \cong T_{8,3}^{2,2}$), `lower_tree_energy_ordering_chain_of_ne_eight` (strict
@@ -85,12 +85,14 @@ standing convention.)*
   $\xi_2((T_{n,3}^{0, n - 4})^c) = \sqrt{(4n + 1 - \sqrt{(4n + 1)^2 - 64(n - 3)}) / 2}$, whereas the
   printed formula in Corollary 4.1 places $2$ outside the square root instead of $/ 2$ inside. At
   $n = 4$ on $T_{4,3}^{0,0} \cong P_4$, $\xi_2((T_{4,3}^{0,0})^c) = 1 < 2\sqrt{2}$. *(Note also
-  that Theorem 4.1 line 366 and proof line 409 display the balanced superscripts as
+  that Theorem 3.1 line 251, Theorem 4.1 line 366, and Theorem 5.1 line 460 display the second
+  chain term as $T_{n,3}^{1, n - 3}$ instead of $T_{n,3}^{1, n - 5}$, and Theorem 4.1 line 366
+  and proof line 409 display the balanced superscripts as
   $\lfloor (n - 2)/2 \rfloor, \lceil (n - 2)/2 \rceil$ where Corollary 4.2 lines 398 and 401 use
   $\lfloor (n - 4)/2 \rfloor, \lceil (n - 4)/2 \rceil$ so that $a + b = n - 4$.)*
 - **Counterexample**:
   - `Papers.arxiv_2301_01708.counterexample_cor_4_1_printed_factor`
-    (`Papers/arxiv-2301.01708/SecondLargestComplement.lean`)
+    (`Papers/arxiv_2301_01708/SecondLargestComplement.lean`)
 - **Formalization**: `eccSecondEigenvalue_compl_ge_of_diam_eq_three` and
   `eccSecondEigenvalue_compl_eq_min_diam_three_iff` (`SecondLargestComplement.lean`).
 
@@ -108,7 +110,7 @@ standing convention.)*
   $\xi_2(P_{13}) \ge -6 + \sqrt{157} > 5 > \sqrt{20}$.
 - **Counterexample**:
   - `Papers.arxiv_2301_01708.counterexample_thm_4_3_uncomplemented`
-    (`Papers/arxiv-2301.01708/SecondLargestComplement.lean`)
+    (`Papers/arxiv_2301_01708/SecondLargestComplement.lean`)
 - **Formalization**: `eccSecondEigenvalue_compl_le_sqrt_two_mul`,
   `eccSecondEigenvalue_compl_eq_sqrt_two_mul_iff`, and
   `eccSecondEigenvalue_compl_eq_two_mul_hofmeisterRoot_of_iso` (`SecondLargestComplement.lean`).
@@ -142,7 +144,7 @@ standing convention.)*
 - **Counterexamples**:
   - `Papers.arxiv_2301_01708.counterexample_thm_5_2_and_5_3_order_five`
   - `Papers.arxiv_2301_01708.counterexample_thm_5_2_order_six`
-    (`Papers/arxiv-2301.01708/EnergyComplement.lean`)
+    (`Papers/arxiv_2301_01708/EnergyComplement.lean`)
 - **Formalized repairs**:
   - Theorem 5.2 for $n = 4$ and $n \ge 7$: `eccEnergy_compl_ge_treeT3_zero`,
     `eccEnergy_compl_eq_treeT3_zero_iff`; exact $n = 5$ minimizer: `eccEnergy_compl_min_order_five`,
@@ -152,7 +154,7 @@ standing convention.)*
     `eccEnergy_compl_eq_pathGraph_iff`; exact $n = 5$ maximizer: `eccEnergy_compl_max_order_five`,
     `eccEnergy_compl_eq_max_order_five_iff`.
   - Unconditional Nordhaus–Gaddum theorem for all $n \ge 4$: `eccEnergy_add_compl_ge`,
-    `eccEnergy_add_compl_eq_iff` (`Papers/arxiv-2301.01708/NordhausGaddumEnergy.lean`).
+    `eccEnergy_add_compl_eq_iff` (`Papers/arxiv_2301_01708/NordhausGaddumEnergy.lean`).
 
 ## Source & Attribution
 
@@ -193,20 +195,20 @@ standing convention.)*
 
 ## Module Map
 
-Umbrella entry point: `Papers/arxiv-2301.01708.lean` (`Papers.arxiv_2301_01708`).
+All modules reside in `Papers/arxiv_2301_01708/` under `namespace Papers.arxiv_2301_01708`.
 
 | Module | Mathematical contents |
 |:--- |:--- |
-| `Papers/arxiv-2301.01708/Defs.lean` | `eccMatrix`, ordered real $\mathcal{E}$-eigenvalues, $\xi_1$, $\xi_2$, $\xi_n$, $E_{\mathcal{E}}$, $\lambda_2$, equitable partitions and quotient matrix spectrum containment, end-star path trees $T_{n,3}^{a,b}$ (`treeT3`) and $D_{n,d}^{a,b}$ (`endStarTree`), diameter-$3$ tree classification |
-| `Papers/arxiv-2301.01708/TreeComplements.lean` | Connectedness of $T^c$ ($\mathrm{diam}(T) \ge 3$), exact identity $\mathcal{E}(T^c) = 2 A(T)$ for $\mathrm{diam}(T) \ge 4$, entrywise bound $2 A(T) \le \mathcal{E}(T^c)$ for $\mathrm{diam}(T) = 3$, exact $\mathcal{E}$-spectrum of $(T_{n,3}^{a,b})^c$ (Lemma 2.1) |
-| `Papers/arxiv-2301.01708/PathEnergyAndCoulson.lean` | Path adjacency energy $E_A(P_n)$ (Theorem 2.2), elementary cotangent lower bound, Lovász–Pelikán minimum $\lambda_1(T)$ (Theorem 2.3), acyclic Sachs matching identity, Coulson's integral quasi-order, Gutman's star/path tree energy bounds (Lemma 2.3) |
-| `Papers/arxiv-2301.01708/SpectralRadius.lean` | Hofmeister's second-maximum $\lambda_1(T)$ theorem (Theorem 2.4), Section 3 diameter-$3$ ordering and corollaries for $\xi_1(T^c)$, global minimum ($P_n^c$) and maximum ($(T_{n,3}^{0, n - 4})^c$) of $\xi_1(T^c)$, origin symmetry of $\mathrm{Spec}_{\mathcal{E}}(T^c)$, and global minimum and maximum of $\xi_n(T^c)$ |
-| `Papers/arxiv-2301.01708/HofmeisterOdd.lean` | Yuan's minimum $\lambda_2(T) \ge 1$ theorem (Theorem 2.5), `hofmeisterCubic`, `hofmeisterRoot`, and odd-order extremal trees for $\lambda_2(T)$ |
-| `Papers/arxiv-2301.01708/AdjacencySecondEigenvalue.lean` | Even-order extremal family $D_{2s+4,5}^{s-1,s-1}$ and complete Hofmeister maximum $\lambda_2(T)$ theorem (Theorem 2.6) |
-| `Papers/arxiv-2301.01708/LowerTreeEnergyOrdering.lean` | Characteristic polynomials and matching counts of $T_{n,3}^{a,b}$ and $T_{n,4}^{0, n - 5}$, unconditional diameter-$\ge 4$ lower energy bound, Gutman's lower tree energy ordering (Lemma 2.2), and the $n = 8$ cospectral exception $T_{8,3}^{2,2}$ |
-| `Papers/arxiv-2301.01708/TreeEccentricityEndpoint.lean` | Tree eccentricity endpoint formula $\varepsilon(x) = \max(d(x, v_0), d(x, v_d))$ and exact $\mathcal{E}$-spectra and energies of $T_{n,3}^{a,b}$ and $K_{1, n - 1}$ |
-| `Papers/arxiv-2301.01708/TreeEccentricitySecondEigenvalue.lean` | Minimum second largest $\mathcal{E}$-eigenvalue $\xi_2(T)$ among non-star trees (Theorem 2.7) |
-| `Papers/arxiv-2301.01708/TreeEccentricityBounds.lean` | Orthonormal variational bound and minimum $\mathcal{E}$-energy $E_{\mathcal{E}}(T)$ among trees on $n \ge 5$ vertices (Theorem 2.8) |
-| `Papers/arxiv-2301.01708/SecondLargestComplement.lean` | Section 4 diameter-$3$ ordering and corollaries for $\xi_2(T^c)$, global minimum and maximum of $\xi_2(T^c)$, and Nordhaus–Gaddum lower bound for $\xi_2(T) + \xi_2(T^c)$ |
-| `Papers/arxiv-2301.01708/EnergyComplement.lean` | Section 5 diameter-$3$ ordering and corollaries for $E_{\mathcal{E}}(T^c)$, exact $\mathcal{E}$-spectrum and energy of $(T_{n,4}^{0, n - 5})^c$ (Lemma 5.1), and global minimum and maximum of $E_{\mathcal{E}}(T^c)$ including exact $n = 5, 6$ minimizers and maximizers |
-| `Papers/arxiv-2301.01708/NordhausGaddumEnergy.lean` | Unconditional Nordhaus–Gaddum lower bound and equality characterization for $E_{\mathcal{E}}(T) + E_{\mathcal{E}}(T^c)$ across all $n \ge 4$ (Theorem 5.4) |
+| `Papers/arxiv_2301_01708/Defs.lean` | `eccMatrix`, ordered real $\mathcal{E}$-eigenvalues, $\xi_1$, $\xi_2$, $\xi_n$, $E_{\mathcal{E}}$, $\lambda_2$, equitable partitions and quotient matrix spectrum containment, end-star path trees $T_{n,3}^{a,b}$ (`treeT3`) and $D_{n,d}^{a,b}$ (`endStarTree`), diameter-$3$ tree classification |
+| `Papers/arxiv_2301_01708/TreeComplements.lean` | Connectedness of $T^c$ ($\mathrm{diam}(T) \ge 3$), exact identity $\mathcal{E}(T^c) = 2 A(T)$ for $\mathrm{diam}(T) \ge 4$, entrywise bound $2 A(T) \le \mathcal{E}(T^c)$ for $\mathrm{diam}(T) = 3$, exact $\mathcal{E}$-spectrum of $(T_{n,3}^{a,b})^c$ (Lemma 2.1) |
+| `Papers/arxiv_2301_01708/PathEnergyAndCoulson.lean` | Path adjacency energy $E_A(P_n)$ (Theorem 2.2), elementary cotangent lower bound, Lovász–Pelikán minimum $\lambda_1(T)$ (Theorem 2.3), acyclic Sachs matching identity, Coulson's integral quasi-order, Gutman's star/path tree energy bounds (Lemma 2.3) |
+| `Papers/arxiv_2301_01708/SpectralRadius.lean` | Hofmeister's second-maximum $\lambda_1(T)$ theorem (Theorem 2.4), Section 3 diameter-$3$ ordering and corollaries for $\xi_1(T^c)$, global minimum ($P_n^c$) and maximum ($(T_{n,3}^{0, n - 4})^c$) of $\xi_1(T^c)$, origin symmetry of $\mathrm{Spec}_{\mathcal{E}}(T^c)$, and global minimum and maximum of $\xi_n(T^c)$ |
+| `Papers/arxiv_2301_01708/HofmeisterOdd.lean` | Yuan's minimum $\lambda_2(T) \ge 1$ theorem (Theorem 2.5), `hofmeisterCubic`, `hofmeisterRoot`, and odd-order extremal trees for $\lambda_2(T)$ |
+| `Papers/arxiv_2301_01708/AdjacencySecondEigenvalue.lean` | Even-order extremal family $D_{2s+4,5}^{s-1,s-1}$ and complete Hofmeister maximum $\lambda_2(T)$ theorem (Theorem 2.6) |
+| `Papers/arxiv_2301_01708/LowerTreeEnergyOrdering.lean` | Characteristic polynomials and matching counts of $T_{n,3}^{a,b}$ and $T_{n,4}^{0, n - 5}$, unconditional diameter-$\ge 4$ lower energy bound, Gutman's lower tree energy ordering (Lemma 2.2), and the $n = 8$ cospectral exception $T_{8,3}^{2,2}$ |
+| `Papers/arxiv_2301_01708/TreeEccentricityEndpoint.lean` | Tree eccentricity endpoint formula $\varepsilon(x) = \max(d(x, v_0), d(x, v_d))$ and exact $\mathcal{E}$-spectra and energies of $T_{n,3}^{a,b}$ and $K_{1, n - 1}$ |
+| `Papers/arxiv_2301_01708/TreeEccentricitySecondEigenvalue.lean` | Minimum second largest $\mathcal{E}$-eigenvalue $\xi_2(T)$ among non-star trees (Theorem 2.7) |
+| `Papers/arxiv_2301_01708/TreeEccentricityBounds.lean` | Orthonormal variational bound and minimum $\mathcal{E}$-energy $E_{\mathcal{E}}(T)$ among trees on $n \ge 5$ vertices (Theorem 2.8) |
+| `Papers/arxiv_2301_01708/SecondLargestComplement.lean` | Section 4 diameter-$3$ ordering and corollaries for $\xi_2(T^c)$, global minimum and maximum of $\xi_2(T^c)$, and Nordhaus–Gaddum lower bound for $\xi_2(T) + \xi_2(T^c)$ |
+| `Papers/arxiv_2301_01708/EnergyComplement.lean` | Section 5 diameter-$3$ ordering and corollaries for $E_{\mathcal{E}}(T^c)$, exact $\mathcal{E}$-spectrum and energy of $(T_{n,4}^{0, n - 5})^c$ (Lemma 5.1), and global minimum and maximum of $E_{\mathcal{E}}(T^c)$ including exact $n = 5, 6$ minimizers and maximizers |
+| `Papers/arxiv_2301_01708/NordhausGaddumEnergy.lean` | Unconditional Nordhaus–Gaddum lower bound and equality characterization for $E_{\mathcal{E}}(T) + E_{\mathcal{E}}(T^c)$ across all $n \ge 4$ (Theorem 5.4) |

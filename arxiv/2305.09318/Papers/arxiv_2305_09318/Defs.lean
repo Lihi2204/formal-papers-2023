@@ -50,6 +50,8 @@ Core definitions from Section II of Niu–Gündüz–Bai–Han
   `Papers.arxiv_2305_09318.codeExpectedDistortion`,
   `Papers.arxiv_2305_09318.codeEmpiricalPerception`,
   `Papers.arxiv_2305_09318.codeStrongPerception`,
+  `Papers.arxiv_2305_09318.pmfTVDist_timeMixedMarginal_codeOutputPMF_le_sup`,
+  `Papers.arxiv_2305_09318.pmfTVDist_coord_codeOutputPMF_le_codeStrongPerception`,
   `Papers.arxiv_2305_09318.exists_empirical_tv_gt_block_tv`.
 - `Papers.arxiv_2305_09318.singleLetterJointPMF`,
   `Papers.arxiv_2305_09318.singleLetterOutputPMF`,
@@ -80,13 +82,13 @@ Core definitions from Section II of Niu–Gündüz–Bai–Han
 ## Source correspondence
 
 In `main.tex` (Section II, lines 176–336):
-- Definitions 1–2 (`\label{defn:distortion}`, lines 198–218) & Figure 1 (`\label{fig:model}`,
-  lines 187–193): `IsBoundedDistortion` through `codeExpectedDistortion`.
-- Definition 4 (lines 232–243) & `\label{eq:n-tv-bound}` (lines 245–249):
+- Definitions 1–2 (lines 198–218) & Figure 1 (lines 187–193): `IsBoundedDistortion` through
+  `codeExpectedDistortion`.
+- Definition 4 (lines 232–243) & display after Definition 4 (lines 245–249):
   `codeEmpiricalPerception`, `codeStrongPerception`, `IsAchievableEmpirical`,
   `IsAchievableStrong`, `IsAchievableStrongIID`, `exists_empirical_tv_gt_block_tv`.
 - Definitions 5–6 (lines 251–286): `singleLetterJointPMF` through `strongFullRegion`.
-- Theorems 3–4 (`\label{eq:s-rdp}`, lines 320–335): `operationalEmpiricalRDP`,
+- Theorems 2.3–2.4 (lines 320–335): `operationalEmpiricalRDP`,
   `operationalStrongRDP`, `operationalStrongIIDRDP`, `infoEmpiricalRDP`, `infoStrongRDP`.
 
 ## Formalization Notes
@@ -98,11 +100,14 @@ In `main.tex` (Section II, lines 176–336):
   (`exists_empirical_tv_gt_block_tv`), whereas $d_{\mathrm{TV}}(P_{X_T}, P_{Y_T}) \le
   \mathbb{E}[d_{\mathrm{TV}}(\hat{P}_{X^n}, \hat{P}_{Y^n})]$
   (`pmfTVDist_timeMixedMarginal_codeOutputPMF_le_codeEmpiricalPerception`) and
-  $d_{\mathrm{TV}}(P_{X_T}, P_{Y_T}) \le d_{\mathrm{TV}}(P_{X^n}, P_{Y^n})$
-  (`pmfTVDist_timeMixedMarginal_codeOutputPMF_le_codeStrongPerception`) hold unconditionally.
+  $d_{\mathrm{TV}}(P_{X_T}, P_{Y_T}) \le \max_i d_{\mathrm{TV}}(P_{X_i}, P_{Y_i}) \le
+  d_{\mathrm{TV}}(P_{X^n}, P_{Y^n})$
+  (`pmfTVDist_timeMixedMarginal_codeOutputPMF_le_sup`,
+  `pmfTVDist_coord_codeOutputPMF_le_codeStrongPerception`, and
+  `pmfTVDist_timeMixedMarginal_codeOutputPMF_le_codeStrongPerception`) hold unconditionally.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 open scoped BigOperators ENNReal NNReal Topology
 open Filter InformationTheory MeasureTheory ProbabilityTheory Set
@@ -143,6 +148,7 @@ private lemma map_eval_pi_const' {n : ℕ} (P : PMF X) (i : Fin n) :
   simp_rw [hrow]; rw [tsum_eq_single a] <;> [simp; (intro b hb; simp [hb.symm])]
 
 /-- Per-letter distortion measure $D : X \times X \to [0, d_{\max}]$ (Definition 2). -/
+@[expose, nolint defsWithUnderscore]
 def IsBoundedDistortion (D : X → X → ℝ) (dMax : ℝ) : Prop :=
   (∀ x y, 0 ≤ D x y) ∧ (∀ x y, D x y ≤ dMax)
 
@@ -159,12 +165,13 @@ lemma IsBoundedDistortion.le {D : X → X → ℝ} {dMax : ℝ} (hD : IsBoundedD
     (x y : X) : D x y ≤ dMax := hD.2 x y
 
 /-- Average block distortion $D(x^n, y^n) = \frac{1}{n} \sum_{i=1}^n D(x_i, y_i)$ (Definition 2). -/
+@[nolint defsWithUnderscore]
 def blockDistortion {n : ℕ} (D : X → X → ℝ) (x y : Fin n → X) : ℝ :=
   (n : ℝ)⁻¹ * ∑ i : Fin n, D (x i) (y i)
 
 /-- Definitional unfolding of `blockDistortion`. -/
 lemma blockDistortion_def {n : ℕ} (D : X → X → ℝ) (x y : Fin n → X) :
-    blockDistortion D x y = (n : ℝ)⁻¹ * ∑ i : Fin n, D (x i) (y i) := rfl
+    blockDistortion D x y = (n : ℝ)⁻¹ * ∑ i : Fin n, D (x i) (y i) := by rfl
 
 /-- Nonnegativity of `blockDistortion` under a nonnegative per-letter distortion measure. -/
 theorem blockDistortion_nonneg {n : ℕ} {D : X → X → ℝ} (h0 : ∀ a b, 0 ≤ D a b)
@@ -192,7 +199,10 @@ structure CondRDPCode (X Z : Type*) (n M M₀ : ℕ) where
   /-- Stochastic decoding kernel $g_n : [M] \times Z^n \times [M_0] \to \mathrm{PMF}(X^n)$. -/
   dec : Fin M → (Fin n → Z) → Fin M₀ → PMF (Fin n → X)
 
+attribute [nolint defsWithUnderscore] CondRDPCode.enc CondRDPCode.dec
+
 /-- Embedding a deterministic encoder-decoder pair $(f, g)$ as a `CondRDPCode`. -/
+@[nolint defsWithUnderscore]
 def CondRDPCode.ofDeterministic {n M M₀ : ℕ}
     (f : (Fin n → X) → (Fin n → Z) → Fin M₀ → Fin M)
     (g : Fin M → (Fin n → Z) → Fin M₀ → (Fin n → X)) : CondRDPCode X Z n M M₀ where
@@ -204,10 +214,11 @@ lemma CondRDPCode.ofDeterministic_def {n M M₀ : ℕ}
     (f : (Fin n → X) → (Fin n → Z) → Fin M₀ → Fin M)
     (g : Fin M → (Fin n → Z) → Fin M₀ → (Fin n → X)) :
     CondRDPCode.ofDeterministic f g =
-      ⟨fun x z k ↦ PMF.pure (f x z k), fun m z k ↦ PMF.pure (g m z k)⟩ := rfl
+      ⟨fun x z k ↦ PMF.pure (f x z k), fun m z k ↦ PMF.pure (g m z k)⟩ := by rfl
 
 /-- Induced joint distribution $P_{X^n, Z^n, K, M, Y^n}$ of source, side information, uniform
 common randomness, message, and reconstruction (lines 196–207 & 415). -/
+@[nolint defsWithUnderscore]
 def codeJointPMF {n M M₀ : ℕ} [NeZero M₀] (P_XZ : PMF (X × Z)) (C : CondRDPCode X Z n M M₀) :
     PMF ((Fin n → X) × (Fin n → Z) × Fin M₀ × Fin M × (Fin n → X)) :=
   (PMF.pi fun _ : Fin n ↦ P_XZ).bind fun xz ↦
@@ -224,17 +235,19 @@ lemma codeJointPMF_def {n M M₀ : ℕ} [NeZero M₀] (P_XZ : PMF (X × Z))
         let x : Fin n → X := fun i ↦ (xz i).1
         let z : Fin n → Z := fun i ↦ (xz i).2
         (PMF.uniformFintype (Fin M₀)).bind fun k ↦
-          (C.enc x z k).bind fun m ↦ (C.dec m z k).map fun y ↦ (x, z, k, m, y) := rfl
+          (C.enc x z k).bind fun m ↦ (C.dec m z k).map fun y ↦ (x, z, k, m, y) := by rfl
 
 /-- Source marginal distribution $P_{X^n}$ of `n` i.i.d. draws from $P_{XZ}$. -/
+@[nolint defsWithUnderscore]
 def codeSourcePMF (n : ℕ) (P_XZ : PMF (X × Z)) : PMF (Fin n → X) :=
   (PMF.pi fun _ : Fin n ↦ P_XZ).map (fun xz i ↦ (xz i).1)
 
 /-- Definitional unfolding of `codeSourcePMF`. -/
 lemma codeSourcePMF_def (n : ℕ) (P_XZ : PMF (X × Z)) :
-    codeSourcePMF n P_XZ = (PMF.pi fun _ : Fin n ↦ P_XZ).map (fun xz i ↦ (xz i).1) := rfl
+    codeSourcePMF n P_XZ = (PMF.pi fun _ : Fin n ↦ P_XZ).map (fun xz i ↦ (xz i).1) := by rfl
 
 /-- Joint source-reconstruction distribution $P_{X^n, Y^n}$ induced by `C`. -/
+@[nolint defsWithUnderscore]
 def codeSourceOutputPMF {n M M₀ : ℕ} [NeZero M₀] (P_XZ : PMF (X × Z))
     (C : CondRDPCode X Z n M M₀) : PMF ((Fin n → X) × (Fin n → X)) :=
   (codeJointPMF P_XZ C).map (fun w ↦ (w.1, w.2.2.2.2))
@@ -242,9 +255,10 @@ def codeSourceOutputPMF {n M M₀ : ℕ} [NeZero M₀] (P_XZ : PMF (X × Z))
 /-- Definitional unfolding of `codeSourceOutputPMF`. -/
 lemma codeSourceOutputPMF_def {n M M₀ : ℕ} [NeZero M₀] (P_XZ : PMF (X × Z))
     (C : CondRDPCode X Z n M M₀) :
-    codeSourceOutputPMF P_XZ C = (codeJointPMF P_XZ C).map (fun w ↦ (w.1, w.2.2.2.2)) := rfl
+    codeSourceOutputPMF P_XZ C = (codeJointPMF P_XZ C).map (fun w ↦ (w.1, w.2.2.2.2)) := by rfl
 
 /-- Joint reconstruction and side-information distribution $P_{Y^n, Z^n}$ induced by `C`. -/
+@[nolint defsWithUnderscore]
 def codeOutputSideInfoPMF {n M M₀ : ℕ} [NeZero M₀] (P_XZ : PMF (X × Z))
     (C : CondRDPCode X Z n M M₀) : PMF ((Fin n → X) × (Fin n → Z)) :=
   (codeJointPMF P_XZ C).map (fun w ↦ (w.2.2.2.2, w.2.1))
@@ -252,9 +266,10 @@ def codeOutputSideInfoPMF {n M M₀ : ℕ} [NeZero M₀] (P_XZ : PMF (X × Z))
 /-- Definitional unfolding of `codeOutputSideInfoPMF`. -/
 lemma codeOutputSideInfoPMF_def {n M M₀ : ℕ} [NeZero M₀] (P_XZ : PMF (X × Z))
     (C : CondRDPCode X Z n M M₀) :
-    codeOutputSideInfoPMF P_XZ C = (codeJointPMF P_XZ C).map (fun w ↦ (w.2.2.2.2, w.2.1)) := rfl
+    codeOutputSideInfoPMF P_XZ C = (codeJointPMF P_XZ C).map (fun w ↦ (w.2.2.2.2, w.2.1)) := by rfl
 
 /-- Reconstruction block distribution $P_{Y^n}$ induced by `C`. -/
+@[nolint defsWithUnderscore]
 def codeOutputPMF {n M M₀ : ℕ} [NeZero M₀] (P_XZ : PMF (X × Z))
     (C : CondRDPCode X Z n M M₀) : PMF (Fin n → X) :=
   (codeJointPMF P_XZ C).map (fun w ↦ w.2.2.2.2)
@@ -262,14 +277,15 @@ def codeOutputPMF {n M M₀ : ℕ} [NeZero M₀] (P_XZ : PMF (X × Z))
 /-- Definitional unfolding of `codeOutputPMF`. -/
 lemma codeOutputPMF_def {n M M₀ : ℕ} [NeZero M₀] (P_XZ : PMF (X × Z))
     (C : CondRDPCode X Z n M M₀) :
-    codeOutputPMF P_XZ C = (codeJointPMF P_XZ C).map (fun w ↦ w.2.2.2.2) := rfl
+    codeOutputPMF P_XZ C = (codeJointPMF P_XZ C).map (fun w ↦ w.2.2.2.2) := by rfl
 
 /-- First marginal of `codeSourceOutputPMF P_XZ C` recovers `codeSourcePMF n P_XZ`. -/
 @[simp, grind =]
 theorem map_fst_codeSourceOutputPMF {n M M₀ : ℕ} [NeZero M₀] (P_XZ : PMF (X × Z))
     (C : CondRDPCode X Z n M M₀) :
     (codeSourceOutputPMF P_XZ C).map Prod.fst = codeSourcePMF n P_XZ := by
-  rw [codeSourceOutputPMF_def, codeSourcePMF_def, PMF.map_comp, codeJointPMF_def, PMF.map_bind]
+  rw [codeSourceOutputPMF_def P_XZ C, codeSourcePMF_def, PMF.map_comp,
+    codeJointPMF_def P_XZ C, PMF.map_bind]
   change (PMF.pi fun _ : Fin n ↦ P_XZ).bind _ =
     (PMF.pi fun _ : Fin n ↦ P_XZ).bind (fun xz ↦ PMF.pure (fun i ↦ (xz i).1))
   congr 1; funext xz
@@ -282,14 +298,14 @@ theorem map_fst_codeSourceOutputPMF {n M M₀ : ℕ} [NeZero M₀] (P_XZ : PMF (
 theorem map_snd_codeSourceOutputPMF {n M M₀ : ℕ} [NeZero M₀] (P_XZ : PMF (X × Z))
     (C : CondRDPCode X Z n M M₀) :
     (codeSourceOutputPMF P_XZ C).map Prod.snd = codeOutputPMF P_XZ C := by
-  rw [codeSourceOutputPMF_def, codeOutputPMF_def, PMF.map_comp]; rfl
+  rw [codeSourceOutputPMF_def P_XZ C, codeOutputPMF_def P_XZ C, PMF.map_comp]; rfl
 
 /-- First marginal of `codeOutputSideInfoPMF P_XZ C` equals `codeOutputPMF P_XZ C`. -/
 @[simp, grind =]
 theorem map_fst_codeOutputSideInfoPMF {n M M₀ : ℕ} [NeZero M₀] (P_XZ : PMF (X × Z))
     (C : CondRDPCode X Z n M M₀) :
     (codeOutputSideInfoPMF P_XZ C).map Prod.fst = codeOutputPMF P_XZ C := by
-  rw [codeOutputSideInfoPMF_def, codeOutputPMF_def, PMF.map_comp]; rfl
+  rw [codeOutputSideInfoPMF_def P_XZ C, codeOutputPMF_def P_XZ C, PMF.map_comp]; rfl
 
 /-- Coordinate marginal of `codeSourcePMF n P_XZ` at index `i` is `P_XZ.map Prod.fst`. -/
 @[simp]
@@ -297,7 +313,7 @@ theorem map_eval_codeSourcePMF {n : ℕ} (P_XZ : PMF (X × Z)) (i : Fin n) :
     (codeSourcePMF n P_XZ).map (fun x ↦ x i) = P_XZ.map Prod.fst := by
   rw [codeSourcePMF_def, PMF.map_comp]
   have h : (fun x : Fin n → X ↦ x i) ∘ (fun (xz : Fin n → X × Z) (j : Fin n) ↦ (xz j).1) =
-      Prod.fst ∘ (fun xz : Fin n → X × Z ↦ xz i) := rfl
+      Prod.fst ∘ (fun xz : Fin n → X × Z ↦ xz i) := by rfl
   rw [h, ← PMF.map_comp, map_eval_pi_const' P_XZ i]
 
 /-- Time-mixed marginal of `codeSourcePMF n P_XZ` is `P_XZ.map Prod.fst`. -/
@@ -307,6 +323,7 @@ theorem timeMixedMarginal_codeSourcePMF {n : ℕ} [NeZero n] (P_XZ : PMF (X × Z
   rw [timeMixedMarginal_def]; simp_rw [map_eval_codeSourcePMF]; exact PMF.bind_const _ _
 
 /-- Expected block distortion $\mathbb{E}_P[D(X^n, Y^n)]$ of code `C` (Definition 4, line 235). -/
+@[nolint defsWithUnderscore]
 def codeExpectedDistortion [Fintype X] {n M M₀ : ℕ} [NeZero M₀] (P_XZ : PMF (X × Z))
     (D : X → X → ℝ) (C : CondRDPCode X Z n M M₀) : ℝ :=
   ∑ xy : (Fin n → X) × (Fin n → X),
@@ -317,10 +334,11 @@ lemma codeExpectedDistortion_def [Fintype X] {n M M₀ : ℕ} [NeZero M₀]
     (P_XZ : PMF (X × Z)) (D : X → X → ℝ) (C : CondRDPCode X Z n M M₀) :
     codeExpectedDistortion P_XZ D C =
       ∑ xy : (Fin n → X) × (Fin n → X),
-        (codeSourceOutputPMF P_XZ C xy).toReal * blockDistortion D xy.1 xy.2 := rfl
+        (codeSourceOutputPMF P_XZ C xy).toReal * blockDistortion D xy.1 xy.2 := by rfl
 
 /-- Expected empirical perception loss $\mathbb{E}[d_{\mathrm{TV}}(\hat{P}_{X^n}, \hat{P}_{Y^n})]$
 of code `C` (Definition 4, line 240). -/
+@[nolint defsWithUnderscore]
 def codeEmpiricalPerception [Fintype X] {n M M₀ : ℕ} [NeZero n] [NeZero M₀]
     (P_XZ : PMF (X × Z)) (C : CondRDPCode X Z n M M₀) : ℝ :=
   ∑ xy : (Fin n → X) × (Fin n → X),
@@ -332,9 +350,10 @@ lemma codeEmpiricalPerception_def [Fintype X] {n M M₀ : ℕ} [NeZero n] [NeZer
     codeEmpiricalPerception P_XZ C =
       ∑ xy : (Fin n → X) × (Fin n → X),
         (codeSourceOutputPMF P_XZ C xy).toReal *
-          pmfTVDist (empiricalPMF xy.1) (empiricalPMF xy.2) := rfl
+          pmfTVDist (empiricalPMF xy.1) (empiricalPMF xy.2) := by rfl
 
 /-- Strong block perception loss $d_{\mathrm{TV}}(P_{X^n}, P_{Y^n})$ of code `C` (Def. 4). -/
+@[nolint defsWithUnderscore]
 def codeStrongPerception [Fintype X] {n M M₀ : ℕ} [NeZero M₀]
     (P_XZ : PMF (X × Z)) (C : CondRDPCode X Z n M M₀) : ℝ :=
   pmfTVDist (codeSourcePMF n P_XZ) (codeOutputPMF P_XZ C)
@@ -342,7 +361,7 @@ def codeStrongPerception [Fintype X] {n M M₀ : ℕ} [NeZero M₀]
 /-- Definitional unfolding of `codeStrongPerception`. -/
 lemma codeStrongPerception_def [Fintype X] {n M M₀ : ℕ} [NeZero M₀]
     (P_XZ : PMF (X × Z)) (C : CondRDPCode X Z n M M₀) :
-    codeStrongPerception P_XZ C = pmfTVDist (codeSourcePMF n P_XZ) (codeOutputPMF P_XZ C) := rfl
+    codeStrongPerception P_XZ C = pmfTVDist (codeSourcePMF n P_XZ) (codeOutputPMF P_XZ C) := by rfl
 
 /-- Time-mixed marginal perception lower bound (Section V, lines 596–602). -/
 theorem pmfTVDist_timeMixedMarginal_codeOutputPMF_le_codeEmpiricalPerception
@@ -362,6 +381,44 @@ theorem pmfTVDist_timeMixedMarginal_codeOutputPMF_le_codeStrongPerception
       codeStrongPerception P_XZ C := by
   have h := pmfTVDist_timeMixedMarginal_le_block (codeSourcePMF n P_XZ) (codeOutputPMF P_XZ C)
   rwa [timeMixedMarginal_codeSourcePMF, ← codeStrongPerception_def] at h
+
+private theorem pmfTVDist_timeMixedMarginal_le_sup [Fintype X] {n : ℕ} [NeZero n]
+    (P Q : PMF (Fin n → X)) :
+    pmfTVDist (timeMixedMarginal P) (timeMixedMarginal Q) ≤
+      Finset.univ.sup' Finset.univ_nonempty (fun i : Fin n ↦
+        pmfTVDist (P.map fun x ↦ x i) (Q.map fun y ↦ y i)) := by
+  let g : Fin n → ℝ := fun i ↦ pmfTVDist (P.map fun x ↦ x i) (Q.map fun y ↦ y i)
+  rw [timeMixedMarginal_def, timeMixedMarginal_def]
+  calc pmfTVDist ((PMF.uniformFintype (Fin n)).bind fun t ↦ P.map fun x ↦ x t)
+        ((PMF.uniformFintype (Fin n)).bind fun t ↦ Q.map fun y ↦ y t)
+      ≤ ∑ t : Fin n, (PMF.uniformFintype (Fin n) t).toReal * g t := pmfTVDist_bind_le _ _ _
+    _ ≤ ∑ t : Fin n, (PMF.uniformFintype (Fin n) t).toReal *
+          Finset.univ.sup' Finset.univ_nonempty g :=
+        Finset.sum_le_sum fun t _ ↦ mul_le_mul_of_nonneg_left
+          (Finset.le_sup' g (Finset.mem_univ t)) ENNReal.toReal_nonneg
+    _ = Finset.univ.sup' Finset.univ_nonempty g := by
+        rw [← Finset.sum_mul, (PMF.uniformFintype (Fin n)).sum_toReal_eq_one, one_mul]
+
+/-- Time-mixed marginal TV is bounded above by $\max_i d_{\mathrm{TV}}(P_{X_i}, P_{Y_i})$
+(Section II, lines 246–249). -/
+theorem pmfTVDist_timeMixedMarginal_codeOutputPMF_le_sup
+    [Fintype X] {n M M₀ : ℕ} [NeZero n] [NeZero M₀]
+    (P_XZ : PMF (X × Z)) (C : CondRDPCode X Z n M M₀) :
+    pmfTVDist (P_XZ.map Prod.fst) (timeMixedMarginal (codeOutputPMF P_XZ C)) ≤
+      Finset.univ.sup' Finset.univ_nonempty (fun i : Fin n ↦
+        pmfTVDist ((codeSourcePMF n P_XZ).map (fun x ↦ x i))
+          ((codeOutputPMF P_XZ C).map (fun y ↦ y i))) := by
+  have h := pmfTVDist_timeMixedMarginal_le_sup (codeSourcePMF n P_XZ) (codeOutputPMF P_XZ C)
+  rwa [timeMixedMarginal_codeSourcePMF] at h
+
+/-- Coordinate-marginal TV bound $\max_i d_{\mathrm{TV}}(P_{X_i}, P_{Y_i}) \le
+d_{\mathrm{TV}}(P_{X^n}, P_{Y^n})$ (Section II, lines 246–249). -/
+theorem pmfTVDist_coord_codeOutputPMF_le_codeStrongPerception
+    [Fintype X] {n M M₀ : ℕ} [NeZero M₀]
+    (P_XZ : PMF (X × Z)) (C : CondRDPCode X Z n M M₀) (i : Fin n) :
+    pmfTVDist ((codeSourcePMF n P_XZ).map (fun x ↦ x i))
+      ((codeOutputPMF P_XZ C).map (fun y ↦ y i)) ≤ codeStrongPerception P_XZ C :=
+  pmfTVDist_eval_le (codeSourcePMF n P_XZ) (codeOutputPMF P_XZ C) i
 
 /-- **Finite-$n$ counterexample to the literal first inequality in line 247**: for $X \sim
 \mathrm{Bern}(1/2)$ and a deterministic $(1, 2, 1)$ code `C` that flips $Y_1 = \neg X_1$, both
@@ -466,30 +523,34 @@ section RateRegions
 variable {X Z Y U : Type*}
 
 /-- Single-letter joint distribution $P_{XZ, Y} = P_{XZ} \ltimes W_{Y|XZ}$. -/
+@[nolint defsWithUnderscore]
 def singleLetterJointPMF (P_XZ : PMF (X × Z)) (W_Y : X × Z → PMF Y) : PMF ((X × Z) × Y) :=
   channelJointPMF P_XZ W_Y
 
 /-- Definitional unfolding of `singleLetterJointPMF`. -/
 lemma singleLetterJointPMF_def (P_XZ : PMF (X × Z)) (W_Y : X × Z → PMF Y) :
-    singleLetterJointPMF P_XZ W_Y = channelJointPMF P_XZ W_Y := rfl
+    singleLetterJointPMF P_XZ W_Y = channelJointPMF P_XZ W_Y := by rfl
 
 /-- Single-letter output marginal $P_Y(y) = \sum_{x, z} P_{XZ}(x, z) W_Y(y \mid x, z)$. -/
+@[nolint defsWithUnderscore]
 def singleLetterOutputPMF (P_XZ : PMF (X × Z)) (W_Y : X × Z → PMF Y) : PMF Y :=
   channelOutputPMF P_XZ W_Y
 
 /-- Definitional unfolding of `singleLetterOutputPMF`. -/
 lemma singleLetterOutputPMF_def (P_XZ : PMF (X × Z)) (W_Y : X × Z → PMF Y) :
-    singleLetterOutputPMF P_XZ W_Y = channelOutputPMF P_XZ W_Y := rfl
+    singleLetterOutputPMF P_XZ W_Y = channelOutputPMF P_XZ W_Y := by rfl
 
 /-- Induced channel $W_{Y|XZ}$ under $X \perp Y \mid (U, Z)$ (Definition 5, line 255). -/
+@[nolint defsWithUnderscore]
 def auxInducedChannel (W_U : X × Z → PMF U) (W_Y : U × Z → PMF Y) : X × Z → PMF Y :=
   fun xz ↦ (W_U xz).bind (fun u ↦ W_Y (u, xz.2))
 
 /-- Definitional unfolding of `auxInducedChannel`. -/
 lemma auxInducedChannel_def (W_U : X × Z → PMF U) (W_Y : U × Z → PMF Y) :
-    auxInducedChannel W_U W_Y = fun xz ↦ (W_U xz).bind (fun u ↦ W_Y (u, xz.2)) := rfl
+    auxInducedChannel W_U W_Y = fun xz ↦ (W_U xz).bind (fun u ↦ W_Y (u, xz.2)) := by rfl
 
 /-- Single-letter expected distortion $\mathbb{E}_{P_{XZ} W_{Y|XZ}}[D(X, Y)]$. -/
+@[nolint defsWithUnderscore]
 def singleLetterDistortion [Fintype X] [Fintype Z] (P_XZ : PMF (X × Z)) (D : X → X → ℝ)
     (W_Y : X × Z → PMF X) : ℝ :=
   ∑ xz : X × Z, ∑ y : X, (P_XZ xz).toReal * (W_Y xz y).toReal * D xz.1 y
@@ -497,7 +558,7 @@ def singleLetterDistortion [Fintype X] [Fintype Z] (P_XZ : PMF (X × Z)) (D : X 
 /-- Definitional unfolding of `singleLetterDistortion`. -/
 lemma singleLetterDistortion_def [Fintype X] [Fintype Z] (P_XZ : PMF (X × Z)) (D : X → X → ℝ)
     (W_Y : X × Z → PMF X) : singleLetterDistortion P_XZ D W_Y =
-      ∑ xz : X × Z, ∑ y : X, (P_XZ xz).toReal * (W_Y xz y).toReal * D xz.1 y := rfl
+      ∑ xz : X × Z, ∑ y : X, (P_XZ xz).toReal * (W_Y xz y).toReal * D xz.1 y := by rfl
 
 /-- Upper bound `singleLetterDistortion P_XZ D W_Y ≤ dMax` for a bounded distortion measure. -/
 theorem IsBoundedDistortion.singleLetterDistortion_le [Fintype X] [Fintype Z]
@@ -520,6 +581,7 @@ theorem IsBoundedDistortion.singleLetterDistortion_le [Fintype X] [Fintype Z]
         rw [P_XZ.sum_toReal_eq_one, one_mul]
 
 /-- Base-$2$ single-letter conditional mutual information $I(X; Y \mid Z)$. -/
+@[nolint defsWithUnderscore]
 def singleLetterCondMutualInfo [Fintype X] [Fintype Z] [Fintype Y] (P_XZ : PMF (X × Z))
     (W_Y : X × Z → PMF Y) : ℝ :=
   pmfEntropyBase 2 P_XZ +
@@ -530,7 +592,7 @@ def singleLetterCondMutualInfo [Fintype X] [Fintype Z] [Fintype Y] (P_XZ : PMF (
 lemma singleLetterCondMutualInfo_def [Fintype X] [Fintype Z] [Fintype Y] (P_XZ : PMF (X × Z))
     (W_Y : X × Z → PMF Y) : singleLetterCondMutualInfo P_XZ W_Y = pmfEntropyBase 2 P_XZ +
       pmfEntropyBase 2 ((channelJointPMF P_XZ W_Y).map (fun xzy ↦ (xzy.2, xzy.1.2))) -
-      pmfEntropyBase 2 (P_XZ.map Prod.snd) - pmfEntropyBase 2 (channelJointPMF P_XZ W_Y) := rfl
+      pmfEntropyBase 2 (P_XZ.map Prod.snd) - pmfEntropyBase 2 (channelJointPMF P_XZ W_Y) := by rfl
 
 /-- Bridge from `singleLetterCondMutualInfo` to `condMutualInfoRVReal / Real.log 2`. -/
 theorem singleLetterCondMutualInfo_eq_condMutualInfoRVReal_div_log_two
@@ -595,6 +657,7 @@ theorem singleLetterCondMutualInfo_nonneg [Fintype X] [Fintype Z] [Fintype Y]
     (Real.log_pos (by norm_num)).le
 
 /-- Conditional mutual information $I(Y; U \mid Z)$ under $(W_{U|XZ}, W_{Y|UZ})$. -/
+@[nolint defsWithUnderscore]
 def auxOutputCondMutualInfo [Fintype Z] [Fintype U] [Fintype Y]
     (P_XZ : PMF (X × Z)) (W_U : X × Z → PMF U) (W_Y : U × Z → PMF Y) : ℝ :=
   singleLetterCondMutualInfo ((channelJointPMF P_XZ W_U).map (fun xzu ↦ (xzu.2, xzu.1.2))) W_Y
@@ -603,10 +666,11 @@ def auxOutputCondMutualInfo [Fintype Z] [Fintype U] [Fintype Y]
 lemma auxOutputCondMutualInfo_def [Fintype Z] [Fintype U] [Fintype Y]
     (P_XZ : PMF (X × Z)) (W_U : X × Z → PMF U) (W_Y : U × Z → PMF Y) :
     auxOutputCondMutualInfo P_XZ W_U W_Y = singleLetterCondMutualInfo
-      ((channelJointPMF P_XZ W_U).map (fun xzu ↦ (xzu.2, xzu.1.2))) W_Y := rfl
+      ((channelJointPMF P_XZ W_U).map (fun xzu ↦ (xzu.2, xzu.1.2))) W_Y := by rfl
 
 /-- Asymptotic product total variation $\limsup_{n \to \infty} d_{\mathrm{TV}}(P^{\otimes (n+1)},
 Q^{\otimes (n+1)})$ (Definition 5, lines 259, 276). -/
+@[nolint defsWithUnderscore]
 def asympProductTV [Fintype X] (P Q : PMF X) : ℝ :=
   Filter.limsup
     (fun n : ℕ ↦ pmfTVDist (PMF.pi fun _ : Fin (n + 1) ↦ P) (PMF.pi fun _ : Fin (n + 1) ↦ Q))
@@ -615,7 +679,7 @@ def asympProductTV [Fintype X] (P Q : PMF X) : ℝ :=
 /-- Definitional unfolding of `asympProductTV`. -/
 lemma asympProductTV_def [Fintype X] (P Q : PMF X) : asympProductTV P Q = Filter.limsup
     (fun n : ℕ ↦ pmfTVDist (PMF.pi fun _ : Fin (n + 1) ↦ P) (PMF.pi fun _ : Fin (n + 1) ↦ Q))
-    Filter.atTop := rfl
+    Filter.atTop := by rfl
 
 /-- Single-letter total variation is bounded above by asymptotic product total variation. -/
 theorem pmfTVDist_le_asympProductTV [Fintype X] (P Q : PMF X) :
@@ -643,6 +707,7 @@ theorem asympProductTV_self [Fintype X] (P : PMF X) : asympProductTV P P = 0 := 
   simp [asympProductTV_def, Filter.limsup_const]
 
 /-- Conditional rate-distortion function $R(\Delta)$ (Definition 5, line 277). -/
+@[nolint defsWithUnderscore]
 def condRateDistortion [Fintype X] [Fintype Z] (P_XZ : PMF (X × Z)) (D : X → X → ℝ) (Δ : ℝ) : ℝ :=
   sInf {r : ℝ | ∃ W_Y : X × Z → PMF X,
     singleLetterDistortion P_XZ D W_Y ≤ Δ ∧ singleLetterCondMutualInfo P_XZ W_Y = r}
@@ -650,9 +715,10 @@ def condRateDistortion [Fintype X] [Fintype Z] (P_XZ : PMF (X × Z)) (D : X → 
 /-- Definitional unfolding of `condRateDistortion`. -/
 lemma condRateDistortion_def [Fintype X] [Fintype Z] (P_XZ : PMF (X × Z)) (D : X → X → ℝ)
     (Δ : ℝ) : condRateDistortion P_XZ D Δ = sInf {r : ℝ | ∃ W_Y : X × Z → PMF X,
-      singleLetterDistortion P_XZ D W_Y ≤ Δ ∧ singleLetterCondMutualInfo P_XZ W_Y = r} := rfl
+      singleLetterDistortion P_XZ D W_Y ≤ Δ ∧ singleLetterCondMutualInfo P_XZ W_Y = r} := by rfl
 
 /-- Auxiliary perception threshold function $g(R, \Delta)$ (Definition 5, line 276). -/
+@[nolint defsWithUnderscore]
 def perceptionThresholdAux [Fintype X] [Fintype Z] (P_XZ : PMF (X × Z)) (D : X → X → ℝ)
     (R Δ : ℝ) : ℝ :=
   sInf {p : ℝ | ∃ W_Y : X × Z → PMF X,
@@ -663,18 +729,20 @@ def perceptionThresholdAux [Fintype X] [Fintype Z] (P_XZ : PMF (X × Z)) (D : X 
 lemma perceptionThresholdAux_def [Fintype X] [Fintype Z] (P_XZ : PMF (X × Z)) (D : X → X → ℝ)
     (R Δ : ℝ) : perceptionThresholdAux P_XZ D R Δ = sInf {p : ℝ | ∃ W_Y : X × Z → PMF X,
       singleLetterCondMutualInfo P_XZ W_Y ≤ R ∧ singleLetterDistortion P_XZ D W_Y ≤ Δ ∧
-      asympProductTV (P_XZ.map Prod.fst) (singleLetterOutputPMF P_XZ W_Y) = p} := rfl
+      asympProductTV (P_XZ.map Prod.fst) (singleLetterOutputPMF P_XZ W_Y) = p} := by rfl
 
 /-- Perception threshold $f(\Delta) = g(R(\Delta), \Delta)$ (Definition 5, line 274). -/
+@[nolint defsWithUnderscore]
 def perceptionThreshold [Fintype X] [Fintype Z] (P_XZ : PMF (X × Z)) (D : X → X → ℝ) (Δ : ℝ) : ℝ :=
   perceptionThresholdAux P_XZ D (condRateDistortion P_XZ D Δ) Δ
 
 /-- Definitional unfolding of `perceptionThreshold`. -/
 lemma perceptionThreshold_def [Fintype X] [Fintype Z] (P_XZ : PMF (X × Z)) (D : X → X → ℝ)
     (Δ : ℝ) : perceptionThreshold P_XZ D Δ =
-      perceptionThresholdAux P_XZ D (condRateDistortion P_XZ D Δ) Δ := rfl
+      perceptionThresholdAux P_XZ D (condRateDistortion P_XZ D Δ) Δ := by rfl
 
 /-- Active strong-perception $\gamma$-region $\mathcal{R}_\gamma^{(s)-}$ (Def. 5, lines 253–259). -/
+@[expose, nolint defsWithUnderscore]
 def strongMinusRegionGamma [Fintype X] [Fintype Z] (P_XZ : PMF (X × Z)) (D : X → X → ℝ) (γ : ℝ) :
     Set (ℝ × ℝ × ℝ × ℝ) :=
   {t | ∃ (k : ℕ) (W_U : X × Z → PMF (Fin (k + 1))) (W_Y : Fin (k + 1) × Z → PMF X),
@@ -694,10 +762,11 @@ lemma strongMinusRegionGamma_def [Fintype X] [Fintype Z] (P_XZ : PMF (X × Z)) (
         auxOutputCondMutualInfo P_XZ W_U W_Y + γ ≤ t.1 + t.2.1 ∧
         singleLetterDistortion P_XZ D (auxInducedChannel W_U W_Y) ≤ t.2.2.1 ∧
         asympProductTV (P_XZ.map Prod.fst)
-          (singleLetterOutputPMF P_XZ (auxInducedChannel W_U W_Y)) ≤ t.2.2.2} := rfl
+          (singleLetterOutputPMF P_XZ (auxInducedChannel W_U W_Y)) ≤ t.2.2.2} := by rfl
 
 /-- Relaxed strong-perception $\gamma$-region $\mathcal{R}_\gamma^{(s)+}$
 (Def. 5, lines 263–266). -/
+@[expose, nolint defsWithUnderscore]
 def strongPlusRegionGamma [Fintype X] [Fintype Z] (P_XZ : PMF (X × Z)) (D : X → X → ℝ) (γ : ℝ) :
     Set (ℝ × ℝ × ℝ × ℝ) :=
   {t | ∃ W_Y : X × Z → PMF X,
@@ -709,9 +778,10 @@ lemma strongPlusRegionGamma_def [Fintype X] [Fintype Z] (P_XZ : PMF (X × Z)) (D
     (γ : ℝ) : strongPlusRegionGamma P_XZ D γ = {t | ∃ W_Y : X × Z → PMF X,
       perceptionThreshold P_XZ D t.2.2.1 ≤ t.2.2.2 ∧ 0 ≤ t.2.1 ∧
       singleLetterCondMutualInfo P_XZ W_Y + γ ≤ t.1 ∧
-      singleLetterDistortion P_XZ D W_Y ≤ t.2.2.1} := rfl
+      singleLetterDistortion P_XZ D W_Y ≤ t.2.2.1} := by rfl
 
-/-- Combined strong-perception $\gamma$-region $\mathcal{R}_\gamma^{(s)}$ (Defs 5–6 & Thm 1). -/
+/-- Combined strong-perception $\gamma$-region $\mathcal{R}_\gamma^{(s)}$ (Defs 5–6 & Thm 2.1). -/
+@[expose, nolint defsWithUnderscore]
 def strongRegionGamma [Fintype X] [Fintype Z] (P_XZ : PMF (X × Z)) (D : X → X → ℝ) (γ : ℝ) :
     Set (ℝ × ℝ × ℝ × ℝ) :=
   strongMinusRegionGamma P_XZ D γ ∪ strongPlusRegionGamma P_XZ D γ
@@ -719,9 +789,10 @@ def strongRegionGamma [Fintype X] [Fintype Z] (P_XZ : PMF (X × Z)) (D : X → X
 /-- Definitional unfolding of `strongRegionGamma`. -/
 lemma strongRegionGamma_def [Fintype X] [Fintype Z] (P_XZ : PMF (X × Z)) (D : X → X → ℝ)
     (γ : ℝ) : strongRegionGamma P_XZ D γ =
-      strongMinusRegionGamma P_XZ D γ ∪ strongPlusRegionGamma P_XZ D γ := rfl
+      strongMinusRegionGamma P_XZ D γ ∪ strongPlusRegionGamma P_XZ D γ := by rfl
 
 /-- Empirical-perception $\gamma$-region $\mathcal{R}_\gamma^{(e)}$ (Def. 5, lines 268–273). -/
+@[expose, nolint defsWithUnderscore]
 def empiricalRegionGamma [Fintype X] [Fintype Z] (P_XZ : PMF (X × Z)) (D : X → X → ℝ) (γ : ℝ) :
     Set (ℝ × ℝ × ℝ × ℝ) :=
   {t | ∃ W_Y : X × Z → PMF X,
@@ -734,25 +805,28 @@ lemma empiricalRegionGamma_def [Fintype X] [Fintype Z] (P_XZ : PMF (X × Z)) (D 
     (γ : ℝ) : empiricalRegionGamma P_XZ D γ = {t | ∃ W_Y : X × Z → PMF X,
       0 ≤ t.2.1 ∧ singleLetterCondMutualInfo P_XZ W_Y + γ ≤ t.1 ∧
       singleLetterDistortion P_XZ D W_Y ≤ t.2.2.1 ∧
-      pmfTVDist (P_XZ.map Prod.fst) (singleLetterOutputPMF P_XZ W_Y) ≤ t.2.2.2} := rfl
+      pmfTVDist (P_XZ.map Prod.fst) (singleLetterOutputPMF P_XZ W_Y) ≤ t.2.2.2} := by rfl
 
 /-- Information RDP region $\mathcal{R}^{(e)} = \bigcup_{\gamma > 0} \mathcal{R}_\gamma^{(e)}$. -/
+@[nolint defsWithUnderscore]
 def empiricalRegion [Fintype X] [Fintype Z] (P_XZ : PMF (X × Z)) (D : X → X → ℝ) :
     Set (ℝ × ℝ × ℝ × ℝ) := ⋃ γ > (0 : ℝ), empiricalRegionGamma P_XZ D γ
 
 /-- Definitional unfolding of `empiricalRegion`. -/
 lemma empiricalRegion_def [Fintype X] [Fintype Z] (P_XZ : PMF (X × Z)) (D : X → X → ℝ) :
-    empiricalRegion P_XZ D = ⋃ γ > (0 : ℝ), empiricalRegionGamma P_XZ D γ := rfl
+    empiricalRegion P_XZ D = ⋃ γ > (0 : ℝ), empiricalRegionGamma P_XZ D γ := by rfl
 
 /-- Information RDP region $\mathcal{R}^{(s)} = \bigcup_{\gamma > 0} \mathcal{R}_\gamma^{(s)}$. -/
+@[nolint defsWithUnderscore]
 def strongRegion [Fintype X] [Fintype Z] (P_XZ : PMF (X × Z)) (D : X → X → ℝ) :
     Set (ℝ × ℝ × ℝ × ℝ) := ⋃ γ > (0 : ℝ), strongRegionGamma P_XZ D γ
 
 /-- Definitional unfolding of `strongRegion`. -/
 lemma strongRegion_def [Fintype X] [Fintype Z] (P_XZ : PMF (X × Z)) (D : X → X → ℝ) :
-    strongRegion P_XZ D = ⋃ γ > (0 : ℝ), strongRegionGamma P_XZ D γ := rfl
+    strongRegion P_XZ D = ⋃ γ > (0 : ℝ), strongRegionGamma P_XZ D γ := by rfl
 
-/-- Unsplit auxiliary-variable strong-perception $\gamma$-region (lines 374–381 & Eqs. (7)–(8)). -/
+/-- Unsplit auxiliary-variable strong-perception $\gamma$-region (lines 374–381 & Eqs. (3)–(4)). -/
+@[expose, nolint defsWithUnderscore]
 def strongFullRegionGamma [Fintype X] [Fintype Z] (P_XZ : PMF (X × Z)) (D : X → X → ℝ) (γ : ℝ) :
     Set (ℝ × ℝ × ℝ × ℝ) :=
   {t | ∃ (k : ℕ) (W_U : X × Z → PMF (Fin (k + 1))) (W_Y : Fin (k + 1) × Z → PMF X),
@@ -770,17 +844,19 @@ lemma strongFullRegionGamma_def [Fintype X] [Fintype Z] (P_XZ : PMF (X × Z)) (D
         auxOutputCondMutualInfo P_XZ W_U W_Y + γ ≤ t.1 + t.2.1 ∧
         singleLetterDistortion P_XZ D (auxInducedChannel W_U W_Y) ≤ t.2.2.1 ∧
         asympProductTV (P_XZ.map Prod.fst)
-          (singleLetterOutputPMF P_XZ (auxInducedChannel W_U W_Y)) ≤ t.2.2.2} := rfl
+          (singleLetterOutputPMF P_XZ (auxInducedChannel W_U W_Y)) ≤ t.2.2.2} := by rfl
 
 /-- Unsplit auxiliary-variable strong-perception region. -/
+@[nolint defsWithUnderscore]
 def strongFullRegion [Fintype X] [Fintype Z] (P_XZ : PMF (X × Z)) (D : X → X → ℝ) :
     Set (ℝ × ℝ × ℝ × ℝ) := ⋃ γ > (0 : ℝ), strongFullRegionGamma P_XZ D γ
 
 /-- Definitional unfolding of `strongFullRegion`. -/
 lemma strongFullRegion_def [Fintype X] [Fintype Z] (P_XZ : PMF (X × Z)) (D : X → X → ℝ) :
-    strongFullRegion P_XZ D = ⋃ γ > (0 : ℝ), strongFullRegionGamma P_XZ D γ := rfl
+    strongFullRegion P_XZ D = ⋃ γ > (0 : ℝ), strongFullRegionGamma P_XZ D γ := by rfl
 
 /-- Operational achievability under empirical perception (Definition 4, lines 232–240). -/
+@[expose, nolint defsWithUnderscore]
 def IsAchievableEmpirical [Fintype X] (P_XZ : PMF (X × Z)) (D : X → X → ℝ)
     (R R₀ Δ «Π» : ℝ) : Prop :=
   0 ≤ R ∧ 0 ≤ R₀ ∧ ∀ ε > 0, ∀ᶠ n : ℕ in Filter.atTop,
@@ -796,9 +872,10 @@ lemma isAchievableEmpirical_def [Fintype X] (P_XZ : PMF (X × Z)) (D : X → X �
           (M : ℝ) ≤ (2 : ℝ) ^ ((n : ℝ) * (R + ε)) ∧
           (M₀ : ℝ) ≤ (2 : ℝ) ^ ((n : ℝ) * (R₀ + ε)) ∧
           codeExpectedDistortion P_XZ D C ≤ Δ + ε ∧
-          codeEmpiricalPerception P_XZ C ≤ «Π» + ε := Iff.rfl
+          codeEmpiricalPerception P_XZ C ≤ «Π» + ε := by rfl
 
 /-- Operational achievability under strong perception (Definition 4, lines 232–242). -/
+@[expose, nolint defsWithUnderscore]
 def IsAchievableStrong [Fintype X] (P_XZ : PMF (X × Z)) (D : X → X → ℝ)
     (R R₀ Δ «Π» : ℝ) : Prop :=
   0 ≤ R ∧ 0 ≤ R₀ ∧ ∀ ε > 0, ∀ᶠ n : ℕ in Filter.atTop,
@@ -814,9 +891,10 @@ lemma isAchievableStrong_def [Fintype X] (P_XZ : PMF (X × Z)) (D : X → X → 
           (M : ℝ) ≤ (2 : ℝ) ^ ((n : ℝ) * (R + ε)) ∧
           (M₀ : ℝ) ≤ (2 : ℝ) ^ ((n : ℝ) * (R₀ + ε)) ∧
           codeExpectedDistortion P_XZ D C ≤ Δ + ε ∧
-          codeStrongPerception P_XZ C ≤ «Π» + ε := Iff.rfl
+          codeStrongPerception P_XZ C ≤ «Π» + ε := by rfl
 
-/-- Operational achievability under strong perception with i.i.d. output $(Y^n, Z^n)$ (Thm. 2). -/
+/-- Operational achievability under strong perception with i.i.d. $(Y^n, Z^n)$ (Thm. 2.2). -/
+@[expose, nolint defsWithUnderscore]
 def IsAchievableStrongIID [Fintype X] (P_XZ : PMF (X × Z)) (D : X → X → ℝ)
     (R R₀ Δ «Π» : ℝ) : Prop :=
   0 ≤ R ∧ 0 ≤ R₀ ∧ ∀ ε > 0, ∀ᶠ n : ℕ in Filter.atTop,
@@ -840,7 +918,7 @@ lemma isAchievableStrongIID_def [Fintype X] (P_XZ : PMF (X × Z)) (D : X → X �
             (PMF.pi fun _ : Fin n ↦ channelJointPMF (P_XZ.map Prod.snd) W_YZ).map
               (fun zy ↦ (fun i ↦ (zy i).2, fun i ↦ (zy i).1)) ∧
           codeExpectedDistortion P_XZ D C ≤ Δ + ε ∧
-          codeStrongPerception P_XZ C ≤ «Π» + ε := Iff.rfl
+          codeStrongPerception P_XZ C ≤ «Π» + ε := by rfl
 
 /-- Every i.i.d.-output strong-achievable tuple is strong-achievable. -/
 theorem IsAchievableStrongIID.isAchievableStrong [Fintype X] {P_XZ : PMF (X × Z)}
@@ -853,7 +931,8 @@ theorem IsAchievableStrongIID.isAchievableStrong [Fintype X] {P_XZ : PMF (X × Z
   exact ⟨hn, M, M₀, hM₀, C, hM, hM₀_le, hΔ, hPi⟩
 
 /-- Operational rate-distortion-perception function $R_{\mathrm{op}}^{(e)}(\Delta, \Pi)$ under
-empirical perception (Theorem 3, line 321). -/
+empirical perception (Theorem 2.3, line 321). -/
+@[nolint defsWithUnderscore]
 def operationalEmpiricalRDP [Fintype X] (P_XZ : PMF (X × Z)) (D : X → X → ℝ)
     (Δ «Π» : ℝ) : ℝ :=
   sInf {R : ℝ | ∃ R₀ : ℝ, IsAchievableEmpirical P_XZ D R R₀ Δ «Π»}
@@ -861,10 +940,11 @@ def operationalEmpiricalRDP [Fintype X] (P_XZ : PMF (X × Z)) (D : X → X → �
 /-- Definitional unfolding of `operationalEmpiricalRDP`. -/
 lemma operationalEmpiricalRDP_def [Fintype X] (P_XZ : PMF (X × Z)) (D : X → X → ℝ)
     (Δ «Π» : ℝ) : operationalEmpiricalRDP P_XZ D Δ «Π» =
-      sInf {R : ℝ | ∃ R₀ : ℝ, IsAchievableEmpirical P_XZ D R R₀ Δ «Π»} := rfl
+      sInf {R : ℝ | ∃ R₀ : ℝ, IsAchievableEmpirical P_XZ D R R₀ Δ «Π»} := by rfl
 
 /-- Operational rate-distortion-perception function $R_{\mathrm{op}}^{(s)}(\Delta, \Pi)$ under
-strong perception with unrestricted common randomness $R_0 < \infty$ (Theorem 4, line 330). -/
+strong perception with unrestricted common randomness $R_0 < \infty$ (Theorem 2.4, line 330). -/
+@[nolint defsWithUnderscore]
 def operationalStrongRDP [Fintype X] (P_XZ : PMF (X × Z)) (D : X → X → ℝ)
     (Δ «Π» : ℝ) : ℝ :=
   sInf {R : ℝ | ∃ R₀ : ℝ, IsAchievableStrong P_XZ D R R₀ Δ «Π»}
@@ -872,10 +952,11 @@ def operationalStrongRDP [Fintype X] (P_XZ : PMF (X × Z)) (D : X → X → ℝ)
 /-- Definitional unfolding of `operationalStrongRDP`. -/
 lemma operationalStrongRDP_def [Fintype X] (P_XZ : PMF (X × Z)) (D : X → X → ℝ)
     (Δ «Π» : ℝ) : operationalStrongRDP P_XZ D Δ «Π» =
-      sInf {R : ℝ | ∃ R₀ : ℝ, IsAchievableStrong P_XZ D R R₀ Δ «Π»} := rfl
+      sInf {R : ℝ | ∃ R₀ : ℝ, IsAchievableStrong P_XZ D R R₀ Δ «Π»} := by rfl
 
 /-- Operational rate-distortion-perception function under strong perception restricted to codes
-whose output and side information $(Y^n, Z^n)$ are jointly i.i.d. (Theorem 4, line 334). -/
+whose output and side information $(Y^n, Z^n)$ are jointly i.i.d. (Theorem 2.4, line 334). -/
+@[nolint defsWithUnderscore]
 def operationalStrongIIDRDP [Fintype X] (P_XZ : PMF (X × Z)) (D : X → X → ℝ)
     (Δ «Π» : ℝ) : ℝ :=
   sInf {R : ℝ | ∃ R₀ : ℝ, IsAchievableStrongIID P_XZ D R R₀ Δ «Π»}
@@ -883,10 +964,11 @@ def operationalStrongIIDRDP [Fintype X] (P_XZ : PMF (X × Z)) (D : X → X → �
 /-- Definitional unfolding of `operationalStrongIIDRDP`. -/
 lemma operationalStrongIIDRDP_def [Fintype X] (P_XZ : PMF (X × Z)) (D : X → X → ℝ)
     (Δ «Π» : ℝ) : operationalStrongIIDRDP P_XZ D Δ «Π» =
-      sInf {R : ℝ | ∃ R₀ : ℝ, IsAchievableStrongIID P_XZ D R R₀ Δ «Π»} := rfl
+      sInf {R : ℝ | ∃ R₀ : ℝ, IsAchievableStrongIID P_XZ D R R₀ Δ «Π»} := by rfl
 
 /-- Informational conditional rate-distortion-perception function $R^{(e)}(\Delta, \Pi)$ for
-empirical perception (Theorem 3, line 323). -/
+empirical perception (Theorem 2.3, line 323). -/
+@[nolint defsWithUnderscore]
 def infoEmpiricalRDP [Fintype X] [Fintype Z] (P_XZ : PMF (X × Z)) (D : X → X → ℝ)
     (Δ «Π» : ℝ) : ℝ :=
   sInf {r : ℝ | ∃ W_Y : X × Z → PMF X,
@@ -900,10 +982,11 @@ lemma infoEmpiricalRDP_def [Fintype X] [Fintype Z] (P_XZ : PMF (X × Z)) (D : X 
       sInf {r : ℝ | ∃ W_Y : X × Z → PMF X,
         singleLetterDistortion P_XZ D W_Y ≤ Δ ∧
         pmfTVDist (P_XZ.map Prod.fst) (singleLetterOutputPMF P_XZ W_Y) ≤ «Π» ∧
-        singleLetterCondMutualInfo P_XZ W_Y = r} := rfl
+        singleLetterCondMutualInfo P_XZ W_Y = r} := by rfl
 
 /-- Informational conditional rate-distortion-perception function $R^{(s)}(\Delta, \Pi)$ for
-strong perception with infinite common randomness (Theorem 4, lines 330–335). -/
+strong perception with infinite common randomness (Theorem 2.4, lines 330–335). -/
+@[nolint defsWithUnderscore]
 def infoStrongRDP [Fintype X] [Fintype Z] (P_XZ : PMF (X × Z)) (D : X → X → ℝ)
     (Δ «Π» : ℝ) : ℝ :=
   sInf {r : ℝ | ∃ W_Y : X × Z → PMF X,
@@ -917,7 +1000,7 @@ lemma infoStrongRDP_def [Fintype X] [Fintype Z] (P_XZ : PMF (X × Z)) (D : X →
       sInf {r : ℝ | ∃ W_Y : X × Z → PMF X,
         singleLetterDistortion P_XZ D W_Y ≤ Δ ∧
         asympProductTV (P_XZ.map Prod.fst) (singleLetterOutputPMF P_XZ W_Y) ≤ «Π» ∧
-        singleLetterCondMutualInfo P_XZ W_Y = r} := rfl
+        singleLetterCondMutualInfo P_XZ W_Y = r} := by rfl
 
 end RateRegions
 

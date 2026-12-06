@@ -2,7 +2,7 @@
 
 ## Source & Attribution
 
-- **Title**: *Complex homothetic sections and projections through a Helly type Theorem for cosets of $\S^1$*
+- **Title**: *Complex homothetic sections and projections through a Helly type Theorem for cosets of $\mathbb{S}^1$*
 - **Author(s)**: Jorge Luis Arocha, Javier Bracho, and Luis Montejano
 - **Source**: https://arxiv.org/abs/2310.06206
 - **Source Paper License**: CC0-1.0 (https://creativecommons.org/publicdomain/zero/1.0/)
@@ -53,7 +53,6 @@ Helly type Theorem for cosets of $\mathbb{S}^1$* (`main.tex`, `arXiv:2310.06206v
   `mainproj_convex`, `mainproj_finite`), and concrete witnesses `mainproj_convex_witness`
   (unbounded non-conical closed convex half-cylinder) and `mainproj_finite_witness` (asymmetric
   finite set).
-- `Papers/arxiv_2310_06206.lean`: Umbrella module re-exporting all Section 2–4 results.
 
 ## Source-to-Lean Map
 

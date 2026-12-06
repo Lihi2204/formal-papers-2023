@@ -32,7 +32,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 # Spatial Rigidity of Enskog Summational Invariants
 
 This module proves three-dimensional conformal-Killing rigidity on connected open subdomains and
-establishes the full spatial-velocity characterization (`\eqref{eq:sum}`, Remark 3.1, and
+establishes the full spatial-velocity characterization (Eq. (12), Remark 3.1, and
 Appendix A) of Enskog summational invariants in Shigeru Takata and Aoto Takahashi, *Note on the
 summational invariant and corresponding local Maxwellian for the Enskog equation*
 (`arXiv:2312.03183`, `Note20231128.tex`, Section 3 and Appendix A).
@@ -49,14 +49,14 @@ summational invariant and corresponding local Maxwellian for the Enskog equation
   $\bm{X} - \sigma\bm{\alpha} \in D$ (Remark 3.1), every velocity-differentiable, spatially $C^2$
   summational invariant has the canonical 8-parameter form
   $\Psi(\bm{X}, \bm{\xi}) = \langle \bm{\lambda}_0 - \bm{X} \times \bm{\gamma}, \bm{\xi}\rangle +
-  \mu_0 \|\bm{\xi}\|^2 + \beta(\bm{X})$ (`\eqref{eq:sum}`).
+  \mu_0 \|\bm{\xi}\|^2 + \beta(\bm{X})$ (Eq. (12)).
 
 ## Source correspondence
 
 * `Note20231128.tex` (`arXiv:2312.03183`):
-  - `\label{eq:sum}` and Remark 3.1 (lines 363–384):
+  - Eq. (12) and Remark 3.1 (lines 363–384):
     `eq_affine_rot_of_isSummationalInvariantOn`.
-  - `\label{sec:app}` (lines 1047–1065):
+  - Appendix A (lines 1047–1065):
     `eq_const_add_linear_crossVec_of_conformalKillingOn`.
 
 ## Formalization Notes
@@ -297,7 +297,7 @@ private lemma hasDerivAt_greatCircle (α₀ w : Metric.sphere (0 : Vec3) 1)
     (Real.hasDerivAt_sin θ).smul_const w.1
   exact h1.add h2
 
-/-- Full spatial-velocity characterization of summational invariants (`\eqref{eq:sum}`): if
+/-- Full spatial-velocity characterization of summational invariants (Eq. (12)): if
 $\sigma > 0$, $U \subseteq D$ is a nonempty preconnected open interior subdomain such that
 $\bm{X} - \sigma\bm{\alpha} \in D$ for all $\bm{X} \in U$ and $\bm{\alpha} \in S^2$ (Remark 3.1),
 $\Psi$ is velocity-differentiable on $D$ and spatially $C^2$ on $U$, and $\Psi$ satisfies

@@ -45,20 +45,22 @@ Feedback Control Problem in Linear Systems with Applications to Power Systems"*
 
 ## Source correspondence
 
-- `arXiv:2307.16178v5`, Section 4.2 and Appendix C:
-  - Proposition 2 (ii) monotonicity in `ρ` and `β` and Appendix C partial derivatives of `κ`:
-    `hasDerivAt_kappaRatio_rho`, `deriv_kappaRatio_rho_neg`, `hasDerivAt_kappaRatio_beta`,
-    `deriv_kappaRatio_beta_pos`, `strictAntiOn_areaMetricRho`, `strictMonoOn_areaMetricBeta`.
-  - Corollary 2, Equations (21) and (22): `areaMetricRho`, `areaMetricRho_eq`,
-    `hasDerivAt_areaMetricRho`, `tendsto_deriv_areaMetricRho_nhdsWithin_right`,
-    `tendsto_deriv_areaMetricRho_atTop`, `tendsto_areaMetricRho_nhdsWithin_right`,
-    `tendsto_areaMetricRho_atTop`, `areaMetricBeta`, `areaMetricBeta_eq`,
-    `hasDerivAt_areaMetricBeta`, `tendsto_deriv_areaMetricBeta_nhdsWithin_zero`,
-    `tendsto_deriv_areaMetricBeta_nhdsWithin_left`, `tendsto_areaMetricBeta_nhdsWithin_zero`,
-    `tendsto_areaMetricBeta_nhdsWithin_left`.
+- `root.tex` (`arXiv:2307.16178v5`), Section 4.2 (`root.tex:244-297`) and Appendix C
+  (`root.tex:722-751`):
+  - Proposition 2 (ii) monotonicity in `ρ` and `β` and Appendix C partial derivatives of `κ`
+    (`root.tex:746-750`): `hasDerivAt_kappaRatio_rho`, `deriv_kappaRatio_rho_neg`,
+    `hasDerivAt_kappaRatio_beta`, `deriv_kappaRatio_beta_pos`, `strictAntiOn_areaMetricRho`,
+    `strictMonoOn_areaMetricBeta`.
+  - Corollary 2, Equations `(21)` and `(22)` (`root.tex:272-297`): `areaMetricRho`,
+    `areaMetricRho_eq`, `hasDerivAt_areaMetricRho`,
+    `tendsto_deriv_areaMetricRho_nhdsWithin_right`, `tendsto_deriv_areaMetricRho_atTop`,
+    `tendsto_areaMetricRho_nhdsWithin_right`, `tendsto_areaMetricRho_atTop`, `areaMetricBeta`,
+    `areaMetricBeta_eq`, `hasDerivAt_areaMetricBeta`,
+    `tendsto_deriv_areaMetricBeta_nhdsWithin_zero`, `tendsto_deriv_areaMetricBeta_nhdsWithin_left`,
+    `tendsto_areaMetricBeta_nhdsWithin_zero`, `tendsto_areaMetricBeta_nhdsWithin_left`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -71,6 +73,7 @@ open scoped Topology Interval
 
 /-- Geometric area metric viewed as a function of the perturbation upper bound `ρ` for fixed
 `β`. -/
+@[expose, nolint defsWithUnderscore]
 def areaMetricRho (β ρ : ℝ) : ℝ := areaMetric (kappaRatio β ρ)
 
 /-- Definitional unfolding lemma for `areaMetricRho`. -/
@@ -82,6 +85,7 @@ theorem areaMetricRho_self {ρ : ℝ} (hρ : ρ ≠ 0) : areaMetricRho ρ ρ = 1
   simp [areaMetricRho_def, hρ]
 
 /-- Geometric area metric viewed as a function of `β` for fixed perturbation upper bound `ρ`. -/
+@[expose, nolint defsWithUnderscore]
 def areaMetricBeta (ρ β : ℝ) : ℝ := areaMetric (kappaRatio β ρ)
 
 /-- Definitional unfolding lemma for `areaMetricBeta`. -/

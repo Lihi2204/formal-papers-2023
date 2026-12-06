@@ -114,7 +114,7 @@ Shahul Hameed K, Ramakrishnan K O, and Biju K, *Distance Matrices for Conjugate 
   `Papers.arxiv_2307_05718.oddCycleLine346_eval_charpoly_ne_zero_c3_k2`).
 -/
 
-@[expose] public section
+public section
 
 open Matrix Polynomial SimpleGraph
 open scoped Finset Fin.NatCast
@@ -127,7 +127,7 @@ section FourierDiagonalization
 
 /-- The `j`-th distance eigenvalue formula from Theorem 5.2:
 `2 * f(θ_j) / g(θ_j)` at `θ_j = (2π * j + θ) / (2p + 1)`. -/
-noncomputable def oddCycleEigenvalue (p : ℕ) (k θ : ℝ) (j : Fin (2 * p + 1)) : ℝ :=
+@[expose] noncomputable def oddCycleEigenvalue (p : ℕ) (k θ : ℝ) (j : Fin (2 * p + 1)) : ℝ :=
   2 * oddCycleSumNum p k (oddCycleAngle (2 * p + 1) θ j) /
     oddCycleSumDen k (oddCycleAngle (2 * p + 1) θ j)
 
@@ -149,7 +149,7 @@ theorem oddCycleEigenvalue_eq_two_mul_sum {p : ℕ} {k θ : ℝ} {j : Fin (2 * p
   ring
 
 /-- Unit-gain odd-cycle distance eigenvalue formula from Corollary 5.3. -/
-noncomputable def oddCycleUnitEigenvalue (n : ℕ) (θ : ℝ) (j : Fin n) : ℝ :=
+@[expose] noncomputable def oddCycleUnitEigenvalue (n : ℕ) (θ : ℝ) (j : Fin n) : ℝ :=
   oddCycleUnitNum n (oddCycleAngle n θ j) / (4 * Real.sin (oddCycleAngle n θ j / 2) ^ 3)
 
 /-- Definitional unfolding of `Papers.arxiv_2307_05718.oddCycleUnitEigenvalue`. -/
@@ -169,11 +169,11 @@ theorem oddCycleEigenvalue_one_eq_oddCycleUnitEigenvalue {p : ℕ} (hp : 1 ≤ p
 
 /-- Entry `(u, j)` of the `n × n` shifted Fourier unitary matrix:
 `n^{-1/2} * exp ((oddCycleAngle n θ j : ℂ) * I) ^ u.val`. -/
-noncomputable def oddCycleFourierEntry (n : ℕ) (θ : ℝ) (u j : Fin n) : ℂ :=
+@[expose] noncomputable def oddCycleFourierEntry (n : ℕ) (θ : ℝ) (u j : Fin n) : ℂ :=
   (1 / (Real.sqrt n : ℂ)) * (Complex.exp ((oddCycleAngle n θ j : ℂ) * Complex.I)) ^ u.val
 
 /-- The `n × n` shifted discrete Fourier matrix diagonalizing `oddCycleSwitchedDistMatrix`. -/
-noncomputable def oddCycleFourierMatrix (n : ℕ) (θ : ℝ) : Matrix (Fin n) (Fin n) ℂ :=
+@[expose] noncomputable def oddCycleFourierMatrix (n : ℕ) (θ : ℝ) : Matrix (Fin n) (Fin n) ℂ :=
   Matrix.of (oddCycleFourierEntry n θ)
 
 /-- Entrywise evaluation of `oddCycleFourierMatrix`. -/

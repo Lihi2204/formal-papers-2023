@@ -11,18 +11,18 @@ module
 
 public import Mathlib.Data.Matrix.Basic
 public import Mathlib.Data.Nat.Size
-public import Papers.arxiv_2311_06582.Papadimitriou
 import Mathlib.Data.Fintype.Pigeonhole
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Mathlib.Order.WellFounded
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2311_06582.Papadimitriou
 
 /-!
 # Integer Carathéodory and Polyhedral Hilbert-Basis Bounds
 
-This module re-exports `papadimitriou_small_solution` from `Papadimitriou.lean` and establishes
+This module builds on `Papadimitriou.lean` and establishes
 the remaining two integer-linear-algebra engines underlying the complexity analysis of `LIA^{card}`
 and generalised powers with sums in Rodrigo Raya, *Combinatory Array Logic with Sums*
 (`arXiv:2311.06582`):

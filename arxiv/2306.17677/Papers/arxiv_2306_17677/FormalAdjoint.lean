@@ -44,7 +44,7 @@ operators, partial derivatives, and particle permutations.
 
 ## Source correspondence
 
-- `main.tex`, Sections 1.1–1.2, 2.2, 2.4
+- `main.tex`, Sections II.A–II.B, III.B, III.D
   (`\pi_i = -\imath\nabla_i`, `E_{ij}^+ = E_{ji}`, Hermitian `L_{ij}`, `I_{ij}`,
   `K_3`, `K_1`, `K_2`, L251–304, 513–545).
 

@@ -473,11 +473,31 @@ def IsBipartiteCNF (φ : DeclaredCNF) : Prop :=
       ((clauseVars c).filter fun v ↦ ∃ hv : v < φ.numVars, part ⟨v, hv⟩ = true).Nodup ∧
       ((clauseVars c).filter fun v ↦ ∃ hv : v < φ.numVars, part ⟨v, hv⟩ = true).length ≤ 1
 
-/-- **`3DEG-` (`IsThreeDegCNF`)**: `φ` is well-formed and each variable participates in at most `3`
-clauses (and has at most `3` total literal occurrences). -/
+/-- **`3DEG-` (`IsThreeDegCNF`)**: `φ` is well-formed and each variable appears in at most `3`
+clauses. -/
 @[expose]
 def IsThreeDegCNF (φ : DeclaredCNF) : Prop :=
-  φ.WellFormed ∧ ∀ v < φ.numVars, φ.formula.vars.count v ≤ 3
+  φ.WellFormed ∧ ∀ v < φ.numVars, (φ.formula.filter fun c ↦ v ∈ clauseVars c).length ≤ 3
+
+/-- A total literal-occurrence bound `φ.formula.vars.count v ≤ 3` implies `IsThreeDegCNF φ`. -/
+theorem isThreeDegCNF_of_vars_count_le_three {φ : DeclaredCNF} (hwf : φ.WellFormed)
+    (hcnt : ∀ v < φ.numVars, φ.formula.vars.count v ≤ 3) : IsThreeDegCNF φ := by
+  refine ⟨hwf, fun v hv ↦ le_trans ?_ (hcnt v hv)⟩
+  have hle : ∀ f : CNF ℕ, (f.filter fun c ↦ v ∈ clauseVars c).length ≤ f.vars.count v := by
+    intro f
+    induction f with
+    | nil => simp [CNF.vars]
+    | cons c cs ih =>
+      have hvars : CNF.vars (c :: cs) = clauseVars c ++ CNF.vars cs := by
+        simp [CNF.vars, clauseVars]
+      rw [hvars, List.count_append, List.filter_cons]
+      by_cases h : v ∈ clauseVars c
+      · have hc : 1 ≤ (clauseVars c).count v := List.count_pos_iff.mpr h
+        simp [h]
+        omega
+      · simp [h]
+        omega
+  exact hle φ.formula
 
 /-- Canonical binary encoding of a restricted CNF domain `S : Set DeclaredCNF`. -/
 @[expose]

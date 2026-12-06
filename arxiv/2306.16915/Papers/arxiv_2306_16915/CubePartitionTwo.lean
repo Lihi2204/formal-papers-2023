@@ -30,17 +30,16 @@ open-cover corollary on `[0, 1]^3`.
 - **Majority scheme on the 3-cube**: `unitCube3`, `maj3`, `projXY`, `projYZ`, `projXZ`, `dProjXY`,
   `dProjYZ`, `dProjXZ`, `maj3_proj_volume_eq`, `maj3_proj_volume_le`.
 - **2-part cube projection lower bound**: `two_part_cube_proj_ge`, `open_cover_two_part_cube_proj`.
-- **Erratum counterexample**: `exists_strongExtractingMultimerger_oneThird_two`,
+- **Theorem 5 counterexample**: `exists_strongExtractingMultimerger_oneThird_two`,
   `not_exists_partition_unrepaired_oneThird`, `not_paper_seedless_multimerger_iff_unrepaired`.
 
 ## Source correspondence
 
-`projpart.tex` (`\label{sec5}`, `\label{sec52}`, `\label{sec54}`,
-`\label{defn-maj-ext-3k}`, `\label{lem-maj-proj}`, `\label{lem-3-2-2parts}`, and the open-cover
-corollary in `\label{sec54}`).
+`projpart.tex` (Section 5, Section 5.2, Theorem 5, Section 5.3, Definition 8, Lemma 3, Theorem 6,
+and Corollary 1).
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators ENNReal
 
@@ -316,6 +315,7 @@ theorem seedless_strong_multimerger_oneBit_iff_partition {n t s : ℕ} (hs : 1 �
     (seedless_multimerger_oneBit_iff_partition hs)
 
 /-- Discrete `3`-bit majority multimerger on `(Fin 3 → Fin 1 → Bool)` with empty seed. -/
+@[expose, nolint defsWithUnderscore]
 def discreteMaj3 (x : Fin 3 → Fin 1 → Bool) (_ : Fin 0 → Bool) : Fin 1 → Bool :=
   fun _ ↦ (x 0 0 && x 1 0) || (x 1 0 && x 2 0) || (x 0 0 && x 2 0)
 
@@ -381,6 +381,7 @@ end SeedlessMultimergers
 section MajorityCube
 
 /-- The 3-dimensional unit cube `[0, 1]^3` in `Fin 3 → ℝ`. -/
+@[expose, nolint defsWithUnderscore]
 def unitCube3 : Set (Fin 3 → ℝ) :=
   Set.pi Set.univ fun _ : Fin 3 ↦ Set.Icc (0 : ℝ) 1
 
@@ -394,6 +395,7 @@ theorem unitCube3_def :
   rw [unitCube3, Set.mem_univ_pi]
 
 /-- Continuous 3-coordinate majority indicator function `MAJ₃` on `Fin 3 → ℝ`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def maj3 (x : Fin 3 → ℝ) : Bool := by
   classical
   exact decide (2 ≤ (if 1 / 2 < x 0 then (1 : ℕ) else 0) +
@@ -431,6 +433,7 @@ theorem maj3_def (x : Fin 3 → ℝ) :
   · rcases h with ⟨h0, h1⟩ | ⟨h1, h2⟩ | ⟨h0, h2⟩ <;> refine ⟨?_, ?_, ?_⟩ <;> intro <;> linarith
 
 /-- Coordinate projection onto the first two coordinates `(x 0, x 1)`. -/
+@[expose, nolint defsWithUnderscore]
 def projXY (x : Fin 3 → ℝ) : Fin 2 → ℝ := ![x 0, x 1]
 
 /-- Definitional unfolding of `projXY`. -/
@@ -443,6 +446,7 @@ theorem projXY_def : projXY = fun x : Fin 3 → ℝ ↦ ![x 0, x 1] := rfl
 @[simp, grind =] theorem projXY_apply_one (x : Fin 3 → ℝ) : projXY x 1 = x 1 := rfl
 
 /-- Coordinate projection onto the last two coordinates `(x 1, x 2)`. -/
+@[expose, nolint defsWithUnderscore]
 def projYZ (x : Fin 3 → ℝ) : Fin 2 → ℝ := ![x 1, x 2]
 
 /-- Definitional unfolding of `projYZ`. -/
@@ -455,6 +459,7 @@ theorem projYZ_def : projYZ = fun x : Fin 3 → ℝ ↦ ![x 1, x 2] := rfl
 @[simp, grind =] theorem projYZ_apply_one (x : Fin 3 → ℝ) : projYZ x 1 = x 2 := rfl
 
 /-- Coordinate projection onto the outer two coordinates `(x 0, x 2)`. -/
+@[expose, nolint defsWithUnderscore]
 def projXZ (x : Fin 3 → ℝ) : Fin 2 → ℝ := ![x 0, x 2]
 
 /-- Definitional unfolding of `projXZ`. -/
@@ -467,6 +472,7 @@ theorem projXZ_def : projXZ = fun x : Fin 3 → ℝ ↦ ![x 0, x 2] := rfl
 @[simp, grind =] theorem projXZ_apply_one (x : Fin 3 → ℝ) : projXZ x 1 = x 2 := rfl
 
 /-- Discrete coordinate projection `(x, y, z) ↦ (x, y)` on `Fin N × Fin N × Fin N`. -/
+@[expose, nolint defsWithUnderscore]
 def dProjXY {N : ℕ} (p : Fin N × Fin N × Fin N) : Fin N × Fin N := (p.1, p.2.1)
 
 /-- Definitional unfolding of `dProjXY`. -/
@@ -478,6 +484,7 @@ theorem dProjXY_def {N : ℕ} :
     dProjXY p = (p.1, p.2.1) := rfl
 
 /-- Discrete coordinate projection `(x, y, z) ↦ (y, z)` on `Fin N × Fin N × Fin N`. -/
+@[expose, nolint defsWithUnderscore]
 def dProjYZ {N : ℕ} (p : Fin N × Fin N × Fin N) : Fin N × Fin N := (p.2.1, p.2.2)
 
 /-- Definitional unfolding of `dProjYZ`. -/
@@ -489,6 +496,7 @@ theorem dProjYZ_def {N : ℕ} :
     dProjYZ p = (p.2.1, p.2.2) := rfl
 
 /-- Discrete coordinate projection `(x, y, z) ↦ (x, z)` on `Fin N × Fin N × Fin N`. -/
+@[expose, nolint defsWithUnderscore]
 def dProjXZ {N : ℕ} (p : Fin N × Fin N × Fin N) : Fin N × Fin N := (p.1, p.2.2)
 
 /-- Definitional unfolding of `dProjXZ`. -/
@@ -595,8 +603,8 @@ private lemma maj3_projPair_image_eq {i j k : Fin 3} (hij : i ≠ j) (hik : i �
         · fin_cases j <;> fin_cases k <;> simp_all
       · ext r; fin_cases r <;> simp [proj, x, hij.symm]
 
-/-- Lemma `\label{lem-maj-proj}` (exact volume): every 2-dimensional projection of each part of
-the majority partition `{x ∈ unitCube3 | maj3 x = b}` has Lebesgue measure `3 / 4`. -/
+/-- Lemma 3 (`projpart.tex`, lines 134–137, exact volume): every 2-dimensional projection of each
+part of the majority partition `{x ∈ unitCube3 | maj3 x = b}` has Lebesgue measure `3 / 4`. -/
 theorem maj3_proj_volume_eq (b : Bool) :
     MeasureTheory.volume (projXY '' {x ∈ unitCube3 | maj3 x = b}) = ENNReal.ofReal (3 / 4) ∧
     MeasureTheory.volume (projYZ '' {x ∈ unitCube3 | maj3 x = b}) = ENNReal.ofReal (3 / 4) ∧
@@ -619,8 +627,9 @@ theorem maj3_proj_volume_eq (b : Bool) :
       maj3_projPair_image_eq (by decide : (0 : Fin 3) ≠ 2) (by decide : (0 : Fin 3) ≠ 1)
         (by decide : (2 : Fin 3) ≠ 1) b, hvol]
 
-/-- Lemma `\label{lem-maj-proj}` (upper bound): every 2-dimensional projection of each part of the
-majority partition `{x ∈ unitCube3 | maj3 x = b}` has Lebesgue measure at most `3 / 4`. -/
+/-- Lemma 3 (`projpart.tex`, lines 134–137, upper bound): every 2-dimensional projection of each
+part of the majority partition `{x ∈ unitCube3 | maj3 x = b}` has Lebesgue measure at most `3 / 4`.
+-/
 theorem maj3_proj_volume_le (b : Bool) :
     MeasureTheory.volume (projXY '' {x ∈ unitCube3 | maj3 x = b}) ≤ ENNReal.ofReal (3 / 4) ∧
     MeasureTheory.volume (projYZ '' {x ∈ unitCube3 | maj3 x = b}) ≤ ENNReal.ofReal (3 / 4) ∧
@@ -650,9 +659,9 @@ private lemma am_gm_slice_sum_le {N a b : ℕ} (ha : a ≤ N) (hb : b ≤ N)
     nlinarith
   exact_mod_cast hsumR
 
-/-- Theorem `\label{lem-3-2-2parts}`: for any 2-partition `(A, B)` of `Fin N × Fin N × Fin N`,
-at least one of the six 2-dimensional axis-parallel projections of `A` and `B` has cardinality at
-least `(3 / 4) * N ^ 2`. -/
+/-- Theorem 6 (`projpart.tex`, lines 242–249): for any 2-partition `(A, B)` of
+`Fin N × Fin N × Fin N`, at least one of the six 2-dimensional axis-parallel projections of `A` and
+`B` has cardinality at least `(3 / 4) * N ^ 2`. -/
 theorem two_part_cube_proj_ge {N : ℕ} {A B : Set (Fin N × Fin N × Fin N)}
     (hcov : A ∪ B = Set.univ) (hdisj : Disjoint A B) :
     (3 / 4 : ℝ) * (N : ℝ) ^ 2 ≤ ((dProjXY '' A).ncard : ℝ) ∨
@@ -894,9 +903,9 @@ private lemma volume_proj_ge_of_discrete {N : ℕ} (hN : 0 < N) (S : Set (Fin 3 
         (MeasureTheory.measure_biUnion_finset hdisj hmeas).symm
     _ ≤ MeasureTheory.volume (proj '' S) := MeasureTheory.measure_mono hsub
 
-/-- Open-cover corollary of `\label{lem-3-2-2parts}`: for any open cover `(A, B)` of `unitCube3`,
-at least one of the six 2-dimensional projections of `A` and `B` has Lebesgue measure at least
-`3 / 4`. -/
+/-- Open-cover corollary of Theorem 6 (Corollary 1, `projpart.tex`, lines 324–328): for any open
+cover `(A, B)` of `unitCube3`, at least one of the six 2-dimensional projections of `A` and `B` has
+Lebesgue measure at least `3 / 4`. -/
 theorem open_cover_two_part_cube_proj {A B : Set ↥unitCube3}
     (hA : IsOpen A) (hB : IsOpen B) (hcov : A ∪ B = Set.univ) :
     ENNReal.ofReal (3 / 4) ≤ MeasureTheory.volume (projXY '' (Subtype.val '' A)) ∨

@@ -11,12 +11,12 @@ module
 -/
 
 public import PaperLib.Dynamics.Flow.EchoState
-public import Papers.arxiv_2305_05799.OrbitGeometry
 public import Papers.arxiv_2305_05799.RidgeAndRC
 public import Papers.arxiv_2305_05799.SeeingDouble
 public import Papers.arxiv_2305_05799.Witnesses
 
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import Papers.arxiv_2305_05799.OrbitGeometry
 
 /-!
 # Bistable Multifunctionality Witness, Conley Trapping Lemma, and Three-Phase Reservoir Setup
@@ -43,9 +43,9 @@ of Flynn, Tsachouridis, and Amann, *Seeing double with a multifunctional reservo
 
 ## Source correspondence (`MAIN_rev2_2.tex`)
 
-* `\label{sec:trainingMFRC}`, Definition 1, `\label{sec:SD_BoAs}`:
+* Sec. II.C (lines 241–269), Definition 1, Sec. IV.D (lines 534–559):
   `witness_bistable_multifunctional`, `isAttractingSet_iInter_nat_image_of_trapping`.
-* `\label{sec:SD_Experiment}`, `\label{ssec:SD_symm}`:
+* Sec. III.A (lines 298–322), Appendix B.1 (lines 950–982):
   `sdWin`, `sdWout`, `sdM`, `sdM_ne_zero`, `realSpectralRadius_sdM_pos`, `sdTau`,
   `psiHat_sdWout_sdTau`, `closedLoopField_sd_sdTau`.
 
@@ -304,7 +304,7 @@ theorem witness_bistable_multifunctional :
   let φ := closedLoopFlow 1 (1 / 5) M Win Wout
   let SPos : Set (EuclideanSpace ℝ (Fin 1)) := {vec1 r}
   let SNeg : Set (EuclideanSpace ℝ (Fin 1)) := {-vec1 r}
-  have hr_cube : vec1 r ∈ unitCube 1 := fun _ ↦ by
+  have hr_cube : vec1 r ∈ unitCube 1 := mem_unitCube.mpr fun _ ↦ by
     simpa [abs_of_pos (by linarith : 0 < r)] using hr_hi.le
   have hstat_r : φ.IsStationaryPt (vec1 r) := by
     rw [isStationaryPt_closedLoopFlow_iff]; ext i
@@ -335,8 +335,8 @@ theorem witness_bistable_multifunctional :
     · obtain ⟨s, -, hs⟩ := intermediate_value_uIcc hcont.continuousOn
         (Set.mem_uIcc.mpr (Or.inr ⟨not_lt.mp hle, h0a.symm ▸ hgt.le⟩)); exact hne_s s hs
   have h_le_one : ∀ {x₀ : ℝ}, x₀ ∈ Set.Ioc 0 1 → ∀ t ≥ 0, (φ t (vec1 x₀)) 0 ≤ 1 := fun hx₀ t ht ↦
-    (abs_le.mp (closedLoopFlow_mem_unitCube zero_lt_one (1 / 5) M Win Wout
-      (fun _ ↦ by simpa [abs_of_pos hx₀.1] using hx₀.2) ht 0)).2
+    (abs_le.mp (mem_unitCube.mp (closedLoopFlow_mem_unitCube zero_lt_one (1 / 5) M Win Wout
+      (mem_unitCube.mpr fun _ ↦ by simpa [abs_of_pos hx₀.1] using hx₀.2) ht) 0)).2
   have hbasin_Ioc : ∀ {x₀ : ℝ}, x₀ ∈ Set.Ioc 0 1 →
       vec1 x₀ ∈ Dynamics.Semigroup.basinOfAttraction (fun t z ↦ φ t z) SPos := by
     intro x₀ hx₀
@@ -447,10 +447,12 @@ theorem witness_bistable_multifunctional :
     fun δ hδ ↦ by rw [dist_zero_left, norm_neg, ← dist_zero_left]; exact hdist_vec1 δ hδ
   have hdisj : Disjoint SPos SNeg := Set.disjoint_singleton.mpr fun heq ↦ by
     have h0 := congrArg (fun v : EuclideanSpace ℝ (Fin 1) ↦ v 0) heq; simp at h0; linarith
-  have hrNeg_cube : -vec1 r ∈ unitCube 1 := fun i ↦ by simpa [abs_neg] using hr_cube i
+  have hrNeg_cube : -vec1 r ∈ unitCube 1 :=
+    mem_unitCube.mpr fun i ↦ by simpa [abs_neg] using mem_unitCube.mp hr_cube i
   have hMF : IsMultifunctionalRC 1 (1 / 5) M Win Wout ![psiHat Wout '' SPos, psiHat Wout '' SNeg]
       ![SPos, SNeg] ![vec1 (1 / 2), -vec1 (1 / 2)] 0 := by
     rw [isMultifunctionalRC_fin_two_iff]
+    simp_rw [isAttractorReconstruction_iff]
     refine ⟨hdisj,
       ⟨hSPos, Set.singleton_subset_iff.mpr hr_cube, hbasin_Ioc ⟨by norm_num, by norm_num⟩,
       Set.Nonempty.image _ (Set.singleton_nonempty _),
@@ -1075,6 +1077,7 @@ noncomputable def sdTauHomeomorph : EuclideanSpace ℝ (Fin 7) ≃ₜ EuclideanS
 /-- `sdTau` preserves `unitCube 7`. -/
 theorem sdTau_mem_unitCube_iff {r : EuclideanSpace ℝ (Fin 7)} :
     sdTau r ∈ unitCube 7 ↔ r ∈ unitCube 7 := by
+  rw [mem_unitCube, mem_unitCube]
   refine ⟨fun h i ↦ ?_, fun h i ↦ ?_⟩
   · have hi := h (match i.val with
       | 0 => 3 | 1 => 4 | 2 => 5 | 3 => 0 | 4 => 1 | 5 => 2 | _ => 6)

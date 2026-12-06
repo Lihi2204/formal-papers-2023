@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Owusu Adu, Daniel Keliher, "Optimal
-   transport for some symmetric, multidimensional integer partitions", arXiv:2310.10474,
+   transport for some symmetric, multidimensional integer partitions", arXiv:2310.10474v1,
    https://arxiv.org/abs/2310.10474. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,10 +22,10 @@ import TauCeti.Combinatorics.Enumerative.Partition.Small
 # One-Dimensional Integer Partitions and Rectangular-Box Errata
 
 This module formalizes the one-dimensional partition definitions, counts, and canonical Young
-diagram correspondence of Section 2 (`\label{sec:partitions}`), together with the formal
-counterexamples to the literal rectangular-box wording of Definition 2.2 (`\label{def:multipart}`),
-for Daniel Owusu Adu and Daniel Keliher, *"Optimal transport for some symmetric, multidimensional
-integer partitions"* (`arXiv:2310.10474`).
+diagram correspondence of Section 2, together with the formal counterexamples to the literal
+rectangular-box wording of Definition 2.2, for Daniel Owusu Adu and Daniel Keliher,
+*"Optimal transport for some symmetric, multidimensional integer partitions"*
+(`arXiv:2310.10474v1`).
 
 ## Main declarations
 
@@ -47,32 +47,32 @@ integer partitions"* (`arXiv:2310.10474`).
 
 - Section 2, Definition 2.1: `oneDimPartitionCount`, `oneDimPartitions_four`,
   `oneDimPartitionCount_four`.
-- Section 2, Definition 2.2 (`\label{def:multipart}`): `multiDimPartitionCount`, `IsFullBoxArray`,
+- Section 2, Definition 2.2: `multiDimPartitionCount`, `IsFullBoxArray`,
   and `erratum_defMultipart_*`.
-- Section 2, Equation `\eqref{eq:2partex}` & Figure 2 (`\label{fig:young}`):
-  `example21Left`, `example21Right`.
-- Section 2, Definition 2.4 (`\label{def:selfsym}`, 1D specialization):
+- Section 2, Eq. (2.1) & Figure 2: `example21Left`, `example21Right`.
+- Section 2, Definition 2.4 (1D specialization):
   `equiv_swap_of_ne_one_fin_two`, `oneDimPartitionEquivMultiDimPartition_swap01`,
   `isSelfSymmetric_swap01_iff_isSelfConjugate`.
 
 ## Design notes
 
-- Definition 2.2 (`\label{def:multipart}`) defines an $m$-dimensional partition of $n$ as a full
+- Definition 2.2 defines an $m$-dimensional partition of $n$ as a full
   $k_1 \times \dots \times k_m$ rectangular array with $1 \le k_j \le n$ and all entries $\ge 1$.
   This excludes non-rectangular staircase arrays such as the paper's own first example in
-  `\eqref{eq:2partex}` (`erratum_defMultipart_twoByTwo_not_four`,
+  Eq. (2.1) (`erratum_defMultipart_twoByTwo_not_four`,
   `erratum_defMultipart_example21Left_not_fullBox`), excludes $n = 0$ when $m > 0$
   (`erratum_defMultipart_zero`), and fails closure under coordinate permutation symmetry
   (`erratum_defMultipart_not_closed_under_symm`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2310_10474
 
 /-! ### 1. One-dimensional integer partitions and canonical equivalence -/
 
 /-- The number $p(n) = \#\mathcal{P}(n)$ of $1$-dimensional integer partitions of $n$. -/
+@[expose]
 def oneDimPartitionCount (n : ℕ) : ℕ :=
   Fintype.card (Nat.Partition n)
 
@@ -129,6 +129,7 @@ theorem oneDimPartitionCount_four : oneDimPartitionCount 4 = 5 := by
 
 /-- Canonical equivalence between Mathlib `Nat.Partition n` and `MultiDimPartition 1 n` via
 `YoungDiagram.equivPartition` and `MultidimYoungDiagram.orderIsoYoungDiagram`. -/
+@[expose]
 def oneDimPartitionEquivMultiDimPartition (n : ℕ) :
     Nat.Partition n ≃ MultiDimPartition 1 n where
   toFun p :=
@@ -165,6 +166,7 @@ theorem oneDimPartitionEquivMultiDimPartition_apply_diagram (n : ℕ) (p : Nat.P
   rfl
 
 /-- The number $p_m(n) = \#\mathcal{P}_m(n)$ of $m$-dimensional integer partitions of $n$. -/
+@[expose]
 def multiDimPartitionCount (m n : ℕ) : ℕ :=
   Fintype.card (MultiDimPartition m n)
 
@@ -250,6 +252,7 @@ theorem isSelfSymmetric_swap01_iff_isSelfConjugate {n : ℕ} (π : MultiDimParti
 /-- Literal $0$-based formalization of the rectangular-box partition predicate: `k : Fin m → ℕ`
 satisfies `1 ≤ k j ≤ n`, and `a : (Fin m → ℕ) → ℕ` is coordinatewise non-increasing on
 `{i | ∀ j, i j < k j}`, bounded below by `1` on that box, and sums to `n` over the box. -/
+@[expose]
 def IsFullBoxArray (m n : ℕ) (k : Fin m → ℕ) (a : (Fin m → ℕ) → ℕ) : Prop :=
   (∀ j : Fin m, 1 ≤ k j ∧ k j ≤ n) ∧
     (∀ i i' : Fin m → ℕ, (∀ j, i j < k j) → (∀ j, i' j < k j) → i ≤ i' → a i' ≤ a i) ∧
@@ -266,7 +269,6 @@ theorem isFullBoxArray_def (m n : ℕ) (k : Fin m → ℕ) (a : (Fin m → ℕ) 
   rfl
 
 /-- Characterization of `IsFullBoxArray`. -/
-@[simp]
 theorem isFullBoxArray_iff (m n : ℕ) (k : Fin m → ℕ) (a : (Fin m → ℕ) → ℕ) :
     IsFullBoxArray m n k a ↔
       (∀ j : Fin m, 1 ≤ k j ∧ k j ≤ n) ∧
@@ -376,6 +378,7 @@ theorem erratum_defMultipart_twoByTwo_not_four (k : Fin 2 → ℕ)
 
 /-- A $2$-dimensional staircase partition of $4$ having heights $a(0,0) = 2$, $a(0,1) = 1$, and
 $a(1,0) = 1$. -/
+@[expose]
 def example21Left : MultiDimPartition 2 4 :=
   ofProdFinset3 {(0, 0, 0), (0, 1, 0), (1, 0, 0), (0, 0, 1)} (by decide) (by decide)
 
@@ -395,6 +398,7 @@ theorem cells_example21Left :
 
 /-- A $2$-dimensional staircase partition of $9$ having heights $a(0,0) = 3$, $a(0,1) = 1$,
 $a(0,2) = 1$, $a(1,0) = 2$, $a(1,1) = 1$, and $a(2,0) = 1$. -/
+@[expose]
 def example21Right : MultiDimPartition 2 9 :=
   ofProdFinset3 {(0, 0, 0), (0, 1, 0), (0, 2, 0), (1, 0, 0), (1, 1, 0), (2, 0, 0),
     (1, 0, 1), (0, 0, 1), (0, 0, 2)} (by decide) (by decide)

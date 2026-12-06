@@ -101,7 +101,8 @@ private lemma two_thirds_mem_preCantorSet (n : ℕ) : (2 / 3 : ℝ) ∈ preCanto
   Set.mem_iInter.mp two_thirds_mem_cantorSet n
 
 /-- Clamping projection `x ↦ max 0 (min 1 x)` onto the unit interval `[0, 1]`. -/
-@[expose] def clamp01 (x : ℝ) : ℝ := max 0 (min 1 x)
+@[expose, nolint defsWithUnderscore]
+def clamp01 (x : ℝ) : ℝ := max 0 (min 1 x)
 
 /-- Definitional unfolding of `clamp01`. -/
 theorem clamp01_def (x : ℝ) : clamp01 x = max 0 (min 1 x) := rfl
@@ -249,6 +250,7 @@ private lemma infDist_cantorSet_right {x : ℝ} (hx2 : 2 / 3 ≤ x) (hx1 : x ≤
 
 /-- Explicit antiderivative on `[1/3, 2/3]` of `2 * (Metric.infDist x {1/3, 2/3}) ^ (-1/4)`,
 extended continuously by `0` on `(-∞, 1/3]` and constantly on `[2/3, ∞)`. -/
+@[nolint defsWithUnderscore]
 def middleThirdAntideriv (x : ℝ) : ℝ :=
   if x ≤ 1 / 2 then (8 / 3 : ℝ) * (max 0 (x - 1 / 3)) ^ ((3 : ℝ) / 4)
   else (16 / 3 : ℝ) * (1 / 6 : ℝ) ^ ((3 : ℝ) / 4) -
@@ -470,6 +472,7 @@ private def cantorSuperFixed : ZeroStartC01 :=
 
 /-- Singular supersolution on `[0, 1]` constructed as the Banach fixed point of the self-similar
 middle-third operator `superOperator`. -/
+@[nolint defsWithUnderscore]
 def cantorSuper (x : ℝ) : ℝ := cantorSuperFixed.1 (ptClamp x)
 
 theorem continuous_cantorSuper : Continuous cantorSuper :=

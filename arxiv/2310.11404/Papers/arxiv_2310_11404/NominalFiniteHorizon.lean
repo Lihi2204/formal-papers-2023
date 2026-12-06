@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dennis Gramlich, Carsten W. Scherer, Hannah
    Häring, Christian Ebenbauer, "Synthesis of constrained robust feedback policies and model
-   predictive control", arXiv:2310.11404, https://arxiv.org/abs/2310.11404. Original paper
+   predictive control", arXiv:2310.11404v1, https://arxiv.org/abs/2310.11404. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,30 +15,30 @@ public import Papers.arxiv_2310_11404.MatrixSchurDualization
 /-!
 # Uncertainty-Free Finite-Horizon Constrained Policy Synthesis
 
-Formalization of Section 2 of `arXiv:2310.11404` (*Synthesis of constrained robust feedback
+Formalization of Section 2 of `arXiv:2310.11404v1` (*Synthesis of constrained robust feedback
 policies and model predictive control*).
 
 ## Main declarations
 
-- `Papers.«arxiv-2310.11404».NominalStepData`: time-varying affine dynamics `x_{k+1} = f_k + A_k x_k
+- `Papers.arxiv_2310_11404.NominalStepData`: time-varying affine dynamics `x_{k+1} = f_k + A_k x_k
   + B_k^1 u_k`, performance output `y_k`, and quadratic constraint outputs `v_{ki}`.
-- `Papers.«arxiv-2310.11404».prop_preliminary_inequalities`: Proposition 1
+- `Papers.arxiv_2310_11404.prop_preliminary_inequalities`: Proposition 2.1
   (`prop:PreliminaryInequaities`), characterizing quadratic Lyapunov decrease, initial sublevel
   containment, terminal dominance, and constraint satisfaction via LMIs in `(P_k)_{k=0}^N` and `ν`.
-- `Papers.«arxiv-2310.11404».nominal_closedLoop_performance_and_feasibility`: upper bound `ν` on
+- `Papers.arxiv_2310_11404.nominal_closedLoop_performance_and_feasibility`: upper bound `ν` on
   finite-horizon cost and recursive constraint satisfaction under the synthesized affine policy.
-- `Papers.«arxiv-2310.11404».thm_peak_gain_controller_synthesis`: Theorem 2
+- `Papers.arxiv_2310_11404.thm_peak_gain_controller_synthesis`: Theorem 2.3
   (`thm:PeakGainControllerSynthesis`), convexifying the synthesis conditions in
   `(\widetilde{P}_k, \widetilde{K}_k, \tilde{\nu}, Z)`.
 
 ## Source correspondence
 
-- Section 2 (`\eqref{eq:DP1}`, `\eqref{eq:LyapConditions1}`, Proposition 1
-  `prop:PreliminaryInequaities`, and Theorem 1 `thm:PeakGainControllerSynthesis`) in
-  `main.tex` (`arXiv:2310.11404`).
+- Section 2 (Eq. (3), Eq. (5), Proposition 2.1
+  `prop:PreliminaryInequaities`, and Theorem 2.3 `thm:PeakGainControllerSynthesis`) in
+  `main.tex` (`arXiv:2310.11404v1`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2310_11404
 
@@ -86,13 +86,13 @@ def nominalState (sys : ℕ → NominalStepData n m p r s) (x₀ : Fin n → ℝ
 @[simp]
 lemma nominalState_zero (sys : ℕ → NominalStepData n m p r s) (x₀ : Fin n → ℝ)
     (u : ℕ → Fin m → ℝ) :
-    nominalState sys x₀ u 0 = x₀ := rfl
+    nominalState sys x₀ u 0 = x₀ := by rfl
 
 @[simp]
 lemma nominalState_succ (sys : ℕ → NominalStepData n m p r s) (x₀ : Fin n → ℝ)
     (u : ℕ → Fin m → ℝ) (k : ℕ) :
     nominalState sys x₀ u (k + 1) =
-      (sys k).f + (sys k).A *ᵥ nominalState sys x₀ u k + (sys k).B1 *ᵥ u k := rfl
+      (sys k).f + (sys k).A *ᵥ nominalState sys x₀ u k + (sys k).B1 *ᵥ u k := by rfl
 
 /-- Performance output `y_k = g_k^1 + C_k^1 x_k + D_k^{11} u_k` at step `k`. -/
 def nominalPerfOut (sys : ℕ → NominalStepData n m p r s) (x₀ : Fin n → ℝ)
@@ -103,7 +103,7 @@ def nominalPerfOut (sys : ℕ → NominalStepData n m p r s) (x₀ : Fin n → �
 theorem nominalPerfOut_def (sys : ℕ → NominalStepData n m p r s) (x₀ : Fin n → ℝ)
     (u : ℕ → Fin m → ℝ) (k : ℕ) :
     nominalPerfOut sys x₀ u k =
-      (sys k).g1 + (sys k).C1 *ᵥ nominalState sys x₀ u k + (sys k).D11 *ᵥ u k := rfl
+      (sys k).g1 + (sys k).C1 *ᵥ nominalState sys x₀ u k + (sys k).D11 *ᵥ u k := by rfl
 
 /-- Constraint output `v_{ki} = g_{ki}^2 + C_{ki}^2 x_k + D_{ki}^{21} u_k` at step `k`,
 index `i`. -/
@@ -115,9 +115,9 @@ def nominalConstrOut (sys : ℕ → NominalStepData n m p r s) (x₀ : Fin n →
 theorem nominalConstrOut_def (sys : ℕ → NominalStepData n m p r s) (x₀ : Fin n → ℝ)
     (u : ℕ → Fin m → ℝ) (k : ℕ) (i : Fin s) :
     nominalConstrOut sys x₀ u k i =
-      (sys k).g2 i + (sys k).C2 i *ᵥ nominalState sys x₀ u k + (sys k).D21 i *ᵥ u k := rfl
+      (sys k).g2 i + (sys k).C2 i *ᵥ nominalState sys x₀ u k + (sys k).D21 i *ᵥ u k := by rfl
 
-/-- Finite-horizon objective of `\eqref{eq:DP1}`:
+/-- Finite-horizon objective of Eq. (3):
 `∑_{k=0}^{N-1} y_kᵀ y_k + (1, x_Nᵀ) P_f (1, x_Nᵀ)ᵀ`. -/
 def nominalCost (sys : ℕ → NominalStepData n m p r s) (x₀ : Fin n → ℝ)
     (Pf : Matrix (Unit ⊕ Fin n) (Unit ⊕ Fin n) ℝ) (N : ℕ) (u : ℕ → Fin m → ℝ) : ℝ :=
@@ -128,25 +128,25 @@ theorem nominalCost_def (sys : ℕ → NominalStepData n m p r s) (x₀ : Fin n 
     (Pf : Matrix (Unit ⊕ Fin n) (Unit ⊕ Fin n) ℝ) (N : ℕ) (u : ℕ → Fin m → ℝ) :
     nominalCost sys x₀ Pf N u =
       (∑ k ∈ Finset.range N, nominalPerfOut sys x₀ u k ⬝ᵥ nominalPerfOut sys x₀ u k) +
-        quadForm Pf (augVec (nominalState sys x₀ u N)) := rfl
+        quadForm Pf (augVec (nominalState sys x₀ u N)) := by rfl
 
-/-- Feasibility of an input sequence `(u_k)_{k=0}^{N-1}` for `\eqref{eq:DP1}`:
+/-- Feasibility of an input sequence `(u_k)_{k=0}^{N-1}` for Eq. (3):
 `v_{ki}ᵀ v_{ki} ≤ 1` for all `k < N` and `i : Fin s`. -/
-def IsNominalFeasible (sys : ℕ → NominalStepData n m p r s) (x₀ : Fin n → ℝ)
+@[expose] def IsNominalFeasible (sys : ℕ → NominalStepData n m p r s) (x₀ : Fin n → ℝ)
     (N : ℕ) (u : ℕ → Fin m → ℝ) : Prop :=
   ∀ k < N, ∀ i : Fin s,
     nominalConstrOut sys x₀ u k i ⬝ᵥ nominalConstrOut sys x₀ u k i ≤ 1
 
-/-- Strict feasibility of an input sequence `(u_k)_{k=0}^{N-1}` for `\eqref{eq:DP1}`:
+/-- Strict feasibility of an input sequence `(u_k)_{k=0}^{N-1}` for Eq. (3):
 `v_{ki}ᵀ v_{ki} < 1` for all `k < N` and `i : Fin s`. -/
-def IsNominalStrictlyFeasible (sys : ℕ → NominalStepData n m p r s) (x₀ : Fin n → ℝ)
+@[expose] def IsNominalStrictlyFeasible (sys : ℕ → NominalStepData n m p r s) (x₀ : Fin n → ℝ)
     (N : ℕ) (u : ℕ → Fin m → ℝ) : Prop :=
   ∀ k < N, ∀ i : Fin s,
     nominalConstrOut sys x₀ u k i ⬝ᵥ nominalConstrOut sys x₀ u k i < 1
 
 end NominalProblem
 
-/-! ### 2. Closed-Loop Matrices and Proposition 1 -/
+/-! ### 2. Closed-Loop Matrices and Proposition 2.1 -/
 
 section Proposition1
 
@@ -157,7 +157,7 @@ def lyapEval (P : Matrix (Unit ⊕ Fin n) (Unit ⊕ Fin n) ℝ) (x : Fin n → �
   quadForm P (augVec x)
 
 theorem lyapEval_def (P : Matrix (Unit ⊕ Fin n) (Unit ⊕ Fin n) ℝ) (x : Fin n → ℝ) :
-    lyapEval P x = quadForm P (augVec x) := rfl
+    lyapEval P x = quadForm P (augVec x) := by rfl
 
 /-- Augmented control matrix `[I_{1+n}; K_k]` mapping `(1, xᵀ)ᵀ` to `(1, xᵀ, uᵀ)ᵀ`. -/
 def augPolicyMat (K : Matrix (Fin m) (Unit ⊕ Fin n) ℝ) :
@@ -165,7 +165,7 @@ def augPolicyMat (K : Matrix (Fin m) (Unit ⊕ Fin n) ℝ) :
   fromRows 1 K
 
 theorem augPolicyMat_def (K : Matrix (Fin m) (Unit ⊕ Fin n) ℝ) :
-    augPolicyMat K = fromRows 1 K := rfl
+    augPolicyMat K = fromRows 1 K := by rfl
 
 /-- Closed-loop state transition matrix `[f_k^K, A_k^K] = [f_k, A_k, B_k^1] [I; K_k]`. -/
 def clStateMat (step : NominalStepData n m p r s)
@@ -175,7 +175,8 @@ def clStateMat (step : NominalStepData n m p r s)
 theorem clStateMat_def (step : NominalStepData n m p r s)
     (K : Matrix (Fin m) (Unit ⊕ Fin n) ℝ) :
     clStateMat step K =
-      fromCols (fromCols (Matrix.replicateCol Unit step.f) step.A) step.B1 * augPolicyMat K := rfl
+      fromCols (fromCols (Matrix.replicateCol Unit step.f) step.A) step.B1 *
+        augPolicyMat K := by rfl
 
 /-- Lifted closed-loop state matrix `[[1, 0], [f_k^K, A_k^K]]` mapping `(1, xᵀ)ᵀ` to
 `(1, (x^+)ᵀ)ᵀ`. -/
@@ -185,7 +186,7 @@ def liftClStateMat (step : NominalStepData n m p r s)
 
 theorem liftClStateMat_def (step : NominalStepData n m p r s)
     (K : Matrix (Fin m) (Unit ⊕ Fin n) ℝ) :
-    liftClStateMat step K = fromRows (fromCols 1 0) (clStateMat step K) := rfl
+    liftClStateMat step K = fromRows (fromCols 1 0) (clStateMat step K) := by rfl
 
 /-- Closed-loop performance matrix `[g_k^{1K}, C_k^{1K}] = [g_k^1, C_k^1, D_k^{11}] [I; K_k]`. -/
 def clPerfMat (step : NominalStepData n m p r s)
@@ -196,7 +197,7 @@ theorem clPerfMat_def (step : NominalStepData n m p r s)
     (K : Matrix (Fin m) (Unit ⊕ Fin n) ℝ) :
     clPerfMat step K =
       fromCols (fromCols (Matrix.replicateCol Unit step.g1) step.C1) step.D11 *
-        augPolicyMat K := rfl
+        augPolicyMat K := by rfl
 
 /-- Closed-loop constraint matrix
 `[g_{ki}^{2K}, C_{ki}^{2K}] = [g_{ki}^2, C_{ki}^2, D_{ki}^{21}] [I; K_k]`. -/
@@ -209,7 +210,7 @@ theorem clConstrMat_def (step : NominalStepData n m p r s)
     (K : Matrix (Fin m) (Unit ⊕ Fin n) ℝ) (i : Fin s) :
     clConstrMat step K i =
       fromCols (fromCols (Matrix.replicateCol Unit (step.g2 i)) (step.C2 i)) (step.D21 i) *
-        augPolicyMat K := rfl
+        augPolicyMat K := by rfl
 
 private lemma mulVec_augPolicyMat (K : Matrix (Fin m) (Unit ⊕ Fin n) ℝ) (x : Fin n → ℝ) :
     augPolicyMat K *ᵥ augVec x = Sum.elim (augVec x) (K *ᵥ augVec x) := by
@@ -250,7 +251,7 @@ theorem clConstrMat_mulVec_augVec (step : NominalStepData n m p r s)
       step.g2 i + step.C2 i *ᵥ x + step.D21 i *ᵥ (K *ᵥ augVec x) := by
   rw [clConstrMat, ← Matrix.mulVec_mulVec, mulVec_augPolicyMat, mulVec_fromCols_step]
 
-/-- Matrix inequality `\eqref{eq:bellmanInequality1}` in Proposition 1:
+/-- Matrix inequality Eq. (6a) in Proposition 2.1:
 `(L_k^K)ᵀ P_{k+1} L_k^K + (C_k^{1K})ᵀ C_k^{1K} - P_k ≤ 0`. -/
 def bellmanLMI (step : NominalStepData n m p r s)
     (P P_next : Matrix (Unit ⊕ Fin n) (Unit ⊕ Fin n) ℝ)
@@ -263,25 +264,25 @@ theorem bellmanLMI_def (step : NominalStepData n m p r s)
     (K : Matrix (Fin m) (Unit ⊕ Fin n) ℝ) :
     bellmanLMI step P P_next K =
       ((liftClStateMat step K)ᵀ * P_next * liftClStateMat step K +
-        (clPerfMat step K)ᵀ * clPerfMat step K - P ≤ 0) := rfl
+        (clPerfMat step K)ᵀ * clPerfMat step K - P ≤ 0) := by rfl
 
-/-- Initial state inequality `\eqref{eq:initialInequality1}`: `trace(P_0 Σ_0(x₀)) ≤ ν`. -/
+/-- Initial state inequality Eq. (6b): `trace(P_0 Σ_0(x₀)) ≤ ν`. -/
 def initialLMI (P₀ : Matrix (Unit ⊕ Fin n) (Unit ⊕ Fin n) ℝ)
     (x₀ : Fin n → ℝ) (ν : ℝ) : Prop :=
   (P₀ * sigmaZero x₀).trace ≤ ν
 
 theorem initialLMI_def (P₀ : Matrix (Unit ⊕ Fin n) (Unit ⊕ Fin n) ℝ)
     (x₀ : Fin n → ℝ) (ν : ℝ) :
-    initialLMI P₀ x₀ ν = ((P₀ * sigmaZero x₀).trace ≤ ν) := rfl
+    initialLMI P₀ x₀ ν = ((P₀ * sigmaZero x₀).trace ≤ ν) := by rfl
 
-/-- Terminal cost inequality `\eqref{eq:terminalInequality1}`: `P_f ≤ P_N`. -/
+/-- Terminal cost inequality Eq. (6c): `P_f ≤ P_N`. -/
 def terminalLMI (PN Pf : Matrix (Unit ⊕ Fin n) (Unit ⊕ Fin n) ℝ) : Prop :=
   Pf ≤ PN
 
 theorem terminalLMI_def (PN Pf : Matrix (Unit ⊕ Fin n) (Unit ⊕ Fin n) ℝ) :
-    terminalLMI PN Pf = (Pf ≤ PN) := rfl
+    terminalLMI PN Pf = (Pf ≤ PN) := by rfl
 
-/-- Constraint matrix inequality `\eqref{eq:constraintInequality1}`:
+/-- Constraint matrix inequality Eq. (6d):
 `ν • (C_{ki}^{2K})ᵀ C_{ki}^{2K} ≤ P_k` for all `i : Fin s`. -/
 def constraintLMI (step : NominalStepData n m p r s)
     (P : Matrix (Unit ⊕ Fin n) (Unit ⊕ Fin n) ℝ)
@@ -292,15 +293,15 @@ theorem constraintLMI_def (step : NominalStepData n m p r s)
     (P : Matrix (Unit ⊕ Fin n) (Unit ⊕ Fin n) ℝ)
     (K : Matrix (Fin m) (Unit ⊕ Fin n) ℝ) (ν : ℝ) :
     constraintLMI step P K ν =
-      (∀ i : Fin s, ν • ((clConstrMat step K i)ᵀ * clConstrMat step K i) ≤ P) := rfl
+      (∀ i : Fin s, ν • ((clConstrMat step K i)ᵀ * clConstrMat step K i) ≤ P) := by rfl
 
-/-- **Proposition 1 (`prop:PreliminaryInequaities`)**:
+/-- **Proposition 2.1 (`prop:PreliminaryInequaities`)**:
 For symmetric `P`, `P_next`, `PN`, and `Pf`, and `ν > 0`:
-1. `bellmanLMI` is equivalent to the pointwise Lyapunov decrease `\eqref{eq:costBound}`.
-2. `initialLMI` is equivalent to `V_0(x₀) ≤ ν` (`\eqref{eq:levelSetBound}`).
+1. `bellmanLMI` is equivalent to the pointwise Lyapunov decrease Eq. (5a).
+2. `initialLMI` is equivalent to `V_0(x₀) ≤ ν` (Eq. (5b)).
 3. `terminalLMI` is equivalent to `V_N(x) ≥ (1, xᵀ) P_f (1, xᵀ)ᵀ`
-   (`\eqref{eq:terminalConstraint1}`).
-4. `constraintLMI` implies `V_k(x) ≤ ν → v_{ki}ᵀ v_{ki} ≤ 1` (`\eqref{eq:feasibility}`). -/
+   (Eq. (5c)).
+4. `constraintLMI` implies `V_k(x) ≤ ν → v_{ki}ᵀ v_{ki} ≤ 1` (Eq. (5d)). -/
 theorem prop_preliminary_inequalities (step : NominalStepData n m p r s)
     {P P_next PN Pf : Matrix (Unit ⊕ Fin n) (Unit ⊕ Fin n) ℝ}
     (P₀ : Matrix (Unit ⊕ Fin n) (Unit ⊕ Fin n) ℝ)
@@ -338,8 +339,10 @@ theorem prop_preliminary_inequalities (step : NominalStepData n m p r s)
   · intro hcon x hVx i
     have hi := hcon i
     rw [Matrix.le_iff] at hi
-    have hq : 0 ≤ quadForm (P - ν • ((clConstrMat step K i)ᵀ * clConstrMat step K i)) (augVec x) :=
-      (Matrix.posSemidef_iff_dotProduct_mulVec.mp hi).2 (augVec x)
+    have hq :
+        0 ≤ quadForm (P - ν • ((clConstrMat step K i)ᵀ * clConstrMat step K i)) (augVec x) := by
+      rw [quadForm_def]
+      exact (Matrix.posSemidef_iff_dotProduct_mulVec.mp hi).2 (augVec x)
     rw [quadForm_sub, quadForm_smul, ← Matrix.mul_one (clConstrMat step K i)ᵀ,
       quadForm_conjTranspose_mul_mul, sub_nonneg] at hq
     have hq' : ν * ((clConstrMat step K i *ᵥ augVec x) ⬝ᵥ (clConstrMat step K i *ᵥ augVec x)) ≤
@@ -356,16 +359,16 @@ def closedLoopState (sys : ℕ → NominalStepData n m p r s) (x₀ : Fin n → 
 @[simp]
 lemma closedLoopState_zero (sys : ℕ → NominalStepData n m p r s) (x₀ : Fin n → ℝ)
     (K : ℕ → Matrix (Fin m) (Unit ⊕ Fin n) ℝ) :
-    closedLoopState sys x₀ K 0 = x₀ := rfl
+    closedLoopState sys x₀ K 0 = x₀ := by rfl
 
 @[simp]
 lemma closedLoopState_succ (sys : ℕ → NominalStepData n m p r s) (x₀ : Fin n → ℝ)
     (K : ℕ → Matrix (Fin m) (Unit ⊕ Fin n) ℝ) (k : ℕ) :
     closedLoopState sys x₀ K (k + 1) =
-      clStateMat (sys k) (K k) *ᵥ augVec (closedLoopState sys x₀ K k) := rfl
+      clStateMat (sys k) (K k) *ᵥ augVec (closedLoopState sys x₀ K k) := by rfl
 
 /-- Closed-loop performance bound `nominalCost ≤ ν` and recursive constraint satisfaction
-under any sequence `(P_k, K_k, ν)` satisfying Proposition 1 (`main.tex:298-314`). -/
+under any sequence `(P_k, K_k, ν)` satisfying Proposition 2.1 (`main.tex:298-314`). -/
 theorem nominal_closedLoop_performance_and_feasibility
     (sys : ℕ → NominalStepData n m p r s) (x₀ : Fin n → ℝ)
     {Pf : Matrix (Unit ⊕ Fin n) (Unit ⊕ Fin n) ℝ} (hPf : Pf.IsSymm)
@@ -452,7 +455,7 @@ theorem nominal_closedLoop_performance_and_feasibility
 
 end Proposition1
 
-/-! ### 3. Convexification and Theorem 2 -/
+/-! ### 3. Convexification and Theorem 2.3 -/
 
 section Theorem2
 
@@ -470,7 +473,7 @@ theorem tildeClStateMat_def (step : NominalStepData n m p r s)
     (K_tilde : Matrix (Fin m) (Unit ⊕ Fin n) ℝ) :
     tildeClStateMat step P_tilde K_tilde =
       fromCols (fromCols (Matrix.replicateCol Unit step.f) step.A) step.B1 *
-        fromRows P_tilde K_tilde := rfl
+        fromRows P_tilde K_tilde := by rfl
 
 /-- Transformed closed-loop performance product `[\tilde{g}_k^{1K}, \widetilde{C}_k^{1K}] =
 [g_k^1, C_k^1, D_k^{11}] [\widetilde{P}_k; \widetilde{K}_k]`. -/
@@ -484,7 +487,7 @@ theorem tildeClPerfMat_def (step : NominalStepData n m p r s)
     (K_tilde : Matrix (Fin m) (Unit ⊕ Fin n) ℝ) :
     tildeClPerfMat step P_tilde K_tilde =
       fromCols (fromCols (Matrix.replicateCol Unit step.g1) step.C1) step.D11 *
-        fromRows P_tilde K_tilde := rfl
+        fromRows P_tilde K_tilde := by rfl
 
 /-- Transformed closed-loop constraint product `[\tilde{g}_{ki}^{2K}, \widetilde{C}_{ki}^{2K}] =
 [g_{ki}^2, C_{ki}^2, D_{ki}^{21}] [\widetilde{P}_k; \widetilde{K}_k]`. -/
@@ -499,7 +502,7 @@ theorem tildeClConstrMat_def (step : NominalStepData n m p r s)
     (K_tilde : Matrix (Fin m) (Unit ⊕ Fin n) ℝ) (i : Fin s) :
     tildeClConstrMat step P_tilde K_tilde i =
       fromCols (fromCols (Matrix.replicateCol Unit (step.g2 i)) (step.C2 i)) (step.D21 i) *
-        fromRows P_tilde K_tilde := rfl
+        fromRows P_tilde K_tilde := by rfl
 
 private lemma augPolicyMat_mul_P_tilde
     (K : Matrix (Fin m) (Unit ⊕ Fin n) ℝ)
@@ -513,7 +516,7 @@ lemma clStateMat_mul_P_tilde (step : NominalStepData n m p r s)
     (K : Matrix (Fin m) (Unit ⊕ Fin n) ℝ)
     (P_tilde : Matrix (Unit ⊕ Fin n) (Unit ⊕ Fin n) ℝ) :
     clStateMat step K * P_tilde = tildeClStateMat step P_tilde (K * P_tilde) := by
-  rw [clStateMat, Matrix.mul_assoc, augPolicyMat_mul_P_tilde, tildeClStateMat]
+  rw [clStateMat_def step K, Matrix.mul_assoc, augPolicyMat_mul_P_tilde, tildeClStateMat_def]
 
 lemma liftClStateMat_mul_P_tilde (step : NominalStepData n m p r s)
     (K : Matrix (Fin m) (Unit ⊕ Fin n) ℝ)
@@ -535,9 +538,9 @@ lemma clConstrMat_mul_P_tilde (step : NominalStepData n m p r s)
     (K : Matrix (Fin m) (Unit ⊕ Fin n) ℝ)
     (P_tilde : Matrix (Unit ⊕ Fin n) (Unit ⊕ Fin n) ℝ) (i : Fin s) :
     clConstrMat step K i * P_tilde = tildeClConstrMat step P_tilde (K * P_tilde) i := by
-  rw [clConstrMat, Matrix.mul_assoc, augPolicyMat_mul_P_tilde, tildeClConstrMat]
+  rw [clConstrMat_def step K i, Matrix.mul_assoc, augPolicyMat_mul_P_tilde, tildeClConstrMat_def]
 
-/-- Top-right off-diagonal block of `\eqref{eq:linearCostInequality}` stacking
+/-- Top-right off-diagonal block of Eq. (7a) stacking
 `[\tilde{p}_k^{11}, \tilde{p}_k^{12}]`, `[\tilde{f}_k^K, \widetilde{A}_k^K]`, and
 `[\tilde{g}_k^{1K}, \widetilde{C}_k^{1K}]`. -/
 def linearCostOffDiag (step : NominalStepData n m p r s)
@@ -554,9 +557,9 @@ theorem linearCostOffDiag_def (step : NominalStepData n m p r s)
     linearCostOffDiag step P_tilde K_tilde =
       fromRows
         (fromRows (P_tilde.submatrix Sum.inl id) (tildeClStateMat step P_tilde K_tilde))
-        (tildeClPerfMat step P_tilde K_tilde) := rfl
+        (tildeClPerfMat step P_tilde K_tilde) := by rfl
 
-/-- Symmetric LMI block matrix `\eqref{eq:linearCostInequality}` of Theorem 2. -/
+/-- Symmetric LMI block matrix Eq. (7a) of Theorem 2.3. -/
 def linearCostMatrix (step : NominalStepData n m p r s)
     (P_tilde P_next_tilde : Matrix (Unit ⊕ Fin n) (Unit ⊕ Fin n) ℝ)
     (K_tilde : Matrix (Fin m) (Unit ⊕ Fin n) ℝ) :
@@ -576,9 +579,9 @@ theorem linearCostMatrix_def (step : NominalStepData n m p r s)
         (fromBlocks P_next_tilde 0 0 (1 : Matrix (Fin p) (Fin p) ℝ))
         (linearCostOffDiag step P_tilde K_tilde)
         (linearCostOffDiag step P_tilde K_tilde)ᵀ
-        P_tilde := rfl
+        P_tilde := by rfl
 
-/-- Symmetric LMI block matrix `\eqref{eq:linearInitialInequality}` of Theorem 2. -/
+/-- Symmetric LMI block matrix Eq. (7b) of Theorem 2.3. -/
 noncomputable def linearInitialMatrix (x₀ : Fin n → ℝ)
     (P0_tilde Z : Matrix (Unit ⊕ Fin n) (Unit ⊕ Fin n) ℝ) (ν_tilde : ℝ) :
     Matrix ((Unit ⊕ Fin n) ⊕ (Unit ⊕ Fin n)) ((Unit ⊕ Fin n) ⊕ (Unit ⊕ Fin n)) ℝ :=
@@ -587,9 +590,9 @@ noncomputable def linearInitialMatrix (x₀ : Fin n → ℝ)
 theorem linearInitialMatrix_def (x₀ : Fin n → ℝ)
     (P0_tilde Z : Matrix (Unit ⊕ Fin n) (Unit ⊕ Fin n) ℝ) (ν_tilde : ℝ) :
     linearInitialMatrix x₀ P0_tilde Z ν_tilde =
-      fromBlocks P0_tilde (ν_tilde • sqrtSigmaZero x₀) (ν_tilde • (sqrtSigmaZero x₀)ᵀ) Z := rfl
+      fromBlocks P0_tilde (ν_tilde • sqrtSigmaZero x₀) (ν_tilde • (sqrtSigmaZero x₀)ᵀ) Z := by rfl
 
-/-- Symmetric LMI block matrix `\eqref{eq:constraintInequality2}` of Theorem 2. -/
+/-- Symmetric LMI block matrix Eq. (7d) of Theorem 2.3. -/
 def linearConstraintMatrix (step : NominalStepData n m p r s)
     (P_tilde : Matrix (Unit ⊕ Fin n) (Unit ⊕ Fin n) ℝ)
     (K_tilde : Matrix (Fin m) (Unit ⊕ Fin n) ℝ) (ν_tilde : ℝ) (i : Fin s) :
@@ -608,19 +611,19 @@ theorem linearConstraintMatrix_def (step : NominalStepData n m p r s)
         P_tilde
         (tildeClConstrMat step P_tilde K_tilde i)ᵀ
         (tildeClConstrMat step P_tilde K_tilde i)
-        (ν_tilde • (1 : Matrix (Fin r) (Fin r) ℝ)) := rfl
+        (ν_tilde • (1 : Matrix (Fin r) (Fin r) ℝ)) := by rfl
 
-/-- **Theorem 2 (`thm:PeakGainControllerSynthesis`)**:
+/-- **Theorem 2.3 (`thm:PeakGainControllerSynthesis`)**:
 Under the variable change `\widetilde{P}_k = P_k^{-1}`, `\widetilde{K}_k = K_k \widetilde{P}_k`,
 `\tilde{\nu} = \nu^{-1}`, and slack variable `Z`:
-1. `bellmanLMI` is equivalent to `0 ≤ linearCostMatrix` (`\eqref{eq:linearCostInequality}`).
+1. `bellmanLMI` is equivalent to `0 ≤ linearCostMatrix` (Eq. (7a)).
 2. `initialLMI` is equivalent to
    `∃ Z, 0 ≤ linearInitialMatrix x₀ \widetilde{P}_0 Z \tilde{\nu} ∧ Z.trace ≤ \tilde{\nu}`
-   (`\eqref{eq:linearInitialInequality}`).
+   (Eq. (7b)).
 3. `terminalLMI` is equivalent to `\widetilde{P}_N ≤ P_f^{-1}`
-   (`\eqref{eq:linearTerminalInequality}`).
+   (Eq. (7c)).
 4. `constraintLMI` is equivalent to `∀ i, 0 ≤ linearConstraintMatrix ... \tilde{\nu} i`
-   (`\eqref{eq:constraintInequality2}`). -/
+   (Eq. (7d)). -/
 theorem thm_peak_gain_controller_synthesis (step : NominalStepData n m p r s)
     {P_tilde P_next_tilde PN_tilde Pf : Matrix (Unit ⊕ Fin n) (Unit ⊕ Fin n) ℝ}
     (hP_tilde : P_tilde.PosDef) (hPnext_tilde : P_next_tilde.PosDef)

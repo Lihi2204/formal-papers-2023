@@ -29,13 +29,13 @@ in diffeological spaces* (`arXiv:2306.06478v1`, Sections 8.2 and 9):
    `d ∘ d = 0`, and degree transport `secondRelCastDeg`.
 2. **Short exact sequence of complexes**: the inclusion `secondRelInl` (and `secondRelInlSucc`)
    and projection `secondRelFst`, anti-commutation of `secondRelInl` with differentials,
-   commutation of `secondRelFst` with differentials, and exactness of `\label{SHORT}`.
+   commutation of `secondRelFst` with differentials, and exactness of Equation (8.1).
 3. **Second relative De Rham cohomology**: closed and exact submodules `secondRelClosedForms` and
    `secondRelExactForms`, the quotient vector spaces `SecondRelCohomology r α hα`, canonical
    projection `secondRelCohomMk`, and degree transport `secondRelCohomCastDeg`.
 4. **Long exact sequence in cohomology**: the induced morphisms `secondRelInlCohom`,
    `secondRelProjCohom`, and connecting morphism `horizPullbackCohom`, all four exactness
-   identities of `\label{LONG}`, the surjectivity criterion when `horizPullbackCohom = 0`, and
+   identities of Equation (8.2), the surjectivity criterion when `horizPullbackCohom = 0`, and
    vanishing from horizontal cohomology isomorphism.
 5. **Functoriality along map reparametrizations**: contravariant maps `secondRelMapForms` and
    `secondRelMapCohom` for smooth factorizations `β ∘ f = α`, compatibility with
@@ -44,7 +44,7 @@ in diffeological spaces* (`arXiv:2306.06478v1`, Sections 8.2 and 9):
 6. **Contracting homotopy and vanishing for subductions and generating families**: the explicit
    contracting homotopy `secondRelSubductionHomotopy` for any subduction `π : U → X`, its homotopy
    identities `d ∘ h + h ∘ d = id`, vanishing of `SecondRelCohomology` (and jointly
-   `FirstRelCohomology`) for subductions, and Corollary `\label{GENER-NEW}` for both multi-joins
+   `FirstRelCohomology`) for subductions, and Corollary 9.6 for both multi-joins
    and iterated binary joins of generating families.
 
 All results are proved under standard Lean axioms.
@@ -74,7 +74,7 @@ All results are proved under standard Lean axioms.
 ## Source correspondence
 
 * `arXiv:2306.06478v1` (`main.tex`):
-  Section 8.2, Section 9 (`\label{GENER-NEW}`, subduction
+  Section 8.2, Section 9 (Corollary 9.6, Theorem 9.7 subduction
   vanishing and contracting homotopy).
 
 ## Formalization Notes
@@ -82,7 +82,7 @@ All results are proved under standard Lean axioms.
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -127,7 +127,8 @@ theorem horizShift_zero_eq (α : U → X) (x y : horizShift 0 α) : x = y := by
 
 /-- Exterior derivative `d : horizShift r α →ₗ[ℝ] horizForms r α`, equal to `0` in degree `0`
 and `horizExtDeriv r α` in degree `r + 1`. -/
-def horizShiftExtDeriv : (r : ℕ) → (α : U → X) → horizShift r α →ₗ[ℝ] horizForms r α
+@[expose] def horizShiftExtDeriv :
+    (r : ℕ) → (α : U → X) → horizShift r α →ₗ[ℝ] horizForms r α
   | 0, _ => 0
   | r + 1, α => horizExtDeriv r α
 
@@ -158,7 +159,7 @@ theorem horizShiftExtDeriv_mem_horizExactForms (r : ℕ) (α : U → X) (θ : ho
 
 /-- Canonical `ℝ`-linear equivalence transporting `horizShift` across a degree equality
 `h : r = s`. -/
-def horizShiftCastDeg {r s : ℕ} (h : r = s) (α : U → X) :
+@[expose] def horizShiftCastDeg {r s : ℕ} (h : r = s) (α : U → X) :
     horizShift r α ≃ₗ[ℝ] horizShift s α :=
   h ▸ LinearEquiv.refl ℝ (horizShift r α)
 
@@ -215,7 +216,7 @@ abbrev SecondRelForms (r : ℕ) (α : U → X) : Type (max u v) :=
 /-- Differential $d : \varOmega^r(X, \alpha) \to_{\mathbb{R}} \varOmega^{r+1}(X, \alpha)$
 of the second relative De Rham complex (`main.tex:437`), sending
 `(ω, θ) ↦ (d ω, α* ω - d θ)`. -/
-def secondRelDiff (r : ℕ) (α : U → X) (hα : DSmooth α) :
+@[expose] def secondRelDiff (r : ℕ) (α : U → X) (hα : DSmooth α) :
     SecondRelForms r α →ₗ[ℝ] SecondRelForms (r + 1) α where
   toFun x :=
     (DifferentialForm.extDeriv x.1, horizPullback r α hα x.1 - horizShiftExtDeriv r α x.2)
@@ -257,7 +258,7 @@ theorem secondRelDiff_comp_secondRelDiff (r : ℕ) (α : U → X) (hα : DSmooth
 
 /-- Canonical `ℝ`-linear equivalence transporting `SecondRelForms` across a degree equality
 `h : r = s`. -/
-def secondRelCastDeg {r s : ℕ} (h : r = s) (α : U → X) :
+@[expose] def secondRelCastDeg {r s : ℕ} (h : r = s) (α : U → X) :
     SecondRelForms r α ≃ₗ[ℝ] SecondRelForms s α :=
   h ▸ LinearEquiv.refl ℝ (SecondRelForms r α)
 
@@ -322,8 +323,8 @@ theorem secondRelDiff_secondRelCastDeg {r s : ℕ} (h : r = s) (α : U → X) (h
 /-! ### 2. Short exact sequence of complexes -/
 
 /-- Canonical inclusion $i : \Omega^{r-1}(\alpha) \to_{\mathbb{R}} \varOmega^r(X, \alpha)$
-sending `θ ↦ (0, θ)` (`\label{SHORT}`, `main.tex:444-450`). -/
-def secondRelInl (r : ℕ) (α : U → X) : horizShift r α →ₗ[ℝ] SecondRelForms r α :=
+sending `θ ↦ (0, θ)` (`SHORT`, `main.tex:444-450`). -/
+@[expose] def secondRelInl (r : ℕ) (α : U → X) : horizShift r α →ₗ[ℝ] SecondRelForms r α :=
   LinearMap.inr ℝ (RealDifferentialForm r X) (horizShift r α)
 
 /-- Evaluation formula for `secondRelInl`. -/
@@ -334,6 +335,7 @@ theorem secondRelInl_apply (r : ℕ) (α : U → X) (θ : horizShift r α) :
 
 /-- Canonical inclusion $i : \Omega^r(\alpha) \to_{\mathbb{R}} \varOmega^{r+1}(X, \alpha)$ in
 successor degree sending `θ ↦ (0, θ)`. -/
+@[expose]
 def secondRelInlSucc (r : ℕ) (α : U → X) : horizForms r α →ₗ[ℝ] SecondRelForms (r + 1) α :=
   secondRelInl (r + 1) α
 
@@ -343,7 +345,8 @@ theorem secondRelInlSucc_apply (r : ℕ) (α : U → X) (θ : horizForms r α) :
   rfl
 
 /-- Canonical projection $\pi : \varOmega^r(X, \alpha) \to_{\mathbb{R}} \Omega^r(X)$ sending
-`(ω, θ) ↦ ω` (`\label{SHORT}`, `main.tex:444-450`). -/
+`(ω, θ) ↦ ω` (`SHORT`, `main.tex:444-450`). -/
+@[expose]
 def secondRelFst (r : ℕ) (α : U → X) : SecondRelForms r α →ₗ[ℝ] RealDifferentialForm r X :=
   LinearMap.fst ℝ (RealDifferentialForm r X) (horizShift r α)
 
@@ -378,17 +381,17 @@ theorem secondRelFst_secondRelDiff (r : ℕ) (α : U → X) (hα : DSmooth α)
       DifferentialForm.extDeriv (secondRelFst r α x) :=
   rfl
 
-/-- Left exactness of `\label{SHORT}`: `secondRelInl r α` is injective. -/
+/-- Left exactness of `SHORT`: `secondRelInl r α` is injective. -/
 theorem secondRelInl_injective (r : ℕ) (α : U → X) : Function.Injective (secondRelInl r α) :=
   fun _ _ h ↦ congrArg Prod.snd h
 
-/-- Left exactness of `\label{SHORT}` in successor degrees: `secondRelInlSucc r α` is
+/-- Left exactness of `SHORT` in successor degrees: `secondRelInlSucc r α` is
 injective. -/
 theorem secondRelInlSucc_injective (r : ℕ) (α : U → X) :
     Function.Injective (secondRelInlSucc r α) :=
   secondRelInl_injective (r + 1) α
 
-/-- Right exactness of `\label{SHORT}`: `secondRelFst r α` is surjective. -/
+/-- Right exactness of `SHORT`: `secondRelFst r α` is surjective. -/
 theorem secondRelFst_surjective (r : ℕ) (α : U → X) : Function.Surjective (secondRelFst r α) :=
   fun ω ↦ ⟨(ω, 0), rfl⟩
 
@@ -403,14 +406,14 @@ theorem secondRelFst_comp_secondRelInl (r : ℕ) (α : U → X) :
     (secondRelFst r α).comp (secondRelInl r α) = 0 :=
   LinearMap.ext (secondRelFst_secondRelInl r α)
 
-/-- Middle exactness of `\label{SHORT}`: `range (secondRelInl r α) = ker (secondRelFst r α)`. -/
+/-- Middle exactness of `SHORT`: `range (secondRelInl r α) = ker (secondRelFst r α)`. -/
 theorem range_secondRelInl_eq_ker_secondRelFst (r : ℕ) (α : U → X) :
     LinearMap.range (secondRelInl r α) = LinearMap.ker (secondRelFst r α) := by
   ext x
   simp only [LinearMap.mem_range, LinearMap.mem_ker, secondRelInl_apply, secondRelFst_apply]
   refine ⟨fun ⟨θ, hθ⟩ ↦ by rw [← hθ], fun hx ↦ ⟨x.2, Prod.ext hx.symm rfl⟩⟩
 
-/-- Middle exactness of `\label{SHORT}` in successor degrees:
+/-- Middle exactness of `SHORT` in successor degrees:
 `range (secondRelInlSucc r α) = ker (secondRelFst (r + 1) α)`. -/
 theorem range_secondRelInlSucc_eq_ker_secondRelFst (r : ℕ) (α : U → X) :
     LinearMap.range (secondRelInlSucc r α) = LinearMap.ker (secondRelFst (r + 1) α) :=
@@ -419,13 +422,13 @@ theorem range_secondRelInlSucc_eq_ker_secondRelFst (r : ℕ) (α : U → X) :
 /-! ### 3. Second relative De Rham cohomology `SecondRelCohomology` -/
 
 /-- The submodule of closed `r`-forms (cocycles) in the second relative De Rham complex. -/
-def secondRelClosedForms (r : ℕ) (α : U → X) (hα : DSmooth α) :
+@[expose] def secondRelClosedForms (r : ℕ) (α : U → X) (hα : DSmooth α) :
     Submodule ℝ (SecondRelForms r α) :=
   LinearMap.ker (secondRelDiff r α hα)
 
 /-- The submodule of exact `r`-forms (coboundaries) in the second relative De Rham complex:
 `⊥` in degree `0` and `LinearMap.range (secondRelDiff r α hα)` in degree `r + 1`. -/
-def secondRelExactForms : (r : ℕ) → (α : U → X) → (hα : DSmooth α) →
+@[expose] def secondRelExactForms : (r : ℕ) → (α : U → X) → (hα : DSmooth α) →
     Submodule ℝ (SecondRelForms r α)
   | 0, _, _ => ⊥
   | r + 1, α, hα => LinearMap.range (secondRelDiff r α hα)
@@ -505,7 +508,7 @@ theorem secondRelCastDeg_mem_exactForms {r s : ℕ} (h : r = s) {α : U → X} {
 /-- The `r`-th second relative De Rham cohomology space $\mathcal{H}^r(X, \alpha)$ of a smooth map
 $\alpha : U \to X$ (`main.tex:440`), defined as the cohomology of
 $(\varOmega^\bullet(X, \alpha), d)$. -/
-def SecondRelCohomology (r : ℕ) (α : U → X) (hα : DSmooth α) : Type (max u v) :=
+@[expose] def SecondRelCohomology (r : ℕ) (α : U → X) (hα : DSmooth α) : Type (max u v) :=
   secondRelClosedForms r α hα ⧸
     (secondRelExactForms r α hα).comap (secondRelClosedForms r α hα).subtype
 
@@ -525,7 +528,7 @@ instance instModuleSecondRelCohomology {r : ℕ} {α : U → X} {hα : DSmooth �
 
 /-- Canonical quotient map sending a closed second relative `r`-form to its class in
 `SecondRelCohomology r α hα`. -/
-def secondRelCohomMk (r : ℕ) (α : U → X) (hα : DSmooth α) :
+@[expose] def secondRelCohomMk (r : ℕ) (α : U → X) (hα : DSmooth α) :
     secondRelClosedForms r α hα →ₗ[ℝ] SecondRelCohomology r α hα :=
   Submodule.mkQ ((secondRelExactForms r α hα).comap (secondRelClosedForms r α hα).subtype)
 
@@ -551,7 +554,7 @@ theorem secondRelCohomMk_eq_mk_iff {r : ℕ} {α : U → X} {hα : DSmooth α}
 
 /-- Canonical `ℝ`-linear equivalence transporting `SecondRelCohomology` across a degree equality
 `h : r = s`. -/
-def secondRelCohomCastDeg {r s : ℕ} (h : r = s) (α : U → X) (hα : DSmooth α) :
+@[expose] def secondRelCohomCastDeg {r s : ℕ} (h : r = s) (α : U → X) (hα : DSmooth α) :
     SecondRelCohomology r α hα ≃ₗ[ℝ] SecondRelCohomology s α hα :=
   h ▸ LinearEquiv.refl ℝ (SecondRelCohomology r α hα)
 
@@ -615,8 +618,8 @@ theorem secondRelFst_mem_closedForms {r : ℕ} {α : U → X} {hα : DSmooth α}
   (mem_secondRelClosedForms_iff_components.mp hx).1
 
 /-- Cohomology morphism $i^* : H^r(\alpha) \to_{\mathbb{R}} \mathcal{H}^{r+1}(X, \alpha)$ in the
-long exact sequence `\label{LONG}` (`main.tex:453`), sending `[θ] ↦ [(0, θ)]`. -/
-def secondRelInlCohom (r : ℕ) (α : U → X) (hα : DSmooth α) :
+long exact sequence `LONG` (`main.tex:453`), sending `[θ] ↦ [(0, θ)]`. -/
+@[expose] def secondRelInlCohom (r : ℕ) (α : U → X) (hα : DSmooth α) :
     HorizCohomology r α →ₗ[ℝ] SecondRelCohomology (r + 1) α hα :=
   Submodule.mapQ
     ((horizExactForms r α).comap (horizClosedForms r α).subtype)
@@ -650,8 +653,8 @@ theorem secondRelInlCohom_mk (r : ℕ) (α : U → X) (hα : DSmooth α) (θ : h
   rfl
 
 /-- Cohomology morphism $\pi^* : \mathcal{H}^r(X, \alpha) \to_{\mathbb{R}} H^r_{\mathrm{dR}}(X)$ in
-the long exact sequence `\label{LONG}` (`main.tex:453`), sending `[(ω, θ)] ↦ [ω]`. -/
-def secondRelProjCohom (r : ℕ) (α : U → X) (hα : DSmooth α) :
+the long exact sequence `LONG` (`main.tex:453`), sending `[(ω, θ)] ↦ [ω]`. -/
+@[expose] def secondRelProjCohom (r : ℕ) (α : U → X) (hα : DSmooth α) :
     SecondRelCohomology r α hα →ₗ[ℝ] RealDeRhamCohomology r X :=
   Submodule.mapQ
     ((secondRelExactForms r α hα).comap (secondRelClosedForms r α hα).subtype)
@@ -689,7 +692,7 @@ theorem secondRelProjCohom_castDeg {r s : ℕ} (h : r = s) (α : U → X) (hα :
   subst h
   rfl
 
-/-- **Exactness of `\label{LONG}` at degree `0`**:
+/-- **Exactness of `LONG` at degree `0`**:
 `secondRelProjCohom 0 α hα : \mathcal{H}^0(X, α) → H^0(X)` is injective. -/
 theorem secondRelProjCohom_zero_injective (α : U → X) (hα : DSmooth α) :
     Function.Injective (secondRelProjCohom 0 α hα) := by
@@ -717,7 +720,7 @@ theorem secondRelProjCohom_comp_secondRelInlCohom (r : ℕ) (α : U → X) (hα 
     (secondRelProjCohom (r + 1) α hα).comp (secondRelInlCohom r α hα) = 0 :=
   LinearMap.ext (secondRelProjCohom_secondRelInlCohom r α hα)
 
-/-- **Exactness of `\label{LONG}` at `\mathcal{H}^{r+1}(X, α)`**:
+/-- **Exactness of `LONG` at `\mathcal{H}^{r+1}(X, α)`**:
 `range (secondRelInlCohom r α hα) = ker (secondRelProjCohom (r + 1) α hα)`. -/
 theorem range_secondRelInlCohom_eq_ker_secondRelProjCohom (r : ℕ) (α : U → X) (hα : DSmooth α) :
     LinearMap.range (secondRelInlCohom r α hα) =
@@ -762,7 +765,7 @@ theorem horizPullbackCohom_comp_secondRelProjCohom (r : ℕ) (α : U → X) (hα
     (horizPullbackCohom r α hα).comp (secondRelProjCohom r α hα) = 0 :=
   LinearMap.ext (horizPullbackCohom_secondRelProjCohom r α hα)
 
-/-- **Exactness of `\label{LONG}` at `H^r(X)`**:
+/-- **Exactness of `LONG` at `H^r(X)`**:
 `range (secondRelProjCohom r α hα) = ker (horizPullbackCohom r α hα)`. -/
 theorem range_secondRelProjCohom_eq_ker_horizPullbackCohom (r : ℕ) (α : U → X) (hα : DSmooth α) :
     LinearMap.range (secondRelProjCohom r α hα) =
@@ -807,7 +810,7 @@ theorem secondRelInlCohom_comp_horizPullbackCohom (r : ℕ) (α : U → X) (hα 
     (secondRelInlCohom r α hα).comp (horizPullbackCohom r α hα) = 0 :=
   LinearMap.ext (secondRelInlCohom_horizPullbackCohom r α hα)
 
-/-- **Exactness of `\label{LONG}` at `H^r(α)`**:
+/-- **Exactness of `LONG` at `H^r(α)`**:
 `range (horizPullbackCohom r α hα) = ker (secondRelInlCohom r α hα)`. -/
 theorem range_horizPullbackCohom_eq_ker_secondRelInlCohom (r : ℕ) (α : U → X) (hα : DSmooth α) :
     LinearMap.range (horizPullbackCohom r α hα) =
@@ -830,7 +833,7 @@ theorem range_horizPullbackCohom_eq_ker_secondRelInlCohom (r : ℕ) (α : U → 
     rw [hdiff]
     exact horizShiftExtDeriv_mem_horizExactForms r α y.2
 
-/-- Surjectivity corollary of `\label{LONG}` used in the cohomological lower bound: if
+/-- Surjectivity corollary of `LONG` used in the cohomological lower bound: if
 `horizPullbackCohom r α hα = 0`, then `secondRelProjCohom r α hα` is surjective. -/
 theorem secondRelProjCohom_surjective_of_horizPullbackCohom_eq_zero (r : ℕ) (α : U → X)
     (hα : DSmooth α) (hzero : horizPullbackCohom r α hα = 0) :
@@ -841,7 +844,7 @@ theorem secondRelProjCohom_surjective_of_horizPullbackCohom_eq_zero (r : ℕ) (�
   rw [← range_secondRelProjCohom_eq_ker_horizPullbackCohom] at hc
   exact hc
 
-/-- Cohomological vanishing from the long exact sequence `\label{LONG}` (`main.tex:520-523`): if
+/-- Cohomological vanishing from the long exact sequence `LONG` (`main.tex:520-523`): if
 `horizPullbackCohom` is bijective in every degree, then `SecondRelCohomology r α hα = 0`. -/
 theorem subsingleton_secondRelCohomology_of_horizPullbackCohom_bijective (r : ℕ) (α : U → X)
     (hα : DSmooth α) (hbij : ∀ k : ℕ, Function.Bijective (horizPullbackCohom k α hα)) :
@@ -883,7 +886,7 @@ variable [DiffeologicalSpace U] [DiffeologicalSpace V] [DiffeologicalSpace W]
 
 /-- Shifted pullback `f* : horizShift r β →ₗ[ℝ] horizShift r α` along a smooth factorization
 `β ∘ f = α`. -/
-def horizShiftPullbackComp :
+@[expose] def horizShiftPullbackComp :
     (r : ℕ) → {f : U → V} → {α : U → X} → {β : V → X} →
     DSmooth f → β ∘ f = α → horizShift r β →ₗ[ℝ] horizShift r α
   | 0, _, _, _, _, _ => 0
@@ -955,7 +958,7 @@ variable [DiffeologicalSpace X]
 
 /-- Functorial cochain map `SecondRelForms r β →ₗ[ℝ] SecondRelForms r α` induced by a smooth
 reparametrization `f : U → V` with `β ∘ f = α`, sending `(ω, θ) ↦ (ω, f* θ)`. -/
-def secondRelMapForms (r : ℕ) {f : U → V} {α : U → X} {β : V → X}
+@[expose] def secondRelMapForms (r : ℕ) {f : U → V} {α : U → X} {β : V → X}
     (hf : DSmooth f) (hfac : β ∘ f = α) :
     SecondRelForms r β →ₗ[ℝ] SecondRelForms r α :=
   LinearMap.prodMap (LinearMap.id (R := ℝ) (M := RealDifferentialForm r X))
@@ -1037,7 +1040,7 @@ private theorem secondRelMapForms_eq_self_of_eq_id (r : ℕ) {f : U → U} {α :
 /-- Induced functorial map
 `SecondRelCohomology r β hβ →ₗ[ℝ] SecondRelCohomology r α (hfac ▸ hβ.comp hf)` along a smooth
 reparametrization `f : U → V` satisfying `β ∘ f = α`. -/
-def secondRelMapCohom (r : ℕ) {f : U → V} {α : U → X} {β : V → X}
+@[expose] def secondRelMapCohom (r : ℕ) {f : U → V} {α : U → X} {β : V → X}
     (hf : DSmooth f) (hβ : DSmooth β) (hfac : β ∘ f = α) :
     SecondRelCohomology r β hβ →ₗ[ℝ] SecondRelCohomology r α (hfac ▸ hβ.comp hf) :=
   Submodule.mapQ
@@ -1140,7 +1143,7 @@ theorem secondRelCohomEquivOfDiffeo_apply (r : ℕ) (e : U ≃ᵈ V) {α : U →
     (hβ : DSmooth β) (hα : DSmooth α) (he : β ∘ e = α)
     (c : SecondRelCohomology r β hβ) :
     secondRelCohomEquivOfDiffeo r e hβ hα he c =
-      secondRelMapCohom r e.dSmooth_toFun hβ he c :=
+      secondRelMapCohom r e.dSmooth_toFun hβ he c := by
   rfl
 
 /-- `secondRelCohomEquivOfDiffeo` commutes with `secondRelProjCohom`. -/
@@ -1173,7 +1176,7 @@ variable {U : Type u} {X : Type v} [DiffeologicalSpace U] [DiffeologicalSpace X]
 /-- Explicit contracting homotopy
 $h^{r+1} : \varOmega^{r+1}(X, \pi) \to_{\mathbb{R}} \varOmega^r(X, \pi)$ for a subduction
 `π : U → X` (`main.tex:532-536`), defined by `h(ω, θ) = ((π*)⁻¹ θ, 0)`. -/
-def secondRelSubductionHomotopy (r : ℕ) {π : U → X} (hπ : IsSubduction π) :
+@[expose] def secondRelSubductionHomotopy (r : ℕ) {π : U → X} (hπ : IsSubduction π) :
     SecondRelForms (r + 1) π →ₗ[ℝ] SecondRelForms r π where
   toFun x := ((subductionHorizLinearEquiv r hπ).symm x.2, 0)
   map_add' x y := Prod.ext (map_add _ x.2 y.2) (add_zero (0 : horizShift r π)).symm

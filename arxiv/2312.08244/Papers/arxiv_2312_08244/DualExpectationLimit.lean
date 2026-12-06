@@ -26,7 +26,7 @@ import TauCeti.Probability.Distributions.Gaussian.Moments
 # Exact Random Dual Reduction and Asymptotic Expectation Limit
 
 Exact inner saddle-point evaluation of `randomDual`, genuine-carrier counterexample refuting the
-un-truncated square-root formula in `\label{eq:ta18}`, deterministic Frobenius and subcritical
+un-truncated square-root formula in Eq. (24), deterministic Frobenius and subcritical
 lower bounds, and the exact asymptotic limit of `𝔼[randomDual]` across both supercritical and
 subcritical regimes under standard Lean axioms.
 
@@ -44,8 +44,8 @@ subcritical regimes under standard Lean axioms.
 ## Source correspondence
 
 * `nncapsph2lay.tex` (`arXiv:2312.08244v1`):
-  Section 2.1.3 ("3) Handling the random dual"), `\label{eq:ta18}`–`\label{eq:ta28}`,
-  `\label{eq:supp6a3}`–`\label{eq:ta18a0a0}`, `\label{eq:ta33}`, `\label{eq:supp25}`.
+  Section 2.1.3 ("3) Handling the random dual"), Eqs. (24)–(38),
+  Eqs. (26)–(28), Eq. (43), Eq. (55).
 -/
 
 public section
@@ -314,7 +314,7 @@ theorem randomDual_eq_inf_columnResidual {d δ m : ℕ} (hd : 1 ≤ d) (hδ : 1 
             (fun j : Fin d ↦ dualColumnResidual G Q.1 H j) := by
   rw [randomDual_def]; simp_rw [iInf_iSup_randomDualObj_eq hd hδ hm]
 
-/-! ### 2. Counterexample to the un-truncated formula in `\label{eq:ta18}` -/
+/-! ### 2. Counterexample to the un-truncated formula in Eq. (24) -/
 
 private lemma bddBelow_innerResidualVal {d δ m : ℕ} (hd : 1 ≤ d)
     (G : Matrix (Fin m) (Fin d) ℝ) (H : Matrix (Fin δ) (Fin d) ℝ) :
@@ -341,7 +341,7 @@ private lemma bddBelow_innerResidualVal {d δ m : ℕ} (hd : 1 ≤ d)
     linarith [norm_nonneg (WithLp.toLp 2 fun i : Fin m ↦ (G - Q.1) i j₀)]
 
 /-- Genuine-carrier counterexample refuting the un-truncated square-root formula in
-`\label{eq:ta18}`: for `d = 3`, `δ = 1`, `m = 1`, taking all-ones matrices `G` and `H` gives
+Eq. (24): for `d = 3`, `δ = 1`, `m = 1`, taking all-ones matrices `G` and `H` gives
 `randomDual 3 1 1 G H < 0`, whereas the un-truncated square-root infimum is nonnegative. -/
 theorem exists_matrices_randomDual_ne_ta18_formula :
     ∃ (G : Matrix (Fin 1) (Fin 3) ℝ) (H : Matrix (Fin 1) (Fin 3) ℝ),
@@ -390,7 +390,7 @@ private lemma sqrt_sum_rowSignDistSq_le_frobeniusNorm {m d : ℕ} (hd : 1 ≤ d)
   rw [← inf_frobeniusNorm_signDiscrepancy_eq_zero hd G]
   exact ciInf_le ⟨0, by rintro _ ⟨_, rfl⟩; exact frobeniusNorm_nonneg _⟩ Q
 
-/-- Cauchy–Schwarz Frobenius lower bound (`\label{eq:supp6a3}`–`\label{eq:ta18a0a0}`) on
+/-- Cauchy–Schwarz Frobenius lower bound (Eqs. (26)–(28)) on
 `randomDual`, valid for all dimensions `1 ≤ d`, `1 ≤ δ`, `1 ≤ m` and all matrices `G`, `H`. -/
 theorem frobenius_lower_bound_randomDual {d δ m : ℕ} (hd : 1 ≤ d) (hδ : 1 ≤ δ) (hm : 1 ≤ m)
     (G : Matrix (Fin m) (Fin d) ℝ) (H : Matrix (Fin δ) (Fin d) ℝ) :
@@ -1281,7 +1281,7 @@ theorem tendsto_integral_randomDual_of_pos {d : ℕ} (hd : Odd d) {m : ℕ → �
     exact Nat.pos_of_ne_zero fun h0 ↦ by simp [h0] at hm_pos
   exact tendsto_integral_randomDual hd hα.le hm hlim
 
-/-- Supercritical/critical asymptotic expectation limit (`\label{eq:ta28}` and `\label{eq:ta33}`):
+/-- Supercritical/critical asymptotic expectation limit (Eq. (38) and Eq. (43)):
 whenever `rdtCapacityUpperBound d ≤ α`, the expected random dual converges to
 `√(α / rdtCapacityUpperBound d) - 1`. -/
 theorem tendsto_integral_randomDual_of_ge {d : ℕ} (hd : Odd d) {m : ℕ → ℕ} {α : ℝ}
@@ -1295,7 +1295,7 @@ theorem tendsto_integral_randomDual_of_ge {d : ℕ} (hd : Odd d) {m : ℕ → �
     tendsto_integral_randomDual_of_pos hd (lt_of_lt_of_le (rdtCapacityUpperBound_pos hd) hα) hlim
 
 /-- Three-neuron specialization (`d = 3`) of `tendsto_integral_randomDual_of_ge` matching
-`\label{eq:ta28}` verbatim in terms of `rdtCapacityUpperBoundThree`. -/
+Eq. (38) verbatim in terms of `rdtCapacityUpperBoundThree`. -/
 theorem tendsto_integral_randomDual_three_of_ge {m : ℕ → ℕ} {α : ℝ}
     (hα : rdtCapacityUpperBoundThree ≤ α)
     (hlim : Tendsto (fun δ : ℕ ↦ (m δ : ℝ) / (3 * δ : ℝ)) atTop (𝓝 α)) :
@@ -1307,7 +1307,7 @@ theorem tendsto_integral_randomDual_three_of_ge {m : ℕ → ℕ} {α : ℝ}
   exact tendsto_integral_randomDual_of_ge (by decide : Odd 3) hα
     (by simpa only [Nat.cast_ofNat] using hlim)
 
-/-- Subcritical genuine-carrier counterexample refuting the unqualified `\label{eq:ta28}` formula
+/-- Subcritical genuine-carrier counterexample refuting the unqualified Eq. (38) formula
 below the threshold: for `d = 3` and `m δ = 3 * δ` (`α = 1 < rdtCapacityUpperBoundThree`),
 `𝔼[randomDual 3 δ (3 * δ)]` converges to `(√(1 / rdtCapacityUpperBoundThree) - 1) / √3`,
 which is strictly distinct from `√(1 / rdtCapacityUpperBoundThree) - 1`. -/

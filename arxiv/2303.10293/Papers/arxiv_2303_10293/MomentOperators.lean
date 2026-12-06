@@ -44,7 +44,7 @@ Formalizes `single_column.tex` (`arXiv:2303.10293v1`):
 None in this module.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory
 open scoped BigOperators Matrix
@@ -58,7 +58,7 @@ def paramWordProd {Ω : Type*} {np : ℕ} (p : Fin np → Ω → ℝ) (α : List
 
 /-- Definitional unfolding of `paramWordProd`. -/
 theorem paramWordProd_def {Ω : Type*} {np : ℕ} (p : Fin np → Ω → ℝ) (α : List (Fin np))
-    (ω : Ω) : paramWordProd p α ω = (α.map fun j ↦ p j ω).prod := rfl
+    (ω : Ω) : paramWordProd p α ω = (α.map fun j ↦ p j ω).prod := by rfl
 
 @[grind =]
 theorem paramWordProd_singleton {Ω : Type*} {np : ℕ} (p : Fin np → Ω → ℝ) (j : Fin np) (ω : Ω) :
@@ -66,12 +66,12 @@ theorem paramWordProd_singleton {Ω : Type*} {np : ℕ} (p : Fin np → Ω → �
 
 @[simp, grind =]
 theorem paramWordProd_nil {Ω : Type*} {np : ℕ} (p : Fin np → Ω → ℝ) (ω : Ω) :
-    paramWordProd p [] ω = 1 := rfl
+    paramWordProd p [] ω = 1 := by rfl
 
 @[simp, grind =]
 theorem paramWordProd_cons {Ω : Type*} {np : ℕ} (p : Fin np → Ω → ℝ) (j : Fin np)
     (α : List (Fin np)) (ω : Ω) :
-    paramWordProd p (j :: α) ω = p j ω * paramWordProd p α ω := rfl
+    paramWordProd p (j :: α) ω = p j ω * paramWordProd p α ω := by rfl
 
 @[grind =]
 theorem paramWordProd_concat {Ω : Type*} {np : ℕ} (p : Fin np → Ω → ℝ) (α : List (Fin np))
@@ -92,7 +92,7 @@ noncomputable def paramRawMoment {Ω : Type*} [MeasurableSpace Ω] {N nx nw np :
 /-- Definitional unfolding of `paramRawMoment`. -/
 theorem paramRawMoment_def {Ω : Type*} [MeasurableSpace Ω] {N nx nw np : ℕ}
     (ens : StochasticSteeringEnsemble Ω N nx nw np) (α : List (Fin np)) :
-    paramRawMoment ens α = ∫ ω, paramWordProd ens.p α ω ∂ens.prob := rfl
+    paramRawMoment ens α = ∫ ω, paramWordProd ens.p α ω ∂ens.prob := by rfl
 
 /-- Known parameter monomial cross-covariance $\Sigma[P_\alpha, P_\beta] =
 \mathrm{cov}(P_\alpha, P_\beta)$. -/
@@ -103,7 +103,7 @@ noncomputable def paramCrossCov {Ω : Type*} [MeasurableSpace Ω] {N nx nw np : 
 /-- Definitional unfolding of `paramCrossCov`. -/
 theorem paramCrossCov_def {Ω : Type*} [MeasurableSpace Ω] {N nx nw np : ℕ}
     (ens : StochasticSteeringEnsemble Ω N nx nw np) (α β : List (Fin np)) :
-    paramCrossCov ens α β = cov[paramWordProd ens.p α, paramWordProd ens.p β; ens.prob] := rfl
+    paramCrossCov ens α β = cov[paramWordProd ens.p α, paramWordProd ens.p β; ens.prob] := by rfl
 
 /-- Initial state-parameter cross-moment formula
 $\mu[x_0 P_\alpha] = \mu_0 \mathbb{E}[P_\alpha]$. -/
@@ -115,7 +115,7 @@ noncomputable def initStateParamMean {Ω : Type*} [MeasurableSpace Ω] {N nx nw 
 /-- Definitional unfolding of `initStateParamMean`. -/
 theorem initStateParamMean_def {Ω : Type*} [MeasurableSpace Ω] {N nx nw np : ℕ}
     (ens : StochasticSteeringEnsemble Ω N nx nw np) (mu0 : Fin nx → ℝ) (α : List (Fin np)) :
-    initStateParamMean ens mu0 α = paramRawMoment ens α • mu0 := rfl
+    initStateParamMean ens mu0 α = paramRawMoment ens α • mu0 := by rfl
 
 /-- Initial state-parameter product covariance formula
 $\Sigma[x_0 P_\alpha, x_0 P_\beta] = (\Sigma_0 + \mu_0 \mu_0^\top) \mathbb{E}[P_\alpha P_\beta] -
@@ -132,7 +132,7 @@ theorem initStateParamCov_def {Ω : Type*} [MeasurableSpace Ω] {N nx nw np : �
     (sigma0 : Matrix (Fin nx) (Fin nx) ℝ) (α β : List (Fin np)) :
     initStateParamCov ens mu0 sigma0 α β =
       paramRawMoment ens (α ++ β) • ProbabilityTheory.secondMomentMatrix mu0 sigma0 -
-        (paramRawMoment ens α * paramRawMoment ens β) • Matrix.vecMulVec mu0 mu0 := rfl
+        (paramRawMoment ens α * paramRawMoment ens β) • Matrix.vecMulVec mu0 mu0 := by rfl
 
 /-- Initial state-parameter cross-covariance formula
 $\Sigma[x_0 P_\alpha, P_\beta] =
@@ -146,7 +146,7 @@ noncomputable def initStateParamCrossCov {Ω : Type*} [MeasurableSpace Ω] {N nx
 theorem initStateParamCrossCov_def {Ω : Type*} [MeasurableSpace Ω] {N nx nw np : ℕ}
     (ens : StochasticSteeringEnsemble Ω N nx nw np) (mu0 : Fin nx → ℝ) (α β : List (Fin np)) :
     initStateParamCrossCov ens mu0 α β =
-      (paramRawMoment ens (α ++ β) - paramRawMoment ens α * paramRawMoment ens β) • mu0 := rfl
+      (paramRawMoment ens (α ++ β) - paramRawMoment ens α * paramRawMoment ens β) • mu0 := by rfl
 
 /-- Deterministic single-step mean propagation map $f$ for $\mu[x_{t+1} P_\alpha]$. -/
 def meanStep {nx nu nw np : ℕ} (dyn : LinearParametricDynamics nx nu nw np)
@@ -165,7 +165,7 @@ theorem meanStep_def {nx nu nw np : ℕ} (dyn : LinearParametricDynamics nx nu n
     meanStep dyn L v muCurr muExt pMomCurr pMomExt =
       (dyn.aBar + dyn.bBar * L) *ᵥ muCurr + pMomCurr • (dyn.bBar *ᵥ v) +
         ∑ j' : Fin np, ((dyn.aTilde j' + dyn.bTilde j' * L) *ᵥ muExt j' +
-          pMomExt j' • (dyn.bTilde j' *ᵥ v)) := rfl
+          pMomExt j' • (dyn.bTilde j' *ᵥ v)) := by rfl
 
 /-- Deterministic single-step state-parameter cross-covariance propagation map $h$ for
 $\Sigma[x_{t+1} P_\alpha, P_\beta]$. -/
@@ -185,7 +185,7 @@ theorem paramCovStep_def {nx nu nw np : ℕ} (dyn : LinearParametricDynamics nx 
     paramCovStep dyn L v sigXPCurr sigXPExt pCovCurr pCovExt =
       (dyn.aBar + dyn.bBar * L) *ᵥ sigXPCurr + pCovCurr • (dyn.bBar *ᵥ v) +
         ∑ i' : Fin np, ((dyn.aTilde i' + dyn.bTilde i' * L) *ᵥ sigXPExt i' +
-          pCovExt i' • (dyn.bTilde i' *ᵥ v)) := rfl
+          pCovExt i' • (dyn.bTilde i' *ᵥ v)) := by rfl
 
 /-- Deterministic single-step state-product covariance propagation map $g$ for
 $\Sigma[x_{t+1} P_\alpha, x_{t+1} P_\beta]$. -/
@@ -270,6 +270,6 @@ theorem stateCovStep_def {nx nu nw np : ℕ} (dyn : LinearParametricDynamics nx 
                 pCovBoth i' j' • Matrix.vecMulVec (uT i') (uT j'))) +
         ∑ i' : Fin np,
           (pMomLeft i' • (dyn.dTilde i' * dyn.dBarᵀ) +
-            ∑ j' : Fin np, pMomBoth i' j' • (dyn.dTilde i' * (dyn.dTilde j')ᵀ)) := rfl
+            ∑ j' : Fin np, pMomBoth i' j' • (dyn.dTilde i' * (dyn.dTilde j')ᵀ)) := by rfl
 
 end Papers.arxiv_2303_10293

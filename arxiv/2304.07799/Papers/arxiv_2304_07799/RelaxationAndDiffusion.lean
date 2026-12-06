@@ -10,7 +10,6 @@ module
 -/
 
 public import Papers.arxiv_2304_07799.EntropyDissipation
-public import PaperLib.Analysis.CompressibleEuler.RadialEquations
 public import TauCeti.Analysis.SpecialFunctions.Erf.Basic
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Sqrt
@@ -35,6 +34,7 @@ error-function binary diffusion profile in Sections 3 and 4.1 of Chao Zhang and 
   coefficient $\Lambda$ (`eq:kappa`) and effective thermal relaxation rate $\widehat{\eta}_k$
   (`eq:dTkdt`).
 - `Papers.arxiv_2304_07799.thermalRelax_pressureEquil_coeff`,
+  `Papers.arxiv_2304_07799.thermalRelax_pressureEquil_coeff_forward`,
   `Papers.arxiv_2304_07799.thermalRelax_temp_rate`: exact derivation of $\Lambda$ and
   $\mathrm{d}T_k / \mathrm{d}t = \widehat{\eta}_k (T_{k^*} - T_k)$ under instantaneous pressure
   equilibrium $\partial_t p_0 = \partial_t p_1$.
@@ -44,8 +44,9 @@ error-function binary diffusion profile in Sections 3 and 4.1 of Chao Zhang and 
   conditions, conservation invariant, exponential decay, and asymptotic equilibrium limit.
 - `Papers.arxiv_2304_07799.massDiffusionVolFracRate`,
   `Papers.arxiv_2304_07799.massDiffusionVolFracRate_eq`: pressure-equilibrium volume-fraction
-  rate during mass diffusion (`apssamp.tex`, eq. `eq:dalpdt_md`).
+  rate during mass diffusion (`apssamp.tex`, eq. `eq:dalpdt_md`), with non-vacuity witnesses.
 - `Papers.arxiv_2304_07799.erfDiffusionDensity`,
+  `Papers.arxiv_2304_07799.erfDiffusionDensity_pos`,
   `Papers.arxiv_2304_07799.erfDiffusionDensity_heat_eq`,
   `Papers.arxiv_2304_07799.erfDiffusionDensity_continuity_eq`: exact 1D binary diffusion
   profile (`apssamp.tex`, eq. `eq:pure_diff_rho`, lines 597–608) solving the diffusion and
@@ -64,17 +65,25 @@ error-function binary diffusion profile in Sections 3 and 4.1 of Chao Zhang and 
 
 ## Formalization Notes
 
+- Section 3.1 (`apssamp.tex`, eqs. `eq:sub_relax_alpk`–`eq:kappa`, lines 518–528): uniqueness of
+  $\Lambda$ in `thermalRelax_pressureEquil_coeff` requires non-equilibrium thermal relaxation
+  `hQ : thermalRelaxation η T 0 ≠ 0` (at equilibrium $\mathcal{Q}_0 = 0$, every $\Lambda \in
+  \mathbb{R}$ satisfies the pressure-equilibrium system, proved in
+  `thermalRelax_pressureEquil_at_equil_arbitrary`). Conversely, `Λ = pressureEquilCoeff α p γ`
+  enforces $\partial_t p_0 = \partial_t p_1$ unconditionally without `hQ`
+  (`thermalRelax_pressureEquil_coeff_forward`).
 - Section 3.2 (`apssamp.tex`, line 568 vs. eq. `eq:dalpdt_md` at line 576): line 568 writes
   $\partial_t(\alpha_k \rho_k e_k) = \mathcal{E}_k - p_I \partial_t \alpha_k$ while omitting the
   advective mass-flux term $e_k \mathcal{C}_k$ from $-\nabla \cdot (\alpha_k \rho_k e_k
   \mathbf{w}_k) = -\alpha_k \rho_k \mathbf{w}_k \cdot \nabla e_k + e_k \mathcal{C}_k$, whereas
   eq. `eq:dalpdt_md` follows from the non-conservative internal-energy form
   $\alpha_k \rho_k \partial_t e_k = \mathcal{E}_k - p_I \partial_t \alpha_k$. Both the positive
-  derivation (`massDiffusionVolFracRate_eq`) and a counterexample for the conservative
-  writing (`massDiffusionVolFracRate_conservative_counterexample`) are formalized below.
+  derivation (`massDiffusionVolFracRate_eq`), a counterexample for the conservative writing
+  (`massDiffusionVolFracRate_conservative_counterexample`), and their existential non-vacuity
+  witnesses are formalized below.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2304_07799
 
@@ -86,8 +95,8 @@ open Filter Topology
 
 /-- Pressure-equilibrium volume-fraction coefficient
 $$\Lambda = \frac{1}{p_I + \frac{p_0 / \alpha_0 + p_1 / \alpha_1}
-{(\gamma_0 - 1) / \alpha_0 + (\gamma_1 - 1) / \alpha_1}}$$
-(`apssamp.tex`, eq. `eq:kappa`). -/
+{(\gamma_0 - 1) / \alpha_0 + (\gamma_1 - 1) / \alpha_1}}.$$ -/
+@[nolint defsWithUnderscore]
 def pressureEquilCoeff (α p γ : Fin 2 → ℝ) : ℝ :=
   1 / (interfacialPressure α p +
     (p 0 / α 0 + p 1 / α 1) / ((γ 0 - 1) / α 0 + (γ 1 - 1) / α 1))
@@ -95,9 +104,10 @@ def pressureEquilCoeff (α p γ : Fin 2 → ℝ) : ℝ :=
 theorem pressureEquilCoeff_def (α p γ : Fin 2 → ℝ) :
     pressureEquilCoeff α p γ =
       1 / (interfacialPressure α p +
-        (p 0 / α 0 + p 1 / α 1) / ((γ 0 - 1) / α 0 + (γ 1 - 1) / α 1)) := rfl
+        (p 0 / α 0 + p 1 / α 1) / ((γ 0 - 1) / α 0 + (γ 1 - 1) / α 1)) := by rfl
 
-/-- Effective thermal relaxation rate $\widehat{\eta}_k$ (`apssamp.tex`, eq. `eq:dTkdt`). -/
+/-- Effective thermal relaxation rate $\widehat{\eta}_k$. -/
+@[nolint defsWithUnderscore]
 def effectiveThermalRelaxRate (α p γ m Cv : Fin 2 → ℝ) (η : ℝ) (k : Fin 2) : ℝ :=
   (((p 0 / α 0 + p 1 / α 1) / ((γ 0 - 1) / α 0 + (γ 1 - 1) / α 1)) /
     (((p 0 / α 0 + p 1 / α 1) / ((γ 0 - 1) / α 0 + (γ 1 - 1) / α 1) +
@@ -107,7 +117,7 @@ theorem effectiveThermalRelaxRate_def (α p γ m Cv : Fin 2 → ℝ) (η : ℝ) 
     effectiveThermalRelaxRate α p γ m Cv η k =
       (((p 0 / α 0 + p 1 / α 1) / ((γ 0 - 1) / α 0 + (γ 1 - 1) / α 1)) /
         (((p 0 / α 0 + p 1 / α 1) / ((γ 0 - 1) / α 0 + (γ 1 - 1) / α 1) +
-          interfacialPressure α p) * m k * Cv k)) * η := rfl
+          interfacialPressure α p) * m k * Cv k)) * η := by rfl
 
 /-- Positivity of `pressureEquilCoeff` when $\alpha_k > 0$, $\gamma_k > 1$, and $p_k > 0$. -/
 theorem pressureEquilCoeff_pos {α p γ : Fin 2 → ℝ}
@@ -134,8 +144,30 @@ theorem effectiveThermalRelaxRate_pos {α p γ m Cv : Fin 2 → ℝ} {η : ℝ}
   rw [interfacialPressure_def]
   positivity
 
-/-- Exact derivation of $\Lambda$ (`eq:kappa`) from instantaneous pressure equilibrium
-$\partial_t p_0 = \partial_t p_1$ during thermal relaxation. -/
+private lemma pressureEquilCoeff_denom_pos_aux {α p γ : Fin 2 → ℝ}
+    (hα : ∀ k, 0 < α k) (hγ : ∀ k, 1 < γ k) (hp : ∀ k, 0 < p k) :
+    0 < (γ 0 - 1) / α 0 + (γ 1 - 1) / α 1 ∧
+      0 < p 0 / α 0 + p 1 / α 1 ∧
+      0 ≤ interfacialPressure α p ∧
+      0 < interfacialPressure α p +
+        (p 0 / α 0 + p 1 / α 1) / ((γ 0 - 1) / α 0 + (γ 1 - 1) / α 1) ∧
+      (γ 0 - 1) * α 1 + α 0 * (γ 1 - 1) ≠ 0 := by
+  have h1 := hα 0; have h2 := hα 1
+  have h3 := sub_pos.mpr (hγ 0); have h4 := sub_pos.mpr (hγ 1)
+  have h5 := hp 0; have h6 := hp 1
+  have hSumγ : 0 < (γ 0 - 1) / α 0 + (γ 1 - 1) / α 1 := by positivity
+  have hSump : 0 < p 0 / α 0 + p 1 / α 1 := by positivity
+  have hpI : 0 ≤ interfacialPressure α p := by
+    rw [interfacialPressure_def]
+    positivity
+  have hdenom : 0 < interfacialPressure α p +
+      (p 0 / α 0 + p 1 / α 1) / ((γ 0 - 1) / α 0 + (γ 1 - 1) / α 1) := by positivity
+  have hSumγ2 : (γ 0 - 1) * α 1 + α 0 * (γ 1 - 1) ≠ 0 := by positivity
+  exact ⟨hSumγ, hSump, hpI, hdenom, hSumγ2⟩
+
+/-- Exact derivation of the pressure-equilibrium coefficient $\Lambda$ from instantaneous
+pressure equilibrium $\partial_t p_0 = \partial_t p_1$ under nontrivial thermal relaxation
+$\mathcal{Q}_0 \ne 0$. -/
 theorem thermalRelax_pressureEquil_coeff {α p γ T dαdt dpdt dE_dt : Fin 2 → ℝ} {η Λ : ℝ}
     (hα : ∀ k, 0 < α k) (hγ : ∀ k, 1 < γ k) (hp : ∀ k, 0 < p k)
     (hQ : thermalRelaxation η T 0 ≠ 0)
@@ -176,30 +208,83 @@ theorem thermalRelax_pressureEquil_coeff {α p γ T dαdt dpdt dE_dt : Fin 2 →
           field_simp [hα0, hα1]
           ring
       _ = Λ * (p 0 / α 0 + p 1 / α 1) := by rw [hratio]; ring
-  have hSumγ_pos : 0 < (γ 0 - 1) / α 0 + (γ 1 - 1) / α 1 := by
-    have := hα 0; have := hα 1
-    have := sub_pos.mpr (hγ 0); have := sub_pos.mpr (hγ 1)
-    positivity
-  have hSump_pos : 0 < p 0 / α 0 + p 1 / α 1 := by
-    have := hα 0; have := hα 1; have := hp 0; have := hp 1
-    positivity
-  have hpI_nonneg : 0 ≤ interfacialPressure α p := by
-    rw [interfacialPressure_def]
-    have := (hα 0).le; have := (hα 1).le; have := (hp 0).le; have := (hp 1).le
-    positivity
-  have hdenom_pos : 0 < interfacialPressure α p +
-      (p 0 / α 0 + p 1 / α 1) / ((γ 0 - 1) / α 0 + (γ 1 - 1) / α 1) := by
-    positivity
-  have hSumγ2 : (γ 0 - 1) * α 1 + α 0 * (γ 1 - 1) ≠ 0 := by
-    have := hα 0; have := hα 1
-    have := sub_pos.mpr (hγ 0); have := sub_pos.mpr (hγ 1)
-    positivity
+  obtain ⟨hSumγ_pos, _, _, hdenom_pos, hSumγ2⟩ := pressureEquilCoeff_denom_pos_aux hα hγ hp
   rw [pressureEquilCoeff_def, eq_div_iff hdenom_pos.ne']
   field_simp [hSumγ_pos.ne', hSumγ2] at hlin ⊢
   linarith
 
+/-- Forward pressure-equilibrium verification: setting $\Lambda = \mathrm{pressureEquilCoeff}$
+unconditionally enforces $\partial_t p_0 = \partial_t p_1$ without requiring $\mathcal{Q}_0 \ne 0$.
+-/
+theorem thermalRelax_pressureEquil_coeff_forward {α p γ T dαdt dpdt dE_dt : Fin 2 → ℝ} {η : ℝ}
+    (hα : ∀ k, 0 < α k) (hγ : ∀ k, 1 < γ k) (hp : ∀ k, 0 < p k)
+    (hEOS : ∀ k, dαdt k * p k + α k * dpdt k = (γ k - 1) * dE_dt k)
+    (hdα : ∀ k, dαdt k = pressureEquilCoeff α p γ * thermalRelaxation η T k)
+    (hdE : ∀ k, dE_dt k = thermalRelaxation η T k - interfacialPressure α p * dαdt k) :
+    dpdt 0 = dpdt 1 := by
+  have hQ1 : thermalRelaxation η T 1 = -thermalRelaxation η T 0 := by
+    linarith [thermalRelaxation_zero_add_one η T]
+  have h0 := hEOS 0
+  have h1 := hEOS 1
+  rw [hdE 0, hdα 0] at h0
+  rw [hdE 1, hdα 1, hQ1] at h1
+  have hα0 : α 0 ≠ 0 := (hα 0).ne'
+  have hα1 : α 1 ≠ 0 := (hα 1).ne'
+  obtain ⟨hSumγ_pos, _, _, hdenom_pos, _⟩ := pressureEquilCoeff_denom_pos_aux hα hγ hp
+  set Λ := pressureEquilCoeff α p γ
+  set R := (p 0 / α 0 + p 1 / α 1) / ((γ 0 - 1) / α 0 + (γ 1 - 1) / α 1)
+  have hR : R * ((γ 0 - 1) / α 0 + (γ 1 - 1) / α 1) = p 0 / α 0 + p 1 / α 1 :=
+    div_mul_cancel₀ _ hSumγ_pos.ne'
+  have hLam : Λ * (interfacialPressure α p + R) = 1 := by
+    rw [show Λ = 1 / (interfacialPressure α p + R) from pressureEquilCoeff_def α p γ]
+    exact one_div_mul_cancel hdenom_pos.ne'
+  have hcancel :
+      ((γ 0 - 1) * (1 - interfacialPressure α p * Λ) - p 0 * Λ) / α 0 +
+        ((γ 1 - 1) * (1 - interfacialPressure α p * Λ) - p 1 * Λ) / α 1 = 0 := by
+    have h1m : 1 - interfacialPressure α p * Λ = R * Λ := by linarith
+    calc
+      ((γ 0 - 1) * (1 - interfacialPressure α p * Λ) - p 0 * Λ) / α 0 +
+          ((γ 1 - 1) * (1 - interfacialPressure α p * Λ) - p 1 * Λ) / α 1
+        = (1 - interfacialPressure α p * Λ) * ((γ 0 - 1) / α 0 + (γ 1 - 1) / α 1) -
+            Λ * (p 0 / α 0 + p 1 / α 1) := by ring
+      _ = Λ * (R * ((γ 0 - 1) / α 0 + (γ 1 - 1) / α 1) - (p 0 / α 0 + p 1 / α 1)) := by
+          rw [h1m]; ring
+      _ = 0 := by rw [hR, sub_self, mul_zero]
+  have hdp0 : dpdt 0 =
+      ((γ 0 - 1) * (1 - interfacialPressure α p * Λ) - p 0 * Λ) / α 0 *
+        thermalRelaxation η T 0 := by
+    field_simp [hα0]
+    linarith
+  have hdp1 : dpdt 1 =
+      -(((γ 1 - 1) * (1 - interfacialPressure α p * Λ) - p 1 * Λ) / α 1) *
+        thermalRelaxation η T 0 := by
+    field_simp [hα1]
+    linarith
+  rw [hdp0, hdp1]
+  have hzero := congrArg (· * thermalRelaxation η T 0) hcancel
+  linarith
+
+/-- At thermal equilibrium ($\mathcal{Q}_0 = 0$), every $\Lambda \in \mathbb{R}$ satisfies the
+pressure-equilibrium thermal-relaxation system with zero rates, showing that
+`hQ : thermalRelaxation η T 0 ≠ 0` is necessary for uniqueness in
+`thermalRelax_pressureEquil_coeff`. -/
+theorem thermalRelax_pressureEquil_at_equil_arbitrary {α p γ T : Fin 2 → ℝ} {η : ℝ}
+    (hQ : thermalRelaxation η T 0 = 0) (Λ : ℝ) :
+    let dαdt : Fin 2 → ℝ := fun _ ↦ 0
+    let dpdt : Fin 2 → ℝ := fun _ ↦ 0
+    let dE_dt : Fin 2 → ℝ := fun _ ↦ 0
+    (∀ k, dαdt k * p k + α k * dpdt k = (γ k - 1) * dE_dt k) ∧
+      (∀ k, dαdt k = Λ * thermalRelaxation η T k) ∧
+      (∀ k, dE_dt k = thermalRelaxation η T k - interfacialPressure α p * dαdt k) ∧
+      dpdt 0 = dpdt 1 := by
+  have hQ1 : thermalRelaxation η T 1 = 0 := by
+    linarith [thermalRelaxation_zero_add_one η T]
+  refine ⟨fun _ ↦ by ring, fun k ↦ ?_, fun k ↦ ?_, rfl⟩
+  · fin_cases k <;> simp [hQ, hQ1]
+  · fin_cases k <;> simp [hQ, hQ1]
+
 /-- Component temperature evolution rate $\mathrm{d}T_k/\mathrm{d}t = \widehat{\eta}_k
-(T_{k^*} - T_k)$ (`eq:dTkdt`). -/
+(T_{k^*} - T_k)$. -/
 theorem thermalRelax_temp_rate {α p γ m Cv T dαdt dE_dt dTdt : Fin 2 → ℝ} {η : ℝ}
     (hα : ∀ k, 0 < α k) (hγ : ∀ k, 1 < γ k) (hp : ∀ k, 0 < p k)
     (hm : ∀ k, m k ≠ 0) (hCv : ∀ k, Cv k ≠ 0)
@@ -210,20 +295,7 @@ theorem thermalRelax_temp_rate {α p γ m Cv T dαdt dE_dt dTdt : Fin 2 → ℝ}
   have hk := hcal k
   rw [hdE k, hdα k] at hk
   simp only [pressureEquilCoeff_def, effectiveThermalRelaxRate_def, thermalRelaxation_def] at hk ⊢
-  have hSumγ_pos : 0 < (γ 0 - 1) / α 0 + (γ 1 - 1) / α 1 := by
-    have := hα 0; have := hα 1
-    have := sub_pos.mpr (hγ 0); have := sub_pos.mpr (hγ 1)
-    positivity
-  have hSump_pos : 0 < p 0 / α 0 + p 1 / α 1 := by
-    have := hα 0; have := hα 1; have := hp 0; have := hp 1
-    positivity
-  have hpI_nonneg : 0 ≤ interfacialPressure α p := by
-    rw [interfacialPressure_def]
-    have := (hα 0).le; have := (hα 1).le; have := (hp 0).le; have := (hp 1).le
-    positivity
-  have hdenom_pos : 0 < interfacialPressure α p +
-      (p 0 / α 0 + p 1 / α 1) / ((γ 0 - 1) / α 0 + (γ 1 - 1) / α 1) := by
-    positivity
+  obtain ⟨_, _, _, hdenom_pos, _⟩ := pressureEquilCoeff_denom_pos_aux hα hγ hp
   have hdenom2 : (p 0 / α 0 + p 1 / α 1) / ((γ 0 - 1) / α 0 + (γ 1 - 1) / α 1) +
       interfacialPressure α p ≠ 0 := by linarith
   have hmk : m k ≠ 0 := hm k
@@ -234,40 +306,44 @@ theorem thermalRelax_temp_rate {α p γ m Cv T dαdt dE_dt dTdt : Fin 2 → ℝ}
 /-! ### 2. Analytical Solution of the Linearized Relaxation ODE System -/
 
 /-- Equilibrium temperature $A = \frac{T_{10}\widehat{\eta}_2 + T_{20}\widehat{\eta}_1}
-{\widehat{\eta}_1 + \widehat{\eta}_2}$ (`apssamp.tex`, line 554). -/
+{\widehat{\eta}_1 + \widehat{\eta}_2}$. -/
+@[nolint defsWithUnderscore]
 def thermalRelaxEquilTemp (η₁ η₂ T₁₀ T₂₀ : ℝ) : ℝ :=
   (T₁₀ * η₂ + T₂₀ * η₁) / (η₁ + η₂)
 
 theorem thermalRelaxEquilTemp_def (η₁ η₂ T₁₀ T₂₀ : ℝ) :
-    thermalRelaxEquilTemp η₁ η₂ T₁₀ T₂₀ = (T₁₀ * η₂ + T₂₀ * η₁) / (η₁ + η₂) := rfl
+    thermalRelaxEquilTemp η₁ η₂ T₁₀ T₂₀ = (T₁₀ * η₂ + T₂₀ * η₁) / (η₁ + η₂) := by rfl
 
 /-- Decaying amplitude coefficient
 $B(t) = \frac{(T_{10} - T_{20}) e^{-(\widehat{\eta}_1 + \widehat{\eta}_2) t}}
-{\widehat{\eta}_1 + \widehat{\eta}_2}$ (`apssamp.tex`, lines 554–555). -/
+{\widehat{\eta}_1 + \widehat{\eta}_2}$. -/
+@[nolint defsWithUnderscore]
 def thermalRelaxAmpCoeff (η₁ η₂ T₁₀ T₂₀ t : ℝ) : ℝ :=
   ((T₁₀ - T₂₀) * Real.exp (-(η₁ + η₂) * t)) / (η₁ + η₂)
 
 theorem thermalRelaxAmpCoeff_def (η₁ η₂ T₁₀ T₂₀ t : ℝ) :
     thermalRelaxAmpCoeff η₁ η₂ T₁₀ T₂₀ t =
-      ((T₁₀ - T₂₀) * Real.exp (-(η₁ + η₂) * t)) / (η₁ + η₂) := rfl
+      ((T₁₀ - T₂₀) * Real.exp (-(η₁ + η₂) * t)) / (η₁ + η₂) := by rfl
 
 /-- Exact analytical temperature evolution of component $1$:
-$T_1(t) = A + B(t)\widehat{\eta}_1$ (`apssamp.tex`, line 553). -/
+$T_1(t) = A + B(t)\widehat{\eta}_1$. -/
+@[nolint defsWithUnderscore]
 def thermalRelaxTemp1 (η₁ η₂ T₁₀ T₂₀ t : ℝ) : ℝ :=
   thermalRelaxEquilTemp η₁ η₂ T₁₀ T₂₀ + thermalRelaxAmpCoeff η₁ η₂ T₁₀ T₂₀ t * η₁
 
 theorem thermalRelaxTemp1_def (η₁ η₂ T₁₀ T₂₀ t : ℝ) :
     thermalRelaxTemp1 η₁ η₂ T₁₀ T₂₀ t =
-      thermalRelaxEquilTemp η₁ η₂ T₁₀ T₂₀ + thermalRelaxAmpCoeff η₁ η₂ T₁₀ T₂₀ t * η₁ := rfl
+      thermalRelaxEquilTemp η₁ η₂ T₁₀ T₂₀ + thermalRelaxAmpCoeff η₁ η₂ T₁₀ T₂₀ t * η₁ := by rfl
 
 /-- Exact analytical temperature evolution of component $2$:
-$T_2(t) = A - B(t)\widehat{\eta}_2$ (`apssamp.tex`, line 553). -/
+$T_2(t) = A - B(t)\widehat{\eta}_2$. -/
+@[nolint defsWithUnderscore]
 def thermalRelaxTemp2 (η₁ η₂ T₁₀ T₂₀ t : ℝ) : ℝ :=
   thermalRelaxEquilTemp η₁ η₂ T₁₀ T₂₀ - thermalRelaxAmpCoeff η₁ η₂ T₁₀ T₂₀ t * η₂
 
 theorem thermalRelaxTemp2_def (η₁ η₂ T₁₀ T₂₀ t : ℝ) :
     thermalRelaxTemp2 η₁ η₂ T₁₀ T₂₀ t =
-      thermalRelaxEquilTemp η₁ η₂ T₁₀ T₂₀ - thermalRelaxAmpCoeff η₁ η₂ T₁₀ T₂₀ t * η₂ := rfl
+      thermalRelaxEquilTemp η₁ η₂ T₁₀ T₂₀ - thermalRelaxAmpCoeff η₁ η₂ T₁₀ T₂₀ t * η₂ := by rfl
 
 /-- Initial condition $T_1(0) = T_{10}$. -/
 theorem thermalRelaxTemp1_zero {η₁ η₂ : ℝ} (hη : η₁ + η₂ ≠ 0) (T₁₀ T₂₀ : ℝ) :
@@ -319,8 +395,7 @@ private lemma hasDerivAt_thermalRelaxAmpCoeff (η₁ η₂ T₁₀ T₂₀ t : �
   ring
 
 /-- Exact ODE verification for component $1$:
-$\frac{\mathrm{d}T_1}{\mathrm{d}t}(t) = \widehat{\eta}_1 \bigl(T_2(t) - T_1(t)\bigr)$
-(`apssamp.tex`, line 542). -/
+$\frac{\mathrm{d}T_1}{\mathrm{d}t}(t) = \widehat{\eta}_1 \bigl(T_2(t) - T_1(t)\bigr)$. -/
 theorem hasDerivAt_thermalRelaxTemp1 {η₁ η₂ : ℝ} (hη : η₁ + η₂ ≠ 0) (T₁₀ T₂₀ t : ℝ) :
     HasDerivAt (thermalRelaxTemp1 η₁ η₂ T₁₀ T₂₀)
       (η₁ * (thermalRelaxTemp2 η₁ η₂ T₁₀ T₂₀ t - thermalRelaxTemp1 η₁ η₂ T₁₀ T₂₀ t)) t := by
@@ -332,8 +407,7 @@ theorem hasDerivAt_thermalRelaxTemp1 {η₁ η₂ : ℝ} (hη : η₁ + η₂ �
   ring
 
 /-- Exact ODE verification for component $2$:
-$\frac{\mathrm{d}T_2}{\mathrm{d}t}(t) = \widehat{\eta}_2 \bigl(T_1(t) - T_2(t)\bigr)$
-(`apssamp.tex`, line 542). -/
+$\frac{\mathrm{d}T_2}{\mathrm{d}t}(t) = \widehat{\eta}_2 \bigl(T_1(t) - T_2(t)\bigr)$. -/
 theorem hasDerivAt_thermalRelaxTemp2 {η₁ η₂ : ℝ} (hη : η₁ + η₂ ≠ 0) (T₁₀ T₂₀ t : ℝ) :
     HasDerivAt (thermalRelaxTemp2 η₁ η₂ T₁₀ T₂₀)
       (η₂ * (thermalRelaxTemp1 η₁ η₂ T₁₀ T₂₀ t - thermalRelaxTemp2 η₁ η₂ T₁₀ T₂₀ t)) t := by
@@ -384,7 +458,8 @@ theorem tendsto_thermalRelaxTemp2_atTop {η₁ η₂ : ℝ} (hη : 0 < η₁ + �
 /-! ### 3. Pressure-Equilibrium Mass-Diffusion Volume-Fraction Evolution -/
 
 /-- Pressure-equilibrium volume-fraction evolution rate $\partial_t \alpha_0$ during mass
-diffusion (`apssamp.tex`, eq. `eq:dalpdt_md`). -/
+diffusion. -/
+@[nolint defsWithUnderscore]
 def massDiffusionVolFracRate (α ρ p G C E : Fin 2 → ℝ) : ℝ :=
   ((G 0 * E 0 / α 0 - G 1 * E 1 / α 1) +
       (p 0 * C 0 / (α 0 * ρ 0) - p 1 * C 1 / (α 1 * ρ 1))) /
@@ -394,10 +469,11 @@ theorem massDiffusionVolFracRate_def (α ρ p G C E : Fin 2 → ℝ) :
     massDiffusionVolFracRate α ρ p G C E =
       ((G 0 * E 0 / α 0 - G 1 * E 1 / α 1) +
           (p 0 * C 0 / (α 0 * ρ 0) - p 1 * C 1 / (α 1 * ρ 1))) /
-        ((G 0 / α 0 + G 1 / α 1) * interfacialPressure α p + (p 0 / α 0 + p 1 / α 1)) := rfl
+        ((G 0 / α 0 + G 1 / α 1) * interfacialPressure α p + (p 0 / α 0 + p 1 / α 1)) := by rfl
 
-/-- Exact derivation of `eq:dalpdt_md` under polytropic EOS $p_k = G_k \rho_k e_k$,
-$\alpha_0 + \alpha_1 = 1$, $\partial_t(\alpha_k \rho_k) = \mathcal{C}_k$,
+/-- Exact derivation of the pressure-equilibrium volume-fraction rate under polytropic EOS
+$p_k = G_k \rho_k e_k$, $\partial_t \alpha_0 + \partial_t \alpha_1 = 0$,
+$\partial_t(\alpha_k \rho_k) = \mathcal{C}_k$,
 $\alpha_k \rho_k \partial_t e_k = \mathcal{E}_k - p_I \partial_t \alpha_k$, and
 $\partial_t p_0 = \partial_t p_1$. -/
 theorem massDiffusionVolFracRate_eq
@@ -450,11 +526,12 @@ theorem massDiffusionVolFracRate_eq
   rw [massDiffusionVolFracRate_def, eq_div_iff hdenom_pos.ne']
   linarith [hpeq, hlin]
 
-/-- Counterexample showing why `eq:dalpdt_md` requires the non-conservative balance
+/-- Counterexample showing why the mass-diffusion volume-fraction rate requires the
+non-conservative balance
 $\alpha_k \rho_k \partial_t e_k = \mathcal{E}_k - p_I \partial_t \alpha_k$ rather than the
-conservative form $\partial_t(\alpha_k \rho_k e_k) = \mathcal{E}_k - p_I \partial_t \alpha_k$
-written on line 568 of `apssamp.tex`: when $\mathcal{C}_0 = 1$, $\mathcal{C}_1 = -1$, and
-$\mathcal{E}_k = 0$, the conservative form forces $\partial_t \alpha_0 = 0 \ne 1/2$. -/
+conservative form $\partial_t(\alpha_k \rho_k e_k) = \mathcal{E}_k - p_I \partial_t \alpha_k$:
+when $\mathcal{C}_0 = 1$, $\mathcal{C}_1 = -1$, and $\mathcal{E}_k = 0$, the conservative form
+forces $\partial_t \alpha_0 = 0 \ne 1/2$. -/
 theorem massDiffusionVolFracRate_conservative_counterexample :
     let α : Fin 2 → ℝ := fun _ ↦ 1 / 2
     let ρ : Fin 2 → ℝ := fun _ ↦ 1
@@ -484,19 +561,61 @@ theorem massDiffusionVolFracRate_conservative_counterexample :
   · simp [massDiffusionVolFracRate_def, α, ρ, p, G, C, E, interfacialPressure_def]
     norm_num
 
+/-- Non-vacuity witness showing that the five hypotheses of
+`massDiffusionVolFracRate_conservative_counterexample` are jointly satisfiable. -/
+theorem massDiffusionVolFracRate_conservative_counterexample_nonvacuous :
+    let α : Fin 2 → ℝ := fun _ ↦ 1 / 2
+    let ρ : Fin 2 → ℝ := fun _ ↦ 1
+    let e : Fin 2 → ℝ := fun _ ↦ 1
+    let p : Fin 2 → ℝ := fun _ ↦ 1
+    let G : Fin 2 → ℝ := fun _ ↦ 1
+    let C : Fin 2 → ℝ := ![1, -1]
+    let E : Fin 2 → ℝ := fun _ ↦ 0
+    ∃ dαdt dρdt dedt dpdt : Fin 2 → ℝ,
+      dαdt 0 + dαdt 1 = 0 ∧
+      (∀ k, dpdt k = G k * dρdt k * e k + G k * ρ k * dedt k) ∧
+      (∀ k, dαdt k * ρ k + α k * dρdt k = C k) ∧
+      (∀ k, C k * e k + α k * ρ k * dedt k = E k - interfacialPressure α p * dαdt k) ∧
+      dpdt 0 = dpdt 1 := by
+  refine ⟨![0, 0], ![2, -2], ![-2, 2], ![0, 0], ?_, ?_, ?_, ?_, rfl⟩
+  · simp
+  · intro k; fin_cases k <;> norm_num
+  · intro k; fin_cases k <;> norm_num
+  · intro k; fin_cases k <;> simp [interfacialPressure_def]
+
+/-- Non-vacuity witness showing that all hypotheses of `massDiffusionVolFracRate_eq` are jointly
+satisfiable with non-zero mass diffusion $\mathcal{C}_0 = 1$ and $\partial_t \alpha_0 = 1/2$. -/
+theorem massDiffusionVolFracRate_eq_nonvacuous :
+    ∃ α ρ e p G C E dαdt dρdt dedt dpdt : Fin 2 → ℝ,
+      (∀ k, 0 < α k) ∧ (∀ k, 0 < ρ k) ∧ (∀ k, 0 < G k) ∧ (∀ k, 0 < p k) ∧
+      dαdt 0 + dαdt 1 = 0 ∧
+      (∀ k, p k = G k * ρ k * e k) ∧
+      (∀ k, dpdt k = G k * dρdt k * e k + G k * ρ k * dedt k) ∧
+      (∀ k, dαdt k * ρ k + α k * dρdt k = C k) ∧
+      (∀ k, α k * ρ k * dedt k = E k - interfacialPressure α p * dαdt k) ∧
+      dpdt 0 = dpdt 1 ∧ dαdt 0 = 1 / 2 := by
+  refine ⟨fun _ ↦ 1 / 2, fun _ ↦ 1, fun _ ↦ 1, fun _ ↦ 1, fun _ ↦ 1, ![1, -1],
+    fun _ ↦ 0, ![1 / 2, -1 / 2], ![1, -1], ![-1, 1], ![0, 0], ?_⟩
+  refine ⟨fun _ ↦ by norm_num, fun _ ↦ zero_lt_one, fun _ ↦ zero_lt_one, fun _ ↦ zero_lt_one,
+    by norm_num, fun _ ↦ by norm_num, ?_, ?_, ?_, rfl, by norm_num⟩
+  · intro k; fin_cases k <;> norm_num
+  · intro k; fin_cases k <;> norm_num
+  · intro k; fin_cases k <;> simp [interfacialPressure_def] <;> norm_num
+
 /-! ### 4. Exact 1D Error-Function Binary Diffusion Solution -/
 
-/-- Similarity width $\delta(t) = \sqrt{4 D t + h_0^2}$ (`apssamp.tex`, line 602). -/
+/-- Similarity width $\delta(t) = \sqrt{4 D t + h_0^2}$. -/
+@[nolint defsWithUnderscore]
 def erfDiffusionWidth (D h₀ t : ℝ) : ℝ :=
   Real.sqrt (4 * D * t + h₀ ^ 2)
 
 theorem erfDiffusionWidth_def (D h₀ t : ℝ) :
-    erfDiffusionWidth D h₀ t = Real.sqrt (4 * D * t + h₀ ^ 2) := rfl
+    erfDiffusionWidth D h₀ t = Real.sqrt (4 * D * t + h₀ ^ 2) := by rfl
 
 /-- Exact 1D binary diffusion density profile
 $$\rho(x, t) = \frac{1}{2}(\rho_1 + \rho_2) - \frac{1}{2}(\rho_1 - \rho_2)
-\mathrm{erf}\!\left(\frac{x - x_0}{\sqrt{4 D t + h_0^2}}\right)$$
-(`apssamp.tex`, eq. `eq:pure_diff_rho`, line 598). -/
+\mathrm{erf}\!\left(\frac{x - x_0}{\sqrt{4 D t + h_0^2}}\right).$$ -/
+@[nolint defsWithUnderscore]
 def erfDiffusionDensity (ρ₁ ρ₂ x₀ D h₀ x t : ℝ) : ℝ :=
   (1 / 2 : ℝ) * (ρ₁ + ρ₂) -
     (1 / 2 : ℝ) * (ρ₁ - ρ₂) * TauCeti.Real.erf ((x - x₀) / erfDiffusionWidth D h₀ t)
@@ -504,10 +623,25 @@ def erfDiffusionDensity (ρ₁ ρ₂ x₀ D h₀ x t : ℝ) : ℝ :=
 theorem erfDiffusionDensity_def (ρ₁ ρ₂ x₀ D h₀ x t : ℝ) :
     erfDiffusionDensity ρ₁ ρ₂ x₀ D h₀ x t =
       (1 / 2 : ℝ) * (ρ₁ + ρ₂) -
-        (1 / 2 : ℝ) * (ρ₁ - ρ₂) * TauCeti.Real.erf ((x - x₀) / erfDiffusionWidth D h₀ t) := rfl
+        (1 / 2 : ℝ) * (ρ₁ - ρ₂) * TauCeti.Real.erf ((x - x₀) / erfDiffusionWidth D h₀ t) := by rfl
 
-/-- Mass-weighted diffusion velocity $u(x, t) = -\frac{D}{\rho(x, t)} \partial_x \rho(x, t)$
-(`apssamp.tex`, line 607). -/
+/-- Positivity of the 1D error-function density profile whenever $\rho_1 > 0$ and $\rho_2 > 0$. -/
+theorem erfDiffusionDensity_pos {ρ₁ ρ₂ : ℝ} (hρ₁ : 0 < ρ₁) (hρ₂ : 0 < ρ₂) (x₀ D h₀ x t : ℝ) :
+    0 < erfDiffusionDensity ρ₁ ρ₂ x₀ D h₀ x t := by
+  rw [erfDiffusionDensity_def]
+  set z := TauCeti.Real.erf ((x - x₀) / erfDiffusionWidth D h₀ t)
+  have hz_lt : z < 1 := TauCeti.Real.erf_lt_one _
+  have hz_gt : -1 < z := TauCeti.Real.neg_one_lt_erf _
+  have h1 : 0 < (1 / 2 : ℝ) * (1 - z) := by linarith
+  have h2 : 0 < (1 / 2 : ℝ) * (1 + z) := by linarith
+  have hrew : (1 / 2 : ℝ) * (ρ₁ + ρ₂) - (1 / 2 : ℝ) * (ρ₁ - ρ₂) * z =
+      (1 / 2 : ℝ) * (1 - z) * ρ₁ + (1 / 2 : ℝ) * (1 + z) * ρ₂ := by ring
+  rw [hrew]
+  positivity
+
+/-- Mass-weighted diffusion velocity $u(x, t) = -\frac{D}{\rho(x, t)} \partial_x \rho(x, t)$.
+-/
+@[nolint defsWithUnderscore]
 def erfDiffusionVelocity (ρ₁ ρ₂ x₀ D h₀ x t : ℝ) : ℝ :=
   -(D / erfDiffusionDensity ρ₁ ρ₂ x₀ D h₀ x t) *
     deriv (fun y ↦ erfDiffusionDensity ρ₁ ρ₂ x₀ D h₀ y t) x
@@ -515,15 +649,16 @@ def erfDiffusionVelocity (ρ₁ ρ₂ x₀ D h₀ x t : ℝ) : ℝ :=
 theorem erfDiffusionVelocity_def (ρ₁ ρ₂ x₀ D h₀ x t : ℝ) :
     erfDiffusionVelocity ρ₁ ρ₂ x₀ D h₀ x t =
       -(D / erfDiffusionDensity ρ₁ ρ₂ x₀ D h₀ x t) *
-        deriv (fun y ↦ erfDiffusionDensity ρ₁ ρ₂ x₀ D h₀ y t) x := rfl
+        deriv (fun y ↦ erfDiffusionDensity ρ₁ ρ₂ x₀ D h₀ y t) x := by rfl
 
 private lemma erfDiffusionWidth_pos {D h₀ t : ℝ} (hD : 0 ≤ D) (hh : 0 < h₀) (ht : 0 ≤ t) :
     0 < erfDiffusionWidth D h₀ t := by
   rw [erfDiffusionWidth_def]
   exact Real.sqrt_pos.mpr (by positivity)
 
-/-- Spatial derivative $\partial_x \rho(x, t)$. -/
-theorem hasDerivAt_erfDiffusionDensity_x (ρ₁ ρ₂ x₀ D h₀ x t : ℝ) :
+/-- Spatial derivative $\partial_x \rho(x, t)$ under $D \ge 0$, $h_0 > 0$, $t \ge 0$. -/
+theorem hasDerivAt_erfDiffusionDensity_x {D h₀ t : ℝ}
+    (_hD : 0 ≤ D) (_hh : 0 < h₀) (_ht : 0 ≤ t) (ρ₁ ρ₂ x₀ x : ℝ) :
     HasDerivAt (fun y ↦ erfDiffusionDensity ρ₁ ρ₂ x₀ D h₀ y t)
       (-(1 / 2 : ℝ) * (ρ₁ - ρ₂) *
         (2 / √Real.pi * Real.exp (-((x - x₀) / erfDiffusionWidth D h₀ t) ^ 2) /
@@ -537,8 +672,9 @@ theorem hasDerivAt_erfDiffusionDensity_x (ρ₁ ρ₂ x₀ D h₀ x t : ℝ) :
   refine hsub.congr_deriv ?_
   ring
 
-/-- Second spatial derivative $\partial_x^2 \rho(x, t)$. -/
-theorem hasDerivAt_erfDiffusionDensity_xx (ρ₁ ρ₂ x₀ D h₀ x t : ℝ) :
+/-- Second spatial derivative $\partial_x^2 \rho(x, t)$ under $D \ge 0$, $h_0 > 0$, $t \ge 0$. -/
+theorem hasDerivAt_erfDiffusionDensity_xx {D h₀ t : ℝ}
+    (hD : 0 ≤ D) (hh : 0 < h₀) (ht : 0 ≤ t) (ρ₁ ρ₂ x₀ x : ℝ) :
     HasDerivAt (fun y ↦ deriv (fun z ↦ erfDiffusionDensity ρ₁ ρ₂ x₀ D h₀ z t) y)
       ((ρ₁ - ρ₂) * (x - x₀) *
         (2 / √Real.pi * Real.exp (-((x - x₀) / erfDiffusionWidth D h₀ t) ^ 2)) /
@@ -548,7 +684,7 @@ theorem hasDerivAt_erfDiffusionDensity_xx (ρ₁ ρ₂ x₀ D h₀ x t : ℝ) :
         (2 / √Real.pi * Real.exp (-((y - x₀) / erfDiffusionWidth D h₀ t) ^ 2) /
           erfDiffusionWidth D h₀ t) := by
     ext y
-    exact (hasDerivAt_erfDiffusionDensity_x ρ₁ ρ₂ x₀ D h₀ y t).deriv
+    exact (hasDerivAt_erfDiffusionDensity_x hD hh ht ρ₁ ρ₂ x₀ y).deriv
   rw [hderiv_eq]
   have hz : HasDerivAt (fun y ↦ (y - x₀) / erfDiffusionWidth D h₀ t)
       (1 / erfDiffusionWidth D h₀ t) x :=
@@ -594,17 +730,17 @@ theorem hasDerivAt_erfDiffusionDensity_t {D h₀ t : ℝ} (hD : 0 ≤ D) (hh : 0
   ring
 
 /-- The 1D error-function profile solves the diffusion equation
-$\partial_t \rho(x, t) = D \, \partial_x^2 \rho(x, t)$ (`apssamp.tex`, eq. `eq:pure_diff_rho`). -/
+$\partial_t \rho(x, t) = D \, \partial_x^2 \rho(x, t)$. -/
 theorem erfDiffusionDensity_heat_eq {D h₀ t : ℝ} (hD : 0 ≤ D) (hh : 0 < h₀) (ht : 0 ≤ t)
     (ρ₁ ρ₂ x₀ x : ℝ) :
     deriv (fun s ↦ erfDiffusionDensity ρ₁ ρ₂ x₀ D h₀ x s) t =
       D * deriv (fun y ↦ deriv (fun z ↦ erfDiffusionDensity ρ₁ ρ₂ x₀ D h₀ z t) y) x := by
   rw [(hasDerivAt_erfDiffusionDensity_t hD hh ht ρ₁ ρ₂ x₀ x).deriv,
-    (hasDerivAt_erfDiffusionDensity_xx ρ₁ ρ₂ x₀ D h₀ x t).deriv]
+    (hasDerivAt_erfDiffusionDensity_xx hD hh ht ρ₁ ρ₂ x₀ x).deriv]
   ring
 
-/-- With the mass-weighted diffusion velocity $u = -\frac{D}{\rho} \partial_x \rho$
-(`apssamp.tex`, line 607), the profile satisfies exact mass conservation
+/-- With the mass-weighted diffusion velocity $u = -\frac{D}{\rho} \partial_x \rho$, the
+profile satisfies exact mass conservation
 $\partial_t \rho(x, t) + \partial_x (\rho(x, t) u(x, t)) = 0$. -/
 theorem erfDiffusionDensity_continuity_eq {D h₀ t : ℝ} (hD : 0 ≤ D) (hh : 0 < h₀) (ht : 0 ≤ t)
     {ρ₁ ρ₂ x₀ x : ℝ} (hρ_ne : erfDiffusionDensity ρ₁ ρ₂ x₀ D h₀ x t ≠ 0) :
@@ -612,7 +748,7 @@ theorem erfDiffusionDensity_continuity_eq {D h₀ t : ℝ} (hD : 0 ≤ D) (hh : 
       deriv (fun y ↦ erfDiffusionDensity ρ₁ ρ₂ x₀ D h₀ y t *
         erfDiffusionVelocity ρ₁ ρ₂ x₀ D h₀ y t) x = 0 := by
   have hcont : ContinuousAt (fun y ↦ erfDiffusionDensity ρ₁ ρ₂ x₀ D h₀ y t) x :=
-    (hasDerivAt_erfDiffusionDensity_x ρ₁ ρ₂ x₀ D h₀ x t).continuousAt
+    (hasDerivAt_erfDiffusionDensity_x hD hh ht ρ₁ ρ₂ x₀ x).continuousAt
   have hne_nhds : ∀ᶠ y in 𝓝 x, erfDiffusionDensity ρ₁ ρ₂ x₀ D h₀ y t ≠ 0 :=
     hcont.eventually_ne hρ_ne
   have hflux_eq : ∀ᶠ y in 𝓝 x,
@@ -627,8 +763,8 @@ theorem erfDiffusionDensity_continuity_eq {D h₀ t : ℝ} (hD : 0 ≤ D) (hh : 
         erfDiffusionVelocity ρ₁ ρ₂ x₀ D h₀ y t) x =
       -D * deriv (fun y ↦ deriv (fun z ↦ erfDiffusionDensity ρ₁ ρ₂ x₀ D h₀ z t) y) x := by
     rw [Filter.EventuallyEq.deriv_eq hflux_eq]
-    have hxx := (hasDerivAt_erfDiffusionDensity_xx ρ₁ ρ₂ x₀ D h₀ x t).const_mul (-D)
-    rw [hxx.deriv, (hasDerivAt_erfDiffusionDensity_xx ρ₁ ρ₂ x₀ D h₀ x t).deriv]
+    have hxx := (hasDerivAt_erfDiffusionDensity_xx hD hh ht ρ₁ ρ₂ x₀ x).const_mul (-D)
+    rw [hxx.deriv, (hasDerivAt_erfDiffusionDensity_xx hD hh ht ρ₁ ρ₂ x₀ x).deriv]
   rw [hderiv_flux, erfDiffusionDensity_heat_eq hD hh ht ρ₁ ρ₂ x₀ x]
   ring
 

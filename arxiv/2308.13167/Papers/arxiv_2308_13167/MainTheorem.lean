@@ -58,7 +58,7 @@ and the single-element and exceptional-polynomial density-zero corollaries from 
 
 ## Source correspondence (`arXiv:2308.13167v1`, `Mishra_Density.tex`)
 
-- Section 1.2 (`\label{motivation}`, lines 126–139):
+- Section 1.2 (lines 126–139):
   `hasAdditiveDensity_containsQthPowerModAlmostAllPrimes_singleton_zero`,
   `hasMultiplicativeDensity_containsQthPowerModAlmostAllPrimes_singleton_zero`,
   `qthPowerAlmostAllSubsets_one_eq_image_singleton`, `IsExceptionalPoly`,
@@ -68,13 +68,14 @@ and the single-element and exceptional-polynomial density-zero corollaries from 
   `hasMultiplicativeSubsetDensity_isExceptionalPoly_qthPowerPoly_zero`,
   `tendsto_card_isExceptionalPoly_image_symmInterval_div_zero`, and
   `tendsto_card_isExceptionalPoly_image_mulBox_div_zero`.
-- Section 1.3, Theorem 1.1 (`\label{MainResult}`, lines 146–154):
+- Section 1.3, Theorem 1.1 (lines 146–154):
   `exists_pos_card_qthPowerAlmostAllSubsets_symmInterval_le`,
+  `qthPowerAlmostAllSubsets_symmInterval_zero_one_lt`,
   `hasAdditiveSubsetDensity_qthPowerAlmostAllSubsets_zero`,
   `exists_pos_card_qthPowerAlmostAllSubsets_mulBox_le`,
   `hasMultiplicativeSubsetDensity_qthPowerAlmostAllSubsets_zero`, and
   `qthPowerAlmostAllSubsets_density_zero_and_bounds`.
-- Section 3 (`\label{sectionsquare}`, `\eqref{nosquare}`, `\eqref{nosquaremult}`, lines 227–283):
+- Section 3 (equations (3.1) and (3.2), lines 227–283):
   `card_qthPowerAlmostAllSubsets_symmInterval_two_noPerfectPow_le_sum`,
   `exists_pos_card_qthPowerAlmostAllSubsets_symmInterval_two_noPerfectPow_le`,
   `exists_pos_card_qthPowerAlmostAllSubsets_symmInterval_two_le`,
@@ -83,8 +84,8 @@ and the single-element and exceptional-polynomial density-zero corollaries from 
   `exists_pos_card_qthPowerAlmostAllSubsets_mulBox_two_noPerfectPow_le`,
   `exists_pos_card_qthPowerAlmostAllSubsets_mulBox_two_le`, and
   `hasMultiplicativeSubsetDensity_qthPowerAlmostAllSubsets_two_zero`.
-- Section 4 (`\label{sectionoddq}`, `\eqref{oddqestimate1}`, `\eqref{oddqestimate2}`,
-  lines 285–333): `card_qthPowerAlmostAllSubsets_symmInterval_odd_noPerfectPow_le_sum`,
+- Section 4 (equations (4.1) and (4.2), lines 285–333):
+  `card_qthPowerAlmostAllSubsets_symmInterval_odd_noPerfectPow_le_sum`,
   `exists_pos_card_qthPowerAlmostAllSubsets_symmInterval_odd_noPerfectPow_le`,
   `exists_pos_card_qthPowerAlmostAllSubsets_symmInterval_odd_le`,
   `hasAdditiveSubsetDensity_qthPowerAlmostAllSubsets_odd_zero`,
@@ -98,11 +99,11 @@ and the single-element and exceptional-polynomial density-zero corollaries from 
 Theorem 1.1 and all asymptotic upper bounds hold as stated in `arXiv:2308.13167v1` (with `1 ≤ N`
 on real-power bounds `N ^ (k - (1 - 1 / q))` matching the source convention `ℕ = {1, 2, …}`; at
 `k = 1, N = 0`, `symmInterval 0 = {0}` has `1` singleton `{0}` while `0 ^ (1 / q) = 0`). In the
-intermediate Section 4 display sums `\eqref{oddqestimate1}` and `\eqref{oddqestimate2}`, the
-formalized explicit sum bounds include `r = 0` (after swapping `(A₁, A₂)` if `A₂ = ∅`), separate
-binomial factors `C(_, r) * C(_, s - 1)` to distinguish `A₁` from `A₂ \ {x}`, and the sign factor
-`2` on `2 * (N / q + 1) ^ N` for odd `q`-th powers in `[N]^×`; these factors depend only on `k`
-and leave all asymptotic orders and density conclusions unchanged.
+intermediate Section 4 display sums (4.1) and (4.2), the formalized explicit sum bounds include
+`r = 0` (after swapping `(A₁, A₂)` if `A₂ = ∅`), separate binomial factors `C(_, r) * C(_, s - 1)`
+to distinguish `A₁` from `A₂ \ {x}`, and the sign factor `2` on `2 * (N / q + 1) ^ N` for odd
+`q`-th powers in `[N]^×`; these factors depend only on `k` and leave all asymptotic orders and
+density conclusions unchanged.
 -/
 
 public section
@@ -662,6 +663,16 @@ theorem exists_pos_card_qthPowerAlmostAllSubsets_symmInterval_le {q : ℕ}
     simpa only [Nat.cast_ofNat, show (1 : ℝ) - 1 / (2 : ℝ) = 1 / (2 : ℝ) by norm_num] using
       hbound N hN
   · exact exists_pos_card_qthPowerAlmostAllSubsets_symmInterval_odd_le hq hq_odd k
+
+/-- At `k = 1` and `N = 0`, `symmInterval 0 = {0}` yields `{0} ∈ qthPowerAlmostAllSubsets q 1`,
+so the unguarded bound `ncard ≤ a * 0 ^ (1 - (1 - 1 / q))` fails for every `a : ℝ`. -/
+theorem qthPowerAlmostAllSubsets_symmInterval_zero_one_lt {q : ℕ} (hq : q.Prime) (a : ℝ) :
+    a * ((0 : ℕ) : ℝ) ^ (((1 : ℕ) : ℝ) - (1 - 1 / (q : ℝ))) <
+      ((qthPowerAlmostAllSubsets q 1 ∩ ↑((symmInterval 0).powersetCard 1)).ncard : ℝ) := by
+  rw [ncard_qthPowerAlmostAllSubsets_inter_powersetCard,
+    card_filter_containsQthPowerModAlmostAllPrimes_eq_add, Nat.cast_add]
+  exact lt_add_of_lt_of_nonneg
+    (exists_powersetCard_symmInterval_isPerfectPow_zero_one_lt hq a) (Nat.cast_nonneg _)
 
 /-- **Main additive subset-density theorem.** For every prime `q` and every `k : ℕ`, the family
 `qthPowerAlmostAllSubsets q k` of `k`-element subsets of `ℤ` containing a `q`-th power modulo

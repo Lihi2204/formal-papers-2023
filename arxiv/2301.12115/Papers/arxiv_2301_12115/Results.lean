@@ -65,7 +65,7 @@ unit-diameter disk.
 ## Source correspondence
 
 - `main.tex` (arXiv:2301.12115v1):
-  - Section 4 (`\label{sec:4}`, lines 326–357): `countForcing`,
+  - Section 4 (Equation (14), lines 326–357): `countForcing`,
     `vectorForcing`, `pairCosForcing`, `isDelayedVolterraSol_expectedRenyiCount`,
     `isDelayedVolterraSol_expectedRenyiVectorSum`, `isDelayedVolterraSol_expectedRenyiPairCosSum`,
     `continuousOn_expectedRenyiCount_Ici_one`, `continuousOn_expectedRenyiVectorSum_Ici_one`,
@@ -73,7 +73,7 @@ unit-diameter disk.
     `contDiffOn_expectedRenyiCount_Icc_one_two`, `contDiffOn_expectedRenyiCount_Icc_two_three`,
     `contDiffOn_expectedRenyiVectorSum_Ico_zero_one`, `contDiffOn_expectedRenyiVectorSum_Icc`,
     `expectedRenyiVectorSum_eq_of_mem_Icc_one_two`.
-  - Section 5 (`\label{sec:5}`, lines 370–394): `circleTotalDiskCount`,
+  - Section 5 (lines 370–394): `circleTotalDiskCount`,
     `circleCenterSum`, `circleMeanSquareShift`, `expected_circleTotalDiskCount`,
     `expected_circleCenterSum`, `expected_circleCenterSum_zero`, `expected_circleCenterSum_one`,
     `circleMeanSquareShift_eq`, `expected_circleMeanSquareShift`,
@@ -161,17 +161,47 @@ theorem pairCosForcing_of_one_lt {x : ℝ} (hx : 1 < x) :
 and forcing `countForcing` (Section 4 lines 331–341). -/
 theorem isDelayedVolterraSol_expectedRenyiCount :
     IsDelayedVolterraSol (scalarVolterraKernel ℝ) countForcing expectedRenyiCount := by
-  refine ⟨fun x hx ↦ expectedRenyiCount_of_lt_one hx, fun x hx ↦ ?_⟩
-  rcases eq_or_lt_of_le hx with rfl | hgt
-  · simp
-  · rw [delayedVolterraOp_of_one_lt _ _ hgt, expectedRenyiCount_integral_eq hgt,
-      countForcing_of_one_le hgt.le]
-    have hcongr : ∫ y in (0 : ℝ)..(x - 1), scalarVolterraKernel ℝ x y (expectedRenyiCount y) =
-        (2 : ℝ) * ∫ y in (0 : ℝ)..(x - 1), expectedRenyiCount y := by
-      simp_rw [scalarVolterraKernel_apply, smul_eq_mul]
-      exact intervalIntegral.integral_const_mul 2 expectedRenyiCount
-    rw [hcongr, smul_eq_mul]
-    ring
+  refine ⟨fun x hx ↦ expectedRenyiCount_of_lt_one hx, fun x hx ↦ ?_, fun x _ ↦ ?_⟩
+  · rcases eq_or_lt_of_le hx with rfl | hgt
+    · simp
+    · rw [delayedVolterraOp_of_one_lt _ _ hgt, expectedRenyiCount_integral_eq hgt,
+        countForcing_of_one_le hgt.le]
+      have hcongr : ∫ y in (0 : ℝ)..(x - 1), scalarVolterraKernel ℝ x y (expectedRenyiCount y) =
+          (2 : ℝ) * ∫ y in (0 : ℝ)..(x - 1), expectedRenyiCount y := by
+        simp_rw [scalarVolterraKernel_apply, smul_eq_mul]
+        exact intervalIntegral.integral_const_mul 2 expectedRenyiCount
+      rw [hcongr, smul_eq_mul]
+      ring
+  · simp_rw [scalarVolterraKernel_apply, smul_eq_mul]
+    exact (intervalIntegrable_expectedRenyiCount (x - 1)).const_mul 2
+
+private lemma intervalIntegrable_shift_expectedRenyiVectorSum {x : ℝ} (hx : 1 < x) :
+    IntervalIntegrable
+      (fun y ↦ shiftVolterraKernel (ContinuousLinearMap.id ℝ (EuclideanSpace ℝ (Fin 2)))
+        circleRot x y (expectedRenyiVectorSum y))
+      volume 0 (x - 1) := by
+  simp_rw [shiftVolterraKernel_apply, ContinuousLinearMap.id_apply]
+  have h1 := intervalIntegrable_expectedRenyiVectorSum (x - 1)
+  have hmeas_u : Measurable expectedRenyiVectorSum := by
+    have hm : Measurable fun p : ℝ × (ℕ → ℝ) ↦ renyiVectorSum 0 p.1 p.2 :=
+      measurable_renyiVectorSum_uncurry.comp
+        (measurable_const.prodMk (measurable_fst.prodMk measurable_snd))
+    exact hm.stronglyMeasurable.integral_prod_right.measurable
+  have hmeas : Measurable fun y : ℝ ↦ circleRot (x - y) (expectedRenyiVectorSum y) :=
+    contDiff_circleRot_uncurry.continuous.measurable.comp
+      ((measurable_const.sub measurable_id).prodMk hmeas_u)
+  have h2 : IntervalIntegrable
+      (fun y ↦ circleRot (x - y) (expectedRenyiVectorSum y)) volume 0 (x - 1) := by
+    rw [intervalIntegrable_iff_integrableOn_Ioc_of_le (by linarith)]
+    have hfin : IsFiniteMeasure (volume.restrict (Set.Ioc 0 (x - 1))) := by
+      rw [isFiniteMeasure_iff, Measure.restrict_apply_univ, Real.volume_Ioc]
+      exact ENNReal.ofReal_lt_top
+    refine Integrable.of_bound hmeas.aestronglyMeasurable (Nat.floor (x - 1) : ℝ) ?_
+    filter_upwards [ae_restrict_mem measurableSet_Ioc] with y hy
+    rw [norm_circleRot]
+    exact (norm_expectedRenyiVectorSum_le_floor y).trans
+      (Nat.cast_le.mpr (Nat.floor_mono hy.2))
+  exact h1.add h2
 
 /-- `expectedRenyiVectorSum` (`u₂`) solves the vector delayed Volterra equation with kernel
 `M(x, y) = I + Q(x - y)` and forcing `vectorForcing` (Section 4 lines 331–340). -/
@@ -179,37 +209,18 @@ theorem isDelayedVolterraSol_expectedRenyiVectorSum :
     IsDelayedVolterraSol
       (shiftVolterraKernel (ContinuousLinearMap.id ℝ (EuclideanSpace ℝ (Fin 2))) circleRot)
       vectorForcing expectedRenyiVectorSum := by
-  refine ⟨fun x hx ↦ expectedRenyiVectorSum_of_lt_one hx, fun x hx ↦ ?_⟩
+  refine ⟨fun x hx ↦ expectedRenyiVectorSum_of_lt_one hx, fun x hx ↦ ?_,
+    fun _ hx ↦ intervalIntegrable_shift_expectedRenyiVectorSum hx⟩
   rcases eq_or_lt_of_le hx with rfl | hgt
   · simp
   · rw [delayedVolterraOp_of_one_lt _ _ hgt, expectedRenyiVectorSum_integral_eq hgt,
       vectorForcing_of_one_lt hgt, ← smul_add]
     congr 1
-    simp_rw [shiftVolterraKernel_apply, ContinuousLinearMap.id_apply]
     have hi1 : IntervalIntegrable
         (fun y ↦ expectedRenyiVectorSum y + circleRot (x - y) (expectedRenyiVectorSum y))
         volume 0 (x - 1) := by
-      have h1 := intervalIntegrable_expectedRenyiVectorSum (x - 1)
-      have hmeas_u : Measurable expectedRenyiVectorSum := by
-        have hm : Measurable fun p : ℝ × (List Bool → ℝ) ↦ renyiVectorSum 0 p.1 p.2 :=
-          measurable_renyiVectorSum_uncurry.comp
-            (measurable_const.prodMk (measurable_fst.prodMk measurable_snd))
-        exact hm.stronglyMeasurable.integral_prod_right.measurable
-      have hmeas : Measurable fun y : ℝ ↦ circleRot (x - y) (expectedRenyiVectorSum y) :=
-        contDiff_circleRot_uncurry.continuous.measurable.comp
-          ((measurable_const.sub measurable_id).prodMk hmeas_u)
-      have h2 : IntervalIntegrable
-          (fun y ↦ circleRot (x - y) (expectedRenyiVectorSum y)) volume 0 (x - 1) := by
-        rw [intervalIntegrable_iff_integrableOn_Ioc_of_le (by linarith)]
-        have hfin : IsFiniteMeasure (volume.restrict (Set.Ioc 0 (x - 1))) := by
-          rw [isFiniteMeasure_iff, Measure.restrict_apply_univ, Real.volume_Ioc]
-          exact ENNReal.ofReal_lt_top
-        refine Integrable.of_bound hmeas.aestronglyMeasurable (Nat.floor (x - 1) : ℝ) ?_
-        filter_upwards [ae_restrict_mem measurableSet_Ioc] with y hy
-        rw [norm_circleRot]
-        exact (norm_expectedRenyiVectorSum_le_floor y).trans
-          (Nat.cast_le.mpr (Nat.floor_mono hy.2))
-      exact h1.add h2
+      simpa [shiftVolterraKernel_apply, ContinuousLinearMap.id_apply] using
+        intervalIntegrable_shift_expectedRenyiVectorSum hgt
     have hi2 : IntervalIntegrable circleVec volume 0 (x - 1) :=
       continuous_circleVec.intervalIntegrable 0 (x - 1)
     exact intervalIntegral.integral_add hi1 hi2
@@ -218,18 +229,20 @@ theorem isDelayedVolterraSol_expectedRenyiVectorSum :
 and forcing `pairCosForcing` (Section 4 lines 331–341). -/
 theorem isDelayedVolterraSol_expectedRenyiPairCosSum :
     IsDelayedVolterraSol (scalarVolterraKernel ℝ) pairCosForcing expectedRenyiPairCosSum := by
-  refine ⟨fun x hx ↦ expectedRenyiPairCosSum_of_lt_one hx, fun x hx ↦ ?_⟩
-  rcases eq_or_lt_of_le hx with rfl | hgt
-  · simp
-  · rw [delayedVolterraOp_of_one_lt _ _ hgt, expectedRenyiPairCosSum_integral_eq hgt,
-      pairCosForcing_of_one_lt hgt]
-    have hcongr :
-        ∫ y in (0 : ℝ)..(x - 1), scalarVolterraKernel ℝ x y (expectedRenyiPairCosSum y) =
-          (2 : ℝ) * ∫ y in (0 : ℝ)..(x - 1), expectedRenyiPairCosSum y := by
-      simp_rw [scalarVolterraKernel_apply, smul_eq_mul]
-      exact intervalIntegral.integral_const_mul 2 expectedRenyiPairCosSum
-    rw [hcongr, smul_eq_mul]
-    ring
+  refine ⟨fun x hx ↦ expectedRenyiPairCosSum_of_lt_one hx, fun x hx ↦ ?_, fun x _ ↦ ?_⟩
+  · rcases eq_or_lt_of_le hx with rfl | hgt
+    · simp
+    · rw [delayedVolterraOp_of_one_lt _ _ hgt, expectedRenyiPairCosSum_integral_eq hgt,
+        pairCosForcing_of_one_lt hgt]
+      have hcongr :
+          ∫ y in (0 : ℝ)..(x - 1), scalarVolterraKernel ℝ x y (expectedRenyiPairCosSum y) =
+            (2 : ℝ) * ∫ y in (0 : ℝ)..(x - 1), expectedRenyiPairCosSum y := by
+        simp_rw [scalarVolterraKernel_apply, smul_eq_mul]
+        exact intervalIntegral.integral_const_mul 2 expectedRenyiPairCosSum
+      rw [hcongr, smul_eq_mul]
+      ring
+  · simp_rw [scalarVolterraKernel_apply, smul_eq_mul]
+    exact (intervalIntegrable_expectedRenyiPairCosSum (x - 1)).const_mul 2
 
 /-- Continuity of `u₁(x) = 𝔼[K(0, x)]` on `[1, ∞)` (Section 4 line 353). -/
 theorem continuousOn_expectedRenyiCount_Ici_one :
@@ -525,29 +538,29 @@ theorem contDiffOn_expectedRenyiVectorSum_Icc {k : ℕ} (hk : 1 ≤ k) :
 
 /-- Total number of attached unit-diameter disks `1 + K(1, 6)` conditional on the initial disk
 being centred at `v(0) = (1, 0)ᵀ` (Section 5 line 372). -/
-@[expose] noncomputable def circleTotalDiskCount (ω : List Bool → ℝ) : ℕ :=
+@[expose] noncomputable def circleTotalDiskCount (ω : ℕ → ℝ) : ℕ :=
   1 + renyiCount 1 6 ω
 
 /-- Definitional unfolding of `circleTotalDiskCount`. -/
-theorem circleTotalDiskCount_def (ω : List Bool → ℝ) :
+theorem circleTotalDiskCount_def (ω : ℕ → ℝ) :
     circleTotalDiskCount ω = 1 + renyiCount 1 6 ω := rfl
 
 /-- Vector sum of centres `(1, 0)ᵀ + F(1, 6)` of all attached unit-diameter disks conditional on
 the initial disk being centred at `(1, 0)ᵀ` (Section 5 lines 376–378). -/
-@[expose] noncomputable def circleCenterSum (ω : List Bool → ℝ) : EuclideanSpace ℝ (Fin 2) :=
+@[expose] noncomputable def circleCenterSum (ω : ℕ → ℝ) : EuclideanSpace ℝ (Fin 2) :=
   circleBaseVec + renyiVectorSum 1 6 ω
 
 /-- Definitional unfolding of `circleCenterSum`. -/
-theorem circleCenterSum_def (ω : List Bool → ℝ) :
+theorem circleCenterSum_def (ω : ℕ → ℝ) :
     circleCenterSum ω = circleBaseVec + renyiVectorSum 1 6 ω := rfl
 
 /-- Squared norm shift `I := ‖(1, 0)ᵀ + F(1, 6)‖²` of the sum of centres of the attached disks
 (Section 5 lines 384–386). -/
-@[expose] noncomputable def circleMeanSquareShift (ω : List Bool → ℝ) : ℝ :=
+@[expose] noncomputable def circleMeanSquareShift (ω : ℕ → ℝ) : ℝ :=
   ‖circleBaseVec + renyiVectorSum 1 6 ω‖ ^ 2
 
 /-- Definitional unfolding of `circleMeanSquareShift`. -/
-theorem circleMeanSquareShift_def (ω : List Bool → ℝ) :
+theorem circleMeanSquareShift_def (ω : ℕ → ℝ) :
     circleMeanSquareShift ω = ‖circleBaseVec + renyiVectorSum 1 6 ω‖ ^ 2 := rfl
 
 /-- **Section 5 Expected Total Disk Count** (line 374): `𝔼[1 + K(1, 6)] = 1 + u₁(5)`. -/
@@ -587,7 +600,7 @@ theorem expected_circleCenterSum_one :
 
 /-- Pathwise expansion of the squared shift `I` (lines 386–388):
 `I = 1 + 2 (cos(π / 3) (F(0, 5))₀ - sin(π / 3) (F(0, 5))₁) + L²(0, 5)`. -/
-theorem circleMeanSquareShift_eq (ω : List Bool → ℝ) :
+theorem circleMeanSquareShift_eq (ω : ℕ → ℝ) :
     circleMeanSquareShift ω =
       1 + 2 * (Real.cos (Real.pi / 3) * (renyiVectorSum 0 5 ω) 0 -
         Real.sin (Real.pi / 3) * (renyiVectorSum 0 5 ω) 1) + renyiNormSq 0 5 ω := by
@@ -596,7 +609,7 @@ theorem circleMeanSquareShift_eq (ω : List Bool → ℝ) :
   rw [circleMeanSquareShift_def, norm_add_sq_real, norm_circleBaseVec, one_pow, h16,
     inner_circleBaseVec_circleRot_one, norm_circleRot, ← renyiNormSq_def]
 
-/-- **Section 5 Expected Mean Square Shift** (lines 390–393): using Proposition 4,
+/-- **Section 5 Expected Mean Square Shift** (lines 390–393): using Proposition 2,
 `𝔼[I] = 1 + 2 (cos(π / 3) (u₂(5))₀ - sin(π / 3) (u₂(5))₁) + u₁(5) + 2 u₃(5)`. -/
 theorem expected_circleMeanSquareShift :
     ∫ ω, circleMeanSquareShift ω ∂renyiSampleMeasure =
@@ -651,11 +664,11 @@ theorem expected_circleMeanSquareShift :
   rw [hp0, hp1]
   norm_num
 
-/-- Pathwise circular disk packing saturation: for every sample `ω : List Bool → ℝ`, the open
+/-- Pathwise circular disk packing saturation: for every sample `ω : ℕ → ℝ`, the open
 unit-diameter disks at `circleBaseVec` and `circleVec y` (`y ∈ renyiFinset 1 6 ω`) are disjoint
 from the central disk `unitDiamDisk 0`, pairwise disjoint from one another, and maximal among all
 unit-diameter disks centred on the unit circle (`circleVec z` for `z ∈ [0, 6)`). -/
-theorem saturated_circleDiskAccretion (ω : List Bool → ℝ) :
+theorem saturated_circleDiskAccretion (ω : ℕ → ℝ) :
     (∀ y ∈ renyiFinset 1 6 ω, Disjoint (unitDiamDisk 0) (unitDiamDisk (circleVec y)) ∧
       Disjoint (unitDiamDisk (circleVec y)) (unitDiamDisk circleBaseVec)) ∧
     (renyiFinset 1 6 ω : Set ℝ).PairwiseDisjoint (fun y ↦ unitDiamDisk (circleVec y)) ∧
@@ -684,8 +697,9 @@ theorem saturated_circleDiskAccretion (ω : List Bool → ℝ) :
   · intro z hz
     by_cases hz15 : z ∈ Set.Icc 1 5
     · right
-      obtain ⟨y, hy, hnot⟩ := exists_mem_renyiFinset_not_disjoint_carInterval (a := 1) (b := 6) ω
-        ⟨hz15.1, by linarith [hz15.2]⟩
+      obtain ⟨y, hy, hnot⟩ :=
+        exists_mem_renyiFinset_not_disjoint_carInterval (a := 1) (b := 6)
+          ⟨hz15.1, by linarith [hz15.2]⟩ ω
       have hy15 : y ∈ Set.Icc 1 5 := by
         have h := renyiFinset_subset_Icc 1 6 ω hy; exact ⟨h.1, by linarith [h.2]⟩
       refine ⟨y, hy, ?_⟩
@@ -696,11 +710,11 @@ theorem saturated_circleDiskAccretion (ω : List Bool → ℝ) :
       rw [← circleVec_zero, disjoint_unitDiamDisk_circleVec_zero_iff hz]
       exact hz15
 
-/-- Non-vacuity check: on the concrete sample tree `ω₀ = 0`, `renyiFinset 1 6 ω₀` produces a
-maximal collection of pairwise-disjoint open unit-diameter disks touching the central disk at
+/-- Non-vacuity check: on the concrete sequence `ω₀ = 0`, `renyiFinset 1 6 ω₀` produces a maximal
+collection of pairwise-disjoint open unit-diameter disks touching the central disk at
 `circleBaseVec` and `circleVec y` (`y ∈ renyiFinset 1 6 ω₀`), with at least two attached disks. -/
 theorem nonvacuity_circleDiskAccretion :
-    let ω₀ : List Bool → ℝ := fun _ ↦ 0
+    let ω₀ : ℕ → ℝ := fun _ ↦ 0
     2 ≤ circleTotalDiskCount ω₀ ∧
       (∀ y ∈ renyiFinset 1 6 ω₀, Disjoint (unitDiamDisk 0) (unitDiamDisk (circleVec y)) ∧
         Disjoint (unitDiamDisk (circleVec y)) (unitDiamDisk circleBaseVec)) ∧
@@ -709,15 +723,10 @@ theorem nonvacuity_circleDiskAccretion :
   intro ω₀
   obtain ⟨h1, h2, _⟩ := saturated_circleDiskAccretion ω₀
   refine ⟨?_, h1, h2⟩
-  rw [circleTotalDiskCount_def, renyiCount_def, renyiFinset_of_le (by norm_num)]
-  have hmem : renyiFirstPoint 1 6 ω₀ ∈ insert (renyiFirstPoint 1 6 ω₀)
-      (renyiFinset 1 (renyiFirstPoint 1 6 ω₀) (renyiLeftSample ω₀) ∪
-        renyiFinset (renyiFirstPoint 1 6 ω₀ + 1) 6 (renyiRightSample ω₀)) :=
-    Finset.mem_insert_self _ _
-  have hpos : 0 < (insert (renyiFirstPoint 1 6 ω₀)
-      (renyiFinset 1 (renyiFirstPoint 1 6 ω₀) (renyiLeftSample ω₀) ∪
-        renyiFinset (renyiFirstPoint 1 6 ω₀ + 1) 6 (renyiRightSample ω₀))).card :=
-    Finset.card_pos.mpr ⟨_, hmem⟩
+  obtain ⟨y, hy, _⟩ :=
+    exists_mem_renyiFinset_not_disjoint_carInterval (a := 1) (b := 6) ⟨le_rfl, by norm_num⟩ ω₀
+  have hpos : 0 < (renyiFinset 1 6 ω₀).card := Finset.card_pos.mpr ⟨y, hy⟩
+  rw [circleTotalDiskCount_def, renyiCount_def]
   omega
 
 end Papers.arxiv_2301_12115

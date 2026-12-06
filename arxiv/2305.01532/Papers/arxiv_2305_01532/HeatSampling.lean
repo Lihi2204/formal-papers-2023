@@ -34,8 +34,8 @@ polarization for periodic configurations on the real line*, IMRN 2024, `arXiv:23
 3. **Theta doubling and all-`$n$` optimality**: The theta doubling identity
    (`maxCircleThetaSum_add_minCircleThetaSum_equispaced`,
    `two_mul_lt_maxCircleThetaSum_equispaced_two_mul`) and optimality of equispaced sampling for
-   all `$n \ge 1$` (`\eqref{eq:remark}`), eventually in `$n$`, and unconditionally for `$n = 1`
-   and `$n = 2$`.
+   all `$n \ge 1$` (Eq. (2.5), `polarization_final_arxiv.tex:221`), eventually in `$n$`, and
+   unconditionally for `$n = 1$` and `$n = 2$`.
 
 All theorems in this module — total-heat conservation, `$L^1$–$L^\infty$` duality, the direct
 extremal reduction, the theta doubling identity, `$n = 1, 2$` heat-sampling optimality, and
@@ -61,12 +61,13 @@ Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 ## Source correspondence
 
 * `polarization_final_arxiv.tex`:
-  * Section 2.4 (lines 192–218, Corollary): `integral_heatSemigroup_eq`,
-    `avg_heatSemigroup_sub_integral_eq`, `worstCaseHeatSamplingError`,
-    `worstCaseHeatSamplingError_eq_linfty`, `worstCaseHeatSamplingError_eq_max`,
+  * Section 2.4 (`polarization_final_arxiv.tex:192-218`, Corollary 2.4.1):
+    `integral_heatSemigroup_eq`, `avg_heatSemigroup_sub_integral_eq`,
+    `worstCaseHeatSamplingError`, `worstCaseHeatSamplingError_eq_linfty`,
+    `worstCaseHeatSamplingError_eq_max`,
     `worstCaseHeatSamplingError_minimized_of_max_and_min`,
     `worstCaseHeatSamplingError_minimized_eventually`.
-  * Section 2.4 (lines 219–240, Referee Remark `\eqref{eq:remark}`):
+  * Section 2.4 (`polarization_final_arxiv.tex:219-240`, Referee Remark, Eq. (2.5)):
     `maxCircleThetaSum_add_minCircleThetaSum_equispaced`,
     `two_mul_lt_maxCircleThetaSum_equispaced_two_mul`,
     `worstCaseHeatSamplingError_minimized_all_n`, `worstCaseHeatSamplingError_minimized_fin_one`,
@@ -74,7 +75,7 @@ Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-* None.
+None.
 -/
 
 public section

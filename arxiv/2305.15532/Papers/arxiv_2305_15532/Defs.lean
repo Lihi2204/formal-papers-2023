@@ -59,14 +59,14 @@ imported and re-exported from `Papers.«arxiv-2305.15532».Spaces`.
 ## Source correspondence
 
 * `KdV-KdV-Boundary-time-dep-delay.tex` (`arXiv:2305.15532v1`):
-  * Delay conditions (`\label{eq:TauCond}`): `IsAdmissibleDelay`.
-  * Feedback gain condition (`\label{eq:CCond}`): `IsFeedbackGain`, `isFeedbackGain_iff_alpha_gt`.
-  * Operator $A(t)$ and domain $D(A(t))$ (`\label{eq:A}`, `\label{DAA}`): `kdvDelayOp`,
+  * Delay conditions (Eq. (1.5)): `IsAdmissibleDelay`.
+  * Feedback gain condition (Eq. (1.6)): `IsFeedbackGain`, `isFeedbackGain_iff_alpha_gt`.
+  * Operator $A(t)$ and domain $D(A(t))$ (Eqs. (2.4)--(2.5)): `kdvDelayOp`,
     `kdvDelayOp_domain_eq`.
   * Dissipativity rate $\kappa(t)$ and matrix $\Phi_{\alpha,\beta}$ (Section 2.1): `kappaRate`,
     `phiMatrixAt`, `phiMatrix`.
   * Undelayed operator $\hat{A}$ (Section 2.1): `kdvDampedOp`.
-  * Lyapunov boundary matrix $\Psi_{\mu_1,\mu_2}$ (`\label{psi}`, Section 3): `psiMatrix`.
+  * Lyapunov boundary matrix $\Psi_{\mu_1,\mu_2}$ (Eq. (3.7), Section 3): `psiMatrix`.
 -/
 
 public section
@@ -415,7 +415,7 @@ theorem exists_coercive_phiMatrix {α β d : ℝ} (h : IsFeedbackGain α β d) (
   rw [hrewrite]
   linarith
 
-/-- The Lyapunov boundary matrix `Ψ_{μ₁,μ₂}` from Section 3 (`\label{psi}`). -/
+/-- The Lyapunov boundary matrix `Ψ_{μ₁,μ₂}` from Section 3 (Eq. (3.7)). -/
 def psiMatrix (α β d L μ₁ μ₂ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   phiMatrix α β d +
     (L * μ₁) • Matrix.of ![![α ^ 2 + 1, -(α * β)], ![-(α * β), β ^ 2]] +

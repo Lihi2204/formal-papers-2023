@@ -61,9 +61,9 @@ proved under standard Lean axioms:
 
 Corresponds to `camera_ready.tex` (`arXiv:2307.09672v1`,
 Sections 3, 4.1, 4.2, and 4.4): Mercedes-Benz and Tetrahedron frames (`camera_ready.tex:343–390`,
-Figure `\ref{fig:regular}`, Example 1(a) at `camera_ready.tex:594–595`) and the non-negative
-omnidirectionality witness (`camera_ready.tex:704–717`, Figure `\ref{fig:irreg}` right, and
-Remark `\ref{rem:+}`).
+Figure 1, Example 1(a) at `camera_ready.tex:594–595`) and the non-negative
+omnidirectionality witness (`camera_ready.tex:704–717`, Figure 3 right, and
+Remark 4.7).
 
 ## Formalization Notes
 
@@ -233,6 +233,7 @@ section MercedesBenz
 
 /-- The 2D Mercedes-Benz frame with unit vectors `(0, 1)`, `(-√3 / 2, -1 / 2)`, and
 `(√3 / 2, -1 / 2)`. -/
+@[nolint defsWithUnderscore]
 def mercedesBenzFrame : Fin 3 → EuclideanSpace ℝ (Fin 2) :=
   ![WithLp.toLp 2 ![0, 1], WithLp.toLp 2 ![-(Real.sqrt 3 / 2), -1 / 2],
     WithLp.toLp 2 ![Real.sqrt 3 / 2, -1 / 2]]
@@ -432,6 +433,7 @@ section Tetrahedron
 
 /-- The 3D Tetrahedron frame with unit vertices `(1 / √3) • (±1, ±1, ±1)` of even
 negative-sign parity. -/
+@[nolint defsWithUnderscore]
 def tetrahedronFrame : Fin 4 → EuclideanSpace ℝ (Fin 3) :=
   ![(1 / Real.sqrt 3) • WithLp.toLp 2 ![1, 1, 1],
     (1 / Real.sqrt 3) • WithLp.toLp 2 ![1, -1, -1],
@@ -703,6 +705,7 @@ section NonnegWitness
 
 /-- A 3D unit-norm frame that is not omnidirectional (`0 ∉ framePolytope`) yet is non-negatively
 omnidirectional (covering `ℝ³₊` with its outer facets). -/
+@[nolint defsWithUnderscore]
 def nonnegCone3DFrame : Fin 4 → EuclideanSpace ℝ (Fin 3) :=
   ![WithLp.toLp 2 ![1, 0, 0], WithLp.toLp 2 ![0, 1, 0],
     WithLp.toLp 2 ![0, 0, 1], (1 / Real.sqrt 3) • WithLp.toLp 2 ![1, 1, 1]]

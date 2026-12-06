@@ -34,7 +34,8 @@ open YangBaxter PaperLib.YangBaxter
 
 /-- Predicate that an $n \times n$ matrix $M$ with entries in `Fin n` defines a non-degenerate cycle
 set via $i \cdot j = M_{i,j}$. -/
-@[expose] def IsCycleMatrix {n : ℕ} (M : Matrix (Fin n) (Fin n) (Fin n)) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsCycleMatrix {n : ℕ} (M : Matrix (Fin n) (Fin n) (Fin n)) : Prop :=
   IsNondegenerateCycleSetMul (fun i j : Fin n ↦ M i j)
 
 lemma isCycleMatrix_def {n : ℕ} (M : Matrix (Fin n) (Fin n) (Fin n)) :
@@ -54,6 +55,7 @@ theorem isCycleMatrix_iff_explicit {n : ℕ} (M : Matrix (Fin n) (Fin n) (Fin n)
   rw [isCycleMatrix_iff, isNondegenerateCycleSetMul_iff, isCycleSetMul_iff, and_assoc]
 
 /-- Computable `DecidablePred` instance for `IsCycleMatrix`. -/
+@[nolint defsWithUnderscore]
 instance instDecidablePredIsCycleMatrix {n : ℕ} : DecidablePred (@IsCycleMatrix n) :=
   fun M ↦ decidable_of_iff
     ((∀ i j₁ j₂ : Fin n, M i j₁ = M i j₂ → j₁ = j₂) ∧
@@ -72,17 +74,21 @@ structure CycleMatrix (n : ℕ) where
   /-- Proof that `toMatrix` satisfies `IsCycleMatrix`. -/
   isCycleMatrix' : IsCycleMatrix toMatrix
 
+attribute [nolint defsWithUnderscore] CycleMatrix.toMatrix
+
 namespace CycleMatrix
 
 variable {n : ℕ}
 
 /-- Entry lookup `(i, j) ↦ M.toMatrix i j` of a cycle matrix `M`. -/
-@[expose, coe] def entry (M : CycleMatrix n) (i j : Fin n) : Fin n :=
+@[expose, coe, nolint defsWithUnderscore]
+def entry (M : CycleMatrix n) (i j : Fin n) : Fin n :=
   M.toMatrix i j
 
 lemma entry_def (M : CycleMatrix n) (i j : Fin n) : M.entry i j = M.toMatrix i j := rfl
 
 /-- Coercion of a `CycleMatrix n` to its entry function `Fin n → Fin n → Fin n`. -/
+@[nolint defsWithUnderscore]
 instance instCoeFun : CoeFun (CycleMatrix n) (fun _ ↦ Fin n → Fin n → Fin n) where
   coe := entry
 
@@ -101,10 +107,12 @@ theorem toMatrix_injective : Function.Injective (@CycleMatrix.toMatrix n) :=
   fun _ _ h ↦ ext fun i j ↦ congr_fun (congr_fun h i) j
 
 /-- Computable `DecidableEq` instance on `CycleMatrix n`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableEq : DecidableEq (CycleMatrix n) :=
   fun M₁ M₂ ↦ decidable_of_iff (M₁.toMatrix = M₂.toMatrix) toMatrix_injective.eq_iff
 
 /-- `Fintype` instance on `CycleMatrix n`. -/
+@[nolint defsWithUnderscore]
 instance instFintype : Fintype (CycleMatrix n) :=
   Fintype.ofEquiv
     {f : Fin n → Fin n → Fin n // IsCycleMatrix (Matrix.of f)}
@@ -126,7 +134,8 @@ theorem bijective_diag (M : CycleMatrix n) : Function.Bijective (fun i ↦ M i i
   ((isCycleMatrix_iff_explicit M.toMatrix).mp M.isCycleMatrix').2.2
 
 /-- The $1$-indexed integer matrix $A_{i,j} = M_{i,j} + 1 \in \{1, \ldots, n\}$. -/
-@[expose] def intMatrix (M : CycleMatrix n) : Matrix (Fin n) (Fin n) ℤ :=
+@[expose, nolint defsWithUnderscore]
+def intMatrix (M : CycleMatrix n) : Matrix (Fin n) (Fin n) ℤ :=
   Matrix.of fun i j ↦ ((M i j : ℕ) : ℤ) + 1
 
 lemma intMatrix_def (M : CycleMatrix n) :
@@ -139,7 +148,8 @@ end CycleMatrix
 
 /-- Predicate that an $n \times n$ integer matrix $A$ is the $1$-indexed representation of some
 `CycleMatrix n` with entries in $\{1, \ldots, n\}$. -/
-@[expose] def IsIntCycleMatrix (n : ℕ) (A : Matrix (Fin n) (Fin n) ℤ) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsIntCycleMatrix (n : ℕ) (A : Matrix (Fin n) (Fin n) ℤ) : Prop :=
   ∃ M : CycleMatrix n, M.intMatrix = A
 
 lemma isIntCycleMatrix_def (n : ℕ) (A : Matrix (Fin n) (Fin n) ℤ) :
@@ -162,10 +172,13 @@ structure UnitaryNondegenerateQYBESolution (X : Type*) where
   /-- Proof that `toFun` satisfies `IsRightLeftNondegenerate`. -/
   isRightLeftNondegenerate' : IsRightLeftNondegenerate toFun
 
+attribute [nolint defsWithUnderscore] UnitaryNondegenerateQYBESolution.toFun
+
 namespace UnitaryNondegenerateQYBESolution
 
 variable {X : Type*} (q : UnitaryNondegenerateQYBESolution X)
 
+@[nolint defsWithUnderscore]
 instance instFunLike : FunLike (UnitaryNondegenerateQYBESolution X) (X × X) (X × X) where
   coe s := s.toFun
   coe_injective s₁ s₂ h := by cases s₁; cases s₂; congr
@@ -196,5 +209,7 @@ end UnitaryNondegenerateQYBESolution
   endpoints_last : endpoints (Fin.last k) = k₁
   /-- Strict monotonicity of the boundary indices. -/
   strictMono : StrictMono endpoints
+
+attribute [nolint defsWithUnderscore] IntervalPartition.endpoints
 
 end Papers.arxiv_2303_09398

@@ -27,12 +27,15 @@ Theorems 4.3 and 4.4 of Thomas Webster, *The Recursive Arrival Problem* (`arXiv:
 
 ## Main results
 
-* `computableInPolyTime_isFinishedWitness`: polynomial-time verifier for `SearchRecursiveArrival`.
+* `computableInPolyTime_graphFinishedWitness`, `computableInPolyTime_isFinishedWitness`:
+  polynomial-time verifiers for `SearchRecursiveArrival`.
 * `computableInPolyTime_acceptTarget`: polynomial-time target-exit check on finished flows.
-* `computableInPolyTime_flowBitWidth`: polynomial-time (unary) packed flow bit-width.
-* `computableInPolyTime_advFlowBits`, `computableInPolyTime_prevFlowBits`,
-  `computableInPolyTime_valFlowBits`: polynomial-time local-search successor `Adv`, predecessor
-  `Prev`, and odometer potential `Val`.
+* `computableInPolyTime_graphFlowBitWidth`, `computableInPolyTime_flowBitWidth`:
+  polynomial-time (unary) packed flow bit-width.
+* `computableInPolyTime_graphAdvFlowBits`, `computableInPolyTime_graphPrevFlowBits`,
+  `computableInPolyTime_graphValFlowBits`, `computableInPolyTime_advFlowBits`,
+  `computableInPolyTime_prevFlowBits`, `computableInPolyTime_valFlowBits`: polynomial-time
+  local-search operators `Adv`, `Prev`, and `Val`.
 -/
 
 public section
@@ -46,6 +49,7 @@ open Turing.MultiTapeTM Turing.MultiTapeTM.ComputableInPolyTime
 
 private abbrev RawCW : Type := List RawComponent × List Bool
 /-- Injective binary encoding of raw component lists. -/
+@[nolint defsWithUnderscore]
 abbrev encComps : List RawComponent ↪ List Bool := encList encRawComponent
 private abbrev encRV : RawVert ↪ List Bool := encPair encNat (encPair encNat encNat)
 private abbrev encRE : RawEdge ↪ List Bool := encPair encRV encRV
@@ -64,40 +68,31 @@ private theorem poly_congr {α β : Type} {f g : α → β}
 
 private theorem pid {α : Type} (enc : α ↪ List Bool) :
     ComputableInPolyTime (fun x : α => x) enc enc := ComputableInPolyTime.id'
-
 private theorem pfst {γ α β : Type} {encIn : γ ↪ List Bool}
     {enc₁ : α ↪ List Bool} {enc₂ : β ↪ List Bool} {f : γ → α × β}
     (hf : ComputableInPolyTime f encIn (encPair enc₁ enc₂)) :
     ComputableInPolyTime (fun x => (f x).1) encIn enc₁ := (fst enc₁ enc₂).comp hf
-
 private theorem psnd {γ α β : Type} {encIn : γ ↪ List Bool}
     {enc₁ : α ↪ List Bool} {enc₂ : β ↪ List Bool} {f : γ → α × β}
     (hf : ComputableInPolyTime f encIn (encPair enc₁ enc₂)) :
     ComputableInPolyTime (fun x => (f x).2) encIn enc₂ := (snd enc₁ enc₂).comp hf
-
 private theorem pcomp {α β γ : Type} {encA : α ↪ List Bool} {encB : β ↪ List Bool}
     {encC : γ ↪ List Bool} {g : β → γ} {f : α → β}
     (hg : ComputableInPolyTime g encB encC) (hf : ComputableInPolyTime f encA encB) :
     ComputableInPolyTime (fun x => g (f x)) encA encC := hg.comp hf
-
 private theorem pubin {γ : Type} {encIn : γ ↪ List Bool} {f : γ → ℕ}
     (hf : ComputableInPolyTime f encIn encUnary) :
     ComputableInPolyTime f encIn encNat := unary_to_binary.comp hf
-
 private theorem plen {γ α : Type} {encIn : γ ↪ List Bool} (encA : α ↪ List Bool)
     {f : γ → List α} (hf : ComputableInPolyTime f encIn (encList encA)) :
     ComputableInPolyTime (fun x => (f x).length) encIn encUnary := (length_list encA).comp hf
-
 private theorem pnot {γ : Type} {encIn : γ ↪ List Bool} {f : γ → Bool}
     (hf : ComputableInPolyTime f encIn encBool) :
     ComputableInPolyTime (fun x => !(f x)) encIn encBool := bool_not.comp hf
-
 private theorem cnat {γ : Type} {encIn : γ ↪ List Bool} (n : ℕ) :
     ComputableInPolyTime (fun _ : γ => n) encIn encNat := const n
-
 private theorem cunary {γ : Type} {encIn : γ ↪ List Bool} (n : ℕ) :
     ComputableInPolyTime (fun _ : γ => n) encIn encUnary := const n
-
 private theorem cbool {γ : Type} {encIn : γ ↪ List Bool} (b : Bool) :
     ComputableInPolyTime (fun _ : γ => b) encIn encBool := const b
 
@@ -679,7 +674,9 @@ private theorem poly_rawCheckCompSF :
   have hblen := unary_range' (plen encNat (poly_rawBoxLabels.comp hc))
   have hretParOk := allWith poly_rawRetParOuter (h0.prod hc) hblen
   have hboxOk := allWith poly_rawCompBoxTest h0 hblen
-  exact poly_congr (bool_and' (bool_and' (bool_and' hconsOk hnodeParOk) hretParOk) hboxOk)
+  have hentryOk := bool_or' (pnot (decide_eq' poly_rawCurrVert ho)) poly_rawCheckCompZero
+  exact poly_congr
+    (bool_and' (bool_and' (bool_and' (bool_and' hconsOk hnodeParOk) hretParOk) hboxOk) hentryOk)
     fun _ => by simp only [rawCheckCompSF_apply]; dsimp only [Function.comp_apply]; rfl
 
 private theorem poly_rawRecBoxInner :
@@ -1156,16 +1153,14 @@ private theorem poly_rawReachIter {adj : List RawComponent → List Bool → ℕ
   have hstep : ComputableInPolyTime
       (fun p : (RawCW) × List Bool => rawReachStep p.1.1.length (adj p.1.1 p.1.2) p.2)
       (encPair encCW encBits) encBits := by
-    have hp := pid (encPair encCW encBits)
-    have hk' := plen encRawComponent (pfst (pfst hp))
+    have hp := pid (encPair encCW encBits); have hk' := plen encRawComponent (pfst (pfst hp))
     have hcell : ComputableInPolyTime
         (fun q : ((RawCW) × List Bool) × ℕ =>
           q.1.2.getD q.2 false || (List.range q.1.1.1.length).any fun u =>
             q.1.2.getD u false && adj q.1.1.1 q.1.1.2 u q.2)
         (encPair (encPair encCW encBits) encUnary) encBool := by
       have hq := pid (encPair (encPair encCW encBits) encUnary)
-      have hm := psnd (pfst hq)
-      have hv := psnd hq
+      have hm := psnd (pfst hq); have hv := psnd hq
       have hk'' := plen encRawComponent (pfst (pfst (pfst hq)))
       have ht := pid (encPair (encPair (encPair encCW encBits) encUnary) encUnary)
       have hany := anyWith
@@ -1195,8 +1190,7 @@ private theorem poly_rawCheckCompletedAcyclic :
 
 private theorem poly_rawCheckCallDepReachable :
     ComputableInPolyTime (fun p : RawCW => rawCheckCallDepReachable p.1 p.2) encCW encBool := by
-  have h0 := pid encCW
-  have hk := plen encRawComponent (pfst h0)
+  have h0 := pid encCW; have hk := plen encRawComponent (pfst h0)
   have hinit : ComputableInPolyTime
       (fun p : RawCW => (List.range p.1.length).map fun v => decide (v = 0)) encCW encBits :=
     poly_congr
@@ -1213,8 +1207,7 @@ private theorem poly_rawCheckCallDepReachable :
 
 private theorem poly_rawCheckRunLike :
     ComputableInPolyTime (fun p : RawCW => rawCheckRunLike p.1 p.2) encCW encBool := by
-  have hk := plen encRawComponent (fst encComps encBits)
-  have ht := pid encCWU
+  have hk := plen encRawComponent (fst encComps encBits); have ht := pid encCWU
   have hlue := allWith
     (pcomp poly_rawCheckCompLueValid ((pfst ht).prod (pubin (psnd ht))))
     (pid encCW) (unary_range' hk)
@@ -1241,10 +1234,8 @@ private theorem poly_rawCheckOverflowing :
       (fun q : (RawCW) × ℕ => let B := rawCompOverflowBound q.1.1 q.2
         (rawCompEdges q.1.1 q.2).any fun e => decide (B + 1 ≤ rawEdgeFlow q.1.1 q.1.2 q.2 e))
       encCWU encBool := by
-    have hq := pid encCWU
-    have hln := pubin (psnd hq)
-    have hp := (pfst hq).prod hln
-    have hcl := (pfst (pfst hq)).prod hln
+    have hq := pid encCWU; have hln := pubin (psnd hq)
+    have hp := (pfst hq).prod hln; have hcl := (pfst (pfst hq)).prod hln
     have hB1 := binary_add' (pcomp poly_rawCompOverflowBound hcl) (cnat 1)
     have ht := pid (encPair (encPair encCWN encNat) encRE)
     exact poly_congr (anyWith
@@ -1255,8 +1246,7 @@ private theorem poly_rawCheckOverflowing :
 private theorem poly_rawCheckCCZero :
     ComputableInPolyTime (fun p : (RawCW) × ℕ => rawCheckCCZero p.1.1 p.1.2 p.2)
       encCWU encBool := by
-  have h0 := pid encCWU
-  have hk := plen encRawComponent (pfst (pfst h0))
+  have h0 := pid encCWU; have hk := plen encRawComponent (pfst (pfst h0))
   have ht := pid (encPair encCWU encUnary)
   exact poly_congr
     (allWith
@@ -1273,11 +1263,9 @@ private theorem poly_rawIncBody :
         (c, (vc, if decide (x0 = x1) then q.2.1 else q.2.2)))
       (encPair encCW (encPair encRV encRV)) encRGE := by
   have hq := pid (encPair encCW (encPair encRV encRV))
-  have hcn' := pubin (poly_rawActiveComp.comp (pfst hq))
-  have hpc' := (pfst hq).prod hcn'
+  have hcn' := pubin (poly_rawActiveComp.comp (pfst hq)); have hpc' := (pfst hq).prod hcn'
   have hvc' := poly_rawCurrVert.comp hpc'
-  have hv0 := pfst (psnd hq)
-  have hv1 := psnd (psnd hq)
+  have hv0 := pfst (psnd hq); have hv1 := psnd (psnd hq)
   have hx0 := poly_rawEdgeFlow.comp (hpc'.prod (hvc'.prod hv0))
   have hx1 := poly_rawEdgeFlow.comp (hpc'.prod (hvc'.prod hv1))
   exact poly_congr (hcn'.prod (hvc'.prod (ite' (decide_eq' hx0 hx1) hv0 hv1))) fun _ => rfl
@@ -1289,8 +1277,7 @@ private theorem poly_rawIncFallback :
         let b := (rawCurrVert p.1 p.2 i).2.1
         let d := (rawCurrVert p.1 p.2 c).2.1
         (i, ((1, (b, 0)), (2, (b, d))))) encCW encRGE := by
-  have h0 := pid encCW
-  have hcn := pubin poly_rawActiveComp
+  have h0 := pid encCW; have hcn := pubin poly_rawActiveComp
   have hin := pubin poly_rawPrevPendingComp
   have hb := pfst (psnd (poly_rawCurrVert.comp (h0.prod hin)))
   have hd := pfst (psnd (poly_rawCurrVert.comp (h0.prod hcn)))
@@ -1300,8 +1287,7 @@ private theorem poly_rawIncFallback :
 
 private theorem poly_rawComputeIncEdge :
     ComputableInPolyTime (fun p : RawCW => rawComputeIncEdge p.1 p.2) encCW encRGE := by
-  have h0 := pid encCW
-  have hcn := pubin poly_rawActiveComp
+  have h0 := pid encCW; have hcn := pubin poly_rawActiveComp
   have hss := poly_rawSourceSuccs.comp
     (((pfst h0).prod hcn).prod (poly_rawCurrVert.comp (h0.prod hcn)))
   exact poly_congr
@@ -1330,16 +1316,12 @@ private theorem poly_rawDecTest :
 
 private theorem poly_rawComputeDecEdge :
     ComputableInPolyTime (fun p : RawCW => rawComputeDecEdge p.1 p.2) encCW encRGE := by
-  have h0 := pid encCW
-  have hcu := poly_rawActiveComp
-  have hpc := h0.prod (pubin hcu)
+  have h0 := pid encCW; have hcu := poly_rawActiveComp; have hpc := h0.prod (pubin hcu)
   have hcond := bool_and' (bool_and' (pnot (poly_rawIsCompPending.comp hpc))
     (pnot (poly_rawCheckCompZero.comp hpc))) (poly_rawCheckCCZero.comp (h0.prod hcu))
   have hin := pubin (ite' hcond hcu poly_rawPrevPendingComp)
-  have hpi := h0.prod hin
-  have hcli := (pfst h0).prod hin
-  have hvs := poly_rawVertList.comp hcli
-  have hwt := poly_rawCurrVert.comp hpi
+  have hpi := h0.prod hin; have hcli := (pfst h0).prod hin
+  have hvs := poly_rawVertList.comp hcli; have hwt := poly_rawCurrVert.comp hpi
   have hwIdx := poly_rawVertIdx.comp (hcli.prod ((optionSome encRV).comp hwt))
   have hwCyc := poly_rawLueOnCycleIdx.comp (hpi.prod hwIdx)
   have hf := findWith poly_rawDecTest ((hpi.prod hwIdx).prod hwCyc)
@@ -1351,10 +1333,8 @@ private theorem poly_rawComputeDecEdge :
 private theorem poly_rawApplyDelta (isAdd : Bool) :
     ComputableInPolyTime (fun p : (RawCW) × RawGlobalEdge => rawApplyDelta p.1.1 p.1.2 p.2 isAdd)
       (encPair encCW encRGE) encBits := by
-  have h0 := pid (encPair encCW encRGE)
-  have hcomps := pfst (pfst h0)
-  have hW := pcomp poly_rawCoordBits hcomps
-  have hes := pcomp poly_rawAllEdges hcomps
+  have h0 := pid (encPair encCW encRGE); have hcomps := pfst (pfst h0)
+  have hW := pcomp poly_rawCoordBits hcomps; have hes := pcomp poly_rawAllEdges hcomps
   have hstep : ComputableInPolyTime
       (fun q : (((RawCW) × RawGlobalEdge) ×
           (ℕ × List RawGlobalEdge)) × ℕ => let v := readFlowSlice q.1.2.1 q.1.1.1.2 q.2
@@ -1366,11 +1346,8 @@ private theorem poly_rawApplyDelta (isAdd : Bool) :
       (encList encBool) := by
     have hq :=
       pid (encPair (encPair (encPair encCW encRGE) (encPair encUnary (encList encRGE))) encUnary)
-    have hpt := pfst (pfst hq)
-    have hwe := psnd (pfst hq)
-    have hW' := pfst hwe
-    have hes' := psnd hwe
-    have hidx := psnd hq
+    have hpt := pfst (pfst hq); have hwe := psnd (pfst hq)
+    have hW' := pfst hwe; have hes' := psnd hwe; have hidx := psnd hq
     have hv := poly_readFlowSlice hW' (psnd (pfst hpt)) hidx
     have hmod' : ComputableInPolyTime
         (fun q : (((RawCW) × RawGlobalEdge) ×
@@ -1403,37 +1380,47 @@ private theorem poly_rawCheckPostOverflowing :
 
 private theorem poly_rawCheckFinished :
     ComputableInPolyTime (fun p : RawCW => rawCheckFinished p.1 p.2) encCW encBool :=
-  poly_congr
-    (bool_or' (bool_or' poly_rawCheckComplete
-      (bool_and' poly_rawCheckLassoed (pnot poly_rawCheckOverflowing)))
-      poly_rawCheckJustOverflowing) fun _ => rfl
+  poly_congr (bool_or' (bool_or' poly_rawCheckComplete poly_rawCheckLassoed)
+    poly_rawCheckJustOverflowing) fun _ => rfl
 
 /-! ### 6. Public Instance-Level Polynomial-Time Certificates -/
 
+private theorem poly_graphComps :
+    ComputableInPolyTime RecArrivalGraphInstance.raw encRecArrivalGraph encComps :=
+  of_eq (f := RecArrivalGraphInstance.raw)
+    (encIn := encRecArrivalGraph) (encOut := encComps) fun _ => rfl
+private theorem poly_graphToCW :
+    ComputableInPolyTime (fun p : RecArrivalGraphInstance × List Bool => (p.1.raw, p.2))
+      (encPair encRecArrivalGraph encBits) encCW :=
+  (pcomp poly_graphComps (fst encRecArrivalGraph encBits)).prod (snd encRecArrivalGraph encBits)
 /-- Polynomial-time projection of the raw component list from a `RecursiveArrivalInstance`. -/
 theorem poly_instComps :
     ComputableInPolyTime (fun I : RecursiveArrivalInstance => I.raw.1)
       encRecursiveArrival encComps := pfst (of_eq (f := RecursiveArrivalInstance.raw)
     (encIn := encRecursiveArrival) (encOut := encRawRecInstance) fun _ => rfl)
-
 private theorem poly_instTarget :
     ComputableInPolyTime (fun I : RecursiveArrivalInstance => I.raw.2)
       encRecursiveArrival encNat := psnd (of_eq (f := RecursiveArrivalInstance.raw)
     (encIn := encRecursiveArrival) (encOut := encRawRecInstance) fun _ => rfl)
-
 private theorem poly_toCW :
     ComputableInPolyTime (fun p : RecursiveArrivalInstance × List Bool => (p.1.raw.1, p.2))
       (encPair encRecursiveArrival encBits) encCW :=
   (pcomp poly_instComps (fst encRecursiveArrival encBits)).prod (snd encRecursiveArrival encBits)
 
-/-- Polynomial-time computability of the `SearchRecursiveArrival` witness verifier. -/
+/-- Polynomial-time verifier for `SearchRecursiveArrival` (`RecArrivalGraphInstance`). -/
+theorem computableInPolyTime_graphFinishedWitness :
+    ComputableInPolyTime
+      (fun p : RecArrivalGraphInstance × List Bool => rawCheckFinishedWitness p.1.raw p.2)
+      (encPair encRecArrivalGraph encBits) encBool := poly_congr
+    ((bool_and' (bool_and' poly_rawCheckValidFlow poly_rawCheckRunLike) poly_rawCheckFinished).comp
+      poly_graphToCW) fun _ => rfl
+/-- Polynomial-time verifier for `SearchRecursiveArrival` on `RecursiveArrivalInstance`. -/
 theorem computableInPolyTime_isFinishedWitness :
     ComputableInPolyTime
       (fun p : RecursiveArrivalInstance × List Bool => rawCheckFinishedWitness p.1.raw.1 p.2)
       (encPair encRecursiveArrival encBits) encBool := poly_congr
     ((bool_and' (bool_and' poly_rawCheckValidFlow poly_rawCheckRunLike) poly_rawCheckFinished).comp
       poly_toCW) fun _ => rfl
-
 /-- Polynomial-time computability of the target-exit acceptance predicate `d^1_X = d ∈ Ex_1`. -/
 theorem computableInPolyTime_acceptTarget :
     ComputableInPolyTime
@@ -1443,7 +1430,10 @@ theorem computableInPolyTime_acceptTarget :
       (decide_eq' (pcomp poly_rawCurrVert (poly_toCW.prod (cnat 0)))
         (poly_mkRV (cnat 0) (pcomp poly_instTarget (fst encRecursiveArrival encBits)) (cnat 0))))
     fun _ => rfl
-
+/-- Polynomial-time computability (in unary) of `RecArrivalGraphInstance.flowBitWidth`. -/
+theorem computableInPolyTime_graphFlowBitWidth :
+    ComputableInPolyTime RecArrivalGraphInstance.flowBitWidth encRecArrivalGraph encUnary :=
+  poly_congr (pcomp poly_rawFlowBitWidth poly_graphComps) fun _ => rfl
 /-- Polynomial-time computability (in unary) of the packed flow bit-width `flowBitWidth`. -/
 theorem computableInPolyTime_flowBitWidth :
     ComputableInPolyTime RecursiveArrivalInstance.flowBitWidth encRecursiveArrival encUnary :=
@@ -1456,27 +1446,44 @@ private theorem poly_rawAdvFlow :
     (pnot poly_rawCheckLassoed)) (pnot poly_rawCheckOverflowing)
   have hact := (poly_rawApplyDelta true).comp ((pid encCW).prod poly_rawComputeIncEdge)
   exact poly_congr (ite' hcond hact (snd encComps encBits)) fun _ => rfl
+private theorem poly_rawPrevFlow :
+    ComputableInPolyTime (fun p : RawCW => rawPrevFlow p.1 p.2) encCW encBits := by
+  have hcond := bool_and' (bool_and' (bool_and'
+    poly_rawCheckValidFlow poly_rawCheckRunLike) (pnot poly_rawCheckPostOverflowing))
+    (pnot poly_rawCheckAllZero)
+  have hact := (poly_rawApplyDelta false).comp ((pid encCW).prod poly_rawComputeDecEdge)
+  exact poly_congr (ite' hcond hact (snd encComps encBits)) fun _ => rfl
 
-/-- Polynomial-time computability of the local-search successor `Adv` on packed flow bitstrings. -/
+/-- Polynomial-time local-search successor `Adv` on packed flow bitstrings (`RecArrivalGraph`). -/
+theorem computableInPolyTime_graphAdvFlowBits :
+    ComputableInPolyTime
+      (fun p : RecArrivalGraphInstance × List Bool => rawAdvFlow p.1.raw p.2)
+      (encPair encRecArrivalGraph encBits) encBits :=
+  poly_congr (poly_rawAdvFlow.comp poly_graphToCW) fun _ => rfl
+/-- Polynomial-time computability of local-search successor `Adv` on packed flow bitstrings. -/
 theorem computableInPolyTime_advFlowBits :
     ComputableInPolyTime
       (fun p : RecursiveArrivalInstance × List Bool => rawAdvFlow p.1.raw.1 p.2)
       (encPair encRecursiveArrival encBits) encBits :=
   poly_congr (poly_rawAdvFlow.comp poly_toCW) fun _ => rfl
-
-/-- Polynomial-time computability of the local-search predecessor `Prev` on packed flow
-bitstrings. -/
+/-- Polynomial-time local-search predecessor `Prev` (`RecArrivalGraph`). -/
+theorem computableInPolyTime_graphPrevFlowBits :
+    ComputableInPolyTime
+      (fun p : RecArrivalGraphInstance × List Bool => rawPrevFlow p.1.raw p.2)
+      (encPair encRecArrivalGraph encBits) encBits :=
+  poly_congr (poly_rawPrevFlow.comp poly_graphToCW) fun _ => rfl
+/-- Polynomial-time computability of local-search predecessor `Prev` on packed flow bitstrings. -/
 theorem computableInPolyTime_prevFlowBits :
     ComputableInPolyTime
       (fun p : RecursiveArrivalInstance × List Bool => rawPrevFlow p.1.raw.1 p.2)
-      (encPair encRecursiveArrival encBits) encBits := poly_congr
-    ((ite' (bool_and' (bool_and' (bool_and'
-        poly_rawCheckValidFlow poly_rawCheckRunLike)
-        (pnot poly_rawCheckPostOverflowing))
-        (pnot poly_rawCheckAllZero))
-      ((poly_rawApplyDelta false).comp ((pid encCW).prod poly_rawComputeDecEdge))
-      (snd encComps encBits)).comp poly_toCW) fun _ => rfl
-
+      (encPair encRecursiveArrival encBits) encBits :=
+  poly_congr (poly_rawPrevFlow.comp poly_toCW) fun _ => rfl
+/-- Polynomial-time potential `Val` on packed flow bitstrings (`RecArrivalGraph`). -/
+theorem computableInPolyTime_graphValFlowBits :
+    ComputableInPolyTime
+      (fun p : RecArrivalGraphInstance × List Bool => rawValFlow p.1.raw p.2)
+      (encPair encRecArrivalGraph encBits) encNat :=
+  poly_congr (pcomp poly_rawValFlow poly_graphToCW) fun _ => rfl
 /-- Polynomial-time computability of the potential `Val` on packed flow bitstrings. -/
 theorem computableInPolyTime_valFlowBits :
     ComputableInPolyTime

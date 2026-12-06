@@ -169,7 +169,6 @@ negative powers) and documents the exact discrepancy with compiling counterexamp
 
 | Module | Source Coverage | Summary of Contents |
 |:--- |:--- |:--- |
-| [Papers/arxiv-2307.11135.lean](Papers/arxiv_2307_11135/) | Umbrella | Re-exports all paper modules under `Papers.arxiv_2307_11135` |
 | [Defs.lean](Papers/arxiv_2307_11135/Defs.lean) | Sections 2–3 | `furuichiGamma`, unit-sphere convexity/dispersion remainders, operator power-sum Young gaps, and mixed-Schwarz operator families |
 | [SumsAndProducts.lean](Papers/arxiv_2307_11135/SumsAndProducts.lean) | Section 2 (2.1–2.15) | Two-vector inner-product bound, sum/product inequalities, Dragomir Schwarz, Hölder–McCarthy, Mond–Pečarić, Aujla–Silva, separated-spectrum convex numerical-radius bounds, and the `2 × 2` example |
 | [ConvexAndSuperquadratic.lean](Papers/arxiv_2307_11135/ConvexAndSuperquadratic.lean) | Section 2 (2.16–2.23) | Furuichi Kantorovich-type and Kubo–Ando operator-mean inequalities, midpoint-convexity refinements, and superquadratic dispersion inequalities |

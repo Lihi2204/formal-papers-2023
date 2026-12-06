@@ -44,25 +44,25 @@ Haider, Ehler, and Balazs (`arXiv:2307.09672v1`), proved under standard Lean axi
 
 Corresponds to `camera_ready.tex` (`arXiv:2307.09672v1`,
 Sections 2.1, 3, 4.1–4.3, and Appendix B.1): smallest eigenvalue lower frame bound
-(`camera_ready.tex:219, 304–307`), `\eqref{eq:reluframe}`, non-existence of a unique maximal upper
+(`camera_ready.tex:219, 304–307`), Eq. (6), non-existence of a unique maximal upper
 bias (`camera_ready.tex:324`), weight-normalization scaling (`camera_ready.tex:328`), ball-radius
-scaling (`camera_ready.tex:494, 797`), Lemma `\ref{lem:image}` (`camera_ready.tex:689–700`),
-Algorithm `\ref{alg:pbe}` (`camera_ready.tex:782–801`), and Remark `\ref{rem:+}` (`\eqref{eq:opt+}`,
+scaling (`camera_ready.tex:494, 797`), Lemma 4.5 (`camera_ready.tex:689–700`),
+Algorithm 1 (`camera_ready.tex:782–801`), and Remark 4.7 (Eq. (31),
 `camera_ready.tex:1254–1260`).
 
 ## Formalization Notes
 
-* Homogeneous ReLU-frame bounds `\eqref{eq:reluframe}` (`camera_ready.tex:304–307`): exact when
+* Homogeneous ReLU-frame bounds Eq. (6) (`camera_ready.tex:304–307`): exact when
   `α = 0` (`IsAlphaRectifying.reluLayer_zero_frame_bounds`), whereas for nonzero `α` both the
   homogeneous lower bound `A₀ ‖x‖² ≤ ‖C_α x‖²` and upper bound `‖C_α x‖² ≤ B₀ ‖x‖²` fail on an
   omnidirectional unit-norm tight frame in `ℝ²` (`reluFrame_bounds_counterexample`); the repaired
   lower stability bound incorporates the bias shift
   (`IsAlphaRectifying.norm_sq_le_reluLayer_add_bias`).
 * Weight normalization (`camera_ready.tex:328`), ball-radius scaling (`camera_ready.tex:494, 797`),
-  and Lemma `\ref{lem:image}` (`camera_ready.tex:697`): verified to fail even on omnidirectional
+  and Lemma 4.5 (`camera_ready.tex:697`): verified to fail even on omnidirectional
   redundant frames in `ℝ²` (`normalization_scaling_counterexample_mercedesBenz`,
   `radius_scaling_counterexample_mercedesBenz`, `lem_image_counterexample_mercedesBenz`).
-* Remark `\ref{rem:+}` (`\eqref{eq:opt+}`, `camera_ready.tex:1254–1260`): minimizing `‖D_{I_F} c‖₂`
+* Remark 4.7 (Eq. (31), `camera_ready.tex:1254–1260`): minimizing `‖D_{I_F} c‖₂`
   over the simplex `c ≥ 0, ∑ c_i = 1` without the nonnegativity constraint `D_{I_F} c ∈ ℝⁿ₊` always
   has a solution even when `F ∩ ℝⁿ₊ = ∅` (`posFacet_unconstrained_norm_counterexample`).
 -/
@@ -82,6 +82,7 @@ section OptimalLowerBoundsAndStability
 
 /-- Optimal lower frame bound (smallest eigenvalue of the frame operator) of `subframe X L` in
 positive finite dimension `0 < finrank ℝ E`. -/
+@[nolint defsWithUnderscore]
 def optimalLowerBound {E ι : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [FiniteDimensional ℝ E] (X : ι → E) (L : Finset ι) (hn0 : 0 < finrank ℝ E) : ℝ :=
   Finset.univ.inf' (Finset.univ_nonempty_iff.mpr ⟨⟨0, hn0⟩⟩)
@@ -130,6 +131,7 @@ theorem optimalLowerBound_mul_norm_sq_le {E ι : Type*} [NormedAddCommGroup E]
 
 /-- The minimum of the optimal lower frame bounds of `subframe X (activeIndices X α x)` over all
 `x ∈ K` (computed over the finite nonempty collection of realized active subsets). -/
+@[nolint defsWithUnderscore]
 def minOptimalLowerBound {E ι : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [FiniteDimensional ℝ E] [Fintype ι] (X : ι → E) (α : ι → ℝ) (K : Set E)
     (hK : K.Nonempty) (hn0 : 0 < finrank ℝ E) : ℝ :=
@@ -295,6 +297,7 @@ theorem not_exists_greatest_upper_bias_mercedesBenz :
   linarith
 
 /-- Minimum distinct-pair inner product `β_F = min_{k ≠ ℓ ∈ I_F} ⟪X k, X ℓ⟫_ℝ` on a subset `F`. -/
+@[nolint defsWithUnderscore]
 def facetMinPairwiseInner {E ι : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [Fintype ι]
     (X : ι → E) (F : Set E) : ℝ :=
   sInf {r : ℝ | ∃ k ∈ facetIndices X F, ∃ ℓ ∈ facetIndices X F, k ≠ ℓ ∧ r = ⟪X k, X ℓ⟫_ℝ}
@@ -307,6 +310,7 @@ theorem facetMinPairwiseInner_def {E ι : Type*} [NormedAddCommGroup E] [InnerPr
   by rfl
 
 /-- The algorithmic pairwise-correlation pre-check quantity `α_i^* = min_{F : i ∈ I_F} β_F`. -/
+@[nolint defsWithUnderscore]
 def algPrecheckBias {E ι : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [Fintype ι]
     (X : ι → E) (i : ι) : ℝ :=
   sInf {β : ℝ | ∃ F, Convex.IsFacet (framePolytope X) F ∧ i ∈ facetIndices X F ∧

@@ -45,8 +45,11 @@ Generalized Lattice Market* (`arXiv:2310.11023v1`), under standard Lean axioms.
   u_i < 1$, binary return histories, and conditional upward return probabilities.
 - `Papers.arxiv_2310_11023.extendedReturn`, `Papers.arxiv_2310_11023.pastHistory`,
   `Papers.arxiv_2310_11023.historySigma`, `Papers.arxiv_2310_11023.historySigma_le`,
+  `Papers.arxiv_2310_11023.pastFiltration`, `Papers.arxiv_2310_11023.pastFiltration_le`,
+  `Papers.arxiv_2310_11023.historySigma_le_pastFiltration`,
   `Papers.arxiv_2310_11023.IsGeneralizedLatticeProcess`: integer-indexed return trajectory
-  including initial conditions, lag-$m$ history $\sigma$-algebra, and conditional probability law.
+  including initial conditions, lag-$m$ history $\sigma$-algebra, full past filtration, and
+  order-$m$ Markov conditional probability law.
 - `Papers.arxiv_2310_11023.initUpProb`, `Papers.arxiv_2310_11023.upProb`,
   `Papers.arxiv_2310_11023.upProb_mem_Icc`,
   `Papers.arxiv_2310_11023.integral_extendedReturn_eq`,
@@ -79,7 +82,7 @@ Generalized Lattice Market* (`arXiv:2310.11023v1`), under standard Lean axioms.
 None.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory
 open scoped ENNReal ProbabilityTheory
@@ -106,6 +109,7 @@ structure LatticeConfig (n m : ℕ) where
   xInit : Fin n → Fin m → ℝ
 
 /-- Movement factor bounds $-1 < d_i < 0 < u_i < 1$ for every asset $i$. -/
+@[expose]
 def InMovementBounds {n m : ℕ} (cfg : LatticeConfig n m) : Prop :=
   ∀ i, -1 < cfg.d i ∧ cfg.d i < 0 ∧ 0 < cfg.u i ∧ cfg.u i < 1
 
@@ -115,8 +119,7 @@ theorem inMovementBounds_def {n m : ℕ} (cfg : LatticeConfig n m) :
   rfl
 
 theorem inMovementBounds_iff {n m : ℕ} (cfg : LatticeConfig n m) :
-    InMovementBounds cfg ↔ ∀ i, -1 < cfg.d i ∧ cfg.d i < 0 ∧ 0 < cfg.u i ∧ cfg.u i < 1 :=
-  Iff.rfl
+    InMovementBounds cfg ↔ ∀ i, -1 < cfg.d i ∧ cfg.d i < 0 ∧ 0 < cfg.u i ∧ cfg.u i < 1 := by rfl
 
 /-- Strict ordering $d_i < u_i$ implied by `InMovementBounds`. -/
 lemma InMovementBounds.d_lt_u {n m : ℕ} {cfg : LatticeConfig n m}
@@ -136,6 +139,7 @@ lemma InMovementBounds.u_ne_d {n m : ℕ} {cfg : LatticeConfig n m}
 
 /-- A lag-$m$ history $h : \mathrm{Fin}\, n \to \mathrm{Fin}\, m \to \mathbb{R}$ is binary if
 every entry $h_{i,j}$ takes values in $\{u_i, d_i\}$. -/
+@[expose]
 def IsBinaryHistory {n m : ℕ} (cfg : LatticeConfig n m) (h : Fin n → Fin m → ℝ) : Prop :=
   ∀ i j, h i j = cfg.u i ∨ h i j = cfg.d i
 
@@ -145,13 +149,13 @@ theorem isBinaryHistory_def {n m : ℕ} (cfg : LatticeConfig n m) (h : Fin n →
   rfl
 
 theorem isBinaryHistory_iff {n m : ℕ} (cfg : LatticeConfig n m) (h : Fin n → Fin m → ℝ) :
-    IsBinaryHistory cfg h ↔ ∀ i j, h i j = cfg.u i ∨ h i j = cfg.d i :=
-  Iff.rfl
+    IsBinaryHistory cfg h ↔ ∀ i j, h i j = cfg.u i ∨ h i j = cfg.d i := by rfl
 
 /-- Conditional probability of an upward return for asset $i$ given the previous $m$ stages
 $h_{r,j} = X_r(k - (j+1))$ ($0 \le j < m$), defined as
 $\Phi_{i,0} + \sum_{j=0}^{m-1} \Phi_{i,j+1} h_{i,j} + \sum_{\ell=0}^{n-1} \Gamma_{i,\ell}
 h_{\ell,0}$. -/
+@[expose]
 def condUpProb {n m : ℕ} (cfg : LatticeConfig n m) [NeZero m]
     (h : Fin n → Fin m → ℝ) (i : Fin n) : ℝ :=
   cfg.Φ i 0 + ∑ j : Fin m, cfg.Φ i j.succ * h i j + ∑ ℓ : Fin n, cfg.Γ i ℓ * h ℓ 0
@@ -164,6 +168,7 @@ theorem condUpProb_def {n m : ℕ} (cfg : LatticeConfig n m) [NeZero m]
   rfl
 
 /-- Conditional upward probabilities lie in $[0, 1]$ on every binary lag-$m$ history. -/
+@[expose]
 def HasBoundedCondProb {n m : ℕ} (cfg : LatticeConfig n m) [NeZero m] : Prop :=
   ∀ h, IsBinaryHistory cfg h → ∀ i, condUpProb cfg h i ∈ Set.Icc 0 1
 
@@ -175,10 +180,10 @@ theorem hasBoundedCondProb_def {n m : ℕ} (cfg : LatticeConfig n m) [NeZero m] 
 
 theorem hasBoundedCondProb_iff {n m : ℕ} (cfg : LatticeConfig n m) [NeZero m] :
     HasBoundedCondProb cfg ↔
-      ∀ h, IsBinaryHistory cfg h → ∀ i, condUpProb cfg h i ∈ Set.Icc 0 1 :=
-  Iff.rfl
+      ∀ h, IsBinaryHistory cfg h → ∀ i, condUpProb cfg h i ∈ Set.Icc 0 1 := by rfl
 
 /-- Conditional upward probabilities lie strictly in $(0, 1)$ on every binary lag-$m$ history. -/
+@[expose]
 def HasStrictCondProb {n m : ℕ} (cfg : LatticeConfig n m) [NeZero m] : Prop :=
   ∀ h, IsBinaryHistory cfg h → ∀ i, condUpProb cfg h i ∈ Set.Ioo 0 1
 
@@ -190,8 +195,7 @@ theorem hasStrictCondProb_def {n m : ℕ} (cfg : LatticeConfig n m) [NeZero m] :
 
 theorem hasStrictCondProb_iff {n m : ℕ} (cfg : LatticeConfig n m) [NeZero m] :
     HasStrictCondProb cfg ↔
-      ∀ h, IsBinaryHistory cfg h → ∀ i, condUpProb cfg h i ∈ Set.Ioo 0 1 :=
-  Iff.rfl
+      ∀ h, IsBinaryHistory cfg h → ∀ i, condUpProb cfg h i ∈ Set.Ioo 0 1 := by rfl
 
 /-- Strict conditional upward probabilities imply bounded conditional upward probabilities. -/
 lemma HasStrictCondProb.hasBoundedCondProb {n m : ℕ} {cfg : LatticeConfig n m} [NeZero m]
@@ -201,6 +205,7 @@ lemma HasStrictCondProb.hasBoundedCondProb {n m : ℕ} {cfg : LatticeConfig n m}
 /-- A generalized lattice configuration is admissible if movement factors satisfy
 $-1 < d_i < 0 < u_i < 1$, initial history is binary, and conditional upward probabilities
 lie in $[0, 1]$ on all binary histories. -/
+@[expose]
 def IsAdmissibleLatticeConfig {n m : ℕ} (cfg : LatticeConfig n m) [NeZero m] : Prop :=
   InMovementBounds cfg ∧ IsBinaryHistory cfg cfg.xInit ∧ HasBoundedCondProb cfg
 
@@ -212,8 +217,7 @@ theorem isAdmissibleLatticeConfig_def {n m : ℕ} (cfg : LatticeConfig n m) [NeZ
 
 theorem isAdmissibleLatticeConfig_iff {n m : ℕ} (cfg : LatticeConfig n m) [NeZero m] :
     IsAdmissibleLatticeConfig cfg ↔
-      (InMovementBounds cfg ∧ IsBinaryHistory cfg cfg.xInit ∧ HasBoundedCondProb cfg) :=
-  Iff.rfl
+      (InMovementBounds cfg ∧ IsBinaryHistory cfg cfg.xInit ∧ HasBoundedCondProb cfg) := by rfl
 
 end ConfigAndPredicates
 
@@ -221,6 +225,7 @@ section HistoryAndProcess
 
 /-- Extended return process $X_i(t)$ for $t \in \mathbb{Z}$, returning $X_i(t)$ for $t \ge 0$,
 the initial condition $x_i(t)$ for $-m \le t < 0$, and $d_i$ for $t < -m$. -/
+@[expose]
 def extendedReturn {n m : ℕ} (cfg : LatticeConfig n m) {Ω : Type*}
     (X : Fin n → ℕ → Ω → ℝ) (i : Fin n) (t : ℤ) (ω : Ω) : ℝ :=
   if h0 : 0 ≤ t then
@@ -278,6 +283,7 @@ lemma measurable_extendedReturn {n m : ℕ} (cfg : LatticeConfig n m) {Ω : Type
 
 /-- Lag-$m$ history vector $X(k-1 : k-m)$ at stage $k \in \mathbb{N}$, indexed by asset $i$
 and lag offset $j \in \{0, \dots, m-1\}$ corresponding to stage $k - (j+1)$. -/
+@[expose]
 def pastHistory {n m : ℕ} (cfg : LatticeConfig n m) {Ω : Type*}
     (X : Fin n → ℕ → Ω → ℝ) (k : ℕ) (ω : Ω) : Fin n → Fin m → ℝ :=
   fun i j ↦ extendedReturn cfg X i ((k : ℤ) - (j.val + 1 : ℤ)) ω
@@ -311,15 +317,76 @@ theorem historySigma_le {n m : ℕ} (cfg : LatticeConfig n m) {Ω : Type*}
     historySigma cfg X k ≤ mΩ :=
   (measurable_pastHistory cfg hX k).comap_le
 
+/-- The full past filtration $\mathcal{F}_{k} = \sigma(X_r(s) : r < n, s < k)$ generated by all
+asset returns strictly before stage $k$ (equal to $\bot$ at stage $k = 0$). -/
+@[instance_reducible]
+def pastFiltration {n : ℕ} {Ω : Type*} (X : Fin n → ℕ → Ω → ℝ) (k : ℕ) :
+    MeasurableSpace Ω :=
+  ⨆ (r : Fin n) (s : Fin k), MeasurableSpace.comap (X r s.val) inferInstance
+
+/-- At stage $k = 0$, there are no prior stages, so `pastFiltration X 0 = ⊥`. -/
+theorem pastFiltration_zero {n : ℕ} {Ω : Type*} (X : Fin n → ℕ → Ω → ℝ) :
+    pastFiltration X 0 = ⊥ := by
+  simp [pastFiltration]
+
+/-- When all returns $X_i(s)$ are measurable, `pastFiltration X k` is a sub-$\sigma$-algebra of the
+ambient measurable space. -/
+theorem pastFiltration_le {n : ℕ} {Ω : Type*} [mΩ : MeasurableSpace Ω]
+    {X : Fin n → ℕ → Ω → ℝ} (hX : ∀ i s, Measurable (X i s)) (k : ℕ) :
+    pastFiltration X k ≤ mΩ :=
+  iSup_le fun r ↦ iSup_le fun s ↦ (hX r s.val).comap_le
+
+/-- Every return $X_i(s)$ at stage $s < k$ is measurable with respect to `pastFiltration X k`. -/
+theorem measurable_pastFiltration_of_lt {n : ℕ} {Ω : Type*} (X : Fin n → ℕ → Ω → ℝ)
+    {i : Fin n} {s k : ℕ} (hs : s < k) :
+    Measurable[pastFiltration X k] (X i s) :=
+  measurable_iff_comap_le.mpr
+    (le_iSup₂ (f := fun r (t : Fin k) ↦ MeasurableSpace.comap (X r t.val) inferInstance)
+      i ⟨s, hs⟩)
+
+/-- The lag-$m$ history $\sigma$-algebra `historySigma cfg X k` is contained in the full past
+filtration `pastFiltration X k`. -/
+theorem historySigma_le_pastFiltration {n m : ℕ} (cfg : LatticeConfig n m) {Ω : Type*}
+    (X : Fin n → ℕ → Ω → ℝ) (k : ℕ) :
+    historySigma cfg X k ≤ pastFiltration X k := by
+  let _ := pastFiltration X k
+  rw [historySigma]
+  refine Measurable.comap_le (measurable_pi_iff.mpr fun r ↦ measurable_pi_iff.mpr fun j ↦ ?_)
+  dsimp only [pastHistory]
+  by_cases h0 : 0 ≤ (k : ℤ) - (j.val + 1 : ℤ)
+  · have hlt : ((k : ℤ) - (j.val + 1 : ℤ)).toNat < k := by omega
+    have heq : (fun ω ↦ extendedReturn cfg X r ((k : ℤ) - (j.val + 1 : ℤ)) ω) =
+        X r ((k : ℤ) - (j.val + 1 : ℤ)).toNat := by
+      ext ω
+      rw [extendedReturn, dite_eq_left h0]
+    rw [heq]
+    exact measurable_pastFiltration_of_lt X hlt
+  · by_cases hm : -(m : ℤ) ≤ (k : ℤ) - (j.val + 1 : ℤ)
+    · have heq : (fun ω ↦ extendedReturn cfg X r ((k : ℤ) - (j.val + 1 : ℤ)) ω) =
+          fun _ ↦ cfg.xInit r ⟨(-((k : ℤ) - (j.val + 1 : ℤ)) - 1).toNat, by omega⟩ := by
+        ext ω
+        rw [extendedReturn, dite_eq_right h0, dite_eq_left hm]
+      rw [heq]
+      exact measurable_const
+    · have heq : (fun ω ↦ extendedReturn cfg X r ((k : ℤ) - (j.val + 1 : ℤ)) ω) =
+          fun _ ↦ cfg.d r := by
+        ext ω
+        rw [extendedReturn, dite_eq_right h0, dite_eq_right hm]
+      rw [heq]
+      exact measurable_const
+
 /-- A stochastic process $X_i(k)$ ($i < n$, $k \in \mathbb{N}$) on $(\Omega, \mathcal{F}, \mu)$
 is a generalized lattice process for configuration `cfg` if each $X_i(k)$ is measurable, takes
-values in $\{u_i, d_i\}$ almost surely, and satisfies
-$\mathbb{P}(X_i(k) = u_i \mid X(k-1:k-m)) = \mathrm{condUpProb}(X(k-1:k-m))_i$ almost surely. -/
+values in $\{u_i, d_i\}$ almost surely, and satisfies the order-$m$ Markov law
+$\mathbb{P}(X_i(k) = u_i \mid \mathcal{F}_{k-1}) = \mathrm{condUpProb}(X(k-1:k-m))_i$
+almost surely with respect to the full past filtration $\mathcal{F}_{k-1} =$
+`pastFiltration X k`. -/
+@[expose]
 def IsGeneralizedLatticeProcess {n m : ℕ} (cfg : LatticeConfig n m) [NeZero m]
     {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) (X : Fin n → ℕ → Ω → ℝ) : Prop :=
   (∀ i k, Measurable (X i k)) ∧
   (∀ i k, ∀ᵐ ω ∂μ, X i k ω = cfg.u i ∨ X i k ω = cfg.d i) ∧
-  (∀ i k, μ[Set.indicator {ω | X i k ω = cfg.u i} 1 | historySigma cfg X k] =ᵐ[μ]
+  (∀ i k, μ[Set.indicator {ω | X i k ω = cfg.u i} 1 | pastFiltration X k] =ᵐ[μ]
     fun ω ↦ condUpProb cfg (pastHistory cfg X k ω) i)
 
 /-- Unfolding equality for `IsGeneralizedLatticeProcess`. -/
@@ -328,7 +395,7 @@ theorem isGeneralizedLatticeProcess_def {n m : ℕ} (cfg : LatticeConfig n m) [N
     IsGeneralizedLatticeProcess cfg μ X =
       ((∀ i k, Measurable (X i k)) ∧
        (∀ i k, ∀ᵐ ω ∂μ, X i k ω = cfg.u i ∨ X i k ω = cfg.d i) ∧
-       (∀ i k, μ[Set.indicator {ω | X i k ω = cfg.u i} 1 | historySigma cfg X k] =ᵐ[μ]
+       (∀ i k, μ[Set.indicator {ω | X i k ω = cfg.u i} 1 | pastFiltration X k] =ᵐ[μ]
          fun ω ↦ condUpProb cfg (pastHistory cfg X k ω) i)) :=
   rfl
 
@@ -337,9 +404,38 @@ theorem isGeneralizedLatticeProcess_iff {n m : ℕ} (cfg : LatticeConfig n m) [N
     IsGeneralizedLatticeProcess cfg μ X ↔
       ((∀ i k, Measurable (X i k)) ∧
        (∀ i k, ∀ᵐ ω ∂μ, X i k ω = cfg.u i ∨ X i k ω = cfg.d i) ∧
-       (∀ i k, μ[Set.indicator {ω | X i k ω = cfg.u i} 1 | historySigma cfg X k] =ᵐ[μ]
-         fun ω ↦ condUpProb cfg (pastHistory cfg X k ω) i)) :=
-  Iff.rfl
+       (∀ i k, μ[Set.indicator {ω | X i k ω = cfg.u i} 1 | pastFiltration X k] =ᵐ[μ]
+         fun ω ↦ condUpProb cfg (pastHistory cfg X k ω) i)) := by rfl
+
+/-- Marginalizing the full-past Markov condition of a generalized lattice process down to the
+lag-$m$ history $\sigma$-algebra `historySigma cfg X k` preserves
+$\mathbb{P}(X_i(k) = u_i \mid X(k-1:k-m)) = \mathrm{condUpProb}(X(k-1:k-m))_i$
+almost surely. -/
+theorem IsGeneralizedLatticeProcess.condExp_historySigma {n m : ℕ} [NeZero m]
+    {cfg : LatticeConfig n m} {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
+    [IsFiniteMeasure μ] {X : Fin n → ℕ → Ω → ℝ}
+    (hproc : IsGeneralizedLatticeProcess cfg μ X) (i : Fin n) (k : ℕ) :
+    μ[Set.indicator {ω | X i k ω = cfg.u i} 1 | historySigma cfg X k] =ᵐ[μ]
+      fun ω ↦ condUpProb cfg (pastHistory cfg X k ω) i := by
+  let A : Set Ω := {ω | X i k ω = cfg.u i}
+  let g : Ω → ℝ := fun ω ↦ condUpProb cfg (pastHistory cfg X k ω) i
+  have hm₁₂ : historySigma cfg X k ≤ pastFiltration X k :=
+    historySigma_le_pastFiltration cfg X k
+  have hm₂ : pastFiltration X k ≤ mΩ := pastFiltration_le hproc.1 k
+  have hm₁ : historySigma cfg X k ≤ mΩ := hm₁₂.trans hm₂
+  have hg_meas : Measurable[historySigma cfg X k] g := by
+    have hcont : Continuous (fun h : Fin n → Fin m → ℝ ↦ condUpProb cfg h i) := by
+      unfold condUpProb
+      fun_prop
+    exact hcont.measurable.comp (Measurable.of_comap_le le_rfl)
+  have hg_int : Integrable g μ :=
+    (integrable_congr (hproc.2.2 i k)).mp integrable_condExp
+  calc
+    μ[A.indicator (1 : Ω → ℝ) | historySigma cfg X k]
+        =ᵐ[μ] μ[μ[A.indicator (1 : Ω → ℝ) | pastFiltration X k] | historySigma cfg X k] :=
+      (condExp_condExp_of_le hm₁₂ hm₂).symm
+    _ =ᵐ[μ] μ[g | historySigma cfg X k] := condExp_congr_ae (hproc.2.2 i k)
+    _ = g := condExp_of_stronglyMeasurable hm₁ hg_meas.stronglyMeasurable hg_int
 
 end HistoryAndProcess
 
@@ -347,6 +443,7 @@ section ProbabilityRecursion
 
 /-- Initial upward return probability $p_i(-(j+1)) = (x_i(-(j+1)) - d_i) / (u_i - d_i)$
 for $0 \le j < m$. -/
+@[expose]
 noncomputable def initUpProb {n m : ℕ} (cfg : LatticeConfig n m) (i : Fin n) (j : Fin m) : ℝ :=
   (cfg.xInit i j - cfg.d i) / (cfg.u i - cfg.d i)
 
@@ -488,7 +585,8 @@ theorem lemma_prob_recursion {n m : ℕ} [NeZero m] (cfg : LatticeConfig n m)
           ((cfg.u i - cfg.d i) * upProb cfg μ X i ((k : ℤ) - (j.val + 1 : ℤ)) + cfg.d i) +
         ∑ ℓ : Fin n, cfg.Γ i ℓ *
           ((cfg.u ℓ - cfg.d ℓ) * upProb cfg μ X ℓ ((k : ℤ) - 1) + cfg.d ℓ) := by
-  rcases hproc with ⟨hmeas, hbin, hcond⟩
+  have hcond := hproc.condExp_historySigma i k
+  rcases hproc with ⟨hmeas, hbin, -⟩
   let A : Set Ω := {ω | X i k ω = cfg.u i}
   have hA : MeasurableSet A := (hmeas i k) (measurableSet_singleton (cfg.u i))
   have hsig := historySigma_le cfg hmeas k
@@ -497,7 +595,7 @@ theorem lemma_prob_recursion {n m : ℕ} [NeZero m] (cfg : LatticeConfig n m)
     simp [A, Measure.real]
   have hstep2 : ∫ ω, (μ[A.indicator 1 | historySigma cfg X k]) ω ∂μ =
       ∫ ω, condUpProb cfg (pastHistory cfg X k ω) i ∂μ :=
-    integral_congr_ae (hcond i k)
+    integral_congr_ae hcond
   have hint_lag : ∀ j : Fin m, Integrable
       (fun ω ↦ cfg.Φ i j.succ * extendedReturn cfg X i ((k : ℤ) - (j.val + 1 : ℤ)) ω) μ :=
     fun j ↦ (integrable_extendedReturn cfg μ hmeas hbin i _).const_mul _
@@ -698,23 +796,6 @@ private lemma pastHistory_canonicalReturn_zero {n m : ℕ} (cfg : LatticeConfig 
   ext i j
   simpa [pastHistory] using extendedReturn_neg_succ cfg (canonicalReturn cfg) i j ω
 
-private lemma historySigma_canonicalReturn_zero {n m : ℕ} (cfg : LatticeConfig n m) :
-    historySigma cfg (canonicalReturn cfg) 0 = (⊥ : MeasurableSpace (ℕ → (Fin n → Bool))) := by
-  rw [historySigma]
-  refine le_antisymm ?_ bot_le
-  rintro _ ⟨s, -, rfl⟩
-  by_cases h : cfg.xInit ∈ s
-  · have heq : pastHistory cfg (canonicalReturn cfg) 0 ⁻¹' s = Set.univ := by
-      ext ω
-      simp [pastHistory_canonicalReturn_zero, h]
-    rw [heq]
-    exact @MeasurableSet.univ _ ⊥
-  · have heq : pastHistory cfg (canonicalReturn cfg) 0 ⁻¹' s = ∅ := by
-      ext ω
-      simp [pastHistory_canonicalReturn_zero, h]
-    rw [heq]
-    exact @MeasurableSet.empty _ ⊥
-
 private def prefixHistory {n m : ℕ} (cfg : LatticeConfig n m) (a : ℕ)
     (x : Π _ : Finset.Iic a, (Fin n → Bool)) : Fin n → Fin m → ℝ :=
   fun i j ↦
@@ -752,15 +833,23 @@ private lemma pastHistory_canonicalReturn_succ {n m : ℕ} (cfg : LatticeConfig 
     ext
     simp
 
-private lemma historySigma_canonicalReturn_succ_le {n m : ℕ} (cfg : LatticeConfig n m) (a : ℕ) :
-    historySigma cfg (canonicalReturn cfg) (a + 1) ≤
+private lemma pastFiltration_canonicalReturn_succ_le {n m : ℕ} (cfg : LatticeConfig n m)
+    (a : ℕ) :
+    pastFiltration (canonicalReturn cfg) (a + 1) ≤
       MeasurableSpace.comap
         (Preorder.frestrictLe (π := fun _ : ℕ ↦ Fin n → Bool) a) MeasurableSpace.pi := by
-  rw [historySigma]
-  rintro _ ⟨s, hs, rfl⟩
-  refine ⟨prefixHistory cfg a ⁻¹' s, Measurable.of_discrete hs, ?_⟩
-  ext ω
-  simp [pastHistory_canonicalReturn_succ]
+  refine iSup_le fun r ↦ iSup_le fun s ↦ Measurable.comap_le ?_
+  have hs_le : s.val ≤ a := Nat.lt_succ_iff.mp s.isLt
+  have hcoord : Measurable[MeasurableSpace.comap
+      (Preorder.frestrictLe (π := fun _ : ℕ ↦ Fin n → Bool) a) MeasurableSpace.pi]
+      (fun ω : ℕ → (Fin n → Bool) ↦ ω s.val r) := by
+    have heq : (fun ω : ℕ → (Fin n → Bool) ↦ ω s.val r) =
+        (fun x : Π _ : Finset.Iic a, (Fin n → Bool) ↦
+          x ⟨s.val, Finset.mem_Iic.mpr hs_le⟩ r) ∘ Preorder.frestrictLe a := rfl
+    rw [heq]
+    exact Measurable.of_discrete.comp (Measurable.of_comap_le le_rfl)
+  exact (Measurable.of_discrete (f := fun b : Bool ↦ if b then cfg.u r else cfg.d r)).comp
+    hcoord
 
 private noncomputable def latticeStepKernel {n m : ℕ} (cfg : LatticeConfig n m) [NeZero m]
     (hinit : IsBinaryHistory cfg cfg.xInit) (hprob : HasBoundedCondProb cfg) (a : ℕ) :
@@ -810,12 +899,12 @@ private lemma condExp_canonicalReturn_zero_of_map {n m : ℕ} (cfg : LatticeConf
       (prodBernoulliPMF (condUpProb cfg cfg.xInit) (hprob cfg.xInit hinit)).toMeasure)
     (i : Fin n) :
     μ[Set.indicator {ω | canonicalReturn cfg i 0 ω = cfg.u i} 1 |
-        historySigma cfg (canonicalReturn cfg) 0] =ᵐ[μ]
+        pastFiltration (canonicalReturn cfg) 0] =ᵐ[μ]
       fun ω ↦ condUpProb cfg (pastHistory cfg (canonicalReturn cfg) 0 ω) i := by
   have hf_meas : StronglyMeasurable
       (Set.indicator {b : Fin n → Bool | b i = true} (1 : (Fin n → Bool) → ℝ)) :=
     (Measurable.of_discrete).stronglyMeasurable
-  rw [historySigma_canonicalReturn_zero, condExp_bot, indicator_canonicalReturn_eq hbounds i 0]
+  rw [pastFiltration_zero, condExp_bot, indicator_canonicalReturn_eq hbounds i 0]
   refine Filter.Eventually.of_forall fun ω ↦ ?_
   dsimp only
   rw [← integral_map (measurable_pi_apply 0).aemeasurable hf_meas.aestronglyMeasurable, hmap,
@@ -832,16 +921,16 @@ private lemma condExp_canonicalReturn_succ_of_condDistrib {n m : ℕ} (cfg : Lat
       latticeStepKernel cfg hinit hprob a)
     (i : Fin n) :
     μ[Set.indicator {ω | canonicalReturn cfg i (a + 1) ω = cfg.u i} 1 |
-        historySigma cfg (canonicalReturn cfg) (a + 1)] =ᵐ[μ]
+        pastFiltration (canonicalReturn cfg) (a + 1)] =ᵐ[μ]
       fun ω ↦ condUpProb cfg (pastHistory cfg (canonicalReturn cfg) (a + 1) ω) i := by
-  let m₁ := historySigma cfg (canonicalReturn cfg) (a + 1)
+  let m₁ := pastFiltration (canonicalReturn cfg) (a + 1)
   let m₂ := MeasurableSpace.comap
     (Preorder.frestrictLe (π := fun _ : ℕ ↦ Fin n → Bool) a) MeasurableSpace.pi
   let f : (ℕ → (Fin n → Bool)) → ℝ :=
     fun ω ↦ Set.indicator {b : Fin n → Bool | b i = true} 1 (ω (a + 1))
   let g : (ℕ → (Fin n → Bool)) → ℝ :=
     fun ω ↦ condUpProb cfg (pastHistory cfg (canonicalReturn cfg) (a + 1) ω) i
-  have hm₁₂ : m₁ ≤ m₂ := historySigma_canonicalReturn_succ_le cfg a
+  have hm₁₂ : m₁ ≤ m₂ := pastFiltration_canonicalReturn_succ_le cfg a
   have hm₂ := (Preorder.measurable_frestrictLe (X := fun _ : ℕ ↦ Fin n → Bool) a).comap_le
   have hf_sm : StronglyMeasurable
       (Set.indicator {b : Fin n → Bool | b i = true} (1 : (Fin n → Bool) → ℝ)) :=
@@ -877,7 +966,9 @@ private lemma condExp_canonicalReturn_succ_of_condDistrib {n m : ℕ} (cfg : Lat
     have hcont : Continuous (fun h : Fin n → Fin m → ℝ ↦ condUpProb cfg h i) := by
       unfold condUpProb
       fun_prop
-    exact hcont.measurable.comp (Measurable.of_comap_le le_rfl)
+    have hg_meas_hist : Measurable[historySigma cfg (canonicalReturn cfg) (a + 1)] g :=
+      hcont.measurable.comp (Measurable.of_comap_le le_rfl)
+    exact hg_meas_hist.mono (historySigma_le_pastFiltration cfg _ (a + 1)) le_rfl
   have hg_int : Integrable g μ := by
     refine Integrable.of_bound (hg_meas_m₁.mono (hm₁₂.trans hm₂) le_rfl).aestronglyMeasurable
       1 (Filter.Eventually.of_forall fun ω ↦ ?_)
@@ -932,6 +1023,7 @@ section NontrivialBenchmark
 
 /-- A concrete non-degenerate 2-asset, 2-lag generalized lattice configuration with asymmetric
 movement bounds, mixed binary initial history, and nonzero serial and cross-asset correlations. -/
+@[expose]
 noncomputable def nontrivialTwoAssetConfig : LatticeConfig 2 2 where
   u := ![(1 : ℝ) / 5, 1 / 4]
   d := ![-(1 : ℝ) / 5, -(1 : ℝ) / 6]

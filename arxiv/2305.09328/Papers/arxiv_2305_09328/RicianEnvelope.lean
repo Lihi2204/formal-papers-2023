@@ -12,10 +12,10 @@ See README.md. -/
 public import Mathlib.Probability.Moments.Variance
 public import TauCeti.Analysis.SpecialFunctions.RegularizedHypergeometric
 public import TauCeti.Probability.Distributions.Gaussian.ProperComplex.Rice
-public import TauCeti.Probability.Distributions.NoncentralChi.Moments
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.RingTheory.Binomial
+import TauCeti.Probability.Distributions.NoncentralChi.Moments
 
 /-!
 # Confluent Hypergeometric Function and Rician Envelope Moments
@@ -53,15 +53,17 @@ envelopes on proper complex Gaussian channels under standard Lean axioms:
 ## Source correspondence
 
 Formalizes `arXiv:2305.09328v1` (`NOMA_RIS_INAC_Arxiv.tex`):
-- Section III-A, Lemma, single-link moment
-  definitions `m₁, m₂, v₁, v₂`, and Section III-C Remark.
-- Appendix A, Eqs.–: single-element Rician envelope moments via `₁F₁`.
+- Section III-A, Lemma 1 (`NOMA_RIS_INAC_Arxiv.tex:328–345`), single-link moment definitions
+  `m₁, m₂, v₁, v₂` (`NOMA_RIS_INAC_Arxiv.tex:336`), and Section III-C Remark 4
+  (`NOMA_RIS_INAC_Arxiv.tex:459–461`).
+- Appendix A, Eqs. (A.3)–(A.6) (`NOMA_RIS_INAC_Arxiv.tex:969–985`): single-element Rician
+  envelope moments via `₁F₁`.
 
 ## Formalization Notes
 
-In Lemma and Appendix A Eqs.–, the third
-argument of `₁F₁` in `m₁, m₂, v₁, v₂` is printed as `+K_{r,l}` / `+K_{g,l}` instead of
-`-K_{r,l}` / `-K_{g,l}` (see `README.md#formalization-notes`).
+In Lemma 1 (`NOMA_RIS_INAC_Arxiv.tex:336`) and Appendix A Eqs. (A.3)–(A.6)
+(`NOMA_RIS_INAC_Arxiv.tex:969–985`), the third argument of `₁F₁` in `m₁, m₂, v₁, v₂` is printed as
+`+K_{r,l}` / `+K_{g,l}` instead of `-K_{r,l}` / `-K_{g,l}` (see `README.md#formalization-notes`).
 -/
 
 public section

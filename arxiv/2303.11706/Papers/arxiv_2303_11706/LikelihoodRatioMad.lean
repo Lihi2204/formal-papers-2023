@@ -10,9 +10,12 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2303_11706.BiasMadTradeoff
+public import PaperLib.InformationTheory.FisherInformation.Score.Basic
+public import PaperLib.InformationTheory.Renyi.Hellinger
+public import Mathlib.MeasureTheory.Function.LpSeminorm.Defs
 
 import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
+import Papers.arxiv_2303_11706.BiasMadTradeoff
 
 /-!
 # Likelihood-Ratio $L^\infty$ Lower Bounds for Mean Absolute Deviation (`arXiv:2303.11706`)
@@ -54,6 +57,7 @@ section LikelihoodRatioBound
 
 /-- Pointwise relative density difference `|p ω - q ω| / min (p ω) (q ω)` in `ℝ≥0∞`, following
 the convention `0 / 0 = 0` and `a / 0 = ⊤` for `a > 0`. -/
+@[nolint defsWithUnderscore]
 noncomputable def densityAbsRatioDivMin {Ω : Type*} (p q : Ω → ℝ) (ω : Ω) : ℝ≥0∞ :=
   ENNReal.ofReal |p ω - q ω| / ENNReal.ofReal (min (p ω) (q ω))
 

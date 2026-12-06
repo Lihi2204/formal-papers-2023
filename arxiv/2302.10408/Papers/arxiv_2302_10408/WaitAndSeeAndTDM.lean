@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ashutosh Shukla, Erhan Kutanoglu, John J.
    Hasenbein, "Scenario-based Optimization Models for Power Grid Resilience to Extreme Flooding
-   Events", arXiv:2302.10408, https://arxiv.org/abs/2302.10408. Original paper copyright (c)
+   Events", arXiv:2302.10408v1, https://arxiv.org/abs/2302.10408. Original paper copyright (c)
    2023 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 Formalization of the Wait-and-See (`L_WS^*`), Expected Value of Perfect Information (`EVPI`),
 Expected Value Problem (`L_EV^*`), Value of the Stochastic Solution (`VSS = L_SO(xBar) - L_SO^*`),
 tightening invariance (`H_i ↦ min(H_i, W_i)`), and Total Disaster Management formulations (`TDM_SO`,
-`TDM_RO`) from `arXiv:2302.10408` (Sections 3.6 and 5.1).
+`TDM_RO`) from `arXiv:2302.10408v1` (Sections 3.6 and 5.1).
 
 ## Main declarations
 
@@ -32,6 +32,7 @@ tightening invariance (`H_i ↦ min(H_i, W_i)`), and Total Disaster Management f
   `Papers.arxiv_2302_10408.evpOptVal`, `Papers.arxiv_2302_10408.gridEevVal`,
   `Papers.arxiv_2302_10408.gridVss`
 - `Papers.arxiv_2302_10408.exists_optimal_evp`,
+  `Papers.arxiv_2302_10408.evpOptVal_eq_bigM_of_integral`,
   `Papers.arxiv_2302_10408.wsOptVal_le_soOptVal`,
   `Papers.arxiv_2302_10408.soOptVal_le_gridEevVal`,
   `Papers.arxiv_2302_10408.wsOptVal_le_soOptVal_le_gridEevVal`
@@ -49,8 +50,9 @@ Corresponds to `model.tex` and
 
 ## Formalization Notes
 
-See `README.md#formalization-notes` for why `\label{ev}` uses exact indicator recourse
-`exactBusOp` rather than big-M linking when `meanFloodScenario Δ p` takes non-integral values.
+See `README.md#formalization-notes` for why Eq. (11) (`results.tex:54-57`) uses exact indicator
+recourse `exactBusOp` rather than big-M linking when `meanFloodScenario Δ p` takes non-integral
+values.
 -/
 
 public section
@@ -69,8 +71,8 @@ def floodProfile {I K : Type*} (Δ : I → K → ℕ) : K → (I → ℝ) :=
 @[simp, grind =] lemma floodProfile_apply {I K : Type*} (Δ : I → K → ℕ) (k : K) (i : I) :
     floodProfile Δ k i = (Δ i k : ℝ) := by rfl
 
-/-- Expected flood height profile `meanFloodScenario Δ p` (`\bar{k}` in `\label{ev}`), reusing
-`Optimization.scenarioExpectation`. -/
+/-- Expected flood height profile `meanFloodScenario Δ p` (`\bar{k}` in Eq. (11),
+`results.tex:54-57`), reusing `Optimization.scenarioExpectation`. -/
 noncomputable def meanFloodScenario {I K : Type*} [Fintype K] (Δ : I → K → ℕ)
     (p : K → ℝ) : I → ℝ :=
   scenarioExpectation p (floodProfile Δ)
@@ -101,7 +103,7 @@ lemma gridRecourseProfile_def {I J R : Type*} [Fintype J] [Fintype R] [Decidable
 lemma gridRecourseProfile_floodProfile {I J R K : Type*} [Fintype J] [Fintype R]
     [DecidableEq J] (G : SubstationGrid I J R) (Δ : I → K → ℕ) (k : K) (plan : HardeningPlan I) :
     gridRecourseProfile G (floodProfile Δ k) plan = gridRecourse G Δ k plan := by
-  rw [gridRecourseProfile_apply, gridRecourse_apply]
+  rw [gridRecourseProfile_def G (floodProfile Δ k) plan, gridRecourse_def G Δ k plan]
   rfl
 
 /-- Wait-and-See optimal value `L_WS^*` (`results.tex`, Section 5.1), reusing
@@ -173,7 +175,7 @@ theorem gridEevVal_eq_soObjective {I J R K : Type*} [Fintype J] [Fintype R] [Fin
     gridEevVal G Δ p xBar = soObjective G Δ p xBar := by
   rw [gridEevVal_def, eevVal_apply, soObjective_apply]
   refine Finset.sum_congr rfl fun k _ ↦ ?_
-  rw [gridRecourseProfile_floodProfile]
+  rw [gridRecourseProfile_floodProfile G Δ k xBar]
 
 @[simp, grind =] lemma gridVss_apply {I J R K : Type*} [Fintype I] [Fintype J] [Fintype R]
     [Fintype K] [DecidableEq J] (G : SubstationGrid I J R) (Δ : I → K → ℕ) (budget : ℝ)
@@ -198,6 +200,66 @@ theorem exists_optimal_evp {I J R K : Type*} [Fintype I] [Fintype J] [Fintype R]
       (gridRecourseProfile G) xBar :=
     isMVPOptimal_iff.mpr ⟨hxMem, isMinOn_iff.mpr hxMin⟩
   exact ⟨xBar, hMVP, (expectedValueProblemVal_eq_of_isMVPOptimal hMVP).symm⟩
+
+/-- When `meanFloodScenario Δ p` takes nonnegative integer values `δNat`, the exact indicator
+recourse used in Eq. (11) (`results.tex:54-57`) agrees identically with the big-M recourse
+formulation Eqs. (3a)--(3n) (`model.tex:140-183`). -/
+theorem gridRecourseProfile_mean_eq_recourseBigMVal_of_integral {I J R K : Type*}
+    [Fintype J] [Fintype R] [Fintype K] [DecidableEq J]
+    {G : SubstationGrid I J R} (hG : IsValidGrid G) (Δ : I → K → ℕ) (p : K → ℝ)
+    {δNat : I → ℕ} (hInt : meanFloodScenario Δ p = fun i ↦ (δNat i : ℝ))
+    {mLink1 mLink2 : I → ℝ} {mAngle : R → ℝ} (plan : HardeningPlan I)
+    (hM1 : ∀ i ∈ floodedSubstations (fun i (_ : Unit) ↦ δNat i), (δNat i : ℝ) ≤ mLink1 i)
+    (hM2 : ∀ i ∈ floodedSubstations (fun i (_ : Unit) ↦ δNat i),
+      (plan.height i : ℝ) + 1 / 2 ≤ mLink2 i)
+    (hMA : ∀ r : R, 2 * Real.pi * G.susceptance r ≤ mAngle r) :
+    gridRecourseProfile G (meanFloodScenario Δ p) plan =
+      recourseBigMVal G (fun i (_ : Unit) ↦ δNat i) mLink1 mLink2 mAngle plan.height () := by
+  rw [gridRecourseProfile_def G _ plan, hInt]
+  exact (recourseBigMVal_eq_recourseIndicatorVal (G := G) (x := plan.height)
+    hM1 hM2 (isValidGrid_iff.mp hG).2.2.1 hMA).symm
+
+/-- When `meanFloodScenario Δ p` takes nonnegative integer values `δNat`, `evpOptVal` coincides
+with minimizing the big-M recourse value Eqs. (3a)--(3n) over `firstStageFeasibleSet G Δ budget`.
+-/
+theorem evpOptVal_eq_bigM_of_integral {I J R K : Type*}
+    [Fintype I] [Fintype J] [Fintype R] [Fintype K] [DecidableEq J]
+    {G : SubstationGrid I J R} (hG : IsValidGrid G) (Δ : I → K → ℕ) (budget : ℝ) (p : K → ℝ)
+    {δNat : I → ℕ} (hInt : meanFloodScenario Δ p = fun i ↦ (δNat i : ℝ))
+    {mLink1 mLink2 : I → ℝ} {mAngle : R → ℝ}
+    (hM1 : ∀ i ∈ floodedSubstations (fun i (_ : Unit) ↦ δNat i), (δNat i : ℝ) ≤ mLink1 i)
+    (hM2 : ∀ i ∈ floodedSubstations (fun i (_ : Unit) ↦ δNat i),
+      (G.maxHardening i : ℝ) + 1 / 2 ≤ mLink2 i)
+    (hMA : ∀ r : R, 2 * Real.pi * G.susceptance r ≤ mAngle r) :
+    evpOptVal G Δ budget p =
+      sInf ((fun plan : HardeningPlan I ↦
+        recourseBigMVal G (fun i (_ : Unit) ↦ δNat i) mLink1 mLink2 mAngle plan.height ()) ''
+        firstStageFeasibleSet G Δ budget) := by
+  rw [evpOptVal_def, expectedValueProblemVal_apply]
+  congr 1
+  ext v
+  simp only [Set.mem_image]
+  constructor
+  · rintro ⟨plan, hp, rfl⟩
+    have hUnbud := (isFirstStageFeasible_iff.mp (mem_firstStageFeasibleSet_iff.mp hp)).1
+    have hM2Plan : ∀ i ∈ floodedSubstations (fun i (_ : Unit) ↦ δNat i),
+        (plan.height i : ℝ) + 1 / 2 ≤ mLink2 i := fun i hi ↦ by
+      have hLe : (plan.height i : ℝ) ≤ G.maxHardening i := Nat.cast_le.mpr (hUnbud.height_le i)
+      linarith [hM2 i hi]
+    refine ⟨plan, hp, ?_⟩
+    rw [mvpObjective_apply, ← meanFloodScenario_def]
+    exact (gridRecourseProfile_mean_eq_recourseBigMVal_of_integral
+      hG Δ p hInt plan hM1 hM2Plan hMA).symm
+  · rintro ⟨plan, hp, rfl⟩
+    have hUnbud := (isFirstStageFeasible_iff.mp (mem_firstStageFeasibleSet_iff.mp hp)).1
+    have hM2Plan : ∀ i ∈ floodedSubstations (fun i (_ : Unit) ↦ δNat i),
+        (plan.height i : ℝ) + 1 / 2 ≤ mLink2 i := fun i hi ↦ by
+      have hLe : (plan.height i : ℝ) ≤ G.maxHardening i := Nat.cast_le.mpr (hUnbud.height_le i)
+      linarith [hM2 i hi]
+    refine ⟨plan, hp, ?_⟩
+    rw [mvpObjective_apply, ← meanFloodScenario_def]
+    exact gridRecourseProfile_mean_eq_recourseBigMVal_of_integral
+      hG Δ p hInt plan hM1 hM2Plan hMA
 
 /-- Wait-and-See lower bound `L_WS^* ≤ L_SO^*` (`results.tex`, Section 5.1). -/
 theorem wsOptVal_le_soOptVal {I J R K : Type*} [Fintype I] [Fintype J] [Fintype R] [Fintype K]
@@ -372,7 +434,8 @@ theorem tdmSOObjective_eq_twoStageObjective {I J R K : Type*} [Fintype I] [Finty
     (plan : HardeningPlan I) :
     tdmSOObjective G Δ p ω plan =
       twoStageObjective (hardeningCost G Δ) p (fun k x ↦ ω * gridRecourse G Δ k x) plan := by
-  rw [tdmSOObjective_def, twoStageObjective_apply, soObjective_apply, Finset.mul_sum, add_comm]
+  rw [tdmSOObjective_def G Δ p ω plan, twoStageObjective_apply, soObjective_apply, Finset.mul_sum,
+    add_comm]
   congr 1
   exact Finset.sum_congr rfl fun k _ ↦ by ring
 

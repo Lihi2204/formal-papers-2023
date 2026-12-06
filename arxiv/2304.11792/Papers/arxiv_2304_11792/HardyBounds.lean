@@ -11,6 +11,7 @@ module
    authors is implied. See README.md.
 -/
 
+public import Papers.arxiv_2304_11792.Operators
 public import Papers.arxiv_2304_11792.RadialKernelEngine
 
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
@@ -22,8 +23,8 @@ import TauCeti.MeasureTheory.Constructions.HaarToSphere
 /-!
 # Sharp Mixed Radial–Angular Bounds for $\mathcal{H}_h$ and $\mathcal{H}^*_h$ (Theorems 1 & 2)
 
-This module proves Theorems 1 and 2 (`\label{thm1}` and `\label{thm2}`, `main.tex:160-285`) of
-`arXiv:2304.11792`:
+This module proves Theorems 1 and 2 (`main.tex:160-285`) of
+`arXiv:2304.11792v1`:
 
 * **Theorem 1** (`hardyOp_mixedLp_le`, `hardyOp_sharp_bound`, `hardyOp_sharp_bound_gamma`):
   for $n \ge 1$ and $1 < p, \bar p_1, \bar p_2 < \infty$, the $n$-dimensional Heisenberg Hardy
@@ -46,18 +47,18 @@ This module proves Theorems 1 and 2 (`\label{thm1}` and `\label{thm2}`, `main.te
 
 ## Main declarations
 
-* `Papers.«arxiv-2304.11792».tendsto_self_rpow_self_nhdsGT_zero`,
-  `Papers.«arxiv-2304.11792».integral_rpow_Ioo`,
-  `Papers.«arxiv-2304.11792».integral_rpow_Ioi_of_lt`,
-  `Papers.«arxiv-2304.11792».koranyiMixedLpNorm_mono_ae`.
-* `Papers.«arxiv-2304.11792».hardyOp_mixedLp_le`,
-  `Papers.«arxiv-2304.11792».hardyOp_extremizer_lower`,
-  `Papers.«arxiv-2304.11792».hardyOp_sharp_bound`,
-  `Papers.«arxiv-2304.11792».hardyOp_sharp_bound_gamma` (Theorem 1, `\label{thm1}`).
-* `Papers.«arxiv-2304.11792».dualHardyOp_mixedLp_le`,
-  `Papers.«arxiv-2304.11792».dualHardyOp_extremizer_lower`,
-  `Papers.«arxiv-2304.11792».dualHardyOp_sharp_bound`,
-  `Papers.«arxiv-2304.11792».dualHardyOp_sharp_bound_gamma` (Theorem 2, `\label{thm2}`).
+* `Papers.arxiv_2304_11792.tendsto_self_rpow_self_nhdsGT_zero`,
+  `Papers.arxiv_2304_11792.integral_rpow_Ioo`,
+  `Papers.arxiv_2304_11792.integral_rpow_Ioi_of_lt`,
+  `Papers.arxiv_2304_11792.koranyiMixedLpNorm_mono_ae`.
+* `Papers.arxiv_2304_11792.hardyOp_mixedLp_le`,
+  `Papers.arxiv_2304_11792.hardyOp_extremizer_lower`,
+  `Papers.arxiv_2304_11792.hardyOp_sharp_bound`,
+  `Papers.arxiv_2304_11792.hardyOp_sharp_bound_gamma` (Theorem 1).
+* `Papers.arxiv_2304_11792.dualHardyOp_mixedLp_le`,
+  `Papers.arxiv_2304_11792.dualHardyOp_extremizer_lower`,
+  `Papers.arxiv_2304_11792.dualHardyOp_sharp_bound`,
+  `Papers.arxiv_2304_11792.dualHardyOp_sharp_bound_gamma` (Theorem 2).
 
 ## Formalization notes
 
@@ -113,7 +114,9 @@ theorem integral_rpow_Ioi_of_lt {s c : ℝ} (hs : s < -1) (hc : 0 < c) :
     ENNReal.toReal_ofReal hnum]
 
 /-- Monotonicity of `koranyiMixedLpNorm` under almost-everywhere pointwise norm bounds. -/
-theorem koranyiMixedLpNorm_mono_ae {n : ℕ} {f g : HeisenbergGroupN n → ℝ}
+theorem koranyiMixedLpNorm_mono_ae {n : ℕ} {E F : Type*}
+    [NormedAddCommGroup E] [NormedAddCommGroup F]
+    {f : HeisenbergGroupN n → E} {g : HeisenbergGroupN n → F}
     (hf : AEStronglyMeasurable f (volume : Measure (HeisenbergGroupN n)))
     (hfg : ∀ᵐ η ∂(volume : Measure (HeisenbergGroupN n)), ‖f η‖ ≤ ‖g η‖)
     {p pBar : ℝ≥0∞} (hg_top : eKoranyiMixedLpNorm g p pBar ≠ ∞) :
@@ -133,21 +136,21 @@ private lemma unitKoranyiBallVol_toReal_ne_zero (n : ℕ) :
   rw [koranyiSphereArea_eq, h, mul_zero] at hpos
   exact lt_irrefl 0 hpos
 
-private lemma integrableOn_ball_one_radial_iff {n : ℕ} {φ : ℝ → ℝ} (hφ : Measurable φ) :
+private lemma integrableOn_ball_one_radial_iff {n : ℕ} {φ : ℝ → ℂ} (hφ : Measurable φ) :
     IntegrableOn (fun ζ : HeisenbergGroupN n ↦ φ (koranyiNorm ζ))
         (Metric.ball (1 : HeisenbergGroupN n) 1) volume ↔
-      IntegrableOn (fun r : ℝ ↦ r ^ (2 * n + 1) * φ r) (Set.Ioo (0 : ℝ) 1) volume := by
+      IntegrableOn (fun r : ℝ ↦ r ^ (2 * n + 1) • φ r) (Set.Ioo (0 : ℝ) 1) volume := by
   have hmeas1 : AEStronglyMeasurable (fun ζ : HeisenbergGroupN n ↦ φ (koranyiNorm ζ))
       (volume.restrict (Metric.ball (1 : HeisenbergGroupN n) 1)) :=
     (hφ.comp measurable_koranyiNorm).aestronglyMeasurable
-  have hmeas2 : AEStronglyMeasurable (fun r : ℝ ↦ r ^ (2 * n + 1) * φ r)
+  have hmeas2 : AEStronglyMeasurable (fun r : ℝ ↦ r ^ (2 * n + 1) • φ r)
       (volume.restrict (Set.Ioo (0 : ℝ) 1)) :=
-    ((measurable_id.pow_const _).mul hφ).aestronglyMeasurable
+    ((measurable_id.pow_const _).smul hφ).aestronglyMeasurable
   rw [IntegrableOn, Integrable, and_iff_right hmeas1, hasFiniteIntegral_iff_eNorm,
     IntegrableOn, Integrable, and_iff_right hmeas2, hasFiniteIntegral_iff_eNorm]
   have hlin : ∫⁻ ζ in Metric.ball (1 : HeisenbergGroupN n) 1, ‖φ (koranyiNorm ζ)‖ₑ =
       ENNReal.ofReal (koranyiSphereArea n) *
-        ∫⁻ r in Set.Ioo (0 : ℝ) 1, ‖r ^ (2 * n + 1) * φ r‖ₑ := by
+        ∫⁻ r in Set.Ioo (0 : ℝ) 1, ‖r ^ (2 * n + 1) • φ r‖ₑ := by
     have hmeas_enorm : Measurable (fun ζ : HeisenbergGroupN n ↦ ‖φ (koranyiNorm ζ)‖ₑ) :=
       (hφ.comp measurable_koranyiNorm).eNorm
     rw [setLIntegral_ball_eq_lintegral_Ioo hmeas_enorm 1]
@@ -156,7 +159,7 @@ private lemma integrableOn_ball_one_radial_iff {n : ℕ} {φ : ℝ → ℝ} (hφ
           ∫⁻ ω : Metric.sphere (1 : HeisenbergGroupN n) 1,
             ‖φ (koranyiNorm (dilation r (ω : HeisenbergGroupN n)))‖ₑ
             ∂koranyiSurfaceMeasure n =
-          ENNReal.ofReal (koranyiSphereArea n) * ‖r ^ (2 * n + 1) * φ r‖ₑ := by
+          ENNReal.ofReal (koranyiSphereArea n) * ‖r ^ (2 * n + 1) • φ r‖ₑ := by
       intro r hr
       have hr0 : 0 < r := hr.1
       have hconst : ∀ ω : Metric.sphere (1 : HeisenbergGroupN n) 1,
@@ -164,12 +167,12 @@ private lemma integrableOn_ball_one_radial_iff {n : ℕ} {φ : ℝ → ℝ} (hφ
         rw [koranyiNorm_dilation, abs_of_pos hr0, koranyiNorm_coe_sphere, mul_one]
       simp_rw [hconst, lintegral_const]
       rw [← ENNReal.ofReal_toReal (measure_ne_top (koranyiSurfaceMeasure n) Set.univ),
-        ← Measure.real, ← koranyiSphereArea_def, eNorm_mul, Real.eNorm_eq_ofReal_abs,
-        Real.eNorm_eq_ofReal_abs, abs_of_pos (pow_pos hr0 _)]
+        ← Measure.real, ← koranyiSphereArea_def, eNorm_smul, Real.eNorm_eq_ofReal_abs,
+        abs_of_pos (pow_pos hr0 _)]
       ring
     rw [setLIntegral_congr_fun measurableSet_Ioo hcongr,
-      lintegral_const_mul (f := fun r : ℝ ↦ ‖r ^ (2 * n + 1) * φ r‖ₑ) _
-        ((measurable_id.pow_const _).mul hφ).eNorm]
+      lintegral_const_mul (f := fun r : ℝ ↦ ‖r ^ (2 * n + 1) • φ r‖ₑ) _
+        ((measurable_id.pow_const _).smul hφ).eNorm]
   rw [hlin, ENNReal.mul_lt_top_iff]
   have hpos : (0 : ℝ≥0∞) < ENNReal.ofReal (koranyiSphereArea n) :=
     ENNReal.ofReal_pos.mpr (koranyiSphereArea_pos n)
@@ -180,10 +183,11 @@ private lemma integrableOn_ball_one_radial_iff {n : ℕ} {φ : ℝ → ℝ} (hφ
     · rw [hb0]; exact ENNReal.zero_lt_top
   · exact fun h ↦ Or.inl ⟨ENNReal.ofReal_lt_top, h⟩
 
-private lemma hardyOp_radial_formula {n : ℕ} {g₀ : ℝ → ℝ} (hg₀ : Measurable g₀)
+private lemma hardyOp_radial_formula {n : ℕ} {g₀ : ℝ → ℂ} (hg₀ : Measurable g₀)
     {η : HeisenbergGroupN n} (hη : η ≠ 1) :
     hardyOp n (fun ζ ↦ g₀ (koranyiNorm ζ)) η =
-      ∫ r in Set.Ioo (0 : ℝ) 1, (2 * n + 2 : ℝ) * r ^ (2 * n + 1) * g₀ (r * koranyiNorm η) := by
+      ∫ r in Set.Ioo (0 : ℝ) 1,
+        ((2 * n + 2 : ℝ) * r ^ (2 * n + 1)) • g₀ (r * koranyiNorm η) := by
   rw [hardyOp_eq_integral_ball_one _ hη]
   by_cases hint : IntegrableOn (fun ζ : HeisenbergGroupN n ↦ g₀ (koranyiNorm η * koranyiNorm ζ))
       (Metric.ball (1 : HeisenbergGroupN n) 1) volume
@@ -199,18 +203,19 @@ private lemma hardyOp_radial_formula {n : ℕ} {g₀ : ℝ → ℝ} (hg₀ : Mea
           (∫ ω : Metric.sphere (1 : HeisenbergGroupN n) 1,
             g₀ (koranyiNorm (dilation (koranyiNorm η) (dilation r (ω : HeisenbergGroupN n))))
               ∂koranyiSurfaceMeasure n) =
-          koranyiSphereArea n * (r ^ (2 * n + 1) * g₀ (r * koranyiNorm η)) := fun r hr ↦ by
+          koranyiSphereArea n • (r ^ (2 * n + 1) • g₀ (r * koranyiNorm η)) := fun r hr ↦ by
       have hconst : ∀ ω : Metric.sphere (1 : HeisenbergGroupN n) 1,
           g₀ (koranyiNorm (dilation (koranyiNorm η) (dilation r (ω : HeisenbergGroupN n)))) =
             g₀ (r * koranyiNorm η) := fun ω ↦ by
         rw [koranyiNorm_dilation, koranyiNorm_dilation,
           abs_of_pos (koranyiNorm_pos_of_ne_one hη), abs_of_pos hr.1,
           koranyiNorm_coe_sphere, mul_one, mul_comm (koranyiNorm η)]
-      simp_rw [hconst, integral_const, ← koranyiSphereArea_def, smul_eq_mul]
-      ring
-    rw [setIntegral_congr_fun measurableSet_Ioo hinner, ← integral_const_mul]
+      simp_rw [hconst, integral_const, ← koranyiSphereArea_def, smul_smul]
+      rw [mul_comm (r ^ (2 * n + 1))]
+    rw [setIntegral_congr_fun measurableSet_Ioo hinner, ← integral_smul]
     refine setIntegral_congr_fun measurableSet_Ioo fun r _ ↦ ?_
-    rw [koranyiSphereArea_eq]
+    rw [koranyiSphereArea_eq, smul_smul, smul_smul]
+    congr 1
     have hvol_ne := unitKoranyiBallVol_toReal_ne_zero n
     field_simp [hvol_ne]
   · have hnot1 : ¬ IntegrableOn (fun ζ : HeisenbergGroupN n ↦
@@ -221,7 +226,7 @@ private lemma hardyOp_radial_formula {n : ℕ} {g₀ : ℝ → ℝ} (hg₀ : Mea
       dsimp only
       rw [koranyiNorm_dilation, abs_of_pos (koranyiNorm_pos_of_ne_one hη)]
     have hnot2 : ¬ IntegrableOn
-        (fun r : ℝ ↦ (2 * n + 2 : ℝ) * r ^ (2 * n + 1) * g₀ (r * koranyiNorm η))
+        (fun r : ℝ ↦ ((2 * n + 2 : ℝ) * r ^ (2 * n + 1)) • g₀ (r * koranyiNorm η))
         (Set.Ioo (0 : ℝ) 1) volume := by
       intro h2
       have hrad : Measurable (fun r : ℝ ↦ g₀ (koranyiNorm η * r)) :=
@@ -229,21 +234,23 @@ private lemma hardyOp_radial_formula {n : ℕ} {g₀ : ℝ → ℝ} (hg₀ : Mea
       refine hint ((integrableOn_ball_one_radial_iff hrad).mpr ?_)
       have hscaled : IntegrableOn
           (fun r : ℝ ↦
-            (2 * n + 2 : ℝ)⁻¹ * ((2 * n + 2 : ℝ) * r ^ (2 * n + 1) * g₀ (r * koranyiNorm η)))
+            (2 * n + 2 : ℝ)⁻¹ •
+              (((2 * n + 2 : ℝ) * r ^ (2 * n + 1)) • g₀ (r * koranyiNorm η)))
           (Set.Ioo (0 : ℝ) 1) volume :=
-        h2.const_mul ((2 * n + 2 : ℝ)⁻¹)
+        h2.smul ((2 * n + 2 : ℝ)⁻¹)
       refine hscaled.congr_fun (fun r _ ↦ ?_) measurableSet_Ioo
       have hq_ne : (2 * n + 2 : ℝ) ≠ 0 := by positivity
-      simp only [mul_comm (koranyiNorm η)]
+      simp only [smul_smul, mul_comm (koranyiNorm η)]
+      congr 1
       field_simp [hq_ne]
-    rw [integral_undef hnot1, integral_undef hnot2, mul_zero]
+    rw [integral_undef hnot1, integral_undef hnot2, smul_zero]
 
-private lemma aestronglyMeasurable_hardyOp {n : ℕ} {f : HeisenbergGroupN n → ℝ}
+private lemma aestronglyMeasurable_hardyOp {n : ℕ} {f : HeisenbergGroupN n → ℂ}
     {p pBar : ℝ≥0∞} (hp1 : 1 < p) (hp : p ≠ ∞) (hpBar : 1 ≤ pBar)
     (hf : MemKoranyiMixedLp f p pBar) :
     AEStronglyMeasurable (hardyOp n f) (volume : Measure (HeisenbergGroupN n)) := by
   classical
-  let fm : HeisenbergGroupN n → ℝ := hf.aestronglyMeasurable.mk f
+  let fm : HeisenbergGroupN n → ℂ := hf.aestronglyMeasurable.mk f
   have hfm_meas : Measurable fm := hf.aestronglyMeasurable.measurable_mk
   have hfm_ae : f =ᵐ[volume] fm := hf.aestronglyMeasurable.ae_eq_mk
   have hfm_mem : MemKoranyiMixedLp fm p pBar := hf.congr_ae hfm_ae
@@ -255,7 +262,7 @@ private lemma aestronglyMeasurable_hardyOp {n : ℕ} {f : HeisenbergGroupN n →
       congr 1
       exact setIntegral_congr_ae measurableSet_ball (hfm_ae.mono fun _ h _ ↦ h)
   rw [hH_eq, ← hardyOp_koranyiSphericalMean hp1 hp hpBar hfm_mem]
-  let g₀ : ℝ → ℝ := fun r ↦ (koranyiSphereArea n)⁻¹ *
+  let g₀ : ℝ → ℂ := fun r ↦ (koranyiSphereArea n)⁻¹ •
     ∫ ω : Metric.sphere (1 : HeisenbergGroupN n) 1,
       fm (dilation r (ω : HeisenbergGroupN n)) ∂koranyiSurfaceMeasure n
   have hg₀_meas : Measurable g₀ := by
@@ -263,16 +270,17 @@ private lemma aestronglyMeasurable_hardyOp {n : ℕ} {f : HeisenbergGroupN n →
         fm (dilation q.1 (q.2 : HeisenbergGroupN n))) :=
       hfm_meas.comp (continuous_dilation_prod.measurable.comp
         (measurable_fst.prodMk (measurable_subtype_coe.comp measurable_snd)))
-    exact measurable_const.mul hjoint.stronglyMeasurable.integral_prod_right'.measurable
+    exact (hjoint.stronglyMeasurable.integral_prod_right'
+      (ν := koranyiSurfaceMeasure n)).measurable.const_smul ((koranyiSphereArea n)⁻¹ : ℝ)
   have hg_eq : koranyiSphericalMean fm = fun η : HeisenbergGroupN n ↦ g₀ (koranyiNorm η) := by
-    ext η; simp [koranyiSphericalMean_def, g₀, smul_eq_mul]
+    ext η; simp [koranyiSphericalMean_def, g₀]
   rw [hg_eq]
-  let F : ℝ → ℝ := fun s ↦
-    ∫ r in Set.Ioo (0 : ℝ) 1, (2 * n + 2 : ℝ) * r ^ (2 * n + 1) * g₀ (r * s)
+  let F : ℝ → ℂ := fun s ↦
+    ∫ r in Set.Ioo (0 : ℝ) 1, ((2 * n + 2 : ℝ) * r ^ (2 * n + 1)) • g₀ (r * s)
   have hF_meas : Measurable F := by
     have hjoint : Measurable (fun q : ℝ × ℝ ↦
-        (2 * n + 2 : ℝ) * q.2 ^ (2 * n + 1) * g₀ (q.2 * q.1)) :=
-      (measurable_const.mul (measurable_snd.pow_const (2 * n + 1))).mul
+        ((2 * n + 2 : ℝ) * q.2 ^ (2 * n + 1)) • g₀ (q.2 * q.1)) :=
+      (measurable_const.mul (measurable_snd.pow_const (2 * n + 1))).smul
         (hg₀_meas.comp (measurable_snd.mul measurable_fst))
     exact hjoint.stronglyMeasurable.integral_prod_right'.measurable
   have hfun : hardyOp n (fun η : HeisenbergGroupN n ↦ g₀ (koranyiNorm η)) =
@@ -292,7 +300,7 @@ $$\|\mathcal{H}_h f\|_{L^p_{|x|_h} L^{\bar p_2}_\theta(\mathbf{H}_n)} \le
   \|f\|_{L^p_{|x|_h} L^{\bar p_1}_\theta(\mathbf{H}_n)}.$$ -/
 theorem hardyOp_mixedLp_le {n : ℕ} {p pBar₁ pBar₂ : ℝ}
     (hp : 1 < p) (hpBar₁ : 1 ≤ pBar₁) (hpBar₂ : 1 ≤ pBar₂)
-    {f : HeisenbergGroupN n → ℝ}
+    {f : HeisenbergGroupN n → ℂ}
     (hf : MemKoranyiMixedLp f (ENNReal.ofReal p) (ENNReal.ofReal pBar₁)) :
     MemKoranyiMixedLp (hardyOp n f) (ENNReal.ofReal p) (ENNReal.ofReal pBar₂) ∧
     koranyiMixedLpNorm (hardyOp n f) (ENNReal.ofReal p) (ENNReal.ofReal pBar₂) ≤
@@ -346,7 +354,7 @@ theorem hardyOp_mixedLp_le {n : ℕ} {p pBar₁ pBar₂ : ℝ}
     have hq_ne : (2 * n + 2 : ℝ) ≠ 0 := by positivity
     field_simp [hp_ne, hpm1_ne, hq_ne]
     ring
-  have hrot : ∀ fm : HeisenbergGroupN n → ℝ, Measurable fm → f =ᵐ[volume] fm →
+  have hrot : ∀ fm : HeisenbergGroupN n → ℂ, Measurable fm → f =ᵐ[volume] fm →
       hardyOp n (koranyiSphericalMean fm) = hardyOp n f := fun fm _ hfm_ae ↦ by
     rw [hardyOp_koranyiSphericalMean hp1_lt ENNReal.ofReal_ne_top hpBar₁_ge1
       (hf.congr_ae hfm_ae)]
@@ -356,18 +364,18 @@ theorem hardyOp_mixedLp_le {n : ℕ} {p pBar₁ pBar₂ : ℝ}
     · rw [hardyOp_of_ne_one _ hη, hardyOp_of_ne_one _ hη]
       congr 1
       exact setIntegral_congr_ae measurableSet_ball (hfm_ae.symm.mono fun _ h _ ↦ h)
-  have hdom : ∀ (g₀ : ℝ → ℝ) (η : HeisenbergGroupN n), Measurable g₀ →
-      |hardyOp n (fun ζ ↦ g₀ (koranyiNorm ζ)) η| ≤
-        ∫ r, K r * |g₀ (lam r * koranyiNorm η)| ∂ν := fun g₀ η hg₀ ↦ by
+  have hdom : ∀ (g₀ : ℝ → ℂ) (η : HeisenbergGroupN n), Measurable g₀ →
+      ‖hardyOp n (fun ζ ↦ g₀ (koranyiNorm ζ)) η‖ ≤
+        ∫ r, K r * ‖g₀ (lam r * koranyiNorm η)‖ ∂ν := fun g₀ η hg₀ ↦ by
     by_cases hη : η = 1
-    · subst hη; simp only [hardyOp_one, abs_zero]
-      exact integral_nonneg fun r ↦ mul_nonneg (hK_nonneg r) (abs_nonneg _)
+    · subst hη; simp only [hardyOp_one, norm_zero]
+      exact integral_nonneg fun r ↦ mul_nonneg (hK_nonneg r) (norm_nonneg _)
     · rw [hardyOp_radial_formula hg₀ hη]
-      refine (abs_integral_le_integral_abs).trans (le_of_eq ?_)
+      refine (norm_integral_le_integral_norm _).trans (le_of_eq ?_)
       refine setIntegral_congr_fun measurableSet_Ioo fun r hr ↦ ?_
       have hr0 : 0 < r := hr.1
-      simp only [K, lam, hr0, ↓reduceIte, abs_mul, abs_of_pos (by positivity : (0 : ℝ) < 2 * n + 2),
-        abs_of_pos (pow_pos hr0 _)]
+      simp only [K, lam, hr0, ↓reduceIte, norm_smul, Real.norm_eq_abs]
+      rw [abs_of_pos (mul_pos (by positivity : (0 : ℝ) < 2 * n + 2) (pow_pos hr0 _))]
   obtain ⟨hmem, hle⟩ := radialKernel_mixedLp_bound hp hpBar₁ hpBar₂ hK_meas hK_nonneg
     hlam_meas hlam_pos hK_int hf (aestronglyMeasurable_hardyOp hp1_lt ENNReal.ofReal_ne_top
       hpBar₁_ge1 hf) hrot hdom
@@ -415,8 +423,9 @@ theorem hardyOp_extremizer_lower {n : ℕ} {p pBar₁ pBar₂ ε : ℝ}
         ((1 - ε ^ ((2 * n + 2 : ℝ) * (1 - 1 / p) - ε)) /
           (1 - 1 / p - ε / (2 * n + 2 : ℝ))) *
         koranyiSphereArea n ^ (pBar₂⁻¹ - pBar₁⁻¹) *
-        koranyiMixedLpNorm (extremizerFn n p ε) (ENNReal.ofReal p) (ENNReal.ofReal pBar₁) ≤
-      koranyiMixedLpNorm (hardyOp n (extremizerFn n p ε))
+        koranyiMixedLpNorm (fun η ↦ (extremizerFn n p ε η : ℂ))
+          (ENNReal.ofReal p) (ENNReal.ofReal pBar₁) ≤
+      koranyiMixedLpNorm (hardyOp n (fun η ↦ (extremizerFn n p ε η : ℂ)))
         (ENNReal.ofReal p) (ENNReal.ofReal pBar₂) := by
   have hp_pos : 0 < p := zero_lt_one.trans hp
   have hpBar₁_pos : 0 < pBar₁ := zero_lt_one.trans_le hpBar₁
@@ -435,17 +444,10 @@ theorem hardyOp_extremizer_lower {n : ℕ} {p pBar₁ pBar₂ ε : ℝ}
     (1 - 1 / p - ε / (2 * n + 2 : ℝ))
   let tailFn : HeisenbergGroupN n → ℝ := fun η ↦
     Set.indicator (Set.Ioi ε⁻¹) (fun r ↦ r ^ (-((2 * n + 2 : ℝ) / p + ε))) (koranyiNorm η)
-  have hpt : ∀ η : HeisenbergGroupN n, ‖(c₀ • tailFn) η‖ ≤ ‖hardyOp n (extremizerFn n p ε) η‖ := by
+  have hpt : ∀ η : HeisenbergGroupN n,
+      ‖(c₀ • tailFn) η‖ ≤ ‖hardyOp n (fun ζ ↦ (extremizerFn n p ε ζ : ℂ)) η‖ := by
     intro η
     simp only [Pi.smul_apply, smul_eq_mul]
-    have hH_nonneg : 0 ≤ hardyOp n (extremizerFn n p ε) η := by
-      by_cases hη : η = 1
-      · subst hη; simp
-      · rw [hardyOp_of_ne_one _ hη]
-        refine mul_nonneg (inv_nonneg.mpr (mul_nonneg ENNReal.toReal_nonneg
-          (Real.rpow_nonneg (koranyiNorm_nonneg η) _))) ?_
-        exact setIntegral_nonneg measurableSet_ball fun ζ _ ↦
-          extremizerProfile_nonneg (koranyiNorm_nonneg ζ)
     by_cases hnorm : ε⁻¹ < koranyiNorm η
     · let s : ℝ := (2 * n + 2 : ℝ) * (1 - 1 / p) - ε - 1
       have hinv1 : 1 < ε⁻¹ := (one_lt_inv₀ hε0).mpr hε_lt1
@@ -476,6 +478,10 @@ theorem hardyOp_extremizer_lower {n : ℕ} {p pBar₁ pBar₂ ε : ℝ}
                 (extremizerProfile_nonneg (mul_nonneg hr.1.le hη_pos.le))
                 (by positivity)
           _ = 2 * n + 2 := by ring
+      have hF_nonneg : 0 ≤ ∫ r in Set.Ioo (0 : ℝ) 1, F_int r :=
+        setIntegral_nonneg measurableSet_Ioo fun r hr ↦
+          mul_nonneg (mul_nonneg (by positivity) (pow_nonneg hr.1.le _))
+            (extremizerProfile_nonneg (mul_nonneg hr.1.le hη_pos.le))
       have hmono_set : ∫ r in Set.Ioo ε 1, F_int r ≤ ∫ r in Set.Ioo (0 : ℝ) 1, F_int r := by
         refine setIntegral_mono_set hF_int_on ?_
           (ae_of_all _ fun _ hx ↦ Set.Ioo_subset_Ioo_left hε0.le hx)
@@ -487,25 +493,25 @@ theorem hardyOp_extremizer_lower {n : ℕ} {p pBar₁ pBar₂ ε : ℝ}
           (fun r : ℝ ↦
             ((2 * n + 2 : ℝ) * koranyiNorm η ^ (-((2 * n + 2 : ℝ) / p + ε))) * r ^ s)
           (Set.Ioo ε 1) := fun r hr ↦ by
-          have hr_pos : 0 < r := lt_trans hε0 hr.1
-          have hprod1 : 1 < r * koranyiNorm η := by
-            calc (1 : ℝ) = ε * ε⁻¹ := (mul_inv_cancel₀ hε0.ne').symm
-              _ < r * koranyiNorm η := mul_lt_mul'' hr.1 hnorm hε0.le (inv_nonneg.mpr hε0.le)
-          have hmem1 : r * koranyiNorm η ∈ Set.Ioi (1 : ℝ) := hprod1
-          dsimp only [F_int]
-          rw [extremizerProfile_def, Set.indicator_of_mem hmem1,
-            Real.mul_rpow hr_pos.le hη_pos.le, ← Real.rpow_natCast r (2 * n + 1)]
-          calc (2 * n + 2 : ℝ) * r ^ ((2 * n + 1 : ℕ) : ℝ) *
-                (r ^ (-((2 * n + 2 : ℝ) / p + ε)) *
-                  koranyiNorm η ^ (-((2 * n + 2 : ℝ) / p + ε)))
-              = ((2 * n + 2 : ℝ) * koranyiNorm η ^ (-((2 * n + 2 : ℝ) / p + ε))) *
-                  (r ^ ((2 * n + 1 : ℕ) : ℝ) * r ^ (-((2 * n + 2 : ℝ) / p + ε))) := by ring
-            _ = ((2 * n + 2 : ℝ) * koranyiNorm η ^ (-((2 * n + 2 : ℝ) / p + ε))) * r ^ s := by
-                  rw [← Real.rpow_add hr_pos]
-                  congr 2
-                  dsimp only [s]
-                  push_cast
-                  ring
+        have hr_pos : 0 < r := lt_trans hε0 hr.1
+        have hprod1 : 1 < r * koranyiNorm η := by
+          calc (1 : ℝ) = ε * ε⁻¹ := (mul_inv_cancel₀ hε0.ne').symm
+            _ < r * koranyiNorm η := mul_lt_mul'' hr.1 hnorm hε0.le (inv_nonneg.mpr hε0.le)
+        have hmem1 : r * koranyiNorm η ∈ Set.Ioi (1 : ℝ) := hprod1
+        dsimp only [F_int]
+        rw [extremizerProfile_def, Set.indicator_of_mem hmem1,
+          Real.mul_rpow hr_pos.le hη_pos.le, ← Real.rpow_natCast r (2 * n + 1)]
+        calc (2 * n + 2 : ℝ) * r ^ ((2 * n + 1 : ℕ) : ℝ) *
+              (r ^ (-((2 * n + 2 : ℝ) / p + ε)) *
+                koranyiNorm η ^ (-((2 * n + 2 : ℝ) / p + ε)))
+            = ((2 * n + 2 : ℝ) * koranyiNorm η ^ (-((2 * n + 2 : ℝ) / p + ε))) *
+                (r ^ ((2 * n + 1 : ℕ) : ℝ) * r ^ (-((2 * n + 2 : ℝ) / p + ε))) := by ring
+          _ = ((2 * n + 2 : ℝ) * koranyiNorm η ^ (-((2 * n + 2 : ℝ) / p + ε))) * r ^ s := by
+                rw [← Real.rpow_add hr_pos]
+                congr 2
+                dsimp only [s]
+                push_cast
+                ring
       have hs_ne : s ≠ -1 := by
         dsimp only [s]; linarith
       have hzero : (0 : ℝ) ∉ Set.uIcc ε 1 := by
@@ -522,28 +528,39 @@ theorem hardyOp_extremizer_lower {n : ℕ} {p pBar₁ pBar₂ ε : ℝ}
         dsimp only [c₀]
         rw [hs_exp, ← hden_eq]
         field_simp [hq_ne, hden_pos.ne']
-      have hle_H : c₀ * tailFn η ≤ hardyOp n (extremizerFn n p ε) η := by
-        have hfn_eq : extremizerFn n p ε = fun ζ ↦ extremizerProfile n p ε (koranyiNorm ζ) :=
-          funext (extremizerFn_def n p ε)
-        rw [hfn_eq, hardyOp_radial_formula (measurable_extremizerProfile n p ε) hη, hsub_int]
-        exact hmono_set
+      have hH_val : hardyOp n (fun ζ ↦ (extremizerFn n p ε ζ : ℂ)) η =
+          ((∫ r in Set.Ioo (0 : ℝ) 1, F_int r : ℝ) : ℂ) := by
+        have hfn_eq : (fun ζ ↦ (extremizerFn n p ε ζ : ℂ)) =
+            fun ζ ↦ (extremizerProfile n p ε (koranyiNorm ζ) : ℂ) := rfl
+        rw [hfn_eq, hardyOp_radial_formula (g₀ := fun r : ℝ ↦ (extremizerProfile n p ε r : ℂ))
+          (Complex.continuous_ofReal.measurable.comp (measurable_extremizerProfile n p ε)) hη]
+        have hcongr : ∀ r : ℝ,
+            ((2 * n + 2 : ℝ) * r ^ (2 * n + 1)) •
+                (extremizerProfile n p ε (r * koranyiNorm η) : ℂ) =
+              ((F_int r : ℝ) : ℂ) := fun r ↦ by
+          dsimp only [F_int]
+          rw [Complex.real_smul, ← Complex.ofReal_mul]
+        simp_rw [hcongr]
+        exact integral_ofReal
       have h0_le : 0 ≤ c₀ * tailFn η :=
         mul_nonneg hc₀_nonneg
           (Set.indicator_nonneg (fun r _hr ↦ Real.rpow_nonneg (koranyiNorm_nonneg η) _) _)
-      rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg h0_le, abs_of_nonneg hH_nonneg]
-      exact hle_H
+      rw [hH_val, Complex.norm_real, Real.norm_eq_abs, Real.norm_eq_abs,
+        abs_of_nonneg h0_le, abs_of_nonneg hF_nonneg, hsub_int]
+      exact hmono_set
     · have hm : koranyiNorm η ∉ Set.Ioi ε⁻¹ := hnorm
       simp only [tailFn, Set.indicator_of_notMem hm, mul_zero, norm_zero, norm_nonneg]
   have htail_meas : AEStronglyMeasurable (c₀ • tailFn)
       (volume : Measure (HeisenbergGroupN n)) :=
     (measurable_const.mul (((measurable_id.pow_const _).indicator measurableSet_Ioi).comp
       measurable_koranyiNorm)).aestronglyMeasurable
-  have hmem_H : MemKoranyiMixedLp (hardyOp n (extremizerFn n p ε))
+  have hmem_H : MemKoranyiMixedLp (hardyOp n (fun η ↦ (extremizerFn n p ε η : ℂ)))
       (ENNReal.ofReal p) (ENNReal.ofReal pBar₂) :=
     (hardyOp_mixedLp_le hp hpBar₁ hpBar₂
-      (memKoranyiMixedLp_extremizerFn n hp_pos hε0 (ENNReal.ofReal pBar₁))).1
+      ((memKoranyiMixedLp_ofReal_iff _ _ _).mpr
+        (memKoranyiMixedLp_extremizerFn n hp_pos hε0 (ENNReal.ofReal pBar₁)))).1
   have hnorm_mono := koranyiMixedLpNorm_mono_ae
-    (f := c₀ • tailFn) (g := hardyOp n (extremizerFn n p ε))
+    (f := c₀ • tailFn) (g := hardyOp n (fun η ↦ (extremizerFn n p ε η : ℂ)))
     htail_meas (ae_of_all _ hpt) hmem_H.eKoranyiMixedLpNorm_ne_top
   have htail_norm : koranyiMixedLpNorm (c₀ • tailFn) (ENNReal.ofReal p) (ENNReal.ofReal pBar₂) =
       c₀ * (koranyiSphereArea n ^ (pBar₂⁻¹ - pBar₁⁻¹) * (ε ^ ε) *
@@ -558,12 +575,13 @@ theorem hardyOp_extremizer_lower {n : ℕ} {p pBar₁ pBar₂ ε : ℝ}
     congr 1
     exact tailRadialNorm_rpow n hp_pos hε0 hpBar₁_pos hpBar₂_pos
   rw [htail_norm] at hnorm_mono
+  rw [koranyiMixedLpNorm_ofReal]
   calc (ε ^ ε) * c₀ * koranyiSphereArea n ^ (pBar₂⁻¹ - pBar₁⁻¹) *
         koranyiMixedLpNorm (extremizerFn n p ε) (ENNReal.ofReal p) (ENNReal.ofReal pBar₁)
       = c₀ * (koranyiSphereArea n ^ (pBar₂⁻¹ - pBar₁⁻¹) * (ε ^ ε) *
           koranyiMixedLpNorm (extremizerFn n p ε) (ENNReal.ofReal p) (ENNReal.ofReal pBar₁)) := by
         ring
-    _ ≤ koranyiMixedLpNorm (hardyOp n (extremizerFn n p ε))
+    _ ≤ koranyiMixedLpNorm (hardyOp n (fun η ↦ (extremizerFn n p ε η : ℂ)))
           (ENNReal.ofReal p) (ENNReal.ofReal pBar₂) := hnorm_mono
 
 /-- **Sharp mixed radial–angular operator norm of $\mathcal{H}_h$ (Theorem 1, sphere-area form)**:
@@ -629,13 +647,16 @@ theorem hardyOp_sharp_bound {n : ℕ} {p pBar₁ pBar₂ : ℝ}
     simpa [c] using (tendsto_self_rpow_self_nhdsGT_zero.mul hquot).mul tendsto_const_nhds
   exact mixedOpNorm_eq_of_le_and_tendsto hp0 ENNReal.ofReal_ne_top hpBar₁_ne0
     (fun f hf ↦ (hardyOp_mixedLp_le hp hpBar₁ hpBar₂ hf).2)
-    hε₀ (fun ε ↦ extremizerFn n p ε) c
-    (fun ε hε0' _ ↦ memKoranyiMixedLp_extremizerFn n hp_pos hε0' _)
-    (fun ε hε0' _ ↦ koranyiMixedLpNorm_extremizerFn_ne_zero n hp_pos hε0' hpBar₁_pos)
+    hε₀ (fun ε η ↦ (extremizerFn n p ε η : ℂ)) c
+    (fun ε hε0' _ ↦ (memKoranyiMixedLp_ofReal_iff _ _ _).mpr
+      (memKoranyiMixedLp_extremizerFn n hp_pos hε0' _))
+    (fun ε hε0' _ ↦ by
+      rw [koranyiMixedLpNorm_ofReal]
+      exact koranyiMixedLpNorm_extremizerFn_ne_zero n hp_pos hε0' hpBar₁_pos)
     (fun ε hε0' hε1' ↦ hardyOp_extremizer_lower hp hpBar₁ hpBar₂ hε0' hε1')
     htend
 
-/-- **Theorem 1 (`\label{thm1}`, `main.tex:160-165`)**: closed-form Gamma-function expression
+/-- **Theorem 1 (`main.tex:160-165`)**: closed-form Gamma-function expression
 for the sharp mixed radial–angular operator norm of $\mathcal{H}_h$ for $n \ge 1$ and
 $1 < p, \bar p_1, \bar p_2 < \infty$:
 $$\|\mathcal{H}_h\|_{L^p_{|x|_h} L^{\bar p_1}_\theta(\mathbf{H}_n) \to
@@ -663,10 +684,10 @@ end HardyOperator
 section DualHardyOperator
 
 private lemma setIntegral_compl_ball_one_eq_integral_Ioi {n : ℕ}
-    {f : HeisenbergGroupN n → ℝ}
+    {f : HeisenbergGroupN n → ℂ}
     (hf : IntegrableOn f (Metric.ball (1 : HeisenbergGroupN n) 1)ᶜ volume) :
     ∫ ζ in (Metric.ball (1 : HeisenbergGroupN n) 1)ᶜ, f ζ =
-      ∫ r in Set.Ioi (1 : ℝ), r ^ (2 * n + 1) *
+      ∫ r in Set.Ioi (1 : ℝ), r ^ (2 * n + 1) •
         ∫ ω : Metric.sphere (1 : HeisenbergGroupN n) 1,
           f (dilation r (ω : HeisenbergGroupN n)) ∂koranyiSurfaceMeasure n := by
   have hint : Integrable ((Metric.ball (1 : HeisenbergGroupN n) 1)ᶜ.indicator f) volume :=
@@ -678,7 +699,7 @@ private lemma setIntegral_compl_ball_one_eq_integral_Ioi {n : ℕ}
         ∫ ω : Metric.sphere (1 : HeisenbergGroupN n) 1,
           (Metric.ball (1 : HeisenbergGroupN n) 1)ᶜ.indicator f
             (dilation r (ω : HeisenbergGroupN n)) ∂koranyiSurfaceMeasure n =
-        (Set.Ici (1 : ℝ)).indicator (fun r : ℝ ↦ r ^ (2 * n + 1) *
+        (Set.Ici (1 : ℝ)).indicator (fun r : ℝ ↦ r ^ (2 * n + 1) •
           ∫ ω : Metric.sphere (1 : HeisenbergGroupN n) 1,
             f (dilation r (ω : HeisenbergGroupN n)) ∂koranyiSurfaceMeasure n) r := by
     intro r hr
@@ -688,7 +709,7 @@ private lemma setIntegral_compl_ball_one_eq_integral_Ioi {n : ℕ}
       rw [mem_compl_iff, Metric.mem_ball, dist_one_right, koranyiNorm_dilation, abs_of_pos hr,
         koranyiNorm_coe_sphere, mul_one, not_lt]
     by_cases hr1 : 1 ≤ r
-    · rw [Set.indicator_of_mem (mem_Ici.mpr hr1), smul_eq_mul]
+    · rw [Set.indicator_of_mem (mem_Ici.mpr hr1)]
       simp_rw [Set.indicator_of_mem ((hmem _).mpr hr1)]
     · rw [Set.indicator_of_notMem (by simpa using hr1)]
       simp_rw [Set.indicator_of_notMem ((not_congr (hmem _)).mpr hr1)]
@@ -697,22 +718,22 @@ private lemma setIntegral_compl_ball_one_eq_integral_Ioi {n : ℕ}
     Set.inter_eq_right.mpr (Set.Ici_subset_Ioi.mpr zero_lt_one),
     Measure.restrict_congr_set Ioi_ae_eq_Ici.symm]
 
-private lemma integrableOn_compl_ball_one_radial_iff {n : ℕ} {φ : ℝ → ℝ} (hφ : Measurable φ) :
+private lemma integrableOn_compl_ball_one_radial_iff {n : ℕ} {φ : ℝ → ℂ} (hφ : Measurable φ) :
     IntegrableOn (fun ζ : HeisenbergGroupN n ↦ φ (koranyiNorm ζ))
         (Metric.ball (1 : HeisenbergGroupN n) 1)ᶜ volume ↔
-      IntegrableOn (fun r : ℝ ↦ r ^ (2 * n + 1) * φ r) (Set.Ioi (1 : ℝ)) volume := by
+      IntegrableOn (fun r : ℝ ↦ r ^ (2 * n + 1) • φ r) (Set.Ioi (1 : ℝ)) volume := by
   have hmeas1 : AEStronglyMeasurable (fun ζ : HeisenbergGroupN n ↦ φ (koranyiNorm ζ))
       (volume.restrict (Metric.ball (1 : HeisenbergGroupN n) 1)ᶜ) :=
     (hφ.comp measurable_koranyiNorm).aestronglyMeasurable
-  have hmeas2 : AEStronglyMeasurable (fun r : ℝ ↦ r ^ (2 * n + 1) * φ r)
+  have hmeas2 : AEStronglyMeasurable (fun r : ℝ ↦ r ^ (2 * n + 1) • φ r)
       (volume.restrict (Set.Ioi (1 : ℝ))) :=
-    ((measurable_id.pow_const _).mul hφ).aestronglyMeasurable
+    ((measurable_id.pow_const _).smul hφ).aestronglyMeasurable
   rw [IntegrableOn, Integrable, and_iff_right hmeas1, hasFiniteIntegral_iff_eNorm,
     IntegrableOn, Integrable, and_iff_right hmeas2, hasFiniteIntegral_iff_eNorm]
   have hlin : ∫⁻ ζ in (Metric.ball (1 : HeisenbergGroupN n) 1)ᶜ,
         ‖φ (koranyiNorm ζ)‖ₑ =
       ENNReal.ofReal (koranyiSphereArea n) *
-        ∫⁻ r in Set.Ioi (1 : ℝ), ‖r ^ (2 * n + 1) * φ r‖ₑ := by
+        ∫⁻ r in Set.Ioi (1 : ℝ), ‖r ^ (2 * n + 1) • φ r‖ₑ := by
     have hmeas_enorm : Measurable (fun ζ : HeisenbergGroupN n ↦ ‖φ (koranyiNorm ζ)‖ₑ) :=
       (hφ.comp measurable_koranyiNorm).eNorm
     rw [setLIntegral_compl_ball_eq_lintegral_Ioi hmeas_enorm zero_le_one]
@@ -721,7 +742,7 @@ private lemma integrableOn_compl_ball_one_radial_iff {n : ℕ} {φ : ℝ → ℝ
           ∫⁻ ω : Metric.sphere (1 : HeisenbergGroupN n) 1,
             ‖φ (koranyiNorm (dilation r (ω : HeisenbergGroupN n)))‖ₑ
             ∂koranyiSurfaceMeasure n =
-          ENNReal.ofReal (koranyiSphereArea n) * ‖r ^ (2 * n + 1) * φ r‖ₑ := by
+          ENNReal.ofReal (koranyiSphereArea n) * ‖r ^ (2 * n + 1) • φ r‖ₑ := by
       intro r hr
       have hr0 : 0 < r := lt_trans zero_lt_one hr
       have hconst : ∀ ω : Metric.sphere (1 : HeisenbergGroupN n) 1,
@@ -729,12 +750,12 @@ private lemma integrableOn_compl_ball_one_radial_iff {n : ℕ} {φ : ℝ → ℝ
         rw [koranyiNorm_dilation, abs_of_pos hr0, koranyiNorm_coe_sphere, mul_one]
       simp_rw [hconst, lintegral_const]
       rw [← ENNReal.ofReal_toReal (measure_ne_top (koranyiSurfaceMeasure n) Set.univ),
-        ← Measure.real, ← koranyiSphereArea_def, eNorm_mul, Real.eNorm_eq_ofReal_abs,
-        Real.eNorm_eq_ofReal_abs, abs_of_pos (pow_pos hr0 _)]
+        ← Measure.real, ← koranyiSphereArea_def, eNorm_smul, Real.eNorm_eq_ofReal_abs,
+        abs_of_pos (pow_pos hr0 _)]
       ring
     rw [setLIntegral_congr_fun measurableSet_Ioi hcongr,
-      lintegral_const_mul (f := fun r : ℝ ↦ ‖r ^ (2 * n + 1) * φ r‖ₑ) _
-        ((measurable_id.pow_const _).mul hφ).eNorm]
+      lintegral_const_mul (f := fun r : ℝ ↦ ‖r ^ (2 * n + 1) • φ r‖ₑ) _
+        ((measurable_id.pow_const _).smul hφ).eNorm]
   rw [hlin, ENNReal.mul_lt_top_iff]
   have hpos : (0 : ℝ≥0∞) < ENNReal.ofReal (koranyiSphereArea n) :=
     ENNReal.ofReal_pos.mpr (koranyiSphereArea_pos n)
@@ -745,72 +766,73 @@ private lemma integrableOn_compl_ball_one_radial_iff {n : ℕ} {φ : ℝ → ℝ
     · rw [hb0]; exact ENNReal.zero_lt_top
   · exact fun h ↦ Or.inl ⟨ENNReal.ofReal_lt_top, h⟩
 
-private lemma dualHardyOp_radial_formula {n : ℕ} {g₀ : ℝ → ℝ} (hg₀ : Measurable g₀)
+private lemma dualHardyOp_radial_formula {n : ℕ} {g₀ : ℝ → ℂ} (hg₀ : Measurable g₀)
     {η : HeisenbergGroupN n} (hη : η ≠ 1) :
     dualHardyOp n (fun ζ ↦ g₀ (koranyiNorm ζ)) η =
-      ∫ r in Set.Ioi (1 : ℝ), (2 * n + 2 : ℝ) * r⁻¹ * g₀ (r * koranyiNorm η) := by
+      ∫ r in Set.Ioi (1 : ℝ), ((2 * n + 2 : ℝ) * r⁻¹) • g₀ (r * koranyiNorm η) := by
   rw [dualHardyOp_eq_integral_compl_ball_one _ hη]
-  let φ : ℝ → ℝ := fun r ↦ r ^ (-(2 * n + 2 : ℝ)) * g₀ (koranyiNorm η * r)
+  let φ : ℝ → ℂ := fun r ↦ r ^ (-(2 * n + 2 : ℝ)) • g₀ (koranyiNorm η * r)
   have hφ : Measurable φ :=
-    (measurable_id.pow_const _).mul (hg₀.comp (measurable_const.mul measurable_id))
+    (measurable_id.pow_const _).smul (hg₀.comp (measurable_const.mul measurable_id))
   by_cases hint : IntegrableOn (fun ζ : HeisenbergGroupN n ↦ φ (koranyiNorm ζ))
       (Metric.ball (1 : HeisenbergGroupN n) 1)ᶜ volume
   · have hint' : IntegrableOn
         (fun ζ : HeisenbergGroupN n ↦
-          koranyiNorm ζ ^ (-(2 * n + 2 : ℝ)) * g₀ (koranyiNorm (dilation (koranyiNorm η) ζ)))
+          koranyiNorm ζ ^ (-(2 * n + 2 : ℝ)) • g₀ (koranyiNorm (dilation (koranyiNorm η) ζ)))
         (Metric.ball (1 : HeisenbergGroupN n) 1)ᶜ volume := by
       refine hint.congr_fun (fun ζ _ ↦ ?_) measurableSet_ball.compl
       dsimp only [φ]
       rw [koranyiNorm_dilation, abs_of_pos (koranyiNorm_pos_of_ne_one hη)]
     rw [setIntegral_compl_ball_one_eq_integral_Ioi hint']
     have hinner : ∀ r ∈ Set.Ioi (1 : ℝ),
-        r ^ (2 * n + 1) *
+        r ^ (2 * n + 1) •
           ∫ ω : Metric.sphere (1 : HeisenbergGroupN n) 1,
-            koranyiNorm (dilation r (ω : HeisenbergGroupN n)) ^ (-(2 * n + 2 : ℝ)) *
+            koranyiNorm (dilation r (ω : HeisenbergGroupN n)) ^ (-(2 * n + 2 : ℝ)) •
               g₀ (koranyiNorm (dilation (koranyiNorm η) (dilation r (ω : HeisenbergGroupN n))))
             ∂koranyiSurfaceMeasure n =
-          koranyiSphereArea n * (r⁻¹ * g₀ (r * koranyiNorm η)) := fun r hr ↦ by
+          koranyiSphereArea n • (r⁻¹ • g₀ (r * koranyiNorm η)) := fun r hr ↦ by
       have hr0 : 0 < r := lt_trans zero_lt_one hr
       have hconst : ∀ ω : Metric.sphere (1 : HeisenbergGroupN n) 1,
-          koranyiNorm (dilation r (ω : HeisenbergGroupN n)) ^ (-(2 * n + 2 : ℝ)) *
+          koranyiNorm (dilation r (ω : HeisenbergGroupN n)) ^ (-(2 * n + 2 : ℝ)) •
             g₀ (koranyiNorm (dilation (koranyiNorm η) (dilation r (ω : HeisenbergGroupN n)))) =
-            r ^ (-(2 * n + 2 : ℝ)) * g₀ (r * koranyiNorm η) := fun ω ↦ by
+            r ^ (-(2 * n + 2 : ℝ)) • g₀ (r * koranyiNorm η) := fun ω ↦ by
         rw [koranyiNorm_dilation, koranyiNorm_dilation, koranyiNorm_dilation,
           abs_of_pos (koranyiNorm_pos_of_ne_one hη), abs_of_pos hr0,
           koranyiNorm_coe_sphere, mul_one, mul_comm (koranyiNorm η) r]
-      simp_rw [hconst, integral_const, ← koranyiSphereArea_def, smul_eq_mul]
+      simp_rw [hconst, integral_const, ← koranyiSphereArea_def, smul_smul]
       have hpow : r ^ (2 * n + 1) * r ^ (-(2 * n + 2 : ℝ)) = r⁻¹ := by
         rw [← Real.rpow_natCast r (2 * n + 1), ← Real.rpow_add hr0, ← Real.rpow_neg_one r]
         congr 1
         push_cast
         ring
-      calc r ^ (2 * n + 1) *
-              (koranyiSphereArea n * (r ^ (-(2 * n + 2 : ℝ)) * g₀ (r * koranyiNorm η)))
-          = koranyiSphereArea n * ((r ^ (2 * n + 1) * r ^ (-(2 * n + 2 : ℝ))) *
-              g₀ (r * koranyiNorm η)) := by ring
-        _ = koranyiSphereArea n * (r⁻¹ * g₀ (r * koranyiNorm η)) := by rw [hpow]
-    rw [setIntegral_congr_fun measurableSet_Ioi hinner, ← integral_const_mul]
+      congr 1
+      calc r ^ (2 * n + 1) * (koranyiSphereArea n * r ^ (-(2 * n + 2 : ℝ)))
+          = koranyiSphereArea n * (r ^ (2 * n + 1) * r ^ (-(2 * n + 2 : ℝ))) := by ring
+        _ = koranyiSphereArea n * r⁻¹ := by rw [hpow]
+    rw [setIntegral_congr_fun measurableSet_Ioi hinner, ← integral_smul]
     refine setIntegral_congr_fun measurableSet_Ioi fun r _ ↦ ?_
-    rw [koranyiSphereArea_eq]
+    rw [koranyiSphereArea_eq, smul_smul, smul_smul]
+    congr 1
     have hvol_ne := unitKoranyiBallVol_toReal_ne_zero n
     field_simp [hvol_ne]
   · have hnot1 : ¬ IntegrableOn
         (fun ζ : HeisenbergGroupN n ↦
-          koranyiNorm ζ ^ (-(2 * n + 2 : ℝ)) * g₀ (koranyiNorm (dilation (koranyiNorm η) ζ)))
+          koranyiNorm ζ ^ (-(2 * n + 2 : ℝ)) • g₀ (koranyiNorm (dilation (koranyiNorm η) ζ)))
         (Metric.ball (1 : HeisenbergGroupN n) 1)ᶜ volume := by
       intro h1
       refine hint (h1.congr_fun (fun ζ _ ↦ ?_) measurableSet_ball.compl)
       dsimp only [φ]
       rw [koranyiNorm_dilation, abs_of_pos (koranyiNorm_pos_of_ne_one hη)]
     have hnot2 : ¬ IntegrableOn
-        (fun r : ℝ ↦ (2 * n + 2 : ℝ) * r⁻¹ * g₀ (r * koranyiNorm η))
+        (fun r : ℝ ↦ ((2 * n + 2 : ℝ) * r⁻¹) • g₀ (r * koranyiNorm η))
         (Set.Ioi (1 : ℝ)) volume := by
       intro h2
       refine hint ((integrableOn_compl_ball_one_radial_iff hφ).mpr ?_)
       have hscaled : IntegrableOn
-          (fun r : ℝ ↦ (2 * n + 2 : ℝ)⁻¹ * ((2 * n + 2 : ℝ) * r⁻¹ * g₀ (r * koranyiNorm η)))
+          (fun r : ℝ ↦
+            (2 * n + 2 : ℝ)⁻¹ • (((2 * n + 2 : ℝ) * r⁻¹) • g₀ (r * koranyiNorm η)))
           (Set.Ioi (1 : ℝ)) volume :=
-        h2.const_mul ((2 * n + 2 : ℝ)⁻¹)
+        h2.smul ((2 * n + 2 : ℝ)⁻¹)
       refine hscaled.congr_fun (fun r hr ↦ ?_) measurableSet_Ioi
       have hr0 : 0 < r := lt_trans zero_lt_one hr
       have hq_ne : (2 * n + 2 : ℝ) ≠ 0 := by positivity
@@ -820,19 +842,19 @@ private lemma dualHardyOp_radial_formula {n : ℕ} {g₀ : ℝ → ℝ} (hg₀ :
         push_cast
         ring
       dsimp only [φ]
-      rw [mul_comm (koranyiNorm η)]
-      calc (2 * n + 2 : ℝ)⁻¹ * ((2 * n + 2 : ℝ) * r⁻¹ * g₀ (r * koranyiNorm η))
-          = r⁻¹ * g₀ (r * koranyiNorm η) := by field_simp [hq_ne]
-        _ = r ^ (2 * n + 1) * (r ^ (-(2 * n + 2 : ℝ)) * g₀ (r * koranyiNorm η)) := by
-            rw [← mul_assoc, hpow]
-    rw [integral_undef hnot1, integral_undef hnot2, mul_zero]
+      rw [smul_smul, smul_smul, mul_comm (koranyiNorm η)]
+      congr 1
+      calc (2 * n + 2 : ℝ)⁻¹ * ((2 * n + 2 : ℝ) * r⁻¹)
+          = r⁻¹ := by field_simp [hq_ne]
+        _ = r ^ (2 * n + 1) * r ^ (-(2 * n + 2 : ℝ)) := hpow.symm
+    rw [integral_undef hnot1, integral_undef hnot2, smul_zero]
 
-private lemma aestronglyMeasurable_dualHardyOp {n : ℕ} {f : HeisenbergGroupN n → ℝ}
+private lemma aestronglyMeasurable_dualHardyOp {n : ℕ} {f : HeisenbergGroupN n → ℂ}
     {p pBar : ℝ≥0∞} (hp1 : 1 < p) (hp : p ≠ ∞) (hpBar : 1 ≤ pBar)
     (hf : MemKoranyiMixedLp f p pBar) :
     AEStronglyMeasurable (dualHardyOp n f) (volume : Measure (HeisenbergGroupN n)) := by
   classical
-  let fm : HeisenbergGroupN n → ℝ := hf.aestronglyMeasurable.mk f
+  let fm : HeisenbergGroupN n → ℂ := hf.aestronglyMeasurable.mk f
   have hfm_meas : Measurable fm := hf.aestronglyMeasurable.measurable_mk
   have hfm_ae : f =ᵐ[volume] fm := hf.aestronglyMeasurable.ae_eq_mk
   have hfm_mem : MemKoranyiMixedLp fm p pBar := hf.congr_ae hfm_ae
@@ -844,7 +866,7 @@ private lemma aestronglyMeasurable_dualHardyOp {n : ℕ} {f : HeisenbergGroupN n
       exact setIntegral_congr_ae measurableSet_ball.compl
         (hfm_ae.mono fun ζ h _ ↦ by simp [h])
   rw [hD_eq, ← dualHardyOp_koranyiSphericalMean hp1 hp hpBar hfm_mem]
-  let g₀ : ℝ → ℝ := fun r ↦ (koranyiSphereArea n)⁻¹ *
+  let g₀ : ℝ → ℂ := fun r ↦ (koranyiSphereArea n)⁻¹ •
     ∫ ω : Metric.sphere (1 : HeisenbergGroupN n) 1,
       fm (dilation r (ω : HeisenbergGroupN n)) ∂koranyiSurfaceMeasure n
   have hg₀_meas : Measurable g₀ := by
@@ -852,16 +874,17 @@ private lemma aestronglyMeasurable_dualHardyOp {n : ℕ} {f : HeisenbergGroupN n
         fm (dilation q.1 (q.2 : HeisenbergGroupN n))) :=
       hfm_meas.comp (continuous_dilation_prod.measurable.comp
         (measurable_fst.prodMk (measurable_subtype_coe.comp measurable_snd)))
-    exact measurable_const.mul hjoint.stronglyMeasurable.integral_prod_right'.measurable
+    exact (hjoint.stronglyMeasurable.integral_prod_right'
+      (ν := koranyiSurfaceMeasure n)).measurable.const_smul ((koranyiSphereArea n)⁻¹ : ℝ)
   have hg_eq : koranyiSphericalMean fm = fun η : HeisenbergGroupN n ↦ g₀ (koranyiNorm η) := by
-    ext η; simp [koranyiSphericalMean_def, g₀, smul_eq_mul]
+    ext η; simp [koranyiSphericalMean_def, g₀]
   rw [hg_eq]
-  let F : ℝ → ℝ := fun s ↦
-    ∫ r in Set.Ioi (1 : ℝ), (2 * n + 2 : ℝ) * r⁻¹ * g₀ (r * s)
+  let F : ℝ → ℂ := fun s ↦
+    ∫ r in Set.Ioi (1 : ℝ), ((2 * n + 2 : ℝ) * r⁻¹) • g₀ (r * s)
   have hF_meas : Measurable F := by
     have hjoint : Measurable (fun q : ℝ × ℝ ↦
-        (2 * n + 2 : ℝ) * q.2⁻¹ * g₀ (q.2 * q.1)) :=
-      (measurable_const.mul measurable_snd.inv).mul
+        ((2 * n + 2 : ℝ) * q.2⁻¹) • g₀ (q.2 * q.1)) :=
+      (measurable_const.mul measurable_snd.inv).smul
         (hg₀_meas.comp (measurable_snd.mul measurable_fst))
     exact hjoint.stronglyMeasurable.integral_prod_right'.measurable
   have hfun : dualHardyOp n (fun η : HeisenbergGroupN n ↦ g₀ (koranyiNorm η)) =
@@ -881,7 +904,7 @@ $$\|\mathcal{H}^*_h f\|_{L^p_{|x|_h} L^{\bar p_2}_\theta(\mathbf{H}_n)} \le
   \|f\|_{L^p_{|x|_h} L^{\bar p_1}_\theta(\mathbf{H}_n)}.$$ -/
 theorem dualHardyOp_mixedLp_le {n : ℕ} {p pBar₁ pBar₂ : ℝ}
     (hp : 1 < p) (hpBar₁ : 1 ≤ pBar₁) (hpBar₂ : 1 ≤ pBar₂)
-    {f : HeisenbergGroupN n → ℝ}
+    {f : HeisenbergGroupN n → ℂ}
     (hf : MemKoranyiMixedLp f (ENNReal.ofReal p) (ENNReal.ofReal pBar₁)) :
     MemKoranyiMixedLp (dualHardyOp n f) (ENNReal.ofReal p) (ENNReal.ofReal pBar₂) ∧
     koranyiMixedLpNorm (dualHardyOp n f) (ENNReal.ofReal p) (ENNReal.ofReal pBar₂) ≤
@@ -932,7 +955,7 @@ theorem dualHardyOp_mixedLp_le {n : ℕ} {p pBar₁ pBar₂ : ℝ}
     have hexp1 : -1 - (2 * (n : ℝ) + 2) / p + 1 = -((2 * (n : ℝ) + 2) / p) := by ring
     rw [hexp1, neg_div_neg_eq]
     field_simp [hp_ne, hq_ne]
-  have hrot : ∀ fm : HeisenbergGroupN n → ℝ, Measurable fm → f =ᵐ[volume] fm →
+  have hrot : ∀ fm : HeisenbergGroupN n → ℂ, Measurable fm → f =ᵐ[volume] fm →
       dualHardyOp n (koranyiSphericalMean fm) = dualHardyOp n f := fun fm _ hfm_ae ↦ by
     rw [dualHardyOp_koranyiSphericalMean hp1_lt ENNReal.ofReal_ne_top hpBar₁_ge1
       (hf.congr_ae hfm_ae)]
@@ -942,19 +965,19 @@ theorem dualHardyOp_mixedLp_le {n : ℕ} {p pBar₁ pBar₂ : ℝ}
     · rw [dualHardyOp_of_ne_one _ hη, dualHardyOp_of_ne_one _ hη]
       exact setIntegral_congr_ae measurableSet_ball.compl
         (hfm_ae.symm.mono fun ζ h _ ↦ by simp [h])
-  have hdom : ∀ (g₀ : ℝ → ℝ) (η : HeisenbergGroupN n), Measurable g₀ →
-      |dualHardyOp n (fun ζ ↦ g₀ (koranyiNorm ζ)) η| ≤
-        ∫ r, K r * |g₀ (lam r * koranyiNorm η)| ∂ν := fun g₀ η hg₀ ↦ by
+  have hdom : ∀ (g₀ : ℝ → ℂ) (η : HeisenbergGroupN n), Measurable g₀ →
+      ‖dualHardyOp n (fun ζ ↦ g₀ (koranyiNorm ζ)) η‖ ≤
+        ∫ r, K r * ‖g₀ (lam r * koranyiNorm η)‖ ∂ν := fun g₀ η hg₀ ↦ by
     by_cases hη : η = 1
-    · subst hη; simp only [dualHardyOp_one, abs_zero]
-      exact integral_nonneg fun r ↦ mul_nonneg (hK_nonneg r) (abs_nonneg _)
+    · subst hη; simp only [dualHardyOp_one, norm_zero]
+      exact integral_nonneg fun r ↦ mul_nonneg (hK_nonneg r) (norm_nonneg _)
     · rw [dualHardyOp_radial_formula hg₀ hη]
-      refine (abs_integral_le_integral_abs).trans (le_of_eq ?_)
+      refine (norm_integral_le_integral_norm _).trans (le_of_eq ?_)
       refine setIntegral_congr_fun measurableSet_Ioi fun r hr ↦ ?_
       have hr1 : 1 < r := hr
       have hr0 : 0 < r := lt_trans zero_lt_one hr1
-      simp only [K, lam, hr1, ↓reduceIte, abs_mul, abs_of_pos (by positivity : (0 : ℝ) < 2 * n + 2),
-        abs_of_pos (inv_pos.mpr hr0)]
+      simp only [K, lam, hr1, ↓reduceIte, norm_smul, Real.norm_eq_abs]
+      rw [abs_of_pos (mul_pos (by positivity : (0 : ℝ) < 2 * n + 2) (inv_pos.mpr hr0))]
   obtain ⟨hmem, hle⟩ := radialKernel_mixedLp_bound hp hpBar₁ hpBar₂ hK_meas hK_nonneg
     hlam_meas hlam_pos hK_int hf (aestronglyMeasurable_dualHardyOp hp1_lt ENNReal.ofReal_ne_top
       hpBar₁_ge1 hf) hrot hdom
@@ -975,8 +998,9 @@ theorem dualHardyOp_extremizer_lower {n : ℕ} {p pBar₁ pBar₂ ε : ℝ}
     (hp : 1 < p) (hpBar₁ : 1 ≤ pBar₁) (hpBar₂ : 1 ≤ pBar₂) (hε0 : 0 < ε) :
     (p / (1 + p * ε / (2 * n + 2 : ℝ))) *
         koranyiSphereArea n ^ (pBar₂⁻¹ - pBar₁⁻¹) *
-        koranyiMixedLpNorm (extremizerFn n p ε) (ENNReal.ofReal p) (ENNReal.ofReal pBar₁) ≤
-      koranyiMixedLpNorm (dualHardyOp n (extremizerFn n p ε))
+        koranyiMixedLpNorm (fun η ↦ (extremizerFn n p ε η : ℂ))
+          (ENNReal.ofReal p) (ENNReal.ofReal pBar₁) ≤
+      koranyiMixedLpNorm (dualHardyOp n (fun η ↦ (extremizerFn n p ε η : ℂ)))
         (ENNReal.ofReal p) (ENNReal.ofReal pBar₂) := by
   have hp_pos : 0 < p := zero_lt_one.trans hp
   have hpBar₁_pos : 0 < pBar₁ := zero_lt_one.trans_le hpBar₁
@@ -985,18 +1009,10 @@ theorem dualHardyOp_extremizer_lower {n : ℕ} {p pBar₁ pBar₂ ε : ℝ}
   have hc₀_nonneg : 0 ≤ c₀ := by
     dsimp only [c₀]; positivity
   have hpt : ∀ η : HeisenbergGroupN n,
-      ‖(c₀ • extremizerFn n p ε) η‖ ≤ ‖dualHardyOp n (extremizerFn n p ε) η‖ := by
+      ‖(c₀ • extremizerFn n p ε) η‖ ≤
+        ‖dualHardyOp n (fun ζ ↦ (extremizerFn n p ε ζ : ℂ)) η‖ := by
     intro η
     simp only [Pi.smul_apply, smul_eq_mul]
-    have hD_nonneg : 0 ≤ dualHardyOp n (extremizerFn n p ε) η := by
-      by_cases hη : η = 1
-      · subst hη; simp
-      · rw [dualHardyOp_of_ne_one _ hη]
-        refine setIntegral_nonneg measurableSet_ball.compl fun ζ _ ↦
-          mul_nonneg (inv_nonneg.mpr (mul_nonneg ENNReal.toReal_nonneg
-            (Real.rpow_nonneg (koranyiNorm_nonneg ζ) _))) ?_
-        rw [extremizerFn_def]
-        exact extremizerProfile_nonneg (koranyiNorm_nonneg ζ)
     by_cases hnorm : 1 < koranyiNorm η
     · have hη_pos : 0 < koranyiNorm η := lt_trans zero_lt_one hnorm
       have hη : η ≠ 1 := fun h ↦ by subst h; simp at hη_pos
@@ -1027,12 +1043,25 @@ theorem dualHardyOp_extremizer_lower {n : ℕ} {p pBar₁ pBar₂ ε : ℝ}
               congr 2
       have hexp_lt : -1 - ((2 * n + 2 : ℝ) / p + ε) < -1 := by
         linarith [div_pos (by positivity : (0 : ℝ) < 2 * n + 2) hp_pos]
-      have hD_eq : dualHardyOp n (extremizerFn n p ε) η = c₀ * extremizerFn n p ε η := by
-        have hrad_eq : dualHardyOp n (extremizerFn n p ε) η =
-            dualHardyOp n (fun ζ ↦ extremizerProfile n p ε (koranyiNorm ζ)) η := rfl
-        rw [hrad_eq, dualHardyOp_radial_formula (measurable_extremizerProfile n p ε) hη,
-          setIntegral_congr_fun measurableSet_Ioi hcongr, integral_const_mul,
+      have hD_eq : dualHardyOp n (fun ζ ↦ (extremizerFn n p ε ζ : ℂ)) η =
+          ((c₀ * extremizerFn n p ε η : ℝ) : ℂ) := by
+        have hrad_eq : dualHardyOp n (fun ζ ↦ (extremizerFn n p ε ζ : ℂ)) η =
+            dualHardyOp n (fun ζ ↦ (extremizerProfile n p ε (koranyiNorm ζ) : ℂ)) η := rfl
+        rw [hrad_eq, dualHardyOp_radial_formula (g₀ := fun r : ℝ ↦ (extremizerProfile n p ε r : ℂ))
+          (Complex.continuous_ofReal.measurable.comp (measurable_extremizerProfile n p ε)) hη]
+        have hsmul_eq : ∀ r : ℝ,
+            ((2 * n + 2 : ℝ) * r⁻¹) • (extremizerProfile n p ε (r * koranyiNorm η) : ℂ) =
+              (((2 * n + 2 : ℝ) * r⁻¹ * extremizerProfile n p ε (r * koranyiNorm η) : ℝ) : ℂ) :=
+          fun r ↦ by rw [Complex.real_smul, ← Complex.ofReal_mul]
+        simp_rw [hsmul_eq]
+        rw [show (∫ r in Set.Ioi (1 : ℝ),
+              (((2 * n + 2 : ℝ) * r⁻¹ * extremizerProfile n p ε (r * koranyiNorm η) : ℝ) : ℂ)) =
+            ((∫ r in Set.Ioi (1 : ℝ),
+              (2 * n + 2 : ℝ) * r⁻¹ * extremizerProfile n p ε (r * koranyiNorm η) : ℝ) : ℂ)
+            from integral_ofReal]
+        rw [setIntegral_congr_fun measurableSet_Ioi hcongr, integral_const_mul,
           integral_rpow_Ioi_of_lt hexp_lt zero_lt_one, Real.one_rpow, hex_val]
+        congr 1
         have hp_ne : p ≠ 0 := hp_pos.ne'
         have hq_ne : (2 * n + 2 : ℝ) ≠ 0 := by positivity
         have hden_ne : 1 + p * ε / (2 * n + 2 : ℝ) ≠ 0 := by positivity
@@ -1041,17 +1070,18 @@ theorem dualHardyOp_extremizer_lower {n : ℕ} {p pBar₁ pBar₂ ε : ℝ}
         rw [hexp1, neg_div_neg_eq]
         dsimp only [c₀]
         field_simp [hp_ne, hq_ne, hden_ne]
-      rw [hD_eq]
+      rw [hD_eq, Complex.norm_real]
     · have hm1 : koranyiNorm η ∉ Set.Ioi (1 : ℝ) := hnorm
       rw [extremizerFn_def, extremizerProfile_def, Set.indicator_of_notMem hm1,
         mul_zero, norm_zero]
       exact norm_nonneg _
-  have hmem_D : MemKoranyiMixedLp (dualHardyOp n (extremizerFn n p ε))
+  have hmem_D : MemKoranyiMixedLp (dualHardyOp n (fun η ↦ (extremizerFn n p ε η : ℂ)))
       (ENNReal.ofReal p) (ENNReal.ofReal pBar₂) :=
     (dualHardyOp_mixedLp_le hp hpBar₁ hpBar₂
-      (memKoranyiMixedLp_extremizerFn n hp_pos hε0 (ENNReal.ofReal pBar₁))).1
+      ((memKoranyiMixedLp_ofReal_iff _ _ _).mpr
+        (memKoranyiMixedLp_extremizerFn n hp_pos hε0 (ENNReal.ofReal pBar₁)))).1
   have hnorm_mono := koranyiMixedLpNorm_mono_ae
-    (f := c₀ • extremizerFn n p ε) (g := dualHardyOp n (extremizerFn n p ε))
+    (f := c₀ • extremizerFn n p ε) (g := dualHardyOp n (fun η ↦ (extremizerFn n p ε η : ℂ)))
     ((measurable_const.mul (measurable_extremizerFn n p ε)).aestronglyMeasurable)
     (ae_of_all _ hpt) hmem_D.eKoranyiMixedLpNorm_ne_top
   rw [koranyiMixedLpNorm_const_smul c₀ (measurable_extremizerFn n p ε).aestronglyMeasurable,
@@ -1059,6 +1089,7 @@ theorem dualHardyOp_extremizer_lower {n : ℕ} {p pBar₁ pBar₂ ε : ℝ}
     Real.norm_eq_abs, abs_of_nonneg hc₀_nonneg] at hnorm_mono
   have harea_ne : koranyiSphereArea n ^ pBar₁⁻¹ ≠ 0 :=
     (Real.rpow_pos_of_pos (koranyiSphereArea_pos n) _).ne'
+  rw [koranyiMixedLpNorm_ofReal]
   calc c₀ * koranyiSphereArea n ^ (pBar₂⁻¹ - pBar₁⁻¹) *
         koranyiMixedLpNorm (extremizerFn n p ε) (ENNReal.ofReal p) (ENNReal.ofReal pBar₁)
       = c₀ * koranyiSphereArea n ^ (pBar₂⁻¹ - pBar₁⁻¹) *
@@ -1067,7 +1098,7 @@ theorem dualHardyOp_extremizer_lower {n : ℕ} {p pBar₁ pBar₂ ε : ℝ}
     _ = c₀ * (koranyiSphereArea n ^ pBar₂⁻¹ * (p * ε) ^ (-(1 / p))) := by
         rw [Real.rpow_sub (koranyiSphereArea_pos n)]
         field_simp [harea_ne]
-    _ ≤ koranyiMixedLpNorm (dualHardyOp n (extremizerFn n p ε))
+    _ ≤ koranyiMixedLpNorm (dualHardyOp n (fun η ↦ (extremizerFn n p ε η : ℂ)))
           (ENNReal.ofReal p) (ENNReal.ofReal pBar₂) := hnorm_mono
 
 /-- **Sharp mixed radial–angular operator norm of $\mathcal{H}^*_h$ (Theorem 2, sphere-area form)**:
@@ -1098,13 +1129,16 @@ theorem dualHardyOp_sharp_bound {n : ℕ} {p pBar₁ pBar₂ : ℝ}
     exact hquot.mul tendsto_const_nhds
   exact mixedOpNorm_eq_of_le_and_tendsto hp0 ENNReal.ofReal_ne_top hpBar₁_ne0
     (fun f hf ↦ (dualHardyOp_mixedLp_le hp hpBar₁ hpBar₂ hf).2)
-    zero_lt_one (fun ε ↦ extremizerFn n p ε) c
-    (fun ε hε0' _ ↦ memKoranyiMixedLp_extremizerFn n hp_pos hε0' _)
-    (fun ε hε0' _ ↦ koranyiMixedLpNorm_extremizerFn_ne_zero n hp_pos hε0' hpBar₁_pos)
+    zero_lt_one (fun ε η ↦ (extremizerFn n p ε η : ℂ)) c
+    (fun ε hε0' _ ↦ (memKoranyiMixedLp_ofReal_iff _ _ _).mpr
+      (memKoranyiMixedLp_extremizerFn n hp_pos hε0' _))
+    (fun ε hε0' _ ↦ by
+      rw [koranyiMixedLpNorm_ofReal]
+      exact koranyiMixedLpNorm_extremizerFn_ne_zero n hp_pos hε0' hpBar₁_pos)
     (fun ε hε0' _ ↦ dualHardyOp_extremizer_lower hp hpBar₁ hpBar₂ hε0')
     htend
 
-/-- **Theorem 2 (`\label{thm2}`, `main.tex:166-171`)**: closed-form Gamma-function expression
+/-- **Theorem 2 (`main.tex:166-171`)**: closed-form Gamma-function expression
 for the sharp mixed radial–angular operator norm of $\mathcal{H}^*_h$ for $n \ge 1$ and
 $1 < p, \bar p_1, \bar p_2 < \infty$:
 $$\|\mathcal{H}^*_h\|_{L^p_{|x|_h} L^{\bar p_1}_\theta(\mathbf{H}_n) \to

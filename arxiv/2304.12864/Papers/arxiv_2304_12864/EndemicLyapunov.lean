@@ -43,7 +43,7 @@ SIRS models with non monotone incidence function and various mortality rates*, `
 
 * Source file: `Stability_Analysis_2023.tex` (`arXiv:2304.12864v1`).
 * Section 6, Subsection 6.2: quadratic–Volterra Lyapunov function $V(S, I)$, rational
-  cancellation along `\eqref{dd}` to the negative-definite dissipation formula $V'(S, I)$, and
+  cancellation along Eq. (2.5) to the negative-definite dissipation formula $V'(S, I)$, and
   zero-dissipation characterization $V' = 0 \iff (S, I) = (S^*, I^*)$.
 
 ## Formalization Notes

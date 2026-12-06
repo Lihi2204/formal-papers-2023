@@ -26,8 +26,8 @@ theorems of Section 5 of Gunther Bidlingmaier, *Greedy Minimum-Energy Scheduling
 - `fillWhile`, `fill` (recursing over all unclosed child valleys `V' ∈ childValleys V`, repairing
   the internal-only recursion at `main.tex:543`), `realignDown`, `realign`, and `realPattern`
   (`S_real`).
-- **Lemma `lemma:invariant`** (`lemma_invariant`, `main.tex:562–582, 855–990`) for all valleys
-  `V` with `crit(V) ≥ 2`.
+- **Lemma `lemma:invariant`** (`IsRealignStep`, `lemma_invariant`, `main.tex:562–582, 855–990`)
+  at every reachable step of Algorithm 2 for all valleys `V` with `crit(V) ≥ 2`.
 - **Lemma `lemma:s_real`** (`lemma_s_real`, `main.tex:584–586, 992–998`).
 - **Lemma `lemma:phi_prop`** (`lemma_phi_prop`, `main.tex:588–602`).
 - **Lemma `lemma:engagements`** (`lemma_engagements`, `main.tex:608–633`).
@@ -165,8 +165,113 @@ noncomputable def realPattern {J : Type*} [Fintype J] {I : Instance J}
 /-- Semantic equation for `realPattern`. -/
 theorem realPattern_eq_realign_busy {J : Type*} [Fintype J] {I : Instance J}
     (C : CriticalSetFamily I) (p : Fin I.numProcs) (t : Fin (I.horizon + 1)) :
-    realPattern C p t = (realign C).busy p t := by
-  rfl
+    realPattern C p t = (realign C).busy p t := by rfl
+
+/-- States visited during the `while`-loop `fillWhile C k hk1 hkm V st`. -/
+noncomputable def FillWhileVisits {J : Type*} [Fintype J] {I : Instance J}
+    (C : CriticalSetFamily I) (k : ℕ) (hk1 : 1 ≤ k) (hkm : k ≤ I.numProcs)
+    (V : TimeInterval I.horizon) (st target : RealignState I) : Prop := by
+  classical
+  let pk : Fin I.numProcs := ⟨k - 1, by omega⟩
+  exact target = st ∨
+    if hbad : ∃ B : TimeInterval I.horizon, IsLowDensityBusy C st k hk1 hkm V B then
+      let B := Classical.choose hbad
+      let c := C.critInterval V
+      if hl : ∃ U : TimeInterval I.horizon, C.leftValley c B = some U ∧ 0 < st.sup U ∧
+          idleCount ((closeValley st k hk1 hkm U).busy pk) < idleCount (st.busy pk) then
+        FillWhileVisits C k hk1 hkm V (closeValley st k hk1 hkm (Classical.choose hl)) target
+      else if hr : ∃ U : TimeInterval I.horizon, C.rightValley c B = some U ∧ 0 < st.sup U ∧
+          idleCount ((closeValley st k hk1 hkm U).busy pk) < idleCount (st.busy pk) then
+        FillWhileVisits C k hk1 hkm V (closeValley st k hk1 hkm (Classical.choose hr)) target
+      else False
+    else False
+termination_by idleCount (st.busy ⟨k - 1, by omega⟩)
+decreasing_by
+  all_goals first | exact (Classical.choose_spec hl).2.2 | exact (Classical.choose_spec hr).2.2
+
+/-- Every `fillWhile` call visits its starting state `st`. -/
+theorem fillWhileVisits_self {J : Type*} [Fintype J] {I : Instance J}
+    (C : CriticalSetFamily I) (k : ℕ) (hk1 : 1 ≤ k) (hkm : k ≤ I.numProcs)
+    (V : TimeInterval I.horizon) (st : RealignState I) :
+    FillWhileVisits C k hk1 hkm V st st := by
+  rw [FillWhileVisits.eq_1 C]; exact Or.inl (rfl : st = st)
+
+/-- States visited during the recursive `fill C k hk1 hkm V st` call. -/
+noncomputable def FillVisits {J : Type*} [Fintype J] {I : Instance J}
+    (C : CriticalSetFamily I) (k : ℕ) (hk1 : 1 ≤ k) (hkm : k ≤ I.numProcs)
+    (V : TimeInterval I.horizon) (st target : RealignState I) : Prop := by
+  classical
+  exact if h2 : 2 ≤ C.critInterval V then
+    let st₁ := fillWhile C k hk1 hkm V st
+    let children := ((C.childValleys V).filter fun V' ↦
+      V' ∉ st₁.closedOn k ∧ C.critInterval V' < C.critInterval V).toList
+    let rec go : (L : List (TimeInterval I.horizon)) →
+        (∀ V' ∈ L, C.critInterval V' < C.critInterval V) → RealignState I → Prop
+      | [], _, acc => target = acc
+      | V' :: Vs, hlt, acc =>
+        FillVisits C k hk1 hkm V' acc target ∨
+        go Vs (fun W hW ↦ hlt W (List.mem_cons_of_mem V' hW)) (fill C k hk1 hkm V' acc)
+    termination_by L _ _ => (2 * C.critInterval V, L.length)
+    decreasing_by
+      · exact Prod.Lex.left _ _ (by have := hlt V' (List.mem_cons_self ..); omega)
+      · exact Prod.Lex.right _ (Nat.lt_succ_self _)
+    FillWhileVisits C k hk1 hkm V st target ∨
+    go children (fun V' hV' ↦ (Finset.mem_filter.mp (Finset.mem_toList.mp hV')).2.2) st₁
+  else target = st
+termination_by (2 * C.critInterval V + 1, 0)
+decreasing_by exact Prod.Lex.left _ _ (by omega)
+
+/-- Every `fill` call visits its starting state `st`. -/
+theorem fillVisits_self {J : Type*} [Fintype J] {I : Instance J}
+    (C : CriticalSetFamily I) (k : ℕ) (hk1 : 1 ≤ k) (hkm : k ≤ I.numProcs)
+    (V : TimeInterval I.horizon) (st : RealignState I) :
+    FillVisits C k hk1 hkm V st st := by
+  rw [FillVisits.eq_1]; split_ifs
+  exacts [Or.inl (fillWhileVisits_self C k hk1 hkm V st), rfl]
+
+/-- States visited during `realignDown C k hkm st`. -/
+noncomputable def RealignVisits {J : Type*} [Fintype J] {I : Instance J}
+    (C : CriticalSetFamily I) :
+    (k : ℕ) → k ≤ I.numProcs → RealignState I → RealignState I → Prop
+  | 0, _, st, target => target = st
+  | k + 1, hkm, st, target =>
+    let stFilled := fill C (k + 1) (Nat.succ_pos k) hkm (TimeInterval.full I.horizon) st
+    let stNext := finishProc stFilled
+    FillVisits C (k + 1) (Nat.succ_pos k) hkm (TimeInterval.full I.horizon) st target ∨
+      RealignVisits C k (by omega) stNext target
+
+/-- Every `realignDown` call visits its starting state `st`. -/
+theorem realignVisits_self {J : Type*} [Fintype J] {I : Instance J}
+    (C : CriticalSetFamily I) :
+    ∀ (k : ℕ) (hkm : k ≤ I.numProcs) (st : RealignState I), RealignVisits C k hkm st st := fun
+  | 0, _, st => (rfl : st = st)
+  | k + 1, hkm, st => Or.inl (fillVisits_self C (k + 1) (Nat.succ_pos k) hkm _ st)
+
+/-- Every `realignDown` call visits its returned terminal state. -/
+theorem realignVisits_realignDown {J : Type*} [Fintype J] {I : Instance J}
+    (C : CriticalSetFamily I) :
+    ∀ (k : ℕ) (hkm : k ≤ I.numProcs) (st : RealignState I),
+      RealignVisits C k hkm st (realignDown C k hkm st) := fun
+  | 0, _, st => (rfl : st = st)
+  | k + 1, hkm, st => Or.inr (realignVisits_realignDown C k (by omega) _)
+
+/-- Predicate characterizing every state visited during Algorithm 2 (`alg:real`) starting from
+`RealignState.init C` (`main.tex:562–573`). -/
+noncomputable def IsRealignStep {J : Type*} [Fintype J] {I : Instance J}
+    (C : CriticalSetFamily I) (st : RealignState I) : Prop :=
+  RealignVisits C I.numProcs le_rfl (RealignState.init C) st
+
+/-- The initial state `RealignState.init C` is a reachable step of Algorithm 2. -/
+theorem isRealignStep_init {J : Type*} [Fintype J] {I : Instance J}
+    (C : CriticalSetFamily I) :
+    IsRealignStep C (RealignState.init C) :=
+  realignVisits_self C I.numProcs le_rfl (RealignState.init C)
+
+/-- The terminal state `realign C` is a reachable step of Algorithm 2. -/
+theorem isRealignStep_realign {J : Type*} [Fintype J] {I : Instance J}
+    (C : CriticalSetFamily I) :
+    IsRealignStep C (realign C) :=
+  realignVisits_realignDown C I.numProcs le_rfl (RealignState.init C)
 
 /-! ### Auxiliary Invariants for `fillWhile`, `fill`, and `realignDown` -/
 
@@ -523,7 +628,9 @@ private theorem fillWhile_spec {J : Type*} [Fintype J] {I : Instance J} {C : Cri
       ClosedOnBusyAndNeighbors st' k hk1 hkm ∧
       LocalChangeIn st st' k hk1 hkm V ∧
       (∀ U ∈ st'.closedOn k, Disjoint U.toFinset V.toFinset ∨ C.IsChildValley V U) ∧
-      (∀ B : TimeInterval I.horizon, ¬ IsLowDensityBusy C st' k hk1 hkm V B) := by
+      (∀ B : TimeInterval I.horizon, ¬ IsLowDensityBusy C st' k hk1 hkm V B) ∧
+      (∀ target : RealignState I,
+        FillWhileVisits C k hk1 hkm V st target → RealignInv C st₀ target) := by
   intro st
   induction hrem : idleCount (st.busy ⟨k - 1, by omega⟩) using Nat.strongRecOn generalizing st with
   | ind n ih =>
@@ -610,8 +717,13 @@ private theorem fillWhile_spec {J : Type*} [Fintype J] {I : Instance J} {C : Cri
         have hrec := ih (idleCount ((closeValley st k hk1 hkm (Classical.choose hl)).busy pk))
           (hrem ▸ h1.1) (closeValley st k hk1 hkm (Classical.choose hl)) rfl
           h1.2.1 (hk_eq.trans (closeValley_curProc ..).symm) h1.2.2.1 h1.2.2.2.2
-        exact ⟨hrec.1, hrec.2.1, localChangeIn_trans h1.2.2.2.1 hrec.2.2.1,
-          hrec.2.2.2.1, hrec.2.2.2.2⟩
+        refine ⟨hrec.1, hrec.2.1, localChangeIn_trans h1.2.2.2.1 hrec.2.2.1,
+          hrec.2.2.2.1, hrec.2.2.2.2.1, fun target hvis ↦ ?_⟩
+        rw [FillWhileVisits.eq_1] at hvis
+        rcases hvis with rfl | hvis
+        · exact hinv
+        · rw [dite_eq_left hbad] at hvis; dsimp only at hvis
+          rw [dite_eq_left hl] at hvis; exact hrec.2.2.2.2.2 target hvis
       · rw [dite_eq_right hl]
         have hr : ∃ U : TimeInterval I.horizon, C.rightValley (C.critInterval V) B = some U ∧
             0 < st.sup U ∧
@@ -648,11 +760,21 @@ private theorem fillWhile_spec {J : Type*} [Fintype J] {I : Instance J} {C : Cri
         have hrec := ih (idleCount ((closeValley st k hk1 hkm (Classical.choose hr)).busy pk))
           (hrem ▸ h1.1) (closeValley st k hk1 hkm (Classical.choose hr)) rfl
           h1.2.1 (hk_eq.trans (closeValley_curProc ..).symm) h1.2.2.1 h1.2.2.2.2
-        exact ⟨hrec.1, hrec.2.1, localChangeIn_trans h1.2.2.2.1 hrec.2.2.1,
-          hrec.2.2.2.1, hrec.2.2.2.2⟩
+        refine ⟨hrec.1, hrec.2.1, localChangeIn_trans h1.2.2.2.1 hrec.2.2.1,
+          hrec.2.2.2.1, hrec.2.2.2.2.1, fun target hvis ↦ ?_⟩
+        rw [FillWhileVisits.eq_1] at hvis
+        rcases hvis with rfl | hvis
+        · exact hinv
+        · rw [dite_eq_left hbad] at hvis; dsimp only at hvis
+          rw [dite_eq_right hl, dite_eq_left hr] at hvis; exact hrec.2.2.2.2.2 target hvis
     · rw [dite_eq_right hbad]
       push Not at hbad
-      exact ⟨hinv, hcb, localChangeIn_refl st k hk1 hkm V, hclosed_struct, hbad⟩
+      refine ⟨hinv, hcb, localChangeIn_refl st k hk1 hkm V, hclosed_struct, hbad,
+        fun target hvis ↦ ?_⟩
+      rw [FillWhileVisits.eq_1] at hvis
+      rcases hvis with rfl | hvis
+      · exact hinv
+      · rw [dite_eq_right (not_exists.mpr hbad)] at hvis; exact False.elim hvis
 
 /-- Target property established by `fill(k, V)` on every unclosed sub-valley `W ⊆ V` with
 `2 ≤ crit(W)`. -/
@@ -731,7 +853,9 @@ private theorem fill_spec {J : Type*} [Fintype J] {I : Instance J} {C : Critical
       RealignInv C st₀ st' ∧
       ClosedOnBusyAndNeighbors st' k hk1 hkm ∧
       LocalChangeIn st st' k hk1 hkm V ∧
-      PhiPropIn C st' k hk1 hkm V := by
+      PhiPropIn C st' k hk1 hkm V ∧
+      (∀ target : RealignState I,
+        FillVisits C k hk1 hkm V st target → RealignInv C st₀ target) := by
   intro V
   induction hc : C.critInterval V using Nat.strongRecOn generalizing V with
   | ind c ih =>
@@ -760,15 +884,19 @@ private theorem fill_spec {J : Type*} [Fintype J] {I : Instance J} {C : Critical
           LocalChangeIn acc acc' k hk1 hkm V ∧
           (∀ V' ∈ L, PhiPropIn C acc' k hk1 hkm V') ∧
           (∀ s ∈ C.set (C.critInterval V),
-            acc'.busy ⟨k - 1, by omega⟩ s = acc.busy ⟨k - 1, by omega⟩ s) := by
+            acc'.busy ⟨k - 1, by omega⟩ s = acc.busy ⟨k - 1, by omega⟩ s) ∧
+          (∀ target : RealignState I,
+            FillVisits.go C k hk1 hkm V target L hlt acc → RealignInv C st₀ target) := by
         intro L
         induction L with
         | nil =>
           intro hlt _ _ acc hinvA hkA hcbA _
           dsimp only
           rw [fill.go.eq_1]
-          exact ⟨hinvA, hcbA, localChangeIn_refl acc k hk1 hkm V, (fun _ h ↦ by cases h),
-            fun _ _ ↦ rfl⟩
+          refine ⟨hinvA, hcbA, localChangeIn_refl acc k hk1 hkm V, (fun _ h ↦ by cases h),
+            (fun _ _ ↦ rfl), fun target hvis ↦ ?_⟩
+          rw [FillVisits.go.eq_1] at hvis
+          exact hvis ▸ hinvA
         | cons V' Vs ihL =>
           intro hlt hnodup hchL acc hinvA hkA hcbA hunentL
           dsimp only
@@ -837,7 +965,7 @@ private theorem fill_spec {J : Type*} [Fintype J] {I : Instance J} {C : Critical
               exact hfX.2.2.1.2.2.2 p s (hs X (List.mem_cons_self ..))
           refine ⟨hrec.1, hrec.2.1,
             localChangeIn_trans (localChangeIn_mono_valley hV'_props.1 hfill1.2.2.1) hrec.2.2.1,
-            fun W hW ↦ ?_, fun s hsC ↦ ?_⟩
+            fun W hW ↦ ?_, fun s hsC ↦ ?_, fun target hvis ↦ ?_⟩
           · rcases List.mem_cons.mp hW with hWV' | hW_Vs
             · rw [hWV']
               -- `PhiPropIn` on `V'` transferred from `acc1` to `acc'`!
@@ -894,10 +1022,14 @@ private theorem fill_spec {J : Type*} [Fintype J] {I : Instance J} {C : Critical
                 · rw [← hloc_rest_disj s (hB0_out s hs)]; exact hB0.1 s hs
                 · rw [← hloc_rest_disj _ (hlo_out hpos)]; exact hB0.2.1 hpos
                 · rw [← hloc_rest_disj _ (hhi_out hlt_d)]; exact hB0.2.2 hlt_d
-              exact hfill1.2.2.2 W0 hW0 hW02 hW0V' huncl1 B0 hB0_acc1 hB0W0 hcritB0
+              exact hfill1.2.2.2.1 W0 hW0 hW02 hW0V' huncl1 B0 hB0_acc1 hB0W0 hcritB0
             · exact hrec.2.2.2.1 W hW_Vs
-          · rw [hrec.2.2.2.2 s hsC]
+          · rw [hrec.2.2.2.2.1 s hsC]
             exact hfill1.2.2.1.2.2.2 _ s (Finset.disjoint_right.mp hV'_props.2.1 hsC)
+          · rw [FillVisits.go.eq_2] at hvis
+            rcases hvis with hvis | hvis
+            · exact hfill1.2.2.2.2 target hvis
+            · exact hrec.2.2.2.2.2 target hvis
       -- Apply `hgo` to `children`.
       let childSet := (C.childValleys V).filter fun V' ↦
         V' ∉ st₁.closedOn k ∧ C.critInterval V' < C.critInterval V
@@ -915,75 +1047,84 @@ private theorem fill_spec {J : Type*} [Fintype J] {I : Instance J} {C : Critical
       have hres := hgo childSet.toList
         (fun V' hV' ↦ (Finset.mem_filter.mp (Finset.mem_toList.mp hV')).2.2)
         (Finset.nodup_toList childSet) hch_mem st₁ hfw.1 hcur₁ hfw.2.1 hunent_ch
-      refine ⟨hres.1, hres.2.1, localChangeIn_trans hfw.2.2.1 hres.2.2.1, ?_⟩
+      refine ⟨hres.1, hres.2.1, localChangeIn_trans hfw.2.2.1 hres.2.2.1, ?_, fun target hvis ↦ ?_⟩
       -- Prove `PhiPropIn` on `V` for the final state `st₂`!
-      intro W hW hW2 hWV huncl B hB hBW hcritB
-      by_cases hWV_eq : C.critInterval W = C.critInterval V
-      · -- Case A: `W = V` (`critInterval B = critInterval V`).
-        have hW_eq : W = V := C.isValley_eq_of_inter_of_crit_eq hW hV
-          ⟨W.lo, Finset.mem_inter.mpr ⟨W.lo_mem_toFinset, hWV W.lo_mem_toFinset⟩⟩ hWV_eq
-        obtain ⟨t, htB, htc⟩ := C.exists_mem_crit_eq_critInterval B
-        have htC : t ∈ C.set (C.critInterval V) :=
-          (C.mem_set_iff_le_crit (by omega) t).mpr (by omega)
-        have ht_st1 : st₁.busy ⟨k - 1, by omega⟩ t = true := by
-          rw [← hres.2.2.2.2 t htC]
-          exact hB.1 t htB
-        obtain ⟨B', ⟨hB', htB'⟩, _⟩ := existsUnique_isBusyInterval_of_busy ht_st1
-        have hB'_sub_B : B'.toFinset ⊆ B.toFinset := by
-          have hmono := hres.2.2.1.2.2.1
-          have hlo : B.lo ≤ B'.lo := by
-            by_contra hlt
-            have hlt' : B'.lo.val < B.lo.val := lt_of_not_ge hlt
-            have hposB : 0 < B.lo.val := by omega
-            have hmem : (⟨B.lo.val - 1, by omega⟩ : Fin (I.horizon + 1)) ∈ B'.toFinset := by
-              rw [TimeInterval.mem_toFinset_iff]
-              have h1 : B.lo.val ≤ t.val := ((TimeInterval.mem_toFinset_iff B).mp htB).1
-              have h2 : t.val ≤ B'.hi.val := ((TimeInterval.mem_toFinset_iff B').mp htB').2
-              exact ⟨show B'.lo.val ≤ B.lo.val - 1 by omega, show B.lo.val - 1 ≤ B'.hi.val by omega⟩
-            have htrue := hmono _ (hB'.1 _ hmem)
-            have hfalse := hB.2.1 hposB
-            rw [hfalse] at htrue
-            exact absurd htrue (by decide)
-          have hhi : B'.hi ≤ B.hi := by
-            by_contra hlt
-            have hlt' : B.hi.val < B'.hi.val := lt_of_not_ge hlt
-            have hltB : B.hi.val + 1 ≤ I.horizon := by omega
-            have hmem : (⟨B.hi.val + 1, by omega⟩ : Fin (I.horizon + 1)) ∈ B'.toFinset := by
-              rw [TimeInterval.mem_toFinset_iff]
-              have h1 : B'.lo.val ≤ t.val := ((TimeInterval.mem_toFinset_iff B').mp htB').1
-              have h2 : t.val ≤ B.hi.val := ((TimeInterval.mem_toFinset_iff B).mp htB).2
-              exact ⟨show B'.lo.val ≤ B.hi.val + 1 by omega, show B.hi.val + 1 ≤ B'.hi.val by omega⟩
-            have htrue := hmono _ (hB'.1 _ hmem)
-            have hfalse := hB.2.2 hltB
-            rw [hfalse] at htrue
-            exact absurd htrue (by decide)
-          intro s hs
-          rw [TimeInterval.mem_toFinset_iff] at hs ⊢
-          exact ⟨le_trans hlo hs.1, le_trans hs.2 hhi⟩
-        have hB'_crit : C.critInterval B' = C.critInterval V := by
-          apply le_antisymm (C.critInterval_mono (hB'_sub_B.trans (hBW.trans hWV)))
-          have := C.crit_le_critInterval htB'
-          omega
-        have hnot_bad := hfw.2.2.2.2 B'
-        have hgt : (k : ℝ) - 1 < I.peakDensity B'.toFinset := by
-          by_contra hle
-          exact hnot_bad ⟨hB', hB'_sub_B.trans (hBW.trans hWV), hB'_crit, not_lt.mp hle⟩
-        exact lt_of_lt_of_le hgt (I.peakDensity_mono hB'_sub_B)
-      · -- Case B: `critInterval W < critInterval V`, so `W ⊆ V'` for a unique unclosed child `V'`.
-        have hlt_WV : C.critInterval W < C.critInterval V :=
-          lt_of_le_of_ne (C.critInterval_mono hWV) hWV_eq
-        obtain ⟨V', ⟨hV'_ch, hWV'⟩, _⟩ := C.existsUnique_childValley_supset hWV hlt_WV
-        have hV'_props := C.isChildValley_props hV (by omega) hV'_ch
-        have hV'_uncl : V' ∉ st₁.closedOn k := fun hmem ↦
-          huncl V' (hres.2.2.1.1 hmem) hWV'
-        have hV'_in : V' ∈ childSet.toList := by
-          rw [Finset.mem_toList]
-          exact Finset.mem_filter.mpr ⟨C.mem_childValleys_iff.mpr hV'_ch, hV'_uncl, hV'_props.2.2.1⟩
-        exact hres.2.2.2.1 V' hV'_in W hW hW2 hWV' huncl B hB hBW hcritB
+      · intro W hW hW2 hWV huncl B hB hBW hcritB
+        by_cases hWV_eq : C.critInterval W = C.critInterval V
+        · -- Case A: `W = V` (`critInterval B = critInterval V`).
+          have hW_eq : W = V := C.isValley_eq_of_inter_of_crit_eq hW hV
+            ⟨W.lo, Finset.mem_inter.mpr ⟨W.lo_mem_toFinset, hWV W.lo_mem_toFinset⟩⟩ hWV_eq
+          obtain ⟨t, htB, htc⟩ := C.exists_mem_crit_eq_critInterval B
+          have htC : t ∈ C.set (C.critInterval V) :=
+            (C.mem_set_iff_le_crit (by omega) t).mpr (by omega)
+          have ht_st1 : st₁.busy ⟨k - 1, by omega⟩ t = true := by
+            rw [← hres.2.2.2.2.1 t htC]
+            exact hB.1 t htB
+          obtain ⟨B', ⟨hB', htB'⟩, _⟩ := existsUnique_isBusyInterval_of_busy ht_st1
+          have hB'_sub_B : B'.toFinset ⊆ B.toFinset := by
+            have hmono := hres.2.2.1.2.2.1
+            have hlo : B.lo ≤ B'.lo := by
+              by_contra hlt
+              have hlt' : B'.lo.val < B.lo.val := lt_of_not_ge hlt
+              have hposB : 0 < B.lo.val := by omega
+              have hmem : (⟨B.lo.val - 1, by omega⟩ : Fin (I.horizon + 1)) ∈ B'.toFinset := by
+                rw [TimeInterval.mem_toFinset_iff]
+                have h1 : B.lo.val ≤ t.val := ((TimeInterval.mem_toFinset_iff B).mp htB).1
+                have h2 : t.val ≤ B'.hi.val := ((TimeInterval.mem_toFinset_iff B').mp htB').2
+                exact ⟨show B'.lo.val ≤ B.lo.val - 1 by omega,
+                  show B.lo.val - 1 ≤ B'.hi.val by omega⟩
+              have htrue := hmono _ (hB'.1 _ hmem)
+              have hfalse := hB.2.1 hposB
+              rw [hfalse] at htrue
+              exact absurd htrue (by decide)
+            have hhi : B'.hi ≤ B.hi := by
+              by_contra hlt
+              have hlt' : B.hi.val < B'.hi.val := lt_of_not_ge hlt
+              have hltB : B.hi.val + 1 ≤ I.horizon := by omega
+              have hmem : (⟨B.hi.val + 1, by omega⟩ : Fin (I.horizon + 1)) ∈ B'.toFinset := by
+                rw [TimeInterval.mem_toFinset_iff]
+                have h1 : B'.lo.val ≤ t.val := ((TimeInterval.mem_toFinset_iff B').mp htB').1
+                have h2 : t.val ≤ B.hi.val := ((TimeInterval.mem_toFinset_iff B).mp htB).2
+                exact ⟨show B'.lo.val ≤ B.hi.val + 1 by omega,
+                  show B.hi.val + 1 ≤ B'.hi.val by omega⟩
+              have htrue := hmono _ (hB'.1 _ hmem)
+              have hfalse := hB.2.2 hltB
+              rw [hfalse] at htrue
+              exact absurd htrue (by decide)
+            intro s hs
+            rw [TimeInterval.mem_toFinset_iff] at hs ⊢
+            exact ⟨le_trans hlo hs.1, le_trans hs.2 hhi⟩
+          have hB'_crit : C.critInterval B' = C.critInterval V := by
+            apply le_antisymm (C.critInterval_mono (hB'_sub_B.trans (hBW.trans hWV)))
+            have := C.crit_le_critInterval htB'
+            omega
+          have hnot_bad := hfw.2.2.2.2.1 B'
+          have hgt : (k : ℝ) - 1 < I.peakDensity B'.toFinset := by
+            by_contra hle
+            exact hnot_bad ⟨hB', hB'_sub_B.trans (hBW.trans hWV), hB'_crit, not_lt.mp hle⟩
+          exact lt_of_lt_of_le hgt (I.peakDensity_mono hB'_sub_B)
+        · -- Case B: `critInterval W < critInterval V`, `W ⊆ V'` for unique unclosed child `V'`.
+          have hlt_WV : C.critInterval W < C.critInterval V :=
+            lt_of_le_of_ne (C.critInterval_mono hWV) hWV_eq
+          obtain ⟨V', ⟨hV'_ch, hWV'⟩, _⟩ := C.existsUnique_childValley_supset hWV hlt_WV
+          have hV'_props := C.isChildValley_props hV (by omega) hV'_ch
+          have hV'_uncl : V' ∉ st₁.closedOn k := fun hmem ↦
+            huncl V' (hres.2.2.1.1 hmem) hWV'
+          have hV'_in : V' ∈ childSet.toList := by
+            rw [Finset.mem_toList]
+            exact Finset.mem_filter.mpr
+              ⟨C.mem_childValleys_iff.mpr hV'_ch, hV'_uncl, hV'_props.2.2.1⟩
+          exact hres.2.2.2.1 V' hV'_in W hW hW2 hWV' huncl B hB hBW hcritB
+      · rw [FillVisits.eq_1, dite_eq_left h2] at hvis
+        rcases hvis with hvis | hvis
+        · exact hfw.2.2.2.2.2 target hvis
+        · exact hres.2.2.2.2.2 target hvis
     · rw [dite_eq_right h2]
-      refine ⟨hinv, hcb, localChangeIn_refl st k hk1 hkm V, fun W _ hW2 hWV _ _ _ _ _ ↦ ?_⟩
-      have := C.critInterval_mono hWV
-      omega
+      refine ⟨hinv, hcb, localChangeIn_refl st k hk1 hkm V,
+        (fun W _ hW2 hWV _ _ _ _ _ ↦ by have := C.critInterval_mono hWV; omega),
+        fun target hvis ↦ ?_⟩
+      rw [FillVisits.eq_1, dite_eq_right h2] at hvis
+      exact hvis ▸ hinv
 
 /-- Specification of `realignDown` (`alg:real` outer loop): preserves `RealignInv`, never
 modifies processors `> k`, and establishes `lemma:phi_prop` on all processors `1 .. k`. -/
@@ -999,13 +1140,15 @@ private theorem realignDown_spec {J : Type*} [Fintype J] {I : Instance J}
       (∀ p : Fin I.numProcs, p.val + 1 ≤ k →
         ∀ B : TimeInterval I.horizon,
           IsBusyInterval (st'.busy p) B → 2 ≤ C.critInterval B →
-          (p.val + 1 : ℝ) - 1 < I.peakDensity B.toFinset) := by
+          (p.val + 1 : ℝ) - 1 < I.peakDensity B.toFinset) ∧
+      (∀ target : RealignState I,
+        RealignVisits C k hkm st target → ∃ st₀, RealignInv C st₀ target) := by
   intro k
   induction k with
   | zero =>
     intro _ st hinv hcur
     dsimp only [realignDown]
-    exact ⟨hinv, hcur, fun _ _ _ ↦ rfl, fun p hp ↦ by omega⟩
+    exact ⟨hinv, hcur, fun _ _ _ ↦ rfl, (fun p hp ↦ by omega), fun target h ↦ ⟨st, h ▸ hinv⟩⟩
   | succ k ih =>
     intro hkm st hinv hcur
     simp only [realignDown]
@@ -1096,13 +1239,13 @@ private theorem realignDown_spec {J : Type*} [Fintype J] {I : Instance J}
                 V' rfl acc p hgt t]
           rw [hgo_gt, hgt_fw V s0 p hgt t]
         · rw [dite_eq_right h2]
-    refine ⟨hrec.1, hrec.2.1, ?_, ?_⟩
+    refine ⟨hrec.1, hrec.2.1, ?_, ?_, ?_⟩
     · intro p hgt t
       rw [hrec.2.2.1 p (by omega) t, finishProc_busy, hgt_fill _ st p hgt t]
     · intro p hp B hB hB2
       rcases lt_or_eq_of_le hp with hlt | heq
-      · exact hrec.2.2.2 p (by omega) B hB hB2
-      · -- `p.val + 1 = k + 1`: `st'.busy p = stF.busy p`, so apply `hfill.2.2.2`!
+      · exact hrec.2.2.2.1 p (by omega) B hB hB2
+      · -- `p.val + 1 = k + 1`: `st'.busy p = stF.busy p`, so apply `hfill.2.2.2.1`!
         have hp_same : ∀ t, (realignDown C k (by omega) stN).busy p t = stF.busy p t := fun t ↦ by
           rw [hrec.2.2.1 p (by omega) t, finishProc_busy]
         have hB_stF : IsBusyInterval (stF.busy ⟨k, by omega⟩) B := by
@@ -1140,23 +1283,28 @@ private theorem realignDown_spec {J : Type*} [Fintype J] {I : Instance J}
           have hfalse := hB_stF.2.1 hposB
           rw [hfalse] at hprev_true
           exact absurd hprev_true (by decide)
-        have hphi := hfill.2.2.2 W hW (by omega) hWT huncl B hB_stF hBW hcritW.symm
+        have hphi := hfill.2.2.2.1 W hW (by omega) hWT huncl B hB_stF hBW hcritW.symm
         have hp_val : p.val = k := by omega
         simpa [hp_val] using hphi
+    · intro target h
+      rcases h with h | h
+      · exact ⟨st, hfill.2.2.2.2 target h⟩
+      · exact hrec.2.2.2.2 target h
 
 /-! ### Main Theorems of Section 5 (`lemma:invariant`, `lemma:s_real`, `lemma:phi_prop`,
 `lemma:engagements`) and Cost Bounds -/
 
-/-- **Lemma `lemma:invariant`** (`main.tex:562–582, 855–990`): the final realigned state `realign C`
-(and every intermediate state reached by `closeValley`/`finishProc` via `realignInv_init`,
-`closeValley_preserves_inv`, and `finishProc_preserves_inv`) satisfies Invariants 1, 2, and 3 for
-every valley `V` with `crit(V) ≥ 2`. -/
+/-- **Lemma `lemma:invariant`** (`main.tex:562–582, 855–990`): at every reachable step `st`
+during the realignment of `S_aug` (`IsRealignStep C st`), Invariants 1, 2, and 3 hold for every
+valley `V` with `crit(V) ≥ 2`. -/
 theorem lemma_invariant {J : Type*} [Fintype J] {I : Instance J}
-    (hfeas : Schedule.InstanceFeasible I) (C : CriticalSetFamily I) :
-    Invariant1 C (realign C) ∧ Invariant2 C (realign C) ∧ Invariant3 C (realign C) := by
+    (hfeas : Schedule.InstanceFeasible I) (C : CriticalSetFamily I)
+    {st : RealignState I} (hst : IsRealignStep C st) :
+    Invariant1 C st ∧ Invariant2 C st ∧ Invariant3 C st := by
   have hspec := realignDown_spec I.numProcs le_rfl (RealignState.init C)
     (realignInv_init hfeas C) (RealignState.init_curProc C)
-  exact ⟨hspec.1.inv1, hspec.1.inv2, inv3_of_inv2 hspec.1.inv2⟩
+  obtain ⟨st₀, hinv⟩ := hspec.2.2.2.2 st hst
+  exact ⟨hinv.inv1, hinv.inv2, inv3_of_inv2 hinv.inv2⟩
 
 /-- **Lemma `lemma:s_real`** (`main.tex:584–586, 992–998`): Algorithm 2 terminates cleanly on
 every feasible instance and produces a well-defined final state `realign C` (with `curProc = 0`
@@ -1177,7 +1325,7 @@ theorem lemma_phi_prop {J : Type*} [Fintype J] {I : Instance J}
     ((p.val + 1 : ℕ) : ℝ) - 1 < I.peakDensity B.toFinset := by
   have hspec := realignDown_spec I.numProcs le_rfl (RealignState.init C)
     (realignInv_init hfeas C) (RealignState.init_curProc C)
-  have h := hspec.2.2.2 p p.isLt B hB hB2
+  have h := hspec.2.2.2.1 p p.isLt B hB hB2
   simpa using h
 
 /-- **Lemma `lemma:engagements`** (`main.tex:608–633`): every engagement time `t` of any processor
@@ -1332,6 +1480,10 @@ theorem realPattern_eq_augPattern_of_not_closed {J : Type*} [Fintype J] {I : Ins
         fun j ↦ (hf.2 j).trans (by rw [← finishProc_closedOn]; exact hrec.2 j)⟩
   have hfinal := (hdown_eq I.numProcs le_rfl (RealignState.init C) hnot).1
   simpa only [realPattern, realign, RealignState.init_busy] using hfinal
+
+attribute [nolint defsWithUnderscore]
+  idleCount IsLowDensityBusy fillWhile foldValleys fill realignDown realign realPattern
+  FillWhileVisits FillVisits RealignVisits IsRealignStep
 
 end Papers.arxiv_2307_00949
 

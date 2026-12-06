@@ -32,7 +32,7 @@ Expected `B_k^t` bound and expected multi-client and per-client `R₂.a` sliding
 - `src/appendix.tex:266, 309-358, 465-475`: Expected `B_k^t` and `A_K^t` (`R₂.a`) bounds.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2308_00522
 
@@ -219,22 +219,23 @@ private lemma integrable_bk_grad_diff_sum {d m K : ℕ} {Ω : Type*} [Measurable
         ring
 
 /-- Window drift residual `B_ga` entering the `B_k^t` and `R₂.a` sliding-window bounds. -/
+@[expose]
 def roundWindowBga (cfg : FedLADAParams) (L G_ϑ μ_y ga_norm σ_l σ_g σ_u : ℝ) : ℝ :=
   let a := 1 / (2 * (cfg.K : ℝ) - 1)
-  cfg.η_l ^ 2 * ((1 + μ_y) * G_ϑ * L ^ 2 *
-      (constC2_repaired cfg.α a cfg.K * ga_norm ^ 2 +
+  cfg.ηl ^ 2 * ((1 + μ_y) * G_ϑ * L ^ 2 *
+      (constC2Repaired cfg.α a cfg.K * ga_norm ^ 2 +
         constC3 cfg.α cfg.β₁ a cfg.K G_ϑ * constSigmaSq σ_l σ_g σ_u)) +
-    (cfg.effLR * cfg.η_l) ^ 2 *
+    (cfg.effLR * cfg.ηl) ^ 2 *
       ((1 + 1 / μ_y) * ((1 - cfg.α) / cfg.α) ^ 2 * G_ϑ * L ^ 2 * ga_norm ^ 2)
 
 /-- Definitional unfolding of `roundWindowBga`. -/
 theorem roundWindowBga_def (cfg : FedLADAParams) (L G_ϑ μ_y ga_norm σ_l σ_g σ_u : ℝ) :
     roundWindowBga cfg L G_ϑ μ_y ga_norm σ_l σ_g σ_u =
       let a := 1 / (2 * (cfg.K : ℝ) - 1)
-      cfg.η_l ^ 2 * ((1 + μ_y) * G_ϑ * L ^ 2 *
-          (constC2_repaired cfg.α a cfg.K * ga_norm ^ 2 +
+      cfg.ηl ^ 2 * ((1 + μ_y) * G_ϑ * L ^ 2 *
+          (constC2Repaired cfg.α a cfg.K * ga_norm ^ 2 +
             constC3 cfg.α cfg.β₁ a cfg.K G_ϑ * constSigmaSq σ_l σ_g σ_u)) +
-        (cfg.effLR * cfg.η_l) ^ 2 *
+        (cfg.effLR * cfg.ηl) ^ 2 *
           ((1 + 1 / μ_y) * ((1 - cfg.α) / cfg.α) ^ 2 * G_ϑ * L ^ 2 * ga_norm ^ 2) := rfl
 
 private lemma nonneg_B_ga (cfg : FedLADAParams) (hK : 0 < cfg.K)
@@ -246,7 +247,7 @@ private lemma nonneg_B_ga (cfg : FedLADAParams) (hK : 0 < cfg.K)
   dsimp only
   have hK1 : (1 : ℝ) ≤ cfg.K := Nat.one_le_cast.mpr hK
   have ha_pos : 0 < 1 / (2 * (cfg.K : ℝ) - 1) := div_pos one_pos (by linarith)
-  have hC2_nn : 0 ≤ constC2_repaired cfg.α (1 / (2 * (cfg.K : ℝ) - 1)) cfg.K := by
+  have hC2_nn : 0 ≤ constC2Repaired cfg.α (1 / (2 * (cfg.K : ℝ) - 1)) cfg.K := by
     rw [constC2_repaired_def]
     have : 0 ≤ 1 - cfg.α := sub_nonneg.mpr hα1
     positivity
@@ -268,15 +269,15 @@ theorem expected_bk_bound {d m : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     (hm : 0 < m) (hK : 0 < cfg.K)
     (hβ₁0 : 0 ≤ cfg.β₁) (hβ₁1 : cfg.β₁ < 1)
     (hβ₂0 : 0 ≤ cfg.β₂) (hβ₂1 : cfg.β₂ ≤ 1)
-    (hα0 : 0 ≤ cfg.α) (hα1 : cfg.α ≤ 1)
+    (hα0 : 0 < cfg.α) (hα1 : cfg.α ≤ 1)
     {G_g G_ϑ L σ_l σ_g σ_u μ_y : ℝ}
-    (hε : 0 < cfg.ε_v) (hεG : cfg.ε_v ≤ G_g)
-    (hGϑ : 1 / cfg.ε_v ≤ G_ϑ) (hμ : 0 < μ_y)
+    (hε : 0 < cfg.εv) (hεG : cfg.εv ≤ G_g)
+    (hGϑ : 1 / cfg.εv ≤ G_ϑ) (hμ : 0 < μ_y)
     (st : FedLADAGlobalState d)
-    (hv_low : ∀ j : Fin d, cfg.ε_v ^ 2 ≤ st.v j)
+    (hv_low : ∀ j : Fin d, cfg.εv ^ 2 ≤ st.v j)
     (hv_high : ∀ j : Fin d, st.v j ≤ G_g ^ 2)
     (hxz : ‖st.x - st.z cfg‖ ^ 2 =
-      ((1 - cfg.α) / cfg.α) ^ 2 * (cfg.effLR * cfg.η_l) ^ 2 * ‖st.g_a‖ ^ 2)
+      ((1 - cfg.α) / cfg.α) ^ 2 * (cfg.effLR * cfg.ηl) ^ 2 * ‖st.ga‖ ^ 2)
     (gradF_loc : Fin m → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (g_est : Fin m → EuclideanSpace ℝ (Fin d) → Ω → EuclideanSpace ℝ (Fin d))
     (hGrad_meas : ∀ i, Measurable (gradF_loc i))
@@ -285,7 +286,7 @@ theorem expected_bk_bound {d m : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     (h2 : AssumptionBoundedStochGrad2 gradF_loc g_est G_g)
     (hHet : AssumptionBoundedHeterogeneity gradF_loc σ_g)
     (hGlob : ∀ x, ‖globalGrad gradF_loc x‖ ^ 2 ≤ σ_u ^ 2)
-    (hη_drift : 16 * cfg.α * (cfg.K : ℝ) ^ 2 * G_ϑ ^ 2 * L ^ 2 * cfg.η_l ^ 2 ≤ 1)
+    (hη_drift : 16 * cfg.α * (cfg.K : ℝ) ^ 2 * G_ϑ ^ 2 * L ^ 2 * cfg.ηl ^ 2 ≤ 1)
     {k : ℕ} (hk : k ≤ cfg.K) :
     let ϑ₀ := invSqrt st.v
     let u := fun (ξ : RoundNoise m cfg.K Ω) (i : Fin m) (τ : ℕ) ↦
@@ -293,7 +294,7 @@ theorem expected_bk_bound {d m : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     ∫ ξ, (1 / ((m : ℝ) * (cfg.K : ℝ))) * ∑ i : Fin m, ∑ τ ∈ Finset.Icc 1 k,
         ‖hadamard (u ξ i τ - gradF_loc i (st.z cfg)) (vecSqrt ϑ₀)‖ ^ 2
         ∂roundNoiseMeasure m cfg.K μ ≤
-      roundWindowBga cfg L G_ϑ μ_y ‖st.g_a‖ σ_l σ_g σ_u := by
+      roundWindowBga cfg L G_ϑ μ_y ‖st.ga‖ σ_l σ_g σ_u := by
   intro ϑ₀ u
   let a := 1 / (2 * (cfg.K : ℝ) - 1)
   let ν := roundNoiseMeasure m cfg.K μ
@@ -312,28 +313,28 @@ theorem expected_bk_bound {d m : ℕ} {Ω : Type*} [MeasurableSpace Ω]
         (1 + μ_y) * G_ϑ * L ^ 2 * (1 / ((m : ℝ) * (cfg.K : ℝ))) *
             (∑ i : Fin m, ∑ τ ∈ Finset.Icc 1 k, ‖x_loc ξ i τ - st.x‖ ^ 2) +
           (1 + 1 / μ_y) * ((1 - cfg.α) / cfg.α) ^ 2 * G_ϑ * L ^ 2 *
-            (cfg.effLR * cfg.η_l) ^ 2 * ((k : ℝ) / (cfg.K : ℝ)) * ‖st.g_a‖ ^ 2 :=
-    fun ξ ↦ bk_bound hμ hGϑ_nn hm hK gradF_loc hLip (x_loc ξ) st.x (st.z cfg) st.g_a
+            (cfg.effLR * cfg.ηl) ^ 2 * ((k : ℝ) / (cfg.K : ℝ)) * ‖st.ga‖ ^ 2 :=
+    fun ξ ↦ bk_bound hμ hGϑ_nn hm hK gradF_loc hLip (x_loc ξ) st.x (st.z cfg) st.ga
       hxz hϑ_linf
   have hk_ratio : (k : ℝ) / (cfg.K : ℝ) ≤ 1 :=
     (div_le_one (Nat.cast_pos.mpr hK)).mpr (Nat.cast_le.mpr hk)
   have h2_le : (1 + 1 / μ_y) * ((1 - cfg.α) / cfg.α) ^ 2 * G_ϑ * L ^ 2 *
-      (cfg.effLR * cfg.η_l) ^ 2 * ((k : ℝ) / (cfg.K : ℝ)) * ‖st.g_a‖ ^ 2 ≤
-      (cfg.effLR * cfg.η_l) ^ 2 *
-        ((1 + 1 / μ_y) * ((1 - cfg.α) / cfg.α) ^ 2 * G_ϑ * L ^ 2 * ‖st.g_a‖ ^ 2) := by
+      (cfg.effLR * cfg.ηl) ^ 2 * ((k : ℝ) / (cfg.K : ℝ)) * ‖st.ga‖ ^ 2 ≤
+      (cfg.effLR * cfg.ηl) ^ 2 *
+        ((1 + 1 / μ_y) * ((1 - cfg.α) / cfg.α) ^ 2 * G_ϑ * L ^ 2 * ‖st.ga‖ ^ 2) := by
     have hcoeff : 0 ≤ (1 + 1 / μ_y) * ((1 - cfg.α) / cfg.α) ^ 2 * G_ϑ * L ^ 2 *
-        (cfg.effLR * cfg.η_l) ^ 2 * ‖st.g_a‖ ^ 2 := by positivity
+        (cfg.effLR * cfg.ηl) ^ 2 * ‖st.ga‖ ^ 2 := by positivity
     calc
       (1 + 1 / μ_y) * ((1 - cfg.α) / cfg.α) ^ 2 * G_ϑ * L ^ 2 *
-          (cfg.effLR * cfg.η_l) ^ 2 * ((k : ℝ) / (cfg.K : ℝ)) * ‖st.g_a‖ ^ 2
+          (cfg.effLR * cfg.ηl) ^ 2 * ((k : ℝ) / (cfg.K : ℝ)) * ‖st.ga‖ ^ 2
         = ((k : ℝ) / (cfg.K : ℝ)) *
             ((1 + 1 / μ_y) * ((1 - cfg.α) / cfg.α) ^ 2 * G_ϑ * L ^ 2 *
-              (cfg.effLR * cfg.η_l) ^ 2 * ‖st.g_a‖ ^ 2) := by ring
+              (cfg.effLR * cfg.ηl) ^ 2 * ‖st.ga‖ ^ 2) := by ring
       _ ≤ 1 * ((1 + 1 / μ_y) * ((1 - cfg.α) / cfg.α) ^ 2 * G_ϑ * L ^ 2 *
-            (cfg.effLR * cfg.η_l) ^ 2 * ‖st.g_a‖ ^ 2) :=
+            (cfg.effLR * cfg.ηl) ^ 2 * ‖st.ga‖ ^ 2) :=
           mul_le_mul_of_nonneg_right hk_ratio hcoeff
-      _ = (cfg.effLR * cfg.η_l) ^ 2 *
-            ((1 + 1 / μ_y) * ((1 - cfg.α) / cfg.α) ^ 2 * G_ϑ * L ^ 2 * ‖st.g_a‖ ^ 2) := by ring
+      _ = (cfg.effLR * cfg.ηl) ^ 2 *
+            ((1 + 1 / μ_y) * ((1 - cfg.α) / cfg.α) ^ 2 * G_ϑ * L ^ 2 * ‖st.ga‖ ^ 2) := by ring
   have hu_meas : ∀ i τ, Measurable (fun ξ ↦ u ξ i τ) := fun i τ ↦
     (hGrad_meas i).comp (measurable_roundLocalRollout cfg gradF_loc g_est hGrad_meas h1.meas
       (fun _ ↦ st) measurable_const measurable_const measurable_const id measurable_id i (τ - 1)).1
@@ -378,8 +379,8 @@ theorem expected_bk_bound {d m : ℕ} {Ω : Type*} [MeasurableSpace Ω]
       (fun _ ↦ st) measurable_const measurable_const measurable_const id measurable_id i
       (τ - 1)).1
     exact ((hx.sub measurable_const).norm.pow_const 2)
-  let C_x := (k : ℝ) * |cfg.η_l| *
-    (|cfg.α| * (√(d : ℝ) * G_g * G_ϑ) + |1 - cfg.α| * ‖st.g_a‖)
+  let C_x := (k : ℝ) * |cfg.ηl| *
+    (|cfg.α| * (√(d : ℝ) * G_g * G_ϑ) + |1 - cfg.α| * ‖st.ga‖)
   have hdx_bound : ∀ ξ : RoundNoise m cfg.K Ω,
       ∑ i : Fin m, ∑ τ ∈ Finset.Icc 1 k, ‖x_loc ξ i τ - st.x‖ ^ 2 ≤
         (m : ℝ) * (k : ℝ) * C_x ^ 2 := fun ξ ↦ by
@@ -391,13 +392,13 @@ theorem expected_bk_bound {d m : ℕ} {Ω : Type*} [MeasurableSpace Ω]
           have hnb := norm_roundLocalRollout_sub_x_le cfg hβ₁0 hβ₁1.le st gradF_loc g_est
             hε hεG hGϑ hv_low hv_high hβ₂0 hβ₂1 h2 ξ i (τ - 1)
           have hcast : ((τ - 1 : ℕ) : ℝ) ≤ (k : ℝ) := Nat.cast_le.mpr hτk
-          have hC_nn : 0 ≤ |cfg.η_l| *
-              (|cfg.α| * (√(d : ℝ) * G_g * G_ϑ) + |1 - cfg.α| * ‖st.g_a‖) := by positivity
+          have hC_nn : 0 ≤ |cfg.ηl| *
+              (|cfg.α| * (√(d : ℝ) * G_g * G_ϑ) + |1 - cfg.α| * ‖st.ga‖) := by positivity
           have hle : ‖x_loc ξ i τ - st.x‖ ≤ C_x := by
             refine hnb.trans ?_
             have hmul := mul_le_mul_of_nonneg_right hcast hC_nn
-            nlinarith [show C_x = (k : ℝ) * (|cfg.η_l| *
-              (|cfg.α| * (√(d : ℝ) * G_g * G_ϑ) + |1 - cfg.α| * ‖st.g_a‖)) by
+            nlinarith [show C_x = (k : ℝ) * (|cfg.ηl| *
+              (|cfg.α| * (√(d : ℝ) * G_g * G_ϑ) + |1 - cfg.α| * ‖st.ga‖)) by
               dsimp only [C_x]; ring]
           exact pow_le_pow_left₀ (norm_nonneg _) hle 2
       _ = (m : ℝ) * (k : ℝ) * C_x ^ 2 := by
@@ -413,13 +414,13 @@ theorem expected_bk_bound {d m : ℕ} {Ω : Type*} [MeasurableSpace Ω]
   have hRHS_drift :
       ∫ ξ, (1 / ((m : ℝ) * (cfg.K : ℝ))) *
           ∑ i : Fin m, ∑ τ ∈ Finset.Icc 1 k, ‖x_loc ξ i τ - st.x‖ ^ 2 ∂ν ≤
-        constC2_repaired cfg.α a cfg.K * cfg.η_l ^ 2 * ‖st.g_a‖ ^ 2 +
-          constC3 cfg.α cfg.β₁ a cfg.K G_ϑ * cfg.η_l ^ 2 * constSigmaSq σ_l σ_g σ_u := by
+        constC2Repaired cfg.α a cfg.K * cfg.ηl ^ 2 * ‖st.ga‖ ^ 2 +
+          constC3 cfg.α cfg.β₁ a cfg.K G_ϑ * cfg.ηl ^ 2 * constSigmaSq σ_l σ_g σ_u := by
     by_cases hK2 : 2 ≤ cfg.K
     · obtain ⟨ha_pos, γ, hγ_nn, hcond, hden, hp⟩ :=
-        exists_a_gamma_of_eta_l_le cfg hK2 hβ₁0 hβ₁1 hα0 hη_drift
+        exists_a_gamma_of_eta_l_le cfg hK2 hβ₁0 hβ₁1 hα0.le hη_drift
       have hdrift := roundLocalRollout_expected_drift_le μ cfg hK2 hβ₁0 hβ₁1.le hβ₂0 hβ₂1
-        hα0 hα1 hε hεG hGϑ ha_pos hγ_nn st hv_low hv_high gradF_loc g_est hGrad_meas hLip
+        hα0.le hα1 hε hεG hGϑ ha_pos hγ_nn st hv_low hv_high gradF_loc g_est hGrad_meas hLip
         h1 h2 hHet hGlob hden hp hcond hk
       have hx2_int : Integrable (fun ξ : RoundNoise m cfg.K Ω ↦
           ∑ i : Fin m, ∑ n ∈ Finset.range k,
@@ -446,14 +447,14 @@ theorem expected_bk_bound {d m : ℕ} {Ω : Type*} [MeasurableSpace Ω]
               have hnb := norm_roundLocalRollout_sub_x_le cfg hβ₁0 hβ₁1.le st gradF_loc g_est
                 hε hεG hGϑ hv_low hv_high hβ₂0 hβ₂1 h2 ξ i (n + 1)
               have hcast : ((n + 1 : ℕ) : ℝ) ≤ (k : ℝ) := Nat.cast_le.mpr hnk
-              have hC_nn : 0 ≤ |cfg.η_l| *
-                  (|cfg.α| * (√(d : ℝ) * G_g * G_ϑ) + |1 - cfg.α| * ‖st.g_a‖) := by positivity
+              have hC_nn : 0 ≤ |cfg.ηl| *
+                  (|cfg.α| * (√(d : ℝ) * G_g * G_ϑ) + |1 - cfg.α| * ‖st.ga‖) := by positivity
               have hle : ‖(roundLocalRollout cfg st gradF_loc g_est ξ i (n + 1)).x - st.x‖ ≤
                   C_x := by
                 refine hnb.trans ?_
                 have hmul := mul_le_mul_of_nonneg_right hcast hC_nn
-                nlinarith [show C_x = (k : ℝ) * (|cfg.η_l| *
-                  (|cfg.α| * (√(d : ℝ) * G_g * G_ϑ) + |1 - cfg.α| * ‖st.g_a‖)) by
+                nlinarith [show C_x = (k : ℝ) * (|cfg.ηl| *
+                  (|cfg.α| * (√(d : ℝ) * G_g * G_ϑ) + |1 - cfg.α| * ‖st.ga‖)) by
                   dsimp only [C_x]; ring]
               exact pow_le_pow_left₀ (norm_nonneg _) hle 2
           _ = (m : ℝ) * (k : ℝ) * C_x ^ 2 := by
@@ -470,12 +471,12 @@ theorem expected_bk_bound {d m : ℕ} {Ω : Type*} [MeasurableSpace Ω]
             ∫ ξ, ∑ i : Fin m, ∑ τ ∈ Finset.Icc 1 k, ‖x_loc ξ i τ - st.x‖ ^ 2 ∂ν
           ≤ 1 / ((m : ℝ) * (cfg.K : ℝ)) *
               ((m : ℝ) * (cfg.K : ℝ) *
-                (constC2_repaired cfg.α a cfg.K * cfg.η_l ^ 2 * ‖st.g_a‖ ^ 2 +
-                  constC3 cfg.α cfg.β₁ a cfg.K G_ϑ * cfg.η_l ^ 2 *
+                (constC2Repaired cfg.α a cfg.K * cfg.ηl ^ 2 * ‖st.ga‖ ^ 2 +
+                  constC3 cfg.α cfg.β₁ a cfg.K G_ϑ * cfg.ηl ^ 2 *
                     constSigmaSq σ_l σ_g σ_u)) :=
             mul_le_mul_of_nonneg_left (hmono.trans hdrift) (by positivity)
-        _ = constC2_repaired cfg.α a cfg.K * cfg.η_l ^ 2 * ‖st.g_a‖ ^ 2 +
-              constC3 cfg.α cfg.β₁ a cfg.K G_ϑ * cfg.η_l ^ 2 * constSigmaSq σ_l σ_g σ_u := by
+        _ = constC2Repaired cfg.α a cfg.K * cfg.ηl ^ 2 * ‖st.ga‖ ^ 2 +
+              constC3 cfg.α cfg.β₁ a cfg.K G_ϑ * cfg.ηl ^ 2 * constSigmaSq σ_l σ_g σ_u := by
             field_simp [hmK_pos.ne']
     · have hK1 : cfg.K = 1 := by omega
       have hzero : ∀ ξ : RoundNoise m cfg.K Ω,
@@ -492,7 +493,7 @@ theorem expected_bk_bound {d m : ℕ} {Ω : Type*} [MeasurableSpace Ω]
         dsimp only [a]
         rw [hK1]
         norm_num
-      have hC2_nn : 0 ≤ constC2_repaired cfg.α a cfg.K := by
+      have hC2_nn : 0 ≤ constC2Repaired cfg.α a cfg.K := by
         rw [constC2_repaired_def, ha_eq]
         have : 0 ≤ 1 - cfg.α := sub_nonneg.mpr hα1
         positivity
@@ -505,7 +506,7 @@ theorem expected_bk_bound {d m : ℕ} {Ω : Type*} [MeasurableSpace Ω]
       positivity
   have hcoeff_nn : 0 ≤ (1 + μ_y) * G_ϑ * L ^ 2 := by positivity
   let c₂ : ℝ := (1 + 1 / μ_y) * ((1 - cfg.α) / cfg.α) ^ 2 * G_ϑ * L ^ 2 *
-    (cfg.effLR * cfg.η_l) ^ 2 * ((k : ℝ) / (cfg.K : ℝ)) * ‖st.g_a‖ ^ 2
+    (cfg.effLR * cfg.ηl) ^ 2 * ((k : ℝ) / (cfg.K : ℝ)) * ‖st.ga‖ ^ 2
   let f_dx : RoundNoise m cfg.K Ω → ℝ := fun ξ ↦
     (1 / ((m : ℝ) * (cfg.K : ℝ))) *
       ∑ i : Fin m, ∑ τ ∈ Finset.Icc 1 k, ‖x_loc ξ i τ - st.x‖ ^ 2
@@ -525,12 +526,12 @@ theorem expected_bk_bound {d m : ℕ} {Ω : Type*} [MeasurableSpace Ω]
         ‖hadamard (u ξ i τ - gradF_loc i (st.z cfg)) (vecSqrt ϑ₀)‖ ^ 2 ∂ν
       ≤ (1 + μ_y) * G_ϑ * L ^ 2 * (∫ ξ, f_dx ξ ∂ν) + c₂ := hmono
     _ ≤ (1 + μ_y) * G_ϑ * L ^ 2 *
-          (constC2_repaired cfg.α a cfg.K * cfg.η_l ^ 2 * ‖st.g_a‖ ^ 2 +
-            constC3 cfg.α cfg.β₁ a cfg.K G_ϑ * cfg.η_l ^ 2 * constSigmaSq σ_l σ_g σ_u) +
-          (cfg.effLR * cfg.η_l) ^ 2 *
-            ((1 + 1 / μ_y) * ((1 - cfg.α) / cfg.α) ^ 2 * G_ϑ * L ^ 2 * ‖st.g_a‖ ^ 2) :=
+          (constC2Repaired cfg.α a cfg.K * cfg.ηl ^ 2 * ‖st.ga‖ ^ 2 +
+            constC3 cfg.α cfg.β₁ a cfg.K G_ϑ * cfg.ηl ^ 2 * constSigmaSq σ_l σ_g σ_u) +
+          (cfg.effLR * cfg.ηl) ^ 2 *
+            ((1 + 1 / μ_y) * ((1 - cfg.α) / cfg.α) ^ 2 * G_ϑ * L ^ 2 * ‖st.ga‖ ^ 2) :=
         add_le_add (mul_le_mul_of_nonneg_left hRHS_drift hcoeff_nn) h2_le
-    _ = roundWindowBga cfg L G_ϑ μ_y ‖st.g_a‖ σ_l σ_g σ_u := by
+    _ = roundWindowBga cfg L G_ϑ μ_y ‖st.ga‖ σ_l σ_g σ_u := by
         rw [roundWindowBga_def]
         dsimp only [a]
         ring
@@ -542,15 +543,15 @@ theorem integral_roundNoiseMeasure_r2a_le {d m : ℕ} {Ω : Type*} [MeasurableSp
     (hm : 0 < m) (hK : 0 < cfg.K)
     (hβ₁0 : 0 ≤ cfg.β₁) (hβ₁1 : cfg.β₁ < 1)
     (hβ₂0 : 0 ≤ cfg.β₂) (hβ₂1 : cfg.β₂ ≤ 1)
-    (hα0 : 0 ≤ cfg.α) (hα1 : cfg.α ≤ 1)
+    (hα0 : 0 < cfg.α) (hα1 : cfg.α ≤ 1)
     {G_g G_ϑ L σ_l σ_g σ_u μ_y : ℝ}
-    (hε : 0 < cfg.ε_v) (hεG : cfg.ε_v ≤ G_g)
-    (hGϑ : 1 / cfg.ε_v ≤ G_ϑ) (hμ : 0 < μ_y)
+    (hε : 0 < cfg.εv) (hεG : cfg.εv ≤ G_g)
+    (hGϑ : 1 / cfg.εv ≤ G_ϑ) (hμ : 0 < μ_y)
     (st : FedLADAGlobalState d)
-    (hv_low : ∀ j : Fin d, cfg.ε_v ^ 2 ≤ st.v j)
+    (hv_low : ∀ j : Fin d, cfg.εv ^ 2 ≤ st.v j)
     (hv_high : ∀ j : Fin d, st.v j ≤ G_g ^ 2)
     (hxz : ‖st.x - st.z cfg‖ ^ 2 =
-      ((1 - cfg.α) / cfg.α) ^ 2 * (cfg.effLR * cfg.η_l) ^ 2 * ‖st.g_a‖ ^ 2)
+      ((1 - cfg.α) / cfg.α) ^ 2 * (cfg.effLR * cfg.ηl) ^ 2 * ‖st.ga‖ ^ 2)
     (gradF_loc : Fin m → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (g_est : Fin m → EuclideanSpace ℝ (Fin d) → Ω → EuclideanSpace ℝ (Fin d))
     (hGrad_meas : ∀ i, Measurable (gradF_loc i))
@@ -559,7 +560,7 @@ theorem integral_roundNoiseMeasure_r2a_le {d m : ℕ} {Ω : Type*} [MeasurableSp
     (h2 : AssumptionBoundedStochGrad2 gradF_loc g_est G_g)
     (hHet : AssumptionBoundedHeterogeneity gradF_loc σ_g)
     (hGlob : ∀ x, ‖globalGrad gradF_loc x‖ ^ 2 ≤ σ_u ^ 2)
-    (hη_drift : 16 * cfg.α * (cfg.K : ℝ) ^ 2 * G_ϑ ^ 2 * L ^ 2 * cfg.η_l ^ 2 ≤ 1) :
+    (hη_drift : 16 * cfg.α * (cfg.K : ℝ) ^ 2 * G_ϑ ^ 2 * L ^ 2 * cfg.ηl ^ 2 ≤ 1) :
     let ϑ₀ := invSqrt st.v
     ∫ ξ, ‖(1 / ((m : ℝ) * (cfg.K : ℝ))) •
         ∑ i : Fin m, ∑ τ ∈ Finset.Icc 1 cfg.K,
@@ -567,9 +568,9 @@ theorem integral_roundNoiseMeasure_r2a_le {d m : ℕ} {Ω : Type*} [MeasurableSp
             (vecSqrt ϑ₀)‖ ^ 2 ∂roundNoiseMeasure m cfg.K μ ≤
       (cfg.β₁ / ((1 - cfg.β₁) * (cfg.K : ℝ))) *
           ‖hadamard (globalGrad gradF_loc (st.z cfg)) (vecSqrt ϑ₀)‖ ^ 2 +
-        roundWindowBga cfg L G_ϑ μ_y ‖st.g_a‖ σ_l σ_g σ_u := by
+        roundWindowBga cfg L G_ϑ μ_y ‖st.ga‖ σ_l σ_g σ_u := by
   intro ϑ₀
-  let B_ga := roundWindowBga cfg L G_ϑ μ_y ‖st.g_a‖ σ_l σ_g σ_u
+  let B_ga := roundWindowBga cfg L G_ϑ μ_y ‖st.ga‖ σ_l σ_g σ_u
   let ν := roundNoiseMeasure m cfg.K μ
   have hν_prob : IsProbabilityMeasure ν := isProbabilityMeasure_roundNoiseMeasure m cfg.K μ
   let u := fun (ξ : RoundNoise m cfg.K Ω) (i : Fin m) (τ : ℕ) ↦
@@ -660,7 +661,7 @@ theorem integral_roundNoiseMeasure_r2a_le {d m : ℕ} {Ω : Type*} [MeasurableSp
       at hmono
     exact hmono.trans (add_le_add_left (by dsimp only [B_ga, f1, c, w]; exact hbk) _)
   have hB_nn : 0 ≤ B_ga :=
-    nonneg_B_ga cfg hK hβ₁1 hα0 hα1 hGϑ_nn hμ ‖st.g_a‖
+    nonneg_B_ga cfg hK hβ₁1 hα0.le hα1 hGϑ_nn hμ ‖st.ga‖
   have hA0_nn : 0 ≤ A 0 := by
     rw [hA0]
     exact sq_nonneg _
@@ -683,15 +684,15 @@ theorem integral_roundNoiseMeasure_r2a_client_le {d m : ℕ} {Ω : Type*} [Measu
     (hm : 0 < m) (hK : 0 < cfg.K)
     (hβ₁0 : 0 ≤ cfg.β₁) (hβ₁1 : cfg.β₁ < 1)
     (hβ₂0 : 0 ≤ cfg.β₂) (hβ₂1 : cfg.β₂ ≤ 1)
-    (hα0 : 0 ≤ cfg.α) (hα1 : cfg.α ≤ 1)
+    (hα0 : 0 < cfg.α) (hα1 : cfg.α ≤ 1)
     {G_g G_ϑ L σ_l σ_g σ_u μ_y : ℝ}
-    (hε : 0 < cfg.ε_v) (hεG : cfg.ε_v ≤ G_g)
-    (hGϑ : 1 / cfg.ε_v ≤ G_ϑ) (hμ : 0 < μ_y)
+    (hε : 0 < cfg.εv) (hεG : cfg.εv ≤ G_g)
+    (hGϑ : 1 / cfg.εv ≤ G_ϑ) (hμ : 0 < μ_y)
     (st : FedLADAGlobalState d)
-    (hv_low : ∀ j : Fin d, cfg.ε_v ^ 2 ≤ st.v j)
+    (hv_low : ∀ j : Fin d, cfg.εv ^ 2 ≤ st.v j)
     (hv_high : ∀ j : Fin d, st.v j ≤ G_g ^ 2)
     (hxz : ‖st.x - st.z cfg‖ ^ 2 =
-      ((1 - cfg.α) / cfg.α) ^ 2 * (cfg.effLR * cfg.η_l) ^ 2 * ‖st.g_a‖ ^ 2)
+      ((1 - cfg.α) / cfg.α) ^ 2 * (cfg.effLR * cfg.ηl) ^ 2 * ‖st.ga‖ ^ 2)
     (gradF_loc : Fin m → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (g_est : Fin m → EuclideanSpace ℝ (Fin d) → Ω → EuclideanSpace ℝ (Fin d))
     (hGrad_meas : ∀ i, Measurable (gradF_loc i))
@@ -700,7 +701,7 @@ theorem integral_roundNoiseMeasure_r2a_client_le {d m : ℕ} {Ω : Type*} [Measu
     (h2 : AssumptionBoundedStochGrad2 gradF_loc g_est G_g)
     (hHet : AssumptionBoundedHeterogeneity gradF_loc σ_g)
     (hGlob : ∀ x, ‖globalGrad gradF_loc x‖ ^ 2 ≤ σ_u ^ 2)
-    (hη_drift : 16 * cfg.α * (cfg.K : ℝ) ^ 2 * G_ϑ ^ 2 * L ^ 2 * cfg.η_l ^ 2 ≤ 1) :
+    (hη_drift : 16 * cfg.α * (cfg.K : ℝ) ^ 2 * G_ϑ ^ 2 * L ^ 2 * cfg.ηl ^ 2 ≤ 1) :
     let ϑ₀ := invSqrt st.v
     ∫ ξ, (1 / (m : ℝ)) * ∑ i : Fin m,
         ‖(1 / (cfg.K : ℝ)) • ∑ τ ∈ Finset.Icc 1 cfg.K,
@@ -708,9 +709,9 @@ theorem integral_roundNoiseMeasure_r2a_client_le {d m : ℕ} {Ω : Type*} [Measu
             (vecSqrt ϑ₀)‖ ^ 2 ∂roundNoiseMeasure m cfg.K μ ≤
       (cfg.β₁ / ((1 - cfg.β₁) * (cfg.K : ℝ))) *
           ((1 / (m : ℝ)) * ∑ i : Fin m, ‖hadamard (gradF_loc i (st.z cfg)) (vecSqrt ϑ₀)‖ ^ 2) +
-        roundWindowBga cfg L G_ϑ μ_y ‖st.g_a‖ σ_l σ_g σ_u := by
+        roundWindowBga cfg L G_ϑ μ_y ‖st.ga‖ σ_l σ_g σ_u := by
   intro ϑ₀
-  let B_ga := roundWindowBga cfg L G_ϑ μ_y ‖st.g_a‖ σ_l σ_g σ_u
+  let B_ga := roundWindowBga cfg L G_ϑ μ_y ‖st.ga‖ σ_l σ_g σ_u
   let ν := roundNoiseMeasure m cfg.K μ
   have hν_prob : IsProbabilityMeasure ν := isProbabilityMeasure_roundNoiseMeasure m cfg.K μ
   let u := fun (ξ : RoundNoise m cfg.K Ω) (i : Fin m) (τ : ℕ) ↦
@@ -849,7 +850,7 @@ theorem integral_roundNoiseMeasure_r2a_client_le {d m : ℕ} {Ω : Type*} [Measu
       at hmono
     exact hmono.trans (add_le_add_left (by dsimp only [B_ga, f1, c, w]; exact hbk) _)
   have hB_nn : 0 ≤ B_ga :=
-    nonneg_B_ga cfg hK hβ₁1 hα0 hα1 hGϑ_nn hμ ‖st.g_a‖
+    nonneg_B_ga cfg hK hβ₁1 hα0.le hα1 hGϑ_nn hμ ‖st.ga‖
   have hA0_nn : 0 ≤ A 0 := by
     rw [hA0]
     exact mul_nonneg (by positivity) (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)

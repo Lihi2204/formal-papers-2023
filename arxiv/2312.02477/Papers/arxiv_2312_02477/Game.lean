@@ -47,6 +47,14 @@ covering/bound lemmas from Section 1 of *Josephus Nim* (`arXiv:2312.02477`).
     `README.md#formalization-notes`).
   - Lemma 1.1: `subset_biUnion_gEven`, `subset_biUnion_gOdd`, `even_pairs_subset_biUnion_gBlock`,
     `odd_pairs_subset_biUnion_gBlock`, `le_and_lt_two_mul_of_mem_gEven_union_gOdd`.
+
+## Formalization Notes
+
+- In Definition 1.5 (`main.tex:97`), the union for `\mathcal{G}_s` is printed starting at
+  `n = 1` (`\bigcup_{n=1}^\infty \mathcal{G}_{s,n}`), whereas `n \ge 0` is used consistently
+  elsewhere in the paper (`main.tex:82, 112, 116, 160, 285, 437, 441`). `gSet` adopts `n : ℕ`
+  (`n ≥ 0`), while `Papers/arxiv_2312_02477/Errata.lean` defines the literal `n ≥ 1` variant
+  `gSetStartOne` and proves that it omits `(2 * s, 0)` and falsifies Theorem 1.1 and Lemma 1.4.
 -/
 
 public section
@@ -66,6 +74,7 @@ theorem int_div_two_eq_floor (a : ℤ) : a / 2 = ⌊(a : ℚ) / 2⌋ := by
 either remove `t ≥ 1` stones of weight `1` from the first pile (`1 ≤ t ≤ p.1` and
 `t ≤ ⌊(p.1 - 2 * p.2) / 2⌋`) or remove `u ≥ 1` stones of weight `-2` from the second pile
 (`1 ≤ u ≤ p.2` and `-2 * u ≤ ⌊(p.1 - 2 * p.2) / 2⌋`). -/
+@[nolint defsWithUnderscore]
 def moveSet (p : ℕ × ℕ) : Set (ℕ × ℕ) :=
   { q : ℕ × ℕ |
     (∃ t : ℕ, 1 ≤ t ∧ t ≤ p.1 ∧ (t : ℤ) ≤ ((p.1 : ℤ) - 2 * p.2) / 2 ∧
@@ -95,6 +104,7 @@ theorem mem_moveSet_iff {p q : ℕ × ℕ} :
 
 /-- The impartial game digraph on `ℕ × ℕ` for Josephus Nim, whose arcs are single moves
 `q ∈ moveSet p`. -/
+@[nolint defsWithUnderscore]
 def josephusNimDigraph : Digraph (ℕ × ℕ) where
   Adj p q := q ∈ moveSet p
 
@@ -170,6 +180,7 @@ theorem adj_snd_sub {x y u : ℕ} (hu1 : 1 ≤ u) (huy : u ≤ y)
   josephusNimDigraph_adj_iff.mpr (.inr ⟨u, hu1, huy, hle, rfl⟩)
 
 /-- The Sprague–Grundy value `G(p)` of a position `p : ℕ × ℕ` in Josephus Nim. -/
+@[nolint defsWithUnderscore]
 noncomputable def grundyValue (p : ℕ × ℕ) : ℕ :=
   josephusNimDigraph.grundy josephusNimDigraph_wellFounded_flip
     josephusNimDigraph_isOutLocallyFinite p
@@ -220,6 +231,7 @@ theorem toPGame_grundy_eq (p : ℕ × ℕ) :
 
 /-- The family `\mathcal{G}_{s,n}` of positions `((2s+1) * 2^n - 1 + m, m)` with
 `0 ≤ m ≤ (2s+1) * 2^n - 1`. -/
+@[nolint defsWithUnderscore]
 def gBlock (s n : ℕ) : Set (ℕ × ℕ) :=
   { p : ℕ × ℕ | ∃ m : ℕ, m ≤ (2 * s + 1) * 2 ^ n - 1 ∧
     p = ((2 * s + 1) * 2 ^ n - 1 + m, m) }
@@ -243,6 +255,7 @@ theorem mem_gBlock_iff {s n : ℕ} {p : ℕ × ℕ} :
 
 /-- The even-first-coordinate sporadic family `\mathcal{G}_{s,a}` consisting of `(2k, j)` with
 `k < s` and `2^(s-k-1) + k ≤ j ≤ 2^(s-k) + k - 1`. -/
+@[nolint defsWithUnderscore]
 def gEven (s : ℕ) : Set (ℕ × ℕ) :=
   { p : ℕ × ℕ | ∃ k j : ℕ, k < s ∧
     2 ^ (s - k - 1) + k ≤ j ∧ j ≤ 2 ^ (s - k) + k - 1 ∧ p = (2 * k, j) }
@@ -273,6 +286,7 @@ theorem gEven_zero : gEven 0 = ∅ := by
 
 /-- The odd-first-coordinate sporadic family `\mathcal{G}_{s,b}` consisting of `(2k + 1, j)` with
 `k < s` and `2^(s-k-1) + k ≤ j ≤ 2^(s-k) + k - 1`. -/
+@[nolint defsWithUnderscore]
 def gOdd (s : ℕ) : Set (ℕ × ℕ) :=
   { p : ℕ × ℕ | ∃ k j : ℕ, k < s ∧
     2 ^ (s - k - 1) + k ≤ j ∧ j ≤ 2 ^ (s - k) + k - 1 ∧ p = (2 * k + 1, j) }
@@ -303,6 +317,7 @@ theorem gOdd_zero : gOdd 0 = ∅ := by
 
 /-- The candidate Grundy set `\mathcal{G}_s = (\bigcup_{n \ge 0} \mathcal{G}_{s,n}) \cup
 \mathcal{G}_{s,a} \cup \mathcal{G}_{s,b}`. -/
+@[nolint defsWithUnderscore]
 def gSet (s : ℕ) : Set (ℕ × ℕ) :=
   (⋃ n : ℕ, gBlock s n) ∪ gEven s ∪ gOdd s
 

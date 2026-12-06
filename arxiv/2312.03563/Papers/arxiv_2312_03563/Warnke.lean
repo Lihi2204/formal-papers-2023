@@ -524,7 +524,7 @@ theorem warnke_typical_bounded_differences_fin {n : ℕ} {α : Fin n → Type*}
           add_le_add htail (hB_prob PUnit.unit)
 
 /-- **Warnke's typical bounded differences inequality** for a measurable observable on a finite
-heterogeneous product of probability spaces (`main.tex` `\label{warnke}`). -/
+heterogeneous product of probability spaces (`main.tex` Theorem 10, lines 665–674). -/
 theorem warnke_typical_bounded_differences {ι : Type*} [Fintype ι] {α : ι → Type*}
     [∀ i, MeasurableSpace (α i)] (μ : ∀ i, Measure (α i)) [∀ i, IsProbabilityMeasure (μ i)]
     {f : (∀ i, α i) → ℝ} (hf : Measurable f)

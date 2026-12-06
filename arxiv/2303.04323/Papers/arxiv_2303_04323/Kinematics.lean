@@ -95,7 +95,7 @@ Li, Miyazawa, Yamaguchi, Kevrekidis, and Yang (`arXiv:2303.04323v1`).
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped InnerProductSpace
 
@@ -189,12 +189,13 @@ section Design
 
 /-- Admissibility conditions for a nondegenerate Kresling origami cell: at least `3` polygon
 vertices, strictly positive circumradius, and strictly positive initial height. -/
-def Admissible (d : KreslingDesign) : Prop :=
+@[expose] def Admissible (d : KreslingDesign) : Prop :=
   3 ≤ d.numVertices ∧ 0 < d.radius ∧ 0 < d.initialHeight
 
 /-- Definitional characterization of `KreslingDesign.Admissible`. -/
 theorem admissible_def (d : KreslingDesign) :
-    d.Admissible ↔ 3 ≤ d.numVertices ∧ 0 < d.radius ∧ 0 < d.initialHeight := Iff.rfl
+    d.Admissible ↔ 3 ≤ d.numVertices ∧ 0 < d.radius ∧ 0 < d.initialHeight := by
+  have _ := d.numVertices; exact Iff.rfl
 
 /-- An admissible Kresling cell has at least `3` base vertices. -/
 theorem Admissible.three_le_numVertices {d : KreslingDesign} (hd : d.Admissible) :
@@ -220,7 +221,7 @@ theorem Admissible.initialHeight_pos {d : KreslingDesign} (hd : d.Admissible) :
     0 < d.initialHeight := hd.2.2
 
 /-- Opposite-chirality mirror design obtained by negating the initial twist angle `θ₀ ↦ -θ₀`. -/
-def mirror (d : KreslingDesign) : KreslingDesign :=
+@[expose] def mirror (d : KreslingDesign) : KreslingDesign :=
   ⟨d.numVertices, d.radius, d.initialHeight, -d.initialTwist⟩
 
 /-- Definitional unfolding of `KreslingDesign.mirror`. -/
@@ -239,11 +240,12 @@ theorem mirror_def (d : KreslingDesign) :
     d.mirror.initialTwist = -d.initialTwist := rfl
 
 /-- Mirroring twice returns the original Kresling design. -/
-@[simp] theorem mirror_mirror (d : KreslingDesign) : d.mirror.mirror = d := by ext <;> simp
+@[simp] theorem mirror_mirror (d : KreslingDesign) : d.mirror.mirror = d := by
+  ext <;> simp [mirror_def d]
 
 /-- Chirality reversal preserves admissibility. -/
 @[simp] theorem admissible_mirror_iff (d : KreslingDesign) :
-    d.mirror.Admissible ↔ d.Admissible := Iff.rfl
+    d.mirror.Admissible ↔ d.Admissible := by have _ := d.numVertices; exact Iff.rfl
 
 end Design
 
@@ -252,7 +254,8 @@ end Design
 section Geometry
 
 /-- The `j`-th vertex of the bottom regular `N`-gon in the horizontal plane `z = 0`. -/
-noncomputable def bottomVertex (d : KreslingDesign) (j : ℤ) : EuclideanSpace ℝ (Fin 3) :=
+@[expose] noncomputable def bottomVertex (d : KreslingDesign) (j : ℤ) :
+    EuclideanSpace ℝ (Fin 3) :=
   WithLp.toLp 2
     ![d.radius * Real.cos (2 * Real.pi * j / d.numVertices),
       d.radius * Real.sin (2 * Real.pi * j / d.numVertices), 0]
@@ -286,7 +289,7 @@ theorem norm_bottomVertex (d : KreslingDesign) (hr : 0 ≤ d.radius) (j : ℤ) :
 
 /-- The `j`-th vertex of the top regular `N`-gon under axial compression `δu` and relative
 rotational displacement `δφ`. -/
-noncomputable def topVertex (d : KreslingDesign) (δu δφ : ℝ) (j : ℤ) :
+@[expose] noncomputable def topVertex (d : KreslingDesign) (δu δφ : ℝ) (j : ℤ) :
     EuclideanSpace ℝ (Fin 3) :=
   WithLp.toLp 2
     ![d.radius * Real.cos
@@ -317,7 +320,8 @@ theorem topVertex_def (d : KreslingDesign) (δu δφ : ℝ) (j : ℤ) :
 
 /-- Midpoint of the `j`-th bottom polygon edge connecting `bottomVertex j` and
 `bottomVertex (j + 1)`. -/
-noncomputable def baseChordMidpoint (d : KreslingDesign) (j : ℤ) : EuclideanSpace ℝ (Fin 3) :=
+@[expose] noncomputable def baseChordMidpoint (d : KreslingDesign) (j : ℤ) :
+    EuclideanSpace ℝ (Fin 3) :=
   (1 / 2 : ℝ) • (d.bottomVertex j + d.bottomVertex (j + 1))
 
 /-- Definitional unfolding of `KreslingDesign.baseChordMidpoint`. -/
@@ -326,10 +330,11 @@ theorem baseChordMidpoint_def (d : KreslingDesign) (j : ℤ) :
 
 @[simp] theorem baseChordMidpoint_two (d : KreslingDesign) (j : ℤ) :
     d.baseChordMidpoint j 2 = 0 := by
-  simp [baseChordMidpoint]
+  simp [baseChordMidpoint_def d]
 
 /-- Outward horizontal unit vector bisecting the `j`-th bottom polygon edge. -/
-noncomputable def radialBisector (d : KreslingDesign) (j : ℤ) : EuclideanSpace ℝ (Fin 3) :=
+@[expose] noncomputable def radialBisector (d : KreslingDesign) (j : ℤ) :
+    EuclideanSpace ℝ (Fin 3) :=
   WithLp.toLp 2
     ![Real.cos (2 * Real.pi * j / d.numVertices + Real.pi / d.numVertices),
       Real.sin (2 * Real.pi * j / d.numVertices + Real.pi / d.numVertices), 0]
@@ -354,15 +359,15 @@ theorem radialBisector_def (d : KreslingDesign) (j : ℤ) :
 /-- Every radial bisector vector has unit Euclidean norm. -/
 theorem norm_radialBisector (d : KreslingDesign) (j : ℤ) : ‖d.radialBisector j‖ = 1 := by
   rw [EuclideanSpace.norm_eq, Fin.sum_univ_three]
-  simp only [radialBisector_zero, radialBisector_one, radialBisector_two, Real.norm_eq_abs,
-    sq_abs, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, add_zero,
+  simp only [radialBisector_zero d, radialBisector_one d, radialBisector_two d,
+    Real.norm_eq_abs, sq_abs, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, add_zero,
     Real.cos_sq_add_sin_sq, Real.sqrt_one]
 
 /-- The radial bisector lies in the horizontal plane and is orthogonal to the vertical axis. -/
 theorem inner_radialBisector_vertical (d : KreslingDesign) (j : ℤ) :
     ⟪d.radialBisector j, EuclideanSpace.single 2 1⟫_ℝ = 0 := by
   rw [EuclideanSpace.inner_single_right]
-  simp
+  simp [radialBisector_two d]
 
 /-- The base chord midpoint equals `R * cos (π / N)` times the outward radial bisector. -/
 theorem baseChordMidpoint_eq_smul_radialBisector (d : KreslingDesign) (j : ℤ) :
@@ -398,7 +403,7 @@ end Geometry
 section KinematicVariables
 
 /-- Deformed height `h(δu) = h₀ - δu` of the Kresling unit cell. -/
-def height (d : KreslingDesign) (δu : ℝ) : ℝ := d.initialHeight - δu
+@[expose] def height (d : KreslingDesign) (δu : ℝ) : ℝ := d.initialHeight - δu
 
 /-- Definitional unfolding of `KreslingDesign.height`. -/
 theorem height_def (d : KreslingDesign) (δu : ℝ) : d.height δu = d.initialHeight - δu := rfl
@@ -423,7 +428,7 @@ theorem height_mirror (d : KreslingDesign) (δu : ℝ) : d.mirror.height δu = d
 
 /-- Length `a(δu, δφ)` of the first crease line connecting top vertex `j` to bottom vertex
 `j + 1`. -/
-noncomputable def creaseLengthA (d : KreslingDesign) (δu δφ : ℝ) : ℝ :=
+@[expose] noncomputable def creaseLengthA (d : KreslingDesign) (δu δφ : ℝ) : ℝ :=
   Real.sqrt ((d.initialHeight - δu) ^ 2 +
     4 * d.radius ^ 2 * Real.sin (δφ / 2 + d.initialTwist / 2 - Real.pi / (2 * d.numVertices)) ^ 2)
 
@@ -434,31 +439,31 @@ theorem creaseLengthA_def (d : KreslingDesign) (δu δφ : ℝ) :
 
 /-- Nonnegativity of `creaseLengthA`. -/
 theorem creaseLengthA_nonneg (d : KreslingDesign) (δu δφ : ℝ) :
-    0 ≤ d.creaseLengthA δu δφ := Real.sqrt_nonneg _
+    0 ≤ d.creaseLengthA δu δφ := by rw [creaseLengthA_def d]; exact Real.sqrt_nonneg _
 
 /-- Squared length identity for `creaseLengthA`. -/
 theorem creaseLengthA_sq (d : KreslingDesign) (δu δφ : ℝ) :
     d.creaseLengthA δu δφ ^ 2 = d.height δu ^ 2 + 4 * d.radius ^ 2 *
       Real.sin (δφ / 2 + d.initialTwist / 2 - Real.pi / (2 * d.numVertices)) ^ 2 := by
-  rw [creaseLengthA, Real.sq_sqrt (by positivity), height]
+  rw [creaseLengthA_def d, Real.sq_sqrt (by positivity), height_def d]
 
 /-- The absolute cell height never exceeds the crease length `a`. -/
 theorem abs_height_le_creaseLengthA (d : KreslingDesign) (δu δφ : ℝ) :
     |d.height δu| ≤ d.creaseLengthA δu δφ := by
-  rw [← Real.sqrt_sq_eq_abs, creaseLengthA, height]
+  rw [← Real.sqrt_sq_eq_abs, creaseLengthA_def d, height_def d]
   exact Real.sqrt_le_sqrt (le_add_of_nonneg_right (by positivity))
 
 /-- `creaseLengthA` is strictly positive whenever the cell height is nonzero. -/
 theorem creaseLengthA_pos_of_height_ne_zero (d : KreslingDesign) {δu : ℝ} (δφ : ℝ)
     (hh : d.height δu ≠ 0) : 0 < d.creaseLengthA δu δφ := by
-  rw [creaseLengthA]
+  rw [creaseLengthA_def d]
   exact Real.sqrt_pos.mpr (add_pos_of_pos_of_nonneg (sq_pos_of_ne_zero hh) (by positivity))
 
 /-- Exact positivity characterization of `creaseLengthA`. -/
 theorem creaseLengthA_pos_iff (d : KreslingDesign) (δu δφ : ℝ) :
     0 < d.creaseLengthA δu δφ ↔ d.height δu ≠ 0 ∨
       d.radius * Real.sin (δφ / 2 + d.initialTwist / 2 - Real.pi / (2 * d.numVertices)) ≠ 0 := by
-  rw [creaseLengthA, Real.sqrt_pos, ← height_def, mul_assoc, ← mul_pow]
+  rw [creaseLengthA_def d, Real.sqrt_pos, ← height_def d, mul_assoc, ← mul_pow]
   exact sq_add_four_sq_pos_iff _ _
 
 /-- At the reference configuration `δu = 0`, an admissible design has positive `creaseLengthA`. -/
@@ -467,7 +472,7 @@ theorem Admissible.creaseLengthA_zero_pos {d : KreslingDesign} (hd : d.Admissibl
   d.creaseLengthA_pos_of_height_ne_zero δφ (by simp [height, hd.initialHeight_pos.ne'])
 
 /-- Length `b(δu, δφ)` of the second crease line connecting top vertex `j` to bottom vertex `j`. -/
-noncomputable def creaseLengthB (d : KreslingDesign) (δu δφ : ℝ) : ℝ :=
+@[expose] noncomputable def creaseLengthB (d : KreslingDesign) (δu δφ : ℝ) : ℝ :=
   Real.sqrt ((d.initialHeight - δu) ^ 2 +
     4 * d.radius ^ 2 * Real.sin (δφ / 2 + d.initialTwist / 2 + Real.pi / (2 * d.numVertices)) ^ 2)
 
@@ -478,31 +483,31 @@ theorem creaseLengthB_def (d : KreslingDesign) (δu δφ : ℝ) :
 
 /-- Nonnegativity of `creaseLengthB`. -/
 theorem creaseLengthB_nonneg (d : KreslingDesign) (δu δφ : ℝ) :
-    0 ≤ d.creaseLengthB δu δφ := Real.sqrt_nonneg _
+    0 ≤ d.creaseLengthB δu δφ := by rw [creaseLengthB_def d]; exact Real.sqrt_nonneg _
 
 /-- Squared length identity for `creaseLengthB`. -/
 theorem creaseLengthB_sq (d : KreslingDesign) (δu δφ : ℝ) :
     d.creaseLengthB δu δφ ^ 2 = d.height δu ^ 2 + 4 * d.radius ^ 2 *
       Real.sin (δφ / 2 + d.initialTwist / 2 + Real.pi / (2 * d.numVertices)) ^ 2 := by
-  rw [creaseLengthB, Real.sq_sqrt (by positivity), height]
+  rw [creaseLengthB_def d, Real.sq_sqrt (by positivity), height_def d]
 
 /-- The absolute cell height never exceeds the crease length `b`. -/
 theorem abs_height_le_creaseLengthB (d : KreslingDesign) (δu δφ : ℝ) :
     |d.height δu| ≤ d.creaseLengthB δu δφ := by
-  rw [← Real.sqrt_sq_eq_abs, creaseLengthB, height]
+  rw [← Real.sqrt_sq_eq_abs, creaseLengthB_def d, height_def d]
   exact Real.sqrt_le_sqrt (le_add_of_nonneg_right (by positivity))
 
 /-- `creaseLengthB` is strictly positive whenever the cell height is nonzero. -/
 theorem creaseLengthB_pos_of_height_ne_zero (d : KreslingDesign) {δu : ℝ} (δφ : ℝ)
     (hh : d.height δu ≠ 0) : 0 < d.creaseLengthB δu δφ := by
-  rw [creaseLengthB]
+  rw [creaseLengthB_def d]
   exact Real.sqrt_pos.mpr (add_pos_of_pos_of_nonneg (sq_pos_of_ne_zero hh) (by positivity))
 
 /-- Exact positivity characterization of `creaseLengthB`. -/
 theorem creaseLengthB_pos_iff (d : KreslingDesign) (δu δφ : ℝ) :
     0 < d.creaseLengthB δu δφ ↔ d.height δu ≠ 0 ∨
       d.radius * Real.sin (δφ / 2 + d.initialTwist / 2 + Real.pi / (2 * d.numVertices)) ≠ 0 := by
-  rw [creaseLengthB, Real.sqrt_pos, ← height_def, mul_assoc, ← mul_pow]
+  rw [creaseLengthB_def d, Real.sqrt_pos, ← height_def d, mul_assoc, ← mul_pow]
   exact sq_add_four_sq_pos_iff _ _
 
 /-- At the reference configuration `δu = 0`, an admissible design has positive `creaseLengthB`. -/
@@ -512,7 +517,7 @@ theorem Admissible.creaseLengthB_zero_pos {d : KreslingDesign} (hd : d.Admissibl
 
 /-- Horizontal inward radial projection `R [cos(π / N) - cos(δφ + θ₀)]` of the triangular facet
 altitude from the top vertex to the bottom chord midpoint. -/
-noncomputable def inwardProjection (d : KreslingDesign) (δφ : ℝ) : ℝ :=
+@[expose] noncomputable def inwardProjection (d : KreslingDesign) (δφ : ℝ) : ℝ :=
   d.radius * (Real.cos (Real.pi / d.numVertices) - Real.cos (δφ + d.initialTwist))
 
 /-- Definitional unfolding of `KreslingDesign.inwardProjection`. -/
@@ -528,7 +533,7 @@ theorem inwardProjection_pos_iff {d : KreslingDesign} (hr : 0 < d.radius) (δφ 
 
 /-- Facet folding angle `Ψ(δu, δφ) = arctan (h / inwardProjection)` between the horizontal base
 plane and the triangular facet. -/
-noncomputable def foldingAngle (d : KreslingDesign) (δu δφ : ℝ) : ℝ :=
+@[expose] noncomputable def foldingAngle (d : KreslingDesign) (δu δφ : ℝ) : ℝ :=
   Real.arctan (d.height δu / d.inwardProjection δφ)
 
 /-- Definitional unfolding of `KreslingDesign.foldingAngle`. -/
@@ -537,7 +542,8 @@ theorem foldingAngle_def (d : KreslingDesign) (δu δφ : ℝ) :
 
 /-- The folding angle `Ψ` always lies in `(-π / 2, π / 2)`. -/
 theorem foldingAngle_mem_Ioo (d : KreslingDesign) (δu δφ : ℝ) :
-    d.foldingAngle δu δφ ∈ Set.Ioo (-(Real.pi / 2)) (Real.pi / 2) := Real.arctan_mem_Ioo _
+    d.foldingAngle δu δφ ∈ Set.Ioo (-(Real.pi / 2)) (Real.pi / 2) := by
+  rw [foldingAngle_def d]; exact Real.arctan_mem_Ioo _
 
 /-- The folding angle `Ψ` is strictly positive when both `h` and the inward radial projection are
 strictly positive. -/
@@ -552,7 +558,7 @@ theorem foldingAngle_nonneg {d : KreslingDesign} {δu δφ : ℝ} (hh : 0 ≤ d.
   Real.arctan_nonneg.mpr (div_nonneg hh hp.le)
 
 /-- Angle `α(δu, δφ) = arccos (h / a)` between crease line `a` and the vertical direction. -/
-noncomputable def creaseVerticalAngleA (d : KreslingDesign) (δu δφ : ℝ) : ℝ :=
+@[expose] noncomputable def creaseVerticalAngleA (d : KreslingDesign) (δu δφ : ℝ) : ℝ :=
   Real.arccos (d.height δu / d.creaseLengthA δu δφ)
 
 /-- Definitional unfolding of `KreslingDesign.creaseVerticalAngleA`. -/
@@ -561,11 +567,13 @@ theorem creaseVerticalAngleA_def (d : KreslingDesign) (δu δφ : ℝ) :
 
 /-- Nonnegativity of `creaseVerticalAngleA`. -/
 theorem creaseVerticalAngleA_nonneg (d : KreslingDesign) (δu δφ : ℝ) :
-    0 ≤ d.creaseVerticalAngleA δu δφ := Real.arccos_nonneg _
+    0 ≤ d.creaseVerticalAngleA δu δφ := by
+  rw [creaseVerticalAngleA_def d]; exact Real.arccos_nonneg _
 
 /-- Upper bound `α ≤ π` for `creaseVerticalAngleA`. -/
 theorem creaseVerticalAngleA_le_pi (d : KreslingDesign) (δu δφ : ℝ) :
-    d.creaseVerticalAngleA δu δφ ≤ Real.pi := Real.arccos_le_pi _
+    d.creaseVerticalAngleA δu δφ ≤ Real.pi := by
+  rw [creaseVerticalAngleA_def d]; exact Real.arccos_le_pi _
 
 /-- When `0 ≤ h` and `0 < a`, the vertical crease angle `α` lies in `[0, π / 2]`. -/
 theorem creaseVerticalAngleA_mem_Icc_of_nonneg (d : KreslingDesign) (δu δφ : ℝ)
@@ -574,7 +582,7 @@ theorem creaseVerticalAngleA_mem_Icc_of_nonneg (d : KreslingDesign) (δu δφ : 
   ⟨d.creaseVerticalAngleA_nonneg δu δφ, Real.arccos_le_pi_div_two.mpr (div_nonneg hh ha.le)⟩
 
 /-- Angle `β(δu, δφ) = arccos (h / b)` between crease line `b` and the vertical direction. -/
-noncomputable def creaseVerticalAngleB (d : KreslingDesign) (δu δφ : ℝ) : ℝ :=
+@[expose] noncomputable def creaseVerticalAngleB (d : KreslingDesign) (δu δφ : ℝ) : ℝ :=
   Real.arccos (d.height δu / d.creaseLengthB δu δφ)
 
 /-- Definitional unfolding of `KreslingDesign.creaseVerticalAngleB`. -/
@@ -583,11 +591,13 @@ theorem creaseVerticalAngleB_def (d : KreslingDesign) (δu δφ : ℝ) :
 
 /-- Nonnegativity of `creaseVerticalAngleB`. -/
 theorem creaseVerticalAngleB_nonneg (d : KreslingDesign) (δu δφ : ℝ) :
-    0 ≤ d.creaseVerticalAngleB δu δφ := Real.arccos_nonneg _
+    0 ≤ d.creaseVerticalAngleB δu δφ := by
+  rw [creaseVerticalAngleB_def d]; exact Real.arccos_nonneg _
 
 /-- Upper bound `β ≤ π` for `creaseVerticalAngleB`. -/
 theorem creaseVerticalAngleB_le_pi (d : KreslingDesign) (δu δφ : ℝ) :
-    d.creaseVerticalAngleB δu δφ ≤ Real.pi := Real.arccos_le_pi _
+    d.creaseVerticalAngleB δu δφ ≤ Real.pi := by
+  rw [creaseVerticalAngleB_def d]; exact Real.arccos_le_pi _
 
 /-- When `0 ≤ h` and `0 < b`, the vertical crease angle `β` lies in `[0, π / 2]`. -/
 theorem creaseVerticalAngleB_mem_Icc_of_nonneg (d : KreslingDesign) (δu δφ : ℝ)
@@ -597,7 +607,7 @@ theorem creaseVerticalAngleB_mem_Icc_of_nonneg (d : KreslingDesign) (δu δφ : 
 
 /-- Ten-component geometric parameter vector `(h, a, b, Ψ, α, β, sin α, cos α, sin β, cos β)`
 augmented into the giDMD control library. -/
-noncomputable def geomParamVec (d : KreslingDesign) (δu δφ : ℝ) :
+@[expose] noncomputable def geomParamVec (d : KreslingDesign) (δu δφ : ℝ) :
     EuclideanSpace ℝ (Fin 10) :=
   WithLp.toLp 2 ![d.height δu, d.creaseLengthA δu δφ, d.creaseLengthB δu δφ,
     d.foldingAngle δu δφ, d.creaseVerticalAngleA δu δφ, d.creaseVerticalAngleB δu δφ,
@@ -651,7 +661,7 @@ section MainKinematics
 /-- The vertical coordinate difference between any top vertex and any bottom vertex equals the
 deformed cell height `h = h₀ - δu`. -/
 theorem topVertex_sub_bottomVertex_coord2 (d : KreslingDesign) (δu δφ : ℝ) (j k : ℤ) :
-    (d.topVertex δu δφ j - d.bottomVertex k) 2 = d.height δu := by simp [height]
+    (d.topVertex δu δφ j - d.bottomVertex k) 2 = d.height δu := by simp [height_def d]
 
 /-- The 3D Euclidean distance between top vertex `j` and bottom vertex `j + 1` equals
 `creaseLengthA d δu δφ`. -/
@@ -801,17 +811,17 @@ into `creaseLengthA`. -/
 /-- Chirality reversal leaves the facet folding angle `Ψ` invariant under `δφ ↦ -δφ`. -/
 @[simp] theorem foldingAngle_mirror (d : KreslingDesign) (δu δφ : ℝ) :
     d.mirror.foldingAngle δu (-δφ) = d.foldingAngle δu δφ := by
-  rw [foldingAngle, foldingAngle, height_mirror, inwardProjection_mirror]
+  rw [foldingAngle, foldingAngle, height_mirror d, inwardProjection_mirror d]
 
 /-- Chirality reversal swaps the vertical crease angles `α ↔ β` under `δφ ↦ -δφ`. -/
 @[simp] theorem creaseVerticalAngleA_mirror (d : KreslingDesign) (δu δφ : ℝ) :
     d.mirror.creaseVerticalAngleA δu (-δφ) = d.creaseVerticalAngleB δu δφ := by
-  rw [creaseVerticalAngleA, creaseVerticalAngleB, height_mirror, creaseLengthA_mirror]
+  rw [creaseVerticalAngleA, creaseVerticalAngleB, height_mirror d, creaseLengthA_mirror d]
 
 /-- Chirality reversal swaps the vertical crease angles `β ↔ α` under `δφ ↦ -δφ`. -/
 @[simp] theorem creaseVerticalAngleB_mirror (d : KreslingDesign) (δu δφ : ℝ) :
     d.mirror.creaseVerticalAngleB δu (-δφ) = d.creaseVerticalAngleA δu δφ := by
-  rw [creaseVerticalAngleB, creaseVerticalAngleA, height_mirror, creaseLengthB_mirror]
+  rw [creaseVerticalAngleB, creaseVerticalAngleA, height_mirror d, creaseLengthB_mirror d]
 
 end MirrorKinematics
 
@@ -823,7 +833,8 @@ section Reflection
 
 /-- Orthogonal reflection `(x, y, z) ↦ (x, -y, z)` across the `xz`-plane in
 `EuclideanSpace ℝ (Fin 3)`. -/
-noncomputable def reflectXZ : EuclideanSpace ℝ (Fin 3) →ₗᵢ[ℝ] EuclideanSpace ℝ (Fin 3) where
+@[expose] noncomputable def reflectXZ :
+    EuclideanSpace ℝ (Fin 3) →ₗᵢ[ℝ] EuclideanSpace ℝ (Fin 3) where
   toFun x := WithLp.toLp 2 ![x 0, -x 1, x 2]
   map_add' x y := by rw [fin3_ext_iff]; exact ⟨rfl, neg_add (x 1) (y 1), rfl⟩
   map_smul' r x := by rw [fin3_ext_iff]; exact ⟨rfl, (mul_neg r (x 1)).symm, rfl⟩
@@ -900,7 +911,7 @@ theorem reflectXZ_radialBisector (d : KreslingDesign) (j : ℤ) :
 `(-j - 1)`-th base chord midpoint of `d.mirror`. -/
 theorem reflectXZ_baseChordMidpoint (d : KreslingDesign) (j : ℤ) :
     reflectXZ (d.baseChordMidpoint j) = d.mirror.baseChordMidpoint (-j - 1) := by
-  rw [KreslingDesign.baseChordMidpoint_def, KreslingDesign.baseChordMidpoint_def,
+  rw [KreslingDesign.baseChordMidpoint_def d, KreslingDesign.baseChordMidpoint_def,
     map_smul, map_add, reflectXZ_bottomVertex, reflectXZ_bottomVertex]
   rw [show -(j + 1) = -j - 1 by omega, show -j - 1 + 1 = -j by omega, add_comm]
 
@@ -912,11 +923,13 @@ section PaperInstances
 
 /-- Design parameters for the single origami unit cell and topological origami chain from Table I:
 `N = 6`, `R = 36 mm`, `h₀ = 30 mm`, and `θ₀ = 70°` (`70 * π / 180` radians). -/
-noncomputable def chainCellDesign : KreslingDesign := ⟨6, 36 / 1000, 30 / 1000, 70 * Real.pi / 180⟩
+@[expose] noncomputable def chainCellDesign : KreslingDesign :=
+  ⟨6, 36 / 1000, 30 / 1000, 70 * Real.pi / 180⟩
 
 /-- Design parameters for the dual Kresling origami structure (hexagonal cross-section `N = 6`,
 `R = 36 mm`, `h₀ = 50 mm`, `θ₀ = 70°`). -/
-noncomputable def dualCellDesign : KreslingDesign := ⟨6, 36 / 1000, 50 / 1000, 70 * Real.pi / 180⟩
+@[expose] noncomputable def dualCellDesign : KreslingDesign :=
+  ⟨6, 36 / 1000, 50 / 1000, 70 * Real.pi / 180⟩
 
 /-- The origami chain cell design satisfies all admissibility conditions. -/
 theorem admissible_chainCellDesign : chainCellDesign.Admissible :=

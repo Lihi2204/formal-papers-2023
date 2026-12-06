@@ -2,8 +2,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Arne Bouillon, Giovanni Samaey, Karl
    Meerbergen, "Diagonalization-Based Preconditioners and Generalized Convergence Bounds for
-   ParaOpt", arXiv:2304.09235, https://arxiv.org/abs/2304.09235, DOI:
-   https://doi.org/10.1137/23m1571423. Original paper copyright (c) 2024 the author(s), licensed
+   ParaOpt", arXiv:2304.09235v2, https://arxiv.org/abs/2304.09235, DOI:
+   https://doi.org/10.1137/23m1571423. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -16,7 +16,7 @@ public import Papers.arxiv_2304_09235.TerminalConvergence
 public import Papers.arxiv_2304_09235.TrackingConvergence
 
 /-!
-# Diagonalization-Based `α`-Circulant Preconditioners and Spectrum Clustering (`arXiv:2304.09235`)
+# Diagonalization-Based `α`-Circulant Preconditioners and Spectrum Clustering (`arXiv:2304.09235v2`)
 
 Formalizes Section 4 (`src/diag/{scale,linear,prec,small,conv}.tex`): weak-scaling bounds/limits
 (Sec 4.1), linear coarse-grid correction (Sec 4.2), `α`-circulant preconditioner `P(α)` and FFT

@@ -49,12 +49,14 @@ avoidance theorem in `Papers.«arxiv-2301.01553».NormalCrossingsAvoidance`:
 - `Papers.«arxiv-2301.01553».isEmbeddedSubmanifold_multiJetStratum`,
   `Papers.«arxiv-2301.01553».codim_multiJetStratum_gt`
 - `Papers.«arxiv-2301.01553».isOpen_avoidMultiCritFiber`
+- `Papers.arxiv_2301_01553.extChartAt_firstJet_apply`: extended chart formula on
+  `Manifold.FirstJetSpace`.
 
 ## Source correspondence
 
 - `main.tex`:
   - Section 3, end of STEP 3 (multi-jet normal crossings avoidance infrastructure used in the
-    final contradiction of `\label{thm:main_a}`).
+    final contradiction of Theorem 2.2).
 -/
 
 public section

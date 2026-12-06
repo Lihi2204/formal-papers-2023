@@ -79,7 +79,7 @@ Algorithm 3), under standard Lean axioms.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2306_15802
 
@@ -236,7 +236,8 @@ theorem reconstructed_meanSquare_bc_deriv_defect {n q r : ℕ}
   rw [show C *ᵥ (A *ᵥ z t) = (C * A * M) *ᵥ y t by simp [z, Matrix.mulVec_mulVec, Matrix.mul_assoc]]
 
 /-- Embed a real matrix entrywise into `ℂ`. -/
-def complexifyMatrix {m n : ℕ} (B : Matrix (Fin m) (Fin n) ℝ) : Matrix (Fin m) (Fin n) ℂ :=
+@[expose] def complexifyMatrix {m n : ℕ} (B : Matrix (Fin m) (Fin n) ℝ) :
+    Matrix (Fin m) (Fin n) ℂ :=
   B.map Complex.ofReal
 
 /-- Definitional unfolding of `complexifyMatrix`. -/
@@ -268,7 +269,7 @@ variable {n q r : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (C : Matrix (Fin q) (Fin
 
 /-- The first implicit constraint residual `s = C A M v` for a complex candidate eigenvector `v`
 of the compressed operator `A₁ = M_L A M`. -/
-def boundaryDerivativeResidual : Fin q → ℂ := (complexifyMatrix (C * A * M)) *ᵥ v
+@[expose] def boundaryDerivativeResidual : Fin q → ℂ := (complexifyMatrix (C * A * M)) *ᵥ v
 
 /-- Definitional unfolding of `boundaryDerivativeResidual`. -/
 theorem boundaryDerivativeResidual_def :
@@ -276,7 +277,7 @@ theorem boundaryDerivativeResidual_def :
 
 /-- The Euclidean `PiLp 2` norm `‖C A M v‖₂` quantifying violation of the first implicit
 boundary constraint. -/
-noncomputable def boundaryDerivativeViolation : ℝ :=
+@[expose] noncomputable def boundaryDerivativeViolation : ℝ :=
   ‖WithLp.toLp 2 (boundaryDerivativeResidual A C M v)‖
 
 /-- Definitional unfolding of `boundaryDerivativeViolation`. -/
@@ -289,7 +290,8 @@ theorem boundaryDerivativeViolation_nonneg : 0 ≤ boundaryDerivativeViolation A
   norm_nonneg _
 
 /-- The boundary derivative mode quality measure `1 / ‖C A M v‖₂`. -/
-noncomputable def boundaryDerivativeQuality : ℝ := (boundaryDerivativeViolation A C M v)⁻¹
+@[expose] noncomputable def boundaryDerivativeQuality : ℝ :=
+  (boundaryDerivativeViolation A C M v)⁻¹
 
 /-- Definitional unfolding of `boundaryDerivativeQuality`. -/
 theorem boundaryDerivativeQuality_def :
@@ -379,7 +381,7 @@ end BoundaryDerivativeTest
 section GrassmannAngleCriterion
 
 /-- The real subspace of `ℝ^N` spanned by the real and imaginary parts of `u ∈ ℂ^N`. -/
-def complexVecRealSpan {N : ℕ} (u : Fin N → ℂ) : Submodule ℝ (EuclideanSpace ℝ (Fin N)) :=
+@[expose] def complexVecRealSpan {N : ℕ} (u : Fin N → ℂ) : Submodule ℝ (EuclideanSpace ℝ (Fin N)) :=
   Submodule.span ℝ {WithLp.toLp 2 (fun i ↦ (u i).re), WithLp.toLp 2 (fun i ↦ (u i).im)}
 
 /-- Definitional unfolding of `complexVecRealSpan`. -/
@@ -389,7 +391,7 @@ theorem complexVecRealSpan_def {N : ℕ} (u : Fin N → ℂ) :
 
 /-- The real subspace of `ℝ^N` spanned by the real and imaginary parts of a finite family of
 vectors in `ℂ^N`. -/
-def complexFamilyRealSpan {α N : ℕ} (us : Fin α → Fin N → ℂ) :
+@[expose] def complexFamilyRealSpan {α N : ℕ} (us : Fin α → Fin N → ℂ) :
     Submodule ℝ (EuclideanSpace ℝ (Fin N)) :=
   Submodule.span ℝ
     (Set.range (fun k : Fin α ↦ WithLp.toLp 2 (fun i ↦ (us k i).re)) ∪
@@ -442,7 +444,8 @@ variable {N : ℕ}
 /-- The Grassmann distance `((U₁.principalAngles U₂).sum fun _ θ ↦ θ ^ 2) ^ (1 / 2)` between two
 subspaces `U₁` and `U₂` of `EuclideanSpace ℝ (Fin N)`, built directly on
 `Submodule.principalAngles`. -/
-noncomputable def grassmannDistance (U₁ U₂ : Submodule ℝ (EuclideanSpace ℝ (Fin N))) : ℝ :=
+@[expose] noncomputable def grassmannDistance (U₁ U₂ : Submodule ℝ (EuclideanSpace ℝ (Fin N))) :
+    ℝ :=
   Real.sqrt ((U₁.principalAngles U₂).sum fun _ θ ↦ θ ^ 2)
 
 /-- Definitional unfolding of `grassmannDistance`. -/
@@ -541,7 +544,7 @@ end PrincipalAnglesAndGrassmann
 
 /-- The Grassmann distance angle criterion between the real subspaces spanned by `M *ᵥ v` and
 `A * M *ᵥ v`. -/
-noncomputable def angleCriterion {n r : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
+@[expose] noncomputable def angleCriterion {n r : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (M : Matrix (Fin n) (Fin r) ℝ) (v : Fin r → ℂ) : ℝ :=
   grassmannDistance
     (complexVecRealSpan ((complexifyMatrix M) *ᵥ v))

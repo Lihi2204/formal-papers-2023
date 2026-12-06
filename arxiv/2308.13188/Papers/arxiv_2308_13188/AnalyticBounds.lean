@@ -10,8 +10,9 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2308_13188.Defs
+public import PaperLib.Analysis.Complex.BohrInequality.Basic
 public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 import PaperLib.Analysis.Complex.BohrInequality.KayumovPonnusamy
 import PaperLib.Analysis.Complex.BohrPhenomenon.CarlsonCoefficient
@@ -527,7 +528,7 @@ theorem tsum_norm_sq_mul_antitone_le {f : ℂ → ℂ} (hf : Complex.IsUnitDiscS
 /-- **Subordination linear majorant bound for $r \le |a_0|$**: for any $f \in \mathcal{B}$ and
 $0 \le r \le |a_0| < 1$, $\sum_{k=1}^\infty |a_k| r^k \le \frac{(1 - |a_0|^2) r}{1 - |a_0| r}$. -/
 theorem tsum_norm_mul_pow_le_of_le_norm_zero {f : ℂ → ℂ} (hf : Complex.IsUnitDiscSelfMap f)
-    {r : ℝ} (hr0 : 0 ≤ r) (hra : r ≤ ‖Complex.taylorCoeffAtZero f 0‖) :
+    (r : ℝ) (hr0 : 0 ≤ r) (hra : r ≤ ‖Complex.taylorCoeffAtZero f 0‖) :
     ∑' k : ℕ, ‖Complex.taylorCoeffAtZero f (k + 1)‖ * r ^ (k + 1) ≤
       (1 - ‖Complex.taylorCoeffAtZero f 0‖ ^ 2) * r /
         (1 - ‖Complex.taylorCoeffAtZero f 0‖ * r) := by

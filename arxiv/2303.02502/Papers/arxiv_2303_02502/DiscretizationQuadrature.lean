@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Félix del Teso, María Medina, Pablo Ochoa,
    "Higher-order asymptotic expansions and finite difference schemes for the fractional
-   p-Laplacian", arXiv:2303.02502, https://arxiv.org/abs/2303.02502, DOI:
+   p-Laplacian", arXiv:2303.02502v1, https://arxiv.org/abs/2303.02502, DOI:
    https://doi.org/10.1007/s00208-023-02748-x. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -27,14 +27,14 @@ import TauCeti.MeasureTheory.Measure.Haar.NormedSpace
 /-!
 # Near-Origin Quadrature Bounds and Non-Criticality Counterexample
 
-Second part of `\label{lem:ballorig}` (`|\tilde{A}_r - \tilde{A}_r^h|`) across `p = 2`,
+Second part of Lemma 4.1 (`|\tilde{A}_r - \tilde{A}_r^h|`) across `p = 2`,
 `3 < p`, `2 ≤ p ≤ 3`, and `1 < p < 2`, together with the `1D` subquadratic shell counterexample
 `not_symmBallIntegral_sub_tilingBallIntegral_without_noncrit` under standard Lean axioms.
 
 ## Main declarations
 
 * `not_symmBallIntegral_sub_tilingBallIntegral_without_noncrit`: `1D` `p = 3 / 2` counterexample
-  showing the `O(r^{p+d-1} h)` ball-vs-tiling error in `\label{lem:ballorig}` requires
+  showing the `O(r^{p+d-1} h)` ball-vs-tiling error in Lemma 4.1 requires
   non-vanishing gradient when `1 < p < 2`.
 * `abs_tilingBallIntegral_sub_discreteBallSum_two_le`,
   `abs_tilingBallIntegral_sub_discreteBallSum_le`: near-origin ball quadrature error bounds.
@@ -42,11 +42,11 @@ Second part of `\label{lem:ballorig}` (`|\tilde{A}_r - \tilde{A}_r^h|`) across `
 ## Source correspondence
 
 * `2023-03-04-OrdersMVP.tex` (`arXiv:2303.02502v1`):
-  `\label{lem:ballorig}`, `\label{difTilde}`.
+  Lemma 4.1 (lines 1172–1183) and Eq. (4.1) (line 1179).
 
 ## Formalization notes
 
-* In the subquadratic range `1 < p < 2`, the `O(r^{p+d-1} h)` shell error in `\label{lem:ballorig}`
+* In the subquadratic range `1 < p < 2`, the `O(r^{p+d-1} h)` shell error in Lemma 4.1
   requires non-vanishing gradient (`0 < gradInfNorm`) as formalized by
   `not_symmBallIntegral_sub_tilingBallIntegral_without_noncrit`.
 -/
@@ -110,11 +110,11 @@ theorem not_symmBallIntegral_sub_tilingBallIntegral_without_noncrit :
       have hgt4 : -4 < α 0 := by exact_mod_cast (abs_lt.mp hα_abs).1
       have h1 : (α 0 : ℝ) ≤ 3 := by exact_mod_cast (by omega : α 0 ≤ 3)
       have h2 : (-3 : ℝ) ≤ (α 0 : ℝ) := by exact_mod_cast (by omega : -3 ≤ α 0)
-      have hy0 := hyα 0; dsimp [h₀] at hy0; exact ⟨by nlinarith, by nlinarith⟩
+      have hy0 := mem_gridCube_iff.mp hyα 0; dsimp [h₀] at hy0; exact ⟨by nlinarith, by nlinarith⟩
     · rintro ⟨hlo, hhi⟩
       obtain ⟨α, hyα⟩ := mem_iUnion.mp ((iUnion_gridCube (d := 1) hh₀_pos).symm ▸ mem_univ y)
       refine ⟨α, (mem_gridBallFinset_iff hh₀_pos).mpr (mem_ball_zero_iff.mpr ?_), hyα⟩
-      have hy0 := hyα 0; dsimp [h₀] at hy0
+      have hy0 := mem_gridCube_iff.mp hyα 0; dsimp [h₀] at hy0
       have hlt4 : α 0 < 4 := by
         by_contra hge; push Not at hge
         have : (4 : ℝ) ≤ (α 0 : ℝ) := by exact_mod_cast hge

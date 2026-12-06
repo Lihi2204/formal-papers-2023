@@ -10,8 +10,10 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
+public import Mathlib.LinearAlgebra.Matrix.Hermitian
 public import Papers.arxiv_2310_05842.ArchDefs
-public import Papers.arxiv_2310_05842.LossStationarity
+
+import Papers.arxiv_2310_05842.LossStationarity
 
 /-!
 # Projected Gradient Steps and Angular Embedding Matrices (`arXiv:2310.05842v1`)
@@ -36,20 +38,20 @@ Cucuringu, *Robust Angular Synchronization via Directed Graph Neural Networks*
 
 ## Main declarations
 
-- `Papers.«arxiv-2310.05842».angularHermitianMatrix_isHermitian_of_skewModTwoPi`,
-  `Papers.«arxiv-2310.05842».not_isHermitian_angularHermitianMatrix_of_oneSided`,
-  `Papers.«arxiv-2310.05842».isHermitian_angularHermitianMatrix_add_conjTranspose`.
-- `Papers.«arxiv-2310.05842».projectedGradStep_mem_Ico`,
-  `Papers.«arxiv-2310.05842».projectedGradSteps_mem_Ico`,
-  `Papers.«arxiv-2310.05842».projectedGradSteps_mem_Ico_of_pos`,
-  `Papers.«arxiv-2310.05842».projectedGradSteps_noiseless_fixedPoint`.
+- `Papers.arxiv_2310_05842.angularHermitianMatrix_isHermitian_of_skewModTwoPi`,
+  `Papers.arxiv_2310_05842.not_isHermitian_angularHermitianMatrix_of_oneSided`,
+  `Papers.arxiv_2310_05842.isHermitian_angularHermitianMatrix_add_conjTranspose`.
+- `Papers.arxiv_2310_05842.projectedGradStep_mem_Ico`,
+  `Papers.arxiv_2310_05842.projectedGradSteps_mem_Ico`,
+  `Papers.arxiv_2310_05842.projectedGradSteps_mem_Ico_of_pos`,
+  `Papers.arxiv_2310_05842.projectedGradSteps_noiseless_fixedPoint`.
 
 ## Source correspondence
 
 Anchored to `ICLR2024.tex` (`arXiv:2310.05842v1`) and
 `projected_algorithm.tex`:
 
-- Section 5.3 and Algorithm 1 (`\label{algo:projected}`, `ICLR2024.tex:195, 329-337`,
+- Section 5.3 and Algorithm 1 (`ICLR2024.tex:195, 329-337`,
   `projected_algorithm.tex:7, 12-25`):
   `angularHermitianMatrix_isHermitian_of_skewModTwoPi`,
   `not_isHermitian_angularHermitianMatrix_of_oneSided`,

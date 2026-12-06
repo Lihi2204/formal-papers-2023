@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anthony Christiana, Huizheng Guo, Jozef H.
    Przytycki, "Using Fibonacci Numbers and Chebyshev Polynomials to Express Fox Coloring Groups
-   and Alexander-Burau-Fox Modules of Diagrams of Wheel Graphs", arXiv:2310.19979,
+   and Alexander-Burau-Fox Modules of Diagrams of Wheel Graphs", arXiv:2310.19979v2,
    https://arxiv.org/abs/2310.19979. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ of the three strand sequences `wheelArcX`, `wheelArcY`, `wheelArcZ` and unrolls 
 `n` steps of `(σ₁ σ₂⁻¹)^n` using `foxP` and `foxQ`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2310_19979
 
@@ -39,13 +39,18 @@ def wheelArcX (n : ℕ) (k : Fin n) : FoxColoringGroup (wheelDiagram n).toPDCode
 theorem wheelArcX_def (n : ℕ) (k : Fin n) :
     wheelArcX n k =
       foxColoringGenerator (wheelDiagram n).toPDCode
-        (.inl (crossingSlotEquiv _ (⟨2 * k.1, by rw [length_wheelBraidWord]; omega⟩, 3))) := rfl
+        (.inl (crossingSlotEquiv _ (⟨2 * k.1, by rw [length_wheelBraidWord]; omega⟩, 3))) := by rfl
 
 /-- Generator of `FoxColoringGroup (wheelDiagram n).toPDCode` on strand `1` entering crossing `2k`
 (slot `0`). -/
 def wheelArcY (n : ℕ) (k : Fin n) : FoxColoringGroup (wheelDiagram n).toPDCode :=
   foxColoringGenerator (wheelDiagram n).toPDCode
     (.inl (crossingSlotEquiv _ (⟨2 * k.1, by rw [length_wheelBraidWord]; omega⟩, 0)))
+
+theorem wheelArcY_def (n : ℕ) (k : Fin n) :
+    wheelArcY n k =
+      foxColoringGenerator (wheelDiagram n).toPDCode
+        (.inl (crossingSlotEquiv _ (⟨2 * k.1, by rw [length_wheelBraidWord]; omega⟩, 0))) := by rfl
 
 /-- Generator of `FoxColoringGroup (wheelDiagram n).toPDCode` on strand `2` entering crossing
 `2k + 1` (slot `0`). -/
@@ -56,10 +61,12 @@ def wheelArcZ (n : ℕ) (k : Fin n) : FoxColoringGroup (wheelDiagram n).toPDCode
 theorem wheelArcZ_def (n : ℕ) (k : Fin n) :
     wheelArcZ n k =
       foxColoringGenerator (wheelDiagram n).toPDCode
-        (.inl (crossingSlotEquiv _ (⟨2 * k.1 + 1, by rw [length_wheelBraidWord]; omega⟩, 0))) := rfl
+        (.inl (crossingSlotEquiv _ (⟨2 * k.1 + 1, by rw [length_wheelBraidWord]; omega⟩, 0))) := by
+  rfl
 
 theorem wheelArcY_zero_eq_base {n : ℕ} (hn : 1 ≤ n) :
-    wheelArcY n ⟨0, hn⟩ = foxColoringGenerator (wheelDiagram n).toPDCode (wheelBaseGen hn) :=
+    wheelArcY n ⟨0, hn⟩ = foxColoringGenerator (wheelDiagram n).toPDCode (wheelBaseGen hn) := by
+  rw [wheelArcY, wheelBaseGen_def]
   rfl
 
 theorem wheelDiagram_isOver_even {n k : ℕ} (hk : k < n) (s : Fin 4) :
@@ -306,7 +313,7 @@ end ArcGenerators
 
 section Unrolling
 
-@[simp] theorem foxQy_zero : foxQy 0 = 0 := rfl
+@[simp] theorem foxQy_zero : foxQy 0 = 0 := by rw [foxQy_eq_foxPx, foxPx_zero]
 
 theorem foxPx_succ_step (j : ℕ) : foxPx (j + 1) = foxPx j + foxQx j + 1 := by
   have h := foxP_succ j 1 0

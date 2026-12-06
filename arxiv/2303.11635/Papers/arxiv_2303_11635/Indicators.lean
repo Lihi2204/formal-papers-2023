@@ -30,7 +30,7 @@ half-line indicators under stationary centered Gaussian sequences with general d
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2303.11635v1`):
-- Section 5, Lemma 5.2 (`\label{kl}`, lines 197–250):
+- Section 5, Lemma 5.2 (lines 197–250):
   `empiricalProcessSize_indicatorClass_le_of_le_half`,
   `empiricalProcessSize_indicatorClass_le_of_nonneg_corr`.
 - Section 5, Theorem 5.3 (lines 252–262) & Abstract rate `o(n^{-1/2 + ε})` (line 66):
@@ -39,7 +39,7 @@ Corresponds to `main.tex` (`arXiv:2303.11635v1`):
   `tendsto_empiricalProcessSize_indicatorClass_div_nat_rpow`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

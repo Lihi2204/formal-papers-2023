@@ -36,8 +36,8 @@ value problem on `[0, 1]` to a decreasing wavefront profile `φ` normalized by `
 
 ## Source correspondence
 
-Formalizes the forward direction of the wavefront–BVP equivalence in Section 3 (`\label{s:tools}`,
-Theorem `\ref{t:solvability}`) of `BCM5-arxiv-april2023.tex` (`arXiv:2304.02305v1`).
+Formalizes the forward direction of the wavefront–BVP equivalence in Section 3 (Theorem 3.1)
+of `BCM5-arxiv-april2023.tex` (`arXiv:2304.02305v1`).
 
 ## Formalization notes
 

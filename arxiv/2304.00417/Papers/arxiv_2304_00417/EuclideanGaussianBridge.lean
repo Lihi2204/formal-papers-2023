@@ -49,7 +49,7 @@ under `PaperLib.Probability.Gaussian.GaussianCharacterization` (`arXiv:2304.0041
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -304,6 +304,7 @@ end PiRealGaussianBridge
 section ProductSubgroupHaar
 
 /-- Embed a measure `γ` on `E` into the first coordinate factor `E × {0}` of `E × G`. -/
+@[expose]
 def embedFstMeasure (G : Type*) [AddCommGroup G] [MeasurableSpace G]
     {E : Type*} [MeasurableSpace E] (γ : Measure E) : Measure (E × G) :=
   γ.map (fun x : E ↦ (x, (0 : G)))
@@ -356,7 +357,7 @@ theorem isCompact_bot_prod {E G : Type*} [AddCommGroup E] [TopologicalSpace E]
   rw [heq]
   exact hK.image (continuous_const.prodMk continuous_id)
 
-instance instCompactSpaceBotProd {E G : Type*} [AddCommGroup E] [TopologicalSpace E]
+scoped instance instCompactSpaceBotProd {E G : Type*} [AddCommGroup E] [TopologicalSpace E]
     [AddCommGroup G] [TopologicalSpace G] (K : AddSubgroup G) [CompactSpace K] :
     CompactSpace ↥((⊥ : AddSubgroup E).prod K) :=
   isCompact_iff_compactSpace.mp
@@ -454,7 +455,7 @@ private lemma lcaCharFun_map_fst {E G : Type*} [AddCommGroup E] [TopologicalSpac
   dsimp only
   rw [charPair_dualProdEquiv_symm, charPair_zero_right, mul_one]
 
-/-- **Lemma 4.2 (`\label{le21.1}`, product form)**: if a Borel probability measure `μ` on
+/-- **Lemma 4.2 (product form)**: if a Borel probability measure `μ` on
 `(Fin n → ℝ) × G` satisfies `symmetrizeMeasure μ = γ.prod (subgroupHaar K)` where `γ` is a
 symmetric Gaussian distribution on `Fin n → ℝ` and `K ≤ G` is compact, then there exist a
 Gaussian probability measure `lam` on `Fin n → ℝ` and `g : G` such that
@@ -554,7 +555,7 @@ theorem exists_gaussian_prod_subgroupHaar_conv_dirac_of_symmetrizeMeasure {n : �
       Prod.mk_zero_zero, charPair_zero_left, Circle.coe_one, mul_one]
   exact ⟨lam, g, hprob_lam, hlam_lca, hlam_gauss, hμ_eq⟩
 
-/-- **Lemma 4.2 (`\label{le21.1}`, Feldman convolution form)**: if a Borel probability measure `μ`
+/-- **Lemma 4.2 (Feldman convolution form)**: if a Borel probability measure `μ`
 on `(Fin n → ℝ) × G` satisfies
 `symmetrizeMeasure μ = embedFstMeasure G γ ∗ subgroupHaar ((⊥ : AddSubgroup (Fin n → ℝ)).prod K)`
 where `γ` is a symmetric Gaussian distribution on `Fin n → ℝ` and `K ≤ G` is compact, then there

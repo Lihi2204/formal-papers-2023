@@ -560,24 +560,21 @@ theorem arePencilInvolutionPairs_steinerCorrespondence_diagonal_iff
   set β := d₁ 2 * d₂ 0 - d₂ 2 * d₁ 0
   set γ := d₁ 0 * d₂ 1 - d₂ 0 * d₁ 1
   have hcoef :
-      (β ^ 4 * γ ^ 4 * q₁ 0 * q'₁ 0 * q₂ 0 * q'₂ 0 * q₃ 0 ^ 2 * q'₃ 0 ^ 2) ≠ 0 :=
+      (-β ^ 3 * γ ^ 3 * q₁ 0 * q'₁ 0 * q₂ 0 * q'₂ 0 * q₃ 0 * q'₃ 0) ≠ 0 :=
     mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero
-      (pow_ne_zero 4 hβ) (pow_ne_zero 4 hγ)) hq₁) hq'₁) hq₂) hq'₂)
-      (pow_ne_zero 2 hq₃)) (pow_ne_zero 2 hq'₃)
+      (neg_ne_zero.mpr (pow_ne_zero 3 hβ)) (pow_ne_zero 3 hγ)) hq₁) hq'₁) hq₂) hq'₂) hq₃) hq'₃
   have hfac :
-      (-β * γ * q₁ 0 * q₃ 0 * Matrix.det ![![1, 0, 0], q₁, q₃]) *
+      (-β * γ * q₁ 0 * q'₂ 0 * Matrix.det ![![1, 0, 0], q₁, q'₂]) *
       (-β * γ * q₂ 0 * q'₃ 0 * Matrix.det ![![1, 0, 0], q₂, q'₃]) *
-      ((-β * γ * q'₁ 0 * q₃ 0 * Matrix.det ![![1, 0, 0], q'₁, q₃]) *
-        (-β * γ * q'₂ 0 * q'₃ 0 * Matrix.det ![![1, 0, 0], q'₂, q'₃])) -
-      (-β * γ * q₁ 0 * q'₃ 0 * Matrix.det ![![1, 0, 0], q₁, q'₃]) *
-      (-β * γ * q₂ 0 * q₃ 0 * Matrix.det ![![1, 0, 0], q₂, q₃]) *
-      ((-β * γ * q'₁ 0 * q'₃ 0 * Matrix.det ![![1, 0, 0], q'₁, q'₃]) *
-        (-β * γ * q'₂ 0 * q₃ 0 * Matrix.det ![![1, 0, 0], q'₂, q₃])) =
-      (β ^ 4 * γ ^ 4 * q₁ 0 * q'₁ 0 * q₂ 0 * q'₂ 0 * q₃ 0 ^ 2 * q'₃ 0 ^ 2) *
-        (Matrix.det ![![1, 0, 0], q₁, q₃] * Matrix.det ![![1, 0, 0], q₂, q'₃] *
-          (Matrix.det ![![1, 0, 0], q'₁, q₃] * Matrix.det ![![1, 0, 0], q'₂, q'₃]) -
-        Matrix.det ![![1, 0, 0], q₁, q'₃] * Matrix.det ![![1, 0, 0], q₂, q₃] *
-          (Matrix.det ![![1, 0, 0], q'₁, q'₃] * Matrix.det ![![1, 0, 0], q'₂, q₃])) := by ring
+      (-β * γ * q₃ 0 * q'₁ 0 * Matrix.det ![![1, 0, 0], q₃, q'₁]) -
+      (-β * γ * q'₁ 0 * q₂ 0 * Matrix.det ![![1, 0, 0], q'₁, q₂]) *
+      (-β * γ * q'₂ 0 * q₃ 0 * Matrix.det ![![1, 0, 0], q'₂, q₃]) *
+      (-β * γ * q₁ 0 * q'₃ 0 * Matrix.det ![![1, 0, 0], q₁, q'₃]) =
+      (-β ^ 3 * γ ^ 3 * q₁ 0 * q'₁ 0 * q₂ 0 * q'₂ 0 * q₃ 0 * q'₃ 0) *
+        (Matrix.det ![![1, 0, 0], q₁, q'₂] * Matrix.det ![![1, 0, 0], q₂, q'₃] *
+          Matrix.det ![![1, 0, 0], q₃, q'₁] -
+        Matrix.det ![![1, 0, 0], q'₁, q₂] * Matrix.det ![![1, 0, 0], q'₂, q₃] *
+          Matrix.det ![![1, 0, 0], q₁, q'₃]) := by ring
   constructor
   · intro h
     have hsub := sub_eq_zero.mpr h
@@ -586,7 +583,7 @@ theorem arePencilInvolutionPairs_steinerCorrespondence_diagonal_iff
   · intro h
     exact sub_eq_zero.mp (by
       linear_combination hfac +
-        (β ^ 4 * γ ^ 4 * q₁ 0 * q'₁ 0 * q₂ 0 * q'₂ 0 * q₃ 0 ^ 2 * q'₃ 0 ^ 2) *
+        (-β ^ 3 * γ ^ 3 * q₁ 0 * q'₁ 0 * q₂ 0 * q'₂ 0 * q₃ 0 * q'₃ 0) *
           sub_eq_zero.mpr h)
 
 end FieldSteiner

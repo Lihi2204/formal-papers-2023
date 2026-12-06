@@ -59,9 +59,9 @@ Corresponds to `arXiv:2312.07041v1` (`dynamiclookahead.tex`):
   pruning): `mipFeasibleSet`, `IsLPOptimal`, `IsMIPOptimal`, `branchingCandidates`,
   `leftBranchSet`, `rightBranchSet`, `downGain`, `upGain`,
   `dualBound_min_le_of_mem_mipFeasibleSet`, `prune_branches_by_bound`.
-- Section 2 (`\label{sec:parameter_tuning}`, working limits `L^max`, `γ^max`, shifted geometric
-  mean): `maxLookahead`, `maxSBLPIters`, `shiftedGeomMean`.
-- Section 7 (`\label{sec:experiments_on_MIP}`, shifted geometric means with shifts `1` and `100`):
+- Section 2 (working limits `L^max`, `γ^max`, shifted geometric mean):
+  `maxLookahead`, `maxSBLPIters`, `shiftedGeomMean`.
+- Section 7 (shifted geometric means with shifts `1` and `100`):
   `timeShiftedGeomMean_bounds`, `nodeShiftedGeomMean_bounds`.
 
 ## Formalization Notes

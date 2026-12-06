@@ -23,9 +23,11 @@ This module formalizes Sections IV–V and Appendices E–F of Byrne–Ong–Sad
   sub-code decoding (`grCovSatisfiedOn`, `subcode_decode_uniqueDecodedMsg`).
 - **Section IV-B & Appendix E**: `PrGrCov` satisfied set $W_1(\mathcal{S})$, fitness function
   $f(\mathcal{S})$ (Equation 9), Property 4 (`fitnessOn_lt_of_card_eq_zero_of_nonempty`),
-  Algorithm 1 (`prGrCov`, `prGrCovTrace`, `prGrCovLinearCode`), and $\mathcal{O}(n^2 m^2)$
-  complexity bounds directly on `prGrCov` (`prGrCov_length_le_n`, `prGrCovTotalSteps_le`,
-  `prGrCovTotalEdgeChecks_le`).
+  nondeterministic Algorithm 1 execution relations (`IsPrGrCovInnerStep`, `IsPrGrCovInnerExec`,
+  `IsPrGrCovTraceExec`, `IsPrGrCov`, `prGrCovTraceLinearCode`), deterministic realization
+  (`prGrCov`, `prGrCovTrace`, `prGrCovLinearCode`), and $\mathcal{O}(n^2 m^2)$ complexity bounds
+  including terminal non-improvement checks (`prGrCovTotalEdgeChecks_le`,
+  `IsPrGrCovTraceExec.edgeChecks_le`).
 - **Section IV-C**: Propositions 7 (`isPrGrCovInnerStep_one_iff_isGrCovInnerStep`,
   `fitnessOn_one_lt_iff_card_lt`) and 8 (`minAchievableSatisfaction_eq_optimalSatisfactionSum`,
   `prGrCov_satisfactionMetric_eq_optimalSatisfactionSum`) and counterexample
@@ -38,6 +40,9 @@ This module formalizes Sections IV–V and Appendices E–F of Byrne–Ong–Sad
 - `Papers.arxiv_2305_06577.PPICODProblem.grCovSatisfied`
 - `Papers.arxiv_2305_06577.PPICODProblem.prGrCovSatisfied`
 - `Papers.arxiv_2305_06577.PPICODProblem.fitness`
+- `Papers.arxiv_2305_06577.PPICODProblem.IsPrGrCovInnerExec`
+- `Papers.arxiv_2305_06577.PPICODProblem.IsPrGrCovTraceExec`
+- `Papers.arxiv_2305_06577.PPICODProblem.IsPrGrCov`
 - `Papers.arxiv_2305_06577.PPICODProblem.prGrCov`
 - `Papers.arxiv_2305_06577.PPICODProblem.prGrCovLinearCode`
 - `Papers.arxiv_2305_06577.PPICODProblem.prGrCovTotalEdgeChecks_le`
@@ -56,14 +61,14 @@ This module formalizes Sections IV–V and Appendices E–F of Byrne–Ong–Sad
 
 ## Formalization Notes
 
-- In Proposition 8 (, line 614), the minimum satisfaction metric is
+- In Proposition 8 (`PPICOD-ISIT-extended.tex`, line 614), the minimum satisfaction metric is
   written $s^* = \min\{m, \sum_{i \in [1:n]} \min_{j \in [1:m]} P_{i,j}\}$, conflating the trivial
   code-length bound $\ell \le m$ with $s^* = \sum_{i \in [1:n]} \min_{j \in [1:m] \setminus H_i}
   P_{i,j}$ (repaired in `prGrCov_satisfactionMetric_eq_optimalSatisfactionSum`; counterexample in
   `erratum_prop_lowest_score_counterexample`).
 -/
 
-@[expose] public section
+public section
 namespace Papers.arxiv_2305_06577
 open Finset Function Matrix
 namespace PPICODProblem
@@ -75,7 +80,7 @@ variable {n m : ℕ} (prob : PPICODProblem n m)
 noncomputable def unknownInSet (S : Finset (Fin m)) (u : Fin n) : Finset (Fin m) :=
   S ∩ prob.unknownMessages u
 lemma unknownInSet_def (S : Finset (Fin m)) (u : Fin n) :
-    prob.unknownInSet S u = S ∩ prob.unknownMessages u := rfl
+    prob.unknownInSet S u = S ∩ prob.unknownMessages u := by rw [unknownInSet]
 @[simp, grind =] theorem mem_unknownInSet_iff {S : Finset (Fin m)} {u : Fin n} {v : Fin m} :
     v ∈ prob.unknownInSet S u ↔ v ∈ S ∧ v ∉ prob.sideInfo u := by simp [unknownInSet]
 theorem unknownInSet_eq_sdiff (S : Finset (Fin m)) (u : Fin n) :
@@ -92,7 +97,7 @@ theorem unknownInSet_singleton (j : Fin m) (u : Fin n) :
 noncomputable def grCovSatisfiedOn (U : Finset (Fin n)) (S : Finset (Fin m)) : Finset (Fin n) :=
   U.filter fun u ↦ (prob.unknownInSet S u).card = 1
 /-- All receivers $W_1'(\mathcal{S}) = \{r_u \in \mathbb{U} : |S \setminus H_u| = 1\}$ satisfied by
-`S` in Greedy Cover (Equation 8, ). -/
+`S` in Greedy Cover (Equation 8). -/
 noncomputable def grCovSatisfied (S : Finset (Fin m)) : Finset (Fin n) :=
   prob.grCovSatisfiedOn univ S
 @[simp, grind =]
@@ -196,19 +201,33 @@ theorem mem_prGrCovSatisfiedOn_singleton_iff {η : Fin n → ℝ} {U : Finset (F
 noncomputable def sumSatisfactionRanksOn (η : Fin n → ℝ) (U : Finset (Fin n))
     (S : Finset (Fin m)) : ℝ :=
   ∑ u ∈ prob.prGrCovSatisfiedOn η U S, prob.prefRank u (prob.uniqueDecodedMsg S u)
+theorem sumSatisfactionRanksOn_def (η : Fin n → ℝ) (U : Finset (Fin n)) (S : Finset (Fin m)) :
+    prob.sumSatisfactionRanksOn η U S =
+      ∑ u ∈ prob.prGrCovSatisfiedOn η U S, prob.prefRank u (prob.uniqueDecodedMsg S u) := by
+  rw [sumSatisfactionRanksOn]
 /-- Sum of satisfaction ranks $M(\mathcal{S})$ over all receivers (line 555). -/
 noncomputable def sumSatisfactionRanks (η : Fin n → ℝ) (S : Finset (Fin m)) : ℝ :=
   prob.sumSatisfactionRanksOn η univ S
+theorem sumSatisfactionRanks_eq_sumSatisfactionRanksOn (η : Fin n → ℝ) (S : Finset (Fin m)) :
+    prob.sumSatisfactionRanks η S = prob.sumSatisfactionRanksOn η univ S := by
+  rw [sumSatisfactionRanks]
 /-- Average satisfaction rank $M(\mathcal{S}) / |W_1(\mathcal{S})|$ on `U` (line 555). -/
 noncomputable def avgSatisfactionRankOn (η : Fin n → ℝ) (U : Finset (Fin n))
     (S : Finset (Fin m)) : ℝ :=
   prob.sumSatisfactionRanksOn η U S / ((prob.prGrCovSatisfiedOn η U S).card : ℝ)
+theorem avgSatisfactionRankOn_def (η : Fin n → ℝ) (U : Finset (Fin n)) (S : Finset (Fin m)) :
+    prob.avgSatisfactionRankOn η U S =
+      prob.sumSatisfactionRanksOn η U S / ((prob.prGrCovSatisfiedOn η U S).card : ℝ) := by
+  rw [avgSatisfactionRankOn]
 /-- Maximum threshold $\eta_{\max} := \max_{i \in [1:n]} \eta_i$ (line 557). -/
 noncomputable def etaMax (η : Fin n → ℝ) : ℝ :=
   if h : (univ : Finset (Fin n)).Nonempty then univ.sup' h η else 0
 theorem le_etaMax (η : Fin n → ℝ) (i : Fin n) : η i ≤ etaMax η := by
   have hne : (univ : Finset (Fin n)).Nonempty := ⟨i, mem_univ i⟩
   simp only [etaMax, dite_eq_left hne]; exact le_sup' η (mem_univ i)
+theorem etaMax_le {η : Fin n → ℝ} {b : ℝ} (h : (univ : Finset (Fin n)).Nonempty)
+    (hb : ∀ i : Fin n, η i ≤ b) : etaMax η ≤ b := by
+  simp only [etaMax, dite_eq_left h]; exact sup'_le h η fun i _ ↦ hb i
 theorem etaMax_nonneg {η : Fin n → ℝ} (hη : ∀ i : Fin n, 0 ≤ η i) : 0 ≤ etaMax η := by
   by_cases h : (univ : Finset (Fin n)).Nonempty
   · obtain ⟨i, _⟩ := h; exact (hη i).trans (le_etaMax η i)
@@ -227,7 +246,7 @@ theorem avgSatisfactionRankOn_le_etaMax {η : Fin n → ℝ} {U : Finset (Fin n)
   rw [avgSatisfactionRankOn, div_le_iff₀ (Nat.cast_pos.mpr hW.card_pos)]
   linarith [prob.sumSatisfactionRanksOn_le_card_mul_etaMax η U S]
 /-- The **`PrGrCov` fitness function** $f(\mathcal{S})$ restricted to active receivers `U`
-(Equation 9, , lines 523–529). -/
+(Equation 9, lines 523–529). -/
 noncomputable def fitnessOn (α : ℝ) (η : Fin n → ℝ) (U : Finset (Fin n)) (S : Finset (Fin m)) : ℝ :=
   if (prob.prGrCovSatisfiedOn η U S).card = 0 then -(etaMax η + 1)
   else α * ((prob.prGrCovSatisfiedOn η U S).card : ℝ) -
@@ -235,6 +254,8 @@ noncomputable def fitnessOn (α : ℝ) (η : Fin n → ℝ) (U : Finset (Fin n))
 /-- The **`PrGrCov` fitness function** $f(\mathcal{S})$ over `univ` (Equation 9). -/
 noncomputable def fitness (α : ℝ) (η : Fin n → ℝ) (S : Finset (Fin m)) : ℝ :=
   prob.fitnessOn α η univ S
+theorem fitness_eq_fitnessOn (α : ℝ) (η : Fin n → ℝ) (S : Finset (Fin m)) :
+    prob.fitness α η S = prob.fitnessOn α η univ S := by rw [fitness]
 theorem fitnessOn_of_card_eq_zero {α : ℝ} {η : Fin n → ℝ} {U : Finset (Fin n)}
     {S : Finset (Fin m)} (h : (prob.prGrCovSatisfiedOn η U S).card = 0) :
     prob.fitnessOn α η U S = -(etaMax η + 1) := by simp [fitnessOn, h]
@@ -283,14 +304,22 @@ noncomputable def minPrefRank (i : Fin n) : ℝ :=
 noncomputable def maxPrefRank (i : Fin n) : ℝ :=
   (prob.unknownMessages i).sup' (prob.unknownMessages_nonempty i) (prob.prefRank i)
 theorem minPrefRank_le_prefRank {i : Fin n} {j : Fin m} (hj : j ∉ prob.sideInfo i) :
-    prob.minPrefRank i ≤ prob.prefRank i j :=
-  inf'_le (prob.prefRank i) (prob.mem_unknownMessages_iff.mpr hj)
+    prob.minPrefRank i ≤ prob.prefRank i j := inf'_le _ (prob.mem_unknownMessages_iff.mpr hj)
 theorem prefRank_le_maxPrefRank {i : Fin n} {j : Fin m} (hj : j ∉ prob.sideInfo i) :
-    prob.prefRank i j ≤ prob.maxPrefRank i :=
-  le_sup' (prob.prefRank i) (prob.mem_unknownMessages_iff.mpr hj)
+    prob.prefRank i j ≤ prob.maxPrefRank i := le_sup' _ (prob.mem_unknownMessages_iff.mpr hj)
+theorem le_minPrefRank {i : Fin n} {b : ℝ} (hb : ∀ j ∉ prob.sideInfo i, b ≤ prob.prefRank i j) :
+    b ≤ prob.minPrefRank i :=
+  le_inf' (prob.unknownMessages_nonempty i) _ fun j hj ↦ hb j (prob.mem_unknownMessages_iff.mp hj)
+theorem maxPrefRank_le {i : Fin n} {b : ℝ} (hb : ∀ j ∉ prob.sideInfo i, prob.prefRank i j ≤ b) :
+    prob.maxPrefRank i ≤ b :=
+  sup'_le (prob.unknownMessages_nonempty i) _ fun j hj ↦ hb j (prob.mem_unknownMessages_iff.mp hj)
 theorem exists_unknown_eq_minPrefRank (i : Fin n) :
     ∃ j ∉ prob.sideInfo i, prob.prefRank i j = prob.minPrefRank i := by
   obtain ⟨j, hj, hjeq⟩ := exists_mem_eq_inf' (prob.unknownMessages_nonempty i) (prob.prefRank i)
+  exact ⟨j, prob.mem_unknownMessages_iff.mp hj, hjeq.symm⟩
+theorem exists_unknown_eq_maxPrefRank (i : Fin n) :
+    ∃ j ∉ prob.sideInfo i, prob.prefRank i j = prob.maxPrefRank i := by
+  obtain ⟨j, hj, hjeq⟩ := exists_mem_eq_sup' (prob.unknownMessages_nonempty i) (prob.prefRank i)
   exact ⟨j, prob.mem_unknownMessages_iff.mp hj, hjeq.symm⟩
 theorem minPrefRank_pos (hpos : prob.HasPositiveRanks) (i : Fin n) : 0 < prob.minPrefRank i := by
   obtain ⟨j, hj, hjeq⟩ := prob.exists_unknown_eq_minPrefRank i; exact hjeq ▸ hpos i j hj
@@ -298,7 +327,142 @@ theorem minPrefRank_nonneg (hpos : prob.HasPositiveRanks) (i : Fin n) :
     0 ≤ prob.minPrefRank i := (prob.minPrefRank_pos hpos i).le
 /-! ### 4. Section IV-B & Appendix E: Algorithm 1 (`PrGrCov`) and Complexity Bounds -/
 
-/-- One greedy step of the inner loop of Algorithm 1 (`PrGrCov`, lines 7–13). -/
+/-- Nondeterministic inner greedy step relation for `PrGrCov` (Algorithm 1, lines 9–13):
+`S'` is obtained from `S` by picking any maximizer `j* ∈ arg max_{j ∉ S} f(S ∪ {j})` with strict
+fitness improvement `f(S) < f(S ∪ {j*})`. -/
+@[expose] def IsPrGrCovInnerStep (α : ℝ) (η : Fin n → ℝ) (U : Finset (Fin n))
+    (S S' : Finset (Fin m)) : Prop :=
+  ∃ jStar : Fin m, jStar ∉ S ∧
+    (∀ j : Fin m, j ∉ S → prob.fitnessOn α η U (insert j S) ≤
+      prob.fitnessOn α η U (insert jStar S)) ∧
+    prob.fitnessOn α η U S < prob.fitnessOn α η U (insert jStar S) ∧ S' = insert jStar S
+/-- Inner-loop termination condition of Algorithm 1 (`PrGrCov`, lines 9–13): no single-message
+addition `j ∉ S` strictly increases `fitnessOn α η U` (vacuously true if `S = univ`). -/
+@[expose] def IsPrGrCovInnerMaximal (α : ℝ) (η : Fin n → ℝ) (U : Finset (Fin n))
+    (S : Finset (Fin m)) : Prop :=
+  ∀ j : Fin m, j ∉ S → prob.fitnessOn α η U (insert j S) ≤ prob.fitnessOn α η U S
+theorem isPrGrCovInnerMaximal_iff_not_exists_step {α : ℝ} {η : Fin n → ℝ}
+    {U : Finset (Fin n)} {S : Finset (Fin m)} :
+    prob.IsPrGrCovInnerMaximal α η U S ↔
+      ¬ ∃ S' : Finset (Fin m), prob.IsPrGrCovInnerStep α η U S S' := by
+  constructor
+  · rintro hmax ⟨S', jStar, hjStar, _, hlt, _⟩
+    exact absurd hlt (not_lt.mpr (hmax jStar hjStar))
+  · intro hnot j hj; by_contra! hlt
+    obtain ⟨jStar, hjStar, hmaxj⟩ :=
+      exists_max_image (univ \ S) (fun j' ↦ prob.fitnessOn α η U (insert j' S))
+        ⟨j, mem_sdiff.mpr ⟨mem_univ j, hj⟩⟩
+    exact hnot ⟨insert jStar S, jStar, (mem_sdiff.mp hjStar).2,
+      fun j' hj' ↦ hmaxj j' (mem_sdiff.mpr ⟨mem_univ j', hj'⟩),
+      hlt.trans_le (hmaxj j (mem_sdiff.mpr ⟨mem_univ j, hj⟩)), rfl⟩
+section
+variable {prob : PPICODProblem n m}
+theorem IsPrGrCovInnerStep.card_eq {α : ℝ} {η : Fin n → ℝ} {U : Finset (Fin n)}
+    {S S' : Finset (Fin m)} (hstep : prob.IsPrGrCovInnerStep α η U S S') :
+    S'.card = S.card + 1 := by
+  obtain ⟨jStar, hjStar, _, _, rfl⟩ := hstep; exact card_insert_of_notMem hjStar
+theorem IsPrGrCovInnerStep.fitnessOn_lt {α : ℝ} {η : Fin n → ℝ} {U : Finset (Fin n)}
+    {S S' : Finset (Fin m)} (hstep : prob.IsPrGrCovInnerStep α η U S S') :
+    prob.fitnessOn α η U S < prob.fitnessOn α η U S' := by
+  obtain ⟨_, _, _, hlt, rfl⟩ := hstep; exact hlt
+theorem IsPrGrCovInnerStep.le_of_notMem {α : ℝ} {η : Fin n → ℝ} {U : Finset (Fin n)}
+    {S S' : Finset (Fin m)} (hstep : prob.IsPrGrCovInnerStep α η U S S')
+    {j : Fin m} (hj : j ∉ S) :
+    prob.fitnessOn α η U (insert j S) ≤ prob.fitnessOn α η U S' := by
+  obtain ⟨jStar, _, hmax, _, rfl⟩ := hstep; exact hmax j hj
+end
+/-- **Appendix E Edge-Check Identity** (lines 733–734): checking `n * |S|` edges for `W_1(S)` and
+at most `n * (m - |S|)` edges for `W_1(S ∪ {j})` across `j ∉ S` totals `n * m` edge checks. -/
+theorem innerStep_edge_checks_eq (n m s : ℕ) (hs : s ≤ m) :
+    n * s + n * (m - s) = n * m := by rw [← Nat.mul_add, Nat.add_sub_of_le hs]
+/-- Nondeterministic inner-loop execution relation of Algorithm 1 (`PrGrCov`, lines 7–13),
+starting from `S` and terminating at a maximal set `Sfinal`, recording greedy additions `steps`
+and edge checks `checks` (including the terminating check of `n * |S| + n * (m - |S|)` edges when
+`S ≠ univ`). -/
+inductive IsPrGrCovInnerExec (prob : PPICODProblem n m) (α : ℝ) (η : Fin n → ℝ)
+    (U : Finset (Fin n)) : Finset (Fin m) → Finset (Fin m) → ℕ → ℕ → Prop where
+  | stop {S : Finset (Fin m)} (hmax : prob.IsPrGrCovInnerMaximal α η U S) :
+      IsPrGrCovInnerExec prob α η U S S 0
+        (if S ≠ univ then n * S.card + n * (m - S.card) else 0)
+  | step {S S' Sfinal : Finset (Fin m)} {steps checks : ℕ}
+      (hstep : prob.IsPrGrCovInnerStep α η U S S')
+      (hrest : IsPrGrCovInnerExec prob α η U S' Sfinal steps checks) :
+      IsPrGrCovInnerExec prob α η U S Sfinal (steps + 1)
+        ((n * S.card + n * (m - S.card)) + checks)
+/-- Full nondeterministic inner-loop relation of Algorithm 1 (`PrGrCov`, lines 5–13) from `∅`. -/
+@[expose] def IsPrGrCovInnerLoop (α : ℝ) (η : Fin n → ℝ) (U : Finset (Fin n))
+    (S : Finset (Fin m)) : Prop :=
+  ∃ steps checks : ℕ, prob.IsPrGrCovInnerExec α η U ∅ S steps checks
+section
+variable {prob : PPICODProblem n m}
+theorem IsPrGrCovInnerExec.card_eq {α : ℝ} {η : Fin n → ℝ} {U : Finset (Fin n)}
+    {S Sfinal : Finset (Fin m)} {steps checks : ℕ}
+    (hexec : prob.IsPrGrCovInnerExec α η U S Sfinal steps checks) :
+    Sfinal.card = S.card + steps := by
+  induction hexec with
+  | stop => simp
+  | step hstep _ ih => rw [ih, hstep.card_eq]; omega
+theorem IsPrGrCovInnerExec.steps_le {α : ℝ} {η : Fin n → ℝ} {U : Finset (Fin n)}
+    {S Sfinal : Finset (Fin m)} {steps checks : ℕ}
+    (hexec : prob.IsPrGrCovInnerExec α η U S Sfinal steps checks) : S.card + steps ≤ m := by
+  rw [← hexec.card_eq]; exact (card_le_univ Sfinal).trans (by simp)
+theorem IsPrGrCovInnerExec.checks_le {α : ℝ} {η : Fin n → ℝ} {U : Finset (Fin n)}
+    {S Sfinal : Finset (Fin m)} {steps checks : ℕ}
+    (hexec : prob.IsPrGrCovInnerExec α η U S Sfinal steps checks) :
+    checks ≤ (m - S.card) * (n * m) := by
+  induction hexec with
+  | @stop S _ =>
+    by_cases h : S = univ
+    · simp [h]
+    · have hlt : S.card < m := by simpa using card_lt_card (ssubset_univ_iff.mpr h)
+      simp only [ne_eq, h, not_false_eq_true, ↓reduceIte,
+        innerStep_edge_checks_eq n m S.card hlt.le]
+      exact Nat.le_mul_of_pos_left _ (Nat.sub_pos_of_lt hlt)
+  | @step S S' _ _ checks hstep _ ih =>
+    obtain ⟨jStar, hjStar, _, _, rfl⟩ := hstep
+    have hle : (insert jStar S).card ≤ m := (card_le_univ _).trans (by simp)
+    rw [card_insert_of_notMem hjStar] at hle ih
+    rw [innerStep_edge_checks_eq n m S.card (by omega)]
+    calc n * m + checks ≤ n * m + (m - (S.card + 1)) * (n * m) := Nat.add_le_add_left ih _
+      _ = (m - S.card) * (n * m) := by
+        rw [← one_add_mul]; congr 1; omega
+theorem IsPrGrCovInnerExec.fitnessOn_le {α : ℝ} {η : Fin n → ℝ} {U : Finset (Fin n)}
+    {S Sfinal : Finset (Fin m)} {steps checks : ℕ}
+    (hexec : prob.IsPrGrCovInnerExec α η U S Sfinal steps checks) :
+    prob.fitnessOn α η U S ≤ prob.fitnessOn α η U Sfinal := by
+  induction hexec with
+  | stop => exact le_rfl
+  | step hstep _ ih => exact hstep.fitnessOn_lt.le.trans ih
+theorem IsPrGrCovInnerExec.lt_fitnessOn_of_lt {α : ℝ} {η : Fin n → ℝ} {U : Finset (Fin n)}
+    {S Sfinal : Finset (Fin m)} {steps checks : ℕ}
+    (hexec : prob.IsPrGrCovInnerExec α η U S Sfinal steps checks) {j : Fin m} (hj : j ∉ S)
+    (hlt : prob.fitnessOn α η U S < prob.fitnessOn α η U (insert j S)) :
+    prob.fitnessOn α η U (insert j S) ≤ prob.fitnessOn α η U Sfinal := by
+  cases hexec with
+  | stop hmax => exact absurd hlt (not_lt.mpr (hmax j hj))
+  | step hstep hrest => exact (hstep.le_of_notMem hj).trans hrest.fitnessOn_le
+end
+/-- **Nondeterministic Inner Loop Progress Theorem** (Section IV-B lines 504–512 and Appendix E
+line 727): under `0 ≤ α ≤ 1`, `0 ≤ η`, and `minPrefRank u ≤ η u` for some `u ∈ U`, *every*
+nondeterministic inner-loop execution produces a subset `S` with `W_1(S) ≠ ∅`. -/
+theorem isPrGrCovInnerExec_satisfied_nonempty {α : ℝ} {η : Fin n → ℝ} {U : Finset (Fin n)}
+    (hα0 : 0 ≤ α) (hα1 : α ≤ 1) (hη : ∀ i : Fin n, 0 ≤ η i)
+    {u : Fin n} (hu : u ∈ U) (hmin : prob.minPrefRank u ≤ η u)
+    {S : Finset (Fin m)} {steps checks : ℕ}
+    (hexec : prob.IsPrGrCovInnerExec α η U ∅ S steps checks) :
+    (prob.prGrCovSatisfiedOn η U S).Nonempty := by
+  obtain ⟨j, hj_side, hj_rank⟩ := prob.exists_unknown_eq_minPrefRank u
+  have hu_mem : u ∈ prob.prGrCovSatisfiedOn η U (insert j ∅) := by
+    simpa using prob.mem_prGrCovSatisfiedOn_singleton_iff.mpr ⟨hu, hj_side, hj_rank.trans_le hmin⟩
+  have hlt0 := prob.fitnessOn_empty_lt_of_nonempty hα0 hα1 hη ⟨u, hu_mem⟩
+  have hfinal : prob.fitnessOn α η U ∅ < prob.fitnessOn α η U S :=
+    hlt0.trans_le (hexec.lt_fitnessOn_of_lt (notMem_empty j) hlt0)
+  by_contra hnot; rw [not_nonempty_iff_eq_empty] at hnot
+  have hcard0 : (prob.prGrCovSatisfiedOn η U S).card = 0 := by simp [hnot]
+  rw [prob.fitnessOn_empty, prob.fitnessOn_of_card_eq_zero hcard0] at hfinal
+  exact lt_irrefl _ hfinal
+/-- One deterministic greedy step of the inner loop of Algorithm 1 (`PrGrCov`, lines 7–13),
+resolving any ties in `arg max` via `Classical.choose`. -/
 noncomputable def prGrCovInnerStep (α : ℝ) (η : Fin n → ℝ) (U : Finset (Fin n))
     (S : Finset (Fin m)) : Option (Finset (Fin m)) :=
   if h : (univ \ S).Nonempty then
@@ -307,18 +471,35 @@ noncomputable def prGrCovInnerStep (α : ℝ) (η : Fin n → ℝ) (U : Finset (
     if prob.fitnessOn α η U S < prob.fitnessOn α η U (insert jStar S) then some (insert jStar S)
     else none
   else none
-theorem prGrCovInnerStep_card {α : ℝ} {η : Fin n → ℝ} {U : Finset (Fin n)} {S S' : Finset (Fin m)}
-    (hstep : prob.prGrCovInnerStep α η U S = some S') : S'.card = S.card + 1 := by
+theorem prGrCovInnerStep_eq_none_iff {α : ℝ} {η : Fin n → ℝ} {U : Finset (Fin n)}
+    {S : Finset (Fin m)} :
+    prob.prGrCovInnerStep α η U S = none ↔ prob.IsPrGrCovInnerMaximal α η U S := by
+  dsimp only [prGrCovInnerStep]; split_ifs with h hlt
+  · simp only [false_iff, IsPrGrCovInnerMaximal, not_forall, not_le]
+    have hspec := Classical.choose_spec
+      (exists_max_image (univ \ S) (fun j ↦ prob.fitnessOn α η U (insert j S)) h)
+    exact ⟨_, (mem_sdiff.mp hspec.1).2, hlt⟩
+  · simp only [true_iff]; intro j hj
+    have hspec := Classical.choose_spec
+      (exists_max_image (univ \ S) (fun j' ↦ prob.fitnessOn α η U (insert j' S)) h)
+    exact (hspec.2 j (mem_sdiff.mpr ⟨mem_univ j, hj⟩)).trans (not_lt.mp hlt)
+  · simp only [true_iff]; intro j hj; exact absurd ⟨j, mem_sdiff.mpr ⟨mem_univ j, hj⟩⟩ h
+theorem prGrCovInnerStep_isPrGrCovInnerStep {α : ℝ} {η : Fin n → ℝ} {U : Finset (Fin n)}
+    {S S' : Finset (Fin m)} (hstep : prob.prGrCovInnerStep α η U S = some S') :
+    prob.IsPrGrCovInnerStep α η U S S' := by
   dsimp only [prGrCovInnerStep] at hstep; split_ifs at hstep with h hlt
   injection hstep with hS'; subst hS'
   have hspec := Classical.choose_spec
     (exists_max_image (univ \ S) (fun j ↦ prob.fitnessOn α η U (insert j S)) h)
-  exact card_insert_of_notMem (mem_sdiff.mp hspec.1).2
+  exact ⟨_, (mem_sdiff.mp hspec.1).2,
+    fun j hj ↦ hspec.2 j (mem_sdiff.mpr ⟨mem_univ j, hj⟩), hlt, rfl⟩
+theorem prGrCovInnerStep_card {α : ℝ} {η : Fin n → ℝ} {U : Finset (Fin n)} {S S' : Finset (Fin m)}
+    (hstep : prob.prGrCovInnerStep α η U S = some S') : S'.card = S.card + 1 :=
+  (prob.prGrCovInnerStep_isPrGrCovInnerStep hstep).card_eq
 theorem prGrCovInnerStep_fitnessOn_lt {α : ℝ} {η : Fin n → ℝ} {U : Finset (Fin n)}
     {S S' : Finset (Fin m)} (hstep : prob.prGrCovInnerStep α η U S = some S') :
-    prob.fitnessOn α η U S < prob.fitnessOn α η U S' := by
-  dsimp only [prGrCovInnerStep] at hstep; split_ifs at hstep with h hlt
-  injection hstep with hS'; subst hS'; exact hlt
+    prob.fitnessOn α η U S < prob.fitnessOn α η U S' :=
+  (prob.prGrCovInnerStep_isPrGrCovInnerStep hstep).fitnessOn_lt
 theorem prGrCovInnerStep_eq_some_of_lt {α : ℝ} {η : Fin n → ℝ} {U : Finset (Fin n)}
     {S : Finset (Fin m)} {j : Fin m} (hj : j ∉ S)
     (hlt : prob.fitnessOn α η U S < prob.fitnessOn α η U (insert j S)) :
@@ -328,8 +509,7 @@ theorem prGrCovInnerStep_eq_some_of_lt {α : ℝ} {η : Fin n → ℝ} {U : Fins
   have h : (univ \ S).Nonempty := ⟨j, hmem⟩
   have hspec := Classical.choose_spec
     (exists_max_image (univ \ S) (fun j' ↦ prob.fitnessOn α η U (insert j' S)) h)
-  have hle := hspec.2 j hmem
-  have hlt' := hlt.trans_le hle
+  have hle := hspec.2 j hmem; have hlt' := hlt.trans_le hle
   exact ⟨_, by simp only [prGrCovInnerStep, dite_eq_left h, ite_eq_left hlt'], hle⟩
 /-- Auxiliary inner greedy loop of Algorithm 1 (`PrGrCov`, lines 7–13) with iteration bound `k`. -/
 noncomputable def prGrCovInnerLoopAux (prob : PPICODProblem n m) (α : ℝ) (η : Fin n → ℝ)
@@ -386,24 +566,6 @@ theorem prGrCovInnerLoop_steps_le_m (α : ℝ) (η : Fin n → ℝ) (U : Finset 
   have hcard : (prob.prGrCovInnerLoop α η U).card = prob.prGrCovInnerLoopSteps α η U := by
     simpa [prGrCovInnerLoop, prGrCovInnerLoopSteps] using prob.card_prGrCovInnerLoopAux α η U m ∅
   exact hcard ▸ (card_le_univ _).trans (by simp)
-/-- **Inner Loop Progress Theorem** (Section IV-B lines 504–512 and Appendix E line 727). -/
-theorem prGrCovInnerLoop_satisfied_nonempty {α : ℝ} {η : Fin n → ℝ} {U : Finset (Fin n)}
-    (hα0 : 0 ≤ α) (hα1 : α ≤ 1) (hη : ∀ i : Fin n, 0 ≤ η i)
-    {u : Fin n} (hu : u ∈ U) (hmin : prob.minPrefRank u ≤ η u) :
-    (prob.prGrCovSatisfiedOn η U (prob.prGrCovInnerLoop α η U)).Nonempty := by
-  obtain ⟨j, hj_side, hj_rank⟩ := prob.exists_unknown_eq_minPrefRank u
-  have hu_mem : u ∈ prob.prGrCovSatisfiedOn η U (insert j ∅) := by
-    simpa using prob.mem_prGrCovSatisfiedOn_singleton_iff.mpr ⟨hu, hj_side, hj_rank.trans_le hmin⟩
-  have hlt0 := prob.fitnessOn_empty_lt_of_nonempty hα0 hα1 hη ⟨u, hu_mem⟩
-  obtain ⟨S', hstep, hle'⟩ := prob.prGrCovInnerStep_eq_some_of_lt (notMem_empty j) hlt0
-  have hfinal : prob.fitnessOn α η U ∅ < prob.fitnessOn α η U (prob.prGrCovInnerLoop α η U) :=
-    (hlt0.trans_le hle').trans_le
-      (prob.fitnessOn_le_prGrCovInnerLoopAux_of_pos hstep (Fin.pos j))
-  by_contra hnot; rw [not_nonempty_iff_eq_empty] at hnot
-  have hcard0 : (prob.prGrCovSatisfiedOn η U (prob.prGrCovInnerLoop α η U)).card = 0 := by
-    simp [hnot]
-  rw [prob.fitnessOn_empty, prob.fitnessOn_of_card_eq_zero hcard0] at hfinal
-  exact lt_irrefl _ hfinal
 /-- Auxiliary outer `while` loop of Algorithm 1 (`PrGrCov`, lines 4–16), recording at each
 iteration both the chosen message subset `S` and the newly satisfied active receiver set `W`. -/
 noncomputable def prGrCovTraceAux (prob : PPICODProblem n m) (α : ℝ) (η : Fin n → ℝ) :
@@ -424,7 +586,9 @@ noncomputable def prGrCovTrace (α : ℝ) (η : Fin n → ℝ) :
 noncomputable def prGrCovOuterLoopAux (prob : PPICODProblem n m) (α : ℝ) (η : Fin n → ℝ)
     (k : ℕ) (U : Finset (Fin n)) : List (Finset (Fin m)) :=
   (prob.prGrCovTraceAux α η k U).map Prod.fst
-/-- **Algorithm 1 (`PrGrCov`)** (Section IV-B, lines 495–519). -/
+/-- **Deterministic Realization of Algorithm 1 (`PrGrCov`)** (Section IV-B, lines 495–519), using
+`Classical.choose` to break ties in `arg max`; see `IsPrGrCov` and `IsPrGrCovTraceExec` for the
+full nondeterministic execution relations over arbitrary tie-breaking. -/
 noncomputable def prGrCov (α : ℝ) (η : Fin n → ℝ) : List (Finset (Fin m)) :=
   prob.prGrCovOuterLoopAux α η n univ
 theorem length_prGrCovTraceAux_le (α : ℝ) (η : Fin n → ℝ) (k : ℕ) (U : Finset (Fin n)) :
@@ -439,38 +603,111 @@ theorem length_prGrCovTraceAux_le (α : ℝ) (η : Fin n → ℝ) (k : ℕ) (U :
 /-- **Appendix E Outer Loop Bound** (line 727): `(prob.prGrCov α η).length ≤ n`. -/
 theorem prGrCov_length_le_n (α : ℝ) (η : Fin n → ℝ) : (prob.prGrCov α η).length ≤ n := by
   simpa [prGrCov, prGrCovOuterLoopAux] using prob.length_prGrCovTraceAux_le α η n univ
-/-- **Appendix E Edge-Check Identity** (lines 733–734): checking `n * |S|` edges for `W_1(S)` and
-at most `n * (m - |S|)` edges for `W_1(S ∪ {j})` across `j ∉ S` totals `n * m` edge checks. -/
-theorem innerStep_edge_checks_eq (n m s : ℕ) (hs : s ≤ m) :
-    n * s + n * (m - s) = n * m := by rw [← Nat.mul_add, Nat.add_sub_of_le hs]
-/-- Edge checks performed by `prGrCovInnerLoopAux` (Appendix E, lines 733–734): at each greedy
-addition from `S`, computing `W_1(S)` and `W_1(S ∪ {j})` for all `j ∉ S` checks
-`n * |S| + n * (m - |S|)` edges. -/
+/-- Edge checks performed by `prGrCovInnerLoopAux` (Appendix E, lines 733–734): at each
+iteration from `S`, computing `W_1(S)` and `W_1(S ∪ {j})` for all `j ∉ S` checks
+`n * |S| + n * (m - |S|)` edges, both on greedy addition (`some S'`) and on the terminating
+non-improvement check (`none` when `S ≠ univ`). -/
 noncomputable def prGrCovInnerLoopEdgeChecksAux (prob : PPICODProblem n m) (α : ℝ) (η : Fin n → ℝ)
     (U : Finset (Fin n)) : ℕ → Finset (Fin m) → ℕ
   | 0, _ => 0
   | k + 1, S =>
     match prob.prGrCovInnerStep α η U S with
-    | none => 0
+    | none => if S ≠ univ then n * S.card + n * (m - S.card) else 0
     | some S' => (n * S.card + n * (m - S.card)) +
         prGrCovInnerLoopEdgeChecksAux prob α η U k S'
 /-- Total edge checks performed in one call to `prGrCovInnerLoop`. -/
 noncomputable def prGrCovInnerLoopEdgeChecks (α : ℝ) (η : Fin n → ℝ) (U : Finset (Fin n)) : ℕ :=
   prob.prGrCovInnerLoopEdgeChecksAux α η U m ∅
+theorem prGrCovInnerLoopAux_isPrGrCovInnerExec (α : ℝ) (η : Fin n → ℝ) (U : Finset (Fin n)) :
+    ∀ (k : ℕ) (S : Finset (Fin m)), S.card + k = m →
+      prob.IsPrGrCovInnerExec α η U S (prob.prGrCovInnerLoopAux α η U k S)
+        (prob.prGrCovInnerLoopStepsAux α η U k S)
+        (prob.prGrCovInnerLoopEdgeChecksAux α η U k S)
+  | 0, S, hkm => by
+    have huniv : S = univ := eq_univ_of_card S (by simpa using hkm)
+    have hmax : prob.IsPrGrCovInnerMaximal α η U S := fun j hj ↦ by
+      rw [huniv] at hj; exact absurd (mem_univ j) hj
+    simpa [prGrCovInnerLoopAux, prGrCovInnerLoopStepsAux, prGrCovInnerLoopEdgeChecksAux,
+      huniv] using IsPrGrCovInnerExec.stop (prob := prob) (α := α) (η := η) (U := U) hmax
+  | k + 1, S, hkm => by
+    simp only [prGrCovInnerLoopAux, prGrCovInnerLoopStepsAux, prGrCovInnerLoopEdgeChecksAux]
+    cases hstep : prob.prGrCovInnerStep α η U S with
+    | none => exact IsPrGrCovInnerExec.stop (prob.prGrCovInnerStep_eq_none_iff.mp hstep)
+    | some S' =>
+      have hstep' := prob.prGrCovInnerStep_isPrGrCovInnerStep hstep
+      have hkm' : S'.card + k = m := by rw [hstep'.card_eq]; omega
+      simpa [Nat.add_comm] using
+        IsPrGrCovInnerExec.step hstep' (prGrCovInnerLoopAux_isPrGrCovInnerExec α η U k S' hkm')
+theorem prGrCovInnerLoop_isPrGrCovInnerExec (α : ℝ) (η : Fin n → ℝ) (U : Finset (Fin n)) :
+    prob.IsPrGrCovInnerExec α η U ∅ (prob.prGrCovInnerLoop α η U)
+      (prob.prGrCovInnerLoopSteps α η U) (prob.prGrCovInnerLoopEdgeChecks α η U) :=
+  prob.prGrCovInnerLoopAux_isPrGrCovInnerExec α η U m ∅ (by simp)
+theorem prGrCovInnerLoop_isPrGrCovInnerLoop (α : ℝ) (η : Fin n → ℝ) (U : Finset (Fin n)) :
+    prob.IsPrGrCovInnerLoop α η U (prob.prGrCovInnerLoop α η U) :=
+  ⟨_, _, prob.prGrCovInnerLoop_isPrGrCovInnerExec α η U⟩
+/-- **Inner Loop Progress Theorem** (Section IV-B lines 504–512 and Appendix E line 727). -/
+theorem prGrCovInnerLoop_satisfied_nonempty {α : ℝ} {η : Fin n → ℝ} {U : Finset (Fin n)}
+    (hα0 : 0 ≤ α) (hα1 : α ≤ 1) (hη : ∀ i : Fin n, 0 ≤ η i)
+    {u : Fin n} (hu : u ∈ U) (hmin : prob.minPrefRank u ≤ η u) :
+    (prob.prGrCovSatisfiedOn η U (prob.prGrCovInnerLoop α η U)).Nonempty :=
+  prob.isPrGrCovInnerExec_satisfied_nonempty hα0 hα1 hη hu hmin
+    (prob.prGrCovInnerLoop_isPrGrCovInnerExec α η U)
 theorem prGrCovInnerLoopEdgeChecksAux_eq (α : ℝ) (η : Fin n → ℝ) (U : Finset (Fin n))
     (k : ℕ) (S : Finset (Fin m)) :
     prob.prGrCovInnerLoopEdgeChecksAux α η U k S =
-      n * m * prob.prGrCovInnerLoopStepsAux α η U k S := by
+      n * m * (prob.prGrCovInnerLoopStepsAux α η U k S +
+        if prob.prGrCovInnerLoopStepsAux α η U k S < k ∧
+            prob.prGrCovInnerLoopAux α η U k S ≠ univ then 1 else 0) := by
   induction k generalizing S with
   | zero => simp [prGrCovInnerLoopEdgeChecksAux, prGrCovInnerLoopStepsAux]
   | succ k ih =>
-    simp only [prGrCovInnerLoopEdgeChecksAux, prGrCovInnerLoopStepsAux]
-    cases hstep : prob.prGrCovInnerStep α η U S with
-    | none => simp
+    simp only [prGrCovInnerLoopEdgeChecksAux, prGrCovInnerLoopStepsAux, prGrCovInnerLoopAux]
+    have hcard : S.card ≤ m := (card_le_univ S).trans (by simp)
+    by_cases hnone : prob.prGrCovInnerStep α η U S = none
+    · simp only [hnone]; by_cases h : S = univ
+      · simp [h]
+      · simp [h, innerStep_edge_checks_eq n m S.card hcard]
+    · obtain ⟨S', hS'⟩ := Option.ne_none_iff_exists'.mp hnone
+      simp only [hS']; rw [innerStep_edge_checks_eq n m S.card hcard, ih S']
+      have hlt : (1 + prob.prGrCovInnerLoopStepsAux α η U k S' < k + 1) =
+          (prob.prGrCovInnerLoopStepsAux α η U k S' < k) := propext (by omega)
+      simp only [hlt]; ring
+theorem prGrCovInnerLoopEdgeChecksAux_le (α : ℝ) (η : Fin n → ℝ) (U : Finset (Fin n))
+    (k : ℕ) (S : Finset (Fin m)) :
+    prob.prGrCovInnerLoopEdgeChecksAux α η U k S ≤ k * (n * m) := by
+  induction k generalizing S with
+  | zero => simp [prGrCovInnerLoopEdgeChecksAux]
+  | succ k ih =>
+    simp only [prGrCovInnerLoopEdgeChecksAux]
+    have hcard : S.card ≤ m := (card_le_univ S).trans (by simp)
+    cases prob.prGrCovInnerStep α η U S with
+    | none =>
+      by_cases h : S = univ
+      · simp [h]
+      · simp [h, innerStep_edge_checks_eq n m S.card hcard, Nat.le_mul_of_pos_left _ k.succ_pos]
     | some S' =>
-      have hcard : S.card ≤ m := (card_le_univ S).trans (by simp)
-      dsimp only
-      rw [innerStep_edge_checks_eq n m S.card hcard, ih S']; ring
+      dsimp only; rw [innerStep_edge_checks_eq n m S.card hcard]
+      calc n * m + prob.prGrCovInnerLoopEdgeChecksAux α η U k S'
+          ≤ n * m + k * (n * m) := Nat.add_le_add_left (ih S') _
+        _ = (k + 1) * (n * m) := by ring
+theorem prGrCovInnerLoopEdgeChecks_eq (α : ℝ) (η : Fin n → ℝ) (U : Finset (Fin n)) :
+    prob.prGrCovInnerLoopEdgeChecks α η U =
+      n * m * (prob.prGrCovInnerLoopSteps α η U +
+        if prob.prGrCovInnerLoop α η U ≠ univ then 1 else 0) := by
+  have hcard : (prob.prGrCovInnerLoop α η U).card = prob.prGrCovInnerLoopSteps α η U := by
+    simpa [prGrCovInnerLoop, prGrCovInnerLoopSteps] using prob.card_prGrCovInnerLoopAux α η U m ∅
+  rw [prGrCovInnerLoopEdgeChecks, prob.prGrCovInnerLoopEdgeChecksAux_eq]
+  dsimp only [prGrCovInnerLoop, prGrCovInnerLoopSteps] at hcard ⊢
+  congr 2; by_cases h : prob.prGrCovInnerLoopAux α η U m ∅ = univ
+  · simp [h]
+  · have hlt : (prob.prGrCovInnerLoopAux α η U m ∅).card < m := by
+      simpa using card_lt_card (ssubset_univ_iff.mpr h)
+    simp [h, hcard ▸ hlt]
+theorem prGrCovInnerLoopEdgeChecks_le (α : ℝ) (η : Fin n → ℝ) (U : Finset (Fin n)) :
+    prob.prGrCovInnerLoopEdgeChecks α η U ≤ n * m ^ 2 := by
+  calc prob.prGrCovInnerLoopEdgeChecks α η U
+      ≤ m * (n * m) := prob.prGrCovInnerLoopEdgeChecksAux_le α η U m ∅
+    _ = n * m ^ 2 := by ring
 /-- Total greedy message-addition steps executed across all outer iterations of `prGrCov`. -/
 noncomputable def prGrCovTotalStepsAux (prob : PPICODProblem n m) (α : ℝ) (η : Fin n → ℝ) :
     ℕ → Finset (Fin n) → ℕ
@@ -496,7 +733,21 @@ noncomputable def prGrCovTotalEdgeChecksAux (prob : PPICODProblem n m) (α : ℝ
       let W := prob.prGrCovSatisfiedOn η U S
       if W.Nonempty then
         prob.prGrCovInnerLoopEdgeChecks α η U + prGrCovTotalEdgeChecksAux prob α η k (U \ W)
-      else 0
+      else prob.prGrCovInnerLoopEdgeChecks α η U
+    else 0
+/-- Extra `n * m`-sized edge-check blocks executed across outer iterations of `prGrCov` beyond
+`prGrCovTotalStepsAux`, accounting for terminating non-improvement checks (`S ≠ univ`) and any
+outer iteration that terminates with `W = ∅`. -/
+noncomputable def prGrCovTotalTerminalChecksAux (prob : PPICODProblem n m) (α : ℝ)
+    (η : Fin n → ℝ) : ℕ → Finset (Fin n) → ℕ
+  | 0, _ => 0
+  | k + 1, U =>
+    if U.Nonempty then
+      let S := prob.prGrCovInnerLoop α η U
+      let W := prob.prGrCovSatisfiedOn η U S
+      let term := if S ≠ univ then 1 else 0
+      if W.Nonempty then term + prGrCovTotalTerminalChecksAux prob α η k (U \ W)
+      else prob.prGrCovInnerLoopSteps α η U + term
     else 0
 /-- Total inner-loop edge checks executed by `prob.prGrCov α η` (Appendix E, lines 726–743). -/
 noncomputable def prGrCovTotalEdgeChecks (α : ℝ) (η : Fin n → ℝ) : ℕ :=
@@ -518,28 +769,44 @@ theorem prGrCovTotalStepsAux_le (α : ℝ) (η : Fin n → ℝ) (k : ℕ) (U : F
 theorem prGrCovTotalSteps_le (α : ℝ) (η : Fin n → ℝ) : prob.prGrCovTotalSteps α η ≤ n * m :=
   prob.prGrCovTotalStepsAux_le α η n univ
 theorem prGrCovTotalEdgeChecksAux_eq (α : ℝ) (η : Fin n → ℝ) (k : ℕ) (U : Finset (Fin n)) :
-    prob.prGrCovTotalEdgeChecksAux α η k U = n * m * prob.prGrCovTotalStepsAux α η k U := by
+    prob.prGrCovTotalEdgeChecksAux α η k U =
+      n * m * (prob.prGrCovTotalStepsAux α η k U +
+        prob.prGrCovTotalTerminalChecksAux α η k U) := by
   induction k generalizing U with
-  | zero => simp [prGrCovTotalEdgeChecksAux, prGrCovTotalStepsAux]
+  | zero => simp [prGrCovTotalEdgeChecksAux, prGrCovTotalStepsAux, prGrCovTotalTerminalChecksAux]
   | succ k ih =>
-    dsimp only [prGrCovTotalEdgeChecksAux, prGrCovTotalStepsAux]; split_ifs
-    · rw [prGrCovInnerLoopEdgeChecks, prob.prGrCovInnerLoopEdgeChecksAux_eq,
-        ih (U \ prob.prGrCovSatisfiedOn η U (prob.prGrCovInnerLoop α η U))]
-      dsimp only [prGrCovInnerLoopSteps]; ring
-    · simp
-    · simp
+    dsimp only [prGrCovTotalEdgeChecksAux, prGrCovTotalStepsAux, prGrCovTotalTerminalChecksAux]
+    by_cases hU : U.Nonempty
+    · simp only [ite_eq_left hU]
+      by_cases hW : (prob.prGrCovSatisfiedOn η U (prob.prGrCovInnerLoop α η U)).Nonempty
+      · simp only [ite_eq_left hW, prob.prGrCovInnerLoopEdgeChecks_eq α η U,
+          ih (U \ prob.prGrCovSatisfiedOn η U (prob.prGrCovInnerLoop α η U))]; ring
+      · simp only [ite_eq_right hW, prob.prGrCovInnerLoopEdgeChecks_eq α η U]; ring
+    · simp [hU]
+theorem prGrCovTotalEdgeChecksAux_le (α : ℝ) (η : Fin n → ℝ) (k : ℕ) (U : Finset (Fin n)) :
+    prob.prGrCovTotalEdgeChecksAux α η k U ≤ k * (n * m ^ 2) := by
+  induction k generalizing U with
+  | zero => simp [prGrCovTotalEdgeChecksAux]
+  | succ k ih =>
+    dsimp only [prGrCovTotalEdgeChecksAux]; split_ifs
+    · have h1 := prob.prGrCovInnerLoopEdgeChecks_le α η U
+      have h2 := ih (U \ prob.prGrCovSatisfiedOn η U (prob.prGrCovInnerLoop α η U))
+      calc prob.prGrCovInnerLoopEdgeChecks α η U + _
+          ≤ n * m ^ 2 + k * (n * m ^ 2) := Nat.add_le_add h1 h2
+        _ = (k + 1) * (n * m ^ 2) := by ring
+    · exact (prob.prGrCovInnerLoopEdgeChecks_le α η U).trans (Nat.le_mul_of_pos_left _ k.succ_pos)
+    · exact Nat.zero_le _
 /-- **Appendix E Overall Time Complexity Bound** (line 743): the total number of inner-loop edge
-checks performed by `prob.prGrCov α η` is at most `n ^ 2 * m ^ 2` ($\mathcal{O}(n^2 m^2)$), and
-including the at most `n * m` edge deletions per outer iteration (line 740) yields at most
-`n ^ 2 * m ^ 2 + n ^ 2 * m`. -/
+checks performed by `prob.prGrCov α η` (including terminating non-improvement checks when
+`S ≠ univ`) is at most `n ^ 2 * m ^ 2` ($\mathcal{O}(n^2 m^2)$), and including the at most `n * m`
+edge deletions per outer iteration (line 740) yields at most `n ^ 2 * m ^ 2 + n ^ 2 * m`. -/
 theorem prGrCovTotalEdgeChecks_le (α : ℝ) (η : Fin n → ℝ) :
     prob.prGrCovTotalEdgeChecks α η ≤ n ^ 2 * m ^ 2 ∧
       prob.prGrCovTotalEdgeChecks α η + (prob.prGrCov α η).length * (n * m) ≤
         n ^ 2 * m ^ 2 + n ^ 2 * m := by
   have h1 : prob.prGrCovTotalEdgeChecks α η ≤ n ^ 2 * m ^ 2 := by
-    rw [prGrCovTotalEdgeChecks, prob.prGrCovTotalEdgeChecksAux_eq]
-    calc n * m * prob.prGrCovTotalStepsAux α η n univ
-        ≤ n * m * (n * m) := Nat.mul_le_mul_left (n * m) (prob.prGrCovTotalSteps_le α η)
+    calc prob.prGrCovTotalEdgeChecks α η
+        ≤ n * (n * m ^ 2) := prob.prGrCovTotalEdgeChecksAux_le α η n univ
       _ = n ^ 2 * m ^ 2 := by ring
   have h2 : (prob.prGrCov α η).length * (n * m) ≤ n ^ 2 * m := by
     calc (prob.prGrCov α η).length * (n * m)
@@ -554,51 +821,32 @@ private theorem prGrCovTraceAux_succ_of_nonempty {α : ℝ} {η : Fin n → ℝ}
         prob.prGrCovTraceAux α η k
           (U \ prob.prGrCovSatisfiedOn η U (prob.prGrCovInnerLoop α η U)) := by
   simp only [prGrCovTraceAux, ite_eq_left hU, ite_eq_left hW]
-
 private theorem prGrCovTraceAux_succ_of_not_nonempty (α : ℝ) (η : Fin n → ℝ) (k : ℕ)
     {U : Finset (Fin n)} (hU : ¬ U.Nonempty) :
     prob.prGrCovTraceAux α η (k + 1) U = [] := by
   simp only [prGrCovTraceAux, ite_eq_right hU]
-
 private theorem prGrCovTraceAux_succ_of_satisfied_empty {α : ℝ} {η : Fin n → ℝ} (k : ℕ)
     {U : Finset (Fin n)} (hU : U.Nonempty)
     (hW : ¬ (prob.prGrCovSatisfiedOn η U (prob.prGrCovInnerLoop α η U)).Nonempty) :
     prob.prGrCovTraceAux α η (k + 1) U = [] := by
   simp only [prGrCovTraceAux, ite_eq_left hU, ite_eq_right hW]
-
 theorem mem_prGrCovTraceAux_subset_U {α : ℝ} {η : Fin n → ℝ} (k : ℕ) (U : Finset (Fin n)) :
     ∀ r : Fin (prob.prGrCovTraceAux α η k U).length,
       ((prob.prGrCovTraceAux α η k U).get r).2 ⊆ U := by
   induction k generalizing U with
   | zero => intro r; exact Fin.elim0 r
   | succ k ih =>
-    intro r
-    by_cases hU : U.Nonempty
+    intro r; by_cases hU : U.Nonempty
     · by_cases hW : (prob.prGrCovSatisfiedOn η U (prob.prGrCovInnerLoop α η U)).Nonempty
       · have hstep := prob.prGrCovTraceAux_succ_of_nonempty k hU hW
         rcases r with ⟨_ | r', hr'⟩
-        · have h0 : ((prob.prGrCovTraceAux α η (k + 1) U).get
-              ⟨0, hr'⟩).2 = prob.prGrCovSatisfiedOn η U (prob.prGrCovInnerLoop α η U) := by
-            simp [hstep]
-          rw [h0]
-          exact prob.prGrCovSatisfiedOn_subset η U (prob.prGrCovInnerLoop α η U)
-        · have hr'' : r' < (prob.prGrCovTraceAux α η k
-              (U \ prob.prGrCovSatisfiedOn η U (prob.prGrCovInnerLoop α η U))).length := by
-            simpa [hstep] using hr'
-          have hsub := ih (U \ prob.prGrCovSatisfiedOn η U (prob.prGrCovInnerLoop α η U))
-            ⟨r', hr''⟩
-          have hget : ((prob.prGrCovTraceAux α η (k + 1) U).get ⟨r' + 1, hr'⟩).2 =
-              ((prob.prGrCovTraceAux α η k
-                (U \ prob.prGrCovSatisfiedOn η U (prob.prGrCovInnerLoop α η U))).get
-                ⟨r', hr''⟩).2 := by
-            simp [hstep]
-          rw [hget]
-          exact hsub.trans sdiff_subset
-      · have hstep := prob.prGrCovTraceAux_succ_of_satisfied_empty k hU hW
-        exact Fin.elim0 ⟨r.1, by simpa [hstep] using r.2⟩
-    · have hstep := prob.prGrCovTraceAux_succ_of_not_nonempty α η k hU
-      exact Fin.elim0 ⟨r.1, by simpa [hstep] using r.2⟩
-
+        · simpa [hstep] using prob.prGrCovSatisfiedOn_subset η U (prob.prGrCovInnerLoop α η U)
+        · exact (by simpa [hstep] using
+            (ih _ ⟨r', by simpa [hstep] using hr'⟩).trans sdiff_subset)
+      · exact Fin.elim0 ⟨r.1, by simpa [prob.prGrCovTraceAux_succ_of_satisfied_empty k hU hW]
+          using r.2⟩
+    · exact Fin.elim0 ⟨r.1, by simpa [prob.prGrCovTraceAux_succ_of_not_nonempty α η k hU]
+        using r.2⟩
 theorem mem_prGrCovTraceAux_satisfied {α : ℝ} {η : Fin n → ℝ} (k : ℕ) (U : Finset (Fin n)) :
     ∀ (r : Fin (prob.prGrCovTraceAux α η k U).length) {u : Fin n},
       u ∈ ((prob.prGrCovTraceAux α η k U).get r).2 →
@@ -606,33 +854,173 @@ theorem mem_prGrCovTraceAux_satisfied {α : ℝ} {η : Fin n → ℝ} (k : ℕ) 
   induction k generalizing U with
   | zero => intro r; exact Fin.elim0 r
   | succ k ih =>
-    intro r u hu
-    by_cases hU : U.Nonempty
+    intro r u hu; by_cases hU : U.Nonempty
     · by_cases hW : (prob.prGrCovSatisfiedOn η U (prob.prGrCovInnerLoop α η U)).Nonempty
       · have hstep := prob.prGrCovTraceAux_succ_of_nonempty k hU hW
         rcases r with ⟨_ | r', hr'⟩
-        · have hget : (prob.prGrCovTraceAux α η (k + 1) U).get ⟨0, hr'⟩ =
-              (prob.prGrCovInnerLoop α η U,
-                prob.prGrCovSatisfiedOn η U (prob.prGrCovInnerLoop α η U)) := by
-            simp [hstep]
-          rw [hget] at hu ⊢
-          rw [mem_prGrCovSatisfied_iff]
-          exact (prob.mem_prGrCovSatisfiedOn_iff.mp hu).2
-        · have hr'' : r' < (prob.prGrCovTraceAux α η k
-              (U \ prob.prGrCovSatisfiedOn η U (prob.prGrCovInnerLoop α η U))).length := by
-            simpa [hstep] using hr'
-          have hget : (prob.prGrCovTraceAux α η (k + 1) U).get ⟨r' + 1, hr'⟩ =
-              (prob.prGrCovTraceAux α η k
-                (U \ prob.prGrCovSatisfiedOn η U (prob.prGrCovInnerLoop α η U))).get
-                ⟨r', hr''⟩ := by
-            simp [hstep]
-          rw [hget] at hu ⊢
-          exact ih (U \ prob.prGrCovSatisfiedOn η U (prob.prGrCovInnerLoop α η U)) ⟨r', hr''⟩ hu
-      · have hstep := prob.prGrCovTraceAux_succ_of_satisfied_empty k hU hW
-        exact Fin.elim0 ⟨r.1, by simpa [hstep] using r.2⟩
-    · have hstep := prob.prGrCovTraceAux_succ_of_not_nonempty α η k hU
-      exact Fin.elim0 ⟨r.1, by simpa [hstep] using r.2⟩
-
+        · simp only [List.get_eq_getElem, hstep, List.getElem_cons_zero] at hu ⊢
+          exact prob.mem_prGrCovSatisfied_iff.mpr (prob.mem_prGrCovSatisfiedOn_iff.mp hu).2
+        · simp only [List.get_eq_getElem, hstep, List.getElem_cons_succ] at hu ⊢
+          exact ih _ ⟨r', by simpa [hstep] using hr'⟩ hu
+      · exact Fin.elim0 ⟨r.1, by simpa [prob.prGrCovTraceAux_succ_of_satisfied_empty k hU hW]
+          using r.2⟩
+    · exact Fin.elim0 ⟨r.1, by simpa [prob.prGrCovTraceAux_succ_of_not_nonempty α η k hU]
+        using r.2⟩
+/-- Nondeterministic outer `while` loop execution relation of Algorithm 1 (`PrGrCov`, lines 4–16),
+starting from active receiver set `U`, producing trace `tr` of `(S, W)` pairs, and incurring
+`totalSteps` inner greedy additions and `totalChecks` inner-loop edge checks. -/
+inductive IsPrGrCovTraceExec (prob : PPICODProblem n m) (α : ℝ) (η : Fin n → ℝ) :
+    Finset (Fin n) → List (Finset (Fin m) × Finset (Fin n)) → ℕ → ℕ → Prop where
+  | done : IsPrGrCovTraceExec prob α η ∅ [] 0 0
+  | step {U : Finset (Fin n)} (hU : U.Nonempty)
+      {S : Finset (Fin m)} {steps checks restSteps restChecks : ℕ}
+      {tr : List (Finset (Fin m) × Finset (Fin n))}
+      (hinner : prob.IsPrGrCovInnerExec α η U ∅ S steps checks)
+      (hW : (prob.prGrCovSatisfiedOn η U S).Nonempty)
+      (hrest : IsPrGrCovTraceExec prob α η (U \ prob.prGrCovSatisfiedOn η U S) tr
+        restSteps restChecks) :
+      IsPrGrCovTraceExec prob α η U ((S, prob.prGrCovSatisfiedOn η U S) :: tr)
+        (steps + restSteps) (checks + restChecks)
+/-- Full nondeterministic output relation of Algorithm 1 (`PrGrCov`, lines 495–519): `L` is the
+list of sub-code subsets produced by some execution of `PrGrCov` over arbitrary `arg max`
+tie-breaking choices. -/
+@[expose] def IsPrGrCov (α : ℝ) (η : Fin n → ℝ) (L : List (Finset (Fin m))) : Prop :=
+  ∃ (tr : List (Finset (Fin m) × Finset (Fin n))) (steps checks : ℕ),
+    prob.IsPrGrCovTraceExec α η univ tr steps checks ∧ tr.map Prod.fst = L
+section
+variable {prob : PPICODProblem n m}
+theorem IsPrGrCovTraceExec.length_le {α : ℝ} {η : Fin n → ℝ} {U : Finset (Fin n)}
+    {tr : List (Finset (Fin m) × Finset (Fin n))} {steps checks : ℕ}
+    (htr : prob.IsPrGrCovTraceExec α η U tr steps checks) : tr.length ≤ U.card := by
+  induction htr with
+  | done => simp
+  | @step U _ S _ _ _ _ _ _ hW _ ih =>
+    have hsub := prob.prGrCovSatisfiedOn_subset η U S
+    have hle := card_le_card hsub; have hcard := card_sdiff_of_subset hsub
+    have hpos := hW.card_pos; simp only [List.length_cons]; omega
+theorem IsPrGrCovTraceExec.steps_le {α : ℝ} {η : Fin n → ℝ} {U : Finset (Fin n)}
+    {tr : List (Finset (Fin m) × Finset (Fin n))} {steps checks : ℕ}
+    (htr : prob.IsPrGrCovTraceExec α η U tr steps checks) : steps ≤ U.card * m := by
+  induction htr with
+  | done => simp
+  | @step U _ S steps _ restSteps _ _ hinner hW _ ih =>
+    have h1 : steps ≤ m := by simpa using hinner.steps_le
+    have hsub := prob.prGrCovSatisfiedOn_subset η U S
+    have hcard : (U \ prob.prGrCovSatisfiedOn η U S).card ≤ U.card - 1 := by
+      rw [card_sdiff_of_subset hsub]; have := hW.card_pos; omega
+    obtain ⟨w, hw⟩ := hW
+    have hUpos : 1 ≤ U.card := Nat.one_le_of_lt (card_pos.mpr ⟨w, mem_of_subset hsub hw⟩)
+    calc steps + restSteps ≤ m + (U.card - 1) * m :=
+          Nat.add_le_add h1 (ih.trans (Nat.mul_le_mul_right m hcard))
+      _ = U.card * m := by rw [← one_add_mul]; congr 1; omega
+theorem IsPrGrCovTraceExec.checks_le {α : ℝ} {η : Fin n → ℝ} {U : Finset (Fin n)}
+    {tr : List (Finset (Fin m) × Finset (Fin n))} {steps checks : ℕ}
+    (htr : prob.IsPrGrCovTraceExec α η U tr steps checks) :
+    checks ≤ U.card * (n * m ^ 2) := by
+  induction htr with
+  | done => simp
+  | @step U _ S _ checks _ restChecks _ hinner hW _ ih =>
+    have h1 : checks ≤ n * m ^ 2 :=
+      hinner.checks_le.trans (by simp [pow_two, mul_left_comm])
+    have hsub := prob.prGrCovSatisfiedOn_subset η U S
+    have hcard : (U \ prob.prGrCovSatisfiedOn η U S).card ≤ U.card - 1 := by
+      rw [card_sdiff_of_subset hsub]; have := hW.card_pos; omega
+    obtain ⟨w, hw⟩ := hW
+    have hUpos : 1 ≤ U.card := Nat.one_le_of_lt (card_pos.mpr ⟨w, mem_of_subset hsub hw⟩)
+    calc checks + restChecks ≤ n * m ^ 2 + (U.card - 1) * (n * m ^ 2) :=
+          Nat.add_le_add h1 (ih.trans (Nat.mul_le_mul_right _ hcard))
+      _ = U.card * (n * m ^ 2) := by rw [← one_add_mul]; congr 1; omega
+/-- **Appendix E Complexity Bounds for Arbitrary Nondeterministic `PrGrCov` Executions**
+(lines 726–743): for every valid tie-breaking execution `htr` on `univ`, `tr.length ≤ n`,
+`steps ≤ n * m`, `checks ≤ n ^ 2 * m ^ 2`, and `checks + tr.length * (n * m) ≤ n ^ 2 * m ^ 2 +
+n ^ 2 * m`. -/
+theorem IsPrGrCovTraceExec.edgeChecks_le {α : ℝ} {η : Fin n → ℝ}
+    {tr : List (Finset (Fin m) × Finset (Fin n))} {steps checks : ℕ}
+    (htr : prob.IsPrGrCovTraceExec α η univ tr steps checks) :
+    tr.length ≤ n ∧ steps ≤ n * m ∧ checks ≤ n ^ 2 * m ^ 2 ∧
+      checks + tr.length * (n * m) ≤ n ^ 2 * m ^ 2 + n ^ 2 * m := by
+  have hlen : tr.length ≤ n := by simpa using htr.length_le
+  have hsteps : steps ≤ n * m := by simpa using htr.steps_le
+  have hchecks : checks ≤ n ^ 2 * m ^ 2 := by
+    calc checks ≤ (univ : Finset (Fin n)).card * (n * m ^ 2) := htr.checks_le
+      _ = n ^ 2 * m ^ 2 := by simp; ring
+  have hdel : tr.length * (n * m) ≤ n ^ 2 * m :=
+    (Nat.mul_le_mul_right _ hlen).trans (by ring_nf; rfl)
+  exact ⟨hlen, hsteps, hchecks, Nat.add_le_add hchecks hdel⟩
+theorem IsPrGrCovTraceExec.mem_subset {α : ℝ} {η : Fin n → ℝ} {U : Finset (Fin n)}
+    {tr : List (Finset (Fin m) × Finset (Fin n))} {steps checks : ℕ}
+    (htr : prob.IsPrGrCovTraceExec α η U tr steps checks) :
+    ∀ r : Fin tr.length, (tr.get r).2 ⊆ U := by
+  induction htr with
+  | done => intro r; exact Fin.elim0 r
+  | @step U _ S _ _ _ _ _ _ _ _ ih =>
+    intro r; rcases r with ⟨_ | r', hr'⟩
+    · exact prob.prGrCovSatisfiedOn_subset η U S
+    · exact (ih ⟨r', by simpa using hr'⟩).trans sdiff_subset
+theorem IsPrGrCovTraceExec.mem_satisfied {α : ℝ} {η : Fin n → ℝ} {U : Finset (Fin n)}
+    {tr : List (Finset (Fin m) × Finset (Fin n))} {steps checks : ℕ}
+    (htr : prob.IsPrGrCovTraceExec α η U tr steps checks) :
+    ∀ (r : Fin tr.length) {u : Fin n},
+      u ∈ (tr.get r).2 → u ∈ prob.prGrCovSatisfied η (tr.get r).1 := by
+  induction htr with
+  | done => intro r; exact Fin.elim0 r
+  | step _ _ _ _ ih =>
+    intro r u hu; rcases r with ⟨_ | r', hr'⟩
+    · exact prob.mem_prGrCovSatisfied_iff.mpr (prob.mem_prGrCovSatisfiedOn_iff.mp hu).2
+    · exact ih ⟨r', by simpa using hr'⟩ hu
+theorem IsPrGrCovTraceExec.existsUnique_mem {α : ℝ} {η : Fin n → ℝ} {U : Finset (Fin n)}
+    {tr : List (Finset (Fin m) × Finset (Fin n))} {steps checks : ℕ}
+    (htr : prob.IsPrGrCovTraceExec α η U tr steps checks) {u : Fin n} (hu : u ∈ U) :
+    ∃! r : Fin tr.length, u ∈ (tr.get r).2 := by
+  induction htr with
+  | done => exact absurd hu (notMem_empty u)
+  | @step U _ S _ _ _ _ _ _ _ hrest ih =>
+    by_cases huW : u ∈ prob.prGrCovSatisfiedOn η U S
+    · refine ⟨⟨0, by simp⟩, huW, fun r hr ↦ ?_⟩
+      rcases r with ⟨_ | r', hr'⟩
+      · rfl
+      · exact absurd huW (mem_sdiff.mp (hrest.mem_subset ⟨r', by simpa using hr'⟩ hr)).2
+    · obtain ⟨r', hr', huniq⟩ := ih (mem_sdiff.mpr ⟨hu, huW⟩)
+      refine ⟨⟨r'.1 + 1, by simp [r'.2]⟩, hr', fun r hr ↦ ?_⟩
+      rcases r with ⟨_ | r₁, hr₁⟩
+      · exact absurd hr huW
+      · exact Fin.ext (by simpa using congr_arg Fin.val (huniq ⟨r₁, by simpa using hr₁⟩ hr))
+end
+theorem prGrCovTraceAux_isPrGrCovTraceExec {α : ℝ} {η : Fin n → ℝ}
+    (hα0 : 0 ≤ α) (hα1 : α ≤ 1) (hη : ∀ i : Fin n, 0 ≤ η i) :
+    ∀ (k : ℕ) (U : Finset (Fin n)), U.card ≤ k → (∀ u ∈ U, prob.minPrefRank u ≤ η u) →
+      prob.IsPrGrCovTraceExec α η U (prob.prGrCovTraceAux α η k U)
+        (prob.prGrCovTotalStepsAux α η k U) (prob.prGrCovTotalEdgeChecksAux α η k U)
+  | 0, U, hUk, _ => by
+    have hU0 : U = ∅ := card_eq_zero.mp (Nat.eq_zero_of_le_zero hUk)
+    subst hU0; simpa [prGrCovTraceAux, prGrCovTotalStepsAux, prGrCovTotalEdgeChecksAux] using
+      IsPrGrCovTraceExec.done (prob := prob) (α := α) (η := η)
+  | k + 1, U, hUk, hmin => by
+    by_cases hU : U.Nonempty
+    · have ⟨u, hu⟩ := hU
+      have hW := prob.prGrCovInnerLoop_satisfied_nonempty hα0 hα1 hη hu (hmin u hu)
+      have hcard : (U \ prob.prGrCovSatisfiedOn η U (prob.prGrCovInnerLoop α η U)).card ≤ k := by
+        rw [card_sdiff_of_subset (prob.prGrCovSatisfiedOn_subset η U _)]
+        have := hW.card_pos; omega
+      have hrest := prGrCovTraceAux_isPrGrCovTraceExec hα0 hα1 hη k _ hcard
+        (fun v hv ↦ hmin v (mem_sdiff.mp hv).1)
+      simpa [prGrCovTraceAux, prGrCovTotalStepsAux, prGrCovTotalEdgeChecksAux, hU, hW] using
+        IsPrGrCovTraceExec.step hU (prob.prGrCovInnerLoop_isPrGrCovInnerExec α η U) hW hrest
+    · rw [not_nonempty_iff_eq_empty] at hU; subst hU
+      simpa [prGrCovTraceAux, prGrCovTotalStepsAux, prGrCovTotalEdgeChecksAux] using
+        IsPrGrCovTraceExec.done (prob := prob) (α := α) (η := η)
+theorem prGrCovTrace_isPrGrCovTraceExec {α : ℝ} {η : Fin n → ℝ}
+    (hα0 : 0 ≤ α) (hα1 : α ≤ 1) (hη : ∀ i : Fin n, 0 ≤ η i)
+    (hmin : ∀ i : Fin n, prob.minPrefRank i ≤ η i) :
+    prob.IsPrGrCovTraceExec α η univ (prob.prGrCovTrace α η)
+      (prob.prGrCovTotalSteps α η) (prob.prGrCovTotalEdgeChecks α η) :=
+  prob.prGrCovTraceAux_isPrGrCovTraceExec hα0 hα1 hη n univ (by simp) (fun u _ ↦ hmin u)
+theorem prGrCov_isPrGrCov {α : ℝ} {η : Fin n → ℝ}
+    (hα0 : 0 ≤ α) (hα1 : α ≤ 1) (hη : ∀ i : Fin n, 0 ≤ η i)
+    (hmin : ∀ i : Fin n, prob.minPrefRank i ≤ η i) :
+    prob.IsPrGrCov α η (prob.prGrCov α η) :=
+  ⟨prob.prGrCovTrace α η, prob.prGrCovTotalSteps α η, prob.prGrCovTotalEdgeChecks α η,
+    prob.prGrCovTrace_isPrGrCovTraceExec hα0 hα1 hη hmin, rfl⟩
 /-- Every active receiver `u ∈ U` is newly satisfied and removed at a **unique** iteration `r` of
 `prGrCovTraceAux` (Algorithm 1 lines 15–17). -/
 theorem existsUnique_mem_prGrCovTraceAux {α : ℝ} {η : Fin n → ℝ}
@@ -640,45 +1028,8 @@ theorem existsUnique_mem_prGrCovTraceAux {α : ℝ} {η : Fin n → ℝ}
     (k : ℕ) (U : Finset (Fin n)) (hUk : U.card ≤ k)
     (hmin : ∀ u ∈ U, prob.minPrefRank u ≤ η u) {u : Fin n} (hu : u ∈ U) :
     ∃! r : Fin (prob.prGrCovTraceAux α η k U).length,
-      u ∈ ((prob.prGrCovTraceAux α η k U).get r).2 := by
-  induction k generalizing U with
-  | zero =>
-    have hU0 : U = ∅ := card_eq_zero.mp (Nat.eq_zero_of_le_zero hUk)
-    exact absurd (hU0 ▸ hu) (notMem_empty u)
-  | succ k ih =>
-    have hUne : U.Nonempty := ⟨u, hu⟩
-    let S := prob.prGrCovInnerLoop α η U
-    let W := prob.prGrCovSatisfiedOn η U S
-    have hWne : W.Nonempty := prob.prGrCovInnerLoop_satisfied_nonempty hα0 hα1 hη hu (hmin u hu)
-    have hWsub : W ⊆ U := prob.prGrCovSatisfiedOn_subset η U S
-    have hstep : prob.prGrCovTraceAux α η (k + 1) U =
-        (S, W) :: prob.prGrCovTraceAux α η k (U \ W) :=
-      prob.prGrCovTraceAux_succ_of_nonempty k hUne hWne
-    by_cases huW : u ∈ W
-    · refine ⟨⟨0, by simp [hstep]⟩, by simpa [hstep] using huW, fun r hr ↦ ?_⟩
-      rcases r with ⟨_ | r', hr'⟩
-      · rfl
-      · exfalso
-        have hr'' : r' < (prob.prGrCovTraceAux α η k (U \ W)).length := by
-          simpa [hstep] using hr'
-        have hu_tail : u ∈ ((prob.prGrCovTraceAux α η k (U \ W)).get ⟨r', hr''⟩).2 := by
-          simpa [hstep] using hr
-        have hu_sdiff := prob.mem_prGrCovTraceAux_subset_U k (U \ W) ⟨r', hr''⟩ hu_tail
-        exact (mem_sdiff.mp hu_sdiff).2 huW
-    · have hu_sdiff : u ∈ U \ W := mem_sdiff.mpr ⟨hu, huW⟩
-      have hcard_sdiff : (U \ W).card ≤ k := by
-        rw [card_sdiff_of_subset hWsub]; have := hWne.card_pos; omega
-      obtain ⟨r', hr'_mem, hr'_uniq⟩ := ih (U \ W) hcard_sdiff
-        (fun v hv ↦ hmin v (mem_sdiff.mp hv).1) hu_sdiff
-      refine ⟨⟨r'.1 + 1, by simp [hstep, r'.2]⟩, by simpa [hstep] using hr'_mem, fun r hr ↦ ?_⟩
-      rcases r with ⟨_ | r₁, hr₁⟩
-      · exfalso; exact huW (by simpa [hstep] using hr)
-      · have hr₁' : r₁ < (prob.prGrCovTraceAux α η k (U \ W)).length := by
-          simpa [hstep] using hr₁
-        have hu_tail : u ∈ ((prob.prGrCovTraceAux α η k (U \ W)).get ⟨r₁, hr₁'⟩).2 := by
-          simpa [hstep] using hr
-        have heq := hr'_uniq ⟨r₁, hr₁'⟩ hu_tail
-        exact Fin.ext (by simpa using congr_arg Fin.val heq)
+      u ∈ ((prob.prGrCovTraceAux α η k U).get r).2 :=
+  (prob.prGrCovTraceAux_isPrGrCovTraceExec hα0 hα1 hη k U hUk hmin).existsUnique_mem hu
 /-- Every receiver `i` is newly satisfied and removed at a **unique** outer iteration `r` of
 `prob.prGrCovTrace α η` (Algorithm 1 lines 15–17). -/
 theorem existsUnique_mem_prGrCovTrace {α : ℝ} {η : Fin n → ℝ}
@@ -724,57 +1075,59 @@ theorem canDecodeMessage_subcodeMatrix {F : Type*} [Ring F] (L : List (Finset (F
     rw [sum_coe_sort (prob.sideInfo u) (fun j ↦ if j ∈ L.get r then x j else 0), ← sum_filter]
     refine sum_congr (by ext j; simp [and_comm]) fun _ _ ↦ rfl
   rw [hside]; exact prob.subcode_decode_uniqueDecodedMsg x hu
-/-- The linear PPICOD code over a ring `F` constructed by Algorithm 1 (`PrGrCov`, lines 495–519),
-where each receiver `i` decodes the unique unknown message in the **unique** sub-code iteration
-that removes `i` from the active receiver set (Footnote 4 line 554 and Section V-A line 671). -/
+/-- The linear PPICOD code over a ring `F` constructed from an arbitrary nondeterministic trace
+`htr : prob.IsPrGrCovTraceExec α η univ tr steps checks` of Algorithm 1 (`PrGrCov`). -/
+noncomputable def prGrCovTraceLinearCode (F : Type*) [Ring F] {α : ℝ} {η : Fin n → ℝ}
+    {tr : List (Finset (Fin m) × Finset (Fin n))} {steps checks : ℕ}
+    (htr : prob.IsPrGrCovTraceExec α η univ tr steps checks) :
+    prob.LinearPPICODCode F (tr.map Prod.fst).length :=
+  let rT (i : Fin n) := Classical.choose (htr.existsUnique_mem (mem_univ i)).exists
+  let rI (i : Fin n) : Fin (tr.map Prod.fst).length := ⟨(rT i).1, by simp⟩
+  LinearPPICODCode.ofCanDecode prob (subcodeMatrix F (tr.map Prod.fst))
+    (fun i ↦ prob.uniqueDecodedMsg ((tr.map Prod.fst).get (rI i)) i) fun i ↦
+      have hsat : i ∈ prob.prGrCovSatisfied η ((tr.map Prod.fst).get (rI i)) := by
+        simpa [rI] using htr.mem_satisfied (rT i)
+          (Classical.choose_spec (htr.existsUnique_mem (mem_univ i)).exists)
+      prob.canDecodeMessage_subcodeMatrix (tr.map Prod.fst) (rI i)
+        (prob.card_unknownInSet_of_mem_prGrCovSatisfiedOn hsat)
+theorem prefRank_prGrCovTraceLinearCode_le (F : Type*) [Ring F] {α : ℝ} {η : Fin n → ℝ}
+    {tr : List (Finset (Fin m) × Finset (Fin n))} {steps checks : ℕ}
+    (htr : prob.IsPrGrCovTraceExec α η univ tr steps checks) (i : Fin n) :
+    prob.prefRank i ((prob.prGrCovTraceLinearCode F htr).decodeChoice i) ≤ η i := by
+  dsimp only [prGrCovTraceLinearCode, LinearPPICODCode.ofCanDecode_decodeChoice]
+  set rT := Classical.choose (htr.existsUnique_mem (mem_univ i)).exists
+  have hsat : i ∈ prob.prGrCovSatisfied η ((tr.map Prod.fst).get ⟨rT.1, by simp⟩) := by
+    simpa using htr.mem_satisfied rT
+      (Classical.choose_spec (htr.existsUnique_mem (mem_univ i)).exists)
+  exact prob.prefRank_uniqueDecodedMsg_le_of_mem_prGrCovSatisfiedOn hsat
+theorem isPrGrCov_exists_linearCode (F : Type*) [Ring F] {α : ℝ} {η : Fin n → ℝ}
+    {L : List (Finset (Fin m))} (hL : prob.IsPrGrCov α η L) :
+    ∃ C : prob.LinearPPICODCode F L.length,
+      C.A = subcodeMatrix F L ∧ ∀ i : Fin n, prob.prefRank i (C.decodeChoice i) ≤ η i := by
+  rcases hL with ⟨tr, steps, checks, htr, rfl⟩
+  exact ⟨prob.prGrCovTraceLinearCode F htr, by simp [prGrCovTraceLinearCode],
+    prob.prefRank_prGrCovTraceLinearCode_le F htr⟩
+/-- The linear PPICOD code over a ring `F` constructed by the deterministic realization
+`prob.prGrCov α η` (Footnote 4 line 554 and Section V-A line 671). -/
 noncomputable def prGrCovLinearCode (F : Type*) [Ring F] {α : ℝ} {η : Fin n → ℝ}
     (hα0 : 0 ≤ α) (hα1 : α ≤ 1) (hη : ∀ i : Fin n, 0 ≤ η i)
     (hmin : ∀ i : Fin n, prob.minPrefRank i ≤ η i) :
     prob.LinearPPICODCode F (prob.prGrCov α η).length :=
-  let rTrace (i : Fin n) : Fin (prob.prGrCovTrace α η).length :=
-    Classical.choose (prob.existsUnique_mem_prGrCovTrace hα0 hα1 hη hmin i).exists
-  let rIdx (i : Fin n) : Fin (prob.prGrCov α η).length :=
-    ⟨(rTrace i).1, by simpa [prGrCov, prGrCovOuterLoopAux, prGrCovTrace] using (rTrace i).2⟩
-  LinearPPICODCode.ofCanDecode prob (subcodeMatrix F (prob.prGrCov α η))
-    (fun i ↦ prob.uniqueDecodedMsg ((prob.prGrCov α η).get (rIdx i)) i)
-    (fun i ↦ by
-      have hr : i ∈ ((prob.prGrCovTrace α η).get (rTrace i)).2 :=
-        Classical.choose_spec (prob.existsUnique_mem_prGrCovTrace hα0 hα1 hη hmin i).exists
-      have hsat : i ∈ prob.prGrCovSatisfied η ((prob.prGrCov α η).get (rIdx i)) := by
-        rw [prob.prGrCov_get_eq_trace_fst (rTrace i)]
-        exact prob.mem_prGrCovTraceAux_satisfied n univ (rTrace i) hr
-      exact prob.canDecodeMessage_subcodeMatrix (prob.prGrCov α η) (rIdx i)
-        (prob.card_unknownInSet_of_mem_prGrCovSatisfiedOn hsat))
+  prob.prGrCovTraceLinearCode F (prob.prGrCovTrace_isPrGrCovTraceExec hα0 hα1 hη hmin)
 /-- **Quality-of-service guarantee of `PrGrCov`** (Section IV-B item 1, line 551): every receiver
 `i` decodes a message with preference rank at most `η i`. -/
 theorem prefRank_prGrCovLinearCode_le (F : Type*) [Ring F] {α : ℝ} {η : Fin n → ℝ}
     (hα0 : 0 ≤ α) (hα1 : α ≤ 1) (hη : ∀ i : Fin n, 0 ≤ η i)
     (hmin : ∀ i : Fin n, prob.minPrefRank i ≤ η i) (i : Fin n) :
-    prob.prefRank i ((prob.prGrCovLinearCode F hα0 hα1 hη hmin).decodeChoice i) ≤ η i := by
-  dsimp only [prGrCovLinearCode, LinearPPICODCode.ofCanDecode_decodeChoice]
-  set rTrace := Classical.choose (prob.existsUnique_mem_prGrCovTrace hα0 hα1 hη hmin i).exists
-  have hr : i ∈ ((prob.prGrCovTrace α η).get rTrace).2 :=
-    Classical.choose_spec (prob.existsUnique_mem_prGrCovTrace hα0 hα1 hη hmin i).exists
-  have hsat : i ∈ prob.prGrCovSatisfied η ((prob.prGrCov α η).get
-      ⟨rTrace.1, by simpa [prGrCov, prGrCovOuterLoopAux, prGrCovTrace] using rTrace.2⟩) := by
-    rw [prob.prGrCov_get_eq_trace_fst rTrace]
-    exact prob.mem_prGrCovTraceAux_satisfied n univ rTrace hr
-  exact prob.prefRank_uniqueDecodedMsg_le_of_mem_prGrCovSatisfiedOn hsat
+    prob.prefRank i ((prob.prGrCovLinearCode F hα0 hα1 hη hmin).decodeChoice i) ≤ η i :=
+  prob.prefRank_prGrCovTraceLinearCode_le F (prob.prGrCovTrace_isPrGrCovTraceExec hα0 hα1 hη hmin) i
+
 /-! ### 5. Section IV-C: Propositions 7 and 8 (and Erratum Counterexample) -/
 
-/-- Nondeterministic inner greedy step relation for `PrGrCov` (Algorithm 1, lines 9–13):
-`S'` is obtained from `S` by picking any maximizer `j* ∈ arg max_{j ∉ S} f(S ∪ {j})` with strict
-fitness improvement `f(S) < f(S ∪ {j*})`. -/
-def IsPrGrCovInnerStep (α : ℝ) (η : Fin n → ℝ) (U : Finset (Fin n))
-    (S S' : Finset (Fin m)) : Prop :=
-  ∃ jStar : Fin m, jStar ∉ S ∧
-    (∀ j : Fin m, j ∉ S → prob.fitnessOn α η U (insert j S) ≤
-      prob.fitnessOn α η U (insert jStar S)) ∧
-    prob.fitnessOn α η U S < prob.fitnessOn α η U (insert jStar S) ∧ S' = insert jStar S
 /-- Nondeterministic inner greedy step relation for the original `GrCov` algorithm (Section IV-A,
 line 455): `S'` is obtained from `S` by picking any maximizer `j* ∈ arg max_{j ∉ S} |W_1'(S ∪ {j})|`
 with strict improvement `|W_1'(S)| < |W_1'(S ∪ {j*})|`. -/
-def IsGrCovInnerStep (U : Finset (Fin n)) (S S' : Finset (Fin m)) : Prop :=
+@[expose] def IsGrCovInnerStep (U : Finset (Fin n)) (S S' : Finset (Fin m)) : Prop :=
   ∃ jStar : Fin m, jStar ∉ S ∧
     (∀ j : Fin m, j ∉ S → (prob.grCovSatisfiedOn U (insert j S)).card ≤
       (prob.grCovSatisfiedOn U (insert jStar S)).card) ∧
@@ -807,7 +1160,7 @@ theorem fitnessOn_one_lt_iff_card_lt {η : Fin n → ℝ} (hη : ∀ i : Fin n, 
       (prob.grCovSatisfiedOn U S₁).card < (prob.grCovSatisfiedOn U S₂).card := by
   have heq₁ := prob.prGrCovSatisfiedOn_eq_grCovSatisfiedOn hmax U S₁
   have heq₂ := prob.prGrCovSatisfiedOn_eq_grCovSatisfiedOn hmax U S₂
-  have hηmax : 0 ≤ etaMax η := etaMax_nonneg hη
+  have hηmax := etaMax_nonneg hη
   by_cases h1 : (prob.grCovSatisfiedOn U S₁).card = 0 <;>
     by_cases h2 : (prob.grCovSatisfiedOn U S₂).card = 0
   · simp [fitnessOn, heq₁, heq₂, h1, h2]
@@ -891,12 +1244,36 @@ theorem minAchievableSatisfaction_eq_optimalSatisfactionSum (F : Type*) [Semirin
     rintro _ ⟨⟨ℓ, s⟩, ⟨C, hCs⟩, rfl⟩
     exact hCs ▸ prob.optimalSatisfactionSum_le_satisfactionMetric C.validChoice
   exact le_antisymm (csInf_le ⟨prob.optimalSatisfactionSum, hle⟩ hmem) (le_csInf ⟨_, hmem⟩ hle)
-/-- **Sharp Repaired Proposition 8** (, lines 613–615): choosing
-$\eta_i = \min_{j \notin H_i} P_{i,j}$ for all $i \in [1:n]$ and $\alpha \in [0, 1]$, `PrGrCov`
-produces a valid linear code achieving $P_{i, D(i)} = \min_{j \notin H_i} P_{i,j}$ for all $i$ and
-overall satisfaction metric $s^* = \sum_{i=1}^n \min_{j \notin H_i} P_{i,j} =
-\mathrm{minAchievableSatisfaction}$. -/
+/-- **Sharp Repaired Proposition 8 (Full Nondeterministic Quantification)**
+(`PPICOD-ISIT-extended.tex`, lines 613–615): choosing $\eta_i = \min_{j \notin H_i} P_{i,j}$ for
+all $i \in [1:n]$ and $\alpha \in [0, 1]$, *every* nondeterministic execution `L` of Algorithm 1
+(`PrGrCov`, over arbitrary `arg max` tie-breaking choices) produces a valid linear code `C`
+achieving $P_{i, D(i)} = \min_{j \notin H_i} P_{i,j}$ for all $i$ and overall satisfaction metric
+$s^* = \sum_{i=1}^n \min_{j \notin H_i} P_{i,j} = \mathrm{minAchievableSatisfaction}$ (and
+at least one such execution exists, namely `prob.prGrCov α prob.minPrefRank`). -/
 theorem prGrCov_satisfactionMetric_eq_optimalSatisfactionSum (F : Type*) [Ring F]
+    {α : ℝ} (hα0 : 0 ≤ α) (hα1 : α ≤ 1) (hpos : prob.HasPositiveRanks) :
+    (∃ L : List (Finset (Fin m)), prob.IsPrGrCov α prob.minPrefRank L) ∧
+      (∀ {L : List (Finset (Fin m))}, prob.IsPrGrCov α prob.minPrefRank L →
+        ∃ C : prob.LinearPPICODCode F L.length,
+          C.A = subcodeMatrix F L ∧
+          (∀ i : Fin n, prob.prefRank i (C.decodeChoice i) = prob.minPrefRank i) ∧
+          prob.satisfactionMetric C.decodeChoice = prob.optimalSatisfactionSum ∧
+          prob.satisfactionMetric C.decodeChoice = prob.minAchievableSatisfaction F) ∧
+      (prob.optimalSatisfactionSum = min (m : ℝ) prob.optimalSatisfactionSum ↔
+        prob.optimalSatisfactionSum ≤ (m : ℝ)) := by
+  refine ⟨⟨prob.prGrCov α prob.minPrefRank,
+      prob.prGrCov_isPrGrCov hα0 hα1 (prob.minPrefRank_nonneg hpos) (fun _ ↦ le_rfl)⟩,
+    fun {_} hL ↦ ?_, ⟨fun h ↦ h ▸ min_le_left (m : ℝ) _, fun h ↦ (min_eq_right h).symm⟩⟩
+  obtain ⟨C, hA, hle⟩ := prob.isPrGrCov_exists_linearCode F hL
+  have hrow : ∀ i : Fin n, prob.prefRank i (C.decodeChoice i) = prob.minPrefRank i := fun i ↦
+    le_antisymm (hle i) (prob.minPrefRank_le_prefRank (C.validChoice i))
+  have hsat : prob.satisfactionMetric C.decodeChoice = prob.optimalSatisfactionSum := by
+    simp [satisfactionMetric_def, optimalSatisfactionSum, hrow]
+  exact ⟨C, hA, hrow, hsat,
+    hsat.trans (prob.minAchievableSatisfaction_eq_optimalSatisfactionSum F).symm⟩
+/-- Deterministic-realization corollary of Proposition 8 for `prob.prGrCovLinearCode`. -/
+theorem prGrCovLinearCode_satisfactionMetric_eq_optimalSatisfactionSum (F : Type*) [Ring F]
     {α : ℝ} (hα0 : 0 ≤ α) (hα1 : α ≤ 1) (hpos : prob.HasPositiveRanks) :
     let C := prob.prGrCovLinearCode F hα0 hα1 (prob.minPrefRank_nonneg hpos) (fun _ ↦ le_rfl)
     (∀ i : Fin n, prob.prefRank i (C.decodeChoice i) = prob.minPrefRank i) ∧
@@ -906,18 +1283,16 @@ theorem prGrCov_satisfactionMetric_eq_optimalSatisfactionSum (F : Type*) [Ring F
         prob.optimalSatisfactionSum ≤ (m : ℝ)) := by
   intro C
   have hrow : ∀ i : Fin n, prob.prefRank i (C.decodeChoice i) = prob.minPrefRank i := fun i ↦
-    le_antisymm
-      (prob.prefRank_prGrCovLinearCode_le F hα0 hα1 (prob.minPrefRank_nonneg hpos)
-        (fun _ ↦ le_rfl) i)
-      (prob.minPrefRank_le_prefRank (C.validChoice i))
+    le_antisymm (prob.prefRank_prGrCovLinearCode_le F hα0 hα1 (prob.minPrefRank_nonneg hpos)
+      (fun _ ↦ le_rfl) i) (prob.minPrefRank_le_prefRank (C.validChoice i))
   have hsat : prob.satisfactionMetric C.decodeChoice = prob.optimalSatisfactionSum := by
     simp [satisfactionMetric_def, optimalSatisfactionSum, hrow]
   refine ⟨hrow, hsat, hsat.trans (prob.minAchievableSatisfaction_eq_optimalSatisfactionSum F).symm,
     ⟨fun h ↦ h ▸ min_le_left (m : ℝ) _, fun h ↦ (min_eq_right h).symm⟩⟩
 /-! ### 6. Section V & Appendix F: Consecutive Preferences, Post-Processing, and Group Patterns -/
 
-/-- Consecutive-integer preference structure (Equation 10, ). -/
-def HasConsecutivePreferences : Prop :=
+/-- Consecutive-integer preference structure (Equation 10). -/
+@[expose] def HasConsecutivePreferences : Prop :=
   have := Classical.decEq ℝ
   ∀ i : Fin n, (prob.unknownMessages i).image (prob.prefRank i) =
     (Finset.Icc 1 (m - (prob.sideInfo i).card)).image (Nat.cast : ℕ → ℝ)
@@ -967,17 +1342,15 @@ theorem canDecodeMessage_rowReduceMatrix_iff {F : Type*} [Field F] [DecidableEq 
   have hspan : Submodule.span F (Set.range (TauCeti.rowReduceMatrix (List.ofFn A)).row) =
       Submodule.span F (Set.range A.row) := by
     rw [TauCeti.range_row_rowReduceMatrix, hrows, TauCeti.span_rowReduce]
+  have htransfer : ∀ {r₁ r₂ : ℕ} (M₁ : Matrix (Fin r₁) (Fin m) F) (M₂ : Matrix (Fin r₂) (Fin m) F),
+      Submodule.span F (Set.range M₁.row) = Submodule.span F (Set.range M₂.row) →
+      ∀ v : Fin m → F, (∃ b, M₁.vecMul b = v) → (∃ b, M₂.vecMul b = v) :=
+    fun M₁ M₂ hs v ⟨b, hb⟩ ↦ (exists_vecMul_iff_mem_span_row M₂ v).mpr
+      (hs ▸ (exists_vecMul_iff_mem_span_row M₁ v).mp ⟨b, hb⟩)
   refine and_congr_right fun _ ↦ ⟨fun ⟨b, hbj, hbk⟩ ↦ ?_, fun ⟨b, hbj, hbk⟩ ↦ ?_⟩
-  · have hmem : (TauCeti.rowReduceMatrix (List.ofFn A)).vecMul b ∈
-        Submodule.span F (Set.range A.row) := by
-      rw [← hspan, ← exists_vecMul_iff_mem_span_row]; exact ⟨b, rfl⟩
-    obtain ⟨b', hb'⟩ := (exists_vecMul_iff_mem_span_row A _).mpr hmem
+  · obtain ⟨b', hb'⟩ := htransfer _ _ hspan _ ⟨b, rfl⟩
     exact ⟨b', hb'.symm ▸ hbj, fun k hk hne ↦ hb'.symm ▸ hbk k hk hne⟩
-  · have hmem : A.vecMul b ∈
-        Submodule.span F (Set.range (TauCeti.rowReduceMatrix (List.ofFn A)).row) := by
-      rw [hspan, ← exists_vecMul_iff_mem_span_row]; exact ⟨b, rfl⟩
-    obtain ⟨b', hb'⟩ :=
-      (exists_vecMul_iff_mem_span_row (TauCeti.rowReduceMatrix (List.ofFn A)) _).mpr hmem
+  · obtain ⟨b', hb'⟩ := htransfer _ _ hspan.symm _ ⟨b, rfl⟩
     exact ⟨b', hb'.symm ▸ hbj, fun k hk hne ↦ hb'.symm ▸ hbk k hk hne⟩
 /-- **Section V-A Post-Processing (1): Linear Independence Reduction** (line 670). -/
 noncomputable def LinearPPICODCode.reduceRows {F : Type*} [Field F] [DecidableEq F] {ℓ : ℕ}
@@ -1024,21 +1397,21 @@ theorem LinearPPICODCode.satisfactionMetric_redecodeOptimal_le {F : Type*} [Semi
     prob.satisfactionMetric (C.redecodeOptimal prob).decodeChoice ≤
       prob.satisfactionMetric C.decodeChoice :=
   sum_le_sum fun i _ ↦ C.prefRank_redecodeOptimal_le prob i (C.canDecodeMessage prob i)
-/-- **Appendix F Group 1 Preference Pattern** (, lines 768–771). -/
-def IsGroup1Preference (k : Fin n) : Prop :=
+/-- **Appendix F Group 1 Preference Pattern** (lines 768–771). -/
+@[expose] def IsGroup1Preference (k : Fin n) : Prop :=
   ∀ i ∈ prob.unknownMessages k, ∀ j ∈ prob.unknownMessages k,
     i < j → prob.prefRank k i < prob.prefRank k j
-/-- **Appendix F Group 2 Preference Pattern** (, lines 776–779):
+/-- **Appendix F Group 2 Preference Pattern** (lines 776–779):
 for 0-indexed `i : Fin 8` corresponding to 1-indexed `i_1 = i.1 + 1`,
 `(i_1 + 3) % 8 = (i.1 + 4) % 8`. -/
-def IsGroup2Preference {n : ℕ} (prob : PPICODProblem n 8) (k : Fin n) : Prop :=
+@[expose] def IsGroup2Preference {n : ℕ} (prob : PPICODProblem n 8) (k : Fin n) : Prop :=
   ∀ i ∈ prob.unknownMessages k, ∀ j ∈ prob.unknownMessages k,
     (i.1 + 4) % 8 < (j.1 + 4) % 8 → prob.prefRank k i < prob.prefRank k j
 end PPICODProblem
 /-! ### 7. Concrete Instances: Proposition 8 Erratum Counterexample and Appendix F Examples -/
 
 /-- Side-information sets $H_0 = \{1\}, H_1 = \{0\}, H_2 = \{1\}$ for `counterexampleProp8`. -/
-def counterexampleProp8SideInfo (i : Fin 3) : Finset (Fin 2) := if i = 1 then {0} else {1}
+@[expose] def counterexampleProp8SideInfo (i : Fin 3) : Finset (Fin 2) := if i = 1 then {0} else {1}
 theorem counterexampleProp8SideInfo_ssubset (i : Fin 3) :
     counterexampleProp8SideInfo i ⊂ univ := by fin_cases i <;> decide
 /-- Concrete `3`-receiver, `2`-message PPICOD instance (`n = 3, m = 2`) with `|H_i| = 1` and
@@ -1055,51 +1428,49 @@ theorem erratum_prop_lowest_score_counterexample :
       (∀ p ∈ counterexampleProp8.feasibleRegion (ZMod 2), p.2 = 3) ∧
       ¬ counterexampleProp8.IsAchievableSatisfaction (ZMod 2)
           (min (2 : ℝ) counterexampleProp8.optimalSatisfactionSum) := by
+  have hrk : ∀ (i : Fin 3) (j : Fin 2), j ∉ counterexampleProp8SideInfo i →
+      counterexampleProp8.prefRank i j = 1 :=
+    fun _ _ h ↦ PPICODProblem.prefRank_ofSideInfo_of_notMem _ _ _ h
+  have hside : ∀ i : Fin 3, counterexampleProp8.sideInfo i = counterexampleProp8SideInfo i :=
+    fun i ↦ PPICODProblem.sideInfo_ofSideInfo _ _ _ i
   have hcons : counterexampleProp8.HasConsecutivePreferences := by
     classical intro i
     have hcard : (counterexampleProp8.sideInfo i).card = 1 := by
-      rw [counterexampleProp8, PPICODProblem.sideInfo_ofSideInfo]; fin_cases i <;> decide
+      rw [hside]; fin_cases i <;> decide
     have hIcc : (Finset.Icc 1 (2 - 1)).image (Nat.cast : ℕ → ℝ) = {1} := by ext x; simp
     rw [hcard, hIcc]; ext x; simp only [mem_image, mem_singleton]
-    constructor
+    refine ⟨?_, ?_⟩
     · rintro ⟨j, hj, rfl⟩
-      have hnot : j ∉ counterexampleProp8SideInfo i := by
-        have := counterexampleProp8.mem_unknownMessages_iff.mp hj
-        rwa [counterexampleProp8, PPICODProblem.sideInfo_ofSideInfo] at this
-      exact PPICODProblem.prefRank_ofSideInfo_of_notMem counterexampleProp8SideInfo
-        counterexampleProp8SideInfo_ssubset (fun _ _ ↦ 1) hnot
+      exact hrk i j (by simpa [hside] using counterexampleProp8.mem_unknownMessages_iff.mp hj)
     · rintro rfl; obtain ⟨j, hj⟩ := counterexampleProp8.unknownMessages_nonempty i
-      have hnot : j ∉ counterexampleProp8SideInfo i := by
-        have := counterexampleProp8.mem_unknownMessages_iff.mp hj
-        rwa [counterexampleProp8, PPICODProblem.sideInfo_ofSideInfo] at this
-      exact ⟨j, hj, PPICODProblem.prefRank_ofSideInfo_of_notMem counterexampleProp8SideInfo
-        counterexampleProp8SideInfo_ssubset (fun _ _ ↦ 1) hnot⟩
+      exact ⟨j, hj, hrk i j
+        (by simpa [hside] using counterexampleProp8.mem_unknownMessages_iff.mp hj)⟩
   have hopt : counterexampleProp8.optimalSatisfactionSum = 3 := by
     simpa using hcons.optimalSatisfactionSum_eq_n
   have hmin : min (2 : ℝ) counterexampleProp8.optimalSatisfactionSum = 2 := by rw [hopt]; norm_num
   have hval : ∀ D : Fin 3 → Fin 2, counterexampleProp8.IsValidDecodingChoice D →
       counterexampleProp8.satisfactionMetric D = 3 := fun D hD ↦ by
-    have h1 : ∀ i : Fin 3, counterexampleProp8.prefRank i (D i) = 1 := fun i ↦ by
-      have hi : D i ∉ counterexampleProp8SideInfo i := by
-        have := hD i; rwa [counterexampleProp8, PPICODProblem.sideInfo_ofSideInfo] at this
-      exact PPICODProblem.prefRank_ofSideInfo_of_notMem counterexampleProp8SideInfo
-        counterexampleProp8SideInfo_ssubset (fun _ _ ↦ 1) hi
+    have h1 : ∀ i : Fin 3, counterexampleProp8.prefRank i (D i) = 1 :=
+      fun i ↦ hrk i (D i) (by simpa [hside] using hD i)
     simp [PPICODProblem.satisfactionMetric_def, h1]
   refine ⟨hcons.hasPositiveRanks, hcons, hopt, hmin, ?_, ?_⟩
   · rintro ⟨ℓ, s⟩ ⟨C, hs⟩; exact hs.symm.trans (hval C.decodeChoice C.validChoice)
   · rintro ⟨ℓ, C, hs⟩; have h3 := hval C.decodeChoice C.validChoice; linarith
 /-- Concrete Group 1 example preference vector $[\infty, 1, 2, \infty, 3, \infty, 4, 5]$
 (Appendix F, line 773). -/
-def exampleGroup1Vec : Fin 8 → WithTop ℝ := ![⊤, (1 : ℝ), (2 : ℝ), ⊤, (3 : ℝ), ⊤, (4 : ℝ), (5 : ℝ)]
+@[expose] def exampleGroup1Vec : Fin 8 → WithTop ℝ :=
+  ![⊤, (1 : ℝ), (2 : ℝ), ⊤, (3 : ℝ), ⊤, (4 : ℝ), (5 : ℝ)]
 /-- Concrete Group 2 example preference vector $[\infty, 3, 4, 5, \infty, 1, \infty, 2]$
 (Appendix F, line 781). -/
-def exampleGroup2Vec : Fin 8 → WithTop ℝ := ![⊤, (3 : ℝ), (4 : ℝ), (5 : ℝ), ⊤, (1 : ℝ), ⊤, (2 : ℝ)]
+@[expose] def exampleGroup2Vec : Fin 8 → WithTop ℝ :=
+  ![⊤, (3 : ℝ), (4 : ℝ), (5 : ℝ), ⊤, (1 : ℝ), ⊤, (2 : ℝ)]
 /-- Side-information sets $H_0 = \{0, 3, 5\}$ and $H_1 = \{0, 4, 6\}$ for Appendix F examples. -/
-def exampleGroupedSideInfo (i : Fin 2) : Finset (Fin 8) := if i = 0 then {0, 3, 5} else {0, 4, 6}
+@[expose] def exampleGroupedSideInfo (i : Fin 2) : Finset (Fin 8) :=
+  if i = 0 then {0, 3, 5} else {0, 4, 6}
 theorem exampleGroupedSideInfo_ssubset (i : Fin 2) :
     exampleGroupedSideInfo i ⊂ univ := by fin_cases i <;> decide
 /-- Finite real rank vectors underlying `exampleGroup1Vec` and `exampleGroup2Vec`. -/
-def exampleGroupedRank (i : Fin 2) : Fin 8 → ℝ :=
+@[expose] def exampleGroupedRank (i : Fin 2) : Fin 8 → ℝ :=
   if i = 0 then ![0, 1, 2, 0, 3, 0, 4, 5] else ![0, 3, 4, 5, 0, 1, 0, 2]
 /-- Two-receiver (`n = 2, m = 8`) PPICOD instance combining `exampleGroup1Vec` and
 `exampleGroup2Vec` from Appendix F (lines 773 and 781). -/
@@ -1108,27 +1479,17 @@ noncomputable def exampleGroupedProblem : PPICODProblem 2 8 :=
 theorem exampleGroupedProblem_prefVectors :
     exampleGroupedProblem.prefVector 0 = exampleGroup1Vec ∧
       exampleGroupedProblem.prefVector 1 = exampleGroup2Vec := by
-  constructor <;>
-    · ext j; fin_cases j <;>
-        simp [exampleGroupedProblem, exampleGroupedSideInfo, exampleGroupedRank,
-          exampleGroup1Vec, exampleGroup2Vec]
+  constructor <;> ext j <;> fin_cases j <;>
+    simp [exampleGroupedProblem, exampleGroupedSideInfo, exampleGroupedRank,
+      exampleGroup1Vec, exampleGroup2Vec]
 theorem exampleGroupedProblem_isGroup1_and_isGroup2 :
     (exampleGroupedProblem.sideInfo 0).card = 3 ∧ (exampleGroupedProblem.sideInfo 1).card = 3 ∧
       exampleGroupedProblem.IsGroup1Preference 0 ∧ exampleGroupedProblem.IsGroup2Preference 1 := by
   refine ⟨by rw [exampleGroupedProblem, PPICODProblem.sideInfo_ofSideInfo]; decide,
-    by rw [exampleGroupedProblem, PPICODProblem.sideInfo_ofSideInfo]; decide, ?_, ?_⟩
+    by rw [exampleGroupedProblem, PPICODProblem.sideInfo_ofSideInfo]; decide, ?_, ?_⟩ <;>
   · intro i hi j hj hij
     rw [exampleGroupedProblem, PPICODProblem.unknownMessages_ofSideInfo] at hi hj
-    have hi' : i ∉ exampleGroupedSideInfo 0 := (mem_sdiff.mp hi).2
-    have hj' : j ∉ exampleGroupedSideInfo 0 := (mem_sdiff.mp hj).2
-    rw [exampleGroupedProblem, PPICODProblem.prefRank_ofSideInfo_of_notMem _ _ _ hi',
-      PPICODProblem.prefRank_ofSideInfo_of_notMem _ _ _ hj']
-    fin_cases i <;> fin_cases j <;>
-      revert hi' hj' hij <;> simp [exampleGroupedSideInfo, exampleGroupedRank] <;> norm_num
-  · intro i hi j hj hij
-    rw [exampleGroupedProblem, PPICODProblem.unknownMessages_ofSideInfo] at hi hj
-    have hi' : i ∉ exampleGroupedSideInfo 1 := (mem_sdiff.mp hi).2
-    have hj' : j ∉ exampleGroupedSideInfo 1 := (mem_sdiff.mp hj).2
+    have hi' := (mem_sdiff.mp hi).2; have hj' := (mem_sdiff.mp hj).2
     rw [exampleGroupedProblem, PPICODProblem.prefRank_ofSideInfo_of_notMem _ _ _ hi',
       PPICODProblem.prefRank_ofSideInfo_of_notMem _ _ _ hj']
     fin_cases i <;> fin_cases j <;>

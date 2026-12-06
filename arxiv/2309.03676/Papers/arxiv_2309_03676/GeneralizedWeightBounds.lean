@@ -15,7 +15,7 @@ public import Papers.arxiv_2309_03676.RefinedWeightDuality
 /-!
 # Generalized Weights, the Parameters $\mu_i$, and Field-Size Bounds for LRCs
 
-This module formalizes Section 5, Part 2 (Definition 5.5 through Remark 5.21, lines 1063–1350) of
+This module formalizes Section 5, Part 2 (Definition 5.5 through Remark 5.22, lines 1063–1350) of
 Gruica, Jany, and Ravagnani, *"LRCs: Duality, LP Bounds, and Field Size"* (`arXiv:2309.03676v1`),
 covering:
 
@@ -25,17 +25,17 @@ covering:
 * Field-size bounds from the first two generalized weights: $d \le s q$ when $d_2 = d + s$
   (Theorem 5.7) and $d \le \frac{q}{q + 1}(n - k + 2)$ (Corollary 5.8).
 * The dual subcode parameters $\mu_i(\mathcal{C})$ (Notation 5.9), puncture and
-  shortening duality identities (Lemma 5.10), and the exact duality relation
-  $d_i(\mathcal{C}) = n - k + i + 1 - \mu_i(\mathcal{C})$ proved via Claim A and Claim B
-  (Theorem 5.11).
-* The locality lower bound $\mu_i(\mathcal{C}) \ge \lceil (k - (i - 1)) / r \rceil$ (Lemma 5.12),
+  shortening duality identities (Lemma 5.11), and the exact duality relation
+  $d_i(\mathcal{C}) = n - k + i + 1 - \mu_i(\mathcal{C})$ proved via Claim B and Claim C
+  (Theorem 5.12).
+* The locality lower bound $\mu_i(\mathcal{C}) \ge \lceil (k - (i - 1)) / r \rceil$ (Lemma 5.13),
   the dual generalized weight characterization of optimal LRCs
-  $d^\perp_{\lceil k / r \rceil} = n - k^\perp + \lceil k / r \rceil$ (Corollary 5.13), and the
+  $d^\perp_{\lceil k / r \rceil} = n - k^\perp + \lceil k / r \rceil$ (Corollary 5.14), and the
   LRC generalized weight bound
-  $d_i(\mathcal{C}) \le n - k + i - (\lceil (k - (i - 1)) / r \rceil - 1)$ (Corollary 5.14).
-* Second generalized weight and field-size bounds for LRCs and optimal LRCs: Proposition 5.16,
-  Corollary 5.17, Remark 5.18 (attained by `simplexCode`), Proposition 5.19, Corollary 5.20, and
-  Remark 5.21.
+  $d_i(\mathcal{C}) \le n - k + i - (\lceil (k - (i - 1)) / r \rceil - 1)$ (Corollary 5.15).
+* Second generalized weight and field-size bounds for LRCs and optimal LRCs: Proposition 5.17,
+  Corollary 5.18, Remark 5.19 (attained by `simplexCode`), Proposition 5.20, Corollary 5.21, and
+  Remark 5.22.
 
 ## Main declarations
 
@@ -48,20 +48,20 @@ covering:
   `Papers.arxiv_2309_03676.hammingMinDist_le_field_div_add_one_mul_singleton`,
   `Papers.arxiv_2309_03676.repCode3_counterexample_generalizedHammingWeight_two_bound`,
   `Papers.arxiv_2309_03676.repCode3_counterexample_field_div_add_one_mul_singleton`:
-  Theorem 5.7, Corollary 5.8, and $k = 1$ counterexamples.
+  Theorem 5.7, Corollary 5.8, and $k = 1$ boundary/counterexamples.
 * `Papers.arxiv_2309_03676.finrank_shortenedSubcode_add_finrank_puncture_compl`,
-  `Papers.arxiv_2309_03676.euclideanDual_puncture_eq_shorten_euclideanDual`: Lemma 5.10.
+  `Papers.arxiv_2309_03676.euclideanDual_puncture_eq_shorten_euclideanDual`: Lemma 5.11.
 * `Papers.arxiv_2309_03676.muParam`,
   `Papers.arxiv_2309_03676.le_muParam_claim_a`,
   `Papers.arxiv_2309_03676.muParam_le_claim_b`,
   `Papers.arxiv_2309_03676.muParam_eq_sub_generalizedHammingWeight`,
   `Papers.arxiv_2309_03676.generalizedHammingWeight_eq_sub_muParam`,
   `Papers.arxiv_2309_03676.muParam_eq_sInf_generalizedHammingWeight_euclideanDual`:
-  Notation 5.9 and Theorem 5.11.
+  Notation 5.9 and Theorem 5.12 (with Claim B and Claim C).
 * `Papers.arxiv_2309_03676.ceil_sub_div_le_muParam`,
   `Papers.arxiv_2309_03676.isOptimalLRC_iff_dual_generalizedHammingWeight`,
-  `Papers.arxiv_2309_03676.generalizedHammingWeight_le_lrc_bound`: Lemma 5.12, Corollary 5.13,
-  and Corollary 5.14.
+  `Papers.arxiv_2309_03676.generalizedHammingWeight_le_lrc_bound`: Lemma 5.13, Corollary 5.14,
+  and Corollary 5.15.
 * `Papers.arxiv_2309_03676.generalizedHammingWeight_two_of_isOptimalLRC_of_not_modEq`,
   `Papers.arxiv_2309_03676.generalizedHammingWeight_two_le_of_isOptimalLRC_of_modEq`,
   `Papers.arxiv_2309_03676.hammingMinDist_le_card_of_isOptimalLRC_of_not_modEq`,
@@ -75,46 +75,46 @@ covering:
   `Papers.arxiv_2309_03676.repCode5_counterexample_optimalLRC_field_bounds`,
   `Papers.arxiv_2309_03676.repCode10_counterexample_optimalLRC_length_bound`,
   `Papers.arxiv_2309_03676.cor520_nonvacuous_witness_not_modEq`,
-  `Papers.arxiv_2309_03676.cor520_nonvacuous_witness_modEq`: Proposition 5.16 through
-  Remark 5.21, Corollary 5.20 non-vacuity witnesses, and $k = 1$ counterexamples.
+  `Papers.arxiv_2309_03676.cor520_nonvacuous_witness_modEq`: Proposition 5.17 through
+  Remark 5.22, Corollary 5.21 non-vacuity witnesses, and $k = 1$ counterexamples.
 
 ## Source correspondence
 
-* `GJR.tex`, Section 5 (`\label{sec:fieldsize}`, lines 1063–1350):
-  * Definition 5.5 (`\label{def:genweights}`, lines 1065–1069):
+* `GJR.tex`, Section 5 (lines 1063–1350):
+  * Definition 5.5 (lines 1065–1069):
     `generalizedWeight_one_eq_hammingMinDist`, `generalizedWeight_strictMono`.
-  * Theorem 5.6 (`\label{thm:boundsgenweight}`, lines 1071–1078):
+  * Theorem 5.6 (lines 1071–1078):
     `generalizedHammingWeight_le_singleton_bound`, `helleseth_generalizedHammingWeight_bound`.
-  * Theorem 5.7 (`\label{thm:boundonq}`, lines 1086–1095):
+  * Theorem 5.7 (lines 1086–1095):
     `hammingMinDist_le_mul_card_of_generalizedHammingWeight_two`,
     `repCode3_counterexample_generalizedHammingWeight_two_bound`.
   * Corollary 5.8 (lines 1100–1112):
     `hammingMinDist_le_field_div_add_one_mul_singleton`,
     `repCode3_counterexample_field_div_add_one_mul_singleton`.
-  * Notation 5.9 (`\label{not:mui}`, lines 1123–1129): `muParam`,
+  * Notation 5.9 (lines 1123–1129): `muParam`,
     `muParam_eq_sInf_generalizedHammingWeight_euclideanDual`.
-  * Lemma 5.10 (`\label{lem:punct/short}`, lines 1138–1144):
+  * Lemma 5.11 (lines 1138–1144):
     `finrank_shortenedSubcode_add_finrank_puncture_compl`,
     `euclideanDual_puncture_eq_shorten_euclideanDual`.
-  * Theorem 5.11 (`\label{thm:mugenweight}`, lines 1149–1212):
+  * Theorem 5.12 (lines 1149–1212; Claim B lines 1158–1168, Claim C lines 1172–1210):
     `le_muParam_claim_a`, `muParam_le_claim_b`, `muParam_eq_sub_generalizedHammingWeight`,
     `generalizedHammingWeight_eq_sub_muParam`.
-  * Lemma 5.12 (`\label{bound mus}`, lines 1217–1231): `ceil_sub_div_le_muParam`.
-  * Corollary 5.13 (lines 1235–1241): `isOptimalLRC_iff_dual_generalizedHammingWeight`.
-  * Corollary 5.14 (`\label{thm:genweibound}`, lines 1243–1254):
+  * Lemma 5.13 (lines 1217–1231): `ceil_sub_div_le_muParam`.
+  * Corollary 5.14 (lines 1235–1241): `isOptimalLRC_iff_dual_generalizedHammingWeight`.
+  * Corollary 5.15 (lines 1243–1254):
     `generalizedHammingWeight_le_lrc_bound`.
-  * Proposition 5.16 (`\label{prop:2genwei}`, lines 1268–1285):
+  * Proposition 5.17 (lines 1268–1285):
     `generalizedHammingWeight_two_of_isOptimalLRC_of_not_modEq`,
     `generalizedHammingWeight_two_le_of_isOptimalLRC_of_modEq`.
-  * Corollary 5.17 (`\label{thm:boundq}`, lines 1292–1298) and Remark 5.18 (lines 1302–1305):
+  * Corollary 5.18 (lines 1292–1298) and Remark 5.19 (lines 1302–1305):
     `hammingMinDist_le_card_of_isOptimalLRC_of_not_modEq`,
     `hammingMinDist_le_two_mul_card_of_isOptimalLRC_of_modEq`,
     `hammingMinDist_simplexCode_eq_two_mul_card`,
     `repCode5_counterexample_optimalLRC_field_bounds`.
-  * Proposition 5.19 (`\label{prop:lrcsinglq}`, lines 1309–1320):
+  * Proposition 5.20 (lines 1309–1320):
     `hammingMinDist_le_lrc_field_singleton_bound`,
     `repCode5_counterexample_optimalLRC_field_bounds`.
-  * Corollary 5.20 (lines 1324–1344) and Remark 5.21 (lines 1346–1349):
+  * Corollary 5.21 (lines 1324–1344) and Remark 5.22 (lines 1346–1349):
     `card_le_three_mul_card_of_isOptimalLRC_of_not_modEq`,
     `card_le_four_mul_card_add_one_of_isOptimalLRC_of_modEq`,
     `not_isOptimalLRC_of_finrank_le_card_lt`, `not_isOptimalLRC_of_finrank_le_card_lt_real`,
@@ -123,24 +123,27 @@ covering:
 
 ## Formalization Notes
 
-* In Theorem 5.7, Corollary 5.8, Proposition 5.16,
-  Corollary 5.17, Proposition 5.19,
-  Corollary 5.20, and Remark 5.21, the proofs invoke the second generalized weight
+* In Theorem 5.7, Corollary 5.8, Proposition 5.17(ii),
+  Corollary 5.18(ii), Proposition 5.20,
+  Corollary 5.21(ii), and Remark 5.22, the proofs invoke the second generalized weight
   $d_2(\mathcal{C})$, which is defined by Definition 5.5 for $1 \le i \le k$ and therefore requires
-  $k = \dim(\mathcal{C}) \ge 2$ (`2 ≤ Module.finrank F C`). At $k = 1$, non-degenerate,
-  non-trivial binary repetition codes (which are also optimal $1$-LRCs) yield counterexamples to
-  Corollary 5.8 (`repCode3_counterexample_field_div_add_one_mul_singleton`), Corollary 5.17(ii) and
-  Proposition 5.19 (`repCode5_counterexample_optimalLRC_field_bounds`), and Corollary 5.20(ii) and
-  Remark 5.21 (`repCode10_counterexample_optimalLRC_length_bound`), while
+  $k = \dim(\mathcal{C}) \ge 2$ (`2 ≤ Module.finrank F C`). In the $k \not\equiv 1 \pmod r$ cases
+  of Proposition 5.17(i), Corollary 5.18(i), and Corollary 5.21(i), `2 ≤ Module.finrank F C`
+  follows automatically from `IsOptimalLRC C r` (`1 ≤ k`) and $k \not\equiv 1 \pmod r$, so no
+  extra dimension hypothesis is needed. At $k = 1$, non-degenerate, non-trivial binary repetition
+  codes (which are also optimal $1$-LRCs) yield counterexamples to Corollary 5.8
+  (`repCode3_counterexample_field_div_add_one_mul_singleton`), Corollary 5.18(ii) and
+  Proposition 5.20 (`repCode5_counterexample_optimalLRC_field_bounds`), and Corollary 5.21(ii) and
+  Remark 5.22 (`repCode10_counterexample_optimalLRC_length_bound`), while
   `repCode3_counterexample_generalizedHammingWeight_two_bound` documents the $k = 1$ boundary for
   Theorem 5.7.
-* In Notation 5.9 (`\label{not:mui}`, lines 1123–1129), when $d_i(\mathcal{C}) = i$ we have
+* In Notation 5.9 (lines 1123–1129), when $d_i(\mathcal{C}) = i$ we have
   $\mu_i(\mathcal{C}) = n - k + 1 > k^\perp$, so the restricted index set $1 \le t \le n - k$ is
   empty; the verbal subcode-support definition (`muParam`) holds unconditionally and satisfies
-  Theorem 5.11 for all $1 \le i \le k$, and agrees with the restricted dual generalized weight
+  Theorem 5.12 for all $1 \le i \le k$, and agrees with the restricted dual generalized weight
   minimum whenever $i + 1 \le d_i(\mathcal{C})$
   (`muParam_eq_sInf_generalizedHammingWeight_euclideanDual`).
-* In Proposition 5.16 (`\label{prop:2genwei}`, line 1284), the proof writes
+* In Proposition 5.17 (line 1284), the proof writes
   $\lceil k / r \rceil = \lceil (k - 1) / r \rceil - 1$ instead of $\lceil (k - 1) / r \rceil + 1$
   when $k \equiv 1 \pmod r$; the statement $d_2 \le d_1 + 2$ holds when $k \ge 2$.
 -/
@@ -158,7 +161,7 @@ section GeneralizedWeightBounds
 
 variable {F ι : Type*} [Field F]
 
-/-- **Definition 5.5 (`\label{def:genweights}`, line 1068)**: for any nonzero linear code
+/-- **Definition 5.5 (line 1068)**: for any nonzero linear code
 $\mathcal{C}$, its first generalized Hamming weight equals its minimum Hamming distance:
 $d_1(\mathcal{C}) = d(\mathcal{C})$. -/
 theorem generalizedWeight_one_eq_hammingMinDist [Fintype ι] [DecidableEq F]
@@ -166,7 +169,7 @@ theorem generalizedWeight_one_eq_hammingMinDist [Fintype ι] [DecidableEq F]
     generalizedHammingWeight C 1 = (C : Set (ι → F)).hammingMinDist :=
   generalizedHammingWeight_one_eq_hammingMinDist hC
 
-/-- **Definition 5.5 (`\label{def:genweights}`, line 1069)**: the generalized Hamming weights of a
+/-- **Definition 5.5 (line 1069)**: the generalized Hamming weights of a
 linear code $\mathcal{C}$ are strictly increasing:
 $d_i(\mathcal{C}) < d_j(\mathcal{C})$ for $i < j \le \dim(\mathcal{C})$. -/
 theorem generalizedWeight_strictMono [Finite ι] (C : LinearCode F ι) {i j : ℕ}
@@ -174,7 +177,7 @@ theorem generalizedWeight_strictMono [Finite ι] (C : LinearCode F ι) {i j : �
     generalizedHammingWeight C i < generalizedHammingWeight C j :=
   generalizedHammingWeight_strictMonoOn C hij hj
 
-/-- **Theorem 5.6(i) (`\label{thm:boundsgenweight}`, Generalized Singleton Bound)**: for any linear
+/-- **Theorem 5.6(i) (Generalized Singleton Bound)**: for any linear
 code $\mathcal{C} \le \mathbb{F}_q^n$ of dimension $k$ and $i \le k$,
 $$d_i(\mathcal{C}) \le n - k + i.$$ -/
 theorem generalizedHammingWeight_le_singleton_bound [Fintype ι] (C : LinearCode F ι) {i : ℕ}
@@ -182,7 +185,7 @@ theorem generalizedHammingWeight_le_singleton_bound [Fintype ι] (C : LinearCode
     generalizedHammingWeight C i ≤ Fintype.card ι - Module.finrank F C + i :=
   generalizedHammingWeight_le_card_sub_finrank_add C hi
 
-/-- **Theorem 5.6(ii) (`\label{thm:boundsgenweight}`, Helleseth--Kløve--Ytrehus Bound)**: for any
+/-- **Theorem 5.6(ii) (Helleseth--Kløve--Ytrehus Bound)**: for any
 linear code $\mathcal{C} \le \mathbb{F}_q^n$ and $1 \le i \le \dim(\mathcal{C})$,
 $$(q^i - 1) d_{i-1}(\mathcal{C}) \le (q^i - q) d_i(\mathcal{C}).$$ -/
 theorem helleseth_generalizedHammingWeight_bound [Fintype F] [Finite ι]
@@ -394,7 +397,7 @@ theorem hammingMinDist_le_field_div_add_one_mul_singleton
   have hq1_pos : (0 : ℝ) < (Fintype.card F : ℝ) + 1 := by positivity
   rw [div_mul_eq_mul_div, le_div_iff₀ hq1_pos]; linarith
 
-/-- Boundary witness for **Theorem 5.7 (`\label{thm:boundonq}`, lines 1086–1095)** at $k = 1$:
+/-- Boundary witness for **Theorem 5.7 (lines 1086–1095)** at $k = 1$:
 for the non-degenerate, non-trivial $[3, 1, 3]$ binary repetition code, $d_2$ is undefined in
 Definition 5.5 (`1 ≤ i ≤ k`), so its totalized `generalizedHammingWeight` equals `0` and no
 $s : \mathbb{N}$ can satisfy $0 = d + s$, while over $\mathbb{Z}$ with $s = -3$ one has
@@ -447,13 +450,13 @@ theorem repCode3_counterexample_field_div_add_one_mul_singleton :
 
 end FirstTwoWeightsFieldBounds
 
-/-! ### 3. The Parameters $\mu_i$, Puncture/Shorten Duality, and Theorem 5.11 -/
+/-! ### 3. The Parameters $\mu_i$, Puncture/Shorten Duality, and Theorem 5.12 -/
 
 section MuParameterAndDuality
 
 variable {F ι : Type*} [Field F]
 
-/-- **Lemma 5.10(1)**: for any linear code
+/-- **Lemma 5.11(1)**: for any linear code
 $\mathcal{C} \le \mathbb{F}_q^n$ and $S \subseteq [n]$,
 $$\dim(\mathcal{C}(S)) + \dim(\pi_{S^c}(\mathcal{C})) = \dim(\mathcal{C}).$$ -/
 theorem finrank_shortenedSubcode_add_finrank_puncture_compl [Finite ι]
@@ -462,7 +465,7 @@ theorem finrank_shortenedSubcode_add_finrank_puncture_compl [Finite ι]
       Module.finrank F (puncture C (S : Set ι)ᶜ) = Module.finrank F C := by
   rw [finrank_shortenedSubcode_eq_shorten, finrank_shorten_add_finrank_puncture_compl]
 
-/-- **Lemma 5.10(2)**: for any linear code
+/-- **Lemma 5.11(2)**: for any linear code
 $\mathcal{C} \le \mathbb{F}_q^n$ and $S \subseteq [n]$,
 $$\pi_S(\mathcal{C})^\perp = \pi_S(\mathcal{C}^\perp(S)).$$ -/
 theorem euclideanDual_puncture_eq_shorten_euclideanDual [Fintype ι]
@@ -556,7 +559,7 @@ private lemma exists_subset_finrank_shorten_eq [Finite ι] (C : LinearCode F ι)
 
 variable [Fintype ι]
 
-/-- **Notation 5.9 (`\label{not:mui}`, lines 1123–1129)**: the parameter $\mu_i(\mathcal{C})$ of a
+/-- **Notation 5.9 (lines 1123–1129)**: the parameter $\mu_i(\mathcal{C})$ of a
 linear code $\mathcal{C}$, defined as the smallest positive dimension $t \ge 1$ such that all
 $t$-dimensional subcodes $\mathcal{D} \le \mathcal{C}^\perp$ have coordinate support of size at
 least $n - k^\perp - (i - 1) + t = k + t - (i - 1)$. -/
@@ -594,7 +597,7 @@ theorem one_le_muParam (C : LinearCode F ι) (i : ℕ) :
     1 ≤ muParam C i :=
   (muParam_mem C i).1
 
-/-- **Claim A (`\label{cl:1}`, lines 1158–1168)**: for any linear code
+/-- **Claim B (lines 1158–1168)**: for any linear code
 $\mathcal{C} \le \mathbb{F}_q^n$ of dimension $k$ and $1 \le i \le k$,
 $$\mu_i(\mathcal{C}) \ge n - k + i + 1 - d_i(\mathcal{C}).$$ -/
 theorem le_muParam_claim_a (C : LinearCode F ι) {i : ℕ}
@@ -658,7 +661,7 @@ theorem le_muParam_claim_a (C : LinearCode F ι) {i : ℕ}
   dsimp only [t₀] at hgap hdt0_le hmu_le_t₀
   omega
 
-/-- **Claim B (`\label{cl:2}`, lines 1172–1210)**: for any linear code
+/-- **Claim C (lines 1172–1210)**: for any linear code
 $\mathcal{C} \le \mathbb{F}_q^n$ of dimension $k$ and $1 \le i \le k$,
 $$\mu_i(\mathcal{C}) \le n - k + i + 1 - d_i(\mathcal{C}).$$ -/
 theorem muParam_le_claim_b (C : LinearCode F ι) {i : ℕ}
@@ -733,7 +736,7 @@ theorem muParam_le_claim_b (C : LinearCode F ι) {i : ℕ}
       rw [Nat.card_eq_fintype_card] at hsum; omega
     rw [hDc_eq] at hDc_card; omega
 
-/-- **Theorem 5.11 (`\label{thm:mugenweight}`, solved for $\mu_i(\mathcal{C})$)**: for any linear
+/-- **Theorem 5.12 (solved for $\mu_i(\mathcal{C})$)**: for any linear
 code $\mathcal{C} \le \mathbb{F}_q^n$ of dimension $k$ and $1 \le i \le k$,
 $$\mu_i(\mathcal{C}) = n - k + i + 1 - d_i(\mathcal{C}).$$ -/
 theorem muParam_eq_sub_generalizedHammingWeight (C : LinearCode F ι) {i : ℕ}
@@ -742,7 +745,7 @@ theorem muParam_eq_sub_generalizedHammingWeight (C : LinearCode F ι) {i : ℕ}
       Fintype.card ι - Module.finrank F C + i + 1 - generalizedHammingWeight C i :=
   le_antisymm (muParam_le_claim_b C hi1 hi) (le_muParam_claim_a C hi1 hi)
 
-/-- **Theorem 5.11**: for any linear code
+/-- **Theorem 5.12**: for any linear code
 $\mathcal{C} \le \mathbb{F}_q^n$ of dimension $k$ and $1 \le i \le k$,
 $$d_i(\mathcal{C}) = n - k + i + 1 - \mu_i(\mathcal{C}).$$ -/
 theorem generalizedHammingWeight_eq_sub_muParam (C : LinearCode F ι) {i : ℕ}
@@ -753,7 +756,7 @@ theorem generalizedHammingWeight_eq_sub_muParam (C : LinearCode F ι) {i : ℕ}
   have hsing := generalizedHammingWeight_le_singleton_bound C hi
   omega
 
-/-- **Notation 5.9 (`\label{not:mui}`, dual GHW formula)**: whenever
+/-- **Notation 5.9 (dual GHW formula)**: whenever
 $i + 1 \le d_i(\mathcal{C})$ (in particular whenever $d(\mathcal{C}) \ge 2$ and $1 \le i \le k$),
 $\mu_i(\mathcal{C}) \le n - k = \dim(\mathcal{C}^\perp)$ and
 $$\mu_i(\mathcal{C}) = \min\{t : 1 \le t \le n - k,\ d^\perp_t \ge n - k^\perp - (i - 1) + t\}.$$ -/
@@ -789,13 +792,13 @@ theorem muParam_eq_sInf_generalizedHammingWeight_euclideanDual (C : LinearCode F
 
 end MuParameterAndDuality
 
-/-! ### 4. Locality Lower Bound on $\mu_i$ and LRC Generalized Weight Bounds (5.12–5.14) -/
+/-! ### 4. Locality Lower Bound on $\mu_i$ and LRC Generalized Weight Bounds (5.13–5.15) -/
 
 section LocalityMuBounds
 
 variable {F ι : Type*} [Field F] [Fintype ι]
 
-/-- Greedy dual-subcode construction (Lemma 5.12 proof, lines 1224–1226): if $\mathcal{C}$ has
+/-- Greedy dual-subcode construction (Lemma 5.13 proof, lines 1224–1226): if $\mathcal{C}$ has
 locality $r$, then for any $t \ge 1$ with $(t - 1) r < \dim(\mathcal{C})$, there exists a
 $t$-dimensional subcode $\mathcal{D} \le \mathcal{C}^\perp$ spanned by $t$ linearly independent
 dual codewords of weight at most $r + 1$, so $|\sigma(\mathcal{D})| \le t (r + 1)$. -/
@@ -870,8 +873,8 @@ private lemma exists_dual_subcode_finrank_eq_and_ncard_le_of_hasLocality
       omega
     exact ⟨D', hD'C, hD'dim, hD'supp⟩
 
-/-- **Lemma 5.12 (`\label{bound mus}`, lines 1217–1231)**: let $\mathcal{C} \le \mathbb{F}_q^n$ be
-an LRC of dimension $k$ and locality $r \ge 1$. Then for all $1 \le i \le k$,
+/-- **Lemma 5.13 (lines 1217–1231)**: let $\mathcal{C} \le \mathbb{F}_q^n$ be an LRC of dimension
+$k$ and locality $r \ge 1$. Then for all $1 \le i \le k$,
 $$\mu_i(\mathcal{C}) \ge \left\lceil \frac{k - (i - 1)}{r} \right\rceil.$$ -/
 theorem ceil_sub_div_le_muParam {C : LinearCode F ι} {r i : ℕ}
     (hr : 1 ≤ r) (hloc : HasLocality (C : Set (ι → F)) r)
@@ -919,7 +922,7 @@ private lemma two_le_hammingMinDist_of_hasLocality [DecidableEq F]
     exact hiS (hj_mem ▸ hj)
   exact hxi (hrep x hx hvan)
 
-/-- **Corollary 5.13 (lines 1235–1241)**: let $\mathcal{C} \le \mathbb{F}_q^n$ be a nonzero linear
+/-- **Corollary 5.14 (lines 1235–1241)**: let $\mathcal{C} \le \mathbb{F}_q^n$ be a nonzero linear
 code of dimension $k$, locality $r \ge 1$, and dual code $\mathcal{C}^\perp$ of dimension
 $k^\perp = n - k$. Then $\mathcal{C}$ is an optimal LRC if and only if
 $$d^\perp_{\lceil k / r \rceil} = n - k^\perp + \left\lceil \frac{k}{r} \right\rceil.$$ -/
@@ -980,9 +983,8 @@ theorem isOptimalLRC_iff_dual_generalizedHammingWeight [DecidableEq F]
       hd1 ▸ generalizedHammingWeight_le_singleton_bound C hk1
     dsimp only [m] at *; omega
 
-/-- **Corollary 5.14 (`\label{thm:genweibound}`, lines 1243–1254)**: let
-$\mathcal{C} \le \mathbb{F}_q^n$ be an LRC of dimension $k$ and locality $r \ge 1$. Then for all
-$1 \le i \le k$,
+/-- **Corollary 5.15 (lines 1243–1254)**: let $\mathcal{C} \le \mathbb{F}_q^n$ be an LRC of
+dimension $k$ and locality $r \ge 1$. Then for all $1 \le i \le k$,
 $$d_i(\mathcal{C}) \le n - k + i -
   \left(\left\lceil \frac{k - (i - 1)}{r} \right\rceil - 1\right).$$ -/
 theorem generalizedHammingWeight_le_lrc_bound {C : LinearCode F ι} {r i : ℕ}
@@ -999,7 +1001,7 @@ theorem generalizedHammingWeight_le_lrc_bound {C : LinearCode F ι} {r i : ℕ}
 
 end LocalityMuBounds
 
-/-! ### 5. Second Generalized Weight and Field-Size Bounds for LRCs (5.16–5.21) -/
+/-! ### 5. Second Generalized Weight and Field-Size Bounds for LRCs (5.17–5.22) -/
 
 section OptimalLRCFieldBounds
 
@@ -1053,16 +1055,22 @@ private lemma ceil_sub_one_div_add_one_eq_of_modEq {k r : ℕ} (hk : 2 ≤ k) (h
 
 variable {F ι : Type*} [Field F] [Fintype ι] [DecidableEq F]
 
-/-- **Proposition 5.16(i) (`\label{prop:2genwei}`, lines 1268–1283)**: for any optimal LRC
-$\mathcal{C} \le \mathbb{F}_q^n$ of dimension $k \ge 2$ and locality $r$ with
-$k \not\equiv 1 \pmod r$,
+/-- **Proposition 5.17(i) (lines 1268–1283)**: for any optimal LRC $\mathcal{C} \le \mathbb{F}_q^n$
+of locality $r$ and dimension $k \not\equiv 1 \pmod r$ (which automatically implies $k \ge 2$),
 $$d_2(\mathcal{C}) = d_1(\mathcal{C}) + 1 = d(\mathcal{C}) + 1.$$ -/
 theorem generalizedHammingWeight_two_of_isOptimalLRC_of_not_modEq
     {C : LinearCode F ι} {r : ℕ} (hopt : IsOptimalLRC C r)
-    (hk : 2 ≤ Module.finrank F C) (hmod : ¬ (Module.finrank F C ≡ 1 [MOD r])) :
+    (hmod : ¬ (Module.finrank F C ≡ 1 [MOD r])) :
     generalizedHammingWeight C 2 = generalizedHammingWeight C 1 + 1 ∧
       generalizedHammingWeight C 2 = (C : Set (ι → F)).hammingMinDist + 1 := by
   rcases (isOptimalLRC_def C r).mp hopt with ⟨hC, hr, hloc, hsing_eq⟩
+  have _ : Nontrivial C := Submodule.nontrivial_iff_ne_bot.mpr hC
+  have hk1 : 1 ≤ Module.finrank F C := Module.finrank_pos
+  have hk : 2 ≤ Module.finrank F C := by
+    by_contra hlt
+    have hk_eq : Module.finrank F C = 1 := by omega
+    rw [hk_eq] at hmod
+    exact hmod rfl
   have hk_le : Module.finrank F C ≤ Fintype.card ι := by
     simpa [Module.finrank_fintype_fun_eq_card] using Submodule.finrank_le C
   have hd1 := generalizedHammingWeight_one_eq_hammingMinDist hC
@@ -1079,7 +1087,7 @@ theorem generalizedHammingWeight_two_of_isOptimalLRC_of_not_modEq
   have heq1 : generalizedHammingWeight C 2 = generalizedHammingWeight C 1 + 1 := by omega
   exact ⟨heq1, by rw [heq1, hd1]⟩
 
-/-- **Proposition 5.16(ii) (`\label{prop:2genwei}`, lines 1268–1285)**: for any optimal LRC
+/-- **Proposition 5.17(ii) (lines 1268–1285)**: for any optimal LRC
 $\mathcal{C} \le \mathbb{F}_q^n$ of dimension $k \ge 2$ and locality $r$ with
 $k \equiv 1 \pmod r$,
 $$d_2(\mathcal{C}) \le d_1(\mathcal{C}) + 2 = d(\mathcal{C}) + 2.$$ -/
@@ -1101,18 +1109,25 @@ theorem generalizedHammingWeight_two_le_of_isOptimalLRC_of_modEq
   have hle1 : generalizedHammingWeight C 2 ≤ generalizedHammingWeight C 1 + 2 := by omega
   exact ⟨hle1, by rwa [hd1] at hle1⟩
 
-/-- **Corollary 5.17(i) (`\label{thm:boundq}`, lines 1292–1298)**: for any optimal LRC
-$\mathcal{C} \le \mathbb{F}_q^n$ of dimension $k \ge 2$, minimum distance $d$, and locality $r$
-with $k \not\equiv 1 \pmod r$,
+/-- **Corollary 5.18(i) (lines 1292–1298)**: for any optimal LRC $\mathcal{C} \le \mathbb{F}_q^n$
+of minimum distance $d$ and locality $r$ with $k \not\equiv 1 \pmod r$ (automatically $k \ge 2$),
 $$d \le q.$$ -/
 theorem hammingMinDist_le_card_of_isOptimalLRC_of_not_modEq [Fintype F]
     {C : LinearCode F ι} {r : ℕ} (hopt : IsOptimalLRC C r)
-    (hk : 2 ≤ Module.finrank F C) (hmod : ¬ (Module.finrank F C ≡ 1 [MOD r])) :
+    (hmod : ¬ (Module.finrank F C ≡ 1 [MOD r])) :
     (C : Set (ι → F)).hammingMinDist ≤ Fintype.card F := by
-  have hd2 := (generalizedHammingWeight_two_of_isOptimalLRC_of_not_modEq hopt hk hmod).2
+  have hC : C ≠ ⊥ := (isOptimalLRC_def C r).mp hopt |>.1
+  have _ : Nontrivial C := Submodule.nontrivial_iff_ne_bot.mpr hC
+  have hk1 : 1 ≤ Module.finrank F C := Module.finrank_pos
+  have hk : 2 ≤ Module.finrank F C := by
+    by_contra hlt
+    have hk_eq : Module.finrank F C = 1 := by omega
+    rw [hk_eq] at hmod
+    exact hmod rfl
+  have hd2 := (generalizedHammingWeight_two_of_isOptimalLRC_of_not_modEq hopt hmod).2
   simpa using hammingMinDist_le_mul_card_of_generalizedHammingWeight_two hk hd2
 
-/-- **Corollary 5.17(ii) (`\label{thm:boundq}`, lines 1292–1298)**: for any optimal LRC
+/-- **Corollary 5.18(ii) (lines 1292–1298)**: for any optimal LRC
 $\mathcal{C} \le \mathbb{F}_q^n$ of dimension $k \ge 2$, minimum distance $d$, and locality $r$
 with $k \equiv 1 \pmod r$,
 $$d \le 2 q.$$ -/
@@ -1124,9 +1139,9 @@ theorem hammingMinDist_le_two_mul_card_of_isOptimalLRC_of_modEq [Fintype F]
   obtain ⟨_, _, hbound⟩ := hammingMinDist_lt_and_le_sub_mul_card hk
   exact hbound.trans (Nat.mul_le_mul_right (Fintype.card F) (by omega))
 
-/-- **Remark 5.18 (lines 1302–1305)**: for $q = 2$, the binary $[7, 3, 4]$ simplex code
+/-- **Remark 5.19 (lines 1302–1305)**: for $q = 2$, the binary $[7, 3, 4]$ simplex code
 `simplexCode` of Example 2.4 is an optimal LRC with locality $r = 2$ and
-$k = 3 \equiv 1 \pmod 2$ that attains the bound $d = 4 = 2 q$ of Corollary 5.17(ii) with
+$k = 3 \equiv 1 \pmod 2$ that attains the bound $d = 4 = 2 q$ of Corollary 5.18(ii) with
 equality. -/
 theorem hammingMinDist_simplexCode_eq_two_mul_card :
     IsOptimalLRC simplexCode 2 ∧
@@ -1136,8 +1151,8 @@ theorem hammingMinDist_simplexCode_eq_two_mul_card :
   · rw [finrank_simplexCode]; decide
   · rw [hammingMinDist_simplexCode, ZMod.card]
 
-/-- **Proposition 5.19 (`\label{prop:lrcsinglq}`, lines 1309–1320)**: for any LRC
-$\mathcal{C} \le \mathbb{F}_q^n$ of dimension $k \ge 2$ and locality $r \ge 1$,
+/-- **Proposition 5.20 (lines 1309–1320)**: for any LRC $\mathcal{C} \le \mathbb{F}_q^n$ of
+dimension $k \ge 2$ and locality $r \ge 1$,
 $$d \le \frac{q}{q + 1}\left(n - k - \left\lceil \frac{k - 1}{r} \right\rceil + 3\right).$$ -/
 theorem hammingMinDist_le_lrc_field_singleton_bound [Fintype F]
     {C : LinearCode F ι} {r : ℕ} (hr : 1 ≤ r) (hloc : HasLocality (C : Set (ι → F)) r)
@@ -1184,22 +1199,22 @@ theorem hammingMinDist_le_lrc_field_singleton_bound [Fintype F]
   have hq1_pos : (0 : ℝ) < (Fintype.card F : ℝ) + 1 := by positivity
   rw [div_mul_eq_mul_div, le_div_iff₀ hq1_pos]; linarith
 
-/-- **Corollary 5.20(i) (lines 1324–1342)**: for any optimal LRC $\mathcal{C} \le \mathbb{F}_q^n$
-of dimension $2 \le k \le q$ and locality $r$ with $k \not\equiv 1 \pmod r$,
+/-- **Corollary 5.21(i) (lines 1324–1342)**: for any optimal LRC $\mathcal{C} \le \mathbb{F}_q^n$
+of dimension $k \le q$ and locality $r$ with $k \not\equiv 1 \pmod r$ (automatically $k \ge 2$),
 $$n \le 3 q.$$ -/
 theorem card_le_three_mul_card_of_isOptimalLRC_of_not_modEq [Fintype F]
     {C : LinearCode F ι} {r : ℕ} (hopt : IsOptimalLRC C r)
-    (hk : 2 ≤ Module.finrank F C) (hkq : Module.finrank F C ≤ Fintype.card F)
+    (hkq : Module.finrank F C ≤ Fintype.card F)
     (hmod : ¬ (Module.finrank F C ≡ 1 [MOD r])) :
     Fintype.card ι ≤ 3 * Fintype.card F := by
   rcases (isOptimalLRC_def C r).mp hopt with ⟨_, hr, _, hsing_eq⟩
-  have hd_le := hammingMinDist_le_card_of_isOptimalLRC_of_not_modEq hopt hk hmod
+  have hd_le := hammingMinDist_le_card_of_isOptimalLRC_of_not_modEq hopt hmod
   have hceil_le : ⌈(Module.finrank F C : ℚ) / (r : ℚ)⌉₊ ≤ Module.finrank F C := by
     rw [ceil_rat_div_eq _ hr, Nat.div_le_iff_le_mul_add_pred (by omega)]
     have hmul := Nat.le_mul_of_pos_left (Module.finrank F C) (by omega : 0 < r); omega
   omega
 
-/-- **Corollary 5.20(ii) (lines 1324–1344)**: for any optimal LRC $\mathcal{C} \le \mathbb{F}_q^n$
+/-- **Corollary 5.21(ii) (lines 1324–1344)**: for any optimal LRC $\mathcal{C} \le \mathbb{F}_q^n$
 of dimension $2 \le k \le q$ and locality $r$ with $k \equiv 1 \pmod r$,
 $$n \le 4 q + 1.$$ -/
 theorem card_le_four_mul_card_add_one_of_isOptimalLRC_of_modEq [Fintype F]
@@ -1214,7 +1229,7 @@ theorem card_le_four_mul_card_add_one_of_isOptimalLRC_of_modEq [Fintype F]
     have hmul := Nat.le_mul_of_pos_left (Module.finrank F C) (by omega : 0 < r); omega
   omega
 
-/-- **Remark 5.21 (lines 1346–1349, `ℕ` form)**: an optimal LRC $\mathcal{C} \le \mathbb{F}_q^n$
+/-- **Remark 5.22 (lines 1346–1349, `ℕ` form)**: an optimal LRC $\mathcal{C} \le \mathbb{F}_q^n$
 of dimension $k \ge 2$ cannot exist when $k \le q$ and $4 q + 1 < n$. -/
 theorem not_isOptimalLRC_of_finrank_le_card_lt [Fintype F]
     {C : LinearCode F ι} {r : ℕ} (hk : 2 ≤ Module.finrank F C)
@@ -1224,9 +1239,9 @@ theorem not_isOptimalLRC_of_finrank_le_card_lt [Fintype F]
   intro hopt
   by_cases hmod : Module.finrank F C ≡ 1 [MOD r]
   · have hle := card_le_four_mul_card_add_one_of_isOptimalLRC_of_modEq hopt hk hkq hmod; omega
-  · have hle := card_le_three_mul_card_of_isOptimalLRC_of_not_modEq hopt hk hkq hmod; omega
+  · have hle := card_le_three_mul_card_of_isOptimalLRC_of_not_modEq hopt hkq hmod; omega
 
-/-- **Remark 5.21 (lines 1346–1349, `ℝ` form)**: an optimal LRC $\mathcal{C} \le \mathbb{F}_q^n$
+/-- **Remark 5.22 (lines 1346–1349, `ℝ` form)**: an optimal LRC $\mathcal{C} \le \mathbb{F}_q^n$
 of dimension $k \ge 2$ cannot exist when $k \le q < (n - 1) / 4$. -/
 theorem not_isOptimalLRC_of_finrank_le_card_lt_real [Fintype F]
     {C : LinearCode F ι} {r : ℕ} (hk : 2 ≤ Module.finrank F C)
@@ -1237,10 +1252,10 @@ theorem not_isOptimalLRC_of_finrank_le_card_lt_real [Fintype F]
   have hlt_real : (4 * (Fintype.card F : ℝ) + 1) < (Fintype.card ι : ℝ) := by linarith
   exact_mod_cast hlt_real
 
-/-- Counterexample to literal **Corollary 5.17(ii) (`\label{thm:boundq}`, lines 1292–1298)** and
-**Proposition 5.19 (`\label{prop:lrcsinglq}`, lines 1309–1320)** at $k = 1$: the non-degenerate,
-non-trivial $[5, 1, 5]$ binary repetition code `repetitionCode (ZMod 2) (Fin 5)` is an optimal
-LRC with locality $r = 1$ ($k = 1 \equiv 1 \pmod 1$), yet violates both $d \le 2 q = 4$ and
+/-- Counterexample to literal **Corollary 5.18(ii) (lines 1292–1298)** and
+**Proposition 5.20 (lines 1309–1320)** at $k = 1$: the non-degenerate, non-trivial $[5, 1, 5]$
+binary repetition code `repetitionCode (ZMod 2) (Fin 5)` is an optimal LRC with locality $r = 1$
+($k = 1 \equiv 1 \pmod 1$), yet violates both $d \le 2 q = 4$ and
 $d \le \frac{q}{q+1}(n - k - \lceil (k - 1) / r \rceil + 3) = \frac{14}{3}$. -/
 theorem repCode5_counterexample_optimalLRC_field_bounds :
     let C := repetitionCode (ZMod 2) (Fin 5)
@@ -1262,7 +1277,7 @@ theorem repCode5_counterexample_optimalLRC_field_bounds :
     simp only [Nat.sub_self, Nat.cast_zero, zero_div, Nat.ceil_zero]
     norm_num
 
-/-- Counterexample to literal **Corollary 5.20(ii) (lines 1324–1344)** and **Remark 5.21
+/-- Counterexample to literal **Corollary 5.21(ii) (lines 1324–1344)** and **Remark 5.22
 (lines 1346–1349)** at $k = 1$: the non-degenerate, non-trivial $[10, 1, 10]$ binary repetition code
 `repetitionCode (ZMod 2) (Fin 10)` is an optimal LRC with locality $r = 1$ satisfying
 $k = 1 \le q = 2$ and $k \equiv 1 \pmod 1$, yet has block length $n = 10 > 9 = 4 q + 1$ and
@@ -1284,7 +1299,7 @@ theorem repCode10_counterexample_optimalLRC_length_bound :
   · rw [Fintype.card_fin, ZMod.card]; decide
   · rw [Fintype.card_fin, ZMod.card]; norm_num
 
-/-- Non-vacuity witness for **Corollary 5.20(i) (lines 1324–1342)**: over $\mathbb{F}_3$, the
+/-- Non-vacuity witness for **Corollary 5.21(i) (lines 1324–1342)**: over $\mathbb{F}_3$, the
 single-parity-check code `singleParityCheckCode (ZMod 3) (Fin 4)` is non-degenerate and
 non-trivial, is an optimal LRC with locality $r = 3$, has dimension $k = 3 \in [2, q]$ with
 $k \not\equiv 1 \pmod 3$, and satisfies $n = 4 \le 9 = 3 q$. -/
@@ -1326,7 +1341,7 @@ theorem cor520_nonvacuous_witness_not_modEq :
   · rw [hdim]; decide
   · rw [Fintype.card_fin, ZMod.card]; decide
 
-/-- Non-vacuity witness for **Corollary 5.20(ii) (lines 1324–1344)**: over $\mathbb{F}_2$, the
+/-- Non-vacuity witness for **Corollary 5.21(ii) (lines 1324–1344)**: over $\mathbb{F}_2$, the
 binary $[4, 2, 2]$ code generated by `!![1, 1, 0, 0; 0, 0, 1, 1]` is non-degenerate and
 non-trivial, is an optimal LRC with locality $r = 1$, has dimension $k = 2 \le q$ with
 $k \equiv 1 \pmod 1$, and satisfies $n = 4 \le 9 = 4 q + 1$. -/

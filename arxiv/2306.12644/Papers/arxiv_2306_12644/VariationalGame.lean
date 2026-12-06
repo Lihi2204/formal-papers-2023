@@ -22,6 +22,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import Papers.arxiv_2306_12644.BilevelKKT
+import Papers.arxiv_2306_12644.RiskChance
 
 /-!
 # Variational Inequality Formulation and Jacobian Monotonicity
@@ -35,13 +36,20 @@ existence, and Appendix A Jacobian indefiniteness counterexample for the DRJCC m
 
 - **Dispatch & coupled-game carriers**: `DispatchVar`, `dispatchVarEquiv`, `dispatchVec`,
   `dispatchVec_def`, `sum_dispatchVar`, `CoupledGameVar`, `coupledVec`, `coupledVec_def`,
-  `coupledToDispatchLM`, `IsDispatchFeasible`, `dispatchFeasibleSet`, `dispatchBoxFeasibleSet`,
-  `coupledGameFeasibleSet`, `coupledGameBoxFeasibleSet`, `convex_dispatchFeasibleSet`,
-  `isClosed_dispatchFeasibleSet`, `convex_dispatchBoxFeasibleSet`,
-  `isClosed_dispatchBoxFeasibleSet`, `isCompact_dispatchBoxFeasibleSet`,
+  `coupledToDispatchLM`, `IsDispatchFeasible`, `IsDispatchCVaRFeasible`, `dispatchFeasibleSet`,
+  `dispatchCVaRFeasibleSet`, `dispatchBoxFeasibleSet`, `dispatchCVaRBoxFeasibleSet`,
+  `coupledGameFeasibleSet`, `coupledGameCVaRFeasibleSet`, `coupledGameBoxFeasibleSet`,
+  `coupledGameCVaRBoxFeasibleSet`, `convex_dispatchFeasibleSet`, `isClosed_dispatchFeasibleSet`,
+  `convex_dispatchCVaRFeasibleSet`, `isClosed_dispatchCVaRFeasibleSet`,
+  `convex_dispatchBoxFeasibleSet`, `isClosed_dispatchBoxFeasibleSet`,
+  `isCompact_dispatchBoxFeasibleSet`, `convex_dispatchCVaRBoxFeasibleSet`,
+  `isClosed_dispatchCVaRBoxFeasibleSet`, `isCompact_dispatchCVaRBoxFeasibleSet`,
   `convex_coupledGameFeasibleSet`, `isClosed_coupledGameFeasibleSet`,
+  `convex_coupledGameCVaRFeasibleSet`, `isClosed_coupledGameCVaRFeasibleSet`,
   `convex_coupledGameBoxFeasibleSet`, `isClosed_coupledGameBoxFeasibleSet`,
-  `isCompact_coupledGameBoxFeasibleSet`.
+  `isCompact_coupledGameBoxFeasibleSet`, `convex_coupledGameCVaRBoxFeasibleSet`,
+  `isClosed_coupledGameCVaRBoxFeasibleSet`, `isCompact_coupledGameCVaRBoxFeasibleSet`,
+  `isISOFeasible_of_mem_coupledGameCVaRFeasibleSet`.
 - **QP gradient & game Jacobian**: `hasGradientAt_qpObj_ofLp`, `dispatchPrimalDiag`,
   `dispatchPrimalHessian`, `dispatchPrimalConst`, `dispatchGameMatrix`, `dispatchGameSymmDiag`,
   `symmPart_dispatchGameMatrix`, `coupledGameConst`, `coupledGameMap`, `continuous_coupledGameMap`,
@@ -51,7 +59,8 @@ existence, and Appendix A Jacobian indefiniteness counterexample for the DRJCC m
 - **Appendix A Jacobian indefiniteness & VI existence**: `appAAsWrittenJacobian`,
   `isSymm_appAAsWrittenJacobian`, `not_isMonotoneOperatorOn_appAAsWrittenJacobian`,
   `exists_isVariationalInequalitySol_coupledGame_of_compact_convex`,
-  `exists_isVariationalInequalitySol_coupledGameBox`.
+  `exists_isVariationalInequalitySol_coupledGameBox`,
+  `exists_isVariationalInequalitySol_coupledGameCVaRBox`.
 
 ## Source correspondence & errata
 
@@ -65,7 +74,7 @@ terms and symmetric off-diagonal blocks `[0, Δt; Δt, 0]` and `[0, -Δt; -Δt, 
 symmetric part (`symmPart_dispatchGameMatrix`, `isMonotoneOperatorOn_coupledGameMap`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2306_12644
 
@@ -87,7 +96,7 @@ inductive DispatchVar (nT nK nMG : ℕ) : Type
   deriving DecidableEq
 
 /-- Equivalence from `DispatchVar nT nK nMG` to nested sums of `Fin` products. -/
-def dispatchVarEquiv (nT nK nMG : ℕ) :
+@[expose] def dispatchVarEquiv (nT nK nMG : ℕ) :
     DispatchVar nT nK nMG ≃ (Fin nT × Fin nK) ⊕ (Fin nT × Fin nK) ⊕ (Fin nMG × Fin nT) ⊕
       (Fin nMG × Fin nT) ⊕ (Fin nMG × Fin nT) ⊕ Fin nMG where
   toFun
@@ -110,7 +119,7 @@ instance (nT nK nMG : ℕ) : Fintype (DispatchVar nT nK nMG) :=
   Fintype.ofEquiv _ (dispatchVarEquiv nT nK nMG).symm
 
 /-- Pack `(pg, rg, pex, rup, ps, lL)` into `EuclideanSpace ℝ (DispatchVar nT nK nMG)`. -/
-def dispatchVec {nT nK nMG : ℕ} (pg rg : Fin nT → Fin nK → ℝ)
+@[expose] def dispatchVec {nT nK nMG : ℕ} (pg rg : Fin nT → Fin nK → ℝ)
     (pex rup ps : Fin nMG → Fin nT → ℝ) (lL : Fin nMG → ℝ) :
     EuclideanSpace ℝ (DispatchVar nT nK nMG) :=
   WithLp.toLp 2 fun x ↦ match x with
@@ -162,7 +171,7 @@ theorem sum_dispatchVar {nT nK nMG : ℕ} (f : DispatchVar nT nK nMG → ℝ) :
 abbrev CoupledGameVar (nT nK nMG : ℕ) : Type := DispatchVar nT nK nMG ⊕ Fin nMG ⊕ Fin nMG
 
 /-- Pack `(pg, rg, piR, rup, piE, pex, ps, lL)` into `EuclideanSpace ℝ (CoupledGameVar ...)`. -/
-def coupledVec {nT nK nMG : ℕ} (pg rg : Fin nT → Fin nK → ℝ) (piR : Fin nMG → ℝ)
+@[expose] def coupledVec {nT nK nMG : ℕ} (pg rg : Fin nT → Fin nK → ℝ) (piR : Fin nMG → ℝ)
     (rup : Fin nMG → Fin nT → ℝ) (piE : Fin nMG → ℝ) (pex ps : Fin nMG → Fin nT → ℝ)
     (lL : Fin nMG → ℝ) : EuclideanSpace ℝ (CoupledGameVar nT nK nMG) :=
   WithLp.toLp 2 <| Sum.elim (dispatchVec pg rg pex rup ps lL).ofLp (Sum.elim piR piE)
@@ -190,7 +199,7 @@ theorem coupledVec_def {nT nK nMG : ℕ} (pg rg : Fin nT → Fin nK → ℝ) (pi
     coupledVec pg rg piR rup piE pex ps lL (Sum.inr (Sum.inr i)) = piE i := rfl
 
 /-- Linear projection forgetting price coordinates from `CoupledGameVar` to `DispatchVar`. -/
-def coupledToDispatchLM (nT nK nMG : ℕ) :
+@[expose] def coupledToDispatchLM (nT nK nMG : ℕ) :
     EuclideanSpace ℝ (CoupledGameVar nT nK nMG) →ₗ[ℝ]
       EuclideanSpace ℝ (DispatchVar nT nK nMG) where
   toFun v := WithLp.toLp 2 fun d ↦ v (Sum.inl d)
@@ -202,38 +211,84 @@ def coupledToDispatchLM (nT nK nMG : ℕ) :
     coupledToDispatchLM nT nK nMG v d = v (Sum.inl d) := rfl
 
 /-- Joint dispatch, lower-level microgrid, and linear DRO feasibility predicate. -/
-def IsDispatchFeasible (M : MarketSpec) (pg rg : Fin M.nT → Fin M.nK → ℝ)
+@[expose] def IsDispatchFeasible (M : MarketSpec) (pg rg : Fin M.nT → Fin M.nK → ℝ)
     (pex rup ps : Fin M.nMG → Fin M.nT → ℝ) (lL : Fin M.nMG → ℝ) : Prop :=
   IsISODeterministicFeasible M ⟨pg, rg, 0, rup, 0, pex⟩ ∧
     (∀ i : Fin M.nMG, IsMGLowerFeasible M i (ps i) (pex i) (rup i)) ∧
     (∀ i : Fin M.nMG, IsM2LinearDRO M i (rup i) (lL i))
 
-@[simp, grind =] theorem isDispatchFeasible_iff (M : MarketSpec) (pg rg : Fin M.nT → Fin M.nK → ℝ)
+@[grind =] theorem isDispatchFeasible_iff (M : MarketSpec) (pg rg : Fin M.nT → Fin M.nK → ℝ)
     (pex rup ps : Fin M.nMG → Fin M.nT → ℝ) (lL : Fin M.nMG → ℝ) :
     IsDispatchFeasible M pg rg pex rup ps lL ↔
       IsISODeterministicFeasible M ⟨pg, rg, 0, rup, 0, pex⟩ ∧
         (∀ i : Fin M.nMG, IsMGLowerFeasible M i (ps i) (pex i) (rup i)) ∧
         (∀ i : Fin M.nMG, IsM2LinearDRO M i (rup i) (lL i)) := Iff.rfl
 
-/-- Feasible primal dispatch-and-DRO set in `EuclideanSpace ℝ (DispatchVar M.nT M.nK M.nMG)`. -/
+/-- Joint dispatch, lower-level microgrid, linear DRO, and upper-level CVaR feasibility predicate
+matching all constraints in Appendix A (`power_balance`–`convex_constraint_4` and
+`lower_0`–`solar_reserve_bid`) for fixed individual violation budgets `epsInd`. -/
+@[expose] def IsDispatchCVaRFeasible (M : MarketSpec) (epsInd : Fin M.nMG → ℝ)
+    (pg rg : Fin M.nT → Fin M.nK → ℝ) (pex rup ps : Fin M.nMG → Fin M.nT → ℝ)
+    (lL : Fin M.nMG → ℝ) : Prop :=
+  IsDispatchFeasible M pg rg pex rup ps lL ∧
+    ∃ c : CVaRAux M.nMG M.nS, IsCVaRRepaired M rup epsInd c
+
+@[grind =] theorem isDispatchCVaRFeasible_iff (M : MarketSpec) (epsInd : Fin M.nMG → ℝ)
+    (pg rg : Fin M.nT → Fin M.nK → ℝ) (pex rup ps : Fin M.nMG → Fin M.nT → ℝ)
+    (lL : Fin M.nMG → ℝ) :
+    IsDispatchCVaRFeasible M epsInd pg rg pex rup ps lL ↔
+      IsDispatchFeasible M pg rg pex rup ps lL ∧
+        ∃ c : CVaRAux M.nMG M.nS, IsCVaRRepaired M rup epsInd c := Iff.rfl
+
+/-- Feasible primal dispatch-and-DRO set in `EuclideanSpace ℝ (DispatchVar M.nT M.nK M.nMG)`
+(deterministic, microgrid, and linear-DRO constraints without upper-level CVaR). -/
+@[expose]
 def dispatchFeasibleSet (M : MarketSpec) : Set (EuclideanSpace ℝ (DispatchVar M.nT M.nK M.nMG)) :=
   {v | IsDispatchFeasible M (fun t k ↦ v (.pg t k)) (fun t k ↦ v (.rg t k))
     (fun i t ↦ v (.pex i t)) (fun i t ↦ v (.rup i t)) (fun i t ↦ v (.ps i t)) (fun i ↦ v (.lL i))}
 
+/-- Full Appendix A feasible primal dispatch-and-DRO set including the upper-level CVaR
+constraint `IsCVaRRepaired` at fixed individual risk budgets `epsInd`. -/
+@[expose] def dispatchCVaRFeasibleSet (M : MarketSpec) (epsInd : Fin M.nMG → ℝ) :
+    Set (EuclideanSpace ℝ (DispatchVar M.nT M.nK M.nMG)) :=
+  {v | IsDispatchCVaRFeasible M epsInd (fun t k ↦ v (.pg t k)) (fun t k ↦ v (.rg t k))
+    (fun i t ↦ v (.pex i t)) (fun i t ↦ v (.rup i t)) (fun i t ↦ v (.ps i t)) (fun i ↦ v (.lL i))}
+
 /-- Bounded primal dispatch-and-DRO set imposing `lL i ≤ lMax`. -/
-def dispatchBoxFeasibleSet (M : MarketSpec) (lMax : ℝ) :
+@[expose] def dispatchBoxFeasibleSet (M : MarketSpec) (lMax : ℝ) :
     Set (EuclideanSpace ℝ (DispatchVar M.nT M.nK M.nMG)) :=
   {v | v ∈ dispatchFeasibleSet M ∧ ∀ i : Fin M.nMG, v (.lL i) ≤ lMax}
 
-/-- Coupled game strategy set in `EuclideanSpace ℝ (CoupledGameVar M.nT M.nK M.nMG)`. -/
-def coupledGameFeasibleSet (M : MarketSpec) :
+/-- Bounded Appendix A primal dispatch-and-DRO-and-CVaR set imposing `lL i ≤ lMax`. -/
+@[expose] def dispatchCVaRBoxFeasibleSet (M : MarketSpec) (epsInd : Fin M.nMG → ℝ) (lMax : ℝ) :
+    Set (EuclideanSpace ℝ (DispatchVar M.nT M.nK M.nMG)) :=
+  {v | v ∈ dispatchCVaRFeasibleSet M epsInd ∧ ∀ i : Fin M.nMG, v (.lL i) ≤ lMax}
+
+/-- Coupled game strategy set in `EuclideanSpace ℝ (CoupledGameVar M.nT M.nK M.nMG)`
+(without upper-level CVaR). -/
+@[expose] def coupledGameFeasibleSet (M : MarketSpec) :
     Set (EuclideanSpace ℝ (CoupledGameVar M.nT M.nK M.nMG)) :=
   {v | coupledToDispatchLM M.nT M.nK M.nMG v ∈ dispatchFeasibleSet M}
 
+/-- Full Appendix A coupled game strategy set including the upper-level CVaR constraint
+`IsCVaRRepaired` at fixed individual risk budgets `epsInd`. -/
+@[expose] def coupledGameCVaRFeasibleSet (M : MarketSpec) (epsInd : Fin M.nMG → ℝ) :
+    Set (EuclideanSpace ℝ (CoupledGameVar M.nT M.nK M.nMG)) :=
+  {v | coupledToDispatchLM M.nT M.nK M.nMG v ∈ dispatchCVaRFeasibleSet M epsInd}
+
 /-- Bounded coupled game strategy box combining `dispatchBoxFeasibleSet` with price intervals. -/
-def coupledGameBoxFeasibleSet (M : MarketSpec) (lMax piRLo piRHi piELo piEHi : ℝ) :
+@[expose] def coupledGameBoxFeasibleSet (M : MarketSpec) (lMax piRLo piRHi piELo piEHi : ℝ) :
     Set (EuclideanSpace ℝ (CoupledGameVar M.nT M.nK M.nMG)) :=
   {v | v ∈ coupledGameFeasibleSet M ∧ (∀ i : Fin M.nMG, v (Sum.inl (.lL i)) ≤ lMax) ∧
+    (∀ i : Fin M.nMG, v (Sum.inr (Sum.inl i)) ∈ Set.Icc piRLo piRHi) ∧
+    (∀ i : Fin M.nMG, v (Sum.inr (Sum.inr i)) ∈ Set.Icc piELo piEHi)}
+
+/-- Bounded Appendix A coupled game strategy box combining `dispatchCVaRBoxFeasibleSet` with
+price intervals. -/
+@[expose] def coupledGameCVaRBoxFeasibleSet (M : MarketSpec) (epsInd : Fin M.nMG → ℝ)
+    (lMax piRLo piRHi piELo piEHi : ℝ) :
+    Set (EuclideanSpace ℝ (CoupledGameVar M.nT M.nK M.nMG)) :=
+  {v | v ∈ coupledGameCVaRFeasibleSet M epsInd ∧ (∀ i : Fin M.nMG, v (Sum.inl (.lL i)) ≤ lMax) ∧
     (∀ i : Fin M.nMG, v (Sum.inr (Sum.inl i)) ∈ Set.Icc piRLo piRHi) ∧
     (∀ i : Fin M.nMG, v (Sum.inr (Sum.inr i)) ∈ Set.Icc piELo piEHi)}
 
@@ -243,19 +298,45 @@ def coupledGameBoxFeasibleSet (M : MarketSpec) (lMax piRLo piRHi piELo piEHi : �
         (fun i t ↦ v (.pex i t)) (fun i t ↦ v (.rup i t))
         (fun i t ↦ v (.ps i t)) (fun i ↦ v (.lL i)) := Iff.rfl
 
-@[simp, grind =] theorem mem_dispatchBoxFeasibleSet_iff (M : MarketSpec) (lMax : ℝ)
+@[simp, grind =] theorem mem_dispatchCVaRFeasibleSet_iff (M : MarketSpec) (epsInd : Fin M.nMG → ℝ)
+    {v : EuclideanSpace ℝ (DispatchVar M.nT M.nK M.nMG)} :
+    v ∈ dispatchCVaRFeasibleSet M epsInd ↔
+      IsDispatchCVaRFeasible M epsInd (fun t k ↦ v (.pg t k)) (fun t k ↦ v (.rg t k))
+        (fun i t ↦ v (.pex i t)) (fun i t ↦ v (.rup i t))
+        (fun i t ↦ v (.ps i t)) (fun i ↦ v (.lL i)) := Iff.rfl
+
+@[grind =] theorem mem_dispatchBoxFeasibleSet_iff (M : MarketSpec) (lMax : ℝ)
     {v : EuclideanSpace ℝ (DispatchVar M.nT M.nK M.nMG)} : v ∈ dispatchBoxFeasibleSet M lMax ↔
       v ∈ dispatchFeasibleSet M ∧ ∀ i : Fin M.nMG, v (.lL i) ≤ lMax := Iff.rfl
+
+@[grind =] theorem mem_dispatchCVaRBoxFeasibleSet_iff (M : MarketSpec)
+    (epsInd : Fin M.nMG → ℝ) (lMax : ℝ)
+    {v : EuclideanSpace ℝ (DispatchVar M.nT M.nK M.nMG)} :
+    v ∈ dispatchCVaRBoxFeasibleSet M epsInd lMax ↔
+      v ∈ dispatchCVaRFeasibleSet M epsInd ∧ ∀ i : Fin M.nMG, v (.lL i) ≤ lMax := Iff.rfl
 
 @[simp, grind =] theorem mem_coupledGameFeasibleSet_iff (M : MarketSpec)
     {v : EuclideanSpace ℝ (CoupledGameVar M.nT M.nK M.nMG)} : v ∈ coupledGameFeasibleSet M ↔
       coupledToDispatchLM M.nT M.nK M.nMG v ∈ dispatchFeasibleSet M := Iff.rfl
 
-@[simp, grind =] theorem mem_coupledGameBoxFeasibleSet_iff (M : MarketSpec)
+@[simp, grind =] theorem mem_coupledGameCVaRFeasibleSet_iff (M : MarketSpec)
+    (epsInd : Fin M.nMG → ℝ) {v : EuclideanSpace ℝ (CoupledGameVar M.nT M.nK M.nMG)} :
+    v ∈ coupledGameCVaRFeasibleSet M epsInd ↔
+      coupledToDispatchLM M.nT M.nK M.nMG v ∈ dispatchCVaRFeasibleSet M epsInd := Iff.rfl
+
+@[grind =] theorem mem_coupledGameBoxFeasibleSet_iff (M : MarketSpec)
     (lMax piRLo piRHi piELo piEHi : ℝ)
     {v : EuclideanSpace ℝ (CoupledGameVar M.nT M.nK M.nMG)} :
     v ∈ coupledGameBoxFeasibleSet M lMax piRLo piRHi piELo piEHi ↔
       v ∈ coupledGameFeasibleSet M ∧ (∀ i : Fin M.nMG, v (Sum.inl (.lL i)) ≤ lMax) ∧
+        (∀ i : Fin M.nMG, v (Sum.inr (Sum.inl i)) ∈ Set.Icc piRLo piRHi) ∧
+        (∀ i : Fin M.nMG, v (Sum.inr (Sum.inr i)) ∈ Set.Icc piELo piEHi) := Iff.rfl
+
+@[grind =] theorem mem_coupledGameCVaRBoxFeasibleSet_iff (M : MarketSpec)
+    (epsInd : Fin M.nMG → ℝ) (lMax piRLo piRHi piELo piEHi : ℝ)
+    {v : EuclideanSpace ℝ (CoupledGameVar M.nT M.nK M.nMG)} :
+    v ∈ coupledGameCVaRBoxFeasibleSet M epsInd lMax piRLo piRHi piELo piEHi ↔
+      v ∈ coupledGameCVaRFeasibleSet M epsInd ∧ (∀ i : Fin M.nMG, v (Sum.inl (.lL i)) ≤ lMax) ∧
         (∀ i : Fin M.nMG, v (Sum.inr (Sum.inl i)) ∈ Set.Icc piRLo piRHi) ∧
         (∀ i : Fin M.nMG, v (Sum.inr (Sum.inr i)) ∈ Set.Icc piELo piEHi) := Iff.rfl
 
@@ -482,7 +563,7 @@ theorem convex_dispatchBoxFeasibleSet (M : MarketSpec) (lMax : ℝ) :
     Convex ℝ (dispatchBoxFeasibleSet M lMax) := by
   rw [show dispatchBoxFeasibleSet M lMax = dispatchFeasibleSet M ∩
       ⋂ i : Fin M.nMG, {v : EuclideanSpace ℝ (DispatchVar M.nT M.nK M.nMG) | v (.lL i) ≤ lMax} by
-    ext; simp]
+    ext; simp [mem_dispatchBoxFeasibleSet_iff]]
   exact (convex_dispatchFeasibleSet M).inter <| convex_iInter fun i u hu v hv a b ha hb hab ↦ by
     have h1 : u (.lL i) ≤ lMax := hu; have h2 : v (.lL i) ≤ lMax := hv
     change a * u (.lL i) + b * v (.lL i) ≤ lMax
@@ -494,7 +575,7 @@ theorem isClosed_dispatchBoxFeasibleSet (M : MarketSpec) (lMax : ℝ) :
     IsClosed (dispatchBoxFeasibleSet M lMax) := by
   rw [show dispatchBoxFeasibleSet M lMax = dispatchFeasibleSet M ∩
       ⋂ i : Fin M.nMG, {v : EuclideanSpace ℝ (DispatchVar M.nT M.nK M.nMG) | v (.lL i) ≤ lMax} by
-    ext; simp]
+    ext; simp [mem_dispatchBoxFeasibleSet_iff]]
   exact (isClosed_dispatchFeasibleSet M).inter <| isClosed_iInter fun i ↦
     isClosed_le (PiLp.continuous_apply 2 (fun _ : DispatchVar M.nT M.nK M.nMG ↦ ℝ) (.lL i))
       continuous_const
@@ -576,7 +657,9 @@ private lemma coupledGameBox_eq_inter (M : MarketSpec) (lMax piRLo piRHi piELo p
       coupledToDispatchLM M.nT M.nK M.nMG ⁻¹' dispatchBoxFeasibleSet M lMax ∩
         (⋂ i, {v | v (Sum.inr (Sum.inl i)) ∈ Set.Icc piRLo piRHi}) ∩
         (⋂ i, {v | v (Sum.inr (Sum.inr i)) ∈ Set.Icc piELo piEHi}) := by
-  ext v; simp [coupledToDispatchLM]; tauto
+  ext v
+  simp [coupledToDispatchLM, mem_coupledGameBoxFeasibleSet_iff, mem_dispatchBoxFeasibleSet_iff]
+  tauto
 
 /-- Convexity of `coupledGameFeasibleSet M`. -/
 theorem convex_coupledGameFeasibleSet (M : MarketSpec) : Convex ℝ (coupledGameFeasibleSet M) :=
@@ -634,6 +717,162 @@ theorem isCompact_coupledGameBoxFeasibleSet (M : MarketSpec) (hgamma : 0 ≤ M.g
       ⟨by linarith [hi.1, neg_abs_le piELo, le_max_left |piELo| |piEHi|],
        by linarith [hi.2, le_abs_self piEHi, le_max_right |piELo| |piEHi|]⟩
     linarith [dispBoxBound_nonneg M lMax, le_max_left |piRLo| |piRHi|, abs_nonneg piRLo]
+
+/-- Convexity of `dispatchCVaRFeasibleSet M epsInd`. -/
+theorem convex_dispatchCVaRFeasibleSet (M : MarketSpec) (epsInd : Fin M.nMG → ℝ) :
+    Convex ℝ (dispatchCVaRFeasibleSet M epsInd) := by
+  let L : EuclideanSpace ℝ (DispatchVar M.nT M.nK M.nMG) →ₗ[ℝ] (Fin M.nMG → Fin M.nT → ℝ) :=
+    { toFun := fun v i t ↦ v (.rup i t)
+      map_add' := fun _ _ ↦ rfl
+      map_smul' := fun _ _ ↦ rfl }
+  have heq : dispatchCVaRFeasibleSet M epsInd =
+      dispatchFeasibleSet M ∩
+        L ⁻¹' {rup : Fin M.nMG → Fin M.nT → ℝ |
+          ∃ c : CVaRAux M.nMG M.nS, IsCVaRRepaired M rup epsInd c} := by
+    ext v; rfl
+  rw [heq]
+  exact (convex_dispatchFeasibleSet M).inter
+    ((convex_setOf_exists_isCVaRRepaired M epsInd).linear_preimage L)
+
+/-- Closedness of `dispatchCVaRFeasibleSet M epsInd` under `0 < M.nS`, `0 ≤ M.nu`, and
+`∀ i, epsInd i ∈ Set.Ioc 0 1`. -/
+theorem isClosed_dispatchCVaRFeasibleSet (M : MarketSpec) (hnS : 0 < M.nS) (hnu : 0 ≤ M.nu)
+    {epsInd : Fin M.nMG → ℝ} (heps : ∀ i : Fin M.nMG, epsInd i ∈ Set.Ioc (0 : ℝ) 1) :
+    IsClosed (dispatchCVaRFeasibleSet M epsInd) := by
+  let L : EuclideanSpace ℝ (DispatchVar M.nT M.nK M.nMG) → (Fin M.nMG → Fin M.nT → ℝ) :=
+    fun v i t ↦ v (.rup i t)
+  have heq : dispatchCVaRFeasibleSet M epsInd =
+      dispatchFeasibleSet M ∩
+        L ⁻¹' {rup : Fin M.nMG → Fin M.nT → ℝ |
+          ∃ c : CVaRAux M.nMG M.nS, IsCVaRRepaired M rup epsInd c} := by
+    ext v; rfl
+  have hL : Continuous L := continuous_pi fun i ↦ continuous_pi fun t ↦
+    PiLp.continuous_apply 2 (fun _ : DispatchVar M.nT M.nK M.nMG ↦ ℝ) (.rup i t)
+  rw [heq]
+  exact (isClosed_dispatchFeasibleSet M).inter
+    ((isClosed_setOf_exists_isCVaRRepaired M hnS hnu heps).preimage hL)
+
+/-- Convexity of `dispatchCVaRBoxFeasibleSet M epsInd lMax`. -/
+theorem convex_dispatchCVaRBoxFeasibleSet (M : MarketSpec) (epsInd : Fin M.nMG → ℝ) (lMax : ℝ) :
+    Convex ℝ (dispatchCVaRBoxFeasibleSet M epsInd lMax) := by
+  have heq : dispatchCVaRBoxFeasibleSet M epsInd lMax =
+      dispatchCVaRFeasibleSet M epsInd ∩ ⋂ i, {v | v (.lL i) ≤ lMax} := by
+    ext v; simp [mem_dispatchCVaRBoxFeasibleSet_iff]
+  rw [heq]
+  exact (convex_dispatchCVaRFeasibleSet M epsInd).inter <| convex_iInter fun i ↦
+    (convex_Iic lMax).linear_preimage
+      { toFun := fun v : EuclideanSpace ℝ (DispatchVar M.nT M.nK M.nMG) ↦ v (.lL i)
+        map_add' := fun _ _ ↦ rfl
+        map_smul' := fun _ _ ↦ rfl }
+
+/-- Closedness of `dispatchCVaRBoxFeasibleSet M epsInd lMax`. -/
+theorem isClosed_dispatchCVaRBoxFeasibleSet (M : MarketSpec) (hnS : 0 < M.nS) (hnu : 0 ≤ M.nu)
+    {epsInd : Fin M.nMG → ℝ} (heps : ∀ i : Fin M.nMG, epsInd i ∈ Set.Ioc (0 : ℝ) 1)
+    (lMax : ℝ) :
+    IsClosed (dispatchCVaRBoxFeasibleSet M epsInd lMax) := by
+  have heq : dispatchCVaRBoxFeasibleSet M epsInd lMax =
+      dispatchCVaRFeasibleSet M epsInd ∩ ⋂ i, {v | v (.lL i) ≤ lMax} := by
+    ext v; simp [mem_dispatchCVaRBoxFeasibleSet_iff]
+  rw [heq]
+  exact (isClosed_dispatchCVaRFeasibleSet M hnS hnu heps).inter <| isClosed_iInter fun i ↦
+    isClosed_le (PiLp.continuous_apply 2 (fun _ : DispatchVar M.nT M.nK M.nMG ↦ ℝ) (.lL i))
+      continuous_const
+
+/-- Compactness of `dispatchCVaRBoxFeasibleSet M epsInd lMax`. -/
+theorem isCompact_dispatchCVaRBoxFeasibleSet (M : MarketSpec) (hnS : 0 < M.nS) (hnu : 0 ≤ M.nu)
+    {epsInd : Fin M.nMG → ℝ} (heps : ∀ i : Fin M.nMG, epsInd i ∈ Set.Ioc (0 : ℝ) 1)
+    (hgamma : 0 ≤ M.gamma) (lMax : ℝ) :
+    IsCompact (dispatchCVaRBoxFeasibleSet M epsInd lMax) :=
+  (isCompact_dispatchBoxFeasibleSet M hgamma lMax).of_isClosed_subset
+    (isClosed_dispatchCVaRBoxFeasibleSet M hnS hnu heps lMax)
+    fun _ hv ↦ ⟨hv.1.1, hv.2⟩
+
+private lemma coupledGameCVaRBox_eq_inter (M : MarketSpec) (epsInd : Fin M.nMG → ℝ)
+    (lMax piRLo piRHi piELo piEHi : ℝ) :
+    coupledGameCVaRBoxFeasibleSet M epsInd lMax piRLo piRHi piELo piEHi =
+      coupledToDispatchLM M.nT M.nK M.nMG ⁻¹' dispatchCVaRBoxFeasibleSet M epsInd lMax ∩
+        (⋂ i, {v | v (Sum.inr (Sum.inl i)) ∈ Set.Icc piRLo piRHi}) ∩
+        (⋂ i, {v | v (Sum.inr (Sum.inr i)) ∈ Set.Icc piELo piEHi}) := by
+  ext v
+  simp [coupledToDispatchLM, mem_coupledGameCVaRBoxFeasibleSet_iff,
+    mem_dispatchCVaRBoxFeasibleSet_iff]
+  tauto
+
+/-- Convexity of `coupledGameCVaRFeasibleSet M epsInd`. -/
+theorem convex_coupledGameCVaRFeasibleSet (M : MarketSpec) (epsInd : Fin M.nMG → ℝ) :
+    Convex ℝ (coupledGameCVaRFeasibleSet M epsInd) :=
+  (convex_dispatchCVaRFeasibleSet M epsInd).linear_preimage (coupledToDispatchLM M.nT M.nK M.nMG)
+
+/-- Closedness of `coupledGameCVaRFeasibleSet M epsInd`. -/
+theorem isClosed_coupledGameCVaRFeasibleSet (M : MarketSpec) (hnS : 0 < M.nS) (hnu : 0 ≤ M.nu)
+    {epsInd : Fin M.nMG → ℝ} (heps : ∀ i : Fin M.nMG, epsInd i ∈ Set.Ioc (0 : ℝ) 1) :
+    IsClosed (coupledGameCVaRFeasibleSet M epsInd) :=
+  (isClosed_dispatchCVaRFeasibleSet M hnS hnu heps).preimage
+    (coupledToDispatchLM M.nT M.nK M.nMG).continuous_of_finiteDimensional
+
+/-- Convexity of `coupledGameCVaRBoxFeasibleSet M epsInd lMax piRLo piRHi piELo piEHi`. -/
+theorem convex_coupledGameCVaRBoxFeasibleSet (M : MarketSpec) (epsInd : Fin M.nMG → ℝ)
+    (lMax piRLo piRHi piELo piEHi : ℝ) :
+    Convex ℝ (coupledGameCVaRBoxFeasibleSet M epsInd lMax piRLo piRHi piELo piEHi) := by
+  rw [coupledGameCVaRBox_eq_inter]
+  exact (((convex_dispatchCVaRBoxFeasibleSet M epsInd lMax).linear_preimage
+      (coupledToDispatchLM M.nT M.nK M.nMG)).inter <| convex_iInter fun i ↦
+    (convex_Icc piRLo piRHi).linear_preimage ⟨⟨fun v ↦ v (Sum.inr (Sum.inl i)), fun _ _ ↦ rfl⟩,
+      fun _ _ ↦ rfl⟩).inter <| convex_iInter fun i ↦
+    (convex_Icc piELo piEHi).linear_preimage ⟨⟨fun v ↦ v (Sum.inr (Sum.inr i)), fun _ _ ↦ rfl⟩,
+      fun _ _ ↦ rfl⟩
+
+/-- Closedness of `coupledGameCVaRBoxFeasibleSet M epsInd lMax piRLo piRHi piELo piEHi`. -/
+theorem isClosed_coupledGameCVaRBoxFeasibleSet (M : MarketSpec) (hnS : 0 < M.nS) (hnu : 0 ≤ M.nu)
+    {epsInd : Fin M.nMG → ℝ} (heps : ∀ i : Fin M.nMG, epsInd i ∈ Set.Ioc (0 : ℝ) 1)
+    (lMax piRLo piRHi piELo piEHi : ℝ) :
+    IsClosed (coupledGameCVaRBoxFeasibleSet M epsInd lMax piRLo piRHi piELo piEHi) := by
+  have hc : ∀ x : CoupledGameVar M.nT M.nK M.nMG,
+      Continuous (fun v : EuclideanSpace ℝ (CoupledGameVar M.nT M.nK M.nMG) ↦ v x) :=
+    fun x ↦ PiLp.continuous_apply 2 (fun _ : CoupledGameVar M.nT M.nK M.nMG ↦ ℝ) x
+  rw [coupledGameCVaRBox_eq_inter]
+  exact (((isClosed_dispatchCVaRBoxFeasibleSet M hnS hnu heps lMax).preimage
+      (coupledToDispatchLM M.nT M.nK M.nMG).continuous_of_finiteDimensional).inter <|
+    isClosed_iInter fun i ↦ isClosed_Icc.preimage (hc (Sum.inr (Sum.inl i)))).inter <|
+    isClosed_iInter fun i ↦ isClosed_Icc.preimage (hc (Sum.inr (Sum.inr i)))
+
+/-- Compactness of `coupledGameCVaRBoxFeasibleSet M epsInd lMax piRLo piRHi piELo piEHi`. -/
+theorem isCompact_coupledGameCVaRBoxFeasibleSet (M : MarketSpec) (hnS : 0 < M.nS) (hnu : 0 ≤ M.nu)
+    {epsInd : Fin M.nMG → ℝ} (heps : ∀ i : Fin M.nMG, epsInd i ∈ Set.Ioc (0 : ℝ) 1)
+    (hgamma : 0 ≤ M.gamma) (lMax piRLo piRHi piELo piEHi : ℝ) :
+    IsCompact (coupledGameCVaRBoxFeasibleSet M epsInd lMax piRLo piRHi piELo piEHi) :=
+  (isCompact_coupledGameBoxFeasibleSet M hgamma lMax piRLo piRHi piELo piEHi).of_isClosed_subset
+    (isClosed_coupledGameCVaRBoxFeasibleSet M hnS hnu heps lMax piRLo piRHi piELo piEHi)
+    fun _ hv ↦ ⟨hv.1.1, hv.2⟩
+
+/-- Every vector in `coupledGameCVaRFeasibleSet M epsInd` satisfies full upper-level ISO
+feasibility (`IsISOFeasible`, combining deterministic network limits with `IsDRJCCCompliant`) and
+individual `IsDRCCCompliant` under Bonferroni summation `∑ i, epsInd i ≤ M.epsJot`. -/
+theorem isISOFeasible_of_mem_coupledGameCVaRFeasibleSet (M : MarketSpec) (hnS : 0 < M.nS)
+    (hnu : 0 ≤ M.nu) {epsInd : Fin M.nMG → ℝ}
+    (heps : ∀ i : Fin M.nMG, epsInd i ∈ Set.Ioo (0 : ℝ) 1)
+    (hsum : ∑ i : Fin M.nMG, epsInd i ≤ M.epsJot)
+    {v : EuclideanSpace ℝ (CoupledGameVar M.nT M.nK M.nMG)}
+    (hv : v ∈ coupledGameCVaRFeasibleSet M epsInd) :
+    let x : ISODecision M.nK M.nMG M.nT :=
+      ⟨fun t k ↦ v (Sum.inl (.pg t k)), fun t k ↦ v (Sum.inl (.rg t k)),
+       fun i ↦ v (Sum.inr (Sum.inl i)), fun i t ↦ v (Sum.inl (.rup i t)),
+       fun i ↦ v (Sum.inr (Sum.inr i)), fun i t ↦ v (Sum.inl (.pex i t))⟩
+    IsISOFeasible M x ∧ ∀ i : Fin M.nMG, IsDRCCCompliant M i (x.Rup i) (epsInd i) := by
+  intro x
+  obtain ⟨hdet, c, hc⟩ := hv
+  have hisoDet : IsISODeterministicFeasible M x := by
+    refine ⟨?_, ?_, hdet.1.2.2.1, hdet.1.2.2.2.1, ?_⟩
+    · exact hdet.1.1
+    · exact hdet.1.2.1
+    · intro t l
+      simpa only [x, lineFlow_def, mgInjection_def, coupledToDispatchLM_apply] using
+        hdet.1.2.2.2.2 t l
+  have hdrcc : ∀ i : Fin M.nMG, IsDRCCCompliant M i (x.Rup i) (epsInd i) :=
+    fun i ↦ isDRCCCompliant_of_isCVaRRepaired hnS hnu heps hc i
+  have hdrjcc : IsDRJCCCompliant M x.Rup :=
+    isDRJCCCompliant_of_isCVaRRepaired_bonferroni hnS hnu heps hsum hc
+  exact ⟨⟨hisoDet, hdrjcc⟩, hdrcc⟩
 
 end CarriersAndFeasibility
 
@@ -694,7 +933,7 @@ theorem hasGradientAt_qpObj_ofLp {ι : Type*} [Fintype ι] {H : Matrix ι ι ℝ
     _ ≤ ε * ‖h‖ := mul_le_mul_of_nonneg_right hCδ (norm_nonneg h)
 
 /-- Diagonal entries of `dispatchPrimalHessian M`. -/
-def dispatchPrimalDiag (M : MarketSpec) : DispatchVar M.nT M.nK M.nMG → ℝ
+@[expose] def dispatchPrimalDiag (M : MarketSpec) : DispatchVar M.nT M.nK M.nMG → ℝ
   | .pg _ k => 2 * M.genCostQuad k * M.dt ^ 2
   | .ps i _ => 2 * M.mgCostquad i * M.dt ^ 2
   | _ => 0
@@ -725,7 +964,7 @@ theorem dispatchPrimalDiag_def (M : MarketSpec) (x : DispatchVar M.nT M.nK M.nMG
     dispatchPrimalDiag M (.lL i) = 0 := rfl
 
 /-- Diagonal Hessian matrix for the primal dispatch-and-DRO integrable map. -/
-def dispatchPrimalHessian (M : MarketSpec) :
+@[expose] def dispatchPrimalHessian (M : MarketSpec) :
     Matrix (DispatchVar M.nT M.nK M.nMG) (DispatchVar M.nT M.nK M.nMG) ℝ :=
   Matrix.diagonal (dispatchPrimalDiag M)
 
@@ -739,7 +978,7 @@ theorem dispatchPrimalHessian_def (M : MarketSpec) :
   rw [dispatchPrimalHessian_def, Matrix.diagonal_apply]
 
 /-- Constant linear cost vector for the primal dispatch-and-DRO integrable map. -/
-noncomputable def dispatchPrimalConst (M : MarketSpec) : DispatchVar M.nT M.nK M.nMG → ℝ
+@[expose] noncomputable def dispatchPrimalConst (M : MarketSpec) : DispatchVar M.nT M.nK M.nMG → ℝ
   | .rg _ k => M.dt * M.genCostRes k
   | .rup i t => M.dt * M.mgCostRes i +
       (M.nS : ℝ)⁻¹ * M.voll i * M.dt * (∑ s : Fin M.nS, M.samples s t)
@@ -777,7 +1016,7 @@ theorem dispatchPrimalConst_def (M : MarketSpec) (x : DispatchVar M.nT M.nK M.nM
 /-- True Jacobian matrix of the coupled ISO and microgrid game map, combining
 `dispatchPrimalHessian M` with skew-symmetric price-quantity blocks `[0, Δt; -Δt, 0]` and
 `[0, -Δt; Δt, 0]`. -/
-def dispatchGameMatrix (M : MarketSpec) :
+@[expose] def dispatchGameMatrix (M : MarketSpec) :
     Matrix (CoupledGameVar M.nT M.nK M.nMG) (CoupledGameVar M.nT M.nK M.nMG) ℝ :=
   Matrix.of fun a b ↦
     match a, b with
@@ -800,7 +1039,7 @@ theorem dispatchGameMatrix_def (M : MarketSpec) :
       | _, _ => 0 := rfl
 
 /-- Diagonal entries of the symmetric part of `dispatchGameMatrix M`. -/
-def dispatchGameSymmDiag (M : MarketSpec) : CoupledGameVar M.nT M.nK M.nMG → ℝ :=
+@[expose] def dispatchGameSymmDiag (M : MarketSpec) : CoupledGameVar M.nT M.nK M.nMG → ℝ :=
   Sum.elim (dispatchPrimalDiag M) 0
 
 /-- Definitional unfolding of `dispatchGameSymmDiag`. -/
@@ -814,7 +1053,7 @@ theorem symmPart_dispatchGameMatrix (M : MarketSpec) :
       Matrix.diagonal (dispatchGameSymmDiag M) := by
   ext a b
   simp only [Matrix.smul_apply, Matrix.add_apply, Matrix.transpose_apply, Matrix.diagonal_apply,
-    smul_eq_mul, dispatchGameSymmDiag]
+    smul_eq_mul, dispatchGameSymmDiag_def M]
   rcases a with x | i | i <;> rcases b with y | j | j
   · simp only [dispatchGameMatrix, Matrix.of_apply, dispatchPrimalHessian, Matrix.diagonal_apply,
       Sum.inl.injEq, Sum.elim_inl]
@@ -851,6 +1090,7 @@ theorem symmPart_dispatchGameMatrix (M : MarketSpec) :
   · simp [dispatchGameMatrix]
 
 /-- Constant affine drift vector of `coupledGameMap M`. -/
+@[expose]
 noncomputable def coupledGameConst (M : MarketSpec) : CoupledGameVar M.nT M.nK M.nMG → ℝ :=
   Sum.elim (dispatchPrimalConst M) 0
 
@@ -866,7 +1106,7 @@ theorem coupledGameConst_def (M : MarketSpec) :
     coupledGameConst M (Sum.inr j) = 0 := rfl
 
 /-- True affine coupled game operator `x ↦ dispatchGameMatrix M *ᵥ x + coupledGameConst M`. -/
-noncomputable def coupledGameMap (M : MarketSpec)
+@[expose] noncomputable def coupledGameMap (M : MarketSpec)
     (x : EuclideanSpace ℝ (CoupledGameVar M.nT M.nK M.nMG)) :
     EuclideanSpace ℝ (CoupledGameVar M.nT M.nK M.nMG) :=
   WithLp.toLp 2 (dispatchGameMatrix M *ᵥ x.ofLp + coupledGameConst M)
@@ -1147,7 +1387,7 @@ theorem hasGradientAt_mgLinearDROObj_ps (M : MarketSpec)
 
 /-- As-written symmetric Jacobian matrix from Appendix A with missing `Δt` factors on quadratic
 diagonals and symmetric off-diagonal blocks `[0, Δt; Δt, 0]` and `[0, -Δt; -Δt, 0]`. -/
-def appAAsWrittenJacobian (M : MarketSpec) :
+@[expose] def appAAsWrittenJacobian (M : MarketSpec) :
     Matrix (CoupledGameVar M.nT M.nK M.nMG) (CoupledGameVar M.nT M.nK M.nMG) ℝ :=
   Matrix.of fun a b ↦
     match a, b with
@@ -1228,6 +1468,21 @@ theorem exists_isVariationalInequalitySol_coupledGameBox (M : MarketSpec) (hgamm
   exists_isVariationalInequalitySol_coupledGame_of_compact_convex M hne
     (isCompact_coupledGameBoxFeasibleSet M hgamma lMax piRLo piRHi piELo piEHi)
     (convex_coupledGameBoxFeasibleSet M lMax piRLo piRHi piELo piEHi)
+
+/-- **Appendix A Hartman–Stampacchia existence with CVaR constraints**: for fixed individual
+violation budgets `epsInd` in `(0, 1]`, any nonempty `coupledGameCVaRBoxFeasibleSet` admits a
+coupled-game variational inequality equilibrium. -/
+theorem exists_isVariationalInequalitySol_coupledGameCVaRBox (M : MarketSpec) (hnS : 0 < M.nS)
+    (hnu : 0 ≤ M.nu) {epsInd : Fin M.nMG → ℝ}
+    (heps : ∀ i : Fin M.nMG, epsInd i ∈ Set.Ioc (0 : ℝ) 1)
+    (hgamma : 0 ≤ M.gamma) (lMax piRLo piRHi piELo piEHi : ℝ)
+    (hne : (coupledGameCVaRBoxFeasibleSet M epsInd lMax piRLo piRHi piELo piEHi).Nonempty) :
+    ∃ x, GameTheory.IsVariationalInequalitySol
+      (coupledGameCVaRBoxFeasibleSet M epsInd lMax piRLo piRHi piELo piEHi)
+      (coupledGameMap M) x :=
+  exists_isVariationalInequalitySol_coupledGame_of_compact_convex M hne
+    (isCompact_coupledGameCVaRBoxFeasibleSet M hnS hnu heps hgamma lMax piRLo piRHi piELo piEHi)
+    (convex_coupledGameCVaRBoxFeasibleSet M epsInd lMax piRLo piRHi piELo piEHi)
 
 end HartmanStampacchiaExistence
 

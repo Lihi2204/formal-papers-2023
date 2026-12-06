@@ -21,23 +21,23 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 # Self-Similar Solutions for Power-Law Diffusion (`β = 1`, `n = -1`)
 
 Formalizes Subsection 2.3.2 of Barna and Mátyás (`arXiv:2310.01466v1`), analyzing the
-exponential-linear self-similar profile for `β = 1, n = -1` (, Eqs. 441–456,
-):
+exponential-linear self-similar profile for `β = 1, n = -1` (Eq. (21), Eqs. (22)–(26),
+Eq. (27)):
 
 - `betaOnePaperShape`, `hasDerivAt_betaOnePaperShape`, `isSelfSimilarPowerLawODE_betaOnePaperShape`:
   the similarity profile
-  $f(\eta) = c_1^2 / (-\rho c_p (1 + c_1 \eta) + c_1^2 c_2 e^{c_1 \eta})$, its derivative
-  (Eq. 441), and ODE satisfaction.
+  $f(\eta) = c_1^2 / (-\rho c_p (1 + c_1 \eta) + c_1^2 c_2 e^{c_1 \eta})$ (Eq. (21)), its
+  derivative (Eq. (22)), and ODE satisfaction.
 - `betaOnePaperCriticalPoint`, `deriv_betaOnePaperShape_criticalPoint`,
   `betaOnePaperCriticalPoint_pos`, `betaOnePaperCriticalPoint_neg`: critical point
-  $\eta_* = \frac{1}{c_1} \ln \frac{\rho c_p}{c_1^2 c_2}$ (Eq. 451) and sign criteria
-  (Eqs. 455–456), plus exact values for Figure 1.
+  $\eta_* = \frac{1}{c_1} \ln \frac{\rho c_p}{c_1^2 c_2}$ (Eq. (24)) and sign criteria
+  (Eqs. (25)–(26)), plus exact values for Figure 1 (lines 428–436).
 - `betaOneSol`, `isPowerLawDiffusionSol_betaOneSol`, `isPowerLawDiffusionSol_betaOneSol_fig2`:
   the spacetime solution $C(x,t) = \frac{1}{t} f(x/t)$ and global positivity / PDE verification
-  on the Figure 2 parameter set `(ρ, cp, c₁, c₂) = (1, 0.1, 15, 0.7)`.
-- `betaOnePaperCxt`, `not_isPowerLawDiffusionSol_betaOnePaperCxt`, `betaOneRepairedShape`,
-  `betaOneRepairedSol`: counterexample to the literal printed Eq. when `ρ ≠ 1`
-  and the parameter-reflected family `c₁ ↦ -c₁`.
+  on the Figure 2 parameter set `(ρ, cp, c₁, c₂) = (1, 0.1, 15, 0.7)` (lines 467–475).
+- `betaOnePaperCxt`, `betaOnePaperCxt_pos_at_one`, `not_isPowerLawDiffusionSol_betaOnePaperCxt`,
+  `betaOneRepairedShape`, `betaOneRepairedSol`: counterexample to the literal printed Eq. (27)
+  when `ρ ≠ 1` and the parameter-reflected family `c₁ ↦ -c₁`.
 
 ## Source correspondence
 
@@ -45,9 +45,13 @@ exponential-linear self-similar profile for `β = 1, n = -1` (, Eqs. 441–456,
 
 ## Formalization Notes
 
-* In Eq. (, line 462), the denominator prints `-c_p \rho (1 + c_1 \rho (x/t)` with
+* In Eq. (27) (line 462), the denominator prints `-c_p \rho (1 + c_1 \rho (x/t)` with
   a spurious extra factor of `ρ` multiplying `c_1 (x/t)` (and a missing closing parenthesis); for
-  `ρ ≠ 1` this fails `IsPowerLawDiffusionSol`, whereas `betaOneSol` solves the PDE.
+  `ρ ≠ 1` this fails `IsPowerLawDiffusionSol` (`not_isPowerLawDiffusionSol_betaOnePaperCxt`),
+  whereas `betaOneSol` solves the PDE (`isPowerLawDiffusionSol_betaOneSol`).
+* Eqs. (25)–(26) (lines 455–456) implicitly assume `0 < c₁`, `0 < c₂`, and `0 < ρ * cp`;
+  Figure 1's green curve `(1, 1, -2, 5)` satisfies `ρ * cp < c₁ ^ 2 * c₂` yet has `η_* > 0`
+  because `c₁ < 0` (`not_betaOnePaperCriticalPoint_neg_of_c1_neg`).
 -/
 
 public section
@@ -57,12 +61,12 @@ open scoped Topology
 
 namespace Papers.arxiv_2310_01466
 
-/-- Shape function $f(\eta)$ for `β = 1, n = -1` (, line 416):
+/-- Shape function $f(\eta)$ for `β = 1, n = -1` (Eq. (21), line 416):
 $f(\eta) = \frac{c_1^2}{-\rho c_p (1 + c_1 \eta) + c_1^2 c_2 e^{c_1 \eta}}$. -/
 noncomputable def betaOnePaperShape (ρ cp c₁ c₂ η : ℝ) : ℝ :=
   c₁ ^ 2 / (-ρ * cp * (1 + c₁ * η) + c₁ ^ 2 * c₂ * Real.exp (c₁ * η))
 
-/-- Derivative of `betaOnePaperShape` away from denominator zeros (Eq. 441). -/
+/-- Derivative of `betaOnePaperShape` away from denominator zeros (Eq. (22), line 441). -/
 theorem hasDerivAt_betaOnePaperShape {ρ cp c₁ c₂ η : ℝ}
     (hden : -ρ * cp * (1 + c₁ * η) + c₁ ^ 2 * c₂ * Real.exp (c₁ * η) ≠ 0) :
     HasDerivAt (betaOnePaperShape ρ cp c₁ c₂)
@@ -78,12 +82,12 @@ theorem hasDerivAt_betaOnePaperShape {ρ cp c₁ c₂ η : ℝ}
   field_simp [hden]; ring
 
 /-- Extremal similarity coordinate $\eta_* = \frac{1}{c_1} \ln \frac{\rho c_p}{c_1^2 c_2}$
-(Eq. 451). -/
+(Eq. (24), line 451). -/
 noncomputable def betaOnePaperCriticalPoint (ρ cp c₁ c₂ : ℝ) : ℝ :=
   (1 / c₁) * Real.log (ρ * cp / (c₁ ^ 2 * c₂))
 
 /-- Vanishing of the first derivative at `betaOnePaperCriticalPoint` away from the singular
-touching locus where the denominator vanishes (Eqs. 447–451; cf. lines 420–423). -/
+touching locus where the denominator vanishes (Eqs. (23)–(24), lines 447–451; cf. lines 420–423). -/
 theorem deriv_betaOnePaperShape_criticalPoint {ρ cp c₁ c₂ : ℝ}
     (hc₁ : c₁ ≠ 0) (hc₂ : c₂ ≠ 0) (hpos : 0 < ρ * cp / (c₁ ^ 2 * c₂))
     (hden : -ρ * cp * (1 + c₁ * betaOnePaperCriticalPoint ρ cp c₁ c₂) +
@@ -97,7 +101,7 @@ theorem deriv_betaOnePaperShape_criticalPoint {ρ cp c₁ c₂ : ℝ}
     field_simp [hc₁, hc₂]; ring, zero_div]
 
 /-- Positive extremum criterion $\rho c_p > c_1^2 c_2 \implies \eta_* > 0$ for `c₁ > 0, c₂ > 0`
-(Eq. 455). -/
+(Eq. (25), line 455). -/
 theorem betaOnePaperCriticalPoint_pos {ρ cp c₁ c₂ : ℝ}
     (hc₁ : 0 < c₁) (hc₂ : 0 < c₂) (hgt : c₁ ^ 2 * c₂ < ρ * cp) :
     0 < betaOnePaperCriticalPoint ρ cp c₁ c₂ :=
@@ -105,13 +109,23 @@ theorem betaOnePaperCriticalPoint_pos {ρ cp c₁ c₂ : ℝ}
     (Real.log_pos ((one_lt_div (mul_pos (sq_pos_of_pos hc₁) hc₂)).mpr hgt))
 
 /-- Negative extremum criterion $\rho c_p < c_1^2 c_2 \implies \eta_* < 0$ for `c₁ > 0, c₂ > 0,
-\rho c_p > 0` (Eq. 456). -/
+\rho c_p > 0` (Eq. (26), line 456). -/
 theorem betaOnePaperCriticalPoint_neg {ρ cp c₁ c₂ : ℝ}
     (hc₁ : 0 < c₁) (hc₂ : 0 < c₂) (hρcp : 0 < ρ * cp) (hlt : ρ * cp < c₁ ^ 2 * c₂) :
     betaOnePaperCriticalPoint ρ cp c₁ c₂ < 0 := by
   have hden : 0 < c₁ ^ 2 * c₂ := mul_pos (sq_pos_of_pos hc₁) hc₂
   exact mul_neg_of_pos_of_neg (one_div_pos.mpr hc₁)
     (Real.log_neg (div_pos hρcp hden) ((div_lt_one hden).mpr hlt))
+
+/-- Necessity of `0 < c₁` in Eq. (26): on Figure 1's green parameter set `(1, 1, -2, 5)`,
+`ρ * cp < c₁ ^ 2 * c₂` holds yet `0 < betaOnePaperCriticalPoint 1 1 (-2) 5`. -/
+theorem not_betaOnePaperCriticalPoint_neg_of_c1_neg :
+    (1 : ℝ) * 1 < (-2 : ℝ) ^ 2 * 5 ∧ 0 < betaOnePaperCriticalPoint 1 1 (-2) 5 := by
+  refine ⟨by norm_num, ?_⟩
+  dsimp [betaOnePaperCriticalPoint]
+  rw [show (1 : ℝ) * 1 / ((-2 : ℝ) ^ 2 * 5) = (20 : ℝ)⁻¹ by norm_num, Real.log_inv]
+  have hlog : 0 < Real.log 20 := Real.log_pos (by norm_num)
+  nlinarith
 
 /-- Figure 1 red curve `(ρ * cp, c₁, c₂) = (1, 1, 2)`: critical point
 $\eta_* = -\ln 2$. -/
@@ -178,7 +192,7 @@ theorem isSelfSimilarPowerLawODE_betaOnePaperShape {ρ cp c₁ c₂ η : ℝ}
     field_simp [hc₁, hden]; ring
 
 /-- True self-similar spacetime solution $C(x,t) = \frac{1}{t} f(x/t)$ built from
-`betaOnePaperShape` (correcting the extra `ρ` factor printed in Eq. ). -/
+`betaOnePaperShape` (correcting the extra `ρ` factor printed in Eq. (27)). -/
 noncomputable def betaOneSol (ρ cp c₁ c₂ x t : ℝ) : ℝ :=
   (1 / t) * betaOnePaperShape ρ cp c₁ c₂ (x / t)
 
@@ -216,8 +230,7 @@ theorem isPowerLawDiffusionSol_betaOneSol {ρ cp c₁ c₂ x t : ℝ}
   exact isSelfSimilarPowerLawODE_betaOnePaperShape hden₀.ne'
 
 /-- Global strict positivity and PDE satisfaction for `betaOneSol` on the Figure 2 parameter set
-`(ρ, cp, c₁, c₂) = (1, 0.1, 15, 0.7)` for all `x : ℝ` and
-`t > 0`. -/
+`(ρ, cp, c₁, c₂) = (1, 0.1, 15, 0.7)` (lines 467–475) for all `x : ℝ` and `t > 0`. -/
 theorem isPowerLawDiffusionSol_betaOneSol_fig2 {x t : ℝ} (ht : 0 < t) :
     0 < betaOneSol 1 0.1 15 0.7 x t ∧
       IsPowerLawDiffusionSol 1 0.1 1 (-1) (betaOneSol 1 0.1 15 0.7) x t := by
@@ -231,12 +244,22 @@ theorem isPowerLawDiffusionSol_betaOneSol_fig2 {x t : ℝ} (ht : 0 < t) :
   refine ⟨mul_pos (one_div_pos.mpr ht) (div_pos (by norm_num) hden),
     isPowerLawDiffusionSol_betaOneSol ht (by norm_num) hden⟩
 
-/-- Literal formula printed in Eq. (, line 462), containing a spurious extra
+/-- Literal formula printed in Eq. (27) (line 462), containing a spurious extra
 factor of `ρ` multiplying `c_1 (x/t)` in the denominator. -/
 noncomputable def betaOnePaperCxt (ρ cp c₁ c₂ x t : ℝ) : ℝ :=
   (1 / t) * (c₁ ^ 2 / (-cp * ρ * (1 + c₁ * ρ * (x / t)) + c₁ ^ 2 * c₂ * Real.exp (c₁ * x / t)))
 
-/-- Exact counterexample showing that the literal Eq. fails the power-law
+/-- Positivity of the literal Eq. (27) formula at the counterexample point
+`(ρ, cp, c₁, c₂, x, t) = (2, 1, 1, 5, 1, 1)`. -/
+theorem betaOnePaperCxt_pos_at_one :
+    0 < betaOnePaperCxt 2 1 1 5 1 1 := by
+  dsimp [betaOnePaperCxt]
+  have hden : 0 < -(1 : ℝ) * 2 * (1 + 1 * 2 * (1 / 1)) + 1 ^ 2 * 5 * Real.exp (1 * 1 / 1) := by
+    have he : (2.7 : ℝ) < Real.exp 1 := by linarith [Real.exp_one_gt_d9]
+    nlinarith
+  exact mul_pos (by norm_num) (div_pos (by norm_num) hden)
+
+/-- Exact counterexample showing that the literal Eq. (27) fails the power-law
 diffusion PDE when `ρ ≠ 1` (at `(ρ, cp, c₁, c₂, x, t) = (2, 1, 1, 5, 1, 1)`, where
 `betaOnePaperCxt 2 1 1 5 1 1 = 1 / (5 * exp 1 - 6) > 0`). -/
 theorem not_isPowerLawDiffusionSol_betaOnePaperCxt :

@@ -42,8 +42,8 @@ subgroup `rotSubgroup = ⟨z⟩` is not an `A`-subgroup, together with rational 
 ## Source correspondence
 
 * `main.tex` (`arXiv:2305.08608`):
-  - Section 1 (`Introduction`), Theorem `\label{2305b}` (lines 288–300).
-  - Section 3 (`Proof of the main Results`), Proof of Theorem `\label{2305b}` (lines 719–776).
+  - Section 1 (`Introduction`), Theorem 1.3 (lines 288–300).
+  - Section 3 (`Proof of the main Results`), Proof of Theorem 1.3 (lines 719–776).
 
 ## Formalization Notes
 

@@ -74,7 +74,7 @@ Lyapunov function, and provide strict class-separation and trajectory witnesses 
 ## Source correspondence
 
 - `arxiv_version.tex` (`arXiv:2310.02015`), Section 4.2:
-  - `\label{eq:hb_qg}`: `IsHeavyBallQGSeq`, `heavyBallQGSeq`, `heavyBallQG_momentum_form`,
+  - Eq. `(HB)`: `IsHeavyBallQGSeq`, `heavyBallQGSeq`, `heavyBallQG_momentum_form`,
     `heavyBallQG_anchor_eq`.
   - Convex `L-QG^+` class and worst-case guarantee (lines 399–407):
     `IsConvexQuadUpperBounded`, `isConvexQuadUpperBounded_of_convexOn_smooth`,
@@ -88,7 +88,7 @@ Lyapunov function, and provide strict class-separation and trajectory witnesses 
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped InnerProductSpace
 
@@ -103,6 +103,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 /-- A function `f : E → ℝ` with subgradient selection `g : E → E` is convex and `L`-quadratically
 upper bounded (`L-QG^+`) at `xStar : E` if `g` satisfies the global supporting hyperplane
 inequality and `f x - f xStar ≤ (L / 2) * ‖x - xStar‖ ^ 2` for all `x : E`. -/
+@[nolint defsWithUnderscore]
 def IsConvexQuadUpperBounded (L : ℝ) (f : E → ℝ) (g : E → E) (xStar : E) : Prop :=
   (∀ x y : E, f x + ⟪g x, y - x⟫_ℝ ≤ f y) ∧
     ∀ x : E, f x - f xStar ≤ (L / 2) * ‖x - xStar‖ ^ 2
@@ -111,17 +112,19 @@ def IsConvexQuadUpperBounded (L : ℝ) (f : E → ℝ) (g : E → E) (xStar : E)
 theorem isConvexQuadUpperBounded_def (L : ℝ) (f : E → ℝ) (g : E → E) (xStar : E) :
     IsConvexQuadUpperBounded L f g xStar =
       ((∀ x y : E, f x + ⟪g x, y - x⟫_ℝ ≤ f y) ∧
-        ∀ x : E, f x - f xStar ≤ (L / 2) * ‖x - xStar‖ ^ 2) :=
+        ∀ x : E, f x - f xStar ≤ (L / 2) * ‖x - xStar‖ ^ 2) := by
+  unfold IsConvexQuadUpperBounded
   rfl
 
 /-- Characterization of `IsConvexQuadUpperBounded` as the conjunction of the global supporting
 hyperplane inequality and the quadratic upper bound at `xStar`. -/
-@[simp, grind =]
+@[grind =]
 theorem isConvexQuadUpperBounded_iff {L : ℝ} {f : E → ℝ} {g : E → E} {xStar : E} :
     IsConvexQuadUpperBounded L f g xStar ↔
       (∀ x y : E, f x + ⟪g x, y - x⟫_ℝ ≤ f y) ∧
-        ∀ x : E, f x - f xStar ≤ (L / 2) * ‖x - xStar‖ ^ 2 :=
-  Iff.rfl
+        ∀ x : E, f x - f xStar ≤ (L / 2) * ‖x - xStar‖ ^ 2 := by
+  unfold IsConvexQuadUpperBounded
+  rfl
 
 /-- Every differentiable convex `L`-smooth function with global minimizer `xStar` belongs to
 `IsConvexQuadUpperBounded L f g xStar`. -/
@@ -184,6 +187,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 functions: for every `t : ℕ`,
 `x (t + 1) = ((t + 1) / (t + 2)) • x t + (1 / (t + 2)) • x 0 -`
 `(1 / (t + 2)) • ∑ s ∈ Finset.range (t + 1), (1 / L) • g (x s)`. -/
+@[nolint defsWithUnderscore]
 def IsHeavyBallQGSeq (L : ℝ) (g : E → E) (x : ℕ → E) : Prop :=
   ∀ t : ℕ, x (t + 1) =
     (((t + 1 : ℕ) : ℝ) / ((t + 2 : ℕ) : ℝ)) • x t +
@@ -196,21 +200,24 @@ theorem isHeavyBallQGSeq_def (L : ℝ) (g : E → E) (x : ℕ → E) :
       (∀ t : ℕ, x (t + 1) =
         (((t + 1 : ℕ) : ℝ) / ((t + 2 : ℕ) : ℝ)) • x t +
           (1 / ((t + 2 : ℕ) : ℝ)) • x 0 -
-          (1 / ((t + 2 : ℕ) : ℝ)) • ∑ s ∈ Finset.range (t + 1), (1 / L) • g (x s)) :=
+          (1 / ((t + 2 : ℕ) : ℝ)) • ∑ s ∈ Finset.range (t + 1), (1 / L) • g (x s)) := by
+  unfold IsHeavyBallQGSeq
   rfl
 
 /-- Characterization of `IsHeavyBallQGSeq`. -/
-@[simp, grind =]
+@[grind =]
 theorem isHeavyBallQGSeq_iff {L : ℝ} {g : E → E} {x : ℕ → E} :
     IsHeavyBallQGSeq L g x ↔
       ∀ t : ℕ, x (t + 1) =
         (((t + 1 : ℕ) : ℝ) / ((t + 2 : ℕ) : ℝ)) • x t +
           (1 / ((t + 2 : ℕ) : ℝ)) • x 0 -
-          (1 / ((t + 2 : ℕ) : ℝ)) • ∑ s ∈ Finset.range (t + 1), (1 / L) • g (x s) :=
-  Iff.rfl
+          (1 / ((t + 2 : ℕ) : ℝ)) • ∑ s ∈ Finset.range (t + 1), (1 / L) • g (x s) := by
+  unfold IsHeavyBallQGSeq
+  rfl
 
 /-- Canonical state pair `(x_t, ∑_{s < t} (1 / L) • g (x_s))` constructed by structural recursion
 on `ℕ`, whose first projection is `heavyBallQGSeq`. -/
+@[nolint defsWithUnderscore]
 noncomputable def heavyBallQGPair (L : ℝ) (g : E → E) (x₀ : E) : ℕ → E × E
   | 0 => (x₀, 0)
   | t + 1 =>
@@ -224,18 +231,21 @@ noncomputable def heavyBallQGPair (L : ℝ) (g : E → E) (x₀ : E) : ℕ → E
 
 /-- Canonical Heavy-Ball sequence starting at `x₀ : E` with parameter `L : ℝ` and oracle
 `g : E → E`. -/
+@[nolint defsWithUnderscore]
 noncomputable def heavyBallQGSeq (L : ℝ) (g : E → E) (x₀ : E) (t : ℕ) : E :=
   (heavyBallQGPair L g x₀ t).1
 
 /-- Defining formula for `heavyBallQGSeq`. -/
 theorem heavyBallQGSeq_def (L : ℝ) (g : E → E) (x₀ : E) (t : ℕ) :
-    heavyBallQGSeq L g x₀ t = (heavyBallQGPair L g x₀ t).1 :=
+    heavyBallQGSeq L g x₀ t = (heavyBallQGPair L g x₀ t).1 := by
+  unfold heavyBallQGSeq
   rfl
 
 /-- Initial iterate of `heavyBallQGSeq`. -/
 @[simp, grind =]
 theorem heavyBallQGSeq_zero (L : ℝ) (g : E → E) (x₀ : E) :
-    heavyBallQGSeq L g x₀ 0 = x₀ :=
+    heavyBallQGSeq L g x₀ 0 = x₀ := by
+  unfold heavyBallQGSeq heavyBallQGPair
   rfl
 
 private lemma heavyBallQGPair_snd (L : ℝ) (g : E → E) (x₀ : E) :
@@ -348,6 +358,7 @@ theorem heavyBallQG_momentum_form {L : ℝ} {g : E → E} {x : ℕ → E}
 `hbLyapunov L f g x xStar t =
  ‖(x 0 - xStar) - ∑ s < t + 1, (1 / L) • g (x s)‖ ^ 2 +
  (2 / L) * ((t : ℝ) + 1) * (f (x t) - f xStar)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def hbLyapunov (L : ℝ) (f : E → ℝ) (g : E → E) (x : ℕ → E) (xStar : E) (t : ℕ) :
     ℝ :=
   ‖(x 0 - xStar) - ∑ s ∈ Finset.range (t + 1), (1 / L) • g (x s)‖ ^ 2 +
@@ -357,7 +368,8 @@ noncomputable def hbLyapunov (L : ℝ) (f : E → ℝ) (g : E → E) (x : ℕ �
 theorem hbLyapunov_def (L : ℝ) (f : E → ℝ) (g : E → E) (x : ℕ → E) (xStar : E) (t : ℕ) :
     hbLyapunov L f g x xStar t =
       ‖(x 0 - xStar) - ∑ s ∈ Finset.range (t + 1), (1 / L) • g (x s)‖ ^ 2 +
-        (2 / L) * ((t : ℝ) + 1) * (f (x t) - f xStar) :=
+        (2 / L) * ((t : ℝ) + 1) * (f (x t) - f xStar) := by
+  unfold hbLyapunov
   rfl
 
 /-- Base inequality at `t = 0`: `hbLyapunov L f g x xStar 0 ≤ ‖x 0 - xStar‖ ^ 2`. -/

@@ -55,11 +55,11 @@ and existence of an optimal deterministic stationary policy under uniformly boun
 
 ## Source correspondence
 
-* Section 1 (`\label{S:intro}`, lines 75–110) and Section 2.1
-  (`\label{S:Defs}`, lines 225–241) of `arXiv:2309.03752v1`: policies,
+* Section 1 (`mdp-arxiv.tex`, lines 75–110) and Section 2.1
+  (`mdp-arxiv.tex`, lines 225–241) of `arXiv:2309.03752v1`: policies,
   trajectory laws, and infinite-horizon discounted total expected reward.
-* Section 2.2 (`\label{S:French}`, lines 293–331)
-  and Section 3.1 (`\label{S:bounds}`, lines 564–577) of `arXiv:2309.03752v1`: dynamic programming
+* Section 2.2 (`mdp-arxiv.tex`, lines 293–331)
+  and Section 3.1 (`mdp-arxiv.tex`, lines 564–577) of `arXiv:2309.03752v1`: dynamic programming
   equations, Markov policy sufficiency, value iteration convergence, stationary optimality
   criterion, and optimal stationary policy existence in the bounded regime.
 
@@ -68,7 +68,7 @@ and existence of an optimal deterministic stationary policy under uniformly boun
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2309_03752
 
@@ -83,6 +83,7 @@ with the current state at epoch `n`. -/
 abbrev History (X A : Type*) (n : ℕ) := (Fin n → X × A) × X
 
 /-- Prepend an initial state-action pair `(x₀, a₀)` to a history of length `n`. -/
+@[expose]
 def History.cons {X A : Type*} (x₀ : X) (a₀ : A) {n : ℕ} (h : History X A n) :
     History X A (n + 1) := (Fin.cons (x₀, a₀) h.1, h.2)
 
@@ -142,6 +143,7 @@ section Policies
 variable {X A : Type*} [MeasurableSpace X] [MeasurableSpace A] {feasibleActions : X → Finset A}
 
 /-- Shift a randomized policy by one epoch after initial state `x₀` and action `a₀`. -/
+@[expose]
 def RandPolicy.shift (ϕ : RandPolicy feasibleActions) (x₀ : X) (a₀ : A) :
     RandPolicy feasibleActions where
   actKernel n := (ϕ.actKernel (n + 1)).comap (History.cons x₀ a₀) (measurable_historyCons x₀ a₀)
@@ -160,6 +162,7 @@ lemma RandPolicy.actKernel_feasible [MeasurableSingletonClass A]
   (prob_compl_eq_zero_iff (feasibleActions h.2).measurableSet).1 (ϕ.admissible n h)
 
 /-- Shift a deterministic Markov policy forward by one decision epoch. -/
+@[expose]
 def MarkovPolicy.shift (π : MarkovPolicy feasibleActions) : MarkovPolicy feasibleActions where
   act n := π.act (n + 1)
   measurable_act n := π.measurable_act (n + 1)
@@ -170,6 +173,7 @@ lemma MarkovPolicy.shift_act (π : MarkovPolicy feasibleActions) (n : ℕ) (x : 
     π.shift.act n x = π.act (n + 1) x := rfl
 
 /-- View a deterministic Markov policy as a randomized policy via Dirac kernels. -/
+@[expose]
 noncomputable def MarkovPolicy.toRandPolicy [MeasurableSingletonClass A]
     (π : MarkovPolicy feasibleActions) : RandPolicy feasibleActions where
   actKernel n :=
@@ -195,6 +199,7 @@ lemma MarkovPolicy.toRandPolicy_shift [MeasurableSingletonClass A]
     Kernel.deterministic_apply' _ _ hs]
 
 /-- Prepend a stationary first-step rule `σ` to a Markov policy `π` for subsequent epochs. -/
+@[expose]
 def MarkovPolicy.cons (σ : StationaryPolicy feasibleActions) (π : MarkovPolicy feasibleActions) :
     MarkovPolicy feasibleActions where
   act | 0 => σ.act | n + 1 => π.act n
@@ -215,6 +220,7 @@ lemma MarkovPolicy.shift_cons (σ : StationaryPolicy feasibleActions)
     (π : MarkovPolicy feasibleActions) : (MarkovPolicy.cons σ π).shift = π := by ext n x; rfl
 
 /-- View a deterministic stationary policy as a deterministic Markov policy. -/
+@[expose]
 def StationaryPolicy.toMarkovPolicy (π : StationaryPolicy feasibleActions) :
     MarkovPolicy feasibleActions where
   act _ := π.act
@@ -230,6 +236,7 @@ lemma StationaryPolicy.toMarkovPolicy_shift (π : StationaryPolicy feasibleActio
     π.toMarkovPolicy.shift = π.toMarkovPolicy := rfl
 
 /-- View a deterministic stationary policy as a randomized history-dependent policy. -/
+@[expose]
 noncomputable def StationaryPolicy.toRandPolicy [MeasurableSingletonClass A]
     (π : StationaryPolicy feasibleActions) : RandPolicy feasibleActions :=
   π.toMarkovPolicy.toRandPolicy
@@ -252,6 +259,7 @@ end Policies
 /-! ### Ionescu–Tulcea trajectory measure and one-step shift theorem -/
 
 /-- Prepend an initial state-action pair `xa₀` to an infinite trajectory `ω : ℕ → X × A`. -/
+@[expose]
 def prependTraj {X A : Type*} (xa₀ : X × A) (ω : ℕ → X × A) : ℕ → X × A
   | 0 => xa₀
   | i + 1 => ω i
@@ -320,6 +328,7 @@ variable {X A : Type*} [MeasurableSpace X] [MeasurableSpace A] {feasibleActions 
   (trans : Kernel (X × A) X) [IsMarkovKernel trans]
 
 /-- One-step state-action transition kernel from trajectory prefixes `Iic n → X × A` to `X × A`. -/
+@[expose]
 noncomputable def stepKernel (ϕ : RandPolicy feasibleActions) (n : ℕ) :
     Kernel ((i : Iic n) → X × A) (X × A) :=
   (trans.comap (fun u ↦ u ⟨n, mem_Iic.2 le_rfl⟩) (measurable_pi_apply _)) ⊗ₖ
@@ -346,6 +355,7 @@ lemma lintegral_stepKernel (ϕ : RandPolicy feasibleActions) (n : ℕ) (u : (i :
 
 /-- Infinite-horizon state-action trajectory probability measure on `ℕ → X × A` induced via the
 Ionescu–Tulcea theorem by `trans`, policy `ϕ`, and initial state `x₀`. -/
+@[expose]
 noncomputable def trajLaw (ϕ : RandPolicy feasibleActions) (x₀ : X) : Measure (ℕ → X × A) :=
   Kernel.trajMeasure (X := fun _ ↦ X × A)
     ((Measure.dirac x₀).prod (ϕ.actKernel 0 (Fin.elim0, x₀))) (stepKernel trans ϕ)
@@ -610,6 +620,7 @@ end Trajectory
 /-! ### Discounted total expected reward and Bellman operators -/
 
 /-- Extended-nonnegative discounted reward at epoch `i` for state-action pair `xa`. -/
+@[expose]
 noncomputable def ennrealStepReward {X A : Type*} (reward : X → A → ℝ) (α : ℝ) (i : ℕ)
     (xa : X × A) : ℝ≥0∞ := ENNReal.ofReal (α ^ i * reward xa.1 xa.2)
 
@@ -649,6 +660,7 @@ variable {X A : Type*} [MeasurableSpace X] [MeasurableSpace A] {feasibleActions 
   (trans : Kernel (X × A) X) [IsMarkovKernel trans]
 
 /-- Finite-horizon `n`-step `α`-discounted expected reward in `ℝ≥0∞` under policy `ϕ`. -/
+@[expose]
 noncomputable def ennrealTruncPolicyValue (reward : X → A → ℝ) (α : ℝ)
     (ϕ : RandPolicy feasibleActions) (n : ℕ) (x : X) : ℝ≥0∞ :=
   ∫⁻ ω, ∑ i ∈ Finset.range n, ennrealStepReward reward α i (ω i) ∂trajLaw trans ϕ x
@@ -664,6 +676,7 @@ lemma ennrealTruncPolicyValue_zero (reward : X → A → ℝ) (α : ℝ)
     ennrealTruncPolicyValue trans reward α ϕ 0 x = 0 := by simp [ennrealTruncPolicyValue]
 
 /-- Infinite-horizon `α`-discounted total expected reward in `ℝ≥0∞` under policy `ϕ`. -/
+@[expose]
 noncomputable def ennrealPolicyValue (reward : X → A → ℝ) (α : ℝ)
     (ϕ : RandPolicy feasibleActions) (x : X) : ℝ≥0∞ :=
   ∫⁻ ω, ∑' i : ℕ, ennrealStepReward reward α i (ω i) ∂trajLaw trans ϕ x
@@ -674,6 +687,7 @@ lemma ennrealPolicyValue_def (reward : X → A → ℝ) (α : ℝ)
       ∫⁻ ω, ∑' i : ℕ, ennrealStepReward reward α i (ω i) ∂trajLaw trans ϕ x := rfl
 
 /-- Real-valued infinite-horizon `α`-discounted total expected reward under policy `ϕ`. -/
+@[expose]
 noncomputable def policyValue (reward : X → A → ℝ) (α : ℝ)
     (ϕ : RandPolicy feasibleActions) (x : X) : ℝ :=
   (ennrealPolicyValue trans reward α ϕ x).toReal
@@ -686,6 +700,7 @@ lemma policyValue_nonneg (reward : X → A → ℝ) (α : ℝ) (ϕ : RandPolicy 
     0 ≤ policyValue trans reward α ϕ x := ENNReal.toReal_nonneg
 
 /-- Optimal infinite-horizon `α`-discounted expected reward in `ℝ≥0∞` over all policies. -/
+@[expose]
 noncomputable def ennrealOptValue (reward : X → A → ℝ) (α : ℝ) (x : X) : ℝ≥0∞ :=
   ⨆ ϕ : RandPolicy feasibleActions, ennrealPolicyValue trans reward α ϕ x
 
@@ -700,6 +715,7 @@ lemma ennrealPolicyValue_le_ennrealOptValue (reward : X → A → ℝ) (α : ℝ
   le_iSup (fun ψ : RandPolicy feasibleActions ↦ ennrealPolicyValue trans reward α ψ x) ϕ
 
 /-- Real-valued optimal infinite-horizon `α`-discounted expected reward over all policies. -/
+@[expose]
 noncomputable def optValue (reward : X → A → ℝ) (α : ℝ) (x : X) : ℝ :=
   (ennrealOptValue (feasibleActions := feasibleActions) trans reward α x).toReal
 
@@ -879,6 +895,7 @@ variable {X A : Type*} [MeasurableSpace X] [MeasurableSpace A] {feasibleActions 
   (h_ne : ∀ x, (feasibleActions x).Nonempty) (trans : Kernel (X × A) X)
 
 /-- Extended-nonnegative Bellman optimality operator over finite state-dependent action sets. -/
+@[expose]
 noncomputable def ennrealBellmanOp (reward : X → A → ℝ) (α : ℝ) (u : X → ℝ≥0∞) (x : X) : ℝ≥0∞ :=
   (feasibleActions x).sup' (h_ne x) fun a ↦
     ENNReal.ofReal (reward x a) + ENNReal.ofReal α * ∫⁻ x', u x' ∂trans (x, a)
@@ -894,7 +911,7 @@ lemma le_ennrealBellmanOp (reward : X → A → ℝ) (α : ℝ) (u : X → ℝ�
   Finset.le_sup'
     (fun b ↦ ENNReal.ofReal (reward x b) + ENNReal.ofReal α * ∫⁻ x', u x' ∂trans (x, b)) ha
 
-@[simp, grind =]
+@[grind =]
 lemma ennrealBellmanOp_le_iff (reward : X → A → ℝ) (α : ℝ) (u : X → ℝ≥0∞) (x : X) (c : ℝ≥0∞) :
     ennrealBellmanOp h_ne trans reward α u x ≤ c ↔
       ∀ a ∈ feasibleActions x,
@@ -909,6 +926,7 @@ lemma ennrealBellmanOp_mono (reward : X → A → ℝ) (α : ℝ) {u w : X → �
 
 /-- Extended-nonnegative dynamic programming value-iteration sequence (`v₀ = 0`,
 `v_{n+1} = T v_n`). -/
+@[expose]
 noncomputable def ennrealDpIter (reward : X → A → ℝ) (α : ℝ) : ℕ → X → ℝ≥0∞
   | 0 => 0
   | n + 1 => ennrealBellmanOp h_ne trans reward α (ennrealDpIter reward α n)
@@ -930,6 +948,7 @@ lemma ennrealDpIter_mono (reward : X → A → ℝ) (α : ℝ) :
     | succ k ih => exact ennrealBellmanOp_mono h_ne trans reward α ih
 
 /-- Real-valued Bellman optimality operator over finite state-dependent action sets. -/
+@[expose]
 noncomputable def bellmanOp (reward : X → A → ℝ) (α : ℝ) (v : X → ℝ) (x : X) : ℝ :=
   (feasibleActions x).sup' (h_ne x) fun a ↦ reward x a + α * ∫ x', v x' ∂trans (x, a)
 
@@ -942,13 +961,14 @@ lemma le_bellmanOp (reward : X → A → ℝ) (α : ℝ) (v : X → ℝ)
     reward x a + α * ∫ x', v x' ∂trans (x, a) ≤ bellmanOp h_ne trans reward α v x :=
   Finset.le_sup' (fun b ↦ reward x b + α * ∫ x', v x' ∂trans (x, b)) ha
 
-@[simp, grind =]
+@[grind =]
 lemma bellmanOp_le_iff (reward : X → A → ℝ) (α : ℝ) (v : X → ℝ) (x : X) (c : ℝ) :
     bellmanOp h_ne trans reward α v x ≤ c ↔
       ∀ a ∈ feasibleActions x, reward x a + α * ∫ x', v x' ∂trans (x, a) ≤ c :=
   Finset.sup'_le_iff _ _
 
 /-- Real-valued dynamic programming value-iteration sequence (`v₀ = 0`, `v_{n+1} = T v_n`). -/
+@[expose]
 noncomputable def dpIter (reward : X → A → ℝ) (α : ℝ) : ℕ → X → ℝ
   | 0 => 0
   | n + 1 => bellmanOp h_ne trans reward α (dpIter reward α n)

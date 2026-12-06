@@ -8,11 +8,12 @@ warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifica
 statements and proofs translated and formalized in Lean 4; no endorsement by the original author is
 implied. See README.md. -/
 
-public import Mathlib.Analysis.Convex.Deriv
+public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 import Mathlib.Analysis.Calculus.Deriv.Comp
+import Mathlib.Analysis.Convex.Deriv
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Inverse
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
@@ -54,14 +55,14 @@ ODE.
 
 ## Source correspondence
 
-- `heat-arxiv.tex`: `\label{prop:+-}`, `\label{eq:y-het}`.
+- `heat-arxiv.tex`: Proposition 2.4, Equation (3.3).
 
 ## Formalization Notes
 
 None in the comparison principles formalized here.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2311_04065
 
@@ -70,7 +71,7 @@ open Filter MeasureTheory Metric Set Topology
 /-! ### 1. Scaled Parameters, Residue Functional, and BVP Predicates -/
 
 /-- Scaled radiative parameter `B = b * t ^ (3 / 2) / √5`. -/
-noncomputable def scaledParam (b t : ℝ) : ℝ := b * t ^ ((3 : ℝ) / 2) / Real.sqrt 5
+@[expose] noncomputable def scaledParam (b t : ℝ) : ℝ := b * t ^ ((3 : ℝ) / 2) / Real.sqrt 5
 
 lemma scaledParam_def (b t : ℝ) : scaledParam b t = b * t ^ ((3 : ℝ) / 2) / Real.sqrt 5 := rfl
 
@@ -95,14 +96,14 @@ theorem five_mul_scaledParam_sq {b t : ℝ} (ht : 0 ≤ t) :
   rw [scaledParam, div_pow, mul_pow, hpow, Real.sq_sqrt (by norm_num)]; ring
 
 /-- Radiative ODE residue functional `resd(y)(x) = y''(x) - 5 B² (y(x)⁴ - 1)`. -/
-noncomputable def radResidue (B : ℝ) (y : ℝ → ℝ) (x : ℝ) : ℝ :=
+@[expose] noncomputable def radResidue (B : ℝ) (y : ℝ → ℝ) (x : ℝ) : ℝ :=
   deriv (deriv y) x - 5 * B ^ 2 * (y x ^ 4 - 1)
 
 lemma radResidue_def (B : ℝ) (y : ℝ → ℝ) (x : ℝ) :
     radResidue B y x = deriv (deriv y) x - 5 * B ^ 2 * (y x ^ 4 - 1) := rfl
 
 /-- BVP predicate for `y'' = 5 B² (y⁴ - 1)` on `[0, 1]` with `1 ≤ y ≤ T`, `y(0) = 1`, `y(1) = T`. -/
-def IsHeatBVP (B T : ℝ) (y : ℝ → ℝ) : Prop :=
+@[expose] def IsHeatBVP (B T : ℝ) (y : ℝ → ℝ) : Prop :=
   ContinuousOn y (Icc 0 1) ∧ (∀ x ∈ Icc 0 1, 1 ≤ y x ∧ y x ≤ T) ∧
     (∀ x ∈ Ioo 0 1, HasDerivAt y (deriv y x) x ∧
       HasDerivAt (deriv y) (5 * B ^ 2 * (y x ^ 4 - 1)) x) ∧ y 0 = 1 ∧ y 1 = T
@@ -113,7 +114,7 @@ lemma isHeatBVP_def (B T : ℝ) (y : ℝ → ℝ) :
         HasDerivAt (deriv y) (5 * B ^ 2 * (y x ^ 4 - 1)) x) ∧ y 0 = 1 ∧ y 1 = T := Iff.rfl
 
 /-- BVP predicate for `u'' = b² (u⁴ - t⁴)` on `[0, 1]` with `t ≤ u ≤ 1`, `u(0) = 1`, `u(1) = t`. -/
-def IsHeatSolution (b t : ℝ) (u : ℝ → ℝ) : Prop :=
+@[expose] def IsHeatSolution (b t : ℝ) (u : ℝ → ℝ) : Prop :=
   ContinuousOn u (Icc 0 1) ∧ (∀ x ∈ Icc 0 1, t ≤ u x ∧ u x ≤ 1) ∧
     (∀ x ∈ Ioo 0 1, HasDerivAt u (deriv u x) x ∧
       HasDerivAt (deriv u) (b ^ 2 * (u x ^ 4 - t ^ 4)) x) ∧ u 0 = 1 ∧ u 1 = t
@@ -124,7 +125,7 @@ lemma isHeatSolution_def (b t : ℝ) (u : ℝ → ℝ) :
         HasDerivAt (deriv u) (b ^ 2 * (u x ^ 4 - t ^ 4)) x) ∧ u 0 = 1 ∧ u 1 = t := Iff.rfl
 
 /-- BVP predicate for `u'' = b² u⁴` on `[0, 1]` with `0 ≤ u ≤ 1`, `u(0) = 1`, `u(1) = 0`. -/
-def IsZeroAmbientHeatBVP (b : ℝ) (u : ℝ → ℝ) : Prop :=
+@[expose] def IsZeroAmbientHeatBVP (b : ℝ) (u : ℝ → ℝ) : Prop :=
   ContinuousOn u (Icc 0 1) ∧ (∀ x ∈ Icc 0 1, 0 ≤ u x ∧ u x ≤ 1) ∧
     (∀ x ∈ Ioo 0 1, HasDerivAt u (deriv u x) x ∧
       HasDerivAt (deriv u) (b ^ 2 * u x ^ 4) x) ∧ u 0 = 1 ∧ u 1 = 0

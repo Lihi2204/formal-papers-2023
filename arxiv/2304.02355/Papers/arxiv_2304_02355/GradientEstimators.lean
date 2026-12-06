@@ -12,9 +12,10 @@ module
 -/
 
 public import Papers.arxiv_2304_02355.MixedStrategy
-public import Papers.arxiv_2304_02355.SteinIdentity
 
 import Mathlib.Probability.Independence.Integration
+import Papers.arxiv_2304_02355.GaussianGrowth
+import Papers.arxiv_2304_02355.SteinIdentity
 
 /-!
 # One-Point and Two-Point Zeroth-Order Gradient Estimators
@@ -43,12 +44,10 @@ Tatarenko and Kamgarpour (`arXiv:2304.02355v2`).
 Anchored to `ECC2024_Arxiv.tex` (`arXiv:2304.02355v2`),
 Section III:
 
-- Eqs. (3)–(4) (`\label{eq:est_Gd}`, L365–367; `\label{eq:est_Gd2}`, L371–373):
-  `onePointGradEst`, `twoPointGradEst`.
-- Eq. (8) (`\label{eq:Rterm}`, L405–410): `gradEstResidual`.
-- Lemma 1 (`\label{lem:sample_grad}`, L427–432): `integral_gradEst_eq_mixedPseudoGrad`,
-  `integral_gradEstResidual_eq_zero`.
-- Lemma 2 (`\label{lem:Rsq}`, L442–448): `exists_bound_integral_norm_sq_gradEstResidual_onePoint`,
+- Eqs. (3)–(4) (L365–367, L371–373): `onePointGradEst`, `twoPointGradEst`.
+- Eq. (8) (L403–410): `gradEstResidual`.
+- Lemma 1 (L427–432): `integral_gradEst_eq_mixedPseudoGrad`, `integral_gradEstResidual_eq_zero`.
+- Lemma 2 (L442–448): `exists_bound_integral_norm_sq_gradEstResidual_onePoint`,
   `exists_bound_integral_norm_sq_gradEstResidual_twoPoint`.
 
 ## Formalization notes
@@ -56,7 +55,7 @@ Section III:
 None.
 -/
 
-@[expose] public section
+public section
 
 open Bornology Filter MeasureTheory Metric ProbabilityTheory Set GameTheory
 open scoped BigOperators ENNReal NNReal RealInnerProductSpace Topology
@@ -85,13 +84,13 @@ noncomputable def onePointGradEst {N d : ℕ}
 theorem onePointGradEst_def {N d : ℕ}
     (J : Fin N → (Fin N → EuclideanSpace ℝ (Fin d)) → ℝ)
     (i : Fin N) (σ : ℝ) (μ z : JointAction N d) :
-    onePointGradEst J i σ μ z = (J i (WithLp.ofLp (μ + σ • z)) / σ) • z i := rfl
+    onePointGradEst J i σ μ z = (J i (WithLp.ofLp (μ + σ • z)) / σ) • z i := by rfl
 
 @[simp, grind =]
 theorem onePointGradEst_apply {N d : ℕ}
     (J : Fin N → (Fin N → EuclideanSpace ℝ (Fin d)) → ℝ)
     (i : Fin N) (σ : ℝ) (μ z : JointAction N d) (k : Fin d) :
-    onePointGradEst J i σ μ z k = (J i (WithLp.ofLp (μ + σ • z)) / σ) * z i k := rfl
+    onePointGradEst J i σ μ z k = (J i (WithLp.ofLp (μ + σ • z)) / σ) * z i k := by rfl
 
 /-- Two-point zeroth-order gradient estimator:
 `(J_i(μ + σ z) - J_i(μ)) * (z_i / σ)`. -/
@@ -105,14 +104,14 @@ theorem twoPointGradEst_def {N d : ℕ}
     (J : Fin N → (Fin N → EuclideanSpace ℝ (Fin d)) → ℝ)
     (i : Fin N) (σ : ℝ) (μ z : JointAction N d) :
     twoPointGradEst J i σ μ z =
-      ((J i (WithLp.ofLp (μ + σ • z)) - J i (WithLp.ofLp μ)) / σ) • z i := rfl
+      ((J i (WithLp.ofLp (μ + σ • z)) - J i (WithLp.ofLp μ)) / σ) • z i := by rfl
 
 @[simp, grind =]
 theorem twoPointGradEst_apply {N d : ℕ}
     (J : Fin N → (Fin N → EuclideanSpace ℝ (Fin d)) → ℝ)
     (i : Fin N) (σ : ℝ) (μ z : JointAction N d) (k : Fin d) :
     twoPointGradEst J i σ μ z k =
-      ((J i (WithLp.ofLp (μ + σ • z)) - J i (WithLp.ofLp μ)) / σ) * z i k := rfl
+      ((J i (WithLp.ofLp (μ + σ • z)) - J i (WithLp.ofLp μ)) / σ) * z i k := by rfl
 
 /-- Unified zeroth-order gradient estimator `m_j^i` selected by `FeedbackMode`. -/
 noncomputable def gradEst {N d : ℕ}
@@ -129,19 +128,19 @@ theorem gradEst_def {N d : ℕ}
     (i : Fin N) (mode : FeedbackMode) (σ : ℝ) (μ z : JointAction N d) :
     gradEst J i mode σ μ z = match mode with
       | .onePoint => onePointGradEst J i σ μ z
-      | .twoPoint => twoPointGradEst J i σ μ z := rfl
+      | .twoPoint => twoPointGradEst J i σ μ z := by rfl
 
 @[simp, grind =]
 theorem gradEst_onePoint {N d : ℕ}
     (J : Fin N → (Fin N → EuclideanSpace ℝ (Fin d)) → ℝ)
     (i : Fin N) (σ : ℝ) (μ z : JointAction N d) :
-    gradEst J i .onePoint σ μ z = onePointGradEst J i σ μ z := rfl
+    gradEst J i .onePoint σ μ z = onePointGradEst J i σ μ z := by rfl
 
 @[simp, grind =]
 theorem gradEst_twoPoint {N d : ℕ}
     (J : Fin N → (Fin N → EuclideanSpace ℝ (Fin d)) → ℝ)
     (i : Fin N) (σ : ℝ) (μ z : JointAction N d) :
-    gradEst J i .twoPoint σ μ z = twoPointGradEst J i σ μ z := rfl
+    gradEst J i .twoPoint σ μ z = twoPointGradEst J i σ μ z := by rfl
 
 /-- Zero-mean stochastic estimation error `R_{i,j} = m_j^i - \tilde{M}_i^\sigma(\mu)`. -/
 noncomputable def gradEstResidual {N d : ℕ}
@@ -154,13 +153,13 @@ noncomputable def gradEstResidual {N d : ℕ}
 theorem gradEstResidual_def {N d : ℕ}
     (J : Fin N → (Fin N → EuclideanSpace ℝ (Fin d)) → ℝ)
     (i : Fin N) (mode : FeedbackMode) (σ : ℝ) (μ z : JointAction N d) :
-    gradEstResidual J i mode σ μ z = gradEst J i mode σ μ z - mixedPseudoGrad J σ μ i := rfl
+    gradEstResidual J i mode σ μ z = gradEst J i mode σ μ z - mixedPseudoGrad J σ μ i := by rfl
 
 @[simp, grind =]
 theorem gradEstResidual_apply {N d : ℕ}
     (J : Fin N → (Fin N → EuclideanSpace ℝ (Fin d)) → ℝ)
     (i : Fin N) (mode : FeedbackMode) (σ : ℝ) (μ z : JointAction N d) :
-    gradEstResidual J i mode σ μ z = gradEst J i mode σ μ z - mixedPseudoGrad J σ μ i := rfl
+    gradEstResidual J i mode σ μ z = gradEst J i mode σ μ z - mixedPseudoGrad J σ μ i := by rfl
 
 private noncomputable def coordUnitJointAction {N d : ℕ} (i : Fin N) (k : Fin d) :
     JointAction N d :=
@@ -393,7 +392,7 @@ private lemma integral_onePointGradEst_coord_eq_mixedPseudoGrad {N d : ℕ}
     ← mixedPseudoGrad_apply_eq_integral_stdGaussian hgame hgrowth hσ μ i k] at hstein
   exact mul_left_cancel₀ hσ.ne' hstein
 
-/-- **Lemma 1 (`\label{lem:sample_grad}`, Gaussian expectation form)**: for `0 < σ` and both
+/-- **Lemma 1 (`ECC2024_Arxiv.tex:427-432`, Gaussian expectation form)**: for `0 < σ` and both
 one-point (`j = 1`) and two-point (`j = 2`) feedback, the standard-Gaussian expectation of
 `gradEst J i mode σ μ z` equals `mixedPseudoGrad J σ μ i`. -/
 theorem integral_gradEst_eq_mixedPseudoGrad {N d : ℕ}
@@ -743,9 +742,10 @@ private lemma integral_norm_sq_sub_mean_le_four_mul {E F : Type*} [MeasurableSpa
       _ ≤ 4 * ∫ z, ‖X z‖ ^ 2 ∂P := by linarith
   exact ⟨hint, hle⟩
 
-/-- **Lemma 2 (`\label{lem:Rsq}`, one-point case `j = 1`)**: under Assumptions 1, 2, and 4, the
-standard-Gaussian second moment of the one-point residual `gradEstResidual J i .onePoint σ μ z`
-is uniformly `O(d / σ^2)` over `μ ∈ piLpStrategySet A` and `σ ∈ (0, σ_max]`. -/
+/-- **Lemma 2 (`ECC2024_Arxiv.tex:442-448`, one-point case `j = 1`)**: under Assumptions 1, 2,
+and 4, the standard-Gaussian second moment of the one-point residual
+`gradEstResidual J i .onePoint σ μ z` is uniformly `O(d / σ^2)` over `μ ∈ piLpStrategySet A` and
+`σ ∈ (0, σ_max]`. -/
 theorem exists_bound_integral_norm_sq_gradEstResidual_onePoint {N d : ℕ}
     {A : Fin N → Set (EuclideanSpace ℝ (Fin d))}
     {J : Fin N → (Fin N → EuclideanSpace ℝ (Fin d)) → ℝ}
@@ -937,10 +937,10 @@ theorem exists_bound_integral_norm_sq_gradEstResidual_onePoint {N d : ℕ}
     linarith
   gcongr
 
-/-- **Lemma 2 (`\label{lem:Rsq}`, two-point case `j = 2`)**: under Assumptions 1, 2, and 4, the
-standard-Gaussian second moment of the two-point residual `gradEstResidual J i .twoPoint σ μ z`
-is uniformly `O(N d^2)` over `μ ∈ piLpStrategySet A` and `σ ∈ (0, σ_max]` (for `1 ≤ N, 1 ≤ d`).
--/
+/-- **Lemma 2 (`ECC2024_Arxiv.tex:442-448`, two-point case `j = 2`)**: under Assumptions 1, 2,
+and 4, the standard-Gaussian second moment of the two-point residual
+`gradEstResidual J i .twoPoint σ μ z` is uniformly `O(N d^2)` over `μ ∈ piLpStrategySet A` and
+`σ ∈ (0, σ_max]` (for `1 ≤ N, 1 ≤ d`). -/
 theorem exists_bound_integral_norm_sq_gradEstResidual_twoPoint {N d : ℕ}
     {A : Fin N → Set (EuclideanSpace ℝ (Fin d))}
     {J : Fin N → (Fin N → EuclideanSpace ℝ (Fin d)) → ℝ}

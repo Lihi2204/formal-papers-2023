@@ -48,8 +48,8 @@ non-vacuity witness from Ricketson and Chacón (`arXiv:2312.00730v1`).
 ## Source correspondence
 
 - `paperdraftFLR.tex` (`arXiv:2312.00730v1`):
-  - Section 2.2: `\label{eq:implicitPIC}`, `\label{eq:EconsProof}`.
-  - Section 3.1 & 3.2: `\label{eq:e-fld-scatter}`, `\label{eq:gk-current}`.
+  - Section 2.2: Eq. (8), Eq. (10).
+  - Section 3.1 & 3.2: Eq. (17), Eq. (29).
   - Section 4: Simo–González potential-energy-conserving electric-field scaling.
 
 ## Formalization Notes
@@ -57,12 +57,12 @@ non-vacuity witness from Ricketson and Chacón (`arXiv:2312.00730v1`).
 1. In the printed implicit-PIC system and gyro-averaged current
    deposition, the particle charge $q_p$ is omitted from
    $\mathbf{j}_i^{n+1/2}$, and $\Delta t$ is omitted from the particle increments in
-   `\label{eq:implicitPIC}`. Moreover, `\label{eq:implicitPIC}` writes
+   Eq. (8). Moreover, Eq. (8) writes
    $S(\mathbf{x}_p^{n+1/2} - \mathbf{x}_i)$ for electric-field scatter whereas
-   `\label{eq:e-fld-scatter}` writes $S(\mathbf{x}_i - \mathbf{x}_p^{n+1/2})$. Defining both
+   Eq. (17) writes $S(\mathbf{x}_i - \mathbf{x}_p^{n+1/2})$. Defining both
    scatter and deposition with explicit $q_p$ and $\Delta t$ and grid-minus-particle scatter
-   matches `\label{eq:e-fld-scatter}` and `\label{eq:EconsProof}`, and agrees with
-   `\label{eq:implicitPIC}` whenever the shape function is symmetric,
+   matches Eq. (17) and Eq. (10), and agrees with
+   Eq. (8) whenever the shape function is symmetric,
    $S(\mathbf{x} - \mathbf{y}) = S(\mathbf{y} - \mathbf{x})$.
 -/
 
@@ -201,8 +201,7 @@ lemma isPicFlrStep_def {P ι : Type*} [Fintype P] [Fintype ι]
       ((∀ i, E₀ i = -ops.grad φ₀ i) ∧ (∀ i, E₁ i = -ops.grad φ₁ i)) ∧
       (∀ i, ops.laplacian φ₁ i = ops.laplacian φ₀ i + (dt / ε₀) * ops.div
         (picFlrCurrentDensity S cellVol q (fun p ↦ halfStepVec (s₀ p).v (s₁ p).v)
-          xcHalf ρHalf (fun p ↦ unitDir (BHalf p)) n₁ ng xGrid) i) :=
-  Iff.rfl
+          xcHalf ρHalf (fun p ↦ unitDir (BHalf p)) n₁ ng xGrid) i) := by rfl
 
 /-- Coupled multi-particle and grid electrostatic Vlasov–Ampère step with pointwise midpoint
 electric field and current deposition (`IsPicCbfvStep`), repaired with particle charge `q p`
@@ -231,8 +230,7 @@ lemma isPicCbfvStep_def {P ι : Type*} [Fintype P] [Fintype ι]
       ((∀ i, E₀ i = -ops.grad φ₀ i) ∧ (∀ i, E₁ i = -ops.grad φ₁ i)) ∧
       (∀ i, ops.laplacian φ₁ i = ops.laplacian φ₀ i + (dt / ε₀) * ops.div
         (picCbfvCurrentDensity S cellVol q (fun p ↦ halfStepVec (s₀ p).v (s₁ p).v)
-          (fun p ↦ halfStepVec (s₀ p).x (s₁ p).x) xGrid) i) :=
-  Iff.rfl
+          (fun p ↦ halfStepVec (s₀ p).x (s₁ p).x) xGrid) i) := by rfl
 
 /-- Equivalence between `IsPicCbfvStep` and the `ng = 1`, zero-gyroradius specialization of
 `IsPicFlrStep` for symmetric shape functions `S`. -/
@@ -244,7 +242,7 @@ lemma isPicCbfvStep_iff_isPicFlrStep_ng_one {P ι : Type*} [Fintype P] [Fintype 
       IsPicFlrStep ops S xGrid cellVol ε₀ dt q m BHalf G
         (fun p ↦ halfStepVec (s₀ p).x (s₁ p).x) (fun _ ↦ 0) (fun _ ↦ 0) 1
         s₀ s₁ φ₀ φ₁ E₀ E₁ := by
-  rw [isPicCbfvStep_def, isPicFlrStep_def]
+  rw [isPicCbfvStep_def ops, isPicFlrStep_def ops]
   have hcur : picFlrCurrentDensity S cellVol q (fun p ↦ halfStepVec (s₀ p).v (s₁ p).v)
       (fun p ↦ halfStepVec (s₀ p).x (s₁ p).x) (fun _ ↦ 0)
       (fun p ↦ unitDir (BHalf p)) (fun _ ↦ 0) 1 xGrid =

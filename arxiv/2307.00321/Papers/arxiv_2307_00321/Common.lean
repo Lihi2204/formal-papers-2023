@@ -4,11 +4,12 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dmitry A. Pasechnyuk, Michael Persiianov,
    Pavel Dvurechensky, Alexander Gasnikov, "Algorithms for Euclidean-regularised Optimal
-   Transport", arXiv:2307.00321, https://arxiv.org/abs/2307.00321. Original paper copyright (c)
-   2023 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
-   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
-   Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
-   endorsement by the original authors is implied. See README.md.
+   Transport", arXiv:2307.00321 (v1), https://arxiv.org/abs/2307.00321. Original paper copyright
+   (c) 2023 the author(s), licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
+   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
+   statements and proofs translated and formalized in Lean 4; no endorsement by the original
+   authors is implied. See README.md.
 -/
 
 public import PaperLib.Optimization.FirstOrder.Smoothness
@@ -24,8 +25,8 @@ import TauCeti.MeasureTheory.OptimalTransport.Finite.Duality
 # Common Setup, Convex Duality, and Operator Norm for Euclidean-Regularised Optimal Transport
 
 Formalizes the foundational setup of Section 1 and Section 3.1 of Pasechnyuk–Persiianov–
-Dvurechensky–Gasnikov (`arXiv:2307.00321`), together with the marginal operator norm estimate
-`\eqref{eq:A}` of Section 3.3, on canonical `TauCeti` and `Mathlib` carriers.
+Dvurechensky–Gasnikov (`arXiv:2307.00321v1`), together with the marginal operator norm estimate
+Equation (11) (`main.tex:336`) of Section 3.3, on canonical `TauCeti` and `Mathlib` carriers.
 
 ## Main declarations
 
@@ -86,7 +87,7 @@ def isSimplexVec (a : ι → ℝ) : Prop :=
 theorem isSimplexVec_def (a : ι → ℝ) :
     isSimplexVec a = ((∀ i, 0 ≤ a i) ∧ ∑ i, a i = 1) := (rfl)
 
-@[simp, grind =]
+@[grind =]
 theorem isSimplexVec_iff {a : ι → ℝ} :
     isSimplexVec a ↔ (∀ i, 0 ≤ a i) ∧ ∑ i, a i = 1 := Iff.rfl
 
@@ -232,7 +233,7 @@ theorem continuous_otCost (C : Matrix ι κ ℝ) : Continuous (otCost C) := by
 def IsOTOptimal (C : Matrix ι κ ℝ) (a : ι → ℝ) (b : κ → ℝ) (XStar : Matrix ι κ ℝ) : Prop :=
   XStar ∈ Matrix.transportPolytope a b ∧ IsMinOn (otCost C) (Matrix.transportPolytope a b) XStar
 
-@[simp, grind =]
+@[grind =]
 theorem isOTOptimal_iff {C : Matrix ι κ ℝ} {a : ι → ℝ} {b : κ → ℝ} {XStar : Matrix ι κ ℝ} :
     IsOTOptimal C a b XStar ↔
       XStar ∈ Matrix.transportPolytope a b ∧
@@ -244,7 +245,7 @@ def IsEpsOTOptimal (C : Matrix ι κ ℝ) (a : ι → ℝ) (b : κ → ℝ) (eps
   X ∈ Matrix.transportPolytope a b ∧
     ∀ XStar ∈ Matrix.transportPolytope a b, otCost C X - eps ≤ otCost C XStar
 
-@[simp, grind =]
+@[grind =]
 theorem isEpsOTOptimal_iff {C : Matrix ι κ ℝ} {a : ι → ℝ} {b : κ → ℝ} {eps : ℝ}
     {X : Matrix ι κ ℝ} :
     IsEpsOTOptimal C a b eps X ↔
@@ -622,7 +623,7 @@ theorem weak_duality (C : Matrix ι κ ℝ) {γ : ℝ} (hγ : 0 < γ)
   linarith
 
 /-- Lower bound on the suboptimality of a nonnegative plan `X` against the primal-dual gap at
-`(lam, mu)` (needed in Section 3.3 for Theorem 3). -/
+`(lam, mu)` (needed in Section 3.3 for Theorem 3.3). -/
 theorem half_mul_norm_sq_sub_regOptPlan_le_of_dual (C : Matrix ι κ ℝ) {γ : ℝ} (hγ : 0 < γ)
     (a : ι → ℝ) (b : κ → ℝ) {X : Matrix ι κ ℝ} (hX : ∀ i j, 0 ≤ X i j)
     (lamStar : ι → ℝ) (muStar : κ → ℝ)
@@ -1307,7 +1308,7 @@ theorem margOp_apply_inr (X : Matrix ι κ ℝ) (j : κ) :
 theorem margOp_eq_pairToVec (X : Matrix ι κ ℝ) :
     margOp X = pairToVec (fun i ↦ ∑ j, X i j) (fun j ↦ ∑ i, X i j) := (rfl)
 
-/-- Upper bound `‖A[X]‖_2 ≤ √(n + m) * ‖X‖_F` (part 1 of `\eqref{eq:A}`). -/
+/-- Upper bound `‖A[X]‖_2 ≤ √(n + m) * ‖X‖_F` (part 1 of Equation (11), `main.tex:336`). -/
 theorem norm_margOp_le (X : Matrix ι κ ℝ) :
     ‖margOp X‖ ≤ Real.sqrt ((Fintype.card ι + Fintype.card κ : ℕ) : ℝ) * ‖X‖ := by
   refine le_of_sq_le_sq ?_ (mul_nonneg (Real.sqrt_nonneg _) (norm_nonneg X))
@@ -1329,8 +1330,8 @@ theorem norm_margOp_le (X : Matrix ι κ ℝ) :
         (Finset.sum_mul_sq_le_sq_mul_sq Finset.univ (fun _ : ι ↦ (1 : ℝ)) (fun i ↦ X i j))
   linarith
 
-/-- Exact operator norm `\eqref{eq:A}`: `sSup {‖margOp X‖ | ‖X‖ = 1} = √(n + m)` when `ι` and `κ`
-are nonempty. -/
+/-- Exact operator norm (Equation (11), `main.tex:336`):
+`sSup {‖margOp X‖ | ‖X‖ = 1} = √(n + m)` when `ι` and `κ` are nonempty. -/
 theorem opNorm_margOp_eq [Nonempty ι] [Nonempty κ] :
     sSup {r : ℝ | ∃ X : Matrix ι κ ℝ, ‖X‖ = 1 ∧ ‖margOp X‖ = r} =
       Real.sqrt ((Fintype.card ι + Fintype.card κ : ℕ) : ℝ) := by

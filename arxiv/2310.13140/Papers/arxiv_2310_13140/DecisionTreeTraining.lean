@@ -294,6 +294,7 @@ theorem softClassLoss_eq_hardClassLoss {n m : ℕ} (ds : BinaryDataset n m)
     (mask : BitString n) (j : Fin m) :
     softClassLoss ds.labels mask (ds.featureColumn j) =
       hardClassLoss ds (hardSubset mask) j := by
+  rcases ds with ⟨features, labels⟩
   simp only [softClassLoss, hardClassLoss, softPosCount_eq_hardPosCount,
     softNegCount_eq_hardNegCount, hardSubset_softPartitionLeft, hardSubset_softPartitionRight,
     BinaryDataset.featureColumn]
@@ -355,6 +356,7 @@ theorem softGiniSplit_eq_hardGiniSplit {n m : ℕ} (ds : BinaryDataset n m)
     (mask : BitString n) (j : Fin m) :
     softGiniSplit ds.labels mask (ds.featureColumn j) =
       hardGiniSplit ds (hardSubset mask) j := by
+  rcases ds with ⟨features, labels⟩
   simp only [softGiniSplit, hardGiniSplit, softPosCount_eq_hardPosCount,
     softNegCount_eq_hardNegCount, hardSubset_softPartitionLeft, hardSubset_softPartitionRight,
     BinaryDataset.featureColumn]

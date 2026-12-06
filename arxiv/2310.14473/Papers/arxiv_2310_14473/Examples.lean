@@ -43,7 +43,7 @@ pure exercise boundary witness and a sharpness counterexample when strict convex
 
 ## Source correspondence
 
-* Section 1 (`arXiv:2310.14473v2`, Theorem 1.1 `\label{main}`, Remark at line 541) and
+* Section 1 (`arXiv:2310.14473v2`, Theorem 1.1 at `main.tex:538`, Remark at `main.tex:541`) and
   Section 2:
   `Papers.arxiv_2310_14473.exists_joint_witness_theorem_main`,
   `Papers.arxiv_2310_14473.exists_nontrivial_pure_exercise_measure`,
@@ -82,7 +82,7 @@ payoffs `c₁ x = -2` and `c₂ (x, y) = y ^ 2`, all hypotheses of Theorem 1.1 h
 `P_c = \overline{P}_c = \overline{D}_c`, and there exists an American primal optimizer `(π, μ₁)`
 satisfying `μ₁ ⊥ μ - μ₁`. -/
 theorem exists_joint_witness_theorem_main :
-    let μ : Measure ℝ := barycentricBalayageMeasure (-1) 0 1
+    (let μ : Measure ℝ := barycentricBalayageMeasure (-1) 0 1
     let ν : Measure ℝ := TauCeti.Probability.uniformMeasure (-3) 3
     let c₁ : ℝ → ℝ := fun _ ↦ -2
     let c₂ : ℝ × ℝ → ℝ := fun p ↦ p.2 ^ 2
@@ -96,7 +96,7 @@ theorem exists_joint_witness_theorem_main :
       relaxedPrimalValue (americanCostVec c₁ c₂) μ ν =
         relaxedDualValue (americanCostVec c₁ c₂) μ ν ∧
       ∃ π : Measure (ℝ × ℝ), ∃ μ₁ : Measure ℝ,
-        IsAmericanPrimalOptimizer c₁ c₂ μ ν π μ₁ ∧ μ₁.MutuallySingular (μ - μ₁) := by
+        IsAmericanPrimalOptimizer c₁ c₂ μ ν π μ₁ ∧ μ₁.MutuallySingular (μ - μ₁)) := by
   dsimp only
   set μ : Measure ℝ := barycentricBalayageMeasure (-1) 0 1
   set ν : Measure ℝ := TauCeti.Probability.uniformMeasure (-3) 3
@@ -192,8 +192,8 @@ the pure exercise measure `μ₁ = ENNReal.ofReal (1 / 2) • Measure.dirac 1` s
 `μ₁ ≠ 0`, `μ₁ ≠ μ`, and `μ₁.MutuallySingular (μ - μ₁)` (exercising at `x = 1` and continuing at
 `x = -1`). -/
 theorem exists_nontrivial_pure_exercise_measure :
-    let μ : Measure ℝ := barycentricBalayageMeasure (-1) 0 1
-    ∃ μ₁ : Measure ℝ, μ₁ ≤ μ ∧ μ₁ ≠ 0 ∧ μ₁ ≠ μ ∧ μ₁.MutuallySingular (μ - μ₁) := by
+    (let μ : Measure ℝ := barycentricBalayageMeasure (-1) 0 1
+    ∃ μ₁ : Measure ℝ, μ₁ ≤ μ ∧ μ₁ ≠ 0 ∧ μ₁ ≠ μ ∧ μ₁.MutuallySingular (μ - μ₁)) := by
   dsimp only
   set μ : Measure ℝ := barycentricBalayageMeasure (-1) 0 1
   let w : ℝ≥0∞ := ENNReal.ofReal (1 / 2)
@@ -256,12 +256,12 @@ theorem exists_nontrivial_pure_exercise_measure :
 `μ₁ = (2 : ℝ≥0∞)⁻¹ • μ` is an American primal optimizer yet satisfies
 `¬ μ₁.MutuallySingular (μ - μ₁)`. -/
 theorem exists_non_strictly_convex_non_pure_optimizer :
-    let μ : Measure ℝ := barycentricBalayageMeasure (-1) 0 1
+    (let μ : Measure ℝ := barycentricBalayageMeasure (-1) 0 1
     let ν : Measure ℝ := TauCeti.Probability.uniformMeasure (-3) 3
     let c₁ : ℝ → ℝ := fun _ ↦ 0
     let c₂ : ℝ × ℝ → ℝ := fun _ ↦ 0
     ∃ π : Measure (ℝ × ℝ), ∃ μ₁ : Measure ℝ,
-      IsAmericanPrimalOptimizer c₁ c₂ μ ν π μ₁ ∧ ¬ μ₁.MutuallySingular (μ - μ₁) := by
+      IsAmericanPrimalOptimizer c₁ c₂ μ ν π μ₁ ∧ ¬ μ₁.MutuallySingular (μ - μ₁)) := by
   dsimp only
   set μ : Measure ℝ := barycentricBalayageMeasure (-1) 0 1
   set ν : Measure ℝ := TauCeti.Probability.uniformMeasure (-3) 3

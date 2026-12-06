@@ -31,6 +31,8 @@ repaired statements proved under standard Lean axioms.
   counterexample at `A = 1` and sharp repair for Corollary `cyclic`.
 * `erratum_lemmecasM2r_2v`, `lemmecasM2r_2v_repaired`:
   counterexample at `(r, v, u) = (4, 5, 1)` and sharp repairs for Proposition `lemmecasM2r-2v`.
+* `erratum_theorempartcase_two`:
+  boundary witness at `n = 2` for Section 3.10 Conjectures `proppartcase` and `theorempartcase`.
 
 ## Source correspondence
 
@@ -41,6 +43,8 @@ repaired statements proved under standard Lean axioms.
   `cyclic_repaired`.
 * Section 3.3, Proposition `lemmecasM2r-2v` (`main.tex`, lines 202--304):
   `erratum_lemmecasM2r_2v` and `lemmecasM2r_2v_repaired`.
+* Section 3.10, Conjectures `proppartcase` and `theorempartcase` (`main.tex`, lines 504--514):
+  `erratum_theorempartcase_two`.
 
 ## Formalization notes
 
@@ -69,9 +73,16 @@ repaired statements proved under standard Lean axioms.
    not a power of `2`, yet `ℓ_A = 3 ≠ 19 = 2 ^ 1 * (2 * 5 - 1) + 1`. The formula holds sharply
    under `2 * v ≤ 2 ^ (r - 1)`, and in general equals `2 ^ u * (2 ^ s - (2 ^ r - 2 * v) - 1) + 1`
    where `2 ^ (s - 1) ≤ 2 ^ r - 2 * v < 2 ^ s`.
+4. **Section 3.10 Conjectures `proppartcase` and `theorempartcase` (`main.tex`, lines 504--514)**:
+   Section 3.10 introduces `{x^n + x + 1 : n ≥ 2}`, while `proppartcase` and `theorempartcase`
+   define `s` as the greatest integer such that `n - 2 ^ (s + 1) ≥ 1`. At `n = 2`, no `s : ℕ`
+   satisfies `2 - 2 ^ (s + 1) ≥ 1`, and over `ℤ` the greatest such integer is `s = -1`, giving
+   `2 ^ (-1) + 1 = 3 / 2 ≠ 2 = ℓ_{X^2+X+1}`. Restricting `s : ℕ` places `proppartcase` and
+   `theorempartcase` on `n ≥ 3`, while `n = 2` holds unconditionally
+   (`trinomial_two_collatzLength`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2308_01181
 
@@ -356,7 +367,7 @@ theorem cyclic_repaired {A : (ZMod 2)[X]} (hA : A ≠ 0) :
         collatzEvenSeq A (m + t) = collatzEvenSeq A m ∧
         collatzOddSeq A (m + t) = collatzOddSeq A m) := by
   refine ⟨?_, ?_, exists_collatzSeq_periodic_le_natDegree hA⟩
-  · obtain ⟨m, hm, hstat⟩ := collatzOddSeq_eq_one_of_stationary hA
+  · obtain ⟨m, hm, hstat⟩ := exists_collatzOddSeq_eq_one_stationary hA
     exact ⟨m, hm, (hstat (m + 1) (by omega)).2.trans (hstat m le_rfl).2.symm,
       (hstat (m + 1) (by omega)).1.trans (hstat m le_rfl).1.symm⟩
   · obtain ⟨m, hm, p₁, t, ht1, htle, _, heven, hodd⟩ := exists_collatzSeq_periodic hA
@@ -441,5 +452,48 @@ theorem lemmecasM2r_2v_repaired :
   exact ⟨s, hs, hlo, hhi, family3_even_collatzLength_general hlt hs hlo hhi⟩
 
 end LemmecasM2r2v
+
+section Section310Boundary
+
+/-! ### Discrepancy 4: Section 3.10 `n = 2` boundary for `proppartcase` and `theorempartcase` -/
+
+/-- Boundary witness at `n = 2` for Section 3.10 Conjectures `proppartcase` and
+`theorempartcase` (`main.tex`, lines 504--514):
+1. `X ^ 2 + X + 1 = M ≠ 0` has `collatzLength (X ^ 2 + X + 1) = 2`.
+2. No `s : ℕ` satisfies `2 - 2 ^ (s + 1) ≥ 1` (i.e. `2 ^ (s + 1) < 2`), restricting the
+   natural-number index `s : ℕ` to `n ≥ 3`.
+3. Over `s : ℤ`, the greatest integer satisfying `(1 : ℚ) ≤ 2 - (2 : ℚ) ^ (s + 1)` is `s = -1`,
+   where `(2 : ℚ) ^ (-1 : ℤ) + 1 = 3 / 2 ≠ 2 = collatzLength (X ^ 2 + X + 1)`. -/
+theorem erratum_theorempartcase_two :
+    (X ^ 2 + X + 1 : (ZMod 2)[X]) ≠ 0 ∧
+    collatzLength (X ^ 2 + X + 1) = 2 ∧
+    (¬ ∃ s : ℕ, 2 ^ (s + 1) < 2) ∧
+    (∀ s : ℤ, (1 : ℚ) ≤ 2 - (2 : ℚ) ^ (s + 1) ↔ s ≤ -1) ∧
+    (2 : ℚ) ^ (-1 : ℤ) + 1 ≠ (collatzLength (X ^ 2 + X + 1) : ℚ) := by
+  have hM : (X ^ 2 + X + 1 : (ZMod 2)[X]) = M := M_def.symm
+  have hlen : collatzLength (X ^ 2 + X + 1) = 2 := by rw [hM, collatzLength_M]
+  refine ⟨by rw [hM]; exact M_ne_zero, hlen, ?_, ?_, ?_⟩
+  · rintro ⟨s, hs⟩
+    have hpow : 2 ^ 1 ≤ 2 ^ (s + 1) := Nat.pow_le_pow_right (by omega) (by omega)
+    omega
+  · intro s
+    constructor
+    · intro hs
+      by_contra hlt
+      have h1 : (2 : ℚ) ≤ (2 : ℚ) ^ (s + 1) := by
+        simpa using zpow_le_zpow_right₀ (by norm_num : (1 : ℚ) ≤ 2) (by omega : (1 : ℤ) ≤ s + 1)
+      rw [le_sub_iff_add_le] at hs
+      have hbad : (1 : ℚ) + 2 ≤ 2 := le_trans (add_le_add le_rfl h1) hs
+      norm_num at hbad
+    · intro hs
+      have h0 : (2 : ℚ) ^ (s + 1) ≤ 1 := by
+        simpa using zpow_le_zpow_right₀ (by norm_num : (1 : ℚ) ≤ 2) (by omega : s + 1 ≤ 0)
+      rw [le_sub_iff_add_le]
+      calc (1 : ℚ) + (2 : ℚ) ^ (s + 1) ≤ 1 + 1 := add_le_add le_rfl h0
+        _ = 2 := by norm_num
+  · rw [hlen]
+    norm_num
+
+end Section310Boundary
 
 end Papers.arxiv_2308_01181

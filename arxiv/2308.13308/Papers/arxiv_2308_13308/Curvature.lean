@@ -12,9 +12,9 @@ module
 -/
 
 public import Papers.arxiv_2308_13308.Defs
-public import Papers.arxiv_2308_13308.AdaptedCalculus
 public import Papers.arxiv_2308_13308.DConnection
 
+import Papers.arxiv_2308_13308.AdaptedCalculus
 import Mathlib.Analysis.Calculus.FDeriv.Linear
 import Mathlib.Analysis.Calculus.FDeriv.Mul
 import Mathlib.LinearAlgebra.Matrix.Adjugate
@@ -29,7 +29,7 @@ import TauCeti.Analysis.Calculus.FDeriv.ContinuousLinearMap
 Formalizes the curvature d-tensor components `(R_ν^μ_{ρσ}, R_b^a_{ρσ}, P_ν^μ_{ρd}, P_b^a_{ρd},
 S_ν^μ_{ab}, S_b^a_{cd})` of the metrical d-connection `D` and proves the exact curvature
 decompositions in terms of the base Riemannian curvature `K_ν^μ_{ρσ}` and the conformal factor
-`f` under standard Lean axioms, from Section 2 (`\label{sec2}`, Eqs. (208)--(235)) of
+`f` under standard Lean axioms, from Section 2 (Eqs. (208)--(235)) of
 *Anisotropic Conformal Dark Gravity on the Lorentz Tangent Bundle Spacetime* (`arXiv:2308.13308v1`).
 
 ## Main declarations
@@ -48,7 +48,7 @@ decompositions in terms of the base Riemannian curvature `K_ν^μ_{ρσ}` and th
 
 ## Source correspondence
 
-* `apssamp.tex` (`\label{sec2}`, Eqs. (208)--(235)): curvature d-tensors of `D`, exact curvature
+* `apssamp.tex` (Sec. 2, Eqs. (208)--(235)): curvature d-tensors of `D`, exact curvature
   decompositions `(R_ν^μ_{ρσ}, R_b^a_{ρσ}, S_ν^μ_{ab}, S_b^a_{cd})`, and base Riemann curvature `K`.
 
 ## Formalization Notes
@@ -81,7 +81,7 @@ variable (γ : EuclideanSpace ℝ (Fin n) →
   (p : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n))
 
 /-- Horizontal curvature d-tensor `R_ν^μ_{ρσ}` (Eq. (208)). -/
-def horizCurvR (nu mu rho sigma : Fin n) : ℝ :=
+@[nolint defsWithUnderscore] def horizCurvR (nu mu rho sigma : Fin n) : ℝ :=
   adaptedDeriv N (fun q ↦ dConnL γ N f q mu nu rho) sigma p -
     adaptedDeriv N (fun q ↦ dConnL γ N f q mu nu sigma) rho p +
     ∑ k : Fin n, (dConnL γ N f p k nu rho * dConnL γ N f p mu k sigma -
@@ -103,7 +103,7 @@ theorem horizCurvR_antisymm (nu mu rho sigma : Fin n) :
     Finset.sum_neg_distrib]; rw [sum_sub_swap_neg]; ring
 
 /-- Mixed horizontal-vertical curvature d-tensor `R_b^a_{ρσ}` (Eq. (209)). -/
-def mixedCurvR (b a rho sigma : Fin n) : ℝ :=
+@[nolint defsWithUnderscore] def mixedCurvR (b a rho sigma : Fin n) : ℝ :=
   adaptedDeriv N (fun q ↦ dConnTildeL γ N f q a b rho) sigma p -
     adaptedDeriv N (fun q ↦ dConnTildeL γ N f q a b sigma) rho p +
     ∑ c : Fin n, (dConnTildeL γ N f p c b rho * dConnTildeL γ N f p a c sigma -
@@ -125,7 +125,7 @@ theorem mixedCurvR_antisymm (b a rho sigma : Fin n) :
     Finset.sum_neg_distrib]; rw [sum_sub_swap_neg]; ring
 
 /-- Mixed torsion d-tensor `P^b_{ρd} = ∂̄_d N^b_ρ - L̃^b_{dρ}` appearing in Eqs. (210)--(211). -/
-def mixedTorsionP (b rho d : Fin n) : ℝ :=
+@[nolint defsWithUnderscore] def mixedTorsionP (b rho d : Fin n) : ℝ :=
   vertPartial (fun q ↦ N q b rho) d p - dConnTildeL γ N f p b d rho
 
 /-- Definitional formula for `mixedTorsionP`. -/
@@ -133,7 +133,7 @@ theorem mixedTorsionP_def (b rho d : Fin n) : mixedTorsionP γ N f p b rho d =
     vertPartial (fun q ↦ N q b rho) d p - dConnTildeL γ N f p b d rho := by rfl
 
 /-- Horizontal covariant derivative `C̃^μ_{νd|ρ}` of `C̃` (Eq. (210)). -/
-def tildeCHorizCovDeriv (mu nu d rho : Fin n) : ℝ :=
+@[nolint defsWithUnderscore] def tildeCHorizCovDeriv (mu nu d rho : Fin n) : ℝ :=
   adaptedDeriv N (fun q ↦ dConnTildeC f q mu nu d) rho p +
     ∑ k : Fin n, dConnL γ N f p mu k rho * dConnTildeC f p k nu d -
     ∑ k : Fin n, dConnL γ N f p k nu rho * dConnTildeC f p mu k d -
@@ -147,7 +147,7 @@ theorem tildeCHorizCovDeriv_def (mu nu d rho : Fin n) : tildeCHorizCovDeriv γ N
       ∑ b : Fin n, dConnTildeL γ N f p b d rho * dConnTildeC f p mu nu b := by rfl
 
 /-- Horizontal covariant derivative `C^a_{bd|ρ}` of `C` (Eq. (211)). -/
-def dConnCHorizCovDeriv (a b d rho : Fin n) : ℝ :=
+@[nolint defsWithUnderscore] def dConnCHorizCovDeriv (a b d rho : Fin n) : ℝ :=
   adaptedDeriv N (fun q ↦ dConnC γ f q a b d) rho p +
     ∑ e : Fin n, dConnTildeL γ N f p a e rho * dConnC γ f p e b d -
     ∑ e : Fin n, dConnTildeL γ N f p e b rho * dConnC γ f p a e d -
@@ -161,7 +161,7 @@ theorem dConnCHorizCovDeriv_def (a b d rho : Fin n) : dConnCHorizCovDeriv γ N f
       ∑ e : Fin n, dConnTildeL γ N f p e d rho * dConnC γ f p a b e := by rfl
 
 /-- Mixed horizontal curvature d-tensor `P_ν^μ_{ρd}` (Eq. (210)). -/
-def horizCurvP (nu mu rho d : Fin n) : ℝ :=
+@[nolint defsWithUnderscore] def horizCurvP (nu mu rho d : Fin n) : ℝ :=
   vertPartial (fun q ↦ dConnL γ N f q mu nu rho) d p - tildeCHorizCovDeriv γ N f p mu nu d rho +
     ∑ b : Fin n, dConnTildeC f p mu nu b * mixedTorsionP γ N f p b rho d
 
@@ -171,7 +171,7 @@ theorem horizCurvP_def (nu mu rho d : Fin n) : horizCurvP γ N f p nu mu rho d =
       ∑ b : Fin n, dConnTildeC f p mu nu b * mixedTorsionP γ N f p b rho d := by rfl
 
 /-- Mixed vertical curvature d-tensor `P_b^a_{ρd}` (Eq. (211)). -/
-def vertCurvP (b a rho d : Fin n) : ℝ :=
+@[nolint defsWithUnderscore] def vertCurvP (b a rho d : Fin n) : ℝ :=
   vertPartial (fun q ↦ dConnTildeL γ N f q a b rho) d p - dConnCHorizCovDeriv γ N f p a b d rho +
     ∑ c : Fin n, dConnC γ f p a b c * mixedTorsionP γ N f p c rho d
 
@@ -181,6 +181,7 @@ theorem vertCurvP_def (b a rho d : Fin n) : vertCurvP γ N f p b a rho d =
       ∑ c : Fin n, dConnC γ f p a b c * mixedTorsionP γ N f p c rho d := by rfl
 
 /-- Mixed vertical-horizontal curvature d-tensor `S_ν^μ_{ab}` (Eq. (212)). -/
+@[nolint defsWithUnderscore]
 def horizCurvS (nu mu a b : Fin n) : ℝ :=
   vertPartial (fun q ↦ dConnTildeC f q mu nu a) b p -
     vertPartial (fun q ↦ dConnTildeC f q mu nu b) a p +
@@ -200,6 +201,7 @@ theorem horizCurvS_antisymm (nu mu a b : Fin n) :
   simp only [horizCurvS_def]; rw [sum_sub_swap_neg]; ring
 
 /-- Vertical curvature d-tensor `S_b^a_{cd}` (Eq. (213)). -/
+@[nolint defsWithUnderscore]
 def vertCurvS (b a c d : Fin n) : ℝ :=
   vertPartial (fun q ↦ dConnC γ f q a b c) d p - vertPartial (fun q ↦ dConnC γ f q a b d) c p +
     ∑ e : Fin n, (dConnC γ f p e b c * dConnC γ f p a e d -
@@ -228,6 +230,7 @@ variable (γ : EuclideanSpace ℝ (Fin n) →
   (x : EuclideanSpace ℝ (Fin n))
 
 /-- Riemann curvature tensor `K_ν^μ_{ρσ}` of the base metric `γ` (Eq. (227)). -/
+@[nolint defsWithUnderscore]
 def baseRiemannK (nu mu rho sigma : Fin n) : ℝ :=
   partialDeriv (fun z ↦ baseChristoffel γ z mu rho nu) x sigma -
     partialDeriv (fun z ↦ baseChristoffel γ z mu sigma nu) x rho +
@@ -258,6 +261,7 @@ variable (γ : EuclideanSpace ℝ (Fin n) →
   (p : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n))
 
 /-- Linear conformal curvature correction `𝓛_ν^μ_{ρσ}` (Eqs. (228)--(229)). -/
+@[nolint defsWithUnderscore]
 def curvDecompL (nu mu rho sigma : Fin n) : ℝ :=
   ((if mu = rho then 1 else 0) * adaptedDeriv N (adaptedDeriv N f nu) sigma p -
       (if mu = sigma then 1 else 0) * adaptedDeriv N (adaptedDeriv N f nu) rho p) +
@@ -306,6 +310,7 @@ theorem curvDecompL_def (nu mu rho sigma : Fin n) : curvDecompL γ N f p nu mu r
         vertPartial f c p := by rfl
 
 /-- Quadratic conformal curvature correction `M_ν^μ_{ρσ}` (Eq. (230)). -/
+@[nolint defsWithUnderscore]
 def curvDecompM (nu mu rho sigma : Fin n) : ℝ :=
   ((if mu = sigma then 1 else 0) * adaptedDeriv N f rho p -
       (if mu = rho then 1 else 0) * adaptedDeriv N f sigma p) * adaptedDeriv N f nu p +
@@ -330,6 +335,7 @@ theorem curvDecompM_def (nu mu rho sigma : Fin n) : curvDecompM γ N f p nu mu r
           metricInv γ p.1 k lam * adaptedDeriv N f k p * adaptedDeriv N f lam p := by rfl
 
 /-- Linear mixed curvature decomposition piece `𝓛̃_b^a_{ρσ}` (Eqs. (231)--(232)). -/
+@[nolint defsWithUnderscore]
 def curvDecompTildeL (b a rho sigma : Fin n) : ℝ :=
   (adaptedDeriv N (fun q ↦ vertPartial (fun r ↦ N r a rho) b q) sigma p -
       adaptedDeriv N (fun q ↦ vertPartial (fun r ↦ N r a sigma) b q) rho p) +
@@ -374,6 +380,7 @@ theorem curvDecompTildeL_def (b a rho sigma : Fin n) : curvDecompTildeL γ N f p
         metricMatrix γ p.1 b c * metricInv γ p.1 a d * vertPartial f d p := by rfl
 
 /-- Quadratic mixed curvature decomposition piece `M̃_b^a_{ρσ}` (Eqs. (233)--(235)). -/
+@[nolint defsWithUnderscore]
 def curvDecompTildeM (b a rho sigma : Fin n) : ℝ :=
   ∑ c : Fin n, (vertPartial (fun r ↦ N r c rho) b p * vertPartial (fun r ↦ N r a sigma) c p -
       vertPartial (fun r ↦ N r c sigma) b p * vertPartial (fun r ↦ N r a rho) c p) +

@@ -52,23 +52,22 @@ the Lu–Hunt–Ott reservoir computer (RC) foundations used in Flynn, Tsachouri
    `ODE.flowOfLinearGrowth` agreeing with `closedLoopTrajectory` on `unitCube` for $t \ge 0$ with
    exact equilibrium characterization `closedLoopField ... e = 0` everywhere on $\mathbb{R}^N$.
 
-## Source correspondence
+## Source correspondence (`MAIN_rev2_2.tex`)
 
-All references below refer to `MAIN_rev2_2.tex`:
-* `\label{sec:RCintro}`, `\label{app:RCdesign}`: `realSpectralRadius_smul`,
+* Sec. II.B, Appendix A (lines 175, 924): `realSpectralRadius_smul`,
   `rescaledReservoirMatrix`, `realSpectralRadius_rescaledReservoirMatrix`.
-* `\label{sec:RCintro}`, Eqs. (1)–(2): `openLoopField`, `lipschitz_openLoopField`,
+* Sec. II.B, Eqs. (1)–(2) (lines 170–171): `openLoopField`, `lipschitz_openLoopField`,
   `openLoopTrajectory`, `hasDerivAt_openLoopTrajectory`, `eq_openLoopTrajectory`,
   `openLoopTrajectory_zero_input`, `abs_openLoopTrajectory_lt_one`.
-* `\label{sec:RCintro}`, Eqs. (3)–(5): `sqVec`, `qFeature`, `readoutLinear`, `readoutSquare`,
+* Sec. II.B, Eqs. (3)–(5) (lines 181–192): `sqVec`, `qFeature`, `readoutLinear`, `readoutSquare`,
   `blockReadoutMatrix`, `psiHat`, `psiHat_eq_add`.
-* `\label{sec:RCintro}`, Eqs. (6)–(9): `sampleMatrix`, `rcRidgeObj`, `rcRidgeSolution`,
+* Sec. II.B, Eqs. (6)–(9) (lines 198–220): `sampleMatrix`, `rcRidgeObj`, `rcRidgeSolution`,
   `rcRidgeSolution_eq_ridgeLeastSquares`, `isMinOn_rcRidgeObj_univ_iff_eq_rcRidgeSolution`.
-* `\label{sec:RCintro}`, Eqs. (10)–(12): `closedLoopField`, `closedLoopTrajectory`,
+* Sec. II.B, Eqs. (10)–(12) (lines 226–233): `closedLoopField`, `closedLoopTrajectory`,
   `closedLoopPrediction`, `norm_closedLoopField_le`, `closedLoopFlow`,
   `closedLoopFlow_eq_closedLoopTrajectory`, `isStationaryPt_closedLoopFlow_iff`,
   `isStationaryPt_closedLoopFlow_zero`.
-* `\label{sec:trainingMFRC}`, Eqs. (13)–(14) and multi-attractor extension: `rcRidgeObjTwo`,
+* Sec. II.C, Eqs. (13)–(14) (lines 261–269) and multi-attractor extension: `rcRidgeObjTwo`,
   `isMinOn_rcRidgeObjTwo_univ_iff`, `flattenSamples`, `rcRidgeObjMulti`,
   `isMinOn_rcRidgeObjMulti_univ_iff`.
 
@@ -77,7 +76,7 @@ All references below refer to `MAIN_rev2_2.tex`:
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2305_05799
 
@@ -137,11 +136,12 @@ noncomputable def rescaledReservoirMatrix {N : ℕ} (ρ : ℝ)
 
 /-- Definitional equality for `rescaledReservoirMatrix`. -/
 lemma rescaledReservoirMatrix_def {N : ℕ} (ρ : ℝ) (M : Matrix (Fin N) (Fin N) ℝ) :
-    rescaledReservoirMatrix ρ M = ρ • (M.realSpectralRadius⁻¹ • M) := rfl
+    rescaledReservoirMatrix ρ M = ρ • (M.realSpectralRadius⁻¹ • M) := by rfl
 
 /-- Entrywise evaluation of `rescaledReservoirMatrix`. -/
 @[simp] lemma rescaledReservoirMatrix_apply {N : ℕ} (ρ : ℝ) (M : Matrix (Fin N) (Fin N) ℝ)
-    (i j : Fin N) : rescaledReservoirMatrix ρ M i j = ρ * (M.realSpectralRadius⁻¹ * M i j) := rfl
+    (i j : Fin N) : rescaledReservoirMatrix ρ M i j = ρ * (M.realSpectralRadius⁻¹ * M i j) := by
+  rfl
 
 /-- Writing `rescaledReservoirMatrix` as `(ρ / M.realSpectralRadius) • M`. -/
 theorem rescaledReservoirMatrix_eq_smul {N : ℕ} (ρ : ℝ) (M : Matrix (Fin N) (Fin N) ℝ) :
@@ -167,11 +167,11 @@ noncomputable def sqVec {N : ℕ} (r : EuclideanSpace ℝ (Fin N)) : EuclideanSp
 
 /-- Definitional equality for `sqVec`. -/
 lemma sqVec_def {N : ℕ} (r : EuclideanSpace ℝ (Fin N)) :
-    sqVec r = (EuclideanSpace.equiv (Fin N) ℝ).symm fun i ↦ r i ^ 2 := rfl
+    sqVec r = (EuclideanSpace.equiv (Fin N) ℝ).symm fun i ↦ r i ^ 2 := by rfl
 
 /-- Coordinate evaluation of `sqVec`. -/
 @[simp] lemma sqVec_apply {N : ℕ} (r : EuclideanSpace ℝ (Fin N)) (i : Fin N) :
-    sqVec r i = r i ^ 2 := rfl
+    sqVec r i = r i ^ 2 := by rfl
 
 /-- Negating the state leaves `sqVec` unchanged. -/
 @[simp] lemma sqVec_neg {N : ℕ} (r : EuclideanSpace ℝ (Fin N)) : sqVec (-r) = sqVec r := by
@@ -194,15 +194,15 @@ noncomputable def qFeature {N : ℕ} (r : EuclideanSpace ℝ (Fin N)) :
 /-- Definitional equality for `qFeature`. -/
 lemma qFeature_def {N : ℕ} (r : EuclideanSpace ℝ (Fin N)) :
     qFeature r = (EuclideanSpace.equiv (Fin N ⊕ Fin N) ℝ).symm
-      (Sum.elim (fun i ↦ r i) (fun i ↦ r i ^ 2)) := rfl
+      (Sum.elim (fun i ↦ r i) (fun i ↦ r i ^ 2)) := by rfl
 
 /-- Evaluation of `qFeature` on `Sum.inl i`. -/
 @[simp] lemma qFeature_apply_inl {N : ℕ} (r : EuclideanSpace ℝ (Fin N)) (i : Fin N) :
-    qFeature r (Sum.inl i) = r i := rfl
+    qFeature r (Sum.inl i) = r i := by rfl
 
 /-- Evaluation of `qFeature` on `Sum.inr i`. -/
 @[simp] lemma qFeature_apply_inr {N : ℕ} (r : EuclideanSpace ℝ (Fin N)) (i : Fin N) :
-    qFeature r (Sum.inr i) = r i ^ 2 := rfl
+    qFeature r (Sum.inr i) = r i ^ 2 := by rfl
 
 /-- `qFeature` vanishes at the origin. -/
 @[simp] lemma qFeature_zero {N : ℕ} : qFeature (0 : EuclideanSpace ℝ (Fin N)) = 0 := by
@@ -227,11 +227,11 @@ def readoutLinear {D N : ℕ} (Wout : Matrix (Fin D) (Fin N ⊕ Fin N) ℝ) :
 
 /-- Definitional equality for `readoutLinear`. -/
 lemma readoutLinear_def {D N : ℕ} (Wout : Matrix (Fin D) (Fin N ⊕ Fin N) ℝ) :
-    readoutLinear Wout = Matrix.of fun i j ↦ Wout i (Sum.inl j) := rfl
+    readoutLinear Wout = Matrix.of fun i j ↦ Wout i (Sum.inl j) := by rfl
 
 /-- Entrywise evaluation of `readoutLinear`. -/
 @[simp] lemma readoutLinear_apply {D N : ℕ} (Wout : Matrix (Fin D) (Fin N ⊕ Fin N) ℝ)
-    (i : Fin D) (j : Fin N) : readoutLinear Wout i j = Wout i (Sum.inl j) := rfl
+    (i : Fin D) (j : Fin N) : readoutLinear Wout i j = Wout i (Sum.inl j) := by rfl
 
 /-- Quadratic readout block $\mathbf{W}_{\mathrm{out}}^{(2)}$ from the right `Fin N` columns. -/
 def readoutSquare {D N : ℕ} (Wout : Matrix (Fin D) (Fin N ⊕ Fin N) ℝ) :
@@ -239,11 +239,11 @@ def readoutSquare {D N : ℕ} (Wout : Matrix (Fin D) (Fin N ⊕ Fin N) ℝ) :
 
 /-- Definitional equality for `readoutSquare`. -/
 lemma readoutSquare_def {D N : ℕ} (Wout : Matrix (Fin D) (Fin N ⊕ Fin N) ℝ) :
-    readoutSquare Wout = Matrix.of fun i j ↦ Wout i (Sum.inr j) := rfl
+    readoutSquare Wout = Matrix.of fun i j ↦ Wout i (Sum.inr j) := by rfl
 
 /-- Entrywise evaluation of `readoutSquare`. -/
 @[simp] lemma readoutSquare_apply {D N : ℕ} (Wout : Matrix (Fin D) (Fin N ⊕ Fin N) ℝ)
-    (i : Fin D) (j : Fin N) : readoutSquare Wout i j = Wout i (Sum.inr j) := rfl
+    (i : Fin D) (j : Fin N) : readoutSquare Wout i j = Wout i (Sum.inr j) := by rfl
 
 /-- Horizontal block concatenation $[W_1 \mid W_2]$ forming a readout matrix. -/
 def blockReadoutMatrix {D N : ℕ} (W1 W2 : Matrix (Fin D) (Fin N) ℝ) :
@@ -251,15 +251,15 @@ def blockReadoutMatrix {D N : ℕ} (W1 W2 : Matrix (Fin D) (Fin N) ℝ) :
 
 /-- Definitional equality for `blockReadoutMatrix`. -/
 lemma blockReadoutMatrix_def {D N : ℕ} (W1 W2 : Matrix (Fin D) (Fin N) ℝ) :
-    blockReadoutMatrix W1 W2 = Matrix.of fun i ↦ Sum.elim (W1 i) (W2 i) := rfl
+    blockReadoutMatrix W1 W2 = Matrix.of fun i ↦ Sum.elim (W1 i) (W2 i) := by rfl
 
 /-- Entrywise evaluation of `blockReadoutMatrix` on left-block columns. -/
 @[simp] lemma blockReadoutMatrix_apply_inl {D N : ℕ} (W1 W2 : Matrix (Fin D) (Fin N) ℝ)
-    (i : Fin D) (j : Fin N) : blockReadoutMatrix W1 W2 i (Sum.inl j) = W1 i j := rfl
+    (i : Fin D) (j : Fin N) : blockReadoutMatrix W1 W2 i (Sum.inl j) = W1 i j := by rfl
 
 /-- Entrywise evaluation of `blockReadoutMatrix` on right-block columns. -/
 @[simp] lemma blockReadoutMatrix_apply_inr {D N : ℕ} (W1 W2 : Matrix (Fin D) (Fin N) ℝ)
-    (i : Fin D) (j : Fin N) : blockReadoutMatrix W1 W2 i (Sum.inr j) = W2 i j := rfl
+    (i : Fin D) (j : Fin N) : blockReadoutMatrix W1 W2 i (Sum.inr j) = W2 i j := by rfl
 
 /-- Extracting the linear block of `blockReadoutMatrix W1 W2` recovers `W1`. -/
 @[simp] lemma readoutLinear_blockReadoutMatrix {D N : ℕ} (W1 W2 : Matrix (Fin D) (Fin N) ℝ) :
@@ -307,7 +307,7 @@ noncomputable def psiHat {D N : ℕ} (Wout : Matrix (Fin D) (Fin N ⊕ Fin N) �
 
 /-- Definitional equality for `psiHat`. -/
 lemma psiHat_def {D N : ℕ} (Wout : Matrix (Fin D) (Fin N ⊕ Fin N) ℝ)
-    (r : EuclideanSpace ℝ (Fin N)) : psiHat Wout r = Wout.toEuclideanLin (qFeature r) := rfl
+    (r : EuclideanSpace ℝ (Fin N)) : psiHat Wout r = Wout.toEuclideanLin (qFeature r) := by rfl
 
 /-- Coordinate evaluation of `psiHat`. -/
 @[simp] lemma psiHat_apply {D N : ℕ} (Wout : Matrix (Fin D) (Fin N ⊕ Fin N) ℝ)
@@ -364,11 +364,11 @@ def sampleMatrix {p : Type*} {M : ℕ} (X : Fin M → EuclideanSpace ℝ p) :
 
 /-- Definitional equality for `sampleMatrix`. -/
 lemma sampleMatrix_def {p : Type*} {M : ℕ} (X : Fin M → EuclideanSpace ℝ p) :
-    sampleMatrix X = Matrix.of fun i k ↦ X k i := rfl
+    sampleMatrix X = Matrix.of fun i k ↦ X k i := by rfl
 
 /-- Entrywise evaluation of `sampleMatrix`. -/
 @[simp] lemma sampleMatrix_apply {p : Type*} {M : ℕ}
-    (X : Fin M → EuclideanSpace ℝ p) (i : p) (k : Fin M) : sampleMatrix X i k = X k i := rfl
+    (X : Fin M → EuclideanSpace ℝ p) (i : p) (k : Fin M) : sampleMatrix X i k = X k i := by rfl
 
 /-- `sampleMatrix` vanishes when the sample family is zero. -/
 @[simp] lemma sampleMatrix_zero {p : Type*} {M : ℕ} :
@@ -436,7 +436,7 @@ lemma rcRidgeObj_def {p : Type*} [Fintype p] [DecidableEq p] {D M : ℕ} (c : �
     (X : Fin M → EuclideanSpace ℝ p) (Y : Fin M → EuclideanSpace ℝ (Fin D)) (β : ℝ)
     (W : Matrix (Fin D) p ℝ) :
     rcRidgeObj c X Y β W =
-      c * (∑ k : Fin M, ‖W.toEuclideanLin (X k) - Y k‖ ^ 2 + β * ‖W‖ ^ 2) := rfl
+      c * (∑ k : Fin M, ‖W.toEuclideanLin (X k) - Y k‖ ^ 2 + β * ‖W‖ ^ 2) := by rfl
 
 /-- With zero samples, `rcRidgeObj` reduces to the scaled regularization penalty. -/
 @[simp] lemma rcRidgeObj_zero_samples {p : Type*} [Fintype p] [DecidableEq p] {D : ℕ} (c : ℝ)
@@ -481,7 +481,7 @@ noncomputable def rcRidgeSolution {p : Type*} [Fintype p] [DecidableEq p] {D M :
 lemma rcRidgeSolution_def {p : Type*} [Fintype p] [DecidableEq p] {D M : ℕ}
     (X : Fin M → EuclideanSpace ℝ p) (Y : Fin M → EuclideanSpace ℝ (Fin D)) (β : ℝ) :
     rcRidgeSolution X Y β = sampleMatrix Y * (sampleMatrix X)ᵀ *
-      (sampleMatrix X * (sampleMatrix X)ᵀ + β • (1 : Matrix p p ℝ))⁻¹ := rfl
+      (sampleMatrix X * (sampleMatrix X)ᵀ + β • (1 : Matrix p p ℝ))⁻¹ := by rfl
 
 /-- With zero samples, `rcRidgeSolution` is the zero matrix. -/
 @[simp] lemma rcRidgeSolution_zero_samples {p : Type*} [Fintype p] [DecidableEq p] {D : ℕ}
@@ -576,7 +576,7 @@ lemma rcRidgeObjTwo_def {p : Type*} [Fintype p] [DecidableEq p] {D K1 K2 : ℕ} 
     (β : ℝ) (W : Matrix (Fin D) p ℝ) :
     rcRidgeObjTwo c XA YA XB YB β W =
       c * (∑ k : Fin K1, ‖W.toEuclideanLin (XA k) - YA k‖ ^ 2 +
-        ∑ k : Fin K2, ‖W.toEuclideanLin (XB k) - YB k‖ ^ 2 + β * ‖W‖ ^ 2) := rfl
+        ∑ k : Fin K2, ‖W.toEuclideanLin (XB k) - YB k‖ ^ 2 + β * ‖W‖ ^ 2) := by rfl
 
 /-- The two-attractor ridge objective equals the single-attractor objective on `Fin.append`. -/
 @[simp] theorem rcRidgeObjTwo_eq_append {p : Type*} [Fintype p] [DecidableEq p] {D K1 K2 : ℕ}
@@ -638,7 +638,7 @@ def flattenSamples {α : Type*} {n M : ℕ} (X : Fin n → Fin M → α) : Fin (
 
 /-- Definitional equality for `flattenSamples`. -/
 lemma flattenSamples_def {α : Type*} {n M : ℕ} (X : Fin n → Fin M → α) :
-    flattenSamples X = fun idx ↦ X (finProdFinEquiv.symm idx).1 (finProdFinEquiv.symm idx).2 :=
+    flattenSamples X = fun idx ↦ X (finProdFinEquiv.symm idx).1 (finProdFinEquiv.symm idx).2 := by
   rfl
 
 /-- Evaluation of `flattenSamples` on `finProdFinEquiv (j, k)`. -/
@@ -657,7 +657,7 @@ lemma rcRidgeObjMulti_def {p : Type*} [Fintype p] [DecidableEq p] {D n M : ℕ} 
     (X : Fin n → Fin M → EuclideanSpace ℝ p) (Y : Fin n → Fin M → EuclideanSpace ℝ (Fin D))
     (β : ℝ) (W : Matrix (Fin D) p ℝ) :
     rcRidgeObjMulti c X Y β W =
-      c * (∑ j : Fin n, ∑ k : Fin M, ‖W.toEuclideanLin (X j k) - Y j k‖ ^ 2 + β * ‖W‖ ^ 2) :=
+      c * (∑ j : Fin n, ∑ k : Fin M, ‖W.toEuclideanLin (X j k) - Y j k‖ ^ 2 + β * ‖W‖ ^ 2) := by
   rfl
 
 /-- Reindexing equates `rcRidgeObjMulti` with `rcRidgeObj` on `flattenSamples`. -/
@@ -723,7 +723,7 @@ noncomputable def rcReadoutMatrix {N D M : ℕ}
 /-- Definitional equality for `rcReadoutMatrix`. -/
 lemma rcReadoutMatrix_def {N D M : ℕ}
     (r : Fin M → EuclideanSpace ℝ (Fin N)) (u : Fin M → EuclideanSpace ℝ (Fin D)) (β : ℝ) :
-    rcReadoutMatrix r u β = rcRidgeSolution (fun k ↦ qFeature (r k)) u β := rfl
+    rcReadoutMatrix r u β = rcRidgeSolution (fun k ↦ qFeature (r k)) u β := by rfl
 
 /-- Zero target samples yield the zero trained readout matrix. -/
 @[simp] lemma rcReadoutMatrix_zero_targets {N D M : ℕ}
@@ -767,14 +767,14 @@ lemma openLoopField_def {N D : ℕ} (γ σ : ℝ) (M : Matrix (Fin N) (Fin N) �
     (Win : Matrix (Fin N) (Fin D) ℝ) (u : ℝ → EuclideanSpace ℝ (Fin D))
     (t : ℝ) (r : EuclideanSpace ℝ (Fin N)) :
     openLoopField γ σ M Win u t r = (EuclideanSpace.equiv (Fin N) ℝ).symm fun i ↦
-      γ * (-r i + Real.tanh ((M.toEuclideanLin r) i + σ * (Win.toEuclideanLin (u t)) i)) := rfl
+      γ * (-r i + Real.tanh ((M.toEuclideanLin r) i + σ * (Win.toEuclideanLin (u t)) i)) := by rfl
 
 /-- Coordinatewise evaluation of `openLoopField`. -/
 @[simp] lemma openLoopField_apply {N D : ℕ} (γ σ : ℝ) (M : Matrix (Fin N) (Fin N) ℝ)
     (Win : Matrix (Fin N) (Fin D) ℝ) (u : ℝ → EuclideanSpace ℝ (Fin D))
     (t : ℝ) (r : EuclideanSpace ℝ (Fin N)) (i : Fin N) :
     openLoopField γ σ M Win u t r i =
-      γ * (-r i + Real.tanh ((M.toEuclideanLin r) i + σ * (Win.toEuclideanLin (u t)) i)) := rfl
+      γ * (-r i + Real.tanh ((M.toEuclideanLin r) i + σ * (Win.toEuclideanLin (u t)) i)) := by rfl
 
 /-- Under zero driving input, `openLoopField` vanishes at the origin. -/
 @[simp] lemma openLoopField_zero_input_zero {N D : ℕ} (γ σ : ℝ)
@@ -865,7 +865,7 @@ noncomputable def openLoopTrajectory {N D : ℕ} (γ σ : ℝ) (M : Matrix (Fin 
 lemma openLoopTrajectory_def {N D : ℕ} (γ σ : ℝ) (M : Matrix (Fin N) (Fin N) ℝ)
     (Win : Matrix (Fin N) (Fin D) ℝ) (u : ℝ → EuclideanSpace ℝ (Fin D)) (t : ℝ) :
     openLoopTrajectory γ σ M Win u t =
-      ODE.nonautFlowGlobal (openLoopField γ σ M Win u) 0 0 t := rfl
+      ODE.nonautFlowGlobal (openLoopField γ σ M Win u) 0 0 t := by rfl
 
 /-- Initial condition $\boldsymbol{r}(0) = \boldsymbol{0}$ for `openLoopTrajectory`. -/
 @[simp] theorem openLoopTrajectory_zero {N D : ℕ} (γ σ : ℝ) (M : Matrix (Fin N) (Fin N) ℝ)
@@ -942,31 +942,31 @@ section ClosedLoopRC
 def unitCube (N : ℕ) : Set (EuclideanSpace ℝ (Fin N)) := {r | ∀ i : Fin N, |r i| ≤ 1}
 
 /-- Definitional equality for `unitCube`. -/
-lemma unitCube_def (N : ℕ) : unitCube N = {r | ∀ i : Fin N, |r i| ≤ 1} := rfl
+lemma unitCube_def (N : ℕ) : unitCube N = {r | ∀ i : Fin N, |r i| ≤ 1} := by rfl
 
 /-- Membership characterization for `unitCube`. -/
 @[simp] lemma mem_unitCube {N : ℕ} {r : EuclideanSpace ℝ (Fin N)} :
-    r ∈ unitCube N ↔ ∀ i : Fin N, |r i| ≤ 1 := Iff.rfl
+    r ∈ unitCube N ↔ ∀ i : Fin N, |r i| ≤ 1 := by exact Iff.rfl
 
 /-- Open unit cube $(-1, 1)^N$ in `EuclideanSpace ℝ (Fin N)`. -/
 def openUnitCube (N : ℕ) : Set (EuclideanSpace ℝ (Fin N)) := {r | ∀ i : Fin N, |r i| < 1}
 
 /-- Definitional equality for `openUnitCube`. -/
-lemma openUnitCube_def (N : ℕ) : openUnitCube N = {r | ∀ i : Fin N, |r i| < 1} := rfl
+lemma openUnitCube_def (N : ℕ) : openUnitCube N = {r | ∀ i : Fin N, |r i| < 1} := by rfl
 
 /-- Membership characterization for `openUnitCube`. -/
 @[simp] lemma mem_openUnitCube {N : ℕ} {r : EuclideanSpace ℝ (Fin N)} :
-    r ∈ openUnitCube N ↔ ∀ i : Fin N, |r i| < 1 := Iff.rfl
+    r ∈ openUnitCube N ↔ ∀ i : Fin N, |r i| < 1 := by exact Iff.rfl
 
 /-- Open coordinate box $(-2, 2)^N$ containing `unitCube N`. -/
 def openBox2 (N : ℕ) : Set (EuclideanSpace ℝ (Fin N)) := {r | ∀ i : Fin N, |r i| < 2}
 
 /-- Definitional equality for `openBox2`. -/
-lemma openBox2_def (N : ℕ) : openBox2 N = {r | ∀ i : Fin N, |r i| < 2} := rfl
+lemma openBox2_def (N : ℕ) : openBox2 N = {r | ∀ i : Fin N, |r i| < 2} := by rfl
 
 /-- Membership characterization for `openBox2`. -/
 @[simp] lemma mem_openBox2 {N : ℕ} {r : EuclideanSpace ℝ (Fin N)} :
-    r ∈ openBox2 N ↔ ∀ i : Fin N, |r i| < 2 := Iff.rfl
+    r ∈ openBox2 N ↔ ∀ i : Fin N, |r i| < 2 := by exact Iff.rfl
 
 /-- The origin belongs to `openUnitCube N`. -/
 lemma zero_mem_openUnitCube {N : ℕ} :
@@ -1049,7 +1049,7 @@ lemma closedLoopField_def {N D : ℕ} (γ σ : ℝ) (M : Matrix (Fin N) (Fin N) 
     (r : EuclideanSpace ℝ (Fin N)) :
     closedLoopField γ σ M Win Wout r = (EuclideanSpace.equiv (Fin N) ℝ).symm fun i ↦
       γ * (-r i + Real.tanh ((M.toEuclideanLin r) i +
-        σ * (Win.toEuclideanLin (psiHat Wout r)) i)) := rfl
+        σ * (Win.toEuclideanLin (psiHat Wout r)) i)) := by rfl
 
 /-- Coordinatewise evaluation of `closedLoopField`. -/
 @[simp] lemma closedLoopField_apply {N D : ℕ} (γ σ : ℝ) (M : Matrix (Fin N) (Fin N) ℝ)
@@ -1057,7 +1057,7 @@ lemma closedLoopField_def {N D : ℕ} (γ σ : ℝ) (M : Matrix (Fin N) (Fin N) 
     (r : EuclideanSpace ℝ (Fin N)) (i : Fin N) :
     closedLoopField γ σ M Win Wout r i =
       γ * (-r i + Real.tanh ((M.toEuclideanLin r) i +
-        σ * (Win.toEuclideanLin (psiHat Wout r)) i)) := rfl
+        σ * (Win.toEuclideanLin (psiHat Wout r)) i)) := by rfl
 
 /-- The origin is an equilibrium of `closedLoopField`. -/
 @[simp] theorem isZero_closedLoopField_zero {N D : ℕ} (γ σ : ℝ)
@@ -1070,7 +1070,7 @@ theorem closedLoopField_eq_openLoopField {N D : ℕ} (γ σ : ℝ) (M : Matrix (
     (Win : Matrix (Fin N) (Fin D) ℝ) (Wout : Matrix (Fin D) (Fin N ⊕ Fin N) ℝ)
     (r : EuclideanSpace ℝ (Fin N)) :
     closedLoopField γ σ M Win Wout r =
-      openLoopField γ σ M Win (fun _ ↦ psiHat Wout r) 0 r := rfl
+      openLoopField γ σ M Win (fun _ ↦ psiHat Wout r) 0 r := by rfl
 
 /-- `closedLoopField` is real-analytic ($C^\omega$) on `EuclideanSpace ℝ (Fin N)`. -/
 theorem contDiff_top_closedLoopField {N D : ℕ} (γ σ : ℝ) (M : Matrix (Fin N) (Fin N) ℝ)
@@ -1166,7 +1166,7 @@ lemma closedLoopTrajectory_def {N D : ℕ} (γ σ : ℝ) (M : Matrix (Fin N) (Fi
     closedLoopTrajectory γ σ M Win Wout r₀ t =
       @dite _ (0 < γ ∧ r₀ ∈ unitCube N) (Classical.propDecidable _)
         (fun h ↦ Classical.choose (existsUnique_globalForward_closedLoop h.1 σ M Win Wout h.2) t)
-        (fun _ ↦ r₀) := rfl
+        (fun _ ↦ r₀) := by rfl
 
 /-- Initial condition $\hat{\boldsymbol{r}}(0) = \boldsymbol{r}_0$ for `closedLoopTrajectory`. -/
 @[simp] theorem closedLoopTrajectory_zero {N D : ℕ} (γ σ : ℝ)
@@ -1296,7 +1296,7 @@ lemma closedLoopPrediction_def {N D : ℕ} (γ σ : ℝ) (M : Matrix (Fin N) (Fi
     (Win : Matrix (Fin N) (Fin D) ℝ) (Wout : Matrix (Fin D) (Fin N ⊕ Fin N) ℝ)
     (r₀ : EuclideanSpace ℝ (Fin N)) (t : ℝ) :
     closedLoopPrediction γ σ M Win Wout r₀ t =
-      psiHat Wout (closedLoopTrajectory γ σ M Win Wout r₀ t) := rfl
+      psiHat Wout (closedLoopTrajectory γ σ M Win Wout r₀ t) := by rfl
 
 /-- Initial prediction equals $\hat{\boldsymbol{\psi}}(\boldsymbol{r}_0)$. -/
 @[simp] lemma closedLoopPrediction_zero {N D : ℕ} (γ σ : ℝ) (M : Matrix (Fin N) (Fin N) ℝ)
@@ -1347,7 +1347,7 @@ lemma closedLoopFlow_def {N D : ℕ} (γ σ : ℝ) (M : Matrix (Fin N) (Fin N) �
     closedLoopFlow γ σ M Win Wout =
       ODE.flowOfLinearGrowth (closedLoopField γ σ M Win Wout)
         (contDiff_closedLoopField γ σ M Win Wout) (abs_nonneg γ) (by positivity)
-        (norm_closedLoopField_le γ σ M Win Wout) :=
+        (norm_closedLoopField_le γ σ M Win Wout) := by
   rfl
 
 /-- At time `t = 0`, `closedLoopFlow` acts as the identity map. -/

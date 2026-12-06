@@ -12,9 +12,9 @@ module
 -/
 
 public import PaperLib.Analysis.Spectral.BanachDualSpectrum
-public import Papers.arxiv_2305_04624.SpectralAsymptotics
 public import Papers.arxiv_2305_04624.WeightedC0Rhaly
 
+import Papers.arxiv_2305_04624.SpectralAsymptotics
 import Mathlib.Analysis.MeanInequalities
 import Mathlib.Analysis.Normed.Algebra.Spectrum
 
@@ -22,7 +22,7 @@ import Mathlib.Analysis.Normed.Algebra.Spectrum
 # Explicit Resolvent Matrix and Spectrum Enclosure of the Rhaly Operator on $c_0(s)$
 
 This module formalizes the lower-triangular inverse matrix representation of
-$(R_a - \lambda I)^{-1}$ and the unconditional spectrum enclosure Theorem `\ref{resolvant}` for
+$(R_a - \lambda I)^{-1}$ and the unconditional spectrum enclosure Theorem 4.8 for
 bounded Rhaly operators on weighted null sequence spaces `SequenceSpace.WeightedC0 s hs ℂ` from
 Section 4 of Patra, Rani, and Mahto (`arXiv:2305.04624` / `arXiv:2305.04624v1`) under standard
 Lean axioms.
@@ -43,8 +43,8 @@ Lean axioms.
 
 ## Source correspondence
 
-* `Manuscript.tex:597-612` and `Manuscript.tex:757` (`\label{main_spectrum}`
-  part (iv)): `closure_range_subset_spectrum_rhalyOp`, `spectrum_rhalyOp_subset`,
+* `Manuscript.tex:597-612` and `Manuscript.tex:757` (Theorem 4.8 and Theorem 4.9(iv)):
+  `closure_range_subset_spectrum_rhalyOp`, `spectrum_rhalyOp_subset`,
   `spectrum_rhalyOp_subset_closedDisk_union`.
 * `Manuscript.tex:633-640`: `rhalyResolventMatrix`,
   `notMem_spectrum_rhalyOp_of_memMatrixClass_resolvent`,

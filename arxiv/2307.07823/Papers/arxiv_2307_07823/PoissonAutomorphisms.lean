@@ -41,7 +41,7 @@ bracket identities for Section 4 of Bakhyt Aitzhanova, Leonid Makar-Limanov, and
 
 Cites `main.tex` (`arXiv:2307.07823v1`):
 
-- Section 4 (`\label{c1}` kernel setup): `poissonVeroneseAutSubgroup`,
+- Section 4 (Corollary 1, `main.tex:560`, kernel setup): `poissonVeroneseAutSubgroup`,
   `modGradedPoissonAlgEquivSubgroup`, `poissonVeroneseRestrictHom`, `poissonScalarAutHom`,
   `ker_poissonVeroneseRestrictHom_eq_range`.
 
@@ -50,7 +50,7 @@ Cites `main.tex` (`arXiv:2307.07823v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2307_07823
 
@@ -60,6 +60,7 @@ open scoped DirectSum
 
 /-- A `K`-algebra automorphism `β` of `FreePoissonAlgebra K σ` is a Poisson automorphism if it
 preserves the canonical Lie-Poisson bracket `FreePoissonAlgebra.bracket K σ`. -/
+@[expose]
 def IsPoissonAlgEquiv (K σ : Type*) [Field K]
     (β : FreePoissonAlgebra K σ ≃ₐ[K] FreePoissonAlgebra K σ) : Prop :=
   LinearMap.IsPoissonAlgHom (FreePoissonAlgebra.bracket K σ) (FreePoissonAlgebra.bracket K σ)
@@ -77,6 +78,7 @@ theorem isPoissonAlgEquiv_iff (K σ : Type*) [Field K]
 
 /-- A `K`-algebra automorphism `α` of the `d`-th Veronese subalgebra of `FreePoissonAlgebra K σ`
 is a Poisson automorphism if it preserves `FreePoissonAlgebra.veroneseBracket K σ d`. -/
+@[expose]
 def IsVeronesePoissonAlgEquiv (K σ : Type*) [Field K] (d : ℕ)
     (α : GradedAlgebra.veroneseSubalgebra (FreePoissonAlgebra.homogeneousSubmodule K σ) d ≃ₐ[K]
       GradedAlgebra.veroneseSubalgebra (FreePoissonAlgebra.homogeneousSubmodule K σ) d) : Prop :=
@@ -98,6 +100,7 @@ theorem isVeronesePoissonAlgEquiv_iff (K σ : Type*) [Field K] (d : ℕ)
 
 /-- The group `\mathrm{Aut}\,P_0` of Poisson `K`-algebra automorphisms of the `d`-th Veronese
 subalgebra `P_0` of `FreePoissonAlgebra K σ`. -/
+@[expose]
 def poissonVeroneseAutSubgroup (K σ : Type*) [Field K] (d : ℕ) :
     Subgroup
       (GradedAlgebra.veroneseSubalgebra (FreePoissonAlgebra.homogeneousSubmodule K σ) d ≃ₐ[K]
@@ -126,6 +129,7 @@ def poissonVeroneseAutSubgroup (K σ : Type*) [Field K] (d : ℕ) :
 /-- A `K`-algebra automorphism `β` of `FreePoissonAlgebra K σ` is a `d`-graded Poisson
 automorphism if it preserves `FreePoissonAlgebra.bracket K σ` and maps every canonical generator
 `FreePoissonAlgebra.of K i` into `FreePoissonAlgebra.modSubmodule K σ d 1`. -/
+@[expose]
 def IsModGradedPoissonAlgEquiv (K σ : Type*) [Field K] (d : ℕ)
     (β : FreePoissonAlgebra K σ ≃ₐ[K] FreePoissonAlgebra K σ) : Prop :=
   IsPoissonAlgEquiv K σ β ∧
@@ -348,6 +352,7 @@ theorem IsModGradedPoissonAlgEquiv.symm {K σ : Type*} [Field K] {d : ℕ}
 
 /-- The group `\mathrm{Aut}_d P` of `d`-graded Poisson `K`-algebra automorphisms of
 `FreePoissonAlgebra K σ`. -/
+@[expose]
 def modGradedPoissonAlgEquivSubgroup (K σ : Type*) [Field K] (d : ℕ) :
     Subgroup (FreePoissonAlgebra K σ ≃ₐ[K] FreePoissonAlgebra K σ) where
   carrier := {β | IsModGradedPoissonAlgEquiv K σ d β}
@@ -368,6 +373,7 @@ def modGradedPoissonAlgEquivSubgroup (K σ : Type*) [Field K] (d : ℕ) :
 /-- The restriction group homomorphism `\psi : \mathrm{Aut}_d P \to \mathrm{Aut}\,P_0` mapping
 each `d`-graded Poisson automorphism of `FreePoissonAlgebra K σ` to its restriction on the `d`-th
 Veronese subalgebra. -/
+@[expose]
 noncomputable def poissonVeroneseRestrictHom (K σ : Type*) [Field K] (d : ℕ) :
     modGradedPoissonAlgEquivSubgroup K σ d →* poissonVeroneseAutSubgroup K σ d where
   toFun β :=
@@ -398,7 +404,7 @@ theorem coe_poissonVeroneseRestrictHom_apply (K σ : Type*) [Field K] (d : ℕ)
     (a : GradedAlgebra.veroneseSubalgebra (FreePoissonAlgebra.homogeneousSubmodule K σ) d) :
     (((poissonVeroneseRestrictHom K σ d β).1 a :
       GradedAlgebra.veroneseSubalgebra (FreePoissonAlgebra.homogeneousSubmodule K σ) d) :
-        FreePoissonAlgebra K σ) = β.1 a.1 :=
+        FreePoissonAlgebra K σ) = β.1 a.1 := by
   rfl
 
 /-! ### 2. Scalar `d`-th-root-of-unity subgroup `E = {λ id : λ^d = 1}` -/
@@ -461,6 +467,7 @@ theorem poissonScalarAlgEquiv_isModGraded (K σ : Type*) [Field K] (d : ℕ)
 
 /-- Group homomorphism embedding the `d`-th roots of unity `rootUnitSubgroup K d` into
 `modGradedPoissonAlgEquivSubgroup K σ d` as `E = {λ id : λ^d = 1}`. -/
+@[expose]
 noncomputable def poissonScalarAutHom (K σ : Type*) [Field K] (d : ℕ) :
     rootUnitSubgroup K d →* modGradedPoissonAlgEquivSubgroup K σ d where
   toFun u := ⟨poissonScalarAlgEquiv K σ d u, poissonScalarAlgEquiv_isModGraded K σ d u⟩
@@ -758,8 +765,9 @@ theorem ker_poissonVeroneseRestrictHom_eq_range (K σ : Type*) [Field K] [Nonemp
     classical
     apply Subtype.ext; apply AlgEquiv.ext; rintro ⟨a, ha⟩
     apply Subtype.ext
-    dsimp only [poissonVeroneseRestrictHom, poissonScalarAutHom, MonoidHom.coe_mk,
-      OneHom.coe_mk, Subgroup.coe_one, AlgEquiv.one_apply, coe_algEquivRestrictSubalgebra_apply]
+    rw [coe_poissonVeroneseRestrictHom_apply]
+    dsimp only [poissonScalarAutHom, MonoidHom.coe_mk, OneHom.coe_mk, Subgroup.coe_one,
+      AlgEquiv.one_apply]
     have hscale_word : ∀ w : FreeMagma σ,
         poissonScalarAlgEquiv K σ d u
             (SymmetricAlgebra.ι K (FreeLieAlgebra K σ) (TauCeti.FreeLieAlgebra.word K w)) =

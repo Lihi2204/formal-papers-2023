@@ -26,7 +26,6 @@ Four minor statement discrepancies in the compiled source text are documented in
 
 | Module | Paper Section(s) | Main Contents |
 | :--- | :--- | :--- |
-| `Papers/arxiv_2308_00434.lean` | All | Root umbrella importing all 15 leaf modules |
 | [`Defs.lean`](Papers/arxiv_2308_00434/Defs.lean) | Sec. 2, App. A | `CongestionGame`, Wardrop equilibria, Beckmann potential, active regimes, Definition 5 (`IsMES`), `IsSingletonGame`, `IsComonotonic`, Lemma 31 (`isComonotonic_iff_exists_monotone_sum`) |
 | [`Continuity.lean`](Papers/arxiv_2308_00434/Continuity.lean) | Sec. 2, App. A | Proposition 1 (`eqCost_monotone_pairing`, `convexOn_minBeckmannValue`, `continuousOn_eqResourceCost`, `continuousOn_eqCost`), Remark 2 (`continuousOn_eqLoad_of_strictMonoOn`), Example 3 / Fisk's paradox (`fiskGame_paradox`, `fiskGame_not_hasMES`) |
 | [`Dual.lean`](Papers/arxiv_2308_00434/Dual.lean) | Sec. 2, App. A | `hasDerivWithinAt_minBeckmannValue`, `hasDerivAt_minBeckmannValue`, Fukushima dual (`fukushimaDual`, `isMinOn_fukushimaDual_eqResourceCost`), Appendix A Fukushima dual optimality remark (`zero_mem_subdifferential_fukushimaDual` via `TauCeti.subdifferential`), `fiskGame_socialCost_paradox` |
@@ -54,7 +53,7 @@ This section records minor statement discrepancies identified while formalizing 
 
 ---
 
-### 1. Remark 14 (strictly increasing costs and active resources; Section 4, `rem:comonotonicity_for_strictly_increasing_costs`)
+### 1. Remark 14 (strictly increasing costs and active resources; Section 4, `MonoFlows20240107.tex:1397–1404`)
 
 **Source statement.** Remark 14 states that for strictly increasing costs, when the aggregate demand $\mu_{\mathcal{C}} = \sum_{h \in \mathcal{C}} \mu^h$ of a cost class $\mathcal{C}$ strictly increases within $\Gamma^{\precsim}$, "all their loads $x_r(\mu)$ [for $r \in \mathcal{R}_{\mathcal{C}}$] must strictly increase simultaneously."
 
@@ -66,7 +65,7 @@ This section records minor statement discrepancies identified while formalizing 
 
 ---
 
-### 2. Theorem 12(c) (boundary between active-regime sub-regions; Section 4, `thm:parallel-regions`)
+### 2. Theorem 12(c) (boundary between active-regime sub-regions; Section 4, `MonoFlows20240107.tex:1303–1310`)
 
 **Source statement.** Theorem 12(c) asserts that for a singleton congestion game with strictly increasing costs and weak order $\precsim$, "the boundary between the sub-regions $\Gamma^{\precsim}_{\varrho}$ coincides with the points $\mu \in \Gamma^{\precsim}$ satisfying at least one of the linear equations $\sum_{h \in \mathcal{C}} \mu^h = \bar{\mu}$, where $\mathcal{C}$ is a cost class for $\precsim$ and $\bar{\mu}$ is a break point in the single-commodity game $\mathcal{G}_{\mathcal{C}}$."
 
@@ -78,7 +77,7 @@ This section records minor statement discrepancies identified while formalizing 
 
 ---
 
-### 3. Remark 28 (Braess' network routing conditions; Section 5)
+### 3. Remark 28 (Braess' network routing conditions; Section 5, `MonoFlows20240107.tex:1781–1786`)
 
 **Source statement.** Remark 28 states that "Braess' classical example in Figure 2 satisfies (ii) and (iii), but does not satisfy (i)."
 
@@ -91,7 +90,7 @@ This section records minor statement discrepancies identified while formalizing 
 
 ---
 
-### 4. Theorem 27 Converse (routing characterization of constrained series-parallel games; Section 5, `pr:constrained-series-parallel-routing-description`)
+### 4. Theorem 27 Converse (routing characterization of constrained series-parallel games; Section 5, `MonoFlows20240107.tex:1731–1779`)
 
 **Source statement.** Theorem 27 proves that every constrained series-parallel (product-union) congestion game is equivalent to a common-OD constrained routing game satisfying conditions (i)–(iii), and asserts the converse: "Furthermore, every common-OD constrained routing game satisfying (i), (ii), (iii), is a constrained series-parallel congestion game."
 

@@ -222,7 +222,6 @@ repairs in `## Formalization Notes`.
 
 | Module | Contents |
 |:--- |:--- |
-| `Papers/arxiv_2307_09672.lean` | Top-level umbrella re-exporting all modules for `arXiv:2307.09672v1` |
 | `Papers/arxiv_2307_09672/FrameDefs.lean` | Frame operators, canonical duals, `reluLayer`, `IsAlphaRectifying`, Theorem 3.2, scaling laws, and Lemma 4.5 repairs |
 | `Papers/arxiv_2307_09672/PolytopeFacets.lean` | `framePolytope`, `facetIndices`, Lemma 4.1 repairs & counterexample, `IsOmnidirectional`, Lemma 4.2, and `V_X` / `C_{hom}` |
 | `Papers/arxiv_2307_09672/PolytopeBiasEstimation.lean` | `facetBallPiece`, `facetSpherePiece`, `pbeBallBias`, Theorem 4.4, convex LP equivalence, `IsNonnegOmnidirectional`, and Theorem 4.6 |

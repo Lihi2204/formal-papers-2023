@@ -35,12 +35,14 @@ and Subsection 5.1 of Mark Turner, Timo Berthold, Mathieu Besançon, and Thorste
    `weakGmiBranchScore B b j ≤ gmiBranchScore B J b j` (strict whenever a nonbasic integer
    coordinate has tableau coefficient outside `[Int.fract (B.basicSol b j) - 1,
    Int.fract (B.basicSol b j)]`).
-3. **Full strong branching child LP values and minimum dual-bound gain**: defines the
+3. **Full strong branching child LP values and extended-real dual-bound gains**: defines the
    extended-real child LP optimal values `strongBranchDownVal` and `strongBranchUpVal`, the
-   extended-real minimum dual-bound gain `strongBranchMinGainEReal`, and the real-valued
-   `strongBranchMinGain`, proving unconditional nonnegativity in `EReal` (and under child
-   nonemptiness in `ℝ`) at any LP-optimal point together with exact evaluation from child LP
-   minimizers.
+   extended-real child gains `strongBranchDownGainEReal` and `strongBranchUpGainEReal`, the
+   extended-real minimum gain `strongBranchMinGainEReal`, Achterberg (2005)'s `μ`-weighted gain
+   `strongBranchWeightedGainEReal` and `ε`-product score `strongBranchProductScoreEReal`, and the
+   `.toReal` projection `strongBranchMinGain` (avoiding unguarded `Real.sInf` totalization on empty
+   child LPs), proving nonnegativity, infeasible-child `⊤` behavior, and closed-form evaluation
+   from child LP minimizers.
 
 ## Main declarations
 
@@ -61,12 +63,20 @@ and Subsection 5.1 of Mark Turner, Timo Berthold, Mathieu Besançon, and Thorste
   `Papers.arxiv_2306_06050.weakGmiBranchScore_lt_gmiBranchScore_of_exists_mem_diff`.
 - `Papers.arxiv_2306_06050.strongBranchDownVal`,
   `Papers.arxiv_2306_06050.strongBranchUpVal`,
+  `Papers.arxiv_2306_06050.strongBranchDownGainEReal`,
+  `Papers.arxiv_2306_06050.strongBranchUpGainEReal`,
   `Papers.arxiv_2306_06050.strongBranchMinGainEReal`,
+  `Papers.arxiv_2306_06050.strongBranchWeightedGainEReal`,
+  `Papers.arxiv_2306_06050.strongBranchProductScoreEReal`,
   `Papers.arxiv_2306_06050.strongBranchMinGain`,
   `Papers.arxiv_2306_06050.le_strongBranchDownVal_and_upVal_of_forall_le`,
   `Papers.arxiv_2306_06050.isLPOptimal_le_strongBranchDownVal_and_upVal`,
   `Papers.arxiv_2306_06050.strongBranchMinGainEReal_nonneg`,
   `Papers.arxiv_2306_06050.strongBranchMinGainEReal_eq_of_child_min`,
+  `Papers.arxiv_2306_06050.strongBranchWeightedGainEReal_nonneg`,
+  `Papers.arxiv_2306_06050.strongBranchWeightedGainEReal_eq_of_child_min`,
+  `Papers.arxiv_2306_06050.strongBranchProductScoreEReal_nonneg`,
+  `Papers.arxiv_2306_06050.strongBranchProductScoreEReal_eq_of_child_min`,
   `Papers.arxiv_2306_06050.strongBranchMinGain_nonneg`,
   `Papers.arxiv_2306_06050.strongBranchMinGain_eq_of_child_min`.
 
@@ -78,12 +88,13 @@ Anchored to `main.tex` (`arXiv:2306.06050v2`):
   subproblem partitions (`mem_branchingCandidates_iff_notMem_intCast`,
   `branchingCandidates_eq_empty_iff_mem_milpStdFeasibleSet`,
   `elementary_branch_partition_of_mem_branchingCandidates`).
-- Section 4 and Subsection 5.1 (`\label{subsec:experiment_branch_rules}`,
-  Table `\label{tab:branch_rules}`): `GMI`, `weak-GMI`, and `fullstrong` variable-selection rules
+- Section 4 and Subsection 5.1 (Table 1): `GMI`, `weak-GMI`, and `fullstrong`
+  variable-selection rules
   (`gmiBranchScore_eq_one_div_norm`, `weakGmiBranchScore_eq_one_div_norm`,
   `exists_isGMIBranchChoice`, `exists_isWeakGMIBranchChoice`,
   `weakGmiBranchScore_lt_gmiBranchScore_iff`, `strongBranchDownVal`, `strongBranchUpVal`,
-  `strongBranchMinGainEReal`, `strongBranchMinGain`).
+  `strongBranchMinGainEReal`, `strongBranchWeightedGainEReal`,
+  `strongBranchProductScoreEReal`, `strongBranchMinGain`).
 
 ## Formalization notes
 
@@ -270,7 +281,7 @@ theorem weakGmiBranchScore_lt_gmiBranchScore_of_exists_mem_diff (B : SimplexBasi
 
 end GMIBranchingRules
 
-/-! ### 3. Full strong branching child LP values and minimum dual-bound gain -/
+/-! ### 3. Full strong branching child LP values and extended-real dual-bound gains -/
 
 section StrongBranching
 variable {n : Type*} [Fintype n] [DecidableEq n]
@@ -297,6 +308,30 @@ theorem strongBranchUpVal_def (c : n → ℝ) (P : Set (n → ℝ)) (j : n) (xLP
     strongBranchUpVal c P j xLP = milpOptValue c (splitRight P (elemSplitVec j) ⌊xLP j⌋) := by
   unfold strongBranchUpVal; rfl
 
+/-- Extended-real down-branch dual-bound gain `strongBranchDownVal c P j xLP - c ⬝ᵥ xLP` (yielding
+`⊤` when the down-branch child LP is infeasible). -/
+noncomputable def strongBranchDownGainEReal (c : n → ℝ) (P : Set (n → ℝ)) (xLP : n → ℝ)
+    (j : n) : EReal :=
+  strongBranchDownVal c P j xLP - ((c ⬝ᵥ xLP : ℝ) : EReal)
+
+/-- Definitional equality for `strongBranchDownGainEReal c P xLP j`. -/
+theorem strongBranchDownGainEReal_def (c : n → ℝ) (P : Set (n → ℝ)) (xLP : n → ℝ) (j : n) :
+    strongBranchDownGainEReal c P xLP j =
+      strongBranchDownVal c P j xLP - ((c ⬝ᵥ xLP : ℝ) : EReal) := by
+  unfold strongBranchDownGainEReal; rfl
+
+/-- Extended-real up-branch dual-bound gain `strongBranchUpVal c P j xLP - c ⬝ᵥ xLP` (yielding
+`⊤` when the up-branch child LP is infeasible). -/
+noncomputable def strongBranchUpGainEReal (c : n → ℝ) (P : Set (n → ℝ)) (xLP : n → ℝ)
+    (j : n) : EReal :=
+  strongBranchUpVal c P j xLP - ((c ⬝ᵥ xLP : ℝ) : EReal)
+
+/-- Definitional equality for `strongBranchUpGainEReal c P xLP j`. -/
+theorem strongBranchUpGainEReal_def (c : n → ℝ) (P : Set (n → ℝ)) (xLP : n → ℝ) (j : n) :
+    strongBranchUpGainEReal c P xLP j =
+      strongBranchUpVal c P j xLP - ((c ⬝ᵥ xLP : ℝ) : EReal) := by
+  unfold strongBranchUpGainEReal; rfl
+
 /-- Extended-real worst-case dual-bound gain of full strong branching on variable `j` at `xLP`,
 defined as `min (strongBranchDownVal c P j xLP) (strongBranchUpVal c P j xLP) - c ⬝ᵥ xLP` in
 `EReal` (handling infeasible `⊤` and unbounded `⊥` child LPs faithfully without `Real.sInf`
@@ -312,19 +347,72 @@ theorem strongBranchMinGainEReal_def (c : n → ℝ) (P : Set (n → ℝ)) (xLP 
         ((c ⬝ᵥ xLP : ℝ) : EReal) := by
   unfold strongBranchMinGainEReal; rfl
 
-/-- Real-valued worst-case dual-bound gain of full strong branching on variable `j` at `xLP` on
-bounded nonempty child LP subproblems (matching `(strongBranchMinGainEReal c P xLP j).toReal` when
-both child LPs are nonempty and bounded below; general branching uses `strongBranchMinGainEReal`).
+private lemma ereal_min_sub_coe (a b : EReal) (r : ℝ) :
+    min a b - (r : EReal) = min (a - (r : EReal)) (b - (r : EReal)) := by
+  have hmono : Monotone (fun x : EReal ↦ x - (r : EReal)) := by
+    intro x y hxy
+    simpa only [sub_eq_add_neg] using add_le_add hxy (le_refl (-(r : EReal)))
+  exact hmono.map_min
+
+/-- Equivalence of `strongBranchMinGainEReal` with the minimum of the two extended-real child
+gains `strongBranchDownGainEReal` and `strongBranchUpGainEReal`. -/
+theorem strongBranchMinGainEReal_eq_min_gains (c : n → ℝ) (P : Set (n → ℝ)) (xLP : n → ℝ)
+    (j : n) :
+    strongBranchMinGainEReal c P xLP j =
+      min (strongBranchDownGainEReal c P xLP j) (strongBranchUpGainEReal c P xLP j) := by
+  rw [strongBranchMinGainEReal_def, strongBranchDownGainEReal_def, strongBranchUpGainEReal_def]
+  exact ereal_min_sub_coe _ _ _
+
+/-- Achterberg (2005) `μ`-weighted strong-branching dual-bound gain in `EReal`:
+`(1 - μ) * min Δ⁻ Δ⁺ + μ * max Δ⁻ Δ⁺`, generalizing `strongBranchMinGainEReal` (`μ = 0`). -/
+noncomputable def strongBranchWeightedGainEReal (μ : ℝ) (c : n → ℝ) (P : Set (n → ℝ))
+    (xLP : n → ℝ) (j : n) : EReal :=
+  let d := strongBranchDownGainEReal c P xLP j
+  let u := strongBranchUpGainEReal c P xLP j
+  ((1 - μ : ℝ) : EReal) * min d u + ((μ : ℝ) : EReal) * max d u
+
+/-- Definitional equality for `strongBranchWeightedGainEReal μ c P xLP j`. -/
+theorem strongBranchWeightedGainEReal_def (μ : ℝ) (c : n → ℝ) (P : Set (n → ℝ)) (xLP : n → ℝ)
+    (j : n) :
+    strongBranchWeightedGainEReal μ c P xLP j =
+      ((1 - μ : ℝ) : EReal) *
+          min (strongBranchDownGainEReal c P xLP j) (strongBranchUpGainEReal c P xLP j) +
+        ((μ : ℝ) : EReal) *
+          max (strongBranchDownGainEReal c P xLP j) (strongBranchUpGainEReal c P xLP j) := by
+  unfold strongBranchWeightedGainEReal; rfl
+
+/-- At weight `μ = 0`, `strongBranchWeightedGainEReal 0` coincides with `strongBranchMinGainEReal`.
 -/
+theorem strongBranchWeightedGainEReal_zero (c : n → ℝ) (P : Set (n → ℝ)) (xLP : n → ℝ) (j : n) :
+    strongBranchWeightedGainEReal 0 c P xLP j = strongBranchMinGainEReal c P xLP j := by
+  rw [strongBranchWeightedGainEReal_def, strongBranchMinGainEReal_eq_min_gains]
+  simp
+
+/-- Achterberg (2005) `ε`-product strong-branching score in `EReal`:
+`max Δ⁻ ε * max Δ⁺ ε` (assigning `⊤` whenever `0 < ε`, `xLP` is LP-optimal, and either child LP
+is infeasible). -/
+noncomputable def strongBranchProductScoreEReal (ε : ℝ) (c : n → ℝ) (P : Set (n → ℝ))
+    (xLP : n → ℝ) (j : n) : EReal :=
+  max (strongBranchDownGainEReal c P xLP j) (ε : EReal) *
+    max (strongBranchUpGainEReal c P xLP j) (ε : EReal)
+
+/-- Definitional equality for `strongBranchProductScoreEReal ε c P xLP j`. -/
+theorem strongBranchProductScoreEReal_def (ε : ℝ) (c : n → ℝ) (P : Set (n → ℝ)) (xLP : n → ℝ)
+    (j : n) :
+    strongBranchProductScoreEReal ε c P xLP j =
+      max (strongBranchDownGainEReal c P xLP j) (ε : EReal) *
+        max (strongBranchUpGainEReal c P xLP j) (ε : EReal) := by
+  unfold strongBranchProductScoreEReal; rfl
+
+/-- Real-valued worst-case dual-bound gain `(strongBranchMinGainEReal c P xLP j).toReal`
+(eliminating `Real.sInf ∅ = 0` totalization when a single child LP is infeasible; general branching
+uses `strongBranchMinGainEReal` directly in `EReal`). -/
 noncomputable def strongBranchMinGain (c : n → ℝ) (P : Set (n → ℝ)) (xLP : n → ℝ) (j : n) : ℝ :=
-  min (sInf ((fun x ↦ c ⬝ᵥ x) '' splitLeft P (elemSplitVec j) ⌊xLP j⌋) - c ⬝ᵥ xLP)
-    (sInf ((fun x ↦ c ⬝ᵥ x) '' splitRight P (elemSplitVec j) ⌊xLP j⌋) - c ⬝ᵥ xLP)
+  (strongBranchMinGainEReal c P xLP j).toReal
 
 /-- Definitional equality for `strongBranchMinGain c P xLP j`. -/
 theorem strongBranchMinGain_def (c : n → ℝ) (P : Set (n → ℝ)) (xLP : n → ℝ) (j : n) :
-    strongBranchMinGain c P xLP j =
-      min (sInf ((fun x ↦ c ⬝ᵥ x) '' splitLeft P (elemSplitVec j) ⌊xLP j⌋) - c ⬝ᵥ xLP)
-        (sInf ((fun x ↦ c ⬝ᵥ x) '' splitRight P (elemSplitVec j) ⌊xLP j⌋) - c ⬝ᵥ xLP) := by
+    strongBranchMinGain c P xLP j = (strongBranchMinGainEReal c P xLP j).toReal := by
   unfold strongBranchMinGain; rfl
 
 /-- Whenever `xLP` minimizes `c ⬝ᵥ ·` across `P`, both strong-branching child LP optimal values
@@ -346,15 +434,128 @@ theorem isLPOptimal_le_strongBranchDownVal_and_upVal {m : Type*} {A : Matrix m n
       ((c ⬝ᵥ xLP : ℝ) : EReal) ≤ strongBranchUpVal c (lpRelaxSet A b l u) j xLP :=
   le_strongBranchDownVal_and_upVal_of_forall_le (isLPOptimal_iff.mp hopt).2 j
 
+/-- Nonnegativity of `strongBranchDownGainEReal` and `strongBranchUpGainEReal` when `xLP` minimizes
+`c ⬝ᵥ ·` across `P`. -/
+theorem strongBranchDownGainEReal_and_upGainEReal_nonneg {c : n → ℝ} {P : Set (n → ℝ)}
+    {xLP : n → ℝ} (hopt : ∀ x ∈ P, c ⬝ᵥ xLP ≤ c ⬝ᵥ x) (j : n) :
+    0 ≤ strongBranchDownGainEReal c P xLP j ∧ 0 ≤ strongBranchUpGainEReal c P xLP j := by
+  have h := le_strongBranchDownVal_and_upVal_of_forall_le hopt j
+  rw [strongBranchDownGainEReal_def, strongBranchUpGainEReal_def]
+  exact ⟨EReal.sub_nonneg (Or.inr (EReal.coe_ne_top _)) (Or.inr (EReal.coe_ne_bot _)) |>.mpr h.1,
+    EReal.sub_nonneg (Or.inr (EReal.coe_ne_top _)) (Or.inr (EReal.coe_ne_bot _)) |>.mpr h.2⟩
+
 /-- Whenever `xLP` minimizes `c ⬝ᵥ ·` across `P`, the extended-real strong-branching gain
 `strongBranchMinGainEReal c P xLP j` is unconditionally nonnegative. -/
 theorem strongBranchMinGainEReal_nonneg {c : n → ℝ} {P : Set (n → ℝ)} {xLP : n → ℝ} {j : n}
     (hopt : ∀ x ∈ P, c ⬝ᵥ xLP ≤ c ⬝ᵥ x) :
     0 ≤ strongBranchMinGainEReal c P xLP j := by
-  rw [strongBranchMinGainEReal_def,
-    EReal.sub_nonneg (Or.inr (EReal.coe_ne_top _)) (Or.inr (EReal.coe_ne_bot _))]
-  have h := le_strongBranchDownVal_and_upVal_of_forall_le hopt j
+  rw [strongBranchMinGainEReal_eq_min_gains]
+  have h := strongBranchDownGainEReal_and_upGainEReal_nonneg hopt j
   exact le_min h.1 h.2
+
+/-- Nonnegativity of `strongBranchWeightedGainEReal μ` for `μ ∈ [0, 1]` whenever `xLP` minimizes
+`c ⬝ᵥ ·` across `P`. -/
+theorem strongBranchWeightedGainEReal_nonneg {μ : ℝ} (hμ0 : 0 ≤ μ) (hμ1 : μ ≤ 1) {c : n → ℝ}
+    {P : Set (n → ℝ)} {xLP : n → ℝ} {j : n} (hopt : ∀ x ∈ P, c ⬝ᵥ xLP ≤ c ⬝ᵥ x) :
+    0 ≤ strongBranchWeightedGainEReal μ c P xLP j := by
+  rw [strongBranchWeightedGainEReal_def]
+  have hg := strongBranchDownGainEReal_and_upGainEReal_nonneg hopt j
+  have hmin : 0 ≤ min (strongBranchDownGainEReal c P xLP j)
+      (strongBranchUpGainEReal c P xLP j) := le_min hg.1 hg.2
+  have hmax : 0 ≤ max (strongBranchDownGainEReal c P xLP j)
+      (strongBranchUpGainEReal c P xLP j) := le_max_of_le_left hg.1
+  exact add_nonneg (mul_nonneg (EReal.coe_nonneg.mpr (sub_nonneg.mpr hμ1)) hmin)
+    (mul_nonneg (EReal.coe_nonneg.mpr hμ0) hmax)
+
+/-- Nonnegativity of `strongBranchProductScoreEReal ε` for `0 ≤ ε` (unconditionally whenever `xLP`
+minimizes `c ⬝ᵥ ·` across `P`, or in general since `max · ε ≥ ε` when `0 ≤ ε`). -/
+theorem strongBranchProductScoreEReal_nonneg {ε : ℝ} (hε : 0 ≤ ε) (c : n → ℝ) (P : Set (n → ℝ))
+    (xLP : n → ℝ) (j : n) :
+    0 ≤ strongBranchProductScoreEReal ε c P xLP j := by
+  rw [strongBranchProductScoreEReal_def]
+  exact mul_nonneg (le_trans (EReal.coe_nonneg.mpr hε) (le_max_right _ _))
+    (le_trans (EReal.coe_nonneg.mpr hε) (le_max_right _ _))
+
+/-- If both child LP subproblems are infeasible (empty), `strongBranchMinGainEReal` equals `⊤`. -/
+theorem strongBranchMinGainEReal_eq_top_of_empty (c : n → ℝ) (P : Set (n → ℝ)) (xLP : n → ℝ)
+    (j : n) (hL : splitLeft P (elemSplitVec j) ⌊xLP j⌋ = ∅)
+    (hR : splitRight P (elemSplitVec j) ⌊xLP j⌋ = ∅) :
+    strongBranchMinGainEReal c P xLP j = ⊤ := by
+  rw [strongBranchMinGainEReal_def, strongBranchDownVal_def, strongBranchUpVal_def, hL, hR,
+    milpOptValue_empty, min_self]
+  exact EReal.top_sub_coe (c ⬝ᵥ xLP)
+
+/-- If `0 < μ ≤ 1`, `xLP` minimizes `c ⬝ᵥ ·` on `P`, and at least one child LP is infeasible,
+then `strongBranchWeightedGainEReal μ` equals `⊤`. -/
+theorem strongBranchWeightedGainEReal_eq_top_of_empty {μ : ℝ} (hμ0 : 0 < μ) (hμ1 : μ ≤ 1)
+    {c : n → ℝ} {P : Set (n → ℝ)} {xLP : n → ℝ} {j : n} (hopt : ∀ x ∈ P, c ⬝ᵥ xLP ≤ c ⬝ᵥ x)
+    (hinf : splitLeft P (elemSplitVec j) ⌊xLP j⌋ = ∅ ∨
+      splitRight P (elemSplitVec j) ⌊xLP j⌋ = ∅) :
+    strongBranchWeightedGainEReal μ c P xLP j = ⊤ := by
+  have hg := strongBranchDownGainEReal_and_upGainEReal_nonneg hopt j
+  have hmax : max (strongBranchDownGainEReal c P xLP j)
+      (strongBranchUpGainEReal c P xLP j) = ⊤ := by
+    rcases hinf with hL | hR
+    · have hd : strongBranchDownGainEReal c P xLP j = ⊤ := by
+        rw [strongBranchDownGainEReal_def, strongBranchDownVal_def, hL, milpOptValue_empty]
+        exact EReal.top_sub_coe _
+      rw [hd, max_eq_left le_top]
+    · have hu : strongBranchUpGainEReal c P xLP j = ⊤ := by
+        rw [strongBranchUpGainEReal_def, strongBranchUpVal_def, hR, milpOptValue_empty]
+        exact EReal.top_sub_coe _
+      rw [hu, max_eq_right le_top]
+  rw [strongBranchWeightedGainEReal_def, hmax, EReal.coe_mul_top_of_pos hμ0]
+  have ht1 : 0 ≤ ((1 - μ : ℝ) : EReal) * min (strongBranchDownGainEReal c P xLP j)
+      (strongBranchUpGainEReal c P xLP j) :=
+    mul_nonneg (EReal.coe_nonneg.mpr (sub_nonneg.mpr hμ1)) (le_min hg.1 hg.2)
+  exact EReal.add_top_of_ne_bot (ne_bot_of_le_ne_bot (EReal.coe_ne_bot 0) ht1)
+
+/-- If `0 < ε` and at least one child LP is infeasible, then `strongBranchProductScoreEReal ε`
+equals `⊤`. -/
+theorem strongBranchProductScoreEReal_eq_top_of_empty {ε : ℝ} (hε : 0 < ε) (c : n → ℝ)
+    (P : Set (n → ℝ)) (xLP : n → ℝ) (j : n)
+    (hinf : splitLeft P (elemSplitVec j) ⌊xLP j⌋ = ∅ ∨
+      splitRight P (elemSplitVec j) ⌊xLP j⌋ = ∅) :
+    strongBranchProductScoreEReal ε c P xLP j = ⊤ := by
+  have hposL : (0 : EReal) < max (strongBranchDownGainEReal c P xLP j) (ε : EReal) :=
+    lt_of_lt_of_le (EReal.coe_pos.mpr hε) (le_max_right _ _)
+  have hposR : (0 : EReal) < max (strongBranchUpGainEReal c P xLP j) (ε : EReal) :=
+    lt_of_lt_of_le (EReal.coe_pos.mpr hε) (le_max_right _ _)
+  rw [strongBranchProductScoreEReal_def]
+  rcases hinf with hL | hR
+  · have hd : strongBranchDownGainEReal c P xLP j = ⊤ := by
+      rw [strongBranchDownGainEReal_def, strongBranchDownVal_def, hL, milpOptValue_empty]
+      exact EReal.top_sub_coe _
+    rw [hd, max_eq_left le_top]
+    exact EReal.top_mul_of_pos hposR
+  · have hu : strongBranchUpGainEReal c P xLP j = ⊤ := by
+      rw [strongBranchUpGainEReal_def, strongBranchUpVal_def, hR, milpOptValue_empty]
+      exact EReal.top_sub_coe _
+    rw [hu, max_eq_left le_top]
+    exact EReal.mul_top_of_pos hposL
+
+omit [DecidableEq n] in
+private lemma milpOptValue_eq_coe_of_child_min {c : n → ℝ} {S : Set (n → ℝ)} {x₀ : n → ℝ}
+    (hmem : x₀ ∈ S) (hmin : ∀ x ∈ S, c ⬝ᵥ x₀ ≤ c ⬝ᵥ x) :
+    milpOptValue c S = ((c ⬝ᵥ x₀ : ℝ) : EReal) :=
+  le_antisymm (milpOptValue_le_of_mem hmem)
+    (le_milpOptValue_iff.mpr fun x hx ↦ EReal.coe_le_coe_iff.mpr (hmin x hx))
+
+/-- Closed-form evaluation of `strongBranchDownGainEReal` and `strongBranchUpGainEReal` from
+explicit child LP minimizers `xL` and `xR`. -/
+theorem strongBranchDownGainEReal_and_upGainEReal_eq_of_child_min {c : n → ℝ} {P : Set (n → ℝ)}
+    {xLP xL xR : n → ℝ} {j : n}
+    (hxL : xL ∈ splitLeft P (elemSplitVec j) ⌊xLP j⌋)
+    (hminL : ∀ x ∈ splitLeft P (elemSplitVec j) ⌊xLP j⌋, c ⬝ᵥ xL ≤ c ⬝ᵥ x)
+    (hxR : xR ∈ splitRight P (elemSplitVec j) ⌊xLP j⌋)
+    (hminR : ∀ x ∈ splitRight P (elemSplitVec j) ⌊xLP j⌋, c ⬝ᵥ xR ≤ c ⬝ᵥ x) :
+    strongBranchDownGainEReal c P xLP j = ((c ⬝ᵥ xL - c ⬝ᵥ xLP : ℝ) : EReal) ∧
+      strongBranchUpGainEReal c P xLP j = ((c ⬝ᵥ xR - c ⬝ᵥ xLP : ℝ) : EReal) := by
+  rw [strongBranchDownGainEReal_def, strongBranchUpGainEReal_def,
+    strongBranchDownVal_def, strongBranchUpVal_def,
+    milpOptValue_eq_coe_of_child_min hxL hminL, milpOptValue_eq_coe_of_child_min hxR hminR,
+    ← EReal.coe_sub, ← EReal.coe_sub]
+  exact ⟨rfl, rfl⟩
 
 /-- Closed-form evaluation of `strongBranchMinGainEReal c P xLP j` from explicit child LP
 minimizers `xL` and `xR`. -/
@@ -366,28 +567,56 @@ theorem strongBranchMinGainEReal_eq_of_child_min {c : n → ℝ} {P : Set (n →
     (hminR : ∀ x ∈ splitRight P (elemSplitVec j) ⌊xLP j⌋, c ⬝ᵥ xR ≤ c ⬝ᵥ x) :
     strongBranchMinGainEReal c P xLP j =
       ((min (c ⬝ᵥ xL - c ⬝ᵥ xLP) (c ⬝ᵥ xR - c ⬝ᵥ xLP) : ℝ) : EReal) := by
-  have hopt {S : Set (n → ℝ)} {x₀ : n → ℝ} (hmem : x₀ ∈ S)
-      (hmin : ∀ x ∈ S, c ⬝ᵥ x₀ ≤ c ⬝ᵥ x) :
-      milpOptValue c S = ((c ⬝ᵥ x₀ : ℝ) : EReal) :=
-    le_antisymm (milpOptValue_le_of_mem hmem)
-      (le_milpOptValue_iff.mpr fun x hx ↦ EReal.coe_le_coe_iff.mpr (hmin x hx))
   have hmono : Monotone (fun r : ℝ ↦ (r : EReal)) := fun _ _ h ↦ EReal.coe_le_coe_iff.mpr h
-  rw [strongBranchMinGainEReal_def, strongBranchDownVal_def, strongBranchUpVal_def,
-    hopt hxL hminL, hopt hxR hminR, ← hmono.map_min, ← EReal.coe_sub, min_sub_sub_right]
+  obtain ⟨hL, hR⟩ := strongBranchDownGainEReal_and_upGainEReal_eq_of_child_min hxL hminL hxR hminR
+  rw [strongBranchMinGainEReal_eq_min_gains, hL, hR, ← hmono.map_min]
+
+/-- Closed-form evaluation of `strongBranchWeightedGainEReal μ c P xLP j` from explicit child LP
+minimizers `xL` and `xR`. -/
+theorem strongBranchWeightedGainEReal_eq_of_child_min (μ : ℝ) {c : n → ℝ} {P : Set (n → ℝ)}
+    {xLP xL xR : n → ℝ} {j : n}
+    (hxL : xL ∈ splitLeft P (elemSplitVec j) ⌊xLP j⌋)
+    (hminL : ∀ x ∈ splitLeft P (elemSplitVec j) ⌊xLP j⌋, c ⬝ᵥ xL ≤ c ⬝ᵥ x)
+    (hxR : xR ∈ splitRight P (elemSplitVec j) ⌊xLP j⌋)
+    (hminR : ∀ x ∈ splitRight P (elemSplitVec j) ⌊xLP j⌋, c ⬝ᵥ xR ≤ c ⬝ᵥ x) :
+    strongBranchWeightedGainEReal μ c P xLP j =
+      (((1 - μ) * min (c ⬝ᵥ xL - c ⬝ᵥ xLP) (c ⬝ᵥ xR - c ⬝ᵥ xLP) +
+        μ * max (c ⬝ᵥ xL - c ⬝ᵥ xLP) (c ⬝ᵥ xR - c ⬝ᵥ xLP) : ℝ) : EReal) := by
+  have hmono : Monotone (fun r : ℝ ↦ (r : EReal)) := fun _ _ h ↦ EReal.coe_le_coe_iff.mpr h
+  obtain ⟨hL, hR⟩ := strongBranchDownGainEReal_and_upGainEReal_eq_of_child_min hxL hminL hxR hminR
+  rw [strongBranchWeightedGainEReal_def, hL, hR, ← hmono.map_min, ← hmono.map_max,
+    ← EReal.coe_mul, ← EReal.coe_mul, ← EReal.coe_add]
+
+/-- Closed-form evaluation of `strongBranchProductScoreEReal ε c P xLP j` from explicit child LP
+minimizers `xL` and `xR`. -/
+theorem strongBranchProductScoreEReal_eq_of_child_min (ε : ℝ) {c : n → ℝ} {P : Set (n → ℝ)}
+    {xLP xL xR : n → ℝ} {j : n}
+    (hxL : xL ∈ splitLeft P (elemSplitVec j) ⌊xLP j⌋)
+    (hminL : ∀ x ∈ splitLeft P (elemSplitVec j) ⌊xLP j⌋, c ⬝ᵥ xL ≤ c ⬝ᵥ x)
+    (hxR : xR ∈ splitRight P (elemSplitVec j) ⌊xLP j⌋)
+    (hminR : ∀ x ∈ splitRight P (elemSplitVec j) ⌊xLP j⌋, c ⬝ᵥ xR ≤ c ⬝ᵥ x) :
+    strongBranchProductScoreEReal ε c P xLP j =
+      ((max (c ⬝ᵥ xL - c ⬝ᵥ xLP) ε * max (c ⬝ᵥ xR - c ⬝ᵥ xLP) ε : ℝ) : EReal) := by
+  have hmono : Monotone (fun r : ℝ ↦ (r : EReal)) := fun _ _ h ↦ EReal.coe_le_coe_iff.mpr h
+  obtain ⟨hL, hR⟩ := strongBranchDownGainEReal_and_upGainEReal_eq_of_child_min hxL hminL hxR hminR
+  rw [strongBranchProductScoreEReal_def, hL, hR, ← hmono.map_max, ← hmono.map_max, ← EReal.coe_mul]
+
+/-- Unconditional nonnegativity of `strongBranchMinGain c P xLP j` whenever `xLP` minimizes
+`c ⬝ᵥ ·` across `P`. -/
+theorem strongBranchMinGain_nonneg_of_forall_le {c : n → ℝ} {P : Set (n → ℝ)} {xLP : n → ℝ}
+    {j : n} (hopt : ∀ x ∈ P, c ⬝ᵥ xLP ≤ c ⬝ᵥ x) :
+    0 ≤ strongBranchMinGain c P xLP j := by
+  rw [strongBranchMinGain_def]
+  exact EReal.toReal_nonneg (strongBranchMinGainEReal_nonneg hopt)
 
 /-- Whenever `xLP` minimizes `c ⬝ᵥ ·` across `P` and both child subproblems are nonempty,
 `strongBranchMinGain c P xLP j` is nonnegative. -/
 theorem strongBranchMinGain_nonneg {c : n → ℝ} {P : Set (n → ℝ)} {xLP : n → ℝ} {j : n}
     (hopt : ∀ x ∈ P, c ⬝ᵥ xLP ≤ c ⬝ᵥ x)
-    (hL : (splitLeft P (elemSplitVec j) ⌊xLP j⌋).Nonempty)
-    (hR : (splitRight P (elemSplitVec j) ⌊xLP j⌋).Nonempty) :
-    0 ≤ strongBranchMinGain c P xLP j := by
-  rw [strongBranchMinGain_def]
-  refine le_min (sub_nonneg.mpr ?_) (sub_nonneg.mpr ?_)
-  · exact le_csInf (hL.image _)
-      (forall_mem_image.mpr fun x hx ↦ hopt x (mem_splitLeft_iff.mp hx).1)
-  · exact le_csInf (hR.image _)
-      (forall_mem_image.mpr fun x hx ↦ hopt x (mem_splitRight_iff.mp hx).1)
+    (_hL : (splitLeft P (elemSplitVec j) ⌊xLP j⌋).Nonempty)
+    (_hR : (splitRight P (elemSplitVec j) ⌊xLP j⌋).Nonempty) :
+    0 ≤ strongBranchMinGain c P xLP j :=
+  strongBranchMinGain_nonneg_of_forall_le hopt
 
 /-- Closed-form evaluation of `strongBranchMinGain c P xLP j` from explicit child LP minimizers
 `xL` and `xR`. -/
@@ -397,12 +626,8 @@ theorem strongBranchMinGain_eq_of_child_min {c : n → ℝ} {P : Set (n → ℝ)
     (hxR : xR ∈ splitRight P (elemSplitVec j) ⌊xLP j⌋)
     (hminR : ∀ x ∈ splitRight P (elemSplitVec j) ⌊xLP j⌋, c ⬝ᵥ xR ≤ c ⬝ᵥ x) :
     strongBranchMinGain c P xLP j = min (c ⬝ᵥ xL - c ⬝ᵥ xLP) (c ⬝ᵥ xR - c ⬝ᵥ xLP) := by
-  have hsInf {S : Set (n → ℝ)} {x₀ : n → ℝ} (hmem : x₀ ∈ S)
-      (hmin : ∀ x ∈ S, c ⬝ᵥ x₀ ≤ c ⬝ᵥ x) :
-      sInf ((fun x ↦ c ⬝ᵥ x) '' S) = c ⬝ᵥ x₀ :=
-    le_antisymm (csInf_le ⟨c ⬝ᵥ x₀, forall_mem_image.mpr hmin⟩ ⟨x₀, hmem, rfl⟩)
-      (le_csInf ⟨c ⬝ᵥ x₀, x₀, hmem, rfl⟩ (forall_mem_image.mpr hmin))
-  rw [strongBranchMinGain_def, hsInf hxL hminL, hsInf hxR hminR]
+  rw [strongBranchMinGain_def, strongBranchMinGainEReal_eq_of_child_min hxL hminL hxR hminR,
+    EReal.toReal_coe]
 
 end StrongBranching
 

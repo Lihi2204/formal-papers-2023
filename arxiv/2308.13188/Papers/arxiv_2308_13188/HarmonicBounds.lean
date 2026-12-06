@@ -28,7 +28,7 @@ import TauCeti.Analysis.Contour.Winding.Number.Homotopy
 Proves the harmonic mapping estimates for
 $f = h + \overline{g} \in \tilde{G}^0_{\mathcal{H}}(\beta)$:
 - `harmonic_coeff_sum_le`: $|a_n| + |b_n| \le 2(1 - \beta)$ for $n \ge 2$.
-- `harmonic_growth_bounds`: lower and upper growth estimates \eqref{Eq-3.8}.
+- `harmonic_growth_bounds`: lower and upper growth estimates Eq. (3.11).
 - `harmonic_ball_subset_image`, `beta_le_boundaryDist`: Koebe disc containment
   `Metric.ball 0 beta ⊆ f '' Metric.ball 0 1` and
   $d(f(0), \partial f(\mathbb{D})) \ge \beta$ when `(f '' Metric.ball 0 1)ᶜ.Nonempty`.
@@ -44,8 +44,7 @@ $f = h + \overline{g} \in \tilde{G}^0_{\mathcal{H}}(\beta)$:
 
 ## Source correspondence
 
-- `main.tex` (Section 3, `\eqref{B-eq-3.1}`, `\eqref{Eq-3.8}`,
-  `\eqref{Eq-3.9}`).
+- `main.tex` (Section 3, Eq. (3.1), Eq. (3.11), Eq. (3.12)).
 
 ## Formalization notes
 

@@ -12,7 +12,7 @@
 
 ## Scope
 
-This directory formalizes `arXiv:2306.06478v1` (`main.tex`) in Lean 4 inside `namespace Papers.arxiv_2306_06478` (entry point `Papers/arxiv_2306_06478.lean`). All definitions, constructions, lemmas, propositions, theorems, corollaries, and concrete examples in Sections 3–12 are proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s, zero external megatheorems, and zero unproven conjecture hypotheses.
+This directory formalizes `arXiv:2306.06478v1` (`main.tex`) in Lean 4 inside `namespace Papers.arxiv_2306_06478`. All definitions, constructions, lemmas, propositions, theorems, corollaries, and concrete examples in Sections 3–12 are proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s, zero external megatheorems, and zero unproven conjecture hypotheses.
 
 The formalization is stated directly on shared diffeological and differential-form carriers:
 
@@ -46,11 +46,10 @@ All results in Sections 3–8, the vanishing theorems for subductions and genera
 | `Papers/arxiv_2306_06478/NonHausdorffManifold.lean` | §11–12 (obstruction to glue-free relative cup product and horizontal LS-category bound) | 4D non-Hausdorff manifold $(\mathbb{R}^4 \sqcup \mathbb{R}^4)/{\sim}$ glued along three open convex sectors, two injective contractible charts `nhCharts` forming a generating family, and closed 1-forms `nhForm₀`, `nhForm₁` with $[\text{nhForm}_0] \smile [\text{nhForm}_1] \ne 0$ in $H^2$. |
 | `Papers/arxiv_2306_06478/LSCategory.lean` | §12 (Definitions 12.1–12.2, 12.4, Theorem 12.5, Examples 12.3, 12.6–12.7) | `IsCohomNull`, `IsHorizCohomNull`, `cupLength`, `hcat`, `hcatHoriz`, `hcatMV` in $\mathbb{N}_\infty$; hierarchy `hcat ≤ hcatHoriz ≤ hcatMV`; repaired Theorem 12.5 `cupLength_le_hcatMV`; exact evaluations on `Circle`, `DiffeologicalTorus a`, and `NonHausdorffManifold`. |
 | `Papers/arxiv_2306_06478/ErrataCounterexamples.lean` | §9, §11, §12 (counterexamples for all five discrepancies in [Formalization Notes](#formalization-notes)) | Compiling disproofs of unmodified Lemma 9.2, Lemma 9.4 / Theorem 9.5, Lemma 11.1, Definition 11.3 / Proposition 11.4 / Lemma 11.6, Theorem 12.5, and Example 12.7 claims, plus `abelianRealLieFirstCohomologyEquiv` ($H^1(\mathbb{R}, \mathbb{R}) \cong \mathbb{R}$). |
-| `Papers/arxiv_2306_06478.lean` | Paper entry point | Re-exports all twelve modules above. |
 
 ## Formalization Notes
 
-**Paper:** Enrique Macías-Virgós and Reihaneh Mehrabi, *Relative De Rham cohomology in diffeological spaces* (printed manuscript title: *Relative cup product in diffeological spaces*), `arXiv:2306.06478v1` (`arXiv:2306.06478`, `main.tex`, single-version preprint submitted 2023-06-10).
+**Paper:** Enrique Macías-Virgós and Reihaneh Mehrabi, *Relative De Rham cohomology in diffeological spaces* (printed manuscript title: *Relative cup product in diffeological spaces*), `arXiv:2306.06478v1` (`arXiv:2306.06478`, `main.tex`, version 1, submitted 2023-06-10).
 
 All definitions and results in Sections 3–8, the first relative cup product and its generating-family vanishing theorem (Theorem 7.2), the subduction vanishing theorem for both relative cohomology theories (Theorem 9.7 and Corollary 9.6), exactness of the horizontal Mayer-Vietoris sequence (Proposition 10.1), and the single-map cup product on $\mathcal{H}^\bullet(X, \alpha)$ hold as stated. Five statement discrepancies arise in Sections 9, 11, and 12 of `arXiv:2306.06478v1` when formalizing generating-family descent, the two-map relative cup product on $\mathcal{H}^\bullet(X, \alpha)$, the Lusternik-Schnirelmann cup-length bound, and the irrational torus example. Each item below records the exact compiled source location in `arXiv:2306.06478v1`, the mathematical reason for the discrepancy, compiling counterexamples on concrete diffeological spaces in `Papers/arxiv_2306_06478/ErrataCounterexamples.lean`, and the repaired statements proved under standard Lean axioms.
 

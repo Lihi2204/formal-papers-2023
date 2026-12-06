@@ -48,7 +48,7 @@ or isomorphic (via a shift automorphism when `i = 0`) to the orbit Schur ring
 ## Source correspondence
 
 * `main.tex` (`arXiv:2305.08608`, lines 276–285, 508–604,
-  704–715): Theorem `\label{1451b}` and its proof (Case 1, Case 2, Subcase 2.1, Subcase 2.2 with
+  704–715): Theorem 1.2 and its proof (Case 1, Case 2, Subcase 2.1, Subcase 2.2 with
   Claim 1 and the odd-`i` intersection argument, and orbit identification; Subcase 2.3 is imported
   from `ClassificationSubcaseThree.lean`).
 
@@ -704,7 +704,7 @@ end Cases
 
 section MainTheorem
 
-/-- **Theorem 1.2** (`\label{1451b}`, exact Schur-ring equality form): any Schur ring
+/-- **Theorem 1.2** (exact Schur-ring equality form): any Schur ring
 `A : Algebra.SchurRing F (DihedralGroup 0)` in characteristic zero admitting `rotSubgroup` as an
 `A`-subgroup equals `discrete F (DihedralGroup 0)` or `flipOrbitSchurRing F i` for some `i : ℤ`,
 and in the latter case is an orbit Schur ring. -/
@@ -725,7 +725,7 @@ theorem theorem_1_2_eq {F : Type*} [Field F] [CharZero F]
     · obtain ⟨i, _, hEq⟩ := eq_flipOrbitSchurRing_of_card_eq_two A hZ hSym' h2
       exact ⟨i, hEq, hEq ▸ isOrbit_flipOrbitSchurRing F i⟩
 
-/-- **Theorem 1.2** (`\label{1451b}`, automorphism-transport form with `i ≠ 0`): any Schur ring
+/-- **Theorem 1.2** (automorphism-transport form with `i ≠ 0`): any Schur ring
 `A : Algebra.SchurRing F (DihedralGroup 0)` in characteristic zero admitting `rotSubgroup` as an
 `A`-subgroup equals `discrete F (DihedralGroup 0)` or is carried by a group automorphism
 `ψ : MulAut (DihedralGroup 0)` onto the orbit Schur ring `flipOrbitSchurRing F i` for some
@@ -754,7 +754,7 @@ private noncomputable def algEquivOfFlipEq {F : Type*} [Field F]
     rw [hEq, mapEquiv_shiftAut_flipOrbitSchurRing, hadd]
   (algEquivMapEquiv (shiftAut m) A).trans (Subalgebra.equivOfEq _ _ hmap)
 
-/-- **Theorem 1.2** (`\label{1451b}`, `AlgEquiv` form): any Schur ring
+/-- **Theorem 1.2** (`AlgEquiv` form): any Schur ring
 `A : Algebra.SchurRing F (DihedralGroup 0)` in characteristic zero admitting `rotSubgroup` as an
 `A`-subgroup either equals `discrete F (DihedralGroup 0)` or is isomorphic as an `F`-algebra to
 `(flipOrbitSchurRing F i).toSubalgebra` for some `i ≠ 0` and is an orbit Schur ring. -/

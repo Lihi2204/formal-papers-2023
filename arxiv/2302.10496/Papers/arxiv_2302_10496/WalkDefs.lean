@@ -32,7 +32,7 @@ canonical `SimpleGraph` types under standard Lean axioms:
    and the motif decomposition of $P_d(G)$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2302_10496
 
@@ -80,7 +80,6 @@ theorem walkEdgeCount_def {V : Type*} [DecidableEq V] {G : SimpleGraph V} {d : �
   congr 1; ext t; simp
 
 /-- Positivity characterization of `walkEdgeCount`. -/
-@[simp]
 theorem walkEdgeCount_pos_iff {V : Type*} {G : SimpleGraph V} {d : ℕ}
     (w : ClosedWalkOfLength G d) (e : Sym2 V) :
     0 < walkEdgeCount w e ↔ ∃ t : Fin d, s(w.1 t.castSucc, w.1 t.succ) = e := by
@@ -186,7 +185,6 @@ theorem isParityClosedWalk_def {V : Type*} {G : SimpleGraph V} {d : ℕ}
     IsParityClosedWalk w = (∀ e : Sym2 V, Even (walkEdgeCount w e)) := by rfl
 
 /-- Characterization of `IsParityClosedWalk`. -/
-@[simp]
 theorem isParityClosedWalk_iff {V : Type*} {G : SimpleGraph V} {d : ℕ}
     {w : ClosedWalkOfLength G d} :
     IsParityClosedWalk w ↔ ∀ e : Sym2 V, Even (walkEdgeCount w e) := by rfl
@@ -202,7 +200,6 @@ theorem isCoveringWalk_def {V : Type*} {G : SimpleGraph V} {d : ℕ}
     IsCoveringWalk w = (∀ e ∈ G.edgeSet, 0 < walkEdgeCount w e) := by rfl
 
 /-- Characterization of `IsCoveringWalk`. -/
-@[simp]
 theorem isCoveringWalk_iff {V : Type*} {G : SimpleGraph V} {d : ℕ}
     {w : ClosedWalkOfLength G d} :
     IsCoveringWalk w ↔ ∀ e ∈ G.edgeSet, 0 < walkEdgeCount w e := by rfl
@@ -886,7 +883,7 @@ theorem parityClosedWalkCount_eq_sum_graphMotif {V : Type*} [Fintype V] (G : Sim
   rw [Nat.cast_id, mul_comm]; rfl
 
 /-- Monotone embedding `GraphMotif G m₁ ↪ GraphMotif G m₂` for `m₁ ≤ m₂`. -/
-noncomputable def graphMotif_mono_embed {V : Type*} (G : SimpleGraph V)
+noncomputable def graphMotifMonoEmbed {V : Type*} (G : SimpleGraph V)
     {m₁ m₂ : ℕ} (h : m₁ ≤ m₂) : GraphMotif G m₁ ↪ GraphMotif G m₂ where
   toFun := Quotient.lift
     (fun H ↦ Quotient.mk (motifSetoid G m₂) ⟨H.1, H.2.trans h⟩)
@@ -896,49 +893,49 @@ noncomputable def graphMotif_mono_embed {V : Type*} (G : SimpleGraph V)
     Quotient.sound ((motifSetoid_iff G m₁ _ _).mpr
       ((motifSetoid_iff G m₂ _ _).mp (Quotient.exact heq)))
 
-/-- Evaluation of `graphMotif_mono_embed` on a quotient class. -/
+/-- Evaluation of `graphMotifMonoEmbed` on a quotient class. -/
 @[simp]
 theorem graphMotif_mono_embed_mk {V : Type*} (G : SimpleGraph V)
     {m₁ m₂ : ℕ} (h : m₁ ≤ m₂)
     (H : { H : ConnectedEdgeSubgraph G // Nat.card H.1.coe.edgeSet ≤ m₁ }) :
-    graphMotif_mono_embed G h (Quotient.mk (motifSetoid G m₁) H) =
+    graphMotifMonoEmbed G h (Quotient.mk (motifSetoid G m₁) H) =
       Quotient.mk (motifSetoid G m₂) ⟨H.1, H.2.trans h⟩ := by rfl
 
-/-- `graphMotif_mono_embed` preserves `motifVertCard`. -/
+/-- `graphMotifMonoEmbed` preserves `motifVertCard`. -/
 @[simp]
 theorem motifVertCard_graphMotif_mono_embed {V : Type*} (G : SimpleGraph V)
     {m₁ m₂ : ℕ} (h : m₁ ≤ m₂) (M : GraphMotif G m₁) :
-    motifVertCard (graphMotif_mono_embed G h M) = motifVertCard M :=
+    motifVertCard (graphMotifMonoEmbed G h M) = motifVertCard M :=
   Quotient.inductionOn M fun _ ↦ rfl
 
-/-- `graphMotif_mono_embed` preserves `motifEdgeCard`. -/
+/-- `graphMotifMonoEmbed` preserves `motifEdgeCard`. -/
 @[simp]
 theorem motifEdgeCard_graphMotif_mono_embed {V : Type*} (G : SimpleGraph V)
     {m₁ m₂ : ℕ} (h : m₁ ≤ m₂) (M : GraphMotif G m₁) :
-    motifEdgeCard (graphMotif_mono_embed G h M) = motifEdgeCard M :=
+    motifEdgeCard (graphMotifMonoEmbed G h M) = motifEdgeCard M :=
   Quotient.inductionOn M fun _ ↦ rfl
 
-/-- `graphMotif_mono_embed` preserves `motifCoveringParityWalkCount`. -/
+/-- `graphMotifMonoEmbed` preserves `motifCoveringParityWalkCount`. -/
 @[simp]
 theorem motifCoveringParityWalkCount_graphMotif_mono_embed {V : Type*}
     (G : SimpleGraph V) {m₁ m₂ : ℕ} (h : m₁ ≤ m₂) (M : GraphMotif G m₁) (d : ℕ) :
-    motifCoveringParityWalkCount (graphMotif_mono_embed G h M) d =
+    motifCoveringParityWalkCount (graphMotifMonoEmbed G h M) d =
       motifCoveringParityWalkCount M d :=
   Quotient.inductionOn M fun _ ↦ rfl
 
-/-- `graphMotif_mono_embed` preserves `motifCoveringWalkCount`. -/
+/-- `graphMotifMonoEmbed` preserves `motifCoveringWalkCount`. -/
 @[simp]
 theorem motifCoveringWalkCount_graphMotif_mono_embed {V : Type*}
     (G : SimpleGraph V) {m₁ m₂ : ℕ} (h : m₁ ≤ m₂) (M : GraphMotif G m₁) (d : ℕ) :
-    motifCoveringWalkCount (graphMotif_mono_embed G h M) d =
+    motifCoveringWalkCount (graphMotifMonoEmbed G h M) d =
       motifCoveringWalkCount M d :=
   Quotient.inductionOn M fun _ ↦ rfl
 
-/-- `graphMotif_mono_embed` preserves `subgraphIsoCount`. -/
+/-- `graphMotifMonoEmbed` preserves `subgraphIsoCount`. -/
 @[simp]
 theorem subgraphIsoCount_graphMotif_mono_embed {V : Type*} [Fintype V] (G : SimpleGraph V)
     {m₁ m₂ : ℕ} (h : m₁ ≤ m₂) (M : GraphMotif G m₁) :
-    subgraphIsoCount G (graphMotif_mono_embed G h M) = subgraphIsoCount G M :=
+    subgraphIsoCount G (graphMotifMonoEmbed G h M) = subgraphIsoCount G M :=
   Quotient.inductionOn M fun H₀ ↦ by
     classical
     rw [graphMotif_mono_embed_mk, subgraphIsoCount_def, subgraphIsoCount_def]
@@ -979,7 +976,7 @@ theorem parityClosedWalkCount_eq_sum_graphMotif_of_le {V : Type*} [Fintype V] (G
     parityClosedWalkCount G d =
       ∑ M : GraphMotif G m, motifCoveringParityWalkCount M d * subgraphIsoCount G M := by
   rw [parityClosedWalkCount_eq_sum_graphMotif G hd]
-  let emb := graphMotif_mono_embed G hm
+  let emb := graphMotifMonoEmbed G hm
   have hsum : (∑ M : GraphMotif G (d / 2),
         motifCoveringParityWalkCount M d * subgraphIsoCount G M) =
       ∑ M ∈ Finset.univ.map emb,

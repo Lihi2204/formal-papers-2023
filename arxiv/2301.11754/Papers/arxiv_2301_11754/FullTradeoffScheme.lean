@@ -16,53 +16,53 @@ public import Papers.arxiv_2301_11754.WaterFillingAlgorithm
 # Achievable Full-Observation Trade-Off Schemes via Subset $k$-Independence
 
 Achievable privacy-preserving schemes for $\epsilon \in [0, I(X; Y)]$ via `Algorithm 1` on subset
-projections $Z = X \cdot \mathbf{1}_{\{X \in \mathcal{X}'\}}$ (`Proposition 1`, `Eqs. (16)-(23)`),
-greedy slope selection (`Algorithm 2`, `Eqs. (24)-(26)`), and non-algorithmic point sets
-(`Remark 6`, `Eqs. (30)-(31)`) with a counterexample to the literal $x$-coordinate in `Eq. (30)` of
-`arXiv:2301.11754v1`.
+projections $Z = X \cdot \mathbf{1}_{\{X \in \mathcal{X}'\}}$ (`Proposition 1`, `Eqs. (54)-(60)`),
+greedy slope selection (`Algorithm 2`, `Eqs. (61)-(63)`), and non-algorithmic point sets
+(`Remark 6`, `main.tex:1250-1257`) with a counterexample to the literal $x$-coordinate in
+`Remark 6` (`main.tex:1253`) of `arXiv:2301.11754v1`.
 
 ## Main declarations
 
 - `Papers.arxiv_2301_11754.subsetProj`, `Papers.arxiv_2301_11754.subsetZY`: subset projection
-  onto `Option S` and induced $(Z, Y)$ law (`Eqs. (16)-(17)`).
+  onto `Option S` and induced $(Z, Y)$ law (`Eqs. (54)-(55)`).
 - `Papers.arxiv_2301_11754.prop1SubChannel`,
   `Papers.arxiv_2301_11754.isKIndependent_prop1SubChannel`,
   `Papers.arxiv_2301_11754.mutualInfo2_fullXU_prop1SubChannel`: induced mechanism,
-  $k$-independence, and $I(X; U) = I(X; Y) - I(Z; Y)$ (`Eqs. (18)-(23)`).
+  $k$-independence, and $I(X; U) = I(X; Y) - I(Z; Y)$ (`Eqs. (56)-(60)`).
 - `Papers.arxiv_2301_11754.prop1Points`, `Papers.arxiv_2301_11754.prop1_achievable`: achievable
   point set $\mathcal{P}$ and envelope lower bound (`Proposition 1`).
 - `Papers.arxiv_2301_11754.prop1SlopeBound`, `Papers.arxiv_2301_11754.alg2Subset`,
   `Papers.arxiv_2301_11754.alg2Points`, `Papers.arxiv_2301_11754.alg2_achievable`: secant slope
-  bound $f(p_{XY}, S)$, greedy subsets $\mathcal{X}_k$, and simplified scheme (`Algorithm 2`).
+  bound $f(p_{XY}, S)$ in `WithTop ℝ`, greedy subsets $\mathcal{X}_k$, and simplified scheme
+  (`Algorithm 2`).
 - `Papers.arxiv_2301_11754.nonAlgPoints`, `Papers.arxiv_2301_11754.alg2NonAlgPoints`,
   `Papers.arxiv_2301_11754.nonAlgPoints_le_fullTradeoff`,
   `Papers.arxiv_2301_11754.alg2NonAlgPoints_le_fullTradeoff`,
   `Papers.arxiv_2301_11754.remark6_literal_x_counterexample`: non-algorithmic bounds and
-  counterexample to the literal $x$-coordinate in `Eq. (30)` (`Remark 6`).
+  counterexample to the literal $x$-coordinate in `Remark 6` (`main.tex:1253`).
 
 ## Source correspondence
 
-- Section III (`Proposition 1`, `Eqs. (16)-(23)`,
-  `\label{qe1}`-`\label{qe5}`): `subsetProj`, `subsetZY`, `pmfReal_jointFst_subsetZY_some`,
-  `pmfReal_jointFst_subsetZY_none`, `condProbYX_subsetZY_some`, `condProbYX_subsetZY_none`,
-  `prop1SubChannel`, `mutualInfo2_subsetZY_prop1SubChannel`, `isKIndependent_prop1SubChannel`,
+- Section III (`Proposition 1`, `Eqs. (54)-(60)`, `main.tex:1149-1178`): `subsetProj`,
+  `subsetZY`, `pmfReal_jointFst_subsetZY_some`, `pmfReal_jointFst_subsetZY_none`,
+  `condProbYX_subsetZY_some`, `condProbYX_subsetZY_none`, `prop1SubChannel`,
+  `mutualInfo2_subsetZY_prop1SubChannel`, `isKIndependent_prop1SubChannel`,
   `mutualInfo2_fullXU_prop1SubChannel`, `prop1Point`, `prop1LeftPoint`, `prop1RightPoint`,
   `prop1Points`, `prop1_achievable`.
-- Section III (`Eqs. (24)-(26)`,
-  `Algorithm 2`): `prop1Slope`, `prop1SlopeBound`, `prop1Slope_eq_and_le`,
-  `alg2Subset`, `alg2Subset_card`, `alg2Subset_mono`, `alg2ActiveIndices`, `alg2Points`,
-  `alg2_achievable`.
-- Section III (`Remark 6`, `Eqs. (30)-(31)`): `nonAlgPoint`, `nonAlgLeftPoint`,
+- Section III (`Eqs. (61)-(63)`, `Algorithm 2`, `main.tex:1186-1248`): `prop1Slope`,
+  `prop1SlopeBound`, `prop1Slope_eq_and_le`, `alg2Subset`, `alg2Subset_card`, `alg2Subset_mono`,
+  `alg2ActiveIndices`, `alg2Points`, `alg2_achievable`.
+- Section III (`Remark 6`, `main.tex:1250-1257`): `nonAlgPoint`, `nonAlgLeftPoint`,
   `nonAlgPoints`, `alg2NonAlgPoints`, `nonAlgPoints_le_fullTradeoff`,
   `alg2NonAlgPoints_le_fullTradeoff`, `rem6CounterJoint`, `remark6_literal_x_counterexample`.
 
 ## Formalization Notes
 
-- In Section III (`Remark 6`, `Eq. (30)` of `arXiv:2301.11754v1`), the
+- In Section III (`Remark 6`, `main.tex:1250-1257` of `arXiv:2301.11754v1`), the
   $x$-coordinate of $\tilde{P}_{\mathcal{X}'}$ is written as $I(X; Y) - I(X; Z)$ instead of
-  $I(X; Y) - I(Z; Y)$ (`Eq. (23)`). Since $I(X; Z) = H(Z)$ can exceed $I(Z; Y)$,
-  `remark6_literal_x_counterexample` shows on `rem6CounterJoint` (`Fin 3 × Fin 2`, uniform $X$,
-  $Y = \mathbf{1}_{\{X = 2\}}$, $\mathcal{X}' = \{0\}$) that $G_0(X, Y) = 0$ while
+  $I(X; Y) - I(Z; Y)$ (`Eq. (60)`, `main.tex:1176`). Since $I(X; Z) = H(Z)$ can exceed
+  $I(Z; Y)$, `remark6_literal_x_counterexample` shows on `rem6CounterJoint` (`Fin 3 × Fin 2`,
+  uniform $X$, $Y = \mathbf{1}_{\{X = 2\}}$, $\mathcal{X}' = \{0\}$) that $G_0(X, Y) = 0$ while
   $I(X; Y) - I(X; Z) = 0$ and $\tilde{y}_{\{0\}} = \frac{1}{2} H_b(1/3) > 0$, violating
   $\mathrm{uce}_{[\tilde{\mathcal{P}}]}(0) \le G_0(X, Y)$. Using $I(X; Y) - I(Z; Y)$ in
   `nonAlgPoint` restores $\mathrm{uce}_{[\tilde{\mathcal{P}}]}(\epsilon) \le G_\epsilon(X, Y)$.
@@ -77,7 +77,7 @@ open InformationTheory MeasureTheory ProbabilityTheory Set
 
 namespace Papers.arxiv_2301_11754
 
-/-! ### Auxiliary Subset Projection and Induced Pair $(Z, Y)$ (`Eqs. (16)-(17)`) -/
+/-! ### Auxiliary Subset Projection and Induced Pair $(Z, Y)$ (`Eqs. (54)-(55)`) -/
 
 section SubsetProjection
 
@@ -93,6 +93,7 @@ private lemma pmfReal_map_fiber_finset {α β : Type*} (f : α → β) (p : PMF 
   exact Finset.sum_congr rfl fun a ha ↦ by rw [ite_eq_left ((hs a).2 ha).symm, pmfReal_def]
 
 /-- Auxiliary subset projection $Z = X \cdot \mathbf{1}_{\{X \in S\}}$ onto `Option S`. -/
+@[nolint defsWithUnderscore]
 def subsetProj [DecidableEq X] (S : Finset X) (x : X) : Option S :=
   if hx : x ∈ S then some ⟨x, hx⟩ else none
 
@@ -120,6 +121,7 @@ lemma subsetProj_def [DecidableEq X] (S : Finset X) (x : X) :
 
 /-- Induced joint distribution of $(Z, Y)$ on `Option S × Y` where
 $Z = X \cdot \mathbf{1}_{\{X \in S\}}$. -/
+@[nolint defsWithUnderscore]
 def subsetZY [DecidableEq X] (pXY : PMF (X × Y)) (S : Finset X) : PMF (Option S × Y) :=
   pXY.map fun p ↦ (subsetProj S p.1, p.2)
 
@@ -243,7 +245,7 @@ lemma mutualInfo2_subsetZY_mono [DecidableEq X] [Fintype Y]
 
 end SubsetProjection
 
-/-! ### Induced Mechanism, $k$-Independence, and Prior-Free Leakage (`Eqs. (18)-(23)`) -/
+/-! ### Induced Mechanism, $k$-Independence, and Prior-Free Leakage (`Eqs. (56)-(60)`) -/
 
 section Prop1Mechanism
 
@@ -332,6 +334,7 @@ private lemma alg1Channel_utility_ge_closedForm {A B : Type*}
   exact (posPart_le_posPart (sub_le_sub_left (mul_le_mul_of_nonneg_right hsub hmin_nn) _)).trans hge
 
 /-- Full-data privacy mechanism on `X × Y` induced by applying `alg1Channel` to `(Z, Y)`. -/
+@[nolint defsWithUnderscore]
 def prop1SubChannel [DecidableEq X] [Fintype Y] [Nonempty Y] [DecidableEq Y]
     (pXY : PMF (X × Y)) (S : Finset X) : X × Y → PMF (Y ⊕
       Fin (waterFillSteps (initWaterFillResidual (condKernelYX (subsetZY pXY S)))).length) :=
@@ -515,6 +518,7 @@ section Prop1Envelope
 variable {X Y : Type*}
 
 /-- Achievable utility-privacy point $P_S = (I(X; U), I(Y; U))$ obtained from `prop1SubChannel`. -/
+@[nolint defsWithUnderscore]
 def prop1Point [Fintype X] [DecidableEq X] [Fintype Y] [Nonempty Y] [DecidableEq Y]
     (pXY : PMF (X × Y)) (S : Finset X) : ℝ × ℝ :=
   (mutualInfo2 (fullXU pXY (prop1SubChannel pXY S)),
@@ -545,6 +549,7 @@ lemma isFullAchievable_prop1Point [Fintype X] [DecidableEq X]
   rw [prop1Point_def]; exact isFullAchievable_of_channel pXY (prop1SubChannel pXY S)
 
 /-- Leftmost water-filling point $L = (0, I(Y; U))$ obtained from `alg1Channel` on $(X, Y)$. -/
+@[nolint defsWithUnderscore]
 def prop1LeftPoint [Fintype X] [Nonempty X] [Fintype Y] [Nonempty Y] [DecidableEq Y]
     (pXY : PMF (X × Y)) : ℝ × ℝ :=
   (0, mutualInfo2 (fullYU pXY (alg1Channel (condKernelYX pXY))))
@@ -576,6 +581,7 @@ lemma isFullAchievable_prop1LeftPoint [Fintype X] [Nonempty X]
   exact isFullAchievable_of_channel pXY (alg1Channel (condKernelYX pXY))
 
 /-- Rightmost utility-privacy point $R = (I(X; Y), H(Y))$ under zero privacy restriction. -/
+@[nolint defsWithUnderscore]
 def prop1RightPoint [Fintype X] [Fintype Y] (pXY : PMF (X × Y)) : ℝ × ℝ :=
   (mutualInfo2 pXY, entropy2 (jointSnd pXY))
 
@@ -645,6 +651,7 @@ private lemma isBoundedSchemeSet_uce_le_of_dom [Fintype X] [Fintype Y]
 
 /-- Achievable point collection $\mathcal{P} = \{P_S \mid 1 \le |S| \le |\mathcal{X}| - 2\} \cup
 \{L, R\}$ on the utility-privacy plane. -/
+@[nolint defsWithUnderscore]
 def prop1Points [Fintype X] [Nonempty X] [DecidableEq X] [Fintype Y] [Nonempty Y] [DecidableEq Y]
     (pXY : PMF (X × Y)) : Finset (ℝ × ℝ) := by
   classical
@@ -701,13 +708,14 @@ theorem prop1_achievable [Fintype X] [Nonempty X] [DecidableEq X]
 
 end Prop1Envelope
 
-/-! ### Secant-Slope Upper Bound and Greedy Subset Scheme (`Eqs. (24)-(26)`, `Algorithm 2`) -/
+/-! ### Secant-Slope Upper Bound and Greedy Subset Scheme (`Eqs. (61)-(63)`, `Algorithm 2`) -/
 
 section GreedySlopeScheme
 
 variable {X Y : Type*}
 
 /-- Secant slope $m_S = (H(Y) - I(Y; U)) / (I(X; Y) - I(X; U))$ from $R$ to $P_S$. -/
+@[nolint defsWithUnderscore]
 def prop1Slope [Fintype X] [DecidableEq X] [Fintype Y] [Nonempty Y] [DecidableEq Y]
     (pXY : PMF (X × Y)) (S : Finset X) : ℝ :=
   (entropy2 (jointSnd pXY) - (prop1Point pXY S).2) / (mutualInfo2 pXY - (prop1Point pXY S).1)
@@ -718,22 +726,44 @@ lemma prop1Slope_def [Fintype X] [DecidableEq X] [Fintype Y] [Nonempty Y] [Decid
     prop1Slope pXY S = (entropy2 (jointSnd pXY) - (prop1Point pXY S).2) /
       (mutualInfo2 pXY - (prop1Point pXY S).1) := by unfold prop1Slope; rfl
 
-/-- Pre-algorithm upper bound $f(p_{XY}, S)$ on the secant slope from $R$ to $P_S$. -/
+/-- Pre-algorithm upper bound $f(p_{XY}, S)$ in `WithTop ℝ` on the secant slope from $R$ to $P_S$,
+returning $\top$ ($+\infty$) when $I(Z_S; Y) = 0$ so non-informative subsets are never selected
+ahead of positive-$I(Z_S; Y)$ subsets in `alg2Subset`. -/
+@[nolint defsWithUnderscore]
 def prop1SlopeBound [DecidableEq X] [Fintype Y]
-    (pXY : PMF (X × Y)) (S : Finset X) : ℝ :=
+    (pXY : PMF (X × Y)) (S : Finset X) : WithTop ℝ :=
   let pZY := subsetZY pXY S
-  min (entropy2 (jointSnd pXY))
+  if mutualInfo2 pZY = 0 then ⊤
+  else ↑(min (entropy2 (jointSnd pXY))
     ((1 - ∑ y : Y, Finset.univ.inf' Finset.univ_nonempty fun z : Option S ↦ condProbYX pZY y z) *
-      min (entropy2 (jointFst pZY)) (log2 (Fintype.card Y : ℝ))) / mutualInfo2 pZY
+      min (entropy2 (jointFst pZY)) (log2 (Fintype.card Y : ℝ))) / mutualInfo2 pZY)
 
 /-- Definitional unfolding of `prop1SlopeBound`. -/
 lemma prop1SlopeBound_def [DecidableEq X] [Fintype Y]
     (pXY : PMF (X × Y)) (S : Finset X) :
-    prop1SlopeBound pXY S = min (entropy2 (jointSnd pXY))
+    prop1SlopeBound pXY S =
+      if mutualInfo2 (subsetZY pXY S) = 0 then ⊤
+      else ↑(min (entropy2 (jointSnd pXY))
+        ((1 - ∑ y : Y, Finset.univ.inf' Finset.univ_nonempty
+            fun z : Option S ↦ condProbYX (subsetZY pXY S) y z) *
+          min (entropy2 (jointFst (subsetZY pXY S))) (log2 (Fintype.card Y : ℝ))) /
+        mutualInfo2 (subsetZY pXY S)) := by unfold prop1SlopeBound; rfl
+
+/-- Degenerate value `prop1SlopeBound pXY S = ⊤` when $I(Z_S; Y) = 0$. -/
+lemma prop1SlopeBound_eq_top [DecidableEq X] [Fintype Y]
+    (pXY : PMF (X × Y)) (S : Finset X) (hzero : mutualInfo2 (subsetZY pXY S) = 0) :
+    prop1SlopeBound pXY S = ⊤ := by
+  rw [prop1SlopeBound_def, ite_eq_left hzero]
+
+/-- Finite value of `prop1SlopeBound` when $I(Z_S; Y) > 0$. -/
+lemma prop1SlopeBound_of_pos [DecidableEq X] [Fintype Y]
+    (pXY : PMF (X × Y)) (S : Finset X) (hpos : 0 < mutualInfo2 (subsetZY pXY S)) :
+    prop1SlopeBound pXY S = ↑(min (entropy2 (jointSnd pXY))
       ((1 - ∑ y : Y, Finset.univ.inf' Finset.univ_nonempty
           fun z : Option S ↦ condProbYX (subsetZY pXY S) y z) *
         min (entropy2 (jointFst (subsetZY pXY S))) (log2 (Fintype.card Y : ℝ))) /
-      mutualInfo2 (subsetZY pXY S) := by unfold prop1SlopeBound; rfl
+      mutualInfo2 (subsetZY pXY S)) := by
+  rw [prop1SlopeBound_def, ite_eq_right hpos.ne']
 
 /-- Secant slope identity $m_S = (H(Y) - I(Y; U)) / I(Z; Y)$ and upper bound
 $m_S \le f(p_{XY}, S)$ whenever $I(Z; Y) > 0$. -/
@@ -742,11 +772,11 @@ theorem prop1Slope_eq_and_le [Fintype X] [DecidableEq X]
     (hpos : 0 < mutualInfo2 (subsetZY pXY S)) :
     prop1Slope pXY S =
         (entropy2 (jointSnd pXY) - (prop1Point pXY S).2) / mutualInfo2 (subsetZY pXY S) ∧
-      prop1Slope pXY S ≤ prop1SlopeBound pXY S := by
+      (prop1Slope pXY S : WithTop ℝ) ≤ prop1SlopeBound pXY S := by
   have heq : prop1Slope pXY S =
       (entropy2 (jointSnd pXY) - (prop1Point pXY S).2) / mutualInfo2 (subsetZY pXY S) := by
     rw [prop1Slope_def, prop1Point_fst]; congr 1; ring
-  refine ⟨heq, ?_⟩; rw [heq, prop1SlopeBound_def]
+  refine ⟨heq, ?_⟩; rw [heq, prop1SlopeBound_of_pos pXY S hpos, WithTop.coe_le_coe]
   refine div_le_div_of_nonneg_right (le_min ?_ ?_) hpos.le
   · rw [prop1Point_snd]; linarith [mutualInfo2_nonneg (fullYU pXY (prop1SubChannel pXY S))]
   · have hge := mutualInfo2_fullYU_prop1SubChannel_ge pXY S; dsimp only at hge; rw [prop1Point_snd]
@@ -757,6 +787,7 @@ theorem prop1Slope_eq_and_le [Fintype X] [DecidableEq X]
 
 /-- Greedy nested subset sequence $\mathcal{X}_k \subseteq \mathcal{X}$ starting at $\emptyset$ and
 adjoining $x \notin \mathcal{X}_{k-1}$ minimizing `prop1SlopeBound pXY (insert x prev)`. -/
+@[nolint defsWithUnderscore]
 def alg2Subset [Fintype X] [DecidableEq X] [Fintype Y] (pXY : PMF (X × Y)) : ℕ → Finset X
   | 0 => ∅
   | k + 1 =>
@@ -812,6 +843,7 @@ lemma alg2Subset_min_slopeBound [Fintype X] [DecidableEq X] [Fintype Y]
 
 /-- Active iteration indices $k \in \{1, \dots, |\mathcal{X}| - 2\}$ with
 $I(Z_{k-1}; Y) \ne I(X; Y)$. -/
+@[nolint defsWithUnderscore]
 def alg2ActiveIndices [Fintype X] [DecidableEq X] [Fintype Y] (pXY : PMF (X × Y)) : Finset ℕ := by
   classical
   exact (Finset.Icc 1 (Fintype.card X - 2)).filter fun k ↦
@@ -835,6 +867,7 @@ lemma alg2ActiveIndices_while_iff [Fintype X] [DecidableEq X] [Fintype Y]
   exact le_antisymm (mutualInfo2_subsetZY_le pXY _) (heq ▸ hmono)
 
 /-- Simplified achievable point collection along `alg2Subset` together with $L$ and $R$. -/
+@[nolint defsWithUnderscore]
 def alg2Points [Fintype X] [Nonempty X] [DecidableEq X] [Fintype Y] [Nonempty Y] [DecidableEq Y]
     (pXY : PMF (X × Y)) : Finset (ℝ × ℝ) := by
   classical
@@ -891,7 +924,7 @@ theorem alg2_achievable [Fintype X] [Nonempty X] [DecidableEq X]
 
 end GreedySlopeScheme
 
-/-! ### Non-Algorithmic Lower-Bound Point Sets and Errata Counterexample (`Remark 6`) -/
+/-! ### Non-Algorithmic Point Sets and Literal $x$-Coordinate Counterexample (`Remark 6`) -/
 
 section NonAlgorithmicRemark6
 
@@ -899,6 +932,7 @@ variable {X Y : Type*}
 
 /-- Closed-form non-algorithmic point $\tilde{P}_S$ with $x$-coordinate $I(X; Y) - I(Z; Y)$ and
 $y$-coordinate given by the zero-leakage utility lower bound on $(Z, Y)$. -/
+@[nolint defsWithUnderscore]
 def nonAlgPoint [Fintype X] [DecidableEq X] [Fintype Y]
     (pXY : PMF (X × Y)) (S : Finset X) : ℝ × ℝ :=
   let pZY := subsetZY pXY S
@@ -925,6 +959,7 @@ lemma nonAlgPoint_eq_fst_and_snd_le [Fintype X] [DecidableEq X]
   exact ⟨rfl, mutualInfo2_fullYU_prop1SubChannel_ge pXY S⟩
 
 /-- Closed-form non-algorithmic leftmost point $\tilde{L}$ at $\epsilon = 0$. -/
+@[nolint defsWithUnderscore]
 def nonAlgLeftPoint [Fintype X] [Nonempty X] [Fintype Y] (pXY : PMF (X × Y)) : ℝ × ℝ :=
   (0, posPart (entropy2 (jointSnd pXY) -
     (1 - ∑ y : Y, Finset.univ.inf' Finset.univ_nonempty fun x : X ↦ condProbYX pXY y x) *
@@ -947,6 +982,7 @@ lemma nonAlgLeftPoint_eq_fst_and_snd_le [Fintype X] [Nonempty X]
 
 /-- Non-algorithmic point collection $\tilde{\mathcal{P}} = \{\tilde{P}_S \mid 1 \le |S| \le
 |\mathcal{X}| - 2\} \cup \{\tilde{L}, R\}$. -/
+@[nolint defsWithUnderscore]
 def nonAlgPoints [Fintype X] [Nonempty X] [DecidableEq X] [Fintype Y]
     (pXY : PMF (X × Y)) : Finset (ℝ × ℝ) := by
   classical
@@ -965,6 +1001,7 @@ def nonAlgPoints [Fintype X] [Nonempty X] [DecidableEq X] [Fintype Y]
   rw [or_comm, or_assoc]
 
 /-- Non-algorithmic greedy point collection obtained along `alg2Subset`. -/
+@[nolint defsWithUnderscore]
 def alg2NonAlgPoints [Fintype X] [Nonempty X] [DecidableEq X] [Fintype Y]
     (pXY : PMF (X × Y)) : Finset (ℝ × ℝ) := by
   classical
@@ -1055,6 +1092,7 @@ theorem alg2NonAlgPoints_le_fullTradeoff [Fintype X] [Nonempty X] [DecidableEq X
 /-- Concrete joint distribution on `Fin 3 × Fin 2` with uniform $X \in \{0, 1, 2\}$ and
 deterministic $Y = \mathbf{1}_{\{X = 2\}}$, refuting the literal $x$-coordinate
 $I(X; Y) - I(X; Z)$ in the non-algorithmic point formula. -/
+@[nolint defsWithUnderscore]
 def rem6CounterJoint : PMF (Fin 3 × Fin 2) :=
   pmfOfReal (fun p ↦ if p = (0, 0) ∨ p = (1, 0) ∨ p = (2, 1) then (1 / 3 : ℝ) else 0)
     (fun p ↦ by split_ifs <;> norm_num)
@@ -1082,9 +1120,10 @@ private lemma condEntropy2_swap_rem6CounterJoint :
   refine ⟨if x = 2 then 1 else 0, (ENNReal.toReal_eq_toReal_iff'
     ((rem6CounterJoint.map Prod.swap).apply_ne_top _)
     ((jointSnd (rem6CounterJoint.map Prod.swap)).apply_ne_top _)).1 ?_⟩
-  change pmfReal (rem6CounterJoint.map (Equiv.prodComm (Fin 3) (Fin 2))) _ =
-    pmfReal (jointSnd (rem6CounterJoint.map Prod.swap)) _
-  rw [jointSnd_map_swap, pmfReal_jointFst_rem6CounterJoint, pmfReal_map_equiv]
+  rw [← pmfReal_def, ← pmfReal_def, jointSnd_map_swap, pmfReal_jointFst_rem6CounterJoint]
+  have hswap : rem6CounterJoint.map Prod.swap =
+      rem6CounterJoint.map (Equiv.prodComm (Fin 3) (Fin 2)) := rfl
+  rw [hswap, pmfReal_map_equiv]
   fin_cases x <;> simp [pmfReal_rem6CounterJoint]
 
 /-- Counterexample showing that replacing $I(Z; Y)$ by the literal expression $I(X; Z)$ in the

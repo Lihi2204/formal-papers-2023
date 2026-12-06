@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anthony Christiana, Huizheng Guo, Jozef H.
    Przytycki, "Using Fibonacci Numbers and Chebyshev Polynomials to Express Fox Coloring Groups
-   and Alexander-Burau-Fox Modules of Diagrams of Wheel Graphs", arXiv:2310.19979,
+   and Alexander-Burau-Fox Modules of Diagrams of Wheel Graphs", arXiv:2310.19979v2,
    https://arxiv.org/abs/2310.19979. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,16 +17,16 @@ public import TauCeti.KnotTheory.Burau.Basic
 /-!
 # Relation to the Unreduced Burau Representation
 
-Formalizes Section 4 of Christiana, Guo, and Przytycki (`arXiv:2310.19979`, lines 1113–1153):
+Formalizes Section 4 of Christiana, Guo, and Przytycki (`arXiv:2310.19979v2`, lines 1113–1153):
 - The unreduced Burau representation `paperBurau n t : BraidGroup n →* GL (Fin n) R` in the
   paper's convention `B(σ_i) = [[I_{i-1}, 0, 0, 0], [0, 0, 1, 0], [0, t, 1 - t, 0], [0, 0, 0, I]]`,
 - Exact conjugation relating `paperBurau` to `TauCeti.KnotTheory.burau` via strand reversal,
 - Explicit inverse `B(σ_i⁻¹)` and Reidemeister II identity `B(σ_i) * B(σ_i⁻¹) = I_n`,
-- Identification of the `(0, 2)`-minor submatrix of `B((σ₂⁻¹ σ₁)^m) - I₃` (conjugate to
+- Identification of the `(0, 2)` principal submatrix of `B((σ₂⁻¹ σ₁)^m) - I₃` (conjugate to
   `B((σ₁ σ₂⁻¹)^m) - I₃`) with the `2 × 2` Alexander-Burau-Fox relation matrix `abfMatrix`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2310_19979
 
@@ -60,7 +60,7 @@ variable {R : Type*} [CommRing R]
 
 @[simp]
 theorem coe_strandRevGL (n : ℕ) :
-    (strandRevGL R n : Matrix (Fin n) (Fin n) R) = strandRevMatrix R n := rfl
+    (strandRevGL R n : Matrix (Fin n) (Fin n) R) = strandRevMatrix R n := by rfl
 
 private theorem rev_strand_rev {n : ℕ} (i : Fin (n - 1)) :
     Fin.rev (BraidGroup.strand (Fin.rev i)) = BraidGroup.strandSucc i := by
@@ -83,7 +83,7 @@ def paperBurauMatrix {n : ℕ} (t : R) (i : Fin (n - 1)) : Matrix (Fin n) (Fin n
 
 theorem paperBurauMatrix_eq_conj_burauMatrix {n : ℕ} (t : R) (i : Fin (n - 1)) :
     paperBurauMatrix t i =
-      strandRevMatrix R n * burauMatrix t (Fin.rev i) * strandRevMatrix R n := rfl
+      strandRevMatrix R n * burauMatrix t (Fin.rev i) * strandRevMatrix R n := by rfl
 
 /-- Entrywise formula
 `paperBurauMatrix t i a b = burauMatrix t (Fin.rev i) (Fin.rev a) (Fin.rev b)`. -/

@@ -49,7 +49,7 @@ Section 3 (lines 337–454):
 - Theorem 3.5:
   `exists_modalEigenvalue_lower_bound_of_piecewise`, `modalEigenvalue_ne_zero_of_piecewise`,
   `exists_modalEigenvalue_lower_bound`, `modalEigenvalue_ne_zero`.
-- Source set (`\eqref{source_set}`) and Theorem 3.6:
+- Source set (equation (3.1)) and Theorem 3.6:
   `sourceSet`, `conditional_stability_estimate`, `conditional_stability_estimate_of_piecewise`,
   `conditional_stability_estimate_of_assumptionMain`.
 
@@ -62,7 +62,7 @@ Section 3 (lines 337–454):
   inhabits literal `AssumptionMain` (`assumptionMain_smoothSignChangePsi`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2304_08035
 
@@ -98,8 +98,8 @@ theorem assumptionMain_def (ψ : ℝ → ℝ) (τ : ℝ) :
             ∃ ψ' : ℝ → ℝ, ∃ κ₂ > 0,
               (∀ t ∈ Set.Icc 0 τ, HasDerivWithinAt ψ (ψ' t) (Set.Icc 0 τ) t ∧ |ψ' t| ≤ κ₂) ∧
               ∀ t ∈ Set.Icc 0 τ, ψ t * ψ τ ≤ 0 →
-                |ψ t| ≤ (τ - τ₀) ^ 2 * κ₁ / (4 * τ * τ₀))) :=
-  Iff.rfl
+                |ψ t| ≤ (τ - τ₀) ^ 2 * κ₁ / (4 * τ * τ₀))) := by
+  unfold AssumptionMain; rfl
 
 /-- Any function satisfying `AssumptionMain ψ τ` has strictly positive final time `0 < τ`. -/
 theorem AssumptionMain.pos_tau {ψ : ℝ → ℝ} {τ : ℝ} (h : AssumptionMain ψ τ) : 0 < τ := by
@@ -248,8 +248,8 @@ theorem piecewiseAssumptionMain_def (ψ : ℝ → ℝ) (τ : ℝ) :
                 (∀ t ∈ Set.Icc t_split τ,
                   HasDerivWithinAt ψ (ψ'₂ t) (Set.Icc t_split τ) t ∧ |ψ'₂ t| ≤ κ₂) ∧
                 ∀ t ∈ Set.Icc 0 τ, ψ t * ψ τ ≤ 0 →
-                  |ψ t| ≤ (τ - τ₀) ^ 2 * κ₁ / (4 * τ * τ₀))) :=
-  Iff.rfl
+                  |ψ t| ≤ (τ - τ₀) ^ 2 * κ₁ / (4 * τ * τ₀))) := by
+  unfold PiecewiseAssumptionMain; rfl
 
 /-- `PiecewiseAssumptionMain ψ τ` implies continuity of $\psi$ on $[0, \tau]$. -/
 theorem PiecewiseAssumptionMain.continuousOn {ψ : ℝ → ℝ} {τ : ℝ}
@@ -315,8 +315,8 @@ noncomputable def examplePsi (t : ℝ) : ℝ :=
 /-- Definitional expansion of `examplePsi`. -/
 theorem examplePsi_def (t : ℝ) :
     examplePsi t =
-      if t ≤ Real.pi / 2 then (1 / (48 * Real.sqrt 2)) * Real.cos t else Real.cos t :=
-  rfl
+      if t ≤ Real.pi / 2 then (1 / (48 * Real.sqrt 2)) * Real.cos t else Real.cos t := by
+  unfold examplePsi; rfl
 
 /-- Evaluation of `examplePsi` on $(-\infty, \pi/2]$. -/
 @[simp]
@@ -505,7 +505,8 @@ genuine smooth inhabitant of `AssumptionMain`. -/
 noncomputable def smoothSignChangePsi (t : ℝ) : ℝ := t ^ 6 - 1 / 64
 
 /-- Definitional expansion of `smoothSignChangePsi`. -/
-theorem smoothSignChangePsi_def (t : ℝ) : smoothSignChangePsi t = t ^ 6 - 1 / 64 := rfl
+theorem smoothSignChangePsi_def (t : ℝ) : smoothSignChangePsi t = t ^ 6 - 1 / 64 := by
+  unfold smoothSignChangePsi; rfl
 
 /-- Smoothness ($C^\infty$) of `smoothSignChangePsi`. -/
 theorem contDiff_smoothSignChangePsi : ContDiff ℝ ⊤ smoothSignChangePsi := by
@@ -1180,16 +1181,16 @@ def sourceSet {d : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin d))}
 theorem sourceSet_def {d : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin d))}
     (basis : HilbertBasis ℕ ℝ (L2Space Ω)) (κ : ℕ → ℝ) (ϱ p : ℝ) :
     sourceSet basis κ ϱ p =
-      {g | basis.MemHilbertScale κ p g ∧ basis.hilbertScaleNorm κ p g ≤ ϱ} :=
-  rfl
+      {g | basis.MemHilbertScale κ p g ∧ basis.hilbertScaleNorm κ p g ≤ ϱ} := by
+  unfold sourceSet; rfl
 
 /-- Membership characterization for `sourceSet`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_sourceSet_iff {d : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin d))}
     (basis : HilbertBasis ℕ ℝ (L2Space Ω)) (κ : ℕ → ℝ) (ϱ p : ℝ) (g : L2Space Ω) :
     g ∈ sourceSet basis κ ϱ p ↔
-      basis.MemHilbertScale κ p g ∧ basis.hilbertScaleNorm κ p g ≤ ϱ :=
-  Iff.rfl
+      basis.MemHilbertScale κ p g ∧ basis.hilbertScaleNorm κ p g ≤ ϱ := by
+  rw [sourceSet_def]; rfl
 
 /-- Zero belongs to `sourceSet basis κ ϱ p` whenever `0 ≤ ϱ`. -/
 theorem zero_mem_sourceSet {d : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin d))}

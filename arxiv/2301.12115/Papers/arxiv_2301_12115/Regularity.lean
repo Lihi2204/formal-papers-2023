@@ -17,7 +17,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Global Continuity and Piecewise `C^∞` Regularity of `u₃(x) = 𝔼[E₂(0, x)]`
 
-This module establishes the full Section 4 regularity claims (`\label{sec:4}`, line 353) for the
+This module establishes the full Section 4 regularity claims (line 353) for the
 expected pairwise cosine sum `u₃(x) = 𝔼[E₂(0, x)]` across all integer blocks `[k, k + 1]`
 (`k ≥ 1`) and on the half-line `[1, ∞)`. Because `u₃` solves the scalar delayed Volterra
 equation with kernel `M(x, y) = 2` and forcing `g₃(x)` depending quadratically on `u₂(y)` and
@@ -43,9 +43,9 @@ smoothness of `u₃`.
 ## Source correspondence
 
 * `main.tex` (arXiv:2301.12115v1):
-  - Section 3.3 (`\label{u3Eqn}`, lines 298–307) and Section 4 (lines 341–354): continuity of
-    `u₃(x) = 𝔼[E₂(0, x)]` on `[1, ∞)` and `C^∞` smoothness on `[0, 1)` (`j = 1`) and on every
-    closed interval `[j - 1, j]` for `j = 2, 3, …` (`[k, k + 1]` for `k ≥ 1`).
+  - Section 3.3 (Proposition 5, Equation (13), lines 298–307) and Section 4 (lines 341–354):
+    continuity of `u₃(x) = 𝔼[E₂(0, x)]` on `[1, ∞)` and `C^∞` smoothness on `[0, 1)` (`j = 1`)
+    and on every closed interval `[j - 1, j]` for `j = 2, 3, …` (`[k, k + 1]` for `k ≥ 1`).
 
 ## Formalization notes
 
@@ -70,7 +70,7 @@ private noncomputable def pairCosCrossIntegrand (x y : ℝ) : ℝ :=
     (circleRot (y + 1) (expectedRenyiVectorSum (x - 1 - y)))
 
 private lemma measurable_expectedRenyiVectorSum' : Measurable expectedRenyiVectorSum := by
-  have hm : Measurable fun p : ℝ × (List Bool → ℝ) ↦ renyiVectorSum 0 p.1 p.2 :=
+  have hm : Measurable fun p : ℝ × (ℕ → ℝ) ↦ renyiVectorSum 0 p.1 p.2 :=
     measurable_renyiVectorSum_uncurry.comp
       (measurable_const.prodMk (measurable_fst.prodMk measurable_snd))
   exact hm.stronglyMeasurable.integral_prod_right.measurable

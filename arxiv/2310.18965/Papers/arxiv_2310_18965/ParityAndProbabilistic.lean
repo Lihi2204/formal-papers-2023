@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tomoyuki Yamakami, "Power of Counting by
-   Nonuniform Families of Polynomial-Size Finite Automata", arXiv:2310.18965,
+   Nonuniform Families of Polynomial-Size Finite Automata", arXiv:2310.18965v1,
    https://arxiv.org/abs/2310.18965, DOI: https://doi.org/10.1016/j.ic.2025.105372. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -30,7 +30,7 @@ import Papers.arxiv_2310_18965.UniqueDisjointnessSep
 /-!
 # Section 4 (Part 2): `1⊕ ⊈ 1P`, `1SP ⊊ 1⊕`, Lemma 4.13, and Proposition 4.15
 
-This module formalizes Sections 4.4–4.5 of `arXiv:2310.18965`:
+This module formalizes Sections 4.4–4.5 of `arXiv:2310.18965v1`:
 
 * **Theorem 4.11 (`theorem_4_11_parity_vs_onep`)**: `1⊕ ⊈ 1P`, proved via the inner-product mod 2
   family and Forster's sign-rank bound (`two_pow_card_le_signRank_dotProduct_sq`).
@@ -191,7 +191,7 @@ theorem not_mem_Class1P_of_dotProduct_encoding {Sym : Type*} (L : PromiseFamily 
   simp only [Polynomial.eval_mul, Polynomial.eval_add, Polynomial.eval_C, sq] at hn h1
   omega
 
-/-- **Theorem 4.11 (`\label{parity-vs-onep}`, line 1094)**: `1⊕ ⊈ 1P`. -/
+/-- **Theorem 4.11 (`counting-nfa-2023-web-posting-ver01.tex:1094`)**: `1⊕ ⊈ 1P`. -/
 theorem theorem_4_11_parity_vs_onep :
     ∃ (Sym : Type) (_ : Fintype Sym) (_ : Nonempty Sym), ¬ (Class1Parity Sym ⊆ Class1P Sym) := by
   refine ⟨Fin 3, inferInstance, inferInstance, fun hsub ↦ ?_⟩
@@ -217,7 +217,7 @@ theorem theorem_4_11_parity_vs_onep :
         Nat.not_odd_iff_even.mp (by rw [← dotProduct_bool_eq_true_iff_odd, hxy]; decide)⟩)
   exact hnotP (hsub hpar)
 
-/-- **Proposition 4.12 (`\label{onesp-vs-oneparity}`, line 1102)**: `1SP ⊊ 1⊕`. -/
+/-- **Proposition 4.12 (`counting-nfa-2023-web-posting-ver01.tex:1102`)**: `1SP ⊊ 1⊕`. -/
 theorem proposition_4_12_onesp_vs_oneparity :
     (∀ (Sym : Type) [Fintype Sym] [Nonempty Sym], Class1SP Sym ⊆ Class1Parity Sym) ∧
     (∃ (Sym : Type) (_ : Fintype Sym) (_ : Nonempty Sym), Class1SP Sym ≠ Class1Parity Sym) := by
@@ -310,9 +310,9 @@ private noncomputable def eval11DFA : OneNFA Bool :=
       | _ => {.dead}
   OneNFA.ofFintype Eval11State.init {Eval11State.acc} {Eval11State.rej} (by simp) deltaS
 
-/-- **Lemma 4.13 (`\label{property-onep}`, line 1120) — Counterexample to literal statement**:
-for the constant-size 1dfa language `L_eval ∈ 1D ⊆ 1P` over `Bool`, no polynomial `p` satisfies the
-literal statement requiring `|S| = p(n)` for all `m, l` with `l ≤ m - 1` and
+/-- **Lemma 4.13 (`counting-nfa-2023-web-posting-ver01.tex:1120`) — Counterexample to literal
+statement**: for the constant-size 1dfa language `L_eval ∈ 1D ⊆ 1P` over `Bool`, no polynomial `p`
+satisfies the literal statement requiring `|S| = p(n)` for all `m, l` with `l ≤ m - 1` and
 `|(L_n^(+) ∪ L_n^(-)) ∩ Bool^m| ≥ p(n)`. -/
 theorem lemma_4_13_property_onep_counterexample :
     ∃ L : PromiseFamily Bool, L ∈ Class1P Bool ∧
@@ -717,7 +717,7 @@ private lemma OnePFA.pAcc_add_pRej_le_one {Sym : Type*} (M : OnePFA Sym) (x : Li
     ← M.sum_distAfter (endmarked x)]
   exact Finset.sum_le_univ_sum_of_nonneg (fun q ↦ M.distAfter_nonneg (endmarked x) q)
 
-/-- **Lemma 4.13 (`\label{property-onep}`, line 1120) — Sharp repaired statement**:
+/-- **Lemma 4.13 (`counting-nfa-2023-web-posting-ver01.tex:1120`) — Sharp repaired statement**:
 for every `L ∈ 1P` over `[Finite Σ]`, there is a polynomial `p` such that for all `n, m, l` with
 `l ≤ m`, there is a subset `S ⊆ Σ^{m-l}` of size `|S| ≤ p(n)` (with `1 ≤ |S|` whenever `Σ` is
 nonempty) such that for any `R : Finset (List Σ)` realizing all `2^{|S|}` sign patterns on `S`,
@@ -891,7 +891,7 @@ theorem lemma_4_13_property_onep_repaired {Sym : Type*} [Finite Sym]
 
 /-! ### 3. Proposition 4.15: Separations `1# ≠ 1Gap_{≥ 0}` and `1F_ℤ ≠ 1Gap` -/
 
-/-- **Proposition 4.15 (`\label{separation-onef}`, line 1192)**:
+/-- **Proposition 4.15 (`counting-nfa-2023-web-posting-ver01.tex:1192`)**:
 `(1) 1# ≠ 1Gap_{≥ 0}` and `(2) 1F_ℤ ≠ 1Gap`. -/
 theorem proposition_4_15_separation_onef :
     (∃ (Sym : Type) (_ : Fintype Sym) (_ : Nonempty Sym), OneSharp Sym ≠ OneGapNonneg Sym) ∧

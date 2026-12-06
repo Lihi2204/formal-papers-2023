@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: L. Benítez-Babilonia, R. Felipe, L. Rubio,
    "Some results of fixed point of non-expansive mappings on asymmetric spaces",
-   arXiv:2305.08856, https://arxiv.org/abs/2305.08856. Public domain dedication under CC0 1.0
+   arXiv:2305.08856v1, https://arxiv.org/abs/2305.08856. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -25,8 +25,8 @@ convex set $K = [0, 1]$ (`Set.Icc (0 : ℝ) 1`), under standard Lean axioms:
   identification of the forward topology $\tau^f$ with the standard topology on $\mathbb{R}$.
 - $f$-closedness, $f$-boundedness, $f$-compactness, weak $f$-compactness, and forward normal
   structure of $K = [0, 1]$ in $(\mathbb{R}, \|\cdot|_{d_1})$.
-- Joint instantiations of Theorems 5.1, 5.3, 5.4, 5.5, 5.6, Lemma 5.7, and Theorem 5.9 on
-  strictly asymmetric spaces, including a non-contractive, non-identity $f$-non-expansive map
+- Joint instantiations of Theorems 2, 3, 4, 5, 6, Lemma 2, and Theorem 7 on strictly asymmetric
+  spaces, including a non-contractive, non-identity $f$-non-expansive map
   $T(x) = \min(x, 1/2)$ on $[0, 1]$.
 -/
 
@@ -234,7 +234,7 @@ private theorem forwardImpBackward_restrict_Icc_exampleDistD1 :
   rw [backwardConvergesTo_iff] at hbu' ⊢
   simpa only [Metric.restrictQuasiMetric_apply, ← exampleAsymmetricNormD1_quasiMetric] using hbu'
 
-/-- Joint non-vacuity of **Theorem 5.1** on the strictly asymmetric space
+/-- Joint non-vacuity of **Theorem 2** on the strictly asymmetric space
 $(\mathbb{R}, d_1)$ with $Tx = \frac{1}{2}x$, which is an $f$-contraction but not a
 $b$-contraction. -/
 theorem nonVacuity_theorem_5_1 :
@@ -248,7 +248,7 @@ theorem nonVacuity_theorem_5_1 :
   exact ⟨existsUnique_fixedPoint_of_isForwardContraction hcomp
     isForwardContraction_exampleMapHalf hfb, not_isBackwardContraction_exampleMapHalf⟩
 
-/-- Joint non-vacuity of **Theorem 5.3** on the strictly asymmetric compact
+/-- Joint non-vacuity of **Theorem 3** on the strictly asymmetric compact
 space $([0, 1], d_1|_{[0, 1]})$ with the $b$-contraction $Tx = \frac{1}{8}x$. -/
 theorem nonVacuity_theorem_5_3 :
     let K := Set.Icc (0 : ℝ) 1
@@ -271,7 +271,7 @@ theorem nonVacuity_theorem_5_3 :
   exact existsUnique_fixedPoint_of_isBackwardContraction hcomp.isSeqForwardCompact hT
     forwardImpBackward_restrict_Icc_exampleDistD1
 
-/-- Joint non-vacuity of **Theorem 5.4** on the strictly asymmetric $f$-compact
+/-- Joint non-vacuity of **Theorem 4** on the strictly asymmetric $f$-compact
 space $([0, 1], d_1|_{[0, 1]})$ with the $f$-shrinkage map $Tx = \frac{1}{2}x$. -/
 theorem nonVacuity_theorem_5_4 :
     let K := Set.Icc (0 : ℝ) 1
@@ -308,10 +308,9 @@ theorem nonVacuity_theorem_5_4 :
   exact existsUnique_fixedPoint_of_isForwardShrinkage hcomp hT
     forwardImpBackward_restrict_Icc_exampleDistD1
 
-/-- Joint non-vacuity of **Theorem 5.5**, **Theorem 5.6**,
-**Lemma 5.7**, and **Theorem 5.9** on the strictly asymmetric
-$f$-Banach space $(\mathbb{R}, \|\cdot|_{d_1})$ with $K = [0, 1]$ and the non-contractive,
-non-identity $f$-non-expansive map $T(x) = \min(x, 1/2)$. -/
+/-- Joint non-vacuity of **Theorem 5**, **Theorem 6**, **Lemma 2**, and **Theorem 7** on the
+strictly asymmetric $f$-Banach space $(\mathbb{R}, \|\cdot|_{d_1})$ with $K = [0, 1]$ and the
+non-contractive, non-identity $f$-non-expansive map $T(x) = \min(x, 1/2)$. -/
 theorem nonVacuity_nonexpansive_theorems :
     let K : Set ℝ := Set.Icc (0 : ℝ) 1
     let T : ℝ → ℝ := fun x ↦ min x (1 / 2)

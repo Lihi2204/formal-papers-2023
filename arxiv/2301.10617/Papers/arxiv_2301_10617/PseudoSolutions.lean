@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jan Krajíček, "Extended Nullstellensatz
-   proof systems", arXiv:2301.10617v1, https://arxiv.org/abs/2301.10617, DOI:
+   proof systems", arXiv:2301.10617v3, https://arxiv.org/abs/2301.10617, DOI:
    https://doi.org/10.1090/proc/16709. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,15 +25,14 @@ import Mathlib.Tactic.Ring
 # Section 3 (Part 1): Pseudo-Solutions and Companion-Block Averaging
 
 This module formalizes the first part of Section 3 of Jan Krajíček,
-*"Extended Nullstellensatz proof systems"* (`arXiv:2301.10617v1`):
+*"Extended Nullstellensatz proof systems"* (`arXiv:2301.10617v3`):
 
-1. **Designs, decision trees, and $(d, e, \gamma)$-pseudo-solutions** (Definition `\label{1.1}`,
+1. **Designs, decision trees, and $(d, e, \gamma)$-pseudo-solutions** (Definition 3.1,
    `IsPseudoSolution`, `isPseudoSolution_iff`).
 2. **Factor polynomials and probabilistic non-vanishing bound for a single companion block**
-   (Eq. `\label{9.7.21a}` and Lemma `\label{2.3}`, `IsFactorPoly`,
-   `single_block_nonvanishing_prob`).
+   (Eq. (4) and Lemma 3.3, `IsFactorPoly`, `single_block_nonvanishing_prob`).
 3. **Stratified extension-block disjointness and bottom-up level-by-level averaging**
-   (Lemma `\label{2.4a}`, `areBlocksStratified_of_levels`, `activeBlockPolys_disjoint`,
+   (Lemma 3.4, `areBlocksStratified_of_levels`, `activeBlockPolys_disjoint`,
    `exists_ext_eval_vanishing_factor_deg_le`, `exists_ext_eval_vanishing_factor`).
 
 ## Main declarations
@@ -48,11 +47,11 @@ This module formalizes the first part of Section 3 of Jan Krajíček,
 
 ## Source correspondence
 
-- `main.tex` (Definition `\label{1.1}`, Eq. `\label{9.7.21a}`):
+- `main.tex` (Definition 3.1, Eq. (4)):
   `IsPseudoSolution`, `IsFactorPoly`.
-- `main.tex` (Lemma `\label{2.3}`):
+- `main.tex` (Lemma 3.3):
   `single_block_nonvanishing_prob`.
-- `main.tex` (Lemma `\label{2.4a}`):
+- `main.tex` (Lemma 3.4):
   `areBlocksStratified_of_levels`, `activeBlockPolys_disjoint`,
   `exists_ext_eval_vanishing_factor_deg_le`, `exists_ext_eval_vanishing_factor`.
 
@@ -61,7 +60,7 @@ This module formalizes the first part of Section 3 of Jan Krajíček,
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2301_10617
 
@@ -367,16 +366,18 @@ end Helpers
 
 section DefinitionsAndAveraging
 
-/-- Factor polynomial of $E_{i, \overline{g}}$ (Section 3, Eq. `\label{9.7.21a}`): either $g_i$ or
+/-- Factor polynomial of $E_{i, \overline{g}}$ (Section 3, Eq. (4)): either $g_i$ or
 one of the $h$ linear factors $1 - \sum_{j \le m} r_{u, j} g_j$ ($u \in \mathrm{Fin}\,h$). -/
+@[nolint defsWithUnderscore]
 abbrev IsFactorPoly {p m h : ℕ} {σ τ : Type*}
     (g : Fin m → MvPolynomial (σ ⊕ τ) (ZMod p)) (r : Fin h → Fin m → τ) (i : Fin m)
     (q : MvPolynomial (σ ⊕ τ) (ZMod p)) : Prop :=
   IsCompanionFactor g r i q
 
-/-- Definition `\label{1.1}`: a $(d, e, \gamma)$-pseudo-solution of $\mathcal{F}$ is a nonempty
+/-- Definition 3.1: a $(d, e, \gamma)$-pseudo-solution of $\mathcal{F}$ is a nonempty
 finite set $\Omega$ of degree-$d$ $\mathcal{F}$-designs such that for every $(d, e)$-tree $T$,
 at least a $\gamma$-fraction of $\omega \in \Omega$ do not have $T(\omega)$ as a conflict pair. -/
+@[nolint defsWithUnderscore]
 abbrev IsPseudoSolution {R : Type*} [CommRing R] {σ : Type*}
     (F : Finset (MvPolynomial σ R)) (d e : ℕ) (γ : ℝ)
     (Ω : Finset (Design R F d)) : Prop :=
@@ -649,7 +650,7 @@ private lemma single_block_nonvanishing_prob_one {p m h d : ℕ} [Fact p.Prime] 
         rw [Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ, ZMod.card]
       simp [herase]
 
-/-- Lemma `\label{2.3}`: for any finite set $\Omega$ of $\mathbb{F}_p$-linear maps
+/-- Lemma 3.3: for any finite set $\Omega$ of $\mathbb{F}_p$-linear maps
 $\mathbb{F}_p^{\le d}[\overline{x}] \to \mathbb{F}_p$ and any companion block $E_{i, \overline{g}}$
 ($i \in \mathrm{Fin}\,m$) of accuracy $h \ge 1$ and degree $\le d$ in fresh variables $r_{u, j}$,
 for every $\omega \in \Omega$ and every $i \in \mathrm{Fin}\,m$, the probability over uniform
@@ -700,7 +701,7 @@ private lemma mem_levelsPolys_iff' {p h : ℕ} {σ τ : Type*}
       · exact Or.inl hEB'
       · exact Or.inr (ih.mpr ⟨B', hB', hEB'⟩)
 
-/-- Strengthened degree-filtered form of Lemma `\label{2.4a}`: for any finite set $\Omega$ of
+/-- Strengthened degree-filtered form of Lemma 3.4: for any finite set $\Omega$ of
 $\mathbb{F}_p$-linear maps $\mathbb{F}_p^{\le d}[\overline{x}] \to \mathbb{F}_p$ and any stratified
 hierarchy $\mathcal{E}$ of companion extension polynomials of accuracy $h \ge 1$, there exists an
 evaluation $\overline{b}$ of the extension variables by values from $\mathbb{F}_p$ such that for
@@ -1085,7 +1086,7 @@ theorem exists_ext_eval_vanishing_factor_deg_le {p h d : ℕ} [Fact p.Prime] (hh
     (mul_le_mul_of_nonneg_right hsum_le_card (Real.exp_nonneg _))
     (Nat.cast_nonneg _)
 
-/-- Lemma `\label{2.4a}`: for any finite set $\Omega$ of $\mathbb{F}_p$-linear maps
+/-- Lemma 3.4: for any finite set $\Omega$ of $\mathbb{F}_p$-linear maps
 $\mathbb{F}_p^{\le d}[\overline{x}] \to \mathbb{F}_p$ and any stratified hierarchy $\mathcal{E}$
 of companion extension polynomials of accuracy $h \ge 1$ and degree $\le d$, there exists an
 evaluation $\overline{b}$ of the extension variables in $\mathcal{E}$ by values from $\mathbb{F}_p$

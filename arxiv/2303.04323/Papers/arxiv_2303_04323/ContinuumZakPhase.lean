@@ -33,12 +33,13 @@ import Mathlib.Topology.Algebra.Module.FiniteDimension
 # Continuum Non-Abelian Berry Connection and Parallel-Transport Wilson-Line ODE
 
 Continuum non-Abelian Berry connection and Picard–Lindelöf Wilson-line ODE for the discrete
-Wilson-loop limit (§III, , Eq. (11)) of `arXiv:2303.04323v1`:
+Wilson-loop limit (§III, Eq. (11)) of `arXiv:2303.04323v1`:
 1. General `berryDerivMat` / `berryConnMat`: skew-Hermitianness, Hermitianness, overlap derivative.
 2. Closed-form Kresling connection: diagonal `-h₀ / 2`, trace `-h₀`, non-Abelian off-diagonal
    coupling `kreslingBerryOffDiag`, and Brillouin-zone integral `-π` matching `zakPhaseTwoBandSum`.
 3. Iterated `IsPicardLindelof` / `ODE_solution_unique` Wilson-line ODE, unitarity, Jacobi
-   determinant ODE, quantized `det = -1` / Zak phase `-π`, and `paperChain` instantiation.
+   determinant ODE, quantized `det = -1` / principal Zak phase `+π` (`zakPhaseTwoBandSumPrincipal`),
+   and `paperChain` instantiation.
 -/
 
 public section
@@ -132,7 +133,7 @@ noncomputable def kreslingBerryOffDiag (c : AlternatingChainParams) (k : ℝ) : 
 theorem kreslingBerryOffDiag_def (c : AlternatingChainParams) (k : ℝ) :
     kreslingBerryOffDiag c k =
       (evenLower2D c k).2 * (oddLower2D c k).2 - (evenLower2D c k).1 * (oddLower2D c k).1 := by
-  unfold kreslingBerryOffDiag; rfl
+  have _ := c.m; rfl
 
 private lemma hasDerivAt_chiralPhase (c : AlternatingChainParams) (k : ℝ) :
     HasDerivAt (fun t : ℝ ↦ Complex.exp (Complex.I * ((t * c.h₀ : ℝ) : ℂ)))
@@ -728,7 +729,8 @@ private lemma continuousOn_berryDerivMat_kreslingLower (c : AlternatingChainPara
   dsimp [F, X]; ext i j; fin_cases i <;> fin_cases j <;> simp
 
 /-- **Continuum Wilson-Line Theorem (Lower Band)** on `[-π / (2 h₀), π / (2 h₀)]`: unique unitary
-solution `W`, Jacobi determinant ODE, `det W(kMax) = -1`, closed-loop `det = -1`, Zak phase `-π`. -/
+solution `W`, Jacobi determinant ODE, `det W(kMax) = -1`, closed-loop `det = -1`, principal
+Zak phase `+π`. -/
 theorem wilsonLine_kreslingLower_existsUnique (c : AlternatingChainParams) (hm : 0 < c.m)
     (hj : 0 < c.j) (hh : 0 < c.h₀) (hκ₁ : 0 < c.κ₁) (hκ₂ : 0 < c.κ₂) (hγ : c.γ ≠ 0)
     (hdet : c.γ ^ 2 < c.κ₁ * c.κ₂) :
@@ -746,7 +748,7 @@ theorem wilsonLine_kreslingLower_existsUnique (c : AlternatingChainParams) (hm :
         HasDerivWithinAt (fun t ↦ (W t).det) ((B k).trace * (W k).det) (Set.Icc kMin kMax) k) ∧
       (W kMax).det = -1 ∧
       (W kMax * wilsonLinkMat (U kMax) (U kMin)).det = -1 ∧
-      -Complex.arg (W kMax * wilsonLinkMat (U kMax) (U kMin)).det = -Real.pi := by
+      Complex.arg (star (W kMax * wilsonLinkMat (U kMax) (U kMin)).det) = Real.pi := by
   intro kMin kMax U B
   have hle : kMin ≤ kMax := by
     dsimp [kMin, kMax]; linarith [div_pos Real.pi_pos (by positivity : 0 < 2 * c.h₀)]
@@ -771,10 +773,10 @@ theorem wilsonLine_kreslingLower_existsUnique (c : AlternatingChainParams) (hm :
     wilsonLine_unitary hle hB_cont hB_skew hW_init hW_deriv,
     fun k hk ↦ hasDerivWithinAt_det_of_mul_right_finTwo (hW_deriv k hk),
     hdet_open, hdet_loop, ?_⟩
-  rw [hdet_loop, Complex.arg_neg_one]
+  rw [hdet_loop]; simp [Complex.arg_neg_one]
 
 /-- **Continuum Wilson-Line Theorem (Upper Band)** on `[-π / (2 h₀), π / (2 h₀)]`: identical
-unique unitary Wilson-line trajectory, Jacobi ODE, `det = -1`, and Zak phase `-π`. -/
+unique unitary Wilson-line trajectory, Jacobi ODE, `det = -1`, and principal Zak phase `+π`. -/
 theorem wilsonLine_kreslingUpper_existsUnique (c : AlternatingChainParams) (hm : 0 < c.m)
     (hj : 0 < c.j) (hh : 0 < c.h₀) (hκ₁ : 0 < c.κ₁) (hκ₂ : 0 < c.κ₂) (hγ : c.γ ≠ 0)
     (hdet : c.γ ^ 2 < c.κ₁ * c.κ₂) :
@@ -792,7 +794,7 @@ theorem wilsonLine_kreslingUpper_existsUnique (c : AlternatingChainParams) (hm :
         HasDerivWithinAt (fun t ↦ (W t).det) ((B k).trace * (W k).det) (Set.Icc kMin kMax) k) ∧
       (W kMax).det = -1 ∧
       (W kMax * wilsonLinkMat (U kMax) (U kMin)).det = -1 ∧
-      -Complex.arg (W kMax * wilsonLinkMat (U kMax) (U kMin)).det = -Real.pi := by
+      Complex.arg (star (W kMax * wilsonLinkMat (U kMax) (U kMin)).det) = Real.pi := by
   intro kMin kMax U B
   obtain ⟨W, hode, huniq, hunit, hjac, hdet_open, _, _⟩ :=
     wilsonLine_kreslingLower_existsUnique c hm hj hh hκ₁ hκ₂ hγ hdet
@@ -856,6 +858,53 @@ theorem continuumZakPhase_paperChain :
     hint.2.2.1, hint.2.2.2,
     ⟨Wl, hWl_ode, fun k hk ↦ (hWl_unit k hk).1, hWl_det, hWl_loop⟩,
     ⟨Wu, hWu_ode, fun k hk ↦ (hWu_unit k hk).1, hWu_det, hWu_loop⟩⟩
+
+/-- Principal-branch `(-π, π]` representative of the discrete Eq. (11) sum `zakPhaseTwoBandSum`,
+given by `arg(exp(i · zakPhaseTwoBandSum))`, reducing `zakPhaseTwoBandSum` modulo `2 π` so that
+`-π ≡ +π (mod 2π)` evaluates to `+π`. -/
+noncomputable def zakPhaseTwoBandSumPrincipal {N N_k : ℕ} [NeZero N_k]
+    (U : Fin N_k → Fin 2 → Fin N → ℂ) : ℝ :=
+  Complex.arg (Complex.exp (Complex.I * (zakPhaseTwoBandSum U : ℂ)))
+
+/-- For all sufficiently fine meshes, the `(-π, π]` principal representative of `zakPhaseTwoBandSum`
+equals `+π` and agrees identically with `zakPhaseTwoBand`. -/
+theorem zakPhaseTwoBandSumPrincipal_kresling_eventually_eq_pi (c : AlternatingChainParams)
+    (hm : 0 < c.m) (hj : 0 < c.j) (hh : 0 < c.h₀) (hκ₁ : 0 < c.κ₁) (hκ₂ : 0 < c.κ₂)
+    (hγ : c.γ ≠ 0) (hdet : c.γ ^ 2 < c.κ₁ * c.κ₂) :
+    ∀ᶠ N_k : ℕ in Filter.atTop,
+      zakPhaseTwoBandSumPrincipal (kreslingLowerBlochFrame c (N_k + 1)) = Real.pi ∧
+      zakPhaseTwoBandSumPrincipal (kreslingUpperBlochFrame c (N_k + 1)) = Real.pi ∧
+      zakPhaseTwoBandSumPrincipal (kreslingLowerBlochFrame c (N_k + 1)) =
+        zakPhaseTwoBand (kreslingLowerBlochFrame c (N_k + 1)) ∧
+      zakPhaseTwoBandSumPrincipal (kreslingUpperBlochFrame c (N_k + 1)) =
+        zakPhaseTwoBand (kreslingUpperBlochFrame c (N_k + 1)) := by
+  have hsum := zakPhaseTwoBandSum_kresling_eventually_eq_neg_pi c hm hj hh.ne' hκ₁ hκ₂ hγ hdet
+  have hloop := zakPhaseTwoBand_kresling_eventually_eq_pi c hm hj hh.ne' hκ₁ hκ₂ hγ hdet
+  filter_upwards [hsum, hloop] with N_k hs hl
+  have hlo : zakPhaseTwoBandSumPrincipal (kreslingLowerBlochFrame c (N_k + 1)) = Real.pi := by
+    rw [zakPhaseTwoBandSumPrincipal, hs.2.2.1, Complex.arg_neg_one]
+  have hup : zakPhaseTwoBandSumPrincipal (kreslingUpperBlochFrame c (N_k + 1)) = Real.pi := by
+    rw [zakPhaseTwoBandSumPrincipal, hs.2.2.2, Complex.arg_neg_one]
+  exact ⟨hlo, hup, hlo.trans hl.2.2.2.1.symm, hup.trans hl.2.2.2.2.1.symm⟩
+
+/-- Concrete instantiation on `paperChain`: `zakPhaseTwoBandSumPrincipal = +π = zakPhaseTwoBand`. -/
+theorem zakPhaseTwoBandSumPrincipal_paperChain_eq_pi :
+    ∀ᶠ N_k : ℕ in Filter.atTop,
+      zakPhaseTwoBandSumPrincipal (kreslingLowerBlochFrame paperChain (N_k + 1)) = Real.pi ∧
+      zakPhaseTwoBandSumPrincipal (kreslingUpperBlochFrame paperChain (N_k + 1)) = Real.pi := by
+  obtain ⟨hm, hj, hh, hκ₁, hκ₂, hγ, hdet⟩ :=
+    show 0 < paperChain.m ∧ 0 < paperChain.j ∧ 0 < paperChain.h₀ ∧ 0 < paperChain.κ₁ ∧
+        0 < paperChain.κ₂ ∧ paperChain.γ ≠ 0 ∧ paperChain.γ ^ 2 < paperChain.κ₁ * paperChain.κ₂ by
+      have h11 := stiffnessCoeff11_paperTrussCell_mem
+      have h12 := stiffnessCoeff12_paperTrussCell_mem
+      have h22 := stiffnessCoeff22_paperTrussCell_mem
+      refine ⟨by rw [paperChain_m]; norm_num, by rw [paperChain_j]; norm_num,
+        by rw [paperChain_h₀]; norm_num, by rw [paperChain_κ₁]; linarith [h11.1],
+        by rw [paperChain_κ₂]; linarith [h22.1], paperChain_gamma_ne_zero, ?_⟩
+      rw [paperChain_γ, paperChain_κ₁, paperChain_κ₂]; nlinarith [h11.1, h12.1, h12.2, h22.1]
+  filter_upwards [zakPhaseTwoBandSumPrincipal_kresling_eventually_eq_pi
+    paperChain hm hj hh hκ₁ hκ₂ hγ hdet] with N_k h
+  exact ⟨h.1, h.2.1⟩
 
 end KreslingContinuumWilsonLine
 

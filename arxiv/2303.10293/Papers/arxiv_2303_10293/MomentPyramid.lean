@@ -42,7 +42,7 @@ objective `deterministicCost`, Cantelli chance-constraint functions `stateChance
 ## Source correspondence
 
 Formalizes `single_column.tex` (`arXiv:2303.10293v1`):
-- Problem (16) (`\label{prob:det_prob}`, Equations (16a)–(16j)): `MomentPyramid`,
+- Problem (16) (Equations (16a)–(16j)): `MomentPyramid`,
   `propagateMoments`, `deterministicCost`, `stateChanceCon`, `inputChanceCon`,
   `IsDeterministicFeasible`, `IsFullDeterministicFeasible`.
 - Section 4.1 (line 535): `IsDeterministicFeasibleRelaxed` for relaxed terminal covariance
@@ -53,7 +53,7 @@ Formalizes `single_column.tex` (`arXiv:2303.10293v1`):
 None in this module.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory PaperLib ProbabilityTheory
 open scoped BigOperators Matrix MatrixOrder
@@ -76,7 +76,7 @@ def nilWordUpTo (np k : ℕ) : WordUpTo np k :=
   ⟨[], Nat.zero_le k⟩
 
 @[simp, grind =]
-theorem coe_nilWordUpTo (np k : ℕ) : (nilWordUpTo np k : List (Fin np)) = [] := rfl
+theorem coe_nilWordUpTo (np k : ℕ) : (nilWordUpTo np k : List (Fin np)) = [] := by rfl
 
 /-- Appends one parameter index $j \in \mathrm{Fin}\, n_p$ when stepping backward in horizon
 remaining from $k + 1$ to $k$. -/
@@ -85,7 +85,7 @@ def snocWordUpTo {np k : ℕ} (α : WordUpTo np k) (j : Fin np) : WordUpTo np (k
 
 @[simp, grind =]
 theorem coe_snocWordUpTo {np k : ℕ} (α : WordUpTo np k) (j : Fin np) :
-    (snocWordUpTo α j : List (Fin np)) = α.val ++ [j] := rfl
+    (snocWordUpTo α j : List (Fin np)) = α.val ++ [j] := by rfl
 
 /-- Casts a word of length $\le k$ to length $\le k + 1$. -/
 def castSuccWordUpTo {np k : ℕ} (α : WordUpTo np k) : WordUpTo np (k + 1) :=
@@ -93,7 +93,7 @@ def castSuccWordUpTo {np k : ℕ} (α : WordUpTo np k) : WordUpTo np (k + 1) :=
 
 @[simp, grind =]
 theorem coe_castSuccWordUpTo {np k : ℕ} (α : WordUpTo np k) :
-    (castSuccWordUpTo α : List (Fin np)) = α.val := rfl
+    (castSuccWordUpTo α : List (Fin np)) = α.val := by rfl
 
 /-- Equivalence `(Σ r : Fin (k + 1), Fin r → Fin np) ≃ WordUpTo np k` witnessing finiteness. -/
 def sigmaFinFunEquivWordUpTo (np k : ℕ) :
@@ -165,41 +165,41 @@ instance : SMul ℝ (MomentPyramid N nx np) :=
   ⟨fun c a ↦ ⟨c • a.mean, c • a.stateCov, c • a.paramCov⟩⟩
 
 @[simp] theorem zero_mean (t : Fin (N + 1)) (α : WordUpTo np (N - t.val)) :
-    (0 : MomentPyramid N nx np).mean t α = 0 := rfl
+    (0 : MomentPyramid N nx np).mean t α = 0 := by rfl
 @[simp] theorem zero_stateCov (t : Fin (N + 1)) (α β : WordUpTo np (N - t.val)) :
-    (0 : MomentPyramid N nx np).stateCov t α β = 0 := rfl
+    (0 : MomentPyramid N nx np).stateCov t α β = 0 := by rfl
 @[simp] theorem zero_paramCov (t : Fin (N + 1)) (α β : WordUpTo np (N - t.val)) :
-    (0 : MomentPyramid N nx np).paramCov t α β = 0 := rfl
+    (0 : MomentPyramid N nx np).paramCov t α β = 0 := by rfl
 @[simp] theorem add_mean (a b : MomentPyramid N nx np) (t : Fin (N + 1))
-    (α : WordUpTo np (N - t.val)) : (a + b).mean t α = a.mean t α + b.mean t α := rfl
+    (α : WordUpTo np (N - t.val)) : (a + b).mean t α = a.mean t α + b.mean t α := by rfl
 @[simp] theorem add_stateCov (a b : MomentPyramid N nx np) (t : Fin (N + 1))
     (α β : WordUpTo np (N - t.val)) :
-    (a + b).stateCov t α β = a.stateCov t α β + b.stateCov t α β := rfl
+    (a + b).stateCov t α β = a.stateCov t α β + b.stateCov t α β := by rfl
 @[simp] theorem add_paramCov (a b : MomentPyramid N nx np) (t : Fin (N + 1))
     (α β : WordUpTo np (N - t.val)) :
-    (a + b).paramCov t α β = a.paramCov t α β + b.paramCov t α β := rfl
+    (a + b).paramCov t α β = a.paramCov t α β + b.paramCov t α β := by rfl
 @[simp] theorem sub_mean (a b : MomentPyramid N nx np) (t : Fin (N + 1))
-    (α : WordUpTo np (N - t.val)) : (a - b).mean t α = a.mean t α - b.mean t α := rfl
+    (α : WordUpTo np (N - t.val)) : (a - b).mean t α = a.mean t α - b.mean t α := by rfl
 @[simp] theorem sub_stateCov (a b : MomentPyramid N nx np) (t : Fin (N + 1))
     (α β : WordUpTo np (N - t.val)) :
-    (a - b).stateCov t α β = a.stateCov t α β - b.stateCov t α β := rfl
+    (a - b).stateCov t α β = a.stateCov t α β - b.stateCov t α β := by rfl
 @[simp] theorem sub_paramCov (a b : MomentPyramid N nx np) (t : Fin (N + 1))
     (α β : WordUpTo np (N - t.val)) :
-    (a - b).paramCov t α β = a.paramCov t α β - b.paramCov t α β := rfl
+    (a - b).paramCov t α β = a.paramCov t α β - b.paramCov t α β := by rfl
 @[simp] theorem neg_mean (a : MomentPyramid N nx np) (t : Fin (N + 1))
-    (α : WordUpTo np (N - t.val)) : (-a).mean t α = -a.mean t α := rfl
+    (α : WordUpTo np (N - t.val)) : (-a).mean t α = -a.mean t α := by rfl
 @[simp] theorem neg_stateCov (a : MomentPyramid N nx np) (t : Fin (N + 1))
-    (α β : WordUpTo np (N - t.val)) : (-a).stateCov t α β = -a.stateCov t α β := rfl
+    (α β : WordUpTo np (N - t.val)) : (-a).stateCov t α β = -a.stateCov t α β := by rfl
 @[simp] theorem neg_paramCov (a : MomentPyramid N nx np) (t : Fin (N + 1))
-    (α β : WordUpTo np (N - t.val)) : (-a).paramCov t α β = -a.paramCov t α β := rfl
+    (α β : WordUpTo np (N - t.val)) : (-a).paramCov t α β = -a.paramCov t α β := by rfl
 @[simp] theorem smul_mean (c : ℝ) (a : MomentPyramid N nx np) (t : Fin (N + 1))
-    (α : WordUpTo np (N - t.val)) : (c • a).mean t α = c • a.mean t α := rfl
+    (α : WordUpTo np (N - t.val)) : (c • a).mean t α = c • a.mean t α := by rfl
 @[simp] theorem smul_stateCov (c : ℝ) (a : MomentPyramid N nx np) (t : Fin (N + 1))
     (α β : WordUpTo np (N - t.val)) :
-    (c • a).stateCov t α β = c • a.stateCov t α β := rfl
+    (c • a).stateCov t α β = c • a.stateCov t α β := by rfl
 @[simp] theorem smul_paramCov (c : ℝ) (a : MomentPyramid N nx np) (t : Fin (N + 1))
     (α β : WordUpTo np (N - t.val)) :
-    (c • a).paramCov t α β = c • a.paramCov t α β := rfl
+    (c • a).paramCov t α β = c • a.paramCov t α β := by rfl
 
 /-- Raw fieldwise extensionality for `MomentPyramid`. -/
 theorem ext_fields {a b : MomentPyramid N nx np}
@@ -238,7 +238,7 @@ def stageMean (pyr : MomentPyramid N nx np) (k : Fin N) : Fin nx → ℝ :=
 
 /-- Definitional unfolding of `MomentPyramid.stageMean`. -/
 theorem stageMean_def (pyr : MomentPyramid N nx np) (k : Fin N) :
-    pyr.stageMean k = pyr.mean k.castSucc (nilWordUpTo np (N - k.val)) := rfl
+    pyr.stageMean k = pyr.mean k.castSucc (nilWordUpTo np (N - k.val)) := by rfl
 
 /-- Extracts $\Sigma[x_k, x_k]$ at stage $k \in \mathrm{Fin}\, N$ from a moment pyramid. -/
 def stageCov (pyr : MomentPyramid N nx np) (k : Fin N) : Matrix (Fin nx) (Fin nx) ℝ :=
@@ -247,7 +247,7 @@ def stageCov (pyr : MomentPyramid N nx np) (k : Fin N) : Matrix (Fin nx) (Fin nx
 /-- Definitional unfolding of `MomentPyramid.stageCov`. -/
 theorem stageCov_def (pyr : MomentPyramid N nx np) (k : Fin N) :
     pyr.stageCov k =
-      pyr.stateCov k.castSucc (nilWordUpTo np (N - k.val)) (nilWordUpTo np (N - k.val)) := rfl
+      pyr.stateCov k.castSucc (nilWordUpTo np (N - k.val)) (nilWordUpTo np (N - k.val)) := by rfl
 
 /-- Extracts terminal mean $\mu[x_N]$ from a moment pyramid. -/
 def terminalMean (pyr : MomentPyramid N nx np) : Fin nx → ℝ :=
@@ -255,7 +255,7 @@ def terminalMean (pyr : MomentPyramid N nx np) : Fin nx → ℝ :=
 
 /-- Definitional unfolding of `MomentPyramid.terminalMean`. -/
 theorem terminalMean_def (pyr : MomentPyramid N nx np) :
-    pyr.terminalMean = pyr.mean (Fin.last N) (nilWordUpTo np (N - N)) := rfl
+    pyr.terminalMean = pyr.mean (Fin.last N) (nilWordUpTo np (N - N)) := by rfl
 
 /-- Extracts terminal covariance $\Sigma[x_N, x_N]$ from a moment pyramid. -/
 def terminalCov (pyr : MomentPyramid N nx np) : Matrix (Fin nx) (Fin nx) ℝ :=
@@ -264,7 +264,7 @@ def terminalCov (pyr : MomentPyramid N nx np) : Matrix (Fin nx) (Fin nx) ℝ :=
 /-- Definitional unfolding of `MomentPyramid.terminalCov`. -/
 theorem terminalCov_def (pyr : MomentPyramid N nx np) :
     pyr.terminalCov =
-      pyr.stateCov (Fin.last N) (nilWordUpTo np (N - N)) (nilWordUpTo np (N - N)) := rfl
+      pyr.stateCov (Fin.last N) (nilWordUpTo np (N - N)) (nilWordUpTo np (N - N)) := by rfl
 
 end MomentPyramid
 
@@ -299,35 +299,35 @@ def pyramidEquivEuclidean (N nx np : ℕ) :
 @[simp, grind =]
 theorem pyramidEquivEuclidean_apply_mean (N nx np : ℕ) (pyr : MomentPyramid N nx np)
     (t : Fin (N + 1)) (α : WordUpTo np (N - t.val)) (i : Fin nx) :
-    pyramidEquivEuclidean N nx np pyr ⟨t, Sum.inl (α, i)⟩ = pyr.mean t α i := rfl
+    pyramidEquivEuclidean N nx np pyr ⟨t, Sum.inl (α, i)⟩ = pyr.mean t α i := by rfl
 
 @[simp, grind =]
 theorem pyramidEquivEuclidean_apply_stateCov (N nx np : ℕ) (pyr : MomentPyramid N nx np)
     (t : Fin (N + 1)) (α β : WordUpTo np (N - t.val)) (i j : Fin nx) :
     pyramidEquivEuclidean N nx np pyr ⟨t, Sum.inr (Sum.inl (α, β, i, j))⟩ =
-      pyr.stateCov t α β i j := rfl
+      pyr.stateCov t α β i j := by rfl
 
 @[simp, grind =]
 theorem pyramidEquivEuclidean_apply_paramCov (N nx np : ℕ) (pyr : MomentPyramid N nx np)
     (t : Fin (N + 1)) (α β : WordUpTo np (N - t.val)) (i : Fin nx) :
     pyramidEquivEuclidean N nx np pyr ⟨t, Sum.inr (Sum.inr (α, β, i))⟩ =
-      pyr.paramCov t α β i := rfl
+      pyr.paramCov t α β i := by rfl
 
 @[simp, grind =]
 theorem pyramidEquivEuclidean_symm_mean (N nx np : ℕ) (z : PyramidVec N nx np) (t : Fin (N + 1)) :
-    ((pyramidEquivEuclidean N nx np).symm z).mean t = fun α i ↦ z ⟨t, Sum.inl (α, i)⟩ := rfl
+    ((pyramidEquivEuclidean N nx np).symm z).mean t = fun α i ↦ z ⟨t, Sum.inl (α, i)⟩ := by rfl
 
 @[simp, grind =]
 theorem pyramidEquivEuclidean_symm_stateCov (N nx np : ℕ) (z : PyramidVec N nx np)
     (t : Fin (N + 1)) :
     ((pyramidEquivEuclidean N nx np).symm z).stateCov t =
-      fun α β i j ↦ z ⟨t, Sum.inr (Sum.inl (α, β, i, j))⟩ := rfl
+      fun α β i j ↦ z ⟨t, Sum.inr (Sum.inl (α, β, i, j))⟩ := by rfl
 
 @[simp, grind =]
 theorem pyramidEquivEuclidean_symm_paramCov (N nx np : ℕ) (z : PyramidVec N nx np)
     (t : Fin (N + 1)) :
     ((pyramidEquivEuclidean N nx np).symm z).paramCov t =
-      fun α β i ↦ z ⟨t, Sum.inr (Sum.inr (α, β, i))⟩ := rfl
+      fun α β i ↦ z ⟨t, Sum.inr (Sum.inr (α, β, i))⟩ := by rfl
 
 /-- Single-stage moment level $(\chi_t, \xi_t)$ at step $t \in \mathrm{Fin}\,(N + 1)$. -/
 structure StageMoments (N nx np : ℕ) (t : Fin (N + 1)) where
@@ -359,17 +359,17 @@ def MomentPyramid.stage {N nx np : ℕ} (pyr : MomentPyramid N nx np) (t : Fin (
 
 @[simp, grind =]
 theorem MomentPyramid.stage_mean {N nx np : ℕ} (pyr : MomentPyramid N nx np) (t : Fin (N + 1))
-    (α : WordUpTo np (N - t.val)) : (pyr.stage t).mean α = pyr.mean t α := rfl
+    (α : WordUpTo np (N - t.val)) : (pyr.stage t).mean α = pyr.mean t α := by rfl
 
 @[simp, grind =]
 theorem MomentPyramid.stage_stateCov {N nx np : ℕ} (pyr : MomentPyramid N nx np) (t : Fin (N + 1))
     (α β : WordUpTo np (N - t.val)) :
-    (pyr.stage t).stateCov α β = pyr.stateCov t α β := rfl
+    (pyr.stage t).stateCov α β = pyr.stateCov t α β := by rfl
 
 @[simp, grind =]
 theorem MomentPyramid.stage_paramCov {N nx np : ℕ} (pyr : MomentPyramid N nx np) (t : Fin (N + 1))
     (α β : WordUpTo np (N - t.val)) :
-    (pyr.stage t).paramCov α β = pyr.paramCov t α β := rfl
+    (pyr.stage t).paramCov α β = pyr.paramCov t α β := by rfl
 
 /-- Casts a parameter word from horizon remaining `N - k.succ` to `N - k.castSucc`. -/
 def castSuccWord {N np : ℕ} (k : Fin N) (α : WordUpTo np (N - k.succ.val)) :
@@ -381,7 +381,7 @@ def castSuccWord {N np : ℕ} (k : Fin N) (α : WordUpTo np (N - k.succ.val)) :
 
 @[simp, grind =]
 theorem coe_castSuccWord {N np : ℕ} (k : Fin N) (α : WordUpTo np (N - k.succ.val)) :
-    (castSuccWord k α : List (Fin np)) = α.val := rfl
+    (castSuccWord k α : List (Fin np)) = α.val := by rfl
 
 /-- Appends one parameter index when stepping from `N - k.succ` to `N - k.castSucc`. -/
 def snocWord {N np : ℕ} (k : Fin N) (α : WordUpTo np (N - k.succ.val)) (j : Fin np) :
@@ -394,7 +394,7 @@ def snocWord {N np : ℕ} (k : Fin N) (α : WordUpTo np (N - k.succ.val)) (j : F
 
 @[simp, grind =]
 theorem coe_snocWord {N np : ℕ} (k : Fin N) (α : WordUpTo np (N - k.succ.val)) (j : Fin np) :
-    (snocWord k α j : List (Fin np)) = α.val ++ [j] := rfl
+    (snocWord k α j : List (Fin np)) = α.val ++ [j] := by rfl
 
 /-- Advances stage moments from `k.castSucc` to `k.succ` using the exact nonlinear moment maps
 `(meanStep, stateCovStep, paramCovStep)`. -/
@@ -463,7 +463,7 @@ theorem stepStageMoments_def {Ω : Type*} [MeasurableSpace Ω] {N nx nu nw np : 
           paramCovStep dyn L v (prev.paramCov (castSuccWord k α) (castSuccWord k β))
             (fun i' ↦ prev.paramCov (snocWord k α i') (castSuccWord k β))
             (paramCrossCov ens α.1 β.1) (fun i' ↦ paramCrossCov ens (α.1 ++ [i']) β.1) } :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 theorem stepStageMoments_mean {Ω : Type*} [MeasurableSpace Ω] {N nx nu nw np : ℕ}
@@ -472,7 +472,7 @@ theorem stepStageMoments_mean {Ω : Type*} [MeasurableSpace Ω] {N nx nu nw np :
     (prev : StageMoments N nx np k.castSucc) (α : WordUpTo np (N - k.succ.val)) :
     (stepStageMoments dyn ens L v k prev).mean α =
       meanStep dyn L v (prev.mean (castSuccWord k α)) (fun j' ↦ prev.mean (snocWord k α j'))
-        (paramRawMoment ens α.1) (fun j' ↦ paramRawMoment ens (α.1 ++ [j'])) := rfl
+        (paramRawMoment ens α.1) (fun j' ↦ paramRawMoment ens (α.1 ++ [j'])) := by rfl
 
 @[simp, grind =]
 theorem stepStageMoments_stateCov {Ω : Type*} [MeasurableSpace Ω] {N nx nu nw np : ℕ}
@@ -497,7 +497,7 @@ theorem stepStageMoments_stateCov {Ω : Type*} [MeasurableSpace Ω] {N nx nu nw 
         (fun i' j' ↦ paramCrossCov ens (α.1 ++ [i']) (β.1 ++ [j']))
         (paramRawMoment ens (α.1 ++ β.1)) (fun j' ↦ paramRawMoment ens (α.1 ++ (β.1 ++ [j'])))
         (fun i' ↦ paramRawMoment ens ((α.1 ++ [i']) ++ β.1))
-        (fun i' j' ↦ paramRawMoment ens ((α.1 ++ [i']) ++ (β.1 ++ [j']))) := rfl
+        (fun i' j' ↦ paramRawMoment ens ((α.1 ++ [i']) ++ (β.1 ++ [j']))) := by rfl
 
 @[simp, grind =]
 theorem stepStageMoments_paramCov {Ω : Type*} [MeasurableSpace Ω] {N nx nu nw np : ℕ}
@@ -507,7 +507,7 @@ theorem stepStageMoments_paramCov {Ω : Type*} [MeasurableSpace Ω] {N nx nu nw 
     (stepStageMoments dyn ens L v k prev).paramCov α β =
       paramCovStep dyn L v (prev.paramCov (castSuccWord k α) (castSuccWord k β))
         (fun i' ↦ prev.paramCov (snocWord k α i') (castSuccWord k β))
-        (paramCrossCov ens α.1 β.1) (fun i' ↦ paramCrossCov ens (α.1 ++ [i']) β.1) := rfl
+        (paramCrossCov ens α.1 β.1) (fun i' ↦ paramCrossCov ens (α.1 ++ [i']) β.1) := by rfl
 
 /-- Initial stage moments at $t = 0$ determined by $(\mu_0, \Sigma_0)$ and parameter moments. -/
 noncomputable def initStageMoments {Ω : Type*} [MeasurableSpace Ω] {N nx nw np : ℕ}
@@ -521,21 +521,21 @@ noncomputable def initStageMoments {Ω : Type*} [MeasurableSpace Ω] {N nx nw np
 theorem initStageMoments_mean {Ω : Type*} [MeasurableSpace Ω] {N nx nw np : ℕ}
     (ens : StochasticSteeringEnsemble Ω N nx nw np) (mu0 : Fin nx → ℝ)
     (sigma0 : Matrix (Fin nx) (Fin nx) ℝ) (α : WordUpTo np (N - (0 : Fin (N + 1)).val)) :
-    (initStageMoments ens mu0 sigma0).mean α = initStateParamMean ens mu0 α.1 := rfl
+    (initStageMoments ens mu0 sigma0).mean α = initStateParamMean ens mu0 α.1 := by rfl
 
 @[simp, grind =]
 theorem initStageMoments_stateCov {Ω : Type*} [MeasurableSpace Ω] {N nx nw np : ℕ}
     (ens : StochasticSteeringEnsemble Ω N nx nw np) (mu0 : Fin nx → ℝ)
     (sigma0 : Matrix (Fin nx) (Fin nx) ℝ) (α β : WordUpTo np (N - (0 : Fin (N + 1)).val)) :
     (initStageMoments ens mu0 sigma0).stateCov α β =
-      initStateParamCov ens mu0 sigma0 α.1 β.1 := rfl
+      initStateParamCov ens mu0 sigma0 α.1 β.1 := by rfl
 
 @[simp, grind =]
 theorem initStageMoments_paramCov {Ω : Type*} [MeasurableSpace Ω] {N nx nw np : ℕ}
     (ens : StochasticSteeringEnsemble Ω N nx nw np) (mu0 : Fin nx → ℝ)
     (sigma0 : Matrix (Fin nx) (Fin nx) ℝ) (α β : WordUpTo np (N - (0 : Fin (N + 1)).val)) :
     (initStageMoments ens mu0 sigma0).paramCov α β =
-      initStateParamCrossCov ens mu0 α.1 β.1 := rfl
+      initStateParamCrossCov ens mu0 α.1 β.1 := by rfl
 
 /-- Recursive stage-level moment evaluator across $t = 0, \dots, N$. -/
 noncomputable def propagateStages {Ω : Type*} [MeasurableSpace Ω] {N nx nu nw np Nx Nu : ℕ}
@@ -549,8 +549,10 @@ noncomputable def propagateStages {Ω : Type*} [MeasurableSpace Ω] {N nx nu nw 
 theorem propagateStages_zero {Ω : Type*} [MeasurableSpace Ω] {N nx nu nw np Nx Nu : ℕ}
     (cs : CovarianceSteeringProblem N nx nu nw np Nx Nu)
     (ens : StochasticSteeringEnsemble Ω N nx nw np) (pol : AffineFeedbackPolicy N nx nu) :
-    propagateStages cs ens pol 0 = initStageMoments ens cs.mu0 cs.sigma0 := by
-  simp [propagateStages]
+    propagateStages cs ens pol 0 = initStageMoments ens cs.mu0 cs.sigma0 :=
+  show Fin.induction (initStageMoments ens cs.mu0 cs.sigma0)
+      (fun k prev ↦ stepStageMoments cs.dyn ens (pol.gain k) (pol.feedforward k) k prev) 0 =
+      initStageMoments ens cs.mu0 cs.sigma0 by simp
 
 @[simp, grind =]
 theorem propagateStages_succ {Ω : Type*} [MeasurableSpace Ω] {N nx nu nw np Nx Nu : ℕ}
@@ -559,8 +561,11 @@ theorem propagateStages_succ {Ω : Type*} [MeasurableSpace Ω] {N nx nu nw np Nx
     (k : Fin N) :
     propagateStages cs ens pol k.succ =
       stepStageMoments cs.dyn ens (pol.gain k) (pol.feedforward k) k
-        (propagateStages cs ens pol k.castSucc) := by
-  simp [propagateStages]
+        (propagateStages cs ens pol k.castSucc) :=
+  show Fin.induction (initStageMoments ens cs.mu0 cs.sigma0)
+      (fun k prev ↦ stepStageMoments cs.dyn ens (pol.gain k) (pol.feedforward k) k prev) k.succ =
+      stepStageMoments cs.dyn ens (pol.gain k) (pol.feedforward k) k
+        (propagateStages cs ens pol k.castSucc) by simp [propagateStages]
 
 /-- Evaluates the exact nonlinear moment pyramid $(\chi, \xi)$ across $t = 0, \dots, N$ for
 policy `pol`. -/
@@ -577,7 +582,7 @@ theorem propagateMoments_mean {Ω : Type*} [MeasurableSpace Ω] {N nx nu nw np N
     (cs : CovarianceSteeringProblem N nx nu nw np Nx Nu)
     (ens : StochasticSteeringEnsemble Ω N nx nw np) (pol : AffineFeedbackPolicy N nx nu)
     (t : Fin (N + 1)) (α : WordUpTo np (N - t.val)) :
-    (propagateMoments cs ens pol).mean t α = (propagateStages cs ens pol t).mean α := rfl
+    (propagateMoments cs ens pol).mean t α = (propagateStages cs ens pol t).mean α := by rfl
 
 @[simp, grind =]
 theorem propagateMoments_stateCov {Ω : Type*} [MeasurableSpace Ω] {N nx nu nw np Nx Nu : ℕ}
@@ -585,7 +590,7 @@ theorem propagateMoments_stateCov {Ω : Type*} [MeasurableSpace Ω] {N nx nu nw 
     (ens : StochasticSteeringEnsemble Ω N nx nw np) (pol : AffineFeedbackPolicy N nx nu)
     (t : Fin (N + 1)) (α β : WordUpTo np (N - t.val)) :
     (propagateMoments cs ens pol).stateCov t α β =
-      (propagateStages cs ens pol t).stateCov α β := rfl
+      (propagateStages cs ens pol t).stateCov α β := by rfl
 
 @[simp, grind =]
 theorem propagateMoments_paramCov {Ω : Type*} [MeasurableSpace Ω] {N nx nu nw np Nx Nu : ℕ}
@@ -593,7 +598,7 @@ theorem propagateMoments_paramCov {Ω : Type*} [MeasurableSpace Ω] {N nx nu nw 
     (ens : StochasticSteeringEnsemble Ω N nx nw np) (pol : AffineFeedbackPolicy N nx nu)
     (t : Fin (N + 1)) (α β : WordUpTo np (N - t.val)) :
     (propagateMoments cs ens pol).paramCov t α β =
-      (propagateStages cs ens pol t).paramCov α β := rfl
+      (propagateStages cs ens pol t).paramCov α β := by rfl
 
 private lemma propagateMoments_stage_eq {Ω : Type*} [MeasurableSpace Ω]
     {N nx nu nw np Nx Nu : ℕ} (cs : CovarianceSteeringProblem N nx nu nw np Nx Nu)
@@ -607,7 +612,7 @@ theorem propagateMoments_stage_zero {Ω : Type*} [MeasurableSpace Ω] {N nx nu n
     (cs : CovarianceSteeringProblem N nx nu nw np Nx Nu)
     (ens : StochasticSteeringEnsemble Ω N nx nw np) (pol : AffineFeedbackPolicy N nx nu) :
     (propagateMoments cs ens pol).stage 0 = initStageMoments ens cs.mu0 cs.sigma0 := by
-  rw [propagateMoments_stage_eq, propagateStages_zero]
+  rw [propagateMoments_stage_eq cs ens pol 0, propagateStages_zero cs ens pol]
 
 @[simp, grind =]
 theorem propagateMoments_stage_succ {Ω : Type*} [MeasurableSpace Ω] {N nx nu nw np Nx Nu : ℕ}
@@ -617,7 +622,8 @@ theorem propagateMoments_stage_succ {Ω : Type*} [MeasurableSpace Ω] {N nx nu n
     (propagateMoments cs ens pol).stage k.succ =
       stepStageMoments cs.dyn ens (pol.gain k) (pol.feedforward k) k
         ((propagateMoments cs ens pol).stage k.castSucc) := by
-  rw [propagateMoments_stage_eq, propagateMoments_stage_eq, propagateStages_succ]
+  rw [propagateMoments_stage_eq cs ens pol, propagateMoments_stage_eq cs ens pol,
+    propagateStages_succ cs ens pol]
 
 /-- Deterministic quadratic objective function evaluated on policy `pol` and moment pyramid
 `pyr`. -/
@@ -640,7 +646,7 @@ theorem deterministicCost_def {N nx nu np : ℕ} (cost : QuadraticStageCost nx n
       let uNom := pol.feedforward k + pol.gain k *ᵥ mu
       mu ⬝ᵥ (cost.stateWeight *ᵥ mu) + uNom ⬝ᵥ (cost.controlWeight *ᵥ uNom) +
         (sig * cost.stateWeight).trace +
-        (pol.gain k * sig * (pol.gain k)ᵀ * cost.controlWeight).trace := rfl
+        (pol.gain k * sig * (pol.gain k)ᵀ * cost.controlWeight).trace := by rfl
 
 /-- Deterministic Cantelli-tightened state chance constraint value (feasible when $\le 0$). -/
 noncomputable def stateChanceCon {N nx nu np Nx Nu : ℕ}
@@ -660,7 +666,7 @@ theorem stateChanceCon_def {N nx nu np Nx Nu : ℕ}
       a ⬝ᵥ pyr.stageMean k +
         √(a ⬝ᵥ (pyr.stageCov k *ᵥ a)) *
           ChanceConstrained.cantelliReliabilityIndex (chance.deltaX ix) -
-        chance.betaX ix := rfl
+        chance.betaX ix := by rfl
 
 /-- Deterministic Cantelli-tightened input chance constraint value (feasible when $\le 0$). -/
 noncomputable def inputChanceCon {N nx nu np Nx Nu : ℕ}
@@ -686,7 +692,7 @@ theorem inputChanceCon_def {N nx nu np Nx Nu : ℕ}
       a ⬝ᵥ (pol.feedforward k + L *ᵥ mu) +
         √(a ⬝ᵥ ((L * sig * Lᵀ) *ᵥ a)) *
           ChanceConstrained.cantelliReliabilityIndex (chance.deltaU iu) -
-        chance.betaU iu := rfl
+        chance.betaU iu := by rfl
 
 /-- Reduced-space feasibility predicate for the deterministic moment problem: policy `pol`
 generates moment pyramid `propagateMoments cs ens pol` satisfying all deterministic Cantelli
@@ -709,7 +715,7 @@ theorem isDeterministicFeasible_def {Ω : Type*} [MeasurableSpace Ω] {N nx nu n
       ((∀ ix k, stateChanceCon cs.chance (propagateMoments cs ens pol) ix k ≤ 0) ∧
       (∀ iu k, inputChanceCon cs.chance pol (propagateMoments cs ens pol) iu k ≤ 0) ∧
       (propagateMoments cs ens pol).terminalMean = cs.muF ∧
-      (propagateMoments cs ens pol).terminalCov = cs.sigmaF) := rfl
+      (propagateMoments cs ens pol).terminalCov = cs.sigmaF) := by rfl
 
 /-- Relaxed reduced-space deterministic feasibility replacing exact terminal covariance equality
 by the Loewner upper bound $\Sigma[x_N, x_N] \preceq \Sigma_F$. -/
@@ -731,7 +737,7 @@ theorem isDeterministicFeasibleRelaxed_def {Ω : Type*} [MeasurableSpace Ω]
       ((∀ ix k, stateChanceCon cs.chance (propagateMoments cs ens pol) ix k ≤ 0) ∧
       (∀ iu k, inputChanceCon cs.chance pol (propagateMoments cs ens pol) iu k ≤ 0) ∧
       (propagateMoments cs ens pol).terminalMean = cs.muF ∧
-      (propagateMoments cs ens pol).terminalCov ≤ cs.sigmaF) := rfl
+      (propagateMoments cs ens pol).terminalCov ≤ cs.sigmaF) := by rfl
 
 /-- Full-space feasibility predicate for the deterministic moment problem in decision variables
 `(pol, pyr)`: `pyr` satisfies the initial and propagation moment equations together with
@@ -758,7 +764,7 @@ theorem isFullDeterministicFeasible_def {Ω : Type*} [MeasurableSpace Ω]
         stepStageMoments cs.dyn ens (pol.gain k) (pol.feedforward k) k (pyr.stage k.castSucc)) ∧
       (∀ ix k, stateChanceCon cs.chance pyr ix k ≤ 0) ∧
       (∀ iu k, inputChanceCon cs.chance pol pyr iu k ≤ 0) ∧
-      pyr.terminalMean = cs.muF ∧ pyr.terminalCov = cs.sigmaF) := rfl
+      pyr.terminalMean = cs.muF ∧ pyr.terminalCov = cs.sigmaF) := by rfl
 
 /-- Full-space deterministic feasibility is equivalent to `pyr = propagateMoments cs ens pol`
 together with reduced-space deterministic feasibility. -/

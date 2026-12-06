@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Salman Ashraf, "Boundedness of $p$-adic
-   Hardy-Hilbert type integral operator on Block spaces", arXiv:2303.11652,
+   Hardy-Hilbert type integral operator on Block spaces", arXiv:2303.11652 (v1),
    https://arxiv.org/abs/2303.11652. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,17 +25,17 @@ import Mathlib.Topology.Algebra.InfiniteSum.Constructions
 # Punctured Central Block Spaces, Hölder's Inequality, and Zorko–Morrey Duality
 
 This module completes the formalization of Section 2.2 and the duality bridge of Section 2.3 of
-`arXiv:2303.11652` under standard Lean axioms, re-exporting `CentralBlock` so downstream
+`arXiv:2303.11652v1` under standard Lean axioms, re-exporting `CentralBlock` so downstream
 modules importing `Papers.arxiv_2303_11652.BlockSpace` receive the full block-space API:
 
 * the punctured central block Banach space $\mathfrak{B}_{r,\alpha}(\mathbb{Q}_p^*)$ and its
   canonical linear isometric equivalence
   $\mathfrak{B}_{r,\alpha}(\mathbb{Q}_p) \simeq_{\mathrm{li}}
   \mathfrak{B}_{r,\alpha}(\mathbb{Q}_p^*)$;
-* Lemma 2.4 (Hölder's inequality for $M_{r,\alpha}(\mathbb{Q}_p)$ and
+* Lemma 2.1 (Hölder's inequality for $M_{r,\alpha}(\mathbb{Q}_p)$ and
   $\mathfrak{B}_{r',\alpha}(\mathbb{Q}_p)$, together with its punctured counterpart);
 * the continuous bilinear integral pairing and injective norm-contractive duality maps realizing
-  equation `(3)`:
+  Eq. (2.2):
   $\widetilde{M}_{r,\alpha}(\mathbb{Q}_p) \overset{\ast}{\longrightarrow}
   \mathfrak{B}_{r',\alpha}(\mathbb{Q}_p) \overset{\ast}{\longrightarrow}
   M_{r,\alpha}(\mathbb{Q}_p)$.
@@ -66,12 +66,12 @@ modules importing `Papers.arxiv_2303_11652.BlockSpace` receive the full block-sp
   - Punctured block space equivalence (Definition 2.3):
     `IsPuncturedCentralBlock`, `PuncturedCentralBlockSpace`,
     `centralBlockLinearIsometryEquivPunctured`.
-  - Hölder's inequality (Lemma 2.4, lines 267--273):
+  - Hölder's inequality (Lemma 2.1, lines 267--273):
     `lintegral_enorm_mul_le_eCentralMorreyNorm_mul_eCentralBlockNorm`,
     `integrable_mul_of_memCentralMorrey_memCentralBlock`,
     `integral_norm_mul_le_centralMorreyNorm_mul_centralBlockNorm`,
     `holder_inequality_centralMorrey_centralBlock`.
-  - Duality chain (`\label{clo}`, line 299):
+  - Duality chain (Eq. (2.2), line 299):
     `morreyBlockPairing`, `centralMorreyToBlockDual`, `injective_centralMorreyToBlockDual`,
     `centralBlockToZorkoDual`, `injective_centralBlockToZorkoDual`.
 
@@ -81,7 +81,7 @@ See `Papers/arxiv_2303_11652/CentralBlock.lean` for the origin singularity count
 Definition 2.3 and `Papers/arxiv_2303_11652/MorreySpaces.lean` for Section 2.3.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Measure Set Topology
 open scoped ENNReal NNReal Pointwise
@@ -181,6 +181,7 @@ theorem ae_puncturedHaar_iff' {Q : PuncturedPadic p → Prop} :
   exact ⟨fun h ↦ h.mono fun _ hx _ ↦ hx, fun h ↦ h.mono fun x hx ↦ hx x.2⟩
 
 /-- Punctured central ball $B^n \setminus \{0\} \subseteq \mathbb{Q}_p^*$. -/
+@[expose]
 noncomputable def puncturedCentralBall (n : ℤ) : Set (PuncturedPadic p) :=
   (Subtype.val : PuncturedPadic p → ℚ_[p]) ⁻¹' centralBall p n
 
@@ -195,9 +196,11 @@ theorem puncturedHaar_puncturedCentralBall (n : ℤ) :
       (measurableSet_centralBall p n), puncturedCentralBall_def]
 
 /-- Restriction of $f : \mathbb{Q}_p \to \mathbb{C}$ to $\mathbb{Q}_p^*$. -/
+@[expose]
 def restrictPunctured (f : ℚ_[p] → ℂ) : PuncturedPadic p → ℂ := fun x ↦ f x.1
 
 /-- Extension by zero of $g : \mathbb{Q}_p^* \to \mathbb{C}$ to $\mathbb{Q}_p$. -/
+@[expose]
 noncomputable def extendPuncturedZero (g : PuncturedPadic p → ℂ) : ℚ_[p] → ℂ :=
   Function.extend (Subtype.val : PuncturedPadic p → ℚ_[p]) g 0
 
@@ -276,6 +279,7 @@ theorem eLpNorm_extendPuncturedZero (g : PuncturedPadic p → ℂ) (q : ℝ≥0�
   rw [← eLpNorm_restrictPunctured p, restrictPunctured_extendPuncturedZero]
 
 /-- Central $(r, \alpha)$-block predicate on the punctured space $\mathbb{Q}_p^*$. -/
+@[expose]
 def IsPuncturedCentralBlock (r α : ℝ) (a : PuncturedPadic p → ℂ) : Prop :=
   AEStronglyMeasurable a (puncturedHaar p) ∧
     ∃ n : ℤ, Function.support a ⊆ puncturedCentralBall p n ∧
@@ -295,6 +299,7 @@ theorem isPuncturedCentralBlock_def (r α : ℝ) (a : PuncturedPadic p → ℂ) 
           (puncturedHaar p (puncturedCentralBall p n)) ^ (-α) := Iff.rfl
 
 /-- Punctured central $(r, \alpha)$-block decomposition on $\mathbb{Q}_p^*$. -/
+@[expose]
 def IsPuncturedCentralBlockDecomp (r α : ℝ) (g : PuncturedPadic p → ℂ)
     (lam : ℕ → ℂ) (a : ℕ → PuncturedPadic p → ℂ) : Prop :=
   Summable (fun k ↦ ‖lam k‖) ∧ (∀ k, IsPuncturedCentralBlock p r α (a k)) ∧
@@ -313,6 +318,7 @@ theorem isPuncturedCentralBlockDecomp_def (r α : ℝ) (g : PuncturedPadic p →
         ∀ᵐ x ∂(puncturedHaar p), HasSum (fun k ↦ lam k • a k x) (g x) := Iff.rfl
 
 /-- Extended central block seminorm on $\mathbb{Q}_p^*$. -/
+@[expose]
 noncomputable def ePuncturedCentralBlockNorm (r α : ℝ) (g : PuncturedPadic p → ℂ) : ℝ≥0∞ :=
   ⨅ (lam : ℕ → ℂ) (a : ℕ → PuncturedPadic p → ℂ) (_ : IsPuncturedCentralBlockDecomp p r α g lam a),
     ∑' k : ℕ, ‖lam k‖ₑ
@@ -323,6 +329,7 @@ theorem ePuncturedCentralBlockNorm_def (r α : ℝ) (g : PuncturedPadic p → �
         (_ : IsPuncturedCentralBlockDecomp p r α g lam a), ∑' k : ℕ, ‖lam k‖ₑ := rfl
 
 /-- Membership predicate for $\mathfrak{B}_{r,\alpha}(\mathbb{Q}_p^*)$. -/
+@[expose]
 def MemPuncturedCentralBlock (r α : ℝ) (g : PuncturedPadic p → ℂ) : Prop :=
   AEStronglyMeasurable g (puncturedHaar p) ∧ ePuncturedCentralBlockNorm p r α g < ⊤
 
@@ -335,6 +342,7 @@ theorem memPuncturedCentralBlock_def (r α : ℝ) (g : PuncturedPadic p → ℂ)
       AEStronglyMeasurable g (puncturedHaar p) ∧ ePuncturedCentralBlockNorm p r α g < ⊤ := Iff.rfl
 
 /-- Real-valued block norm on $\mathbb{Q}_p^*$. -/
+@[expose]
 noncomputable def puncturedCentralBlockNorm (r α : ℝ) (g : PuncturedPadic p → ℂ) : ℝ :=
   (ePuncturedCentralBlockNorm p r α g).toReal
 
@@ -529,6 +537,7 @@ instance instIsScalarTower (r α : ℝ) : IsScalarTower ℝ ℂ (PuncturedCentra
 
 /-- Constructor lifting $g$ satisfying `MemPuncturedCentralBlock p r α g` to
 `PuncturedCentralBlockSpace p r α`. -/
+@[expose]
 noncomputable def ofFn {r α : ℝ} (g : PuncturedPadic p → ℂ)
     (hg : MemPuncturedCentralBlock p r α g) : PuncturedCentralBlockSpace p r α :=
   ⟨AEEqFun.mk g hg.1,
@@ -602,6 +611,7 @@ lemma memCentralBlock_extend_toAEEqFun {r α : ℝ}
 /-- Canonical linear isometric equivalence
 $\mathfrak{B}_{r,\alpha}(\mathbb{Q}_p) \simeq_{\mathrm{li}} \mathfrak{B}_{r,\alpha}(\mathbb{Q}_p^*)$
 induced by restriction to $\mathbb{Q}_p^*$ and extension by zero at $0 \in \mathbb{Q}_p$. -/
+@[expose]
 noncomputable def centralBlockLinearIsometryEquivPunctured (r α : ℝ) [Fact (1 ≤ r)] [Fact (0 ≤ α)] :
     CentralBlockSpace p r α ≃ₗᵢ[ℂ] PuncturedCentralBlockSpace p r α where
   toFun u := PuncturedCentralBlockSpace.ofFn (restrictPunctured p u.toAEEqFun)
@@ -838,6 +848,7 @@ variable (p : ℕ) [Fact p.Prime] (r r' α : ℝ) [Fact (1 ≤ r)] [Fact (1 ≤ 
 
 /-- Continuous bilinear integral pairing $(u, v) \mapsto \int_{\mathbb{Q}_p} u(x) v(x) \, dx$
 between $M_{r,\alpha}(\mathbb{Q}_p)$ and $\mathfrak{B}_{r',\alpha}(\mathbb{Q}_p)$. -/
+@[expose]
 noncomputable def morreyBlockPairing (hr : r.HolderConjugate r') :
     CentralMorreySpace p r α →L[ℂ] CentralBlockSpace p r' α →L[ℂ] ℂ :=
   LinearMap.mkContinuous₂
@@ -891,6 +902,7 @@ theorem norm_morreyBlockPairing_le_one (hr : r.HolderConjugate r') :
 
 /-- Norm-contractive duality embedding $M_{r,\alpha}(\mathbb{Q}_p) \to
 (\mathfrak{B}_{r',\alpha}(\mathbb{Q}_p))^*$. -/
+@[expose]
 noncomputable def centralMorreyToBlockDual (hr : r.HolderConjugate r') :
     CentralMorreySpace p r α →L[ℂ] StrongDual ℂ (CentralBlockSpace p r' α) :=
   morreyBlockPairing p r r' α hr
@@ -902,6 +914,7 @@ theorem norm_centralMorreyToBlockDual_le_one (hr : r.HolderConjugate r') :
 /-- Norm-contractive duality map $\mathfrak{B}_{r',\alpha}(\mathbb{Q}_p) \to
 (\widetilde{M}_{r,\alpha}(\mathbb{Q}_p))^*$ induced by restriction of the integral pairing to the
 Zorko subspace $\widetilde{M}_{r,\alpha}(\mathbb{Q}_p)$. -/
+@[expose]
 noncomputable def centralBlockToZorkoDual (hr : r.HolderConjugate r') :
     CentralBlockSpace p r' α →L[ℂ] StrongDual ℂ (zorkoCentralMorreySubspace p r α) :=
   LinearMap.mkContinuous

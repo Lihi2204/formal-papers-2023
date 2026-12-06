@@ -40,23 +40,33 @@ witness on `[0, 5]²`.
   `Papers.arxiv_2309_03752.poissonPolicyValue_optimalFrench_eq_optValue`,
   `Papers.arxiv_2309_03752.poissonTheoremOne`.
 * `Papers.arxiv_2309_03752.poissonEnnrealOptValue_one_eq_top`,
+  `Papers.arxiv_2309_03752.poissonEnnrealOptValue_one_empty_eq_zero_of_volume_zero`,
+  `Papers.arxiv_2309_03752.poissonEnnrealOptValue_one_empty_eq_zero_of_dirac_zero`,
   `Papers.arxiv_2309_03752.exists_poissonOptimal_intended_domain`.
 
 ## Source correspondence
 
 * `mdp-arxiv.tex` (`arXiv:2309.03752v1`), Section 2.2
-  (`\label{S:French}`, lines 293–518): `poissonOptValue_eq_iSup_markovPolicy`,
+  (Theorem 1, Eqs. (7)–(8), lines 293–518): `poissonOptValue_eq_iSup_markovPolicy`,
   `poissonOptValue_eq_bellmanOp`, `tendsto_poissonDpIter_optValue`,
   `poissonPolicyValue_stationaryPolicy_eq_optValue_iff`, `poissonDpIter_eq`,
   `poissonBellman_frenchThinRetained_dpIter`, `finiteFrenchMarkovPolicy`,
   `ennrealTruncPolicyValue_finiteFrenchMarkovPolicy`, `optimalFrenchStationaryPolicy`,
   `poissonOptValue_eq`, `ennrealPolicyValue_optimalFrench_eq_ennrealOptValue`,
   `poissonPolicyValue_optimalFrench_eq_optValue`, `poissonTheoremOne`,
-  `poissonEnnrealOptValue_one_eq_top`, `exists_poissonOptimal_intended_domain`.
+  `poissonEnnrealOptValue_one_eq_top`,
+  `poissonEnnrealOptValue_one_empty_eq_zero_of_volume_zero`,
+  `poissonEnnrealOptValue_one_empty_eq_zero_of_dirac_zero`,
+  `exists_poissonOptimal_intended_domain`.
 
 ## Formalization Notes
 
-None.
+* For the $\alpha = 1$ divergence remark (`mdp-arxiv.tex`, line 364),
+  `poissonEnnrealOptValue_one_eq_top` explicitly requires `0 < volume W` and
+  `0 < ∫ m : Mark K, (m : ℝ) ∂ν`, which are implicitly assumed in the source prose and strictly
+  necessary: `poissonEnnrealOptValue_one_empty_eq_zero_of_volume_zero` and
+  `poissonEnnrealOptValue_one_empty_eq_zero_of_dirac_zero` prove that when `volume W = 0` or
+  `ν = Measure.dirac 0`, the `1`-discounted optimal value at the empty configuration is `0 ≠ ⊤`.
 -/
 
 public section
@@ -310,7 +320,7 @@ theorem finiteFrenchMarkovPolicy_act {W : Set Plane} (hW : IsCompact W) (K α pd
     (N i : ℕ) (x : SimpleMarkedPattern W K) :
     (finiteFrenchMarkovPolicy hW K α pd lam N).act i x =
       frenchThinRetained (finiteFrenchThreshold K α pd lam (N - i)) x := by
-  rw [finiteFrenchMarkovPolicy_def]
+  exact congrArg (fun π ↦ π.act i x) (finiteFrenchMarkovPolicy_def hW K α pd lam N)
 
 @[simp, grind =]
 theorem finiteFrenchMarkovPolicy_shift {W : Set Plane} (hW : IsCompact W) (K α pd lam : ℝ)
@@ -389,7 +399,7 @@ theorem optimalFrenchStationaryPolicy_def {W : Set Plane} (hW : IsCompact W) (K 
 theorem optimalFrenchStationaryPolicy_act {W : Set Plane} (hW : IsCompact W) (K α pd lam : ℝ)
     (x : SimpleMarkedPattern W K) : (optimalFrenchStationaryPolicy hW K α pd lam).act x =
       frenchThinRetained (optimalFrenchThreshold K α pd lam) x := by
-  rw [optimalFrenchStationaryPolicy_def]
+  exact congrArg (fun π ↦ π.act x) (optimalFrenchStationaryPolicy_def hW K α pd lam)
 
 /-- Closed-form infinite-horizon `α`-discounted optimal value formula (`0 ≤ α < 1`). -/
 theorem poissonOptValue_eq {W : Set Plane} (hW : IsCompact W) {K : ℝ} (hK : 0 < K)
@@ -643,6 +653,135 @@ theorem poissonEnnrealOptValue_one_eq_top {W : Set Plane} (hW : IsCompact W)
   have h1 := ENNReal.toReal_mono hne_top hkc_le
   rw [ENNReal.toReal_mul, ENNReal.toReal_natCast, ENNReal.toReal_ofReal hc_pos.le] at h1
   exact not_lt_of_ge h1 ((div_lt_iff₀ hc_pos).mp hk)
+
+/-- Necessity of `0 < volume W` in `poissonEnnrealOptValue_one_eq_top`: when `volume W = 0`,
+the optimal `1`-discounted value from the empty configuration is `0 ≠ ⊤`. -/
+theorem poissonEnnrealOptValue_one_empty_eq_zero_of_volume_zero {W : Set Plane}
+    (hW : IsCompact W) (hvol0 : volume W = 0) {K : ℝ} (hK : 0 < K) {R : ℝ} (hR : 0 ≤ R)
+    {lam : ℝ} (hlam : 0 < lam) {pd : ℝ} (hpd : pd ∈ Set.Ioo (0 : ℝ) 1)
+    {β : ℝ} (hβ : 0 ≤ β) (ν : Measure (Mark K)) [IsProbabilityMeasure ν] :
+    ennrealOptValue (feasibleActions := SimpleMarkedPattern.actions hW)
+      (poissonBDGKernel hW hK hlam hpd β ν) (markReward hW R) 1
+      SimpleMarkedPattern.empty = 0 := by
+  refine le_antisymm (iSup_le fun ϕ ↦ ?_) zero_le
+  rw [ennrealPolicyValue_eq_tsum_lintegral _ (measurable_markReward hW R) 1 ϕ]
+  refine le_of_eq (tsum_eq_zero_iff.mpr fun i ↦ le_antisymm ?_ zero_le)
+  have hcard : ∫⁻ ω, ((ω i).1.card : ℝ≥0∞)
+      ∂trajLaw (poissonBDGKernel hW hK hlam hpd β ν) ϕ SimpleMarkedPattern.empty = 0 := by
+    have hle := lintegral_card_trajLaw_poissonBDGKernel_le hW hK hlam hpd hβ ν ϕ
+      SimpleMarkedPattern.empty i
+    rw [SimpleMarkedPattern.card_empty, Nat.cast_zero, zero_mul, zero_add,
+      Measure.real_def, hvol0, ENNReal.toReal_zero, mul_zero, zero_mul, ENNReal.ofReal_zero] at hle
+    exact le_antisymm hle zero_le
+  have hpt : ∀ ω : ℕ → SimpleMarkedPattern W K × SimpleMarkedPattern W K,
+      ennrealStepReward (markReward hW R) 1 i (ω i) ≤
+        ENNReal.ofReal (R * K) * ((ω i).1.card : ℝ≥0∞) := fun ω ↦ by
+    rw [ennrealStepReward_def, one_pow, one_mul, ← ENNReal.ofReal_natCast,
+      ← ENNReal.ofReal_mul (mul_nonneg hR hK.le)]
+    exact ENNReal.ofReal_le_ofReal (markReward_le_mul_card hW hR (ω i).1 (ω i).2)
+  have hcm : Measurable fun ω : ℕ → SimpleMarkedPattern W K × SimpleMarkedPattern W K ↦
+      ((ω i).1.card : ℝ≥0∞) :=
+    ((Measurable.of_discrete (f := Nat.cast)).comp SimpleMarkedPattern.measurable_card).comp
+      (measurable_fst.comp (measurable_pi_apply i))
+  exact (lintegral_mono hpt).trans_eq (by rw [lintegral_const_mul _ hcm, hcard, mul_zero])
+
+/-- Necessity of `0 < ∫ m : Mark K, (m : ℝ) ∂ν` in `poissonEnnrealOptValue_one_eq_top`: when
+`ν = Measure.dirac ⟨0, le_rfl, hK.le⟩` (so `∫ m : Mark K, (m : ℝ) ∂ν = 0`), the optimal
+`1`-discounted value from the empty configuration is `0 ≠ ⊤`. -/
+theorem poissonEnnrealOptValue_one_empty_eq_zero_of_dirac_zero {W : Set Plane}
+    (hW : IsCompact W) {K : ℝ} (hK : 0 < K) (R : ℝ)
+    {lam : ℝ} (hlam : 0 < lam) {pd : ℝ} (hpd : pd ∈ Set.Ioo (0 : ℝ) 1)
+    (β : ℝ) :
+    ennrealOptValue (feasibleActions := SimpleMarkedPattern.actions hW)
+      (poissonBDGKernel hW hK hlam hpd β (Measure.dirac ⟨0, le_rfl, hK.le⟩))
+      (markReward hW R) 1 SimpleMarkedPattern.empty = 0 := by
+  let ν : Measure (Mark K) := Measure.dirac ⟨0, le_rfl, hK.le⟩
+  let u : SimpleMarkedPattern W K → ℝ≥0∞ :=
+    fun y ↦ ⊤ * ENNReal.ofReal (markReward hW 1 y SimpleMarkedPattern.empty)
+  have hm1 : Measurable fun y : SimpleMarkedPattern W K ↦
+      markReward hW 1 y SimpleMarkedPattern.empty :=
+    (measurable_markReward hW 1).of_uncurry_right (y := SimpleMarkedPattern.empty)
+  have hu_meas : Measurable u := measurable_const.mul (ENNReal.measurable_ofReal.comp hm1)
+  have hu_eq_top : ∀ {y : SimpleMarkedPattern W K},
+      markReward hW 1 y SimpleMarkedPattern.empty ≠ 0 → u y = ⊤ := fun hy ↦
+    ENNReal.top_mul (ENNReal.ofReal_pos.mpr
+      (lt_of_le_of_ne (markReward_nonneg hW zero_le_one _ _) hy.symm)).ne'
+  have hker : ∀ y a, a ∈ y.actions hW →
+      ∫⁻ x', u x' ∂poissonBDGKernel hW hK hlam hpd β ν (y, a) ≤ u y := by
+    intro y a ha
+    by_cases hy : markReward hW 1 y SimpleMarkedPattern.empty = 0
+    · have ha_sub : a.toFinset hW ⊆ y.toFinset hW := fun p hp ↦
+        (SimpleMarkedPattern.mem_toFinset hW y).mpr
+          ((SimpleMarkedPattern.mem_actions_iff hW).mp ha
+            ((SimpleMarkedPattern.mem_toFinset hW a).mp hp))
+      have hy_zero : ∀ p ∈ y.toFinset hW, (p.2 : ℝ) = 0 := by
+        rw [markReward_empty_right, one_mul] at hy
+        exact fun p hp ↦ (Finset.sum_eq_zero_iff_of_nonneg fun q _ ↦ q.2.2.1).mp hy p hp
+      have hφ_meas : Measurable fun p : Plane × Mark K ↦ ENNReal.ofReal (p.2 : ℝ) :=
+        ENNReal.measurable_ofReal.comp (measurable_subtype_coe.comp measurable_snd)
+      have hsum_int :
+          ∫⁻ x', (∑ p ∈ x'.toFinset hW, ENNReal.ofReal (p.2 : ℝ))
+            ∂poissonBDGKernel hW hK hlam hpd β ν (y, a) = 0 := by
+        rw [lintegral_sum_poissonBDGKernel hW hK hlam hpd β ν y a hφ_meas]
+        have ha_sum : (∑ p ∈ a.toFinset hW,
+            ENNReal.ofReal (logisticMarkMap K hK lam hlam.le p.2 : ℝ)) = 0 :=
+          Finset.sum_eq_zero fun p hp ↦ by
+            have hp0 : (p.2 : ℝ) = 0 := hy_zero p (ha_sub hp)
+            simp [coe_logisticMarkMap, hp0]
+        have hprod : ∫⁻ p : Plane × Mark K, ENNReal.ofReal (p.2 : ℝ)
+            ∂((volume.restrict W).prod ν) = 0 := by
+          rw [MeasureTheory.lintegral_prod _ hφ_meas.aemeasurable]
+          simp [ν]
+        rw [ha_sum, hprod, mul_zero, mul_zero, add_zero]
+      have hsum_meas : Measurable fun x' : SimpleMarkedPattern W K ↦
+          ∑ p ∈ x'.toFinset hW, ENNReal.ofReal (p.2 : ℝ) := by
+        have h1 : ∀ x' : SimpleMarkedPattern W K,
+            (∑ p ∈ x'.toFinset hW, ENNReal.ofReal (p.2 : ℝ)) =
+              ENNReal.ofReal (markReward hW 1 x' SimpleMarkedPattern.empty) := fun x' ↦ by
+          rw [markReward_empty_right, one_mul, ENNReal.ofReal_sum_of_nonneg fun q _ ↦ q.2.2.1]
+        simp_rw [h1]
+        exact ENNReal.measurable_ofReal.comp hm1
+      have hae : (fun x' ↦ u x') =ᵐ[poissonBDGKernel hW hK hlam hpd β ν (y, a)]
+          fun _ ↦ (0 : ℝ≥0∞) := by
+        filter_upwards [(lintegral_eq_zero_iff hsum_meas).mp hsum_int] with x' hx'
+        have hmr : markReward hW 1 x' SimpleMarkedPattern.empty = 0 := by
+          rw [markReward_empty_right, one_mul]
+          exact Finset.sum_eq_zero fun p hp ↦
+            (ENNReal.ofReal_eq_zero.mp (Finset.sum_eq_zero_iff.mp hx' p hp)).antisymm p.2.2.1
+        dsimp only [u]; rw [hmr, ENNReal.ofReal_zero, mul_zero]
+      rw [lintegral_congr_ae hae]; simp
+    · rw [hu_eq_top hy]; exact le_top
+  have hu_traj : ∀ (ϕ : RandPolicy (SimpleMarkedPattern.actions hW)) (i : ℕ),
+      ∫⁻ ω, u (ω i).1 ∂trajLaw (poissonBDGKernel hW hK hlam hpd β ν) ϕ
+        SimpleMarkedPattern.empty = 0 := by
+    intro ϕ i
+    induction i with
+    | zero =>
+      rw [lintegral_trajLaw_zero _ ϕ SimpleMarkedPattern.empty
+        (f := fun xa ↦ u xa.1) (hu_meas.comp measurable_fst)]
+      simp [u]
+    | succ i ih =>
+      rw [lintegral_trajLaw_succ_fst _ ϕ SimpleMarkedPattern.empty i hu_meas]
+      refine le_antisymm ?_ zero_le
+      exact (lintegral_trajLaw_le_of_feasible _ ϕ SimpleMarkedPattern.empty
+        hu_meas.lintegral_kernel hu_meas (fun y a ha ↦ hker y a ha) i).trans_eq ih
+  refine le_antisymm (iSup_le fun ϕ ↦ ?_) zero_le
+  rw [ennrealPolicyValue_eq_tsum_lintegral _ (measurable_markReward hW R) 1 ϕ]
+  refine le_of_eq (tsum_eq_zero_iff.mpr fun i ↦ le_antisymm ?_ zero_le)
+  have hstep_le : ∀ ω : ℕ → SimpleMarkedPattern W K × SimpleMarkedPattern W K,
+      ennrealStepReward (markReward hW R) 1 i (ω i) ≤ u (ω i).1 := fun ω ↦ by
+    by_cases hy : markReward hW 1 (ω i).1 SimpleMarkedPattern.empty = 0
+    · have hy_zero : ∀ p ∈ (ω i).1.toFinset hW, (p.2 : ℝ) = 0 := by
+        rw [markReward_empty_right, one_mul] at hy
+        exact fun p hp ↦ (Finset.sum_eq_zero_iff_of_nonneg fun q _ ↦ q.2.2.1).mp hy p hp
+      have hrew : markReward hW R (ω i).1 (ω i).2 = 0 := by
+        rw [markReward_def]
+        have : (∑ p ∈ (ω i).1.toFinset hW \ (ω i).2.toFinset hW, (p.2 : ℝ)) = 0 :=
+          Finset.sum_eq_zero fun p hp ↦ hy_zero p (Finset.sdiff_subset hp)
+        rw [this, mul_zero]
+      simp [ennrealStepReward_def, hrew]
+    · rw [hu_eq_top hy]; exact le_top
+  exact (lintegral_mono hstep_le).trans_eq (hu_traj ϕ i)
 
 /-- Concrete non-degenerate intended-domain witness on `W = [0, 5]²` with uniform mark law `ν` on
 `Mark 1`. -/

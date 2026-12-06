@@ -17,7 +17,7 @@ public import Mathlib.NumberTheory.NumberField.Cyclotomic.Ideal
 public import Mathlib.NumberTheory.NumberField.Cyclotomic.PID
 public import Mathlib.NumberTheory.NumberField.Units.Basic
 public import TauCeti.NumberTheory.NumberField.Cyclotomic.MaximalRealSubfield
-public import Papers.arxiv_2305_08955.Cyclotomic
+import Papers.arxiv_2305_08955.Cyclotomic
 
 /-!
 # Cyclotomic Units under Complex Conjugation and Regular Primes

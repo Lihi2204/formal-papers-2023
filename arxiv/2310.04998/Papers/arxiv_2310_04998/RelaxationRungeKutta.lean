@@ -85,7 +85,7 @@ Srinivasan and Castillo, *High Order Mimetic Symplectic Methods For Hamiltonian 
   See `README.md` (`## Formalization Notes`) for notes on Eqs. (27) and (31).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2310_04998
 
@@ -126,14 +126,14 @@ def explicitRKStageK [AddCommMonoid E] [Module ℝ E]
 theorem explicitRKStageK_def [AddCommMonoid E] [Module ℝ E]
     (T : ButcherTableau s) (f : ℝ → E → E) (t dt : ℝ) (u : E) :
     explicitRKStageK T f t dt u =
-      fun i ↦ f (t + T.nodes i * dt) (explicitRKStageY T f t dt u i) := rfl
+      fun i ↦ f (t + T.nodes i * dt) (explicitRKStageY T f t dt u i) := by rfl
 
 /-- Evaluation formula for `explicitRKStageK` at stage `i : Fin s`. -/
 @[simp, grind =]
 theorem explicitRKStageK_apply [AddCommMonoid E] [Module ℝ E]
     (T : ButcherTableau s) (f : ℝ → E → E) (t dt : ℝ) (u : E) (i : Fin s) :
     explicitRKStageK T f t dt u i =
-      f (t + T.nodes i * dt) (explicitRKStageY T f t dt u i) := rfl
+      f (t + T.nodes i * dt) (explicitRKStageY T f t dt u i) := by rfl
 
 section StageAlgebra
 
@@ -196,13 +196,13 @@ def explicitRKDirection (T : ButcherTableau s) (f : ℝ → E → E) (t dt : ℝ
 /-- Definitional unfolding of `explicitRKDirection`. -/
 theorem explicitRKDirection_def (T : ButcherTableau s) (f : ℝ → E → E) (t dt : ℝ) (u : E) :
     explicitRKDirection T f t dt u =
-      ∑ i : Fin s, T.weights i • explicitRKStageK T f t dt u i := rfl
+      ∑ i : Fin s, T.weights i • explicitRKStageK T f t dt u i := by rfl
 
 /-- Evaluation formula for `explicitRKDirection`. -/
 @[simp, grind =]
 theorem explicitRKDirection_apply (T : ButcherTableau s) (f : ℝ → E → E) (t dt : ℝ) (u : E) :
     explicitRKDirection T f t dt u =
-      ∑ i : Fin s, T.weights i • explicitRKStageK T f t dt u i := rfl
+      ∑ i : Fin s, T.weights i • explicitRKStageK T f t dt u i := by rfl
 
 /-- Standard explicit Runge–Kutta one-step update $u^{n+1} = u^n + \Delta t \sum_{i=1}^s b_i k_i$
 (Eq. 26). -/
@@ -211,19 +211,19 @@ def explicitRKStep (T : ButcherTableau s) (f : ℝ → E → E) (t dt : ℝ) (u 
 
 /-- Definitional unfolding of `explicitRKStep`. -/
 theorem explicitRKStep_def (T : ButcherTableau s) (f : ℝ → E → E) (t dt : ℝ) (u : E) :
-    explicitRKStep T f t dt u = u + dt • explicitRKDirection T f t dt u := rfl
+    explicitRKStep T f t dt u = u + dt • explicitRKDirection T f t dt u := by rfl
 
 /-- Evaluation formula for `explicitRKStep`. -/
 @[simp, grind =]
 theorem explicitRKStep_apply (T : ButcherTableau s) (f : ℝ → E → E) (t dt : ℝ) (u : E) :
-    explicitRKStep T f t dt u = u + dt • explicitRKDirection T f t dt u := rfl
+    explicitRKStep T f t dt u = u + dt • explicitRKDirection T f t dt u := by rfl
 
 /-- On an autonomous right-hand side `fun _ ↦ f t`, `explicitRKStep` coincides with
 `ButcherTableau.stageOut` applied to `explicitRKStageY`. -/
 theorem explicitRKStep_autonomous_eq_stageOut (T : ButcherTableau s) (f : ℝ → E → E)
     (t dt : ℝ) (u : E) :
     explicitRKStep T (fun _ ↦ f t) t dt u =
-      T.stageOut (f t) dt u (explicitRKStageY T (fun _ ↦ f t) t dt u) := rfl
+      T.stageOut (f t) dt u (explicitRKStageY T (fun _ ↦ f t) t dt u) := by rfl
 
 end StageAlgebra
 
@@ -273,7 +273,7 @@ theorem rk4Tableau_def :
         | 0 => 0
         | 1 => 1 / 2
         | 2 => 1 / 2
-        | _ => 1⟩ := rfl
+        | _ => 1⟩ := by rfl
 
 /-- Upper-triangular entries `i ≤ j` of `rk4Tableau.matrix` vanish. -/
 @[simp, grind =]
@@ -283,47 +283,47 @@ theorem rk4Tableau_matrix_of_le {i j : Fin 4} (hij : i ≤ j) :
 
 /-- Subdiagonal matrix entry `a_{1,0} = 1 / 2` of `rk4Tableau`. -/
 @[simp, grind =]
-theorem rk4Tableau_matrix_one_zero : rk4Tableau.matrix 1 0 = 1 / 2 := rfl
+theorem rk4Tableau_matrix_one_zero : rk4Tableau.matrix 1 0 = 1 / 2 := by rfl
 
 /-- Subdiagonal matrix entry `a_{2,1} = 1 / 2` of `rk4Tableau`. -/
 @[simp, grind =]
-theorem rk4Tableau_matrix_two_one : rk4Tableau.matrix 2 1 = 1 / 2 := rfl
+theorem rk4Tableau_matrix_two_one : rk4Tableau.matrix 2 1 = 1 / 2 := by rfl
 
 /-- Subdiagonal matrix entry `a_{3,2} = 1` of `rk4Tableau`. -/
 @[simp, grind =]
-theorem rk4Tableau_matrix_three_two : rk4Tableau.matrix 3 2 = 1 := rfl
+theorem rk4Tableau_matrix_three_two : rk4Tableau.matrix 3 2 = 1 := by rfl
 
 /-- Quadrature weight `b_0 = 1 / 6` of `rk4Tableau`. -/
 @[simp, grind =]
-theorem rk4Tableau_weights_zero : rk4Tableau.weights 0 = 1 / 6 := rfl
+theorem rk4Tableau_weights_zero : rk4Tableau.weights 0 = 1 / 6 := by rfl
 
 /-- Quadrature weight `b_1 = 1 / 3` of `rk4Tableau`. -/
 @[simp, grind =]
-theorem rk4Tableau_weights_one : rk4Tableau.weights 1 = 1 / 3 := rfl
+theorem rk4Tableau_weights_one : rk4Tableau.weights 1 = 1 / 3 := by rfl
 
 /-- Quadrature weight `b_2 = 1 / 3` of `rk4Tableau`. -/
 @[simp, grind =]
-theorem rk4Tableau_weights_two : rk4Tableau.weights 2 = 1 / 3 := rfl
+theorem rk4Tableau_weights_two : rk4Tableau.weights 2 = 1 / 3 := by rfl
 
 /-- Quadrature weight `b_3 = 1 / 6` of `rk4Tableau`. -/
 @[simp, grind =]
-theorem rk4Tableau_weights_three : rk4Tableau.weights 3 = 1 / 6 := rfl
+theorem rk4Tableau_weights_three : rk4Tableau.weights 3 = 1 / 6 := by rfl
 
 /-- Stage node `c_0 = 0` of `rk4Tableau`. -/
 @[simp, grind =]
-theorem rk4Tableau_nodes_zero : rk4Tableau.nodes 0 = 0 := rfl
+theorem rk4Tableau_nodes_zero : rk4Tableau.nodes 0 = 0 := by rfl
 
 /-- Stage node `c_1 = 1 / 2` of `rk4Tableau`. -/
 @[simp, grind =]
-theorem rk4Tableau_nodes_one : rk4Tableau.nodes 1 = 1 / 2 := rfl
+theorem rk4Tableau_nodes_one : rk4Tableau.nodes 1 = 1 / 2 := by rfl
 
 /-- Stage node `c_2 = 1 / 2` of `rk4Tableau`. -/
 @[simp, grind =]
-theorem rk4Tableau_nodes_two : rk4Tableau.nodes 2 = 1 / 2 := rfl
+theorem rk4Tableau_nodes_two : rk4Tableau.nodes 2 = 1 / 2 := by rfl
 
 /-- Stage node `c_3 = 1` of `rk4Tableau`. -/
 @[simp, grind =]
-theorem rk4Tableau_nodes_three : rk4Tableau.nodes 3 = 1 := rfl
+theorem rk4Tableau_nodes_three : rk4Tableau.nodes 3 = 1 := by rfl
 
 /-- The classical 4-stage Runge–Kutta tableau `rk4Tableau` is explicit. -/
 theorem rk4Tableau_isExplicit : rk4Tableau.IsExplicit :=
@@ -367,14 +367,14 @@ theorem symplecticRKMatrix_def (T : ButcherTableau s) :
     symplecticRKMatrix T =
       Matrix.of fun i j ↦
         T.weights i * T.matrix i j + T.weights j * T.matrix j i -
-          T.weights i * T.weights j := rfl
+          T.weights i * T.weights j := by rfl
 
 /-- Entrywise formula for `symplecticRKMatrix`. -/
 @[simp, grind =]
 theorem symplecticRKMatrix_apply (T : ButcherTableau s) (i j : Fin s) :
     symplecticRKMatrix T i j =
       T.weights i * T.matrix i j + T.weights j * T.matrix j i -
-        T.weights i * T.weights j := rfl
+        T.weights i * T.weights j := by rfl
 
 /-- Cooper–Sanz-Serna symplecticity condition $M = 0$ for a Butcher tableau `T`. -/
 def IsSymplecticTableau (T : ButcherTableau s) : Prop :=
@@ -382,7 +382,7 @@ def IsSymplecticTableau (T : ButcherTableau s) : Prop :=
 
 /-- Definitional unfolding of `IsSymplecticTableau`. -/
 theorem isSymplecticTableau_def (T : ButcherTableau s) :
-    IsSymplecticTableau T = (symplecticRKMatrix T = 0) := rfl
+    IsSymplecticTableau T = (symplecticRKMatrix T = 0) := by rfl
 
 /-- Entrywise characterization of `IsSymplecticTableau`. -/
 @[simp, grind =]
@@ -570,12 +570,12 @@ def rrkStep {E : Type*} [AddCommMonoid E] [Module ℝ E] (γ dt : ℝ) (u d : E)
 
 /-- Definitional unfolding of `rrkStep`. -/
 theorem rrkStep_def {E : Type*} [AddCommMonoid E] [Module ℝ E] :
-    (rrkStep : ℝ → ℝ → E → E → E) = fun γ dt u d ↦ u + (γ * dt) • d := rfl
+    (rrkStep : ℝ → ℝ → E → E → E) = fun γ dt u d ↦ u + (γ * dt) • d := by rfl
 
 /-- Evaluation formula for `rrkStep`. -/
 @[simp, grind =]
 theorem rrkStep_apply {E : Type*} [AddCommMonoid E] [Module ℝ E] (γ dt : ℝ) (u d : E) :
-    rrkStep γ dt u d = u + (γ * dt) • d := rfl
+    rrkStep γ dt u d = u + (γ * dt) • d := by rfl
 
 /-- Setting `γ = 1` and `d = explicitRKDirection T f t dt u` recovers `explicitRKStep`. -/
 theorem rrkStep_one_explicitRKDirection {s : ℕ} {E : Type*} [AddCommMonoid E] [Module ℝ E]
@@ -592,13 +592,13 @@ noncomputable def rrkGammaExact {E : Type*} [NormedAddCommGroup E] [InnerProduct
 /-- Definitional unfolding of `rrkGammaExact`. -/
 theorem rrkGammaExact_def {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] :
     (rrkGammaExact : ℝ → E → E → ℝ) =
-      fun dt u d ↦ -2 * Inner.inner ℝ u d / (dt * ‖d‖ ^ 2) := rfl
+      fun dt u d ↦ -2 * Inner.inner ℝ u d / (dt * ‖d‖ ^ 2) := by rfl
 
 /-- Evaluation formula for `rrkGammaExact`. -/
 @[simp, grind =]
 theorem rrkGammaExact_apply {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (dt : ℝ) (u d : E) :
-    rrkGammaExact dt u d = -2 * Inner.inner ℝ u d / (dt * ‖d‖ ^ 2) := rfl
+    rrkGammaExact dt u d = -2 * Inner.inner ℝ u d / (dt * ‖d‖ ^ 2) := by rfl
 
 /-- Quadratic expansion of `‖rrkStep γ dt u d‖ ^ 2`. -/
 theorem norm_sq_rrkStep {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
@@ -661,13 +661,13 @@ def waveEnergyQuad {N : ℕ} (q : Fin (N + 2) → ℝ) (p : Fin (N + 1) → ℝ)
 /-- Definitional unfolding of `waveEnergyQuad`. -/
 theorem waveEnergyQuad_def {N : ℕ} (q : Fin (N + 2) → ℝ) (p : Fin (N + 1) → ℝ)
     (G : Matrix (Fin (N + 1)) (Fin (N + 2)) ℝ) (u v : Fin (N + 2) → ℝ) :
-    waveEnergyQuad q p G u v = quadInner q v v + quadInner p (G *ᵥ u) (G *ᵥ u) := rfl
+    waveEnergyQuad q p G u v = quadInner q v v + quadInner p (G *ᵥ u) (G *ᵥ u) := by rfl
 
 /-- Evaluation formula for `waveEnergyQuad`. -/
 @[simp, grind =]
 theorem waveEnergyQuad_apply {N : ℕ} (q : Fin (N + 2) → ℝ) (p : Fin (N + 1) → ℝ)
     (G : Matrix (Fin (N + 1)) (Fin (N + 2)) ℝ) (u v : Fin (N + 2) → ℝ) :
-    waveEnergyQuad q p G u v = quadInner q v v + quadInner p (G *ᵥ u) (G *ᵥ u) := rfl
+    waveEnergyQuad q p G u v = quadInner q v v + quadInner p (G *ᵥ u) (G *ᵥ u) := by rfl
 
 /-- Exact quadratic expansion of `waveEnergyQuad` under an RRK step `(u + γ dt du, v + γ dt dv)`
 (corrected Eq. 31). -/
@@ -728,6 +728,27 @@ def waveEnergyLiteralEq31 {N : ℕ} (q : Fin (N + 2) → ℝ) (p : Fin (N + 1) �
     2 * γ * dt * (quadInner q v dv + quadInner p (G *ᵥ u) (G *ᵥ du)) +
     (quadInner q v v + quadInner q u u)
 
+/-- Definitional unfolding of `waveEnergyLiteralEq31`. -/
+theorem waveEnergyLiteralEq31_def {N : ℕ} (q : Fin (N + 2) → ℝ) (p : Fin (N + 1) → ℝ)
+    (G : Matrix (Fin (N + 1)) (Fin (N + 2)) ℝ)
+    (u v du dv : Fin (N + 2) → ℝ) (γ dt : ℝ) :
+    waveEnergyLiteralEq31 q p G u v du dv γ dt =
+      waveEnergyQuad q p G u v +
+        γ ^ 2 * dt ^ 2 * (quadInner q dv dv + quadInner p (G *ᵥ du) (G *ᵥ du)) +
+        2 * γ * dt * (quadInner q v dv + quadInner p (G *ᵥ u) (G *ᵥ du)) +
+        (quadInner q v v + quadInner q u u) := by rfl
+
+/-- Evaluation formula for `waveEnergyLiteralEq31`. -/
+@[simp, grind =]
+theorem waveEnergyLiteralEq31_apply {N : ℕ} (q : Fin (N + 2) → ℝ) (p : Fin (N + 1) → ℝ)
+    (G : Matrix (Fin (N + 1)) (Fin (N + 2)) ℝ)
+    (u v du dv : Fin (N + 2) → ℝ) (γ dt : ℝ) :
+    waveEnergyLiteralEq31 q p G u v du dv γ dt =
+      waveEnergyQuad q p G u v +
+        γ ^ 2 * dt ^ 2 * (quadInner q dv dv + quadInner p (G *ᵥ du) (G *ᵥ du)) +
+        2 * γ * dt * (quadInner q v dv + quadInner p (G *ᵥ u) (G *ᵥ du)) +
+        (quadInner q v v + quadInner q u u) := by rfl
+
 /-- Counterexample showing that literal Eq. (31) with the spurious `+ R` fails at `γ = 0`
 whenever `0 < ⟨v, v⟩_Q + ⟨u, u⟩_Q`. -/
 theorem waveEnergyQuad_literalEq31_ne_at_zero {N : ℕ} (q : Fin (N + 2) → ℝ) (p : Fin (N + 1) → ℝ)
@@ -768,7 +789,7 @@ noncomputable def bisectionStep (g : ℝ → ℝ) (ab : ℝ × ℝ) : ℝ × ℝ
 theorem bisectionStep_def (g : ℝ → ℝ) (ab : ℝ × ℝ) :
     bisectionStep g ab =
       let m := (ab.1 + ab.2) / 2
-      if g m ≤ 0 then (m, ab.2) else (ab.1, m) := rfl
+      if g m ≤ 0 then (m, ab.2) else (ab.1, m) := by rfl
 
 /-- `n`-step iteration of `bisectionStep` starting from initial bracket `ab`. -/
 noncomputable def bisectionIter (g : ℝ → ℝ) : ℕ → ℝ × ℝ → ℝ × ℝ
@@ -778,12 +799,12 @@ noncomputable def bisectionIter (g : ℝ → ℝ) : ℕ → ℝ × ℝ → ℝ �
 /-- Zero-iteration base case of `bisectionIter`. -/
 @[simp, grind =]
 theorem bisectionIter_zero (g : ℝ → ℝ) (ab : ℝ × ℝ) :
-    bisectionIter g 0 ab = ab := rfl
+    bisectionIter g 0 ab = ab := by rfl
 
 /-- Step recurrence of `bisectionIter`. -/
 @[simp, grind =]
 theorem bisectionIter_succ (g : ℝ → ℝ) (n : ℕ) (ab : ℝ × ℝ) :
-    bisectionIter g (n + 1) ab = bisectionStep g (bisectionIter g n ab) := rfl
+    bisectionIter g (n + 1) ab = bisectionStep g (bisectionIter g n ab) := by rfl
 
 /-- One bisection step preserves the sign-change bracket invariant `g a ≤ 0 ∧ 0 ≤ g b`. -/
 theorem bisectionStep_bracket {g : ℝ → ℝ} {ab : ℝ × ℝ}
@@ -885,5 +906,9 @@ theorem exists_root_bisectionIter_dist_le {g : ℝ → ℝ} {ab : ℝ × ℝ}
   exact ⟨r, hr_mem, hr_zero, bisectionIter_midpoint_dist_le g n ab hr_mem⟩
 
 end BisectionRootSolver
+
+attribute [nolint defsWithUnderscore] explicitRKStageYRec explicitRKStageY explicitRKStageK
+  explicitRKDirection explicitRKStep rk4Tableau symplecticRKMatrix IsSymplecticTableau rrkStep
+  rrkGammaExact waveEnergyQuad waveEnergyLiteralEq31 bisectionStep bisectionIter
 
 end Papers.arxiv_2310_04998

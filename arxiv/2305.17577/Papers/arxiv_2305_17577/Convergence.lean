@@ -568,6 +568,7 @@ money `0` lies in `J`, `J` and `J₀` partition `Set.univ`, `u` is concave and `
 neighborhood of `essentialOrthant J`, has strictly positive marginal utilities on `J` and zero
 marginal utilities on `J₀`, has negative-definite Hessian orthogonal to `∇u` along directions
 vanishing on `J₀`, and has closed upper level sets in `restrictedEssentialOrthant J J₀`. -/
+@[nolint defsWithUnderscore]
 def IsExtendedUtility {n : ℕ} (u : EuclideanSpace ℝ (Fin (n + 1)) → ℝ)
     (J J₀ : Set (Fin (n + 1))) : Prop :=
   (0 : Fin (n + 1)) ∈ J ∧
@@ -828,6 +829,7 @@ theorem restrictedEssentialOrthant_unblocked_iff {m n : ℕ} [Nonempty (Fin m)]
 
 /-- Average threshold price vector across agents in the Bilateral Trading Scheme (`1` for money
 and the arithmetic mean of agents' price thresholds for non-money goods `j ≠ 0`). -/
+@[nolint defsWithUnderscore]
 noncomputable def btsAveragePrice {m n : ℕ}
     (u : Fin m → EuclideanSpace ℝ (Fin (n + 1)) → ℝ)
     (x : Fin m → EuclideanSpace ℝ (Fin (n + 1))) (j : Fin (n + 1)) : ℝ :=
@@ -863,6 +865,7 @@ theorem btsAveragePrice_pos {m n : ℕ} [Nonempty (Fin m)]
     exact Finset.sum_pos (fun i _ ↦ priceThreshold_pos (hu i) (hx i) j) Finset.univ_nonempty
 
 /-- Standard deviation of agents' price thresholds for good `j` around `btsAveragePrice u x j`. -/
+@[nolint defsWithUnderscore]
 noncomputable def btsPriceStdDev {m n : ℕ}
     (u : Fin m → EuclideanSpace ℝ (Fin (n + 1)) → ℝ)
     (x : Fin m → EuclideanSpace ℝ (Fin (n + 1))) (j : Fin (n + 1)) : ℝ :=
@@ -880,6 +883,7 @@ theorem btsPriceStdDev_def {m n : ℕ}
 shrinkage factor `lam ∈ (0, 1)`: starting from positive initial premiums `δ 0`, each step either
 executes an available bilateral trade keeping premiums fixed or, when no trade is available, keeps
 holdings fixed and scales every premium by `lam`. -/
+@[nolint defsWithUnderscore]
 def IsBTSTrajectory {m n : ℕ} [DecidableEq (Fin m)]
     (u : Fin m → EuclideanSpace ℝ (Fin (n + 1)) → ℝ)
     (x : ℕ → Fin m → EuclideanSpace ℝ (Fin (n + 1)))

@@ -10,6 +10,7 @@ module
    original authors is implied. See README.md.
 -/
 
+public import Papers.arxiv_2309_06116.HerrlichRhineghostZF
 public import Papers.arxiv_2309_06116.ShelahSoifer
 import PaperLib.SetTheory.IteratedProperForcing.ModelDefinability
 import Mathlib.Combinatorics.SimpleGraph.Walk.Maps
@@ -32,8 +33,11 @@ proved under standard Lean axioms:
    `shelahSoiferZF_colorFiber_isZFMaximalIndepSet`),
    yielding a minimal dominating set of the Shelah–Soifer graph in `M` under `SatisfiesAC2 M`
    (`shelahSoiferZF_hasMinimalDominatingSet`).
-3. Non-null-measurability / non-Borel-measurability or Lebesgue measure zero for every independent
-   set of the relativized Shelah–Soifer graph
+3. Non-measurability or measure zero for every independent set of `(realsZF M,
+   shelahSoiferEdgesZF M)` both internally in `M`
+   (`shelahSoiferZF_indepSet_not_zfLebesgueMeasurable_or_measure_zero`,
+   `shelahSoiferZF_indepSet_not_zfLebesgueMeasurable_or_outerMeasure_zero_of_lt_top`) and on the
+   ambient trace `{x : ℝ | realToZFSet x ∈ S}`
    (`shelahSoiferZF_indepSet_not_nullMeasurable_or_volume_zero`,
    `shelahSoiferZF_indepSet_not_measurableSet_or_volume_zero`).
 -/
@@ -263,7 +267,7 @@ theorem evenWalk_def (M : ZFClass.{u}) (u v : ZFSet.{u}) :
             ({z, b} : ZFSet.{u}) ∈ shelahSoiferEdgesZF M) := by rfl
 
 /-- Characterization of `EvenWalk`. -/
-@[simp, grind =] theorem evenWalk_iff {M : ZFClass.{u}} {u v : ZFSet.{u}} :
+@[grind =] theorem evenWalk_iff {M : ZFClass.{u}} {u v : ZFSet.{u}} :
     EvenWalk M u v ↔
       ∃ k ∈ ZFSet.omega.{u}, ∃ s ∈ M,
         ZFSet.IsFunc (insert k k) (realsZF M) s ∧
@@ -286,7 +290,7 @@ theorem oddWalk_def (M : ZFClass.{u}) (u v : ZFSet.{u}) :
         ({v, z} : ZFSet.{u}) ∈ shelahSoiferEdgesZF M ∧ EvenWalk M u z) := by rfl
 
 /-- Characterization of `OddWalk`. -/
-@[simp, grind =] theorem oddWalk_iff {M : ZFClass.{u}} {u v : ZFSet.{u}} :
+@[grind =] theorem oddWalk_iff {M : ZFClass.{u}} {u v : ZFSet.{u}} :
     OddWalk M u v ↔
       ∃ z ∈ realsZF M,
         ({v, z} : ZFSet.{u}) ∈ shelahSoiferEdgesZF M ∧ EvenWalk M u z := by rfl
@@ -807,8 +811,57 @@ private lemma shelahSoiferGraph_isIndepSet_of_isZFIndepSet (hrud : M.IsRudimenta
     rwa [hxEq, hyEq]
   exact hSind (mem_toVertexSubset.mpr hx) (mem_toVertexSubset.mpr hy) hxy hadjZF
 
-/-- Every independent set `S` of the relativized Shelah–Soifer graph cuts out a subset of `ℝ`
-that is either not Lebesgue null-measurable or of Lebesgue measure zero. -/
+/-- **Proposition 3.2(2) (internalized in `M`)**: every independent set `S` of the relativized
+Shelah–Soifer graph `(realsZF M, shelahSoiferEdgesZF M)` is either not Carathéodory
+Lebesgue measurable in `M` (`IsZFLebesgueMeasurable M S`) or has internal $\sigma$-finite
+Lebesgue measure zero in `M` (`zfLebesgueMeasure M S = 0`). -/
+theorem shelahSoiferZF_indepSet_not_zfLebesgueMeasurable_or_measure_zero
+    (hM : M.IsZFModel) {S : ZFSet.{u}}
+    (hS : IsZFIndepSet M (realsZF M) (shelahSoiferEdgesZF M) S) :
+    ¬ IsZFLebesgueMeasurable M S ∨ zfLebesgueMeasure M S = 0 := by
+  by_cases hm : IsZFLebesgueMeasurable M S
+  · refine Or.inr (eq_zero_or_pos (zfLebesgueMeasure M S) |>.resolve_right fun hpos ↦ ?_)
+    obtain ⟨u, huS, v, hvS, q, hdiff⟩ :=
+      exists_sub_mem_rat_add_sqrt_two_of_zfLebesgueMeasure_pos hM hm hpos
+    obtain ⟨_, hSsub, hSind⟩ := isZFIndepSet_iff.mp hS
+    have huR := hSsub huS; have hvR := hSsub hvS
+    have hadjS : shelahSoiferGraph.Adj (realsZFEquiv M ⟨v, hvR⟩).1
+        (realsZFEquiv M ⟨u, huR⟩).1 := by
+      rw [← zfToReal_eq_realsZFEquiv hvR, ← zfToReal_eq_realsZFEquiv huR,
+        shelahSoiferGraph_adj, isShelahSoiferDiff_iff]
+      exact Or.inl ⟨q, hdiff⟩
+    have hadjZF := (zfSimpleGraph_shelahSoifer_adj hM.isRudimentaryClosed).mpr hadjS
+    exact hSind (mem_toVertexSubset.mpr hvS) (mem_toVertexSubset.mpr huS) hadjZF.ne hadjZF
+  · exact Or.inl hm
+
+/-- Finite-outer-measure form of internalized Proposition 3.2(2) in `M`: if an independent set `S`
+of `(realsZF M, shelahSoiferEdgesZF M)` has finite internal outer measure
+`zfLebesgueOuterMeasure M S < ⊤`, then `S` is either not Carathéodory measurable in `M` or has
+internal outer measure zero. -/
+theorem shelahSoiferZF_indepSet_not_zfLebesgueMeasurable_or_outerMeasure_zero_of_lt_top
+    (hM : M.IsZFModel) {S : ZFSet.{u}}
+    (hS : IsZFIndepSet M (realsZF M) (shelahSoiferEdgesZF M) S)
+    (hlt : zfLebesgueOuterMeasure M S < ⊤) :
+    ¬ IsZFLebesgueMeasurable M S ∨ zfLebesgueOuterMeasure M S = 0 := by
+  by_cases hm : IsZFLebesgueMeasurable M S
+  · refine Or.inr (eq_zero_or_pos (zfLebesgueOuterMeasure M S) |>.resolve_right fun hpos ↦ ?_)
+    obtain ⟨u, huS, v, hvS, q, hdiff⟩ :=
+      exists_sub_mem_rat_add_sqrt_two_of_zfLebesgueOuterMeasure_pos_of_lt_top hM hm hpos hlt
+    obtain ⟨_, hSsub, hSind⟩ := isZFIndepSet_iff.mp hS
+    have huR := hSsub huS; have hvR := hSsub hvS
+    have hadjS : shelahSoiferGraph.Adj (realsZFEquiv M ⟨v, hvR⟩).1
+        (realsZFEquiv M ⟨u, huR⟩).1 := by
+      rw [← zfToReal_eq_realsZFEquiv hvR, ← zfToReal_eq_realsZFEquiv huR,
+        shelahSoiferGraph_adj, isShelahSoiferDiff_iff]
+      exact Or.inl ⟨q, hdiff⟩
+    have hadjZF := (zfSimpleGraph_shelahSoifer_adj hM.isRudimentaryClosed).mpr hadjS
+    exact hSind (mem_toVertexSubset.mpr hvS) (mem_toVertexSubset.mpr huS) hadjZF.ne hadjZF
+  · exact Or.inl hm
+
+/-- Ambient-trace form of Proposition 3.2(2): every independent set `S` of the relativized
+Shelah–Soifer graph cuts out a subset `{x : ℝ | realToZFSet x ∈ S}` of ambient `ℝ` that is either
+not Lebesgue null-measurable or of ambient `MeasureTheory.volume` zero. (Coincides with
+`shelahSoiferZF_indepSet_not_zfLebesgueMeasurable_or_measure_zero` when `M = Set.univ`.) -/
 theorem shelahSoiferZF_indepSet_not_nullMeasurable_or_volume_zero
     (hrud : M.IsRudimentaryClosed) {S : ZFSet.{u}}
     (hS : IsZFIndepSet M (realsZF M) (shelahSoiferEdgesZF M) S) :
@@ -817,8 +870,9 @@ theorem shelahSoiferZF_indepSet_not_nullMeasurable_or_volume_zero
   shelahSoiferGraph_indepSet_not_nullMeasurable_or_volume_zero
     (shelahSoiferGraph_isIndepSet_of_isZFIndepSet hrud hS)
 
-/-- Every independent set `S` of the relativized Shelah–Soifer graph cuts out a subset of `ℝ`
-that is either not Borel-measurable or of Lebesgue measure zero. -/
+/-- Ambient Borel-trace form of Proposition 3.2(2): every independent set `S` of the relativized
+Shelah–Soifer graph cuts out a subset `{x : ℝ | realToZFSet x ∈ S}` of ambient `ℝ` that is either
+not Borel-measurable or of ambient `MeasureTheory.volume` zero. -/
 theorem shelahSoiferZF_indepSet_not_measurableSet_or_volume_zero
     (hrud : M.IsRudimentaryClosed) {S : ZFSet.{u}}
     (hS : IsZFIndepSet M (realsZF M) (shelahSoiferEdgesZF M) S) :
@@ -826,5 +880,7 @@ theorem shelahSoiferZF_indepSet_not_measurableSet_or_volume_zero
       MeasureTheory.volume {x : ℝ | realToZFSet.{u} x ∈ S} = 0 :=
   shelahSoiferGraph_indepSet_not_measurableSet_or_volume_zero
     (shelahSoiferGraph_isIndepSet_of_isZFIndepSet hrud hS)
+
+attribute [nolint defsWithUnderscore] EvenWalk OddWalk
 
 end Papers.arxiv_2309_06116

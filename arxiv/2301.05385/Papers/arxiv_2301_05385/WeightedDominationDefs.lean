@@ -22,10 +22,9 @@ import TauCeti.Probability.Quantile
 # Weighted Domination Definitions, Nestedness, and Record Marginal Probabilities
 
 This module defines the weighted domination events, cumulative domination degrees, nestedness
-predicates, and single-vertex CDF power-integral identities for Section 2
-(`\section{Weighted Domination}`, `\label{sec_misc}`) of Ghurumuruhan Ganesan,
-*Weighted Domination and Colouring in Random Graphs* (`arXiv:2301.05385v1`), under standard Lean
-axioms:
+predicates, and single-vertex CDF power-integral identities for Section 2 ("Weighted Domination")
+of Ghurumuruhan Ganesan, *Weighted Domination and Colouring in Random Graphs*
+(`arXiv:2301.05385v1`), under standard Lean axioms:
 
 1. **Weighted domination events, degrees, and nestedness conditions**:
    - `weightedDomVertexEvent` ($A_v = \{S_v > \max_{u \in \mathcal{D}(v)} S_u\}$) and
@@ -34,11 +33,11 @@ axioms:
      ($p_{\mathrm{dom}} = \prod_{l=1}^k d(v_l)^{-1}$),
    - `cumulDomNeighborhood` ($\mathcal{C}(v_l) = \bigcup_{j=1}^l \mathcal{D}(v_j)$) and
      `cumulDomDegree` ($c(v_l) = 1 + \#\mathcal{C}(v_l)$),
-   - `IsWeaklyNestedDom` (weakly nested domination neighborhoods, `\label{inclu_cond}`),
+   - `IsWeaklyNestedDom` (weakly nested domination neighborhoods, Eq. (2.1)),
      `IsStronglyNestedDom` (strictly nested domination neighborhoods), and
      `IsPairwiseWeaklyNestedDom` (pairwise weakly nested neighborhoods),
    - `weightedDomCount` ($R_{\mathrm{tot}} = \sum_{l=1}^k \mathbf{1}_{A_{v_l}}$).
-2. **CDF power integrals and single-vertex record probabilities (`\label{pr_ak_ev}`)**:
+2. **CDF power integrals and single-vertex record probabilities (Eq. (2.5))**:
    - `cdf_zero_of_measure_Iic_eq_zero` and `integral_Ioo_cdf_pow`: for an atomless probability
      law $\nu$ supported on $(0, \infty)$, $\int_{(0, x)} F(y)^{m-1}\,d\nu(y) = F(x)^m / m$,
    - `measureReal_forall_lt_and_lt`, `measureReal_forall_lt`, and
@@ -61,8 +60,7 @@ axioms:
 
 ## Source correspondence
 
-Corresponds to Section 2 (`\label{sec_misc}`, lines 224–295) of
-`main.tex`.
+Corresponds to Section 2 (lines 224–295) of `main.tex`.
 -/
 
 namespace Papers.arxiv_2301_05385
@@ -70,13 +68,15 @@ namespace Papers.arxiv_2301_05385
 open scoped ENNReal MeasureTheory ProbabilityTheory
 open MeasureTheory ProbabilityTheory Set Finset
 
-@[expose] public section
+public section
 
 /-! ### 1. Definitions and Combinatorial Nestedness Properties -/
 
 /-- Event `A_v` that vertex `v` is a weighted dominating vertex, i.e., its weight strictly exceeds
 the weight of every vertex in its domination neighborhood `D v`. -/
-def weightedDomVertexEvent {V Ω : Type*} (S : V → Ω → ℝ) (D : V → Finset V) (v : V) : Set Ω :=
+@[expose, nolint defsWithUnderscore]
+def weightedDomVertexEvent {V Ω : Type*} (S : V → Ω → ℝ) (D : V → Finset V) (v : V) :
+    Set Ω :=
   {ω | ∀ u ∈ D v, S u ω < S v ω}
 
 /-- Definitional expansion of `weightedDomVertexEvent`. -/
@@ -92,6 +92,7 @@ theorem mem_weightedDomVertexEvent_iff {V Ω : Type*} (S : V → Ω → ℝ) (D 
 
 /-- Event `E_dom` that every vertex in the sequence `v : Fin k → V` is a weighted dominating
 vertex. -/
+@[expose, nolint defsWithUnderscore]
 def weightedDomSetEvent {V Ω : Type*} {k : ℕ} (S : V → Ω → ℝ) (D : V → Finset V)
     (v : Fin k → V) : Set Ω :=
   ⋂ l : Fin k, weightedDomVertexEvent S D (v l)
@@ -109,6 +110,7 @@ theorem mem_weightedDomSetEvent_iff {V Ω : Type*} {k : ℕ} (S : V → Ω → �
   Set.mem_iInter
 
 /-- Domination degree `d(v) = 1 + #D(v)` of vertex `v`. -/
+@[expose, nolint defsWithUnderscore]
 def weightedDomDegree {V : Type*} (D : V → Finset V) (v : V) : ℕ :=
   1 + (D v).card
 
@@ -128,6 +130,7 @@ theorem weightedDomDegree_pos {V : Type*} (D : V → Finset V) (v : V) :
   Nat.zero_lt_of_lt (one_le_weightedDomDegree D v)
 
 /-- Benchmark independent domination probability `p_dom = ∏_{l=1}^k d(v_l)^{-1}`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def weightedDomIndepProb {V : Type*} {k : ℕ} (D : V → Finset V)
     (v : Fin k → V) : ℝ :=
   ∏ l : Fin k, ((weightedDomDegree D (v l) : ℝ))⁻¹
@@ -138,6 +141,7 @@ theorem weightedDomIndepProb_def {V : Type*} {k : ℕ} (D : V → Finset V) (v :
   rfl
 
 /-- Cumulative domination neighborhood `C(v_l) = ⋃_{j ≤ l} D(v_j)`. -/
+@[expose, nolint defsWithUnderscore]
 def cumulDomNeighborhood {V : Type*} [DecidableEq V] {k : ℕ} (D : V → Finset V)
     (v : Fin k → V) (l : Fin k) : Finset V :=
   (Finset.univ.filter (· ≤ l)).biUnion (fun j ↦ D (v j))
@@ -199,6 +203,7 @@ theorem cumulDomNeighborhood_succ {V : Type*} [DecidableEq V] {k : ℕ} (D : V �
     · exact ⟨⟨l + 1, hl⟩, le_rfl, hu⟩
 
 /-- Cumulative domination degree `c(v_l) = 1 + #C(v_l)`. -/
+@[expose, nolint defsWithUnderscore]
 def cumulDomDegree {V : Type*} [DecidableEq V] {k : ℕ} (D : V → Finset V)
     (v : Fin k → V) (l : Fin k) : ℕ :=
   1 + (cumulDomNeighborhood D v l).card
@@ -228,8 +233,9 @@ theorem cumulDomDegree_pos {V : Type*} [DecidableEq V] {k : ℕ} (D : V → Fins
   Nat.zero_lt_of_lt (le_trans (one_le_weightedDomDegree D (v l))
     (weightedDomDegree_le_cumulDomDegree D v l))
 
-/-- Weakly nested domination condition (`\label{inclu_cond}`): `v_k ∉ C(v_k)` and
+/-- Weakly nested domination condition (Eq. (2.1)): `v_k ∉ C(v_k)` and
 `v_l ∈ D(v_{l+1}) \ C(v_l)` for all `1 ≤ l ≤ k - 1`. -/
+@[expose, nolint defsWithUnderscore]
 def IsWeaklyNestedDom {V : Type*} [DecidableEq V] {k : ℕ} (D : V → Finset V)
     (v : Fin k → V) : Prop :=
   (∀ hk : 0 < k,
@@ -299,6 +305,7 @@ theorem IsWeaklyNestedDom.injective {V : Type*} [DecidableEq V] {k : ℕ}
 
 /-- Strongly nested domination condition: `D(v_l) ⊂ D(v_{l+1})` strictly for all
 `1 ≤ l ≤ k - 1`. -/
+@[expose, nolint defsWithUnderscore]
 def IsStronglyNestedDom {V : Type*} {k : ℕ} (D : V → Finset V) (v : Fin k → V) : Prop :=
   ∀ (l : ℕ) (hl : l + 1 < k),
     D (v ⟨l, Nat.lt_of_succ_lt hl⟩) ⊂ D (v ⟨l + 1, hl⟩)
@@ -343,6 +350,7 @@ theorem IsStronglyNestedDom.cumulDomDegree_eq {V : Type*} [DecidableEq V] {k : �
   simp [cumulDomDegree_def, weightedDomDegree_def, hv.cumulDomNeighborhood_eq]
 
 /-- Pairwise weakly nested domination condition: `v_i ∈ D(v_j) \ D(v_i)` whenever `i < j`. -/
+@[expose, nolint defsWithUnderscore]
 def IsPairwiseWeaklyNestedDom {V : Type*} [DecidableEq V] {k : ℕ} (D : V → Finset V)
     (v : Fin k → V) : Prop :=
   ∀ i j : Fin k, i < j → v i ∈ D (v j) \ D (v i)
@@ -367,6 +375,7 @@ theorem IsStronglyNestedDom.isPairwiseWeaklyNestedDom {V : Type*} [DecidableEq V
   exact hs.subset_of_le hle hmem_succ
 
 /-- Total number `R_tot = ∑_{l=1}^k 1_{A_{v_l}}` of weighted dominating vertices in `v`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def weightedDomCount {V Ω : Type*} {k : ℕ} (S : V → Ω → ℝ)
     (D : V → Finset V) (v : Fin k → V) (ω : Ω) : ℝ :=
   ∑ l : Fin k, (weightedDomVertexEvent S D (v l)).indicator (fun _ ↦ (1 : ℝ)) ω

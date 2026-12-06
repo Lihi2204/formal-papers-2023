@@ -11,6 +11,7 @@ module
 
 public import Papers.arxiv_2301_01708.Defs
 
+import Mathlib.Tactic.Linter.Style
 import PaperLib.Combinatorics.DistanceSpectrum.Barbell
 import PaperLib.Combinatorics.SpectralGraph.BipartiteSpectrum
 
@@ -63,7 +64,7 @@ axioms:
   `compl_connected_iff_not_iso_starGraph`, `eccMatrix_compl_eq_two_smul_adjMatrix`,
   `two_smul_adjMatrix_le_eccMatrix_compl_endStarTree_three`,
   `two_smul_adjMatrix_le_eccMatrix_compl_of_diam_eq_three`.
-- Section 2 (`\label{spec-tpq}`, lines 115–159): `treeT3PosRoot1`, `treeT3PosRoot2`,
+- Section 2, Lemma 2.1 (`24-12-22.tex`, lines 115–159): `treeT3PosRoot1`, `treeT3PosRoot2`,
   `charpoly_eccMatrix_compl_endStarTree_three`, `eccSpectrumMultiset_compl_endStarTree_three`,
   `eccSpectrumMultiset_compl_treeT3_of_add_eq`, `eccSpectralRadius_compl_endStarTree_three`,
   `eccSecondEigenvalue_compl_endStarTree_three`, `eccLeastEigenvalue_compl_endStarTree_three`,
@@ -74,7 +75,7 @@ axioms:
 None in the scope of this module.
 -/
 
-@[expose] public section
+public section
 
 open SimpleGraph Polynomial
 open scoped Matrix
@@ -501,7 +502,7 @@ section DiamThreeSpectrum
 
 /-- Canonical four-cell equitable partition of `EndStarVertex 3 a b` into
 `U = {u₁, …, u_a, v₀}` (`0`), `{v₁}` (`1`), `{v₂}` (`2`), and `W = {v₃, w₁, …, w_b}` (`3`). -/
-def treeT3Part (a b : ℕ) : EndStarVertex 3 a b → Fin 4
+@[expose, nolint defsWithUnderscore] def treeT3Part (a b : ℕ) : EndStarVertex 3 a b → Fin 4
   | .leftLeaf _ => 0
   | .spine ⟨0, _⟩ => 0
   | .spine ⟨1, _⟩ => 1
@@ -510,6 +511,7 @@ def treeT3Part (a b : ℕ) : EndStarVertex 3 a b → Fin 4
   | .rightLeaf _ => 3
 
 /-- Inter-block matrix of $\mathcal{E}((T_{n,3}^{a,b})^c)$ with respect to `treeT3Part`. -/
+@[nolint defsWithUnderscore]
 def treeT3InterBlock : Matrix (Fin 4) (Fin 4) ℝ :=
   !![0, 2, 0, 0;
      2, 0, 3, 0;
@@ -769,6 +771,7 @@ theorem two_smul_adjMatrix_le_eccMatrix_compl_of_diam_eq_three {V : Type*} [Fini
 /-- Largest positive $\mathcal{E}$-eigenvalue
 $\sqrt{\frac{(4(a + b + 4) + 1) + \sqrt{(4(a + b + 4) + 1)^2 - 64(a + 1)(b + 1)}}{2}}$ of
 $(T_{n,3}^{a,b})^c$. -/
+@[nolint defsWithUnderscore]
 noncomputable def treeT3PosRoot1 (a b : ℕ) : ℝ :=
   Real.sqrt
     (((4 * (a + b + 4 : ℝ) + 1) +
@@ -779,12 +782,13 @@ theorem treeT3PosRoot1_def (a b : ℕ) :
     treeT3PosRoot1 a b =
       Real.sqrt
         (((4 * (a + b + 4 : ℝ) + 1) +
-            Real.sqrt ((4 * (a + b + 4 : ℝ) + 1) ^ 2 - 64 * (a + 1 : ℝ) * (b + 1 : ℝ))) / 2) :=
+            Real.sqrt ((4 * (a + b + 4 : ℝ) + 1) ^ 2 - 64 * (a + 1 : ℝ) * (b + 1 : ℝ))) / 2) := by
   rfl
 
 /-- Second largest positive $\mathcal{E}$-eigenvalue
 $\sqrt{\frac{(4(a + b + 4) + 1) - \sqrt{(4(a + b + 4) + 1)^2 - 64(a + 1)(b + 1)}}{2}}$ of
 $(T_{n,3}^{a,b})^c$. -/
+@[nolint defsWithUnderscore]
 noncomputable def treeT3PosRoot2 (a b : ℕ) : ℝ :=
   Real.sqrt
     (((4 * (a + b + 4 : ℝ) + 1) -
@@ -795,7 +799,7 @@ theorem treeT3PosRoot2_def (a b : ℕ) :
     treeT3PosRoot2 a b =
       Real.sqrt
         (((4 * (a + b + 4 : ℝ) + 1) -
-            Real.sqrt ((4 * (a + b + 4 : ℝ) + 1) ^ 2 - 64 * (a + 1 : ℝ) * (b + 1 : ℝ))) / 2) :=
+            Real.sqrt ((4 * (a + b + 4 : ℝ) + 1) ^ 2 - 64 * (a + 1 : ℝ) * (b + 1 : ℝ))) / 2) := by
   rfl
 
 private lemma treeT3_disc_pos (a b : ℕ) :
@@ -956,6 +960,7 @@ private lemma reindex_shiftedBlock_treeT3 (a b : ℕ) :
 
 /-- The $4 \times 4$ equitable quotient matrix $Q_1$ of $\mathcal{E}((T_{n,3}^{a,b})^c)$ associated
 with `treeT3Part a b`. -/
+@[nolint defsWithUnderscore]
 def treeT3QuotientMatrix (a b : ℕ) : Matrix (Fin 4) (Fin 4) ℝ :=
   !![0, 2, 0, 0;
      2 * (a + 1 : ℝ), 0, 3, 0;

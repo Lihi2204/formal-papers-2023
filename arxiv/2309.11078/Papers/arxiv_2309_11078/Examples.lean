@@ -11,18 +11,17 @@ module
 -/
 
 public import PaperLib.Algebra.Group.Pointwise.PowerMonoid.Defs
-public import Mathlib.Algebra.Group.Subgroup.Pointwise
+import Mathlib.Algebra.Group.Subgroup.Pointwise
 public import Mathlib.Algebra.GroupWithZero.WithZero
 public import Mathlib.Algebra.Order.Group.Unbundled.Basic
 public import Mathlib.Data.Matrix.Basic
-public import Mathlib.Data.ZMod.Basic
-public import Mathlib.GroupTheory.QuotientGroup.Basic
+import Mathlib.GroupTheory.QuotientGroup.Basic
 public import Mathlib.GroupTheory.SpecificGroups.Cyclic
-public import Mathlib.LinearAlgebra.Matrix.Notation
-public import Mathlib.NumberTheory.Divisors
+import Mathlib.LinearAlgebra.Matrix.Notation
+import Mathlib.NumberTheory.Divisors
 public import Mathlib.SetTheory.Ordinal.Arithmetic
-public import Mathlib.Tactic.FinCases
-public import Mathlib.Tactic.Group
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.Group
 public import Papers.arxiv_2309_11078.SubassembliesAndHom
 public import TauCeti.Algebra.Order.Group.ConvexSubgroup
 
@@ -30,9 +29,9 @@ public import TauCeti.Algebra.Order.Group.ConvexSubgroup
 # Concrete Assembly Examples, Coset Assemblies, and Rees Matrix Counterexamples
 
 Formalization of the concrete semigroup examples and counterexamples in Sections 2 and 3 of
-*Assemblies as Semigroups* (`arXiv:2309.11078`, Ulderico Dardano, Bruno Dinis, Giuseppina Terzo):
+*Assemblies as Semigroups* (`arXiv:2309.11078v1`, Ulderico Dardano, Bruno Dinis, Giuseppina Terzo):
 
-- **Example `\label{examples}` (1)–(4), (6)**:
+- **Examples 2.2(1)–(4), (6)**:
   - Every group (`[Group G]`) is an assembly with constant `e x = 1`.
   - `WithZero G` (`G ∪ {0}`) and the multiplicative semigroup of any `[DivisionRing R]` are
     assemblies, whereas `(ℤ, ·)` is not (`¬ IsAssembly ℤ`).
@@ -55,13 +54,14 @@ Formalization of the concrete semigroup examples and counterexamples in Sections
   `G ⧸ N`, with cyclic prime-power cardinalities, the epimorphism `G × N(G) →ₙ* 𝒜(G)`
   (Example 4.2(7)), the trivial-homomorphism property into any group `H` (Example 4.7), and the
   subgroup-coset subassembly `normalCosetSubgroupSet` for `H ≤ G`.
-- **Counterexample `\label{REES}`**: the `8`-element Rees `2 × 2` matrix semigroup over any field
+- **Counterexample 2.10**: the `8`-element Rees `2 × 2` matrix semigroup over any field
   `F` of characteristic `≠ 2` (`X ⋆ Y = X * P * Y` with `P = !![1, -1; 1, 1]`), forming a union
   of `4` nontrivial copies of `ℤ/2` (`(A₁)` and `(A₂)`) yet failing `(A₃)` (`e(B ⋆ C) = A ≠ -A`).
-- **Example 2.14 (`InfSemigroup S × G`)**: semilattice-by-group product.
+- **Example 2.14 (`S × G`)**: product of an arbitrary semilattice `S` (commutative band) and a
+  group `G` is a semilattice of groups.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2309_11078
 
@@ -462,6 +462,7 @@ open scoped Pointwise
 /-- A coset element in `PowerSemigroup G` belonging to the normal coset assembly `𝒜(G)`
 (Example 2.9): a subset of the form `(g • (N : Set G))` for some `g : G` and normal subgroup
 `N ⊴ G`. -/
+@[expose]
 def IsNormalCoset {G : Type*} [Group G] (X : PowerSemigroup G) : Prop :=
   ∃ (g : G) (N : Subgroup G), N.Normal ∧ (X : Set G) = g • (N : Set G)
 
@@ -474,6 +475,7 @@ theorem mem_isNormalCoset_iff {G : Type*} [Group G] {X : PowerSemigroup G} :
   Iff.rfl
 
 /-- Canonical element `gN` in `PowerSemigroup G`. -/
+@[expose]
 def normalCosetElem {G : Type*} [Group G] (g : G) (N : Subgroup G) : PowerSemigroup G :=
   ⟨g • (N : Set G), ⟨g, 1, N.one_mem, mul_one g⟩⟩
 
@@ -963,6 +965,7 @@ theorem nat_card_normalCosetSemigroup_cyclic_primePow {G : Type*} [Group G] [Fin
 /-- Example 2.2(6): the quotient class `𝒬` of all cosets of convex subgroups of a linearly
 ordered abelian group `F` (in particular an ordered field) inside
 `NormalCosetSemigroup (Multiplicative F)`. -/
+@[expose]
 def convexCosetSet (F : Type*) [AddCommGroup F] [LinearOrder F] :
     Set (NormalCosetSemigroup (Multiplicative F)) :=
   {X | ∃ (g : Multiplicative F) (H : TauCeti.ConvexSubgroup (Multiplicative F)),
@@ -1029,6 +1032,7 @@ theorem isStrongAssembly_convexCosetSet (F : Type*) [AddCommGroup F] [LinearOrde
 
 /-- Repaired Example 3.2(7): for any subgroup `H ≤ G`, the set of cosets `hN` in `𝒜(G)` with
 `h ∈ H` and `N ≤ H` (`N ⊴ G`) forms a subassembly of `𝒜(G)`. -/
+@[expose]
 def normalCosetSubgroupSet {G : Type*} [Group G] (H : Subgroup G) :
     Set (NormalCosetSemigroup G) :=
   {X | ∃ (h : G) (N : Subgroup G) (hN : N.Normal), h ∈ H ∧ N ≤ H ∧ X = @mkCoset G _ h N hN}
@@ -1235,27 +1239,36 @@ end CounterexampleREES
 
 section Example214
 
-/-- Example 2.14: for a group `G` and a semilattice `InfSemigroup S` (`[LinearOrder S]`),
-`InfSemigroup S × G` is a semilattice of groups (an assembly with central idempotents). -/
-theorem example214_prod_semilattice_group {S G : Type*} [LinearOrder S] [Nonempty S] [Group G] :
-    IsSemilatticeOfGroups (InfSemigroup S × G) := by
-  have hcomm : ∀ e f : InfSemigroup S × G,
-      e ∈ idempotents (InfSemigroup S × G) → f ∈ idempotents (InfSemigroup S × G) →
-        e * f = f * e := by
-    rintro ⟨s₁, g₁⟩ ⟨s₂, g₂⟩ h₁ h₂
-    have hg₁ : g₁ = 1 := by
-      have := congrArg Prod.snd h₁
-      change g₁ * g₁ = g₁ at this
-      simpa using congrArg (· * g₁⁻¹) this
-    have hg₂ : g₂ = 1 := by
-      have := congrArg Prod.snd h₂
-      change g₂ * g₂ = g₂ at this
-      simpa using congrArg (· * g₂⁻¹) this
-    subst hg₁; subst hg₂
-    exact Prod.ext (InfSemigroup.ext (min_comm s₁.val s₂.val)) rfl
-  exact ((semilatticeOfGroups_tfae (InfSemigroup S × G)).out 1 3).mp
-    (⟨inferInstance, hcomm⟩ : ∃ _ : IsAssembly (InfSemigroup S × G),
-      ∀ e f : InfSemigroup S × G, e ∈ idempotents _ → f ∈ idempotents _ → e * f = f * e)
+universe u v
+
+/-- Example 2.14: for any semilattice `S` (commutative band, `[CommSemigroup S]` with `IsBand S`)
+and any group `G`, the product `S × G` is a semilattice of groups. -/
+theorem example214_prod_semilattice_group {S : Type u} {G : Type v}
+    [CommSemigroup S] (hS : IsBand S) [Group G] :
+    IsSemilatticeOfGroups (S × G) := by
+  let instB : CommSemigroup (ULift.{v, u} S) :=
+    { mul := fun x y ↦ ⟨x.down * y.down⟩
+      mul_assoc := fun x y z ↦ congrArg ULift.up (mul_assoc x.down y.down z.down)
+      mul_comm := fun x y ↦ congrArg ULift.up (mul_comm x.down y.down) }
+  let φ : S × G →ₙ* ULift.{v, u} S :=
+    { toFun := fun p ↦ ⟨p.1⟩
+      map_mul' := fun _ _ ↦ rfl }
+  refine ⟨ULift.{v, u} S, instB, φ, fun b ↦ congrArg ULift.up (hS b.down), fun b ↦ ?_⟩
+  refine ⟨(b.down, 1), rfl, Prod.ext (hS b.down) (mul_one 1), ?_, ?_, ?_⟩
+  · rintro ⟨s, g⟩ hs
+    have hsb : s = b.down := congrArg ULift.down hs
+    subst hsb
+    exact ⟨Prod.ext (hS b.down) (one_mul g), Prod.ext (hS b.down) (mul_one g)⟩
+  · rintro ⟨s₁, g₁⟩ hs₁ ⟨s₂, g₂⟩ hs₂
+    have hs1 : s₁ = b.down := congrArg ULift.down hs₁
+    have hs2 : s₂ = b.down := congrArg ULift.down hs₂
+    subst hs1; subst hs2
+    exact congrArg ULift.up (hS b.down)
+  · rintro ⟨s, g⟩ hs
+    have hsb : s = b.down := congrArg ULift.down hs
+    subst hsb
+    exact ⟨(b.down, g⁻¹), rfl, Prod.ext (hS b.down) (mul_inv_cancel g),
+      Prod.ext (hS b.down) (inv_mul_cancel g)⟩
 
 end Example214
 

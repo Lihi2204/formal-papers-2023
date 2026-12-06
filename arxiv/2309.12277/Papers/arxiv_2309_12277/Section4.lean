@@ -23,51 +23,50 @@ import TauCeti.AlgebraicTopology.Singular.InvarianceOfDomain
 # Global Invertibility via Regular Coderivatives (Section 4)
 
 Formalization of Section 4 (`Pall2.tex:1522-1661`) of Amos Uderzo, *"On some generalizations of
-Hadamard's inversion theorem beyond differentiability"* (`arXiv:2309.12277`, `Pall2.tex`):
+Hadamard's inversion theorem beyond differentiability"* (`arXiv:2309.12277v1`, `Pall2.tex`):
 
 1. **Coderivative and normal cone bridges (`Pall2.tex:1535-1567`)**: single-valued differentiable
    regular coderivative formula (`[Mord06, Thm. 1.38]`) and locally Lipschitz scalarized
    representation (`[Mord18, Ex. 1.70(ii)]`).
-2. **Local hypomonotonicity (`def:lochypmonot`, `Pall2.tex:1573-1590`)**: structural implications
+2. **Local hypomonotonicity (Definition 4.1, `Pall2.tex:1573-1590`)**: structural implications
    from global hypomonotonicity, local monotonicity, and local Lipschitz continuity to
    `isLocallySquaredHypomonotoneAt`, comparison with literal `isLocallyLinearHypomonotoneAt`,
    single-valued separation via $x \mapsto -\mathrm{sgn}(x)\sqrt{|x|}$, and a closed-graph
    set-valued counterexample refuting `[Mord18, Cor. 5.15]` under literal linear local
    hypomonotonicity.
-3. **Regular-coderivative global inversion (`in:Rcoderposcon`, `Pall2.tex:1597-1639`)**: literal
+3. **Regular-coderivative global inversion (Theorem 4.2, `Pall2.tex:1597-1639`)**: literal
    disproof of the inverse Lipschitz constant $\widehat{\alpha}$ in `(tt)` via $x \mapsto x / 2$,
    and a direct proof under standard Lean axioms of strong regularity (`[Mord18, Cor. 5.15]`) and
    global invertibility with sharp inverse Lipschitz constant $\widehat{\alpha}^{-1}$.
-4. **Point-based basic-subdifferential criterion (`Pall2.tex:1641-1661`)**: literal disproof of
-   the unscaled inequality $\langle w, v \rangle \ge \alpha_x$ via $\mathrm{id}$, the exact
-   quadratic scaling equivalence, and global invertibility via limiting subdifferentials.
+4. **Point-based basic-subdifferential criterion (Remark 6, `Pall2.tex:1641-1661`)**: literal
+   disproof of the unscaled inequality $\langle w, v \rangle \ge \alpha_x$ via $\mathrm{id}$, the
+   exact quadratic scaling equivalence, and global invertibility via limiting subdifferentials.
 
 ## Main declarations
 
-- `Papers.«arxiv-2309.12277».innerRegularCoderivative_singleton_eq_adjoint_of_hasFDerivAt`
-- `innerRegularCoderivative_singleton_eq_innerFrechetSubdiff_of_locallyLipschitz`
-- `Papers.«arxiv-2309.12277».isLocallySquaredHypomonotoneAt_of_isSetHypomonotone`
-- `Papers.«arxiv-2309.12277».isLocallyLinearHypomonotoneAt_of_isSetHypomonotone`
-- `Papers.«arxiv-2309.12277».isLocallySquaredHypomonotoneAt_of_isSetMonotone_add_smul`
-- `Papers.«arxiv-2309.12277».isLocallySquaredHypomonotoneAt_of_locallyMonotone`
-- `Papers.«arxiv-2309.12277».isLocallySquaredHypomonotoneAt_of_locallyLipschitz`
-- `Papers.«arxiv-2309.12277».isLocallyLinearHypomonotoneAt_of_isLocallySquaredHypomonotoneAt`
-- `Papers.«arxiv-2309.12277».locallyLinearHypomonotone_not_squared_witness`
-- `Papers.«arxiv-2309.12277».setValued_linearHypomonotone_not_stronglyRegular_counterexample`
-- `Papers.«arxiv-2309.12277».rcoder_inversion_literal_counterexample`
-- `Papers.«arxiv-2309.12277».isStronglyRegularAround_of_regularCoderivative_pos`
-- `Papers.«arxiv-2309.12277».globallyInvertible_of_regularCoderivative_pos`
-- `Papers.«arxiv-2309.12277».remark_basicSubdiff_literal_counterexample`
-- `Papers.«arxiv-2309.12277».forall_mem_sphere_innerLimitingSubdiff_iff`
-- `Papers.«arxiv-2309.12277».globallyInvertible_of_limitingSubdiff_pos`
-- `Papers.«arxiv-2309.12277».nonSmooth_limitingSubdiff_globalInversion_witness`
+- `Papers.arxiv_2309_12277.innerRegularCoderivative_singleton_eq_adjoint_of_hasFDerivAt`,
+  `innerRegularCoderivative_singleton_eq_innerFrechetSubdiff_of_locallyLipschitz`
+- `Papers.arxiv_2309_12277.isLocallySquaredHypomonotoneAt_of_isSetHypomonotone`
+- `Papers.arxiv_2309_12277.isLocallyLinearHypomonotoneAt_of_isSetHypomonotone`
+- `Papers.arxiv_2309_12277.isLocallySquaredHypomonotoneAt_of_isSetMonotone_add_smul`
+- `Papers.arxiv_2309_12277.isLocallySquaredHypomonotoneAt_of_locallyMonotone`
+- `Papers.arxiv_2309_12277.isLocallySquaredHypomonotoneAt_of_locallyLipschitz`
+- `Papers.arxiv_2309_12277.isLocallyLinearHypomonotoneAt_of_isLocallySquaredHypomonotoneAt`
+- `Papers.arxiv_2309_12277.locallyLinearHypomonotone_not_squared_witness`
+- `Papers.arxiv_2309_12277.setValued_linearHypomonotone_not_stronglyRegular_counterexample`
+- `Papers.arxiv_2309_12277.rcoder_inversion_literal_counterexample`
+- `Papers.arxiv_2309_12277.isStronglyRegularAround_of_regularCoderivative_pos`
+- `Papers.arxiv_2309_12277.globallyInvertible_of_regularCoderivative_pos`
+- `Papers.arxiv_2309_12277.remark_basicSubdiff_literal_counterexample`
+- `Papers.arxiv_2309_12277.forall_mem_sphere_innerLimitingSubdiff_iff`
+- `Papers.arxiv_2309_12277.globallyInvertible_of_limitingSubdiff_pos`
+- `Papers.arxiv_2309_12277.nonSmooth_limitingSubdiff_globalInversion_witness`
 
 ## Source correspondence
 
-Corresponds to Section `\ref{Sect:4}` (`Pall2.tex:1522-1661`), Definition `\ref{def:lochypmonot}`,
-Theorem (`\label{in:Rcoderposcon}`), and the concluding remark (`Pall2.tex:1641-1661`) of
-`Pall2.tex` (`arXiv:2309.12277`). See `README.md ## Formalization Notes` for notes on
-`def:lochypmonot`, `in:Rcoderposcon` `(tt)`, and the basic-subdifferential remark.
+Corresponds to Section 4 (`Pall2.tex:1522-1661`), Definition 4.1, Theorem 4.2, and Remark 6
+(`Pall2.tex:1641-1661`) of `Pall2.tex` (`arXiv:2309.12277v1`). See
+`README.md ## Formalization Notes` for notes on Definition 4.1, Theorem 4.2 `(tt)`, and Remark 6.
 -/
 
 public section
@@ -868,7 +867,7 @@ theorem isStronglyRegularAround_of_regularCoderivative_pos
     exact ⟨x, ⟨hx, rfl⟩, fun x' ⟨hx', hx'eq⟩ ↦ hf_inj_ball hx' hx hx'eq⟩
   exact ⟨hsreg, hminj, hlop, ofReal_le_injBound hminj⟩
 
-/-- **Theorem (`\label{in:Rcoderposcon}`, `Pall2.tex:1597-1639`, repaired constant)**:
+/-- **Theorem 4.2 (`Pall2.tex:1597-1639`, repaired inverse Lipschitz constant)**:
 if `f : E → E` on a finite-dimensional real inner product space is continuous, locally squared
 hypomonotone everywhere, and satisfies `αx x * ‖v‖^2 ≤ ⟪u, v⟫_ℝ` for all
 `u ∈ innerRegularCoderivative (fun t ↦ {f t}) z (f z) v` (`z ∈ closedBall x (ηx x)`) with

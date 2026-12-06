@@ -22,12 +22,12 @@ Section 4 (`lines 183-184`):
 * **Sensitivity range and Turán's bound (`TOC_Submitted.tex:79-80, 183-184`)**:
   `sensitivity_le_vars` ($s(f) \le n$) and `turan_sensitivity_lower_bound`
   ($\lceil (n + 1) / 2 \rceil \le s(f)$ for non-trivial symmetric Boolean functions).
-* **Table 1 (`\label{tb3}`, `TOC_Submitted.tex:114-156`)**: complete verification of the 16
-  3-variable symmetric Boolean functions, their compact truth tables, run-length compositions of
-  $4$, and sensitivities (`table1_row_check`, `card_symmetric_three`, `card_max_sensitivity_three`).
-* **Theorem 3.1 (`\label{th1}`, `TOC_Submitted.tex:160-175`)**: an $n$-variable symmetric Boolean
-  function $f$ has sensitivity $s = n$ if and only if the smallest summand in the composition of $f$
-  is $1$ (`theorem_3_1`, `theorem_3_1_neighbor`), together with non-degenerate witnesses at $n = 4$.
+* **Table 1 (`TOC_Submitted.tex:114-156`)**: complete verification of the 16 3-variable symmetric
+  Boolean functions, their compact truth tables, run-length compositions of $4$, and
+  sensitivities (`table1_rows_verified`, `card_symmetric_three`, `card_max_sensitivity_three`).
+* **Theorem 3.1 (`TOC_Submitted.tex:160-175`)**: an $n$-variable symmetric Boolean function $f$ has
+  sensitivity $s = n$ if and only if the smallest summand in the composition of $f$ is $1$
+  (`theorem_3_1`, `theorem_3_1_neighbor`), together with non-degenerate witnesses at $n = 4$.
 -/
 
 public section
@@ -43,7 +43,7 @@ theorem sensitivity_le_vars {n : ℕ} (f : Cslib.BooleanFunction n) :
     Cslib.BitString.sensitivity f ≤ n :=
   Cslib.BitString.sensitivity_le_card f
 
-/-- **Turán's lower bound (`TOC_Submitted.tex:79-80, 183-184`, `\cite{tur84}`)**: every non-trivial
+/-- **Turán's lower bound (`TOC_Submitted.tex:79-80, 183-184`, Turán 1984)**: every non-trivial
 (nonconstant) $n$-variable symmetric Boolean function has sensitivity at least
 $\lceil (n + 1) / 2 \rceil = (n + 2) / 2$. -/
 theorem turan_sensitivity_lower_bound {n : ℕ} {f : Cslib.BooleanFunction n}
@@ -51,7 +51,7 @@ theorem turan_sensitivity_lower_bound {n : ℕ} {f : Cslib.BooleanFunction n}
     (n + 2) / 2 ≤ Cslib.BitString.sensitivity f :=
   PaperLib.BooleanFunction.turan_sensitivity_ge_of_isSymmetric hf hnonconst
 
-/-! ### 2. Table 1 (`\label{tb3}`): All 16 3-Variable Symmetric Boolean Functions -/
+/-! ### 2. Table 1 (`TOC_Submitted.tex:114-156`): All 16 3-Variable Symmetric Boolean Functions -/
 
 /-- Helper constructing a length-4 compact truth table `(b₀, b₁, b₂, b₃)` for $n = 3$. -/
 @[expose]
@@ -79,9 +79,9 @@ private lemma compositionOf_ofCompactTruthTable_blocks_eq {n : ℕ} (w : Fin (n 
     exact hb
   exact congrArg Composition.blocks heq
 
-/-- Complete verification of all 16 rows of **Table 1 (`\label{tb3}`,
-`TOC_Submitted.tex:126-141`)**: each compact truth table `(b₀, b₁, b₂, b₃)` determines a symmetric
-3-variable Boolean function whose run-length composition of `4` and sensitivity match Table 1. -/
+/-- Complete verification of all 16 rows of **Table 1 (`TOC_Submitted.tex:126-141`)**: each
+compact truth table `(b₀, b₁, b₂, b₃)` determines a symmetric 3-variable Boolean function whose
+run-length composition of `4` and sensitivity match Table 1. -/
 theorem table1_rows_verified :
     let row (b₀ b₁ b₂ b₃ : Bool) (parts : List ℕ) (s : ℕ) : Prop :=
       let f := ofCompactTruthTable (table3Vec b₀ b₁ b₂ b₃)
@@ -144,11 +144,11 @@ theorem card_max_sensitivity_three :
   rw [PaperLib.BooleanFunction.card_isSymmetric_and_sensitivity_eq 3]
   decide
 
-/-! ### 3. Theorem 3.1 (`\label{th1}`) -/
+/-! ### 3. Theorem 3.1 (`TOC_Submitted.tex:160-163`) -/
 
-/-- **Theorem 3.1 (`\label{th1}`, `TOC_Submitted.tex:160-163`)**: an $n$-variable symmetric Boolean
-function $f$ has maximum sensitivity $s(f) = n$ if and only if the smallest summand in the
-composition of $f$ equals $1$. -/
+/-- **Theorem 3.1 (`TOC_Submitted.tex:160-163`)**: an $n$-variable symmetric Boolean function $f$
+has maximum sensitivity $s(f) = n$ if and only if the smallest summand in the composition of $f$
+equals $1$. -/
 theorem theorem_3_1 {n : ℕ} {f : Cslib.BooleanFunction n} (hf : f.IsSymmetric) :
     Cslib.BitString.sensitivity f = n ↔ minSummand (compositionOf f) = 1 :=
   PaperLib.BooleanFunction.sensitivity_eq_iff_minPart_symmComposition_eq_one hf
@@ -189,5 +189,7 @@ theorem theorem_3_1_nonvacuous_four :
       have h4 := (theorem_3_1 hg).mpr h1
       omega
     refine ⟨g, hg, ⟨fun _ ↦ false, fun _ ↦ true, by decide⟩, by omega, by omega⟩
+
+attribute [nolint defsWithUnderscore] table3Vec
 
 end Papers.arxiv_2306_14401

@@ -28,20 +28,21 @@ $(R, R_0, 0, \Pi)$ is not strongly achievable (`¬ IsAchievableStrong P_XZ D R R
 
 ## Main declarations
 
-- `Papers.arxiv_2305_09318.exists_mem_strongPlusRegionGamma_not_isAchievableStrong`.
+- `Papers.arxiv_2305_09318.exists_mem_strongPlusRegionGamma_not_isAchievableStrong`,
+  `Papers.arxiv_2305_09318.exists_mem_strongRegionGamma_not_isAchievableStrong`.
 
 ## Source correspondence
 
 In `main.tex` (`arXiv:2305.09318v1`):
-- Section II, Definition 5 (lines 263–266) and Theorem 1 (`\label{thm:achievable}`, lines
-  290–292); Section IV, lines 494–502.
+- Section II, Definition 5 (lines 263–266) and Theorem 2.1 (lines 290–292);
+  Section IV, lines 494–502.
 
 ## Formalization Notes
 
 - For $f(\Delta) \le \Pi < 1$ at $R_0 = 0$, $\mathcal{R}_\gamma^{(s)+}(P_{XZ}, D)$ admits tuples
   that are not strongly achievable (`exists_mem_strongPlusRegionGamma_not_isAchievableStrong`).
-  Theorem 1's strong-perception achievability proof in Section IV (`\label{sec:achievability}`,
-  lines 494–502) requires $1 \le \Pi$ for the relaxed branch $\mathcal{R}_\gamma^{(s)+}$
+  Theorem 2.1's strong-perception achievability proof in Section IV (lines 494–502) requires
+  $1 \le \Pi$ for the relaxed branch $\mathcal{R}_\gamma^{(s)+}$
   (`isAchievableStrong_of_mem_strongPlusRegionGamma_of_one_le`) or positive common randomness via
   $\mathcal{R}_\gamma^{(s),\mathrm{full}}$ (`isAchievableStrong_of_mem_strongFullRegionGamma`).
 -/
@@ -845,7 +846,7 @@ private lemma codeOutput_setProb_eq {n M M₀ : ℕ} [NeZero M₀]
   refine Finset.sum_congr rfl fun mk _ ↦ ?_
   rw [← Finset.mul_sum]
 
-/-- **Counterexample to dropping `1 ≤ Π` in `strongPlusRegionGamma` under Theorem 1**:
+/-- **Counterexample to dropping `1 ≤ Π` in `strongPlusRegionGamma` under Theorem 2.1**:
 for the uniform source on `Fin 3` with side information `Unit` and cyclic 0-1 distortion
 $D(x, y) = 0 \iff y \in \{x, x + 1\}$, the tuple $(13/20, 0, 0, 1/4)$ belongs to
 $\mathcal{R}_{1/20}^{(s)+}(P_{XZ}, D)$ (with $f(0) = 0 \le 1/4$) yet is not operationally
@@ -1244,17 +1245,19 @@ theorem exists_mem_strongPlusRegionGamma_not_isAchievableStrong :
         |pmfSetProb (codeOutputPMF P_XZ C) S - pmfSetProb (codeSourcePMF n P_XZ) S|) := by
       refine ⟨1, ?_⟩
       rintro _ ⟨S, rfl⟩
-      have h0 : ∀ P : PMF (Fin n → Fin 3), 0 ≤ pmfSetProb P S := fun P ↦
-        Finset.sum_nonneg fun x _ ↦ Set.indicator_nonneg (fun _ _ ↦ ENNReal.toReal_nonneg) x
-      have h1 : ∀ P : PMF (Fin n → Fin 3), pmfSetProb P S ≤ 1 := fun P ↦
-        (Finset.sum_le_sum fun x _ ↦
+      have h0 : ∀ P : PMF (Fin n → Fin 3), 0 ≤ pmfSetProb P S := fun P ↦ by
+        rw [pmfSetProb_def]
+        exact Finset.sum_nonneg fun x _ ↦ Set.indicator_nonneg (fun _ _ ↦ ENNReal.toReal_nonneg) x
+      have h1 : ∀ P : PMF (Fin n → Fin 3), pmfSetProb P S ≤ 1 := fun P ↦ by
+        rw [pmfSetProb_def]
+        exact (Finset.sum_le_sum fun x _ ↦
           Set.indicator_le_self' (fun _ _ ↦ ENNReal.toReal_nonneg) x).trans_eq P.sum_toReal_eq_one
       exact abs_le.mpr ⟨by linarith [h0 (codeOutputPMF P_XZ C), h1 (codeSourcePMF n P_XZ)],
         by linarith [h1 (codeOutputPMF P_XZ C), h0 (codeSourcePMF n P_XZ)]⟩
     exact (le_abs_self _).trans (le_ciSup hbdd (goodYB : Set (Fin n → Fin 3)))
   linarith [hPi_le]
 
-/-- **Literal Theorem 1 refutation on $\mathcal{R}_\gamma^{(s)}$**: since
+/-- **Literal Theorem 2.1 refutation on $\mathcal{R}_\gamma^{(s)}$**: since
 $\mathcal{R}_\gamma^{(s)+} \subseteq \mathcal{R}_\gamma^{(s)}$, the explicit witness from
 `exists_mem_strongPlusRegionGamma_not_isAchievableStrong` directly refutes unconstrained
 achievability of $\mathcal{R}_\gamma^{(s)}$ for $\Pi < 1$. -/

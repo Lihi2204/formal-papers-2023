@@ -26,16 +26,16 @@ admissible configuration agreeing with $x_u$ on $F_u$ takes value `true` at `thr
 
 ## Main declarations
 
-* `Papers.«arxiv-2304.07582».ThreeInvGroup`: the free product of three copies of
+* `Papers.arxiv_2304_07582.ThreeInvGroup`: the free product of three copies of
   $\mathbb{Z}/2\mathbb{Z}$.
-* `Papers.«arxiv-2304.07582».threeInvGen` and `Papers.«arxiv-2304.07582».threeInvGenSet`: the three
+* `Papers.arxiv_2304_07582.threeInvGen` and `Papers.arxiv_2304_07582.threeInvGenSet`: the three
   canonical involutive generators and the corresponding $3$-element generating `Finset`.
-* `Papers.«arxiv-2304.07582».threeInvGenSet_symm`,
-  `Papers.«arxiv-2304.07582».one_notMem_threeInvGenSet`,
-  `Papers.«arxiv-2304.07582».closure_threeInvGenSet`, and
-  `Papers.«arxiv-2304.07582».infinite_threeInvGroup`: symmetry, exclusion of the identity, group
+* `Papers.arxiv_2304_07582.threeInvGenSet_symm`,
+  `Papers.arxiv_2304_07582.one_notMem_threeInvGenSet`,
+  `Papers.arxiv_2304_07582.closure_threeInvGenSet`, and
+  `Papers.arxiv_2304_07582.infinite_threeInvGroup`: symmetry, exclusion of the identity, group
   generation, and infiniteness of `(ThreeInvGroup, threeInvGenSet)`.
-* `Papers.«arxiv-2304.07582».exists_evenShift_forcing_pattern`: arbitrary-radius forcing patterns in
+* `Papers.arxiv_2304_07582.exists_evenShift_forcing_pattern`: arbitrary-radius forcing patterns in
   `evenShift ThreeInvGroup threeInvGenSet`.
 
 ## Source correspondence

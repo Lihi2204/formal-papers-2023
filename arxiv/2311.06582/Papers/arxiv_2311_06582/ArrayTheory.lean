@@ -64,15 +64,13 @@ This module formalizes Section 3 (`main.tex:142-174`) of Rodrigo Raya,
 
 namespace Papers.arxiv_2311_06582
 
-public section
-
 open Finset Turing.MultiTapeTM ComputableInPolyTime
 
 /-! ### 1. Three-sorted Theory of Arrays `T_A` and Proposition (`main.tex:148-153`) -/
 
 /-- A three-sorted structure for the theory of arrays `T_A` (`main.tex:144-145`):
 sorts `Arr` (arrays), `Idx` (indices), `Elem` (elements), with `read` and `write`. -/
-structure ArrayStructure where
+public structure ArrayStructure where
   /-- Carrier for the array sort `A`. -/
   Arr : Type
   /-- Carrier for the index sort `I`. -/
@@ -92,30 +90,30 @@ structure ArrayStructure where
 
 /-- The read-over-write axioms `Ax` of the theory of arrays `T_A` (`main.tex:144-145`).
 (Equality is reflexive/symmetric/transitive and `read` is a congruence automatically in Lean.) -/
-@[expose] def ArrayAxioms (M : ArrayStructure) : Prop :=
+@[expose] public def ArrayAxioms (M : ArrayStructure) : Prop :=
   (∀ (a : M.Arr) (v : M.Elem) (i j : M.Idx), i = j → M.read (M.write a i v) j = v) ∧
   (∀ (a : M.Arr) (v : M.Elem) (i j : M.Idx), i ≠ j → M.read (M.write a i v) j = M.read a j)
 
 /-- Index terms of `T_A` with `nI` index variables. -/
-inductive TAIdxTerm (nI : ℕ) where
+public inductive TAIdxTerm (nI : ℕ) where
   | var (i : Fin nI)
   deriving DecidableEq
 
 -- Mutual array and element terms of `T_A` with `nA` array, `nI` index, and `nE` element vars.
 mutual
 /-- Array terms of `T_A`. -/
-inductive TAArrayTerm (nA nI nE : ℕ) where
+public inductive TAArrayTerm (nA nI nE : ℕ) where
   | var (a : Fin nA)
   | write (arr : TAArrayTerm nA nI nE) (idx : TAIdxTerm nI) (val : TAElemTerm nA nI nE)
 
 /-- Element terms of `T_A`. -/
-inductive TAElemTerm (nA nI nE : ℕ) where
+public inductive TAElemTerm (nA nI nE : ℕ) where
   | var (e : Fin nE)
   | read (arr : TAArrayTerm nA nI nE) (idx : TAIdxTerm nI)
 end
 
 /-- Quantifier-free formulas of `T_A` (`main.tex:144-147`). -/
-inductive TAQFFormula (nA nI nE : ℕ) where
+public inductive TAQFFormula (nA nI nE : ℕ) where
   | idxEq (t₁ t₂ : TAIdxTerm nI)
   | elemEq (t₁ t₂ : TAElemTerm nA nI nE)
   | not (φ : TAQFFormula nA nI nE)
@@ -123,7 +121,7 @@ inductive TAQFFormula (nA nI nE : ℕ) where
   | or (φ ψ : TAQFFormula nA nI nE)
 
 /-- A variable assignment in an `ArrayStructure` `M`. -/
-structure TAAssign (M : ArrayStructure) (nA nI nE : ℕ) where
+public structure TAAssign (M : ArrayStructure) (nA nI nE : ℕ) where
   /-- Assignment of array variables. -/
   arr : Fin nA → M.Arr
   /-- Assignment of index variables. -/
@@ -132,23 +130,25 @@ structure TAAssign (M : ArrayStructure) (nA nI nE : ℕ) where
   elem : Fin nE → M.Elem
 
 /-- Interpretation of an index term in `M`. -/
-@[expose] def TAIdxTerm.eval {M : ArrayStructure} {nA nI nE : ℕ}
+@[expose] public def TAIdxTerm.eval {M : ArrayStructure} {nA nI nE : ℕ}
     (ρ : TAAssign M nA nI nE) : TAIdxTerm nI → M.Idx
   | .var i => ρ.idx i
 
 mutual
 /-- Interpretation of an array term in `M`. -/
-@[expose] def TAArrayTerm.eval {M : ArrayStructure} {nA nI nE : ℕ}
+@[expose] public def TAArrayTerm.eval {M : ArrayStructure} {nA nI nE : ℕ}
     (ρ : TAAssign M nA nI nE) : TAArrayTerm nA nI nE → M.Arr
   | .var a => ρ.arr a
   | .write arr idx val => M.write (arr.eval ρ) (idx.eval ρ) (val.eval ρ)
 
 /-- Interpretation of an element term in `M`. -/
-@[expose] def TAElemTerm.eval {M : ArrayStructure} {nA nI nE : ℕ}
+@[expose] public def TAElemTerm.eval {M : ArrayStructure} {nA nI nE : ℕ}
     (ρ : TAAssign M nA nI nE) : TAElemTerm nA nI nE → M.Elem
   | .var e => ρ.elem e
   | .read arr idx => M.read (arr.eval ρ) (idx.eval ρ)
 end
+
+public section
 
 /-- Satisfaction of a quantifier-free `T_A` formula under assignment `ρ`. -/
 @[expose] def TAQFFormula.Realize {M : ArrayStructure} {nA nI nE : ℕ}
@@ -717,6 +717,7 @@ theorem checkGenPowerCard_eq_true_iff (P : GenPowerCardInstance) (w : GenPowerCa
                 w.2.2.any (fun reg =>
                   decide (0 < reg.2.1) && ef.1.evalBool reg.1 && !(ef.2.evalBool reg.1))
             then 0 else 1) ++ w.1.1 ++ w.1.2) = true := by
+  cases P
   simp [checkGenPowerCard, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, and_assoc]
 
 /-! #### Soundness of `checkGenPowerCard` -/

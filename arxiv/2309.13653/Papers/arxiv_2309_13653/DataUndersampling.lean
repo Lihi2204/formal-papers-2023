@@ -22,8 +22,8 @@ import Mathlib.MeasureTheory.Integral.Bochner.Basic
 /-!
 # Directed Neighbourhood Domination and $k$-Nearest-Neighbor Data Undersampling
 
-Formalization of the *Data Undersampling* application in Section 3 (`\label{sec_neigh}`,
-`msast_prob_bds_str.tex:453-461`) of Ghurumuruhan Ganesan,
+Formalization of the *Data Undersampling* application in Section 3
+(`msast_prob_bds_str.tex:453-461`) of Ghurumuruhan Ganesan,
 *"Probabilistic Bounds for Data Storage with Feature Selection and Undersampling"*
 (`arXiv:2309.13653v1`), building on `Papers.«arxiv-2309.13653».NeighborhoodDomination`.
 
@@ -46,11 +46,14 @@ Formalization of the *Data Undersampling* application in Section 3 (`\label{sec_
   `Papers.«arxiv-2309.13653».exists_const_knnOutDigraph_isOutNeighborhoodDominatingSet`,
   `Papers.«arxiv-2309.13653».exists_const_knnStrictOutDigraph_isOutNeighborhoodDominatingSet`:
   metric $k$-NN digraph undersampling via canonical `ProbabilityTheory.knnSet`.
-- `Papers.«arxiv-2309.13653».exists_isNeighborhoodDominatingSet_of_isRegularOfDegree`,
-  `Papers.«arxiv-2309.13653».exists_const_isRegularOfDegree_isNeighborhoodDominatingSet`,
-  `Papers.«arxiv-2309.13653».exists_nontrivial_neighborhoodDomination_witness`,
-  `Papers.«arxiv-2309.13653».exists_asymmetric_knnDigraph_domination_witness`:
-  undirected $k$-regular corollaries and strictly asymmetric metric $k$-NN witness.
+- `Papers.arxiv_2309_13653.exists_isNeighborhoodDominatingSet_of_isRegularOfDegree`,
+  `Papers.arxiv_2309_13653.exists_const_isRegularOfDegree_isNeighborhoodDominatingSet`,
+  `Papers.arxiv_2309_13653.not_exists_const_digraph_at_one`,
+  `Papers.arxiv_2309_13653.not_exists_const_knnStrictOutDigraph_at_one`,
+  `Papers.arxiv_2309_13653.exists_nontrivial_neighborhoodDomination_witness`,
+  `Papers.arxiv_2309_13653.exists_asymmetric_knnDigraph_domination_witness`:
+  undirected $k$-regular corollaries, `Fintype.card W = 1` obstructions, and strictly
+  asymmetric metric $k$-NN witness.
 -/
 
 public section
@@ -812,6 +815,43 @@ theorem exists_const_isRegularOfDegree_isNeighborhoodDominatingSet
   refine ⟨hc1, hc2, S, (isOutNeighborhoodDominatingSet_toDigraph_iff H θ S).mp hS, fun v ↦ ?_,
     hcard⟩
   simpa [outRelDegree_toDigraph_eq_relDegree] using hrel v
+
+/-- **Boundary obstruction at `Fintype.card W = 1`**: without `2 ≤ Fintype.card W`,
+`M * log (Fintype.card W) = 0 ≤ 0` holds at `k = 0` for every `M > 0`, whereas
+`exp (-z) + 2 * exp (-z * 0) = exp (-z) + 2 > 1` fails. -/
+theorem not_exists_const_digraph_at_one
+    {θ η : ℝ} (_ : 0 < θ) (_ : 0 < η) :
+    ¬ ∃ M > 0, ∀ {W : Type} [Fintype W] (D : Digraph W) {k : ℕ},
+      1 ≤ Fintype.card W → M * Real.log (Fintype.card W : ℝ) ≤ (k : ℝ) →
+      (∀ v : W, D.outDegree v = k) →
+      4 * ((k : ℝ) ^ 2) * Real.exp (-neighborhoodDominationRate θ η * (k : ℝ)) ≤ 1 ∧
+        Real.exp (-neighborhoodDominationRate θ η) +
+          2 * Real.exp (-neighborhoodDominationRate θ η * (k : ℝ)) < 1 := by
+  rintro ⟨M, _, h⟩
+  have h1 := (h (W := Fin 1) (⊥ : Digraph (Fin 1)) (k := 0) (by simp)
+    (by simp) (fun v ↦ by simp)).2
+  have hexp : 0 < Real.exp (-neighborhoodDominationRate θ η) := Real.exp_pos _
+  simp only [Nat.cast_zero, mul_zero, Real.exp_zero, mul_one] at h1
+  linarith
+
+/-- **Boundary obstruction at `Fintype.card W = 1` for strict $k$-NN digraphs**: when
+`Fintype.card W = 1`, `k + 1 ≤ 1` forces `k = 0`, where `M * log 1 = 0 ≤ 0` holds for every
+`M > 0` while `exp (-z) + 2 * exp (-z * 0) < 1` fails. -/
+theorem not_exists_const_knnStrictOutDigraph_at_one
+    {θ η : ℝ} (_ : 0 < θ) (_ : 0 < η) :
+    ¬ ∃ M > 0, ∀ {W β : Type} [Fintype W] [PseudoMetricSpace β] (X : W → β) {k : ℕ},
+      1 ≤ Fintype.card W → k + 1 ≤ Fintype.card W →
+      M * Real.log (Fintype.card W : ℝ) ≤ (k : ℝ) →
+      (∀ u : W, Function.Injective (fun v : W ↦ dist (X u) (X v))) →
+      4 * ((k : ℝ) ^ 2) * Real.exp (-neighborhoodDominationRate θ η * (k : ℝ)) ≤ 1 ∧
+        Real.exp (-neighborhoodDominationRate θ η) +
+          2 * Real.exp (-neighborhoodDominationRate θ η * (k : ℝ)) < 1 := by
+  rintro ⟨M, _, h⟩
+  have h1 := (h (W := Fin 1) (β := ℝ) (fun _ ↦ (0 : ℝ)) (k := 0) (by simp) (by simp)
+    (by simp) (fun _ v₁ v₂ _ ↦ Subsingleton.elim v₁ v₂)).2
+  have hexp : 0 < Real.exp (-neighborhoodDominationRate θ η) := Real.exp_pos _
+  simp only [Nat.cast_zero, mul_zero, Real.exp_zero, mul_one] at h1
+  linarith
 
 /-- **Concrete undirected non-vacuity witness**: on `H = (⊤ : SimpleGraph (Fin 12801))`
 (`δ = Δ = 12800`) with `θ = 1 / 4` and `η = 1 / 4`, both sufficient conditions hold and yield a

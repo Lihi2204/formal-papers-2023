@@ -69,40 +69,41 @@ their natural Mathlib generality.
 
 ## Source correspondence
 
-* `\label{def:ctDySys}`: `DynamicalSystem`.
-* `\label{def:relatedVectorFields}`: `AreRelatedVectorFields`.
-* `\label{def:ctDySysMorphism}`: `IsSystemMap`, `DynamicalSystem.Hom`.
-* `\label{def:solutionToDynamicalSystem}`, `\label{remark:completeDySys}`:
+* Definition 2.1 (`OpenMaps.tex:64-66`): `DynamicalSystem`.
+* Definition 2.2 (`OpenMaps.tex:73-74`): `AreRelatedVectorFields`.
+* Definition 2.3 (`OpenMaps.tex:81-83`): `IsSystemMap`, `DynamicalSystem.Hom`.
+* Definition 2.4 (`OpenMaps.tex:86-89`) and Remark 2.1 (`OpenMaps.tex:91-92`):
   `openERealInterval`, `IsMaximalSolutionInterval`, `maximalNegEndpoint`, `maximalPosEndpoint`.
-* `\label{theorem:E&U}`: `exists_local_smooth_solution`,
+* Theorem 1 (`OpenMaps.tex:96-98`): `exists_local_smooth_solution`,
   `maximalIntegralCurveInterval_eq_openERealInterval`, `existsUnique_maximal_solution`,
   `not_exists_real_maximal_interval_zero`.
-* `\label{def:integralCurveAsMap}` and line 108 equivalence: `unitTimeVectorField`,
-  `openIntervalManifold`, `intervalUnitVectorField`, `isMIntegralCurveOn_Ioo_iff_isSystemMap`,
-  `isMIntegralCurveOn_symmIoo_iff_isSystemMap`, `isMIntegralCurve_iff_isSystemMap`.
-* `\label{def:completeDySys}`: `CompleteDynamicalSystem`, `CompleteDynamicalSystem.Hom`,
-  `realTimeCompleteSystem`.
-* `\label{def:solutionMap}`, `\label{eq:setOfIntegralCurves}`: `IntegralCurveSpace`,
-  `CompleteDynamicalSystem.homRealTimeEquiv`, `solutionMap`, `solutionMapEquiv`.
-* `\label{def:equilibria}` and Remark 2.2: `IsEquilibriumPoint`,
-  `isEquilibriumPoint_iff_forall_solutionMap_eq`.
+* Definition 2.5 (`OpenMaps.tex:105-107`) and equivalence (`OpenMaps.tex:108`):
+  `unitTimeVectorField`, `openIntervalManifold`, `intervalUnitVectorField`,
+  `isMIntegralCurveOn_Ioo_iff_isSystemMap`, `isMIntegralCurveOn_symmIoo_iff_isSystemMap`,
+  `isMIntegralCurve_iff_isSystemMap`.
+* Definition 2.6 (`OpenMaps.tex:109-114`): `CompleteDynamicalSystem`,
+  `CompleteDynamicalSystem.Hom`, `realTimeCompleteSystem`.
+* Definition 2.7 (`OpenMaps.tex:119-121`) and Notation 3.1 (`OpenMaps.tex:146-147`):
+  `IntegralCurveSpace`, `CompleteDynamicalSystem.homRealTimeEquiv`, `solutionMap`,
+  `solutionMapEquiv`.
+* Definition 2.8 (`OpenMaps.tex:127-129`) and Remark 2.2 (`OpenMaps.tex:130-132`):
+  `IsEquilibriumPoint`, `isEquilibriumPoint_iff_forall_solutionMap_eq`.
 
 ## Formalization Notes
 
-* In `\label{theorem:E&U}` of `arXiv:2304.07834v1` (`OpenMaps.tex:96-98`), the maximal existence
-  interval is written with positive symbols $\varepsilon, \delta > 0$ and the initial-value
-  equation is printed with a typographical slip $\varphi_{X, x_0}(0) = 0$ in place of
-  $\varphi_{X, x_0}(0) = x_0$ (stated two sentences earlier and used throughout). As noted in
-  `\label{remark:completeDySys}`, complete trajectories have domain all of $\mathbb{R}$, so the
-  maximal endpoints $\delta, \varepsilon$ range in $(0, \infty] \subseteq \overline{\mathbb{R}}$
-  (`EReal`) rather than finite reals; `not_exists_real_maximal_interval_zero` shows that no finite
-  real pair $(\delta, \varepsilon)$ bounds every local solution interval of $(\mathbb{R}, 0)$
-  through $0$, while `exists_local_smooth_solution` and `existsUnique_maximal_solution` formalize
-  both local finite existence and unique extended-real maximal existence with
-  $\varphi_{X, x_0}(0) = x_0$.
+* In Theorem 1 of `arXiv:2304.07834v1` (`OpenMaps.tex:96-98`), the maximal existence interval is
+  written with positive symbols $\varepsilon, \delta > 0$ and the initial-value equation is printed
+  with a typographical slip $\varphi_{X, x_0}(0) = 0$ in place of $\varphi_{X, x_0}(0) = x_0$
+  (stated in Definition 2.4, `OpenMaps.tex:87`, and used throughout). As noted in Remark 2.1
+  (`OpenMaps.tex:91-92`), complete trajectories have domain all of $\mathbb{R}$, so the maximal
+  endpoints $\delta, \varepsilon$ range in $(0, \infty] \subseteq \overline{\mathbb{R}}$ (`EReal`)
+  rather than finite reals; `not_exists_real_maximal_interval_zero` shows that no finite real pair
+  $(\delta, \varepsilon)$ bounds every local solution interval of $(\mathbb{R}, 0)$ through $0$,
+  while `exists_local_smooth_solution` and `existsUnique_maximal_solution` formalize both local
+  finite existence and unique extended-real maximal existence with $\varphi_{X, x_0}(0) = x_0$.
 -/
 
-@[expose] public section
+public section
 
 open Bundle Function Set TopologicalSpace
 open scoped CategoryTheory ContDiff Manifold Topology
@@ -125,7 +126,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- Two vector fields `X` on `M` and `Y` on `N` are `f`-related if the differential of `f` pushes
 `X x` forward to `Y (f x)` at every point `x : M`. -/
-def AreRelatedVectorFields (f : M → N) (X : (x : M) → TangentSpace I x)
+@[expose] def AreRelatedVectorFields (f : M → N) (X : (x : M) → TangentSpace I x)
     (Y : (y : N) → TangentSpace J y) : Prop :=
   ∀ x : M, mfderiv I J f x (X x) = Y (f x)
 
@@ -138,7 +139,7 @@ variable {I J} {f : M → N} {g : N → P}
 theorem areRelatedVectorFields_def :
     AreRelatedVectorFields I J f X Y ↔ ∀ x : M, mfderiv I J f x (X x) = Y (f x) := Iff.rfl
 
-@[simp, grind =]
+@[grind =]
 theorem areRelatedVectorFields_iff :
     AreRelatedVectorFields I J f X Y ↔ ∀ x : M, mfderiv I J f x (X x) = Y (f x) := Iff.rfl
 
@@ -165,7 +166,7 @@ end API
 
 /-- A map `f : M → N` is a map (morphism) of smooth continuous-time dynamical systems from
 `(M, X)` to `(N, Y)` if `f` is smooth and `X` and `Y` are `f`-related. -/
-def IsSystemMap [IsManifold I 1 M] [IsManifold J 1 N] (f : M → N)
+@[expose] def IsSystemMap [IsManifold I 1 M] [IsManifold J 1 N] (f : M → N)
     (X : ContMDiffSection I E ∞ (TangentSpace I : M → Type _))
     (Y : ContMDiffSection J E' ∞ (TangentSpace J : N → Type _)) : Prop :=
   ContMDiff I J ∞ f ∧ AreRelatedVectorFields I J f X Y
@@ -180,7 +181,7 @@ variable {I J} [IsManifold I 1 M] [IsManifold J 1 N] [IsManifold K 1 P] {f : M �
 theorem isSystemMap_def :
     IsSystemMap I J f X Y ↔ ContMDiff I J ∞ f ∧ AreRelatedVectorFields I J f X Y := Iff.rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isSystemMap_iff :
     IsSystemMap I J f X Y ↔ ContMDiff I J ∞ f ∧ (∀ x : M, mfderiv I J f x (X x) = Y (f x)) :=
   Iff.rfl
@@ -358,14 +359,14 @@ theorem Hom.areRelatedVectorFields {S T : DynamicalSystem.{u}} (f : Hom S T) :
   f.isSystemMap.areRelatedVectorFields
 
 /-- The identity morphism of a continuous-time dynamical system. -/
-def Hom.id (S : DynamicalSystem.{u}) : Hom S S :=
+@[expose] def Hom.id (S : DynamicalSystem.{u}) : Hom S S :=
   ⟨_root_.id, by exact isSystemMap_id S.vectorField⟩
 
 @[simp, grind =]
 theorem Hom.id_apply (S : DynamicalSystem.{u}) (x : S.Carrier) : Hom.id S x = x := rfl
 
 /-- Composition of morphisms of continuous-time dynamical systems. -/
-def Hom.comp {R S T : DynamicalSystem.{u}} (f : Hom R S) (g : Hom S T) : Hom R T :=
+@[expose] def Hom.comp {R S T : DynamicalSystem.{u}} (f : Hom R S) (g : Hom S T) : Hom R T :=
   ⟨g ∘ f, by exact g.isSystemMap.comp f.isSystemMap⟩
 
 @[simp, grind =]
@@ -398,7 +399,8 @@ end DynamicalSystem
 
 /-- The open real interval `(-δ, ε) = {t : ℝ | -δ < t ∧ t < ε}` with extended-real radii
 `δ, ε : EReal`, allowing unbounded rays and `ℝ = (-∞, ∞)` when `δ = ⊤` or `ε = ⊤`. -/
-def openERealInterval (δ ε : EReal) : Set ℝ := {t : ℝ | -δ < (t : EReal) ∧ (t : EReal) < ε}
+@[expose] def openERealInterval (δ ε : EReal) : Set ℝ :=
+  {t : ℝ | -δ < (t : EReal) ∧ (t : EReal) < ε}
 
 theorem openERealInterval_def (δ ε : EReal) :
     openERealInterval δ ε = {t : ℝ | -δ < (t : EReal) ∧ (t : EReal) < ε} := rfl
@@ -463,12 +465,12 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- The negative-time radius `δ ∈ [-∞, ∞]` of the maximal integral curve interval `(-δ, ε)`
 of `X` starting at `x₀`. -/
-noncomputable def maximalNegEndpoint (X : (x : M) → TangentSpace I x) (x₀ : M) : EReal :=
+@[expose] noncomputable def maximalNegEndpoint (X : (x : M) → TangentSpace I x) (x₀ : M) : EReal :=
   sSup ((fun t : ℝ ↦ ((-t : ℝ) : EReal)) '' maximalIntegralCurveInterval X x₀)
 
 /-- The positive-time radius `ε ∈ [-∞, ∞]` of the maximal integral curve interval `(-δ, ε)`
 of `X` starting at `x₀`. -/
-noncomputable def maximalPosEndpoint (X : (x : M) → TangentSpace I x) (x₀ : M) : EReal :=
+@[expose] noncomputable def maximalPosEndpoint (X : (x : M) → TangentSpace I x) (x₀ : M) : EReal :=
   sSup ((fun t : ℝ ↦ (t : EReal)) '' maximalIntegralCurveInterval X x₀)
 
 theorem maximalNegEndpoint_def (X : (x : M) → TangentSpace I x) (x₀ : M) :
@@ -706,7 +708,8 @@ theorem not_exists_real_maximal_interval_zero :
 /-! ### Integral curves as maps of dynamical systems -/
 
 /-- The constant unit vector field `d/dt` on `ℝ`, sending every `t : ℝ` to `1 ∈ T_t ℝ`. -/
-def unitTimeVectorField : ContMDiffSection 𝓘(ℝ, ℝ) ℝ ∞ (TangentSpace 𝓘(ℝ, ℝ) : ℝ → Type) where
+@[expose] def unitTimeVectorField :
+    ContMDiffSection 𝓘(ℝ, ℝ) ℝ ∞ (TangentSpace 𝓘(ℝ, ℝ) : ℝ → Type) where
   toFun _ := (1 : ℝ)
   contMDiff_toFun := by
     exact contMDiff_vectorSpace_iff_contDiff.mpr contDiff_const
@@ -726,7 +729,7 @@ theorem isCompleteVectorField_unitTimeVectorField :
       simpa only [id_eq] using ((hasDerivAt_id t).add_const t₀).hasDerivWithinAt⟩
 
 /-- The open interval `(a, b) ⊆ ℝ` viewed as an open submanifold `Opens ℝ`. -/
-def openIntervalManifold (a b : ℝ) : Opens ℝ := ⟨Ioo a b, isOpen_Ioo⟩
+@[expose] def openIntervalManifold (a b : ℝ) : Opens ℝ := ⟨Ioo a b, isOpen_Ioo⟩
 
 @[simp]
 theorem coe_openIntervalManifold (a b : ℝ) : (openIntervalManifold a b : Set ℝ) = Ioo a b := rfl
@@ -919,7 +922,7 @@ theorem Hom.areRelatedVectorFields {S T : CompleteDynamicalSystem.{u}} (f : Hom 
 
 /-- Forgetful conversion of a morphism of complete dynamical systems to a morphism of dynamical
 systems. -/
-def Hom.toDynamicalSystemHom {S T : CompleteDynamicalSystem.{u}} (f : Hom S T) :
+@[expose] def Hom.toDynamicalSystemHom {S T : CompleteDynamicalSystem.{u}} (f : Hom S T) :
     DynamicalSystem.Hom S.toDynamicalSystem T.toDynamicalSystem :=
   ⟨f.toFun, by exact f.isSystemMap_toFun⟩
 
@@ -928,14 +931,15 @@ theorem Hom.coe_toDynamicalSystemHom {S T : CompleteDynamicalSystem.{u}} (f : Ho
     ⇑f.toDynamicalSystemHom = ⇑f := rfl
 
 /-- The identity morphism of a complete continuous-time dynamical system. -/
-def Hom.id (S : CompleteDynamicalSystem.{u}) : Hom S S :=
+@[expose] def Hom.id (S : CompleteDynamicalSystem.{u}) : Hom S S :=
   ⟨_root_.id, by exact isSystemMap_id S.vectorField⟩
 
 @[simp, grind =]
 theorem Hom.id_apply (S : CompleteDynamicalSystem.{u}) (x : S.Carrier) : Hom.id S x = x := rfl
 
 /-- Composition of morphisms of complete continuous-time dynamical systems. -/
-def Hom.comp {R S T : CompleteDynamicalSystem.{u}} (f : Hom R S) (g : Hom S T) : Hom R T :=
+@[expose] def Hom.comp {R S T : CompleteDynamicalSystem.{u}} (f : Hom R S) (g : Hom S T) :
+    Hom R T :=
   ⟨g ∘ f, by exact g.isSystemMap.comp f.isSystemMap⟩
 
 @[simp, grind =]
@@ -966,7 +970,7 @@ end CompleteDynamicalSystem
 
 /-- The canonical complete continuous-time dynamical system `(ℝ, d/dt)` with constant unit vector
 field. -/
-noncomputable def realTimeCompleteSystem : CompleteDynamicalSystem.{0} where
+@[expose] noncomputable def realTimeCompleteSystem : CompleteDynamicalSystem.{0} where
   ModelSpace := ℝ
   ChartSpace := ℝ
   model := 𝓘(ℝ, ℝ)
@@ -1017,7 +1021,7 @@ theorem continuous (γ : IntegralCurveSpace X) : Continuous (γ : ℝ → M) :=
 
 /-- Pushforward `f_* : 𝓜_X → 𝓜_Y` of global integral curves along a map of dynamical systems
 `f : (M, X) → (N, Y)`. -/
-def map {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E']
+@[expose] def map {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E']
     {H' : Type*} [TopologicalSpace H'] {J : ModelWithCorners ℝ E' H'}
     {N : Type*} [TopologicalSpace N] [ChartedSpace H' N] [IsManifold J ∞ N]
     {Y : ContMDiffSection J E' ∞ (TangentSpace J : N → Type _)} {f : M → N}
@@ -1054,7 +1058,8 @@ end IntegralCurveSpace
 
 /-- Canonical bijection `DySys((ℝ, d/dt), S) ≃ 𝓜_{S.vectorField}` identifying morphisms from
 `(ℝ, d/dt)` into a complete dynamical system `S` with global integral curves of `S`. -/
-noncomputable def CompleteDynamicalSystem.homRealTimeEquiv (S : CompleteDynamicalSystem.{0}) :
+@[expose] noncomputable def CompleteDynamicalSystem.homRealTimeEquiv
+    (S : CompleteDynamicalSystem.{0}) :
     (realTimeCompleteSystem ⟶ S) ≃ IntegralCurveSpace S.vectorField where
   toFun f :=
     { toFun := f.toFun
@@ -1136,7 +1141,8 @@ theorem IsSystemMap.map_solutionMap
 
 /-- Existence and uniqueness for a complete vector field packaged as a bijection `M ≃ 𝓜_X`
 between initial states and global integral curves, inverse to evaluation at `t = 0`. -/
-noncomputable def solutionMapEquiv (X : ContMDiffSection I E ∞ (TangentSpace I : M → Type _))
+@[expose] noncomputable def solutionMapEquiv
+    (X : ContMDiffSection I E ∞ (TangentSpace I : M → Type _))
     (hX : TauCeti.IsCompleteVectorField X) : M ≃ IntegralCurveSpace X where
   toFun := solutionMap X hX
   invFun γ := γ 0
@@ -1159,7 +1165,8 @@ end IntegralCurveSpaceAndSolutionMap
 
 /-- The bundled solution map `S.Carrier → IntegralCurveSpace S.vectorField` of a complete
 continuous-time dynamical system `S`. -/
-noncomputable def CompleteDynamicalSystem.solutionMap (S : CompleteDynamicalSystem.{u}) :
+@[expose] noncomputable def CompleteDynamicalSystem.solutionMap
+    (S : CompleteDynamicalSystem.{u}) :
     S.Carrier → IntegralCurveSpace S.vectorField :=
   Papers.arxiv_2304_07834.solutionMap S.vectorField S.complete
 
@@ -1177,8 +1184,8 @@ theorem CompleteDynamicalSystem.Hom.map_solutionMap {S T : CompleteDynamicalSyst
 
 /-- The categorical solution map `S.Carrier → (realTimeCompleteSystem ⟶ S)` sending `x₀` to
 the morphism `(ℝ, d/dt) → (M, X)` representing `φ_{X, x₀}`. -/
-noncomputable def CompleteDynamicalSystem.solutionHom (S : CompleteDynamicalSystem.{0})
-    (x₀ : S.Carrier) : realTimeCompleteSystem ⟶ S :=
+@[expose] noncomputable def CompleteDynamicalSystem.solutionHom
+    (S : CompleteDynamicalSystem.{0}) (x₀ : S.Carrier) : realTimeCompleteSystem ⟶ S :=
   S.homRealTimeEquiv.symm (S.solutionMap x₀)
 
 @[simp, grind =]
@@ -1195,7 +1202,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
 
 /-- A point `x_e : M` is an equilibrium point of a vector field `X` if `X x_e = 0`. -/
-def IsEquilibriumPoint (X : (x : M) → TangentSpace I x) (x_e : M) : Prop := X x_e = 0
+@[expose] def IsEquilibriumPoint (X : (x : M) → TangentSpace I x) (x_e : M) : Prop := X x_e = 0
 
 theorem isEquilibriumPoint_def (X : (x : M) → TangentSpace I x) (x_e : M) :
     IsEquilibriumPoint X x_e ↔ X x_e = 0 := Iff.rfl

@@ -20,8 +20,7 @@ import TauCeti.Analysis.Convex.FenchelMoreau
 /-!
 # First-Order Optimality and Proximal Equivalence with Implicit OMD
 
-Formalization of Subsection 3.1 (`\label{sec:prox}`,
-`mainresult.tex`) of Keyi Chen and Francesco Orabona,
+Formalization of Subsection 3.1 (`mainresult.tex:137-206`) of Keyi Chen and Francesco Orabona,
 *Generalized Implicit Follow-The-Regularized-Leader* (`arXiv:2306.00201v1`), characterizing the
 exact and inexact surrogate minimizers of `H_t` and `H'_t` via subdifferentials and bridging
 quadratic-regularized Generalized Implicit FTRL updates to canonical
@@ -30,8 +29,7 @@ Descent.
 
 ## Main declarations
 
-- **First-order optimality conditions (`\label{eq:cond_update_exact}`,
-  `\label{eq:cond_update_inexact}`)**:
+- **First-order optimality conditions (Eqs. `(4)`–`(5)`)**:
   - `Papers.«arxiv-2306.00201».convexOn_restrictedConj`,
     `Papers.«arxiv-2306.00201».hasGradientAt_restrictedConj_of_isMinOn`: convexity and envelope
     differentiability of `restrictedConj ψ V`.
@@ -54,8 +52,7 @@ Descent.
   - `Papers.«arxiv-2306.00201».euclideanProxSet_eq_moreauYosidaResolvent`,
     `Papers.«arxiv-2306.00201».mem_euclideanProxSet_iff_eq_proximalMap`: identification of
     `euclideanProxSet` with `TauCeti.moreauYosidaResolvent` and `TauCeti.proximalMap`.
-- **Quadratic regularizers & Implicit OMD reduction (`\label{eq:prox_ftrl_2}`,
-  `\label{eq:prox_ftrl_1}`, `\label{eq:prox_omd}`)**:
+- **Quadratic regularizers & Implicit OMD reduction (Eqs. `(6)`–`(8)`)**:
   - `Papers.«arxiv-2306.00201».quadRegularizer`,
     `Papers.«arxiv-2306.00201».isMinOn_giftrlObj_quadRegularizer_iff`,
     `Papers.«arxiv-2306.00201».fenchelConjugate_quadRegularizer`,
@@ -72,8 +69,8 @@ Descent.
 
 ## Source correspondence
 
-Read against `mainresult.tex` (`\label{sec:prox}`, Subsection 3.1):
-- `\label{eq:cond_update_exact}`, `\label{eq:cond_update_inexact}` (lines 142–158):
+Read against `mainresult.tex` (Subsection 3.1, lines 137–206):
+- Eqs. `(4)`–`(5)` (`mainresult.tex:142-158`):
   `isMin_H_iff_mem_subdifferential_conj`, `mem_subdifferential_lossConj_iff`,
   `isMin_H_iff_mem_subdifferential_next`, `isMin_H_tfae`, `convexOn_restrictedConj`,
   `hasGradientAt_restrictedConj_of_isMinOn`,
@@ -85,7 +82,7 @@ Read against `mainresult.tex` (`\label{sec:prox}`, Subsection 3.1):
   `euclideanProxObj`, `euclideanProxSet`, `mem_euclideanProxSet_iff_mem_subdifferential`,
   `subsingleton_euclideanProxSet`, `mem_euclideanProxSet_iff_eq_sub_smul_gradient`,
   `euclideanProxSet_eq_moreauYosidaResolvent`, `mem_euclideanProxSet_iff_eq_proximalMap`.
-- `\label{eq:prox_ftrl_2}`, `\label{eq:prox_ftrl_1}`, `\label{eq:prox_omd}` (lines 170–206):
+- Eqs. `(6)`–`(8)` (`mainresult.tex:170-206`):
   `quadRegularizer`, `isMinOn_giftrlObj_quadRegularizer_iff`, `fenchelConjugate_quadRegularizer`,
   `restrictedConj_quadRegularizer_univ`,
   `quadRegularizer_exact_update_iff_mem_euclideanProxSet_theta`,
@@ -351,7 +348,7 @@ theorem isMin_restrictedConj_HPrime_iff_mem_subdifferential {ψ : ℕ → E → 
   rw [giftrlTheta_succ]
   exact isMin_H_iff_mem_subdifferential_next hconv hdiff.hasGradientAt hℓ_conv hℓ_lsc
 
-/-- Exact update first-order optimality condition (`\label{eq:cond_update_exact}`) directly for the
+/-- Exact update first-order optimality condition (Eq. `(4)`) directly for the
 extended-real surrogate objective `giftrlHEReal`: `z_t` minimizes `H_t` on `E` iff
 `z_t ∈ ∂ℓ_t(x_{t+1})`. -/
 theorem isMin_giftrlHEReal_iff_mem_subdifferential_next {ψ : ℕ → E → ℝ} {V : Set E}
@@ -379,7 +376,7 @@ theorem isMin_giftrlHEReal_iff_mem_subdifferential_next {ψ : ℕ → E → ℝ}
   exact isMin_restrictedConj_H_iff_mem_subdifferential_next ⟨x₀, hx₀⟩ hψ_fin hx_next hmin_next
     hdiff hℓ_conv hℓ_lsc
 
-/-- Inexact update first-order optimality condition (`\label{eq:cond_update_inexact}`) directly for
+/-- Inexact update first-order optimality condition (Eq. `(5)`) directly for
 the extended-real surrogate objective `giftrlHPrimeEReal`: `z_t` minimizes `H'_t` on `E` iff
 `z_t ∈ ∂ℓ_t(∇ ψ_{t,V}^\star(θ_{t+1}))`. -/
 theorem isMin_giftrlHPrimeEReal_iff_mem_subdifferential {ψ : ℕ → E → ℝ} {V : Set E}
@@ -414,7 +411,8 @@ section ProximalNormed
 variable {E : Type*} [NormedAddCommGroup E]
 
 /-- Euclidean proximal objective `x ↦ (1 / 2) * ‖x - y‖ ^ 2 + η * f x`. -/
-@[expose] def euclideanProxObj (η : ℝ) (f : E → ℝ) (y x : E) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+def euclideanProxObj (η : ℝ) (f : E → ℝ) (y x : E) : ℝ :=
   (1 / 2 : ℝ) * ‖x - y‖ ^ 2 + η * f x
 
 /-- Defining formula of `Papers.«arxiv-2306.00201».euclideanProxObj`. -/
@@ -429,7 +427,8 @@ theorem euclideanProxObj_apply (η : ℝ) (f : E → ℝ) (y x : E) :
   rfl
 
 /-- Set of global minimizers of `Papers.«arxiv-2306.00201».euclideanProxObj η f y` on `E`. -/
-@[expose] def euclideanProxSet (η : ℝ) (f : E → ℝ) (y : E) : Set E :=
+@[expose, nolint defsWithUnderscore]
+def euclideanProxSet (η : ℝ) (f : E → ℝ) (y : E) : Set E :=
   {p : E | IsMinOn (euclideanProxObj η f y) Set.univ p}
 
 /-- Defining formula of `Papers.«arxiv-2306.00201».euclideanProxSet`. -/
@@ -444,7 +443,8 @@ theorem mem_euclideanProxSet_iff_isMinOn {η : ℝ} {f : E → ℝ} {y p : E} :
   Iff.rfl
 
 /-- Quadratic regularizer `ψ_λ(x) = (λ / 2) * ‖x‖ ^ 2`. -/
-@[expose] def quadRegularizer (lam : ℝ) (x : E) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+def quadRegularizer (lam : ℝ) (x : E) : ℝ :=
   (lam / 2) * ‖x‖ ^ 2
 
 /-- Defining formula of `Papers.«arxiv-2306.00201».quadRegularizer`. -/
@@ -788,7 +788,7 @@ theorem quadRegularizer_updates_eq_implicitOMD_of_lambda_eq {lam : ℕ → ℝ} 
   exact ⟨h1, h2, h3⟩
 
 /-- Direct `TauCeti.proximalMap` equality form of the exact quadratic generalized implicit FTRL
-update (`\label{eq:prox_ftrl_2}`) on a Hilbert space:
+update (Eq. `(6)`) on a Hilbert space:
 `x_{t+1} = prox_{ℓ_t / λ_{t+1}} ((λ_t / λ_{t+1}) • x_t)`. -/
 theorem quadRegularizer_exact_update_eq_proximalMap [CompleteSpace E] {lam : ℕ → ℝ}
     {ℓ : ℕ → E → ℝ} {z x : ℕ → E} {t : ℕ} (hlam_t : 0 < lam t) (hlam_next : 0 < lam (t + 1))
@@ -805,7 +805,7 @@ theorem quadRegularizer_exact_update_eq_proximalMap [CompleteSpace E] {lam : ℕ
       hx_next).1 hz)
 
 /-- Direct `TauCeti.proximalMap` equality form of the inexact quadratic generalized implicit FTRL
-update (`\label{eq:prox_ftrl_1}`) on a Hilbert space:
+update (Eq. `(7)`) on a Hilbert space:
 `x_{t+1} = (λ_t / λ_{t+1}) • prox_{ℓ_t / λ_t} (x_t)`. -/
 theorem quadRegularizer_inexact_update_eq_smul_proximalMap [CompleteSpace E] {lam : ℕ → ℝ}
     {ℓ : ℕ → E → ℝ} {z x : ℕ → E} {t : ℕ} (hlam_t : 0 < lam t)
@@ -825,7 +825,7 @@ theorem quadRegularizer_inexact_update_eq_smul_proximalMap [CompleteSpace E] {la
       ((quadRegularizer_inexact_update_iff_mem_euclideanProxSet hlam_t hℓ_conv hx_cur).1 hz)
   rw [quadRegularizer_inexact_update_eq_smul hlam_t hx_next, hprox]
 
-/-- Direct `TauCeti.proximalMap` equality form (`\label{eq:prox_omd}`) when `λ_{t+1} = λ_t`:
+/-- Direct `TauCeti.proximalMap` equality form (Eq. `(8)`) when `λ_{t+1} = λ_t`:
 both exact and inexact quadratic updates equal `prox_{ℓ_t / λ_t} (x_t)`. -/
 theorem quadRegularizer_updates_eq_proximalMap_of_lambda_eq [CompleteSpace E] {lam : ℕ → ℝ}
     {ℓ : ℕ → E → ℝ} {z x : ℕ → E} {t : ℕ} (hlam_t : 0 < lam t) (hlam_eq : lam (t + 1) = lam t)

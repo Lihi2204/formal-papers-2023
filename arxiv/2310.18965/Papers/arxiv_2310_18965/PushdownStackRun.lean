@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tomoyuki Yamakami, "Power of Counting by
-   Nonuniform Families of Polynomial-Size Finite Automata", arXiv:2310.18965,
+   Nonuniform Families of Polynomial-Size Finite Automata", arXiv:2310.18965v1,
    https://arxiv.org/abs/2310.18965, DOI: https://doi.org/10.1016/j.ic.2025.105372. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -32,7 +32,7 @@ import Papers.arxiv_2310_18965.ParityAndProbabilistic
 
 This module formalizes the run-tree (`StackRun`) separator lemma for arbitrary `OneNPDA`s and proves
 that the complement of `uniqueInterFamily` is not in `1DPD` (establishing Theorem 5.1(1) of
-`arXiv:2310.18965` via the Kaibel–Weltge rectangle bound from
+`arXiv:2310.18965v1` via the Kaibel–Weltge rectangle bound from
 `PaperLib.Computability.CommunicationComplexity.UniqueDisjointness`).
 -/
 

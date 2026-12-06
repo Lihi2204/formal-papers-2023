@@ -95,6 +95,7 @@ open SimpleGraph
 section TypePartitionAndValences
 
 /-- Lower label interval $S_1^f = [1, y_{\min}(f) - 1]$ strictly below the leaf block. -/
+@[nolint defsWithUnderscore]
 noncomputable def starSetOne {n l : ℕ}
     (f : ((Unit ⊕ Fin n) ⊕ Fin l) ⊕ (starUnion n l).edgeSet → ℕ) : Set ℕ :=
   Set.Icc 1 (leafMin f - 1)
@@ -111,6 +112,7 @@ lemma mem_starSetOne_iff {n l : ℕ}
   Set.mem_Icc
 
 /-- Leaf label set $S_2^f = \{f(y_i) : i \in [1, n]\}$. -/
+@[nolint defsWithUnderscore]
 def starSetTwo {n l : ℕ}
     (f : ((Unit ⊕ Fin n) ⊕ Fin l) ⊕ (starUnion n l).edgeSet → ℕ) : Set ℕ :=
   leafLabels f
@@ -128,6 +130,7 @@ lemma mem_starSetTwo_iff {n l : ℕ}
 
 /-- Upper label interval $S_3^f = [1, n + l + 1] \setminus (S_1^f \cup S_2^f)$ above the leaf
 block. -/
+@[nolint defsWithUnderscore]
 noncomputable def starSetThree {n l : ℕ}
     (f : ((Unit ⊕ Fin n) ⊕ Fin l) ⊕ (starUnion n l).edgeSet → ℕ) : Set ℕ :=
   Set.Icc 1 (n + l + 1) \ (starSetOne f ∪ starSetTwo f)
@@ -146,6 +149,7 @@ lemma mem_starSetThree_iff {n l : ℕ}
 
 /-- **Type-1 super edge-magic labelings** $T_1$ of `starUnion n l`: super edge-magic labelings
 whose center label lies in $S_1^f$ (equivalently, $f(x) < y_{\min}(f)$). -/
+@[nolint defsWithUnderscore]
 noncomputable def typeOneLabelings (n l : ℕ) :
     Set (((Unit ⊕ Fin n) ⊕ Fin l) ⊕ (starUnion n l).edgeSet → ℕ) :=
   {f | (∃ k, (starUnion n l).IsSuperEdgeMagicLabeling f k) ∧
@@ -167,6 +171,7 @@ lemma mem_typeOneLabelings_iff {n l : ℕ}
 
 /-- **Type-2 super edge-magic labelings** $T_2$ of `starUnion n l`: super edge-magic labelings
 whose center label lies in $S_3^f$ (equivalently, $y_{\max}(f) < f(x)$). -/
+@[nolint defsWithUnderscore]
 noncomputable def typeTwoLabelings (n l : ℕ) :
     Set (((Unit ⊕ Fin n) ⊕ Fin l) ⊕ (starUnion n l).edgeSet → ℕ) :=
   {f | (∃ k, (starUnion n l).IsSuperEdgeMagicLabeling f k) ∧
@@ -249,6 +254,7 @@ private lemma leafMin_compl_starUnion {n l : ℕ} (hn : 1 ≤ n)
 /-- Complementation bijection $T_1 \simeq T_2$: for `1 ≤ n`, complementary super edge-magic
 labeling restricts to an explicit equivalence between `typeOneLabelings n l` and
 `typeTwoLabelings n l`. -/
+@[nolint defsWithUnderscore]
 noncomputable def typeOneEquivTypeTwo {n : ℕ} (hn : 1 ≤ n) (l : ℕ) :
     typeOneLabelings n l ≃ typeTwoLabelings n l where
   toFun a :=
@@ -342,6 +348,7 @@ theorem compl_valences_consecutive_symm_starUnion {n l : ℕ} (hn : 1 ≤ n)
     exact ⟨k₁', k₂', hc₁, hc₂, Or.inl h⟩
 
 /-- Realized valences $S(T_1)$ of type-1 super edge-magic labelings of `starUnion n l`. -/
+@[nolint defsWithUnderscore]
 noncomputable def typeOneValences (n l : ℕ) : Set ℕ :=
   {k : ℕ | ∃ f ∈ typeOneLabelings n l, (starUnion n l).IsSuperEdgeMagicLabeling f k}
 
@@ -357,6 +364,7 @@ lemma mem_typeOneValences_iff {n l k : ℕ} :
   Iff.rfl
 
 /-- Realized valences $S(T_2)$ of type-2 super edge-magic labelings of `starUnion n l`. -/
+@[nolint defsWithUnderscore]
 noncomputable def typeTwoValences (n l : ℕ) : Set ℕ :=
   {k : ℕ | ∃ f ∈ typeTwoLabelings n l, (starUnion n l).IsSuperEdgeMagicLabeling f k}
 

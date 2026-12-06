@@ -36,7 +36,7 @@ standard Lean axioms:
    graphs, isomorphism invariance, and the continuous rational map $t \mapsto t / (t + 1)$ extended
    by $1$ at $\top$.
 3. **Normalized and combinatorial Laplacian spectra (`normLapEigenvalues`,
-   `SimpleGraph.normLapSecondEigenvalue`, `normLapSpectralShift`)**: descending normalized
+   `normLapSecondEigenvalue`, `normLapSpectralShift`)**: descending normalized
    Laplacian eigenvalues $\xi_1^G \ge \dots \ge \xi_n^G = 0$, duality with
    `SimpleGraph.normAdjEigenvalue`, spectral shift $\xi = \max\{|1 - \xi_1^G|, |1 - \xi_{n-1}^G|\}$,
    strict inequality $\xi_1^G > 1$ on nontrivial connected graphs, and combinatorial Laplacian
@@ -63,9 +63,13 @@ None.
 
 public section
 
-namespace SimpleGraph
+namespace Papers.arxiv_2301_02981
+
+open Finset Matrix SimpleGraph
+open scoped BigOperators
 
 /-- The second smallest normalized Laplacian eigenvalue $\xi_{n-1}^G$ (or `0` when `|V| < 2`). -/
+@[nolint defsWithUnderscore]
 noncomputable def normLapSecondEigenvalue {V : Type*} [Fintype V] (G : SimpleGraph V) : ℝ :=
   let _ := Classical.decEq V
   let _ := Classical.decRel G.Adj
@@ -73,41 +77,41 @@ noncomputable def normLapSecondEigenvalue {V : Type*} [Fintype V] (G : SimpleGra
     G.isHermitian_normLapMatrix.eigenvalues₀ ⟨Fintype.card V - 2, by omega⟩
   else 0
 
-/-- Definitional unfolding of `SimpleGraph.normLapSecondEigenvalue`. -/
+/-- Definitional unfolding of `normLapSecondEigenvalue`. -/
 theorem normLapSecondEigenvalue_def {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] :
-    G.normLapSecondEigenvalue =
+    normLapSecondEigenvalue G =
       if h : 2 ≤ Fintype.card V then
         G.isHermitian_normLapMatrix.eigenvalues₀ ⟨Fintype.card V - 2, by omega⟩
       else 0 := by
   unfold normLapSecondEigenvalue
   congr!
 
-/-- `SimpleGraph.normLapSecondEigenvalue` is always nonnegative. -/
+/-- `normLapSecondEigenvalue` is always nonnegative. -/
 theorem normLapSecondEigenvalue_nonneg {V : Type*} [Fintype V] (G : SimpleGraph V) :
-    0 ≤ G.normLapSecondEigenvalue := by
+    0 ≤ normLapSecondEigenvalue G := by
   classical
-  rw [G.normLapSecondEigenvalue_def]
+  rw [normLapSecondEigenvalue_def]
   split_ifs with h
   · exact G.eigenvalues₀_normLapMatrix_nonneg ⟨Fintype.card V - 2, by omega⟩
   · exact le_rfl
 
-/-- `SimpleGraph.normLapSecondEigenvalue` is always at most `2`. -/
+/-- `normLapSecondEigenvalue` is always at most `2`. -/
 theorem normLapSecondEigenvalue_le_two {V : Type*} [Fintype V] (G : SimpleGraph V) :
-    G.normLapSecondEigenvalue ≤ 2 := by
+    normLapSecondEigenvalue G ≤ 2 := by
   classical
-  rw [G.normLapSecondEigenvalue_def]
+  rw [normLapSecondEigenvalue_def]
   split_ifs with h
   · exact G.eigenvalues₀_normLapMatrix_le_two ⟨Fintype.card V - 2, by omega⟩
   · norm_num
 
-/-- Graph isomorphisms preserve `SimpleGraph.normLapSecondEigenvalue`. -/
+/-- Graph isomorphisms preserve `normLapSecondEigenvalue`. -/
 theorem Iso.normLapSecondEigenvalue_eq {V W : Type*} [Fintype V] [Fintype W]
     {G : SimpleGraph V} {H : SimpleGraph W} (e : G ≃g H) :
-    G.normLapSecondEigenvalue = H.normLapSecondEigenvalue := by
+    normLapSecondEigenvalue G = normLapSecondEigenvalue H := by
   classical
   have hcard : Fintype.card V = Fintype.card W := Fintype.card_congr e.toEquiv
-  rw [G.normLapSecondEigenvalue_def, H.normLapSecondEigenvalue_def]
+  rw [normLapSecondEigenvalue_def, normLapSecondEigenvalue_def]
   by_cases hV : 2 ≤ Fintype.card V
   · have hW : 2 ≤ Fintype.card W := hcard ▸ hV
     simp only [hV, hW, ↓reduceDIte]
@@ -120,36 +124,37 @@ theorem Iso.normLapSecondEigenvalue_eq {V W : Type*} [Fintype V] [Fintype W]
     simp only [hV, hW, ↓reduceDIte]
 
 /-- Descending real eigenvalues of the combinatorial Laplacian `G.lapMatrix ℝ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def lapMatrixEigenvalues {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] :
     Fin (Fintype.card V) → ℝ :=
   (G.isHermitian_lapMatrix ℝ).eigenvalues₀
 
-/-- Definitional unfolding of `SimpleGraph.lapMatrixEigenvalues`. -/
+/-- Definitional unfolding of `lapMatrixEigenvalues`. -/
 theorem lapMatrixEigenvalues_def {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] :
-    G.lapMatrixEigenvalues = (G.isHermitian_lapMatrix ℝ).eigenvalues₀ := by
+    lapMatrixEigenvalues G = (G.isHermitian_lapMatrix ℝ).eigenvalues₀ := by
   rfl
 
-/-- `SimpleGraph.lapMatrixEigenvalues G` is antitone (nonincreasing). -/
+/-- `lapMatrixEigenvalues G` is antitone (nonincreasing). -/
 theorem lapMatrixEigenvalues_antitone {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] :
-    Antitone G.lapMatrixEigenvalues := by
+    Antitone (lapMatrixEigenvalues G) := by
   exact (G.isHermitian_lapMatrix ℝ).eigenvalues₀_antitone
 
 /-- Every combinatorial Laplacian eigenvalue is nonnegative. -/
 theorem lapMatrixEigenvalues_nonneg {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj]
-    (i : Fin (Fintype.card V)) : 0 ≤ G.lapMatrixEigenvalues i := by
+    (i : Fin (Fintype.card V)) : 0 ≤ lapMatrixEigenvalues G i := by
   exact Matrix.PosSemidef.eigenvalues₀_nonneg (G.posSemidef_lapMatrix ℝ) i
 
-/-- Graph isomorphisms preserve `SimpleGraph.lapMatrixEigenvalues` up to `finCongr`. -/
+/-- Graph isomorphisms preserve `lapMatrixEigenvalues` up to `finCongr`. -/
 theorem Iso.lapMatrixEigenvalues_eq {V W : Type*} [Fintype V] [Fintype W]
     [DecidableEq V] [DecidableEq W]
     {G : SimpleGraph V} {H : SimpleGraph W} [DecidableRel G.Adj] [DecidableRel H.Adj]
     (e : G ≃g H) :
-    G.lapMatrixEigenvalues =
-      H.lapMatrixEigenvalues ∘ finCongr (Fintype.card_congr e.toEquiv) := by
+    lapMatrixEigenvalues G =
+      lapMatrixEigenvalues H ∘ finCongr (Fintype.card_congr e.toEquiv) := by
   have hreindex : H.lapMatrix ℝ = (G.lapMatrix ℝ).reindex e e := by
     ext u v
     rw [Matrix.reindex_apply, Matrix.submatrix_apply]
@@ -186,24 +191,18 @@ theorem Iso.lapMatrixEigenvalues_eq {V W : Type*} [Fintype V] [Fintype W]
         List.ofFn (H.isHermitian_lapMatrix ℝ).eigenvalues₀ := by
     rw [← (G.isHermitian_lapMatrix ℝ).sort_roots_charpoly_eq_eigenvalues₀,
       ← (H.isHermitian_lapMatrix ℝ).sort_roots_charpoly_eq_eigenvalues₀, hchar]
-  rw [G.lapMatrixEigenvalues_def, H.lapMatrixEigenvalues_def]
+  rw [lapMatrixEigenvalues_def, lapMatrixEigenvalues_def]
   funext i
   have hget := congrArg (fun l : List ℝ ↦ l[i.val]?) hlist
   have hiW : i.val < Fintype.card W := (Fintype.card_congr e.toEquiv) ▸ i.isLt
   simp only [List.getElem?_ofFn, i.isLt, hiW, ↓reduceDIte, Option.some.injEq] at hget
   exact hget.trans (congrArg (H.isHermitian_lapMatrix ℝ).eigenvalues₀ (Fin.ext rfl))
 
-end SimpleGraph
-
-namespace Papers.arxiv_2301_02981
-
-open Finset Matrix SimpleGraph
-open scoped BigOperators
-
 /-! ### 1. Component Counts and Disconnecting Vertex Cuts -/
 
 /-- The number of connected components $\omega_{G - S}$ of the induced subgraph of `G` obtained by
 deleting the vertex finset `S`. -/
+@[nolint defsWithUnderscore]
 noncomputable def compCount {V : Type*} [Fintype V] (G : SimpleGraph V) (S : Finset V) : ℕ :=
   let _ := Classical.decEq V
   let _ := Classical.decRel G.Adj
@@ -224,6 +223,7 @@ theorem compCount_eq_fintype_card {V : Type*} [Fintype V] (G : SimpleGraph V) (S
 
 /-- A vertex finset `S` is a disconnecting cut of `G` if deleting `S` leaves at least two
 connected components ($\omega_{G - S} \ge 2$). -/
+@[nolint defsWithUnderscore]
 def IsDisconnectCut {V : Type*} [Fintype V] (G : SimpleGraph V) (S : Finset V) : Prop :=
   2 ≤ compCount G S
 
@@ -426,6 +426,7 @@ theorem IsDisconnectCut.vertexConnectivity_le {V : Type*} [Fintype V]
   simpa [Set.encard_coe_eq_coe_finsetCard] using hcut.vertexConnectivity_le
 
 /-- The vertex finset in `V` of a connected component `c` of the induced subgraph `G - S`. -/
+@[nolint defsWithUnderscore]
 noncomputable def compVerts {V : Type*} [Fintype V] (G : SimpleGraph V) (S : Finset V)
     (c : (G.induce ((S : Set V)ᶜ)).ConnectedComponent) : Finset V :=
   let _ := Classical.decEq V
@@ -561,6 +562,7 @@ theorem compCount_le_card_compl {V : Type*} [Fintype V] [DecidableEq V]
 
 /-- Real-valued toughness of a simple graph `G`, defined as `G.toughness.toReal` (taking
 finite infimum value on non-complete finite graphs and `0` on complete graphs). -/
+@[nolint defsWithUnderscore]
 noncomputable def realToughness {V : Type*} (G : SimpleGraph V) : ℝ :=
   G.toughness.toReal
 
@@ -571,6 +573,7 @@ theorem realToughness_def {V : Type*} (G : SimpleGraph V) :
 
 /-- Continuous extension of $t \mapsto t / (t + 1)$ to `EReal`, mapping `⊤` to `1` and finite `r`
 to `r / (r + 1)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def tauRatio (t : EReal) : ℝ :=
   if t = ⊤ then 1 else t.toReal / (t.toReal + 1)
 
@@ -724,6 +727,7 @@ theorem Iso.realToughness_eq {V W : Type*}
 
 /-- Descending real normalized Laplacian eigenvalues $\xi_1^G \ge \xi_2^G \ge \dots \ge \xi_n^G$ of
 a finite simple graph `G`, indexed by `Fin (Fintype.card V)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def normLapEigenvalues {V : Type*} [Fintype V] (G : SimpleGraph V) :
     Fin (Fintype.card V) → ℝ :=
   let _ := Classical.decEq V
@@ -737,13 +741,14 @@ theorem normLapEigenvalues_def {V : Type*} [Fintype V] [DecidableEq V]
   unfold normLapEigenvalues; congr!
 
 /-- The normalized Laplacian spectral shift $\xi = \max\{|1 - \xi_1^G|, |1 - \xi_{n-1}^G|\}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def normLapSpectralShift {V : Type*} [Fintype V] (G : SimpleGraph V) : ℝ :=
-  max |1 - G.maxNormLapEigenvalue| |1 - G.normLapSecondEigenvalue|
+  max |1 - G.maxNormLapEigenvalue| |1 - normLapSecondEigenvalue G|
 
 /-- Definitional expansion of `normLapSpectralShift`. -/
 theorem normLapSpectralShift_def {V : Type*} [Fintype V] (G : SimpleGraph V) :
     normLapSpectralShift G =
-      max |1 - G.maxNormLapEigenvalue| |1 - G.normLapSecondEigenvalue| := by
+      max |1 - G.maxNormLapEigenvalue| |1 - normLapSecondEigenvalue G| := by
   rw [normLapSpectralShift]
 
 /-- `normLapEigenvalues G` is antitone (nonincreasing). -/
@@ -806,16 +811,16 @@ theorem one_sub_maxNormLapEigenvalue_eq_normAdjEigenvalue_last {V : Type*} [Fint
 
 private lemma normLapSecondEigenvalue_eq_of_two_le_card {V : Type*} [Fintype V]
     (G : SimpleGraph V) (h : 2 ≤ Fintype.card V) :
-    G.normLapSecondEigenvalue = normLapEigenvalues G ⟨Fintype.card V - 2, by omega⟩ := by
+    normLapSecondEigenvalue G = normLapEigenvalues G ⟨Fintype.card V - 2, by omega⟩ := by
   classical
-  rw [G.normLapSecondEigenvalue_def, normLapEigenvalues_def,
+  rw [normLapSecondEigenvalue_def, normLapEigenvalues_def,
     dite_eq_left_of_eq_true (eq_true h)]
 
-/-- Duality between `1 - G.normLapSecondEigenvalue` and the second largest normalized adjacency
+/-- Duality between `1 - normLapSecondEigenvalue G` and the second largest normalized adjacency
 eigenvalue `G.normAdjEigenvalue ⟨1, h⟩` when `2 ≤ Fintype.card V`. -/
 theorem one_sub_normLapSecondEigenvalue_eq_normAdjEigenvalue_one {V : Type*} [Fintype V]
     [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj] (h : 2 ≤ Fintype.card V) :
-    1 - G.normLapSecondEigenvalue = G.normAdjEigenvalue ⟨1, h⟩ := by
+    1 - normLapSecondEigenvalue G = G.normAdjEigenvalue ⟨1, h⟩ := by
   rw [normLapSecondEigenvalue_eq_of_two_le_card G h,
     one_sub_normLapEigenvalues_eq_normAdjEigenvalue]
   congr 1; ext; simp [Fin.rev]; omega
@@ -830,15 +835,15 @@ theorem abs_one_sub_normLapEigenvalues_le_normLapSpectralShift {V : Type*} [Fint
   have hmax : normLapEigenvalues G i ≤ G.maxNormLapEigenvalue := by
     rw [← normLapEigenvalues_zero_eq_maxNormLapEigenvalue]
     exact normLapEigenvalues_antitone G (Fin.mk_le_mk.mpr (Nat.zero_le _))
-  have hmin : G.normLapSecondEigenvalue ≤ normLapEigenvalues G i := by
+  have hmin : normLapSecondEigenvalue G ≤ normLapEigenvalues G i := by
     rw [normLapSecondEigenvalue_eq_of_two_le_card G h2]
     exact normLapEigenvalues_antitone G (Fin.mk_le_mk.mpr (by omega))
   rw [normLapSpectralShift_def, abs_le]
   refine ⟨?_, ?_⟩
   · have := neg_abs_le (1 - G.maxNormLapEigenvalue)
-    have := neg_le_neg (le_max_left |1 - G.maxNormLapEigenvalue| |1 - G.normLapSecondEigenvalue|)
+    have := neg_le_neg (le_max_left |1 - G.maxNormLapEigenvalue| |1 - normLapSecondEigenvalue G|)
     linarith
-  · exact (by linarith : 1 - normLapEigenvalues G i ≤ 1 - G.normLapSecondEigenvalue).trans
+  · exact (by linarith : 1 - normLapEigenvalues G i ≤ 1 - normLapSecondEigenvalue G).trans
       ((le_abs_self _).trans (le_max_right _ _))
 
 /-- Every non-leading normalized adjacency eigenvalue `G.normAdjEigenvalue j` (`0 < j`) is bounded
@@ -878,7 +883,7 @@ theorem Iso.normLapSpectralShift_eq {V W : Type*} [Fintype V] [Fintype W]
     {G : SimpleGraph V} {H : SimpleGraph W} (e : G ≃g H) :
     normLapSpectralShift G = normLapSpectralShift H := by
   rw [normLapSpectralShift_def, normLapSpectralShift_def, Iso.maxNormLapEigenvalue_eq e,
-    e.normLapSecondEigenvalue_eq]
+    Iso.normLapSecondEigenvalue_eq e]
 
 /-- `normLapSpectralShift G` is always nonnegative. -/
 theorem normLapSpectralShift_nonneg {V : Type*} [Fintype V] (G : SimpleGraph V) :
@@ -891,8 +896,8 @@ theorem normLapSpectralShift_le_one {V : Type*} [Fintype V] (G : SimpleGraph V) 
   rw [normLapSpectralShift_def]
   exact max_le (abs_le.mpr ⟨by linarith [G.maxNormLapEigenvalue_le_two],
     by linarith [G.maxNormLapEigenvalue_nonneg]⟩)
-    (abs_le.mpr ⟨by linarith [G.normLapSecondEigenvalue_le_two],
-      by linarith [G.normLapSecondEigenvalue_nonneg]⟩)
+    (abs_le.mpr ⟨by linarith [normLapSecondEigenvalue_le_two G],
+      by linarith [normLapSecondEigenvalue_nonneg G]⟩)
 
 /-- On a nontrivial connected graph `G`, the largest normalized Laplacian eigenvalue satisfies
 `1 < G.maxNormLapEigenvalue` (in fact `n / (n - 1) ≤ G.maxNormLapEigenvalue`). -/
@@ -1104,6 +1109,7 @@ theorem algebraicConnectivity_lt_maxLapEigenvalue {V : Type*} [Fintype V] [Nontr
 
 /-- The spanning bipartite subgraph of `G` retaining precisely the edges with one endpoint in `I`
 and the other in `V \ I`. -/
+@[nolint defsWithUnderscore]
 def bipartiteCutGraph {V : Type*} (G : SimpleGraph V) (I : Set V) : SimpleGraph V where
   Adj u v := G.Adj u v ∧ ((u ∈ I ∧ v ∉ I) ∨ (u ∉ I ∧ v ∈ I))
   symm := ⟨fun _ _ h ↦ ⟨h.1.symm, h.2.elim (fun ⟨hu, hv⟩ ↦ Or.inr ⟨hv, hu⟩)
@@ -1123,6 +1129,7 @@ theorem bipartiteCutGraph_adj {V : Type*} {G : SimpleGraph V} {I : Set V} {u v :
   rfl
 
 /-- Decidable adjacency instance for `bipartiteCutGraph G I`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelBipartiteCutGraphAdj {V : Type*} (G : SimpleGraph V) (I : Set V)
     [DecidableRel G.Adj] [DecidablePred (· ∈ I)] : DecidableRel (bipartiteCutGraph G I).Adj :=
   fun u v ↦ inferInstanceAs (Decidable (G.Adj u v ∧ ((u ∈ I ∧ v ∉ I) ∨ (u ∉ I ∧ v ∈ I))))

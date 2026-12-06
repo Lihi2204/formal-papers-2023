@@ -36,7 +36,11 @@ Klavžar, and Yero (`arXiv:2309.15196v1`) under standard Lean axioms:
 
 * `Papers.arxiv_2309_15196.metricDim_eq_of_isTree_not_iso_pathGraph`,
   `Papers.arxiv_2309_15196.metricDim_eq_one_of_iso_pathGraph`,
-  `Papers.arxiv_2309_15196.two_le_metricDim_of_isTree_not_iso_pathGraph`.
+  `Papers.arxiv_2309_15196.two_le_metricDim_of_isTree_not_iso_pathGraph`,
+  `Papers.arxiv_2309_15196.not_metricDim_pathGraph_one_eq_one`,
+  `Papers.arxiv_2309_15196.nonemptyMetricDim_eq_one_of_iso_pathGraph`,
+  `Papers.arxiv_2309_15196.nonemptyMetricDim_eq_one_of_isTree_iso_pathGraph`,
+  `Papers.arxiv_2309_15196.two_le_nonemptyMetricDim_of_isTree_not_iso_pathGraph`.
 * `Papers.arxiv_2309_15196.metricDim_sierpinskiProd_le_mul`,
   `Papers.arxiv_2309_15196.upperSierpinskiMetricDim_of_isTree`.
 * `Papers.arxiv_2309_15196.upperSierpinskiMetricDim_pathGraph_two_two`,
@@ -45,28 +49,34 @@ Klavžar, and Yero (`arXiv:2309.15196v1`) under standard Lean axioms:
 ## Source correspondence
 
 * Section 2:
-  * Theorem 2.1:
+  * Theorem 2.1 (`main.tex:158-165`):
     `metricDim_eq_of_isTree_not_iso_pathGraph`.
-  * Corollary 2.2: `metricDim_eq_one_of_iso_pathGraph`,
-    `two_le_metricDim_of_isTree_not_iso_pathGraph` (with $P_1$ given by
-    `SimpleGraph.metricDim_pathGraph_one`).
-  * Theorem 2.3: `metricDim_sierpinskiProd_le_mul`,
+  * Corollary 2.2 (`main.tex:169-172`): `nonemptyMetricDim_eq_one_of_isTree_iso_pathGraph`,
+    `two_le_nonemptyMetricDim_of_isTree_not_iso_pathGraph` (Slater nonempty-resolving-set
+    convention), and `metricDim_eq_one_of_iso_pathGraph`,
+    `two_le_metricDim_of_isTree_not_iso_pathGraph` (unrestricted `SimpleGraph.metricDim`, with
+    $P_1$ given by `SimpleGraph.metricDim_pathGraph_one` and
+    `not_metricDim_pathGraph_one_eq_one`).
+  * Theorem 2.3 (`main.tex:191-197`): `metricDim_sierpinskiProd_le_mul`,
     `upperSierpinskiMetricDim_of_isTree`.
 
 ## Formalization Notes
 
-* In `\label{known-mdim-tree}`, the source states $\dim(T) = 1$ when $T$ is a path; under the
-  standard convention where the empty set vacuously resolves a $1$-vertex graph, $\dim(P_1) = 0$
-  (`SimpleGraph.metricDim_pathGraph_one`), while `metricDim_eq_one_of_iso_pathGraph` holds for
-  every nontrivial path (`[Nontrivial V]`). See `README.md#formalization-notes`.
-* In the lower-bound paragraph of `\label{t:thm-tree-1}`, the proof text selects a branch vertex
-  $w$ of $T_2$, which does not exist when $T_2 \cong P_m$ ($m \ge 3$); the theorem statement
-  holds unconditionally for all $n(T_2) \ge 3$ by choosing an internal non-leaf vertex $w$ of
-  $T_2$ when $T_2$ has no branch vertices (`upperSierpinskiMetricDim_of_isTree`), while the
+* In Corollary 2.2 (`main.tex:169-172`), the source states $\dim(T) = 1$ when $T$ is a path.
+  Under Slater's nonempty-resolving-set convention (`nonemptyMetricDim`),
+  `nonemptyMetricDim_eq_one_of_isTree_iso_pathGraph` holds for every finite tree path including
+  $P_1$ with no `[Nontrivial V]` guard. Under `SimpleGraph.metricDim` (allowing $S = \emptyset$),
+  $\dim(P_1) = 0 \ne 1$ (`not_metricDim_pathGraph_one_eq_one`), while
+  `metricDim_eq_one_of_iso_pathGraph` holds for every nontrivial path (`[Nontrivial V]`). See
+  `README.md#formalization-notes`.
+* In the lower-bound paragraph of Theorem 2.3 (`main.tex:198-211`), the proof text selects a
+  branch vertex $w$ of $T_2$, which does not exist when $T_2 \cong P_m$ ($m \ge 3$); the theorem
+  statement holds unconditionally for all $n(T_2) \ge 3$ by choosing an internal non-leaf vertex $w$
+  of $T_2$ when $T_2$ has no branch vertices (`upperSierpinskiMetricDim_of_isTree`), while the
   bound $n(T_2) \ge 3$ is sharp (`upperSierpinskiMetricDim_pathGraph_two_two`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2309_15196
 
@@ -99,6 +109,33 @@ theorem metricDim_eq_one_of_iso_pathGraph [Fintype V] [Nontrivial V] {T : Simple
   obtain ⟨e⟩ := hp
   exact e.metricDim_eq.trans (metricDim_pathGraph (Fintype.one_lt_card_iff_nontrivial.mpr ‹_›))
 
+/-- Counterexample on `pathGraph 1` showing why `[Nontrivial V]` is required in
+`metricDim_eq_one_of_iso_pathGraph` under the `S = ∅`-permitting `SimpleGraph.metricDim`:
+`(pathGraph 1).metricDim = 0 ≠ 1`. -/
+theorem not_metricDim_pathGraph_one_eq_one : (pathGraph 1).metricDim ≠ 1 := by
+  rw [metricDim_pathGraph_one]
+  decide
+
+/-- Under Slater's nonempty-resolving-set convention, every nonempty finite graph isomorphic to
+`pathGraph (Fintype.card V)` (including `P_1`) has `nonemptyMetricDim T = 1`. -/
+theorem nonemptyMetricDim_eq_one_of_iso_pathGraph [Fintype V] [Nonempty V] {T : SimpleGraph V}
+    (hp : Nonempty (T ≃g pathGraph (Fintype.card V))) :
+    nonemptyMetricDim T = 1 := by
+  by_cases hnt : Nontrivial V
+  · rw [nonemptyMetricDim_eq_metricDim T]
+    exact metricDim_eq_one_of_iso_pathGraph hp
+  · rw [not_nontrivial_iff_subsingleton] at hnt
+    exact nonemptyMetricDim_eq_one_of_subsingleton T
+
+/-- Corollary 2.2 (path clause, nonempty-resolving-set convention): every finite tree `T`
+isomorphic to `pathGraph (Fintype.card V)` (including `P_1`) satisfies
+`nonemptyMetricDim T = 1`. -/
+theorem nonemptyMetricDim_eq_one_of_isTree_iso_pathGraph [Fintype V] {T : SimpleGraph V}
+    (hT : T.IsTree) (hp : Nonempty (T ≃g pathGraph (Fintype.card V))) :
+    nonemptyMetricDim T = 1 := by
+  have : Nonempty V := hT.connected.nonempty
+  exact nonemptyMetricDim_eq_one_of_iso_pathGraph hp
+
 /-- Every finite tree `T` that is not isomorphic to `pathGraph (Fintype.card V)` has metric
 dimension at least `2`. -/
 theorem two_le_metricDim_of_isTree_not_iso_pathGraph [Fintype V] {T : SimpleGraph V}
@@ -109,6 +146,15 @@ theorem two_le_metricDim_of_isTree_not_iso_pathGraph [Fintype V] {T : SimpleGrap
     by_contra hnb
     exact hpath (hT.not_exists_isBranchVertex_iff_nonempty_iso_pathGraph.mp hnb)
   exact hT.two_le_metricDim_of_exists_isBranchVertex hb
+
+/-- Corollary 2.2 (non-path clause, nonempty-resolving-set convention): every finite tree `T` not
+isomorphic to `pathGraph (Fintype.card V)` satisfies `2 ≤ nonemptyMetricDim T`. -/
+theorem two_le_nonemptyMetricDim_of_isTree_not_iso_pathGraph [Fintype V] {T : SimpleGraph V}
+    (hT : T.IsTree) (hpath : ¬ Nonempty (T ≃g pathGraph (Fintype.card V))) :
+    2 ≤ nonemptyMetricDim T := by
+  have : Nonempty V := hT.connected.nonempty
+  rw [nonemptyMetricDim_eq_max_one T]
+  exact le_max_of_le_right (two_le_metricDim_of_isTree_not_iso_pathGraph hT hpath)
 
 end TreeMetricDimensionIso
 
@@ -368,6 +414,18 @@ theorem upperSierpinskiMetricDim_pathGraph_three_starGraph_fin_four :
     upperSierpinskiMetricDim (pathGraph 3) (starGraph (0 : Fin 4)) = 6 := by
   rw [upperSierpinskiMetricDim_of_isTree (isTree_pathGraph.mpr (by decide)) (isTree_starGraph 0)
     (by decide), Fintype.card_fin, isTree_and_metricDim_starGraph_fin_four.2.2]
+
+/-- Concrete evaluation of Corollary 2.2 (Slater nonempty-resolving-set convention) on the
+`1`-vertex path `pathGraph 1`: `nonemptyMetricDim (pathGraph 1) = 1`. -/
+theorem nonemptyMetricDim_pathGraph_one : nonemptyMetricDim (pathGraph 1) = 1 :=
+  nonemptyMetricDim_eq_one_of_isTree_iso_pathGraph (isTree_pathGraph.mpr (by decide))
+    ⟨SimpleGraph.Iso.refl⟩
+
+/-- Concrete evaluation of Corollary 2.2 (Slater nonempty-resolving-set convention) on the non-path
+claw `starGraph (0 : Fin 4)` ($K_{1,3}$): `nonemptyMetricDim (starGraph (0 : Fin 4)) = 2`. -/
+theorem nonemptyMetricDim_starGraph_fin_four : nonemptyMetricDim (starGraph (0 : Fin 4)) = 2 := by
+  rw [nonemptyMetricDim_eq_metricDim]
+  exact isTree_and_metricDim_starGraph_fin_four.2.2
 
 end Witnesses
 

@@ -62,12 +62,12 @@ first-order span predicate `InFirstOrderSpan`, and stepwise polynomial degree bo
 
 From `arxiv_version.tex` (`arXiv:2310.02015`, Section 2.1):
 
-* `\label{subsec:quad}` (lines 112–116): `quadObj`, `quadGrad`, `hasFDerivAt_quadObj`,
+* Section 2.1 (lines 112–116): `quadObj`, `quadGrad`, `hasFDerivAt_quadObj`,
   `hasGradientAt_quadObj`, `isMinOn_quadObj_of_posSemidef`,
   `strongConvexOn_quadObj_of_sub_posSemidef`, `convexOn_quadObj_of_posSemidef`,
   `quadObj_upper_bound_of_sub_posSemidef`, `hasLipschitzGrad_quadObj`.
-* `\label{def:first_order_algo}` (line 126): `InFirstOrderSpan`.
-* `\label{prop:link_algo_poly}` (lines 128–131): `HasStepwiseDegBound`,
+* Eq. `(2)` (line 126): `InFirstOrderSpan`.
+* Proposition 2.1 (lines 128–131): `HasStepwiseDegBound`,
   `HasStepwiseDegBound.natDegree_le`, `poly_ne_zero_of_eval_zero_eq_one`.
 
 ## Formalization Notes
@@ -75,7 +75,7 @@ From `arxiv_version.tex` (`arXiv:2310.02015`, Section 2.1):
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped RealInnerProductSpace Polynomial Matrix
 
@@ -89,12 +89,14 @@ variable {d : ℕ}
 
 /-- Explicit quadratic objective `f(x) = (1 / 2) * (x - xStar)ᵀ H (x - xStar) + fStar` on
 `EuclideanSpace ℝ (Fin d)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def quadObj (H : Matrix (Fin d) (Fin d) ℝ) (xStar : EuclideanSpace ℝ (Fin d))
     (fStar : ℝ) (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   (1 / 2) * dotProduct (x.ofLp - xStar.ofLp) (H.mulVec (x.ofLp - xStar.ofLp)) + fStar
 
 /-- Explicit gradient field `x ↦ H (x - xStar)` of `quadObj H xStar fStar` on
 `EuclideanSpace ℝ (Fin d)`. -/
+@[nolint defsWithUnderscore]
 def quadGrad (H : Matrix (Fin d) (Fin d) ℝ) (xStar x : EuclideanSpace ℝ (Fin d)) :
     EuclideanSpace ℝ (Fin d) :=
   WithLp.toLp 2 (H.mulVec (x.ofLp - xStar.ofLp))
@@ -103,12 +105,14 @@ def quadGrad (H : Matrix (Fin d) (Fin d) ℝ) (xStar x : EuclideanSpace ℝ (Fin
 theorem quadObj_def (H : Matrix (Fin d) (Fin d) ℝ) (xStar : EuclideanSpace ℝ (Fin d)) (fStar : ℝ)
     (x : EuclideanSpace ℝ (Fin d)) :
     quadObj H xStar fStar x =
-      (1 / 2) * dotProduct (x.ofLp - xStar.ofLp) (H.mulVec (x.ofLp - xStar.ofLp)) + fStar :=
+      (1 / 2) * dotProduct (x.ofLp - xStar.ofLp) (H.mulVec (x.ofLp - xStar.ofLp)) + fStar := by
+  unfold quadObj
   rfl
 
 /-- Definitional formula for `quadGrad`. -/
 theorem quadGrad_def (H : Matrix (Fin d) (Fin d) ℝ) (xStar x : EuclideanSpace ℝ (Fin d)) :
-    quadGrad H xStar x = WithLp.toLp 2 (H.mulVec (x.ofLp - xStar.ofLp)) :=
+    quadGrad H xStar x = WithLp.toLp 2 (H.mulVec (x.ofLp - xStar.ofLp)) := by
+  unfold quadGrad
   rfl
 
 /-- Evaluating `quadObj` at `xStar` returns `fStar`. -/
@@ -416,21 +420,24 @@ variable {E : Type*} [AddCommGroup E] [Module ℝ E]
 
 /-- First-order span condition: for every `t : ℕ`, `x (t + 1) - x 0` lies in the real linear
 span of the gradients `g (x 0), ..., g (x t)`. -/
+@[nolint defsWithUnderscore]
 def InFirstOrderSpan (g : E → E) (x : ℕ → E) : Prop :=
   ∀ t : ℕ, x (t + 1) - x 0 ∈ Submodule.span ℝ (Set.range fun s : Fin (t + 1) ↦ g (x s))
 
 /-- Definitional formula for `InFirstOrderSpan`. -/
 theorem inFirstOrderSpan_def (g : E → E) (x : ℕ → E) :
     InFirstOrderSpan g x =
-      (∀ t : ℕ, x (t + 1) - x 0 ∈ Submodule.span ℝ (Set.range fun s : Fin (t + 1) ↦ g (x s))) :=
+      (∀ t : ℕ, x (t + 1) - x 0 ∈ Submodule.span ℝ (Set.range fun s : Fin (t + 1) ↦ g (x s))) := by
+  unfold InFirstOrderSpan
   rfl
 
 /-- Characterization of `InFirstOrderSpan` by membership in the span of previous gradients. -/
-@[simp, grind =]
+@[grind =]
 theorem inFirstOrderSpan_iff {g : E → E} {x : ℕ → E} :
     InFirstOrderSpan g x ↔
-      ∀ t : ℕ, x (t + 1) - x 0 ∈ Submodule.span ℝ (Set.range fun s : Fin (t + 1) ↦ g (x s)) :=
-  Iff.rfl
+      ∀ t : ℕ, x (t + 1) - x 0 ∈ Submodule.span ℝ (Set.range fun s : Fin (t + 1) ↦ g (x s)) := by
+  unfold InFirstOrderSpan
+  rfl
 
 end FirstOrderSpan
 
@@ -438,6 +445,7 @@ section StepwiseDegBound
 
 /-- Stepwise degree bound for a sequence of real polynomials: `P 0` has degree `0`, and each
 `P (t + 1)` has degree at most `1` plus the maximum degree among `P 0, ..., P t`. -/
+@[nolint defsWithUnderscore]
 def HasStepwiseDegBound (P : ℕ → ℝ[X]) : Prop :=
   (P 0).natDegree = 0 ∧
     ∀ t : ℕ, (P (t + 1)).natDegree ≤ 1 + (Finset.range (t + 1)).sup (fun s ↦ (P s).natDegree)
@@ -447,17 +455,19 @@ theorem hasStepwiseDegBound_def (P : ℕ → ℝ[X]) :
     HasStepwiseDegBound P =
       ((P 0).natDegree = 0 ∧
         ∀ t : ℕ,
-          (P (t + 1)).natDegree ≤ 1 + (Finset.range (t + 1)).sup (fun s ↦ (P s).natDegree)) :=
+          (P (t + 1)).natDegree ≤ 1 + (Finset.range (t + 1)).sup (fun s ↦ (P s).natDegree)) := by
+  unfold HasStepwiseDegBound
   rfl
 
 /-- Characterization of `HasStepwiseDegBound`. -/
-@[simp, grind =]
+@[grind =]
 theorem hasStepwiseDegBound_iff {P : ℕ → ℝ[X]} :
     HasStepwiseDegBound P ↔
       (P 0).natDegree = 0 ∧
         ∀ t : ℕ,
-          (P (t + 1)).natDegree ≤ 1 + (Finset.range (t + 1)).sup (fun s ↦ (P s).natDegree) :=
-  Iff.rfl
+          (P (t + 1)).natDegree ≤ 1 + (Finset.range (t + 1)).sup (fun s ↦ (P s).natDegree) := by
+  unfold HasStepwiseDegBound
+  rfl
 
 /-- Any polynomial sequence satisfying `HasStepwiseDegBound` satisfies `(P t).natDegree ≤ t`
 for all `t : ℕ`. -/

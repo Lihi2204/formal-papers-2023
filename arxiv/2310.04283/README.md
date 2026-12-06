@@ -16,22 +16,21 @@ Lean 4 (`v4.36.0`) formalization of **arXiv:2310.04283v1** (*On the Error-Propag
 
 - **Scope and axioms**: Every theoretical claim in `example_paper.tex` (`arXiv:2310.04283v1`) — across Sections 1–4 and Appendices A–D — is formalized and proved with zero `sorry`s strictly **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 - **Figures and empirical experiments**: All four included PDF figures (`DeflationSpecClst.pdf`, `MatDiffAlign.pdf`, `inner_inner_compare.pdf`, `inner_norm_compare.pdf`) depict empirical plots rather than mathematical definitions or theorem proofs. The underlying similarity-graph, normalized Laplacian, and clustering mutual-information definitions from Appendix D (experimental details and mutual information metric) are formalized (`rbfWeight`, `normalizedLaplacian`, `clusteringMutualInfo`); numerical MNIST experiment curves are empirical measurements outside formal proof scope.
-- **Repaired source discrepancies and non-vacuity**: Nine minor statement/formula discrepancies found in `arXiv:2310.04283v1` are logged with explicit compiling Lean counterexamples and sharp repaired formulations in [Formalization Notes](#formalization-notes), with all downstream results proved on the sharp hypotheses. Joint intended-domain non-vacuity is established on concrete 3-dimensional spectral instances (`exampleSpectrumSetupFinThree_agnostic_witness` and `exampleSpectrumSetupFinThree_powerIter_witness`) exhibiting strictly positive sub-routine errors `0 < ‖δ_k‖₂` at every step.
+- **Repaired source discrepancies and non-vacuity**: Nine minor statement/formula discrepancies found in `arXiv:2310.04283v1` are logged with sharp repaired formulations (and explicit compiling Lean counterexamples for each refuted literal inequality) in [Formalization Notes](#formalization-notes), with all downstream results proved on the sharp hypotheses. Joint intended-domain non-vacuity is established on concrete 3-dimensional spectral instances (`exampleSpectrumSetupFinThree_agnostic_witness` and `exampleSpectrumSetupFinThree_powerIter_witness`) exhibiting strictly positive sub-routine errors `0 < ‖δ_k‖₂` at every step.
 
 ## Module Architecture
 
 | Module | Contents |
 | :--- | :--- |
-| `Papers/arxiv_2310_04283.lean` | Public root umbrella re-exporting all submodules |
 | `Papers/arxiv_2310_04283/Setup.lean` | Matrix norms, rank-one outer products, single/multi PCA variational bounds, `SpectrumSetup`, empirical/ideal deflation, Weyl & Davis–Kahan bounds, sequence recurrences, Appendix D clustering definitions |
 | `Papers/arxiv_2310_04283/AgnosticError.lean` | Section 3 & Appendix A: one-step Frobenius error propagation, top-eigenvector perturbation, Theorem 3.1, Remarks 1–4, Corollaries 3.2–3.3, unnormalized `‖δ₀‖ = 1/6` counterexample, 3D agnostic witness |
 | `Papers/arxiv_2310_04283/PowerIterationTools.lean` | Power iteration convergence (Lemma C.2), geometric-power summation (Lemma C.5), power-law growth bound, unconditional uniform sphere initialization probability (Lemma 4.3), perturbed power iteration (Lemma 4.4), and 3 counterexamples |
 | `Papers/arxiv_2310_04283/NeumannSubspace.lean` | Directional deflation residue (Lemma 4.5), eigenvector inner-product identity (Lemma 4.6), Neumann eigenvector expansion (Lemma B.1), Neumann subspace approximation (Lemma B.2), top-component lower bound (Lemma 4.7), and 2 counterexamples |
 | `Papers/arxiv_2310_04283/PowerIterationDeflation.lean` | Recursive power-iteration deflation, Weyl ratio bounds, tail alignment induction, corrected Lemma 4.8 (`pw_top_eig_diff_corrected`), and counterexample to un-squared `4.8 / λ_k*` |
 | `Papers/arxiv_2310_04283/PowerIterationGrowth.lean` | Uniform corrected growth constant `correctedGrowthMax` (`𝒢'`), comparison `𝒢 ≤ 𝒢'`, sign-invariance lemmas, geometric tail summation |
-| `Papers/arxiv_2310_04283/PowerIterationMain.lean` | Theorem 4.1 (`powerIter_deflation_error_bound`): constant-base `8^{k - k'}` error propagation for power-iteration deflation |
-| `Papers/arxiv_2310_04283/PowerIterationComplexity.lean` | Remark 5 (`powerIter_deflation_error_bound_remark5`), Corollary 4.2 (`powerIter_deflation_eps_accuracy_aligned`, `powerIter_deflation_eps_accuracy`), and Remark 6 (`powerIter_deflation_eps_accuracy_of_const_gap`) |
-| `Papers/arxiv_2310_04283/PowerIterationWitness.lean` | Remark 7 comparison for `𝒢'`, Corollary 4.2 sign-orientation counterexample, and joint 3D non-vacuity witness for Theorem 4.1, Remark 5, Corollary 4.2, and Remark 6 |
+| `Papers/arxiv_2310_04283/PowerIterationMain.lean` | Theorem 4.1 (`powerIter_deflation_error_bound`): constant-base `8^{k - k'}` error propagation for power-iteration deflation with the paper's `𝒢_k` |
+| `Papers/arxiv_2310_04283/PowerIterationComplexity.lean` | Remark 5 (`powerIter_deflation_error_bound_remark5`), Corollary 4.2 (`powerIter_deflation_eps_accuracy_aligned`, `powerIter_deflation_eps_accuracy`), and Remark 6 (`powerIter_deflation_eps_accuracy_of_const_gap`) with `𝒢` |
+| `Papers/arxiv_2310_04283/PowerIterationWitness.lean` | Remark 7 power-law bounds (`powerIterGrowthMax_powerLaw_le` and comparison with `𝒢'`), Corollary 4.2 sign-orientation counterexample, and joint 3D non-vacuity witness for Theorem 4.1, Remark 5, Corollary 4.2, and Remark 6 |
 
 ## Key Theorems & Source Correspondence
 
@@ -46,7 +45,7 @@ Lean 4 (`v4.36.0`) formalization of **arXiv:2310.04283v1** (*On the Error-Propag
 | Theorem 3.1 & Remarks 1–2 (Eqs. (6)–(7)) | `agnosticGrowthFactor`, `agnostic_deflation_matrix_error_bound`, `agnostic_deflation_error_bound`, `agnostic_requirement_of_pointwise_bound`, `powerLaw_agnosticGrowthFactor`, `agnostic_summand_le_eps_iff` |
 | Corollaries 3.2 & 3.3 (Eqs. (8)–(9)) | `agnostic_deflation_eps_accuracy_of_delta_bound`, `agnostic_deflation_eps_accuracy_of_iteration_lower_bound`, `agnostic_deflation_eps_accuracy_of_iteration_lower_bound_pointwise` |
 | Theorem 4.1 & Remark 5 (Eqs. (15)–(18)) | `powerIter_deflation_error_bound`, `powerIter_deflation_remark5_conditions`, `powerIter_deflation_error_bound_remark5` |
-| Corollary 4.2 & Remarks 6–7 (Eq. (19)) | `powerIter_deflation_eps_accuracy_aligned`, `powerIter_deflation_eps_accuracy`, `powerIter_deflation_eps_accuracy_of_le_one`, `powerIter_deflation_eps_accuracy_of_const_gap`, `powerLaw_growth_constant_le`, `powerLaw_correctedGrowthConst_le`, `correctedGrowthMax_powerLaw_le`, `counterexample_cor_power_iteration2_unaligned_sign` |
+| Corollary 4.2 & Remarks 6–7 (Eq. (19)) | `powerIter_deflation_eps_accuracy_aligned`, `powerIter_deflation_eps_accuracy`, `powerIter_deflation_eps_accuracy_of_le_one`, `powerIter_deflation_eps_accuracy_of_const_gap`, `powerIter_deflation_eps_accuracy_of_const_gap_of_le_one`, `powerLaw_growth_constant_le`, `powerIterGrowthMax_powerLaw_le`, `powerLaw_correctedGrowthConst_le`, `correctedGrowthMax_powerLaw_le`, `counterexample_cor_power_iteration2_unaligned_sign` |
 | Lemma 4.3 | `TauCeti.Probability.uniformSphereMeasure`, `uniformSphereMeasure_abs_inner_lt_le`, `init_property_uniformSphere`, `init_property_uniformSphere_adapted` |
 | Lemma 4.4 (Eq. (20)) | `abs_inner_powerIter_perturbed_eigenvector_le`, `abs_inner_powerIter_perturbed_eigenvector_le_of_one_le`, `counterexample_pw_mat_perturb_extra_sigmaStar_factor` |
 | Lemma 4.5 (Eq. (21)) | `toEuclideanLin_idealDeflation_sub_empiricalDeflation_uStar`, `norm_idealDeflation_sub_empiricalDeflation_uStar_le_spectralNorm`, `norm_idealDeflation_sub_empiricalDeflation_uStar_le`, `counterexample_matrix_diff_align_indefinite` |
@@ -61,12 +60,12 @@ Lean 4 (`v4.36.0`) formalization of **arXiv:2310.04283v1** (*On the Error-Propag
 ```bash
 lake build
 lake exe runLinter --no-build
-lake exe axioms --module Papers.arxiv_2310_04283
+lake exe axioms --module Papers.arxiv_2310_04283.PowerIterationMain --module Papers.arxiv_2310_04283.PowerIterationWitness
 ```
 
 ## Formalization Notes
 
-All entries below document mathematical discrepancies verified in `example_paper.tex` (`arXiv:2310.04283v1`), *On the Error-Propagation of Inexact Hotelling's Deflation for Principal Component Analysis* by Fangshuo Liao, Junhyung Lyle Kim, Cruz Barnum, and Anastasios Kyrillidis. For each entry, `namespace Papers.arxiv_2310_04283` includes a compiling counterexample proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) together with the sharp repaired formulation used in all downstream proofs.
+All entries below document mathematical discrepancies verified in `example_paper.tex` (`arXiv:2310.04283v1`), *On the Error-Propagation of Inexact Hotelling's Deflation for Principal Component Analysis* by Fangshuo Liao, Junhyung Lyle Kim, Cruz Barnum, and Anastasios Kyrillidis. Every entry includes the sharp repaired or instantiated formulation proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in `namespace Papers.arxiv_2310_04283`, together with a compiling Lean counterexample for each refuted literal inequality.
 
 ---
 
@@ -125,14 +124,14 @@ All entries below document mathematical discrepancies verified in `example_paper
 
 ---
 
-### 8. Dropped Exponent on `λ_k*` in Lemma 4.8 and Growth Constant `𝒢'_k` Across Section 4 (Theorem 4.1, `example_paper.tex:413–433, 442–464, 474–475, 560–569, 1008–1177`)
+### 8. Dropped Exponent on `λ_k*` in Lemma 4.8, Growth Constant `𝒢'_k` vs. `𝒢_k`, and Section 4 Constants (Theorem 4.1, `example_paper.tex:413–433, 442–464, 474–475, 560–569, 1008–1177`)
 
 - **Source discrepancies**:
   1. When substituting Lemma 4.7 (`2.4 / λ_k*^2`, `example_paper.tex:555`) into `‖u_k - u_k*‖₂² ≤ 2 (1 - (u_kᵀ u_k*)²)`, Lemma 4.8 drops the square on `λ_k*` and writes `4.8 / λ_k*` (`example_paper.tex:566, 1094, 1098, 1111, 1120`), which fails for `λ_k* < 1`.
-  2. Propagating the corrected Lemma 4.4 bound (without the spurious `σ_j*` numerator factor) through the proof of Lemma 4.8 (`example_paper.tex:1013–1046`) changes the per-step growth factor from `𝒢_k = 1 + c₀ λ_k* λ_{k+1}* / 𝒯_k` (`powerIterGrowthConst`) to `𝒢'_k = 1 + c₀ λ_k* / 𝒯_k` (`correctedGrowthConst`). Under power-law decay `λ_k* = k^{-γ}` (`γ ≥ 1`) in Remark 7 (`example_paper.tex:474–475`), `𝒢_k ≤ 1 + c₀` (`powerLaw_growth_constant_le`), whereas `1 + c₀ < 𝒢'_k ≤ 1 + c₀ (k + 2)^γ` (`powerLaw_correctedGrowthConst_le`, `correctedGrowthMax_powerLaw_le`).
-  3. Additional localized typos in Theorem 4.1 / Remark 5 / Corollary 4.2: swapped index `k'` / `k` in Eq. (15) (`417`) and Eq. (16) (`424`) with `8^{K - 1 - k'}` scaling in 0-based form, omitted `c₀` factor in `‖δ_k‖₂ ≤ 2 (λ₂(Σ_k)/λ_k)^t` (`1159`), and explicit constant `11` / `min ε 1` handling when `ε > 1` in Corollary 4.2 (`456`). Importantly, in Theorem 4.1 the missing square in Lemma 4.8 cancels against `λ_k*` (`2 λ_k* √((24/5)/λ_k*^2) Δ_k = 2 √(24/5) Δ_k < 5 Δ_k`), preserving the `8^{k - k'}` base!
+  2. Propagating the corrected Lemma 4.4 bound (without the spurious `σ_j*` numerator factor) through the proof of Lemma 4.8 (`example_paper.tex:1013–1046`) changes the per-step growth factor in **Lemma 4.8** (`pw_top_eig_diff_corrected`) from `𝒢_k = 1 + c₀ λ_k* λ_{k+1}* / 𝒯_k` (`powerIterGrowthConst`) to `𝒢'_k = 1 + c₀ λ_k* / 𝒯_k` (`correctedGrowthConst`). Under power-law decay `λ_k* = k^{-γ}` (`γ ≥ 1`) in Remark 7 (`example_paper.tex:474–475`), `𝒢 ≤ c₀ + 1` (`powerLaw_growth_constant_le`, `powerIterGrowthMax_powerLaw_le`), whereas `1 + c₀ < 𝒢'_k ≤ 1 + c₀ (k + 2)^γ` (`powerLaw_correctedGrowthConst_le`, `correctedGrowthMax_powerLaw_le`). Nevertheless, **Theorem 4.1**, **Remark 5**, **Corollary 4.2**, and **Remark 6** retain the paper's exact `𝒢_k` / `𝒢` verbatim because Eq. (16) (`ht_sum`) and Corollary 4.2's log-budget already imply `2 𝒢'_k ≤ 1120 c₀ / 𝒯_{K,min} ≤ r_{k'}^{-t}` for all `k' < k < K`.
+  3. Additional localized typos in Theorem 4.1 / Remark 5 / Corollary 4.2 / Remark 6: swapped index `k'` / `k` in Eq. (15) (`417`) and Eq. (16) (`424`) with `8^{K - 1 - k'}` scaling in 0-based form, omitted `c₀` factor in `‖δ_k‖₂ ≤ 2 (λ₂(Σ_k)/λ_k)^t` (`1159`), explicit outer constant `11` for `Ω(·)` in Corollary 4.2 and Remark 6, and `min ε 1` inside `log(c₀ K / (min ε 1 · 𝒯_{K,min}))` when `ε > 1` so the Remark 5 budget holds for all `ε > 0` (with `powerIter_deflation_eps_accuracy_of_le_one` and `powerIter_deflation_eps_accuracy_of_const_gap_of_le_one` omitting `min ε 1` when `ε ≤ 1`). Importantly, in Theorem 4.1 the missing square in Lemma 4.8 cancels against `λ_k*` (`2 λ_k* √((24/5)/λ_k*^2) Δ_k = 2 √(24/5) Δ_k < 5 Δ_k`), preserving the `8^{k - k'}` base!
 - **Counterexample (`PowerIterationDeflation.lean`)**: `Papers.arxiv_2310_04283.counterexample_pw_top_eig_diff_missing_sq` exhibits a concrete 3-dimensional `SpectrumSetup 3` (`λ* = ![1, 1/30, 1/3000]`, `c₀ = 10`, `t = 3`) satisfying all stated hypotheses (and both `𝒢_k` and `𝒢'_k` logarithmic conditions) while violating the un-squared `4.8 / λ_k*` inequality.
-- **Sharp repair**: `pw_top_eig_diff_corrected` restores `(24/5) / λ_k*^2` and `correctedGrowthConst`; `powerIter_deflation_error_bound`, `powerIter_deflation_error_bound_remark5`, `powerIter_deflation_eps_accuracy`, and `powerIter_deflation_eps_accuracy_of_const_gap` prove Theorem 4.1, Remark 5, Corollary 4.2, and Remark 6 in full.
+- **Sharp repair**: `pw_top_eig_diff_corrected` restores `(24/5) / λ_k*^2` and `correctedGrowthConst` (`𝒢'_k`), while `powerIter_deflation_error_bound`, `powerIter_deflation_error_bound_remark5`, `powerIter_deflation_eps_accuracy`, and `powerIter_deflation_eps_accuracy_of_const_gap` prove Theorem 4.1, Remark 5, Corollary 4.2, and Remark 6 in full using the paper's exact `powerIterGrowthConst` (`𝒢_k`) and `powerIterGrowthMax` (`𝒢`).
 
 ---
 

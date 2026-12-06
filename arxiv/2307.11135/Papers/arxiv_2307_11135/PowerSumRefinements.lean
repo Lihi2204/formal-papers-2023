@@ -50,27 +50,27 @@ operators and a numerical radius inequality* (`arXiv:2307.11135v1`), under stand
 ## Source correspondence
 
 `MOHD-1.tex`:
-- `\label{Jensen}` (`MOHD-1.tex:653-658`) → `lemma_Jensen`.
-- `\label{alqad1}`, `\label{Eq2}` (`MOHD-1.tex:662-668`) → `lemma_alqad1`.
-- `\label{alqad2}`, `\label{Eq.3}`, `\label{Eq.4}`, `\label{Eq.5}` (`MOHD-1.tex:671-684`) →
+- Lemma 3.1 (`MOHD-1.tex:653-658`) → `lemma_Jensen`.
+- Lemma 3.2, Eq. (35) (`MOHD-1.tex:662-668`) → `lemma_alqad1`.
+- Lemma 3.3, Eqs. (36)–(38) (`MOHD-1.tex:671-684`) →
   `lemma_alqad2_Eq3`, `lemma_alqad2_Eq4`, `lemma_alqad2_Eq5`.
-- `\label{Logain1}`, `\label{hoopy1}` (`MOHD-1.tex:688-693`) → `lemma_Logain1`.
-- `\label{thm3.1}`, `\label{Ineq.3.1}` (`MOHD-1.tex:695-718`) → `thm_3_1`.
-- `\label{cor.3.2}`, `\label{Ineq.3.2}` (`MOHD-1.tex:721-727`) → `cor_3_2`.
-- Unlabelled power corollary (`MOHD-1.tex:731-734`) → `cor_power_numericalRadius_rpow`.
-- Weighted power-sum theorem (`MOHD-1.tex:736-763`) → `thm_3_8`.
-- `\label{N1}`, `\label{N2}` (`MOHD-1.tex:766-794`) → `thm_N1`.
-- `\label{N3}`, `\label{N4}` (`MOHD-1.tex:796-825`) → `thm_N3`.
-- Unlabelled `k = 1, p = q = 2` corollary (`MOHD-1.tex:828-840`) → `cor_N4`.
+- Lemma 3.4, Eq. (39) (`MOHD-1.tex:688-693`) → `lemma_Logain1`.
+- Theorem 3.5 (`MOHD-1.tex:695-718`) → `thm_3_1`.
+- Corollary 3.6, Eq. (41) (`MOHD-1.tex:721-727`) → `cor_3_2`.
+- Corollary 3.7 (`MOHD-1.tex:731-734`) → `cor_power_numericalRadius_rpow`.
+- Theorem 3.8, Eq. (42) (`MOHD-1.tex:736-763`) → `thm_3_8`.
+- Theorem 3.9, Eq. (43) (`MOHD-1.tex:766-794`) → `thm_N1`.
+- Theorem 3.10 (`MOHD-1.tex:796-825`) → `thm_N3`.
+- Corollary 3.11, Eq. (45) (`MOHD-1.tex:828-840`) → `cor_N4`.
 
 ## Formalization notes
 
-* In `MOHD-1.tex:736-744`, the displayed inequality prints the prefactor `1 / (2 * m)` and writes
-  `0 ≤ α ≤ 1` despite dividing exponents by `α` and `1 - α`, whereas every line of the proof
-  (`MOHD-1.tex:749-760`) establishes the prefactor `1 / m` for `0 < α < 1` (the `1 / (2 * m)`
+* In Theorem 3.8 (`MOHD-1.tex:736-744`), the displayed inequality prints the prefactor `1 / (2 * m)`
+  and writes `0 ≤ α ≤ 1` despite dividing exponents by `α` and `1 - α`, whereas every line of the
+  proof (`MOHD-1.tex:749-760`) establishes the prefactor `1 / m` for `0 < α < 1` (the `1 / (2 * m)`
   prefactor is refuted in `Papers.«arxiv-2307.11135».counterexample_thm_3_8_half_prefactor`).
   `thm_3_8` formalizes the proof-verified `1 / m` bound for `α ∈ Set.Ioo 0 1`.
-* In `\label{N1}` (`MOHD-1.tex:766-776`), the displayed bound prints the prefactor `1 / m` on the
+* In Theorem 3.9 (`MOHD-1.tex:766-776`), the displayed bound prints the prefactor `1 / m` on the
   leading sum and omits the exponent `2` on `|(D_i C_i^{m-j})^*|` in `ψ(ξ)`, whereas the proof
   (`MOHD-1.tex:783-791`) establishes the prefactor `n / m` and the square-modulus remainder
   (both discrepancies are refuted in

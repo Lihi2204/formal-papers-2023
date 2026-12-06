@@ -47,22 +47,21 @@ for Multiaccess Topologies via Combinatorial Design*
 
 ## Source correspondence
 
-- Section V.D, Eq. (36) (`\label{sub-perform}`, `GMACC-10-10.tex`, lines
-  1569--1600): `maccSchemeOfCandidatePDAMDS`, `maccSchemeOfCandidatePDAMDS_realizes`,
-  `tDesignMDSMACCScheme`, `tDesignMDSMACCScheme_realizes`.
-- Theorem 1 (`\label{th-PDA-SS}`, Eq. (13) `\label{eq-load}`, lines 872--883):
-  `not_isMACCAchievable_zero_zero`, `not_isMACCAchievable_unrepaired_tDesign_convexHull`,
+- Section V.D, Eq. (33) (`GMACC-10-10.tex`, lines 1569--1600): `maccSchemeOfCandidatePDAMDS`,
+  `maccSchemeOfCandidatePDAMDS_realizes`, `tDesignMDSMACCScheme`, `tDesignMDSMACCScheme_realizes`.
+- Theorem 1, Eq. (13) (lines 872--883): `not_isMACCAchievable_zero_zero`,
+  `not_isMACCAchievable_unrepaired_tDesign_convexHull`,
   `not_isMACCAchievable_unrepaired_completeTwoFour`, `tDesignMACCAnchor`,
   `theorem_tDesign_macc_point`, `theorem_tDesign_macc_convexHull`.
 - Section IV.A combinatorial access topology `L-(Γ, L, 1)` specialization (line 946):
   `tDesignLoad_self_eq`, `tDesign_macc_covers_combinatorial`.
-- Section IV.B Corollary 1 and shared-link comparisons, Eqs. (16) and (18)
-  (`\label{sub:extension to shared-link}`, lines 967--980, 1000--1004, 1031--1046):
-  `corollary_design_exists_isPDA`, `corollary_design_sharedLink_achievable`,
-  `corollary_design_covers_MN`, `corollary_design_covers_combinatorial`,
-  `corollary_design_sts_exists_isPDA`, `corollary_design_sts_sharedLink`,
-  `corollary_design_sts_sharedLink_displayed`, `corollary_design_sts_sharedLink_at_one`.
-  Formalization note on `\label{eq-compar-numberic}` (lines 1035, 1045): for a `2-(Γ, 3, 1)`
+- Section IV.B Corollary 1 and shared-link comparisons, Eqs. (16) and (18) (lines 967--980,
+  1000--1004, 1031--1046): `corollary_design_exists_isPDA`,
+  `corollary_design_sharedLink_achievable`, `corollary_design_covers_MN`,
+  `corollary_design_covers_combinatorial`, `corollary_design_sts_exists_isPDA`,
+  `corollary_design_sts_sharedLink`, `corollary_design_sts_sharedLink_displayed`,
+  `corollary_design_sts_sharedLink_at_one`.
+  Formalization note on Eq. (18) (lines 1035, 1045): for a `2-(Γ, 3, 1)`
   design, `S ≤ Γ.choose (2 + g) - K * Nat.choose 3 (2 + g)` and line 1045's displayed load
   `(Γ - g) * (Γ - g - 1) / (3 * (2 + g) * (1 + g))` is achievable for all `1 ≤ g ≤ Γ - 3`
   (`corollary_design_sts_sharedLink_displayed`), with the subtracted term `- K / (3 * Γ)` at
@@ -70,7 +69,7 @@ for Multiaccess Topologies via Combinatorial Design*
 
 ## Formalization Notes
 
-- In Theorem 1 (`\label{th-PDA-SS}`, Eq. (13) `\label{eq-load}`, lines 872--883), including
+- In Theorem 1, Eq. (13) (lines 872--883), including
   `μ = 0` (`g = 0`) evaluates `R_Th1(0) = 0` (`tDesignLoad_zero_of_isTDesign`), placing
   `(M, R) = (0, 0)` in the claimed convex hull, whereas `(0, 0)` is unachievable
   (`not_isMACCAchievable_zero_zero`, `not_isMACCAchievable_unrepaired_tDesign_convexHull`,
@@ -101,6 +100,7 @@ lemma injective_into_zmod {I : Type*} [Fintype I] {p : ℕ} (hcard : Fintype.car
 
 /-- Vandermonde MDS-compressed MACC scheme built from a candidate delivery array `Q` over message
 labels `I` and per-user locally reconstructible subsets `knownSet u` of size at least `s'`. -/
+@[nolint defsWithUnderscore]
 noncomputable def maccSchemeOfCandidatePDAMDS {L K Γ N F s' : ℕ} {row X usr I Fq : Type*}
     [Fintype row] [Fintype X] [Fintype usr] [Fintype I] [DecidableEq I] [Field Fq]
     {B : usr → Finset X} (C : NodePlacementArray row X) (Q : Matrix row usr (PDAEntry I))
@@ -190,6 +190,7 @@ lemma node_mem_ratio_eq {Γ L t g N : ℕ} (htL : t ≤ L) (hg : 1 ≤ g) (hgΓ 
   rw [hfrac]
 
 /-- User-delivery array for a `t-(Γ, L, 1)`-design restricted to `TDesignValidMsg B_set t g`. -/
+@[nolint defsWithUnderscore]
 noncomputable def tDesignValidCandidatePDA {X : Type*} [Fintype X] [DecidableEq X] {t Γ L g : ℕ}
     (hg : 1 ≤ g) {B_set : Finset (Finset X)} (hB : B_set.IsTDesign t Γ L 1) :
     Matrix (TDesignRow X g L t) B_set (PDAEntry (TDesignValidMsg B_set t g)) :=
@@ -230,6 +231,7 @@ private lemma tDesign_hC3 {X : Type*} [Fintype X] [DecidableEq X] {t Γ L g : �
 
 /-- Valid multicast message labels `S` locally reconstructible by user `B` via
 `t + 1 ≤ #(S.1 ∩ B.1) < t + g`. -/
+@[nolint defsWithUnderscore]
 noncomputable def tDesignKnownSet {X : Type*} [Fintype X] [DecidableEq X]
     (B_set : Finset (Finset X)) (t g : ℕ) (B : B_set) : Finset (TDesignValidMsg B_set t g) :=
   Finset.univ.filter fun S ↦ t + 1 ≤ #(S.1 ∩ B.1) ∧ #(S.1 ∩ B.1) < t + g
@@ -272,6 +274,7 @@ private lemma card_validMsg_le_prime {X : Type*} [Fintype X] [DecidableEq X] {t 
 
 /-- Explicit `(Γ.choose g * L.choose t)`-division Vandermonde MDS-compressed MACC scheme over
 `ZMod p` for any prime `p > 2 ^ Γ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def tDesignMDSMACCScheme {X : Type*} [Fintype X] [DecidableEq X] {t Γ L N g p : ℕ}
     [Fact p.Prime] {B_set : Finset (Finset X)} (hB : B_set.IsTDesign t Γ L 1)
     (ht : 1 ≤ t) (htL : t ≤ L) (hg : 1 ≤ g) (hgL : g ≤ Γ - L) (hN : 0 < N) (hp : 2 ^ Γ < p) :
@@ -364,6 +367,7 @@ theorem not_isMACCAchievable_unrepaired_tDesign_convexHull {X : Type*} [Fintype 
     (subset_convexHull ℝ _ ⟨⟨0, Nat.succ_pos _⟩, by simp [tDesignLoad_zero_of_isTDesign hB]⟩))
 
 /-- Complete `2-(4, 2, 1)` block design on `Fin 4`, consisting of all `6` two-element subsets. -/
+@[nolint defsWithUnderscore]
 def completeTwoFourBlocks : Finset (Finset (Fin 4)) :=
   (Finset.univ : Finset (Fin 4)).powersetCard 2
 
@@ -384,6 +388,7 @@ theorem not_isMACCAchievable_unrepaired_completeTwoFour :
 
 /-- Repaired memory-load anchor sequence for a `t-(Γ, L, 1)`-design MACC system: `(0, min K N)` at
 `g = 0` and `((g / Γ) * N, tDesignLoad Γ L t K g)` for `1 ≤ g ≤ Γ - L`. -/
+@[nolint defsWithUnderscore]
 noncomputable def tDesignMACCAnchor (Γ L t K N : ℕ) (g : Fin (Γ - L + 1)) : ℝ × ℝ :=
   if g.1 = 0 then (0, ((min K N : ℕ) : ℝ))
   else ((g.1 : ℝ) / (Γ : ℝ) * (N : ℝ), tDesignLoad Γ L t K g.1)

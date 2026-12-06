@@ -18,6 +18,7 @@ import Mathlib.MeasureTheory.Function.LpSeminorm.LpNorm
 import Papers.arxiv_2303_01981.Foundations
 import TauCeti.MeasureTheory.Function.Lp.LIntegralRpow
 import TauCeti.MeasureTheory.Function.Lp.Norm
+import TauCeti.MeasureTheory.Measure.Haar.EuclideanSpace
 
 /-!
 # Strictness Benchmarks, Non-Vacuity Witnesses, and Morrey–BMO Counterexamples
@@ -30,27 +31,28 @@ Morrey–$\mathrm{BMO}$ interpolation regime.
 
 ## Main declarations
 
-* `Papers.«arxiv-2303.01981».radialWeakLpWitness`, `memWeakLp_radialWeakLpWitness`,
+* `Papers.arxiv_2303_01981.radialWeakLpWitness`, `memWeakLp_radialWeakLpWitness`,
   `weakLpNorm_radialWeakLpWitness`, `not_memLp_radialWeakLpWitness`: the radial power benchmark
   $F(x) = \|x\|^{-n/p}$ belongs to $WL^p(\mathbb{R}^n) \setminus L^p(\mathbb{R}^n)$ for $n \ge 1$
   and $1 \le p < \infty$, with $\|F\|_{WL^p} = |B(0, 1)|^{1/p}$.
-* `Papers.«arxiv-2303.01981».memCubeBMO_log_norm`, `not_memLp_top_log_norm`,
+* `Papers.arxiv_2303_01981.memCubeBMO_log_norm`, `not_memLp_top_log_norm`,
   `memCubeBMO_abs_log_norm_rpow_iff`: $x \mapsto \log \|x\|$ belongs to
   $\mathrm{BMO}(\mathbb{R}^n) \setminus L^\infty(\mathbb{R}^n)$ for $n \ge 1$, and for
   $\delta \ge 0$ the power $x \mapsto |\log \|x\||^\delta$ belongs to $\mathrm{BMO}(\mathbb{R}^n)$
   if and only if $\delta \le 1$.
-* `Papers.«arxiv-2303.01981».truncNegLogNorm`, `memCubeBMO_truncNegLogNorm`,
+* `Papers.arxiv_2303_01981.truncNegLogNorm`, `memCubeBMO_truncNegLogNorm`,
   `not_memLp_top_truncNegLogNorm`, `memLp_truncNegLogNorm`, `memCubeMorrey_truncNegLogNorm`,
   `exists_cubeMorreyNorm_truncNegLogNorm_le`, `exists_le_cubeMorreyNorm_truncNegLogNorm`: the
   radially symmetric function $f(x) = \max(0, -\log \|x\|)$ lies in
   $(L^p(\mathbb{R}^n) \cap L^{p,\kappa}(\mathbb{R}^n) \cap \mathrm{BMO}(\mathbb{R}^n))
   \setminus L^\infty(\mathbb{R}^n)$ and satisfies $\|f\|_{L^{q,\kappa}} \asymp (1 - \kappa)^{-1}$
   uniformly as $\kappa \to 1^-$.
-* `Papers.«arxiv-2303.01981».paperMorreyBMOConst`, `exists_memCubeBMO_indicator_norm_gt_two_mul`,
+* `Papers.arxiv_2303_01981.paperMorreyBMOConst`, `exists_memCubeBMO_indicator_norm_gt_two_mul`,
   `not_memCubeBMO_indicator_truncNegLogNorm`, `not_exists_kappa_indep_morrey_bmo_const`,
-  `exists_counterexample_paperMorreyBMOConst`, `not_exists_kappa_indep_morrey_bmo_bilinear_const`:
-  explicit counterexamples on `EuclideanSpace ℝ (Fin n)` to cube-cutoff stability in $\mathrm{BMO}$
-  and to $\kappa$-independence of Morrey–$\mathrm{BMO}$ interpolation and bilinear constants.
+  `exists_counterexample_paperMorreyBMOConst`, `not_exists_kappa_indep_morrey_bmo_bilinear_const`,
+  `not_exists_kappa_indep_morrey_bmo_bilinear_geom_const`: explicit counterexamples on
+  `EuclideanSpace ℝ (Fin n)` to cube-cutoff stability in $\mathrm{BMO}$ and to $\kappa$-independence
+  of Morrey–$\mathrm{BMO}$ interpolation and bilinear constants.
 
 ## Source correspondence
 
@@ -59,7 +61,8 @@ Morrey–$\mathrm{BMO}$ interpolation regime.
   `weakLpNorm_radialWeakLpWitness`, `not_memLp_radialWeakLpWitness`.
 * `main.tex` (`arXiv:2303.01981v1`), Section 1, Remark 1.2
   (lines 133–135): `memCubeBMO_log_norm`, `not_memLp_top_log_norm`,
-  `memCubeBMO_abs_log_norm_rpow_iff`.
+  `memCubeBMO_abs_log_norm_rpow_iff` (interpreting $(\log |x|)^\delta$ as $|\log \|x\||^\delta$
+  so real powers are well-defined on $\{\|x\| < 1\}$ for all $\delta \ge 0$).
 * `main.tex` (`arXiv:2303.01981v1`), Subsection 2.2, Theorem 2.10
   (lines 462–625), equation (2.9) (lines 571–585), and the
   Morrey–BMO bilinear estimates (lines 656–669): `paperMorreyBMOConst` and the $\kappa \to 1^-$
@@ -84,7 +87,8 @@ $|f_{\mathcal{R}}| \cdot |\mathcal{R} \setminus Q|$.
    $\kappa$-independent constant—in particular not `paperMorreyBMOConst p q n`—bounds the
    Morrey–$\mathrm{BMO}$ interpolation or bilinear inequalities on $\kappa \in (0, 1)$
    (`not_exists_kappa_indep_morrey_bmo_const`, `exists_counterexample_paperMorreyBMOConst`,
-   `not_exists_kappa_indep_morrey_bmo_bilinear_const`).
+   `not_exists_kappa_indep_morrey_bmo_bilinear_const`,
+   `not_exists_kappa_indep_morrey_bmo_bilinear_geom_const`).
 -/
 
 public section
@@ -173,6 +177,7 @@ section WeakLpStrictness
 
 /-- The radial benchmark function $x \mapsto \|x\|^{-n/p}$ on `EuclideanSpace ℝ (Fin n)`
 witnessing the strictness of the inclusion $L^p(\mathbb{R}^n) \subset WL^p(\mathbb{R}^n)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def radialWeakLpWitness (n : ℕ) (p : ℝ) (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   ‖x‖ ^ (-(n : ℝ) / p)
 
@@ -769,6 +774,7 @@ section Counterexamples
 
 /-- The $\kappa$-independent constant formula stated in the source paper for the Morrey–BMO
 interpolation inequality on $\mathbb{R}^n$. -/
+@[nolint defsWithUnderscore]
 noncomputable def paperMorreyBMOConst (p q : ℝ) (n : ℕ) : ℝ :=
   (q / (q - p) + (2 : ℝ) ^ ((n : ℝ) * q / p) +
     (2 : ℝ) ^ (((n + 1 : ℕ) : ℝ) * q) * Real.Gamma (q + 1) *
@@ -784,6 +790,7 @@ theorem paperMorreyBMOConst_def (p q : ℝ) (n : ℕ) :
 
 /-- The radially symmetric unbounded function $x \mapsto \max(0, -\log \|x\|)$ on
 `EuclideanSpace ℝ (Fin n)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def truncNegLogNorm (n : ℕ) (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   max 0 (-Real.log ‖x‖)
 
@@ -1404,6 +1411,34 @@ theorem not_exists_kappa_indep_morrey_bmo_bilinear_const {n : ℕ} {p : ℝ} (hn
   have hBδ_le : B * δ ≤ c₀ ^ 2 / 2 :=
     (mul_le_mul_of_nonneg_left (min_le_right _ _) hB_pos.le).trans_eq (by field_simp [hB_pos.ne'])
   linarith [sq_pos_of_pos hc₀_pos]
+
+/-- No constant `C` independent of $\kappa \in (0, 1)$ can satisfy the geometric-mean
+Morrey–$\mathrm{BMO}$ bilinear inequality
+`cubeMorreyNorm (F * G) p κ ≤ C * (cubeMorreyNorm F p κ * cubeBMONorm G *
+  (cubeMorreyNorm G p κ * cubeBMONorm F)) ^ ((1 : ℝ) / 2)` for `1 ≤ n` and `1 ≤ p`. -/
+theorem not_exists_kappa_indep_morrey_bmo_bilinear_geom_const {n : ℕ} {p : ℝ} (hn : 1 ≤ n)
+    (hp : 1 ≤ p) :
+    ¬ ∃ C : ℝ, ∀ κ : ℝ, 0 < κ → κ < 1 →
+      ∀ F G : EuclideanSpace ℝ (Fin n) → ℝ,
+        MemCubeMorrey F p κ → MemCubeBMO F → MemCubeMorrey G p κ → MemCubeBMO G →
+          cubeMorreyNorm (F * G) p κ ≤
+            C * (cubeMorreyNorm F p κ * cubeBMONorm G *
+              (cubeMorreyNorm G p κ * cubeBMONorm F)) ^ ((1 : ℝ) / 2) := by
+  rintro ⟨C, hC⟩
+  refine not_exists_kappa_indep_morrey_bmo_bilinear_const hn hp ⟨max C 0, ?_⟩
+  intro κ hκ0 hκ1 F G hFp hFbmo hGp hGbmo
+  set a : ℝ := cubeMorreyNorm F p κ * cubeBMONorm G
+  set b : ℝ := cubeMorreyNorm G p κ * cubeBMONorm F
+  have ha : 0 ≤ a := mul_nonneg (cubeMorreyNorm_nonneg _ _ _) (cubeBMONorm_nonneg _)
+  have hb : 0 ≤ b := mul_nonneg (cubeMorreyNorm_nonneg _ _ _) (cubeBMONorm_nonneg _)
+  have hgeom : (a * b) ^ ((1 : ℝ) / 2) ≤ a + b := by
+    rw [← Real.sqrt_eq_rpow]
+    exact Real.sqrt_le_iff.2 ⟨by positivity, by nlinarith⟩
+  calc cubeMorreyNorm (F * G) p κ
+      ≤ C * (a * b) ^ ((1 : ℝ) / 2) := hC κ hκ0 hκ1 F G hFp hFbmo hGp hGbmo
+    _ ≤ max C 0 * (a * b) ^ ((1 : ℝ) / 2) :=
+        mul_le_mul_of_nonneg_right (le_max_left C 0) (Real.rpow_nonneg (mul_nonneg ha hb) _)
+    _ ≤ max C 0 * (a + b) := mul_le_mul_of_nonneg_left hgeom (le_max_right C 0)
 
 end Counterexamples
 

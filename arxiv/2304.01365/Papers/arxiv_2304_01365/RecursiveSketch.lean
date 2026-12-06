@@ -57,7 +57,7 @@ Milenkovic, *"Finding a Burst of Positives via Nonadaptive Semiquantitative Grou
     $\mathbf{M}'[i]$ needed for the general window-dot analysis.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2304_01365
 
@@ -65,7 +65,7 @@ namespace Papers.arxiv_2304_01365
 
 /-- Repetition parameter $c_m = \frac{(\ell + 1)^m - 1}{\ell}$ appearing in the recursive
 measurement matrix $\mathbf{M}[h]$ for $s = \ell$. -/
-def recRepeatCount (ℓ m : ℕ) : ℕ := ((ℓ + 1) ^ m - 1) / ℓ
+@[expose] def recRepeatCount (ℓ m : ℕ) : ℕ := ((ℓ + 1) ^ m - 1) / ℓ
 
 private theorem dvd_pow_add_one_sub_one (ℓ m : ℕ) : ℓ ∣ (ℓ + 1) ^ m - 1 := by
   induction m with
@@ -98,7 +98,7 @@ theorem recRepeatCount_one {ℓ : ℕ} (hℓ : 0 < ℓ) : recRepeatCount ℓ 1 =
 
 /-- Recursive measurement matrix $\mathbf{M}[h]^\infty$ of size $h \times n$ for $s = \ell$, whose
 $r$-th row ($0 \le r < h$) is $\mathbf{m}\!\left(\frac{(\ell + 1)^{h - r} - 1}{\ell}\right)$. -/
-def recMeas (n ℓ : ℕ) (T : Thresholds ℓ n) (h : ℕ) : Fin h → Fin n → ℕ :=
+@[expose] def recMeas (n ℓ : ℕ) (T : Thresholds ℓ n) (h : ℕ) : Fin h → Fin n → ℕ :=
   fun r ↦ repeatMeas n (recRepeatCount ℓ (h - r.1)) ℓ T 0
 
 @[simp]
@@ -112,7 +112,9 @@ theorem isBinaryMatrix_recMeas (n ℓ : ℕ) (T : Thresholds ℓ n) (h : ℕ) :
 /-- Base case of the recursive construction: $\mathbf{M}[1]^\infty = \mathbf{m}(1)$. -/
 theorem recMeas_one {n ℓ : ℕ} (hℓ : 0 < ℓ) (T : Thresholds ℓ n) :
     recMeas n ℓ T 1 = repeatMeas n 1 ℓ T := by
-  ext r j; have hr : r = 0 := Fin.ext (by omega); subst hr; simp [recMeas, recRepeatCount_one hℓ]
+  ext r j; have hr : r = 0 := Fin.ext (by omega); subst hr
+  change recMeas n ℓ T 1 0 j = repeatMeas n 1 ℓ T 0 j
+  simp [recMeas, recRepeatCount_one hℓ]
 
 /-- Recursive step of Equation (3):
 $\mathbf{M}[h + 1]^\infty = \begin{bmatrix}
@@ -121,10 +123,12 @@ $\mathbf{M}[h + 1]^\infty = \begin{bmatrix}
 theorem recMeas_succ (n ℓ : ℕ) (T : Thresholds ℓ n) (h : ℕ) (r : Fin (1 + h)) (j : Fin n) :
     recMeas n ℓ T (h + 1) ⟨r.1, by omega⟩ j =
       vcat (repeatMeas n (recRepeatCount ℓ (h + 1)) ℓ T) (recMeas n ℓ T h) r j := by
-  simp only [vcat_apply, recMeas_apply]
+  have hL : recMeas n ℓ T (h + 1) ⟨r.1, by omega⟩ j =
+      repeatMeas n (recRepeatCount ℓ (h + 1 - r.1)) ℓ T 0 j := rfl
+  rw [hL, vcat_apply]
   split_ifs with hr
   · simp [show r.1 = 0 by omega]
-  · simp [show h + 1 - r.1 = h - (r.1 - 1) by omega]
+  · simp [recMeas_apply, show h + 1 - r.1 = h - (r.1 - 1) by omega]
 
 /-- **Lemma 2**: For $s = \ell \ge 1$ and $\eta_\ell \le \ell$, the recursive
 measurement matrix $\mathbf{M}[h]^\infty = \text{recMeas } n \ell T h$ produces the quantized
@@ -173,7 +177,8 @@ def satBottomRow (n ℓ : ℕ) : Fin 1 → Fin n → ℕ :=
 @[simp]
 theorem satBottomRow_apply (n ℓ : ℕ) (r : Fin 1) (j : Fin n) :
     satBottomRow n ℓ r j =
-      if j.1 < ℓ then 0 else if (j.1 - ℓ) % (2 * (ℓ + 1)) < ℓ + 1 then 1 else 0 := rfl
+      if j.1 < ℓ then 0 else if (j.1 - ℓ) % (2 * (ℓ + 1)) < ℓ + 1 then 1 else 0 := by
+  rfl
 
 theorem isBinaryMatrix_satBottomRow (n ℓ : ℕ) : IsBinaryMatrix (satBottomRow n ℓ) := by
   intro r j; simp only [satBottomRow_apply]
@@ -306,7 +311,7 @@ theorem minMeasFixed_saturation_eq_length_le {n ℓ : ℕ} (hℓ : 0 < ℓ) (h�
 /-- Half-width sequence $H_i = \frac{w(\mathbf{M}'[i])}{2}$ of the modified recursive sketch
 matrix $\mathbf{M}'[i]$: $H_0 = \ell + 1$ and
 $H_{i + 1} = (s + 1) H_i - s ((H_i - 1) \bmod \ell)$. -/
-def sketchHalfWidth (s ℓ : ℕ) : ℕ → ℕ
+@[expose] def sketchHalfWidth (s ℓ : ℕ) : ℕ → ℕ
   | 0 => ℓ + 1
   | i + 1 =>
     let H := sketchHalfWidth s ℓ i
@@ -400,7 +405,7 @@ theorem sketchHalfWidth_succ_eq (s ℓ i : ℕ) :
   omega
 
 /-- Column index map for the lower $i$ rows of $\mathbf{M}'[i + 1]$ in terms of $\mathbf{M}'[i]$. -/
-def stepBottomIdxVal (s ℓ i j : ℕ) : ℕ :=
+@[expose] def stepBottomIdxVal (s ℓ i j : ℕ) : ℕ :=
   let H := sketchHalfWidth s ℓ i; let r_rem := (H - 1) % ℓ; let L := H - r_rem
   if j < 2 * H - r_rem then j
   else if j < r_rem + 2 * s * L then r_rem + (j - r_rem) % (2 * L)
@@ -422,7 +427,7 @@ theorem stepBottomIdxVal_lt {s ℓ i j : ℕ} (hj : j < 2 * sketchHalfWidth s �
 
 /-- Top row $\left[\mathbf{0}^{\alpha \bmod \ell}, \mathbf{m}(\lfloor \alpha / \ell \rfloor),
 \mathbf{0}^{\alpha \bmod \ell}\right]$ of $\mathbf{M}'[i + 1]$, where $\alpha = H_i - 1$. -/
-def sketchTopRow (s ℓ : ℕ) {n : ℕ} (T : Thresholds s n) (i : ℕ) :
+@[expose] def sketchTopRow (s ℓ : ℕ) {n : ℕ} (T : Thresholds s n) (i : ℕ) :
     Fin 1 → Fin (2 * sketchHalfWidth s ℓ (i + 1)) → ℕ :=
   fun r j ↦
     let H := sketchHalfWidth s ℓ i; let r_rem := (H - 1) % ℓ; let q := (H - 1) / ℓ
@@ -444,7 +449,7 @@ theorem sketchTopRow_apply (s ℓ : ℕ) {n : ℕ} (T : Thresholds s n) (i : ℕ
 /-- Column transformation $\left[\mathbf{M}'_r[i], (\mathbf{M}'_{lr}[i])^{s - 1},
 \mathbf{M}'_l[i]\right]$ forming the lower $i$ rows of $\mathbf{M}'[i + 1]$ from
 $\mathbf{M}'[i]$. -/
-def stepBottomCols (s ℓ i : ℕ) (M : Fin i → Fin (2 * sketchHalfWidth s ℓ i) → ℕ) :
+@[expose] def stepBottomCols (s ℓ i : ℕ) (M : Fin i → Fin (2 * sketchHalfWidth s ℓ i) → ℕ) :
     Fin i → Fin (2 * sketchHalfWidth s ℓ (i + 1)) → ℕ :=
   fun r j ↦ M r ⟨stepBottomIdxVal s ℓ i j.1, stepBottomIdxVal_lt j.2⟩
 
@@ -454,7 +459,7 @@ theorem stepBottomCols_apply (s ℓ i : ℕ) (M : Fin i → Fin (2 * sketchHalfW
     stepBottomCols s ℓ i M r j = M r ⟨stepBottomIdxVal s ℓ i j.1, stepBottomIdxVal_lt j.2⟩ := rfl
 
 /-- Modified recursive sketch matrix $\mathbf{M}'[i]$ of size $i \times (2 H_i)$. -/
-def recSketchMod (s ℓ : ℕ) {n : ℕ} (T : Thresholds s n) :
+@[expose] def recSketchMod (s ℓ : ℕ) {n : ℕ} (T : Thresholds s n) :
     (i : ℕ) → Fin i → Fin (2 * sketchHalfWidth s ℓ i) → ℕ
   | 0 => fun r ↦ Fin.elim0 r
   | i + 1 =>
@@ -493,7 +498,7 @@ theorem isBinaryMatrix_recSketchMod (s ℓ : ℕ) {n : ℕ} (T : Thresholds s n)
 
 /-- The General Sketch measurement matrix $\mathbf{K}$ of size $h \times n$, obtained by truncating
 $\mathbf{M}'[h]$ to $n$ columns. -/
-def generalSketchMatrix (n ℓ : ℕ) {s : ℕ} (T : Thresholds s n) (h : ℕ) :
+@[expose] def generalSketchMatrix (n ℓ : ℕ) {s : ℕ} (T : Thresholds s n) (h : ℕ) :
     Fin h → Fin n → ℕ :=
   periodicCols n (recSketchMod s ℓ T h)
 
@@ -642,5 +647,8 @@ theorem recSketchMod_one_apply {s ℓ n : ℕ} (T : Thresholds s n) (hℓ : 0 < 
   split_ifs with hlt
   · exact hfn (ℓ / ℓ) hq0 hlt
   · exact absurd (by rw [hq0]; exact h2) hlt
+
+attribute [nolint defsWithUnderscore] recRepeatCount recMeas satBottomRow satExactMatrix
+  sketchHalfWidth stepBottomIdxVal sketchTopRow stepBottomCols recSketchMod generalSketchMatrix
 
 end Papers.arxiv_2304_01365

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kirpa Garg, Sartaj Ul Hasan, Pantelimon
    Stanica, "The differential properties of certain permutation polynomials over finite fields",
-   arXiv:2310.20205 (v1), https://arxiv.org/abs/2310.20205, DOI:
+   arXiv:2310.20205 (v2), https://arxiv.org/abs/2310.20205, DOI:
    https://doi.org/10.1142/S012905412550008X. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -61,9 +61,9 @@ axioms:
 
 ## Source correspondence
 
-* Lemma 2.6 (`\label{L04}`, `main.tex`, lines 204–212):
+* Lemma 2.6 (`main.tex`, lines 204–212):
   `Papers.arxiv_2310_20205.isPermutation_permPolyT6`.
-* Theorem 4.1(1) (`\label{T6}`, `main.tex`, lines 963–969,
+* Theorem 4.1(1) (`main.tex`, lines 963–969,
   1011–1087): `Papers.arxiv_2310_20205.isPcN_permPolyT6_subfield`.
 
 ## Formalization notes

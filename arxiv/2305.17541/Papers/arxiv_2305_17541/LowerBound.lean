@@ -25,14 +25,14 @@ This module formalizes Section 5 (The Lower Bound, including Theorem 1, Theorem 
 of Todd Bichoupan, *"Minimal Posets with Prescribed Maximal Chain Cardinalities"*
 (`arXiv:2305.17541v1`):
 
-1. **Lower bound (`\label{LB}`, Theorem 1)**:
+1. **Lower bound (Theorem 1)**:
    fixing a maximum-cardinality chain `M` of cardinality `S.sup`, every maximal chain `C` is
    uniquely determined by `C \ M`, yielding `S.card ≤ 2 ^ (Fintype.card P - S.sup)`,
    `Nat.clog 2 S.card ≤ Fintype.card P - S.sup`, and
    `(S.sup : ℝ) + Real.logb 2 S.card ≤ Fintype.card P`
    (`card_maxChainCardMultiset_le_two_pow`, `clog_card_maxChainCardMultiset_le`,
    `sup_add_logb_card_maxChainCardMultiset_le`).
-2. **Sharpness via ordinal sums (`\label{Sums}`, Theorem 2)**:
+2. **Sharpness via ordinal sums (Theorem 2)**:
    for `k : ℕ` and `a : Fin k → ℕ`, the Grätzer ordinal sum `LowerBoundSharpPoset k a` of
    summands `Fin (a i + 1) ⊕ Unit` has cardinality `2 * k + ∑ i, a i`, realizes
    `prescribedSumsMultiset k a` of cardinality `2 ^ k` and supremum `k + ∑ i, a i`, is minimal
@@ -68,14 +68,14 @@ of Todd Bichoupan, *"Minimal Posets with Prescribed Maximal Chain Cardinalities"
 ## Source correspondence
 
 - `arXiv:2305.17541v1`, Section 5 (The Lower Bound):
-  - Theorem 1 (`\label{LB}`): `card_maxChainCardMultiset_le_two_pow`,
+  - Theorem 1: `card_maxChainCardMultiset_le_two_pow`,
     `clog_card_maxChainCardMultiset_le`, `sup_add_logb_card_maxChainCardMultiset_le`.
-  - Theorem 2 (`\label{Sums}`): `subsetSumsMultiset`, `prescribedSumsMultiset`,
+  - Theorem 2: `subsetSumsMultiset`, `prescribedSumsMultiset`,
     `LowerBoundSharpPoset`, `card_lowerBoundSharpPoset`,
     `maxChainCardMultiset_lowerBoundSharpPoset`, `isMinCardPosetFor_lowerBoundSharpPoset`,
     `card_lowerBoundSharpPoset_eq_sup_add_clog`, `card_lowerBoundSharpPoset_eq_sup_add_logb`,
     `exists_poset_lowerBound_sharp`.
-  - Figure 2 (`\label{FigLB}`): `figLBWeights`, `figLBMultiset`,
+  - Figure 2: `figLBWeights`, `figLBMultiset`,
     `card_lowerBoundSharpPoset_figLB`, `maxChainCardMultiset_lowerBoundSharpPoset_figLB`,
     `isMinCardPosetFor_lowerBoundSharpPoset_figLB`.
 -/
@@ -90,7 +90,7 @@ namespace Papers.arxiv_2305_17541
 
 section LowerBound
 
-/-- **Theorem 1 (`\label{LB}`, exponential form)**: for any finite partial order `P`,
+/-- **Theorem 1 (exponential form)**: for any finite partial order `P`,
 `(maxChainCardMultiset P).card ≤ 2 ^ (Fintype.card P - (maxChainCardMultiset P).sup)`. -/
 theorem card_maxChainCardMultiset_le_two_pow (P : Type*) [PartialOrder P] [Fintype P] :
     (maxChainCardMultiset P).card ≤
@@ -145,14 +145,14 @@ theorem card_maxChainCardMultiset_le_two_pow (P : Type*) [PartialOrder P] [Finty
   rw [Finset.card_powerset, Finset.card_sdiff_of_subset (Finset.subset_univ M), Finset.card_univ,
     hMcard]
 
-/-- **Theorem 1 (`\label{LB}`, ceiling logarithm form)**: for any finite partial order `P`,
+/-- **Theorem 1 (ceiling logarithm form)**: for any finite partial order `P`,
 `Nat.clog 2 (maxChainCardMultiset P).card ≤ Fintype.card P - (maxChainCardMultiset P).sup`. -/
 theorem clog_card_maxChainCardMultiset_le (P : Type*) [PartialOrder P] [Fintype P] :
     Nat.clog 2 (maxChainCardMultiset P).card ≤
       Fintype.card P - (maxChainCardMultiset P).sup :=
   (Nat.clog_le_iff_le_pow Nat.one_lt_two).mpr (card_maxChainCardMultiset_le_two_pow P)
 
-/-- **Theorem 1 (`\label{LB}`, real logarithm form)**: for any finite partial order `P`,
+/-- **Theorem 1 (real logarithm form)**: for any finite partial order `P`,
 `((maxChainCardMultiset P).sup : ℝ) + Real.logb 2 (maxChainCardMultiset P).card ≤
 Fintype.card P`. -/
 theorem sup_add_logb_card_maxChainCardMultiset_le (P : Type*) [PartialOrder P] [Fintype P] :
@@ -187,6 +187,7 @@ theorem sup_add_logb_card_maxChainCardMultiset_le (P : Type*) [PartialOrder P] [
   linarith
 
 /-- Multiset `sums(a)` of all `2 ^ k` subset sums `∑ i ∈ J, a i` (`J ⊆ Fin k`). -/
+@[nolint defsWithUnderscore]
 def subsetSumsMultiset (k : ℕ) (a : Fin k → ℕ) : Multiset ℕ :=
   (Finset.univ : Finset (Finset (Fin k))).val.map fun J ↦ ∑ i ∈ J, a i
 
@@ -202,7 +203,8 @@ theorem mem_subsetSumsMultiset_iff {k : ℕ} {a : Fin k → ℕ} {x : ℕ} :
   rw [subsetSumsMultiset_def, Multiset.mem_map]
   simp
 
-/-- Prescribed multiset `S = {k + x : x ∈ sums(a)}` of Theorem 2 (`\label{Sums}`). -/
+/-- Prescribed multiset `S = {k + x : x ∈ sums(a)}` of Theorem 2. -/
+@[nolint defsWithUnderscore]
 def prescribedSumsMultiset (k : ℕ) (a : Fin k → ℕ) : Multiset ℕ :=
   (subsetSumsMultiset k a).map (k + ·)
 
@@ -249,11 +251,13 @@ theorem sup_prescribedSumsMultiset (k : ℕ) (a : Fin k → ℕ) :
 
 /-- Elementary summand `P_i = Fin (m + 1) ⊕ Unit` in Theorem 2: a chain of `m + 1` elements
 together with one isolated incomparable element. -/
+@[nolint defsWithUnderscore]
 abbrev OrdinalSumSummand (m : ℕ) : Type :=
   Fin (m + 1) ⊕ Unit
 
 /-- Grätzer ordinal sum `∑_{i=0}^{k-1} (Fin (a i + 1) ⊕ Unit)` realizing
 `prescribedSumsMultiset k a` with minimal cardinality `2 * k + ∑ i, a i`. -/
+@[nolint defsWithUnderscore]
 abbrev LowerBoundSharpPoset (k : ℕ) (a : Fin k → ℕ) : Type :=
   _root_.Lex (Σ i : Fin k, OrdinalSumSummand (a i))
 
@@ -498,7 +502,7 @@ private def finsetEquivBoolFun (k : ℕ) : Finset (Fin k) ≃ (Fin k → Bool) w
   left_inv J := by ext i; simp
   right_inv f := by ext i; simp
 
-/-- **Theorem 2 (`\label{Sums}`, maximal-chain multiset)**: the maximal chain cardinalities of
+/-- **Theorem 2 (maximal-chain multiset)**: the maximal chain cardinalities of
 `LowerBoundSharpPoset k a` form the multiset `prescribedSumsMultiset k a`. -/
 theorem maxChainCardMultiset_lowerBoundSharpPoset (k : ℕ) (a : Fin k → ℕ) :
     maxChainCardMultiset (LowerBoundSharpPoset k a) = prescribedSumsMultiset k a := by
@@ -535,7 +539,7 @@ theorem maxChainCardMultiset_lowerBoundSharpPoset (k : ℕ) (a : Fin k → ℕ) 
     smul_eq_mul, mul_one, ← Finset.sum_filter]
   rw [show (Finset.univ.filter fun i : Fin k ↦ i ∈ J) = J by ext i; simp]
 
-/-- **Theorem 2 (`\label{Sums}`, minimality)**: for every `k : ℕ` and `a : Fin k → ℕ`,
+/-- **Theorem 2 (minimality)**: for every `k : ℕ` and `a : Fin k → ℕ`,
 `LowerBoundSharpPoset k a` is a minimal-cardinality poset realizing
 `prescribedSumsMultiset k a`. -/
 theorem isMinCardPosetFor_lowerBoundSharpPoset (k : ℕ) (a : Fin k → ℕ) :
@@ -557,7 +561,7 @@ theorem isMinCardPosetFor_lowerBoundSharpPoset (k : ℕ) (a : Fin k → ℕ) :
   rw [card_lowerBoundSharpPoset, two_mul, Nat.add_assoc]
   exact hk_add
 
-/-- **Theorem 2 (`\label{Sums}`, ceiling-log equality)**: for every `k : ℕ`,
+/-- **Theorem 2 (ceiling-log equality)**: for every `k : ℕ`,
 `LowerBoundSharpPoset k a` attains `S.sup + Nat.clog 2 S.card` with equality. -/
 theorem card_lowerBoundSharpPoset_eq_sup_add_clog (k : ℕ) (a : Fin k → ℕ) :
     Fintype.card (LowerBoundSharpPoset k a) =
@@ -566,7 +570,7 @@ theorem card_lowerBoundSharpPoset_eq_sup_add_clog (k : ℕ) (a : Fin k → ℕ) 
     Nat.clog_pow 2 k Nat.one_lt_two]
   omega
 
-/-- **Theorem 2 (`\label{Sums}`, real-log equality)**: for every `k : ℕ`,
+/-- **Theorem 2 (real-log equality)**: for every `k : ℕ`,
 `LowerBoundSharpPoset k a` attains `(S.sup : ℝ) + Real.logb 2 S.card` with equality. -/
 theorem card_lowerBoundSharpPoset_eq_sup_add_logb (k : ℕ) (a : Fin k → ℕ) :
     (Fintype.card (LowerBoundSharpPoset k a) : ℝ) =
@@ -577,7 +581,7 @@ theorem card_lowerBoundSharpPoset_eq_sup_add_logb (k : ℕ) (a : Fin k → ℕ) 
   rw [Real.logb_pow, Real.logb_self_eq_one (by norm_num), mul_one]
   ring
 
-/-- **Theorem 2 (`\label{Sums}`, existential form)**: for every positive integer `k` and
+/-- **Theorem 2 (existential form)**: for every positive integer `k` and
 weights `a : Fin k → ℕ`, there exists a nonempty finite partial order `P` realizing
 `S = prescribedSumsMultiset k a` whose cardinality attains
 `2 * k + ∑ i, a i = (S.sup : ℝ) + Real.logb 2 S.card` and minimizes poset cardinality for `S`. -/
@@ -597,13 +601,15 @@ theorem exists_poset_lowerBound_sharp (k : ℕ) (hk : 1 ≤ k) (a : Fin k → �
     card_lowerBoundSharpPoset_eq_sup_add_logb k a,
     isMinCardPosetFor_lowerBoundSharpPoset k a⟩
 
-/-- Weights `a = (1, 2, 4)` from Figure 2 (`\label{FigLB}`). -/
+/-- Weights `a = (1, 2, 4)` from Figure 2. -/
+@[nolint defsWithUnderscore]
 def figLBWeights : Fin 3 → ℕ := ![1, 2, 4]
 
 /-- Definitional unfolding of `figLBWeights`. -/
 lemma figLBWeights_def : figLBWeights = ![1, 2, 4] := by rfl
 
-/-- Prescribed multiset `{3, 4, 5, 6, 7, 8, 9, 10}` from Figure 2 (`\label{FigLB}`). -/
+/-- Prescribed multiset `{3, 4, 5, 6, 7, 8, 9, 10}` from Figure 2. -/
+@[nolint defsWithUnderscore]
 def figLBMultiset : Multiset ℕ := {3, 4, 5, 6, 7, 8, 9, 10}
 
 /-- Definitional unfolding of `figLBMultiset`. -/
@@ -613,19 +619,19 @@ theorem prescribedSumsMultiset_figLB :
     prescribedSumsMultiset 3 figLBWeights = figLBMultiset := by
   decide
 
-/-- Figure 2 (`\label{FigLB}`): `LowerBoundSharpPoset 3 ![1, 2, 4]` has cardinality `13`. -/
+/-- Figure 2: `LowerBoundSharpPoset 3 ![1, 2, 4]` has cardinality `13`. -/
 theorem card_lowerBoundSharpPoset_figLB :
     Fintype.card (LowerBoundSharpPoset 3 figLBWeights) = 13 := by
   rw [card_lowerBoundSharpPoset]
   decide
 
-/-- Figure 2 (`\label{FigLB}`): `LowerBoundSharpPoset 3 ![1, 2, 4]` has maximal chain
+/-- Figure 2: `LowerBoundSharpPoset 3 ![1, 2, 4]` has maximal chain
 cardinalities `{3, 4, 5, 6, 7, 8, 9, 10}`. -/
 theorem maxChainCardMultiset_lowerBoundSharpPoset_figLB :
     maxChainCardMultiset (LowerBoundSharpPoset 3 figLBWeights) = figLBMultiset := by
   rw [maxChainCardMultiset_lowerBoundSharpPoset, prescribedSumsMultiset_figLB]
 
-/-- Figure 2 (`\label{FigLB}`): `LowerBoundSharpPoset 3 ![1, 2, 4]` is a minimal-cardinality
+/-- Figure 2: `LowerBoundSharpPoset 3 ![1, 2, 4]` is a minimal-cardinality
 poset for `{3, 4, 5, 6, 7, 8, 9, 10}`. -/
 theorem isMinCardPosetFor_lowerBoundSharpPoset_figLB :
     IsMinCardPosetFor (LowerBoundSharpPoset 3 figLBWeights) figLBMultiset := by

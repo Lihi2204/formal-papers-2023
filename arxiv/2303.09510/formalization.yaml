@@ -39,11 +39,11 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
-    - "PaperLib.DirichletCharacter.re_eq_half_of_LFunction_eq_zero"
-    - "PaperLib.RiemannZeta.re_eq_half_of_eq_zero"
+    - propext
+    - Classical.choice
+    - Quot.sound
+    - PaperLib.DirichletCharacter.re_eq_half_of_LFunction_eq_zero
+    - PaperLib.RiemannZeta.re_eq_half_of_eq_zero
   sorry_count: 0
   sorry_in_definitions: 0
 

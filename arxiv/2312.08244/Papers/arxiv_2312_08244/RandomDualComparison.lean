@@ -37,7 +37,7 @@ and weight index spaces, and the finite-scale Gordon minimax comparison between 
 ## Source correspondence
 
 * `nncapsph2lay.tex` (`arXiv:2312.08244v1`):
-  `\label{sec:ubrdt}`, `\label{eq:ta15}`, `\label{eq:ta16}`, `\label{eq:ta17}`.
+  Section 2.1, Section 2.1.2 (concentration display), Eqs. (21)–(22).
 -/
 
 public section

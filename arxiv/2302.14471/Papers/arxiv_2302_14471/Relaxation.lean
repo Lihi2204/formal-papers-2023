@@ -60,7 +60,8 @@ lemma BnbNode.disjoint_oneSet_freeSet (nu : BnbNode n) : Disjoint nu.oneSet nu.f
 lemma BnbNode.union_sets_eq_univ (nu : BnbNode n) :
     nu.zeroSet ∪ nu.oneSet ∪ nu.freeSet = Finset.univ := by
   ext i
-  simp only [BnbNode.freeSet_def, Finset.mem_union, Finset.mem_sdiff, Finset.mem_univ, true_and]
+  simp only [BnbNode.freeSet_def nu, Finset.mem_union, Finset.mem_sdiff, Finset.mem_univ,
+    true_and]
   tauto
 
 lemma BnbNode.IsChildOf.isDescendantOf {nu' nu : BnbNode n} (h : nu'.IsChildOf nu) :

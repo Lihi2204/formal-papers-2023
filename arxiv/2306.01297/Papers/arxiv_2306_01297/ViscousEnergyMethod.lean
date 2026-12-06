@@ -50,7 +50,7 @@ Boundary Value Problems with Applications in Computational Fluid Dynamics" (`arX
   (`lemma:Matrixrelation_complemented`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -64,7 +64,7 @@ section ViscousDefinitions
 variable {k n : ℕ}
 
 /-- Viscous boundary surface integral `∮_{∂Ω} Uᵀ (n_i D_i) ds`. -/
-def viscousBoundaryFlux (Ω : Set (EuclideanSpace ℝ (Fin k)))
+@[expose] def viscousBoundaryFlux (Ω : Set (EuclideanSpace ℝ (Fin k)))
     (ρ : EuclideanSpace ℝ (Fin k) → ℝ)
     (D : Fin k → ℝ → EuclideanSpace ℝ (Fin k) → (Fin n → ℝ))
     (U : ℝ → EuclideanSpace ℝ (Fin k) → (Fin n → ℝ)) (t : ℝ) : ℝ :=
@@ -78,14 +78,14 @@ theorem viscousBoundaryFlux_def (Ω : Set (EuclideanSpace ℝ (Fin k)))
       ∫ x, U t x ⬝ᵥ (∑ i : Fin k, (-gradient ρ x i) • D i t x) ∂(surfaceMeasure Ω) := rfl
 
 /-- Quadratic mathematical (generalized) entropy `Φ(u) = (1/2) uᵀ P u`. -/
-def mathEntropy (P : Matrix (Fin n) (Fin n) ℝ) (u : Fin n → ℝ) : ℝ :=
+@[expose] def mathEntropy (P : Matrix (Fin n) (Fin n) ℝ) (u : Fin n → ℝ) : ℝ :=
   (u ⬝ᵥ (P *ᵥ u)) / 2
 
 theorem mathEntropy_def (P : Matrix (Fin n) (Fin n) ℝ) (u : Fin n → ℝ) :
     mathEntropy P u = (u ⬝ᵥ (P *ᵥ u)) / 2 := rfl
 
 /-- Mathematical entropy flux `Ψ_i(v, u) = uᵀ A_i(v) u`. -/
-def entropyFlux (A : Fin k → (Fin n → ℝ) → Matrix (Fin n) (Fin n) ℝ)
+@[expose] def entropyFlux (A : Fin k → (Fin n → ℝ) → Matrix (Fin n) (Fin n) ℝ)
     (v u : Fin n → ℝ) (i : Fin k) : ℝ :=
   u ⬝ᵥ (A i v *ᵥ u)
 

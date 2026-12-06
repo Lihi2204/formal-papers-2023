@@ -53,7 +53,7 @@ used in the proof of the main inequality.
 
 ## Source correspondence
 
-Formalizes Section 1 (Facts, Corollaries, and `\label{lemma:proof_heart}`)
+Formalizes Section 1 (Facts 4–6, Corollaries 7 and 9, and Lemma 8)
 and the function definitions $f, g, F_\lambda, G_\lambda$ of Kunal Marwaha, *A useful inequality
 of inverse hyperbolic tangent*, `arXiv:2305.18348v1`.
 
@@ -72,7 +72,7 @@ open Set
 
 /-- The trivariate sum $f(t_1, t_2, t_3) = \mathrm{artanh}(t_1) + \mathrm{artanh}(t_2) +
 \mathrm{artanh}(t_3)$. -/
-@[expose] noncomputable def artanhSum (t₁ t₂ t₃ : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def artanhSum (t₁ t₂ t₃ : ℝ) : ℝ :=
   Real.artanh t₁ + Real.artanh t₂ + Real.artanh t₃
 
 /-- Definitional formula for `artanhSum`. -/
@@ -86,7 +86,7 @@ lemma artanhSum_apply (t₁ t₂ t₃ : ℝ) :
 
 /-- The weighted combination $g(t_1, t_2, t_3) = (t_1 + t_2 + t_3 + t_1 t_2 t_3)\,
 f(t_1, t_2, t_3)$. -/
-@[expose] noncomputable def weightedArtanhSum (t₁ t₂ t₃ : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def weightedArtanhSum (t₁ t₂ t₃ : ℝ) : ℝ :=
   (t₁ + t₂ + t₃ + t₁ * t₂ * t₃) * artanhSum t₁ t₂ t₃
 
 /-- Definitional formula for `weightedArtanhSum`. -/
@@ -102,7 +102,7 @@ lemma weightedArtanhSum_apply (t₁ t₂ t₃ : ℝ) :
 /-- The $\lambda$-damped Möbius inverse hyperbolic tangent
 $F_\lambda(t_1, t_2, t_3) = \mathrm{artanh}\!\left(\frac{\lambda(t_1 + t_2 + t_3 + t_1 t_2 t_3)}
 {1 + \lambda(t_1 t_2 + t_2 t_3 + t_3 t_1)}\right)$. -/
-@[expose] noncomputable def mobiusArtanh (lam t₁ t₂ t₃ : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def mobiusArtanh (lam t₁ t₂ t₃ : ℝ) : ℝ :=
   Real.artanh (lam * (t₁ + t₂ + t₃ + t₁ * t₂ * t₃) /
     (1 + lam * (t₁ * t₂ + t₂ * t₃ + t₃ * t₁)))
 
@@ -121,7 +121,8 @@ lemma mobiusArtanh_apply (lam t₁ t₂ t₃ : ℝ) :
 
 /-- The weighted combination $G_\lambda(t_1, t_2, t_3) = (t_1 + t_2 + t_3 + t_1 t_2 t_3)\,
 F_\lambda(t_1, t_2, t_3)$. -/
-@[expose] noncomputable def weightedMobiusArtanh (lam t₁ t₂ t₃ : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def weightedMobiusArtanh (lam t₁ t₂ t₃ : ℝ) : ℝ :=
   (t₁ + t₂ + t₃ + t₁ * t₂ * t₃) * mobiusArtanh lam t₁ t₂ t₃
 
 /-- Definitional formula for `weightedMobiusArtanh`. -/

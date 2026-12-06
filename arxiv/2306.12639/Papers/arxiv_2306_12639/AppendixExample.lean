@@ -22,7 +22,7 @@ import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 # Rank Deficiency, Worked Appendix Example, and Numerical Table Consistency
 
 This module formalizes the rank-deficiency theorem, exact Appendix A.2 worked example, source
-discrepancies counterexamples, and Section 4 numerical table consistency checks for Buhler and
+discrepancy counterexamples, and Section 4 numerical table consistency checks for Buhler and
 Benson, *"Efficient Solution of Portfolio Optimization Problems via Dimension Reduction and
 Sparsification"* (`arXiv:2306.12639v1`), under standard Lean axioms:
 
@@ -73,30 +73,28 @@ Sparsification"* (`arXiv:2306.12639v1`), under standard Lean axioms:
 ## Source correspondence
 
 - `main.tex` (`arXiv:2306.12639v1`):
-  - Section : Equation (1) (line 227).
-  - Section : `Aᵀ w` MAD term (lines 351, 360).
-  - Section : correlation threshold domain and Equation
-    (line 373).
-  - Section : 75/25 train/test split and covariance rank-deficiency remark
-    (line 448).
-  - Section  and Section : Table 1 (, lines
-    473–492), Tables 3–6 (lines 545–604), and class proportions (line 780).
-  - Appendix : worked `5 × 4` price matrix, exact/rounded covariance matrices,
-    thresholding sequence `τ₁, …, τ₇`, and partial matrix completion (lines 880–1016).
+  - Section 1: Equation (1) (line 227).
+  - Section 2.2: `Aᵀ w` MAD term (lines 351, 360).
+  - Section 2.3: correlation threshold domain and Equation (7) (line 373).
+  - Section 3: 75/25 train/test split and covariance rank-deficiency remark (line 448).
+  - Section 4 and Section 5: Table 1 (lines 473–492), Tables 3–6 (lines 545–604), and class
+    proportions (line 780).
+  - Appendix A.2: worked `5 × 4` price matrix, exact/rounded covariance matrices, thresholding
+    sequence `τ₁, …, τ₇`, and partial matrix completion (lines 880–1016).
 
 ## Source notes
 
 1. Equation (1) (`main.tex` line 227) prints `p_{t-1,t}` in the numerator instead of `p_{t-1,j}`
    (`appendixEq1_erratum_separation`, `exists_printedEq1_ne_returnsMatrix`).
-2. Section  (`main.tex` lines 351, 360) prints `Aᵀ w` instead of `A w`, collapsing
+2. Section 2.2 (`main.tex` lines 351, 360) prints `Aᵀ w` instead of `A w`, collapsing
    to zero on uniform weights for `appendixReturnsExact`
    (`appendixReturnsExact_uniform_madRisk_erratum`).
-3. Appendix  (`main.tex` lines 904–910, 990–996) prints a two-decimal rounded
+3. Appendix A.2 (`main.tex` lines 904–910, 990–996) prints a two-decimal rounded
    covariance matrix `appendixCovPrinted` asserted to be positive semidefinite, whereas it is
    indefinite (`not_posSemidef_appendixCovPrinted`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2306_12639
 
@@ -340,8 +338,7 @@ noncomputable def appendixReturnsExact : Matrix (Fin 4) (Fin 4) ℝ :=
   returnsMatrix appendixPriceMatrix
 
 lemma appendixReturnsExact_def :
-    appendixReturnsExact = returnsMatrix appendixPriceMatrix :=
-  rfl
+    appendixReturnsExact = returnsMatrix appendixPriceMatrix := by rfl
 
 /-- Exact rational entries of `appendixReturnsExact`. -/
 theorem appendixReturnsExact_eq :
@@ -399,8 +396,7 @@ noncomputable def appendixCovExact : Matrix (Fin 4) (Fin 4) ℝ :=
   sampleCovMatrix appendixReturnsExact
 
 lemma appendixCovExact_def :
-    appendixCovExact = sampleCovMatrix appendixReturnsExact :=
-  rfl
+    appendixCovExact = sampleCovMatrix appendixReturnsExact := by rfl
 
 private noncomputable def appendixCovExactSpec : Matrix (Fin 4) (Fin 4) ℝ :=
   Matrix.of fun i j ↦ match i.1, j.1 with
@@ -433,15 +429,15 @@ theorem appendixCovExact_eq :
   fin_cases i <;> fin_cases j <;> norm_num
 
 /-- `appendixCovExact` is positive semidefinite (and symmetric). -/
-theorem posSemidef_appendixCovExact : appendixCovExact.PosSemidef :=
-  posSemidef_sampleCovMatrix appendixReturnsExact
+theorem posSemidef_appendixCovExact : appendixCovExact.PosSemidef := by
+  exact posSemidef_sampleCovMatrix appendixReturnsExact
 
 /-- Explicit null vector `![892060, -1752954, 233325, 1554350]` in the kernel of
 `appendixCovExact`. -/
 def appendixNullVec : Fin 4 → ℝ :=
   ![892060, -1752954, 233325, 1554350]
 
-lemma appendixNullVec_def : appendixNullVec = ![892060, -1752954, 233325, 1554350] := rfl
+lemma appendixNullVec_def : appendixNullVec = ![892060, -1752954, 233325, 1554350] := by rfl
 
 /-- `appendixNullVec` is nonzero. -/
 theorem appendixNullVec_ne_zero : appendixNullVec ≠ 0 := by
@@ -458,21 +454,21 @@ theorem appendixCovExact_mulVec_nullVec : appendixCovExact *ᵥ appendixNullVec 
 
 /-- Because `appendixReturnsExact` is `4 × 4` (and `appendixNullVec` spans a nontrivial kernel),
 `appendixCovExact` is not positive definite. -/
-theorem not_posDef_appendixCovExact : ¬ appendixCovExact.PosDef :=
-  not_posDef_sampleCovMatrix_of_card_le appendixReturnsExact le_rfl
+theorem not_posDef_appendixCovExact : ¬ appendixCovExact.PosDef := by
+  exact not_posDef_sampleCovMatrix_of_card_le appendixReturnsExact le_rfl
 
 /-- Separation on `appendixReturnsExact` for the `Aᵀ w` vs `A w` `L¹`-MAD expression: on the
 uniform portfolio `w = (1/4, 1/4, 1/4, 1/4)`, `madRisk (deviationMatrix appendixReturnsExact)ᵀ w`
 vanishes identically while `madRisk (deviationMatrix appendixReturnsExact) w = 1189 / 420 > 0`. -/
 theorem appendixReturnsExact_uniform_madRisk_erratum :
     let w : Fin 4 → ℝ := fun _ ↦ (4 : ℝ)⁻¹
-    w ∈ Optimization.piStdSimplex (Fin 4) ∧
+    w ∈ piStdSimplex (Fin 4) ∧
       madRisk (deviationMatrix appendixReturnsExact)ᵀ w = 0 ∧
       madRisk (deviationMatrix appendixReturnsExact) w = 1189 / 420 ∧
       0 < madRisk (deviationMatrix appendixReturnsExact) w := by
   intro w
-  have hw_mem : w ∈ Optimization.piStdSimplex (Fin 4) := by
-    rw [Optimization.mem_piStdSimplex_iff, ProbabilityTheory.isProbDist_iff]
+  have hw_mem : w ∈ piStdSimplex (Fin 4) := by
+    rw [mem_piStdSimplex_iff, isProbDist_iff]
     exact ⟨fun _ ↦ by norm_num [w], by simp [w]⟩
   have htrans : madRisk (deviationMatrix appendixReturnsExact)ᵀ w = 0 := by
     rw [madRisk_def]
@@ -496,53 +492,47 @@ noncomputable def appendixTau1 : ℝ :=
   |Matrix.covToCorr appendixCovExact 0 2|
 
 lemma appendixTau1_def :
-    appendixTau1 = |Matrix.covToCorr appendixCovExact 0 2| :=
-  rfl
+    appendixTau1 = |Matrix.covToCorr appendixCovExact 0 2| := by rfl
 
 /-- Second sorted unique correlation magnitude `|θ 0 1|` (`≈ 0.2148`) of `appendixCovExact`. -/
 noncomputable def appendixTau2 : ℝ :=
   |Matrix.covToCorr appendixCovExact 0 1|
 
 lemma appendixTau2_def :
-    appendixTau2 = |Matrix.covToCorr appendixCovExact 0 1| :=
-  rfl
+    appendixTau2 = |Matrix.covToCorr appendixCovExact 0 1| := by rfl
 
 /-- Third sorted unique correlation magnitude `|θ 0 3|` (`≈ 0.3791`) of `appendixCovExact`. -/
 noncomputable def appendixTau3 : ℝ :=
   |Matrix.covToCorr appendixCovExact 0 3|
 
 lemma appendixTau3_def :
-    appendixTau3 = |Matrix.covToCorr appendixCovExact 0 3| :=
-  rfl
+    appendixTau3 = |Matrix.covToCorr appendixCovExact 0 3| := by rfl
 
 /-- Fourth sorted unique correlation magnitude `|θ 1 3|` (`≈ 0.8212`) of `appendixCovExact`. -/
 noncomputable def appendixTau4 : ℝ :=
   |Matrix.covToCorr appendixCovExact 1 3|
 
 lemma appendixTau4_def :
-    appendixTau4 = |Matrix.covToCorr appendixCovExact 1 3| :=
-  rfl
+    appendixTau4 = |Matrix.covToCorr appendixCovExact 1 3| := by rfl
 
 /-- Fifth sorted unique correlation magnitude `|θ 2 3|` (`≈ 0.8995`) of `appendixCovExact`. -/
 noncomputable def appendixTau5 : ℝ :=
   |Matrix.covToCorr appendixCovExact 2 3|
 
 lemma appendixTau5_def :
-    appendixTau5 = |Matrix.covToCorr appendixCovExact 2 3| :=
-  rfl
+    appendixTau5 = |Matrix.covToCorr appendixCovExact 2 3| := by rfl
 
 /-- Sixth sorted unique correlation magnitude `|θ 1 2|` (`≈ 0.9305`) of `appendixCovExact`. -/
 noncomputable def appendixTau6 : ℝ :=
   |Matrix.covToCorr appendixCovExact 1 2|
 
 lemma appendixTau6_def :
-    appendixTau6 = |Matrix.covToCorr appendixCovExact 1 2| :=
-  rfl
+    appendixTau6 = |Matrix.covToCorr appendixCovExact 1 2| := by rfl
 
 /-- Seventh sorted unique correlation magnitude `1` (diagonal entries of `Matrix.covToCorr`). -/
 def appendixTau7 : ℝ := 1
 
-lemma appendixTau7_def : appendixTau7 = 1 := rfl
+lemma appendixTau7_def : appendixTau7 = 1 := by rfl
 
 /-- Exact strict ordering of all seven unique correlation magnitudes of `appendixCovExact`:
 `0 < appendixTau1 < appendixTau2 < appendixTau3 < appendixTau4 < appendixTau5 < appendixTau6 <
@@ -622,8 +612,8 @@ private noncomputable def appendixThresh5Spec : Matrix (Fin 4) (Fin 4) ℝ :=
 private noncomputable def appendixThresh6Spec : Matrix (Fin 4) (Fin 4) ℝ :=
   Matrix.diagonal fun i ↦ appendixCovExactSpec i i
 
-private lemma appendixCovExact_eq_spec : appendixCovExact = appendixCovExactSpec :=
-  appendixCovExact_eq
+private lemma appendixCovExact_eq_spec : appendixCovExact = appendixCovExactSpec := by
+  exact appendixCovExact_eq
 
 private lemma appendixCovExactSpec_ne_zero (i j : Fin 4) : appendixCovExactSpec i j ≠ 0 := by
   fin_cases i <;> fin_cases j <;> norm_num [appendixCovExactSpec]
@@ -691,40 +681,46 @@ private lemma appendixThresh_eq_spec_aux (tau : ℝ) (spec : Matrix (Fin 4) (Fin
   exact h h01 h12 h23 h34 h45 h56 h67 h7 i j
 
 private lemma appendixThresh1_eq_spec :
-    corrThresholdMatrix appendixCovExact appendixTau1 = appendixThresh1Spec :=
-  appendixThresh_eq_spec_aux appendixTau1 appendixThresh1Spec fun _ h12 h23 h34 h45 h56 h67 _ i j ↦
-    by fin_cases i <;> fin_cases j <;> simp only [appendixThresh1Spec, Matrix.of_apply] <;>
-      split_ifs <;> first | rfl | linarith | tauto
+    corrThresholdMatrix appendixCovExact appendixTau1 = appendixThresh1Spec := by
+  refine appendixThresh_eq_spec_aux appendixTau1 appendixThresh1Spec
+    fun _ h12 h23 h34 h45 h56 h67 _ i j ↦ ?_
+  fin_cases i <;> fin_cases j <;> simp only [appendixThresh1Spec, Matrix.of_apply] <;>
+    split_ifs <;> first | rfl | linarith | tauto
 
 private lemma appendixThresh2_eq_spec :
-    corrThresholdMatrix appendixCovExact appendixTau2 = appendixThresh2Spec :=
-  appendixThresh_eq_spec_aux appendixTau2 appendixThresh2Spec fun _ h12 h23 h34 h45 h56 h67 _ i j ↦
-    by fin_cases i <;> fin_cases j <;> simp only [appendixThresh2Spec, Matrix.of_apply] <;>
-      split_ifs <;> first | rfl | linarith | tauto
+    corrThresholdMatrix appendixCovExact appendixTau2 = appendixThresh2Spec := by
+  refine appendixThresh_eq_spec_aux appendixTau2 appendixThresh2Spec
+    fun _ h12 h23 h34 h45 h56 h67 _ i j ↦ ?_
+  fin_cases i <;> fin_cases j <;> simp only [appendixThresh2Spec, Matrix.of_apply] <;>
+    split_ifs <;> first | rfl | linarith | tauto
 
 private lemma appendixThresh3_eq_spec :
-    corrThresholdMatrix appendixCovExact appendixTau3 = appendixThresh3Spec :=
-  appendixThresh_eq_spec_aux appendixTau3 appendixThresh3Spec fun _ h12 h23 h34 h45 h56 h67 _ i j ↦
-    by fin_cases i <;> fin_cases j <;> simp only [appendixThresh3Spec, Matrix.of_apply] <;>
-      split_ifs <;> first | rfl | linarith | tauto
+    corrThresholdMatrix appendixCovExact appendixTau3 = appendixThresh3Spec := by
+  refine appendixThresh_eq_spec_aux appendixTau3 appendixThresh3Spec
+    fun _ h12 h23 h34 h45 h56 h67 _ i j ↦ ?_
+  fin_cases i <;> fin_cases j <;> simp only [appendixThresh3Spec, Matrix.of_apply] <;>
+    split_ifs <;> first | rfl | linarith | tauto
 
 private lemma appendixThresh4_eq_spec :
-    corrThresholdMatrix appendixCovExact appendixTau4 = appendixThresh4Spec :=
-  appendixThresh_eq_spec_aux appendixTau4 appendixThresh4Spec fun _ h12 h23 h34 h45 h56 h67 _ i j ↦
-    by fin_cases i <;> fin_cases j <;> simp only [appendixThresh4Spec, Matrix.of_apply,
-      Fin.ext_iff] <;> split_ifs <;> first | rfl | linarith | tauto
+    corrThresholdMatrix appendixCovExact appendixTau4 = appendixThresh4Spec := by
+  refine appendixThresh_eq_spec_aux appendixTau4 appendixThresh4Spec
+    fun _ h12 h23 h34 h45 h56 h67 _ i j ↦ ?_
+  fin_cases i <;> fin_cases j <;> simp only [appendixThresh4Spec, Matrix.of_apply,
+    Fin.ext_iff] <;> split_ifs <;> first | rfl | linarith | tauto
 
 private lemma appendixThresh5_eq_spec :
-    corrThresholdMatrix appendixCovExact appendixTau5 = appendixThresh5Spec :=
-  appendixThresh_eq_spec_aux appendixTau5 appendixThresh5Spec fun _ h12 h23 h34 h45 h56 h67 _ i j ↦
-    by fin_cases i <;> fin_cases j <;> simp only [appendixThresh5Spec, Matrix.of_apply,
-      Fin.ext_iff] <;> split_ifs <;> first | rfl | linarith | tauto
+    corrThresholdMatrix appendixCovExact appendixTau5 = appendixThresh5Spec := by
+  refine appendixThresh_eq_spec_aux appendixTau5 appendixThresh5Spec
+    fun _ h12 h23 h34 h45 h56 h67 _ i j ↦ ?_
+  fin_cases i <;> fin_cases j <;> simp only [appendixThresh5Spec, Matrix.of_apply,
+    Fin.ext_iff] <;> split_ifs <;> first | rfl | linarith | tauto
 
 private lemma appendixThresh6_eq_spec :
-    corrThresholdMatrix appendixCovExact appendixTau6 = appendixThresh6Spec :=
-  appendixThresh_eq_spec_aux appendixTau6 appendixThresh6Spec fun _ h12 h23 h34 h45 h56 h67 _ i j ↦
-    by fin_cases i <;> fin_cases j <;> simp only [appendixThresh6Spec, Matrix.diagonal_apply,
-      Fin.ext_iff] <;> split_ifs <;> first | rfl | linarith | tauto
+    corrThresholdMatrix appendixCovExact appendixTau6 = appendixThresh6Spec := by
+  refine appendixThresh_eq_spec_aux appendixTau6 appendixThresh6Spec
+    fun _ h12 h23 h34 h45 h56 h67 _ i j ↦ ?_
+  fin_cases i <;> fin_cases j <;> simp only [appendixThresh6Spec, Matrix.diagonal_apply,
+    Fin.ext_iff] <;> split_ifs <;> first | rfl | linarith | tauto
 
 /-- At threshold `appendixTau1`, `corrThresholdMatrix appendixCovExact appendixTau1` zeroes only
 `(0, 2)` and `(2, 0)` and fails positive semidefiniteness, witnessed by `![10, -15, -3, 20]` with
@@ -786,11 +782,9 @@ theorem appendixPartial1_eq_covExact :
     rw [corrPartialCompleteMatrix_def]
     refine partialCompleteMatrix_apply_mem appendixCovExact (Matrix.covToCorr appendixCovExact)
       appendixTau1 ?_ ?_
-    · change i ∈ activeOffDiagCols (corrThresholdMatrix appendixCovExact appendixTau1)
-      rw [hcols]
+    · rw [← corrThresholdMatrix_def, hcols]
       exact Finset.mem_univ i
-    · change j ∈ activeOffDiagCols (corrThresholdMatrix appendixCovExact appendixTau1)
-      rw [hcols]
+    · rw [← corrThresholdMatrix_def, hcols]
       exact Finset.mem_univ j
   exact ⟨hcols, heq, heq.symm ▸ posSemidef_appendixCovExact⟩
 
@@ -921,13 +915,15 @@ theorem activeOffDiagCols_and_partial4 :
         j ∈ activeOffDiagCols (corrThresholdMatrix appendixCovExact appendixTau4)
     · have h1 :=
         partialCompleteMatrix_apply_mem appendixCovExact (Matrix.covToCorr appendixCovExact)
-          appendixTau4 hmem.1 hmem.2
+          appendixTau4 (by rw [← corrThresholdMatrix_def]; exact hmem.1)
+          (by rw [← corrThresholdMatrix_def]; exact hmem.2)
       rw [hcols] at hmem
       rw [h1, appendixThresh3_eq_spec, appendixCovExact_eq_spec]
       fin_cases i <;> fin_cases j <;>
         simp [appendixThresh3Spec, appendixCovExactSpec] at hmem ⊢
     · have h1 := partialCompleteMatrix_apply_notMem appendixCovExact
-        (Matrix.covToCorr appendixCovExact) appendixTau4 hmem
+        (Matrix.covToCorr appendixCovExact) appendixTau4
+        (by rwa [← corrThresholdMatrix_def])
       rw [hcols] at hmem
       rw [h1, ← corrThresholdMatrix_def, appendixThresh4_eq_spec, appendixThresh3_eq_spec]
       fin_cases i <;> fin_cases j <;>
@@ -969,20 +965,20 @@ theorem activeOffDiagCols_and_partial4 :
 /-- Standalone positive-definiteness corollary for
 `corrPartialCompleteMatrix appendixCovExact appendixTau4`. -/
 theorem posDef_appendixPartial4 :
-    (corrPartialCompleteMatrix appendixCovExact appendixTau4).PosDef :=
-  activeOffDiagCols_and_partial4.2.2.1
+    (corrPartialCompleteMatrix appendixCovExact appendixTau4).PosDef := by
+      exact activeOffDiagCols_and_partial4.2.2.1
 
 /-- Standalone active off-diagonal column-set corollary at threshold `appendixTau4`. -/
 theorem activeOffDiagCols_appendixThresh4 :
-    activeOffDiagCols (corrThresholdMatrix appendixCovExact appendixTau4) = {1, 2, 3} :=
-  activeOffDiagCols_and_partial4.1
+    activeOffDiagCols (corrThresholdMatrix appendixCovExact appendixTau4) = {1, 2, 3} := by
+      exact activeOffDiagCols_and_partial4.1
 
 /-- Standalone identity `corrPartialCompleteMatrix appendixCovExact appendixTau4 =
 corrThresholdMatrix appendixCovExact appendixTau3`. -/
 theorem appendixPartial4_eq_thresh3 :
     corrPartialCompleteMatrix appendixCovExact appendixTau4 =
-      corrThresholdMatrix appendixCovExact appendixTau3 :=
-  activeOffDiagCols_and_partial4.2.1
+      corrThresholdMatrix appendixCovExact appendixTau3 := by
+        exact activeOffDiagCols_and_partial4.2.1
 
 /-- At threshold `appendixTau5`, `corrThresholdMatrix appendixCovExact appendixTau5` is positive
 definite (and hence positive semidefinite). -/
@@ -1090,8 +1086,7 @@ noncomputable def matlabLinspace (x y : ℝ) (n : ℕ) : Finset ℝ :=
 
 lemma matlabLinspace_def (x y : ℝ) (n : ℕ) :
     matlabLinspace x y n =
-      (Finset.range n).image fun k : ℕ ↦ x + (k : ℝ) * ((y - x) / ((n - 1 : ℕ) : ℝ)) :=
-  rfl
+      (Finset.range n).image fun k : ℕ ↦ x + (k : ℝ) * ((y - x) / ((n - 1 : ℕ) : ℝ)) := by rfl
 
 /-- Union of the nine `linspace` segments defining the `λ` grid in Table 1.
 -/
@@ -1116,8 +1111,7 @@ lemma table1LambdaGrid_def (maxLambda : ℝ) :
         matlabLinspace 21 60 81 ∪
         matlabLinspace 60 100 51 ∪
         matlabLinspace 100 200 71 ∪
-        matlabLinspace 200 maxLambda 81 :=
-  rfl
+        matlabLinspace 200 maxLambda 81 := by rfl
 
 private lemma card_matlabLinspace_of_lt (a b : ℝ) (hab : a < b) (n : ℕ) (hn : 2 ≤ n) :
     (matlabLinspace a b n).card = n := by
@@ -1253,18 +1247,31 @@ theorem table456_counts_and_proportions :
       (lpConfusionMatrix.posTotal : ℝ) / (lpConfusionMatrix.total : ℝ) < 17385 / 100000 ∧
       (82615 : ℝ) / 100000 < (lpConfusionMatrix.negTotal : ℝ) / (lpConfusionMatrix.total : ℝ) ∧
       (lpConfusionMatrix.negTotal : ℝ) / (lpConfusionMatrix.total : ℝ) < 82625 / 100000 := by
-  have h1 : lpConfusionMatrix.predPosTotal = 82 := by decide
-  have h2 : lstmConfusionMatrix.predPosTotal = 128 := by decide
-  have h3 : lpConfusionMatrix.posTotal = 65 := by decide
-  have h4 : lstmConfusionMatrix.posTotal = 65 := by decide
-  have h5 : lpConfusionMatrix.negTotal = 309 := by decide
-  have h6 : lstmConfusionMatrix.negTotal = 309 := by decide
-  have h7 : lpConfusionMatrix.total = 374 := by decide
-  have h8 : lstmConfusionMatrix.total = 374 := by decide
+  have h1 : lpConfusionMatrix.predPosTotal = 82 := by
+    simp [ConfusionMatrix.predPosTotal_def]
+  have h2 : lstmConfusionMatrix.predPosTotal = 128 := by
+    simp [ConfusionMatrix.predPosTotal_def]
+  have h3 : lpConfusionMatrix.posTotal = 65 := by
+    simp [ConfusionMatrix.posTotal_def]
+  have h4 : lstmConfusionMatrix.posTotal = 65 := by
+    simp [ConfusionMatrix.posTotal_def]
+  have h5 : lpConfusionMatrix.negTotal = 309 := by
+    simp [ConfusionMatrix.negTotal_def]
+  have h6 : lstmConfusionMatrix.negTotal = 309 := by
+    simp [ConfusionMatrix.negTotal_def]
+  have h7 : lpConfusionMatrix.total = 374 := by
+    simp [ConfusionMatrix.total_def]
+  have h8 : lstmConfusionMatrix.total = 374 := by
+    simp [ConfusionMatrix.total_def]
   refine ⟨h1, h2, h3, h4, h5, h6, h7, h8, ?_, ?_, ?_, ?_⟩ <;>
     · simp only [h3, h5, h7]
       norm_num
 
 end NumericalTableConsistency
+
+attribute [nolint defsWithUnderscore]
+  appendixPriceMatrix appendixReturnsExact appendixCovExact appendixNullVec
+  appendixTau1 appendixTau2 appendixTau3 appendixTau4 appendixTau5 appendixTau6 appendixTau7
+  appendixCovPrinted matlabLinspace table1LambdaGrid
 
 end Papers.arxiv_2306_12639

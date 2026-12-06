@@ -30,7 +30,7 @@ form (`condExpCoeff_completelyPositive_diag`).
 
 ## Source correspondence
 
-Formalizes Lemma `\label{lem:EN-cp}` of `arXiv:2307.11439v1`.
+Formalizes Lemma 2.6 of `arXiv:2307.11439v1`.
 
 ## Formalization Notes
 

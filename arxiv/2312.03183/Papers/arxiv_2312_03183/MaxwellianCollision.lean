@@ -25,29 +25,29 @@ import Mathlib.MeasureTheory.Integral.Prod
 
 This module formalizes the local Maxwellian distribution, its mass-density and first-moment
 Gaussian integrals, the Lagrange multiplier correspondence, and the exact reduction of the Enskog
-collision integral $J(f_e)$ in Section 4 (`\label{sec:LM}`, lines 386–491) of Shigeru Takata and
+collision integral $J(f_e)$ in Section 4 (lines 386–491) of Shigeru Takata and
 Aoto Takahashi, *Note on the summational invariant and corresponding local Maxwellian for the
 Enskog equation* (`arXiv:2312.03183`, `Note20231128.tex`).
 
 ## Main declarations
 
 * `rigidFlowVel`, `localMaxwellian`, `massDensity_localMaxwellian`,
-  `integral_inner_sub_localMaxwellian`: rigid-body flow velocity (`\eqref{eq:velocity}`), local
-  Maxwellian distribution $f_e$ (`\eqref{eq:Max}`), mass-density normalization, and first moment.
+  `integral_inner_sub_localMaxwellian`: rigid-body flow velocity (Eq. (13b)), local
+  Maxwellian distribution $f_e$ (Eq. (13a)), mass-density normalization, and first moment.
 * `maxwellianBeta`, `maxwellianMu`, `maxwellianLambda`, `maxwellianGamma`,
-  `log_localMaxwellian_eq_affineQuadInvariant`: Lagrange multipliers (`\eqref{eq:Lag}`).
+  `log_localMaxwellian_eq_affineQuadInvariant`: Lagrange multipliers (Eq. (14)).
 * `norm_sq_postVel_shift_eq`, `localMaxwellian_mul_postVel_eq`, `enskogLoss_eq_neg_alpha_integral`,
   `enskogCollision_localMaxwellian`: Maxwellian product conservation and collision integral
-  reduction (`\eqref{eq:20}`, `\eqref{eq:RHS}`, `\eqref{eq:Jfe}`).
+  reduction (Eq. (18), Eq. (16), Eq. (21)).
 * `gradVec`: Riesz gradient vector associated with a continuous linear functional on `Vec3`.
 
 ## Source correspondence
 
 * `Note20231128.tex` (`arXiv:2312.03183`):
-  - `\label{eq:LocalMax}`, `\label{eq:Lag}`
+  - Eq. (13), Eq. (14)
     (lines 386–411): `rigidFlowVel`, `localMaxwellian`, `maxwellianBeta`, `maxwellianMu`,
     `maxwellianLambda`, `maxwellianGamma`, `log_localMaxwellian_eq_affineQuadInvariant`.
-  - `\label{eq:RHS}`, `\label{eq:Jfe}` (lines 420–491):
+  - Eq. (16), Eq. (21) (lines 420–491):
     `norm_sq_postVel_shift_eq`, `localMaxwellian_mul_postVel_eq`,
     `enskogLoss_eq_neg_alpha_integral`, `enskogCollision_localMaxwellian`.
 
@@ -68,7 +68,7 @@ namespace Papers.arxiv_2312_03183
 /-! ### 1. Local Maxwellian, rigid-body flow, moments, and Lagrange multipliers -/
 
 /-- Rigid-body macroscopic flow velocity $\bm{v}(\bm{X}) = \bm{u} + \bm{X} \times \bm{\omega}$
-(`\eqref{eq:velocity}`). -/
+(Eq. (13b)). -/
 def rigidFlowVel (u ω X : Vec3) : Vec3 :=
   u + crossVec X ω
 
@@ -78,7 +78,7 @@ theorem rigidFlowVel_def (u ω X : Vec3) :
 
 /-- Local Maxwellian velocity distribution
 $f_e(\bm{X}, \bm{\xi}) = \frac{\rho}{(2\pi R T)^{3/2}}
-\exp\left(-\frac{\|\bm{\xi} - \bm{v}\|^2}{2 R T}\right)$ (`\eqref{eq:Max}`). -/
+\exp\left(-\frac{\|\bm{\xi} - \bm{v}\|^2}{2 R T}\right)$ (Eq. (13a)). -/
 def localMaxwellian (ρ R T : ℝ) (v ξ : Vec3) : ℝ :=
   (ρ / (2 * Real.pi * R * T) ^ ((3 : ℝ) / 2)) * Real.exp (-‖ξ - v‖ ^ 2 / (2 * R * T))
 
@@ -125,7 +125,7 @@ theorem integral_localMaxwellian (ρ : ℝ) {R T : ℝ} (hR : 0 < R) (hT : 0 < T
   rw [hπa]
   exact div_mul_cancel₀ ρ (Real.rpow_pos_of_pos h2πRT _).ne'
 
-/-- Macroscopic mass density (`\eqref{eq:density}`) of `localMaxwellian` recovers $\rho(\bm{X})$ at
+/-- Macroscopic mass density (Eq. (6)) of `localMaxwellian` recovers $\rho(\bm{X})$ at
 every point $\bm{X} \in \mathbb{R}^3$ without requiring $\rho(\bm{X}) > 0$. -/
 theorem massDensity_localMaxwellian (ρ_fn : Vec3 → ℝ) {R T : ℝ} (hR : 0 < R) (hT : 0 < T)
     (v : Vec3 → Vec3) (X : Vec3) :
@@ -213,18 +213,18 @@ theorem integral_inner_sub_localMaxwellian (ρ R T : ℝ) (v w : Vec3) :
   linarith
 
 /-- Scalar Lagrange multiplier $\beta = \ln\frac{\rho}{(2\pi R T)^{3/2}} - \frac{\|\bm{v}\|^2}{2RT}$
-(`\eqref{eq:Lag}`). -/
+(Eq. (14)). -/
 def maxwellianBeta (ρ R T : ℝ) (v : Vec3) : ℝ :=
   Real.log (ρ / (2 * Real.pi * R * T) ^ ((3 : ℝ) / 2)) - ‖v‖ ^ 2 / (2 * R * T)
 
-/-- Energy Lagrange multiplier $\mu = -\frac{1}{2RT}$ (`\eqref{eq:Lag}`). -/
+/-- Energy Lagrange multiplier $\mu = -\frac{1}{2RT}$ (Eq. (14)). -/
 def maxwellianMu (R T : ℝ) : ℝ := -1 / (2 * R * T)
 
-/-- Linear momentum Lagrange multiplier $\bm{\lambda} = \frac{\bm{u}}{RT}$ (`\eqref{eq:Lag}`). -/
+/-- Linear momentum Lagrange multiplier $\bm{\lambda} = \frac{\bm{u}}{RT}$ (Eq. (14)). -/
 def maxwellianLambda (R T : ℝ) (u : Vec3) : Vec3 := (1 / (R * T)) • u
 
 /-- Angular momentum Lagrange multiplier $\bm{\gamma} = -\frac{\bm{\omega}}{RT}$
-(`\eqref{eq:Lag}`). -/
+(Eq. (14)). -/
 def maxwellianGamma (R T : ℝ) (ω : Vec3) : Vec3 := -(1 / (R * T)) • ω
 
 theorem maxwellianBeta_def (ρ R T : ℝ) (v : Vec3) :
@@ -239,8 +239,8 @@ theorem maxwellianLambda_def (R T : ℝ) (u : Vec3) :
 theorem maxwellianGamma_def (R T : ℝ) (ω : Vec3) :
     maxwellianGamma R T ω = -(1 / (R * T)) • ω := by rfl
 
-/-- Exact logarithmic correspondence (`\eqref{eq:Lag}`, lines 401–407) between the rigid-flow local
-Maxwellian (`\eqref{eq:Max}`–`\eqref{eq:velocity}`) and `affineQuadInvariant` (`\eqref{eq:sum}`).
+/-- Exact logarithmic correspondence (Eq. (14), lines 401–407) between the rigid-flow local
+Maxwellian (Eq. (13a)–Eq. (13b)) and `affineQuadInvariant` (Eq. (12)).
 -/
 theorem log_localMaxwellian_eq_affineQuadInvariant {ρ : Vec3 → ℝ} {R T : ℝ}
     {u ω X : Vec3} (hρ : 0 < ρ X) (hR : 0 < R) (hT : 0 < T) (ξ : Vec3) :
@@ -264,9 +264,9 @@ theorem log_localMaxwellian_eq_affineQuadInvariant {ρ : Vec3 → ℝ} {R T : �
   field_simp [hRT_ne]
   ring
 
-/-! ### 2. Collision integral reduction (`\eqref{eq:RHS}`–`\eqref{eq:Jfe}`) -/
+/-! ### 2. Collision integral reduction (Eq. (16)–Eq. (21)) -/
 
-/-- Rigid-body velocity fields satisfy the chord orthogonality condition `\eqref{eq:app}` along
+/-- Rigid-body velocity fields satisfy the chord orthogonality condition Eq. (64) along
 every direction $\bm{\alpha} \in S^2$. -/
 theorem rigidFlowVel_chord (u ω X : Vec3) (σ : ℝ) (α : Metric.sphere (0 : Vec3) 1) :
     ⟪rigidFlowVel u ω (X + σ • α.1) - rigidFlowVel u ω X, α.1⟫ = 0 := by
@@ -275,7 +275,7 @@ theorem rigidFlowVel_chord (u ω X : Vec3) (σ : ℝ) (α : Metric.sphere (0 : V
   rw [hdiff, inner_smul_left, real_inner_comm α.1 (crossVec α.1 ω), inner_self_crossVec,
     conj_trivial, mul_zero]
 
-/-- Shifted kinetic energy conservation across a contact chord (`\eqref{eq:20}`, lines 435–444)
+/-- Shifted kinetic energy conservation across a contact chord (Eq. (18), lines 435–444)
 under the chord orthogonality condition $\langle \bm{v}_+ - \bm{v}_X, \bm{\alpha}\rangle = 0$. -/
 theorem norm_sq_postVel_shift_eq (α : Metric.sphere (0 : Vec3) 1)
     {v_plus v_X : Vec3} (hchord : ⟪v_plus - v_X, α.1⟫ = 0) (ξ ξ_star : Vec3) :
@@ -306,7 +306,7 @@ theorem norm_sq_postVel_shift_eq (α : Metric.sphere (0 : Vec3) 1)
     norm_sub_sq_real (ξ_star - v_X) Δv, hjump]
   linarith
 
-/-- Pre/post-collisional local Maxwellian product identity (Eq. (20a), line 431) under the chord
+/-- Pre/post-collisional local Maxwellian product identity (Eq. (17), line 430) under the chord
 condition $\langle \bm{v}_+ - \bm{v}_X, \bm{\alpha}\rangle = 0$. -/
 theorem localMaxwellian_mul_postVel_eq (ρ_plus ρ_X R T : ℝ) (α : Metric.sphere (0 : Vec3) 1)
     {v_plus v_X : Vec3} (hchord : ⟪v_plus - v_X, α.1⟫ = 0) (ξ ξ_star : Vec3) :
@@ -340,7 +340,7 @@ theorem localMaxwellian_mul_postVel_eq (ρ_plus ρ_X R T : ℝ) (α : Metric.sph
           (c₂ * Real.exp (-‖ξ - v_X‖ ^ 2 / (2 * R * T))) := by ring
 
 /-- Antipodal transformation $\bm{\alpha} \mapsto -\bm{\alpha}$ of the Enskog loss collision
-integral $J^L(f)$ (Eq. (21), line 451). -/
+integral $J^L(f)$ (Eq. (19), line 450). -/
 theorem enskogLoss_eq_neg_alpha_integral (σ m : ℝ) (g : Vec3 → Vec3 → ℝ)
     (f : Vec3 → Vec3 → ℝ) (X ξ : Vec3) :
     enskogLoss σ m g f X ξ =
@@ -398,7 +398,7 @@ private lemma integrable_weighted_kernel {B_ξ : Vec3 → ℝ} (hB : Integrable 
     exact mul_le_mul_of_nonneg_right (hK_le ξ_star α) (abs_nonneg _)
 
 /-- Exact evaluation of the Enskog collision operator on a local Maxwellian satisfying the chord
-condition `\eqref{eq:app}` (`\eqref{eq:RHS}` and `\eqref{eq:Jfe}`, lines 423–491 and Appendix A
+condition Eq. (64) (Eq. (16) and Eq. (21), lines 423–491 and Appendix A
 line 1045). -/
 theorem enskogCollision_localMaxwellian (σ m : ℝ) {R T : ℝ} (hR : 0 < R) (hT : 0 < T)
     (g : Vec3 → Vec3 → ℝ) (ρ : Vec3 → ℝ) (v : Vec3 → Vec3) (X ξ : Vec3)
@@ -618,7 +618,7 @@ theorem enskogCollision_localMaxwellian (σ m : ℝ) {R T : ℝ} (hR : 0 < R) (h
       (innerSL ℝ (ξ - v X)).integral_comp_comm hvec_int
   rw [hpull]; dsimp [f_e, h_α]; ring
 
-/-! ### 3. `gradVec`, streaming operator `\eqref{eq:LHS}`, and Grad moment system -/
+/-! ### 3. `gradVec`, streaming operator Eq. (22), and Grad moment system -/
 
 /-- Riesz gradient vector associated with a continuous linear functional
 $L : \mathbb{R}^3 \to_L \mathbb{R}$, characterized by

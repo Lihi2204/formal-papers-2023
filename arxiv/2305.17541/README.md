@@ -14,15 +14,14 @@ Lean 4 formalization of Todd Bichoupan, *Minimal Posets with Prescribed Maximal 
 
 ## Scope
 
-All definitions, constructions, intermediate lemmas, propositions, theorems, and counterexamples across Sections 1–7 of `arXiv:2305.17541v1` (including Theorems 1, 2, and 3, Figures 1–3, and the Section 7 polynomial validation theorems) are formalized in Lean 4 under standard Lean axioms with zero `sorry`s. Every declaration in `Papers/arxiv-2305.17541/` resides inside `namespace Papers.arxiv_2305_17541`.
+All definitions, constructions, intermediate lemmas, propositions, theorems, and counterexamples across Sections 1–7 of `arXiv:2305.17541v1` (including Theorems 1, 2, and 3, Figures 1–3, the Section 7 polynomial validation theorems with explicit sparse-support bounds across all intermediate matrix powers `A^k` and `L₀`, and unconditional `NP` membership of the Section 7 minimal poset cardinality decision problems in both `Cslib.Complexity.NP` and `Computability.InNP`) are formalized in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s. Every declaration in `Papers/arxiv_2305_17541/` resides inside `namespace Papers.arxiv_2305_17541`.
 
 Scope notes on prose-only sections:
-- For Section 7 (`Validation`), the NP verification argument is formalized via the binary encoding size bounds (`multisetBitSize_bounds`), compressed graph size bounds (`≤ 3 * multisetBitSize S - 1`), polynomial nilpotency and degree bounds (`< S.sup`), and exact walk-counting validation polynomial identities rather than an explicit Turing-machine complexity class model.
 - Section 8 (`Future Problems`) poses two open research questions without mathematical claims to formalize.
 
 ## Formalization Notes
 
-Four minor (Case-1) statement-level clarifications in `main.tex` (`arXiv:2305.17541v1`) are documented via formally verified counterexamples and sharp repairs under standard Lean axioms:
+Four minor statement-level clarifications in `main.tex` (`arXiv:2305.17541v1`) are documented via formally verified counterexamples and sharp repairs under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 1. **Non-saturated chains vs. covering sequences (`main.tex:47`, Section 1)**:
    The source states that a nonempty finite set $C \subseteq P$ is a chain if and only if its elements can be ordered as a covering sequence $a_0 \prec a_1 \prec \dots \prec a_n$, and maximal if and only if $a_0$ is minimal and $a_n$ is maximal. The backward direction holds generally, while the forward direction requires $C$ to be suborder-saturated (a covering chain): on $P = \mathrm{Fin}\; 3$, `Papers.arxiv_2305_17541.fin_three_chain_zero_two_not_covBy_seq` verifies that $C = \{0, 2\}$ is a nonempty chain of cardinality $2$ with minimum $0$ and maximum $2$ that admits no covering enumeration in $\mathrm{Fin}\; 3$. Restricting to `IsCoveringChainSet` yields the exact equivalence `isCoveringChainSet_iff_exists_covBy_seq`, and `isCoveringChainSet_of_isMaxChain` yields the unconditional maximal-chain characterization `mem_maximalChains_iff_exists_covBy_seq`.
@@ -40,7 +39,6 @@ Four minor (Case-1) statement-level clarifications in `main.tex` (`arXiv:2305.17
 
 | Module | Paper Section | Key Declarations (`Papers.arxiv_2305_17541.*`) |
 | :--- | :--- | :--- |
-| [Papers/arxiv-2305.17541.lean](Papers/arxiv_2305_17541/) | Umbrella | Exports all 15 formalization modules |
 | [MaximalChains.lean](Papers/arxiv_2305_17541/MaximalChains.lean) | §§1, 3 | `maximalChains`, `maximalChainsEquivFlag`, `maxChainCardMultiset`, `IsMinCardPosetFor`, `IsMinCardPosetFor.card_le` |
 | [CoveringDigraph.lean](Papers/arxiv_2305_17541/CoveringDigraph.lean) | §1 | `le_iff_reflTransGen_covBy`, `coveringDigraph`, `exists_partialOrder_coveringDigraph_eq_iff`, `IsCoveringChainSet`, `mem_maximalChains_iff_exists_covBy_seq`, `fin_three_chain_zero_two_not_covBy_seq` |
 | [AdjacencyCounting.lean](Papers/arxiv_2305_17541/AdjacencyCounting.lean) | §2 (Counting Chains with Matrices) | `coveringAdjMatrix`, `coveringWalkEquivChain`, `coveringAdjMatrix_pow_apply_eq_card_coveringChainsBetween`, `sum_minimalElements_maximalElements_coveringAdjMatrix_pow`, `coveringAdjMatrix_pow_eq_zero_of_card_le`, `fin_three_coveringAdjMatrix_pow_one_zero_two` |
@@ -54,5 +52,8 @@ Four minor (Case-1) statement-level clarifications in `main.tex` (`arXiv:2305.17
 | [CompressedDigraph.lean](Papers/arxiv_2305_17541/CompressedDigraph.lean) | §7 | `multisetBitSize`, `multisetBitSize_bounds`, `compressedSpine`, `card_compressedSpine_le_two_mul_card`, `card_compressedSpine_union_compl_le_three_mul_bitSize`, `compressedDigraph`, `isAcyclic_compressedDigraph` |
 | [CompressedPolyMatrix.lean](Papers/arxiv_2305_17541/CompressedPolyMatrix.lean) | §7 | `compressedStepDigraph`, `compressedPolyAdjMatrix`, `rawCompressedPolyAdjMatrix`, `walkWeight`, `compressedPolyAdjMatrix_pow_eq_zero_of_three_mul_bitSize_sub_one_le` |
 | [CompressedWalks.lean](Papers/arxiv_2305_17541/CompressedWalks.lean) | §7 | `compressedEdgeChain`, `compressedEdgeChain_spec`, `walkToChain`, `walkToChain_spec`, `walkWeight_lt_sup_of_mem_maximalChains`, `compressedPolyAdjMatrix_pow_apply_coeff_eq_zero_of_sup_le` |
-| [Validation.lean](Papers/arxiv_2305_17541/Validation.lean) | §7 | `compressedWalkEquivMaximalChain`, `sum_minimalElements_maximalElements_validationPolyZero_coeff`, `validationPolyZero_natDegree_lt_sup`, `sum_minimalElements_maximalElements_validationPoly_coeff_of_pos`, `sum_minimalElements_maximalElements_validationPoly_coeff_of_one_notMem`, `compressedValidationCertificate_bounds` |
+| [Validation.lean](Papers/arxiv_2305_17541/Validation.lean) | §7 | `compressedWalkEquivMaximalChain`, `sum_minimalElements_maximalElements_validationPolyZero_coeff`, `validationPolyZero_natDegree_lt_sup`, `sum_minimalElements_maximalElements_validationPoly_coeff_of_pos`, `sum_minimalElements_maximalElements_validationPoly_coeff_of_one_notMem`, `compressedValidationCertificate_bounds`, `compressedValidationCertificate_sparse_bounds` |
+| [ValidationNPVerifier.lean](Papers/arxiv_2305_17541/ValidationNPVerifier.lean) | §7 (Polynomial-Time Verifier) | `ValidationWitness`, `encValidationWitness`, `decoderValidationWitness`, `verifyValidation`, `computableInPolyTime_verifyValidation`, `verifyValidation_eq_true_iff` |
+| [ValidationNPSound.lean](Papers/arxiv_2305_17541/ValidationNPSound.lean) | §7 (Verifier Soundness) | `exists_poset_of_verifyValidation` |
+| [ValidationNP.lean](Papers/arxiv_2305_17541/ValidationNP.lean) | §7 (`NP` Membership) | `minPosetCardLanguage`, `minPosetCardBoundedLanguage`, `verifyValidation_sound`, `verifyValidation_complete`, `minPosetCardLanguage_mem_cslibNP`, `minPosetCardLanguage_inNP`, `minPosetCardBoundedLanguage_mem_cslibNP`, `minPosetCardBoundedLanguage_inNP`, `length_encList_nat_le_multisetBitSize`, `minPosetCardBoundedLanguage_poly_in_multisetBitSize` |
 | [ValidationErrata.lean](Papers/arxiv_2305_17541/ValidationErrata.lean) | §7 | `fin_one_validationPoly_coeff_zero`, `trivialUpperPoset_one_two_validationPoly_coeff_zero`, `trivialUpperPoset_three_three_rawCompressedPolyAdjMatrix_overcounts` |

@@ -9,15 +9,15 @@ https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathemati
 proofs translated and formalized in Lean 4; no endorsement by the original authors is implied.
 See README.md. -/
 
-public import Papers.arxiv_2305_09328.ChannelCapacity
 public import Papers.arxiv_2305_09328.NavigationAndCoverage
 public import Papers.arxiv_2305_09328.OutageProbability
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Probability.ProductMeasure
 import TauCeti.LinearAlgebra.Matrix.Determinant.FinFour
+import TauCeti.Probability.Distributions.NoncentralChi.Moments
 
 /-!
-# Intended-Domain Non-Vacuity Witness and Source-Errata Counterexamples
+# Intended-Domain Non-Vacuity Witness and Source-Discrepancy Counterexamples
 
 This module provides:
 1. A concrete intended-domain joint non-vacuity witness (`inac_joint_intended_domain_witness`)
@@ -43,21 +43,22 @@ This module provides:
 ## Source correspondence
 
 Corresponds to `arXiv:2305.09328v1` (`NOMA_RIS_INAC_Arxiv.tex`):
-- Section V nominal system parameters: `inac_joint_intended_domain_witness`.
-- Section III-A, Lemma 1 and Appendix A
-  Eqs. (A.3)–(A.6) (`\label{mean_single channel SR,appendixA}`–
-  `\label{var_single channel RU,appendixA}`): `erratum_rician_mean_sign_of_K`.
-- Section III-A, Lemma 1 and Appendix A
-  Eq. (A.8): `erratum_risEffectiveVar_beta_sq`.
-- Section III-C, Corollaries 1–2 Eqs. (21)–(22), Remark 2, Section IV-B, Corollaries 3–4 Eqs.
-  (44)–(45), and Appendix C:
+- Section V (`NOMA_RIS_INAC_Arxiv.tex:749–752`) nominal system parameters:
+  `inac_joint_intended_domain_witness`.
+- Section III-A, Lemma 1 (`NOMA_RIS_INAC_Arxiv.tex:336`) and Appendix A Eqs. (A.3)–(A.6)
+  (`NOMA_RIS_INAC_Arxiv.tex:969–985`): `erratum_rician_mean_sign_of_K`.
+- Section III-A, Lemma 1 (`NOMA_RIS_INAC_Arxiv.tex:336`) and Appendix A Eq. (A.8)
+  (`NOMA_RIS_INAC_Arxiv.tex:992–996`): `erratum_risEffectiveVar_beta_sq`.
+- Section III-C, Corollaries 1–2 Eqs. (21)–(22) (`NOMA_RIS_INAC_Arxiv.tex:408–437`), Remark 2
+  (`NOMA_RIS_INAC_Arxiv.tex:443–445`), Section IV-B, Corollaries 3–4 Eqs. (44)–(45)
+  (`NOMA_RIS_INAC_Arxiv.tex:675–701`), and Appendix C (`NOMA_RIS_INAC_Arxiv.tex:1074–1084`):
   `erratum_outageSeries_four_div_sqrt_pi` and `erratum_erf_series_converges_gt_one`.
-- Section III-C, Proposition 1 Eq. (23) and
-  Section IV-B, Proposition 3 Eq. (46):
-  `erratum_diversityOrder_ne_m3`.
-- Section IV-B, Theorems 3–4 Eqs. (42)–(43):
+- Section III-C, Proposition 1 Eq. (23) (`NOMA_RIS_INAC_Arxiv.tex:448–453`) and Section IV-B,
+  Proposition 3 Eq. (46) (`NOMA_RIS_INAC_Arxiv.tex:708–713`): `erratum_diversityOrder_ne_m3`.
+- Section IV-B, Theorems 3–4 Eqs. (42)–(43) (`NOMA_RIS_INAC_Arxiv.tex:647–670`):
   `erratum_noInac_outage_typos`.
-- Section III-E, Eqs. (32)–(35) and Algorithm 1: `erratum_navigation_jacobian_sign`.
+- Section III-E, Eqs. (32)–(35) (`NOMA_RIS_INAC_Arxiv.tex:526–555`) and Algorithm 1
+  (`NOMA_RIS_INAC_Arxiv.tex:589`): `erratum_navigation_jacobian_sign`.
 
 ## Formalization Notes
 
@@ -323,7 +324,7 @@ theorem inac_joint_intended_domain_witness :
     hcond_co, hcond_no, zero_lt_one, zero_lt_one, hm₃, hv₃,
     hcdf_pos, hcdf_lt, hjac_unit⟩
 
-/-! ### Source-Errata Counterexamples -/
+/-! ### Source-Discrepancy Counterexamples -/
 
 /-- Counterexample for the Rician `₁F₁` argument sign: for Rician factor `K = 2` on a proper
 complex Gaussian channel with LoS power `2 / 3` and NLoS variance `1 / 3`, the true envelope mean

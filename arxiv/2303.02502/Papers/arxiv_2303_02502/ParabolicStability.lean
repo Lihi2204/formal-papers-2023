@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Félix del Teso, María Medina, Pablo Ochoa,
    "Higher-order asymptotic expansions and finite difference schemes for the fractional
-   p-Laplacian", arXiv:2303.02502, https://arxiv.org/abs/2303.02502, DOI:
+   p-Laplacian", arXiv:2303.02502v1, https://arxiv.org/abs/2303.02502, DOI:
    https://doi.org/10.1007/s00208-023-02748-x. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -22,8 +22,8 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 /-!
 # CFL Stability, Spatially Continuous Scheme, and `L^\infty` Contraction Helpers
 
-CFL stability condition `\textup{(A_{CFL})}`, non-circular time-step constant `\tilde{K}_2`,
-near-`1` verbatim CFL counterexample, spatially continuous explicit scheme `\eqref{scheme8}`,
+CFL stability condition `(A_{CFL})`, non-circular time-step constant `\tilde{K}_2`,
+near-`1` verbatim CFL counterexample, spatially continuous explicit scheme Eq. (5.7),
 and `L^\infty` contraction helpers for the fractional `p`-Laplacian parabolic scheme (`p > 2`).
 
 ## Main declarations
@@ -40,7 +40,8 @@ and `L^\infty` contraction helpers for the fractional `p`-Laplacian parabolic sc
 
 ## Source correspondence
 * `2023-03-04-OrdersMVP.tex` (`arXiv:2303.02502v1`):
-  `\label{as:cfl}`, `\label{Equi 1}`.
+  Assumption `(A_{CFL})` (lines 536–546), Eq. (5.2) (line 1435), Eq. (5.7) (lines 1516–1519),
+  and Lemma 5.4 (lines 1521–1526).
 
 ## Formalization notes
 * **CFL near `r = 1⁻`**: For `a \ge sp / (p - 1)`, the verbatim bound
@@ -50,12 +51,12 @@ and `L^\infty` contraction helpers for the fractional `p`-Laplacian parabolic sc
 * **Circularity of `\tilde{K}_2`**: Defining
   `timeStepDerivConst` directly from `(s, p, d, a, u₀)` via `weightSumConst`, `dataConst a u₀`,
   and `bumpKernelConst d` breaks the mutual dependency between `K_{s,p,d}` and `\tilde{K}_2`.
-* **Joint CFL in `\label{Equi 1}` (`spaceSchemeSol_sub_le`)**: Continuous dependence compares two
+* **Joint CFL in Lemma 5.4 (`spaceSchemeSol_sub_le`)**: Continuous dependence compares two
   solutions `U, V` via `|\eta_\beta|^{p-2} \le |\Delta U_\beta|^{p-2} + |\Delta V_\beta|^{p-2}`,
   requiring `IsCFLAdmissible` for both `(u₀, f)` and `(v₀, g)` so each half sums to `\le 1 / 2`.
 -/
 
-@[expose] public section
+public section
 open Filter Function MeasureTheory Metric Set
 open scoped ENNReal NNReal RealInnerProductSpace Topology
 noncomputable section
@@ -75,7 +76,7 @@ def unitBump (d : ℕ) : ContDiffBump (0 : EuclideanSpace ℝ (Fin d)) where
   rIn_pos := by norm_num
   rIn_lt_rOut := by norm_num
 
-theorem unitBump_def (d : ℕ) : unitBump d = ⟨1 / 2, 1, by norm_num, by norm_num⟩ := rfl
+theorem unitBump_def (d : ℕ) : unitBump d = ⟨1 / 2, 1, by norm_num, by norm_num⟩ := by rfl
 
 /-- Pure dimension-dependent mollifier kernel constant `K_d \ge 2` derived from `unitBump d`. -/
 def bumpKernelConst (d : ℕ) : ℝ :=
@@ -87,7 +88,7 @@ theorem bumpKernelConst_def (d : ℕ) :
     bumpKernelConst d = max 2
       (2 * (volume : Measure (EuclideanSpace ℝ (Fin d))).real (Metric.closedBall 0 2) *
         max (iteratedFDerivSupNorm 1 (Metric.ball 0 5) ((unitBump d).normed volume))
-          (iteratedFDerivSupNorm 2 (Metric.ball 0 5) ((unitBump d).normed volume))) := rfl
+          (iteratedFDerivSupNorm 2 (Metric.ball 0 5) ((unitBump d).normed volume))) := by rfl
 
 /-- Unconditional lower bound `2 ≤ bumpKernelConst d`. -/
 theorem two_le_bumpKernelConst (d : ℕ) : 2 ≤ bumpKernelConst d := by
@@ -108,7 +109,7 @@ def timeStepDerivConst (s p : ℝ) (d : ℕ) (a : ℝ) (u₀ : EuclideanSpace �
 
 theorem timeStepDerivConst_def (s p : ℝ) (d : ℕ) (a : ℝ) (u₀ : EuclideanSpace ℝ (Fin d) → ℝ) :
     timeStepDerivConst s p d a u₀ = (1 + 2 ^ (p - 1)) * bumpKernelConst d *
-      weightSumConst s p d a * dataConst a u₀ ^ (p - 1) := rfl
+      weightSumConst s p d a * dataConst a u₀ ^ (p - 1) := by rfl
 
 /-- `timeStepDerivConst` is always nonnegative. -/
 theorem timeStepDerivConst_nonneg (s p : ℝ) (d : ℕ) (a : ℝ)
@@ -145,14 +146,15 @@ theorem timeStepDerivConst_le_of_dataConst_le (s : ℝ) {p : ℝ} (hp : 1 ≤ p)
   exact mul_le_mul_of_nonneg_left
     (Real.rpow_le_rpow (dataConst_nonneg a v₀) huv (sub_nonneg.mpr hp)) (by positivity)
 
-/-- CFL stability constant `K_{s,p,d}` from `\eqref{eq:constantCFL}`. -/
+/-- CFL stability constant `K_{s,p,d}` from Eq. (2.16). -/
 def cflConst (s p : ℝ) (d : ℕ) (a T : ℝ) (u₀ f : EuclideanSpace ℝ (Fin d) → ℝ) : ℝ :=
   1 / ((p - 1) * 2 ^ p * weightSumConst s p d a *
     (dataConst a u₀ + T * dataConst a f + 3 * timeStepDerivConst s p d a u₀ + 1) ^ (p - 2))
 
 theorem cflConst_def (s p : ℝ) (d : ℕ) (a T : ℝ) (u₀ f : EuclideanSpace ℝ (Fin d) → ℝ) :
     cflConst s p d a T u₀ f = 1 / ((p - 1) * 2 ^ p * weightSumConst s p d a *
-      (dataConst a u₀ + T * dataConst a f + 3 * timeStepDerivConst s p d a u₀ + 1) ^ (p - 2)) := rfl
+      (dataConst a u₀ + T * dataConst a f + 3 * timeStepDerivConst s p d a u₀ + 1) ^ (p - 2)) := by
+  rfl
 
 /-- Strict positivity `0 < cflConst s p d a T u₀ f` when `2 < p` and `0 ≤ T`. -/
 theorem cflConst_pos {s p : ℝ} (hp : 2 < p) (d : ℕ) (a : ℝ) {T : ℝ} (hT : 0 ≤ T)
@@ -206,14 +208,15 @@ theorem cflConst_le_of_dataConst_le (s : ℝ) {p : ℝ} (hp : 2 < p) (d : ℕ) (
   have hp1 : 0 ≤ p - 1 := by linarith
   exact mul_le_mul_of_nonneg_left hpow (mul_nonneg (mul_nonneg hp1 (by positivity)) hws)
 
-/-- Time-step CFL upper bound from `\eqref{as:cfl}` as a function of `r`. -/
+/-- Time-step CFL upper bound from Assumption `(A_{CFL})` as a function of `r`. -/
 def cflBound (s p : ℝ) (d : ℕ) (a T : ℝ) (u₀ f : EuclideanSpace ℝ (Fin d) → ℝ) (r : ℝ) : ℝ :=
   cflConst s p d a T u₀ f *
     if a < s * p / (p - 1) then r ^ (2 * s + (s - a) * (p - 2)) else r ^ a / |Real.log r|
 
 theorem cflBound_def (s p : ℝ) (d : ℕ) (a T : ℝ) (u₀ f : EuclideanSpace ℝ (Fin d) → ℝ) (r : ℝ) :
     cflBound s p d a T u₀ f r = cflConst s p d a T u₀ f *
-      if a < s * p / (p - 1) then r ^ (2 * s + (s - a) * (p - 2)) else r ^ a / |Real.log r| := rfl
+      if a < s * p / (p - 1) then r ^ (2 * s + (s - a) * (p - 2)) else r ^ a / |Real.log r| := by
+  rfl
 
 /-- Strict positivity `0 < cflBound s p d a T u₀ f r` for `2 < p`, `0 ≤ T`, `r ∈ (0, e⁻¹]`. -/
 theorem cflBound_pos {s p : ℝ} (hp : 2 < p) (d : ℕ) (a : ℝ) {T : ℝ} (hT : 0 ≤ T)
@@ -255,13 +258,13 @@ def IsCFLAdmissible (s p : ℝ) (d : ℕ) (a T : ℝ) (u₀ f : EuclideanSpace �
 theorem isCFLAdmissible_def (s p : ℝ) (d : ℕ) (a T : ℝ) (u₀ f : EuclideanSpace ℝ (Fin d) → ℝ)
     (h r τ : ℝ) : IsCFLAdmissible s p d a T u₀ f h r τ =
       (h ∈ Set.Ioo (0 : ℝ) 1 ∧ r ∈ Set.Ioc (0 : ℝ) (Real.exp (-1)) ∧
-        h ≤ (Real.sqrt d / 2) * r ∧ 0 < τ ∧ τ ≤ cflBound s p d a T u₀ f r) := rfl
+        h ≤ (Real.sqrt d / 2) * r ∧ 0 < τ ∧ τ ≤ cflBound s p d a T u₀ f r) := by rfl
 
-@[simp, grind =] theorem isCFLAdmissible_iff {s p : ℝ} {d : ℕ} {a T : ℝ}
+@[grind =] theorem isCFLAdmissible_iff {s p : ℝ} {d : ℕ} {a T : ℝ}
     {u₀ f : EuclideanSpace ℝ (Fin d) → ℝ} {h r τ : ℝ} :
     IsCFLAdmissible s p d a T u₀ f h r τ ↔
       h ∈ Set.Ioo (0 : ℝ) 1 ∧ r ∈ Set.Ioc (0 : ℝ) (Real.exp (-1)) ∧
-        h ≤ (Real.sqrt d / 2) * r ∧ 0 < τ ∧ τ ≤ cflBound s p d a T u₀ f r := Iff.rfl
+        h ≤ (Real.sqrt d / 2) * r ∧ 0 < τ ∧ τ ≤ cflBound s p d a T u₀ f r := by rfl
 
 /-- Spatial grid step `h` lies in `(0, 1)`. -/
 theorem IsCFLAdmissible.h_mem {s p : ℝ} {d : ℕ} {a T : ℝ} {u₀ f : EuclideanSpace ℝ (Fin d) → ℝ}
@@ -380,7 +383,7 @@ section ContinuousSpaceScheme
 
 variable {d : ℕ}
 
-/-- Solution predicate for the spatially continuous explicit scheme `\eqref{scheme8}`. -/
+/-- Solution predicate for the spatially continuous explicit scheme Eq. (5.7). -/
 def IsSpaceSchemeSol (ω : (Fin d → ℤ) → ℝ) (p h τ : ℝ) (N : ℕ)
     (u₀ f : EuclideanSpace ℝ (Fin d) → ℝ)
     (U : Fin (N + 1) → EuclideanSpace ℝ (Fin d) → ℝ) : Prop :=
@@ -391,15 +394,15 @@ theorem isSpaceSchemeSol_def (ω : (Fin d → ℤ) → ℝ) (p h τ : ℝ) (N : 
     (u₀ f : EuclideanSpace ℝ (Fin d) → ℝ)
     (U : Fin (N + 1) → EuclideanSpace ℝ (Fin d) → ℝ) :
     IsSpaceSchemeSol ω p h τ N u₀ f U = ((∀ x, U 0 x = u₀ x) ∧ ∀ j : Fin N, ∀ x,
-      U j.succ x = U j.castSucc x + τ * (discreteNonlocalOp ω p h (U j.castSucc) x + f x)) := rfl
+      U j.succ x = U j.castSucc x + τ * (discreteNonlocalOp ω p h (U j.castSucc) x + f x)) := by rfl
 
-@[simp, grind =] theorem isSpaceSchemeSol_iff {ω : (Fin d → ℤ) → ℝ} {p h τ : ℝ} {N : ℕ}
+@[grind =] theorem isSpaceSchemeSol_iff {ω : (Fin d → ℤ) → ℝ} {p h τ : ℝ} {N : ℕ}
     {u₀ f : EuclideanSpace ℝ (Fin d) → ℝ} {U : Fin (N + 1) → EuclideanSpace ℝ (Fin d) → ℝ} :
     IsSpaceSchemeSol ω p h τ N u₀ f U ↔ (∀ x, U 0 x = u₀ x) ∧ ∀ j : Fin N, ∀ x,
-      U j.succ x = U j.castSucc x + τ * (discreteNonlocalOp ω p h (U j.castSucc) x + f x) :=
-  Iff.rfl
+      U j.succ x = U j.castSucc x + τ * (discreteNonlocalOp ω p h (U j.castSucc) x + f x) := by
+  rfl
 
-/-- Canonical recursive solution `U : Fin (N + 1) → ℝ^d → ℝ` of `\eqref{scheme8}`. -/
+/-- Canonical recursive solution `U : Fin (N + 1) → ℝ^d → ℝ` of Eq. (5.7). -/
 def spaceSchemeSol (ω : (Fin d → ℤ) → ℝ) (p h τ : ℝ) (N : ℕ)
     (u₀ f : EuclideanSpace ℝ (Fin d) → ℝ) : Fin (N + 1) → EuclideanSpace ℝ (Fin d) → ℝ :=
   Fin.induction u₀ (fun _ prev x ↦ prev x + τ * (discreteNonlocalOp ω p h prev x + f x))
@@ -407,7 +410,7 @@ def spaceSchemeSol (ω : (Fin d → ℤ) → ℝ) (p h τ : ℝ) (N : ℕ)
 theorem spaceSchemeSol_def (ω : (Fin d → ℤ) → ℝ) (p h τ : ℝ) (N : ℕ)
     (u₀ f : EuclideanSpace ℝ (Fin d) → ℝ) :
     spaceSchemeSol ω p h τ N u₀ f =
-      Fin.induction u₀ (fun _ prev x ↦ prev x + τ * (discreteNonlocalOp ω p h prev x + f x)) :=
+      Fin.induction u₀ (fun _ prev x ↦ prev x + τ * (discreteNonlocalOp ω p h prev x + f x)) := by
   rfl
 
 @[simp, grind =] theorem spaceSchemeSol_zero (ω : (Fin d → ℤ) → ℝ) (p h τ : ℝ) (N : ℕ)
@@ -426,7 +429,7 @@ theorem isSpaceSchemeSol_spaceSchemeSol (ω : (Fin d → ℤ) → ℝ) (p h τ :
     IsSpaceSchemeSol ω p h τ N u₀ f (spaceSchemeSol ω p h τ N u₀ f) :=
   ⟨spaceSchemeSol_zero ω p h τ N u₀ f, spaceSchemeSol_succ ω p h τ N u₀ f⟩
 
-/-- Uniqueness of solutions to the spatially continuous explicit scheme `\eqref{scheme8}`. -/
+/-- Uniqueness of solutions to the spatially continuous explicit scheme Eq. (5.7). -/
 theorem IsSpaceSchemeSol.eq_spaceSchemeSol {ω : (Fin d → ℤ) → ℝ} {p h τ : ℝ} {N : ℕ}
     {u₀ f : EuclideanSpace ℝ (Fin d) → ℝ} {U : Fin (N + 1) → EuclideanSpace ℝ (Fin d) → ℝ}
     (hU : IsSpaceSchemeSol ω p h τ N u₀ f U) : U = spaceSchemeSol ω p h τ N u₀ f := by
@@ -970,12 +973,12 @@ private theorem not_cfl_verbatim_step2 {r : ℝ} (hr_gt : 99 / 100 < r) (hr_lt :
   have hstrict : δ < (108 / 100 : ℝ) * δ := by norm_num [δ]
   exact hmod_le.trans_lt (hstrict.trans_le habs)
 
-/-- **Counterexample for verbatim `\label{as:cfl}` near `r = 1⁻`:** at `d = 1`, `p = 3`,
+/-- **Counterexample for verbatim Assumption `(A_{CFL})` near `r = 1⁻`:** at `d = 1`, `p = 3`,
 `s = 1 / 2`, `a = 1`, `T = 1`, `u₀ x = Real.sin (x 0)`, `f = 0`, `ω = schemeWeightMid`, for every
 positive constant `K > 0` (in particular `K = cflConst`), there exist `h, r, τ ∈ (0, 1)`
 satisfying `h ≤ (√1 / 2) * r` and the verbatim near-`1` CFL condition `τ ≤ K * r ^ 1 / |log r|`
-for which BOTH the positivity/monotonicity step in `\label{lem:equi}` AND the spatial Hölder
-stability bound `\eqref{scheme2}` of `\label{lem:equi}` fail. -/
+for which BOTH the positivity/monotonicity step in Lemma 5.3 AND the spatial Hölder
+stability bound Eq. (5.4) of Lemma 5.3 fail. -/
 theorem not_cfl_verbatim_near_one :
     ∀ K > (0 : ℝ), ∃ h ∈ Set.Ioo (0 : ℝ) 1, ∃ r ∈ Set.Ioo (0 : ℝ) 1,
       ∃ τ ∈ Set.Ioo (0 : ℝ) 1,

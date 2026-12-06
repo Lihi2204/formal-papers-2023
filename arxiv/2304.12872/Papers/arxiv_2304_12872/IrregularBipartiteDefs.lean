@@ -62,7 +62,7 @@ namespace Papers.arxiv_2304_12872
 
 section GeneralBipartiteBasics
 
-/-- **Section 4.2 (`\label{sub:gen_bip}`, L352) general bipartite formula**: for any finite
+/-- **Section 4.2 (L352) general bipartite formula**: for any finite
 connected bipartite graph `G` with at least one edge, pinned vertex `v₀`, and unique ground state
 `y_gs`:
 1. `1 ≤ firstExcitedGap G ≤ G.minDegree`.

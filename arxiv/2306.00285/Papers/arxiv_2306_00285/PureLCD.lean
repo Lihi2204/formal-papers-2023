@@ -30,12 +30,15 @@ This module formalizes Section 4.1–4.6 (lines 299–355) of Maouche Youcef's p
 with arbitrary dimensional hull and pure LCD code* (`arXiv:2306.00285v1`):
 
 * **Definition 4.1 & Remark 4.2** (lines 302–309): pure LCD characterizations via hull dimension
-  and scaled Gram determinants, plus invariance for finite fields of size `2` or `3`.
+  (`not_isPureLCD_iff_exists_unitDiagScale_not_isLCD`) and scaled Gram determinants, plus
+  invariance for finite fields of size `2` or `3`
+  (`hullDim_eq_of_isMonomialEquivalent_of_card_le_three`,
+  `isPureLCD_iff_isLCD_of_card_le_three`).
 * **Example 4.3** (lines 313–320): the `[6, 3]` pure LCD code `example43Code` over `ZMod 5`.
-* **Standard-form `[I_k | P]` Gram perturbation setup & Theorem 4.4 (`\label{th41}`,
-  lines 325–339)**: constructing a monomially equivalent code with `1`-dimensional hull when
+* **Standard-form `[I_k | P]` Gram perturbation setup & Theorem 4.4 (lines 325–339)**:
+  constructing a monomially equivalent code with `1`-dimensional hull when
   `-det(M)/det(M_{\{i\}}) + 1` is a nonzero square (with witness `theorem44_witness_zmod_five`).
-* **Lemma 4.6 (`\label{lemma46}`, lines 347–354)**: characteristic-`2` diagonal determinant
+* **Lemma 4.6 (lines 347–354)**: characteristic-`2` diagonal determinant
   vanishing criterion `det(M + diag(u)) = 0` (`u i ≠ 1`) for non-pure LCD codes.
 
 ## Formalization Notes
@@ -438,7 +441,7 @@ theorem det_add_diagonal_single_eq_zero_of_sq_eq
   rw [det_add_diagonal_single, ha, add_sub_cancel_right, div_mul_cancel₀ _ hMi,
     add_neg_cancel]
 
-/-- **Theorem 4.4 (1-dimensional hull construction)** (`\label{th41}`, lines 325–338 of
+/-- **Theorem 4.4 (1-dimensional hull construction)** (lines 325–338 of
 `arXiv:2306.00285v1`): let `C` be an LCD code with standard-form generator matrix
 `G = [I_k | P]` and Gram matrix `M = G * Gᵀ`. If `(principalDelete M {i}).det ≠ 0` and
 `α : Fˣ` satisfies `(α : F) ^ 2 = -M.det / (principalDelete M {i}).det + 1`, then scaling the
@@ -491,7 +494,7 @@ theorem hullDim_unitDiagScale_update_eq_one_of_sq_eq
       Fintype.card κ := hrank_add
   omega
 
-/-- **Theorem 4.4 (non-pure LCD conclusion)** (`\label{th41}`, lines 325–329 of
+/-- **Theorem 4.4 (non-pure LCD conclusion)** (lines 325–329 of
 `arXiv:2306.00285v1`): under the hypotheses of Theorem 4.4, `C` is not a pure LCD code. -/
 theorem not_isPureLCD_of_sq_eq_neg_det_div_principalDelete_add_one
     {C : TauCeti.LinearCode F (κ ⊕ ν)} {P : Matrix κ ν F}
@@ -516,7 +519,7 @@ theorem not_isPureLCD_of_sq_eq_neg_det_div_principalDelete_add_one
   have h0 := h (Sum.elim (Function.update 1 i α) 1)
   omega
 
-/-- **Theorem 4.4 (combined form)** (`\label{th41}`, lines 325–329 of `arXiv:2306.00285v1`): if
+/-- **Theorem 4.4 (combined form)** (lines 325–329 of `arXiv:2306.00285v1`): if
 there exists `i : κ` with `(principalDelete M {i}).det ≠ 0` such that
 `-M.det / (principalDelete M {i}).det + 1` is a nonzero square in `F`, then `C` is not pure LCD
 and admits a unit diagonal scaling (updating only coordinate `Sum.inl i`) with hull dimension
@@ -542,7 +545,7 @@ theorem theorem44_not_isPureLCD_and_exists_hullDim_eq_one
     Sum.elim (Function.update 1 i α) 1,
     hullDim_unitDiagScale_update_eq_one_of_sq_eq hG hLCD hMi hα⟩
 
-/-- **Theorem 4.4 (`IsSquare` formulation)** (`\label{th41}`, lines 325–329 of
+/-- **Theorem 4.4 (`IsSquare` formulation)** (lines 325–329 of
 `arXiv:2306.00285v1`): literal formulation using `IsSquare (-det(M)/det(M_{\{i\}}) + 1)` and
 nonvanishing `-det(M)/det(M_{\{i\}}) + 1 ≠ 0`. -/
 theorem theorem44_of_isSquare
@@ -668,7 +671,7 @@ theorem unit_sq_sub_one_ne_one_char_two (a : Fˣ) :
 
 variable [Fintype κ] [Fintype ν] [DecidableEq κ]
 
-/-- **Lemma 4.6 (iff form on systematic unit scalings)** (`\label{lemma46}`, lines 347–354 of
+/-- **Lemma 4.6 (iff form on systematic unit scalings)** (lines 347–354 of
 `arXiv:2306.00285v1`): over a finite field `F` of characteristic `2`, for a code `C` with
 standard-form generator matrix `G = [I_k | P]` and `M = G * Gᵀ`, there exists a unit scaling
 `a₀ : κ → Fˣ` of the first `κ` coordinates making `C.unitDiagScale (Sum.elim a₀ 1)` non-LCD if and
@@ -692,7 +695,7 @@ theorem exists_not_isLCD_unitDiagScale_sumElim_iff_exists_det_add_diagonal_eq_ze
     rw [hfun]
     exact hdet
 
-/-- **Lemma 4.6** (`\label{lemma46}`, lines 347–354 of `arXiv:2306.00285v1`): over a finite field
+/-- **Lemma 4.6** (lines 347–354 of `arXiv:2306.00285v1`): over a finite field
 `F` of characteristic `2`, if `C` has standard-form generator matrix `G = [I_k | P]` and
 `M = G * Gᵀ`, and there exists `u : κ → F` with `∀ i, u i ≠ 1` and
 `(M + Matrix.diagonal u).det = 0`, then `C` is not pure LCD. -/

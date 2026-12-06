@@ -15,7 +15,7 @@
 
 ## Overview & Module Structure
 
-`Papers/arxiv_2310_05792.lean` exports the 17 Lean 4 modules in `Papers/arxiv_2310_05792/`:
+The `Papers.arxiv_2310_05792` package comprises the 17 Lean 4 modules in `Papers/arxiv_2310_05792/`:
 
 | Module | Contents |
 | :--- | :--- |

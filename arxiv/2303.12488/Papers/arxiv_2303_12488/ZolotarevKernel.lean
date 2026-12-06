@@ -25,8 +25,8 @@ import TauCeti.Probability.Distributions.Gaussian.Cdf
 
 This module defines Zolotarev's auxiliary phase function `U(\varphi, \alpha, \theta)`, the
 positive-argument and two-sided integral-representation cumulative distribution functions
-`G^{(+)}(x, \alpha, \theta)` and `G(x, \alpha, \theta)` from Appendix A (`\label{sec:IntRepr}`,
-`\label{corol:SSL_cdf}` Item 1) of `arXiv:2303.12488`, and the stationary-phase steepest-descent
+`G^{(+)}(x, \alpha, \theta)` and `G(x, \alpha, \theta)` from Appendix A (Corollary 2 Item 1)
+of `arXiv:2303.12488v1`, and the stationary-phase steepest-descent
 contour kernel `zolotarevCurve`, `cauchyIntegrandG`, and `cauchyIntegrandF`. It establishes
 positivity, continuity, and interval integrability of the phase kernel, the Gaussian endpoint
 `α = 2` via Craig's formula, and uniform bounds for differentiation under the integral sign.
@@ -59,7 +59,7 @@ positivity, continuity, and interval integrability of the phase kernel, the Gaus
 ## Source correspondence
 
 * `cdf_x2inf_eng.tex` (`arXiv:2303.12488v1`):
-  * `\label{corol:SSL_cdf}` Item 1:
+  * Appendix A, Corollary 2 Item 1:
     `Papers.arxiv_2303_12488.zolotarevPhaseU`, `Papers.arxiv_2303_12488.zolotarevCDFPos`,
     `Papers.arxiv_2303_12488.zolotarevCDF`.
 

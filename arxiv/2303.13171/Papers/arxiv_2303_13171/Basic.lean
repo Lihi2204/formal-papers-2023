@@ -70,12 +70,12 @@ dimensional Wiener process* (`arXiv:2303.13171`, submitted 2023-03-23):
 ## Source correspondence
 
 * `main.tex` (`arXiv:2303.13171`, submitted 2023-03-23):
-  * `\label{sec:preliminaries}`, `\label{eq:bounded_derivatives}`:
+  * Section 2, Eq. (11) (Remark 2):
     `SeqL2`, `projL2`, `AsympLe`, `AsympEq`, `IsDecaySeq`, `decayInv`, `admissibleTruncations`,
     `exists_mem_admissibleTruncations`, `admissibleTruncations_anti`, `DriftHypotheses`,
     `DriftHypotheses.abs_deriv_le`, `DriftHypotheses.abs_deriv2_le`, `DiffusionHypotheses`,
     `constNoneq`, `constEq`, `constNoneq_le_constEq`.
-  * `\label{fact:integral}`, `\label{eq:conv_to_int}`: `norm_sum_projL2_sub_integral_le`,
+  * Fact 2, Eq. (59): `norm_sum_projL2_sub_integral_le`,
     `norm_sq_sum_projL2_sub_integral_le`.
 
 ## Formalization Notes
@@ -261,7 +261,7 @@ theorem asympEq_def (a b : ℕ → ℝ) :
   simp [AsympEq]
 
 /-- Characterization of `AsympLe`. -/
-@[simp, grind =]
+@[grind =]
 theorem asympLe_iff {a b : ℕ → ℝ} :
     AsympLe a b ↔
       (∀ᶠ n in atTop, 0 < b n) ∧ IsBoundedUnder (· ≤ ·) atTop (fun n ↦ a n / b n) ∧
@@ -269,7 +269,7 @@ theorem asympLe_iff {a b : ℕ → ℝ} :
   Iff.rfl
 
 /-- Characterization of `AsympEq`. -/
-@[simp, grind =]
+@[grind =]
 theorem asympEq_iff {a b : ℕ → ℝ} :
     AsympEq a b ↔ (∀ᶠ n in atTop, 0 < b n) ∧ Tendsto (fun n ↦ a n / b n) atTop (𝓝 1) :=
   Iff.rfl
@@ -285,11 +285,14 @@ theorem asympLe_iff_eventually_lt {a b : ℕ → ℝ} :
   refine ⟨fun ⟨hb, hbdd, hls⟩ ↦ ⟨hb, fun c hc ↦ eventually_lt_of_limsup_lt (hls.trans_lt hc) hbdd⟩,
     fun ⟨hb, hall⟩ ↦ ⟨hb, ⟨2, eventually_map.mpr ((hall 2 one_lt_two).mono fun _ h ↦ h.le)⟩, ?_⟩⟩
   rw [Filter.limsup_eq]
-  by_cases hbb : BddBelow {d : ℝ | ∀ᶠ n in atTop, a n / b n ≤ d}
-  · exact le_of_forall_gt_imp_ge_of_dense fun c hc ↦
+  by_cases h0 : ∀ᶠ n in atTop, a n / b n ≤ 0
+  · exact (Real.sInf_nonpos' ⟨0, h0, le_rfl⟩).trans zero_le_one
+  · have hbb : BddBelow {d : ℝ | ∀ᶠ n in atTop, a n / b n ≤ d} := by
+      refine ⟨0, fun d hd ↦ ?_⟩
+      by_contra! hd0
+      exact h0 (hd.mono fun n hn ↦ hn.trans hd0.le)
+    exact le_of_forall_gt_imp_ge_of_dense fun c hc ↦
       csInf_le hbb ((hall c hc).mono fun _ h ↦ h.le)
-  · rw [Real.sInf_of_not_bddBelow hbb]
-    exact zero_le_one
 
 /-- Symmetry of asymptotic equivalence `AsympEq`. -/
 theorem AsympEq.symm {a b : ℕ → ℝ} (h : AsympEq b a) : AsympEq a b := by
@@ -350,13 +353,13 @@ theorem asympEq_of_abs_sub_div_tendsto_zero {a b c : ℕ → ℝ} {L : ℝ} (hL 
   ring
 
 /-- Characterization of `LittleO`. -/
-@[simp, grind =]
+@[grind =]
 theorem littleO_iff {a b : ℕ → ℝ} :
     LittleO a b ↔ (∀ᶠ n in atTop, 0 < b n) ∧ Tendsto (fun n ↦ a n / b n) atTop (𝓝 0) :=
   Iff.rfl
 
 /-- Characterization of `BigOmega`. -/
-@[simp, grind =]
+@[grind =]
 theorem bigOmega_iff {a b : ℕ → ℝ} :
     BigOmega a b ↔ ∃ C > 0, ∀ᶠ n in atTop, C * b n ≤ a n :=
   Iff.rfl
@@ -378,7 +381,7 @@ theorem IsDecaySeq.tendsto {δ : ℕ → ℝ} (hδ : IsDecaySeq δ) : Tendsto δ
   hδ.2.2
 
 /-- Characterization of `IsDecaySeq`. -/
-@[simp, grind =]
+@[grind =]
 theorem isDecaySeq_iff {δ : ℕ → ℝ} :
     IsDecaySeq δ ↔ (∀ k : ℕ, 0 < δ k) ∧ StrictAnti δ ∧ Tendsto δ atTop (𝓝 0) :=
   Iff.rfl
@@ -401,7 +404,7 @@ def admissibleTruncations (δ : ℕ → ℝ) : Set (ℕ → ℕ) :=
     Tendsto (fun n : ℕ ↦ Real.sqrt (n : ℝ) * δ (G n)) atTop (𝓝 0)}
 
 /-- Characterization of membership in `admissibleTruncations δ`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_admissibleTruncations_iff {δ : ℕ → ℝ} {G : ℕ → ℕ} :
     G ∈ admissibleTruncations δ ↔
       Monotone G ∧ Tendsto G atTop atTop ∧

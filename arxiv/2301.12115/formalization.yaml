@@ -3,13 +3,13 @@ version: "v0.4"
 
 project:
   name: "arxiv-2301.12115"
-  description: "Lean 4 formalization of \"Computing expected moments of the R\\'enyi parking problem on the circle\" (arXiv:2301.12115)."
+  description: "Lean 4 formalization of \"Computing expected moments of the Rényi parking problem on the circle\" (arXiv:2301.12115)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
 
 sources:
-  - title: "Computing expected moments of the R\\'enyi parking problem on the circle"
+  - title: "Computing expected moments of the Rényi parking problem on the circle"
     authors:
       - "Markus Hegland"
       - "Conrad J. Burden"
@@ -47,9 +47,9 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

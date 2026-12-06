@@ -48,14 +48,14 @@ gradient methods* (`arXiv:2307.13660v1`).
 ## Source correspondence
 
 In `sections/2_relaxation.tex` and `3_minimization.tex`:
-- Section 2.1 (`\label{eqn:matrix_reformulation}`, Equation ($\star$)): `distMatrix`,
+- Section 2.1 (Equation ($\star$)): `distMatrix`,
   `mappingPairRel`, `oneHotMatrix`, `blockMatrixOfPair`, `biMappingVertices`,
   `mappingPairEquivBiMappingVertices`, `blockV`, `blockU`, `blockW`, `diffMatrix`,
   `matrixDistortion`, `matrixDistortion_mappingPairToMatrix`,
   `ghDist_eq_half_sInf_matrixDistortion`.
-- Section 2.2 (`\label{eqn:quadratic_objective}`, Equation ($\star\star$)): `distortionDiffSet`,
+- Section 2.2 (Equation ($\star\star$)): `distortionDiffSet`,
   `distortionGap`, `entrywisePow`, `entrywiseOneNorm`, `entrywiseSupNorm`, `frobInner`, `relaxObj`.
-- Section 2.3 (`\label{eqn:continuous_optimization}`, Equation ($\star\star\star$)):
+- Section 2.3 (Equation ($\star\star\star$)):
   `biMappingPolytope`, `convexHull_biMappingVertices_eq`, `IsVertexProj`, `vertexProj`.
 - Section 3.1: `gradRelaxObj`, `fwGap`.
 
@@ -86,7 +86,8 @@ section BasicMatrices
 variable {ι κ : Type*}
 
 /-- Entrywise exponentiation $c^{\mathbf{A}}$ with entries $(c^{\mathbf{A}})_{ij} = c^{A_{ij}}$. -/
-@[expose] noncomputable def entrywisePow (c : ℝ) (A : Matrix ι κ ℝ) : Matrix ι κ ℝ :=
+@[nolint defsWithUnderscore, expose]
+noncomputable def entrywisePow (c : ℝ) (A : Matrix ι κ ℝ) : Matrix ι κ ℝ :=
   Matrix.of fun i j ↦ c ^ A i j
 
 /-- Definitional formula for `entrywisePow`. -/
@@ -101,7 +102,8 @@ theorem entrywisePow_apply (c : ℝ) (A : Matrix ι κ ℝ) (i : ι) (j : κ) :
   rfl
 
 /-- Entrywise $1$-norm $\|\mathbf{A}\|_1 = \sum_{i, j} |A_{ij}|$. -/
-@[expose] def entrywiseOneNorm [Fintype ι] [Fintype κ] (A : Matrix ι κ ℝ) : ℝ :=
+@[nolint defsWithUnderscore, expose]
+def entrywiseOneNorm [Fintype ι] [Fintype κ] (A : Matrix ι κ ℝ) : ℝ :=
   ∑ i : ι, ∑ j : κ, |A i j|
 
 /-- Definitional formula for `entrywiseOneNorm`. -/
@@ -116,7 +118,8 @@ theorem entrywiseOneNorm_nonneg [Fintype ι] [Fintype κ] (A : Matrix ι κ ℝ)
 
 /-- Entrywise $\infty$-norm $\|\mathbf{A}\|_\infty = \max_{i, j} |A_{ij}|$ on nonempty finite
 index types. -/
-@[expose] def entrywiseSupNorm [Fintype ι] [Fintype κ] [Nonempty ι] [Nonempty κ]
+@[nolint defsWithUnderscore, expose]
+def entrywiseSupNorm [Fintype ι] [Fintype κ] [Nonempty ι] [Nonempty κ]
     (A : Matrix ι κ ℝ) : ℝ :=
   Finset.sup' Finset.univ Finset.univ_nonempty fun p : ι × κ ↦ |A p.1 p.2|
 
@@ -155,7 +158,8 @@ theorem exists_abs_apply_eq_entrywiseSupNorm [Fintype ι] [Fintype κ] [Nonempty
   exact ⟨p.1, p.2, hp.symm⟩
 
 /-- Entrywise squared Frobenius norm $\|\mathbf{A}\|_2^2 = \sum_{i, j} A_{ij}^2$. -/
-@[expose] def entrywiseFrobNormSq [Fintype ι] [Fintype κ] (A : Matrix ι κ ℝ) : ℝ :=
+@[nolint defsWithUnderscore, expose]
+def entrywiseFrobNormSq [Fintype ι] [Fintype κ] (A : Matrix ι κ ℝ) : ℝ :=
   ∑ i : ι, ∑ j : κ, (A i j) ^ 2
 
 /-- Definitional formula for `entrywiseFrobNormSq`. -/
@@ -169,7 +173,8 @@ theorem entrywiseFrobNormSq_nonneg [Fintype ι] [Fintype κ] (A : Matrix ι κ �
   Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
 
 /-- Frobenius inner product $\langle \mathbf{A}, \mathbf{B} \rangle = \sum_{i, j} A_{ij} B_{ij}$. -/
-@[expose] def frobInner [Fintype ι] [Fintype κ] (A B : Matrix ι κ ℝ) : ℝ :=
+@[nolint defsWithUnderscore, expose]
+def frobInner [Fintype ι] [Fintype κ] (A B : Matrix ι κ ℝ) : ℝ :=
   ∑ i : ι, ∑ j : κ, A i j * B i j
 
 /-- Definitional formula for `frobInner`. -/
@@ -257,7 +262,8 @@ variable {X : Type*} {Y : Type*}
 
 /-- Pairwise distance matrix $\mathbf{X}$ of a pseudometric space $X$ with entries
 $X_{ij} = d_X(i, j)$. -/
-@[expose] def distMatrix (X : Type*) [PseudoMetricSpace X] : Matrix X X ℝ :=
+@[nolint defsWithUnderscore, expose]
+def distMatrix (X : Type*) [PseudoMetricSpace X] : Matrix X X ℝ :=
   Matrix.of fun i j ↦ dist i j
 
 /-- Definitional formula for `distMatrix`. -/
@@ -280,7 +286,8 @@ theorem distMatrix_transpose (X : Type*) [PseudoMetricSpace X] :
 
 /-- Correspondence relation $R(f, g) = \{(x, f(x)) : x \in X\} \cup \{(g(y), y) : y \in Y\}$
 induced by a bidirectional mapping pair $(f, g) \in (X \to Y) \times (Y \to X)$. -/
-@[expose] def mappingPairRel (f : X → Y) (g : Y → X) : Set (X × Y) :=
+@[nolint defsWithUnderscore, expose]
+def mappingPairRel (f : X → Y) (g : Y → X) : Set (X × Y) :=
   Set.range (fun x : X ↦ (x, f x)) ∪ Set.range (fun y : Y ↦ (g y, y))
 
 /-- Definitional formula for `mappingPairRel`. -/
@@ -310,7 +317,8 @@ theorem isMetricCorrespondence_mappingPairRel (f : X → Y) (g : Y → X) :
    fun y ↦ ⟨g y, mem_mappingPairRel_iff.mpr (Or.inr rfl)⟩⟩
 
 /-- One-hot encoded matrix $\mathbf{F} \in \{0, 1\}^{X \times Y}$ of a map $f : X \to Y$. -/
-@[expose] def oneHotMatrix [DecidableEq Y] (f : X → Y) : Matrix X Y ℝ :=
+@[nolint defsWithUnderscore, expose]
+def oneHotMatrix [DecidableEq Y] (f : X → Y) : Matrix X Y ℝ :=
   Matrix.of fun x y ↦ if f x = y then 1 else 0
 
 /-- Definitional formula for `oneHotMatrix`. -/
@@ -326,7 +334,8 @@ theorem oneHotMatrix_apply [DecidableEq Y] (f : X → Y) (x : X) (y : Y) :
 
 /-- Block-diagonal matrix $\mathrm{diag}(\mathbf{F}, \mathbf{G}) \in
 \mathbb{R}^{(X \oplus Y) \times (Y \oplus X)}$ with zero off-diagonal blocks. -/
-@[expose] def blockMatrixOfPair (F : Matrix X Y ℝ) (G : Matrix Y X ℝ) :
+@[nolint defsWithUnderscore, expose]
+def blockMatrixOfPair (F : Matrix X Y ℝ) (G : Matrix Y X ℝ) :
     Matrix (X ⊕ Y) (Y ⊕ X) ℝ :=
   Matrix.fromBlocks F 0 0 G
 
@@ -358,7 +367,8 @@ theorem blockMatrixOfPair_inr_inr (F : Matrix X Y ℝ) (G : Matrix Y X ℝ) (y :
 /-- The bi-mapping polytope $\mathcal{S} \subset \mathbb{R}^{(X \oplus Y) \times (Y \oplus X)}$:
 the set of entrywise nonnegative row-stochastic matrices with zero $X \times X$ (upper right) and
 $Y \times Y$ (lower left) blocks. -/
-@[expose] def biMappingPolytope (X Y : Type*) [Fintype X] [Fintype Y] :
+@[nolint defsWithUnderscore, expose]
+def biMappingPolytope (X Y : Type*) [Fintype X] [Fintype Y] :
     Set (Matrix (X ⊕ Y) (Y ⊕ X) ℝ) :=
   {S | (∀ i j, 0 ≤ S i j) ∧
        (∀ x x', S (Sum.inl x) (Sum.inr x') = 0) ∧
@@ -500,7 +510,8 @@ theorem isCompact_biMappingPolytope (X Y : Type*) [Fintype X] [Fintype Y] :
 
 /-- The binary vertex set $\mathcal{R} \subset \{0, 1\}^{(X \oplus Y) \times (Y \oplus X)}$ of the
 bi-mapping polytope $\mathcal{S}$. -/
-@[expose] def biMappingVertices (X Y : Type*) [Fintype X] [Fintype Y] :
+@[nolint defsWithUnderscore, expose]
+def biMappingVertices (X Y : Type*) [Fintype X] [Fintype Y] :
     Set (Matrix (X ⊕ Y) (Y ⊕ X) ℝ) :=
   {R ∈ biMappingPolytope X Y | ∀ i j, R i j = 0 ∨ R i j = 1}
 
@@ -525,7 +536,8 @@ theorem biMappingVertices_subset_biMappingPolytope (X Y : Type*) [Fintype X] [Fi
 
 /-- Matrix representation $\mathbf{R} = \mathrm{diag}(\mathbf{F}, \mathbf{G}) \in \mathcal{R}$
 of a bidirectional mapping pair $(f, g) \in (X \to Y) \times (Y \to X)$. -/
-@[expose] def mappingPairToMatrix [DecidableEq X] [DecidableEq Y] (fg : (X → Y) × (Y → X)) :
+@[nolint defsWithUnderscore, expose]
+def mappingPairToMatrix [DecidableEq X] [DecidableEq Y] (fg : (X → Y) × (Y → X)) :
     Matrix (X ⊕ Y) (Y ⊕ X) ℝ :=
   blockMatrixOfPair (oneHotMatrix fg.1) (oneHotMatrix fg.2)
 
@@ -574,6 +586,7 @@ private theorem biMappingVertices_snd_spec [Fintype X] [Fintype Y]
 
 /-- Chosen bidirectional mapping pair `(f, g)` associated to a binary vertex $\mathbf{R} \in
 \mathcal{R}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def matrixToMappingPair [Fintype X] [Fintype Y]
     (R : biMappingVertices X Y) : (X → Y) × (Y → X) :=
   (fun x ↦ (Finset.exists_ne_zero_of_sum_ne_zero (s := Finset.univ)
@@ -583,7 +596,8 @@ noncomputable def matrixToMappingPair [Fintype X] [Fintype Y]
 
 /-- Explicit 1-to-1 correspondence between bidirectional mapping pairs
 $(X \to Y) \times (Y \to X)$ and binary vertices $\mathcal{R}$ of the bi-mapping polytope. -/
-@[expose] noncomputable def mappingPairEquivBiMappingVertices (X Y : Type*) [Fintype X] [Fintype Y]
+@[nolint defsWithUnderscore, expose]
+noncomputable def mappingPairEquivBiMappingVertices (X Y : Type*) [Fintype X] [Fintype Y]
     [DecidableEq X] [DecidableEq Y] :
     (X → Y) × (Y → X) ≃ biMappingVertices X Y where
   toFun fg := ⟨mappingPairToMatrix fg, mappingPairToMatrix_mem_biMappingVertices fg⟩
@@ -897,7 +911,8 @@ variable {X : Type*} {Y : Type*}
 
 /-- Block distance matrix $\mathbf{V} = \mathrm{diag}(\mathbf{X}, \mathbf{Y}) \in
 \mathbb{R}^{(X \oplus Y) \times (X \oplus Y)}$. -/
-@[expose] def blockV (X Y : Type*) [PseudoMetricSpace X] [PseudoMetricSpace Y] :
+@[nolint defsWithUnderscore, expose]
+def blockV (X Y : Type*) [PseudoMetricSpace X] [PseudoMetricSpace Y] :
     Matrix (X ⊕ Y) (X ⊕ Y) ℝ :=
   Matrix.fromBlocks (distMatrix X) 0 0 (distMatrix Y)
 
@@ -934,7 +949,8 @@ theorem blockV_transpose (X Y : Type*) [PseudoMetricSpace X] [PseudoMetricSpace 
 
 /-- Block distance matrix $\mathbf{U} = \mathrm{diag}(\mathbf{Y}, \mathbf{X}) \in
 \mathbb{R}^{(Y \oplus X) \times (Y \oplus X)}$. -/
-@[expose] def blockU (X Y : Type*) [PseudoMetricSpace X] [PseudoMetricSpace Y] :
+@[nolint defsWithUnderscore, expose]
+def blockU (X Y : Type*) [PseudoMetricSpace X] [PseudoMetricSpace Y] :
     Matrix (Y ⊕ X) (Y ⊕ X) ℝ :=
   Matrix.fromBlocks (distMatrix Y) 0 0 (distMatrix X)
 
@@ -971,7 +987,8 @@ theorem blockU_transpose (X Y : Type*) [PseudoMetricSpace X] [PseudoMetricSpace 
 
 /-- Off-diagonal block distance matrix $\mathbf{W} = \begin{bmatrix} 0 & \mathbf{Y} \\
 \mathbf{X} & 0 \end{bmatrix} \in \mathbb{R}^{(Y \oplus X) \times (X \oplus Y)}$. -/
-@[expose] def blockW (X Y : Type*) [PseudoMetricSpace X] [PseudoMetricSpace Y] :
+@[nolint defsWithUnderscore, expose]
+def blockW (X Y : Type*) [PseudoMetricSpace X] [PseudoMetricSpace Y] :
     Matrix (Y ⊕ X) (X ⊕ Y) ℝ :=
   Matrix.fromBlocks 0 (distMatrix Y) (distMatrix X) 0
 
@@ -1003,7 +1020,8 @@ theorem blockW_inr_inr [PseudoMetricSpace X] [PseudoMetricSpace Y] (x : X) (y : 
 /-- Distance difference matrix
 $\mathbf{D}(\mathbf{R}) = \mathbf{V} - \mathbf{R}\mathbf{U}\mathbf{R}^T + \mathbf{R}\mathbf{W} -
 \mathbf{W}^T\mathbf{R}^T$. -/
-@[expose] def diffMatrix (X Y : Type*) [Fintype X] [Fintype Y]
+@[nolint defsWithUnderscore, expose]
+def diffMatrix (X Y : Type*) [Fintype X] [Fintype Y]
     [PseudoMetricSpace X] [PseudoMetricSpace Y]
     (R : Matrix (X ⊕ Y) (Y ⊕ X) ℝ) : Matrix (X ⊕ Y) (X ⊕ Y) ℝ :=
   blockV X Y - R * blockU X Y * Rᵀ + R * blockW X Y - (blockW X Y)ᵀ * Rᵀ
@@ -1093,7 +1111,8 @@ theorem diffMatrix_mappingPairToMatrix [Fintype X] [Fintype Y] [DecidableEq X] [
 
 /-- Matrix distortion $\mathrm{dis}(\mathbf{R}) = \|\mathbf{V} - \mathbf{R}\mathbf{U}\mathbf{R}^T
 + \mathbf{R}\mathbf{W} - \mathbf{W}^T\mathbf{R}^T\|_\infty$. -/
-@[expose] def matrixDistortion (X Y : Type*) [Fintype X] [Fintype Y] [Nonempty X]
+@[nolint defsWithUnderscore, expose]
+def matrixDistortion (X Y : Type*) [Fintype X] [Fintype Y] [Nonempty X]
     [PseudoMetricSpace X] [PseudoMetricSpace Y] (R : Matrix (X ⊕ Y) (Y ⊕ X) ℝ) : ℝ :=
   entrywiseSupNorm (diffMatrix X Y R)
 
@@ -1246,7 +1265,8 @@ theorem ghDist_eq_half_sInf_matrixDistortion (X Y : Type*) [Fintype X] [Fintype 
 
 /-- The finite set $\Delta = \{|d_X(x, x') - d_Y(y, y')| : x, x' \in X, y, y' \in Y\}$ of
 candidate distance differences between $X$ and $Y$. -/
-@[expose] noncomputable def distortionDiffSet (X Y : Type*) [Fintype X] [Fintype Y]
+@[nolint defsWithUnderscore, expose]
+noncomputable def distortionDiffSet (X Y : Type*) [Fintype X] [Fintype Y]
     [PseudoMetricSpace X] [PseudoMetricSpace Y] : Finset ℝ :=
   ((Finset.univ ×ˢ Finset.univ) ×ˢ (Finset.univ ×ˢ Finset.univ)).image
     fun p : (X × X) × (Y × Y) ↦ |dist p.1.1 p.1.2 - dist p.2.1 p.2.2|
@@ -1286,7 +1306,8 @@ theorem matrixDistortion_mem_distortionDiffSet [Fintype X] [Fintype Y] [Nonempty
 
 /-- The distortion gap $\rho(X, Y) = \min\{|\delta - \delta'| : \delta, \delta' \in \Delta,\
 \delta \neq \delta'\}$ (defaulting to $0$ when $|\Delta| \le 1$). -/
-@[expose] noncomputable def distortionGap (X Y : Type*) [Fintype X] [Fintype Y]
+@[nolint defsWithUnderscore, expose]
+noncomputable def distortionGap (X Y : Type*) [Fintype X] [Fintype Y]
     [PseudoMetricSpace X] [PseudoMetricSpace Y] : ℝ :=
   let pairs := (distortionDiffSet X Y ×ˢ distortionDiffSet X Y).filter fun q : ℝ × ℝ ↦ q.1 ≠ q.2
   if h : pairs.Nonempty then
@@ -1344,7 +1365,8 @@ theorem distortionGap_pos_and_le_abs_sub [Fintype X] [Fintype Y] [Nonempty X] [N
 $\sigma_c(\mathbf{S}) = \langle \mathbf{S}, c^{\mathbf{V}}\mathbf{S}c^{-\mathbf{U}} +
 c^{-\mathbf{V}}\mathbf{S}c^{\mathbf{U}} + (c^{\mathbf{W}}\mathbf{S}c^{-\mathbf{W}} +
 c^{-\mathbf{W}}\mathbf{S}c^{\mathbf{W}})^T \rangle$. -/
-@[expose] noncomputable def relaxObj (X Y : Type*) [Fintype X] [Fintype Y]
+@[nolint defsWithUnderscore, expose]
+noncomputable def relaxObj (X Y : Type*) [Fintype X] [Fintype Y]
     [PseudoMetricSpace X] [PseudoMetricSpace Y] (c : ℝ)
     (S : Matrix (X ⊕ Y) (Y ⊕ X) ℝ) : ℝ :=
   frobInner S
@@ -1368,7 +1390,8 @@ theorem relaxObj_def (X Y : Type*) [Fintype X] [Fintype Y]
 /-- Gradient $\nabla\sigma_c(\mathbf{S}) = 2\big(c^{\mathbf{V}}\mathbf{S}c^{-\mathbf{U}} +
 c^{-\mathbf{V}}\mathbf{S}c^{\mathbf{U}} + (c^{\mathbf{W}}\mathbf{S}c^{-\mathbf{W}} +
 c^{-\mathbf{W}}\mathbf{S}c^{\mathbf{W}})^T\big)$ of the quadratic objective $\sigma_c$. -/
-@[expose] noncomputable def gradRelaxObj (X Y : Type*) [Fintype X] [Fintype Y]
+@[nolint defsWithUnderscore, expose]
+noncomputable def gradRelaxObj (X Y : Type*) [Fintype X] [Fintype Y]
     [PseudoMetricSpace X] [PseudoMetricSpace Y] (c : ℝ)
     (S : Matrix (X ⊕ Y) (Y ⊕ X) ℝ) : Matrix (X ⊕ Y) (Y ⊕ X) ℝ :=
   (2 : ℝ) •
@@ -1400,7 +1423,8 @@ theorem relaxObj_eq_half_frobInner_grad (X Y : Type*) [Fintype X] [Fintype Y]
 
 /-- The Frank--Wolfe gap $\max_{\mathbf{D} \in \mathcal{S}} \langle \mathbf{S} - \mathbf{D},
 \nabla\sigma_c(\mathbf{S}) \rangle$ on the bi-mapping polytope $\mathcal{S}$. -/
-@[expose] noncomputable def fwGap (X Y : Type*) [Fintype X] [Fintype Y]
+@[nolint defsWithUnderscore, expose]
+noncomputable def fwGap (X Y : Type*) [Fintype X] [Fintype Y]
     [PseudoMetricSpace X] [PseudoMetricSpace Y] (c : ℝ)
     (S : Matrix (X ⊕ Y) (Y ⊕ X) ℝ) : ℝ :=
   sSup ((fun D : Matrix (X ⊕ Y) (Y ⊕ X) ℝ ↦ frobInner (S - D) (gradRelaxObj X Y c S)) ''
@@ -1418,7 +1442,8 @@ theorem fwGap_def (X Y : Type*) [Fintype X] [Fintype Y]
 /-- Predicate asserting that $\mathbf{R} \in \mathcal{R}$ is a nearest vertex to $\mathbf{S}$
 in Frobenius norm: $\mathbf{R} \in \argmin_{\mathbf{R}' \in \mathcal{R}} \|\mathbf{S} -
 \mathbf{R}'\|_2$. -/
-@[expose] def IsVertexProj (X Y : Type*) [Fintype X] [Fintype Y]
+@[nolint defsWithUnderscore, expose]
+def IsVertexProj (X Y : Type*) [Fintype X] [Fintype Y]
     (S R : Matrix (X ⊕ Y) (Y ⊕ X) ℝ) : Prop :=
   R ∈ biMappingVertices X Y ∧
     ∀ R' ∈ biMappingVertices X Y, entrywiseFrobNormSq (S - R) ≤ entrywiseFrobNormSq (S - R')
@@ -1447,6 +1472,7 @@ theorem exists_isVertexProj (X Y : Type*) [Fintype X] [Fintype Y] [Nonempty X] [
 
 /-- Chosen nearest-vertex projection $\mathrm{proj}_{\mathcal{R}} : \mathbb{R}^{(X \oplus Y) \times
 (Y \oplus X)} \to \mathcal{R}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def vertexProj (X Y : Type*) [Fintype X] [Fintype Y] [Nonempty X] [Nonempty Y]
     (S : Matrix (X ⊕ Y) (Y ⊕ X) ℝ) : Matrix (X ⊕ Y) (Y ⊕ X) ℝ :=
   (exists_isVertexProj X Y S).choose

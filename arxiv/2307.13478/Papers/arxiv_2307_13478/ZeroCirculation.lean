@@ -34,7 +34,7 @@ Pereira, *"Analytic characterization of stability islands on two point vortex sy
   $z_{1,2}(t) = \pm \frac{d}{2} i + \frac{k}{2\pi d} t$ solving the two-vortex equations of motion.
 * `zeroSumComovingCoord` and `zeroSumComovingConjugateVelocity`: Co-moving frame
   $w = \frac{z}{d} - \frac{k}{2\pi d^2} t$ freezing the vortices at $\pm i/2$ and reducing
-  passive particle advection to the autonomous ODE `\label{eq:dw_a}`.
+  passive particle advection to the autonomous ODE Eq. (6).
 * `zeroSum_stagnation_iff`: Exact classification of stagnation points $w = \pm\frac{\sqrt{3}}{2}$.
 * `zeroSumRealField`, `zeroSumRealIntegral`, and `zeroSumRealIntegral_eq_linear`: Invariant
   real-axis dynamics, its implicit logarithmic integral invariant, and
@@ -49,7 +49,7 @@ Pereira, *"Analytic characterization of stability islands on two point vortex sy
 
 ## Source correspondence
 
-* `RSPA_Author_tex.tex`, Section 2.1 (`\label{eq:dw_a}`, stream functions $\psi$ and
+* `RSPA_Author_tex.tex`, Section 2.1 (Eq. (6), stream functions $\psi$ and
   $\widetilde{\psi}$).
 
 ## Formalization Notes
@@ -59,7 +59,7 @@ Pereira, *"Analytic characterization of stability islands on two point vortex sy
   $+\frac{2x^2}{\ell_+^2} - \frac{2x^2}{\ell_-^2}$; see `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2307_13478
 
@@ -67,12 +67,12 @@ open Complex Real Filter Topology
 
 /-- Trajectory $z_1(t) = \frac{d}{2} i + \frac{k}{2\pi d} t$ of the first vortex in a
 zero-total-circulation pair ($\Gamma_1 = k, \Gamma_2 = -k$). -/
-noncomputable def zeroSumVortex₁ (k d t : ℝ) : ℂ :=
+@[expose] noncomputable def zeroSumVortex₁ (k d t : ℝ) : ℂ :=
   ((d / 2 : ℝ) : ℂ) * Complex.I + ((k / (2 * Real.pi * d) * t : ℝ) : ℂ)
 
 /-- Trajectory $z_2(t) = -\frac{d}{2} i + \frac{k}{2\pi d} t$ of the second vortex in a
 zero-total-circulation pair ($\Gamma_1 = k, \Gamma_2 = -k$). -/
-noncomputable def zeroSumVortex₂ (k d t : ℝ) : ℂ :=
+@[expose] noncomputable def zeroSumVortex₂ (k d t : ℝ) : ℂ :=
   (-(d / 2 : ℝ) : ℂ) * Complex.I + ((k / (2 * Real.pi * d) * t : ℝ) : ℂ)
 
 /-- The two vortices remain separated by $z_1(t) - z_2(t) = d i \neq 0$ for all $t \in \mathbb{R}$
@@ -144,7 +144,7 @@ theorem hasDerivAt_zeroSumVortex₂ (k : ℝ) {d : ℝ} (hd : d ≠ 0) (t : ℝ)
 
 /-- Co-moving coordinate $w = \frac{z}{d} - \frac{k}{2\pi d^2} t$ freezing the vortex pair at
 $w_1 = i/2$ and $w_2 = -i/2$. -/
-noncomputable def zeroSumComovingCoord (k d t : ℝ) (z : ℂ) : ℂ :=
+@[expose] noncomputable def zeroSumComovingCoord (k d t : ℝ) (z : ℂ) : ℂ :=
   z / (d : ℂ) - ((k / (2 * Real.pi * d ^ 2) * t : ℝ) : ℂ)
 
 lemma zeroSumComovingCoord_vortex₁ (k : ℝ) {d : ℝ} (hd : d ≠ 0) (t : ℝ) :
@@ -165,12 +165,12 @@ lemma zeroSumComovingCoord_vortex₂ (k : ℝ) {d : ℝ} (hd : d ≠ 0) (t : ℝ
 
 /-- Autonomous co-moving conjugate velocity field:
 $$\dot{w}^* = \frac{k}{2\pi d^2 i}\left[\frac{1}{w - i/2} - \frac{1}{w + i/2} - i\right].$$ -/
-noncomputable def zeroSumComovingConjugateVelocity (k d : ℝ) (w : ℂ) : ℂ :=
+@[expose] noncomputable def zeroSumComovingConjugateVelocity (k d : ℝ) (w : ℂ) : ℂ :=
   ((k : ℂ) / (2 * (Real.pi : ℂ) * (d : ℂ) ^ 2 * Complex.I)) *
     (1 / (w - Complex.I / 2) - 1 / (w + Complex.I / 2) - Complex.I)
 
 /-- Transformation of a lab-frame passive particle trajectory $z(t)$ into the autonomous co-moving
-ODE `\label{eq:dw_a}`. -/
+ODE Eq. (6). -/
 theorem hasDerivAt_zeroSumComovingCoord {k d t : ℝ} (hd : d ≠ 0) {z : ℝ → ℂ} {z' : ℂ}
     (hz : HasDerivAt z z' t)
     (hode : z' = star (twoPassiveConjugateVelocity k (-k)
@@ -287,7 +287,7 @@ theorem zeroSum_stagnation_iff {k d : ℝ} (hk : k ≠ 0) (hd : d ≠ 0) {w : �
 
 /-- Real-axis ODE right-hand side:
 $$\dot{x} = \frac{k}{2\pi d^2}\left[\frac{4}{4x^2 + 1} - 1\right].$$ -/
-noncomputable def zeroSumRealField (k d x : ℝ) : ℝ :=
+@[expose] noncomputable def zeroSumRealField (k d x : ℝ) : ℝ :=
   (k / (2 * Real.pi * d ^ 2)) * (4 / (4 * x ^ 2 + 1) - 1)
 
 theorem zeroSumRealField_def (k d x : ℝ) :
@@ -353,8 +353,8 @@ lemma star_zeroSumComovingConjugateVelocity_ofReal (k d x : ℝ) :
 /-- Implicit integral primitive
 $$I(x) = \frac{1}{\sqrt{3}}\left[\log\lvert 2x + \sqrt{3}\rvert -
   \log\lvert 2x - \sqrt{3}\rvert\right] - x$$
-for non-stationary real-axis solutions of `\label{eq:real_diff}`. -/
-noncomputable def zeroSumRealIntegral (x : ℝ) : ℝ :=
+for non-stationary real-axis solutions of Eq. (7). -/
+@[expose] noncomputable def zeroSumRealIntegral (x : ℝ) : ℝ :=
   (1 / √3) * (Real.log |2 * x + √3| - Real.log |2 * x - √3|) - x
 
 theorem zeroSumRealIntegral_def (x : ℝ) :
@@ -419,7 +419,7 @@ theorem hasDerivAt_zeroSumRealIntegral {x : ℝ} (hpos : x ≠ √3 / 2) (hneg :
           rw [← hprod]
           ring
 
-/-- Along any non-stationary real trajectory $x(t)$ solving `\label{eq:real_diff}` on
+/-- Along any non-stationary real trajectory $x(t)$ solving Eq. (7) on
 $\mathrm{uIcc}\, 0\, t$, the implicit integral satisfies
 $I(x(t)) - I(x(0)) = \frac{k}{2\pi d^2} t$. -/
 theorem zeroSumRealIntegral_eq_linear {k d t : ℝ} {x : ℝ → ℝ}
@@ -511,7 +511,7 @@ lemma zeroSumRealField_neg_of_abs_gt {k d x : ℝ} (hk : 0 < k) (hd : d ≠ 0)
   linarith
 
 /-- Rescaled 2D autonomous vector field $F(x, y) = (\dot{x}, \dot{y})$. -/
-noncomputable def zeroSumField (p : ℝ × ℝ) : ℝ × ℝ :=
+@[expose] noncomputable def zeroSumField (p : ℝ × ℝ) : ℝ × ℝ :=
   (-(p.2 - 1 / 2) / (p.1 ^ 2 + (p.2 - 1 / 2) ^ 2) +
       (p.2 + 1 / 2) / (p.1 ^ 2 + (p.2 + 1 / 2) ^ 2) - 1,
     p.1 / (p.1 ^ 2 + (p.2 - 1 / 2) ^ 2) - p.1 / (p.1 ^ 2 + (p.2 + 1 / 2) ^ 2))
@@ -524,7 +524,7 @@ theorem zeroSumField_def (p : ℝ × ℝ) :
   rfl
 
 /-- Jacobian matrix $DF(x, y)$ of `zeroSumField` (Section 2.1). -/
-noncomputable def zeroSumJacobian (x y : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
+@[expose] noncomputable def zeroSumJacobian (x y : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   let lp := x ^ 2 + (y + 1 / 2) ^ 2
   let lm := x ^ 2 + (y - 1 / 2) ^ 2
   Matrix.of fun i j : Fin 2 ↦
@@ -548,7 +548,7 @@ theorem zeroSumJacobian_def (x y : ℝ) :
 
 /-- Fréchet derivative continuous linear map of `zeroSumField` on $\mathbb{R} \times \mathbb{R}$
 corresponding to `zeroSumJacobian x y`. -/
-noncomputable def zeroSumFDeriv (x y : ℝ) : ℝ × ℝ →L[ℝ] ℝ × ℝ :=
+@[expose] noncomputable def zeroSumFDeriv (x y : ℝ) : ℝ × ℝ →L[ℝ] ℝ × ℝ :=
   let J := zeroSumJacobian x y
   (J 0 0 • ContinuousLinearMap.fst ℝ ℝ ℝ + J 0 1 • ContinuousLinearMap.snd ℝ ℝ ℝ).prod
     (J 1 0 • ContinuousLinearMap.fst ℝ ℝ ℝ + J 1 1 • ContinuousLinearMap.snd ℝ ℝ ℝ)
@@ -668,13 +668,13 @@ theorem zeroSumJacobian_saddle_neg :
 /-- Time-independent stream function in the co-moving frame (Section 2.1):
 $$\psi(x, y) = -\frac{1}{2}\left[\log\left(x^2 + (y - \tfrac{1}{2})^2\right) -
   \log\left(x^2 + (y + \tfrac{1}{2})^2\right) + 2y\right].$$ -/
-noncomputable def zeroSumStream (x y : ℝ) : ℝ :=
+@[expose] noncomputable def zeroSumStream (x y : ℝ) : ℝ :=
   -(1 / 2 : ℝ) * (Real.log (x ^ 2 + (y - 1 / 2) ^ 2) - Real.log (x ^ 2 + (y + 1 / 2) ^ 2) + 2 * y)
 
 /-- Modified stream function $\widetilde{\psi}(x, y) = e^{-2\psi(x, y)}$ (Section 2.1):
 $$\widetilde{\psi}(x, y) = \left[x^2 + (y - \tfrac{1}{2})^2\right]
   \left[x^2 + (y + \tfrac{1}{2})^2\right]^{-1} e^{2y}.$$ -/
-noncomputable def zeroSumModStream (x y : ℝ) : ℝ :=
+@[expose] noncomputable def zeroSumModStream (x y : ℝ) : ℝ :=
   (x ^ 2 + (y - 1 / 2) ^ 2) * (x ^ 2 + (y + 1 / 2) ^ 2)⁻¹ * Real.exp (2 * y)
 
 theorem zeroSumModStream_def (x y : ℝ) :

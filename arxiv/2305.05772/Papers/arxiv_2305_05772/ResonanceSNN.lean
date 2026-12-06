@@ -14,7 +14,6 @@ module
 public import PaperLib.Analysis.LocallyConvex.AlexiewiczNorm.Basic
 public import Mathlib.Data.Fin.VecNotation
 public import Papers.arxiv_2305_05772.LIF
-public import Papers.arxiv_2305_05772.Quantization
 public import Papers.arxiv_2305_05772.Stability
 
 import Mathlib.Algebra.BigOperators.Fin
@@ -26,8 +25,8 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 Formalizes the three-spike resonance witness and lower bound `γ(α) ∈ [2, 3]` for
 `0 < α < ∞`, the global layer-wise Lipschitz-style error bound for
 feedforward SNNs, a counterexample and sharp
-repair for the literal `Γ_α(x) = ⌈γ(α) x⌉` composition formula in , and a
-concrete witness for the three-layer SNN in  of Moser & Lunglmayr
+repair for the literal `Γ_α(x) = ⌈γ(α) x⌉` composition formula in Theorem 4, Eq. (28), and a
+concrete witness for the three-layer SNN in Eq. (39) of Moser & Lunglmayr
 (`arXiv:2305.05772v1`).
 -/
 
@@ -219,6 +218,7 @@ private lemma lif_three_spikes {ϑ : ℝ} (α : ℝ≥0∞) {t₁ t₂ t₃ a b 
 /-! ### Resonance Witness and Lower Bound -/
 
 /-- Base three-spike input train `η = -(3/2) δ_ε + δ_{2ε} + (3/2) δ_{3ε}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def resonanceExampleEta (ε : ℝ) : ℝ →₀ ℝ :=
   Finsupp.single ε (-(3 / 2)) + Finsupp.single (2 * ε) 1 + Finsupp.single (3 * ε) (3 / 2)
 
@@ -227,6 +227,7 @@ theorem resonanceExampleEta_def (ε : ℝ) : resonanceExampleEta ε =
   rfl
 
 /-- Perturbation spike train `ν = δ_ε - δ_{2ε} + δ_{3ε}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def resonanceExampleNu (ε : ℝ) : ℝ →₀ ℝ :=
   Finsupp.single ε 1 - Finsupp.single (2 * ε) 1 + Finsupp.single (3 * ε) 1
 
@@ -406,6 +407,7 @@ theorem lifLipConst_mem_Icc_of_pos {α : ℝ≥0∞} (hα0 : α ≠ 0) (hα_top 
 /-! ### Global Layer-Wise SNN Bound -/
 
 /-- Single-layer error-propagation operator `v ↦ (γ(α) ⌈(∑_j |W_{i,j}| v_j) / ϑ⌉ ϑ)_i`. -/
+@[nolint defsWithUnderscore]
 noncomputable def FeedforwardSNN.boundLayer {L : ℕ} (snn : FeedforwardSNN L) (ϑ : ℝ) (α : ℝ≥0∞)
     (k : Fin L) (v : Fin (snn.width k.castSucc) → ℝ) : Fin (snn.width k.succ) → ℝ :=
   fun i ↦ lifLipConst α *
@@ -415,10 +417,11 @@ noncomputable def FeedforwardSNN.boundLayer {L : ℕ} (snn : FeedforwardSNN L) (
 theorem FeedforwardSNN.boundLayer_apply {L : ℕ} (snn : FeedforwardSNN L) (ϑ : ℝ) (α : ℝ≥0∞)
     (k : Fin L) (v : Fin (snn.width k.castSucc) → ℝ) (i : Fin (snn.width k.succ)) :
     snn.boundLayer ϑ α k v i = lifLipConst α *
-      (Nat.ceil ((∑ j : Fin (snn.width k.castSucc), |snn.weights k i j| * v j) / ϑ) : ℝ) * ϑ := by
-  rfl
+      (Nat.ceil ((∑ j : Fin (snn.width k.castSucc), |snn.weights k i j| * v j) / ϑ) : ℝ) * ϑ :=
+  by rfl
 
 /-- Prefix error bound propagated up to layer `m ≤ L` of a `FeedforwardSNN`. -/
+@[nolint defsWithUnderscore]
 noncomputable def FeedforwardSNN.boundUpTo {L : ℕ} (snn : FeedforwardSNN L) (ϑ : ℝ) (α : ℝ≥0∞)
     (v₀ : Fin (snn.width 0) → ℝ) :
     ∀ (m : ℕ) (hm : m ≤ L), Fin (snn.width ⟨m, Nat.lt_succ_of_le hm⟩) → ℝ
@@ -428,26 +431,24 @@ noncomputable def FeedforwardSNN.boundUpTo {L : ℕ} (snn : FeedforwardSNN L) (�
 
 @[simp]
 theorem FeedforwardSNN.boundUpTo_zero {L : ℕ} (snn : FeedforwardSNN L) (ϑ : ℝ) (α : ℝ≥0∞)
-    (v₀ : Fin (snn.width 0) → ℝ) : snn.boundUpTo ϑ α v₀ 0 (Nat.zero_le L) = v₀ := by
-  rfl
+    (v₀ : Fin (snn.width 0) → ℝ) : snn.boundUpTo ϑ α v₀ 0 (Nat.zero_le L) = v₀ := by rfl
 
 @[simp]
 theorem FeedforwardSNN.boundUpTo_succ {L : ℕ} (snn : FeedforwardSNN L) (ϑ : ℝ) (α : ℝ≥0∞)
     (v₀ : Fin (snn.width 0) → ℝ) (m : ℕ) (hm : m + 1 ≤ L) :
     snn.boundUpTo ϑ α v₀ (m + 1) hm =
       snn.boundLayer ϑ α ⟨m, Nat.lt_of_succ_le hm⟩
-        (snn.boundUpTo ϑ α v₀ m (Nat.le_of_succ_le hm)) := by
-  rfl
+        (snn.boundUpTo ϑ α v₀ m (Nat.le_of_succ_le hm)) := by rfl
 
 /-- Full layer-wise Lipschitz-style error bound across all `L` layers. -/
+@[nolint defsWithUnderscore]
 noncomputable def FeedforwardSNN.bound {L : ℕ} (snn : FeedforwardSNN L) (ϑ : ℝ) (α : ℝ≥0∞)
     (v₀ : Fin (snn.width 0) → ℝ) : Fin (snn.width (Fin.last L)) → ℝ :=
   snn.boundUpTo ϑ α v₀ L le_rfl
 
 theorem FeedforwardSNN.bound_def {L : ℕ} (snn : FeedforwardSNN L) (ϑ : ℝ) (α : ℝ≥0∞)
     (v₀ : Fin (snn.width 0) → ℝ) :
-    snn.bound ϑ α v₀ = snn.boundUpTo ϑ α v₀ L le_rfl := by
-  rfl
+    snn.bound ϑ α v₀ = snn.boundUpTo ϑ α v₀ L le_rfl := by rfl
 
 /-- At endpoints `α ∈ {0, ⊤}`, `γ(α) = 1` simplifies `boundLayer` to ceiling-scaled sums. -/
 theorem FeedforwardSNN.boundLayer_zero_or_top {L : ℕ} (snn : FeedforwardSNN L) (ϑ : ℝ)
@@ -459,7 +460,7 @@ theorem FeedforwardSNN.boundLayer_zero_or_top {L : ℕ} (snn : FeedforwardSNN L)
     rcases hα with rfl | rfl
     · exact lifLipConst_zero
     · exact lifLipConst_top
-  rw [FeedforwardSNN.boundLayer_apply, hγ, one_mul]
+  rw [snn.boundLayer_apply, hγ, one_mul]
 
 /-- Global layer-wise Lipschitz-style bound for `resetToMod` feedforward SNNs. -/
 theorem FeedforwardSNN.lipschitz_bound {L : ℕ} (snn : FeedforwardSNN L) {ϑ : ℝ} (hϑ : 0 < ϑ)
@@ -515,9 +516,10 @@ theorem FeedforwardSNN.iSup_lipschitz_bound {L : ℕ} (snn : FeedforwardSNN L) {
       snn.bound ϑ α (fun i ↦ alexiewiczNorm α (ν i)) j :=
   ciSup_le fun η ↦ snn.lipschitz_bound hϑ α η ν j
 
-/-! ### Literal `Γ_α` Operator and Counterexample to  -/
+/-! ### Literal `Γ_α` Operator and Counterexample to Theorem 4 -/
 
-/-- Literal coordinate-wise rounding operator `Γ_α(x) = ⌈γ(α) x⌉` from . -/
+/-- Literal coordinate-wise rounding operator `Γ_α(x) = ⌈γ(α) x⌉` from Theorem 4. -/
+@[nolint defsWithUnderscore]
 noncomputable def paperGamma (α : ℝ≥0∞) (x : ℝ) : ℝ := (Nat.ceil (lifLipConst α * x) : ℝ)
 
 theorem paperGamma_def (α : ℝ≥0∞) (x : ℝ) :
@@ -580,6 +582,7 @@ private lemma boundUpTo_mono {L : ℕ} (snn : FeedforwardSNN L) {ϑ : ℝ} (hϑ 
       (mul_le_mul_of_nonneg_left hceil (lifLipConst_nonneg α)) hϑ.le
 
 /-- Prefix composition of `Γ_α ∘ |W^{(k)}|` starting from `Γ_α(‖ν_i‖_{A, α})`. -/
+@[nolint defsWithUnderscore]
 noncomputable def FeedforwardSNN.paperBoundUpTo {L : ℕ} (snn : FeedforwardSNN L) (α : ℝ≥0∞)
     (ν : Fin (snn.width 0) → (ℝ →₀ ℝ)) (m : ℕ) (hm : m ≤ L) :
     Fin (snn.width ⟨m, Nat.lt_succ_of_le hm⟩) → ℝ :=
@@ -589,8 +592,7 @@ noncomputable def FeedforwardSNN.paperBoundUpTo {L : ℕ} (snn : FeedforwardSNN 
 theorem FeedforwardSNN.paperBoundUpTo_zero {L : ℕ} (snn : FeedforwardSNN L) (α : ℝ≥0∞)
     (ν : Fin (snn.width 0) → (ℝ →₀ ℝ)) :
     snn.paperBoundUpTo α ν 0 (Nat.zero_le L) =
-      fun i ↦ paperGamma α (alexiewiczNorm α (ν i)) := by
-  rfl
+      fun i ↦ paperGamma α (alexiewiczNorm α (ν i)) := by rfl
 
 @[simp]
 theorem FeedforwardSNN.paperBoundUpTo_succ {L : ℕ} (snn : FeedforwardSNN L) (α : ℝ≥0∞)
@@ -598,20 +600,20 @@ theorem FeedforwardSNN.paperBoundUpTo_succ {L : ℕ} (snn : FeedforwardSNN L) (�
     snn.paperBoundUpTo α ν (m + 1) hm = fun i ↦ paperGamma α
       (∑ j : Fin (snn.width (⟨m, Nat.lt_of_succ_le hm⟩ : Fin L).castSucc),
         |snn.weights ⟨m, Nat.lt_of_succ_le hm⟩ i j| *
-          snn.paperBoundUpTo α ν m (Nat.le_of_succ_le hm) j) := by
-  rfl
+          snn.paperBoundUpTo α ν m (Nat.le_of_succ_le hm) j) := by rfl
 
-/-- Full literal right-hand side of  with inner `Γ_α`. -/
+/-- Full literal right-hand side of Theorem 4, Eq. (28) with inner `Γ_α`. -/
+@[nolint defsWithUnderscore]
 noncomputable def FeedforwardSNN.paperBound {L : ℕ} (snn : FeedforwardSNN L) (α : ℝ≥0∞)
     (ν : Fin (snn.width 0) → (ℝ →₀ ℝ)) : Fin (snn.width (Fin.last L)) → ℝ :=
   snn.paperBoundUpTo α ν L le_rfl
 
 theorem FeedforwardSNN.paperBound_def {L : ℕ} (snn : FeedforwardSNN L) (α : ℝ≥0∞)
     (ν : Fin (snn.width 0) → (ℝ →₀ ℝ)) :
-    snn.paperBound α ν = snn.paperBoundUpTo α ν L le_rfl := by
-  rfl
+    snn.paperBound α ν = snn.paperBoundUpTo α ν L le_rfl := by rfl
 
-/-- Variant of  applying `Γ_α` at each layer without the extra inner `Γ_α`. -/
+/-- Variant of Theorem 4, Eq. (28) applying `Γ_α` at each layer without the extra inner `Γ_α`. -/
+@[nolint defsWithUnderscore]
 noncomputable def FeedforwardSNN.paperBoundNoInnerUpTo {L : ℕ} (snn : FeedforwardSNN L) (α : ℝ≥0∞)
     (ν : Fin (snn.width 0) → (ℝ →₀ ℝ)) (m : ℕ) (hm : m ≤ L) :
     Fin (snn.width ⟨m, Nat.lt_succ_of_le hm⟩) → ℝ :=
@@ -620,8 +622,8 @@ noncomputable def FeedforwardSNN.paperBoundNoInnerUpTo {L : ℕ} (snn : Feedforw
 @[simp]
 theorem FeedforwardSNN.paperBoundNoInnerUpTo_zero {L : ℕ} (snn : FeedforwardSNN L) (α : ℝ≥0∞)
     (ν : Fin (snn.width 0) → (ℝ →₀ ℝ)) :
-    snn.paperBoundNoInnerUpTo α ν 0 (Nat.zero_le L) = fun i ↦ alexiewiczNorm α (ν i) := by
-  rfl
+    snn.paperBoundNoInnerUpTo α ν 0 (Nat.zero_le L) =
+      fun i ↦ alexiewiczNorm α (ν i) := by rfl
 
 @[simp]
 theorem FeedforwardSNN.paperBoundNoInnerUpTo_succ {L : ℕ} (snn : FeedforwardSNN L) (α : ℝ≥0∞)
@@ -629,18 +631,17 @@ theorem FeedforwardSNN.paperBoundNoInnerUpTo_succ {L : ℕ} (snn : FeedforwardSN
     snn.paperBoundNoInnerUpTo α ν (m + 1) hm = fun i ↦ paperGamma α
       (∑ j : Fin (snn.width (⟨m, Nat.lt_of_succ_le hm⟩ : Fin L).castSucc),
         |snn.weights ⟨m, Nat.lt_of_succ_le hm⟩ i j| *
-          snn.paperBoundNoInnerUpTo α ν m (Nat.le_of_succ_le hm) j) := by
-  rfl
+          snn.paperBoundNoInnerUpTo α ν m (Nat.le_of_succ_le hm) j) := by rfl
 
-/-- Full variant of  without the extra inner `Γ_α`. -/
+/-- Full variant of Theorem 4, Eq. (28) without the extra inner `Γ_α`. -/
+@[nolint defsWithUnderscore]
 noncomputable def FeedforwardSNN.paperBoundNoInner {L : ℕ} (snn : FeedforwardSNN L) (α : ℝ≥0∞)
     (ν : Fin (snn.width 0) → (ℝ →₀ ℝ)) : Fin (snn.width (Fin.last L)) → ℝ :=
   snn.paperBoundNoInnerUpTo α ν L le_rfl
 
 theorem FeedforwardSNN.paperBoundNoInner_def {L : ℕ} (snn : FeedforwardSNN L) (α : ℝ≥0∞)
     (ν : Fin (snn.width 0) → (ℝ →₀ ℝ)) :
-    snn.paperBoundNoInner α ν = snn.paperBoundNoInnerUpTo α ν L le_rfl := by
-  rfl
+    snn.paperBoundNoInner α ν = snn.paperBoundNoInnerUpTo α ν L le_rfl := by rfl
 
 /-- At endpoints `α ∈ {0, ⊤}`, `paperBoundNoInner` coincides identically with `bound 1 α`. -/
 theorem FeedforwardSNN.paperBoundNoInner_eq_bound_of_zero_or_top {L : ℕ} (snn : FeedforwardSNN L)
@@ -657,7 +658,7 @@ theorem FeedforwardSNN.paperBound_eq_bound_of_zero_or_top {L : ℕ} (snn : Feedf
       snn.bound 1 α (fun i ↦ paperGamma α (alexiewiczNorm α (ν i))) j :=
   paperBoundRec_eq_boundUpTo_of_zero_or_top snn hα _ L le_rfl j
 
-/-- At endpoints `α ∈ {0, ⊤}`, `bound 1 α ≤ paperBound α`, so  holds. -/
+/-- At endpoints `α ∈ {0, ⊤}`, `bound 1 α ≤ paperBound α`, so Theorem 4, Eq. (28) holds. -/
 theorem FeedforwardSNN.bound_le_paperBound_of_zero_or_top {L : ℕ} (snn : FeedforwardSNN L)
     {α : ℝ≥0∞} (hα : α = 0 ∨ α = ⊤) (ν : Fin (snn.width 0) → (ℝ →₀ ℝ))
     (j : Fin (snn.width (Fin.last L))) :
@@ -673,7 +674,7 @@ theorem FeedforwardSNN.bound_le_paperBound_of_zero_or_top {L : ℕ} (snn : Feedf
 local instance instNeZeroVecOneOne (i : Fin (1 + 1)) :
     NeZero ((![1, 1] : Fin (1 + 1) → ℕ) i) :=
   ⟨by fin_cases i <;> decide⟩ in
-/-- Counterexample to the literal `Γ_α(x) = ⌈γ(α) x⌉` composition bound in
+/-- Counterexample to the literal `Γ_α(x) = ⌈γ(α) x⌉` composition bound in Theorem 4, Eq. (28)
 at `α = 1`: on a single-layer SNN with weight `1 / 10`, both `paperBound` and `paperBoundNoInner`
 equal `1`, while the perturbed SNN output difference achieves Alexiewicz norm `21 / 20 > 1`. -/
 theorem FeedforwardSNN.paper_eq_SNNBound_counterexample :
@@ -786,8 +787,8 @@ theorem FeedforwardSNN.paper_eq_SNNBound_counterexample :
 /-! ### Three-Layer Network Witness -/
 
 /-- Concrete three-layer feedforward SNN with widths `(2, 2, 3, 1)` and weight matrices
-matching . -/
-@[expose]
+matching Eq. (39) (`AlexSNN.tex:999-1018`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def threeLayerSNN : FeedforwardSNN 3 where
   width := ![2, 2, 3, 1]
   weights

@@ -75,24 +75,26 @@ Duval, *PENDANTSS: PEnalized Norm-ratios Disentangling Additive Noise, Trend and
 From `main.tex` (`arXiv:2301.01514v1`) and
 `supplementary_final.tex`:
 
-* `main.tex` `\label{eq:observation_signal}` (Eq. (1)) & §IV-A: `zeroPadSignal`, `convZeroPad`,
-  `observedSignal`.
-* `main.tex` `\label{eq:t_hat_orig}` (Eq. (3)) & `\label{eq:rho}` (Eq. (4)): `beadsHighPass`,
-  `estimateTrend`, `dataFidelity`, `dataFidelity_beadsHighPass_eq`, `dataFidelity_nonneg`.
-* `main.tex` §III-A & `supplementary_final.tex`
-  `\label{lem:1}` (Lemma 1): `grad1DataFidelity`, `grad2DataFidelity`, `lipConst1`, `lipConst2`,
-  `hasGradientAt_dataFidelity_fst`, `hasGradientAt_dataFidelity_snd`,
+* `main.tex`, Section I & Section IV-A, Eq. (1) (`main.tex:136–141`): `zeroPadSignal`,
+  `convZeroPad`, `observedSignal`.
+* `main.tex`, Section II-A, Eqs. (3)–(4) (`main.tex:186–199`): `beadsHighPass`, `estimateTrend`,
+  `dataFidelity`, `dataFidelity_beadsHighPass_eq`, `dataFidelity_nonneg`.
+* `main.tex`, Section III-A (`main.tex:246`) & `supplementary_final.tex`, Lemma 1
+  (`supplementary_final.tex:131–143`): `grad1DataFidelity`, `grad2DataFidelity`, `lipConst1`,
+  `lipConst2`, `hasGradientAt_dataFidelity_fst`, `hasGradientAt_dataFidelity_snd`,
   `lipschitzWith_grad1DataFidelity`, `lipschitzWith_grad2DataFidelity`,
   `dataFidelity_le_quadratic_fst`, `dataFidelity_le_quadratic_snd`,
   `exists_lipConst1_le_of_bdd`, `exists_lipConst2_le_of_bdd`.
-* `main.tex` §IV-C: `snrDb`, `restrictSupport`, `signalSupport`, `tsnrDb`.
+* `main.tex`, Section IV-C (`main.tex:397–399`): `snrDb`, `restrictSupport`, `signalSupport`,
+  `tsnrDb`.
 
 ## Formalization Notes
 
-None.
+* Positive lower safeguard $\Lambda_{\min} > 0$ in `lipConst1` and `lipConst2` (see
+  `README.md#formalization-notes`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -111,7 +113,7 @@ def zeroPadSignal {N : ℕ} (s : EuclideanSpace ℝ (Fin N)) (m : ℤ) : ℝ :=
   if h : 0 ≤ m ∧ m < (N : ℤ) then s ⟨m.toNat, by omega⟩ else 0
 
 theorem zeroPadSignal_def {N : ℕ} (s : EuclideanSpace ℝ (Fin N)) (m : ℤ) :
-    zeroPadSignal s m = if h : 0 ≤ m ∧ m < (N : ℤ) then s ⟨m.toNat, by omega⟩ else 0 := rfl
+    zeroPadSignal s m = if h : 0 ≤ m ∧ m < (N : ℤ) then s ⟨m.toNat, by omega⟩ else 0 := by rfl
 
 @[simp, grind =]
 theorem zeroPadSignal_of_mem {N : ℕ} (s : EuclideanSpace ℝ (Fin N)) {m : ℤ}
@@ -166,13 +168,13 @@ def convZeroPad {N L : ℕ} (π : EuclideanSpace ℝ (Fin L)) (s : EuclideanSpac
 
 theorem convZeroPad_def {N L : ℕ} (π : EuclideanSpace ℝ (Fin L)) (s : EuclideanSpace ℝ (Fin N)) :
     convZeroPad π s =
-      WithLp.toLp 2 fun n : Fin N ↦ ∑ l : Fin L, π l * zeroPadSignal s ((n : ℤ) - (l : ℤ)) :=
+      WithLp.toLp 2 fun n : Fin N ↦ ∑ l : Fin L, π l * zeroPadSignal s ((n : ℤ) - (l : ℤ)) := by
   rfl
 
 @[simp, grind =]
 theorem convZeroPad_apply {N L : ℕ} (π : EuclideanSpace ℝ (Fin L))
     (s : EuclideanSpace ℝ (Fin N)) (n : Fin N) :
-    convZeroPad π s n = ∑ l : Fin L, π l * zeroPadSignal s ((n : ℤ) - (l : ℤ)) := rfl
+    convZeroPad π s n = ∑ l : Fin L, π l * zeroPadSignal s ((n : ℤ) - (l : ℤ)) := by rfl
 
 /-- Coordinate expression of `convZeroPad` using `ℕ`-indexed causal bounds `l.1 ≤ n.1`. -/
 theorem convZeroPad_apply_eq_sum_ite {N L : ℕ} (π : EuclideanSpace ℝ (Fin L))
@@ -374,7 +376,7 @@ def convSignalOp {N L : ℕ} (π : EuclideanSpace ℝ (Fin L)) :
 
 @[simp, grind =]
 theorem convSignalOp_apply {N L : ℕ} (π : EuclideanSpace ℝ (Fin L))
-    (s : EuclideanSpace ℝ (Fin N)) : convSignalOp π s = convZeroPad π s := rfl
+    (s : EuclideanSpace ℝ (Fin N)) : convSignalOp π s = convZeroPad π s := by rfl
 
 /-- Operator norm bound `‖convSignalOp π‖ ≤ √L * ‖π‖`. -/
 theorem norm_convSignalOp_le {N L : ℕ} (π : EuclideanSpace ℝ (Fin L)) :
@@ -417,7 +419,7 @@ def convSignalCLM (N L : ℕ) :
 
 @[simp, grind =]
 theorem convSignalCLM_apply {N L : ℕ} (π : EuclideanSpace ℝ (Fin L)) :
-    convSignalCLM N L π = convSignalOp π := rfl
+    convSignalCLM N L π = convSignalOp π := by rfl
 
 /-- Continuity of `π ↦ convSignalOp π` in operator norm. -/
 theorem continuous_convSignalOp {N L : ℕ} :
@@ -436,7 +438,7 @@ def convKernelOp {N L : ℕ} (s : EuclideanSpace ℝ (Fin N)) :
 
 @[simp, grind =]
 theorem convKernelOp_apply {N L : ℕ} (s : EuclideanSpace ℝ (Fin N))
-    (π : EuclideanSpace ℝ (Fin L)) : convKernelOp s π = convZeroPad π s := rfl
+    (π : EuclideanSpace ℝ (Fin L)) : convKernelOp s π = convZeroPad π s := by rfl
 
 /-- Operator norm bound `‖convKernelOp s‖ ≤ √L * ‖s‖`. -/
 theorem norm_convKernelOp_le {N L : ℕ} (s : EuclideanSpace ℝ (Fin N)) :
@@ -480,7 +482,7 @@ def convKernelCLM (N L : ℕ) :
 
 @[simp, grind =]
 theorem convKernelCLM_apply {N L : ℕ} (s : EuclideanSpace ℝ (Fin N)) :
-    convKernelCLM N L s = convKernelOp s := rfl
+    convKernelCLM N L s = convKernelOp s := by rfl
 
 /-- Continuity of `s ↦ convKernelOp s` in operator norm. -/
 theorem continuous_convKernelOp {N L : ℕ} :
@@ -506,7 +508,7 @@ def observedSignal {N L : ℕ} (sBar tBar n : EuclideanSpace ℝ (Fin N))
 
 theorem observedSignal_def {N L : ℕ} (sBar tBar n : EuclideanSpace ℝ (Fin N))
     (piBar : EuclideanSpace ℝ (Fin L)) :
-    observedSignal sBar tBar n piBar = convZeroPad piBar sBar + tBar + n := rfl
+    observedSignal sBar tBar n piBar = convZeroPad piBar sBar + tBar + n := by rfl
 
 /-- BEADS high-pass filter `H = Id_N - L_op` associated with a low-pass filter `L_op`. -/
 def beadsHighPass {N : ℕ} (L_op : EuclideanSpace ℝ (Fin N) →L[ℝ] EuclideanSpace ℝ (Fin N)) :
@@ -514,11 +516,11 @@ def beadsHighPass {N : ℕ} (L_op : EuclideanSpace ℝ (Fin N) →L[ℝ] Euclide
   ContinuousLinearMap.id ℝ (EuclideanSpace ℝ (Fin N)) - L_op
 
 theorem beadsHighPass_def {N : ℕ} (L_op : EuclideanSpace ℝ (Fin N) →L[ℝ] EuclideanSpace ℝ (Fin N)) :
-    beadsHighPass L_op = ContinuousLinearMap.id ℝ (EuclideanSpace ℝ (Fin N)) - L_op := rfl
+    beadsHighPass L_op = ContinuousLinearMap.id ℝ (EuclideanSpace ℝ (Fin N)) - L_op := by rfl
 
 @[simp, grind =]
 theorem beadsHighPass_apply {N : ℕ} (L_op : EuclideanSpace ℝ (Fin N) →L[ℝ] EuclideanSpace ℝ (Fin N))
-    (x : EuclideanSpace ℝ (Fin N)) : beadsHighPass L_op x = x - L_op x := rfl
+    (x : EuclideanSpace ℝ (Fin N)) : beadsHighPass L_op x = x - L_op x := by rfl
 
 /-- Complementary decomposition `beadsHighPass L_op x + L_op x = x`. -/
 theorem beadsHighPass_add_lowPass {N : ℕ}
@@ -535,7 +537,7 @@ def estimateTrend {N L : ℕ} (L_op : EuclideanSpace ℝ (Fin N) →L[ℝ] Eucli
 theorem estimateTrend_def {N L : ℕ} (L_op : EuclideanSpace ℝ (Fin N) →L[ℝ] EuclideanSpace ℝ (Fin N))
     (y : EuclideanSpace ℝ (Fin N)) (piHat : EuclideanSpace ℝ (Fin L))
     (sHat : EuclideanSpace ℝ (Fin N)) :
-    estimateTrend L_op y piHat sHat = L_op (y - convZeroPad piHat sHat) := rfl
+    estimateTrend L_op y piHat sHat = L_op (y - convZeroPad piHat sHat) := by rfl
 
 /-- Residual identity `y - piHat * sHat - estimateTrend L_op y piHat sHat = H (y - piHat * sHat)`
 for `H = beadsHighPass L_op`. -/
@@ -554,7 +556,7 @@ def dataFidelity {N L : ℕ} (H : EuclideanSpace ℝ (Fin N) →L[ℝ] Euclidean
 
 theorem dataFidelity_def {N L : ℕ} (H : EuclideanSpace ℝ (Fin N) →L[ℝ] EuclideanSpace ℝ (Fin N))
     (y s : EuclideanSpace ℝ (Fin N)) (π : EuclideanSpace ℝ (Fin L)) :
-    dataFidelity H y s π = (1 / 2 : ℝ) * ‖H (y - convZeroPad π s)‖ ^ 2 := rfl
+    dataFidelity H y s π = (1 / 2 : ℝ) * ‖H (y - convZeroPad π s)‖ ^ 2 := by rfl
 
 /-- Nonnegativity of `dataFidelity`. -/
 theorem dataFidelity_nonneg {N L : ℕ} (H : EuclideanSpace ℝ (Fin N) →L[ℝ] EuclideanSpace ℝ (Fin N))
@@ -597,7 +599,7 @@ theorem grad1DataFidelity_def {N L : ℕ}
     (H : EuclideanSpace ℝ (Fin N) →L[ℝ] EuclideanSpace ℝ (Fin N))
     (y s : EuclideanSpace ℝ (Fin N)) (π : EuclideanSpace ℝ (Fin L)) :
     grad1DataFidelity H y s π =
-      (H.comp (convSignalOp π)).adjoint (H (convZeroPad π s - y)) := rfl
+      (H.comp (convSignalOp π)).adjoint (H (convZeroPad π s - y)) := by rfl
 
 /-- Partial gradient `∇_2 ρ(s, π) = (H ∘ convKernelOp s)^* (H (π * s - y))` of `dataFidelity`
 with respect to the kernel `π`. -/
@@ -611,7 +613,7 @@ theorem grad2DataFidelity_def {N L : ℕ}
     (H : EuclideanSpace ℝ (Fin N) →L[ℝ] EuclideanSpace ℝ (Fin N))
     (y s : EuclideanSpace ℝ (Fin N)) (π : EuclideanSpace ℝ (Fin L)) :
     grad2DataFidelity H y s π =
-      (H.comp (convKernelOp s)).adjoint (H (convZeroPad π s - y)) := rfl
+      (H.comp (convKernelOp s)).adjoint (H (convZeroPad π s - y)) := by rfl
 
 private lemma hasFDerivAt_half_norm_sq {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] (v : E) :
@@ -768,7 +770,7 @@ def lipConst1 {N L : ℕ} (Λ_min : ℝ)
 theorem lipConst1_def {N L : ℕ} (Λ_min : ℝ)
     (H : EuclideanSpace ℝ (Fin N) →L[ℝ] EuclideanSpace ℝ (Fin N))
     (π : EuclideanSpace ℝ (Fin L)) :
-    lipConst1 Λ_min H π = max Λ_min (‖H.comp (convSignalOp π)‖ ^ 2) := rfl
+    lipConst1 Λ_min H π = max Λ_min (‖H.comp (convSignalOp π)‖ ^ 2) := by rfl
 
 /-- Safeguarded Lipschitz constant `Λ_2(s) = max Λ_min ‖H ∘ convKernelOp s‖^2` for
 `π ↦ grad2DataFidelity H y s π` over kernels of length `L`. -/
@@ -780,7 +782,7 @@ def lipConst2 {N : ℕ} (L : ℕ) (Λ_min : ℝ)
 theorem lipConst2_def {N : ℕ} (L : ℕ) (Λ_min : ℝ)
     (H : EuclideanSpace ℝ (Fin N) →L[ℝ] EuclideanSpace ℝ (Fin N))
     (s : EuclideanSpace ℝ (Fin N)) :
-    lipConst2 L Λ_min H s = max Λ_min (‖H.comp (convKernelOp (L := L) s)‖ ^ 2) := rfl
+    lipConst2 L Λ_min H s = max Λ_min (‖H.comp (convKernelOp (L := L) s)‖ ^ 2) := by rfl
 
 /-- Unconditional nonnegativity of `lipConst1`. -/
 theorem lipConst1_nonneg {N L : ℕ} (Λ_min : ℝ)
@@ -1189,6 +1191,16 @@ def prodLpEquiv (N L : ℕ) :
         · change Fin.append _ _ (Fin.castAdd L i) = s.ofLp i; rw [Fin.append_left]; rfl
         · change Fin.append _ _ (Fin.natAdd N i) = π.ofLp i; rw [Fin.append_right]; rfl }
 
+/-- First component of `prodLpEquiv N L z` extracts the initial `N` coordinates. -/
+theorem prodLpEquiv_fst (N L : ℕ) (z : Fin (N + L) → ℝ) :
+    (prodLpEquiv N L z).1 =
+      (WithLp.equiv 2 (Fin N → ℝ)).symm (fun i ↦ z (Fin.castAdd L i)) := by rfl
+
+/-- Second component of `prodLpEquiv N L z` extracts the trailing `L` coordinates. -/
+theorem prodLpEquiv_snd (N L : ℕ) (z : Fin (N + L) → ℝ) :
+    (prodLpEquiv N L z).2 =
+      (WithLp.equiv 2 (Fin L → ℝ)).symm (fun j ↦ z (Fin.natAdd N j)) := by rfl
+
 /-- Composing `dataFidelity H y` with `prodLpEquiv N L` yields
 `MvPolynomial.eval · (dataFidelityPoly H y)`. -/
 theorem dataFidelity_comp_prodLpEquiv {N L : ℕ}
@@ -1231,7 +1243,7 @@ def snrDb {N : ℕ} (xRef xEst : EuclideanSpace ℝ (Fin N)) : ℝ :=
   20 * Real.logb 10 (‖xRef‖ / ‖xRef - xEst‖)
 
 theorem snrDb_def {N : ℕ} (xRef xEst : EuclideanSpace ℝ (Fin N)) :
-    snrDb xRef xEst = 20 * Real.logb 10 (‖xRef‖ / ‖xRef - xEst‖) := rfl
+    snrDb xRef xEst = 20 * Real.logb 10 (‖xRef‖ / ‖xRef - xEst‖) := by rfl
 
 /-- For a nonzero reference `xRef`, the zero estimate has `0 dB` SNR (`20 * log_10 1 = 0`). -/
 theorem snrDb_zero_right {N : ℕ} {xRef : EuclideanSpace ℝ (Fin N)} (href : xRef ≠ 0) :
@@ -1291,11 +1303,11 @@ def restrictSupport {N : ℕ} (supp : Finset (Fin N)) (s : EuclideanSpace ℝ (F
   WithLp.toLp 2 fun n : Fin N ↦ if n ∈ supp then s n else 0
 
 theorem restrictSupport_def {N : ℕ} (supp : Finset (Fin N)) (s : EuclideanSpace ℝ (Fin N)) :
-    restrictSupport supp s = WithLp.toLp 2 fun n : Fin N ↦ if n ∈ supp then s n else 0 := rfl
+    restrictSupport supp s = WithLp.toLp 2 fun n : Fin N ↦ if n ∈ supp then s n else 0 := by rfl
 
 @[simp, grind =]
 theorem restrictSupport_apply {N : ℕ} (supp : Finset (Fin N)) (s : EuclideanSpace ℝ (Fin N))
-    (n : Fin N) : restrictSupport supp s n = if n ∈ supp then s n else 0 := rfl
+    (n : Fin N) : restrictSupport supp s n = if n ∈ supp then s n else 0 := by rfl
 
 /-- Squared Euclidean norm of `restrictSupport supp s` equals `∑ n ∈ supp, (s n) ^ 2`. -/
 theorem norm_restrictSupport_sq {N : ℕ} (supp : Finset (Fin N)) (s : EuclideanSpace ℝ (Fin N)) :
@@ -1348,7 +1360,7 @@ def tsnrDb {N : ℕ} (supp : Finset (Fin N)) (sRef sEst : EuclideanSpace ℝ (Fi
   snrDb (restrictSupport supp sRef) (restrictSupport supp sEst)
 
 theorem tsnrDb_def {N : ℕ} (supp : Finset (Fin N)) (sRef sEst : EuclideanSpace ℝ (Fin N)) :
-    tsnrDb supp sRef sEst = snrDb (restrictSupport supp sRef) (restrictSupport supp sEst) := rfl
+    tsnrDb supp sRef sEst = snrDb (restrictSupport supp sRef) (restrictSupport supp sEst) := by rfl
 
 /-- Coordinate-sum formula for `tsnrDb` on `supp`. -/
 theorem tsnrDb_eq_twenty_mul_logb {N : ℕ} (supp : Finset (Fin N))

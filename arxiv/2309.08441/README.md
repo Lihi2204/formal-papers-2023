@@ -9,10 +9,11 @@ Source: José David Vega-Sánchez, Arianna Estefanía López-Ramírez, Luis Urqu
 Pamela Moya Osorio, *"Novel Expressions for the Outage Probability and Diversity Gains in Fluid
 Antenna System"*, `arXiv:2309.08441v1` (`Main.tex`).
 
-Two typographical discrepancies in intermediate display equations of `arXiv:2309.08441v1` were
-identified during formalization. In both cases, the authors' own subsequent or headline equations
-in `Main.tex` reflect the intended expressions, and both literal printed formulas are accompanied
-by compiling counterexamples in `Papers/arxiv_2309_08441/MGCOutage.lean`.
+Two typographical discrepancies and one implicit-hypothesis clarification in `arXiv:2309.08441v1`
+were identified during formalization. In each case, the authors' own subsequent or appendix
+derivations in `Main.tex` reflect the intended formulation, and all three notes are accompanied by
+compiling counterexamples in `Papers/arxiv_2309_08441/MGCOutage.lean` and
+`Papers/arxiv_2309_08441/CorrelatedCounterexample.lean`.
 
 ### 1. Nakagami-$m$ Envelope Prefactor and Exponent in Equations (5) and (7)
 
@@ -71,6 +72,40 @@ by compiling counterexamples in `Papers/arxiv_2309_08441/MGCOutage.lean`.
   `prod_betaBranch_inv_rpow_div_gamma_eq_inv_mgcApproxPDFDenom` (`Papers/arxiv_2309_08441/MGCOutage.lean`)
   proves the exact Stage-2 PDF denominator identity matching Eq. (10a) and Eq. (15a).
 
+### 3. Inter-Branch Independence in Equation (8), Proposition 1, and Appendix A
+
+- **Location**: Section III.A, Eq. (8) (`Main.tex:243–247`) and Section III.B, Proposition 1
+  (`Main.tex:256–277`), compared against Appendix A (`Main.tex:419–423`, citing `[Parente, Eq. (4)]`).
+- **Note**: Eq. (8) (`Main.tex:247`) describes the joint branch-gain probability density
+  $f_{g_1^{\mathrm{FAS}}, \dots, g_M^{\mathrm{FAS}}}(x_1, \dots, x_M)$ as correlated across
+  branches, and Proposition 1 (`Main.tex:256–277`) omits an explicit inter-branch independence
+  hypothesis in its theorem statement. However, in Appendix A (`Main.tex:419–423`), the authors
+  derive the Stage-2 parameters $(\alpha_{\mathrm{MGC}}, \beta_{\mathrm{MGC}})$ in Eq. (10a) and
+  Eq. (15) by applying the independent Gamma sum asymptotic of Parente et al. (`[Parente, Eq. (4)]`),
+  which requires the $M$ branch gains $g_1^{\mathrm{FAS}}, \dots, g_M^{\mathrm{FAS}}$ to be
+  mutually independent (while retaining full spatial correlation $\mu_{k,j}^2$ across the $K$
+  ports inside each sub-FAS tube $j$). Without inter-branch independence, the marginal branch laws
+  do not determine the $0^+$ scaling of the sum gain `mgcFasGain`, and Eq. (10a) / Eq. (9) need
+  not match the true outage probability.
+- **Counterexamples**: Under the correlated 2-port Nakagami-$1$ joint measure
+  `P = fasBranchPortMeasure 2 1 (fun _ ↦ 1) (fun _ ↦ 1 / 2)` (correlation $\rho^2 = 1/2$),
+  `Papers.arxiv_2309_08441.correlatedBranches_marginal_eq`
+  (`Papers/arxiv_2309_08441/CorrelatedCounterexample.lean`) verifies that both 1-port branch
+  marginals equal `fasBranchPortMeasure 1 1 (fun _ ↦ 1) (fun _ ↦ 0)`. Yet
+  `Papers.arxiv_2309_08441.correlatedBranches_not_isEquivalent_mgcApproxCDF` and
+  `Papers.arxiv_2309_08441.correlatedBranches_not_isEquivalent_mgcApproxOP` prove that neither the
+  Stage-2 origin CDF equivalence at $0^+$ nor the high-SNR outage equivalence as
+  $\overline{\gamma} \to \infty$ to `mgcApproxCDF` / `mgcApproxOP` holds without inter-branch
+  independence.
+- **Resolution**: Brennan's exact simplex integral identity `cdf_mgcFasGain_eq_setIntegral_simplex`
+  (`Papers/arxiv_2309_08441/ChannelModel.lean`, Eq. (8)) is formalized in full generality for
+  arbitrarily correlated branches admitting a joint density. For Stage-2 matching in Proposition 1,
+  Proposition 2, and Remark 2 (`Papers/arxiv_2309_08441/MGCOutage.lean`), the formalization
+  explicitly assumes mutually independent sub-FAS tubes (`mgcPortMeasure` and general `iIndepFun`
+  tube families in `mgcIndependentTubes_outageProb_isEquivalent_mgcApproxOP_atTop` and
+  `mgcIndependentTubes_outageProb_isEquivalent_mgcAsymptoticOP_atTop`), matching Appendix A while
+  preserving arbitrary intra-branch spatial correlation $\mu_{k,j}^2$.
+
 ## Source & Attribution
 
 - **Title**: *Novel Expressions for the Outage Probability and Diversity Gains in Fluid Antenna System*
@@ -117,20 +152,23 @@ Appendix A of `arXiv:2309.08441v1` are formalized under standard Lean axioms (`p
   by $\Gamma(m_j + 1)^{K-1}$ extends all results from positive integer $m_j$ (`a0Branch_natCast`)
   to arbitrary real fading severity $m_j > 0$.
 - **High-SNR Outage Asymptotics & Diversity Order (Proposition 2 & Remark 2, Eq. (11))**:
-  Asymptotic equivalence `mgcApproxOP ~ mgcAsymptoticOP` (and exact outage equivalence under
-  `mgcPortMeasure`) as $\overline{\gamma} \to \infty$, array-gain factorization
-  $\mathrm{OP}^\infty = G_c \overline{\gamma}^{-G_d}$ (`mgcAsymptoticOP_eq_arrayGain_mul_rpow`),
-  high-SNR log-log slope convergence to $G_d = \alpha_{\mathrm{MGC}}$
-  (`tendsto_neg_log_mgcApproxOP_div_log_atTop`), homogeneous fading reduction $G_d = L m$ when
-  $L = M K$ (`alphaMGC_const_eq_mul`), and $M = 1$ specialization to `nonDiversityFASOP`.
-- **Numerical Section Boundary (Section IV)**: Empirical Monte Carlo simulation plots in Section IV
-  (`Figures 1–4`) are outside theorem scope; the concrete parameter configuration of Figure 1
+  Asymptotic equivalence `mgcApproxOP ~ mgcAsymptoticOP` and exact outage equivalence under
+  `mgcPortMeasure` and general independent sub-FAS tube families
+  (`mgcPortMeasure_outageProb_isEquivalent_mgcAsymptoticOP_atTop`,
+  `mgcIndependentTubes_outageProb_isEquivalent_mgcAsymptoticOP_atTop`) as $\overline{\gamma} \to \infty$,
+  array-gain factorization $\mathrm{OP}^\infty = G_c \overline{\gamma}^{-G_d}$
+  (`mgcAsymptoticOP_eq_arrayGain_mul_rpow`), high-SNR log-log slope convergence to
+  $G_d = \alpha_{\mathrm{MGC}}$ (`tendsto_neg_log_mgcApproxOP_div_log_atTop`,
+  `tendsto_neg_log_mgcPortMeasure_outageProb_div_log_atTop`), homogeneous fading reduction
+  $G_d = L m$ when $L = M K$ (`alphaMGC_const_eq_mul`), and $M = 1$ specialization to
+  `nonDiversityFASOP`.
+- **Numerical Evaluation (Section IV)**: Empirical Monte Carlo simulation plots in Section IV
+  (`Figures 1–4`) are not theorems; the concrete parameter configuration of Figure 1
   (`M = 2`, `K = 5`, `L = 10`, `W = 2` so sub-FAS length `W / M = 1`, `m = 1`, `Ω = 1`) is verified
   analytically in `fig1IntendedDomainWitness`.
 
 ## Module Structure
 
-- `Papers/arxiv_2309_08441.lean`: Top-level umbrella module.
 - `Papers/arxiv_2309_08441/Defs.lean`: Channel gains, spatial correlation bounds, exact branch
   integrals, asymptotic-matching parameters, and closed-form approximate/asymptotic outage defs.
 - `Papers/arxiv_2309_08441/BranchAsymptotics.lean`: Stage-1 integral identities, Marcum-$Q$
@@ -139,9 +177,13 @@ Appendix A of `arXiv:2309.08441v1` are formalized under standard Lean axioms (`p
   exact branch CDF and non-diversity outage theorems, Brennan simplex identity, and multi-tube
   product measure.
 - `Papers/arxiv_2309_08441/MGCOutage.lean`: Proposition 1, Remark 1, Proposition 2, Remark 2,
-  Figure 1 intended-domain witness, and formalization notes counterexamples.
-- [Formalization Notes](#formalization-notes): Notes on typographical discrepancies in
-  `arXiv:2309.08441v1`.
+  Figure 1 intended-domain witness, and Discrepancy 1 & 2 counterexamples.
+- `Papers/arxiv_2309_08441/CorrelatedCounterexample.lean`: Marginal verification and Discrepancy 3
+  correlated-branch counterexamples (`correlatedBranches_marginal_eq`,
+  `correlatedBranches_not_isEquivalent_mgcApproxCDF`,
+  `correlatedBranches_not_isEquivalent_mgcApproxOP`).
+- [Formalization Notes](#formalization-notes): Notes on typographical discrepancies and implicit
+  hypotheses in `arXiv:2309.08441v1`.
 
 ### Reusable Prerequisite Modules Added to `PaperLib`
 

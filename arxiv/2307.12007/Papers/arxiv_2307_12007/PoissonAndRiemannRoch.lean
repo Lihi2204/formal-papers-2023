@@ -28,7 +28,7 @@ import TauCeti.NumberTheory.NumberField.Global.Adeles.LocallyCompact
 # Adelic Poisson Summation Formula and Adelic Riemann–Roch Theorem
 
 This module formalizes Section 3 of Subham De, *Meromorphic Continuation Of Global Zeta Function
-For Number Fields* (`arXiv:2307.12007v1`), in Lean with standard axioms.
+For Number Fields* (`arXiv:2307.12007v1`), in Lean with standard Lean axioms.
 
 ## Main declarations
 
@@ -65,18 +65,18 @@ For Number Fields* (`arXiv:2307.12007v1`), in Lean with standard axioms.
 ## Source correspondence
 
 * Section 3 (`arXiv:2307.12007v1`, lines 503–637):
-  - `\label{thm2}`: `adelicPoissonSummation_diag`, `adelicPoissonSummation_shifted`,
+  - Theorem 3.0.1: `adelicPoissonSummation_diag`, `adelicPoissonSummation_shifted`,
     `exists_adelicSchwartz_shifted_poisson_unphased_ne`.
-  - `\label{lemma3}`: `quotientFourierCoeff_periodize_eq_adelicFourier`.
-  - `\label{lemma4}`: `periodize_eq_tsum_quotientFourierCoeff`,
+  - Lemma 3.0.2: `quotientFourierCoeff_periodize_eq_adelicFourier`.
+  - Lemma 3.0.3: `periodize_eq_tsum_quotientFourierCoeff`,
     `periodize_eq_tsum_quotientFourierCoeff_adele`.
-  - `\label{rmk14}`: `ideleAverage`.
-  - Unlabelled Theorem 3.4 / 3.0.5 (Riemann–Roch Theorem, main.tex:601–612, eq. (3.2)):
+  - Remark 3.0.4: `ideleAverage`.
+  - Unlabelled Theorem 3.0.5 (Riemann–Roch Theorem, `main.tex:601–612`, eq. (3.2)):
     `adelicRiemannRoch_ideleAverage`.
 
 ## Formalization notes
 
-* In Section 3 (`\label{thm2}`, eq. (3.1), lines 519 and 590 of `arXiv:2307.12007v1`),
+* In Section 3 (Theorem 3.0.1, eq. (3.1), lines 519 and 590 of `arXiv:2307.12007v1`),
   after proving unshifted Poisson summation
   $\sum_{\gamma \in K} f(\gamma) = \sum_{\gamma \in K} \hat{f}(\gamma)$
   at $x = 0$, the proof deduces $\sum_{\gamma \in K} f(\gamma + x) =
@@ -113,18 +113,21 @@ section QuotientHaarAndPeriodization
 variable (K : Type*) [Field K] [NumberField K]
 
 /-- Local Borel measurable structure on the infinite adele ring. -/
+@[nolint defsWithUnderscore]
 local instance instMeasurableSpaceInfiniteAdelePRR : MeasurableSpace (InfiniteAdeleRing K) :=
   borel (InfiniteAdeleRing K)
 
 local instance instBorelSpaceInfiniteAdelePRR : BorelSpace (InfiniteAdeleRing K) := ⟨rfl⟩
 
 /-- Local Borel measurable structure on the finite adele ring. -/
+@[nolint defsWithUnderscore]
 local instance instMeasurableSpaceFiniteAdelePRR : MeasurableSpace 𝔸ᶠ[K] :=
   borel 𝔸ᶠ[K]
 
 local instance instBorelSpaceFiniteAdelePRR : BorelSpace 𝔸ᶠ[K] := ⟨rfl⟩
 
 /-- Local Borel measurable structure on the full adele ring. -/
+@[nolint defsWithUnderscore]
 local instance instMeasurableSpaceAdelePRR : MeasurableSpace 𝔸[K] :=
   borel 𝔸[K]
 
@@ -152,6 +155,7 @@ private lemma borelSpace_quotientAdelePRR :
 /-- Probability additive Haar measure on the compact adele class group
 `𝔸[K] ⧸ NumberField.AdeleRing.principalSubgroup (𝓞 K) K`, induced from `globalAdeleHaar K` via
 the canonical fundamental domain `NumberField.AdeleRing.fundamentalDomain K`. -/
+@[nolint defsWithUnderscore]
 def quotientAdeleHaar : Measure (𝔸[K] ⧸ AdeleRing.principalSubgroup (𝓞 K) K) :=
   Measure.map (QuotientAddGroup.mk : 𝔸[K] → 𝔸[K] ⧸ AdeleRing.principalSubgroup (𝓞 K) K)
     ((globalAdeleHaar K).restrict (AdeleRing.fundamentalDomain K))
@@ -261,6 +265,7 @@ theorem isAddHaarMeasure_quotientAdeleHaar :
     (globalAdeleHaar K)
 
 /-- `K`-periodization `\tilde{f}(x) = \sum_{\gamma \in K} f(\gamma + x)` on `𝔸[K]`. -/
+@[nolint defsWithUnderscore]
 def adelicPeriodize (f : 𝔸[K] → ℂ) (x : 𝔸[K]) : ℂ :=
   ∑' γ : K, f (algebraMap K 𝔸[K] γ + x)
 
@@ -563,6 +568,7 @@ theorem continuous_adelicPeriodize {f : 𝔸[K] → ℂ} (hf : f ∈ adelicSchwa
 
 /-- Continuous descent of `adelicPeriodize K f` to a continuous function on the compact adele
 class group `𝔸[K] ⧸ NumberField.AdeleRing.principalSubgroup (𝓞 K) K`. -/
+@[nolint defsWithUnderscore]
 def adelicPeriodizeQuotient (f : adelicSchwartz K) :
     C(𝔸[K] ⧸ AdeleRing.principalSubgroup (𝓞 K) K, ℂ) where
   toFun := Quotient.lift (adelicPeriodize K f.1) fun x₁ x₂ hrel ↦ by
@@ -650,6 +656,7 @@ section QuotientFourierAndPoisson
 variable (K : Type*) [Field K] [NumberField K]
 
 /-- Local Borel measurable structure on the full adele ring for quotient Fourier analysis. -/
+@[nolint defsWithUnderscore]
 local instance instMeasurableSpaceAdeleQFP : MeasurableSpace 𝔸[K] :=
   borel 𝔸[K]
 
@@ -657,6 +664,7 @@ local instance instBorelSpaceAdeleQFP : BorelSpace 𝔸[K] := ⟨rfl⟩
 
 /-- Continuous unitary character on `𝔸[K] ⧸ K` induced by `x ↦ globalAddChar K (x * γ)`
 for `γ : K`. -/
+@[nolint defsWithUnderscore]
 def quotientAddChar (γ : K) : AddChar (𝔸[K] ⧸ AdeleRing.principalSubgroup (𝓞 K) K) ℂ where
   toFun := Quotient.lift (fun x : 𝔸[K] ↦ globalAddChar K (x * algebraMap K 𝔸[K] γ))
     fun x₁ x₂ hrel ↦ by
@@ -696,6 +704,7 @@ theorem norm_quotientAddChar (γ : K) (q : 𝔸[K] ⧸ AdeleRing.principalSubgro
 
 /-- Fourier coefficient of `φ : 𝔸[K] ⧸ K → ℂ` at frequency `γ : K`:
 `\hat{φ}(γ) = \int_{\mathbb{A}_K / K} φ(t) ψ_K(t γ) d\bar{t}`. -/
+@[nolint defsWithUnderscore]
 def quotientFourierCoeff (φ : (𝔸[K] ⧸ AdeleRing.principalSubgroup (𝓞 K) K) → ℂ) (γ : K) : ℂ :=
   ∫ q, φ q * quotientAddChar K γ q ∂(quotientAdeleHaar K)
 
@@ -773,7 +782,7 @@ theorem adelicPoissonSummation_shifted {f : 𝔸[K] → ℂ} (hf : f ∈ adelicS
   refine tsum_congr fun γ ↦ ?_
   exact adelicFourierFun_translate K hf x (algebraMap K 𝔸[K] γ)
 
-/-- **Unshifted Adelic Poisson Summation Formula** (`\label{thm2}`, $x = 0$): for every
+/-- **Unshifted Adelic Poisson Summation Formula** (Theorem 3.0.1, $x = 0$): for every
 `f ∈ adelicSchwartz K`,
 `\sum_{\gamma \in K} f(\gamma) = \sum_{\gamma \in K} \hat{f}(\gamma)`. -/
 theorem adelicPoissonSummation_diag {f : 𝔸[K] → ℂ} (hf : f ∈ adelicSchwartz K) :
@@ -1197,6 +1206,7 @@ variable (K : Type*) [Field K] [NumberField K]
 
 /-- **Idelic Average**: for `f : 𝔸[K] → ℂ` and an idele `g : IdeleGroup (𝓞 K) K`,
 the sum `\sum_{\gamma \in K} f(\gamma g)`. -/
+@[nolint defsWithUnderscore]
 def ideleAverage (f : 𝔸[K] → ℂ) (g : IdeleGroup (𝓞 K) K) : ℂ :=
   ∑' γ : K, f (algebraMap K 𝔸[K] γ * (g : 𝔸[K]))
 

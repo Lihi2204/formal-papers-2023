@@ -39,7 +39,7 @@ median-centered pointwise bias–MAD lower bounds (`gwn_mad_lower_bound_mean`,
 ## Source correspondence
 
 * `main_StatsAndProbLetters.tex` (Section 4,
-  Theorem `\ref{thm.MAD_lb}`, lines 584–596): concrete rate-optimal estimator witness `localAvgEst`
+  Theorem 4.1, lines 584–596): concrete rate-optimal estimator witness `localAvgEst`
   and `exists_localAvgEst_gwn_mad_lower_bound`.
 
 ## Formalization Notes
@@ -63,6 +63,7 @@ section NonVacuityWitness
 
 /-- Local-average increment estimator `(γ (projIcc (x₀ + h)) - γ (projIcc (x₀ - h))) / (2 * h)` on
 `C(unitInterval, ℝ)`. -/
+@[nolint defsWithUnderscore]
 def localAvgEst (x₀ h : ℝ) (γ : C(unitInterval, ℝ)) : ℝ :=
   (γ (Set.projIcc (0 : ℝ) 1 zero_le_one (x₀ + h)) -
     γ (Set.projIcc (0 : ℝ) 1 zero_le_one (x₀ - h))) / (2 * h)

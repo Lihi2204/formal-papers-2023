@@ -36,8 +36,8 @@ disprove the squared-damper formulation of Theorem 2 (`eq. 20bb`) in `arXiv:2307
 ## Source correspondence
 
 * `Bound-control_paper_F_2_.tex`:
-  * Section 4.3, `\label{20bb}`: numerical eigenmode
-    enclosures supporting the counterexample in `MastCounterexample.lean`.
+  * Section 4.3, `Theorem 2`, Eq. `(63)` / source label `(20bb)` (`ll. 450-470`):
+    numerical eigenmode enclosures supporting the counterexample in `MastCounterexample.lean`.
 
 ## Formalization Notes
 

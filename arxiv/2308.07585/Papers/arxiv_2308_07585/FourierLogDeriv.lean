@@ -5,6 +5,15 @@ Authors: The Formal Papers contributors
 -/
 module
 
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Sergii Favorov, "Generalized Fourier
+   quasicrystals and almost periodic sets", arXiv:2308.07585v1,
+   https://arxiv.org/abs/2308.07585. Public domain dedication under CC0 1.0
+   (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
+   https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
+   Lean 4; no endorsement by the original authors is implied. See README.md.
+-/
+
 public import Papers.arxiv_2308_07585.CanonicalProduct
 public import Papers.arxiv_2308_07585.SpectralSeries
 public import Papers.arxiv_2308_07585.StripAP
@@ -17,11 +26,11 @@ import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 /-!
-# Mollified Half-Line Exponential Kernel (`\label{P4}`, `\eqref{eps}`)
+# Mollified Half-Line Exponential Kernel (Proposition 4, Eq. (13))
 
 Formalization of the smooth compactly supported mollifier and mollified half-line exponential
-kernel used in Proposition 4 (`\label{P4}`, `main.tex:367-445`) from Section 3 of S. Yu. Favorov,
-*"Generalized Fourier quasicrystals and almost periodic sets"* (`arXiv:2308.07585`):
+kernel used in Proposition 4 (`main.tex:367-445`) from Section 3 of S. Yu. Favorov,
+*"Generalized Fourier quasicrystals and almost periodic sets"* (`arXiv:2308.07585v1`):
 
 * **Mollifier (`mollifier`, `mollifierSchwartz`)**: construction of a symmetric unit-mass smooth
   mollifier supported in `[-1, 1]` and its Fourier transform bounds.
@@ -42,8 +51,8 @@ kernel used in Proposition 4 (`\label{P4}`, `main.tex:367-445`) from Section 3 o
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2308.07585`, `\eqref{n1}`,
-  `\eqref{n2}`, `\eqref{eps}`): Section 3 mollifier kernel estimates.
+* `main.tex` (`arXiv:2308.07585v1`, Equations (10), (11), (13), `main.tex:369,373,389`):
+  Section 3 mollifier kernel estimates.
 -/
 
 open Filter MeasureTheory Metric Set

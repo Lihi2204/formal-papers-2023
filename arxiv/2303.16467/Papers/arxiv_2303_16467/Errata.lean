@@ -62,12 +62,12 @@ entirely under standard Lean axioms.
 
 ## Source correspondence
 
-- `\label{thm:main}` (`main.tex`, lines 196–199,
+- Theorem 3.4 (`main.tex`, lines 196–199,
   `arXiv:2303.16467v1`): `Papers.arxiv_2303_16467.counterexample_thm_main_without_compactness`.
 
 ## Formalization Notes
 
-In `\label{thm:main}` (`main.tex`, lines 196–199,
+In Theorem 3.4 (`main.tex`, lines 196–199,
 `arXiv:2303.16467v1`), the statement omits a compactness hypothesis on the convex sets in `𝓕`.
 The proof relies on nearest-point projections to compact convex sets (and their continuity) and
 fails for non-compact bounded convex sets, as witnessed by `errataFamily` in `ℂ^1` (and by its

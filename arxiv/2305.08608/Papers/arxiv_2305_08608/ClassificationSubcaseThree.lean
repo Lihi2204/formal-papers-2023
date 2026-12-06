@@ -36,7 +36,7 @@ Schur ring, the basic set `A.basicSet reflGen` has cardinality at most `2`.
 ## Source correspondence
 
 * `main.tex` (`arXiv:2305.08608`, lines 605–703): Subcase 2.3
-  (`|D| ≥ 3`) of the proof of Theorem `\label{1451b}`, including Claim 2 and Claim 3.
+  (`|D| ≥ 3`) of the proof of Theorem 1.2, including Claim 2 and Claim 3.
 
 ## Formalization Notes
 

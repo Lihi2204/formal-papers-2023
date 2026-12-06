@@ -48,7 +48,8 @@ All declarations live in `namespace Papers.arxiv_2310_19933`:
 * Density- and phenotype-dependent cell division/death probabilities and discrete cell mass
   balance: `cellDeathProb`, `cellDivProb`, `cellQuiescentProb`, `cellDivProb_eq_zero_of_ge_rhoMax`,
   `ibCellMasterStep`, `ibCellMasterStep_eq_nine_point_interior`,
-  `ibCellMasterStep_exceeds_rhoMax_counterexample`, `ibProlifRandWalkStep`, and
+  `ibCellMasterStep_exceeds_rhoMax_counterexample`,
+  `ibCellMasterStep_uniform_ecm_exceeds_rhoMax_counterexample`, `ibProlifRandWalkStep`, and
   `ibProlifRandWalk_density_le_rhoMax`.
 * Matrix-degrading enzyme (MDE) and extracellular matrix (ECM) difference equations:
   `discreteLaplacian1D`, `ibMdeStep`, `ibEcmStep`, `ibMdeStep_nonneg`, `ibMde_nonneg_of_seq`,
@@ -73,18 +74,24 @@ All declarations live in `namespace Papers.arxiv_2310_19933`:
 
 ## Formalization Notes
 
-* Section 2.1.2 (`\label{eq:define_haptomov}`, line 201 of `arXiv:2310.19933v2`): the sum of
+* Section 2.1.2 (Eq. (2.4), line 201 of `arXiv:2310.19933v2`): the sum of
   haptotactic movement probabilities satisfies `0 ≤ P_{HL} + P_{HR} ≤ 1` rather than strict
   positivity `0 < P_{HL} + P_{HR}` for all `(i, j, k)`, as it vanishes identically at the
   epithelial boundary `y_0 = 0` (`haptoMoveProb_sum_zero_at_epithelial`) and on spatially uniform
   pre-invasion ECM `E ≡ EMax` (`haptoMoveProb_sum_zero_on_uniform_ecm`); the exact characterization
   is `haptoMoveProb_sum_pos_iff`.
-* Section 2.1.4 (`\label{eq:maxden_IBIC}`–`\label{eq:maxden_IB}`, lines 239–248 of
+* Section 2.1.4 (Eq. (2.9)–(2.10), lines 239–248 of
   `arXiv:2310.19933v2`): while `P_B = 0` holds whenever `ρ_i^k ≥ ρMax`
   (`cellDivProb_eq_zero_of_ge_rhoMax`), haptotactic influx up an ECM gradient into a local ECM
   peak can drive `ρ_0^1 > ρMax` in one step even when `ρ_i^0 ≤ ρMax` everywhere
-  (`ibCellMasterStep_exceeds_rhoMax_counterexample`); under spatially uniform ECM (zero
-  haptotactic bias) and `τ * α ≤ 1`, the bound `ρ_i^k ≤ ρMax` is preserved for all `(k, i)`
+  (`ibCellMasterStep_exceeds_rhoMax_counterexample`). Moreover, even on spatially uniform ECM
+  (`E ≡ 1`, zero haptotactic drift), the post-motility proliferation ordering of Eq. (A.1)
+  (`ibCellMasterStep`, multiplying incoming density by `1 + τ * R(y_j, ρ_i^k)` evaluated at the
+  destination site's pre-step density `ρ_i^k`) can violate `ρ_i^1 ≤ ρMax` when cells diffuse into
+  a sparser site (`ibCellMasterStep_uniform_ecm_exceeds_rhoMax_counterexample`). Replacing that
+  ordering with `ibProlifRandWalkStep` (applying proliferation at the source site before unbiased
+  phenotypic and spatial random walk, a benign `O(τ)` reordering of Eq. (A.1) even at `η = 0`)
+  preserves `ρ_i^k ≤ ρMax` for all `(k, i)` under `τ * α ≤ 1`
   (`ibProlifRandWalk_density_le_rhoMax`).
 
 -/
@@ -822,6 +829,72 @@ theorem ibCellMasterStep_exceeds_rhoMax_counterexample :
       norm_num [R, phenotypeGrowthRate_apply, r, latticePhenotype_apply]
   · refine ⟨fun i j ↦ ibCellPopDensity_nonneg one_pos (by norm_num) N0 i j, hn0_density,
       fun m ↦ by dsimp only [E]; split_ifs <;> exact ⟨by norm_num, by norm_num⟩⟩
+  · rw [hn1_zero]; norm_num
+
+/-- Concrete real-carrier counterexample showing that even under spatially uniform ECM (`E ≡ 1`,
+so haptotactic movement probabilities vanish identically), the post-motility proliferation ordering
+of Eq. (A.1) (`ibCellMasterStep`, evaluating `1 + τ * R(y_j, ρ_i^k)` at the destination
+site's pre-step density `ρ_i^k`) can violate `ρ_i^1 ≤ ρMax` in one step when cells diffuse into an
+initially empty site: on `Y = 1`, `Δx = 1`, `Δy = 1`, `J = 1`, `μ(y) = y^2`, `r(y) = 1 - y^2`,
+`α = 1`, `ρMax = 1`, `EMax = 1`, `τ = 1 / 2`, `θ = 9 / 10`, `η = 1 / 10`, `β = 1 / 10`, with
+`E ≡ 1` and `N_{i,0}^0 = 1` for `i ≠ 0` (`N_{0,j}^0 = 0`, `N_{i,1}^0 = 0`), all probability and
+initial bounds hold (`ρ_0^0 = 0 ≤ 1`, `ρ_i^0 = 1 ≤ 1` for `i ≠ 0`), yet
+`ρ_0^1 = 531 / 400 > 1 = ρMax`. -/
+theorem ibCellMasterStep_uniform_ecm_exceeds_rhoMax_counterexample :
+    let μ : ℝ → ℝ := fun y ↦ y ^ 2
+    let r : ℝ → ℝ := fun y ↦ 1 - y ^ 2
+    let R : ℝ → ℝ → ℝ := phenotypeGrowthRate 1 1 r
+    let N0 : ℤ → ℕ → ℕ := fun i j ↦ if i ≠ 0 ∧ j = 0 then 1 else 0
+    let n0 : ℤ → ℕ → ℝ := ibCellPopDensity 1 1 N0
+    let E : ℤ → ℝ := fun _ ↦ 1
+    let n1 : ℤ → ℕ → ℝ :=
+      ibCellMasterStep (1 / 2) 1 (9 / 10) (1 / 10) (1 / 10) 1 1 μ R n0 E
+    IsHaptotacticSensitivity 1 μ ∧
+      IsGrowthRateAssumptions 1 1 R ∧
+      ((9 / 10 : ℝ) ∈ Set.Ioc 0 1 ∧ (1 / 10 : ℝ) ∈ Set.Ioc 0 1 ∧
+        (∀ j ≤ 1, (1 / 10 : ℝ) * μ (latticePhenotype 1 j) ≤ 1) ∧
+        (9 / 10 : ℝ) + (1 / 10 : ℝ) * μ 1 ≤ 1) ∧
+      (∀ i : ℤ, ∀ j ≤ 1,
+        cellDeathProb (1 / 2) R (latticePhenotype 1 j) (ibCellDensity 1 1 n0 i) +
+          cellDivProb (1 / 2) R (latticePhenotype 1 j) (ibCellDensity 1 1 n0 i) ≤ 1) ∧
+      ((∀ i : ℤ, ∀ j : ℕ, 0 ≤ n0 i j) ∧
+        (∀ i : ℤ, ibCellDensity 1 1 n0 i ≤ 1) ∧
+        (∀ m : ℤ, E m ∈ Set.Icc 0 1) ∧
+        (∀ i : ℤ, ∀ j ≤ 1,
+          haptoMoveLeftProb (1 / 10) 1 μ (latticePhenotype 1 j) E i +
+            haptoMoveRightProb (1 / 10) 1 μ (latticePhenotype 1 j) E i = 0)) ∧
+      ibCellDensity 1 1 n1 0 = 531 / 400 ∧
+      1 < ibCellDensity 1 1 n1 0 := by
+  intro μ r R N0 n0 E n1
+  have hn0_density : ∀ i : ℤ, ibCellDensity 1 1 n0 i = if i = 0 then 0 else 1 := fun i ↦ by
+    rw [ibCellDensity_apply]
+    simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, n0,
+      ibCellPopDensity_apply, N0]
+    by_cases hi : i = 0 <;> simp [hi]
+  have hn1_zero : ibCellDensity 1 1 n1 0 = 531 / 400 := by
+    rw [ibCellDensity_apply]
+    simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, n1,
+      ibCellMasterStep_apply, hn0_density, R, phenotypeGrowthRate_apply, r, μ,
+      latticePhenotype_apply, phenoTransProb_apply, phenoStayProb_apply, phenoDownProb_apply,
+      phenoUpProb_apply, n0, ibCellPopDensity_apply, N0, E]
+    norm_num
+  refine ⟨isHaptotacticSensitivity_sq_witness,
+    isGrowthRateAssumptions_quad_witness one_pos one_pos, ?_, ?_, ?_, hn1_zero, ?_⟩
+  · refine ⟨⟨by norm_num, by norm_num⟩, ⟨by norm_num, by norm_num⟩, ?_, by norm_num [μ]⟩
+    intro j hj
+    rcases (show j = 0 ∨ j = 1 by omega) with rfl | rfl <;>
+      norm_num [μ, latticePhenotype_apply]
+  · intro i j hj
+    rw [cellDeathProb_add_cellDivProb, hn0_density i]
+    rcases (show j = 0 ∨ j = 1 by omega) with rfl | rfl
+    · by_cases hi : i = 0 <;> simp [hi, R, phenotypeGrowthRate_apply, r, latticePhenotype_apply]
+      norm_num
+    · by_cases hi : i = 0 <;> simp [hi, R, phenotypeGrowthRate_apply, r, latticePhenotype_apply]
+      norm_num
+  · refine ⟨fun i j ↦ ibCellPopDensity_nonneg one_pos one_pos N0 i j, ?_,
+      fun _ ↦ ⟨zero_le_one, le_rfl⟩, fun i j _ ↦ ?_⟩
+    · intro i; rw [hn0_density i]; split_ifs <;> norm_num
+    · exact haptoMoveProb_sum_eq_zero_of_const_ecm _ _ _ _ _ i
   · rw [hn1_zero]; norm_num
 
 /-- Finite-grid operator under spatially uniform ECM (zero haptotaxis): each subpopulation at

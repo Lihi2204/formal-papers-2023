@@ -24,7 +24,7 @@ import TauCeti.Probability.Independence.InfinitePi
 Formalizes the ancestral marker sequences `bhAncestralMarkers`, the leftmost surviving individual
 selection `bhGeigerPicked`, and the left-sibling count `bhGeigerLeftSiblings` along with their
 measurability, lexicographic minimality, and root-branching `cons` decompositions for Section 6
-(`\label{SecGeiger}`, Theorem 6.1 `\label{th:2-general}` / `\eqref{fullformula2}`) of Jan Lukas
+(Theorem 6.1, Equation (6.1)) of Jan Lukas
 Igelbrink and Jasper Ischebeck, *Ancestral reproductive bias in continuous-time branching trees
 under various sampling schemes* (`arXiv:2309.05998`,
 `II.tex:336-355`).
@@ -44,7 +44,7 @@ under various sampling schemes* (`arXiv:2309.05998`,
 
 ## Source correspondence
 
-- `II.tex`: Section 6 (`\label{SecGeiger}`, `II.tex:336-343`).
+- `II.tex`: Section 6 (`II.tex:336-343`).
 
 ## Formalization Notes
 
@@ -582,7 +582,7 @@ theorem bhGeigerLeftSiblings_cons_succ {T : ℝ≥0} {ω : (List ℕ → ℕ × 
         (bhRootChildPop (T - (ω.1 []).2)) ω
       bhGeigerLeftSiblings (T - (ω.1 []).2) (bhUnifShift [c₀] ω) r := by
   dsimp only; rw [bhGeigerLeftSiblings_def, bhGeigerLeftSiblings_def,
-    bhGeigerPicked_cons ht hpos hfin hinj]; simp [bhUnifShift_def]; rfl
+    bhGeigerPicked_cons ht hpos hfin hinj]; simp [bhUnifShift_def]
 
 /-- Combined `Fin.cons` decomposition of `(bhGeigerLeftSiblings T ω i.1)_{i : Fin (j + 1)}`. -/
 theorem bhGeigerLeftSiblings_cons {T : ℝ≥0} {ω : (List ℕ → ℕ × ℝ≥0) × (List ℕ → ℝ)}

@@ -49,7 +49,7 @@ Remarks 3.4(1) and 3.5 of `arXiv:2304.00417v1` under standard Lean axioms:
   `Papers.arxiv_2304_00417.FuchsMixedGroup`,
   `Papers.arxiv_2304_00417.not_exists_fuchsMixedGroup_addEquiv_prod`,
   `Papers.arxiv_2304_00417.FuchsCompactGroup`,
-  `Papers.arxiv_2304_00417.fuchsCompactGroup_quotient_connectedComponentOfZero_equiv`,
+  `Papers.arxiv_2304_00417.fuchsCompactGroupQuotientConnectedComponentOfZeroEquiv`,
   `Papers.arxiv_2304_00417.not_exists_fuchsCompactGroup_equiv_prod`,
   `Papers.arxiv_2304_00417.fuchsTimesThreeAut`.
 
@@ -62,7 +62,7 @@ Remarks 3.4(1) and 3.5 of `arXiv:2304.00417v1` under standard Lean axioms:
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -293,6 +293,7 @@ theorem isSymmetricCondDistrib_cantorBlockAut (μ₁ μ₂ : Measure CantorTwoGr
 /-- Concrete mixture $\frac{1}{2} m_X + \frac{1}{2} E_0$ on `CantorTwoGroup` having a non-zero
 absolutely continuous component with respect to $m_X$ without being a shifted subgroup Haar
 distribution. -/
+@[expose]
 def cantorHalfHaarDirac : Measure CantorTwoGroup :=
   (1 / 2 : ℝ≥0∞) • haarDist CantorTwoGroup + (1 / 2 : ℝ≥0∞) • Measure.dirac 0
 
@@ -357,7 +358,7 @@ section FuchsMixedAndCompactGroup
 /-- Primes $p > 3$ indexing the torsion subgroup in Remark 3.5 (`main.tex` line 555). -/
 abbrev PrimeGtThree : Type := {p : ℕ // p.Prime ∧ 3 < p}
 
-instance instInfinitePrimeGtThree : Infinite PrimeGtThree := by
+scoped instance instInfinitePrimeGtThree : Infinite PrimeGtThree := by
   have hinf : {n : ℕ | n.Prime ∧ 3 < n}.Infinite := by
     rw [Set.infinite_iff_exists_gt]
     intro a; obtain ⟨p, _, hp⟩ := Nat.exists_infinite_primes (max a 3 + 1)
@@ -1017,7 +1018,7 @@ def fuchsDualQuotientEquiv :
 /-- Topological quotient isomorphism
 `FuchsCompactGroup ⧸ connectedComponentOfZero FuchsCompactGroup ≃ₜ+ ProdZModGtThree`
 ($X / c_X \simeq \prod_{p > 3} \mathbb{Z}/p\mathbb{Z}$, `main.tex` line 559). -/
-def fuchsCompactGroup_quotient_connectedComponentOfZero_equiv :
+def fuchsCompactGroupQuotientConnectedComponentOfZeroEquiv :
     (FuchsCompactGroup ⧸ AddSubgroup.connectedComponentOfZero FuchsCompactGroup) ≃ₜ+
       ProdZModGtThree :=
   let _ : T1Space

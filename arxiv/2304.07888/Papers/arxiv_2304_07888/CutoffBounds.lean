@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wenxiong Chen, Lingwei Ma, "Gibbons'
-   conjecture for entire solutions of master equations", arXiv:2304.07888,
+   conjecture for entire solutions of master equations", arXiv:2304.07888 (v1),
    https://arxiv.org/abs/2304.07888, DOI: https://doi.org/10.1142/s0219199724500305. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -20,39 +20,39 @@ import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.Topology.MetricSpace.Bounded
 
 /-!
-# Smooth Cutoff Bounds, Erratum Counterexample, and Parabolic Rescaling
+# Smooth Cutoff Bounds, Disproof Counterexample, and Parabolic Rescaling
 
 This module formalizes the fractional heat master operator estimates for smooth space-time
-cutoffs from Section 2 (`\label{mlem1}`, `\label{coro1}`) of `arXiv:2304.07888`, together with
+cutoffs from Section 2 (Lemma 2.1, Corollary 2.2) of `arXiv:2304.07888v1`, together with
 the genuine-carrier disproof showing that the bound in Lemma 2.1 cannot depend solely on `(n, s)`
 independently of the cutoff `η`, and its quantitative `C^{2, 1}` and fixed-cutoff repairs, all
 proved under standard Lean axioms.
 
 ## Main declarations
 
-* `Papers.«arxiv-2304.07888».abs_masterOperator_cutoff_le_of_deriv_bounds`: quantitative
+* `Papers.arxiv_2304_07888.abs_masterOperator_cutoff_le_of_deriv_bounds`: quantitative
   `C^{2, 1}` bound `|((∂_t - Δ)^s η)(p)| ≤ cutoffBoundFactor n s * (M₀ + M_t + M_xx)` repairing
   Lemma 2.1.
-* `Papers.«arxiv-2304.07888».exists_masterOperator_bound_of_smooth_cutoff`: fixed-cutoff
+* `Papers.arxiv_2304_07888.exists_masterOperator_bound_of_smooth_cutoff`: fixed-cutoff
   boundedness of `(∂_t - Δ)^s η` for any smooth `η` supported in `B_1(0) × (-1, 1)` with values
   in `[0, 1]`.
-* `Papers.«arxiv-2304.07888».canonicalCutoff`, `Papers.«arxiv-2304.07888».canonicalCutoffBound`,
-  `Papers.«arxiv-2304.07888».abs_masterOperator_canonicalCutoff_le`: canonical unit-cylinder bump
+* `Papers.arxiv_2304_07888.canonicalCutoff`, `Papers.arxiv_2304_07888.canonicalCutoffBound`,
+  `Papers.arxiv_2304_07888.abs_masterOperator_canonicalCutoff_le`: canonical unit-cylinder bump
   function `η` (`η(0, 0) = 1`, `tsupport η ⊆ B_1(0) × (-1, 1)`) and its global `(∂_t - Δ)^s`
   bound `canonicalCutoffBound n s > 0`.
-* `Papers.«arxiv-2304.07888».masterOperator_canonicalCutoff_pos_zero`,
-  `Papers.«arxiv-2304.07888».not_exists_uniform_cutoff_bound`,
-  `Papers.«arxiv-2304.07888».not_exists_uniform_compact_cutoff_bound`: compiling counterexample
+* `Papers.arxiv_2304_07888.masterOperator_canonicalCutoff_pos_zero`,
+  `Papers.arxiv_2304_07888.not_exists_uniform_cutoff_bound`,
+  `Papers.arxiv_2304_07888.not_exists_uniform_compact_cutoff_bound`: compiling counterexample
   refuting the `η`-independent `C_0(n, s)` claim in Lemma 2.1 via parabolic dilation `η_k` of
   `canonicalCutoff n`.
-* `Papers.«arxiv-2304.07888».abs_masterOperator_rescaleCutoff_le`,
-  `Papers.«arxiv-2304.07888».abs_masterOperator_canonicalRescaleCutoff_le`: Corollary 2.2
+* `Papers.arxiv_2304_07888.abs_masterOperator_rescaleCutoff_le`,
+  `Papers.arxiv_2304_07888.abs_masterOperator_canonicalRescaleCutoff_le`: Corollary 2.2
   (`r^{-2s}` scaling bound on `B_r(x₀) × (t₀ - r², t₀ + r²)` and globally).
 
 ## Source correspondence
 
-* Lemma 2.1 (`\label{mlem1}`, `\eqref{lem}`–`\eqref{lem5}`): `main.tex:706-784`.
-* Corollary 2.2 (`\label{coro1}`): `main.tex:786-791`.
+* Lemma 2.1 (Eq. (2.5)–Eq. (2.10)): `main.tex:706-784`.
+* Corollary 2.2: `main.tex:786-791`.
 
 ## Formalization notes
 

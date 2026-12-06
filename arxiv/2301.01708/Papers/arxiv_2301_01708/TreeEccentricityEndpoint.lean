@@ -12,6 +12,7 @@ module
 public import Papers.arxiv_2301_01708.TreeComplements
 public import PaperLib.Combinatorics.SimpleGraph.BoxProductMetric
 
+import Mathlib.Tactic.Linter.Style
 import PaperLib.Combinatorics.DistanceSpectrum.Barbell
 import PaperLib.Combinatorics.SimpleGraph.TreeSplitting
 
@@ -55,7 +56,7 @@ complements of trees* (`arXiv:2301.01708v1`), under standard Lean axioms:
 
 ## Source correspondence
 
-- Section 2 (`\label{second-larg}`, `\label{min-energy}`, `24-12-22.tex`, lines 229–241):
+- Section 2, Theorems 2.7–2.8 (`24-12-22.tex`, lines 229–241):
   structural endpoint lemma and closed-form $\mathcal{E}$-spectra for $T_{n,3}^{a,b}$ and
   $K_{1, n - 1}$.
 
@@ -64,7 +65,7 @@ complements of trees* (`arXiv:2301.01708v1`), under standard Lean axioms:
 None in the scope of this module.
 -/
 
-@[expose] public section
+public section
 
 open SimpleGraph Polynomial
 open scoped Matrix
@@ -188,6 +189,7 @@ end TreeEndpointFormula
 section TreeT3EccSpectrum
 
 /-- Inter-block matrix of $\mathcal{E}(T_{n,3}^{a,b})$ with respect to `treeT3Part a b`. -/
+@[nolint defsWithUnderscore]
 def treeT3EccInterBlock : Matrix (Fin 4) (Fin 4) ℝ :=
   !![0, 0, 2, 3;
      0, 0, 0, 2;
@@ -445,6 +447,7 @@ theorem eccMatrix_treeT3_eq_ite (a b : ℕ) (u v : EndStarVertex 3 a b) :
   exact hfin (treeT3Part a b u) (treeT3Part a b v)
 
 /-- Largest positive $\mathcal{E}$-eigenvalue of `treeT3 a b`. -/
+@[nolint defsWithUnderscore]
 noncomputable def treeT3EccPosRoot1 (a b : ℕ) : ℝ :=
   Real.sqrt
     (((9 * (a + 1 : ℝ) * (b + 1 : ℝ) + 4 * (a + b + 2 : ℝ)) +
@@ -459,10 +462,11 @@ theorem treeT3EccPosRoot1_def (a b : ℕ) :
         (((9 * (a + 1 : ℝ) * (b + 1 : ℝ) + 4 * (a + b + 2 : ℝ)) +
             Real.sqrt
               ((9 * (a + 1 : ℝ) * (b + 1 : ℝ) + 4 * (a + b + 2 : ℝ)) ^ 2 -
-                64 * (a + 1 : ℝ) * (b + 1 : ℝ))) / 2) :=
+                64 * (a + 1 : ℝ) * (b + 1 : ℝ))) / 2) := by
   rfl
 
 /-- Second largest positive $\mathcal{E}$-eigenvalue of `treeT3 a b`. -/
+@[nolint defsWithUnderscore]
 noncomputable def treeT3EccPosRoot2 (a b : ℕ) : ℝ :=
   Real.sqrt
     (((9 * (a + 1 : ℝ) * (b + 1 : ℝ) + 4 * (a + b + 2 : ℝ)) -
@@ -477,7 +481,7 @@ theorem treeT3EccPosRoot2_def (a b : ℕ) :
         (((9 * (a + 1 : ℝ) * (b + 1 : ℝ) + 4 * (a + b + 2 : ℝ)) -
             Real.sqrt
               ((9 * (a + 1 : ℝ) * (b + 1 : ℝ) + 4 * (a + b + 2 : ℝ)) ^ 2 -
-                64 * (a + 1 : ℝ) * (b + 1 : ℝ))) / 2) :=
+                64 * (a + 1 : ℝ) * (b + 1 : ℝ))) / 2) := by
   rfl
 
 private lemma treeT3Ecc_disc_pos (a b : ℕ) :
@@ -635,6 +639,7 @@ private lemma reindex_shiftedBlock_treeT3Ecc (a b : ℕ) :
 
 /-- The $4 \times 4$ equitable quotient matrix of $\mathcal{E}(T_{n,3}^{a,b})$ associated with
 `treeT3Part a b`. -/
+@[nolint defsWithUnderscore]
 def treeT3EccQuotientMatrix (a b : ℕ) : Matrix (Fin 4) (Fin 4) ℝ :=
   !![0, 0, 2, 3 * (b + 1 : ℝ);
      0, 0, 0, 2 * (b + 1 : ℝ);

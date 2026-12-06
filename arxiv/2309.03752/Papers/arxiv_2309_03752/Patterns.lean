@@ -53,9 +53,9 @@ mark-sum rewards for `arXiv:2309.03752v1` (Sections 1 and 2.1).
 ## Source correspondence
 
 - `mdp-arxiv.tex` (`arXiv:2309.03752v1`):
-  - Section 1 (`\label{S:intro}`, lines 142–158): `frenchThinRetained`, `germanThinRemoved`,
+  - Section 1 (lines 142–158): `frenchThinRetained`, `germanThinRemoved`,
     `germanThinRetained`.
-  - Section 2.1 (`\label{S:Defs}`, lines 182–199, line 286):
+  - Section 2.1 (lines 182–199, line 286):
     `IsSimpleMarkedSet`, `SimpleMarkedPattern`, `measurableSet_isSimpleMarkedSet`,
     `standardBorelSpace_simpleMarkedPattern`, `SimpleMarkedPattern.actions`, `markReward`,
     `not_bddAbove_range_markReward`.
@@ -65,7 +65,7 @@ mark-sum rewards for `arXiv:2309.03752v1` (Sections 1 and 2.1).
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -267,6 +267,7 @@ lemma exists_measurable_argmax_of_mask {S L : Type*} [MeasurableSpace S]
 
 /-- A subset `s ⊆ Plane × Mark K` is a simple marked set on `W` if all spatial locations lie in `W`
 and no two distinct marked points share the same spatial location. -/
+@[expose]
 def IsSimpleMarkedSet (W : Set Plane) (K : ℝ) (s : Set (Plane × Mark K)) : Prop :=
   s ⊆ W ×ˢ Set.univ ∧ ∀ ⦃p₁⦄, p₁ ∈ s → ∀ ⦃p₂⦄, p₂ ∈ s → p₁.1 = p₂.1 → p₁ = p₂
 
@@ -275,7 +276,7 @@ theorem isSimpleMarkedSet_def (W : Set Plane) (K : ℝ) (s : Set (Plane × Mark 
     IsSimpleMarkedSet W K s =
       (s ⊆ W ×ˢ Set.univ ∧ ∀ ⦃p₁⦄, p₁ ∈ s → ∀ ⦃p₂⦄, p₂ ∈ s → p₁.1 = p₂.1 → p₁ = p₂) := (rfl)
 
-@[simp, grind =]
+@[grind =]
 theorem isSimpleMarkedSet_iff {W : Set Plane} {K : ℝ} {s : Set (Plane × Mark K)} :
     IsSimpleMarkedSet W K s ↔
       s ⊆ W ×ˢ Set.univ ∧ ∀ ⦃p₁⦄, p₁ ∈ s → ∀ ⦃p₂⦄, p₂ ∈ s → p₁.1 = p₂.1 → p₁ = p₂ :=
@@ -437,13 +438,14 @@ theorem finite_pts {W : Set Plane} {K : ℝ} (hW : IsCompact W) (x : SimpleMarke
     (subset_inter Subset.rfl x.isSimpleMarked.1)
 
 /-- Conversion of a simple marked pattern on compact `W` to a `Finset (Plane × Mark K)`. -/
+@[expose]
 def toFinset {W : Set Plane} {K : ℝ} (hW : IsCompact W) (x : SimpleMarkedPattern W K) :
     Finset (Plane × Mark K) :=
   (x.finite_pts hW).toFinset
 
 /-- Defining equation for `SimpleMarkedPattern.toFinset`. -/
 theorem toFinset_def {W : Set Plane} {K : ℝ} (hW : IsCompact W) (x : SimpleMarkedPattern W K) :
-    x.toFinset hW = (x.finite_pts hW).toFinset := (rfl)
+    x.toFinset hW = (x.finite_pts hW).toFinset := rfl
 
 @[simp, grind =]
 theorem mem_toFinset {W : Set Plane} {K : ℝ} (hW : IsCompact W) (x : SimpleMarkedPattern W K)
@@ -456,6 +458,7 @@ theorem coe_toFinset {W : Set Plane} {K : ℝ} (hW : IsCompact W) (x : SimpleMar
   (x.finite_pts hW).coe_toFinset
 
 /-- Construction of a `SimpleMarkedPattern W K` from a finite set satisfying `IsSimpleMarkedSet`. -/
+@[expose]
 def ofFinset {W : Set Plane} {K : ℝ} (s : Finset (Plane × Mark K))
     (hs : IsSimpleMarkedSet W K (s : Set (Plane × Mark K))) : SimpleMarkedPattern W K :=
   ⟨⟨(s : Set (Plane × Mark K)), IsLocallyFiniteSet.of_finite s.finite_toSet⟩, hs⟩
@@ -464,12 +467,12 @@ def ofFinset {W : Set Plane} {K : ℝ} (s : Finset (Plane × Mark K))
 theorem ofFinset_def {W : Set Plane} {K : ℝ} (s : Finset (Plane × Mark K))
     (hs : IsSimpleMarkedSet W K (s : Set (Plane × Mark K))) :
     ofFinset s hs =
-      ⟨⟨(s : Set (Plane × Mark K)), IsLocallyFiniteSet.of_finite s.finite_toSet⟩, hs⟩ := (rfl)
+      ⟨⟨(s : Set (Plane × Mark K)), IsLocallyFiniteSet.of_finite s.finite_toSet⟩, hs⟩ := rfl
 
 @[simp, grind =]
 theorem pts_ofFinset {W : Set Plane} {K : ℝ} (s : Finset (Plane × Mark K))
     (hs : IsSimpleMarkedSet W K (s : Set (Plane × Mark K))) :
-    (ofFinset s hs).cfg.pts = (s : Set (Plane × Mark K)) := (rfl)
+    (ofFinset s hs).cfg.pts = (s : Set (Plane × Mark K)) := rfl
 
 @[simp, grind =]
 theorem toFinset_ofFinset {W : Set Plane} {K : ℝ} (hW : IsCompact W)
@@ -478,17 +481,18 @@ theorem toFinset_ofFinset {W : Set Plane} {K : ℝ} (hW : IsCompact W)
   ext p; simp
 
 /-- Point count `n(x) = x.cfg.pts.ncard` of a simple marked pattern. -/
+@[expose]
 def card {W : Set Plane} {K : ℝ} (x : SimpleMarkedPattern W K) : ℕ :=
   x.cfg.pts.ncard
 
 /-- Defining equation for `SimpleMarkedPattern.card`. -/
 theorem card_def {W : Set Plane} {K : ℝ} (x : SimpleMarkedPattern W K) :
-    x.card = x.cfg.pts.ncard := (rfl)
+    x.card = x.cfg.pts.ncard := rfl
 
 @[simp, grind =]
 theorem card_toFinset {W : Set Plane} {K : ℝ} (hW : IsCompact W) (x : SimpleMarkedPattern W K) :
     (x.toFinset hW).card = x.card := by
-  rw [← Set.ncard_coe_finset, coe_toFinset, card_def]
+  rw [← Set.ncard_coe_finset, coe_toFinset hW x, card_def x]
 
 @[simp, grind =]
 theorem card_ofFinset {W : Set Plane} {K : ℝ} (s : Finset (Plane × Mark K))
@@ -506,25 +510,27 @@ theorem measurable_card {W : Set Plane} {K : ℝ} :
   exact (measurable_ncard_inter_pointConfig MeasurableSet.univ).comp measurable_cfg
 
 /-- Empty simple marked pattern `∅ ∈ 𝒳`. -/
+@[expose]
 def empty {W : Set Plane} {K : ℝ} : SimpleMarkedPattern W K :=
-  ⟨PointConfig.empty, by simp⟩
+  ⟨PointConfig.empty, by simp [isSimpleMarkedSet_iff]⟩
 
 /-- Defining equation for `SimpleMarkedPattern.empty`. -/
 theorem empty_def {W : Set Plane} {K : ℝ} :
-    (empty : SimpleMarkedPattern W K) = ⟨PointConfig.empty, by simp⟩ := (rfl)
+    (SimpleMarkedPattern.empty : SimpleMarkedPattern W K) =
+      ⟨PointConfig.empty, by simp [isSimpleMarkedSet_iff]⟩ := rfl
 
 @[simp, grind =]
 theorem cfg_empty {W : Set Plane} {K : ℝ} :
-    (empty : SimpleMarkedPattern W K).cfg = PointConfig.empty := (rfl)
+    (SimpleMarkedPattern.empty : SimpleMarkedPattern W K).cfg = PointConfig.empty := rfl
 
 @[simp, grind =]
 theorem toFinset_empty {W : Set Plane} {K : ℝ} (hW : IsCompact W) :
-    (empty : SimpleMarkedPattern W K).toFinset hW = ∅ := by
+    (SimpleMarkedPattern.empty : SimpleMarkedPattern W K).toFinset hW = ∅ := by
   ext p; simp
 
 @[simp, grind =]
 theorem card_empty {W : Set Plane} {K : ℝ} :
-    (empty : SimpleMarkedPattern W K).card = 0 := by
+    (SimpleMarkedPattern.empty : SimpleMarkedPattern W K).card = 0 := by
   simp [card_def]
 
 /-- `SimpleMarkedPattern W K` is inhabited by `empty`. -/
@@ -548,7 +554,7 @@ theorem toFinset_subset_iff_le {W : Set Plane} {K : ℝ} (hW : IsCompact W)
   rw [← Finset.coe_subset, coe_toFinset, coe_toFinset, le_iff_subset]
 
 theorem empty_le {W : Set Plane} {K : ℝ} (x : SimpleMarkedPattern W K) : empty ≤ x := by
-  simp
+  rw [le_iff_subset (y := x)]; simp
 
 @[grind =]
 theorem le_empty_iff {W : Set Plane} {K : ℝ} {x : SimpleMarkedPattern W K} :
@@ -556,6 +562,7 @@ theorem le_empty_iff {W : Set Plane} {K : ℝ} {x : SimpleMarkedPattern W K} :
   ⟨fun h ↦ le_antisymm h (empty_le x), fun h ↦ h ▸ le_rfl⟩
 
 /-- Finite action space `A(x) = {a ∈ 𝒳 | a ⊆ x}` of all sub-patterns of `x`. -/
+@[expose]
 def actions {W : Set Plane} {K : ℝ} (hW : IsCompact W) (x : SimpleMarkedPattern W K) :
     Finset (SimpleMarkedPattern W K) :=
   (x.toFinset hW).powerset.attach.map
@@ -568,7 +575,7 @@ theorem actions_def {W : Set Plane} {K : ℝ} (hW : IsCompact W) (x : SimpleMark
     x.actions hW = (x.toFinset hW).powerset.attach.map
       ⟨fun t ↦ ofFinset t.1 (x.isSimpleMarked.subset
         ((Finset.coe_subset.mpr (Finset.mem_powerset.mp t.2)).trans (coe_toFinset hW x).le)),
-       fun _ _ h ↦ Subtype.ext (Finset.coe_injective (congrArg (fun z ↦ z.cfg.pts) h))⟩ := (rfl)
+       fun _ _ h ↦ Subtype.ext (Finset.coe_injective (congrArg (fun z ↦ z.cfg.pts) h))⟩ := rfl
 
 @[simp, grind =]
 theorem mem_actions_iff {W : Set Plane} {K : ℝ} (hW : IsCompact W)
@@ -587,7 +594,7 @@ theorem empty_mem_actions {W : Set Plane} {K : ℝ} (hW : IsCompact W)
 
 theorem self_mem_actions {W : Set Plane} {K : ℝ} (hW : IsCompact W)
     (x : SimpleMarkedPattern W K) : x ∈ x.actions hW :=
-  (mem_actions_iff hW).mpr le_rfl
+  (mem_actions_iff hW (x := x) (a := x)).mpr le_rfl
 
 /-- Nonemptiness of the finite action set `A(x)`. -/
 theorem actions_nonempty {W : Set Plane} {K : ℝ} (hW : IsCompact W)
@@ -597,7 +604,7 @@ theorem actions_nonempty {W : Set Plane} {K : ℝ} (hW : IsCompact W)
 @[simp, grind =]
 theorem card_actions {W : Set Plane} {K : ℝ} (hW : IsCompact W) (x : SimpleMarkedPattern W K) :
     (x.actions hW).card = 2 ^ x.card := by
-  rw [actions_def, Finset.card_map, Finset.card_attach, Finset.card_powerset, card_toFinset]
+  rw [actions_def hW x, Finset.card_map, Finset.card_attach, Finset.card_powerset, card_toFinset]
 
 end SimpleMarkedPattern
 
@@ -605,6 +612,7 @@ end SimpleMarkedPattern
 
 /-- Strict lexicographic order on `Plane × Mark K` comparing the first spatial coordinate, then the
 second spatial coordinate, and finally the real mark value. -/
+@[expose]
 def markedPtLt {K : ℝ} (p q : Plane × Mark K) : Prop :=
   p.1 0 < q.1 0 ∨ (p.1 0 = q.1 0 ∧ (p.1 1 < q.1 1 ∨ (p.1 1 = q.1 1 ∧ (p.2 : ℝ) < (q.2 : ℝ))))
 
@@ -693,6 +701,7 @@ theorem measurableSet_markedPtLt (K : ℝ) :
       ((measurableSet_eq_fun hp1 hq1).inter (measurableSet_lt hpm hqm))))
 
 /-- Strictly sorted `m`-tuples in `Plane × Mark K` with respect to `markedPtLt`. -/
+@[expose]
 def IsSortedTuple (K : ℝ) (m : ℕ) (u : Fin m → Plane × Mark K) : Prop :=
   ∀ ⦃i j : Fin m⦄, i < j → markedPtLt (u i) (u j)
 
@@ -700,7 +709,7 @@ def IsSortedTuple (K : ℝ) (m : ℕ) (u : Fin m → Plane × Mark K) : Prop :=
 theorem isSortedTuple_def (K : ℝ) (m : ℕ) (u : Fin m → Plane × Mark K) :
     IsSortedTuple K m u = ∀ ⦃i j : Fin m⦄, i < j → markedPtLt (u i) (u j) := (rfl)
 
-@[simp, grind =]
+@[grind =]
 theorem isSortedTuple_iff {K : ℝ} {m : ℕ} {u : Fin m → Plane × Mark K} :
     IsSortedTuple K m u ↔ ∀ ⦃i j : Fin m⦄, i < j → markedPtLt (u i) (u j) :=
   Iff.rfl
@@ -788,6 +797,7 @@ private lemma measurable_ofRangeTuple (K : ℝ) (m : ℕ) :
     rw [Fin.range_snoc]
 
 /-- Canonical point configuration built from a sorted `m`-tuple. -/
+@[expose]
 def SortedTuple.toPointConfig {K : ℝ} {m : ℕ} (u : SortedTuple K m) :
     PointConfig (Plane × Mark K) :=
   ⟨range u.1, IsLocallyFiniteSet.of_finite (finite_range u.1)⟩
@@ -876,6 +886,7 @@ theorem SortedTuple.range_toPointConfig (K : ℝ) (m : ℕ) :
     exact ⟨u, PointConfig.ext hu⟩
 
 /-- Canonical measurable inverse decoding on the range of `SortedTuple.toPointConfig`. -/
+@[expose]
 def decodeSortedRange {K : ℝ} (m : ℕ) :
     range (SortedTuple.toPointConfig (K := K) (m := m)) → Fin m → Plane × Mark K :=
   fun ω ↦ ((Equiv.ofInjective SortedTuple.toPointConfig
@@ -952,6 +963,7 @@ namespace SimpleMarkedPattern
 
 /-- Canonical strictly sorted `m`-tuple decoding of an `m`-point simple marked pattern on `W`
 when `0 ≤ K` (returning a constant fallback when `x.cfg` is not an `m`-point configuration). -/
+@[expose]
 def toSortedTuple {W : Set Plane} {K : ℝ} (hK : 0 ≤ K) (m : ℕ)
     (x : SimpleMarkedPattern W K) : Fin m → Plane × Mark K :=
   let _ := Classical.propDecidable
@@ -1002,6 +1014,7 @@ theorem measurable_toSortedTuple {W : Set Plane} {K : ℝ} (hK : 0 ≤ K)
 
 /-- Sub-pattern of `x : SimpleMarkedPattern W K` selected by `mask : Fin m → Bool` along the
 strictly sorted enumeration of `x` when `x.cfg` has `m` points (returning `empty` otherwise). -/
+@[expose]
 def subOfMask {W : Set Plane} {K : ℝ} (m : ℕ) (mask : Fin m → Bool)
     (x : SimpleMarkedPattern W K) : SimpleMarkedPattern W K :=
   let _ := Classical.propDecidable
@@ -1120,6 +1133,7 @@ end SimpleMarkedPattern
 
 /-- French thinning operator retaining all points with mark strictly below threshold `d`
 and removing all points with mark `≥ d`. -/
+@[expose]
 def frenchThinRetained {W : Set Plane} {K : ℝ} (d : ℝ) (x : SimpleMarkedPattern W K) :
     SimpleMarkedPattern W K :=
   ⟨x.cfg.window {p : Plane × Mark K | (p.2 : ℝ) < d},
@@ -1130,18 +1144,21 @@ theorem frenchThinRetained_def {W : Set Plane} {K : ℝ} (d : ℝ) (x : SimpleMa
     frenchThinRetained d x =
       ⟨x.cfg.window {p : Plane × Mark K | (p.2 : ℝ) < d},
        x.isSimpleMarked.subset ((PointConfig.pts_window _ x.cfg).trans_subset inter_subset_left)⟩ :=
-  (rfl)
+  rfl
 
 @[simp, grind =]
 theorem pts_frenchThinRetained {W : Set Plane} {K : ℝ} (d : ℝ) (x : SimpleMarkedPattern W K) :
     (frenchThinRetained d x).cfg.pts = {p ∈ x.cfg.pts | (p.2 : ℝ) < d} := by
-  ext p; simp [frenchThinRetained_def]
+  ext p; simp [frenchThinRetained_def d x]
 
 @[simp, grind =]
 theorem toFinset_frenchThinRetained {W : Set Plane} {K : ℝ} (hW : IsCompact W) (d : ℝ)
     (x : SimpleMarkedPattern W K) :
     (frenchThinRetained d x).toFinset hW = (x.toFinset hW).filter fun p ↦ (p.2 : ℝ) < d := by
-  ext p; simp
+  ext p
+  rw [SimpleMarkedPattern.mem_toFinset, Finset.mem_filter,
+    SimpleMarkedPattern.mem_toFinset (x := x)]
+  simp
 
 /-- Measurability of `frenchThinRetained d`. -/
 @[fun_prop]
@@ -1165,6 +1182,7 @@ theorem frenchThinRetained_mem_actions {W : Set Plane} {K : ℝ} (hW : IsCompact
 
 /-- German thinning operator extracting the felled sub-pattern `{(x, m) ∈ X | m ≤ d}` of points
 with mark at most `d`. -/
+@[expose]
 def germanThinRemoved {W : Set Plane} {K : ℝ} (d : ℝ) (x : SimpleMarkedPattern W K) :
     SimpleMarkedPattern W K :=
   ⟨x.cfg.window {p : Plane × Mark K | (p.2 : ℝ) ≤ d},
@@ -1175,12 +1193,12 @@ theorem germanThinRemoved_def {W : Set Plane} {K : ℝ} (d : ℝ) (x : SimpleMar
     germanThinRemoved d x =
       ⟨x.cfg.window {p : Plane × Mark K | (p.2 : ℝ) ≤ d},
        x.isSimpleMarked.subset ((PointConfig.pts_window _ x.cfg).trans_subset inter_subset_left)⟩ :=
-  (rfl)
+  rfl
 
 @[simp, grind =]
 theorem pts_germanThinRemoved {W : Set Plane} {K : ℝ} (d : ℝ) (x : SimpleMarkedPattern W K) :
     (germanThinRemoved d x).cfg.pts = {p ∈ x.cfg.pts | (p.2 : ℝ) ≤ d} := by
-  ext p; simp [germanThinRemoved_def]
+  ext p; simp [germanThinRemoved_def d x]
 
 /-- Measurability of `germanThinRemoved d`. -/
 @[fun_prop]
@@ -1200,6 +1218,7 @@ theorem germanThinRemoved_mem_actions {W : Set Plane} {K : ℝ} (hW : IsCompact 
 
 /-- German thinning operator retaining all points with mark strictly above `d`
 (removing all points with mark `m ≤ d`). -/
+@[expose]
 def germanThinRetained {W : Set Plane} {K : ℝ} (d : ℝ) (x : SimpleMarkedPattern W K) :
     SimpleMarkedPattern W K :=
   ⟨x.cfg.window {p : Plane × Mark K | d < (p.2 : ℝ)},
@@ -1210,18 +1229,21 @@ theorem germanThinRetained_def {W : Set Plane} {K : ℝ} (d : ℝ) (x : SimpleMa
     germanThinRetained d x =
       ⟨x.cfg.window {p : Plane × Mark K | d < (p.2 : ℝ)},
        x.isSimpleMarked.subset ((PointConfig.pts_window _ x.cfg).trans_subset inter_subset_left)⟩ :=
-  (rfl)
+  rfl
 
 @[simp, grind =]
 theorem pts_germanThinRetained {W : Set Plane} {K : ℝ} (d : ℝ) (x : SimpleMarkedPattern W K) :
     (germanThinRetained d x).cfg.pts = {p ∈ x.cfg.pts | d < (p.2 : ℝ)} := by
-  ext p; simp [germanThinRetained_def]
+  ext p; simp [germanThinRetained_def d x]
 
 @[simp, grind =]
 theorem toFinset_germanThinRetained {W : Set Plane} {K : ℝ} (hW : IsCompact W) (d : ℝ)
     (x : SimpleMarkedPattern W K) :
     (germanThinRetained d x).toFinset hW = (x.toFinset hW).filter fun p ↦ d < (p.2 : ℝ) := by
-  ext p; simp
+  ext p
+  rw [SimpleMarkedPattern.mem_toFinset, Finset.mem_filter,
+    SimpleMarkedPattern.mem_toFinset (x := x)]
+  simp
 
 /-- Measurability of `germanThinRetained d`. -/
 @[fun_prop]
@@ -1245,6 +1267,7 @@ theorem germanThinRetained_mem_actions {W : Set Plane} {K : ℝ} (hW : IsCompact
 
 /-- Stationary mark-sum reward `r(x, a) = R * ∑_{(u, m) ∈ x \ a} m` proportional to the total mark
 of all removed points. -/
+@[expose]
 def markReward {W : Set Plane} {K : ℝ} (hW : IsCompact W) (R : ℝ)
     (x a : SimpleMarkedPattern W K) : ℝ := by
   classical
@@ -1255,23 +1278,23 @@ theorem markReward_def {W : Set Plane} {K : ℝ} (hW : IsCompact W) (R : ℝ)
     (x a : SimpleMarkedPattern W K) :
     markReward hW R x a = by
       classical
-      exact R * ∑ p ∈ x.toFinset hW \ a.toFinset hW, (p.2 : ℝ) := (rfl)
+      exact R * ∑ p ∈ x.toFinset hW \ a.toFinset hW, (p.2 : ℝ) := rfl
 
 @[simp, grind =]
 theorem markReward_self {W : Set Plane} {K : ℝ} (hW : IsCompact W) (R : ℝ)
     (x : SimpleMarkedPattern W K) : markReward hW R x x = 0 := by
-  rw [markReward_def]; simp
+  rw [markReward_def hW R x x]; simp
 
 @[simp, grind =]
 theorem markReward_empty_right {W : Set Plane} {K : ℝ} (hW : IsCompact W) (R : ℝ)
     (x : SimpleMarkedPattern W K) :
     markReward hW R x SimpleMarkedPattern.empty = R * ∑ p ∈ x.toFinset hW, (p.2 : ℝ) := by
-  rw [markReward_def]; simp
+  rw [markReward_def hW R x]; simp
 
 @[simp, grind =]
 theorem markReward_empty_left {W : Set Plane} {K : ℝ} (hW : IsCompact W) (R : ℝ)
     (a : SimpleMarkedPattern W K) : markReward hW R SimpleMarkedPattern.empty a = 0 := by
-  rw [markReward_def]; simp
+  rw [markReward_def hW R _ a]; simp
 
 /-- Nonnegativity of `markReward hW R x a` when `0 ≤ R`. -/
 theorem markReward_nonneg {W : Set Plane} {K : ℝ} (hW : IsCompact W) {R : ℝ} (hR : 0 ≤ R)

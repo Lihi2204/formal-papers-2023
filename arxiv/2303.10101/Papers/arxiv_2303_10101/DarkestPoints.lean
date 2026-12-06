@@ -58,10 +58,13 @@ problems on compact sets via mixed integer programming* (arXiv:2303.10101):
 
 ## Formalization Notes
 
-None for Section 2 statements.
+- Lemma 2.4 (`lem:shadow`, part 1) and Theorem 2.5 (`thm:darkest:points`) assume $C \neq 0$, since
+  for the empty configuration $C = 0$ the potential vanishes identically and every point of $A$ is
+  darkest; Theorem 2.5 (part 2) assumes `[NeZero n]` ($n \ge 1$) since $\partial A = \emptyset$ in
+  $\mathbb{R}^0$. See `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2303_10101
 
@@ -109,7 +112,8 @@ theorem subset_convexHull_darkestPoints_of_isLocalOptimal {f : ℝ → ℝ} (hf 
     InnerProductSpace.toDual_symm_apply
   have ha_ne : a ≠ 0 := by
     intro h0
-    obtain ⟨d, hd⟩ := exists_mem_darkestPoints hf.continuousOn hf.2.2 hAne hAcpt C
+    obtain ⟨d, hd⟩ :=
+      exists_mem_darkestPoints hf.continuousOn (fun _ ht ↦ hf.nonneg ht) hAne hAcpt C
     have h1 : inner ℝ a c < u := by simpa [ha_eq] using hφc
     have h2 : u < inner ℝ a d := by
       simpa [ha_eq] using hφconv d (subset_convexHull ℝ _ hd)
@@ -125,9 +129,9 @@ theorem subset_convexHull_darkestPoints_of_isLocalOptimal {f : ℝ → ℝ} (hf 
   have hAneg_cpt : IsCompact Aneg := hAcpt.inter_right hHneg_closed
   have hpot_gt_on_Aneg : ∀ p ∈ Aneg, polarization f A C < potential f p C := by
     intro p ⟨hpA, hpHneg⟩
-    refine lt_of_le_of_ne (polarization_le_potential hf.2.2 hpA C) ?_
+    refine lt_of_le_of_ne (polarization_le_potential (fun _ ht ↦ hf.nonneg ht) hpA C) ?_
     intro heq
-    have hp_dark : p ∈ darkestPoints f A C := ⟨hpA, heq.symm⟩
+    have hp_dark : p ∈ darkestPoints f A C := mem_darkestPoints.2 ⟨hpA, heq.symm⟩
     have hlt := hφconv p (subset_convexHull ℝ _ hp_dark)
     have hle : φ p ≤ u := hpHneg
     linarith
@@ -189,8 +193,9 @@ theorem subset_convexHull_darkestPoints_of_isLocalOptimal {f : ℝ → ℝ} (hf 
     rw [Function.update_self, hi₀, hsum_eq]
     ring
   have hex_dark : ∃ q ∈ A, potential f q (multisetOfFn ω') ≤ polarization f A C := by
-    obtain ⟨q, hqA, hqpot⟩ :=
-      exists_mem_darkestPoints hf.continuousOn hf.2.2 hAne hAcpt (multisetOfFn ω')
+    obtain ⟨q, hq_mem⟩ := exists_mem_darkestPoints hf.continuousOn (fun _ ht ↦ hf.nonneg ht)
+      hAne hAcpt (multisetOfFn ω')
+    obtain ⟨hqA, hqpot⟩ := mem_darkestPoints.1 hq_mem
     exact ⟨q, hqA, hqpot.le.trans hpol_le⟩
   obtain ⟨q, hqA, hqle⟩ := hex_dark
   by_cases hqu : u < φ q
@@ -204,7 +209,7 @@ theorem subset_convexHull_darkestPoints_of_isLocalOptimal {f : ℝ → ℝ} (hf 
     have hdist_lt : dist q c' < dist q c := real_inner_lt_of_halfspace heps hinner_lt
     have hf_gt : f (dist q c) < f (dist q c') := hf.lt_of_lt dist_nonneg hdist_lt
     have hpot_gt : polarization f A C < potential f q (multisetOfFn ω') := by
-      have hge := polarization_le_potential hf.2.2 hqA C
+      have hge := polarization_le_potential (fun _ ht ↦ hf.nonneg ht) hqA C
       linarith [hdiff_pot q]
     linarith
   · push Not at hqu
@@ -279,8 +284,9 @@ theorem polarization_erase_add_lt {f : ℝ → ℝ} (hf : IsRadialKernel f)
     rw [potential_cons, potential_cons]
     linarith
   have hpol_le : polarization f A (c' ::ₘ C.erase c) ≤ potential f d (c' ::ₘ C.erase c) :=
-    polarization_le_potential hf.2.2 hd.1 (c' ::ₘ C.erase c)
-  exact hpol_le.trans_lt (hpot_lt.trans_eq hd.2)
+    polarization_le_potential (fun _ ht ↦ hf.nonneg ht) (mem_darkestPoints.1 hd).1
+      (c' ::ₘ C.erase c)
+  exact hpol_le.trans_lt (hpot_lt.trans_eq (mem_darkestPoints.1 hd).2)
 
 /-- Section 2 (`prop:unstable`, part 2): under the hypotheses of `polarization_erase_add_lt`, the
 perturbed configuration $C' = (C \setminus \{c\}) + \{c'\}$ fails the convex-hull condition
@@ -403,8 +409,8 @@ theorem notMem_darkestPoints_of_shadowSet_inter {f : ℝ → ℝ} (hf : IsRadial
   intro hp_dark
   obtain ⟨q, hq_shadow, hqA⟩ := hint
   have hlt := potential_lt_of_mem_shadowSet hf hC hq_shadow
-  have hle := polarization_le_potential hf.2.2 hqA C
-  linarith [hp_dark.2]
+  have hle := polarization_le_potential (fun _ ht ↦ hf.nonneg ht) hqA C
+  linarith [(mem_darkestPoints.1 hp_dark).2]
 
 private lemma exists_nonzero_separating_of_notMem_interior_convexHull
     {C : Multiset (EuclideanSpace ℝ (Fin n))} (hC : C ≠ 0)
@@ -484,7 +490,7 @@ theorem mem_interior_convexHull_or_frontier_of_mem_darkestPoints
   by_cases hp_intC : p ∈ interior (convexHull ℝ ({c | c ∈ C} : Set (EuclideanSpace ℝ (Fin n))))
   · exact Or.inl hp_intC
   · right
-    refine ⟨subset_closure hp.1, fun hp_intA ↦ ?_⟩
+    refine ⟨subset_closure (mem_darkestPoints.1 hp).1, fun hp_intA ↦ ?_⟩
     obtain ⟨a, ha_ne, ha_sep⟩ := exists_nonzero_separating_of_notMem_interior_convexHull hC hp_intC
     have hnhds : A ∈ nhds p := isOpen_interior.mem_nhds hp_intA |> Filter.mem_of_superset <|
       interior_subset

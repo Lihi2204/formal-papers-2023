@@ -10,14 +10,16 @@ README.md. -/
 
 public import PaperLib.Combinatorics.SimpleGraph.MaxAverageDegree
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Papers.arxiv_2301_05385.WeightedColoringDefs
 
 /-!
 # Deterministic Chromatic, Maximum Average Degree, and Weighted Colouring Bounds
 
-This module formalizes the deterministic graph-theoretic definitions and combinatorial estimates
-from Ghurumuruhan Ganesan, *Weighted Domination and Colouring in Random Graphs*
-(`main.tex`), built on `SimpleGraph.maxAverageDegree` and
-`SimpleGraph.degeneracy` from `PaperLib.Combinatorics.SimpleGraph.MaxAverageDegree`:
+This module formalizes the deterministic graph-theoretic combinatorial estimates from Ghurumuruhan
+Ganesan, *Weighted Domination and Colouring in Random Graphs* (`main.tex`), built on
+`SimpleGraph.maxAverageDegree` and `SimpleGraph.degeneracy` from
+`PaperLib.Combinatorics.SimpleGraph.MaxAverageDegree` and `SimpleGraph.weightedColoringNumber` from
+`Papers.arxiv_2301_05385.WeightedColoringDefs`:
 
 1. **Chromatic number, independence number, and maximum average degree bounds**:
    - The color-class pigeonhole lower bound $|V| \le \chi(G) \alpha(G)$ and its real-division form.
@@ -26,23 +28,18 @@ from Ghurumuruhan Ganesan, *Weighted Domination and Colouring in Random Graphs*
      $\chi(G) \le 2 \max(1, h_{\mathrm{av}}) \log(n e / \max(1, h_{\mathrm{av}}))$ for every
      finite simple graph $G$, together with $d_{\mathrm{av}} \le h_{\mathrm{av}} \le
      \min(\sqrt{2m}, 6 (m \Delta)^{1/3})$ (proved via the sharper $2 (m \Delta)^{1/3}$).
-2. **Weighted proper colourings and weighted colouring number**:
-   - `SimpleGraph.IsProperWeightedColoring`, `SimpleGraph.weightedColoringSpan`, and
-     `SimpleGraph.weightedColoringNumber` ($\chi_w(G) = \min_f \max_{\{u,v\} \in E} |f(u)-f(v)|$).
-   - Existence and attainment on all finite graphs, monotonicity in edge weights, behavior on
-     edgeless graphs, comparison with $\chi(G) - 1$ under $w \ge 1$ and $K (\chi(G) - 1)$ under
-     $w \le K$, exact evaluation $\chi_1(G) = \chi(G) - 1$ for constant unit weight, and an
-     explicit $K_2$ witness showing $\chi_1(K_2) = 1 \ne 2 = \chi(K_2)$.
-3. **Greedy and probabilistic upper bounds on the weighted colouring number**:
+2. **Greedy and probabilistic upper bounds on the weighted colouring number**:
    - Greedy degree-weighted bound $\chi_w(G) \le 1 + \max_v \sum_{u \sim v} (2 w(u,v) - 1)$ for
      natural-number weights (and its real-cast form under $w(e) \ge 1$), its ceiling form
      $1 + \max_v \sum_{u \sim v} (2 \lceil w(u,v)\rceil - 1)$ for arbitrary real weights, and its
      linear relaxation $1 + 3 B$ for real weights $w(e) \ge 1$, plus an explicit $K_3$
      counterexample showing that ceiling rounding is necessary when $w$ is non-integral.
-   - Finite-averaging probabilistic bound $\chi_w(G) \le 2 \sqrt{2 K \sum_{e \in E} w(e)}$ for
-     integer weights $1 \le w(e) \le K$, its ceiling and $4 \sqrt{2 K \sum_{e \in E} w(e)}$ real
-     forms, and the direct color-class pair counting bound $\binom{\chi(G)}{2} \le |E(G)|$ yielding
-     $\chi_w(G) \le 2 \lceil K \rceil \sqrt{|E(G)|}$.
+   - Average-weight bound $\chi_w(G) \le 2 \sqrt{2 K \sum_{e \in E} w(e)}$ for integer weights and
+     its ceiling form for real weights (see `Papers.arxiv_2301_05385.WeightedColoringReal` for the
+     verbatim constant-`2` extension to arbitrary real weights $1 \le w(e) \le K$), together with
+     the direct color-class pair counting bound $\binom{\chi(G)}{2} \le |E(G)|$ yielding
+     $\chi_w(G) \le 2 \lceil K \rceil \sqrt{|E(G)|}$, and a $K_3$ counterexample to the unrounded
+     real-weight remark $2 K \sqrt{|E(G)|}$.
 
 ## Main declarations
 
@@ -55,49 +52,24 @@ from Ghurumuruhan Ganesan, *Weighted Domination and Colouring in Random Graphs*
   `SimpleGraph.maxAverageDegree_le_two_mul_rpow_card_edgeFinset_mul_maxDegree`,
   `SimpleGraph.maxAverageDegree_le_six_mul_rpow_card_edgeFinset_mul_maxDegree`,
   `SimpleGraph.chromaticNumber_and_maxAverageDegree_bounds`
-- `SimpleGraph.IsProperWeightedColoring`, `SimpleGraph.isProperWeightedColoring_def`,
-  `SimpleGraph.isProperWeightedColoring_iff`, `SimpleGraph.weightedColoringSpan`,
-  `SimpleGraph.weightedColoringSpan_def`, `SimpleGraph.weightedColoringSpan_le_iff`,
-  `SimpleGraph.weightedColoringSpan_le_of_range`, `SimpleGraph.weightedColoringSpan_bot`
-- `SimpleGraph.weightedColoringNumber`, `SimpleGraph.weightedColoringNumber_def`,
-  `SimpleGraph.exists_isProperWeightedColoring`, `SimpleGraph.weightedColoringNumber_le_iff`,
-  `SimpleGraph.exists_isProperWeightedColoring_eq_weightedColoringNumber`,
-  `SimpleGraph.weightedColoringNumber_le_of_isProperWeightedColoring`,
-  `SimpleGraph.weightedColoringNumber_mono_weight`,
-  `SimpleGraph.weightedColoringNumber_eq_zero_of_edgeFinset_empty`,
-  `SimpleGraph.chromaticNumber_sub_one_le_weightedColoringNumber`,
-  `SimpleGraph.weightedColoringNumber_le_mul_chromaticNumber_sub_one`,
-  `SimpleGraph.weightedColoringNumber_const_one`,
-  `SimpleGraph.weightedColoringNumber_const_one_add_one`,
-  `SimpleGraph.weightedColoringNumber_top_fin_two_const_one`
 - `SimpleGraph.weightedColoringNumber_le_one_add_max_sum_two_mul_sub_one_nat`,
   `SimpleGraph.weightedColoringNumber_le_one_add_max_sum_two_mul_sub_one_nat_real`,
   `SimpleGraph.weightedColoringNumber_le_one_add_max_sum_two_mul_ceil_sub_one`,
   `SimpleGraph.weightedColoringNumber_le_one_add_three_mul_of_sum_le`,
   `SimpleGraph.weightedColoringNumber_top_fin_three_eleven_tenths`,
-  `SimpleGraph.exists_real_weight_weightedColoringNumber_gt_greedy_bound`
+  `SimpleGraph.exists_real_weight_weightedColoringNumber_gt_greedy_bound`,
+  `SimpleGraph.exists_real_weight_weightedColoringNumber_gt_two_mul_K_sqrt_m`
 - `SimpleGraph.weightedColoringNumber_le_two_mul_sqrt_two_mul_sum_nat`,
   `SimpleGraph.weightedColoringNumber_le_two_mul_sqrt_two_mul_ceil_sum`,
-  `SimpleGraph.weightedColoringNumber_le_four_mul_sqrt_two_mul_sum`,
   `SimpleGraph.chromaticNumber_choose_two_le_card_edgeFinset`,
   `SimpleGraph.weightedColoringNumber_le_two_mul_ceil_mul_sqrt_card_edgeFinset`
 
 ## Source correspondence
 
 Corresponds to `main.tex`:
-- Section 3, equation (`\label{chi_alpha}`, line 431):
+- Section 3, Eq. (3.9) (line 431):
   `card_le_chromaticNumber_mul_indepNum`, `card_div_indepNum_le_chromaticNumber`.
-- Section 3, Definition 1 (`\label{rad_cond}`, `\label{grl_def}`, lines 501–512):
-  `IsProperWeightedColoring`, `weightedColoringSpan`, `weightedColoringNumber`,
-  `exists_isProperWeightedColoring`, `weightedColoringNumber_le_iff`,
-  `exists_isProperWeightedColoring_eq_weightedColoringNumber`,
-  `weightedColoringNumber_le_of_isProperWeightedColoring`, `weightedColoringNumber_mono_weight`,
-  `weightedColoringNumber_eq_zero_of_edgeFinset_empty`,
-  `chromaticNumber_sub_one_le_weightedColoringNumber`,
-  `weightedColoringNumber_le_mul_chromaticNumber_sub_one`, `weightedColoringNumber_const_one`,
-  `weightedColoringNumber_const_one_add_one`, `weightedColoringNumber_top_fin_two_const_one`.
-- Section 4, Lemma 1 (`\label{thm_comb_est}`, `\label{chi_bound}`, `\label{max_ave_2}`,
-  lines 619–664):
+- Section 4, Lemma 4 (Eqs. (4.1) and (4.4), lines 619–664):
   `maxAverageDegree_le_max_of_inducedAverageDegree_le`,
   `chromaticNumber_toNat_le_floor_maxAverageDegree_add_one`,
   `chromaticNumber_le_two_mul_maxAverageDegree_mul_log`,
@@ -105,22 +77,21 @@ Corresponds to `main.tex`:
   `maxAverageDegree_le_two_mul_rpow_card_edgeFinset_mul_maxDegree`,
   `maxAverageDegree_le_six_mul_rpow_card_edgeFinset_mul_maxDegree`,
   `chromaticNumber_and_maxAverageDegree_bounds`.
-- Section 4, Lemma 2 (`\label{grl_lem}`, `\label{rk_est_det2}`, `\label{rk_est_det}`, and remark on
-  line 687, lines 674–712):
+- Section 4, Lemma 5 (Eqs. (4.7)–(4.8) and remark on line 687, lines 674–712):
   `weightedColoringNumber_le_one_add_max_sum_two_mul_sub_one_nat`,
   `weightedColoringNumber_le_one_add_max_sum_two_mul_sub_one_nat_real`,
   `weightedColoringNumber_le_one_add_max_sum_two_mul_ceil_sub_one`,
   `weightedColoringNumber_le_one_add_three_mul_of_sum_le`,
   `weightedColoringNumber_top_fin_three_eleven_tenths`,
   `exists_real_weight_weightedColoringNumber_gt_greedy_bound`,
+  `exists_real_weight_weightedColoringNumber_gt_two_mul_K_sqrt_m`,
   `weightedColoringNumber_le_two_mul_sqrt_two_mul_sum_nat`,
   `weightedColoringNumber_le_two_mul_sqrt_two_mul_ceil_sum`,
-  `weightedColoringNumber_le_four_mul_sqrt_two_mul_sum`,
   `chromaticNumber_choose_two_le_card_edgeFinset`,
   `weightedColoringNumber_le_two_mul_ceil_mul_sqrt_card_edgeFinset`.
 -/
 
-@[expose] public section
+public section
 
 open scoped Finset
 
@@ -325,351 +296,16 @@ theorem chromaticNumber_and_maxAverageDegree_bounds [Fintype V] (G : SimpleGraph
 
 end ChromaticAndMadBounds
 
-/-! ### 2. Proper Weighted Colourings and the Weighted Colouring Number -/
+/-! ### 2. Greedy and Probabilistic Upper Bounds on the Weighted Colouring Number -/
 
-section WeightedColoringDefs
+section WeightedColoringBounds
 
 variable {V : Type*}
-
-/-- A positive-integer vertex labelling `f : V → ℕ` (`∀ v, 1 ≤ f v`) is a *proper `w`-weighted
-colouring* of `G` if `w s(u, v) ≤ |f u - f v|` holds along every edge `G.Adj u v`. -/
-def IsProperWeightedColoring (G : SimpleGraph V) (w : Sym2 V → ℝ) (f : V → ℕ) : Prop :=
-  (∀ v, 1 ≤ f v) ∧ ∀ ⦃u v : V⦄, G.Adj u v → w s(u, v) ≤ |(f u : ℝ) - (f v : ℝ)|
-
-/-- Definitional expansion of `SimpleGraph.IsProperWeightedColoring`. -/
-theorem isProperWeightedColoring_def (G : SimpleGraph V) (w : Sym2 V → ℝ) (f : V → ℕ) :
-    IsProperWeightedColoring G w f =
-      ((∀ v, 1 ≤ f v) ∧ ∀ ⦃u v : V⦄, G.Adj u v → w s(u, v) ≤ |(f u : ℝ) - (f v : ℝ)|) := rfl
-
-@[simp, grind =]
-theorem isProperWeightedColoring_iff {G : SimpleGraph V} {w : Sym2 V → ℝ} {f : V → ℕ} :
-    IsProperWeightedColoring G w f ↔
-      (∀ v, 1 ≤ f v) ∧ ∀ ⦃u v : V⦄, G.Adj u v → w s(u, v) ≤ |(f u : ℝ) - (f v : ℝ)| :=
-  Iff.rfl
-
-/-- Every vertex label in a proper weighted colouring is at least `1`. -/
-theorem IsProperWeightedColoring.one_le {G : SimpleGraph V} {w : Sym2 V → ℝ} {f : V → ℕ}
-    (hf : IsProperWeightedColoring G w f) (v : V) : 1 ≤ f v :=
-  hf.1 v
-
-/-- Along any edge `G.Adj u v`, a proper `w`-weighted colouring separates labels by at least
-`w s(u, v)`. -/
-theorem IsProperWeightedColoring.weight_le_abs_sub {G : SimpleGraph V} {w : Sym2 V → ℝ}
-    {f : V → ℕ} (hf : IsProperWeightedColoring G w f) {u v : V} (hadj : G.Adj u v) :
-    w s(u, v) ≤ |(f u : ℝ) - (f v : ℝ)| :=
-  hf.2 hadj
-
-/-- Decreasing edge weights preserves `SimpleGraph.IsProperWeightedColoring`. -/
-theorem IsProperWeightedColoring.mono_weight {G : SimpleGraph V} {w₁ w₂ : Sym2 V → ℝ}
-    {f : V → ℕ} (hf : IsProperWeightedColoring G w₂ f)
-    (hw : ∀ e ∈ G.edgeSet, w₁ e ≤ w₂ e) : IsProperWeightedColoring G w₁ f :=
-  ⟨hf.1, fun _ _ hadj ↦ (hw _ hadj).trans (hf.2 hadj)⟩
-
-/-- Passing to a spanning subgraph preserves `SimpleGraph.IsProperWeightedColoring`. -/
-theorem IsProperWeightedColoring.anti_graph {H G : SimpleGraph V} {w : Sym2 V → ℝ} {f : V → ℕ}
-    (hf : IsProperWeightedColoring G w f) (hHG : H ≤ G) : IsProperWeightedColoring H w f :=
-  ⟨hf.1, fun _ _ hadj ↦ hf.2 (hHG hadj)⟩
-
-/-- On the edgeless graph `⊥`, a vertex labelling `f` is a proper `w`-weighted colouring if and
-only if every vertex label is at least `1`. -/
-theorem isProperWeightedColoring_bot_iff {w : Sym2 V → ℝ} {f : V → ℕ} :
-    IsProperWeightedColoring (⊥ : SimpleGraph V) w f ↔ ∀ v, 1 ≤ f v := by
-  simp
-
-/-- The maximum absolute endpoint label difference `max_{e ∈ E(G)} |f u - f v|` of a vertex
-labelling `f : V → ℕ` across all edges of a finite simple graph `G` (`0` if `G` has no edges). -/
-noncomputable def weightedColoringSpan [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
-    (f : V → ℕ) : ℕ :=
-  G.edgeFinset.sup (Sym2.lift
-    ⟨fun u v ↦ Int.natAbs ((f u : ℤ) - (f v : ℤ)),
-      fun _ _ ↦ by dsimp only; rw [← Int.natAbs_neg, neg_sub]⟩)
-
-/-- Definitional expansion of `SimpleGraph.weightedColoringSpan`. -/
-theorem weightedColoringSpan_def [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
-    (f : V → ℕ) :
-    weightedColoringSpan G f =
-      G.edgeFinset.sup (Sym2.lift
-        ⟨fun u v ↦ Int.natAbs ((f u : ℤ) - (f v : ℤ)),
-          fun _ _ ↦ by dsimp only; rw [← Int.natAbs_neg, neg_sub]⟩) := rfl
-
-/-- Upper-bound characterization of `SimpleGraph.weightedColoringSpan`: it is at most `k` iff every
-adjacent pair has label difference at most `k`. -/
-@[simp]
-theorem weightedColoringSpan_le_iff [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj]
-    {f : V → ℕ} {k : ℕ} :
-    weightedColoringSpan G f ≤ k ↔
-      ∀ ⦃u v : V⦄, G.Adj u v → Int.natAbs ((f u : ℤ) - (f v : ℤ)) ≤ k := by
-  rw [weightedColoringSpan_def, Finset.sup_le_iff]
-  constructor
-  · intro h u v hadj
-    exact h s(u, v) (G.mem_edgeFinset.mpr hadj)
-  · intro h e he
-    induction e using Sym2.ind with
-    | _ u v => exact h (G.mem_edgeFinset.mp he)
-
-/-- Every edge's endpoint difference is bounded above by `G.weightedColoringSpan f`. -/
-theorem natAbs_sub_le_weightedColoringSpan [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj]
-    (f : V → ℕ) {u v : V} (hadj : G.Adj u v) :
-    Int.natAbs ((f u : ℤ) - (f v : ℤ)) ≤ weightedColoringSpan G f :=
-  weightedColoringSpan_le_iff.mp le_rfl hadj
-
-/-- If every vertex label of `f` lies in `[a, b]`, then `G.weightedColoringSpan f ≤ b - a`. -/
-theorem weightedColoringSpan_le_of_range [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
-    {f : V → ℕ} {a b : ℕ} (hf : ∀ v, a ≤ f v ∧ f v ≤ b) :
-    weightedColoringSpan G f ≤ b - a := by
-  rw [weightedColoringSpan_le_iff]
-  intro u v _
-  have hu := hf u
-  have hv := hf v
-  omega
-
-/-- On the edgeless graph `⊥`, `weightedColoringSpan` is `0`. -/
-@[simp]
-theorem weightedColoringSpan_bot [Fintype V] (f : V → ℕ) :
-    weightedColoringSpan (⊥ : SimpleGraph V) f = 0 := by
-  simp [weightedColoringSpan_def]
-
-/-- Whenever `G.edgeFinset = ∅`, `G.weightedColoringSpan f = 0`. -/
-theorem weightedColoringSpan_eq_zero_of_edgeFinset_empty [Fintype V] {G : SimpleGraph V}
-    [DecidableRel G.Adj] (h : G.edgeFinset = ∅) (f : V → ℕ) :
-    weightedColoringSpan G f = 0 := by
-  simp [weightedColoringSpan_def, h]
-
-/-- The *weighted colouring number* `χ_w(G)` of a finite simple graph `G` with edge weights
-`w : Sym2 V → ℝ`, defined as the minimum of `G.weightedColoringSpan f` over all proper `w`-weighted
-colourings `f : V → ℕ`. -/
-noncomputable def weightedColoringNumber [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
-    (w : Sym2 V → ℝ) : ℕ :=
-  sInf {k : ℕ | ∃ f : V → ℕ, IsProperWeightedColoring G w f ∧ weightedColoringSpan G f ≤ k}
-
-/-- Definitional expansion of `SimpleGraph.weightedColoringNumber`. -/
-theorem weightedColoringNumber_def [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
-    (w : Sym2 V → ℝ) :
-    weightedColoringNumber G w =
-      sInf {k : ℕ | ∃ f : V → ℕ,
-        IsProperWeightedColoring G w f ∧ weightedColoringSpan G f ≤ k} :=
-  rfl
 
 private lemma abs_sub_natCast_eq_natAbs (a b : ℕ) :
     |(a : ℝ) - (b : ℝ)| = (Int.natAbs ((a : ℤ) - (b : ℤ)) : ℝ) := by
   have hcast : (a : ℝ) - (b : ℝ) = (((a : ℤ) - (b : ℤ) : ℤ) : ℝ) := by push_cast; rfl
   rw [hcast, ← Int.cast_abs, Int.abs_eq_natAbs, Int.cast_natCast]
-
-/-- Every simple graph `G` on a finite vertex type admits a proper `w`-weighted colouring for any
-edge-weight function `w : Sym2 V → ℝ`. -/
-theorem exists_isProperWeightedColoring [Finite V] (G : SimpleGraph V) (w : Sym2 V → ℝ) :
-    ∃ f : V → ℕ, IsProperWeightedColoring G w f := by
-  cases nonempty_fintype V
-  let M : ℕ := (Finset.univ : Finset (V × V)).sup (fun p ↦ Nat.ceil (w s(p.1, p.2))) + 1
-  let e := Fintype.equivFin V
-  refine ⟨fun v ↦ M * ((e v).val + 1), fun v ↦ ?_, fun u v hadj ↦ ?_⟩
-  · exact Nat.mul_pos (Nat.succ_pos _) (Nat.succ_pos _)
-  · have hne : (e u).val ≠ (e v).val := fun h ↦ hadj.ne (e.injective (Fin.ext h))
-    have hdiff_ge : 1 ≤ Int.natAbs (((e u).val : ℤ) - ((e v).val : ℤ)) := by omega
-    have hM_ge : Nat.ceil (w s(u, v)) ≤ M :=
-      (Finset.le_sup (f := fun p : V × V ↦ Nat.ceil (w s(p.1, p.2)))
-        (Finset.mem_univ (u, v))).trans (Nat.le_succ _)
-    have hmul : Nat.ceil (w s(u, v)) ≤
-        Int.natAbs ((M * ((e u).val + 1) : ℤ) - (M * ((e v).val + 1) : ℤ)) := by
-      have heq : (M * ((e u).val + 1) : ℤ) - (M * ((e v).val + 1) : ℤ) =
-          (M : ℤ) * (((e u).val : ℤ) - ((e v).val : ℤ)) := by ring
-      rw [heq, Int.natAbs_mul, Int.natAbs_natCast]
-      exact hM_ge.trans (Nat.le_mul_of_pos_right M hdiff_ge)
-    calc w s(u, v) ≤ (Nat.ceil (w s(u, v)) : ℝ) := Nat.le_ceil _
-      _ ≤ (Int.natAbs ((M * ((e u).val + 1) : ℤ) - (M * ((e v).val + 1) : ℤ)) : ℝ) :=
-          Nat.cast_le.mpr hmul
-      _ = |(↑(M * ((e u).val + 1)) : ℝ) - (↑(M * ((e v).val + 1)) : ℝ)| :=
-          (abs_sub_natCast_eq_natAbs _ _).symm
-
-/-- Upper-bound characterization of `SimpleGraph.weightedColoringNumber`: `χ_w(G) ≤ k` holds if and
-only if `G` admits a proper `w`-weighted colouring of span at most `k`. -/
-theorem weightedColoringNumber_le_iff [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
-    (w : Sym2 V → ℝ) (k : ℕ) :
-    weightedColoringNumber G w ≤ k ↔
-      ∃ f : V → ℕ, IsProperWeightedColoring G w f ∧ weightedColoringSpan G f ≤ k := by
-  rw [weightedColoringNumber_def]
-  refine ⟨fun hle ↦ ?_, fun h ↦ Nat.sInf_le h⟩
-  obtain ⟨f₀, hf₀⟩ := exists_isProperWeightedColoring G w
-  obtain ⟨f, hf, hspan⟩ := Nat.sInf_mem
-    (s := {m : ℕ | ∃ f : V → ℕ, IsProperWeightedColoring G w f ∧ weightedColoringSpan G f ≤ m})
-    ⟨weightedColoringSpan G f₀, f₀, hf₀, le_rfl⟩
-  exact ⟨f, hf, hspan.trans hle⟩
-
-/-- Any proper `w`-weighted colouring `f` bounds `G.weightedColoringNumber w` by its span. -/
-theorem weightedColoringNumber_le_of_isProperWeightedColoring [Fintype V] {G : SimpleGraph V}
-    [DecidableRel G.Adj] {w : Sym2 V → ℝ} {f : V → ℕ} (hf : IsProperWeightedColoring G w f) :
-    weightedColoringNumber G w ≤ weightedColoringSpan G f :=
-  (weightedColoringNumber_le_iff G w _).mpr ⟨f, hf, le_rfl⟩
-
-/-- Attainment of `SimpleGraph.weightedColoringNumber`: every finite simple graph `G` admits an
-optimal proper `w`-weighted colouring whose span equals `G.weightedColoringNumber w`. -/
-theorem exists_isProperWeightedColoring_eq_weightedColoringNumber [Fintype V] (G : SimpleGraph V)
-    [DecidableRel G.Adj] (w : Sym2 V → ℝ) :
-    ∃ f : V → ℕ, IsProperWeightedColoring G w f ∧
-      weightedColoringSpan G f = weightedColoringNumber G w := by
-  obtain ⟨f, hf, hle⟩ := (weightedColoringNumber_le_iff G w (weightedColoringNumber G w)).mp le_rfl
-  exact ⟨f, hf, le_antisymm hle (weightedColoringNumber_le_of_isProperWeightedColoring hf)⟩
-
-/-- Monotonicity of `SimpleGraph.weightedColoringNumber` in the edge-weight function `w`. -/
-theorem weightedColoringNumber_mono_weight [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
-    {w₁ w₂ : Sym2 V → ℝ} (hw : ∀ e ∈ G.edgeSet, w₁ e ≤ w₂ e) :
-    weightedColoringNumber G w₁ ≤ weightedColoringNumber G w₂ := by
-  obtain ⟨f, hf, hspan⟩ := exists_isProperWeightedColoring_eq_weightedColoringNumber G w₂
-  exact hspan ▸ weightedColoringNumber_le_of_isProperWeightedColoring (hf.mono_weight hw)
-
-/-- Whenever `G` has no edges (`G.edgeFinset = ∅`), `G.weightedColoringNumber w = 0`. -/
-theorem weightedColoringNumber_eq_zero_of_edgeFinset_empty [Fintype V] {G : SimpleGraph V}
-    [DecidableRel G.Adj] (h : G.edgeFinset = ∅) (w : Sym2 V → ℝ) :
-    weightedColoringNumber G w = 0 := by
-  refine Nat.eq_zero_of_le_zero ((weightedColoringNumber_le_iff G w 0).mpr ⟨fun _ ↦ 1, ?_, ?_⟩)
-  · refine ⟨fun _ ↦ le_rfl, fun u v hadj ↦ ?_⟩
-    have hmem : s(u, v) ∈ G.edgeFinset := G.mem_edgeFinset.mpr hadj
-    simp [h] at hmem
-  · simp [weightedColoringSpan_eq_zero_of_edgeFinset_empty h]
-
-@[simp]
-theorem weightedColoringNumber_bot [Fintype V] (w : Sym2 V → ℝ) :
-    weightedColoringNumber (⊥ : SimpleGraph V) w = 0 :=
-  weightedColoringNumber_eq_zero_of_edgeFinset_empty (by simp) w
-
-private lemma mod_ne_of_pos_of_le {a b k : ℕ} (hlt : b < a) (hle : a - b ≤ k) :
-    a % (k + 1) ≠ b % (k + 1) := by
-  intro hmod
-  have ha := Nat.div_add_mod a (k + 1)
-  have hb := Nat.div_add_mod b (k + 1)
-  rcases le_or_gt (a / (k + 1)) (b / (k + 1)) with hle_div | hlt_div
-  · have hmul := Nat.mul_le_mul_left (k + 1) hle_div
-    omega
-  · have hmul := Nat.mul_le_mul_left (k + 1) hlt_div
-    rw [Nat.mul_succ] at hmul
-    omega
-
-/-- Subtraction-free chromatic lower bound: if every edge of `G` has weight at least `1`, then
-`G.chromaticNumber.toNat ≤ G.weightedColoringNumber w + 1`. -/
-theorem chromaticNumber_toNat_le_weightedColoringNumber_add_one [Fintype V] (G : SimpleGraph V)
-    [DecidableRel G.Adj] {w : Sym2 V → ℝ} (hw : ∀ e ∈ G.edgeSet, 1 ≤ w e) :
-    G.chromaticNumber.toNat ≤ weightedColoringNumber G w + 1 := by
-  set k := weightedColoringNumber G w
-  obtain ⟨f, hf, hspan⟩ := exists_isProperWeightedColoring_eq_weightedColoringNumber G w
-  have hcol : G.Colorable (k + 1) := by
-    refine ⟨Coloring.mk (fun v ↦ ⟨f v % (k + 1), Nat.mod_lt _ (Nat.succ_pos k)⟩) ?_⟩
-    intro u v hadj heq
-    have hmod : f u % (k + 1) = f v % (k + 1) := congrArg Fin.val heq
-    have hw_uv : (1 : ℝ) ≤ |(f u : ℝ) - (f v : ℝ)| := (hw s(u, v) hadj).trans (hf.2 hadj)
-    rw [abs_sub_natCast_eq_natAbs] at hw_uv
-    have h1 : 1 ≤ Int.natAbs ((f u : ℤ) - (f v : ℤ)) := Nat.one_le_cast.mp hw_uv
-    have hle_k : Int.natAbs ((f u : ℤ) - (f v : ℤ)) ≤ k :=
-      (natAbs_sub_le_weightedColoringSpan f hadj).trans hspan.le
-    rcases lt_or_gt_of_ne (by omega : f u ≠ f v) with hlt | hgt
-    · exact mod_ne_of_pos_of_le hlt (by omega) hmod.symm
-    · exact mod_ne_of_pos_of_le hgt (by omega) hmod
-  exact ENat.toNat_le_of_le_natCast hcol.chromaticNumber_le
-
-/-- If every edge of `G` has weight at least `1`, then
-`G.chromaticNumber.toNat - 1 ≤ G.weightedColoringNumber w`. -/
-theorem chromaticNumber_sub_one_le_weightedColoringNumber [Fintype V] (G : SimpleGraph V)
-    [DecidableRel G.Adj] {w : Sym2 V → ℝ} (hw : ∀ e ∈ G.edgeSet, 1 ≤ w e) :
-    G.chromaticNumber.toNat - 1 ≤ weightedColoringNumber G w := by
-  have h := chromaticNumber_toNat_le_weightedColoringNumber_add_one G hw
-  omega
-
-/-- If every edge of `G` has weight at most a natural number `K`, then scaling an optimal proper
-vertex colouring gives `G.weightedColoringNumber w ≤ K * (G.chromaticNumber.toNat - 1)`. -/
-theorem weightedColoringNumber_le_mul_chromaticNumber_sub_one [Fintype V] (G : SimpleGraph V)
-    [DecidableRel G.Adj] {w : Sym2 V → ℝ} (K : ℕ) (hw : ∀ e ∈ G.edgeSet, w e ≤ (K : ℝ)) :
-    weightedColoringNumber G w ≤ K * (G.chromaticNumber.toNat - 1) := by
-  rcases Nat.eq_zero_or_pos K with rfl | hK
-  · rw [zero_mul]
-    refine (weightedColoringNumber_le_iff G w 0).mpr ⟨fun _ ↦ 1, ⟨fun _ ↦ le_rfl, ?_⟩, ?_⟩
-    · intro u v hadj
-      simpa using hw s(u, v) hadj
-    · exact weightedColoringSpan_le_of_range G (a := 1) (b := 1) fun _ ↦ ⟨le_rfl, le_rfl⟩
-  · set r := G.chromaticNumber.toNat
-    obtain ⟨c⟩ := G.colorable_chromaticNumber_of_fintype
-    let f : V → ℕ := fun v ↦ K * ((c v).val + 1)
-    have hproper : IsProperWeightedColoring G w f := by
-      refine ⟨fun v ↦ Nat.mul_pos hK (Nat.succ_pos _), fun u v hadj ↦ ?_⟩
-      have hne : (c u).val ≠ (c v).val := fun h ↦ c.valid hadj (Fin.ext h)
-      have hdiff : 1 ≤ Int.natAbs (((c u).val : ℤ) - ((c v).val : ℤ)) := by omega
-      have hmul : K ≤ Int.natAbs ((f u : ℤ) - (f v : ℤ)) := by
-        have heq : (f u : ℤ) - (f v : ℤ) = (K : ℤ) * (((c u).val : ℤ) - ((c v).val : ℤ)) := by
-          dsimp [f]; ring
-        rw [heq, Int.natAbs_mul, Int.natAbs_natCast]
-        exact Nat.le_mul_of_pos_right K hdiff
-      calc w s(u, v) ≤ (K : ℝ) := hw s(u, v) hadj
-        _ ≤ (Int.natAbs ((f u : ℤ) - (f v : ℤ)) : ℝ) := Nat.cast_le.mpr hmul
-        _ = |(f u : ℝ) - (f v : ℝ)| := (abs_sub_natCast_eq_natAbs _ _).symm
-    have hspan : weightedColoringSpan G f ≤ K * (r - 1) := by
-      have hrange : weightedColoringSpan G f ≤ K * r - K :=
-        weightedColoringSpan_le_of_range G (a := K) (b := K * r) fun v ↦
-          ⟨Nat.le_mul_of_pos_right K (Nat.succ_pos _),
-            Nat.mul_le_mul_left K (Nat.succ_le_of_lt (c v).isLt)⟩
-      have hsub : K * r - K = K * (r - 1) := by
-        cases r with
-        | zero => simp
-        | succ m => simp [Nat.mul_succ]
-      exact hsub ▸ hrange
-    exact (weightedColoringNumber_le_of_isProperWeightedColoring hproper).trans hspan
-
-/-- For unit constant edge weights `w = 1`, `G.weightedColoringNumber (fun _ ↦ 1)` equals
-`G.chromaticNumber.toNat - 1`. -/
-@[simp]
-theorem weightedColoringNumber_const_one [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] :
-    weightedColoringNumber G (fun _ ↦ 1) = G.chromaticNumber.toNat - 1 := by
-  refine le_antisymm ?_ (chromaticNumber_sub_one_le_weightedColoringNumber G fun _ _ ↦ le_rfl)
-  simpa using weightedColoringNumber_le_mul_chromaticNumber_sub_one G 1 (fun _ _ ↦ by norm_num)
-
-/-- Subtraction-free unit-weight identity on a nonempty vertex type:
-`G.weightedColoringNumber (fun _ ↦ 1) + 1 = G.chromaticNumber.toNat`. -/
-theorem weightedColoringNumber_const_one_add_one [Fintype V] [Nonempty V] (G : SimpleGraph V)
-    [DecidableRel G.Adj] :
-    weightedColoringNumber G (fun _ ↦ 1) + 1 = G.chromaticNumber.toNat := by
-  obtain ⟨c⟩ := G.colorable_chromaticNumber_of_fintype
-  have hr_pos : 1 ≤ G.chromaticNumber.toNat :=
-    Nat.succ_le_of_lt (lt_of_le_of_lt (Nat.zero_le _) (c (Classical.arbitrary V)).isLt)
-  rw [weightedColoringNumber_const_one G, Nat.sub_add_cancel hr_pos]
-
-/-- Concrete evaluation on `⊤ : SimpleGraph (Fin 2)` ($K_2$) with constant unit edge weight:
-`(⊤ : SimpleGraph (Fin 2)).weightedColoringNumber (fun _ ↦ 1) = 1`, whereas
-`(⊤ : SimpleGraph (Fin 2)).chromaticNumber.toNat = 2`, so the two quantities differ by `1`. -/
-theorem weightedColoringNumber_top_fin_two_const_one :
-    weightedColoringNumber (⊤ : SimpleGraph (Fin 2)) (fun _ ↦ 1) = 1 ∧
-    (⊤ : SimpleGraph (Fin 2)).chromaticNumber.toNat = 2 ∧
-    weightedColoringNumber (⊤ : SimpleGraph (Fin 2)) (fun _ ↦ 1) ≠
-      (⊤ : SimpleGraph (Fin 2)).chromaticNumber.toNat := by
-  let G : SimpleGraph (Fin 2) := ⊤
-  have h1 : weightedColoringNumber G (fun _ ↦ 1) = 1 := by
-    refine le_antisymm ?_ ?_
-    · rw [weightedColoringNumber_le_iff G _ 1]
-      let f : Fin 2 → ℕ := ![1, 2]
-      refine ⟨f, ⟨fun v ↦ by fin_cases v <;> decide, fun u v hadj ↦ ?_⟩,
-        weightedColoringSpan_le_of_range G (a := 1) (b := 2) fun v ↦ by fin_cases v <;> decide⟩
-      fin_cases u <;> fin_cases v
-      · exact (hadj rfl).elim
-      · norm_num [f]
-      · norm_num [f]
-      · exact (hadj rfl).elim
-    · obtain ⟨f, hf, hspan⟩ := exists_isProperWeightedColoring_eq_weightedColoringNumber G
-        (fun _ ↦ 1)
-      have hadj : G.Adj 0 1 := by decide
-      have hle := hf.2 hadj
-      rw [abs_sub_natCast_eq_natAbs] at hle
-      have hge1 : 1 ≤ Int.natAbs ((f 0 : ℤ) - (f 1 : ℤ)) := Nat.one_le_cast.mp hle
-      exact hge1.trans ((natAbs_sub_le_weightedColoringSpan f hadj).trans hspan.le)
-  have h2 : G.chromaticNumber.toNat = 2 := by
-    rw [← weightedColoringNumber_const_one_add_one G, h1]
-  refine ⟨h1, h2, ?_⟩
-  change weightedColoringNumber G (fun _ ↦ 1) ≠ G.chromaticNumber.toNat
-  rw [h1, h2]
-  decide
-
-end WeightedColoringDefs
-
-/-! ### 3. Greedy and Probabilistic Upper Bounds on the Weighted Colouring Number -/
-
-section WeightedColoringBounds
-
-variable {V : Type*}
 
 private lemma natAbs_sub_comm (a b : ℤ) : (a - b).natAbs = (b - a).natAbs := by omega
 
@@ -933,6 +569,25 @@ theorem exists_real_weight_weightedColoringNumber_gt_greedy_bound :
           (weightedColoringNumber (⊤ : SimpleGraph (Fin 3)) w : ℝ)) :=
   ⟨fun _ ↦ 11 / 10, weightedColoringNumber_top_fin_three_eleven_tenths⟩
 
+/-- Counterexample showing that for non-integer real edge weights `1 ≤ w(e) ≤ K`, the unrounded
+remark bound `2 * K * √(|E(G)|)` (`main.tex:687`) can be strictly smaller than `χ_w(G)`: on
+`K_3` with constant weight `w ≡ 11 / 10` and `K = 11 / 10`, `2 * K * √3 < 4 = χ_w(K_3)`. -/
+theorem exists_real_weight_weightedColoringNumber_gt_two_mul_K_sqrt_m :
+    ∃ (w : Sym2 (Fin 3) → ℝ) (K : ℝ),
+      (∀ e ∈ (⊤ : SimpleGraph (Fin 3)).edgeSet, 1 ≤ w e ∧ w e ≤ K) ∧
+      2 * K * Real.sqrt (#(⊤ : SimpleGraph (Fin 3)).edgeFinset : ℝ) <
+        (weightedColoringNumber (⊤ : SimpleGraph (Fin 3)) w : ℝ) := by
+  let G : SimpleGraph (Fin 3) := ⊤
+  let w : Sym2 (Fin 3) → ℝ := fun _ ↦ 11 / 10
+  obtain ⟨hw1, hchi4, _, _⟩ := weightedColoringNumber_top_fin_three_eleven_tenths
+  refine ⟨w, 11 / 10, fun e he ↦ ⟨hw1 e he, le_rfl⟩, ?_⟩
+  have hcard : #G.edgeFinset = 3 := by decide
+  rw [hchi4, hcard]
+  have hsq : (2 * (11 / 10 : ℝ) * Real.sqrt (3 : ℕ)) ^ 2 < ((4 : ℕ) : ℝ) ^ 2 := by
+    rw [mul_pow, Nat.cast_ofNat, Real.sq_sqrt (by norm_num)]
+    norm_num
+  nlinarith [Real.sqrt_nonneg (3 : ℕ)]
+
 /-! ### 4. Probabilistic Averaging and Direct Counting Bounds -/
 
 private def badEdgeDiffBool (w : Sym2 V → ℕ) {θ : ℕ} (f₀ : V → Fin θ) : Sym2 V → Bool :=
@@ -950,10 +605,10 @@ private lemma badEdgeDiff_mk (w : Sym2 V → ℕ) {θ : ℕ} (f₀ : V → Fin �
 
 private lemma card_fin_pairs_natAbs_lt_le (θ d : ℕ) :
     #((Finset.univ : Finset (Fin θ × Fin θ)).filter
-      fun p ↦ Int.natAbs ((p.1.val : ℤ) - (p.2.val : ℤ)) < d) ≤ θ * (2 * d) := by
+      fun p ↦ Int.natAbs ((p.1.val : ℤ) - (p.2.val : ℤ)) < d) ≤ θ * (2 * d - 1) := by
   have hfiber : ∀ a : Fin θ,
       #((Finset.univ : Finset (Fin θ)).filter
-        fun b ↦ Int.natAbs ((a.val : ℤ) - (b.val : ℤ)) < d) ≤ 2 * d := by
+        fun b ↦ Int.natAbs ((a.val : ℤ) - (b.val : ℤ)) < d) ≤ 2 * d - 1 := by
     intro a
     have hinj :
         #((Finset.univ : Finset (Fin θ)).filter
@@ -964,7 +619,7 @@ private lemma card_fin_pairs_natAbs_lt_le (θ d : ℕ) :
       rw [Finset.mem_coe, Finset.mem_filter, Finset.mem_range]
       rw [Finset.mem_coe, Finset.mem_filter] at hb
       exact ⟨b.isLt, by simpa [natAbs_sub_comm] using hb.2⟩
-    exact hinj.trans ((card_filter_natAbs_sub_lt_le (Finset.range θ) a.val d).trans (by omega))
+    exact hinj.trans (card_filter_natAbs_sub_lt_le (Finset.range θ) a.val d)
   rw [← Finset.univ_product_univ, Finset.card_filter]
   calc ∑ p ∈ (Finset.univ : Finset (Fin θ)) ×ˢ (Finset.univ : Finset (Fin θ)),
         (if Int.natAbs ((p.1.val : ℤ) - (p.2.val : ℤ)) < d then 1 else 0)
@@ -974,14 +629,14 @@ private lemma card_fin_pairs_natAbs_lt_le (θ d : ℕ) :
           fun b ↦ Int.natAbs ((a.val : ℤ) - (b.val : ℤ)) < d) := by
         refine Finset.sum_congr rfl fun a _ ↦ ?_
         rw [Finset.card_filter]
-    _ ≤ ∑ _a : Fin θ, (2 * d) := Finset.sum_le_sum fun a _ ↦ hfiber a
-    _ = θ * (2 * d) := by simp
+    _ ≤ ∑ _a : Fin θ, (2 * d - 1) := Finset.sum_le_sum fun a _ ↦ hfiber a
+    _ = θ * (2 * d - 1) := by simp
 
 private lemma mul_card_bad_colorings_le [Fintype V] [DecidableEq V] {u v : V} (hne : u ≠ v)
     (θ d : ℕ) :
     θ * #((Finset.univ : Finset (V → Fin θ)).filter
       fun f₀ ↦ Int.natAbs (((f₀ u).val : ℤ) - ((f₀ v).val : ℤ)) < d) ≤
-      (2 * d) * Fintype.card (V → Fin θ) := by
+      (2 * d - 1) * Fintype.card (V → Fin θ) := by
   let Rest := {z : V // z ≠ u ∧ z ≠ v} → Fin θ
   let splitEquiv : (V → Fin θ) ≃ (Fin θ × Fin θ) × Rest :=
     { toFun := fun f₀ ↦ ((f₀ u, f₀ v), fun z ↦ f₀ z.1)
@@ -1024,22 +679,22 @@ private lemma mul_card_bad_colorings_le [Fintype V] [DecidableEq V] {u v : V} (h
         congrArg (fun p ↦ p.1.2) (splitEquiv.apply_symm_apply y)
       rwa [hu_eq, hv_eq]
   rw [hbij, Finset.card_product, Finset.card_univ, hcard_tot]
-  have hpairs : #P ≤ θ * (2 * d) := card_fin_pairs_natAbs_lt_le θ d
+  have hpairs : #P ≤ θ * (2 * d - 1) := card_fin_pairs_natAbs_lt_le θ d
   calc θ * (#P * Fintype.card Rest)
       = (θ * #P) * Fintype.card Rest := by ring
-    _ ≤ (θ * (θ * (2 * d))) * Fintype.card Rest :=
+    _ ≤ (θ * (θ * (2 * d - 1))) * Fintype.card Rest :=
         Nat.mul_le_mul_right _ (Nat.mul_le_mul_left θ hpairs)
-    _ = (2 * d) * (θ * θ * Fintype.card Rest) := by ring
+    _ = (2 * d - 1) * (θ * θ * Fintype.card Rest) := by ring
 
 private lemma exists_initial_coloring_bad_edges_le [Fintype V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (w : Sym2 V → ℕ) {θ : ℕ} (hθ : 1 ≤ θ) :
     ∃ f₀ : V → Fin θ,
       θ * #(G.edgeFinset.filter (badEdgeDiff w f₀)) ≤
-        2 * ∑ e ∈ G.edgeFinset, w e := by
+        ∑ e ∈ G.edgeFinset, (2 * w e - 1) := by
   classical
   have hsum_edges :
       θ * ∑ f₀ : V → Fin θ, #(G.edgeFinset.filter (badEdgeDiff w f₀)) ≤
-        (2 * ∑ e ∈ G.edgeFinset, w e) * Fintype.card (V → Fin θ) := by
+        (∑ e ∈ G.edgeFinset, (2 * w e - 1)) * Fintype.card (V → Fin θ) := by
     have hswap :
         (∑ f₀ : V → Fin θ, #(G.edgeFinset.filter (badEdgeDiff w f₀))) =
           ∑ e ∈ G.edgeFinset,
@@ -1049,20 +704,19 @@ private lemma exists_initial_coloring_bad_edges_le [Fintype V] (G : SimpleGraph 
     rw [hswap, Finset.mul_sum]
     calc ∑ e ∈ G.edgeFinset,
           θ * #((Finset.univ : Finset (V → Fin θ)).filter fun f₀ ↦ badEdgeDiff w f₀ e)
-        ≤ ∑ e ∈ G.edgeFinset, (2 * w e) * Fintype.card (V → Fin θ) := by
+        ≤ ∑ e ∈ G.edgeFinset, (2 * w e - 1) * Fintype.card (V → Fin θ) := by
           refine Finset.sum_le_sum fun e he ↦ ?_
           induction e using Sym2.ind with
           | _ u v =>
             have hadj : G.Adj u v := G.mem_edgeFinset.mp he
             simp only [badEdgeDiff_mk]
             exact mul_card_bad_colorings_le hadj.ne θ (w s(u, v))
-      _ = (∑ e ∈ G.edgeFinset, 2 * w e) * Fintype.card (V → Fin θ) := (Finset.sum_mul ..).symm
-      _ = (2 * ∑ e ∈ G.edgeFinset, w e) * Fintype.card (V → Fin θ) := by
-          rw [Finset.mul_sum]
+      _ = (∑ e ∈ G.edgeFinset, (2 * w e - 1)) * Fintype.card (V → Fin θ) :=
+          (Finset.sum_mul ..).symm
   have hne : (Finset.univ : Finset (V → Fin θ)).Nonempty := ⟨fun _ ↦ ⟨0, hθ⟩, Finset.mem_univ _⟩
   by_contra! hgt
   have hstrict :
-      ∑ _f₀ ∈ (Finset.univ : Finset (V → Fin θ)), (2 * ∑ e ∈ G.edgeFinset, w e) <
+      ∑ _f₀ ∈ (Finset.univ : Finset (V → Fin θ)), (∑ e ∈ G.edgeFinset, (2 * w e - 1)) <
         ∑ f₀ ∈ (Finset.univ : Finset (V → Fin θ)),
           θ * #(G.edgeFinset.filter (badEdgeDiff w f₀)) :=
     Finset.sum_lt_sum_of_nonempty hne fun f₀ _ ↦ hgt f₀
@@ -1148,25 +802,25 @@ private lemma weightedColoringNumber_le_add_mul_bad_edges [Fintype V] (G : Simpl
     omega
   exact (weightedColoringNumber_le_of_isProperWeightedColoring hproper).trans hspan
 
-/-- Probabilistic-method bound on `SimpleGraph.weightedColoringNumber` for integer edge weights
-`w : Sym2 V → ℕ` satisfying `1 ≤ w e ≤ K` on every edge:
-`χ_w(G) ≤ 2 * √(2 * K * ∑_{e ∈ E(G)} w(e))`. -/
-theorem weightedColoringNumber_le_two_mul_sqrt_two_mul_sum_nat [Fintype V] (G : SimpleGraph V)
-    [DecidableRel G.Adj] {w : Sym2 V → ℕ} {K : ℕ}
+private lemma weightedColoringNumber_le_two_mul_sqrt_mul_sum_two_mul_sub_one_nat [Fintype V]
+    (G : SimpleGraph V) [DecidableRel G.Adj] {w : Sym2 V → ℕ} {K : ℕ}
     (hw : ∀ e ∈ G.edgeSet, 1 ≤ w e ∧ w e ≤ K) :
     (weightedColoringNumber G (fun e ↦ (w e : ℝ)) : ℝ) ≤
-      2 * Real.sqrt (2 * (K : ℝ) * ∑ e ∈ G.edgeFinset, (w e : ℝ)) := by
+      2 * Real.sqrt ((K : ℝ) * ∑ e ∈ G.edgeFinset, ((2 * w e - 1 : ℕ) : ℝ)) := by
   rcases G.edgeFinset.eq_empty_or_nonempty with hempty | ⟨e₀, he₀⟩
   · rw [weightedColoringNumber_eq_zero_of_edgeFinset_empty hempty, Nat.cast_zero]
     positivity
   · have he₀_mem : e₀ ∈ G.edgeSet := G.mem_edgeFinset.mp he₀
     have hK_pos : 1 ≤ K := (hw e₀ he₀_mem).1.trans (hw e₀ he₀_mem).2
-    set S : ℕ := ∑ e ∈ G.edgeFinset, w e
+    set S : ℕ := ∑ e ∈ G.edgeFinset, (2 * w e - 1)
+    have h1_le_e₀ : 1 ≤ 2 * w e₀ - 1 := by
+      have := (hw e₀ he₀_mem).1; omega
     have hS_pos : 1 ≤ S :=
-      (hw e₀ he₀_mem).1.trans (Finset.single_le_sum (fun _ _ ↦ Nat.zero_le _) he₀)
-    have hS_cast : (S : ℝ) = ∑ e ∈ G.edgeFinset, (w e : ℝ) := by simp [S]
+      h1_le_e₀.trans (Finset.single_le_sum (f := fun e ↦ 2 * w e - 1)
+        (fun _ _ ↦ Nat.zero_le _) he₀)
+    have hS_cast : (S : ℝ) = ∑ e ∈ G.edgeFinset, ((2 * w e - 1 : ℕ) : ℝ) := by simp [S]
     rw [← hS_cast]
-    set x : ℝ := Real.sqrt (2 * (K : ℝ) * (S : ℝ))
+    set x : ℝ := Real.sqrt ((K : ℝ) * (S : ℝ))
     have hx_pos : 0 < x := Real.sqrt_pos.mpr (by
       have : (0 : ℝ) < (K : ℝ) := by exact_mod_cast hK_pos
       have : (0 : ℝ) < (S : ℝ) := by exact_mod_cast hS_pos
@@ -1182,19 +836,42 @@ theorem weightedColoringNumber_le_two_mul_sqrt_two_mul_sum_nat [Fintype V] (G : 
       linarith [Nat.ceil_lt_add_one hx_pos.le]
     have hx_le_θ : x ≤ (θ : ℝ) := Nat.le_ceil x
     have hθ_pos_real : (0 : ℝ) < (θ : ℝ) := lt_of_lt_of_le hx_pos hx_le_θ
-    have hNbad_real : (θ : ℝ) * (Nbad : ℝ) ≤ 2 * (S : ℝ) := by exact_mod_cast hf₀
-    have hx_sq : x ^ 2 = 2 * (K : ℝ) * (S : ℝ) := Real.sq_sqrt (by positivity)
+    have hNbad_real : (θ : ℝ) * (Nbad : ℝ) ≤ (S : ℝ) := by exact_mod_cast hf₀
+    have hx_sq : x ^ 2 = (K : ℝ) * (S : ℝ) := Real.sq_sqrt (by positivity)
     have hNK_le : (Nbad : ℝ) * (K : ℝ) ≤ x := by
       have hmul : (θ : ℝ) * ((Nbad : ℝ) * (K : ℝ)) ≤ x * (θ : ℝ) := by
         calc (θ : ℝ) * ((Nbad : ℝ) * (K : ℝ))
             = (K : ℝ) * ((θ : ℝ) * (Nbad : ℝ)) := by ring
-          _ ≤ (K : ℝ) * (2 * (S : ℝ)) := mul_le_mul_of_nonneg_left hNbad_real (Nat.cast_nonneg K)
-          _ = x * x := by rw [← sq, hx_sq]; ring
+          _ ≤ (K : ℝ) * (S : ℝ) := mul_le_mul_of_nonneg_left hNbad_real (Nat.cast_nonneg K)
+          _ = x * x := by rw [← sq, hx_sq]
           _ ≤ x * (θ : ℝ) := mul_le_mul_of_nonneg_left hx_le_θ hx_pos.le
       nlinarith
     have hcast_le : (weightedColoringNumber G (fun e ↦ (w e : ℝ)) : ℝ) ≤
         ((θ - 1 : ℕ) : ℝ) + (Nbad : ℝ) * (K : ℝ) := by exact_mod_cast hspan
     linarith
+
+/-- Probabilistic-method bound on `SimpleGraph.weightedColoringNumber` for integer edge weights
+`w : Sym2 V → ℕ` satisfying `1 ≤ w e ≤ K` on every edge:
+`χ_w(G) ≤ 2 * √(2 * K * ∑_{e ∈ E(G)} w(e))`. -/
+theorem weightedColoringNumber_le_two_mul_sqrt_two_mul_sum_nat [Fintype V] (G : SimpleGraph V)
+    [DecidableRel G.Adj] {w : Sym2 V → ℕ} {K : ℕ}
+    (hw : ∀ e ∈ G.edgeSet, 1 ≤ w e ∧ w e ≤ K) :
+    (weightedColoringNumber G (fun e ↦ (w e : ℝ)) : ℝ) ≤
+      2 * Real.sqrt (2 * (K : ℝ) * ∑ e ∈ G.edgeFinset, (w e : ℝ)) := by
+  have htight := weightedColoringNumber_le_two_mul_sqrt_mul_sum_two_mul_sub_one_nat G hw
+  have hsum_le : ∑ e ∈ G.edgeFinset, ((2 * w e - 1 : ℕ) : ℝ) ≤
+      2 * ∑ e ∈ G.edgeFinset, (w e : ℝ) := by
+    rw [Finset.mul_sum]
+    refine Finset.sum_le_sum fun e _ ↦ ?_
+    have hnat : 2 * w e - 1 ≤ 2 * w e := Nat.sub_le _ _
+    exact_mod_cast hnat
+  have hrad : (K : ℝ) * ∑ e ∈ G.edgeFinset, ((2 * w e - 1 : ℕ) : ℝ) ≤
+      2 * (K : ℝ) * ∑ e ∈ G.edgeFinset, (w e : ℝ) := by
+    calc (K : ℝ) * ∑ e ∈ G.edgeFinset, ((2 * w e - 1 : ℕ) : ℝ)
+        ≤ (K : ℝ) * (2 * ∑ e ∈ G.edgeFinset, (w e : ℝ)) :=
+          mul_le_mul_of_nonneg_left hsum_le (Nat.cast_nonneg K)
+      _ = 2 * (K : ℝ) * ∑ e ∈ G.edgeFinset, (w e : ℝ) := by ring
+  exact htight.trans (mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt hrad) (by norm_num))
 
 /-- Ceiling form of the probabilistic upper bound for real edge weights `1 ≤ w e ≤ K`:
 `χ_w(G) ≤ 2 * √(2 * ⌈K⌉₊ * ∑_{e ∈ E(G)} ⌈w(e)⌉₊)`. -/
@@ -1210,46 +887,6 @@ theorem weightedColoringNumber_le_two_mul_sqrt_two_mul_ceil_sum [Fintype V] (G :
       (weightedColoringNumber G (fun e ↦ (W e : ℝ)) : ℝ) :=
     Nat.cast_le.mpr (weightedColoringNumber_mono_weight G fun e _ ↦ Nat.le_ceil (w e))
   exact hmono.trans (weightedColoringNumber_le_two_mul_sqrt_two_mul_sum_nat G hW)
-
-/-- Clean real-weight probabilistic bound on `SimpleGraph.weightedColoringNumber`: if every edge
-satisfies `1 ≤ w e ≤ K`, then `χ_w(G) ≤ 4 * √(2 * K * ∑_{e ∈ E(G)} w(e))`. -/
-theorem weightedColoringNumber_le_four_mul_sqrt_two_mul_sum [Fintype V] (G : SimpleGraph V)
-    [DecidableRel G.Adj] {w : Sym2 V → ℝ} {K : ℝ}
-    (hw : ∀ e ∈ G.edgeSet, 1 ≤ w e ∧ w e ≤ K) :
-    (weightedColoringNumber G w : ℝ) ≤
-      4 * Real.sqrt (2 * K * ∑ e ∈ G.edgeFinset, w e) := by
-  rcases G.edgeFinset.eq_empty_or_nonempty with hempty | ⟨e₀, he₀⟩
-  · rw [weightedColoringNumber_eq_zero_of_edgeFinset_empty hempty, Nat.cast_zero]
-    positivity
-  · have he₀_mem : e₀ ∈ G.edgeSet := G.mem_edgeFinset.mp he₀
-    have hK1 : 1 ≤ K := (hw e₀ he₀_mem).1.trans (hw e₀ he₀_mem).2
-    have hceilK : (Nat.ceil K : ℝ) ≤ 2 * K := by
-      linarith [Nat.ceil_lt_add_one (by linarith : 0 ≤ K)]
-    have hceil_sum : (∑ e ∈ G.edgeFinset, (Nat.ceil (w e) : ℝ)) ≤
-        2 * ∑ e ∈ G.edgeFinset, w e := by
-      rw [Finset.mul_sum]
-      refine Finset.sum_le_sum fun e he ↦ ?_
-      have hw1 : 1 ≤ w e := (hw e (G.mem_edgeFinset.mp he)).1
-      linarith [Nat.ceil_lt_add_one (by linarith : 0 ≤ w e)]
-    have hsum_nonneg : 0 ≤ ∑ e ∈ G.edgeFinset, w e :=
-      Finset.sum_nonneg fun e he ↦ by linarith [(hw e (G.mem_edgeFinset.mp he)).1]
-    have hprod : 2 * (Nat.ceil K : ℝ) * ∑ e ∈ G.edgeFinset, (Nat.ceil (w e) : ℝ) ≤
-        4 * (2 * K * ∑ e ∈ G.edgeFinset, w e) := by
-      have h1 : (Nat.ceil K : ℝ) * ∑ e ∈ G.edgeFinset, (Nat.ceil (w e) : ℝ) ≤
-          (2 * K) * (2 * ∑ e ∈ G.edgeFinset, w e) :=
-        mul_le_mul hceilK hceil_sum
-          (Finset.sum_nonneg fun _ _ ↦ Nat.cast_nonneg _) (by positivity)
-      linarith
-    have hsqrt4 : Real.sqrt 4 = 2 := by
-      rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 2)]
-    calc (weightedColoringNumber G w : ℝ)
-        ≤ 2 * Real.sqrt (2 * (Nat.ceil K : ℝ) * ∑ e ∈ G.edgeFinset, (Nat.ceil (w e) : ℝ)) :=
-          weightedColoringNumber_le_two_mul_sqrt_two_mul_ceil_sum G hw
-      _ ≤ 2 * Real.sqrt (4 * (2 * K * ∑ e ∈ G.edgeFinset, w e)) :=
-          mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt hprod) (by norm_num)
-      _ = 4 * Real.sqrt (2 * K * ∑ e ∈ G.edgeFinset, w e) := by
-          rw [Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 4), hsqrt4]
-          ring
 
 /-- Color-class pair counting bound: in any finite simple graph `G`, at least one edge joins every
 pair of distinct color classes of an optimal proper colouring, so

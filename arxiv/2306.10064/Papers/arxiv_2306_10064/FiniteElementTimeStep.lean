@@ -44,14 +44,17 @@ parameters from `arXiv:2306.10064v2` under standard Lean axioms.
 - `Papers.arxiv_2306_10064.feNextStepMatrix`, `Papers.arxiv_2306_10064.feExplicitRhs`,
   `Papers.arxiv_2306_10064.posDef_feNextStepMatrix`,
   `Papers.arxiv_2306_10064.isUnit_feNextStepMatrix`,
+  `Papers.arxiv_2306_10064.gradedStiffnessDamping`,
+  `Papers.arxiv_2306_10064.posSemidef_assembledElementStiffness`,
   `Papers.arxiv_2306_10064.posSemidef_stiffnessDamping`,
   `Papers.arxiv_2306_10064.posDef_feNextStepMatrix_stiffnessDamping`,
   `Papers.arxiv_2306_10064.isUnit_feNextStepMatrix_stiffnessDamping`,
+  `Papers.arxiv_2306_10064.posDef_feNextStepMatrix_absorbingLayerProfile`,
   `Papers.arxiv_2306_10064.eq_inv_feNextStepMatrix_mulVec_of_isCentralDiffFEStep`,
   `Papers.arxiv_2306_10064.isCentralDiffFEStep_iff_eq_inv_feNextStepMatrix_mulVec`: explicit
   next-step matrix `(1 / dt ^ 2) • M + (1 / (2 * dt)) • C`, real and complex positive
-  definiteness and invertibility (including stiffness-proportional absorbing-layer damping
-  `C = α • K`), and unique retrieval of `U (m + 1)`.
+  definiteness and invertibility (including spatially graded element-wise stiffness-proportional
+  absorbing-layer damping `∑ e, α e • Ke e`), and unique retrieval of `U (m + 1)`.
 - `Papers.arxiv_2306_10064.bulkWavelength`, `Papers.arxiv_2306_10064.minBulkSpeed`,
   `Papers.arxiv_2306_10064.maxBulkSpeed`, `Papers.arxiv_2306_10064.feMeshStep`,
   `Papers.arxiv_2306_10064.absorbingLayerThickness`: bulk-speed extrema, spatial step
@@ -71,9 +74,10 @@ Corresponds to `ManuscriptArxiv.tex` (`arXiv:2306.10064v2`):
   `eq_inv_feNextStepMatrix_mulVec_of_isCentralDiffFEStep`,
   `isCentralDiffFEStep_zero_damping_iff_isSymmetricWaveStep`,
   `isCentralDiffFEStep_zero_damping_cos_smul`.
-- Section 3.2 (line 313) specifies stiffness-proportional damping in the absorbing layers:
+- Section 3.2 (line 313) specifies spatially graded stiffness-proportional damping in the
+  absorbing layers: `gradedStiffnessDamping`, `posSemidef_assembledElementStiffness`,
   `posSemidef_stiffnessDamping`, `posDef_feNextStepMatrix_stiffnessDamping`,
-  `isUnit_feNextStepMatrix_stiffnessDamping`.
+  `isUnit_feNextStepMatrix_stiffnessDamping`, `posDef_feNextStepMatrix_absorbingLayerProfile`.
 - Section 3.2 (line 313) and Section 4 (lines 325, 331, 353, 362) specify the mesh step
   `dx = λ / 30`, absorbing-layer thickness `4 λ_max`, and epoxy–aluminium domain parameters:
   `bulkWavelength`, `minBulkSpeed`, `maxBulkSpeed`, `minBulkWavelength`, `maxBulkWavelength`,
@@ -420,24 +424,100 @@ theorem isUnit_feNextStepMatrix_map_ofReal {I : Type*} [Fintype I] [DecidableEq 
     IsUnit ((feNextStepMatrix M C dt).map Complex.ofReal) :=
   (posDef_feNextStepMatrix_map_ofReal hM hC hdt).isUnit
 
-/-- Positive semidefiniteness of stiffness-proportional damping `α • K` when `K.PosSemidef` and
-`0 ≤ α`. -/
-theorem posSemidef_stiffnessDamping {I : Type*} {K : Matrix I I ℝ} (hK : K.PosSemidef)
-    {α : ℝ} (hα : 0 ≤ α) : (α • K).PosSemidef := hK.smul hα
+/-- Spatially graded element-wise stiffness-proportional damping matrix `∑ e, α e • Ke e`,
+where `α e ≥ 0` is the damping weight on element `e` (zero in the interior domain and gradually
+introduced across the absorbing layers) and `Ke e` is the element stiffness matrix. -/
+noncomputable def gradedStiffnessDamping {E I : Type*} [Fintype E]
+    (α : E → ℝ) (Ke : E → Matrix I I ℝ) : Matrix I I ℝ :=
+  ∑ e : E, α e • Ke e
 
-/-- Positive definiteness of `feNextStepMatrix M (α • K) dt` under stiffness-proportional damping
-`C = α • K` with `M.PosDef`, `K.PosSemidef`, `0 ≤ α`, and `0 < dt`. -/
-theorem posDef_feNextStepMatrix_stiffnessDamping {I : Type*} {M K : Matrix I I ℝ}
-    (hM : M.PosDef) (hK : K.PosSemidef) {α dt : ℝ} (hα : 0 ≤ α) (hdt : 0 < dt) :
-    (feNextStepMatrix M (α • K) dt).PosDef :=
+/-- Matrix-level definitional formula for `gradedStiffnessDamping`. -/
+lemma gradedStiffnessDamping_def {E I : Type*} [Fintype E]
+    (α : E → ℝ) (Ke : E → Matrix I I ℝ) :
+    gradedStiffnessDamping α Ke = ∑ e : E, α e • Ke e := by rfl
+
+/-- Entrywise evaluation of `gradedStiffnessDamping`. -/
+@[simp, grind =] lemma gradedStiffnessDamping_apply {E I : Type*} [Fintype E]
+    (α : E → ℝ) (Ke : E → Matrix I I ℝ) (i j : I) :
+    gradedStiffnessDamping α Ke i j = ∑ e : E, α e * Ke e i j := by
+  simp [gradedStiffnessDamping_def, Matrix.sum_apply]
+
+/-- Specializing `gradedStiffnessDamping` to a uniform scalar `fun _ ↦ α` recovers
+`α • ∑ e, Ke e`. -/
+theorem gradedStiffnessDamping_const {E I : Type*} [Fintype E]
+    (α : ℝ) (Ke : E → Matrix I I ℝ) :
+    gradedStiffnessDamping (fun _ ↦ α) Ke = α • ∑ e : E, Ke e := by
+  rw [gradedStiffnessDamping_def, Finset.smul_sum]
+
+/-- Elements outside the absorbing layer (`α e = 0`) contribute zero to
+`gradedStiffnessDamping`. -/
+theorem gradedStiffnessDamping_eq_sum_filter {E I : Type*} [Fintype E]
+    (α : E → ℝ) (Ke : E → Matrix I I ℝ) {absorbing : Finset E}
+    (hzero : ∀ e, e ∉ absorbing → α e = 0) :
+    gradedStiffnessDamping α Ke = ∑ e ∈ absorbing, α e • Ke e := by
+  rw [gradedStiffnessDamping_def]
+  exact (Finset.sum_subset (Finset.subset_univ absorbing) fun e _ he ↦ by
+    rw [hzero e he, zero_smul]).symm
+
+/-- Assembling a positive semidefinite local element stiffness matrix `Kloc` via a gather map
+`P : Matrix L I ℝ` yields a positive semidefinite global-DOF contribution `Pᵀ * Kloc * P`. -/
+theorem posSemidef_assembledElementStiffness {L I : Type*} [Fintype L]
+    {Kloc : Matrix L L ℝ} (hKloc : Kloc.PosSemidef) (P : Matrix L I ℝ) :
+    (Pᵀ * Kloc * P).PosSemidef := by
+  simpa [Matrix.conjTranspose_eq_transpose_of_trivial] using hKloc.conjTranspose_mul_mul_same P
+
+/-- Positive semidefiniteness of spatially graded element-wise stiffness-proportional damping
+`gradedStiffnessDamping α Ke = ∑ e, α e • Ke e` when each element stiffness matrix `Ke e` is
+positive semidefinite and every element damping weight satisfies `0 ≤ α e`. -/
+theorem posSemidef_stiffnessDamping {E I : Type*} [Fintype E]
+    {α : E → ℝ} {Ke : E → Matrix I I ℝ}
+    (hK : ∀ e : E, (Ke e).PosSemidef) (hα : ∀ e : E, 0 ≤ α e) :
+    (gradedStiffnessDamping α Ke).PosSemidef := by
+  rw [gradedStiffnessDamping_def]
+  exact Matrix.posSemidef_sum Finset.univ fun e _ ↦ (hK e).smul (hα e)
+
+/-- Positive definiteness of `feNextStepMatrix M (gradedStiffnessDamping α Ke) dt` under
+spatially graded element-wise stiffness-proportional absorbing-layer damping with `M.PosDef`,
+`∀ e, (Ke e).PosSemidef`, `∀ e, 0 ≤ α e`, and `0 < dt`. -/
+theorem posDef_feNextStepMatrix_stiffnessDamping {E I : Type*} [Fintype E]
+    {M : Matrix I I ℝ} {α : E → ℝ} {Ke : E → Matrix I I ℝ}
+    (hM : M.PosDef) (hK : ∀ e : E, (Ke e).PosSemidef) (hα : ∀ e : E, 0 ≤ α e)
+    {dt : ℝ} (hdt : 0 < dt) :
+    (feNextStepMatrix M (gradedStiffnessDamping α Ke) dt).PosDef :=
   posDef_feNextStepMatrix hM (posSemidef_stiffnessDamping hK hα) hdt
 
-/-- Invertibility of `feNextStepMatrix M (α • K) dt` under stiffness-proportional damping
-`C = α • K` with `M.PosDef`, `K.PosSemidef`, `0 ≤ α`, and `0 < dt`. -/
-theorem isUnit_feNextStepMatrix_stiffnessDamping {I : Type*} [Fintype I] [DecidableEq I]
-    {M K : Matrix I I ℝ} (hM : M.PosDef) (hK : K.PosSemidef) {α dt : ℝ} (hα : 0 ≤ α)
-    (hdt : 0 < dt) : IsUnit (feNextStepMatrix M (α • K) dt) :=
+/-- Invertibility of `feNextStepMatrix M (gradedStiffnessDamping α Ke) dt` under spatially
+graded element-wise stiffness-proportional absorbing-layer damping with `M.PosDef`,
+`∀ e, (Ke e).PosSemidef`, `∀ e, 0 ≤ α e`, and `0 < dt`. -/
+theorem isUnit_feNextStepMatrix_stiffnessDamping {E I : Type*} [Fintype E]
+    [Fintype I] [DecidableEq I] {M : Matrix I I ℝ} {α : E → ℝ} {Ke : E → Matrix I I ℝ}
+    (hM : M.PosDef) (hK : ∀ e : E, (Ke e).PosSemidef) (hα : ∀ e : E, 0 ≤ α e)
+    {dt : ℝ} (hdt : 0 < dt) :
+    IsUnit (feNextStepMatrix M (gradedStiffnessDamping α Ke) dt) :=
   (posDef_feNextStepMatrix_stiffnessDamping hM hK hα hdt).isUnit
+
+/-- Absorbing-layer spatial grading from a depth profile `profile : ℝ → ℝ` (`profile r = 0` for
+`r ≤ 0`, `0 ≤ profile r` for `0 ≤ r`, monotone on `[0, ∞)`): interior elements (`depth e ≤ 0`)
+receive zero damping, deeper absorbing-layer elements receive monotonically nondecreasing damping,
+and both `gradedStiffnessDamping (fun e ↦ profile (depth e)) Ke` is positive semidefinite and
+`feNextStepMatrix` is positive definite. -/
+theorem posDef_feNextStepMatrix_absorbingLayerProfile {E I : Type*} [Fintype E]
+    {M : Matrix I I ℝ} {Ke : E → Matrix I I ℝ} {profile : ℝ → ℝ} (depth : E → ℝ)
+    (hM : M.PosDef) (hK : ∀ e : E, (Ke e).PosSemidef)
+    (hzero : ∀ r ≤ 0, profile r = 0) (hnonneg : ∀ r, 0 ≤ r → 0 ≤ profile r)
+    (hmono : MonotoneOn profile (Set.Ici 0)) {dt : ℝ} (hdt : 0 < dt) :
+    (∀ e : E, depth e ≤ 0 → profile (depth e) = 0) ∧
+      (∀ e₁ e₂ : E, 0 ≤ depth e₁ → depth e₁ ≤ depth e₂ →
+        profile (depth e₁) ≤ profile (depth e₂)) ∧
+      (gradedStiffnessDamping (fun e ↦ profile (depth e)) Ke).PosSemidef ∧
+      (feNextStepMatrix M (gradedStiffnessDamping (fun e ↦ profile (depth e)) Ke) dt).PosDef := by
+  have hα : ∀ e : E, 0 ≤ profile (depth e) := fun e ↦ by
+    by_cases he : 0 ≤ depth e
+    · exact hnonneg _ he
+    · rw [hzero _ (le_of_not_ge he)]
+  refine ⟨fun e he ↦ hzero _ he, fun e₁ e₂ h₁ h₁₂ ↦ hmono h₁ (h₁.trans h₁₂) h₁₂,
+    posSemidef_stiffnessDamping hK hα,
+    posDef_feNextStepMatrix_stiffnessDamping hM hK hα hdt⟩
 
 /-- Unique next-step retrieval: when `M.PosDef`, `C.PosSemidef`, and `0 < dt`, any solution
 satisfying `IsCentralDiffFEStep M C K dt F U m` uniquely determines `U (m + 1)`. -/

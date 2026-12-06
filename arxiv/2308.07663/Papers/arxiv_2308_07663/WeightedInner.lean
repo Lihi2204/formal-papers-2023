@@ -59,8 +59,7 @@ standard Lean axioms:
 
 ## Source correspondence
 
-- `\label{section:Setup_and_Notation}` (`bibliography.tex`, lines 274–298): all declarations in
-  this module.
+- Section 2 (`bibliography.tex`, lines 274–298): all declarations in this module.
 
 ## Formalization Notes
 

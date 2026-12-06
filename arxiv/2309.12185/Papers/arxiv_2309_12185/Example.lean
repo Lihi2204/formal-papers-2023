@@ -20,6 +20,7 @@ import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.SetTheory.Cardinal.Finite
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Linter.Style
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
@@ -1441,5 +1442,20 @@ theorem dotProduct_exampleC_exampleMaxSol :
   norm_num
 
 end FeasibleIntervalAndGlobalOptimum
+
+attribute [nolint defsWithUnderscore]
+  exampleA
+  exampleB
+  exampleC
+  exampleXUpper1
+  exampleXLower1
+  exampleXLower2
+  exampleUpper2Choice1
+  exampleUpper2Choice2
+  exampleUpper3Choice
+  exampleLower3Choice1
+  exampleMinSol
+  exampleMaxSol
+  exampleOptTriple
 
 end Papers.arxiv_2309_12185

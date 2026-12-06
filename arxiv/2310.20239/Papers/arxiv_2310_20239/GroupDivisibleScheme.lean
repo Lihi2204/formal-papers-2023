@@ -29,17 +29,17 @@ axioms (`GMACC-10-10.tex`).
 
 ## Source correspondence
 
-- Theorem 2 (`\label{th-GDD}`, Eq. (14) `\label{eq-load for t GDD}`, lines 897--909, 960, 1661):
-  `MACCScheme.reindex`, `tGDDProdMACCScheme`, `tGDDMACCScheme`, `theorem_tGDD_macc_scheme`,
-  `theorem_tGDD_macc_eq17`, `theorem_tGDD_macc_case1`, `theorem_tGDD_macc_case2`.
-- Corollary 2 (`\label{corollary-GDD}`, Eq. (17) `\label{eq-load-PDA-th-2}`, lines 981--996,
-  1005--1068): `corollary_tGDD_exists_isPDA`, `corollary_tGDD_sharedLink_achievable`,
-  `corollary_tGDD_case1_exact_S`, `corollary_tGDD_case1_sharedLink_achievable`,
-  `corollary_tGDD_case1_t_eq_one`, `corollary_tGDD_case2_exact_S`,
-  `corollary_tGDD_case2_sharedLink_achievable`, `corollary_tGDD_case3_exact_S_of_L_eq_t`,
-  `corollary_tGDD_case3_sharedLink_achievable`, `corollary_tGDD_two_three_one_isPDA`.
-- Section IV.D Sketch 2 (`\label{subsect-sketch-2}`, Eqs. (21a)--(23), lines 1279--1444):
-  `sketch2Blocks`, `isTGDD_sketch2Blocks`, `sketch2_isPDA`, `sketch2_macc_realizes`,
+- Theorem 2, Eq. (14) (lines 897--909, 960, 1661): `MACCScheme.reindex`, `tGDDProdMACCScheme`,
+  `tGDDMACCScheme`, `theorem_tGDD_macc_scheme`, `theorem_tGDD_macc_eq17`,
+  `theorem_tGDD_macc_case1`, `theorem_tGDD_macc_case2`.
+- Corollary 2, Eq. (17) (lines 981--996, 1005--1068): `corollary_tGDD_exists_isPDA`,
+  `corollary_tGDD_sharedLink_achievable`, `corollary_tGDD_case1_exact_S`,
+  `corollary_tGDD_case1_sharedLink_achievable`, `corollary_tGDD_case1_t_eq_one`,
+  `corollary_tGDD_case2_exact_S`, `corollary_tGDD_case2_sharedLink_achievable`,
+  `corollary_tGDD_case3_exact_S_of_L_eq_t`, `corollary_tGDD_case3_sharedLink_achievable`,
+  `corollary_tGDD_two_three_one_isPDA`.
+- Section IV.D Sketch 2, Eqs. (21a)--(23) (lines 1279--1444): `sketch2Blocks`,
+  `isTGDD_sketch2Blocks`, `sketch2_isPDA`, `sketch2_macc_realizes`,
   `lexSlice_strict_t_lt_L_witness`.
 
 ## Formalization Notes
@@ -62,6 +62,7 @@ variable {L K Γ N F : ℕ} {X X' usr usr' : Type*} [Fintype X] [Fintype X'] [Fi
 
 /-- Reindexes cache-nodes along `eX : X ≃ X'` and users along `eU : usr ≃ usr'` when
 `B' u' = (B (eU.symm u')).map eX.toEmbedding`. -/
+@[nolint defsWithUnderscore]
 def reindex (eX : X ≃ X') (eU : usr ≃ usr')
     (hcompat : ∀ u' : usr', B' u' = (B (eU.symm u')).map eX.toEmbedding)
     (S : MACCScheme L K Γ N F B A) : MACCScheme L K Γ N F B' A where
@@ -129,6 +130,7 @@ private theorem tGDD_node_mem_eq {q t L s N : ℕ} (hq : 0 < q) (htL : t ≤ L) 
   push_cast; rw [hqs]; field_simp
 
 /-- Explicit MACC scheme on `col × α` built from `tGDDNodePlacement` and `tGDDCandidatePDA`. -/
+@[nolint defsWithUnderscore]
 noncomputable def tGDDProdMACCScheme {ρ col α : Type*} [Fintype ρ] [Fintype col] [Fintype α]
     [DecidableEq α] {t m q L s N : ℕ} {B_set : Finset (Finset (col × α))}
     (hB : B_set.IsTGDD t m q L 1 (Prod.fst : col × α → col)) {A : Matrix ρ col α}
@@ -542,6 +544,7 @@ variable {X ι ρ col α : Type*} [Fintype X] [Fintype ι] [Fintype ρ] [Fintype
 
 /-- General group divisible MACC scheme on any finite node set `X` with group partition `g : X → ι`
 forming a `t-(m, q, L, 1)` GDD `B_set`, combined with any `OA_1(m, q, s)` `A`. -/
+@[nolint defsWithUnderscore]
 noncomputable def tGDDMACCScheme (hB : B_set.IsTGDD t m q L 1 g)
     (hA : A.IsOrthogonalArray 1 m q s) (ht : 1 ≤ t) (hLs : L ≤ s) (hN : 0 < N)
     {A_pkt : Type*} [AddCommGroup A_pkt] :
@@ -715,6 +718,7 @@ end ArbitraryCarrier
 /-! ### 4. Concrete `2-(3, 2, 2, 1)` four-division example and strict `t < L` witnesses -/
 
 /-- The `12`-block `2-(3, 2, 2, 1)` GDD on `Fin 3 × Fin 2` of all transverse pairs across groups. -/
+@[nolint defsWithUnderscore]
 def sketch2Blocks : Finset (Finset (Fin 3 × Fin 2)) := BlockDesign.completeTransverseBlocks 3 2 2
 
 /-- `sketch2Blocks` is a `2-(3, 2, 2, 1)` GDD with `12` blocks. -/

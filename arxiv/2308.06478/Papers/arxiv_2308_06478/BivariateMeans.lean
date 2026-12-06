@@ -44,20 +44,24 @@ Section 3.1 of Shih-Yu Chang, *Tail bounds for Multivariate Random Tensor Means*
 - `kuboAndoMean_posDef`, `one_kuboAndoMean_smul_one`, `IsKuboAndoRepFun.kuboAndoMean_one_one`,
   `kuboAndoMean_self`, `kuboAndoMean_eq_transpose`, `kuboAndoMean_mono`,
   `posDef_kuboAndoMean_sub_right`, `conj_kuboAndoMean_of_isUnit`, `kuboAndoMean_smul`,
-  `mul_kuboAndoMean_mul_le`, `kuboAndoMean_inv`, `continuousOn_kuboAndoMean`,
+  `kuboAndoMeanPSD`, `tendsto_kuboAndoMean_add_smul_one`, `kuboAndoMeanPSD_eq_kuboAndoMean`,
+  `kuboAndoMeanPSD_posSemidef`, `kuboAndoMeanPSD_mono`, `kuboAndoMeanPSD_self`,
+  `mul_kuboAndoMeanPSD_mul_le`, `mul_kuboAndoMean_mul_le`, `mul_kuboAndoMean_mul_eq_of_posDef`,
+  `exists_strict_mul_kuboAndoMean_mul_lt_fin_two`, `kuboAndoMean_inv`, `continuousOn_kuboAndoMean`,
   `measurable_kuboAndoMean_ite`, `kuboAndoMean_rpow_eq_weightedGeometricMean`.
 
 ## Source correspondence
 
-- `\label{list:Kubo-Ando axioms 2 Arg}`, `\label{eq:sigma f relation}`:
-  `IsKuboAndoRepFun`, `kuboAndoMean`, `kuboAndoMean_mono`, `conj_kuboAndoMean_of_isUnit`,
-  `mul_kuboAndoMean_mul_le`, `continuousOn_kuboAndoMean`,
+- Bivariate Kubo–Ando axioms (i)–(iv) (Section 3.1, Eq. 6) and Eq. (8):
+  `IsKuboAndoRepFun`, `kuboAndoMean`, `kuboAndoMeanPSD`, `kuboAndoMean_mono`,
+  `kuboAndoMeanPSD_mono`, `conj_kuboAndoMean_of_isUnit`, `mul_kuboAndoMeanPSD_mul_le`,
+  `mul_kuboAndoMean_mul_le`, `mul_kuboAndoMean_mul_eq_of_posDef`, `continuousOn_kuboAndoMean`,
   `IsKuboAndoRepFun.kuboAndoMean_one_one`.
-- `\label{eq:bivaraite power mean def}`: `kuboAndoMean_rpow_eq_weightedGeometricMean`.
+- Eq. (29): `kuboAndoMean_rpow_eq_weightedGeometricMean`.
 
 ## Formalization Notes
 
-In `\label{eq:sigma f relation}` (Eq. 5, `arXiv:2308.06478v1`), the outer/inner exponents
+In Eq. (8) (Section 3.1, `arXiv:2308.06478v1`), the outer/inner exponents
 $\pm 1/2$ are transposed relative to $\mathcal{X}^{1/2} g(\mathcal{X}^{-1/2} \mathcal{Y}
 \mathcal{X}^{-1/2}) \mathcal{X}^{1/2}$.
 -/
@@ -149,7 +153,7 @@ section KuboAndoRepFun
 /-- A Kubo–Ando operator-mean representing function on $(0, \infty)$: nonnegative, continuous on
 $(0, \infty)$, normalized by $g(1) = 1$, and operator monotone on positive definite complex
 matrices of every finite dimension. -/
-def IsKuboAndoRepFun (g : ℝ → ℝ) : Prop :=
+@[nolint defsWithUnderscore] def IsKuboAndoRepFun (g : ℝ → ℝ) : Prop :=
   (∀ x > 0, 0 ≤ g x) ∧ ContinuousOn g (Ioi 0) ∧ g 1 = 1 ∧
     ∀ (d : ℕ) (A B : Matrix (Fin d) (Fin d) ℂ), A.PosDef → B.PosDef → A ≤ B → cfc g A ≤ cfc g B
 
@@ -494,7 +498,7 @@ theorem IsKuboAndoRepFun.pos {g : ℝ → ℝ} (hg : IsKuboAndoRepFun g) {x : �
     linarith [mul_nonneg ht1 (hg.1 ε hε_pos), ht0]
 
 /-- Transpose representing function $g^\circ(x) = x g(x^{-1})$. -/
-def transposeRepFun (g : ℝ → ℝ) : ℝ → ℝ := fun x ↦ x * g x⁻¹
+@[nolint defsWithUnderscore] def transposeRepFun (g : ℝ → ℝ) : ℝ → ℝ := fun x ↦ x * g x⁻¹
 lemma transposeRepFun_def (g : ℝ → ℝ) : transposeRepFun g = fun x ↦ x * g x⁻¹ := by rfl
 @[simp, grind =] theorem transposeRepFun_apply (g : ℝ → ℝ) (x : ℝ) :
     transposeRepFun g x = x * g x⁻¹ := by rfl
@@ -567,7 +571,7 @@ theorem isKuboAndoRepFun_transposeRepFun {g : ℝ → ℝ} (hg : IsKuboAndoRepFu
   rwa [hlhs, ← cfc_transposeRepFun_eq hA g, ← cfc_transposeRepFun_eq hB g] at hconj
 
 /-- Adjoint representing function $g^*(x) = g(x^{-1})^{-1}$. -/
-def adjointRepFun (g : ℝ → ℝ) : ℝ → ℝ := fun x ↦ (g x⁻¹)⁻¹
+@[nolint defsWithUnderscore] def adjointRepFun (g : ℝ → ℝ) : ℝ → ℝ := fun x ↦ (g x⁻¹)⁻¹
 lemma adjointRepFun_def (g : ℝ → ℝ) : adjointRepFun g = fun x ↦ (g x⁻¹)⁻¹ := by rfl
 @[simp, grind =] theorem adjointRepFun_apply (g : ℝ → ℝ) (x : ℝ) :
     adjointRepFun g x = (g x⁻¹)⁻¹ := by rfl
@@ -596,12 +600,13 @@ theorem isKuboAndoRepFun_adjointRepFun {g : ℝ → ℝ} (hg : IsKuboAndoRepFun 
     cfc_posDef_inv_eq hA (fun x ↦ (g x)⁻¹), cfc_posDef_inv_eq hB (fun x ↦ (g x)⁻¹)] at hstep
 
 /-- Power-deformed representing function $g_p(x) = g(x^p)$. -/
-def rpowRepFun (g : ℝ → ℝ) (p : ℝ) : ℝ → ℝ := fun x ↦ g (x ^ p)
+@[nolint defsWithUnderscore] def rpowRepFun (g : ℝ → ℝ) (p : ℝ) : ℝ → ℝ := fun x ↦ g (x ^ p)
 lemma rpowRepFun_def (g : ℝ → ℝ) (p : ℝ) : rpowRepFun g p = fun x ↦ g (x ^ p) := by rfl
 @[simp, grind =] theorem rpowRepFun_apply (g : ℝ → ℝ) (p x : ℝ) :
     rpowRepFun g p x = g (x ^ p) := by rfl
 
 /-- Reciprocal-power-deformed representing function $g_{1/p}(x) = g(x^{1/p})$. -/
+@[nolint defsWithUnderscore]
 def rpowInvRepFun (g : ℝ → ℝ) (p : ℝ) : ℝ → ℝ := fun x ↦ g (x ^ (1 / p))
 lemma rpowInvRepFun_def (g : ℝ → ℝ) (p : ℝ) :
     rpowInvRepFun g p = fun x ↦ g (x ^ (1 / p)) := by rfl
@@ -639,7 +644,8 @@ theorem isKuboAndoRepFun_rpow {q : ℝ} (hq : q ∈ Icc (0 : ℝ) 1) :
 
 /-- Power monotone increasing (p.m.i.) property $g(x)^p \le g(x^p)$ for all $x > 0$ and $p \ge 1$.
 -/
-def IsPowerMonotoneIncreasing (g : ℝ → ℝ) : Prop := ∀ x > 0, ∀ p ≥ (1 : ℝ), g x ^ p ≤ g (x ^ p)
+@[nolint defsWithUnderscore] def IsPowerMonotoneIncreasing (g : ℝ → ℝ) : Prop :=
+  ∀ x > 0, ∀ p ≥ (1 : ℝ), g x ^ p ≤ g (x ^ p)
 lemma isPowerMonotoneIncreasing_def (g : ℝ → ℝ) :
     IsPowerMonotoneIncreasing g = ∀ x > 0, ∀ p ≥ (1 : ℝ), g x ^ p ≤ g (x ^ p) := by rfl
 @[grind =] theorem isPowerMonotoneIncreasing_iff {g : ℝ → ℝ} :
@@ -662,7 +668,7 @@ theorem isPowerMonotoneIncreasing_rpow (q : ℝ) :
   dsimp only; rw [← Real.rpow_mul hx.le, ← Real.rpow_mul hx.le, mul_comm]
 
 /-- Non-constant representing function predicate $\exists x > 0,\; g(x) \ne 1$. -/
-def IsNonConstantRepFun (g : ℝ → ℝ) : Prop := ∃ x > 0, g x ≠ 1
+@[nolint defsWithUnderscore] def IsNonConstantRepFun (g : ℝ → ℝ) : Prop := ∃ x > 0, g x ≠ 1
 lemma isNonConstantRepFun_def (g : ℝ → ℝ) : IsNonConstantRepFun g = ∃ x > 0, g x ≠ 1 := by rfl
 @[grind =] theorem isNonConstantRepFun_iff {g : ℝ → ℝ} :
     IsNonConstantRepFun g ↔ ∃ x > 0, g x ≠ 1 := Iff.rfl
@@ -876,7 +882,7 @@ variable {n : Type*} [Fintype n] [DecidableEq n]
 
 /-- The Kubo–Ando bivariate operator mean
 $X \sigma_g Y = X^{1/2} g(X^{-1/2} Y X^{-1/2}) X^{1/2}$ on `Matrix n n ℂ`. -/
-def kuboAndoMean (g : ℝ → ℝ) (X Y : Matrix n n ℂ) : Matrix n n ℂ :=
+@[nolint defsWithUnderscore] def kuboAndoMean (g : ℝ → ℝ) (X Y : Matrix n n ℂ) : Matrix n n ℂ :=
   CFC.sqrt X * cfc g (CFC.sqrt X⁻¹ * Y * CFC.sqrt X⁻¹) * CFC.sqrt X
 
 lemma kuboAndoMean_def (g : ℝ → ℝ) (X Y : Matrix n n ℂ) :
@@ -1029,31 +1035,12 @@ theorem kuboAndoMean_smul (g : ℝ → ℝ) {X Y : Matrix n n ℂ}
   have h := (conj_kuboAndoMean_of_isUnit g hX hY hZ.isUnit).symm
   rwa [hconj, hconj, hconj] at h
 
-/-- Positive semidefinite transformer inequality `Z * kuboAndoMean g X Y * Z ≤
-kuboAndoMean g (Z * X * Z) (Z * Y * Z)` when `Z.PosSemidef` and `(Z * X * Z).PosDef`. -/
-theorem mul_kuboAndoMean_mul_le (g : ℝ → ℝ) {X Y Z : Matrix n n ℂ}
-    (hX : X.PosDef) (hY : Y.PosDef) (hZ : Z.PosSemidef) (hZXZ : (Z * X * Z).PosDef) :
-    Z * kuboAndoMean g X Y * Z ≤ kuboAndoMean g (Z * X * Z) (Z * Y * Z) := by
-  have hZ_pd : Z.PosDef := by
-    refine PosDef.of_dotProduct_mulVec_pos hZ.isHermitian fun x hx ↦ ?_
-    have hR_ne : CFC.sqrt Z *ᵥ x ≠ 0 := fun h0 ↦ by
-      have hZx : Z *ᵥ x = 0 := by
-        rw [← CFC.sqrt_mul_sqrt_self Z hZ.nonneg, ← Matrix.mulVec_mulVec, h0, Matrix.mulVec_zero]
-      have hpos := hZXZ.re_dotProduct_pos hx
-      rw [← Matrix.mulVec_mulVec, hZx, Matrix.mulVec_zero, dotProduct_zero, map_zero] at hpos
-      exact lt_irrefl 0 hpos
-    have hRh := (nonneg_iff_posSemidef.mp (CFC.sqrt_nonneg Z)).isHermitian
-    have hsq : star x ⬝ᵥ Z *ᵥ x = star (CFC.sqrt Z *ᵥ x) ⬝ᵥ 1 *ᵥ (CFC.sqrt Z *ᵥ x) := by
-      conv_lhs => rw [← CFC.sqrt_mul_sqrt_self Z hZ.nonneg]
-      rw [← Matrix.mulVec_mulVec, dotProduct_mulVec, Matrix.one_mulVec]
-      congr 1
-      have h1 : (CFC.sqrt Z)ᴴ = CFC.sqrt Z := hRh.eq
-      ext i
-      simpa [vecMul, mulVec, dotProduct, mul_comm] using
-        congrArg (fun M : Matrix n n ℂ ↦ ∑ j, star (x j) * M j i) h1.symm
-    rw [hsq]; exact PosDef.one.dotProduct_mulVec_pos hR_ne
-  refine le_of_eq ?_
-  have h := conj_kuboAndoMean_of_isUnit g hX hY hZ_pd.isUnit
+/-- Invertible congruence equality `Z * kuboAndoMean g X Y * Z =
+kuboAndoMean g (Z * X * Z) (Z * Y * Z)` when `Z.PosDef`. -/
+theorem mul_kuboAndoMean_mul_eq_of_posDef (g : ℝ → ℝ) {X Y Z : Matrix n n ℂ}
+    (hX : X.PosDef) (hY : Y.PosDef) (hZ : Z.PosDef) :
+    Z * kuboAndoMean g X Y * Z = kuboAndoMean g (Z * X * Z) (Z * Y * Z) := by
+  have h := conj_kuboAndoMean_of_isUnit g hX hY hZ.isUnit
   rwa [hZ.isHermitian.eq] at h
 
 /-- Adjoint inversion law `(kuboAndoMean g X Y)⁻¹ = kuboAndoMean (adjointRepFun g) X⁻¹ Y⁻¹` for
@@ -1118,17 +1105,393 @@ theorem measurable_kuboAndoMean_ite {g : ℝ → ℝ} (hg : IsKuboAndoRepFun g) 
       (measurableSet_posDef.preimage measurable_snd)) using 1
   ext1 P; simp [Set.piecewise]
 
+/-- Canonical Kubo–Ando monotone continuity extension of `kuboAndoMean g` to positive
+semidefinite matrices:
+$\lim_{\varepsilon \downarrow 0} (X + \varepsilon I) \sigma_g (Y + \varepsilon I)$. -/
+@[nolint defsWithUnderscore] def kuboAndoMeanPSD (g : ℝ → ℝ) (X Y : Matrix n n ℂ) : Matrix n n ℂ :=
+  Filter.limUnder (𝓝[>] (0 : ℝ)) fun ε ↦ kuboAndoMean g (X + ε • 1) (Y + ε • 1)
+
+lemma kuboAndoMeanPSD_def (g : ℝ → ℝ) (X Y : Matrix n n ℂ) : kuboAndoMeanPSD g X Y =
+    Filter.limUnder (𝓝[>] (0 : ℝ)) fun ε ↦ kuboAndoMean g (X + ε • 1) (Y + ε • 1) := by rfl
+
+omit [Fintype n] in
+private lemma posDef_add_pos_smul_one {X : Matrix n n ℂ} (hX : X.PosSemidef)
+    {ε : ℝ} (hε : 0 < ε) : (X + ε • (1 : Matrix n n ℂ)).PosDef := by
+  rw [add_comm]; exact (PosDef.one.smul hε).add_posSemidef hX
+
+omit [Fintype n] in
+private lemma add_smul_one_le_add_smul_one {X : Matrix n n ℂ} {ε₁ ε₂ : ℝ} (hε : ε₁ ≤ ε₂) :
+    X + ε₁ • (1 : Matrix n n ℂ) ≤ X + ε₂ • (1 : Matrix n n ℂ) := Matrix.le_iff.mpr <|
+  (show (X + ε₂ • (1 : Matrix n n ℂ)) - (X + ε₁ • (1 : Matrix n n ℂ)) = (ε₂ - ε₁) • 1 by
+    rw [sub_smul]; abel) ▸ PosDef.one.posSemidef.smul (sub_nonneg.mpr hε)
+
+private lemma tendsto_nhdsGT_of_monotoneOn_nonneg {φ : ℝ → ℝ}
+    (hmono : MonotoneOn φ (Ioi 0)) (hnn : ∀ ε > 0, 0 ≤ φ ε) :
+    ∃ L : ℝ, Tendsto φ (𝓝[>] 0) (𝓝 L) := by
+  let L : ℝ := sInf (φ '' Ioi 0)
+  have hBdd : BddBelow (φ '' Ioi 0) := ⟨0, by rintro _ ⟨ε, hε, rfl⟩; exact hnn ε hε⟩
+  have hne : (φ '' Ioi 0).Nonempty := ⟨φ 1, 1, zero_lt_one, rfl⟩
+  refine ⟨L, Metric.tendsto_nhdsWithin_nhds.mpr fun η hη ↦ ?_⟩
+  obtain ⟨_, ⟨ε₀, hε₀, rfl⟩, hlt⟩ := exists_lt_of_csInf_lt hne (lt_add_of_pos_right L hη)
+  refine ⟨ε₀, hε₀, fun ε hε hdist ↦ ?_⟩
+  rw [Real.dist_eq, sub_zero, abs_of_pos hε] at hdist
+  have := csInf_le hBdd ⟨ε, hε, rfl⟩; have := hmono hε hε₀ hdist.le
+  rw [Real.dist_eq, abs_lt]; constructor <;> linarith
+
+private lemma re_im_entry_from_quadForm {M : Matrix n n ℂ} (hM : M.IsHermitian) (i j : n) :
+    let e : n → n → ℂ := fun k ↦ Pi.single k 1
+    (M i j).re = (RCLike.re (star (e i + e j) ⬝ᵥ M *ᵥ (e i + e j)) -
+        RCLike.re (star (e i) ⬝ᵥ M *ᵥ e i) - RCLike.re (star (e j) ⬝ᵥ M *ᵥ e j)) / 2 ∧
+      (M i j).im = (RCLike.re (star (e i) ⬝ᵥ M *ᵥ e i) + RCLike.re (star (e j) ⬝ᵥ M *ᵥ e j) -
+        RCLike.re (star (e i + Complex.I • e j) ⬝ᵥ M *ᵥ (e i + Complex.I • e j))) / 2 := by
+  intro e
+  have hsingle : ∀ a b : n, star (e a) ⬝ᵥ M *ᵥ e b = M a b := fun a b ↦ by
+    rw [dotProduct]
+    refine (Finset.sum_eq_single a (fun x _ hx ↦ by simp [e, Pi.single_eq_of_ne hx])
+      (fun h ↦ absurd (Finset.mem_univ a) h)).trans (by simp [e])
+  have hji : M j i = star (M i j) := (congrFun (congrFun hM.eq j) i).symm
+  have hs : star (e i + Complex.I • e j) = star (e i) + (-Complex.I) • star (e j) := by ext k; simp
+  constructor
+  · rw [star_add, Matrix.mulVec_add, add_dotProduct, dotProduct_add, dotProduct_add,
+      hsingle, hsingle, hsingle, hsingle]; simp [Complex.add_re, hji]; ring
+  · rw [hs, Matrix.mulVec_add, Matrix.mulVec_smul, add_dotProduct, dotProduct_add, dotProduct_add,
+      dotProduct_smul, smul_dotProduct, dotProduct_smul, smul_dotProduct,
+      hsingle, hsingle, hsingle, hsingle]; simp [Complex.add_re, Complex.mul_re, hji]; ring
+
+/-- Monotone continuity convergence of `ε ↦ kuboAndoMean g (X + ε • 1) (Y + ε • 1)` as `ε → 0⁺`
+for any `IsKuboAndoRepFun g` and positive semidefinite `X, Y`. -/
+theorem tendsto_kuboAndoMean_add_smul_one {g : ℝ → ℝ} (hg : IsKuboAndoRepFun g)
+    {X Y : Matrix n n ℂ} (hX : X.PosSemidef) (hY : Y.PosSemidef) :
+    Tendsto (fun ε : ℝ ↦ kuboAndoMean g (X + ε • 1) (Y + ε • 1))
+      (𝓝[>] 0) (𝓝 (kuboAndoMeanPSD g X Y)) := by
+  let f : ℝ → Matrix n n ℂ := fun ε ↦ kuboAndoMean g (X + ε • 1) (Y + ε • 1)
+  have hf_pd : ∀ {ε : ℝ}, 0 < ε → (f ε).PosDef := fun {ε} hε ↦
+    kuboAndoMean_posDef hg (posDef_add_pos_smul_one hX hε) (posDef_add_pos_smul_one hY hε)
+  have hf_mono : ∀ {ε₁ ε₂ : ℝ}, 0 < ε₁ → ε₁ ≤ ε₂ → f ε₁ ≤ f ε₂ := fun hε₁ hle ↦
+    kuboAndoMean_mono hg (posDef_add_pos_smul_one hX hε₁)
+      (posDef_add_pos_smul_one hX (hε₁.trans_le hle)) (posDef_add_pos_smul_one hY hε₁)
+      (posDef_add_pos_smul_one hY (hε₁.trans_le hle))
+      (add_smul_one_le_add_smul_one hle) (add_smul_one_le_add_smul_one hle)
+  have hquad_lim : ∀ v : n → ℂ, ∃ L : ℝ,
+      Tendsto (fun ε : ℝ ↦ RCLike.re (star v ⬝ᵥ f ε *ᵥ v)) (𝓝[>] 0) (𝓝 L) := fun v ↦
+    tendsto_nhdsGT_of_monotoneOn_nonneg (fun ε₁ hε₁ ε₂ _ hle ↦ by
+      simpa [Matrix.sub_mulVec, dotProduct_sub, map_sub, sub_nonneg] using
+        (Matrix.le_iff.mp (hf_mono hε₁ hle)).re_dotProduct_nonneg v)
+      fun ε hε ↦ (hf_pd hε).posSemidef.re_dotProduct_nonneg v
+  let e : n → n → ℂ := fun k ↦ Pi.single k 1
+  have hentry : ∀ i j : n, ∃ z : ℂ, Tendsto (fun ε : ℝ ↦ f ε i j) (𝓝[>] 0) (𝓝 z) := fun i j ↦ by
+    obtain ⟨Lii, hLii⟩ := hquad_lim (e i); obtain ⟨Ljj, hLjj⟩ := hquad_lim (e j)
+    obtain ⟨Ls, hLs⟩ := hquad_lim (e i + e j); obtain ⟨Li, hLi⟩ := hquad_lim (e i + Complex.I • e j)
+    have hre : Tendsto (fun ε : ℝ ↦ (f ε i j).re) (𝓝[>] 0) (𝓝 ((Ls - Lii - Ljj) / 2)) :=
+      (((hLs.sub hLii).sub hLjj).div_const 2).congr' (Eventually.mono self_mem_nhdsWithin fun ε hε ↦
+        (re_im_entry_from_quadForm (hf_pd hε).isHermitian i j).1.symm)
+    have him : Tendsto (fun ε : ℝ ↦ (f ε i j).im) (𝓝[>] 0) (𝓝 ((Lii + Ljj - Li) / 2)) :=
+      (((hLii.add hLjj).sub hLi).div_const 2).congr' (Eventually.mono self_mem_nhdsWithin fun ε hε ↦
+        (re_im_entry_from_quadForm (hf_pd hε).isHermitian i j).2.symm)
+    refine ⟨((Ls - Lii - Ljj) / 2 : ℝ) + ((Lii + Ljj - Li) / 2 : ℝ) * Complex.I, ?_⟩
+    exact (((Complex.continuous_ofReal.continuousAt.tendsto.comp hre).add
+      ((Complex.continuous_ofReal.continuousAt.tendsto.comp him).mul
+        (tendsto_const_nhds (x := Complex.I))))).congr fun ε ↦ by simp [Complex.re_add_im]
+  choose L hL using hentry
+  have hL_tendsto : Tendsto f (𝓝[>] 0) (𝓝 L) :=
+    tendsto_pi_nhds.mpr fun i ↦ tendsto_pi_nhds.mpr fun j ↦ hL i j
+  rw [kuboAndoMeanPSD_def, hL_tendsto.limUnder_eq]; exact hL_tendsto
+
+omit [Fintype n] in
+private lemma tendsto_add_smul_one {A : Matrix n n ℂ} :
+    Tendsto (fun ε : ℝ ↦ A + ε • (1 : Matrix n n ℂ)) (𝓝[>] (0 : ℝ)) (𝓝 A) := by
+  have hc : Continuous fun ε : ℝ ↦ A + ε • (1 : Matrix n n ℂ) :=
+    continuous_const.add (continuous_id.smul continuous_const)
+  simpa using (hc.tendsto (0 : ℝ)).mono_left nhdsWithin_le_nhds
+
+omit [Fintype n] [DecidableEq n] in
+private lemma isHermitian_of_tendsto {f : ℝ → Matrix n n ℂ} {L : Matrix n n ℂ}
+    (hf : ∀ᶠ ε in 𝓝[>] 0, (f ε).IsHermitian) (hlim : Tendsto f (𝓝[>] 0) (𝓝 L)) :
+    L.IsHermitian := by
+  have hcont : Tendsto (fun ε ↦ (f ε)ᴴ) (𝓝[>] 0) (𝓝 Lᴴ) :=
+    continuous_id.matrix_conjTranspose.continuousAt.tendsto.comp hlim
+  exact tendsto_nhds_unique (hcont.congr' (hf.mono fun _ hε ↦ hε.eq)) hlim
+
+omit [Fintype n] [DecidableEq n] in
+private lemma posSemidef_of_tendsto {n : Type*} [Finite n] {f : ℝ → Matrix n n ℂ}
+    {L : Matrix n n ℂ} (hf : ∀ᶠ ε in 𝓝[>] 0, (f ε).PosSemidef) (hlim : Tendsto f (𝓝[>] 0) (𝓝 L)) :
+    L.PosSemidef := by
+  cases nonempty_fintype n
+  have hLH := isHermitian_of_tendsto (hf.mono fun _ h ↦ h.isHermitian) hlim
+  refine PosSemidef.of_dotProduct_mulVec_nonneg hLH fun v ↦ ?_
+  have hquad : Tendsto (fun ε ↦ RCLike.re (star v ⬝ᵥ f ε *ᵥ v)) (𝓝[>] 0)
+      (𝓝 (RCLike.re (star v ⬝ᵥ L *ᵥ v))) :=
+    Complex.continuous_re.continuousAt.tendsto.comp
+      ((continuous_const.dotProduct continuous_id).continuousAt.tendsto.comp
+        ((continuous_id.matrix_mulVec continuous_const).continuousAt.tendsto.comp hlim))
+  exact RCLike.nonneg_iff.mpr ⟨ge_of_tendsto hquad (hf.mono fun _ hε ↦ hε.re_dotProduct_nonneg v),
+    hLH.im_star_dotProduct_mulVec_self v⟩
+
+omit [Fintype n] [DecidableEq n] in
+private lemma le_of_tendsto_le {n : Type*} [Finite n] {f g : ℝ → Matrix n n ℂ}
+    {A B : Matrix n n ℂ} (hfg : ∀ᶠ ε in 𝓝[>] 0, f ε ≤ g ε)
+    (hf : Tendsto f (𝓝[>] 0) (𝓝 A)) (hg : Tendsto g (𝓝[>] 0) (𝓝 B)) : A ≤ B :=
+  Matrix.le_iff.mpr (posSemidef_of_tendsto (hfg.mono fun _ h ↦ Matrix.le_iff.mp h) (hg.sub hf))
+
+/-- On positive definite matrices, `kuboAndoMeanPSD` agrees with `kuboAndoMean`. -/
+theorem kuboAndoMeanPSD_eq_kuboAndoMean {g : ℝ → ℝ} (hg : IsKuboAndoRepFun g)
+    {X Y : Matrix n n ℂ} (hX : X.PosDef) (hY : Y.PosDef) :
+    kuboAndoMeanPSD g X Y = kuboAndoMean g X Y := by
+  rcases isEmpty_or_nonempty n with hE | hNE; · exact Subsingleton.elim _ _
+  have hlim := tendsto_kuboAndoMean_add_smul_one hg hX.posSemidef hY.posSemidef
+  have hle_lo : kuboAndoMean g X Y ≤ kuboAndoMeanPSD g X Y :=
+    le_of_tendsto_le (Eventually.mono self_mem_nhdsWithin fun ε hε ↦ by
+      have h1 : ∀ A : Matrix n n ℂ, A ≤ A + ε • (1 : Matrix n n ℂ) := fun A ↦
+        Matrix.le_iff.mpr (by simpa using PosDef.one.posSemidef.smul hε.le)
+      exact kuboAndoMean_mono hg hX (posDef_add_pos_smul_one hX.posSemidef hε) hY
+        (posDef_add_pos_smul_one hY.posSemidef hε) (h1 X) (h1 Y)) tendsto_const_nhds hlim
+  let c : ℝ := min (eigMin X) (eigMin Y)
+  have hc : 0 < c := lt_min (eigMin_pos hX) (eigMin_pos hY)
+  have hle_smul : ∀ {A : Matrix n n ℂ} {ε : ℝ}, 0 < ε → A.PosDef → c ≤ eigMin A →
+      A + ε • (1 : Matrix n n ℂ) ≤ (1 + ε / c) • A := fun {A ε} hε hA hcA ↦ by
+    have hcA' := (Matrix.le_iff.mpr (by
+      rw [← sub_smul]; exact PosDef.one.posSemidef.smul (sub_nonneg.mpr hcA))).trans
+      (eigMin_smul_one_le hA.isHermitian)
+    exact Matrix.le_iff.mpr <| (show (1 + ε / c) • A - (A + ε • (1 : Matrix n n ℂ)) =
+      (ε / c) • (A - c • 1) by rw [add_smul, one_smul, smul_sub, smul_smul,
+        div_mul_cancel₀ _ hc.ne']; abel) ▸ (Matrix.le_iff.mp hcA').smul (div_nonneg hε.le hc.le)
+  have hlim_smul : Tendsto (fun ε : ℝ ↦ (1 + ε / c) • kuboAndoMean g X Y) (𝓝[>] (0 : ℝ))
+      (𝓝 (kuboAndoMean g X Y)) := by
+    simpa using ((by fun_prop : Continuous fun ε : ℝ ↦
+      (1 + ε / c) • kuboAndoMean g X Y).tendsto 0).mono_left nhdsWithin_le_nhds
+  have hle_hi : kuboAndoMeanPSD g X Y ≤ kuboAndoMean g X Y :=
+    le_of_tendsto_le (Eventually.mono self_mem_nhdsWithin fun ε hε ↦ by
+      have h1ec : 0 < 1 + ε / c := by positivity
+      exact (kuboAndoMean_mono hg (posDef_add_pos_smul_one hX.posSemidef hε) (hX.smul h1ec)
+        (posDef_add_pos_smul_one hY.posSemidef hε) (hY.smul h1ec)
+        (hle_smul hε hX (min_le_left _ _)) (hle_smul hε hY (min_le_right _ _))).trans_eq
+        (kuboAndoMean_smul g hX hY h1ec)) hlim hlim_smul
+  exact le_antisymm hle_hi hle_lo
+
+/-- Positive semidefiniteness of `kuboAndoMeanPSD g X Y` for positive semidefinite `X, Y`. -/
+theorem kuboAndoMeanPSD_posSemidef {g : ℝ → ℝ} (hg : IsKuboAndoRepFun g)
+    {X Y : Matrix n n ℂ} (hX : X.PosSemidef) (hY : Y.PosSemidef) :
+    (kuboAndoMeanPSD g X Y).PosSemidef :=
+  posSemidef_of_tendsto (eventually_nhdsWithin_of_forall fun _ hε ↦
+    (kuboAndoMean_posDef hg (posDef_add_pos_smul_one hX hε)
+      (posDef_add_pos_smul_one hY hε)).posSemidef)
+    (tendsto_kuboAndoMean_add_smul_one hg hX hY)
+
+/-- Joint Loewner monotonicity of `kuboAndoMeanPSD g` on positive semidefinite matrices. -/
+theorem kuboAndoMeanPSD_mono {g : ℝ → ℝ} (hg : IsKuboAndoRepFun g)
+    {X₁ X₂ Y₁ Y₂ : Matrix n n ℂ}
+    (hX₁ : X₁.PosSemidef) (hX₂ : X₂.PosSemidef) (hY₁ : Y₁.PosSemidef) (hY₂ : Y₂.PosSemidef)
+    (hX : X₁ ≤ X₂) (hY : Y₁ ≤ Y₂) :
+    kuboAndoMeanPSD g X₁ Y₁ ≤ kuboAndoMeanPSD g X₂ Y₂ := by
+  have h1 := tendsto_kuboAndoMean_add_smul_one hg hX₁ hY₁
+  have h2 := tendsto_kuboAndoMean_add_smul_one hg hX₂ hY₂
+  have hle : ∀ᶠ ε in 𝓝[>] (0 : ℝ),
+      kuboAndoMean g (X₁ + ε • 1) (Y₁ + ε • 1) ≤ kuboAndoMean g (X₂ + ε • 1) (Y₂ + ε • 1) := by
+    filter_upwards [self_mem_nhdsWithin] with ε hε
+    have hXε : X₁ + ε • (1 : Matrix n n ℂ) ≤ X₂ + ε • (1 : Matrix n n ℂ) :=
+      Matrix.le_iff.mpr (by simpa [add_sub_add_right_eq_sub] using Matrix.le_iff.mp hX)
+    have hYε : Y₁ + ε • (1 : Matrix n n ℂ) ≤ Y₂ + ε • (1 : Matrix n n ℂ) :=
+      Matrix.le_iff.mpr (by simpa [add_sub_add_right_eq_sub] using Matrix.le_iff.mp hY)
+    exact kuboAndoMean_mono hg (posDef_add_pos_smul_one hX₁ hε) (posDef_add_pos_smul_one hX₂ hε)
+      (posDef_add_pos_smul_one hY₁ hε) (posDef_add_pos_smul_one hY₂ hε) hXε hYε
+  exact le_of_tendsto_le hle h1 h2
+
+/-- Idempotence `kuboAndoMeanPSD g X X = X` on positive semidefinite matrices. -/
+@[simp, grind =] theorem kuboAndoMeanPSD_self {g : ℝ → ℝ} (hg : IsKuboAndoRepFun g)
+    {X : Matrix n n ℂ} (hX : X.PosSemidef) : kuboAndoMeanPSD g X X = X := by
+  have hlim : Tendsto (fun ε : ℝ ↦ kuboAndoMean g (X + ε • 1) (X + ε • 1)) (𝓝[>] 0) (𝓝 X) :=
+    tendsto_add_smul_one.congr' (eventually_nhdsWithin_of_forall fun _ hε ↦
+      (kuboAndoMean_self hg (posDef_add_pos_smul_one hX hε)).symm)
+  exact tendsto_nhds_unique (tendsto_kuboAndoMean_add_smul_one hg hX hX) hlim
+
+omit [Fintype n] [DecidableEq n] in
+private lemma eventually_le_add_smul_one_of_tendsto {n : Type*} [Finite n] [DecidableEq n]
+    {M : ℝ → Matrix n n ℂ} {A : Matrix n n ℂ} (hH : ∀ᶠ ε in 𝓝[>] 0, (M ε - A).IsHermitian)
+    (hlim : Tendsto M (𝓝[>] 0) (𝓝 A)) {δ : ℝ} (hδ : 0 < δ) :
+    ∀ᶠ ε in 𝓝[>] 0, M ε ≤ A + δ • (1 : Matrix n n ℂ) := by
+  cases nonempty_fintype n
+  rcases isEmpty_or_nonempty n with hE | hNE
+  · exact Eventually.of_forall fun _ ↦ le_of_eq (Subsingleton.elim _ _)
+  have h0 : Tendsto (fun ε : ℝ ↦ M ε - A) (𝓝[>] 0) (𝓝 0) := by
+    simpa using hlim.sub (tendsto_const_nhds (x := A))
+  have heig : Tendsto (fun ε : ℝ ↦ eigMax (M ε - A)) (𝓝[>] 0) (𝓝 0) := by
+    have hc := (continuousOn_eigMax_isHermitian (n := n) (𝕜 := ℂ) 0 isHermitian_zero).tendsto
+    rw [eigMax_zero] at hc
+    exact hc.comp (tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ h0 hH)
+  filter_upwards [hH, heig.eventually_lt_const hδ] with ε hεH hε_lt
+  have hle : M ε - A ≤ δ • (1 : Matrix n n ℂ) :=
+    (le_eigMax_smul_one hεH).trans (Matrix.le_iff.mpr (by
+      rw [← sub_smul]; exact PosDef.one.posSemidef.smul (sub_nonneg.mpr hε_lt.le)))
+  rw [Matrix.le_iff] at hle ⊢; convert hle using 1; abel
+
+omit [DecidableEq n] in
+private lemma posSemidef_conj_of_posSemidef {X Z : Matrix n n ℂ}
+    (hX : X.PosSemidef) (hZ : Z.PosSemidef) : (Z * X * Z).PosSemidef := by
+  rw [show Z * X * Z = Z * X * Zᴴ by rw [hZ.isHermitian.eq]]
+  exact hX.mul_mul_conjTranspose_same Z
+
+/-- Positive semidefinite transformer inequality on the Kubo–Ando extension: for every
+`IsKuboAndoRepFun g` and arbitrary positive semidefinite matrices `X, Y, Z` (including singular
+`Z`), `Z * kuboAndoMeanPSD g X Y * Z ≤ kuboAndoMeanPSD g (Z * X * Z) (Z * Y * Z)`. -/
+theorem mul_kuboAndoMeanPSD_mul_le {g : ℝ → ℝ} (hg : IsKuboAndoRepFun g)
+    {X Y Z : Matrix n n ℂ} (hX : X.PosSemidef) (hY : Y.PosSemidef) (hZ : Z.PosSemidef) :
+    Z * kuboAndoMeanPSD g X Y * Z ≤ kuboAndoMeanPSD g (Z * X * Z) (Z * Y * Z) := by
+  have hZXZ_psd := posSemidef_conj_of_posSemidef hX hZ
+  have hZYZ_psd := posSemidef_conj_of_posSemidef hY hZ
+  have hLHS_lim : Tendsto (fun ε : ℝ ↦
+      (Z + ε • 1) * kuboAndoMean g (X + ε • 1) (Y + ε • 1) * (Z + ε • 1)) (𝓝[>] 0)
+      (𝓝 (Z * kuboAndoMeanPSD g X Y * Z)) :=
+    (tendsto_add_smul_one.mul (tendsto_kuboAndoMean_add_smul_one hg hX hY)).mul tendsto_add_smul_one
+  have hH : ∀ {M : Matrix n n ℂ}, M.PosSemidef → ∀ᶠ ε in 𝓝[>] (0 : ℝ),
+      ((Z + ε • 1) * (M + ε • 1) * (Z + ε • 1) - Z * M * Z).IsHermitian := fun hM ↦
+    Eventually.mono self_mem_nhdsWithin fun ε hε ↦ (posSemidef_conj_of_posSemidef
+      (posDef_add_pos_smul_one hM hε).posSemidef
+      (posDef_add_pos_smul_one hZ hε).posSemidef).isHermitian.sub
+      (posSemidef_conj_of_posSemidef hM hZ).isHermitian
+  have h_delta : ∀ δ : ℝ, 0 < δ → Z * kuboAndoMeanPSD g X Y * Z ≤
+      kuboAndoMean g (Z * X * Z + δ • 1) (Z * Y * Z + δ • 1) := fun δ hδ ↦ by
+    have hlim_prod : ∀ {M : Matrix n n ℂ},
+        Tendsto (fun ε : ℝ ↦ (Z + ε • 1) * (M + ε • 1) * (Z + ε • 1)) (𝓝[>] 0) (𝓝 (Z * M * Z)) :=
+      fun {M} ↦ ((tendsto_add_smul_one (A := Z)).mul (tendsto_add_smul_one (A := M))).mul
+        (tendsto_add_smul_one (A := Z))
+    have hle_ev : ∀ᶠ ε in 𝓝[>] (0 : ℝ),
+        (Z + ε • 1) * kuboAndoMean g (X + ε • 1) (Y + ε • 1) * (Z + ε • 1) ≤
+          kuboAndoMean g (Z * X * Z + δ • 1) (Z * Y * Z + δ • 1) := by
+      filter_upwards [self_mem_nhdsWithin,
+        eventually_le_add_smul_one_of_tendsto (hH hX) (hlim_prod (M := X)) hδ,
+        eventually_le_add_smul_one_of_tendsto (hH hY) (hlim_prod (M := Y)) hδ] with ε hε hleX hleY
+      have hZε := posDef_add_pos_smul_one hZ hε
+      rw [mul_kuboAndoMean_mul_eq_of_posDef g (posDef_add_pos_smul_one hX hε)
+        (posDef_add_pos_smul_one hY hε) hZε]
+      exact kuboAndoMean_mono hg (posDef_conj_hermitian hZε (posDef_add_pos_smul_one hX hε))
+        (posDef_add_pos_smul_one hZXZ_psd hδ)
+        (posDef_conj_hermitian hZε (posDef_add_pos_smul_one hY hε))
+        (posDef_add_pos_smul_one hZYZ_psd hδ) hleX hleY
+    exact le_of_tendsto_le hle_ev hLHS_lim
+      (tendsto_const_nhds (x := kuboAndoMean g (Z * X * Z + δ • 1) (Z * Y * Z + δ • 1)))
+  refine le_of_tendsto_le (Eventually.mono self_mem_nhdsWithin fun δ hδ ↦ h_delta δ hδ)
+    (tendsto_const_nhds (x := Z * kuboAndoMeanPSD g X Y * Z))
+    (tendsto_kuboAndoMean_add_smul_one hg hZXZ_psd hZYZ_psd)
+
+/-- Positive semidefinite transformer inequality `Z * kuboAndoMean g X Y * Z ≤
+kuboAndoMeanPSD g (Z * X * Z) (Z * Y * Z)` for positive definite `X, Y` and arbitrary positive
+semidefinite `Z` (including singular `Z`). -/
+theorem mul_kuboAndoMean_mul_le {g : ℝ → ℝ} (hg : IsKuboAndoRepFun g) {X Y Z : Matrix n n ℂ}
+    (hX : X.PosDef) (hY : Y.PosDef) (hZ : Z.PosSemidef) :
+    Z * kuboAndoMean g X Y * Z ≤ kuboAndoMeanPSD g (Z * X * Z) (Z * Y * Z) := by
+  rw [← kuboAndoMeanPSD_eq_kuboAndoMean hg hX hY]
+  exact mul_kuboAndoMeanPSD_mul_le hg hX.posSemidef hY.posSemidef hZ
+
+/-- Concrete `2 × 2` witness confirming strict PSD transformer inequality for singular `Z`. -/
+theorem exists_strict_mul_kuboAndoMean_mul_lt_fin_two :
+    ∃ (g : ℝ → ℝ) (X Y Z : Matrix (Fin 2) (Fin 2) ℂ),
+      IsKuboAndoRepFun g ∧ X.PosDef ∧ Y.PosDef ∧ Z.PosSemidef ∧ ¬ Z.PosDef ∧
+      Z * kuboAndoMean g X Y * Z ≤ kuboAndoMeanPSD g (Z * X * Z) (Z * Y * Z) ∧
+      Z * kuboAndoMean g X Y * Z ≠ kuboAndoMeanPSD g (Z * X * Z) (Z * Y * Z) := by
+  let g : ℝ → ℝ := fun t ↦ t ^ ((1 : ℝ) / 2)
+  have hg : IsKuboAndoRepFun g := isKuboAndoRepFun_rpow ⟨by norm_num, by norm_num⟩
+  let U : Matrix (Fin 2) (Fin 2) ℂ := (1 / 5 : ℂ) • Matrix.of ![![(3 : ℂ), 4], ![-4, 3]]
+  have hUH : Uᴴ = (1 / 5 : ℂ) • Matrix.of ![![(3 : ℂ), -4], ![4, 3]] := by
+    ext i j; fin_cases i <;> fin_cases j <;> simp [U]
+  have hUUH : U * Uᴴ = 1 := by rw [hUH]; ext i j; fin_cases i <;> fin_cases j <;>
+    simp [U, Matrix.mul_apply, Fin.sum_univ_two] <;> norm_num
+  have hUHU : Uᴴ * U = 1 := mul_eq_one_comm.mp hUUH
+  let D : Matrix (Fin 2) (Fin 2) ℂ := diagonal ![(1 : ℂ), 4]
+  have hD_pd : D.PosDef := PosDef.diagonal fun i ↦ by fin_cases i <;> norm_num
+  let Y : Matrix (Fin 2) (Fin 2) ℂ := U * D * Uᴴ
+  have hY_pd : Y.PosDef := (show Y = (Uᴴ)ᴴ * D * Uᴴ by rw [conjTranspose_conjTranspose]) ▸
+    hD_pd.conjTranspose_mul_mul_same fun x y hxy ↦ by
+      calc x = U *ᵥ (Uᴴ *ᵥ x) := by rw [Matrix.mulVec_mulVec, hUUH, Matrix.one_mulVec]
+        _ = y := by rw [hxy, Matrix.mulVec_mulVec, hUUH, Matrix.one_mulVec]
+  let Z : Matrix (Fin 2) (Fin 2) ℂ := diagonal ![(1 : ℂ), 0]
+  have hZ_psd : Z.PosSemidef := PosSemidef.diagonal fun i ↦ by fin_cases i <;> norm_num
+  have hZ_not_pd : ¬ Z.PosDef := fun hZ ↦ by
+    have h1 := (RCLike.pos_iff.mp (hZ.dotProduct_mulVec_pos (x := ![(0 : ℂ), 1])
+      (by intro h; have := congrFun h 1; simp at this))).1
+    simp [Z, dotProduct, mulVec] at h1
+  have hsqrt_Y : kuboAndoMean g 1 Y = U * diagonal ![(1 : ℂ), 2] * Uᴴ := by
+    have hc : cfc g Y = U * cfc g D * Uᴴ := by
+      simpa [conjTranspose_conjTranspose, Y] using cfc_unitary_conj (D := D) (U := Uᴴ)
+        hD_pd.isHermitian (by simpa using hUUH) (by simpa using hUHU) g
+    have hcfcD : cfc g D = diagonal ![(1 : ℂ), 2] := by
+      rw [show D = diagonal ![((1 : ℝ) : ℂ), ((4 : ℝ) : ℂ)] by simp [D], cfc_diagonal_fin_two]
+      ext i j; fin_cases i <;> fin_cases j <;> simp [g]
+      norm_num [show (4 : ℝ) = 2 ^ 2 by norm_num]
+    rw [kuboAndoMean_def, inv_one, CFC.sqrt_one, Matrix.one_mul, Matrix.mul_one, Matrix.one_mul,
+      Matrix.mul_one, hc, hcfcD]
+  have hLHS00 : (Z * kuboAndoMean g 1 Y * Z) 0 0 = (41 / 25 : ℂ) := by
+    rw [hsqrt_Y, hUH]; simp [Z, U, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_two]
+    norm_num
+  have hY00 : Y 0 0 = (73 / 25 : ℂ) := by dsimp [Y]; rw [hUH]; simp [D, U, Matrix.mul_apply,
+    Matrix.vecMul, dotProduct, Fin.sum_univ_two]; norm_num
+  have hZXZ_eq : Z * (1 : Matrix (Fin 2) (Fin 2) ℂ) * Z = diagonal ![((1 : ℝ) : ℂ), 0] := by
+    ext i j; fin_cases i <;> fin_cases j <;> simp [Z]
+  have hZYZ_eq : Z * Y * Z = diagonal ![((73 / 25 : ℝ) : ℂ), 0] := by ext i j; fin_cases i <;>
+    fin_cases j <;> simp [Z, Matrix.mul_apply, Fin.sum_univ_two, hY00]
+  have hRHS00 : (kuboAndoMeanPSD g (Z * 1 * Z) (Z * Y * Z)) 0 0 = (Real.sqrt (73 / 25) : ℂ) := by
+    have hlim00 := (continuous_apply 0).continuousAt.tendsto.comp
+      ((continuous_apply 0).continuousAt.tendsto.comp (tendsto_kuboAndoMean_add_smul_one hg
+        (posSemidef_conj_of_posSemidef PosDef.one.posSemidef hZ_psd)
+        (posSemidef_conj_of_posSemidef hY_pd.posSemidef hZ_psd)))
+    have heq_eps : ∀ ε : ℝ, 0 < ε → (kuboAndoMean g (Z * 1 * Z + ε • 1) (Z * Y * Z + ε • 1)) 0 0 =
+        ((Real.sqrt ((1 + ε)⁻¹ * (73 / 25 + ε)) * (1 + ε) : ℝ) : ℂ) := fun ε hε ↦ by
+      have hdiag : ∀ x : ℝ, diagonal ![(x : ℂ), 0] + ε • (1 : Matrix (Fin 2) (Fin 2) ℂ) =
+          diagonal ![((x + ε : ℝ) : ℂ), ((ε : ℝ) : ℂ)] := fun x ↦ by
+        ext i j; fin_cases i <;> fin_cases j <;> simp [Complex.real_smul]
+      have hAinv : (diagonal ![((1 + ε : ℝ) : ℂ), ((ε : ℝ) : ℂ)])⁻¹ =
+          diagonal ![(((1 + ε)⁻¹ : ℝ) : ℂ), ((ε⁻¹ : ℝ) : ℂ)] := Matrix.inv_eq_right_inv <| by
+        have h1e : (1 + (ε : ℂ)) ≠ 0 := by exact_mod_cast (by linarith : (1 + ε : ℝ) ≠ 0)
+        have he0 : (ε : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hε.ne'
+        ext i j; fin_cases i <;> fin_cases j <;> simp [mul_inv_cancel₀ h1e, mul_inv_cancel₀ he0]
+      have hsqrt_diag : ∀ a b : ℝ, 0 ≤ a → 0 ≤ b → CFC.sqrt (diagonal ![(a : ℂ), (b : ℂ)]) =
+          diagonal ![(Real.sqrt a : ℂ), (Real.sqrt b : ℂ)] := fun a b ha hb ↦ by
+        rw [CFC.sqrt_eq_rpow, CFC.rpow_eq_cfc_real (PosSemidef.diagonal fun i ↦ by
+          fin_cases i <;> exact Complex.nonneg_iff.mpr ⟨by assumption, rfl⟩).nonneg,
+          cfc_diagonal_fin_two]; simp [Real.sqrt_eq_rpow]
+      rw [kuboAndoMean_def, hZXZ_eq, hZYZ_eq, hdiag 1, hdiag (73 / 25), hAinv,
+        hsqrt_diag (1 + ε) ε (by linarith) hε.le,
+        hsqrt_diag (1 + ε)⁻¹ ε⁻¹ (inv_nonneg.mpr (by linarith)) (inv_nonneg.mpr hε.le)]
+      have hdm : ∀ a b : ℝ, 0 < a → (Real.sqrt a)⁻¹ * b * (Real.sqrt a)⁻¹ = a⁻¹ * b := fun a b ha ↦
+        by rw [mul_comm (Real.sqrt a)⁻¹, mul_assoc, ← mul_inv, Real.mul_self_sqrt ha.le, mul_comm]
+      have h0c := congrArg ((↑) : ℝ → ℂ) (hdm (1 + ε) (73 / 25 + ε) (by linarith))
+      push_cast at h0c
+      have h1c := congrArg ((↑) : ℝ → ℂ) ((hdm ε ε hε).trans (inv_mul_cancel₀ hε.ne'))
+      push_cast at h1c
+      have hsand' : diagonal ![(Real.sqrt (1 + ε)⁻¹ : ℂ), (Real.sqrt ε⁻¹ : ℂ)] *
+          diagonal ![((73 / 25 + ε : ℝ) : ℂ), ((ε : ℝ) : ℂ)] *
+          diagonal ![(Real.sqrt (1 + ε)⁻¹ : ℂ), (Real.sqrt ε⁻¹ : ℂ)] =
+          diagonal ![(((1 + ε)⁻¹ * (73 / 25 + ε) : ℝ) : ℂ), ((1 : ℝ) : ℂ)] := by
+        ext i j; fin_cases i <;> fin_cases j <;> simp [Real.sqrt_inv, h0c, h1c]
+      have h2c := congrArg ((↑) : ℝ → ℂ) <| show Real.sqrt (1 + ε) *
+          ((1 + ε)⁻¹ * (73 / 25 + ε)) ^ (2⁻¹ : ℝ) * Real.sqrt (1 + ε) =
+          Real.sqrt ((1 + ε)⁻¹ * (73 / 25 + ε)) * (1 + ε) by
+        rw [show (2⁻¹ : ℝ) = 1 / 2 by norm_num, ← Real.sqrt_eq_rpow,
+          mul_comm (Real.sqrt (1 + ε)), mul_assoc, Real.mul_self_sqrt (by linarith)]
+      push_cast at h2c
+      rw [hsand', cfc_diagonal_fin_two]; simp [g, Matrix.mul_apply, Fin.sum_univ_two, h2c]
+    have hcont_rhs : Tendsto (fun ε : ℝ ↦
+        ((Real.sqrt ((1 + ε)⁻¹ * (73 / 25 + ε)) * (1 + ε) : ℝ) : ℂ))
+        (𝓝[>] 0) (𝓝 (Real.sqrt (73 / 25) : ℂ)) := by
+      convert (by fun_prop (disch := norm_num) : ContinuousAt (fun ε : ℝ ↦
+        ((Real.sqrt ((1 + ε)⁻¹ * (73 / 25 + ε)) * (1 + ε) : ℝ) : ℂ))
+        0).continuousWithinAt.tendsto using 2; simp
+    exact tendsto_nhds_unique hlim00
+      (hcont_rhs.congr' (Eventually.mono self_mem_nhdsWithin fun ε hε ↦ (heq_eps ε hε).symm))
+  refine ⟨g, 1, Y, Z, hg, PosDef.one, hY_pd, hZ_psd, hZ_not_pd,
+    mul_kuboAndoMean_mul_le hg PosDef.one hY_pd hZ_psd, fun heq ↦ ?_⟩
+  have h00 := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℂ ↦ (M 0 0).re) heq
+  rw [hLHS00, hRHS00] at h00
+  have hsq := congrArg (· ^ 2) (by simpa using h00 : (41 / 25 : ℝ) = Real.sqrt (73 / 25))
+  rw [Real.sq_sqrt (by norm_num)] at hsq; norm_num at hsq
+
 /-- Coincidence of `kuboAndoMean (fun x ↦ x ^ q) X Y` with `weightedGeometricMean q X Y` on
 positive definite matrices for every real exponent `q`. -/
 theorem kuboAndoMean_rpow_eq_weightedGeometricMean {X Y : Matrix n n ℂ}
     (hX : X.PosDef) (hY : Y.PosDef) (q : ℝ) :
     kuboAndoMean (fun x : ℝ ↦ x ^ q) X Y = weightedGeometricMean q X Y := by
-  have hsand := posDef_conj_hermitian (hX.rpow_posDef (-(1 : ℝ) / 2)) hY
-  have hsqrt_inv : CFC.sqrt X⁻¹ = X ^ (-(1 : ℝ) / 2) := by
-    rw [CFC.sqrt_eq_rpow, ← hX.rpow_neg, neg_div]
-  rw [kuboAndoMean_def, weightedGeometricMean_def, hsqrt_inv, CFC.sqrt_eq_rpow,
-    CFC.rpow_eq_cfc_real hsand.posSemidef.nonneg]
+  have hsand := posDef_conj_hermitian (hX.rpow_posDef (-(1 / 2 : ℝ))) hY
+  rw [kuboAndoMean_def, weightedGeometricMean_def, CFC.sqrt_eq_rpow, CFC.sqrt_eq_rpow,
+    ← hX.rpow_neg, neg_div, CFC.rpow_eq_cfc_real hsand.posSemidef.nonneg]
 
 end BivariateKuboAndoMean
-
 end Papers.arxiv_2308_06478

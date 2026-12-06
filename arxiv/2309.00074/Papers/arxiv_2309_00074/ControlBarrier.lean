@@ -31,8 +31,9 @@ in `Papers.arxiv_2309_00074.ExtendedCBF`.
 - Compiled source: `2023_cdc.tex` (Section III,
   `arXiv:2309.00074v1`):
   - Eqs. (7)–(10): `controlSystemField`, `closedLoopField`, `scalarInputMap`, `safeSet`,
-    `safeBoundary`, `IsSafeClosedLoop`, `IsSafeClosedLoopOn`, `lieDerivF`, `lieDerivG`,
-    `scalarLieDerivG`, `barrierDeriv`, `locallyLipschitz_closedLoopField`.
+    `safeBoundary`, `IsSafeClosedLoop`, `IsSafeClosedLoopOn`, `IsSafeTimeClosedLoop`,
+    `IsSafeTimeClosedLoopOn`, `lieDerivF`, `lieDerivG`, `scalarLieDerivG`, `barrierDeriv`,
+    `locallyLipschitz_closedLoopField`.
   - Theorem 1: `nagumo_safety_sufficiency`,
     `nagumo_safety_necessity`, `nagumo_safety_iff`.
   - Definition 1:
@@ -141,6 +142,51 @@ theorem isSafeClosedLoopOn_def (f : E → E) (g : E → (U →L[ℝ] E)) (k : E 
     {Ω S : Set E} : IsSafeClosedLoopOn f g k Ω S ↔ ∀ x₀ ∈ S, ∀ x : ℝ → E,
       ODE.IsGlobalForwardODESol (closedLoopField f g k) Ω x₀ x → ∀ t, 0 ≤ t → x t ∈ S :=
   Iff.rfl
+
+/-- Domain-relative closed-loop safety of `S` inside `Ω` for a time-varying control-affine
+system `x'(t) = f t (x t) + g (x t) (k t (x t))`. -/
+def IsSafeTimeClosedLoopOn (f : ℝ → E → E) (g : E → (U →L[ℝ] E)) (k : ℝ → E → U)
+    (Ω S : Set E) : Prop :=
+  ∀ x₀ ∈ S, ∀ x : ℝ → E,
+    ODE.IsGlobalODESolutionIci (fun t z ↦ f t z + g z (k t z)) x₀ x →
+    (∀ t ∈ Ici (0 : ℝ), x t ∈ Ω) → ∀ t, 0 ≤ t → x t ∈ S
+theorem isSafeTimeClosedLoopOn_def (f : ℝ → E → E) (g : E → (U →L[ℝ] E)) (k : ℝ → E → U)
+    (Ω S : Set E) : IsSafeTimeClosedLoopOn f g k Ω S = (∀ x₀ ∈ S, ∀ x : ℝ → E,
+      ODE.IsGlobalODESolutionIci (fun t z ↦ f t z + g z (k t z)) x₀ x →
+      (∀ t ∈ Ici (0 : ℝ), x t ∈ Ω) → ∀ t, 0 ≤ t → x t ∈ S) := by
+  rw [IsSafeTimeClosedLoopOn]
+@[grind =] theorem isSafeTimeClosedLoopOn_iff {f : ℝ → E → E} {g : E → (U →L[ℝ] E)}
+    {k : ℝ → E → U} {Ω S : Set E} : IsSafeTimeClosedLoopOn f g k Ω S ↔
+      ∀ x₀ ∈ S, ∀ x : ℝ → E,
+        ODE.IsGlobalODESolutionIci (fun t z ↦ f t z + g z (k t z)) x₀ x →
+        (∀ t ∈ Ici (0 : ℝ), x t ∈ Ω) → ∀ t, 0 ≤ t → x t ∈ S := by
+  rw [IsSafeTimeClosedLoopOn]
+
+/-- Global closed-loop safety of `S` for a time-varying control-affine system on `Set.univ`. -/
+def IsSafeTimeClosedLoop (f : ℝ → E → E) (g : E → (U →L[ℝ] E)) (k : ℝ → E → U) (S : Set E) :
+    Prop := IsSafeTimeClosedLoopOn f g k Set.univ S
+theorem isSafeTimeClosedLoop_def (f : ℝ → E → E) (g : E → (U →L[ℝ] E)) (k : ℝ → E → U)
+    (S : Set E) : IsSafeTimeClosedLoop f g k S = IsSafeTimeClosedLoopOn f g k Set.univ S := by
+  rw [IsSafeTimeClosedLoop]
+@[grind =] theorem isSafeTimeClosedLoop_iff {f : ℝ → E → E} {g : E → (U →L[ℝ] E)}
+    {k : ℝ → E → U} {S : Set E} : IsSafeTimeClosedLoop f g k S ↔ ∀ x₀ ∈ S, ∀ x : ℝ → E,
+      ODE.IsGlobalODESolutionIci (fun t z ↦ f t z + g z (k t z)) x₀ x → ∀ t, 0 ≤ t → x t ∈ S := by
+  simp [IsSafeTimeClosedLoop, isSafeTimeClosedLoopOn_iff]
+
+theorem isSafeClosedLoopOn_iff_isSafeTimeClosedLoopOn {f : E → E} {g : E → (U →L[ℝ] E)}
+    {k : E → U} {Ω S : Set E} :
+    IsSafeClosedLoopOn f g k Ω S ↔ IsSafeTimeClosedLoopOn (fun _ ↦ f) g (fun _ ↦ k) Ω S := by
+  simp only [isSafeClosedLoopOn_iff, isSafeTimeClosedLoopOn_iff,
+    ODE.isGlobalForwardODESol_iff_isGlobalODESolutionIci]
+  constructor <;> intro h x₀ hx₀ x hsol
+  · intro hΩ t ht; exact h x₀ hx₀ x ⟨hsol, hΩ⟩ t ht
+  · exact h x₀ hx₀ x hsol.1 hsol.2
+
+theorem isSafeClosedLoop_iff_isSafeTimeClosedLoop {f : E → E} {g : E → (U →L[ℝ] E)}
+    {k : E → U} {S : Set E} :
+    IsSafeClosedLoop f g k S ↔ IsSafeTimeClosedLoop (fun _ ↦ f) g (fun _ ↦ k) S := by
+  rw [IsSafeClosedLoop, ODE.IsForwardInvariant, ← isSafeClosedLoopOn_def,
+    isSafeClosedLoopOn_iff_isSafeTimeClosedLoopOn, isSafeTimeClosedLoop_def]
 
 /-- Drift Lie derivative $L_f h(x) = \nabla h(x) f(x)$. -/
 noncomputable def lieDerivF (h : E → ℝ) (f : E → E) (x : E) : ℝ := fderiv ℝ h x (f x)

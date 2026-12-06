@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wenxiong Chen, Lingwei Ma, "Gibbons'
-   conjecture for entire solutions of master equations", arXiv:2304.07888,
+   conjecture for entire solutions of master equations", arXiv:2304.07888 (v1),
    https://arxiv.org/abs/2304.07888, DOI: https://doi.org/10.1142/s0219199724500305. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -47,23 +47,22 @@ standard Lean axioms:
 
 ## Main declarations
 
-* `Papers.«arxiv-2304.07888».halfSpaceWitnessU`,
-  `Papers.«arxiv-2304.07888».halfSpaceWitnessF`.
-* `Papers.«arxiv-2304.07888».halfSpaceWitnessU_pos`,
-  `Papers.«arxiv-2304.07888».halfSpaceWitnessU_eq_zero`,
-  `Papers.«arxiv-2304.07888».halfSpaceWitnessU_lt_one`,
-  `Papers.«arxiv-2304.07888».halfSpaceWitnessU_nonneg`,
-  `Papers.«arxiv-2304.07888».bddAbove_halfSpaceWitnessU`,
-  `Papers.«arxiv-2304.07888».continuous_halfSpaceWitnessU`,
-  `Papers.«arxiv-2304.07888».isLocalParabolicHolder_halfSpaceWitnessU`,
-  `Papers.«arxiv-2304.07888».antitone_halfSpaceWitnessF`.
-* `Papers.«arxiv-2304.07888».masterOperator_halfSpaceWitnessU`.
-* `Papers.«arxiv-2304.07888».corollary_1_5_nonvacuity`.
+* `Papers.arxiv_2304_07888.halfSpaceWitnessU`,
+  `Papers.arxiv_2304_07888.halfSpaceWitnessF`.
+* `Papers.arxiv_2304_07888.halfSpaceWitnessU_pos`,
+  `Papers.arxiv_2304_07888.halfSpaceWitnessU_eq_zero`,
+  `Papers.arxiv_2304_07888.halfSpaceWitnessU_lt_one`,
+  `Papers.arxiv_2304_07888.halfSpaceWitnessU_nonneg`,
+  `Papers.arxiv_2304_07888.bddAbove_halfSpaceWitnessU`,
+  `Papers.arxiv_2304_07888.continuous_halfSpaceWitnessU`,
+  `Papers.arxiv_2304_07888.isLocalParabolicHolder_halfSpaceWitnessU`,
+  `Papers.arxiv_2304_07888.antitone_halfSpaceWitnessF`.
+* `Papers.arxiv_2304_07888.masterOperator_halfSpaceWitnessU`.
+* `Papers.arxiv_2304_07888.corollary_1_5_nonvacuity`.
 
 ## Source correspondence
 
-* Corollary 1.5 (`\label{Application}`, `\eqref{AP1}`–`\eqref{AP3}`): `main.tex:590-606`,
-  `943-993`.
+* Corollary 1.5 (Eq. (1.19), Eq. (4.9)–Eq. (4.10)): `main.tex:590-606`, `943-993`.
 -/
 
 public section

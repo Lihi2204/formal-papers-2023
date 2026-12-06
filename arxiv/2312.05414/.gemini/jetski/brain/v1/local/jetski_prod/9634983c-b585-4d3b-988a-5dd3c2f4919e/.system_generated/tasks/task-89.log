@@ -1,0 +1,218 @@
+1574 Papers/arxiv_2312_05414/MeasureConvergence.lean
+✖ [7260/7261] Building Papers.arxiv_2312_05414.MeasureConvergence (5.8s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2312_05414/MeasureConvergence.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2312_05414/MeasureConvergence.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2312_05414/MeasureConvergence.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2312_05414/MeasureConvergence.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2312_05414/MeasureConvergence.setup.json --json
+error: Papers/arxiv_2312_05414/MeasureConvergence.lean:957:6: `MeasureTheory.Measure.smul_apply` has been deprecated: Use `smul_apply` instead
+
+Note: The updated constant is in a different namespace. Dot notation may need to be changed (e.g., from `x.smul_apply` to `smul_apply x`).
+
+Hint: Replace the deprecated name:
+  M̵e̵a̵s̵u̵r̵e̵.̵s̵m̵u̵l̵_̵a̵p̵p̵l̵y̵s̲m̲u̲l̲_̲a̲p̲p̲l̲y̲
+error: Papers/arxiv_2312_05414/MeasureConvergence.lean:957:26: `MeasureTheory.Measure.smul_apply` has been deprecated: Use `smul_apply` instead
+
+Note: The updated constant is in a different namespace. Dot notation may need to be changed (e.g., from `x.smul_apply` to `smul_apply x`).
+
+Hint: Replace the deprecated name:
+  M̵e̵a̵s̵u̵r̵e̵.̵s̵m̵u̵l̵_̵a̵p̵p̵l̵y̵s̲m̲u̲l̲_̲a̲p̲p̲l̲y̲
+error: Papers/arxiv_2312_05414/MeasureConvergence.lean:1176:70: invalid `▸` notation, argument
+  h
+has type
+  ?m.58
+equality expected
+error: Papers/arxiv_2312_05414/MeasureConvergence.lean:1181:68: invalid `▸` notation, argument
+  h
+has type
+  ?m.109
+equality expected
+error: Papers/arxiv_2312_05414/MeasureConvergence.lean:1238:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+error: Papers/arxiv_2312_05414/MeasureConvergence.lean:1255:6: `MeasureTheory.Measure.smul_apply` has been deprecated: Use `smul_apply` instead
+
+Note: The updated constant is in a different namespace. Dot notation may need to be changed (e.g., from `x.smul_apply` to `smul_apply x`).
+
+Hint: Replace the deprecated name:
+  M̵e̵a̵s̵u̵r̵e̵.̵s̵m̵u̵l̵_̵a̵p̵p̵l̵y̵s̲m̲u̲l̲_̲a̲p̲p̲l̲y̲
+error: Papers/arxiv_2312_05414/MeasureConvergence.lean:1255:78: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ?a • ?b
+in the target expression
+  r • ∑ i ∈ s, (μ i) A = ∑ i ∈ s, (r • μ i) A
+
+α : Type u_1
+ι : Type u_2
+inst✝ : MeasurableSpace α
+r : ℝ≥0
+s : Finset ι
+μ : ι → Measure α
+A : Set α
+a✝ : MeasurableSet A
+⊢ r • ∑ i ∈ s, (μ i) A = ∑ i ∈ s, (r • μ i) A
+error: Papers/arxiv_2312_05414/MeasureConvergence.lean:1264:15: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  (3 ^ ?m.148)⁻¹ * 3 ^ ?m.148
+in the target expression
+  (3 ^ (j + 1))⁻¹ * ((3 ^ (n - j - 1))⁻¹ * 3 ^ (n - j - 1 + (j + 1) - j - 1)) = (3 ^ (j + 1))⁻¹
+
+j n : ℕ
+hj : j < n
+hsplit : n = n - j - 1 + (j + 1)
+h3 : 3 ≠ 0
+⊢ (3 ^ (j + 1))⁻¹ * ((3 ^ (n - j - 1))⁻¹ * 3 ^ (n - j - 1 + (j + 1) - j - 1)) = (3 ^ (j + 1))⁻¹
+error: Papers/arxiv_2312_05414/MeasureConvergence.lean:1300:13: `MeasureTheory.VectorMeasure.smul_apply` has been deprecated: Use `smul_apply` instead
+
+Note: The updated constant is in a different namespace. Dot notation may need to be changed (e.g., from `x.smul_apply` to `smul_apply x`).
+
+Hint: Replace the deprecated name:
+  V̵e̵c̵t̵o̵r̵M̵e̵a̵s̵u̵r̵e̵.̵s̵m̵u̵l̵_̵a̵p̵p̵l̵y̵s̲m̲u̲l̲_̲a̲p̲p̲l̲y̲
+error: Papers/arxiv_2312_05414/MeasureConvergence.lean:1301:39: `MeasureTheory.Measure.smul_apply` has been deprecated: Use `smul_apply` instead
+
+Note: The updated constant is in a different namespace. Dot notation may need to be changed (e.g., from `x.smul_apply` to `smul_apply x`).
+
+Hint: Replace the deprecated name:
+  M̵e̵a̵s̵u̵r̵e̵.̵s̵m̵u̵l̵_̵a̵p̵p̵l̵y̵s̲m̲u̲l̲_̲a̲p̲p̲l̲y̲
+error: Papers/arxiv_2312_05414/MeasureConvergence.lean:1292:71: unsolved goals
+n : ℕ
+this✝¹ : IsFiniteMeasure (polyRootMeasure (Polynomial.map (algebraMap ℤ ℂ) (polyM n)))
+this✝ : IsFiniteMeasure (muPosMeasure n)
+this : IsFiniteMeasure diracInfty
+hdeg : (Polynomial.map (algebraMap ℤ ℂ) (polyM n)).natDegree = 3 ^ n
+s : Set (OnePoint ℂ)
+hs : MeasurableSet s
+h3 : 3 ^ n ≠ 0
+⊢ ((polyRootMeasure (Polynomial.map (algebraMap ℤ ℂ) (polyM n))) s).toReal - (↑(3 ^ n) • diracInfty s).toReal =
+    3 ^ n *
+      (((1 / 3 ^ n) • (polyRootMeasure (Polynomial.map (algebraMap ℤ ℂ) (polyM n))) s).toReal - (diracInfty s).toReal)
+error: Papers/arxiv_2312_05414/MeasureConvergence.lean:1301:39: This simp argument is unused:
+  Measure.smul_apply
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [VectorMeasure.smul_apply, sub_apply, Measure.toSignedMeasure_apply_measurable hs, measureReal_def,
+    muPosMeasure_def, smul_eq_mul, ENNReal.toReal_mul, ENNReal.coe_toReal, NNReal.coe_div, NNReal.coe_one,
+    NNReal.coe_pow, NNReal.coe_natCast, NNReal.coe_ofNat]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2312_05414/MeasureConvergence.lean:1302:4: This simp argument is unused:
+  ENNReal.toReal_mul
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [VectorMeasure.smul_apply, sub_apply, Measure.toSignedMeasure_apply_measurable hs, measureReal_def,
+    muPosMeasure_def, Measure.smul_apply, smul_eq_mul, ENNReal.coe_toReal, NNReal.coe_div, NNReal.coe_one,
+    NNReal.coe_pow, NNReal.coe_natCast, NNReal.coe_ofNat]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2312_05414/MeasureConvergence.lean:1302:24: This simp argument is unused:
+  ENNReal.coe_toReal
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [VectorMeasure.smul_apply, sub_apply, Measure.toSignedMeasure_apply_measurable hs, measureReal_def,
+    muPosMeasure_def, Measure.smul_apply, smul_eq_mul, ENNReal.toReal_mul, NNReal.coe_div, NNReal.coe_one,
+    NNReal.coe_pow, NNReal.coe_natCast, NNReal.coe_ofNat]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2312_05414/MeasureConvergence.lean:1302:44: This simp argument is unused:
+  NNReal.coe_div
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [VectorMeasure.smul_apply, sub_apply, Measure.toSignedMeasure_apply_measurable hs, measureReal_def,
+    muPosMeasure_def, Measure.smul_apply, smul_eq_mul, ENNReal.toReal_mul, ENNReal.coe_toReal, NNReal.coe_one,
+    NNReal.coe_pow, NNReal.coe_natCast, NNReal.coe_ofNat]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2312_05414/MeasureConvergence.lean:1302:60: This simp argument is unused:
+  NNReal.coe_one
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [VectorMeasure.smul_apply, sub_apply, Measure.toSignedMeasure_apply_measurable hs, measureReal_def,
+    muPosMeasure_def, Measure.smul_apply, smul_eq_mul, ENNReal.toReal_mul, ENNReal.coe_toReal, NNReal.coe_div,
+    NNReal.coe_pow, NNReal.coe_natCast, NNReal.coe_ofNat]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2312_05414/MeasureConvergence.lean:1302:76: This simp argument is unused:
+  NNReal.coe_pow
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [VectorMeasure.smul_apply, sub_apply, Measure.toSignedMeasure_apply_measurable hs, measureReal_def,
+    muPosMeasure_def, Measure.smul_apply, smul_eq_mul, ENNReal.toReal_mul, ENNReal.coe_toReal, NNReal.coe_div,
+    NNReal.coe_one, NNReal.coe_natCast, NNReal.coe_ofNat]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2312_05414/MeasureConvergence.lean:1303:4: This simp argument is unused:
+  NNReal.coe_natCast
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [VectorMeasure.smul_apply, sub_apply, Measure.toSignedMeasure_apply_measurable hs, measureReal_def,
+    muPosMeasure_def, Measure.smul_apply, smul_eq_mul, ENNReal.toReal_mul, ENNReal.coe_toReal, NNReal.coe_div,
+    NNReal.coe_one, NNReal.coe_pow, NNReal.coe_ofNat]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2312_05414/MeasureConvergence.lean:1303:24: This simp argument is unused:
+  NNReal.coe_ofNat
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [VectorMeasure.smul_apply, sub_apply, Measure.toSignedMeasure_apply_measurable hs, measureReal_def,
+    muPosMeasure_def, Measure.smul_apply, smul_eq_mul, ENNReal.toReal_mul, ENNReal.coe_toReal, NNReal.coe_div,
+    NNReal.coe_one, NNReal.coe_pow, NNReal.coe_natCast]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2312_05414/MeasureConvergence.lean:1380:42: failed to synthesize instance of type class
+  IsFiniteMeasure (diracSphere 0)
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+error: Papers/arxiv_2312_05414/MeasureConvergence.lean:1383:50: Tactic `rewrite` failed: motive is not type correct:
+  fun _a ↦
+    ((1 / (4 * 3 ^ n)) •
+          ((have this := ⋯;
+            have this_1 := isFiniteMeasure_diracInfty;
+            (polyRootMeasure (ratPartitionFun ℂ n).num).toSignedMeasure - (↑(4 * 3 ^ n) • diracInfty).toSignedMeasure) -
+            have this := ⋯;
+            have this_1 := isFiniteMeasure_diracInfty;
+            _a.toSignedMeasure - (↑(3 ^ n) • diracInfty).toSignedMeasure))
+        s =
+      (have this := ⋯;
+        have this_1 := isFiniteMeasure_zetaNeg;
+        (zetaPosMeasure n).toSignedMeasure - zetaNegMeasure.toSignedMeasure)
+        s
+Error: invalid have declaration, term
+  isFiniteMeasure_polyRootMeasure (ratPartitionFun ℂ n).denom
+has type
+  IsFiniteMeasure (polyRootMeasure (ratPartitionFun ℂ n).denom)
+but is expected to have type
+  IsFiniteMeasure _a
+
+Explanation: The rewrite tactic rewrites an expression 'e' using an equality 'a = b' by the following process. First, it looks for all 'a' in 'e'. Second, it tries to abstract these occurrences of 'a' to create a function 'm := fun _a => ...', called the *motive*, with the property that 'm a' is definitionally equal to 'e'. Third, we observe that 'congrArg' implies that 'm a = m b', which can be used with lemmas such as 'Eq.mpr' to change the goal. However, if 'e' depends on specific properties of 'a', then the motive 'm' might not typecheck.
+
+Possible solutions: use rewrite's 'occs' configuration option to limit which occurrences are rewritten, or use 'simp' or 'conv' mode, which have strategies for certain kinds of dependencies (these tactics can handle proofs and 'Decidable' instances whose types depend on the rewritten term, and 'simp' can apply user-defined '@[congr]' theorems as well).
+
+n : ℕ
+this✝³ : IsFiniteMeasure (polyRootMeasure (ratPartitionFun ℂ n).num)
+this✝² : IsFiniteMeasure (polyRootMeasure (ratPartitionFun ℂ n).denom)
+this✝¹ : IsFiniteMeasure (zetaPosMeasure n)
+this✝ : IsFiniteMeasure zetaNegMeasure
+this : IsFiniteMeasure diracInfty
+hnum_deg : (ratPartitionFun ℂ n).num.natDegree = 4 * 3 ^ n
+hden_eq : (ratPartitionFun ℂ n).denom = X ^ 3 ^ n
+hden_deg : (ratPartitionFun ℂ n).denom.natDegree = 3 ^ n
+hden_roots : polyRootMeasure (ratPartitionFun ℂ n).denom = ↑(3 ^ n) • diracSphere 0
+s : Set (OnePoint ℂ)
+hs : MeasurableSet s
+h0_ne_top : (diracSphere 0) s ≠ ∞
+hinf_ne_top : diracInfty s ≠ ∞
+⊢ ((1 / (4 * 3 ^ n)) •
+        ((have this := ⋯;
+          have this_1 := isFiniteMeasure_diracInfty;
+          (polyRootMeasure (ratPartitionFun ℂ n).num).toSignedMeasure - (↑(4 * 3 ^ n) • diracInfty).toSignedMeasure) -
+          have this := ⋯;
+          have this_1 := isFiniteMeasure_diracInfty;
+          (polyRootMeasure (ratPartitionFun ℂ n).denom).toSignedMeasure - (↑(3 ^ n) • diracInfty).toSignedMeasure))
+      s =
+    (have this := ⋯;
+      have this_1 := isFiniteMeasure_zetaNeg;
+      (zetaPosMeasure n).toSignedMeasure - zetaNegMeasure.toSignedMeasure)
+      s
+error: Papers/arxiv_2312_05414/MeasureConvergence.lean:1575:0: This file is 1575 lines long, but the limit is 1500.
+
+You can extend the allowed length of the file using `set_option linter.style.longFile 1700`.
+You can completely disable this linter by setting the length limit to `0`.
+
+Note: This linter can be disabled with `set_option linter.style.longFile 0`
+Some required targets logged failures:
+- Papers.arxiv_2312_05414.MeasureConvergence
+error: build failed

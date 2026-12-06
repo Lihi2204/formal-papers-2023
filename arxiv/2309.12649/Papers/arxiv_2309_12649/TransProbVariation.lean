@@ -18,7 +18,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 Derivative $P'_{N, i+1}(s)$ and total variation quantity
 $\beta_N(i, \theta) = \int_0^\theta |P'_{N, i+1}(s)|\,\mathrm{d}s + P_{N, i+1}(\theta)$
-appearing in the Lévy-type contraction proof (`Theorem \ref{th.3.1}`, eqs. `(3.14)`–`(3.15)`):
+appearing in the Lévy-type contraction proof (`Theorem 3.1`, eqs. `(3.14)`–`(3.15)`):
 
 - `Papers.arxiv_2309_12649.renyiTransProbDeriv`, `Papers.arxiv_2309_12649.renyiTransProbVar`
 - `renyiTransProbVar_eq_of_eq_two`, `renyiTransProbVar_eq_of_three_le`,
@@ -27,7 +27,7 @@ appearing in the Lévy-type contraction proof (`Theorem \ref{th.3.1}`, eqs. `(3.
 ## Source correspondence
 
 In `arXiv:2309.12649v1`:
-- Section 3, `Theorem \ref{th.3.1}` proof, eqs. `(3.14)`–`(3.15)` (lines 600–690):
+- Section 3, `Theorem 3.1` proof, eqs. `(3.14)`–`(3.15)` (lines 600–690):
   `renyiTransProbDeriv`, `renyiTransProbVar`, `renyiTransProbVar_eq_of_eq_two`,
   `renyiTransProbVar_eq_of_three_le`, `renyiTransProbVar_le_of_lt`, `renyiTransProbVar_le`.
 
@@ -49,6 +49,7 @@ namespace Papers.arxiv_2309_12649
 
 /-- Derivative $P'_{N, i+1}(s) = \frac{i - N + 1}{(s + i)^2} - \frac{i - N + 2}{(s + i + 1)^2}$
 for $s \ge 0$ and $i \ge N$. -/
+@[nolint defsWithUnderscore]
 def renyiTransProbDeriv (N i : ℕ) (s : ℝ) : ℝ :=
   ((i : ℝ) - (N : ℝ) + 1) / (s + (i : ℝ)) ^ 2 -
     ((i : ℝ) - (N : ℝ) + 2) / (s + (i : ℝ) + 1) ^ 2
@@ -59,6 +60,7 @@ theorem renyiTransProbDeriv_def (N i : ℕ) (s : ℝ) :
 
 /-- Variation quantity $\beta_N(i, \theta) = \int_0^\theta |P'_{N, i+1}(s)|\,\mathrm{d}s +
 P_{N, i+1}(\theta)$ from eq. `(3.14)`. -/
+@[nolint defsWithUnderscore]
 def renyiTransProbVar (N i : ℕ) (θ : ℝ) : ℝ :=
   (∫ s in (0 : ℝ)..θ, |renyiTransProbDeriv N i s|) + renyiTransProb N (i + 1) θ
 theorem renyiTransProbVar_def (N i : ℕ) (θ : ℝ) :

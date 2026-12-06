@@ -136,10 +136,12 @@ theorem exists_anisotropic_ashtekar_adm_witness :
 
 /-- Open regular locus `{z | coordPhi z.1 ≠ 0 ∧ ∀ m, 0 < coordArea m z.1}` where effective
 Hamiltonians and their vector fields are smooth (`C¹`). -/
+@[nolint defsWithUnderscore]
 def regularLocus : Set BianchiIMatterPhaseSpace :=
   {z | coordPhi z.1 ≠ 0 ∧ ∀ m, 0 < coordArea m z.1}
 
 /-- Open positive-scalar regular locus `{z | 0 < coordPhi z.1 ∧ ∀ m, 0 < coordArea m z.1}`. -/
+@[nolint defsWithUnderscore]
 def posPhiLocus : Set BianchiIMatterPhaseSpace :=
   {z | 0 < coordPhi z.1 ∧ ∀ m, 0 < coordArea m z.1}
 
@@ -981,80 +983,89 @@ private lemma polyTerm_neg_bounds {μ x p : ℝ} (hμ : 0 < μ) (hp : 0 < p) (hx
   have hc2 : p * (-(μ * x / 2) / μ) = -(p * x / 2) := by field_simp [hμ.ne']
   exact ⟨by rw [← hc1]; gcongr, by rw [← hc2]; gcongr⟩
 
-private lemma secV_polyTermA_bounds :
+private lemma secV_polyTermA_bounds {Δ : ℝ} (hΔ : 0 < Δ) (hΔle : Δ ≤ 36) :
     let p : Fin 3 → ℝ := ![1000, 2000, 3000];
-    let g0 := polyTermA 1 (-(13 / 100 : ℝ)) (p 0);
-    let g1 := polyTermA 1 (-(12 / 100 : ℝ)) (p 1);
+    let g0 := polyTermA Δ (-(13 / 100 : ℝ)) (p 0);
+    let g1 := polyTermA Δ (-(12 / 100 : ℝ)) (p 1);
     -130 ≤ g0 ∧ g0 ≤ -65 ∧ -240 ≤ g1 ∧ g1 ≤ -120 ∧
-      162000 ≤ p 2 ^ ((3 : ℝ) / 2) / Real.sqrt 1 := by
+      27000 ≤ p 2 ^ ((3 : ℝ) / 2) / Real.sqrt Δ := by
   intro p g0 g1
   have hPi : (2 : ℝ) ≤ Real.pi := Real.two_le_pi
-  have hb0 := polyTerm_neg_bounds (muBarA_pos one_pos (by norm_num : (0 : ℝ) < 1000))
+  have hb0 := polyTerm_neg_bounds (muBarA_pos hΔ (by norm_num : (0 : ℝ) < 1000))
     (by norm_num : (0 : ℝ) < 1000) (by norm_num : (0 : ℝ) ≤ 13 / 100) (by
-      rw [muBarA_def, Real.sqrt_div (by norm_num), Real.sqrt_one]
-      have : (31 : ℝ) ≤ Real.sqrt 1000 := (Real.le_sqrt' (by norm_num)).mpr (by norm_num)
-      have : 1 / Real.sqrt 1000 ≤ 1 / 31 := by gcongr
+      have hmu : muBarA Δ 1000 ≤ 1 := by
+        rw [muBarA_def]
+        exact Real.sqrt_le_one.mpr ((div_le_one (by norm_num)).mpr (by linarith))
       nlinarith)
-  have hb1 := polyTerm_neg_bounds (muBarA_pos one_pos (by norm_num : (0 : ℝ) < 2000))
+  have hb1 := polyTerm_neg_bounds (muBarA_pos hΔ (by norm_num : (0 : ℝ) < 2000))
     (by norm_num : (0 : ℝ) < 2000) (by norm_num : (0 : ℝ) ≤ 12 / 100) (by
-      rw [muBarA_def, Real.sqrt_div (by norm_num), Real.sqrt_one]
-      have : (44 : ℝ) ≤ Real.sqrt 2000 := (Real.le_sqrt' (by norm_num)).mpr (by norm_num)
-      have : 1 / Real.sqrt 2000 ≤ 1 / 44 := by gcongr
+      have hmu : muBarA Δ 2000 ≤ 1 := by
+        rw [muBarA_def]
+        exact Real.sqrt_le_one.mpr ((div_le_one (by norm_num)).mpr (by linarith))
       nlinarith)
-  have hM2 : 162000 ≤ p 2 ^ ((3 : ℝ) / 2) / Real.sqrt 1 := by
-    change 162000 ≤ (3000 : ℝ) ^ ((3 : ℝ) / 2) / Real.sqrt 1
-    rw [Real.sqrt_one, div_one, show (3 : ℝ) / 2 = 1 + 1 / 2 by norm_num,
-      Real.rpow_add (by norm_num), Real.rpow_one, ← Real.sqrt_eq_rpow]
-    have : (54 : ℝ) ≤ Real.sqrt 3000 := (Real.le_sqrt' (by norm_num)).mpr (by norm_num)
-    linarith
-  change -130 ≤ polyTermA 1 (-(13 / 100 : ℝ)) 1000 ∧
-    polyTermA 1 (-(13 / 100 : ℝ)) 1000 ≤ -65 ∧
-    -240 ≤ polyTermA 1 (-(12 / 100 : ℝ)) 2000 ∧
-    polyTermA 1 (-(12 / 100 : ℝ)) 2000 ≤ -120 ∧ _
+  have hM2 : 27000 ≤ p 2 ^ ((3 : ℝ) / 2) / Real.sqrt Δ := by
+    change 27000 ≤ (3000 : ℝ) ^ ((3 : ℝ) / 2) / Real.sqrt Δ
+    have hnum : (162000 : ℝ) ≤ (3000 : ℝ) ^ ((3 : ℝ) / 2) := by
+      rw [show (3 : ℝ) / 2 = 1 + 1 / 2 by norm_num, Real.rpow_add (by norm_num),
+        Real.rpow_one, ← Real.sqrt_eq_rpow]
+      have : (54 : ℝ) ≤ Real.sqrt 3000 := (Real.le_sqrt' (by norm_num)).mpr (by norm_num)
+      linarith
+    have hsqrt_pos : 0 < Real.sqrt Δ := Real.sqrt_pos.mpr hΔ
+    have hsqrt_le : Real.sqrt Δ ≤ 6 := Real.sqrt_le_iff.mpr ⟨by norm_num, by linarith⟩
+    calc (27000 : ℝ) = 162000 / 6 := by norm_num
+      _ ≤ (3000 : ℝ) ^ ((3 : ℝ) / 2) / Real.sqrt Δ :=
+          div_le_div₀ (by positivity) hnum hsqrt_pos hsqrt_le
+  change -130 ≤ polyTermA Δ (-(13 / 100 : ℝ)) 1000 ∧
+    polyTermA Δ (-(13 / 100 : ℝ)) 1000 ≤ -65 ∧
+    -240 ≤ polyTermA Δ (-(12 / 100 : ℝ)) 2000 ∧
+    polyTermA Δ (-(12 / 100 : ℝ)) 2000 ≤ -120 ∧ _
   rw [polyTermA_def, polyTermA_def]
   exact ⟨by linarith [hb0.1], by linarith [hb0.2], by linarith [hb1.1], by linarith [hb1.2], hM2⟩
 
-private lemma secV_polyTermB_bounds :
+private lemma secV_polyTermB_bounds {Δ : ℝ} (hΔ : 0 < Δ) (hΔle : Δ ≤ 36) :
     let p : Fin 3 → ℝ := ![1000, 2000, 3000];
     let c : Fin 3 → ℝ := ![-(13 / 100 : ℝ), -(12 / 100 : ℝ), 0];
-    let g0 := polyTermB 1 c p 0; let g1 := polyTermB 1 c p 1;
+    let g0 := polyTermB Δ c p 0; let g1 := polyTermB Δ c p 1;
     -130 ≤ g0 ∧ g0 ≤ -65 ∧ -240 ≤ g1 ∧ g1 ≤ -120 ∧
-      77000 ≤ Real.sqrt (p 0 * p 1 * p 2 / 1) := by
+      12800 ≤ Real.sqrt (p 0 * p 1 * p 2 / Δ) := by
   intro p c g0 g1
   have hp : ∀ m, 0 < p m := fun m ↦ by fin_cases m <;> norm_num [p]
   have hPi : (2 : ℝ) ≤ Real.pi := Real.two_le_pi
-  have hV_lo : (77000 : ℝ) ≤ Real.sqrt (p 0 * p 1 * p 2 / 1) := by
-    rw [show (p 0 * p 1 * p 2 / 1 : ℝ) = 6000000000 by norm_num [p]]
-    exact (Real.le_sqrt' (by norm_num)).mpr (by norm_num)
-  have hb0 := polyTerm_neg_bounds (muBarB_pos one_pos hp 0) (hp 0)
+  have hV_lo : (12800 : ℝ) ≤ Real.sqrt (p 0 * p 1 * p 2 / Δ) := by
+    rw [show (p 0 * p 1 * p 2 / Δ : ℝ) = 6000000000 / Δ by norm_num [p]]
+    exact (Real.le_sqrt' (by norm_num)).mpr ((le_div_iff₀ hΔ).mpr (by nlinarith))
+  have hb0 := polyTerm_neg_bounds (muBarB_pos hΔ hp 0) (hp 0)
     (by norm_num : (0 : ℝ) ≤ 13 / 100) (by
-      have hle : muBarB 1 (p 0) (p 1) (p 2) 0 ≤ 1 / 77 := by
-        rw [muBarB_zero]; change Real.sqrt (1 * 1000 / (2000 * 3000)) ≤ 1 / 77
-        exact (Real.sqrt_le_left (by norm_num)).mpr (by norm_num)
+      have hle : muBarB Δ (p 0) (p 1) (p 2) 0 ≤ 1 := by
+        rw [muBarB_zero]
+        exact Real.sqrt_le_one.mpr ((div_le_one (by norm_num [p])).mpr (by norm_num [p]; linarith))
       nlinarith)
-  have hb1 := polyTerm_neg_bounds (muBarB_pos one_pos hp 1) (hp 1)
+  have hb1 := polyTerm_neg_bounds (muBarB_pos hΔ hp 1) (hp 1)
     (by norm_num : (0 : ℝ) ≤ 12 / 100) (by
-      have hle : muBarB 1 (p 0) (p 1) (p 2) 1 ≤ 1 / 38 := by
-        rw [muBarB_one]; change Real.sqrt (1 * 2000 / (1000 * 3000)) ≤ 1 / 38
-        exact (Real.sqrt_le_left (by norm_num)).mpr (by norm_num)
+      have hle : muBarB Δ (p 0) (p 1) (p 2) 1 ≤ 1 := by
+        rw [muBarB_one]
+        exact Real.sqrt_le_one.mpr ((div_le_one (by norm_num [p])).mpr (by norm_num [p]; linarith))
       nlinarith)
-  change -130 ≤ polyTermB 1 c p 0 ∧ polyTermB 1 c p 0 ≤ -65 ∧
-    -240 ≤ polyTermB 1 c p 1 ∧ polyTermB 1 c p 1 ≤ -120 ∧ _
+  change -130 ≤ polyTermB Δ c p 0 ∧ polyTermB Δ c p 0 ≤ -65 ∧
+    -240 ≤ polyTermB Δ c p 1 ∧ polyTermB Δ c p 1 ≤ -120 ∧ _
   rw [polyTermB_def, polyTermB_def]
-  change -130 ≤ 1000 * (Real.sin (muBarB 1 (p 0) (p 1) (p 2) 0 * -(13 / 100)) / _) ∧
-    1000 * (Real.sin (muBarB 1 (p 0) (p 1) (p 2) 0 * -(13 / 100)) / _) ≤ -65 ∧
-    -240 ≤ 2000 * (Real.sin (muBarB 1 (p 0) (p 1) (p 2) 1 * -(12 / 100)) / _) ∧
-    2000 * (Real.sin (muBarB 1 (p 0) (p 1) (p 2) 1 * -(12 / 100)) / _) ≤ -120 ∧ _
+  change -130 ≤ 1000 * (Real.sin (muBarB Δ (p 0) (p 1) (p 2) 0 * -(13 / 100)) / _) ∧
+    1000 * (Real.sin (muBarB Δ (p 0) (p 1) (p 2) 0 * -(13 / 100)) / _) ≤ -65 ∧
+    -240 ≤ 2000 * (Real.sin (muBarB Δ (p 0) (p 1) (p 2) 1 * -(12 / 100)) / _) ∧
+    2000 * (Real.sin (muBarB Δ (p 0) (p 1) (p 2) 1 * -(12 / 100)) / _) ≤ -120 ∧ _
   have hp0 : p 0 = 1000 := rfl; have hp1 : p 1 = 2000 := rfl
   simp only [hp0, hp1] at hb0 hb1 ⊢
   exact ⟨by linarith [hb0.1], by linarith [hb0.2], by linarith [hb1.1], by linarith [hb1.2], hV_lo⟩
 
 /-- **Section V on-shell initial data `(a)–(d)` in `\bar{\mu}_A`**:
-all four initial-condition regimes (`LQC (1, 0)`, `BDT (1.5, 0)`, `BDT (1, +5.5e-5)`,
-`BDT (1, -5.5e-5)` with `ω = 2×10⁵`) at `c₀ = -0.13`, `c₁ = -0.12`, `p = (1000, 2000, 3000)`,
-`P_Φ = 0` admit exact on-shell phase-space points with nonvanishing `𝒢_I`, hence each launches a
-local nonsingular ODE integral curve via `exists_integralCurve_singularityAvoidanceA`. -/
-theorem sectionV_initial_conditions_muA :
+for any `0 < Δ ≤ 36` and `γ ≠ 0` with `|γ| ≤ 1` (covering both unit parameters `γ = Δ = 1` and
+standard LQC values `γ ≈ 0.2375, Δ = 4π√3 γ`), all four initial-condition regimes (`LQC (1, 0)`,
+`BDT (1.5, 0)`, `BDT (1, +5.5e-5)`, `BDT (1, -5.5e-5)` with `ω = 2×10⁵`) at `c₀ = -0.13`,
+`c₁ = -0.12`, `p = (1000, 2000, 3000)`, `P_Φ = 0` admit exact on-shell phase-space points; whenever
+`1/5 ≤ |γ|`, all three invariants `𝒢_I` are nonzero, launching local nonsingular ODE integral curves
+via `exists_integralCurve_singularityAvoidanceA`. -/
+theorem sectionV_initial_conditions_muA {γ Δ : ℝ} (hΔ : 0 < Δ) (hΔle : Δ ≤ 36)
+    (hγ : γ ≠ 0) (hγhi : |γ| ≤ 1) :
     let p : Fin 3 → ℝ := ![1000, 2000, 3000];
     let cases : Fin 4 → ℝ × ℝ × ℝ :=
       ![(200000, 1, 0), (200000, 3 / 2, 0),
@@ -1063,100 +1074,120 @@ theorem sectionV_initial_conditions_muA :
       coordConn 0 z.1 = -(13 / 100 : ℝ) ∧ coordConn 1 z.1 = -(12 / 100 : ℝ) ∧
       (∀ m, coordArea m z.1 = p m) ∧
       coordPhi z.1 = (cases k).2.1 ∧ coordPiMatterPhi z = 0 ∧
-      (bianchiIMatterSymplecticForm one_ne_zero).poissonBracket
+      (bianchiIMatterSymplecticForm hγ).poissonBracket
           (fun w : BianchiIMatterPhaseSpace ↦ coordPhi w.1)
-          (effectiveHamiltonianA (cases k).1 1 1) z /
+          (effectiveHamiltonianA (cases k).1 γ Δ) z /
         Real.sqrt (p 0 * p 1 * p 2) = (cases k).2.2 ∧
-      effectiveHamiltonianA (cases k).1 1 1 z = 0 ∧
-      ∀ i : Fin 3, mathcalGA 1 (coordConn i z.1) (coordArea i z.1) ≠ 0 := by
+      effectiveHamiltonianA (cases k).1 γ Δ z = 0 ∧
+      ((1 / 5 : ℝ) ≤ |γ| →
+        ∀ i : Fin 3, mathcalGA Δ (coordConn i z.1) (coordArea i z.1) ≠ 0) := by
   intro p cases k
   have hp : ∀ m, 0 < p m := fun m ↦ by fin_cases m <;> norm_num [p]
-  have hB := secV_polyTermA_bounds
+  have hB := secV_polyTermA_bounds hΔ hΔle
   dsimp only [p] at hB
   rcases hB with ⟨hg0_lo, hg0_hi, hg1_lo, hg1_hi, hM2⟩
-  set g0 := polyTermA 1 (-(13 / 100 : ℝ)) (p 0)
-  set g1 := polyTermA 1 (-(12 / 100 : ℝ)) (p 1)
+  set g0 := polyTermA Δ (-(13 / 100 : ℝ)) (p 0)
+  set g1 := polyTermA Δ (-(12 / 100 : ℝ)) (p 1)
   have hGsum_lt : g0 + g1 ≤ -185 := by linarith
   have hGsum_gt : -370 ≤ g0 + g1 := by linarith
   have hGprod_lo : 7800 ≤ g0 * g1 := by nlinarith
   have hGprod_hi : g0 * g1 ≤ 31200 := by nlinarith
+  have hγsq : γ ^ 2 ≤ 1 := by
+    rw [← sq_abs γ]
+    nlinarith [abs_nonneg γ]
   have hAmp_aux : ∀ φdot : ℝ, φdot ^ 2 ≤ (11 / 200000 : ℝ) ^ 2 →
-      |((1 ^ 2 * (3 + 2 * (200000 : ℝ)) / 4) * (p 0 * p 1 * p 2) * φdot ^ 2 +
-        (1 ^ 2 * (cases k).2.1 / 2) * 0 ^ 2 - g0 * g1) / (g0 + g1)| ≤
-      p 2 ^ ((3 : ℝ) / 2) / Real.sqrt 1 := by
+      |((γ ^ 2 * (3 + 2 * (200000 : ℝ)) / 4) * (p 0 * p 1 * p 2) * φdot ^ 2 +
+        (γ ^ 2 * (cases k).2.1 / 2) * 0 ^ 2 - g0 * g1) / (g0 + g1)| ≤
+      p 2 ^ ((3 : ℝ) / 2) / Real.sqrt Δ := by
     intro φdot hφsq
-    have hnum_abs : |((1 ^ 2 * (3 + 2 * (200000 : ℝ)) / 4) * (p 0 * p 1 * p 2) * φdot ^ 2 +
-        (1 ^ 2 * (cases k).2.1 / 2) * 0 ^ 2 - g0 * g1)| ≤ 1850000 := by
+    have hnum_abs : |((γ ^ 2 * (3 + 2 * (200000 : ℝ)) / 4) * (p 0 * p 1 * p 2) * φdot ^ 2 +
+        (γ ^ 2 * (cases k).2.1 / 2) * 0 ^ 2 - g0 * g1)| ≤ 1850000 := by
       have hProd : (p 0 * p 1 * p 2 : ℝ) = 6000000000 := by norm_num [p]
       rw [hProd, abs_le]
-      have h1 : (0 : ℝ) ≤ (1 ^ 2 * (3 + 2 * (200000 : ℝ)) / 4) * 6000000000 * φdot ^ 2 := by
+      have h1 : (0 : ℝ) ≤ (γ ^ 2 * (3 + 2 * (200000 : ℝ)) / 4) * 6000000000 * φdot ^ 2 := by
         positivity
-      have h2 : (1 ^ 2 * (3 + 2 * (200000 : ℝ)) / 4) * 6000000000 * φdot ^ 2 ≤
-          (1 ^ 2 * (3 + 2 * (200000 : ℝ)) / 4) * 6000000000 * (11 / 200000 : ℝ) ^ 2 := by
+      have h2 : (γ ^ 2 * (3 + 2 * (200000 : ℝ)) / 4) * 6000000000 * φdot ^ 2 ≤
+          ((1 : ℝ) * (3 + 2 * (200000 : ℝ)) / 4) * 6000000000 * (11 / 200000 : ℝ) ^ 2 := by
         gcongr
       constructor <;> linarith
     rw [abs_div]
     have hden_abs : (185 : ℝ) ≤ |g0 + g1| := by rw [abs_of_neg (by linarith)]; linarith
-    calc |((1 ^ 2 * (3 + 2 * (200000 : ℝ)) / 4) * (p 0 * p 1 * p 2) * φdot ^ 2 +
-            (1 ^ 2 * (cases k).2.1 / 2) * 0 ^ 2 - g0 * g1)| / |g0 + g1|
+    calc |((γ ^ 2 * (3 + 2 * (200000 : ℝ)) / 4) * (p 0 * p 1 * p 2) * φdot ^ 2 +
+            (γ ^ 2 * (cases k).2.1 / 2) * 0 ^ 2 - g0 * g1)| / |g0 + g1|
         ≤ 1850000 / 185 := div_le_div₀ (by norm_num) hnum_abs (by norm_num) hden_abs
-      _ ≤ p 2 ^ ((3 : ℝ) / 2) / Real.sqrt 1 := by linarith
+      _ ≤ p 2 ^ ((3 : ℝ) / 2) / Real.sqrt Δ := by linarith
   have hβ : 3 + 2 * (cases k).1 ≠ 0 := by fin_cases k <;> norm_num [cases]
   have hφ : (cases k).2.1 ≠ 0 := by fin_cases k <;> norm_num [cases]
   have hω : (cases k).1 = 200000 := by fin_cases k <;> rfl
   have hφdot : (cases k).2.2 ^ 2 ≤ (11 / 200000 : ℝ) ^ 2 := by fin_cases k <;> norm_num [cases]
   obtain ⟨z, hc0, hc1, hpEq, hφEq, hPΦ, hVel, hHam⟩ :=
-    exists_onShell_muA one_pos one_ne_zero hβ hφ hp (by linarith : g0 + g1 ≠ 0)
+    exists_onShell_muA hΔ hγ hβ hφ hp (by linarith : g0 + g1 ≠ 0)
       (by rw [hω]; exact hAmp_aux _ hφdot)
-  refine ⟨z, hc0, hc1, hpEq, hφEq, hPΦ, hVel, hHam, fun i ↦ ?_⟩
+  refine ⟨z, hc0, hc1, hpEq, hφEq, hPΦ, hVel, hHam, fun hγlo i ↦ ?_⟩
   rcases fin3_cases_loc i with rfl | rfl | rfl
   · rw [mathcalGA_def, hc0, hpEq 0]; change g0 ≠ 0; linarith
   · rw [mathcalGA_def, hc1, hpEq 1]; change g1 ≠ 0; linarith
-  · have hS : polyTermA 1 (coordConn 0 z.1) (coordArea 0 z.1) +
-        polyTermA 1 (coordConn 1 z.1) (coordArea 1 z.1) +
-        polyTermA 1 (coordConn 2 z.1) (coordArea 2 z.1) +
-        1 * coordPiPhi z.1 * coordPhi z.1 =
-        ((1 * (3 + 2 * (cases k).1) / 2) * Real.sqrt (p 0 * p 1 * p 2)) * (cases k).2.2 := by
-      have hPB := poissonBracket_phi_effectiveHamiltonianA one_pos one_ne_zero hβ
+  · have hS : polyTermA Δ (coordConn 0 z.1) (coordArea 0 z.1) +
+        polyTermA Δ (coordConn 1 z.1) (coordArea 1 z.1) +
+        polyTermA Δ (coordConn 2 z.1) (coordArea 2 z.1) +
+        γ * coordPiPhi z.1 * coordPhi z.1 =
+        ((γ * (3 + 2 * (cases k).1) / 2) * Real.sqrt (p 0 * p 1 * p 2)) * (cases k).2.2 := by
+      have hPB := poissonBracket_phi_effectiveHamiltonianA hΔ hγ hβ
         (by rw [hφEq]; exact hφ) (fun m ↦ by rw [hpEq m]; exact hp m)
       dsimp only at hPB; rw [hPB] at hVel
       have hSqrt0 : Real.sqrt (p 0 * p 1 * p 2) ≠ 0 :=
         (Real.sqrt_pos.mpr (mul_pos (mul_pos (hp 0) (hp 1)) (hp 2))).ne'
-      field_simp [hβ, hSqrt0] at hVel ⊢; linarith
+      field_simp [hγ, hβ, hSqrt0] at hVel ⊢; linarith
     intro hG2
     rw [mathcalGA_def] at hG2
     rw [effectiveHamiltonianA_def, hS, hG2, hc0, hc1, hpEq 0, hpEq 1, hφEq, hPΦ] at hHam
-    change -(1 / (1 ^ 2 * (cases k).2.1)) * (g0 * g1 + g1 * 0 + g0 * 0) +
-      1 / ((3 + 2 * (cases k).1) * 1 ^ 2 * (cases k).2.1) *
-        ((1 * (3 + 2 * (cases k).1) / 2 * Real.sqrt (p 0 * p 1 * p 2)) *
+    change -(1 / (γ ^ 2 * (cases k).2.1)) * (g0 * g1 + g1 * 0 + g0 * 0) +
+      1 / ((3 + 2 * (cases k).1) * γ ^ 2 * (cases k).2.1) *
+        ((γ * (3 + 2 * (cases k).1) / 2 * Real.sqrt (p 0 * p 1 * p 2)) *
           (cases k).2.2) ^ 2 + 0 ^ 2 / 2 = 0 at hHam
     have hSqrtSq : Real.sqrt (p 0 * p 1 * p 2) ^ 2 = p 0 * p 1 * p 2 :=
       Real.sq_sqrt (mul_pos (mul_pos (hp 0) (hp 1)) (hp 2)).le
     have hProd : (p 0 * p 1 * p 2 : ℝ) = 6000000000 := by norm_num [p]
     have hZ : -(g0 * g1) +
-        (3 + 2 * (cases k).1) / 4 * (p 0 * p 1 * p 2) * (cases k).2.2 ^ 2 = 0 := by
-      have hM : (-(1 / (1 ^ 2 * (cases k).2.1)) * (g0 * g1 + g1 * 0 + g0 * 0) +
-          1 / ((3 + 2 * (cases k).1) * 1 ^ 2 * (cases k).2.1) *
-            ((1 * (3 + 2 * (cases k).1) / 2 * Real.sqrt (p 0 * p 1 * p 2)) *
-              (cases k).2.2) ^ 2 + 0 ^ 2 / 2) * (1 ^ 2 * (cases k).2.1) = 0 := by
+        γ ^ 2 * ((3 + 2 * (cases k).1) / 4 * (p 0 * p 1 * p 2) * (cases k).2.2 ^ 2) = 0 := by
+      have hM : (-(1 / (γ ^ 2 * (cases k).2.1)) * (g0 * g1 + g1 * 0 + g0 * 0) +
+          1 / ((3 + 2 * (cases k).1) * γ ^ 2 * (cases k).2.1) *
+            ((γ * (3 + 2 * (cases k).1) / 2 * Real.sqrt (p 0 * p 1 * p 2)) *
+              (cases k).2.2) ^ 2 + 0 ^ 2 / 2) * (γ ^ 2 * (cases k).2.1) = 0 := by
         rw [hHam, zero_mul]
-      have hM2 : -(g0 * g1) + (3 + 2 * (cases k).1) / 4 *
-          (Real.sqrt (p 0 * p 1 * p 2) ^ 2) * (cases k).2.2 ^ 2 = 0 := by
-        calc -(g0 * g1) + (3 + 2 * (cases k).1) / 4 *
-              (Real.sqrt (p 0 * p 1 * p 2) ^ 2) * (cases k).2.2 ^ 2
-            = _ := by field_simp [hβ, hφ]; ring
+      have hM2 : -(g0 * g1) + γ ^ 2 * ((3 + 2 * (cases k).1) / 4 *
+          (Real.sqrt (p 0 * p 1 * p 2) ^ 2) * (cases k).2.2 ^ 2) = 0 := by
+        calc -(g0 * g1) + γ ^ 2 * ((3 + 2 * (cases k).1) / 4 *
+              (Real.sqrt (p 0 * p 1 * p 2) ^ 2) * (cases k).2.2 ^ 2)
+            = _ := by field_simp [hγ, hβ, hφ]; ring
           _ = 0 := hM
       rwa [hSqrtSq] at hM2
-    have hBal : (3 + 2 * (cases k).1) / 4 * (p 0 * p 1 * p 2) * (cases k).2.2 ^ 2 = g0 * g1 := by
-      linarith
-    fin_cases k <;> simp only [cases, hProd] at hBal <;> norm_num at hBal <;>
-      (try rcases hBal with h0 | h1) <;> linarith
+    have hBal : γ ^ 2 * ((3 + 2 * (cases k).1) / 4 * (p 0 * p 1 * p 2) * (cases k).2.2 ^ 2) =
+        g0 * g1 := by linarith
+    have hγsq_lo : (1 / 25 : ℝ) ≤ γ ^ 2 := by
+      rw [← sq_abs γ]
+      nlinarith
+    fin_cases k <;> simp only [cases, hProd] at hBal
+    · norm_num at hBal; rcases hBal with h0 | h1 <;> linarith
+    · norm_num at hBal; rcases hBal with h0 | h1 <;> linarith
+    · have hK : (1 / 25 : ℝ) * ((3 + 2 * (200000 : ℝ)) / 4 * 6000000000 *
+          (11 / 200000 : ℝ) ^ 2) ≤
+          γ ^ 2 * ((3 + 2 * (200000 : ℝ)) / 4 * 6000000000 * (11 / 200000 : ℝ) ^ 2) := by
+        gcongr
+      norm_num at hBal hK; linarith
+    · have hK : (1 / 25 : ℝ) * ((3 + 2 * (200000 : ℝ)) / 4 * 6000000000 *
+          (-(11 / 200000 : ℝ)) ^ 2) ≤
+          γ ^ 2 * ((3 + 2 * (200000 : ℝ)) / 4 * 6000000000 * (-(11 / 200000 : ℝ)) ^ 2) := by
+        gcongr
+      norm_num at hBal hK; linarith
 
 /-- **Section V on-shell initial data `(a)–(d)` in `\bar{\mu}_B`**:
-all four regimes (`LQC (1, 0)`, `BDT (1.5, 0)`, `BDT (1, +5.5e-5)`, `BDT (1, -5.5e-5)` with
-`ω = 2×10⁵`) at `c₀ = -0.13`, `c₁ = -0.12`, `p = (1000, 2000, 3000)`, `P_Φ = 0` admit exact
-on-shell phase-space points in `\bar{\mu}_B`. -/
-theorem sectionV_initial_conditions_muB :
+for any `0 < Δ ≤ 36` and `γ ≠ 0` with `|γ| ≤ 1` (covering both unit parameters `γ = Δ = 1` and
+standard LQC values `γ ≈ 0.2375, Δ = 4π√3 γ`), all four regimes (`LQC (1, 0)`, `BDT (1.5, 0)`,
+`BDT (1, +5.5e-5)`, `BDT (1, -5.5e-5)` with `ω = 2×10⁵`) at `c₀ = -0.13`, `c₁ = -0.12`,
+`p = (1000, 2000, 3000)`, `P_Φ = 0` admit exact on-shell phase-space points in `\bar{\mu}_B`. -/
+theorem sectionV_initial_conditions_muB {γ Δ : ℝ} (hΔ : 0 < Δ) (hΔle : Δ ≤ 36)
+    (hγ : γ ≠ 0) (hγhi : |γ| ≤ 1) :
     let p : Fin 3 → ℝ := ![1000, 2000, 3000];
     let cases : Fin 4 → ℝ × ℝ × ℝ :=
       ![(200000, 1, 0), (200000, 3 / 2, 0),
@@ -1165,35 +1196,38 @@ theorem sectionV_initial_conditions_muB :
       coordConn 0 z.1 = -(13 / 100 : ℝ) ∧ coordConn 1 z.1 = -(12 / 100 : ℝ) ∧
       (∀ m, coordArea m z.1 = p m) ∧
       coordPhi z.1 = (cases k).2.1 ∧ coordPiMatterPhi z = 0 ∧
-      (bianchiIMatterSymplecticForm one_ne_zero).poissonBracket
+      (bianchiIMatterSymplecticForm hγ).poissonBracket
           (fun w : BianchiIMatterPhaseSpace ↦ coordPhi w.1)
-          (effectiveHamiltonianB (cases k).1 1 1) z /
+          (effectiveHamiltonianB (cases k).1 γ Δ) z /
         Real.sqrt (p 0 * p 1 * p 2) = (cases k).2.2 ∧
-      effectiveHamiltonianB (cases k).1 1 1 z = 0 := by
+      effectiveHamiltonianB (cases k).1 γ Δ z = 0 := by
   intro p cases k
   have hp : ∀ m, 0 < p m := fun m ↦ by fin_cases m <;> norm_num [p]
-  have hB := secV_polyTermB_bounds
+  have hB := secV_polyTermB_bounds hΔ hΔle
   dsimp only [p] at hB
   rcases hB with ⟨hg0_lo, hg0_hi, hg1_lo, hg1_hi, hM2⟩
-  set g0 := polyTermB 1 ![-(13 / 100 : ℝ), -(12 / 100 : ℝ), 0] p 0
-  set g1 := polyTermB 1 ![-(13 / 100 : ℝ), -(12 / 100 : ℝ), 0] p 1
+  set g0 := polyTermB Δ ![-(13 / 100 : ℝ), -(12 / 100 : ℝ), 0] p 0
+  set g1 := polyTermB Δ ![-(13 / 100 : ℝ), -(12 / 100 : ℝ), 0] p 1
   have hGsum_lt : g0 + g1 ≤ -185 := by linarith
   have hβ : 3 + 2 * (cases k).1 ≠ 0 := by fin_cases k <;> norm_num [cases]
   have hφ : (cases k).2.1 ≠ 0 := by fin_cases k <;> norm_num [cases]
   have hω : (cases k).1 = 200000 := by fin_cases k <;> rfl
   have hφdot : (cases k).2.2 ^ 2 ≤ (11 / 200000 : ℝ) ^ 2 := by fin_cases k <;> norm_num [cases]
-  have hAmp : |((1 ^ 2 * (3 + 2 * (cases k).1) / 4) * (p 0 * p 1 * p 2) * (cases k).2.2 ^ 2 +
-      (1 ^ 2 * (cases k).2.1 / 2) * 0 ^ 2 - g0 * g1) / (g0 + g1)| ≤
-      Real.sqrt (p 0 * p 1 * p 2 / 1) := by
+  have hγsq : γ ^ 2 ≤ 1 := by
+    rw [← sq_abs γ]
+    nlinarith [abs_nonneg γ]
+  have hAmp : |((γ ^ 2 * (3 + 2 * (cases k).1) / 4) * (p 0 * p 1 * p 2) * (cases k).2.2 ^ 2 +
+      (γ ^ 2 * (cases k).2.1 / 2) * 0 ^ 2 - g0 * g1) / (g0 + g1)| ≤
+      Real.sqrt (p 0 * p 1 * p 2 / Δ) := by
     rw [hω]
-    have hnum_abs : |((1 ^ 2 * (3 + 2 * (200000 : ℝ)) / 4) * (p 0 * p 1 * p 2) *
-        (cases k).2.2 ^ 2 + (1 ^ 2 * (cases k).2.1 / 2) * 0 ^ 2 - g0 * g1)| ≤ 1850000 := by
+    have hnum_abs : |((γ ^ 2 * (3 + 2 * (200000 : ℝ)) / 4) * (p 0 * p 1 * p 2) *
+        (cases k).2.2 ^ 2 + (γ ^ 2 * (cases k).2.1 / 2) * 0 ^ 2 - g0 * g1)| ≤ 1850000 := by
       have hProd : (p 0 * p 1 * p 2 : ℝ) = 6000000000 := by norm_num [p]
       rw [hProd, abs_le]
-      have h1 : (0 : ℝ) ≤ (1 ^ 2 * (3 + 2 * (200000 : ℝ)) / 4) * 6000000000 *
+      have h1 : (0 : ℝ) ≤ (γ ^ 2 * (3 + 2 * (200000 : ℝ)) / 4) * 6000000000 *
           (cases k).2.2 ^ 2 := by positivity
-      have h2 : (1 ^ 2 * (3 + 2 * (200000 : ℝ)) / 4) * 6000000000 * (cases k).2.2 ^ 2 ≤
-          (1 ^ 2 * (3 + 2 * (200000 : ℝ)) / 4) * 6000000000 * (11 / 200000 : ℝ) ^ 2 := by
+      have h2 : (γ ^ 2 * (3 + 2 * (200000 : ℝ)) / 4) * 6000000000 * (cases k).2.2 ^ 2 ≤
+          ((1 : ℝ) * (3 + 2 * (200000 : ℝ)) / 4) * 6000000000 * (11 / 200000 : ℝ) ^ 2 := by
         gcongr
       have hGprod_lo : 7800 ≤ g0 * g1 := by nlinarith
       have hGprod_hi : g0 * g1 ≤ 31200 := by nlinarith
@@ -1201,8 +1235,20 @@ theorem sectionV_initial_conditions_muB :
     rw [abs_div]
     have hden_abs : (185 : ℝ) ≤ |g0 + g1| := by rw [abs_of_neg (by linarith)]; linarith
     calc _ ≤ 1850000 / 185 := div_le_div₀ (by norm_num) hnum_abs (by norm_num) hden_abs
-      _ ≤ Real.sqrt (p 0 * p 1 * p 2 / 1) := by linarith
-  exact exists_onShell_muB one_pos one_ne_zero hβ hφ hp (by linarith : g0 + g1 ≠ 0) hAmp
+      _ ≤ Real.sqrt (p 0 * p 1 * p 2 / Δ) := by linarith
+  exact exists_onShell_muB hΔ hγ hβ hφ hp (by linarith : g0 + g1 ≠ 0) hAmp
+
+example :
+    let γ : ℝ := 19 / 80;
+    let Δ : ℝ := 4 * Real.pi * Real.sqrt 3 * γ;
+    (0 < Δ ∧ Δ ≤ 36 ∧ (1 / 5 : ℝ) ≤ |γ| ∧ |γ| ≤ 1) ∧
+      (0 < (1 : ℝ) ∧ (1 : ℝ) ≤ 36 ∧ (1 / 5 : ℝ) ≤ |(1 : ℝ)| ∧ |(1 : ℝ)| ≤ 1) := by
+  have hPi : Real.pi < 4 := Real.pi_lt_four
+  have hPi0 : 0 < Real.pi := Real.pi_pos
+  have hSq3_pos : 0 < Real.sqrt 3 := Real.sqrt_pos.mpr (by norm_num)
+  have hSq3_lt : Real.sqrt 3 < 2 := (Real.sqrt_lt' (by norm_num)).mpr (by norm_num)
+  refine ⟨⟨by positivity, ?_, by norm_num, by norm_num⟩, by norm_num⟩
+  nlinarith
 
 /-! ### 5. Exact `\dot{\phi} \mapsto -\dot{\phi}` Invariance vs. Linear Asymmetry (`Section 5`) -/
 
@@ -1297,7 +1343,7 @@ theorem sectionV_phiDot_asymmetry_muA :
           (effectiveHamiltonianA 200000 1 1) zPlus := by
   intro p φdot
   have hp : ∀ m, 0 < p m := fun m ↦ by fin_cases m <;> norm_num [p]
-  have hB := secV_polyTermA_bounds
+  have hB := secV_polyTermA_bounds one_pos (by norm_num)
   dsimp only [p] at hB
   rcases hB with ⟨hg0_lo, hg0_hi, hg1_lo, hg1_hi, hM2⟩
   set g0 := polyTermA 1 (-(13 / 100 : ℝ)) (p 0)

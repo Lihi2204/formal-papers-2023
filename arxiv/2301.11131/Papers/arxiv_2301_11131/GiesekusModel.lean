@@ -72,7 +72,7 @@ repaired formula (`ucm_periodic_solution`), while `ucmFirstNormalStressPrinted` 
 \gamma_0 = \omega = 1$, $\alpha = \eta_s = 0$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2301_11131
 open Filter Matrix Topology
@@ -91,23 +91,23 @@ namespace GiesekusParams
 def IsPhysical (p : GiesekusParams) : Prop :=
   0 < p.modulus ∧ 0 < p.relaxTime ∧ 0 ≤ p.anisotropy ∧ p.anisotropy ≤ 1 ∧ 0 ≤ p.solventVisc
 lemma isPhysical_iff (p : GiesekusParams) : p.IsPhysical ↔
-    0 < p.modulus ∧ 0 < p.relaxTime ∧ 0 ≤ p.anisotropy ∧ p.anisotropy ≤ 1 ∧ 0 ≤ p.solventVisc :=
-  Iff.rfl
+    0 < p.modulus ∧ 0 < p.relaxTime ∧
+      0 ≤ p.anisotropy ∧ p.anisotropy ≤ 1 ∧ 0 ≤ p.solventVisc := by rfl
 /-- Condition that the Newtonian solvent viscosity vanishes ($\eta_s = 0$). -/
 def IsZeroSolvent (p : GiesekusParams) : Prop := p.solventVisc = 0
 @[simp] lemma isZeroSolvent_iff (p : GiesekusParams) :
-    p.IsZeroSolvent ↔ p.solventVisc = 0 := Iff.rfl
+    p.IsZeroSolvent ↔ p.solventVisc = 0 := by rfl
 /-- Benchmark parameters $G = 1$, $\lambda = 1$, $\alpha = 3/10$, $\eta_s = 0$. -/
 noncomputable def benchmark : GiesekusParams := ⟨1, 1, 3 / 10, 0⟩
-@[simp] lemma benchmark_modulus : benchmark.modulus = 1 := rfl
-@[simp] lemma benchmark_relaxTime : benchmark.relaxTime = 1 := rfl
-@[simp] lemma benchmark_anisotropy : benchmark.anisotropy = 3 / 10 := rfl
-@[simp] lemma benchmark_solventVisc : benchmark.solventVisc = 0 := rfl
+@[simp] lemma benchmark_modulus : benchmark.modulus = 1 := by rfl
+@[simp] lemma benchmark_relaxTime : benchmark.relaxTime = 1 := by rfl
+@[simp] lemma benchmark_anisotropy : benchmark.anisotropy = 3 / 10 := by rfl
+@[simp] lemma benchmark_solventVisc : benchmark.solventVisc = 0 := by rfl
 /-- The benchmark parameter set lies in the physical regime. -/
 theorem benchmark_isPhysical : benchmark.IsPhysical :=
   ⟨by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
 /-- The benchmark parameter set has zero solvent viscosity. -/
-theorem benchmark_isZeroSolvent : benchmark.IsZeroSolvent := rfl
+theorem benchmark_isZeroSolvent : benchmark.IsZeroSolvent := by rfl
 end GiesekusParams
 
 /-- Sinusoidal oscillatory shear protocol $\gamma(t) = \gamma_0 \sin(\omega t)$. -/
@@ -118,18 +118,18 @@ end GiesekusParams
 namespace OscillatoryShear
 /-- MAOS benchmark oscillatory shear protocol with $\gamma_0 = 1/10$ and $\omega = 1$. -/
 noncomputable def maosBenchmark : OscillatoryShear := ⟨1 / 10, 1⟩
-@[simp] lemma maosBenchmark_strainAmp : maosBenchmark.strainAmp = 1 / 10 := rfl
-@[simp] lemma maosBenchmark_angFreq : maosBenchmark.angFreq = 1 := rfl
+@[simp] lemma maosBenchmark_strainAmp : maosBenchmark.strainAmp = 1 / 10 := by rfl
+@[simp] lemma maosBenchmark_angFreq : maosBenchmark.angFreq = 1 := by rfl
 /-- LAOS benchmark oscillatory shear protocol with $\gamma_0 = 10$ and $\omega = 1$. -/
 noncomputable def laosBenchmark : OscillatoryShear := ⟨10, 1⟩
-@[simp] lemma laosBenchmark_strainAmp : laosBenchmark.strainAmp = 10 := rfl
-@[simp] lemma laosBenchmark_angFreq : laosBenchmark.angFreq = 1 := rfl
+@[simp] lemma laosBenchmark_strainAmp : laosBenchmark.strainAmp = 10 := by rfl
+@[simp] lemma laosBenchmark_angFreq : laosBenchmark.angFreq = 1 := by rfl
 /-- Imposed oscillatory shear strain $\gamma(t) = \gamma_0 \sin(\omega t)$. -/
 noncomputable def strain (s : OscillatoryShear) (t : ℝ) : ℝ :=
   s.strainAmp * Real.sin (s.angFreq * t)
 lemma strain_def (s : OscillatoryShear) (t : ℝ) :
-    s.strain t = s.strainAmp * Real.sin (s.angFreq * t) := rfl
-@[simp] lemma strain_zero (s : OscillatoryShear) : s.strain 0 = 0 := by simp [strain_def]
+    s.strain t = s.strainAmp * Real.sin (s.angFreq * t) := by rfl
+@[simp] lemma strain_zero (s : OscillatoryShear) : s.strain 0 = 0 := by simp [strain_def s]
 /-- Normalized shear strain $\gamma(t) / \gamma_0 = \sin(\omega t)$ when $\gamma_0 \ne 0$. -/
 theorem strain_div_strainAmp {s : OscillatoryShear} (hγ : s.strainAmp ≠ 0) (t : ℝ) :
     s.strain t / s.strainAmp = Real.sin (s.angFreq * t) := by
@@ -138,9 +138,9 @@ theorem strain_div_strainAmp {s : OscillatoryShear} (hγ : s.strainAmp ≠ 0) (t
 noncomputable def shearRate (s : OscillatoryShear) (t : ℝ) : ℝ :=
   s.strainAmp * s.angFreq * Real.cos (s.angFreq * t)
 lemma shearRate_def (s : OscillatoryShear) (t : ℝ) :
-    s.shearRate t = s.strainAmp * s.angFreq * Real.cos (s.angFreq * t) := rfl
+    s.shearRate t = s.strainAmp * s.angFreq * Real.cos (s.angFreq * t) := by rfl
 @[simp] lemma shearRate_zero (s : OscillatoryShear) :
-    s.shearRate 0 = s.strainAmp * s.angFreq := by simp [shearRate_def]
+    s.shearRate 0 = s.strainAmp * s.angFreq := by simp [shearRate_def s]
 /-- Normalized shear strain rate $\dot{\gamma}(t) / (\gamma_0 \omega) = \cos(\omega t)$ when
 $\gamma_0 \ne 0$ and $\omega \ne 0$. -/
 theorem shearRate_div_max {s : OscillatoryShear} (hγ : s.strainAmp ≠ 0) (hω : s.angFreq ≠ 0)
@@ -159,7 +159,7 @@ theorem hasDerivAt_strain (s : OscillatoryShear) (t : ℝ) :
   (s.hasDerivAt_strain t).deriv
 /-- Fundamental oscillation period $T = 2\pi / \omega$. -/
 noncomputable def period (s : OscillatoryShear) : ℝ := 2 * Real.pi / s.angFreq
-lemma period_def (s : OscillatoryShear) : s.period = 2 * Real.pi / s.angFreq := rfl
+lemma period_def (s : OscillatoryShear) : s.period = 2 * Real.pi / s.angFreq := by rfl
 /-- Positivity of the fundamental oscillation period for $\omega > 0$. -/
 lemma period_pos {s : OscillatoryShear} (hω : 0 < s.angFreq) : 0 < s.period := by
   rw [period_def]; positivity
@@ -186,17 +186,17 @@ end OscillatoryShear
 /-- Deborah number $\mathrm{De} = \lambda \omega$. -/
 def deborahNumber (p : GiesekusParams) (s : OscillatoryShear) : ℝ := p.relaxTime * s.angFreq
 lemma deborahNumber_def (p : GiesekusParams) (s : OscillatoryShear) :
-    deborahNumber p s = p.relaxTime * s.angFreq := rfl
+    deborahNumber p s = p.relaxTime * s.angFreq := by rfl
 /-- Weissenberg number $\mathrm{Wi} = \lambda \gamma_0 \omega$. -/
 def weissenbergNumber (p : GiesekusParams) (s : OscillatoryShear) : ℝ :=
   p.relaxTime * s.strainAmp * s.angFreq
 lemma weissenbergNumber_def (p : GiesekusParams) (s : OscillatoryShear) :
-    weissenbergNumber p s = p.relaxTime * s.strainAmp * s.angFreq := rfl
+    weissenbergNumber p s = p.relaxTime * s.strainAmp * s.angFreq := by rfl
 /-- Relation $\mathrm{Wi} = \gamma_0 \, \mathrm{De}$. -/
 theorem weissenbergNumber_eq_strainAmp_mul_deborahNumber
     (p : GiesekusParams) (s : OscillatoryShear) :
     weissenbergNumber p s = s.strainAmp * deborahNumber p s := by
-  rw [weissenbergNumber_def, deborahNumber_def]; ring
+  rw [weissenbergNumber_def p s, deborahNumber_def p s]; ring
 
 /-! ### 2. $3 \times 3$ Tensor Constitutive Equation and Componentwise Residuals -/
 
@@ -205,12 +205,12 @@ equal to $\dot{\gamma}$ and $0$ elsewhere. -/
 def shearVelGrad (gdot : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of fun i j ↦ if i = 1 ∧ j = 0 then gdot else 0
 lemma shearVelGrad_apply (gdot : ℝ) (i j : Fin 3) :
-    shearVelGrad gdot i j = if i = 1 ∧ j = 0 then gdot else 0 := rfl
+    shearVelGrad gdot i j = if i = 1 ∧ j = 0 then gdot else 0 := by rfl
 /-- Rate-of-deformation tensor $\dot{\bm{\gamma}} = \nabla \bm{v} + (\nabla \bm{v})^T$. -/
 def shearDeformRate (gdot : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   shearVelGrad gdot + (shearVelGrad gdot)ᵀ
 lemma shearDeformRate_def (gdot : ℝ) :
-    shearDeformRate gdot = shearVelGrad gdot + (shearVelGrad gdot)ᵀ := rfl
+    shearDeformRate gdot = shearVelGrad gdot + (shearVelGrad gdot)ᵀ := by rfl
 @[simp] lemma shearDeformRate_transpose (gdot : ℝ) :
     (shearDeformRate gdot)ᵀ = shearDeformRate gdot := by
   rw [shearDeformRate_def, Matrix.transpose_add, Matrix.transpose_transpose, add_comm]
@@ -219,7 +219,7 @@ lemma shearDeformRate_def (gdot : ℝ) :
 def upperConvectedDeriv (dσ σ L : Matrix (Fin 3) (Fin 3) ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   dσ - Lᵀ * σ - σ * L
 lemma upperConvectedDeriv_def (dσ σ L : Matrix (Fin 3) (Fin 3) ℝ) :
-    upperConvectedDeriv dσ σ L = dσ - Lᵀ * σ - σ * L := rfl
+    upperConvectedDeriv dσ σ L = dσ - Lᵀ * σ - σ * L := by rfl
 
 /-- Symmetric $3 \times 3$ stress tensor in simple shear flow with diagonal entries
 $(\sigma_{11}, \sigma_{22}, \sigma_{33})$ and shear entry $\sigma_{12}$. -/
@@ -228,25 +228,25 @@ def shearStressMatrix (s11 s22 s33 s12 : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
     | 0, 0 => s11 | 1, 1 => s22 | 2, 2 => s33 | 0, 1 => s12 | 1, 0 => s12 | _, _ => 0
 lemma shearStressMatrix_def (s11 s22 s33 s12 : ℝ) :
     shearStressMatrix s11 s22 s33 s12 = Matrix.of fun i j ↦ match i, j with
-      | 0, 0 => s11 | 1, 1 => s22 | 2, 2 => s33 | 0, 1 => s12 | 1, 0 => s12 | _, _ => 0 := rfl
+      | 0, 0 => s11 | 1, 1 => s22 | 2, 2 => s33 | 0, 1 => s12 | 1, 0 => s12 | _, _ => 0 := by rfl
 @[simp] lemma shearStressMatrix_00 (s11 s22 s33 s12 : ℝ) :
-    shearStressMatrix s11 s22 s33 s12 0 0 = s11 := rfl
+    shearStressMatrix s11 s22 s33 s12 0 0 = s11 := by rfl
 @[simp] lemma shearStressMatrix_11 (s11 s22 s33 s12 : ℝ) :
-    shearStressMatrix s11 s22 s33 s12 1 1 = s22 := rfl
+    shearStressMatrix s11 s22 s33 s12 1 1 = s22 := by rfl
 @[simp] lemma shearStressMatrix_22 (s11 s22 s33 s12 : ℝ) :
-    shearStressMatrix s11 s22 s33 s12 2 2 = s33 := rfl
+    shearStressMatrix s11 s22 s33 s12 2 2 = s33 := by rfl
 @[simp] lemma shearStressMatrix_01 (s11 s22 s33 s12 : ℝ) :
-    shearStressMatrix s11 s22 s33 s12 0 1 = s12 := rfl
+    shearStressMatrix s11 s22 s33 s12 0 1 = s12 := by rfl
 @[simp] lemma shearStressMatrix_10 (s11 s22 s33 s12 : ℝ) :
-    shearStressMatrix s11 s22 s33 s12 1 0 = s12 := rfl
+    shearStressMatrix s11 s22 s33 s12 1 0 = s12 := by rfl
 @[simp] lemma shearStressMatrix_02 (s11 s22 s33 s12 : ℝ) :
-    shearStressMatrix s11 s22 s33 s12 0 2 = 0 := rfl
+    shearStressMatrix s11 s22 s33 s12 0 2 = 0 := by rfl
 @[simp] lemma shearStressMatrix_20 (s11 s22 s33 s12 : ℝ) :
-    shearStressMatrix s11 s22 s33 s12 2 0 = 0 := rfl
+    shearStressMatrix s11 s22 s33 s12 2 0 = 0 := by rfl
 @[simp] lemma shearStressMatrix_12 (s11 s22 s33 s12 : ℝ) :
-    shearStressMatrix s11 s22 s33 s12 1 2 = 0 := rfl
+    shearStressMatrix s11 s22 s33 s12 1 2 = 0 := by rfl
 @[simp] lemma shearStressMatrix_21 (s11 s22 s33 s12 : ℝ) :
-    shearStressMatrix s11 s22 s33 s12 2 1 = 0 := rfl
+    shearStressMatrix s11 s22 s33 s12 2 1 = 0 := by rfl
 @[simp] lemma shearStressMatrix_transpose (s11 s22 s33 s12 : ℝ) :
     (shearStressMatrix s11 s22 s33 s12)ᵀ = shearStressMatrix s11 s22 s33 s12 := by
   ext i j; fin_cases i <;> fin_cases j <;> rfl
@@ -255,7 +255,7 @@ lemma shearStressMatrix_def (s11 s22 s33 s12 : ℝ) :
 def solventStress (p : GiesekusParams) (gdot : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   p.solventVisc • shearDeformRate gdot
 lemma solventStress_def (p : GiesekusParams) (gdot : ℝ) :
-    solventStress p gdot = p.solventVisc • shearDeformRate gdot := rfl
+    solventStress p gdot = p.solventVisc • shearDeformRate gdot := by rfl
 /-- When $\eta_s = 0$, the Newtonian solvent stress tensor vanishes. -/
 lemma solventStress_of_isZeroSolvent {p : GiesekusParams} (hp : p.IsZeroSolvent) (gdot : ℝ) :
     solventStress p gdot = 0 := by rw [solventStress_def, p.isZeroSolvent_iff.mp hp, zero_smul]
@@ -263,7 +263,7 @@ lemma solventStress_of_isZeroSolvent {p : GiesekusParams} (hp : p.IsZeroSolvent)
 def totalStress (p : GiesekusParams) (gdot : ℝ) (σp : Matrix (Fin 3) (Fin 3) ℝ) :
     Matrix (Fin 3) (Fin 3) ℝ := σp + solventStress p gdot
 lemma totalStress_def (p : GiesekusParams) (gdot : ℝ) (σp : Matrix (Fin 3) (Fin 3) ℝ) :
-    totalStress p gdot σp = σp + solventStress p gdot := rfl
+    totalStress p gdot σp = σp + solventStress p gdot := by rfl
 /-- When $\eta_s = 0$, the total extra stress equals the polymer stress tensor. -/
 theorem totalStress_of_isZeroSolvent {p : GiesekusParams} (hp : p.IsZeroSolvent)
     (gdot : ℝ) (σp : Matrix (Fin 3) (Fin 3) ℝ) : totalStress p gdot σp = σp := by
@@ -277,20 +277,21 @@ noncomputable def giesekusTensorResidual (p : GiesekusParams) (gdot : ℝ)
 lemma giesekusTensorResidual_def (p : GiesekusParams) (gdot : ℝ)
     (dσ σ : Matrix (Fin 3) (Fin 3) ℝ) : giesekusTensorResidual p gdot dσ σ =
     p.relaxTime⁻¹ • σ + upperConvectedDeriv dσ σ (shearVelGrad gdot) +
-      (p.anisotropy / (p.relaxTime * p.modulus)) • (σ * σ) - p.modulus • shearDeformRate gdot := rfl
+      (p.anisotropy / (p.relaxTime * p.modulus)) • (σ * σ) -
+      p.modulus • shearDeformRate gdot := by rfl
 
 /-- First normal stress difference $N_1 = \sigma_{11} - \sigma_{22}$. -/
 def normalStressDiff1 (σ : Matrix (Fin 3) (Fin 3) ℝ) : ℝ := σ 0 0 - σ 1 1
 lemma normalStressDiff1_def (σ : Matrix (Fin 3) (Fin 3) ℝ) :
-    normalStressDiff1 σ = σ 0 0 - σ 1 1 := rfl
+    normalStressDiff1 σ = σ 0 0 - σ 1 1 := by rfl
 @[simp] lemma normalStressDiff1_shearStressMatrix (s11 s22 s33 s12 : ℝ) :
-    normalStressDiff1 (shearStressMatrix s11 s22 s33 s12) = s11 - s22 := rfl
+    normalStressDiff1 (shearStressMatrix s11 s22 s33 s12) = s11 - s22 := by rfl
 /-- Second normal stress difference $N_2 = \sigma_{22} - \sigma_{33}$. -/
 def normalStressDiff2 (σ : Matrix (Fin 3) (Fin 3) ℝ) : ℝ := σ 1 1 - σ 2 2
 lemma normalStressDiff2_def (σ : Matrix (Fin 3) (Fin 3) ℝ) :
-    normalStressDiff2 σ = σ 1 1 - σ 2 2 := rfl
+    normalStressDiff2 σ = σ 1 1 - σ 2 2 := by rfl
 @[simp] lemma normalStressDiff2_shearStressMatrix (s11 s22 s33 s12 : ℝ) :
-    normalStressDiff2 (shearStressMatrix s11 s22 s33 s12) = s22 - s33 := rfl
+    normalStressDiff2 (shearStressMatrix s11 s22 s33 s12) = s22 - s33 := by rfl
 
 /-- Componentwise $(1,1)$ residual of the Giesekus simple-shear ODE. -/
 noncomputable def giesekusResidual11 (p : GiesekusParams) (gdot ds11 s11 s12 : ℝ) : ℝ :=
@@ -298,18 +299,18 @@ noncomputable def giesekusResidual11 (p : GiesekusParams) (gdot ds11 s11 s12 : �
     p.anisotropy / (p.relaxTime * p.modulus) * (s11 ^ 2 + s12 ^ 2) - 2 * gdot * s12
 lemma giesekusResidual11_def (p : GiesekusParams) (gdot ds11 s11 s12 : ℝ) :
     giesekusResidual11 p gdot ds11 s11 s12 = ds11 + s11 / p.relaxTime +
-      p.anisotropy / (p.relaxTime * p.modulus) * (s11 ^ 2 + s12 ^ 2) - 2 * gdot * s12 := rfl
+      p.anisotropy / (p.relaxTime * p.modulus) * (s11 ^ 2 + s12 ^ 2) - 2 * gdot * s12 := by rfl
 /-- Componentwise $(2,2)$ residual of the Giesekus simple-shear ODE. -/
 noncomputable def giesekusResidual22 (p : GiesekusParams) (ds22 s22 s12 : ℝ) : ℝ :=
   ds22 + s22 / p.relaxTime + p.anisotropy / (p.relaxTime * p.modulus) * (s22 ^ 2 + s12 ^ 2)
 lemma giesekusResidual22_def (p : GiesekusParams) (ds22 s22 s12 : ℝ) :
     giesekusResidual22 p ds22 s22 s12 = ds22 + s22 / p.relaxTime +
-      p.anisotropy / (p.relaxTime * p.modulus) * (s22 ^ 2 + s12 ^ 2) := rfl
+      p.anisotropy / (p.relaxTime * p.modulus) * (s22 ^ 2 + s12 ^ 2) := by rfl
 /-- Componentwise $(3,3)$ residual of the decoupled $\sigma_{33}$ ODE. -/
 noncomputable def giesekusResidual33 (p : GiesekusParams) (ds33 s33 : ℝ) : ℝ :=
   ds33 + s33 / p.relaxTime + p.anisotropy / (p.relaxTime * p.modulus) * s33 ^ 2
 lemma giesekusResidual33_def (p : GiesekusParams) (ds33 s33 : ℝ) : giesekusResidual33 p ds33 s33 =
-    ds33 + s33 / p.relaxTime + p.anisotropy / (p.relaxTime * p.modulus) * s33 ^ 2 := rfl
+    ds33 + s33 / p.relaxTime + p.anisotropy / (p.relaxTime * p.modulus) * s33 ^ 2 := by rfl
 /-- Componentwise $(1,2)$ shear-stress residual of the Giesekus simple-shear ODE. -/
 noncomputable def giesekusResidual12 (p : GiesekusParams) (gdot ds12 s11 s22 s12 : ℝ) : ℝ :=
   ds12 + s12 / p.relaxTime +
@@ -317,7 +318,7 @@ noncomputable def giesekusResidual12 (p : GiesekusParams) (gdot ds12 s11 s22 s12
 lemma giesekusResidual12_def (p : GiesekusParams) (gdot ds12 s11 s22 s12 : ℝ) :
     giesekusResidual12 p gdot ds12 s11 s22 s12 = ds12 + s12 / p.relaxTime +
       p.anisotropy / (p.relaxTime * p.modulus) * (s11 + s22) * s12 -
-      s22 * gdot - p.modulus * gdot := rfl
+      s22 * gdot - p.modulus * gdot := by rfl
 
 section ShearStressMatrixEntries
 variable (p : GiesekusParams) (gdot ds11 ds22 ds33 ds12 s11 s22 s33 s12 : ℝ)
@@ -538,9 +539,9 @@ noncomputable def s33Exact (p : GiesekusParams) (y₀ t : ℝ) : ℝ :=
     (1 + p.anisotropy * y₀ / p.modulus * (1 - Real.exp (-(t / p.relaxTime))))
 lemma s33Exact_def (p : GiesekusParams) (y₀ t : ℝ) :
     s33Exact p y₀ t = y₀ * Real.exp (-(t / p.relaxTime)) /
-      (1 + p.anisotropy * y₀ / p.modulus * (1 - Real.exp (-(t / p.relaxTime)))) := rfl
+      (1 + p.anisotropy * y₀ / p.modulus * (1 - Real.exp (-(t / p.relaxTime)))) := by rfl
 @[simp] lemma s33Exact_zero (p : GiesekusParams) (y₀ : ℝ) : s33Exact p y₀ 0 = y₀ := by
-  simp [s33Exact_def]
+  simp [s33Exact_def p]
 /-- For $y_0 \ge 0$, $G > 0$, $\lambda > 0$, and $\alpha \ge 0$, `s33Exact p y₀` solves the
 $\sigma_{33}$ ODE on $[0, \infty)$ with `s33Exact p y₀ 0 = y₀`. -/
 theorem s33_exact_solution {p : GiesekusParams} {y₀ : ℝ}
@@ -599,7 +600,7 @@ theorem s33_tendsto_zero {p : GiesekusParams} {y₀ : ℝ}
 noncomputable def giesekusLinearMat (p : GiesekusParams) : Matrix (Fin 3) (Fin 3) ℝ :=
   p.relaxTime⁻¹ • (1 : Matrix (Fin 3) (Fin 3) ℝ)
 lemma giesekusLinearMat_def (p : GiesekusParams) :
-    giesekusLinearMat p = p.relaxTime⁻¹ • (1 : Matrix (Fin 3) (Fin 3) ℝ) := rfl
+    giesekusLinearMat p = p.relaxTime⁻¹ • (1 : Matrix (Fin 3) (Fin 3) ℝ) := by rfl
 /-- Quadratic nonlinear vector $\bm{f}_{\mathrm{nl}}(\bm{y})$ for
 $\bm{y} = [\sigma_{11}, \sigma_{22}, \sigma_{12}]^T$. -/
 noncomputable def giesekusNonlinVec (p : GiesekusParams) (y : Fin 3 → ℝ) : Fin 3 → ℝ
@@ -607,21 +608,23 @@ noncomputable def giesekusNonlinVec (p : GiesekusParams) (y : Fin 3 → ℝ) : F
   | 1 => p.anisotropy / (p.relaxTime * p.modulus) * (y 1 ^ 2 + y 2 ^ 2)
   | 2 => p.anisotropy / (p.relaxTime * p.modulus) * ((y 0 + y 1) * y 2)
 @[simp] lemma giesekusNonlinVec_0 (p : GiesekusParams) (y : Fin 3 → ℝ) :
-    giesekusNonlinVec p y 0 = p.anisotropy / (p.relaxTime * p.modulus) * (y 0 ^ 2 + y 2 ^ 2) := rfl
+    giesekusNonlinVec p y 0 =
+      p.anisotropy / (p.relaxTime * p.modulus) * (y 0 ^ 2 + y 2 ^ 2) := by rfl
 @[simp] lemma giesekusNonlinVec_1 (p : GiesekusParams) (y : Fin 3 → ℝ) :
-    giesekusNonlinVec p y 1 = p.anisotropy / (p.relaxTime * p.modulus) * (y 1 ^ 2 + y 2 ^ 2) := rfl
+    giesekusNonlinVec p y 1 =
+      p.anisotropy / (p.relaxTime * p.modulus) * (y 1 ^ 2 + y 2 ^ 2) := by rfl
 @[simp] lemma giesekusNonlinVec_2 (p : GiesekusParams) (y : Fin 3 → ℝ) : giesekusNonlinVec p y 2 =
-    p.anisotropy / (p.relaxTime * p.modulus) * ((y 0 + y 1) * y 2) := rfl
+    p.anisotropy / (p.relaxTime * p.modulus) * ((y 0 + y 1) * y 2) := by rfl
 /-- External oscillatory forcing vector $\bm{f}_{\mathrm{ex}}(\bm{y}, \dot{\gamma})$ for
 $\bm{y} = [\sigma_{11}, \sigma_{22}, \sigma_{12}]^T$. -/
 def giesekusForcingVec (p : GiesekusParams) (gdot : ℝ) (y : Fin 3 → ℝ) : Fin 3 → ℝ
   | 0 => gdot * (2 * y 2) | 1 => 0 | 2 => gdot * (p.modulus + y 1)
 @[simp] lemma giesekusForcingVec_0 (p : GiesekusParams) (gdot : ℝ) (y : Fin 3 → ℝ) :
-    giesekusForcingVec p gdot y 0 = gdot * (2 * y 2) := rfl
+    giesekusForcingVec p gdot y 0 = gdot * (2 * y 2) := by rfl
 @[simp] lemma giesekusForcingVec_1 (p : GiesekusParams) (gdot : ℝ) (y : Fin 3 → ℝ) :
-    giesekusForcingVec p gdot y 1 = 0 := rfl
+    giesekusForcingVec p gdot y 1 = 0 := by rfl
 @[simp] lemma giesekusForcingVec_2 (p : GiesekusParams) (gdot : ℝ) (y : Fin 3 → ℝ) :
-    giesekusForcingVec p gdot y 2 = gdot * (p.modulus + y 1) := rfl
+    giesekusForcingVec p gdot y 2 = gdot * (p.modulus + y 1) := by rfl
 /-- Exact equivalence between the vector ODE splitting
 $\dot{\bm{y}} + \bm{K}\bm{y} + \bm{f}_{\mathrm{nl}}(\bm{y}) - \bm{f}_{\mathrm{ex}}(\bm{y},
 \dot{\gamma}) = \bm{0}$ and vanishing of the three reduced scalar Giesekus residuals. -/
@@ -685,23 +688,23 @@ theorem IsGiesekusReducedSol.halfPeriodFlip
 /-- Dimensionless oscillatory shear rate $\tilde{\dot{\gamma}}(\tilde{t}) = \cos(\mathrm{De}\,
 \tilde{t})$. -/
 noncomputable def dimShearRate (De tTilde : ℝ) : ℝ := Real.cos (De * tTilde)
-lemma dimShearRate_def (De tTilde : ℝ) : dimShearRate De tTilde = Real.cos (De * tTilde) := rfl
+lemma dimShearRate_def (De tTilde : ℝ) : dimShearRate De tTilde = Real.cos (De * tTilde) := by rfl
 /-- Dimensionless $(1,1)$ residual $r_{11}(\tilde{t})$ of the Giesekus ODE system. -/
 def dimResidual11 (α Wi gdotTilde ds11 s11 s12 : ℝ) : ℝ :=
   ds11 + s11 + α * Wi * (s11 ^ 2 + s12 ^ 2) - 2 * gdotTilde * s12 * Wi
 lemma dimResidual11_def (α Wi gdotTilde ds11 s11 s12 : ℝ) :
     dimResidual11 α Wi gdotTilde ds11 s11 s12 =
-      ds11 + s11 + α * Wi * (s11 ^ 2 + s12 ^ 2) - 2 * gdotTilde * s12 * Wi := rfl
+      ds11 + s11 + α * Wi * (s11 ^ 2 + s12 ^ 2) - 2 * gdotTilde * s12 * Wi := by rfl
 /-- Dimensionless $(2,2)$ residual $r_{22}(\tilde{t})$ of the Giesekus ODE system. -/
 def dimResidual22 (α Wi ds22 s22 s12 : ℝ) : ℝ := ds22 + s22 + α * Wi * (s22 ^ 2 + s12 ^ 2)
 lemma dimResidual22_def (α Wi ds22 s22 s12 : ℝ) :
-    dimResidual22 α Wi ds22 s22 s12 = ds22 + s22 + α * Wi * (s22 ^ 2 + s12 ^ 2) := rfl
+    dimResidual22 α Wi ds22 s22 s12 = ds22 + s22 + α * Wi * (s22 ^ 2 + s12 ^ 2) := by rfl
 /-- Dimensionless $(1,2)$ residual $r_{12}(\tilde{t})$ of the Giesekus ODE system. -/
 def dimResidual12 (α Wi gdotTilde ds12 s11 s22 s12 : ℝ) : ℝ :=
   ds12 + s12 + α * Wi * (s11 + s22) * s12 - gdotTilde - gdotTilde * s22 * Wi
 lemma dimResidual12_def (α Wi gdotTilde ds12 s11 s22 s12 : ℝ) :
     dimResidual12 α Wi gdotTilde ds12 s11 s22 s12 =
-      ds12 + s12 + α * Wi * (s11 + s22) * s12 - gdotTilde - gdotTilde * s22 * Wi := rfl
+      ds12 + s12 + α * Wi * (s11 + s22) * s12 - gdotTilde - gdotTilde * s22 * Wi := by rfl
 /-- Non-dimensional stress component
 $\tilde{\sigma}(\tilde{t}) = \sigma(\lambda \tilde{t}) / (G \, \mathrm{Wi})$. -/
 noncomputable def nondimStress (p : GiesekusParams) (s : OscillatoryShear)
@@ -709,7 +712,7 @@ noncomputable def nondimStress (p : GiesekusParams) (s : OscillatoryShear)
   σ (p.relaxTime * tTilde) / (p.modulus * weissenbergNumber p s)
 lemma nondimStress_def (p : GiesekusParams) (s : OscillatoryShear) (σ : ℝ → ℝ) (tTilde : ℝ) :
     nondimStress p s σ tTilde =
-      σ (p.relaxTime * tTilde) / (p.modulus * weissenbergNumber p s) := rfl
+      σ (p.relaxTime * tTilde) / (p.modulus * weissenbergNumber p s) := by rfl
 private lemma differentiable_nondimStress_iff {p : GiesekusParams} {s : OscillatoryShear}
     {σ : ℝ → ℝ} (hG : p.modulus ≠ 0) (hlam : p.relaxTime ≠ 0)
     (hγ : s.strainAmp ≠ 0) (hω : s.angFreq ≠ 0) :
@@ -832,12 +835,12 @@ theorem isGiesekusReducedSol_iff_dimResiduals_eq_zero
 \omega)^2)$. -/
 noncomputable def storageModulus (G lam ω : ℝ) : ℝ := G * (lam * ω) ^ 2 / (1 + (lam * ω) ^ 2)
 lemma storageModulus_def (G lam ω : ℝ) :
-    storageModulus G lam ω = G * (lam * ω) ^ 2 / (1 + (lam * ω) ^ 2) := rfl
+    storageModulus G lam ω = G * (lam * ω) ^ 2 / (1 + (lam * ω) ^ 2) := by rfl
 /-- Single-mode Maxwell loss modulus $G''(\omega) = G (\lambda \omega) / (1 + (\lambda
 \omega)^2)$. -/
 noncomputable def lossModulus (G lam ω : ℝ) : ℝ := G * (lam * ω) / (1 + (lam * ω) ^ 2)
 lemma lossModulus_def (G lam ω : ℝ) :
-    lossModulus G lam ω = G * (lam * ω) / (1 + (lam * ω) ^ 2) := rfl
+    lossModulus G lam ω = G * (lam * ω) / (1 + (lam * ω) ^ 2) := by rfl
 /-- Linear viscoelastic (SAOS / UCM) steady-state shear stress
 $\sigma_{12}^{\mathrm{SAOS}}(t) = \gamma_0 (G'(\omega)\sin(\omega t) + G''(\omega)\cos(\omega
 t))$. -/
@@ -847,7 +850,7 @@ noncomputable def saosShearStress (p : GiesekusParams) (s : OscillatoryShear) (t
 lemma saosShearStress_def (p : GiesekusParams) (s : OscillatoryShear) (t : ℝ) :
     saosShearStress p s t = s.strainAmp *
       (storageModulus p.modulus p.relaxTime s.angFreq * Real.sin (s.angFreq * t) +
-        lossModulus p.modulus p.relaxTime s.angFreq * Real.cos (s.angFreq * t)) := rfl
+        lossModulus p.modulus p.relaxTime s.angFreq * Real.cos (s.angFreq * t)) := by rfl
 /-- Elliptical elastic Lissajous identity for the linear viscoelastic shear stress
 $\sigma_{12}^{\mathrm{SAOS}}(t)$ versus normalized strain $\gamma(t) / \gamma_0$ whenever
 $\gamma_0 \ne 0$ and $G''(\omega) \ne 0$. -/
@@ -879,7 +882,7 @@ lemma ucmFirstNormalStress_def (p : GiesekusParams) (s : OscillatoryShear) (t : 
           lossModulus p.modulus p.relaxTime (2 * s.angFreq) / 2) * Real.sin (2 * s.angFreq * t) +
         (-storageModulus p.modulus p.relaxTime s.angFreq +
           storageModulus p.modulus p.relaxTime (2 * s.angFreq) / 2) *
-          Real.cos (2 * s.angFreq * t)) := rfl
+          Real.cos (2 * s.angFreq * t)) := by rfl
 /-- Literally printed variant of `ucmFirstNormalStress` with $G''(2\omega)/2$ in place of
 $G'(2\omega)/2$ inside the $\cos(2\omega t)$ coefficient. -/
 noncomputable def ucmFirstNormalStressPrinted
@@ -896,7 +899,7 @@ lemma ucmFirstNormalStressPrinted_def (p : GiesekusParams) (s : OscillatoryShear
           lossModulus p.modulus p.relaxTime (2 * s.angFreq) / 2) * Real.sin (2 * s.angFreq * t) +
         (-storageModulus p.modulus p.relaxTime s.angFreq +
           lossModulus p.modulus p.relaxTime (2 * s.angFreq) / 2) *
-          Real.cos (2 * s.angFreq * t)) := rfl
+          Real.cos (2 * s.angFreq * t)) := by rfl
 private lemma hasDerivAt_trig_combo (s0 a b c k t : ℝ) :
     HasDerivAt (fun x ↦ s0 * (a + b * Real.sin (k * x) + c * Real.cos (k * x)))
       (s0 * (b * (Real.cos (k * t) * k) + c * (-(Real.sin (k * t) * k)))) t := by
@@ -980,7 +983,7 @@ theorem ucm_printed_eq_counterexample :
 noncomputable def rmsResidual (N : ℕ) (r11 r22 r12 : Fin N → ℝ) : ℝ :=
   Real.sqrt (∑ i : Fin N, (r11 i ^ 2 + r22 i ^ 2 + r12 i ^ 2)) / (3 * (N : ℝ))
 lemma rmsResidual_def (N : ℕ) (r11 r22 r12 : Fin N → ℝ) : rmsResidual N r11 r22 r12 =
-    Real.sqrt (∑ i : Fin N, (r11 i ^ 2 + r22 i ^ 2 + r12 i ^ 2)) / (3 * (N : ℝ)) := rfl
+    Real.sqrt (∑ i : Fin N, (r11 i ^ 2 + r22 i ^ 2 + r12 i ^ 2)) / (3 * (N : ℝ)) := by rfl
 /-- The discrete RMS ODE residual is always nonnegative. -/
 theorem rmsResidual_nonneg (N : ℕ) (r11 r22 r12 : Fin N → ℝ) :
     0 ≤ rmsResidual N r11 r22 r12 := by rw [rmsResidual_def]; positivity

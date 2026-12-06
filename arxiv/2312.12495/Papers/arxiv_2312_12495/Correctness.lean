@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pranta Sarker, Mir Lutfur Rahman, "A
    Huffman based short message service compression technique using adjacent distance array",
-   arXiv:2312.12495, https://arxiv.org/abs/2312.12495, DOI:
+   arXiv:2312.12495v1, https://arxiv.org/abs/2312.12495, DOI:
    https://doi.org/10.1504/IJICT.2022.10052558. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -19,7 +19,7 @@ public import Papers.arxiv_2312_12495.Defs
 
 Formalizes the prefix-free coding properties, Huffman optimality foundation, lossless round-trip
 correctness, and Huffman tree-traversal reduction of the Adjacent Distance Array (ADA) technique
-from Sarker and Rahman (`arXiv:2312.12495`, Abstract, Sections 3.3, 4.1–4.2, 5.1–5.2, and 7).
+from Sarker and Rahman (`arXiv:2312.12495v1`, Abstract, Sections 3.3, 4.1–4.2, 5.1–5.2, and 7).
 
 ## Main results
 

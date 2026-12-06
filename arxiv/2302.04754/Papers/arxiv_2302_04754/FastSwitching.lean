@@ -18,6 +18,8 @@ public import Mathlib.MeasureTheory.Integral.IntegrableOn
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.Topology.Algebra.InfiniteSum.Real
 public import Papers.arxiv_2302_04754.SingleDelay
+import Mathlib.LinearAlgebra.FiniteDimensional.Basic
+import Mathlib.Topology.Algebra.Module.FiniteDimension
 
 /-!
 # General Formulation and Fast Switching Limit
@@ -30,11 +32,11 @@ genetic regulatory systems"* (`arXiv:2302.04754v2`), verified under standard Lea
 
 - `Papers.arxiv_2302_04754.delayedMasterFeedback` and
   `Papers.arxiv_2302_04754.delayedMasterRHS`: the delayed negative feedback series and
-  right-hand side of the microscopic delayed master equation (`\eqref{master3}`,
+  right-hand side of the microscopic delayed master equation (Eq. (3.1),
   `main.tex:185-192`).
 - `Papers.arxiv_2302_04754.chapmanKolmogorovIntegralRHS` and
   `Papers.arxiv_2302_04754.chapmanKolmogorovMeanRHS`: the van Kampen Chapman-Kolmogorov
-  equations (`\eqref{ck1}`, `main.tex:193-198`, and `\eqref{ck2}`, `main.tex:199-209`) with
+  equations (Eq. (3.2), `main.tex:193-198`, and Eq. (3.3), `main.tex:199-209`) with
   certainty-equivalent delayed variables $\chi_i$.
 - `Papers.arxiv_2302_04754.smoluchowskiFluxOp` and
   `Papers.arxiv_2302_04754.smoluchowskiVectorOp`: the spatial transport operators
@@ -53,20 +55,20 @@ genetic regulatory systems"* (`arXiv:2302.04754v2`), verified under standard Lea
   $\mathbb{I}_N - |\phi\rangle \langle \psi |$ (`main.tex:254-265`).
 - `Papers.arxiv_2302_04754.IsFastSwitchingCKSystem` and
   `Papers.arxiv_2302_04754.smoluchowskiEffectiveRHS`: the rescaled spatiotemporal
-  matrix-vector PDE system (`\eqref{ck3}`, `main.tex:214-249`) and the effective Smoluchowski
-  right-hand side $\langle \psi | \mathbb{L} | q \phi \rangle$ (`\eqref{smoluchowski1}`,
+  matrix-vector PDE system (Eq. (3.4), `main.tex:214-249`) and the effective Smoluchowski
+  right-hand side $\langle \psi | \mathbb{L} | q \phi \rangle$ (Eq. (3.7),
   `main.tex:272-284`).
 
 ## Main results
 
 - `Papers.arxiv_2302_04754.delayedMasterFeedback_indep_eq` and
-  `Papers.arxiv_2302_04754.delayedMasterRHS_indep_eq`: factorization of `\eqref{master3}`
+  `Papers.arxiv_2302_04754.delayedMasterRHS_indep_eq`: factorization of Eq. (3.1)
   under two-time statistical independence (`main.tex:191-192`).
 - `Papers.arxiv_2302_04754.chapmanKolmogorovIntegralRHS_eq_chapmanKolmogorovMeanRHS`,
   `Papers.arxiv_2302_04754.existsUnique_certaintyEquivalent_delay_of_density`, and
   `Papers.arxiv_2302_04754.existsUnique_chi_chapmanKolmogorovIntegralRHS_eq_meanRHS`: unique
   existence of the certainty-equivalent delayed variable $\chi_i \ge 0$ (`main.tex:205-209`) and
-  derivation of `\eqref{ck2}` from `\eqref{ck1}` (`main.tex:199-209`).
+  derivation of Eq. (3.3) from Eq. (3.2) (`main.tex:199-209`).
 - `Papers.arxiv_2302_04754.isMetzler_switchingRateMatrix`,
   `Papers.arxiv_2302_04754.switchingRateMatrix_mulVec_apply`,
   `Papers.arxiv_2302_04754.vecMul_cokernelOnes_switchingRateMatrix`,
@@ -76,16 +78,17 @@ genetic regulatory systems"* (`arXiv:2302.04754v2`), verified under standard Lea
   `Papers.arxiv_2302_04754.decomp_field_eq`: Metzler structure, co-kernel identity
   $\langle \psi | \mathbf{A} = 0$, and co-kernel/orthogonal decomposition (`main.tex:234-261`).
 - `Papers.arxiv_2302_04754.hasDerivAt_cokernelComponent_eq_left`,
-  `Papers.arxiv_2302_04754.hasDerivAt_orthogonalComponent_eq_mid`, and
-  `Papers.arxiv_2302_04754.leadingOrder_orthogonalComponent_eq_zero`: projected evolution
-  equations (`\eqref{left}`, `main.tex:256-260`, and `\eqref{mid}`, `main.tex:261-265`) and
-  the $O(\varepsilon^{-1})$ perturbation closure $|w_0\rangle = 0$ (`main.tex:266-270`).
-- `Papers.arxiv_2302_04754.hasDerivAt_cokernelField_smoluchowski_of_orthogonalField_eq_zero`,
-  `Papers.arxiv_2302_04754.smoluchowskiEffectiveRHS_eq_sum`,
-  `Papers.arxiv_2302_04754.smoluchowskiEffectiveRHS_eq_flux`, and
-  `Papers.arxiv_2302_04754.hasDerivAt_cokernelField_smoluchowski_sum_of_orthogonalField_eq_zero`:
-  derivation of the multivariate Smoluchowski equation `\eqref{smoluchowski1}` for
-  $q(x, \pmb{\chi}, t)$ (`main.tex:272-284`).
+  `hasDerivAt_orthogonalComponent_eq_mid`, `tendsto_orthogonalField_eq_zero_of_ck`,
+  `leadingOrder_orthogonalComponent_eq_zero_of_ck`, and
+  `leadingOrder_orthogonalComponent_eq_zero`: projected evolution (Eq. (3.5), Eq. (3.6))
+  and explicit $\varepsilon \to 0^+$ closure $|w_\varepsilon\rangle \to 0$ (`main.tex:256-270`).
+- `Papers.arxiv_2302_04754.tendsto_deriv_cokernelField_sub_smoluchowski_zero`,
+  `tendsto_deriv_cokernelField_smoluchowski`,
+  `hasDerivAt_cokernelField_smoluchowski_of_orthogonalField_eq_zero`,
+  `smoluchowskiEffectiveRHS_eq_sum`, `smoluchowskiEffectiveRHS_eq_flux`, and
+  `hasDerivAt_cokernelField_smoluchowski_sum_of_orthogonalField_eq_zero`: asymptotic and exact
+  derivations of the multivariate Smoluchowski equation Eq. (3.7)
+  (`main.tex:272-284`).
 - `Papers.arxiv_2302_04754.exists_isFastSwitchingCKSystem_twoState_witness` and
   `Papers.arxiv_2302_04754.exists_smoluchowski_limit_twoState_witness`: non-degenerate
   joint-hypothesis witnesses for the fast-switching Chapman-Kolmogorov system and its vanishing
@@ -93,14 +96,14 @@ genetic regulatory systems"* (`arXiv:2302.04754v2`), verified under standard Lea
 
 ## Source correspondence
 
-- `\eqref{master3}` (`main.tex:185-192`) ↔ `delayedMasterFeedback`, `delayedMasterRHS`,
+- Eq. (3.1) (`main.tex:185-192`) ↔ `delayedMasterFeedback`, `delayedMasterRHS`,
   `delayedMasterFeedback_indep_eq`, `delayedMasterRHS_indep_eq`
-- `\eqref{ck1}` (`main.tex:193-198`) ↔ `chapmanKolmogorovIntegralRHS`
-- `\eqref{ck2}` (`main.tex:199-209`) ↔ `chapmanKolmogorovMeanRHS`,
+- Eq. (3.2) (`main.tex:193-198`) ↔ `chapmanKolmogorovIntegralRHS`
+- Eq. (3.3) (`main.tex:199-209`) ↔ `chapmanKolmogorovMeanRHS`,
   `chapmanKolmogorovIntegralRHS_eq_chapmanKolmogorovMeanRHS`,
   `existsUnique_certaintyEquivalent_delay_of_density`,
   `existsUnique_chi_chapmanKolmogorovIntegralRHS_eq_meanRHS`
-- `\eqref{ck3}` (`main.tex:214-249`) ↔ `switchingRateMatrix`, `isMetzler_switchingRateMatrix`,
+- Eq. (3.4) (`main.tex:214-249`) ↔ `switchingRateMatrix`, `isMetzler_switchingRateMatrix`,
   `switchingRateMatrix_mulVec_apply`, `smoluchowskiFluxOp`, `smoluchowskiVectorOp`,
   `IsFastSwitchingCKSystem`
 - `main.tex:250-255` ↔ `cokernelOnes`, `cokernelOnes_dotProduct`,
@@ -108,11 +111,13 @@ genetic regulatory systems"* (`arXiv:2302.04754v2`), verified under standard Lea
   `IsNormalizedStationaryVec`, `cokernelComponent`, `orthogonalComponent`, `cokernelField`,
   `orthogonalField`, `cokernelOnes_dotProduct_orthogonalComponent`,
   `decomp_eq_orthogonalComponent_add`, `decomp_field_eq`
-- `\eqref{left}` (`main.tex:256-260`) ↔ `hasDerivAt_cokernelComponent_eq_left`
-- `\eqref{mid}` (`main.tex:261-265`) ↔ `complementProjector`, `complementProjector_mulVec`,
+- Eq. (3.5) (`main.tex:256-260`) ↔ `hasDerivAt_cokernelComponent_eq_left`
+- Eq. (3.6) (`main.tex:261-265`) ↔ `complementProjector`, `complementProjector_mulVec`,
   `hasDerivAt_orthogonalComponent_eq_mid`
-- `main.tex:266-270` ↔ `leadingOrder_orthogonalComponent_eq_zero`
-- `\eqref{smoluchowski1}` (`main.tex:272-284`) ↔ `smoluchowskiEffectiveRHS`,
+- `main.tex:261-270` ↔ `tendsto_orthogonalField_eq_zero_of_ck`,
+  `leadingOrder_orthogonalComponent_eq_zero_of_ck`, `leadingOrder_orthogonalComponent_eq_zero`
+- Eq. (3.7) (`main.tex:272-284`) ↔ `smoluchowskiEffectiveRHS`,
+  `tendsto_deriv_cokernelField_sub_smoluchowski_zero`, `tendsto_deriv_cokernelField_smoluchowski`,
   `left_rhs_at_zero_orthogonalComponent_eq_smoluchowskiEffectiveRHS`,
   `hasDerivAt_cokernelField_smoluchowski_of_orthogonalField_eq_zero`,
   `smoluchowskiEffectiveRHS_eq_sum`, `smoluchowskiEffectiveRHS_eq_flux`,
@@ -131,14 +136,15 @@ public section
 namespace Papers.arxiv_2302_04754
 
 open MeasureTheory Matrix
+open scoped Topology
 
-/-! ### Section 3: Microscopic Delayed Master Equation (`\eqref{master3}`) and
-Chapman-Kolmogorov Equations (`\eqref{ck1}`, `\eqref{ck2}`) -/
+/-! ### Section 3: Microscopic Delayed Master Equation (Eq. (3.1)) and
+Chapman-Kolmogorov Equations (Eq. (3.2), Eq. (3.3)) -/
 
 /-- Delayed negative feedback series term
 $\sum_{j=1}^N \sum_{M=1}^\infty \frac{M^n}{K^n + M^n}
 (P_2(m, \tau_j; M, \tau_i) - P_2(m+1, \tau_j; M, \tau_i))$
-in the microscopic delayed master equation `\eqref{master3}` (`main.tex:187`). -/
+in the microscopic delayed master equation Eq. (3.1) (`main.tex:187`). -/
 noncomputable def delayedMasterFeedback {N : ℕ} (K : ℝ) (n : ℕ)
     (P2 : ℕ → Fin N → ℕ → Fin N → ℝ) (m : ℕ) (i : Fin N) : ℝ :=
   ∑ j : Fin N, ∑' M : ℕ,
@@ -159,7 +165,7 @@ theorem delayedMasterFeedback_apply {N : ℕ} (K : ℝ) (n : ℕ)
         hillFunction K n ((M + 1 : ℕ) : ℝ) * (P2 m j (M + 1) i - P2 (m + 1) j (M + 1) i) := by
   rw [delayedMasterFeedback_def]
 
-/-- Right-hand side of the microscopic delayed master equation `\eqref{master3}`
+/-- Right-hand side of the microscopic delayed master equation Eq. (3.1)
 (`main.tex:186-189`) for molecule count $m \in \mathbb{N}$ and delay state $i \in \mathrm{Fin}\,N$,
 where `Pprev` denotes $P(m - 1, t, \tau_i)$ ($0$ at $m = 0$). -/
 noncomputable def delayedMasterRHS {N : ℕ} (I γ w K : ℝ) (n : ℕ)
@@ -193,7 +199,7 @@ theorem delayedMasterRHS_apply {N : ℕ} (I γ w K : ℝ) (n : ℕ)
 
 /-- Under the two-time independence closure
 $P(m, t, \tau_j; M, t - \tau_i, \tau_j) = P(m, t, \tau_j) P(M, t - \tau_i, \tau_j)$
-(`main.tex:191-192`), the delayed feedback term in `\eqref{master3}` factors into a sum over
+(`main.tex:191-192`), the delayed feedback term in Eq. (3.1) factors into a sum over
 delay states $j$ of the product of $(P(m, t, \tau_j) - P(m + 1, t, \tau_j))$ and the delayed
 expected Hill value $\sum_{M=1}^\infty f(M) P(M, t - \tau_i, \tau_j)$. -/
 theorem delayedMasterFeedback_indep_eq {N : ℕ} (K : ℝ) (n : ℕ)
@@ -211,7 +217,7 @@ theorem delayedMasterFeedback_indep_eq {N : ℕ} (K : ℝ) (n : ℕ)
     ring
   simp_rw [hfactor, tsum_mul_left]
 
-/-- Under two-time independence (`main.tex:191-192`), the delayed master equation `\eqref{master3}`
+/-- Under two-time independence (`main.tex:191-192`), the delayed master equation Eq. (3.1)
 closes on one-time probability distributions. -/
 theorem delayedMasterRHS_indep_eq {N : ℕ} (I γ w K : ℝ) (n : ℕ)
     (W : Fin N → Fin N → ℝ) (P : ℕ → Fin N → ℝ) (Pprev : Fin N → ℝ)
@@ -224,7 +230,7 @@ theorem delayedMasterRHS_indep_eq {N : ℕ} (I γ w K : ℝ) (n : ℕ)
         masterRHS W (P m) i := by
   rw [delayedMasterRHS_apply, delayedMasterFeedback_indep_eq]
 
-/-- Right-hand side of the van Kampen Chapman-Kolmogorov equation `\eqref{ck1}` (`main.tex:195-197`)
+/-- Right-hand side of the van Kampen Chapman-Kolmogorov equation Eq. (3.2) (`main.tex:195-197`)
 with system size $\mathcal{N}$, density $p_i(x, t)$, and delayed density
 $p_{\mathrm{del}}(\xi, t - \tau_i, \tau_j)$. -/
 noncomputable def chapmanKolmogorovIntegralRHS {N : ℕ} (calN I γ w K : ℝ) (n : ℕ)
@@ -256,7 +262,7 @@ theorem chapmanKolmogorovIntegralRHS_apply {N : ℕ} (calN I γ w K : ℝ) (n : 
         masterRHS W (fun k ↦ p k x) i := by
   rw [chapmanKolmogorovIntegralRHS_def]
 
-/-- Right-hand side of the Chapman-Kolmogorov equation `\eqref{ck2}` (`main.tex:199-209`)
+/-- Right-hand side of the Chapman-Kolmogorov equation Eq. (3.3) (`main.tex:199-209`)
 after evaluating the delayed expectation via the certainty-equivalent delayed variable
 $\chi_i$ (`xDel i`, representing $\pmb{\chi} = (\chi_1, \dots, \chi_N)$) satisfying
 $\mathbb{E}\!\left(\frac{\xi^n}{K^n + \xi^n}\right) = \frac{\chi_i^n}{K^n + \chi_i^n}$. -/
@@ -283,11 +289,11 @@ theorem chapmanKolmogorovMeanRHS_apply {N : ℕ} (calN I γ w K : ℝ) (n : ℕ)
         masterRHS W (fun k ↦ p k x) i := by
   rw [chapmanKolmogorovMeanRHS_def]
 
-/-- Derivation of `\eqref{ck2}` from `\eqref{ck1}` (`main.tex:199-209`): when $p_i$ is
+/-- Derivation of Eq. (3.3) from Eq. (3.2) (`main.tex:199-209`): when $p_i$ is
 differentiable at $x$ and the delayed expectation
 $\sum_{j=1}^N \int_0^\infty \frac{\xi^n}{K^n + \xi^n} p(\xi, t - \tau_i, \tau_j)\,\mathrm{d}\xi$
 equals $\frac{\chi_i^n}{K^n + \chi_i^n}$ (`xDel i` $= \chi_i$), the integral Chapman-Kolmogorov
-equation `\eqref{ck1}` reduces to `\eqref{ck2}`. -/
+equation Eq. (3.2) reduces to Eq. (3.3). -/
 theorem chapmanKolmogorovIntegralRHS_eq_chapmanKolmogorovMeanRHS {N : ℕ}
     (calN I γ w K : ℝ) (n : ℕ) (W : Fin N → Fin N → ℝ)
     (xDel : Fin N → ℝ) (p : Fin N → ℝ → ℝ) (pDel : Fin N → Fin N → ℝ → ℝ)
@@ -446,7 +452,7 @@ $p_{\mathrm{del}}(\xi, t - \tau_i, \tau_j)$, there exists a unique certainty-equ
 $\pmb{\chi} = (\chi_1, \dots, \chi_N) \in [0, \infty)^N$ satisfying
 $\frac{\chi_i^n}{K^n + \chi_i^n} =
 \sum_{j=1}^N \int_0^\infty \frac{\xi^n}{K^n + \xi^n} p(\xi, t - \tau_i, \tau_j)\,\mathrm{d}\xi$
-for all $i$ and reducing `\eqref{ck1}` to `\eqref{ck2}` at every differentiable point
+for all $i$ and reducing Eq. (3.2) to Eq. (3.3) at every differentiable point
 (`main.tex:199-209`). -/
 theorem existsUnique_chi_chapmanKolmogorovIntegralRHS_eq_meanRHS {N : ℕ}
     (calN I γ w K : ℝ) (n : ℕ) (hK : 0 < K) (hn : 1 ≤ n)
@@ -481,8 +487,8 @@ theorem existsUnique_chi_chapmanKolmogorovIntegralRHS_eq_meanRHS {N : ℕ}
     exact injOn_hillFunction hK hn (hχ'_nonneg i) (hχ_nonneg i)
       ((hχ'_eq i).trans (hχ_eq i).symm)
 
-/-! ### Subsection 3.1: Fast Switching Limit (`\eqref{ck3}`, `\eqref{left}`, `\eqref{mid}`,
-`\eqref{smoluchowski1}`) -/
+/-! ### Subsection 3.1: Fast Switching Limit (Eq. (3.4), Eq. (3.5), Eq. (3.6),
+Eq. (3.7)) -/
 
 /-- Spatial transport operator
 $\mathbb{L}_i(F)(x) = -\frac{\partial}{\partial x}((I - \gamma x - w f(\chi_i)) F(x))$
@@ -724,7 +730,7 @@ theorem cokernelOnes_dotProduct_orthogonalComponent {N : ℕ} {φ : Fin N → �
     cokernelComponent_def, sub_self]
 
 /-- Rank-one oblique projection matrix $\mathbb{I}_N - |\phi\rangle \langle \psi |$ onto the
-complement $\langle \psi |^\perp$ along $|\phi\rangle$ (`\eqref{mid}`, `main.tex:264-265`). -/
+complement $\langle \psi |^\perp$ along $|\phi\rangle$ (Eq. (3.6), `main.tex:264-265`). -/
 def complementProjector {N : ℕ} (φ : Fin N → ℝ) : Matrix (Fin N) (Fin N) ℝ :=
   1 - Matrix.of fun i j ↦ φ i * cokernelOnes N j
 
@@ -792,7 +798,7 @@ certainty-equivalent delay vector $\pmb{\chi} = (\chi_1, \dots, \chi_N)$) and sp
 operator
 $\mathbb{L} : \mathbb{R} \to (\mathrm{Fin}\,N \to \mathbb{R} \to \mathbb{R}) \to
 \mathbb{R} \to \mathrm{Fin}\,N \to \mathbb{R}$
-such as `fun t ↦ smoluchowskiVectorOp I γ w f (xDel t)` (`\eqref{ck3}`,
+such as `fun t ↦ smoluchowskiVectorOp I γ w f (xDel t)` (Eq. (3.4),
 `main.tex:209, 214-249`). -/
 def IsFastSwitchingCKSystem {N : ℕ} (ε : ℝ) (A : Matrix (Fin N) (Fin N) ℝ)
     (L : ℝ → (Fin N → ℝ → ℝ) → ℝ → Fin N → ℝ) (p : ℝ → Fin N → ℝ → ℝ) : Prop :=
@@ -816,10 +822,10 @@ theorem isFastSwitchingCKSystem_iff {N : ℕ} {ε : ℝ} {A : Matrix (Fin N) (Fi
           ((1 / ε) * (A *ᵥ (fun k ↦ p t k x)) i + L t (p t) x i) t := by
   rw [isFastSwitchingCKSystem_def]
 
-/-- Applying $\langle \psi |$ to both sides of `\eqref{ck3}` and using
+/-- Applying $\langle \psi |$ to both sides of Eq. (3.4) and using
 $\langle \psi | \mathbf{A} = 0$ and $|p\rangle = |w + q \phi\rangle$ yields
 $\frac{\partial q}{\partial t}(x, t) = \langle \psi | \mathbb{L}_t(|w + q \phi\rangle)(x)$
-(`\eqref{left}`, `main.tex:256-260`). -/
+(Eq. (3.5), `main.tex:256-260`). -/
 theorem hasDerivAt_cokernelComponent_eq_left {N : ℕ} {ε : ℝ}
     {W : Fin N → Fin N → ℝ} {L : ℝ → (Fin N → ℝ → ℝ) → ℝ → Fin N → ℝ}
     {p : ℝ → Fin N → ℝ → ℝ} (φ : Fin N → ℝ)
@@ -841,11 +847,11 @@ theorem hasDerivAt_cokernelComponent_eq_left {N : ℕ} {ε : ℝ}
     ← cokernelOnes_dotProduct (L t (p t) x),
     ← decomp_field_eq φ (p t)]
 
-/-- Substituting $|p\rangle = |w + q \phi\rangle$ into `\eqref{ck3}` and using
+/-- Substituting $|p\rangle = |w + q \phi\rangle$ into Eq. (3.4) and using
 $\mathbf{A} |\phi\rangle = 0$ yields the spatiotemporal fluctuation evolution equation
 $\frac{\partial}{\partial t} |w(x, t)\rangle = \frac{1}{\varepsilon} \mathbf{A} |w(x, t)\rangle +
 (\mathbb{I}_N - |\phi\rangle \langle \psi |) \mathbb{L}_t(|w + q \phi\rangle)(x)$
-(`\eqref{mid}`, `main.tex:261-265`). -/
+(Eq. (3.6), `main.tex:261-265`). -/
 theorem hasDerivAt_orthogonalComponent_eq_mid {N : ℕ} {ε : ℝ}
     {W : Fin N → Fin N → ℝ} {L : ℝ → (Fin N → ℝ → ℝ) → ℝ → Fin N → ℝ}
     {p : ℝ → Fin N → ℝ → ℝ} {φ : Fin N → ℝ}
@@ -883,7 +889,7 @@ theorem hasDerivAt_orthogonalComponent_eq_mid {N : ℕ} {ε : ℝ}
   ring
 
 /-- Collecting $O(\varepsilon^{-1})$ terms in the perturbation expansion
-$|w\rangle = |w_0\rangle + \varepsilon |w_1\rangle + O(\varepsilon^2)$ of `\eqref{mid}` yields
+$|w\rangle = |w_0\rangle + \varepsilon |w_1\rangle + O(\varepsilon^2)$ of Eq. (3.6) yields
 $\mathbf{A} |w_0\rangle = 0$; since $\langle \psi | w_0 \rangle = 0$ and the right kernel of
 $\mathbf{A}$ is one-dimensional and spanned by $|\phi\rangle$ with
 $\langle \psi | \phi \rangle = 1$, it follows that $|w_0\rangle = 0$ (`main.tex:266-270`). -/
@@ -898,9 +904,149 @@ theorem leadingOrder_orthogonalComponent_eq_zero {N : ℕ}
   rw [dotProduct_smul, hφ.2, smul_eq_mul, mul_one] at hw₀_orth
   rw [hw₀_orth, zero_smul]
 
+private theorem tendsto_zero_of_switchingRateMatrix_mulVec_tendsto_zero {N : ℕ}
+    {W : Fin N → Fin N → ℝ} {φ : Fin N → ℝ}
+    (hφ : IsNormalizedStationaryVec (switchingRateMatrix W) φ)
+    (hker : ∀ v : Fin N → ℝ, switchingRateMatrix W *ᵥ v = 0 → ∃ c : ℝ, v = c • φ)
+    {α : Type*} {F : Filter α} {w : α → Fin N → ℝ}
+    (hw_orth : ∀ a, cokernelOnes N ⬝ᵥ w a = 0)
+    (hAw : Filter.Tendsto (fun a ↦ switchingRateMatrix W *ᵥ w a) F (𝓝 0)) :
+    Filter.Tendsto w F (𝓝 0) := by
+  let Lψ : (Fin N → ℝ) →ₗ[ℝ] ℝ :=
+    { toFun := fun v ↦ cokernelOnes N ⬝ᵥ v
+      map_add' := fun u v ↦ dotProduct_add (cokernelOnes N) u v
+      map_smul' := fun c v ↦ by simp [dotProduct_smul] }
+  let V₀ : Submodule ℝ (Fin N → ℝ) := LinearMap.ker Lψ
+  let T : V₀ →ₗ[ℝ] V₀ :=
+    { toFun := fun v ↦
+        ⟨switchingRateMatrix W *ᵥ v.1,
+          LinearMap.mem_ker.mpr (cokernelOnes_dotProduct_switchingRateMatrix_mulVec W v.1)⟩
+      map_add' := fun u v ↦ by
+        ext i
+        simp [mulVec_add]
+      map_smul' := fun c v ↦ by
+        ext i
+        simp [mulVec_smul] }
+  have hT_inj : Function.Injective T := by
+    rw [injective_iff_map_eq_zero]
+    rintro ⟨v, hv⟩ hTv
+    have hAv : switchingRateMatrix W *ᵥ v = 0 := congrArg Subtype.val hTv
+    obtain ⟨c, rfl⟩ := hker v hAv
+    have hv0 : cokernelOnes N ⬝ᵥ (c • φ) = 0 := hv
+    rw [dotProduct_smul, hφ.2, smul_eq_mul, mul_one] at hv0
+    subst hv0
+    simp
+  have hT_surj : Function.Surjective T := LinearMap.injective_iff_surjective.mp hT_inj
+  let e : V₀ ≃ₗ[ℝ] V₀ := LinearEquiv.ofBijective T ⟨hT_inj, hT_surj⟩
+  have hcont : Continuous (e.symm : V₀ →ₗ[ℝ] V₀) := LinearMap.continuous_of_finiteDimensional _
+  let wV : α → V₀ := fun a ↦ ⟨w a, LinearMap.mem_ker.mpr (hw_orth a)⟩
+  have hTw : Filter.Tendsto (fun a ↦ T (wV a)) F (𝓝 0) := by
+    rw [tendsto_subtype_rng]
+    exact hAw
+  have he_tend : Filter.Tendsto (fun a ↦ (e.symm : V₀ →ₗ[ℝ] V₀) (T (wV a))) F (𝓝 0) := by
+    have h0 : (e.symm : V₀ →ₗ[ℝ] V₀) 0 = 0 := map_zero _
+    rw [← h0]
+    exact (hcont.tendsto 0).comp hTw
+  have hwV_tend : Filter.Tendsto wV F (𝓝 0) := by
+    refine he_tend.congr fun a ↦ ?_
+    exact e.symm_apply_apply (wV a)
+  exact (continuous_subtype_val.tendsto 0).comp hwV_tend
+
+/-- Explicit $\varepsilon \to 0^+$ fast-switching collapse of the transverse fluctuation field
+$|w_\varepsilon(t, x)\rangle \to 0$ derived directly from Eq. (3.6) (`main.tex:261-270`)
+without assuming $\mathbf{A} |w_0\rangle = 0$ a priori: for any family of solutions
+$p_\varepsilon$ of Eq. (3.4) (`IsFastSwitchingCKSystem`), if
+$\mathbf{A} = \text{switchingRateMatrix } W$ has one-dimensional right kernel spanned by
+$|\phi\rangle$ ($\langle \psi | \phi \rangle = 1$) and both
+$\varepsilon \partial_t |w_\varepsilon\rangle \to 0$ and
+$\varepsilon \mathbb{L}_t(|p_\varepsilon\rangle) \to 0$
+as $\varepsilon \to 0^+$, then $\mathbf{A} |w_\varepsilon\rangle \to 0$ and hence
+$|w_\varepsilon(t, \cdot, x)\rangle \to 0$ as $\varepsilon \to 0^+$. -/
+theorem tendsto_orthogonalField_eq_zero_of_ck {N : ℕ}
+    {W : Fin N → Fin N → ℝ} {L : ℝ → (Fin N → ℝ → ℝ) → ℝ → Fin N → ℝ}
+    {p : ℝ → ℝ → Fin N → ℝ → ℝ} {φ : Fin N → ℝ}
+    (hφ : IsNormalizedStationaryVec (switchingRateMatrix W) φ)
+    (hker : ∀ v : Fin N → ℝ, switchingRateMatrix W *ᵥ v = 0 → ∃ c : ℝ, v = c • φ)
+    (hsys : ∀ᶠ ε in 𝓝[>] (0 : ℝ),
+      IsFastSwitchingCKSystem ε (switchingRateMatrix W) L (p ε))
+    {t x : ℝ}
+    (hdt : ∀ i : Fin N, Filter.Tendsto
+      (fun ε : ℝ ↦ ε * deriv (fun s ↦ orthogonalField φ (p ε s) i x) t)
+      (𝓝[>] 0) (𝓝 0))
+    (hL : ∀ i : Fin N, Filter.Tendsto (fun ε : ℝ ↦ ε * L t (p ε t) x i) (𝓝[>] 0) (𝓝 0)) :
+    Filter.Tendsto (fun ε : ℝ ↦ fun i : Fin N ↦ orthogonalField φ (p ε t) i x)
+      (𝓝[>] 0) (𝓝 0) := by
+  have hAw : Filter.Tendsto
+      (fun ε : ℝ ↦ switchingRateMatrix W *ᵥ (fun k ↦ orthogonalField φ (p ε t) k x))
+      (𝓝[>] 0) (𝓝 0) := by
+    rw [tendsto_pi_nhds]
+    intro i
+    have hL_vec : Filter.Tendsto (fun ε : ℝ ↦ fun k : Fin N ↦ ε * L t (p ε t) x k)
+        (𝓝[>] 0) (𝓝 0) := tendsto_pi_nhds.mpr hL
+    have hproj_cont : Continuous (fun v : Fin N → ℝ ↦ (complementProjector φ *ᵥ v) i) :=
+      (continuous_apply i).comp
+        (LinearMap.continuous_of_finiteDimensional (complementProjector φ).mulVecLin)
+    have hproj_tend : Filter.Tendsto
+        (fun ε : ℝ ↦ (complementProjector φ *ᵥ (fun k ↦ ε * L t (p ε t) x k)) i)
+        (𝓝[>] 0) (𝓝 0) := by
+      have h0 : (complementProjector φ *ᵥ (0 : Fin N → ℝ)) i = 0 := by simp
+      have hcomp : Filter.Tendsto
+          (fun ε : ℝ ↦ (complementProjector φ *ᵥ (fun k ↦ ε * L t (p ε t) x k)) i)
+          (𝓝[>] 0) (𝓝 ((complementProjector φ *ᵥ (0 : Fin N → ℝ)) i)) :=
+        (hproj_cont.tendsto 0).comp hL_vec
+      simpa only [h0] using hcomp
+    have hdiff_tend : Filter.Tendsto
+        (fun ε : ℝ ↦ ε * deriv (fun s ↦ orthogonalField φ (p ε s) i x) t -
+          (complementProjector φ *ᵥ (fun k ↦ ε * L t (p ε t) x k)) i)
+        (𝓝[>] 0) (𝓝 0) := by
+      simpa using (hdt i).sub hproj_tend
+    refine hdiff_tend.congr' ?_
+    filter_upwards [hsys, self_mem_nhdsWithin] with ε hsys_ε (hε : 0 < ε)
+    have hmid := (hasDerivAt_orthogonalComponent_eq_mid hφ.1 hsys_ε t x i).deriv
+    have hdecomp : (fun k y ↦ orthogonalField φ (p ε t) k y + cokernelField (p ε t) y * φ k) =
+        p ε t := (decomp_field_eq φ (p ε t)).symm
+    rw [hdecomp] at hmid
+    have hsmul : (complementProjector φ *ᵥ (fun k ↦ ε * L t (p ε t) x k)) i =
+        ε * (complementProjector φ *ᵥ L t (p ε t) x) i := by
+      have hvec : (fun k ↦ ε * L t (p ε t) x k) = ε • L t (p ε t) x := rfl
+      rw [hvec, mulVec_smul, Pi.smul_apply, smul_eq_mul]
+    rw [hsmul, hmid, mul_add]
+    have hcancel : ε * ((1 / ε) * (switchingRateMatrix W *ᵥ
+        (fun k ↦ orthogonalField φ (p ε t) k x)) i) =
+        (switchingRateMatrix W *ᵥ (fun k ↦ orthogonalField φ (p ε t) k x)) i := by
+      field_simp [hε.ne']
+    linarith
+  exact tendsto_zero_of_switchingRateMatrix_mulVec_tendsto_zero hφ hker
+    (fun ε ↦ cokernelOnes_dotProduct_orthogonalComponent hφ.2 (fun k ↦ p ε t k x)) hAw
+
+/-- Derivation of $\mathbf{A} |w_0\rangle = 0$ and $|w_0\rangle = 0$ from the
+$\varepsilon \to 0^+$ limit of Eq. (3.6) (`main.tex:261-270`): if a family of solutions
+$p_\varepsilon$ of Eq. (3.4) has leading-order orthogonal component
+$|w_\varepsilon\rangle \to |w_0\rangle$ as $\varepsilon \to 0^+$ under the fast-switching scaling
+conditions of `tendsto_orthogonalField_eq_zero_of_ck`, then both $\mathbf{A} |w_0\rangle = 0$ and
+$|w_0\rangle = 0$ follow directly without assuming $\mathbf{A} |w_0\rangle = 0$. -/
+theorem leadingOrder_orthogonalComponent_eq_zero_of_ck {N : ℕ}
+    {W : Fin N → Fin N → ℝ} {L : ℝ → (Fin N → ℝ → ℝ) → ℝ → Fin N → ℝ}
+    {p : ℝ → ℝ → Fin N → ℝ → ℝ} {φ w₀ : Fin N → ℝ}
+    (hφ : IsNormalizedStationaryVec (switchingRateMatrix W) φ)
+    (hker : ∀ v : Fin N → ℝ, switchingRateMatrix W *ᵥ v = 0 → ∃ c : ℝ, v = c • φ)
+    (hsys : ∀ᶠ ε in 𝓝[>] (0 : ℝ),
+      IsFastSwitchingCKSystem ε (switchingRateMatrix W) L (p ε))
+    {t x : ℝ}
+    (hdt : ∀ i : Fin N, Filter.Tendsto
+      (fun ε : ℝ ↦ ε * deriv (fun s ↦ orthogonalField φ (p ε s) i x) t)
+      (𝓝[>] 0) (𝓝 0))
+    (hL : ∀ i : Fin N, Filter.Tendsto (fun ε : ℝ ↦ ε * L t (p ε t) x i) (𝓝[>] 0) (𝓝 0))
+    (hw₀ : Filter.Tendsto (fun ε : ℝ ↦ fun i : Fin N ↦ orthogonalField φ (p ε t) i x)
+      (𝓝[>] 0) (𝓝 w₀)) :
+    switchingRateMatrix W *ᵥ w₀ = 0 ∧ w₀ = 0 := by
+  have hzero := tendsto_orthogonalField_eq_zero_of_ck hφ hker hsys hdt hL
+  have hw₀_eq : w₀ = 0 := tendsto_nhds_unique hw₀ hzero
+  exact ⟨by rw [hw₀_eq, mulVec_zero], hw₀_eq⟩
+
 /-- Right-hand side $\langle \psi | \mathbb{L} | q \phi \rangle$ of the leading-order
-multivariate Smoluchowski equation `\eqref{smoluchowski1}` for $q(x, \pmb{\chi}, t)$ obtained by
-substituting $|w_0\rangle = 0$ into `\eqref{left}`, evaluated at the certainty-equivalent delay
+multivariate Smoluchowski equation Eq. (3.7) for $q(x, \pmb{\chi}, t)$ obtained by
+substituting $|w_0\rangle = 0$ into Eq. (3.5), evaluated at the certainty-equivalent delay
 vector $\pmb{\chi} = (\chi_1, \dots, \chi_N)$ (`xDel`, `main.tex:272-278`). -/
 noncomputable def smoluchowskiEffectiveRHS {N : ℕ} (I γ w : ℝ) (f : ℝ → ℝ)
     (xDel φ : Fin N → ℝ) (q : ℝ → ℝ) (x : ℝ) : ℝ :=
@@ -913,9 +1059,9 @@ theorem smoluchowskiEffectiveRHS_def {N : ℕ} (I γ w : ℝ) (f : ℝ → ℝ)
   rfl
 
 /-- When $|w\rangle = 0$, the exact co-kernel right-hand side
-$\langle \psi | \mathbb{L}(|w + q \phi\rangle)$ in `\eqref{left}` reduces to the leading-order
+$\langle \psi | \mathbb{L}(|w + q \phi\rangle)$ in Eq. (3.5) reduces to the leading-order
 Smoluchowski right-hand side $\langle \psi | \mathbb{L}(|q \phi\rangle)$ in
-`\eqref{smoluchowski1}` (`main.tex:272-278`). -/
+Eq. (3.7) (`main.tex:272-278`). -/
 theorem left_rhs_at_zero_orthogonalComponent_eq_smoluchowskiEffectiveRHS {N : ℕ}
     (I γ w : ℝ) (f : ℝ → ℝ) (xDel φ : Fin N → ℝ) (q : ℝ → ℝ) (x : ℝ) :
     cokernelOnes N ⬝ᵥ
@@ -926,8 +1072,8 @@ theorem left_rhs_at_zero_orthogonalComponent_eq_smoluchowskiEffectiveRHS {N : �
   ext i
   simp [mul_comm]
 
-/-- End-to-end derivation of `\eqref{smoluchowski1}` from the spatiotemporal fast-switching PDE
-`\eqref{ck3}` with the concrete transport operator `smoluchowskiVectorOp` (`main.tex:214-278`):
+/-- End-to-end derivation of Eq. (3.7) from the spatiotemporal fast-switching PDE
+Eq. (3.4) with the concrete transport operator `smoluchowskiVectorOp` (`main.tex:214-278`):
 whenever the transverse fluctuation field $|w(\cdot, t)\rangle$ vanishes at time $t$, the total
 probability density $q(x, \pmb{\chi}, t) = \langle \psi | p(x, \pmb{\chi}, t) \rangle$ satisfies
 $\frac{\partial q}{\partial t}(x, \pmb{\chi}, t) =
@@ -950,7 +1096,7 @@ theorem hasDerivAt_cokernelField_smoluchowski_of_orthogonalField_eq_zero {N : �
   rw [hfield, left_rhs_at_zero_orthogonalComponent_eq_smoluchowskiEffectiveRHS]
 
 /-- Explicit expansion of the leading-order multivariate Smoluchowski equation
-`\eqref{smoluchowski1}` for $q(x, \pmb{\chi}, t)$:
+Eq. (3.7) for $q(x, \pmb{\chi}, t)$:
 $\langle \psi | \mathbb{L} | q \phi \rangle = \sum_{i=1}^N \phi_i \mathbb{L}_i(q)(x)$
 with certainty-equivalent delayed variables $\chi_i$ (`xDel i`, `main.tex:273-278`). -/
 theorem smoluchowskiEffectiveRHS_eq_sum {N : ℕ} (I γ w : ℝ) (f : ℝ → ℝ)
@@ -962,7 +1108,7 @@ theorem smoluchowskiEffectiveRHS_eq_sum {N : ℕ} (I γ w : ℝ) (f : ℝ → �
   rw [smoluchowskiVectorOp_apply, smoluchowskiFluxOp_const_mul]
 
 /-- When $\langle \psi | \phi \rangle = \sum_{i=1}^N \phi_i = 1$ and $q(\cdot, \pmb{\chi}, t)$
-is differentiable at $x$, the leading-order Smoluchowski right-hand side `\eqref{smoluchowski1}`
+is differentiable at $x$, the leading-order Smoluchowski right-hand side Eq. (3.7)
 equals the divergence of a single effective probability flux with weighted drift
 $I - \gamma x - w \sum_{i=1}^N \phi_i f(\chi_i)$ (`main.tex:273-278`). -/
 theorem smoluchowskiEffectiveRHS_eq_flux {N : ℕ} (I γ w : ℝ) (f : ℝ → ℝ)
@@ -995,10 +1141,10 @@ theorem smoluchowskiEffectiveRHS_eq_flux {N : ℕ} (I γ w : ℝ) (f : ℝ → �
   rw [hfun, hprod]
   ring
 
-/-- Multivariate Smoluchowski equation `\eqref{smoluchowski1}` (`main.tex:273-278`) for
+/-- Multivariate Smoluchowski equation Eq. (3.7) (`main.tex:273-278`) for
 $q(x, \pmb{\chi}, t) = \langle \psi | p(x, \pmb{\chi}, t) \rangle$ at fixed certainty-equivalent
 delay vector $\pmb{\chi} = (\chi_1, \dots, \chi_N)$: whenever the fast-switching Chapman-Kolmogorov
-system `\eqref{ck3}` holds for `smoluchowskiVectorOp I γ w f χ` and the transverse fluctuation
+system Eq. (3.4) holds for `smoluchowskiVectorOp I γ w f χ` and the transverse fluctuation
 field $|w(\cdot, \pmb{\chi}, t)\rangle$ vanishes at time $t$,
 $\frac{\partial q}{\partial t}(x, \pmb{\chi}, t) =
 \sum_{i=1}^N \phi_i \mathbb{L}_i(q(\cdot, \pmb{\chi}, t))(x)$. -/
@@ -1014,6 +1160,168 @@ theorem hasDerivAt_cokernelField_smoluchowski_sum_of_orthogonalField_eq_zero {N 
       t := by
   have hsm := hasDerivAt_cokernelField_smoluchowski_of_orthogonalField_eq_zero φ hsys hw x
   rwa [smoluchowskiEffectiveRHS_eq_sum] at hsm
+
+private theorem tendsto_finset_sum_real {α ι : Type*} {F : Filter α}
+    (s : Finset ι) {f : ι → α → ℝ} {l : ι → ℝ}
+    (h : ∀ i ∈ s, Filter.Tendsto (f i) F (𝓝 (l i))) :
+    Filter.Tendsto (fun a ↦ ∑ i ∈ s, f i a) F (𝓝 (∑ i ∈ s, l i)) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp [tendsto_const_nhds]
+  | @insert j s hj ih =>
+    simp only [Finset.sum_insert hj]
+    exact (h j (Finset.mem_insert_self j s)).add
+      (ih fun i hi ↦ h i (Finset.mem_insert_of_mem hi))
+
+/-- Explicit $\varepsilon \to 0^+$ asymptotic derivation of the multivariate Smoluchowski equation
+Eq. (3.7) (`main.tex:272-284`) without assuming $|w_\varepsilon\rangle = 0$: for a
+family of solutions $p_\varepsilon$ of Eq. (3.4) with spatial operator `smoluchowskiVectorOp`,
+under the fast-switching scaling conditions of `tendsto_orthogonalField_eq_zero_of_ck` and
+$\partial_x |w_\varepsilon(t, x)\rangle \to 0$, both $|w_\varepsilon(t, \cdot, x)\rangle \to 0$ and
+the Smoluchowski PDE residual
+$\frac{\partial q_\varepsilon}{\partial t}(t, x) -
+\langle \psi | \mathbb{L}_t | q_\varepsilon(\cdot, t) \phi \rangle(x)$
+converge to $0$ as $\varepsilon \to 0^+$. -/
+theorem tendsto_deriv_cokernelField_sub_smoluchowski_zero {N : ℕ}
+    {I γ w : ℝ} {f : ℝ → ℝ} {W : Fin N → Fin N → ℝ} {xDel : ℝ → Fin N → ℝ}
+    {p : ℝ → ℝ → Fin N → ℝ → ℝ} {φ : Fin N → ℝ}
+    (hφ : IsNormalizedStationaryVec (switchingRateMatrix W) φ)
+    (hker : ∀ v : Fin N → ℝ, switchingRateMatrix W *ᵥ v = 0 → ∃ c : ℝ, v = c • φ)
+    (hsys : ∀ᶠ ε in 𝓝[>] (0 : ℝ),
+      IsFastSwitchingCKSystem ε (switchingRateMatrix W)
+        (fun t ↦ smoluchowskiVectorOp I γ w f (xDel t)) (p ε))
+    {t x : ℝ}
+    (hdiff : ∀ᶠ ε in 𝓝[>] (0 : ℝ), ∀ i : Fin N, DifferentiableAt ℝ (p ε t i) x)
+    (hdt : ∀ i : Fin N, Filter.Tendsto
+      (fun ε : ℝ ↦ ε * deriv (fun s ↦ orthogonalField φ (p ε s) i x) t)
+      (𝓝[>] 0) (𝓝 0))
+    (hL : ∀ i : Fin N, Filter.Tendsto
+      (fun ε : ℝ ↦ ε * smoluchowskiVectorOp I γ w f (xDel t) (p ε t) x i)
+      (𝓝[>] 0) (𝓝 0))
+    (hdx_w : ∀ i : Fin N, Filter.Tendsto
+      (fun ε : ℝ ↦ deriv (fun y ↦ orthogonalField φ (p ε t) i y) x)
+      (𝓝[>] 0) (𝓝 0)) :
+    Filter.Tendsto (fun ε : ℝ ↦ fun i : Fin N ↦ orthogonalField φ (p ε t) i x) (𝓝[>] 0) (𝓝 0) ∧
+      Filter.Tendsto
+        (fun ε : ℝ ↦ deriv (fun s ↦ cokernelField (p ε s) x) t -
+          smoluchowskiEffectiveRHS I γ w f (xDel t) φ (cokernelField (p ε t)) x)
+        (𝓝[>] 0) (𝓝 0) := by
+  have hw_tend := tendsto_orthogonalField_eq_zero_of_ck hφ hker hsys hdt hL
+  refine ⟨hw_tend, ?_⟩
+  have hterm_tend : ∀ i : Fin N, Filter.Tendsto
+      (fun ε : ℝ ↦ γ * orthogonalField φ (p ε t) i x -
+        dnfDrift I γ w f x (xDel t i) * deriv (fun y ↦ orthogonalField φ (p ε t) i y) x)
+      (𝓝[>] 0) (𝓝 0) := by
+    intro i
+    have hw_i : Filter.Tendsto (fun ε : ℝ ↦ orthogonalField φ (p ε t) i x) (𝓝[>] 0) (𝓝 0) :=
+      (tendsto_pi_nhds.mp hw_tend) i
+    simpa using (hw_i.const_mul γ).sub ((hdx_w i).const_mul (dnfDrift I γ w f x (xDel t i)))
+  have hsum_tend : Filter.Tendsto
+      (fun ε : ℝ ↦ ∑ i : Fin N, (γ * orthogonalField φ (p ε t) i x -
+        dnfDrift I γ w f x (xDel t i) * deriv (fun y ↦ orthogonalField φ (p ε t) i y) x))
+      (𝓝[>] 0) (𝓝 0) := by
+    simpa using tendsto_finset_sum_real Finset.univ fun i _ ↦ hterm_tend i
+  refine hsum_tend.congr' ?_
+  filter_upwards [hsys, hdiff] with ε hsys_ε hdiff_ε
+  have hleft := (hasDerivAt_cokernelComponent_eq_left φ hsys_ε t x).deriv
+  have hq_diff : DifferentiableAt ℝ (cokernelField (p ε t)) x := by
+    have hfun : cokernelField (p ε t) = fun y ↦ ∑ i : Fin N, p ε t i y := by
+      ext y; exact cokernelField_apply (p ε t) y
+    rw [hfun]
+    exact DifferentiableAt.fun_sum fun i _ ↦ hdiff_ε i
+  have hw_diff : ∀ i : Fin N, DifferentiableAt ℝ (fun y ↦ orthogonalField φ (p ε t) i y) x := by
+    intro i
+    have hfun : (fun y ↦ orthogonalField φ (p ε t) i y) =
+        fun y ↦ p ε t i y - cokernelField (p ε t) y * φ i := by
+      ext y; exact orthogonalField_apply φ (p ε t) i y
+    rw [hfun]
+    exact (hdiff_ε i).sub (hq_diff.mul_const (φ i))
+  rw [hleft, cokernelOnes_dotProduct, smoluchowskiEffectiveRHS_eq_sum]
+  have hsplit : ∀ i : Fin N,
+      smoluchowskiVectorOp I γ w f (xDel t)
+        (fun j y ↦ orthogonalField φ (p ε t) j y + cokernelField (p ε t) y * φ j) x i =
+      (γ * orthogonalField φ (p ε t) i x -
+        dnfDrift I γ w f x (xDel t i) * deriv (fun y ↦ orthogonalField φ (p ε t) i y) x) +
+      φ i * smoluchowskiFluxOp I γ w f (xDel t i) (cokernelField (p ε t)) x := by
+    intro i
+    rw [smoluchowskiVectorOp_apply]
+    have hq_mul : (fun y ↦ cokernelField (p ε t) y * φ i) =
+        fun y ↦ φ i * cokernelField (p ε t) y := by
+      ext y; ring
+    have hadd : smoluchowskiFluxOp I γ w f (xDel t i)
+        (fun y ↦ orthogonalField φ (p ε t) i y + cokernelField (p ε t) y * φ i) x =
+        smoluchowskiFluxOp I γ w f (xDel t i) (fun y ↦ orthogonalField φ (p ε t) i y) x +
+          smoluchowskiFluxOp I γ w f (xDel t i) (fun y ↦ cokernelField (p ε t) y * φ i) x :=
+      smoluchowskiFluxOp_add I γ w f (xDel t i) (hw_diff i) (hq_diff.mul_const (φ i))
+    rw [hadd, hq_mul, smoluchowskiFluxOp_const_mul,
+      smoluchowskiFluxOp_eq_of_differentiableAt I γ w f (xDel t i) (hw_diff i)]
+  simp_rw [hsplit, Finset.sum_add_distrib]
+  ring
+
+/-- Convergence of the time derivative $\frac{\partial q_\varepsilon}{\partial t}(t, x)$ to the
+Smoluchowski right-hand side $\langle \psi | \mathbb{L}_t | q_0 \phi \rangle(x)$
+(Eq. (3.7), `main.tex:272-284`) as $\varepsilon \to 0^+$ when
+$q_\varepsilon(t, \cdot)$ converges to a differentiable density $q_0$ at $x$ in $C^1$. -/
+theorem tendsto_deriv_cokernelField_smoluchowski {N : ℕ}
+    {I γ w : ℝ} {f : ℝ → ℝ} {W : Fin N → Fin N → ℝ} {xDel : ℝ → Fin N → ℝ}
+    {p : ℝ → ℝ → Fin N → ℝ → ℝ} {φ : Fin N → ℝ} {q₀ : ℝ → ℝ}
+    (hφ : IsNormalizedStationaryVec (switchingRateMatrix W) φ)
+    (hker : ∀ v : Fin N → ℝ, switchingRateMatrix W *ᵥ v = 0 → ∃ c : ℝ, v = c • φ)
+    (hsys : ∀ᶠ ε in 𝓝[>] (0 : ℝ),
+      IsFastSwitchingCKSystem ε (switchingRateMatrix W)
+        (fun t ↦ smoluchowskiVectorOp I γ w f (xDel t)) (p ε))
+    {t x : ℝ}
+    (hdiff : ∀ᶠ ε in 𝓝[>] (0 : ℝ), ∀ i : Fin N, DifferentiableAt ℝ (p ε t i) x)
+    (hdt : ∀ i : Fin N, Filter.Tendsto
+      (fun ε : ℝ ↦ ε * deriv (fun s ↦ orthogonalField φ (p ε s) i x) t)
+      (𝓝[>] 0) (𝓝 0))
+    (hL : ∀ i : Fin N, Filter.Tendsto
+      (fun ε : ℝ ↦ ε * smoluchowskiVectorOp I γ w f (xDel t) (p ε t) x i)
+      (𝓝[>] 0) (𝓝 0))
+    (hdx_w : ∀ i : Fin N, Filter.Tendsto
+      (fun ε : ℝ ↦ deriv (fun y ↦ orthogonalField φ (p ε t) i y) x)
+      (𝓝[>] 0) (𝓝 0))
+    (hq₀ : DifferentiableAt ℝ q₀ x)
+    (hq_val : Filter.Tendsto (fun ε : ℝ ↦ cokernelField (p ε t) x) (𝓝[>] 0) (𝓝 (q₀ x)))
+    (hq_deriv : Filter.Tendsto (fun ε : ℝ ↦ deriv (cokernelField (p ε t)) x) (𝓝[>] 0)
+      (𝓝 (deriv q₀ x))) :
+    Filter.Tendsto (fun ε : ℝ ↦ deriv (fun s ↦ cokernelField (p ε s) x) t) (𝓝[>] 0)
+      (𝓝 (smoluchowskiEffectiveRHS I γ w f (xDel t) φ q₀ x)) := by
+  have hres := (tendsto_deriv_cokernelField_sub_smoluchowski_zero hφ hker hsys hdiff hdt hL hdx_w).2
+  have hrhs_tend : Filter.Tendsto
+      (fun ε : ℝ ↦ smoluchowskiEffectiveRHS I γ w f (xDel t) φ (cokernelField (p ε t)) x)
+      (𝓝[>] 0) (𝓝 (smoluchowskiEffectiveRHS I γ w f (xDel t) φ q₀ x)) := by
+    have hterm : ∀ i : Fin N, Filter.Tendsto
+        (fun ε : ℝ ↦ φ i * (γ * cokernelField (p ε t) x -
+          dnfDrift I γ w f x (xDel t i) * deriv (cokernelField (p ε t)) x))
+        (𝓝[>] 0)
+        (𝓝 (φ i * (γ * q₀ x - dnfDrift I γ w f x (xDel t i) * deriv q₀ x))) := by
+      intro i
+      exact ((hq_val.const_mul γ).sub
+        (hq_deriv.const_mul (dnfDrift I γ w f x (xDel t i)))).const_mul (φ i)
+    have hsum : Filter.Tendsto
+        (fun ε : ℝ ↦ ∑ i : Fin N, φ i * (γ * cokernelField (p ε t) x -
+          dnfDrift I γ w f x (xDel t i) * deriv (cokernelField (p ε t)) x))
+        (𝓝[>] 0)
+        (𝓝 (∑ i : Fin N, φ i * (γ * q₀ x - dnfDrift I γ w f x (xDel t i) * deriv q₀ x))) :=
+      tendsto_finset_sum_real Finset.univ fun i _ ↦ hterm i
+    have hlim_eq : (∑ i : Fin N, φ i * (γ * q₀ x - dnfDrift I γ w f x (xDel t i) * deriv q₀ x)) =
+        smoluchowskiEffectiveRHS I γ w f (xDel t) φ q₀ x := by
+      rw [smoluchowskiEffectiveRHS_eq_sum]
+      refine Finset.sum_congr rfl fun i _ ↦ ?_
+      rw [smoluchowskiFluxOp_eq_of_differentiableAt I γ w f (xDel t i) hq₀]
+    rw [hlim_eq] at hsum
+    refine hsum.congr' ?_
+    filter_upwards [hdiff] with ε hdiff_ε
+    have hq_diff : DifferentiableAt ℝ (cokernelField (p ε t)) x := by
+      have hfun : cokernelField (p ε t) = fun y ↦ ∑ i : Fin N, p ε t i y := by
+        ext y; exact cokernelField_apply (p ε t) y
+      rw [hfun]
+      exact DifferentiableAt.fun_sum fun i _ ↦ hdiff_ε i
+    rw [smoluchowskiEffectiveRHS_eq_sum]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    rw [smoluchowskiFluxOp_eq_of_differentiableAt I γ w f (xDel t i) hq_diff]
+  simpa using hres.add hrhs_tend
 
 /-- Non-degenerate joint-hypothesis witness for `IsFastSwitchingCKSystem` in the two-state
 Markov switching system with off-diagonal rates $\alpha, \beta > 0$ (`main.tex:214-249`): there

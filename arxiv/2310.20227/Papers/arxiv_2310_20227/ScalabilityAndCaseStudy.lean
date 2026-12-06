@@ -22,13 +22,13 @@ This module formalizes Section V of Lei, Tang, and Wang, *Achieving Scalable Cap
 Mesh Networks* (`arXiv:2310.20227v1`), under standard Lean axioms:
 1. Tier-wise scalability characterization
    `multiTierThroughput hL R_tier ≥ c ↔ ∀ l ∈ Icc 1 L, c ≤ R_tier l` and uniform asymptotic
-   scalability across tiers `1 ≤ l ≤ L(n)` (Section V, Eq. (23)).
+   scalability across tiers `1 ≤ l ≤ L(n)` (Section V, Eq. (35)).
 2. Sufficiency and necessity of the spatial multiplexing scalability condition `ψ + υ ≥ k`
-   (`IsScalableSM`, Section V.A, Eq. (24)): when `ψ + υ ≥ k`, `l^(ψ + υ - k) ≥ 1` for all `l ≥ 1`
+   (`IsScalableSM`, Section V.A, Eq. (36)): when `ψ + υ ≥ k`, `l^(ψ + υ - k) ≥ 1` for all `l ≥ 1`
    and multi-tier throughput is `Θ(1)`; when `ψ + υ < k`, `(L : ℝ)^(ψ + υ - k) → 0` as `L → ∞`
    and `Ω(1)` scalability fails.
 3. Monotonicity, sufficiency, and necessity of the beamforming scalability condition
-   `ψ + 2 * υ / α ≥ k` (`IsScalableBF`, Section V.B, Eq. (25)): when `ψ + 2 * υ / α ≥ k` and
+   `ψ + 2 * υ / α ≥ k` (`IsScalableBF`, Section V.B, Eq. (37)): when `ψ + 2 * υ / α ≥ k` and
    `υ > 0`, `l ↦ υ * l^(ψ + 2 * υ / α - k) * log l` is monotone increasing for `l ≥ 2` and
    bounded below by `υ * log 2 > 0`, yielding `Θ(1)` throughput when combined with a positive
    base-tier rate; when `ψ + 2 * υ / α < k`, `υ * L^(ψ + 2 * υ / α - k) * log L → 0` as `L → ∞`
@@ -40,7 +40,7 @@ Mesh Networks* (`arXiv:2310.20227v1`), under standard Lean axioms:
 5. Numerical verification of the `n = 10,000`, `3`-tier spatial multiplexing case study (`k = 8`,
    `ψ = 4`, `υ = 4`, `α = 3`, `P₀ ≈ -78 dBm`, Section V.D, Table II), including the exact tier-3
    minimum transmit power `≈ 131.6 W` (`≥ 130 W`).
-6. Genuine-carrier counterexample demonstrating why Eq. (22) (`thm:R(n)_BF`) cannot apply the
+6. Genuine-carrier counterexample demonstrating why Theorem 3 / Eq. (34) cannot apply the
    asymptotic proxy `υ * l^(ψ + 2 * υ / α - k) * log l` at tier `l = 1` (`log 1 = 0`).
 
 ## Main declarations
@@ -61,25 +61,25 @@ Mesh Networks* (`arXiv:2310.20227v1`), under standard Lean axioms:
 ## Source correspondence
 
 * `main.tex` (`arXiv:2310.20227v1`):
-  * Section V (`Scalability Conditions`, `\ref{equ:scalability_conditions}`):
+  * Section V (`Scalability Conditions`, Eq. (35)):
     `multiTierThroughput_ge_iff`, `multiTierThroughput_scalable_iff_tiers_scalable`.
-  * Section V.A (`Spatial Multiplexing`, `\ref{equ:con_SM}`):
+  * Section V.A (`Spatial Multiplexing`, Eq. (36)):
     `smTierExponent_ge_one_of_isScalableSM`, `multiTierThroughput_SM_model_eq_one`,
     `multiTier_SM_scalable_of_isScalableSM`, `tendsto_smTierExponent_zero_of_lt`,
     `tendsto_multiTierThroughput_SM_zero_of_lt`, `not_sm_scalable_of_lt`.
-  * Section V.B (`Beamforming`, `\ref{equ:con_BF}`):
+  * Section V.B (`Beamforming`, Eq. (37)):
     `bfTierFactor_monotoneOn`, `bfTierFactor_monotone_and_lowerBound`,
     `multiTier_BF_scalable_of_isScalableBF`, `tendsto_bfTierFactor_zero_of_lt`,
     `not_bf_scalable_of_lt`, `sm_vs_bf_relayExponent_comparison`.
   * Section V.C (`Clarification on Scalability of Mesh Networks`):
     `resource_exponents_pos_of_scalable`, `resource_scaling_tendsto_atTop_of_scalable`.
-  * Section V.D (`Case Study`, Table `\ref{tab:case_n=10000}`):
+  * Section V.D (`Case Study`, Table II):
     `caseStudy_isScalableSM`, `caseStudy_bandwidths`, `caseStudy_antennas`,
     `caseStudy_nodeCounts`, `caseStudy_distances`, `caseStudy_minPowers_exact`.
 
 ## Formalization Notes
 
-See `README.md#formalization-notes` regarding Eq. (22) (`thm:R(n)_BF`) at `l = 1`
+See `README.md#formalization-notes` regarding Theorem 3 / Eq. (34) at `l = 1`
 (`counterexample_thm_BF_simplified_formula_at_one`) and the Table II tier-3 transmit power entry
 (`caseStudy_minPowers_exact`).
 -/
@@ -90,24 +90,24 @@ namespace Papers.arxiv_2310_20227
 
 open Filter Asymptotics
 
-/-! ### 1. Tier-Wise Scalability Characterization (Section V, Eq. (23)) -/
+/-! ### 1. Tier-Wise Scalability Characterization (Section V, Eq. (35)) -/
 
 /-- A multi-tier mesh network achieves per-node throughput at least `c` if and only if every tier
-`1 ≤ l ≤ L` achieves end-to-end rate at least `c` (Eq. `\ref{equ:scalability_conditions}`). -/
+`1 ≤ l ≤ L` achieves end-to-end rate at least `c` (Eq. (35)). -/
 theorem multiTierThroughput_ge_iff {L : ℕ} (hL : 1 ≤ L) (R_tier : ℕ → ℝ) (c : ℝ) :
     c ≤ multiTierThroughput hL R_tier ↔ ∀ l ∈ Finset.Icc 1 L, c ≤ R_tier l := by
   rw [multiTierThroughput_def, Finset.le_inf'_iff]
 
 /-- Uniform `Ω(1)` throughput scalability of a multi-tier mesh network holds if and only if there
 is a single positive constant `c > 0` eventually bounding `R_tier n l` from below simultaneously
-across all tiers `1 ≤ l ≤ L(n)` (Eq. `\ref{equ:scalability_conditions}`). -/
+across all tiers `1 ≤ l ≤ L(n)` (Eq. (35)). -/
 theorem multiTierThroughput_scalable_iff_tiers_scalable
     {L : ℕ → ℕ} (hL : ∀ n, 1 ≤ L n) (R_tier : ℕ → ℕ → ℝ) :
     (∃ c > 0, ∀ᶠ n in atTop, c ≤ multiTierThroughput (hL n) (R_tier n)) ↔
       (∃ c > 0, ∀ᶠ n in atTop, ∀ l ∈ Finset.Icc 1 (L n), c ≤ R_tier n l) := by
   simp_rw [multiTierThroughput_ge_iff]
 
-/-! ### 2. Spatial Multiplexing Scalability Condition (Section V.A, Eq. (24)) -/
+/-! ### 2. Spatial Multiplexing Scalability Condition (Section V.A, Eq. (36)) -/
 
 /-- Under the spatial multiplexing scalability condition `IsScalableSM ψ υ k` (`ψ + υ ≥ k`),
 every tier `l ≥ 1` has `l^(ψ + υ - k) ≥ 1`. -/
@@ -135,7 +135,7 @@ theorem multiTierThroughput_SM_model_eq_one {ψ υ k : ℝ} (hSM : IsScalableSM 
     intro l hl
     exact smTierExponent_ge_one_of_isScalableSM hSM (Finset.mem_Icc.mp hl).1
 
-/-- **Sufficiency of Eq. (24) (`equ:con_SM`)**: If `IsScalableSM ψ υ k` (`ψ + υ ≥ k`) and the
+/-- **Sufficiency of Eq. (36)**: If `IsScalableSM ψ υ k` (`ψ + υ ≥ k`) and the
 per-tier end-to-end rates satisfy uniform two-sided `Θ(l^(ψ + υ - k))` bounds across
 `1 ≤ l ≤ L(n)`, then the multi-tier per-node throughput scales as `Θ(1)`. -/
 theorem multiTier_SM_scalable_of_isScalableSM {ψ υ k c₁ c₂ : ℝ}
@@ -206,7 +206,7 @@ theorem tendsto_multiTierThroughput_SM_zero_of_lt {ψ υ k : ℝ} (hlt : ψ + υ
     have hL_mem : L n ∈ Finset.Icc 1 (L n) := Finset.mem_Icc.mpr ⟨hL n, le_rfl⟩
     exact Finset.inf'_le (fun l : ℕ ↦ (l : ℝ) ^ (ψ + υ - k)) hL_mem
 
-/-- **Necessity of Eq. (24) (`equ:con_SM`)**: If `ψ + υ < k` and `L(n) → ∞`, then no positive
+/-- **Necessity of Eq. (36)**: If `ψ + υ < k` and `L(n) → ∞`, then no positive
 constant `c > 0` can eventually bound `multiTierThroughput (hL n) (fun l ↦ l^(ψ + υ - k))` from
 below; thus `Ω(1)` scalability fails. -/
 theorem not_sm_scalable_of_lt {ψ υ k : ℝ} (hlt : ψ + υ < k)
@@ -221,7 +221,7 @@ theorem not_sm_scalable_of_lt {ψ υ k : ℝ} (hlt : ψ + υ < k)
   obtain ⟨n, hge, hlt_n⟩ := (hev.and hlt_ev).exists
   exact not_lt_of_ge hge hlt_n
 
-/-! ### 3. Beamforming Scalability Condition (Section V.B, Eq. (25)) -/
+/-! ### 3. Beamforming Scalability Condition (Section V.B, Eq. (37)) -/
 
 /-- Under the beamforming scalability condition `IsScalableBF ψ υ α k` (`ψ + 2 * υ / α ≥ k`)
 with `υ > 0`, the upper-tier beamforming factor `l ↦ υ * l^(ψ + 2 * υ / α - k) * log l` is
@@ -271,7 +271,7 @@ theorem bfTierFactor_monotone_and_lowerBound {ψ υ α k : ℝ} (hBF : IsScalabl
           (Real.log_pos (by norm_num)).le
   exact le_trans h2_val hle
 
-/-- **Sufficiency of Eq. (25) (`equ:con_BF`)**: If `IsScalableBF ψ υ α k` (`ψ + 2 * υ / α ≥ k`),
+/-- **Sufficiency of Eq. (37)**: If `IsScalableBF ψ υ α k` (`ψ + 2 * υ / α ≥ k`),
 `0 < υ`, `0 < W₁`, `1 < M₁^2 * P₁₀`, and `R_tier n` matches `Θ(W₁ * log(M₁^2 * P₁₀))` at tier `1`
 and `Θ(υ * l^(ψ + 2 * υ / α - k) * log l)` for `2 ≤ l ≤ L(n)`, then the multi-tier per-node
 throughput scales as `Θ(1)`. -/
@@ -347,7 +347,7 @@ theorem tendsto_bfTierFactor_zero_of_lt {ψ υ α k : ℝ} (hlt : ψ + 2 * υ / 
   rw [hrew]
   exact htend_real.comp tendsto_natCast_atTop_atTop
 
-/-- **Necessity of Eq. (25) (`equ:con_BF`)**: If `ψ + 2 * υ / α < k` and `L(n) → ∞`, then the
+/-- **Necessity of Eq. (37)**: If `ψ + 2 * υ / α < k` and `L(n) → ∞`, then the
 upper-tier beamforming factor converges to `0` and, whenever upper-tier rates `R_tier n l`
 (`l ≥ 2`) are bounded above by `c₂ * (υ * l^(ψ + 2 * υ / α - k) * log l)`, no positive
 constant `c > 0` can eventually bound `multiTierThroughput (hL n) (R_tier n)` from below; thus
@@ -507,9 +507,9 @@ theorem caseStudy_minPowers_exact :
   simp only [tierMinPower_def, tierNeighborDist_def]
   norm_num
 
-/-! ### 6. Genuine-Carrier Counterexample at `l = 1` for Theorem 3 (Errata) -/
+/-! ### 6. Genuine-Carrier Counterexample at `l = 1` for Theorem 3 -/
 
-/-- **Counterexample to unguarded `l = 1` evaluation in Eq. (22) (`thm:R(n)_BF`)**: For every
+/-- **Counterexample to unguarded `l = 1` evaluation in Theorem 3 / Eq. (34)**: For every
 parameter tuple `(ψ, υ, α, k)` and every `L ≥ 1`, evaluating `multiTierThroughput` on the
 un-guarded asymptotic formula `l ↦ υ * l^(ψ + 2 * υ / α - k) * log l` over `1 ≤ l ≤ L` yields a
 value `≤ 0` because `Real.log 1 = 0` at `l = 1`. -/
@@ -540,7 +540,7 @@ theorem counterexample_thm_BF_simplified_formula_eq_zero {ψ υ α k : ℝ} (hυ
     (Real.log_nonneg hl1)
 
 /-- Concrete scalable beamforming instance (`ψ = 4`, `υ = 4`, `α = 3`, `k = 6`, `L = 3`) where
-`IsScalableBF 4 4 3 6` holds (`6 ≤ 4 + 8 / 3`) yet the un-guarded Eq. (22) formula vanishes
+`IsScalableBF 4 4 3 6` holds (`6 ≤ 4 + 8 / 3`) yet the un-guarded Eq. (34) formula vanishes
 identically (`= 0`) because of the `l = 1` factor `log 1 = 0`. -/
 theorem counterexample_thm_BF_caseStudy_params :
     IsScalableBF 4 4 3 6 ∧

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. Philip Dawid, Stephen Senn,
-   "Personalised Decision-Making without Counterfactuals", arXiv:2301.11976 (v1),
+   "Personalised Decision-Making without Counterfactuals", arXiv:2301.11976 (v2),
    https://arxiv.org/abs/2301.11976. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -13,34 +13,37 @@ module
 public import Papers.arxiv_2301_11976.FrechetBounds
 
 /-!
-# Intention to Treat, Combination of Experimental and Observational Data, and Examples
+# Preferred Treatment (PT), Combination of Experimental and Observational Data, and Examples
 
-This module formalizes Sections 5.3, 5.4, 5.5, 6, and 7.2 of A. Philip Dawid and Stephen Senn,
-*Personalised Decision-Making without Counterfactuals* (`arXiv:2301.11976v1`):
+This module formalizes Sections 4.3, 4.4, 4.5, 6, 7, and 8.2 of A. Philip Dawid and Stephen Senn,
+*Personalised Decision-Making without Counterfactuals* (`arXiv:2301.11976v2`):
 
-- **Section 5.3 & Section 5.3.1**: The binary
-  intention-to-treat (ITT) covariate $X^*$, intervention invariance
+- **Section 4.3 & Section 4.3.1**: The binary
+  preferred treatment (PT) covariate $X^*$, intervention invariance
   $\Pr(X^* = x^* \mid X \leftarrow x) = \Pr(X^* = x^*)$, observational
   realization $X = X^*$, distributional consistency
   $\Pr(Y = y \mid X^* = x, X = x) = \Pr(Y = y \mid X^* = x, X \leftarrow x)$, and its extension to
   all $(x^*, x)$.
-- **Section 5.4**: Failure of observational positivity `\eqref{pos}` for
-  $x^* \neq x$; **Theorem 1** (`\label{thm:dawid}`, Equations `\label{eq:11}`, and
-  `\label{eq:follow}`) identifying
+- **Section 4.4**: Failure of observational positivity (Equation (16)) for
+  $x^* \neq x$; **Theorem 3** (Equations (20)–(23) and Equation (24)) identifying
   $\Pr(Y = y \mid X^* = x^*, X \leftarrow x)$ for arbitrary outcome types by combining experimental
   and observational distributions; **Corollary 1** identifying the joint
-  interventional distribution of $(X^*, Y)$; **Remark 3** deriving the
-  consistency constraint $\Pr(Y = y \mid X \leftarrow x) \ge \Pr(Y = y, X = x)$; and Section 7.2
-  showing failure of identification when experimental and observational ITT marginals differ.
-- **Section 5.5**: Explicit formulas for $\Pr(X^* = x^*)\tau(x^*)$,
+  interventional distribution of $(X^*, Y)$; **Remark 4** deriving the
+  consistency constraint $\Pr(Y = y \mid X \leftarrow x) \ge \Pr(Y = y, X = x)$; and Section 8.2
+  showing failure of identification when experimental and observational PT marginals differ.
+- **Section 4.5**: Explicit formulas for $\Pr(X^* = x^*)\tau(x^*)$,
   $\Pr(X^* = x^*)\rho(x^*)$, $K = \Pr(Y = 1, X = 1) + \Pr(Y = 0, X = 0)$, $L$, $1 - U$, resulting
   interval bounds on $\mathrm{PB}$ and $\mathrm{PH}$, and the point-identification conditions.
 - **Section 6**: Complete formalization of Example 2 (Females,
-  Table 2 `\label{tab:f}`, including `README.md#formalization-notes` item 2 on
+  Table 2, including `README.md#formalization-notes` item 2 on
   $0.3\rho(0) = 0.21 \neq 0.11$),
-  Example 3 (Males, Table 3 `\label{tab:m}`, including the $\mathrm{PB} > \lambda
+  Example 3 (Males, Table 3, including the $\mathrm{PB} > \lambda
   \mathrm{PH}$ rule with $\lambda = 3$ yielding a $21\%$ recovery rate vs. $49\%$ under DT), and
-  Example 4 (`\label{ex:x}`, Table 4 `\label{tab:x}`).
+  Example 4 (Table 4).
+- **Section 7 (Another approach)**: Using the Theorem 3 conditional interventional probabilities
+  $\Pr(Y = 1 \mid X^* = x^*, X \leftarrow x)$ directly in the DT decision rule when $X^*$ is
+  observed ("super-optimal" regime), including the Example 2/3 deterministic predictions and
+  Example 4 PT-conditioned probabilities (`20/70`, `11/70`, `29/30`, `10/30`).
 -/
 
 open MeasureTheory ProbabilityTheory Finset
@@ -48,24 +51,24 @@ open scoped ENNReal
 
 namespace Papers.arxiv_2301_11976
 
-@[expose] public section
+public section
 
-/-! ### 1. Intention to treat and distributional consistency (Section 5.3) -/
+/-! ### 1. Preferred treatment (PT) and distributional consistency (Section 4.3) -/
 
 section IntentionToTreatSetup
 
 variable {Ω β : Type*} [MeasurableSpace Ω]
 
 /-- Standing conditions for combining observational and experimental data via the binary
-intention-to-treat (ITT) variable `X_star : Ω → Bool` (Sections 5.3–5.4,
-`analysis.tex:253-298, 315-322`):
-1. Observational realization (`analysis.tex:259-263`): in the observational regime, the received
+preferred treatment (PT; called ITT in v1) variable `X_star : Ω → Bool` (Sections 4.3–4.4,
+`analysis2.tex:265-350`):
+1. Observational realization (`analysis2.tex:307-311`): in the observational regime, the received
    treatment `X_obs` coincides with the desired treatment `X_star` (`∀ ω, X_obs ω = X_star ω`).
-2. Equation (10) (`\label{eq:xint}`, `analysis.tex:254`): $X^*$ exists prior to treatment
+2. Equation (17) (`analysis2.tex:301-304`): $X^*$ exists prior to treatment
    application and its distribution is invariant under intervention $X \leftarrow x$ and shared with
    the observational regime (`∀ x x_star, (μ_int x) {ω | X_star ω = x_star} =
    μ_obs {ω | X_star ω = x_star}`).
-3. Equation (11) (`\label{eq:distcons}`, `analysis.tex:284`): distributional consistency
+3. Equation (18) (`analysis2.tex:333-336`): distributional consistency
    $\Pr(Y = y \mid X^* = x, X = x) = \Pr(Y = y \mid X^* = x, X \leftarrow x)$ for all
    $x \in \{0, 1\}$ and outcome values $y$. -/
 structure IsITTCombinedModel (μ_obs : Measure Ω) (X_obs X_star : Ω → Bool)
@@ -88,9 +91,9 @@ theorem IsITTCombinedModel.inter_obs_eq_self {μ_obs : Measure Ω} {X_obs X_star
   · ext ω; simp [h.obs_eq_itt ω]
   · ext ω; simp [h.obs_eq_itt ω]
 
-/-- Section 5.4 (`analysis.tex:286-288, 304-307`): in the observational setting where $X = X^*$,
+/-- Section 4.4 (`analysis2.tex:337-338, 355-358`): in the observational setting where $X = X^*$,
 for $x^* \neq x$ the event $(X^* = x^*, X = x)$ does not occur (has probability $0$), so the
-observational positivity condition Equation (9) fails. -/
+observational positivity condition Equation (16) fails. -/
 theorem IsITTCombinedModel.obs_offDiagonal_prob_eq_zero {μ_obs : Measure Ω}
     {X_obs X_star : Ω → Bool} {Y : Ω → β} {μ_int : Bool → Measure Ω}
     (h : IsITTCombinedModel μ_obs X_obs X_star Y μ_int) {x_star x : Bool}
@@ -104,11 +107,11 @@ theorem IsITTCombinedModel.obs_offDiagonal_prob_eq_zero {μ_obs : Measure Ω}
     exact hne h2
   rw [hempty, measureReal_empty]
 
-/-- Section 5.3.1 (`\label{sec:ittsuff}`, Equations (11)–(12) `\label{eq:distcons}`,
-`analysis.tex:282-298`): interpreting the unobserved off-diagonal
+/-- Section 4.3.1 (Equations (18)–(19),
+`analysis2.tex:333-346`): interpreting the unobserved off-diagonal
 conditional probability $Q(y \mid x^*, x)$ for $x^* \neq x$ as
 $\Pr(Y = y \mid X^* = x^*, X \leftarrow x)$ while keeping the observed diagonal $Q(y \mid x, x) =
-\Pr_{\mathrm{obs}}(Y = y \mid X^* = x, X = x)$, distributional consistency `\eqref{distcons}`
+\Pr_{\mathrm{obs}}(Y = y \mid X^* = x, X = x)$, distributional consistency (Equation (18))
 implies that $Q(y \mid x^*, x) = \Pr(Y = y \mid X^* = x^*, X \leftarrow x)$ holds for all
 $x, x^* \in \{0, 1\}$. -/
 theorem IsITTCombinedModel.extended_dist_consistency {μ_obs : Measure Ω}
@@ -126,15 +129,14 @@ theorem IsITTCombinedModel.extended_dist_consistency {μ_obs : Measure Ω}
 
 end IntentionToTreatSetup
 
-/-! ### 2. Dawid's Theorem 1, Corollary 1, and Remark 3 (Section 5.4) -/
+/-! ### 2. Dawid's Theorem 3, Corollary 1, and Remark 4 (Section 4.4) -/
 
 section DawidIdentificationTheorem
 
 variable {Ω β : Type*} [MeasurableSpace Ω]
 
-/-- **Theorem 1, Equations (13) and (14) (`\label{thm:dawid}`,
-`analysis.tex:324-327, 336`)**: under distributional consistency `\eqref{distcons}` and
-observational realization $X = X^*$,
+/-- **Theorem 3, Equations (20) and (22) (`analysis2.tex:375-380, 387`)**: under distributional
+consistency (Equation (18)) and observational realization $X = X^*$,
 - $\Pr(Y = y \mid X^* = 1, X \leftarrow 1) = \Pr(Y = y \mid X = 1)$,
 - $\Pr(Y = y \mid X^* = 0, X \leftarrow 0) = \Pr(Y = y \mid X = 0)$. -/
 theorem dawid_theorem1_diagonal {μ_obs : Measure Ω} {X_obs X_star : Ω → Bool}
@@ -150,9 +152,9 @@ theorem dawid_theorem1_diagonal {μ_obs : Measure Ω} {X_obs X_star : Ω → Boo
   rw [(h.inter_obs_eq_self false).1] at h0
   exact ⟨h1, h0⟩
 
-/-- **Equation (17) (`\label{eq:follow}`, `analysis.tex:340-345`)**: in the proof of Theorem 1,
-expanding $\Pr(Y = y \mid X \leftarrow 0)$ over $X^* \in \{0, 1\}$ and applying `\eqref{xint}` and
-`\eqref{distcons}` gives
+/-- **Equation (24) (`analysis2.tex:391-396`)**: in the proof of Theorem 3,
+expanding $\Pr(Y = y \mid X \leftarrow 0)$ over $X^* \in \{0, 1\}$ and applying Equations (17)
+and (18) gives
 $$\Pr(Y = y \mid X \leftarrow 0) = \Pr(Y = y \mid X = 0)\Pr(X = 0)
   + \Pr(Y = y \mid X^* = 1, X \leftarrow 0)\Pr(X = 1).$$ -/
 theorem dawid_theorem1_law_of_total_prob_zero {μ_obs : Measure Ω} {X_obs X_star : Ω → Bool}
@@ -166,7 +168,7 @@ theorem dawid_theorem1_law_of_total_prob_zero {μ_obs : Measure Ω} {X_obs X_sta
       condInterventionalProb μ_int Y X_star true false y *
         μ_obs.real {ω | X_obs ω = true} := by
   have htot := sum_condInterventionalProb_mul_marginal μ_int Y X_star false y hX_star hY
-  rw [Fintype.sum_bool] at htot
+  rw [tsum_fintype, Fintype.sum_bool] at htot
   have h_diag := (dawid_theorem1_diagonal h y).2
   have h_inv1 : (μ_int false).real {ω | X_star ω = true} = μ_obs.real {ω | X_obs ω = true} := by
     rw [Measure.real, Measure.real, h.itt_intervention_invariant false true,
@@ -178,7 +180,7 @@ theorem dawid_theorem1_law_of_total_prob_zero {μ_obs : Measure Ω} {X_obs X_sta
   linarith
 
 /-- Symmetric expansion of $\Pr(Y = y \mid X \leftarrow 1)$ over $X^* \in \{0, 1\}$ in the proof of
-Theorem 1 (`analysis.tex:351`). -/
+Theorem 3 (`analysis2.tex:401-402`). -/
 theorem dawid_theorem1_law_of_total_prob_one {μ_obs : Measure Ω} {X_obs X_star : Ω → Bool}
     {Y : Ω → β} {μ_int : Bool → Measure Ω} [IsFiniteMeasure (μ_int true)]
     (h : IsITTCombinedModel μ_obs X_obs X_star Y μ_int) (y : β)
@@ -190,7 +192,7 @@ theorem dawid_theorem1_law_of_total_prob_one {μ_obs : Measure Ω} {X_obs X_star
       condInterventionalProb μ_int Y X_star false true y *
         μ_obs.real {ω | X_obs ω = false} := by
   have htot := sum_condInterventionalProb_mul_marginal μ_int Y X_star true y hX_star hY
-  rw [Fintype.sum_bool] at htot
+  rw [tsum_fintype, Fintype.sum_bool] at htot
   have h_diag := (dawid_theorem1_diagonal h y).1
   have h_inv1 : (μ_int true).real {ω | X_star ω = true} = μ_obs.real {ω | X_obs ω = true} := by
     rw [Measure.real, Measure.real, h.itt_intervention_invariant true true,
@@ -201,19 +203,17 @@ theorem dawid_theorem1_law_of_total_prob_one {μ_obs : Measure Ω} {X_obs X_star
   rw [h_diag, h_inv1, h_inv0] at htot
   linarith
 
-/-- **Theorem 1 (`\label{thm:dawid}`, Equations (13)–(16) `\label{eq:11}`,
-`analysis.tex:315-352`)**: suppose we can identify the joint
+/-- **Theorem 3 (Equations (20)–(23), `analysis2.tex:366-403`)**: suppose we can identify the joint
 distribution of $X$ and $Y$ in the observational context with $0 < \Pr(X = 1) < 1$ (so
 $\Pr(X = 1) > 0$ and $\Pr(X = 0) > 0$), and can also identify the distribution of $Y$ under either
-intervention $X \leftarrow x$ ($x \in \{0, 1\}$). Then, under conditions `\eqref{xint}` and
-`\eqref{distcons}`, all four conditional probabilities $\Pr(Y = y \mid X^* = x^*, X \leftarrow x)$
-are identified by:
-- $\Pr(Y = y \mid X^* = 1, X \leftarrow 1) = \Pr(Y = y \mid X = 1)$ (`\eqref{11}`),
-- $\Pr(Y = y \mid X^* = 0, X \leftarrow 0) = \Pr(Y = y \mid X = 0)$ (`\eqref{00}`),
+intervention $X \leftarrow x$ ($x \in \{0, 1\}$). Then, under Equations (17) and (18), all four
+conditional probabilities $\Pr(Y = y \mid X^* = x^*, X \leftarrow x)$ are identified by:
+- $\Pr(Y = y \mid X^* = 1, X \leftarrow 1) = \Pr(Y = y \mid X = 1)$ (Eq. (20)),
+- $\Pr(Y = y \mid X^* = 0, X \leftarrow 0) = \Pr(Y = y \mid X = 0)$ (Eq. (22)),
 - $\Pr(Y = y \mid X^* = 1, X \leftarrow 0)
-    = \frac{\Pr(Y = y \mid X \leftarrow 0) - \Pr(Y = y, X = 0)}{\Pr(X = 1)}$ (`\eqref{10}`),
+    = \frac{\Pr(Y = y \mid X \leftarrow 0) - \Pr(Y = y, X = 0)}{\Pr(X = 1)}$ (Eq. (21)),
 - $\Pr(Y = y \mid X^* = 0, X \leftarrow 1)
-    = \frac{\Pr(Y = y \mid X \leftarrow 1) - \Pr(Y = y, X = 1)}{\Pr(X = 0)}$ (`\eqref{01}`). -/
+    = \frac{\Pr(Y = y \mid X \leftarrow 1) - \Pr(Y = y, X = 1)}{\Pr(X = 0)}$ (Eq. (23)). -/
 theorem dawid_theorem1_identification {μ_obs : Measure Ω} [IsFiniteMeasure μ_obs]
     {X_obs X_star : Ω → Bool} {Y : Ω → β} {μ_int : Bool → Measure Ω}
     [IsFiniteMeasure (μ_int true)] [IsFiniteMeasure (μ_int false)]
@@ -257,7 +257,7 @@ theorem dawid_theorem1_identification {μ_obs : Measure Ω} [IsFiniteMeasure μ_
   · rw [eq_div_iff (ne_of_gt hX0_pos)]
     linarith
 
-/-- **Corollary 1 (`\label{cor:joint}`, `analysis.tex:357-366`)**: the joint distribution of
+/-- **Corollary 1 (`analysis2.tex:408-417`)**: the joint distribution of
 $(X^*, Y)$ under the intervention $X \leftarrow x$ is completely identified from the combined
 experimental and observational distributions:
 - $\Pr(X^* = x, Y = y \mid X \leftarrow x) = \Pr_{\mathrm{obs}}(X = x, Y = y)$,
@@ -309,9 +309,9 @@ theorem dawid_corollary1_joint_identification {μ_obs : Measure Ω} [IsFiniteMea
   rw [h_joint_obs true, ← h_joint_int true false] at htot1
   exact ⟨h11, h00, by linarith, by linarith⟩
 
-/-- **Remark 3 (`\label{rem:constraint}`, `analysis.tex:368-377`)**: since the conditional
+/-- **Remark 4 (`analysis2.tex:419-428`)**: since the conditional
 interventional probabilities $\Pr(Y = y \mid X^* = \bar{x}, X \leftarrow x)$ (and joint
-interventional probabilities) are non-negative, Equations (15) and (16) imply the testable
+interventional probabilities) are non-negative, Equations (21) and (23) imply the testable
 consistency constraint $\Pr(Y = y \mid X \leftarrow x) \ge \Pr_{\mathrm{obs}}(Y = y, X = x)$ for all
 $x, y$. -/
 theorem dawid_remark3_consistency_constraint {μ_obs : Measure Ω} [IsFiniteMeasure μ_obs]
@@ -330,11 +330,11 @@ theorem dawid_remark3_consistency_constraint {μ_obs : Measure Ω} [IsFiniteMeas
       measureReal_nonneg
     linarith [hcor.2.2.2]
 
-/-- Section 7.2 (`\label{sec:comb}`, `prag.tex:64-76`): if the experimental population and the
+/-- Section 8.2 (`prag2.tex:66-83`): if the experimental population and the
 observational population have different marginal distributions for the desired treatment $X^*$
 ($p_{\mathrm{exp}} \neq p_{\mathrm{obs}}$), then whenever
 $\Pr(Y = y \mid X^* = 1, X \leftarrow 0) \neq \Pr(Y = y \mid X^* = 0, X \leftarrow 0)$, the formula
-of Equation (15) using the observational marginal fails to equal the true
+of Equation (21) using the observational marginal fails to equal the true
 conditional interventional probability $\Pr(Y = y \mid X^* = 1, X \leftarrow 0)$. -/
 theorem section7_2_itt_marginal_mismatch_breaks_eq10
     (p_exp p_obs q10 q00 : ℝ) (hp_obs : p_obs ≠ 0)
@@ -352,46 +352,47 @@ theorem section7_2_itt_marginal_mismatch_breaks_eq10
 
 end DawidIdentificationTheorem
 
-/-! ### 3. Benefit and harm bounds using ITT as sufficient covariate (Section 5.5) -/
+/-! ### 3. Benefit and harm bounds using PT as sufficient covariate (Section 4.5) -/
 
 section BenefitAndHarmITT
 
-/-- Section 5.5 (`\label{sec:app}`, `analysis.tex:383-397`): given observational joint probabilities
-`P_obs : Matrix Bool Bool ℝ` (`P_obs x y = Pr_obs(X = x, Y = y)`) and interventional response
-probabilities `p_int1 = Pr(Y = 1 | X ← 1)` and `p_int0 = Pr(Y = 1 | X ← 0)`, define the concordance
-quantity $K := \Pr(Y = 1, X = 1) + \Pr(Y = 0, X = 0)$. -/
+/-- Section 4.5 (`analysis2.tex:434-449`): given observational joint
+probabilities `P_obs : Matrix Bool Bool ℝ` (`P_obs x y = Pr_obs(X = x, Y = y)`) and interventional
+response probabilities `p_int1 = Pr(Y = 1 | X ← 1)` and `p_int0 = Pr(Y = 1 | X ← 0)`, define the
+concordance quantity $K := \Pr(Y = 1, X = 1) + \Pr(Y = 0, X = 0)$. -/
+@[nolint defsWithUnderscore]
 def ittConcordanceK (P_obs : Matrix Bool Bool ℝ) : ℝ :=
   P_obs true true + P_obs false false
 
-@[simp]
 theorem ittConcordanceK_def (P_obs : Matrix Bool Bool ℝ) :
-    ittConcordanceK P_obs = P_obs true true + P_obs false false := rfl
+    ittConcordanceK P_obs = P_obs true true + P_obs false false := by rfl
 
 /-- Lower bound $L = |\Pr(Y = 1) - \Pr(Y = 1 \mid X \leftarrow 0)|
-  + |\Pr(Y = 1) - \Pr(Y = 1 \mid X \leftarrow 1)|$ on $\xi$ in Section 5.5 (`analysis.tex:400`). -/
+  + |\Pr(Y = 1) - \Pr(Y = 1 \mid X \leftarrow 1)|$ on $\xi$ in Section 4.5
+(`analysis2.tex:452`). -/
+@[nolint defsWithUnderscore]
 noncomputable def ittLowerBoundL (pr_Y1 p_int1 p_int0 : ℝ) : ℝ :=
   |pr_Y1 - p_int0| + |pr_Y1 - p_int1|
 
-@[simp]
 theorem ittLowerBoundL_def (pr_Y1 p_int1 p_int0 : ℝ) :
-    ittLowerBoundL pr_Y1 p_int1 p_int0 = |pr_Y1 - p_int0| + |pr_Y1 - p_int1| := rfl
+    ittLowerBoundL pr_Y1 p_int1 p_int0 = |pr_Y1 - p_int0| + |pr_Y1 - p_int1| := by rfl
 
 /-- Upper bound $U = 1 - (|\Pr(Y = 0 \mid X \leftarrow 0) - K|
-  + |\Pr(Y = 1 \mid X \leftarrow 1) - K|)$ on $\xi$ in Section 5.5 (`analysis.tex:401`). -/
+  + |\Pr(Y = 1 \mid X \leftarrow 1) - K|)$ on $\xi$ in Section 4.5 (`analysis2.tex:453`). -/
+@[nolint defsWithUnderscore]
 noncomputable def ittUpperBoundU (K p_int1 q_int0 : ℝ) : ℝ :=
   1 - (|q_int0 - K| + |p_int1 - K|)
 
-@[simp]
 theorem ittUpperBoundU_def (K p_int1 q_int0 : ℝ) :
-    ittUpperBoundU K p_int1 q_int0 = 1 - (|q_int0 - K| + |p_int1 - K|) := rfl
+    ittUpperBoundU K p_int1 q_int0 = 1 - (|q_int0 - K| + |p_int1 - K|) := by rfl
 
-/-- **Section 5.5 weighted stratum formulas (`\label{sec:app}`, `analysis.tex:390-402`)**: taking
-$X^*$ as the sufficient covariate $L$ and applying Equations (13)–(16) (`\eqref{11}`–`\eqref{01}`):
+/-- **Section 4.5 weighted stratum formulas (`analysis2.tex:436-457`)**: taking
+$X^*$ as the sufficient covariate $L$ and applying Equations (20)–(23):
 - $\Pr(X^* = 1) \times \tau(1) = \Pr(Y = 1) - \Pr(Y = 1 \mid X \leftarrow 0)$,
 - $\Pr(X^* = 0) \times \tau(0) = \Pr(Y = 1 \mid X \leftarrow 1) - \Pr(Y = 1)$,
 - $\Pr(X^* = 1) \times \rho(1) = K - \Pr(Y = 0 \mid X \leftarrow 0)$,
 - $\Pr(X^* = 0) \times \rho(0) = \Pr(Y = 1 \mid X \leftarrow 1) - K$,
-and the covariate bounds of Equation (8) (`\eqref{impb}`) simplify to `ittLowerBoundL` and
+and the covariate bounds of Equation (15) simplify to `ittLowerBoundL` and
 `ittUpperBoundU`. -/
 theorem section5_5_itt_stratum_tau_rho_and_bounds
     (p11 p10 p01 p00 p_int1 p_int0 : ℝ)
@@ -467,27 +468,27 @@ theorem section5_5_itt_stratum_tau_rho_and_bounds
             rw [abs_mul, abs_of_pos hw0, mul_comm]
       _ = |p_int1 - (p11 + p00)| := by rw [hρ0]
   refine ⟨hτ1, hτ0, hρ1, hρ0, ?_, ?_, ?_⟩
-  · rw [covLowerBound_def, ittLowerBoundL_def, Fintype.sum_bool]
+  · rw [covLowerBound_def, ittLowerBoundL_def, tsum_fintype, Fintype.sum_bool]
     dsimp only
     rw [habs_τ1, habs_τ0]
-  · rw [covUpperBound_def, Fintype.sum_bool]
+  · rw [covUpperBound_def, tsum_fintype, Fintype.sum_bool]
     dsimp only
     rw [habs_ρ1, habs_ρ0]
     ring
-  · rw [covUpperBound_def, ittUpperBoundU_def, Fintype.sum_bool]
+  · rw [covUpperBound_def, ittUpperBoundU_def, tsum_fintype, Fintype.sum_bool]
     dsimp only
     rw [habs_ρ1, habs_ρ0]
 
 variable {Ω : Type*} [MeasurableSpace Ω]
 
-/-- **Section 5.5 point-identification characterization (`analysis.tex:408-424`, Equations (18)–(19)
-`\label{eq:a10}`)**: when the observational conditional probabilities
-$\Pr(Y = y \mid X = x)$ are non-zero (so $\Pr(Y = y, X = x) \neq 0$), point identification of the
-ITT-adjusted bounds holds if and only if:
+/-- **Section 4.5 point-identification characterization (`analysis2.tex:459-475`,
+Equations (25)–(26))**: when the observational conditional
+probabilities $\Pr(Y = y \mid X = x)$ are non-zero (so $\Pr(Y = y, X = x) \neq 0$), point
+identification of the PT-adjusted bounds holds if and only if:
 - $\Pr(Y = y \mid X \leftarrow 0) = \Pr(Y = y, X = 0)$ for either $y = 1$ or $y = 0$
-  (`\eqref{a10}`), so that $\Pr(Y = y \mid X^* = 1, X \leftarrow 0) = 0$; and
+  (Eq. (25)), so that $\Pr(Y = y \mid X^* = 1, X \leftarrow 0) = 0$; and
 - $\Pr(Y = y \mid X \leftarrow 1) = \Pr(Y = y, X = 1)$ for either $y = 1$ or $y = 0$
-  (`\eqref{a01}`), so that $\Pr(Y = y \mid X^* = 0, X \leftarrow 1) = 0$. -/
+  (Eq. (26)), so that $\Pr(Y = y \mid X^* = 0, X \leftarrow 1) = 0$. -/
 theorem section5_5_point_identification_iff_eq18_and_eq19
     {μ_obs : Measure Ω} [IsFiniteMeasure μ_obs]
     {X_obs X_star Y : Ω → Bool} {μ_int : Bool → Measure Ω}
@@ -541,7 +542,7 @@ theorem section5_5_point_identification_iff_eq18_and_eq19
       rw [(hid y).2.2.2, heq, sub_self, zero_div]
   rw [Bool.forall_bool, and_comm, h1_iff, h0_iff]
 
-/-- Measure-theoretic formulation of the four Section 5.5 identities (`analysis.tex:390-396`)
+/-- Measure-theoretic formulation of the four Section 4.5 identities (`analysis2.tex:443-448`)
 directly on `(μ_obs : Measure Ω)` and `(μ_int : Bool → Measure Ω)` under `IsITTCombinedModel`. -/
 theorem measure_section5_5_itt_stratum_identities
     {μ_obs : Measure Ω} [IsFiniteMeasure μ_obs]
@@ -611,11 +612,11 @@ end BenefitAndHarmITT
 
 section ExamplesSection6
 
-/-- **Example 2 (Females, Table 2 `\label{tab:f}`, `ex.tex:7-54`)**:
+/-- **Example 2 (Females, Table 2, `ex2.tex:7-54`)**:
 With interventional recovery probabilities $\Pr(Y = 1 \mid X \leftarrow 1) = 0.49$,
 $\Pr(Y = 1 \mid X \leftarrow 0) = 0.21$ ($\tau = 0.28$, $\rho = -0.30$) and observational Table 2
 ($\Pr(X = 1, Y = 1) = 0.19$, $\Pr(X = 1, Y = 0) = 0.51$, $\Pr(X = 0, Y = 1) = 0.21$,
-$\Pr(X = 0, Y = 0) = 0.09$), the formulas of Section 5.5 yield:
+$\Pr(X = 0, Y = 0) = 0.09$), the formulas of Section 4.5 yield:
 - $0.7 \times \tau(1) = 0.19$, $0.3 \times \tau(0) = 0.09$, $0.7 \times \rho(1) = -0.51$,
   $0.3 \times \rho(0) = 0.21$ (and $0.3 \times \rho(0) \neq 0.11$; see
   `README.md#formalization-notes` item 2),
@@ -656,7 +657,7 @@ theorem example2_females_complete_analysis :
     by norm_num, by norm_num, by norm_num, by norm_num, by norm_num,
     by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
 
-/-- **Example 3 (Males, Table 3 `\label{tab:m}`, `ex.tex:56-99`)**:
+/-- **Example 3 (Males, Table 3, `ex2.tex:56-99`)**:
 With the same interventional probabilities ($\Pr(Y = 1 \mid X \leftarrow 1) = 0.49$,
 $\Pr(Y = 1 \mid X \leftarrow 0) = 0.21$, $\tau = 0.28$) and observational Table 3
 ($\Pr(X = 1, Y = 1) = 0.49$, $\Pr(X = 1, Y = 0) = 0.21$, $\Pr(X = 0, Y = 1) = 0.21$,
@@ -700,7 +701,7 @@ theorem example3_males_complete_analysis :
     by norm_num, by norm_num, by norm_num, by norm_num,
     by norm_num, by norm_num, by norm_num⟩
 
-/-- **Example 4 (`\label{ex:x}`, Table 4 `\label{tab:x}`, `ex.tex:101-136`)**:
+/-- **Example 4 (Table 4, `ex2.tex:101-136`)**:
 With interventional probabilities $\Pr(Y = 1 \mid X \leftarrow 1) = 0.49$,
 $\Pr(Y = 1 \mid X \leftarrow 0) = 0.21$ ($\tau = 0.28$) and observational Table 4
 ($\Pr(X = 1, Y = 1) = 0.2$, $\Pr(X = 1, Y = 0) = 0.5$, $\Pr(X = 0, Y = 1) = 0.1$,
@@ -736,7 +737,7 @@ theorem example4_non_point_identified_analysis :
     by norm_num, by norm_num, by norm_num, by norm_num,
     by norm_num, by norm_num, by norm_num, by norm_num⟩
 
-/-- Joint intended-domain non-vacuity witness for `IsITTCombinedModel` and Theorem 1 on the
+/-- Joint intended-domain non-vacuity witness for `IsITTCombinedModel` and Theorem 3 on the
 concrete measurable space `Bool × Bool` (where the first coordinate is
 $X^* = X_{\mathrm{obs}}$ and the second coordinate is $Y$), realizing Example 2's observational and
 interventional distributions with $0 < \Pr_{\mathrm{obs}}(X = 1) < 1$. -/
@@ -751,7 +752,8 @@ theorem exists_isITTCombinedModel_example2_witness :
         μ_obs.real {ω | X_obs ω = true} = 70 / 100 ∧
         μ_obs.real {ω | X_obs ω = false} = 30 / 100 ∧
         interventionalProb μ_int Y true true = 49 / 100 ∧
-        interventionalProb μ_int Y false true = 21 / 100 := by
+        interventionalProb μ_int Y false true = 21 / 100 ∧
+        ∀ x y : Bool, (μ_obs[|{ω | X_obs ω = x}]).real {ω | Y ω = y} ≠ 0 := by
   let μ_obs : Measure (Bool × Bool) :=
     (19 / 100 : ℝ≥0∞) • Measure.dirac (true, true) +
     (51 / 100 : ℝ≥0∞) • Measure.dirac (true, false) +
@@ -788,7 +790,7 @@ theorem exists_isITTCombinedModel_example2_witness :
     norm_num [h100_div]
   have hmeas_fst : ∀ x : Bool, MeasurableSet {ω : Bool × Bool | ω.1 = x} :=
     fun x ↦ measurable_fst (measurableSet_singleton x)
-  refine ⟨μ_obs, hprob_obs, μ_int, hprob_int1, hprob_int0, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨μ_obs, hprob_obs, μ_int, hprob_int1, hprob_int0, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · refine ⟨fun _ ↦ rfl, ?_, ?_⟩
     · intro x x_star
       cases x <;> cases x_star <;>
@@ -825,8 +827,207 @@ theorem exists_isITTCombinedModel_example2_witness :
       Set.indicator_of_notMem, Pi.one_apply, not_false_eq_true, Bool.false_eq_true,
       smul_eq_mul, mul_one, mul_zero, add_zero, zero_add, ENNReal.toReal_div]
     norm_num
+  · intro x y
+    rw [Measure.real, cond_apply (hmeas_fst x)]
+    cases x <;> cases y <;>
+      simp only [μ_obs, add_apply, smul_apply, Measure.dirac_apply, Set.mem_inter_iff,
+        Set.mem_ofPred_eq, Set.indicator_of_mem, Set.indicator_of_notMem, Pi.one_apply,
+        not_false_eq_true, and_self, and_false, false_and, Bool.true_eq_false, Bool.false_eq_true,
+        smul_eq_mul, mul_one, mul_zero, add_zero, zero_add, ← ENNReal.add_div, ENNReal.toReal_mul,
+        ENNReal.toReal_inv, ENNReal.toReal_div] <;> norm_num
 
 end ExamplesSection6
+
+/-! ### 5. Another approach: PT-informed DT ("super-optimal") regime (Section 7) -/
+
+section Section7SuperOptimalApproach
+
+variable {Ω : Type*} [MeasurableSpace Ω]
+
+/-- **Section 7 (Another approach / "super-optimal" regime, `super2.tex:1`)**: combining
+experimental and observational data via Theorem 3 identifies all four conditional interventional
+recovery probabilities $\Pr(Y = 1 \mid X^* = x^*, X \leftarrow x)$ ($x^*, x \in \{0, 1\}$), namely
+`p x_star = condInterventionalProb μ_int Y X_star x_star true true` and
+`q x_star = condInterventionalProb μ_int Y X_star x_star false true`.
+Using these directly in the DT decision rule `dtPolicy p q` when $X^*$ is observed maximizes both
+the conditional recovery probability at each $x^* \in \{0, 1\}$ and the overall population recovery
+rate over every randomized or deterministic rule `π : Bool → [0, 1]` (including any unconditional
+benefit-and-harm strategy `fun _ ↦ π_const`), with strict loss whenever `π` disagrees with
+`dtPolicy p q` on a stratum where `p x_star ≠ q x_star`. -/
+theorem section7_pt_dt_policy_optimal {μ_obs : Measure Ω} [IsFiniteMeasure μ_obs]
+    {X_obs X_star Y : Ω → Bool} {μ_int : Bool → Measure Ω}
+    [IsFiniteMeasure (μ_int true)] [IsFiniteMeasure (μ_int false)]
+    (h : IsITTCombinedModel μ_obs X_obs X_star Y μ_int)
+    (hX_star : ∀ x_star, MeasurableSet {ω | X_star ω = x_star})
+    (hY1 : MeasurableSet {ω | Y ω = true})
+    (hX1_pos : 0 < μ_obs.real {ω | X_obs ω = true})
+    (hX0_pos : 0 < μ_obs.real {ω | X_obs ω = false}) :
+    let w : Bool → ℝ := fun x_star ↦ μ_obs.real {ω | X_obs ω = x_star}
+    let p : Bool → ℝ := fun x_star ↦
+      condInterventionalProb μ_int Y X_star x_star true true
+    let q : Bool → ℝ := fun x_star ↦
+      condInterventionalProb μ_int Y X_star x_star false true
+    p true = (μ_obs[|{ω | X_obs ω = true}]).real {ω | Y ω = true} ∧
+      q false = (μ_obs[|{ω | X_obs ω = false}]).real {ω | Y ω = true} ∧
+      q true = (interventionalProb μ_int Y false true -
+        μ_obs.real ({ω | X_obs ω = false} ∩ {ω | Y ω = true})) / w true ∧
+      p false = (interventionalProb μ_int Y true true -
+        μ_obs.real ({ω | X_obs ω = true} ∩ {ω | Y ω = true})) / w false ∧
+      (∀ π : Bool → ℝ, (∀ x_star, 0 ≤ π x_star) → (∀ x_star, π x_star ≤ 1) →
+        (∀ x_star, policyCondRecovery p q π x_star ≤
+          policyCondRecovery p q (dtPolicy p q) x_star) ∧
+        populationRecoveryRate w p q π ≤
+          populationRecoveryRate w p q (dtPolicy p q)) ∧
+      (∀ π : Bool → ℝ, (∀ x_star, 0 ≤ π x_star) → (∀ x_star, π x_star ≤ 1) →
+        (∃ x_star, p x_star - q x_star ≠ 0 ∧ π x_star ≠ dtPolicy p q x_star) →
+        populationRecoveryRate w p q π <
+          populationRecoveryRate w p q (dtPolicy p q)) := by
+  dsimp only
+  have hid := dawid_theorem1_identification h true hX_star hY1 hX1_pos hX0_pos
+  have hw_nonneg : ∀ x_star : Bool, 0 ≤ μ_obs.real {ω | X_obs ω = x_star} :=
+    fun _ ↦ measureReal_nonneg
+  have hw_pos : ∀ x_star : Bool, 0 < μ_obs.real {ω | X_obs ω = x_star} := by
+    intro x_star; cases x_star
+    · exact hX0_pos
+    · exact hX1_pos
+  refine ⟨hid.1, hid.2.1, hid.2.2.1, hid.2.2.2, ?_, ?_⟩
+  · intro π h0 h1
+    exact ⟨fun x_star ↦ policyCondRecovery_le_dtPolicy _ _ π x_star (h0 x_star) (h1 x_star),
+      populationRecoveryRate_le_dtPolicy _ _ _ π hw_nonneg h0 h1
+        Summable.of_finite Summable.of_finite⟩
+  · intro π h0 h1 ⟨x_star, hcate, hne⟩
+    exact populationRecoveryRate_lt_dtPolicy_of_ne _ _ _ π hw_nonneg h0 h1
+      Summable.of_finite Summable.of_finite (hw_pos x_star) hcate hne
+
+/-- **Section 7 on Examples 2 and 3 (`super2.tex:3-4`)**: taking $X^*$ into account via Theorem 3
+yields a deterministic prediction (`0` or `1`) of recovery under one of the treatments for each
+$x^* \in \{0, 1\}$, making the optimal decision immediate:
+- In Example 2 (Females), $\Pr(Y = 1 \mid X^* = 1, X \leftarrow 0) = 0$ and
+  $\Pr(Y = 1 \mid X^* = 0, X \leftarrow 1) = 1$, so treating is optimal for both strata (`49%`
+  population recovery rate).
+- In Example 3 (Males), $\Pr(Y = 1 \mid X^* = 1, X \leftarrow 0) = 0$ and
+  $\Pr(Y = 1 \mid X^* = 0, X \leftarrow 1) = 0$, so treating iff $X^* = 1$ achieves a `70%`
+  ("super-optimal") population recovery rate, strictly exceeding both the marginal DT policy
+  (`49%`) and the Example 3 BH policy (`21%`). -/
+theorem section7_example2_and_example3_pt_optimal :
+    let wf : Bool → ℝ | true => 70 / 100 | false => 30 / 100
+    let pf : Bool → ℝ | true => 19 / 70 | false => (49 / 100 - 19 / 100) / (30 / 100)
+    let qf : Bool → ℝ | true => (21 / 100 - 21 / 100) / (70 / 100) | false => 21 / 30
+    let wm : Bool → ℝ | true => 70 / 100 | false => 30 / 100
+    let pm : Bool → ℝ | true => 49 / 70 | false => (49 / 100 - 49 / 100) / (30 / 100)
+    let qm : Bool → ℝ | true => (21 / 100 - 21 / 100) / (70 / 100) | false => 21 / 30
+    qf true = 0 ∧ pf false = 1 ∧
+      dtPolicy pf qf true = 1 ∧ dtPolicy pf qf false = 1 ∧
+      populationRecoveryRate wf pf qf (dtPolicy pf qf) = 49 / 100 ∧
+      qm true = 0 ∧ pm false = 0 ∧
+      dtPolicy pm qm true = 1 ∧ dtPolicy pm qm false = 0 ∧
+      populationRecoveryRate wm pm qm (dtPolicy pm qm) = 70 / 100 ∧
+      populationRecoveryRate wm pm qm (fun _ ↦ 1) = 49 / 100 ∧
+      populationRecoveryRate wm pm qm (fun _ ↦ 0) = 21 / 100 := by
+  dsimp only
+  simp only [populationRecoveryRate_def, policyCondRecovery_def, dtPolicy_def, tsum_fintype,
+    Fintype.sum_bool]
+  refine ⟨by norm_num, by norm_num, ?_, ?_, ?_, by norm_num, by norm_num, ?_, ?_, ?_,
+    by norm_num, by norm_num⟩
+  all_goals
+    split_ifs <;> norm_num at *
+
+/-- **Section 7 on Example 4 (`super2.tex:5-11`)**: applying Equations (20)–(23) to Table 4
+(`x11 = 0.2`, `x10 = 0.5`, `x01 = 0.1`, `x00 = 0.2`, $\Pr(Y = 1 \mid X \leftarrow 1) = 0.49$,
+$\Pr(Y = 1 \mid X \leftarrow 0) = 0.21$) yields:
+- $\Pr(Y = 1 \mid X^* = 1, X \leftarrow 1) = 20/70$,
+- $\Pr(Y = 1 \mid X^* = 1, X \leftarrow 0) = 11/70$,
+- $\Pr(Y = 1 \mid X^* = 0, X \leftarrow 1) = 29/30$,
+- $\Pr(Y = 1 \mid X^* = 0, X \leftarrow 0) = 10/30$.
+Hence for both $X^* = 1$ and $X^* = 0$, the optimal DT decision maximizing the conditional recovery
+probability is $X \leftarrow 1$ (`dtPolicy = 1`), achieving overall recovery rate `49/100` (strictly
+higher than any policy assigning `π x* < 1` on either stratum). -/
+theorem section7_example4_pt_conditioned_probs :
+    let (x11, x10, x01, x00) : ℝ × ℝ × ℝ × ℝ := (2 / 10, 5 / 10, 1 / 10, 2 / 10)
+    let (x_int1, x_int0) : ℝ × ℝ := (49 / 100, 21 / 100)
+    let w : Bool → ℝ | true => x11 + x10 | false => x01 + x00
+    let p : Bool → ℝ
+      | true => x11 / (x11 + x10)
+      | false => (x_int1 - x11) / (x01 + x00)
+    let q : Bool → ℝ
+      | true => (x_int0 - x01) / (x11 + x10)
+      | false => x01 / (x01 + x00)
+    p true = 20 / 70 ∧ q true = 11 / 70 ∧
+      p false = 29 / 30 ∧ q false = 10 / 30 ∧
+      dtPolicy p q true = 1 ∧ dtPolicy p q false = 1 ∧
+      policyCondRecovery p q (dtPolicy p q) true = 20 / 70 ∧
+      policyCondRecovery p q (dtPolicy p q) false = 29 / 30 ∧
+      populationRecoveryRate w p q (dtPolicy p q) = 49 / 100 ∧
+      ∀ π : Bool → ℝ, (∀ x_star, 0 ≤ π x_star) → (∀ x_star, π x_star ≤ 1) →
+        (π true < 1 ∨ π false < 1) →
+        populationRecoveryRate w p q π < 49 / 100 := by
+  dsimp only
+  have hdt_t : dtPolicy
+      (fun b : Bool ↦ if b = true then (2 / 10 : ℝ) / (2 / 10 + 5 / 10) else
+        (49 / 100 - 2 / 10) / (1 / 10 + 2 / 10))
+      (fun b : Bool ↦ if b = true then (21 / 100 - 1 / 10) / (2 / 10 + 5 / 10) else
+        (1 / 10) / (1 / 10 + 2 / 10)) true = 1 := by
+    rw [dtPolicy_def]; split_ifs <;> norm_num at *
+  have hdt_f : dtPolicy
+      (fun b : Bool ↦ if b = true then (2 / 10 : ℝ) / (2 / 10 + 5 / 10) else
+        (49 / 100 - 2 / 10) / (1 / 10 + 2 / 10))
+      (fun b : Bool ↦ if b = true then (21 / 100 - 1 / 10) / (2 / 10 + 5 / 10) else
+        (1 / 10) / (1 / 10 + 2 / 10)) false = 1 := by
+    rw [dtPolicy_def]; split_ifs <;> norm_num at *
+  have hopt_val : populationRecoveryRate
+      (fun b : Bool ↦ if b = true then (2 / 10 : ℝ) + 5 / 10 else 1 / 10 + 2 / 10)
+      (fun b : Bool ↦ if b = true then (2 / 10 : ℝ) / (2 / 10 + 5 / 10) else
+        (49 / 100 - 2 / 10) / (1 / 10 + 2 / 10))
+      (fun b : Bool ↦ if b = true then (21 / 100 - 1 / 10) / (2 / 10 + 5 / 10) else
+        (1 / 10) / (1 / 10 + 2 / 10))
+      (dtPolicy
+        (fun b : Bool ↦ if b = true then (2 / 10 : ℝ) / (2 / 10 + 5 / 10) else
+          (49 / 100 - 2 / 10) / (1 / 10 + 2 / 10))
+        (fun b : Bool ↦ if b = true then (21 / 100 - 1 / 10) / (2 / 10 + 5 / 10) else
+          (1 / 10) / (1 / 10 + 2 / 10))) = 49 / 100 := by
+    simp only [populationRecoveryRate_def, policyCondRecovery_def, dtPolicy_def, tsum_fintype,
+      Fintype.sum_bool]
+    split_ifs <;> norm_num at *
+  refine ⟨by norm_num, by norm_num, by norm_num, by norm_num, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · rw [dtPolicy_def]; split_ifs <;> norm_num at *
+  · rw [dtPolicy_def]; split_ifs <;> norm_num at *
+  · simp only [policyCondRecovery_def, dtPolicy_def]; split_ifs <;> norm_num at *
+  · simp only [policyCondRecovery_def, dtPolicy_def]; split_ifs <;> norm_num at *
+  · simp only [populationRecoveryRate_def, policyCondRecovery_def, dtPolicy_def, tsum_fintype,
+      Fintype.sum_bool]
+    split_ifs <;> norm_num at *
+  · intro π h0 h1 hlt
+    have hw_nonneg : ∀ x_star : Bool,
+        0 ≤ (if x_star = true then (2 / 10 : ℝ) + 5 / 10 else 1 / 10 + 2 / 10) := by
+      intro x_star; cases x_star <;> norm_num
+    have hlt_rate : populationRecoveryRate
+        (fun b : Bool ↦ if b = true then (2 / 10 : ℝ) + 5 / 10 else 1 / 10 + 2 / 10)
+        (fun b : Bool ↦ if b = true then (2 / 10 : ℝ) / (2 / 10 + 5 / 10) else
+          (49 / 100 - 2 / 10) / (1 / 10 + 2 / 10))
+        (fun b : Bool ↦ if b = true then (21 / 100 - 1 / 10) / (2 / 10 + 5 / 10) else
+          (1 / 10) / (1 / 10 + 2 / 10)) π <
+        populationRecoveryRate
+        (fun b : Bool ↦ if b = true then (2 / 10 : ℝ) + 5 / 10 else 1 / 10 + 2 / 10)
+        (fun b : Bool ↦ if b = true then (2 / 10 : ℝ) / (2 / 10 + 5 / 10) else
+          (49 / 100 - 2 / 10) / (1 / 10 + 2 / 10))
+        (fun b : Bool ↦ if b = true then (21 / 100 - 1 / 10) / (2 / 10 + 5 / 10) else
+          (1 / 10) / (1 / 10 + 2 / 10))
+        (dtPolicy
+          (fun b : Bool ↦ if b = true then (2 / 10 : ℝ) / (2 / 10 + 5 / 10) else
+            (49 / 100 - 2 / 10) / (1 / 10 + 2 / 10))
+          (fun b : Bool ↦ if b = true then (21 / 100 - 1 / 10) / (2 / 10 + 5 / 10) else
+            (1 / 10) / (1 / 10 + 2 / 10))) := by
+      rcases hlt with ht | hf
+      · exact populationRecoveryRate_lt_dtPolicy_of_ne _ _ _ π hw_nonneg h0 h1
+          Summable.of_finite Summable.of_finite (l₀ := true) (by norm_num) (by norm_num)
+          (by rw [hdt_t]; exact ne_of_lt ht)
+      · exact populationRecoveryRate_lt_dtPolicy_of_ne _ _ _ π hw_nonneg h0 h1
+          Summable.of_finite Summable.of_finite (l₀ := false) (by norm_num) (by norm_num)
+          (by rw [hdt_f]; exact ne_of_lt hf)
+    convert hlt_rate.trans_eq hopt_val using 2 <;>
+      · ext x_star; cases x_star <;> rfl
+
+end Section7SuperOptimalApproach
 
 end
 end Papers.arxiv_2301_11976

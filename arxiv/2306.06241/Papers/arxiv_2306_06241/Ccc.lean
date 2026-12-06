@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Evgenii Reznichenko, "Almost
-   paratopological groups", arXiv:2306.06241, https://arxiv.org/abs/2306.06241. Original paper
+   paratopological groups", arXiv:2306.06241v1, https://arxiv.org/abs/2306.06241. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,62 +19,59 @@ import Mathlib.Topology.Separation.Regular
 # $\omega$-Cellularity for Quasitopological and Almost Paratopological Groups
 
 This module formalizes Section 6 (`ccc.tex`) of Evgenii Reznichenko, *Almost paratopological
-groups* (`arXiv:2306.06241`):
+groups* (`arXiv:2306.06241v1`):
 
-- Theorem `\ref{t:ccc:1}`: every regular $T_1$ quasitopological group that is a $\Sigma$-space with
-  countable extent is $\omega$-cellular (hence ccc);
-- Corollary `\ref{c:ccc:1}`: every regular quasitopological group that is closely
-  $\sigma$-countably compact, a Lindelöf $\Sigma$-space, or $\sigma$-compact is $\omega$-cellular
+- Theorem 8: every regular $T_1$ quasitopological group that is a $\Sigma$-space with countable
+  extent is $\omega$-cellular (hence ccc);
+- Corollary 3: every regular quasitopological group that is closely $\sigma$-countably compact, a
+  Lindelöf $\Sigma$-space, or $\sigma$-compact is $\omega$-cellular (without requiring $T_1$);
+- Theorem 9: every regular $T_1$ almost paratopological group $G$ whose square $G^2$ is a
+  $\Sigma$-space with countable extent is $\omega$-cellular;
+- Theorem 10: every regular Lindelöf $\Sigma$ almost paratopological group is $\omega$-cellular
   (without requiring $T_1$);
-- Theorem `\ref{t:ccc:2}`: every regular $T_1$ almost paratopological group $G$ whose square $G^2$
-  is a $\Sigma$-space with countable extent is $\omega$-cellular;
-- Theorem `\ref{t:ccc:3}`: every regular Lindelöf $\Sigma$ almost paratopological group is
-  $\omega$-cellular (without requiring $T_1$);
-- Corollary `\ref{c:ccc:2}`: every regular almost paratopological group $G$ such that $G^2$ is
-  closely $\sigma$-countably compact, or $G$ is a Lindelöf $\Sigma$-space or $\sigma$-compact, is
+- Corollary 4: every regular almost paratopological group $G$ such that $G^2$ is closely
+  $\sigma$-countably compact, or $G$ is a Lindelöf $\Sigma$-space or $\sigma$-compact, is
   $\omega$-cellular (without requiring $T_1$).
 
-Note: Question `\ref{q:ccc:1}` (`ccc.tex:54-71`) poses open problems about weakening these
-hypotheses and is documented in `Papers/arxiv-2306.06241/README.md`.
+Note: Question 1 (`ccc.tex:54-71`) poses open problems about weakening these hypotheses and is
+documented in `README.md`.
 
 ## Main declarations
 
 - `IsTopologyPreserving.isOmegaCellular_iff`,
   `IsTopologyPreserving.exists_countable_network`: invariance of $\omega$-cellularity and countable
   networks modulo closed countably compact sets under topology-preserving maps.
-- `IsOmegaCellular.of_quasitopologicalGroup_isSigmaSpace`: Theorem `\ref{t:ccc:1}`.
+- `IsOmegaCellular.of_quasitopologicalGroup_isSigmaSpace`: Theorem 8.
 - `IsOmegaCellular.of_quasitopologicalGroup_isCloselySigmaCountablyCompact`,
   `IsOmegaCellular.of_quasitopologicalGroup_isLindelofSigma`,
-  `IsOmegaCellular.of_quasitopologicalGroup_sigmaCompactSpace`: Corollary `\ref{c:ccc:1}`.
-- `IsOmegaCellular.of_isAlmostParatopologicalGroup_prod`: Theorem `\ref{t:ccc:2}`.
-- `IsOmegaCellular.of_isAlmostParatopologicalGroup_isLindelofSigma`: Theorem `\ref{t:ccc:3}`
-  (and Corollary `\ref{c:ccc:2}` (2)).
+  `IsOmegaCellular.of_quasitopologicalGroup_sigmaCompactSpace`: Corollary 3.
+- `IsOmegaCellular.of_isAlmostParatopologicalGroup_prod`: Theorem 9.
+- `IsOmegaCellular.of_isAlmostParatopologicalGroup_isLindelofSigma`: Theorem 10
+  (and Corollary 4 (2)).
 - `IsOmegaCellular.of_isAlmostParatopologicalGroup_prod_isCloselySigmaCountablyCompact`,
-  `IsOmegaCellular.of_isAlmostParatopologicalGroup_sigmaCompactSpace`: Corollary `\ref{c:ccc:2}`
-  (1) and (3).
+  `IsOmegaCellular.of_isAlmostParatopologicalGroup_sigmaCompactSpace`: Corollary 4 (1) and (3).
 
 ## Source correspondence
 
 - `ccc.tex`:
-  - Lines 3--6 (`\label{t:ccc:1}`): `IsOmegaCellular.of_quasitopologicalGroup_isSigmaSpace`.
-  - Lines 8--20 (`\label{c:ccc:1}`):
+  - Lines 3--6 (Theorem 8): `IsOmegaCellular.of_quasitopologicalGroup_isSigmaSpace`.
+  - Lines 8--20 (Corollary 3):
     `IsOmegaCellular.of_quasitopologicalGroup_isCloselySigmaCountablyCompact`,
     `IsOmegaCellular.of_quasitopologicalGroup_isLindelofSigma`,
     `IsOmegaCellular.of_quasitopologicalGroup_sigmaCompactSpace`.
-  - Lines 23--29 (`\label{t:ccc:2}`): `IsOmegaCellular.of_isAlmostParatopologicalGroup_prod`.
-  - Lines 34--37 (`\label{t:ccc:3}`):
+  - Lines 23--29 (Theorem 9): `IsOmegaCellular.of_isAlmostParatopologicalGroup_prod`.
+  - Lines 34--37 (Theorem 10):
     `IsOmegaCellular.of_isAlmostParatopologicalGroup_isLindelofSigma`.
-  - Lines 39--51 (`\label{c:ccc:2}`):
+  - Lines 39--51 (Corollary 4):
     `IsOmegaCellular.of_isAlmostParatopologicalGroup_prod_isCloselySigmaCountablyCompact`,
     `IsOmegaCellular.of_isAlmostParatopologicalGroup_isLindelofSigma`,
     `IsOmegaCellular.of_isAlmostParatopologicalGroup_sigmaCompactSpace`.
 
 ## Formalization notes
 
-- Only Theorems `\ref{t:ccc:1}` and `\ref{t:ccc:2}` (`ccc.tex:3-6, 23-29`) require `[T1Space G]`
-  (the Russian-school $T_1$ convention inherited from Statement `\ref{a:maltcev:cel:1}`);
-  Corollary `\ref{c:ccc:1}`, Theorem `\ref{t:ccc:3}`, and Corollary `\ref{c:ccc:2}` hold for all
-  `RegularSpace` without `[T1Space G]`. See `Papers/arxiv-2306.06241/README.md`.
+- Only Theorems 8 and 9 (`ccc.tex:3-6, 23-29`) require `[T1Space G]` (the Russian-school $T_1$
+  convention inherited from Statement 1); Corollary 3, Theorem 10, and Corollary 4 hold for all
+  `RegularSpace` without `[T1Space G]`. See `README.md`.
 -/
 
 public section
@@ -169,8 +166,8 @@ theorem IsTopologyPreserving.exists_countable_network {X Y : Type*}
     obtain ⟨S, hS, hCS, hSU⟩ := hnet hC hpreU hCpre
     exact ⟨f '' S, ⟨S, hS, rfl⟩, Set.image_mono hCS, Set.image_subset_iff.2 hSU⟩
 
-/-- **Theorem `\ref{t:ccc:1}`**: every regular $T_1$ quasitopological group that is a
-$\Sigma$-space with countable extent is $\omega$-cellular (hence ccc). -/
+/-- **Theorem 8**: every regular $T_1$ quasitopological group that is a $\Sigma$-space with
+countable extent is $\omega$-cellular (hence ccc). -/
 theorem IsOmegaCellular.of_quasitopologicalGroup_isSigmaSpace (G : Type*) [Group G]
     [TopologicalSpace G] [RegularSpace G] [T1Space G]
     [SeparatelyContinuousMul G] [ContinuousInv G]
@@ -178,8 +175,8 @@ theorem IsOmegaCellular.of_quasitopologicalGroup_isSigmaSpace (G : Type*) [Group
     IsOmegaCellular G :=
   (isSeparatelyContinuousMaltsevOp_groupMaltsevOp G).isOmegaCellular_of_isSigmaSpace hSigma hExt
 
-/-- **Corollary `\ref{c:ccc:1}` (1)**: every regular closely $\sigma$-countably compact
-quasitopological group is $\omega$-cellular (without requiring $T_1$). -/
+/-- **Corollary 3 (1)**: every regular closely $\sigma$-countably compact quasitopological group is
+$\omega$-cellular (without requiring $T_1$). -/
 theorem IsOmegaCellular.of_quasitopologicalGroup_isCloselySigmaCountablyCompact (G : Type*)
     [Group G] [TopologicalSpace G] [RegularSpace G]
     [SeparatelyContinuousMul G] [ContinuousInv G]
@@ -188,8 +185,8 @@ theorem IsOmegaCellular.of_quasitopologicalGroup_isCloselySigmaCountablyCompact 
   (isSeparatelyContinuousMaltsevOp_groupMaltsevOp
     G).isOmegaCellular_of_isCloselySigmaCountablyCompact hX
 
-/-- **Corollary `\ref{c:ccc:1}` (2)**: every regular Lindelöf $\Sigma$ quasitopological
-group is $\omega$-cellular (without requiring $T_1$). -/
+/-- **Corollary 3 (2)**: every regular Lindelöf $\Sigma$ quasitopological group is
+$\omega$-cellular (without requiring $T_1$). -/
 theorem IsOmegaCellular.of_quasitopologicalGroup_isLindelofSigma (G : Type*) [Group G]
     [TopologicalSpace G] [RegularSpace G]
     [SeparatelyContinuousMul G] [ContinuousInv G]
@@ -200,8 +197,8 @@ theorem IsOmegaCellular.of_quasitopologicalGroup_isLindelofSigma (G : Type*) [Gr
   exact (isSeparatelyContinuousMaltsevOp_groupMaltsevOp G).isOmegaCellular_of_hasPropertyUs
     (hasPropertyUs_of_countable_network h𝒞 hcov h𝒩₀cnt hnet₀)
 
-/-- **Corollary `\ref{c:ccc:1}` (3)**: every regular $\sigma$-compact quasitopological
-group is $\omega$-cellular (without requiring $T_1$). -/
+/-- **Corollary 3 (3)**: every regular $\sigma$-compact quasitopological group is $\omega$-cellular
+(without requiring $T_1$). -/
 theorem IsOmegaCellular.of_quasitopologicalGroup_sigmaCompactSpace (G : Type*) [Group G]
     [TopologicalSpace G] [RegularSpace G]
     [SeparatelyContinuousMul G] [ContinuousInv G] [SigmaCompactSpace G] :
@@ -209,8 +206,8 @@ theorem IsOmegaCellular.of_quasitopologicalGroup_sigmaCompactSpace (G : Type*) [
   IsOmegaCellular.of_quasitopologicalGroup_isLindelofSigma G
     TopologicalSpace.IsLindelofSigma.of_sigmaCompactSpace
 
-/-- **Theorem `\ref{t:ccc:2}`**: every regular $T_1$ almost paratopological group $G$ whose
-square $G \times G$ is a $\Sigma$-space with countable extent is $\omega$-cellular. -/
+/-- **Theorem 9**: every regular $T_1$ almost paratopological group $G$ whose square $G \times G$
+is a $\Sigma$-space with countable extent is $\omega$-cellular. -/
 theorem IsOmegaCellular.of_isAlmostParatopologicalGroup_prod (G : Type*) [Group G]
     [TopologicalSpace G] [RegularSpace G] [T1Space G] [SeparatelyContinuousMul G]
     (hapt : IsAlmostParatopologicalGroup G)
@@ -284,8 +281,8 @@ theorem IsOmegaCellular.of_isAlmostParatopologicalGroup_prod (G : Type*) [Group 
   have hφ_cont : Continuous φ := continuous_fst.comp hemb.continuous
   exact hOmega_Sym.of_continuous_surjective hφ_cont φ.surjective
 
-/-- **Theorem `\ref{t:ccc:3}`** (and **Corollary `\ref{c:ccc:2}` (2)**): every regular
-Lindelöf $\Sigma$ almost paratopological group is $\omega$-cellular (without requiring $T_1$). -/
+/-- **Theorem 10** (and **Corollary 4 (2)**): every regular Lindelöf $\Sigma$ almost
+paratopological group is $\omega$-cellular (without requiring $T_1$). -/
 theorem IsOmegaCellular.of_isAlmostParatopologicalGroup_isLindelofSigma (G : Type*) [Group G]
     [TopologicalSpace G] [RegularSpace G] [SeparatelyContinuousMul G]
     (hapt : IsAlmostParatopologicalGroup G) (hLS : TopologicalSpace.IsLindelofSigma G) :
@@ -305,9 +302,8 @@ theorem IsOmegaCellular.of_isAlmostParatopologicalGroup_isLindelofSigma (G : Typ
   exact hpres.isOmegaCellular_iff.2
     (IsOmegaCellular.of_isAlmostParatopologicalGroup_prod Q haptQ hSigma hExt)
 
-/-- **Corollary `\ref{c:ccc:2}` (1)**: every regular almost paratopological group $G$ whose
-square $G \times G$ is closely $\sigma$-countably compact is $\omega$-cellular (without
-requiring $T_1$). -/
+/-- **Corollary 4 (1)**: every regular almost paratopological group $G$ whose square $G \times G$
+is closely $\sigma$-countably compact is $\omega$-cellular (without requiring $T_1$). -/
 theorem IsOmegaCellular.of_isAlmostParatopologicalGroup_prod_isCloselySigmaCountablyCompact
     (G : Type*) [Group G] [TopologicalSpace G] [RegularSpace G]
     [SeparatelyContinuousMul G] (hapt : IsAlmostParatopologicalGroup G)
@@ -328,8 +324,8 @@ theorem IsOmegaCellular.of_isAlmostParatopologicalGroup_prod_isCloselySigmaCount
   exact hpres.isOmegaCellular_iff.2
     (IsOmegaCellular.of_isAlmostParatopologicalGroup_prod Q haptQ hSigma hExt)
 
-/-- **Corollary `\ref{c:ccc:2}` (3)**: every regular $\sigma$-compact almost paratopological
-group is $\omega$-cellular (without requiring $T_1$). -/
+/-- **Corollary 4 (3)**: every regular $\sigma$-compact almost paratopological group is
+$\omega$-cellular (without requiring $T_1$). -/
 theorem IsOmegaCellular.of_isAlmostParatopologicalGroup_sigmaCompactSpace (G : Type*) [Group G]
     [TopologicalSpace G] [RegularSpace G]
     [SeparatelyContinuousMul G] [SigmaCompactSpace G]

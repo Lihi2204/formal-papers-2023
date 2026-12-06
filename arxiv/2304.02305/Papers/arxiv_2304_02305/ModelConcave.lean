@@ -56,17 +56,17 @@ the wavefront existence criteria in the strictly concave regime along with joint
 
 ## Source correspondence
 
-Formalizes results from Sections 2.2 and 4.1 of `BCM5-arxiv-april2023.tex` (`arXiv:2304.02305`):
-- Proposition `\ref{p:CN}`: `prop_CN`, `prop_CN_of_isForwardBackwardBistable`.
-- Lemma `\ref{lem:conc}` (`\eqref{e:restr2}`): `strictConcaveOn_modelF_iff`,
+Formalizes results from Sections 2.2 and 4.1 of `BCM5-arxiv-april2023.tex` (`arXiv:2304.02305v1`):
+- Proposition 2.1: `prop_CN`, `prop_CN_of_isForwardBackwardBistable`.
+- Lemma 4.2 (Eq. (2.21)): `strictConcaveOn_modelF_iff`,
   `IsModelAdmissible.strictConcaveOn_modelF_iff`.
-- Remark `\ref{rem:convf}` and Section 2 convex case: `strictConvexOn_modelF_iff`,
+- Remark 4.3 and Section 2 convex case: `strictConvexOn_modelF_iff`,
   `not_strictConvexOn_modelF_of_Cg_neg`, `admissibleSpeeds_eq_empty_of_convexOn_Icc`,
   `admissibleSpeeds_model_eq_empty_of_convexOn_Icc`.
-- Equation `\eqref{e:lefthandside}` and Theorem `\ref{t:mainmodel}` (`\eqref{e:restr3}`):
+- Eq. (4.13) and Theorem 4.1 (Eq. (4.12)):
   `modelF_diffQuot_gap_strictConcave`, `theorem_mainmodel`.
-- Corollary `\ref{c:lmmk}` (`\eqref{e:lpoi}`): `cor_lmmk`.
-- Remark `\ref{rem:specific1}` and `\eqref{e:triangleT}`: `rem_specific1`, `nonempty_triangleTg`.
+- Corollary 4.1 (Eq. (4.14)): `cor_lmmk`.
+- Remark 4.4 and Eq. (2.23): `rem_specific1`, `nonempty_triangleTg`.
 
 ## Formalization notes
 

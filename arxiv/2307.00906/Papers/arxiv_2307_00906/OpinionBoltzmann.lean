@@ -25,22 +25,21 @@ axioms.
 
 ## Main results
 
-* `Papers.«arxiv-2307.00906».opinionPost_zero_noise_mem_Icc`,
+* `Papers.arxiv_2307_00906.opinionPost_zero_noise_mem_Icc`,
   `opinionPostPartner_zero_noise_mem_Icc`, `opinionPost_mem_Icc_of_pointwise`: deterministic and
   pointwise noisy opinion invariance on $[-1, 1]$.
-* `Papers.«arxiv-2307.00906».opinionPost_mem_Icc`, `opinionPostPartner_mem_Icc`,
+* `Papers.arxiv_2307_00906.opinionPost_mem_Icc`, `opinionPostPartner_mem_Icc`,
   `opinionPost_mem_Icc_nonvacuous`: sharp uniform opinion invariance using `propensitySup` and
   `diffusionMargin`, together with a joint non-vacuity witness on $D(v, c) = 1 - v^2$.
-* `Papers.«arxiv-2307.00906».not_opinionPost_mem_Icc_of_min_gammaStar`: smooth counterexample
+* `Papers.arxiv_2307_00906.not_opinionPost_mem_Icc_of_min_gammaStar`: smooth counterexample
   showing `propensityInf` violates $[-1, 1]$ invariance on $D(v, c) = 1 - v^2$ and $1 - |v|$.
-* `Papers.«arxiv-2307.00906».jointBoltzmannWeakRHS_const_one`,
+* `Papers.arxiv_2307_00906.jointBoltzmannWeakRHS_const_one`,
   `jointBoltzmannWeakRHS_eq_single_gain_loss`: mass conservation and exchange-symmetry reduction
   for the weak coupled Boltzmann operator.
 
 ## Source correspondence
 
-* Section 3.1 (`\label{model}`): `\label{eq.trules}`, `\label{kine-ww}`, `\label{bounds}`,
-  `\label{bounds2}`.
+* Section 3.1 (`arxiv_v2.tex:326-444`): Eqs. (3.23)–(3.26) and Proposition 3.1.
 -/
 
 public section

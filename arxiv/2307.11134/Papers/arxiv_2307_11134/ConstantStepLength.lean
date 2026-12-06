@@ -59,7 +59,7 @@ expository proof notes:
   `Papers.arxiv_2307_11134.last_iterate_sub_le_optConstLength_log`.
 -/
 
-@[expose] public section
+public section
 
 open Set BigOperators Optimization
 open scoped InnerProductSpace
@@ -101,7 +101,7 @@ private lemma recipStepSeq_succ_sq_eq {α : ℝ} (hα : 0 < α) (k : ℕ) :
 
 /-- Constant normalized step-length schedule `k ↦ t * R` scaling the initial distance bound `R`
 by the dimensionless step-length parameter `t`. -/
-noncomputable def constNormLength (R t : ℝ) : ℕ → ℝ := fun _ ↦ t * R
+@[expose] noncomputable def constNormLength (R t : ℝ) : ℕ → ℝ := fun _ ↦ t * R
 
 /-- Definitional unfolding of `constNormLength`. -/
 theorem constNormLength_def (R t : ℝ) : constNormLength R t = fun _ ↦ t * R := rfl

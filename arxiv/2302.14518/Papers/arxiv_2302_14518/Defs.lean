@@ -1030,29 +1030,29 @@ theorem measurable_prefixIterates {Ω : Type*} {d T : ℕ} [MeasurableSpace Ω]
   Measurable.of_eval fun i : Fin (k.1 + 1) => hW ⟨i.1, Nat.lt_of_lt_of_le i.2 k.2⟩
 
 /-- Prefix of mini-batches $Z^k = (Z_0, \ldots, Z_{k-1})$. -/
-@[expose] def prefixBatches {Ω 𝒵 : Type*} {T : ℕ}
-    (Z : Fin T → Ω → 𝒵) (k : Fin (T + 1)) (ω : Ω) : Fin k.1 → 𝒵 :=
+@[expose] def prefixBatches {Ω ℬ : Type*} {T : ℕ}
+    (Z : Fin T → Ω → ℬ) (k : Fin (T + 1)) (ω : Ω) : Fin k.1 → ℬ :=
   fun i => Z ⟨i.1, Nat.lt_of_lt_of_le i.2 (Nat.le_of_lt_succ k.2)⟩ ω
 
 @[simp]
-theorem prefixBatches_apply {Ω 𝒵 : Type*} {T : ℕ}
-    (Z : Fin T → Ω → 𝒵) (k : Fin (T + 1)) (ω : Ω) (i : Fin k.1) :
+theorem prefixBatches_apply {Ω ℬ : Type*} {T : ℕ}
+    (Z : Fin T → Ω → ℬ) (k : Fin (T + 1)) (ω : Ω) (i : Fin k.1) :
     prefixBatches Z k ω i = Z ⟨i.1, Nat.lt_of_lt_of_le i.2 (Nat.le_of_lt_succ k.2)⟩ ω :=
   rfl
 
-theorem measurable_prefixBatches {Ω 𝒵 : Type*} {T : ℕ} [MeasurableSpace Ω] [MeasurableSpace 𝒵]
-    {Z : Fin T → Ω → 𝒵} (hZ : ∀ t, Measurable (Z t)) (k : Fin (T + 1)) :
+theorem measurable_prefixBatches {Ω ℬ : Type*} {T : ℕ} [MeasurableSpace Ω] [MeasurableSpace ℬ]
+    {Z : Fin T → Ω → ℬ} (hZ : ∀ t, Measurable (Z t)) (k : Fin (T + 1)) :
     Measurable (prefixBatches Z k) :=
   Measurable.of_eval fun i : Fin k.1 => hZ ⟨i.1, Nat.lt_of_lt_of_le i.2 (Nat.le_of_lt_succ k.2)⟩
 
 /-- **Assumption 1 (Sampling)**: the mini-batch sampling strategy is agnostic to past
 parameter vectors, i.e. $P(Z_{k+1} \mid Z^k, W^k, S) = P(Z_{k+1} \mid Z^k, S)$, expressed as
 conditional independence of $Z_{k+1}$ and $W^k$ given $(Z^k, S)$. -/
-@[expose] def Assumption1Sampling {Ω 𝒵 : Type*} {d T n : ℕ}
-    [MeasurableSpace Ω] [StandardBorelSpace Ω] [MeasurableSpace 𝒵]
+@[expose] def Assumption1Sampling {Ω 𝒵 ℬ : Type*} {d T n : ℕ}
+    [MeasurableSpace Ω] [StandardBorelSpace Ω] [MeasurableSpace 𝒵] [MeasurableSpace ℬ]
     (P : Measure Ω) [IsFiniteMeasure P]
     (S : Ω → (Fin n → 𝒵))
-    (Z : Fin T → Ω → 𝒵)
+    (Z : Fin T → Ω → ℬ)
     (W : Fin (T + 1) → Ω → (Fin d → ℝ)) : Prop :=
   ∀ (k : ℕ) (hk : k + 1 < T)
     (hm : MeasurableSpace.comap
@@ -1063,11 +1063,11 @@ conditional independence of $Z_{k+1}$ and $W^k$ given $(Z^k, S)$. -/
         inferInstance)
       hm (Z ⟨k + 1, hk⟩) (prefixIterates W ⟨k + 1, Nat.lt_succ_of_lt hk⟩) P
 
-theorem assumption1Sampling_def {Ω 𝒵 : Type*} {d T n : ℕ}
-    [MeasurableSpace Ω] [StandardBorelSpace Ω] [MeasurableSpace 𝒵]
+theorem assumption1Sampling_def {Ω 𝒵 ℬ : Type*} {d T n : ℕ}
+    [MeasurableSpace Ω] [StandardBorelSpace Ω] [MeasurableSpace 𝒵] [MeasurableSpace ℬ]
     (P : Measure Ω) [IsFiniteMeasure P]
     (S : Ω → (Fin n → 𝒵))
-    (Z : Fin T → Ω → 𝒵)
+    (Z : Fin T → Ω → ℬ)
     (W : Fin (T + 1) → Ω → (Fin d → ℝ)) :
     Assumption1Sampling P S Z W ↔
       ∀ (k : ℕ) (hk : k + 1 < T)
@@ -1081,34 +1081,36 @@ theorem assumption1Sampling_def {Ω 𝒵 : Type*} {d T n : ℕ}
   Iff.rfl
 
 /-- **Assumption 2 ($L_p$-Boundedness)**: $\sup_{w, z} \|F(w, z)\|_p \le L$ with $0 \le L$. -/
-@[expose] def Assumption2LpBounded {𝒵 : Type*} (d : ℕ) (p : ℝ≥0∞)
-    (F : (Fin d → ℝ) → 𝒵 → (Fin d → ℝ)) (L : ℝ) : Prop :=
-  0 ≤ L ∧ ∀ (w : Fin d → ℝ) (z : 𝒵), lpNorm d p (F w z) ≤ L
+@[expose] def Assumption2LpBounded {ℬ : Type*} (d : ℕ) (p : ℝ≥0∞)
+    (F : (Fin d → ℝ) → ℬ → (Fin d → ℝ)) (L : ℝ) : Prop :=
+  0 ≤ L ∧ ∀ (w : Fin d → ℝ) (z : ℬ), lpNorm d p (F w z) ≤ L
 
-theorem assumption2LpBounded_def {𝒵 : Type*} (d : ℕ) (p : ℝ≥0∞)
-    (F : (Fin d → ℝ) → 𝒵 → (Fin d → ℝ)) (L : ℝ) :
-    Assumption2LpBounded d p F L ↔ 0 ≤ L ∧ ∀ (w : Fin d → ℝ) (z : 𝒵), lpNorm d p (F w z) ≤ L :=
+theorem assumption2LpBounded_def {ℬ : Type*} (d : ℕ) (p : ℝ≥0∞)
+    (F : (Fin d → ℝ) → ℬ → (Fin d → ℝ)) (L : ℝ) :
+    Assumption2LpBounded d p F L ↔ 0 ≤ L ∧ ∀ (w : Fin d → ℝ) (z : ℬ), lpNorm d p (F w z) ≤ L :=
   Iff.rfl
 
-theorem Assumption2LpBounded.mono_p {𝒵 : Type*} {d : ℕ} {q : ℝ} {p : ℝ≥0∞}
-    {F : (Fin d → ℝ) → 𝒵 → (Fin d → ℝ)} {L : ℝ} (hq : 0 < q) (hqp : ENNReal.ofReal q ≤ p)
+theorem Assumption2LpBounded.mono_p {ℬ : Type*} {d : ℕ} {q : ℝ} {p : ℝ≥0∞}
+    {F : (Fin d → ℝ) → ℬ → (Fin d → ℝ)} {L : ℝ} (hq : 0 < q) (hqp : ENNReal.ofReal q ≤ p)
     (hF : Assumption2LpBounded d (ENNReal.ofReal q) F L) :
     Assumption2LpBounded d p F L :=
   ⟨hF.1, fun w z => (lpNorm_anti_of_pos hq hqp (F w z)).trans (hF.2 w z)⟩
 
-/-- A noisy iterative learning algorithm with update recurrence
-$W_{t+1} = g(W_t) - \eta_t F(W_t, Z_t) + \xi_t$, final output $W_{\mathrm{out}} = \varphi(W^T)$,
-fresh absolutely continuous additive noise $\xi_t$ with pdf $f_t$, parameter-agnostic sampling
-(Assumption 1), and $L_p$-bounded update directions (Assumption 2). -/
-structure NoisyIterativeAlgorithm (Ω 𝒵 : Type*) (d T n : ℕ)
+/-- A noisy iterative learning algorithm with dataset samples in $\mathcal{Z}$, mini-batches in
+$\mathcal{B}$, update recurrence $W_{t+1} = g(W_t) - \eta_t F(W_t, Z_t) + \xi_t$, final output
+$W_{\mathrm{out}} = \varphi(W^T)$, fresh absolutely continuous additive noise $\xi_t$ with pdf
+$f_t$, parameter-agnostic sampling (Assumption 1), and $L_p$-bounded update directions
+(Assumption 2). -/
+structure NoisyIterativeAlgorithm (Ω 𝒵 ℬ : Type*) (d T n : ℕ)
     [MeasurableSpace Ω] [StandardBorelSpace Ω]
     (P : Measure Ω) [IsProbabilityMeasure P]
-    [MeasurableSpace 𝒵] [StandardBorelSpace 𝒵] [Nonempty 𝒵] where
-  /-- Training dataset $S = (S_1, \ldots, S_n)$. -/
+    [MeasurableSpace 𝒵] [StandardBorelSpace 𝒵] [Nonempty 𝒵]
+    [MeasurableSpace ℬ] [StandardBorelSpace ℬ] [Nonempty ℬ] where
+  /-- Training dataset $S = (S_1, \ldots, S_n) \in \mathcal{Z}^n$. -/
   S : Ω → (Fin n → 𝒵)
   measurable_S : Measurable S
-  /-- Mini-batch or sample sequence $(Z_0, \ldots, Z_{T-1})$ selected at each iteration. -/
-  Z : Fin T → Ω → 𝒵
+  /-- Mini-batch sequence $(Z_0, \ldots, Z_{T-1})$ in $\mathcal{B}$ selected at each step. -/
+  Z : Fin T → Ω → ℬ
   measurable_Z : ∀ t, Measurable (Z t)
   /-- Parameter iterate trajectory $(W_0, \ldots, W_T)$ in $\mathbb{R}^d$. -/
   W : Fin (T + 1) → Ω → (Fin d → ℝ)
@@ -1119,8 +1121,8 @@ structure NoisyIterativeAlgorithm (Ω 𝒵 : Type*) (d T n : ℕ)
   /-- State transition map $g : \mathbb{R}^d \to \mathbb{R}^d$ applied to $W_t$. -/
   g : (Fin d → ℝ) → (Fin d → ℝ)
   measurable_g : Measurable g
-  /-- Deterministic update direction $F : \mathbb{R}^d \times \mathcal{Z} \to \mathbb{R}^d$. -/
-  F : (Fin d → ℝ) → 𝒵 → (Fin d → ℝ)
+  /-- Deterministic update direction $F : \mathbb{R}^d \times \mathcal{B} \to \mathbb{R}^d$. -/
+  F : (Fin d → ℝ) → ℬ → (Fin d → ℝ)
   measurable_F : Measurable (Function.uncurry F)
   /-- Non-negative step-size schedule $(\eta_0, \ldots, \eta_{T-1})$. -/
   η : Fin T → ℝ
@@ -1147,47 +1149,48 @@ structure NoisyIterativeAlgorithm (Ω 𝒵 : Type*) (d T n : ℕ)
 
 namespace NoisyIterativeAlgorithm
 
-variable {Ω 𝒵 : Type*} {d T n : ℕ}
+variable {Ω 𝒵 ℬ : Type*} {d T n : ℕ}
   [MeasurableSpace Ω] [StandardBorelSpace Ω]
   {P : Measure Ω} [IsProbabilityMeasure P]
   [MeasurableSpace 𝒵] [StandardBorelSpace 𝒵] [Nonempty 𝒵]
+  [MeasurableSpace ℬ] [StandardBorelSpace ℬ] [Nonempty ℬ]
 
 /-- The final hypothesis $W_{\mathrm{out}} = \varphi(W_1, \ldots, W_T)$. -/
-@[expose] def output (alg : NoisyIterativeAlgorithm Ω 𝒵 d T n P) (ω : Ω) : Fin d → ℝ :=
+@[expose] def output (alg : NoisyIterativeAlgorithm Ω 𝒵 ℬ d T n P) (ω : Ω) : Fin d → ℝ :=
   alg.φ (fun t : Fin T => alg.W t.succ ω)
 
 @[simp]
-theorem output_apply (alg : NoisyIterativeAlgorithm Ω 𝒵 d T n P) (ω : Ω) :
+theorem output_apply (alg : NoisyIterativeAlgorithm Ω 𝒵 ℬ d T n P) (ω : Ω) :
     alg.output ω = alg.φ (fun t : Fin T => alg.W t.succ ω) :=
   rfl
 
-theorem measurable_output (alg : NoisyIterativeAlgorithm Ω 𝒵 d T n P) :
+theorem measurable_output (alg : NoisyIterativeAlgorithm Ω 𝒵 ℬ d T n P) :
     Measurable alg.output :=
   alg.measurable_φ.comp (Measurable.of_eval fun t : Fin T => alg.measurable_W t.succ)
 
 /-- Conditional transition density $p_t(y \mid w, z) = f_t(y - g(w) + \eta_t F(w, z))$. -/
-@[expose] def stepDensity (alg : NoisyIterativeAlgorithm Ω 𝒵 d T n P) (t : Fin T)
-    (wz : (Fin d → ℝ) × 𝒵) (y : Fin d → ℝ) : ℝ :=
+@[expose] def stepDensity (alg : NoisyIterativeAlgorithm Ω 𝒵 ℬ d T n P) (t : Fin T)
+    (wz : (Fin d → ℝ) × ℬ) (y : Fin d → ℝ) : ℝ :=
   alg.f t (y - alg.g wz.1 + alg.η t • alg.F wz.1 wz.2)
 
 @[simp]
-theorem stepDensity_apply (alg : NoisyIterativeAlgorithm Ω 𝒵 d T n P) (t : Fin T)
-    (wz : (Fin d → ℝ) × 𝒵) (y : Fin d → ℝ) :
+theorem stepDensity_apply (alg : NoisyIterativeAlgorithm Ω 𝒵 ℬ d T n P) (t : Fin T)
+    (wz : (Fin d → ℝ) × ℬ) (y : Fin d → ℝ) :
     alg.stepDensity t wz y = alg.f t (y - alg.g wz.1 + alg.η t • alg.F wz.1 wz.2) :=
   rfl
 
-theorem measurable_stepDensity (alg : NoisyIterativeAlgorithm Ω 𝒵 d T n P) (t : Fin T) :
+theorem measurable_stepDensity (alg : NoisyIterativeAlgorithm Ω 𝒵 ℬ d T n P) (t : Fin T) :
     Measurable (Function.uncurry (alg.stepDensity t)) := by
   refine (alg.noise_density t).1.comp ?_
-  have h1 : Measurable (fun p : ((Fin d → ℝ) × 𝒵) × (Fin d → ℝ) => p.2 - alg.g p.1.1) :=
+  have h1 : Measurable (fun p : ((Fin d → ℝ) × ℬ) × (Fin d → ℝ) => p.2 - alg.g p.1.1) :=
     measurable_snd.sub (alg.measurable_g.comp (measurable_fst.comp measurable_fst))
-  have h2 : Measurable (fun p : ((Fin d → ℝ) × 𝒵) × (Fin d → ℝ) =>
+  have h2 : Measurable (fun p : ((Fin d → ℝ) × ℬ) × (Fin d → ℝ) =>
       alg.η t • alg.F p.1.1 p.1.2) :=
     (alg.measurable_F.comp measurable_fst).const_smul (alg.η t)
   exact h1.add h2
 
-theorem stepMeasure_eq_map (alg : NoisyIterativeAlgorithm Ω 𝒵 d T n P) (t : Fin T)
-    (wz : (Fin d → ℝ) × 𝒵) :
+theorem stepMeasure_eq_map (alg : NoisyIterativeAlgorithm Ω 𝒵 ℬ d T n P) (t : Fin T)
+    (wz : (Fin d → ℝ) × ℬ) :
     volume.withDensity (fun y => ENNReal.ofReal (alg.stepDensity t wz y)) =
       (P.map (alg.ξ t)).map
         (fun u => alg.g wz.1 - alg.η t • alg.F wz.1 wz.2 + u) := by
@@ -1211,8 +1214,8 @@ theorem stepMeasure_eq_map (alg : NoisyIterativeAlgorithm Ω 𝒵 d T n P) (t : 
     rw [Set.indicator_of_mem hu, h_shift, Set.indicator_of_mem hmem]
   · simp [hu]
 
-theorem isNormalizedDensity_stepDensity (alg : NoisyIterativeAlgorithm Ω 𝒵 d T n P) (t : Fin T)
-    (wz : (Fin d → ℝ) × 𝒵) : IsNormalizedDensity (alg.stepDensity t wz) := by
+theorem isNormalizedDensity_stepDensity (alg : NoisyIterativeAlgorithm Ω 𝒵 ℬ d T n P) (t : Fin T)
+    (wz : (Fin d → ℝ) × ℬ) : IsNormalizedDensity (alg.stepDensity t wz) := by
   refine ⟨(alg.measurable_stepDensity t).comp (measurable_const.prodMk measurable_id),
     fun y => (alg.noise_density t).2.1 _, ?_⟩
   have h_add_meas : Measurable (fun u : Fin d → ℝ =>
@@ -1240,8 +1243,8 @@ theorem isNormalizedDensity_stepDensity (alg : NoisyIterativeAlgorithm Ω 𝒵 d
   rw [heq, h_univ, ENNReal.toReal_one]
 
 /-- The explicit Markov transition kernel $P(W_{t+1} \in \cdot \mid W_t = w, Z_t = z)$. -/
-@[expose] noncomputable def stepKernel (alg : NoisyIterativeAlgorithm Ω 𝒵 d T n P) (t : Fin T) :
-    Kernel ((Fin d → ℝ) × 𝒵) (Fin d → ℝ) where
+@[expose] noncomputable def stepKernel (alg : NoisyIterativeAlgorithm Ω 𝒵 ℬ d T n P) (t : Fin T) :
+    Kernel ((Fin d → ℝ) × ℬ) (Fin d → ℝ) where
   toFun wz := volume.withDensity (fun y => ENNReal.ofReal (alg.stepDensity t wz y))
   measurable' := by
     refine Measure.measurable_of_measurable_coe _ fun s hs => ?_
@@ -1253,19 +1256,19 @@ theorem isNormalizedDensity_stepDensity (alg : NoisyIterativeAlgorithm Ω 𝒵 d
       refine lintegral_congr fun y => ?_
       by_cases hy : y ∈ s <;> simp [hy]
     rw [h_eq]
-    have h_meas : Measurable (fun q : ((Fin d → ℝ) × 𝒵) × (Fin d → ℝ) =>
+    have h_meas : Measurable (fun q : ((Fin d → ℝ) × ℬ) × (Fin d → ℝ) =>
         s.indicator (1 : (Fin d → ℝ) → ℝ≥0∞) q.2 * ENNReal.ofReal (alg.stepDensity t q.1 q.2)) :=
       ((measurable_one.indicator hs).comp measurable_snd).mul
         (ENNReal.measurable_ofReal.comp (alg.measurable_stepDensity t))
     exact h_meas.lintegral_prod_right'
 
 @[simp]
-theorem stepKernel_apply (alg : NoisyIterativeAlgorithm Ω 𝒵 d T n P) (t : Fin T)
-    (wz : (Fin d → ℝ) × 𝒵) :
+theorem stepKernel_apply (alg : NoisyIterativeAlgorithm Ω 𝒵 ℬ d T n P) (t : Fin T)
+    (wz : (Fin d → ℝ) × ℬ) :
     alg.stepKernel t wz = volume.withDensity (fun y => ENNReal.ofReal (alg.stepDensity t wz y)) :=
   rfl
 
-instance instIsMarkovKernel_stepKernel (alg : NoisyIterativeAlgorithm Ω 𝒵 d T n P) (t : Fin T) :
+instance instIsMarkovKernel_stepKernel (alg : NoisyIterativeAlgorithm Ω 𝒵 ℬ d T n P) (t : Fin T) :
     IsMarkovKernel (alg.stepKernel t) where
   isProbabilityMeasure wz := by
     refine ⟨?_⟩
@@ -1299,18 +1302,18 @@ theorem condDistrib_additive_noise {β : Type*} [MeasurableSpace β]
   rfl
 
 /-- Channel kernel representation of $P(W_{t+1} \mid W_t, Z_t)$. -/
-theorem condDistrib_step_ae_eq (alg : NoisyIterativeAlgorithm Ω 𝒵 d T n P) (t : Fin T) :
+theorem condDistrib_step_ae_eq (alg : NoisyIterativeAlgorithm Ω 𝒵 ℬ d T n P) (t : Fin T) :
     condDistrib (alg.W t.succ) (fun ω => (alg.W t.castSucc ω, alg.Z t ω)) P =ᵐ[
       P.map (fun ω => (alg.W t.castSucc ω, alg.Z t ω))] alg.stepKernel t := by
-  let proj : (Fin (t.1 + 1) → (Fin d → ℝ)) × (Fin (t.1 + 1) → 𝒵) × (Fin n → 𝒵) →
-      (Fin d → ℝ) × 𝒵 :=
+  let proj : (Fin (t.1 + 1) → (Fin d → ℝ)) × (Fin (t.1 + 1) → ℬ) × (Fin n → 𝒵) →
+      (Fin d → ℝ) × ℬ :=
     fun h => (h.1 ⟨t.1, Nat.lt_succ_self t.1⟩, h.2.1 ⟨t.1, Nat.lt_succ_self t.1⟩)
   have hproj : Measurable proj :=
     ((measurable_pi_apply _).comp measurable_fst).prodMk
       ((measurable_pi_apply _).comp (measurable_fst.comp measurable_snd))
   have hind : IndepFun (alg.ξ t) (fun ω => (alg.W t.castSucc ω, alg.Z t ω)) P :=
     (alg.noise_indep t).comp measurable_id hproj
-  let ψ : (Fin d → ℝ) × 𝒵 → (Fin d → ℝ) := fun wz => alg.g wz.1 - alg.η t • alg.F wz.1 wz.2
+  let ψ : (Fin d → ℝ) × ℬ → (Fin d → ℝ) := fun wz => alg.g wz.1 - alg.η t • alg.F wz.1 wz.2
   have hψ : Measurable ψ :=
     (alg.measurable_g.comp measurable_fst).sub ((alg.measurable_F).const_smul (alg.η t))
   have hW_eq : alg.W t.succ = fun ω => ψ (alg.W t.castSucc ω, alg.Z t ω) + alg.ξ t ω :=
@@ -1321,17 +1324,29 @@ theorem condDistrib_step_ae_eq (alg : NoisyIterativeAlgorithm Ω 𝒵 d T n P) (
     (alg.measurable_ξ t) hind hψ (alg.stepMeasure_eq_map t)
 
 /-- Projection from full history $(W^t, Z^T, S)$ to the current state-batch pair $(W_t, Z_t)$. -/
-@[expose] def historyStepProj {𝒵 : Type*} {d T n : ℕ} (t : Fin T)
-    (h : (Fin (t.1 + 1) → (Fin d → ℝ)) × (Fin T → 𝒵) × (Fin n → 𝒵)) :
-    (Fin d → ℝ) × 𝒵 :=
+@[expose] def historyStepProj {𝒵 ℬ : Type*} {d T n : ℕ} (t : Fin T)
+    (h : (Fin (t.1 + 1) → (Fin d → ℝ)) × (Fin T → ℬ) × (Fin n → 𝒵)) :
+    (Fin d → ℝ) × ℬ :=
   (h.1 ⟨t.1, Nat.lt_succ_self t.1⟩, h.2.1 t)
 
-omit [StandardBorelSpace 𝒵] [Nonempty 𝒵] in
+omit [StandardBorelSpace 𝒵] [Nonempty 𝒵] [StandardBorelSpace ℬ] [Nonempty ℬ] in
 theorem measurable_historyStepProj {d T n : ℕ} (t : Fin T) :
-    Measurable (historyStepProj (𝒵 := 𝒵) (d := d) (n := n) t) :=
+    Measurable (historyStepProj (𝒵 := 𝒵) (ℬ := ℬ) (d := d) (n := n) t) :=
   ((measurable_pi_apply _).comp measurable_fst).prodMk
     ((measurable_pi_apply t).comp (measurable_fst.comp measurable_snd))
 
 end NoisyIterativeAlgorithm
+
+attribute [nolint defsWithUnderscore]
+  lpNorm lpBall lpBallVolume positiveOctant ennBallLeakageIntegral ballLeakageIntegral
+  posOctantBallLeakageIntegral IsCoordSignInvariant IsMaximizedAtZero trueRisk empiricalRisk
+  generalizationError IsNormalizedDensity isotropicGaussianDensity IsSymmetricNonincreasing1D
+  productDensity prefixIterates prefixBatches Assumption1Sampling Assumption2LpBounded
+  NoisyIterativeAlgorithm.S NoisyIterativeAlgorithm.Z NoisyIterativeAlgorithm.W
+  NoisyIterativeAlgorithm.φ NoisyIterativeAlgorithm.g NoisyIterativeAlgorithm.F
+  NoisyIterativeAlgorithm.η NoisyIterativeAlgorithm.ξ NoisyIterativeAlgorithm.f
+  NoisyIterativeAlgorithm.p NoisyIterativeAlgorithm.L NoisyIterativeAlgorithm.output
+  NoisyIterativeAlgorithm.stepDensity NoisyIterativeAlgorithm.stepKernel
+  NoisyIterativeAlgorithm.historyStepProj
 
 end Papers.arxiv_2302_14518

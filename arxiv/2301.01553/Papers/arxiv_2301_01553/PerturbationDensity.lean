@@ -10,12 +10,13 @@ module
    original authors is implied. See README.md.
 -/
 
+public import PaperLib.Geometry.Manifold.WhitneyTopology.Stability
 public import Papers.arxiv_2301_01553.StepConstruction
 
 /-!
 # Local Perturbations and Density of $\mathscr{U}_d$ (Step 3)
 
-This module formalizes Step 3 of the proof of Theorem 2.2 (`\label{thm:main_a}`) in Shunsuke
+This module formalizes Step 3 of the proof of Theorem 2.2 in Shunsuke
 Ichiki, *"Non-density of $C^0$-stable mappings on non-compact manifolds"* (`arXiv:2301.01553v1`),
 constructing the compactly supported local perturbations $G_{\alpha, c}$ (`perturbation`),
 proving Lemma 3.2 (`lemma_3_2`) and Lemma 3.3 (`lemma_3_3`), and establishing that $\mathscr{U}_d$
@@ -33,7 +34,7 @@ is dense in $\mathscr{U}$ for every integer $d \ge 2$ (`dense_U_d`).
 ## Source correspondence
 
 - `main.tex`:
-  - Section 3, STEP 3 (`\label{thm:contain}`, `\label{thm:summary}`):
+  - Section 3, STEP 3 (Lemmas 3.2 and 3.3):
     `ExhaustionBumpFamily.perturbation`, `ExhaustionBumpFamily.lemma_3_2`,
     `ExhaustionBumpFamily.lemma_3_3`, `ExhaustionBumpFamily.dense_U_d`.
 -/
@@ -88,7 +89,7 @@ lemma perturbation_zero (D : ExhaustionBumpFamily IN IP N P)
   ext y
   simp [perturbation_apply]
 
-/-- **Lemma 3.2 (`\label{thm:contain}`).** Given a basic jet open neighborhood
+/-- **Lemma 3.2.** Given a basic jet open neighborhood
 $M(O') \subseteq C^\infty(N, P)$ of $g$ (with $g(N) \subseteq V$) and $\alpha \in \mathbb{N}$,
 there exists $r_\alpha' > 0$ such that $G_{\alpha, c} \in M(O')$ for all
 $c \in B^p(0, r_\alpha')$. -/
@@ -127,7 +128,7 @@ theorem lemma_3_2 [T2Space N] [T2Space P] (D : ExhaustionBumpFamily IN IP N P)
   exact Manifold.exists_pos_forall_mem_jetBasicOpen_of_eqOn_compl_compact
     hG_prod (D.hasCompactSupport_rho α) heq hO' hG0
 
-/-- **Lemma 3.3 (`\label{thm:summary}`).** For every $m \ge 1$ and $d \ge 2$, given $g \in
+/-- **Lemma 3.3.** For every $m \ge 1$ and $d \ge 2$, given $g \in
 \mathscr{U}$, a basic jet open neighborhood $M(O')$ of $g$, and the Lemma 3.1 sequence $q'$,
 there exist $m + 1$ pairwise distinct indices $\alpha_0, \dots, \alpha_m \in \mathbb{N}$ and a
 strictly decreasing sequence of positive radii $r_0' > \dots > r_{m-1}' > 0$ such that

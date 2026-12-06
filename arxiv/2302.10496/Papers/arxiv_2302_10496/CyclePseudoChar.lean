@@ -10,10 +10,11 @@ module
    original authors is implied. See README.md.
 -/
 
-public import PaperLib.Combinatorics.SpectralGraph.Hofmeister
-public import Mathlib.Analysis.SpecialFunctions.Complex.Log
 public import Mathlib.Combinatorics.SimpleGraph.CycleGraph
 public import Papers.arxiv_2302_10496.PseudoCharFun
+
+import PaperLib.Combinatorics.SpectralGraph.Hofmeister
+import Mathlib.Analysis.SpecialFunctions.Complex.Log
 
 /-!
 # Pseudo-Characteristic Function of Cycle Graphs (Section 6, Corollary 6.3)
@@ -31,7 +32,7 @@ This module proves Corollary 6.3 of `arXiv:2302.10496` (v1) under standard Lean 
   (`= 2`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2302_10496
 
@@ -813,5 +814,103 @@ theorem pseudoCharFun_cycleGraph {n : ℕ} (hn : 3 ≤ n) {x : ℝ} (hx : 2 ≤ 
   have hx' : (SimpleGraph.cycleGraph n).adjSpectralRadius ≤ x := by
     rwa [adjSpectralRadius_cycleGraph_of_three_le hn]
   rw [pseudoCharFun_of_iso_cycleGraph hn SimpleGraph.Iso.refl hx', Real.sqrt_eq_rpow]
+
+/-- Sharpness of `2 ≤ x` in Corollary 6.3: on `SimpleGraph.cycleGraph 4` at `x = -3 < 2`
+(where `x ^ 2 - 2 = 7 ≥ 2`), `pseudoCharFun (cycleGraph 4) (-3) < 0 ≤ √(φ_{C_4}(7))`. -/
+theorem pseudoCharFun_cycleGraph_four_neg_three :
+    pseudoCharFun (SimpleGraph.cycleGraph 4) (-3) < 0 ∧
+      0 ≤ Real.sqrt ((((SimpleGraph.cycleGraph 4).adjMatrix ℝ).charpoly).eval
+        ((-3 : ℝ) ^ 2 - 2)) ∧
+      pseudoCharFun (SimpleGraph.cycleGraph 4) (-3) ≠
+        Real.sqrt ((((SimpleGraph.cycleGraph 4).adjMatrix ℝ).charpoly).eval
+          ((-3 : ℝ) ^ 2 - 2)) := by
+  classical
+  let G := SimpleGraph.cycleGraph 4
+  have hchar : (G.adjMatrix ℝ).charpoly =
+      Polynomial.X ^ 2 * (Polynomial.X ^ 2 - Polynomial.C (4 : ℝ)) := by
+    rw [Matrix.charpoly, Matrix.det_succ_row_zero, Fin.sum_univ_four]
+    have h00 : ¬ G.Adj 0 0 := G.loopless.irrefl 0
+    have h11 : ¬ G.Adj 1 1 := G.loopless.irrefl 1
+    have h22 : ¬ G.Adj 2 2 := G.loopless.irrefl 2
+    have h33 : ¬ G.Adj 3 3 := G.loopless.irrefl 3
+    have h01 : G.Adj 0 1 := by decide
+    have h10 : G.Adj 1 0 := h01.symm
+    have h12 : G.Adj 1 2 := by decide
+    have h21 : G.Adj 2 1 := h12.symm
+    have h23 : G.Adj 2 3 := by decide
+    have h32 : G.Adj 3 2 := h23.symm
+    have h30 : G.Adj 3 0 := by decide
+    have h03 : G.Adj 0 3 := h30.symm
+    have h02 : ¬ G.Adj 0 2 := by decide
+    have h20 : ¬ G.Adj 2 0 := by decide
+    have h13 : ¬ G.Adj 1 3 := by decide
+    have h31 : ¬ G.Adj 3 1 := by decide
+    simp only [Matrix.det_fin_three, Matrix.submatrix_apply, Fin.isValue,
+      Matrix.charmatrix_apply, Fin.succ_zero_eq_one, Fin.succ_one_eq_two,
+      show (2 : Fin 3).succ = (3 : Fin 4) by decide, Fin.succAbove, Fin.lt_def]
+    norm_num [SimpleGraph.adjMatrix_apply, h00, h11, h22, h33, h01, h10, h12, h21, h23, h32,
+      h30, h03, h02, h20, h13, h31]
+    simp only [map_ofNat]
+    ring
+  have hpoly : pseudoCharPolyPow G =
+      ((Polynomial.X ^ 2 - Polynomial.C (2 : ℝ)) ^ 2 * Polynomial.X ^ 2 *
+        (Polynomial.X ^ 2 - Polynomial.C (4 : ℝ))) ^ (2 ^ 3) := by
+    rw [pseudoCharPolyPow_cycleGraph (by decide : 3 ≤ 4), hchar]
+    congr 1
+    simp only [Polynomial.mul_comp, Polynomial.pow_comp, Polynomial.sub_comp,
+      Polynomial.X_comp, Polynomial.C_comp]
+    simp only [map_ofNat]
+    ring
+  have hprod_nz : (∏ i : EigSqIdx G, (Polynomial.X ^ 2 - Polynomial.C (eigSqVal G i)) ^
+      (totalSignedEigMultiplicity G i) : ℝ[X]).eval 0 ≠ 0 := by
+    rw [Polynomial.eval_prod, Finset.prod_ne_zero_iff]
+    intro i _
+    rw [Polynomial.eval_pow, Polynomial.eval_sub, Polynomial.eval_pow, Polynomial.eval_X,
+      Polynomial.eval_C, zero_pow (by norm_num), zero_sub]
+    exact pow_ne_zero _ (neg_ne_zero.mpr (eigSqVal_pos G i).ne')
+  have hrm_lhs : (pseudoCharPolyPow G).rootMultiplicity 0 = totalSignedZeroMultiplicity G := by
+    have hX : (Polynomial.X : ℝ[X]) ^ totalSignedZeroMultiplicity G =
+        (Polynomial.X - Polynomial.C (0 : ℝ)) ^ totalSignedZeroMultiplicity G := by simp
+    rw [pseudoCharPolyPow_def, hX,
+      Polynomial.rootMultiplicity_mul (mul_ne_zero
+        (pow_ne_zero _ (Polynomial.X_sub_C_ne_zero 0)) (fun h ↦ hprod_nz (by simp [h]))),
+      Polynomial.rootMultiplicity_X_sub_C_pow,
+      Polynomial.rootMultiplicity_eq_zero (by simpa [Polynomial.IsRoot] using hprod_nz), add_zero]
+  have hrm_rhs : (((Polynomial.X ^ 2 - Polynomial.C (2 : ℝ)) ^ 2 * Polynomial.X ^ 2 *
+      (Polynomial.X ^ 2 - Polynomial.C (4 : ℝ))) ^ (2 ^ 3) : ℝ[X]).rootMultiplicity 0 = 16 := by
+    have hq_nz : (((Polynomial.X ^ 2 - Polynomial.C (2 : ℝ)) ^ 2 *
+        (Polynomial.X ^ 2 - Polynomial.C (4 : ℝ))) ^ 8 : ℝ[X]).eval 0 ≠ 0 := by norm_num
+    have hreorder : ((Polynomial.X ^ 2 - Polynomial.C (2 : ℝ)) ^ 2 * Polynomial.X ^ 2 *
+        (Polynomial.X ^ 2 - Polynomial.C (4 : ℝ))) ^ (2 ^ 3) =
+        (Polynomial.X - Polynomial.C (0 : ℝ)) ^ 16 *
+          (((Polynomial.X ^ 2 - Polynomial.C (2 : ℝ)) ^ 2 *
+            (Polynomial.X ^ 2 - Polynomial.C (4 : ℝ))) ^ 8) := by
+      simp only [map_zero, sub_zero]
+      ring
+    rw [hreorder,
+      Polynomial.rootMultiplicity_mul (mul_ne_zero
+        (pow_ne_zero _ (Polynomial.X_sub_C_ne_zero 0)) (fun h ↦ hq_nz (by simp [h]))),
+      Polynomial.rootMultiplicity_X_sub_C_pow,
+      Polynomial.rootMultiplicity_eq_zero (by simp [Polynomial.IsRoot]), add_zero]
+  have htot0 : totalSignedZeroMultiplicity G = 16 := by
+    rw [← hrm_lhs, hpoly, hrm_rhs]
+  have hcardE : #G.edgeFinset = 4 := by
+    simpa using card_edgeFinset_cycleGraph_of_three_le (by decide : 3 ≤ 4)
+  have hm0 : pseudoZeroMult G = 1 := by
+    rw [pseudoZeroMult_eq_avgSignedZeroMultiplicity, avgSignedZeroMultiplicity_def, htot0, hcardE]
+    norm_num
+  have hρ : G.adjSpectralRadius = 2 := adjSpectralRadius_cycleGraph_of_three_le (by decide : 3 ≤ 4)
+  have hneg : pseudoCharFun G (-3) < 0 := by
+    rw [pseudoCharFun_apply, hm0, Real.rpow_one]
+    have hpos_prod : 0 < ∏ i : EigSqIdx G,
+        ((-3 : ℝ) ^ 2 - eigSqVal G i) ^ (pseudoMult G i) := by
+      refine Finset.prod_pos fun i _ ↦ Real.rpow_pos_of_pos ?_ _
+      have hle : eigSqVal G i ≤ G.adjSpectralRadius ^ 2 := eigSqVal_le_adjSpectralRadius_sq G i
+      rw [hρ] at hle
+      linarith
+    nlinarith
+  have hsqrt : 0 ≤ Real.sqrt ((G.adjMatrix ℝ).charpoly.eval ((-3 : ℝ) ^ 2 - 2)) :=
+    Real.sqrt_nonneg _
+  exact ⟨hneg, hsqrt, ne_of_lt (lt_of_lt_of_le hneg hsqrt)⟩
 
 end Papers.arxiv_2302_10496

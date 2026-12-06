@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Félix del Teso, María Medina, Pablo Ochoa,
    "Higher-order asymptotic expansions and finite difference schemes for the fractional
-   p-Laplacian", arXiv:2303.02502, https://arxiv.org/abs/2303.02502, DOI:
+   p-Laplacian", arXiv:2303.02502v1, https://arxiv.org/abs/2303.02502, DOI:
    https://doi.org/10.1007/s00208-023-02748-x. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -22,21 +22,19 @@ import TauCeti.MeasureTheory.Measure.Haar.NormedSpace
 # Fixed-Radius Counterexample for the Parabolic Finite-Difference Scheme
 
 Formalizes the fixed-radius (`r = 1 / 4`, `d = 1`, `p = 3`, `s = 1 / 2`, `a = 1`, `T = 1`)
-counterexample showing that `\label{Solutionparabolic prob}` fails if `h_k, \tau_k \to 0^+`
-without `r_k \to 0^+`.
+counterexample showing that Theorem 2.8 fails if `h_k, \tau_k \to 0^+` without `r_k \to 0^+`.
 
 ## Main declarations
 * `not_parabolic_convergence_fixed_radius`.
 
 ## Source correspondence
 * `2023-03-04-OrdersMVP.tex` (`arXiv:2303.02502v1`):
-  `\label{Solutionparabolic prob}` (lines 562–570).
+  Theorem 2.8 (lines 562–570).
 
 ## Formalization notes
-* **Missing `r \to 0^+` hypothesis in `\label{Solutionparabolic prob}`**: When `r = 1 / 4` is held
-  fixed while `h_k, \tau_k \to 0^+`, the scheme converges to a solution driven by
-  `\mathcal{M}_{1/4}^{s,p}` rather than `-(-\Delta)_p^s`
-  (`not_parabolic_convergence_fixed_radius`).
+* **Missing `r \to 0^+` hypothesis in Theorem 2.8**: When `r = 1 / 4` is held fixed while
+  `h_k, \tau_k \to 0^+`, the scheme converges to a solution driven by `\mathcal{M}_{1/4}^{s,p}`
+  rather than `-(-\Delta)_p^s` (`not_parabolic_convergence_fixed_radius`).
 -/
 
 public section
@@ -119,7 +117,7 @@ private lemma exists_lipschitz_fixedRadInit :
         · rw [hzero x (by linarith), hzero y (by linarith), sub_self, abs_zero]
           exact mul_nonneg hL_pos.le (norm_nonneg _)
   have hbh : IsBoundedHolderData 1 fixedRadInit :=
-    ⟨⟨1, by
+    isBoundedHolderData_iff.mpr ⟨⟨1, by
         rintro _ ⟨x, _, rfl⟩
         change |fixedRadInit x| ≤ 1; rw [abs_of_nonneg (hnn x)]; exact hle1 x⟩,
       L₀, by rwa [Real.toNNReal_one, holderWith_one]⟩
@@ -233,7 +231,7 @@ private lemma isBoundedHolderData_fixedRadForcing : IsBoundedHolderData 1 fixedR
         (inv_nonneg.mpr (Real.rpow_nonneg (norm_nonneg y) _))
     exact (abs_add_le _ _).trans (add_le_add
       (by rw [abs_mul, abs_of_nonneg hc_in_nn]; exact mul_le_mul_of_nonneg_left h1 hc_in_nn) h2)
-  refine ⟨hbdd, K_f.toNNReal, ?_⟩
+  refine isBoundedHolderData_iff.mpr ⟨hbdd, K_f.toNNReal, ?_⟩
   rw [Real.toNNReal_one, holderWith_one, lipschitzWith_iff_dist_le_mul,
     Real.coe_toNNReal K_f hKf_nn]
   intro x₁ x₂; rw [Real.dist_eq, dist_eq_norm]; dsimp only [fixedRadForcing]
@@ -291,8 +289,8 @@ private def fixedRadIndex (h : ℝ) (y : EuclideanSpace ℝ (Fin 1)) : Fin 1 →
   fun i ↦ ⌊y i / h + 1 / 2⌋
 
 private lemma mem_gridCube_fixedRadIndex {h : ℝ} (hh : 0 < h) (y : EuclideanSpace ℝ (Fin 1)) :
-    y ∈ gridCube h (fixedRadIndex h y) := fun i ↦ by
-  dsimp [fixedRadIndex]
+    y ∈ gridCube h (fixedRadIndex h y) := mem_gridCube_iff.mpr fun i ↦ by
+  dsimp only [fixedRadIndex]
   have hm1 := mul_le_mul_of_nonneg_left (Int.floor_le (y i / h + 1 / 2)) hh.le
   have hm2 := mul_lt_mul_of_pos_left (Int.lt_floor_add_one (y i / h + 1 / 2)) hh
   have heq : h * (y i / h + 1 / 2) = y i + h / 2 := by field_simp [hh.ne']
@@ -622,7 +620,8 @@ private lemma fixedRad_interp_error_le {C_quad : ℝ} (hC_pos : 0 < C_quad)
   have hu₀_bd : ∀ y, |fixedRadInit y| ≤
       dataConst 1 fixedRadInit + 1 * dataConst 1 (0 : EuclideanSpace ℝ (Fin 1) → ℝ) := by
     intro y; rw [dataConst_zero_eq, mul_zero, add_zero]
-    exact (abs_le_supNorm hu₀.1 y).trans (by rw [dataConst_def]; exact le_max_right _ _)
+    exact (abs_le_supNorm (isBoundedHolderData_iff.mp hu₀).1 y).trans
+      (by rw [dataConst_def]; exact le_max_right _ _)
   have hu₀_hold : ∀ y z, |fixedRadInit y - fixedRadInit z| ≤
       (dataConst 1 fixedRadInit + 1 * dataConst 1 (0 : EuclideanSpace ℝ (Fin 1) → ℝ)) *
         ‖y - z‖ ^ (1 : ℝ) := by
@@ -699,15 +698,17 @@ private lemma fixedRad_interp_error_le {C_quad : ℝ} (hC_pos : 0 < C_quad)
 private lemma volume_real_unit_ball_fin1 :
     (volume : Measure (EuclideanSpace ℝ (Fin 1))).real (Metric.ball 0 1) = 2 := by
   have hv := volume_gridCube (d := 1) (h := 2) (by norm_num) 0
-  have hsub1 : Metric.ball (0 : EuclideanSpace ℝ (Fin 1)) 1 ⊆ gridCube 2 0 := fun y hy i ↦ by
-    fin_cases i
-    have hn : |y 0| < 1 := by simpa [norm_fin1_eq_abs] using mem_ball_zero_iff.mp hy
-    rw [abs_lt] at hn
-    change (2 : ℝ) * ((0 : Fin 1 → ℤ) 0 : ℝ) - 2 / 2 ≤ y 0 ∧
-      y 0 < 2 * ((0 : Fin 1 → ℤ) 0 : ℝ) + 2 / 2
-    simp only [Pi.zero_apply, Int.cast_zero, mul_zero]; constructor <;> linarith
+  have hsub1 : Metric.ball (0 : EuclideanSpace ℝ (Fin 1)) 1 ⊆ gridCube 2 0 := fun y hy ↦
+    mem_gridCube_iff.mpr fun i ↦ by
+      fin_cases i
+      have hn : |y 0| < 1 := by simpa [norm_fin1_eq_abs] using mem_ball_zero_iff.mp hy
+      rw [abs_lt] at hn
+      change (2 : ℝ) * ((0 : Fin 1 → ℤ) 0 : ℝ) - 2 / 2 ≤ y 0 ∧
+        y 0 < 2 * ((0 : Fin 1 → ℤ) 0 : ℝ) + 2 / 2
+      simp only [Pi.zero_apply, Int.cast_zero, mul_zero]; constructor <;> linarith
   have hsub2 : gridCube 2 (0 : Fin 1 → ℤ) ⊆ Metric.closedBall 0 1 := fun y hy ↦ by
-    have hi := hy 0; simp only [Pi.zero_apply, Int.cast_zero, mul_zero] at hi
+    have hi := mem_gridCube_iff.mp hy 0
+    simp only [Pi.zero_apply, Int.cast_zero, mul_zero] at hi
     rw [mem_closedBall_zero_iff, norm_fin1_eq_abs, abs_le]; exact ⟨by linarith, by linarith⟩
   have : Nontrivial (EuclideanSpace ℝ (Fin 1)) :=
     Module.nontrivial_of_finrank_pos (by rw [finrank_euclideanSpace_fin]; norm_num)
@@ -1031,9 +1032,10 @@ theorem not_parabolic_convergence_fixed_radius :
           (by rw [Nat.cast_add, Nat.cast_one]; linarith [Nat.cast_nonneg (α := ℝ) k])
       exact (div_le_iff₀' hcfl_pos).mp hceil
     exact ⟨hN1, hTN, isSchemeWeightFamily_int (1 / 2) 3 (h k) (1 / 4),
-      ⟨hh_mem, hr_mem, hhr, div_pos zero_lt_one hN_pos, hτ_le⟩⟩
+      isCFLAdmissible_iff.mpr ⟨hh_mem, hr_mem, hhr, div_pos zero_lt_one hN_pos, hτ_le⟩⟩
   refine ⟨fixedRadInit, fixedRadForcing, h, τ, N, ω, hu₀, hf, hh_zero, hτ_zero, hadm, ?_⟩
-  rintro ⟨σ, hσ, u, hunif, _, hsub⟩
+  rintro ⟨σ, hσ, u, hunif, hvisc⟩
+  have hsub := (isParabolicFracPLapViscSol_iff.mp hvisc).2
   have hu_eq (x : EuclideanSpace ℝ (Fin 1)) {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 1) :
       u (x, t) = fixedRadInit x := by
     have hpt := (hunif {(x, t)} isCompact_singleton

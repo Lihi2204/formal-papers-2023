@@ -22,8 +22,8 @@ This module formalizes the exact second-order Taylor expectation and variance fo
 multinomial moment expansions for $S^l$, $R S^l$, and $R^2 S^l$, and the distinct-tuple index
 sets for Ashwin K Seshadri, *"Convergent estimators of variance of a spatial mean in the presence
 of missing observations"* (`arXiv:2304.04249v1`). The explicit Table 1 closed-form low-order
-moments, Eq. (p16), and errata counterexamples live in
-`Papers.arxiv_2304_04249.MomentsTable1`.
+moments, Eq. (21), and discrepancy counterexamples live in
+`Papers.arxiv_2304_04249.MomentsTable1` and `Papers.arxiv_2304_04249.MomentsErrata`.
 
 ## Main declarations
 
@@ -45,10 +45,10 @@ moments, Eq. (p16), and errata counterexamples live in
 ## Source correspondence
 
 - `manuscript_arXiv.tex` (`arXiv:2304.04249v1`):
-  - Section 2.2,  and  (lines 298–316):
+  - Section 2.2, Eqs. (14) and (15) (lines 298–316):
     `integral_secondOrderTaylor_eq`, `variance_secondOrderTaylor_eq`,
     `variance_secondOrderTaylor_sub_paperEq15Formula`.
-  - Section 2.3,  and  (lines 331–363):
+  - Section 2.3, Eqs. (18) and (20) (lines 331–363):
     `integral_weightedDenominator_pow_eq_multinomial`,
     `integral_weightedDenominator_pow_eq_multinomial_alpha`,
     `integral_weightedNumerator_mul_pow_eq_multinomial`,
@@ -58,16 +58,16 @@ moments, Eq. (p16), and errata counterexamples live in
 
 ## Formalization Notes
 
-- Section 2.2,  (lines 308–310): omits the term
+- Section 2.2, Eq. (15) (lines 307–311): omits the term
   $-2 \frac{\mathbf{E}R}{(\mathbf{E}S)^5} \mathbf{E}[(R - \mathbf{E}R)(S - \mathbf{E}S)^3]$ from
   the variance of the second-order Taylor approximation.
-- Section 2.3,  (line 354) and Section 3.1,  (line 704):
+- Section 2.3, Eq. (20) (line 354) and Section 3.1, Eq. (34) (line 704):
   factors $\mathbf{E}[s_1^{l_1} \cdots s_N^{l_N} s_i]$ outside as
   $(\mathbf{E}s_1^{l_1} \cdots \mathbf{E}s_N^{l_N})\mathbf{E}s_i$, whereas the prose immediately
   below (`lines 356–361`) uses the merged expectation $\alpha^m$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2304_04249
 
@@ -678,7 +678,7 @@ theorem integral_weightedNumerator_sq_mul_pow_eq_multinomial_alpha [DecidableEq 
 
 end MultinomialMoments
 
-/-! ### Distinct-tuple index sets, Table 1 moments, and Eq. (p16) -/
+/-! ### Distinct-tuple index sets, Table 1 moments, and Eq. (21) -/
 
 section DistinctTuples
 
@@ -690,7 +690,7 @@ def distinctTriples (ι : Type*) [Fintype ι] [DecidableEq ι] : Finset (ι × �
 /-- Definitional equation for `distinctTriples`. -/
 theorem distinctTriples_def (ι : Type*) [Fintype ι] [DecidableEq ι] :
     distinctTriples ι = (Finset.univ ×ˢ Finset.univ ×ˢ Finset.univ).filter fun t ↦
-      t.1 ≠ t.2.1 ∧ t.1 ≠ t.2.2 ∧ t.2.1 ≠ t.2.2 := rfl
+      t.1 ≠ t.2.1 ∧ t.1 ≠ t.2.2 ∧ t.2.1 ≠ t.2.2 := by rfl
 
 /-- Membership characterization for `distinctTriples`. -/
 @[simp, grind =]
@@ -735,7 +735,7 @@ theorem distinctQuadruples_def (ι : Type*) [Fintype ι] [DecidableEq ι] :
     distinctQuadruples ι =
       (Finset.univ ×ˢ Finset.univ ×ˢ Finset.univ ×ˢ Finset.univ).filter fun q ↦
         q.1 ≠ q.2.1 ∧ q.1 ≠ q.2.2.1 ∧ q.1 ≠ q.2.2.2 ∧
-          q.2.1 ≠ q.2.2.1 ∧ q.2.1 ≠ q.2.2.2 ∧ q.2.2.1 ≠ q.2.2.2 := rfl
+          q.2.1 ≠ q.2.2.1 ∧ q.2.1 ≠ q.2.2.2 ∧ q.2.2.1 ≠ q.2.2.2 := by rfl
 
 /-- Membership characterization for `distinctQuadruples`. -/
 @[simp, grind =]

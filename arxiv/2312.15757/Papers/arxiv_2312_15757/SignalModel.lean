@@ -48,7 +48,7 @@ Zhang–Liu–Wang–Chen–Quek, *"Dynamic MIMO Architecture Design for Near-Fi
 
 ## Source correspondence
 
-- `NF_MIIMO.tex` (`arXiv:2312.15757v1`, Section `\label{Section_2}`):
+- `NF_MIIMO.tex` (`arXiv:2312.15757v1`, Section 2):
   - Transmitted signal and binary diagonal selection `T_k`, `T_s` (Eqs. `(8)`–`(10)`, L159–174):
     `binaryDiagMatrix`, `activeStreamCount`.
   - Continuous and discrete phase-shifter sets `Φ_1`, `Φ_2` (Eqs. `(11)`–`(12)`, L179–185) and
@@ -64,7 +64,7 @@ and positive noise variance `0 < σ^2` ensures `Q_k.PosDef` and `0 ≤ R_k`
 (`interferenceNoiseCov_posDef` and `achievableRate_nonneg`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -78,12 +78,13 @@ namespace Papers.arxiv_2312_15757
 section PhaseShifters
 
 /-- Continuous unit-modulus phase-shifter set `Φ_1 = { exp(j θ) | θ ∈ [0, 2π) }`, Eq. `(11)`. -/
+@[nolint defsWithUnderscore]
 def continuousPhaseSet : Set ℂ :=
   {z : ℂ | ∃ θ ∈ Set.Ico (0 : ℝ) (2 * Real.pi), z = Complex.exp ((θ : ℂ) * Complex.I)}
 
 theorem continuousPhaseSet_def :
     continuousPhaseSet =
-      {z : ℂ | ∃ θ ∈ Set.Ico (0 : ℝ) (2 * Real.pi), z = Complex.exp ((θ : ℂ) * Complex.I)} := rfl
+      {z : ℂ | ∃ θ ∈ Set.Ico (0 : ℝ) (2 * Real.pi), z = Complex.exp ((θ : ℂ) * Complex.I)} := by rfl
 
 @[simp]
 theorem mem_continuousPhaseSet_iff {z : ℂ} : z ∈ continuousPhaseSet ↔ ‖z‖ = 1 := by
@@ -113,13 +114,13 @@ theorem mem_continuousPhaseSet_iff {z : ℂ} : z ∈ continuousPhaseSet ↔ ‖z
 
 /-- `D`-bit discrete phase-shifter set `Φ_2(D) = { exp(j 2π m / 2^D) | 0 ≤ m < 2^D }`,
 Eq. `(12)`. -/
-def discretePhaseSet (D : ℕ) : Set ℂ :=
+@[expose, nolint defsWithUnderscore] def discretePhaseSet (D : ℕ) : Set ℂ :=
   {z : ℂ | ∃ m : Fin (2 ^ D),
     z = Complex.exp ((((2 * Real.pi * (m : ℝ) / (2 ^ D : ℝ) : ℝ)) : ℂ) * Complex.I)}
 
 theorem discretePhaseSet_def (D : ℕ) :
     discretePhaseSet D = {z : ℂ | ∃ m : Fin (2 ^ D),
-      z = Complex.exp ((((2 * Real.pi * (m : ℝ) / (2 ^ D : ℝ) : ℝ)) : ℂ) * Complex.I)} := rfl
+      z = Complex.exp ((((2 * Real.pi * (m : ℝ) / (2 ^ D : ℝ) : ℝ)) : ℂ) * Complex.I)} := by rfl
 
 /-- Every element of `discretePhaseSet D` has unit modulus and lies in `continuousPhaseSet`. -/
 theorem discretePhaseSet_subset_continuousPhaseSet (D : ℕ) :
@@ -130,12 +131,12 @@ theorem discretePhaseSet_subset_continuousPhaseSet (D : ℕ) :
 
 /-- The sum of two `D`-bit discrete phase shifters:
 `Φ_3(D) = { p_1 + p_2 | p_1, p_2 ∈ Φ_2(D) }`, matching `Φ_3` in Section 4 (`L531`). -/
-def doubleDiscretePhaseSet (D : ℕ) : Set ℂ :=
+@[expose, nolint defsWithUnderscore] def doubleDiscretePhaseSet (D : ℕ) : Set ℂ :=
   {z : ℂ | ∃ p₁ ∈ discretePhaseSet D, ∃ p₂ ∈ discretePhaseSet D, z = p₁ + p₂}
 
 theorem doubleDiscretePhaseSet_def (D : ℕ) :
     doubleDiscretePhaseSet D =
-      {z : ℂ | ∃ p₁ ∈ discretePhaseSet D, ∃ p₂ ∈ discretePhaseSet D, z = p₁ + p₂} := rfl
+      {z : ℂ | ∃ p₁ ∈ discretePhaseSet D, ∃ p₂ ∈ discretePhaseSet D, z = p₁ + p₂} := by rfl
 
 /-- `doubleDiscretePhaseSet D` is nonempty (contains `2 = 1 + 1`) and finite. -/
 theorem two_mem_doubleDiscretePhaseSet (D : ℕ) : (2 : ℂ) ∈ doubleDiscretePhaseSet D := by
@@ -153,6 +154,7 @@ theorem finite_doubleDiscretePhaseSet (D : ℕ) : (doubleDiscretePhaseSet D).Fin
 
 /-- Predicate stating that an analog matrix `P` is realized as `P_1 + P_2` with unit-modulus
 entries `P_1, P_2 ∈ Φ_1`. -/
+@[expose, nolint defsWithUnderscore]
 def IsContinuousDoublePhase {m n : ℕ} (P : Matrix (Fin m) (Fin n) ℂ) : Prop :=
   ∃ P₁ P₂ : Matrix (Fin m) (Fin n) ℂ,
     (∀ i j, P₁ i j ∈ continuousPhaseSet) ∧
@@ -168,6 +170,7 @@ theorem isContinuousDoublePhase_def {m n : ℕ} (P : Matrix (Fin m) (Fin n) ℂ)
 
 /-- Predicate stating that an analog matrix `P` is realized using `D`-bit discrete double phase
 shifters (`P_1, P_2 ∈ Φ_2(D)`). -/
+@[expose, nolint defsWithUnderscore]
 def IsDiscreteDoublePhase (D : ℕ) {m n : ℕ} (P : Matrix (Fin m) (Fin n) ℂ) : Prop :=
   ∃ P₁ P₂ : Matrix (Fin m) (Fin n) ℂ,
     (∀ i j, P₁ i j ∈ discretePhaseSet D) ∧
@@ -246,7 +249,7 @@ theorem isContinuousDoublePhase_iff_entry_norm_le_two {m n : ℕ}
   classical
   constructor
   · rintro ⟨P₁, P₂, h₁, h₂, rfl⟩ i j
-    calc ‖(P₁ + P₂) i j‖ = ‖P₁ i j + P₂ i j‖ := rfl
+    calc ‖(P₁ + P₂) i j‖ = ‖P₁ i j + P₂ i j‖ := by rfl
       _ ≤ ‖P₁ i j‖ + ‖P₂ i j‖ := norm_add_le _ _
       _ = 1 + 1 := by
           rw [mem_continuousPhaseSet_iff.mp (h₁ i j), mem_continuousPhaseSet_iff.mp (h₂ i j)]
@@ -264,11 +267,12 @@ section DataSelection
 
 /-- Diagonal binary data-selection matrix `T_k = diag(t_{k,1}, ..., t_{k,M_r})` with entries in
 `{0, 1}`, matching Eq. `(9)` and `(16c)`. -/
+@[nolint defsWithUnderscore]
 def binaryDiagMatrix {mr : ℕ} (sel : Fin mr → Fin 2) : Matrix (Fin mr) (Fin mr) ℂ :=
   Matrix.diagonal fun j ↦ ((sel j : ℕ) : ℂ)
 
 theorem binaryDiagMatrix_def {mr : ℕ} (sel : Fin mr → Fin 2) :
-    binaryDiagMatrix sel = Matrix.diagonal fun j ↦ ((sel j : ℕ) : ℂ) := rfl
+    binaryDiagMatrix sel = Matrix.diagonal fun j ↦ ((sel j : ℕ) : ℂ) := by rfl
 
 @[simp]
 theorem binaryDiagMatrix_apply_same {mr : ℕ} (sel : Fin mr → Fin 2) (j : Fin mr) :
@@ -305,11 +309,12 @@ theorem binaryDiagMatrix_mul_conjTranspose {mr : ℕ} (sel : Fin mr → Fin 2) :
   rw [binaryDiagMatrix_conjTranspose, binaryDiagMatrix_mul_self]
 
 /-- Number of activated data streams / RF chains `T_s = ∑_{k=1}^K Tr(T_k)` in `(10)` as a `ℕ`. -/
+@[expose, nolint defsWithUnderscore]
 def activeStreamCount {K mr : ℕ} (sel : Fin K → Fin mr → Fin 2) : ℕ :=
   ∑ k : Fin K, ∑ j : Fin mr, (sel k j : ℕ)
 
 theorem activeStreamCount_def {K mr : ℕ} (sel : Fin K → Fin mr → Fin 2) :
-    activeStreamCount sel = ∑ k : Fin K, ∑ j : Fin mr, (sel k j : ℕ) := rfl
+    activeStreamCount sel = ∑ k : Fin K, ∑ j : Fin mr, (sel k j : ℕ) := by rfl
 
 theorem activeStreamCount_le {K mr : ℕ} (sel : Fin K → Fin mr → Fin 2) :
     activeStreamCount sel ≤ K * mr := by
@@ -340,13 +345,14 @@ end DataSelection
 section SignalAndProblemP1
 
 /-- Effective user gram matrix `H_k F_k (H_k F_k)^H` in `ℂ^{M_r × M_r}`. -/
+@[nolint defsWithUnderscore]
 def userGram {mr mt : ℕ} (H : Matrix (Fin mr) (Fin mt) ℂ) (F : Matrix (Fin mt) (Fin mr) ℂ) :
     Matrix (Fin mr) (Fin mr) ℂ :=
   (H * F) * (H * F)ᴴ
 
 theorem userGram_def {mr mt : ℕ} (H : Matrix (Fin mr) (Fin mt) ℂ)
     (F : Matrix (Fin mt) (Fin mr) ℂ) :
-    userGram H F = (H * F) * (H * F)ᴴ := rfl
+    userGram H F = (H * F) * (H * F)ᴴ := by rfl
 
 theorem userGram_posSemidef {mr mt : ℕ} (H : Matrix (Fin mr) (Fin mt) ℂ)
     (F : Matrix (Fin mt) (Fin mr) ℂ) : (userGram H F).PosSemidef :=
@@ -354,6 +360,7 @@ theorem userGram_posSemidef {mr mt : ℕ} (H : Matrix (Fin mr) (Fin mt) ℂ)
 
 /-- Interference-plus-noise covariance matrix `Q_k` at user `k` in Eq. `(14)`:
 `Q_k = ∑_{j ≠ k} (H_k F_j) (H_k F_j)^H + σ^2 I_{M_r}`. -/
+@[nolint defsWithUnderscore]
 def interferenceNoiseCov {K mr mt : ℕ} (H : Fin K → Matrix (Fin mr) (Fin mt) ℂ)
     (F : Fin K → Matrix (Fin mt) (Fin mr) ℂ) (σSq : ℝ) (k : Fin K) :
     Matrix (Fin mr) (Fin mr) ℂ :=
@@ -364,7 +371,7 @@ theorem interferenceNoiseCov_def {K mr mt : ℕ} (H : Fin K → Matrix (Fin mr) 
     (F : Fin K → Matrix (Fin mt) (Fin mr) ℂ) (σSq : ℝ) (k : Fin K) :
     interferenceNoiseCov H F σSq k =
       (∑ j ∈ Finset.univ.erase k, userGram (H k) (F j)) +
-        (σSq : ℂ) • (1 : Matrix (Fin mr) (Fin mr) ℂ) := rfl
+        (σSq : ℂ) • (1 : Matrix (Fin mr) (Fin mr) ℂ) := by rfl
 
 private lemma posSemidef_sum_finset {n : ℕ} {ι : Type*} (s : Finset ι)
     (f : ι → Matrix (Fin n) (Fin n) ℂ) (hf : ∀ i ∈ s, (f i).PosSemidef) :
@@ -391,6 +398,7 @@ theorem interferenceNoiseCov_posDef {K mr mt : ℕ} (H : Fin K → Matrix (Fin m
 /-- Achievable rate of user `k` in Eq. `(14)`:
 `R_k = log_2 (Re det(I + Q_k⁻¹ H_k F_k (H_k F_k)ᴴ))` (where `det` of `I + Q_k⁻¹ S_k` is real and
 `≥ 1`). -/
+@[nolint defsWithUnderscore]
 def achievableRate {K mr mt : ℕ} (H : Fin K → Matrix (Fin mr) (Fin mt) ℂ)
     (F : Fin K → Matrix (Fin mt) (Fin mr) ℂ) (σSq : ℝ) (k : Fin K) : ℝ :=
   Real.logb 2
@@ -400,16 +408,18 @@ theorem achievableRate_def {K mr mt : ℕ} (H : Fin K → Matrix (Fin mr) (Fin m
     (F : Fin K → Matrix (Fin mt) (Fin mr) ℂ) (σSq : ℝ) (k : Fin K) :
     achievableRate H F σSq k =
       Real.logb 2
-        ((1 + (interferenceNoiseCov H F σSq k)⁻¹ * userGram (H k) (F k)).det).re := rfl
+        ((1 + (interferenceNoiseCov H F σSq k)⁻¹ * userGram (H k) (F k)).det).re := by rfl
 
 /-- Hardware power consumption `P_h = (P_{RF} + 2 M_t P_A) T_s`, Eq. `(15)`. -/
+@[nolint defsWithUnderscore]
 def hardwarePower (mt : ℕ) (pRF pA : ℝ) (Ts : ℕ) : ℝ :=
   (pRF + 2 * (mt : ℝ) * pA) * (Ts : ℝ)
 
 theorem hardwarePower_def (mt : ℕ) (pRF pA : ℝ) (Ts : ℕ) :
-    hardwarePower mt pRF pA Ts = (pRF + 2 * (mt : ℝ) * pA) * (Ts : ℝ) := rfl
+    hardwarePower mt pRF pA Ts = (pRF + 2 * (mt : ℝ) * pA) * (Ts : ℝ) := by rfl
 
 /-- Tradeoff objective of `(P1)` in Eq. `(16a)`: `β ∑_{k=1}^K R_k - (1 - β) P_h`. -/
+@[nolint defsWithUnderscore]
 def hybridObjective {K mr mt : ℕ} (H : Fin K → Matrix (Fin mr) (Fin mt) ℂ)
     (F : Fin K → Matrix (Fin mt) (Fin mr) ℂ) (σSq β pRF pA : ℝ) (Ts : ℕ) : ℝ :=
   β * (∑ k : Fin K, achievableRate H F σSq k) - (1 - β) * hardwarePower mt pRF pA Ts
@@ -417,14 +427,15 @@ def hybridObjective {K mr mt : ℕ} (H : Fin K → Matrix (Fin mr) (Fin mt) ℂ)
 theorem hybridObjective_def {K mr mt : ℕ} (H : Fin K → Matrix (Fin mr) (Fin mt) ℂ)
     (F : Fin K → Matrix (Fin mt) (Fin mr) ℂ) (σSq β pRF pA : ℝ) (Ts : ℕ) :
     hybridObjective H F σSq β pRF pA Ts =
-      β * (∑ k : Fin K, achievableRate H F σSq k) - (1 - β) * hardwarePower mt pRF pA Ts := rfl
+      β * (∑ k : Fin K, achievableRate H F σSq k) - (1 - β) * hardwarePower mt pRF pA Ts := by rfl
 
 /-- Total transmit power `∑_{k=1}^K ‖F_k‖_F^2`, LHS of Eq. `(16b)` / `(19b)`. -/
+@[nolint defsWithUnderscore]
 def totalTransmitPower {K mt mr : ℕ} (F : Fin K → Matrix (Fin mt) (Fin mr) ℂ) : ℝ :=
   ∑ k : Fin K, ‖F k‖ ^ 2
 
 theorem totalTransmitPower_def {K mt mr : ℕ} (F : Fin K → Matrix (Fin mt) (Fin mr) ℂ) :
-    totalTransmitPower F = ∑ k : Fin K, ‖F k‖ ^ 2 := rfl
+    totalTransmitPower F = ∑ k : Fin K, ‖F k‖ ^ 2 := by rfl
 
 theorem totalTransmitPower_nonneg {K mt mr : ℕ} (F : Fin K → Matrix (Fin mt) (Fin mr) ℂ) :
     0 ≤ totalTransmitPower F :=
@@ -434,6 +445,7 @@ theorem totalTransmitPower_nonneg {K mt mr : ℕ} (F : Fin K → Matrix (Fin mt)
 continuous (`useDiscrete = false`) or `D`-bit discrete (`useDiscrete = true`) phase shifters,
 subject to RF-chain activation budget `T_s = activeStreamCount sel ≤ M_t^{RF}` and power
 budget `∑_k ‖P W_k T_k‖_F^2 ≤ P_max`, Eqs. `(16b)`–`(16d)`. -/
+@[expose, nolint defsWithUnderscore]
 def HybridFeasible {K mt mr : ℕ} (mtRF : ℕ) (pMax : ℝ) (useDiscrete : Bool) (D : ℕ)
     (sel : Fin K → Fin mr → Fin 2)
     (P : Matrix (Fin mt) (Fin (activeStreamCount sel)) ℂ)
@@ -681,7 +693,7 @@ theorem achievableRate_le_of_frobenius {K mr mt : ℕ} (H : Fin K → Matrix (Fi
   have hdet_le1 := hB1_psd.det_le_det hB_le
   have hdet_eq : (1 + (interferenceNoiseCov H F σSq k)⁻¹ * S).det =
       ((1 : Matrix (Fin mr) (Fin mr) ℂ) + Aᴴ * (interferenceNoiseCov H F σSq k)⁻¹ * A).det := by
-    have hS : S = A * Aᴴ := rfl
+    have hS : S = A * Aᴴ := by rfl
     rw [hS, ← Matrix.mul_assoc, Matrix.det_one_add_mul_comm]
     simp only [Matrix.mul_assoc]
   have hdet1_pos : 0 < ((1 + (interferenceNoiseCov H F σSq k)⁻¹ * S).det).re := by
@@ -754,7 +766,7 @@ theorem achievableRate_le_of_frobenius {K mr mt : ℕ} (H : Fin K → Matrix (Fi
         (by linarith [hM_psd.eigenvalues_nonneg a, heig_le a])
     simpa using hprod_le
   calc achievableRate H F σSq k
-      = Real.logb 2 ((1 + (interferenceNoiseCov H F σSq k)⁻¹ * S).det).re := rfl
+      = Real.logb 2 ((1 + (interferenceNoiseCov H F σSq k)⁻¹ * S).det).re := by rfl
     _ ≤ Real.logb 2 ((1 + ‖H k‖ ^ 2 * ‖F k‖ ^ 2 / σSq) ^ mr) :=
         Real.logb_le_logb_of_le one_lt_two hdet1_pos (hre_det_le.trans hdet_prod)
     _ = (mr : ℝ) * Real.logb 2 (1 + ‖H k‖ ^ 2 * ‖F k‖ ^ 2 / σSq) := by

@@ -42,7 +42,7 @@ SIRS models with non monotone incidence function and various mortality rates*, `
 ## Source correspondence
 
 * Source file: `Stability_Analysis_2023.tex` (`arXiv:2304.12864v1`).
-* Section 3 (`\label{th1}`, lines 192–221): uniqueness of $x_{\mathrm{DFE}} = (1, 0)$ on
+* Section 3 (Theorem 1, lines 192–221): uniqueness of $x_{\mathrm{DFE}} = (1, 0)$ on
   $\{I = 0\}$, derivative formula $R_0 = \frac{1}{\mu_2 + \gamma} g'(0)$, Jacobian matrix and
   eigenvalues $-\mu_3$ and $(\mu_2 + \gamma)(R_0 - 1)$ at $(1, 0)$, local asymptotic stability iff
   $R_0 < 1$, positive-domain exit instability for $R_0 > 1$, and center-wedge instability at

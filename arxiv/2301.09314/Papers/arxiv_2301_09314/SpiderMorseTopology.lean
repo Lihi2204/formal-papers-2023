@@ -589,6 +589,9 @@ private lemma criticalPoint_classify {A B C : Plane} {a₁ b₁ a₂ b₂ a₃ b
     obtain ⟨hnd, hidx⟩ := hm.2 hcZ
     exact ⟨hnd, Or.inl ⟨hcZ, hidx⟩⟩
 
+section
+open TauCeti (isMorseOn_univ isMorseOn_iff_criticalPoints)
+
 /-- **Proposition 3 (`arXiv:2301.09314v1`, Section 2.5)**: `spiderHookeEnergy` is a Morse function
 on the 3-leg spider configuration space under `IsProposition3Spider`. -/
 theorem isMorse_spiderHookeEnergy {A B C : Plane} {a₁ b₁ a₂ b₂ a₃ b₃ : ℝ}
@@ -597,9 +600,11 @@ theorem isMorse_spiderHookeEnergy {A B C : Plane} {a₁ b₁ a₂ b₂ a₃ b₃
     TauCeti.IsMorse 𝓘(ℝ, Plane)
       (spiderHookeEnergy A B C (a₁ := a₁) (b₁ := b₁) (a₂ := a₂) (b₂ := b₂)
         (a₃ := a₃) (b₃ := b₃)) := by
-  rw [TauCeti.isMorseOn_univ.symm, TauCeti.isMorseOn_iff_criticalPoints]
+  rw [isMorseOn_univ.symm, isMorseOn_iff_criticalPoints]
   exact ⟨(contMDiff_spiderHookeEnergy A B C a₁ b₁ a₂ b₂ a₃ b₃).contMDiffOn,
     fun c _ hc ↦ (criticalPoint_classify h c hc).1⟩
+
+end
 
 /-- Exact characterization of critical points of Morse index `0` (`c.X = centroid A B C`). -/
 theorem criticalPoints_spiderHookeEnergy_index_zero {A B C : Plane} {a₁ b₁ a₂ b₂ a₃ b₃ : ℝ}
@@ -761,13 +766,18 @@ theorem criticalCount_spiderHookeEnergy_two {A B C : Plane} {a₁ b₁ a₂ b₂
   simp only [hfib, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
   norm_cast
 
+section
+open TauCeti (criticalCount_eq_zero_of_finrank_lt)
+
 /-- `spiderHookeEnergy` has no critical points of Morse index `≥ 3`. -/
 theorem criticalCount_spiderHookeEnergy_of_three_le (A B C : Plane) (a₁ b₁ a₂ b₂ a₃ b₃ : ℝ)
     [Fact (IsGenericSpider A B C a₁ b₁ a₂ b₂ a₃ b₃)] {j : ℕ} (hj : 3 ≤ j) :
     TauCeti.criticalCount 𝓘(ℝ, Plane)
       (spiderHookeEnergy A B C (a₁ := a₁) (b₁ := b₁) (a₂ := a₂) (b₂ := b₂)
         (a₃ := a₃) (b₃ := b₃)) j = 0 :=
-  TauCeti.criticalCount_eq_zero_of_finrank_lt (by rw [finrank_euclideanSpace_fin]; omega)
+  criticalCount_eq_zero_of_finrank_lt (by rw [finrank_euclideanSpace_fin]; omega)
+
+end
 
 /-- `spiderHookeEnergy` has `50` critical points in total (`8 + 36 + 6`). -/
 theorem totalCriticalCount_spiderHookeEnergy {A B C : Plane} {a₁ b₁ a₂ b₂ a₃ b₃ : ℝ}
@@ -788,12 +798,17 @@ end Proposition3Counts
 
 section TopologicalInvariants
 
+section
+open TauCeti (FiniteCWType)
+
 /-- Every generic spider configuration space has finite CW type. -/
 theorem finiteCWType_spiderConfiguration {A B C : Plane} {a₁ b₁ a₂ b₂ a₃ b₃ : ℝ}
     (h : IsGenericSpider A B C a₁ b₁ a₂ b₂ a₃ b₃) :
     TauCeti.FiniteCWType (SpiderConfiguration A B C a₁ b₁ a₂ b₂ a₃ b₃) := by
   let : Fact (IsGenericSpider A B C a₁ b₁ a₂ b₂ a₃ b₃) := ⟨h⟩
-  exact TauCeti.FiniteCWType.of_isManifold (SpiderConfiguration A B C a₁ b₁ a₂ b₂ a₃ b₃) 𝓘(ℝ, Plane)
+  exact FiniteCWType.of_isManifold (SpiderConfiguration A B C a₁ b₁ a₂ b₂ a₃ b₃) 𝓘(ℝ, Plane)
+
+end
 
 /-- **Euler characteristic of the 3-leg spider configuration space**:
 $\chi(\mathcal{C}) = 8 - 36 + 6 = -22$ (`Spider3Leg_Jan12.tex`, line 239). -/
@@ -810,15 +825,20 @@ theorem eulerChar_spiderConfiguration {A B C : Plane} {a₁ b₁ a₂ b₂ a₃ 
     criticalCount_spiderHookeEnergy_one h, criticalCount_spiderHookeEnergy_two h]
   norm_num
 
+section
+open TauCeti (bettiNumber_def)
+
 /-- Zeroth rational Betti number of $\mathcal{C}$: $b_0(\mathcal{C}; \mathbb{Q}) = 1$. -/
 theorem bettiNumber_spiderConfiguration_zero {A B C : Plane} {a₁ b₁ a₂ b₂ a₃ b₃ : ℝ}
     (h : IsProposition3Spider A B C a₁ b₁ a₂ b₂ a₃ b₃) :
     TauCeti.bettiNumber ℚ (SpiderConfiguration A B C a₁ b₁ a₂ b₂ a₃ b₃) 0 = 1 := by
   let : Fact (IsThreeHoleSpider A B C a₁ b₁ a₂ b₂ a₃ b₃) := ⟨h.toIsThreeHoleSpider⟩
-  rw [TauCeti.bettiNumber_def,
+  rw [bettiNumber_def,
     (asIso ((TopCat.of (SpiderConfiguration A B C a₁ b₁ a₂ b₂ a₃ b₃)).singularHomology₀ε
       (ModuleCat.of ℚ ℚ))).toLinearEquiv.finrank_eq]
   exact finrank_self ℚ
+
+end
 
 /-- Second rational Betti number of $\mathcal{C}$: $b_2(\mathcal{C}; \mathbb{Q}) = 1$. -/
 theorem bettiNumber_spiderConfiguration_two {A B C : Plane} {a₁ b₁ a₂ b₂ a₃ b₃ : ℝ}
@@ -866,14 +886,19 @@ theorem bettiNumber_spiderConfiguration_one {A B C : Plane} {a₁ b₁ a₂ b₂
     (SpiderConfiguration A B C a₁ b₁ a₂ b₂ a₃ b₃) 1] at hsurf
   omega
 
+section
+open TauCeti (surfaceGenus_def bettiNumber_def)
+
 /-- **Genus of the 3-leg spider configuration space**: $\mathcal{C}$ is a closed connected
 orientable surface of genus $12$ (`Spider3Leg_Jan12.tex`, line 239). -/
 theorem surfaceGenus_spiderConfiguration {A B C : Plane} {a₁ b₁ a₂ b₂ a₃ b₃ : ℝ}
     (h : IsProposition3Spider A B C a₁ b₁ a₂ b₂ a₃ b₃) :
     TauCeti.surfaceGenus (SpiderConfiguration A B C a₁ b₁ a₂ b₂ a₃ b₃) = 12 := by
-  rw [TauCeti.surfaceGenus_def, ← TauCeti.bettiNumber_def ℚ
+  rw [surfaceGenus_def, ← bettiNumber_def ℚ
       (SpiderConfiguration A B C a₁ b₁ a₂ b₂ a₃ b₃) 1,
     bettiNumber_spiderConfiguration_one h]
+
+end
 
 /-- Unconditional concrete instantiation of Proposition 3, Euler characteristic `-22`, Betti
 numbers `(1, 24, 1, 0, ...)`, and genus `12` on the rational 3-hole spider witness

@@ -68,7 +68,7 @@ Padraig Ó Catháin, *Segre's theorem on ovals in Desarguesian projective planes
   `Configuration.ProjectivePlane.ncard_le_of_isOval`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2301_05171
 
@@ -223,7 +223,7 @@ end StandardFourPointsAndVarieties
 section FormalGradientAndTangents
 
 /-- Formal gradient vector `(∂F/∂X₀(v), ∂F/∂X₁(v), ∂F/∂X₂(v))` of `F ∈ K[X₀, X₁, X₂]` at `v`. -/
-noncomputable def formalGrad {K : Type*} [CommSemiring K] (F : MvPolynomial (Fin 3) K)
+@[expose] noncomputable def formalGrad {K : Type*} [CommSemiring K] (F : MvPolynomial (Fin 3) K)
     (v : Fin 3 → K) : Fin 3 → K := fun i ↦ MvPolynomial.eval v (MvPolynomial.pderiv i F)
 /-- Definitional unfolding of `Configuration.ofField.formalGrad`. -/
 private lemma formalGrad_def {K : Type*} [CommSemiring K] (F : MvPolynomial (Fin 3) K)
@@ -264,7 +264,7 @@ theorem mem_formalGrad_tangentLine_self {K : Type*} [Field K] {F : MvPolynomial 
 
 /-- A homogeneous quadratic `F ∈ K[X₀, X₁, X₂]` is a *smooth conic* over `K` if its formal
 gradient does not vanish at any nonzero `K`-rational zero of `F`. -/
-def IsSmoothConic {K : Type*} [Field K] (F : MvPolynomial (Fin 3) K) : Prop :=
+@[expose] def IsSmoothConic {K : Type*} [Field K] (F : MvPolynomial (Fin 3) K) : Prop :=
   F.IsHomogeneous 2 ∧ ∀ v : Fin 3 → K, v ≠ 0 → MvPolynomial.eval v F = 0 → formalGrad F v ≠ 0
 /-- Definitional unfolding of `Configuration.ofField.IsSmoothConic`. -/
 private lemma isSmoothConic_def {K : Type*} [Field K] (F : MvPolynomial (Fin 3) K) :

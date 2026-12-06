@@ -43,11 +43,11 @@ import TauCeti.Analysis.SpecialFunctions.Pow.Complex
 # Peppas's Hypergeometric Double Nakagami-$m$ Characteristic Function
 
 This module formalizes Peppas's Gauss hypergeometric ${}_2F_1$ representation for the double
-Nakagami-$m$ characteristic function $\Psi_{X_n}(t)$ of Section III (`\label{Sec:SNRStatistics}`,
-unnumbered display after Eq. (9)) of Selimis, Peppas, Alexandropoulos, and Lazarakis, *On the
-Performance Analysis of RIS-Empowered Communications Over Nakagami-$m$ Fading*
-(`arXiv:2309.11893v1`), proved under standard Lean axioms via polar-coordinate Laplace transforms,
-Pfaff analytic continuation, and Abel regularization.
+Nakagami-$m$ characteristic function $\Psi_{X_n}(t)$ of Section III
+(`RISCOMMLsubmitted.tex:159-170`, unnumbered display after Eq. (9)) of Selimis, Peppas,
+Alexandropoulos, and Lazarakis, *On the Performance Analysis of RIS-Empowered Communications Over
+Nakagami-$m$ Fading* (`arXiv:2309.11893v1`), proved under standard Lean axioms via
+polar-coordinate Laplace transforms, Pfaff analytic continuation, and Abel regularization.
 
 ## Main declarations
 
@@ -92,7 +92,8 @@ converges absolutely to `doubleNakagamiCharFun`, whereas when $m_{h_n} \ge m_{g_
 outside the absolute-convergence locus of Mathlib's `ordinaryHypergeometric` `tsum` (which
 evaluates to `0`), so Abel regularization ($\varepsilon - \jmath t$ as $\varepsilon \to 0^+$) or
 `doubleNakagamiCharFun` is required. -/
-@[expose] noncomputable def peppasDoubleNakagamiCharFun (mH mG ΩH ΩG t : ℝ) : ℂ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def peppasDoubleNakagamiCharFun (mH mG ΩH ΩG t : ℝ) : ℂ :=
   let Λ := doubleNakagamiScale mH mG ΩH ΩG
   let invSqrtΛ : ℂ := ((2 / Real.sqrt Λ : ℝ) : ℂ)
   let denom : ℂ := -(Complex.I * (t : ℂ)) + invSqrtΛ

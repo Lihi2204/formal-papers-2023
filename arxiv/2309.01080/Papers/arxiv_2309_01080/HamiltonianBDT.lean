@@ -69,19 +69,19 @@ This module formalizes Section 2 of Sharma, Vicente, Graef, Ramos, and Wang,
 ## Source correspondence
 
 * `BDT_v4.tex` (`arXiv:2309.01080v1`):
-  - Eq. (`\ref{BDTAction}`): `bdtCovariantLagrangian`.
-  - Eqs. (`\ref{CP1}`)-(`\ref{CNa}`), (`\ref{Lagrangian}`): `admBDTLagrangian`,
+  - `Eq. 2.1`: `bdtCovariantLagrangian`.
+  - `Eqs. 2.2–2.6`: `admBDTLagrangian`,
     `admMetricMomentum`, `admScalarMomentum`, and the four `hasDerivAt_admBDTLagrangian_*`
     conjugate-momentum theorems.
   - Legendre transform and ADM Hamiltonian: `admBDTScalarConstraint`, `admLegendreKinetic_eq`.
-  - Ashtekar variables and scalar constraint (`\ref{Scalar Constraint}`): `Matrix.leviCivita3`
+  - Ashtekar variables and scalar constraint (`Eq. 2.11`): `Matrix.leviCivita3`
     (`PaperLib.Analysis.PDE.PiolaNullLagrangian`), `sum_leviCivita3_triad_extCurv`,
     `ashtekarBDTScalarConstraint`, `ashtekarBDTScalarConstraint_eq_adm`.
 
 ## Formalization Notes
 
-* Review equations (`\ref{Lagrangian}`) and the Legendre transform display in `BDT_v4.tex` show
-  minor notational typos (`κ²` retained in Eq. (`\ref{Lagrangian}`) whereas `M_Pl = 1` sets `κ² = 1`
+* Review `Eq. 2.6` and the Legendre transform display in `BDT_v4.tex` show
+  minor notational typos (`κ²` retained in `Eq. 2.6` whereas `M_Pl = 1` sets `κ² = 1`
   elsewhere; an extra `√q` in the integral Legendre display; `w` for `ω`; and `K^i_a` vs
   `\tilde{K}^i_a` in `A^i_a` and `\tilde{K}^i_a`). The mathematically consistent ADM and Ashtekar
   conventions used throughout Sections 3 and 4 of `BDT_v4.tex` are formalized below.
@@ -95,10 +95,11 @@ open Matrix
 
 /-! ### 1. Covariant and ADM 3+1 Brans-Dicke Lagrangians -/
 
-/-- The integrand of the 4D Brans-Dicke action (`Eq. 2.1`, `\ref{BDTAction}`) in reduced Planck
+/-- The integrand of the 4D Brans-Dicke action (`Eq. 2.1`) in reduced Planck
 units `M_Pl = 1`: `(1 / 2) * √(-g) * (φ * R - (ω / φ) * g^{μν} ∂_μ φ ∂_ν φ)`.
 Here `negDetG` stands for `-det g` (`> 0`), `ricciR` for `R`, and `gradSqPhi` for
 `g^{μν} ∂_μ φ ∂_ν φ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def bdtCovariantLagrangian (ω negDetG φ ricciR gradSqPhi : ℝ) : ℝ :=
   (1 / 2 : ℝ) * Real.sqrt negDetG * (φ * ricciR - (ω / φ) * gradSqPhi)
 
@@ -110,6 +111,7 @@ theorem bdtCovariantLagrangian_def (ω negDetG φ ricciR gradSqPhi : ℝ) :
 /-- Symmetrized extrinsic curvature matrix `K_{ab} = (1 / (2 N)) * (q̇_{ab} - (D_a N_b + D_b N_a))`
 associated with lapse `N`, spatial metric velocity `qdot`, and shift symmetrized covariant
 derivative `shiftDeriv = D_a N_b + D_b N_a`. -/
+@[nolint defsWithUnderscore]
 noncomputable def extrinsicCurvature (N : ℝ) (qdot shiftDeriv : Matrix (Fin 3) (Fin 3) ℝ) :
     Matrix (Fin 3) (Fin 3) ℝ :=
   let sym := (1 / 2 : ℝ) • ((qdot - shiftDeriv) + (qdot - shiftDeriv)ᵀ)
@@ -141,10 +143,11 @@ theorem extrinsicCurvature_eq_of_isSymm {N : ℝ} {qdot shiftDeriv : Matrix (Fin
     (2 * N)⁻¹ * (qdot a b - shiftDeriv a b)
   ring
 
-/-- The 3+1 ADM Brans-Dicke Lagrangian density (`Eq. 2.6`, `\ref{Lagrangian}`, with `κ² = 1`).
+/-- The 3+1 ADM Brans-Dicke Lagrangian density (`Eq. 2.6`, with `κ² = 1`).
 Here `qInv = q⁻¹` is the inverse spatial metric, `spatialR` is `ℛ`, `spatialGradNPhi` is
 `q^{ab} D_a N D_b φ`, `spatialGradSqPhi` is `q^{ab} D_a φ D_b φ`, and `shiftDotGradPhi` is
 `N^a D_a φ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def admBDTLagrangian (ω N φ spatialR spatialGradNPhi spatialGradSqPhi
     shiftDotGradPhi : ℝ) (q qdot shiftDeriv : Matrix (Fin 3) (Fin 3) ℝ) (φdot : ℝ) : ℝ :=
   let qInv := q⁻¹
@@ -173,8 +176,9 @@ theorem admBDTLagrangian_def (ω N φ spatialR spatialGradNPhi spatialGradSqPhi
 
 /-! ### 2. Canonical Conjugate Momenta (`Eqs. 2.2–2.5`) -/
 
-/-- Canonical momentum `p^{ab}` conjugate to the spatial metric `q_{ab}` (`Eq. 2.2`, `\ref{CP1}`):
+/-- Canonical momentum `p^{ab}` conjugate to the spatial metric `q_{ab}` (`Eq. 2.2`):
 `p^{ab} = (√q / 2) * (φ (K^{ab} - K q^{ab}) - (q^{ab} / N) (φ̇ - N^c ∂_c φ))`. -/
+@[nolint defsWithUnderscore]
 noncomputable def admMetricMomentum (N φ shiftDotGradPhi : ℝ)
     (q qdot shiftDeriv : Matrix (Fin 3) (Fin 3) ℝ) (φdot : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   let qInv := q⁻¹
@@ -195,8 +199,9 @@ theorem admMetricMomentum_apply (N φ shiftDotGradPhi : ℝ)
   simp only [admMetricMomentum]
   rfl
 
-/-- Canonical momentum `p_φ` conjugate to the Brans-Dicke scalar `φ` (`Eq. 2.3`, `\ref{CPi}`):
+/-- Canonical momentum `p_φ` conjugate to the Brans-Dicke scalar `φ` (`Eq. 2.3`):
 `p_φ = -√q * (K - (ω / (N φ)) (φ̇ - N^c ∂_c φ))`. -/
+@[nolint defsWithUnderscore]
 noncomputable def admScalarMomentum (ω N φ shiftDotGradPhi : ℝ)
     (q qdot shiftDeriv : Matrix (Fin 3) (Fin 3) ℝ) (φdot : ℝ) : ℝ :=
   -Real.sqrt q.det *
@@ -242,8 +247,7 @@ private lemma trace_qInv_mul_symm_deriv {qInv K δK : Matrix (Fin 3) (Fin 3) ℝ
   rw [h2, h1, two_mul]
 
 /-- The directional derivative of the ADM Brans-Dicke Lagrangian (`Eq. 2.6`) with respect to a
-symmetric spatial metric velocity variation `δq` equals `∑_{a,b} p^{ab} δq_{ab}` (`Eq. 2.2`,
-`\ref{CP1}`). -/
+symmetric spatial metric velocity variation `δq` equals `∑_{a,b} p^{ab} δq_{ab}` (`Eq. 2.2`). -/
 theorem hasDerivAt_admBDTLagrangian_qdot {ω N φ spatialR spatialGradNPhi spatialGradSqPhi
     shiftDotGradPhi : ℝ} (hN : N ≠ 0) {q qdot shiftDeriv δq : Matrix (Fin 3) (Fin 3) ℝ}
     (hq : q.IsSymm) (hδq : δq.IsSymm) (φdot : ℝ) :
@@ -372,7 +376,7 @@ theorem hasDerivAt_admBDTLagrangian_qdot {ω N φ spatialR spatialGradNPhi spati
   ring
 
 /-- The derivative of `admBDTLagrangian` with respect to `φdot` equals `admScalarMomentum`
-(`Eq. 2.3`, `\ref{CPi}`). -/
+(`Eq. 2.3`). -/
 theorem hasDerivAt_admBDTLagrangian_phiDot (ω N φ spatialR spatialGradNPhi spatialGradSqPhi
     shiftDotGradPhi : ℝ) (q qdot shiftDeriv : Matrix (Fin 3) (Fin 3) ℝ) (φdot : ℝ) :
     HasDerivAt
@@ -406,7 +410,7 @@ theorem hasDerivAt_admBDTLagrangian_phiDot (ω N φ spatialR spatialGradNPhi spa
     ring
 
 /-- The ADM Brans-Dicke Lagrangian does not depend on the time derivative `Ndot` of the lapse, so
-its conjugate momentum vanishes identically (`Eq. 2.4`, `\ref{CN}`). -/
+its conjugate momentum vanishes identically (`Eq. 2.4`). -/
 theorem hasDerivAt_admBDTLagrangian_lapseDot (ω N φ spatialR spatialGradNPhi spatialGradSqPhi
     shiftDotGradPhi : ℝ) (q qdot shiftDeriv : Matrix (Fin 3) (Fin 3) ℝ) (φdot Ndot : ℝ) :
     HasDerivAt
@@ -415,7 +419,7 @@ theorem hasDerivAt_admBDTLagrangian_lapseDot (ω N φ spatialR spatialGradNPhi s
   hasDerivAt_const Ndot _
 
 /-- The ADM Brans-Dicke Lagrangian does not depend on the time derivative `Nvecdot` of the shift,
-so its conjugate momentum vanishes identically (`Eq. 2.5`, `\ref{CNa}`). -/
+so its conjugate momentum vanishes identically (`Eq. 2.5`). -/
 theorem hasDerivAt_admBDTLagrangian_shiftDot (ω N φ spatialR spatialGradNPhi spatialGradSqPhi
     shiftDotGradPhi : ℝ) (q qdot shiftDeriv : Matrix (Fin 3) (Fin 3) ℝ) (φdot : ℝ)
     (Nvecdot : Fin 3 → ℝ) :
@@ -428,16 +432,19 @@ theorem hasDerivAt_admBDTLagrangian_shiftDot (ω N φ spatialR spatialGradNPhi s
 /-! ### 3. Legendre Transform and ADM Hamiltonian (`Eqs. 2.7–2.8`) -/
 
 /-- Trace of the metric momentum: `p = q_{ab} p^{ab} = tr(q * p)`. -/
+@[nolint defsWithUnderscore]
 def admMomentumTrace (q p : Matrix (Fin 3) (Fin 3) ℝ) : ℝ :=
   (q * p).trace
 
 /-- Momentum contraction `p_{ab} p^{ab} = tr(q * p * q * p)`. -/
+@[nolint defsWithUnderscore]
 def admMomentumSq (q p : Matrix (Fin 3) (Fin 3) ℝ) : ℝ :=
   (q * p * q * p).trace
 
 /-- The ADM Brans-Dicke scalar Hamiltonian constraint density (`Eq. 2.8`), multiplying the lapse
 `N`: `(2 / (√q φ)) * (p_{ab} p^{ab} - p² / 2 + (p - p_φ φ)² / (2 (3 + 2ω))) +
 (√q / 2) * (-φ R + (ω / φ) (D_a φ)(D^a φ) + 2 D_a D^a φ)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def admBDTScalarConstraint (ω φ spatialR spatialGradSqPhi spatialLapPhi : ℝ)
     (q p : Matrix (Fin 3) (Fin 3) ℝ) (pPhi : ℝ) : ℝ :=
   let sqrtq := Real.sqrt q.det
@@ -488,6 +495,7 @@ theorem admMomentumTrace_sub_scalarMomentum_mul {ω N φ shiftDotGradPhi : ℝ}
 /-- The rescaled extrinsic curvature
 `\tilde{K}^{ab} = φ K^{ab} + (q^{ab} / (2 N)) (φ̇ - N^c ∂_c φ)` (`Eq. 2.12`) in lowered-index
 matrix form `\tilde{K}_{ab}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rescaledExtrinsicCurvature (N φ shiftDotGradPhi : ℝ)
     (q qdot shiftDeriv : Matrix (Fin 3) (Fin 3) ℝ) (φdot : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   φ • extrinsicCurvature N qdot shiftDeriv + ((φdot - shiftDotGradPhi) / (2 * N)) • q
@@ -787,11 +795,11 @@ theorem sum_leviCivita3_triad_extCurv (E Ktilde : Fin 3 → Fin 3 → ℝ) :
             refine Finset.sum_congr rfl fun a _ ↦ ?_
             exact Finset.sum_comm
 
-/-- The Ashtekar-Barbero scalar constraint density for Brans-Dicke theory (`Eq. 2.11`,
-`\ref{Scalar Constraint}`):
+/-- The Ashtekar-Barbero scalar constraint density for Brans-Dicke theory (`Eq. 2.11`):
 `(φ / (2 √q)) * ∑ (F^j_{ab} - (γ² + 1/φ²) ε_{jmn} \tilde{K}^m_a \tilde{K}^n_b) ε_{jkl} E^a_k E^b_l +
  (1 / (3 + 2ω)) * ((\tilde{K}^i_a E^a_i)² / (φ √q) + 2 (\tilde{K}^i_a E^a_i) p_φ / √q +
    p_φ² φ / √q) + (ω / (2φ)) √q gradSqPhi + √q lapPhi`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ashtekarBDTScalarConstraint (ω γ φ sqrtq pPhi gradSqPhi lapPhi : ℝ)
     (F : Fin 3 → Fin 3 → Fin 3 → ℝ) (E Ktilde : Fin 3 → Fin 3 → ℝ) : ℝ :=
   let KE := ∑ i : Fin 3, ∑ a : Fin 3, Ktilde i a * E a i

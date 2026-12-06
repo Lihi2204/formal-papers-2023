@@ -25,15 +25,16 @@ import Mathlib.MeasureTheory.Integral.Prod
 
 Formalizes the round-boundary convergence analysis and unconditional `O(1 / √(N K₀ T))` linear
 speedup of FedLALR with momentum restart (`mom = .restartZero`, unified across both
-`sync = .average` and `sync = .maximize`) for Sun et al., *"FedLALR: Client-Specific Adaptive
+`sync = .average` and `sync = .maximize`, including uniform-in-`(N, K₀, T)`
+`restart_momentum_linear_speedup_uniform`) for Sun et al., *"FedLALR: Client-Specific Adaptive
 Learning Rates Achieve Linear Speedup for Non-IID Data"* (`arXiv:2309.09719v1`), under standard
 Lean axioms.
 
 ## Source correspondence & errata
 
 - `4-Analysis.tex:93-105`, `6-Appendix-2.tex:3-72`: Algorithm 2 (`mom = .restartZero`) and
-  Corollary 2 linear speedup
-  unified across `SecondMomentSync.average` and `SecondMomentSync.maximize`.
+  Corollary 2 linear speedup unified across `SecondMomentSync.average` and
+  `SecondMomentSync.maximize`.
 - Errata note: per `counterexample_restart_momentum_lemma1_and_eq55` (`Counterexamples.lean`),
   resetting `m_{t,0,i} = 0` creates a round-boundary jump in `flatZ`; telescoping `globalObj f`
   at round boundaries establishes Corollary 2 without extrapolation boundary artifacts.
@@ -54,8 +55,7 @@ def restartWeight (β₁ : ℝ) (K₀ s : ℕ) : ℝ := 1 - β₁ ^ (K₀ - s + 
 
 /-- Definitional unfolding of `restartWeight`. -/
 theorem restartWeight_def (β₁ : ℝ) (K₀ s : ℕ) :
-    restartWeight β₁ K₀ s = 1 - β₁ ^ (K₀ - s + 1) := by
-  rw [restartWeight]
+    restartWeight β₁ K₀ s = 1 - β₁ ^ (K₀ - s + 1) := by rw [restartWeight]
 
 /-- Uniform lower bound `1 - β₁ ≤ restartWeight β₁ K₀ s` for `0 ≤ β₁ ≤ 1`. -/
 theorem one_sub_le_restartWeight {β₁ : ℝ} {K₀ s : ℕ} (hβ₁0 : 0 ≤ β₁) (hβ₁1 : β₁ ≤ 1) :
@@ -64,8 +64,7 @@ theorem one_sub_le_restartWeight {β₁ : ℝ} {K₀ s : ℕ} (hβ₁0 : 0 ≤ �
   linarith [mul_le_of_le_one_left hβ₁0 (pow_le_one₀ hβ₁0 hβ₁1 : β₁ ^ (K₀ - s) ≤ 1)]
 
 /-- Upper bound `restartWeight β₁ K₀ s ≤ 1` for `0 ≤ β₁`. -/
-theorem restartWeight_le_one {β₁ : ℝ} (hβ₁0 : 0 ≤ β₁) (K₀ s : ℕ) :
-    restartWeight β₁ K₀ s ≤ 1 := by
+theorem restartWeight_le_one {β₁ : ℝ} (hβ₁0 : 0 ≤ β₁) (K₀ s : ℕ) : restartWeight β₁ K₀ s ≤ 1 := by
   rw [restartWeight_def]; linarith [pow_nonneg hβ₁0 (K₀ - s + 1)]
 
 /-- Nonnegativity `0 ≤ restartWeight β₁ K₀ s` for `0 ≤ β₁ ≤ 1`. -/
@@ -82,9 +81,7 @@ theorem localM_restartZero_eq_sum (sync : SecondMomentSync) (x0 : EuclideanSpace
     (t κ : ℕ) (i : Fin N) :
     localM .restartZero sync x0 α β₁ β₂ ε K g t κ i =
       ∑ s ∈ Finset.Icc 1 κ, ((1 - β₁) * β₁ ^ (κ - s)) • g t s i := by
-  induction κ with
-  | zero => simp
-  | succ κ ih =>
+  induction κ with | zero => simp | succ κ ih =>
     have hIcc : Finset.Icc 1 (κ + 1) = insert (κ + 1) (Finset.Icc 1 κ) := by
       ext s; simp only [Finset.mem_Icc, Finset.mem_insert]; omega
     rw [localM_succ, ih, hIcc, Finset.sum_insert (by simp [Finset.mem_Icc]),
@@ -489,8 +486,7 @@ private theorem deterministic_step_inner_le (hN : 0 < N) {sync : SecondMomentSyn
   intro xt η0 barGs
   have hNpos : (0 : ℝ) < N := Nat.cast_pos.mpr hN; have hG_pos : 0 < G_inf := hε.trans_le hεG
   have hw_lo := one_sub_le_restartWeight (K₀ := K₀) (s := s) hβ₁0 hβ₁1.le
-  have hw_hi := restartWeight_le_one hβ₁0 K₀ s
-  have hw_nn := restartWeight_nonneg hβ₁0 hβ₁1.le K₀ s
+  have hw_hi := restartWeight_le_one hβ₁0 K₀ s; have hw_nn := restartWeight_nonneg hβ₁0 hβ₁1.le K₀ s
   have hη0_bd : ∀ j : Fin d, 0 ≤ η0 j ∧ 1 / G_inf ≤ η0 j ∧ η0 j ≤ 1 / ε := fun j ↦ by
     have hb := localEta_bounds (mom := .restartZero) (sync := sync) (x0 := x0) (α := α) (β₁ := β₁)
       (K := fun _ ↦ K₀) hN hβ₂0 hβ₂1 hε hεG hg t 0 ⟨0, hN⟩ j
@@ -735,9 +731,7 @@ private theorem integrable_finset_sum_real {α_dom ι : Type*} [MeasurableSpace 
     Integrable (fun ω ↦ ∑ i ∈ s, F i ω) μ ∧
       (∫ ω, (∑ i ∈ s, F i ω) ∂μ) = ∑ i ∈ s, ∫ ω, F i ω ∂μ := by
   classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert a s ha ih =>
+  induction s using Finset.induction_on with | empty => simp | insert a s ha ih =>
     simp_rw [Finset.sum_insert ha]; have ha_int := hF a (Finset.mem_insert_self a s)
     obtain ⟨hs_int, hs_eq⟩ := ih fun i hi ↦ hF i (Finset.mem_insert_of_mem hi)
     exact ⟨integrable_fun_add ha_int hs_int, (integral_add ha_int hs_int).trans (by rw [hs_eq])⟩
@@ -757,8 +751,8 @@ omit [MeasurableSpace Ω] [MeasurableSpace Ξ] [IsProbabilityMeasure P]
 private theorem norm_hadamard_diff_le {u v η : EuclideanSpace ℝ (Fin d)}
     (hε : 0 < ε) (hG : 0 ≤ G_inf) (hu : ∀ j, |u j| ≤ G_inf) (hv : ∀ j, |v j| ≤ G_inf)
     (hη : ∀ j, 0 ≤ η j ∧ η j ≤ 1 / ε) : ‖hadamard (u - v) η‖ ≤ 2 * Real.sqrt d * G_inf / ε := by
-  rw [← Real.sqrt_sq (norm_nonneg _), ← Real.sqrt_sq (show 0 ≤ 2 * Real.sqrt d * G_inf / ε by
-    positivity)]
+  rw [← Real.sqrt_sq (norm_nonneg _),
+    ← Real.sqrt_sq (show 0 ≤ 2 * Real.sqrt d * G_inf / ε by positivity)]
   refine Real.sqrt_le_sqrt ?_
   rw [div_pow, mul_pow, mul_pow, Real.sq_sqrt (Nat.cast_nonneg d),
     show (2 : ℝ) ^ 2 * (d : ℝ) * G_inf ^ 2 / ε ^ 2 = (d : ℝ) * (2 * G_inf / ε) ^ 2 by ring]
@@ -770,10 +764,10 @@ private theorem norm_hadamard_diff_le {u v η : EuclideanSpace ℝ (Fin d)}
 omit [MeasurableSpace Ω] [IsProbabilityMeasure P] in
 private theorem norm_hadamard_gradSample_sub_le (hG : 0 ≤ G_inf)
     (hg_meas : ∀ i : Fin N, Measurable (Function.uncurry (gradSample i)))
-    (hunbiased : ∀ (i : Fin N) (x : EuclideanSpace ℝ (Fin d)), (∫ s, gradSample i x s ∂(D i)) =
-      ∇ (f i) x) (hbound : ∀ (i : Fin N) (x : EuclideanSpace ℝ (Fin d)) (s : Ξ),
-      ‖(gradSample i x s).ofLp‖ ≤ G_inf) (hε : 0 < ε) {η : EuclideanSpace ℝ (Fin d)}
-    (hη : ∀ j, 0 ≤ η j ∧ η j ≤ 1 / ε) (i : Fin N) (x : EuclideanSpace ℝ (Fin d)) (ξ_i : Ξ) :
+    (hunbiased : ∀ i x, (∫ s, gradSample i x s ∂(D i)) = ∇ (f i) x)
+    (hbound : ∀ i x s, ‖(gradSample i x s).ofLp‖ ≤ G_inf) (hε : 0 < ε)
+    {η : EuclideanSpace ℝ (Fin d)} (hη : ∀ j, 0 ≤ η j ∧ η j ≤ 1 / ε)
+    (i : Fin N) (x : EuclideanSpace ℝ (Fin d)) (ξ_i : Ξ) :
     ‖hadamard (gradSample i x ξ_i - ∇ (f i) x) η‖ ≤ 2 * Real.sqrt d * G_inf / ε :=
   norm_hadamard_diff_le hε hG (fun j ↦ (abs_apply_le_norm_ofLp _ j).trans (hbound i x ξ_i))
     (fun j ↦ (abs_apply_le_norm_ofLp _ j).trans (norm_ofLp_grad_le hG hg_meas hunbiased hbound i x))
@@ -804,28 +798,27 @@ private theorem factorsThroughSamples_restartZeroMeanStep
   have hcl : ∀ i : Fin N, FactorsThroughSamples ξ S (fun ω ↦
       let g := realizedGrad .restartZero sync x0 α β₁ β₂ ε (fun _ ↦ K₀) gradSample (ξ ω)
       hadamard (g t s i - ∇ (f i) (localX .restartZero sync x0 α β₁ β₂ ε (fun _ ↦ K₀) g t s i))
-        (vecInvSqrt (roundState .restartZero sync x0 α β₁ β₂ ε (fun _ ↦ K₀) g t).vHat)) :=
-    fun i ↦ by
-      have hx := (factorsThroughSamples_localX (mom := .restartZero) (sync := sync) (x0 := x0)
-        (α := α) (β₁ := β₁) (β₂ := β₂) (ε := ε) (K := fun _ ↦ K₀) hg_meas ξ t s i).mono
-        (pastSampleSet_mono_k _ t (Nat.sub_le_of_le_add (le_trans hsm (Nat.le_add_right m 1))))
-      have hsamp := FactorsThroughSamples.sample ξ
-        ((mem_pastSampleSet (fun _ ↦ K₀) t m (t, s, i)).mpr (Or.inr ⟨rfl, hs1, hsm⟩))
-      have hg_s : FactorsThroughSamples ξ S (fun ω ↦ realizedGrad .restartZero sync x0 α β₁ β₂ ε
-          (fun _ ↦ K₀) gradSample (ξ ω) t s i) := by
-        simpa only [Function.uncurry, ← realizedGrad_eq_gradSample_localX] using
-          (hx.prodMk hsamp).comp (hg_meas i)
-      exact (((hg_s.prodMk (hx.comp (hsmooth i).continuous_grad.measurable)).comp
-        (measurable_fst.sub measurable_snd)).prodMk hη0).comp measurable_hadamard
+        (vecInvSqrt (roundState .restartZero sync x0 α β₁ β₂ ε (fun _ ↦ K₀) g t).vHat)) := by
+    intro i
+    have hx := (factorsThroughSamples_localX (mom := .restartZero) (sync := sync) (x0 := x0)
+      (α := α) (β₁ := β₁) (β₂ := β₂) (ε := ε) (K := fun _ ↦ K₀) hg_meas ξ t s i).mono
+      (pastSampleSet_mono_k _ t (Nat.sub_le_of_le_add (le_trans hsm (Nat.le_add_right m 1))))
+    have hsamp := FactorsThroughSamples.sample ξ
+      ((mem_pastSampleSet (fun _ ↦ K₀) t m (t, s, i)).mpr (Or.inr ⟨rfl, hs1, hsm⟩))
+    have hg_s : FactorsThroughSamples ξ S (fun ω ↦ realizedGrad .restartZero sync x0 α β₁ β₂ ε
+        (fun _ ↦ K₀) gradSample (ξ ω) t s i) := by
+      simpa only [Function.uncurry, ← realizedGrad_eq_gradSample_localX] using
+        (hx.prodMk hsamp).comp (hg_meas i)
+    exact (((hg_s.prodMk (hx.comp (hsmooth i).continuous_grad.measurable)).comp
+      (measurable_fst.sub measurable_snd)).prodMk hη0).comp measurable_hadamard
   exact (FactorsThroughSamples.pi hcl).comp (((Finset.measurable_sum Finset.univ
     fun i _ ↦ measurable_pi_apply i).const_smul (1 / (N : ℝ))).const_smul (restartWeight β₁ K₀ s))
 
 omit [MeasurableSpace Ω] [IsProbabilityMeasure P] in
 private theorem norm_step_avg_noise_le (hN : 0 < N) (hε : 0 < ε) (hG : 0 ≤ G_inf)
     (hg_meas : ∀ i : Fin N, Measurable (Function.uncurry (gradSample i)))
-    (hunbiased : ∀ (i : Fin N) (x : EuclideanSpace ℝ (Fin d)), (∫ s, gradSample i x s ∂(D i)) =
-      ∇ (f i) x) (hbound : ∀ (i : Fin N) (x : EuclideanSpace ℝ (Fin d)) (s : Ξ),
-      ‖(gradSample i x s).ofLp‖ ≤ G_inf) {η : EuclideanSpace ℝ (Fin d)}
+    (hunbiased : ∀ i x, (∫ s, gradSample i x s ∂(D i)) = ∇ (f i) x)
+    (hbound : ∀ i x s, ‖(gradSample i x s).ofLp‖ ≤ G_inf) {η : EuclideanSpace ℝ (Fin d)}
     (hη : ∀ j, 0 ≤ η j ∧ η j ≤ 1 / ε) (w : ℝ) (x : Fin N → EuclideanSpace ℝ (Fin d))
     (batch : Fin N → Ξ) :
     ‖w • ((1 / (N : ℝ)) • ∑ i : Fin N, hadamard (gradSample i (x i) (batch i) -
@@ -841,9 +834,8 @@ private theorem norm_step_avg_noise_le (hN : 0 < N) (hε : 0 < ε) (hG : 0 ≤ G
 omit [MeasurableSpace Ω] [IsProbabilityMeasure P] in
 private theorem norm_restartZeroMeanStep_le (hN : 0 < N) (hε : 0 < ε) (hG : 0 ≤ G_inf)
     (hg_meas : ∀ i : Fin N, Measurable (Function.uncurry (gradSample i)))
-    (hunbiased : ∀ (i : Fin N) (x : EuclideanSpace ℝ (Fin d)), (∫ s, gradSample i x s ∂(D i)) =
-      ∇ (f i) x) (hbound : ∀ (i : Fin N) (x : EuclideanSpace ℝ (Fin d)) (s : Ξ),
-      ‖(gradSample i x s).ofLp‖ ≤ G_inf) (t s : ℕ) (ω : Ω) :
+    (hunbiased : ∀ i x, (∫ s, gradSample i x s ∂(D i)) = ∇ (f i) x)
+    (hbound : ∀ i x s, ‖(gradSample i x s).ofLp‖ ≤ G_inf) (t s : ℕ) (ω : Ω) :
     ‖restartZeroMeanStep sync x0 α β₁ β₂ ε K₀ f gradSample ξ t s ω‖ ≤
       |restartWeight β₁ K₀ s| * (2 * Real.sqrt d * G_inf / ε) := by
   simpa only [restartZeroMeanStep, realizedGrad_eq_gradSample_localX] using norm_step_avg_noise_le
@@ -854,9 +846,9 @@ private theorem norm_restartZeroMeanStep_le (hN : 0 < N) (hε : 0 < ε) (hG : 0 
 omit [MeasurableSpace Ω] [IsProbabilityMeasure P] in
 private theorem integral_hadamard_noise_eq_zero (hG : 0 ≤ G_inf)
     (hg_meas : ∀ i : Fin N, Measurable (Function.uncurry (gradSample i)))
-    (hunbiased : ∀ (i : Fin N) (x : EuclideanSpace ℝ (Fin d)), (∫ s, gradSample i x s ∂(D i)) =
-      ∇ (f i) x) (hbound : ∀ (i : Fin N) (x : EuclideanSpace ℝ (Fin d)) (s : Ξ),
-      ‖(gradSample i x s).ofLp‖ ≤ G_inf) (i : Fin N) (x w : EuclideanSpace ℝ (Fin d)) :
+    (hunbiased : ∀ i x, (∫ s, gradSample i x s ∂(D i)) = ∇ (f i) x)
+    (hbound : ∀ i x s, ‖(gradSample i x s).ofLp‖ ≤ G_inf)
+    (i : Fin N) (x w : EuclideanSpace ℝ (Fin d)) :
     (∫ s, hadamard (gradSample i x s - ∇ (f i) x) w ∂(D i)) = 0 := by
   have hgm : Measurable (gradSample i x) := (hg_meas i).comp (measurable_const.prodMk measurable_id)
   have hint_g := integrable_of_measurable_of_norm_ofLp_le (ν := D i) hG hgm (hbound i x)
@@ -897,16 +889,15 @@ private theorem measurable_step_avg_noise
 private theorem integral_inner_restartZeroMeanStep_eq_zero (hN : 0 < N) (hε : 0 < ε)
     (hG : 0 ≤ G_inf) (hsmooth : ∀ i : Fin N, TauCeti.HasLipschitzGrad L (f i) (∇ (f i)))
     (hg_meas : ∀ i : Fin N, Measurable (Function.uncurry (gradSample i)))
-    (hunbiased : ∀ (i : Fin N) (x : EuclideanSpace ℝ (Fin d)), (∫ s, gradSample i x s ∂(D i)) =
-      ∇ (f i) x) (hbound : ∀ (i : Fin N) (x : EuclideanSpace ℝ (Fin d)) (s : Ξ),
-      ‖(gradSample i x s).ofLp‖ ≤ G_inf) (hξ_meas : ∀ t k i, Measurable (fun ω ↦ ξ ω t k i))
-    (hξ_indep : ProbabilityTheory.iIndepFun (fun p : ℕ × ℕ × Fin N ↦ fun ω ↦ ξ ω p.1 p.2.1 p.2.2) P)
+    (hunbiased : ∀ i x, (∫ s, gradSample i x s ∂(D i)) = ∇ (f i) x)
+    (hbound : ∀ i x s, ‖(gradSample i x s).ofLp‖ ≤ G_inf)
+    (hξ_meas : ∀ t k i, Measurable (fun ω ↦ ξ ω t k i)) (hξ_indep : ProbabilityTheory.iIndepFun
+      (fun p : ℕ × ℕ × Fin N ↦ fun ω ↦ ξ ω p.1 p.2.1 p.2.2) P)
     (hξ_ident : ∀ t k i, P.map (fun ω ↦ ξ ω t k i) = D i) (t : ℕ) {s : ℕ} (hs1 : 1 ≤ s)
     {u : Ω → EuclideanSpace ℝ (Fin d)}
     (hu : FactorsThroughSamples ξ (pastSampleSet (fun _ ↦ K₀) t (s - 1)) u)
     {B_u : ℝ} (hB_u : 0 ≤ B_u) (hu_bd : ∀ ω, ‖u ω‖ ≤ B_u) :
-    Integrable
-        (fun ω ↦ ⟪u ω, restartZeroMeanStep sync x0 α β₁ β₂ ε K₀ f gradSample ξ t s ω⟫) P ∧
+    Integrable (fun ω ↦ ⟪u ω, restartZeroMeanStep sync x0 α β₁ β₂ ε K₀ f gradSample ξ t s ω⟫) P ∧
       (∫ ω, ⟪u ω, restartZeroMeanStep sync x0 α β₁ β₂ ε K₀ f gradSample ξ t s ω⟫ ∂P) = 0 := by
   let AType := EuclideanSpace ℝ (Fin d) × (Fin N → EuclideanSpace ℝ (Fin d)) ×
     EuclideanSpace ℝ (Fin d)
@@ -980,15 +971,13 @@ private theorem integral_norm_sq_restartZeroMeanStep_le
     (hN : 0 < N) (hβ₁0 : 0 ≤ β₁) (hβ₁1 : β₁ < 1) (hε : 0 < ε) (hG : 0 ≤ G_inf)
     (hsmooth : ∀ i : Fin N, TauCeti.HasLipschitzGrad L (f i) (∇ (f i)))
     (hg_meas : ∀ i : Fin N, Measurable (Function.uncurry (gradSample i)))
-    (hunbiased : ∀ (i : Fin N) (x : EuclideanSpace ℝ (Fin d)), (∫ s, gradSample i x s ∂(D i)) =
-      ∇ (f i) x) (hvar : ∀ (i : Fin N) (x : EuclideanSpace ℝ (Fin d)),
-      (∫ s, ‖gradSample i x s - ∇ (f i) x‖ ^ 2 ∂(D i)) ≤ σ ^ 2)
-    (hbound : ∀ (i : Fin N) (x : EuclideanSpace ℝ (Fin d)) (s : Ξ),
-      ‖(gradSample i x s).ofLp‖ ≤ G_inf) (hξ_meas : ∀ t k i, Measurable (fun ω ↦ ξ ω t k i))
-    (hξ_indep : ProbabilityTheory.iIndepFun (fun p : ℕ × ℕ × Fin N ↦ fun ω ↦ ξ ω p.1 p.2.1 p.2.2) P)
+    (hunbiased : ∀ i x, (∫ s, gradSample i x s ∂(D i)) = ∇ (f i) x)
+    (hvar : ∀ i x, (∫ s, ‖gradSample i x s - ∇ (f i) x‖ ^ 2 ∂(D i)) ≤ σ ^ 2)
+    (hbound : ∀ i x s, ‖(gradSample i x s).ofLp‖ ≤ G_inf)
+    (hξ_meas : ∀ t k i, Measurable (fun ω ↦ ξ ω t k i)) (hξ_indep : ProbabilityTheory.iIndepFun
+      (fun p : ℕ × ℕ × Fin N ↦ fun ω ↦ ξ ω p.1 p.2.1 p.2.2) P)
     (hξ_ident : ∀ t k i, P.map (fun ω ↦ ξ ω t k i) = D i) (t : ℕ) {s : ℕ} (hs1 : 1 ≤ s) :
-    Integrable
-        (fun ω ↦ ‖restartZeroMeanStep sync x0 α β₁ β₂ ε K₀ f gradSample ξ t s ω‖ ^ 2) P ∧
+    Integrable (fun ω ↦ ‖restartZeroMeanStep sync x0 α β₁ β₂ ε K₀ f gradSample ξ t s ω‖ ^ 2) P ∧
       (∫ ω, ‖restartZeroMeanStep sync x0 α β₁ β₂ ε K₀ f gradSample ξ t s ω‖ ^ 2 ∂P) ≤
         (d : ℝ) * σ ^ 2 / ((N : ℝ) * ε ^ 2) := by
   have hNpos : (0 : ℝ) < N := Nat.cast_pos.mpr hN
@@ -1091,21 +1080,18 @@ private theorem integral_norm_sq_sum_restartZeroMeanStep_le
     (hN : 0 < N) (hβ₁0 : 0 ≤ β₁) (hβ₁1 : β₁ < 1) (hε : 0 < ε) (hG : 0 ≤ G_inf)
     (hsmooth : ∀ i : Fin N, TauCeti.HasLipschitzGrad L (f i) (∇ (f i)))
     (hg_meas : ∀ i : Fin N, Measurable (Function.uncurry (gradSample i)))
-    (hunbiased : ∀ (i : Fin N) (x : EuclideanSpace ℝ (Fin d)), (∫ s, gradSample i x s ∂(D i)) =
-      ∇ (f i) x) (hvar : ∀ (i : Fin N) (x : EuclideanSpace ℝ (Fin d)),
-      (∫ s, ‖gradSample i x s - ∇ (f i) x‖ ^ 2 ∂(D i)) ≤ σ ^ 2)
-    (hbound : ∀ (i : Fin N) (x : EuclideanSpace ℝ (Fin d)) (s : Ξ),
-      ‖(gradSample i x s).ofLp‖ ≤ G_inf) (hξ_meas : ∀ t k i, Measurable (fun ω ↦ ξ ω t k i))
-    (hξ_indep : ProbabilityTheory.iIndepFun (fun p : ℕ × ℕ × Fin N ↦ fun ω ↦ ξ ω p.1 p.2.1 p.2.2) P)
+    (hunbiased : ∀ i x, (∫ s, gradSample i x s ∂(D i)) = ∇ (f i) x)
+    (hvar : ∀ i x, (∫ s, ‖gradSample i x s - ∇ (f i) x‖ ^ 2 ∂(D i)) ≤ σ ^ 2)
+    (hbound : ∀ i x s, ‖(gradSample i x s).ofLp‖ ≤ G_inf)
+    (hξ_meas : ∀ t k i, Measurable (fun ω ↦ ξ ω t k i)) (hξ_indep : ProbabilityTheory.iIndepFun
+      (fun p : ℕ × ℕ × Fin N ↦ fun ω ↦ ξ ω p.1 p.2.1 p.2.2) P)
     (hξ_ident : ∀ t k i, P.map (fun ω ↦ ξ ω t k i) = D i) (t m : ℕ) :
     Integrable (fun ω ↦ ‖∑ s ∈ Finset.Icc 1 m,
           restartZeroMeanStep sync x0 α β₁ β₂ ε K₀ f gradSample ξ t s ω‖ ^ 2) P ∧
       (∫ ω, ‖∑ s ∈ Finset.Icc 1 m,
           restartZeroMeanStep sync x0 α β₁ β₂ ε K₀ f gradSample ξ t s ω‖ ^ 2 ∂P) ≤
         (m : ℝ) * ((d : ℝ) * σ ^ 2 / ((N : ℝ) * ε ^ 2)) := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
+  induction m with | zero => simp | succ m ih =>
     obtain ⟨ih_int, ih_le⟩ := ih
     have hIcc : Finset.Icc 1 (m + 1) = insert (m + 1) (Finset.Icc 1 m) := by
       ext s; simp only [Finset.mem_Icc, Finset.mem_insert]; omega
@@ -1153,13 +1139,10 @@ theorem restart_momentum_convergence_bound
     (hf_low : ∀ x : EuclideanSpace ℝ (Fin d), f_star ≤ globalObj f x)
     (hsmooth : ∀ i : Fin N, TauCeti.HasLipschitzGrad L (f i) (∇ (f i)))
     (hg_meas : ∀ i : Fin N, Measurable (Function.uncurry (gradSample i)))
-    (hunbiased : ∀ (i : Fin N) (x : EuclideanSpace ℝ (Fin d)),
-      (∫ s, gradSample i x s ∂(D i)) = ∇ (f i) x)
-    (hvar : ∀ (i : Fin N) (x : EuclideanSpace ℝ (Fin d)),
-      (∫ s, ‖gradSample i x s - ∇ (f i) x‖ ^ 2 ∂(D i)) ≤ σ ^ 2)
-    (hbound : ∀ (i : Fin N) (x : EuclideanSpace ℝ (Fin d)) (s : Ξ),
-      ‖(gradSample i x s).ofLp‖ ≤ G_inf) (hξ_meas : ∀ t k i, Measurable (fun ω ↦ ξ ω t k i))
-    (hξ_indep : ProbabilityTheory.iIndepFun
+    (hunbiased : ∀ i x, (∫ s, gradSample i x s ∂(D i)) = ∇ (f i) x)
+    (hvar : ∀ i x, (∫ s, ‖gradSample i x s - ∇ (f i) x‖ ^ 2 ∂(D i)) ≤ σ ^ 2)
+    (hbound : ∀ i x s, ‖(gradSample i x s).ofLp‖ ≤ G_inf)
+    (hξ_meas : ∀ t k i, Measurable (fun ω ↦ ξ ω t k i)) (hξ_indep : ProbabilityTheory.iIndepFun
       (fun p : ℕ × ℕ × Fin N ↦ fun ω ↦ ξ ω p.1 p.2.1 p.2.2) P)
     (hξ_ident : ∀ t k i, P.map (fun ω ↦ ξ ω t k i) = D i) :
     (∫ ω, (1 / ((K₀ : ℝ) * (T : ℝ))) * ∑ t ∈ Finset.range T, ∑ k ∈ Finset.Icc 1 K₀,
@@ -1232,22 +1215,21 @@ theorem restart_momentum_convergence_bound
     rw [hc_eq]; change _ ≤ _ + _ + 2 * L * α ^ 2 * ∑ t ∈ Finset.range T, martTerm t ω at hsum_rnd
     dsimp only [c_lhs, C_const] at hsum_rnd ⊢; linarith
   have hint_grad_sum : Integrable (fun ω ↦ ∑ t ∈ Finset.range T, ∑ k ∈ Finset.Icc 1 K₀,
-      ‖∇ (globalObj f) (barLocalX .restartZero sync x0 α β₁ β₂ ε (fun _ ↦ K₀)
-        (realizedGrad .restartZero sync x0 α β₁ β₂ ε (fun _ ↦ K₀) gradSample (ξ ω)) t k)‖ ^ 2)
-      P := by
+      ‖∇ (globalObj f) (barLocalX .restartZero sync x0 α β₁ β₂ ε (fun _ ↦ K₀) (realizedGrad
+        .restartZero sync x0 α β₁ β₂ ε (fun _ ↦ K₀) gradSample (ξ ω)) t k)‖ ^ 2) P := by
     rw [show (fun ω ↦ ∑ t ∈ Finset.range T, ∑ k ∈ Finset.Icc 1 K₀, ‖∇ (globalObj f) (barLocalX
-          .restartZero sync x0 α β₁ β₂ ε (fun _ ↦ K₀) (realizedGrad .restartZero sync x0 α β₁ β₂ ε
-            (fun _ ↦ K₀) gradSample (ξ ω)) t k)‖ ^ 2) = fun ω ↦ ∑ r ∈ Finset.Icc 1 (K₀ * T),
-          ‖∇ (globalObj f) (flatXBar .restartZero sync x0 α β₁ β₂ ε (fun _ ↦ K₀) (realizedGrad
-            .restartZero sync x0 α β₁ β₂ ε (fun _ ↦ K₀) gradSample (ξ ω)) r)‖ ^ 2
+        .restartZero sync x0 α β₁ β₂ ε (fun _ ↦ K₀) (realizedGrad .restartZero sync x0 α β₁ β₂ ε
+          (fun _ ↦ K₀) gradSample (ξ ω)) t k)‖ ^ 2) = fun ω ↦ ∑ r ∈ Finset.Icc 1 (K₀ * T),
+        ‖∇ (globalObj f) (flatXBar .restartZero sync x0 α β₁ β₂ ε (fun _ ↦ K₀) (realizedGrad
+          .restartZero sync x0 α β₁ β₂ ε (fun _ ↦ K₀) gradSample (ξ ω)) r)‖ ^ 2
       from funext fun ω ↦ (sum_Icc_norm_sq_globalGrad_flatXBar_eq hK₀ _ T).symm]
     exact (integrable_finset_sum_real P (Finset.Icc 1 (K₀ * T)) _ fun r _ ↦
       integrable_norm_sq_globalGrad_flatXBar hN hG hsmooth hg_meas hunbiased hbound hξ_meas r).1
   have hcross_all : ∀ t : ℕ, ∀ s ∈ Finset.Icc 1 K₀,
       Integrable (crossTerm t s) P ∧ (∫ ω, crossTerm t s ω ∂P) = 0 := fun t s hs ↦ by
     have hxt_fac := ((factorsThroughSamples_roundState_x (mom := .restartZero) (sync := sync)
-      (x0 := x0) (α := α) (β₁ := β₁) (β₂ := β₂) (ε := ε) (K := fun _ ↦ K₀)
-      hg_meas ξ t).comp (hasLipschitzGrad_globalObj hN hsmooth).continuous_grad.measurable).mono
+      (x0 := x0) (α := α) (β₁ := β₁) (β₂ := β₂) (ε := ε) (K := fun _ ↦ K₀) hg_meas ξ t).comp
+        (hasLipschitzGrad_globalObj hN hsmooth).continuous_grad.measurable).mono
       (pastSampleSet_mono_k (fun _ ↦ K₀) t (Nat.zero_le (s - 1)))
     have hxt_bd : ∀ ω : Ω, ‖∇ (globalObj f) (roundState .restartZero sync x0 α β₁ β₂ ε
         (fun _ ↦ K₀) (realizedGrad .restartZero sync x0 α β₁ β₂ ε (fun _ ↦ K₀) gradSample
@@ -1256,8 +1238,8 @@ theorem restart_momentum_convergence_bound
       refine Real.sqrt_le_sqrt ?_; rw [mul_pow, Real.sq_sqrt (Nat.cast_nonneg d)]
       exact norm_sq_le_card_mul_sq ((norm_ofLp_le_iff hG).mp (hgrad_bd _))
     obtain ⟨hi, hz⟩ := integral_inner_restartZeroMeanStep_eq_zero (sync := sync) (x0 := x0)
-      (α := α) (β₁ := β₁) (β₂ := β₂) (K₀ := K₀) hN hε hG hsmooth hg_meas hunbiased hbound
-      hξ_meas hξ_indep hξ_ident t (Finset.mem_Icc.mp hs).1 hxt_fac (by positivity) hxt_bd
+      (α := α) (β₁ := β₁) (β₂ := β₂) (K₀ := K₀) hN hε hG hsmooth hg_meas hunbiased hbound hξ_meas
+      hξ_indep hξ_ident t (Finset.mem_Icc.mp hs).1 hxt_fac (by positivity) hxt_bd
     exact ⟨hi.const_mul (- α), (integral_const_mul (- α) _).trans (by rw [hz, mul_zero])⟩
   obtain ⟨hint_cross_tot, hcross_tot_eq⟩ := integrable_finset_sum_real P (Finset.range T)
     (fun t ω ↦ ∑ s ∈ Finset.Icc 1 K₀, crossTerm t s ω) fun t _ ↦
@@ -1278,14 +1260,13 @@ theorem restart_momentum_convergence_bound
       (T : ℝ) * ((K₀ : ℝ) * ((d : ℝ) * σ ^ 2 / ((N : ℝ) * ε ^ 2))) := by
     rw [hmart_tot_eq]; exact (Finset.sum_le_sum fun t _ ↦ (hmart_all t).2).trans_eq
       (by rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul])
-  have hint_rhs := integrable_fun_add
-    (integrable_fun_add (integrable_const C_const) hint_cross_tot)
+  have hint_rhs := integrable_fun_add (integrable_fun_add (integrable_const C_const) hint_cross_tot)
     (hint_mart_tot.const_mul (2 * L * α ^ 2))
   have hexp := integral_mono (hint_grad_sum.const_mul c_lhs) hint_rhs hpt_T
   rw [integral_const_mul, integral_add (integrable_fun_add (integrable_const C_const)
-    hint_cross_tot) (hint_mart_tot.const_mul (2 * L * α ^ 2)), integral_add (integrable_const
-    C_const) hint_cross_tot, integral_const, probReal_univ, one_smul, hcross_tot_zero, add_zero,
-    integral_const_mul] at hexp
+      hint_cross_tot) (hint_mart_tot.const_mul (2 * L * α ^ 2)),
+    integral_add (integrable_const C_const) hint_cross_tot, integral_const, probReal_univ,
+    one_smul, hcross_tot_zero, add_zero, integral_const_mul] at hexp
   have hexp2 : c_lhs * (∫ ω, (∑ t ∈ Finset.range T, ∑ k ∈ Finset.Icc 1 K₀,
       ‖∇ (globalObj f) (barLocalX .restartZero sync x0 α β₁ β₂ ε (fun _ ↦ K₀)
         (realizedGrad .restartZero sync x0 α β₁ β₂ ε (fun _ ↦ K₀) gradSample (ξ ω))
@@ -1308,13 +1289,10 @@ theorem restart_momentum_convergence_bound_flatXBar
     (hf_low : ∀ x : EuclideanSpace ℝ (Fin d), f_star ≤ globalObj f x)
     (hsmooth : ∀ i : Fin N, TauCeti.HasLipschitzGrad L (f i) (∇ (f i)))
     (hg_meas : ∀ i : Fin N, Measurable (Function.uncurry (gradSample i)))
-    (hunbiased : ∀ (i : Fin N) (x : EuclideanSpace ℝ (Fin d)),
-      (∫ s, gradSample i x s ∂(D i)) = ∇ (f i) x)
-    (hvar : ∀ (i : Fin N) (x : EuclideanSpace ℝ (Fin d)),
-      (∫ s, ‖gradSample i x s - ∇ (f i) x‖ ^ 2 ∂(D i)) ≤ σ ^ 2)
-    (hbound : ∀ (i : Fin N) (x : EuclideanSpace ℝ (Fin d)) (s : Ξ),
-      ‖(gradSample i x s).ofLp‖ ≤ G_inf) (hξ_meas : ∀ t k i, Measurable (fun ω ↦ ξ ω t k i))
-    (hξ_indep : ProbabilityTheory.iIndepFun
+    (hunbiased : ∀ i x, (∫ s, gradSample i x s ∂(D i)) = ∇ (f i) x)
+    (hvar : ∀ i x, (∫ s, ‖gradSample i x s - ∇ (f i) x‖ ^ 2 ∂(D i)) ≤ σ ^ 2)
+    (hbound : ∀ i x s, ‖(gradSample i x s).ofLp‖ ≤ G_inf)
+    (hξ_meas : ∀ t k i, Measurable (fun ω ↦ ξ ω t k i)) (hξ_indep : ProbabilityTheory.iIndepFun
       (fun p : ℕ × ℕ × Fin N ↦ fun ω ↦ ξ ω p.1 p.2.1 p.2.2) P)
     (hξ_ident : ∀ t k i, P.map (fun ω ↦ ξ ω t k i) = D i) :
     (∫ ω, (1 / ((K₀ : ℝ) * (T : ℝ))) * ∑ r ∈ Finset.Icc 1 (K₀ * T),
@@ -1341,6 +1319,87 @@ variable {d N : ℕ} {Ω Ξ : Type*} [MeasurableSpace Ω] [MeasurableSpace Ξ]
   {D : Fin N → Measure Ξ} [∀ i, IsProbabilityMeasure (D i)]
   {f : Fin N → EuclideanSpace ℝ (Fin d) → ℝ}
 
+/-- Uniform-in-`(N, K₀, T)` linear speedup for FedLALR with momentum restart
+(`mom = .restartZero`, `4-Analysis.tex:93-105`): `C > 0` depends only on
+`(d, L, G_inf, σ, β₁, ε, Δ₀)` and is explicitly independent of `N`, `K₀`, and `T`. -/
+theorem restart_momentum_linear_speedup_uniform
+    {d : ℕ} {L G_inf σ β₁ β₂ ε Δ₀ : ℝ} (hL : 0 < L) (hβ₁0 : 0 ≤ β₁) (hβ₁1 : β₁ < 1)
+    (hβ₂0 : 0 ≤ β₂) (hβ₂1 : β₂ < 1) (hε : 0 < ε) (hεG : ε ≤ G_inf) (hΔ₀ : 0 ≤ Δ₀) :
+    ∃ C > (0 : ℝ), ∀ {N K₀ : ℕ} {Ω Ξ : Type*} [MeasurableSpace Ω] [MeasurableSpace Ξ]
+      {P : Measure Ω} [IsProbabilityMeasure P] {D : Fin N → Measure Ξ}
+      [∀ i, IsProbabilityMeasure (D i)] {f : Fin N → EuclideanSpace ℝ (Fin d) → ℝ}
+      {sync : SecondMomentSync} {x0 : EuclideanSpace ℝ (Fin d)} {α : ℕ → ℝ} {f_star : ℝ}
+      {gradSample : Fin N → EuclideanSpace ℝ (Fin d) → Ξ → EuclideanSpace ℝ (Fin d)}
+      {ξ : Ω → ℕ → ℕ → Fin N → Ξ}, 0 < N → 0 < K₀ → (∀ x, f_star ≤ globalObj f x) →
+      globalObj f x0 - f_star ≤ Δ₀ → (∀ i, TauCeti.HasLipschitzGrad L (f i) (∇ (f i))) →
+      (∀ i, Measurable (Function.uncurry (gradSample i))) →
+      (∀ i x, (∫ s, gradSample i x s ∂(D i)) = ∇ (f i) x) →
+      (∀ i x, (∫ s, ‖gradSample i x s - ∇ (f i) x‖ ^ 2 ∂(D i)) ≤ σ ^ 2) →
+      (∀ i x s, ‖(gradSample i x s).ofLp‖ ≤ G_inf) →
+      (∀ t k i, Measurable (fun ω ↦ ξ ω t k i)) →
+      ProbabilityTheory.iIndepFun (fun p : ℕ × ℕ × Fin N ↦ fun ω ↦ ξ ω p.1 p.2.1 p.2.2) P →
+      (∀ t k i, P.map (fun ω ↦ ξ ω t k i) = D i) →
+      (∀ T, α T = min (Real.sqrt ((N : ℝ) / ((K₀ : ℝ) * (T : ℝ)))) (3 * ε / (20 * L))) →
+      ∃ T₀ : ℕ, ∀ T : ℕ, T₀ ≤ T →
+        (∫ ω, (1 / ((K₀ : ℝ) * (T : ℝ))) * ∑ t ∈ Finset.range T, ∑ k ∈ Finset.Icc 1 K₀,
+            ‖∇ (globalObj f) (barLocalX .restartZero sync x0 (α T) β₁ β₂ ε (fun _ ↦ K₀)
+              (realizedGrad .restartZero sync x0 (α T) β₁ β₂ ε (fun _ ↦ K₀)
+                gradSample (ξ ω)) t k)‖ ^ 2 ∂P) ≤
+          C / Real.sqrt ((N : ℝ) * (K₀ : ℝ) * (T : ℝ)) := by
+  have hG_pos : 0 < G_inf := hε.trans_le hεG; have h1β : 0 < 1 - β₁ := sub_pos.mpr hβ₁1
+  let C : ℝ :=
+    4 * G_inf * Δ₀ / (1 - β₁) + 8 * G_inf * L * (d : ℝ) * σ ^ 2 / ((1 - β₁) * ε ^ 2) + 1
+  refine ⟨C, by positivity, fun {N K₀ Ω Ξ _ _ P _ D _ f sync x0 α f_star gradSample ξ} hN hK₀
+      hf_low hΔ hsmooth hg_meas hunbiased hvar hbound hξ_meas hξ_indep hξ_ident hα ↦ ?_⟩
+  have hN_pos : (0 : ℝ) < N := Nat.cast_pos.mpr hN
+  have hK₀_pos : (0 : ℝ) < K₀ := Nat.cast_pos.mpr hK₀
+  set B_min : ℝ := min (3 * ε / (20 * L)) (ε / (4 * (K₀ : ℝ) * L))
+  have hB_pos : 0 < B_min := lt_min (by positivity) (by positivity)
+  set C₁ : ℝ := 4 * G_inf * (globalObj f x0 - f_star) / (1 - β₁) +
+    8 * G_inf * L * (d : ℝ) * σ ^ 2 / ((1 - β₁) * ε ^ 2)
+  let R : ℕ → ℝ := fun T ↦ ∫ ω, (1 / ((K₀ : ℝ) * (T : ℝ))) * ∑ t ∈ Finset.range T,
+    ∑ k ∈ Finset.Icc 1 K₀, ‖∇ (globalObj f) (barLocalX .restartZero sync x0 (α T) β₁ β₂ ε
+      (fun _ ↦ K₀) (realizedGrad .restartZero sync x0 (α T) β₁ β₂ ε (fun _ ↦ K₀) gradSample
+        (ξ ω)) t k)‖ ^ 2 ∂P
+  have hev := const_bound_eventually_le_inv_sqrt hN hK₀ (R := R) (C₁ := C₁)
+    (C₂ := 4 * L ^ 2 * (K₀ : ℝ) ^ 2 * (d : ℝ) * G_inf ^ 3 / ((1 - β₁) * ε ^ 3))
+    (C₃ := 2 * (K₀ : ℝ) * G_inf ^ 3 * (d : ℝ) * (G_inf ^ 2 - ε ^ 2) / ((1 - β₁) * ε ^ 3))
+    (C₄ := L * (K₀ : ℝ) ^ 2 * G_inf ^ 3 * (d : ℝ) * (G_inf ^ 2 - ε ^ 2) ^ 2 /
+      ((N : ℝ) * (1 - β₁) * ε ^ 6))
+    (eventually_atTop.mpr ⟨max 1 ⌈(N : ℝ) / ((K₀ : ℝ) * B_min ^ 2)⌉₊, fun T hT ↦ ?_⟩) zero_lt_one
+  · rcases eventually_atTop.mp hev with ⟨T₀, hT₀⟩
+    have hC1_le : C₁ + 1 ≤ C := by dsimp only [C₁, C]; gcongr
+    exact ⟨T₀, fun T hT ↦ (hT₀ T hT).trans (div_le_div_of_nonneg_right hC1_le (Real.sqrt_nonneg _))⟩
+  · have hT_pos : 0 < T := lt_of_lt_of_le zero_lt_one ((le_max_left 1 _).trans hT)
+    have hquot_le : (N : ℝ) / ((K₀ : ℝ) * (T : ℝ)) ≤ B_min ^ 2 := by
+      rw [div_le_iff₀ (by positivity)]
+      have h1 := (div_le_iff₀ (by positivity : 0 < (K₀ : ℝ) * B_min ^ 2)).mp
+        ((Nat.le_ceil _).trans (Nat.cast_le.mpr ((le_max_right 1 _).trans hT)))
+      linarith [show (T : ℝ) * ((K₀ : ℝ) * B_min ^ 2) = B_min ^ 2 * ((K₀ : ℝ) * (T : ℝ)) by ring]
+    have hsqrt_le := (Real.sqrt_le_sqrt hquot_le).trans_eq (Real.sqrt_sq hB_pos.le)
+    have hα_eq : α T = Real.sqrt ((N : ℝ) / ((K₀ : ℝ) * (T : ℝ))) := by
+      rw [hα T]; exact min_eq_left (hsqrt_le.trans (min_le_left _ _))
+    have hα_pos : 0 < α T := by rw [hα_eq]; exact Real.sqrt_pos.mpr (by positivity)
+    have hα_step : 4 * (K₀ : ℝ) * L * (α T) ≤ ε := by
+      linarith [(le_div_iff₀ (by positivity : 0 < 4 * (K₀ : ℝ) * L)).mp
+        (hα_eq.le.trans (hsqrt_le.trans (min_le_right _ _)))]
+    refine (restart_momentum_convergence_bound hN hK₀ hT_pos hα_pos hα_step hβ₁0 hβ₁1 hβ₂0 hβ₂1 hε
+      hεG hf_low hsmooth hg_meas hunbiased hvar hbound hξ_meas hξ_indep hξ_ident).trans_eq ?_
+    set sN := Real.sqrt (N : ℝ); set sKT := Real.sqrt ((K₀ : ℝ) * (T : ℝ))
+    have hsN_pos : 0 < sN := Real.sqrt_pos.mpr hN_pos
+    have hsKT_pos : 0 < sKT := Real.sqrt_pos.mpr (by positivity)
+    have hrpow : ((N : ℝ) / ((K₀ : ℝ) * (T : ℝ))) ^ (3 / 2 : ℝ) =
+        ((N : ℝ) / ((K₀ : ℝ) * (T : ℝ))) * (sN / sKT) := by
+      rw [show (3 / 2 : ℝ) = 1 + (1 / 2 : ℝ) by norm_num, Real.rpow_add (by positivity),
+        Real.rpow_one, ← Real.sqrt_eq_rpow, Real.sqrt_div hN_pos.le]
+    rw [show Real.sqrt ((N : ℝ) * (K₀ : ℝ) * (T : ℝ)) = sN * sKT by
+        rw [mul_assoc, Real.sqrt_mul hN_pos.le], hrpow,
+      show (α T) ^ 2 = (N : ℝ) / ((K₀ : ℝ) * (T : ℝ)) by rw [hα_eq, Real.sq_sqrt (by positivity)],
+      show α T = sN / sKT by rw [hα_eq, Real.sqrt_div hN_pos.le], ← Real.sq_sqrt hN_pos.le,
+      show (T : ℝ) = sKT ^ 2 / (K₀ : ℝ) by
+        field_simp [hK₀_pos.ne']; rw [Real.sq_sqrt (by positivity)]; ring]
+    dsimp only [C₁, sN]; field_simp [hsN_pos.ne', hsKT_pos.ne', hK₀_pos.ne', h1β.ne', hε.ne']
+
 /-- Unconditional `O(1 / √(N K₀ T))` linear speedup for FedLALR with momentum restart
 (`mom = .restartZero`) under `α T = min (√(N / (K₀ T))) (3 ε / (20 L))`, unified across both
 `sync = .average` and `sync = .maximize`. -/
@@ -1353,13 +1412,10 @@ theorem restart_momentum_linear_speedup
     (hf_low : ∀ x : EuclideanSpace ℝ (Fin d), f_star ≤ globalObj f x)
     (hsmooth : ∀ i : Fin N, TauCeti.HasLipschitzGrad L (f i) (∇ (f i)))
     (hg_meas : ∀ i : Fin N, Measurable (Function.uncurry (gradSample i)))
-    (hunbiased : ∀ (i : Fin N) (x : EuclideanSpace ℝ (Fin d)),
-      (∫ s, gradSample i x s ∂(D i)) = ∇ (f i) x)
-    (hvar : ∀ (i : Fin N) (x : EuclideanSpace ℝ (Fin d)),
-      (∫ s, ‖gradSample i x s - ∇ (f i) x‖ ^ 2 ∂(D i)) ≤ σ ^ 2)
-    (hbound : ∀ (i : Fin N) (x : EuclideanSpace ℝ (Fin d)) (s : Ξ),
-      ‖(gradSample i x s).ofLp‖ ≤ G_inf) (hξ_meas : ∀ t k i, Measurable (fun ω ↦ ξ ω t k i))
-    (hξ_indep : ProbabilityTheory.iIndepFun
+    (hunbiased : ∀ i x, (∫ s, gradSample i x s ∂(D i)) = ∇ (f i) x)
+    (hvar : ∀ i x, (∫ s, ‖gradSample i x s - ∇ (f i) x‖ ^ 2 ∂(D i)) ≤ σ ^ 2)
+    (hbound : ∀ i x s, ‖(gradSample i x s).ofLp‖ ≤ G_inf)
+    (hξ_meas : ∀ t k i, Measurable (fun ω ↦ ξ ω t k i)) (hξ_indep : ProbabilityTheory.iIndepFun
       (fun p : ℕ × ℕ × Fin N ↦ fun ω ↦ ξ ω p.1 p.2.1 p.2.2) P)
     (hξ_ident : ∀ t k i, P.map (fun ω ↦ ξ ω t k i) = D i)
     (hα : ∀ T : ℕ, α T = min (Real.sqrt ((N : ℝ) / ((K₀ : ℝ) * (T : ℝ)))) (3 * ε / (20 * L))) :
@@ -1368,59 +1424,15 @@ theorem restart_momentum_linear_speedup
           (realizedGrad .restartZero sync x0 (α T) β₁ β₂ ε (fun _ ↦ K₀) gradSample (ξ ω))
           t k)‖ ^ 2 ∂P)
       =O[Filter.atTop] (fun T : ℕ ↦ 1 / Real.sqrt ((N : ℝ) * (K₀ : ℝ) * (T : ℝ))) := by
-  have hN_pos : (0 : ℝ) < N := Nat.cast_pos.mpr hN
-  have hK₀_pos : (0 : ℝ) < K₀ := Nat.cast_pos.mpr hK₀
-  set B_min : ℝ := min (3 * ε / (20 * L)) (ε / (4 * (K₀ : ℝ) * L))
-  have hB_pos : 0 < B_min := lt_min (by positivity) (by positivity)
-  set T₀ : ℕ := max 1 ⌈(N : ℝ) / ((K₀ : ℝ) * B_min ^ 2)⌉₊
-  set C₁ : ℝ := 4 * G_inf * (globalObj f x0 - f_star) / (1 - β₁) +
-    8 * G_inf * L * (d : ℝ) * σ ^ 2 / ((1 - β₁) * ε ^ 2)
-  set C₂ : ℝ := 4 * L ^ 2 * (K₀ : ℝ) ^ 2 * (d : ℝ) * G_inf ^ 3 / ((1 - β₁) * ε ^ 3)
-  set C₃ : ℝ := 2 * (K₀ : ℝ) * G_inf ^ 3 * (d : ℝ) * (G_inf ^ 2 - ε ^ 2) / ((1 - β₁) * ε ^ 3)
-  set C₄ : ℝ := L * (K₀ : ℝ) ^ 2 * G_inf ^ 3 * (d : ℝ) * (G_inf ^ 2 - ε ^ 2) ^ 2 /
-    ((N : ℝ) * (1 - β₁) * ε ^ 6)
-  refine const_bound_isBigO_inv_sqrt hN hK₀ (C₁ := C₁) (C₂ := C₂) (C₃ := C₃) (C₄ := C₄)
-    (Filter.Eventually.of_forall fun _ ↦ integral_nonneg fun _ ↦ mul_nonneg (by positivity)
-      (Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _))
-    (eventually_atTop.mpr ⟨T₀, fun T hT ↦ ?_⟩)
-  have hT_pos_nat : 0 < T := lt_of_lt_of_le zero_lt_one ((le_max_left 1 _).trans hT)
-  have hT_ceil : (N : ℝ) / ((K₀ : ℝ) * B_min ^ 2) ≤ (T : ℝ) :=
-    (Nat.le_ceil _).trans (Nat.cast_le.mpr ((le_max_right 1 _).trans hT))
-  have hquot_le : (N : ℝ) / ((K₀ : ℝ) * (T : ℝ)) ≤ B_min ^ 2 := by
-    rw [div_le_iff₀ (by positivity)]
-    have h1 := (div_le_iff₀ (by positivity : 0 < (K₀ : ℝ) * B_min ^ 2)).mp hT_ceil
-    linarith [show (T : ℝ) * ((K₀ : ℝ) * B_min ^ 2) = B_min ^ 2 * ((K₀ : ℝ) * (T : ℝ)) by ring]
-  have hsqrt_le : Real.sqrt ((N : ℝ) / ((K₀ : ℝ) * (T : ℝ))) ≤ B_min := by
-    have hs := Real.sqrt_le_sqrt hquot_le; rwa [Real.sqrt_sq hB_pos.le] at hs
-  have hα_eq : α T = Real.sqrt ((N : ℝ) / ((K₀ : ℝ) * (T : ℝ))) := by
-    rw [hα T]; exact min_eq_left (hsqrt_le.trans (min_le_left _ _))
-  have hα_pos : 0 < α T := by rw [hα_eq]; exact Real.sqrt_pos.mpr (by positivity)
-  have hα_step : 4 * (K₀ : ℝ) * L * (α T) ≤ ε := by
-    have hle : α T ≤ ε / (4 * (K₀ : ℝ) * L) := by
-      rw [hα_eq]; exact hsqrt_le.trans (min_le_right _ _)
-    linarith [(le_div_iff₀ (by positivity : 0 < 4 * (K₀ : ℝ) * L)).mp hle]
-  refine (restart_momentum_convergence_bound (sync := sync) (x0 := x0) (α := α T) (β₁ := β₁)
-    (β₂ := β₂) (ε := ε) (L := L) (G_inf := G_inf) (σ := σ) (f_star := f_star) (K₀ := K₀) (P := P)
-    (D := D) (f := f) (gradSample := gradSample) (ξ := ξ) hN hK₀ hT_pos_nat hα_pos hα_step hβ₁0
-    hβ₁1 hβ₂0 hβ₂1 hε hεG hf_low hsmooth hg_meas hunbiased hvar hbound hξ_meas hξ_indep
-    hξ_ident).trans_eq ?_
-  set sN := Real.sqrt (N : ℝ); set sKT := Real.sqrt ((K₀ : ℝ) * (T : ℝ))
-  have hsN_pos : 0 < sN := Real.sqrt_pos.mpr hN_pos
-  have hsKT_pos : 0 < sKT := Real.sqrt_pos.mpr (by positivity)
-  have hsN_sq : sN ^ 2 = (N : ℝ) := Real.sq_sqrt hN_pos.le
-  have hsKT_sq : sKT ^ 2 = (K₀ : ℝ) * (T : ℝ) := Real.sq_sqrt (by positivity)
-  have hrpow : ((N : ℝ) / ((K₀ : ℝ) * (T : ℝ))) ^ (3 / 2 : ℝ) =
-      ((N : ℝ) / ((K₀ : ℝ) * (T : ℝ))) * (sN / sKT) := by
-    rw [show (3 / 2 : ℝ) = 1 + (1 / 2 : ℝ) by norm_num, Real.rpow_add (by positivity),
-      Real.rpow_one, ← Real.sqrt_eq_rpow, Real.sqrt_div hN_pos.le]
-  have h1β_ne : 1 - β₁ ≠ 0 := (sub_pos.mpr hβ₁1).ne'
-  rw [show Real.sqrt ((N : ℝ) * (K₀ : ℝ) * (T : ℝ)) = sN * sKT by
-      rw [mul_assoc, Real.sqrt_mul hN_pos.le], hrpow,
-    show (α T) ^ 2 = (N : ℝ) / ((K₀ : ℝ) * (T : ℝ)) by rw [hα_eq, Real.sq_sqrt (by positivity)],
-    show α T = sN / sKT by rw [hα_eq, Real.sqrt_div hN_pos.le]]
-  dsimp only [C₁, C₂, C₃, C₄]; rw [← hsN_sq, show (T : ℝ) = sKT ^ 2 / (K₀ : ℝ) by
-    field_simp [hK₀_pos.ne']; linarith [hsKT_sq]]
-  field_simp [hsN_pos.ne', hsKT_pos.ne', hK₀_pos.ne', h1β_ne, hε.ne']
+  obtain ⟨C, _, hU⟩ := restart_momentum_linear_speedup_uniform (d := d) hL hβ₁0 hβ₁1 hβ₂0 hβ₂1 hε
+    hεG (sub_nonneg.mpr (hf_low x0))
+  obtain ⟨T₀, hT₀⟩ := hU hN hK₀ hf_low le_rfl hsmooth hg_meas hunbiased hvar hbound hξ_meas
+    hξ_indep hξ_ident hα
+  refine isBigO_iff.mpr ⟨C, eventually_atTop.mpr ⟨T₀, fun T hT ↦ ?_⟩⟩
+  rw [Real.norm_of_nonneg (integral_nonneg fun _ ↦ mul_nonneg (by positivity)
+      (Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)),
+    Real.norm_of_nonneg (by positivity)]
+  exact (hT₀ T hT).trans_eq (mul_one_div _ _).symm
 
 /-- Flattened-trajectory (`flatXBar`) form of `restart_momentum_linear_speedup` over
 `Finset.Icc 1 (K₀ * T)`. -/
@@ -1433,13 +1445,10 @@ theorem restart_momentum_linear_speedup_flatXBar
     (hf_low : ∀ x : EuclideanSpace ℝ (Fin d), f_star ≤ globalObj f x)
     (hsmooth : ∀ i : Fin N, TauCeti.HasLipschitzGrad L (f i) (∇ (f i)))
     (hg_meas : ∀ i : Fin N, Measurable (Function.uncurry (gradSample i)))
-    (hunbiased : ∀ (i : Fin N) (x : EuclideanSpace ℝ (Fin d)),
-      (∫ s, gradSample i x s ∂(D i)) = ∇ (f i) x)
-    (hvar : ∀ (i : Fin N) (x : EuclideanSpace ℝ (Fin d)),
-      (∫ s, ‖gradSample i x s - ∇ (f i) x‖ ^ 2 ∂(D i)) ≤ σ ^ 2)
-    (hbound : ∀ (i : Fin N) (x : EuclideanSpace ℝ (Fin d)) (s : Ξ),
-      ‖(gradSample i x s).ofLp‖ ≤ G_inf) (hξ_meas : ∀ t k i, Measurable (fun ω ↦ ξ ω t k i))
-    (hξ_indep : ProbabilityTheory.iIndepFun
+    (hunbiased : ∀ i x, (∫ s, gradSample i x s ∂(D i)) = ∇ (f i) x)
+    (hvar : ∀ i x, (∫ s, ‖gradSample i x s - ∇ (f i) x‖ ^ 2 ∂(D i)) ≤ σ ^ 2)
+    (hbound : ∀ i x s, ‖(gradSample i x s).ofLp‖ ≤ G_inf)
+    (hξ_meas : ∀ t k i, Measurable (fun ω ↦ ξ ω t k i)) (hξ_indep : ProbabilityTheory.iIndepFun
       (fun p : ℕ × ℕ × Fin N ↦ fun ω ↦ ξ ω p.1 p.2.1 p.2.2) P)
     (hξ_ident : ∀ t k i, P.map (fun ω ↦ ξ ω t k i) = D i)
     (hα : ∀ T : ℕ, α T = min (Real.sqrt ((N : ℝ) / ((K₀ : ℝ) * (T : ℝ)))) (3 * ε / (20 * L))) :
@@ -1468,16 +1477,11 @@ theorem witness_restart_momentum_linear_speedup
             (realizedGrad .restartZero sync x0 (α T) (1 / 2) (1 / 2) (1 / 4) (fun _ ↦ K₀)
               witnessGradSample (witnessStream ω)) t k)‖ ^ 2 ∂witnessMeasure)
       =O[Filter.atTop] (fun T : ℕ ↦ 1 / Real.sqrt ((2 : ℝ) * (K₀ : ℝ) * (T : ℝ))) := by
-  intro α
-  simpa only [Nat.cast_ofNat] using
-    restart_momentum_linear_speedup (N := 2) (d := 2) (P := witnessMeasure) (D := witnessDist)
-      (f := witnessObj) (sync := sync) (x0 := x0) (α := α) (β₁ := 1 / 2) (β₂ := 1 / 2)
-      (ε := 1 / 4) (L := 1 / 4) (G_inf := 1 / 2) (σ := 1 / 4) (f_star := 0) (K₀ := K₀)
-      (gradSample := witnessGradSample) (ξ := witnessStream)
-      (by decide) hK₀ (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-      (by norm_num) (by norm_num) witnessObj_globalObj_nonneg hasLipschitzGrad_witnessObj
-      measurable_witnessGradSample integral_witnessGradSample
-      (fun i x ↦ (variance_witnessGradSample_le_and_ne_zero i x).1)
+  intro α; simpa only [Nat.cast_ofNat] using
+    restart_momentum_linear_speedup (N := 2) (d := 2) (f_star := 0) (by decide) hK₀ (by norm_num)
+      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+      witnessObj_globalObj_nonneg hasLipschitzGrad_witnessObj measurable_witnessGradSample
+      integral_witnessGradSample (fun i x ↦ (variance_witnessGradSample_le_and_ne_zero i x).1)
       norm_ofLp_witnessGradSample_le measurable_witnessStream iIndepFun_witnessStream
       map_witnessStream (fun _ ↦ rfl)
 

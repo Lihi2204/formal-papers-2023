@@ -5,11 +5,21 @@ Authors: The Formal Papers contributors
 -/
 module
 
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Sergii Favorov, "Generalized Fourier
+   quasicrystals and almost periodic sets", arXiv:2308.07585v1,
+   https://arxiv.org/abs/2308.07585. Public domain dedication under CC0 1.0
+   (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
+   https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
+   Lean 4; no endorsement by the original authors is implied. See README.md.
+-/
+
 public import Mathlib.Analysis.Analytic.Order
 public import Papers.arxiv_2308_07585.EntireAP
 public import Papers.arxiv_2308_07585.FavorovLemmas
 public import Papers.arxiv_2308_07585.MeasureAP
 
+import Mathlib.Analysis.Complex.AbsMax
 import Mathlib.Analysis.Complex.CauchyIntegral
 import Mathlib.Analysis.Normed.Module.MultipliableUniformlyOn
 import Mathlib.Analysis.PSeries
@@ -18,20 +28,21 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 /-!
 # Spectral Criterion for Zero Sets of Almost Periodic Entire Functions of Exponential Type
 
-Formalization of Theorem 3 and Corollary 2 from Section 3 of
-S. Yu. Favorov, *"Generalized Fourier quasicrystals and almost periodic sets"* (`arXiv:2308.07585`):
+Formalization of Theorem 3 and Corollary 2 from Section 3 of S. Yu. Favorov,
+*"Generalized Fourier quasicrystals and almost periodic sets"* (`arXiv:2308.07585v1`):
 
 1. **Circle lower bound on the canonical product (`canonicalProduct_exists_circle_lower_bound`)**:
    using uniform unit-interval counting bounds and spacing on `[R, R + 1]`, `‖canonicalProduct a z‖`
    satisfies `Real.exp (-c * r) ≤ ‖canonicalProduct a z‖` on a circle `‖z‖ = r` in every radial
    interval `[R, R + 1]` (`R ≥ R₀`).
-2. **Theorem 3 (`\label{T3}`, `theorem3_canonicalProduct_isEntireAP`,
+2. **Theorem 3 (`main.tex:526-529`, `theorem3_canonicalProduct_isEntireAP`,
    `theorem3_entireAP_exp_type_iff`)**:
    under the standing Fourier-quasicrystal hypotheses (`0 ∉ A`), `A` is the zero set (with
    multiplicities) of an entire almost periodic function of exponential type if and only if the
-   small-frequency exponential `smallFreqExponent Γ b` is uniformly bounded on `ℝ`; when this holds,
-   `canonicalProduct a` itself is an almost periodic entire function of exponential type.
-3. **Corollary 2 (`\label{C2}`, `corollary2_canonicalProduct_isEntireAP`,
+   small-frequency exponential `smallFreqExponent Γ b` is uniformly bounded on `ℝ`; when this holds
+   for a monotone enumeration `a`, `canonicalProduct a` itself is an almost periodic entire function
+   of exponential type.
+3. **Corollary 2 (`main.tex:555-557`, `corollary2_canonicalProduct_isEntireAP`,
    `corollary2_entireAP_exp_type_of_summable`)**:
    if `∑_{γ ∈ Γ ∩ (0, 1)} ‖b γ‖ / γ < ∞`, then `smallFreqExponent Γ b` is uniformly bounded on `ℝ`
    and `A` is the zero set of an almost periodic entire function of exponential type.
@@ -45,7 +56,7 @@ S. Yu. Favorov, *"Generalized Fourier quasicrystals and almost periodic sets"* (
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2308.07585`):
+* `main.tex` (`arXiv:2308.07585v1`, `main.tex:526-529,555-557`):
   Theorem 3 and Corollary 2.
 -/
 
@@ -1374,24 +1385,35 @@ theorem theorem3_canonicalProduct_isEntireAP {a : ℤ → ℝ} {Γ : Set ℝ} {b
     canonicalProduct_analyticOrderAt ha hmono hzero⟩
 
 /-- **Spectral criterion for zero sets of entire almost periodic functions of exponential type**:
-for a monotone multiset `a : ℤ → ℝ` (`0 ∉ A`) with pure-point tempered distributional Fourier
-transform `∑_{γ ∈ Γ} b_γ δ_γ`, `A` is the zero set (with exact analytic multiplicities) of some
-entire almost periodic function of exponential type if and only if `smallFreqExponent Γ b` is
-uniformly bounded on `ℝ`. -/
+for any multiset `a : ℤ → ℝ` (`0 ∉ A`) whose counting measure `μ_A` has pure-point tempered
+distributional Fourier transform `∑_{γ ∈ Γ} b_γ δ_γ`, `A` is the zero set (with exact analytic
+multiplicities) of some entire almost periodic function of exponential type if and only if
+`smallFreqExponent Γ b` is uniformly bounded on `ℝ`. -/
 theorem theorem3_entireAP_exp_type_iff {a : ℤ → ℝ} {Γ : Set ℝ} {b : ℝ → ℂ}
-    (hmono : Monotone a) (hzero : ∀ n : ℤ, a n ≠ 0)
+    (hzero : ∀ n : ℤ, a n ≠ 0)
     (hft : IsPurePointTemperedFourier a Γ b) :
     (∃ G : ℂ → ℂ, IsEntireAlmostPeriodic G ∧
         (∃ C₁ C₂ : ℝ, 0 ≤ C₁ ∧ 0 ≤ C₂ ∧ ∀ z : ℂ, ‖G z‖ ≤ C₁ * Real.exp (C₂ * ‖z‖)) ∧
         (∀ z : ℂ, G z = 0 ↔ ∃ n : ℤ, z = (a n : ℂ)) ∧
         (∀ x : ℝ, analyticOrderAt G (x : ℂ) = (multisetCount a {x} : ℕ∞))) ↔
       (∃ B : ℝ, ∀ x : ℝ, ‖smallFreqExponent Γ b (x : ℂ)‖ ≤ B) := by
+  have ha : IsAlmostPeriodicMultiset a := favorov2019_lemma1 hft
+  obtain ⟨π, hmono⟩ := ha.exists_perm_monotone
+  have hzero' : ∀ n : ℤ, (a ∘ π) n ≠ 0 := fun n ↦ hzero (π n)
+  have hft' : IsPurePointTemperedFourier (a ∘ π) Γ b :=
+    (isPurePointTemperedFourier_comp_perm π).2 hft
   constructor
   · rintro ⟨G, hG_ap, hG_exp, hG_zeros, hG_ord⟩
-    exact smallFreqExponent_real_bound_of_entireAP (favorov2019_lemma1 hft) hmono hzero hft
-      hG_ap hG_exp hG_zeros hG_ord
+    refine smallFreqExponent_real_bound_of_entireAP (favorov2019_lemma1 hft') hmono hzero' hft'
+      hG_ap hG_exp (fun z ↦ ?_) (fun x ↦ ?_)
+    · rw [hG_zeros]; exact ⟨fun ⟨n, hn⟩ ↦ ⟨π.symm n, by simp [hn]⟩, fun ⟨n, hn⟩ ↦ ⟨π n, hn⟩⟩
+    · rw [hG_ord, multisetCount_comp_perm]
   · intro hg
-    exact ⟨canonicalProduct a, theorem3_canonicalProduct_isEntireAP hmono hzero hft hg⟩
+    obtain ⟨hGap, hGexp, hGz, hGord⟩ :=
+      theorem3_canonicalProduct_isEntireAP hmono hzero' hft' hg
+    refine ⟨canonicalProduct (a ∘ π), hGap, hGexp, fun z ↦ ?_, fun x ↦ ?_⟩
+    · rw [hGz]; exact ⟨fun ⟨n, hn⟩ ↦ ⟨π n, hn⟩, fun ⟨n, hn⟩ ↦ ⟨π.symm n, by simp [hn]⟩⟩
+    · rw [hGord, multisetCount_comp_perm]
 
 /-- If `∑_{γ ∈ Γ ∩ (0, 1)} ‖b γ‖ / γ < ∞` for a monotone multiset `a : ℤ → ℝ` (`0 ∉ A`) with
 pure-point tempered distributional Fourier transform `∑_{γ ∈ Γ} b_γ δ_γ`, then the canonical
@@ -1438,18 +1460,30 @@ theorem corollary2_canonicalProduct_isEntireAP {a : ℤ → ℝ} {Γ : Set ℝ} 
     _ = 2 * ∑' γ : {γ : ℝ // γ ∈ Γ ∩ Ioo 0 1}, ‖b γ.1‖ / γ.1 := tsum_mul_left
 
 /-- **Sufficient summability criterion for almost periodic zero sets**: if
-`∑_{γ ∈ Γ ∩ (0, 1)} ‖b γ‖ / γ < ∞` for a monotone multiset `a : ℤ → ℝ` (`0 ∉ A`) with pure-point
+`∑_{γ ∈ Γ ∩ (0, 1)} ‖b γ‖ / γ < ∞` for a multiset `a : ℤ → ℝ` (`0 ∉ A`) with pure-point
 tempered distributional Fourier transform `∑_{γ ∈ Γ} b_γ δ_γ`, then `A` is the zero set (with
 exact analytic multiplicities) of an entire almost periodic function of exponential type. -/
 theorem corollary2_entireAP_exp_type_of_summable {a : ℤ → ℝ} {Γ : Set ℝ} {b : ℝ → ℂ}
-    (hmono : Monotone a) (hzero : ∀ n : ℤ, a n ≠ 0)
+    (hzero : ∀ n : ℤ, a n ≠ 0)
     (hft : IsPurePointTemperedFourier a Γ b)
     (hsum : Summable fun γ : {γ : ℝ // γ ∈ Γ ∩ Ioo 0 1} ↦ ‖b γ.1‖ / γ.1) :
     ∃ G : ℂ → ℂ, IsEntireAlmostPeriodic G ∧
       (∃ C₁ C₂ : ℝ, 0 ≤ C₁ ∧ 0 ≤ C₂ ∧ ∀ z : ℂ, ‖G z‖ ≤ C₁ * Real.exp (C₂ * ‖z‖)) ∧
       (∀ z : ℂ, G z = 0 ↔ ∃ n : ℤ, z = (a n : ℂ)) ∧
-      (∀ x : ℝ, analyticOrderAt G (x : ℂ) = (multisetCount a {x} : ℕ∞)) :=
-  ⟨canonicalProduct a, corollary2_canonicalProduct_isEntireAP hmono hzero hft hsum⟩
+      (∀ x : ℝ, analyticOrderAt G (x : ℂ) = (multisetCount a {x} : ℕ∞)) := by
+  have ha : IsAlmostPeriodicMultiset a := favorov2019_lemma1 hft
+  obtain ⟨π, hmono⟩ := ha.exists_perm_monotone
+  have hzero' : ∀ n : ℤ, (a ∘ π) n ≠ 0 := fun n ↦ hzero (π n)
+  have hft' : IsPurePointTemperedFourier (a ∘ π) Γ b :=
+    (isPurePointTemperedFourier_comp_perm π).2 hft
+  obtain ⟨hGap, hGexp, hGz, hGord⟩ :=
+    corollary2_canonicalProduct_isEntireAP hmono hzero' hft' hsum
+  refine ⟨canonicalProduct (a ∘ π), hGap, hGexp, ?_, ?_⟩
+  · intro z
+    rw [hGz]
+    exact ⟨fun ⟨n, hn⟩ ↦ ⟨π n, hn⟩, fun ⟨n, hn⟩ ↦ ⟨π.symm n, by simp [hn]⟩⟩
+  · intro x
+    rw [hGord, multisetCount_comp_perm]
 
 end
 

@@ -57,14 +57,14 @@ sequence.
 ## Source correspondence
 
 Coverage of `main.tex` (`arXiv:2311.17580v1`):
-- Section 1.1 (`\label{section_scaling_entropy}`, lines 233–241):
+- Section 1.1 (lines 233–241):
   - Definition 5 (lines 233–236): `MeasureTheory.scalingEntropy`,
     `MeasureTheory.scalingEntropy_eq_scalingClassOf`.
   - Equation (5) (lines 238–241): `MeasureTheory.one_le_scalingEntropy`,
     `MeasureTheory.one_le_scalingEntropy_of_isEssentiallyFree`,
     `MeasureTheory.scalingDominates_scalingEntropyFun_card`, `MeasureTheory.scalingEntropy_le_card`.
 - Section 1.2 (`lines 248–254`):
-  - Definition 6 (`\label{definition_gap}`, lines 250–253) and Følner-sequence independence:
+  - Definition 6 (lines 250–253) and Følner-sequence independence:
     `MeasureTheory.HasScalingEntropyGap`, `MeasureTheory.HasScalingEntropyGapGroup`,
     `MeasureTheory.hasScalingEntropyGap_iff_of_isFoelnerSeq`,
     `MeasureTheory.hasScalingEntropyGapGroup_iff_forall_isFoelnerSeq`.
@@ -74,7 +74,7 @@ Coverage of `main.tex` (`arXiv:2311.17580v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 open Set Filter Function MeasureTheory
 open scoped ENNReal Pointwise Topology symmDiff
@@ -132,6 +132,7 @@ theorem scalingEntropy_eq_of_measurableEquiv {G X Y : Type*} [Group G]
     obtain ⟨k, hk⟩ := (isAdmissibleSemimetric_stdBorelMetric ν).exists_isEpsEntropyCover hε
     exact ⟨k, (isEpsEntropyCover_pullback_iff e he (stdBorelMetric Y) ε k).mpr hk⟩
   have hω_gen : IsGeneratingSemimetric G μ ω := by
+    rw [isGeneratingSemimetric_iff]
     refine ⟨hω_meas, Set.univ, MeasurableSet.univ, by simp, fun x _ y _ hxy ↦ ?_⟩
     exact ⟨1, by simpa [ω, one_smul] using stdBorelMetric_pos_iff.mpr (e.injective.ne hxy)⟩
   rw [scalingEntropy_eq_scalingClassOf μ hF hω_sum hω_adm hω_gen, scalingEntropy_def,
@@ -150,8 +151,9 @@ private theorem scalingDominates_scalingEntropyFun_card_of_le_one
     (F : ℕ → Finset G) (hF : ∀ n, (F n).Nonempty)
     {ρ : X → X → ℝ} (hadm : IsAdmissibleSemimetric μ ρ) (hle : ∀ x y, ρ x y ≤ 1) :
     scalingDominates (scalingEntropyFun μ F ρ) (fun n _ ↦ ((F n).card : ℝ)) := by
+  rw [scalingDominates_iff]
   intro ε hε
-  refine ⟨1, zero_lt_one, ?_⟩
+  refine ⟨1, zero_lt_one, seqDominates_iff.mpr ?_⟩
   let η : ℝ := (min (ε / 3) (1 / 2)) ^ 2
   have hη0 : 0 < η := by positivity
   have hη1 : η < 1 := by
@@ -341,6 +343,7 @@ theorem scalingDominates_scalingEntropyFun_card
     (F : ℕ → Finset G) (hF : ∀ n, (F n).Nonempty)
     {ρ : X → X → ℝ} (hρ_sum : IsSummableSemimetric μ ρ) (hρ_adm : IsAdmissibleSemimetric μ ρ) :
     scalingDominates (scalingEntropyFun μ F ρ) (fun n _ ↦ ((F n).card : ℝ)) := by
+  rw [scalingDominates_iff]
   intro ε hε
   obtain ⟨M, hM, hadmM, hcutoff⟩ :=
     exists_bounded_cutoff_scalingEntropyFun_le μ F hF hρ_sum hρ_adm hε
@@ -352,12 +355,15 @@ theorem scalingDominates_scalingEntropyFun_card
     exact min_le_right _ _
   let ε₀ : ℝ := min (ε / (8 * M)) (ε / 4)
   have hε₀ : 0 < ε₀ := by positivity
-  obtain ⟨δ, hδ, C, hC, hev⟩ :=
-    scalingDominates_scalingEntropyFun_card_of_le_one μ F hF hadm_s hle_s ε₀ hε₀
-  refine ⟨δ, hδ, C, hC, hev.mono fun n hn ↦ ?_⟩
+  obtain ⟨δ, hδ, C, hC, hev⟩ := by
+    simpa only [seqDominates_iff] using
+      (scalingDominates_iff.mp
+        (scalingDominates_scalingEntropyFun_card_of_le_one μ F hF hadm_s hle_s)) ε₀ hε₀
+  refine ⟨δ, hδ, seqDominates_iff.mpr ⟨C, hC, hev.mono fun n hn ↦ ?_⟩⟩
   refine (hcutoff n).trans ?_
   have hscale_eq : scalingEntropyFun μ F (fun x y ↦ min (ρ x y) (2 * M)) n (ε / 4) ≤
       scalingEntropyFun μ F ρ_scaled n ε₀ := by
+    rw [scalingEntropyFun_apply, scalingEntropyFun_apply]
     refine epsEntropy_le_of_perturbation (hadmM.groupAvgSemimetric (F n))
       (hadm_s.groupAvgSemimetric (F n)) MeasurableSet.univ (le_refl 0)
       (by positivity : 0 < 2 * M) (le_refl 0) hε₀ (by simp) (fun x _ y _ ↦ ?_) ?_ ?_
@@ -394,10 +400,10 @@ function is always dominated by `scalingEntropy G μ F`. -/
 theorem zero_le_scalingEntropy {G X : Type*} [Group G] [MeasurableSpace X] [StandardBorelSpace X]
     (μ : Measure X) (F : ℕ → Finset G) [MulAction G X] :
     scalingClassOf (fun _ _ ↦ (0 : ℝ)) ≤ scalingEntropy G μ F := by
-  rw [scalingEntropy_def, scalingClassOf_le_scalingClassOf_iff]
+  rw [scalingEntropy_def, scalingClassOf_le_scalingClassOf_iff, scalingDominates_iff]
   intro _ _
-  exact ⟨1, zero_lt_one, 1, zero_lt_one, Eventually.of_forall fun n ↦
-    by simpa using scalingEntropyFun_nonneg μ F (stdBorelMetric X) n 1⟩
+  exact ⟨1, zero_lt_one, seqDominates_iff.mpr ⟨1, zero_lt_one, Eventually.of_forall fun n ↦
+    by simpa using scalingEntropyFun_nonneg μ F (stdBorelMetric X) n 1⟩⟩
 
 /-- Lower bound in Equation (5): whenever `μ` is not a point mass (`∀ x : X, μ {x} < 1`),
 $1 \precsim \mathcal{H}(X, \mu, G, \lambda)$ for every measure-preserving action and sequence of
@@ -407,7 +413,7 @@ theorem one_le_scalingEntropy {G X : Type*} [Group G] [MeasurableSpace X]
     [MeasurableConstSMul G X] [SMulInvariantMeasure G X μ]
     (F : ℕ → Finset G) (hF : ∀ n, (F n).Nonempty) (hnot_dirac : ∀ x : X, μ {x} < 1) :
     scalingClassOf (fun _ _ ↦ (1 : ℝ)) ≤ scalingEntropy G μ F := by
-  rw [scalingEntropy_def, scalingClassOf_le_scalingClassOf_iff]
+  rw [scalingEntropy_def, scalingClassOf_le_scalingClassOf_iff, scalingDominates_iff]
   intro _ _
   have hpos_cover : ∃ ε₀ : ℝ, 0 < ε₀ ∧ 1 ≤ epsEntropy μ (stdBorelMetric X) ε₀ := by
     by_contra hnone
@@ -520,9 +526,8 @@ theorem one_le_scalingEntropy {G X : Type*} [Group G] [MeasurableSpace X]
   have h2sqrt : 2 * Real.sqrt δ ≤ ε₀ := by
     rw [Real.sqrt_sq (by positivity)]
     linarith [min_le_left (ε₀ / 3) (1 / 2)]
-  refine ⟨δ, hδ0, 1, zero_lt_one, Eventually.of_forall fun n ↦ ?_⟩
+  refine ⟨δ, hδ0, seqDominates_iff.mpr ⟨1, zero_lt_one, Eventually.of_forall fun n ↦ ?_⟩⟩
   rw [one_mul]
-  change (1 : ℝ) ≤ scalingEntropyFun μ F (stdBorelMetric X) n δ
   rw [scalingEntropyFun_apply]
   let e : Fin (F n).card ≃ {g // g ∈ F n} := (F n).equivFin.symm
   let ρs : Fin (F n).card → X → X → ℝ :=
@@ -790,13 +795,13 @@ theorem hasScalingEntropyGap_of_isFoelnerSeq_tendsto {G : Type*} [Group G] {F W 
     dsimp only [ψ]
     linarith
   refine ⟨ψ, hψ_mono, hψ_tendsto, fun X _ _ μ _ _ _ _ _ ↦ ?_⟩
-  rw [scalingEntropy_def, scalingClassOf_le_scalingClassOf_iff]
+  rw [scalingEntropy_def, scalingClassOf_le_scalingClassOf_iff, scalingDominates_iff]
   intro ε hε
   let d : X → X → ℝ := stdBorelMetric X
   have hd_adm := isAdmissibleSemimetric_stdBorelMetric μ
   have hdom_F := hlower X μ
-  rw [scalingEntropy_def, scalingClassOf_le_scalingClassOf_iff] at hdom_F
-  obtain ⟨δ', hδ', C, hC, hev_F⟩ := hdom_F 1 zero_lt_one
+  rw [scalingEntropy_def, scalingClassOf_le_scalingClassOf_iff, scalingDominates_iff] at hdom_F
+  obtain ⟨δ', hδ', C, hC, hev_F⟩ := by simpa only [seqDominates_iff] using hdom_F 1 zero_lt_one
   obtain ⟨N₁, hN₁⟩ := eventually_atTop.mp hev_F
   let δ₀ : ℝ := min (min (ε / 4) (δ' / 4)) (1 / 2)
   let δ : ℝ := δ₀ ^ 2
@@ -813,7 +818,7 @@ theorem hasScalingEntropyGap_of_isFoelnerSeq_tendsto {G : Type*} [Group G] {F W 
     (by norm_num : (1 / 2 : ℝ) < 1)).comp (tendsto_add_atTop_nat 1)).eventually
     (gt_mem_nhds (by positivity : 0 < δ / 2)) |>.exists
   let J₀ : ℕ := max N₁ N₂
-  refine ⟨δ / 4, by positivity, C, hC, ?_⟩
+  refine ⟨δ / 4, by positivity, seqDominates_iff.mpr ⟨C, hC, ?_⟩⟩
   obtain ⟨R₀, hR₀⟩ := eventually_atTop.mp (hj_tendsto.eventually (eventually_ge_atTop J₀))
   refine eventually_atTop.mpr ⟨max (K 0) R₀, fun r hr ↦ ?_⟩
   have hrK0 : K 0 ≤ r := (le_max_left _ _).trans hr
@@ -874,7 +879,8 @@ theorem hasScalingEntropyGap_of_isFoelnerSeq_tendsto {G : Type*} [Group G] {F W 
         simp [mul_smul]
       calc groupAvgSemimetric (W r) avg_F x y
         _ = ((W r).card : ℝ)⁻¹ *
-            ∑ g ∈ W r, ((F n).card : ℝ)⁻¹ * ∑ h ∈ F n, d (h • (g • x)) (h • (g • y)) := rfl
+            ∑ g ∈ W r, ((F n).card : ℝ)⁻¹ * ∑ h ∈ F n, d (h • (g • x)) (h • (g • y)) := by
+          simp only [groupAvgSemimetric_apply, avg_F]
         _ = ((F n).card : ℝ)⁻¹ * (((W r).card : ℝ)⁻¹ *
             ∑ g ∈ W r, ∑ h ∈ F n, d (h • (g • x)) (h • (g • y))) := by
           rw [hs1, mul_left_comm]
@@ -902,7 +908,8 @@ theorem hasScalingEntropyGap_of_isFoelnerSeq_tendsto {G : Type*} [Group G] {F W 
     MeasurableSet.univ (le_refl 0) zero_lt_one (by positivity)
     (by positivity : 0 < δ / 4) (by simp) hbound_WF (by linarith) (by linarith)
   have hchain : scalingEntropyFun μ F d n δ' ≤ scalingEntropyFun μ W d r (δ / 4) := by
-    rw [scalingEntropyFun_apply]
+    rw [scalingEntropyFun_apply] at hle_WF
+    rw [scalingEntropyFun_apply, scalingEntropyFun_apply]
     exact hle_WF.trans hpert
   exact hj_le_φ.trans (hφ_le.trans (mul_le_mul_of_nonneg_left hchain hC.le))
 

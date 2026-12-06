@@ -32,31 +32,31 @@ import TauCeti.Analysis.Calculus.FDeriv.Norm
 /-!
 # Streaming Operator, Grad Moment System, and Rigid-Body Flow Reduction
 
-This module formalizes the streaming operator expansion `\eqref{eq:LHS}`, Grad's moment system
-`\eqref{eq:const}`–`\eqref{eq:square3}`, the rigid-body flow specialization
-`\eqref{eq:Tconst}`–`\eqref{eq:last}`, Remark 4.1 on radial Boltzmann flows, and the chord-rigidity
-derivation of Appendix A (`\label{sec:app}`, lines 1039–1070) in Shigeru Takata and Aoto Takahashi,
+This module formalizes the streaming operator expansion Eq. (22), Grad's moment system
+Eq. (23)–Eq. (26), the rigid-body flow specialization
+Eq. (29)–Eq. (33), Remark 4.1 on radial Boltzmann flows, and the chord-rigidity
+derivation of Appendix A (lines 1039–1070) in Shigeru Takata and Aoto Takahashi,
 *Note on the summational invariant and corresponding local Maxwellian for the Enskog equation*
 (`arXiv:2312.03183`, `Note20231128.tex`, lines 493–591 and 1039–1070).
 
 ## Main declarations
 
 * `streaming_localMaxwellian`, `localMaxwellian_grad_iff`, `grad_square_iff_coord`,
-  `grad_trace_eq_zero`, `grad_continuity_eq`: streaming expansion `\eqref{eq:LHS}`, Grad moment
-  system `\eqref{eq:const}`–`\eqref{eq:square3}`, and continuity equation.
+  `grad_trace_eq_zero`, `grad_continuity_eq`: streaming expansion Eq. (22), Grad moment
+  system Eq. (23)–Eq. (26), and continuity equation.
 * `satisfiesEnskogEqOn_localMaxwellian_rigidFlowVel_iff`: rigid-flow Maxwellian PDE equivalence
-  via `\eqref{eq:Tconst}`, `\eqref{eq:lnrho}`, and `\eqref{eq:last}`.
+  via Eq. (29), Eq. (30), and Eq. (33).
 * `boltzmann_radial_flow_admissible`, `eq_rigidFlowVel_and_deriv_T_zero_of_grad_and_chord`.
 
 ## Source correspondence
 
 * `Note20231128.tex` (`arXiv:2312.03183`):
-  - `\label{eq:LHS}`, `\label{eq:const}`–`\label{eq:square3}` (lines 493–529):
+  - Eq. (22), Eq. (23)–Eq. (26) (lines 493–529):
     `streaming_localMaxwellian`, `localMaxwellian_grad_iff`, `grad_trace_eq_zero`,
     `grad_continuity_eq`.
-  - `\label{eq:Tconst}`, `\label{eq:last}` and Remark 4.1 (lines 530–591):
+  - Eq. (29), Eq. (33) and Remark 4.1 (lines 530–591):
     `satisfiesEnskogEqOn_localMaxwellian_rigidFlowVel_iff`, `boltzmann_radial_flow_admissible`.
-  - `\label{sec:app}`, `\label{eq:app}` (lines 1039–1070):
+  - Appendix A, Eq. (64) (lines 1039–1070):
     `eq_rigidFlowVel_and_deriv_T_zero_of_grad_and_chord`.
 
 ## Formalization Notes
@@ -73,7 +73,7 @@ open scoped RealInnerProductSpace Topology
 
 namespace Papers.arxiv_2312_03183
 
-/-- Exact temporal derivative, spatial Fréchet derivative, and streaming expansion `\eqref{eq:LHS}`
+/-- Exact temporal derivative, spatial Fréchet derivative, and streaming expansion Eq. (22)
 (lines 493–504) of a general time- and space-dependent local Maxwellian
 $f_e(t, \bm{X}, \bm{\xi}) = \mathrm{localMaxwellian}(\rho(t,\bm{X}), R, T(t), \bm{v}(t,\bm{X}),
 \bm{\xi})$. -/
@@ -217,8 +217,8 @@ private lemma quad_poly_vec3_eq_zero_iff (c₀ a : ℝ) (b : Vec3) (A : Vec3 →
     simp only [zero_add, inner_zero_left]
     linarith
 
-/-- Equivalence between the pointwise Enskog PDE (`\eqref{ES}`, line 414) on a local Maxwellian at
-$(t, \bm{X})$ and Grad's three macroscopic moment equations `\eqref{eq:const}`–`\eqref{eq:square2}`
+/-- Equivalence between the pointwise Enskog PDE (Eq. (15), line 414) on a local Maxwellian at
+$(t, \bm{X})$ and Grad's three macroscopic moment equations Eq. (23)–Eq. (25)
 (lines 506–520). -/
 theorem localMaxwellian_grad_iff {σ m R : ℝ} {g : ℝ → Vec3 → Vec3 → ℝ}
     {ρ : ℝ → Vec3 → ℝ} {T : ℝ → ℝ} {v : ℝ → Vec3 → Vec3}
@@ -325,7 +325,7 @@ theorem localMaxwellian_grad_iff {σ m R : ℝ} {g : ℝ → Vec3 → Vec3 → �
       linarith
   rw [hb_iff, hquad_iff]
 
-/-- Coordinate form of Grad's symmetric strain-rate equation `\eqref{eq:square2}` (lines 517–520)
+/-- Coordinate form of Grad's symmetric strain-rate equation Eq. (25) (lines 517–520)
 with respect to the standard orthonormal basis `![eX, eY, eZ]`. -/
 theorem grad_square_iff_coord {dT_dt T : ℝ} {dv_dX : Vec3 →L[ℝ] Vec3} :
     (∀ w₁ w₂ : Vec3, (dT_dt / T) * ⟪w₁, w₂⟫ + ⟪w₁, dv_dX w₂⟫ + ⟪w₂, dv_dX w₁⟫ = 0) ↔
@@ -354,7 +354,7 @@ theorem grad_square_iff_coord {dT_dt T : ℝ} {dv_dX : Vec3 →L[ℝ] Vec3} :
       congrArg (fun z ↦ (w₁ 1 * w₂ 2 + w₁ 2 * w₂ 1) * z) h12,
       congrArg (fun z ↦ w₁ 2 * w₂ 2 * z) h22]
 
-/-- Trace of `\eqref{eq:square2}` yielding `\eqref{eq:square3}` (lines 524–527):
+/-- Trace of Eq. (25) yielding Eq. (26) (lines 524–527):
 $\frac{3}{2}\frac{d \ln T}{dt} + \nabla_{\bm{X}} \cdot \bm{v} = 0$. -/
 theorem grad_trace_eq_zero {dT_dt T : ℝ} {dv_dX : Vec3 →L[ℝ] Vec3}
     (hsq : ∀ w₁ w₂ : Vec3, (dT_dt / T) * ⟪w₁, w₂⟫ + ⟪w₁, dv_dX w₂⟫ + ⟪w₂, dv_dX w₁⟫ = 0) :
@@ -364,7 +364,7 @@ theorem grad_trace_eq_zero {dT_dt T : ℝ} {dv_dX : Vec3 →L[ℝ] Vec3}
     eZ_zero, eZ_one, eZ_two] at hx hy hz
   linarith
 
-/-- Combining `\eqref{eq:const}` with `\eqref{eq:square3}` yields the macroscopic continuity
+/-- Combining Eq. (23) with Eq. (26) yields the macroscopic continuity
 equation $\partial_t \rho + \bm{v} \cdot \nabla_{\bm{X}} \rho + \rho (\nabla_{\bm{X}} \cdot \bm{v})
 = 0$ (line 528). -/
 theorem grad_continuity_eq {ρ dρ_dt dT_dt T : ℝ} {v : Vec3}
@@ -382,7 +382,7 @@ theorem grad_continuity_eq {ρ dρ_dt dT_dt T : ℝ} {v : Vec3}
 /-! ### 4. Rigid-body flow specialization, Remark 4.1, and Appendix A -/
 
 /-- Continuous linear map $\bm{h} \mapsto \bm{h} \times \bm{\omega}$ representing the spatial
-Jacobian of `rigidFlowVel u ω` (`\eqref{eq:velocity}`, line 535). -/
+Jacobian of `rigidFlowVel u ω` (Eq. (13b), line 535). -/
 def crossRightCLM (ω : Vec3) : Vec3 →L[ℝ] Vec3 :=
   LinearMap.toContinuousLinearMap
     { toFun := fun h ↦ crossVec h ω
@@ -392,7 +392,7 @@ def crossRightCLM (ω : Vec3) : Vec3 →L[ℝ] Vec3 :=
 @[simp] theorem crossRightCLM_apply (ω h : Vec3) :
     crossRightCLM ω h = crossVec h ω := by rfl
 
-/-- Spatial Fréchet derivative of `rigidFlowVel u ω` is `crossRightCLM ω` (Eq. (22), line 535). -/
+/-- Spatial Fréchet derivative of `rigidFlowVel u ω` is `crossRightCLM ω` (Eq. (27), line 534). -/
 theorem hasFDerivAt_rigidFlowVel (u ω X : Vec3) :
     HasFDerivAt (rigidFlowVel u ω) (crossRightCLM ω) X := by
   have hfun : rigidFlowVel u ω = fun Y ↦ u + crossRightCLM ω Y :=
@@ -414,14 +414,14 @@ theorem hasDerivAt_rigidFlowVel {u ω : ℝ → Vec3} {du_dt dω_dt : Vec3} {t :
   rw [hfun]
   exact hu.add (L_X.hasFDerivAt.comp_hasDerivAt t hω)
 
-/-- Skew-symmetry of the spatial velocity gradient of `rigidFlowVel` (Eq. (23), lines 539–540). -/
+/-- Skew-symmetry of the spatial velocity gradient of `rigidFlowVel` (Eq. (28), lines 538–540). -/
 theorem rigidFlowVel_fderiv_skew (ω w₁ w₂ : Vec3) :
     ⟪w₁, crossRightCLM ω w₂⟫ + ⟪w₂, crossRightCLM ω w₁⟫ = 0 := by
   simp only [crossRightCLM_apply]
   rw [inner_crossVec_permutation w₁ w₂ ω, ← crossVec_anticomm w₁ ω, inner_neg_right]
   ring
 
-/-- Incompressibility ($\nabla_{\bm{X}} \cdot \bm{v} = 0$) of `rigidFlowVel` (Eq. (23), line 541).
+/-- Incompressibility ($\nabla_{\bm{X}} \cdot \bm{v} = 0$) of `rigidFlowVel` (Eq. (28), line 541).
 -/
 theorem rigidFlowVel_div_zero (ω : Vec3) :
     crossRightCLM ω eX 0 + crossRightCLM ω eY 1 + crossRightCLM ω eZ 2 = 0 := by
@@ -436,8 +436,8 @@ theorem crossVec_rigidFlowVel (u ω X : Vec3) :
   abel
 
 /-- Complete characterization of admissible rigid-flow local Maxwellian solutions of the Enskog
-equation on a nonempty spatial domain $D$ (`\eqref{eq:Tconst}`, `\eqref{eq:lnrho}`, and
-`\eqref{eq:last}`, lines 544–583). -/
+equation on a nonempty spatial domain $D$ (Eq. (29), Eq. (30), and
+Eq. (33), lines 544–583). -/
 theorem satisfiesEnskogEqOn_localMaxwellian_rigidFlowVel_iff {D : Set Vec3} (hD : D.Nonempty)
     {σ m R : ℝ} (hR : 0 < R) {g : ℝ → Vec3 → Vec3 → ℝ}
     {ρ dρ_dt : ℝ → Vec3 → ℝ} {dρ_dX : ℝ → Vec3 → (Vec3 →L[ℝ] ℝ)}
@@ -580,9 +580,9 @@ theorem satisfiesEnskogEqOn_localMaxwellian_rigidFlowVel_iff {D : Set Vec3} (hD 
     fun ⟨hdT, hρ_eq, hmom⟩ t X hX ↦
       (hpointwise t X hX).mpr ⟨hdT t, hρ_eq t X hX, hmom t X hX⟩⟩
 
-/-- Uniform temperature constancy (`\eqref{eq:Tconst}`, line 545): for any rigid-flow local
+/-- Uniform temperature constancy (Eq. (29), line 545): for any rigid-flow local
 Maxwellian satisfying the Enskog equation on a nonempty domain $D$, $T(t_1) = T(t_2)$ for all
-$t_1, t_2 \in \mathbb{R}$, and the logarithmic density equation `\eqref{eq:lnrho}` holds. -/
+$t_1, t_2 \in \mathbb{R}$, and the logarithmic density equation Eq. (30) holds. -/
 theorem temp_const_and_log_rho_of_satisfiesEnskogEqOn {D : Set Vec3} (hD : D.Nonempty)
     {σ m R : ℝ} (hR : 0 < R) {g : ℝ → Vec3 → Vec3 → ℝ}
     {ρ dρ_dt : ℝ → Vec3 → ℝ} {dρ_dX : ℝ → Vec3 → (Vec3 →L[ℝ] ℝ)}
@@ -778,11 +778,11 @@ theorem boltzmann_radial_flow_admissible {ρ₀ R T₀ : ℝ} (hρ₀ : 0 < ρ�
       inner_self_crossVec] at hinn
     norm_num at hinn
 
-/-! #### Appendix A: Chord condition plus `\eqref{eq:square2}` forces rigid flow & constant $T$ -/
+/-! #### Appendix A: Chord condition plus Eq. (25) forces rigid flow & constant $T$ -/
 
-/-- Appendix A (`\label{sec:app}`, lines 1047–1066): if a $C^2$ velocity field $\bm{v}$ on a
+/-- Appendix A (lines 1047–1066): if a $C^2$ velocity field $\bm{v}$ on a
 preconnected open domain $U \subseteq \mathbb{R}^3$ satisfies Grad's conformal-Killing condition
-`\eqref{eq:square2}` with $T > 0$ together with the chord condition `\eqref{eq:app}` along at least
+Eq. (25) with $T > 0$ together with the chord condition Eq. (64) along at least
 one interior chord $[\bm{X}_0, \bm{X}_0 + \sigma \bm{\alpha}_0]$ ($\sigma > 0$,
 $\bm{X}_0, \bm{X}_0 + \sigma\bm{\alpha}_0 \in U$), then $dT/dt = 0$ and $\bm{v}$ is a rigid-body
 flow `rigidFlowVel u ω` on $U$. -/

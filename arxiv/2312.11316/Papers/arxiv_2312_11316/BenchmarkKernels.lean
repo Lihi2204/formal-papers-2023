@@ -43,6 +43,7 @@ standing-wave solutions from Difonzo, Lopez, and Pellegrino (`arXiv:2312.11316`)
 ## Main declarations
 
 - **V-shaped interior kernel (Section 4, Example 4.1)**: `ex1VKernel`, `ex1TruncatedKernel`,
+  `ex1TruncatedKernel_eq_ex1VKernel_of_abs_le`, `not_integrable_ex1VKernel`,
   `ex1VKernel_nonneg`, `ex1VKernel_even`, `ex1VKernel_continuous`, `ex1TruncatedKernel_nonneg`,
   `ex1TruncatedKernel_even`, `ex1TruncatedKernel_hasFiniteHorizon`,
   `ex1TruncatedKernel_hasAsymptoticDecay`, `ex1TruncatedKernel_integrable`,
@@ -50,10 +51,12 @@ standing-wave solutions from Difonzo, Lopez, and Pellegrino (`arXiv:2312.11316`)
   `isDispersiveKernel_ex1TruncatedKernel`, `isAdmissibleMicromodulus_ex1TruncatedKernel`,
   `ex1_grid_bandwidth`.
 - **Boundary-concentrated V-shaped kernel (Section 4, Example 4.2)**: `ex2BoundaryVKernel`,
-  `ex2DomainKernel`, `ex2BoundaryVKernel_even`, `ex2BoundaryVKernel_continuous`,
+  `ex2DomainKernel`, `ex2DomainKernel_eq_ex2BoundaryVKernel_of_abs_le`,
+  `ex2DomainKernel_eq_zero_of_abs_le`, `ex2BoundaryVKernel_even`, `ex2BoundaryVKernel_continuous`,
   `ex2BoundaryVKernel_nonneg_on_Icc`, `ex2BoundaryVKernel_eq_zero_interior`,
   `ex2DomainKernel_nonneg`, `ex2DomainKernel_even`, `ex2DomainKernel_hasFiniteHorizon`,
-  `ex2DomainKernel_integrable`, `integral_ex2DomainKernel`,
+  `ex2DomainKernel_not_hasFiniteHorizon_of_lt`, `ex2DomainKernel_not_hasFiniteHorizon_one`,
+  `not_integrable_ex2BoundaryVKernel`, `ex2DomainKernel_integrable`, `integral_ex2DomainKernel`,
   `isDispersiveKernel_ex2DomainKernel`, `isAdmissibleMicromodulus_ex2DomainKernel`,
   `ex2_grid_bandwidth`.
 - **Gaussian micromodulus kernel (Section 4, Example 4.3)**: `gaussianParamKernel`,
@@ -68,25 +71,38 @@ standing-wave solutions from Difonzo, Lopez, and Pellegrino (`arXiv:2312.11316`)
 
 ## Source correspondence
 
-Formalized from `peridynamicPinn.tex` (`arXiv:2312.11316`):
-- Section 4, `\label{subsec:ex1}` and `\eqref{eq:kernelType2}`: `ex1VKernel`
-  (`C(x) = (3 / 5) * |x|`), its horizon truncation `ex1TruncatedKernel`, total mass
+Formalized from `peridynamicPinn.tex` (`arXiv:2312.11316v1`):
+- Section 4, Example 4.1 and Eq. (4.1): `ex1VKernel`
+  (`C(x) = (3 / 5) * |x|`), its horizon truncation `ex1TruncatedKernel` on `[-δ, δ]`, total mass
   `(3 / 5) * δ ^ 2` (`60` at `δ = 10`), admissibility, and discrete bandwidth `|i - j| < 50` at
   stepsize `h = 1 / 5` and `δ = 10`.
-- Section 4, `\label{subsec:ex2}` and `\eqref{eq:kernelType3}`: `ex2BoundaryVKernel` and its domain
+- Section 4, Example 4.2 and Eq. (4.2): `ex2BoundaryVKernel` and its domain
   restriction `ex2DomainKernel` on `[-10, 10]`, total mass `δ`, admissibility for `0 < δ ≤ 10`,
   and discrete bandwidth `|i - j| < 5` at stepsize `h = 1 / 5` and `δ = 1`.
-- Section 4, `\label{subsec:ex3}` and `\eqref{eq:guassianKernel}`: `gaussianParamKernel`
+- Section 4, Example 4.3 and Eq. (4.4): `gaussianParamKernel`
   (`C^*(x) = γ^* * exp(-σ^* * x^2)`), `ex3GaussianKernel` (`(4 / √π) * exp(-x^2)`), Gaussian
   Fourier cosine integrals, admissibility, non-compactness of support on `ℝ`, and the exact
   dispersive standing-wave solution `ex3StandingWave` of the sign-repaired wave equation.
 
 ## Formalization notes
 
-None.
+1. **Compact-support extension of Examples 4.1–4.2 for `ℝ`-integrability (`peridynamicPinn.tex`,
+   Section 4, lines 527, 545–579)**: Because `peridynamicOp` and `IsAdmissibleMicromodulus`
+   integrate over `ℝ` (`MeasureTheory.Integrable C`), the unbounded piecewise formulas
+   `ex1VKernel` and `ex2BoundaryVKernel δ` on the computational domain `x ∈ [-10, 10]` are not
+   integrable over all of `ℝ` (`not_integrable_ex1VKernel`, `not_integrable_ex2BoundaryVKernel`).
+   Accordingly, `ex1TruncatedKernel δ` extends `ex1VKernel` by `0` outside `[-δ, δ]` (matching
+   lines 527 and 545 with `δ = 10` on `[-10, 10]`), and `ex2DomainKernel δ` extends
+   `ex2BoundaryVKernel δ` by `0` outside `[-10, 10]`.
+2. **Horizon `10` vs. boundary-layer width `δ = 1` in Example 4.2 (`peridynamicPinn.tex`, lines
+   571–579)**: On `[-10, 10]`, `ex2DomainKernel δ` is supported in the boundary collar
+   `[-10, -10 + δ] ∪ [10 - δ, 10]` of width `δ` (`ex2DomainKernel_eq_zero_of_abs_le`), peaking at
+   `1` at `x = ±10`. Thus on `ℝ` its support radius around `0` is `10` (`HasFiniteHorizon _ 10`)
+   rather than `δ = 1` (`ex2DomainKernel_not_hasFiniteHorizon_one`), while `δ = 1` acts as the
+   boundary-layer width parameter and the discrete grid interaction radius (`ex2_grid_bandwidth`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2312_11316
 
@@ -95,7 +111,7 @@ open MeasureTheory Filter Topology
 /-! ### Example 4.1: V-Shaped Interior Kernel -/
 
 /-- Unbounded V-shaped micromodulus profile `x ↦ (3 / 5) * |x|`. -/
-noncomputable def ex1VKernel (x : ℝ) : ℝ := (3 / 5 : ℝ) * |x|
+@[expose] noncomputable def ex1VKernel (x : ℝ) : ℝ := (3 / 5 : ℝ) * |x|
 
 /-- Definitional unfolding lemma for `ex1VKernel`. -/
 theorem ex1VKernel_def (x : ℝ) : ex1VKernel x = (3 / 5 : ℝ) * |x| := rfl
@@ -105,7 +121,7 @@ theorem ex1VKernel_def (x : ℝ) : ex1VKernel x = (3 / 5 : ℝ) * |x| := rfl
 theorem ex1VKernel_apply (x : ℝ) : ex1VKernel x = (3 / 5 : ℝ) * |x| := rfl
 
 /-- Horizon-truncated V-shaped micromodulus kernel supported on `[-δ, δ]`. -/
-noncomputable def ex1TruncatedKernel (δ x : ℝ) : ℝ :=
+@[expose] noncomputable def ex1TruncatedKernel (δ x : ℝ) : ℝ :=
   if |x| ≤ δ then (3 / 5 : ℝ) * |x| else 0
 
 /-- Definitional unfolding lemma for `ex1TruncatedKernel`. -/
@@ -131,6 +147,27 @@ theorem ex1VKernel_even : IsEvenKernel ex1VKernel := by
 theorem ex1VKernel_continuous : Continuous ex1VKernel := by
   change Continuous fun x : ℝ ↦ (3 / 5 : ℝ) * |x|
   fun_prop
+
+/-- On `[-δ, δ]`, `ex1TruncatedKernel δ` coincides with `ex1VKernel`. -/
+theorem ex1TruncatedKernel_eq_ex1VKernel_of_abs_le {δ x : ℝ} (hx : |x| ≤ δ) :
+    ex1TruncatedKernel δ x = ex1VKernel x := by
+  rw [ex1TruncatedKernel_apply, ex1VKernel_apply, ite_eq_left hx]
+
+/-- The untruncated V-shaped profile `ex1VKernel` is not Lebesgue integrable over `ℝ`,
+explaining why compact truncation to `[-δ, δ]` (`ex1TruncatedKernel δ`) is needed for
+`ℝ`-integrability. -/
+theorem not_integrable_ex1VKernel : ¬ MeasureTheory.Integrable ex1VKernel := by
+  intro hInt
+  have hConst : MeasureTheory.IntegrableOn (fun _ : ℝ ↦ (3 / 5 : ℝ)) (Set.Ici 1) := by
+    refine hInt.integrableOn.mono' aestronglyMeasurable_const ?_
+    filter_upwards [ae_restrict_mem measurableSet_Ici] with x hx
+    rw [Real.norm_eq_abs, abs_of_pos (by norm_num), ex1VKernel_apply,
+      abs_of_pos (by linarith [Set.mem_Ici.mp hx])]
+    nlinarith [Set.mem_Ici.mp hx]
+  have hfin : (∫⁻ _ in Set.Ici (1 : ℝ), ‖(3 / 5 : ℝ)‖ₑ) < ⊤ := hConst.hasFiniteIntegral
+  rw [MeasureTheory.setLIntegral_const, Real.volume_Ici,
+    ENNReal.mul_top (by simp)] at hfin
+  exact lt_irrefl ⊤ hfin
 
 /-- Nonnegativity of `ex1TruncatedKernel δ` for every horizon parameter `δ`. -/
 theorem ex1TruncatedKernel_nonneg (δ x : ℝ) : 0 ≤ ex1TruncatedKernel δ x := by
@@ -240,7 +277,7 @@ theorem ex1_grid_bandwidth :
 
 /-- Piecewise-linear boundary-concentrated V-shaped kernel on `[-10, 10]` with boundary layer
 width `δ`. -/
-noncomputable def ex2BoundaryVKernel (δ x : ℝ) : ℝ :=
+@[expose] noncomputable def ex2BoundaryVKernel (δ x : ℝ) : ℝ :=
   if x ≤ -10 + δ then (δ - x - 10) / δ
   else if x ≤ 10 - δ then 0
   else (δ + x - 10) / δ
@@ -261,7 +298,7 @@ theorem ex2BoundaryVKernel_apply (δ x : ℝ) :
       else (δ + x - 10) / δ := rfl
 
 /-- Domain-truncated boundary V-shaped kernel supported on `[-10, 10]`. -/
-noncomputable def ex2DomainKernel (δ x : ℝ) : ℝ :=
+@[expose] noncomputable def ex2DomainKernel (δ x : ℝ) : ℝ :=
   if |x| ≤ 10 then ex2BoundaryVKernel δ x else 0
 
 /-- Definitional unfolding lemma for `ex2DomainKernel`. -/
@@ -355,6 +392,60 @@ theorem ex2DomainKernel_hasFiniteHorizon (δ : ℝ) :
   split_ifs with hle
   · linarith
   · rfl
+
+/-- On `[-10, 10]`, `ex2DomainKernel δ` coincides with `ex2BoundaryVKernel δ`. -/
+theorem ex2DomainKernel_eq_ex2BoundaryVKernel_of_abs_le {δ x : ℝ} (hx : |x| ≤ 10) :
+    ex2DomainKernel δ x = ex2BoundaryVKernel δ x := by
+  rw [ex2DomainKernel_apply, ite_eq_left hx]
+
+/-- On the interior `|x| ≤ 10 - δ` (for `δ ≤ 10`), `ex2DomainKernel δ` vanishes identically,
+showing that `δ` is the boundary-layer collar width near `x = ±10`. -/
+theorem ex2DomainKernel_eq_zero_of_abs_le {δ x : ℝ} (hδ10 : δ ≤ 10) (hx : |x| ≤ 10 - δ) :
+    ex2DomainKernel δ x = 0 := by
+  rw [ex2DomainKernel_apply]
+  split_ifs with hle
+  · exact ex2BoundaryVKernel_eq_zero_interior hδ10 x
+      ⟨by linarith [(abs_le.mp hx).1], by linarith [(abs_le.mp hx).2]⟩
+  · rfl
+
+/-- For `0 < δ < 20`, `ex2DomainKernel δ` does not have any finite horizon `r < 10` on `ℝ`, since
+it takes value `1` at `x = ±10`. -/
+theorem ex2DomainKernel_not_hasFiniteHorizon_of_lt {δ r : ℝ} (hδ : 0 < δ) (hδ20 : δ < 20)
+    (hr : r < 10) :
+    ¬ HasFiniteHorizon (ex2DomainKernel δ) r := by
+  intro hHor
+  have h10 : r < |(10 : ℝ)| := by simpa [abs_of_pos (by norm_num : (0 : ℝ) < 10)] using hr
+  have hzero := hHor.2 10 h10
+  rw [ex2DomainKernel_apply, ite_eq_left (by norm_num), ex2BoundaryVKernel_apply,
+    ite_eq_right (by linarith), ite_eq_right (by linarith)] at hzero
+  have hne : δ ≠ 0 := hδ.ne'
+  have hone : (δ + 10 - 10) / δ = 1 := by field_simp; ring
+  rw [hone] at hzero
+  norm_num at hzero
+
+/-- At the paper's boundary-layer parameter `δ = 1`, `ex2DomainKernel 1` has `ℝ`-horizon `10`
+rather than `1`. -/
+theorem ex2DomainKernel_not_hasFiniteHorizon_one :
+    ¬ HasFiniteHorizon (ex2DomainKernel 1) 1 :=
+  ex2DomainKernel_not_hasFiniteHorizon_of_lt one_pos (by norm_num) (by norm_num)
+
+/-- For `0 < δ`, the untruncated piecewise formula `ex2BoundaryVKernel δ` is not Lebesgue
+integrable over `ℝ`, explaining why domain truncation to `[-10, 10]` (`ex2DomainKernel δ`) is
+required for `ℝ`-integrability. -/
+theorem not_integrable_ex2BoundaryVKernel {δ : ℝ} (hδ : 0 < δ) :
+    ¬ MeasureTheory.Integrable (ex2BoundaryVKernel δ) := by
+  intro hInt
+  have hConst : MeasureTheory.IntegrableOn (fun _ : ℝ ↦ (1 : ℝ)) (Set.Ici (10 + δ)) := by
+    refine hInt.integrableOn.mono' aestronglyMeasurable_const ?_
+    filter_upwards [ae_restrict_mem measurableSet_Ici] with x hx
+    have hx' : 10 + δ ≤ x := hx
+    rw [Real.norm_eq_abs, abs_one, ex2BoundaryVKernel_apply,
+      ite_eq_right (by linarith), ite_eq_right (by linarith), le_div_iff₀ hδ]
+    linarith
+  have hfin : (∫⁻ _ in Set.Ici (10 + δ), ‖(1 : ℝ)‖ₑ) < ⊤ := hConst.hasFiniteIntegral
+  rw [MeasureTheory.setLIntegral_const, Real.volume_Ici,
+    ENNReal.mul_top (by simp)] at hfin
+  exact lt_irrefl ⊤ hfin
 
 private lemma ex2DomainKernel_eq_indicator (δ : ℝ) :
     ex2DomainKernel δ = Set.indicator (Set.Icc (-10 : ℝ) 10) (ex2BoundaryVKernel δ) := by
@@ -510,7 +601,7 @@ theorem ex2_grid_bandwidth :
 /-! ### Example 4.3: Gaussian Micromodulus Kernel -/
 
 /-- Parametric Gaussian micromodulus kernel `x ↦ γ^* * exp (-σ^* * x ^ 2)`. -/
-noncomputable def gaussianParamKernel (γStar σStar x : ℝ) : ℝ :=
+@[expose] noncomputable def gaussianParamKernel (γStar σStar x : ℝ) : ℝ :=
   γStar * Real.exp (-σStar * x ^ 2)
 
 /-- Definitional unfolding lemma for `gaussianParamKernel`. -/
@@ -523,7 +614,7 @@ theorem gaussianParamKernel_apply (γStar σStar x : ℝ) :
     gaussianParamKernel γStar σStar x = γStar * Real.exp (-σStar * x ^ 2) := rfl
 
 /-- Normalized Gaussian micromodulus kernel `x ↦ (4 / √π) * exp (-x ^ 2)`. -/
-noncomputable def ex3GaussianKernel (x : ℝ) : ℝ :=
+@[expose] noncomputable def ex3GaussianKernel (x : ℝ) : ℝ :=
   gaussianParamKernel (4 / Real.sqrt Real.pi) 1 x
 
 /-- Definitional unfolding lemma for `ex3GaussianKernel`. -/
@@ -731,7 +822,7 @@ theorem ex3GaussianKernel_not_hasFiniteHorizon :
   linarith
 
 /-- Exact standing-wave solution associated with `ex3GaussianKernel` at wavenumber `k`. -/
-noncomputable def ex3StandingWave (k x t : ℝ) : ℝ :=
+@[expose] noncomputable def ex3StandingWave (k x t : ℝ) : ℝ :=
   Real.cos (k * x) * Real.cos (2 * Real.sqrt (1 - Real.exp (-k ^ 2 / 4)) * t)
 
 /-- Definitional unfolding lemma for `ex3StandingWave`. -/

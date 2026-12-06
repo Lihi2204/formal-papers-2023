@@ -21,7 +21,7 @@ import Mathlib.Analysis.Normed.Field.Basic
 # Extended Dynamic Mode Decomposition Matrices and Data-Driven SDP
 
 This module formalizes Section 3 and the exact-recovery analysis of Section 4.4 of Bramburger
-and Fantuzzi (`arXiv:2308.15318v1`), constructing the rectangular Extended Dynamic Mode
+and Fantuzzi (`arXiv:2308.15318v2`), constructing the rectangular Extended Dynamic Mode
 Decomposition (EDMD) matrices from snapshot data `{(xᵢ, zᵢ)}_{i=1}^m` and formulating the
 data-driven semidefinite program `MeasureSDPData`:
 
@@ -196,6 +196,7 @@ section EDMDDefinitions
 
 /-- EDMD state-snapshot dictionary matrix `P ∈ ℝ^{ℓ_x × m}` whose `i`-th column is the vector
 `monomialVec l (x i)` of degree-`≤ l` monomials evaluated at `x i`. -/
+@[nolint defsWithUnderscore]
 noncomputable def edmdDataMatrixP {n : ℕ} (l m : ℕ) (x : Fin m → Fin n → ℝ) :
     Matrix (BoundedDegreeIndex (Fin n) l) (Fin m) ℝ :=
   Matrix.of fun α i ↦ monomialVec l (x i) α
@@ -221,6 +222,7 @@ theorem edmdDataMatrixP_col {n : ℕ} (l m : ℕ) (x : Fin m → Fin n → ℝ) 
 
 /-- EDMD successor-snapshot dictionary matrix `Q ∈ ℝ^{k_x × m}` whose `i`-th column is the vector
 `monomialVec k (z i)` of degree-`≤ k` monomials evaluated at `z i`. -/
+@[nolint defsWithUnderscore]
 noncomputable def edmdDataMatrixQ {n : ℕ} (k m : ℕ) (z : Fin m → Fin n → ℝ) :
     Matrix (BoundedDegreeIndex (Fin n) k) (Fin m) ℝ :=
   Matrix.of fun α i ↦ monomialVec k (z i) α
@@ -245,6 +247,7 @@ theorem edmdDataMatrixQ_col {n : ℕ} (k m : ℕ) (z : Fin m → Fin n → ℝ) 
   simp
 
 /-- Rectangular EDMD approximate Koopman matrix `K_{kℓ} := Q P† ∈ ℝ^{k_x × ℓ_x}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def approxKoopmanMatrix {n : ℕ} (k l m : ℕ) (x z : Fin m → Fin n → ℝ) :
     Matrix (BoundedDegreeIndex (Fin n) k) (BoundedDegreeIndex (Fin n) l) ℝ :=
   edmdDataMatrixQ k m z * (edmdDataMatrixP l m x).pinv
@@ -258,6 +261,7 @@ theorem approxKoopmanMatrix_def {n : ℕ} (k l m : ℕ) (x z : Fin m → Fin n �
 
 /-- Rectangular EDMD approximate Koopman operator `𝒦_{kℓ}` sending a degree-`≤ k` polynomial
 coefficient vector `c` to the function `pt ↦ c ⬝ᵥ (K_{kℓ} *ᵥ monomialVec l pt)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def approxKoopmanOp {n : ℕ} (k l m : ℕ) (x z : Fin m → Fin n → ℝ) :
     (BoundedDegreeIndex (Fin n) k → ℝ) →ₗ[ℝ] (Fin n → ℝ) → ℝ where
   toFun c pt := dotProduct c ((approxKoopmanMatrix k l m x z).mulVec (monomialVec l pt))
@@ -285,6 +289,7 @@ theorem approxKoopmanOp_def {n : ℕ} (k l m : ℕ) (x z : Fin m → Fin n → �
 
 /-- Monomial truncation projection matrix `Θ_{kℓ} ∈ ℝ^{k_x × ℓ_x}` whose `(α, β)`-entry is `1`
 if `α = β` and `0` otherwise. -/
+@[nolint defsWithUnderscore]
 noncomputable def monomialProjectionMatrix {n : ℕ} (k l : ℕ) :
     Matrix (BoundedDegreeIndex (Fin n) k) (BoundedDegreeIndex (Fin n) l) ℝ :=
   Matrix.of fun α β ↦ if α.1 = β.1 then 1 else 0
@@ -320,6 +325,7 @@ theorem monomialProjectionMatrix_mulVec {n k l : ℕ} (hkl : k ≤ l) (pt : Fin 
     exact False.elim (hmem (Finset.mem_univ αl))
 
 /-- Rectangular EDMD approximate Lie derivative matrix `L_{kℓ} := K_{kℓ} - Θ_{kℓ}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def approxLieMatrix {n : ℕ} (k l m : ℕ) (x z : Fin m → Fin n → ℝ) :
     Matrix (BoundedDegreeIndex (Fin n) k) (BoundedDegreeIndex (Fin n) l) ℝ :=
   approxKoopmanMatrix k l m x z - monomialProjectionMatrix k l
@@ -333,6 +339,7 @@ theorem approxLieMatrix_def {n : ℕ} (k l m : ℕ) (x z : Fin m → Fin n → �
 
 /-- Rectangular EDMD approximate Lie derivative operator `ℒ_{kℓ}` sending a degree-`≤ k`
 polynomial coefficient vector `c` to `pt ↦ c ⬝ᵥ (L_{kℓ} *ᵥ monomialVec l pt)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def approxLieOp {n : ℕ} (k l m : ℕ) (x z : Fin m → Fin n → ℝ) :
     (BoundedDegreeIndex (Fin n) k → ℝ) →ₗ[ℝ] (Fin n → ℝ) → ℝ where
   toFun c pt := dotProduct c ((approxLieMatrix k l m x z).mulVec (monomialVec l pt))
@@ -369,6 +376,7 @@ theorem approxLieOp_eq_sub {n k l m : ℕ} (hkl : k ≤ l)
 
 /-- Feasibility for the data-driven semidefinite program `MeasureSDPData` built from `m`
 snapshots `(x, z)` at degree pair `(k, l)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def MeasureSDPDataFeasible {n d J : ℕ}
     (S : SemialgebraicArchimedeanData n d J) (k l m : ℕ)
     (x z : Fin m → Fin n → ℝ) (y : BoundedDegreeIndex (Fin n) l → ℝ) : Prop :=
@@ -383,9 +391,8 @@ theorem measureSDPDataFeasible_def {n d J : ℕ}
     MeasureSDPDataFeasible S k l m x z y =
       ((approxLieMatrix k l m x z).mulVec y = 0 ∧
         y ⟨0, Nat.zero_le _⟩ = 1 ∧
-        ∀ j : Fin (J + 1), (localizingMomentMatrix S l y j).PosSemidef) := by
-  unfold MeasureSDPDataFeasible
-  rfl
+        ∀ j : Fin (J + 1), (localizingMomentMatrix S l y j).PosSemidef) :=
+  by rfl
 
 /-- Characterization of `MeasureSDPDataFeasible`. -/
 @[simp, grind =] theorem measureSDPDataFeasible_iff {n d J : ℕ}
@@ -399,6 +406,7 @@ theorem measureSDPDataFeasible_def {n d J : ℕ}
 
 /-- Strict (Slater) feasibility for `MeasureSDPData`, requiring strict positive definiteness of
 every localizing moment matrix `M(σⱼ y)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def MeasureSDPDataStrictlyFeasible {n d J : ℕ}
     (S : SemialgebraicArchimedeanData n d J) (k l m : ℕ)
     (x z : Fin m → Fin n → ℝ) (y : BoundedDegreeIndex (Fin n) l → ℝ) : Prop :=
@@ -413,9 +421,8 @@ theorem measureSDPDataStrictlyFeasible_def {n d J : ℕ}
     MeasureSDPDataStrictlyFeasible S k l m x z y =
       ((approxLieMatrix k l m x z).mulVec y = 0 ∧
         y ⟨0, Nat.zero_le _⟩ = 1 ∧
-        ∀ j : Fin (J + 1), (localizingMomentMatrix S l y j).PosDef) := by
-  unfold MeasureSDPDataStrictlyFeasible
-  rfl
+        ∀ j : Fin (J + 1), (localizingMomentMatrix S l y j).PosDef) :=
+  by rfl
 
 /-- Characterization of `MeasureSDPDataStrictlyFeasible`. -/
 @[simp, grind =] theorem measureSDPDataStrictlyFeasible_iff {n d J : ℕ}
@@ -436,6 +443,7 @@ theorem MeasureSDPDataStrictlyFeasible.toFeasible {n d J : ℕ}
   ⟨hy.1, hy.2.1, fun j ↦ (hy.2.2 j).posSemidef⟩
 
 /-- Optimality of `y` for `MeasureSDPData` with objective `cost`. -/
+@[nolint defsWithUnderscore]
 noncomputable def IsMeasureSDPDataOptimal {n d J : ℕ}
     (S : SemialgebraicArchimedeanData n d J) (k l m : ℕ)
     (x z : Fin m → Fin n → ℝ)
@@ -452,9 +460,8 @@ theorem isMeasureSDPDataOptimal_def {n d J : ℕ}
     (y : BoundedDegreeIndex (Fin n) l → ℝ) :
     IsMeasureSDPDataOptimal S k l m x z cost y =
       (MeasureSDPDataFeasible S k l m x z y ∧
-        ∀ w, MeasureSDPDataFeasible S k l m x z w → cost y ≤ cost w) := by
-  unfold IsMeasureSDPDataOptimal
-  rfl
+        ∀ w, MeasureSDPDataFeasible S k l m x z w → cost y ≤ cost w) :=
+  by rfl
 
 /-- Characterization of `IsMeasureSDPDataOptimal`. -/
 @[simp, grind =] theorem isMeasureSDPDataOptimal_iff {n d J : ℕ}
@@ -541,7 +548,7 @@ theorem measureSDPDataFeasible_iff_extended_of_rank_eq {n d J k l m : ℕ}
     (hP : (edmdDataMatrixP l m x).rank = Fintype.card (BoundedDegreeIndex (Fin n) l))
     (y : BoundedDegreeIndex (Fin n) l → ℝ) :
     MeasureSDPDataFeasible S k l m x z y ↔ MeasureSDPExtendedFeasible S F k l y := by
-  rw [measureSDPDataFeasible_iff, measureSDPExtendedFeasible_iff,
+  rw [measureSDPDataFeasible_iff (S := S), measureSDPExtendedFeasible_iff (S := S),
     approxLieMatrix_eq_extendedInvarianceMatrix_of_rank_eq F hkl hz hP]
 
 /-- Under the exact-recovery hypotheses (`z i = F.evalMap (x i)`, `d * k ≤ l`, and full row rank
@@ -554,7 +561,7 @@ theorem measureSDPDataStrictlyFeasible_iff_extended_of_rank_eq {n d J k l m : �
     (y : BoundedDegreeIndex (Fin n) l → ℝ) :
     MeasureSDPDataStrictlyFeasible S k l m x z y ↔
       MeasureSDPExtendedStrictlyFeasible S F k l y := by
-  rw [measureSDPDataStrictlyFeasible_iff, measureSDPExtendedStrictlyFeasible_iff,
+  rw [measureSDPDataStrictlyFeasible_iff (S := S), measureSDPExtendedStrictlyFeasible_iff (S := S),
     approxLieMatrix_eq_extendedInvarianceMatrix_of_rank_eq F hkl hz hP]
 
 /-- Under the exact-recovery hypotheses (`z i = F.evalMap (x i)`, `d * k ≤ l`, and full row rank

@@ -220,6 +220,49 @@ theorem setIntegral_planeMeasure_sesqInner_eq_wickIntegrand {𝒱 : Type*} [Norm
   refine MeasureTheory.setIntegral_congr_fun hmQ fun p _ ↦ ?_
   rw [Complex.real_smul, mul_comm]
 
+/-- Change-of-variables bridge for any partial-boundary domain `openUnitSquare ⊆ Q ⊆ unitSquare`
+without requiring Borel measurability of `Q`. -/
+theorem setIntegral_planeMeasure_eq_wickIntegrand_of_subset {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] {F : SpacelikeFrame} {Λ : LorentzGroup4}
+    (h₀ : (Λ : Spacetime → Spacetime) e₀ = F.f₀)
+    (h₁ : (Λ : Spacetime → Spacetime) e₁ = F.f₁)
+    {a₀ a : Spacetime} (ha0 : a₀ 0 = 0) (ha1 : a₀ 1 = 0)
+    {b₂ b₃ : ℝ} (hb₂ : b₂ ≠ 0) (hb₃ : b₃ ≠ 0)
+    {Q : Set (EuclideanSpace ℝ (Fin 2))}
+    (hopen : openUnitSquare ⊆ Q) (hsub : Q ⊆ unitSquare) (h : Spacetime → E) :
+    ∫ x in rectParam Λ a₀ a b₂ b₃ '' Q, h x ∂(planeMeasure F (frameCoord F a)) =
+      ∫ p in unitSquare,
+        ‖wickIntegrand (rectParam Λ a₀ a b₂ b₃) p‖ • h (rectParam Λ a₀ a b₂ b₃ p) := by
+  have himg : rectParam Λ a₀ a b₂ b₃ '' Q =
+      (fun x ↦ (Λ : Spacetime → Spacetime) x + a) ''
+        (affineRectParam a₀ (b₂ • e₂) (b₃ • e₃) '' Q) := by
+    rw [Set.image_image]
+    rfl
+  rw [himg, setIntegral_planeMeasure_rect_of_subset h₀ h₁ ha0 ha1 hb₂ hb₃ hopen hsub h,
+    setIntegral_eq_setIntegral_unitSquare_of_subset hopen hsub, ← MeasureTheory.integral_smul]
+  refine MeasureTheory.setIntegral_congr_fun measurableSet_unitSquare fun p _ ↦ ?_
+  rw [norm_wickIntegrand_rectParam, rectParam_apply]
+
+/-- Complex sesquilinear integral bridge matching Eq. `d.inn.2` on any partial-boundary domain
+`openUnitSquare ⊆ Q ⊆ unitSquare` without requiring Borel measurability of `Q`. -/
+theorem setIntegral_planeMeasure_sesqInner_eq_wickIntegrand_of_subset {𝒱 : Type*}
+    [NormedAddCommGroup 𝒱] [InnerProductSpace ℝ 𝒱] {F : SpacelikeFrame} {Λ : LorentzGroup4}
+    (h₀ : (Λ : Spacetime → Spacetime) e₀ = F.f₀)
+    (h₁ : (Λ : Spacetime → Spacetime) e₁ = F.f₁)
+    {a₀ a : Spacetime} (ha0 : a₀ 0 = 0) (ha1 : a₀ 1 = 0)
+    {b₂ b₃ : ℝ} (hb₂ : b₂ ≠ 0) (hb₃ : b₃ ≠ 0)
+    {Q : Set (EuclideanSpace ℝ (Fin 2))}
+    (hopen : openUnitSquare ⊆ Q) (hsub : Q ⊆ unitSquare)
+    (f g : Spacetime → WithLp 2 (TauCeti.Complexification 𝒱)) :
+    ∫ x in rectParam Λ a₀ a b₂ b₃ '' Q,
+        WithLp.sesqInner (f x) (g x) ∂(planeMeasure F (frameCoord F a)) =
+      ∫ p in unitSquare,
+        WithLp.sesqInner (f (rectParam Λ a₀ a b₂ b₃ p)) (g (rectParam Λ a₀ a b₂ b₃ p)) *
+          (‖wickIntegrand (rectParam Λ a₀ a b₂ b₃) p‖ : ℂ) := by
+  rw [setIntegral_planeMeasure_eq_wickIntegrand_of_subset h₀ h₁ ha0 ha1 hb₂ hb₃ hopen hsub]
+  refine MeasureTheory.setIntegral_congr_fun measurableSet_unitSquare fun p _ ↦ ?_
+  rw [Complex.real_smul, mul_comm]
+
 /-! ### Euclidean-Area Inner Product (`d.inn.1`) and Boost Non-Invariance -/
 
 /-- Definition `d.inn.1`: the naive Euclidean-area inner product on parametrized pieces with

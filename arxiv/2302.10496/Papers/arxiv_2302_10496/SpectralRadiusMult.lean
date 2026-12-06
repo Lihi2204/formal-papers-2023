@@ -10,11 +10,14 @@ module
    original authors is implied. See README.md.
 -/
 
-public import PaperLib.Combinatorics.SpectralGraph.BipartiteSpectrum
-public import Mathlib.Analysis.Complex.Polynomial.Basic
-public import Mathlib.Analysis.SpecificLimits.Basic
 public import Papers.arxiv_2302_10496.PowerCharpoly
 public import Papers.arxiv_2302_10496.PseudoCharFun
+
+import PaperLib.Combinatorics.SpectralGraph.BipartiteSpectrum
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.Analysis.SpecificLimits.Basic
+import Papers.arxiv_2302_10496.CoveringWalks
+import Papers.arxiv_2302_10496.PowerEigenvalues
 
 /-!
 # Multiplicity of the Spectral Radius (Section 7: Lemma 7.1, Theorem 7.2, Proposition 7.3)
@@ -36,12 +39,13 @@ This module formalizes Section 7 of `arXiv:2302.10496` (v1):
    `ρ(G^{(k)})` in `φ_{G^{(k)}}(λ)` is `k ^ (|E|(k - 3) + |V| - 1)` for every connected finite
    graph `G` and `k ≥ 3`.
 
-Proposition 7.3 and `tendsto_parityClosedWalkCount_div_pow_adjSpectralRadius` hold under standard
-Lean axioms; Lemma 7.1 and Theorem 7.2 invoke `Hypermatrix.exists_hypermatrixDetPoly` and
-`Hypermatrix.spectralMoment_eq_shaoQiHuTraceSum` via `PowerCharpoly`.
+All results in this module hold under standard Lean axioms (`propext`, `Classical.choice`,
+`Quot.sound`), including Lemma 7.1 and Theorem 7.2 via `Hypermatrix.exists_hypermatrixDetPoly`
+and `Hypermatrix.spectralMoment_eq_shaoQiHuTraceSum` (both proved in
+`PaperLib.LinearAlgebra.NonnegativeTensor` under standard Lean axioms).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2302_10496
 
@@ -493,7 +497,7 @@ private lemma tendsto_coveringParityClosedWalkCount_div_zero_of_ne_top {V : Type
           ((H.1.coe.adjSpectralRadius / G.adjSpectralRadius) ^ 2) ^ ℓ := by
         rw [mul_div_assoc, ← div_pow, pow_mul]
 
-/-- Lemma 7.1 (`\label{yinli1}`, `sp21feb.tex`, p. 17): for any connected graph `G` on a
+/-- Lemma 7.1 (`sp21feb.tex`:801–806): for any connected graph `G` on a
 nontrivial finite vertex set and `3 ≤ k`,
 `n_ρ(G^{(k)}) = 2^(|E| - |V|) * k^(|E|(k - 3) + |V|) * lim_{ℓ → ∞} (P_{2ℓ}(G) / ρ(G)^{2ℓ})`. -/
 theorem tendsto_scaled_parityClosedWalkCount_spectralRadiusTotalMult {V : Type*} [Fintype V]
@@ -612,6 +616,65 @@ theorem tendsto_scaled_parityClosedWalkCount_spectralRadiusTotalMult {V : Type*}
   simpa only [sub_zero] using
     ((tendsto_powerMomentFormula_div_pow_adjSpectralRadius hG hk).sub hdiff_zero).congr' hev_diff
 
+/-- Sharpness of `[Nontrivial V]` in Lemma 7.1: on the single-vertex connected graph
+`K_1 = (⊥ : SimpleGraph (Fin 1))`, `ρ(K_1) = 0` and `n_ρ(K_1^{(k)}) = 1`, whereas the scaled
+ratio `2^(|E| - |V|) * k^(|E|(k - 3) + |V|) * (P_{2ℓ}(K_1) / ρ(K_1)^{2ℓ})` tends to `0 ≠ 1`. -/
+theorem lemma_7_1_counterexample_K1 {k : ℕ} (hk : 3 ≤ k) :
+    let G : SimpleGraph (Fin 1) := ⊥
+    G.Connected ∧ G.adjSpectralRadius = 0 ∧
+      (spectralRadiusTotalMult G k : ℝ) = 1 ∧
+      Filter.Tendsto
+        (fun ℓ : ℕ ↦
+          (2 : ℝ) ^ ((#G.edgeFinset : ℤ) - (Fintype.card (Fin 1) : ℤ)) *
+            (k : ℝ) ^ (#G.edgeFinset * (k - 3) + Fintype.card (Fin 1)) *
+            ((parityClosedWalkCount G (2 * ℓ) : ℝ) / G.adjSpectralRadius ^ (2 * ℓ)))
+        Filter.atTop (nhds 0) ∧
+      (spectralRadiusTotalMult G k : ℝ) ≠ 0 := by
+  classical
+  let G : SimpleGraph (Fin 1) := ⊥
+  have hconn : G.Connected :=
+    ⟨fun u v ↦ by rw [Subsingleton.elim u v]⟩
+  have hρ : G.adjSpectralRadius = 0 := SimpleGraph.adjSpectralRadius_bot
+  have hedge_empty : IsEmpty G.edgeSet :=
+    ⟨fun ⟨e₀, he₀⟩ ↦ by
+      induction e₀ using Sym2.ind with
+      | _ u v => exact G.ne_of_adj (G.mem_edgeSet.mp he₀) (Subsingleton.elim u v)⟩
+  let _ : Unique (PowerVert G k) :=
+    { default := Sum.inl 0
+      uniq := fun x ↦ by
+        cases x with
+        | inl u => exact congrArg Sum.inl (Subsingleton.elim u 0)
+        | inr p => exact hedge_empty.elim p.1 }
+  have hA0 : powerAdjTensorC G k = 0 := by
+    ext m
+    rw [powerAdjTensorC_apply, powerAdjTensor_def, Hypergraph.adjTensor_apply, Pi.zero_apply]
+    have hnot : Set.range m ∉ (powerHypergraph G k).edgeSet := by
+      rw [mem_edgeSet_powerHypergraph_iff]
+      rintro ⟨e, -⟩
+      exact hedge_empty.elim e
+    split_ifs; rfl
+  have hρk0 : powerSpectralRadius G k = 0 := by
+    have h := powerSpectralRadius_pow_eq_adjSpectralRadius_sq hconn hk
+    rw [hρ, zero_pow (by norm_num)] at h
+    exact eq_zero_of_pow_eq_zero h
+  have hmult1 : (spectralRadiusTotalMult G k : ℝ) = 1 := by
+    rw [spectralRadiusTotalMult_def, powerCharpoly_eq_charpoly,
+      Hypermatrix.charpoly_of_unique (by omega : 2 ≤ k) (powerAdjTensorC G k),
+      hA0, Pi.zero_apply, map_zero, sub_zero, Polynomial.roots_X, hρk0]
+    simp [Multiset.filter_singleton]
+  have htend : Filter.Tendsto
+      (fun ℓ : ℕ ↦
+        (2 : ℝ) ^ ((#G.edgeFinset : ℤ) - (Fintype.card (Fin 1) : ℤ)) *
+          (k : ℝ) ^ (#G.edgeFinset * (k - 3) + Fintype.card (Fin 1)) *
+          ((parityClosedWalkCount G (2 * ℓ) : ℝ) / G.adjSpectralRadius ^ (2 * ℓ)))
+      Filter.atTop (nhds 0) := by
+    refine tendsto_const_nhds.congr' (Filter.eventually_atTop.mpr ⟨1, fun ℓ hℓ ↦ ?_⟩)
+    have h2ℓ : 2 * ℓ ≠ 0 := by omega
+    simp [hρ, zero_pow h2ℓ]
+  refine ⟨hconn, hρ, hmult1, htend, ?_⟩
+  rw [hmult1]
+  norm_num
+
 /-- Exact formula for the total spectral-radius multiplicity `n_ρ(G^{(k)})`: for any connected
 graph `G` on a nontrivial finite vertex set and `3 ≤ k`,
 `spectralRadiusTotalMult G k = k ^ (#G.edgeFinset * (k - 3) + Fintype.card V)`. -/
@@ -646,7 +709,7 @@ theorem spectralRadiusTotalMult_eq {V : Type*} [Fintype V] [Nontrivial V]
   rw [hcancel] at heqR
   exact_mod_cast heqR
 
-/-- Theorem 7.2 (`\label{jieshao2}`, `sp21feb.tex`, p. 16): for every finite connected graph `G`
+/-- Theorem 7.2 (`sp21feb.tex`:851–854): for every finite connected graph `G`
 and every `k ≥ 3`, the algebraic multiplicity of the spectral radius `powerSpectralRadius G k` as a
 root of `powerCharpoly G k` equals `k ^ (#G.edgeFinset * (k - 3) + Fintype.card V - 1)`. -/
 theorem algMultiplicity_powerSpectralRadius_eq {V : Type*} [Fintype V]

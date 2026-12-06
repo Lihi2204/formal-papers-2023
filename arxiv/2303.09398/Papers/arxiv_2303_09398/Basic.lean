@@ -53,7 +53,8 @@ section Bridges
 variable {n : ℕ}
 
 /-- The $i$-th row of a cycle matrix packaged as a permutation of `Fin n`. -/
-@[expose] noncomputable def rowPerm (M : CycleMatrix n) (i : Fin n) : Equiv.Perm (Fin n) :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def rowPerm (M : CycleMatrix n) (i : Fin n) : Equiv.Perm (Fin n) :=
   Equiv.ofBijective (M i) (M.bijective_row i)
 
 lemma rowPerm_def (M : CycleMatrix n) (i : Fin n) :
@@ -63,7 +64,8 @@ lemma rowPerm_def (M : CycleMatrix n) (i : Fin n) :
     M.rowPerm i j = M i j := rfl
 
 /-- The diagonal $i \mapsto M_{i,i}$ of a cycle matrix packaged as a permutation of `Fin n`. -/
-@[expose] noncomputable def diagPerm (M : CycleMatrix n) : Equiv.Perm (Fin n) :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def diagPerm (M : CycleMatrix n) : Equiv.Perm (Fin n) :=
   Equiv.ofBijective (fun i ↦ M i i) M.bijective_diag
 
 lemma diagPerm_def (M : CycleMatrix n) :
@@ -73,7 +75,8 @@ lemma diagPerm_def (M : CycleMatrix n) :
     M.diagPerm i = M i i := rfl
 
 /-- The `CycleSet (Fin n)` structure induced by a cycle matrix `M`. -/
-@[expose, instance_reducible] noncomputable def toCycleSet (M : CycleMatrix n) :
+@[expose, instance_reducible, nolint defsWithUnderscore]
+noncomputable def toCycleSet (M : CycleMatrix n) :
     CycleSet (Fin n) where
   sigma := M.rowPerm
   cycle_eq := M.cycle_eq
@@ -94,7 +97,8 @@ theorem isNondegenerate_toCycleSet (M : CycleMatrix n) :
   @CycleSet.IsNondegenerate.mk (Fin n) M.toCycleSet M.bijective_diag
 
 /-- The bundled `NondegenerateCycleSet (Fin n)` associated to a cycle matrix `M`. -/
-@[expose] noncomputable def toNondegenerateCycleSet (M : CycleMatrix n) :
+@[expose, nolint defsWithUnderscore]
+noncomputable def toNondegenerateCycleSet (M : CycleMatrix n) :
     NondegenerateCycleSet (Fin n) where
   toCycleSet := M.toCycleSet
   bijective_sqMap := M.bijective_diag
@@ -106,7 +110,8 @@ lemma toNondegenerateCycleSet_def (M : CycleMatrix n) :
     M.toNondegenerateCycleSet.toCycleSet = M.toCycleSet := rfl
 
 /-- Construct a `CycleMatrix n` from a bundled `NondegenerateCycleSet (Fin n)`. -/
-@[expose] def ofNondegenerateCycleSet (cs : NondegenerateCycleSet (Fin n)) : CycleMatrix n where
+@[expose, nolint defsWithUnderscore]
+def ofNondegenerateCycleSet (cs : NondegenerateCycleSet (Fin n)) : CycleMatrix n where
   toMatrix := Matrix.of fun i j ↦ cs.sigma i j
   isCycleMatrix' :=
     (isCycleMatrix_iff_explicit _).mpr
@@ -121,7 +126,8 @@ lemma ofNondegenerateCycleSet_def (cs : NondegenerateCycleSet (Fin n)) :
 variable (n) in
 /-- Equivalence between `CycleMatrix n` and the subtype of $n \times n$ matrices satisfying
 `IsCycleMatrix`. -/
-@[expose] def equivSubtype :
+@[expose, nolint defsWithUnderscore]
+def equivSubtype :
     CycleMatrix n ≃ {M : Matrix (Fin n) (Fin n) (Fin n) // IsCycleMatrix M} where
   toFun M := ⟨M.toMatrix, M.isCycleMatrix'⟩
   invFun M := ⟨M.1, M.2⟩
@@ -141,7 +147,8 @@ lemma equivSubtype_def (M : CycleMatrix n) :
 variable (n) in
 /-- Canonical bijection between $n \times n$ cycle matrices and bundled non-degenerate cycle sets on
 `Fin n`. -/
-@[expose] noncomputable def equivNondegenerateCycleSet :
+@[expose, nolint defsWithUnderscore]
+noncomputable def equivNondegenerateCycleSet :
     CycleMatrix n ≃ NondegenerateCycleSet (Fin n) where
   toFun := toNondegenerateCycleSet
   invFun := ofNondegenerateCycleSet
@@ -159,7 +166,8 @@ lemma equivNondegenerateCycleSet_def (M : CycleMatrix n) :
     (equivNondegenerateCycleSet n).symm cs = ofNondegenerateCycleSet cs := rfl
 
 /-- The bundled involutive non-degenerate Yang--Baxter solution on `Fin n` associated to `M`. -/
-@[expose] noncomputable def toYBESolution (M : CycleMatrix n) :
+@[expose, nolint defsWithUnderscore]
+noncomputable def toYBESolution (M : CycleMatrix n) :
     InvolutiveNondegenerateYBESolution (Fin n) :=
   M.toNondegenerateCycleSet.toInvolutiveNondegenerateYBESolution
 
@@ -178,7 +186,8 @@ lemma toYBESolution_def (M : CycleMatrix n) :
 variable (n) in
 /-- Canonical bijection between $n \times n$ cycle matrices and involutive non-degenerate
 set-theoretic solutions of the Yang--Baxter equation on `Fin n`. -/
-@[expose] noncomputable def equivYBESolution :
+@[expose, nolint defsWithUnderscore]
+noncomputable def equivYBESolution :
     CycleMatrix n ≃ InvolutiveNondegenerateYBESolution (Fin n) :=
   (equivNondegenerateCycleSet n).trans
     (NondegenerateCycleSet.equivInvolutiveNondegenerateYBE (Fin n))
@@ -268,7 +277,8 @@ variable {n : ℕ}
 
 /-- The permutation cycle matrix associated to $\sigma \in \mathrm{Sym}(\mathrm{Fin}\,n)$, whose
 rows are all identically equal to $\sigma$. -/
-@[expose] def ofPerm (σ : Equiv.Perm (Fin n)) : CycleMatrix n where
+@[expose, nolint defsWithUnderscore]
+def ofPerm (σ : Equiv.Perm (Fin n)) : CycleMatrix n where
   toMatrix := Matrix.of fun _ j ↦ σ j
   isCycleMatrix' :=
     (isCycleMatrix_iff_explicit _).mpr ⟨fun _ ↦ σ.bijective, fun _ _ _ ↦ rfl, σ.bijective⟩
@@ -308,10 +318,12 @@ theorem exists_diagPerm_eq (σ : Equiv.Perm (Fin n)) :
 
 variable (n) in
 /-- The trivial $n \times n$ cycle matrix `ofPerm 1` with $M_{i,j} = j$. -/
-@[expose] def trivial : CycleMatrix n := ofPerm 1
+@[expose, nolint defsWithUnderscore]
+def trivial : CycleMatrix n := ofPerm 1
 
 lemma trivial_def : trivial n = ofPerm 1 := rfl
 
+@[nolint defsWithUnderscore]
 instance instInhabited : Inhabited (CycleMatrix n) := ⟨trivial n⟩
 
 @[simp, grind =] lemma trivial_apply (i j : Fin n) : trivial n i j = j := rfl
@@ -328,7 +340,8 @@ instance instInhabited : Inhabited (CycleMatrix n) := ⟨trivial n⟩
 
 /-- Two $n \times n$ cycle matrices are isomorphic if their associated cycle sets on `Fin n` are
 isomorphic. -/
-@[expose] def IsIsomorphic (M₁ M₂ : CycleMatrix n) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsIsomorphic (M₁ M₂ : CycleMatrix n) : Prop :=
   Nonempty (@CycleSetEquiv (Fin n) (Fin n) M₁.toCycleSet M₂.toCycleSet)
 
 lemma isIsomorphic_def (M₁ M₂ : CycleMatrix n) :
@@ -363,7 +376,8 @@ theorem IsIsomorphic.trans {M₁ M₂ M₃ : CycleMatrix n}
 
 variable (n) in
 /-- Equivalence relation (`Setoid`) of cycle matrix isomorphism on `CycleMatrix n`. -/
-@[expose] def isoSetoid : Setoid (CycleMatrix n) where
+@[expose, nolint defsWithUnderscore]
+def isoSetoid : Setoid (CycleMatrix n) where
   r := IsIsomorphic
   iseqv := ⟨IsIsomorphic.refl, IsIsomorphic.symm, IsIsomorphic.trans⟩
 
@@ -373,10 +387,12 @@ lemma isoSetoid_def : (isoSetoid n).r = IsIsomorphic := rfl
     isoSetoid n M₁ M₂ ↔ M₁.IsIsomorphic M₂ := Iff.rfl
 
 /-- The automorphism group $\mathrm{Aut}(M)$ of a cycle matrix `M`. -/
+@[nolint defsWithUnderscore]
 abbrev Aut (M : CycleMatrix n) : Type := @CycleSetAut (Fin n) M.toCycleSet
 
 /-- Predicate that $\alpha \in \mathrm{Sym}(\mathrm{Fin}\,n)$ is an automorphism of `M`. -/
-@[expose] def IsAutPerm (M : CycleMatrix n) (α : Equiv.Perm (Fin n)) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsAutPerm (M : CycleMatrix n) (α : Equiv.Perm (Fin n)) : Prop :=
   @CycleSet.IsAutPerm (Fin n) M.toCycleSet α
 
 lemma isAutPerm_def (M : CycleMatrix n) (α : Equiv.Perm (Fin n)) :
@@ -393,7 +409,8 @@ variable {n : ℕ}
 
 /-- Predicate that a cycle matrix `M : CycleMatrix n` is a permutation cycle matrix (all rows
 coincide with a single permutation). -/
-@[expose] def IsPermutation (M : CycleMatrix n) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsPermutation (M : CycleMatrix n) : Prop :=
   @CycleSet.IsPermutation (Fin n) M.toCycleSet
 
 lemma isPermutation_def (M : CycleMatrix n) :
@@ -416,7 +433,8 @@ theorem IsIsomorphic.isPermutation_iff {M₁ M₂ : CycleMatrix n} (h : M₁.IsI
   let ⟨e⟩ := h; @CycleSetEquiv.isPermutation_iff (Fin n) (Fin n) M₁.toCycleSet M₂.toCycleSet e
 
 /-- Predicate that a cycle matrix `M : CycleMatrix n` is square-free ($M_{i,i} = i$ for all $i$). -/
-@[expose] def IsSquareFree (M : CycleMatrix n) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsSquareFree (M : CycleMatrix n) : Prop :=
   @CycleSet.IsSquareFree (Fin n) M.toCycleSet
 
 lemma isSquareFree_def (M : CycleMatrix n) :
@@ -435,7 +453,8 @@ theorem IsIsomorphic.isSquareFree_iff {M₁ M₂ : CycleMatrix n} (h : M₁.IsIs
 
 /-- Predicate that a cycle matrix `M : CycleMatrix n` is a transpose cycle matrix (its transpose
 is also a cycle matrix). -/
-@[expose] def IsTranspose (M : CycleMatrix n) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsTranspose (M : CycleMatrix n) : Prop :=
   @CycleSet.IsTranspose (Fin n) M.toCycleSet
 
 lemma isTranspose_def (M : CycleMatrix n) :
@@ -452,7 +471,8 @@ theorem isTranspose_iff_toMatrix_transpose (M : CycleMatrix n) :
     fun ⟨hcol, hcyc, _⟩ ↦ ⟨hcol, hcyc⟩⟩
 
 /-- The transpose cycle matrix `Mᵀ` associated to a proof `h : M.IsTranspose`. -/
-@[expose] def transpose (M : CycleMatrix n) (h : M.IsTranspose) : CycleMatrix n :=
+@[expose, nolint defsWithUnderscore]
+def transpose (M : CycleMatrix n) (h : M.IsTranspose) : CycleMatrix n :=
   ⟨M.toMatrix.transpose, M.isTranspose_iff_toMatrix_transpose.mp h⟩
 
 lemma transpose_def (M : CycleMatrix n) (h : M.IsTranspose) :
@@ -475,7 +495,8 @@ theorem IsIsomorphic.isTranspose_iff {M₁ M₂ : CycleMatrix n} (h : M₁.IsIso
   let ⟨e⟩ := h; @CycleSetEquiv.isTranspose_iff (Fin n) (Fin n) M₁.toCycleSet M₂.toCycleSet e
 
 /-- Predicate that a cycle matrix `M : CycleMatrix n` is irretractable (all rows are distinct). -/
-@[expose] def IsIrretractable (M : CycleMatrix n) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsIrretractable (M : CycleMatrix n) : Prop :=
   @CycleSet.IsIrretractable (Fin n) M.toCycleSet
 
 lemma isIrretractable_def (M : CycleMatrix n) :
@@ -494,7 +515,8 @@ theorem IsIsomorphic.isIrretractable_iff {M₁ M₂ : CycleMatrix n} (h : M₁.I
   let ⟨e⟩ := h; @CycleSetEquiv.isIrretractable_iff (Fin n) (Fin n) M₁.toCycleSet M₂.toCycleSet e
 
 /-- Predicate that a cycle matrix `M : CycleMatrix n` is retractable (two distinct rows agree). -/
-@[expose] def IsRetractable (M : CycleMatrix n) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsRetractable (M : CycleMatrix n) : Prop :=
   @CycleSet.IsRetractable (Fin n) M.toCycleSet
 
 lemma isRetractable_def (M : CycleMatrix n) :
@@ -509,7 +531,8 @@ theorem IsIsomorphic.isRetractable_iff {M₁ M₂ : CycleMatrix n} (h : M₁.IsI
 
 /-- Predicate that a cycle matrix `M : CycleMatrix n` is a multipermutation solution of exact
 level `r`. -/
-@[expose] def IsMultipermutationOfLevel (M : CycleMatrix n) (r : ℕ) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsMultipermutationOfLevel (M : CycleMatrix n) (r : ℕ) : Prop :=
   @CycleSet.IsMultipermutationOfLevel (Fin n) M.toCycleSet inferInstance r
 
 lemma isMultipermutationOfLevel_def (M : CycleMatrix n) (r : ℕ) :
@@ -529,7 +552,8 @@ theorem IsIsomorphic.isMultipermutationOfLevel_iff {M₁ M₂ : CycleMatrix n}
 
 /-- Predicate that a cycle matrix `M : CycleMatrix n` is a multipermutation solution (some iterated
 retraction is a subsingleton). -/
-@[expose] def IsMultipermutation (M : CycleMatrix n) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsMultipermutation (M : CycleMatrix n) : Prop :=
   @CycleSet.IsMultipermutation (Fin n) M.toCycleSet inferInstance
 
 lemma isMultipermutation_def (M : CycleMatrix n) :
@@ -546,7 +570,8 @@ theorem IsIsomorphic.isMultipermutation_iff {M₁ M₂ : CycleMatrix n} (h : M�
     M₁.toCycleSet inferInstance M₂.toCycleSet inferInstance e
 
 /-- The multipermutation level of a cycle matrix `M : CycleMatrix n`. -/
-@[expose] noncomputable def multipermLevel (M : CycleMatrix n) : ℕ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def multipermLevel (M : CycleMatrix n) : ℕ :=
   @CycleSet.multipermLevel (Fin n) M.toCycleSet inferInstance
 
 lemma multipermLevel_def (M : CycleMatrix n) :
@@ -563,7 +588,8 @@ theorem IsIsomorphic.multipermLevel_eq {M₁ M₂ : CycleMatrix n} (h : M₁.IsI
 
 /-- Concrete $4 \times 4$ cycle matrix with first three rows equal to the identity and fourth row
 equal to the transposition $(1\;2)$ on `Fin 4` ($1$-indexed $(2\;3)$ on $U_4$). -/
-@[expose] def exampleFourSwap : CycleMatrix 4 where
+@[expose, nolint defsWithUnderscore]
+def exampleFourSwap : CycleMatrix 4 where
   toMatrix := Matrix.of fun i j : Fin 4 ↦ if i = 3 then Equiv.swap 1 2 j else j
   isCycleMatrix' := by decide
 
@@ -595,7 +621,8 @@ section Decomposability
 variable {n : ℕ}
 
 /-- The cycle set permutation group $\langle \sigma_i \mid i \in \mathrm{Fin}\,n \rangle$. -/
-@[expose] noncomputable def permGroup (M : CycleMatrix n) : Subgroup (Equiv.Perm (Fin n)) :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def permGroup (M : CycleMatrix n) : Subgroup (Equiv.Perm (Fin n)) :=
   @CycleSet.permGroup (Fin n) M.toCycleSet
 
 lemma permGroup_def (M : CycleMatrix n) :
@@ -607,7 +634,8 @@ theorem rowPerm_mem_permGroup (M : CycleMatrix n) (i : Fin n) :
 
 /-- The right-component Yang--Baxter permutation group
 $\mathcal{G} = \langle f_y \mid y \in \mathrm{Fin}\,n \rangle$. -/
-@[expose] noncomputable def rightPermGroup (M : CycleMatrix n) : Subgroup (Equiv.Perm (Fin n)) :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def rightPermGroup (M : CycleMatrix n) : Subgroup (Equiv.Perm (Fin n)) :=
   Subgroup.closure (Set.range M.toYBESolution.rightPerm)
 
 lemma rightPermGroup_def (M : CycleMatrix n) :
@@ -619,7 +647,8 @@ theorem rightPerm_mem_rightPermGroup (M : CycleMatrix n) (y : Fin n) :
 
 /-- Predicate that a cycle matrix `M : CycleMatrix n` is indecomposable ($n > 0$ and the
 permutation group acts pretransitively). -/
-@[expose] def IsIndecomposable (M : CycleMatrix n) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsIndecomposable (M : CycleMatrix n) : Prop :=
   @CycleSet.IsIndecomposable (Fin n) M.toCycleSet
 
 lemma isIndecomposable_def (M : CycleMatrix n) :
@@ -635,7 +664,8 @@ theorem IsIsomorphic.isIndecomposable_iff {M₁ M₂ : CycleMatrix n} (h : M₁.
 
 /-- Predicate that a cycle matrix `M` is decomposable: `Fin n` admits a partition into two nonempty
 disjoint subsets $X_1, X_2$ each closed under `M.toYBESolution` on $X_i \times X_i$. -/
-@[expose] def IsDecomposable (M : CycleMatrix n) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsDecomposable (M : CycleMatrix n) : Prop :=
   ∃ X₁ X₂ : Set (Fin n),
     X₁.Nonempty ∧ X₂.Nonempty ∧ Disjoint X₁ X₂ ∧ X₁ ∪ X₂ = Set.univ ∧
       (∀ x ∈ X₁, ∀ y ∈ X₁, M.toYBESolution (x, y) ∈ X₁ ×ˢ X₁) ∧
@@ -778,7 +808,8 @@ theorem isDecomposable_iff_not_isIndecomposable (hn : 0 < n) (M : CycleMatrix n)
 
 /-- Restriction of a finite involutive non-degenerate Yang--Baxter solution `R` to an invariant
 subset `S : Set X` yields an `InvolutiveNondegenerateYBESolution S`. -/
-@[expose] noncomputable def restrictYBESolution {X : Type*} [Finite X]
+@[expose, nolint defsWithUnderscore]
+noncomputable def restrictYBESolution {X : Type*} [Finite X]
     (R : InvolutiveNondegenerateYBESolution X) (S : Set X)
     (hS : ∀ x ∈ S, ∀ y ∈ S, R (x, y) ∈ S ×ˢ S) :
     InvolutiveNondegenerateYBESolution S where
@@ -830,7 +861,8 @@ section BlockMatrix2x2
 $k_2 \times k_2$ matrix `M₂`, row-indexed permutations `σ : Fin k₂ → Equiv.Perm (Fin k₁)` in the
 bottom-left block, and row-indexed permutations `μ : Fin k₁ → Equiv.Perm (Fin k₂)` in the
 top-right block. -/
-@[expose] def blockMatrix2x2 {k₁ k₂ : ℕ} (M₁ : Matrix (Fin k₁) (Fin k₁) (Fin k₁))
+@[expose, nolint defsWithUnderscore]
+def blockMatrix2x2 {k₁ k₂ : ℕ} (M₁ : Matrix (Fin k₁) (Fin k₁) (Fin k₁))
     (M₂ : Matrix (Fin k₂) (Fin k₂) (Fin k₂)) (σ : Fin k₂ → Equiv.Perm (Fin k₁))
     (μ : Fin k₁ → Equiv.Perm (Fin k₂)) :
     Matrix (Fin (k₁ + k₂)) (Fin (k₁ + k₂)) (Fin (k₁ + k₂)) :=

@@ -91,7 +91,7 @@ methods*, arXiv:2307.11134v1):
   `Papers.arxiv_2307_11134.last_iterate_sub_le_optConstStep_log`.
 -/
 
-@[expose] public section
+public section
 
 open Set BigOperators Optimization
 open scoped InnerProductSpace
@@ -241,7 +241,7 @@ private lemma stdRecipStepSeq_succ_sq_le_two_mul_succ_add_half_log {N : ℕ} (hN
 /-- Constant normalized step-size schedule `k ↦ h * R / B` scaling a dimensionless step-size
 parameter `h` by `R / B`. When `0 < B`, every step uses `h * R / B`; at `B = 0` real division
 reduces the schedule to `0`. -/
-noncomputable def constNormStep (B R h : ℝ) : ℕ → ℝ := fun _ ↦ h * R / B
+@[expose] noncomputable def constNormStep (B R h : ℝ) : ℕ → ℝ := fun _ ↦ h * R / B
 
 /-- Definitional unfolding of `constNormStep`. -/
 theorem constNormStep_def (B R h : ℝ) : constNormStep B R h = fun _ ↦ h * R / B := rfl
@@ -256,7 +256,7 @@ normalized constant step-size parameter `h`: equal to `1 - N * h` for
 `h ≤ ((stdRecipStepSeq (N + 1)) ^ 2)⁻¹`, and
 `((1 / 2) * (stdRecipStepSeq (N + 1)) ^ 2 - N) * h + 1 / (2 * (stdRecipStepSeq (N + 1)) ^ 2 * h)`
 for `((stdRecipStepSeq (N + 1)) ^ 2)⁻¹ < h`. -/
-noncomputable def constStepLastRate (N : ℕ) (h : ℝ) : ℝ :=
+@[expose] noncomputable def constStepLastRate (N : ℕ) (h : ℝ) : ℝ :=
   if h ≤ ((stdRecipStepSeq (N + 1)) ^ 2)⁻¹ then 1 - (N : ℝ) * h
   else ((1 / 2) * (stdRecipStepSeq (N + 1)) ^ 2 - (N : ℝ)) * h +
     1 / (2 * (stdRecipStepSeq (N + 1)) ^ 2 * h)
@@ -333,7 +333,7 @@ theorem continuousOn_constStepLastRate (N : ℕ) :
 /-- Optimal dimensionless constant step-size parameter
 `1 / (stdRecipStepSeq (N + 1) * √((stdRecipStepSeq (N + 1)) ^ 2 - 2 * N))` minimizing
 `constStepLastRate N` over `(0, ∞)`. -/
-noncomputable def optConstStep (N : ℕ) : ℝ :=
+@[expose] noncomputable def optConstStep (N : ℕ) : ℝ :=
   1 / (stdRecipStepSeq (N + 1) * Real.sqrt ((stdRecipStepSeq (N + 1)) ^ 2 - 2 * (N : ℝ)))
 
 /-- Definitional unfolding of `optConstStep`. -/

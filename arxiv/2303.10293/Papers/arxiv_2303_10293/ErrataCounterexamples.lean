@@ -21,14 +21,16 @@ import Mathlib.Topology.Order.OrderClosed
 /-!
 # Formulation Adjustment Counterexamples
 
-Provides compiling Lean 4 counterexamples on genuine regular covariance steering problems
-(`CovarianceSteeringProblem.IsRegular`) from `single_column.tex`
-(`arXiv:2303.10293v1`) documenting five formulation adjustments:
+Provides six compiling Lean 4 counterexamples on genuine regular covariance steering problems
+(`CovarianceSteeringProblem.IsRegular`) from `single_column.tex` (`arXiv:2303.10293v1`)
+covering five formulation adjustments:
 
 1. **Unsquared $\ell_2$ proximal penalty (Section 3.2, Eq. 20, Problem 21, Theorem 1)**: with
    $\Delta_R > 0$, `convexCostUnsquared` (built from `stageProxPenaltyUnsquared`) fails Fréchet
-   differentiability at the reference fixed point, invalidating smooth KKT stationarity transfer
-   at the fixed point (repaired by `convexCost` using `stageProxPenaltySq`).
+   differentiability at the reference fixed point, and even a feasible global minimizer fixed point
+   of the literal unsquared Problem (21) (`convexSubproblemUnsquared`) with strictly positive
+   reference variances need not be a KKT stationary point of `deterministicNLP` (repaired by
+   `convexCost` / `convexSubproblem` using `stageProxPenaltySq`).
 2. **Zero state reference variance singularity (Section 3.2, Eq. 18, Problem 21, Theorem 1)**:
    when $\lambda_{x, i_x, k} = \alpha_{x, i_x}^\top \hat{\Sigma}[x_k, x_k] \alpha_{x, i_x} = 0$
    on a propagated moment pyramid, the square-root constraint `stateChanceCon` fails
@@ -40,11 +42,11 @@ Provides compiling Lean 4 counterexamples on genuine regular covariance steering
    well-posed propagated ensemble, causing `inputChanceCon` to lose differentiability,
    `inputChanceConLin` to fail `FirstOrderAgree`, and `inputChanceConLin` to blow up to $+\infty$
    as $\lambda_{u, i_u, k} \to 0^+$.
-4. **Unhatted $\mu$ in linearized mean operator (Appendix C, Eq. (C.14), the first display system
+4. **Unhatted $\mu$ in linearized mean operator (Appendix C, Eq. (C.20), the first display system
    of Appendix C)**: retaining
    $(L_{k-\ell_j} - \hat{L}_{k-\ell_j}) \mu[x_{k-\ell_j} p_{j_1} \dots p_{j_{\ell_j+1}}]$
    with unhatted $\mu$ yields a bilinear rather than affine map and disagrees with `meanStepLin`.
-5. **Missing right-hand transpose in linearized state covariance (Appendix C, Eq. (C.16), the
+5. **Missing right-hand transpose in linearized state covariance (Appendix C, Eq. (C.22), the
    third display system of Appendix C)**: writing
    $\bar{B}\,\mathrm{lin}(v_{k-\ell_k}, \Sigma[p_{i_{\ell_i}}, x_{k-\ell_k} p_{j_{\ell_j}}])\bar{A}$
    without the transpose on $\bar{A}^\top$ disagrees with `stateCovStepLin` even at the
@@ -53,6 +55,7 @@ Provides compiling Lean 4 counterexamples on genuine regular covariance steering
 ## Main declarations
 
 - `Papers.arxiv_2303_10293.erratum_unsquared_penalty_not_differentiable`
+- `Papers.arxiv_2303_10293.erratum_unsquared_min_not_deterministic_kkt`
 - `Papers.arxiv_2303_10293.erratum_zero_ref_variance_singularity`
 - `Papers.arxiv_2303_10293.erratum_zero_input_ref_variance_singularity`
 - `Papers.arxiv_2303_10293.erratum_appendixC_eqC1_not_affine`
@@ -62,7 +65,7 @@ Provides compiling Lean 4 counterexamples on genuine regular covariance steering
 
 Counterexamples to literal expressions in `single_column.tex`
 (`arXiv:2303.10293v1`), Section 3.2, Eqs. (18)–(20), Problem (21), Theorem 1, and Appendix C,
-Eqs. (C.14) and (C.16). Every theorem in this module exhibits a formal counterexample recorded in
+Eqs. (C.20) and (C.22). Every theorem in this module exhibits a formal counterexample recorded in
 `README.md#formalization-notes`.
 -/
 
@@ -387,6 +390,7 @@ private lemma singularityEns_isWellPosed :
         (fun idx ↦ (measurable_of_countable (singularityAtom idx)).aemeasurable)
     convert hcomp using 1
     funext idx ω
+    rw [ensembleRandomFamily_def]
     rcases idx with ⟨⟩ | k | j <;> rfl
 
 private lemma paramRawMoment_singularity_nil : paramRawMoment singularityEns [] = 1 := by
@@ -443,8 +447,8 @@ private lemma singularity_stage1_eq (pol : AffineFeedbackPolicy 2 2 1)
   have hs1 : pyr.stage 1 = stepStageMoments singularityDyn singularityEns (pol.gain 0)
       (pol.feedforward 0) 0 (pyr.stage 0) :=
     propagateMoments_stage_succ singularityProb singularityEns pol 0
-  have hcast : castSuccWord (0 : Fin 2) (nilWordUpTo 1 1) = nilWordUpTo 1 2 := rfl
-  have hsnoc : snocWord (0 : Fin 2) (nilWordUpTo 1 1) 0 = ⟨[0], by decide⟩ := rfl
+  have hcast : castSuccWord (0 : Fin 2) (nilWordUpTo 1 1) = nilWordUpTo 1 2 := by ext1; simp
+  have hsnoc : snocWord (0 : Fin 2) (nilWordUpTo 1 1) 0 = ⟨[0], by decide⟩ := by ext1; simp
   constructor
   · rw [MomentPyramid.stageMean_def, ← MomentPyramid.stage_mean]
     change (pyr.stage 1).mean (nilWordUpTo 1 1) = 0
@@ -564,19 +568,15 @@ theorem erratum_zero_ref_variance_singularity :
     simp [singularityProb, dotProduct, Fin.sum_univ_two, Matrix.mulVec_diagonal]
   have hray_mean : ∀ lam : ℝ, (pyrHat + lam • (pyrPos - pyrHat)).stageMean 1 = 0 := fun lam ↦ by
     rw [MomentPyramid.stageMean_def]
-    simp only [MomentPyramid.add_mean, MomentPyramid.smul_mean, MomentPyramid.sub_mean]
-    change pyrHat.stageMean 1 + lam • (pyrPos.stageMean 1 - pyrHat.stageMean 1) = 0
-    rw [hmHat, hmPos]
+    simp only [MomentPyramid.add_mean, MomentPyramid.smul_mean, MomentPyramid.sub_mean,
+      ← MomentPyramid.stageMean_def, hmHat, hmPos]
     simp
   have hray_var : ∀ lam : ℝ,
       stateChanceRefVar singularityProb.chance (pyrHat + lam • (pyrPos - pyrHat)) 0 1 =
         4 * lam := fun lam ↦ by
     rw [stateChanceRefVar_def, MomentPyramid.stageCov_def]
-    simp only [MomentPyramid.add_stateCov, MomentPyramid.smul_stateCov, MomentPyramid.sub_stateCov]
-    change singularityProb.chance.alphaX 0 ⬝ᵥ
-        ((pyrHat.stageCov 1 + lam • (pyrPos.stageCov 1 - pyrHat.stageCov 1)) *ᵥ
-          singularityProb.chance.alphaX 0) = 4 * lam
-    rw [hcHat, hcPos]
+    simp only [MomentPyramid.add_stateCov, MomentPyramid.smul_stateCov, MomentPyramid.sub_stateCov,
+      ← MomentPyramid.stageCov_def, hcHat, hcPos]
     simp [singularityProb, dotProduct, Fin.sum_univ_two, Matrix.add_mulVec,
       Matrix.smul_mulVec, Matrix.mulVec_diagonal]; ring
   have hnotdiff : ¬ DifferentiableAt ℝ (fun z : DecisionVec 2 2 1 1 ↦
@@ -625,8 +625,8 @@ theorem erratum_zero_ref_variance_singularity :
     rw [stateChanceConLin_def]
     dsimp only
     rw [hray_var lam, hmPos, dotProduct_zero]
-    have hsc4 : singularityProb.chance.alphaX 0 ⬝ᵥ
-        (pyrPos.stageCov 1 *ᵥ singularityProb.chance.alphaX 0) = 4 := hvarPos
+    have hsc4 := hvarPos
+    rw [stateChanceRefVar_def] at hsc4
     rw [hsc4, Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 4),
       show √(4 : ℝ) = 2 by rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]]
     dsimp only [singularityProb]
@@ -706,16 +706,14 @@ theorem erratum_zero_input_ref_variance_singularity :
     simp
   have hray_mean : ∀ lam : ℝ, (pyrHat + lam • (pyrPos - pyrHat)).stageMean 1 = 0 := fun lam ↦ by
     rw [MomentPyramid.stageMean_def]
-    simp only [MomentPyramid.add_mean, MomentPyramid.smul_mean, MomentPyramid.sub_mean]
-    change pyrHat.stageMean 1 + lam • (pyrPos.stageMean 1 - pyrHat.stageMean 1) = 0
-    rw [hmHat, hmPos]
+    simp only [MomentPyramid.add_mean, MomentPyramid.smul_mean, MomentPyramid.sub_mean,
+      ← MomentPyramid.stageMean_def, hmHat, hmPos]
     simp
   have hray_cov00 : ∀ lam : ℝ,
       (pyrHat + lam • (pyrPos - pyrHat)).stageCov 1 0 0 = 4 * lam := fun lam ↦ by
     rw [MomentPyramid.stageCov_def]
-    simp only [MomentPyramid.add_stateCov, MomentPyramid.smul_stateCov, MomentPyramid.sub_stateCov]
-    change (pyrHat.stageCov 1 + lam • (pyrPos.stageCov 1 - pyrHat.stageCov 1)) 0 0 = 4 * lam
-    rw [hcHat, hcPos]
+    simp only [MomentPyramid.add_stateCov, MomentPyramid.smul_stateCov, MomentPyramid.sub_stateCov,
+      ← MomentPyramid.stageCov_def, hcHat, hcPos]
     simp; ring
   have hray_var : ∀ lam : ℝ,
       inputChanceRefVar singularityProb.chance singularityHatPolU
@@ -803,6 +801,595 @@ theorem erratum_zero_input_ref_variance_singularity :
   exact tendsto_singularity_blowup.congr' (hev.mono fun _ h ↦ h.symm)
 
 end SingularityCounterexample
+
+section UnsquaredMinCounterexample
+
+private abbrev UnsquaredMinSample : Type := (Unit ⊕ Fin 1 ⊕ Fin 1) → Bool
+
+private local instance instIsProbSingCoin' : IsProbabilityMeasure singCoinMeasure :=
+  ⟨singCoinMeasure_univ⟩
+
+private noncomputable def unsquaredMinMeasure : Measure UnsquaredMinSample :=
+  Measure.pi fun _ ↦ singCoinMeasure
+
+private local instance instIsProbUnsquaredMin : IsProbabilityMeasure unsquaredMinMeasure :=
+  Measure.pi.instIsProbabilityMeasure _
+
+private lemma integral_unsquaredMin_eval (idx : Unit ⊕ Fin 1 ⊕ Fin 1) (f : Bool → ℝ) :
+    ∫ ω : UnsquaredMinSample, f (ω idx) ∂unsquaredMinMeasure = (f true + f false) / 2 := by
+  have hmp :=
+    MeasureTheory.measurePreserving_eval (fun _ : Unit ⊕ Fin 1 ⊕ Fin 1 ↦ singCoinMeasure) idx
+  have hmap : ∫ x, f x ∂(unsquaredMinMeasure.map (Function.eval idx)) =
+      ∫ ω : UnsquaredMinSample, f (ω idx) ∂unsquaredMinMeasure :=
+    integral_map (measurable_pi_apply idx).aemeasurable
+      (measurable_of_countable f).aestronglyMeasurable
+  rw [← hmap, unsquaredMinMeasure, hmp.map_eq, integral_singCoinMeasure]
+
+private noncomputable def unsquaredMinDyn : LinearParametricDynamics 1 2 1 1 where
+  aBar := 0
+  bBar := Matrix.of fun _ _ ↦ 1
+  dBar := 1
+  aTilde _ := 0
+  bTilde _ := 0
+  dTilde _ := 0
+
+private noncomputable def unsquaredMinProb : CovarianceSteeringProblem 1 1 2 1 1 1 1 where
+  dyn := unsquaredMinDyn
+  mu0 := 0
+  sigma0 := 1
+  muF := ![1]
+  sigmaF := 1
+  cost := ⟨1, 1⟩
+  chance :=
+    { alphaX := fun _ ↦ ![1]
+      betaX := fun _ ↦ 10
+      deltaX := fun _ ↦ 1 / 2
+      alphaU := fun _ ↦ ![1, 0]
+      betaU := fun _ ↦ 10
+      deltaU := fun _ ↦ 1 / 2 }
+
+private lemma unsquaredMinProb_isRegular : unsquaredMinProb.IsRegular := by
+  rw [CovarianceSteeringProblem.isRegular_iff]
+  refine ⟨Matrix.PosSemidef.one, Matrix.PosDef.one, Matrix.PosSemidef.one, Matrix.PosDef.one,
+    ?_, ?_, ?_, ?_⟩
+  · intro _; norm_num [unsquaredMinProb]
+  · intro _; norm_num [unsquaredMinProb]
+  · intro _; simp [unsquaredMinProb]; norm_num
+  · intro _; simp [unsquaredMinProb]; norm_num
+
+private noncomputable def unsquaredMinEns :
+    StochasticSteeringEnsemble UnsquaredMinSample 1 1 1 1 where
+  prob := unsquaredMinMeasure
+  x0 ω := ![singSignBool (ω (Sum.inl ()))]
+  w k ω := ![singSignBool (ω (Sum.inr (Sum.inl k)))]
+  p j ω := singSignBool (ω (Sum.inr (Sum.inr j)))
+
+private local instance instIsProbUnsquaredMinEns : IsProbabilityMeasure unsquaredMinEns.prob :=
+  instIsProbUnsquaredMin
+
+private def unsquaredMinAtom (idx : Unit ⊕ Fin 1 ⊕ Fin 1) (b : Bool) :
+    EnsembleComponentType 1 1 idx :=
+  match idx with
+  | Sum.inl () => ![singSignBool b]
+  | Sum.inr (Sum.inl _) => ![singSignBool b]
+  | Sum.inr (Sum.inr _) => singSignBool b
+
+private lemma unsquaredMinEns_isWellPosed :
+    IsWellPosedEnsemble unsquaredMinEns unsquaredMinProb.mu0 unsquaredMinProb.sigma0 := by
+  rw [isWellPosedEnsemble_def]
+  have hsign : Measurable singSignBool := measurable_of_countable singSignBool
+  have hx_meas : Measurable unsquaredMinEns.x0 := by
+    refine measurable_pi_iff.mpr fun i ↦ ?_
+    fin_cases i
+    exact hsign.comp (measurable_pi_apply (Sum.inl ()))
+  have hw_meas : ∀ k : Fin 1, Measurable (unsquaredMinEns.w k) := fun k ↦ by
+    refine measurable_pi_iff.mpr fun i ↦ ?_
+    fin_cases i
+    exact hsign.comp (measurable_pi_apply (Sum.inr (Sum.inl k)))
+  have hp_meas : ∀ j : Fin 1, Measurable (unsquaredMinEns.p j) := fun j ↦
+    hsign.comp (measurable_pi_apply (Sum.inr (Sum.inr j)))
+  refine ⟨instIsProbUnsquaredMinEns, hx_meas, hw_meas, hp_meas,
+    fun _ ↦ MemLp.of_discrete, fun _ _ ↦ MemLp.of_discrete, fun _ _ ↦ MemLp.of_discrete,
+    ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · ext i; revert i; rw [Fin.forall_fin_one]
+    simp only [vecMean_apply, unsquaredMinEns, unsquaredMinProb, Fin.isValue,
+      Matrix.cons_val_zero, Pi.zero_apply]
+    rw [integral_unsquaredMin_eval (Sum.inl ()) singSignBool]
+    dsimp only [singSignBool]; norm_num
+  · ext i j; revert j; rw [Fin.forall_fin_one]; revert i; rw [Fin.forall_fin_one]
+    rw [vecCov_apply, covariance_eq_sub MemLp.of_discrete MemLp.of_discrete]
+    simp only [Pi.mul_apply, unsquaredMinEns, unsquaredMinProb, Fin.isValue,
+      Matrix.cons_val_zero, Matrix.one_apply_eq]
+    rw [integral_unsquaredMin_eval (Sum.inl ()) (fun b ↦ singSignBool b * singSignBool b),
+      integral_unsquaredMin_eval (Sum.inl ()) singSignBool]
+    dsimp only [singSignBool]; norm_num
+  · intro k; ext i; revert i; rw [Fin.forall_fin_one]
+    simp only [vecMean_apply, unsquaredMinEns, Fin.isValue, Matrix.cons_val_zero, Pi.zero_apply]
+    rw [integral_unsquaredMin_eval (Sum.inr (Sum.inl k)) singSignBool]
+    dsimp only [singSignBool]; norm_num
+  · intro k; ext i j; revert j; rw [Fin.forall_fin_one]; revert i; rw [Fin.forall_fin_one]
+    rw [vecCov_apply, covariance_eq_sub MemLp.of_discrete MemLp.of_discrete]
+    simp only [Pi.mul_apply, unsquaredMinEns, Fin.isValue, Matrix.cons_val_zero,
+      Matrix.one_apply_eq]
+    rw [integral_unsquaredMin_eval (Sum.inr (Sum.inl k))
+        (fun b ↦ singSignBool b * singSignBool b),
+      integral_unsquaredMin_eval (Sum.inr (Sum.inl k)) singSignBool]
+    dsimp only [singSignBool]; norm_num
+  · intro j
+    simp only [unsquaredMinEns]
+    rw [integral_unsquaredMin_eval (Sum.inr (Sum.inr j)) singSignBool]
+    dsimp only [singSignBool]; norm_num
+  · dsimp only [unsquaredMinEns]
+    have hcomp : iIndepFun (fun idx (ω : UnsquaredMinSample) ↦ unsquaredMinAtom idx (ω idx))
+        unsquaredMinMeasure :=
+      iIndepFun_pi (μ := fun _ : Unit ⊕ Fin 1 ⊕ Fin 1 ↦ singCoinMeasure) (X := unsquaredMinAtom)
+        (fun idx ↦ (measurable_of_countable (unsquaredMinAtom idx)).aemeasurable)
+    convert hcomp using 1
+    funext idx ω
+    rw [ensembleRandomFamily_def]
+    rcases idx with ⟨⟩ | k | j <;> rfl
+
+private noncomputable def unsquaredMinHatPol : AffineFeedbackPolicy 1 1 2 where
+  gain _ := Matrix.of fun i _ ↦ if i = 0 then 1 else -1
+  feedforward _ := ![1, 0]
+
+private lemma unsquaredMin_bBar_mul_gain :
+    unsquaredMinDyn.bBar * unsquaredMinHatPol.gain 0 = 0 := by
+  ext i j; fin_cases i; fin_cases j
+  simp [unsquaredMinDyn, unsquaredMinHatPol, Matrix.mul_apply, Fin.sum_univ_two]
+
+private lemma paramRawMoment_unsquaredMin_nil : paramRawMoment unsquaredMinEns [] = 1 := by
+  simp [paramRawMoment_def, unsquaredMinEns, paramWordProd_nil]
+
+private lemma paramCrossCov_unsquaredMin_nil : paramCrossCov unsquaredMinEns [] [] = 0 := by
+  rw [paramCrossCov_def, funext (paramWordProd_nil unsquaredMinEns.p)]
+  exact covariance_const_left 1
+
+private lemma wordUpTo_zero_eq_nil (α : WordUpTo 1 0) : α = nilWordUpTo 1 0 := by
+  ext1
+  rw [coe_nilWordUpTo]
+  exact List.eq_nil_of_length_eq_zero (Nat.le_zero.mp α.2)
+
+private lemma stepStageMoments_unsquaredMin_zero (v : Fin 2 → ℝ) (hv : v 0 + v 1 = 1) :
+    stepStageMoments unsquaredMinDyn unsquaredMinEns (unsquaredMinHatPol.gain 0) v 0
+        (initStageMoments unsquaredMinEns unsquaredMinProb.mu0 unsquaredMinProb.sigma0) =
+      stepStageMoments unsquaredMinDyn unsquaredMinEns (unsquaredMinHatPol.gain 0)
+        (unsquaredMinHatPol.feedforward 0) 0
+        (initStageMoments unsquaredMinEns unsquaredMinProb.mu0 unsquaredMinProb.sigma0) := by
+  have hb : unsquaredMinDyn.bBar *ᵥ v =
+      unsquaredMinDyn.bBar *ᵥ unsquaredMinHatPol.feedforward 0 := by
+    ext i; fin_cases i
+    simp [unsquaredMinDyn, unsquaredMinHatPol, Matrix.mulVec, dotProduct, Fin.sum_univ_two, hv]
+  have ha0 : unsquaredMinDyn.aBar + unsquaredMinDyn.bBar * unsquaredMinHatPol.gain 0 = 0 := by
+    rw [unsquaredMin_bBar_mul_gain]; simp [unsquaredMinDyn]
+  ext α β i j
+  · have hα := wordUpTo_zero_eq_nil α; subst hα
+    rw [stepStageMoments_mean, stepStageMoments_mean, meanStep_def, meanStep_def, ha0, hb]
+    simp only [coe_nilWordUpTo, unsquaredMinDyn, Matrix.zero_mulVec, Matrix.zero_mul, zero_add,
+      add_zero, smul_zero, Finset.sum_const_zero]
+  · have hα := wordUpTo_zero_eq_nil α; have hβ := wordUpTo_zero_eq_nil β; subst hα hβ
+    rw [stepStageMoments_stateCov, stepStageMoments_stateCov, stateCovStep_def, stateCovStep_def,
+      ha0, hb]
+    simp only [coe_nilWordUpTo, List.nil_append, paramCrossCov_unsquaredMin_nil, unsquaredMinDyn,
+      Matrix.zero_mul, Matrix.mul_zero, Matrix.zero_mulVec, Matrix.transpose_zero, zero_smul,
+      smul_zero, zero_add, add_zero, Finset.sum_const_zero]
+  · have hα := wordUpTo_zero_eq_nil α; have hβ := wordUpTo_zero_eq_nil β; subst hα hβ
+    rw [stepStageMoments_paramCov, stepStageMoments_paramCov, paramCovStep_def, paramCovStep_def,
+      ha0, hb]
+    simp only [coe_nilWordUpTo, paramCrossCov_unsquaredMin_nil, unsquaredMinDyn, Matrix.zero_mulVec,
+      Matrix.zero_mul, zero_smul, smul_zero, add_zero, Finset.sum_const_zero]
+
+private lemma unsquaredMin_pyrHat_stage :
+    let pyrHat := propagateMoments unsquaredMinProb unsquaredMinEns unsquaredMinHatPol
+    pyrHat.stageMean 0 = 0 ∧ pyrHat.stageCov 0 = 1 ∧
+    pyrHat.terminalMean = ![1] ∧ pyrHat.terminalCov = 1 := by
+  set pyrHat := propagateMoments unsquaredMinProb unsquaredMinEns unsquaredMinHatPol
+  have ha0 : unsquaredMinDyn.aBar + unsquaredMinDyn.bBar * unsquaredMinHatPol.gain 0 = 0 := by
+    rw [unsquaredMin_bBar_mul_gain]; simp [unsquaredMinDyn]
+  have hs0 : pyrHat.stage 0 =
+      initStageMoments unsquaredMinEns unsquaredMinProb.mu0 unsquaredMinProb.sigma0 :=
+    propagateMoments_stage_zero unsquaredMinProb unsquaredMinEns unsquaredMinHatPol
+  have hs1 : pyrHat.stage 1 = stepStageMoments unsquaredMinDyn unsquaredMinEns
+      (unsquaredMinHatPol.gain 0) (unsquaredMinHatPol.feedforward 0) 0 (pyrHat.stage 0) :=
+    propagateMoments_stage_succ unsquaredMinProb unsquaredMinEns unsquaredMinHatPol 0
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · rw [MomentPyramid.stageMean_def, ← MomentPyramid.stage_mean]
+    change (pyrHat.stage 0).mean (nilWordUpTo 1 1) = 0
+    rw [hs0, initStageMoments_mean]; simp [initStateParamMean_def, unsquaredMinProb]
+  · rw [MomentPyramid.stageCov_def, ← MomentPyramid.stage_stateCov]
+    change (pyrHat.stage 0).stateCov (nilWordUpTo 1 1) (nilWordUpTo 1 1) = 1
+    rw [hs0, initStageMoments_stateCov]
+    simp [initStateParamCov_def, unsquaredMinProb, secondMomentMatrix_def,
+      coe_nilWordUpTo, paramRawMoment_unsquaredMin_nil]
+  · rw [MomentPyramid.terminalMean_def, ← MomentPyramid.stage_mean]
+    change (pyrHat.stage 1).mean (nilWordUpTo 1 0) = ![1]
+    rw [hs1, stepStageMoments_mean, meanStep_def, ha0]
+    simp only [coe_nilWordUpTo, unsquaredMinDyn, unsquaredMinHatPol,
+      paramRawMoment_unsquaredMin_nil, one_smul, Matrix.zero_mulVec, Matrix.zero_mul, zero_add,
+      add_zero]
+    ext i; fin_cases i
+    simp
+  · rw [MomentPyramid.terminalCov_def, ← MomentPyramid.stage_stateCov]
+    change (pyrHat.stage 1).stateCov (nilWordUpTo 1 0) (nilWordUpTo 1 0) = 1
+    rw [hs1, stepStageMoments_stateCov, stateCovStep_def, ha0]
+    simp only [coe_nilWordUpTo, List.nil_append, paramRawMoment_unsquaredMin_nil,
+      paramCrossCov_unsquaredMin_nil, unsquaredMinDyn, one_smul, zero_smul, Matrix.zero_mul,
+      zero_add, add_zero, Finset.sum_const_zero]
+    simp
+
+private lemma isContinuousAffine_evalStageMoments_ex {N nx nu np : ℕ} (t : Fin (N + 1))
+    (c : StageMomentCoord N nx np t) :
+    IsContinuousAffine (fun z : DecisionVec N nx nu np ↦
+      evalStageMoments ((unpackPyramid z).stage t) c) := by
+  rcases c with ⟨α, i⟩ | ⟨α, β, i, j⟩ | ⟨α, β, i⟩
+  · simpa only [evalStageMoments_mean, MomentPyramid.stage_mean] using
+      isContinuousAffine_mean t α i
+  · simpa only [evalStageMoments_stateCov, MomentPyramid.stage_stateCov] using
+      isContinuousAffine_stateCov t α β i j
+  · simpa only [evalStageMoments_paramCov, MomentPyramid.stage_paramCov] using
+      isContinuousAffine_paramCov t α β i
+
+/-- Even as a global minimizer (`IsMinOn`) at a feasible fixed point with strictly positive state
+and input chance-constraint reference variances, the literal unsquared $\ell_2$ proximal penalty in
+Problem (21) (`convexSubproblemUnsquared`, `single_column.tex:271,278`) violates Theorem 1: for
+$\Delta_R > 0$, a non-stationary point of `deterministicNLP` can minimize
+`convexSubproblemUnsquared` at its own linearization point. -/
+theorem erratum_unsquared_min_not_deterministic_kkt :
+    ∃ (Ω : Type) (_ : MeasurableSpace Ω)
+      (prob : CovarianceSteeringProblem 1 1 2 1 1 1 1)
+      (ens : StochasticSteeringEnsemble Ω 1 1 1 1)
+      (polHat : AffineFeedbackPolicy 1 1 2)
+      (pyrHat : MomentPyramid 1 1 1) (ΔR : ℝ),
+      prob.IsRegular ∧
+      IsWellPosedEnsemble ens prob.mu0 prob.sigma0 ∧
+      0 < ΔR ∧
+      pyrHat = propagateMoments prob ens polHat ∧
+      (∀ ix k, 0 < stateChanceRefVar prob.chance pyrHat ix k) ∧
+      (∀ iu k, 0 < inputChanceRefVar prob.chance polHat pyrHat iu k) ∧
+      (convexSubproblemUnsquared prob ens ΔR polHat pyrHat).IsFeasible
+        (packDecision polHat pyrHat) ∧
+      IsMinOn (convexSubproblemUnsquared prob ens ΔR polHat pyrHat).obj
+        (convexSubproblemUnsquared prob ens ΔR polHat pyrHat).feasibleSet
+        (packDecision polHat pyrHat) ∧
+      ¬ ∃ (μ : DeterministicEqIdx 1 1 1 → ℝ) (lam : DeterministicIneqIdx 1 1 1 → ℝ),
+        (deterministicNLP prob ens).IsKKTPoint (packDecision polHat pyrHat) μ lam := by
+  let pyrHat := propagateMoments unsquaredMinProb unsquaredMinEns unsquaredMinHatPol
+  let z₀ : DecisionVec 1 1 2 1 := packDecision unsquaredMinHatPol pyrHat
+  have hm := unsquaredMin_pyrHat_stage
+  have hm0 : pyrHat.stageMean 0 = 0 := hm.1
+  have hc0 : pyrHat.stageCov 0 = 1 := hm.2.1
+  have htm : pyrHat.terminalMean = ![1] := hm.2.2.1
+  have htc : pyrHat.terminalCov = 1 := hm.2.2.2
+  have hrx : ∀ ix k, 0 < stateChanceRefVar unsquaredMinProb.chance pyrHat ix k := by
+    intro ix k
+    rw [Fin.eq_zero ix, Fin.eq_zero k, stateChanceRefVar_def, hc0]
+    simp [unsquaredMinProb]
+  have hru : ∀ iu k,
+      0 < inputChanceRefVar unsquaredMinProb.chance unsquaredMinHatPol pyrHat iu k := by
+    intro iu k
+    rw [Fin.eq_zero iu, Fin.eq_zero k, inputChanceRefVar_def, hc0]
+    simp [unsquaredMinProb, unsquaredMinHatPol, dotProduct, Matrix.mul_apply,
+      Matrix.mulVec, Fin.sum_univ_two]
+  have hcx0 : stateChanceCon unsquaredMinProb.chance pyrHat 0 0 = -9 := by
+    rw [stateChanceCon_def, hm0, hc0]
+    simp [unsquaredMinProb]
+    norm_num
+  have hcu0 : inputChanceCon unsquaredMinProb.chance unsquaredMinHatPol pyrHat 0 0 = -8 := by
+    rw [inputChanceCon_def, hm0, hc0]
+    simp [unsquaredMinProb, unsquaredMinHatPol, dotProduct, Matrix.mul_apply,
+      Matrix.mulVec, Fin.sum_univ_two]
+    norm_num
+  have hcxLin0 : stateChanceConLin unsquaredMinProb.chance pyrHat pyrHat 0 0 = -9 := by
+    rw [stateChanceConLin_self _ _ _ _ (hrx 0 0), hcx0]
+  have hcuLin0 :
+      inputChanceConLin unsquaredMinProb.chance unsquaredMinHatPol pyrHat
+        unsquaredMinHatPol pyrHat 0 0 = -8 := by
+    rw [inputChanceConLin_self _ _ _ _ _ (hru 0 0), hcu0]
+  have hfeas : (convexSubproblemUnsquared unsquaredMinProb unsquaredMinEns 10
+      unsquaredMinHatPol pyrHat).IsFeasible z₀ := by
+    rw [isFeasible_convexSubproblemUnsquared_iff, isFeasible_convexSubproblem_iff]
+    simp only [z₀, unpackPolicy_packDecision, unpackPyramid_packDecision]
+    refine ⟨propagateMoments_stage_zero _ _ _, fun k ↦ ?_, fun ix k ↦ ?_, fun iu k ↦ ?_,
+      htm, htc⟩
+    · fin_cases k
+      rw [stepStageMomentsLin_self, propagateMoments_stage_succ]
+    · fin_cases ix; fin_cases k; dsimp; rw [hcxLin0]; norm_num
+    · fin_cases iu; fin_cases k; dsimp; rw [hcuLin0]; norm_num
+  have hgain0_sq_trace :
+      (unsquaredMinHatPol.gain 0 * (unsquaredMinHatPol.gain 0)ᵀ).trace = 2 := by
+    simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.transpose_apply,
+      unsquaredMinHatPol, Matrix.of_apply, Fin.sum_univ_two, Fin.sum_univ_one]
+    norm_num
+  have hobj0 : (convexSubproblemUnsquared unsquaredMinProb unsquaredMinEns 10
+      unsquaredMinHatPol pyrHat).obj z₀ = 4 := by
+    rw [convexSubproblemUnsquared_obj, unpackPolicy_packDecision, unpackPyramid_packDecision,
+      convexCostUnsquared_self, deterministicCost_def, Fin.sum_univ_one, hm0, hc0]
+    simp only [unsquaredMinProb, Matrix.mulVec_zero, dotProduct_zero, zero_add,
+      Matrix.mul_one, Matrix.trace_one, Fintype.card_fin]
+    rw [hgain0_sq_trace]
+    simp only [unsquaredMinHatPol, dotProduct, Fin.sum_univ_two]
+    norm_num
+  have hmin : IsMinOn (convexSubproblemUnsquared unsquaredMinProb unsquaredMinEns 10
+      unsquaredMinHatPol pyrHat).obj
+      (convexSubproblemUnsquared unsquaredMinProb unsquaredMinEns 10
+        unsquaredMinHatPol pyrHat).feasibleSet z₀ := by
+    intro z hz
+    change (convexSubproblemUnsquared unsquaredMinProb unsquaredMinEns 10
+      unsquaredMinHatPol pyrHat).obj z₀ ≤
+      (convexSubproblemUnsquared unsquaredMinProb unsquaredMinEns 10
+        unsquaredMinHatPol pyrHat).obj z
+    rw [hobj0]
+    rw [Optimization.NonlinearProgram.mem_feasibleSet_iff,
+      isFeasible_convexSubproblemUnsquared_iff, isFeasible_convexSubproblem_iff] at hz
+    rcases hz with ⟨hz0, hzs, _, _, hztm, _⟩
+    set pol := unpackPolicy z
+    set pyr := unpackPyramid z
+    have hpm0 : pyr.stageMean 0 = 0 := by
+      rw [MomentPyramid.stageMean_def, ← MomentPyramid.stage_mean]
+      change (pyr.stage 0).mean (nilWordUpTo 1 1) = 0
+      rw [hz0, ← propagateMoments_stage_zero unsquaredMinProb unsquaredMinEns unsquaredMinHatPol,
+        MomentPyramid.stage_mean]
+      have h := hm0; rw [MomentPyramid.stageMean_def] at h; exact h
+    have hpc0 : pyr.stageCov 0 = 1 := by
+      rw [MomentPyramid.stageCov_def, ← MomentPyramid.stage_stateCov]
+      change (pyr.stage 0).stateCov (nilWordUpTo 1 1) (nilWordUpTo 1 1) = 1
+      rw [hz0, ← propagateMoments_stage_zero unsquaredMinProb unsquaredMinEns unsquaredMinHatPol,
+        MomentPyramid.stage_stateCov]
+      have h := hc0; rw [MomentPyramid.stageCov_def] at h; exact h
+    have hmean1 :
+        (pyr.stage 1).mean (nilWordUpTo 1 0) = unsquaredMinDyn.bBar *ᵥ pol.feedforward 0 := by
+      have hk := hzs 0
+      change pyr.stage 1 = stepStageMomentsLin unsquaredMinDyn unsquaredMinEns
+        (unsquaredMinHatPol.gain 0) (unsquaredMinHatPol.feedforward 0) 0
+        (pyrHat.stage 0) (pyr.stage 0) (pol.gain 0) (pol.feedforward 0) at hk
+      have hhat0 : pyrHat.stage 0 = pyr.stage 0 := by
+        rw [propagateMoments_stage_zero, hz0]
+      rw [hk, stepStageMomentsLin_mean, hhat0]
+      have hmean_all : ∀ α : WordUpTo 1 1, (pyr.stage 0).mean α = 0 := by
+        intro α
+        rw [hz0, initStageMoments_mean, initStateParamMean_def, unsquaredMinProb, smul_zero]
+      simp only [meanStepLin_def, linBilinear_def, hmean_all, sub_self, Matrix.mulVec_zero,
+        add_zero, unsquaredMinDyn, Matrix.zero_mulVec, zero_add, coe_nilWordUpTo,
+        paramRawMoment_unsquaredMin_nil, one_smul, smul_zero, Finset.sum_const_zero]
+    have hsum1 : pol.feedforward 0 0 + pol.feedforward 0 1 = 1 := by
+      have h1 := congr_fun hztm 0
+      rw [MomentPyramid.terminalMean_def, ← MomentPyramid.stage_mean] at h1
+      change (pyr.stage 1).mean (nilWordUpTo 1 0) 0 = 1 at h1
+      rw [hmean1] at h1
+      simpa [unsquaredMinDyn, Matrix.mulVec, dotProduct, Fin.sum_univ_two] using h1
+    set t : ℝ := pol.feedforward 0 1
+    set a : ℝ := pol.gain 0 0 0 - 1
+    set b : ℝ := pol.gain 0 1 0 + 1
+    have hv0 : pol.feedforward 0 0 = 1 - t := by linarith
+    have htrace_lin :
+        (linTrilinear (fun X Y Z ↦ X * Y * Z) (unsquaredMinHatPol.gain 0) 1
+          (unsquaredMinHatPol.gain 0)ᵀ (pol.gain 0) 1 (pol.gain 0)ᵀ).trace =
+          2 + 2 * (a - b) := by
+      rw [linTrilinear_def]
+      simp only [Matrix.trace, Matrix.diag, Matrix.add_apply, Matrix.sub_apply, Matrix.mul_apply,
+        Matrix.transpose_apply, Matrix.mul_one, sub_self, Matrix.mul_zero,
+        Matrix.zero_mul, add_zero, Fin.sum_univ_two, Fin.sum_univ_one, unsquaredMinHatPol,
+        Matrix.of_apply, a, b]
+      norm_num
+      ring
+    have hgain_diff_sq :
+        ∑ i : Fin 2, ∑ j : Fin 1, (pol.gain 0 i j - unsquaredMinHatPol.gain 0 i j) ^ 2 =
+          a ^ 2 + b ^ 2 := by
+      simp only [Fin.sum_univ_two, Fin.sum_univ_one, unsquaredMinHatPol, Matrix.of_apply, a, b]
+      norm_num
+    have hobj_z : (convexSubproblemUnsquared unsquaredMinProb unsquaredMinEns 10
+        unsquaredMinHatPol pyrHat).obj z =
+        (1 - t) ^ 2 + t ^ 2 + 3 + 2 * (a - b) +
+          10 * (√((1 - t - 1) ^ 2 + (t - 0) ^ 2) + √(a ^ 2 + b ^ 2)) := by
+      rw [convexSubproblemUnsquared_obj, convexCostUnsquared_def, Fin.sum_univ_one]
+      change (pyr.stageMean 0 ⬝ᵥ (1 *ᵥ pyr.stageMean 0) +
+          (pol.feedforward 0 + linBilinear (· *ᵥ ·) (unsquaredMinHatPol.gain 0)
+            (pyrHat.stageMean 0) (pol.gain 0) (pyr.stageMean 0)) ⬝ᵥ
+            (1 *ᵥ (pol.feedforward 0 + linBilinear (· *ᵥ ·) (unsquaredMinHatPol.gain 0)
+              (pyrHat.stageMean 0) (pol.gain 0) (pyr.stageMean 0))) +
+          (pyr.stageCov 0 * 1).trace +
+          (linTrilinear (fun X Y Z ↦ X * Y * Z) (unsquaredMinHatPol.gain 0)
+            (pyrHat.stageCov 0) (unsquaredMinHatPol.gain 0)ᵀ (pol.gain 0) (pyr.stageCov 0)
+            (pol.gain 0)ᵀ * 1).trace +
+          stageProxPenaltyUnsquared 10 unsquaredMinHatPol pol 0) = _
+      have hlinB0 : linBilinear (· *ᵥ ·) (unsquaredMinHatPol.gain 0) (pyrHat.stageMean 0)
+          (pol.gain 0) (pyr.stageMean 0) = 0 := by
+        rw [linBilinear_def, hm0, hpm0]
+        simp
+      rw [hlinB0, hpm0, hc0, hpc0, stageProxPenaltyUnsquared_def, hgain_diff_sq]
+      simp only [Matrix.mul_one, htrace_lin, Matrix.trace_one, Fintype.card_fin, Nat.cast_one]
+      simp [unsquaredMinHatPol, dotProduct, Fin.sum_univ_two, hv0, t]
+      ring
+    have hsqrt_t : |t| ≤ √((1 - t - 1) ^ 2 + (t - 0) ^ 2) := by
+      have hsq : t ^ 2 ≤ (1 - t - 1) ^ 2 + (t - 0) ^ 2 := by nlinarith
+      rw [← Real.sqrt_sq_eq_abs]
+      exact Real.sqrt_le_sqrt hsq
+    have h2t : 2 * t ≤ 10 * |t| := by
+      rcases le_or_gt 0 t with ht | ht
+      · rw [abs_of_nonneg ht]; linarith
+      · rw [abs_of_neg ht]; linarith
+    have hab_bound : -(2 * (a - b)) ≤ 10 * √(a ^ 2 + b ^ 2) := by
+      have hsq_le : (-(2 * (a - b))) ^ 2 ≤ (10 * √(a ^ 2 + b ^ 2)) ^ 2 := by
+        rw [mul_pow, Real.sq_sqrt (by positivity)]
+        nlinarith [sq_nonneg (a + b), sq_nonneg a, sq_nonneg b]
+      have hsqrt_le := Real.sqrt_le_sqrt hsq_le
+      rw [Real.sqrt_sq_eq_abs, Real.sqrt_sq (by positivity)] at hsqrt_le
+      exact (le_abs_self _).trans hsqrt_le
+    rw [hobj_z]
+    nlinarith [sq_nonneg t]
+  refine ⟨UnsquaredMinSample, inferInstance, unsquaredMinProb, unsquaredMinEns,
+    unsquaredMinHatPol, pyrHat, 10, unsquaredMinProb_isRegular, unsquaredMinEns_isWellPosed,
+    by norm_num, rfl, hrx, hru, hfeas, hmin, ?_⟩
+  rintro ⟨μ, lam, hkkt⟩
+  let polDir : AffineFeedbackPolicy 1 1 2 := ⟨0, fun _ ↦ ![-1, 1]⟩
+  let d : DecisionVec 1 1 2 1 := packDecision polDir 0
+  have heq_const : ∀ (i : DeterministicEqIdx 1 1 1) (t : ℝ),
+      (deterministicNLP unsquaredMinProb unsquaredMinEns).eqCon i (z₀ + t • d) = 0 := by
+    intro i t
+    set polT : AffineFeedbackPolicy 1 1 2 := unsquaredMinHatPol + t • polDir
+    have hz : z₀ + t • d = packDecision polT pyrHat := by
+      simp [z₀, d, polT, ← packDecision_smul, ← packDecision_add]
+    have hgainT : polT.gain 0 = unsquaredMinHatPol.gain 0 := by
+      simp [polT, polDir]
+    have hsumT : polT.feedforward 0 0 + polT.feedforward 0 1 = 1 := by
+      simp [polT, unsquaredMinHatPol, polDir]
+    have hstepT : stepStageMoments unsquaredMinProb.dyn unsquaredMinEns (polT.gain 0)
+        (polT.feedforward 0) 0 (pyrHat.stage 0) = pyrHat.stage 1 := by
+      change stepStageMoments unsquaredMinDyn unsquaredMinEns (polT.gain 0)
+        (polT.feedforward 0) 0 (pyrHat.stage 0) = pyrHat.stage 1
+      rw [hgainT, propagateMoments_stage_zero,
+        stepStageMoments_unsquaredMin_zero (polT.feedforward 0) hsumT,
+        ← propagateMoments_stage_zero unsquaredMinProb unsquaredMinEns unsquaredMinHatPol]
+      exact (propagateMoments_stage_succ unsquaredMinProb unsquaredMinEns unsquaredMinHatPol 0).symm
+    rw [hz]
+    rcases i with c | ⟨k, c⟩ | j | ⟨j₁, j₂⟩
+    · simp only [deterministicNLP_eqCon_init, unpackPyramid_packDecision]
+      rw [propagateMoments_stage_zero, sub_self]
+    · fin_cases k
+      simp only [deterministicNLP_eqCon_step, unpackPolicy_packDecision,
+        unpackPyramid_packDecision]
+      dsimp
+      rw [hstepT, sub_self]
+    · simp [deterministicNLP_eqCon_terminalMean, htm, unsquaredMinProb]
+    · simp [deterministicNLP_eqCon_terminalCov, htc, unsquaredMinProb]
+  have heq_deriv : ∀ i : DeterministicEqIdx 1 1 1,
+      fderiv ℝ ((deterministicNLP unsquaredMinProb unsquaredMinEns).eqCon i) z₀ d = 0 := by
+    intro i
+    have hline : HasDerivAt (fun t : ℝ ↦ z₀ + t • d) d 0 := by
+      simpa using ((hasDerivAt_id (0 : ℝ)).smul_const d).const_add z₀
+    have hdiff_i : DifferentiableAt ℝ
+        ((deterministicNLP unsquaredMinProb unsquaredMinEns).eqCon i) z₀ := by
+      rcases i with c | ⟨k, c⟩ | j | ⟨j₁, j₂⟩
+      · rw [show ((deterministicNLP unsquaredMinProb unsquaredMinEns).eqCon (Sum.inl c)) =
+            fun z ↦ evalStageMoments ((unpackPyramid z).stage 0) c -
+              evalStageMoments (initStageMoments unsquaredMinEns unsquaredMinProb.mu0
+                unsquaredMinProb.sigma0) c from funext (deterministicNLP_eqCon_init _ _ c)]
+        exact ((isContinuousAffine_evalStageMoments_ex 0 c).sub
+          (IsContinuousAffine.const _)).differentiableAt z₀
+      · have hfoa := firstOrderAgree_stepStageMomentsLin unsquaredMinDyn unsquaredMinEns
+          unsquaredMinHatPol pyrHat k
+        rw [show ((deterministicNLP unsquaredMinProb unsquaredMinEns).eqCon
+              (Sum.inr (Sum.inl ⟨k, c⟩))) =
+            fun z ↦ evalStageMoments ((unpackPyramid z).stage k.succ) c -
+              evalStageMoments (stepStageMoments unsquaredMinProb.dyn unsquaredMinEns
+                ((unpackPolicy z).gain k) ((unpackPolicy z).feedforward k) k
+                ((unpackPyramid z).stage k.castSucc)) c from
+          funext (deterministicNLP_eqCon_step _ _ k c)]
+        have hstepDiff : DifferentiableAt ℝ (fun z : DecisionVec 1 1 2 1 ↦
+            evalStageMoments (stepStageMoments unsquaredMinProb.dyn unsquaredMinEns
+              ((unpackPolicy z).gain k) ((unpackPolicy z).feedforward k) k
+              ((unpackPyramid z).stage k.castSucc)) c) z₀ := by
+          change DifferentiableAt ℝ (fun z : DecisionVec 1 1 2 1 ↦
+            evalStageMoments (stepStageMoments unsquaredMinDyn unsquaredMinEns
+              ((unpackPolicy z).gain k) ((unpackPolicy z).feedforward k) k
+              ((unpackPyramid z).stage k.castSucc)) c) (packDecision unsquaredMinHatPol pyrHat)
+          rcases c with ⟨α, r⟩ | ⟨α, β, r₁, r₂⟩ | ⟨α, β, r⟩
+          · simp_rw [evalStageMoments_mean]; exact (hfoa.1 α r).2.1
+          · simp_rw [evalStageMoments_stateCov]; exact (hfoa.2.1 α β r₁ r₂).2.1
+          · simp_rw [evalStageMoments_paramCov]; exact (hfoa.2.2 α β r).2.1
+        exact ((isContinuousAffine_evalStageMoments_ex k.succ c).differentiableAt z₀).sub
+          hstepDiff
+      · rw [show ((deterministicNLP unsquaredMinProb unsquaredMinEns).eqCon
+              (Sum.inr (Sum.inr (Sum.inl j)))) =
+            fun z ↦ (unpackPyramid z).terminalMean j - unsquaredMinProb.muF j from
+          funext (deterministicNLP_eqCon_terminalMean _ _ j)]
+        simpa only [MomentPyramid.terminalMean_def] using
+          ((isContinuousAffine_mean (Fin.last 1) (nilWordUpTo 1 0) j).sub
+            (IsContinuousAffine.const _)).differentiableAt z₀
+      · rw [show ((deterministicNLP unsquaredMinProb unsquaredMinEns).eqCon
+              (Sum.inr (Sum.inr (Sum.inr (j₁, j₂))))) =
+            fun z ↦ (unpackPyramid z).terminalCov j₁ j₂ - unsquaredMinProb.sigmaF j₁ j₂ from
+          funext (deterministicNLP_eqCon_terminalCov _ _ j₁ j₂)]
+        simpa only [MomentPyramid.terminalCov_def] using
+          ((isContinuousAffine_stateCov (Fin.last 1) (nilWordUpTo 1 0)
+            (nilWordUpTo 1 0) j₁ j₂).sub (IsContinuousAffine.const _)).differentiableAt z₀
+    have hfd : HasFDerivAt ((deterministicNLP unsquaredMinProb unsquaredMinEns).eqCon i)
+        (fderiv ℝ ((deterministicNLP unsquaredMinProb unsquaredMinEns).eqCon i) z₀)
+        (z₀ + (0 : ℝ) • d) := by
+      simpa using hdiff_i.hasFDerivAt
+    have hcomp := hfd.comp_hasDerivAt 0 hline
+    have hzero : HasDerivAt (fun t : ℝ ↦
+        (deterministicNLP unsquaredMinProb unsquaredMinEns).eqCon i (z₀ + t • d)) 0 0 := by
+      simpa [heq_const i] using hasDerivAt_const (0 : ℝ) (0 : ℝ)
+    exact hcomp.unique hzero
+  have hlam0 : ∀ j : DeterministicIneqIdx 1 1 1, lam j = 0 := by
+    intro j
+    have hcs := hkkt.compl_slackness j
+    rcases j with ⟨ix, k⟩ | ⟨iu, k⟩
+    · fin_cases ix; fin_cases k
+      have hne : (deterministicNLP unsquaredMinProb unsquaredMinEns).ineqCon
+          (Sum.inl (0, 0)) z₀ ≠ 0 := by
+        simp [deterministicNLP_ineqCon_state, z₀, hcx0]
+      exact (mul_eq_zero.mp hcs).resolve_right hne
+    · fin_cases iu; fin_cases k
+      have hne : (deterministicNLP unsquaredMinProb unsquaredMinEns).ineqCon
+          (Sum.inr (0, 0)) z₀ ≠ 0 := by
+        simp [deterministicNLP_ineqCon_input, z₀, hcu0]
+      exact (mul_eq_zero.mp hcs).resolve_right hne
+  have hobj_deriv0 :
+      fderiv ℝ (deterministicNLP unsquaredMinProb unsquaredMinEns).obj z₀ d = 0 := by
+    have hstat := congr_arg (fun Λ ↦ Λ d) hkkt.stationarity
+    change (fderiv ℝ (deterministicNLP unsquaredMinProb unsquaredMinEns).obj z₀) d -
+        (∑ x, μ x •
+          fderiv ℝ ((deterministicNLP unsquaredMinProb unsquaredMinEns).eqCon x) z₀) d -
+        (∑ x, lam x •
+          fderiv ℝ ((deterministicNLP unsquaredMinProb unsquaredMinEns).ineqCon x) z₀) d =
+      0 at hstat
+    simp only [sum_apply, smul_apply, smul_eq_mul, heq_deriv, hlam0, mul_zero,
+      zero_mul, Finset.sum_const_zero, sub_zero] at hstat
+    exact hstat
+  have hobj_line : ∀ t : ℝ,
+      (deterministicNLP unsquaredMinProb unsquaredMinEns).obj (z₀ + t • d) =
+        4 - 2 * t + 2 * t ^ 2 := by
+    intro t
+    set polT : AffineFeedbackPolicy 1 1 2 := unsquaredMinHatPol + t • polDir
+    have hz : z₀ + t • d = packDecision polT pyrHat := by
+      simp [z₀, d, polT, ← packDecision_smul, ← packDecision_add]
+    rw [hz]
+    simp only [deterministicNLP_obj, unpackPolicy_packDecision, unpackPyramid_packDecision,
+      deterministicCost_def, Fin.sum_univ_one]
+    have hgainT : polT.gain 0 = unsquaredMinHatPol.gain 0 := by simp [polT, polDir]
+    have hffT : polT.feedforward 0 = ![1 - t, t] := by
+      ext i; fin_cases i <;> simp [polT, unsquaredMinHatPol, polDir]; ring
+    rw [hm0, hc0, hgainT, hffT]
+    simp only [unsquaredMinProb, Matrix.mulVec_zero, dotProduct_zero, zero_add,
+      Matrix.one_mulVec, Matrix.mul_one, Matrix.trace_one, Fintype.card_fin]
+    rw [hgain0_sq_trace]
+    simp [dotProduct, Fin.sum_univ_two]
+    ring
+  have hfoa_obj := firstOrderAgree_convexCost unsquaredMinProb.cost 1 unsquaredMinHatPol pyrHat
+  have hobj_diff : DifferentiableAt ℝ
+      (deterministicNLP unsquaredMinProb unsquaredMinEns).obj z₀ := by
+    rw [show (deterministicNLP unsquaredMinProb unsquaredMinEns).obj =
+        fun z ↦ deterministicCost unsquaredMinProb.cost (unpackPolicy z) (unpackPyramid z) from
+      funext (deterministicNLP_obj _ _)]
+    exact hfoa_obj.2.1
+  have hline : HasDerivAt (fun t : ℝ ↦ z₀ + t • d) d 0 := by
+    simpa using ((hasDerivAt_id (0 : ℝ)).smul_const d).const_add z₀
+  have hfd_obj : HasFDerivAt (deterministicNLP unsquaredMinProb unsquaredMinEns).obj
+      (fderiv ℝ (deterministicNLP unsquaredMinProb unsquaredMinEns).obj z₀)
+      (z₀ + (0 : ℝ) • d) := by
+    simpa using hobj_diff.hasFDerivAt
+  have hcomp_obj : HasDerivAt (fun t : ℝ ↦
+      (deterministicNLP unsquaredMinProb unsquaredMinEns).obj (z₀ + t • d))
+      (fderiv ℝ (deterministicNLP unsquaredMinProb unsquaredMinEns).obj z₀ d) 0 :=
+    hfd_obj.comp_hasDerivAt 0 hline
+  have hpoly_deriv : HasDerivAt (fun t : ℝ ↦ 4 - 2 * t + 2 * t ^ 2) (-2) 0 := by
+    have h1 := ((hasDerivAt_const (0 : ℝ) (4 : ℝ)).sub
+      ((hasDerivAt_id (0 : ℝ)).const_mul 2)).add
+      ((hasDerivAt_pow 2 (0 : ℝ)).const_mul 2)
+    have heqfn : (fun t : ℝ ↦ 4 - 2 * t + 2 * t ^ 2) =
+        (((fun _ : ℝ ↦ (4 : ℝ)) - fun y ↦ 2 * id y) + fun y ↦ 2 * y ^ 2) := rfl
+    rw [heqfn]
+    refine h1.congr_deriv ?_
+    norm_num
+  have hcomp_obj' : HasDerivAt (fun t : ℝ ↦ 4 - 2 * t + 2 * t ^ 2)
+      (fderiv ℝ (deterministicNLP unsquaredMinProb unsquaredMinEns).obj z₀ d) 0 := by
+    simpa only [hobj_line] using hcomp_obj
+  have heq_d := hcomp_obj'.unique hpoly_deriv
+  linarith
+
+end UnsquaredMinCounterexample
 
 /-- Replacing the reference cross-moment `muExtHat j'` by the decision variable `muExt j'` in
 the gain-perturbation product `(L - LHat) *ᵥ muExt j'` of the single-step mean linearization

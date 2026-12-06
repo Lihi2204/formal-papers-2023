@@ -38,57 +38,54 @@ processes from Sections 2 and 6 of Mifrani (arXiv:2306.16937):
 
 ## Main declarations
 
-- `ProbabilityTheory.VectorMDP.cexReward`,
-  `ProbabilityTheory.VectorMDP.cexTerminalReward`,
-  `ProbabilityTheory.VectorMDP.cexTransition`,
-  `ProbabilityTheory.VectorMDP.counterexampleMDP`.
-- `ProbabilityTheory.VectorMDP.counterexampleMDP_whiteSet_zero_zero`,
-  `ProbabilityTheory.VectorMDP.infeasibleVec_mem_whiteSet`,
-  `ProbabilityTheory.VectorMDP.infeasibleVec_notMem_markovReturnSet`,
-  `ProbabilityTheory.VectorMDP.counterexampleMDP_not_hasPropertyP`,
-  `ProbabilityTheory.VectorMDP.counterexampleMDP_maximalElements_markovReturnSet_zero_zero`,
-  `ProbabilityTheory.VectorMDP.counterexampleMDP_whiteSet_ne_maximalElements_markovReturnSet`,
-  `ProbabilityTheory.VectorMDP.white1982_conjecture_disproof`,
-  `ProbabilityTheory.VectorMDP.counterexampleMDP_maximalElements_historyReturnSet_zero_zero`.
-- `ProbabilityTheory.VectorMDP.detExampleTransition`,
-  `ProbabilityTheory.VectorMDP.detExampleMDP`,
-  `ProbabilityTheory.VectorMDP.detExampleMDP_isDeterministic`,
-  `ProbabilityTheory.VectorMDP.detExampleMDP_whiteSet_zero_zero`,
-  `ProbabilityTheory.VectorMDP.detExampleMDP_maximalElements_markovReturnSet_zero_zero`,
-  `ProbabilityTheory.VectorMDP.detExampleMDP_maximalElements_historyReturnSet_zero_zero`.
+In `namespace Papers.arxiv_2306_16937`:
+
+- `VectorMDP.cexReward`, `VectorMDP.cexTerminalReward`, `VectorMDP.cexTransition`,
+  `VectorMDP.counterexampleMDP`.
+- `VectorMDP.counterexampleMDP_whiteSet_zero_zero`, `VectorMDP.infeasibleVec_mem_whiteSet`,
+  `VectorMDP.infeasibleVec_notMem_markovReturnSet`,
+  `VectorMDP.counterexampleMDP_not_hasPropertyP`,
+  `VectorMDP.counterexampleMDP_maximalElements_markovReturnSet_zero_zero`,
+  `VectorMDP.counterexampleMDP_whiteSet_ne_maximalElements_markovReturnSet`,
+  `VectorMDP.white1982_conjecture_disproof`,
+  `VectorMDP.counterexampleMDP_maximalElements_historyReturnSet_zero_zero`.
+- `VectorMDP.detExampleTransition`, `VectorMDP.detExampleMDP`,
+  `VectorMDP.detExampleMDP_isDeterministic`, `VectorMDP.detExampleMDP_whiteSet_zero_zero`,
+  `VectorMDP.detExampleMDP_maximalElements_markovReturnSet_zero_zero`,
+  `VectorMDP.detExampleMDP_maximalElements_historyReturnSet_zero_zero`.
 
 ## Source correspondence
 
 - `main.tex` (Sections 2 and 6):
-  - Section 2 model and Eq. (7): `VectorMDP.counterexampleMDP`,
+  - Section 2 model and Eq. (8): `VectorMDP.counterexampleMDP`,
     `VectorMDP.counterexampleMDP_whiteSet_zero_zero`.
-  - Section 2 Eq. (6) and infeasibility of `(30.0, -7.8) ≈ (1921/64, -497/64)`:
+  - Section 2 Eq. (7) and infeasibility of `(30.0, -7.8) ≈ (1921/64, -497/64)`:
     `VectorMDP.infeasibleVec_mem_whiteSet`, `VectorMDP.infeasibleVec_notMem_markovReturnSet`,
     `VectorMDP.counterexampleMDP_not_hasPropertyP`,
     `VectorMDP.counterexampleMDP_maximalElements_markovReturnSet_zero_zero`,
     `VectorMDP.counterexampleMDP_whiteSet_ne_maximalElements_markovReturnSet`,
     `VectorMDP.white1982_conjecture_disproof`.
-  - Section 6 Eq. (30) (`U_1(s_1) = e(V'_1(s_1))`):
+  - Section 6 Eqs. (30)–(31) (`U_1(s_1) = e(V'_1(s_1))`):
     `VectorMDP.counterexampleMDP_maximalElements_historyReturnSet_zero_zero`.
-  - Section 6 Eqs. (31)–(32) (deterministic example): `VectorMDP.detExampleMDP`,
+  - Section 6 Eqs. (32)–(33) (deterministic example): `VectorMDP.detExampleMDP`,
     `VectorMDP.detExampleMDP_isDeterministic`, `VectorMDP.detExampleMDP_whiteSet_zero_zero`,
     `VectorMDP.detExampleMDP_maximalElements_markovReturnSet_zero_zero`,
     `VectorMDP.detExampleMDP_maximalElements_historyReturnSet_zero_zero`.
 
 ## Formalization Notes
 
-- Eqs. (6)–(7), (29)–(30), and line 135 of `main.tex` report values rounded or truncated to one
+- Eqs. (7)–(8), (30)–(31), and line 135 of `main.tex` report values rounded or truncated to one
   decimal place (for example `(28.7, -2)` for `(115/4, -2) = (28.75, -2)`, `(30.0, -7.8)` for
   `(1921/64, -497/64) = (30.015625, -7.765625)`, `(27.3, 1.6)` for `(875/32, 53/32)`, and
   `(25.8, 6.6)` for `(827/32, 213/32)`). All theorems here use the exact dyadic rationals
   determined by the model data.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators
 
-namespace ProbabilityTheory
+namespace Papers.arxiv_2306_16937
 
 namespace VectorMDP
 
@@ -398,7 +395,7 @@ end RealEmbedding
 section CounterexampleData
 
 /-- Stage reward vector `R_t(s, a) ∈ ℝ^2` for `counterexampleMDP` and `detExampleMDP`. -/
-def cexReward (s a : Fin 2) : Fin 2 → ℝ :=
+@[expose] def cexReward (s a : Fin 2) : Fin 2 → ℝ :=
   match s, a with
   | 0, 0 => ![11, -5]
   | 0, 1 => ![9, 5]
@@ -415,7 +412,7 @@ lemma cexReward_def (s a : Fin 2) :
       | 1, 1 => ![5, -10] := rfl
 
 /-- Terminal state reward in `ℝ^2` for `counterexampleMDP` and `detExampleMDP`. -/
-def cexTerminalReward (s : Fin 2) : Fin 2 → ℝ :=
+@[expose] def cexTerminalReward (s : Fin 2) : Fin 2 → ℝ :=
   match s with
   | 0 => ![1, 0]
   | 1 => ![0, 1]
@@ -425,7 +422,7 @@ lemma cexTerminalReward_def (s : Fin 2) :
     cexTerminalReward s = match s with | 0 => ![1, 0] | 1 => ![0, 1] := rfl
 
 /-- Transition probabilities `p_t(j | s, a)` for `counterexampleMDP`. -/
-def cexTransition (s a j : Fin 2) : ℝ :=
+@[expose] def cexTransition (s a j : Fin 2) : ℝ :=
   if s = 0 ∧ a = 0 then (if j = 0 then 3 / 4 else 1 / 4) else 1 / 2
 
 /-- Definitional unfolding of `VectorMDP.cexTransition`. -/
@@ -447,7 +444,7 @@ private lemma cexTransition_eq_int (s a j : Fin 2) :
 
 /-- Concrete `4`-epoch, `2`-state, `2`-action, `2`-objective stochastic vector MDP exhibiting
 infeasibility of a vector in `whiteSet 0 0` under Markovian policies. -/
-def counterexampleMDP : VectorMDP (Fin 2) (Fin 2) 2 4 where
+@[expose] def counterexampleMDP : VectorMDP (Fin 2) (Fin 2) 2 4 where
   horizon_ge := by omega
   state_nonempty := ⟨0⟩
   avail _ := Set.univ
@@ -657,7 +654,7 @@ section DeterministicExample
 
 /-- Deterministic transition kernel for `detExampleMDP`: action `0` moves deterministically to
 state `0`, and action `1` moves deterministically to state `1`. -/
-def detExampleTransition (_ a j : Fin 2) : ℝ :=
+@[expose] def detExampleTransition (_ a j : Fin 2) : ℝ :=
   if j = a then 1 else 0
 
 /-- Definitional unfolding of `VectorMDP.detExampleTransition`. -/
@@ -670,7 +667,7 @@ private lemma detExampleTransition_eq_int (s a j : Fin 2) :
 
 /-- Concrete `4`-epoch, `2`-state, `2`-action, `2`-objective deterministic vector MDP sharing
 the reward structure of `counterexampleMDP`. -/
-def detExampleMDP : VectorMDP (Fin 2) (Fin 2) 2 4 where
+@[expose] def detExampleMDP : VectorMDP (Fin 2) (Fin 2) 2 4 where
   horizon_ge := by omega
   state_nonempty := ⟨0⟩
   avail _ := Set.univ
@@ -754,4 +751,4 @@ end
 
 end VectorMDP
 
-end ProbabilityTheory
+end Papers.arxiv_2306_16937

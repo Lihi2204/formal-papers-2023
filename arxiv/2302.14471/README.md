@@ -67,8 +67,8 @@ supplementary material"* (`arXiv:2302.14471v1`).
 - **Disclaimer of Warranties**: In accordance with Section 5 of CC BY 4.0
   (<https://creativecommons.org/licenses/by/4.0/legalcode>), the original preprint and this
   adapted formalization are provided "as-is" without warranties or representations of any kind.
-- **Modifications / Adaptation Notice**: The Lean 4 files (`Papers/arxiv_2302_14471.lean` and
-  `Papers/arxiv_2302_14471/*.lean`) and accompanying documentation (`README.md`) are
+- **Modifications / Adaptation Notice**: The Lean 4 files (`Papers/arxiv_2302_14471/*.lean`) and
+  accompanying documentation (`README.md`) are
   an AI-generated formalization adapted from `arXiv:2302.14471v1`, translating the mathematical
   definitions, statements, and proofs into Lean 4. No endorsement by or affiliation with the
   original authors or copyright holders is implied.

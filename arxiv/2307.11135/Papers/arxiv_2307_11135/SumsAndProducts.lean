@@ -10,11 +10,15 @@ module
    authors is implied. See README.md.
 -/
 
-public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
 public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.LinearAlgebra.LinearIndependent.Defs
-public import Papers.arxiv_2307_11135.Defs
+public import PaperLib.Analysis.InnerProductSpace.NumericalRange
+public import TauCeti.Analysis.InnerProductSpace.Modulus
+public import TauCeti.Analysis.InnerProductSpace.Polar.Bounded
+import Papers.arxiv_2307_11135.Defs
+import Mathlib.Analysis.CStarAlgebra.Matrix
 import PaperLib.Analysis.InnerProductSpace.HolderMcCarthy
 import PaperLib.Analysis.InnerProductSpace.KatoInequality
 import PaperLib.Analysis.InnerProductSpace.PositivePerturbation
@@ -33,42 +37,42 @@ numerical radius inequality* (`arXiv:2307.11135v1`), under standard Lean axioms.
 ## Source correspondence
 
 `MOHD-1.tex`:
-- `\label{in-prod}` (`MOHD-1.tex:228-233`) → `lemma_in_prod`.
-- `\label{thmA1}` and its two corollaries (`MOHD-1.tex:235-286`) → `thmA1`,
+- Lemma 2.1, Eq. (11) (`MOHD-1.tex:228-233`) → `lemma_in_prod`.
+- Theorem 2.2 and Corollaries 2.3–2.4 (`MOHD-1.tex:235-286`) → `thmA1`,
   `cor_norm_adjoint_mul_add_mul_adjoint_sq`, `cor_numericalRadius_sq_adjoint_mul_add`.
-- `\label{D1}` (`MOHD-1.tex:290-296`) → `lemma_D1`, `lemma_D1_eq_iff`.
-- `\label{Holder}` (`MOHD-1.tex:301-308`) → `lemma_Holder_ge_one`, `lemma_Holder_le_one`,
+- Lemma 2.5 (`MOHD-1.tex:290-296`) → `lemma_D1`, `lemma_D1_eq_iff`.
+- Lemma 2.6 (`MOHD-1.tex:301-308`) → `lemma_Holder_ge_one`, `lemma_Holder_le_one`,
   `lemma_Holder_neg`.
-- `\label{yahya1}`, `\label{MP}` (`MOHD-1.tex:312-319`) → `lemma_yahya1_convex`,
+- Lemma 2.7, Eq. (14) (`MOHD-1.tex:312-319`) → `lemma_yahya1_convex`,
   `lemma_yahya1_concave`.
-- `\label{yahya2}`, `\label{AS}` (`MOHD-1.tex:322-328`) → `lemma_yahya2`.
-- `\label{Rahma1}`, `\label{T1}`, `\label{T2}` (`MOHD-1.tex:330-341`) → `thm_Rahma1_T1`,
+- Lemma 2.8, Eq. (15) (`MOHD-1.tex:322-328`) → `lemma_yahya2`.
+- Theorem 2.9, Eqs. (16)–(17) (`MOHD-1.tex:330-341`) → `thm_Rahma1_T1`,
   `thm_Rahma1_T2`.
-- `\label{Mohd1}` (`MOHD-1.tex:366-371`) → `lemma_Mohd1`.
-- `\label{Mohd2}` (`MOHD-1.tex:373-376`) → `lemma_Mohd2`.
-- `\label{Prof1}`, `\label{S1}` and its polar corollary (`MOHD-1.tex:378-427`) → `thm_Prof1`,
+- Lemma 2.10 (`MOHD-1.tex:366-371`) → `lemma_Mohd1`.
+- Lemma 2.11 (`MOHD-1.tex:373-376`) → `lemma_Mohd2`.
+- Theorem 2.12 and Corollary 2.13 (`MOHD-1.tex:378-427`) → `thm_Prof1`,
   `cor_Prof1_polar`, `cor_Prof1_polarFactor`.
-- `\label{Rahma23}` and the concrete `2 × 2` example (`MOHD-1.tex:429-451`) →
+- Remark 2.14 and Example 2.15 (`MOHD-1.tex:429-451`) →
   `remark_Rahma23_i`, `remark_Rahma23_ii`, `remark_Rahma23_iii`, `example_2_15`.
 
 ## Formalization notes
 
-* In `\label{in-prod}` (`MOHD-1.tex:231`), the inequality omits modulus bars on the left-hand
+* In Lemma 2.1 (`MOHD-1.tex:231`), the inequality omits modulus bars on the left-hand
   inner products and omits the homogeneity factor `‖η‖ ^ 2` on `‖⟪ξ, ζ⟫‖`; `lemma_in_prod` states
-  the homogeneous form used in the proof of `\label{thmA1}` (and
+  the homogeneous form used in the proof of Theorem 2.2 (and
   `counterexample_lemma_in_prod` in `ErrataCounterexamples.lean` refutes the unscaled display).
-* In `\label{thmA1}` (`MOHD-1.tex:240`), the middle term is printed as `w(C D^* A^* B)`, whereas
-  `⟪C D^* ζ, A^* B ζ⟫ = ⟪ζ, D C^* A^* B ζ⟫` yields `w(D C^* A^* B)` as stated in the companion
-  corollary (`MOHD-1.tex:284`); `thmA1` proves the repaired `w(D C^* A^* B)` bound and
+* In Theorem 2.2 (`MOHD-1.tex:240`), the middle term is printed as `w(C D^* A^* B)`, whereas
+  `⟪C D^* ζ, A^* B ζ⟫ = ⟪ζ, D C^* A^* B ζ⟫` yields `w(D C^* A^* B)` as stated in Corollary 2.4
+  (`MOHD-1.tex:284`); `thmA1` proves the repaired `w(D C^* A^* B)` bound and
   `counterexample_thmA1_transposed_order` in `ErrataCounterexamples.lean` refutes the un-repaired
   term.
-* In `\label{Prof1}` and its corollary (`MOHD-1.tex:378-388, 417-427`), the hypothesis `ψ 0 = 0`
-  required by `\label{Mohd2}` (`MOHD-1.tex:409-410`) is omitted from the statements; `thm_Prof1`,
+* In Theorem 2.12 and Corollary 2.13 (`MOHD-1.tex:378-388, 417-427`), the hypothesis `ψ 0 = 0`
+  required by Lemma 2.11 (`MOHD-1.tex:409-410`) is omitted from the statements; `thm_Prof1`,
   `cor_Prof1_polar`, and `cor_Prof1_polarFactor` include `ψ 0 = 0` (with `IsUnit T` guarding
   negative modulus powers in `cor_Prof1_polar`, and generalizing away the redundant `1 ≤ α + β`
   constraint in both polar corollaries). The `ψ 0 ≠ 0` counterexamples appear in
-  `ErrataCounterexamples.lean`. In `\label{Rahma23}`(iii) (`MOHD-1.tex:442`), `MI` is a stray
-  typographical symbol for the identity operator `I`, and in the `2 × 2` example
+  `ErrataCounterexamples.lean`. In Remark 2.14(iii) (`MOHD-1.tex:442`), `MI` is a stray
+  typographical symbol for the identity operator `I`, and in Example 2.15
   (`MOHD-1.tex:450`), `7.94` is a truncated decimal approximation to `257 * √3 / 56 ≈ 7.948876`.
 -/
 
@@ -1239,14 +1243,35 @@ private noncomputable def exampleTMat : Matrix (Fin 2) (Fin 2) ℂ :=
   Matrix.of fun i j ↦ if i = j then (1 / 2 : ℂ) else 0
 
 /-- `2 × 2` test operator `S = [[3/2, 1/2], [1/2, 3/2]]` on `EuclideanSpace ℂ (Fin 2)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def exampleS :
     EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2) :=
   Matrix.toEuclideanCLM (𝕜 := ℂ) exampleSMat
 
 /-- `2 × 2` test operator `T = (1/2) I` on `EuclideanSpace ℂ (Fin 2)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def exampleT :
     EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2) :=
   Matrix.toEuclideanCLM (𝕜 := ℂ) exampleTMat
+
+/-- Coordinate action of `exampleS` on `EuclideanSpace ℂ (Fin 2)`. -/
+theorem exampleS_apply (x : EuclideanSpace ℂ (Fin 2)) (i : Fin 2) :
+    exampleS x i =
+      if i = 0 then (3 / 2 : ℂ) * x 0 + (1 / 2 : ℂ) * x 1
+      else (1 / 2 : ℂ) * x 0 + (3 / 2 : ℂ) * x 1 := by
+  change Matrix.toEuclideanCLM (𝕜 := ℂ) exampleSMat x i = _
+  rw [Matrix.toEuclideanCLM_apply_apply, Fin.sum_univ_two]
+  fin_cases i <;> simp [exampleSMat]
+
+/-- Scalar-identity characterization of `exampleT`. -/
+theorem exampleT_eq :
+    exampleT = (1 / 2 : ℝ) •
+      (1 : EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2)) := by
+  ext x i
+  change Matrix.toEuclideanCLM (𝕜 := ℂ) exampleTMat x i =
+    ((1 / 2 : ℝ) • (1 : EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2))) x i
+  rw [Matrix.toEuclideanCLM_apply_apply, Fin.sum_univ_two, ← Complex.coe_smul, smul_apply]
+  fin_cases i <;> simp [exampleTMat]
 
 private lemma finTwo_coord_sq (x : EuclideanSpace ℂ (Fin 2)) :
     ‖x‖ ^ 2 = ‖x 0‖ ^ 2 + ‖x 1‖ ^ 2 := by

@@ -15,9 +15,9 @@ public import PaperLib.Geometry.Convex.TropicalConvexity.ConvexHull
 /-!
 # Geodesic Segment Vertices, Strict Tropical Convexity, and $\triangle$-Star-Convexity
 
-Formalization of Sections 2 and 3 (`\label{sec:tropConv}` and `\label{sec:starConv}`) of
-Andrei Comăneci, *Tropical convexity in location problems* (`arXiv:2307.04465v1`), building on
-`PaperLib.Geometry.TropicalConvexity.ConvexHull`:
+Formalization of Sections 2 and 3 of Andrei Comăneci,
+*Tropical convexity in location problems* (`arXiv:2307.04465v1`), building on
+`PaperLib.Geometry.Convex.TropicalConvexity.ConvexHull`:
 (1) min-tropical vertices of `geodesicSeg`; (2) strict min-tropical convexity, open-segment
 interior characterization, pure-dimensionality, and boundary exposedness; (3) `△`-star-convex sets
 and tropical $L^p$ unit balls; and (4) equivalence of strict `△`-star-convexity with strict
@@ -59,29 +59,27 @@ min-tropical convexity (for `3 ≤ Fintype.card ι` or `v ∈ interior K`) and s
 
 Anchored to `main.tex` (`arXiv:2307.04465v1`):
 
-* Section 2 (`\label{sec:tropConv}`, lines 346–474): basic tropical cones, hulls, sectors,
-  exposed points, hyperplanes, order segments, box polytropes, `asymDist`, Definition 1, and
-  Remark 3 come from
-  `PaperLib.Geometry.TropicalConvexity.ConvexHull`; Remark 2 (`\label{rmk:geoSegment}`,
-  line 435), Definition 4 (line 452), Remark 5 (`\label{rmk:strictTropConvSeg}`, line 458), and
-  Proposition 6 (`\label{prop:fullDimStrictTropConv}`, line 462) are formalized here.
-* Section 3 (`\label{sec:starConv}`, lines 475–648): Definition 7 (line 477), ordinary
-  star-convexity (line 482), Proposition 8 (line 485) & line 496 counterexample, Example 9
-  (line 498), Proposition 10 (line 552), Remark 11 (line 580), and Lemma 12
-  (`\label{lem:extStarConv}`, line 584).
+* Section 2 (lines 346–474): basic tropical cones, hulls, sectors, exposed points, hyperplanes,
+  order segments, box polytropes, `asymDist`, Definition 1, and Remark 3 come from
+  `PaperLib.Geometry.Convex.TropicalConvexity.ConvexHull`; Remark 2 (line 435), Definition 4
+  (line 452), Remark 5 (line 458), and Proposition 6 (line 462) are formalized here.
+* Section 3 (lines 475–648): Definition 7 (line 477), ordinary star-convexity (line 482),
+  Proposition 8 (line 485) & line 496 counterexample, Example 9 (line 498), Proposition 10
+  (line 552), Remark 11 (line 580), and Lemma 12 (line 584).
+
 ## Formalization Notes
 
-* **Statement discrepancy in Proposition 6 (`\label{prop:fullDimStrictTropConv}`,
-  `arXiv:2307.04465v1`, lines 465–473)**: Proposition 6 states that every boundary point of a
-  strictly min-tropically convex set `L` is exposed (`v ∈ frontier L → IsExposed L v`), without
-  assuming `L` is closed or `v ∈ L` (the proof implicitly applies the non-exposedness dichotomy to
-  `v ∈ L`). When `L` is not closed (such as the open tropical $L^2$ unit ball in
-  `ProjTorus (Fin 3)`), boundary points lie outside `L` and cannot be exposed
-  (`Papers.arxiv_2307_04465.exists_strictMinTropConvex_frontier_not_isExposed`). Adding `v ∈ L`
-  (or `IsClosed L`) yields the sharp statements
+* **Statement discrepancy in Proposition 6 (`arXiv:2307.04465v1`, lines 465–473)**:
+  Proposition 6 states that every boundary point of a strictly min-tropically convex set `L` is
+  exposed (`v ∈ frontier L → IsExposed L v`), without assuming `L` is closed or `v ∈ L` (the
+  proof implicitly applies the non-exposedness dichotomy to `v ∈ L`). When `L` is not closed
+  (such as the open tropical $L^2$ unit ball in `ProjTorus (Fin 3)`), boundary points lie outside
+  `L` and cannot be exposed
+  (`Papers.arxiv_2307_04465.exists_strictMinTropConvex_frontier_not_isExposed`).
+  Adding `v ∈ L` (or `IsClosed L`) yields the sharp statements
   `Papers.arxiv_2307_04465.IsStrictMinTropConvex.isExposed_of_mem_frontier` and
   `Papers.arxiv_2307_04465.IsStrictMinTropConvex.isExposed_of_mem_frontier_of_isClosed`.
-- **Formalization note on Remark 2 (`\label{rmk:geoSegment}`, `arXiv:2307.04465v1`, line 435)**:
+- **Formalization note on Remark 2 (`arXiv:2307.04465v1`, line 435)**:
   When `canonCoord (b - a) j = 0`, `geodesicSegVertex a b j` equals the right endpoint `b`
   (`Papers.arxiv_2307_04465.geodesicSegVertex_eq_right_of_canonCoord_eq_zero`).
 -/

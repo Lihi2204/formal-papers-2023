@@ -2,8 +2,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Arne Bouillon, Giovanni Samaey, Karl
    Meerbergen, "Diagonalization-Based Preconditioners and Generalized Convergence Bounds for
-   ParaOpt", arXiv:2304.09235, https://arxiv.org/abs/2304.09235, DOI:
-   https://doi.org/10.1137/23m1571423. Original paper copyright (c) 2024 the author(s), licensed
+   ParaOpt", arXiv:2304.09235v2, https://arxiv.org/abs/2304.09235, DOI:
+   https://doi.org/10.1137/23m1571423. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,11 +18,11 @@ public import Mathlib.Topology.Order.IntermediateValue
 public import Papers.arxiv_2304_09235.ModalDecomposition
 
 /-!
-# Terminal-Cost Convergence Bound, Section 6 Proof, and Errata 4–5 (`arXiv:2304.09235`)
+# Terminal-Cost Convergence Bound, Section 6 Proof, and Errata 4–5 (`arXiv:2304.09235v2`)
 
-Formalizes Section 6 (`src/proof-tc/proof-tc.tex:1-91`) and Theorem 3.8
+Formalizes Section 6 (`src/proof-tc/proof-tc.tex:1-91`) and Theorem 3.7
 (`src/conv/conv.tex:24-35`), with counterexamples and sharp repairs for Errata 4 and 5, of
-Bouillon, Samaey, and Meerbergen (`arXiv:2304.09235`), under standard Lean axioms.
+Bouillon, Samaey, and Meerbergen (`arXiv:2304.09235v2`), under standard Lean axioms.
 -/
 
 public section
@@ -181,7 +181,7 @@ private lemma denom_pos_of_isUnit_terminalBlocks {Lhat : ℕ} [NeZero Lhat]
     exact hv (funext fun l ↦
       congrFun (eq_zero_of_isUnit_map_ofReal_mulVec hAtilde hz) (Sum.inl l))
 
-/-- **Lemma 6.1 (repaired, matching Eq. (6.5))**: for any eigenvalue `θ` with `θ.im ≠ 0` of
+/-- **Lemma 6.1 (repaired, matching Eq. (6.6))**: for any eigenvalue `θ` with `θ.im ≠ 0` of
 `[[B̃, ψ̃ I], [-E, B̃ᵀ]]⁻¹ [[B, ψ I], [-E, Bᵀ]]` (`0 ≤ ψ̃` and nonsingular left factor), there
 exists `v ≠ 0` with strictly positive denominator such that
 `|1 - θ|² = (v* ((B - B̃)ᵀ(B - B̃)) v) / (v* (B̃ᵀ B̃ + ψ̃ E) v)`
@@ -362,7 +362,7 @@ private lemma complexL2NormSq_bidiagSub_ge (Lhat : ℕ) [NeZero Lhat] {φtilde :
     φtilde * (1 - φtilde) * (complexL2NormSq v - complexL2NormSq w) by ring,
     mul_nonneg (mul_nonneg hφ0 (by linarith : 0 ≤ 1 - φtilde)) (sub_nonneg.mpr hSw_le)]
 
-/-- **Equation (6.6)** (`\label{eq:proof-tc:proof-tc:complex}`, `src/proof-tc/proof-tc.tex:57`):
+/-- **Equation (6.7)** (`src/proof-tc/proof-tc.tex:57`):
 every non-real eigenvalue `μ` (`μ.im ≠ 0`) of `terminalModalIterMatrix Lhat φtilde ψtilde φ ψ`
 with `0 ≤ φ̃ < 1` and `0 ≤ ψ̃` satisfies `‖μ‖ ≤ |φ - φ̃| / (1 - φ̃)`. -/
 theorem norm_nonreal_eigenvalue_terminalModalIterMatrix_le (Lhat : ℕ) [NeZero Lhat]
@@ -420,10 +420,10 @@ theorem norm_nonreal_eigenvalue_terminalModalIterMatrix_le (Lhat : ℕ) [NeZero 
     nlinarith [sq_nonneg (1 - φtilde), sq_nonneg (φ - φtilde)]
   exact (abs_le_of_sq_le_sq' hsq_ub (div_nonneg (abs_nonneg _) h1φ_pos.le)).2
 
-/-- **Erratum 4 counterexample (Lemma 6.1 transpose in Eq. (6.2))**: for `L̂ = 2`, `φ = 1/4`,
+/-- **Erratum 4 counterexample (Lemma 6.1 transpose in Eq. (6.3))**: for `L̂ = 2`, `φ = 1/4`,
 `φ̃ = 1/2`, `ψ = 10`, `ψ̃ = 10`, `IsAdmissibleModalPair` holds and a non-real eigenvalue `θ` has
 `‖1 - θ‖ ^ 2 = 5 / 108`, whereas for every `v : Fin 2 → ℂ`, the printed Rayleigh quotient in
-Eq. (6.2) has real part `≤ 1 / 176 < 5 / 108`. -/
+Eq. (6.3) has real part `≤ 1 / 176 < 5 / 108`. -/
 theorem erratum4_lemma6_1_transpose_counterexample :
     let B : Matrix (Fin 2) (Fin 2) ℝ := bidiagSub 2 (1 / 4 : ℝ)
     let Btilde : Matrix (Fin 2) (Fin 2) ℝ := bidiagSub 2 (1 / 2 : ℝ)
@@ -522,12 +522,12 @@ theorem erratum4_lemma6_1_transpose_counterexample :
 
 /-! ### Section 6.2: Real eigenvalues, `f_{L̂}`, `f_∞`, Bolzano root sandwich, and quadratics -/
 
-/-- Geometric ratio `r(x) := φ̃ + (φ - φ̃) / x` in `f_{L̂}` and `f_∞` (Eqs. (6.9), (6.13)). -/
+/-- Geometric ratio `r(x) := φ̃ + (φ - φ̃) / x` in `f_{L̂}` and `f_∞` (Eqs. (6.10), (6.14)). -/
 noncomputable def terminalGeomRatio (φ φtilde x : ℝ) : ℝ := φtilde + (φ - φtilde) / x
 @[simp] theorem terminalGeomRatio_apply (φ φtilde x : ℝ) :
     terminalGeomRatio φ φtilde x = φtilde + (φ - φtilde) / x := by rfl
 
-/-- Finite-horizon scalar function `f_{L̂}(x)` from Equation (6.9). -/
+/-- Finite-horizon scalar function `f_{L̂}(x)` from Equation (6.10). -/
 noncomputable def terminalFiniteF (Lhat : ℕ) (φ ψ φtilde ψtilde x : ℝ) : ℝ :=
   (ψtilde - ψ) /
     (ψtilde + 1 / (∑ l ∈ Finset.range Lhat, (terminalGeomRatio φ φtilde x) ^ (2 * l))) - x
@@ -542,7 +542,7 @@ noncomputable def terminalUpperG (ψ ψtilde x : ℝ) : ℝ := (ψtilde - ψ) / 
 @[simp] theorem terminalUpperG_apply (ψ ψtilde x : ℝ) :
     terminalUpperG ψ ψtilde x = (ψtilde - ψ) / ψtilde - x := by rfl
 
-/-- Infinite-horizon scalar function `f_∞(x)` from Theorem 3.8 and Equation (6.13)
+/-- Infinite-horizon scalar function `f_∞(x)` from Theorem 3.7 and Equation (6.14)
 (`src/proof-tc/proof-tc.tex:88-90`), continuously extended at `x = 0` and evaluating the
 divergent-series branch `1 ≤ |φ̃ + (φ - φ̃) / x|` to `(ψ̃ - ψ) / ψ̃ - x`. -/
 noncomputable def terminalInfF (φ ψ φtilde ψtilde x : ℝ) : ℝ :=
@@ -569,7 +569,7 @@ def terminalQuadratic (φ ψ φtilde ψtilde x : ℝ) : ℝ :=
       (ψtilde + 1 - φtilde ^ 2) * x ^ 2 - ((ψtilde - ψ) + 2 * φtilde * (φ - φtilde)) * x -
         (φ - φtilde) ^ 2 := by rfl
 
-/-- Largest root magnitude `|x*|` among all real roots of `f_∞(x) = 0` (Theorem 3.8). -/
+/-- Largest root magnitude `|x*|` among all real roots of `f_∞(x) = 0` (Theorem 3.7). -/
 noncomputable def terminalLargestRootMag (φ ψ φtilde ψtilde : ℝ) : ℝ :=
   sSup {r : ℝ | ∃ x : ℝ, terminalInfF φ ψ φtilde ψtilde x = 0 ∧ r = |x|}
 theorem terminalLargestRootMag_def (φ ψ φtilde ψtilde : ℝ) :
@@ -609,8 +609,7 @@ private lemma bidiagSub_transpose_mulVec_apply (Lhat : ℕ) (φ' : ℝ) (w : Fin
     have hne : ∀ j : Fin Lhat, (j : ℕ) ≠ (l : ℕ) + 1 := fun j ↦ by have := j.isLt; omega
     rw [Finset.sum_eq_zero fun j _ ↦ by simp [hne j], add_zero]
 
-/-- **Equations (6.7)–(6.9)** (`\label{eq:proof-tc:proof-tc:sumfrac}`,
-`src/proof-tc/proof-tc.tex:63-73`): every real eigenvalue `x` of
+/-- **Equations (6.8)–(6.10)** (`src/proof-tc/proof-tc.tex:63-73`): every real eigenvalue `x` of
 `terminalModalIterMatrix Lhat φtilde ψtilde φ ψ` (`0 < ψ̃`) is either `0` or a root of
 `terminalFiniteF Lhat φ ψ φtilde ψtilde x = 0`. -/
 theorem real_eigenvalue_terminalModalIterMatrix_eq_zero_or_finiteF_eq_zero (Lhat : ℕ)
@@ -756,7 +755,7 @@ theorem summable_terminalGeomRatio_even_pow_iff (φ φtilde x : ℝ) :
   norm_num at hle0
 
 /-- On the convergent-series domain (`x ≠ 0` and `|φ̃ + (φ - φ̃)/x| < 1`), `terminalInfF` agrees
-with `(ψ̃ - ψ) / (ψ̃ + 1 / ∑'_{l=0}^∞ (φ̃ + (φ - φ̃)/x)^{2l}) - x` (Equation (6.13)). -/
+with `(ψ̃ - ψ) / (ψ̃ + 1 / ∑'_{l=0}^∞ (φ̃ + (φ - φ̃)/x)^{2l}) - x` (Equation (6.14)). -/
 theorem terminalInfF_eq_of_summable {φ ψ φtilde ψtilde x : ℝ} (hx : x ≠ 0)
     (hsum : Summable (fun l : ℕ ↦ (terminalGeomRatio φ φtilde x) ^ (2 * l))) :
     terminalInfF φ ψ φtilde ψtilde x =
@@ -822,7 +821,7 @@ private lemma max_one_sub_sq_le_inv_geom_even_sum (Lhat : ℕ) [NeZero Lhat] (r 
       Finset.sum_congr rfl fun l _ ↦ by rw [pow_mul], geom_sum_mul_neg]
   linarith [pow_nonneg (sq_nonneg r) Lhat]
 
-/-- **Equation (6.10) (positive branch `ψ ≤ ψ̃`)** (`src/proof-tc/proof-tc.tex:76`). -/
+/-- **Equation (6.11) (positive branch `ψ ≤ ψ̃`)** (`src/proof-tc/proof-tc.tex:76`). -/
 theorem terminalFiniteF_le_terminalInfF_le_terminalUpperG (Lhat : ℕ) [NeZero Lhat]
     (φ ψ φtilde ψtilde x : ℝ) (hψtilde : 0 < ψtilde) (hdiff : ψ ≤ ψtilde) (hx : x ≠ 0) :
     terminalFiniteF Lhat φ ψ φtilde ψtilde x ≤ terminalInfF φ ψ φtilde ψtilde x ∧
@@ -840,7 +839,7 @@ theorem terminalFiniteF_le_terminalInfF_le_terminalUpperG (Lhat : ℕ) [NeZero L
   have h2 := div_le_div_of_nonneg_left hnum hψtilde (by linarith : ψtilde ≤ ψtilde + dInf)
   exact ⟨by linarith, by linarith⟩
 
-/-- **Equation (6.10) (negative branch `ψ̃ ≤ ψ`)** (`src/proof-tc/proof-tc.tex:76`). -/
+/-- **Equation (6.11) (negative branch `ψ̃ ≤ ψ`)** (`src/proof-tc/proof-tc.tex:76`). -/
 theorem terminalUpperG_le_terminalInfF_le_terminalFiniteF (Lhat : ℕ) [NeZero Lhat]
     (φ ψ φtilde ψtilde x : ℝ) (hψtilde : 0 < ψtilde) (hdiff : ψtilde ≤ ψ) (hx : x ≠ 0) :
     terminalUpperG ψ ψtilde x ≤ terminalInfF φ ψ φtilde ψtilde x ∧
@@ -857,8 +856,7 @@ theorem terminalUpperG_le_terminalInfF_le_terminalFiniteF (Lhat : ℕ) [NeZero L
     simp; ring
   exact ⟨by linarith [hp.2], by linarith [hp.1]⟩
 
-/-- **Equations (6.11)–(6.12) (Bolzano root sandwich)** (`\label{eq:proof-tc:proof-tc:x12}`,
-`src/proof-tc/proof-tc.tex:78-86`). -/
+/-- **Equations (6.12)–(6.13) (Bolzano root sandwich)** (`src/proof-tc/proof-tc.tex:78-86`). -/
 theorem exists_terminalInfF_root_of_terminalFiniteF_eq_zero (Lhat : ℕ) [NeZero Lhat]
     {φ ψ φtilde ψtilde x₁ : ℝ} (hφ0 : 0 ≤ φtilde) (hφ1 : φtilde < 1) (hψ0 : 0 < ψtilde)
     (hx₁ : x₁ ≠ 0) (hroot₁ : terminalFiniteF Lhat φ ψ φtilde ψtilde x₁ = 0) :
@@ -1120,10 +1118,10 @@ theorem abs_real_eigenvalue_terminalModalIterMatrix_le_terminalLargestRootMag (L
         with ⟨xStar, _, hxStar_root, _, hle, _⟩
       exact hle.trans (abs_le_terminalLargestRootMag_of_root hφ0 hφ1 hψ0 hxStar_root)
 
-/-! ### Section 6.3: Theorem 3.8 (repaired with `|x*|`) and Erratum 5 counterexample -/
+/-! ### Section 6.3: Theorem 3.7 (repaired with `|x*|`) and Erratum 5 counterexample -/
 
 /-- Single-mode terminal-cost ParaOpt convergence bound `max(|φ - φ̃| / (1 - φ̃), |x*|)`
-(Theorem 3.8, repaired with `|x*|`). -/
+(Theorem 3.7, repaired with `|x*|`). -/
 noncomputable def terminalModalBound (φ ψ φtilde ψtilde : ℝ) : ℝ :=
   max (|φ - φtilde| / (1 - φtilde)) (terminalLargestRootMag φ ψ φtilde ψtilde)
 theorem terminalModalBound_def (φ ψ φtilde ψtilde : ℝ) :
@@ -1134,7 +1132,7 @@ theorem terminalModalBound_def (φ ψ φtilde ψtilde : ℝ) :
       max (|φ - φtilde| / (1 - φtilde)) (terminalLargestRootMag φ ψ φtilde ψtilde) := by rfl
 
 /-- Global terminal-cost ParaOpt convergence bound
-`ρ* := max_{m : Fin M} max(|φ_m - φ̃_m| / (1 - φ̃_m), |x*_m|)` (Theorem 3.8, repaired). -/
+`ρ* := max_{m : Fin M} max(|φ_m - φ̃_m| / (1 - φ̃_m), |x*_m|)` (Theorem 3.7, repaired). -/
 noncomputable def terminalRhoStar {M : ℕ} [NeZero M] (φ ψ φtilde ψtilde : Fin M → ℝ) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty
     (fun m : Fin M ↦ terminalModalBound (φ m) (ψ m) (φtilde m) (ψtilde m))
@@ -1143,7 +1141,7 @@ theorem terminalRhoStar_def {M : ℕ} [NeZero M] (φ ψ φtilde ψtilde : Fin M 
       Finset.univ.sup' Finset.univ_nonempty
         (fun m : Fin M ↦ terminalModalBound (φ m) (ψ m) (φtilde m) (ψtilde m)) := by rfl
 
-/-- Modal Theorem 3.8 bound on `terminalModalIterMatrix`. -/
+/-- Modal Theorem 3.7 bound on `terminalModalIterMatrix`. -/
 theorem realSpectralRadius_terminalModalIterMatrix_le_terminalModalBound (Lhat : ℕ) [NeZero Lhat]
     {φ ψ φtilde ψtilde : ℝ} (hφ0 : 0 ≤ φtilde) (hφ1 : φtilde < 1) (hψ0 : 0 < ψtilde) :
     realSpectralRadius (terminalModalIterMatrix Lhat φtilde ψtilde φ ψ) ≤
@@ -1158,8 +1156,7 @@ theorem realSpectralRadius_terminalModalIterMatrix_le_terminalModalBound (Lhat :
   · exact (norm_nonreal_eigenvalue_terminalModalIterMatrix_le Lhat hφ0 hφ1 hψ0.le hμ him).trans
       (le_max_left _ _)
 
-/-- **Theorem 3.8 (repaired, real spectral radius)** (`\label{thm:conv:conv:tc-gen}`,
-`src/conv/conv.tex:24-30`). -/
+/-- **Theorem 3.7 (repaired, real spectral radius)** (`src/conv/conv.tex:24-30`). -/
 theorem realSpectralRadius_terminalIterMatrix_le_terminalRhoStar (Lhat : ℕ) [NeZero Lhat]
     {M : ℕ} [NeZero M] {V K Φ Ψ Φtilde Ψtilde : Matrix (Fin M) (Fin M) ℝ}
     {σ φ ψ φtilde ψtilde : Fin M → ℝ}
@@ -1179,7 +1176,7 @@ theorem realSpectralRadius_terminalIterMatrix_le_terminalRhoStar (Lhat : ℕ) [N
     (Finset.le_sup' (fun k : Fin M ↦ terminalModalBound (φ k) (ψ k) (φtilde k) (ψtilde k))
       (Finset.mem_univ m))
 
-/-- **Theorem 3.8 (repaired, `spectralRadius ℂ` form)**. -/
+/-- **Theorem 3.7 (repaired, `spectralRadius ℂ` form)**. -/
 theorem spectralRadius_terminalIterMatrix_le_terminalRhoStar (Lhat : ℕ) [NeZero Lhat]
     {M : ℕ} [NeZero M] {V K Φ Ψ Φtilde Ψtilde : Matrix (Fin M) (Fin M) ℝ}
     {σ φ ψ φtilde ψtilde : Fin M → ℝ}
@@ -1193,7 +1190,7 @@ theorem spectralRadius_terminalIterMatrix_le_terminalRhoStar (Lhat : ℕ) [NeZer
   exact ENNReal.ofReal_le_ofReal
     (realSpectralRadius_terminalIterMatrix_le_terminalRhoStar Lhat hsim hadm)
 
-/-- **Theorem 3.8 with explicit Assumption 3.2 symmetry blocks**. -/
+/-- **Theorem 3.7 with explicit Assumption 3.2 symmetry blocks**. -/
 theorem realSpectralRadius_affineTerminalIterMatrix_le_terminalRhoStar (Lhat : ℕ) [NeZero Lhat]
     {M : ℕ} [NeZero M]
     {V K ΦP ΦQ ΨP ΨQ Φ Ψ ΦtildeP ΦtildeQ ΨtildeP ΨtildeQ Φtilde Ψtilde : Matrix (Fin M) (Fin M) ℝ}
@@ -1211,7 +1208,7 @@ theorem realSpectralRadius_affineTerminalIterMatrix_le_terminalRhoStar (Lhat : �
   rw [← terminalSystemMatrix_def, ← terminalSystemMatrix_def]
   exact realSpectralRadius_terminalIterMatrix_le_terminalRhoStar Lhat hsim hadm
 
-/-- **Erratum 5 counterexample (signed `x*` vs. `|x*|` in Theorem 3.8, Eq. (3.16))**:
+/-- **Erratum 5 counterexample (signed `x*` vs. `|x*|` in Theorem 3.7, Eq. (3.19))**:
 for `M = 1`, `L̂ = 1`, `K = !![1]`, `ΔT = 1`, `γ = 1/10`, exact fine propagator
 (`φ = exp(-1)`, `ψ = 5 (1 - exp(-2))`, Lemma 3.5) and 1-step FDTO implicit-Euler coarse
 propagator (`φ̃ = 1/2`, `ψ̃ = 5/2`, Lemma 3.3), Assumptions 3.2 and 3.3 hold, `f_∞` has a unique

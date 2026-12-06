@@ -57,7 +57,7 @@ results are proved under standard Lean axioms.
     `quadratic_sub_two_re_optimalStreamBeamformer_eq_evd`, `streamContribution`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -72,6 +72,7 @@ section StreamwiseReformulation
 
 /-- Minimization objective of beamformer and stream-selection subproblem `(P2.4)` in Eq. `(26a)`:
 `β μ ∑_{k=1}^K Re Tr(Γ_k 𝔼_k) + (1 - β) P_h`. -/
+@[nolint defsWithUnderscore]
 def beamformerSubproblemObj {K mr mt : ℕ} (H : Fin K → Matrix (Fin mr) (Fin mt) ℂ)
     (Wbar : Fin K → Matrix (Fin mt) (Fin mr) ℂ)
     (Γ Z : Fin K → Matrix (Fin mr) (Fin mr) ℂ)
@@ -85,7 +86,7 @@ theorem beamformerSubproblemObj_def {K mr mt : ℕ} (H : Fin K → Matrix (Fin m
     (sel : Fin K → Fin mr → Fin 2) (σSq μ β pRF pA : ℝ) :
     beamformerSubproblemObj H Wbar Γ Z sel σSq μ β pRF pA =
       β * μ * (∑ k : Fin K, (Γ k * mseMatrix H Wbar sel σSq k (Z k)).trace.re) +
-        (1 - β) * hardwarePower mt pRF pA (activeStreamCount sel) := rfl
+        (1 - β) * hardwarePower mt pRF pA (activeStreamCount sel) := by rfl
 
 /-- Exact relation between the maximization objective `wmmseObjective` of `(P2.1)` (Eq. `(21a)`)
 and the minimization objective `beamformerSubproblemObj` of `(P2.4)` (Eq. `(26a)`). -/
@@ -104,13 +105,14 @@ theorem wmmseObjective_eq_sub_beamformerSubproblemObj {K mr mt : ℕ}
 
 /-- Weighted channel Gram matrix `A = ∑_{i=1}^K H_i^H Z_i Γ_i Z_i^H H_i` appearing in Eqs. `(27a)`
 and `(28)`. -/
+@[nolint defsWithUnderscore]
 def channelWeightGram {K mr mt : ℕ} (H : Fin K → Matrix (Fin mr) (Fin mt) ℂ)
     (Z Γ : Fin K → Matrix (Fin mr) (Fin mr) ℂ) : Matrix (Fin mt) (Fin mt) ℂ :=
   ∑ i : Fin K, (H i)ᴴ * Z i * Γ i * (Z i)ᴴ * H i
 
 theorem channelWeightGram_def {K mr mt : ℕ} (H : Fin K → Matrix (Fin mr) (Fin mt) ℂ)
     (Z Γ : Fin K → Matrix (Fin mr) (Fin mr) ℂ) :
-    channelWeightGram H Z Γ = ∑ i : Fin K, (H i)ᴴ * Z i * Γ i * (Z i)ᴴ * H i := rfl
+    channelWeightGram H Z Γ = ∑ i : Fin K, (H i)ᴴ * Z i * Γ i * (Z i)ᴴ * H i := by rfl
 
 private lemma posSemidef_sum_univ {n : ℕ} {ι : Type*} [Fintype ι]
     (f : ι → Matrix (Fin n) (Fin n) ℂ) (hf : ∀ i : ι, (f i).PosSemidef) :
@@ -139,18 +141,19 @@ theorem channelWeightGram_posSemidef {K mr mt : ℕ} (H : Fin K → Matrix (Fin 
   exact (hΓ i).conjTranspose_mul_mul_same ((Z i)ᴴ * H i)
 
 /-- Matched-filter stream vector `f_{j,k}`, column `j` of `H_k^H Z_k Γ_k` (`L333`). -/
+@[nolint defsWithUnderscore]
 def streamMatchedVec {K mr mt : ℕ} (H : Fin K → Matrix (Fin mr) (Fin mt) ℂ)
     (Z Γ : Fin K → Matrix (Fin mr) (Fin mr) ℂ) (k : Fin K) (j : Fin mr) : Fin mt → ℂ :=
   fun m ↦ ((H k)ᴴ * Z k * Γ k) m j
 
 theorem streamMatchedVec_def {K mr mt : ℕ} (H : Fin K → Matrix (Fin mr) (Fin mt) ℂ)
     (Z Γ : Fin K → Matrix (Fin mr) (Fin mr) ℂ) (k : Fin K) (j : Fin mr) :
-    streamMatchedVec H Z Γ k j = fun m ↦ ((H k)ᴴ * Z k * Γ k) m j := rfl
+    streamMatchedVec H Z Γ k j = fun m ↦ ((H k)ᴴ * Z k * Γ k) m j := by rfl
 
 @[simp]
 theorem streamMatchedVec_apply {K mr mt : ℕ} (H : Fin K → Matrix (Fin mr) (Fin mt) ℂ)
     (Z Γ : Fin K → Matrix (Fin mr) (Fin mr) ℂ) (k : Fin K) (j : Fin mr) (m : Fin mt) :
-    streamMatchedVec H Z Γ k j m = ((H k)ᴴ * Z k * Γ k) m j := rfl
+    streamMatchedVec H Z Γ k j m = ((H k)ᴴ * Z k * Γ k) m j := by rfl
 
 private lemma mul_binaryDiagMatrix_entry {mt mr : ℕ} (W : Matrix (Fin mt) (Fin mr) ℂ)
     (sel : Fin mr → Fin 2) (m : Fin mt) (j : Fin mr) :
@@ -263,7 +266,7 @@ theorem beamformerSubproblemObj_eq_streamwise {K mr mt : ℕ}
               (Z k)ᴴ * ((H k * F k) * (H k * F k)ᴴ) * Z k
             = ((Z k)ᴴ * (∑ i ∈ Finset.univ.erase k, userGram (H k) (F i)) +
                 (Z k)ᴴ * userGram (H k) (F k)) * Z k := by
-                rw [Matrix.add_mul]; rfl
+                rw [Matrix.add_mul, userGram_def]
           _ = ((Z k)ᴴ * ((∑ i ∈ Finset.univ.erase k, userGram (H k) (F i)) +
                 userGram (H k) (F k))) * Z k := by rw [← Matrix.mul_add]
           _ = ((Z k)ᴴ * ∑ i : Fin K, userGram (H k) (F i)) * Z k := by rw [hsum_all]
@@ -410,12 +413,13 @@ end StreamwiseReformulation
 section OptimalBeamformer
 
 /-- Regularized channel Gram matrix `ξ I_{M_t} + A` in Eq. `(28)`. -/
+@[nolint defsWithUnderscore]
 def shiftedChannelGram {mt : ℕ} (A : Matrix (Fin mt) (Fin mt) ℂ) (ξ : ℝ) :
     Matrix (Fin mt) (Fin mt) ℂ :=
   (ξ : ℂ) • (1 : Matrix (Fin mt) (Fin mt) ℂ) + A
 
 theorem shiftedChannelGram_def {mt : ℕ} (A : Matrix (Fin mt) (Fin mt) ℂ) (ξ : ℝ) :
-    shiftedChannelGram A ξ = (ξ : ℂ) • (1 : Matrix (Fin mt) (Fin mt) ℂ) + A := rfl
+    shiftedChannelGram A ξ = (ξ : ℂ) • (1 : Matrix (Fin mt) (Fin mt) ℂ) + A := by rfl
 
 /-- When `0 < ξ` and `A ⪰ 0`, `ξ I_{M_t} + A` is Hermitian positive definite. -/
 theorem shiftedChannelGram_posDef {mt : ℕ} {A : Matrix (Fin mt) (Fin mt) ℂ}
@@ -425,18 +429,19 @@ theorem shiftedChannelGram_posDef {mt : ℕ} {A : Matrix (Fin mt) (Fin mt) ℂ}
 
 /-- Closed-form optimal stream beamformer `w̄_{j,k}^*(ξ) = (ξ I_{M_t} + A)⁻¹ f_{j,k}` in
 Eq. `(28)`. -/
+@[nolint defsWithUnderscore]
 def optimalStreamBeamformer {mt : ℕ} (A : Matrix (Fin mt) (Fin mt) ℂ)
     (f : Fin mt → ℂ) (ξ : ℝ) : Fin mt → ℂ :=
   (shiftedChannelGram A ξ)⁻¹ *ᵥ f
 
 theorem optimalStreamBeamformer_def {mt : ℕ} (A : Matrix (Fin mt) (Fin mt) ℂ)
     (f : Fin mt → ℂ) (ξ : ℝ) :
-    optimalStreamBeamformer A f ξ = (shiftedChannelGram A ξ)⁻¹ *ᵥ f := rfl
+    optimalStreamBeamformer A f ξ = (shiftedChannelGram A ξ)⁻¹ *ᵥ f := by rfl
 
 @[simp]
 theorem optimalStreamBeamformer_apply {mt : ℕ} (A : Matrix (Fin mt) (Fin mt) ℂ)
     (f : Fin mt → ℂ) (ξ : ℝ) (m : Fin mt) :
-    optimalStreamBeamformer A f ξ m = ((shiftedChannelGram A ξ)⁻¹ *ᵥ f) m := rfl
+    optimalStreamBeamformer A f ξ m = ((shiftedChannelGram A ξ)⁻¹ *ᵥ f) m := by rfl
 
 private lemma re_star_dot_smul_one_vec {mt : ℕ} (ξ : ℝ) (v : Fin mt → ℂ) :
     (star v ⬝ᵥ (((ξ : ℂ) • (1 : Matrix (Fin mt) (Fin mt) ℂ)) *ᵥ v)).re =
@@ -528,18 +533,19 @@ section EVDDiagonalization
 
 /-- EVD modal energy `x_{i,j,k} = ‖(G^H f_{j,k})_i‖^2 = (G^H f_{j,k} f_{j,k}^H G)^{[i,i]}.re`
 defined in `L344`. -/
+@[nolint defsWithUnderscore]
 def evdProjEnergy {mt : ℕ} (G : Matrix (Fin mt) (Fin mt) ℂ) (f : Fin mt → ℂ)
     (i : Fin mt) : ℝ :=
   ‖(Gᴴ *ᵥ f) i‖ ^ 2
 
 theorem evdProjEnergy_def {mt : ℕ} (G : Matrix (Fin mt) (Fin mt) ℂ) (f : Fin mt → ℂ)
     (i : Fin mt) :
-    evdProjEnergy G f i = ‖(Gᴴ *ᵥ f) i‖ ^ 2 := rfl
+    evdProjEnergy G f i = ‖(Gᴴ *ᵥ f) i‖ ^ 2 := by rfl
 
 @[simp]
 theorem evdProjEnergy_apply {mt : ℕ} (G : Matrix (Fin mt) (Fin mt) ℂ) (f : Fin mt → ℂ)
     (i : Fin mt) :
-    evdProjEnergy G f i = ‖(Gᴴ *ᵥ f) i‖ ^ 2 := rfl
+    evdProjEnergy G f i = ‖(Gᴴ *ᵥ f) i‖ ^ 2 := by rfl
 
 theorem evdProjEnergy_nonneg {mt : ℕ} (G : Matrix (Fin mt) (Fin mt) ℂ) (f : Fin mt → ℂ)
     (i : Fin mt) :
@@ -721,7 +727,7 @@ theorem quadratic_sub_two_re_optimalStreamBeamformer_eq_evd {mt : ℕ}
       calc star (G *ᵥ u) ⬝ᵥ f
           = (star u ᵥ* Gᴴ) ⬝ᵥ f := by rw [Matrix.star_mulVec]
         _ = star u ⬝ᵥ (Gᴴ *ᵥ f) := (Matrix.dotProduct_mulVec (star u) Gᴴ f).symm
-        _ = star u ⬝ᵥ g := rfl
+        _ = star u ⬝ᵥ g := by rfl
     rw [hdot, dotProduct, Complex.re_sum]
     refine Finset.sum_congr rfl fun i _ ↦ ?_
     have hui : u i = (((J i + ξ)⁻¹ : ℝ) : ℂ) * g i := by
@@ -749,11 +755,12 @@ theorem quadratic_sub_two_re_optimalStreamBeamformer_eq_evd {mt : ℕ}
 /-- Stream contribution
 `C_{j,k}(ξ) = - ∑_{i=1}^{M_t} x_{i,j,k} (J^{[i,i]} + 2ξ) / (J^{[i,i]} + ξ)^2` appearing in
 Eq. `(31)` (`L359`). -/
+@[nolint defsWithUnderscore]
 def streamContribution {mt : ℕ} (J : Fin mt → ℝ) (x : Fin mt → ℝ) (ξ : ℝ) : ℝ :=
   - ∑ i : Fin mt, x i * (J i + 2 * ξ) / (J i + ξ) ^ 2
 
 theorem streamContribution_def {mt : ℕ} (J : Fin mt → ℝ) (x : Fin mt → ℝ) (ξ : ℝ) :
-    streamContribution J x ξ = - ∑ i : Fin mt, x i * (J i + 2 * ξ) / (J i + ξ) ^ 2 := rfl
+    streamContribution J x ξ = - ∑ i : Fin mt, x i * (J i + 2 * ξ) / (J i + ξ) ^ 2 := by rfl
 
 /-- When `0 < ξ`, `0 ≤ J i`, and `0 ≤ x i`, the stream contribution `C_{j,k}(ξ)` is
 nonpositive. -/

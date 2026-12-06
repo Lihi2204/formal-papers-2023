@@ -900,6 +900,52 @@ theorem beta_five_le_of_rectOmega_one_half (K : Type*) [Field K] [CharZero K] {u
   rw [beta_five]
   linarith
 
+/-- **Unconditional bound for `ω(1, 2/3, 1)`**: `ω(1, 2/3, 1) ≤ 3018 / 1400`, giving
+`β(8) / 2 = (3 / 2) * ω(1, 2/3, 1) ≤ 4527 / 1400 < 3.234 < 3.251`. -/
+theorem rectOmega_one_two_thirds_one_le (K : Type*) [Field K] [CharZero K] :
+    rectOmega K 1 (2 / 3) 1 ≤ 3018 / 1400 := by
+  have hconv := rectOmega_convex K (p₁ := 1) (q₁ := 1 / 6) (r₁ := 1)
+    (p₂ := 1) (q₂ := 1) (r₂ := 1) (θ := 3 / 5)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num)
+  have hq : (1 - 3 / 5 : ℝ) * (1 / 6) + 3 / 5 * 1 = 2 / 3 := by norm_num
+  have hp : (1 - 3 / 5 : ℝ) * 1 + 3 / 5 * 1 = 1 := by norm_num
+  rw [hp, hq, rectOmega_one_one_one] at hconv
+  have h1 := rectOmega_one_sixth_one_le K
+  have h2 := omega_le_nine_quarters K
+  linarith
+
+/-- **Sharpened unconditional Table 1 bounds**: verifies `β(8) / 2 ≤ 4527 / 1400 < 3.234`,
+`β(10) / 2 ≤ 31 / 8 = 3.875 < 3.976`, and `β(14) / 2 ≤ 11 / 2 = 5.5 < 5.552`. -/
+theorem table1_exponent_bounds_sharpened (K : Type*) [Field K] [CharZero K] :
+    beta K 8 / 2 ≤ 4527 / 1400 ∧
+    beta K 10 / 2 ≤ 31 / 8 ∧
+    beta K 14 / 2 ≤ 11 / 2 := by
+  have hw94 : omega K ≤ 9 / 4 := omega_le_nine_quarters K
+  have hsq : ∀ p q r : ℝ, 0 ≤ p → 0 ≤ q → 0 ≤ r →
+      rectOmega K p q r ≤ p + q + r - min p (min q r) * (3 - omega K) :=
+    fun p q r hp hq hr ↦ rectOmega_le_square_block K hp hq hr
+  refine ⟨?_, ?_, ?_⟩
+  · rw [beta_eight]
+    have h := rectOmega_one_two_thirds_one_le K
+    linarith
+  · rw [beta_eq_rectOmega]
+    have h := hsq 3 3 4 (by norm_num) (by norm_num) (by norm_num)
+    have hm : min (3 : ℝ) (min 3 4) = 3 := by norm_num
+    norm_num at h hm ⊢; linarith
+  · rw [beta_eq_rectOmega]
+    have h := hsq 4 5 5 (by norm_num) (by norm_num) (by norm_num)
+    have hm : min (4 : ℝ) (min 5 5) = 4 := by norm_num
+    norm_num at h hm ⊢; linarith
+
+/-- **Parametric `ℓ = 8` scaling bound**: any upper bound `ω(1, 2/3, 1) ≤ u` yields
+`β(8) / 2 ≤ (3 / 2) * u` (and `ω(2, 3, 3) / 2 = β(8) / 2`). -/
+theorem beta_eight_le_of_rectOmega_two_thirds (K : Type*) [Field K] [CharZero K] {u : ℝ}
+    (hu : rectOmega K 1 (2 / 3) 1 ≤ u) :
+    beta K 8 / 2 ≤ (3 / 2) * u := by
+  rw [beta_eight]
+  linarith
+
 end
 
 end Papers.arxiv_2308_11146

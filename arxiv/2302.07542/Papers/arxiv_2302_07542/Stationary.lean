@@ -76,7 +76,7 @@ Corresponds to `manuscript.tex`
 None in Sections 2.3–2.4.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Set Filter Topology
 open scoped BigOperators
@@ -259,18 +259,18 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 
 /-- Jump weight $\eta_u^x \lambda_{uv}$ of the first exit from $\partial D$ into edge $e_{uv}$
 (`def:nu`). -/
-def jumpWeight (lam : V → V → ℝ) (eta : V → ℝ) (u v : V) : ℝ :=
+@[expose] def jumpWeight (lam : V → V → ℝ) (eta : V → ℝ) (u v : V) : ℝ :=
   if u = v then 0 else eta u * lam u v
 
 /-- Interior occupation density $G(\nu^x, (u, v, y)) = \eta_u^x \lambda_{uv} G_{\gamma_{uv}}(x, y)$
 on $D^\circ$ (`eq:green_nu`, `def:G_dz'`). -/
-noncomputable def greenDensity (lam gamma : V → V → ℝ) (eta : V → ℝ) (x : ℝ)
+@[expose] noncomputable def greenDensity (lam gamma : V → V → ℝ) (eta : V → ℝ) (x : ℝ)
     (u v : V) (y : ℝ) : ℝ :=
   jumpWeight lam eta u v * wfGreen (gamma u v) x y
 
 /-- Total stationary normalization $\Omega(x) = 1 + \int_{D^\circ} G(\nu^x, dz')$
 (Theorem 1, line 350). -/
-noncomputable def stationaryNorm (lam gamma : V → V → ℝ) (eta : V → ℝ) (x : ℝ) : ℝ :=
+@[expose] noncomputable def stationaryNorm (lam gamma : V → V → ℝ) (eta : V → ℝ) (x : ℝ) : ℝ :=
   1 + ∑ u : V, ∑ v ∈ Finset.univ.erase u, ∫ y in (0 : ℝ)..1, greenDensity lam gamma eta x u v y
 
 lemma stationaryNorm_ge_one {lam gamma : V → V → ℝ} {eta : V → ℝ} {x : ℝ}
@@ -310,7 +310,7 @@ structure GeneratorDomainFun (V : Type*) where
   edge_one : ∀ u v, u ≠ v → edge u v 1 = boundary v
 
 /-- Evaluation of $f \in \mathcal{F}$ at any state $z \in D$. -/
-def GeneratorDomainFun.eval (f : GeneratorDomainFun V) (z : StateSpace V) : ℝ :=
+@[expose] def GeneratorDomainFun.eval (f : GeneratorDomainFun V) (z : StateSpace V) : ℝ :=
   if z.1.1 = z.1.2.1 then f.boundary z.1.1 else f.edge z.1.1 z.1.2.1 z.1.2.2
 
 /-- Affine interpolation witness in `GeneratorDomainFun V` taking prescribed boundary values
@@ -375,14 +375,18 @@ noncomputable def graphGenerator (lam gamma : V → V → ℝ) (x : ℝ) (f : Ge
 lemma graphGenerator_boundary (lam gamma : V → V → ℝ) (x : ℝ) (f : GeneratorDomainFun V) (u : V) :
     graphGenerator lam gamma x f (boundaryPoint u) =
       ∑ v ∈ Finset.univ.erase u, lam u v * (f.edge u v x - f.boundary u) := by
-  simp [graphGenerator]
+  change (if u = u then ∑ v ∈ Finset.univ.erase u, lam u v * (f.edge u v x - f.boundary u)
+    else edgeGeneratorOnInterval gamma f u u 0) = _
+  simp
 
 @[simp]
 lemma graphGenerator_interior (lam gamma : V → V → ℝ) (x : ℝ) (f : GeneratorDomainFun V)
     {u v : V} (huv : u ≠ v) {y : ℝ} (hy : y ∈ Ioo 0 1) :
     graphGenerator lam gamma x f (interiorPoint u v y huv hy) =
       edgeGeneratorOnInterval gamma f u v y := by
-  simp [graphGenerator, huv]
+  change (if u = v then ∑ w ∈ Finset.univ.erase u, lam u w * (f.edge u w x - f.boundary u)
+    else edgeGeneratorOnInterval gamma f u v y) = _
+  simp [huv]
 
 end JumpMeasureAndGenerator
 
@@ -740,13 +744,13 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 
 /-- Stationary boundary probability $\mu(u, u, 0) = \eta_u^x / \Omega(x)$
 (Theorem 1, line 342). -/
-noncomputable def stationaryBoundaryProb (lam gamma : V → V → ℝ) (eta : V → ℝ)
+@[expose] noncomputable def stationaryBoundaryProb (lam gamma : V → V → ℝ) (eta : V → ℝ)
     (x : ℝ) (u : V) : ℝ :=
   eta u / stationaryNorm lam gamma eta x
 
 /-- Stationary interior density $\mu(u, v, y) = G(\nu^x, (u, v, y)) / \Omega(x)$
 (Theorem 1, line 344). -/
-noncomputable def stationaryInteriorDensity (lam gamma : V → V → ℝ) (eta : V → ℝ)
+@[expose] noncomputable def stationaryInteriorDensity (lam gamma : V → V → ℝ) (eta : V → ℝ)
     (x : ℝ) (u v : V) (y : ℝ) : ℝ :=
   greenDensity lam gamma eta x u v y / stationaryNorm lam gamma eta x
 

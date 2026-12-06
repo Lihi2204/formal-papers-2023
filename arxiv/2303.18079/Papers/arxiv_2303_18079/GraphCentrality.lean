@@ -224,12 +224,13 @@ lemma harmonicCentrality_def {V : Type*} [Fintype V] [DecidableEq V] (G : Simple
         if G.Reachable v u then (G.dist v u : ℝ)⁻¹ else 0 := by
   classical
   dsimp only [harmonicCentrality]
-  rw [SimpleGraph.rawHarmonic_eq_sum_erase]
-  refine Finset.sum_congr rfl fun u _ ↦ ?_
-  by_cases hr : G.Reachable v u
-  · simp [hr, SimpleGraph.dist_comm]
-  · have hr' : ¬ G.Reachable u v := fun h ↦ hr h.symm
-    simp [hr, SimpleGraph.dist_eq_zero_of_not_reachable hr']
+  rw [SimpleGraph.rawHarmonic_eq_sum_reachable, ← Finset.sum_filter]
+  have hfilt : Finset.univ.filter (fun u ↦ u ≠ v ∧ G.Reachable u v) =
+      (Finset.univ.erase v).filter (G.Reachable v) := by
+    ext u
+    simp [SimpleGraph.reachable_comm, and_comm]
+  rw [hfilt]
+  exact Finset.sum_congr rfl fun u _ ↦ by rw [SimpleGraph.dist_comm]
 
 /-- Bridge identifying `Papers.arxiv_2303_18079.harmonicCentrality` with
 `SimpleGraph.rawHarmonic`. -/

@@ -43,8 +43,8 @@ mortality rates*, `arXiv:2304.12864v1`
 ## Source correspondence
 
 * Source file: `Stability_Analysis_2023.tex` (`arXiv:2304.12864v1`).
-* Section 1: `\eqref{blieair}`, `\eqref{HollingII}`, `\eqref{Gincidence}`, `\eqref{Inonmonotone}`.
-* Section 2: `\eqref{eqmor}`, `\eqref{a}`, `\eqref{b}`, `\eqref{c}`, `\eqref{dd}`, biological
+* Section 1: Eq. (1.1), Eq. (1.2), Eq. (1.3), Eq. (1.4).
+* Section 2: Eq. (2.1), Eq. (2.2), Eq. (2.3), Eq. (2.4), Eq. (2.5), biological
   simplex $D$.
 * Section 3 & Section 5: $x_{\mathrm{DFE}} = (1, 0)$, $R_0 = \frac{\beta}{\mu_2 + \gamma}$,
   $J(S, I)$, and explicit endemic equilibrium $x^* = (S^*, I^*)$.
@@ -109,7 +109,7 @@ noncomputable def sirRecruitment (μ₁ μ₂ μ₃ S I R : ℝ) : ℝ := μ₁ 
 theorem sirRecruitment_def (μ₁ μ₂ μ₃ S I R : ℝ) :
     sirRecruitment μ₁ μ₂ μ₃ S I R = μ₁ * S + μ₂ * I + μ₃ * R := by rfl
 
-/-- Three-dimensional SIR vector field `\eqref{a}` with constant recruitment $b$, differential
+/-- Three-dimensional SIR vector field Eq. (2.2) with constant recruitment $b$, differential
 mortality rates $\mu_1, \mu_2, \mu_3$, recovery rate $\gamma$, and non-monotone incidence. -/
 noncomputable def sirField3D (b μ₁ μ₂ μ₃ γ β α : ℝ) (p : ℝ × ℝ × ℝ) : ℝ × ℝ × ℝ :=
   (b - μ₁ * p.1 - β * p.1 * p.2.1 / (1 + α * p.2.1 ^ 2),
@@ -122,7 +122,7 @@ theorem sirField3D_def (b μ₁ μ₂ μ₃ γ β α : ℝ) (p : ℝ × ℝ × �
        β * p.1 * p.2.1 / (1 + α * p.2.1 ^ 2) - (μ₂ + γ) * p.2.1,
        γ * p.2.1 - μ₃ * p.2.2) := by rfl
 
-/-- Balanced three-dimensional SIR vector field `\eqref{b}` under
+/-- Balanced three-dimensional SIR vector field Eq. (2.3) under
 $b = \mu_1 S + \mu_2 I + \mu_3 R$. -/
 noncomputable def sirBalancedField3D (μ₂ μ₃ γ β α : ℝ) (p : ℝ × ℝ × ℝ) : ℝ × ℝ × ℝ :=
   (-β * p.1 * p.2.1 / (1 + α * p.2.1 ^ 2) + μ₂ * p.2.1 + μ₃ * p.2.2,
@@ -141,7 +141,7 @@ theorem sirBalancedField3D_def (μ₂ μ₃ γ β α : ℝ) (p : ℝ × ℝ × �
       (sirBalancedField3D μ₂ μ₃ γ β α p).2.2 = 0 := by
   rw [sirBalancedField3D_def]; ring
 
-/-- Unnormalized planar $(S, I)$ SIR vector field `\eqref{c}` with $R = N - S - I$. -/
+/-- Unnormalized planar $(S, I)$ SIR vector field Eq. (2.4) with $R = N - S - I$. -/
 noncomputable def sirUnnormalizedPlanarField (N μ₂ μ₃ γ β α : ℝ) (p : ℝ × ℝ) : ℝ × ℝ :=
   (-β * p.1 * p.2 / (1 + α * p.2 ^ 2) + μ₂ * p.2 + μ₃ * (N - p.1 - p.2),
    β * p.1 * p.2 / (1 + α * p.2 ^ 2) - (μ₂ + γ) * p.2)
@@ -151,7 +151,7 @@ theorem sirUnnormalizedPlanarField_def (N μ₂ μ₃ γ β α : ℝ) (p : ℝ �
       (-β * p.1 * p.2 / (1 + α * p.2 ^ 2) + μ₂ * p.2 + μ₃ * (N - p.1 - p.2),
        β * p.1 * p.2 / (1 + α * p.2 ^ 2) - (μ₂ + γ) * p.2) := by rfl
 
-/-- Normalized dimensionless planar SIR vector field `\eqref{dd}` on
+/-- Normalized dimensionless planar SIR vector field Eq. (2.5) on
 $\mathbb{R} \times \mathbb{R}$. -/
 noncomputable def sirPlanarField (μ₂ μ₃ γ β α : ℝ) (p : ℝ × ℝ) : ℝ × ℝ :=
   (μ₃ + (μ₂ - μ₃) * p.2 - μ₃ * p.1 - β * p.1 * p.2 / (1 + α * p.2 ^ 2),

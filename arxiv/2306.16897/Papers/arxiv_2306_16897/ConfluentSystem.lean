@@ -46,10 +46,10 @@ iterated derivatives, and the zero-column degeneracy criterion.
 ## Source correspondence
 
 * `sn-article.tex` (compiled text before `\end{document}`):
-  - Theorem `\ref{thm:exact}` and eq. (line 625) (lines 361–404, 622–637): `exactPiRec`,
+  - Theorem 3 and Eq. `(23)` (lines 361–404, 622–637): `exactPiRec`,
     `survivalSystemMatrix_mulVec_eq_single_iff`, `cramer_last_eq_exactPiRec`, `exactPhiRec` and its
     specializations.
-  - Corollary `\ref{cor:1}` and multiple-root / zero-column remarks (lines 300–314, 406–409):
+  - Corollary 2 and multiple-root / zero-column remarks (lines 300–314, 406–409):
     `confluentVandermonde`, `confluentSystemMatrix`,
     `confluentSystemMatrix_inl_eq_eval_iterate_derivative`,
     `confluentSystemMatrix_mulVec_injective`, `confluentSystemMatrix_mulVec_eq_single_iff`,
@@ -58,16 +58,16 @@ iterated derivatives, and the zero-column degeneracy criterion.
 
 ## Formalization Notes
 
-* In Theorem `\ref{thm:exact}` (lines 384, 386, 393–394 of `sn-article.tex`), the factor
+* In Theorem 3 (lines 384, 386, 393–394 of `sn-article.tex`), the factor
   $\prod_{j=1}^{m-1} \frac{1/f(-m)}{\alpha_j - 1}$ places $1/f(-m)$ inside the product
   (yielding $1/f(-m)^{m-1}$ instead of $1/f(-m)$), whereas the proof and Example 2
   (lines 768–769) use $\frac{1}{f(-m)} \prod_{j=1}^{m-1} \frac{1}{\alpha_j - 1}$.
   `exactPhiRec_two`, `exactPhiRec_three`, and `exactPhiRec_succ_last` formalize the mathematically
   valid single-factor identity.
-* In Corollary `\ref{cor:1}` (line 311), `s^{j+j}` is a typographical slip for `s^{j+i}`.
+* In Corollary 2 (line 311), `s^{j+j}` is a typographical slip for `s^{j+i}`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2306_16897
 
@@ -84,6 +84,7 @@ variable {K : Type*} [Field K]
 
 /-- Exact normalized solution vector $\tilde{\pi}_c = \pi_c / \mathbb{E}(c\theta - X)$ defined
 recursively for $c : \mathrm{Fin}\,(n + 1)$. -/
+@[nolint defsWithUnderscore]
 def exactPiRec {n : ℕ} (f F : ℤ → K) (α : Fin n → K) (c : Fin (n + 1)) : K :=
   ((-1 : K) ^ (c : ℕ) * (Finset.univ.val.map α).esymm (n - (c : ℕ))) /
       (f (-(n + 1 : ℤ)) * ∏ j : Fin n, (α j - 1)) -
@@ -227,6 +228,7 @@ theorem cramer_last_eq_exactPiRec {n : ℕ} {f F : ℤ → K} (α : Fin n → K)
 
 /-- Normalized cumulative survival values
 $\tilde{\varphi}(u) = \varphi(u) / \mathbb{E}(c\theta - X)$ for $u \le n + 1$. -/
+@[expose, nolint defsWithUnderscore]
 def exactPhiRec {n : ℕ} (f F : ℤ → K) (α : Fin n → K) : ℕ → K
   | 0 => (-1 : K) ^ n / ∏ j : Fin n, (α j - 1)
   | u + 1 => ∑ c ∈ Finset.univ.filter (fun c : Fin (n + 1) ↦ (c : ℕ) ≤ u), exactPiRec f F α c
@@ -426,6 +428,7 @@ variable {R : Type*} [CommRing R]
 
 /-- Confluent Vandermonde matrix with row `inl ⟨r, d⟩` evaluating the `d`-th iterated derivative
 of the monomials $X^0, X^1, \dots, X^n$ at $\beta_r$, and row `inr ()` equal to all ones. -/
+@[expose, nolint defsWithUnderscore]
 def confluentVandermonde {g n : ℕ} (β : Fin g → R) (mult : Fin g → ℕ) :
     Matrix ((Σ r : Fin g, Fin (mult r)) ⊕ Unit) (Fin (n + 1)) R :=
   Matrix.of (Sum.elim (fun (p : Σ r : Fin g, Fin (mult r)) (k : Fin (n + 1)) ↦
@@ -450,6 +453,7 @@ theorem confluentVandermonde_inr {g n : ℕ} (β : Fin g → R) (mult : Fin g �
 
 /-- Confluent system matrix obtained by replacing repeated-root rows with iterated derivatives
 while retaining the net-profit last row. -/
+@[expose, nolint defsWithUnderscore]
 def confluentSystemMatrix {g n : ℕ} (f F : ℤ → R) (β : Fin g → R) (mult : Fin g → ℕ) :
     Matrix ((Σ r : Fin g, Fin (mult r)) ⊕ Unit) (Fin (n + 1)) R :=
   Matrix.of (Sum.elim (fun (p : Σ r : Fin g, Fin (mult r)) (c : Fin (n + 1)) ↦
@@ -607,6 +611,7 @@ theorem confluentVandermonde_mulVec_prod_sub_C {g n : ℕ} (β : Fin g → K) (m
       show Q.eval 1 = C0 from by simp [Q, C0, Polynomial.eval_prod], inv_mul_cancel₀ hC0_ne]
 
 /-- Recursive solution vector for the confluent (multiple-root) linear system. -/
+@[nolint defsWithUnderscore]
 noncomputable def confluentPiRec {g n : ℕ} (f F : ℤ → K) (β : Fin g → K) (mult : Fin g → ℕ)
     (c : Fin (n + 1)) : K :=
   ((∏ r : Fin g, (Polynomial.X - Polynomial.C (β r)) ^ mult r).coeff (c : ℕ) /

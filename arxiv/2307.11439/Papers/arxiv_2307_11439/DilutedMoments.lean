@@ -35,7 +35,7 @@ Marchenko–Pastur and semicircle distributions, together with the Catalan-numbe
 
 ## Source correspondence
 
-Supports Corollary `\label{MainAppl}` of `arXiv:2307.11439v1`.
+Supports Corollary 1.5 of `arXiv:2307.11439v1`.
 
 ## Formalization Notes
 

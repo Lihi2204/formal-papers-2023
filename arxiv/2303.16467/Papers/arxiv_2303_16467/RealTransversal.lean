@@ -72,11 +72,11 @@ under standard Lean axioms:
 
 ## Source correspondence
 
-- Section 1, Hadwiger's theorem (`main.tex`, lines 116–118,
+- Theorem 1.1, Hadwiger's theorem (`main.tex`, lines 116–118,
   `arXiv:2303.16467v1`): `Papers.arxiv_2303_16467.hadwiger_transversal`.
-- Section 2 (`\label{sec:hyperplanes}`, `main.tex`, lines 129–138,
+- Section 2 (`main.tex`, lines 129–138,
   `arXiv:2303.16467v1`): `Papers.arxiv_2303_16467.separatesConsistently_iff_card_add_le_two`.
-- `\label{thm:GPW}` (`main.tex`, lines 140–142,
+- Theorem 2.1 (`main.tex`, lines 140–142,
   `arXiv:2303.16467v1`): `Papers.arxiv_2303_16467.goodman_pollack_wenger`.
 - Section 2 contrapositive and real affine-dependence lifting rephrasings
   (`main.tex`, lines 144–157, `arXiv:2303.16467v1`):

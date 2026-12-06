@@ -14,7 +14,7 @@ counterexample and repaired satisfiable Moore-sentence statements:
   $\nvDash \neg U_i \varphi \to U_i \neg U_i \varphi$ and
   $\nvDash \neg \bullet_i \varphi \to \bullet_i \neg \bullet_i \varphi$ (using the 1-state
   reflexive model `unitModel`).
-- Self-refutation of Moore sentences (Proposition 10 and errata analysis):
+- Self-refutation of Moore sentences (Proposition 10 and atomic-variable analysis):
   - For unknown truths: $\vDash [\bullet_i p]\neg \bullet_i p$ and
     $\nvDash [\bullet_i p]\bullet_i p$.
   - For atomic unknowable truths: $\vDash \neg U_i p$, $\vDash [U_i p]\neg U_i p$, and the
@@ -65,12 +65,11 @@ counterexample and repaired satisfiable Moore-sentence statements:
 ## Source correspondence
 
 - `Unknown_Truths_and_Unknowable_Truths.tex`
-  (`\label{sec.logicalproperties}`, lines 269–534):
+  (Section 3, *Logical properties*, lines 269–534):
   - Table of Similarities invalidities & Moore-sentence row (lines 292, 296).
   - Proposition 9 (lines 406–412), Proposition 10 (lines 421–428), Proposition 11 (lines 431–451).
-  - Proposition 12 second part (`\label{prop.unknowabletounknown}`, lines 456–471), Proposition 14
-    (`\label{prop.notunknowablebullettounknowable}`, lines 492–494), and Proposition 16 witness
-    (lines 522–524).
+  - Proposition 12 second part (lines 456–471), Proposition 14 (lines 492–494), and
+    Proposition 16 witness (lines 522–524).
 
 ## Formalization Notes
 
@@ -83,7 +82,7 @@ counterexample and repaired satisfiable Moore-sentence statements:
   See `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2310_05777
 
@@ -96,6 +95,7 @@ variable {S : Type w} {P : Type u} {I : Type v}
 /-! ### Failure of Negative Introspection (1-State Model) -/
 
 /-- Single-state reflexive model on `ULift.{max u v} Unit`. -/
+@[nolint defsWithUnderscore]
 def unitModel (P : Type u) (I : Type v) : Model (ULift.{max u v} Unit) P I where
   states := Set.univ
   rel _ := Set.univ
@@ -247,7 +247,10 @@ inductive ThreeState : Type
   | u : ThreeState
   deriving DecidableEq
 
+attribute [nolint defsWithUnderscore] instDecidableEqThreeState
+
 /-- Accessibility relation of the 3-state countermodel lifted to `ULift.{w} ThreeState`. -/
+@[nolint defsWithUnderscore]
 def threeStateRel : SetRel (ULift.{w} ThreeState) (ULift.{w} ThreeState) :=
   {pair | match pair.1.down, pair.2.down with
     | .t, .t => True
@@ -256,6 +259,7 @@ def threeStateRel : SetRel (ULift.{w} ThreeState) (ULift.{w} ThreeState) :=
     | _, _ => False}
 
 /-- The 3-state countermodel $\mathcal{M}$ for two propositional variables $p, q \in \mathbf{P}$. -/
+@[expose, nolint defsWithUnderscore]
 def threeStateModel (I : Type v) (p q : P) :
     Model (ULift.{max u v} ThreeState) P I where
   states := Set.univ
@@ -447,6 +451,7 @@ theorem exists_not_valid_unknowable_and_imp_or [Nontrivial P] (i : I) :
 
 /-- The two-state reflexive countermodel $\mathcal{M}$ lifted to `ULift.{max u v} Bool`, where
 $s = \mathrm{true}$ satisfies $p$ and accesses $t = \mathrm{false}$ satisfying $\neg p$. -/
+@[nolint defsWithUnderscore]
 def twoStateModel (I : Type v) (p : P) : Model (ULift.{max u v} Bool) P I where
   states := Set.univ
   rel _ := Set.univ

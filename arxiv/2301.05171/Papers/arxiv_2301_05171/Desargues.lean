@@ -72,7 +72,7 @@ any field with `(2 : K) ≠ 0` together with a `ZMod 3` specialization. The coor
   `Papers.«arxiv-2301.05171».desarguesExample_zmodThree`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2301_05171
 

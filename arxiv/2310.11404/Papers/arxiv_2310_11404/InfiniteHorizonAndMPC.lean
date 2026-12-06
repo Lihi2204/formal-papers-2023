@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dennis Gramlich, Carsten W. Scherer, Hannah
    Häring, Christian Ebenbauer, "Synthesis of constrained robust feedback policies and model
-   predictive control", arXiv:2310.11404, https://arxiv.org/abs/2310.11404. Original paper
+   predictive control", arXiv:2310.11404v1, https://arxiv.org/abs/2310.11404. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,66 +11,69 @@ module
 -/
 
 public import Papers.arxiv_2310_11404.RobustFiniteHorizon
-public import Mathlib.Analysis.SpecificLimits.Basic
+
+import Mathlib.Analysis.SpecificLimits.Basic
 
 /-!
 # Infinite-Horizon Robust Control and Receding Horizon (MPC) Stability
 
-Formalization of Section 4 (`\eqref{eq:robustinfiniteDP}`, `\eqref{eq:relaxedRobustTailCost}`,
-`\eqref{eq:feasibilityForTail}`, Proposition 5, `\eqref{eq:infiniteCostInequality}`, Theorem 6
-`thm:infiniteRobustPeakGainControllerSynthesis`, `\eqref{eq:relaxedRobustInfiniteDP}`) and
-Section 5 / Appendix C (receding-horizon policy `\pi_j^{\mathrm{MPC}}` and Theorem 7 `thm:MPC`)
-of `arXiv:2310.11404` (*Synthesis of constrained robust feedback policies and model predictive
+Formalization of Section 4 (Eq. (19), Eq. (20),
+Eq. (21), Proposition 4.1, Eq. (22), Theorem 4.2
+`thm:infiniteRobustPeakGainControllerSynthesis`, Eq. (24)) and
+Section 5 / Appendix C (receding-horizon policy `\pi_j^{\mathrm{MPC}}` and Theorem 5.1 `thm:MPC`)
+of `arXiv:2310.11404v1` (*Synthesis of constrained robust feedback policies and model predictive
 control*).
 
 ## Main declarations
 
-- `Papers.«arxiv-2310.11404».IsStationarySystem`: time-invariance `G_k = G_N` for all `k ≥ N`
+- `Papers.arxiv_2310_11404.IsStationarySystem`: time-invariance `G_k = G_N` for all `k ≥ N`
   (`main.tex:705-715`).
-- `Papers.«arxiv-2310.11404».extendTail`: stationary tail extension `(X_0, ..., X_{N-1}, X_N,
+- `Papers.arxiv_2310_11404.extendTail`: stationary tail extension `(X_0, ..., X_{N-1}, X_N,
   X_N, ...)` (`main.tex:716-719`).
-- `Papers.«arxiv-2310.11404».prop_infinite_horizon_robust_inequalities`: Proposition 5
-  (`main.tex:740-768`), proving that `\eqref{eq:robustCostInequality}` (`k < N`),
-  `\eqref{eq:constraintInequality1}` (`k ≤ N`), and `\eqref{eq:infiniteCostInequality}` imply
-  `\eqref{eq:relaxedRobustCostBound}` and `\eqref{eq:feasibility}` for all `k ∈ ℕ`, robust
+- `Papers.arxiv_2310_11404.prop_infinite_horizon_robust_inequalities`: Proposition 4.1
+  (`main.tex:740-768`), proving that Eq. (15) (`k < N`),
+  Eq. (6d) (`k ≤ N`), and Eq. (22) imply
+  Eq. (14) and Eq. (5d) for all `k ∈ ℕ`, robust
   constraint satisfaction, and uniform upper bound `ν` on all finite-horizon partial costs.
-- `Papers.«arxiv-2310.11404».thm_infinite_robust_peak_gain_controller_synthesis`: Theorem 6
+- `Papers.arxiv_2310_11404.thm_infinite_robust_peak_gain_controller_synthesis`: Theorem 4.2
   (`thm:infiniteRobustPeakGainControllerSynthesis`, `main.tex:772-830`).
-- `Papers.«arxiv-2310.11404».RelaxedInfiniteDPSol` and `IsRelaxedInfiniteDPFeasible`:
-  feasible certificates for the infinite-horizon SDP `\eqref{eq:relaxedRobustInfiniteDP}`.
-- `Papers.«arxiv-2310.11404».mpc_step_warm_start`: one-step warm-start shift from `j` to `j + 1`
+- `Papers.arxiv_2310_11404.RelaxedInfiniteDPSol` and `IsRelaxedInfiniteDPFeasible`:
+  feasible certificates for the infinite-horizon SDP Eq. (24).
+- `Papers.arxiv_2310_11404.mpc_step_warm_start`: one-step warm-start shift from `j` to `j + 1`
   with `\nu_{j+1}' = \nu_j - y_jᵀ y_j` (`main.tex:1229-1255`).
-- `Papers.«arxiv-2310.11404».thm_mpc_recursive_feasibility_and_convergence` and
-  `exists_mpc_closed_loop_trajectory`: Theorem 7 (`thm:MPC`, `main.tex:854-864` and Appendix C),
+- `Papers.arxiv_2310_11404.thm_mpc_recursive_feasibility_and_convergence` and
+  `exists_mpc_closed_loop_trajectory`: Theorem 5.1 (`thm:MPC`, `main.tex:854-864` and Appendix C),
   establishing recursive feasibility, robust constraint satisfaction, summability
   `∑_{j=0}^∞ y_jᵀ y_j ≤ ν_0`, and convergence `y_j → 0`.
 
 ## Formalization notes
 
-- In Theorem 4 (`main.tex:790`), the `(4,4)` block of the inner matrix defining `\widetilde{Q}_N`
-  is printed as `\tilde{\nu} I` instead of `I` (unlike `\eqref{eq:infiniteCostInequality}` at
-  `main.tex:751` and Theorem 4 at `main.tex:621`); we use `I` so the equivalence holds for all
-  `\tilde{\nu} > 0`.
-- In `\eqref{eq:robustinfiniteDP}` (`main.tex:702`) and Theorem 6 (`main.tex:784, 800, 806, 820`),
+- In Theorem 4.2 (`thm:infiniteRobustPeakGainControllerSynthesis`, `main.tex:790`), the `(4,4)`
+  block of the inner matrix defining `\widetilde{Q}_N` is printed as `\tilde{\nu} I` instead of
+  `I` (unlike Eq. (22) at `main.tex:751` and Theorem 3.2
+  `thm:RobustPeakGainControllerSynthesis` at `main.tex:621`); we use `I` so the equivalence holds
+  for all `\tilde{\nu} > 0`.
+- In Eq. (19) (`main.tex:702`) and Theorem 4.2
+  (`thm:infiniteRobustPeakGainControllerSynthesis`, `main.tex:784, 800, 806, 820`),
   the uncertainty channel `z` is misprinted with superscript `2` instead of `3`; we use the
   channel-3 matrices `(g_N^3, C_N^3, D_N^{31}, D_N^{32})`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2310_11404
 
 open Matrix Filter Topology
 open scoped MatrixOrder
 
-/-! ### 1. Section 4: Infinite-Horizon Robust Control (Proposition 5 & Theorem 6) -/
+/-! ### 1. Section 4: Infinite-Horizon Robust Control (Proposition 4.1 & Theorem 4.2) -/
 
 section InfiniteHorizon
 
 variable {n m l p r s q : ℕ}
 
 /-- Stationarity assumption `G_k = G_N` for all `k ≥ N` (`main.tex:705-715`). -/
-def IsStationarySystem (sys : ℕ → UncertainStepData n m l p r s q) (N : ℕ) : Prop :=
+@[expose] def IsStationarySystem (sys : ℕ → UncertainStepData n m l p r s q) (N : ℕ) : Prop :=
   ∀ k ≥ N, sys k = sys N
 
 /-- Time-shifting a system stationary for `k ≥ N` preserves stationarity for `k ≥ N`. -/
@@ -101,13 +104,13 @@ def IsInfiniteAdmissibleDisturbanceSeq
     (u : ℕ → Fin m → ℝ) (w : ℕ → Fin l → ℝ) : Prop :=
   ∀ k : ℕ, IsAdmissibleDisturbance M_cone (uncertainChannelOut sys x₀ u w k) (w k)
 
-/-- **Proposition 5 (`main.tex:740-768`)**:
+/-- **Proposition 4.1 (`main.tex:740-768`)**:
 Under stationarity `G_k = G_N` for `k ≥ N` and stationary extensions `(P_k), (K_k), (M_k)` for
 `k ≥ N`, the finite family of conditions:
-- `\eqref{eq:robustCostInequality}` for `k = 0, ..., N - 1`,
-- `\eqref{eq:constraintInequality1}` for `k = 0, ..., N`,
-- `\eqref{eq:infiniteCostInequality}` (`robustCostLMI (sys N) (P N) (P N) (K N) (M N)`)
-implies `\eqref{eq:relaxedRobustCostBound}` and `\eqref{eq:feasibility}` for all `k ∈ ℕ`,
+- Eq. (15) for `k = 0, ..., N - 1`,
+- Eq. (6d) for `k = 0, ..., N`,
+- Eq. (22) (`robustCostLMI (sys N) (P N) (P N) (K N) (M N)`)
+implies Eq. (14) and Eq. (5d) for all `k ∈ ℕ`,
 robust constraint satisfaction on every horizon `T`, and `∑_{k < T} y_kᵀ y_k ≤ ν` whenever
 `P N` is positive semidefinite. -/
 theorem prop_infinite_horizon_robust_inequalities
@@ -206,10 +209,12 @@ theorem prop_infinite_horizon_robust_inequalities
   refine ⟨fun k x w ↦ ?_, fun w hw_adm T ↦ ?_⟩
   · have hq0 : quadForm (robustCostInequalityMatrix (sys k) (P_ext k) (P_ext (k + 1))
         (K_ext k) (M_ext k)) (Sum.elim (augVec x) w) ≤ 0 := by
-      have hpsd := (Matrix.posSemidef_iff_dotProduct_mulVec.mp
-        (Matrix.le_iff.mp (hcost_ext k))).2 (Sum.elim (augVec x) w)
+      have hcost_k := hcost_ext k
+      rw [robustCostLMI_def, Matrix.le_iff] at hcost_k
+      have hpsd := (Matrix.posSemidef_iff_dotProduct_mulVec.mp hcost_k).2 (Sum.elim (augVec x) w)
       simp only [star_trivial, zero_sub, Matrix.neg_mulVec, dotProduct_neg,
         Left.nonneg_neg_iff] at hpsd
+      rw [quadForm_def]
       exact hpsd
     rw [quadForm_robustCostInequalityMatrix] at hq0
     linarith
@@ -222,9 +227,9 @@ theorem prop_infinite_horizon_robust_inequalities
       exact hPN_psd
     have hfin := (prop_preliminary_robust_inequalities sys x₀ (by ext i j; rfl) M_hor
       P_ext (fun j _ ↦ hP_ext_symm j) K_ext hν M_cone M_ext
-      (fun j _ ↦ hM_ext_mem j) (fun j _ ↦ hM_ext_symm j)
-      (fun j _ ↦ hcost_ext j) hinit_ext hterm_M
-      (fun j _ ↦ hconstr_ext j)).2 w (fun k _ ↦ hw_adm k)
+      (fun j _ ↦ hM_ext_symm j)).2
+      (fun j _ ↦ hM_ext_mem j) (fun j _ ↦ hcost_ext j) hinit_ext hterm_M
+      (fun j _ ↦ hconstr_ext j) w (fun k _ ↦ hw_adm k)
     refine ⟨fun k hk i ↦ hfin.1 k (lt_of_lt_of_le hk hM_ge_T) i, ?_⟩
     have hsum_le :
         (∑ k ∈ Finset.range T,
@@ -248,15 +253,15 @@ theorem prop_infinite_horizon_robust_inequalities
       simpa [uncertainCost_def, quadForm_def] using hfin.2
     exact le_trans hsum_le hcost_M
 
-/-- **Theorem 6 (`thm:infiniteRobustPeakGainControllerSynthesis`, `main.tex:772-830`)**:
+/-- **Theorem 4.2 (`thm:infiniteRobustPeakGainControllerSynthesis`, `main.tex:772-830`)**:
 For positive definite `\widetilde{P}_k` (`k ≤ N`), multiplier blocks `M_k` (`k ≤ N`) with
 `\widetilde{M}_k = M_k⁻¹`, `P_k = \widetilde{P}_k⁻¹`, `K_k = \widetilde{K}_k P_k`, and
-`\tilde{\nu} = \nu⁻¹ > 0`, the infinite-horizon primal conditions `\eqref{eq:robustCostInequality}`
-(`k < N`), `\eqref{eq:initialInequality1}`, `\eqref{eq:infiniteCostInequality}` (`k = N`), and
-`\eqref{eq:constraintInequality1}` (`k ≤ N`) are equivalent to the LMIs
-`\eqref{eq:robustLinearCostInequality}` (`k < N`), `\eqref{eq:linearInitialInequality}`,
-`\eqref{eq:infiniteRobustLinearCostInequality}` (`k = N`), and
-`\eqref{eq:constraintInequality2}` (`k ≤ N`). -/
+`\tilde{\nu} = \nu⁻¹ > 0`, the infinite-horizon primal conditions Eq. (15)
+(`k < N`), Eq. (6b), Eq. (22) (`k = N`), and
+Eq. (6d) (`k ≤ N`) are equivalent to the LMIs
+Eq. (17) (`k < N`), Eq. (7b),
+Eq. (23) (`k = N`), and
+Eq. (7d) (`k ≤ N`). -/
 theorem thm_infinite_robust_peak_gain_controller_synthesis
     (sys : ℕ → UncertainStepData n m l p r s q) (x₀ : Fin n → ℝ) (N : ℕ)
     (P_tilde : ℕ → Matrix (Unit ⊕ Fin n) (Unit ⊕ Fin n) ℝ)
@@ -318,54 +323,54 @@ theorem thm_infinite_robust_peak_gain_controller_synthesis
 
 end InfiniteHorizon
 
-/-! ### 2. Section 5 & Appendix C: Receding Horizon Control with Uncertainty (Theorem 7) -/
+/-! ### 2. Section 5 & Appendix C: Receding Horizon Control with Uncertainty (Theorem 5.1) -/
 
 section RecedingHorizonMPC
 
 variable {n m l p r s q : ℕ}
 
-/-- Feasible solution to the infinite-horizon synthesis SDP `\eqref{eq:relaxedRobustInfiniteDP}`
+/-- Feasible solution to the infinite-horizon synthesis SDP Eq. (24)
 (`main.tex:833-838`) at state `\bar{x}` and horizon `N` with multiplier cone `M_cone`. -/
 structure RelaxedInfiniteDPSol
     (M_cone : Set (Matrix (Fin q ⊕ Fin l) (Fin q ⊕ Fin l) ℝ))
     (sys : ℕ → UncertainStepData n m l p r s q)
     (N : ℕ) (xBar : Fin n → ℝ) where
   /-- Dual Lyapunov matrices `\widetilde{P}_k \succ 0` for `k = 0, \dots, N`. -/
-  P_tilde : ℕ → Matrix (Unit ⊕ Fin n) (Unit ⊕ Fin n) ℝ
+  pTilde : ℕ → Matrix (Unit ⊕ Fin n) (Unit ⊕ Fin n) ℝ
   /-- Dual feedback gain matrices `\widetilde{K}_k` for `k = 0, \dots, N`. -/
-  K_tilde : ℕ → Matrix (Fin m) (Unit ⊕ Fin n) ℝ
+  kTilde : ℕ → Matrix (Fin m) (Unit ⊕ Fin n) ℝ
   /-- Dual multiplier matrices `\widetilde{M}_k` for `k = 0, \dots, N`. -/
-  M_tilde : ℕ → Matrix (Fin q ⊕ Fin l) (Fin q ⊕ Fin l) ℝ
+  mTilde : ℕ → Matrix (Fin q ⊕ Fin l) (Fin q ⊕ Fin l) ℝ
   /-- Positive inverse cost-bound scalar `\tilde{\nu} > 0`. -/
-  ν_tilde : ℝ
+  νTilde : ℝ
   /-- Epigraph slack matrix `Z` bounding initial value. -/
   Z : Matrix (Unit ⊕ Fin n) (Unit ⊕ Fin n) ℝ
-  hν_tilde : 0 < ν_tilde
-  hP_tilde : ∀ k ≤ N, (P_tilde k).PosDef
-  hM_block : ∀ k ≤ N, IsMultiplierBlock (M_tilde k)⁻¹
-  hM_mem : ∀ k ≤ N, (M_tilde k)⁻¹ ∈ M_cone
+  hν_tilde : 0 < νTilde
+  hP_tilde : ∀ k ≤ N, (pTilde k).PosDef
+  hM_block : ∀ k ≤ N, IsMultiplierBlock (mTilde k)⁻¹
+  hM_mem : ∀ k ≤ N, (mTilde k)⁻¹ ∈ M_cone
   hcost : ∀ k < N,
-    0 ≤ robustLinearCostMatrix (sys k) (P_tilde k) (P_tilde (k + 1)) (K_tilde k) (M_tilde k)
+    0 ≤ robustLinearCostMatrix (sys k) (pTilde k) (pTilde (k + 1)) (kTilde k) (mTilde k)
   hconstr : ∀ k ≤ N, ∀ i : Fin s,
-    0 ≤ linearConstraintMatrix (sys k).toNominal (P_tilde k) (K_tilde k) ν_tilde i
-  hinit : 0 ≤ linearInitialMatrix xBar (P_tilde 0) Z ν_tilde
-  hZ_trace : Z.trace ≤ ν_tilde
-  htail : 0 ≤ robustLinearCostMatrix (sys N) (P_tilde N) (P_tilde N) (K_tilde N) (M_tilde N)
+    0 ≤ linearConstraintMatrix (sys k).toNominal (pTilde k) (kTilde k) νTilde i
+  hinit : 0 ≤ linearInitialMatrix xBar (pTilde 0) Z νTilde
+  hZ_trace : Z.trace ≤ νTilde
+  htail : 0 ≤ robustLinearCostMatrix (sys N) (pTilde N) (pTilde N) (kTilde N) (mTilde N)
 
-/-- Feasibility predicate for `\eqref{eq:relaxedRobustInfiniteDP}` at `(sys, \bar{x})`. -/
-def IsRelaxedInfiniteDPFeasible
+/-- Feasibility predicate for Eq. (24) at `(sys, \bar{x})`. -/
+@[expose] def IsRelaxedInfiniteDPFeasible
     (M_cone : Set (Matrix (Fin q ⊕ Fin l) (Fin q ⊕ Fin l) ℝ))
     (sys : ℕ → UncertainStepData n m l p r s q)
     (N : ℕ) (xBar : Fin n → ℝ) : Prop :=
   Nonempty (RelaxedInfiniteDPSol M_cone sys N xBar)
 
 /-- Cost upper bound `ν = \tilde{\nu}^{-1} > 0` certified by a solution of
-`\eqref{eq:relaxedRobustInfiniteDP}`. -/
+Eq. (24). -/
 noncomputable def RelaxedInfiniteDPSol.costBound
     {M_cone : Set (Matrix (Fin q ⊕ Fin l) (Fin q ⊕ Fin l) ℝ)}
     {sys : ℕ → UncertainStepData n m l p r s q} {N : ℕ} {xBar : Fin n → ℝ}
     (sol : RelaxedInfiniteDPSol M_cone sys N xBar) : ℝ :=
-  sol.ν_tilde⁻¹
+  sol.νTilde⁻¹
 
 theorem RelaxedInfiniteDPSol.costBound_pos
     {M_cone : Set (Matrix (Fin q ⊕ Fin l) (Fin q ⊕ Fin l) ℝ)}
@@ -380,7 +385,7 @@ noncomputable def RelaxedInfiniteDPSol.control
     {M_cone : Set (Matrix (Fin q ⊕ Fin l) (Fin q ⊕ Fin l) ℝ)}
     {sys : ℕ → UncertainStepData n m l p r s q} {N : ℕ} {xBar : Fin n → ℝ}
     (sol : RelaxedInfiniteDPSol M_cone sys N xBar) : Fin m → ℝ :=
-  (sol.K_tilde 0 * (sol.P_tilde 0)⁻¹) *ᵥ augVec xBar
+  (sol.kTilde 0 * (sol.pTilde 0)⁻¹) *ᵥ augVec xBar
 
 private theorem robustCostLMI_congr {n m l p r s q : ℕ}
     {step₁ step₂ : UncertainStepData n m l p r s q}
@@ -401,7 +406,7 @@ private theorem constraintLMI_congr {n m p r s : ℕ}
   subst hs; subst hP; subst hK; subst hν; rfl
 
 /-- **One-Step Warm-Start Shift Lemma (`main.tex:1229-1255`)**:
-Given a feasible solution `sol` of `\eqref{eq:relaxedRobustInfiniteDP}` at step `j` and state
+Given a feasible solution `sol` of Eq. (24) at step `j` and state
 `\bar{x}`, applying `u = sol.control` under any admissible disturbance `w` satisfies all control
 constraints at step `j` and yields a shifted feasible solution `sol'` at
 `(fun k ↦ sys (j + 1 + k), x_next)` with `sol'.costBound = sol.costBound - y ⬝ᵥ y`. -/
@@ -425,25 +430,25 @@ theorem mpc_step_warm_start
   dsimp only
   let sys_j : ℕ → UncertainStepData n m l p r s q := fun k ↦ sys (j + k)
   let sys_j1 : ℕ → UncertainStepData n m l p r s q := fun k ↦ sys (j + 1 + k)
-  obtain ⟨P, hP_def⟩ : ∃ P, P = fun k ↦ (sol.P_tilde k)⁻¹ := ⟨_, rfl⟩
-  obtain ⟨K, hK_def⟩ : ∃ K, K = fun k ↦ sol.K_tilde k * P k := ⟨_, rfl⟩
-  obtain ⟨M, hM_def⟩ : ∃ M, M = fun k ↦ (sol.M_tilde k)⁻¹ := ⟨_, rfl⟩
-  let ν : ℝ := sol.ν_tilde⁻¹
+  obtain ⟨P, hP_def⟩ : ∃ P, P = fun k ↦ (sol.pTilde k)⁻¹ := ⟨_, rfl⟩
+  obtain ⟨K, hK_def⟩ : ∃ K, K = fun k ↦ sol.kTilde k * P k := ⟨_, rfl⟩
+  obtain ⟨M, hM_def⟩ : ∃ M, M = fun k ↦ (sol.mTilde k)⁻¹ := ⟨_, rfl⟩
+  let ν : ℝ := sol.νTilde⁻¹
   have hν_pos : 0 < ν := sol.costBound_pos
   have hP_posDef : ∀ k ≤ N, (P k).PosDef := fun k hk ↦
     (congrFun hP_def k) ▸ (sol.hP_tilde k hk).inv
   have hP_symm : ∀ k ≤ N, (P k).IsSymm := fun k hk ↦ (hP_posDef k hk).1.eq
-  have hM_inv : ∀ k ≤ N, (M k)⁻¹ = sol.M_tilde k := by
+  have hM_inv : ∀ k ≤ N, (M k)⁻¹ = sol.mTilde k := by
     intro k hk
     rw [congrFun hM_def k]
-    have hMu : IsUnit (sol.M_tilde k)⁻¹.det :=
+    have hMu : IsUnit (sol.mTilde k)⁻¹.det :=
       (Matrix.isUnit_iff_isUnit_det _).mp (sol.hM_block k hk).isUnit
-    refine Matrix.nonsing_inv_nonsing_inv (sol.M_tilde k) ?_
+    refine Matrix.nonsing_inv_nonsing_inv (sol.mTilde k) ?_
     by_cases hne : Nonempty (Fin q ⊕ Fin l)
     · by_contra h0
-      have hinv0 : (sol.M_tilde k)⁻¹ = 0 := by
+      have hinv0 : (sol.mTilde k)⁻¹ = 0 := by
         rw [Matrix.inv_def, Ring.inverse_non_unit _ h0, zero_smul]
-      have hdet0 : (sol.M_tilde k)⁻¹.det = 0 := by rw [hinv0]; simp
+      have hdet0 : (sol.mTilde k)⁻¹.det = 0 := by rw [hinv0]; simp
       exact absurd (hdet0 ▸ hMu) not_isUnit_zero
     · have : IsEmpty (Fin q ⊕ Fin l) := not_nonempty_iff.mp hne
       rw [Matrix.det_isEmpty]
@@ -451,7 +456,7 @@ theorem mpc_step_warm_start
   have hM_block : ∀ k ≤ N, IsMultiplierBlock (M k) := fun k hk ↦
     (congrFun hM_def k).symm ▸ sol.hM_block k hk
   have hthm6 := (thm_infinite_robust_peak_gain_controller_synthesis sys_j xBar N
-    sol.P_tilde sol.hP_tilde sol.K_tilde M hM_block sol.hν_tilde).mpr
+    sol.pTilde sol.hP_tilde sol.kTilde M hM_block sol.hν_tilde).mpr
     ⟨fun k hk ↦ by
         dsimp only
         rw [hM_inv k (Nat.le_of_lt hk)]
@@ -465,20 +470,20 @@ theorem mpc_step_warm_start
   obtain ⟨hcost_p, hinit_p, htail_p, hconstr_p⟩ := hthm6
   have hcost_p' : ∀ k < N, robustCostLMI (sys_j k) (P k) (P (k + 1)) (K k) (M k) := by
     intro k hk
-    have hP1 : P k = (sol.P_tilde k)⁻¹ := congrFun hP_def k
-    have hP2 : P (k + 1) = (sol.P_tilde (k + 1))⁻¹ := congrFun hP_def (k + 1)
-    have hK1 : K k = sol.K_tilde k * (sol.P_tilde k)⁻¹ := by
+    have hP1 : P k = (sol.pTilde k)⁻¹ := congrFun hP_def k
+    have hP2 : P (k + 1) = (sol.pTilde (k + 1))⁻¹ := congrFun hP_def (k + 1)
+    have hK1 : K k = sol.kTilde k * (sol.pTilde k)⁻¹ := by
       rw [congrFun hK_def k, congrFun hP_def k]
     exact Eq.mp (robustCostLMI_congr rfl hP1 hP2 hK1 rfl).symm (hcost_p k hk)
   have htail_p' : robustCostLMI (sys_j N) (P N) (P N) (K N) (M N) := by
-    have hPN : P N = (sol.P_tilde N)⁻¹ := congrFun hP_def N
-    have hKN : K N = sol.K_tilde N * (sol.P_tilde N)⁻¹ := by
+    have hPN : P N = (sol.pTilde N)⁻¹ := congrFun hP_def N
+    have hKN : K N = sol.kTilde N * (sol.pTilde N)⁻¹ := by
       rw [congrFun hK_def N, congrFun hP_def N]
     exact Eq.mp (robustCostLMI_congr rfl hPN hPN hKN rfl).symm htail_p
   have hconstr_p' : ∀ k ≤ N, constraintLMI (sys_j k).toNominal (P k) (K k) ν := by
     intro k hk
-    have hPk : P k = (sol.P_tilde k)⁻¹ := congrFun hP_def k
-    have hKk : K k = sol.K_tilde k * (sol.P_tilde k)⁻¹ := by
+    have hPk : P k = (sol.pTilde k)⁻¹ := congrFun hP_def k
+    have hKk : K k = sol.kTilde k * (sol.pTilde k)⁻¹ := by
       rw [congrFun hK_def k, congrFun hP_def k]
     exact Eq.mp (constraintLMI_congr rfl hPk hKk rfl).symm (hconstr_p k hk)
   let u := sol.control
@@ -517,13 +522,13 @@ theorem mpc_step_warm_start
       M_shift = fun k ↦ if k < N then M (k + 1) else M N := ⟨_, rfl⟩
   obtain ⟨P_tilde_shift, hP_tilde_shift_def⟩ :
       ∃ P_tilde_shift : ℕ → Matrix (Unit ⊕ Fin n) (Unit ⊕ Fin n) ℝ,
-      P_tilde_shift = fun k ↦ if k < N then sol.P_tilde (k + 1) else sol.P_tilde N := ⟨_, rfl⟩
+      P_tilde_shift = fun k ↦ if k < N then sol.pTilde (k + 1) else sol.pTilde N := ⟨_, rfl⟩
   obtain ⟨K_tilde_shift, hK_tilde_shift_def⟩ :
       ∃ K_tilde_shift : ℕ → Matrix (Fin m) (Unit ⊕ Fin n) ℝ,
-      K_tilde_shift = fun k ↦ if k < N then sol.K_tilde (k + 1) else sol.K_tilde N := ⟨_, rfl⟩
+      K_tilde_shift = fun k ↦ if k < N then sol.kTilde (k + 1) else sol.kTilde N := ⟨_, rfl⟩
   obtain ⟨M_tilde_shift, hM_tilde_shift_def⟩ :
       ∃ M_tilde_shift : ℕ → Matrix (Fin q ⊕ Fin l) (Fin q ⊕ Fin l) ℝ,
-      M_tilde_shift = fun k ↦ if k < N then sol.M_tilde (k + 1) else sol.M_tilde N := ⟨_, rfl⟩
+      M_tilde_shift = fun k ↦ if k < N then sol.mTilde (k + 1) else sol.mTilde N := ⟨_, rfl⟩
   have hP_shift_pos : ∀ k ≤ N, (P_shift k).PosDef := by
     intro k hk
     rw [congrFun hP_shift_def k]
@@ -547,10 +552,12 @@ theorem mpc_step_warm_start
       lyapEval (P 0) xBar := by
     have hq0 : quadForm (robustCostInequalityMatrix (sys j) (P 0) (P_shift 0) (K 0) (M 0))
         (Sum.elim (augVec xBar) w) ≤ 0 := by
-      have hpsd := (Matrix.posSemidef_iff_dotProduct_mulVec.mp
-        (Matrix.le_iff.mp hstep0_lmi)).2 (Sum.elim (augVec xBar) w)
+      rw [robustCostLMI_def, Matrix.le_iff] at hstep0_lmi
+      have hpsd := (Matrix.posSemidef_iff_dotProduct_mulVec.mp hstep0_lmi).2
+        (Sum.elim (augVec xBar) w)
       simp only [star_trivial, zero_sub, Matrix.neg_mulVec, dotProduct_neg,
         Left.nonneg_neg_iff] at hpsd
+      rw [quadForm_def]
       exact hpsd
     rw [quadForm_robustCostInequalityMatrix, robustClStateVec_mulVec, robustClPerfMat_mulVec,
       robustClChannelMat_mulVec, ← hu_eq] at hq0
@@ -562,8 +569,9 @@ theorem mpc_step_warm_start
     dsimp [ν_next]
     linarith
   have hν_next_pos : 0 < ν_next := by
-    have hpos_quad : 0 < lyapEval (P_shift 0) x_next :=
-      (Matrix.posDef_iff_dotProduct_mulVec.mp (hP_shift_pos 0 (Nat.zero_le N))).2
+    have hpos_quad : 0 < lyapEval (P_shift 0) x_next := by
+      rw [lyapEval_def, quadForm_def]
+      exact (Matrix.posDef_iff_dotProduct_mulVec.mp (hP_shift_pos 0 (Nat.zero_le N))).2
         (augVec_ne_zero x_next)
     linarith
   let ν_tilde_next : ℝ := ν_next⁻¹
@@ -647,6 +655,7 @@ theorem mpc_step_warm_start
     exact Eq.mp (robustCostLMI_congr hsys_shift_N h1 h1 h2 h3).symm htail_p'
   have hinit_shift : initialLMI (P_shift 0) x_next ν_tilde_next⁻¹ := by
     rw [initialLMI_def, trace_mul_sigmaZero, show ν_tilde_next⁻¹ = ν_next from inv_inv ν_next]
+    rw [← lyapEval_def]
     exact hV_next_le
   have hconstr_shift : ∀ k ≤ N,
       constraintLMI (sys_j1 k).toNominal (P_shift k) (K_shift k) ν_tilde_next⁻¹ := by
@@ -670,6 +679,7 @@ theorem mpc_step_warm_start
         have hsys_k : sys_j1 k = sys_j N := by rw [hkN]; exact hsys_shift_N
         rw [hsys_k, h1, h2]
         exact hconstr_p' N (le_refl N)
+    rw [constraintLMI_def] at hbase ⊢
     intro i
     have hi := hbase i
     rw [Matrix.le_iff] at hi ⊢
@@ -708,10 +718,10 @@ theorem mpc_step_warm_start
        (hconstr_shift k hk)⟩
   obtain ⟨hcost_d, ⟨Z_next, hinit_d, hZ_d⟩, htail_d, hconstr_d⟩ := hthm6_next
   refine ⟨{
-    P_tilde := P_tilde_shift
-    K_tilde := K_tilde_shift
-    M_tilde := M_tilde_shift
-    ν_tilde := ν_tilde_next
+    pTilde := P_tilde_shift
+    kTilde := K_tilde_shift
+    mTilde := M_tilde_shift
+    νTilde := ν_tilde_next
     Z := Z_next
     hν_tilde := hν_tilde_next_pos
     hP_tilde := hP_tilde_shift_pos
@@ -731,10 +741,10 @@ theorem mpc_step_warm_start
     dotProduct_add, add_dotProduct]
   ring
 
-/-- **Theorem 7 (`thm:MPC`, `main.tex:854-864` and Appendix C `main.tex:1208-1258`) — Universal
+/-- **Theorem 5.1 (`thm:MPC`, `main.tex:854-864` and Appendix C `main.tex:1208-1258`) — Universal
 Closed-Loop Stability and Constraint Satisfaction**:
 Along any closed-loop receding-horizon trajectory `x_mpc` driven by feasible solutions `sol j` of
-`\eqref{eq:relaxedRobustInfiniteDP}` satisfying the optimality/monotonicity bound
+Eq. (24) satisfying the optimality/monotonicity bound
 `(sol (j + 1)).costBound ≤ (sol j).costBound - y_j ⬝ᵥ y_j` (`main.tex:1254-1255`), for every
 admissible disturbance realization `(w_j)_{j=0}^\infty`:
 1. All control constraints `v_{j,i}ᵀ v_{j,i} ≤ 1` hold for all `j : ℕ` and `i : Fin s`.
@@ -815,9 +825,9 @@ theorem thm_mpc_recursive_feasibility_and_convergence
     nlinarith [abs_nonneg (y_mpc j a)]
   exact ⟨hconstr_all, hpartial_le, hsummable, htsum_le, htendsto_y⟩
 
-/-- **Theorem 7 (`thm:MPC`, `main.tex:854-864` and Appendix C) — Existential Closed-Loop
+/-- **Theorem 5.1 (`thm:MPC`, `main.tex:854-864` and Appendix C) — Existential Closed-Loop
 Realization**:
-If `\eqref{eq:relaxedRobustInfiniteDP}` is feasible at `\bar{x}_0` (`sol₀`), then for every causal
+If Eq. (24) is feasible at `\bar{x}_0` (`sol₀`), then for every causal
 disturbance realization law `w_law` producing admissible disturbances at each step, there exists
 a recursively feasible closed-loop MPC trajectory `(x_mpc, sol)` initialized at `(\bar{x}_0, sol₀)`
 that satisfies all control constraints at all times `j ∈ ℕ`, achieves

@@ -51,8 +51,11 @@ structure OutAdjList {V : Type u} (G : WeightedDigraph V) where
   /-- Each outgoing adjacency list has no duplicates. -/
   nodup : ∀ u : V, (neighbors u).Nodup
 
+attribute [nolint defsWithUnderscore] OutAdjList.neighbors
+
 /-- Canonical outgoing adjacency lists of a finite weighted digraph, built via
 `Finset.toList`. -/
+@[nolint defsWithUnderscore]
 noncomputable def canonicalOutAdj {V : Type u} [Fintype V] (G : WeightedDigraph V)
     [DecidableRel G.Adj] : OutAdjList G where
   neighbors u := (Finset.univ.filter fun v ↦ G.Adj u v).toList
@@ -94,12 +97,17 @@ structure EBFState (V : Type u) where
   /-- Total number of successful relaxations performed. -/
   relaxations : ℕ
 
+attribute [nolint defsWithUnderscore] EBFState.dist EBFState.pred EBFState.curr
+  EBFState.next EBFState.passes EBFState.vertexScans EBFState.arcScans EBFState.relaxations
+
 /-- The full FIFO queue `Q = curr ++ next` of an `e-BF` state. -/
+@[nolint defsWithUnderscore]
 def EBFState.queue {V : Type u} (st : EBFState V) : List V :=
   st.curr ++ st.next
 
 /-- Initial state of `e-BF` from source `s`: `d(s) = 0`, `d(v) = ∞` (`v ≠ s`),
 `π(v) = none`, and `Q = [s]` (`main.tex:293-301`). -/
+@[nolint defsWithUnderscore]
 def eBFInit {V : Type u} [DecidableEq V] (s : V) : EBFState V where
   dist := Function.update (fun _ ↦ ⊤) s (0 : ℝ)
   pred := fun _ ↦ none
@@ -111,6 +119,7 @@ def eBFInit {V : Type u} [DecidableEq V] (s : V) : EBFState V where
   relaxations := 0
 
 /-- Relax one outgoing arc `uv` during the scan of `u` (`main.tex:306-310`). -/
+@[nolint defsWithUnderscore]
 noncomputable def eBFRelaxArc {V : Type u} [DecidableEq V] (G : WeightedDigraph V) (B : ℝ)
     (u v : V) (st : EBFState V) : EBFState V :=
   let cand := eAdd B (st.dist u) (WithTop.some (G.cost u v))
@@ -127,11 +136,13 @@ noncomputable def eBFRelaxArc {V : Type u} [DecidableEq V] (G : WeightedDigraph 
     { st with arcScans := st.arcScans + 1 }
 
 /-- Scan the outgoing adjacency list `nbrs` of vertex `u` (`main.tex:305-311`). -/
+@[nolint defsWithUnderscore]
 noncomputable def eBFScanList {V : Type u} [DecidableEq V] (G : WeightedDigraph V) (B : ℝ)
     (u : V) (nbrs : List V) (st : EBFState V) : EBFState V :=
   nbrs.foldl (fun acc v ↦ eBFRelaxArc G B u v acc) st
 
 /-- Pop the front vertex `u` from `curr` and scan all its outgoing arcs (`main.tex:304-311`). -/
+@[nolint defsWithUnderscore]
 noncomputable def eBFScanStep {V : Type u} [DecidableEq V] {G : WeightedDigraph V}
     (B : ℝ) (A : OutAdjList G) (st : EBFState V) : EBFState V :=
   match st.curr with
@@ -141,6 +152,7 @@ noncomputable def eBFScanStep {V : Type u} [DecidableEq V] {G : WeightedDigraph 
       { st with curr := rest, vertexScans := st.vertexScans + 1 }
 
 /-- Drain all vertices in `curr` during one pass over the FIFO queue. -/
+@[nolint defsWithUnderscore]
 noncomputable def eBFDrainCurr {V : Type u} [DecidableEq V] {G : WeightedDigraph V}
     (B : ℝ) (A : OutAdjList G) : ℕ → EBFState V → EBFState V
   | 0, st => st
@@ -149,6 +161,7 @@ noncomputable def eBFDrainCurr {V : Type u} [DecidableEq V] {G : WeightedDigraph
 /-- Execute one pass of `e-BF` (`main.tex:276`): if `curr` is empty, the queue is empty
 and the algorithm has terminated; otherwise scan every vertex in `curr`, promote `next`
 to `curr`, and increment `passes`. -/
+@[nolint defsWithUnderscore]
 noncomputable def eBFPass {V : Type u} [DecidableEq V] {G : WeightedDigraph V}
     (B : ℝ) (A : OutAdjList G) (st : EBFState V) : EBFState V :=
   if st.curr = [] then st
@@ -157,6 +170,7 @@ noncomputable def eBFPass {V : Type u} [DecidableEq V] {G : WeightedDigraph V}
     { st' with curr := st'.next, next := [], passes := st'.passes + 1 }
 
 /-- Run `k` passes of `e-BF` from source `s`. -/
+@[nolint defsWithUnderscore]
 noncomputable def eBFRun {V : Type u} [DecidableEq V] {G : WeightedDigraph V}
     (B : ℝ) (A : OutAdjList G) (s : V) (k : ℕ) : EBFState V :=
   (eBFPass B A)^[k] (eBFInit s)
@@ -164,12 +178,14 @@ noncomputable def eBFRun {V : Type u} [DecidableEq V] {G : WeightedDigraph V}
 /-- The complete `e-BF` algorithm on a finite graph: run `n = |V|` passes from source `s`
 (proven below to terminate with empty queue `Q = []` whenever `G` has no traversable
 negative cycles). -/
+@[nolint defsWithUnderscore]
 noncomputable def eBF {V : Type u} [Fintype V] [DecidableEq V] {G : WeightedDigraph V}
     (B : ℝ) (A : OutAdjList G) (s : V) : EBFState V :=
   eBFRun B A s (Fintype.card V)
 
 /-- Total operation count of `e-BF` (initialization of `n` vertices + vertex scans +
 arc inspections). -/
+@[nolint defsWithUnderscore]
 def eBFTotalOps {V : Type u} [Fintype V] (st : EBFState V) : ℕ :=
   Fintype.card V + st.vertexScans + st.arcScans
 
@@ -177,11 +193,13 @@ def eBFTotalOps {V : Type u} [Fintype V] (st : EBFState V) : ℕ :=
 
 /-- Exact-path soundness: every finite tentative cost `d(v)` equals `d_B(P)` for some
 `s`-`v` walk `P` (`main.tex:261`). -/
+@[nolint defsWithUnderscore]
 def EBFSound {V : Type u} (G : WeightedDigraph V) (B : ℝ) (s : V) (d : V → WithTop ℝ) : Prop :=
   ∀ v : V, d v < ⊤ → ∃ p : G.Walk s v, pathEnergeticCost G B p = d v
 
 /-- Queue invariant between vertex scans: every relaxable arc `uv ∈ A` has its tail `u`
 currently present in `Q = curr ++ next`. -/
+@[nolint defsWithUnderscore]
 def EBFQueueInv {V : Type u} (G : WeightedDigraph V) (B : ℝ) (st : EBFState V) : Prop :=
   ∀ u v : V, G.Adj u v → eAdd B (st.dist u) (WithTop.some (G.cost u v)) < st.dist v →
     u ∈ st.curr ∨ u ∈ st.next
@@ -799,7 +817,7 @@ theorem eBF_queue_empty {V : Type u} [Fintype V] [DecidableEq V] {G : WeightedDi
           exact hscan.2.trans hn
         exact ih (eBFScanStep B A st) hstep_d hstep_n
 
-/-- **Theorem 3.1 (`\label{T-BF}`, `main.tex:269-273`)**: if `G = (V, A, c)` has no
+/-- **Theorem 3.1 (`main.tex:269-273`)**: if `G = (V, A, c)` has no
 traversable negative cycles, then `e-BF` terminates with empty queue, computes
 `d(v) = δ_B(s, v)` for every vertex `v ∈ V`, produces predecessor pointers `π` forming
 a tree of minimum energetic paths from `s` to all reachable vertices, and satisfies exact
@@ -845,9 +863,10 @@ theorem eBF_correct {V : Type u} [Fintype V] [DecidableEq V] {G : WeightedDigrap
 /-- Asymptotic `O(mn)` operation budget of `e-BF`: `f(n, m) = n + 2mn + 1` is monotone,
 bounds `eBFTotalOps (eBF B A s)`, and is `O(mn)` along `min n m → ∞` (in fact `≤ 4mn`
 for all `n ≥ 1, m ≥ 1`, `main.tex:272`). -/
+@[nolint defsWithUnderscore]
 def eBFBudget (n m : ℕ) : ℕ := n + 2 * (n * m) + 1
 
-/-- **Asymptotic `O(mn)` bound for Theorem 3.1 (`\label{T-BF}`, `main.tex:272`)**:
+/-- **Asymptotic `O(mn)` bound for Theorem 3.1 (`main.tex:272`)**:
 `eBFBudget` is monotone, satisfies `eBFBudget = O(m * n)` as `min n m → ∞` (equivalently
 for all `n ≥ 1, m ≥ 1`), and bounds `eBFTotalOps (eBF B A s)` for every graph with no
 traversable negative cycles. -/

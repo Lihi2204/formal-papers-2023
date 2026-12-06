@@ -13,6 +13,8 @@ public import Papers.arxiv_2301_01646.DysonTransference
 
 import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 import Mathlib.Data.Fin.Tuple.Sort
+import Mathlib.MeasureTheory.Group.GeometryOfNumbers
+import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 import TauCeti.Algebra.Module.ZLattice.Covolume
 
 /-!
@@ -35,21 +37,28 @@ $\Lambda^\ast(\Theta)$.
 * `lambdaHat`, `lambdaHat_of_one_le`, `one_le_lambdaHat`, `vecPi_lambdaHat`,
   `vecPiPrime_lambdaHat`: the redistributed tuple $\hat{\lambda}$ preserving $\Pi(\hat{\lambda}) =
   \Pi(\lambda)$ with $\hat{\lambda}_j \ge 1$.
-* `mult_mahler_transference`, `mult_mahler_transference_of_pseudocompoundLeft_lt_one`: the repaired
-  multiplicative Mahler transference theorem with constant $c_1 = (\sqrt{n + 1})^{1/n}$ and its
-  sufficient box-condition corollary when $\lambda^\ast_j < 1$ for all $j$.
-* `mult_mahler_unconditional_counterexample`, `mult_mahler_transference_witness`: counterexample to
-  the unprojected dual-point claim on $m = 2, n = 2$, and positive non-vacuity witness in the strict
-  redistribution regime ($\hat{\lambda} \neq \lambda$).
+* `mult_mahler_transference`, `mult_mahler_transference_of_one_le`,
+  `mult_mahler_transference_of_one_le_prod`,
+  `mult_mahler_transference_of_pseudocompoundLeft_lt_one`: the repaired
+  multiplicative Mahler transference theorem with constant $c_1 = (\sqrt{n + 1})^{1/n}$ (requiring
+  the dual point $w$ to satisfy `(∃ i, w (Sum.inr i) ≠ 0) ∨ (∃ j, w (Sum.inl j) ≠ 0 ∧ 1 ≤ lam j)`),
+  together with its volume-$\ge 1$ Minkowski corollary and its unrestricted `w ≠ 0` corollaries when
+  `∀ j, 1 ≤ lam j` or `∀ j, lam* j < 1`.
+* `mult_mahler_unconditional_counterexample`, `mult_mahler_transference_witness`,
+  `mult_mahler_transference_volume_witness`: counterexample to the unprojected dual-point claim on
+  $m = 2, n = 2$, positive non-vacuity witness in the strict redistribution regime
+  ($\hat{\lambda} \neq \lambda$), and $3 \times 1$ witness in the $w(\mathrm{inl}\,j) \neq 0 \land
+  1 \le \lambda_j$ regime.
 
 ## Source correspondence
 
 Corresponds to Section 3 of `arXiv:2301.01646v1` (`main.tex` lines 367–531):
-`\eqref{eq:prallelepipeds_mult}` (`multBox`), `\eqref{eq:lambda_mu_ast}` (`pseudocompoundLeft`,
-`pseudocompoundRight`, `pseudocompound_multBox`), `\eqref{eq:lambda_mu_hat_general_case}`
-(`lambdaHat`), `\eqref{eq:ammendment_of_bad}`–`\eqref{eq:mahler_downarrowed}` (truncation,
-projection, zero-extension, constant monotonicity), and `\label{t:multi_transference_essence}`
-(`mult_mahler_transference`, `mult_mahler_transference_of_pseudocompoundLeft_lt_one`).
+Eq. (12) (`multBox`), Eq. (13) (`pseudocompoundLeft`, `pseudocompoundRight`,
+`pseudocompound_multBox`), Eq. (14) (`lambdaHat`), Eqs. (18)–(20) (`main.tex` lines 456–514;
+truncation, projection, zero-extension, constant monotonicity), and Theorem 2 (Eqs. (15)–(17),
+`main.tex` lines 401–420: `mult_mahler_transference`, `mult_mahler_transference_of_one_le`,
+`mult_mahler_transference_of_one_le_prod`,
+`mult_mahler_transference_of_pseudocompoundLeft_lt_one`).
 
 ## Formalization Notes
 
@@ -57,10 +66,13 @@ projection, zero-extension, constant monotonicity), and `\label{t:multi_transfer
   instead of $j_p$ (confirmed by $\varkappa = (\lambda_1 \cdots \lambda_p)^{-1/(m-p)}$ on line 455
   and $\Pi(\hat{\lambda}) = \Pi(\lambda)$ on line 411).
 * Unprojected dual-point gap (`main.tex` lines 416, 500–502): when $\min_j \lambda_j < 1$, a nonzero
-  $w \in \mathcal{P}(\lambda^\ast, \mu^\ast) \cap \Lambda^\ast(\Theta)$ supported on the first $p$
-  coordinates projects to $0$ in $\Lambda^\ast_\downarrow$, invalidating the unprojected claim
-  without a nonzero `Fin n` block or $\lambda^\ast_j < 1$
-  (`mult_mahler_unconditional_counterexample`). See `README.md#formalization-notes`.
+  $w \in \mathcal{P}(\lambda^\ast, \mu^\ast) \cap \Lambda^\ast(\Theta)$ supported on coordinates
+  with $\lambda_j < 1$ can project to $0$ in $\Lambda^\ast_\downarrow$, invalidating the unprojected
+  claim (`mult_mahler_unconditional_counterexample`). Requiring either a nonzero `Fin n` block or
+  some nonzero `Fin m` coordinate with $1 \le \lambda_j$ (which forces $1 \le \Pi_j \lambda_j
+  \Pi_i \mu_i$ and yields a nonzero point in $1 \cdot \mathcal{P}(\hat{\lambda}, \mu) \cap
+  \Lambda(\Theta)$ via Minkowski's convex body theorem) repairs Theorem 2. See
+  `README.md#formalization-notes`.
 -/
 
 open Set
@@ -550,17 +562,112 @@ private lemma mahlerConst_card_le {k n : ℕ} (hk : 0 < k) (hn : 0 < n) :
 
 /-! ### 4. Repaired Multiplicative Mahler Transference Theorem -/
 
+private lemma volume_coordBox {ι : Type*} [Fintype ι] {η : ι → ℝ} (hη : ∀ i, 0 ≤ η i) :
+    MeasureTheory.volume (EuclideanSpace.coordBox η) =
+      ENNReal.ofReal (2 ^ Fintype.card ι * ∏ i, η i) := by
+  have himg : (MeasurableEquiv.toLp 2 (ι → ℝ)).symm ⁻¹'
+      (Set.univ.pi fun i ↦ Set.Icc (-η i) (η i)) = EuclideanSpace.coordBox η := by
+    ext x
+    simp [EuclideanSpace.mem_coordBox, abs_le, Pi.le_def, forall_and]
+  have hmp := EuclideanSpace.volume_preserving_symm_measurableEquiv_toLp ι
+  rw [← himg, hmp.measure_preimage
+      (MeasurableSet.univ_pi fun _ ↦ measurableSet_Icc).nullMeasurableSet,
+    MeasureTheory.volume_pi_pi]
+  simp only [Real.volume_Icc, sub_neg_eq_add, ← two_mul]
+  rw [← ENNReal.ofReal_prod_of_nonneg fun i _ ↦ mul_nonneg zero_le_two (hη i),
+    Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ]
+
+/-- Corollary when every weight satisfies `1 ≤ lam j`: since no coordinate truncation occurs,
+any nonzero `w ∈ multBox lam* mu* ∩ dualLattice Θ` directly yields a nonzero primal lattice
+vector in `c₁ • multBox (lambdaHat lam) mu ∩ primalLattice Θ`. -/
+theorem mult_mahler_transference_of_one_le {n m : ℕ} (hm : 0 < m) (hn : 0 < n)
+    (Θ : Matrix (Fin n) (Fin m) ℝ) {lam : Fin m → ℝ} {mu : Fin n → ℝ}
+    (hlam : ∀ j, 0 < lam j) (hmu : ∀ i, 0 < mu i) (hone : ∀ j, 1 ≤ lam j)
+    (hw : ∃ w ∈ multBox (pseudocompoundLeft lam mu) (pseudocompoundRight lam mu) ∩
+      dualLattice Θ, w ≠ 0) :
+    ∃ z ∈ (Real.sqrt ((n : ℝ) + 1) ^ ((1 : ℝ) / (n : ℝ))) •
+      multBox (lambdaHat lam) mu ∩ primalLattice Θ, z ≠ 0 := by
+  obtain ⟨w, ⟨hw_box, hw_lat⟩, hw0⟩ := hw
+  set c₁ : ℝ := Real.sqrt ((n : ℝ) + 1) ^ ((1 : ℝ) / (n : ℝ))
+  have hc₁_pos : 0 < c₁ := Real.rpow_pos_of_pos (Real.sqrt_pos.2 (by positivity)) _
+  have hcard : 2 ≤ Fintype.card (Fin m ⊕ Fin n) := by simp; omega
+  obtain ⟨z, hz_lat, hz0, hz_box⟩ := ZLattice.mahler_pseudocompound_transference hcard
+    (primalLattice Θ) (covolume_primalLattice Θ) (fun k ↦ Sum.casesOn k hlam hmu)
+    ⟨w, by rwa [dual_primalLattice_eq], hw0, by rwa [pseudocompound_multBox]⟩
+  have hc_pos : 0 < Real.sqrt (Fintype.card (Fin m ⊕ Fin n)) ^
+      ((1 : ℝ) / ((Fintype.card (Fin m ⊕ Fin n) : ℝ) - 1)) :=
+    Real.rpow_pos_of_pos (Real.sqrt_pos.2 (by exact_mod_cast (by omega : 0 < Fintype.card _))) _
+  have hc_le := mahlerConst_card_le hm hn
+  refine ⟨z, ⟨?_, hz_lat⟩, hz0⟩
+  rw [lambdaHat_of_one_le hone, smul_multBox _ _ hc₁_pos]
+  rw [← multBox_def, smul_multBox _ _ hc_pos] at hz_box
+  exact multBox_mono (fun j ↦ mul_le_mul_of_nonneg_right hc_le (hlam j).le)
+    (fun i ↦ mul_le_mul_of_nonneg_right hc_le (hmu i).le) hz_box
+
+/-- Corollary when the box volume weight satisfies `1 ≤ (∏ j, lam j) * (∏ i, mu i)`:
+by Minkowski's convex body theorem, `multBox (lambdaHat lam) mu ∩ primalLattice Θ` (and hence
+`c₁ • multBox (lambdaHat lam) mu ∩ primalLattice Θ`) already contains a nonzero vector. -/
+theorem mult_mahler_transference_of_one_le_prod {n m : ℕ} (hm : 0 < m)
+    (Θ : Matrix (Fin n) (Fin m) ℝ) {lam : Fin m → ℝ} {mu : Fin n → ℝ}
+    (hlam : ∀ j, 0 < lam j) (hmu : ∀ i, 0 < mu i) (hpi : 1 ≤ vecPi lam)
+    (hprod : 1 ≤ (∏ j : Fin m, lam j) * (∏ i : Fin n, mu i)) :
+    ∃ z ∈ multBox (lambdaHat lam) mu ∩ primalLattice Θ, z ≠ 0 := by
+  have : Nonempty (Fin m ⊕ Fin n) := ⟨Sum.inl ⟨0, hm⟩⟩
+  have : Module.Finite ℤ (primalLattice Θ) := ZLattice.module_finite ℝ (primalLattice Θ)
+  have : Module.Free ℤ (primalLattice Θ) := ZLattice.module_free ℝ (primalLattice Θ)
+  let b := Module.Free.chooseBasis ℤ (primalLattice Θ)
+  have : Countable (primalLattice Θ).toAddSubgroup :=
+    Countable.of_equiv _ (b.repr.toEquiv.trans Finsupp.equivFunOnFinite).symm
+  have : DiscreteTopology (primalLattice Θ).toAddSubgroup :=
+    inferInstanceAs (DiscreteTopology (primalLattice Θ))
+  let F := ZSpan.fundamentalDomain (b.ofZLatticeBasis ℝ)
+  have hfund : MeasureTheory.IsAddFundamentalDomain (primalLattice Θ).toAddSubgroup F
+      MeasureTheory.volume :=
+    ZLattice.isAddFundamentalDomain b MeasureTheory.volume
+  have hvolF : MeasureTheory.volume F = 1 := by
+    have hreal : MeasureTheory.volume.real F = 1 := by
+      rw [← ZLattice.covolume_eq_measure_fundamentalDomain (primalLattice Θ) MeasureTheory.volume
+        hfund, covolume_primalLattice]
+    have hne_top : MeasureTheory.volume F ≠ ⊤ := fun htop ↦ by
+      simp [MeasureTheory.measureReal_def, htop] at hreal
+    rw [← ENNReal.ofReal_toReal hne_top, ← MeasureTheory.measureReal_def, hreal, ENNReal.ofReal_one]
+  have hlam_hat_nonneg : ∀ j, 0 ≤ lambdaHat lam j := fun j ↦
+    zero_le_one.trans (one_le_lambdaHat hlam hpi j)
+  have hprod_hat : 1 ≤ (∏ j : Fin m, lambdaHat lam j) * (∏ i : Fin n, mu i) := by
+    rwa [prod_lambdaHat hlam hpi]
+  have hvol_box : MeasureTheory.volume F *
+      2 ^ Module.finrank ℝ (EuclideanSpace ℝ (Fin m ⊕ Fin n)) ≤
+      MeasureTheory.volume (multBox (lambdaHat lam) mu) := by
+    rw [hvolF, one_mul, finrank_euclideanSpace, multBox_def,
+      volume_coordBox (fun k ↦ Sum.casesOn k hlam_hat_nonneg fun i ↦ (hmu i).le),
+      Fintype.prod_sum_type]
+    have hpow : (2 : ENNReal) ^ Fintype.card (Fin m ⊕ Fin n) =
+        ENNReal.ofReal ((2 : ℝ) ^ Fintype.card (Fin m ⊕ Fin n)) := by
+      rw [ENNReal.ofReal_pow zero_le_two, ENNReal.ofReal_ofNat]
+    rw [hpow]
+    exact ENNReal.ofReal_le_ofReal (le_mul_of_one_le_right (by positivity) hprod_hat)
+  obtain ⟨⟨z, hz_lat⟩, hz0, hz_box⟩ :=
+    MeasureTheory.exists_ne_zero_mem_lattice_of_measure_mul_two_pow_le_measure
+      hfund
+      (fun x hx ↦ EuclideanSpace.neg_mem_coordBox hx)
+      (EuclideanSpace.convex_coordBox _)
+      (EuclideanSpace.isCompact_coordBox _)
+      hvol_box
+  exact ⟨z, ⟨hz_box, hz_lat⟩, fun h ↦ hz0 (Subtype.ext h)⟩
+
 /-- **Multiplicative Analogue of Mahler's Transference Theorem**: if `0 < m`, `0 < n`,
 `lam > 0`, `mu > 0`, `1 ≤ vecPi lam`, and
 `multBox (pseudocompoundLeft lam mu) (pseudocompoundRight lam mu) ∩ dualLattice Θ`
-contains a vector `w` with nonzero `Fin n` component (`∃ i, w (Sum.inr i) ≠ 0`), then
+contains a vector `w` with either a nonzero `Fin n` coordinate (`∃ i, w (Sum.inr i) ≠ 0`) or a
+nonzero `Fin m` coordinate where `1 ≤ lam j` (`∃ j, w (Sum.inl j) ≠ 0 ∧ 1 ≤ lam j`), then
 `c₁ • multBox (lambdaHat lam) mu ∩ primalLattice Θ` contains a nonzero vector `z ≠ 0`,
 where `c₁ = Real.sqrt (n + 1) ^ ((1 : ℝ) / n)`. -/
 theorem mult_mahler_transference {n m : ℕ} (hm : 0 < m) (hn : 0 < n)
     (Θ : Matrix (Fin n) (Fin m) ℝ) {lam : Fin m → ℝ} {mu : Fin n → ℝ}
     (hlam : ∀ j, 0 < lam j) (hmu : ∀ i, 0 < mu i) (hpi : 1 ≤ vecPi lam)
     (hw : ∃ w ∈ multBox (pseudocompoundLeft lam mu) (pseudocompoundRight lam mu) ∩
-      dualLattice Θ, ∃ i : Fin n, w (Sum.inr i) ≠ 0) :
+      dualLattice Θ, (∃ i : Fin n, w (Sum.inr i) ≠ 0) ∨
+        (∃ j : Fin m, w (Sum.inl j) ≠ 0 ∧ 1 ≤ lam j)) :
     (∀ j, 1 ≤ lambdaHat lam j) ∧
       vecPiPrime (lambdaHat lam) = vecPi (lambdaHat lam) ∧
       vecPi (lambdaHat lam) = vecPi lam ∧
@@ -570,80 +677,100 @@ theorem mult_mahler_transference {n m : ℕ} (hm : 0 < m) (hn : 0 < n)
   have h1 : ∀ j, 1 ≤ lambdaHat lam j := one_le_lambdaHat hlam hpi
   have h2 : vecPi (lambdaHat lam) = vecPi lam := vecPi_lambdaHat hlam hpi
   refine ⟨h1, by rw [vecPiPrime_lambdaHat hlam hpi, h2], h2, ?_⟩
-  obtain ⟨w, ⟨hw_box, hw_lat⟩, ⟨i₀, hi₀⟩⟩ := hw
+  obtain ⟨w, ⟨hw_box, hw_lat⟩, hw_cond⟩ := hw
   set c₁ : ℝ := Real.sqrt ((n : ℝ) + 1) ^ ((1 : ℝ) / (n : ℝ))
   have hc₁_pos : 0 < c₁ := Real.rpow_pos_of_pos (Real.sqrt_pos.2 (by positivity)) _
-  by_cases hall : ∀ j, 1 ≤ lam j
-  · have hcard : 2 ≤ Fintype.card (Fin m ⊕ Fin n) := by simp; omega
-    obtain ⟨z, hz_lat, hz0, hz_box⟩ := ZLattice.mahler_pseudocompound_transference hcard
-      (primalLattice Θ) (covolume_primalLattice Θ) (fun k ↦ Sum.casesOn k hlam hmu)
-      ⟨w, by rwa [dual_primalLattice_eq], fun h0 ↦ hi₀ (by simp [h0]),
-        by rwa [pseudocompound_multBox]⟩
-    have hc_pos : 0 < Real.sqrt (Fintype.card (Fin m ⊕ Fin n)) ^
-        ((1 : ℝ) / ((Fintype.card (Fin m ⊕ Fin n) : ℝ) - 1)) :=
-      Real.rpow_pos_of_pos (Real.sqrt_pos.2 (by exact_mod_cast (by omega : 0 < Fintype.card _))) _
-    have hc_le := mahlerConst_card_le hm hn
+  by_cases hi_ex : ∃ i : Fin n, w (Sum.inr i) ≠ 0
+  · obtain ⟨i₀, hi₀⟩ := hi_ex
+    by_cases hall : ∀ j, 1 ≤ lam j
+    · exact mult_mahler_transference_of_one_le hm hn Θ hlam hmu hall
+        ⟨w, ⟨hw_box, hw_lat⟩, fun h0 ↦ hi₀ (by simp [h0])⟩
+    · have hS := prefixLtOneSet_nonempty hall
+      set σ : Fin m ≃ Fin m := Tuple.sort lam
+      set p := (prefixLtOneSet lam).max' hS
+      set u : Fin m → ℝ := lam ∘ σ
+      set P : ℝ := ∏ k ∈ Finset.univ.filter (fun k : Fin m ↦ k.val < p), u k
+      obtain ⟨_, hpm, hP_pos, hP_lt, _⟩ := prefix_max_props hlam hpi hall
+      have hu_pos : ∀ k, 0 < u k := fun k ↦ hlam (σ k)
+      set Θ' : Matrix (Fin n) (Fin m) ℝ := Matrix.of fun i k ↦ Θ i (σ k)
+      set w' : EuclideanSpace ℝ (Fin m ⊕ Fin n) := permLeftVec σ w
+      have hw'_lat : w' ∈ dualLattice Θ' := (permLeftVec_mem_dualLattice σ Θ).2 hw_lat
+      have hw'_box : w' ∈ multBox (pseudocompoundLeft u mu) (pseudocompoundRight u mu) := by
+        rw [pseudocompoundLeft_comp, pseudocompoundRight_comp]
+        exact (permLeftVec_mem_multBox σ _ _).2 hw_box
+      set wDown : EuclideanSpace ℝ (Fin (m - p) ⊕ Fin n) := projTailVec hpm.le w'
+      have hwDown_ne : wDown ≠ 0 := fun h0 ↦ hi₀ <| by
+        simpa [wDown, projTailVec, w', permLeftVec] using
+          congrArg (fun v : EuclideanSpace ℝ (Fin (m - p) ⊕ Fin n) ↦ v (Sum.inr i₀)) h0
+      let uHatDown : Fin (m - p) → ℝ :=
+        fun k ↦ u (tailIdx hpm.le k) * P ^ ((1 : ℝ) / ((m - p : ℕ) : ℝ))
+      have hcard_down : 2 ≤ Fintype.card (Fin (m - p) ⊕ Fin n) := by simp; omega
+      obtain ⟨zDown, hzDown_lat, hzDown_ne, hzDown_box⟩ :=
+        ZLattice.mahler_pseudocompound_transference hcard_down
+          (primalLattice (truncMatrix hpm.le Θ')) (covolume_primalLattice _)
+          (fun k ↦ Sum.casesOn k (fun _ ↦ mul_pos (hu_pos _) (Real.rpow_pos_of_pos hP_pos _)) hmu)
+          ⟨wDown, by rw [dual_primalLattice_eq]; exact projTailVec_mem_dualLattice hpm.le hw'_lat,
+            hwDown_ne, trunc_box_subset_pseudocompound hpm hu_pos hmu hP_lt
+              (projTailVec_mem_multBox hpm.le hw'_box)⟩
+      set c₂ : ℝ := Real.sqrt (Fintype.card (Fin (m - p) ⊕ Fin n)) ^
+        ((1 : ℝ) / ((Fintype.card (Fin (m - p) ⊕ Fin n) : ℝ) - 1))
+      have hc₂_pos : 0 < c₂ :=
+        Real.rpow_pos_of_pos (Real.sqrt_pos.2 (by exact_mod_cast (by omega : 0 < Fintype.card _))) _
+      have hc₂_le : c₂ ≤ c₁ := mahlerConst_card_le (by omega) hn
+      have hfun : (fun k ↦ lambdaHat lam (σ (tailIdx hpm.le k))) = uHatDown := funext fun k ↦ by
+        have hnotlt : ¬ (tailIdx hpm.le k).val < p := by simp [tailIdx, p]
+        simp [lambdaHat, hall, hS, σ, p, P, uHatDown, u, hnotlt]
+      set z' : EuclideanSpace ℝ (Fin m ⊕ Fin n) := zeroExtVec hpm.le zDown
+      have hz'_box_c₂ : z' ∈ c₂ • multBox (lambdaHat lam ∘ σ) mu :=
+        zeroExtVec_mem_smul_multBox hpm.le hc₂_pos (fun k ↦ zero_le_one.trans (h1 (σ k)))
+          (by
+            change zDown ∈ c₂ • multBox (fun k ↦ lambdaHat lam (σ (tailIdx hpm.le k))) mu
+            rwa [hfun, multBox_def])
+      have hz'_box_c₁ : z' ∈ c₁ • multBox (lambdaHat lam ∘ σ) mu := by
+        rw [smul_multBox _ _ hc₁_pos]; rw [smul_multBox _ _ hc₂_pos] at hz'_box_c₂
+        exact multBox_mono
+          (fun k ↦ mul_le_mul_of_nonneg_right hc₂_le (zero_le_one.trans (h1 (σ k))))
+          (fun i ↦ mul_le_mul_of_nonneg_right hc₂_le (hmu i).le) hz'_box_c₂
+      set z : EuclideanSpace ℝ (Fin m ⊕ Fin n) := permLeftVec σ.symm z'
+      have hperm_z : permLeftVec σ z = z' := by ext (k | i) <;> simp [z, permLeftVec]
+      refine ⟨z, ⟨?_, ?_⟩, ?_⟩
+      · rw [smul_multBox _ _ hc₁_pos] at hz'_box_c₁ ⊢
+        have hrew : (fun k ↦ c₁ * (lambdaHat lam ∘ σ) k) = (fun j ↦ c₁ * lambdaHat lam j) ∘ σ :=
+          rfl
+        rw [hrew] at hz'_box_c₁; rwa [← permLeftVec_mem_multBox σ _ _, hperm_z]
+      · rw [SetLike.mem_coe, ← permLeftVec_mem_primalLattice σ Θ, hperm_z]
+        exact zeroExtVec_mem_primalLattice hpm.le hzDown_lat
+      · intro h0
+        have hz'0 : z' = 0 := by rw [← hperm_z]; ext (k | i) <;> simp [permLeftVec, h0]
+        exact zeroExtVec_ne_zero hpm.le hzDown_ne hz'0
+  · obtain ⟨j₀, hj₀, hlam_j₀⟩ := hw_cond.resolve_left hi_ex
+    push Not at hi_ex
+    rw [SetLike.mem_coe, mem_dualLattice_iff] at hw_lat
+    rw [mem_multBox] at hw_box
+    obtain ⟨x, y, hwx, hwy⟩ := hw_lat
+    have hy0 : ∀ i, y i = 0 := fun i ↦ Int.cast_eq_zero.1 (by rw [← hwy i, hi_ex i])
+    have hwx_j₀ : w (Sum.inl j₀) = (x j₀ : ℝ) := by
+      have hj := hwx j₀
+      simpa [hy0] using hj
+    have hx0 : x j₀ ≠ 0 := fun h0 ↦ hj₀ (by simp [hwx_j₀, h0])
+    have h1_le_w : (1 : ℝ) ≤ |w (Sum.inl j₀)| := by
+      rw [hwx_j₀]
+      exact_mod_cast Int.one_le_abs hx0
+    have h1_le_star : (1 : ℝ) ≤ pseudocompoundLeft lam mu j₀ := h1_le_w.trans (hw_box.1 j₀)
+    have hprod_ge : 1 ≤ (∏ j : Fin m, lam j) * (∏ i : Fin n, mu i) := by
+      have hmul := mul_le_mul_of_nonneg_left h1_le_star (hlam j₀).le
+      rw [mul_one, pseudocompoundLeft_apply, mul_assoc] at hmul
+      rw [mul_inv_cancel_left₀ (hlam j₀).ne'] at hmul
+      exact hlam_j₀.trans hmul
+    obtain ⟨z, ⟨hz_box, hz_lat⟩, hz0⟩ :=
+      mult_mahler_transference_of_one_le_prod hm Θ hlam hmu hpi hprod_ge
+    have hc₁_ge1 : 1 ≤ c₁ := by
+      have hn_pos : (0 : ℝ) < n := Nat.cast_pos.2 hn
+      exact Real.one_le_rpow (Real.one_le_sqrt.2 (by linarith)) (one_div_nonneg.2 hn_pos.le)
     refine ⟨z, ⟨?_, hz_lat⟩, hz0⟩
-    rw [lambdaHat_of_one_le hall, smul_multBox _ _ hc₁_pos]
-    rw [← multBox_def, smul_multBox _ _ hc_pos] at hz_box
-    exact multBox_mono (fun j ↦ mul_le_mul_of_nonneg_right hc_le (hlam j).le)
-      (fun i ↦ mul_le_mul_of_nonneg_right hc_le (hmu i).le) hz_box
-  · have hS := prefixLtOneSet_nonempty hall
-    set σ : Fin m ≃ Fin m := Tuple.sort lam
-    set p := (prefixLtOneSet lam).max' hS
-    set u : Fin m → ℝ := lam ∘ σ
-    set P : ℝ := ∏ k ∈ Finset.univ.filter (fun k : Fin m ↦ k.val < p), u k
-    obtain ⟨_, hpm, hP_pos, hP_lt, _⟩ := prefix_max_props hlam hpi hall
-    have hu_pos : ∀ k, 0 < u k := fun k ↦ hlam (σ k)
-    set Θ' : Matrix (Fin n) (Fin m) ℝ := Matrix.of fun i k ↦ Θ i (σ k)
-    set w' : EuclideanSpace ℝ (Fin m ⊕ Fin n) := permLeftVec σ w
-    have hw'_lat : w' ∈ dualLattice Θ' := (permLeftVec_mem_dualLattice σ Θ).2 hw_lat
-    have hw'_box : w' ∈ multBox (pseudocompoundLeft u mu) (pseudocompoundRight u mu) := by
-      rw [pseudocompoundLeft_comp, pseudocompoundRight_comp]
-      exact (permLeftVec_mem_multBox σ _ _).2 hw_box
-    set wDown : EuclideanSpace ℝ (Fin (m - p) ⊕ Fin n) := projTailVec hpm.le w'
-    have hwDown_ne : wDown ≠ 0 := fun h0 ↦ hi₀ <| by
-      simpa [wDown, projTailVec, w', permLeftVec] using
-        congrArg (fun v : EuclideanSpace ℝ (Fin (m - p) ⊕ Fin n) ↦ v (Sum.inr i₀)) h0
-    let uHatDown : Fin (m - p) → ℝ :=
-      fun k ↦ u (tailIdx hpm.le k) * P ^ ((1 : ℝ) / ((m - p : ℕ) : ℝ))
-    have hcard_down : 2 ≤ Fintype.card (Fin (m - p) ⊕ Fin n) := by simp; omega
-    obtain ⟨zDown, hzDown_lat, hzDown_ne, hzDown_box⟩ :=
-      ZLattice.mahler_pseudocompound_transference hcard_down
-        (primalLattice (truncMatrix hpm.le Θ')) (covolume_primalLattice _)
-        (fun k ↦ Sum.casesOn k (fun _ ↦ mul_pos (hu_pos _) (Real.rpow_pos_of_pos hP_pos _)) hmu)
-        ⟨wDown, by rw [dual_primalLattice_eq]; exact projTailVec_mem_dualLattice hpm.le hw'_lat,
-          hwDown_ne, trunc_box_subset_pseudocompound hpm hu_pos hmu hP_lt
-            (projTailVec_mem_multBox hpm.le hw'_box)⟩
-    set c₂ : ℝ := Real.sqrt (Fintype.card (Fin (m - p) ⊕ Fin n)) ^
-      ((1 : ℝ) / ((Fintype.card (Fin (m - p) ⊕ Fin n) : ℝ) - 1))
-    have hc₂_pos : 0 < c₂ :=
-      Real.rpow_pos_of_pos (Real.sqrt_pos.2 (by exact_mod_cast (by omega : 0 < Fintype.card _))) _
-    have hc₂_le : c₂ ≤ c₁ := mahlerConst_card_le (by omega) hn
-    have hfun : (fun k ↦ lambdaHat lam (σ (tailIdx hpm.le k))) = uHatDown := funext fun k ↦ by
-      have hnotlt : ¬ (tailIdx hpm.le k).val < p := by simp [tailIdx, p]
-      simp [lambdaHat, hall, hS, σ, p, P, uHatDown, u, hnotlt]
-    set z' : EuclideanSpace ℝ (Fin m ⊕ Fin n) := zeroExtVec hpm.le zDown
-    have hz'_box_c₂ : z' ∈ c₂ • multBox (lambdaHat lam ∘ σ) mu :=
-      zeroExtVec_mem_smul_multBox hpm.le hc₂_pos (fun k ↦ zero_le_one.trans (h1 (σ k)))
-        (by
-          change zDown ∈ c₂ • multBox (fun k ↦ lambdaHat lam (σ (tailIdx hpm.le k))) mu
-          rwa [hfun, multBox_def])
-    have hz'_box_c₁ : z' ∈ c₁ • multBox (lambdaHat lam ∘ σ) mu := by
-      rw [smul_multBox _ _ hc₁_pos]; rw [smul_multBox _ _ hc₂_pos] at hz'_box_c₂
-      exact multBox_mono (fun k ↦ mul_le_mul_of_nonneg_right hc₂_le (zero_le_one.trans (h1 (σ k))))
-        (fun i ↦ mul_le_mul_of_nonneg_right hc₂_le (hmu i).le) hz'_box_c₂
-    set z : EuclideanSpace ℝ (Fin m ⊕ Fin n) := permLeftVec σ.symm z'
-    have hperm_z : permLeftVec σ z = z' := by ext (k | i) <;> simp [z, permLeftVec]
-    refine ⟨z, ⟨?_, ?_⟩, ?_⟩
-    · rw [smul_multBox _ _ hc₁_pos] at hz'_box_c₁ ⊢
-      have hrew : (fun k ↦ c₁ * (lambdaHat lam ∘ σ) k) = (fun j ↦ c₁ * lambdaHat lam j) ∘ σ := rfl
-      rw [hrew] at hz'_box_c₁; rwa [← permLeftVec_mem_multBox σ _ _, hperm_z]
-    · rw [SetLike.mem_coe, ← permLeftVec_mem_primalLattice σ Θ, hperm_z]
-      exact zeroExtVec_mem_primalLattice hpm.le hzDown_lat
-    · intro h0
-      have hz'0 : z' = 0 := by rw [← hperm_z]; ext (k | i) <;> simp [permLeftVec, h0]
-      exact zeroExtVec_ne_zero hpm.le hzDown_ne hz'0
+    rw [smul_multBox _ _ hc₁_pos]
+    exact multBox_mono (fun j ↦ le_mul_of_one_le_left (zero_le_one.trans (h1 j)) hc₁_ge1)
+      (fun i ↦ le_mul_of_one_le_left (hmu i).le hc₁_ge1) hz_box
 
 /-- Corollary when every dual left weight satisfies `pseudocompoundLeft lam mu j < 1`:
 any nonzero `w ∈ multBox lam* mu* ∩ dualLattice Θ` automatically has a nonzero `Fin n`
@@ -676,7 +803,8 @@ theorem mult_mahler_transference_of_pseudocompoundLeft_lt_one {n m : ℕ}
     apply hw0; ext (j | i)
     · simp [hwx j, hx0, hy0]
     · exact hzero i
-  exact (mult_mahler_transference hm hn Θ hlam hmu hpi ⟨w, ⟨hw_box, hw_lat⟩, hright⟩).2.2.2
+  exact (mult_mahler_transference hm hn Θ hlam hmu hpi
+    ⟨w, ⟨hw_box, hw_lat⟩, Or.inl hright⟩).2.2.2
 
 /-! ### 5. Counterexample to the Unprojected Claim and Positive Non-Vacuity Witness -/
 
@@ -891,7 +1019,61 @@ theorem mult_mahler_transference_witness :
       exact ⟨![0, 0], ![1], fun j ↦ by fin_cases j <;> simp [w, Matrix.transpose_apply],
         fun i ↦ by fin_cases i; simp [w]⟩
   have hres := mult_mahler_transference (by decide : 0 < 2) (by decide : 0 < 1)
-    (sqrtTwoZeroᵀ : Matrix (Fin 1) (Fin 2) ℝ) hlam hmu hpi hw
+    (sqrtTwoZeroᵀ : Matrix (Fin 1) (Fin 2) ℝ) hlam hmu hpi
+    (let ⟨w, hw_mem, hw_r⟩ := hw; ⟨w, hw_mem, Or.inl hw_r⟩)
   exact ⟨hlt, hne, hlam, hmu, hpi, hw, by simpa only [Nat.cast_one] using hres.2.2.2⟩
+
+/-- Positive non-vacuity witness for the volume-$\ge 1$ branch of `mult_mahler_transference` on
+$m = 3, n = 1$ with $\Theta = (0, 0, 1/2)$, $\lambda = (1/10, 1, 10)$, $\mu = (1)$: the dual
+lattice vector $w = (0, 1, 0; 0) \in \mathcal{P}(\lambda^\ast, \mu^\ast) \cap \Lambda^\ast(\Theta)$
+has vanishing `Fin 1` block yet satisfies $w(\mathrm{inl}\,1) \neq 0$ and $1 \le \lambda_1$, so
+both `mult_mahler_transference_of_one_le_prod` and `mult_mahler_transference` produce a nonzero
+primal lattice point. -/
+theorem mult_mahler_transference_volume_witness :
+    let Θ : Matrix (Fin 1) (Fin 3) ℝ := !![0, 0, 1 / 2]
+    let lam : Fin 3 → ℝ := ![1 / 10, 1, 10]
+    let mu : Fin 1 → ℝ := ![1]
+    (∀ j, 0 < lam j) ∧
+      (∀ i, 0 < mu i) ∧
+      1 ≤ vecPi lam ∧
+      (∃ w ∈ multBox (pseudocompoundLeft lam mu) (pseudocompoundRight lam mu) ∩
+        dualLattice Θ, (∀ i : Fin 1, w (Sum.inr i) = 0) ∧
+          ∃ j : Fin 3, w (Sum.inl j) ≠ 0 ∧ 1 ≤ lam j) ∧
+      (∃ z ∈ multBox (lambdaHat lam) mu ∩ primalLattice Θ, z ≠ 0) ∧
+      (∃ z ∈ (Real.sqrt ((1 : ℝ) + 1) ^ ((1 : ℝ) / (1 : ℝ))) •
+        multBox (lambdaHat lam) mu ∩ primalLattice Θ, z ≠ 0) := by
+  intro Θ lam mu
+  have hlam : ∀ j, 0 < lam j := fun j ↦ by fin_cases j <;> norm_num [lam]
+  have hmu : ∀ i, 0 < mu i := fun i ↦ by fin_cases i; norm_num [mu]
+  have hprod_lam : (∏ j : Fin 3, lam j) = 1 := by
+    simp [Fin.prod_univ_three, lam]
+  have hpi : 1 ≤ vecPi lam := by
+    rw [vecPi_eq_prod_rpow]
+    have hprod_abs : (∏ j : Fin 3, |lam j|) = 1 := by
+      simp [Fin.prod_univ_three, lam]
+    rw [hprod_abs, Real.one_rpow]
+  have hprod : 1 ≤ (∏ j : Fin 3, lam j) * (∏ i : Fin 1, mu i) := by
+    simp [hprod_lam, mu]
+  let w : EuclideanSpace ℝ (Fin 3 ⊕ Fin 1) := WithLp.toLp 2 (Sum.elim ![0, 1, 0] ![0])
+  have hw_mem : w ∈ multBox (pseudocompoundLeft lam mu) (pseudocompoundRight lam mu) ∩
+      dualLattice Θ := by
+    refine ⟨?_, ?_⟩
+    · rw [mem_multBox]
+      refine ⟨fun j ↦ ?_, fun i ↦ ?_⟩
+      · fin_cases j <;>
+          · simp only [w, pseudocompoundLeft_apply, hprod_lam, mu, lam]
+            norm_num
+      · fin_cases i; simp [w, pseudocompoundRight_apply, hprod_lam, mu]
+    · rw [SetLike.mem_coe, mem_dualLattice_iff]
+      exact ⟨![0, 1, 0], ![0], fun j ↦ by fin_cases j <;> simp [w, Matrix.transpose_apply],
+        fun i ↦ by fin_cases i; simp [w]⟩
+  have hw_prop : (∀ i : Fin 1, w (Sum.inr i) = 0) ∧
+      ∃ j : Fin 3, w (Sum.inl j) ≠ 0 ∧ 1 ≤ lam j :=
+    ⟨fun i ↦ by fin_cases i; simp [w], ⟨1, by simp [w], by norm_num [lam]⟩⟩
+  have hres1 := mult_mahler_transference_of_one_le_prod (by decide : 0 < 3) Θ hlam hmu hpi hprod
+  have hres2 := mult_mahler_transference (by decide : 0 < 3) (by decide : 0 < 1) Θ hlam hmu hpi
+    ⟨w, hw_mem, Or.inr hw_prop.2⟩
+  exact ⟨hlam, hmu, hpi, ⟨w, hw_mem, hw_prop⟩, hres1,
+    by simpa only [Nat.cast_one] using hres2.2.2.2⟩
 
 end Papers.arxiv_2301_01646

@@ -25,7 +25,6 @@ public import Mathlib.Topology.MetricSpace.HausdorffDistance
 public import Mathlib.Topology.MetricSpace.Holder
 public import Mathlib.Topology.MetricSpace.Lipschitz
 public import Papers.arxiv_2310_02966.Model
-public import Papers.arxiv_2310_02966.CantorSingular
 
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.Calculus.Deriv.Add
@@ -38,6 +37,7 @@ import Mathlib.Analysis.Calculus.LocalExtr.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+import Papers.arxiv_2310_02966.CantorSingular
 import TauCeti.Analysis.Calculus.Gradient
 import TauCeti.Analysis.SpecialFunctions.CantorFunction
 
@@ -135,7 +135,7 @@ nonnegative on the closure, the Aubry set is empty, `u = (0, 1)` is a viscosity 
 `v = (w, w + 1)` with `w(x) = -sin(π x₀ / 2) sin(π x₁)` is a viscosity supersolution, and
 `u ≤ v` holds componentwise on the boundary, yet `v(1, 1/2).1 = -1 < 0 = u(1, 1/2).1`. -/
 theorem errata_cp_counterexample_zero_coupling :
-    let Ω : Set (EuclideanSpace ℝ (Fin 2)) :=
+    (let Ω : Set (EuclideanSpace ℝ (Fin 2)) :=
       {x | 0 < x.ofLp 0 ∧ x.ofLp 0 < 2 ∧ 0 < x.ofLp 1 ∧ x.ofLp 1 < 1}
     ∃ (φ₁ φ₂ lam R K₁ K₂ f₁ f₂ : EuclideanSpace ℝ (Fin 2) → ℝ)
       (u v : EuclideanSpace ℝ (Fin 2) → ℝ × ℝ),
@@ -154,7 +154,7 @@ theorem errata_cp_counterexample_zero_coupling :
       IsViscositySupersolution Ω φ₁ φ₂ lam R K₁ K₂ f₁ f₂ v ∧
       (∀ x ∈ aubrySet Ω K₁ K₂ lam R φ₂ ∪ frontier Ω,
         (u x).1 ≤ (v x).1 ∧ (u x).2 ≤ (v x).2) ∧
-      ∃ x₀ ∈ closure Ω, (v x₀).1 < (u x₀).1 := by
+      ∃ x₀ ∈ closure Ω, (v x₀).1 < (u x₀).1) := by
   intro Ω
   let φ₁ : EuclideanSpace ℝ (Fin 2) → ℝ := fun _ ↦ 0
   let φ₂ : EuclideanSpace ℝ (Fin 2) → ℝ := fun _ ↦ 1
@@ -296,7 +296,7 @@ strictly positive constants (`φ₁ = φ₂ = lam = R = K₁ = K₂ ≡ 1 > 0`),
 than Lipschitz continuous: on `Ω = Set.Ioo 0 1`, `u` and `v` agree on `aubrySet ∪ frontier Ω`,
 `u` is a viscosity subsolution, `v` is a viscosity supersolution, yet `v (1 / 3) < u (1 / 3)`. -/
 theorem errata_cp_counterexample_non_lipschitz_speed :
-    let Ω : Set ℝ := Set.Ioo 0 1
+    (let Ω : Set ℝ := Set.Ioo 0 1
     ∃ (φ₁ φ₂ lam R K₁ K₂ f₁ f₂ : ℝ → ℝ) (u v : ℝ → ℝ × ℝ),
       ContinuousOn φ₁ (closure Ω) ∧ (∀ x ∈ closure Ω, 0 < φ₁ x) ∧
       ContinuousOn φ₂ (closure Ω) ∧ (∀ x ∈ closure Ω, 0 < φ₂ x) ∧
@@ -312,7 +312,7 @@ theorem errata_cp_counterexample_non_lipschitz_speed :
       IsViscositySubsolution Ω φ₁ φ₂ lam R K₁ K₂ f₁ f₂ u ∧
       IsViscositySupersolution Ω φ₁ φ₂ lam R K₁ K₂ f₁ f₂ v ∧
       (∀ x ∈ aubrySet Ω K₁ K₂ lam R φ₂ ∪ frontier Ω, u x = v x) ∧
-      ∃ x₀ ∈ closure Ω, (v x₀).1 < (u x₀).1 := by
+      ∃ x₀ ∈ closure Ω, (v x₀).1 < (u x₀).1) := by
   intro Ω
   let φ₁ : ℝ → ℝ := fun _ ↦ 1; let φ₂ : ℝ → ℝ := fun _ ↦ 1; let lam : ℝ → ℝ := fun _ ↦ 1
   let R : ℝ → ℝ := fun _ ↦ 1; let K₁ : ℝ → ℝ := fun _ ↦ 1; let K₂ : ℝ → ℝ := fun _ ↦ 1
@@ -444,7 +444,7 @@ Lipschitz continuous when the speeds degenerate without a positive lower bound: 
 is a viscosity subsolution for `f₁(x) = f₂(x) = 2 √(max 0 x₀)`, yet fails to be Lipschitz on `Ω`
 and on `closure Ω`. -/
 theorem errata_lemma1_counterexample :
-    let Ω : Set (EuclideanSpace ℝ (Fin 2)) :=
+    (let Ω : Set (EuclideanSpace ℝ (Fin 2)) :=
       {x | 0 < x.ofLp 0 ∧ x.ofLp 0 < 2 ∧ 0 < x.ofLp 1 ∧ x.ofLp 1 < 1}
     ∃ (φ₁ φ₂ lam R K₁ K₂ f₁ f₂ : EuclideanSpace ℝ (Fin 2) → ℝ)
       (u : EuclideanSpace ℝ (Fin 2) → ℝ × ℝ),
@@ -459,7 +459,7 @@ theorem errata_lemma1_counterexample :
       ContinuousOn u (closure Ω) ∧ Bornology.IsBounded (u '' closure Ω) ∧
       IsViscositySubsolution Ω φ₁ φ₂ lam R K₁ K₂ f₁ f₂ u ∧
       (¬ ∃ L : NNReal, LipschitzOnWith L (fun x ↦ (u x).1) Ω) ∧
-      (¬ ∃ L : NNReal, LipschitzOnWith L (fun x ↦ (u x).1) (closure Ω)) := by
+      (¬ ∃ L : NNReal, LipschitzOnWith L (fun x ↦ (u x).1) (closure Ω))) := by
   intro Ω
   let φ₁ : EuclideanSpace ℝ (Fin 2) → ℝ := fun _ ↦ 1
   let φ₂ : EuclideanSpace ℝ (Fin 2) → ℝ := fun _ ↦ 1
@@ -571,7 +571,8 @@ theorem errata_lemma1_counterexample :
 
 /-- Candidate piecewise-quadratic function `min (1 - x ^ 2) (x ^ 2 - C)` from the
 one-dimensional boundary-condition example. -/
-@[expose] def brokenSol (C x : ℝ) : ℝ := min (1 - x ^ 2) (x ^ 2 - C)
+@[expose, nolint defsWithUnderscore]
+def brokenSol (C x : ℝ) : ℝ := min (1 - x ^ 2) (x ^ 2 - C)
 
 /-- Definitional unfolding of `brokenSol`. -/
 theorem brokenSol_def (C x : ℝ) : brokenSol C x = min (1 - x ^ 2) (x ^ 2 - C) := rfl

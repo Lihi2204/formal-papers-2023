@@ -10,11 +10,11 @@ implied. See README.md. -/
 
 public import Papers.arxiv_2311_04065.DeformedODE
 public import Papers.arxiv_2311_04065.ExactSolutions
-public import Papers.arxiv_2311_04065.Residue
 public import Papers.arxiv_2311_04065.EnvelopesMajorantIterates
-public import Papers.arxiv_2311_04065.EnvelopesMajorantBounds
-public import Papers.arxiv_2311_04065.EnvelopesMajorantParams
 import Mathlib.Tactic.FieldSimp
+import Papers.arxiv_2311_04065.Residue
+import Papers.arxiv_2311_04065.EnvelopesMajorantBounds
+import Papers.arxiv_2311_04065.EnvelopesMajorantParams
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring

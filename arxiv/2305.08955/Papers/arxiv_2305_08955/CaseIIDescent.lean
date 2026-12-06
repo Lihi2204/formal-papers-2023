@@ -10,8 +10,11 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2305_08955.CaseIFactors
+public import Mathlib.NumberTheory.NumberField.Cyclotomic.Basic
 import Mathlib.RingTheory.RootsOfUnity.CyclotomicUnits
+import Papers.arxiv_2305_08955.CaseIFactors
+import Papers.arxiv_2305_08955.Cyclotomic
+import Papers.arxiv_2305_08955.Units
 
 /-!
 # Cyclotomic Descent Helpers for Case II

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Salman Ashraf, "Boundedness of $p$-adic
-   Hardy-Hilbert type integral operator on Block spaces", arXiv:2303.11652,
+   Hardy-Hilbert type integral operator on Block spaces", arXiv:2303.11652 (v1),
    https://arxiv.org/abs/2303.11652. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.Constructions
 # $p$-Adic Central Block Spaces and the Origin Singularity Counterexample
 
 This module formalizes central $(r, \alpha)$-blocks and the block Banach space
-$\mathfrak{B}_{r,\alpha}(\mathbb{Q}_p)$ from Section 2.2 of `arXiv:2303.11652` in Lean with
+$\mathfrak{B}_{r,\alpha}(\mathbb{Q}_p)$ from Section 2.2 of `arXiv:2303.11652v1` in Lean with
 standard axioms, together with automatic $L^r_{\mathrm{loc}}(\mathbb{Q}_p^*)$ integrability away
 from $0$ and the origin singularity counterexample to literal $L^r_{\mathrm{loc}}(\mathbb{Q}_p)$
 membership in Definition 2.3 when $\alpha > 0$.
@@ -40,7 +40,8 @@ membership in Definition 2.3 when $\alpha > 0$.
 * `Papers.arxiv_2303_11652.originSingularBlock`,
   `Papers.arxiv_2303_11652.originSingularBlockSeries`,
   `Papers.arxiv_2303_11652.memCentralBlock_originSingularBlockSeries`,
-  `Papers.arxiv_2303_11652.not_memLp_originSingularBlockSeries_centralBall_zero`:
+  `Papers.arxiv_2303_11652.not_memLp_originSingularBlockSeries_centralBall_zero`,
+  `Papers.arxiv_2303_11652.not_memLp_compact_originSingularBlockSeries`:
   formalized counterexample showing a convergent central $(r, \alpha)$-block series ($r > 0$,
   $\alpha > 0$) fails local $L^r$ integrability on $B^0$ around $0 \in \mathbb{Q}_p$.
 
@@ -67,7 +68,7 @@ membership in Definition 2.3 when $\alpha > 0$.
   complete Banach space.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Measure Set Topology
 open scoped ENNReal NNReal Pointwise
@@ -126,6 +127,7 @@ variable (p : ℕ) [Fact p.Prime]
 /-- Predicate for a central $(r, \alpha)$-block $a : \mathbb{Q}_p \to \mathbb{C}$: a.e. strong
 measurability together with support in some central ball $B^n$ and
 $\|a\|_{L^r(\mathbb{Q}_p)} \le |B^n|^{-\alpha}$. -/
+@[expose]
 def IsCentralBlock (r α : ℝ) (a : ℚ_[p] → ℂ) : Prop :=
   AEStronglyMeasurable a (padicHaar p) ∧
     ∃ n : ℤ, Function.support a ⊆ centralBall p n ∧
@@ -144,6 +146,7 @@ theorem isCentralBlock_def (r α : ℝ) (a : ℚ_[p] → ℂ) :
 
 /-- Predicate stating that $(\lambda_k)_{k \in \mathbb{N}}$ and $(a_k)_{k \in \mathbb{N}}$ form a
 central $(r, \alpha)$-block decomposition of $f$ almost everywhere on $\mathbb{Q}_p$. -/
+@[expose]
 def IsCentralBlockDecomp (r α : ℝ) (f : ℚ_[p] → ℂ)
     (lam : ℕ → ℂ) (a : ℕ → ℚ_[p] → ℂ) : Prop :=
   Summable (fun k ↦ ‖lam k‖) ∧ (∀ k, IsCentralBlock p r α (a k)) ∧
@@ -164,6 +167,7 @@ theorem isCentralBlockDecomp_def (r α : ℝ) (f : ℚ_[p] → ℂ)
 /-- Extended central block seminorm
 $\|f\|_{\mathfrak{B}_{r,\alpha}(\mathbb{Q}_p)} = \inf \{\sum_{k=0}^\infty \|\lambda_k\|_e\}
 \in [0, \infty]$ over all central $(r, \alpha)$-block decompositions of $f$. -/
+@[expose]
 noncomputable def eCentralBlockNorm (r α : ℝ) (f : ℚ_[p] → ℂ) : ℝ≥0∞ :=
   ⨅ (lam : ℕ → ℂ) (a : ℕ → ℚ_[p] → ℂ) (_ : IsCentralBlockDecomp p r α f lam a), ∑' k : ℕ, ‖lam k‖ₑ
 
@@ -184,6 +188,7 @@ theorem eCentralBlockNorm_eq_iInf_ofReal_tsum (r α : ℝ) (f : ℚ_[p] → ℂ)
 
 /-- Membership predicate for the $p$-adic central block space
 $\mathfrak{B}_{r,\alpha}(\mathbb{Q}_p)$. -/
+@[expose]
 def MemCentralBlock (r α : ℝ) (f : ℚ_[p] → ℂ) : Prop :=
   AEStronglyMeasurable f (padicHaar p) ∧ eCentralBlockNorm p r α f < ⊤
 
@@ -196,6 +201,7 @@ theorem memCentralBlock_def (r α : ℝ) (f : ℚ_[p] → ℂ) :
       AEStronglyMeasurable f (padicHaar p) ∧ eCentralBlockNorm p r α f < ⊤ := Iff.rfl
 
 /-- Real-valued $p$-adic central block norm $\|f\|_{\mathfrak{B}_{r,\alpha}(\mathbb{Q}_p)}$. -/
+@[expose]
 noncomputable def centralBlockNorm (r α : ℝ) (f : ℚ_[p] → ℂ) : ℝ :=
   (eCentralBlockNorm p r α f).toReal
 
@@ -670,6 +676,7 @@ variable (p : ℕ) [Fact p.Prime]
 
 /-- Explicit central $(r, \alpha)$-block supported on the sphere $S^{-(k+1)} \subseteq B^{-(k+1)}$
 with $L^r$ norm exactly $|B^{-(k+1)}|^{-\alpha} = p^{(k+1)\alpha}$. -/
+@[expose]
 noncomputable def originSingularBlock (r α : ℝ) (k : ℕ) : ℚ_[p] → ℂ :=
   (centralSphere p (-(k + 1 : ℤ))).indicator fun _ ↦
     ((((1 - (p : ℝ)⁻¹) ^ (-1 / r) * ((p : ℝ) ^ (-(k + 1 : ℤ))) ^ (-1 / r - α)) : ℝ) : ℂ)
@@ -730,6 +737,7 @@ theorem isCentralBlock_originSingularBlock {r : ℝ} (hr : 0 < r) (α : ℝ) (k 
 
 /-- Series of shrinking-radius central $(r, \alpha)$-blocks with $\lambda_k = (k + 1)^{-2}$
 converging everywhere on $\mathbb{Q}_p$ while failing $L^r(B^0)$ when $\alpha > 0$. -/
+@[expose]
 noncomputable def originSingularBlockSeries (r α : ℝ) (x : ℚ_[p]) : ℂ :=
   ∑' k : ℕ, (((k + 1 : ℝ) ^ (-2 : ℝ) : ℝ) : ℂ) * originSingularBlock p r α k x
 
@@ -879,6 +887,16 @@ theorem not_memLp_originSingularBlockSeries_centralBall_zero
     exact hblt.trans_le ((hterm_ge k).trans (lintegral_mono_set hsub))
   exact hlint_lt.ne (eq_top_iff.mpr (le_of_forall_lt fun c hc ↦ hge_top c hc))
 
+/-- Corollary: `originSingularBlockSeries p r α` fails $L^r_{\mathrm{loc}}(\mathbb{Q}_p)$
+(compact local $L^r$ integrability) for every $r > 0$ and $\alpha > 0$. -/
+theorem not_memLp_compact_originSingularBlockSeries
+    {r α : ℝ} (hr : 0 < r) (hα : 0 < α) :
+    ¬ ∀ K : Set ℚ_[p], IsCompact K →
+      MemLp (originSingularBlockSeries p r α) (ENNReal.ofReal r)
+        ((padicHaar p).restrict K) :=
+  fun h ↦ not_memLp_originSingularBlockSeries_centralBall_zero p hr hα
+    (h (centralBall p 0) (isCompact_centralBall p 0))
+
 end OriginCounterexample
 
 /-! ### Central Block Banach Space $\mathfrak{B}_{r,\alpha}(\mathbb{Q}_p)$ -/
@@ -964,6 +982,7 @@ instance instIsScalarTower (r α : ℝ) : IsScalarTower ℝ ℂ (CentralBlockSpa
 
 /-- Constructor lifting a function $f$ satisfying `MemCentralBlock p r α f` to
 `CentralBlockSpace p r α`. -/
+@[expose]
 noncomputable def ofFn {r α : ℝ} (f : ℚ_[p] → ℂ) (hf : MemCentralBlock p r α f) :
     CentralBlockSpace p r α :=
   ⟨AEEqFun.mk f hf.1, (eCentralBlockNorm_congr_ae p (AEEqFun.coeFn_mk f hf.1)).trans_lt hf.2⟩

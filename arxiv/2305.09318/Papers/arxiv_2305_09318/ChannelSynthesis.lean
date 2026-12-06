@@ -35,9 +35,9 @@ achievability proof of Section IV.
 ## Source correspondence
 
 In `main.tex`:
-- Section III, Lemma 2 (`\label{lem:csc}`, lines 358–366):
+- Section III, Lemma 2 (lines 358–366):
   `sum_channelJointPMF_localBlock_mul_infoDensity` through `tendsto_localSynthesisExpectedTV_zero`.
-- Section IV, Equations (6)–(7) (`\label{eq:tv-barpq}`, lines 447–481):
+- Section IV, Equations (2)–(3) (lines 447–481):
   `expect_localSynthesisExpectedTV_le_of_rate`, `tendsto_expect_localSynthesisExpectedTV_zero`.
 
 ## Formalization Notes
@@ -367,7 +367,7 @@ private lemma sum_typical_localBlock_l1_le [Fintype U] {n M : ℕ} [NeZero M]
         (C_pmf c).toReal * ((M : ℝ)⁻¹ ^ 2 * (∑ j : Fin M, g (c j)) ^ 2) =
           (M : ℝ)⁻¹ ^ 2 * ((C_pmf c).toReal * (∑ j : Fin M, g (c j)) ^ 2) := fun _ ↦ by ring
     simp_rw [hfactor, ← Finset.mul_sum]
-    rw [show C_pmf = PMF.pi (fun _ : Fin M ↦ pₙ) from rfl,
+    rw [show C_pmf = PMF.pi (fun _ : Fin M ↦ pₙ) from localCodebookEnsemble_def P_U w,
       sum_pi_centered_sq_family (fun _ : Fin M ↦ pₙ) (g := fun _ ↦ g) (fun _ ↦ hg_mean)]
     simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
     rw [sq, mul_assoc, inv_mul_cancel_left₀ hM_pos.ne']
@@ -476,8 +476,9 @@ theorem localSynthesisExpectedTV_le [Fintype U] [Fintype V] [Fintype W] {n M : �
         rw [mul_comm (C_pmf c).toReal (M : ℝ)⁻¹, mul_assoc, Finset.mul_sum]
       simp_rw [h1]; rw [← Finset.mul_sum, Finset.sum_comm]
       have hj : ∀ j : Fin M,
-          (∑ c : Fin M → (Fin n → U), (C_pmf c).toReal * W₂ (c j) v) = q₂ v := fun j ↦
-        sum_pi_eval_mul_family (fun _ : Fin M ↦ pₙ) (fun u ↦ W₂ u v) j
+          (∑ c : Fin M → (Fin n → U), (C_pmf c).toReal * W₂ (c j) v) = q₂ v := fun j ↦ by
+        rw [show C_pmf = PMF.pi (fun _ : Fin M ↦ pₙ) from localCodebookEnsemble_def P_U w]
+        exact sum_pi_eval_mul_family (fun _ : Fin M ↦ pₙ) (fun u ↦ W₂ u v) j
       simp_rw [hj]
       rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
         inv_mul_cancel_left₀ hM_pos.ne']

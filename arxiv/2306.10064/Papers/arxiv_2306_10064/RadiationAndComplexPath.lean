@@ -47,8 +47,9 @@ filtering under standard Lean axioms.
   (`hasExteriorRayDecay_def`, `hasExteriorRayDecay_iff_pos`,
   `hasExteriorRayDecay_neg_star_star_iff`, `hasExteriorRayDecay_neg_star_of_re_eq_zero`,
   `not_hasExteriorRayDecay_neg_of_re_eq_zero`), `evanescent_sweep_decay`,
-  `shearLeaky_sweep_decay`, `fullyLeaky_sweep_decay`, `incoming_sweep_decay_conj`, and
-  `IsAdmissiblePhysicalMode` (`isAdmissiblePhysicalMode_def`, `isAdmissiblePhysicalMode_iff`).
+  `shearLeaky_sweep_decay`, `shearLeaky_sweep_decay_of_dispersion`, `fullyLeaky_sweep_decay`,
+  `incoming_sweep_decay_conj`, and `IsAdmissiblePhysicalMode` (`isAdmissiblePhysicalMode_def`,
+  `isAdmissiblePhysicalMode_iff`).
 
 ## Source correspondence
 
@@ -702,6 +703,11 @@ private lemma decay_cond_ten_of_imag {α : ℝ} (hα : 0 < α) :
     0 < (Complex.I * (α : ℂ)).re * (10 : ℂ).im + (Complex.I * (α : ℂ)).im * (10 : ℂ).re := by
   simp only [Complex.mul_re, Complex.mul_im, Complex.I_re, Complex.I_im,
     Complex.ofReal_re, Complex.ofReal_im]; norm_num; linarith
+private lemma decay_cond_ten_of_im_pos {ky : ℂ} (hky : 0 < ky.im) :
+    0 < ky.re * (10 : ℂ).im + ky.im * (10 : ℂ).re := by
+  have him : (10 : ℂ).im = 0 := by norm_num
+  have hre : (10 : ℂ).re = 10 := by norm_num
+  rw [him, hre]; linarith
 private lemma decay_cond_tenI_of_re_pos {ky : ℂ} (hky : 0 < ky.re) :
     0 < ky.re * (10 * Complex.I).im + ky.im * (10 * Complex.I).re := by
   have him : (10 * Complex.I).im = 10 := by norm_num
@@ -716,12 +722,29 @@ theorem evanescent_sweep_decay (d : ℝ) {αl αt : ℝ} (hαl : 0 < αl) (hαt 
   ⟨(hasExteriorRayDecay_iff_pos _ _ _).mpr (decay_cond_ten_of_imag hαl),
     (hasExteriorRayDecay_iff_pos _ _ _).mpr (decay_cond_ten_of_imag hαt)⟩
 /-- Exponential decay of longitudinal and shear partial waves for `(ζ_φ, ζ_ψ) = (10, 10 i)` when
-`k_{y_l} = i α_l` (`0 < α_l`) and `0 < Re(k_{y_t})`. -/
-theorem shearLeaky_sweep_decay (d : ℝ) {αl : ℝ} {kyt : ℂ} (hαl : 0 < αl) (hkyt : 0 < kyt.re) :
-    HasExteriorRayDecay d (Complex.I * (αl : ℂ)) 10 ∧
-      HasExteriorRayDecay d kyt (10 * Complex.I) :=
-  ⟨(hasExteriorRayDecay_iff_pos _ _ _).mpr (decay_cond_ten_of_imag hαl),
+`0 < Im(k_{y_l})` and `0 < Re(k_{y_t})`. -/
+theorem shearLeaky_sweep_decay (d : ℝ) {kyl kyt : ℂ} (hkyl : 0 < kyl.im) (hkyt : 0 < kyt.re) :
+    HasExteriorRayDecay d kyl 10 ∧ HasExteriorRayDecay d kyt (10 * Complex.I) :=
+  ⟨(hasExteriorRayDecay_iff_pos _ _ _).mpr (decay_cond_ten_of_im_pos hkyl),
     (hasExteriorRayDecay_iff_pos _ _ _).mpr (decay_cond_tenI_of_re_pos hkyt)⟩
+/-- Dispersion compatibility for an attenuating shear-leaky mode (`0 < Re(k_x)`, `0 < Im(k_x)`):
+when `IsDispersionWavenumbers m ω k_x k_{y_l} k_{y_t}` holds with `0 < Im(k_{y_l})` and
+`0 < Re(k_{y_t})`, the evanescent longitudinal wavenumber necessarily has nonzero negative real
+part (`Re(k_{y_l}) < 0`), the outgoing shear wavenumber has `Im(k_{y_t}) < 0`, and both partial
+waves decay along the `(10, 10 i)` sweep. -/
+theorem shearLeaky_sweep_decay_of_dispersion (m : ElasticMedium) (omega d : ℝ) {kx kyl kyt : ℂ}
+    (hdisp : IsDispersionWavenumbers m omega kx kyl kyt)
+    (hkx_re : 0 < kx.re) (hkx_im : 0 < kx.im)
+    (hkyl : 0 < kyl.im) (hkyt : 0 < kyt.re) :
+    kyl.re < 0 ∧ kyt.im < 0 ∧
+      HasExteriorRayDecay d kyl 10 ∧ HasExteriorRayDecay d kyt (10 * Complex.I) := by
+  rw [isDispersionWavenumbers_iff] at hdisp
+  have hmul : kyl.re * kyl.im = -(kx.re * kx.im) :=
+    re_mul_im_eq_neg_of_sq_eq_real_sq_sub hdisp.1
+  have hre_neg : kyl.re < 0 := by nlinarith
+  have him_neg : kyt.im < 0 :=
+    im_transverse_neg_of_forward_attenuating_outgoing hdisp.2 hkx_re hkx_im hkyt
+  exact ⟨hre_neg, him_neg, shearLeaky_sweep_decay d hkyl hkyt⟩
 /-- Exponential decay of longitudinal and shear partial waves for `(ζ_φ, ζ_ψ) = (10 i, 10 i)` when
 `0 < Re(k_{y_l})` and `0 < Re(k_{y_t})`. -/
 theorem fullyLeaky_sweep_decay (d : ℝ) {kyl kyt : ℂ} (hkyl : 0 < kyl.re) (hkyt : 0 < kyt.re) :

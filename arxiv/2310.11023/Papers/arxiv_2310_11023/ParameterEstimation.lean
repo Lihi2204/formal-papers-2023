@@ -94,7 +94,7 @@ Generalized Lattice Market* (`arXiv:2310.11023v1`).
 None.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory
 open scoped ENNReal ProbabilityTheory
@@ -105,6 +105,7 @@ section MovementFactorEstimators
 
 /-- Geometric-mean estimator $\widehat{u}_i = (\prod_{j=1}^{k^+} (1 + x_i^+(j)))^{1/k^+} - 1$ for
 the upward movement factor of an asset from $k^+$ positive return observations. -/
+@[expose]
 noncomputable def estUpFactor {kPos : ℕ} (xPos : Fin kPos → ℝ) : ℝ :=
   (∏ j : Fin kPos, (1 + xPos j)) ^ ((1 : ℝ) / kPos) - 1
 
@@ -115,6 +116,7 @@ theorem estUpFactor_def {kPos : ℕ} (xPos : Fin kPos → ℝ) :
 
 /-- Geometric-mean estimator $\widehat{d}_i = (\prod_{j=1}^{k^-} (1 + x_i^-(j)))^{1/k^-} - 1$ for
 the downward movement factor of an asset from $k^-$ negative return observations. -/
+@[expose]
 noncomputable def estDownFactor {kNeg : ℕ} (xNeg : Fin kNeg → ℝ) : ℝ :=
   (∏ j : Fin kNeg, (1 + xNeg j)) ^ ((1 : ℝ) / kNeg) - 1
 
@@ -240,6 +242,7 @@ section SampleCorrelationMatrix
 
 /-- Sample mean $\bar{x} = \frac{1}{l} \sum_{r=0}^{l-1} x_r$ of a historical return series of
 length $l$. -/
+@[expose]
 noncomputable def sampleMean {l : ℕ} (x : Fin l → ℝ) : ℝ :=
   (∑ r : Fin l, x r) / l
 
@@ -249,6 +252,7 @@ theorem sampleMean_def {l : ℕ} (x : Fin l → ℝ) :
   rfl
 
 /-- Centered sum of squares $\sum_{r=0}^{l-1} (x_r - \bar{x})^2$ of a return series. -/
+@[expose]
 noncomputable def sampleCenteredSqSum {l : ℕ} (x : Fin l → ℝ) : ℝ :=
   ∑ r : Fin l, (x r - sampleMean x) ^ 2
 
@@ -259,6 +263,7 @@ theorem sampleCenteredSqSum_def {l : ℕ} (x : Fin l → ℝ) :
 
 /-- Sample centered cross-product sum $\sum_{r=0}^{l-1} (x_r - \bar{x})(y_r - \bar{y})$ of two
 return series. -/
+@[expose]
 noncomputable def sampleCovSum {l : ℕ} (x y : Fin l → ℝ) : ℝ :=
   ∑ r : Fin l, (x r - sampleMean x) * (y r - sampleMean y)
 
@@ -271,6 +276,7 @@ theorem sampleCovSum_def {l : ℕ} (x y : Fin l → ℝ) :
 $\mathrm{corr}(x, y) = \frac{\sum_r (x_r - \bar{x})(y_r - \bar{y})}
 {\sqrt{(\sum_r (x_r - \bar{x})^2)(\sum_r (y_r - \bar{y})^2)}}$ (defaulting to $0$ when either
 series has zero sample variance). -/
+@[expose]
 noncomputable def sampleCorr {l : ℕ} (x y : Fin l → ℝ) : ℝ :=
   sampleCovSum x y / Real.sqrt (sampleCenteredSqSum x * sampleCenteredSqSum y)
 
@@ -319,6 +325,7 @@ theorem abs_sampleCorr_le_one {l : ℕ} (x y : Fin l → ℝ) :
 /-- Estimated cross-asset correlation matrix $\widehat{\Gamma}$ with zero diagonal entries
 $\widehat{\Gamma}_{i,i} = 0$ and off-diagonal sample correlations
 $\widehat{\Gamma}_{i,j} = \mathrm{corr}(x_i^*, x_j^*)$ for $i \ne j$. -/
+@[expose]
 noncomputable def estCorrMatrix {n l : ℕ} (xHist : Fin n → Fin l → ℝ) :
     Matrix (Fin n) (Fin n) ℝ :=
   Matrix.of fun i j ↦ if i = j then 0 else sampleCorr (xHist i) (xHist j)
@@ -361,6 +368,7 @@ section ResponseAndMarkovPolyhedron
 
 /-- Normalized response variable $Y_i(k) = (X_i(k) - d_i) / (u_i - d_i)$ for asset $i$ at
 stage $k$. -/
+@[expose]
 noncomputable def responseVar {n m : ℕ} (cfg : LatticeConfig n m) {Ω : Type*}
     (X : Fin n → ℕ → Ω → ℝ) (i : Fin n) (k : ℕ) (ω : Ω) : ℝ :=
   (X i k ω - cfg.d i) / (cfg.u i - cfg.d i)
@@ -381,13 +389,14 @@ theorem responseVar_apply {n m : ℕ} (cfg : LatticeConfig n m) {Ω : Type*}
 \Phi_{i,0} + \sum_{j=1}^m \Phi_{i,j} X_i(k-j) + \sum_{\ell=1}^n \Gamma_{i,\ell} X_\ell(k-1)$
 almost surely for a generalized lattice process. -/
 theorem condExp_responseVar_eq {n m : ℕ} [NeZero m] (cfg : LatticeConfig n m)
-    {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
+    {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
     (X : Fin n → ℕ → Ω → ℝ)
     (hbounds : InMovementBounds cfg) (hproc : IsGeneralizedLatticeProcess cfg μ X)
     (i : Fin n) (k : ℕ) :
     μ[responseVar cfg X i k | historySigma cfg X k] =ᵐ[μ]
       fun ω ↦ condUpProb cfg (pastHistory cfg X k ω) i := by
-  obtain ⟨_, hbin, hcond⟩ := (isGeneralizedLatticeProcess_iff cfg μ X).mp hproc
+  have hcond := hproc.condExp_historySigma i k
+  obtain ⟨_, hbin, -⟩ := (isGeneralizedLatticeProcess_iff cfg μ X).mp hproc
   let A : Set Ω := {ω | X i k ω = cfg.u i}
   have hud : cfg.u i - cfg.d i ≠ 0 := (hbounds.u_sub_d_pos i).ne'
   have h_ae : responseVar cfg X i k =ᵐ[μ] A.indicator (1 : Ω → ℝ) := by
@@ -400,11 +409,12 @@ theorem condExp_responseVar_eq {n m : ℕ} [NeZero m] (cfg : LatticeConfig n m)
         simp only [A, Set.mem_ofPred_eq, hd]
         exact (hbounds.u_ne_d i).symm
       rw [hd, sub_self, zero_div, Set.indicator_of_notMem hnmem]
-  exact (condExp_congr_ae h_ae).trans (hcond i k)
+  exact (condExp_congr_ae h_ae).trans hcond
 
 /-- Binarization map
 $x_i(j) = u_i \mathbb{1}_{\{x_i^*(j) \ge 0\}} + d_i \mathbb{1}_{\{x_i^*(j) < 0\}}$
 converting a realized return $x$ into $\{u, d\}$. -/
+@[expose]
 noncomputable def binarizeReturn (u d x : ℝ) : ℝ :=
   if 0 ≤ x then u else d
 
@@ -427,6 +437,7 @@ theorem binarizeReturn_eq_u_or_d (u d x : ℝ) :
   · exact Or.inr rfl
 
 /-- Historical normalized response value $y_i(k) = (x_i(k) - d_i) / (u_i - d_i)$. -/
+@[expose]
 noncomputable def histResponse (u d x : ℝ) : ℝ :=
   (x - d) / (u - d)
 
@@ -457,6 +468,7 @@ over $l$ chronologically ordered historical observations (`0` oldest to `l - 1` 
 for each target index $r \in \{0, \dots, l - m - 1\}$ (corresponding to stage $r + m$), the
 $j$-th lag ($0 \le j < m$, representing $1$-based lag $j + 1$) evaluates at index
 $r + m - (j + 1)$ and the cross-asset lag-$1$ term evaluates at index $r + m - 1$. -/
+@[expose]
 noncomputable def rssObjective {n m l : ℕ} (xBin : Fin n → Fin l → ℝ) (yResp : Fin l → ℝ)
     (γ : Fin n → ℝ) (i : Fin n) (φ : Fin (m + 1) → ℝ) : ℝ :=
   ∑ r : Fin (l - m),
@@ -487,6 +499,7 @@ theorem rssObjective_apply {n m l : ℕ} (xBin : Fin n → Fin l → ℝ) (yResp
 /-- Row-wise conditional upward return probability expression
 $\varphi_0 + \sum_{j=0}^{m-1} \varphi_{j+1} h_{i,j} + \sum_{\ell=0}^{n-1} \gamma_\ell h_{\ell,0}$
 evaluated on a lag-$m$ history $h : \mathrm{Fin}\, n \to \mathrm{Fin}\, m \to \mathbb{R}$. -/
+@[expose]
 noncomputable def rowCondProb {n m : ℕ} [NeZero m] (φ : Fin (m + 1) → ℝ) (γ : Fin n → ℝ)
     (h : Fin n → Fin m → ℝ) (i : Fin n) : ℝ :=
   φ 0 + ∑ j : Fin m, φ j.succ * h i j + ∑ ℓ : Fin n, γ ℓ * h ℓ 0
@@ -517,6 +530,7 @@ $|\varphi_0 - \frac{1}{2} + \frac{u_i + d_i}{2} \sum_{j=0}^{m-1} \varphi_{j+1} +
 \sum_{\ell=0}^{n-1} \frac{u_\ell + d_\ell}{2} \gamma_\ell| +
 \frac{u_i - d_i}{2} \sum_{j=0}^{m-1} |\varphi_{j+1}| +
 \sum_{\ell=0}^{n-1} \frac{u_\ell - d_\ell}{2} |\gamma_\ell|$. -/
+@[expose]
 noncomputable def polyhedronBound {n m : ℕ} (u d : Fin n → ℝ) (φ : Fin (m + 1) → ℝ)
     (γ : Fin n → ℝ) (i : Fin n) : ℝ :=
   |φ 0 - 1 / 2 + ((u i + d i) / 2) * ∑ j : Fin m, φ j.succ +
@@ -891,6 +905,7 @@ theorem hasBoundedCondProb_iff_polyhedronBound_of_diag_zero {n m : ℕ} [NeZero 
 
 /-- Joint convex polyhedron of Markov and cross-asset coefficients $(\varphi, \gamma) \in
 \mathbb{R}^{m+1} \times \mathbb{R}^n$ for asset $i$. -/
+@[expose]
 noncomputable def markovPolyhedronJoint {n : ℕ} (m : ℕ) (u d : Fin n → ℝ) (i : Fin n) :
     Set ((Fin (m + 1) → ℝ) × (Fin n → ℝ)) :=
   {p | polyhedronBound u d p.1 p.2 i ≤ 1 / 2}
@@ -908,6 +923,7 @@ theorem mem_markovPolyhedronJoint_iff {n : ℕ} (m : ℕ) (u d : Fin n → ℝ) 
 
 /-- Fixed-$\gamma$ slice of the Markov coefficient polyhedron in $\mathbb{R}^{m+1}$ for
 asset $i$. -/
+@[expose]
 noncomputable def markovPolyhedronSlice {n : ℕ} (m : ℕ) (u d : Fin n → ℝ) (γ : Fin n → ℝ)
     (i : Fin n) : Set (Fin (m + 1) → ℝ) :=
   {φ | polyhedronBound u d φ γ i ≤ 1 / 2}

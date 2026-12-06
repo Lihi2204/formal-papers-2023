@@ -1337,4 +1337,7 @@ theorem exists_isZFModel_satisfiesKonigRayChoice_and_coloring_principles {k : �
   exact ⟨Set.univ, hM, hcac, hK, h12.mp hK, h13.mp hK, h14.mp hK, h15.mp hK, h16.mp hK,
     h17.mp hK⟩
 
+attribute [nolint defsWithUnderscore]
+  h11Tp h11Tpp h11Verts h11Edges h11DegFormula h11PhiFormula
+
 end Papers.arxiv_2309_06116

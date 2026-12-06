@@ -86,7 +86,7 @@ q - p)^2 / ((p - 1) n + ε (n / q - p))` (`sharpnessShift`):
     `Papers.«arxiv-2309.07274».integral_pLaplaceVec_sharpnessGrad_eq`.
   * Line 273 (`(p - 1) q n / (n - p q - ℓ q) = (p - 1) q n / (n - p q) + ε`):
     `Papers.«arxiv-2309.07274».critExponent_with_shift_eq`.
-  * Lemma 3, `\label{blowup}` (lines 251–256, 275–280), and Theorem 1 `\label{main}` line 68:
+  * Lemma 3, Eq. (8) (lines 251–256, 275–280), and Theorem 1 (line 68):
     `Papers.«arxiv-2309.07274».not_memLp_sharpnessProfile`,
     `Papers.«arxiv-2309.07274».memLp_sharpnessGrad_iff`,
     `Papers.«arxiv-2309.07274».exists_sharpnessSol_w1p0`,
@@ -105,6 +105,7 @@ namespace Papers.arxiv_2309_07274
 /-! ### 1. Euclidean unit ball and radial sharpness parameters -/
 section Parameters
 /-- The open Euclidean unit ball `B(0, 1) ⊆ ℝ^n` as an element of `Opens`. -/
+@[nolint defsWithUnderscore]
 def euclideanUnitBall (n : ℕ) : Opens (EuclideanSpace ℝ (Fin n)) := ⟨ball 0 1, isOpen_ball⟩
 /-- Definitional unfolding of `euclideanUnitBall n`. -/
 theorem euclideanUnitBall_def (n : ℕ) : euclideanUnitBall n = ⟨ball 0 1, isOpen_ball⟩ := by rfl
@@ -119,6 +120,7 @@ theorem nonempty_euclideanUnitBall (n : ℕ) :
     (euclideanUnitBall n : Set (EuclideanSpace ℝ (Fin n))).Nonempty :=
   nonempty_ball.mpr zero_lt_one
 /-- The positive radial exponent shift `ℓ = ε (n / q - p)^2 / ((p - 1) n + ε (n / q - p))`. -/
+@[nolint defsWithUnderscore]
 def sharpnessShift (n : ℕ) (p q ε : ℝ) : ℝ :=
   ε * ((n : ℝ) / q - p) ^ 2 / ((p - 1) * (n : ℝ) + ε * ((n : ℝ) / q - p))
 /-- Definitional formula for `sharpnessShift n p q ε`. -/
@@ -166,6 +168,7 @@ theorem critExponent_with_shift_eq {n : ℕ} {p q ε : ℝ} (hp1 : 1 < p) (hq0 :
   rw [sub_sharpnessShift_mul_eq hp1 hq0 hqn hε, pPoissonCritExponent_def]
   field_simp [hq0.ne', hn0.ne', (sub_pos.mpr hp1).ne', (sub_pos.mpr hpq).ne', hden]
 /-- The negative radial power exponent `α = (p q - n + ℓ q) / ((p - 1) q)`. -/
+@[nolint defsWithUnderscore]
 def sharpnessExp (n : ℕ) (p q ε : ℝ) : ℝ :=
   (p * q - (n : ℝ) + sharpnessShift n p q ε * q) / ((p - 1) * q)
 /-- Definitional formula for `sharpnessExp n p q ε`. -/
@@ -187,6 +190,7 @@ theorem sharpnessExp_neg {n : ℕ} {p q ε : ℝ} (hp1 : 1 < p) (hq0 : 0 < q)
   exact div_neg_of_neg_of_pos (neg_neg_of_pos hn0)
     (add_pos (pPoissonCritExponent_pos hp1 hq0 hqn) hε)
 /-- The amplitude coefficient normalizing `sharpnessProfile` to solve the `p`-Poisson problem. -/
+@[nolint defsWithUnderscore]
 def sharpnessCoeff (n : ℕ) (p q ε : ℝ) : ℝ :=
   (p - 1) * q ^ (p / (p - 1)) /
     (((n : ℝ) * q - (n : ℝ) + sharpnessShift n p q ε * q) ^ (1 / (p - 1)) *
@@ -239,12 +243,14 @@ end Parameters
 /-! ### 2. Explicit radial source, singular profile, and formal gradient -/
 section RadialFunctions
 /-- The radial source function `f(x) = -‖x‖ ^ (sharpnessShift n p q ε - n / q)` on `ℝ^n`. -/
+@[nolint defsWithUnderscore]
 def sharpnessSource (n : ℕ) (p q ε : ℝ) (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   -‖x‖ ^ (sharpnessShift n p q ε - (n : ℝ) / q)
 /-- Definitional formula for `sharpnessSource n p q ε x`. -/
 theorem sharpnessSource_def (n : ℕ) (p q ε : ℝ) (x : EuclideanSpace ℝ (Fin n)) :
     sharpnessSource n p q ε x = -‖x‖ ^ (sharpnessShift n p q ε - (n : ℝ) / q) := by rfl
 /-- The singular radial profile `u(x) = sharpnessCoeff * (‖x‖ ^ sharpnessExp - 1)` (`0` at `0`). -/
+@[nolint defsWithUnderscore]
 def sharpnessProfile (n : ℕ) (p q ε : ℝ) (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   if x = 0 then 0 else sharpnessCoeff n p q ε * (‖x‖ ^ sharpnessExp n p q ε - 1)
 /-- Definitional formula for `sharpnessProfile n p q ε x`. -/
@@ -259,6 +265,7 @@ theorem sharpnessProfile_eq_zero_of_mem_sphere {n : ℕ} {p q ε : ℝ}
   have hx0 : x ≠ 0 := fun h ↦ by simp [h] at hnorm
   simp only [sharpnessProfile_def, hx0, ↓reduceIte, hnorm, Real.one_rpow, sub_self, mul_zero]
 /-- The formal radial gradient of `sharpnessProfile` on `ℝ^n` (`0` at `0`). -/
+@[nolint defsWithUnderscore]
 def sharpnessGrad (n : ℕ) (p q ε : ℝ) (x : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
   if x = 0 then 0
   else ((sharpnessCoeff n p q ε * sharpnessExp n p q ε) * ‖x‖ ^ (sharpnessExp n p q ε - 2)) • x

@@ -11,7 +11,7 @@ module
    See README.md. -/
 
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import Mathlib.Data.Complex.Basic
+public import Mathlib.Basic.Complex.Basic
 public import Mathlib.Order.Interval.Finset.Nat
 
 import Mathlib.Algebra.BigOperators.Ring.Finset
@@ -151,17 +151,32 @@ $$\bar{N} = \bar{\bar{N}} N_{\mathrm{BSG}}.$$
 * `Papers.arxiv_2302_02191.card_subgridPatternIndices_of_symmetric`: under PL-RB symmetry with
   per-RB cardinality $\bar{\bar{N}}$, the sub-grid view length is
   $\bar{N} = \bar{\bar{N}} N_{\mathrm{BSG}}$.
-* `Papers.arxiv_2302_02191.shiftPlrbIndices`: shifts a single-RB PL-RB index set into the $m$-th RB
-  by adding $168 m$.
+* `Papers.arxiv_2302_02191.shiftPlrbIndex`: translates a single-RB PL-RB linear index into RB
+  $r$ of an `nRB`-RB grid under the column-major linear indexing `reLinearIndex`.
+* `Papers.arxiv_2302_02191.shiftPlrbIndex_def`,
+  `Papers.arxiv_2302_02191.shiftPlrbIndex_reLinearIndex`,
+  `Papers.arxiv_2302_02191.shiftPlrbIndex_one_zero`,
+  `Papers.arxiv_2302_02191.shiftPlrbIndex_mem_resourceGridIndices`,
+  `Papers.arxiv_2302_02191.shiftPlrbIndex_injective`: coordinate translation, identity on RB $0$
+  for `nRB = 1`, grid inclusion, and injectivity for `shiftPlrbIndex`.
+* `Papers.arxiv_2302_02191.shiftPlrbIndices`: translates a single-RB PL-RB index set into the
+  $r$-th RB of an `nRB`-RB grid under `reLinearIndex`.
 * `Papers.arxiv_2302_02191.shiftPlrbIndices_def`: definitional unfolding of `shiftPlrbIndices`.
 * `Papers.arxiv_2302_02191.mem_shiftPlrbIndices`: membership characterization for
   `shiftPlrbIndices`.
-* `Papers.arxiv_2302_02191.card_shiftPlrbIndices`: shifting preserves PL-RB cardinality.
-* `Papers.arxiv_2302_02191.disjoint_shiftPlrbIndices`: shifted PL-RB index sets in distinct RBs are
-  disjoint whenever the base pattern lies in $\mathcal{I}_{\mathrm{RE}}(1) = \{1, \dots, 168\}$.
+* `Papers.arxiv_2302_02191.shiftPlrbIndices_subset_grid`: shifted PL-RB sets stay inside the
+  target grid $\mathcal{I}_{\mathrm{RE}}(N_{\mathrm{RB}})$.
+* `Papers.arxiv_2302_02191.card_shiftPlrbIndices`: translating into RB $r$ preserves PL-RB
+  cardinality for $0 < N_{\mathrm{RB}}$.
+* `Papers.arxiv_2302_02191.disjoint_shiftPlrbIndices`: translated PL-RB index sets in distinct
+  RBs $r_1 \ne r_2 < N_{\mathrm{RB}}$ are disjoint.
 * `Papers.arxiv_2302_02191.card_subgrid_shiftPlrbIndices`: concrete realization of the symmetric
-  sub-grid view-length identity $\bar{N} = \bar{\bar{N}} N_{\mathrm{BSG}}$ for shifted PL-RB
+  sub-grid view-length identity $\bar{N} = \bar{\bar{N}} N_{\mathrm{BSG}}$ for translated PL-RB
   patterns.
+* `Papers.arxiv_2302_02191.subgrid_shiftPlrbIndices_subset_grid`: grid inclusion for translated
+  sub-grid patterns.
+* `Papers.arxiv_2302_02191.subgrid_shiftPlrb_symbolColumnIndices`: translating a single-RB symbol
+  column across all RBs of a sub-grid recovers `symbolColumnIndices nBSG n`.
 * `Papers.arxiv_2302_02191.symbolColumnIndices`: the set of all $12 N_{\mathrm{RB}}$ RE linear
   indices in a fixed OFDM symbol column $n$ across $N_{\mathrm{RB}}$ RBs.
 * `Papers.arxiv_2302_02191.symbolColumnIndices_def`: definitional unfolding of
@@ -284,12 +299,15 @@ $$\bar{N} = \bar{\bar{N}} N_{\mathrm{BSG}}.$$
     = \mathcal{I}_{x, j}^\ell$ and PL-RB symmetric view-length formula
     $\bar{N} = \bar{\bar{N}} N_{\mathrm{BSG}}$: `subgridPatternIndices`,
     `card_subgridPatternIndices_eq_sum`, `card_subgridPatternIndices_of_symmetric`,
-    `shiftPlrbIndices`, `disjoint_shiftPlrbIndices`, `card_subgrid_shiftPlrbIndices`.
+    `shiftPlrbIndex`, `shiftPlrbIndices`, `shiftPlrbIndices_subset_grid`,
+    `disjoint_shiftPlrbIndices`, `card_subgrid_shiftPlrbIndices`,
+    `subgrid_shiftPlrbIndices_subset_grid`, `subgrid_shiftPlrb_symbolColumnIndices`.
 * Figures 1–2 and Section IV (Simulation Results, lines 95–122, 196, and 214):
-  * Traditional DM-RS structure (Figure 1, lines 95–100 and 125) versus Pattern 1 (Figure 2a, time
-    repetition concentrated in one OFDM symbol per view across all $24$ sub-carriers of
-    $N_{\mathrm{BSG}} = 2$ RBs): `dmrsPilotIndices`, `dmrsLayout`, `timeRepetitionLayout`,
-    `timeRepetitionPattern`, `timeRepetitionPattern_viewLength`,
+  * Traditional DM-RS structure (Figure 1, lines 95–100 and 125; modeled via two full reserved
+    OFDM symbol columns $n \in \{2, 9\}$ rather than Figure 1's comb-2 even-sub-carrier layout)
+    versus Pattern 1 (Figure 2a, time repetition concentrated in one OFDM symbol per view across
+    all $24$ sub-carriers of $N_{\mathrm{BSG}} = 2$ RBs): `dmrsPilotIndices`, `dmrsLayout`,
+    `timeRepetitionLayout`, `timeRepetitionPattern`, `timeRepetitionPattern_viewLength`,
     `timeRepetitionLayout_nRes_lt_dmrsLayout_nRes`,
     `dmrsLayout_nData_lt_timeRepetitionLayout_nData`.
   * Pattern 2 (Figure 2b, frequency repetition concentrated in two sub-carriers per view across all
@@ -314,6 +332,7 @@ namespace Papers.arxiv_2302_02191
 element (RE) at $0$-based (sub-carrier, OFDM symbol) coordinate $(m, n)$ in a resource grid of
 `nRB` resource blocks, where each resource block has $12$ sub-carriers vertically and $14$ OFDM
 symbols horizontally. -/
+@[nolint defsWithUnderscore]
 def reLinearIndex (nRB m n : ℕ) : ℕ := 12 * n * nRB + m + 1
 
 /-- Definitional expansion of `reLinearIndex`. -/
@@ -354,6 +373,7 @@ theorem reLinearIndex_injective {nRB m₁ n₁ m₂ n₂ : ℕ}
 /-- The finite set $\mathcal{I}_{\mathrm{RE}} = \{1, \dots, 168 N_{\mathrm{RB}}\}$ of all $1$-based
 resource element indices in a 3GPP NR resource grid of `nRB` resource blocks ($12 \times 14 = 168$
 REs per resource block). -/
+@[nolint defsWithUnderscore]
 def resourceGridIndices (nRB : ℕ) : Finset ℕ := Finset.Icc 1 (168 * nRB)
 
 /-- Definitional expansion of `resourceGridIndices`. -/
@@ -400,8 +420,12 @@ structure ResourceGridLayout where
   /-- Data and reserved resource element index sets partition the full resource grid. -/
   union_eq_grid : dataIndices ∪ resIndices = resourceGridIndices nRB
 
+attribute [nolint defsWithUnderscore]
+  ResourceGridLayout.nRB ResourceGridLayout.dataIndices ResourceGridLayout.resIndices
+
 /-- Number of data resource elements $N_{\mathrm{data}} = |\mathcal{I}_{\mathrm{data}}^\ell|$ in a
 resource grid layout. -/
+@[nolint defsWithUnderscore]
 def ResourceGridLayout.nData (L : ResourceGridLayout) : ℕ := L.dataIndices.card
 
 /-- Definitional expansion of `ResourceGridLayout.nData`. -/
@@ -410,6 +434,7 @@ theorem ResourceGridLayout.nData_def (L : ResourceGridLayout) :
 
 /-- Number of reserved resource elements $N_{\mathrm{res}} = |\mathcal{I}_{\mathrm{res}}^\ell|$ in a
 resource grid layout. -/
+@[nolint defsWithUnderscore]
 def ResourceGridLayout.nRes (L : ResourceGridLayout) : ℕ := L.resIndices.card
 
 /-- Definitional expansion of `ResourceGridLayout.nRes`. -/
@@ -460,8 +485,12 @@ structure CcaRepetitionPattern (L : ResourceGridLayout) where
   ($|\mathcal{I}_{\mathrm{d}}^\ell| = |\mathcal{I}_{\mathrm{s}}^\ell|$). -/
   card_dest_eq_card_source : destIndices.card = sourceIndices.card
 
+attribute [nolint defsWithUnderscore]
+  CcaRepetitionPattern.sourceIndices CcaRepetitionPattern.destIndices
+
 /-- The common view length $\bar{N} = |\mathcal{I}_{\mathrm{s}}^\ell| =
 |\mathcal{I}_{\mathrm{d}}^\ell|$ of a CCA repetition pattern. -/
+@[nolint defsWithUnderscore]
 def CcaRepetitionPattern.viewLength {L : ResourceGridLayout}
     (P : CcaRepetitionPattern L) : ℕ := P.sourceIndices.card
 
@@ -524,6 +553,7 @@ pairing `π : ℕ → ℕ` mapping destination indices in $\mathcal{I}_{\mathrm{
 corresponding source indices in $\mathcal{I}_{\mathrm{s}}^\ell$, and a transmit symbol assignment
 `x : ℕ → ℂ`, places `x (π idx)` at each destination resource element `idx ∈ P.destIndices` while
 leaving `x idx` unchanged everywhere else. -/
+@[nolint defsWithUnderscore]
 def repeatDataOnPattern {L : ResourceGridLayout} (P : CcaRepetitionPattern L)
     (π : ℕ → ℕ) (x : ℕ → ℂ) : ℕ → ℂ :=
   fun idx ↦ if idx ∈ P.destIndices then x (π idx) else x idx
@@ -580,6 +610,7 @@ non-common data resource elements outside the source TBC block $\mathfrak{B}_1^\
 partitioned into the vicinity regions of the two TBC blocks $\mathfrak{B}_1^\ell$ and
 $\mathfrak{B}_2^\ell$ for equalization by the CCA combiners $\mathbf{q}_{1\ell}^*$ and
 $\mathbf{q}_{2\ell}^*$. -/
+@[nolint defsWithUnderscore]
 def CcaRepetitionPattern.nonCommonDataIndices {L : ResourceGridLayout}
     (P : CcaRepetitionPattern L) : Finset ℕ :=
   L.dataIndices \ P.sourceIndices
@@ -633,6 +664,7 @@ theorem CcaRepetitionPattern.viewLength_add_vicinity_card_eq_nData {L : Resource
 /-- The sub-grid pattern index set $\mathcal{I}_{x, j}^\ell = \bigcup_{m \in [N_{\mathrm{BSG}}]}
 \mathcal{I}_{x, j}^{\ell, m}$ formed by taking the union of per-resource-block pattern index sets
 `rbSet m` across the `nBSG` resource blocks of a sub-grid. -/
+@[nolint defsWithUnderscore]
 def subgridPatternIndices (nBSG : ℕ) (rbSet : Fin nBSG → Finset ℕ) : Finset ℕ :=
   Finset.univ.biUnion rbSet
 
@@ -667,65 +699,158 @@ theorem card_subgridPatternIndices_of_symmetric {nBSG nPlrb : ℕ}
     (subgridPatternIndices nBSG rbSet).card = nPlrb * nBSG := by
   rw [card_subgridPatternIndices_eq_sum hdisj]; simp [hcard, mul_comm]
 
-/-- Shifts a single-RB per-layer resource block (PL-RB) index set `plrb` into the $m$-th resource
-block by adding the RB index offset $168 m$ to each element. -/
-def shiftPlrbIndices (m : ℕ) (plrb : Finset ℕ) : Finset ℕ :=
-  plrb.map ⟨fun i ↦ 168 * m + i, fun _ _ h ↦ Nat.add_left_cancel h⟩
+/-- Translates a single-RB per-layer resource block (PL-RB) linear index `i` (with
+$1 \le i \le 168$, encoding local coordinate
+$(m_0, n) = ((i - 1) \bmod 12, \lfloor (i - 1) / 12 \rfloor)$)
+into the $r$-th resource block ($0 \le r < N_{\mathrm{RB}}$) of a resource grid of `nRB` resource
+blocks under the column-major linear indexing `reLinearIndex nRB (12 * r + m₀) n`. -/
+@[nolint defsWithUnderscore]
+def shiftPlrbIndex (nRB r i : ℕ) : ℕ :=
+  reLinearIndex nRB (12 * r + (i - 1) % 12) ((i - 1) / 12)
+
+/-- Definitional expansion of `shiftPlrbIndex`. -/
+theorem shiftPlrbIndex_def (nRB r i : ℕ) :
+    shiftPlrbIndex nRB r i =
+      reLinearIndex nRB (12 * r + (i - 1) % 12) ((i - 1) / 12) := by rfl
+
+/-- On a single-RB local coordinate $(m_0, n)$ with $m_0 < 12$, `shiftPlrbIndex` translates
+`reLinearIndex 1 m₀ n` into RB $r$ at global coordinate $(12 r + m_0, n)$. -/
+theorem shiftPlrbIndex_reLinearIndex {nRB r m₀ n : ℕ} (hm₀ : m₀ < 12) :
+    shiftPlrbIndex nRB r (reLinearIndex 1 m₀ n) = reLinearIndex nRB (12 * r + m₀) n := by
+  simp only [shiftPlrbIndex_def, reLinearIndex_def]
+  have h1 : 12 * n * 1 + m₀ + 1 - 1 = m₀ + 12 * n := by omega
+  rw [h1, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hm₀,
+    Nat.add_mul_div_left _ _ (by decide : 0 < 12), Nat.div_eq_of_lt hm₀, zero_add]
+
+/-- Translating a valid index $i \ge 1$ into RB $0$ of a $1$-RB grid is the identity. -/
+theorem shiftPlrbIndex_one_zero {i : ℕ} (hi : 1 ≤ i) :
+    shiftPlrbIndex 1 0 i = i := by
+  rw [shiftPlrbIndex_def, reLinearIndex_def]
+  omega
+
+/-- Translating a single-RB index $i \in \mathcal{I}_{\mathrm{RE}}(1)$ into RB $r < N_{\mathrm{RB}}$
+lands inside $\mathcal{I}_{\mathrm{RE}}(N_{\mathrm{RB}})$. -/
+theorem shiftPlrbIndex_mem_resourceGridIndices {nRB r i : ℕ} (hr : r < nRB)
+    (hi : i ∈ resourceGridIndices 1) :
+    shiftPlrbIndex nRB r i ∈ resourceGridIndices nRB := by
+  rw [mem_resourceGridIndices] at hi
+  rw [shiftPlrbIndex_def]
+  apply reLinearIndex_mem_resourceGridIndices
+  · have hmod : (i - 1) % 12 < 12 := Nat.mod_lt _ (by decide)
+    omega
+  · omega
+
+/-- For `0 < nRB`, `shiftPlrbIndex nRB r` is injective on indices $i \ge 1$. -/
+theorem shiftPlrbIndex_injective {nRB r : ℕ} (hn : 0 < nRB) {i₁ i₂ : ℕ}
+    (h₁ : 1 ≤ i₁) (h₂ : 1 ≤ i₂)
+    (heq : shiftPlrbIndex nRB r i₁ = shiftPlrbIndex nRB r i₂) :
+    i₁ = i₂ := by
+  rw [shiftPlrbIndex_def, shiftPlrbIndex_def, reLinearIndex_def, reLinearIndex_def] at heq
+  have hm₁ : (i₁ - 1) % 12 < 12 := Nat.mod_lt _ (by decide)
+  have hm₂ : (i₂ - 1) % 12 < 12 := Nat.mod_lt _ (by decide)
+  have heq' : 12 * ((i₁ - 1) / 12 * nRB) + (i₁ - 1) % 12 =
+      12 * ((i₂ - 1) / 12 * nRB) + (i₂ - 1) % 12 := by
+    have hmul₁ : 12 * ((i₁ - 1) / 12) * nRB = 12 * ((i₁ - 1) / 12 * nRB) := Nat.mul_assoc _ _ _
+    have hmul₂ : 12 * ((i₂ - 1) / 12) * nRB = 12 * ((i₂ - 1) / 12 * nRB) := Nat.mul_assoc _ _ _
+    omega
+  have hmod : (i₁ - 1) % 12 = (i₂ - 1) % 12 := by omega
+  have hmul : (i₁ - 1) / 12 * nRB = (i₂ - 1) / 12 * nRB := by omega
+  have hdiv : (i₁ - 1) / 12 = (i₂ - 1) / 12 := Nat.eq_of_mul_eq_mul_right hn hmul
+  omega
+
+/-- Shifts a single-RB per-layer resource block (PL-RB) index set `plrb` into the $r$-th resource
+block ($0 \le r < N_{\mathrm{RB}}$) of a resource grid of `nRB` resource blocks under the
+column-major linear indexing `reLinearIndex`. -/
+@[nolint defsWithUnderscore]
+def shiftPlrbIndices (nRB r : ℕ) (plrb : Finset ℕ) : Finset ℕ :=
+  plrb.image (shiftPlrbIndex nRB r)
 
 /-- Definitional expansion of `shiftPlrbIndices`. -/
-theorem shiftPlrbIndices_def (m : ℕ) (plrb : Finset ℕ) :
-    shiftPlrbIndices m plrb =
-      plrb.map ⟨fun i ↦ 168 * m + i, fun _ _ h ↦ Nat.add_left_cancel h⟩ := by rfl
+theorem shiftPlrbIndices_def (nRB r : ℕ) (plrb : Finset ℕ) :
+    shiftPlrbIndices nRB r plrb = plrb.image (shiftPlrbIndex nRB r) := by rfl
 
-/-- Membership in `shiftPlrbIndices m plrb` holds iff the index is of the form $168 m + i$ for some
-$i \in \mathrm{plrb}$. -/
+/-- Membership in `shiftPlrbIndices nRB r plrb` holds iff the index is `shiftPlrbIndex nRB r i`
+for some $i \in \mathrm{plrb}$. -/
 @[simp, grind =]
-theorem mem_shiftPlrbIndices {m : ℕ} {plrb : Finset ℕ} {j : ℕ} :
-    j ∈ shiftPlrbIndices m plrb ↔ ∃ i ∈ plrb, 168 * m + i = j := by
-  rw [shiftPlrbIndices_def, Finset.mem_map]; rfl
+theorem mem_shiftPlrbIndices {nRB r : ℕ} {plrb : Finset ℕ} {j : ℕ} :
+    j ∈ shiftPlrbIndices nRB r plrb ↔ ∃ i ∈ plrb, shiftPlrbIndex nRB r i = j := by
+  rw [shiftPlrbIndices_def, Finset.mem_image]
 
-/-- Shifting a PL-RB index set into the $m$-th resource block preserves its cardinality
-$\bar{\bar{N}}$. -/
-@[simp, grind =]
-theorem card_shiftPlrbIndices (m : ℕ) (plrb : Finset ℕ) :
-    (shiftPlrbIndices m plrb).card = plrb.card := by
-  rw [shiftPlrbIndices_def, Finset.card_map]
-
-/-- If a base PL-RB index set `plrb` lies within the single-RB index range
-$\mathcal{I}_{\mathrm{RE}}(1) = \{1, \dots, 168\}$, then its shifts into distinct resource blocks
-$m_1 \ne m_2$ are disjoint. -/
-theorem disjoint_shiftPlrbIndices {m₁ m₂ : ℕ} (hne : m₁ ≠ m₂) {plrb : Finset ℕ}
+/-- Any single-RB pattern `plrb ⊆ resourceGridIndices 1` shifted into RB $r < N_{\mathrm{RB}}$ lies
+within `resourceGridIndices nRB`. -/
+theorem shiftPlrbIndices_subset_grid {nRB r : ℕ} (hr : r < nRB) {plrb : Finset ℕ}
     (hsub : plrb ⊆ resourceGridIndices 1) :
-    Disjoint (shiftPlrbIndices m₁ plrb) (shiftPlrbIndices m₂ plrb) := by
+    shiftPlrbIndices nRB r plrb ⊆ resourceGridIndices nRB := by
+  intro j hj
+  rw [mem_shiftPlrbIndices] at hj
+  rcases hj with ⟨i, hi, rfl⟩
+  exact shiftPlrbIndex_mem_resourceGridIndices hr (hsub hi)
+
+/-- For `0 < nRB`, shifting a single-RB PL-RB index set `plrb ⊆ resourceGridIndices 1` into the
+$r$-th resource block preserves its cardinality $\bar{\bar{N}}$. -/
+theorem card_shiftPlrbIndices {nRB r : ℕ} (hn : 0 < nRB) {plrb : Finset ℕ}
+    (hsub : plrb ⊆ resourceGridIndices 1) :
+    (shiftPlrbIndices nRB r plrb).card = plrb.card := by
+  rw [shiftPlrbIndices_def]
+  refine Finset.card_image_of_injOn fun i₁ hi₁ i₂ hi₂ heq ↦ ?_
+  have h1 := (mem_resourceGridIndices.mp (hsub hi₁)).1
+  have h2 := (mem_resourceGridIndices.mp (hsub hi₂)).1
+  exact shiftPlrbIndex_injective hn h1 h2 heq
+
+/-- Translations of any PL-RB index sets `plrb₁, plrb₂` into distinct resource blocks
+$r_1 \ne r_2 < N_{\mathrm{RB}}$ under `shiftPlrbIndices` are disjoint. -/
+theorem disjoint_shiftPlrbIndices {nRB r₁ r₂ : ℕ} (hr₁ : r₁ < nRB) (hr₂ : r₂ < nRB)
+    (hne : r₁ ≠ r₂) (plrb₁ plrb₂ : Finset ℕ) :
+    Disjoint (shiftPlrbIndices nRB r₁ plrb₁) (shiftPlrbIndices nRB r₂ plrb₂) := by
   rw [Finset.disjoint_left]
   intro j hj₁ hj₂
   rw [mem_shiftPlrbIndices] at hj₁ hj₂
-  rcases hj₁ with ⟨i₁, hi₁, rfl⟩
-  rcases hj₂ with ⟨i₂, hi₂, heq⟩
-  have h1 := mem_resourceGridIndices.mp (hsub hi₁)
-  have h2 := mem_resourceGridIndices.mp (hsub hi₂)
+  rcases hj₁ with ⟨i₁, _, rfl⟩
+  rcases hj₂ with ⟨i₂, _, heq⟩
+  have hmod₁ : (i₁ - 1) % 12 < 12 := Nat.mod_lt _ (by decide)
+  have hmod₂ : (i₂ - 1) % 12 < 12 := Nat.mod_lt _ (by decide)
+  have hm₁ : 12 * r₁ + (i₁ - 1) % 12 < 12 * nRB := by omega
+  have hm₂ : 12 * r₂ + (i₂ - 1) % 12 < 12 * nRB := by omega
+  have hinj := reLinearIndex_injective hm₁ hm₂ heq.symm
   apply hne; omega
 
 /-- Concrete realization of the symmetric PL-RB sub-grid view-length equation
-$\bar{N} = \bar{\bar{N}} N_{\mathrm{BSG}}$: replicating a single-RB pattern
-$\mathrm{plrb} \subseteq \mathcal{I}_{\mathrm{RE}}(1)$ of cardinality $\bar{\bar{N}}$ across `nBSG`
-resource blocks yields a sub-grid pattern of total cardinality
-$|\mathrm{plrb}| \cdot N_{\mathrm{BSG}}$. -/
+$\bar{N} = \bar{\bar{N}} N_{\mathrm{BSG}}$ under column-major linear indexing: translating a
+single-RB pattern $\mathrm{plrb} \subseteq \mathcal{I}_{\mathrm{RE}}(1)$ of cardinality
+$\bar{\bar{N}}$ across the `nBSG` resource blocks of a sub-grid yields a sub-grid pattern of total
+cardinality $|\mathrm{plrb}| \cdot N_{\mathrm{BSG}}$. -/
 theorem card_subgrid_shiftPlrbIndices (nBSG : ℕ) {plrb : Finset ℕ}
     (hsub : plrb ⊆ resourceGridIndices 1) :
-    (subgridPatternIndices nBSG (fun m : Fin nBSG ↦ shiftPlrbIndices m.val plrb)).card =
+    (subgridPatternIndices nBSG
+      (fun r : Fin nBSG ↦ shiftPlrbIndices nBSG r.val plrb)).card =
       plrb.card * nBSG := by
-  apply card_subgridPatternIndices_of_symmetric
-  · intro m₁ m₂ hne
-    exact disjoint_shiftPlrbIndices (Fin.val_ne_of_ne hne) hsub
-  · intro m
-    exact card_shiftPlrbIndices m.val plrb
+  cases nBSG with
+  | zero =>
+    simp [subgridPatternIndices]
+  | succ k =>
+    apply card_subgridPatternIndices_of_symmetric
+    · intro r₁ r₂ hne
+      exact disjoint_shiftPlrbIndices r₁.isLt r₂.isLt (Fin.val_ne_of_ne hne) plrb plrb
+    · intro r
+      exact card_shiftPlrbIndices (Nat.succ_pos k) hsub
+
+/-- Translating a single-RB pattern `plrb ⊆ resourceGridIndices 1` across all `nBSG` resource
+blocks of a sub-grid yields a subset of `resourceGridIndices nBSG`. -/
+theorem subgrid_shiftPlrbIndices_subset_grid (nBSG : ℕ) {plrb : Finset ℕ}
+    (hsub : plrb ⊆ resourceGridIndices 1) :
+    subgridPatternIndices nBSG (fun r : Fin nBSG ↦ shiftPlrbIndices nBSG r.val plrb) ⊆
+      resourceGridIndices nBSG := by
+  intro j hj
+  rw [mem_subgridPatternIndices] at hj
+  rcases hj with ⟨r, hr⟩
+  exact shiftPlrbIndices_subset_grid r.isLt hsub hr
 
 /-! ### 5. Concrete Patterns: Time Repetition, Frequency Repetition, and Multi-Layer Shift -/
 
 /-- The set of all $12 N_{\mathrm{RB}}$ resource element linear indices lying in a fixed $0$-based
 OFDM symbol column `n` across all sub-carriers $m \in \{0, \dots, 12 N_{\mathrm{RB}} - 1\}$ of a
 resource grid of `nRB` resource blocks. -/
+@[nolint defsWithUnderscore]
 def symbolColumnIndices (nRB n : ℕ) : Finset ℕ :=
   (Finset.range (12 * nRB)).image (fun m ↦ reLinearIndex nRB m n)
 
@@ -769,12 +894,42 @@ theorem disjoint_symbolColumnIndices {nRB n₁ n₂ : ℕ} (hne : n₁ ≠ n₂)
   rcases mem_symbolColumnIndices.mp hi₂ with ⟨m₂, hm₂, heq⟩
   exact hne (reLinearIndex_injective hm₁ hm₂ heq.symm).2
 
+/-- Translating a single-RB OFDM symbol column `symbolColumnIndices 1 n` across all `nBSG`
+resource blocks of a sub-grid via `shiftPlrbIndices` recovers `symbolColumnIndices nBSG n`. -/
+theorem subgrid_shiftPlrb_symbolColumnIndices (nBSG n : ℕ) :
+    subgridPatternIndices nBSG
+      (fun r : Fin nBSG ↦ shiftPlrbIndices nBSG r.val (symbolColumnIndices 1 n)) =
+      symbolColumnIndices nBSG n := by
+  ext j
+  rw [mem_subgridPatternIndices, mem_symbolColumnIndices]
+  constructor
+  · rintro ⟨r, hr⟩
+    rw [mem_shiftPlrbIndices] at hr
+    rcases hr with ⟨i, hi, rfl⟩
+    rw [mem_symbolColumnIndices] at hi
+    rcases hi with ⟨m₀, hm₀, rfl⟩
+    refine ⟨12 * r.val + m₀, ?_, ?_⟩
+    · have : r.val < nBSG := r.isLt
+      omega
+    · exact (shiftPlrbIndex_reLinearIndex hm₀).symm
+  · rintro ⟨m, hm, rfl⟩
+    have hr : m / 12 < nBSG := Nat.div_lt_of_lt_mul (by omega)
+    have hm₀ : m % 12 < 12 := Nat.mod_lt _ (by decide)
+    refine ⟨⟨m / 12, hr⟩, ?_⟩
+    rw [mem_shiftPlrbIndices]
+    refine ⟨reLinearIndex 1 (m % 12) n, ?_, ?_⟩
+    · rw [mem_symbolColumnIndices]
+      exact ⟨m % 12, hm₀, rfl⟩
+    · rw [shiftPlrbIndex_reLinearIndex hm₀, Nat.div_add_mod]
+
 /-- Source resource element indices for Pattern 1 (time-domain repetition) on a sub-grid of
 $N_{\mathrm{BSG}} = 2$ resource blocks ($24$ sub-carriers), concentrated in OFDM symbol $n = 2$. -/
+@[nolint defsWithUnderscore]
 def timeRepetitionSourceIndices : Finset ℕ := symbolColumnIndices 2 2
 
 /-- Destination resource element indices for Pattern 1 (time-domain repetition) on a sub-grid of
 $N_{\mathrm{BSG}} = 2$ resource blocks ($24$ sub-carriers), concentrated in OFDM symbol $n = 9$. -/
+@[nolint defsWithUnderscore]
 def timeRepetitionDestIndices : Finset ℕ := symbolColumnIndices 2 9
 
 /-- Pattern 1 has $24$ source resource elements across the $24$ sub-carriers of
@@ -792,6 +947,7 @@ theorem card_timeRepetitionDestIndices : timeRepetitionDestIndices.card = 24 := 
 /-- Concrete resource grid layout on a sub-grid of $N_{\mathrm{BSG}} = 2$ resource blocks ($336$
 total resource elements) for Pattern 1 time-domain repetition, reserving the destination column
 $n = 9$ for repetition and loading all remaining $312$ resource elements with data. -/
+@[nolint defsWithUnderscore]
 def timeRepetitionLayout : ResourceGridLayout where
   nRB := 2
   dataIndices := resourceGridIndices 2 \ timeRepetitionDestIndices
@@ -817,6 +973,7 @@ theorem timeRepetitionLayout_nData : timeRepetitionLayout.nData = 312 := by
 /-- Concrete `CcaRepetitionPattern` on `timeRepetitionLayout` realizing Pattern 1 (time repetition
 between OFDM symbol $n = 2$ and OFDM symbol $n = 9$ across all $24$ sub-carriers of $2$ resource
 blocks). -/
+@[nolint defsWithUnderscore]
 def timeRepetitionPattern : CcaRepetitionPattern timeRepetitionLayout where
   sourceIndices := timeRepetitionSourceIndices
   destIndices := timeRepetitionDestIndices
@@ -846,6 +1003,7 @@ theorem timeRepetitionPattern_viewLength : timeRepetitionPattern.viewLength = 24
 /-- The set of all $14$ resource element linear indices lying in a fixed $0$-based sub-carrier row
 `m` across all $14$ OFDM symbols $n \in \{0, \dots, 13\}$ of a resource grid of `nRB` resource
 blocks. -/
+@[nolint defsWithUnderscore]
 def subcarrierRowIndices (nRB m : ℕ) : Finset ℕ :=
   (Finset.range 14).image (fun n ↦ reLinearIndex nRB m n)
 
@@ -892,12 +1050,14 @@ theorem disjoint_subcarrierRowIndices {nRB m₁ m₂ : ℕ}
 /-- Source resource element indices for Pattern 2 (frequency-domain repetition) on a sub-grid of
 $N_{\mathrm{BSG}} = 2$ resource blocks, spanning all $14$ OFDM symbols across the two sub-carriers
 $m = 0$ and $m = 1$. -/
+@[nolint defsWithUnderscore]
 def freqRepetitionSourceIndices : Finset ℕ :=
   subcarrierRowIndices 2 0 ∪ subcarrierRowIndices 2 1
 
 /-- Destination resource element indices for Pattern 2 (frequency-domain repetition) on a sub-grid
 of $N_{\mathrm{BSG}} = 2$ resource blocks, spanning all $14$ OFDM symbols across the two
 sub-carriers $m = 12$ and $m = 13$. -/
+@[nolint defsWithUnderscore]
 def freqRepetitionDestIndices : Finset ℕ :=
   subcarrierRowIndices 2 12 ∪ subcarrierRowIndices 2 13
 
@@ -918,6 +1078,7 @@ theorem card_freqRepetitionDestIndices : freqRepetitionDestIndices.card = 28 := 
 /-- Concrete resource grid layout on a sub-grid of $N_{\mathrm{BSG}} = 2$ resource blocks ($336$
 total resource elements) for Pattern 2 frequency-domain repetition, reserving sub-carriers $12$ and
 $13$ ($28$ REs) for repetition and loading the remaining $308$ resource elements with data. -/
+@[nolint defsWithUnderscore]
 def freqRepetitionLayout : ResourceGridLayout where
   nRB := 2
   dataIndices := resourceGridIndices 2 \ freqRepetitionDestIndices
@@ -944,6 +1105,7 @@ theorem freqRepetitionLayout_nData : freqRepetitionLayout.nData = 308 := by
 /-- Concrete `CcaRepetitionPattern` on `freqRepetitionLayout` realizing Pattern 2 (frequency
 repetition between sub-carriers $\{0, 1\}$ and sub-carriers $\{12, 13\}$ across all $14$ OFDM
 symbols of $2$ resource blocks). -/
+@[nolint defsWithUnderscore]
 def freqRepetitionPattern : CcaRepetitionPattern freqRepetitionLayout where
   sourceIndices := freqRepetitionSourceIndices
   destIndices := freqRepetitionDestIndices
@@ -981,10 +1143,12 @@ theorem freqRepetitionPattern_viewLength : freqRepetitionPattern.viewLength = 28
 
 /-- Second-layer shifted time-repetition source resource element indices at OFDM symbol $n = 3$ on
 a sub-grid of $N_{\mathrm{BSG}} = 2$ resource blocks. -/
+@[nolint defsWithUnderscore]
 def shiftedTimeRepetitionSourceIndices : Finset ℕ := symbolColumnIndices 2 3
 
 /-- Second-layer shifted time-repetition destination resource element indices at OFDM symbol
 $n = 10$ on a sub-grid of $N_{\mathrm{BSG}} = 2$ resource blocks. -/
+@[nolint defsWithUnderscore]
 def shiftedTimeRepetitionDestIndices : Finset ℕ := symbolColumnIndices 2 10
 
 /-- The first-layer time-repetition source indices ($n = 2$) and the shifted second-layer source
@@ -1020,6 +1184,7 @@ theorem disjoint_timeRepetition_shifted_all :
 
 /-- Reserved demodulation reference signal (DM-RS) pilot resource element indices occupying both
 OFDM symbol columns $n = 2$ and $n = 9$ on a $2$-RB sub-grid. -/
+@[nolint defsWithUnderscore]
 def dmrsPilotIndices : Finset ℕ := symbolColumnIndices 2 2 ∪ symbolColumnIndices 2 9
 
 /-- Two full OFDM symbol columns of DM-RS pilots on a $2$-RB sub-grid occupy $48$ resource
@@ -1032,6 +1197,7 @@ theorem card_dmrsPilotIndices : dmrsPilotIndices.card = 48 := by
 /-- Concrete resource grid layout on a $2$-RB sub-grid ($336$ resource elements) reserving both
 OFDM symbol columns $n = 2$ and $n = 9$ ($48$ REs) for DM-RS pilots and leaving $288$ REs for
 data. -/
+@[nolint defsWithUnderscore]
 def dmrsLayout : ResourceGridLayout where
   nRB := 2
   dataIndices := resourceGridIndices 2 \ dmrsPilotIndices

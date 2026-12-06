@@ -62,12 +62,14 @@ open Complex Real Matrix
 
 /-! ### 1. Separated-Centroid Near-Field Array Witness Geometries -/
 
-/-- Separated source centroid $\mathbf{p}_B = [0, 0, 0]^T$ for the near-field witness. -/
-def nfWitnessPB : Fin 3 → ℝ := 0
+/-- Separated source centroid $\mathbf{p}_B = [0, 1, 4/3]^T$ (exact mean of the three
+source antenna positions $[0,0,0]^T, [0,3,0]^T, [0,0,4]^T$) for the near-field witness. -/
+def nfWitnessPB : Fin 3 → ℝ := ![0, 1, 4 / 3]
 
-/-- Separated destination centroid $\mathbf{p}_U = [0, 0, 4]^T \neq \mathbf{p}_B$ strictly
-inside the near-field Fraunhofer distance $d_{\mathrm{f}} = 2 D^2 / \lambda \ge 12.5 > 4$. -/
-def nfWitnessPU : Fin 3 → ℝ := ![0, 0, 4]
+/-- Separated destination centroid $\mathbf{p}_U = [11/6, 1/2, 0]^T \neq \mathbf{p}_B$ (exact
+mean of the six destination antenna positions) strictly inside the near-field Fraunhofer distance
+$d_{\mathrm{f}} = 2 D^2 / \lambda \ge 12.5 > \sqrt{97/18} \approx 2.321$. -/
+def nfWitnessPU : Fin 3 → ℝ := ![11 / 6, 1 / 2, 0]
 
 /-- Verification that the witness centroids $\mathbf{p}_B, \mathbf{p}_U$ are distinct and lie
 strictly inside the near-field regime $0 < d_{BU} < d_{\mathrm{f}}$ at source array diameter
@@ -77,22 +79,29 @@ theorem nfWitness_separated_centroids_nearField :
     nfWitnessPU ≠ nfWitnessPB ∧
       0 < centroidDist nfWitnessPB nfWitnessPU ∧
       centroidDist nfWitnessPB nfWitnessPU < fraunhoferDist 5 4 := by
-  have hd : centroidDist nfWitnessPB nfWitnessPU = 4 := by
+  have hd : centroidDist nfWitnessPB nfWitnessPU = Real.sqrt (97 / 18) := by
     simp only [nfWitnessPB, nfWitnessPU, centroidDist_def, dotProduct, Fin.sum_univ_three,
       Fin.isValue, Pi.sub_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons, Pi.zero_apply]
-    rw [show (0 - 0) * (0 - 0) + (0 - 0) * (0 - 0) + (4 - 0) * (4 - 0) = (4 : ℝ) ^ 2 by norm_num]
-    exact Real.sqrt_sq (by norm_num)
+      Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
+    congr 1
+    norm_num
   refine ⟨?_, ?_, ?_⟩
   · intro h
     have h2 := congr_fun h 2
-    simp [nfWitnessPB, nfWitnessPU] at h2
-  · rw [hd]; norm_num
-  · rw [hd, fraunhoferDist_def]; norm_num
+    simp only [nfWitnessPB, nfWitnessPU, Matrix.cons_val_two, Matrix.tail_cons,
+      Matrix.head_cons] at h2
+    norm_num at h2
+  · rw [hd]
+    exact Real.sqrt_pos.mpr (by norm_num)
+  · rw [hd, fraunhoferDist_def]
+    have hlt3 : Real.sqrt (97 / 18) < 3 := by
+      rw [Real.sqrt_lt' (by norm_num)]
+      norm_num
+    linarith
 
 /-- Monotonicity extension of `nfWitness_separated_centroids_nearField` to any aperture
 diameter $D \ge 5$, including the true maximum array diameter $D_{\max} = \sqrt{73}$ across
-`nfWitnessSB` and `nfWitnessSU` (where `fraunhoferDist (Real.sqrt 73) 4 = 36.5 > 4`). -/
+`nfWitnessSB` and `nfWitnessSU` (where `fraunhoferDist (Real.sqrt 73) 4 = 36.5 > d_BU`). -/
 theorem nfWitness_separated_centroids_nearField_of_diam_ge {D : ℝ} (hD : 5 ≤ D) :
     centroidDist nfWitnessPB nfWitnessPU < fraunhoferDist D 4 := by
   have h5 := nfWitness_separated_centroids_nearField.2.2
@@ -101,25 +110,36 @@ theorem nfWitness_separated_centroids_nearField_of_diam_ge {D : ℝ} (hD : 5 ≤
     nlinarith
   exact lt_of_lt_of_le h5 hle
 
-/-- Reference source antenna coordinates ($N_B = 3$) for the near-field witness. -/
+/-- Zero-mean local source antenna coordinates ($N_B = 3$) relative to centroid
+$\mathbf{p}_B = [0, 1, 4/3]^T$ for the near-field witness. -/
 def nfWitnessSB : Fin 3 → Fin 3 → ℝ
-  | 0 => ![0, 0, 0]
-  | 1 => ![0, 3, 0]
-  | 2 => ![0, 0, 4]
+  | 0 => ![0, -1, -(4 / 3 : ℝ)]
+  | 1 => ![0, 2, -(4 / 3 : ℝ)]
+  | 2 => ![0, -1, 8 / 3]
 
-/-- Reference destination antenna coordinates ($N_U = 6$) relative to $\mathbf{p}_U =
-[0, 0, 4]^T$ for the near-field 3D and joint 6D identifiability witness. -/
+/-- Zero-mean local destination antenna coordinates ($N_U = 6$) relative to centroid
+$\mathbf{p}_U = [11/6, 1/2, 0]^T$ for the near-field 3D and joint 6D identifiability witness. -/
 def nfWitnessSU : Fin 6 → Fin 3 → ℝ
-  | 0 => ![0, 3, 0]
-  | 1 => ![0, 0, -8]
-  | 2 => ![4, 0, -4]
-  | 3 => ![3, 0, -4]
-  | 4 => ![0, -3, -4]
-  | 5 => ![4, 3, -4]
+  | 0 => ![-(11 / 6 : ℝ), 5 / 2, 4]
+  | 1 => ![-(11 / 6 : ℝ), -(1 / 2 : ℝ), -4]
+  | 2 => ![13 / 6, -(1 / 2 : ℝ), 0]
+  | 3 => ![7 / 6, -(1 / 2 : ℝ), 0]
+  | 4 => ![-(11 / 6 : ℝ), -(7 / 2 : ℝ), 0]
+  | 5 => ![13 / 6, 5 / 2, 0]
 
-/-- Constant all-ones pilot vector ($T = 1, N_D = 3$) for the near-field witness (the
-unit-norm rescaling $3^{-1/2}\mathbf{x}$ scales the positive-definite FIM by $1/3$). -/
-@[expose] def nfWitnessX : Fin 1 → Fin 3 → ℂ := fun _ _ ↦ 1
+/-- Verification that both `nfWitnessSB` and `nfWitnessSU` have zero mean, so `nfWitnessPB` and
+`nfWitnessPU` are the literal array centroids (`main.tex` Section II, line 472). -/
+theorem nfWitness_zero_mean :
+    (∑ b : Fin 3, nfWitnessSB b = 0) ∧ (∑ u : Fin 6, nfWitnessSU u = 0) := by
+  constructor <;>
+  · ext i
+    fin_cases i <;>
+      simp [Fin.sum_univ_three, Fin.sum_univ_six, nfWitnessSB, nfWitnessSU]
+    all_goals norm_num
+
+/-- Unit-norm pilot vector ($T = 1, N_D = 3$, $\|\mathbf{x}\|^2 = 1$) for the near-field witness
+(`main.tex` Section II-A, line 494). -/
+@[expose] def nfWitnessX : Fin 1 → Fin 3 → ℂ := fun _ _ ↦ ((Real.sqrt 3)⁻¹ : ℂ)
 
 /-- Identity precoding matrix (no beamforming, $\mathbf{F} = \mathbf{I}_3$) for the near-field
 witness. -/
@@ -131,7 +151,19 @@ theorem nfWitnessF_apply (t : Fin 1) : nfWitnessF t = 1 := rfl
 
 /-- Entrywise expansion of `nfWitnessX`. -/
 @[simp]
-theorem nfWitnessX_apply (t : Fin 1) (d : Fin 3) : nfWitnessX t d = 1 := rfl
+theorem nfWitnessX_apply (t : Fin 1) (d : Fin 3) :
+    nfWitnessX t d = ((Real.sqrt 3)⁻¹ : ℂ) := rfl
+
+/-- Verification that the pilot vector `nfWitnessX` satisfies the unit-power constraint
+$\|\mathbf{x}\|^2 = 1$ (`main.tex` line 494). -/
+theorem nfWitnessX_unit_norm (t : Fin 1) :
+    ∑ d : Fin 3, ‖nfWitnessX t d‖ ^ 2 = 1 := by
+  have h3 : ‖((Real.sqrt 3)⁻¹ : ℂ)‖ ^ 2 = (1 / 3 : ℝ) := by
+    rw [norm_inv, Complex.norm_real, Real.norm_of_nonneg (Real.sqrt_nonneg 3), inv_pow,
+      Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 3), one_div]
+  simp only [nfWitnessX_apply, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
+    nsmul_eq_mul, h3]
+  norm_num
 
 /-- Single-antenna time-division precoding ($T = 6, N_B' = 6, N_D' = 1$) for dual-role
 near-field witnesses. -/
@@ -208,7 +240,8 @@ theorem nfWitness_global_coords :
     ext i
     fin_cases i <;>
       simp [globalCoord_def, localCoord_def, orientationMatrix_zero, nfWitnessPB, nfWitnessPU,
-        nfWitnessSB, nfWitnessSU, show (4 : ℝ) + -8 = -4 by norm_num]
+        nfWitnessSB, nfWitnessSU]
+    all_goals norm_num
 
 /-- Exact antenna-pair Euclidean distances $d_{bu}$ for the $3 \times 6$ near-field witness. -/
 theorem nfWitness_dists :
@@ -278,17 +311,17 @@ theorem nfWitness_dists :
 
 /-- Exact source orientation Jacobian columns
 $\partial (\mathbf{Q}_B(\mathbf{0}) \widetilde{\mathbf{s}}_{B,b}) / \partial \Phi_{B,k}$
-for the separated-centroid near-field witness. -/
+for the separated-centroid zero-mean near-field witness. -/
 theorem nfWitness_orient_cols :
-    (orientationMatrixDeriv 0 0 *ᵥ nfWitnessSB 0 = ![0, 0, 0] ∧
-     orientationMatrixDeriv 0 0 *ᵥ nfWitnessSB 1 = ![-3, 0, 0] ∧
-     orientationMatrixDeriv 0 0 *ᵥ nfWitnessSB 2 = ![0, 0, 0]) ∧
-    (orientationMatrixDeriv 0 1 *ᵥ nfWitnessSB 0 = ![0, 0, 0] ∧
-     orientationMatrixDeriv 0 1 *ᵥ nfWitnessSB 1 = ![0, 0, 0] ∧
-     orientationMatrixDeriv 0 1 *ᵥ nfWitnessSB 2 = ![4, 0, 0]) ∧
-    (orientationMatrixDeriv 0 2 *ᵥ nfWitnessSB 0 = ![0, 0, 0] ∧
-     orientationMatrixDeriv 0 2 *ᵥ nfWitnessSB 1 = ![0, 0, 3] ∧
-     orientationMatrixDeriv 0 2 *ᵥ nfWitnessSB 2 = ![0, -4, 0]) := by
+    (orientationMatrixDeriv 0 0 *ᵥ nfWitnessSB 0 = ![1, 0, 0] ∧
+     orientationMatrixDeriv 0 0 *ᵥ nfWitnessSB 1 = ![-2, 0, 0] ∧
+     orientationMatrixDeriv 0 0 *ᵥ nfWitnessSB 2 = ![1, 0, 0]) ∧
+    (orientationMatrixDeriv 0 1 *ᵥ nfWitnessSB 0 = ![-(4 / 3 : ℝ), 0, 0] ∧
+     orientationMatrixDeriv 0 1 *ᵥ nfWitnessSB 1 = ![-(4 / 3 : ℝ), 0, 0] ∧
+     orientationMatrixDeriv 0 1 *ᵥ nfWitnessSB 2 = ![8 / 3, 0, 0]) ∧
+    (orientationMatrixDeriv 0 2 *ᵥ nfWitnessSB 0 = ![0, 4 / 3, -1] ∧
+     orientationMatrixDeriv 0 2 *ᵥ nfWitnessSB 1 = ![0, 4 / 3, 2] ∧
+     orientationMatrixDeriv 0 2 *ᵥ nfWitnessSB 2 = ![0, -(8 / 3 : ℝ), -1]) := by
   refine ⟨⟨?_, ?_, ?_⟩, ⟨?_, ?_, ?_⟩, ⟨?_, ?_, ?_⟩⟩
   all_goals
     ext i
@@ -298,26 +331,26 @@ theorem nfWitness_orient_cols :
 
 /-- Exact destination orientation Jacobian columns
 $\partial (\mathbf{Q}_U(\mathbf{0}) \widetilde{\mathbf{s}}_{U,u}) / \partial \Phi_{U,k}$
-for the separated-centroid near-field witness. -/
+for the separated-centroid zero-mean near-field witness. -/
 theorem nfWitness_dest_orient_cols :
-    (orientationMatrixDeriv 0 0 *ᵥ nfWitnessSU 0 = ![-3, 0, 0] ∧
-     orientationMatrixDeriv 0 1 *ᵥ nfWitnessSU 0 = ![0, 0, 0] ∧
-     orientationMatrixDeriv 0 2 *ᵥ nfWitnessSU 0 = ![0, 0, 3]) ∧
-    (orientationMatrixDeriv 0 0 *ᵥ nfWitnessSU 1 = ![0, 0, 0] ∧
-     orientationMatrixDeriv 0 1 *ᵥ nfWitnessSU 1 = ![-8, 0, 0] ∧
-     orientationMatrixDeriv 0 2 *ᵥ nfWitnessSU 1 = ![0, 8, 0]) ∧
-    (orientationMatrixDeriv 0 0 *ᵥ nfWitnessSU 2 = ![0, 4, 0] ∧
-     orientationMatrixDeriv 0 1 *ᵥ nfWitnessSU 2 = ![-4, 0, -4] ∧
-     orientationMatrixDeriv 0 2 *ᵥ nfWitnessSU 2 = ![0, 4, 0]) ∧
-    (orientationMatrixDeriv 0 0 *ᵥ nfWitnessSU 3 = ![0, 3, 0] ∧
-     orientationMatrixDeriv 0 1 *ᵥ nfWitnessSU 3 = ![-4, 0, -3] ∧
-     orientationMatrixDeriv 0 2 *ᵥ nfWitnessSU 3 = ![0, 4, 0]) ∧
-    (orientationMatrixDeriv 0 0 *ᵥ nfWitnessSU 4 = ![3, 0, 0] ∧
-     orientationMatrixDeriv 0 1 *ᵥ nfWitnessSU 4 = ![-4, 0, 0] ∧
-     orientationMatrixDeriv 0 2 *ᵥ nfWitnessSU 4 = ![0, 4, -3]) ∧
-    (orientationMatrixDeriv 0 0 *ᵥ nfWitnessSU 5 = ![-3, 4, 0] ∧
-     orientationMatrixDeriv 0 1 *ᵥ nfWitnessSU 5 = ![-4, 0, -4] ∧
-     orientationMatrixDeriv 0 2 *ᵥ nfWitnessSU 5 = ![0, 4, 3]) := by
+    (orientationMatrixDeriv 0 0 *ᵥ nfWitnessSU 0 = ![-(5 / 2 : ℝ), -(11 / 6 : ℝ), 0] ∧
+     orientationMatrixDeriv 0 1 *ᵥ nfWitnessSU 0 = ![4, 0, 11 / 6] ∧
+     orientationMatrixDeriv 0 2 *ᵥ nfWitnessSU 0 = ![0, -4, 5 / 2]) ∧
+    (orientationMatrixDeriv 0 0 *ᵥ nfWitnessSU 1 = ![1 / 2, -(11 / 6 : ℝ), 0] ∧
+     orientationMatrixDeriv 0 1 *ᵥ nfWitnessSU 1 = ![-4, 0, 11 / 6] ∧
+     orientationMatrixDeriv 0 2 *ᵥ nfWitnessSU 1 = ![0, 4, -(1 / 2 : ℝ)]) ∧
+    (orientationMatrixDeriv 0 0 *ᵥ nfWitnessSU 2 = ![1 / 2, 13 / 6, 0] ∧
+     orientationMatrixDeriv 0 1 *ᵥ nfWitnessSU 2 = ![0, 0, -(13 / 6 : ℝ)] ∧
+     orientationMatrixDeriv 0 2 *ᵥ nfWitnessSU 2 = ![0, 0, -(1 / 2 : ℝ)]) ∧
+    (orientationMatrixDeriv 0 0 *ᵥ nfWitnessSU 3 = ![1 / 2, 7 / 6, 0] ∧
+     orientationMatrixDeriv 0 1 *ᵥ nfWitnessSU 3 = ![0, 0, -(7 / 6 : ℝ)] ∧
+     orientationMatrixDeriv 0 2 *ᵥ nfWitnessSU 3 = ![0, 0, -(1 / 2 : ℝ)]) ∧
+    (orientationMatrixDeriv 0 0 *ᵥ nfWitnessSU 4 = ![7 / 2, -(11 / 6 : ℝ), 0] ∧
+     orientationMatrixDeriv 0 1 *ᵥ nfWitnessSU 4 = ![0, 0, 11 / 6] ∧
+     orientationMatrixDeriv 0 2 *ᵥ nfWitnessSU 4 = ![0, 0, -(7 / 2 : ℝ)]) ∧
+    (orientationMatrixDeriv 0 0 *ᵥ nfWitnessSU 5 = ![-(5 / 2 : ℝ), 13 / 6, 0] ∧
+     orientationMatrixDeriv 0 1 *ᵥ nfWitnessSU 5 = ![0, 0, -(13 / 6 : ℝ)] ∧
+     orientationMatrixDeriv 0 2 *ᵥ nfWitnessSU 5 = ![0, 0, 5 / 2]) := by
   refine ⟨⟨?_, ?_, ?_⟩, ⟨?_, ?_, ?_⟩, ⟨?_, ?_, ?_⟩,
     ⟨?_, ?_, ?_⟩, ⟨?_, ?_, ?_⟩, ⟨?_, ?_, ?_⟩⟩
   all_goals
@@ -361,13 +394,13 @@ theorem nfWitness_exp_helpers :
 
 /-! ### 3. Dual-Role Reciprocity and Positive-Definiteness Transfer -/
 
-/-- Dual-role reduction: if a primal 1-slot $6$-antenna FIM `gaussianFIM 2 dμPrim` is positive
-definite and `dμPrim idx 0 u = ∑ b : Fin 3, dμDual idx u b`, then the $6$-slot $3$-antenna
-dual FIM `gaussianFIM 2 dμDual` is positive definite. -/
-theorem nfDual_gaussianFIM_posDef_of_primal_sum {ι : Type*} [Finite ι]
+/-- Dual-role reduction with nonzero real scaling $c$: if a primal 1-slot $6$-antenna FIM
+`gaussianFIM 2 dμPrim` is positive definite and `dμPrim idx 0 u = (c : ℂ) * ∑ b, dμDual idx u b`,
+then the $6$-slot $3$-antenna dual FIM `gaussianFIM 2 dμDual` is positive definite. -/
+theorem nfDual_gaussianFIM_posDef_of_primal_smul_sum {ι : Type*} [Finite ι]
     (dμPrim : ι → Fin 1 → Fin 6 → ℂ) (dμDual : ι → Fin 6 → Fin 3 → ℂ)
-    (hprim : (gaussianFIM 2 dμPrim).PosDef)
-    (hsum : ∀ idx (u : Fin 6), dμPrim idx 0 u = ∑ b : Fin 3, dμDual idx u b) :
+    {c : ℝ} (hc : c ≠ 0) (hprim : (gaussianFIM 2 dμPrim).PosDef)
+    (hsum : ∀ idx (u : Fin 6), dμPrim idx 0 u = (c : ℂ) * ∑ b : Fin 3, dμDual idx u b) :
     (gaussianFIM 2 dμDual).PosDef := by
   have := Fintype.ofFinite ι
   have hpsd : (gaussianFIM 2 dμDual).PosSemidef := gaussianFIM_posSemidef (by norm_num) dμDual
@@ -382,7 +415,8 @@ theorem nfDual_gaussianFIM_posDef_of_primal_sum {ι : Type*} [Finite ι]
     rw [gaussianFIM_finsupp_quadForm_eq, h22, one_mul]
   have hcs :
       (∑ u : Fin 6, Complex.normSq (∑ i, (z i : ℂ) * dμPrim i 0 u)) ≤
-      3 * (∑ u : Fin 6, ∑ b : Fin 3, Complex.normSq (∑ i, (z i : ℂ) * dμDual i u b)) := by
+      (3 * c ^ 2) *
+        (∑ u : Fin 6, ∑ b : Fin 3, Complex.normSq (∑ i, (z i : ℂ) * dμDual i u b)) := by
     have hsq3 : ∀ g : Fin 3 → ℝ, (∑ b : Fin 3, g b) ^ 2 ≤ 3 * ∑ b : Fin 3, g b ^ 2 := fun g ↦ by
       simp only [Fin.sum_univ_three]
       nlinarith [sq_nonneg (g 0 - g 1), sq_nonneg (g 1 - g 2), sq_nonneg (g 0 - g 2)]
@@ -390,24 +424,55 @@ theorem nfDual_gaussianFIM_posDef_of_primal_sum {ι : Type*} [Finite ι]
     refine Finset.sum_le_sum fun u _ ↦ ?_
     have hsum_u :
         (∑ i, (z i : ℂ) * dμPrim i 0 u) =
-        ∑ b : Fin 3, ∑ i, (z i : ℂ) * dμDual i u b := by
-      simp_rw [hsum, Finset.mul_sum]
-      exact Finset.sum_comm
-    rw [hsum_u, Complex.normSq_apply, Complex.re_sum, Complex.im_sum]
+        (c : ℂ) * ∑ b : Fin 3, ∑ i, (z i : ℂ) * dμDual i u b := by
+      simp_rw [hsum, ← mul_assoc, mul_comm ((z _ : ℝ) : ℂ) (c : ℂ), mul_assoc, ← Finset.mul_sum]
+      congr 1
+      simp only [Finset.mul_sum]
+      rw [Finset.sum_comm]
+    rw [hsum_u, Complex.normSq_mul, Complex.normSq_ofReal, Complex.normSq_apply, Complex.re_sum,
+      Complex.im_sum]
     have hre := hsq3 (fun b ↦ (∑ i, (z i : ℂ) * dμDual i u b).re)
     have him := hsq3 (fun b ↦ (∑ i, (z i : ℂ) * dμDual i u b).im)
     simp only [sq] at hre him
-    have hrhs :
-        3 * (∑ b : Fin 3, Complex.normSq (∑ i, (z i : ℂ) * dμDual i u b)) =
-        (3 * ∑ b : Fin 3, (∑ i, (z i : ℂ) * dμDual i u b).re *
-          (∑ i, (z i : ℂ) * dμDual i u b).re) +
-        (3 * ∑ b : Fin 3, (∑ i, (z i : ℂ) * dμDual i u b).im *
-          (∑ i, (z i : ℂ) * dμDual i u b).im) := by
-      simp only [Complex.normSq_apply, Finset.sum_add_distrib, mul_add]
-    rw [hrhs]
-    linarith
+    have hc_sq : 0 ≤ c * c := mul_self_nonneg c
+    have h3 :
+        (∑ b : Fin 3, (∑ i, (z i : ℂ) * dμDual i u b).re) *
+            (∑ b : Fin 3, (∑ i, (z i : ℂ) * dμDual i u b).re) +
+          (∑ b : Fin 3, (∑ i, (z i : ℂ) * dμDual i u b).im) *
+            (∑ b : Fin 3, (∑ i, (z i : ℂ) * dμDual i u b).im) ≤
+        3 * ∑ b : Fin 3, Complex.normSq (∑ i, (z i : ℂ) * dμDual i u b) := by
+      have hrhs :
+          3 * (∑ b : Fin 3, Complex.normSq (∑ i, (z i : ℂ) * dμDual i u b)) =
+          (3 * ∑ b : Fin 3, (∑ i, (z i : ℂ) * dμDual i u b).re *
+            (∑ i, (z i : ℂ) * dμDual i u b).re) +
+          (3 * ∑ b : Fin 3, (∑ i, (z i : ℂ) * dμDual i u b).im *
+            (∑ i, (z i : ℂ) * dμDual i u b).im) := by
+        simp only [Complex.normSq_apply, Finset.sum_add_distrib, mul_add]
+      rw [hrhs]
+      linarith
+    calc
+      (c * c) *
+          ((∑ b : Fin 3, (∑ i, (z i : ℂ) * dμDual i u b).re) *
+              (∑ b : Fin 3, (∑ i, (z i : ℂ) * dμDual i u b).re) +
+            (∑ b : Fin 3, (∑ i, (z i : ℂ) * dμDual i u b).im) *
+              (∑ b : Fin 3, (∑ i, (z i : ℂ) * dμDual i u b).im))
+          ≤ (c * c) * (3 * ∑ b : Fin 3, Complex.normSq (∑ i, (z i : ℂ) * dμDual i u b)) :=
+            mul_le_mul_of_nonneg_left h3 hc_sq
+      _ = 3 * c ^ 2 * ∑ b : Fin 3, Complex.normSq (∑ i, (z i : ℂ) * dμDual i u b) := by ring
+  have hc_pos : 0 < 3 * c ^ 2 := mul_pos (by norm_num) (sq_pos_of_ne_zero hc)
   rw [hquad_dual]
-  linarith
+  nlinarith
+
+/-- Dual-role reduction: if a primal 1-slot $6$-antenna FIM `gaussianFIM 2 dμPrim` is positive
+definite and `dμPrim idx 0 u = ∑ b : Fin 3, dμDual idx u b`, then the $6$-slot $3$-antenna
+dual FIM `gaussianFIM 2 dμDual` is positive definite. -/
+theorem nfDual_gaussianFIM_posDef_of_primal_sum {ι : Type*} [Finite ι]
+    (dμPrim : ι → Fin 1 → Fin 6 → ℂ) (dμDual : ι → Fin 6 → Fin 3 → ℂ)
+    (hprim : (gaussianFIM 2 dμPrim).PosDef)
+    (hsum : ∀ idx (u : Fin 6), dμPrim idx 0 u = ∑ b : Fin 3, dμDual idx u b) :
+    (gaussianFIM 2 dμDual).PosDef :=
+  nfDual_gaussianFIM_posDef_of_primal_smul_sum dμPrim dμDual (c := 1) one_ne_zero hprim
+    fun idx u ↦ by simpa using hsum idx u
 
 /-- Reciprocity symmetry of Euclidean propagation distances between the primal and dual-role
 near-field witness configurations. -/
@@ -418,10 +483,10 @@ theorem nfDual_dist_symm (b : Fin 3) (x : Fin 6) :
   congr 1
   refine Finset.sum_congr rfl fun i _ ↦ by ring
 
-/-- Identity-precoding transmit inner sum $\sum_d F_{0,b,d} x_{0,d} = 1$ for `nfWitnessF` and
-`nfWitnessX`. -/
+/-- Identity-precoding transmit inner sum $\sum_d F_{0,b,d} x_{0,d} = 3^{-1/2}$ for
+`nfWitnessF` and unit-norm `nfWitnessX`. -/
 theorem nfWitness_fx_one (b : Fin 3) :
-    (∑ d : Fin 3, nfWitnessF 0 b d * nfWitnessX 0 d) = 1 := by
+    (∑ d : Fin 3, nfWitnessF 0 b d * nfWitnessX 0 d) = ((Real.sqrt 3)⁻¹ : ℂ) := by
   fin_cases b <;> simp [nfWitnessF_apply, nfWitnessX_apply, Matrix.one_apply]
 
 /-- Time-division dual-role precoding selector
@@ -431,9 +496,10 @@ theorem nfDual_fdx_eq (x x' : Fin 6) :
   simp [nfDualF_apply, nfDualX_apply]
 
 /-- Reciprocity identity equating the primal complex-gain derivative `nfWitnessBeta c 0 u` to
-the sum across dual destination antennas $\sum_b \mathrm{nfDualBeta}\; c\; u\; b$. -/
+$3^{-1/2}$ times the sum across dual destination antennas
+$\sum_b \mathrm{nfDualBeta}\; c\; u\; b$. -/
 theorem nfDual_beta_sum_eq (c : Fin 2) (u : Fin 6) :
-    nfWitnessBeta c 0 u = ∑ b : Fin 3, nfDualBeta c u b := by
+    nfWitnessBeta c 0 u = ((Real.sqrt 3)⁻¹ : ℂ) * ∑ b : Fin 3, nfDualBeta c u b := by
   have hdelay_symm : ∀ (b : Fin 3) (x : Fin 6),
       nearFieldDelay 4 nfWitnessPU 0 (nfWitnessSU x) nfWitnessPB 0 (nfWitnessSB b) =
         nearFieldDelay 4 nfWitnessPB 0 (nfWitnessSB b) nfWitnessPU 0 (nfWitnessSU x) :=
@@ -442,9 +508,10 @@ theorem nfDual_beta_sum_eq (c : Fin 2) (u : Fin 6) :
       (∑ b : Fin 3, ∑ d : Fin 3, nfWitnessF 0 b d * nfWitnessX 0 d *
         Complex.exp (-Complex.I * (2 * Real.pi * ((1 : ℝ) : ℂ) *
           nearFieldDelay 4 nfWitnessPB 0 (nfWitnessSB b) nfWitnessPU 0 (nfWitnessSU u)))) =
-      ∑ b : Fin 3, ∑ x : Fin 6, ∑ d : Fin 1, nfDualF u x d * nfDualX u d *
-        Complex.exp (-Complex.I * (2 * Real.pi * ((1 : ℝ) : ℂ) *
-          nearFieldDelay 4 nfWitnessPU 0 (nfWitnessSU x) nfWitnessPB 0 (nfWitnessSB b))) := by
+      ((Real.sqrt 3)⁻¹ : ℂ) *
+        ∑ b : Fin 3, ∑ x : Fin 6, ∑ d : Fin 1, nfDualF u x d * nfDualX u d *
+          Complex.exp (-Complex.I * (2 * Real.pi * ((1 : ℝ) : ℂ) *
+            nearFieldDelay 4 nfWitnessPU 0 (nfWitnessSU x) nfWitnessPB 0 (nfWitnessSB b))) := by
     have hsumR : ∀ b : Fin 3,
         (∑ x : Fin 6, (∑ d : Fin 1, nfDualF u x d * nfDualX u d) *
           Complex.exp (-Complex.I * (2 * Real.pi * ((1 : ℝ) : ℂ) *
@@ -463,18 +530,27 @@ theorem nfDual_beta_sum_eq (c : Fin 2) (u : Fin 6) :
                 nearFieldDelay 4 nfWitnessPB 0 (nfWitnessSB b) nfWitnessPU 0
                   (nfWitnessSU u))) := by
             refine Finset.sum_congr rfl fun b _ ↦ by rw [Finset.sum_mul]
-      _ = ∑ b : Fin 3, Complex.exp (-Complex.I * (2 * Real.pi * ((1 : ℝ) : ℂ) *
-            nearFieldDelay 4 nfWitnessPB 0 (nfWitnessSB b) nfWitnessPU 0 (nfWitnessSU u))) := by
-            refine Finset.sum_congr rfl fun b _ ↦ by rw [nfWitness_fx_one b, one_mul]
-      _ = ∑ b : Fin 3, ∑ x : Fin 6, (∑ d : Fin 1, nfDualF u x d * nfDualX u d) *
+      _ = ∑ b : Fin 3, ((Real.sqrt 3)⁻¹ : ℂ) *
             Complex.exp (-Complex.I * (2 * Real.pi * ((1 : ℝ) : ℂ) *
-              nearFieldDelay 4 nfWitnessPU 0 (nfWitnessSU x) nfWitnessPB 0
-                (nfWitnessSB b))) := by
+              nearFieldDelay 4 nfWitnessPB 0 (nfWitnessSB b) nfWitnessPU 0 (nfWitnessSU u))) := by
+            refine Finset.sum_congr rfl fun b _ ↦ by rw [nfWitness_fx_one b]
+      _ = ((Real.sqrt 3)⁻¹ : ℂ) *
+            ∑ b : Fin 3, Complex.exp (-Complex.I * (2 * Real.pi * ((1 : ℝ) : ℂ) *
+              nearFieldDelay 4 nfWitnessPB 0 (nfWitnessSB b) nfWitnessPU 0 (nfWitnessSU u))) := by
+            rw [Finset.mul_sum]
+      _ = ((Real.sqrt 3)⁻¹ : ℂ) *
+            ∑ b : Fin 3, ∑ x : Fin 6, (∑ d : Fin 1, nfDualF u x d * nfDualX u d) *
+              Complex.exp (-Complex.I * (2 * Real.pi * ((1 : ℝ) : ℂ) *
+                nearFieldDelay 4 nfWitnessPU 0 (nfWitnessSU x) nfWitnessPB 0
+                  (nfWitnessSB b))) := by
+            congr 1
             refine Finset.sum_congr rfl fun b _ ↦ (hsumR b).symm
-      _ = ∑ b : Fin 3, ∑ x : Fin 6, ∑ d : Fin 1, nfDualF u x d * nfDualX u d *
-            Complex.exp (-Complex.I * (2 * Real.pi * ((1 : ℝ) : ℂ) *
-              nearFieldDelay 4 nfWitnessPU 0 (nfWitnessSU x) nfWitnessPB 0
-                (nfWitnessSB b))) := by
+      _ = ((Real.sqrt 3)⁻¹ : ℂ) *
+            ∑ b : Fin 3, ∑ x : Fin 6, ∑ d : Fin 1, nfDualF u x d * nfDualX u d *
+              Complex.exp (-Complex.I * (2 * Real.pi * ((1 : ℝ) : ℂ) *
+                nearFieldDelay 4 nfWitnessPU 0 (nfWitnessSU x) nfWitnessPB 0
+                  (nfWitnessSB b))) := by
+            congr 1
             refine Finset.sum_congr rfl fun b _ ↦ Finset.sum_congr rfl fun x _ ↦
               Finset.sum_mul _ _ _
   fin_cases c
@@ -483,7 +559,7 @@ theorem nfDual_beta_sum_eq (c : Fin 2) (u : Fin 6) :
     exact hsumR_all
   · simp only [nfWitnessBeta_apply, nfDualBeta_apply, Fin.mk_one, one_ne_zero,
       ↓reduceIte, nearFieldDerivBetaIm_apply, nearFieldDerivBetaRe_apply]
-    rw [← Finset.mul_sum, hsumR_all]
+    rw [← Finset.mul_sum, hsumR_all, mul_left_comm]
 
 /-- Negating the first derivative block preserves strict positive definiteness of the joint
 `gaussianFIM`. -/
@@ -526,6 +602,89 @@ theorem nearField_gaussianFIM_posDef_neg_left {m₁ m₂ n : Type*} [Finite m₁
     intro t u
     simp only [Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr, z', f,
       Finsupp.equivFunOnFinite_symm_apply_apply, hneg, Complex.ofReal_neg, neg_mul, mul_neg]
+  simp_rw [hsum]
+  exact hpos
+
+/-- Adding a real linear combination of the first derivative block to the second derivative block
+preserves strict positive definiteness of the joint `gaussianFIM`. -/
+theorem nearField_gaussianFIM_posDef_add_linear_right {m₁ m₂ n : Type*} [Fintype m₁] [Finite m₂]
+    [Finite n] {T NU : ℕ} {σSq : ℝ}
+    (dμ₁ : m₁ → Fin T → Fin NU → ℂ) (dμ₂ dμ₂' : m₂ → Fin T → Fin NU → ℂ)
+    (dμBeta : n → Fin T → Fin NU → ℂ) (A : Matrix m₂ m₁ ℝ)
+    (hshift : ∀ k t u, dμ₂' k t u = dμ₂ k t u + ∑ j : m₁, (A k j : ℂ) * dμ₁ j t u)
+    (hpd : (gaussianFIM σSq (Sum.elim (Sum.elim dμ₁ dμ₂) dμBeta)).PosDef) :
+    (gaussianFIM σSq (Sum.elim (Sum.elim dμ₁ dμ₂') dμBeta)).PosDef := by
+  classical
+  let _ : Fintype m₂ := Fintype.ofFinite m₂
+  let _ : Fintype n := Fintype.ofFinite n
+  refine ⟨gaussianFIM_isHermitian σSq _, fun {z} hz ↦ ?_⟩
+  let f : (m₁ ⊕ m₂) ⊕ n → ℝ := fun
+    | Sum.inl (Sum.inl j) => z (Sum.inl (Sum.inl j)) + ∑ k : m₂, z (Sum.inl (Sum.inr k)) * A k j
+    | Sum.inl (Sum.inr k) => z (Sum.inl (Sum.inr k))
+    | Sum.inr b => z (Sum.inr b)
+  let z' : (m₁ ⊕ m₂) ⊕ n →₀ ℝ := Finsupp.equivFunOnFinite.symm f
+  have hz' : z' ≠ 0 := by
+    intro h0
+    apply hz
+    have h2 : ∀ k : m₂, z (Sum.inl (Sum.inr k)) = 0 := fun k ↦ by
+      have hk := congr_fun (congrArg DFunLike.coe h0) (Sum.inl (Sum.inr k))
+      simpa [z', f] using hk
+    have hb : ∀ b : n, z (Sum.inr b) = 0 := fun b ↦ by
+      have hb0 := congr_fun (congrArg DFunLike.coe h0) (Sum.inr b)
+      simpa [z', f] using hb0
+    have h1 : ∀ j : m₁, z (Sum.inl (Sum.inl j)) = 0 := fun j ↦ by
+      have hj := congr_fun (congrArg DFunLike.coe h0) (Sum.inl (Sum.inl j))
+      simp only [z', f, Finsupp.equivFunOnFinite_symm_apply_apply, Finsupp.coe_zero,
+        Pi.zero_apply] at hj
+      simpa [h2] using hj
+    ext ((j | k) | b)
+    · simpa using h1 j
+    · simpa using h2 k
+    · simpa using hb b
+  have hpos := hpd.2 hz'
+  rw [gaussianFIM_finsupp_quadForm_eq] at hpos ⊢
+  have hsum : ∀ t u,
+      (∑ x : (m₁ ⊕ m₂) ⊕ n,
+        ((z x : ℝ) : ℂ) * (Sum.elim (Sum.elim dμ₁ dμ₂') dμBeta) x t u) =
+      (∑ x : (m₁ ⊕ m₂) ⊕ n,
+        ((z' x : ℝ) : ℂ) * (Sum.elim (Sum.elim dμ₁ dμ₂) dμBeta) x t u) := by
+    intro t u
+    simp only [Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr, z', f,
+      Finsupp.equivFunOnFinite_symm_apply_apply, hshift, mul_add, Complex.ofReal_add,
+      Finset.sum_add_distrib, add_mul, Finset.mul_sum]
+    have hswap :
+        (∑ k : m₂, ∑ j : m₁, (z (Sum.inl (Sum.inr k)) : ℂ) * ((A k j : ℂ) * dμ₁ j t u)) =
+        ∑ j : m₁, ∑ k : m₂, ((z (Sum.inl (Sum.inr k)) : ℝ) : ℂ) * ((A k j : ℝ) : ℂ) *
+          dμ₁ j t u := by
+      rw [Finset.sum_comm]
+      refine Finset.sum_congr rfl fun j _ ↦ Finset.sum_congr rfl fun k _ ↦ by ring
+    simp_rw [Complex.ofReal_sum, Complex.ofReal_mul, Finset.sum_mul]
+    rw [hswap]
+    ring
+  simp_rw [hsum]
+  exact hpos
+
+/-- Scaling all derivative functions by a nonzero real scalar `c` preserves strict positive
+definiteness of `gaussianFIM`. -/
+theorem nearField_gaussianFIM_posDef_smul_deriv {ι : Type*} [Finite ι] {T NU : ℕ} {σSq c : ℝ}
+    (hc : c ≠ 0) (dμ dμ' : ι → Fin T → Fin NU → ℂ)
+    (hsmul : ∀ i t u, dμ' i t u = (c : ℂ) * dμ i t u)
+    (hpd : (gaussianFIM σSq dμ).PosDef) :
+    (gaussianFIM σSq dμ').PosDef := by
+  classical
+  let _ : Fintype ι := Fintype.ofFinite ι
+  refine ⟨gaussianFIM_isHermitian σSq _, fun {z} hz ↦ ?_⟩
+  let z' : ι →₀ ℝ := c • z
+  have hz' : z' ≠ 0 := smul_ne_zero hc hz
+  have hpos := hpd.2 hz'
+  rw [gaussianFIM_finsupp_quadForm_eq] at hpos ⊢
+  have hsum : ∀ t u,
+      (∑ i : ι, ((z i : ℝ) : ℂ) * dμ' i t u) =
+      ∑ i : ι, ((z' i : ℝ) : ℂ) * dμ i t u := by
+    intro t u
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    simp only [z', Finsupp.coe_smul, Pi.smul_apply, smul_eq_mul, hsmul, Complex.ofReal_mul]
+    ring
   simp_rw [hsum]
   exact hpos
 

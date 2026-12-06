@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted from: Clinton T. Conley, Jan Grebík, and Oleg Pikhurko,
-   "Local version of Vizing's theorem for multi-graphs", arXiv:2306.04173v1,
+   "Local version of Vizing's theorem for multi-graphs", arXiv:2306.04173v2,
    https://arxiv.org/abs/2306.04173 (J. Graph Theory, https://doi.org/10.1002/jgt.23155).
    Copyright (c) 2023-2024 Clinton T. Conley, Jan Grebík, and Oleg Pikhurko,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/,
@@ -22,7 +22,7 @@ import PaperLib.Combinatorics.Graph.Bipartite
 
 Concrete simple-graph constructions witnessing intended-domain non-vacuity and hypothesis
 sharpness for Section 1 of Clinton T. Conley, Jan Grebík, and Oleg Pikhurko, *"Local version of
-Vizing's theorem for multi-graphs"* (`arXiv:2306.04173v1`), strictly isolated in
+Vizing's theorem for multi-graphs"* (`arXiv:2306.04173v2`), strictly isolated in
 `namespace Papers.arxiv_2306_04173`:
 
 1. **Cyclic non-bipartite maximum-degree-forest witness (`pendantTriangle`)**: a $5$-vertex simple
@@ -59,7 +59,7 @@ Vizing's theorem for multi-graphs"* (`arXiv:2306.04173v1`), strictly isolated in
 
 ## Source correspondence
 
-- Sec. 1, lines 202–207 (`th:Delta` non-bipartite witness and sharpness of degree-$k$
+- Sec. 1, line 124 (`th:Delta` non-bipartite witness and sharpness of degree-$k$
   cycle-freeness): all declarations in this module.
 
 ## Formalization Notes
@@ -101,6 +101,7 @@ section PendantTriangle
 
 /-- The $5$-vertex simple graph on `Fin 5` formed by the triangle `{0, 1}`, `{1, 2}`, `{0, 2}`
 together with the two pendant edges `{0, 3}` and `{1, 4}`. -/
+@[nolint defsWithUnderscore]
 def pendantTriangle : SimpleGraph (Fin 5) where
   Adj u v :=
     (u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 0) ∨
@@ -122,6 +123,7 @@ theorem pendantTriangle_adj (u v : Fin 5) :
       (u = 1 ∧ v = 4) ∨ (u = 4 ∧ v = 1) := Iff.rfl
 
 /-- Computable decidability instance for `pendantTriangle.Adj`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelPendantTriangleAdj : DecidableRel pendantTriangle.Adj :=
   fun u v ↦ decidable_of_iff' _ (pendantTriangle_adj u v)
 
@@ -193,6 +195,7 @@ private lemma mem_edgeSet_pendantTriangle (e : Sym2 (Fin 5)) :
 /-- Explicit proper edge colouring of `Graph.ofSimpleGraph pendantTriangle` into `{1, 2, 3}`
 assigning colour `1` to `{0, 1}`, colour `2` to `{1, 2}` and `{0, 3}`, and colour `3` to `{0, 2}`
 and `{1, 4}`. -/
+@[nolint defsWithUnderscore]
 def pendantTriangleLocalColoring :
     (Graph.ofSimpleGraph pendantTriangle).EdgeColoring ℕ+ :=
   Graph.EdgeColoring.mk
@@ -247,6 +250,7 @@ theorem isLocalEdgeColoring_and_le_three_pendantTriangleLocalColoring :
 /-- Explicit `SimpleGraph.EdgeLabeling` of `pendantTriangle` into `{1, 2, 3}` assigning colour
 `1` to `{0, 1}`, colour `2` to `{1, 2}` and `{0, 3}`, and colour `3` to `{0, 2}` and `{1, 4}`.
 -/
+@[nolint defsWithUnderscore]
 def pendantTriangleEdgeLabeling : pendantTriangle.EdgeLabeling ℕ+ :=
   fun e ↦
     if e.1 = s(0, 1) then 1

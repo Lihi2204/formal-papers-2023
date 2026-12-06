@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wenxiong Chen, Lingwei Ma, "Gibbons'
-   conjecture for entire solutions of master equations", arXiv:2304.07888,
+   conjecture for entire solutions of master equations", arXiv:2304.07888 (v1),
    https://arxiv.org/abs/2304.07888, DOI: https://doi.org/10.1142/s0219199724500305. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -23,37 +23,37 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 This module develops the Euclidean coordinate decomposition `x = (x', x_n)` on
 `EuclideanSpace ℝ (Fin n)` (`[NeZero n]`), horizontal and acute-angle unit directions used in the
 direct sliding argument, and the asymptotic exterior ball-measure density theory underlying the
-maximum principle on unbounded domains in `arXiv:2304.07888`, formalized under standard Lean
+maximum principle on unbounded domains in `arXiv:2304.07888v1`, formalized under standard Lean
 axioms.
 
 ## Main declarations
 
-* `Papers.«arxiv-2304.07888».lastIdx`, `Papers.«arxiv-2304.07888».lastCoord`,
-  `Papers.«arxiv-2304.07888».initCoords`, `Papers.«arxiv-2304.07888».splitCoords`:
+* `Papers.arxiv_2304_07888.lastIdx`, `Papers.arxiv_2304_07888.lastCoord`,
+  `Papers.arxiv_2304_07888.initCoords`, `Papers.arxiv_2304_07888.splitCoords`:
   coordinate projection and reconstruction `x = (x', x_n)` on `EuclideanSpace ℝ (Fin n)`.
-* `Papers.«arxiv-2304.07888».basisLast`, `Papers.«arxiv-2304.07888».shiftLast`,
-  `Papers.«arxiv-2304.07888».upperHalfSpace`: vertical unit vector `e_n`, vertical translation
+* `Papers.arxiv_2304_07888.basisLast`, `Papers.arxiv_2304_07888.shiftLast`,
+  `Papers.arxiv_2304_07888.upperHalfSpace`: vertical unit vector `e_n`, vertical translation
   `x + λ e_n`, and the upper half-space `{x | 0 < x_n}`.
-* `Papers.«arxiv-2304.07888».exteriorBallRatio`,
-  `Papers.«arxiv-2304.07888».HasUniformExteriorDensity`,
-  `Papers.«arxiv-2304.07888».rScale`: asymptotic exterior ball-measure ratio, uniform exterior
+* `Papers.arxiv_2304_07888.exteriorBallRatio`,
+  `Papers.arxiv_2304_07888.HasUniformExteriorDensity`,
+  `Papers.arxiv_2304_07888.rScale`: asymptotic exterior ball-measure ratio, uniform exterior
   density condition, and dyadic annular radius scaling `R / 2^(1 / n)`.
-* `Papers.«arxiv-2304.07888».exists_annular_exterior_density_radius`: annular exterior measure
+* `Papers.arxiv_2304_07888.exists_annular_exterior_density_radius`: annular exterior measure
   lower bound deduced from uniform exterior ball-measure density.
-* `Papers.«arxiv-2304.07888».tendsto_exteriorBallRatio_halfSpace`,
-  `Papers.«arxiv-2304.07888».hasUniformExteriorDensity_doubleSlab`,
-  `Papers.«arxiv-2304.07888».not_exists_hasUniformExteriorDensity_slabExterior`: exterior
+* `Papers.arxiv_2304_07888.tendsto_exteriorBallRatio_halfSpace`,
+  `Papers.arxiv_2304_07888.hasUniformExteriorDensity_doubleSlab`,
+  `Papers.arxiv_2304_07888.not_exists_hasUniformExteriorDensity_slabExterior`: exterior
   ball-measure density limits for half-spaces (`1 / 2`), bounded-thickness double-slabs (`1`),
   and the complement of a bounded-thickness slab (`0`).
 
 ## Source correspondence
 
-* Coordinate conventions `x = (x', x_n)` and `\mathbb{R}^n_+`: `main.tex:448-451`, `591-593`,
-  `1369-1378` (`\label{Mainresult}`, `\label{Application}`).
+* Coordinate conventions `x = (x', x_n)` and `ℝ^n_+`: `main.tex:448-451`, `591-593`,
+  `1369-1378` (Theorem 1.1, Corollary 1.5).
 * Exterior ball-measure density condition and annular lower bound: `main.tex:545-549`, `861-870`
-  (`\label{MPUB}`, `\eqref{MPUB1}`, `\eqref{MPUB8}`).
+  (Theorem 1.4, Eq. (1.16), Eq. (4.2)).
 * Concrete domains (half-spaces, bounded-thickness double-slabs, and slab-complement
-  counterexample): `main.tex:566-572`, `590-593`, `1311-1314` (Remark 1.4, `\label{Application}`,
+  counterexample): `main.tex:566-572`, `590-593`, `1311-1314` (Remark 1.4, Corollary 1.5,
   Figure 6).
 -/
 

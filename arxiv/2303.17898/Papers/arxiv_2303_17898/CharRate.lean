@@ -61,6 +61,7 @@ open scoped Topology
 /-! ### Dimensionless Rate-Cost Function -/
 
 /-- Dimensionless rate-normalized power cost `(δ + (2^x - 1)^α) / x` for active rate `x > 0`. -/
+@[nolint defsWithUnderscore]
 def dimlessRateCost (alpha delta x : ℝ) : ℝ := (delta + (2 ^ x - 1) ^ alpha) / x
 
 /-- Definitional unfolding of `dimlessRateCost`. -/
@@ -269,6 +270,7 @@ theorem existsUnique_isMinOn_dimlessRateCost {alpha delta : ℝ} (hα0 : 0 < alp
     hy.1 (hsub hx₀_Icc) hy.2 hx₀_global
 
 /-- Dimensionless characteristic rate minimizing `dimlessRateCost alpha delta` on `(0, ∞)`. -/
+@[nolint defsWithUnderscore]
 def charRateAux (alpha delta : ℝ) : ℝ :=
   if h : (0 < alpha ∧ alpha ≤ 1 ∧ 0 ≤ delta) ∧ (alpha < 1 ∨ 0 < delta) then
     Classical.choose (existsUnique_isMinOn_dimlessRateCost h.1.1 h.1.2.1 h.1.2.2 h.2).exists
@@ -317,6 +319,7 @@ theorem eq_charRateAux_of_isMinOn {alpha delta x₀ : ℝ} (hα0 : 0 < alpha) (h
 /-! ### Characteristic Rate `charRate` and Unimodality of `rateCostFn` -/
 
 /-- Characteristic rate `R_a` minimizing `rateCostFn p0 pSleep γ σSq alpha` over `(0, ∞)`. -/
+@[nolint defsWithUnderscore]
 def charRate (p0 pSleep γ σSq alpha : ℝ) : ℝ :=
   charRateAux alpha ((p0 - pSleep) / (γ * σSq ^ alpha))
 
@@ -439,6 +442,7 @@ theorem rateCostFn_strictMonoOn_of_eq_one (p0 : ℝ) {γ σSq : ℝ} (hγ : 0 < 
 /-! ### Peak-Constrained Thresholds `maxSlotRate`, `charPower`, `tildeRate`, `tildePower` -/
 
 /-- Maximal per-slot rate `R_max = log₂(1 + P_max / σ²)` under peak power limit `P_max`. -/
+@[nolint defsWithUnderscore]
 def maxSlotRate (σSq pMax : ℝ) : ℝ := slotRate σSq pMax
 
 /-- Definitional unfolding of `maxSlotRate`. -/
@@ -468,6 +472,7 @@ theorem le_maxSlotRate_iff {σSq pMax r : ℝ} (hσ : 0 < σSq) (hp : 0 ≤ pMax
     r ≤ maxSlotRate σSq pMax ↔ (2 ^ r - 1) * σSq ≤ pMax := le_slotRate_iff hσ hp
 
 /-- Characteristic per-slot power `P_a = (2^{R_a} - 1) σ²`. -/
+@[nolint defsWithUnderscore]
 def charPower (p0 pSleep γ σSq alpha : ℝ) : ℝ := (2 ^ charRate p0 pSleep γ σSq alpha - 1) * σSq
 
 /-- Definitional unfolding of `charPower`. -/
@@ -510,6 +515,7 @@ theorem pMax_lt_charPower_iff (p0 pSleep γ : ℝ) {σSq : ℝ} (hσ : 0 < σSq)
   rw [← not_le, ← not_le, charPower_le_pMax_iff p0 pSleep γ hσ alpha hp]
 
 /-- Effective linear-regime slot rate `min(R_a, R_max)` (`R_max` if `γ = 0 ∧ P_sleep < P₀`). -/
+@[nolint defsWithUnderscore]
 def tildeRate (p0 pSleep γ σSq alpha pMax : ℝ) : ℝ :=
   if γ = 0 ∧ pSleep < p0 then maxSlotRate σSq pMax
   else min (charRate p0 pSleep γ σSq alpha) (maxSlotRate σSq pMax)
@@ -554,22 +560,20 @@ theorem tildeRate_nonneg (p0 pSleep γ : ℝ) {σSq pMax : ℝ} (hσ : 0 < σSq)
   · exact maxSlotRate_nonneg hσ hp
   · exact le_min (charRate_nonneg ..) (maxSlotRate_nonneg hσ hp)
 
-/-- Positivity of `tildeRate` for `P_max > 0` when `α < 1 ∨ P_sleep < P₀`. -/
+/-- Positivity of `tildeRate` for `P_max > 0` when `α < 1 ∨ P_sleep < P₀` and
+`γ > 0 ∨ P_sleep < P₀`. -/
 theorem tildeRate_pos {p0 pSleep γ σSq alpha pMax : ℝ} (hpSleep : pSleep ≤ p0) (hγ : 0 ≤ γ)
     (hσ : 0 < σSq) (hp : 0 < pMax) (hα0 : 0 < alpha) (hα1 : alpha ≤ 1)
-    (hcase : alpha < 1 ∨ pSleep < p0) : 0 < tildeRate p0 pSleep γ σSq alpha pMax := by
+    (hcase : alpha < 1 ∨ pSleep < p0) (hnondeg : 0 < γ ∨ pSleep < p0) :
+    0 < tildeRate p0 pSleep γ σSq alpha pMax := by
   rcases eq_or_lt_of_le hγ with rfl | hγ_pos
-  · by_cases hp_lt : pSleep < p0
-    · rw [tildeRate_of_zero_lt hp_lt]; exact maxSlotRate_pos hσ hp
-    · rw [tildeRate_def]; split_ifs
-      · exact maxSlotRate_pos hσ hp
-      · refine lt_min ?_ (maxSlotRate_pos hσ hp)
-        rw [charRate_def, zero_mul, div_zero]
-        exact charRateAux_pos hα0 hα1 le_rfl (Or.inl (hcase.resolve_right hp_lt))
+  · rw [tildeRate_of_zero_lt (hnondeg.resolve_left (lt_irrefl 0))]
+    exact maxSlotRate_pos hσ hp
   · rw [tildeRate_of_pos _ _ hγ_pos]
     exact lt_min (charRate_pos hpSleep hγ_pos hσ hα0 hα1 hcase) (maxSlotRate_pos hσ hp)
 
 /-- Effective linear-regime power `min(P_a, P_max)` (`P_max` if `γ = 0 ∧ P_sleep < P₀`). -/
+@[nolint defsWithUnderscore]
 def tildePower (p0 pSleep γ σSq alpha pMax : ℝ) : ℝ :=
   if γ = 0 ∧ pSleep < p0 then pMax else min (charPower p0 pSleep γ σSq alpha) pMax
 

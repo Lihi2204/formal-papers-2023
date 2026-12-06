@@ -1,0 +1,7 @@
+✔ [4842/4844] Built Papers.arxiv_2304_10208.Applications (3.3s)
+Build completed successfully (4844 jobs).
+duplicate-declarations: checked 4 local modules and 4833 dependency modules; no duplicate declarations.
+axioms: audited 265 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 2 valid PaperLib megatheorem(s).
+axioms-used: ["propext","Classical.choice","Quot.sound","PaperLib.SimpleGraph.keusch_one_two_three","PaperLib.SimpleGraph.zhu_one_five_choosable"]
+[«arxiv-2304-10208»/Papers_arxiv_2304_10208:default] Axiom audit: 2038 declarations checked; axioms used: [Quot.sound, _private.PaperLib.Combinatorics.SimpleGraph.EdgeWeightingPillar.0.PaperLib.SimpleGraph.keusch_one_two_three.megatheoremAx, Classical.choice, propext, _private.PaperLib.Combinatorics.SimpleGraph.EdgeWeightingPillar.0.PaperLib.SimpleGraph.zhu_one_five_choosable.megatheoremAx]
+-- Linting passed for «arxiv-2304-10208»/Papers_arxiv_2304_10208:default.

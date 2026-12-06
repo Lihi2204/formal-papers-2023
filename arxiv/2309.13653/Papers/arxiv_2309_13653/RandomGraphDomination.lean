@@ -20,8 +20,8 @@ import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 /-!
 # Random Graph Optimality of Neighbourhood Domination (Theorem 2(b)) and $n = 1$ Counterexample
 
-Formalization of Theorem 2(b) (`\label{res_one}`, `\label{low_bound}`) of Section 3
-(`\label{sec_neigh}`) of Ghurumuruhan Ganesan,
+Formalization of Theorem 2(b) (`msast_prob_bds_str.tex:368-372`) of Section 3
+(`msast_prob_bds_str.tex:347`) of Ghurumuruhan Ganesan,
 *"Probabilistic Bounds for Data Storage with Feature Selection and Undersampling"*
 (`arXiv:2309.13653v1`), building on `Papers.«arxiv-2309.13653».NeighborhoodDomination`.
 
@@ -37,7 +37,7 @@ Formalization of Theorem 2(b) (`\label{res_one}`, `\label{low_bound}`) of Sectio
   `not_exists_constants_binomialRandom_minNeighborhoodDominatingSize_at_one` (in
   `Papers.«arxiv-2309.13653»`),
   `Papers.«arxiv-2309.13653».binomialRandom_nonvacuity`:
-  Theorem 2(b) (`\label{res_one}`, `\label{low_bound}`, with the sharp `2 ≤ n` repair), the
+  Theorem 2(b) (`msast_prob_bds_str.tex:368-372`, with the sharp `2 ≤ n` repair), the
   `n = 1` counterexample refuting the unguarded statement, and a concrete non-vacuity witness at
   `θ = 1 / 2`, `ε = 1 / 4`, `p = 1 / 2`.
 -/
@@ -793,10 +793,9 @@ theorem not_exists_constants_binomialRandom_minNeighborhoodDominatingSize_of_lt
     linarith
   linarith
 
-/-- Counterexample showing that Theorem 2(b) (`\label{res_one}`, `\label{low_bound}` in
-`msast_prob_bds_str.tex:368`) fails at `n = 1` under its standing hypotheses (`0 < θ < 1`,
-`0 < ε`): at `θ = 1 / 2` and `ε = 1 / 4`, no constants `M, D > 0` work for all `1 ≤ n` and
-`p ∈ (0, 1)`. -/
+/-- Counterexample showing that Theorem 2(b) (`msast_prob_bds_str.tex:368-372`) fails at `n = 1`
+under its standing hypotheses (`0 < θ < 1`, `0 < ε`): at `θ = 1 / 2` and `ε = 1 / 4`, no
+constants `M, D > 0` work for all `1 ≤ n` and `p ∈ (0, 1)`. -/
 theorem not_exists_constants_binomialRandom_minNeighborhoodDominatingSize_at_one :
     ∃ θ ε : ℝ, 0 < θ ∧ θ < 1 ∧ 0 < ε ∧
       ¬ ∃ M > 0, ∃ D > 0, ∀ {n : ℕ}, 1 ≤ n → ∀ p : unitInterval,

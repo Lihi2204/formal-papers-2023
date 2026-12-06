@@ -40,12 +40,12 @@ documenting minor display-formula typos in Section 3 of `arXiv:2308.08439v1`.
 
 ## Source correspondence
 
-* Section 3 recovery equations (`\label{sec3}`, lines 356–411 of
-  `DiracTwoDelays.tex`, `arXiv:2308.08439v1`): `potEntry1_eq_recovery`, `potEntry2_eq_recovery`,
+* Section 3 recovery equations (Eqs. (3.3)–(3.4), lines 356–411 of `DiracTwoDelays.tex`,
+  `arXiv:2308.08439v1`): `potEntry1_eq_recovery`, `potEntry2_eq_recovery`,
   `potEntry1_second_eq_recovery`, `potEntry2_second_eq_recovery`.
-* Section 3 piecewise kernel representations (`\label{57a}`, lines 421–642 of `DiracTwoDelays.tex`):
-  `kernelK_of_mem_outer`, `kernelG_of_mem_outer`, `kernelK_of_mem_second_band`,
-  `kernelG_of_mem_second_band`, `kernelK_of_mem_Ioo_first_of_notMem`,
+* Section 3 piecewise kernel representations (Eqs. (3.5)–(3.10), lines 421–642 of
+  `DiracTwoDelays.tex`): `kernelK_of_mem_outer`, `kernelG_of_mem_outer`,
+  `kernelK_of_mem_second_band`, `kernelG_of_mem_second_band`, `kernelK_of_mem_Ioo_first_of_notMem`,
   `kernelG_of_mem_Ioo_first_of_notMem`, `kernelK_of_mem_Ioo_mid_of_notMem`,
   `kernelG_of_mem_Ioo_mid_of_notMem`, `kernelK_of_mem_Ioo_second`, `kernelG_of_mem_Ioo_second`.
 * Section 3 uniqueness theorem (Theorem 3.2, lines 412–674) and Remark 3.1 (`S_1` uniqueness,
@@ -56,7 +56,7 @@ documenting minor display-formula typos in Section 3 of `arXiv:2308.08439v1`.
 ## Formalization Notes
 
 * Formalization notes on minor display-formula discrepancies in Section 3 of `arXiv:2308.08439v1`:
-  - In `\eqref{23}` (lines 359–360) and `\eqref{24}` (lines 381–382), the displayed terms
+  - In Eq. (3.3) (lines 359–360) and Eq. (3.4) (lines 381–382), the displayed terms
     $+\frac{1}{2} A_k(x - a_1 / 2)$ and $+\frac{1}{2} B_k(x - a_2 / 2)$ carry an extraneous factor
     of $\frac{1}{2}$: since $K^0 \mp K^1$ and $G^0 \mp G^1$ already double the mixed- and
     self-correlation terms, dividing by $2$ recovers $+ A_k(x - a_1 / 2)$ and $+ B_k(x - a_2 / 2)$

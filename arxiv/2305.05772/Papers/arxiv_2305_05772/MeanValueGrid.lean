@@ -24,9 +24,10 @@ import Mathlib.Topology.Order.Basic
 # Continuous-Time LIF Witnesses and Mean-Value Grid Discretization
 
 Companion to `Papers/arxiv_2305_05772/ContinuousLIF.lean` providing:
-1. the Case-1 sharpness counterexample showing that the strict inequality `< ϑ` in Theorem 1
-   (, `AlexSNN.tex:476-480`) fails in the continuum Alexiewicz discrepancy
-   norm;
+1. the sharpness counterexample showing that the strict inequality `< ϑ` in Theorem 1
+   (Eq. (13), `AlexSNN.tex:476-480`) fails in the continuum Alexiewicz discrepancy norm, plus an
+   unbounded-spike witness showing why compact support (or a finite horizon `[0, T]`) is required
+   for finitely many output spikes;
 2. an unconditional multi-spike non-vacuity witness for `continuousLif`;
 3. the strict finite-grid quantization bound `continuousLif_finiteGrid_lt` on arbitrary finite
    nonnegative evaluation grids `G : Finset ℝ`;
@@ -35,8 +36,10 @@ Companion to `Papers/arxiv_2305_05772/ContinuousLIF.lean` providing:
 
 ## Main declarations
 
-* `Papers.arxiv_2305_05772.continuousLif_strict_quantization_counterexample`: Case-1
+* `Papers.arxiv_2305_05772.continuousLif_strict_quantization_counterexample`: sharpness
   counterexample to strict `< ϑ` in the continuum Alexiewicz discrepancy norm (`f = 1_{[0, 1]}`).
+* `Papers.arxiv_2305_05772.continuousLif_const_one_unbounded_spikes`: unbounded spike-count
+  witness for the non-compactly supported continuous input `f ≡ 1` on `[0, N]`.
 * `Papers.arxiv_2305_05772.continuousLif_nonvacuity_two_spikes`: unconditional two-spike witness
   (`f = 2 * 1_{[0, 1]}`, output `δ_{1/2} + δ_1`).
 * `Papers.arxiv_2305_05772.continuousLif_finiteGrid_lt`: pointwise `< ϑ` and nonempty
@@ -53,11 +56,12 @@ open scoped ENNReal NNReal
 
 namespace Papers.arxiv_2305_05772
 
-/-! ### Strict-Inequality Counterexample & Multi-Spike Non-Vacuity Witness -/
+/-! ### Sharpness Counterexamples & Multi-Spike Non-Vacuity Witness -/
 
-/-- Genuine Case-1 counterexample to strict `< ϑ` in
-(`AlexSNN.tex:476-480`): for `ϑ = 1`, `α = 0`, and `f = 1_{[0, 1]}`, `continuousLif 1 0 f 1 = δ_1`
-and `integralAlexiewiczDiscrepancy 0 (continuousLif 1 0 f 1) f = 1 = ϑ`. -/
+/-- Counterexample showing that strict `< ϑ` in Theorem 1, Eq. (13) (`AlexSNN.tex:476-480`) fails
+in the continuum Alexiewicz discrepancy norm: for `ϑ = 1`, `α = 0`, and `f = 1_{[0, 1]}`,
+`continuousLif 1 0 f 1 = δ_1` and `integralAlexiewiczDiscrepancy 0 (continuousLif 1 0 f 1) f = 1`.
+-/
 theorem continuousLif_strict_quantization_counterexample :
     let f : ℝ → ℝ := Set.indicator (Set.Icc 0 1) 1
     IsPiecewiseContDiffOn 0 f 0 1 ∧ (∀ s ∉ Set.Icc 0 1, f s = 0) ∧
@@ -226,6 +230,114 @@ theorem continuousLif_nonvacuity_two_spikes :
   have hsp2 : continuousLifSpike 1 0 f 1 2 = 0 := by
     rw [continuousLifSpike_def, htime2, htime3]
   rw [hsp0, hsp1, hsp2, add_zero]
+
+/-- Unbounded spike-count witness without compact support: for the constant input `f ≡ 1`,
+`ϑ = 1`, `α = 0`, and every horizon `N : ℕ`, `continuousLif 1 0 f N` fires at every integer
+timestamp `1, 2, ..., N` and thus has `N` spikes on `[0, N]`. -/
+theorem continuousLif_const_one_unbounded_spikes (N : ℕ) :
+    let f : ℝ → ℝ := fun _ ↦ 1
+    (∀ k : ℕ, k ≤ N → continuousLifTime 1 0 f (N : ℝ) k = some (k : ℝ)) ∧
+      continuousLifTime 1 0 f (N : ℝ) (N + 1) = none ∧
+      (continuousLif 1 0 f (N : ℝ)).support.card = N := by
+  intro f
+  have hpw : IsPiecewiseContDiffOn 0 f 0 (N : ℝ) := isPiecewiseContDiffOn_const 0 1 0 (N : ℝ)
+  have hdamped : ∀ t₀ t : ℝ, dampedIntegralFrom 0 f t₀ t = t - t₀ := by
+    intro t₀ t
+    rw [dampedIntegralFrom_def]
+    have hcongr : Set.EqOn (fun s ↦ dampedKernel 0 (t - s) * f s) (fun _ ↦ (1 : ℝ))
+        (Set.uIcc t₀ t) := by
+      intro s _
+      simp [f, dampedKernel_zero_param]
+    rw [intervalIntegral.integral_congr hcongr, intervalIntegral.integral_const, smul_eq_mul,
+      mul_one]
+  have hnext_lt : ∀ k : ℕ, k < N →
+      nextSpikeTime 1 0 f (N : ℝ) (k : ℝ) = some ((k + 1 : ℕ) : ℝ) := by
+    intro k hk
+    have hset : {t ∈ Set.Icc (k : ℝ) (N : ℝ) | 1 ≤ |dampedIntegralFrom 0 f (k : ℝ) t|} =
+        Set.Icc ((k + 1 : ℕ) : ℝ) (N : ℝ) := by
+      ext t
+      simp only [Set.mem_ofPred_eq, Set.mem_Icc, hdamped]
+      constructor
+      · rintro ⟨⟨hkt, htN⟩, hle⟩
+        rw [abs_of_nonneg (sub_nonneg.mpr hkt)] at hle
+        exact ⟨by push_cast; linarith, htN⟩
+      · rintro ⟨hk1t, htN⟩
+        have hkt : (k : ℝ) ≤ t := by push_cast at hk1t; linarith
+        refine ⟨⟨hkt, htN⟩, ?_⟩
+        rw [abs_of_nonneg (sub_nonneg.mpr hkt)]
+        push_cast at hk1t
+        linarith
+    have hleN : ((k + 1 : ℕ) : ℝ) ≤ (N : ℝ) := by exact_mod_cast hk
+    have hne : (Set.Icc ((k + 1 : ℕ) : ℝ) (N : ℝ)).Nonempty :=
+      ⟨((k + 1 : ℕ) : ℝ), le_rfl, hleN⟩
+    rw [nextSpikeTime_def, hset, ite_eq_left hne, csInf_Icc hleN]
+  have hnext_eq : nextSpikeTime 1 0 f (N : ℝ) (N : ℝ) = none := by
+    have hemp :
+        ¬({t ∈ Set.Icc (N : ℝ) (N : ℝ) | 1 ≤ |dampedIntegralFrom 0 f (N : ℝ) t|}).Nonempty := by
+      rintro ⟨t, ⟨hNt, htN⟩, hle⟩
+      rcases le_antisymm htN hNt with rfl
+      rw [dampedIntegralFrom_self, abs_zero] at hle
+      linarith
+    rw [nextSpikeTime_def, ite_eq_right hemp]
+  have htime : ∀ k : ℕ, k ≤ N → continuousLifTime 1 0 f (N : ℝ) k = some (k : ℝ) := by
+    intro k hk
+    induction k with
+    | zero => simp [continuousLifTime_zero]
+    | succ k ih =>
+      rw [continuousLifTime_succ, ih (by omega)]
+      exact hnext_lt k (by omega)
+  have hterm_N1 : continuousLifTime 1 0 f (N : ℝ) (N + 1) = none := by
+    rw [continuousLifTime_succ, htime N le_rfl]
+    exact hnext_eq
+  have hfind : Nat.find (continuousLifTime_terminates zero_lt_one 0 (Nat.cast_nonneg N) hpw) =
+      N + 1 := by
+    refine (Nat.find_eq_iff _).mpr ⟨hterm_N1, fun k hk ↦ ?_⟩
+    rw [htime k (by omega)]
+    exact Option.some_ne_none _
+  have hcl : continuousLif 1 0 f (N : ℝ) =
+      ∑ k ∈ Finset.range N, Finsupp.single ((k + 1 : ℕ) : ℝ) (1 : ℝ) := by
+    rw [continuousLif_eq_sum_spikes zero_lt_one 0 (Nat.cast_nonneg N) hpw, hfind,
+      Finset.sum_range_succ]
+    have hlast : continuousLifSpike 1 0 f (N : ℝ) N = 0 := by
+      rw [continuousLifSpike_def, htime N le_rfl, hterm_N1]
+    rw [hlast, add_zero]
+    refine Finset.sum_congr rfl fun k hk ↦ ?_
+    have hkN : k < N := Finset.mem_range.mp hk
+    rw [continuousLifSpike_def, htime k hkN.le, htime (k + 1) hkN]
+    dsimp only
+    rw [hdamped]
+    push_cast
+    ring_nf
+  have hsupp : (continuousLif 1 0 f (N : ℝ)).support =
+      (Finset.range N).image (fun k : ℕ ↦ ((k + 1 : ℕ) : ℝ)) := by
+    rw [hcl]
+    ext x
+    simp only [Finsupp.mem_support_iff, Finset.mem_image, Finset.mem_range]
+    have hsum : (∑ k ∈ Finset.range N, Finsupp.single ((k + 1 : ℕ) : ℝ) (1 : ℝ)) x =
+        ∑ k ∈ Finset.range N, (Finsupp.single ((k + 1 : ℕ) : ℝ) (1 : ℝ)) x := by
+      clear htime hterm_N1 hfind hcl hnext_lt hnext_eq
+      induction Finset.range N using Finset.induction_on with
+      | empty => simp
+      | insert a s ha ih => rw [Finset.sum_insert ha, Finset.sum_insert ha, Finsupp.add_apply, ih]
+    rw [hsum]
+    constructor
+    · intro hne
+      obtain ⟨k, hk, hkx⟩ := Finset.exists_ne_zero_of_sum_ne_zero hne
+      refine ⟨k, Finset.mem_range.mp hk, ?_⟩
+      by_contra hne_x
+      exact hkx (Finsupp.single_eq_of_ne (Ne.symm hne_x))
+    · rintro ⟨k, hk, rfl⟩
+      have hsingle : (∑ j ∈ Finset.range N,
+          (Finsupp.single ((j + 1 : ℕ) : ℝ) (1 : ℝ)) ((k + 1 : ℕ) : ℝ)) = 1 := by
+        refine (Finset.sum_eq_single k (fun j _ hjk ↦ ?_)
+          (fun h ↦ False.elim (h (Finset.mem_range.mpr hk)))).trans Finsupp.single_eq_same
+        refine Finsupp.single_eq_of_ne ?_
+        exact_mod_cast (Nat.succ_ne_succ_iff.mpr hjk).symm
+      rw [hsingle]
+      exact one_ne_zero
+  refine ⟨htime, hterm_N1, ?_⟩
+  rw [hsupp, Finset.card_image_of_injective _ fun a b hab ↦ ?_, Finset.card_range]
+  exact Nat.succ_injective (Nat.cast_injective hab)
 
 /-! ### Finite-Grid Strict Quantization & Mean-Value Grid Discretization -/
 

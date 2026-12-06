@@ -44,7 +44,7 @@ Zhang–Liu–Wang–Chen–Quek, *"Dynamic MIMO Architecture Design for Near-Fi
     `pliOptimalStreamBeamformer`, `pliStreamLagrangian_optimalStreamBeamformer_le`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -59,13 +59,14 @@ section PliSubproblemP34
 
 /-- Penalty-augmented channel Gram matrix `(1 / (2ϱ)) I_{M_t} + A_W` appearing in Eqs. `(38a)`
 and `(39)`. -/
+@[nolint defsWithUnderscore]
 def pliPenaltyGram {mt : ℕ} (A_W : Matrix (Fin mt) (Fin mt) ℂ) (ϱ : ℝ) :
     Matrix (Fin mt) (Fin mt) ℂ :=
   ((1 / (2 * ϱ) : ℝ) : ℂ) • (1 : Matrix (Fin mt) (Fin mt) ℂ) + A_W
 
 theorem pliPenaltyGram_def {mt : ℕ} (A_W : Matrix (Fin mt) (Fin mt) ℂ) (ϱ : ℝ) :
     pliPenaltyGram A_W ϱ =
-      ((1 / (2 * ϱ) : ℝ) : ℂ) • (1 : Matrix (Fin mt) (Fin mt) ℂ) + A_W := rfl
+      ((1 / (2 * ϱ) : ℝ) : ℂ) • (1 : Matrix (Fin mt) (Fin mt) ℂ) + A_W := by rfl
 
 /-- When `0 < ϱ` and `A_W ⪰ 0`, `(1 / (2ϱ)) I_{M_t} + A_W` is Hermitian positive definite. -/
 theorem pliPenaltyGram_posDef {mt : ℕ} {A_W : Matrix (Fin mt) (Fin mt) ℂ}
@@ -75,6 +76,7 @@ theorem pliPenaltyGram_posDef {mt : ℕ} {A_W : Matrix (Fin mt) (Fin mt) ℂ}
 
 /-- Penalty-augmented matched vector `m_{j,k} = (H_k^H Z_k Γ_k)_{:,j} + (1 / (2ϱ)) (P W_k)_{:,j}`
 defined in `L481`. -/
+@[nolint defsWithUnderscore]
 def pliMatchedVec {K mr mt Ts : ℕ} (H : Fin K → Matrix (Fin mr) (Fin mt) ℂ)
     (Z Γ : Fin K → Matrix (Fin mr) (Fin mr) ℂ)
     (P : Matrix (Fin mt) (Fin Ts) ℂ)
@@ -90,7 +92,7 @@ theorem pliMatchedVec_def {K mr mt Ts : ℕ} (H : Fin K → Matrix (Fin mr) (Fin
     (ϱ : ℝ) (k : Fin K) (j : Fin mr) :
     pliMatchedVec H Z Γ P W ϱ k j =
       (fun m ↦ ((H k)ᴴ * Z k * Γ k) m j) +
-        ((1 / (2 * ϱ) : ℝ) : ℂ) • (fun m ↦ (P * W k) m j) := rfl
+        ((1 / (2 * ϱ) : ℝ) : ℂ) • (fun m ↦ (P * W k) m j) := by rfl
 
 @[simp]
 theorem pliMatchedVec_apply {K mr mt Ts : ℕ} (H : Fin K → Matrix (Fin mr) (Fin mt) ℂ)
@@ -99,9 +101,10 @@ theorem pliMatchedVec_apply {K mr mt Ts : ℕ} (H : Fin K → Matrix (Fin mr) (F
     (W : Fin K → Matrix (Fin Ts) (Fin mr) ℂ)
     (ϱ : ℝ) (k : Fin K) (j : Fin mr) (m : Fin mt) :
     pliMatchedVec H Z Γ P W ϱ k j m =
-      ((H k)ᴴ * Z k * Γ k) m j + ((1 / (2 * ϱ) : ℝ) : ℂ) * (P * W k) m j := rfl
+      ((H k)ᴴ * Z k * Γ k) m j + ((1 / (2 * ϱ) : ℝ) : ℂ) * (P * W k) m j := by rfl
 
 /-- Streamwise minimization objective of subproblem `(P3.4)` in Eq. `(38a)`. -/
+@[nolint defsWithUnderscore]
 def pliSubproblemP34Obj {K mr mt Ts : ℕ} (H : Fin K → Matrix (Fin mr) (Fin mt) ℂ)
     (Wbar : Fin K → Matrix (Fin mt) (Fin mr) ℂ)
     (Γ Z : Fin K → Matrix (Fin mr) (Fin mr) ℂ)
@@ -131,7 +134,7 @@ theorem pliSubproblemP34Obj_def {K mr mt Ts : ℕ} (H : Fin K → Matrix (Fin mr
           ((star (fun m ↦ Wbar k m j) ⬝ᵥ
               (pliPenaltyGram A_W ϱ *ᵥ (fun m ↦ Wbar k m j))).re -
             2 * (star (fun m ↦ Wbar k m j) ⬝ᵥ pliMatchedVec H Z Γ P W ϱ k j).re) +
-          (1 - β) * (pRF + 2 * (mt : ℝ) * pA)) := rfl
+          (1 - β) * (pRF + 2 * (mt : ℝ) * pA)) := by rfl
 
 private lemma mul_binaryDiagMatrix_entry_p34 {mt mr : ℕ} (W : Matrix (Fin mt) (Fin mr) ℂ)
     (sel : Fin mr → Fin 2) (m : Fin mt) (j : Fin mr) :
@@ -259,7 +262,8 @@ theorem pliSurrogateObj_eq_sub_pliSubproblemP34Obj {K mr mt Ts : ℕ}
         calc ((Z k)ᴴ * ∑ i ∈ Finset.univ.erase k, userGram (H k) (F i)) * Z k +
               (Z k)ᴴ * ((H k * F k) * (H k * F k)ᴴ) * Z k
             = ((Z k)ᴴ * ((∑ i ∈ Finset.univ.erase k, userGram (H k) (F i)) +
-                userGram (H k) (F k))) * Z k := by rw [← Matrix.add_mul, ← Matrix.mul_add]; rfl
+                userGram (H k) (F k))) * Z k := by
+                  rw [← Matrix.add_mul, ← Matrix.mul_add, userGram_def]
           _ = ∑ i : Fin K, (Z k)ᴴ * (H k * F i) * (H k * F i)ᴴ * Z k := by
                 rw [hsum_all, Matrix.mul_sum, Matrix.sum_mul]
                 simp only [userGram_def, ← Matrix.mul_assoc]
@@ -414,6 +418,7 @@ section PliOptimalBeamformer
 
 /-- Closed-form optimal stream beamformer in Eq. `(39)`:
 `w̄_{j,k}^*(ξ) = (((1 + 2ϱξ) / (2ϱ)) I_{M_t} + A_W)⁻¹ m_{j,k}`. -/
+@[nolint defsWithUnderscore]
 def pliOptimalStreamBeamformer {mt : ℕ} (A_W : Matrix (Fin mt) (Fin mt) ℂ)
     (m_vec : Fin mt → ℂ) (ϱ ξ : ℝ) : Fin mt → ℂ :=
   ((((1 + 2 * ϱ * ξ) / (2 * ϱ) : ℝ) : ℂ) • (1 : Matrix (Fin mt) (Fin mt) ℂ) + A_W)⁻¹ *ᵥ
@@ -423,14 +428,14 @@ theorem pliOptimalStreamBeamformer_def {mt : ℕ} (A_W : Matrix (Fin mt) (Fin mt
     (m_vec : Fin mt → ℂ) (ϱ ξ : ℝ) :
     pliOptimalStreamBeamformer A_W m_vec ϱ ξ =
       ((((1 + 2 * ϱ * ξ) / (2 * ϱ) : ℝ) : ℂ) • (1 : Matrix (Fin mt) (Fin mt) ℂ) + A_W)⁻¹ *ᵥ
-        m_vec := rfl
+        m_vec := by rfl
 
 @[simp]
 theorem pliOptimalStreamBeamformer_apply {mt : ℕ} (A_W : Matrix (Fin mt) (Fin mt) ℂ)
     (m_vec : Fin mt → ℂ) (ϱ ξ : ℝ) (m : Fin mt) :
     pliOptimalStreamBeamformer A_W m_vec ϱ ξ m =
       (((((1 + 2 * ϱ * ξ) / (2 * ϱ) : ℝ) : ℂ) • (1 : Matrix (Fin mt) (Fin mt) ℂ) + A_W)⁻¹ *ᵥ
-        m_vec) m := rfl
+        m_vec) m := by rfl
 
 private lemma pliLagrangianGram_eq_add_smul {mt : ℕ} (A_W : Matrix (Fin mt) (Fin mt) ℂ)
     {ϱ : ℝ} (hϱ : 0 < ϱ) (ξ : ℝ) :

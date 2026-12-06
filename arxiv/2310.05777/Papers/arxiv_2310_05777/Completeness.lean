@@ -43,21 +43,21 @@ This module formalizes Section 5 ("Completeness") of Jie Fan,
 ## Source correspondence
 
 - `Unknown_Truths_and_Unknowable_Truths.tex`
-  (`\label{sec.completeness}`, lines 731–955):
+  (Section 5, *Completeness*, lines 731–955):
   - Definition 24 (lines 735–748): `canonicalStates`, `knowProjection`, `canonicalFrame`,
     `canonicalModel`, `mem_canonicalFrame_rel_iff_forall`, `isReflexive_canonicalFrame`,
     `nonempty_canonicalStates`.
-  - Proposition 25 (`\label{prop.lambdasisatheory}`, lines 750–762):
+  - Proposition 25 (lines 750–762):
     `isConsistentTheory_knowProjection`.
-  - Proposition 26 (`\label{prop.equivalent}`, lines 764–776):
+  - Proposition 26 (lines 764–776):
     `know_mem_iff_forall_canonicalRel`.
-  - Definition 27 (`\label{def.complexity}`, lines 779–810): `Formula.size`, `Formula.uDepth`,
+  - Definition 27 (lines 779–810): `Formula.size`, `Formula.uDepth`,
     `Formula.ComplexityLt`, `Formula.size_pos`, `Formula.size_imp`, `Formula.uDepth_imp`,
     `Formula.IsEL.uDepth_eq_zero`.
-  - Proposition 28 (`\label{prop.properties}`, lines 814–845): `Formula.complexityLt_neg` through
+  - Proposition 28 (lines 814–845): `Formula.complexityLt_neg` through
     `Formula.complexityLt_unknowable_right`.
   - Lemma 29 (Truth Lemma, lines 848–939): `canonicalModel_satisfies_iff_mem`.
-  - Theorem 30 (`\label{thm.comp-slut}`, lines 942–944): `Formula.Valid.proves`,
+  - Theorem 30 (lines 942–944): `Formula.Valid.proves`,
     `Formula.valid_iff_proves`.
   - Proposition 31 (lines 948–954): `Formula.syntactic_fitch_paradox`.
 
@@ -66,7 +66,7 @@ This module formalizes Section 5 ("Completeness") of Jie Fan,
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2310_05777
 
@@ -78,6 +78,7 @@ variable {P : Type u} {I : Type v}
 
 /-- The canonical state domain $S^c = \{s \mid s \text{ is a maximal consistent theory for }
 \mathbb{LUT}\}$. -/
+@[expose, nolint defsWithUnderscore]
 def canonicalStates (P : Type u) (I : Type v) [Inhabited P] : Set (Set (Formula P I)) :=
   {s | IsMaximalConsistentTheory s}
 
@@ -90,6 +91,7 @@ lemma mem_canonicalStates_iff [Inhabited P] (s : Set (Formula P I)) :
     s ∈ canonicalStates P I ↔ IsMaximalConsistentTheory s := Iff.rfl
 
 /-- Knowledge projection $\lambda_i(s) = \{\varphi \mid \textit{K}_i\varphi \in s\}$. -/
+@[expose, nolint defsWithUnderscore]
 def knowProjection (i : I) (s : Set (Formula P I)) : Set (Formula P I) :=
   {φ | Formula.know i φ ∈ s}
 
@@ -103,7 +105,9 @@ lemma mem_knowProjection_iff (i : I) (s : Set (Formula P I)) (φ : Formula P I) 
 
 /-- The canonical frame $\langle S^c, \{R^c_i \mid i \in \mathbf{I}\} \rangle$ where
 $s R^c_i t \iff \lambda_i(s) \subseteq t$. -/
-def canonicalFrame (P : Type u) (I : Type v) [Inhabited P] : Frame (Set (Formula P I)) I where
+@[expose, nolint defsWithUnderscore]
+def canonicalFrame (P : Type u) (I : Type v) [Inhabited P] :
+    Frame (Set (Formula P I)) I where
   states := canonicalStates P I
   rel := fun i ↦ {(s, t) | knowProjection i s ⊆ t}
 
@@ -123,7 +127,9 @@ theorem mem_canonicalFrame_rel_iff_forall [Inhabited P] (i : I) (s t : Set (Form
 
 /-- The canonical model $\mathcal{M}^c = \langle S^c, \{R^c_i \mid i \in \mathbf{I}\}, V^c \rangle$
 with $V^c(p) = \{s \in S^c \mid p \in s\}$. -/
-def canonicalModel (P : Type u) (I : Type v) [Inhabited P] : Model (Set (Formula P I)) P I where
+@[expose, nolint defsWithUnderscore]
+def canonicalModel (P : Type u) (I : Type v) [Inhabited P] :
+    Model (Set (Formula P I)) P I where
   toFrame := canonicalFrame P I
   val := fun p ↦ {s ∈ canonicalStates P I | Formula.var p ∈ s}
 
@@ -250,6 +256,7 @@ theorem know_mem_iff_forall_canonicalRel [Inhabited P] [Countable P] [Countable 
 namespace Formula
 
 /-- The size $S(\varphi)$ of a formula $\varphi \in \mathbf{LUT}$. -/
+@[expose, nolint defsWithUnderscore]
 def size : Formula P I → ℕ
   | var _ => 1
   | neg φ => φ.size + 1
@@ -287,6 +294,7 @@ theorem size_imp (φ ψ : Formula P I) : (φ.imp ψ).size = φ.size + ψ.size + 
   omega
 
 /-- The $U$-depth $d_U(\varphi)$ of a formula $\varphi \in \mathbf{LUT}$. -/
+@[expose, nolint defsWithUnderscore]
 def uDepth : Formula P I → ℕ
   | var _ => 0
   | neg φ => φ.uDepth
@@ -327,6 +335,7 @@ theorem IsEL.uDepth_eq_zero {φ : Formula P I} (hφ : φ.IsEL) : φ.uDepth = 0 :
 
 /-- A formula $\varphi$ is *less complex than* $\psi$, denoted $c(\varphi) < c(\psi)$, if either
 $d_U(\varphi) < d_U(\psi)$, or $d_U(\varphi) = d_U(\psi)$ and $S(\varphi) < S(\psi)$. -/
+@[expose, nolint defsWithUnderscore]
 def ComplexityLt (φ ψ : Formula P I) : Prop :=
   φ.uDepth < ψ.uDepth ∨ (φ.uDepth = ψ.uDepth ∧ φ.size < ψ.size)
 

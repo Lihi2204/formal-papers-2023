@@ -58,26 +58,26 @@ building on the general fractional proportional-delay system framework in
 ## Source correspondence
 
 * `Manuscript.tex`:
-  - Subsection 8.1 (System of fractional-order pantograph equation, Eq. `\label{27}`):
+  - Subsection 8.1 (System of fractional-order pantograph equation, Eq. (8.5)):
     `sysPantographFactor`, `sysPantographTerm`, `sysPantographPartialSum`,
     `sysPantographSeries`, `sysPantographSeries_zero`, `sysPantographPaperNegExpFactor`,
     `sysPantographPaperNegExpTerm`, `counterexample_sysPantograph_neg_exp_not_summable`,
     `summable_norm_sysPantographTerm`, `summable_sysPantographSeries`,
     `tendstoUniformlyOn_sysPantographPartialSum`, `sysPantographPartialSum_eq_approx`,
     `sysPantographSeries_integral_eq`, `sysPantographSeries_riemannLiouvilleDeriv`.
-  - Subsection 8.2 (System of fractional-order Ambartsumian equations, Eq. `\label{5}`):
+  - Subsection 8.2 (System of fractional-order Ambartsumian equations, Eq. (8.10)):
     `sysAmbartsumianFactor`, `sysAmbartsumianTerm`, `sysAmbartsumianPartialSum`,
     `sysAmbartsumianSeries`, `sysAmbartsumianSeries_zero`, `sysAmbartsumianFactor_eq_pantograph`,
     `summable_norm_sysAmbartsumianTerm`, `summable_sysAmbartsumianSeries`,
     `tendstoUniformlyOn_sysAmbartsumianPartialSum`, `sysAmbartsumianPartialSum_eq_approx`,
     `sysAmbartsumianSeries_integral_eq`, `sysAmbartsumianSeries_riemannLiouvilleDeriv`.
-  - Section 9 (`\label{exampl}`, Example 1, Eq. `\label{21}`):
+  - Section 9 (Example 1, Eq. (9.1)):
     `example1RHS`, `example1_exact_sin`, `example1_approx_zero`, `example1_approx_one`,
     `example1_approx_two`, `example1_approx_three`, `example1_approx_four`.
 
 ## Formalization Notes
 
-In Subsection 8.1 (`Manuscript.tex`, Eq. `\label{27}`, Theorem 22), the matrix
+In Subsection 8.1 (`Manuscript.tex`, Eq. (8.5), Theorem 22), the matrix
 product inside the series for $D^\alpha y(t) = A y(t) + B y(qt)$ ($0 < q < 1$) is printed with a
 negative exponent $\prod_{j=1}^k (A + B q^{-(k-j)\alpha})$, whereas substituting $y(qt)$ into the
 successive approximation recurrence produces the positive exponent
@@ -89,7 +89,7 @@ exponent converges for all $t \ge 0$ and solves the integral equation
 (`sysPantographSeries_integral_eq`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2303_09543
 
@@ -133,6 +133,7 @@ open scoped Matrix.Norms.Operator
 /-- Left-descending matrix product $\prod_{j=1}^k (A + B q^{(k-j)\alpha})$ for the system
 fractional pantograph equation, defined recursively by $P_0 = I$ and
 $P_{m+1} = (A + q^{m\alpha} B) P_m$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def sysPantographFactor {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℝ)
     (q α : ℝ) : ℕ → Matrix (Fin n) (Fin n) ℝ
   | 0 => 1
@@ -150,6 +151,7 @@ theorem sysPantographFactor_succ {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℝ)
 
 /-- $k$-th term $\frac{t^{k\alpha}}{\Gamma(k\alpha + 1)} P_k \lambda$ of the repaired system
 fractional pantograph power series. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def sysPantographTerm {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℝ)
     (q α : ℝ) (lam : Fin n → ℝ) (t : ℝ) (k : ℕ) : Fin n → ℝ :=
   (t ^ ((k : ℝ) * α) / Real.Gamma ((k : ℝ) * α + 1)) •
@@ -164,6 +166,7 @@ lemma sysPantographTerm_def {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℝ)
 
 /-- $k$-th partial sum $\sum_{m=0}^k \frac{t^{m\alpha}}{\Gamma(m\alpha + 1)} P_m \lambda$ of the
 system fractional pantograph power series. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def sysPantographPartialSum {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℝ)
     (q α : ℝ) (lam : Fin n → ℝ) (k : ℕ) (t : ℝ) : Fin n → ℝ :=
   ∑ m ∈ Finset.range (k + 1), sysPantographTerm A B q α lam t m
@@ -176,6 +179,7 @@ lemma sysPantographPartialSum_def {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℝ)
 
 /-- Infinite power series $\sum_{k=0}^\infty \frac{t^{k\alpha}}{\Gamma(k\alpha + 1)} P_k \lambda$
 for the system fractional pantograph equation. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def sysPantographSeries {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℝ)
     (q α : ℝ) (lam : Fin n → ℝ) (t : ℝ) : Fin n → ℝ :=
   ∑' k : ℕ, sysPantographTerm A B q α lam t k
@@ -198,12 +202,14 @@ theorem sysPantographSeries_zero {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℝ)
 
 /-- Literal matrix product $\prod_{j=1}^k (A + B q^{-(k-j)\alpha})$ with negative exponent
 $-(k - j)\alpha$, defined recursively by $Q_0 = I$ and $Q_{m+1} = (A + q^{-m\alpha} B) Q_m$. -/
+@[nolint defsWithUnderscore]
 noncomputable def sysPantographPaperNegExpFactor {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℝ)
     (q α : ℝ) : ℕ → Matrix (Fin n) (Fin n) ℝ
   | 0 => 1
   | m + 1 => (A + (q ^ (-((m : ℝ) * α))) • B) * sysPantographPaperNegExpFactor A B q α m
 
 /-- $k$-th term of the literal negative-exponent pantograph power series. -/
+@[nolint defsWithUnderscore]
 noncomputable def sysPantographPaperNegExpTerm {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℝ)
     (q α : ℝ) (lam : Fin n → ℝ) (t : ℝ) (k : ℕ) : Fin n → ℝ :=
   (t ^ ((k : ℝ) * α) / Real.Gamma ((k : ℝ) * α + 1)) •
@@ -557,6 +563,7 @@ end Pantograph
 /-- Matrix product $\prod_{j=1}^k (-I + B q^{-(k-j)\alpha})$ with $B = q^{-1} I$ for the system
 of fractional-order Ambartsumian equations, defined recursively by $Q_0 = I$ and
 $Q_{m+1} = (-I + q^{-m\alpha} (q^{-1} I)) Q_m$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def sysAmbartsumianFactor (n : ℕ) (q α : ℝ) : ℕ → Matrix (Fin n) (Fin n) ℝ
   | 0 => 1
   | m + 1 =>
@@ -576,6 +583,7 @@ theorem sysAmbartsumianFactor_succ (n : ℕ) (q α : ℝ) (m : ℕ) :
         sysAmbartsumianFactor n q α m := rfl
 
 /-- $k$-th term of the system fractional Ambartsumian power series. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def sysAmbartsumianTerm {n : ℕ} (q α : ℝ) (lam : Fin n → ℝ) (t : ℝ) (k : ℕ) :
     Fin n → ℝ :=
   (t ^ ((k : ℝ) * α) / Real.Gamma ((k : ℝ) * α + 1)) •
@@ -588,6 +596,7 @@ lemma sysAmbartsumianTerm_def {n : ℕ} (q α : ℝ) (lam : Fin n → ℝ) (t : 
         (sysAmbartsumianFactor n q α k).mulVec lam := rfl
 
 /-- $k$-th partial sum of the system fractional Ambartsumian power series. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def sysAmbartsumianPartialSum {n : ℕ} (q α : ℝ) (lam : Fin n → ℝ) (k : ℕ) (t : ℝ) :
     Fin n → ℝ :=
   ∑ m ∈ Finset.range (k + 1), sysAmbartsumianTerm q α lam t m
@@ -598,6 +607,7 @@ lemma sysAmbartsumianPartialSum_def {n : ℕ} (q α : ℝ) (lam : Fin n → ℝ)
       ∑ m ∈ Finset.range (k + 1), sysAmbartsumianTerm q α lam t m := rfl
 
 /-- Infinite power series for the system fractional Ambartsumian equation. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def sysAmbartsumianSeries {n : ℕ} (q α : ℝ) (lam : Fin n → ℝ) (t : ℝ) :
     Fin n → ℝ :=
   ∑' k : ℕ, sysAmbartsumianTerm q α lam t k
@@ -731,6 +741,7 @@ theorem sysAmbartsumianSeries_riemannLiouvilleDeriv {n : ℕ} {q α t : ℝ} (la
 
 /-- Right-hand side $f(t, u, v) = 1 - 2 v^2$ of the nonlinear proportional-delay initial value
 problem $y'(t) = 1 - 2 y(t / 2)^2$, $y(0) = 0$. -/
+@[expose, nolint defsWithUnderscore]
 def example1RHS : ℝ → ℝ → ℝ → ℝ := fun _ _ v ↦ 1 - 2 * v ^ 2
 
 /-- Definitional unfolding of `example1RHS`. -/

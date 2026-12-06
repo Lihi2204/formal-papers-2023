@@ -63,20 +63,22 @@ This module formalizes Section 4 of Gruica, Jany, and Ravagnani,
 * `Papers.arxiv_2309_03676.lpDualTransform`,
   `Papers.arxiv_2309_03676.lpDualTransform_coordWeightDist_euclideanDual`,
   `Papers.arxiv_2309_03676.lpObjective`, `Papers.arxiv_2309_03676.IsLPFeasible`,
+  `Papers.arxiv_2309_03676.isLPFeasible_iff_literal_of_le`,
   `Papers.arxiv_2309_03676.isLPFeasible_coordWeightDist_euclideanDual`,
   `Papers.arxiv_2309_03676.lpObjective_coordWeightDist_euclideanDual`,
   `Papers.arxiv_2309_03676.finrank_le_lp_bound_of_forall_isLPFeasible`,
   `Papers.arxiv_2309_03676.lpOptimalValue`, `Papers.arxiv_2309_03676.finrank_le_lp_bound`,
   `Papers.arxiv_2309_03676.finrank_le_lp_bound_dualMinDist`,
   `Papers.arxiv_2309_03676.finrank_le_lp_bound_of_isNondegenerate`,
-  `Papers.arxiv_2309_03676.lp_bound_nonvacuous_simplexCode`:
+  `Papers.arxiv_2309_03676.lp_bound_nonvacuous_simplexCode`,
+  `Papers.arxiv_2309_03676.parityCode3_counterexample_lp_bound_delta_one`:
   Notation 4.8 and Theorem 4.9.
 
 ## Source correspondence
 
-* `GJR.tex`, Section 4 (`\label{sec:Applications}`, lines 670–806):
+* `GJR.tex`, Section 4 (lines 670–806):
   * Notation 4.1 (lines 682–684): `coordWeightDist`.
-  * Proposition 4.2 (`\label{prop:rdellrc}`, lines 693–703):
+  * Proposition 4.2 (lines 693–703):
     `sum_coordWeightDist_euclideanDual_ge_of_hasCoordLocality`,
     `sum_coordWeightDist_euclideanDual_ge_of_hasAllSymbolLocality`,
     `sum_Icc_min_coordWeightDist_euclideanDual_ge_of_hasAllSymbolLocality`.
@@ -85,35 +87,42 @@ This module formalizes Section 4 of Gruica, Jany, and Ravagnani,
     `sum_coordWeightDist_euclideanDual_example43Code`,
     `not_hasCoordLocality_example43Code_zero`, `isNondegenerate_example43Code`,
     `not_isTrivialCode_example43Code`, `not_hasAllSymbolLocality_example43Code`.
-  * Lemma 4.4 (`\label{lem:charloc}`, lines 718–720):
+  * Lemma 4.4 (lines 718–720):
     `hasLocality_iff_sum_coordWeightDist_euclideanDual`.
-  * Corollary 4.5 (`\label{cor:w_i^ssingleelem}`, lines 725–743): `singletonDualCoeff`,
+  * Corollary 4.5 (lines 725–743): `singletonDualCoeff`,
     `coordWeightDist_eq_sum_singletonDualCoeff`, `coordWeightDist_macWilliams_singleton`.
-  * Lemma 4.7 (`\label{lem:helpdual}`, lines 756–759):
+  * Lemma 4.7 (lines 756–759):
     `mul_weightDistribution_eq_sum_coordWeightDist`,
     `weightDistribution_eq_sum_coordWeightDist_div`.
-  * Notation 4.8 (`\label{not:perp}`, lines 764–770): `lpDualTransform`.
-  * Theorem 4.9 (`\label{thm:lpbound}`, lines 776–795): `lpObjective`, `IsLPFeasible`,
-    `isLPFeasible_coordWeightDist_euclideanDual`, `lpObjective_coordWeightDist_euclideanDual`,
-    `finrank_le_lp_bound_of_forall_isLPFeasible`, `lpOptimalValue`, `finrank_le_lp_bound`,
-    `finrank_le_lp_bound_dualMinDist`, `finrank_le_lp_bound_of_isNondegenerate`,
-    `lp_bound_nonvacuous_simplexCode`.
+  * Notation 4.8 (lines 764–770): `lpDualTransform`.
+  * Theorem 4.9 (lines 776–795): `lpObjective`, `IsLPFeasible`,
+    `isLPFeasible_iff_literal_of_le`, `isLPFeasible_coordWeightDist_euclideanDual`,
+    `lpObjective_coordWeightDist_euclideanDual`, `finrank_le_lp_bound_of_forall_isLPFeasible`,
+    `lpOptimalValue`, `finrank_le_lp_bound`, `finrank_le_lp_bound_dualMinDist`,
+    `finrank_le_lp_bound_of_isNondegenerate`, `lp_bound_nonvacuous_simplexCode`,
+    `parityCode3_counterexample_lp_bound_delta_one`.
 
 ## Formalization Notes
 
-* In Notation 4.8 (`\label{not:perp}`, `GJR.tex:765`) and Theorem 4.9 (`\label{thm:lpbound}`,
-  `GJR.tex:781,787`), the linear program indexes variables $a_{ij}$ over $1 \le i \le n + 1$ and
-  $1 \le j \le n$, while the objective, dual transform $a_{il}^\perp$, and constraints (i)–(iii)
-  only constrain $1 \le i \le n$, and constraint (iv) sums up to $r + \delta - 1$. Whenever
-  $r + \delta - 1 > n$, any unguarded variable $a_{ij}$ with $i > n$ would be unconstrained by
-  (i)–(iii) and absent from the objective, allowing constraint (iv) to be satisfied with objective
-  value $0$. Since $W_i^j(\mathcal{C}^\perp) = 0$ for $i > n$, `IsLPFeasible` truncates
-  constraint (iv) to `Finset.Icc 1 (min (r + δ - 1) (Fintype.card ι))` so that the LP involves
-  only weights $1 \le i \le n$.
-* In Corollary 4.5 (`\label{cor:w_i^ssingleelem}`, `GJR.tex:727–742`), the term
+* In Notation 4.8 (`GJR.tex:765`) and Theorem 4.9 (`GJR.tex:781,787`), the linear program indexes
+  variables $a_{ij}$ over $1 \le i \le n + 1$ and $1 \le j \le n$, while the objective, dual
+  transform $a_{il}^\perp$, and constraints (i)–(iii) only constrain $1 \le i \le n$, and
+  constraint (iv) sums up to $r + \delta - 1$. Whenever $r + \delta - 1 > n$, any unguarded
+  variable $a_{ij}$ with $i > n$ would be unconstrained by (i)–(iii) and absent from the
+  objective, allowing constraint (iv) to be satisfied without affecting the objective. Since
+  $W_i^j(\mathcal{C}^\perp) = 0$ for $i > n$, `IsLPFeasible` truncates constraint (iv) to
+  `Finset.Icc 1 (min (r + δ - 1) (Fintype.card ι))` (which agrees literally with
+  `Finset.Icc 1 (r + δ - 1)` whenever $r + \delta - 1 \le n$, `isLPFeasible_iff_literal_of_le`).
+  Moreover, Theorem 4.9 invokes Proposition 4.2 (line 694) in its proof (line 794), which requires
+  `2 ≤ δ` (at `δ = 1`, constraint (iv) contradicts constraint (v), witnessed by
+  `parityCode3_counterexample_lp_bound_delta_one`), and `finrank_le_lp_bound_dualMinDist` /
+  `finrank_le_lp_bound_of_isNondegenerate` use `[Nonempty ι]` (standing $n \ge 2$, line 265) to
+  exclude the degenerate empty-index code $\top$.
+* In Corollary 4.5 (`GJR.tex:727–742`), the term
   $\binom{n - 1 - j}{t - 1}$ is $0$ at $j = n, t = 1$, so `singletonDualCoeff` and
   `coordWeightDist_macWilliams_singleton` guard $\binom{n - 1 - j}{t - 1}$ with $j + 1 \le n$ and
-  $\binom{n - j}{t - 1}$ with $j \le n$ against natural-number subtraction underflow.
+  $\binom{n - j}{t - 1}$ with $j \le n$ against natural-number subtraction underflow, and make the
+  standing non-trivial code convention (`C ≠ ⊤`, line 274) explicit.
 -/
 
 public section
@@ -171,7 +180,7 @@ section DualWeightLowerBound
 
 variable {F ι : Type*} [Field F] [Fintype F] [Fintype ι] [DecidableEq F]
 
-/-- **Proposition 4.2 (`\label{prop:rdellrc}`, `Icc` form for coordinate locality)**: if
+/-- **Proposition 4.2 (`Icc` form for coordinate locality)**: if
 $\delta \ge 2$ and coordinate $j$ of $\mathcal{C} \le \mathbb{F}_q^n$ has $(r, \delta)$-locality,
 then $\sum_{i=1}^{r + \delta - 1} W_i^j(\mathcal{C}^\perp) \ge q^{\delta - 1} - q^{\delta - 2}$. -/
 theorem sum_Icc_coordWeightDist_euclideanDual_ge_of_hasCoordLocality {C : LinearCode F ι}
@@ -253,7 +262,7 @@ theorem sum_Icc_coordWeightDist_euclideanDual_ge_of_hasCoordLocality {C : Linear
   exact hpow_ge.trans ((Finset.card_map _).symm.le.trans
     ((Finset.card_le_card hmap_sub).trans hW_card.le))
 
-/-- **Proposition 4.2 (`\label{prop:rdellrc}`, coordinate locality form)**: if $\delta \ge 2$ and
+/-- **Proposition 4.2 (coordinate locality form)**: if $\delta \ge 2$ and
 coordinate $j$ of $\mathcal{C} \le \mathbb{F}_q^n$ has $(r, \delta)$-locality, then
 $\sum_{i=0}^{r + \delta - 1} W_i^j(\mathcal{C}^\perp) \ge q^{\delta - 1} - q^{\delta - 2}$. -/
 theorem sum_coordWeightDist_euclideanDual_ge_of_hasCoordLocality {C : LinearCode F ι}
@@ -264,7 +273,7 @@ theorem sum_coordWeightDist_euclideanDual_ge_of_hasCoordLocality {C : LinearCode
     (Finset.sum_le_sum_of_subset fun i hi ↦ ?_)
   rw [Finset.mem_Icc] at hi; rw [Finset.mem_range]; omega
 
-/-- **Proposition 4.2 (`\label{prop:rdellrc}`, `Icc` form for all-symbol locality)**: if
+/-- **Proposition 4.2 (`Icc` form for all-symbol locality)**: if
 $\delta \ge 2$ and $\mathcal{C} \le \mathbb{F}_q^n$ is an $(r, \delta)$-LRC, then for every
 $j \in \iota$,
 $\sum_{i=1}^{r + \delta - 1} W_i^j(\mathcal{C}^\perp) \ge q^{\delta - 1} - q^{\delta - 2}$. -/
@@ -275,7 +284,7 @@ theorem sum_Icc_coordWeightDist_euclideanDual_ge_of_hasAllSymbolLocality {C : Li
   sum_Icc_coordWeightDist_euclideanDual_ge_of_hasCoordLocality hδ
     (hasAllSymbolLocality_iff.mp hloc j)
 
-/-- **Proposition 4.2 (`\label{prop:rdellrc}`, `min`-truncated `Icc` form for all-symbol
+/-- **Proposition 4.2 (`min`-truncated `Icc` form for all-symbol
 locality)**: since $W_i^j(\mathcal{C}^\perp) = 0$ for all $i > n$, the lower bound also holds
 over `Finset.Icc 1 (min (r + δ - 1) (Fintype.card ι))`. -/
 theorem sum_Icc_min_coordWeightDist_euclideanDual_ge_of_hasAllSymbolLocality {C : LinearCode F ι}
@@ -496,9 +505,8 @@ end LocalityCharacterization
 
 section SingleElementMacWilliams
 
-/-- Kernel coefficient in Corollary 4.5 (`\label{cor:w_i^ssingleelem}`, lines 727–729) and
-Notation 4.8 (`\label{not:perp}`, lines 767–769), guarded against `ℕ`-subtraction underflow when
-$j \ge n$. -/
+/-- Kernel coefficient in Corollary 4.5 (lines 727–729) and Notation 4.8 (lines 767–769),
+guarded against `ℕ`-subtraction underflow when $j \ge n$. -/
 noncomputable def singletonDualCoeff (q : ℝ) (n j t : ℕ) (same : Bool) : ℝ :=
   let c1 : ℝ := if j + 1 ≤ n then ((n - 1 - j).choose (t - 1) : ℝ) else 0
   let c0 : ℝ := if j ≤ n then ((n - j).choose (t - 1) : ℝ) else 0
@@ -568,7 +576,7 @@ private lemma sum_powerset_singleton_inter_eq (q : ℝ) {n j t : ℕ} (hn : 1 �
       hls, ↓reduceIte, one_div, hle_iff]
     ring
 
-/-- **Corollary 4.5 (`\label{cor:w_i^ssingleelem}`, `singletonDualCoeff` form)**: for any proper
+/-- **Corollary 4.5 (`singletonDualCoeff` form)**: for any proper
 linear code $\mathcal{C} \le \mathbb{F}_q^n$ ($\mathcal{C} \ne \mathbb{F}_q^n$), coordinate
 $l \in \iota$, and $1 \le i \le n$, $W_i^l(\mathcal{C})$ is expressed in terms of
 $W_j^s(\mathcal{C}^\perp)$ via `singletonDualCoeff`. -/
@@ -630,7 +638,7 @@ theorem coordWeightDist_eq_sum_singletonDualCoeff (C : LinearCode F ι) (l : ι)
   refine Finset.sum_congr rfl fun j _ ↦ ?_
   rw [Finset.sum_comm]
 
-/-- **Corollary 4.5 (`\label{cor:w_i^ssingleelem}`, exact Kronecker-delta exponent form)**:
+/-- **Corollary 4.5 (exact Kronecker-delta exponent form)**:
 single-element MacWilliams identity for $W_i^l(\mathcal{C})$ in terms of
 $W_j^s(\mathcal{C}^\perp)$ with Kronecker-delta exponents $1 - \delta(l, s)$ and $\delta(l, s)$
 and natural-number subtraction guards. -/
@@ -666,7 +674,7 @@ section WeightDistributionDoubleCount
 
 variable {F ι : Type*} [Field F] [Fintype F] [Fintype ι] [DecidableEq F]
 
-/-- **Lemma 4.7 (`\label{lem:helpdual}`, multiplicative form)**:
+/-- **Lemma 4.7 (multiplicative form)**:
 $i \cdot W_i(\mathcal{C}) = \sum_{j \in \iota} W_i^j(\mathcal{C})$. -/
 theorem mul_weightDistribution_eq_sum_coordWeightDist (C : LinearCode F ι) (i : ℕ) :
     i * (C : Set (ι → F)).weightDistribution i = ∑ j : ι, coordWeightDist C j i := by
@@ -697,8 +705,8 @@ variable {F ι : Type*} [Field F] [Fintype F] [Fintype ι] [DecidableEq F] [Deci
 
 variable (F) in
 omit [Field F] [DecidableEq F] in
-/-- **Notation 4.8 (`\label{not:perp}`, lines 764–770)**: the dual linear combination
-$a_{i, l}^\perp$ of an array $a : \mathbb{N} \to \iota \to \mathbb{R}$. -/
+/-- **Notation 4.8 (lines 764–770)**: the dual linear combination $a_{i, l}^\perp$ of an array
+$a : \mathbb{N} \to \iota \to \mathbb{R}$. -/
 noncomputable def lpDualTransform (d_perp : ℕ) (a : ℕ → ι → ℝ) (i : ℕ) (l : ι) : ℝ :=
   ((Fintype.card ι - 1).choose (i - 1) : ℝ) * ((Fintype.card F : ℝ) - 1) ^ i +
     (Fintype.card F : ℝ)⁻¹ * ((Fintype.card F : ℝ) - 1) *
@@ -817,6 +825,23 @@ theorem isLPFeasible_def (d_perp d r δ : ℕ) (a : ℕ → ι → ℝ) :
           ∑ i ∈ Finset.Icc 1 (min (r + δ - 1) (Fintype.card ι)), a i j) ∧
       (∀ j : ι, a 1 j = 0)) := by rfl
 
+variable (F) in
+omit [Field F] [DecidableEq F] in
+/-- When $r + \delta - 1 \le n$, `IsLPFeasible` agrees identically with the literal Theorem 4.9
+constraint (iv) range `Finset.Icc 1 (r + δ - 1)`. -/
+theorem isLPFeasible_iff_literal_of_le {d_perp d r δ : ℕ} (hle : r + δ - 1 ≤ Fintype.card ι)
+    (a : ℕ → ι → ℝ) :
+    IsLPFeasible F d_perp d r δ a ↔
+      (∀ i ∈ Finset.Icc 1 (Fintype.card ι), ∀ j : ι, 0 ≤ a i j) ∧
+      (∀ i ∈ Finset.Icc 1 (Fintype.card ι), ∀ j : ι, 0 ≤ lpDualTransform F d_perp a i j) ∧
+      (∀ i ∈ Finset.Icc 1 (min (d - 1) (Fintype.card ι)), ∀ j : ι,
+        lpDualTransform F d_perp a i j = 0) ∧
+      (∀ j : ι,
+        ((Fintype.card F ^ (δ - 1) - Fintype.card F ^ (δ - 2) : ℕ) : ℝ) ≤
+          ∑ i ∈ Finset.Icc 1 (r + δ - 1), a i j) ∧
+      (∀ j : ι, a 1 j = 0) := by
+  simp only [IsLPFeasible, Nat.min_eq_left hle]
+
 omit [Field F] [DecidableEq F] in
 /-- Every feasible assignment `a` has nonnegative objective value `0 ≤ lpObjective a`. -/
 theorem lpObjective_nonneg_of_isLPFeasible {d_perp d r δ : ℕ} {a : ℕ → ι → ℝ}
@@ -883,9 +908,9 @@ theorem isLPFeasible_coordWeightDist_euclideanDual {C : LinearCode F ι} {d_perp
   · intro j; dsimp only
     rw [coordWeightDist_one_euclideanDual_of_isNondegenerate hnd j, Nat.cast_zero]
 
-/-- **Theorem 4.9 (`\label{thm:lpbound}`, general lower-bound form)**: for any non-degenerate
-$(r, \delta)$-LRC $\mathcal{C} \ne \top$ ($\delta \ge 2$) of minimum distance at least $d$ and any
-lower bound $\mu^* \ge -1$ on `lpObjective` over feasible assignments,
+/-- **Theorem 4.9 (general lower-bound form)**: for any non-degenerate $(r, \delta)$-LRC
+$\mathcal{C} \le \mathbb{F}_q^n$ ($\mathcal{C} \ne \top$, $\delta \ge 2$) of minimum distance at
+least $d$ and any lower bound $\mu^* \ge -1$ on `lpObjective` over feasible assignments,
 $1 + \mu^* \le q^{n - k}$ and $k \le n - \lceil \log_q(1 + \mu^*) \rceil$. -/
 theorem finrank_le_lp_bound_of_forall_isLPFeasible {C : LinearCode F ι} {d_perp d r δ : ℕ}
     (hnd : IsNondegenerate C) (hC_top : C ≠ ⊤) (hd1 : 1 ≤ d_perp)
@@ -937,11 +962,11 @@ theorem lpOptimalValue_nonneg (d_perp d r δ : ℕ) : 0 ≤ lpOptimalValue F ι 
   rintro _ ⟨a, ha, rfl⟩
   exact lpObjective_nonneg_of_isLPFeasible ha
 
-/-- **Theorem 4.9 (`\label{thm:lpbound}`, LP bound for $(r, \delta)$-LRCs)**: for any
-non-degenerate $(r, \delta)$-LRC $\mathcal{C} \le \mathbb{F}_q^n$ ($\iota$ nonempty, $\delta \ge 2$)
-of minimum distance at least $d$ and dimension $k$, and $\mu^* = \mathrm{lpOptimalValue}$,
+/-- **Theorem 4.9 (LP bound for $(r, \delta)$-LRCs)**: for any non-degenerate $(r, \delta)$-LRC
+$\mathcal{C} \le \mathbb{F}_q^n$ ($\delta \ge 2$) of minimum distance at least $d$, dimension $k$,
+and any $1 \le d^\perp \le d(\mathcal{C}^\perp)$, and $\mu^* = \mathrm{lpOptimalValue}$,
 $1 + \mu^* \le q^{n - k}$ and $k \le n - \lceil \log_q(1 + \mu^*) \rceil$. -/
-theorem finrank_le_lp_bound [Nonempty ι] {C : LinearCode F ι} {d_perp d r δ : ℕ}
+theorem finrank_le_lp_bound {C : LinearCode F ι} {d_perp d r δ : ℕ}
     (hnd : IsNondegenerate C) (hd1 : 1 ≤ d_perp)
     (hd_perp : d_perp ≤ (Submodule.euclideanDual C : Set (ι → F)).hammingMinDist)
     (hd : d ≤ (C : Set (ι → F)).hammingMinDist) (hδ : 2 ≤ δ)
@@ -952,7 +977,13 @@ theorem finrank_le_lp_bound [Nonempty ι] {C : LinearCode F ι} {d_perp d r δ :
         (Fintype.card ι : ℤ) -
           ⌈Real.log (1 + lpOptimalValue F ι d_perp d r δ) /
             Real.log (Fintype.card F : ℝ)⌉ := by
-  have hC_top : C ≠ ⊤ := ne_top_of_hasAllSymbolLocality hδ hloc
+  have hC_top : C ≠ ⊤ := by
+    intro htop
+    have hdual_pos : 0 < (Submodule.euclideanDual C : Set (ι → F)).hammingMinDist :=
+      lt_of_lt_of_le (by omega) hd_perp
+    obtain ⟨x, hx, y, hy, hxy⟩ := Set.hammingMinDist_pos_iff.mp hdual_pos
+    rw [htop, Submodule.euclideanDual_top_eq_bot] at hx hy
+    exact hxy ((Submodule.mem_bot F).mp hx |>.trans ((Submodule.mem_bot F).mp hy).symm)
   have hnn : -1 ≤ lpOptimalValue F ι d_perp d r δ := by
     have := lpOptimalValue_nonneg (F := F) (ι := ι) d_perp d r δ; linarith
   refine finrank_le_lp_bound_of_forall_isLPFeasible hnd hC_top hd1 hd_perp hd hδ hloc hnn
@@ -962,9 +993,9 @@ theorem finrank_le_lp_bound [Nonempty ι] {C : LinearCode F ι} {d_perp d r δ :
   rintro _ ⟨b, hb, rfl⟩
   exact lpObjective_nonneg_of_isLPFeasible hb
 
-/-- **Theorem 4.9 (`\label{thm:lpbound}`, exact `d_perp = d(C^⊥)` form)**: specializing
-`d_perp` to `(Submodule.euclideanDual C : Set (ι → F)).hammingMinDist` (where `2 ≤ d(C^⊥)` by
-non-degeneracy and `C ≠ ⊤`). -/
+/-- **Theorem 4.9 (exact `d_perp = d(C^⊥)` form)**: specializing `d_perp` to
+`(Submodule.euclideanDual C : Set (ι → F)).hammingMinDist` (where `2 ≤ d(C^⊥)` by
+non-degeneracy and `C ≠ ⊤`, guaranteed on a nonempty index set by locality with $\delta \ge 2$). -/
 theorem finrank_le_lp_bound_dualMinDist [Nonempty ι] {C : LinearCode F ι} {d r δ : ℕ}
     (hnd : IsNondegenerate C) (hd : d ≤ (C : Set (ι → F)).hammingMinDist)
     (hδ : 2 ≤ δ) (hloc : HasAllSymbolLocality C r δ) :
@@ -980,9 +1011,9 @@ theorem finrank_le_lp_bound_dualMinDist [Nonempty ι] {C : LinearCode F ι} {d r
     (isNondegenerate_iff_two_le_hammingMinDist_euclideanDual hC_top).mp hnd
   exact finrank_le_lp_bound hnd (by omega) le_rfl hd hδ hloc
 
-/-- **Theorem 4.9 (`\label{thm:lpbound}`, parameter-only `d_perp = 2` form, Remark 4.6 / Tables
-1--5)**: for any non-degenerate $(r, \delta)$-LRC $\mathcal{C} \le \mathbb{F}_q^n$ with
-$\delta \ge 2$ and minimum distance at least $d$, setting $d^\perp = 2$ yields an LP upper bound
+/-- **Theorem 4.9 (parameter-only `d_perp = 2` form, Remark 4.6 / Tables 1–5)**: for any
+non-degenerate $(r, \delta)$-LRC $\mathcal{C} \le \mathbb{F}_q^n$ with $\iota$ nonempty,
+$\delta \ge 2$, and minimum distance at least $d$, setting $d^\perp = 2$ yields an LP upper bound
 depending strictly on `(q, n, d, r, δ)`. -/
 theorem finrank_le_lp_bound_of_isNondegenerate [Nonempty ι] {C : LinearCode F ι} {d r δ : ℕ}
     (hnd : IsNondegenerate C) (hd : d ≤ (C : Set (ι → F)).hammingMinDist)
@@ -1067,6 +1098,72 @@ theorem lp_bound_nonvacuous_simplexCode :
     norm_num at hbound
     linarith
   exact ⟨hnd, hd, hδ, hloc, hlower, hupper⟩
+
+/-- Necessity of `2 ≤ δ` in **Proposition 4.2** and **Theorem 4.9**: the non-degenerate,
+non-trivial $[3, 2, 2]$ binary single-parity-check code `singleParityCheckCode (ZMod 2) (Fin 3)`
+is an $(1, 1)$-LRC (`HasAllSymbolLocality C 1 1`), yet at $\delta = 1$ (with real exponents
+$q^{\delta - 1} - q^{\delta - 2} = 1 - 1 / 2 = 1 / 2$), its dual weight sum
+$\sum_{i=1}^{r+\delta-1} W_i^j(\mathcal{C}^\perp) = W_1^j(\mathcal{C}^\perp) = 0 < 1 / 2$
+violates Proposition 4.2, and LP constraints (iv)–(v) of Theorem 4.9 cannot hold simultaneously. -/
+theorem parityCode3_counterexample_lp_bound_delta_one :
+    let C : LinearCode (ZMod 2) (Fin 3) := singleParityCheckCode (ZMod 2) (Fin 3)
+    IsNondegenerate C ∧
+      ¬ IsTrivialCode C ∧
+      HasAllSymbolLocality C 1 1 ∧
+      (∀ j : Fin 3,
+        (∑ i ∈ Finset.Icc 1 (1 + 1 - 1),
+          (coordWeightDist (Submodule.euclideanDual C) j i : ℝ)) <
+          (Fintype.card (ZMod 2) : ℝ) ^ ((1 : ℤ) - 1) -
+            (Fintype.card (ZMod 2) : ℝ) ^ ((1 : ℤ) - 2)) ∧
+      (∀ a : ℕ → Fin 3 → ℝ,
+        ¬ ((∀ j : Fin 3,
+            (Fintype.card (ZMod 2) : ℝ) ^ ((1 : ℤ) - 1) -
+              (Fintype.card (ZMod 2) : ℝ) ^ ((1 : ℤ) - 2) ≤
+              ∑ i ∈ Finset.Icc 1 (1 + 1 - 1), a i j) ∧
+          (∀ j : Fin 3, a 1 j = 0))) := by
+  let C : LinearCode (ZMod 2) (Fin 3) := singleParityCheckCode (ZMod 2) (Fin 3)
+  have hdim : Module.finrank (ZMod 2) C = 2 := by
+    simp [C, finrank_singleParityCheckCode]
+  have hbot : C ≠ ⊥ := fun h ↦ by rw [h, finrank_bot] at hdim; omega
+  have htop : C ≠ ⊤ := fun h ↦ by
+    rw [h, finrank_top, Module.finrank_fintype_fun_eq_card, Fintype.card_fin] at hdim; omega
+  have hnd : IsNondegenerate C := by
+    rw [isNondegenerate_iff_two_le_hammingMinDist_euclideanDual htop]
+    have hdual : Submodule.euclideanDual C = repetitionCode (ZMod 2) (Fin 3) := by
+      dsimp only [C]
+      rw [← euclideanDual_repetitionCode (ZMod 2) (Fin 3), Submodule.euclideanDual_euclideanDual]
+    rw [hdual, hammingMinDist_repetitionCode, Fintype.card_fin]
+    omega
+  have hloc : HasAllSymbolLocality C 1 1 := by
+    rw [hasAllSymbolLocality_iff_forall_exists_isRDeltaRecoverySet]
+    intro i
+    refine ⟨∅, isRDeltaRecoverySet_iff.mpr ⟨Finset.notMem_empty i, by simp, ?_⟩⟩
+    have hne_bot : puncture C ((insert i ∅ : Finset (Fin 3)) : Set (Fin 3)) ≠ ⊥ := by
+      intro h0
+      obtain ⟨x, hxC, hxi⟩ := isNondegenerate_iff.mp hnd i
+      let y : ↥((insert i ∅ : Finset (Fin 3)) : Set (Fin 3)) → ZMod 2 :=
+        ((insert i ∅ : Finset (Fin 3)) : Set (Fin 3)).domRestrict x
+      have hy_mem : y ∈ puncture C ((insert i ∅ : Finset (Fin 3)) : Set (Fin 3)) :=
+        mem_puncture.mpr ⟨x, hxC, fun _ ↦ rfl⟩
+      rw [h0, Submodule.mem_bot] at hy_mem
+      exact hxi (congrFun hy_mem ⟨i, Finset.mem_coe.mpr (Finset.mem_insert_self i ∅)⟩)
+    obtain ⟨y, hy_mem, hy0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hne_bot
+    exact Set.hammingMinDist_pos_iff.mpr ⟨0, (puncture C _).zero_mem, y, hy_mem, hy0.symm⟩
+  have hbound :
+      (0 : ℝ) < (Fintype.card (ZMod 2) : ℝ) ^ ((1 : ℤ) - 1) -
+        (Fintype.card (ZMod 2) : ℝ) ^ ((1 : ℤ) - 2) := by
+    rw [ZMod.card 2]; norm_num
+  refine ⟨hnd, not_isTrivialCode_iff.mpr ⟨hbot, htop⟩, hloc, ?_, ?_⟩
+  · intro j
+    have hIcc : Finset.Icc 1 (1 + 1 - 1) = {1} := by decide
+    rw [hIcc, Finset.sum_singleton, coordWeightDist_one_euclideanDual_of_isNondegenerate hnd j,
+      Nat.cast_zero]
+    exact hbound
+  · intro a ⟨h4, h5⟩
+    have hj := h4 0
+    have hIcc : Finset.Icc 1 (1 + 1 - 1) = {1} := by decide
+    rw [hIcc, Finset.sum_singleton, h5 0] at hj
+    linarith
 
 end LinearProgrammingBound
 

@@ -17,7 +17,7 @@ public import Papers.arxiv_2312_10086.PontryaginMaximumPrinciple
 /-!
 # Fractional Euler–Lagrange Equation (Section 4 of `arXiv:2312.10086v1`)
 
-This module formalizes Section 4 (`\label{sec:04}`, lines 451–530) of:
+This module formalizes Section 4 (lines 451–530) of:
 
 * H. Zine, E. M. Lotfi, D. F. M. Torres, and N. Yousfi,
   *A Necessary Optimality Condition for Extended Weighted Generalized Fractional Optimal
@@ -25,69 +25,67 @@ This module formalizes Section 4 (`\label{sec:04}`, lines 451–530) of:
   (`arXiv:2312.10086v1`, `CC BY 4.0`).
 
 Specifically, we define the weighted generalized fractional calculus of variations problem
-(`\label{eq:F}`–`\label{eq:BC}`), prove the weighted generalized fractional Euler–Lagrange
+(Eqs. (23)–(24)), prove the weighted generalized fractional Euler–Lagrange
 equation (Theorem 3) by reduction to Theorem 2 with
 $f(t, x, u) = u$, deduce the Caputo–Fabrizio, Atangana–Baleanu, and weighted Atangana–Baleanu
 Euler–Lagrange corollaries of Remark 3, and provide both a non-trivial variational minimizer
 witness and an explicit counterexample to the printed $\partial L/\partial x$ typographical
-slip in `\label{Euler-Lagrange}` (where proof line 499 correctly uses $\partial L/\partial u$).
+slip in Eq. (25) (where Eq. (27) at line 499 correctly uses $\partial L/\partial u$).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2312_10086
 
 open MeasureTheory Set Filter Topology
 open scoped Interval
 
-/-! ### Variational Problem and Euler–Lagrange Equation (`\label{eq:F}`–`\label{Euler-Lagrange}`) -/
+/-! ### Variational Problem and Euler–Lagrange Equation (Eqs. (23)–(25)) -/
 
 section VariationalProblem
 
 /-- The weighted generalized fractional calculus of variations objective functional
-`\label{eq:F}` (line 461):
+Eq. (23) (line 461):
 $$J[x] = \int_a^b L\bigl(t, x(t), {^{R}D^{\alpha,\beta}_{a,w}} x(t)\bigr)\,dt.$$ -/
-noncomputable def fracVarFunctional (L : ℝ × ℝ × ℝ → ℝ) (B : ℝ → ℝ) (α β a b : ℝ)
+@[expose] noncomputable def fracVarFunctional (L : ℝ × ℝ × ℝ → ℝ) (B : ℝ → ℝ) (α β a b : ℝ)
     (w x : ℝ → ℝ) : ℝ :=
   ∫ t in a..b, L (t, x t, leftWeightedGenFracDeriv B α β a b w x t)
 
-@[simp]
 theorem fracVarFunctional_def (L : ℝ × ℝ × ℝ → ℝ) (B : ℝ → ℝ) (α β a b : ℝ) (w x : ℝ → ℝ) :
     fracVarFunctional L B α β a b w x =
       ∫ t in a..b, L (t, x t, leftWeightedGenFracDeriv B α β a b w x t) := rfl
 
-/-- Admissibility for the fixed-endpoint variational problem `\label{eq:F}`–`\label{eq:BC}`
+/-- Admissibility for the fixed-endpoint variational problem Eqs. (23)–(24)
 (lines 461–468): $x \in H^1(a, b)$ (`MemIntervalH1 a b x`) satisfying $x(a) = x_a$ and
 $x(b) = x_b$. -/
-def IsFracVarAdmissible (a b x_a x_b : ℝ) (x : ℝ → ℝ) : Prop :=
+@[expose] def IsFracVarAdmissible (a b x_a x_b : ℝ) (x : ℝ → ℝ) : Prop :=
   MemIntervalH1 a b x ∧ x a = x_a ∧ x b = x_b
 
-@[simp]
 theorem isFracVarAdmissible_iff (a b x_a x_b : ℝ) (x : ℝ → ℝ) :
     IsFracVarAdmissible a b x_a x_b x ↔ MemIntervalH1 a b x ∧ x a = x_a ∧ x b = x_b := Iff.rfl
 
 /-- Global minimizer of the weighted generalized fractional calculus of variations problem
-`\label{eq:F}`–`\label{eq:BC}` over all $H^1(a, b)$ trajectories matching the boundary
+Eqs. (23)–(24) over all $H^1(a, b)$ trajectories matching the boundary
 values $x(a) = x_a$ and $x(b) = x_b$. -/
-def IsFracVarMinimizer (L : ℝ × ℝ × ℝ → ℝ) (B : ℝ → ℝ) (α β a b x_a x_b : ℝ)
+@[expose] def IsFracVarMinimizer (L : ℝ × ℝ × ℝ → ℝ) (B : ℝ → ℝ) (α β a b x_a x_b : ℝ)
     (w x : ℝ → ℝ) : Prop :=
   IsFracVarAdmissible a b x_a x_b x ∧
     ∀ x' : ℝ → ℝ, IsFracVarAdmissible a b x_a x_b x' →
       fracVarFunctional L B α β a b w x ≤ fracVarFunctional L B α β a b w x'
 
-/-- The weighted generalized fractional Euler–Lagrange equation (`\label{Euler-Lagrange}`,
-repaired to match proof equation `\label{eq:prof:ELeq}`, line 499):
+/-- The weighted generalized fractional Euler–Lagrange equation (Eq. (25),
+repaired to match proof Eq. (27), line 499):
 $$\frac{\partial L}{\partial x}(t, x(t), {^{R}_{a,w}D^{\alpha,\beta}} x(t)) +
   w(t)^2\,{^{R}D_{b,w}^{\alpha,\beta}}
   \left(\frac{\frac{\partial L}{\partial u}(\cdot, x(\cdot),
     {^{R}_{a,w}D^{\alpha,\beta}} x(\cdot))}{w(\cdot)^2}\right)(t) = 0
   \qquad (t \in [a, b]).$$
 
-Note: the display `\label{Euler-Lagrange}` on lines 478 and 518 of `arXiv:2312.10086v1` has a
+Note: Eq. (25) (lines 478 and 518) of `arXiv:2312.10086v1` has a
 typographical slip writing $\partial L/\partial x$ in place of $\partial L/\partial u$ inside
-the second numerator, whereas equation `\label{eq:prof:ELeq}` (line 499) in the paper's own proof
+the second numerator, whereas Eq. (27) (line 499) in the paper's own proof
 explicitly evaluates $\partial L/\partial u$ there. -/
-def SatisfiesWeightedGenFracEulerLagrange (L : ℝ × ℝ × ℝ → ℝ) (B : ℝ → ℝ) (α β a b : ℝ)
+@[expose] def SatisfiesWeightedGenFracEulerLagrange (L : ℝ × ℝ × ℝ → ℝ) (B : ℝ → ℝ) (α β a b : ℝ)
     (w x : ℝ → ℝ) : Prop :=
   ∀ t ∈ Icc a b,
     let u_x := leftWeightedGenFracDeriv B α β a b w x
@@ -118,9 +116,10 @@ private lemma rightWeightedGenFracDeriv_congr_Icc (B : ℝ → ℝ) (α β : ℝ
 
 /-- **Weighted generalized fractional Euler–Lagrange equation (Theorem 3,
 lines 470–521)**: if $0 \le \alpha < 1$, $\beta > 0$, $B(\alpha) \ne 0$, $w \in C^1([a, b])$ is
-strictly positive, $L \in C^1(\mathbb{R}^3)$, and $x$ is a minimizer of
-`\label{eq:F}`–`\label{eq:BC}`, then $x$ satisfies the weighted generalized fractional
-Euler–Lagrange equation `SatisfiesWeightedGenFracEulerLagrange`.
+strictly positive, $L \in C^1([a, b] \times \mathbb{R} \times \mathbb{R})$ (strengthening
+differentiability at lines 454–456), and $x$ is a minimizer of Eqs. (23)–(24), then
+$x$ satisfies the weighted generalized fractional Euler–Lagrange equation
+`SatisfiesWeightedGenFracEulerLagrange`.
 
 Proof follows lines 483–521: setting $u(t) := {^{R}_{a,w}D^{\alpha,\beta}} x(t)$ and
 $f(t, x, u) = u$ on $U = \mathbb{R}$, we have $\partial f/\partial u \equiv 1 \ne 0$, so Theorem 2
@@ -131,13 +130,14 @@ theorem weightedGenFrac_eulerLagrange {L : ℝ × ℝ × ℝ → ℝ} {B : ℝ �
     {w x : ℝ → ℝ}
     (hab : a < b) (hα : α ∈ Ico 0 1) (hβ : 0 < β) (hB : B α ≠ 0)
     (hw : ContDiffOn ℝ 1 w (Icc a b)) (hwpos : ∀ t ∈ Icc a b, 0 < w t)
-    (hL : ContDiff ℝ 1 L)
+    (hL : ContDiffOn ℝ 1 L (Icc a b ×ˢ univ ×ˢ univ))
     (hmin : IsFracVarMinimizer L B α β a b x_a x_b w x) :
     SatisfiesWeightedGenFracEulerLagrange L B α β a b w x := by
   obtain ⟨⟨hx_H1, hxa, hxb⟩, hopt⟩ := hmin
   have hw0 : ∀ t ∈ Icc a b, w t ≠ 0 := fun t ht ↦ (hwpos t ht).ne'
   let f : ℝ × ℝ × ℝ → ℝ := fun p ↦ p.2.2
-  have hf_cd : ContDiff ℝ 1 f := contDiff_snd.comp contDiff_snd
+  have hf_cd : ContDiffOn ℝ 1 f (Icc a b ×ˢ univ ×ˢ univ) :=
+    (contDiff_snd.comp contDiff_snd).contDiffOn
   let u : ℝ → ℝ := leftWeightedGenFracDeriv B α β a b w x
   have hu_cont : ContinuousOn u (Icc a b) :=
     continuousOn_leftWeightedGenFracDeriv hab hβ hw.continuousOn hw0 hx_H1.continuousOn
@@ -161,7 +161,7 @@ theorem weightedGenFrac_eulerLagrange {L : ℝ × ℝ × ℝ → ℝ} {B : ℝ �
   have hlam_eq : ∀ s ∈ Icc a b, partialU L s (x s) (u s) / w s ^ 2 = -(lam s / w s ^ 2) := by
     intro s hs
     have hsc_s := hSC s hs
-    rw [hamiltonianPartialU_eq hL hf_cd] at hsc_s
+    rw [hamiltonianPartialU_eq_of_contDiffOn hL hf_cd hs] at hsc_s
     have hdfu : partialU f s (x s) (u s) = 1 := (hasDerivAt_id' (u s)).deriv
     rw [hdfu, mul_one] at hsc_s
     have hpu : partialU L s (x s) (u s) = -lam s := by linarith
@@ -175,7 +175,7 @@ theorem weightedGenFrac_eulerLagrange {L : ℝ × ℝ × ℝ → ℝ} {B : ℝ �
     w t ^ 2 * rightWeightedGenFracDeriv B α β a b w (-(fun s ↦ lam s / w s ^ 2)) t = 0
   rw [rightWeightedGenFracDeriv_neg]
   have hhs_t := (hHS t ht).2
-  rw [hamiltonianPartialX_eq hL hf_cd] at hhs_t
+  rw [hamiltonianPartialX_eq_of_contDiffOn hL hf_cd ht] at hhs_t
   have hdfx : partialX f t (x t) (u t) = 0 := (hasDerivAt_const (x t) (u t)).deriv
   rw [hdfx, mul_zero, add_zero] at hhs_t
   linarith
@@ -187,7 +187,8 @@ $$\frac{\partial L}{\partial x}(t, x(t), {^{R}_{a,1}D^{\alpha,1}} x(t)) +
     \frac{\partial L}{\partial u}(s, x(s), {^{R}_{a,1}D^{\alpha,1}} x(s))\right)(t) = 0.$$ -/
 theorem caputoFabrizio_eulerLagrange {L : ℝ × ℝ × ℝ → ℝ} {B : ℝ → ℝ} {α a b x_a x_b : ℝ}
     {x : ℝ → ℝ}
-    (hab : a < b) (hα : α ∈ Ico 0 1) (hB : B α ≠ 0) (hL : ContDiff ℝ 1 L)
+    (hab : a < b) (hα : α ∈ Ico 0 1) (hB : B α ≠ 0)
+    (hL : ContDiffOn ℝ 1 L (Icc a b ×ˢ univ ×ˢ univ))
     (hmin : IsFracVarMinimizer L B α 1 a b x_a x_b (fun _ ↦ 1) x) :
     ∀ t ∈ Icc a b,
       let u_x := leftWeightedGenFracDeriv B α 1 a b (fun _ ↦ 1) x
@@ -206,7 +207,8 @@ $$\frac{\partial L}{\partial x}(t, x(t), {^{R}_{a,1}D^{\alpha,\alpha}} x(t)) +
     \frac{\partial L}{\partial u}(s, x(s), {^{R}_{a,1}D^{\alpha,\alpha}} x(s))\right)(t) = 0.$$ -/
 theorem atanganaBaleanu_eulerLagrange {L : ℝ × ℝ × ℝ → ℝ} {B : ℝ → ℝ} {α a b x_a x_b : ℝ}
     {x : ℝ → ℝ}
-    (hab : a < b) (hα : α ∈ Ioo 0 1) (hB : B α ≠ 0) (hL : ContDiff ℝ 1 L)
+    (hab : a < b) (hα : α ∈ Ioo 0 1) (hB : B α ≠ 0)
+    (hL : ContDiffOn ℝ 1 L (Icc a b ×ˢ univ ×ˢ univ))
     (hmin : IsFracVarMinimizer L B α α a b x_a x_b (fun _ ↦ 1) x) :
     ∀ t ∈ Icc a b,
       let u_x := leftWeightedGenFracDeriv B α α a b (fun _ ↦ 1) x
@@ -225,14 +227,14 @@ theorem weightedAtanganaBaleanu_eulerLagrange {L : ℝ × ℝ × ℝ → ℝ} {B
     {α a b x_a x_b : ℝ} {w x : ℝ → ℝ}
     (hab : a < b) (hα : α ∈ Ioo 0 1) (hB : B α ≠ 0)
     (hw : ContDiffOn ℝ 1 w (Icc a b)) (hwpos : ∀ t ∈ Icc a b, 0 < w t)
-    (hL : ContDiff ℝ 1 L)
+    (hL : ContDiffOn ℝ 1 L (Icc a b ×ˢ univ ×ˢ univ))
     (hmin : IsFracVarMinimizer L B α α a b x_a x_b w x) :
     SatisfiesWeightedGenFracEulerLagrange L B α α a b w x :=
   weightedGenFrac_eulerLagrange hab ⟨hα.1.le, hα.2⟩ hα.1 hB hw hwpos hL hmin
 
 end EulerLagrangeTheorem
 
-/-! ### Non-Vacuity Witness and Counterexample to the Printed Typo in `\label{Euler-Lagrange}` -/
+/-! ### Non-Vacuity Witness and Counterexample to the Printed Typo in Eq. (25) -/
 
 section Witnesses
 
@@ -295,13 +297,13 @@ theorem fracVar_minimizer_witness :
   dsimp [L]; positivity
 
 /-- **Counterexample to the printed $\partial L/\partial x$ typographical slip in
-`\label{Euler-Lagrange}` (lines 478 & 518)**: on $[0, 1]$ with $B \equiv 1$, $\alpha = 1/2$,
+Eq. (25) (lines 478 & 518)**: on $[0, 1]$ with $B \equiv 1$, $\alpha = 1/2$,
 $\beta = 1$, $w \equiv 1$, $x_0(t) = (1 + t)/2$, and
 $$L(t, x, u) = \frac{1}{2}(u - 1)^2 + \left(x - \frac{1 + t}{2}\right) -
   \left(1 - \frac{t}{2}\right)(u - 1),$$
 $x_0$ is an exact global minimizer of `fracVarFunctional` and satisfies the repaired
 Euler–Lagrange equation (`SatisfiesWeightedGenFracEulerLagrange`, using $\partial L/\partial u$
-as in proof equation `\label{eq:prof:ELeq}`), yet at $t = 1$ the printed formula with
+as in proof Eq. (27)), yet at $t = 1$ the printed formula with
 $\partial L/\partial x$ in the second numerator evaluates to $3 \ne 0$. -/
 theorem counterexample_printed_eulerLagrange_typo :
     let x₀ : ℝ → ℝ := fun t ↦ (1 + t) / 2
@@ -472,7 +474,7 @@ theorem counterexample_printed_eulerLagrange_typo :
       (hp2.sub ((contDiff_const.add hp1).div_const 2))).sub
       ((contDiff_const.sub (hp1.div_const 2)).mul (hp3.sub contDiff_const)))
   refine ⟨hmin, weightedGenFrac_eulerLagrange zero_lt_one ⟨by norm_num, by norm_num⟩
-    zero_lt_one one_ne_zero contDiffOn_const (fun _ _ ↦ zero_lt_one) hL_cd hmin, ?_⟩
+    zero_lt_one one_ne_zero contDiffOn_const (fun _ _ ↦ zero_lt_one) hL_cd.contDiffOn hmin, ?_⟩
   dsimp only
   have hpx_one : ∀ s ∈ Icc (0 : ℝ) 1,
       partialX L s (x₀ s) (leftWeightedGenFracDeriv (fun _ ↦ 1) (1 / 2) 1 0 1 (fun _ ↦ 1) x₀ s) =

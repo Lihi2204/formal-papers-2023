@@ -19,10 +19,10 @@ import Mathlib.MeasureTheory.Measure.Haar.Basic
 
 This module completes Section 4 (Theorem 4.1) of Gennadiy Feldman,
 `arXiv:2304.00417v1`, under standard Lean axioms by reducing the general product
-$X = \mathbb{R}^n \times K \times D$ (where $K$ is a second-countable compact Hausdorff Abelian
-group with $K / c_K \simeq \mathbf{P}_{p > 2}(\Delta_p^{n_p} \times F_p)$ and $D$ is a discrete
-second-countable Abelian group containing no elements of order $2$) to the $D = \{0\}$ case proved
-in `Papers.arxiv_2304_00417.Theorem41`.
+$X = \mathbb{R}^n \times K \times D$ (where $K$ is a nondiscrete second-countable compact Hausdorff
+Abelian group with $K / c_K \simeq \mathbf{P}_{p > 2}(\Delta_p^{n_p} \times F_p)$ and $D$ is a
+discrete second-countable Abelian group containing no elements of order $2$) to the $D = \{0\}$ case
+proved in `Papers.arxiv_2304_00417.Theorem41`.
 
 ## Main declarations
 
@@ -32,15 +32,14 @@ in `Papers.arxiv_2304_00417.Theorem41`.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2304.00417v1`), Section 4, Theorem 4.1
-  (`\label{th2}`, lines 569–577, proof lines 604–663).
+* `main.tex` (`arXiv:2304.00417v1`), Section 4, Theorem 4.1 (lines 569–577, proof lines 604–663).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -869,7 +868,7 @@ end ReductionToCompact
 
 section Theorem41General
 
-/-- **Theorem 4.1 (`\label{th2}`, measure-level characteristic-function form)**: on
+/-- **Theorem 4.1 (measure-level characteristic-function form)**: on
 $X = \mathbb{R}^n \times (K \times D)$, if `CharFunFunctionalEq α μ₁ μ₂` holds with
 $I \pm \alpha \in \mathrm{Aut}(X)$ and at least one $\mu_j$ has a non-zero absolutely continuous
 component with respect to $m_X$, then $\mu_j = (\gamma_j \times m_G) * E_{(0, x_j)}$ ($j = 1, 2$)
@@ -950,10 +949,27 @@ theorem exists_gaussian_conv_openAddSubgroup_haar_shift_of_charFunFunctionalEq
     exact ⟨γ₁, γ₂, G, hG_cpt, x₁, x₂, hp₁, hp₂, hlca₁, hlca₂, hg₁, hg₂, hμ₁, hμ₂,
       by simpa using map_symm_eq_of_map_eq hG_symm⟩
 
-/-- **Theorem 4.1 (`\label{th2}`, random-variable form on $\mathbb{R}^n \times (K \times D)$)**:
-if $\xi_1, \xi_2$ are independent $X$-valued random variables, at least one of $P \circ \xi_j^{-1}$
-has a non-zero absolutely continuous component with respect to $m_X$, and the conditional
-distribution of $L_2 = \xi_1 + \alpha\xi_2$ given $L_1 = \xi_1 + \xi_2$ is symmetric, then
+private lemma not_discreteTopology_prod_of_left {K D : Type*}
+    [AddCommGroup K] [TopologicalSpace K] [IsTopologicalAddGroup K]
+    [AddCommGroup D] [TopologicalSpace D]
+    (hK_nd : ¬ DiscreteTopology K) : ¬ DiscreteTopology (K × D) := by
+  intro hdisc
+  apply hK_nd
+  rw [discreteTopology_iff_isOpen_singleton_zero]
+  have h0_open : IsOpen ({((0 : K), (0 : D))} : Set (K × D)) := isOpen_discrete _
+  have himg : (fun k : K ↦ (k, (0 : D))) ⁻¹' ({((0 : K), (0 : D))} : Set (K × D)) =
+      ({(0 : K)} : Set K) := by
+    ext k; simp
+  rw [← himg]
+  exact h0_open.preimage (continuous_id.prodMk continuous_const)
+
+/-- **Theorem 4.1 (random-variable form on $\mathbb{R}^n \times (K \times D)$)**:
+for a nondiscrete second-countable compact Hausdorff Abelian group $K$ with
+$K / c_K \simeq \mathbf{P}_{p > 2}(\Delta_p^{n_p} \times F_p)$ and discrete second-countable
+Abelian group $D$ without elements of order $2$, if $\xi_1, \xi_2$ are independent $X$-valued
+random variables, at least one of $P \circ \xi_j^{-1}$ has a non-zero absolutely continuous
+component with respect to $m_X$, and the conditional distribution of $L_2 = \xi_1 + \alpha\xi_2$
+given $L_1 = \xi_1 + \xi_2$ is symmetric, then
 $P \circ \xi_j^{-1} = (\gamma_j \times m_G) * E_{(0, x_j)}$ ($j = 1, 2$). -/
 theorem exists_gaussian_conv_openAddSubgroup_haar_shift_of_isSymmetricCondDistrib
     {n : ℕ} {K D : Type*}
@@ -961,6 +977,7 @@ theorem exists_gaussian_conv_openAddSubgroup_haar_shift_of_isSymmetricCondDistri
     [SecondCountableTopology K] [MeasurableSpace K] [BorelSpace K]
     [AddCommGroup D] [TopologicalSpace D] [DiscreteTopology D]
     [SecondCountableTopology D] [MeasurableSpace D] [BorelSpace D]
+    (hK_nd : ¬ DiscreteTopology K)
     (hK : IsOddPadicProduct (K ⧸ AddSubgroup.connectedComponentOfZero K))
     (hD : ∀ d : D, 2 • d = 0 → d = 0)
     (α : ((Fin n → ℝ) × (K × D)) ≃ₜ+ ((Fin n → ℝ) × (K × D)))
@@ -980,24 +997,29 @@ theorem exists_gaussian_conv_openAddSubgroup_haar_shift_of_isSymmetricCondDistri
       P.map ξ₁ = (γ₁.prod (subgroupHaar G.toAddSubgroup)) ∗ Measure.dirac ((0 : Fin n → ℝ), x₁) ∧
       P.map ξ₂ = (γ₂.prod (subgroupHaar G.toAddSubgroup)) ∗ Measure.dirac ((0 : Fin n → ℝ), x₂) ∧
       ((⊤ : AddSubgroup (Fin n → ℝ)).prod G.toAddSubgroup).map α.toAddMonoidHom =
-        (⊤ : AddSubgroup (Fin n → ℝ)).prod G.toAddSubgroup := by
+        (⊤ : AddSubgroup (Fin n → ℝ)).prod G.toAddSubgroup ∧
+      ¬ DiscreteTopology G := by
   have _ : IsProbabilityMeasure (P.map ξ₁) :=
     (Measure.isProbabilityMeasure_map_iff hξ₁.aemeasurable).mpr inferInstance
   have _ : IsProbabilityMeasure (P.map ξ₂) :=
     (Measure.isProbabilityMeasure_map_iff hξ₂.aemeasurable).mpr inferInstance
-  exact exists_gaussian_conv_openAddSubgroup_haar_shift_of_charFunFunctionalEq
-    hK hD α hIadd hIsub (P.map ξ₁) (P.map ξ₂) hac
-    ((isSymmetricCondDistrib_linearForms_iff_charFunFunctionalEq α P hξ₁ hξ₂ hindep).mp hsym)
+  obtain ⟨γ₁, γ₂, G, hG_cpt, x₁, x₂, hp₁, hp₂, hlca₁, hlca₂, hg₁, hg₂, hμ₁, hμ₂, hG_α⟩ :=
+    exists_gaussian_conv_openAddSubgroup_haar_shift_of_charFunFunctionalEq
+      hK hD α hIadd hIsub (P.map ξ₁) (P.map ξ₂) hac
+      ((isSymmetricCondDistrib_linearForms_iff_charFunFunctionalEq α P hξ₁ hξ₂ hindep).mp hsym)
+  exact ⟨γ₁, γ₂, G, hG_cpt, x₁, x₂, hp₁, hp₂, hlca₁, hlca₂, hg₁, hg₂, hμ₁, hμ₂, hG_α,
+    not_discreteTopology_openAddSubgroup (not_discreteTopology_prod_of_left hK_nd) G⟩
 
-/-- **Theorem 4.1 (`\label{th2}`, convolution form on $X = \mathbb{R}^n \times K \times D$)**:
+/-- **Theorem 4.1 (convolution form on $X = \mathbb{R}^n \times K \times D$)**:
 embedded convolution form $P \circ \xi_j^{-1} = (\gamma_j * m_{\{0\} \times G}) * E_{(0, x_j)}$
-($j = 1, 2$) on $X = \mathbb{R}^n \times K \times D$. -/
+($j = 1, 2$) on $X = \mathbb{R}^n \times K \times D$ with nondiscrete $K$. -/
 theorem exists_gaussian_conv_openAddSubgroup_haar_shift_of_isSymmetricCondDistrib_prod3
     {n : ℕ} {K D : Type*}
     [AddCommGroup K] [TopologicalSpace K] [IsTopologicalAddGroup K] [CompactSpace K] [T2Space K]
     [SecondCountableTopology K] [MeasurableSpace K] [BorelSpace K]
     [AddCommGroup D] [TopologicalSpace D] [DiscreteTopology D]
     [SecondCountableTopology D] [MeasurableSpace D] [BorelSpace D]
+    (hK_nd : ¬ DiscreteTopology K)
     (hK : IsOddPadicProduct (K ⧸ AddSubgroup.connectedComponentOfZero K))
     (hD : ∀ d : D, 2 • d = 0 → d = 0)
     (α : ((Fin n → ℝ) × K × D) ≃ₜ+ ((Fin n → ℝ) × K × D))
@@ -1023,12 +1045,13 @@ theorem exists_gaussian_conv_openAddSubgroup_haar_shift_of_isSymmetricCondDistri
           subgroupHaar ((⊥ : AddSubgroup (Fin n → ℝ)).prod G.toAddSubgroup)) ∗
         Measure.dirac ((0 : Fin n → ℝ), x₂) ∧
       ((⊤ : AddSubgroup (Fin n → ℝ)).prod G.toAddSubgroup).map α.toAddMonoidHom =
-        (⊤ : AddSubgroup (Fin n → ℝ)).prod G.toAddSubgroup := by
-  obtain ⟨γ₁, γ₂, G, hG_cpt, x₁, x₂, hp₁, hp₂, hlca₁, hlca₂, hg₁, hg₂, hμ₁, hμ₂, hG_α⟩ :=
+        (⊤ : AddSubgroup (Fin n → ℝ)).prod G.toAddSubgroup ∧
+      ¬ DiscreteTopology G := by
+  obtain ⟨γ₁, γ₂, G, hG_cpt, x₁, x₂, hp₁, hp₂, hlca₁, hlca₂, hg₁, hg₂, hμ₁, hμ₂, hG_α, hG_nd⟩ :=
     exists_gaussian_conv_openAddSubgroup_haar_shift_of_isSymmetricCondDistrib
-      hK hD α hIadd hIsub P hξ₁ hξ₂ hindep hac hsym
+      hK_nd hK hD α hIadd hIsub P hξ₁ hξ₂ hindep hac hsym
   let _ : CompactSpace G.toAddSubgroup := isCompact_iff_compactSpace.mp hG_cpt
-  refine ⟨γ₁, γ₂, G, hG_cpt, x₁, x₂, hp₁, hp₂, hlca₁, hlca₂, hg₁, hg₂, ?_, ?_, hG_α⟩
+  refine ⟨γ₁, γ₂, G, hG_cpt, x₁, x₂, hp₁, hp₂, hlca₁, hlca₂, hg₁, hg₂, ?_, ?_, hG_α, hG_nd⟩
   · rwa [embedFstMeasure_conv_subgroupHaar_bot_prod]
   · rwa [embedFstMeasure_conv_subgroupHaar_bot_prod]
 

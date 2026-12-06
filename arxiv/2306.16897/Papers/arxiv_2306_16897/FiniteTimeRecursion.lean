@@ -35,18 +35,18 @@ together with explicit `Measure.infinitePi` counterexamples refuting the printed
 ## Source correspondence
 
 All references are to `sn-article.tex`:
-- Proposition `\ref{thm:fin_time}` (lines 246–254, 548–563): `finSurvProb_one_eq`,
-  `finSurvProb_two_eq`, `finSurvProb_succ_eq`, `finSurvProb_three_counterexample`.
-- Corollary `\ref{cor:fin_t}` (lines 262–269, 565–573): `intFinSurvProb_one_eq`,
-  `intFinSurvProb_succ_eq`, `intFinSurvProb_two_counterexample`.
+- Proposition 1 (lines 246–254, 548–563): `finSurvProb_one_eq`, `finSurvProb_two_eq`,
+  `finSurvProb_succ_eq`, `finSurvProb_three_counterexample`.
+- Corollary 1 (lines 262–269, 565–573): `intFinSurvProb_one_eq`, `intFinSurvProb_succ_eq`,
+  `intFinSurvProb_two_counterexample`.
 
 ## Formalization Notes
 
-1. Proposition `\ref{thm:fin_time}` omits intermediate survival constraints `Z_1 + ... + Z_k < u`
-   for `1 ≤ k < T` when `T ≥ 3`. Repaired inductively in `finSurvProb_succ_eq` and refuted at
-   `T = 3` in `finSurvProb_three_counterexample`.
-2. Corollary `\ref{cor:fin_t}` prints upper summation limit `u + 1` instead of `u - 1`. Repaired
-   in `intFinSurvProb_succ_eq` and refuted at `u = 0, T = 2` in `intFinSurvProb_two_counterexample`.
+1. Proposition 1 omits intermediate survival constraints `Z_1 + ... + Z_k < u` for `1 ≤ k < T`
+   when `T ≥ 3`. Repaired inductively in `finSurvProb_succ_eq` and refuted at `T = 3` in
+   `finSurvProb_three_counterexample`.
+2. Corollary 1 prints upper summation limit `u + 1` instead of `u - 1`. Repaired in
+   `intFinSurvProb_succ_eq` and refuted at `u = 0, T = 2` in `intFinSurvProb_two_counterexample`.
 -/
 
 public section
@@ -267,7 +267,7 @@ theorem intFinSurvProb_succ_eq (P : Measure Ω) {X Y : ℕ → Ω → ℕ} {m : 
   · rw [hshift_law, Measure.map_apply_of_aemeasurable (aemeasurable_pi_iff.2 hmZ) hS]; rfl
   · rw [Measure.map_apply_of_aemeasurable (hmZ 0) (measurableSet_singleton k)]; rfl
 
-/-! #### Disproofs for Proposition `\ref{thm:fin_time}` and Corollary `\ref{cor:fin_t}` -/
+/-! #### Disproofs for Proposition 1 and Corollary 1 -/
 
 private lemma threeQuarters_add_oneQuarter : (3 / 4 : ℝ≥0∞) + 1 / 4 = 1 := by
   rw [← ENNReal.add_div]; norm_num; exact ENNReal.div_self (by norm_num) (by norm_num)

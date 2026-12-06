@@ -26,15 +26,16 @@ import TauCeti.MeasureTheory.Function.Lp.Norm
 
 This file formalizes Section 5 of `arXiv:2305.00232v1`:
 
-* The nonlinear forward operator `volterraExpF : Lp ℝ ∞ μ01 → Lp ℝ ∞ μ01` (`\eqref{eq:exopF}`),
-  given pointwise by `u ↦ (x ↦ exp (volterraFun u x))`, where `μ01 := volume.restrict (Icc 0 1)`.
+* The nonlinear forward operator `volterraExpF : Lp ℝ ∞ μ01 → Lp ℝ ∞ μ01` (Eq. (17),
+  `HKP_arxiv.tex:610-613`), given pointwise by `u ↦ (x ↦ exp (volterraFun u x))`, where
+  `μ01 := volume.restrict (Icc 0 1)`.
 * Norm Lipschitz bounds on bounded balls, continuity, and weak\*-to-weak sequential continuity
   (`weakStarToWeakCont_volterraExpF`) via the weak\*-to-norm continuity of `volterraLinf`.
 * Fréchet differentiability (`hasFDerivAt_volterraExpF`) with derivative
   `volterraExpFDeriv u h = volterraExpF u * volterraLinf h`.
-* Pointwise and norm estimates `\eqref{eq:Fprimebounds}`, Hofmann's estimate
-  `\eqref{eq:hofmann-estimate}`, and the local nonlinearity conditions `\eqref{eq:normequiv_a}` and
-  `\eqref{eq:normequiv_b}` with degree of ill-posedness `a = 1`.
+* Pointwise and norm estimates Eq. (18) (`HKP_arxiv.tex:631-634`), Hofmann's estimate
+  Eq. (19) (`HKP_arxiv.tex:650-654`), and the local nonlinearity conditions Eq. (10) and Eq. (11)
+  with degree of ill-posedness `a = 1`.
 * Concrete inhabitation `volterraExpMainAssumptions` of `MainAssumptions` for this non-reflexive,
   non-separable Banach-space example (`L^∞(0, 1)` with separable predual `L^1(0, 1)`), together
   with the Sobolev identification `R(volterraLinf) = X₁ = W^{1,∞}_0(0, 1)` and `‖u‖₁ = ‖u'‖_∞`.
@@ -67,9 +68,8 @@ This file formalizes Section 5 of `arXiv:2305.00232v1`:
 
 ## Source correspondence
 
-Formalizes `HKP_arxiv.tex` (`arXiv:2305.00232v1`), Section 5
-(`\label{sec:example}`, lines 572--732) and the Sobolev space characterization in Section 6
-(lines 740--741).
+Formalizes `HKP_arxiv.tex` (`arXiv:2305.00232v1`), Section 5 (`HKP_arxiv.tex:572-732`) and the
+Sobolev space characterization in Section 6 (`HKP_arxiv.tex:740-741`).
 
 ## Formalization Notes
 
@@ -143,7 +143,7 @@ theorem norm_mulLinfCLM_le (f : Linf01) : ‖mulLinfCLM f‖ ≤ ‖f‖ :=
   LinearMap.mkContinuous_norm_le _ (norm_nonneg f) _
 
 /-- Pointwise representative `(x ↦ exp (volterraFun u x))` of the nonlinear forward operator
-`\eqref{eq:exopF}`. -/
+Eq. (17) (`HKP_arxiv.tex:610-613`). -/
 def volterraExpFun (u : Linf01) (x : ℝ) : ℝ :=
   Real.exp (volterraFun u x)
 
@@ -162,7 +162,7 @@ private theorem memLp_volterraExpFun (u : Linf01) : MemLp (volterraExpFun u) ∞
   exact Real.exp_le_exp.mpr ((le_abs_self _).trans (abs_volterraFun_le_norm_volterraLinf u hx))
 
 /-- The nonlinear Volterra exponential forward operator `F : L^∞(0, 1) → L^∞(0, 1)` from
-`\eqref{eq:exopF}` of `arXiv:2305.00232v1`. -/
+Eq. (17) (`HKP_arxiv.tex:610-613`) of `arXiv:2305.00232v1`. -/
 def volterraExpF (u : Linf01) : Linf01 :=
   (memLp_volterraExpFun u).toLp (volterraExpFun u)
 
@@ -356,7 +356,7 @@ theorem volterraExpFun_bounds (u_dag : Linf01) {x : ℝ} (hx : x ∈ Icc (0 : �
   rw [volterraExpFun_def]
   exact ⟨Real.exp_le_exp.mpr habs.1, Real.exp_le_exp.mpr habs.2⟩
 
-/-- Pointwise derivative bounds `\eqref{eq:Fprimebounds}`:
+/-- Pointwise derivative bounds Eq. (18) (`HKP_arxiv.tex:631-634`):
 `c₁ * |volterraFun h x| ≤ |(volterraExpFDeriv u_dag h : ℝ → ℝ) x| ≤ c₂ * |volterraFun h x|`
 almost everywhere on `[0, 1]`. -/
 theorem volterraExpFDeriv_bounds_ae (u_dag h : Linf01) :
@@ -419,7 +419,7 @@ private lemma abs_exp_sub_one_sub_le_mul_abs_exp_sub_one (t : ℝ) :
     dsimp [h] at hh0 hht
     linarith
 
-/-- **Hofmann's estimate** `\eqref{eq:hofmann-estimate}`: for any `u, u_dag : L^∞(0, 1)`,
+/-- **Hofmann's estimate** Eq. (19) (`HKP_arxiv.tex:650-654`): for any `u, u_dag : L^∞(0, 1)`,
 setting `Δ = volterraExpF u - volterraExpF u_dag` and `θ = volterraLinf (u - u_dag)`,
 `|(Δ - volterraExpFDeriv u_dag (u - u_dag) : ℝ → ℝ) x| ≤ |(θ : ℝ → ℝ) x| * |(Δ : ℝ → ℝ) x|`
 almost everywhere on `[0, 1]`. -/
@@ -455,7 +455,7 @@ theorem hofmann_estimate_ae (u u_dag : Linf01) :
           (Real.exp_pos a).le
     _ = |t| * (Real.exp a * |Real.exp t - 1|) := by ring
 
-/-- Local upper nonlinearity estimate `\eqref{eq:normequiv_a}` with degree `a = 1`:
+/-- Local upper nonlinearity estimate Eq. (10) (`HKP_arxiv.tex:286-289`) with degree `a = 1`:
 if `‖volterraLinf (u - u_dag)‖ ≤ r₀` with `r₀ < 1`, then
 `‖volterraExpF u - volterraExpF u_dag‖ ≤
   (exp ‖volterraLinf u_dag‖ / (1 - r₀)) * ‖volterraLinf (u - u_dag)‖`. -/
@@ -504,7 +504,7 @@ theorem norm_volterraExpF_sub_le_upper {u u_dag : Linf01} {r₀ : ℝ} (hr₀ : 
   rw [div_mul_eq_mul_div, le_div_iff₀' h1r]
   exact hcomb2
 
-/-- Local lower nonlinearity estimate `\eqref{eq:normequiv_b}` with degree `a = 1`:
+/-- Local lower nonlinearity estimate Eq. (11) (`HKP_arxiv.tex:294-297`) with degree `a = 1`:
 if `0 < ε < exp (-‖volterraLinf u_dag‖)` and
 `‖volterraExpF u - volterraExpF u_dag‖ ≤ exp (-‖volterraLinf u_dag‖) - ε`, then
 `ε * ‖volterraLinf (u - u_dag)‖ ≤ ‖volterraExpF u - volterraExpF u_dag‖`. -/
@@ -578,16 +578,16 @@ def volterraExpMainAssumptions (u_dag ubar : Linf01) {r : ℝ} (hr : 0 < r)
   seqWeakStarClosed_DF := (isSeqWeakStarClosed_iff).mpr fun _ _ _ _ ↦ trivial
   r := r
   r_pos := hr
-  u_dag := u_dag
-  f_dag := volterraExpF u_dag
+  uDag := u_dag
+  fDag := volterraExpF u_dag
   eq_u_dag := rfl
   u_dag_mem_interior := by simp
   ubar := ubar
   ubar_mem_DF := trivial
   ubar_mem_range := hubar_range
   a := 1
-  c_a := Real.exp (-‖volterraLinf u_dag‖) / 2
-  c_b := 2 * Real.exp ‖volterraLinf u_dag‖
+  cA := Real.exp (-‖volterraLinf u_dag‖) / 2
+  cB := 2 * Real.exp ‖volterraLinf u_dag‖
   c₀ := 1 / 2
   c₁ := Real.exp (-‖volterraLinf u_dag‖) / 2
   a_pos := one_pos
@@ -646,19 +646,19 @@ theorem volterraExpMainAssumptions_r (u_dag ubar : Linf01) {r : ℝ} (hr : 0 < r
     (volterraExpMainAssumptions u_dag ubar hr hubar_range).r = r := by
   rw [volterraExpMainAssumptions]
 
-/-- Field equation `(volterraExpMainAssumptions u_dag ubar hr hubar_range).u_dag = u_dag`. -/
+/-- Field equation `(volterraExpMainAssumptions u_dag ubar hr hubar_range).uDag = u_dag`. -/
 @[simp]
 theorem volterraExpMainAssumptions_u_dag (u_dag ubar : Linf01) {r : ℝ} (hr : 0 < r)
     (hubar_range : ubar ∈ LinearMap.range (volterraLinf : Linf01 →ₗ[ℝ] Linf01)) :
-    (volterraExpMainAssumptions u_dag ubar hr hubar_range).u_dag = u_dag := by
+    (volterraExpMainAssumptions u_dag ubar hr hubar_range).uDag = u_dag := by
   rw [volterraExpMainAssumptions]
 
 /-- Field equation
-`(volterraExpMainAssumptions u_dag ubar hr hubar_range).f_dag = volterraExpF u_dag`. -/
+`(volterraExpMainAssumptions u_dag ubar hr hubar_range).fDag = volterraExpF u_dag`. -/
 @[simp]
 theorem volterraExpMainAssumptions_f_dag (u_dag ubar : Linf01) {r : ℝ} (hr : 0 < r)
     (hubar_range : ubar ∈ LinearMap.range (volterraLinf : Linf01 →ₗ[ℝ] Linf01)) :
-    (volterraExpMainAssumptions u_dag ubar hr hubar_range).f_dag = volterraExpF u_dag := by
+    (volterraExpMainAssumptions u_dag ubar hr hubar_range).fDag = volterraExpF u_dag := by
   rw [volterraExpMainAssumptions]
 
 /-- Field equation `(volterraExpMainAssumptions u_dag ubar hr hubar_range).ubar = ubar`. -/

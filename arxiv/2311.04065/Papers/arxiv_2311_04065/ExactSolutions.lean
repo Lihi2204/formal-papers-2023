@@ -53,14 +53,14 @@ of variables for the one-dimensional steady radiative heat-conduction boundary-v
 
 ## Source correspondence
 
-- `heat-arxiv.tex`: `\label{eq:uhet}`, `\label{eq:w0}`.
+- `heat-arxiv.tex`: Equation (3.1), Equation (6.2).
 
 ## Formalization Notes
 
 None in the existence, uniqueness, or separation-of-variables equations formalized here.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2311_04065
 
@@ -270,7 +270,7 @@ private lemma existsUnique_of_strictAntiOn_Ioi {I : ℝ → ℝ}
 /-! ### 2. Potential Polynomial, `yHeat`, and `uHeat` -/
 
 /-- Potential polynomial `heatPoly y = y ^ 5 - 5 * y + 4` arising from integrating `5(y⁴ - 1)`. -/
-def heatPoly (y : ℝ) : ℝ := y ^ 5 - 5 * y + 4
+@[expose] def heatPoly (y : ℝ) : ℝ := y ^ 5 - 5 * y + 4
 
 lemma heatPoly_def (y : ℝ) : heatPoly y = y ^ 5 - 5 * y + 4 := rfl
 
@@ -303,7 +303,7 @@ theorem continuous_heatPoly : Continuous heatPoly := by unfold heatPoly; fun_pro
 
 /-- Separation-of-variables transit-time integral
 `∫ z in 1..T, (√2 * B * √(heatPoly z + δ))⁻¹`. -/
-noncomputable def heatTimeIntegral (B T δ : ℝ) : ℝ :=
+@[expose] noncomputable def heatTimeIntegral (B T δ : ℝ) : ℝ :=
   ∫ z in (1 : ℝ)..T, (Real.sqrt 2 * B * Real.sqrt (heatPoly z + δ))⁻¹
 
 lemma heatTimeIntegral_def (B T δ : ℝ) :
@@ -409,7 +409,7 @@ theorem existsUnique_heatDelta {B T : ℝ} (hB : 0 < B) (hT : 1 < T) :
 
 /-- Unique integration constant `δ > 0` such that `heatTimeIntegral B T δ = 1` when
 `0 < B` and `1 < T` (and `0` outside this domain). -/
-noncomputable def heatDelta (B T : ℝ) : ℝ :=
+@[expose] noncomputable def heatDelta (B T : ℝ) : ℝ :=
   if h : 0 < B ∧ 1 < T then (existsUnique_heatDelta h.1 h.2).choose else 0
 
 /-- Positivity of `heatDelta B T` for `0 < B` and `1 < T`. -/
@@ -443,7 +443,7 @@ private lemma clamped_heat_integrand_props {B δ : ℝ} (hB : 0 < B) (hδ : 0 < 
 
 /-- Exact solution `yHeat B T` of the rescaled radiative heat BVP on `[0, 1]`, defined by
 inverting the separation-of-variables integral on `[1, T]`. -/
-noncomputable def yHeat (B T : ℝ) : ℝ → ℝ :=
+@[expose] noncomputable def yHeat (B T : ℝ) : ℝ → ℝ :=
   Function.invFunOn
     (fun y ↦ ∫ z in (1 : ℝ)..y,
       (Real.sqrt 2 * B * Real.sqrt (heatPoly (max (-1) z) + heatDelta B T))⁻¹) (Icc 1 T)
@@ -560,7 +560,7 @@ theorem yHeat_unique {B T : ℝ} (hB : 0 < B) (hT : 1 < T) {y : ℝ → ℝ}
 
 /-- Exact solution `uHeat b t x = t * yHeat (scaledParam b t) t⁻¹ (1 - x)` of the physical
 radiative heat-conduction BVP on `[0, 1]`. -/
-noncomputable def uHeat (b t x : ℝ) : ℝ := t * yHeat (scaledParam b t) t⁻¹ (1 - x)
+@[expose] noncomputable def uHeat (b t x : ℝ) : ℝ := t * yHeat (scaledParam b t) t⁻¹ (1 - x)
 
 lemma uHeat_def (b t x : ℝ) : uHeat b t x = t * yHeat (scaledParam b t) t⁻¹ (1 - x) := rfl
 
@@ -586,7 +586,7 @@ theorem uHeat_unique {b t : ℝ} (hb : 0 < b) (ht : 0 < t) (ht1 : t < 1) {u : �
 
 /-- Separation-of-variables transit-time integral for `t = 0`:
 `∫ u in 0..1, (√2 * b / √5 * √(u ^ 5 + γ))⁻¹`. -/
-noncomputable def zeroTimeIntegral (b γ : ℝ) : ℝ :=
+@[expose] noncomputable def zeroTimeIntegral (b γ : ℝ) : ℝ :=
   ∫ u in (0 : ℝ)..1, (Real.sqrt 2 * b / Real.sqrt 5 * Real.sqrt (u ^ 5 + γ))⁻¹
 
 lemma zeroTimeIntegral_def (b γ : ℝ) :
@@ -667,7 +667,7 @@ theorem existsUnique_uZeroGamma {b : ℝ} (hb : 0 < b) :
 
 /-- Unique integration constant `γ > 0` solving `zeroTimeIntegral b γ = 1` for `0 < b`
 (and `0` for `b ≤ 0`). -/
-noncomputable def uZeroGamma (b : ℝ) : ℝ :=
+@[expose] noncomputable def uZeroGamma (b : ℝ) : ℝ :=
   if hb : 0 < b then (existsUnique_uZeroGamma hb).choose else 0
 
 /-- Positivity of `uZeroGamma b` for `0 < b`. -/
@@ -681,7 +681,7 @@ theorem zeroTimeIntegral_uZeroGamma {b : ℝ} (hb : 0 < b) :
 
 /-- Forward shooting IVP solution `zeroShootPos b γ` for `t = 0`: solves
 `w' = -(√2 b / √5) √(w ^ 5 + γ)` with `w(0) = 1` on `[0, 1]`. -/
-noncomputable def zeroShootPos (b γ x : ℝ) : ℝ :=
+@[expose] noncomputable def zeroShootPos (b γ x : ℝ) : ℝ :=
   Function.invFunOn
     (fun u ↦ ∫ z in (0 : ℝ)..u,
       (Real.sqrt 2 * b / Real.sqrt 5 * Real.sqrt ((max 0 z) ^ 5 + γ))⁻¹)
@@ -779,7 +779,7 @@ theorem zeroShootPos_hasDerivAt_second {b γ : ℝ} (hb : 0 < b) (hγ : 0 < γ)
   rw [neg_sq, div_pow, mul_pow, Real.sq_sqrt zero_le_two, Real.sq_sqrt (by norm_num)]; ring
 
 /-- Exact zero-ambient radiative heat BVP solution `uZero b = zeroShootPos b (uZeroGamma b)`. -/
-noncomputable def uZero (b : ℝ) : ℝ → ℝ := zeroShootPos b (uZeroGamma b)
+@[expose] noncomputable def uZero (b : ℝ) : ℝ → ℝ := zeroShootPos b (uZeroGamma b)
 
 lemma uZero_def (b x : ℝ) : uZero b x = zeroShootPos b (uZeroGamma b) x := rfl
 

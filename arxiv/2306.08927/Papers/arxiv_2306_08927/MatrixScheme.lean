@@ -42,7 +42,8 @@ variable {K : Type*} [CommRing K]
 /-- Signing operation for the non-square matrix signature scheme: given a private `l × k`
 right-invertible matrix `L` and a message-derived row vector `U : Fin l → K`, produce the
 signature vector `V = U * L : Fin k → K`. -/
-@[expose] def matrixSign {l k : ℕ} (L : Matrix (Fin l) (Fin k) K) (U : Fin l → K) : Fin k → K :=
+@[expose, nolint defsWithUnderscore]
+def matrixSign {l k : ℕ} (L : Matrix (Fin l) (Fin k) K) (U : Fin l → K) : Fin k → K :=
   Matrix.vecMul U L
 
 theorem matrixSign_def {l k : ℕ} (L : Matrix (Fin l) (Fin k) K) (U : Fin l → K) :
@@ -56,7 +57,8 @@ theorem matrixSign_apply {l k : ℕ} (L : Matrix (Fin l) (Fin k) K) (U : Fin l �
 
 /-- Verification predicate for the non-square matrix signature scheme: a signature `V : Fin k → K`
 is valid for message vector `U : Fin l → K` under public `k × l` matrix `M` iff `V * M = U`. -/
-@[expose] def matrixVerify {k l : ℕ} (M : Matrix (Fin k) (Fin l) K) (U : Fin l → K)
+@[expose, nolint defsWithUnderscore]
+def matrixVerify {k l : ℕ} (M : Matrix (Fin k) (Fin l) K) (U : Fin l → K)
     (V : Fin k → K) : Prop :=
   Matrix.vecMul V M = U
 
@@ -92,7 +94,8 @@ section NumericalVerification
 variable {R : Type*} [CommRing R]
 
 /-- Componentwise evaluation of a vector of multivariate polynomials at `a : Fin n → R`. -/
-@[expose] def evalVec {n m : ℕ} (a : Fin n → R) (v : Fin m → MvPolynomial (Fin n) R) :
+@[expose, nolint defsWithUnderscore]
+def evalVec {n m : ℕ} (a : Fin n → R) (v : Fin m → MvPolynomial (Fin n) R) :
     Fin m → R :=
   fun i ↦ MvPolynomial.eval a (v i)
 
@@ -107,7 +110,8 @@ theorem evalVec_apply {n m : ℕ} (a : Fin n → R) (v : Fin m → MvPolynomial 
   rfl
 
 /-- Entrywise evaluation of a matrix of multivariate polynomials at `a : Fin n → R`. -/
-@[expose] def evalMat {n r c : ℕ} (a : Fin n → R)
+@[expose, nolint defsWithUnderscore]
+def evalMat {n r c : ℕ} (a : Fin n → R)
     (A : Matrix (Fin r) (Fin c) (MvPolynomial (Fin n) R)) : Matrix (Fin r) (Fin c) R :=
   A.map (MvPolynomial.eval a)
 
@@ -124,7 +128,8 @@ theorem evalMat_apply {n r c : ℕ} (a : Fin n → R)
 
 /-- Numerical verification check at an evaluation point `a : Fin n → R`: substitute `a` into
 `U`, `V`, and `M` and verify `(V(a)) * (M(a)) = U(a)` in `R`. -/
-@[expose] def numericalVerify {n k l : ℕ} (M : Matrix (Fin k) (Fin l) (MvPolynomial (Fin n) R))
+@[expose, nolint defsWithUnderscore]
+def numericalVerify {n k l : ℕ} (M : Matrix (Fin k) (Fin l) (MvPolynomial (Fin n) R))
     (U : Fin l → MvPolynomial (Fin n) R) (V : Fin k → MvPolynomial (Fin n) R)
     (a : Fin n → R) : Prop :=
   Matrix.vecMul (evalVec a V) (evalMat a M) = evalVec a U
@@ -170,7 +175,8 @@ variable {K : Type*}
 
 /-- Predicate characterizing an upper-triangular elementary transvection `E_{i,j}(c)` with
 `i < j`. -/
-@[expose] def IsUpperTransvection {k : ℕ} (t : Matrix.TransvectionStruct (Fin k) K) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsUpperTransvection {k : ℕ} (t : Matrix.TransvectionStruct (Fin k) K) : Prop :=
   t.i < t.j
 
 @[simp]
@@ -180,7 +186,8 @@ theorem isUpperTransvection_iff {k : ℕ} (t : Matrix.TransvectionStruct (Fin k)
 
 /-- Predicate characterizing a lower-triangular elementary transvection `E_{i,j}(c)` with
 `j < i`. -/
-@[expose] def IsLowerTransvection {k : ℕ} (t : Matrix.TransvectionStruct (Fin k) K) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsLowerTransvection {k : ℕ} (t : Matrix.TransvectionStruct (Fin k) K) : Prop :=
   t.j < t.i
 
 @[simp]
@@ -205,7 +212,8 @@ section RingKeyGen
 variable {K : Type*} [CommRing K]
 
 /-- Product of a list of elementary transvection matrices. -/
-@[expose] def transvectionProd {k : ℕ} (ts : List (Matrix.TransvectionStruct (Fin k) K)) :
+@[expose, nolint defsWithUnderscore]
+def transvectionProd {k : ℕ} (ts : List (Matrix.TransvectionStruct (Fin k) K)) :
     Matrix (Fin k) (Fin k) K :=
   (ts.map Matrix.TransvectionStruct.toMatrix).prod
 
@@ -226,7 +234,8 @@ theorem transvectionProd_cons {k : ℕ} (t : Matrix.TransvectionStruct (Fin k) K
 
 /-- Explicit inverse of `transvectionProd ts`, formed by multiplying the inverse transvections
 `E_{i,j}(-c)` in reverse order. -/
-@[expose] def transvectionProdInv {k : ℕ} (ts : List (Matrix.TransvectionStruct (Fin k) K)) :
+@[expose, nolint defsWithUnderscore]
+def transvectionProdInv {k : ℕ} (ts : List (Matrix.TransvectionStruct (Fin k) K)) :
     Matrix (Fin k) (Fin k) K :=
   (ts.reverse.map (Matrix.TransvectionStruct.toMatrix ∘ Matrix.TransvectionStruct.inv)).prod
 
@@ -309,7 +318,8 @@ theorem transvectionProd_lower_unitriangular {k : ℕ}
 /-- Square `k × k` invertible key matrix `S = U * P₁ * K_mat * P₂`, where `U` is a product of
 upper transvections, `K_mat` is a product of lower transvections, and `P₁, P₂` are permutation
 matrices. -/
-@[expose] def squareKeyMatrix {k : ℕ} (upper lower : List (Matrix.TransvectionStruct (Fin k) K))
+@[expose, nolint defsWithUnderscore]
+def squareKeyMatrix {k : ℕ} (upper lower : List (Matrix.TransvectionStruct (Fin k) K))
     (σ₁ σ₂ : Equiv.Perm (Fin k)) : Matrix (Fin k) (Fin k) K :=
   transvectionProd upper * σ₁.permMatrix K * transvectionProd lower * σ₂.permMatrix K
 
@@ -320,7 +330,8 @@ theorem squareKeyMatrix_def {k : ℕ} (upper lower : List (Matrix.TransvectionSt
   rfl
 
 /-- Explicit inverse `S⁻¹ = P₂⁻¹ * K_mat⁻¹ * P₁⁻¹ * U⁻¹` of `squareKeyMatrix`. -/
-@[expose] def squareKeyInvMatrix {k : ℕ}
+@[expose, nolint defsWithUnderscore]
+def squareKeyInvMatrix {k : ℕ}
     (upper lower : List (Matrix.TransvectionStruct (Fin k) K))
     (σ₁ σ₂ : Equiv.Perm (Fin k)) : Matrix (Fin k) (Fin k) K :=
   (σ₂⁻¹).permMatrix K * transvectionProdInv lower * (σ₁⁻¹).permMatrix K *
@@ -398,7 +409,8 @@ variable {K : Type*}
 
 /-- Select `l` columns from a `k × k` matrix `S` along an index map `ι : Fin l → Fin k`,
 modeling the deletion of `k - l` columns from `S` to form the public `k × l` matrix `M`. -/
-@[expose] def submatrixCols {k l : ℕ} (S : Matrix (Fin k) (Fin k) K) (ι : Fin l → Fin k) :
+@[expose, nolint defsWithUnderscore]
+def submatrixCols {k l : ℕ} (S : Matrix (Fin k) (Fin k) K) (ι : Fin l → Fin k) :
     Matrix (Fin k) (Fin l) K :=
   fun r c ↦ S r (ι c)
 
@@ -415,7 +427,8 @@ theorem submatrixCols_apply {k l : ℕ} (S : Matrix (Fin k) (Fin k) K) (ι : Fin
 /-- Select `l` rows from a `k × k` matrix `Sinv` along an index map `ι : Fin l → Fin k`,
 modeling the deletion of the corresponding `k - l` rows from `S⁻¹` to form the private `l × k`
 left inverse `L`. -/
-@[expose] def submatrixRows {k l : ℕ} (Sinv : Matrix (Fin k) (Fin k) K) (ι : Fin l → Fin k) :
+@[expose, nolint defsWithUnderscore]
+def submatrixRows {k l : ℕ} (Sinv : Matrix (Fin k) (Fin k) K) (ι : Fin l → Fin k) :
     Matrix (Fin l) (Fin k) K :=
   fun c r ↦ Sinv (ι c) r
 
@@ -498,7 +511,8 @@ variable {K : Type*} [CommRing K]
 
 /-- Dual public-key encryption: using the `l × k` right-invertible matrix `L` as the public key,
 encode `m : Msg` as `encode m : Fin l → K` and encrypt to `V = (encode m) * L : Fin k → K`. -/
-@[expose] def pkeEncrypt {k l : ℕ} {Msg : Type*} (L : Matrix (Fin l) (Fin k) K)
+@[expose, nolint defsWithUnderscore]
+def pkeEncrypt {k l : ℕ} {Msg : Type*} (L : Matrix (Fin l) (Fin k) K)
     (encode : Msg → Fin l → K) (m : Msg) : Fin k → K :=
   Matrix.vecMul (encode m) L
 
@@ -515,7 +529,8 @@ theorem pkeEncrypt_apply {k l : ℕ} {Msg : Type*} (L : Matrix (Fin l) (Fin k) K
 
 /-- Dual public-key decryption: using the `k × l` left-inverse matrix `M` as the private key,
 multiply the ciphertext `V : Fin k → K` by `M` on the right and apply `decode`. -/
-@[expose] def pkeDecrypt {k l : ℕ} {Msg : Type*} (M : Matrix (Fin k) (Fin l) K)
+@[expose, nolint defsWithUnderscore]
+def pkeDecrypt {k l : ℕ} {Msg : Type*} (M : Matrix (Fin k) (Fin l) K)
     (decode : (Fin l → K) → Msg) (V : Fin k → K) : Msg :=
   decode (Matrix.vecMul V M)
 
@@ -544,39 +559,47 @@ section ConcreteInstantiation
 
 /-- Multivariate polynomial ring `ℤ/6ℤ[x₀, x₁, x₂]` used for a non-vacuous concrete instantiation
 with `k = 3`, `l = 2`, and composite modulus `q = 6`. -/
+@[nolint defsWithUnderscore]
 abbrev SamplePolyRing := MvPolynomial (Fin 3) (ZMod 6)
 
 /-- Concrete upper-triangular transvections on `Fin 3` over `ℤ/6ℤ[x₀, x₁, x₂]`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def sampleUpperTransvections :
     List (Matrix.TransvectionStruct (Fin 3) SamplePolyRing) :=
   [⟨0, 1, by decide, MvPolynomial.X 0 + 1⟩,
    ⟨1, 2, by decide, MvPolynomial.X 1 + 2 * MvPolynomial.X 2⟩]
 
 /-- Concrete lower-triangular transvections on `Fin 3` over `ℤ/6ℤ[x₀, x₁, x₂]`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def sampleLowerTransvections :
     List (Matrix.TransvectionStruct (Fin 3) SamplePolyRing) :=
   [⟨1, 0, by decide, MvPolynomial.X 2⟩,
    ⟨2, 1, by decide, 3 * MvPolynomial.X 0 + 1⟩]
 
 /-- First concrete permutation `σ₁ = (0 1)` on `Fin 3`. -/
+@[expose, nolint defsWithUnderscore]
 def samplePerm₁ : Equiv.Perm (Fin 3) :=
   Equiv.swap 0 1
 
 /-- Second concrete permutation `σ₂ = (1 2)` on `Fin 3`. -/
+@[expose, nolint defsWithUnderscore]
 def samplePerm₂ : Equiv.Perm (Fin 3) :=
   Equiv.swap 1 2
 
 /-- Column selector `ι : Fin 2 → Fin 3` deleting the last column `2`. -/
+@[expose, nolint defsWithUnderscore]
 def sampleColSelector : Fin 2 → Fin 3 :=
   Fin.castSucc
 
 /-- Concrete `3 × 2` public key matrix `M` over `ℤ/6ℤ[x₀, x₁, x₂]`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def samplePublicKey : Matrix (Fin 3) (Fin 2) SamplePolyRing :=
   submatrixCols
     (squareKeyMatrix sampleUpperTransvections sampleLowerTransvections samplePerm₁ samplePerm₂)
     sampleColSelector
 
 /-- Concrete `2 × 3` private left-inverse matrix `L` over `ℤ/6ℤ[x₀, x₁, x₂]`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def samplePrivateKey : Matrix (Fin 2) (Fin 3) SamplePolyRing :=
   submatrixRows
     (squareKeyInvMatrix sampleUpperTransvections sampleLowerTransvections samplePerm₁ samplePerm₂)

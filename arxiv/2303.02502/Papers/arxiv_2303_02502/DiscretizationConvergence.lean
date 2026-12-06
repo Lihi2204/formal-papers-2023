@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Félix del Teso, María Medina, Pablo Ochoa,
    "Higher-order asymptotic expansions and finite difference schemes for the fractional
-   p-Laplacian", arXiv:2303.02502, https://arxiv.org/abs/2303.02502, DOI:
+   p-Laplacian", arXiv:2303.02502v1, https://arxiv.org/abs/2303.02502, DOI:
    https://doi.org/10.1007/s00208-023-02748-x. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -19,13 +19,13 @@ import TauCeti.MeasureTheory.Measure.Haar.NormedSpace
 /-!
 # Uniform Discretization Convergence and Quantitative Rate Corollaries
 
-Establishes Theorem `\ref{DiscretOrder}` (`TendstoUniformlyOn` as `h → 0⁺` for both
+Establishes Theorem 2.6 (`TendstoUniformlyOn` as `h → 0⁺` for both
 `discreteFracPLapInt` and `discreteFracPLapMid` under `r ≍ h ^ μ` with `μ = convMeshExponent p s`),
-across all three asymptotic regimes (`\label{asympExpUnif}`, and
-`\label{thm:1Dresult}`), assuming only `Continuous φ` and `BddAbove |φ|` (without global Lipschitz
-regularity). Also promotes the quantitative `LipschitzWith` rate bounds from `DiscretizationOrders`
-to `TendstoUniformlyOn` corollaries and provides a `[Nontrivial]` `d = 2` witness under standard
-Lean axioms.
+across all three asymptotic regimes (Theorems 2.1, 2.3, and 2.5), assuming only `Continuous φ`
+and `BddAbove |φ|` (without global Lipschitz regularity). Also proves the necessity counterexample
+`not_discretization_conv_unif_without_continuous`, promotes the quantitative `LipschitzWith` rate
+bounds from `DiscretizationOrders` to `TendstoUniformlyOn` corollaries, and provides a
+`[Nontrivial]` `d = 2` witness under standard Lean axioms.
 
 ## Main declarations
 
@@ -36,8 +36,9 @@ Lean axioms.
 * `tendstoUniformlyOn_discreteFracPLap_of_asymp`: general `TendstoUniformlyOn` transfer for
   continuous bounded profiles.
 * `discretization_conv_unif`, `discretization_conv_noncrit`, `discretization_conv_one_dim`:
-  full Theorem `\ref{DiscretOrder}` across Theorems `\ref{asympExpUnif}`, `\ref{asympExp}`, and
-  `\ref{thm:1Dresult}`.
+  full Theorem 2.6 across Theorems 2.1, 2.3, and 2.5.
+* `not_discretization_conv_unif_without_continuous`: counterexample showing qualitative `o_h(1)`
+  convergence in Theorem 2.6 fails without global continuity `Continuous φ`.
 * `tendstoUniformlyOn_discreteFracPLap_unif_supercubic_ge_two_order_one`,
   `tendstoUniformlyOn_discreteFracPLap_noncrit_lt_two_opt`,
   `tendstoUniformlyOn_discreteFracPLap_unif_intermediate_ge_two_order_one`,
@@ -48,14 +49,15 @@ Lean axioms.
 ## Source correspondence
 
 * `2023-03-04-OrdersMVP.tex` (`arXiv:2303.02502v1`):
-  Theorem `\ref{DiscretOrder}` (lines 493–497) and its proof (lines 1296–1308).
+  Theorem 2.6 (lines 493–497) and its proof (lines 1296–1308).
 
 ## Formalization notes
 
 * Global `φ ∈ C_b^4(B_R(x_0)) ∩ L^∞(ℝ^d)` alone allows discontinuities outside `B_R(x_0)` where
-  lattice sampling disagrees systematically with Lebesgue integrals; `\label{DiscretOrder}` is
-  proved under the continuous-only regularity `Continuous φ` (which is strictly weaker than global
-  `LipschitzWith` required for quantitative `O(h)` rates in `\label{estT1}` and `\label{estT2}`).
+  lattice sampling disagrees systematically with Lebesgue integrals
+  (`not_discretization_conv_unif_without_continuous`); Theorem 2.6 is proved under the
+  continuous-only regularity `Continuous φ` (which is strictly weaker than global `LipschitzWith`
+  required for quantitative exterior rates in Lemmas 4.2 and 4.3).
 -/
 
 public section
@@ -145,8 +147,8 @@ theorem outer_cube_int_error_tendsto_zero_of_continuous (hd : 1 ≤ d) {s p : �
         (‖gridPoint h α + z‖ ^ q)⁻¹ ≤ 2 ^ q * ‖gridPoint h α‖ ^ (-q) := by
     intro α z hα_lo hz
     have hyα_pos : 0 < ‖gridPoint h α‖ := hRin_pos.trans_le hα_lo
-    have hmem : gridPoint h α + z ∈ gridCube h α := fun i ↦ by
-      have hzi := hz i
+    have hmem : gridPoint h α + z ∈ gridCube h α := mem_gridCube_iff.mpr fun i ↦ by
+      have hzi := mem_gridCube_iff.mp hz i
       simp only [Pi.zero_apply, Int.cast_zero, mul_zero, zero_sub, zero_add] at hzi
       rw [PiLp.add_apply, gridPoint_apply]
       exact ⟨by linarith [hzi.1], by linarith [hzi.2]⟩
@@ -325,7 +327,7 @@ theorem outer_cube_int_error_tendsto_zero_of_continuous (hd : 1 ≤ d) {s p : �
 
 end ContinuousOuterTail
 
-/-! ### Section 2: Canonical Scaling Exponent and Theorem `\ref{DiscretOrder}` -/
+/-! ### Section 2: Canonical Scaling Exponent and Theorem 2.6 -/
 
 section UniformConvergenceTheorem
 
@@ -413,10 +415,11 @@ private lemma rpow_mul_rpow_le_of_asymp {r h μ c₁ c₂ α β θ : ℝ}
         mul_le_mul_of_nonneg_left hpow
           (lt_max_of_lt_left (Real.rpow_pos_of_pos hc₁ α)).le
 
-/-- General continuous-only uniform convergence transfer for Theorem `\ref{DiscretOrder}`:
-given an exterior asymptotic expansion bound of order `O(r ^ (γ + p * (1 - s)))` (`0 < γ`),
-`Continuous φ`, `BddAbove |φ|`, and `r ≍ h ^ convMeshExponent p s`, both `discreteFracPLapInt`
-and `discreteFracPLapMid` converge uniformly on `ball x₀ (R / 2)` as `h → 0⁺`. -/
+/-- General continuous-only uniform convergence transfer for Theorem 2.6
+(`2023-03-04-OrdersMVP.tex:493-497`): given an exterior asymptotic expansion bound of order
+`O(r ^ (γ + p * (1 - s)))` (`0 < γ`), `Continuous φ`, `BddAbove |φ|`, and
+`r ≍ h ^ convMeshExponent p s`, both `discreteFracPLapInt` and `discreteFracPLapMid` converge
+uniformly on `ball x₀ (R / 2)` as `h → 0⁺`. -/
 theorem tendstoUniformlyOn_discreteFracPLap_of_asymp (hd : 1 ≤ d) {s p γ c₁ c₂ : ℝ}
     (hs₀ : 0 < s) (hs₁ : s < 1) (hp : 1 < p) (hγ : 0 < γ) (hc₁ : 0 < c₁) (hc₁₂ : c₁ ≤ c₂)
     {x₀ : EuclideanSpace ℝ (Fin d)} {R R_a : ℝ} (hR0 : 0 < R) (hR1 : R < 1) (hRa : 0 < R_a)
@@ -866,9 +869,10 @@ theorem tendstoUniformlyOn_discreteFracPLap_of_asymp (hd : 1 ≤ d) {s p γ c₁
       _ < ε / 2 + ε / 2 := add_lt_add hpow_lt (hδ hh.1 hh.2 hx).2
       _ = ε := add_halves ε
 
-/-- Theorem `\ref{DiscretOrder}` under the hypotheses of Theorem `\ref{asympExpUnif}` (`2 ≤ p`):
-for `μ = convMeshExponent p s ∈ (0, 1]` and every `r ≍ h ^ μ`, both `discreteFracPLapInt` and
-`discreteFracPLapMid` converge uniformly on `ball x₀ (R / 2)` as `h → 0⁺`. -/
+/-- Theorem 2.6 (`2023-03-04-OrdersMVP.tex:493-497`) under the hypotheses of Theorem 2.1
+(`2 ≤ p`): for `μ = convMeshExponent p s ∈ (0, 1]` and every `r ≍ h ^ μ`, both
+`discreteFracPLapInt` and `discreteFracPLapMid` converge uniformly on `ball x₀ (R / 2)` as
+`h → 0⁺`. -/
 theorem discretization_conv_unif (hd : 1 ≤ d) {s p : ℝ} (hs₀ : 0 < s) (hs₁ : s < 1) (hp : 2 ≤ p)
     {x₀ : EuclideanSpace ℝ (Fin d)} {R : ℝ} (hR0 : 0 < R) (hR1 : R < 1)
     {φ : EuclideanSpace ℝ (Fin d) → ℝ}
@@ -889,9 +893,9 @@ theorem discretization_conv_unif (hd : 1 ≤ d) {s p : ℝ} (hs₀ : 0 < s) (hs�
     (exists_negFracPLaplacianPV_sub_asympExpFracPLap_unif hd_eucl hs₀ hs₁ hp hR1 hφ
       hcont.aestronglyMeasurable hbdd) hr_asymp
 
-/-- Theorem `\ref{DiscretOrder}` under the hypotheses of Theorem `\ref{asympExp}` (`2 ≤ d`, `1 < p`,
-`∇ φ ≠ 0` on `closure (ball x₀ R)`): for `μ = convMeshExponent p s ∈ (0, 1]` and every `r ≍ h ^ μ`,
-both `discreteFracPLapInt` and `discreteFracPLapMid` converge uniformly on
+/-- Theorem 2.6 (`2023-03-04-OrdersMVP.tex:493-497`) under the hypotheses of Theorem 2.3
+(`2 ≤ d`, `1 < p`, `∇ φ ≠ 0` on `closure (ball x₀ R)`): for `μ = convMeshExponent p s ∈ (0, 1]`
+and every `r ≍ h ^ μ`, both `discreteFracPLapInt` and `discreteFracPLapMid` converge uniformly on
 `ball x₀ (noncritRadius x₀ R φ / 2)` as `h → 0⁺`. -/
 theorem discretization_conv_noncrit (hd : 2 ≤ d) {s p γ : ℝ} (hs₀ : 0 < s) (hs₁ : s < 1)
     (hγ : IsNoncritConvOrder p γ) {x₀ : EuclideanSpace ℝ (Fin d)} {R : ℝ} (hR0 : 0 < R)
@@ -926,10 +930,10 @@ theorem discretization_conv_noncrit (hd : 2 ≤ d) {s p γ : ℝ} (hs₀ : 0 < s
       hcont.aestronglyMeasurable hbdd hgrad) hr_asymp
   exact ⟨hInt.mono hsub, hMid.mono hsub⟩
 
-/-- Theorem `\ref{DiscretOrder}` under the hypotheses of Theorem `\ref{thm:1Dresult}` (`d = 1`,
-`1 < p`, `∇ φ ≠ 0` on `closure (ball x₀ R)`): for `μ = convMeshExponent p s ∈ (0, 1]` and every
-`r ≍ h ^ μ`, both `discreteFracPLapInt` and `discreteFracPLapMid` converge uniformly on
-`ball x₀ (noncritRadius1D x₀ R φ / 2)` as `h → 0⁺`. -/
+/-- Theorem 2.6 (`2023-03-04-OrdersMVP.tex:493-497`) under the hypotheses of Theorem 2.5
+(`d = 1`, `1 < p`, `∇ φ ≠ 0` on `closure (ball x₀ R)`): for `μ = convMeshExponent p s ∈ (0, 1]`
+and every `r ≍ h ^ μ`, both `discreteFracPLapInt` and `discreteFracPLapMid` converge uniformly on
+`ball x₀ (R / 2)` as `h → 0⁺`. -/
 theorem discretization_conv_one_dim {s p : ℝ} (hs₀ : 0 < s) (hs₁ : s < 1) (hp : 1 < p)
     {x₀ : EuclideanSpace ℝ (Fin 1)} {R : ℝ} (hR0 : 0 < R) (hR1 : R < 1)
     {φ : EuclideanSpace ℝ (Fin 1) → ℝ}
@@ -942,24 +946,21 @@ theorem discretization_conv_one_dim {s p : ℝ} (hs₀ : 0 < s) (hs₁ : s < 1) 
         (∀ᶠ h in 𝓝[>] 0, c₁ * h ^ μ ≤ r h ∧ r h ≤ c₂ * h ^ μ) →
           TendstoUniformlyOn (fun h x ↦ discreteFracPLapInt s p h (r h) φ x)
               (fracPLaplacianPV s p φ) (𝓝[>] 0)
-              (Metric.ball x₀ (noncritRadius1D x₀ R φ / 2)) ∧
+              (Metric.ball x₀ (R / 2)) ∧
             TendstoUniformlyOn (fun h x ↦ discreteFracPLapMid s p h (r h) φ x)
               (fracPLaplacianPV s p φ) (𝓝[>] 0)
-              (Metric.ball x₀ (noncritRadius1D x₀ R φ / 2)) := by
+              (Metric.ball x₀ (R / 2)) := by
   have hd1 : Module.finrank ℝ (EuclideanSpace ℝ (Fin 1)) = 1 := finrank_euclideanSpace_fin
   have hgrad : 0 < gradInfNorm (Metric.ball x₀ R) φ :=
     gradInfNorm_pos_of_continuousOn_closure Metric.isBounded_ball
       (Metric.nonempty_ball.mpr hR0) hgrad_cont hne
   have hR_nc : 0 < noncritRadius1D x₀ R φ := noncritRadius1D_pos hR0 hgrad
-  have hsub : Metric.ball x₀ (noncritRadius1D x₀ R φ / 2) ⊆ Metric.ball x₀ (R / 2) :=
-    Metric.ball_subset_ball (by linarith [noncritRadius1D_le_half x₀ R φ])
   refine ⟨hR_nc, convMeshExponent p s, convMeshExponent_mem_Ioc hp hs₀,
     fun {c₁ c₂} hc₁ hc₁₂ {r} hr_asymp ↦ ?_⟩
-  obtain ⟨hInt, hMid⟩ := tendstoUniformlyOn_discreteFracPLap_of_asymp le_rfl hs₀ hs₁ hp two_pos
+  exact tendstoUniformlyOn_discreteFracPLap_of_asymp le_rfl hs₀ hs₁ hp two_pos
     hc₁ hc₁₂ hR0 hR1 hR_nc hφ hcont hbdd (Or.inr hgrad)
     (exists_negFracPLaplacianPV_sub_asympExpFracPLap_le_of_finrank_eq_one hd1 hs₀ hs₁ hp hR1 hφ
       hcont.aestronglyMeasurable hbdd hgrad) hr_asymp
-  exact ⟨hInt.mono hsub, hMid.mono hsub⟩
 
 end UniformConvergenceTheorem
 
@@ -1203,6 +1204,290 @@ theorem witness_discretization_conv_dim2 :
 
 end QuantitativeCorollariesAndWitness
 
-end Papers.arxiv_2303_02502
+/-! ### Section 4: Counterexample Showing Necessity of `Continuous φ` in Theorem 2.6 -/
 
+section ContinuityCounterexample
+
+private def dirichletIndSet1D : Set (EuclideanSpace ℝ (Fin 1)) :=
+  {z | 1 ≤ |z 0| ∧ z 0 ∈ Set.range ((↑) : ℚ → ℝ)}
+
+private def dirichletInd1D : EuclideanSpace ℝ (Fin 1) → ℝ :=
+  dirichletIndSet1D.indicator (fun _ ↦ 1)
+
+private lemma dirichletInd1D_zero : dirichletInd1D 0 = 0 :=
+  Set.indicator_of_notMem (s := dirichletIndSet1D) (fun h ↦ by
+    have h1 : 1 ≤ |(0 : EuclideanSpace ℝ (Fin 1)) 0| := h.1
+    norm_num at h1) _
+
+private lemma dirichletInd1D_ball :
+    IsBoundedContDiffOn 4 (Metric.ball (0 : EuclideanSpace ℝ (Fin 1)) (1 / 2)) dirichletInd1D := by
+  refine (isBoundedContDiffOn_const 4
+    (Metric.ball (0 : EuclideanSpace ℝ (Fin 1)) (1 / 2)) 0).congr_of_isOpen
+    isOpen_ball fun z hz ↦ ?_
+  have hz0 : |z 0| < 1 / 2 := by
+    simpa [Real.norm_eq_abs] using (PiLp.norm_apply_le z 0).trans_lt (mem_ball_zero_iff.mp hz)
+  change dirichletIndSet1D.indicator (fun _ ↦ (1 : ℝ)) z = 0
+  exact Set.indicator_of_notMem (fun h ↦ by linarith [h.1]) _
+
+private lemma dirichletInd1D_meas_bdd_pv0 :
+    AEStronglyMeasurable dirichletInd1D volume ∧
+      BddAbove ((fun z : EuclideanSpace ℝ (Fin 1) ↦ |dirichletInd1D z|) '' Set.univ) ∧
+      fracPLaplacianPV (1 / 2) 2 dirichletInd1D 0 = 0 := by
+  classical
+  have hcoord_cont : Continuous (fun z : EuclideanSpace ℝ (Fin 1) ↦ z 0) :=
+    (EuclideanSpace.proj (0 : Fin 1)).continuous
+  have hS_meas : MeasurableSet dirichletIndSet1D :=
+    (isClosed_le continuous_const hcoord_cont.abs).measurableSet.inter
+      ((Set.countable_range _).measurableSet.preimage hcoord_cont.measurable)
+  have hφ_meas : AEStronglyMeasurable dirichletInd1D volume :=
+    aestronglyMeasurable_const.indicator hS_meas
+  have hbdd : BddAbove ((fun z : EuclideanSpace ℝ (Fin 1) ↦ |dirichletInd1D z|) '' Set.univ) := by
+    refine ⟨1, ?_⟩
+    rintro _ ⟨z, _, rfl⟩
+    by_cases hz : z ∈ dirichletIndSet1D
+    · simp [dirichletInd1D, Set.indicator_of_mem hz]
+    · simp [dirichletInd1D, Set.indicator_of_notMem hz]
+  have hvol_coord (c : ℝ) :
+      (volume : Measure (EuclideanSpace ℝ (Fin 1))) {z | z 0 = c} = 0 := by
+    let S : Set (Fin 1 → ℝ) := Set.pi Set.univ fun _ ↦ ({c} : Set ℝ)
+    have hmeas : MeasurableSet S := MeasurableSet.univ_pi fun _ ↦ measurableSet_singleton c
+    have hpre : (WithLp.ofLp : EuclideanSpace ℝ (Fin 1) → (Fin 1 → ℝ)) ⁻¹' S = {z | z 0 = c} := by
+      ext z; simp only [S, mem_preimage, mem_univ_pi, mem_singleton_iff]
+      exact ⟨fun h ↦ h 0, fun h i ↦ by fin_cases i; exact h⟩
+    rw [← hpre, (PiLp.volume_preserving_ofLp (Fin 1)).measure_preimage hmeas.nullMeasurableSet,
+      MeasureTheory.volume_pi_pi]
+    simp
+  have hφ_ae : dirichletInd1D =ᵐ[volume] 0 := by
+    rw [Filter.EventuallyEq, ae_iff]
+    refine measure_mono_null (t := ⋃ q : ℚ, {z : EuclideanSpace ℝ (Fin 1) | z 0 = (q : ℝ)})
+      (fun z hz ↦ ?_) (measure_iUnion_null fun q ↦ hvol_coord (q : ℝ))
+    have hz_mem : z ∈ dirichletIndSet1D := by
+      by_contra hnm; exact hz (Set.indicator_of_notMem hnm _)
+    rcases hz_mem.2 with ⟨q, hq⟩
+    exact mem_iUnion.mpr ⟨q, hq.symm⟩
+  have hpv0 : fracPLaplacianPV (1 / 2) 2 dirichletInd1D 0 = 0 := by
+    have hneg0 : negFracPLaplacianPV (1 / 2) 2 dirichletInd1D 0 = 0 := by
+      rw [negFracPLaplacianPV_def]
+      have hint0 : ∀ ε : ℝ, ∫ y in (Metric.ball (0 : EuclideanSpace ℝ (Fin 1)) ε)ᶜ,
+          pLaplaceVec 2 (dirichletInd1D (0 + y) - dirichletInd1D 0) /
+            ‖y‖ ^ ((Module.finrank ℝ (EuclideanSpace ℝ (Fin 1)) : ℝ) + (1 / 2) * 2) = 0 := by
+        intro ε
+        refine setIntegral_eq_zero_of_ae_eq_zero ?_
+        filter_upwards [hφ_ae] with y hy _
+        simp [dirichletInd1D_zero, hy]
+      simp_rw [hint0]; exact tendsto_const_nhds.limUnder_eq
+    rw [fracPLaplacianPV_def, hneg0, neg_zero]
+  exact ⟨hφ_meas, hbdd, hpv0⟩
+
+private lemma dirichletInd1D_term_nonneg (h : ℝ) (α : Fin 1 → ℤ) :
+    0 ≤ pLaplaceVec 2 (dirichletInd1D (0 + gridPoint h α) - dirichletInd1D 0) *
+      tailWeightInt (1 / 2) 2 h α := by
+  classical
+  refine mul_nonneg ?_ (tailWeightInt_nonneg (1 / 2) 2 h α)
+  rw [zero_add, dirichletInd1D_zero, sub_zero]
+  by_cases hc : gridPoint h α ∈ dirichletIndSet1D
+  · rw [show dirichletInd1D (gridPoint h α) = 1 from Set.indicator_of_mem hc _,
+      pLaplaceVec_real_one]; exact zero_le_one
+  · rw [show dirichletInd1D (gridPoint h α) = 0 from Set.indicator_of_notMem hc _, pLaplaceVec_zero]
+
+private lemma dirichletInd1D_tail_summable {h r : ℝ} (hh_pos : 0 < h) (hr_pos : 0 < r) :
+    Summable (fun α : {α : Fin 1 → ℤ //
+        gridPoint h α ∉ Metric.ball (0 : EuclideanSpace ℝ (Fin 1)) r} ↦
+      pLaplaceVec 2 (dirichletInd1D (0 + gridPoint h α.1) - dirichletInd1D 0) *
+        tailWeightInt (1 / 2) 2 h α.1) := by
+  classical
+  have htw := summable_tailWeightInt (d := 1) le_rfl (s := 1 / 2) (p := 2) (by norm_num) hh_pos
+  let emb : {α : Fin 1 → ℤ //
+        gridPoint h α ∉ Metric.ball (0 : EuclideanSpace ℝ (Fin 1)) r} → {α : Fin 1 → ℤ // α ≠ 0} :=
+    fun α ↦ ⟨α.1, fun h0 ↦
+      α.2 (by rw [h0, gridPoint_zero, mem_ball_zero_iff, norm_zero]; exact hr_pos)⟩
+  have hinj : Function.Injective emb := fun _ _ hab ↦
+    Subtype.ext (congrArg (fun x : {α : Fin 1 → ℤ // α ≠ 0} ↦ x.1) hab)
+  have hsub : Summable (fun α : {α : Fin 1 → ℤ //
+        gridPoint h α ∉ Metric.ball (0 : EuclideanSpace ℝ (Fin 1)) r} ↦
+      tailWeightInt (1 / 2) 2 h α.1) := by
+    simpa only [Function.comp_def, emb] using htw.comp_injective hinj
+  refine Summable.of_nonneg_of_le (fun α ↦ dirichletInd1D_term_nonneg h α.1) (fun α ↦ ?_) hsub
+  have hbd_val :
+      |pLaplaceVec 2 (dirichletInd1D (0 + gridPoint h α.1) - dirichletInd1D 0)| ≤ 1 := by
+    rw [zero_add, dirichletInd1D_zero, sub_zero]
+    by_cases hc : gridPoint h α.1 ∈ dirichletIndSet1D
+    · rw [show dirichletInd1D (gridPoint h α.1) = 1 from Set.indicator_of_mem hc _,
+        pLaplaceVec_real_one, abs_one]
+    · rw [show dirichletInd1D (gridPoint h α.1) = 0 from Set.indicator_of_notMem hc _,
+        pLaplaceVec_zero, abs_zero]; exact zero_le_one
+  exact mul_le_of_le_one_left (tailWeightInt_nonneg _ _ _ _) (le_trans (le_abs_self _) hbd_val)
+
+private lemma dirichletInd1D_tail_term_lb (n : ℕ) {h : ℝ} (hh : h = 1 / ((n : ℝ) + 1))
+    {k : ℤ} (hk_lo_z : 2 * (n : ℤ) + 2 ≤ k) (hk_hi_z : k ≤ 3 * (n : ℤ) + 2) :
+    (1 / 16 : ℝ) * h ≤
+      pLaplaceVec 2 (dirichletInd1D (0 + gridPoint h (fun (_ : Fin 1) ↦ k)) - dirichletInd1D 0) *
+        tailWeightInt (1 / 2) 2 h (fun (_ : Fin 1) ↦ k) := by
+  subst hh
+  set h : ℝ := 1 / ((n : ℝ) + 1)
+  let α : Fin 1 → ℤ := fun _ ↦ k
+  change (1 / 16 : ℝ) * h ≤
+    pLaplaceVec 2 (dirichletInd1D (0 + gridPoint h α) - dirichletInd1D 0) *
+      tailWeightInt (1 / 2) 2 h α
+  have hh_pos : 0 < h := by positivity
+  have hk_lo : (2 : ℝ) * ((n : ℝ) + 1) ≤ (k : ℝ) := by exact_mod_cast hk_lo_z
+  have hk_hi : (k : ℝ) ≤ (3 : ℝ) * ((n : ℝ) + 1) := by
+    have hk' : (k : ℝ) ≤ 3 * (n : ℝ) + 2 := by exact_mod_cast hk_hi_z
+    linarith
+  have hgp : gridPoint h α 0 = (k : ℝ) / ((n : ℝ) + 1) := by
+    simp [α, gridPoint_apply, h, div_eq_mul_inv, mul_comm]
+  have hge1 : 1 ≤ |gridPoint h α 0| := by
+    rw [hgp, abs_of_nonneg (div_nonneg (by linarith) (by positivity))]
+    have : (2 : ℝ) ≤ (k : ℝ) / ((n : ℝ) + 1) :=
+      (le_div_iff₀ (by positivity : (0 : ℝ) < (n : ℝ) + 1)).mpr hk_lo
+    linarith
+  have hrat : gridPoint h α 0 ∈ Set.range ((↑) : ℚ → ℝ) :=
+    ⟨(k : ℚ) / ((n : ℚ) + 1), by push_cast; exact hgp.symm⟩
+  have hφ1 : dirichletInd1D (0 + gridPoint h α) = 1 := by
+    rw [zero_add]; exact Set.indicator_of_mem (s := dirichletIndSet1D) ⟨hge1, hrat⟩ _
+  rw [hφ1, dirichletInd1D_zero, sub_zero, pLaplaceVec_real_one, one_mul, tailWeightInt_def]
+  have hpt : ∀ y ∈ gridCube h α, (1 / 16 : ℝ) ≤ (‖y‖ ^ ((1 : ℕ) + (1 / 2) * 2 : ℝ))⁻¹ := by
+    intro y hy
+    have hy0 := mem_gridCube_iff.mp hy 0
+    have hgp_le : gridPoint h α 0 ≤ 3 := by
+      rw [hgp]; exact (div_le_iff₀ (by positivity : (0 : ℝ) < (n : ℝ) + 1)).mpr hk_hi
+    have hgp_ge : 2 ≤ gridPoint h α 0 := by
+      rw [hgp]; exact (le_div_iff₀ (by positivity : (0 : ℝ) < (n : ℝ) + 1)).mpr hk_lo
+    simp only [α] at hy0
+    have hmul : h * (k : ℝ) = gridPoint h α 0 := by simp [α, gridPoint_apply]
+    have hh_le_one : h ≤ 1 := div_le_one_of_le₀ (by linarith) (by positivity)
+    have hy_lo : (3 / 2 : ℝ) ≤ y 0 := by linarith
+    have hy_norm : ‖y‖ ≤ 4 := by
+      rw [EuclideanSpace.norm_eq]
+      have : ∑ i : Fin 1, ‖y i‖ ^ 2 = |y 0| ^ 2 := by simp [Real.norm_eq_abs]
+      rw [this, Real.sqrt_sq (abs_nonneg _), abs_le]; constructor <;> linarith
+    have hy_norm_pos : 0 < ‖y‖ :=
+      (lt_of_lt_of_le (by norm_num) (le_trans hy_lo (le_abs_self _))).trans_le
+        (by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le y 0)
+    rw [show ((1 : ℕ) + (1 / 2) * 2 : ℝ) = 2 by norm_num]
+    calc (1 / 16 : ℝ) = ((4 : ℝ) ^ (2 : ℝ))⁻¹ := by norm_num
+      _ ≤ (‖y‖ ^ (2 : ℝ))⁻¹ :=
+        inv_anti₀ (Real.rpow_pos_of_pos hy_norm_pos 2)
+          (Real.rpow_le_rpow (norm_nonneg y) hy_norm (by norm_num))
+  calc (1 / 16 : ℝ) * h
+      = ∫ _y in gridCube h α, (1 / 16 : ℝ) := by
+        rw [setIntegral_const, smul_eq_mul, volume_real_gridCube hh_pos.le α, pow_one, mul_comm]
+    _ ≤ ∫ y in gridCube h α, (‖y‖ ^ (((1 : ℕ) : ℝ) + (1 / 2) * 2))⁻¹ := by
+        refine setIntegral_mono_on (integrableOn_const (hs := by
+          rw [volume_gridCube hh_pos.le]; exact ENNReal.ofReal_lt_top.ne)) ?_
+          (measurableSet_gridCube h α) hpt
+        exact integrableOn_inv_norm_rpow_gridCube hh_pos
+          (fun h0 ↦ by have := congrFun h0 0; simp [α] at this; omega) _
+
+private lemma dirichletInd1D_ball_tsum_zero {h r : ℝ} (hr_le_one : r ≤ 1) :
+    (∑' α : {α : Fin 1 → ℤ // gridPoint h α ∈ Metric.ball (0 : EuclideanSpace ℝ (Fin 1)) r},
+      pLaplaceVec 2 (dirichletInd1D (0 + gridPoint h α.1) - dirichletInd1D 0)) = 0 := by
+  have hfun : ∀ α : {α : Fin 1 → ℤ //
+        gridPoint h α ∈ Metric.ball (0 : EuclideanSpace ℝ (Fin 1)) r},
+      pLaplaceVec 2 (dirichletInd1D (0 + gridPoint h α.1) - dirichletInd1D 0) = 0 := by
+    intro α
+    have hnorm_lt : ‖gridPoint h α.1‖ < 1 := (mem_ball_zero_iff.mp α.2).trans_le hr_le_one
+    have hle : |gridPoint h α.1 0| ≤ ‖gridPoint h α.1‖ := by
+      simpa [Real.norm_eq_abs] using PiLp.norm_apply_le (gridPoint h α.1) 0
+    have habs_lt : |gridPoint h α.1 0| < 1 := hle.trans_lt hnorm_lt
+    rw [zero_add, dirichletInd1D_zero, sub_zero,
+      show dirichletInd1D (gridPoint h α.1) = 0 from
+        Set.indicator_of_notMem (s := dirichletIndSet1D) (fun hc ↦ by linarith [hc.1]) _,
+      pLaplaceVec_zero]
+  simp_rw [hfun, tsum_zero]
+
+private lemma dirichletInd1D_discrete_le {μ : ℝ} (hμ : μ ∈ Set.Ioc (0 : ℝ) 1) (n : ℕ)
+    {h : ℝ} (hh : h = 1 / ((n : ℝ) + 1)) (hh_lt_one : h < 1) :
+    discreteFracPLapInt (1 / 2) 2 h (h ^ μ) dirichletInd1D 0 ≤ -(1 / 16 : ℝ) := by
+  have hh_pos : 0 < h := by rw [hh]; positivity
+  have hr_pos : 0 < h ^ μ := Real.rpow_pos_of_pos hh_pos μ
+  have hr_le_one : h ^ μ ≤ 1 := Real.rpow_le_one hh_pos.le hh_lt_one.le hμ.1.le
+  let S_int : Finset ℤ := Finset.Icc (2 * (n : ℤ) + 2) (3 * (n : ℤ) + 2)
+  have hS_sub : ∀ k ∈ S_int,
+      gridPoint h (fun (_ : Fin 1) ↦ k) ∉ Metric.ball (0 : EuclideanSpace ℝ (Fin 1)) (h ^ μ) := by
+    intro k hk
+    have hk_lo : (2 : ℝ) * ((n : ℝ) + 1) ≤ (k : ℝ) := by
+      exact_mod_cast (by linarith [(Finset.mem_Icc.mp hk).1] : 2 * (n : ℤ) + 2 ≤ k)
+    have hgp : gridPoint h (fun (_ : Fin 1) ↦ k) 0 = (k : ℝ) / ((n : ℝ) + 1) := by
+      simp [gridPoint_apply, hh, div_eq_mul_inv, mul_comm]
+    have h1 : 2 ≤ |gridPoint h (fun (_ : Fin 1) ↦ k) 0| := by
+      rw [hgp, abs_of_nonneg (div_nonneg (by linarith) (by positivity))]
+      exact (le_div_iff₀ (by positivity : (0 : ℝ) < (n : ℝ) + 1)).mpr hk_lo
+    have hnorm : 2 ≤ ‖gridPoint h (fun (_ : Fin 1) ↦ k)‖ :=
+      h1.trans (by
+        simpa [Real.norm_eq_abs] using PiLp.norm_apply_le (gridPoint h (fun (_ : Fin 1) ↦ k)) 0)
+    rw [mem_ball_zero_iff, not_lt]; exact hr_le_one.trans (by linarith)
+  let emb : {k // k ∈ S_int} ↪ {α : Fin 1 → ℤ //
+      gridPoint h α ∉ Metric.ball (0 : EuclideanSpace ℝ (Fin 1)) (h ^ μ)} :=
+    ⟨fun x ↦ ⟨fun (_ : Fin 1) ↦ x.1, hS_sub x.1 x.2⟩, fun x y hxy ↦
+      Subtype.ext (congrFun (congrArg Subtype.val hxy) 0)⟩
+  let S : Finset {α : Fin 1 → ℤ //
+      gridPoint h α ∉ Metric.ball (0 : EuclideanSpace ℝ (Fin 1)) (h ^ μ)} :=
+    S_int.attach.map emb
+  have hcard : S.card = n + 1 := by
+    simp only [S, Finset.card_map, Finset.card_attach, S_int, Int.card_Icc]; omega
+  have hconst_eq : (1 / 16 : ℝ) = ∑ _α ∈ S, (1 / 16 : ℝ) * h := by
+    rw [Finset.sum_const, hcard, nsmul_eq_mul, hh]
+    push_cast; field_simp [(by positivity : (n : ℝ) + 1 ≠ 0)]
+  have hsum_lb : ∑ _α ∈ S, (1 / 16 : ℝ) * h ≤
+      ∑ α ∈ S, pLaplaceVec 2 (dirichletInd1D (0 + gridPoint h α.1) - dirichletInd1D 0) *
+        tailWeightInt (1 / 2) 2 h α.1 := by
+    refine Finset.sum_le_sum fun α hα ↦ ?_
+    rw [Finset.mem_map] at hα; rcases hα with ⟨⟨k, hk⟩, _, rfl⟩
+    rw [Finset.mem_Icc] at hk
+    exact dirichletInd1D_tail_term_lb n hh hk.1 hk.2
+  have hsum_tsum :
+      ∑ α ∈ S, pLaplaceVec 2 (dirichletInd1D (0 + gridPoint h α.1) - dirichletInd1D 0) *
+        tailWeightInt (1 / 2) 2 h α.1 ≤
+      ∑' α : {α : Fin 1 → ℤ //
+          gridPoint h α ∉ Metric.ball (0 : EuclideanSpace ℝ (Fin 1)) (h ^ μ)},
+        pLaplaceVec 2 (dirichletInd1D (0 + gridPoint h α.1) - dirichletInd1D 0) *
+          tailWeightInt (1 / 2) 2 h α.1 :=
+    (dirichletInd1D_tail_summable hh_pos hr_pos).sum_le_tsum S
+      (fun α _ ↦ dirichletInd1D_term_nonneg h α.1)
+  have htsum_ge := hconst_eq.le.trans (hsum_lb.trans hsum_tsum)
+  rw [discreteFracPLapInt_def, negDiscreteFracPLapInt_def,
+    dirichletInd1D_ball_tsum_zero hr_le_one, mul_zero, zero_add]
+  exact neg_le_neg htsum_ge
+
+/-- **Counterexample for Theorem 2.6 (`2023-03-04-OrdersMVP.tex:493-497`) without global
+continuity**: in `d = 1` at `s = 1 / 2`, `p = 2`, `x₀ = 0`, `R = 1 / 2`, the measurable bounded
+Dirichlet indicator `φ(z) = 1` if `1 ≤ |z 0| ∧ z 0 ∈ ℚ` (and `0` otherwise) satisfies
+`φ ∈ C_b^4(B_{1/2}(0)) ∩ L^∞(ℝ)` (in fact `φ = 0` on `B_{1/2}(0)` and `φ = 0` a.e. on `ℝ`, so
+`fracPLaplacianPV (1 / 2) 2 φ 0 = 0`), yet for every `μ ∈ (0, 1]` and `r(h) = h ^ μ`,
+`discreteFracPLapInt (1 / 2) 2 h (r h) φ 0 ≤ -1 / 16` along `h_n = 1 / (n + 1) → 0⁺`,
+disproving uniform `o_h(1)` convergence without `Continuous φ`. -/
+theorem not_discretization_conv_unif_without_continuous :
+    let E₁ := EuclideanSpace ℝ (Fin 1)
+    let S₀ : Set E₁ := {z : E₁ | 1 ≤ |z 0| ∧ z 0 ∈ Set.range ((↑) : ℚ → ℝ)}
+    let φ : E₁ → ℝ := S₀.indicator (fun _ ↦ 1)
+    IsBoundedContDiffOn 4 (Metric.ball (0 : E₁) (1 / 2)) φ ∧
+      AEStronglyMeasurable φ volume ∧
+      BddAbove ((fun z : E₁ ↦ |φ z|) '' Set.univ) ∧
+      ¬ ∃ μ ∈ Set.Ioc (0 : ℝ) 1, ∀ {c₁ c₂ : ℝ}, 0 < c₁ → c₁ ≤ c₂ → ∀ {r : ℝ → ℝ},
+        (∀ᶠ h in 𝓝[>] 0, c₁ * h ^ μ ≤ r h ∧ r h ≤ c₂ * h ^ μ) →
+          TendstoUniformlyOn (fun h x ↦ discreteFracPLapInt (1 / 2) 2 h (r h) φ x)
+            (fracPLaplacianPV (1 / 2) 2 φ) (𝓝[>] 0) (Metric.ball (0 : E₁) ((1 / 2) / 2)) := by
+  intro E₁ S₀ φ
+  have hφ : φ = dirichletInd1D := rfl
+  rw [hφ]
+  rcases dirichletInd1D_meas_bdd_pv0 with ⟨hφ_meas, hbdd, hpv0⟩
+  refine ⟨dirichletInd1D_ball, hφ_meas, hbdd, ?_⟩
+  rintro ⟨μ, hμ, hconv⟩
+  have htend := (hconv (c₁ := 1) (c₂ := 1) zero_lt_one le_rfl (r := fun h ↦ h ^ μ)
+    (Eventually.of_forall fun h ↦ by simp)).tendsto_at
+    (mem_ball_self (by norm_num : (0 : ℝ) < (1 / 2) / 2))
+  rw [hpv0] at htend
+  obtain ⟨δ, hδ_pos, hδ⟩ := Metric.tendsto_nhdsWithin_nhds.mp htend (1 / 32) (by norm_num)
+  obtain ⟨n, hn⟩ := exists_nat_one_div_lt (lt_min hδ_pos one_pos)
+  set h : ℝ := 1 / ((n : ℝ) + 1)
+  have hh_pos : 0 < h := by positivity
+  have hdist : dist (discreteFracPLapInt (1 / 2) 2 h (h ^ μ) dirichletInd1D 0) 0 < 1 / 32 :=
+    hδ hh_pos (by simpa [Real.dist_eq, abs_of_pos hh_pos] using hn.trans_le (min_le_left _ _))
+  have hval_le := dirichletInd1D_discrete_le hμ n rfl (hn.trans_le (min_le_right _ _))
+  rw [Real.dist_eq, sub_zero] at hdist
+  linarith [neg_abs_le (discreteFracPLapInt (1 / 2) 2 h (h ^ μ) dirichletInd1D 0)]
+
+end ContinuityCounterexample
+end Papers.arxiv_2303_02502
 end

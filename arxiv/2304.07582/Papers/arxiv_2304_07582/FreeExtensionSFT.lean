@@ -23,62 +23,62 @@ under standard Lean axioms on `SymbolicDynamics.FullShift.MulSubshift A G`.
 
 ## Main declarations
 
-* `Papers.«arxiv-2304.07582».mapSubgroupPattern`,
-  `Papers.«arxiv-2304.07582».freeExtension_ofForbidden`,
-  `Papers.«arxiv-2304.07582».isOfFiniteType_freeExtension`,
-  `Papers.«arxiv-2304.07582».isOfFiniteType_of_freeExtension`,
-  `Papers.«arxiv-2304.07582».freeExtension_isOfFiniteType_iff`, and
-  `Papers.«arxiv-2304.07582».freeExtensionOfLE_isOfFiniteType_iff`: embedding subgroup patterns into
+* `Papers.arxiv_2304_07582.mapSubgroupPattern`,
+  `Papers.arxiv_2304_07582.freeExtension_ofForbidden`,
+  `Papers.arxiv_2304_07582.isOfFiniteType_freeExtension`,
+  `Papers.arxiv_2304_07582.isOfFiniteType_of_freeExtension`,
+  `Papers.arxiv_2304_07582.freeExtension_isOfFiniteType_iff`, and
+  `Papers.arxiv_2304_07582.freeExtensionOfLE_isOfFiniteType_iff`: embedding subgroup patterns into
   `G`, commutation of `freeExtension` with `MulSubshift.ofForbidden`, and equivalence of finite type
   between `Y` and `freeExtension Y`.
-* `Papers.«arxiv-2304.07582».exists_finset_freeExtension` and
-  `Papers.«arxiv-2304.07582».sftEntropySet_eq_iUnion_fg`: presentation of every `G`-SFT as the free
+* `Papers.arxiv_2304_07582.exists_finset_freeExtension` and
+  `Papers.arxiv_2304_07582.sftEntropySet_eq_iUnion_fg`: presentation of every `G`-SFT as the free
   extension of an SFT on a finitely generated subgroup `Subgroup.closure (F : Set G)`, and the
   induced union decomposition of `sftEntropySet G`.
-* `Papers.«arxiv-2304.07582».isStronglyIrreducible_freeExtension`,
-  `Papers.«arxiv-2304.07582».isStronglyIrreducible_of_freeExtension`,
-  `Papers.«arxiv-2304.07582».freeExtension_isStronglyIrreducible_iff`,
-  `Papers.«arxiv-2304.07582».freeExtensionOfLE_isStronglyIrreducible_iff`, and
-  `Papers.«arxiv-2304.07582».exists_finset_freeExtension_of_isStronglyIrreducible`: preservation and
+* `Papers.arxiv_2304_07582.isStronglyIrreducible_freeExtension`,
+  `Papers.arxiv_2304_07582.isStronglyIrreducible_of_freeExtension`,
+  `Papers.arxiv_2304_07582.freeExtension_isStronglyIrreducible_iff`,
+  `Papers.arxiv_2304_07582.freeExtensionOfLE_isStronglyIrreducible_iff`, and
+  `Papers.arxiv_2304_07582.exists_finset_freeExtension_of_isStronglyIrreducible`: preservation and
   reflection of strong irreducibility under free extensions and finitely generated subgroup
   reduction of every strongly irreducible `G`-subshift.
-* `Papers.«arxiv-2304.07582».liftSubgroupLocalRule`,
-  `Papers.«arxiv-2304.07582».mulSlidingBlockCode_mapSubgroup_freeExtensionHomeomorph`,
-  `Papers.«arxiv-2304.07582».mulSlidingBlockCode_mapSubgroup_eq_comp_freeExtensionHomeomorph`,
-  `Papers.«arxiv-2304.07582».range_mulSlidingBlockCode_freeExtension`, and
-  `Papers.«arxiv-2304.07582».imageOfMorphism_mulSlidingBlockCode_freeExtension`: cosetwise
+* `Papers.arxiv_2304_07582.liftSubgroupLocalRule`,
+  `Papers.arxiv_2304_07582.mulSlidingBlockCode_mapSubgroup_freeExtensionHomeomorph`,
+  `Papers.arxiv_2304_07582.mulSlidingBlockCode_mapSubgroup_eq_comp_freeExtensionHomeomorph`,
+  `Papers.arxiv_2304_07582.range_mulSlidingBlockCode_freeExtension`, and
+  `Papers.arxiv_2304_07582.imageOfMorphism_mulSlidingBlockCode_freeExtension`: cosetwise
   decomposition and commutation of subgroup-supported sliding-block factor maps with
   `freeExtension`.
-* `Papers.«arxiv-2304.07582».freeExtensionAutHom`,
-  `Papers.«arxiv-2304.07582».coe_freeExtensionAutHom_eq_homeomorph`,
-  `Papers.«arxiv-2304.07582».freeExtensionAutHom_injective`, and
-  `Papers.«arxiv-2304.07582».coe_freeExtensionAutHom_of_mulSlidingBlockCode`: injective group
+* `Papers.arxiv_2304_07582.freeExtensionAutHom`,
+  `Papers.arxiv_2304_07582.coe_freeExtensionAutHom_eq_homeomorph`,
+  `Papers.arxiv_2304_07582.freeExtensionAutHom_injective`, and
+  `Papers.arxiv_2304_07582.coe_freeExtensionAutHom_of_mulSlidingBlockCode`: injective group
   homomorphism lifting automorphisms of `Y` cosetwise to `freeExtension Y`.
-* `Papers.«arxiv-2304.07582».witness_nontrivial_freeExtension_evenInt` and
-  `Papers.«arxiv-2304.07582».witness_nontrivial_freeExtensionAutHom`: concrete witnesses on `Bool`
+* `Papers.arxiv_2304_07582.witness_nontrivial_freeExtension_evenInt` and
+  `Papers.arxiv_2304_07582.witness_nontrivial_freeExtensionAutHom`: concrete witnesses on `Bool`
   and `evenIntSubgroup ≤ Multiplicative ℤ`.
 
 ## Source correspondence
 
 * `main.tex` (`arXiv:2304.07582`):
-  - Section 3.2, `\label{FE:forbidden_ext}` (lines 555--574): `mapSubgroupPattern`,
+  - Section 3.2, Lemma 3.10 (lines 555--574): `mapSubgroupPattern`,
     `freeExtension_ofForbidden`.
-  - Section 3.2, `\label{FE:sft}` (lines 578--615): `isOfFiniteType_freeExtension`,
+  - Section 3.2, Lemma 3.11 (lines 578--615): `isOfFiniteType_freeExtension`,
     `isOfFiniteType_of_freeExtension`, `freeExtension_isOfFiniteType_iff`,
     `freeExtensionOfLE_isOfFiniteType_iff`.
-  - Section 3.2, `\label{FE:si}` (lines 619--645): `isStronglyIrreducible_freeExtension`,
+  - Section 3.2, Lemma 3.12 (lines 619--645): `isStronglyIrreducible_freeExtension`,
     `isStronglyIrreducible_of_freeExtension`, `freeExtension_isStronglyIrreducible_iff`,
     `freeExtensionOfLE_isStronglyIrreducible_iff`.
-  - Section 3.2, `\label{FE:factor_decomp}` (lines 649--666): `liftSubgroupLocalRule`,
+  - Section 3.2, Lemma 3.13 (lines 649--666): `liftSubgroupLocalRule`,
     `mulSlidingBlockCode_mapSubgroup_freeExtensionHomeomorph`,
     `mulSlidingBlockCode_mapSubgroup_eq_comp_freeExtensionHomeomorph`.
-  - Section 3.2, `\label{FE:factor_commutes}` (lines 670--685):
+  - Section 3.2, Corollary 3.14 (lines 670--685):
     `range_mulSlidingBlockCode_freeExtension`, `imageOfMorphism_mulSlidingBlockCode_freeExtension`.
-  - Section 3.3, `\label{SFT_FE}` (lines 691--700): `exists_finset_freeExtension`.
-  - Section 3.3, `\label{inf_gen_entropies}` (lines 704--712): `sftEntropySet_eq_iUnion_fg`.
-  - Section 3.3, `\label{SI_FE}` (lines 716--753):
+  - Section 3.3, Lemma 3.15 (lines 691--700): `exists_finset_freeExtension`.
+  - Section 3.3, Corollary 3.16 (lines 704--712): `sftEntropySet_eq_iUnion_fg`.
+  - Section 3.3, Lemma 3.17 (lines 716--753):
     `exists_finset_freeExtension_of_isStronglyIrreducible`.
-  - Section 4.1.2, lines 884--921 (cosetwise lifting of subshift automorphisms):
+  - Section 4.1.2, Lemma 4.10 (lines 884--921, cosetwise lifting of subshift automorphisms):
     `freeExtensionAutHom`, `coe_freeExtensionAutHom_eq_homeomorph`, `freeExtensionAutHom_injective`,
     `coe_freeExtensionAutHom_of_mulSlidingBlockCode`.
 

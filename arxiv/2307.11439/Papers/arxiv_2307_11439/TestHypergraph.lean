@@ -33,13 +33,13 @@ induced edge partitions, and the bridge identity relating traces of products of 
   `skeletonEdges`, `card_skeletonEdges_le_card_depClasses`, `inducedEdgePartition`,
   `isPairing_inducedEdgePartition_iff`.
 - `trace_prod_flattening_eq_hypergraphTrace`, `normTrace_prod_flattening_eq_sum_injTrace`
-  (`\eqref{StarMomentGraph}`).
+  (Eq. (5.3)).
 
 ## Source correspondence
 
-Formalizes Definitions `\label{HyperTestGraph}`,
-Lemma `\label{Lem:InjTrace1}`, Definition `\label{def:dependence}`, and Definition
-`\label{Skeleton}` (`\eqref{Eq:Trace}`, `\eqref{StarMomentGraph}`) of `arXiv:2307.11439v1`.
+Formalizes Definitions 5.1,
+Lemma 5.5, Definition 5.6, and
+Definition 5.9 (Eqs. (5.2), (5.3)) of `arXiv:2307.11439v1`.
 
 ## Formalization Notes
 
@@ -105,13 +105,13 @@ theorem entryTuple_eq_joinIdx {k : ℕ} {V E : Type*} (T : StarTestHypergraph k 
     (e : E) (h : T.adj e = false) (r : Fin (2 * k)) :
     entryTuple T e r = if hr : (T.perm e r).val < k then T.output e ⟨(T.perm e r).val, hr⟩
       else T.input e ⟨(T.perm e r).val - k, by omega⟩ := by
-  rw [entryTuple]; simp only [h, Bool.false_eq_true, ↓reduceIte]
+  rw [entryTuple]; simp [show ¬(T.adj e = true) by simp [h]]
 
 @[simp] theorem entryTuple_apply_true {k : ℕ} {V E : Type*} (T : StarTestHypergraph k V E) (e : E)
     (h : T.adj e = true) (r : Fin (2 * k)) :
     entryTuple T e r = if hr : (T.perm e r).val < k then T.input e ⟨(T.perm e r).val, hr⟩
       else T.output e ⟨(T.perm e r).val - k, by omega⟩ := by
-  rw [entryTuple]; simp only [h, ↓reduceIte]
+  rw [entryTuple]; simp [show T.adj e = true from h]
 
 /-- Matrix factor of hyperedge $e$ of $T$ under vertex labeling $j : V \to \mathrm{Fin}\,N$. -/
 def edgeEval {k N : ℕ} {V E : Type*} (T : StarTestHypergraph k V E)
@@ -120,11 +120,13 @@ def edgeEval {k N : ℕ} {V E : Type*} (T : StarTestHypergraph k V E)
 
 @[simp] theorem edgeEval_false {k N : ℕ} {V E : Type*} (T : StarTestHypergraph k V E)
     (M : (Fin (2 * k) → Fin N) → ℂ) (j : V → Fin N) (e : E) (h : T.adj e = false) :
-    edgeEval T M j e = M (j ∘ entryTuple T e) := by rw [edgeEval]; simp [h]
+    edgeEval T M j e = M (j ∘ entryTuple T e) := by
+  rw [edgeEval]; simp [show ¬(T.adj e = true) by simp [h]]
 
 @[simp] theorem edgeEval_true {k N : ℕ} {V E : Type*} (T : StarTestHypergraph k V E)
     (M : (Fin (2 * k) → Fin N) → ℂ) (j : V → Fin N) (e : E) (h : T.adj e = true) :
-    edgeEval T M j e = star (M (j ∘ entryTuple T e)) := by rw [edgeEval]; simp [h]
+    edgeEval T M j e = star (M (j ∘ entryTuple T e)) := by
+  rw [edgeEval]; simp [show T.adj e = true from h]
 
 /-- Unnormalized trace $\mathrm{Tr}[T(M_N)]$. -/
 def hypergraphTrace {k N : ℕ} {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E]
@@ -139,8 +141,7 @@ def hypergraphInjTrace {k N : ℕ} {V E : Type*} [Fintype V] [DecidableEq V] [Fi
 theorem hypergraphInjTrace_def {k N : ℕ} {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E]
     (T : StarTestHypergraph k V E) (M : (Fin (2 * k) → Fin N) → ℂ) :
     hypergraphInjTrace T M =
-      ∑ j : {j : V → Fin N // Function.Injective j}, ∏ e : E, edgeEval T M j.1 e := by
-  rw [hypergraphInjTrace]
+      ∑ j : {j : V → Fin N // Function.Injective j}, ∏ e : E, edgeEval T M j.1 e := by rfl
 
 /-- Quotient $^*$-test hypergraph $T^\pi$ identifying vertices in each block of $\pi$. -/
 def StarTestHypergraph.quotient {k : ℕ} {V E : Type*} [Fintype V] [DecidableEq V]
@@ -326,7 +327,7 @@ private lemma list_ofFn_matrix_prod_apply {α : Type*} [Fintype α] [DecidableEq
       rw [ha, hb]
 
 /-- Matrix trace of an `L`-fold product of tensor flattenings (and their adjoints) equals the
-hypergraph trace of `stripHypergraph k L σ ε` (`\eqref{StarMomentGraph}`). -/
+hypergraph trace of `stripHypergraph k L σ ε` (Eq. (5.3)). -/
 theorem trace_prod_flattening_eq_hypergraphTrace {N k L : ℕ} [NeZero L]
     (M : (Fin (2 * k) → Fin N) → ℂ) (σ : Fin L → Equiv.Perm (Fin (2 * k)))
     (ε : Fin L → Bool) :
@@ -388,7 +389,7 @@ theorem trace_prod_flattening_eq_hypergraphTrace {N k L : ℕ} [NeZero L]
     rw [← Function.comp_assoc (joinIdx _ _), joinIdx_comp_swapPerm]
 
 /-- Normalized expected trace of a flattening product decomposes into injective traces
-(`\eqref{StarMomentGraph}` + `\label{Lem:InjTrace1}`):
+(Eq. (5.3) + Lemma 5.5):
 $\Phi_N(\prod_\ell M_{N,\sigma_\ell}^{\varepsilon_\ell}) =
 \sum_{\pi} \mathbb{E}[N^{-k} \mathrm{Tr}^0[T^\pi(M_N)]]$. -/
 theorem normTrace_prod_flattening_eq_sum_injTrace {Ω : Type*} [MeasurableSpace Ω]
@@ -418,8 +419,7 @@ def edgeSupport {k : ℕ} {V E : Type*} [DecidableEq V] (T : StarTestHypergraph 
     Finset V := Finset.univ.image (entryTuple T e)
 
 theorem edgeSupport_def {k : ℕ} {V E : Type*} [DecidableEq V] (T : StarTestHypergraph k V E)
-    (e : E) : edgeSupport T e = Finset.univ.image (entryTuple T e) := by
-  rw [edgeSupport]
+    (e : E) : edgeSupport T e = Finset.univ.image (entryTuple T e) := by rfl
 
 /-- The support of hyperedge $e$ is the union of its output and input vertex sets. -/
 theorem edgeSupport_eq_image_output_union_input {k : ℕ} {V E : Type*} [DecidableEq V]

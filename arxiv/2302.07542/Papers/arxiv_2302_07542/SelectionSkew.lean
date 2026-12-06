@@ -56,16 +56,16 @@ standard Lean axioms.
 ## Source correspondence
 
 Corresponds to `manuscript.tex` (`arXiv:2302.07542`, Section 3.1):
-* `\label{def:omega}`, `\label{eq:symmetry_omega}`: `scaledFixationFactor`,
+* Eq. (12), Eq. (13): `scaledFixationFactor`,
   `scaledFixationFactor_neg`, `tendsto_nat_mul_wfFixationProb`,
   `wfFixationProb_sub_scaledFixationFactor_div_isBigO`.
-* `\label{def:detailed_balanceN}`, `\label{rm:neutral_evolution}`:
+* Eq. (14), Remark 3:
   `scaledEmbeddedRate`, `scaledEmbeddedGenerator`, `IsScaledBoundaryDetailedBalance`,
   `scaledJumpWeight`.
-* `\label{prop:statapprox}`, `\label{rem:K}`: `selectionSkewIntegral` and its bounds/asymptotics.
+* Proposition 1, Remark 2: `selectionSkewIntegral` and its bounds/asymptotics.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Set Filter Topology Asymptotics
 open scoped BigOperators
@@ -236,12 +236,12 @@ section
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
 /-- Scaled embedded jump rate $h_{uv} = \lambda_{uv} \omega_{\gamma_{uv}}$ for $u \ne v$. -/
-noncomputable def scaledEmbeddedRate (lam gamma : V → V → ℝ) (u v : V) : ℝ :=
+@[expose] noncomputable def scaledEmbeddedRate (lam gamma : V → V → ℝ) (u v : V) : ℝ :=
   if u = v then 0 else lam u v * scaledFixationFactor (gamma u v)
 
 /-- Scaled embedded continuous-time Markov chain generator $\mathcal{H} = (h_{uv})$ on
 $\mathcal{V}$. -/
-noncomputable def scaledEmbeddedGenerator (lam gamma : V → V → ℝ) (u v : V) : ℝ :=
+@[expose] noncomputable def scaledEmbeddedGenerator (lam gamma : V → V → ℝ) (u v : V) : ℝ :=
   if u = v then -(∑ w ∈ Finset.univ.erase u, scaledEmbeddedRate lam gamma u w)
   else scaledEmbeddedRate lam gamma u v
 
@@ -249,7 +249,7 @@ noncomputable def scaledEmbeddedGenerator (lam gamma : V → V → ℝ) (u v : V
 $$\eta_v \lambda_{vu} \omega_{\gamma_{vu}} = \eta_u \lambda_{uv} \omega_{\gamma_{uv}},
 \quad u \ne v,$$
 with $\eta_u \ge 0$ and $\sum_{u \in \mathcal{V}} \eta_u = 1$. -/
-def IsScaledBoundaryDetailedBalance (lam gamma : V → V → ℝ) (eta : V → ℝ) : Prop :=
+@[expose] def IsScaledBoundaryDetailedBalance (lam gamma : V → V → ℝ) (eta : V → ℝ) : Prop :=
   (∀ u, 0 ≤ eta u) ∧ (∑ u, eta u = 1) ∧
     ∀ u v, u ≠ v →
       eta v * lam v u * scaledFixationFactor (gamma v u) =
@@ -511,7 +511,7 @@ section SelectionSkewIntegral
 /-- The selection skew integral
 $$K_\gamma = \omega_\gamma \int_0^1 (-\ln y)\,(e^{-2\gamma y} - e^{-2\gamma(1-y)})\,dy$$
 appearing in the large-$N$ normalization constant $\Omega_N$. -/
-noncomputable def selectionSkewIntegral (gamma : ℝ) : ℝ :=
+@[expose] noncomputable def selectionSkewIntegral (gamma : ℝ) : ℝ :=
   scaledFixationFactor gamma *
     ∫ y in (0 : ℝ)..1, (-Real.log y) * (Real.exp (-2 * gamma * y) - Real.exp (-2 * gamma * (1 - y)))
 

@@ -42,8 +42,7 @@ EC-plastic, while piece-supported permutations drive the self-plasticity modulus
 
 ## Source correspondence
 
-- `main.tex`, Section 2.3 (`\label{subsec-finite-applic}`,
-  lines 368–401):
+- `main.tex`, Subsection 2.3 (lines 368–401):
   - Construction of `X = ⋃_{n=1}^∞ X_n` (lines 375–386): `NonUniformPlasticSpace`,
     `instMetricSpaceNonUniformPlasticSpace`, `instInfiniteNonUniformPlasticSpace`
   - Step **(A)** (lines 387–388): `plasticityModulus_nonUniformPlasticSpace_eq_zero`,

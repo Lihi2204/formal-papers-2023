@@ -21,16 +21,16 @@ import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 /-!
 # Signed Sliced-Wasserstein Metric and RSCDT Isometry
 
-This module formalizes Section 3.2 (Definition 3.5 `\label{signed_sliced_wasser}`, Proposition 3.6
-`\label{isometry_rscdt}`) and Appendix A.4 (`main.tex:1220–1274`) of `arXiv:2307.15339v1` under
+This module formalizes Section 3.2 (Definition 3.6, Proposition 3.7)
+and Appendix A.4 (`main.tex:1220–1274`) of `arXiv:2307.15339v1` under
 standard Lean axioms:
 
 1. **Signed Sliced-Wasserstein Distance**: `signedSlicedWassersteinDistSq` and
-   `signedSlicedWassersteinDist` (`D`, Definition 3.5), together with the decomposed `D_{W^2}`
+   `signedSlicedWassersteinDist` (`D`, Definition 3.6), together with the decomposed `D_{W^2}`
    form over positive and negative Radon slice parts (`signedSlicedWassersteinDist_sq_eq_parts`).
-2. **RSCDT Isometry (Proposition 3.6, eqs. (3.7)–(3.8))**:
-   `signedSlicedWassersteinDist_sq_eq_integral` (eq. (3.7)),
-   `signedSlicedWassersteinDist_sq_eq_weighted_integral` (corrected eq. (3.8)), and
+2. **RSCDT Isometry (Proposition 3.7, eqs. (3.6)–(3.7))**:
+   `signedSlicedWassersteinDist_sq_eq_integral` (eq. (3.6)),
+   `signedSlicedWassersteinDist_sq_eq_weighted_integral` (corrected display `main.tex:757–761`), and
    `signedSlicedWassersteinDist_eq_norm_sub`.
 3. **Metric Axioms (Appendix A.4)**: nonnegativity, symmetry (`signedSlicedWassersteinDist_symm`),
    triangle inequality (`signedSlicedWassersteinDist_triangle`), and definiteness up to a.e.
@@ -49,11 +49,11 @@ standard Lean axioms:
 
 ## Source correspondence
 
-- `arXiv:2307.15339v1`, Section 2 (`main.tex:721–783`, Definition 2.11 and Proposition 2.12) and
+- `arXiv:2307.15339v1`, Section 3 (`main.tex:721–783`, Definition 3.6 and Proposition 3.7) and
   Appendix A.4 (`main.tex:1220–1275`).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set
 open scoped ENNReal NNReal RealInnerProductSpace Topology
@@ -62,9 +62,9 @@ namespace Papers.arxiv_2307_15339
 
 section SignedSlicedWassersteinMetric
 
-/-- Squared Signed Sliced-Wasserstein distance (Definition 3.5, `\label{signed_sliced_wasser}`,
-`main.tex:721–732`):
+/-- Squared Signed Sliced-Wasserstein distance (Definition 3.6, `main.tex:721–732`):
 `D^2(s₁, s₂) = ∫_0^π D_S^2(radon2D s₁ θ, radon2D s₂ θ) dθ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def signedSlicedWassersteinDistSq (s₁ s₂ : ℝ × ℝ → ℝ) : ℝ :=
   ∫ θ in Set.Icc (0 : ℝ) Real.pi,
     signedWassersteinDistSq (radon2D s₁ θ) (radon2D s₂ θ)
@@ -73,16 +73,17 @@ noncomputable def signedSlicedWassersteinDistSq (s₁ s₂ : ℝ × ℝ → ℝ)
 theorem signedSlicedWassersteinDistSq_def (s₁ s₂ : ℝ × ℝ → ℝ) :
     signedSlicedWassersteinDistSq s₁ s₂ =
       ∫ θ in Set.Icc (0 : ℝ) Real.pi,
-        signedWassersteinDistSq (radon2D s₁ θ) (radon2D s₂ θ) := rfl
+        signedWassersteinDistSq (radon2D s₁ θ) (radon2D s₂ θ) := by rfl
 
 /-- Signed Sliced-Wasserstein distance `D(s₁, s₂)` between two planar images
-(Definition 3.5, `main.tex:724–731`). -/
+(Definition 3.6, `main.tex:724–731`). -/
+@[nolint defsWithUnderscore]
 noncomputable def signedSlicedWassersteinDist (s₁ s₂ : ℝ × ℝ → ℝ) : ℝ :=
   Real.sqrt (signedSlicedWassersteinDistSq s₁ s₂)
 
 /-- Definitional unfolding of `signedSlicedWassersteinDist`. -/
 theorem signedSlicedWassersteinDist_def (s₁ s₂ : ℝ × ℝ → ℝ) :
-    signedSlicedWassersteinDist s₁ s₂ = Real.sqrt (signedSlicedWassersteinDistSq s₁ s₂) := rfl
+    signedSlicedWassersteinDist s₁ s₂ = Real.sqrt (signedSlicedWassersteinDistSq s₁ s₂) := by rfl
 
 /-- Nonnegativity of `signedSlicedWassersteinDistSq s₁ s₂`. -/
 theorem signedSlicedWassersteinDistSq_nonneg (s₁ s₂ : ℝ × ℝ → ℝ) :
@@ -99,7 +100,7 @@ theorem sq_signedSlicedWassersteinDist (s₁ s₂ : ℝ × ℝ → ℝ) :
     signedSlicedWassersteinDist s₁ s₂ ^ 2 = signedSlicedWassersteinDistSq s₁ s₂ :=
   Real.sq_sqrt (signedSlicedWassersteinDistSq_nonneg s₁ s₂)
 
-/-- Positive-negative Jordan split identity (Definition 3.5, second display at `main.tex:727–730`):
+/-- Positive-negative Jordan split identity (Definition 3.6, second display at `main.tex:727–730`):
 `D^2(s₁, s₂) = ∫_0^π D_{W^2}^2((s₁^~)^+, (s₂^~)^+) + ∫_0^π D_{W^2}^2((s₁^~)^-, (s₂^~)^-)`. -/
 theorem signedSlicedWassersteinDist_sq_eq_parts {s₁ s₂ : ℝ × ℝ → ℝ}
     (hpos : IntegrableOn (fun θ ↦ unsignedWassersteinSq
@@ -139,8 +140,7 @@ theorem signedSlicedWassersteinDist_symm (s₁ s₂ : ℝ × ℝ → ℝ) :
   rw [← sq_signedWassersteinDist (radon2D s₁ θ) (radon2D s₂ θ),
     ← sq_signedWassersteinDist (radon2D s₂ θ) (radon2D s₁ θ), h1]
 
-/-- Slicewise integral isometry (Proposition 3.6, eq. (3.7) `\label{eq:rscdt_iso1}`,
-`main.tex:745–747`):
+/-- Slicewise integral isometry (Proposition 3.7, eq. (3.6), `main.tex:745–747`):
 `D^2(s₁, s₂) = ∫_0^π (‖(s₁^+)^⋆ - (s₂^+)^⋆‖_{L²(μ_{r,θ})}^2 + (‖s₁^+‖_1 - ‖s₂^+‖_1)^2 +
 ‖(s₁^-)^⋆ - (s₂^-)^⋆‖_{L²(μ_{r,θ})}^2 + (‖s₁^-‖_1 - ‖s₂^-‖_1)^2) dθ`. -/
 theorem signedSlicedWassersteinDist_sq_eq_integral {r s₁ s₂ : ℝ × ℝ → ℝ}
@@ -173,7 +173,7 @@ theorem signedSlicedWassersteinDist_sq_eq_integral {r s₁ s₂ : ℝ × ℝ →
     (integrable_radon2D hs₂_int θ) (hs₂_mom θ hθ)
   rw [← sq_signedWassersteinDist, h1d]
 
-/-- Weighted Lebesgue integral form of Proposition 3.6 (`main.tex:754–761`) for a normalized
+/-- Weighted Lebesgue integral form of Proposition 3.7 (`main.tex:754–761`) for a normalized
 reference image `r` with `∫ xy, r xy = 1`: integrates against `radon2D r θ x` on every angle
 slice `θ ∈ [0, π]`. -/
 theorem signedSlicedWassersteinDist_sq_eq_weighted_integral {r s₁ s₂ : ℝ × ℝ → ℝ}
@@ -207,21 +207,23 @@ theorem signedSlicedWassersteinDist_sq_eq_weighted_integral {r s₁ s₂ : ℝ �
     integral_normDensityMeasure_eq_mul (fun t ↦ radon2D_nonneg hr_nonneg θ t)
     (integrable_radon2D hr_int θ) hr_sl_one]
 
-/-- Hilbert-space norm isometry for 2D RSCDT (Proposition 3.6, eq. (3.8), `main.tex:755–761`):
+/-- Hilbert-space norm isometry for 2D RSCDT (Proposition 3.7, eq. (3.7), `main.tex:755–761`):
 `D(s₁, s₂) = ‖toRscdtHilbert r s₁ - toRscdtHilbert r s₂‖`. -/
 theorem signedSlicedWassersteinDist_eq_norm_sub {r s₁ s₂ : ℝ × ℝ → ℝ}
     (hr_nonneg : ∀ xy, 0 ≤ r xy) (hr_int : Integrable r volume) (hr_pos : 0 < ∫ xy, r xy)
     (hs₁ : HasFiniteSlicedEnergy s₁) (hs₂ : HasFiniteSlicedEnergy s₂) :
     signedSlicedWassersteinDist s₁ s₂ =
       ‖toRscdtHilbert r s₁ - toRscdtHilbert r s₂‖ := by
+  have hs₁' := (hasFiniteSlicedEnergy_iff s₁).mp hs₁
+  have hs₂' := (hasFiniteSlicedEnergy_iff s₂).mp hs₂
   have hm₁p := memLp_radonRef_posCdt hr_nonneg hr_int hr_pos hs₁
   have hm₂p := memLp_radonRef_posCdt hr_nonneg hr_int hr_pos hs₂
   have hm₁n := memLp_radonRef_negCdt hr_nonneg hr_int hr_pos hs₁
   have hm₂n := memLp_radonRef_negCdt hr_nonneg hr_int hr_pos hs₂
-  have hma₁p := memLp_angle_posNorm hs₁.1
-  have hma₂p := memLp_angle_posNorm hs₂.1
-  have hma₁n := memLp_angle_negNorm hs₁.1
-  have hma₂n := memLp_angle_negNorm hs₂.1
+  have hma₁p := memLp_angle_posNorm hs₁'.1
+  have hma₂p := memLp_angle_posNorm hs₂'.1
+  have hma₁n := memLp_angle_negNorm hs₁'.1
+  have hma₂n := memLp_angle_negNorm hs₂'.1
   have hnorm_radon_sq : ∀ {f₁ f₂ : ℝ × ℝ → ℝ} (hm₁ : MemLp f₁ 2 (radonRefMeasure r))
       (hm₂ : MemLp f₂ 2 (radonRefMeasure r)),
       ‖toRadonRefLp r f₁ - toRadonRefLp r f₂‖ ^ 2 =
@@ -271,8 +273,8 @@ theorem signedSlicedWassersteinDist_eq_norm_sub {r s₁ s₂ : ℝ × ℝ → �
     have haesm_diff : AEStronglyMeasurable
         (fun p : ℝ × ℝ ↦ cdt1D (part₁ p.1) (radon2D r p.1) p.2 -
           cdt1D (part₂ p.1) (radon2D r p.1) p.2) (radonRefMeasure r) := by
-      have hm1 := aestronglyMeasurable_cdt1D_slice_part hr_nonneg hr_int hr_pos hs₁.1 isPos
-      have hm2 := aestronglyMeasurable_cdt1D_slice_part hr_nonneg hr_int hr_pos hs₂.1 isPos
+      have hm1 := aestronglyMeasurable_cdt1D_slice_part hr_nonneg hr_int hr_pos hs₁'.1 isPos
+      have hm2 := aestronglyMeasurable_cdt1D_slice_part hr_nonneg hr_int hr_pos hs₂'.1 isPos
       have hm1' : AEStronglyMeasurable
           (fun p : ℝ × ℝ ↦ cdt1D (part₁ p.1) (radon2D r p.1) p.2) (radonRefMeasure r) :=
         hm1.congr (ae_of_all _ fun p ↦ by cases isPos <;> rfl)
@@ -306,22 +308,22 @@ theorem signedSlicedWassersteinDist_eq_norm_sub {r s₁ s₂ : ℝ × ℝ → �
         · exact posPart_nonneg _ _
       have hp₁_int : Integrable (part₁ θ) volume := by
         cases isPos
-        · exact integrable_negPart (integrable_radon2D hs₁.1 θ)
-        · exact integrable_posPart (integrable_radon2D hs₁.1 θ)
+        · exact integrable_negPart (integrable_radon2D hs₁'.1 θ)
+        · exact integrable_posPart (integrable_radon2D hs₁'.1 θ)
       have hp₂_int : Integrable (part₂ θ) volume := by
         cases isPos
-        · exact integrable_negPart (integrable_radon2D hs₂.1 θ)
-        · exact integrable_posPart (integrable_radon2D hs₂.1 θ)
-      obtain ⟨hmom_sl1, _⟩ := integrable_abs_radon2D_mul_sq hs₁.1 hs₁.2.1 θ
-      obtain ⟨hmom_sl2, _⟩ := integrable_abs_radon2D_mul_sq hs₂.1 hs₂.2.1 θ
+        · exact integrable_negPart (integrable_radon2D hs₂'.1 θ)
+        · exact integrable_posPart (integrable_radon2D hs₂'.1 θ)
+      obtain ⟨hmom_sl1, _⟩ := integrable_abs_radon2D_mul_sq hs₁'.1 hs₁'.2.1 θ
+      obtain ⟨hmom_sl2, _⟩ := integrable_abs_radon2D_mul_sq hs₂'.1 hs₂'.2.1 θ
       have hmom1 : Integrable (fun t : ℝ ↦ part₁ θ t * t ^ 2) volume := by
         cases isPos
-        · exact integrable_mul_sq_negPart (integrable_radon2D hs₁.1 θ) hmom_sl1
-        · exact integrable_mul_sq_posPart (integrable_radon2D hs₁.1 θ) hmom_sl1
+        · exact integrable_mul_sq_negPart (integrable_radon2D hs₁'.1 θ) hmom_sl1
+        · exact integrable_mul_sq_posPart (integrable_radon2D hs₁'.1 θ) hmom_sl1
       have hmom2 : Integrable (fun t : ℝ ↦ part₂ θ t * t ^ 2) volume := by
         cases isPos
-        · exact integrable_mul_sq_negPart (integrable_radon2D hs₂.1 θ) hmom_sl2
-        · exact integrable_mul_sq_posPart (integrable_radon2D hs₂.1 θ) hmom_sl2
+        · exact integrable_mul_sq_negPart (integrable_radon2D hs₂'.1 θ) hmom_sl2
+        · exact integrable_mul_sq_posPart (integrable_radon2D hs₂'.1 θ) hmom_sl2
       rw [lintegral_enorm_sub_sq_cdt1D hp₁_nn hp₁_int hp₂_nn hp₂_int hr_sl_nn hr_sl_int hr_sl_pos]
       have hw_fin : TauCeti.wassersteinEDist 2
           (normDensityMeasure (part₁ θ)) (normDensityMeasure (part₂ θ)) ≠ ⊤ := by
@@ -361,7 +363,7 @@ theorem signedSlicedWassersteinDist_eq_norm_sub {r s₁ s₂ : ℝ × ℝ → �
     have hint_w : Integrable (fun θ : ℝ ↦ (TauCeti.wassersteinEDist 2
         (normDensityMeasure (part₁ θ)) (normDensityMeasure (part₂ θ))).toReal ^ 2)
         angleMeasure := by
-      refine ⟨aestronglyMeasurable_slicedWasserstein_sq hs₁.1 hs₁.2.1 hs₂.1 hs₂.2.1 isPos, ?_⟩
+      refine ⟨aestronglyMeasurable_slicedWasserstein_sq hs₁'.1 hs₁'.2.1 hs₂'.1 hs₂'.2.1 isPos, ?_⟩
       change (∫⁻ θ : ℝ, ‖(TauCeti.wassersteinEDist 2 (normDensityMeasure (part₁ θ))
         (normDensityMeasure (part₂ θ))).toReal ^ 2‖ₑ ∂angleMeasure) < ⊤
       have heq_en : (fun θ : ℝ ↦ ‖(TauCeti.wassersteinEDist 2 (normDensityMeasure (part₁ θ))
@@ -389,7 +391,9 @@ theorem signedSlicedWassersteinDist_eq_norm_sub {r s₁ s₂ : ℝ × ℝ → �
                - toRadonRefLp r
                    (fun p : ℝ × ℝ ↦ cdt1D (negPart (radon2D s₂ p.1)) (radon2D r p.1) p.2),
              toAngleLp (fun θ : ℝ ↦ ∫ u : ℝ, negPart (radon2D s₁ θ) u) -
-             toAngleLp (fun θ : ℝ ↦ ∫ u : ℝ, negPart (radon2D s₂ θ) u))) := rfl
+             toAngleLp (fun θ : ℝ ↦ ∫ u : ℝ, negPart (radon2D s₂ θ) u))) := by
+      simp only [toRscdtHilbert_def]
+      rfl
     rw [hdiff, WithLp.prod_norm_sq_eq_of_L2, WithLp.prod_norm_sq_eq_of_L2,
       WithLp.prod_norm_sq_eq_of_L2]
     simp only [WithLp.toLp_fst, WithLp.toLp_snd]
@@ -444,7 +448,7 @@ theorem signedSlicedWassersteinDist_eq_norm_sub {r s₁ s₂ : ℝ × ℝ → �
               (radon2D r θ) t‖ₑ ^ (2 : ℝ) ∂(normDensityMeasure (radon2D r θ))) < ⊤ := by
         rw [← hsub_eq]
         exact hsq
-      refine ⟨aestronglyMeasurable_slicedWasserstein_sq hs₁.1 hs₁.2.1 hs₂.1 hs₂.2.1 isPos, ?_⟩
+      refine ⟨aestronglyMeasurable_slicedWasserstein_sq hs₁'.1 hs₁'.2.1 hs₂'.1 hs₂'.2.1 isPos, ?_⟩
       change (∫⁻ θ : ℝ, ‖(TauCeti.wassersteinEDist 2
         (normDensityMeasure (if isPos then posPart (radon2D s₁ θ) else negPart (radon2D s₁ θ)))
         (normDensityMeasure
@@ -479,12 +483,12 @@ theorem signedSlicedWassersteinDist_eq_norm_sub {r s₁ s₂ : ℝ × ℝ → �
         · exact posPart_nonneg _ _
       have hp₁_int : Integrable p₁ volume := by
         cases isPos
-        · exact integrable_negPart (integrable_radon2D hs₁.1 θ)
-        · exact integrable_posPart (integrable_radon2D hs₁.1 θ)
+        · exact integrable_negPart (integrable_radon2D hs₁'.1 θ)
+        · exact integrable_posPart (integrable_radon2D hs₁'.1 θ)
       have hp₂_int : Integrable p₂ volume := by
         cases isPos
-        · exact integrable_negPart (integrable_radon2D hs₂.1 θ)
-        · exact integrable_posPart (integrable_radon2D hs₂.1 θ)
+        · exact integrable_negPart (integrable_radon2D hs₂'.1 θ)
+        · exact integrable_posPart (integrable_radon2D hs₂'.1 θ)
       have hl := lintegral_enorm_sub_sq_cdt1D hp₁_nn hp₁_int hp₂_nn hp₂_int
         hr_sl_nn hr_sl_int hr_sl_pos
       dsimp only
@@ -505,11 +509,11 @@ theorem signedSlicedWassersteinDist_eq_norm_sub {r s₁ s₂ : ℝ × ℝ → �
     have hw_f := hw_int false
     simp only [↓reduceIte, Bool.false_eq_true] at hw_t hw_f
     have hpos_int : IntegrableOn (fun θ : ℝ ↦ unsignedWassersteinSq
-        (posPart (radon2D s₁ θ)) (posPart (radon2D s₂ θ))) (Set.Icc 0 Real.pi) volume :=
-      hw_t.add hna_p
+        (posPart (radon2D s₁ θ)) (posPart (radon2D s₂ θ))) (Set.Icc 0 Real.pi) volume := by
+      simp_rw [unsignedWassersteinSq_def]; exact hw_t.add hna_p
     have hneg_int : IntegrableOn (fun θ : ℝ ↦ unsignedWassersteinSq
-        (negPart (radon2D s₁ θ)) (negPart (radon2D s₂ θ))) (Set.Icc 0 Real.pi) volume :=
-      hw_f.add hna_n
+        (negPart (radon2D s₁ θ)) (negPart (radon2D s₂ θ))) (Set.Icc 0 Real.pi) volume := by
+      simp_rw [unsignedWassersteinSq_def]; exact hw_f.add hna_n
     rw [signedSlicedWassersteinDist_sq_eq_parts hpos_int hneg_int]
     simp only [unsignedWassersteinSq_def]
     rw [integral_add hw_t hna_p, integral_add hw_f hna_n]
@@ -576,7 +580,9 @@ theorem signedSlicedWassersteinDist_eq_zero_iff {s₁ s₂ : ℝ × ℝ → ℝ}
   constructor
   · intro hzero
     rw [signedSlicedWassersteinDist_eq_norm_sub hr_nonneg hr_int hr_pos hs₁ hs₂,
-      norm_eq_zero, sub_eq_zero] at hzero
+      norm_eq_zero, sub_eq_zero, toRscdtHilbert_def, toRscdtHilbert_def] at hzero
+    have hs₁' := (hasFiniteSlicedEnergy_iff s₁).mp hs₁
+    have hs₂' := (hasFiniteSlicedEnergy_iff s₂).mp hs₂
     have hpos_lp : toRadonRefLp r (fun p : ℝ × ℝ ↦
         cdt1D (posPart (radon2D s₁ p.1)) (radon2D r p.1) p.2) =
         toRadonRefLp r (fun p : ℝ × ℝ ↦
@@ -597,10 +603,10 @@ theorem signedSlicedWassersteinDist_eq_zero_iff {s₁ s₂ : ℝ × ℝ → ℝ}
     have hm₂p := memLp_radonRef_posCdt hr_nonneg hr_int hr_pos hs₂
     have hm₁n := memLp_radonRef_negCdt hr_nonneg hr_int hr_pos hs₁
     have hm₂n := memLp_radonRef_negCdt hr_nonneg hr_int hr_pos hs₂
-    have hma₁p := memLp_angle_posNorm hs₁.1
-    have hma₂p := memLp_angle_posNorm hs₂.1
-    have hma₁n := memLp_angle_negNorm hs₁.1
-    have hma₂n := memLp_angle_negNorm hs₂.1
+    have hma₁p := memLp_angle_posNorm hs₁'.1
+    have hma₂p := memLp_angle_posNorm hs₂'.1
+    have hma₁n := memLp_angle_negNorm hs₁'.1
+    have hma₂n := memLp_angle_negNorm hs₂'.1
     rw [toRadonRefLp_eq_toLp hm₁p, toRadonRefLp_eq_toLp hm₂p] at hpos_lp
     rw [toRadonRefLp_eq_toLp hm₁n, toRadonRefLp_eq_toLp hm₂n] at hneg_lp
     rw [toAngleLp_eq_toLp hma₁p, toAngleLp_eq_toLp hma₂p] at hpos_na
@@ -641,6 +647,7 @@ theorem signedSlicedWassersteinDist_eq_zero_iff {s₁ s₂ : ℝ × ℝ → ℝ}
     have hae_pos_slice : ∀ᵐ θ ∂angleMeasure,
         cdt1D (posPart (radon2D s₁ θ)) (radon2D r θ) =ᵐ[normDensityMeasure (radon2D r θ)]
           cdt1D (posPart (radon2D s₂ θ)) (radon2D r θ) := by
+      rw [radonRefMeasure_def] at hae_pos_cdt
       filter_upwards [Measure.ae_ae_of_ae_prod ((ae_withDensity_iff' hd_meas).mp hae_pos_cdt)]
         with θ hθ
       rw [normDensityMeasure_of_pos (by rw [hmass θ]; exact hr_pos)]
@@ -649,6 +656,7 @@ theorem signedSlicedWassersteinDist_eq_zero_iff {s₁ s₂ : ℝ × ℝ → ℝ}
     have hae_neg_slice : ∀ᵐ θ ∂angleMeasure,
         cdt1D (negPart (radon2D s₁ θ)) (radon2D r θ) =ᵐ[normDensityMeasure (radon2D r θ)]
           cdt1D (negPart (radon2D s₂ θ)) (radon2D r θ) := by
+      rw [radonRefMeasure_def] at hae_neg_cdt
       filter_upwards [Measure.ae_ae_of_ae_prod ((ae_withDensity_iff' hd_meas).mp hae_neg_cdt)]
         with θ hθ
       rw [normDensityMeasure_of_pos (by rw [hmass θ]; exact hr_pos)]
@@ -662,11 +670,15 @@ theorem signedSlicedWassersteinDist_eq_zero_iff {s₁ s₂ : ℝ × ℝ → ℝ}
       have hr_sl_pos : 0 < ∫ u : ℝ, radon2D r θ u := by
         rw [hmass θ]; exact hr_pos
       exact scdtTransform_inj_ae_of_ae_eq hr_sl_nn (integrable_radon2D hr_int θ) hr_sl_pos
-        (integrable_radon2D hs₁.1 θ) (integrable_radon2D hs₂.1 θ) hpn hnn hpc hnc
+        (integrable_radon2D hs₁'.1 θ) (integrable_radon2D hs₂'.1 θ)
+        (by simpa only [scdtTransform_posNorm] using hpn)
+        (by simpa only [scdtTransform_negNorm] using hnn)
+        (by simpa only [scdtTransform_posCdt] using hpc)
+        (by simpa only [scdtTransform_negCdt] using hnc)
     let S_valid : Set ℝ := {θ ∈ Set.Icc (0 : ℝ) Real.pi | radon2D s₁ θ =ᵐ[volume] radon2D s₂ θ}
     let F : EuclideanSpace ℝ (Fin 2) → ℂ := fun v ↦
       ((s₁ (planarEuclideanEquiv.symm v) - s₂ (planarEuclideanEquiv.symm v) : ℝ) : ℂ)
-    have hf_sub : Integrable (fun xy : ℝ × ℝ ↦ s₁ xy - s₂ xy) volume := hs₁.1.sub hs₂.1
+    have hf_sub : Integrable (fun xy : ℝ × ℝ ↦ s₁ xy - s₂ xy) volume := hs₁'.1.sub hs₂'.1
     have hf_eucl : Integrable ((fun xy : ℝ × ℝ ↦ s₁ xy - s₂ xy) ∘ planarEuclideanEquiv.symm)
         volume :=
       (measurePreserving_planarEuclideanEquiv_symm.integrable_comp_emb
@@ -698,16 +710,20 @@ theorem signedSlicedWassersteinDist_eq_zero_iff {s₁ s₂ : ℝ × ℝ → ℝ}
       let H : EuclideanSpace ℝ (Fin 2) → ℂ := fun v ↦ (s₂ (planarEuclideanEquiv.symm v) : ℂ)
       have hG : Integrable G volume := Complex.ofRealCLM.integrable_comp
         ((measurePreserving_planarEuclideanEquiv_symm.integrable_comp_emb
-          planarEuclideanEquiv.symm.toHomeomorph.measurableEmbedding).mpr hs₁.1)
+          planarEuclideanEquiv.symm.toHomeomorph.measurableEmbedding).mpr hs₁'.1)
       have hH : Integrable H volume := Complex.ofRealCLM.integrable_comp
         ((measurePreserving_planarEuclideanEquiv_symm.integrable_comp_emb
-          planarEuclideanEquiv.symm.toHomeomorph.measurableEmbedding).mpr hs₂.1)
+          planarEuclideanEquiv.symm.toHomeomorph.measurableEmbedding).mpr hs₂'.1)
       let ν := planarEuclideanEquiv (planarUnitNormal θ)
       have hν : ‖ν‖ = 1 := norm_planarEuclideanEquiv_planarUnitNormal θ
       have hb1 : (fun t : ℝ ↦ (radon2D s₁ θ t : ℂ)) = radonTransform G ν :=
-        funext fun t ↦ (radonTransform_comp_planarEuclideanEquiv_symm s₁ θ t).symm
+        funext fun t ↦ by
+          rw [radon2D_apply]
+          exact (radonTransform_comp_planarEuclideanEquiv_symm s₁ θ t).symm
       have hb2 : (fun t : ℝ ↦ (radon2D s₂ θ t : ℂ)) = radonTransform H ν :=
-        funext fun t ↦ (radonTransform_comp_planarEuclideanEquiv_symm s₂ θ t).symm
+        funext fun t ↦ by
+          rw [radon2D_apply]
+          exact (radonTransform_comp_planarEuclideanEquiv_symm s₂ θ t).symm
       rw [hb1, hb2, angularFourier1D_radonTransform ν hν hG σ,
         angularFourier1D_radonTransform ν hν hH σ] at hslice_four
       have hσν : σ • ν = planarEuclideanEquiv (σ * Real.cos θ, σ * Real.sin θ) := by
@@ -855,12 +871,14 @@ theorem signedSlicedWassersteinDist_eq_zero_iff {s₁ s₂ : ℝ × ℝ → ℝ}
         angleMeasure] 0 := by
       filter_upwards [hslice_ae] with θ hθ
       rw [Pi.zero_apply, ← sq_signedWassersteinDist]
+      have hs₁' := (hasFiniteSlicedEnergy_iff s₁).mp hs₁
+      have hs₂' := (hasFiniteSlicedEnergy_iff s₂).mp hs₂
       have h1d := (signedWassersteinDist_eq_zero_iff (r := fun t ↦ Real.exp (-t ^ 2))
         (fun t ↦ (Real.exp_pos _).le) (by simpa using integrable_exp_neg_mul_sq zero_lt_one)
         (integral_pos_of_pos_of_integrable (fun _ ↦ Real.exp_pos _)
           (by simpa using integrable_exp_neg_mul_sq zero_lt_one))
-        (integrable_radon2D hs₁.1 θ) (integrable_abs_radon2D_mul_sq hs₁.1 hs₁.2.1 θ).1
-        (integrable_radon2D hs₂.1 θ) (integrable_abs_radon2D_mul_sq hs₂.1 hs₂.2.1 θ).1).mpr hθ
+        (integrable_radon2D hs₁'.1 θ) (integrable_abs_radon2D_mul_sq hs₁'.1 hs₁'.2.1 θ).1
+        (integrable_radon2D hs₂'.1 θ) (integrable_abs_radon2D_mul_sq hs₂'.1 hs₂'.2.1 θ).1).mpr hθ
       rw [h1d, zero_pow two_ne_zero]
     rw [signedSlicedWassersteinDist_def, signedSlicedWassersteinDistSq_def,
       integral_congr_ae hsq_ae]

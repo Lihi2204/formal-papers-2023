@@ -30,15 +30,15 @@ of *Energy-Efficient URLLC Service Provision via a Near-Space Information Networ
    and counterexample `appendixB_reversedMatrixOrder_counterexample` for the reversed matrix
    product $\bm{U}_0\bm{\bar{H}}\bm{\Theta}$ printed in Eq. (53).
 2. **Directional gradient ascent (Eq. (54))**: update rule `offGridGradAscentUpdate`,
-   exact directional derivatives `hasDerivAt_gaussianSurrogateObj_gradAscent` and
-   `hasDerivAt_approxMmSurrogate_gradAscent`, and strict positive-stepsize improvement guarantees.
+   exact directional derivatives `hasDerivAt_gaussianSurrogateObj_gradAscent`,
+   `hasDerivAt_approxMmSurrogate_gradAscent`, and `hasDerivAt_bgApproxMmSurrogate_gradAscent`, and
+   strict positive-stepsize improvement guarantees.
 3. **Algorithm 1 outer R-OAMP loop**: `roampOuterStep`, iterated `roampOuterLoop`, and final
    channel estimate `roampEstimatedChannel`.
 
 ## Source correspondence
 
-* Appendix B, Eqs. (53)–(54) (`\label{eq_update_phix}`, lines 1480–1493) and Algorithm 1
-  (`\label{alg2}`, lines 756–779):
+* Appendix B, Eqs. (53)–(54) (lines 1480–1493) and Algorithm 1 (lines 756–779):
   `Papers.arxiv_2304_04163.ulaSteeringDeriv`,
   `Papers.arxiv_2304_04163.hasDerivAt_ulaSteeringVec_apply`,
   `Papers.arxiv_2304_04163.offGridGradPhi1`,
@@ -52,8 +52,10 @@ of *Energy-Efficient URLLC Service Provision via a Near-Space Information Networ
   `Papers.arxiv_2304_04163.sum_grad_mul_offGridGradAscentUpdate_sub_pos`,
   `Papers.arxiv_2304_04163.hasDerivAt_gaussianSurrogateObj_gradAscent`,
   `Papers.arxiv_2304_04163.hasDerivAt_approxMmSurrogate_gradAscent`,
+  `Papers.arxiv_2304_04163.hasDerivAt_bgApproxMmSurrogate_gradAscent`,
   `Papers.arxiv_2304_04163.exists_pos_gaussianSurrogateObj_lt_offGridGradAscentUpdate`,
   `Papers.arxiv_2304_04163.exists_pos_approxMmSurrogate_lt_offGridGradAscentUpdate`,
+  `Papers.arxiv_2304_04163.exists_pos_bgApproxMmSurrogate_lt_offGridGradAscentUpdate`,
   `Papers.arxiv_2304_04163.roampOuterStep`,
   `Papers.arxiv_2304_04163.roampOuterLoop`,
   `Papers.arxiv_2304_04163.roampEstimatedChannel`,
@@ -66,7 +68,7 @@ of *Energy-Efficient URLLC Service Provision via a Near-Space Information Networ
   $\bm{W} = \bm{\Theta} \bm{\bar{H}} \bm{U}_0$ corresponding to
   $\bm{F}(\Delta\bm{\phi}) = \bm{U}_0^{\mathrm{H}} \bm{\bar{H}}^{\mathrm{H}}
   \bm{\Theta}^{\mathrm{H}} \bm{A}(\widehat{\bm{\omega}} + \Delta\bm{\phi})$ in Section III.C
-  Eq. (15) (`\label{eq_input_output_equ}`, line 615). Theorem
+  Eq. (15) (line 615). Theorem
   `Papers.arxiv_2304_04163.appendixB_reversedMatrixOrder_counterexample` proves a concrete
   $2 \times 2$ counterexample showing the reversed product fails to match the true derivative of
   `gaussianSurrogateObj`, while `hasDerivAt_gaussianSurrogateObj_measurementMatrix_update` proves
@@ -84,6 +86,7 @@ open MeasureTheory
 
 /-- Angular derivative vector $\bm{a}'(\omega) = \mathrm{d}\bm{a}(\omega)/\mathrm{d}\omega \in
 \mathbb{C}^N$ of the ULA steering vector `ulaSteeringVec N dBar ω`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ulaSteeringDeriv (N : ℕ) (dBar ω : ℝ) : Fin N → ℂ :=
   fun m ↦ (-Complex.I * (2 * Real.pi * (m : ℝ) * dBar * Real.cos ω)) *
     ulaSteeringVec N dBar ω m
@@ -127,6 +130,7 @@ theorem hasDerivAt_ulaSteeringVec_apply (N : ℕ) (dBar ω : ℝ) (m : Fin N) :
 
 /-- Scalar coefficient $\varphi_{1,n}^{(i)} = -\frac{1}{\sigma_e^2}(|x_{B,n}^{\mathrm{post}}|^2 +
 v_B^{\mathrm{post}})$ in the off-grid surrogate gradient (Eq. (53)). -/
+@[nolint defsWithUnderscore]
 noncomputable def offGridGradPhi1 (σeSq : ℝ) (xPostBn : ℂ) (vPostB : ℝ) : ℝ :=
   -(1 / σeSq) * (‖xPostBn‖ ^ 2 + vPostB)
 
@@ -139,6 +143,7 @@ theorem offGridGradPhi1_def (σeSq : ℝ) (xPostBn : ℂ) (vPostB : ℝ) :
 $\bm{y}_{-n} = \bm{y} - \bm{W}^{\mathrm{H}} \sum_{j \neq n} x_{B,j}^{\mathrm{post}}
 \bm{a}(\widehat{\omega}_j + \Delta\phi_j) \in \mathbb{C}^P$ excluding the contribution of grid
 index $n$, where $\bm{W} = \bm{\Theta}\bm{\bar{H}}\bm{U}_0 \in \mathbb{C}^{N \times P}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def offGridResidualVec {P N : ℕ} (y : Fin P → ℂ)
     (W : Matrix (Fin N) (Fin P) ℂ) (dBarRis : ℝ) (ωGrid Δφ : Fin N → ℝ)
     (xPostB : Fin N → ℂ) (n : Fin N) : Fin P → ℂ :=
@@ -158,6 +163,7 @@ theorem offGridResidualVec_def {P N : ℕ} (y : Fin P → ℂ)
 /-- Scaled residual vector $\bm{\varphi}_{2,n}^{(i)} =
 \frac{1}{\sigma_e^2} (x_{B,n}^{\mathrm{post}})^* \bm{y}_{-n} \in \mathbb{C}^P$ in the off-grid
 surrogate gradient (Eq. (53)). -/
+@[nolint defsWithUnderscore]
 noncomputable def offGridGradPhi2 {P : ℕ} (σeSq : ℝ) (xPostBn : ℂ)
     (yMinusN : Fin P → ℂ) : Fin P → ℂ :=
   ((1 / σeSq : ℝ) : ℂ) • (star xPostBn • yMinusN)
@@ -176,6 +182,7 @@ $\psi^{(i)}(\Delta\phi_n) =
 \bm{W}\bm{W}^{\mathrm{H}}\bm{a}(\widehat{\omega}_n + \Delta\phi_n))\varphi_{1,n}^{(i)} +
 2\mathrm{Re}(\bm{a}'(\widehat{\omega}_n + \Delta\phi_n)^{\mathrm{H}}
 \bm{W}\bm{\varphi}_{2,n}^{(i)})$. -/
+@[nolint defsWithUnderscore]
 noncomputable def offGridGradVec {P N : ℕ} (σeSq : ℝ) (y : Fin P → ℂ)
     (W : Matrix (Fin N) (Fin P) ℂ) (dBarRis : ℝ) (ωGrid Δφ : Fin N → ℝ)
     (xPostB : Fin N → ℂ) (vPostB : ℝ) : Fin N → ℝ :=
@@ -549,6 +556,7 @@ theorem appendixB_reversedMatrixOrder_counterexample :
 
 /-- Off-grid offset gradient ascent update (Eq. (54)):
 $\Delta\bm{\phi}^{i+1} = \Delta\bm{\phi}^i + \alpha_i \bm{\psi}_{\Delta\bm{\phi}}^{(i)}$. -/
+@[nolint defsWithUnderscore]
 def offGridGradAscentUpdate {N : ℕ} (Δφ : Fin N → ℝ) (αStep : ℝ) (ψ : Fin N → ℝ) :
     Fin N → ℝ :=
   fun n ↦ Δφ n + αStep * ψ n
@@ -798,12 +806,68 @@ theorem exists_pos_approxMmSurrogate_lt_offGridGradAscentUpdate {P N : ℕ} {σe
     approxMmSurrogate_eq_const_add_gaussianSurrogateObj hσ hv pPrior hpPrior y _ xPostB hPriorInt]
   linarith [hgt α hα]
 
+/-- Exact directional derivative at $\alpha = 0$ of `bgApproxMmSurrogate` on the singular
+Bernoulli-Gaussian mixture prior along the Eq. (54) ascent path
+$\alpha \mapsto \Delta\bm{\phi} + \alpha \bm{\psi}$. -/
+theorem hasDerivAt_bgApproxMmSurrogate_gradAscent {P N : ℕ} {lam ρ σeSq vPostB : ℝ}
+    (hlam0 : 0 < lam) (hlam1 : lam ≤ 1) (hρ : 0 < ρ) (hσ : 0 < σeSq) (hv : 0 < vPostB)
+    (ζ : ℂ) (y : Fin P → ℂ) (W : Matrix (Fin N) (Fin P) ℂ) (dBarRis : ℝ)
+    (ωGrid Δφ ψ : Fin N → ℝ) (xPostB : Fin N → ℂ) :
+    HasDerivAt
+      (fun α : ℝ ↦
+        bgApproxMmSurrogate lam ζ ρ σeSq y
+          (W.conjTranspose *
+            offGridSteeringMatrix dBarRis ωGrid (offGridGradAscentUpdate Δφ α ψ))
+          xPostB vPostB)
+      (∑ j : Fin N, offGridGradVec σeSq y W dBarRis ωGrid Δφ xPostB vPostB j * ψ j) 0 := by
+  have heq : (fun α : ℝ ↦ bgApproxMmSurrogate lam ζ ρ σeSq y
+        (W.conjTranspose * offGridSteeringMatrix dBarRis ωGrid (offGridGradAscentUpdate Δφ α ψ))
+        xPostB vPostB) = fun α : ℝ ↦
+      ((∫ x : Fin N → ℂ, vecComplexGaussianPdf x xPostB vPostB *
+          Real.log ((lam ^ N * vecComplexGaussianPdf x (fun _ ↦ ζ) ρ) /
+            vecComplexGaussianPdf x xPostB vPostB)) -
+        (P : ℝ) * Real.log (Real.pi * σeSq)) +
+      gaussianSurrogateObj σeSq y
+        (W.conjTranspose * offGridSteeringMatrix dBarRis ωGrid (offGridGradAscentUpdate Δφ α ψ))
+        xPostB vPostB :=
+    funext (fun α ↦ bgApproxMmSurrogate_eq_const_add_gaussianSurrogateObj
+      hlam0 hlam1 hρ hσ hv ζ y _ xPostB)
+  rw [heq]
+  exact (hasDerivAt_gaussianSurrogateObj_gradAscent σeSq y W dBarRis ωGrid Δφ ψ xPostB
+    vPostB).const_add _
+
+/-- At any non-stationary offset $\Delta\bm{\phi}$ with nonzero off-grid gradient
+$\bm{\psi} \ne \bm{0}$, sufficiently small positive backtracking stepsizes $\alpha > 0$ strictly
+increase `bgApproxMmSurrogate` on the singular Bernoulli-Gaussian mixture prior. -/
+theorem exists_pos_bgApproxMmSurrogate_lt_offGridGradAscentUpdate {P N : ℕ}
+    {lam ρ σeSq vPostB : ℝ} (hlam0 : 0 < lam) (hlam1 : lam ≤ 1)
+    (hρ : 0 < ρ) (hσ : 0 < σeSq) (hv : 0 < vPostB) (ζ : ℂ) (y : Fin P → ℂ)
+    (W : Matrix (Fin N) (Fin P) ℂ) (dBarRis : ℝ) (ωGrid Δφ : Fin N → ℝ)
+    (xPostB : Fin N → ℂ)
+    (hψ : ∃ n : Fin N, offGridGradVec σeSq y W dBarRis ωGrid Δφ xPostB vPostB n ≠ 0) :
+    let ψ := offGridGradVec σeSq y W dBarRis ωGrid Δφ xPostB vPostB
+    ∃ α0 > 0, ∀ α ∈ Set.Ioo 0 α0,
+      bgApproxMmSurrogate lam ζ ρ σeSq y
+          (W.conjTranspose * offGridSteeringMatrix dBarRis ωGrid Δφ) xPostB vPostB <
+        bgApproxMmSurrogate lam ζ ρ σeSq y
+          (W.conjTranspose *
+            offGridSteeringMatrix dBarRis ωGrid (offGridGradAscentUpdate Δφ α ψ))
+          xPostB vPostB := by
+  intro ψ
+  rcases exists_pos_gaussianSurrogateObj_lt_offGridGradAscentUpdate σeSq y W dBarRis ωGrid Δφ
+      xPostB vPostB hψ with ⟨α0, hα0, hgt⟩
+  refine ⟨α0, hα0, fun α hα ↦ ?_⟩
+  rw [bgApproxMmSurrogate_eq_const_add_gaussianSurrogateObj hlam0 hlam1 hρ hσ hv ζ y _ xPostB,
+    bgApproxMmSurrogate_eq_const_add_gaussianSurrogateObj hlam0 hlam1 hρ hσ hv ζ y _ xPostB]
+  linarith [hgt α hα]
+
 /-- One outer iteration of Algorithm 1 (Recurrent-OAMP, lines 3–12): runs `nInner` inner
 Module A/B passes at the current off-grid offset $\Delta\bm{\phi}$, extracts the Module B posterior
 state `modB = (xPostB, vPostB)` at $\Delta\bm{\phi}$, and updates $\Delta\bm{\phi}$ via Eq. (54)
 gradient ascent, returning `(xPriA, vPriA, ΔφNext, xPostB)` so `roampEstimatedChannel` pairs the
 updated offset with the `modB.1` computed prior to the gradient update (Algorithm 1 lines 11–14).
 -/
+@[nolint defsWithUnderscore]
 noncomputable def roampOuterStep {P N : ℕ} (lam σeSq ρ : ℝ) (ζ : ℂ)
     (W : Matrix (Fin N) (Fin P) ℂ) (y : Fin P → ℂ) (dBarRis : ℝ) (ωGrid : Fin N → ℝ)
     (nInner : ℕ) (αStep : ℝ) (xPriA : Fin N → ℂ) (vPriA : ℝ) (Δφ : Fin N → ℝ) :
@@ -829,6 +893,7 @@ theorem roampOuterStep_def {P N : ℕ} (lam σeSq ρ : ℝ) (ζ : ℂ)
 /-- Iterated Algorithm 1 outer R-OAMP loop starting from line 1 initialization
 $(\bm{0}, \lambda\rho, \bm{0})$ (paired with its Module B posterior mean at `Δφ = 0`), with
 per-iteration stepsize schedule `αSteps`. -/
+@[nolint defsWithUnderscore]
 noncomputable def roampOuterLoop {P N : ℕ} (lam σeSq ρ : ℝ) (ζ : ℂ)
     (W : Matrix (Fin N) (Fin P) ℂ) (y : Fin P → ℂ) (dBarRis : ℝ) (ωGrid : Fin N → ℝ)
     (nInner : ℕ) (αSteps : ℕ → ℝ) :
@@ -867,6 +932,7 @@ $\hat{\bm{h}} = \bm{A}(\Delta\bm{\phi}^{I_{\mathrm{out}}})\bm{x}_B^{\mathrm{post
 pairing the updated offset $\Delta\bm{\phi}^{I_{\mathrm{out}}}$ (`st.2.2.1`) with the Module B
 posterior mean $\bm{x}_B^{\mathrm{post}}$ (`st.2.2.2`) computed prior to the final gradient ascent
 step (line 11). -/
+@[nolint defsWithUnderscore]
 noncomputable def roampEstimatedChannel {P N : ℕ} (lam σeSq ρ : ℝ) (ζ : ℂ)
     (W : Matrix (Fin N) (Fin P) ℂ) (y : Fin P → ℂ) (dBarRis : ℝ) (ωGrid : Fin N → ℝ)
     (nOuter nInner : ℕ) (αSteps : ℕ → ℝ) : Fin N → ℂ :=

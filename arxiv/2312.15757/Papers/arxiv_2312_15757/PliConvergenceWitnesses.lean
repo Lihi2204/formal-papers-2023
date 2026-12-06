@@ -10,7 +10,7 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2312_15757.PliErrataWitnesses
+public import Papers.arxiv_2312_15757.DiscretePLI
 
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Tactic.FinCases
@@ -18,6 +18,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2312_15757.PliErrataWitnesses
 
 /-!
 # Section 4 PLI Convergence & Finite-`D` Errata Witnesses (`arXiv:2312.15757v1`)
@@ -396,7 +397,15 @@ theorem erratum_pliInnerStep_nonmonotone :
   let st' := pliInnerStep H 1 1 μ (1 / 2) (1 / 10) (1 / 80) (1 / 20) st
   have hst'_eq : st' = pliBasebandStep (pliAnalogStep 1 st₃) := by
     dsimp only [st', st₃]
-    rw [pliInnerStep_def, hZstep, hGammastep]
+    have hact : activeStreamCount
+        (pliBeamformerStep H μ (1 / 2) (1 / 10) (1 / 80) (1 / 20)
+          (pliGammaStep H 1 μ (pliZStep H 1 st))).sel = 2 := by
+      rw [hZstep, hGammastep]
+      change activeStreamCount st₃.sel = 2
+      rw [hsel3]
+      simp [sel₀, activeStreamCount_def]
+    rw [pliInnerStep_eq_fixed_of_eq H 1 1 μ (1 / 2) (1 / 10) (1 / 80) (1 / 20) st hact,
+      hZstep, hGammastep]
   have hP' : st'.P = Matrix.of ![![0, 2], ![0, 0], ![0, 0], ![0, 0]] := by
     have hq00 : nearestDoubleDiscretePhase 1 (Pc_exact 0 0) = 0 := by
       rw [show Pc_exact 0 0 = ((1460 / 16357 : ℝ) : ℂ) by simp [Pc_exact]]
@@ -568,7 +577,7 @@ private lemma zero_trap_pliInnerStep {mt mr Ts D : ℕ}
     (hw : st.W = 0) (hsel : st.sel = 0) :
     let st' := pliInnerStep H D σSq μ β pRF pA ξ st
     st'.Wbar = 0 ∧ st'.W = 0 ∧ st'.sel = 0 ∧ st'.rho = st.rho := by
-  rw [pliInnerStep_def]
+  dsimp only
   let st₁ := pliZStep H σSq st
   let st₂ := pliGammaStep H σSq μ st₁
   have hZ₁ : ∀ k : Fin 1, st₁.Z k = 0 := by
@@ -605,13 +614,24 @@ private lemma zero_trap_pliInnerStep {mt mr Ts D : ℕ}
     have hnonneg : 0 ≤ (1 - β) * (pRF + 2 * (mt : ℝ) * pA) :=
       mul_nonneg (sub_nonneg.mpr hβ) (by positivity)
     exact ite_eq_right_iff.mpr fun hlt ↦ absurd hlt (not_lt_of_ge hnonneg)
-  have hW' : (pliBasebandStep (pliAnalogStep D st₃)).W = 0 := by
+  have hle₃ : activeStreamCount st₃.sel ≤ Ts := by
+    rw [hsel₃, activeStreamCount_def]; simp
+  have hW' :
+      (pliDynamicBasebandStep (pliDynamicAnalogStep D st₃ hle₃) hle₃).W = 0 := by
     funext k
-    rw [pliBasebandStep_def]
-    dsimp only
     ext r j
-    rw [pliOptimalBasebandMatrix_apply, pliOptimalBasebandCol_def, pliAnalogStep_sel, hsel₃]
-    simp
+    have hW_step := pliDynamicBasebandStep_W (pliDynamicAnalogStep D st₃ hle₃) hle₃ k
+    rw [hW_step, pliDynamicBasebandMatrix_def, pliBasebandExtend_apply]
+    split_ifs with h
+    · have hact0 : activeStreamCount (pliDynamicAnalogStep D st₃ hle₃).sel = 0 := by
+        rw [show (pliDynamicAnalogStep D st₃ hle₃).sel = 0 from hsel₃, activeStreamCount_def]
+        simp
+      omega
+    · rfl
+  have hst'_eq : pliInnerStep H D σSq μ β pRF pA ξ st =
+      pliDynamicBasebandStep (pliDynamicAnalogStep D st₃ hle₃) hle₃ :=
+    pliInnerStep_eq_dynamic H D σSq μ β pRF pA ξ st hle₃
+  rw [hst'_eq]
   exact ⟨hW₃, hW', hsel₃, rfl⟩
 
 private lemma zero_trap_pliInnerLoop {mt mr Ts D : ℕ}
@@ -621,7 +641,9 @@ private lemma zero_trap_pliInnerLoop {mt mr Ts D : ℕ}
       st.W = 0 → st.sel = 0 →
       let st' := pliInnerLoop H D σSq μ β pRF pA ξ nInner st
       st'.W = 0 ∧ st'.sel = 0 ∧ (1 ≤ nInner → st'.Wbar = 0) ∧ st'.rho = st.rho
-  | 0, st, hw, hsel => ⟨hw, hsel, fun h ↦ by omega, rfl⟩
+  | 0, st, hw, hsel => by
+      dsimp only; rw [pliInnerLoop_zero]
+      exact ⟨hw, hsel, fun h ↦ by omega, rfl⟩
   | n + 1, st, hw, hsel => by
       rw [pliInnerLoop_succ]
       obtain ⟨hwbar1, hw1, hsel1, hρ1⟩ := zero_trap_pliInnerStep H hβ hpRF hpA st hw hsel
@@ -639,7 +661,9 @@ private lemma zero_trap_runPli {mt mr Ts D : ℕ}
       st.W = 0 → st.sel = 0 →
       let st' := runPli H D σSq μ β pRF pA ξ cBar nInner nOuter st
       st'.W = 0 ∧ st'.sel = 0 ∧ ((st.Wbar = 0 ∨ 1 ≤ nOuter) → st'.Wbar = 0)
-  | 0, st, hw, hsel => ⟨hw, hsel, fun h ↦ h.elim id (fun h0 ↦ by omega)⟩
+  | 0, st, hw, hsel => by
+      dsimp only; rw [runPli_zero]
+      exact ⟨hw, hsel, fun h ↦ h.elim id (fun h0 ↦ by omega)⟩
   | n + 1, st, hw, hsel => by
       rw [runPli_succ]
       obtain ⟨hw1, hsel1, hwbar1, _⟩ :=
@@ -1113,13 +1137,22 @@ private lemma erratum_alg3_trap_aux :
         rw [hw_t1]
         simp only [star_zero, zero_dotProduct, Complex.zero_re, mul_zero, sub_zero, zero_add]
         exact ite_eq_right_iff.mpr fun hlt ↦ by norm_num at hlt
-    have hW_t : (pliBasebandStep (pliAnalogStep 1 st₃)).W = 0 := by
-      funext k
-      rw [pliBasebandStep_def]
-      dsimp only
-      ext r j
-      rw [pliOptimalBasebandMatrix_apply, pliOptimalBasebandCol_def, pliAnalogStep_sel, hsel_t]
-      simp
+    have hle_t : activeStreamCount st₃.sel ≤ 2 := by
+      rw [hsel_t, activeStreamCount_def]; simp
+    have hW_t : (pliDynamicBasebandStep (pliDynamicAnalogStep 1 st₃ hle_t) hle_t).W = 0 := by
+      funext k; ext r j
+      have hW_step := pliDynamicBasebandStep_W (pliDynamicAnalogStep 1 st₃ hle_t) hle_t k
+      rw [hW_step, pliDynamicBasebandMatrix_def, pliBasebandExtend_apply]
+      split_ifs with h
+      · have hact0 : activeStreamCount (pliDynamicAnalogStep 1 st₃ hle_t).sel = 0 := by
+          rw [show (pliDynamicAnalogStep 1 st₃ hle_t).sel = 0 from hsel_t, activeStreamCount_def]
+          simp
+        omega
+      · rfl
+    have hstep1_eq : pliInnerStep H₃ 1 1 μ (1 / 2) (1 / 2) (1 / 16) 1 st_trap =
+        pliDynamicBasebandStep (pliDynamicAnalogStep 1 st₃ hle_t) hle_t :=
+      pliInnerStep_eq_dynamic H₃ 1 1 μ (1 / 2) (1 / 2) (1 / 16) 1 st_trap hle_t
+    rw [hstep1_eq]
     exact ⟨hW_t, hsel_t⟩
   refine ⟨hfeas_ref, hobj_ref, fun nInner nOuter hnI hnO ↦ ?_⟩
   obtain ⟨mI, rfl⟩ : ∃ m, nInner = m + 1 := ⟨nInner - 1, by omega⟩

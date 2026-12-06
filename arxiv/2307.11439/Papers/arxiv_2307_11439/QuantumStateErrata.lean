@@ -15,16 +15,16 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Erratum Refutations for Corollary `\label{MainAppl}`
+# Erratum Refutations for Corollary 1.5
 
-Standard-Lean-axioms disproofs of the two compiled errata in Corollary `\label{MainAppl}` of
+Standard-Lean-axioms disproofs of the two compiled errata in Corollary 1.5 of
 `arXiv:2307.11439v1`:
 
 1. `not_mainAppl_S3_literal_factor`: with the literal factor $2\sqrt{(2k)!\,k!\,(c + \Re c')}$
    at `tensor-hyper.tex:186, 599` (instead of $\sqrt{(2k)!\,k!\,2(c + \Re c')}$ at `605`), the
    limiting second moment at $k = 1$ for real Ginibre $(1, 1)$ is $1/2 \ne 1$, refuting weak
    convergence to `dilutedSCMeasure 1`.
-2. `not_mainAppl_c_add_re_eq_zero`: Corollary `\label{MainAppl}` omits $c + \Re c' > 0$; taking
+2. `not_mainAppl_c_add_re_eq_zero`: Corollary 1.5 omits $c + \Re c' > 0$; taking
    $i M_N^{\mathrm{real}}$ with parameter $(1, -1)$ gives $c + \Re c' = 0$, vanishing literal
    normalization, and empirical spectral measure $\delta_0 \ne \text{dilutedSCMeasure}\,k$.
 
@@ -32,11 +32,11 @@ Standard-Lean-axioms disproofs of the two compiled errata in Corollary `\label{M
 
 - `not_mainAppl_S3_literal_factor`: refutation of the literal factor in $S_{3,N}$.
 - `iRealGinibreTensor`, `isRandomTensorModel_iRealGinibre`, `not_mainAppl_c_add_re_eq_zero`:
-  refutation of Corollary `\label{MainAppl}` item 2 when $c + \Re c' = 0$.
+  refutation of Corollary 1.5 item 2 when $c + \Re c' = 0$.
 
 ## Source correspondence
 
-Disproves the literal unpositivity / prefactor versions of Corollary `\label{MainAppl}` item 2 in
+Disproves the literal unpositivity / prefactor versions of Corollary 1.5 item 2 in
 `arXiv:2307.11439v1` (`tensor-hyper.tex:186, 599`).
 
 ## Formalization Notes
@@ -70,7 +70,7 @@ private lemma integral_bcfMinSq16_dilutedSC (k : ℕ) :
   rw [integral_congr_ae hae, show (2 : ℕ) = 2 * 1 by rfl,
     integral_pow_two_mul_dilutedSCMeasure k 1 le_rfl, catalan_one, Nat.cast_one, mul_one]
 
-/-- Disproof of the literal `2 * √(...)` normalization in Corollary `\label{MainAppl}`
+/-- Disproof of the literal `2 * √(...)` normalization in Corollary 1.5
 (`tensor-hyper.tex:186` and `599`): for `k = 1` and real Ginibre (`c = 1`, `c' = 1`),
 `hermSymTensorMatLiteral` has limiting second moment `1 / 2 ≠ 1`, refuting weak convergence
 to `dilutedSCMeasure 1`. -/
@@ -320,7 +320,7 @@ theorem isRandomTensorModel_iRealGinibre {k : ℕ} (hk : 1 ≤ k) :
           ring
         · simp [hN] }
 
-/-- Disproof of Corollary `\label{MainAppl}` item 2 when $c + \Re c' = 0$: for every $k \ge 1$,
+/-- Disproof of Corollary 1.5 item 2 when $c + \Re c' = 0$: for every $k \ge 1$,
 `iRealGinibreTensor k` satisfies `IsRandomTensorModel` with parameter `(1, -1)`, so
 $c + \Re c' = 0$, the literal normalization vanishes, `hermSymTensorMatLiteral = 0`, and its
 averaged empirical spectral measure is $\delta_0 \ne \text{dilutedSCMeasure}\,k$. -/

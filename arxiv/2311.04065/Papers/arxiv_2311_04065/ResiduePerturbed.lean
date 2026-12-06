@@ -18,7 +18,7 @@ import Mathlib.Topology.Order.IntermediateValue
 /-!
 # Perturbed Residue Bounds and Root Existence
 
-Formalizes the parameter-perturbation content of Lemma 4.1 in Halic
+Formalizes the parameter-perturbation content of Lemma 4.2 in Halic
 (`arXiv:2311.04065`), establishing uniform sign separation and intermediate root existence for
 `R(s⁻¹, q, C, ε) = r` across `s ∈ (0, 1]`, `|q - 1| ≤ s⁴ / 200`, `|1 - C| ≤ s³ / 10`, and
 `|r| ≤ 1 / 2`.
@@ -34,8 +34,7 @@ Formalizes the parameter-perturbation content of Lemma 4.1 in Halic
 
 ## Source correspondence
 
-* `heat-arxiv.tex`, Section 4.2, Lemma 4.1 (`\label{lm:es}`, lines
-  1073–1090).
+* `heat-arxiv.tex`, Section 4.2, Lemma 4.2 (lines 1073–1090).
 
 ## Formalization Notes
 
@@ -818,7 +817,7 @@ theorem lemma_es_perturbed_upper {s q C : ℝ} (hs : s ∈ Ioc 0 1)
   have hq_err := (abs_le.mp (residueFunc_q_pert_abs_le (C := C) hs hq hε_lo hε_hi)).2
   linarith only [hanti, hbase, hq_err]
 
-/-- **Lemma 4.1 (`\label{lm:es}`, perturbed parameters)**: for every `s ∈ (0, 1]`,
+/-- **Lemma 4.2 (perturbed parameters)**: for every `s ∈ (0, 1]`,
 `|q - 1| ≤ s⁴ / 200`, `|1 - C| ≤ s³ / 10`, and target residue `r ∈ [-1 / 2, 1 / 2]`, there exists
 `ε ∈ (epsTildeMinus s, epsTildePlus s)` solving `residueFunc s⁻¹ q C ε = r`. -/
 theorem exists_root_residueFunc_perturbed_mem_Ioo {s q C r : ℝ} (hs : s ∈ Ioc 0 1)

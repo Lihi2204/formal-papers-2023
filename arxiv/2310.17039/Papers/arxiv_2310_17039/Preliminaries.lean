@@ -10,10 +10,12 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.Orthogonality
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Complex
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.Basic
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.Orthogonality
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Complex
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
@@ -22,28 +24,27 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 # Preliminaries on Chebyshev Polynomials and Trigonometric Sums
 
 This module formalizes the preliminary identities on Chebyshev polynomials of the first kind
-$T_k$ and finite trigonometric sums from Section 2 (`\label{sec:prelim}`) and Section 6 of
+$T_k$ and finite trigonometric sums from Section 2 and Section 6 of
 Javier Chico Vázquez and Andrew J. Horning,
 *The limiting distribution of a random variable transformed by Chebyshev Polynomials*
 (`arXiv:2310.17039`).
 
 ## Main declarations
 
-- `Papers.«arxiv-2310.17039».chebyshevT_eq_cos_arccos`: trigonometric representation
-  $T_k(x) = \cos(k \arccos x)$ on $[-1, 1]$ (`\label{eq:cheb_poly}`).
-- `Papers.«arxiv-2310.17039».chebyshevT_orthogonal`: orthogonality of $T_k$ and $T_l$ on $[-1, 1]$
-  with respect to $(1 - x^2)^{-1/2}$ for $k \neq l$.
-- `Papers.«arxiv-2310.17039».integral_chebyshevT_Icc`: closed-form evaluation of
-  $\int_{-1}^1 T_k(x)\,dx$ (`\label{eq:cheby_integral}`).
-- `Papers.«arxiv-2310.17039».sum_cos_eq` and `Papers.«arxiv-2310.17039».sum_sin_eq`: finite cosine
-  and sine summation identities (`\label{eq:sum_sines}`).
-- `Papers.«arxiv-2310.17039».chebyshevT_three_term_recurrence`: three-term recurrence
-  $T_{k+1}(x) = 2 x T_k(x) - T_{k-1}(x)$.
+- `Papers.arxiv_2310_17039.chebyshevT_eq_cos_arccos`: trigonometric representation
+  $T_k(x) = \cos(k \arccos x)$ on $[-1, 1]$ (Eq. (2.1)).
+- `Papers.arxiv_2310_17039.chebyshevT_orthogonal`: orthogonality of $T_k$ and $T_l$ on $[-1, 1]$
+  with respect to $(1 - x^2)^{-1/2}$ for $k \neq l$ (Eq. (2.2)).
+- `Papers.arxiv_2310_17039.integral_chebyshevT_Icc`: closed-form evaluation of
+  $\int_{-1}^1 T_k(x)\,dx$ (Eq. (2.3)).
+- `Papers.arxiv_2310_17039.sum_cos_eq` and `Papers.arxiv_2310_17039.sum_sin_eq`: finite cosine
+  and sine summation identities (Eq. (2.4)).
+- `Papers.arxiv_2310_17039.chebyshevT_three_term_recurrence`: three-term recurrence
+  $T_{k+1}(x) = 2 x T_k(x) - T_{k-1}(x)$ (Eq. (6.1)).
 
 ## Source correspondence
 
-- `main.tex`, Section 2 (`\label{sec:prelim}`), Eqs.
-  `\label{eq:cheb_poly}`, `\label{eq:cheby_integral}`, `\label{eq:sum_sines}`, and Section 6.
+- `main.tex`, Section 2 (Eqs. (2.1), (2.2), (2.3), (2.4)) and Section 6 (Eq. (6.1)).
 -/
 
 namespace Papers.arxiv_2310_17039
@@ -53,7 +54,7 @@ open MeasureTheory Polynomial.Chebyshev Real Set Finset
 public section
 
 /-- Trigonometric representation of Chebyshev polynomials of the first kind on `[-1, 1]`:
-`T_k(x) = cos(k * arccos x)` (`\label{eq:cheb_poly}`). -/
+`T_k(x) = cos(k * arccos x)` (Eq. (2.1)). -/
 theorem chebyshevT_eq_cos_arccos (k : ℕ) {x : ℝ} (hx : x ∈ Icc (-1 : ℝ) 1) :
     (T ℝ k).eval x = Real.cos ((k : ℝ) * Real.arccos x) := by
   have hcos : Real.cos (Real.arccos x) = x := Real.cos_arccos hx.1 hx.2
@@ -146,7 +147,7 @@ private lemma integral_cos_mul_sin_zero_pi (k : ℕ) :
     field_simp
     ring
 
-/-- Integral of the `k`-th Chebyshev polynomial over `[-1, 1]` (`\label{eq:cheby_integral}`). -/
+/-- Integral of the `k`-th Chebyshev polynomial over `[-1, 1]` (Eq. (2.3)). -/
 theorem integral_chebyshevT_Icc (k : ℕ) :
     ∫ x in (-1 : ℝ)..1, (T ℝ k).eval x =
       if k = 1 then 0 else ((-1 : ℝ) ^ k + 1) / (1 - (k : ℝ) ^ 2) := by
@@ -181,7 +182,7 @@ private lemma not_exists_mul_two_pi_of_sin_half_ne_zero {x : ℝ} (hx : Real.sin
   have : (k : ℝ) * (2 * Real.pi) / 2 = (k : ℝ) * Real.pi := by ring
   rw [this, Real.sin_int_mul_pi]
 
-/-- Finite cosine summation identity (`\label{eq:sum_sines}`):
+/-- Finite cosine summation identity (Eq. (2.4)):
 `∑_{j=1}^n cos(j x) = sin(n x / 2) * cos((n + 1) x / 2) / sin(x / 2)` when `sin(x / 2) ≠ 0`. -/
 theorem sum_cos_eq (n : ℕ) {x : ℝ} (hx : Real.sin (x / 2) ≠ 0) :
     ∑ j ∈ Finset.Icc (1 : ℕ) n, Real.cos ((j : ℝ) * x) =
@@ -204,7 +205,7 @@ theorem sum_cos_eq (n : ℕ) {x : ℝ} (hx : Real.sin (x / 2) ≠ 0) :
   congr 1
   ring
 
-/-- Finite sine summation identity (`\label{eq:sum_sines}`):
+/-- Finite sine summation identity (Eq. (2.4)):
 `∑_{j=1}^n sin(j x) = sin(n x / 2) * sin((n + 1) x / 2) / sin(x / 2)` when `sin(x / 2) ≠ 0`. -/
 theorem sum_sin_eq (n : ℕ) {x : ℝ} (hx : Real.sin (x / 2) ≠ 0) :
     ∑ j ∈ Finset.Icc (1 : ℕ) n, Real.sin ((j : ℝ) * x) =

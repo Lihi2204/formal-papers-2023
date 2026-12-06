@@ -59,17 +59,17 @@ standard Lean axioms, building on `TriangleCrown` ($F_k$ and Lemma 3.2):
   * Theorem 3.3: `sierpinskiCycleThreeMap`,
     `sierpinskiCycleThreeMap_shift_ne`, `sierpinskiProdCycleThreeIsoTriangleCrown`,
     `sierpinskiMetricDim_cycleGraph_three`.
-  * Figure 1 (`\label{fig:Case-5}`, $C_5 \otimes_{f_5} C_3$):
+  * Figure 1 (`main.tex:648-650`, $C_5 \otimes_{f_5} C_3$):
     `upperSierpinskiMetricDim_cycleGraph_five_three`, `sierpinskiMetricDim_cycleGraph_five_three`,
     `metricDim_sierpinskiProd_cycleGraph_five_three`.
 
 ## Formalization Notes
 
-* None for Theorems 3.1 and 3.3 (see `TriangleCrown` for minor intermediate index-notation notes in
-  `\label{lem:all-distances-in-Fk}`).
+* None for Theorems 3.1 (`main.tex:399-402`) and 3.3 (`main.tex:448-451`) (see `TriangleCrown`
+  for minor intermediate index-notation notes in Lemma 3.2 at `main.tex:419-446`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2309_15196
 
@@ -428,7 +428,7 @@ metric dimension $\dim_{\mathrm{S}}(C_n, C_3) = 2$ for every $n \ge 3$:
 * for even $n$: $(0, 0, 1, 1, 2, 2, 1, 1, \dots)$;
 * for odd $n$: $(0, 1, 2)$ followed by period-$4$ blocks of $(2, 0, 1, 2)$ (truncated to $(2, 0)$
   when $n \equiv 1 \pmod 4$). -/
-def sierpinskiCycleThreeMap (n : ℕ) (i : Fin n) : Fin 3 :=
+@[expose, nolint defsWithUnderscore] def sierpinskiCycleThreeMap (n : ℕ) (i : Fin n) : Fin 3 :=
   if n % 2 = 0 then
     if i.1 < 2 then 0 else if ((i.1 - 2) / 2) % 2 = 0 then 1 else 2
   else
@@ -575,6 +575,7 @@ private lemma cycleThreeCrownMap_adj_iff {n : ℕ} [NeZero n] [NeZero (2 * n)] (
 
 /-- Whenever `f (i + 1) ≠ f (i - 1)` for every `i : Fin n` (`n ≥ 3`), the Sierpiński product
 `sierpinskiProd (cycleGraph n) (cycleGraph 3) f` is isomorphic to `triangleCrownGraph n` ($F_n$). -/
+@[nolint defsWithUnderscore]
 def sierpinskiProdCycleThreeIsoTriangleCrown {n : ℕ} [NeZero n] (hn : 3 ≤ n)
     (f : Fin n → Fin 3) (hf : ∀ i : Fin n, f (i + 1) ≠ f (i - 1)) :
     sierpinskiProd (cycleGraph n) (cycleGraph 3) f ≃g triangleCrownGraph n where

@@ -103,7 +103,7 @@ an extraneous `h₀` factor. Without `h₀`, `(F, T) = \nabla U` and the equilib
 `\partial F_{\mathrm{lit}}/\partial(\delta u)|_0 < 26835`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2303_04323
 
@@ -274,7 +274,7 @@ namespace TrussCellParams
 section Params
 
 /-- Physical admissibility: admissible geometry, positive `m, j`, and nonnegative stiffnesses. -/
-def Admissible (p : TrussCellParams) : Prop :=
+@[expose] def Admissible (p : TrussCellParams) : Prop :=
   p.design.Admissible ∧ 0 < p.mass ∧ 0 < p.inertia ∧ 0 ≤ p.ka ∧ 0 ≤ p.kb ∧ 0 ≤ p.kpsi
 theorem Admissible.design_admissible {p : TrussCellParams} (hp : p.Admissible) :
     p.design.Admissible := hp.1
@@ -287,7 +287,7 @@ theorem Admissible.kpsi_nonneg {p : TrussCellParams} (hp : p.Admissible) : 0 ≤
 
 /-- Strict stiffness and equilibrium regularity: admissible cell with positive `k_a, k_b, k_\Psi`
 and nonzero equilibrium inward projection. -/
-def StrictStiff (p : TrussCellParams) : Prop :=
+@[expose] def StrictStiff (p : TrussCellParams) : Prop :=
   p.Admissible ∧ 0 < p.ka ∧ 0 < p.kb ∧ 0 < p.kpsi ∧ p.design.inwardProjection 0 ≠ 0
 theorem StrictStiff.admissible {p : TrussCellParams} (hp : p.StrictStiff) : p.Admissible := hp.1
 theorem StrictStiff.ka_pos {p : TrussCellParams} (hp : p.StrictStiff) : 0 < p.ka := hp.2.1
@@ -297,7 +297,7 @@ theorem StrictStiff.inwardProjection_zero_ne_zero {p : TrussCellParams} (hp : p.
     p.design.inwardProjection 0 ≠ 0 := hp.2.2.2.2
 
 /-- Physical opposite-chirality mirror cell reflecting `design` and swapping `(k_a, k_b)`. -/
-def mirror (p : TrussCellParams) : TrussCellParams :=
+@[expose] def mirror (p : TrussCellParams) : TrussCellParams :=
   ⟨p.design.mirror, p.mass, p.inertia, p.kb, p.ka, p.kpsi⟩
 
 @[simp] theorem mirror_design (p : TrussCellParams) : p.mirror.design = p.design.mirror := rfl
@@ -306,7 +306,8 @@ def mirror (p : TrussCellParams) : TrussCellParams :=
 @[simp] theorem mirror_ka (p : TrussCellParams) : p.mirror.ka = p.kb := rfl
 @[simp] theorem mirror_kb (p : TrussCellParams) : p.mirror.kb = p.ka := rfl
 @[simp] theorem mirror_kpsi (p : TrussCellParams) : p.mirror.kpsi = p.kpsi := rfl
-@[simp] theorem mirror_mirror (p : TrussCellParams) : p.mirror.mirror = p := by ext <;> simp
+@[simp] theorem mirror_mirror (p : TrussCellParams) : p.mirror.mirror = p := by
+  have _ := p.ka; ext <;> simp
 
 @[simp] theorem admissible_mirror_iff (p : TrussCellParams) :
     p.mirror.Admissible ↔ p.Admissible := by
@@ -326,7 +327,7 @@ section PotentialAndForce
 
 /-- Elastic potential energy `U(δu, δφ)` summed over `N` `a`-creases, `N` `b`-creases, and `2 N`
 folding hinges. -/
-noncomputable def potentialEnergy (p : TrussCellParams) (δu δφ : ℝ) : ℝ :=
+@[expose] noncomputable def potentialEnergy (p : TrussCellParams) (δu δφ : ℝ) : ℝ :=
   (1 / 2 : ℝ) * p.design.numVertices * p.ka *
       (p.design.creaseLengthA δu δφ - p.design.creaseLengthA 0 0) ^ 2 +
     (1 / 2 : ℝ) * p.design.numVertices * p.kb *
@@ -335,7 +336,7 @@ noncomputable def potentialEnergy (p : TrussCellParams) (δu δφ : ℝ) : ℝ :
       (p.design.foldingAngle δu δφ - p.design.foldingAngle 0 0) ^ 2
 
 @[simp] theorem potentialEnergy_zero (p : TrussCellParams) : p.potentialEnergy 0 0 = 0 := by
-  simp [potentialEnergy]
+  have _ := p.ka; simp [potentialEnergy]
 theorem potentialEnergy_nonneg (p : TrussCellParams) (hp : p.Admissible) (δu δφ : ℝ) :
     0 ≤ p.potentialEnergy δu δφ := by
   have hka := hp.ka_nonneg; have hkb := hp.kb_nonneg; have hkpsi := hp.kpsi_nonneg
@@ -358,7 +359,7 @@ private lemma mirror_zero_eq (d : KreslingDesign) :
   ring
 
 /-- Physically consistent axial restoring force `F(δu, δφ) = ∂U/∂(δu)`. -/
-noncomputable def restoringForce (p : TrussCellParams) (δu δφ : ℝ) : ℝ :=
+@[expose] noncomputable def restoringForce (p : TrussCellParams) (δu δφ : ℝ) : ℝ :=
   p.ka * p.design.numVertices * (δu - p.design.initialHeight) *
       (1 - p.design.creaseLengthA 0 0 / p.design.creaseLengthA δu δφ) +
     p.kb * p.design.numVertices * (δu - p.design.initialHeight) *
@@ -370,7 +371,7 @@ noncomputable def restoringForce (p : TrussCellParams) (δu δφ : ℝ) : ℝ :=
         Real.cos (δφ + p.design.initialTwist)) ^ 2 + (p.design.initialHeight - δu) ^ 2)
 
 /-- Physically consistent rotational restoring torque `T(δu, δφ) = ∂U/∂(δφ)`. -/
-noncomputable def restoringTorque (p : TrussCellParams) (δu δφ : ℝ) : ℝ :=
+@[expose] noncomputable def restoringTorque (p : TrussCellParams) (δu δφ : ℝ) : ℝ :=
   p.ka * p.design.numVertices * p.design.radius ^ 2 *
       Real.sin (δφ + p.design.initialTwist - Real.pi / p.design.numVertices) *
       (1 - p.design.creaseLengthA 0 0 / p.design.creaseLengthA δu δφ) +
@@ -384,7 +385,7 @@ noncomputable def restoringTorque (p : TrussCellParams) (δu δφ : ℝ) : ℝ :
         Real.cos (δφ + p.design.initialTwist)) ^ 2 + (p.design.initialHeight - δu) ^ 2)
 
 /-- Literal manuscript axial restoring force expression (with extraneous `h₀` factor). -/
-noncomputable def restoringForceLiteral (p : TrussCellParams) (δu δφ : ℝ) : ℝ :=
+@[expose] noncomputable def restoringForceLiteral (p : TrussCellParams) (δu δφ : ℝ) : ℝ :=
   p.ka * p.design.numVertices * (δu - p.design.initialHeight) *
       (1 - p.design.creaseLengthA 0 0 / p.design.creaseLengthA δu δφ) +
     p.kb * p.design.numVertices * (δu - p.design.initialHeight) *
@@ -396,7 +397,7 @@ noncomputable def restoringForceLiteral (p : TrussCellParams) (δu δφ : ℝ) :
         Real.cos (δφ + p.design.initialTwist)) ^ 2 + (p.design.initialHeight - δu) ^ 2)
 
 /-- Literal manuscript rotational restoring torque expression (with extraneous `h₀` factor). -/
-noncomputable def restoringTorqueLiteral (p : TrussCellParams) (δu δφ : ℝ) : ℝ :=
+@[expose] noncomputable def restoringTorqueLiteral (p : TrussCellParams) (δu δφ : ℝ) : ℝ :=
   p.ka * p.design.numVertices * p.design.radius ^ 2 *
       Real.sin (δφ + p.design.initialTwist - Real.pi / p.design.numVertices) *
       (1 - p.design.creaseLengthA 0 0 / p.design.creaseLengthA δu δφ) +
@@ -411,11 +412,13 @@ noncomputable def restoringTorqueLiteral (p : TrussCellParams) (δu δφ : ℝ) 
 
 @[simp] theorem restoringForce_zero (p : TrussCellParams)
     (ha : 0 < p.design.creaseLengthA 0 0) (hb : 0 < p.design.creaseLengthB 0 0) :
-    p.restoringForce 0 0 = 0 := by simp [restoringForce, div_self ha.ne', div_self hb.ne']
+    p.restoringForce 0 0 = 0 := by
+  have _ := p.ka; simp [restoringForce, div_self ha.ne', div_self hb.ne']
 
 @[simp] theorem restoringTorque_zero (p : TrussCellParams)
     (ha : 0 < p.design.creaseLengthA 0 0) (hb : 0 < p.design.creaseLengthB 0 0) :
-    p.restoringTorque 0 0 = 0 := by simp [restoringTorque, div_self ha.ne', div_self hb.ne']
+    p.restoringTorque 0 0 = 0 := by
+  have _ := p.ka; simp [restoringTorque, div_self ha.ne', div_self hb.ne']
 
 @[simp] theorem restoringForce_mirror (p : TrussCellParams) (δu δφ : ℝ) :
     p.mirror.restoringForce δu (-δφ) = p.restoringForce δu δφ := by
@@ -499,7 +502,7 @@ section ChainDynamics
 
 /-- Coupled nonlinear equations of motion (Eqs. 12–13) for a fixed-end chain of `M` Kresling cells
 connecting `M + 1` separators. -/
-def IsTrussChainMotion {M : ℕ} (cell : Fin M → TrussCellParams)
+@[expose] def IsTrussChainMotion {M : ℕ} (cell : Fin M → TrussCellParams)
     (mass inertia : Fin (M + 1) → ℝ) (u φ uDot φDot uDDot φDDot : Fin (M + 1) → ℝ → ℝ) : Prop :=
   (∀ k t, HasDerivAt (u k) (uDot k t) t) ∧ (∀ k t, HasDerivAt (φ k) (φDot k t) t) ∧
     (∀ k t, HasDerivAt (uDot k) (uDDot k t) t) ∧ (∀ k t, HasDerivAt (φDot k) (φDDot k t) t) ∧
@@ -519,7 +522,7 @@ def IsTrussChainMotion {M : ℕ} (cell : Fin M → TrussCellParams)
             (φ kPrev.castSucc t - φ kPrev.succ t) = 0
 
 /-- Total mechanical energy of an `M`-cell Kresling origami chain at time `t`. -/
-noncomputable def totalMechanicalEnergy {M : ℕ} (cell : Fin M → TrussCellParams)
+@[expose] noncomputable def totalMechanicalEnergy {M : ℕ} (cell : Fin M → TrussCellParams)
     (mass inertia : Fin (M + 1) → ℝ) (u φ uDot φDot : Fin (M + 1) → ℝ → ℝ) (t : ℝ) : ℝ :=
   (1 / 2 : ℝ) * ∑ k : Fin (M + 1), (mass k * uDot k t ^ 2 + inertia k * φDot k t ^ 2) +
     ∑ i : Fin M, (cell i).potentialEnergy
@@ -659,19 +662,19 @@ section Sensitivities
 
 /-- Equilibrium gradient `(\partial a/\partial(\delta u), \partial a/\partial(\delta\phi))` at
 `(0, 0)`. -/
-noncomputable def gradA₀ (d : KreslingDesign) : Fin 2 → ℝ :=
+@[expose] noncomputable def gradA₀ (d : KreslingDesign) : Fin 2 → ℝ :=
   ![-d.initialHeight / d.creaseLengthA 0 0,
     d.radius ^ 2 * Real.sin (d.initialTwist - Real.pi / d.numVertices) / d.creaseLengthA 0 0]
 
 /-- Equilibrium gradient `(\partial b/\partial(\delta u), \partial b/\partial(\delta\phi))` at
 `(0, 0)`. -/
-noncomputable def gradB₀ (d : KreslingDesign) : Fin 2 → ℝ :=
+@[expose] noncomputable def gradB₀ (d : KreslingDesign) : Fin 2 → ℝ :=
   ![-d.initialHeight / d.creaseLengthB 0 0,
     d.radius ^ 2 * Real.sin (d.initialTwist + Real.pi / d.numVertices) / d.creaseLengthB 0 0]
 
 /-- Equilibrium gradient `(\partial \Psi/\partial(\delta u), \partial \Psi/\partial(\delta\phi))`
 at `(0, 0)`. -/
-noncomputable def gradPsi₀ (d : KreslingDesign) : Fin 2 → ℝ :=
+@[expose] noncomputable def gradPsi₀ (d : KreslingDesign) : Fin 2 → ℝ :=
   ![-d.inwardProjection 0 / (d.inwardProjection 0 ^ 2 + d.initialHeight ^ 2),
     -d.radius * Real.sin d.initialTwist * d.initialHeight /
       (d.inwardProjection 0 ^ 2 + d.initialHeight ^ 2)]
@@ -766,25 +769,25 @@ namespace TrussCellParams
 section Stiffness
 
 /-- Linearized axial-axial stiffness entry `\alpha_{11}` of the equilibrium Hessian. -/
-noncomputable def stiffnessCoeff11 (p : TrussCellParams) : ℝ :=
+@[expose] noncomputable def stiffnessCoeff11 (p : TrussCellParams) : ℝ :=
   p.design.numVertices * p.ka * p.design.gradA₀ 0 ^ 2 +
     p.design.numVertices * p.kb * p.design.gradB₀ 0 ^ 2 +
     2 * p.design.numVertices * p.kpsi * p.design.gradPsi₀ 0 ^ 2
 
 /-- Linearized axial-rotational coupling stiffness entry `\alpha_{12} = \alpha_{21}`. -/
-noncomputable def stiffnessCoeff12 (p : TrussCellParams) : ℝ :=
+@[expose] noncomputable def stiffnessCoeff12 (p : TrussCellParams) : ℝ :=
   p.design.numVertices * p.ka * p.design.gradA₀ 0 * p.design.gradA₀ 1 +
     p.design.numVertices * p.kb * p.design.gradB₀ 0 * p.design.gradB₀ 1 +
     2 * p.design.numVertices * p.kpsi * p.design.gradPsi₀ 0 * p.design.gradPsi₀ 1
 
 /-- Linearized rotational-rotational stiffness entry `\alpha_{22}` of the equilibrium Hessian. -/
-noncomputable def stiffnessCoeff22 (p : TrussCellParams) : ℝ :=
+@[expose] noncomputable def stiffnessCoeff22 (p : TrussCellParams) : ℝ :=
   p.design.numVertices * p.ka * p.design.gradA₀ 1 ^ 2 +
     p.design.numVertices * p.kb * p.design.gradB₀ 1 ^ 2 +
     2 * p.design.numVertices * p.kpsi * p.design.gradPsi₀ 1 ^ 2
 
 /-- The `2 x 2` equilibrium Hessian stiffness matrix `K = \nabla^2 U(0, 0)`. -/
-noncomputable def stiffnessMatrix (p : TrussCellParams) : Matrix (Fin 2) (Fin 2) ℝ :=
+@[expose] noncomputable def stiffnessMatrix (p : TrussCellParams) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦
     if i = 0 then (if j = 0 then p.stiffnessCoeff11 else p.stiffnessCoeff12)
     else (if j = 0 then p.stiffnessCoeff12 else p.stiffnessCoeff22)
@@ -805,13 +808,13 @@ theorem stiffnessMatrix_eq_vecMulVec (p : TrussCellParams) :
         ((p.design.numVertices : ℝ) * p.kb) • Matrix.vecMulVec p.design.gradB₀ p.design.gradB₀ +
         (2 * (p.design.numVertices : ℝ) * p.kpsi) •
           Matrix.vecMulVec p.design.gradPsi₀ p.design.gradPsi₀ := by
-  ext i j; fin_cases i <;> fin_cases j <;>
+  have _ := p.ka; ext i j; fin_cases i <;> fin_cases j <;>
     simp [stiffnessMatrix, stiffnessCoeff11, stiffnessCoeff12, stiffnessCoeff22,
       Matrix.vecMulVec, sq] <;> ring
 
 /-- Symmetry of the `2 x 2` stiffness matrix (`\alpha_{12} = \alpha_{21}`). -/
 theorem stiffnessMatrix_isHermitian (p : TrussCellParams) : p.stiffnessMatrix.IsHermitian := by
-  ext i j; fin_cases i <;> fin_cases j <;> simp
+  have _ := p.ka; ext i j; fin_cases i <;> fin_cases j <;> simp
 
 private lemma smul_vecMulVec_posSemidef {c : ℝ} (hc : 0 ≤ c) (v : Fin 2 → ℝ) :
     (c • Matrix.vecMulVec v v).PosSemidef := by
@@ -1043,20 +1046,20 @@ end Stiffness
 section LinearizedForces
 
 /-- Linearized axial force `L_F(δu, δφ) = \alpha_{11} δu + \alpha_{12} δφ`. -/
-noncomputable def linearForce (p : TrussCellParams) (δu δφ : ℝ) : ℝ :=
+@[expose] noncomputable def linearForce (p : TrussCellParams) (δu δφ : ℝ) : ℝ :=
   p.stiffnessCoeff11 * δu + p.stiffnessCoeff12 * δφ
 
 /-- Linearized rotational torque `L_T(δu, δφ) = \alpha_{12} δu + \alpha_{22} δφ`. -/
-noncomputable def linearTorque (p : TrussCellParams) (δu δφ : ℝ) : ℝ :=
+@[expose] noncomputable def linearTorque (p : TrussCellParams) (δu δφ : ℝ) : ℝ :=
   p.stiffnessCoeff12 * δu + p.stiffnessCoeff22 * δφ
 
 @[simp] theorem linearForce_mirror (p : TrussCellParams) (δu δφ : ℝ) :
     p.mirror.linearForce δu δφ = p.stiffnessCoeff11 * δu - p.stiffnessCoeff12 * δφ := by
-  simp [linearForce, sub_eq_add_neg]
+  simp [linearForce, stiffnessCoeff11_mirror p, stiffnessCoeff12_mirror p, sub_eq_add_neg]
 
 @[simp] theorem linearTorque_mirror (p : TrussCellParams) (δu δφ : ℝ) :
     p.mirror.linearTorque δu δφ = -p.stiffnessCoeff12 * δu + p.stiffnessCoeff22 * δφ := by
-  simp [linearTorque]
+  simp [linearTorque, stiffnessCoeff12_mirror p, stiffnessCoeff22_mirror p]
 end LinearizedForces
 end TrussCellParams
 
@@ -1100,7 +1103,7 @@ end LinearizedUnitCell
 section PaperTrussInstance
 
 /-- Concrete truss cell parameters from Appendix A, Tables I and II. -/
-noncomputable def paperTrussCell : TrussCellParams :=
+@[expose] noncomputable def paperTrussCell : TrussCellParams :=
   ⟨chainCellDesign, 588 / 10000, 677 / 10000000, 6055, 3743, 7277 / 1000000⟩
 theorem admissible_paperTrussCell : paperTrussCell.Admissible :=
   ⟨admissible_chainCellDesign, by norm_num [paperTrussCell], by norm_num [paperTrussCell],

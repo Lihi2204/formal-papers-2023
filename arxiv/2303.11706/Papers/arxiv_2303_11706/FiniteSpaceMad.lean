@@ -71,6 +71,7 @@ section FiniteSpaceBound
 /-- Maximum pointwise relative density difference
 $\max_\omega \frac{|P(\{\omega\}) - Q(\{\omega\})|}{\max(P(\{\omega\}), Q(\{\omega\}))}$ on a
 finite measurable space (with `0 / 0 = 0`, and `0` on an empty space). -/
+@[nolint defsWithUnderscore]
 noncomputable def finiteMaxRelRatio {Ω : Type*} [Fintype Ω] [MeasurableSpace Ω]
     (P Q : Measure Ω) : ℝ :=
   if h : (Finset.univ : Finset Ω).Nonempty then

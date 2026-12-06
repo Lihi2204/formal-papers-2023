@@ -21,6 +21,10 @@ definitions and proofs formalized in `Papers.arxiv_2312_02477`.
    - **Note**: Removing $m - y$ stones from the first pile changes the first coordinate rather than the second, producing $(x - (m - y), y) = ((2s + 1) \cdot 2^n - 1 + y, y)$, which lies in `gBlock s n ⊆ gSet s` since $0 \le y < m \le (2s + 1) \cdot 2^n - 1$. By contrast, $(x, m)$ is never reachable from $(x, y)$ when $y < m$.
    - **Machine-checked witness and repair**: `Papers.arxiv_2312_02477.not_adj_of_fst_eq_snd_lt` and `Papers.arxiv_2312_02477.lemma13_case_ii_counterexample_target` verify that $(x, m)$ is unreachable from $(x, y)$ for $y < m$ (specifically $(2, 1)$ from $(2, 0)$), while $(1, 0) \in \mathcal{G}_{0,1} \subseteq \mathcal{G}_0$ (`gBlock 0 1 ⊆ gSet 0`) is reachable. The statement of Lemma 1.3 holds as printed and is proved via $(x - (m - y), y)$ in `Papers.arxiv_2312_02477.exists_adj_mem_gSet_of_two_mul_le`.
 
+3. **Lemma 2.2 (`main.tex:536–545`) — Explicit Definition 2.1 domain guard $s < v$**:
+   - **Literal source**: The recurrences $F_s(2v) = 2F_s(v) - 1$ and $F_s(2v + 1) = 2F_s(v) + 1$ omit the range restriction on $v$ and $s$, implicitly inheriting Definition 2.1's domain $s \in \{0, 1, \dots, v - 1\}$ (`main.tex:510`).
+   - **Formalization**: Since `josephusFromEnd` totalizes to `0` off-domain ($v \le s$), `josephusFromEnd_two_mul` and `josephusFromEnd_two_mul_add_one_step` explicitly assume `s < v` (and `josephusFromEnd_zero_two_mul` / `josephusFromEnd_zero_two_mul_add_one` assume `1 ≤ v`).
+
 ## Source & Attribution
 
 - **Title**: *Josephus Nim*
@@ -33,7 +37,7 @@ definitions and proofs formalized in `Papers.arxiv_2312_02477`.
 
 ## Module Overview
 
-All paper declarations live in `namespace Papers.arxiv_2312_02477` across four submodules exported by [`../arxiv_2312_02477.lean`](Papers/arxiv_2312_02477/):
+All paper declarations live in `namespace Papers.arxiv_2312_02477` across four submodules in [Papers/arxiv_2312_02477/](Papers/arxiv_2312_02477/):
 
 - [`Game.lean`](Papers/arxiv_2312_02477/Game.lean): Legal move set (`Papers.arxiv_2312_02477.moveSet`), canonical impartial game digraph (`Papers.arxiv_2312_02477.josephusNimDigraph : Digraph (ℕ × ℕ)`), reverse well-foundedness (`Papers.arxiv_2312_02477.josephusNimDigraph_wellFounded_flip`), out-local finiteness, Sprague–Grundy function (`Papers.arxiv_2312_02477.grundyValue` via `Digraph.grundy`), candidate Grundy partition sets (`gBlock`, `gEven`, `gOdd`, `gSet`), Lemma 1.1 (`mem_biUnion_gEven_of_le`, `mem_biUnion_gOdd_of_le`, `even_pair_mem_biUnion_gBlock`, `odd_pair_mem_biUnion_gBlock`, `le_and_lt_two_mul_of_mem_gEven_union_gOdd`), and pairwise disjointness (`gSet_disjoint`).
 - [`GrundySet.lean`](Papers/arxiv_2312_02477/GrundySet.lean): Lemma 1.2 (`not_mem_gSet_of_adj`, `disjoint_moveSet_gSet`, `moveSet_inter_gSet_eq_empty`), Lemma 1.3 (`exists_adj_mem_gSet_of_two_mul_le`, `moveSet_inter_gSet_nonempty_of_two_mul_le`), Lemma 1.4 (`exists_adj_mem_gSet_of_lt_two_mul`, `exists_adj_mem_gSet_of_le_two_mul_sub_one`), Theorem 1.1 (`mem_gSet_iff_grundyValue_eq`, `gSet_eq_grundyValue_preimage`, `iUnion_gSet_eq_univ`), and P/N-position characterizations (`isPPosition_iff_mem_gSet_zero`, `isPPosition_iff_exists_gBlock_zero`, `isNPosition_iff_not_mem_gSet_zero`).
@@ -52,7 +56,7 @@ All paper declarations live in `namespace Papers.arxiv_2312_02477` across four s
 | Lemma 1.3 | `exists_adj_mem_gSet_of_two_mul_le`, `moveSet_inter_gSet_nonempty_of_two_mul_le` | Case (ii) move lands at $(x - (m - y), y)$; see `## Formalization Notes` |
 | Lemma 1.4 | `exists_adj_mem_gSet_of_lt_two_mul`, `exists_adj_mem_gSet_of_le_two_mul_sub_one` | Guarded `p.1 < 2 * s` / `1 ≤ s ∧ p.1 ≤ 2 * s - 1` |
 | Theorem 1.1 | `mem_gSet_iff_grundyValue_eq`, `gSet_eq_grundyValue_preimage` | Complete Grundy partition of $\mathbb{N} \times \mathbb{N}$ |
-| Def 2.1 (`main.tex:507–511`) | `listElimAt`, `josephusElimSeq`, `josephusFromEnd`, `josephusFromEnd_zero` | Built on `List.josephusRound` / `Nat.josephus` (`PaperLib.Combinatorics.Josephus.Basic`) |
+| Def 2.1 (`main.tex:507–511`) | `listElimAt`, `josephusElimSeq`, `josephusFromEnd`, `josephusFromEnd_zero` | Built on `List.josephusRound` / `Nat.josephus` (`PaperLib.Combinatorics.Enumerative.Josephus.Basic`) |
 | Lemma 2.1 | `josephusFromEnd_add`, `josephusFromEnd_two_mul_add_one` | Base evaluations for $F_s$ |
 | Lemma 2.2 | `josephusFromEnd_two_mul`, `josephusFromEnd_two_mul_add_one_step` | Under Def 2.1 domain $s < v$ |
 | Theorem 2.1 | `josephusFromEnd_two_pow_add` | Closed form $F_s((2s + 1) \cdot 2^n + m) = 2m + 1$ |

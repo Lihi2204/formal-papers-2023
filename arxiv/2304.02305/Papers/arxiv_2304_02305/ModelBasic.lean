@@ -45,28 +45,28 @@ model.
 - `model_sSup_sqrt_intMeanDiffQuot_alpha_le`, `model_sSup_sqrt_intMeanDiffQuot_beta_le`,
   `lemma_stimaDx`: upper bounds for `2 sup √Δ(D g, α)`, `2 sup √Δ(D g, β)`, and their sum.
 - `lemma_stimaDx_literal_counterexample`: admissible parameter counterexample showing that the
-  prefactor `√(D_g / λ_g)` in the printed statement of `\label{l:stimaDx}` fails in general.
+  prefactor `√(D_g / λ_g)` in the printed statement of Lemma 4.1 fails in general.
 
 ## Source correspondence
 
 Formalizes Section 2.2 and the opening of Section 4 of `BCM5-arxiv-april2023.tex`
-(`arXiv:2304.02305`):
-- Lemma `\ref{l:la}` and `\eqref{e:restr1-3-mu}`: `modelD_satisfies_D_iff`, `modelD_zeros_eq`,
+(`arXiv:2304.02305v1`):
+- Lemma 2.1 and Eq. (2.20): `modelD_satisfies_D_iff`, `modelD_zeros_eq`,
   `modelG_satisfies_g_iff`, `modelG_zero_eq`, `modelGamma_mem_Ioo_iff`,
   `modelGamma_mem_Ioo_iff_mu`, `isForwardBackwardBistable_model`,
   `IsModelAdmissible.isForwardBackwardBistable`.
 - Section 4 remarks on endpoint drift and movement velocity `v(u)`: `deriv_modelF_zero`,
   `deriv_modelF_one`, `modelVelocity`, `modelF_eq_mul_modelVelocity`, `modelVelocity_one`,
   `modelVelocity_case1`, `modelVelocity_case2`, `modelVelocity_case3`.
-- Lemma `\ref{l:stimaDx}` (`\eqref{e:dx1}`, `\eqref{e:dx2}`, and combined bound):
+- Lemma 4.1 (Eqs. (4.8), (4.9), and combined bound):
   `model_sSup_sqrt_intMeanDiffQuot_alpha_le`, `model_sSup_sqrt_intMeanDiffQuot_beta_le`,
   `lemma_stimaDx`.
 
 ## Formalization notes
 
-- In Lemma `\ref{l:stimaDx}` (`arXiv:2304.02305`, `BCM5-arxiv-april2023.tex`), the printed
+- In Lemma 4.1 (`arXiv:2304.02305v1`, `BCM5-arxiv-april2023.tex`), the printed
   prefactor `√(D_g / λ_g)` has `λ_g` in the denominator rather than the numerator. Combining the
-  intermediate bounds `\eqref{e:dx1}` and `\eqref{e:dx2}` yields the prefactor `√(D_g λ_g)`
+  intermediate bounds Eqs. (4.8) and (4.9) yields the prefactor `√(D_g λ_g)`
   (proved in `lemma_stimaDx`). The literal bound with `√(D_g / λ_g)` fails on admissible
   parameters (counterexample in `lemma_stimaDx_literal_counterexample`).
 -/
@@ -402,6 +402,7 @@ theorem deriv_modelF_one (Ci Cg Di Dg : ℝ) :
 
 /-- Movement velocity `v(u) = (1 - u) (p u - (p + q))` of the two-group biased-movement model,
 satisfying `f(u) = u v(u)`. -/
+@[nolint defsWithUnderscore]
 def modelVelocity (Ci Cg Di Dg u : ℝ) : ℝ :=
   (1 - u) * (modelP Ci Cg Di Dg * u - (modelP Ci Cg Di Dg + modelQ Cg Dg))
 

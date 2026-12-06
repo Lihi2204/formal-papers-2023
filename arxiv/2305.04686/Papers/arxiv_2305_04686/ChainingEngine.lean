@@ -48,6 +48,7 @@ open MeasureTheory ProbabilityTheory NumberTheory.BracketingCover
 
 /-- Level-`k` exponential rate parameter
 `y_{k,s} = α * a_k + β * b_k * (log M / s)` for dyadic block `M` and dimension `s`. -/
+@[nolint defsWithUnderscore]
 noncomputable def yVal (a : ℤ → ℝ) (α β : ℝ) (M s : ℕ) (k : ℤ) : ℝ :=
   α * a k + β * bSeq k * (Real.log (M : ℝ) / (s : ℝ))
 
@@ -56,6 +57,7 @@ theorem yVal_def (a : ℤ → ℝ) (α β : ℝ) (M s : ℕ) (k : ℤ) :
     yVal a α β M s k = α * a k + β * bSeq k * (Real.log (M : ℝ) / (s : ℝ)) := by rfl
 
 /-- Level-`k` deviation threshold `t_{k,s} = √(y_{k,s}) * √(s * 2^M)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def tVal (a : ℤ → ℝ) (α β : ℝ) (M s : ℕ) (k : ℤ) : ℝ :=
   Real.sqrt (yVal a α β M s k) * Real.sqrt ((s : ℝ) * (2 : ℝ) ^ M)
 
@@ -65,6 +67,7 @@ theorem tVal_def (a : ℤ → ℝ) (α β : ℝ) (M s : ℕ) (k : ℤ) :
 
 /-- Bad maximal-deviation event for a single set `I ⊆ [0, 1]^s` over sample sizes
 `N ∈ [2^M, 2^(M+1))` and threshold `t`. -/
+@[nolint defsWithUnderscore]
 def chainingEvent {Ω : Type*} (X : ℕ → ℕ → Ω → ℝ) (M s : ℕ) (I : Set (Fin s → ℝ)) (t : ℝ) :
     Set Ω :=
   {ω | ∃ N ∈ Finset.Ico (2 ^ M) (2 ^ (M + 1)),

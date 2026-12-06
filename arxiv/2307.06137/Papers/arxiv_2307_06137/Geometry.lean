@@ -22,7 +22,7 @@ import TauCeti.Probability.Moments.Covariance
 /-!
 # Tangent Space Geometry, Nearly Isometric Maps, and Elliptical Extension
 
-Formalization of Sections 3.1, 3.2, and 3.4 and Appendix A.1 of `arXiv:2307.06137v1` under
+Formalization of Sections 3.1, 3.2, and 3.4 and Appendix A of `arXiv:2307.06137v1` under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
@@ -32,12 +32,12 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - **Logarithmic and exponential maps**: `gaussianLogMap_self`, `gaussianExpMap_gaussianLogMap`,
   `isInGaussianLogRange_gaussianLogMap`, `gaussianLogMap_gaussianExpMap`,
   `gaussianExpMap_posSemidef`.
-- **Proposition 1 (`\label{prop:isomet}`) & curvature upper bound**: `prop_isomet_ref`,
+- **Proposition 1 (`draft_arXiv.tex:406`) & curvature upper bound**: `prop_isomet_ref`,
   `prop_isomet_diag_class`, `wassersteinDistGaussian_le_xiNorm_sub`.
-- **Regression operators & scalar response (`Remark 1`)**: `gammaLin_zero`, `gammaLin_add`,
+- **Regression operators & scalar response (Remark 1)**: `gammaLin_zero`, `gammaLin_add`,
   `gammaLin_smul`, `gammaGaussian_frechetMean`, `isLowRankTensor_isBasicTensor`,
   `scalarRegressionPred` and its linearity lemmas.
-- **Elliptically symmetric extension (`Section 3.4`)**:
+- **Elliptically symmetric extension (Section 3.4)**:
   `wassersteinEDist_toReal_eq_sqrt_gaussianWassersteinSq_of_isEllipticalWith`,
   `wassersteinEDist_toReal_eq_sqrt_gaussianWassersteinSq_of_elliptical_posDef`.
 -/
@@ -69,11 +69,22 @@ theorem xiInner_comm (hSStar : SStar.IsSymm) (x y : XiSpace d) :
 
 @[simp]
 theorem xiInner_zero_left (y : XiSpace d) : xiInner mStar SStar 0 y = 0 := by
-  simp [xiInner_def]
+  calc
+    xiInner mStar SStar 0 y =
+        ⟪(0 : XiSpace d).a + (0 : XiSpace d).V.toEuclideanLin mStar,
+          y.a + y.V.toEuclideanLin mStar⟫ + ((0 : XiSpace d).V * SStar * y.V).trace := by
+      rw [xiInner_def]
+    _ = 0 := by simp
 
 @[simp]
 theorem xiInner_zero_right (x : XiSpace d) : xiInner mStar SStar x 0 = 0 := by
-  simp [xiInner_def]
+  calc
+    xiInner mStar SStar x 0 =
+        ⟪x.a + x.V.toEuclideanLin mStar,
+          (0 : XiSpace d).a + (0 : XiSpace d).V.toEuclideanLin mStar⟫ +
+          (x.V * SStar * (0 : XiSpace d).V).trace := by
+      rw [xiInner_def]
+    _ = 0 := by simp
 
 theorem xiInner_add_left (x y z : XiSpace d) :
     xiInner mStar SStar (x + y) z = xiInner mStar SStar x z + xiInner mStar SStar y z := by
@@ -116,10 +127,12 @@ theorem xiInner_self_eq_xiNormSq (x : XiSpace d) :
 
 @[simp]
 theorem xiNormSq_zero : xiNormSq mStar SStar (0 : XiSpace d) = 0 := by
-  simp [xiNormSq_def]
+  rw [← xiInner_self_eq_xiNormSq]
+  exact xiInner_zero_left mStar SStar 0
 
-theorem xiNorm_nonneg (x : XiSpace d) : 0 ≤ xiNorm mStar SStar x :=
-  Real.sqrt_nonneg _
+theorem xiNorm_nonneg (x : XiSpace d) : 0 ≤ xiNorm mStar SStar x := by
+  rw [xiNorm_def]
+  exact Real.sqrt_nonneg _
 
 /-- Nonnegativity of `xiNormSq` when `SStar` is positive semidefinite. -/
 theorem xiNormSq_nonneg {SStar : Matrix (Fin d) (Fin d) ℝ} (hSStar : SStar.PosSemidef)
@@ -343,13 +356,13 @@ theorem gaussianExpMap_posSemidef (mStar : EuclideanSpace ℝ (Fin d))
 
 end LogExpMaps
 
-/-! ### 3. Proposition 1 (`prop:isomet`) and Pushforward-Coupling Upper Bound -/
+/-! ### 3. Proposition 1 and Pushforward-Coupling Upper Bound -/
 
 section Proposition1
 
 variable {d : ℕ}
 
-/-- **Proposition 1, Part 1** (`\label{prop:isomet}`): the $2$-Wasserstein distance between any
+/-- **Proposition 1, Part 1** (`draft_arXiv.tex:406`): the $2$-Wasserstein distance between any
 Gaussian $N(m, \Sigma)$ and the reference Gaussian $\mu_* = N(m_*, \Sigma_*)$ equals the tangent
 norm $\|\varphi_{\mu_*}(N(m, \Sigma))\|_{(m_*, \Sigma_*)}$. -/
 theorem prop_isomet_ref (mStar : EuclideanSpace ℝ (Fin d))
@@ -366,7 +379,10 @@ theorem prop_isomet_ref (mStar : EuclideanSpace ℝ (Fin d))
       Real.sqrt (TauCeti.gaussianWassersteinSq mStar m SStar S) := by
     rw [wassersteinDistGaussian_def, hw_edist, ENNReal.toReal_ofReal (Real.sqrt_nonneg _)]
   let A := gaussianTransportMat SStar S
-  have hA_herm : A.IsHermitian := Matrix.isHermitian_geometricMean
+  have hA_herm : A.IsHermitian := by
+    dsimp only [A]
+    rw [gaussianTransportMat_def]
+    exact Matrix.isHermitian_geometricMean
   have h1A_herm : (1 - A)ᴴ = 1 - A := by
     rw [Matrix.conjTranspose_sub, Matrix.conjTranspose_one, hA_herm.eq]
   have hnorm_sq : xiNormSq mStar SStar (gaussianLogMap mStar SStar m S) =
@@ -489,7 +505,7 @@ private lemma gaussianTransportMat_of_commute {SStar S : Matrix (Fin d) (Fin d) 
   exact (TauCeti.eq_geometricMean_ringInverse_of_mul_mul
     hriccati hSStar.isStrictlyPositive hnonneg).symm
 
-/-- **Proposition 1, Part 2** (`\label{prop:isomet}`): on any simultaneously diagonalizable
+/-- **Proposition 1, Part 2** (`draft_arXiv.tex:406`): on any simultaneously diagonalizable
 Gaussian class $\mathscr{C}_U$, $\varphi_{\mu_*}$ is an exact isometry into
 $(\Xi_d, \|\cdot\|_{(m_*, \Sigma_*)})$. -/
 theorem prop_isomet_diag_class {U SStar S₁ S₂ : Matrix (Fin d) (Fin d) ℝ}
@@ -719,9 +735,11 @@ theorem isLowRankTensor_isBasicTensor {d₁ d₂ K : ℕ} {B : Tensor4 d₁ d₂
   exact blockTensor4_isBasicTensor A₁ A₂ A₃ A₄
 
 /-- Scalar regression predictor $\langle \varphi_{\nu_{1\oplus}}(N(m, \Sigma)), \mathbb{B}_0
-\rangle$ for the Gaussian distribution-to-scalar linear regression model (Remark 1,
-`\label{def:linear_model}`). -/
-@[expose] def scalarRegressionPred {d : ℕ} (mStar : EuclideanSpace ℝ (Fin d))
+\rangle$ for the Gaussian distribution-to-scalar linear regression model (Remark 1, Eq. (25),
+`draft_arXiv.tex:530-541`). -/
+@[expose, nolint defsWithUnderscore]
+def scalarRegressionPred {d : ℕ}
+    (mStar : EuclideanSpace ℝ (Fin d))
     (SStar : Matrix (Fin d) (Fin d) ℝ) (B₀ : Matrix (Fin d) (Fin (d + 1)) ℝ)
     (m : EuclideanSpace ℝ (Fin d)) (S : Matrix (Fin d) (Fin d) ℝ) : ℝ :=
   matInner (xiToAugMat (gaussianLogMap mStar SStar m S)) B₀

@@ -63,7 +63,7 @@ In `arXiv:2309.12649v1`:
 - Section 3, eqs. `(3.11)`–`(3.13)` (lines 497–522): `renyiStateError`, `renyiKernelSup`,
   `renyiStateError_zero_eq`, `isLUB_kernel_range_eq_renyiKernelSup`,
   `abs_renyiIterateCDF_sub_renyiCDF_le`.
-- Section 3, `Theorem \ref{th.3.1}` (lines 549–552): `renyiInitBound`, `renyiContractionRate`.
+- Section 3, `Theorem 3.1` (lines 549–552): `renyiInitBound`, `renyiContractionRate`.
 
 ## Formalization Notes
 
@@ -107,6 +107,7 @@ private lemma renyiCDF_one {N : ℕ} (hN : 2 ≤ N) : renyiCDF N 1 = 1 := by
 /-! ### 1. Distribution Functions and Lévy-Type Constants -/
 
 /-- Cumulative distribution function $F^t_{N, n}(x) = \rho^t_N(R_N^n < x)$ for $x \in I$. -/
+@[nolint defsWithUnderscore]
 def renyiIterateCDF (N : ℕ) (t : I) (n : ℕ) (x : I) : ℝ :=
   (renyiCondMeasure N t).real ((renyiMap N)^[n] ⁻¹' Set.Iio x)
 theorem renyiIterateCDF_def (N : ℕ) (t : I) (n : ℕ) (x : I) :
@@ -128,6 +129,7 @@ theorem renyiIterateCDF_le_one {N : ℕ} (hN : 2 ≤ N) (t : I) (n : ℕ) (x : I
 
 /-- Cumulative distribution function $G^t_{N, n}(s) = \rho^t_N(s^t_{N, n} < s)$ for $s \in I$,
 matching the indicator step function at $n = 0$. -/
+@[nolint defsWithUnderscore]
 def renyiStateCDF (N : ℕ) (t : I) (n : ℕ) (s : I) : ℝ :=
   (renyiCondMeasure N t).real (renyiState N t n ⁻¹' Set.Iio s)
 theorem renyiStateCDF_def (N : ℕ) (t : I) (n : ℕ) (s : I) :
@@ -165,6 +167,7 @@ theorem map_renyiState_real_Iio (N : ℕ) (t : I) (n : ℕ) (s : I) :
     ← measureReal_def, renyiStateCDF]
 
 /-- Uniform distribution error $\alpha^t_{N, n} = \sup_{s \in I} |G^t_{N, n}(s) - G_N(s)|$. -/
+@[nolint defsWithUnderscore]
 def renyiStateError (N : ℕ) (t : I) (n : ℕ) : ℝ :=
   sSup (Set.range fun s : I ↦ |renyiStateCDF N t n s - renyiCDF N s|)
 theorem renyiStateError_def (N : ℕ) (t : I) (n : ℕ) :
@@ -247,6 +250,7 @@ theorem renyiStateError_zero_eq {N : ℕ} (hN : 2 ≤ N) (t : I) :
 
 /-- Kernel supremum constant $\beta_N = 2N - 1 - 2\sqrt{N(N-1)} = \sup_{x \in I}
 \frac{x(1 - x)}{N - 1 + x}$. -/
+@[nolint defsWithUnderscore]
 def renyiKernelSup (N : ℕ) : ℝ :=
   2 * (N : ℝ) - 1 - 2 * Real.sqrt ((N : ℝ) * ((N : ℝ) - 1))
 theorem renyiKernelSup_def (N : ℕ) :
@@ -254,6 +258,7 @@ theorem renyiKernelSup_def (N : ℕ) :
 
 /-- Initial error bound $\delta_N = \frac{2}{N+1} - (\log \frac{N}{N-1})^{-1}
 \log \frac{N^2}{N^2 - 1}$ for $\alpha^t_{N, 1}$. -/
+@[nolint defsWithUnderscore]
 def renyiInitBound (N : ℕ) : ℝ :=
   2 / ((N : ℝ) + 1) -
     (Real.log ((N : ℝ) / ((N : ℝ) - 1)))⁻¹ * Real.log (((N : ℝ) ^ 2) / ((N : ℝ) ^ 2 - 1))
@@ -264,6 +269,7 @@ theorem renyiInitBound_def (N : ℕ) :
 
 /-- Contraction factor $c_N$: equals $9 - \frac{1}{6} - 6\sqrt{2}$ for $N = 2$ and
 $2N - 1 - 2\sqrt{N(N-1)} + \frac{N-1}{N(N+1)}$ for $N \ge 3$. -/
+@[nolint defsWithUnderscore]
 def renyiContractionRate (N : ℕ) : ℝ :=
   if N = 2 then 9 - 1 / 6 - 6 * Real.sqrt 2
   else renyiKernelSup N + ((N : ℝ) - 1) / ((N : ℝ) * ((N : ℝ) + 1))
@@ -273,13 +279,14 @@ theorem renyiContractionRate_of_ne_two {N : ℕ} (hN : N ≠ 2) :
     renyiContractionRate N = renyiKernelSup N + ((N : ℝ) - 1) / ((N : ℝ) * ((N : ℝ) + 1)) := by
   simp [renyiContractionRate, hN]
 
-/-- Uniform one-step contraction factor $\tilde{c}_N = \beta_N + \frac{1}{N} =
-2N - 1 - 2\sqrt{N(N-1)} + \frac{1}{N}$ valid across all of $I = [0, 1]$, including the
-leftmost branch $[0, 1 / (N + 1))$. -/
+/-- Sharp uniform one-step contraction factor $\tilde{c}_N = \max(c_N, \frac{1}{N})$ valid across
+all of $I = [0, 1]$, including the leftmost branch $[0, 1 / (N + 1))$. It equals $1 / N$ for
+$2 \le N \le 6$ and $c_N$ for $N \ge 7$. -/
+@[nolint defsWithUnderscore]
 def renyiUniformContractionRate (N : ℕ) : ℝ :=
-  renyiKernelSup N + 1 / (N : ℝ)
+  max (renyiContractionRate N) (1 / (N : ℝ))
 theorem renyiUniformContractionRate_def (N : ℕ) :
-    renyiUniformContractionRate N = renyiKernelSup N + 1 / (N : ℝ) := by rfl
+    renyiUniformContractionRate N = max (renyiContractionRate N) (1 / (N : ℝ)) := by rfl
 
 /-! ### 2. Integration by Parts on $I$ and Integral Representations -/
 

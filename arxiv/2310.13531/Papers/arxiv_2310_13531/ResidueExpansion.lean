@@ -27,32 +27,32 @@ import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 /-!
 # Residue Expansion and Explicit Formulas for the Extremal Polynomial $T_{n-1}(z; \lambda)$
 
-This module formalizes Section 2 (through Lemma 2.2) of V. V. Savchuk, S. O. Chaichenko, and
+This module formalizes Section 1 (through Lemma 1.3) of V. V. Savchuk, S. O. Chaichenko, and
 A. L. Shidlich, *"Extremal problems of weighted approximation on the real axis"*
 (`arXiv:2310.13531v1`):
 
 * Pole polynomials $\nu_n(z) = \prod_{k < n} (z - a_k)$ and
-  $\tau_n(z) = \prod_{k < n} (z - \overline{a_k})$ (Eq. `(2.1)`).
+  $\tau_n(z) = \prod_{k < n} (z - \overline{a_k})$ (Eq. `(1.5)`).
 * The rational target function $R_n(z, \lambda) = \frac{A + Bz}{(z^2 + \lambda^2)^2 \tau_n(z)}$
-  (Eq. `(2.2)`) and the pole sum
+  (Eq. `(1.6)`) and the pole sum
   $\Sigma_{n,\lambda} = \sum_{k < n}
   \frac{a_k + \mathrm{i}\lambda}{\alpha_k^2 + (\beta_k + \lambda)^2}$
-  (Eq. `(2.4)`).
-* **Lemma 2.1 (`lemma-R-S`, Eq. `(2.3)`)**: exact remainder formula for
+  (Eq. `(1.8)`).
+* **Lemma 1.2 (`lemma-R-S`, Eq. `(1.7)`)**: exact remainder formula for
   $R_n(z, \lambda) - S_n(z; R_n)$ for all $z \in \mathbb{C}_+$, proved via Theorem 1.1 and upper-
   and lower-half-plane Cauchy integral formulas.
-* **Lemma 2.2 (`lemma-r-T`, Eq. `(2.16)`–`(2.19)`)**: exact remainder formula for
+* **Lemma 1.3 (`lemma-r-T`, Eq. `(1.27)`–`(1.28)`)**: exact remainder formula for
   $\frac{A + Bz}{(z^2 + \lambda^2)^2} - T_{n-1}(z; \lambda)$ and the explicit polynomial
-  expression for $T_{n-1}(z; \lambda)$ in terms of $L_{n-1}$ and $M_{n-2}$ (including the
-  boundary terms $-(\pm\mathrm{i}\lambda - z)^{-1}$ for pole cancellation; see
-  `README.md#formalization-notes`),
+  expression for $T_{n-1}(z; \lambda)$ in terms of $L_{n-1}$ (Eq. `(1.25)`) and $M_{n-2}$
+  (Eq. `(1.26)`) (including the boundary terms $-(\mathrm{i}\lambda - z)^{-1}$ and
+  $-(\mathrm{i}\lambda + z)^{-1}$ for pole cancellation; see `README.md#formalization-notes`),
   together with the corresponding `ℂ[X]` polynomial of degree strictly less than `n`.
 -/
 
 open scoped Topology
 open Complex Filter MeasureTheory Set Polynomial
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2310_13531
 
@@ -61,8 +61,8 @@ and $M_{n-2}$ -/
 
 section Section2Defs
 
-/-- The numerator pole polynomial $\nu_n(z) = \prod_{k < n} (z - a_k)$ (Eq. `(2.1)`). -/
-def nuPolyVal (a : ℕ → ℂ) (n : ℕ) (z : ℂ) : ℂ :=
+/-- The numerator pole polynomial $\nu_n(z) = \prod_{k < n} (z - a_k)$ (Eq. `(1.5)`). -/
+@[expose] def nuPolyVal (a : ℕ → ℂ) (n : ℕ) (z : ℂ) : ℂ :=
   ∏ k ∈ Finset.range n, (z - a k)
 
 /-- Definitional unfolding of `nuPolyVal`. -/
@@ -71,8 +71,8 @@ theorem nuPolyVal_def (a : ℕ → ℂ) (n : ℕ) (z : ℂ) :
   rfl
 
 /-- The denominator pole polynomial $\tau_n(z) = \prod_{k < n} (z - \overline{a_k})$
-(Eq. `(2.1)`). -/
-def tauPolyVal (a : ℕ → ℂ) (n : ℕ) (z : ℂ) : ℂ :=
+(Eq. `(1.5)`). -/
+@[expose] def tauPolyVal (a : ℕ → ℂ) (n : ℕ) (z : ℂ) : ℂ :=
   ∏ k ∈ Finset.range n, (z - star (a k))
 
 /-- Definitional unfolding of `tauPolyVal`. -/
@@ -81,7 +81,7 @@ theorem tauPolyVal_def (a : ℕ → ℂ) (n : ℕ) (z : ℂ) :
   rfl
 
 /-- The rational approximation target kernel $\frac{A + Bz}{(z^2 + \lambda^2)^2}$. -/
-noncomputable def weightedKernel (A B : ℂ) (lam : ℝ) (z : ℂ) : ℂ :=
+@[expose] noncomputable def weightedKernel (A B : ℂ) (lam : ℝ) (z : ℂ) : ℂ :=
   (A + B * z) / (z ^ 2 + (lam : ℂ) ^ 2) ^ 2
 
 /-- Definitional unfolding of `weightedKernel`. -/
@@ -90,8 +90,8 @@ theorem weightedKernel_def (A B : ℂ) (lam : ℝ) (z : ℂ) :
   rfl
 
 /-- The weighted rational function
-$R_n(z, \lambda) = \frac{A + Bz}{(z^2 + \lambda^2)^2 \tau_n(z)}$ (Eq. `(2.2)`). -/
-noncomputable def rationalTarget (A B : ℂ) (lam : ℝ) (a : ℕ → ℂ) (n : ℕ) (z : ℂ) : ℂ :=
+$R_n(z, \lambda) = \frac{A + Bz}{(z^2 + \lambda^2)^2 \tau_n(z)}$ (Eq. `(1.6)`). -/
+@[expose] noncomputable def rationalTarget (A B : ℂ) (lam : ℝ) (a : ℕ → ℂ) (n : ℕ) (z : ℂ) : ℂ :=
   (A + B * z) / ((z ^ 2 + (lam : ℂ) ^ 2) ^ 2 * tauPolyVal a n z)
 
 /-- Definitional unfolding of `rationalTarget`. -/
@@ -103,8 +103,8 @@ theorem rationalTarget_def (A B : ℂ) (lam : ℝ) (a : ℕ → ℂ) (n : ℕ) (
 /-- The pole-parameter sum
 $\Sigma_{n,\lambda} = \sum_{k < n}
 \frac{a_k + \mathrm{i}\lambda}{\alpha_k^2 + (\beta_k + \lambda)^2}$
-where $a_k = \alpha_k + \mathrm{i}\beta_k$ (Eq. `(2.4)`). -/
-noncomputable def sigmaSum (a : ℕ → ℂ) (n : ℕ) (lam : ℝ) : ℂ :=
+where $a_k = \alpha_k + \mathrm{i}\beta_k$ (Eq. `(1.8)`). -/
+@[expose] noncomputable def sigmaSum (a : ℕ → ℂ) (n : ℕ) (lam : ℝ) : ℂ :=
   ∑ k ∈ Finset.range n,
     (a k + I * (lam : ℂ)) / (((a k).re ^ 2 + ((a k).im + lam) ^ 2 : ℝ) : ℂ)
 
@@ -116,8 +116,8 @@ theorem sigmaSum_def (a : ℕ → ℂ) (n : ℕ) (lam : ℝ) :
   rfl
 
 /-- The extremal polynomial value $T_{n-1}(z; \lambda) := \tau_n(z) S_n(z; R_n)$
-(Eq. `(2.16)`). -/
-noncomputable def extremalPolyVal (A B : ℂ) (lam : ℝ) (a : ℕ → ℂ) (n : ℕ) (z : ℂ) : ℂ :=
+(Eq. `(1.24)`). -/
+@[expose] noncomputable def extremalPolyVal (A B : ℂ) (lam : ℝ) (a : ℕ → ℂ) (n : ℕ) (z : ℂ) : ℂ :=
   tauPolyVal a n z *
     takenakaMalmquistPartialSum a (fun t : ℝ ↦ rationalTarget A B lam a n (t : ℂ)) n z
 
@@ -128,11 +128,10 @@ theorem extremalPolyVal_def (A B : ℂ) (lam : ℝ) (a : ℕ → ℂ) (n : ℕ) 
         takenakaMalmquistPartialSum a (fun t : ℝ ↦ rationalTarget A B lam a n (t : ℂ)) n z :=
   rfl
 
-/-- The divided-difference polynomial $L_{n-1}(z; w)$ (Eq. `(2.17)`, with denominator
-$(w - z)\nu_n(w)$ on $\mathbb{C}_-$). -/
-noncomputable def lagrangeKernelL (a : ℕ → ℂ) (n : ℕ) (z w : ℂ) : ℂ :=
+/-- The divided-difference polynomial $L_{n-1}(z; w)$ (Eq. `(1.25)`). -/
+@[expose] noncomputable def lagrangeKernelL (a : ℕ → ℂ) (n : ℕ) (z w : ℂ) : ℂ :=
   if w.im < 0 then
-    (nuPolyVal a n w - nuPolyVal a n z) / ((w - z) * nuPolyVal a n w)
+    (nuPolyVal a n w - nuPolyVal a n z) / ((z - w) * nuPolyVal a n w)
   else
     (tauPolyVal a n w - tauPolyVal a n z) / ((w - z) * tauPolyVal a n w)
 
@@ -140,13 +139,13 @@ noncomputable def lagrangeKernelL (a : ℕ → ℂ) (n : ℕ) (z w : ℂ) : ℂ 
 theorem lagrangeKernelL_def (a : ℕ → ℂ) (n : ℕ) (z w : ℂ) :
     lagrangeKernelL a n z w =
       if w.im < 0 then
-        (nuPolyVal a n w - nuPolyVal a n z) / ((w - z) * nuPolyVal a n w)
+        (nuPolyVal a n w - nuPolyVal a n z) / ((z - w) * nuPolyVal a n w)
       else
         (tauPolyVal a n w - tauPolyVal a n z) / ((w - z) * tauPolyVal a n w) :=
   rfl
 
-/-- The second-order divided-difference kernel $M_{n-2}(z; w)$ (Eq. `(2.18)`). -/
-noncomputable def quadKernelM (a : ℕ → ℂ) (n : ℕ) (z w : ℂ) : ℂ :=
+/-- The second-order divided-difference kernel $M_{n-2}(z; w)$ (Eq. `(1.26)`). -/
+@[expose] noncomputable def quadKernelM (a : ℕ → ℂ) (n : ℕ) (z w : ℂ) : ℂ :=
   if w.im < 0 then
     (nuPolyVal a n w - nuPolyVal a n z) / ((w - z) ^ 2 * nuPolyVal a n w)
   else
@@ -211,7 +210,7 @@ theorem blaschkeProd_eq_mul_nu_div_tau (a : ℕ → ℂ) (n : ℕ) (z : ℂ) :
   rw [blaschkeProd_def, nuPolyVal_def, tauPolyVal_def, Finset.prod_mul_distrib,
     Finset.prod_div_distrib]
 
-/-- Pointwise boundary simplification in Eq. `(2.13)`:
+/-- Pointwise boundary simplification in Eq. `(1.18)`–`(1.19)`:
 $\overline{B_n(t)} R_n(t, \lambda) =
 \left(\prod_{k < n} \overline{\chi_k}\right) \frac{A + Bt}{(t^2 + \lambda^2)^2 \nu_n(t)}$. -/
 theorem star_blaschkeProd_mul_rationalTarget_ofReal {a : ℕ → ℂ} (ha : ∀ k, 0 < (a k).im)
@@ -225,7 +224,7 @@ theorem star_blaschkeProd_mul_rationalTarget_ofReal {a : ℕ → ℂ} (ha : ∀ 
     star_nuPolyVal_ofReal, star_tauPolyVal_ofReal, star_prod]
   field_simp [htau, hnu]
 
-/-- Identity `(2.9)` for each summand of $\Sigma_{n,\lambda}$:
+/-- Identity for each summand of $\Sigma_{n,\lambda}$ in the proof of Lemma 1.2:
 $\frac{1}{\mathrm{i}\lambda - \overline{a_k}} =
 -\frac{a_k + \mathrm{i}\lambda}{\alpha_k^2 + (\beta_k + \lambda)^2}$. -/
 theorem inv_I_mul_sub_star_eq (w : ℂ) (lam : ℝ) (hden : I * (lam : ℂ) - star w ≠ 0) :
@@ -255,7 +254,7 @@ theorem sum_inv_I_mul_sub_star_eq {a : ℕ → ℂ} (ha : ∀ k, 0 < (a k).im)
     simp [hlam.le]
   exact inv_I_mul_sub_star_eq (a k) lam hden
 
-/-- Conjugate identity `(2.14)`:
+/-- Conjugate identity in the proof of Lemma 1.2:
 $\sum_{k < n} \frac{1}{\mathrm{i}\lambda + a_k} = \overline{\Sigma_{n,\lambda}}$. -/
 theorem sum_inv_I_mul_add_eq {a : ℕ → ℂ} (ha : ∀ k, 0 < (a k).im)
     (n : ℕ) {lam : ℝ} (hlam : 0 < lam) :
@@ -1107,11 +1106,12 @@ theorem rationalTarget_sub_partialSum_eq {a : ℕ → ℂ} (ha : ∀ k, 0 < (a k
 
 end ResidueEvaluations
 
-/-! ### 4. Lemma 2.2 (`lemma-r-T`) and Explicit Polynomial Representation -/
+/-! ### 4. Lemma 1.3 (`lemma-r-T`) and Explicit Polynomial Representation -/
 
 section Lemma22
 
-/-- Partial fraction decomposition of $\frac{A + Bz}{(z^2 + \lambda^2)^2}$ (Eq. `(2.20)`):
+/-- Partial fraction decomposition of $\frac{A + Bz}{(z^2 + \lambda^2)^2}$ in the proof of
+Lemma 1.3:
 $$\frac{A + Bz}{(z^2 + \lambda^2)^2} =
 \frac{A\mathrm{i}}{4\lambda^3(\mathrm{i}\lambda - z)} +
 \frac{A\mathrm{i}}{4\lambda^3(\mathrm{i}\lambda + z)} -
@@ -1190,10 +1190,10 @@ for any `A B : ℂ`, `0 < lam`, `n : ℕ`, and `z ∈ ℂ_+` with `z ≠ I * lam
 $$T_{n-1}(z; \lambda) = \frac{1}{4\lambda^2} \Bigg[
   \frac{A\mathrm{i}}{\lambda} L_{n-1}(z, \mathrm{i}\lambda) +
   (A + \mathrm{i}\lambda B)\Sigma_{n,\lambda}\Big(L_{n-1}(z, \mathrm{i}\lambda) -
-    (\mathrm{i}\lambda - z)^{-1}\Big) -
-  \frac{A\mathrm{i}}{\lambda} L_{n-1}(z, -\mathrm{i}\lambda) +
+    (\mathrm{i}\lambda - z)^{-1}\Big) +
+  \frac{A\mathrm{i}}{\lambda} L_{n-1}(z, -\mathrm{i}\lambda) -
   (A - \mathrm{i}\lambda B)\overline{\Sigma_{n,\lambda}}\Big(L_{n-1}(z, -\mathrm{i}\lambda) -
-    (-\mathrm{i}\lambda - z)^{-1}\Big) -
+    (\mathrm{i}\lambda + z)^{-1}\Big) -
   (A + \mathrm{i}\lambda B) M_{n-2}(z, \mathrm{i}\lambda) -
   (A - \mathrm{i}\lambda B) M_{n-2}(z, -\mathrm{i}\lambda)
 \Bigg].$$ -/
@@ -1204,10 +1204,10 @@ theorem extremalPolyVal_eq_explicit {a : ℕ → ℂ} (ha : ∀ k, 0 < (a k).im)
       (1 / (4 * (lam : ℂ) ^ 2)) *
         ((A * I / (lam : ℂ)) * lagrangeKernelL a n z (I * (lam : ℂ)) +
           (A + I * (lam : ℂ) * B) * sigmaSum a n lam *
-            (lagrangeKernelL a n z (I * (lam : ℂ)) - (I * (lam : ℂ) - z)⁻¹) -
-          (A * I / (lam : ℂ)) * lagrangeKernelL a n z (-(I * (lam : ℂ))) +
+            (lagrangeKernelL a n z (I * (lam : ℂ)) - (I * (lam : ℂ) - z)⁻¹) +
+          (A * I / (lam : ℂ)) * lagrangeKernelL a n z (-(I * (lam : ℂ))) -
           (A - I * (lam : ℂ) * B) * star (sigmaSum a n lam) *
-            (lagrangeKernelL a n z (-(I * (lam : ℂ))) - (-(I * (lam : ℂ)) - z)⁻¹) -
+            (lagrangeKernelL a n z (-(I * (lam : ℂ))) - (I * (lam : ℂ) + z)⁻¹) -
           (A + I * (lam : ℂ) * B) * quadKernelM a n z (I * (lam : ℂ)) -
           (A - I * (lam : ℂ) * B) * quadKernelM a n z (-(I * (lam : ℂ)))) := by
   have hz1 : I * (lam : ℂ) - z ≠ 0 := sub_ne_zero.mpr (Ne.symm hz_lam)
@@ -1228,10 +1228,11 @@ theorem extremalPolyVal_eq_explicit {a : ℕ → ℂ} (ha : ∀ k, 0 < (a k).im)
     · rfl
   have hLm : lagrangeKernelL a n z (-(I * (lam : ℂ))) =
       (nuPolyVal a n (-(I * (lam : ℂ))) - nuPolyVal a n z) /
-        ((-(I * (lam : ℂ)) - z) * nuPolyVal a n (-(I * (lam : ℂ)))) := by
+        ((I * (lam : ℂ) + z) * nuPolyVal a n (-(I * (lam : ℂ)))) := by
     rw [lagrangeKernelL_def]
     split_ifs with h
-    · rfl
+    · have : z - -(I * (lam : ℂ)) = I * (lam : ℂ) + z := by ring
+      rw [this]
     · exact absurd (by simp [hlam]) h
   have hMp : quadKernelM a n z (I * (lam : ℂ)) =
       (tauPolyVal a n (I * (lam : ℂ)) - tauPolyVal a n z) /
@@ -1272,13 +1273,13 @@ theorem extremalPolyVal_eq_explicit {a : ℕ → ℂ} (ha : ∀ k, 0 < (a k).im)
     field_simp [htau_l, hlamC, hz1]
     ring
   have hminus :
-      -(A * I / (lam : ℂ)) *
+      (A * I / (lam : ℂ)) *
           ((nuPolyVal a n (-(I * (lam : ℂ))) - nuPolyVal a n z) /
-            ((-(I * (lam : ℂ)) - z) * nuPolyVal a n (-(I * (lam : ℂ))))) +
+            ((I * (lam : ℂ) + z) * nuPolyVal a n (-(I * (lam : ℂ))))) -
         (A - I * (lam : ℂ) * B) * star (sigmaSum a n lam) *
           ((nuPolyVal a n (-(I * (lam : ℂ))) - nuPolyVal a n z) /
-            ((-(I * (lam : ℂ)) - z) * nuPolyVal a n (-(I * (lam : ℂ)))) -
-            (-(I * (lam : ℂ)) - z)⁻¹) -
+            ((I * (lam : ℂ) + z) * nuPolyVal a n (-(I * (lam : ℂ)))) -
+            (I * (lam : ℂ) + z)⁻¹) -
         (A - I * (lam : ℂ) * B) *
           ((nuPolyVal a n (-(I * (lam : ℂ))) - nuPolyVal a n z) /
             ((-(I * (lam : ℂ)) - z) ^ 2 * nuPolyVal a n (-(I * (lam : ℂ))))) =
@@ -1289,8 +1290,7 @@ theorem extremalPolyVal_eq_explicit {a : ℕ → ℂ} (ha : ∀ k, 0 < (a k).im)
             (A - I * (lam : ℂ) * B) / (I * (lam : ℂ) + z) ^ 2 -
             (A - I * (lam : ℂ) * B) / (I * (lam : ℂ) + z) * star (sigmaSum a n lam)) := by
     have hsq : (-(I * (lam : ℂ)) - z) ^ 2 = (I * (lam : ℂ) + z) ^ 2 := by ring
-    have hlin : -(I * (lam : ℂ)) - z = -(I * (lam : ℂ) + z) := by ring
-    rw [hsq, hlin]
+    rw [hsq]
     field_simp [hnu_l, hlamC, hz2]
     ring_nf
   have hrearr :
@@ -1300,14 +1300,14 @@ theorem extremalPolyVal_eq_explicit {a : ℕ → ℂ} (ha : ∀ k, 0 < (a k).im)
               ((I * (lam : ℂ) - z) * tauPolyVal a n (I * (lam : ℂ)))) +
           (A + I * (lam : ℂ) * B) * sigmaSum a n lam *
             ((tauPolyVal a n (I * (lam : ℂ)) - tauPolyVal a n z) /
-              ((I * (lam : ℂ) - z) * tauPolyVal a n (I * (lam : ℂ))) - (I * (lam : ℂ) - z)⁻¹) -
+              ((I * (lam : ℂ) - z) * tauPolyVal a n (I * (lam : ℂ))) - (I * (lam : ℂ) - z)⁻¹) +
           (A * I / (lam : ℂ)) *
             ((nuPolyVal a n (-(I * (lam : ℂ))) - nuPolyVal a n z) /
-              ((-(I * (lam : ℂ)) - z) * nuPolyVal a n (-(I * (lam : ℂ))))) +
+              ((I * (lam : ℂ) + z) * nuPolyVal a n (-(I * (lam : ℂ))))) -
           (A - I * (lam : ℂ) * B) * star (sigmaSum a n lam) *
             ((nuPolyVal a n (-(I * (lam : ℂ))) - nuPolyVal a n z) /
-              ((-(I * (lam : ℂ)) - z) * nuPolyVal a n (-(I * (lam : ℂ)))) -
-              (-(I * (lam : ℂ)) - z)⁻¹) -
+              ((I * (lam : ℂ) + z) * nuPolyVal a n (-(I * (lam : ℂ)))) -
+              (I * (lam : ℂ) + z)⁻¹) -
           (A + I * (lam : ℂ) * B) *
             ((tauPolyVal a n (I * (lam : ℂ)) - tauPolyVal a n z) /
               ((I * (lam : ℂ) - z) ^ 2 * tauPolyVal a n (I * (lam : ℂ)))) -
@@ -1324,25 +1324,22 @@ theorem extremalPolyVal_eq_explicit {a : ℕ → ℂ} (ha : ∀ k, 0 < (a k).im)
           (A + I * (lam : ℂ) * B) *
             ((tauPolyVal a n (I * (lam : ℂ)) - tauPolyVal a n z) /
               ((I * (lam : ℂ) - z) ^ 2 * tauPolyVal a n (I * (lam : ℂ))))) +
-        (-(A * I / (lam : ℂ)) *
+        ((A * I / (lam : ℂ)) *
             ((nuPolyVal a n (-(I * (lam : ℂ))) - nuPolyVal a n z) /
-              ((-(I * (lam : ℂ)) - z) * nuPolyVal a n (-(I * (lam : ℂ))))) +
+              ((I * (lam : ℂ) + z) * nuPolyVal a n (-(I * (lam : ℂ))))) -
           (A - I * (lam : ℂ) * B) * star (sigmaSum a n lam) *
             ((nuPolyVal a n (-(I * (lam : ℂ))) - nuPolyVal a n z) /
-              ((-(I * (lam : ℂ)) - z) * nuPolyVal a n (-(I * (lam : ℂ)))) -
-              (-(I * (lam : ℂ)) - z)⁻¹) -
+              ((I * (lam : ℂ) + z) * nuPolyVal a n (-(I * (lam : ℂ)))) -
+              (I * (lam : ℂ) + z)⁻¹) -
           (A - I * (lam : ℂ) * B) *
             ((nuPolyVal a n (-(I * (lam : ℂ))) - nuPolyVal a n z) /
               ((-(I * (lam : ℂ)) - z) ^ 2 * nuPolyVal a n (-(I * (lam : ℂ))))))) := by ring
-  have hz2' : -(I * (lam : ℂ)) - z ≠ 0 := by
-    have : -(I * (lam : ℂ)) - z = -(I * (lam : ℂ) + z) := by ring
-    rw [this]; exact neg_ne_zero.mpr hz2
   rw [hrearr, hplus, hminus]
-  field_simp [htau_l, hnu_l, hlamC, hz1, hz2, hz2']
+  field_simp [htau_l, hnu_l, hlamC, hz1, hz2]
   ring_nf
 
 /-- The $k$-th basis polynomial $\tau_n(z) \Phi_k(z)$ for $k < n$. -/
-noncomputable def basisPoly (a : ℕ → ℂ) (n k : ℕ) : ℂ[X] :=
+@[expose] noncomputable def basisPoly (a : ℕ → ℂ) (n k : ℕ) : ℂ[X] :=
   C ((Real.sqrt (a k).im : ℝ) : ℂ) *
     (∏ j ∈ Finset.range k, C (blaschkeChi a j) * (X - C (a j))) *
     (∏ j ∈ Finset.Ico (k + 1) n, (X - C (star (a j))))
@@ -1377,7 +1374,7 @@ theorem eval_basisPoly {a : ℕ → ℂ} {n k : ℕ} (hkn : k < n) {z : ℂ}
   field_simp [htau_k, hzk]
 
 /-- The extremal polynomial $T_{n-1}(z; \lambda)$ as an element of `ℂ[X]`. -/
-noncomputable def extremalPolynomial (A B : ℂ) (lam : ℝ) (a : ℕ → ℂ) (n : ℕ) : ℂ[X] :=
+@[expose] noncomputable def extremalPolynomial (A B : ℂ) (lam : ℝ) (a : ℕ → ℂ) (n : ℕ) : ℂ[X] :=
   ∑ k ∈ Finset.range n,
     C (takenakaMalmquistFourierCoeff a (fun t : ℝ ↦ rationalTarget A B lam a n (t : ℂ)) k) *
       basisPoly a n k

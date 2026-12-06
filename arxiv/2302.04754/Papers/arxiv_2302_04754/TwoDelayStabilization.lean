@@ -12,6 +12,7 @@ module
 -/
 
 public import Papers.arxiv_2302_04754.SingleDelay
+import Mathlib.Analysis.Real.Pi.Bounds
 
 /-!
 # Two-Delay Linearization, Hopf Conditions, and Stabilization
@@ -29,7 +30,7 @@ systems"* (`arXiv:2302.04754v2`), verified under standard Lean axioms.
   `Papers.arxiv_2302_04754.IsTwoDelayEigenvalue`: complexified linearized two-delay equation
   (`main.tex:317-320, 328-331`) and two-delay characteristic equation (`main.tex:329-331`).
 - `Papers.arxiv_2302_04754.IsTwoDelayHopf`, `Papers.arxiv_2302_04754.IsTwoDelayHopfPrinted`:
-  two-delay Hopf bifurcation conditions (`\eqref{hopf2}`, `main.tex:333-339`) and the printed
+  two-delay Hopf bifurcation conditions (Eq. (4.3), `main.tex:333-339`) and the printed
   $\alpha \leftrightarrow \beta$-transposed form.
 - `Papers.arxiv_2302_04754.twoDelayTripleRayThreshold`: stabilization delay threshold
   $\tau_{\mathrm{stab}}$ along the ray $\tau_2 = 3 \tau_1$ (`main.tex:321-326, 340-342`).
@@ -37,15 +38,15 @@ systems"* (`arXiv:2302.04754v2`), verified under standard Lean axioms.
 ## Main results
 
 - `Papers.arxiv_2302_04754.isComplexLinearizedTwoDelaySolution_exp_iff`,
-  `Papers.arxiv_2302_04754.isTwoDelayEigenvalue_same_delay_iff`: exponential-ansatz
-  equivalence (`main.tex:328-331`) and collapse to the single-delay characteristic equation when
-  $\tau_1 = \tau_2$.
+  `Papers.arxiv_2302_04754.isTwoDelayEigenvalue_same_delay_iff`, and
+  `Papers.arxiv_2302_04754.isTwoDelayEigenvalue_conj`: exponential-ansatz equivalence
+  (`main.tex:328-331`), single-delay collapse when $\tau_1 = \tau_2$, and conjugate symmetry.
 - `Papers.arxiv_2302_04754.isTwoDelayEigenvalue_I_mul_iff_isTwoDelayHopf`,
   `Papers.arxiv_2302_04754.IsTwoDelayHopf.neg_div_eq_ratio`,
   `Papers.arxiv_2302_04754.isTwoDelayHopf_iff_printed_of_symm`,
   `Papers.arxiv_2302_04754.exists_isTwoDelayEigenvalue_I_not_printed`: Hopf conditions,
   ratio identity, symmetric coincidence, and asymmetric $\alpha \leftrightarrow \beta$
-  counterexample (`\eqref{hopf2}`, `main.tex:333-339`).
+  counterexample (Eq. (4.3), `main.tex:333-339`).
 - `Papers.arxiv_2302_04754.IsTwoDelayHopf.sq_add_sq_mul_eq`,
   `Papers.arxiv_2302_04754.IsTwoDelayHopf.sq_add_sq_eq_of_symm`,
   `Papers.arxiv_2302_04754.IsTwoDelayHopf.le_singleDelayHopfFreq`,
@@ -55,16 +56,18 @@ systems"* (`arXiv:2302.04754v2`), verified under standard Lean axioms.
   $\tau_{\mathrm{stab}}$ (`main.tex:321-326, 333-342`).
 - `Papers.arxiv_2302_04754.twoDelayEigenvalue_re_add_le_of_double_delay`,
   `Papers.arxiv_2302_04754.twoDelayEigenvalue_re_neg_of_double_delay`,
-  `Papers.arxiv_2302_04754.exists_supercritical_delays_singleDelay_unstable_twoDelay_stable`:
-  full complex-plane left-half-plane stability on $\tau_2 = 2 \tau_1$ and stabilization for
-  supercritical delays (`main.tex:340-342, 354`).
+  `Papers.arxiv_2302_04754.exists_supercritical_delays_singleDelay_unstable_twoDelay_stable`, and
+  `Papers.arxiv_2302_04754.twoDelayEigenvalue_re_neg_at_one_three`: full complex-plane
+  left-half-plane stability on $\tau_2 = 2 \tau_1$, at $(\tau_1, \tau_2) = (1, 3)$, and for
+  supercritical delays (`main.tex:321-326, 340-342, 354`).
 
 ## Source correspondence
 
 - `main.tex:317-320, 328-331` ↔ `linearizedTwoDelayDrift`,
   `IsComplexLinearizedTwoDelaySolution`, `IsTwoDelayEigenvalue`,
-  `isComplexLinearizedTwoDelaySolution_exp_iff`, `isTwoDelayEigenvalue_same_delay_iff`
-- `\eqref{hopf2}` (`main.tex:332-339`) ↔ `IsTwoDelayHopf`,
+  `isComplexLinearizedTwoDelaySolution_exp_iff`, `isTwoDelayEigenvalue_same_delay_iff`,
+  `isTwoDelayEigenvalue_conj`
+- Eq. (4.3) (`main.tex:332-339`) ↔ `IsTwoDelayHopf`,
   `isTwoDelayEigenvalue_I_mul_iff_isTwoDelayHopf`, `IsTwoDelayHopf.neg_div_eq_ratio`,
   `IsTwoDelayHopfPrinted`, `isTwoDelayHopfPrinted_iff_swap`, `isTwoDelayHopf_iff_printed_of_symm`,
   `exists_isTwoDelayEigenvalue_I_not_printed`
@@ -74,7 +77,8 @@ systems"* (`arXiv:2302.04754v2`), verified under standard Lean axioms.
   `twoDelayTripleRayThreshold`, `singleDelayHopfDelay_lt_twoDelayTripleRayThreshold`,
   `not_isTwoDelayHopf_triple_delay_of_le_threshold`, `double_delay_cos_sum_ge`,
   `twoDelayEigenvalue_re_add_le_of_double_delay`, `twoDelayEigenvalue_re_neg_of_double_delay`,
-  `exists_supercritical_delays_singleDelay_unstable_twoDelay_stable`
+  `exists_supercritical_delays_singleDelay_unstable_twoDelay_stable`,
+  `twoDelayEigenvalue_re_neg_at_one_three`
 
 ## References
 
@@ -87,7 +91,7 @@ public section
 
 namespace Papers.arxiv_2302_04754
 
-/-! ### Subsection 4.1: Stabilization via Stochastic Switching (`\eqref{hopf2}`) -/
+/-! ### Subsection 4.1: Stabilization via Stochastic Switching (Eq. (4.3)) -/
 
 /-- Linearized two-delay drift
 $-\gamma u - \frac{w \beta}{\alpha + \beta} f'(y^*) u_{\tau_1}
@@ -207,7 +211,7 @@ theorem isComplexLinearizedTwoDelaySolution_exp_iff
     linear_combination (A * Complex.exp (lam * (t : ℂ))) * heig
 
 /-- When $\tau_1 = \tau_2 = \tau$ and $\alpha + \beta \neq 0$, the two-delay characteristic
-equation collapses to the single-delay characteristic equation `\eqref{evalue}`. -/
+equation collapses to the single-delay characteristic equation Eq. (2.3). -/
 theorem isTwoDelayEigenvalue_same_delay_iff {γ a α β τ : ℝ} {lam : ℂ} (hαβ : α + β ≠ 0) :
     IsTwoDelayEigenvalue γ a α β τ τ lam ↔ IsSingleDelayEigenvalue γ a τ lam := by
   rw [isTwoDelayEigenvalue_iff, isSingleDelayEigenvalue_iff]
@@ -297,7 +301,7 @@ theorem IsTwoDelayHopf.neg_div_eq_ratio {γ a α β τ₁ τ₂ ω : ℝ}
     (β * Real.cos (ω * τ₁) + α * Real.cos (ω * τ₂)) hc_ne, ← hsin', ← hcos']
   ring
 
-/-- The printed formula `\eqref{hopf2}` in `main.tex:335-336`, where $\alpha$ and $\beta$ are
+/-- The printed formula Eq. (4.3) in `main.tex:335-336`, where $\alpha$ and $\beta$ are
 transposed relative to `main.tex:330`. -/
 def IsTwoDelayHopfPrinted (γ a α β τ₁ τ₂ ω : ℝ) : Prop :=
   ω = (a * α / (α + β)) * Real.sin (ω * τ₁) + (a * β / (α + β)) * Real.sin (ω * τ₂) ∧
@@ -324,7 +328,7 @@ theorem isTwoDelayHopf_iff_printed_of_symm (γ a α τ₁ τ₂ ω : ℝ) :
 /-- Counterexample showing that for asymmetric switching rates $\alpha \neq \beta$ and distinct
 delays $\tau_1 \neq \tau_2$, a purely imaginary root $\lambda = i \omega$ of the two-delay
 characteristic equation `main.tex:330` satisfies `IsTwoDelayHopf` but need not satisfy the
-$\alpha \leftrightarrow \beta$-transposed formula `IsTwoDelayHopfPrinted` (`\eqref{hopf2}`,
+$\alpha \leftrightarrow \beta$-transposed formula `IsTwoDelayHopfPrinted` (Eq. (4.3),
 `main.tex:335-336`). -/
 theorem exists_isTwoDelayEigenvalue_I_not_printed :
     ∃ (γ a α β τ₁ τ₂ ω : ℝ),
@@ -693,6 +697,244 @@ theorem exists_supercritical_delays_singleDelay_unstable_twoDelay_stable {γ a �
     have hre_neg :=
       twoDelayEigenvalue_re_neg_of_double_delay ha_lt (hγ.trans ha_gt) hα hτ₁_pos.le heig
     simp at hre_neg
+
+/-- Complex conjugate symmetry of the two-delay characteristic equation (`main.tex:330`). -/
+theorem isTwoDelayEigenvalue_conj {γ a α β τ₁ τ₂ : ℝ} {lam : ℂ}
+    (heig : IsTwoDelayEigenvalue γ a α β τ₁ τ₂ lam) :
+    IsTwoDelayEigenvalue γ a α β τ₁ τ₂ (starRingEnd ℂ lam) := by
+  rw [isTwoDelayEigenvalue_iff] at heig ⊢
+  have hconj := congrArg (starRingEnd ℂ) heig
+  simp only [map_sub, map_neg, map_mul, Complex.conj_ofReal, ← Complex.exp_conj] at hconj
+  exact hconj
+
+/-- Full complex-plane spectral stability at the Figure 4 starred delay pair
+$(\tau_1, \tau_2) = (1, 3)$ with $\gamma = 1$ and symmetric switching ($\alpha = \beta > 0$):
+whenever $0 < a \le \frac{251}{100}$ (covering both the illustrative gain $a = 5/2$ and the exact
+$K = 2$ Hill-equilibrium gain $a \in (5/2, 251/100)$), every complex root $\lambda \in \mathbb{C}$
+of `IsTwoDelayEigenvalue 1 a α α 1 3 lam` lies strictly in the open left half-plane
+$\mathrm{Re}(\lambda) < 0$ (`main.tex:321-326, 340-341`). -/
+theorem twoDelayEigenvalue_re_neg_at_one_three {a α : ℝ} {lam : ℂ}
+    (ha_pos : 0 < a) (ha_le : a ≤ 251 / 100) (hα : 0 < α)
+    (heig : IsTwoDelayEigenvalue 1 a α α 1 3 lam) :
+    lam.re < 0 := by
+  by_contra hnonneg
+  push Not at hnonneg
+  wlog him : 0 ≤ lam.im generalizing lam with hlog
+  · exact hlog (isTwoDelayEigenvalue_conj heig) (by simpa using hnonneg) (by simp; linarith)
+  rw [isTwoDelayEigenvalue_iff] at heig
+  have h2α : α + α ≠ 0 := (add_pos hα hα).ne'
+  have hcoeff : a * α / (α + α) = a / 2 := by
+    field_simp [hα.ne', h2α]
+    ring
+  have hexp_re : ∀ τ : ℝ, (Complex.exp (-lam * (τ : ℂ))).re =
+      Real.exp (-lam.re * τ) * Real.cos (lam.im * τ) := by
+    intro τ
+    rw [Complex.exp_re]
+    have hre_arg : (-lam * (τ : ℂ)).re = -lam.re * τ := by simp
+    have him_arg : (-lam * (τ : ℂ)).im = -(lam.im * τ) := by simp
+    rw [hre_arg, him_arg, Real.cos_neg]
+  have hexp_im : ∀ τ : ℝ, (Complex.exp (-lam * (τ : ℂ))).im =
+      -(Real.exp (-lam.re * τ) * Real.sin (lam.im * τ)) := by
+    intro τ
+    rw [Complex.exp_im]
+    have hre_arg : (-lam * (τ : ℂ)).re = -lam.re * τ := by simp
+    have him_arg : (-lam * (τ : ℂ)).im = -(lam.im * τ) := by simp
+    rw [hre_arg, him_arg, Real.sin_neg]
+    ring
+  have hre_eq := congrArg Complex.re heig
+  have him_eq := congrArg Complex.im heig
+  simp only [Complex.sub_re, Complex.neg_re, Complex.ofReal_one, Complex.one_re, Complex.mul_re,
+    Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero,
+    Complex.sub_im, Complex.neg_im, Complex.one_im, Complex.mul_im, add_zero] at hre_eq him_eq
+  rw [hcoeff] at hre_eq him_eq
+  have h1c : ((1 : ℝ) : ℂ) = 1 := Complex.ofReal_one
+  have hexp_re1 : (Complex.exp (-lam * 1)).re =
+      Real.exp (-lam.re * 1) * Real.cos (lam.im * 1) := by simpa [h1c] using hexp_re 1
+  have hexp_im1 : (Complex.exp (-lam * 1)).im =
+      -(Real.exp (-lam.re * 1) * Real.sin (lam.im * 1)) := by simpa [h1c] using hexp_im 1
+  rw [hexp_re1, hexp_re 3] at hre_eq
+  rw [hexp_im1, hexp_im 3] at him_eq
+  set θ : ℝ := lam.im
+  set r : ℝ := Real.exp (-lam.re)
+  have hr_pos : 0 < r := Real.exp_pos _
+  have hr_le : r ≤ 1 := Real.exp_le_one_iff.mpr (by linarith)
+  have hr3 : Real.exp (-lam.re * 3) = r ^ 3 := by
+    dsimp [r]
+    rw [← Real.exp_nat_mul]
+    congr 1
+    push_cast
+    ring
+  have hr3_pos : 0 < r ^ 3 := pow_pos hr_pos 3
+  have hr3_le : r ^ 3 ≤ 1 := pow_le_one₀ hr_pos.le hr_le
+  have h1θ : θ * 1 = θ := mul_one θ
+  have h3θ : θ * 3 = 3 * θ := mul_comm θ 3
+  rw [mul_one, hr3, h1θ, h3θ] at hre_eq him_eq
+  have hre_ineq : 1 ≤ -(a / 2) * (r * Real.cos θ + r ^ 3 * Real.cos (3 * θ)) := by linarith
+  have him_norm : θ = (a / 2) * (r * Real.sin θ + r ^ 3 * Real.sin (3 * θ)) := by linarith
+  have hθ_le_a : θ ≤ a := by
+    have h1 : r * Real.sin θ ≤ 1 := by
+      rcases le_total 0 (Real.sin θ) with hs | hs
+      · exact (mul_le_mul_of_nonneg_right hr_le hs).trans (by linarith [Real.sin_le_one θ])
+      · exact (mul_nonpos_of_nonneg_of_nonpos hr_pos.le hs).trans zero_le_one
+    have h3 : r ^ 3 * Real.sin (3 * θ) ≤ 1 := by
+      rcases le_total 0 (Real.sin (3 * θ)) with hs | hs
+      · exact (mul_le_mul_of_nonneg_right hr3_le hs).trans
+          (by linarith [Real.sin_le_one (3 * θ)])
+      · exact (mul_nonpos_of_nonneg_of_nonpos hr3_pos.le hs).trans zero_le_one
+    have hsum : r * Real.sin θ + r ^ 3 * Real.sin (3 * θ) ≤ 2 := by linarith
+    have : (a / 2) * (r * Real.sin θ + r ^ 3 * Real.sin (3 * θ)) ≤ (a / 2) * 2 :=
+      mul_le_mul_of_nonneg_left hsum (by positivity)
+    linarith
+  have hθ_le : θ ≤ 251 / 100 := hθ_le_a.trans ha_le
+  have hpi_gt : (314 / 100 : ℝ) < Real.pi := by linarith [Real.pi_gt_d2]
+  have hpi_lt : Real.pi < (315 / 100 : ℝ) := by linarith [Real.pi_lt_d2]
+  by_cases h1 : θ ≤ Real.pi / 3
+  · have hcos_ge : 1 / 2 ≤ Real.cos θ := by
+      rw [← Real.cos_pi_div_three]
+      exact Real.cos_le_cos_of_nonneg_of_le_pi him (by linarith) h1
+    have hcos3_ge : -1 ≤ Real.cos (3 * θ) := Real.neg_one_le_cos (3 * θ)
+    have hpoly : -1 / 2 ≤ r * (1 / 2) - r ^ 3 := by
+      have hid : r * (1 / 2) - r ^ 3 - (-1 / 2) = (1 - r) * (1 + 2 * r + 2 * r ^ 2) / 2 := by
+        ring
+      have hpos : 0 ≤ (1 - r) * (1 + 2 * r + 2 * r ^ 2) / 2 := by
+        have : 0 ≤ 1 - r := sub_nonneg.mpr hr_le
+        positivity
+      linarith
+    have hsum_ge : -1 / 2 ≤ r * Real.cos θ + r ^ 3 * Real.cos (3 * θ) := by
+      have hc1 : r * (1 / 2) ≤ r * Real.cos θ := mul_le_mul_of_nonneg_left hcos_ge hr_pos.le
+      have hc3 : r ^ 3 * (-1) ≤ r ^ 3 * Real.cos (3 * θ) :=
+        mul_le_mul_of_nonneg_left hcos3_ge hr3_pos.le
+      linarith
+    have hmul_le : -(a / 2) * (r * Real.cos θ + r ^ 3 * Real.cos (3 * θ)) ≤ -(a / 2) * (-1 / 2) :=
+      mul_le_mul_of_nonpos_left hsum_ge (by linarith)
+    linarith
+  · push Not at h1
+    by_cases h2 : θ ≤ Real.pi / 2
+    · have hsin3_nonpos : Real.sin (3 * θ) ≤ 0 := by
+        have hper : 3 * θ = (3 * θ - Real.pi) + Real.pi := by ring
+        rw [hper, Real.sin_add_pi]
+        linarith [Real.sin_nonneg_of_nonneg_of_le_pi (by linarith : 0 ≤ 3 * θ - Real.pi)
+          (by linarith : 3 * θ - Real.pi ≤ Real.pi)]
+      have hsin3_term : r ^ 3 * Real.sin (3 * θ) ≤ 0 :=
+        mul_nonpos_of_nonneg_of_nonpos hr3_pos.le hsin3_nonpos
+      have hsin1_term : r * Real.sin θ ≤ 1 := by
+        rcases le_total 0 (Real.sin θ) with hs | hs
+        · exact (mul_le_mul_of_nonneg_right hr_le hs).trans (by linarith [Real.sin_le_one θ])
+        · exact (mul_nonpos_of_nonneg_of_nonpos hr_pos.le hs).trans zero_le_one
+      have hsum1 : r * Real.sin θ + r ^ 3 * Real.sin (3 * θ) ≤ 1 := by linarith
+      have hθ_le_half : θ ≤ a / 2 := by
+        calc θ = (a / 2) * (r * Real.sin θ + r ^ 3 * Real.sin (3 * θ)) := him_norm
+          _ ≤ (a / 2) * 1 := mul_le_mul_of_nonneg_left hsum1 (by positivity)
+          _ = a / 2 := mul_one _
+      have hθ_le_5pi12 : θ ≤ 5 * Real.pi / 12 := by linarith
+      have hcos_5pi12 : 1 / 4 ≤ Real.cos (5 * Real.pi / 12) := by
+        have hsplit : 5 * Real.pi / 12 = Real.pi / 6 + Real.pi / 4 := by ring
+        rw [hsplit, Real.cos_add, Real.cos_pi_div_six, Real.cos_pi_div_four,
+          Real.sin_pi_div_six, Real.sin_pi_div_four]
+        have hsqrt3 : (1732 / 1000 : ℝ) < Real.sqrt 3 := Real.lt_sqrt_of_sq_lt (by norm_num)
+        have hsqrt2 : (1414 / 1000 : ℝ) < Real.sqrt 2 := Real.lt_sqrt_of_sq_lt (by norm_num)
+        nlinarith
+      have hcos_ge : 1 / 4 ≤ Real.cos θ := by
+        refine hcos_5pi12.trans ?_
+        exact Real.cos_le_cos_of_nonneg_of_le_pi him (by linarith) hθ_le_5pi12
+      have hpoly : -3 / 4 ≤ r * (1 / 4) - r ^ 3 := by
+        have hid : r * (1 / 4) - r ^ 3 - (-3 / 4) =
+            (3 / 4) * (1 - r) + r * (1 - r ^ 2) := by ring
+        have h1mr : 0 ≤ 1 - r := sub_nonneg.mpr hr_le
+        have h1mr2 : 0 ≤ 1 - r ^ 2 := by nlinarith
+        have hpos : 0 ≤ (3 / 4) * (1 - r) + r * (1 - r ^ 2) := by positivity
+        linarith
+      have hsum_ge : -3 / 4 ≤ r * Real.cos θ + r ^ 3 * Real.cos (3 * θ) := by
+        have hc1 : r * (1 / 4) ≤ r * Real.cos θ := mul_le_mul_of_nonneg_left hcos_ge hr_pos.le
+        have hc3 : r ^ 3 * (-1) ≤ r ^ 3 * Real.cos (3 * θ) :=
+          mul_le_mul_of_nonneg_left (Real.neg_one_le_cos (3 * θ)) hr3_pos.le
+        linarith
+      have hmul_le : -(a / 2) * (r * Real.cos θ + r ^ 3 * Real.cos (3 * θ)) ≤ -(a / 2) * (-3 / 4) :=
+        mul_le_mul_of_nonpos_left hsum_ge (by linarith)
+      linarith
+    · push Not at h2
+      by_cases h3 : θ ≤ 2 * Real.pi / 3
+      · have hsin3_nonpos : Real.sin (3 * θ) ≤ 0 := by
+          have hper : 3 * θ = (3 * θ - Real.pi) + Real.pi := by ring
+          rw [hper, Real.sin_add_pi]
+          linarith [Real.sin_nonneg_of_nonneg_of_le_pi (by linarith : 0 ≤ 3 * θ - Real.pi)
+            (by linarith : 3 * θ - Real.pi ≤ Real.pi)]
+        have hsin3_term : r ^ 3 * Real.sin (3 * θ) ≤ 0 :=
+          mul_nonpos_of_nonneg_of_nonpos hr3_pos.le hsin3_nonpos
+        have hsin1_term : r * Real.sin θ ≤ 1 := by
+          rcases le_total 0 (Real.sin θ) with hs | hs
+          · exact (mul_le_mul_of_nonneg_right hr_le hs).trans (by linarith [Real.sin_le_one θ])
+          · exact (mul_nonpos_of_nonneg_of_nonpos hr_pos.le hs).trans zero_le_one
+        have hsum1 : r * Real.sin θ + r ^ 3 * Real.sin (3 * θ) ≤ 1 := by linarith
+        have hθ_le_half : θ ≤ a / 2 := by
+          calc θ = (a / 2) * (r * Real.sin θ + r ^ 3 * Real.sin (3 * θ)) := him_norm
+            _ ≤ (a / 2) * 1 := mul_le_mul_of_nonneg_left hsum1 (by positivity)
+            _ = a / 2 := mul_one _
+        linarith
+      · push Not at h3
+        by_cases h4 : θ ≤ 3 * Real.pi / 4
+        · have hsin_nonneg : 0 ≤ Real.sin θ :=
+            Real.sin_nonneg_of_nonneg_of_le_pi him (by linarith)
+          have hsin_le : Real.sin θ ≤ Real.sqrt 3 / 2 := by
+            rw [← Real.cos_pi_div_two_sub, ← Real.cos_neg (Real.pi / 2 - θ), neg_sub,
+              ← Real.cos_pi_div_six]
+            exact Real.cos_le_cos_of_nonneg_of_le_pi
+              (by linarith) (by linarith) (by linarith)
+          have hsin3_eq : Real.sin (3 * θ) = Real.sin (3 * θ - 2 * Real.pi) := by
+            have hper : 3 * θ = (3 * θ - 2 * Real.pi) + 2 * Real.pi := by ring
+            calc Real.sin (3 * θ) = Real.sin ((3 * θ - 2 * Real.pi) + 2 * Real.pi) := by rw [← hper]
+              _ = Real.sin (3 * θ - 2 * Real.pi) := Real.sin_add_two_pi _
+          have hsin3_nonneg : 0 ≤ Real.sin (3 * θ) := by
+            rw [hsin3_eq]
+            exact Real.sin_nonneg_of_nonneg_of_le_pi (by linarith) (by linarith)
+          have hsin3_le : Real.sin (3 * θ) ≤ Real.sqrt 2 / 2 := by
+            rw [hsin3_eq, ← Real.cos_pi_div_two_sub, ← Real.cos_pi_div_four]
+            exact Real.cos_le_cos_of_nonneg_of_le_pi
+              (by linarith) (by linarith) (by linarith)
+          have hsqrt3_lt : Real.sqrt 3 / 2 < 87 / 100 := by
+            rw [div_lt_iff₀ two_pos]
+            exact (Real.sqrt_lt' (by norm_num)).mpr (by norm_num)
+          have hsqrt2_lt : Real.sqrt 2 / 2 < 71 / 100 := by
+            rw [div_lt_iff₀ two_pos]
+            exact (Real.sqrt_lt' (by norm_num)).mpr (by norm_num)
+          have hsum_le : r * Real.sin θ + r ^ 3 * Real.sin (3 * θ) ≤ 158 / 100 := by
+            have h1' : r * Real.sin θ ≤ Real.sin θ := mul_le_of_le_one_left hsin_nonneg hr_le
+            have h3' : r ^ 3 * Real.sin (3 * θ) ≤ Real.sin (3 * θ) :=
+              mul_le_of_le_one_left hsin3_nonneg hr3_le
+            linarith
+          have hmul_le : (a / 2) * (r * Real.sin θ + r ^ 3 * Real.sin (3 * θ)) ≤
+              (251 / 200) * (158 / 100) := by
+            calc (a / 2) * (r * Real.sin θ + r ^ 3 * Real.sin (3 * θ))
+                ≤ (a / 2) * (158 / 100) := mul_le_mul_of_nonneg_left hsum_le (by positivity)
+              _ ≤ (251 / 200) * (158 / 100) :=
+                  mul_le_mul_of_nonneg_right (by linarith) (by norm_num)
+          linarith
+        · push Not at h4
+          have hsin_nonneg : 0 ≤ Real.sin θ :=
+            Real.sin_nonneg_of_nonneg_of_le_pi him (by linarith)
+          have hsin_le : Real.sin θ ≤ Real.sqrt 2 / 2 := by
+            rw [← Real.cos_pi_div_two_sub, ← Real.cos_neg (Real.pi / 2 - θ), neg_sub,
+              ← Real.cos_pi_div_four]
+            exact Real.cos_le_cos_of_nonneg_of_le_pi
+              (by linarith) (by linarith) (by linarith)
+          have hsin3_term : r ^ 3 * Real.sin (3 * θ) ≤ 1 := by
+            rcases le_total 0 (Real.sin (3 * θ)) with hs | hs
+            · exact (mul_le_mul_of_nonneg_right hr3_le hs).trans
+                (by linarith [Real.sin_le_one (3 * θ)])
+            · exact (mul_nonpos_of_nonneg_of_nonpos hr3_pos.le hs).trans zero_le_one
+          have hsqrt2_lt : Real.sqrt 2 / 2 < 71 / 100 := by
+            rw [div_lt_iff₀ two_pos]
+            exact (Real.sqrt_lt' (by norm_num)).mpr (by norm_num)
+          have hsum_le : r * Real.sin θ + r ^ 3 * Real.sin (3 * θ) ≤ 171 / 100 := by
+            have h1' : r * Real.sin θ ≤ Real.sin θ := mul_le_of_le_one_left hsin_nonneg hr_le
+            linarith
+          have hmul_le : (a / 2) * (r * Real.sin θ + r ^ 3 * Real.sin (3 * θ)) ≤
+              (251 / 200) * (171 / 100) := by
+            calc (a / 2) * (r * Real.sin θ + r ^ 3 * Real.sin (3 * θ))
+                ≤ (a / 2) * (171 / 100) := mul_le_mul_of_nonneg_left hsum_le (by positivity)
+              _ ≤ (251 / 200) * (171 / 100) :=
+                  mul_le_mul_of_nonneg_right (by linarith) (by norm_num)
+          linarith
 
 end Papers.arxiv_2302_04754
 

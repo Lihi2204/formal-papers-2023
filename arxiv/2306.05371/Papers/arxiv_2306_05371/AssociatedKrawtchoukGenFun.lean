@@ -39,11 +39,11 @@ counterexample demonstrating the necessity of the domain condition $|t| < 1$.
 ## Source correspondence
 
 Source file: `main.tex` (`arXiv:2306.05371v1`), Section 5:
-* Theorem 5.1, `\eqref{gen_AKP}` (lines 573–579): Appell $F_1$ generating function.
+* Theorem 5.1, `(5.5)` (lines 573–579): Appell $F_1$ generating function.
 
 ## Formalization notes
 
-* **Theorem 5.1 (`\eqref{gen_AKP}`, lines 573–579, `arXiv:2306.05371v1`)**: The domain condition
+* **Theorem 5.1 (`(5.5)`, lines 573–579, `arXiv:2306.05371v1`)**: The domain condition
   $\max\{|t(p - 1)/p|, |t/(p(t - 1))|\} < 1$ omits $|t| < 1$, which does not follow when $p > 1$ or
   $p < -1$. At $p = 3$, $N = -2$, $\gamma = 1$, $x = 1$, and $t = -5/4$, both Appell arguments have
   modulus at most $5/6 < 1$ while $\sum_n t^n \mathscr{K}_n(1; 3, -2, 1)$ diverges

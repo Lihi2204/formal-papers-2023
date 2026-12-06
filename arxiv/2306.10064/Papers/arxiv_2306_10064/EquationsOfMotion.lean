@@ -445,8 +445,8 @@ lemma isHalfSpaceShearODE_def (m : ElasticMedium) (omega : ℝ) (kx : ℂ) (psi 
 theorem isHalfSpaceShearODE_neg_iff (m : ElasticMedium) (omega : ℝ) (kx : ℂ)
     (psi : ℝ → ℂ) (y : ℝ) :
     IsHalfSpaceShearODE m omega kx (-psi) y ↔ IsHalfSpaceShearODE m omega kx psi y := by
-  rw [isHalfSpaceShearODE_def, isHalfSpaceShearODE_def, halfSpaceShearExpr_apply,
-    halfSpaceShearExpr_apply, Pi.neg_apply, iteratedDeriv_two_neg]
+  rw [isHalfSpaceShearODE_def m omega kx (-psi) y, isHalfSpaceShearODE_def m omega kx psi y,
+    halfSpaceShearExpr_apply, halfSpaceShearExpr_apply, Pi.neg_apply, iteratedDeriv_two_neg]
   constructor <;> intro h <;> linear_combination -h
 
 /-! ### Exact Two-Dimensional to One-Dimensional PDE-ODE Reduction Theorems -/

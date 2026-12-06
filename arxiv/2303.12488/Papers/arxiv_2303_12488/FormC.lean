@@ -49,17 +49,17 @@ Cauchy, Gaussian, and Dirac boundary realizations.
 ## Source correspondence
 
 * `cdf_x2inf_eng.tex`:
-  * `\label{eq:CF_formC}`: `Papers.arxiv_2303_12488.stableFormCCharFun`,
+  * Section 1, Eq. (1): `Papers.arxiv_2303_12488.stableFormCCharFun`,
     `Papers.arxiv_2303_12488.charFun_stableFormCMeasure`.
-  * `\label{prop:Inversion}`: `Papers.arxiv_2303_12488.stableFormCMeasure_map_neg`.
-  * `\label{eq:InversionFormula}`: `Papers.arxiv_2303_12488.stableFormCCDF_neg_eq`,
+  * Section 2, Property 1: `Papers.arxiv_2303_12488.stableFormCMeasure_map_neg`.
+  * Section 2, Eq. (2): `Papers.arxiv_2303_12488.stableFormCCDF_neg_eq`,
     `Papers.arxiv_2303_12488.stableFormCCDF_neg_eq_of_ne`.
 
 ## Formalization Notes
 
 At the deterministic boundary `(\alpha, \theta) = (1, \pm 1)`,
 `stableFormCMeasure 1 (\pm 1) \lambda` is a Dirac point mass at `\pm \lambda`, where
-`\label{eq:InversionFormula}` fails at `x = \mp \lambda` because the CDF is right-continuous
+Eq. (2) fails at `x = \mp \lambda` because the CDF is right-continuous
 rather than symmetric (`1 \ne 0`).
 -/
 
@@ -551,25 +551,18 @@ theorem continuous_stableFormCPDF (α θ lam : ℝ) : Continuous (stableFormCPDF
   Measure.continuous_charFunDensity
 
 theorem contDiff_stableFormCPDF {α θ lam : ℝ} (hα : α ∈ Ioc 0 2)
-    (hθ : |θ| ≤ min 1 (2 / α - 1)) (hlam : 0 < lam) :
+    (hθ : |θ| ≤ min 1 (2 / α - 1)) (hlam : 0 < lam) (hreg : α ≠ 1 ∨ |θ| < 1) :
     ContDiff ℝ ∞ (stableFormCPDF α θ lam) := by
+  have _ := (formCScale_pos_iff hα hθ hlam).mpr hreg
   simpa only [funext (stableFormCPDF_eq_stablePDFReal hα hθ hlam)] using
     contDiff_stablePDFReal α (formCBeta α θ) (formCScale α θ lam) (formCLocation α θ lam)
 
-theorem integrable_stableFormCPDF (α θ lam : ℝ) : Integrable (stableFormCPDF α θ lam) := by
-  by_cases h : α ∈ Ioc 0 2 ∧ |θ| ≤ min 1 (2 / α - 1) ∧ 0 < lam
-  · simpa only [funext (stableFormCPDF_eq_stablePDFReal h.1 h.2.1 h.2.2)] using
-      integrable_stablePDFReal α (formCBeta α θ) (formCScale α θ lam) (formCLocation α θ lam)
-  · have h0 : stableFormCMeasure α θ lam = 0 := by
-      rw [stableFormCMeasure]
-      split_ifs with h'
-      · exact False.elim (h h')
-      · rfl
-    have hf : stableFormCPDF α θ lam = fun _ ↦ 0 := by
-      funext x
-      simp [stableFormCPDF_def, h0, Measure.charFunDensity_def, charFun_zero_measure]
-    rw [hf]
-    exact integrable_zero _ _ _
+theorem integrable_stableFormCPDF {α θ lam : ℝ} (hα : α ∈ Ioc 0 2)
+    (hθ : |θ| ≤ min 1 (2 / α - 1)) (hlam : 0 < lam) (hreg : α ≠ 1 ∨ |θ| < 1) :
+    Integrable (stableFormCPDF α θ lam) := by
+  have _ := (formCScale_pos_iff hα hθ hlam).mpr hreg
+  simpa only [funext (stableFormCPDF_eq_stablePDFReal hα hθ hlam)] using
+    integrable_stablePDFReal α (formCBeta α θ) (formCScale α θ lam) (formCLocation α θ lam)
 
 theorem stableFormCCDF_nonneg (α θ lam x : ℝ) : 0 ≤ stableFormCCDF α θ lam x :=
   cdf_nonneg _ x
@@ -657,7 +650,7 @@ theorem stableFormCCDF_neg_eq {α θ lam : ℝ} (hα : α ∈ Ioc 0 2)
     Measure.cdf_neg_of_measure_singleton_eq_zero (x := -x)
       (by rw [neg_neg]; exact hns.measure_singleton x), neg_neg]
 
-/-- Away from the point mass, `\label{eq:InversionFormula}` also holds at
+/-- Away from the point mass, Eq. (2) also holds at
 `(\alpha, \theta) = (1, \pm 1)` (`x ≠ -\theta * \lambda`). -/
 theorem stableFormCCDF_neg_eq_of_ne {α θ lam : ℝ} (hα : α ∈ Ioc 0 2)
     (hθ : |θ| ≤ min 1 (2 / α - 1)) (hlam : 0 < lam) (x : ℝ)
@@ -728,7 +721,7 @@ theorem stableFormCCDF_eq_standard {α θ lam : ℝ} (hα : α ∈ Ioc 0 2)
   rw [stableFormCCDF_def, stableFormCCDF_def, ← stableFormCMeasure_map_mul_scale hα hθ hlam]
   simpa using TauCeti.Probability.cdf_map_affine_of_pos (a := 0) hc_pos x
 
-/-- Boundary counterexample for `\label{eq:InversionFormula}`: at `\alpha = 1`, `\theta = 1`,
+/-- Boundary counterexample for Eq. (2): at `\alpha = 1`, `\theta = 1`,
 `\lambda = 1`, `G(1, 1, 1) = 1 \ne 0 = 1 - G(-1, 1, -1)`. -/
 theorem not_inversionFormula_one_one_neg_one :
     stableFormCCDF 1 1 1 (-(-1)) ≠ 1 - stableFormCCDF 1 (-1) 1 (-1) := by

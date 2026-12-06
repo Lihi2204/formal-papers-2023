@@ -69,7 +69,7 @@ Near-Field Communications"* (`arXiv:2312.15757v1`), proved under standard Lean a
   `j z = e^{j \sin^{-1}(z/2)} + e^{j(\pi - \sin^{-1}(z/2))}`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -84,11 +84,12 @@ section DoubleQRRescaling
 
 /-- Column peak modulus `⌈a_i⌉ = max_m ‖A_{m,i}‖` of column `i` of
 `A : Matrix (Fin mt) (Fin Ts) ℂ`, matching Eq. `(A-3)` of Appendix A. -/
+@[nolint defsWithUnderscore]
 def colMaxMod {mt Ts : ℕ} (A : Matrix (Fin mt) (Fin Ts) ℂ) (i : Fin Ts) : ℝ :=
   ((Finset.univ.sup fun m : Fin mt ↦ ‖A m i‖₊ : NNReal) : ℝ)
 
 theorem colMaxMod_def {mt Ts : ℕ} (A : Matrix (Fin mt) (Fin Ts) ℂ) (i : Fin Ts) :
-    colMaxMod A i = ((Finset.univ.sup fun m : Fin mt ↦ ‖A m i‖₊ : NNReal) : ℝ) := rfl
+    colMaxMod A i = ((Finset.univ.sup fun m : Fin mt ↦ ‖A m i‖₊ : NNReal) : ℝ) := by rfl
 
 theorem colMaxMod_nonneg {mt Ts : ℕ} (A : Matrix (Fin mt) (Fin Ts) ℂ) (i : Fin Ts) :
     0 ≤ colMaxMod A i :=
@@ -107,11 +108,12 @@ theorem apply_eq_zero_of_colMaxMod_eq_zero {mt Ts : ℕ} {A : Matrix (Fin mt) (F
 
 /-- Positive real column-rescaling factor `ξ_i = ⌈u_i⌉ / 2` (guarded by `1` when column `i` is
 zero) for Eq. `(A-3)`. -/
+@[nolint defsWithUnderscore]
 def rescalingFactor {mt Ts : ℕ} (U : Matrix (Fin mt) (Fin Ts) ℂ) (i : Fin Ts) : ℝ :=
   if colMaxMod U i = 0 then 1 else colMaxMod U i / 2
 
 theorem rescalingFactor_def {mt Ts : ℕ} (U : Matrix (Fin mt) (Fin Ts) ℂ) (i : Fin Ts) :
-    rescalingFactor U i = if colMaxMod U i = 0 then 1 else colMaxMod U i / 2 := rfl
+    rescalingFactor U i = if colMaxMod U i = 0 then 1 else colMaxMod U i / 2 := by rfl
 
 theorem rescalingFactor_pos {mt Ts : ℕ} (U : Matrix (Fin mt) (Fin Ts) ℂ) (i : Fin Ts) :
     0 < rescalingFactor U i := by
@@ -124,12 +126,13 @@ theorem rescalingFactor_pos {mt Ts : ℕ} (U : Matrix (Fin mt) (Fin Ts) ℂ) (i 
 
 /-- Diagonal rescaling matrix `Ξ ∈ ℂ^{T_s × T_s}` with `Ξ^{[i,i]} = rescalingFactor U i`,
 matching Eq. `(A-3)`. -/
+@[nolint defsWithUnderscore]
 def rescalingDiag {mt Ts : ℕ} (U : Matrix (Fin mt) (Fin Ts) ℂ) :
     Matrix (Fin Ts) (Fin Ts) ℂ :=
   Matrix.diagonal fun i ↦ ((rescalingFactor U i : ℝ) : ℂ)
 
 theorem rescalingDiag_def {mt Ts : ℕ} (U : Matrix (Fin mt) (Fin Ts) ℂ) :
-    rescalingDiag U = Matrix.diagonal fun i ↦ ((rescalingFactor U i : ℝ) : ℂ) := rfl
+    rescalingDiag U = Matrix.diagonal fun i ↦ ((rescalingFactor U i : ℝ) : ℂ) := by rfl
 
 @[simp]
 theorem rescalingDiag_apply_same {mt Ts : ℕ} (U : Matrix (Fin mt) (Fin Ts) ℂ) (i : Fin Ts) :
@@ -144,18 +147,19 @@ theorem rescalingDiag_apply_ne {mt Ts : ℕ} (U : Matrix (Fin mt) (Fin Ts) ℂ)
 
 /-- Column-rescaled analog matrix `P` with `P_{m,i} = U_{m,i} / Ξ^{[i,i]}` so that
 `U = P * Ξ`, matching Appendix A (`L728`–`732`). -/
+@[nolint defsWithUnderscore]
 def scaledAnalogMatrix {mt Ts : ℕ} (U : Matrix (Fin mt) (Fin Ts) ℂ) :
     Matrix (Fin mt) (Fin Ts) ℂ :=
   Matrix.of fun m i ↦ U m i / ((rescalingFactor U i : ℝ) : ℂ)
 
 theorem scaledAnalogMatrix_def {mt Ts : ℕ} (U : Matrix (Fin mt) (Fin Ts) ℂ) :
     scaledAnalogMatrix U =
-      Matrix.of fun m i ↦ U m i / ((rescalingFactor U i : ℝ) : ℂ) := rfl
+      Matrix.of fun m i ↦ U m i / ((rescalingFactor U i : ℝ) : ℂ) := by rfl
 
 @[simp]
 theorem scaledAnalogMatrix_apply {mt Ts : ℕ} (U : Matrix (Fin mt) (Fin Ts) ℂ)
     (m : Fin mt) (i : Fin Ts) :
-    scaledAnalogMatrix U m i = U m i / ((rescalingFactor U i : ℝ) : ℂ) := rfl
+    scaledAnalogMatrix U m i = U m i / ((rescalingFactor U i : ℝ) : ℂ) := by rfl
 
 /-- Exact factorization `U = scaledAnalogMatrix U * rescalingDiag U`, matching `\tilde{P}^H = P Ξ`
 in Appendix A (`L728`). -/
@@ -283,6 +287,7 @@ section Proposition1
 
 /-- First unit-modulus phase-shifter matrix `P_1` in Eq. `(18)` of Proposition 1:
 `P_1^{[m,i]} = exp(j (arccos(‖P_{m,i}‖ / 2) + arg(P_{m,i})))`. -/
+@[nolint defsWithUnderscore]
 def firstPhaseMatrix {mt Ts : ℕ} (P : Matrix (Fin mt) (Fin Ts) ℂ) :
     Matrix (Fin mt) (Fin Ts) ℂ :=
   Matrix.of fun m i ↦
@@ -290,16 +295,19 @@ def firstPhaseMatrix {mt Ts : ℕ} (P : Matrix (Fin mt) (Fin Ts) ℂ) :
 
 theorem firstPhaseMatrix_def {mt Ts : ℕ} (P : Matrix (Fin mt) (Fin Ts) ℂ) :
     firstPhaseMatrix P = Matrix.of fun m i ↦
-      Complex.exp (((Real.arccos (‖P m i‖ / 2) + Complex.arg (P m i) : ℝ) : ℂ) * Complex.I) := rfl
+      Complex.exp (((Real.arccos (‖P m i‖ / 2) + Complex.arg (P m i) : ℝ) : ℂ) * Complex.I) :=
+  by rfl
 
 @[simp]
 theorem firstPhaseMatrix_apply {mt Ts : ℕ} (P : Matrix (Fin mt) (Fin Ts) ℂ)
     (m : Fin mt) (i : Fin Ts) :
     firstPhaseMatrix P m i =
-      Complex.exp (((Real.arccos (‖P m i‖ / 2) + Complex.arg (P m i) : ℝ) : ℂ) * Complex.I) := rfl
+      Complex.exp (((Real.arccos (‖P m i‖ / 2) + Complex.arg (P m i) : ℝ) : ℂ) * Complex.I) :=
+  by rfl
 
 /-- Second unit-modulus phase-shifter matrix `P_2` in Eq. `(18)` of Proposition 1:
 `P_2^{[m,i]} = exp(-j (arccos(‖P_{m,i}‖ / 2) - arg(P_{m,i})))`. -/
+@[nolint defsWithUnderscore]
 def secondPhaseMatrix {mt Ts : ℕ} (P : Matrix (Fin mt) (Fin Ts) ℂ) :
     Matrix (Fin mt) (Fin Ts) ℂ :=
   Matrix.of fun m i ↦
@@ -308,14 +316,14 @@ def secondPhaseMatrix {mt Ts : ℕ} (P : Matrix (Fin mt) (Fin Ts) ℂ) :
 theorem secondPhaseMatrix_def {mt Ts : ℕ} (P : Matrix (Fin mt) (Fin Ts) ℂ) :
     secondPhaseMatrix P = Matrix.of fun m i ↦
       Complex.exp
-        (((-(Real.arccos (‖P m i‖ / 2) - Complex.arg (P m i)) : ℝ) : ℂ) * Complex.I) := rfl
+        (((-(Real.arccos (‖P m i‖ / 2) - Complex.arg (P m i)) : ℝ) : ℂ) * Complex.I) := by rfl
 
 @[simp]
 theorem secondPhaseMatrix_apply {mt Ts : ℕ} (P : Matrix (Fin mt) (Fin Ts) ℂ)
     (m : Fin mt) (i : Fin Ts) :
     secondPhaseMatrix P m i =
       Complex.exp
-        (((-(Real.arccos (‖P m i‖ / 2) - Complex.arg (P m i)) : ℝ) : ℂ) * Complex.I) := rfl
+        (((-(Real.arccos (‖P m i‖ / 2) - Complex.arg (P m i)) : ℝ) : ℂ) * Complex.I) := by rfl
 
 theorem firstPhaseMatrix_mem_continuousPhaseSet {mt Ts : ℕ}
     (P : Matrix (Fin mt) (Fin Ts) ℂ) (m : Fin mt) (i : Fin Ts) :
@@ -374,7 +382,8 @@ theorem proposition1_hybrid_factorization {mt Ts : ℕ} (hTs : Ts ≤ mt)
   have hP1 : ∀ m i, P₁ m i ∈ continuousPhaseSet := firstPhaseMatrix_mem_continuousPhaseSet P
   have hP2 : ∀ m i, P₂ m i ∈ continuousPhaseSet := secondPhaseMatrix_mem_continuousPhaseSet P
   have hP_sum : P = P₁ + P₂ := eq_firstPhaseMatrix_add_secondPhaseMatrix hP_bound
-  have hP_cont : IsContinuousDoublePhase P := ⟨P₁, P₂, hP1, hP2, hP_sum⟩
+  have hP_cont : IsContinuousDoublePhase P :=
+    (isContinuousDoublePhase_def P).mpr ⟨P₁, P₂, hP1, hP2, hP_sum⟩
   exact ⟨P, P₁, P₂, W_BB, hP1, hP2, hP_cont, rfl, rfl, hP_sum, hWbar, hP_sum ▸ hWbar⟩
 
 end Proposition1
@@ -386,6 +395,7 @@ section ProblemEquivalence
 /-- Feasibility of a fully-digital beamformer and binary stream-selection profile `(sel, Wbar)`
 for problem `(P2)` (Eqs. `(19b)`–`(19c)`) with activated RF-chain budget
 `T_s = activeStreamCount sel ≤ M_t^{RF}`. -/
+@[nolint defsWithUnderscore]
 def DigitalBeamformerFeasible {K mt mr : ℕ} (mtRF : ℕ) (pMax : ℝ)
     (sel : Fin K → Fin mr → Fin 2)
     (Wbar : Fin K → Matrix (Fin mt) (Fin mr) ℂ) : Prop :=
@@ -431,8 +441,9 @@ theorem hybridFeasible_to_digital {K mt mr : ℕ} (H : Fin K → Matrix (Fin mr)
           (activeStreamCount sel) =
         hybridObjective H (fun k ↦ Wbar k * binaryDiagMatrix (sel k)) σSq β pRF pA
           (activeStreamCount sel) := by
+  rw [hybridFeasible_def] at hfeas
   rcases hfeas with ⟨hTs_rf, hpow, hP⟩
-  simp only [Bool.false_eq_true, ↓reduceIte] at hP
+  simp only [Bool.false_eq_true, ↓reduceIte, isContinuousDoublePhase_def] at hP
   rcases hP with ⟨P₁, P₂, hP1, hP2, hP_eq⟩
   let Wbar : Fin K → Matrix (Fin mt) (Fin mr) ℂ := fun k ↦ (P₁ + P₂) * W k
   have hpow_dig : totalTransmitPower (fun k ↦ Wbar k * binaryDiagMatrix (sel k)) ≤ pMax := by
@@ -521,7 +532,7 @@ theorem digitalFeasible_to_hybrid {K mt mr : ℕ} (H : Fin K → Matrix (Fin mr)
               simp only [W, Matrix.of_apply, hkj, ↓reduceDIte, idx]
           _ = ((P₁ + P₂) * W_BB) m idx := Matrix.mul_apply.symm
           _ = Wact m idx := congrFun (congrFun hWact_eq.symm m) idx
-          _ = Wbar (e.symm idx).1.1 m (e.symm idx).1.2 := rfl
+          _ = Wbar (e.symm idx).1.1 m (e.symm idx).1.2 := by rfl
           _ = Wbar k m j := by
               have hsymm : (e.symm idx).1 = (k, j) :=
                 congrArg Subtype.val (e.symm_apply_apply _)
@@ -535,7 +546,8 @@ theorem digitalFeasible_to_hybrid {K mt mr : ℕ} (H : Fin K → Matrix (Fin mr)
     exact hpow
   have hP_sum_cont : IsContinuousDoublePhase (P₁ + P₂) := hP_eq ▸ hP_cont
   have hhyb : HybridFeasible mtRF pMax false D sel (P₁ + P₂) W :=
-    ⟨hTs_rf, hpow_hyb, by simpa using hP_sum_cont⟩
+    (hybridFeasible_def mtRF pMax false D sel (P₁ + P₂) W).mpr
+      ⟨hTs_rf, hpow_hyb, by simpa using hP_sum_cont⟩
   have hfun_eff : (fun k ↦ (P₁ + P₂) * W k * binaryDiagMatrix (sel k)) =
       (fun k ↦ Wbar k * binaryDiagMatrix (sel k)) := funext heff
   exact ⟨P₁, P₂, W, hP1, hP2, hhyb, heff,

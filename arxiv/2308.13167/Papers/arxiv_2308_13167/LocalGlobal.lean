@@ -57,7 +57,7 @@ standard Lean axioms.
 
 - Section 1.2 (lines 126–139): singleton perfect-power criterion and exceptional-polynomial Galois
   characterization.
-- Section 2.1, Proposition 2.1 (`\label{Fried}`, lines 160–168): $q = 2$ local-global equivalence.
+- Section 2.1, Proposition 2.1 (lines 160–168): $q = 2$ local-global equivalence.
 
 ## Formalization Notes
 
@@ -428,6 +428,14 @@ def ratValZMod (q p : ℕ) : ℚˣ →* Multiplicative (ZMod q) :=
   { toFun := fun u ↦ Multiplicative.ofAdd ((Multiplicative.toAdd (ratFacInt p u) : ℤ) : ZMod q)
     map_one' := by simp
     map_mul' := fun u v ↦ by simp [← ofAdd_add, map_mul] }
+
+/-- Explicit formula for `ratValZMod q p u` on a nonzero rational `u : ℚˣ`. -/
+theorem ratValZMod_apply (q p : ℕ) (u : ℚˣ) :
+    ratValZMod q p u =
+      Multiplicative.ofAdd
+        ((((u : ℚ).num.natAbs.factorization p : ℤ) - ((u : ℚ).den.factorization p : ℤ)) :
+          ZMod q) := by
+  simp [ratValZMod, ratFacInt]
 
 /-- Explicit evaluation of `Multiplicative.toAdd (ratValZMod q p u)` on a nonzero rational
 `u : ℚˣ`. -/

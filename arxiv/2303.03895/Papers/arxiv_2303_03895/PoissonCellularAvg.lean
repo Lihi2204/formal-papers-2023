@@ -54,8 +54,8 @@ standard Lean axioms.
 
 ## Source correspondence
 
-- `\label{thm:Cellular_AveAoI}`,
-  `\label{equ:cell_-1}` in `arXiv:2303.03895v1`.
+- Theorem 5 (Eqs. (27)–(28), `FSA_final_1.tex` lines 932–946) and Appendix F Eq. (62)
+  (`FSA_final_1.tex` lines 1423–1427) in `arXiv:2303.03895v1`.
 
 ## Formalization Notes
 

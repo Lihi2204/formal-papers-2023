@@ -105,13 +105,14 @@ inverse functions used in the gain-loss analysis of Chung-Han Hsieh and Xin-Yu W
   writes `\phi(\varepsilon)` as a typographical slip for `\theta(\varepsilon)`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2310_11023
 
 /-! ### Auxiliary Exponential Sum and Strict Convexity -/
 
 /-- Auxiliary exponential sum `\theta(\varepsilon) = a^\varepsilon + b^\varepsilon` on `ℝ`. -/
+@[expose]
 noncomputable def expSum (a b ε : ℝ) : ℝ := a ^ ε + b ^ ε
 
 /-- Unfolding identity for `expSum`. -/
@@ -149,7 +150,7 @@ theorem strictConvexOn_expSum {a b : ℝ} (ha : 0 < a) (ha1 : a ≠ 1) (hb : 0 <
   simp only [expSum_apply, smul_eq_mul] at hax hbx ⊢
   linarith
 
-/-- Strict convexity of `expSum a b` on `(0, ∞)` whenever `0 < a`, `a ≠ 1`, `0 < b`, `b ≠ 1`. -/
+/-- Strict convexity of `expSum a b` on `(0, ∞)` whenever `0 < a`, `a ≠ 1`, `0 < b`, and `b ≠ 1`. -/
 theorem strictConvexOn_expSum_Ioi {a b : ℝ} (ha : 0 < a) (ha1 : a ≠ 1) (hb : 0 < b) (hb1 : b ≠ 1) :
     StrictConvexOn ℝ (Set.Ioi 0) (expSum a b) := by
   refine ⟨convex_Ioi 0, fun x _ y _ hxy u v hu hv huv ↦ ?_⟩
@@ -176,6 +177,7 @@ private lemma continuous_expSum {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
 
 /-- Unique global minimizer `\varepsilon^* = \log(-\log b / \log a) / (\log a - \log b)` of
 `expSum a b` on `ℝ` when `a` and `b` lie on opposite sides of `1`. -/
+@[expose]
 noncomputable def expSumMinPt (a b : ℝ) : ℝ :=
   Real.log (-Real.log b / Real.log a) / (Real.log a - Real.log b)
 
@@ -418,6 +420,7 @@ theorem Ici_subset_image_Ici_expSum {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (h : 1
 /-- Right-branch inverse `\theta^{-1}(y)` of `expSum a b` on `[expSumMinPt a b, ∞)`: returns the
 unique `ε ≥ expSumMinPt a b` satisfying `expSum a b ε = y` when `expSum a b (expSumMinPt a b) ≤ y`,
 and `expSumMinPt a b` otherwise. -/
+@[expose]
 noncomputable def expSumInv (a b y : ℝ) : ℝ :=
   @dite _ (∃ ε, expSumMinPt a b ≤ ε ∧ expSum a b ε = y)
     (Classical.propDecidable _) (fun h ↦ Classical.choose h) (fun _ ↦ expSumMinPt a b)
@@ -516,6 +519,7 @@ theorem strictMonoOn_expSumInv {a b : ℝ}
 
 /-- Auxiliary symmetric exponential sum `\phi(\varepsilon) = z^\varepsilon + z^{-\varepsilon}`
 on `ℝ`. -/
+@[expose]
 noncomputable def symmExpSum (z ε : ℝ) : ℝ := z ^ ε + z ^ (-ε)
 
 /-- Unfolding identity for `symmExpSum`. -/
@@ -607,6 +611,7 @@ theorem sInf_symmExpSum_Ioi {z : ℝ} (hz : 0 < z) (hz1 : z ≠ 1) :
 
 /-- Positive-branch inverse `\phi^{-1}(y)` of `symmExpSum z` on `[0, ∞)`: returns the unique
 `ε ≥ 0` satisfying `symmExpSum z ε = y` when `1 < z` and `2 ≤ y`, and `0` otherwise. -/
+@[expose]
 noncomputable def symmExpSumInv (z y : ℝ) : ℝ :=
   @ite _ (1 < z ∧ 2 ≤ y) (Classical.propDecidable _) (expSumInv z z⁻¹ y) 0
 

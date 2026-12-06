@@ -36,7 +36,7 @@ orthogonality-regime specializations.
 ## Source correspondence
 
 Source file: `main.tex` (`arXiv:2306.05371v1`), Section 5:
-* `\eqref{AKP_4F3_1}`–`\eqref{AKP_4F3_2}` (lines 540–571): `${}_4F_3(1)` representations and
+* `(5.3)`–`(5.4)` (lines 540–571): `${}_4F_3(1)` representations and
   orthogonality regimes `(i)`–`(iii)`.
 
 -/

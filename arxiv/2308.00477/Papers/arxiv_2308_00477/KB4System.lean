@@ -48,7 +48,7 @@ axioms:
   `KB4NEProvable`, `kb4NEProvable_axiomNE_univ`
 - Section 4.2, soundness onto partial epistemic models ↔ `KB4NEProvable.sound`,
   `KB4NEProvable.validInAllModels`, `not_kb4NEProvable_bot`, `kb4NEProvable_bot_of_isEmpty`
-- Section 4.2 (`\label{thm:conservative-extension}` proof) ↔ `KB4NEDerives`, `IsKB4NEConsistent`,
+- Section 4.2, Theorem 29 proof (`arxiv.tex:929–937`) ↔ `KB4NEDerives`, `IsKB4NEConsistent`,
   `IsKB4NEMCS`, `KB4NEMCS`, `exists_kb4nemcs_superset`, `kb4NECanonicalFrame`,
   `kb4NECanonicalModel`, `kb4NECanonicalModel_satisfies_iff`,
   `kb4NEProvable_of_validInAllModels`, `kb4NEProvable_iff_validInAllModels`
@@ -170,7 +170,7 @@ theorem KB4NEProvable.validInAllModels {φ : MultiModal.Formula A ApE} (h : KB4N
 private def unitPartialEpistemicModel [Nonempty A] :
     PartialEpistemicModel.{u, 0, w₂} A ApE where
   World := Unit
-  rel _ _ _ := True
+  setRel _ := Set.univ
   rel_symm _ {_ _} _ := trivial
   rel_trans _ {_ _ _} _ _ := trivial
   exists_rel_self _ := ⟨Classical.arbitrary A, trivial⟩
@@ -586,7 +586,7 @@ type `A`. -/
 @[expose, reducible] def kb4NECanonicalFrame [Fintype A] (ApE : Type w₂) :
     PartialEpistemicFrame.{u, max u w₂} A where
   World := KB4NEMCS A ApE
-  rel := kb4NECanonicalRel
+  setRel a := {p | kb4NECanonicalRel a p.1 p.2}
   rel_symm a {_ _} h := kb4NECanonicalRel_symm a h
   rel_trans a {_ _ _} h₁ h₂ := kb4NECanonicalRel_trans a h₁ h₂
   exists_rel_self := kb4NECanonicalRel_exists_self

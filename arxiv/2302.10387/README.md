@@ -35,7 +35,7 @@ The notes below record five compiled mathematical discrepancies identified durin
 
 ### 3. Supersingular Term in Theorem 1.1(2) for Prime Powers $q = p^r$ ($r \ge 3$)
 
-- **Compiled location (`arXiv:2302.10387v1`)**: `Hyper_Jelly_Draft.tex`, lines 248–251 (Theorem 1.1(2), ).
+- **Compiled location (`arXiv:2302.10387v1`)**: `Hyper_Jelly_Draft.tex`, lines 248–251 (Theorem 1.1(2)).
 - **Preprint claim**: For $q = p^r \equiv 7 \pmod 8$ ($p > 3$),
   $$q = 3 + 4 \cdot \left[ h(-q) + \sum_{\substack{|t| \le 2\sqrt{q},\, (t, q) = 1 \\ t \equiv q + 1 \pmod 8}} H\left(\frac{4q - t^2}{4}\right) \right].$$
 - **Note**: The formula holds when $q = p$ is prime ($r = 1$), but fails for non-prime odd powers $q = p^r$ ($r \ge 3$). As noted in Item 4 below, the supersingular isomorphism classes of trace $0$ with full $\mathbb{F}_q$-rational $2$-torsion correspond to the maximal order $\mathcal{O}(-p)$ of discriminant $-p$, giving $h(-p)$ rather than $h(-q)$.
@@ -46,7 +46,7 @@ The notes below record five compiled mathematical discrepancies identified durin
 
 ### 4. Lemma 3.5: $h(-p)$ vs. $h(-q)$ and $j$-Invariant Pairing
 
-- **Compiled location (`arXiv:2302.10387v1`)**: `Hyper_Jelly_Draft.tex`, lines 426–433 (Lemma 3.5, ).
+- **Compiled location (`arXiv:2302.10387v1`)**: `Hyper_Jelly_Draft.tex`, lines 426–433 (Lemma 3.5).
 - **Preprint claim**: For $q \equiv 7 \pmod 8$ and $p > 3$, $h(-q) = M_{\mathbb{F}_q}(0)$, arguing that $\mathcal{O}(-q)$ is the unique order with conductor prime to $p$ containing $\mathcal{O}(-q)$.
 - **Note**: The equality $h(-q) = M_{\mathbb{F}_q}(0)$ fails for two distinct reasons:
   1. For prime powers $q = p^r$ ($r \ge 3$), the maximal order $\mathcal{O}(-p) = \mathcal{O}_{\mathbb{Q}(\sqrt{-p})}$ strictly contains $\mathcal{O}(-q)$ with index $p^{(r-1)/2}$ and has conductor $1$, which is prime to $p$; indeed, Waterhouse's classification forbids $p$ from dividing the conductor when $t = 0$ over $\mathbb{F}_{p^r}$ ($r$ odd), and $2$-descent selects discriminant $-p$ rather than $-4p$. Hence the number of supersingular $\mathbb{F}_q$-isomorphism classes in AGM form is $h(-p)$, not $h(-q)$.
@@ -60,7 +60,7 @@ The notes below record five compiled mathematical discrepancies identified durin
 
 ### 5. Lemma 3.7: Trace $t = 0$ and $j \neq 1728$
 
-- **Compiled location (`arXiv:2302.10387v1`)**: `Hyper_Jelly_Draft.tex`, lines 452–468 (Lemma 3.7, ).
+- **Compiled location (`arXiv:2302.10387v1`)**: `Hyper_Jelly_Draft.tex`, lines 452–468 (Lemma 3.7).
 - **Preprint claim**: For all pairs $(t, j)$ with $L_{\mathbb{F}_q}(t, j) \neq 0$, $L_{\mathbb{F}_q}(t, j) = 2$.
 - **Note**: The proof notes correctly that $E_{1-\lambda}$ and $E_{(\lambda-1)/\lambda}$ are nontrivial quadratic twists of $E_\lambda$ and $E_{1/\lambda}$, and concludes that they cannot have trace $t$. However, when $t = 0$, the quadratic twist has trace $-t = 0 = t$, and whenever $j \neq 1728$ the $6$-element cross-ratio orbit is distinct and splits into two square-parameter isomorphism classes (`{λ, 1/λ}` and either `{1 - λ, 1/(1 - λ)}` or `{λ/(λ - 1), (λ - 1)/λ}`), giving $L_{\mathbb{F}_q}(0, j) = 4$ rather than $2$. (Every $\mathbb{F}_q$-isomorphism class still contains exactly two square parameters $\{\lambda, \lambda^{-1}\}$, which is what the proof of Theorem 1.1 actually uses.)
 - **Lean counterexample (`ZMod 23`)**: `Papers.arxiv_2302_10387.discrepancy3_lemma37_zmod23` (`Counterexamples.lean`) proves at $q = 23$, $t = 0$, $j = 19$ (witnessed by $\lambda = 3 = 7^2$) that $L_{\mathbb{F}_{23}}(0, 19) = 4 \neq 2$.
@@ -74,7 +74,7 @@ The notes below record five compiled mathematical discrepancies identified durin
 - **Source**: https://arxiv.org/abs/2302.10387 (`arXiv:2302.10387v1`, 2023-02-20; `Hyper_Jelly_Draft.tex`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Verification Scope
 
@@ -86,7 +86,6 @@ The notes below record five compiled mathematical discrepancies identified durin
 
 ### Paper Modules (`Papers.arxiv_2302_10387`)
 
-- [`Papers/arxiv_2302_10387.lean`](Papers/arxiv_2302_10387/): Top-level export aggregating all paper modules.
 - [`Defs.lean`](Papers/arxiv_2302_10387/Defs.lean): Admissible pairs (`AdmissiblePair`), AGM iteration (`agmStep`), jellyfish swarm graph (`agmGraph`), connected components (`Jellyfish`), vertex size (`jellyfishSize`), Legendre curves via `TauCeti.freyCurve 1 (-λ)`, `squareParams`, isomorphism classes (`legendreIsoClass`, `pairIsoClass`), `jellyfishCurveSet`, multiplicity (`jellyfishMultiplicity`), `traceJCount` ($M_{\mathbb{F}_q}(t)$), `traceIsoClassCount`, `lambdaCount` ($L_{\mathbb{F}_q}(t, j)$), and `quadClassNumber` ($h(-D)$).
 - [`Hypergeometric.lean`](Papers/arxiv_2302_10387/Hypergeometric.lean): Greene's normalized Jacobi-sum binomial coefficient (`greeneBinom`) and finite-field hypergeometric functions (`greeneHypergeom`, `greene2F1`), quadratic-character trace formula (`legendreCurve_frobeniusTrace_eq_neg_sum_quadraticChar`), and exact Greene ${}_2F_1$ trace identities (`legendreCurve_frobeniusTrace_eq_greene2F1`, `legendreCurve_frobeniusTrace_eq_greene2F1_of_card_mod_four`).
 - [`JellyfishGraph.lean`](Papers/arxiv_2302_10387/JellyfishGraph.lean): Cardinality of `SquareParam F` (`squareParam_card`), skew-product bijection (`admissiblePairEquiv`), Theorem 3.1 (`thm: counts`: `card_admissiblePair`, `card_admissiblePair_legendreParam_eq`), cycle/tentacle graph decomposition (`jellyfishSize_eq_two_mul_period`), scaling-orbit period/multiplicity formulas, and the concrete $q = 7$ example (`agmStep_zmod7_orbit`, `card_admissiblePair_zmod7`, `jellyfishSize_zmod7`).
@@ -97,7 +96,7 @@ The notes below record five compiled mathematical discrepancies identified durin
 - [`IsogenyPeriod.lean`](Papers/arxiv_2302_10387/IsogenyPeriod.lean): Horizontal order preservation (`agmIsogeny_preserves_order`), ideal-kernel identification (`exists_prime_above_two_ker_agmIsogeny`, `ker_agmIsogeny_iterate`), faithful Picard group action and exact base period `orderOf (O.picClass ⟨𝔭, _⟩)` (`pairIsoClass_agmStep_iterate_eq_iff`), and the invariant unnormalized AGM period sum (`agmPeriodSum`, `agmPeriodSum_agmStep`, `agmPeriodSum_eq_greene2F1`).
 - [`Taxonomy.lean`](Papers/arxiv_2302_10387/Taxonomy.lean): Hurwitz class number reduction (`hurwitzClassNumber_eq_card_reducedForms_of_mod_eight`), Theorems 3.2 and 3.4 (`thm_hurwitz3mod8`, `thm_hurwitz7mod8`), Remark 3.3 (`ordinary_of_agmIsoClasses_mod_three_eight`), amended Lemma 3.5 (`lemma_3_5_repaired`, `lemma_3_5_repaired_prime`), Waterhouse classification (Theorem 3.6: `waterhouse_trace_classification`), and appearing-trace equivalences (`agmIsoClasses_nonempty_iff`, `traceJCount_pos_iff`, `traceJCount_pos_iff_of_mod_three_eight`).
 - [`ClassNumberIdentity.lean`](Papers/arxiv_2302_10387/ClassNumberIdentity.lean): Trace-indexed double counting (`card_squareParams_eq_sum_traceIsoClassCount`), Theorem 1.1(1) (`thm_classnumber_three_mod_eight`, `thm_classnumber_three_mod_eight_sqrt`, `thm_classnumber_three_mod_eight_of_primePow`), amended Theorem 1.1(2) (`thm_classnumber_seven_mod_eight_repaired`, `thm_classnumber_seven_mod_eight_repaired_sqrt`, `thm_classnumber_seven_mod_eight_repaired_of_primePow`), prime case (`thm_classnumber_seven_mod_eight_prime`, `thm_classnumber_seven_mod_eight_of_prime`), and Remark 1.2 (`remark_1_2_same_form_prime`, `remark_1_2_same_form_prime_sqrt`, `remark_1_2_same_form_of_prime`).
-- [`JellyfishSize.lean`](Papers/arxiv_2302_10387/JellyfishSize.lean): Degree-$1$ order isomorphism `agmCurve_order_equiv_legendreCurve`, `Pic` order transfer (`agmStep_pic_orderOf_eq_legendreCurve`), fiber/orbit equality (`jellyfishCurveSet_eq_iff_mem_scaleOrbit`, `jellyfishMultiplicity_eq_scaleOrbit_ncard`), Theorem 1.3 (`thm_jellysize`, `thm_jellysize_of_primePow`), and post-Example divisibility remark (`remark_jellysize_quotient_dvd_card_sub_one`).
+- [`JellyfishSize.lean`](Papers/arxiv_2302_10387/JellyfishSize.lean): Degree-$1$ order isomorphism `agmCurveOrderEquivLegendreCurve`, `Pic` order transfer (`agmStep_pic_orderOf_eq_legendreCurve`), fiber/orbit equality (`jellyfishCurveSet_eq_iff_mem_scaleOrbit`, `jellyfishMultiplicity_eq_scaleOrbit_ncard`), Theorem 1.3 (`thm_jellysize`, `thm_jellysize_of_primePow`), and post-Example divisibility remark (`remark_jellysize_quotient_dvd_card_sub_one`).
 - [`Counterexamples.lean`](Papers/arxiv_2302_10387/Counterexamples.lean): Standing-hypothesis non-vacuity witnesses (`nonvacuity_zmod7`, `nonvacuity_zmod23`, `nonvacuity_gf343`) and compiling genuine-carrier counterexamples (`discrepancy1_eq14_15_l175_zmod11`, `discrepancy2_eq16_zmod11`, `discrepancy3_lemma37_zmod23`, `discrepancy4_lemma35_zmod23`, `discrepancy4_lemma35_gf343`, `discrepancy5_theorem11_gf343`).
 - `## Formalization Notes`: Detailed analysis, counterexample pointers, and adjusted formulations for the five compiled preprint discrepancies.
 

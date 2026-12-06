@@ -51,7 +51,7 @@ from `t = 1` to `t = 2` on `f(u) = (1 / 4) u^2` (`L = 1`, `x_0 = 1`), proved in
 monotonicity (`completeLyapunov_antitone`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -68,6 +68,7 @@ variable {E : Type*} [NormedAddCommGroup E]
 
 /-- Literal printed complete NAG Lyapunov formula from `arXiv:2310.02015` (Section 6, line 712),
 carrying the un-squared middle gradient norm `nagLambda (s + 1) * ‖g (y s)‖`. -/
+@[nolint defsWithUnderscore]
 def paperUnsquaredCompleteLyapunov [Module ℝ E] (f : E → ℝ) (g : E → E) (L : ℝ) (x y : ℕ → E)
     (xStar : E) (t : ℕ) : ℝ :=
   naiveLyapunov f L x xStar t +
@@ -84,7 +85,9 @@ theorem paperUnsquaredCompleteLyapunov_def [Module ℝ E] (f : E → ℝ) (g : E
         ∑ s ∈ Finset.Ico 1 t,
           (1 / (2 * L)) * (nagLambda (s + 1) ^ 2 * ‖g (x (s + 1))‖ ^ 2 +
             nagLambda (s + 1) * ‖g (y s)‖ +
-            nagLambda s ^ 2 * ‖g (y s) - g (x s)‖ ^ 2) := rfl
+            nagLambda s ^ 2 * ‖g (y s) - g (x s)‖ ^ 2) := by
+  unfold paperUnsquaredCompleteLyapunov
+  rfl
 
 end SourceErratum
 
@@ -138,8 +141,8 @@ theorem counterexample_paperUnsquaredCompleteLyapunov_not_antitone :
   refine ⟨hf_conv, hf_deriv, hf_ub, hf_min, hnag, ?_⟩
   have hcomplete := completeLyapunov_succ_sub_eq (f := f) (g := g) (x := x) (y := y)
     (xStar := (0 : ℝ)) zero_lt_one hnag (by simp [g]) (s := 1) le_rfl
-  have hx0 : x 0 = 1 := rfl
-  have hy0 : y 0 = 1 := rfl
+  have hx0 : x 0 = 1 := nagX_zero 1 g 1
+  have hy0 : y 0 = 1 := nagY_zero 1 g 1
   have hx1 : x 1 = 1 / 2 := by
     change nagX 1 g 1 1 = 1 / 2
     rw [nagX_succ, nagY_zero]
@@ -319,18 +322,19 @@ theorem nagWitnessR2 :
     simp only [witnessObjR2, PiLp.zero_apply]
     nlinarith [sq_nonneg (u 0), sq_nonneg (u 1)]
   have hnag : IsNagSeq (1 : ℝ) witnessGradR2 x y := isNagSeq_nag 1 witnessGradR2 witnessInitR2
+  have hx0 : x 0 = witnessInitR2 := nagX_zero 1 witnessGradR2 witnessInitR2
   have hx1_ne : x 1 ≠ x 0 := by
     intro heq
     have h0 := congrFun (congrArg WithLp.ofLp heq) (0 : Fin 2)
     have hstep : x 1 = witnessInitR2 - (1 / 1 : ℝ) • witnessGradR2 witnessInitR2 := by
       change nagX 1 witnessGradR2 witnessInitR2 1 = _
       rw [nagX_succ, nagY_zero]
-    rw [hstep] at h0
+    rw [hstep, hx0] at h0
     change witnessInitR2 0 - (1 / 1 : ℝ) * (witnessGradR2 witnessInitR2) 0 = witnessInitR2 0 at h0
     simp only [witnessInitR2, witnessGradR2] at h0
     norm_num at h0
   have hnorm0 : ‖x 0 - 0‖ ^ 2 = 2 := by
-    rw [sub_zero, hnorm_sq_eq]
+    rw [sub_zero, hx0, hnorm_sq_eq]
     change (witnessInitR2 0) ^ 2 + (witnessInitR2 1) ^ 2 = 2
     simp only [witnessInitR2]
     norm_num

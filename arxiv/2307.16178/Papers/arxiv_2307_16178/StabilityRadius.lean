@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: MirSaleh Bahavarnia, Ahmad F. Taha, "Quick
    Updates for the Perturbed Static Output Feedback Control Problem in Linear Systems with
-   Applications to Power Systems", arXiv:2307.16178 (v1), https://arxiv.org/abs/2307.16178.
+   Applications to Power Systems", arXiv:2307.16178 (v5), https://arxiv.org/abs/2307.16178.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,7 +15,7 @@ public import PaperLib.Analysis.Matrix.TransientGrowth.Basic
 public import PaperLib.Analysis.ODE.Observability
 public import PaperLib.NumericalAnalysis.LinearAlgebra.RandomizedSketching
 public import PaperLib.NumericalAnalysis.LinearAlgebra.RankReduction.UnitarySVD
-public import TauCeti.Analysis.InnerProductSpace.SingularValues
+public import Papers.arxiv_2307_16178.ResolventHInf
 public import TauCeti.Analysis.Matrix.Frobenius
 
 import PaperLib.Analysis.Matrix.OperatorNormFrobenius
@@ -24,6 +24,7 @@ import PaperLib.Topology.Instances.Matrix
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.Analysis.Matrix.Spectrum
 import Mathlib.Topology.Order.IntermediateValue
+import TauCeti.Analysis.InnerProductSpace.SingularValues
 import TauCeti.Analysis.Polynomial.ContinuityOfRoots.Basic
 
 /-!
@@ -32,7 +33,7 @@ import TauCeti.Analysis.Polynomial.ContinuityOfRoots.Basic
 This module formalizes the stability-radius framework for perturbed static output feedback (SOF)
 linear systems from MirSaleh Bahavarnia and Ahmad F. Taha, *Quick Updates for the Perturbed Static
 Output Feedback Control Problem in Linear Systems with Applications to Power Systems*
-(`arXiv:2307.16178v1`), under standard Lean axioms:
+(`arXiv:2307.16178v5`), under standard Lean axioms:
 
 1. **Closed-loop and updated state-space matrices**: `closedLoopMatrix`,
    `updatedClosedLoopMatrix`, and the additive decomposition `updatedClosedLoopMatrix_eq_add`.
@@ -48,17 +49,21 @@ Output Feedback Control Problem in Linear Systems with Applications to Power Sys
    `deltaSup_pos_and_le_mdrp`, `exists_deltaSup_pos_and_le_mdrp`, and the corresponding stability
    implications `isHurwitzStable_of_frobenius_norm_lt_delta` and
    `isHurwitzStable_updatedClosedLoopMatrix_of_norm_lt_delta`.
-5. **Frobenius and minimum-singular-value bounds**: `mdrp_le_neg_sqrt_mul_spectralAbscissa`,
+5. **Resolvent `H_∞` norm and complex stability radius lower bound**: `resolventHInfNorm`, its
+   imaginary-axis supremum identification (`resolventHInfNorm_eq_sSup_imag`), positivity
+   (`resolventHInfNorm_pos`), the reciprocal complex-stability-radius lower bound
+   (`inv_resolventHInfNorm_le_mdrp`), and the singular-value frequency form
+   `exists_freq_minSingularValue_le_mdrp`.
+6. **Frobenius and minimum-singular-value bounds**: `mdrp_le_neg_sqrt_mul_spectralAbscissa`,
    `mdrp_le_minSingularValue` (on canonical `Matrix.minSingularValue`), `mdrpUpperBound`,
-   `mdrp_le_mdrpUpperBound`, the frequency-minimized complex stability radius lower bound
-   `exists_freq_minSingularValue_le_mdrp`, the symmetric minimum-singular-value lower bound
+   `mdrp_le_mdrpUpperBound`, the symmetric minimum-singular-value lower bound
    `minSingularValue_le_mdrp`, and the explicit `2 × 2` non-symmetric witness
    `exists_hurwitzStable_mdrp_lt_minSingularValue`.
-6. **Exact symmetric formula**: `minSingularValue_eq_neg_spectralAbscissa_of_isSymm`,
+7. **Exact symmetric formula**: `minSingularValue_eq_neg_spectralAbscissa_of_isSymm`,
    `mdrpUpperBound_eq_neg_spectralAbscissa_of_isSymm`, `mdrp_eq_neg_spectralAbscissa_of_isSymm`,
    and `mdrp_le_neg_spectralAbscissa_of_isSymm` showing `mdrp 𝒜 = -𝒜.spectralAbscissa` for
    Hurwitz-stable real symmetric matrices.
-7. **Rank-one SVD perturbation counterexample**: explicit `3 × 3` rational matrices `errata1U`,
+8. **Rank-one SVD perturbation counterexample**: explicit `3 × 3` rational matrices `errata1U`,
    `errata1V`, `errata1Sigma` (with strictly distinct singular values `9/2 > 3/5 > 1/2`),
    `errata1Matrix`, and `errata1Perturb` proving that `errata1Matrix` is Hurwitz stable
    (`errata1Matrix_isHurwitzStable`) with full unitary SVD `(errata1U, errata1Sigma, errata1V)`
@@ -69,33 +74,37 @@ Output Feedback Control Problem in Linear Systems with Applications to Power Sys
 
 ## Main declarations
 
-- `Papers.arxiv_2307_16178.closedLoopMatrix`,
+- Closed-loop matrices & continuity: `Papers.arxiv_2307_16178.closedLoopMatrix`,
   `Papers.arxiv_2307_16178.updatedClosedLoopMatrix`,
-  `Papers.arxiv_2307_16178.updatedClosedLoopMatrix_eq_add`.
-- `Papers.arxiv_2307_16178.continuous_spectralAbscissa`.
-- `Papers.arxiv_2307_16178.mdrp`, `Papers.arxiv_2307_16178.mdrp_nonneg`,
+  `Papers.arxiv_2307_16178.updatedClosedLoopMatrix_eq_add`,
+  `Papers.arxiv_2307_16178.continuous_spectralAbscissa`.
+- MDRP & stability sufficiency: `Papers.arxiv_2307_16178.mdrp`,
+  `Papers.arxiv_2307_16178.mdrp_nonneg`,
   `Papers.arxiv_2307_16178.mdrp_le_of_spectralAbscissa_eq_zero`,
-  `Papers.arxiv_2307_16178.exists_frobenius_norm_eq_mdrp`,
-  `Papers.arxiv_2307_16178.mdrp_pos`,
+  `Papers.arxiv_2307_16178.exists_frobenius_norm_eq_mdrp`, `Papers.arxiv_2307_16178.mdrp_pos`,
   `Papers.arxiv_2307_16178.isHurwitzStable_of_frobenius_norm_lt_mdrp`,
   `Papers.arxiv_2307_16178.isHurwitzStable_updatedClosedLoopMatrix_of_norm_lt`.
-- `Papers.arxiv_2307_16178.exists_spectralAbscissa_modulus`,
+- Continuity bounds: `Papers.arxiv_2307_16178.exists_spectralAbscissa_modulus`,
   `Papers.arxiv_2307_16178.deltaSup`, `Papers.arxiv_2307_16178.deltaSup_pos_and_le_mdrp`,
   `Papers.arxiv_2307_16178.exists_deltaSup_pos_and_le_mdrp`,
   `Papers.arxiv_2307_16178.isHurwitzStable_of_frobenius_norm_lt_delta`,
   `Papers.arxiv_2307_16178.isHurwitzStable_updatedClosedLoopMatrix_of_norm_lt_delta`.
-- `Papers.arxiv_2307_16178.mdrp_le_neg_sqrt_mul_spectralAbscissa`,
-  `Papers.arxiv_2307_16178.mdrp_le_minSingularValue`,
-  `Papers.arxiv_2307_16178.mdrpUpperBound`,
+- Resolvent `H_∞` & singular-value bounds: `Papers.arxiv_2307_16178.resolventHInfNorm`,
+  `Papers.arxiv_2307_16178.resolventHInfNorm_eq_sSup_imag`,
+  `Papers.arxiv_2307_16178.resolventHInfNorm_pos`,
+  `Papers.arxiv_2307_16178.inv_resolventHInfNorm_le_mdrp`,
+  `Papers.arxiv_2307_16178.mdrp_le_neg_sqrt_mul_spectralAbscissa`,
+  `Papers.arxiv_2307_16178.mdrp_le_minSingularValue`, `Papers.arxiv_2307_16178.mdrpUpperBound`,
   `Papers.arxiv_2307_16178.mdrp_le_mdrpUpperBound`,
   `Papers.arxiv_2307_16178.exists_freq_minSingularValue_le_mdrp`,
   `Papers.arxiv_2307_16178.minSingularValue_le_mdrp`,
   `Papers.arxiv_2307_16178.exists_hurwitzStable_mdrp_lt_minSingularValue`.
-- `Papers.arxiv_2307_16178.minSingularValue_eq_neg_spectralAbscissa_of_isSymm`,
+- Symmetric exactness & SVD counterexample:
+  `Papers.arxiv_2307_16178.minSingularValue_eq_neg_spectralAbscissa_of_isSymm`,
   `Papers.arxiv_2307_16178.mdrpUpperBound_eq_neg_spectralAbscissa_of_isSymm`,
   `Papers.arxiv_2307_16178.mdrp_eq_neg_spectralAbscissa_of_isSymm`,
-  `Papers.arxiv_2307_16178.mdrp_le_neg_spectralAbscissa_of_isSymm`.
-- `Papers.arxiv_2307_16178.errata1U`, `Papers.arxiv_2307_16178.errata1V`,
+  `Papers.arxiv_2307_16178.mdrp_le_neg_spectralAbscissa_of_isSymm`,
+  `Papers.arxiv_2307_16178.errata1U`, `Papers.arxiv_2307_16178.errata1V`,
   `Papers.arxiv_2307_16178.errata1Sigma`, `Papers.arxiv_2307_16178.errata1Sigma_strictAnti`,
   `Papers.arxiv_2307_16178.errata1Matrix`, `Papers.arxiv_2307_16178.errata1Perturb`,
   `Papers.arxiv_2307_16178.errata1Matrix_isHurwitzStable`,
@@ -105,23 +114,26 @@ Output Feedback Control Problem in Linear Systems with Applications to Power Sys
 
 ## Source correspondence
 
-- `root.tex` (`arXiv:2307.16178v1`), Sections `\label{sec:ProFor}`
-  and `\label{sec:Main}`:
-  - Equations `\label{SD}` `(1)`, `\label{PerturbedSD}` `(2)`, `\label{RDPerturbedSD}` `(3)`:
+- `root.tex` (`arXiv:2307.16178v5`), Section 2 (`root.tex:64-97`) and Section 3.1
+  (`root.tex:101-157`):
+  - Equations `(1)` (`root.tex:67-69`), `(2)` (`root.tex:73-75`), `(3)` (`root.tex:104-106`):
     `closedLoopMatrix`, `updatedClosedLoopMatrix`, `updatedClosedLoopMatrix_eq_add`.
-  - Minimum destabilizing real perturbation (`root.tex` lines 112–120) and Equation
-    `\label{ImpIneq}` `(4)`: `mdrp`, `exists_frobenius_norm_eq_mdrp`, `mdrp_pos`,
+  - Minimum destabilizing real perturbation (`root.tex:109-118`) and Equation `(4)`:
+    `mdrp`, `exists_frobenius_norm_eq_mdrp`, `mdrp_pos`,
     `isHurwitzStable_of_frobenius_norm_lt_mdrp`,
     `isHurwitzStable_updatedClosedLoopMatrix_of_norm_lt`.
-  - Continuity of spectral abscissa and Equation `\label{LoBo}` `(5a)`–`(5b)` (`root.tex` lines
-    124–134): `continuous_spectralAbscissa`, `exists_spectralAbscissa_modulus`, `deltaSup`,
+  - Continuity of spectral abscissa and Equations `(5a)`–`(5b)` (`root.tex:121-131`):
+    `continuous_spectralAbscissa`, `exists_spectralAbscissa_modulus`, `deltaSup`,
     `deltaSup_pos_and_le_mdrp`, `exists_deltaSup_pos_and_le_mdrp`,
     `isHurwitzStable_of_frobenius_norm_lt_delta`,
     `isHurwitzStable_updatedClosedLoopMatrix_of_norm_lt_delta`.
-  - Equations `\label{UpBo}` `(6)`, `\label{UpBoG}` `(7a)`–`(7b)`, and `\label{UpBoDiag}` `(8)`
-    (`root.tex` lines 136–150, citing Van Loan 1984 and Hinrichsen–Pritchard 1986):
+  - Equation `(6)` (`root.tex:133-136`, complex stability radius `H_∞` lower bound):
+    `resolventHInfNorm`, `resolventHInfNorm_eq_sSup_imag`, `resolventHInfNorm_pos`,
+    `inv_resolventHInfNorm_le_mdrp`, `exists_freq_minSingularValue_le_mdrp`.
+  - Equations `(7)` (`root.tex:139-141`), `(8a)`–`(8b)` (`root.tex:142-147`), and `(9)`
+    (`root.tex:149-152`, citing Van Loan 1984 and Hinrichsen–Pritchard 1986):
     `mdrp_le_neg_sqrt_mul_spectralAbscissa`, `mdrp_le_minSingularValue`, `mdrpUpperBound`,
-    `mdrp_le_mdrpUpperBound`, `exists_freq_minSingularValue_le_mdrp`, `minSingularValue_le_mdrp`,
+    `mdrp_le_mdrpUpperBound`, `minSingularValue_le_mdrp`,
     `exists_hurwitzStable_mdrp_lt_minSingularValue`,
     `minSingularValue_eq_neg_spectralAbscissa_of_isSymm`,
     `mdrpUpperBound_eq_neg_spectralAbscissa_of_isSymm`, `mdrp_eq_neg_spectralAbscissa_of_isSymm`,
@@ -129,8 +141,8 @@ Output Feedback Control Problem in Linear Systems with Applications to Power Sys
 
 ## Formalization Notes
 
-- In Section 3.1.2 (`root.tex` lines 140–145, leading to Equation `(7)`), the text states that for
-  a full SVD `𝒜 = U Σ Vᵀ` of a Hurwitz-stable matrix `𝒜` and rank-one perturbation
+- In Section 3.1.2 (`root.tex:142-147`, leading to Equations `(8a)`–`(8b)`), the text states that
+  for a full SVD `𝒜 = U Σ Vᵀ` of a Hurwitz-stable matrix `𝒜` and rank-one perturbation
   `X = -σ_min u_min v_minᵀ`, `(𝒜 + X).spectralAbscissa = 0` holds. While `0` is always an
   eigenvalue of `𝒜 + X` (so `0 ≤ (𝒜 + X).spectralAbscissa`), in dimension `n ≥ 3` another
   eigenvalue can simultaneously enter the open right half-plane; `errata1Matrix` and
@@ -140,7 +152,7 @@ Output Feedback Control Problem in Linear Systems with Applications to Power Sys
   `t ↦ (𝒜 + t • X).spectralAbscissa` (`mdrp_le_minSingularValue`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -154,8 +166,10 @@ open scoped InnerProductSpace Matrix Matrix.Norms.Frobenius
 section ClosedLoopMatrices
 
 /-- Nominal static output feedback closed-loop state matrix `A + B * F * C`. -/
-def closedLoopMatrix {n m p : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin m) ℝ)
-    (C : Matrix (Fin p) (Fin n) ℝ) (F : Matrix (Fin m) (Fin p) ℝ) : Matrix (Fin n) (Fin n) ℝ :=
+@[expose, nolint defsWithUnderscore]
+def closedLoopMatrix {n m p : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
+    (B : Matrix (Fin n) (Fin m) ℝ) (C : Matrix (Fin p) (Fin n) ℝ)
+    (F : Matrix (Fin m) (Fin p) ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   A + B * F * C
 
 /-- Definitional expansion of `closedLoopMatrix`. -/
@@ -174,6 +188,7 @@ theorem closedLoopMatrix_apply {n m p : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
   rfl
 
 /-- Updated static output feedback closed-loop state matrix `A + Δ + B * (F + G) * C`. -/
+@[expose, nolint defsWithUnderscore]
 def updatedClosedLoopMatrix {n m p : ℕ} (A Δ : Matrix (Fin n) (Fin n) ℝ)
     (B : Matrix (Fin n) (Fin m) ℝ) (C : Matrix (Fin p) (Fin n) ℝ)
     (F G : Matrix (Fin m) (Fin p) ℝ) : Matrix (Fin n) (Fin n) ℝ :=
@@ -277,6 +292,7 @@ section MinimumDestabilizingRealPerturbation
 /-- The **minimum destabilizing real perturbation** (MDRP) of a square real matrix `𝒜`, defined
 as the infimum of the Frobenius norms of real perturbations `X` satisfying
 `(𝒜 + X).spectralAbscissa = 0`. -/
+@[expose, nolint defsWithUnderscore]
 def mdrp {n : ℕ} (𝒜 : Matrix (Fin n) (Fin n) ℝ) : ℝ :=
   sInf { r : ℝ | ∃ X : Matrix (Fin n) (Fin n) ℝ, (𝒜 + X).spectralAbscissa = 0 ∧ ‖X‖ = r }
 
@@ -421,6 +437,7 @@ theorem exists_spectralAbscissa_modulus {n : ℕ} (𝒜 : Matrix (Fin n) (Fin n)
   exact ⟨habs, by linarith, by linarith⟩
 
 /-- Supremum of continuity-modulus radii `δ ε` over `ε ∈ Set.Ioo 0 (-𝒜.spectralAbscissa)`. -/
+@[expose, nolint defsWithUnderscore]
 def deltaSup {n : ℕ} (𝒜 : Matrix (Fin n) (Fin n) ℝ) (δ : ℝ → ℝ) : ℝ :=
   sSup { δ ε | ε ∈ Set.Ioo 0 (-𝒜.spectralAbscissa) }
 
@@ -670,6 +687,7 @@ theorem mdrp_le_minSingularValue {n : ℕ} (hn : 0 < n) {𝒜 : Matrix (Fin n) (
 
 /-- Combined upper bound `min 𝒜.minSingularValue (-Real.sqrt n * 𝒜.spectralAbscissa)` on
 `mdrp 𝒜`. -/
+@[expose, nolint defsWithUnderscore]
 def mdrpUpperBound {n : ℕ} (𝒜 : Matrix (Fin n) (Fin n) ℝ) : ℝ :=
   min 𝒜.minSingularValue (-Real.sqrt n * 𝒜.spectralAbscissa)
 
@@ -767,6 +785,24 @@ theorem exists_freq_minSingularValue_le_mdrp {n : ℕ} (hn : 0 < n)
   refine ⟨z.im, ?_⟩
   rw [← hXnorm]
   exact le_of_mul_le_mul_right hle hv_pos
+
+/-- Hinrichsen–Pritchard complex-stability-radius `H_∞` lower bound on MDRP: for any
+Hurwitz-stable matrix `𝒜` in dimension `n > 0`, `(resolventHInfNorm 𝒜)⁻¹ ≤ mdrp 𝒜`. -/
+theorem inv_resolventHInfNorm_le_mdrp {n : ℕ} (hn : 0 < n)
+    {𝒜 : Matrix (Fin n) (Fin n) ℝ} (h𝒜 : 𝒜.IsHurwitzStable) :
+    (resolventHInfNorm 𝒜)⁻¹ ≤ mdrp 𝒜 := by
+  obtain ⟨ω, hω⟩ := exists_freq_minSingularValue_le_mdrp hn 𝒜
+  have hop_eq := opNorm_resolvent_imag_eq_inv_minSingularValue hn h𝒜 ω
+  have hop_le :
+      ‖((((ω : ℂ) * Complex.I) • (1 : Matrix (Fin n) (Fin n) ℂ) -
+        𝒜.toComplex)⁻¹).toEuclideanLin.toContinuousLinearMap‖ ≤ resolventHInfNorm 𝒜 := by
+    rw [resolventHInfNorm_eq_sSup_imag hn h𝒜]
+    exact le_csSup (resolvent_imag_bddAbove hn h𝒜) ⟨ω, rfl⟩
+  have hinv_le : (resolventHInfNorm 𝒜)⁻¹ ≤
+      (𝒜.toComplex - ((ω : ℂ) * Complex.I) • (1 : Matrix (Fin n) (Fin n) ℂ)).minSingularValue := by
+    rw [← inv_inv (𝒜.toComplex - ((ω : ℂ) * Complex.I) • 1).minSingularValue, ← hop_eq]
+    exact inv_anti₀ (hop_eq ▸ inv_pos.mpr (minSingularValue_pos_of_isUnit_imag hn h𝒜 ω)) hop_le
+  exact hinv_le.trans hω
 
 private lemma singularValues_real_eq_toComplex {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (i : Fin (min m n)) :
@@ -1061,6 +1097,7 @@ end SymmetricExactness
 section RankOneSVDCounterexample
 
 /-- Left singular matrix `U` of the `3 × 3` counterexample. -/
+@[expose, nolint defsWithUnderscore]
 def errata1U : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of ![![9/25, -116/125, -12/125], ![4/5, 9/25, -12/25], ![12/25, 12/125, 109/125]]
 
@@ -1078,6 +1115,7 @@ theorem errata1U_apply (i j : Fin 3) :
   rfl
 
 /-- Right singular matrix `V` of the `3 × 3` counterexample. -/
+@[expose, nolint defsWithUnderscore]
 def errata1V : Matrix (Fin 3) (Fin 3) ℝ :=
   (Matrix.of ![![3/5, -4/5, 0], ![4/13, 3/13, -12/13], ![-48/65, -36/65, -5/13]])ᵀ
 
@@ -1096,6 +1134,7 @@ theorem errata1V_apply (i j : Fin 3) :
 
 /-- Strictly decreasing singular-value vector `σ = ![9/2, 3/5, 1/2]` of the `3 × 3`
 counterexample. -/
+@[expose, nolint defsWithUnderscore]
 def errata1Sigma : Fin 3 → ℝ := ![9/2, 3/5, 1/2]
 
 /-- Definitional expansion of `errata1Sigma`. -/
@@ -1111,6 +1150,7 @@ theorem errata1Sigma_strictAnti : StrictAnti errata1Sigma := by
   fin_cases a <;> fin_cases b <;> simp at hab ⊢ <;> norm_num
 
 /-- Hurwitz-stable `3 × 3` matrix `errata1U * rectDiagMatrix errata1Sigma * errata1Vᵀ`. -/
+@[expose, nolint defsWithUnderscore]
 def errata1Matrix : Matrix (Fin 3) (Fin 3) ℝ :=
   errata1U * Matrix.rectDiagMatrix errata1Sigma * errata1Vᵀ
 
@@ -1127,6 +1167,7 @@ theorem errata1Matrix_apply (i j : Fin 3) :
   rfl
 
 /-- Rank-one minimum-singular-value perturbation `-σ_min u_min v_minᵀ` for `errata1Matrix`. -/
+@[expose, nolint defsWithUnderscore]
 def errata1Perturb : Matrix (Fin 3) (Fin 3) ℝ :=
   -(1/2 : ℝ) • Matrix.of fun i j ↦ errata1U i 2 * errata1V j 2
 

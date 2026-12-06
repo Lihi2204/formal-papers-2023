@@ -52,9 +52,9 @@ in Lean with standard axioms:
 
 ## Source correspondence
 
-* `main.tex`, Section 2 (`\label{sec:worstcase}`, lines 280–354,
+* `main.tex`, Section 2 (`Worst Case`, lines 280–354,
   `arXiv:2302.11264v1`):
-  - `\label{thm:worstcase}` (lines 286–339): `theorem_worstcase`.
+  - Theorem 2.1 (lines 286–339): `theorem_worstcase`.
   - Unnumbered remark on odd $n$ (lines 341–345): `remark_worstcase_odd`.
   - Metric TSP $n / 2$ upper bound (lines 347–353): `cycleTourLengthGeneric`,
     `maxPairwiseDist`, `two_mul_maxPairwiseDist_le_cycleTourLengthGeneric`,
@@ -66,7 +66,7 @@ in Lean with standard axioms:
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2302_11264
 
@@ -1275,7 +1275,7 @@ section MetricTSPUpperBound
 
 /-- The Euclidean (or pseudometric) length of a closed cyclic tour on an arbitrary finite vertex
 type `V` induced by a vertex permutation `σ : Equiv.Perm V` via `(Fintype.equivFin V).symm`. -/
-noncomputable def cycleTourLengthGeneric {V α : Type*} [Fintype V] [PseudoMetricSpace α]
+@[expose] noncomputable def cycleTourLengthGeneric {V α : Type*} [Fintype V] [PseudoMetricSpace α]
     (x : V → α) (σ : Equiv.Perm V) : ℝ :=
   ProbabilityTheory.cycleTourLength (x ∘ (Fintype.equivFin V).symm)
     ((Fintype.equivFin V).symm.trans (σ.trans (Fintype.equivFin V)))
@@ -1290,7 +1290,7 @@ theorem cycleTourLengthGeneric_def {V α : Type*} [Fintype V] [PseudoMetricSpace
 
 /-- The maximum pairwise distance `max_{u, v ∈ V} dist (x u) (x v)` of a finite point
 configuration `x : V → α` with `3 ≤ Fintype.card V`. -/
-noncomputable def maxPairwiseDist {V α : Type*} [Fintype V] [PseudoMetricSpace α]
+@[expose] noncomputable def maxPairwiseDist {V α : Type*} [Fintype V] [PseudoMetricSpace α]
     (hcard : 3 ≤ Fintype.card V) (x : V → α) : ℝ :=
   Finset.univ.sup'
     (Finset.univ_nonempty_iff.mpr

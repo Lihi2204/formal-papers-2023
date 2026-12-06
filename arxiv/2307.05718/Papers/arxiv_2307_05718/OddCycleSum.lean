@@ -38,8 +38,9 @@ and `k θ : ℝ`, and yields the quotient identity `sum_mul_pow_mul_cos_eq` when
   `Papers.arxiv_2307_05718.oddCycleSumDen_one`: denominator
   `(1 - 2 * k * Real.cos θ + k ^ 2) ^ 2` and its zero-locus and unit-gain characterizations.
 * `Papers.arxiv_2307_05718.oddCycleSumDen_mul_sum_cos`,
-  `Papers.arxiv_2307_05718.sum_mul_pow_mul_cos_eq`:
-  unconditional division-free identity and exact quotient identity for
+  `Papers.arxiv_2307_05718.sum_mul_pow_mul_cos_eq`,
+  `Papers.arxiv_2307_05718.sum_mul_pow_mul_cos_ne_div_at_one_zero`:
+  unconditional division-free identity, exact quotient identity, and zero-denominator witness for
   `∑ r ∈ Finset.Icc 1 p, (r : ℝ) * k ^ r * Real.cos ((r : ℝ) * θ)`.
 * `Papers.arxiv_2307_05718.oddCycleUnitNum`, `Papers.arxiv_2307_05718.oddCycleUnitNum_def`,
   `Papers.arxiv_2307_05718.oddCycleSumNum_one_eq_two_mul_sin_mul_oddCycleUnitNum`,
@@ -57,7 +58,7 @@ and `k θ : ℝ`, and yields the quotient identity `sum_mul_pow_mul_cos_eq` when
 
 ## Source correspondence
 
-* `arXiv:2307.05718v1`, Section 5, Lemma `\label{sum}`:
+* `arXiv:2307.05718v1`, Section 5, Lemma 5.1 (`main.tex:303`):
   `Papers.arxiv_2307_05718.oddCycleSumNum`, `Papers.arxiv_2307_05718.oddCycleSumDen`,
   `Papers.arxiv_2307_05718.oddCycleSumDen_mul_sum_cos`,
   `Papers.arxiv_2307_05718.sum_mul_pow_mul_cos_eq`.
@@ -72,10 +73,14 @@ and `k θ : ℝ`, and yields the quotient identity `sum_mul_pow_mul_cos_eq` when
 
 ## Formalization Notes
 
-None.
+* Line 304 (Lemma 5.1): states `∑ r, r * k^r * cos (r * θ) = f(θ) / g(θ)` without assuming
+  `g(θ) ≠ 0`, whereas `g(0) = 0` at `k = 1` while `∑_{r=1}^p r = p(p+1)/2 ≠ 0`
+  (`Papers.arxiv_2307_05718.sum_mul_pow_mul_cos_ne_div_at_one_zero`). The cleared-denominator
+  identity `oddCycleSumDen_mul_sum_cos` holds unconditionally, and `sum_mul_pow_mul_cos_eq`
+  carries the necessary guard `oddCycleSumDen k θ ≠ 0`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2307_05718
 
@@ -86,7 +91,7 @@ open scoped Real
 /-- Numerator of the closed form for `∑ r ∈ Finset.Icc 1 p, (r : ℝ) * k ^ r * Real.cos (r * θ)`.
 Uses real subtraction `((p : ℝ) - 1) * θ` in the fourth cosine so the identity vanishes identically
 at `p = 0` without natural-number truncation. -/
-noncomputable def oddCycleSumNum (p : ℕ) (k θ : ℝ) : ℝ :=
+@[expose] noncomputable def oddCycleSumNum (p : ℕ) (k θ : ℝ) : ℝ :=
   (p : ℝ) * k ^ (p + 2) * Real.cos (((p + 2 : ℕ) : ℝ) * θ) -
     k ^ (p + 1) * ((p : ℝ) * (2 * k ^ 2 + 1) + 1) * Real.cos (((p + 1 : ℕ) : ℝ) * θ) +
     k ^ (p + 2) * ((p : ℝ) * (k ^ 2 + 2) + 2) * Real.cos ((p : ℝ) * θ) -
@@ -122,7 +127,7 @@ theorem oddCycleSumNum_of_one_le {p : ℕ} (hp : 1 ≤ p) (k θ : ℝ) :
   rw [oddCycleSumNum_def, Nat.cast_sub hp, Nat.cast_one]
 
 /-- Denominator `(1 - 2 * k * Real.cos θ + k ^ 2) ^ 2` of the arithmetico-geometric cosine sum. -/
-noncomputable def oddCycleSumDen (k θ : ℝ) : ℝ :=
+@[expose] noncomputable def oddCycleSumDen (k θ : ℝ) : ℝ :=
   (1 - 2 * k * Real.cos θ + k ^ 2) ^ 2
 
 /-- Definitional unfolding of `oddCycleSumDen`. -/
@@ -335,11 +340,25 @@ theorem sum_mul_pow_mul_cos_eq {k θ : ℝ} (p : ℕ) (hg : oddCycleSumDen k θ 
       oddCycleSumNum p k θ / oddCycleSumDen k θ := by
   rw [← oddCycleSumDen_mul_sum_cos p k θ, mul_div_cancel_left₀ _ hg]
 
+/-- Witness showing the nonzero-denominator guard `oddCycleSumDen k θ ≠ 0` in
+`sum_mul_pow_mul_cos_eq` cannot be omitted: at `p = 1`, `k = 1`, `θ = 0`,
+`oddCycleSumDen 1 0 = 0`, so totalized division yields `0` whereas the cosine sum equals `1`. -/
+theorem sum_mul_pow_mul_cos_ne_div_at_one_zero :
+    oddCycleSumDen 1 0 = 0 ∧
+      ∑ r ∈ Finset.Icc (1 : ℕ) 1, (r : ℝ) * (1 : ℝ) ^ r * Real.cos ((r : ℝ) * 0) ≠
+        oddCycleSumNum 1 1 0 / oddCycleSumDen 1 0 := by
+  have hden : oddCycleSumDen 1 0 = 0 := by
+    simp [oddCycleSumDen_def]
+    norm_num
+  refine ⟨hden, ?_⟩
+  rw [hden, div_zero]
+  simp
+
 /-! ### Unit-gain simplification and shifted-angle nonvanishing -/
 
 /-- Numerator of the simplified distance-spectrum formula for odd unbalanced complex unit gain
 cycles of order `n`. -/
-noncomputable def oddCycleUnitNum (n : ℕ) (θ : ℝ) : ℝ :=
+@[expose] noncomputable def oddCycleUnitNum (n : ℕ) (θ : ℝ) : ℝ :=
   (n : ℝ) * Real.sin ((n : ℝ) * θ / 2) -
     ((n - 1 : ℕ) : ℝ) / 2 * Real.sin (((n + 2 : ℕ) : ℝ) * θ / 2) -
     ((n + 1 : ℕ) : ℝ) / 2 * Real.sin (((n - 2 : ℕ) : ℝ) * θ / 2) -
@@ -455,7 +474,7 @@ theorem two_mul_oddCycleSumNum_div_oddCycleSumDen_one {p n : ℕ} (hp : 1 ≤ p)
 
 /-- Shifted root-of-unity angle `(2 * Real.pi * j + θ) / n` associated with the `j`-th
 eigenvector of an unbalanced `n`-cycle with cycle gain argument `θ`. -/
-noncomputable def oddCycleAngle (n : ℕ) (θ : ℝ) (j : Fin n) : ℝ :=
+@[expose] noncomputable def oddCycleAngle (n : ℕ) (θ : ℝ) (j : Fin n) : ℝ :=
   (2 * Real.pi * (j : ℝ) + θ) / (n : ℝ)
 
 /-- Definitional unfolding of `oddCycleAngle`. -/

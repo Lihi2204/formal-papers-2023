@@ -38,16 +38,16 @@ for the initial walk-maximum masses, proved under standard Lean axioms.
 
 ## Source correspondence (`sn-article.tex`)
 
-- Lines 184, 220–234, 735 (`\eqref{eq:gen_eq}`): `walkMaxPgf`, `survGenFun`,
-  `walkMaxPgf_eq_tsum_lindley`, `survGenFun_eq_walkMaxPgf_div`,
-  `intSurvProb_succ_eq_tendsto_iteratedDeriv_survGenFun`, `tendsto_deriv_stepGenFun_nhdsLT_one`.
-- Theorem 1 (`\ref{thm:main_thm}`, `\eqref{eq:1}`, `\eqref{eq:2}`, `\eqref{eq:gen}`,
-  lines 277–286 and 576–596): `thm_main_eq1_cleared`, `thm_main_eq1`, `mul_one_sub_survNum_eq`,
-  `thm_main_eq2`, `thm_main_eq_gen_cleared`, `thm_main_eq_gen`, `thm_main_thm`.
+- Lines 184, 220–234, 735 (Eq. `(15)`): `walkMaxPgf`, `survGenFun`, `walkMaxPgf_eq_tsum_lindley`,
+  `survGenFun_eq_walkMaxPgf_div`, `intSurvProb_succ_eq_tendsto_iteratedDeriv_survGenFun`,
+  `tendsto_deriv_stepGenFun_nhdsLT_one`.
+- Theorem 2 (Eqs. `(17)`–`(19)`, lines 277–286 and 576–596): `thm_main_eq1_cleared`, `thm_main_eq1`,
+  `mul_one_sub_survNum_eq`, `thm_main_eq2`, `thm_main_eq_gen_cleared`, `thm_main_eq_gen`,
+  `thm_main_thm`.
 - Homogeneous risk model (`m = c = 1`, lines 290–294): `homogeneous_prob_zero_pos`,
   `homogeneous_walkMaxPmf_zero_eq`, `homogeneous_intSurvProb_one_eq`, `homogeneous_intSurvProb_rec`.
-- Corollary 2 (`\ref{cor:1}`, `\eqref{eq:1_root}`, `\eqref{eq:2_root}`, lines 300–314 and
-  600–620): `cor_one_root`, `cor_one_iteratedDeriv_root`, `cor_one_poly_iterate_derivative_root`,
+- Corollary 2 (Eqs. `(20)`–`(21)`, lines 300–314 and 600–620): `cor_one_root`,
+  `cor_one_iteratedDeriv_root`, `cor_one_poly_iterate_derivative_root`,
   plus `cor_one_double_index_counterexample` witnessing that the printed `s^{j+j}` exponent on
   line 311 (instead of `s^{j+i}`) evaluates to `2 / 27 ≠ 0` at `s = -1 / 3` (`n = 0 < 2 = r`).
 -/
@@ -85,6 +85,7 @@ private lemma hasFPowerSeriesOnBall_of_bdd {a : ℕ → ℝ} {C : ℝ} (h0 : ∀
   simpa [p, FormalMultilinearSeries.ofScalars_apply_eq, smul_eq_mul, mul_comm] using hz_sum.hasSum
 
 /-- Complex probability-generating function of the nonnegative all-time walk maximum. -/
+@[nolint defsWithUnderscore]
 def walkMaxPgf (P : Measure Ω) (X Y : ℕ → Ω → ℕ) (s : ℂ) : ℂ :=
   ∑' i : ℕ, (walkMaxPmf P X Y i : ℂ) * s ^ i
 
@@ -182,6 +183,7 @@ theorem walkMaxPgf_eq_tsum_lindley {P : Measure Ω} {X Y : ℕ → Ω → ℕ}
     ⟨1, fun _ ↦ (norm_pow _ _).trans_le (pow_le_one₀ (norm_nonneg s) hs)⟩
 
 /-- Ultimate-time survival probability generating function. -/
+@[nolint defsWithUnderscore]
 def survGenFun (P : Measure Ω) (X Y : ℕ → Ω → ℕ) (s : ℂ) : ℂ :=
   ∑' i : ℕ, (intSurvProb P X Y (i + 1) : ℂ) * s ^ i
 

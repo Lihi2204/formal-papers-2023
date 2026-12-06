@@ -11,16 +11,16 @@ module
 -/
 
 public import Papers.arxiv_2305_05799.FloquetAndSymmetry
-public import Papers.arxiv_2305_05799.OrbitGeometry
 public import Papers.arxiv_2305_05799.RidgeAndRC
 public import Papers.arxiv_2305_05799.SeeingDouble
-public import Papers.arxiv_2305_05799.Witnesses
 
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Papers.arxiv_2305_05799.OrbitGeometry
+import Papers.arxiv_2305_05799.Witnesses
 
 /-!
 # Non-Degenerate Seeing-Double Periodic Orbit and Floquet Multiplier Witness
@@ -45,7 +45,7 @@ Tsachouridis, and Amann, *Seeing double with a multifunctional reservoir compute
 
 ## Source correspondence (`MAIN_rev2_2.tex`)
 
-* `\label{sssec:SD_Floq_anal}`, Eq. (16), `\label{ssec:EoCDyn_full}`:
+* Sec. V.A.4 (lines 704–727), Eq. (16), Sec. IV.B (lines 450–490):
   `isRoot_charpoly_closedLoopMonodromy_complex_conj`,
   `charpoly_closedLoopMonodromy_finTwo_eq_mul_of_periodic`,
   `second_floquetMultiplier_finTwo_of_periodic`, `witness_periodic_floquet_finTwo`.
@@ -55,7 +55,7 @@ Tsachouridis, and Amann, *Seeing double with a multifunctional reservoir compute
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2305_05799
 
@@ -73,12 +73,12 @@ noncomputable def rotW1 : Matrix (Fin 2) (Fin 2) ℝ :=
 
 /-- Definitional equality for `rotW1`. -/
 lemma rotW1_def : rotW1 =
-    Matrix.of fun i j ↦ if i = j then 5 * (51 / 100) else if i = 0 then -(5 / 4) else 5 / 4 :=
+    Matrix.of fun i j ↦ if i = j then 5 * (51 / 100) else if i = 0 then -(5 / 4) else 5 / 4 := by
   rfl
 
 /-- Entrywise evaluation of `rotW1`. -/
 @[simp] lemma rotW1_apply (i j : Fin 2) :
-    rotW1 i j = if i = j then 5 * (51 / 100) else if i = 0 then -(5 / 4) else 5 / 4 := rfl
+    rotW1 i j = if i = j then 5 * (51 / 100) else if i = 0 then -(5 / 4) else 5 / 4 := by rfl
 
 private noncomputable def rotM : Matrix (Fin 2) (Fin 2) ℝ :=
   (1 / 2 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)

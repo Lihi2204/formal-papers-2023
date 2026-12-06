@@ -41,12 +41,12 @@ comparisons against modulation without restart from Sections 3.3 and 4 of Chung-
 
 ## Source correspondence
 
-- `\label{ineq: restart threshold}` and `\label{eq: time-varying restart gain}` (Section 3.3 and
-  Remark 3.3(ii)): `restartValue_pos_and_local_protection`,
+- Section 3.3, Inequality (3), Eq. (4), and Remark 3.3(ii)
+  (`IFAC_drawdown_restart_submitted_ver.tex:389-404`): `restartValue_pos_and_local_protection`,
   `abs_restartGainCoeff_le_of_isRestartStage`, `abs_restartPolicy_le_of_isRestartStage`,
   `restartCount`, `percentageDrawdown_restartValue_le_of_restartCount`.
-- `\label{section: empirical studies}`, and
-  `\label{table:Performance Metrics for BTC-USD}` (Section 4): `abs_mul_le_self_iff_abs_le_one`,
+- Section 4, cash-financing condition and Table 2 comparison
+  (`IFAC_drawdown_restart_submitted_ver.tex:417, 526-545`): `abs_mul_le_self_iff_abs_le_one`,
   `abs_modulationPolicy_le_of_abs_le_inv_dmax`,
   `forall_abs_modulationPolicy_le_iff_abs_le_inv_dmax`,
   `abs_restartPolicy_le_of_abs_le_inv_dmax`,

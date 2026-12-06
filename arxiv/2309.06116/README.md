@@ -56,14 +56,30 @@ transitive $\mathsf{ZF}$ model `M : ZFClass.{u}` (`M.IsZFModel`) and proved enti
      proves the uniqueness claim for $2 \le |A_i|$, yielding an unconditional proof of
      `theorem_5_1`.
   3. **Theorem 6.4(4) (`main.tex:1234`) & Remark 6.5(3) (`main.tex:1251`)**: The one-vertex graph
-     $K_1$ refutes the literal minimal-edge-cover implications (`not_theorem_6_4_item_4`,
-     `not_remark_6_5_three`); `theorem_6_4_one_to_three` proves Theorem 6.4(1)–(3) verbatim, while
+     $K_1$ refutes the literal minimal-edge-cover statement in Theorem 6.4(4)
+     (`not_theorem_6_4_item_4`) and refutes the antecedent of Remark 6.5(3)
+     (`not_remark_6_5_three`, rendering the literal unqualified implication vacuous);
+     `theorem_6_4_one_to_three` proves Theorem 6.4(1)–(3) verbatim, while
      `remark_6_2_repaired`, `remark_6_5_three_repaired`, `theorem_6_4_repaired`, and `remark_6_5`
      prove the intended equivalences under `Nontrivial ↥V`.
+- **Fact 3.1(2) (`main.tex:225–226`) nonemptiness guard**: `exists_ne_inter_nonempty_of_no_surjection`
+  and `exists_ne_inter_nonempty_of_no_surjection_of_isFunc` in `WellOrderedGraphs.lean` require
+  `(hAne : A.Nonempty)` to exclude the degenerate case $A = \emptyset$, $X \neq \emptyset$ (see
+  item 6 in [Formalization Notes](#formalization-notes)).
+- **Internalized vs. ambient Lebesgue measure (Fact 3.1(3) & Prop 3.2(2), `main.tex:228, 242`)**:
+  In addition to the ambient `MeasureTheory.volume` trace theorems on `{x : ℝ | realToZFSet x ∈ S}`
+  (which coincide with the internal measure when `M = Set.univ` via `zfLebesgueMeasure_univ` and
+  `isZFLebesgueMeasurable_univ_iff`, but become trivially `volume = 0` for models whose reals are
+  ambient-null), `LebesgueZF.lean`, `HerrlichRhineghostZF.lean`, and `ShelahSoiferZF.lean`
+  formalize choice-free Carathéodory measurability (`IsZFLebesgueMeasurable M`) and $\sigma$-finite
+  Lebesgue measure (`zfLebesgueMeasure M`) directly inside every transitive $\mathsf{ZF}$ model
+  `M`, proving `shelahSoiferZF_indepSet_not_zfLebesgueMeasurable_or_measure_zero` (and
+  `..._outerMeasure_zero_of_lt_top`). See item 5 in [Formalization Notes](#formalization-notes).
 
 ## Module Map (`namespace Papers.arxiv_2309_06116`)
 
-- [`Papers/arxiv_2309_06116.lean`](Papers/arxiv_2309_06116/) — Root re-export of all 13 modules.
+- [`Papers/arxiv_2309_06116/`](Papers/arxiv_2309_06116/) — Package directory containing all 15
+  Lean 4 modules.
 - [`Defs.lean`](Papers/arxiv_2309_06116/Defs.lean) — Section 2 definitions: `CardLE`, `Equipotent`, `scottCard`,
   `IsZFGraph`, `zfSimpleGraph`, coloring/covering/automorphism/ray predicates, choice forms
   (`SatisfiesAC2`, `SatisfiesACFin`, `SatisfiesCountableACFin`, `SatisfiesCountableACKMulFin`,
@@ -81,8 +97,22 @@ transitive $\mathsf{ZF}$ model `M : ZFClass.{u}` (`M.IsZFModel`) and proved enti
 - [`ShelahSoifer.lean`](Papers/arxiv_2309_06116/ShelahSoifer.lean) — Sections 2–3 Shelah–Soifer graph:
   `IsShelahSoiferDiff`, `shelahSoiferGraph`, `shelahSoiferGraph_isBipartite`,
   `exists_sub_mem_rat_add_sqrt_two_of_volume_pos`, `realsZF`, and `shelahSoiferEdgesZF`.
+- [`LebesgueZF.lean`](Papers/arxiv_2309_06116/LebesgueZF.lean) — Section 3 choice-free $\mathsf{ZF}$
+  Lebesgue outer measure and Carathéodory measurability inside `M`: `zfToReal`, `IsZFIntervalSeq`,
+  `IsZFIntervalCover`, `zfLebesgueOuterMeasure`, `IsZFLebesgueMeasurable`, `zfOpenInterval`,
+  `zfClosedInterval`, `zfLebesgueMeasure`, `zfLebesgueOuterMeasure_union_le`,
+  `zfLebesgueOuterMeasure_zfTranslate`, and `zfOpenInterval_isZFLebesgueMeasurable`.
+- [`HerrlichRhineghostZF.lean`](Papers/arxiv_2309_06116/HerrlichRhineghostZF.lean) — Section 3
+  (Fact 3.1(3) inside `M` and `Set.univ` agreement): `le_zfIntervalSeqLength_of_cover_closedInterval`,
+  `zfLebesgueOuterMeasure_zfOpenInterval`, `zfLebesgueMeasure_zfOpenInterval`,
+  `isZFLebesgueMeasurable_zfOpenInterval_zero_one`, `zfLebesgueMeasure_zfOpenInterval_zero_one`,
+  `exists_sub_mem_rat_add_sqrt_two_of_zfLebesgueMeasure_pos`,
+  `exists_sub_mem_rat_add_sqrt_two_of_zfLebesgueOuterMeasure_pos_of_lt_top`,
+  `zfLebesgueOuterMeasure_univ`, `zfLebesgueMeasure_univ`, and `isZFLebesgueMeasurable_univ_iff`.
 - [`ShelahSoiferZF.lean`](Papers/arxiv_2309_06116/ShelahSoiferZF.lean) — Section 3 (Prop 3.2 in $\mathsf{ZF}$):
   `shelahSoiferZF_two_colorable_of_ac2`, `shelahSoiferZF_hasMinimalDominatingSet`,
+  `shelahSoiferZF_indepSet_not_zfLebesgueMeasurable_or_measure_zero`,
+  `shelahSoiferZF_indepSet_not_zfLebesgueMeasurable_or_outerMeasure_zero_of_lt_top`,
   `shelahSoiferZF_indepSet_not_nullMeasurable_or_volume_zero`, and
   `shelahSoiferZF_indepSet_not_measurableSet_or_volume_zero`.
 - [`ChoicePrinciples.lean`](Papers/arxiv_2309_06116/ChoicePrinciples.lean) — Sections 2 & 4 choice equivalences:
@@ -127,7 +157,7 @@ transitive $\mathsf{ZF}$ model `M : ZFClass.{u}` (`M.IsZFModel`) and proved enti
 lake build
 lake exe runLinter --no-build
 lake exe module-system 'Papers.arxiv_2309_06116'
-lake exe axioms --module 'Papers.arxiv_2309_06116'
+lake exe axioms --root 'Papers'
 ```
 
 ## Formalization Notes
@@ -173,7 +203,7 @@ inside an arbitrary transitive $\mathsf{ZF}$ model under standard Lean axioms (`
   - `not_isZFDistinguishingEdgeColoring_k2` and `not_hasDistinguishingIndex_k2` prove in `M` that
     $K_2$ admits no distinguishing edge coloring and no distinguishing index.
   - `wellOrderable_hasDistinguishingIndex` proves the sharp repair assuming
-    `¬ (zfSimpleGraph V E).HasIsolatedEdge` and
+    `¬ HasIsolatedEdge (zfSimpleGraph V E)` and
     `Subsingleton {v : ↥V // (zfSimpleGraph V E).neighborSet v = ∅}` (matching the exclusion in
     Question 7.1(3) at `main.tex:1260` for components isomorphic to $K_1$ or $K_2$).
   - `wellOrderable_infinite_connected_hasDistinguishingIndex` verifies both conditions for every
@@ -224,8 +254,10 @@ inside an arbitrary transitive $\mathsf{ZF}$ model under standard Lean axioms (`
     verify in every transitive $\mathsf{ZF}$ model `M` that $K_1$ is connected, bipartite, and
     rayless, yet has no minimal edge cover in `M`.
   - `not_theorem_6_4_item_4` and `not_remark_6_5_three` prove the negations of the literal
-    unqualified statements `SatisfiesConnectedBipartiteMinimalEdgeCover M` and
-    `SatisfiesRaylessMinimalEdgeCover M` in every transitive $\mathsf{ZF}$ model `M`.
+    unqualified statements `SatisfiesConnectedBipartiteMinimalEdgeCover M` (refuting Theorem 6.4(4))
+    and `SatisfiesRaylessMinimalEdgeCover M` (refuting the antecedent of Remark 6.5(3), which
+    would otherwise render the literal implication vacuously true) in every transitive $\mathsf{ZF}$
+    model `M`.
   - `theorem_6_4_one_to_three` proves items (1)–(3) of Theorem 6.4 verbatim, while
     `remark_6_2_repaired`, `remark_6_5_three_repaired`, `theorem_6_4_repaired`, and `remark_6_5`
     prove the intended equivalences under the sharp assumption `Nontrivial ↥V` (equivalently, no
@@ -243,3 +275,55 @@ inside an arbitrary transitive $\mathsf{ZF}$ model under standard Lean axioms (`
   [`DistinguishingColorings.lean`](Papers/arxiv_2309_06116/DistinguishingColorings.lean),
   `SatisfiesMinDegChromaticNumber M k` uses $\delta(G) \ge k$, and `theorem_4_2` /
   `theorem_4_2_iff` hold for every `2 ≤ k`, uniformly encompassing both `k ≥ 2` and `k ≥ 3`.
+
+---
+
+### 5. Fact 3.1(3) & Proposition 3.2(2) (`main.tex:228, 242`): Internalized Lebesgue Measure in `M`
+
+- **Background nuance**: For an arbitrary transitive $\mathsf{ZF}$ model `M`, the subset of real
+  numbers realized inside `M` is `realsZF M` ($\mathbb{R}^M$). Evaluating Mathlib's ambient
+  `MeasureTheory.volume` externally on the trace `{x : ℝ | realToZFSet x ∈ S}` (as in
+  `shelahSoiferZF_indepSet_not_nullMeasurable_or_volume_zero` and
+  `shelahSoiferZF_indepSet_not_measurableSet_or_volume_zero`) matches Lebesgue measure inside `M`
+  when `M = Set.univ` ($\mathbb{R}^M = \mathbb{R}$), but vanishes identically whenever
+  $\mathbb{R}^M$ has ambient Lebesgue measure zero (for example, in any countable transitive
+  model).
+- **Internalized $\mathsf{ZF}$ Lebesgue measure in [`LebesgueZF.lean`](Papers/arxiv_2309_06116/LebesgueZF.lean),
+  [`HerrlichRhineghostZF.lean`](Papers/arxiv_2309_06116/HerrlichRhineghostZF.lean), and
+  [`ShelahSoiferZF.lean`](Papers/arxiv_2309_06116/ShelahSoiferZF.lean)**:
+  - `zfLebesgueOuterMeasure M S` is defined choice-free via `M`-internal countable sequences of
+    open intervals `(aₙ, bₙ)` with endpoints in `realsZF M`; `IsZFLebesgueMeasurable M S` is the
+    Carathéodory condition tested against sets `T ∈ M` with `T ⊆ realsZF M`; and
+    `zfLebesgueMeasure M S := ⨆ N : ℕ, zfLebesgueOuterMeasure M (S ∩ zfOpenInterval M (-N) N)`
+    gives the $\sigma$-finite Lebesgue measure inside `M` without requiring countable choice
+    ($\mathsf{AC}_\omega$).
+  - `le_zfIntervalSeqLength_of_cover_closedInterval` proves the internal Heine–Borel lower bound
+    (any `M`-internal cover of `[p, q] ∩ realsZF M` has length `≥ q - p`), yielding exact measure
+    `ENNReal.ofReal (b - a)` on open intervals (`zfLebesgueMeasure_zfOpenInterval`) and non-vacuity
+    (`isZFLebesgueMeasurable_zfOpenInterval_zero_one`, `zfLebesgueMeasure_zfOpenInterval_zero_one`)
+    in every transitive $\mathsf{ZF}$ model `M`.
+  - `exists_sub_mem_rat_add_sqrt_two_of_zfLebesgueMeasure_pos` (and
+    `exists_sub_mem_rat_add_sqrt_two_of_zfLebesgueOuterMeasure_pos_of_lt_top`) proves Fact 3.1(3)
+    inside `M` via a choice-free finite-union Steinhaus argument, yielding the fully internalized
+    Proposition 3.2(2) theorems `shelahSoiferZF_indepSet_not_zfLebesgueMeasurable_or_measure_zero`
+    and `shelahSoiferZF_indepSet_not_zfLebesgueMeasurable_or_outerMeasure_zero_of_lt_top`.
+  - `zfLebesgueOuterMeasure_univ`, `zfLebesgueMeasure_univ`, and `isZFLebesgueMeasurable_univ_iff`
+    prove that for `M = Set.univ` ($\mathbb{R}^M = \mathbb{R}$), these internal notions coincide
+    identically with Mathlib's `MeasureTheory.volume` and `MeasureTheory.NullMeasurableSet`.
+
+---
+
+### 6. Fact 3.1(2) (`main.tex:225–226`): Domain-Nonemptiness Guard in Delhommé–Morillon
+
+- **Compiled source statement**: *"Given a set $X$ and a set $A$ which is the range of no mapping
+  with domain $X$, consider a mapping $f: A \rightarrow \mathcal{P}(X)\backslash \{\emptyset\}$ (with
+  values non-empty subsets of $X$). Then there are distinct $a$ and $b$ in $A$ such that
+  $f(a)\cap f(b) \neq \emptyset$."*
+- **Nuance**: When $A = \emptyset$ and $X \neq \emptyset$, there is no mapping $g : X \to A$ (so
+  $A$ is the range of no mapping with domain $X$), and $f = \emptyset$ vacuously maps $A$ into
+  $\mathcal{P}(X) \setminus \{\emptyset\}$, yet $A$ contains no two distinct elements $a, b$.
+- **Formalization in [`WellOrderedGraphs.lean`](Papers/arxiv_2309_06116/WellOrderedGraphs.lean)**:
+  `exists_ne_inter_nonempty_of_no_surjection_of_isFunc` and
+  `exists_ne_inter_nonempty_of_no_surjection` include the sharp guard `(hAne : A.Nonempty)` (and
+  in `IrreducibleAndCovering.lean`, every application takes $A = B_i$ with $|B_i| = |A_i| + k \ge 1$).
+

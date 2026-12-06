@@ -1404,6 +1404,9 @@ theorem proposed_entropyProd_nonneg_leadingOrder {p : ℝ × ℝ → ℝ}
 
 end Proposition1AndSecondLaw
 
+attribute [nolint defsWithUnderscore] negatedMatEntropyProd eckartEntropyProd eosPartialTheta
+  eosPartialPsi eosSecondPartial eosRho eosN eosJacobian IsGeneralEOSThermoShiftCompat
+
 end Papers.arxiv_2301_05424
 
 end

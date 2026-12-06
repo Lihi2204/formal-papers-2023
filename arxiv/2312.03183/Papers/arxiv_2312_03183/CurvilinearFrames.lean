@@ -40,9 +40,9 @@ equation* (`arXiv:2312.03183`, `Note20231128.tex`, lines 619–652 and 706–896
 ## Source correspondence
 
 * `Note20231128.tex` (`arXiv:2312.03183`):
-  - `\label{sec:ubd}` Case 2 (lines 619–651): `zRot`, `rigidFlowVel_zRot_comm_iff`, `cylPoint`,
+  - Section 4.1 Case 2 (lines 619–651): `zRot`, `rigidFlowVel_zRot_comm_iff`, `cylPoint`,
     `eP`, `ePhi`, `rigidFlowVel_cylPoint`, `meridianReflect_cylPoint`.
-  - `\label{sec:bdd}` (lines 706–708, 820–896): `IsImpermeable`, `sphPoint`, `eR`, `eTheta`,
+  - Section 4.2 (lines 706–708, 820–896): `IsImpermeable`, `sphPoint`, `eR`, `eTheta`,
     `rigidFlowVel_sphPoint`, `meridianReflect_sphPoint`.
 
 ## Formalization Notes

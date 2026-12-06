@@ -11,6 +11,7 @@ module
 
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Papers.arxiv_2306_05371.AssociatedCharlierRep
+public import Papers.arxiv_2306_05371.BivariateHypergeom
 
 import PaperLib.Analysis.SpecialFunctions.Hypergeometric.Balanced
 import PaperLib.Analysis.SpecialFunctions.Hypergeometric.Gauss
@@ -61,8 +62,8 @@ associated Meixner, Charlier, Laguerre, and Krawtchouk polynomials* (`arXiv:2306
 ## Source correspondence
 
 Source file: `main.tex` (`arXiv:2306.05371v1`):
-* Section 3 (Proposition 3.1 `\eqref{gener_ACP}`–`\eqref{gener_CP}`, `\eqref{equ-diff-ACP}`,
-  `\eqref{int_repr_GF_ACP}`, Corollary 3.1 `\eqref{gener_2_CP}`, lines 411–463) and Section 7
+* Section 3 (Proposition 3.1 `(3.7)`–`(3.8)`, `(3.9)`,
+  `(3.12)`, Corollary 3.1 `(3.14)`, lines 411–463) and Section 7
   proof of Proposition 3.1 (lines 761–807).
 
 -/
@@ -266,7 +267,7 @@ private lemma summable_norm_pow_of_summable_larger {q : ℕ → ℝ} {z R : ℝ}
 
 end SeriesHelpers
 
-/-! ### Section 3.3: Generating Functions (`\eqref{gener_ACP}` & `\eqref{gener_CP}`) -/
+/-! ### Section 3.3: Generating Functions (`(3.7)` & `(3.8)`) -/
 
 section GenFunHelpers
 
@@ -448,11 +449,12 @@ theorem tsum_charlierPoly_genFun {a : ℝ} (x : ℝ) {t : ℝ} (ht : |t| < |a|) 
   (hasSum_charlierPoly_genFun x ht).tsum_eq
 
 /-! ### Section 3.4: Differential Equations and Integral Representations
-(`\eqref{equ-diff-ACP}` & `\eqref{int_repr_GF_ACP}`) -/
+(`(3.9)` & `(3.12)`) -/
 
 /-- The associated Charlier generating function
 $\mathscr{G}_\gamma(x, t) = \sum_{n=0}^\infty \frac{t^n}{(\gamma + 1)_n}
 \mathscr{C}_n(x; a, \gamma)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def assocCharlierGenFun (a γ x t : ℝ) : ℝ :=
   ∑' n : ℕ, t ^ n / (ascPochhammer ℝ n).eval (γ + 1) * (assocCharlierPoly ℝ a γ n).eval x
 
@@ -471,6 +473,7 @@ theorem assocCharlierGenFun_zero_right (a γ x : ℝ) : assocCharlierGenFun a γ
 
 /-- The auxiliary Humbert factor
 $\mathscr{H}_\gamma(x, t) = \Phi_1[\gamma, x + 1; \gamma + 1; t / a, -t]$. -/
+@[nolint defsWithUnderscore]
 noncomputable def assocCharlierAuxFun (a γ x t : ℝ) : ℝ :=
   humbertPhi1 γ (x + 1) (γ + 1) (t / a) (-t)
 
@@ -767,7 +770,7 @@ theorem assocCharlierGenFun_ode {a γ : ℝ} (x : ℝ) {t : ℝ}
     _ = a * γ := by rw [hexp_cancel, hrp_cancel]; ring
 
 /-! ### Section 3.5: Weighted Charlier Generating Function and Bilinear Convolution
-(Corollary 3.1, `\eqref{gener_2_CP}`) -/
+(Corollary 3.1, `(3.14)`) -/
 
 private lemma gamma_div_add_eq_poch_ratio {γ : ℝ} (hγ : ∀ n : ℕ, γ + (n : ℝ) ≠ 0) (n : ℕ) :
     γ / (γ + (n : ℝ)) = (ascPochhammer ℝ n).eval γ / (ascPochhammer ℝ n).eval (γ + 1) := by

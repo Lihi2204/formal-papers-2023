@@ -12,13 +12,13 @@ module
 
 public import Papers.arxiv_2310_05792.Setup
 public import Papers.arxiv_2310_05792.AuxiliaryLemmas
-public import Papers.arxiv_2310_05792.RateBounds
 public import Papers.arxiv_2310_05792.InnerEpoch
 public import Papers.arxiv_2310_05792.Algorithm
 
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Papers.arxiv_2310_05792.ProbTVBounds
+import Papers.arxiv_2310_05792.RateBounds
 
 /-!
 # Polynomial Schedules, Constants, and Bounds for `I₁` and `I₂`
@@ -54,7 +54,6 @@ theorem powerStepSize_def :
     powerStepSize = fun s₀ exp (k : ℕ) ↦ s₀ * (1 + (k : ℝ)) ^ (-exp) := by rfl
 
 /-- Evaluation of `powerStepSize` at `(s₀, exp, k)`. -/
-@[simp, grind =]
 theorem powerStepSize_apply (s₀ exp : ℝ) (k : ℕ) :
     powerStepSize s₀ exp k = s₀ * (1 + (k : ℝ)) ^ (-exp) := by rfl
 
@@ -88,7 +87,6 @@ def constC1 (G η₀ : ℝ) : ℝ :=
 theorem constC1_def : constC1 = fun G η₀ ↦ 2 * G / η₀ := by rfl
 
 /-- Evaluation of `constC1` at `(G, η₀)`. -/
-@[simp, grind =]
 theorem constC1_apply (G η₀ : ℝ) : constC1 G η₀ = 2 * G / η₀ := by rfl
 
 /-- Decoupled performative risk Lipschitz prefactor `c₈ = 2 * (√(L * G) + G * L₁)` under
@@ -100,7 +98,6 @@ def constC8 (L G L₁ : ℝ) : ℝ :=
 theorem constC8_def : constC8 = fun L G L₁ ↦ 2 * (Real.sqrt (L * G) + G * L₁) := by rfl
 
 /-- Evaluation of `constC8` at `(L, G, L₁)`. -/
-@[simp, grind =]
 theorem constC8_apply (L G L₁ : ℝ) :
     constC8 L G L₁ = 2 * (Real.sqrt (L * G) + G * L₁) := by rfl
 
@@ -114,7 +111,6 @@ theorem constC8Wass_def :
     constC8Wass = fun L G L₀ L₁ ↦ L₀ * L₁ + 2 * Real.sqrt (L * G) := by rfl
 
 /-- Evaluation of `constC8Wass` at `(L, G, L₀, L₁)`. -/
-@[simp, grind =]
 theorem constC8Wass_apply (L G L₀ L₁ : ℝ) :
     constC8Wass L G L₀ L₁ = L₀ * L₁ + 2 * Real.sqrt (L * G) := by rfl
 
@@ -133,7 +129,6 @@ theorem constC2_def :
           Real.sqrt (1 - 2 * α + 4 * β)) := by rfl
 
 /-- Evaluation of `constC2` at `(L, G, L₁, L₂, η₀, δ₀, α, β)`. -/
-@[simp, grind =]
 theorem constC2_apply (L G L₁ L₂ η₀ δ₀ α β : ℝ) :
     constC2 L G L₁ L₂ η₀ δ₀ α β =
       (η₀ / δ₀ ^ 2) *
@@ -153,7 +148,6 @@ theorem constC2Lip_def :
         (6 * (L₀ * G + L₂ * G ^ 2) / Real.sqrt (1 - 2 * α + 4 * β)) := by rfl
 
 /-- Evaluation of `constC2Lip` at `(L₀, G, L₂, η₀, δ₀, α, β)`. -/
-@[simp, grind =]
 theorem constC2Lip_apply (L₀ G L₂ η₀ δ₀ α β : ℝ) :
     constC2Lip L₀ G L₂ η₀ δ₀ α β =
       (η₀ / δ₀ ^ 2) *
@@ -174,7 +168,6 @@ theorem constC2Wass_def :
           Real.sqrt (1 - 2 * α + 4 * β)) := by rfl
 
 /-- Evaluation of `constC2Wass` at `(L, G, L₀, L₁, L₂, η₀, δ₀, α, β)`. -/
-@[simp, grind =]
 theorem constC2Wass_apply (L G L₀ L₁ L₂ η₀ δ₀ α β : ℝ) :
     constC2Wass L G L₀ L₁ L₂ η₀ δ₀ α β =
       (η₀ / δ₀ ^ 2) *
@@ -192,7 +185,6 @@ theorem constC3_def :
       (2 / Real.sqrt (1 - 2 * β)) * max (L * δ₀) (G * Real.sqrt (1 - β)) := by rfl
 
 /-- Evaluation of `constC3` at `(L, G, δ₀, β)`. -/
-@[simp, grind =]
 theorem constC3_apply (L G δ₀ β : ℝ) :
     constC3 L G δ₀ β =
       (2 / Real.sqrt (1 - 2 * β)) * max (L * δ₀) (G * Real.sqrt (1 - β)) := by rfl
@@ -207,7 +199,6 @@ theorem constC4_def :
     constC4 = fun L G η₀ δ₀ α β ↦ (η₀ / δ₀ ^ 2) * (L * G ^ 2 / (2 * β - α + 1)) := by rfl
 
 /-- Evaluation of `constC4` at `(L, G, η₀, δ₀, α, β)`. -/
-@[simp, grind =]
 theorem constC4_apply (L G η₀ δ₀ α β : ℝ) :
     constC4 L G η₀ δ₀ α β = (η₀ / δ₀ ^ 2) * (L * G ^ 2 / (2 * β - α + 1)) := by rfl
 
@@ -1218,8 +1209,7 @@ theorem termI2_le_of_lipschitzLoss [NeZero d]
     (hβ1 : β < 1 / 2) (hαβ_pos : 0 < 2 * α - 4 * β) (hαβ_lt : 2 * α - 4 * β < 1)
     {τ : ℕ → ℕ}
     (hτ_lb : ∀ k, 1 ≤ τ k ∧
-      (0 < max ρ lam → Real.log (1 + (k : ℝ)) / Real.log (1 / max ρ lam) ≤ (τ k : ℝ)))
-    (hτ_ub : ∃ C_τ ≥ 0, ∀ k, (τ k : ℝ) ≤ C_τ * Real.log (1 + (k : ℝ)) + 1) :
+      (0 < max ρ lam → Real.log (1 + (k : ℝ)) / Real.log (1 / max ρ lam) ≤ (τ k : ℝ))) :
     let δ := powerStepSize δ₀ β
     let η := powerStepSize η₀ α
     let P := dfoTrajectoryMeasureOfLaw μ₀ hT ℓ hG.measurable_uncurry δ η lam τ
@@ -1229,7 +1219,6 @@ theorem termI2_le_of_lipschitzLoss [NeZero d]
           Real.sqrt (avgGradNormSq P ℓ D δ η lam τ t) *
           (1 + (t : ℝ)) ^ (1 - (α - 2 * β)) := by
   intro δ η P
-  obtain ⟨C_τ, hC_τ_nn, hτ_le⟩ := hτ_ub
   have hd_pos : (0 : ℝ) < (d : ℝ) := Nat.cast_pos.mpr (Nat.pos_of_ne_zero (NeZero.ne d))
   have h1m_pos : 0 < 1 - lam := sub_pos.mpr hlam1
   let K : ℝ := (η₀ / δ₀ ^ 2) * (6 * (L₀ * G + L₂ * G ^ 2)) * ((d : ℝ) ^ 2 / (1 - lam) ^ 2)
@@ -1237,7 +1226,24 @@ theorem termI2_le_of_lipschitzLoss [NeZero d]
     have hnum : 0 < L₀ * G + L₂ * G ^ 2 :=
       add_pos_of_pos_of_nonneg (mul_pos hLipLoss.pos hG.pos) (mul_nonneg hT.nonneg (sq_nonneg G))
     dsimp [K]; positivity
-  let C_mix : ℝ := 2 * (d : ℝ) * G * M / δ₀
+  let C_τ_auto : ℝ := if 0 < max ρ lam then 1 / Real.log (1 / max ρ lam) else 0
+  let C₀_auto : ℝ := if 0 < max ρ lam then 4 / (Real.log (1 / max ρ lam) * Real.exp 1) else 0
+  have hC_τ_auto : 0 ≤ C_τ_auto := by
+    dsimp [C_τ_auto]; split_ifs with hpos
+    · have hlog := Real.log_pos (one_lt_one_div hpos (max_lt hMix.rho_lt_one hlam1))
+      positivity
+    · exact le_rfl
+  have hC₀_auto : 0 ≤ C₀_auto := by
+    dsimp [C₀_auto]; split_ifs with hpos
+    · have hlog := Real.log_pos (one_lt_one_div hpos (max_lt hMix.rho_lt_one hlam1))
+      positivity
+    · exact le_rfl
+  let M₀ : ℝ := max 1 C₀_auto
+  have hM₀_ge1 : 1 ≤ M₀ := le_max_left _ _
+  have hM₀_pos : 0 < M₀ := lt_of_lt_of_le zero_lt_one hM₀_ge1
+  let C_τ : ℝ := C_τ_auto / M₀
+  have hC_τ_nn : 0 ≤ C_τ := div_nonneg hC_τ_auto hM₀_pos.le
+  let C_mix : ℝ := (2 * (d : ℝ) * G * M / δ₀) * M₀
   have hC_mix_nn : 0 ≤ C_mix := by
     dsimp [C_mix]; have := hG.nonneg; have := hMix.const_nonneg; positivity
   obtain ⟨t₀, ht₀⟩ := termI2_le_of_three_part_bound μ₀ hT hLip hG (η₀ := η₀) hδ₀ hlam1
@@ -1247,11 +1253,6 @@ theorem termI2_le_of_lipschitzLoss [NeZero d]
       have hsum := norm_sum_epochBiasDelta_of_lipschitzLoss_le hT hG hMix hLipLoss
         (τ := τ) (powerStepSize_pos hδ₀ β k) (powerStepSize_nonneg hη₀.le α k) hlam0 hlam1 θ z₀
       have hk_pos : (0 : ℝ) < 1 + (k : ℝ) := by positivity
-      have hpow_tau : (max ρ lam) ^ (τ k) ≤ 1 / (1 + (k : ℝ)) := by
-        rcases eq_or_lt_of_le (le_trans hMix.rho_nonneg (le_max_left ρ lam)) with h0 | hpos
-        · rw [← h0, zero_pow (by have := (hτ_lb k).1; omega)]; positivity
-        · exact max_pow_tau_le_inv hMix.rho_nonneg hMix.rho_lt_one hlam1
-            (hτ_lb k).1 ((hτ_lb k).2 hpos)
       have hpart1 : (1 - lam) *
           (((d : ℝ) ^ 2 * lam / (1 - lam) ^ 3) * (L₀ * G + 2 * L₂ * G ^ 2) *
             (powerStepSize η₀ α k / (powerStepSize δ₀ β k) ^ 2)) ≤
@@ -1286,27 +1287,36 @@ theorem termI2_le_of_lipschitzLoss [NeZero d]
           ((2 * (d : ℝ) * G * M / powerStepSize δ₀ β k) *
             ((τ k : ℝ) * (max ρ lam) ^ (τ k))) ≤
           C_mix * (C_τ * Real.log (1 + (k : ℝ)) + 1) * (1 + (k : ℝ)) ^ (β - 1) := by
+        have htau_auto := tau_mul_max_pow_tau_le_of_imp hMix.rho_nonneg hMix.rho_lt_one hlam1
+          (hτ_lb k).1 (hτ_lb k).2
+        have hlin : C_τ_auto * Real.log (1 + (k : ℝ)) + C₀_auto ≤
+            M₀ * (C_τ * Real.log (1 + (k : ℝ)) + 1) := by
+          have hM₀_eq : M₀ * (C_τ * Real.log (1 + (k : ℝ)) + 1) =
+              C_τ_auto * Real.log (1 + (k : ℝ)) + M₀ := by
+            dsimp [C_τ]; field_simp [hM₀_pos.ne']
+          rw [hM₀_eq]
+          exact add_le_add_right (le_max_right _ _) _
         have htau_prod : (τ k : ℝ) * (max ρ lam) ^ (τ k) ≤
-            (C_τ * Real.log (1 + (k : ℝ)) + 1) * (1 / (1 + (k : ℝ))) :=
-          mul_le_mul (hτ_le k) hpow_tau
-            (pow_nonneg (le_trans hMix.rho_nonneg (le_max_left ρ lam)) _)
-            (add_nonneg (mul_nonneg hC_τ_nn
-              (Real.log_nonneg (by linarith [Nat.cast_nonneg (α := ℝ) k]))) zero_le_one)
-        rw [powerStepSize_apply, Real.rpow_neg hk_pos.le, div_mul_eq_div_div, div_inv_eq_mul,
-          show (2 * (d : ℝ) * G * M / δ₀) = C_mix by rfl]
+            (M₀ * (C_τ * Real.log (1 + (k : ℝ)) + 1)) * (1 / (1 + (k : ℝ))) :=
+          htau_auto.trans (mul_le_mul_of_nonneg_right hlin (by positivity))
+        have hG_nn := hG.nonneg
+        have hM_nn := hMix.const_nonneg
+        rw [powerStepSize_apply, Real.rpow_neg hk_pos.le, div_mul_eq_div_div, div_inv_eq_mul]
         calc
-          (1 - lam) * (C_mix * (1 + (k : ℝ)) ^ β * ((τ k : ℝ) * (max ρ lam) ^ (τ k)))
-              ≤ 1 * (C_mix * (1 + (k : ℝ)) ^ β *
-                  ((C_τ * Real.log (1 + (k : ℝ)) + 1) * (1 / (1 + (k : ℝ))))) :=
+          (1 - lam) * ((2 * (d : ℝ) * G * M / δ₀) * (1 + (k : ℝ)) ^ β *
+              ((τ k : ℝ) * (max ρ lam) ^ (τ k)))
+              ≤ 1 * ((2 * (d : ℝ) * G * M / δ₀) * (1 + (k : ℝ)) ^ β *
+                  ((M₀ * (C_τ * Real.log (1 + (k : ℝ)) + 1)) * (1 / (1 + (k : ℝ))))) :=
                 mul_le_mul (sub_le_self 1 hlam0)
                   (mul_le_mul_of_nonneg_left htau_prod (by positivity))
                   (mul_nonneg (by positivity) (mul_nonneg (Nat.cast_nonneg _)
                     (pow_nonneg (le_trans hMix.rho_nonneg (le_max_left ρ lam)) _))) zero_le_one
           _ = C_mix * (C_τ * Real.log (1 + (k : ℝ)) + 1) * (1 + (k : ℝ)) ^ (β - 1) := by
-                rw [one_div, ← Real.rpow_neg_one, show (1 : ℝ) * (C_mix * (1 + (k : ℝ)) ^ β *
-                  ((C_τ * Real.log (1 + (k : ℝ)) + 1) * (1 + (k : ℝ)) ^ (-1 : ℝ))) =
+                rw [one_div, ← Real.rpow_neg_one, show (1 : ℝ) * ((2 * (d : ℝ) * G * M / δ₀) *
+                  (1 + (k : ℝ)) ^ β * ((M₀ * (C_τ * Real.log (1 + (k : ℝ)) + 1)) *
+                    (1 + (k : ℝ)) ^ (-1 : ℝ))) =
                   C_mix * (C_τ * Real.log (1 + (k : ℝ)) + 1) *
-                    ((1 + (k : ℝ)) ^ β * (1 + (k : ℝ)) ^ (-1 : ℝ)) by ring,
+                    ((1 + (k : ℝ)) ^ β * (1 + (k : ℝ)) ^ (-1 : ℝ)) by dsimp [C_mix]; ring,
                   ← Real.rpow_add hk_pos, show β + (-1 : ℝ) = β - 1 by ring]
       refine (mul_le_mul_of_nonneg_left hsum h1m_pos.le).trans ?_
       rw [mul_add, zero_mul, add_zero]

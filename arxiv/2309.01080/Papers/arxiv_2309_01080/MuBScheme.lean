@@ -47,10 +47,10 @@ with quadrant guard, signed generalization, Section V counterexample, and isotro
 
 ## Formalization Notes
 
-* `BDT_v4.tex` Eq. (`\ref{Friedmann_attemptv2}`) replaces `\sin θ_I, \cos θ_I` by positive square
+* `BDT_v4.tex` `Eq. 4.25` replaces `\sin θ_I, \cos θ_I` by positive square
   roots, which requires `0 ≤ sin θ_I`, `0 ≤ cos θ_I`, `0 < γ`. Outside that quadrant (e.g.
   Section V's `c₁ = -0.13, c₂ = -0.12`), the unsigned formula strictly disagrees with
-  Eq. (`\ref{Friedmann_attempt}`), proved in `modifiedFriedmannB_unsigned_counterexample`.
+  `Eq. 4.23`, proved in `modifiedFriedmannB_unsigned_counterexample`.
 -/
 
 public section
@@ -62,8 +62,9 @@ open scoped Topology
 
 /-! ### 1. Polymerization in the `\bar{\mu}_B` Scheme and Classical Limit -/
 
-/-- The `\bar{\mu}_B` polymerization parameters (`Eq. 4.18`, `\ref{alternative}`):
+/-- The `\bar{\mu}_B` polymerization parameters (`Eq. 4.18`):
 `\bar{\mu}_I = \sqrt{\Delta p_I / (p_J p_K)}` for cyclic nonrepeated indices `I, J, K`. -/
+@[nolint defsWithUnderscore]
 noncomputable def muBarB (Δ p0 p1 p2 : ℝ) : Fin 3 → ℝ :=
   ![Real.sqrt (Δ * p0 / (p1 * p2)), Real.sqrt (Δ * p1 / (p0 * p2)),
     Real.sqrt (Δ * p2 / (p0 * p1))]
@@ -117,6 +118,7 @@ theorem muBarB_mul_muBarB_mul_eq {Δ : ℝ} {p : Fin 3 → ℝ} (hΔ : 0 ≤ Δ)
 
 /-- Polymerized connection variable `p_I \sin(\bar{\mu}_I \tilde{c}_I) / \bar{\mu}_I`
 (`Eqs. 4.3, 4.18`). -/
+@[nolint defsWithUnderscore]
 noncomputable def polyTermB (Δ : ℝ) (c p : Fin 3 → ℝ) (i : Fin 3) : ℝ :=
   p i * (Real.sin (muBarB Δ (p 0) (p 1) (p 2) i * c i) / muBarB Δ (p 0) (p 1) (p 2) i)
 
@@ -137,7 +139,8 @@ theorem abs_polyTermB_le {Δ : ℝ} {c p : Fin 3 → ℝ} (hΔ : 0 < Δ) (hp : �
   exact mul_le_of_le_one_right (Real.sqrt_nonneg _) (Real.abs_sin_le_one _)
 
 /-- Effective loop quantum Bianchi I Brans-Dicke Hamiltonian constraint in the `\bar{\mu}_B`
-scheme (`Eq. 4.3` with `Eq. 4.18`, `\ref{Ceff_final}`) with massless scalar `(Φ, P_Φ)`. -/
+scheme (`Eq. 4.3` with `Eq. 4.18`) with massless scalar `(Φ, P_Φ)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def effectiveHamiltonianB (ωBD γ Δ : ℝ) (z : BianchiIMatterPhaseSpace) : ℝ :=
   let G := fun i ↦ polyTermB Δ (fun m ↦ coordConn m z.1) (fun m ↦ coordArea m z.1) i;
   -(1 / (γ ^ 2 * coordPhi z.1)) * (G 0 * G 1 + G 1 * G 2 + G 0 * G 2) +
@@ -481,30 +484,15 @@ theorem differentiableAt_effectiveHamiltonianB {ωBD γ Δ : ℝ} (hΔ : 0 < Δ)
     DifferentiableAt ℝ (effectiveHamiltonianB ωBD γ Δ) z :=
   (hasFDerivAt_effectiveHamiltonianB_aux hΔ hγ hβ hφ hp).choose_spec.1.differentiableAt
 
-/-- **Matter momentum conservation (`Eq. 4.5`, `\ref{rhoB}`)**: `P_Φ' = {P_Φ, C_eff^B} = 0`. -/
-theorem poissonBracket_piMatterPhi_effectiveHamiltonianB {γ : ℝ} (hγ : γ ≠ 0)
-    (ωBD Δ : ℝ) (z : BianchiIMatterPhaseSpace) :
+/-- **Matter momentum conservation (`Eq. 4.5`)**: `P_Φ' = {P_Φ, C_eff^B} = 0`. -/
+theorem poissonBracket_piMatterPhi_effectiveHamiltonianB {ωBD γ Δ : ℝ} (hΔ : 0 < Δ) (hγ : γ ≠ 0)
+    (hβ : 3 + 2 * ωBD ≠ 0) {z : BianchiIMatterPhaseSpace} (hφ : coordPhi z.1 ≠ 0)
+    (hp : ∀ m, 0 < coordArea m z.1) :
     (bianchiIMatterSymplecticForm hγ).poissonBracket
       coordPiMatterPhi (effectiveHamiltonianB ωBD γ Δ) z = 0 := by
-  rw [SymplecticForm.poissonBracket_eq_neg_fderiv, hvf_piMatterPhi hγ z]
-  by_cases hd : DifferentiableAt ℝ (effectiveHamiltonianB ωBD γ Δ) z
-  · let v : BianchiIMatterPhaseSpace := (((0, 0), (0, 0)), ((1 : ℝ), 0))
-    have hconst : (fun t : ℝ ↦ effectiveHamiltonianB ωBD γ Δ (z + t • v)) =
-        fun _ ↦ effectiveHamiltonianB ωBD γ Δ z := by
-      ext t; simp [effectiveHamiltonianB_def, v]
-    have hD : HasDerivAt ((effectiveHamiltonianB ωBD γ Δ) ∘ fun t : ℝ ↦ z + t • v)
-        (fderiv ℝ (effectiveHamiltonianB ωBD γ Δ) z v) 0 := by
-      have hz0 : z + (0 : ℝ) • v = z := by simp
-      have hLine : HasDerivAt (fun t : ℝ ↦ z + t • v) v 0 := by
-        simpa using ((hasDerivAt_id (0 : ℝ)).smul_const v).const_add z
-      have hF : HasFDerivAt (effectiveHamiltonianB ωBD γ Δ)
-          (fderiv ℝ (effectiveHamiltonianB ωBD γ Δ) z) (z + (0 : ℝ) • v) := by
-        simpa [hz0] using hd.hasFDerivAt
-      exact hF.comp_hasDerivAt 0 hLine
-    change HasDerivAt (fun t : ℝ ↦ effectiveHamiltonianB ωBD γ Δ (z + t • v)) _ 0 at hD
-    rw [hconst] at hD; have hEq := hD.unique (hasDerivAt_const 0 _)
-    change -(fderiv ℝ (effectiveHamiltonianB ωBD γ Δ) z v) = 0; rw [hEq, neg_zero]
-  · rw [fderiv_zero_of_not_differentiableAt hd]; simp
+  obtain ⟨D, hD, hSpec⟩ := hasFDerivAt_effectiveHamiltonianB_aux hΔ hγ hβ hφ hp
+  rw [SymplecticForm.poissonBracket_eq_neg_fderiv, hvf_piMatterPhi hγ z, hD.fderiv, hSpec]
+  simp [polyTermBGrad_apply]
 
 /-- **Connection EOM in `\bar{\mu}_B`** (`Eq. 4.6` analogue):
 `\tilde{c}_I' = \{\tilde{c}_I, C_{\rm eff}^B\}`. -/
@@ -545,7 +533,7 @@ theorem poissonBracket_conn_effectiveHamiltonianB {ωBD γ Δ : ℝ} (hΔ : 0 < 
     (simp only [Fin.sum_univ_three, Fin.isValue, Fin.reduceEq, ite_true, ite_false];
      field_simp [hγ, hβ, hφ]; ring)
 
-/-- **Triad area EOM (`Eq. 4.7`, `\ref{pQuantum}`)**: `p_I' = \{p_I, C_{\rm eff}^B\}`. -/
+/-- **Triad area EOM (`Eq. 4.7`)**: `p_I' = \{p_I, C_{\rm eff}^B\}`. -/
 theorem poissonBracket_area_effectiveHamiltonianB {ωBD γ Δ : ℝ} (hΔ : 0 < Δ) (hγ : γ ≠ 0)
     (hβ : 3 + 2 * ωBD ≠ 0) {z : BianchiIMatterPhaseSpace} (hφ : coordPhi z.1 ≠ 0)
     (hp : ∀ m, 0 < coordArea m z.1) (i : Fin 3) :
@@ -574,7 +562,7 @@ theorem poissonBracket_area_effectiveHamiltonianB {ωBD γ Δ : ℝ} (hΔ : 0 < 
   rcases fin3_cases i with rfl | rfl | rfl <;>
     (simp only [Fin.isValue, Fin.reduceEq, ite_true, ite_false]; field_simp [hγ, hβ, hφ]; ring)
 
-/-- **Brans-Dicke scalar EOM (`Eq. 4.8`, `\ref{dphidt_final}`)**:
+/-- **Brans-Dicke scalar EOM (`Eq. 4.8`)**:
 `\phi' = \{\phi, C_{\rm eff}^B\}`. -/
 theorem poissonBracket_phi_effectiveHamiltonianB {ωBD γ Δ : ℝ} (hΔ : 0 < Δ) (hγ : γ ≠ 0)
     (hβ : 3 + 2 * ωBD ≠ 0) {z : BianchiIMatterPhaseSpace} (hφ : coordPhi z.1 ≠ 0)
@@ -592,7 +580,7 @@ theorem poissonBracket_phi_effectiveHamiltonianB {ωBD γ Δ : ℝ} (hΔ : 0 < �
     ContinuousLinearMap.id_apply, mul_zero, zero_mul, add_zero, zero_add, Finset.sum_const_zero]
   field_simp [hγ, hβ, hφ]; ring
 
-/-- **Brans-Dicke momentum EOM (`Eq. 4.9`, `\ref{dpiphidt_final}`)**:
+/-- **Brans-Dicke momentum EOM (`Eq. 4.9`)**:
 `\pi_\phi' = \{\pi_\phi, C_{\rm eff}^B\}`. -/
 theorem poissonBracket_piPhi_effectiveHamiltonianB {ωBD γ Δ : ℝ} (hΔ : 0 < Δ) (hγ : γ ≠ 0)
     (hβ : 3 + 2 * ωBD ≠ 0) {z : BianchiIMatterPhaseSpace} (hφ : coordPhi z.1 ≠ 0)
@@ -652,7 +640,7 @@ theorem hamiltonianVectorField_effectiveHamiltonianB_components {ωBD γ Δ : �
     rw [← hbr, SymplecticForm.poissonBracket_eq_fderiv,
       (differentiableAt_coordMatterPhi z).hasFDerivAt.fderiv, fderiv_coordMatterPhi_apply,
       ← coordMatterPhi_apply]
-  · rw [← poissonBracket_piMatterPhi_effectiveHamiltonianB hγ ωBD Δ z,
+  · rw [← poissonBracket_piMatterPhi_effectiveHamiltonianB hΔ hγ hβ hφ hp,
       SymplecticForm.poissonBracket_eq_fderiv,
       (differentiableAt_coordPiMatterPhi z).hasFDerivAt.fderiv, fderiv_coordPiMatterPhi_apply,
       ← coordPiMatterPhi_apply]
@@ -730,7 +718,8 @@ theorem integralCurve_effectiveHamiltonianB_eoms {ωBD γ Δ : ℝ} (hΔ : 0 < �
 
 /-! ### 3. Critical Energy Density, Effective Density Bound, and Volume Lower Bound -/
 
-/-- Critical energy density `\rho_c = 3 / (\gamma^2 \Delta)` (`Eq. 4.22`, `\ref{rhoeffrhoc}`). -/
+/-- Critical energy density `\rho_c = 3 / (\gamma^2 \Delta)` (`Eq. 4.22`). -/
+@[nolint defsWithUnderscore]
 noncomputable def criticalDensity (γ Δ : ℝ) : ℝ := 3 / (γ ^ 2 * Δ)
 
 theorem criticalDensity_def (γ Δ : ℝ) : criticalDensity γ Δ = 3 / (γ ^ 2 * Δ) := by rfl
@@ -738,8 +727,9 @@ theorem criticalDensity_def (γ Δ : ℝ) : criticalDensity γ Δ = 3 / (γ ^ 2 
 theorem criticalDensity_pos {γ Δ : ℝ} (hγ : γ ≠ 0) (hΔ : 0 < Δ) : 0 < criticalDensity γ Δ :=
   div_pos (by norm_num) (mul_pos (sq_pos_of_ne_zero hγ) hΔ)
 
-/-- Effective Brans-Dicke energy density (`Eq. 4.22`, `\ref{rhoeffrhoc}`):
+/-- Effective Brans-Dicke energy density (`Eq. 4.22`):
 `\rho_{\rm eff} = (3 + 2\omega) \dot{\phi}^2 / 4 + (P_\Phi^2 / (2 p_0 p_1 p_2)) \phi`. -/
+@[nolint defsWithUnderscore]
 noncomputable def effectiveEnergyDensityB (ωBD φ φdot PPhi : ℝ) (p : Fin 3 → ℝ) : ℝ :=
   (3 + 2 * ωBD) * φdot ^ 2 / 4 + (PPhi ^ 2 / (2 * p 0 * p 1 * p 2)) * φ
 
@@ -763,7 +753,7 @@ theorem cosmicPhiDotSq_eq {ωBD γ Δ : ℝ} (hΔ : 0 < Δ) (hγ : γ ≠ 0) (h�
   dsimp only [φdot, φ', c, p, φ, πφ]; rw [hPhi', div_pow, mul_pow, Real.sq_sqrt hProdPos.le]
   field_simp [hγ, hβ, hProdPos.ne']; ring
 
-/-- **On-shell trigonometric constraint identity (`Eq. 4.21`, `\ref{sin_rhoeff}`)**. -/
+/-- **On-shell trigonometric constraint identity (`Eq. 4.21`)**. -/
 theorem onShell_sin_rhoEff_eq {ωBD γ Δ : ℝ} (hΔ : 0 < Δ) (hγ : γ ≠ 0) (hβ : 3 + 2 * ωBD ≠ 0)
     {z : BianchiIMatterPhaseSpace} (hφ : coordPhi z.1 ≠ 0) (hp : ∀ m, 0 < coordArea m z.1)
     (hH : effectiveHamiltonianB ωBD γ Δ z = 0) :
@@ -809,7 +799,7 @@ theorem onShell_sin_rhoEff_eq {ωBD γ Δ : ℝ} (hΔ : 0 < Δ) (hγ : γ ≠ 0)
   rw [hKin]; dsimp only [ρ]; rw [show 2 * p 0 * p 1 * p 2 = 2 * Vp by dsimp only [p, Vp]; ring]
   exact hBal.trans hRHS
 
-/-- **Effective energy density ratio (`Eq. 4.22`, `\ref{rhoeffrhoc}`)**:
+/-- **Effective energy density ratio (`Eq. 4.22`)**:
 `\rho_{\rm eff} / \rho_c = (1/3)\sum_{I < J}\sin\theta_I\sin\theta_J`. -/
 theorem effectiveEnergyDensityB_div_criticalDensity_eq {ωBD γ Δ : ℝ} (hΔ : 0 < Δ) (hγ : γ ≠ 0)
     (hβ : 3 + 2 * ωBD ≠ 0) {z : BianchiIMatterPhaseSpace} (hφ : coordPhi z.1 ≠ 0)
@@ -936,6 +926,7 @@ theorem integralCurve_volume_lower_bound {ωBD γ Δ φ₀ : ℝ} (hΔ : 0 < Δ)
 /-! ### 4. Modified Friedmann Equations (`Eqs. 4.23–4.25`), Counterexample, and Limits -/
 
 /-- Average Hubble parameter `H = (ṗ₀/p₀ + ṗ₁/p₁ + ṗ₂/p₂) / 6` in `\bar{\mu}_B`. -/
+@[nolint defsWithUnderscore]
 noncomputable def avgHubbleB (γ Δ φ φdot : ℝ) (c p : Fin 3 → ℝ) : ℝ :=
   let G := fun i ↦ polyTermB Δ c p i; let θ := fun i ↦ muBarB Δ (p 0) (p 1) (p 2) i * c i
   (1 / (6 * γ * φ * Real.sqrt (p 0 * p 1 * p 2))) *
@@ -1003,7 +994,7 @@ theorem avgHubble_eq_of_scaleFactors {l₀ t : ℝ} (hl₀ : l₀ ≠ 0) {a adot
     have hd2 : pdot 2 = (adot 0 t * a 1 t + a 0 t * adot 1 t) * l₀ ^ 2 := rfl
     rw [hp0, hp1, hp2, hd0, hd1, hd2]; field_simp [hl₀, ha0 0, ha0 1, ha0 2]; ring
 
-/-- Unsquared trigonometric form of **Eq. 4.23** (`\ref{Friedmann_attempt}`). -/
+/-- Unsquared trigonometric form of **Eq. 4.23**. -/
 theorem modifiedFriedmannB_unsquared_eq {γ Δ φ φdot : ℝ} (hΔ : 0 < Δ) (hγ : γ ≠ 0) (hφ : φ ≠ 0)
     {c p : Fin 3 → ℝ} (hp : ∀ m, 0 < p m) :
     let θ := fun i ↦ muBarB Δ (p 0) (p 1) (p 2) i * c i;
@@ -1020,7 +1011,7 @@ theorem modifiedFriedmannB_unsquared_eq {γ Δ φ φdot : ℝ} (hΔ : 0 < Δ) (h
   rw [Real.sqrt_div hProdPos.le]; dsimp only [θ]
   field_simp [hγ, hφ, hV, (Real.sqrt_pos.mpr hΔ).ne']; ring
 
-/-- **Modified Friedmann equation (`Eq. 4.23`, `\ref{Friedmann_attempt}`)** (all signs). -/
+/-- **Modified Friedmann equation (`Eq. 4.23`)** (all signs). -/
 theorem modifiedFriedmannB_eq {γ Δ φ φdot : ℝ} (hΔ : 0 < Δ) (hγ : γ ≠ 0) (hφ : φ ≠ 0)
     {c p : Fin 3 → ℝ} (hp : ∀ m, 0 < p m) :
     let θ := fun i ↦ muBarB Δ (p 0) (p 1) (p 2) i * c i;
@@ -1032,6 +1023,7 @@ theorem modifiedFriedmannB_eq {γ Δ φ φdot : ℝ} (hΔ : 0 < Δ) (hγ : γ �
   congrArg (· ^ 2) (modifiedFriedmannB_unsquared_eq hΔ hγ hφ hp)
 
 /-- Directional effective energy density (`Eq. 4.24`): `3 \sin^2 \theta / (\gamma^2 \Delta)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def dirEnergyDensityB (γ Δ θ : ℝ) : ℝ := 3 * Real.sin θ ^ 2 / (γ ^ 2 * Δ)
 
 theorem dirEnergyDensityB_def (γ Δ θ : ℝ) :
@@ -1096,7 +1088,7 @@ theorem modifiedFriedmannB_signed_eq {γ Δ φ φdot : ℝ} (hΔ : 0 < Δ) (hγ 
   congr 1; rw [← hPair 0 1, ← hPair 1 0, ← hPair 0 2, ← hPair 2 0, ← hPair 1 2, ← hPair 2 1]
   field_simp [hγ.ne', (Real.sqrt_pos.mpr hΔ).ne', hφ]; ring
 
-/-- **Modified Friedmann equation (`Eq. 4.25`, `\ref{Friedmann_attemptv2}`)** under first-quadrant
+/-- **Modified Friedmann equation (`Eq. 4.25`)** under first-quadrant
 hypotheses `0 ≤ \sin(\theta_I)` and `0 ≤ \cos(\theta_I)` (`0 < \gamma`). -/
 theorem modifiedFriedmannB_firstQuadrant_eq {γ Δ φ φdot : ℝ} (hΔ : 0 < Δ) (hγ : 0 < γ)
     (hφ : φ ≠ 0) {c p : Fin 3 → ℝ} (hp : ∀ m, 0 < p m)

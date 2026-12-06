@@ -24,7 +24,7 @@ This module constructs an explicit counterexample showing that the hypothesis `(
 (`char K ∤ d`) cannot be omitted from Theorem 1 or Corollary 1 of
 Bakhyt Aitzhanova, Leonid Makar-Limanov, and Ualbai Umirbaev, *Automorphisms of Veronese
 subalgebras of polynomial algebras and free Poisson algebras* (`arXiv:2307.07823v1`), where the
-proof at `\label{h18}` divides `{e_i^d, e_j^d}` by `d^2`:
+proof of equation (15) (`main.tex:530–543`) divides `{e_i^d, e_j^d}` by `d^2`:
 
 - `exists_not_veronese_poissonAlgEquiv_extension_char_two`: over `K = AlgebraicClosure (ZMod 2)`
   (which is algebraically closed, hence closed under all `d`-th roots) with `σ = Fin 2` (`n = 2`)
@@ -37,7 +37,7 @@ proof at `\label{h18}` divides `{e_i^d, e_j^d}` by `d^2`:
 See `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2307_07823
 

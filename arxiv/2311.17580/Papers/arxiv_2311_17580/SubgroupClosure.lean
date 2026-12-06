@@ -53,7 +53,7 @@ groups (and their direct products) have no scaling entropy growth gap.
 ## Source correspondence
 
 Coverage of `main.tex` (`arXiv:2311.17580v1`):
-- Section 1 & Section 3 (`\label{proposition_subgroup}`, lines 192–194, 364–388):
+- Section 1 & Section 3 (lines 192–194, 364–388):
   - Proposition 2: `hasScalingEntropyGapGroup_of_injective`,
     `hasScalingEntropyGapGroup_of_subgroup`.
 - Section 3 (`lines 437–452`):
@@ -208,7 +208,8 @@ private lemma scalingEntropyFun_compHom_le_of_foelner_bound {H G X : Type*}
         simp [mul_smul]
       calc groupAvgSemimetric (W r) avg_F x y
         _ = ((W r).card : ℝ)⁻¹ * ∑ g ∈ W r, ((F n).card : ℝ)⁻¹ *
-              ∑ h ∈ F n, d (φ h • (g • x)) (φ h • (g • y)) := rfl
+              ∑ h ∈ F n, d (φ h • (g • x)) (φ h • (g • y)) := by
+            simp only [groupAvgSemimetric_apply, avg_F]; rfl
         _ = ((F n).card : ℝ)⁻¹ * (((W r).card : ℝ)⁻¹ *
               ∑ g ∈ W r, ∑ h ∈ F n, d (φ h • (g • x)) (φ h • (g • y))) := by
             rw [hs1, mul_left_comm]
@@ -236,7 +237,10 @@ private lemma scalingEntropyFun_compHom_le_of_foelner_bound {H G X : Type*}
     (havg_F_adm.groupAvgSemimetric (W r)) (hd_adm.groupAvgSemimetric (W r))
     MeasurableSet.univ (le_refl 0) zero_lt_one (by positivity) (by positivity) (by simp)
     hbound_WF (by linarith) (by linarith)
-  rw [scalingEntropyFun_apply]
+  dsimp only
+  rw [scalingEntropyFun_apply] at hle_WF
+  rw [scalingEntropyFun_apply, scalingEntropyFun_apply]
+  dsimp only [d] at hle_WF
   exact hle_WF.trans hpert
 
 /-- Inheritance of the scaling entropy growth gap under injective group homomorphisms: if
@@ -247,8 +251,8 @@ theorem hasScalingEntropyGapGroup_of_injective {H G : Type*} [Group H] [Group G]
     (hG : TauCeti.HasFoelnerSets G) (hH : HasScalingEntropyGapGroup H) :
     HasScalingEntropyGapGroup G := by
   have _instCountH : Countable H := hφ.countable
-  obtain ⟨F, hF_gap⟩ := hH
-  have hF : Group.IsFoelnerSeq F := hF_gap.1
+  obtain ⟨F, hF_gap⟩ := hasScalingEntropyGapGroup_iff.mp hH
+  have hF : Group.IsFoelnerSeq F := ((hasScalingEntropyGap_def H F).mp hF_gap).1
   obtain ⟨W, hW⟩ := Group.exists_isFoelnerSeq_iff.mpr ⟨‹Countable G›, hG⟩
   obtain ⟨ψ, hψ_mono, hψ_tendsto, hψ_bound⟩ :=
     hasScalingEntropyGap_of_isFoelnerSeq_tendsto hF_gap hF
@@ -259,7 +263,10 @@ theorem hasScalingEntropyGapGroup_of_injective {H G : Type*} [Group H] [Group G]
     rintro ⟨B, hB⟩
     obtain ⟨r, hr⟩ := (hψG_tendsto.eventually (eventually_gt_atTop B)).exists
     exact hr.not_ge (hB ⟨r, rfl⟩)
-  refine ⟨W, hW, ψ_G, hψG_unb, fun X _ _ μ _ _ _ _ _ ↦ ?_⟩
+  rw [hasScalingEntropyGapGroup_iff]
+  refine ⟨W, ?_⟩
+  rw [hasScalingEntropyGap_def]
+  refine ⟨hW, ψ_G, hψG_unb, fun X _ _ μ _ _ _ _ _ ↦ ?_⟩
   let _instMulH : MulAction H X := MulAction.compHom X φ
   have _instMeasH : MeasurableConstSMul H X :=
     { measurable_const_smul := fun h ↦ measurable_const_smul (φ h) }
@@ -273,11 +280,11 @@ theorem hasScalingEntropyGapGroup_of_injective {H G : Type*} [Group H] [Group G]
     rw [hfix]
     exact (MulAction.isEssentiallyFree_iff_forall_ne_one_measure_fixedBy_eq_zero.mp ‹_›)
       (φ h) hφh1
-  rw [scalingEntropy_def, scalingClassOf_le_scalingClassOf_iff]
+  rw [scalingEntropy_def, scalingClassOf_le_scalingClassOf_iff, scalingDominates_iff]
   intro ε hε
   have hdom_F := hψ_bound X μ
-  rw [scalingEntropy_def, scalingClassOf_le_scalingClassOf_iff] at hdom_F
-  obtain ⟨δ', hδ', C, hC, hev_F⟩ := hdom_F 1 zero_lt_one
+  rw [scalingEntropy_def, scalingClassOf_le_scalingClassOf_iff, scalingDominates_iff] at hdom_F
+  obtain ⟨δ', hδ', C, hC, hev_F⟩ := by simpa only [seqDominates_iff] using hdom_F 1 zero_lt_one
   obtain ⟨N₁, hN₁⟩ := eventually_atTop.mp hev_F
   let δ₀ : ℝ := min (min (ε / 4) (δ' / 4)) (1 / 2)
   let δ : ℝ := δ₀ ^ 2
@@ -295,7 +302,8 @@ theorem hasScalingEntropyGapGroup_of_injective {H G : Type*} [Group H] [Group G]
     (gt_mem_nhds (by positivity : 0 < δ / 2)) |>.exists
   obtain ⟨R₀, hR₀⟩ := eventually_atTop.mp
     (hn_tendsto.eventually (eventually_ge_atTop (max N₁ N₂)))
-  refine ⟨δ / 4, by positivity, C, hC, eventually_atTop.mpr ⟨max (k 0 + 1) R₀, fun r hr ↦ ?_⟩⟩
+  refine ⟨δ / 4, by positivity, seqDominates_iff.mpr
+    ⟨C, hC, eventually_atTop.mpr ⟨max (k 0 + 1) R₀, fun r hr ↦ ?_⟩⟩⟩
   have hrk0 : k 0 < r := by have := (le_max_left _ _).trans hr; omega
   have hn_ge : max N₁ N₂ ≤ n_of r := hR₀ r ((le_max_right _ _).trans hr)
   have hφ_le : ψ_G r ≤ C * scalingEntropyFun μ F (stdBorelMetric X) (n_of r) δ' :=
@@ -625,7 +633,8 @@ theorem not_hasScalingEntropyGapGroup_prod {G H : Type*} [Group G] [Group H]
     rintro ⟨B, hB⟩
     obtain ⟨n, hn⟩ := (hφ_tendsto.eventually (eventually_gt_atTop B)).exists
     exact hn.not_ge (hB ⟨n, rfl⟩)
-  have hW_nogap : ¬ HasScalingEntropyGap G W := fun h ↦ hG_nogap ⟨W, h⟩
+  have hW_nogap : ¬ HasScalingEntropyGap G W :=
+    fun h ↦ hG_nogap (hasScalingEntropyGapGroup_iff.mpr ⟨W, h⟩)
   rw [hasScalingEntropyGap_def] at hW_nogap
   push Not at hW_nogap
   obtain ⟨X, _, _, μ, _, _, _, _, _, hX_not⟩ := hW_nogap hW φ hφ_unb
@@ -636,7 +645,8 @@ theorem not_hasScalingEntropyGapGroup_prod {G H : Type*} [Group G] [Group H]
     rintro ⟨B, hB⟩
     obtain ⟨k, hk⟩ := (hφ_sub_tendsto.eventually (eventually_gt_atTop B)).exists
     exact hk.not_ge (hB ⟨k, rfl⟩)
-  have hF_nogap : ¬ HasScalingEntropyGap H (F ∘ n_k) := fun h ↦ hH_nogap ⟨F ∘ n_k, h⟩
+  have hF_nogap : ¬ HasScalingEntropyGap H (F ∘ n_k) :=
+    fun h ↦ hH_nogap (hasScalingEntropyGapGroup_iff.mpr ⟨F ∘ n_k, h⟩)
   rw [hasScalingEntropyGap_def] at hF_nogap
   push Not at hF_nogap
   obtain ⟨Y, _, _, ν, _, _, _, _, _, hY_not⟩ := hF_nogap hF_sub (φ ∘ n_k) hφ_sub_unb
@@ -657,6 +667,7 @@ theorem not_hasScalingEntropyGapGroup_prod {G H : Type*} [Group G] [Group H]
     hadm_prod.isMeasurableSemimetric.isSummableSemimetric_of_le fun p q ↦
       max_le (stdBorelMetric_le_one X p.1 q.1) (stdBorelMetric_le_one Y p.2 q.2)
   have hgen_prod : IsGeneratingSemimetric (G × H) (μ.prod ν) ρ_prod := by
+    rw [isGeneratingSemimetric_iff]
     refine ⟨hadm_prod.isMeasurableSemimetric, Set.univ, MeasurableSet.univ, by simp, ?_⟩
     rintro ⟨x₁, y₁⟩ _ ⟨x₂, y₂⟩ _ hpq
     refine ⟨(1, 1), ?_⟩
@@ -670,7 +681,8 @@ theorem not_hasScalingEntropyGapGroup_prod {G H : Type*} [Group G] [Group H]
   have hdom_prod := hφ_bound (X × Y) (μ.prod ν)
   rw [scalingEntropy_eq_scalingClassOf (μ.prod ν) hWF hsum_prod hadm_prod hgen_prod,
     scalingClassOf_le_scalingClassOf_iff, scalingDominates_iff] at hdom_prod
-  obtain ⟨δ_prod, hδ_prod, C_prod, hC_prod, hev_prod⟩ := hdom_prod 1 zero_lt_one
+  obtain ⟨δ_prod, hδ_prod, C_prod, hC_prod, hev_prod⟩ := by
+    simpa only [seqDominates_iff] using hdom_prod 1 zero_lt_one
   obtain ⟨N₀, hN₀⟩ := eventually_atTop.mp hev_prod
   let ε_half : ℝ := δ_prod / 4
   have hε_half : 0 < ε_half := by positivity
@@ -713,7 +725,8 @@ theorem not_hasScalingEntropyGapGroup_prod {G H : Type*} [Group G] [Group H]
       C_prod * scalingEntropyFun ν F (stdBorelMetric Y) (n_k k) ε_half <
         (1 / 2 : ℝ) * φ (n_k k) := by
     refine (hfreq_Y ε_half hε_half (2 * C_prod) (by positivity)).mono fun k hk ↦ ?_
-    change (2 * C_prod) * scalingEntropyFun ν F (stdBorelMetric Y) (n_k k) ε_half < φ (n_k k) at hk
+    simp only [Function.comp_apply, scalingEntropyFun_apply] at hk
+    rw [scalingEntropyFun_apply]
     linarith
   obtain ⟨k, hk_Y, hk_N₀, hk_X⟩ := (hfreq_Y'.and_eventually (hev_N₀.and hev_X)).exists
   have hprod_le : φ (n_k k) ≤
@@ -739,16 +752,19 @@ section FiniteBenchmarks
 any Følner sequence is bounded above by `|F n| ≤ |G|`. -/
 theorem not_hasScalingEntropyGapGroup_of_finite (G : Type*) [Group G] [Finite G] :
     ¬ HasScalingEntropyGapGroup G := by
-  intro ⟨F, hF_gap⟩
+  intro hgap
+  obtain ⟨F, hF_gap⟩ := hasScalingEntropyGapGroup_iff.mp hgap
   have _instFintype : Fintype G := Fintype.ofFinite G
   let _instShift : MulAction G (G → unitInterval) := MulAction.leftShiftMulAction G unitInterval
   obtain ⟨φ, hφ_unb, hφ_bound⟩ := hF_gap.lower_bound
-  have hle_card := scalingEntropy_le_card (G := G) (MulAction.bernoulliUnitMeasure G) F hF_gap.1.1
+  have hF_fol : Group.IsFoelnerSeq F := ((hasScalingEntropyGap_def G F).mp hF_gap).1
+  have hle_card := scalingEntropy_le_card (G := G) (MulAction.bernoulliUnitMeasure G) F hF_fol.1
   have hdom : scalingDominates (fun n _ ↦ φ n) (fun n _ ↦ ((F n).card : ℝ)) :=
     (scalingClassOf_le_scalingClassOf_iff).mp
       ((hφ_bound (MulAction.bernoulliUnitMeasure G)).trans hle_card)
-  obtain ⟨_, _, C, hC, hev⟩ := hdom 1 zero_lt_one
-  have hseq₁ : seqDominates φ (fun n ↦ ((F n).card : ℝ)) := ⟨C, hC, hev⟩
+  rw [scalingDominates_iff] at hdom
+  obtain ⟨_, _, C, hC, hev⟩ := by simpa only [seqDominates_iff] using hdom 1 zero_lt_one
+  have hseq₁ : seqDominates φ (fun n ↦ ((F n).card : ℝ)) := seqDominates_iff.mpr ⟨C, hC, hev⟩
   have hseq₂ : seqDominates (fun n ↦ ((F n).card : ℝ)) (fun _ ↦ (Fintype.card G : ℝ)) :=
     seqDominates_of_eventually_le (Eventually.of_forall fun n ↦
       Nat.cast_le.mpr (Finset.card_le_univ (F n)))

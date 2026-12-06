@@ -11,59 +11,59 @@ module
 -/
 
 public import Papers.arxiv_2310_20220.RootRegimes
-public import Mathlib.Analysis.SpecificLimits.Basic
-public import Mathlib.LinearAlgebra.Dimension.Finrank
-public import Mathlib.LinearAlgebra.Eigenspace.Basic
+import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.LinearAlgebra.Dimension.Finrank
+import Mathlib.LinearAlgebra.Eigenspace.Basic
 
 /-!
 # Stationary Birth-Death Distribution, Main Spectral Theorem, and Limiting Distribution
 
 This module formalizes Section 4.2 and Section 4.3 (`Main results`,
-`Theorem 4.3` and `Corollary 4.4`) of Ide and Narimatsu (`arXiv:2310.20220`):
+`Theorem 4.4` and `Corollary 4.5`) of Ide and Narimatsu (`arXiv:2310.20220v1`):
 - the birth-death stationary distribution `v_0` (`CRWPath.statPosDist`) and birth-death
-  transition matrix `Q` (`CRWPath.birthDeathMat`) satisfying detailed balance (`Eq. (4.8)`),
+  transition matrix `Q` (`CRWPath.birthDeathMat`) satisfying detailed balance (`Eq. (12)`),
 - the stationary eigenvector `u_0 = ∑_x v_0(x) |x⟩ ⊗ |w_{1,x}⟩` of `U` for eigenvalue `μ_0 = 1`
-  (`CRWPath.statEigVec`) and its total-probability normalization (`Eq. (4.10)`), contrasted with
-  the zero-sum property (`Eq. (4.7)`) of all Jacobi-induced eigenvectors,
-- `Theorem 4.3`: simplicity of the entire `2(n + 1)`-point spectrum of `U`,
+  (`CRWPath.statEigVec`) and its total-probability normalization (`Eq. (13)`), contrasted with
+  the zero-sum property (`Eq. (11)`) of all Jacobi-induced eigenvectors,
+- `Theorem 4.4`: simplicity of the entire `2(n + 1)`-point spectrum of `U`,
   complete eigenbasis (`CRWPath.eigenBasis`), and spectral expansion of `U` and `U^t`,
-- `Corollary 4.4`: convergence of `U^t φ` to `u_0` and of the position
-  distribution `ℙ_{|φ⟩}(X_t = x)` to `p_{∞,n}(x) = v_0(x)` (`Eqs. (4.12)–(4.13)`) for any initial
+- `Corollary 4.5`: convergence of `U^t φ` to `u_0` and of the position
+  distribution `ℙ_{|φ⟩}(X_t = x)` to `p_{∞,n}(x) = v_0(x)` (`Eqs. (14)–(15)`) for any initial
   probability distribution `φ`.
 
 ## Main declarations
 
 - `Papers.arxiv_2310_20220.CRWPath.statPosDist`, `CRWPath.birthDeathMat`: Stationary
-  distribution `v_0` and birth-death transition matrix `Q` (`Eqs. (4.8)–(4.9)`).
+  distribution `v_0` and birth-death transition matrix `Q` (Section 4.2, `Eq. (12)`).
 - `Papers.arxiv_2310_20220.CRWPath.statEigVec`: Stationary eigenvector `u_0` of `U` for
   eigenvalue `1`.
 - `Papers.arxiv_2310_20220.CRWPath.EigenIdx`, `CRWPath.eigenVal`, `CRWPath.eigenVec`,
   `CRWPath.eigenBasis`: The `2(n + 1)` simple eigenvalues and basis of eigenvectors of `U`.
 - `Papers.arxiv_2310_20220.CRWPath.main_spectral_theorem`: Complete spectral theorem
-  (`Theorem 4.3`).
+  (`Theorem 4.4`).
 - `Papers.arxiv_2310_20220.CRWPath.limitingDist`, `CRWPath.tendsto_posProb_evolOp_pow`:
-  Limiting position distribution `p_{∞,n}` (`Corollary 4.4`).
+  Limiting position distribution `p_{∞,n}` (`Corollary 4.5`).
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`\label{anotherspe}` and
-`Main results`, lines 446–559):
-- `\label{abnopro}`, `\label{uopro}` (lines 450–494): `CRWPath.statPosDist`,
+Corresponds to `main.tex` (Section 4.2 and Section 4.3, lines 446–559):
+- `Eqs. (11)–(13)` (lines 450–494): `CRWPath.statPosDist`,
   `CRWPath.birthDeathMat`, `statPosDist_detailed_balance`, `birthDeathMat_mulVec_statPosDist`,
   `CRWPath.statEigVec`, `evolOp_mulVec_statEigVec`, `sum_statEigVec_eq_one`.
-- `\label{mainthe}` (lines 501–533): `CRWPath.eigenBasis`, `CRWPath.main_spectral_theorem`,
+- `Theorem 4.4` (lines 501–533): `CRWPath.eigenBasis`, `CRWPath.main_spectral_theorem`,
   `CRWPath.evolOp_mulVec_eq_sum_eigenBasis`, `CRWPath.evolOp_pow_mulVec_eq_sum_eigenBasis`.
-- `\label{corlim}`, `\label{pinftx}` (lines 535–556):
+- `Corollary 4.5` and `Eqs. (14)–(16)` (lines 535–556):
   `CRWPath.limitingDist`, `CRWPath.tendsto_evolOp_pow_mulVec`,
   `CRWPath.tendsto_posProb_evolOp_pow`.
 
 ## Formalization Notes
 
-None in this module; see `README.md#formalization-notes` for the strict boundary bounds
-`p_{x,L} < 1` and `p_{x,R} > 0` required for positivity of `v_0` and irreducibility of `U`.
+None in this module; see `README.md#formalization-notes` for path non-triviality (`1 ≤ n`) and
+the strict boundary bounds `p_{x,L} < 1` and `p_{x,R} > 0` required for positivity of `v_0` and
+irreducibility of `U`.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators Matrix Topology
 
@@ -82,6 +82,12 @@ variable {n : ℕ} (w : CRWPath n)
 def statPosRatio (x : Fin (n + 1)) : ℝ :=
   (∏ k : Fin x.1, (1 - w.pL ⟨k.1, by omega⟩)) /
     (∏ k : Fin x.1, w.pR ⟨k.1 + 1, by omega⟩)
+
+/-- Definitional expansion of `CRWPath.statPosRatio`. -/
+theorem statPosRatio_def (x : Fin (n + 1)) :
+    w.statPosRatio x =
+      (∏ k : Fin x.1, (1 - w.pL ⟨k.1, by omega⟩)) /
+        (∏ k : Fin x.1, w.pR ⟨k.1 + 1, by omega⟩) := by rfl
 
 @[simp]
 theorem statPosRatio_zero : w.statPosRatio 0 = 1 := by
@@ -106,6 +112,9 @@ theorem statPosRatio_succ {k : ℕ} (hk : k < n) :
 def statPosZero : ℝ :=
   (∑ x : Fin (n + 1), w.statPosRatio x)⁻¹
 
+/-- Definitional expansion of `CRWPath.statPosZero`. -/
+theorem statPosZero_def : w.statPosZero = (∑ x : Fin (n + 1), w.statPosRatio x)⁻¹ := by rfl
+
 theorem statPosZero_pos : 0 < w.statPosZero := by
   dsimp [statPosZero]
   rw [inv_pos]
@@ -116,6 +125,10 @@ theorem statPosZero_pos : 0 < w.statPosZero := by
 def statPosDist (x : Fin (n + 1)) : ℝ :=
   w.statPosRatio x * w.statPosZero
 
+/-- Definitional expansion of `CRWPath.statPosDist`. -/
+theorem statPosDist_def (x : Fin (n + 1)) :
+    w.statPosDist x = w.statPosRatio x * w.statPosZero := by rfl
+
 theorem statPosDist_pos (x : Fin (n + 1)) : 0 < w.statPosDist x :=
   mul_pos (w.statPosRatio_pos x) w.statPosZero_pos
 
@@ -124,7 +137,7 @@ theorem sum_statPosDist_eq_one : ∑ x : Fin (n + 1), w.statPosDist x = 1 := by
   rw [← Finset.sum_mul, statPosZero, mul_inv_cancel₀]
   exact (Finset.sum_pos (fun x _ ↦ w.statPosRatio_pos x) Finset.univ_nonempty).ne'
 
-/-- **Equation (4.8)**: Detailed balance
+/-- **Equation (12)**: Detailed balance
 `v_0(x)(1 - p_{x,L}) = v_0(x+1) p_{x+1,R}` for `x = 0, ..., n - 1`. -/
 theorem statPosDist_detailed_balance {k : ℕ} (hk : k < n) :
     w.statPosDist ⟨k, by omega⟩ * (1 - w.pL ⟨k, by omega⟩) =
@@ -148,6 +161,15 @@ def birthDeathMat : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ :=
     else if j.1 + 1 = i.1 then (1 - w.pL j) / (1 - w.nu2Const)
     else if i.1 = n ∧ j.1 = n then (1 - w.pL ⟨n, Nat.lt_succ_self n⟩) / (1 - w.nu2Const)
     else 0
+
+/-- Definitional expansion of `CRWPath.birthDeathMat`. -/
+theorem birthDeathMat_def :
+    w.birthDeathMat = Matrix.of fun i j ↦
+      if i.1 = 0 ∧ j.1 = 0 then w.pR 0 / (1 - w.nu2Const)
+      else if i.1 + 1 = j.1 then w.pR j / (1 - w.nu2Const)
+      else if j.1 + 1 = i.1 then (1 - w.pL j) / (1 - w.nu2Const)
+      else if i.1 = n ∧ j.1 = n then (1 - w.pL ⟨n, Nat.lt_succ_self n⟩) / (1 - w.nu2Const)
+      else 0 := by rfl
 
 theorem birthDeathMat_nonneg (i j : Fin (n + 1)) : 0 ≤ w.birthDeathMat i j := by
   have h1nu : 0 < 1 - w.nu2Const := w.one_sub_nu2Const_pos
@@ -190,7 +212,7 @@ theorem birthDeathMat_apply_eq_zero {i j : Fin (n + 1)}
 private lemma col_sum_eq_one_sub_nu2Const {w : CRWPath n} (hiso : w.IsIsospectralCoin)
     (j : Fin (n + 1)) :
     w.pR j + (1 - w.pL j) = 1 - w.nu2Const := by
-  have h1 : w.nu2 j = w.nu2Const := (hiso j).trans (nu2Const_def (w := w)).symm
+  have h1 : w.nu2 j = w.nu2Const := nu2_eq_nu2Const hiso j
   rw [nu2_def] at h1
   linarith
 
@@ -388,13 +410,15 @@ def statEigVec : StateSpace n :=
 
 @[simp]
 theorem statEigVec_apply (x : Fin (n + 1)) (j : CoinDir) :
-    w.statEigVec (x, j) = w.statPosDist x * w.rightEig1 x j := rfl
+    w.statEigVec (x, j) = w.statPosDist x * w.rightEig1 x j := by
+  rw [statEigVec, tensorState_apply]
 
 /-- `C u_0 = u_0` (line 461 of `main.tex`). -/
 theorem coinOp_mulVec_statEigVec :
     w.coinOp *ᵥ w.statEigVec = w.statEigVec := by
   ext ⟨x, j⟩
-  rw [w.coinOp_mulVec, statEigVec_apply]
+  rw [w.coinOp_mulVec]
+  simp only [statEigVec_apply]
   have hrow := congrFun (w.coinMat_mulVec_rightEig1 x) j
   rw [Matrix.mulVec, dotProduct] at hrow
   calc ∑ k : CoinDir, w.coinMat x j k * (w.statPosDist x * w.rightEig1 x k)
@@ -402,7 +426,7 @@ theorem coinOp_mulVec_statEigVec :
         rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun k _ ↦ by ring
     _ = w.statPosDist x * w.rightEig1 x j := by rw [hrow]
 
-/-- `S u_0 = u_0` under `Assumption 4.1` via detailed balance (`Eq. (4.8)`). -/
+/-- `S u_0 = u_0` under `Assumption 4.1` via detailed balance (`Eq. (12)`). -/
 theorem shiftOp_mulVec_statEigVec {w : CRWPath n} (hiso : w.IsIsospectralCoin) :
     shiftOp n *ᵥ w.statEigVec = w.statEigVec := by
   ext ⟨x, j⟩
@@ -413,8 +437,8 @@ theorem shiftOp_mulVec_statEigVec {w : CRWPath n} (hiso : w.IsIsospectralCoin) :
     · rw [shiftStep_R_of_lt x hxn]
       simp only [statEigVec_apply, rightEig1_L, rightEig1_R]
       have hbal := w.statPosDist_detailed_balance (k := x.1) hxn
-      have hnu1 : w.nu2 ⟨x.1 + 1, by omega⟩ = w.nu2Const := hiso _
-      have hnu2 : w.nu2 x = w.nu2Const := hiso x
+      have hnu1 : w.nu2 ⟨x.1 + 1, by omega⟩ = w.nu2Const := nu2_eq_nu2Const hiso _
+      have hnu2 : w.nu2 x = w.nu2Const := nu2_eq_nu2Const hiso x
       rw [hnu1, hnu2]
       calc w.statPosDist ⟨x.1 + 1, by omega⟩ * (w.pR ⟨x.1 + 1, by omega⟩ / (1 - w.nu2Const))
           = (w.statPosDist ⟨x.1 + 1, by omega⟩ * w.pR ⟨x.1 + 1, by omega⟩) /
@@ -429,8 +453,8 @@ theorem shiftOp_mulVec_statEigVec {w : CRWPath n} (hiso : w.IsIsospectralCoin) :
       have hbal := w.statPosDist_detailed_balance (k := x.1 - 1) (by have := x.2; omega)
       have hidx : (⟨x.1 - 1 + 1, by omega⟩ : Fin (n + 1)) = x := by ext; dsimp; omega
       rw [hidx] at hbal
-      have hnu1 : w.nu2 ⟨x.1 - 1, by omega⟩ = w.nu2Const := hiso _
-      have hnu2 : w.nu2 x = w.nu2Const := hiso x
+      have hnu1 : w.nu2 ⟨x.1 - 1, by omega⟩ = w.nu2Const := nu2_eq_nu2Const hiso _
+      have hnu2 : w.nu2 x = w.nu2Const := nu2_eq_nu2Const hiso x
       rw [hnu1, hnu2]
       calc w.statPosDist ⟨x.1 - 1, by omega⟩ *
               ((1 - w.pL ⟨x.1 - 1, by omega⟩) / (1 - w.nu2Const))
@@ -455,7 +479,7 @@ theorem posProb_statEigVec (x : Fin (n + 1)) :
       = w.statPosDist x * ((1 - (w.pL x - w.pR x)) / (1 - (w.pL x - w.pR x))) := by ring
     _ = w.statPosDist x := by rw [div_self h1, mul_one]
 
-/-- **Equation (4.10)**: `∑_{x, J} u_0(x, J) = ∑_x v_0(x) = 1`. -/
+/-- **Equation (13)**: `∑_{x, J} u_0(x, J) = ∑_x v_0(x) = 1`. -/
 theorem sum_statEigVec_eq_one :
     ∑ s : Fin (n + 1) × CoinDir, w.statEigVec s = 1 := by
   rw [← sum_posProb_eq_sum]
@@ -463,14 +487,19 @@ theorem sum_statEigVec_eq_one :
   exact w.sum_statPosDist_eq_one
 
 theorem statEigVec_isProbDist : IsProbDist w.statEigVec := by
+  rw [isProbDist_def]
   refine ⟨fun ⟨x, j⟩ ↦ ?_, w.sum_statEigVec_eq_one⟩
   rw [statEigVec_apply]
   refine mul_nonneg (w.statPosDist_pos x).le ?_
   cases j with
-  | L => exact div_nonneg (w.pR_pos x).le (w.one_sub_nu2_pos x).le
-  | R => exact div_nonneg (sub_nonneg.mpr (w.pL_lt_one x).le) (w.one_sub_nu2_pos x).le
+  | L =>
+    rw [rightEig1_L]
+    exact div_nonneg (w.pR_pos x).le (w.one_sub_nu2_pos x).le
+  | R =>
+    rw [rightEig1_R]
+    exact div_nonneg (sub_nonneg.mpr (w.pL_lt_one x).le) (w.one_sub_nu2_pos x).le
 
-/-- **Equation (4.7)**: Total coordinate sum of `a_m`, `b_m`, and `u_{±m}`
+/-- **Equation (11)**: Total coordinate sum of `a_m`, `b_m`, and `u_{±m}`
 vanishes (`∑_{x, J} u_m(x, J) = 0`). -/
 theorem sum_modeVecA_eq_zero (m : Fin (n + 1)) :
     ∑ s : Fin (n + 1) × CoinDir, w.modeVecA m s = 0 := by
@@ -496,10 +525,10 @@ theorem sum_modeEigVecMinus_eq_zero (m : Fin (n + 1)) :
   simp only [Finset.sum_add_distrib, Pi.add_apply, Pi.smul_apply, smul_eq_mul, ← Finset.mul_sum,
     w.sum_modeVecA_eq_zero, w.sum_modeVecB_eq_zero, mul_zero, add_zero]
 
-/-! ### 3. Complete Eigenbasis and `Theorem 4.3` -/
+/-! ### 3. Complete Eigenbasis and `Theorem 4.4` -/
 
 /-- Index set `{0, +1, ..., +n, -1, ..., -n, n + 1}` (shifted to `0`-indexed `Fin n`) of the
-`2(n + 1)` simple eigenvalues and eigenvectors of `U` in `Theorem 4.3`. -/
+`2(n + 1)` simple eigenvalues and eigenvectors of `U` in `Theorem 4.4`. -/
 inductive EigenIdx (n : ℕ) : Type
   | zero
   | plus (m : Fin n)
@@ -508,7 +537,7 @@ inductive EigenIdx (n : ℕ) : Type
   deriving DecidableEq
 
 /-- Equivalence between `EigenIdx n` and `(Unit ⊕ Fin n) ⊕ (Fin n ⊕ Unit)`. -/
-def eigenIdxEquiv (n : ℕ) : EigenIdx n ≃ (Unit ⊕ Fin n) ⊕ (Fin n ⊕ Unit) where
+private def eigenIdxEquiv (n : ℕ) : EigenIdx n ≃ (Unit ⊕ Fin n) ⊕ (Fin n ⊕ Unit) where
   toFun
     | .zero => Sum.inl (Sum.inl ())
     | .plus m => Sum.inl (Sum.inr m)
@@ -522,8 +551,10 @@ def eigenIdxEquiv (n : ℕ) : EigenIdx n ≃ (Unit ⊕ Fin n) ⊕ (Fin n ⊕ Uni
   left_inv idx := by cases idx <;> rfl
   right_inv s := by rcases s with (⟨⟩ | m) | (m | ⟨⟩) <;> rfl
 
-instance (n : ℕ) : Fintype (EigenIdx n) :=
-  Fintype.ofEquiv _ (eigenIdxEquiv n).symm
+instance (n : ℕ) : Fintype (EigenIdx n) where
+  elems :=
+    {.zero, .last} ∪ (Finset.univ.image EigenIdx.plus ∪ Finset.univ.image EigenIdx.minus)
+  complete idx := by cases idx <;> simp
 
 instance (n : ℕ) : Nonempty (EigenIdx n) := ⟨.zero⟩
 
@@ -533,19 +564,37 @@ theorem card_eigenIdx (n : ℕ) : Fintype.card (EigenIdx n) = 2 * (n + 1) := by
   simp only [Fintype.card_sum, Fintype.card_unit, Fintype.card_fin]
   omega
 
-/-- The `2(n + 1)` eigenvalues `μ_0, μ_{+m}, μ_{-m}, μ_{n+1}` of `U` in `Theorem 4.3`. -/
+/-- The `2(n + 1)` eigenvalues `μ_0, μ_{+m}, μ_{-m}, μ_{n+1}` of `U` in `Theorem 4.4`. -/
 def eigenVal : EigenIdx n → ℝ
   | .zero => 1
   | .plus m => w.rootPlus m.castSucc
   | .minus m => w.rootMinus m.castSucc
   | .last => w.nu2Const
 
-/-- The `2(n + 1)` eigenvectors `u_0, u_{+m}, u_{-m}, u_{n+1}` of `U` in `Theorem 4.3`. -/
+/-- Definitional expansion of `CRWPath.eigenVal`. -/
+theorem eigenVal_def (idx : EigenIdx n) :
+    w.eigenVal idx = match idx with
+      | .zero => 1
+      | .plus m => w.rootPlus m.castSucc
+      | .minus m => w.rootMinus m.castSucc
+      | .last => w.nu2Const := by
+  cases idx <;> rfl
+
+/-- The `2(n + 1)` eigenvectors `u_0, u_{+m}, u_{-m}, u_{n+1}` of `U` in `Theorem 4.4`. -/
 def eigenVec : EigenIdx n → StateSpace n
   | .zero => w.statEigVec
   | .plus m => w.modeEigVecPlus m.castSucc
   | .minus m => w.modeEigVecMinus m.castSucc
   | .last => w.modeVecA ⟨n, Nat.lt_succ_self n⟩
+
+/-- Definitional expansion of `CRWPath.eigenVec`. -/
+theorem eigenVec_def (idx : EigenIdx n) :
+    w.eigenVec idx = match idx with
+      | .zero => w.statEigVec
+      | .plus m => w.modeEigVecPlus m.castSucc
+      | .minus m => w.modeEigVecMinus m.castSucc
+      | .last => w.modeVecA ⟨n, Nat.lt_succ_self n⟩ := by
+  cases idx <;> rfl
 
 theorem evolOp_mulVec_eigenVec {w : CRWPath n} (hiso : w.IsIsospectralCoin)
     (hb : w.SatisfiesDiscBounds) (idx : EigenIdx n) :
@@ -715,11 +764,11 @@ theorem eigenBasis_apply {w : CRWPath n} (hiso : w.IsIsospectralCoin)
     eigenBasis hiso hb idx = w.eigenVec idx := by
   rw [eigenBasis, coe_basisOfLinearIndependentOfCardEqFinrank]
 
-/-- **Theorem 4.3**: Under `Assumption 4.1` (`IsIsospectralCoin`) and
-`Assumption 4.2` (`SatisfiesDiscBounds`), every eigenvalue of `U` is simple (equal to a unique
+/-- **Theorem 4.4**: Under `Assumption 4.1` (`IsIsospectralCoin`) and
+`Assumption 4.3` (`SatisfiesDiscBounds`), every eigenvalue of `U` is simple (equal to a unique
 `w.eigenVal idx` with `1`-dimensional eigenspace spanned by `w.eigenVec idx`), and the `2(n + 1)`
 eigenvalues and eigenvectors are given explicitly by `(1)` `μ_0 = 1, u_0`, `(2)` `μ_{±m}, u_{±m}`,
-and `(3)` `μ_{n+1} = ν_2, u_{n+1} = a_n`. -/
+and `(3)` `μ_{n+1} = ν_2, u_{n+1} = a_{n+1} = ∑_x ((-1)^x / √(n + 1)) |x⟩ ⊗ |w_2⟩`. -/
 theorem main_spectral_theorem {w : CRWPath n} (hiso : w.IsIsospectralCoin)
     (hb : w.SatisfiesDiscBounds) :
     (∀ (μ : ℝ) (ψ : StateSpace n), ψ ≠ 0 → w.evolOp *ᵥ ψ = μ • ψ →
@@ -731,8 +780,9 @@ theorem main_spectral_theorem {w : CRWPath n} (hiso : w.IsIsospectralCoin)
       w.eigenVal (.minus m) = w.rootMinus m.castSucc ∧
       w.eigenVec (.minus m) = w.modeEigVecMinus m.castSucc) ∧
     (w.eigenVal .last = w.nu2Const ∧
-      w.eigenVec .last = w.modeVecA ⟨n, Nat.lt_succ_self n⟩) := by
-  refine ⟨?_, ⟨rfl, rfl⟩, fun m ↦ ⟨rfl, rfl, rfl, rfl⟩, ⟨rfl, rfl⟩⟩
+      w.eigenVec .last = w.modeVecA ⟨n, Nat.lt_succ_self n⟩ ∧
+      w.eigenVec .last = tensorState (altJacobiVec n) (fun _ ↦ rightEig2)) := by
+  refine ⟨?_, ⟨rfl, rfl⟩, fun m ↦ ⟨rfl, rfl, rfl, rfl⟩, ⟨rfl, rfl, w.modeVecA_last_eq_altEigenVec⟩⟩
   intro μ ψ hψ0 hψ
   let b := eigenBasis hiso hb
   have hrep : ∑ idx : EigenIdx n, b.coord idx ψ • w.eigenVec idx = ψ := by
@@ -778,7 +828,7 @@ theorem main_spectral_theorem {w : CRWPath n} (hiso : w.IsIsospectralCoin)
   · rintro idx' ⟨hμ', _⟩
     exact w.eigenVal_injective hb (hμ'.symm.trans hμ_eq)
 
-/-! ### 4. Spectral Expansion of `U^t` and Limiting Distribution (`Corollary 4.4`) -/
+/-! ### 4. Spectral Expansion of `U^t` and Limiting Distribution (`Corollary 4.5`) -/
 
 /-- Spectral expansion `U ψ = ∑_m μ_m ⟨q_m | ψ⟩ u_m` (line 531 of `main.tex`). -/
 theorem evolOp_mulVec_eq_sum_eigenBasis {w : CRWPath n} (hiso : w.IsIsospectralCoin)
@@ -841,9 +891,13 @@ theorem coord_zero_eq_one_of_sum_eq_one {w : CRWPath n} (hiso : w.IsIsospectralC
     rw [w.sum_eigenVec_eq_zero_of_ne_zero hidx, mul_zero]
   · intro hmem; exact absurd (Finset.mem_univ _) hmem
 
-/-- Limiting position distribution `p_{∞,n}(x) = v_0(x)` (`Eqs. (4.12)–(4.13)`). -/
+/-- Limiting position distribution `p_{∞,n}(x) = v_0(x)` (`Eqs. (14)–(15)`). -/
 def limitingDist (x : Fin (n + 1)) : ℝ :=
   w.statPosDist x
+
+/-- Definitional expansion of `CRWPath.limitingDist`. -/
+theorem limitingDist_def (x : Fin (n + 1)) :
+    w.limitingDist x = w.statPosDist x := by rfl
 
 private lemma tendsto_finset_sum_real {ι : Type*} (s : Finset ι)
     (f : ι → ℕ → ℝ) (a : ι → ℝ)
@@ -896,22 +950,23 @@ theorem tendsto_evolOp_pow_mulVec_apply {w : CRWPath n} (hiso : w.IsIsospectralC
       simpa using (hpow.mul_const (b.coord idx φ)).mul_const (w.eigenVec idx s)
     exact hscal
 
-/-- Convergence `lim_{t → ∞} U^t φ = u_0` (`Eq. (4.11)`, line 551 of `main.tex`). -/
+/-- Convergence `lim_{t → ∞} U^t φ = u_0` (`Eq. (16)`, line 551 of `main.tex`). -/
 theorem tendsto_evolOp_pow_mulVec {w : CRWPath n} (hiso : w.IsIsospectralCoin)
     (hb : w.SatisfiesDiscBounds) {φ : StateSpace n}
     (hsum : ∑ s : Fin (n + 1) × CoinDir, φ s = 1) :
     Filter.Tendsto (fun t : ℕ ↦ (w.evolOp ^ t) *ᵥ φ) Filter.atTop (nhds w.statEigVec) :=
   tendsto_pi_nhds.mpr fun s ↦ tendsto_evolOp_pow_mulVec_apply hiso hb hsum s
 
-/-- **Corollary 4.4**: For any initial probability distribution `φ` on
+/-- **Corollary 4.5**: For any initial probability distribution `φ` on
 `V_{n+1} × {L, R}`, the position distribution at time `t` converges to `p_{∞,n}(x) = v_0(x)`
-(`Eqs. (4.12)–(4.13)`). -/
+(`Eqs. (14)–(15)`). -/
 theorem tendsto_posProb_evolOp_pow {w : CRWPath n} (hiso : w.IsIsospectralCoin)
     (hb : w.SatisfiesDiscBounds) {φ : StateSpace n} (hφ : IsProbDist φ) (x : Fin (n + 1)) :
     Filter.Tendsto (fun t : ℕ ↦ posProb ((w.evolOp ^ t) *ᵥ φ) x)
       Filter.atTop (nhds (w.limitingDist x)) := by
-  have hL := tendsto_evolOp_pow_mulVec_apply hiso hb hφ.2 (x, .L)
-  have hR := tendsto_evolOp_pow_mulVec_apply hiso hb hφ.2 (x, .R)
+  have hsum : ∑ s : Fin (n + 1) × CoinDir, φ s = 1 := ((isProbDist_def φ).mp hφ).2
+  have hL := tendsto_evolOp_pow_mulVec_apply hiso hb hsum (x, .L)
+  have hR := tendsto_evolOp_pow_mulVec_apply hiso hb hsum (x, .R)
   have hsum_lim : Filter.Tendsto (fun t : ℕ ↦ posProb ((w.evolOp ^ t) *ᵥ φ) x)
       Filter.atTop (nhds (w.statEigVec (x, .L) + w.statEigVec (x, .R))) := by
     simpa only [posProb_def] using hL.add hR

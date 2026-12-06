@@ -1,0 +1,6 @@
+Build completed successfully (9892 jobs).
+duplicate-declarations: checked 38 local modules and 7324 dependency modules; no duplicate declarations.
+axioms: audited 1662 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 1 valid PaperLib megatheorem(s).
+axioms-used: ["propext","Classical.choice","Quot.sound","PaperLib.NumberField.matveev_reducedDegree_linearForm_log"]
+OK   /work/paper/formalization.yaml
+eligible for public

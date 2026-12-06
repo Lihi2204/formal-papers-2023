@@ -33,20 +33,20 @@ Lebourg's nonsmooth mean value theorem, and Clarke generalized Jacobian inclusio
 
 ## Main declarations
 
-- `Papers.«arxiv-2309.12277».isLinearlyOpenAtRateAround_of_innerRegularCoderivative_bound`
-- `Papers.«arxiv-2309.12277».ofReal_le_lopBound_of_innerRegularCoderivative_bound`
-- `Papers.«arxiv-2309.12277».mem_innerRegularCoderivative_of_mem_innerFrechetSubdiff_inner`
-- `Papers.«arxiv-2309.12277».mem_innerRegularCoderivative_iff_mem_innerFrechetSubdiff_inner`
-- `Papers.«arxiv-2309.12277».lipschitzOnWith_of_isOpen_convex_of_innerRegularCoderivative_bound`
-- `Papers.«arxiv-2309.12277».lipschitzOnWith_ball_of_innerRegularCoderivative_bound`
-- `Papers.«arxiv-2309.12277».exists_mem_clarkeJacobian_comp_eq_of_mem_innerRegularCoderivative`,
+- `Papers.arxiv_2309_12277.isLinearlyOpenAtRateAround_of_innerRegularCoderivative_bound`
+- `Papers.arxiv_2309_12277.ofReal_le_lopBound_of_innerRegularCoderivative_bound`
+- `Papers.arxiv_2309_12277.mem_innerRegularCoderivative_of_mem_innerFrechetSubdiff_inner`
+- `Papers.arxiv_2309_12277.mem_innerRegularCoderivative_iff_mem_innerFrechetSubdiff_inner`
+- `Papers.arxiv_2309_12277.lipschitzOnWith_of_isOpen_convex_of_innerRegularCoderivative_bound`
+- `Papers.arxiv_2309_12277.lipschitzOnWith_ball_of_innerRegularCoderivative_bound`
+- `Papers.arxiv_2309_12277.exists_mem_clarkeJacobian_comp_eq_of_mem_innerRegularCoderivative`,
   `inv_le_norm_of_mem_innerRegularCoderivative_of_clarkeJacobian_rightInv`
 
 ## Source correspondence
 
 Supports the coderivative scalarization formula (`Pall2.tex:1554-1557`), linear-openness
-estimation from regular coderivatives in Section 3 (`pro:scadslop`) and Section 4, and
-Pourciau's Clarke-Jacobian global inversion theorem (`thm:Pourciau`, `Pall2.tex:266-290`).
+estimation from regular coderivatives in Section 3 (Proposition 3.3) and Section 4, and
+Pourciau's Clarke-Jacobian global inversion theorem (Theorem 1.3, `Pall2.tex:266-290`).
 -/
 
 public section

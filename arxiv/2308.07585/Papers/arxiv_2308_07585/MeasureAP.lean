@@ -5,6 +5,15 @@ Authors: The Formal Papers contributors
 -/
 module
 
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Sergii Favorov, "Generalized Fourier
+   quasicrystals and almost periodic sets", arXiv:2308.07585v1,
+   https://arxiv.org/abs/2308.07585. Public domain dedication under CC0 1.0
+   (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
+   https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
+   Lean 4; no endorsement by the original authors is implied. See README.md.
+-/
+
 public import Papers.arxiv_2308_07585.Density
 
 import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
@@ -17,7 +26,7 @@ import Mathlib.Order.KonigLemma
 # Almost Periodicity of Multisets with Pure-Point Tempered Fourier Transform
 
 Formalization of Favorov (2019) Lemma 1 as used in Section 3 of S. Yu. Favorov, *"Generalized
-Fourier quasicrystals and almost periodic sets"* (`arXiv:2308.07585`):
+Fourier quasicrystals and almost periodic sets"* (`arXiv:2308.07585v1`):
 
 1. **Shifted Poisson summation (`IsPurePointTemperedFourier.tsum_schwartz_eq_fourier`)**:
    for any multiset `A = {a_n}_{n ∈ ℤ}` whose counting measure `μ_A = ∑_{n ∈ ℤ} δ_{a_n}` has
@@ -46,7 +55,7 @@ Fourier quasicrystals and almost periodic sets"* (`arXiv:2308.07585`):
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2308.07585`, `\cite{F4}` Lemma 1):
+* `main.tex` (`arXiv:2308.07585v1`, `main.tex:343`, Favorov 2019 Lemma 1):
   almost periodicity of the multiset `A = {a_n}_{n ∈ ℤ}` when `μ_A` is a temperate distribution
   with pure-point tempered Fourier transform `∑_{γ ∈ Γ} b_γ δ_γ`.
 

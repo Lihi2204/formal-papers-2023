@@ -88,14 +88,22 @@ theorem* (`arXiv:2303.16467v1`), proved completely under standard Lean axioms (`
 
 ## Formalization notes
 
-In Theorem 3.4 (`main.tex`, lines 196–199,
-`arXiv:2303.16467v1`), compactness of each member set (`∀ F ∈ 𝓕, IsCompact F`) is required in
-addition to nonemptiness and `ℝ`-convexity (`1 ≤ d`, `∀ F ∈ 𝓕, F.Nonempty`, `∀ F ∈ 𝓕, Convex ℝ F`):
-the proof requires existence and continuous dependence of minimal-norm projections onto complex
-lines, and without compactness the equivalence fails even for bounded `ℝ`-convex subsets of `ℂ^1`.
-See `README.md#formalization-notes` and
-`Papers.arxiv_2303_16467.counterexample_thm_main_without_compactness` in
-`Papers/arxiv_2303_16467/Errata.lean`.
+In Theorem 3.4 (`main.tex`, lines 196–199, `arXiv:2303.16467v1`), the backward direction and
+equivalences (`exists_isDependencyConsistent_imp_hasTransversal`, `complex_goodman_pollack_wenger`,
+and `complex_goodman_pollack_wenger_bounded`) assume `1 ≤ d`, `∀ F ∈ 𝓕, F.Nonempty`, and
+`∀ F ∈ 𝓕, IsCompact F` in addition to `∀ F ∈ 𝓕, Convex ℝ F`:
+- `1 ≤ d` guards against `ℕ`-subtraction underflow in `d - 1` (since `(-1)`-transversals in
+  `ℂ^0` are undefined, matching `goodman_pollack_wenger`);
+- `∀ F ∈ 𝓕, F.Nonempty` excludes empty member sets (a singleton `{∅}` is compact, `ℝ`-convex,
+  and vacuously dependency-consistent with `{0} ⊆ ℂ^(d - 1)` yet admits no transversal, and the
+  `(2 * k + 3)`-reduction requires nonemptiness);
+- `∀ F ∈ 𝓕, IsCompact F` is required for existence and continuity of minimal-norm projections
+  onto complex lines; without compactness the equivalence fails even for nonempty, bounded,
+  `ℝ`-convex subsets of `ℂ^1` and `ℂ^2`. See `README.md#formalization-notes`,
+  `Papers.arxiv_2303_16467.counterexample_thm_main_without_compactness` in
+  `Papers/arxiv_2303_16467/Errata.lean`, and
+  `Papers.arxiv_2303_16467.counterexample_thm_main_without_compactness_dim_two` in
+  `Papers/arxiv_2303_16467/ErrataDimTwo.lean`.
 -/
 
 public section

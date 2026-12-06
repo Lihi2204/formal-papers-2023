@@ -110,7 +110,8 @@ public section
 
 /-- Outage probability $P_{\mathrm{out}} = \mathbb{P}(\gamma \le \gamma_{\mathrm{th}})$ at
 outage threshold $\gamma_{\mathrm{th}}$ (Section IV-A, `RISCOMMLsubmitted.tex:195`). -/
-@[expose] noncomputable def outageProb {Ω₀ : Type*} [MeasurableSpace Ω₀] (P : Measure Ω₀)
+@[expose, nolint defsWithUnderscore]
+noncomputable def outageProb {Ω₀ : Type*} [MeasurableSpace Ω₀] (P : Measure Ω₀)
     (γ : Ω₀ → ℝ) (γ_th : ℝ) : ℝ :=
   P.real {ω | γ ω ≤ γ_th}
 
@@ -150,7 +151,8 @@ theorem opsOutageProb_le_rpsOutageProb {Ω₀ ι : Type*} [MeasurableSpace Ω₀
 
 /-- Large-$N$ closed-form RPS outage probability
 $P_{\mathrm{out}, R} = 1 - \exp(-\gamma_{\mathrm{th}} / (2\sigma_1^2))$ (Section IV-A). -/
-@[expose] noncomputable def rpsLargeNOutageProb (N : ℕ) (ρ ΩH ΩG γ_th : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def rpsLargeNOutageProb (N : ℕ) (ρ ΩH ΩG γ_th : ℝ) : ℝ :=
   1 - Real.exp (-γ_th / (2 * rpsLargeNVariance N ρ ΩH ΩG))
 
 /-- Unfolding lemma for `rpsLargeNOutageProb`. -/
@@ -162,7 +164,8 @@ theorem rpsLargeNOutageProb_def (N : ℕ) (ρ ΩH ΩG γ_th : ℝ) :
 /-- Large-$N$ closed-form OPS outage probability
 $P_{\mathrm{out}, C} = Q(\sqrt{\xi} - \sqrt{\gamma_{\mathrm{th}} s}) -
 Q(\sqrt{\xi} + \sqrt{\gamma_{\mathrm{th}} s})$ (Section IV-A & Eq. (12)). -/
-@[expose] noncomputable def opsLargeNOutageProb (N : ℕ) (ρ meanX varX γ_th : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def opsLargeNOutageProb (N : ℕ) (ρ meanX varX γ_th : ℝ) : ℝ :=
   opsLargeNCDF (opsLargeNNoncentrality N meanX varX) (opsLargeNScaleInv N ρ varX) γ_th
 
 /-- Unfolding lemma for `opsLargeNOutageProb`. -/
@@ -203,7 +206,8 @@ theorem opsLargeNOutageProb_eq_outageProb {Ω₀ : Type*} [MeasurableSpace Ω₀
 /-- CDF-based average bit error rate integral for binary modulation schemes with parameters
 $(p, q)$: $P_{be} = \frac{q^p}{2\Gamma(p)} \int_0^\infty \gamma^{p-1} \exp(-q\gamma)
 F_\gamma(\gamma)\,\mathrm{d}\gamma$ (Section IV-B, Eq. (13)). -/
-@[expose] noncomputable def averageBERFromCDF (p q : ℝ) (F : ℝ → ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def averageBERFromCDF (p q : ℝ) (F : ℝ → ℝ) : ℝ :=
   (q ^ p / (2 * Real.Gamma p)) *
     ∫ γ in Ioi (0 : ℝ), γ ^ (p - 1) * Real.exp (-q * γ) * F γ
 
@@ -215,19 +219,22 @@ theorem averageBERFromCDF_def (p q : ℝ) (F : ℝ → ℝ) :
   rfl
 
 /-- Binary modulation parameters $(p, q) = (1/2, 1)$ for BPSK (Section IV-B). -/
-@[expose] noncomputable def bpskBERParams : ℝ × ℝ := (1 / 2, 1)
+@[expose, nolint defsWithUnderscore]
+noncomputable def bpskBERParams : ℝ × ℝ := (1 / 2, 1)
 
 /-- Unfolding lemma for `bpskBERParams`. -/
 theorem bpskBERParams_def : bpskBERParams = (1 / 2, 1) := rfl
 
 /-- Binary modulation parameters $(p, q) = (1/2, 1/2)$ for BFSK (Section IV-B). -/
-@[expose] noncomputable def bfskBERParams : ℝ × ℝ := (1 / 2, 1 / 2)
+@[expose, nolint defsWithUnderscore]
+noncomputable def bfskBERParams : ℝ × ℝ := (1 / 2, 1 / 2)
 
 /-- Unfolding lemma for `bfskBERParams`. -/
 theorem bfskBERParams_def : bfskBERParams = (1 / 2, 1 / 2) := rfl
 
 /-- Binary modulation parameters $(p, q) = (1, 1)$ for BDPSK (Section IV-B). -/
-@[expose] noncomputable def bdpskBERParams : ℝ × ℝ := (1, 1)
+@[expose, nolint defsWithUnderscore]
+noncomputable def bdpskBERParams : ℝ × ℝ := (1, 1)
 
 /-- Unfolding lemma for `bdpskBERParams`. -/
 theorem bdpskBERParams_def : bdpskBERParams = (1, 1) := rfl
@@ -521,7 +528,8 @@ theorem inner_besselJ_one_gamma_integral {p q ρ : ℝ} (hp : 0 < p) (hq : 0 < q
 exact $q^{-1}$ prefactor $p / (4 q \rho)$ derived from Eqs. (13)–(14) and GR Eq. (6.621/1)):
 $P_{be, R} = \frac{p}{4 q \rho} \int_0^\infty t\,{}_1F_1\!\left(1 + p; 2;
 -\frac{t^2}{4 q \rho}\right) \mathcal{H}(t)\,\mathrm{d}t$. -/
-@[expose] noncomputable def rpsBERSingleIntegral (p q ρ : ℝ) (H : ℝ → ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def rpsBERSingleIntegral (p q ρ : ℝ) (H : ℝ → ℝ) : ℝ :=
   (p / (4 * q * ρ)) * ∫ t in Ioi (0 : ℝ), t * Real.kummerM (1 + p) 2 (-t ^ 2 / (4 * q * ρ)) * H t
 
 /-- Unfolding lemma for `rpsBERSingleIntegral`. -/
@@ -636,7 +644,8 @@ theorem rpsBER_prefactor_erratum_counterexample :
 /-- Large-$N$ closed-form average BER under Random Phase Shifting without direct link:
 $P_{be, R} = \frac{1}{2} - \frac{1}{2} q^p (q + \frac{1}{2}\sigma_1^{-2})^{-p}$
 (Section IV-B, `RISCOMMLsubmitted.tex:218`). -/
-@[expose] noncomputable def rpsLargeNBER (p q σ₁ : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def rpsLargeNBER (p q σ₁ : ℝ) : ℝ :=
   (1 / 2 : ℝ) - (1 / 2 : ℝ) * q ^ p * (q + (1 / 2 : ℝ) * (σ₁ ^ 2)⁻¹) ^ (-p)
 
 /-- Unfolding lemma for `rpsLargeNBER`. -/
@@ -674,14 +683,16 @@ theorem rpsLargeNBER_eq_averageBER {p q σ₁ : ℝ} (hp : 0 < p) (hq : 0 < q) (
 
 /-- Modulation parameter $a = 1$ for coherent BPSK in the unnumbered $P_{be, C}$ display after
 Eq. (15) (Section IV-B, citing [19, eq. (19)]). -/
-@[expose] def opsBPSKModulationParam : ℝ := 1
+@[expose, nolint defsWithUnderscore]
+def opsBPSKModulationParam : ℝ := 1
 
 /-- Unfolding lemma for `opsBPSKModulationParam`. -/
 theorem opsBPSKModulationParam_def : opsBPSKModulationParam = 1 := rfl
 
 /-- Modulation parameter $a = 1/2$ for coherent BFSK in the unnumbered $P_{be, C}$ display after
 Eq. (15) (Section IV-B, citing [19, eq. (19)]). -/
-@[expose] noncomputable def opsBFSKModulationParam : ℝ := 1 / 2
+@[expose, nolint defsWithUnderscore]
+noncomputable def opsBFSKModulationParam : ℝ := 1 / 2
 
 /-- Unfolding lemma for `opsBFSKModulationParam`. -/
 theorem opsBFSKModulationParam_def : opsBFSKModulationParam = 1 / 2 := rfl
@@ -691,7 +702,8 @@ under Optimal Phase Shifting:
 $P_{be, C} = \frac{1}{2} - \frac{1}{\pi}\int_0^\infty t^{-1}\exp(-t^2/2)\,
 \mathrm{Im}\{\Psi(\sqrt{2 a \rho}\,t)\}\,\mathrm{d}t$
 (Section IV-B, unnumbered display after Eq. (15), citing [19, eq. (19)]). -/
-@[expose] noncomputable def opsBERIntegral (Ψ : ℝ → ℂ) (a ρ : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def opsBERIntegral (Ψ : ℝ → ℂ) (a ρ : ℝ) : ℝ :=
   (1 / 2 : ℝ) - (1 / Real.pi) *
     ∫ t in Ioi (0 : ℝ), t⁻¹ * Real.exp (-t ^ 2 / 2) * (Ψ (Real.sqrt (2 * a * ρ) * t)).im
 
@@ -1126,7 +1138,7 @@ theorem rpsDiversityOrder_noDirect_eq_one {ι : Type*} (s : Finset ι) (hs : 2 �
     (hΩH : ∀ n ∈ s, 0 < ΩH n) (hΩG : ∀ n ∈ s, 0 < ΩG n)
     (hsum : 1 < ∑ n ∈ s, min (mH n) (mG n)) :
     Tendsto (fun ρ ↦ -Real.log (rpsBERSingleIntegral p q ρ
-        (rpsCharacteristicHankel_noDirect s mH mG ΩH ΩG)) / Real.log ρ)
+        (rpsCharacteristicHankelNoDirect s mH mG ΩH ΩG)) / Real.log ρ)
       atTop (𝓝 1) := by
   obtain ⟨hH_cont, _, hH_int⟩ :=
     integrableOn_mul_rpsCharacteristicHankel_noDirect s hmH hmG hΩH hΩG hsum
@@ -1137,7 +1149,8 @@ theorem rpsDiversityOrder_noDirect_eq_one {ι : Type*} (s : Finset ι) (hs : 2 �
 double Nakagami-$m$ fading channels: $d_{\mathrm{OPS}} = \sum_{n=1}^N \min\{m_{h_n}, m_{g_n}\}$
 (Section IV-C; see `opsDiversityOrderPaper` for the formula printed at `RISCOMMLsubmitted.tex:234`).
 -/
-@[expose] noncomputable def opsDiversityOrder {ι : Type*} (s : Finset ι) (mH mG : ι → ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def opsDiversityOrder {ι : Type*} (s : Finset ι) (mH mG : ι → ℝ) : ℝ :=
   ∑ n ∈ s, min (mH n) (mG n)
 
 /-- Unfolding lemma for `opsDiversityOrder`. -/
@@ -1149,7 +1162,8 @@ theorem opsDiversityOrder_def {ι : Type*} (s : Finset ι) (mH mG : ι → ℝ) 
 without direct link:
 $d_{\mathrm{OPS}}^{\mathrm{paper}} = \min\left\{\sum_{n=1}^N m_{h_n}, \sum_{n=1}^N m_{g_n}\right\}$
 (Section IV-C). -/
-@[expose] noncomputable def opsDiversityOrderPaper {ι : Type*} (s : Finset ι)
+@[expose, nolint defsWithUnderscore]
+noncomputable def opsDiversityOrderPaper {ι : Type*} (s : Finset ι)
     (mH mG : ι → ℝ) : ℝ :=
   min (∑ n ∈ s, mH n) (∑ n ∈ s, mG n)
 

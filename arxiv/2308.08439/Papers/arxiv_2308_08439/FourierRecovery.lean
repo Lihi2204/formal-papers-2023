@@ -26,16 +26,16 @@ $K^m(x)$ and $G^m(x)$ from the characteristic functions $\Delta_1^m$ and $\Delta
   `theta1_charFun_int`, `theta2_charFun_int`, `theta3_charFun_int`, `theta4_charFun_int`,
   `fourierCoeffOn_kernelK_eq`, `fourierCoeffOn_kernelG_eq`.
 * **Fourier $L^2((0, \pi))$ convergence and spectral determination of kernels**:
-  `tendsto_fourier_kernelK_L2`, `tendsto_fourier_kernelG_L2` (`\label{20j}`
-  repaired), `kernels_ae_eq_of_charFun_eq`, `summable_sq_fourierCoeffOn_Icc`.
-* **Source erratum witness for `\label{20j}`**:
+  `tendsto_fourier_kernelK_L2`, `tendsto_fourier_kernelG_L2` (Eq. (3.2) repaired),
+  `kernels_ae_eq_of_charFun_eq`, `summable_sq_fourierCoeffOn_Icc`.
+* **Discrepancy witness for Eq. (3.2)**:
   `eq_20j_transposed_theta_counterexample`, showing that the printed combination
-  $\Theta_3^m(n) + i \Theta_4^m(n)$ in `\eqref{20j}` converges in $L^2((0, \pi))$ to
+  $\Theta_3^m(n) + i \Theta_4^m(n)$ in Eq. (3.2) converges in $L^2((0, \pi))$ to
   $x \mapsto i\, G^m(\pi - x)$ (and to $i\, G^m(x)$ when $a_1 = \pi / 2$) rather than $G^m(x)$.
 
 ## Source correspondence
 
-* Section 3 (`\label{sec3}`, lines 327–346 of `DiracTwoDelays.tex`).
+* Section 3 (Eqs. (3.1)–(3.2), lines 327–346 of `DiracTwoDelays.tex`).
 -/
 
 public section
@@ -698,7 +698,7 @@ theorem tendsto_eLpNorm_fourier_partialSum_sub {f : ℝ → ℂ}
   refine ENNReal.tendsto_ofReal ?_
   simpa using htend_sum.sqrt
 
-/-- Section 3 Fourier $L^2((0, \pi))$ recovery formula `\label{20i}` for $K^m(x)$: the symmetric
+/-- Section 3 Fourier $L^2((0, \pi))$ recovery formula Eq. (3.1) for $K^m(x)$: the symmetric
 partial sums
 $\sum_{n = -N}^N \frac{(-1)^n}{\pi}\bigl(\Theta_1^m(n) + i \Theta_2^m(n)\bigr) e^{2inx}$
 converge to $K^m$ in $L^2((0, \pi))$. -/
@@ -722,7 +722,7 @@ theorem tendsto_fourier_kernelK_L2 {P Q : ℝ → Matrix (Fin 2) (Fin 2) ℂ} {a
   simpa only [fourierCoeffOn_kernelK_eq ha₁ ha₁₂ ha₂pi hP hQ m] using
     tendsto_eLpNorm_fourier_partialSum_sub hK
 
-/-- Section 3 repaired Fourier $L^2((0, \pi))$ recovery formula `\label{20j}` for $G^m(x)$: the
+/-- Section 3 repaired Fourier $L^2((0, \pi))$ recovery formula Eq. (3.2) for $G^m(x)$: the
 symmetric partial sums
 $\sum_{n = -N}^N \frac{(-1)^n}{\pi}\bigl(\Theta_4^m(n) + i \Theta_3^m(n)\bigr) e^{2inx}$
 converge to $G^m$ in $L^2((0, \pi))$. -/
@@ -816,7 +816,7 @@ theorem kernels_ae_eq_of_charFun_eq
   exact ⟨MeasureTheory.ae_restrict_of_ae_restrict_of_subset hsub hK_Ioo,
     MeasureTheory.ae_restrict_of_ae_restrict_of_subset hsub hG_Ioo⟩
 
-/-! ### 3. Counterexample for Transposed $\Theta_3^m, \Theta_4^m$ in Printed `\eqref{20j}` -/
+/-! ### 3. Counterexample for Transposed $\Theta_3^m, \Theta_4^m$ in Printed Eq. (3.2) -/
 
 private lemma measurePreserving_sub_left_pi :
     MeasureTheory.MeasurePreserving (fun y : ℝ ↦ Real.pi - y)
@@ -1017,7 +1017,7 @@ private lemma memLp_Icc_zero_pi_reflect {f : ℝ → ℂ}
   rw [preimage_sub_left_Icc_zero_pi] at hmp
   exact hf.comp_measurePreserving hmp
 
-/-- Concrete standing-assumption counterexample for printed `\eqref{20j}`: for
+/-- Concrete standing-assumption counterexample for printed Eq. (3.2): for
 $P = \mathbf{1}_{(a_1, \pi)} \begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix}$ and $Q = 0$, the
 transposed combination $\Theta_3^m(n) + i \Theta_4^m(n)$ converges in $L^2((0, \pi))$ to
 $x \mapsto i\, G^m(\pi - x)$ (which equals $i \cdot G^m$ when $a_1 = \pi / 2$) and does not

@@ -58,7 +58,7 @@ dimensional Wiener process* (`arXiv:2303.13171`, submitted 2023-03-23) under sta
 ## Source correspondence
 
 * `main.tex` (`arXiv:2303.13171`, submitted 2023-03-23):
-  * `\label{sec:preliminaries}`, `\label{findim_equation}`: `seqBasis`, `diffOpInf`, `diffOp`,
+  * Section 2, Eq. (5): `seqBasis`, `diffOpInf`, `diffOp`,
     `wienerIntInf`, `wienerInt`, `integral_sq_sSup_wienerInt_le`,
     `integral_sq_sSup_wienerIntInf_le`, `integral_sq_sSup_wienerIntInf_sub_wienerInt_le`,
     `integral_sq_wienerInt_sub_le`, `integral_sq_wienerIntInf_sub_le`.

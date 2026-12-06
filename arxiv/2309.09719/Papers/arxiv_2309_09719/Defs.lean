@@ -45,16 +45,15 @@ Tao, *"FedLALR: Client-Specific Adaptive Learning Rates Achieve Linear Speedup f
   `constVec`, `MomentumStrategy`, `SecondMomentSync`, `LocalState`, `ServerState`, `localStep`,
   `localRollout`, `serverUpdate`, `roundState`, `localTrace`, `closedLocalRollout`,
   `closedRoundState`, `realizedGrad`.
-- `4-Analysis.tex:5-31` (`\label{Assumption: smoothness}`,
-  Remark 2): `toDual_eq_innerSL`, `hasLipschitzGrad_gradient_iff`, `hasLipschitzGrad_globalObj`,
+- `4-Analysis.tex:5-31` (Assumptions 1–4, Remark 2): `toDual_eq_innerSL`,
+  `hasLipschitzGrad_gradient_iff`, `hasLipschitzGrad_globalObj`,
   `norm_ofLp_gradient_le_of_unbiased`, `data_heterogeneity_bound`.
-- `6-Appendix.tex:154-160, 677-753` (`\label{lemma:baseineq1}`–`\label{lemma:innereq}`),
-  `6-Appendix-3.tex:73-86`: Lemmas 6–11, `cumSteps`, `locateAux`, `adapRound`, `adapLocalStep`,
-  `flatX`, `flatG`, `flatM`, `flatV`, `flatVHat`, `flatTheta`, `flatXBar`, `flatVHatBar`,
-  `flatThetaBar`, `flatZ`, `sum_Icc_cumSteps_eq`.
+- `6-Appendix.tex:154-160, 677-753` (Lemmas 6–11), `6-Appendix-3.tex:73-86`: `cumSteps`,
+  `locateAux`, `adapRound`, `adapLocalStep`, `flatX`, `flatG`, `flatM`, `flatV`, `flatVHat`,
+  `flatTheta`, `flatXBar`, `flatVHatBar`, `flatThetaBar`, `flatZ`, `sum_Icc_cumSteps_eq`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2309_09719
 
@@ -114,7 +113,7 @@ theorem norm_toLp_one_sub_le (a b c : EuclideanSpace ℝ (Fin d)) :
   exact Finset.sum_le_sum fun j _ ↦ abs_sub_le (a j) (b j) (c j)
 
 /-- Hadamard (coordinatewise) product on `EuclideanSpace ℝ (Fin d)`. -/
-def hadamard (a b : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
+@[expose] def hadamard (a b : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
   WithLp.toLp 2 (fun j ↦ a j * b j)
 theorem hadamard_def (a b : EuclideanSpace ℝ (Fin d)) :
     hadamard a b = WithLp.toLp 2 (fun j ↦ a j * b j) := rfl
@@ -132,7 +131,7 @@ theorem measurable_hadamard :
   continuous_hadamard.measurable
 
 /-- Coordinatewise square on `EuclideanSpace ℝ (Fin d)`. -/
-def vecSq (a : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
+@[expose] def vecSq (a : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
   WithLp.toLp 2 (fun j ↦ (a j) ^ 2)
 theorem vecSq_def (a : EuclideanSpace ℝ (Fin d)) :
     vecSq a = WithLp.toLp 2 (fun j ↦ (a j) ^ 2) := rfl
@@ -146,7 +145,7 @@ theorem continuous_vecSq : Continuous (vecSq (d := d)) :=
 theorem measurable_vecSq : Measurable (vecSq (d := d)) := continuous_vecSq.measurable
 
 /-- Coordinatewise square root on `EuclideanSpace ℝ (Fin d)`. -/
-noncomputable def vecSqrt (v : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
+@[expose] noncomputable def vecSqrt (v : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
   WithLp.toLp 2 (fun j ↦ Real.sqrt (v j))
 theorem vecSqrt_def (v : EuclideanSpace ℝ (Fin d)) :
     vecSqrt v = WithLp.toLp 2 (fun j ↦ Real.sqrt (v j)) := rfl
@@ -160,6 +159,7 @@ theorem continuous_vecSqrt : Continuous (vecSqrt (d := d)) :=
 theorem measurable_vecSqrt : Measurable (vecSqrt (d := d)) := continuous_vecSqrt.measurable
 
 /-- Coordinatewise reciprocal square root on `EuclideanSpace ℝ (Fin d)`. -/
+@[expose]
 noncomputable def vecInvSqrt (v : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
   WithLp.toLp 2 (fun j ↦ 1 / Real.sqrt (v j))
 theorem vecInvSqrt_def (v : EuclideanSpace ℝ (Fin d)) :
@@ -181,6 +181,7 @@ theorem measurable_vecInvSqrt : Measurable (vecInvSqrt (d := d)) := by
 end EuclideanOps
 
 /-- Constant vector with all coordinates equal to `c` in `EuclideanSpace ℝ (Fin d)`. -/
+@[expose]
 def constVec (d : ℕ) (c : ℝ) : EuclideanSpace ℝ (Fin d) := WithLp.toLp 2 (fun _ ↦ c)
 theorem constVec_def (d : ℕ) (c : ℝ) : constVec d c = WithLp.toLp 2 (fun _ ↦ c) := rfl
 @[simp, grind =] theorem constVec_apply (d : ℕ) (c : ℝ) (j : Fin d) : constVec d c j = c := rfl
@@ -188,7 +189,7 @@ theorem constVec_def (d : ℕ) (c : ℝ) : constVec d c = WithLp.toLp 2 (fun _ �
 
 /-! ### 2. Appendix 1.2 Basic Vector and Expectation Lemmas
 
-Covers Lemmas 6–11 (`\label{lemma:baseineq1}`–`\label{lemma:innereq}`, `6-Appendix.tex:677-753`)
+Covers Lemmas 6–11 (`6-Appendix.tex:677-753`)
 and the exact finite-sample variance inequality `sum_norm_sub_avg_sq_le`. -/
 
 section VectorLemmas
@@ -326,7 +327,7 @@ section SmoothnessAndBounds
 variable {d N : ℕ}
 
 /-- Empirical finite-sum federated objective `(1 / N) ∑ i, f i x` across `N` clients. -/
-noncomputable def globalObj (f : Fin N → EuclideanSpace ℝ (Fin d) → ℝ)
+@[expose] noncomputable def globalObj (f : Fin N → EuclideanSpace ℝ (Fin d) → ℝ)
     (x : EuclideanSpace ℝ (Fin d)) : ℝ := (1 / (N : ℝ)) * ∑ i : Fin N, f i x
 theorem globalObj_def (f : Fin N → EuclideanSpace ℝ (Fin d) → ℝ) (x : EuclideanSpace ℝ (Fin d)) :
     globalObj f x = (1 / (N : ℝ)) * ∑ i : Fin N, f i x := rfl
@@ -485,7 +486,7 @@ section StepPrimitives
 variable {d N : ℕ}
 
 /-- Initial server state with model `x0`, zero momentum, and `vHat` initialized to `ε ^ 2`. -/
-def initServerState (x0 : EuclideanSpace ℝ (Fin d)) (ε : ℝ) : ServerState d :=
+@[expose] def initServerState (x0 : EuclideanSpace ℝ (Fin d)) (ε : ℝ) : ServerState d :=
   { x := x0, m := 0, vHat := constVec d (ε ^ 2) }
 theorem initServerState_def (x0 : EuclideanSpace ℝ (Fin d)) (ε : ℝ) :
     initServerState x0 ε = { x := x0, m := 0, vHat := constVec d (ε ^ 2) } := rfl
@@ -497,7 +498,7 @@ theorem initServerState_def (x0 : EuclideanSpace ℝ (Fin d)) (ε : ℝ) :
     (initServerState x0 ε).vHat = constVec d (ε ^ 2) := rfl
 
 /-- Client initialization from the broadcast server state `srv` under momentum strategy `mom`. -/
-def initLocalState (mom : MomentumStrategy) (srv : ServerState d) : LocalState d :=
+@[expose] def initLocalState (mom : MomentumStrategy) (srv : ServerState d) : LocalState d :=
   { x := srv.x, m := match mom with | .syncAverage => srv.m | .restartZero => 0
     v := srv.vHat, vHat := srv.vHat }
 theorem initLocalState_def (mom : MomentumStrategy) (srv : ServerState d) :
@@ -516,7 +517,7 @@ theorem initLocalState_def (mom : MomentumStrategy) (srv : ServerState d) :
 section LocalStepAPI
 variable (α β₁ β₂ : ℝ) (st : LocalState d) (g : EuclideanSpace ℝ (Fin d))
 /-- Single local adaptive update step on a client given gradient `g`. -/
-noncomputable def localStep : LocalState d :=
+@[expose] noncomputable def localStep : LocalState d :=
   let mNew := β₁ • st.m + (1 - β₁) • g
   let vNew := β₂ • st.v + (1 - β₂) • vecSq g
   let vHatNew := st.vHat ⊔ vNew
@@ -567,7 +568,7 @@ theorem measurable_localStep_x (hx : Measurable fun ω ↦ (st ω).x)
 end MeasurableLocalStep
 
 /-- Local trajectory on a single client over `k` local steps given gradient sequence `gClient`. -/
-noncomputable def localRollout (mom : MomentumStrategy) (α β₁ β₂ : ℝ)
+@[expose] noncomputable def localRollout (mom : MomentumStrategy) (α β₁ β₂ : ℝ)
     (srv : ServerState d) (gClient : ℕ → EuclideanSpace ℝ (Fin d)) : ℕ → LocalState d
   | 0 => initLocalState mom srv
   | k + 1 => localStep α β₁ β₂ (localRollout mom α β₁ β₂ srv gClient k) (gClient (k + 1))
@@ -580,7 +581,7 @@ noncomputable def localRollout (mom : MomentumStrategy) (α β₁ β₂ : ℝ)
       localStep α β₁ β₂ (localRollout mom α β₁ β₂ srv gClient k) (gClient (k + 1)) := rfl
 
 /-- Coordinatewise maximum across `N` client vectors, returning `fallback` when `N = 0`. -/
-def clientVecMax (fallback : EuclideanSpace ℝ (Fin d))
+@[expose] def clientVecMax (fallback : EuclideanSpace ℝ (Fin d))
     (vecs : Fin N → EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
   if hN : 0 < N then
     WithLp.toLp 2 (fun j ↦
@@ -650,7 +651,7 @@ section ServerUpdateAPI
 variable (mom : MomentumStrategy) (sync : SecondMomentSync)
   (prev : ServerState d) (clients : Fin N → LocalState d)
 /-- Central server synchronization step combining client states after a communication round. -/
-noncomputable def serverUpdate : ServerState d where
+@[expose] noncomputable def serverUpdate : ServerState d where
   x := (1 / (N : ℝ)) • ∑ i : Fin N, (clients i).x
   m := match mom with
     | .syncAverage => (1 / (N : ℝ)) • ∑ i : Fin N, (clients i).m | .restartZero => 0
@@ -682,7 +683,7 @@ variable {d N : ℕ} {Ξ : Type*} (mom : MomentumStrategy) (sync : SecondMomentS
   (g : ℕ → ℕ → Fin N → EuclideanSpace ℝ (Fin d))
 
 /-- Deterministic server state at the start of communication round `t` given gradient stream `g`. -/
-noncomputable def roundState : ℕ → ServerState d
+@[expose] noncomputable def roundState : ℕ → ServerState d
   | 0 => initServerState x0 ε
   | t + 1 =>
     let srv := roundState t
@@ -695,41 +696,41 @@ noncomputable def roundState : ℕ → ServerState d
         (fun i ↦ localRollout mom α β₁ β₂ (roundState mom sync x0 α β₁ β₂ ε K g t)
           (fun k ↦ g t k i) (K t)) := rfl
 /-- Local optimizer state of client `i` after `k` local steps in communication round `t`. -/
-noncomputable def localTrace (t k : ℕ) (i : Fin N) : LocalState d :=
+@[expose] noncomputable def localTrace (t k : ℕ) (i : Fin N) : LocalState d :=
   localRollout mom α β₁ β₂ (roundState mom sync x0 α β₁ β₂ ε K g t) (fun κ ↦ g t κ i) k
 theorem localTrace_def (t k : ℕ) (i : Fin N) :
     localTrace mom sync x0 α β₁ β₂ ε K g t k i =
       localRollout mom α β₁ β₂ (roundState mom sync x0 α β₁ β₂ ε K g t) (fun κ ↦ g t κ i) k := rfl
 /-- Local parameter vector of client `i` at round `t` and local step `k` (`1 ≤ k ≤ K t + 1`). -/
-noncomputable def localX (t k : ℕ) (i : Fin N) : EuclideanSpace ℝ (Fin d) :=
+@[expose] noncomputable def localX (t k : ℕ) (i : Fin N) : EuclideanSpace ℝ (Fin d) :=
   (localTrace mom sync x0 α β₁ β₂ ε K g t (k - 1) i).x
 theorem localX_def (t k : ℕ) (i : Fin N) :
     localX mom sync x0 α β₁ β₂ ε K g t k i =
       (localTrace mom sync x0 α β₁ β₂ ε K g t (k - 1) i).x := rfl
 /-- Client-averaged local parameter vector at communication round `t` and local step `k`. -/
-noncomputable def barLocalX (t k : ℕ) : EuclideanSpace ℝ (Fin d) :=
+@[expose] noncomputable def barLocalX (t k : ℕ) : EuclideanSpace ℝ (Fin d) :=
   (1 / (N : ℝ)) • ∑ i : Fin N, localX mom sync x0 α β₁ β₂ ε K g t k i
 theorem barLocalX_def (t k : ℕ) :
     barLocalX mom sync x0 α β₁ β₂ ε K g t k =
       (1 / (N : ℝ)) • ∑ i : Fin N, localX mom sync x0 α β₁ β₂ ε K g t k i := rfl
 /-- Local first-order momentum vector of client `i` at round `t` and local step `k`. -/
-noncomputable def localM (t k : ℕ) (i : Fin N) : EuclideanSpace ℝ (Fin d) :=
+@[expose] noncomputable def localM (t k : ℕ) (i : Fin N) : EuclideanSpace ℝ (Fin d) :=
   (localTrace mom sync x0 α β₁ β₂ ε K g t k i).m
 theorem localM_def (t k : ℕ) (i : Fin N) :
     localM mom sync x0 α β₁ β₂ ε K g t k i = (localTrace mom sync x0 α β₁ β₂ ε K g t k i).m := rfl
 /-- Local raw second-order momentum vector of client `i` at round `t` and local step `k`. -/
-noncomputable def localV (t k : ℕ) (i : Fin N) : EuclideanSpace ℝ (Fin d) :=
+@[expose] noncomputable def localV (t k : ℕ) (i : Fin N) : EuclideanSpace ℝ (Fin d) :=
   (localTrace mom sync x0 α β₁ β₂ ε K g t k i).v
 theorem localV_def (t k : ℕ) (i : Fin N) :
     localV mom sync x0 α β₁ β₂ ε K g t k i = (localTrace mom sync x0 α β₁ β₂ ε K g t k i).v := rfl
 /-- Local nondecreasing second-order momentum vector of client `i` at round `t` and step `k`. -/
-noncomputable def localVHat (t k : ℕ) (i : Fin N) : EuclideanSpace ℝ (Fin d) :=
+@[expose] noncomputable def localVHat (t k : ℕ) (i : Fin N) : EuclideanSpace ℝ (Fin d) :=
   (localTrace mom sync x0 α β₁ β₂ ε K g t k i).vHat
 theorem localVHat_def (t k : ℕ) (i : Fin N) :
     localVHat mom sync x0 α β₁ β₂ ε K g t k i =
       (localTrace mom sync x0 α β₁ β₂ ε K g t k i).vHat := rfl
 /-- Local coordinatewise adaptive step-size vector `vecInvSqrt (localVHat ...)` of client `i`. -/
-noncomputable def localEta (t k : ℕ) (i : Fin N) : EuclideanSpace ℝ (Fin d) :=
+@[expose] noncomputable def localEta (t k : ℕ) (i : Fin N) : EuclideanSpace ℝ (Fin d) :=
   vecInvSqrt (localVHat mom sync x0 α β₁ β₂ ε K g t k i)
 theorem localEta_def (t k : ℕ) (i : Fin N) :
     localEta mom sync x0 α β₁ β₂ ε K g t k i =
@@ -739,7 +740,7 @@ section ClosedClientRollout
 variable (srv : ServerState d)
   (gradClient : EuclideanSpace ℝ (Fin d) → Ξ → EuclideanSpace ℝ (Fin d)) (ξClient : ℕ → Ξ)
 /-- Closed-loop local rollout on a single client driven by `gradClient` and `ξClient`. -/
-noncomputable def closedLocalRollout : ℕ → LocalState d
+@[expose] noncomputable def closedLocalRollout : ℕ → LocalState d
   | 0 => initLocalState mom srv
   | k + 1 =>
     let st := closedLocalRollout k
@@ -771,7 +772,7 @@ variable (gradSample : Fin N → EuclideanSpace ℝ (Fin d) → Ξ → Euclidean
   (ξPath : ℕ → ℕ → Fin N → Ξ)
 
 /-- Closed-loop server rollout across communication rounds driven by sample path `ξPath`. -/
-noncomputable def closedRoundState : ℕ → ServerState d
+@[expose] noncomputable def closedRoundState : ℕ → ServerState d
   | 0 => initServerState x0 ε
   | t + 1 =>
     let srv := closedRoundState t
@@ -787,7 +788,7 @@ noncomputable def closedRoundState : ℕ → ServerState d
           (gradSample i) (fun k ↦ ξPath t k i) (K t)) := rfl
 
 /-- Realized stochastic gradient stream evaluated along the closed-loop trajectory of `ξPath`. -/
-noncomputable def realizedGrad (t k : ℕ) (i : Fin N) : EuclideanSpace ℝ (Fin d) :=
+@[expose] noncomputable def realizedGrad (t k : ℕ) (i : Fin N) : EuclideanSpace ℝ (Fin d) :=
   gradSample i
     (closedLocalRollout mom α β₁ β₂
       (closedRoundState mom sync x0 α β₁ β₂ ε K gradSample ξPath t)
@@ -838,7 +839,7 @@ end Rollouts
 /-! #### Unified adaptive-interval flattened trajectories -/
 
 /-- Cumulative number of local steps completed prior to communication round `t`. -/
-def cumSteps (K : ℕ → ℕ) (t : ℕ) : ℕ := ∑ τ ∈ Finset.range t, K τ
+@[expose] def cumSteps (K : ℕ → ℕ) (t : ℕ) : ℕ := ∑ τ ∈ Finset.range t, K τ
 theorem cumSteps_def (K : ℕ → ℕ) (t : ℕ) : cumSteps K t = ∑ τ ∈ Finset.range t, K τ := rfl
 @[simp, grind =] theorem cumSteps_zero (K : ℕ → ℕ) : cumSteps K 0 = 0 := rfl
 @[simp, grind =] theorem cumSteps_succ (K : ℕ → ℕ) (t : ℕ) :
@@ -852,17 +853,17 @@ theorem cumSteps_mono (K : ℕ → ℕ) {t₁ t₂ : ℕ} (ht : t₁ ≤ t₂) :
   Finset.sum_le_sum_of_subset (Finset.range_mono ht)
 
 /-- Auxiliary locator mapping `(t, rem)` to `(round, 1-based local step)` under schedule `K`. -/
-def locateAux (K : ℕ → ℕ) (t rem : ℕ) : ℕ × ℕ :=
+@[expose] def locateAux (K : ℕ → ℕ) (t rem : ℕ) : ℕ × ℕ :=
   if K t = 0 then (t, rem + 1)
   else if rem < K t then (t, rem + 1)
   else locateAux K (t + 1) (rem - K t)
 termination_by rem
 
 /-- Communication round index corresponding to flattened global step `r ≥ 1` under schedule `K`. -/
-def adapRound (K : ℕ → ℕ) (r : ℕ) : ℕ := (locateAux K 0 (r - 1)).1
+@[expose] def adapRound (K : ℕ → ℕ) (r : ℕ) : ℕ := (locateAux K 0 (r - 1)).1
 
 /-- One-based local step index corresponding to flattened global step `r ≥ 1` under schedule `K`. -/
-def adapLocalStep (K : ℕ → ℕ) (r : ℕ) : ℕ := (locateAux K 0 (r - 1)).2
+@[expose] def adapLocalStep (K : ℕ → ℕ) (r : ℕ) : ℕ := (locateAux K 0 (r - 1)).2
 
 private theorem locateAux_spec (K : ℕ → ℕ) :
     ∀ t rem : ℕ, 1 ≤ (locateAux K t rem).2 ∧
@@ -946,58 +947,58 @@ variable {d N : ℕ} (mom : MomentumStrategy) (sync : SecondMomentSync)
   (g : ℕ → ℕ → Fin N → EuclideanSpace ℝ (Fin d))
 
 /-- Flattened client iterate sequence indexed by global step `r`, with `x0` at `r = 0`. -/
-noncomputable def flatX (r : ℕ) (i : Fin N) : EuclideanSpace ℝ (Fin d) :=
+@[expose] noncomputable def flatX (r : ℕ) (i : Fin N) : EuclideanSpace ℝ (Fin d) :=
   if r = 0 then x0 else localX mom sync x0 α β₁ β₂ ε K g (adapRound K r) (adapLocalStep K r) i
 theorem flatX_def (r : ℕ) (i : Fin N) : flatX mom sync x0 α β₁ β₂ ε K g r i =
     if r = 0 then x0
     else localX mom sync x0 α β₁ β₂ ε K g (adapRound K r) (adapLocalStep K r) i := rfl
 /-- Flattened client gradient sequence indexed by global step `r`, with `0` at `r = 0`. -/
-def flatG (r : ℕ) (i : Fin N) : EuclideanSpace ℝ (Fin d) :=
+@[expose] def flatG (r : ℕ) (i : Fin N) : EuclideanSpace ℝ (Fin d) :=
   if r = 0 then 0 else g (adapRound K r) (adapLocalStep K r) i
 theorem flatG_def (r : ℕ) (i : Fin N) :
     flatG K g r i = if r = 0 then 0 else g (adapRound K r) (adapLocalStep K r) i := rfl
 /-- Flattened client first-order momentum sequence indexed by global step `r`. -/
-noncomputable def flatM (r : ℕ) (i : Fin N) : EuclideanSpace ℝ (Fin d) :=
+@[expose] noncomputable def flatM (r : ℕ) (i : Fin N) : EuclideanSpace ℝ (Fin d) :=
   if r = 0 then 0 else localM mom sync x0 α β₁ β₂ ε K g (adapRound K r) (adapLocalStep K r) i
 theorem flatM_def (r : ℕ) (i : Fin N) : flatM mom sync x0 α β₁ β₂ ε K g r i =
     if r = 0 then 0
     else localM mom sync x0 α β₁ β₂ ε K g (adapRound K r) (adapLocalStep K r) i := rfl
 /-- Flattened client raw second-order momentum sequence indexed by global step `r`. -/
-noncomputable def flatV (r : ℕ) (i : Fin N) : EuclideanSpace ℝ (Fin d) :=
+@[expose] noncomputable def flatV (r : ℕ) (i : Fin N) : EuclideanSpace ℝ (Fin d) :=
   if r = 0 then constVec d (ε ^ 2)
   else localV mom sync x0 α β₁ β₂ ε K g (adapRound K r) (adapLocalStep K r) i
 theorem flatV_def (r : ℕ) (i : Fin N) : flatV mom sync x0 α β₁ β₂ ε K g r i =
     if r = 0 then constVec d (ε ^ 2)
     else localV mom sync x0 α β₁ β₂ ε K g (adapRound K r) (adapLocalStep K r) i := rfl
 /-- Flattened client nondecreasing second-order momentum sequence indexed by global step `r`. -/
-noncomputable def flatVHat (r : ℕ) (i : Fin N) : EuclideanSpace ℝ (Fin d) :=
+@[expose] noncomputable def flatVHat (r : ℕ) (i : Fin N) : EuclideanSpace ℝ (Fin d) :=
   if r = 0 then constVec d (ε ^ 2)
   else localVHat mom sync x0 α β₁ β₂ ε K g (adapRound K r) (adapLocalStep K r) i
 theorem flatVHat_def (r : ℕ) (i : Fin N) : flatVHat mom sync x0 α β₁ β₂ ε K g r i =
     if r = 0 then constVec d (ε ^ 2)
     else localVHat mom sync x0 α β₁ β₂ ε K g (adapRound K r) (adapLocalStep K r) i := rfl
 /-- Flattened client adaptive learning-rate sequence `vecInvSqrt (flatVHat ... r i)`. -/
-noncomputable def flatTheta (r : ℕ) (i : Fin N) : EuclideanSpace ℝ (Fin d) :=
+@[expose] noncomputable def flatTheta (r : ℕ) (i : Fin N) : EuclideanSpace ℝ (Fin d) :=
   vecInvSqrt (flatVHat mom sync x0 α β₁ β₂ ε K g r i)
 theorem flatTheta_def (r : ℕ) (i : Fin N) : flatTheta mom sync x0 α β₁ β₂ ε K g r i =
     vecInvSqrt (flatVHat mom sync x0 α β₁ β₂ ε K g r i) := rfl
 /-- Flattened client-averaged parameter sequence at global step `r`. -/
-noncomputable def flatXBar (r : ℕ) : EuclideanSpace ℝ (Fin d) :=
+@[expose] noncomputable def flatXBar (r : ℕ) : EuclideanSpace ℝ (Fin d) :=
   (1 / (N : ℝ)) • ∑ i : Fin N, flatX mom sync x0 α β₁ β₂ ε K g r i
 theorem flatXBar_def (r : ℕ) : flatXBar mom sync x0 α β₁ β₂ ε K g r =
     (1 / (N : ℝ)) • ∑ i : Fin N, flatX mom sync x0 α β₁ β₂ ε K g r i := rfl
 /-- Flattened client-averaged second-order momentum sequence at global step `r`. -/
-noncomputable def flatVHatBar (r : ℕ) : EuclideanSpace ℝ (Fin d) :=
+@[expose] noncomputable def flatVHatBar (r : ℕ) : EuclideanSpace ℝ (Fin d) :=
   (1 / (N : ℝ)) • ∑ i : Fin N, flatVHat mom sync x0 α β₁ β₂ ε K g r i
 theorem flatVHatBar_def (r : ℕ) : flatVHatBar mom sync x0 α β₁ β₂ ε K g r =
     (1 / (N : ℝ)) • ∑ i : Fin N, flatVHat mom sync x0 α β₁ β₂ ε K g r i := rfl
 /-- Flattened auxiliary learning-rate sequence `vecInvSqrt (flatVHatBar ... r)`. -/
-noncomputable def flatThetaBar (r : ℕ) : EuclideanSpace ℝ (Fin d) :=
+@[expose] noncomputable def flatThetaBar (r : ℕ) : EuclideanSpace ℝ (Fin d) :=
   vecInvSqrt (flatVHatBar mom sync x0 α β₁ β₂ ε K g r)
 theorem flatThetaBar_def (r : ℕ) : flatThetaBar mom sync x0 α β₁ β₂ ε K g r =
     vecInvSqrt (flatVHatBar mom sync x0 α β₁ β₂ ε K g r) := rfl
 /-- Auxiliary momentum-extrapolated iterate sequence at global step `r`. -/
-noncomputable def flatZ (r : ℕ) : EuclideanSpace ℝ (Fin d) :=
+@[expose] noncomputable def flatZ (r : ℕ) : EuclideanSpace ℝ (Fin d) :=
   flatXBar mom sync x0 α β₁ β₂ ε K g r +
     (β₁ / (1 - β₁)) •
       (flatXBar mom sync x0 α β₁ β₂ ε K g r - flatXBar mom sync x0 α β₁ β₂ ε K g (r - 1))

@@ -50,7 +50,7 @@ space yield asymptotically equivalent scaling entropy functions $\Phi_\rho \asym
 ## Source correspondence
 
 Coverage of `main.tex` (`arXiv:2311.17580v1`):
-- Section 1.1 (`\label{section_scaling_entropy}`, lines 228–230):
+- Section 1.1 (lines 228–230):
   - Theorem 4: `MeasureTheory.scalingDominates_scalingEntropyFun`,
     `MeasureTheory.scalingEquiv_scalingEntropyFun`.
 
@@ -78,7 +78,7 @@ private lemma exists_countable_separating_translates_of_admissible_generating
     (hadm : IsAdmissibleSemimetric μ ω) (hgen : IsGeneratingSemimetric G μ ω) :
     ∃ (S' : Set X) (D : Set X), MeasurableSet S' ∧ μ S'ᶜ = 0 ∧ D.Countable ∧
       ∀ x ∈ S', ∀ y ∈ S', x ≠ y → ∃ (g : G), ∃ d ∈ D, ω (g • x) (g • d) ≠ ω (g • y) (g • d) := by
-  obtain ⟨hω_meas, S, hS_meas, hS_compl, hS_sep⟩ := hgen
+  obtain ⟨hω_meas, S, hS_meas, hS_compl, hS_sep⟩ := isGeneratingSemimetric_iff.mp hgen
   have hadm_g : ∀ g : G, IsAdmissibleSemimetric μ (fun x y ↦ ω (g • x) (g • y)) :=
     fun g ↦ hadm.comp_smul g
   have hcov_pair : ∀ (g : G) (m : ℕ), ∃ (k : ℕ) (X₀ : Set X) (P : Fin k → Set X),
@@ -752,6 +752,7 @@ theorem scalingDominates_scalingEntropyFun
     scalingDominates (scalingEntropyFun μ F ρ) (scalingEntropyFun μ F ω) := by
   classical
   have : Countable G := hF.countable
+  rw [scalingDominates_iff]
   intro ε hε
   obtain ⟨M, hM, hadmM, hcutoff⟩ :=
     exists_bounded_cutoff_scalingEntropyFun_le μ F hF.1 hρ_sum hρ_adm hε
@@ -791,7 +792,7 @@ theorem scalingDominates_scalingEntropyFun
   have hC_pos : 0 < C_pos := lt_of_lt_of_le zero_lt_one (le_max_right _ _)
   let δ : ℝ := min (ε₁ / 2) (ε₁ / (4 * C_pos))
   have hδ : 0 < δ := by positivity
-  refine ⟨δ, hδ, 1, zero_lt_one, ?_⟩
+  refine ⟨δ, hδ, seqDominates_iff.mpr ⟨1, zero_lt_one, ?_⟩⟩
   have hev_folner : ∀ᶠ n in atTop,
       ∑ h ∈ K, (((h • (F n : Set G)) ∆ (F n : Set G)).ncard : ℝ) / (F n).card ≤
         α_err * κ := by
@@ -1004,7 +1005,8 @@ theorem scalingDominates_scalingEntropyFun
             rw [mul_add, ← mul_assoc, mul_comm κ⁻¹ (K.card : ℝ), ← div_eq_mul_inv,
               mul_comm α_err κ, ← mul_assoc, inv_mul_cancel₀ hκ.ne', one_mul]
       calc groupAvgSemimetric (F n) (cutSemimetric ξ) x y
-        _ = ((F n).card : ℝ)⁻¹ * ∑ g ∈ F n, cutSemimetric ξ (g • x) (g • y) := rfl
+        _ = ((F n).card : ℝ)⁻¹ * ∑ g ∈ F n, cutSemimetric ξ (g • x) (g • y) :=
+          groupAvgSemimetric_apply (F n) (cutSemimetric ξ) x y
         _ ≤ ((F n).card : ℝ)⁻¹ * ∑ g ∈ F n, (err_U (g • x) + err_U (g • y) +
             κ⁻¹ * ∑ h ∈ K, min (ω (h • (g • x)) (h • (g • y))) 1) :=
           mul_le_mul_of_nonneg_left hsum_pt (inv_nonneg.mpr hcard.le)
@@ -1029,7 +1031,8 @@ theorem scalingDominates_scalingEntropyFun
             c * cutSemimetric ξ (g • x) (g • y)) :=
         Finset.sum_le_sum fun g _ ↦ hpt_ρM (g • x) (g • y)
       calc groupAvgSemimetric (F n) ρM x y
-        _ = ((F n).card : ℝ)⁻¹ * ∑ g ∈ F n, ρM (g • x) (g • y) := rfl
+        _ = ((F n).card : ℝ)⁻¹ * ∑ g ∈ F n, ρM (g • x) (g • y) :=
+          groupAvgSemimetric_apply (F n) ρM x y
         _ ≤ ((F n).card : ℝ)⁻¹ * ∑ g ∈ F n, (η + c * (err_bad (g • x) + err_bad (g • y)) +
             c * cutSemimetric ξ (g • x) (g • y)) :=
           mul_le_mul_of_nonneg_left hsum_pt (inv_nonneg.mpr hcard.le)
@@ -1042,7 +1045,7 @@ theorem scalingDominates_scalingEntropyFun
         _ = η + c * (((F n).card : ℝ)⁻¹ * ∑ g ∈ F n, err_bad (g • x) +
               ((F n).card : ℝ)⁻¹ * ∑ g ∈ F n, err_bad (g • y)) +
               c * groupAvgSemimetric (F n) (cutSemimetric ξ) x y := by
-          rw [mul_inv_cancel₀ hcard.ne', one_mul]; rfl
+          rw [mul_inv_cancel₀ hcard.ne', one_mul, ← groupAvgSemimetric_apply]
     have hη_le : η ≤ ε₁ / 4 := min_le_left _ _
     have hcα : c * α_err = ε₁ / 16 := by dsimp only [α_err]; field_simp [hc.ne']
     have hω_nonneg : 0 ≤ groupAvgSemimetric (F n) ω x y :=
@@ -1064,6 +1067,7 @@ theorem scalingDominates_scalingEntropyFun
     linarith
   have hεδ : δ + (ε₁ / 4) ≤ ε₁ := by
     linarith [min_le_left (ε₁ / 2) (ε₁ / (4 * C_pos))]
+  rw [scalingEntropyFun_apply, scalingEntropyFun_apply]
   exact epsEntropy_le_of_perturbation (hadmM.groupAvgSemimetric (F n))
     (hω_adm.groupAvgSemimetric (F n)) hS_meas (by positivity) hC_pos (by positivity) hδ hμS
     hbound hcδ hεδ
@@ -1082,8 +1086,9 @@ theorem scalingEquiv_scalingEntropyFun
     (hω_sum : IsSummableSemimetric μ ω) (hω_adm : IsAdmissibleSemimetric μ ω)
     (hω_gen : IsGeneratingSemimetric G μ ω) :
     scalingEquiv (scalingEntropyFun μ F ρ) (scalingEntropyFun μ F ω) :=
-  ⟨scalingDominates_scalingEntropyFun μ hF hρ_sum hρ_adm hω_adm hω_gen,
-    scalingDominates_scalingEntropyFun μ hF hω_sum hω_adm hρ_adm hρ_gen⟩
+  scalingEquiv_iff.mpr
+    ⟨scalingDominates_scalingEntropyFun μ hF hρ_sum hρ_adm hω_adm hω_gen,
+      scalingDominates_scalingEntropyFun μ hF hω_sum hω_adm hρ_adm hρ_gen⟩
 
 end Invariance
 

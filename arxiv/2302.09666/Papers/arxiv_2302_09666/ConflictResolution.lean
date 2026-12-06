@@ -35,16 +35,16 @@ theory, single-command canonical extension, and conflict-graph edge elimination 
 
 ## Source correspondence
 
-* `\label{subsec:filesystem}` (Section 2.1, lines 533–542): `parentDigraph`,
+* Section 2.1 (lines 533–542): `parentDigraph`,
   `isRootedForest_parentDigraph`, `forestNamespaceOfRootedForestDigraph`,
   `isRootedForest_parentGraph`.
-* `\label{prop:conflict1}`,
-  `\label{prop:extend}` (Section 5.2, lines 1819–1905; Section 3.3 `\label{subsec:mergerOK}`):
+* Proposition 14, Theorem 15, Proposition 16, Proposition 17 (Section 5.2, lines 1819–1905;
+  Section 3.3, lines 1045–1050):
   `isConflictFree_of_isCanonicalSet`, `isMerger_iff_maximal_isConflictFree`,
   `setApplicable_of_isMerger`, `exists_isMerger_superset`.
-* `\label{subsec:create-merger}` (Section 3.4, lines 1053–1061):
+* Section 3.4 (lines 1053–1061):
   `exists_insert_isCanonicalSet_of_ssubset`, `exists_insert_isCanonicalSet_of_not_isMerger`.
-* `\label{subsec:merger-conflict}` (Section 3.6, lines 1153–1165):
+* Section 3.6 (lines 1153–1165):
   `conflictGraph`, `isMerger_iff_maximal_isIndepSet_conflictGraph`, `conflictElimStep`,
   `ConflictElimStep`, `isMerger_of_conflictElim_terminal`, `exists_conflictElim_to_isMerger`.
 

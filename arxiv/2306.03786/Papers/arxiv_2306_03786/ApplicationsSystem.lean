@@ -13,7 +13,6 @@ module
 public import PaperLib.Analysis.Matrix.Perturbation
 public import PaperLib.LinearAlgebra.JordanNormalForm.Basic
 public import Mathlib.LinearAlgebra.UnitaryGroup
-public import Papers.arxiv_2306_03786.Operators
 public import Papers.arxiv_2306_03786.LinearSystemODE
 
 import Mathlib.Analysis.Calculus.Deriv.Add
@@ -24,6 +23,7 @@ import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+import Papers.arxiv_2306_03786.Operators
 
 /-!
 # Section 7.2: Six-Dimensional Linear ODE System Verification
@@ -73,25 +73,31 @@ open MeasureTheory Set Filter
 open scoped Matrix Topology
 
 /-- Jordan block sizes $(3, 2, 1)$ for the 6D system in Section 7.2 (`ms.tex:615`). -/
+@[nolint defsWithUnderscore]
 def sec72BlockSizes : Fin 3 → ℕ := ![3, 2, 1]
 
 /-- Eigenvalues $(4, 3, 2)$ of the three Jordan blocks in Section 7.2 (`ms.tex:615`). -/
+@[nolint defsWithUnderscore]
 def sec72Eigenvalues : Fin 3 → ℂ := ![(4 : ℂ), (3 : ℂ), (2 : ℂ)]
 
 /-- Real eigenvalues $(4, 3, 2)$ of the three Jordan blocks in Section 7.2 (`ms.tex:615`). -/
+@[nolint defsWithUnderscore]
 def sec72RealEigenvalues : Fin 3 → ℝ := ![4, 3, 2]
 
 /-- Real $6 \times 6$ Jordan canonical matrix $J = \mathrm{diag}(J_1(4), J_2(3), J_3(2))$
 (`ms.tex:615`). -/
+@[nolint defsWithUnderscore]
 noncomputable def sec72RealJordan : Matrix (Fin 6) (Fin 6) ℝ :=
   Matrix.jordanNormalMatrix sec72BlockSizes sec72RealEigenvalues (by decide)
 
 /-- Manufactured modal solution
 $\mathbf{w}(t) = (\sin t, \ln(t + 1), t + 1, t^2, e^t, \cos t)^T$ in Section 7.2 (`ms.tex:618`). -/
+@[nolint defsWithUnderscore]
 noncomputable def sec72ModalSol (t : ℝ) : Fin 6 → ℝ :=
   ![Real.sin t, Real.log (t + 1), t + 1, t ^ 2, Real.exp t, Real.cos t]
 
 /-- Manufactured modal forcing vector in Section 7.2 (`ms.tex:618`). -/
+@[nolint defsWithUnderscore]
 noncomputable def sec72ModalForcing (t : ℝ) : Fin 6 → ℝ :=
   ![Real.cos t + 4 * Real.sin t + Real.log (t + 1),
     (t + 1)⁻¹ + 4 * Real.log (t + 1) + (t + 1),

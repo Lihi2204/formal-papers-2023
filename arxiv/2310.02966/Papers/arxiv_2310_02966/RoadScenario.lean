@@ -56,38 +56,48 @@ open Metric Set
 section RoadScenario
 
 /-- Rectangular road domain `(0, 2) × (0, 1)` from Section V. -/
-@[expose] def roadScenarioDomain : Set (EuclideanSpace ℝ (Fin 2)) :=
+@[expose, nolint defsWithUnderscore]
+def roadScenarioDomain : Set (EuclideanSpace ℝ (Fin 2)) :=
   {x | 0 < x.ofLp 0 ∧ x.ofLp 0 < 2 ∧ 0 < x.ofLp 1 ∧ x.ofLp 1 < 1}
 
 /-- Coinciding goal location and repair depot `G = D = {(1.9, 0.5)}` (Section V). -/
-@[expose] def roadScenarioGoalDepot : EuclideanSpace ℝ (Fin 2) :=
+@[expose, nolint defsWithUnderscore]
+def roadScenarioGoalDepot : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![19 / 10, 1 / 2]
 
 /-- Spatially dependent breakdown likelihood `φ_1(x, y) = 7 exp(-5 (x - 1)^2 - 5 y^2)`
 (Section V). -/
-@[expose] def roadScenarioPhi1 (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+def roadScenarioPhi1 (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   7 * Real.exp (-5 * (x.ofLp 0 - 1) ^ 2 - 5 * (x.ofLp 1) ^ 2)
 
 /-- Constant recovery rate `φ_2(x) = 3` (Section V). -/
-@[expose] def roadScenarioPhi2 (_ : EuclideanSpace ℝ (Fin 2)) : ℝ := 3
+@[expose, nolint defsWithUnderscore]
+def roadScenarioPhi2 (_ : EuclideanSpace ℝ (Fin 2)) : ℝ := 3
 
 /-- Constant breakdown penalty weight `λ(x) = 1` (Section V). -/
-@[expose] def roadScenarioLam (_ : EuclideanSpace ℝ (Fin 2)) : ℝ := 1
+@[expose, nolint defsWithUnderscore]
+def roadScenarioLam (_ : EuclideanSpace ℝ (Fin 2)) : ℝ := 1
 
 /-- Constant repair cost `R(x) = 1` (Section V). -/
-@[expose] def roadScenarioRepairCost (_ : EuclideanSpace ℝ (Fin 2)) : ℝ := 1
+@[expose, nolint defsWithUnderscore]
+def roadScenarioRepairCost (_ : EuclideanSpace ℝ (Fin 2)) : ℝ := 1
 
 /-- Normal-mode running cost `K_1(x) = 1` (Section V). -/
-@[expose] def roadScenarioRunningCost1 (_ : EuclideanSpace ℝ (Fin 2)) : ℝ := 1
+@[expose, nolint defsWithUnderscore]
+def roadScenarioRunningCost1 (_ : EuclideanSpace ℝ (Fin 2)) : ℝ := 1
 
 /-- Degraded-mode running cost `K_2(x) = 1` (Section V). -/
-@[expose] def roadScenarioRunningCost2 (_ : EuclideanSpace ℝ (Fin 2)) : ℝ := 1
+@[expose, nolint defsWithUnderscore]
+def roadScenarioRunningCost2 (_ : EuclideanSpace ℝ (Fin 2)) : ℝ := 1
 
 /-- Normal-mode speed `f_1(x) = 1` (Section V). -/
-@[expose] def roadScenarioSpeed1 (_ : EuclideanSpace ℝ (Fin 2)) : ℝ := 1
+@[expose, nolint defsWithUnderscore]
+def roadScenarioSpeed1 (_ : EuclideanSpace ℝ (Fin 2)) : ℝ := 1
 
 /-- Degraded-mode speed `f_2(x) = 0.2` (Section V). -/
-@[expose] def roadScenarioSpeed2 (_ : EuclideanSpace ℝ (Fin 2)) : ℝ := 1 / 5
+@[expose, nolint defsWithUnderscore]
+def roadScenarioSpeed2 (_ : EuclideanSpace ℝ (Fin 2)) : ℝ := 1 / 5
 
 /-- In the Section V road scenario, the Aubry set $\mathcal{A}$ is empty because
 $K_1 + \lambda R \equiv 2 > 0$ and $K_2 + \phi_2 R \equiv 4 > 0$. -/

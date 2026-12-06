@@ -48,9 +48,10 @@ additive-generator representations. All results are proved under standard Lean a
 
 From `TFS-2022-0362R1.tex` (`arXiv:2301.01192v1`):
 
-- Section 2: Definition 2.1, Proposition 2.1, Lemma 2.1.
-- Section 3: Definition 3.1, Theorem 3.1, Theorem 3.2, Theorem 3.3
-  (`\label{Formula-Thm}`, eqs. (4)–(5)), Remark 1 (`\label{Remark 1}`, eqs. (6)–(7)).
+- Section 2: Definition 2.1 (L188–198), Proposition 2.1 (Eq. (2), L296–304), Lemma 2.1
+  (L343–351).
+- Section 3: Definition 3.1 (L357–390), Theorem 3.1 (L392–398), Theorem 3.2 (L400–422),
+  Theorem 3.3 (Eqs. (3)–(4), L424–450), Remark 1 (Eqs. (5)–(6), L452–490).
 
 ## Formalization Notes
 

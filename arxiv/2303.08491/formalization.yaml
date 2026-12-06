@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2303.08491"
+  description: "Lean 4 formalization of \"Many subalgebras of $\\mathcal{P}(ω)/\\mathit{fin}$\" (arXiv:2303.08491)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Many subalgebras of $\\mathcal{P}(ω)/\\mathit{fin}$"
+    authors:
+      - "Klaas Pieter Hart"
+    id: "https://arxiv.org/abs/2303.08491"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2303.08491"
+    source_category: "arxiv"
+    arxiv: "2303.08491"
+    arxiv_version: "v4"
+    submitted_date: "2026-04-06"
+    updated_date: "2026-04-07"
+    doi: "10.1016/j.topol.2025.109280"
+    venue: "Topology and its Applications (1 May 2025) 109280"
+    note: "source_tarball_sha256=c86f203e198922f2e0d7067150634b0f2e989ef03ecef91b404940b98d59bba2"
+
+classification:
+  arxiv:
+    - "math.GN"
+    - "math.LO"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+    - Order.Ideal.bell_1983_exists_ccc_not_isSigmaLinked_two
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"
+  notes: "Sections 1-4 and general Section 5 constructions verified under standard Lean axioms; Section 5 Bell-sequence instantiation uses one allowlisted published Bell (1983) megatheorem (Order.Ideal.bell_1983_exists_ccc_not_isSigmaLinked_two) in PaperLib.Order.BooleanAlgebra.BellSubalgebras."

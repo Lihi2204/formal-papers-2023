@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ashutosh Shukla, Erhan Kutanoglu, John J.
    Hasenbein, "Scenario-based Optimization Models for Power Grid Resilience to Extreme Flooding
-   Events", arXiv:2302.10408, https://arxiv.org/abs/2302.10408. Original paper copyright (c)
+   Events", arXiv:2302.10408v1, https://arxiv.org/abs/2302.10408. Original paper copyright (c)
    2023 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Budget Antitonicity, Zero-Budget Convergence, Zero-Shed Equivalence, and Parametric TDM
 
-Parametric analysis in investment budget `I` and horizon multiplier `ω` (`arXiv:2302.10408`,
+Parametric analysis in investment budget `I` and horizon multiplier `ω` (`arXiv:2302.10408v1`,
 Section 5):
 
 1. Budget antitonicity of `soOptVal`, `roOptVal`, and `wsOptVal`.
@@ -28,7 +28,8 @@ Section 5):
    `gridEvpi = 0`, `gridVss = 0`, and SO and RO optimal solutions share identical scenario load-shed
    distributions (`results.tex`, Sections 5.1 and 5.4).
 3. Minimum zero-shed budget equivalence (`minZeroShedBudget`): equality between the SO, RO, and
-   full-demand modified formulations under `∀ k, 0 < p k`, plus high-budget zero load shed
+   full-demand modified formulations under `∀ k, 0 < p k` (together with the support-only
+   characterization for general `IsProbWeights p`), plus high-budget zero load shed
    (`results.tex`, Section 5.1).
 4. Parametric `TDM_SO` and `TDM_RO` analysis: `ω`-invariance, monotonicity of optimal load shed
    and optimal hardening investment in `ω`, attainment of `[0, minZeroShedBudget]` endpoints, and
@@ -42,7 +43,8 @@ Section 5):
   `Papers.arxiv_2302_10408.wsOptVal_antitone`
 - `Papers.arxiv_2302_10408.zero_budget_convergence`,
   `Papers.arxiv_2302_10408.zero_budget_so_ro_load_shed_coincide`
-- `Papers.arxiv_2302_10408.soOptVal_eq_zero_iff_roOptVal_eq_zero`,
+- `Papers.arxiv_2302_10408.soOptVal_eq_zero_iff_exists_support_zeroShed`,
+  `Papers.arxiv_2302_10408.soOptVal_eq_zero_iff_roOptVal_eq_zero`,
   `Papers.arxiv_2302_10408.sInf_zeroShedBudget_so_eq_minZeroShedBudget`,
   `Papers.arxiv_2302_10408.high_budget_zero_load_shed`
 - `Papers.arxiv_2302_10408.tdmSO_hardeningCost_mono_of_lt`,
@@ -249,6 +251,35 @@ private lemma isZeroShedPlan_iff_forall_recourse_zero {I J R K : Type*} [Fintype
   rw [isZeroShedPlan_iff]
   refine and_congr_right fun _ ↦ forall_congr' fun k ↦ ?_
   rw [gridRecourse_def, recourseIndicatorVal_eq_zero_iff_exists_zeroShed hG]
+
+/-- Exact support characterization of `soOptVal = 0` without assuming strict positivity of `p`:
+`soOptVal G Δ budget p = 0` iff some feasible hardening plan achieves zero load shed on every
+positive-probability scenario `0 < p k`. -/
+theorem soOptVal_eq_zero_iff_exists_support_zeroShed {I J R K : Type*} [Fintype I] [Fintype J]
+    [Fintype R] [Fintype K] [DecidableEq J] {G : SubstationGrid I J R} (hG : IsValidGrid G)
+    (Δ : I → K → ℕ) {budget : ℝ} (hB : 0 ≤ budget) {p : K → ℝ} (hp : IsProbWeights p) :
+    soOptVal G Δ budget p = 0 ↔
+      ∃ plan ∈ firstStageFeasibleSet G Δ budget,
+        ∀ k : K, 0 < p k → gridRecourse G Δ k plan = 0 := by
+  constructor
+  · intro hZero
+    obtain ⟨xStar, hxStar, _, hxEq⟩ := exists_optimal_so G Δ hB p
+    have hObjZero : soObjective G Δ p xStar = 0 := hxEq.trans hZero
+    rw [soObjective_apply] at hObjZero
+    have hTerm : ∀ k ∈ (Finset.univ : Finset K), 0 ≤ p k * gridRecourse G Δ k xStar := fun k _ ↦
+      mul_nonneg (hp.nonneg k) (gridRecourse_nonneg hG Δ k xStar)
+    refine ⟨xStar, hxStar, fun k hpk ↦ ?_⟩
+    have hk := (Finset.sum_eq_zero_iff_of_nonneg hTerm).mp hObjZero k (Finset.mem_univ k)
+    exact (mul_eq_zero.mp hk).resolve_left hpk.ne'
+  · rintro ⟨plan, hMem, hPos⟩
+    have hObj : soObjective G Δ p plan = 0 := by
+      rw [soObjective_apply]
+      refine Finset.sum_eq_zero fun k _ ↦ ?_
+      rcases eq_or_lt_of_le (hp.nonneg k) with hp0 | hpk
+      · rw [← hp0, zero_mul]
+      · rw [hPos k hpk, mul_zero]
+    exact le_antisymm ((soOptVal_le_soObjective G Δ budget p hMem).trans_eq hObj)
+      (soOptVal_nonneg hG Δ hB hp.nonneg)
 
 /-- Characterization of `soOptVal = 0` under strictly positive probabilities `∀ k, 0 < p k`. -/
 theorem soOptVal_eq_zero_iff_exists_zeroShed {I J R K : Type*} [Fintype I] [Fintype J] [Fintype R]

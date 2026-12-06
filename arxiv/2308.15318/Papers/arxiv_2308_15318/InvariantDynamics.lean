@@ -62,6 +62,7 @@ namespace Papers.arxiv_2308_15318
 
 /-- A Borel probability measure `μ` on `X` is invariant under `f : X → X` if `f` is
 measure-preserving with respect to `μ`, i.e. `μ (f ⁻¹' A) = μ A` for every measurable set `A`. -/
+@[nolint defsWithUnderscore]
 def IsInvariantProbMeasure {X : Type*} [MeasurableSpace X]
     (f : X → X) (μ : ProbabilityMeasure X) : Prop :=
   MeasurePreserving f (μ : Measure X) (μ : Measure X)
@@ -86,6 +87,7 @@ theorem isInvariantProbMeasure_measure_preimage {X : Type*} [MeasurableSpace X]
 
 /-- The Koopman operator `𝒦 : C(X, ℝ) →ₗ[ℝ] C(X, ℝ)` associated to a continuous map `f : X → X`,
 acting on continuous observables `g` by precomposition `(𝒦 g)(x) = g(f(x))`. -/
+@[nolint defsWithUnderscore]
 def koopmanOp {X : Type*} [TopologicalSpace X] {f : X → X} (hf : Continuous f) :
     C(X, ℝ) →ₗ[ℝ] C(X, ℝ) where
   toFun g := g.comp ⟨f, hf⟩
@@ -106,6 +108,7 @@ theorem koopmanOp_apply {X : Type*} [TopologicalSpace X] {f : X → X} (hf : Con
 
 /-- The Perron–Frobenius operator `𝒫` associated to `f : X → X`, sending a measure `μ` to its
 pushforward `Measure.map f μ` so that `(𝒫 μ)(A) = μ(f ⁻¹' A)` on measurable sets `A`. -/
+@[nolint defsWithUnderscore]
 noncomputable def perronFrobeniusOp {X : Type*} [MeasurableSpace X]
     (f : X → X) (μ : Measure X) : Measure X :=
   Measure.map f μ
@@ -187,6 +190,7 @@ theorem isInvariantProbMeasure_iff_koopman_integral_of_isCompact {n : ℕ}
 /-! ### Convexity and Ergodic Measures as Extreme Points -/
 
 /-- The set of all `f`-invariant Borel probability measures on `X`. -/
+@[nolint defsWithUnderscore]
 def invariantProbMeasureSet {X : Type*} [MeasurableSpace X] (f : X → X) : Set (Measure X) :=
   {μ | IsProbabilityMeasure μ ∧ MeasurePreserving f μ μ}
 
@@ -251,6 +255,7 @@ theorem ergodic_iff_mem_extremePoints_of_mem {X : Type*} [MeasurableSpace X]
 
 /-- The finite-time Birkhoff average `(1 / N) ∑_{k=0}^{N-1} (f^[k] x₀)^α` of the monomial
 `x ↦ ∏ i, (x i) ^ (α i)` along the trajectory of `x₀` under `f`. -/
+@[nolint defsWithUnderscore]
 noncomputable def birkhoffPolyAverage {n : ℕ} (f : (Fin n → ℝ) → (Fin n → ℝ))
     (α : Fin n →₀ ℕ) (N : ℕ) (x₀ : Fin n → ℝ) : ℝ :=
   (N : ℝ)⁻¹ * ∑ k ∈ Finset.range N, ∏ i : Fin n, (f^[k] x₀ i) ^ α i
@@ -271,6 +276,7 @@ theorem birkhoffPolyAverage_zero {n : ℕ} (f : (Fin n → ℝ) → (Fin n → �
 /-- A Borel probability measure `μ` on `X ⊆ ℝⁿ` is a physical measure for `f : X → X` if for
 Lebesgue-almost-every `x ∈ X` and every continuous observable `g ∈ C(X, ℝ)`, the Birkhoff
 time averages `(1 / N) ∑_{k=0}^{N-1} g(f^[k](x))` converge to `∫ y, g y ∂μ` as `N → ∞`. -/
+@[nolint defsWithUnderscore]
 def IsPhysicalMeasure {n : ℕ} (X : Set (Fin n → ℝ)) (f : X → X)
     (μ : ProbabilityMeasure X) : Prop :=
   ∀ᵐ x : X ∂(Measure.comap Subtype.val volume), ∀ g : C(X, ℝ),
@@ -341,6 +347,7 @@ theorem birkhoffPolyAverage_tendsto_of_isPhysicalMeasure {n : ℕ} {X : Set (Fin
 
 /-- The quadratic moment-matching objective `F(y) = ∑_{α ∈ I} (y(α) - ỹ(α))^2` used to target
 a physical measure from empirical Birkhoff moment approximations `ỹ`. -/
+@[nolint defsWithUnderscore]
 def physicalMomentCost {n : ℕ} (I : Finset (Fin n →₀ ℕ))
     (yTilde : (Fin n →₀ ℕ) → ℝ) (y : (Fin n →₀ ℕ) → ℝ) : ℝ :=
   ∑ α ∈ I, (y α - yTilde α) ^ 2
@@ -387,6 +394,7 @@ theorem convexOn_physicalMomentCost {n : ℕ} (I : Finset (Fin n →₀ ℕ))
 
 /-- The Lie derivative `ℒ g = f · ∇g` of a differentiable observable `g : (Fin n → ℝ) → ℝ`
 along an autonomous ordinary differential equation `dx/dt = f(x)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def odeLieDerivative {n : ℕ} (f : (Fin n → ℝ) → (Fin n → ℝ))
     (g : (Fin n → ℝ) → ℝ) (x : Fin n → ℝ) : ℝ :=
   ∑ i : Fin n, f x i * fderiv ℝ g x (Pi.single i 1)
@@ -420,6 +428,7 @@ theorem odeLieDerivative_eq_fderiv {n : ℕ} (f : (Fin n → ℝ) → (Fin n →
 /-- The Lie derivative `(ℒ g)(x) = ∫_Ω g(f(ω, x)) dπ(ω) - g(x)` of a continuous observable
 `g ∈ C(X, ℝ)` for a discrete-time stochastic map `x_{n+1} = f(ω_n, x_n)` driven by a
 probability space `(Ω, π)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def stochasticMapLieDerivative {Ω X : Type*} [MeasurableSpace Ω]
     [TopologicalSpace X] (π : Measure Ω) (f : Ω → X → X) (g : C(X, ℝ)) (x : X) : ℝ :=
   ∫ ω : Ω, g (f ω x) ∂π - g x
@@ -490,6 +499,7 @@ theorem integral_stochasticMapLieDerivative_eq_zero {Ω X : Type*} [MeasurableSp
 /-- The Lie derivative `ℒ g = a · ∇g + (1/2) ⟨b bᵀ, ∇²g⟩` of a twice-differentiable observable
 `g : (Fin n → ℝ) → ℝ` for an Itô stochastic differential equation `dX_t = a(X_t) dt + b(X_t) dW_t`
 with drift `a : ℝⁿ → ℝⁿ` and diffusion matrix `b : ℝⁿ → ℝ^{n × k}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def sdeLieDerivative {n k : ℕ} (a : (Fin n → ℝ) → (Fin n → ℝ))
     (b : (Fin n → ℝ) → Matrix (Fin n) (Fin k) ℝ) (g : (Fin n → ℝ) → ℝ)
     (x : Fin n → ℝ) : ℝ :=
@@ -531,6 +541,7 @@ theorem sdeLieDerivative_zero_diffusion {n k : ℕ} (a : (Fin n → ℝ) → (Fi
 /-- The finite-timestep approximate Lie derivative matrix `L_{k,ℓ} = τ⁻¹ (K_{k,ℓ} - Θ_{k,ℓ})`
 built from the EDMD Koopman approximation `K_{k,ℓ}` at sampling step `τ > 0` and the
 polynomial basis projection matrix `Θ_{k,ℓ}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def finiteStepApproxLieMatrix {k_x l_x : ℕ} (τ : ℝ)
     (K Theta : Matrix (Fin k_x) (Fin l_x) ℝ) : Matrix (Fin k_x) (Fin l_x) ℝ :=
   τ⁻¹ • (K - Theta)

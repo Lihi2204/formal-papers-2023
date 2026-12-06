@@ -45,10 +45,9 @@ Cheng--Wan--Elia--Caire, *Coded Caching Schemes for Multiaccess Topologies via C
 - Section II.B (`GMACC-10-10.tex`, lines 425--439): `MACCScheme`, `MACCScheme.worstCaseLoad`,
   `MACCScheme.Realizes`, `IsExactMACCAchievable`, `IsMACCAchievable`, `MACCScheme.finComb`,
   `MACCScheme.ratConvexComb`, `isMACCAchievable_of_mem_convexHull`, `trivialZeroMemMACCScheme`.
-- Definition 2 (`\label{defn:three arrays}`, lines 441--465): `NodePlacementArray`,
-  `UserRetrieveArray`, `inducedRetrieveArray`, `maccSchemeOfThreeArrays`,
-  `maccSchemeOfThreeArrays_realizes`.
-- Section V.D Vandermonde MDS multicast compression (`\label{sub-perform}`, lines 1569--1620):
+- Definition 2 (lines 441--465): `NodePlacementArray`, `UserRetrieveArray`,
+  `inducedRetrieveArray`, `maccSchemeOfThreeArrays`, `maccSchemeOfThreeArrays_realizes`.
+- Section V.D Vandermonde MDS multicast compression (lines 1569--1620):
   `maccSchemeOfMDSCompression`, `maccSchemeOfMDSCompression_realizes`.
 
 ## Formalization Notes
@@ -88,20 +87,24 @@ structure MACCScheme (L K Γ N F : ℕ) {X usr : Type*} [Fintype X] [Fintype usr
   decode_correct : ∀ (W : Fin N → Fin F → A) (d : usr → Fin N) (u : usr),
     decode u d (fun x : B u ↦ placeNode x.1 W) (deliver d W) = W (d u)
 
+attribute [nolint defsWithUnderscore] MACCScheme.nodeCacheSize MACCScheme.placeNode
+  MACCScheme.broadcastLen MACCScheme.deliver MACCScheme.decode
+
 namespace MACCScheme
 
 variable {L K Γ N F : ℕ} {X usr : Type*} [Fintype X] [Fintype usr] {B : usr → Finset X}
   {A : Type*}
 
 /-- Worst-case normalized transmission load of an MACC scheme. -/
+@[nolint defsWithUnderscore]
 noncomputable def worstCaseLoad (S : MACCScheme L K Γ N F B A) : ℝ :=
   by classical exact (((Finset.univ : Finset (usr → Fin N)).sup S.broadcastLen : ℕ) : ℝ) / (F : ℝ)
 
 /-- Definitional unfolding of `MACCScheme.worstCaseLoad`. -/
 theorem worstCaseLoad_def (S : MACCScheme L K Γ N F B A) :
     S.worstCaseLoad = (by classical
-      exact (((Finset.univ : Finset (usr → Fin N)).sup S.broadcastLen : ℕ) : ℝ) / (F : ℝ)) := by
-  rfl
+      exact (((Finset.univ : Finset (usr → Fin N)).sup S.broadcastLen : ℕ) : ℝ) / (F : ℝ)) :=
+  by rfl
 
 /-- Worst-case normalized MACC load is nonnegative. -/
 theorem worstCaseLoad_nonneg (S : MACCScheme L K Γ N F B A) : 0 ≤ S.worstCaseLoad :=
@@ -122,6 +125,7 @@ theorem worstCaseLoad_eq_of_forall_eq (S : MACCScheme L K Γ N F B A) {B_len : �
   maxLoad_eq_of_forall S.pos_N F S.broadcastLen h
 
 /-- Memory-load realization predicate `(M, R)` for an MACC scheme. -/
+@[nolint defsWithUnderscore]
 def Realizes (S : MACCScheme L K Γ N F B A) (M R : ℝ) : Prop :=
   0 ≤ M ∧ (∀ x : X, (S.nodeCacheSize x : ℝ) ≤ M * (F : ℝ)) ∧ S.worstCaseLoad ≤ R
 
@@ -142,6 +146,7 @@ theorem Realizes.mono {S : MACCScheme L K Γ N F B A} {M M' R R' : ℝ}
     le_trans h.2.2 hR⟩
 
 /-- Casts the subpacketization index `F` of an MACC scheme along `F = F'`. -/
+@[nolint defsWithUnderscore]
 def castDiv {F' : ℕ} (hF : F = F') (S : MACCScheme L K Γ N F B A) :
     MACCScheme L K Γ N F' B A := hF ▸ S
 
@@ -150,6 +155,7 @@ theorem Realizes.castDiv {F' : ℕ} (hF : F = F') {S : MACCScheme L K Γ N F B A
     (h : S.Realizes M R) : (S.castDiv hF).Realizes M R := by subst hF; exact h
 
 /-- Transports an MACC scheme along an equivalence of packet alphabets. -/
+@[nolint defsWithUnderscore]
 def mapAlphabet {A' : Type*} (eA : A ≃ A') (S : MACCScheme L K Γ N F B A) :
     MACCScheme L K Γ N F B A' where
   card_nodes := S.card_nodes; card_users := S.card_users; pos_K := S.pos_K; pos_N := S.pos_N
@@ -169,6 +175,7 @@ theorem Realizes.mapAlphabet {A' : Type*} (eA : A ≃ A') {S : MACCScheme L K Γ
 end MACCScheme
 
 /-- Exact achievability of `(M, R)` for an MACC system with topology `B : usr → Finset X`. -/
+@[nolint defsWithUnderscore]
 def IsExactMACCAchievable (L K Γ N : ℕ) {X usr : Type*} [Fintype X] [Fintype usr]
     (B : usr → Finset X) (M R : ℝ) : Prop :=
   ∃ (F : ℕ) (A : Type) (_ : Fintype A) (_ : Nontrivial A)
@@ -181,6 +188,7 @@ def IsExactMACCAchievable (L K Γ N : ℕ) {X usr : Type*} [Fintype X] [Fintype 
         (S : MACCScheme L K Γ N F B A), S.Realizes M R := by rfl
 
 /-- Epsilon-achievability of `(M, R)` for an MACC system with topology `B : usr → Finset X`. -/
+@[nolint defsWithUnderscore]
 def IsMACCAchievable (L K Γ N : ℕ) {X usr : Type*} [Fintype X] [Fintype usr]
     (B : usr → Finset X) (M R : ℝ) : Prop :=
   0 ≤ M ∧ ∀ ε : ℝ, 0 < ε → IsExactMACCAchievable L K Γ N B M (R + ε)
@@ -224,12 +232,15 @@ theorem IsExactMACCAchievable.of_scheme {L K Γ N F : ℕ} {X usr : Type*} [Fint
 /-! ### 2. Three-array MACC schemes and Vandermonde MDS multicast compression -/
 
 /-- Node-placement array `C`, represented as an `F × Γ` boolean matrix. -/
+@[nolint defsWithUnderscore]
 abbrev NodePlacementArray (row X : Type*) := Matrix row X Bool
 
 /-- User-retrieve array `U`, represented as an `F × K` boolean matrix. -/
+@[nolint defsWithUnderscore]
 abbrev UserRetrieveArray (row usr : Type*) := Matrix row usr Bool
 
 /-- Induced user-retrieve array from node-placement array `C` and access topology `B`. -/
+@[nolint defsWithUnderscore]
 def inducedRetrieveArray {row X usr : Type*} (C : NodePlacementArray row X)
     (B : usr → Finset X) : UserRetrieveArray row usr :=
   Matrix.of fun j u ↦ by classical exact decide (∃ x ∈ B u, C j x = true)
@@ -242,6 +253,7 @@ theorem inducedRetrieveArray_apply {row X usr : Type*} (C : NodePlacementArray r
 
 /-- Explicit `F`-division MACC scheme induced by a node-placement array `C` and a user-delivery
 array `Q` satisfying the Latin-star C3 condition. -/
+@[nolint defsWithUnderscore]
 noncomputable def maccSchemeOfThreeArrays {L K Γ N F S : ℕ} {row X usr : Type*}
     [Fintype row] [Fintype X] [Fintype usr] {B : usr → Finset X}
     (C : NodePlacementArray row X) (Q : Matrix row usr (PDAEntry (Fin S)))
@@ -379,6 +391,7 @@ private lemma mds_decode_eq {Fq I : Type*} [Field Fq] [Fintype I] [DecidableEq I
   ext i; by_cases hi : i ∈ known <;> simp [hi, hunk]
 
 /-- Vandermonde MDS linear-multicast compression construction over a finite field `Fq`. -/
+@[nolint defsWithUnderscore]
 noncomputable def maccSchemeOfMDSCompression {L K Γ N F s' : ℕ} {row X usr I Fq : Type*}
     [Fintype row] [Fintype X] [Fintype usr] [Fintype I] [DecidableEq I] [Field Fq]
     {B : usr → Finset X} (C : NodePlacementArray row X)
@@ -479,6 +492,7 @@ private lemma finComb_card_sigma {m : ℕ} (F w g : Fin m → ℕ) :
   simp [Fintype.card_sigma, Fintype.card_prod, mul_assoc]
 
 /-- Finite `ℕ`-weighted multi-point product MACC scheme over `(i : Fin m)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def MACCScheme.finComb {L K Γ N m : ℕ} {X usr : Type*} [Fintype X] [Fintype usr]
     {B : usr → Finset X} {A : Type*} (hm : 1 ≤ m) {F : Fin m → ℕ}
     (S : ∀ i : Fin m, MACCScheme L K Γ N (F i) B A) (w : Fin m → ℕ)
@@ -585,6 +599,7 @@ theorem MACCScheme.finComb_realizes {L K Γ N m : ℕ} {X usr : Type*} [Fintype 
             ((S i).broadcastLen_div_le_worstCaseLoad d |>.trans (hS i).2.2)⟩
 
 /-- Explicit `b * F₁ * F₂`-division rational convex combination of two MACC schemes. -/
+@[nolint defsWithUnderscore]
 noncomputable def MACCScheme.ratConvexComb {L K Γ N F₁ F₂ : ℕ} {X usr : Type*} [Fintype X]
     [Fintype usr] {B : usr → Finset X} {A : Type*}
     (S₁ : MACCScheme L K Γ N F₁ B A) (S₂ : MACCScheme L K Γ N F₂ B A)
@@ -748,6 +763,7 @@ theorem isMACCAchievable_of_mem_convexHull {L K Γ N m : ℕ} {X usr : Type*} [F
     ((MACCScheme.finComb_realizes hm S w hw_pos hS).mono hM_le hR_le)
 
 /-- Trivial `1`-division zero-memory MACC scheme broadcasting `min K N` uncoded packets. -/
+@[nolint defsWithUnderscore]
 noncomputable def trivialZeroMemMACCScheme (L K Γ N : ℕ) {X usr : Type*} [Fintype X]
     [Fintype usr] (B : usr → Finset X) (hΓ : Fintype.card X = Γ) (hK : Fintype.card usr = K)
     (hK_pos : 0 < K) (hN_pos : 0 < N) (hB : ∀ u : usr, #(B u) = L) (A : Type*) :

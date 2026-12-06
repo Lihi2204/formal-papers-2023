@@ -27,14 +27,14 @@ finitely generated groups and soficity via the odd-degree edge-selection SFT cov
 
 ## Main declarations
 
-* `Papers.«arxiv-2304.07582».twoPointSubshift`,
-  `Papers.«arxiv-2304.07582».natCard_twoPointSubshift`,
-  `Papers.«arxiv-2304.07582».admissibleBlocks_twoPointSubshift_card`,
-  `Papers.«arxiv-2304.07582».twoPointSubshift_isOfFiniteType`.
-* `Papers.«arxiv-2304.07582».evenShift`, `Papers.«arxiv-2304.07582».not_evenShift_isOfFiniteType`,
-  `Papers.«arxiv-2304.07582».evenCoverShift`, `Papers.«arxiv-2304.07582».evenShift_isSofic`,
-  `Papers.«arxiv-2304.07582».evenCoverShift_isOfFiniteType`,
-  `Papers.«arxiv-2304.07582».isFactorMap_evenCoverShift`.
+* `Papers.arxiv_2304_07582.twoPointSubshift`,
+  `Papers.arxiv_2304_07582.natCard_twoPointSubshift`,
+  `Papers.arxiv_2304_07582.admissibleBlocks_twoPointSubshift_card`,
+  `Papers.arxiv_2304_07582.twoPointSubshift_isOfFiniteType`.
+* `Papers.arxiv_2304_07582.evenShift`, `Papers.arxiv_2304_07582.not_evenShift_isOfFiniteType`,
+  `Papers.arxiv_2304_07582.evenCoverShift`, `Papers.arxiv_2304_07582.evenShift_isSofic`,
+  `Papers.arxiv_2304_07582.evenCoverShift_isOfFiniteType`,
+  `Papers.arxiv_2304_07582.isFactorMap_evenCoverShift`.
 
 ## Source correspondence
 

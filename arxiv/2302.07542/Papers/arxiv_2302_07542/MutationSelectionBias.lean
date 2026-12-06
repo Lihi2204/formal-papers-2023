@@ -51,7 +51,7 @@ This module formalizes Section 5.1 of Kaj, Mugal, and Müller (`arXiv:2302.07542
   fixation bias formulas (`eq:eta_two_types`, lines 1206–1213).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2302_07542
 

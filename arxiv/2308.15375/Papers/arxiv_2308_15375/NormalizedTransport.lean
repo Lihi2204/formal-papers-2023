@@ -77,21 +77,21 @@ Equations and POD-Petrov-Galerkin Projection of the Normalized Boltzmann Transpo
 ## Source correspondence
 
 - `jmc-dya-nbte-podpg-Arxiv.tex` (`arXiv:2308.15375v1`):
-  - Section 2 (`\label{sec:trt}`, lines 283–328): `\label{bte_mg}` (`SatisfiesMultigroupBTE`),
-    `\label{bte_bc}` (`SatisfiesBTEInflowBC`), `\label{bte_ic}` (`SatisfiesBTEIC`),
-    `\label{meb}` (`SatisfiesMEB`, `satisfiesMEB_deriv_eq_sum_zerothMoment`),
-    `\label{meb_ic}` (`SatisfiesMEBIC`).
-  - Section 3 (`\label{sec:nbte}`, lines 334–375), Section 4 (`\label{nbte-o-form}`, lines
-    535–542), and Section 5 (`\label{nbte-alt}`, lines 831–836): `\label{phi}` (`zerothMoment`),
-    `\label{n-intensity}` (`normalizedIntensity`, `integral_normalizedIntensity_eq_one`),
-    `\label{eq:nbte}` (`modifiedOpacity`, `scaledPlanckGroup`, `SatisfiesMultigroupNBTE`,
+  - Section 2 (lines 283–328): Eq. (1) (`SatisfiesMultigroupBTE`),
+    Eq. (2) (`SatisfiesBTEInflowBC`), Eq. (3) (`SatisfiesBTEIC`),
+    Eq. (4) (`SatisfiesMEB`, `satisfiesMEB_deriv_eq_sum_zerothMoment`),
+    Eq. (5) (`SatisfiesMEBIC`).
+  - Section 3 (lines 334–375), Section 4 (Eq. (35), lines
+    535–542), and Section 5 (Eq. (63), lines 831–836): Eq. (7) (`zerothMoment`),
+    Eq. (8) (`normalizedIntensity`, `integral_normalizedIntensity_eq_one`),
+    Eq. (9) (`modifiedOpacity`, `scaledPlanckGroup`, `SatisfiesMultigroupNBTE`,
     `conservativeNBTE_iff_nbte_at`,
     `satisfiesMultigroupBTE_iff_multigroupNBTE_normalizedIntensity`),
-    `\label{nbte_bc}` (`SatisfiesNBTEInflowBC`,
+    Eq. (12) (`SatisfiesNBTEInflowBC`,
     `satisfiesBTEInflowBC_iff_nbteInflowBC_normalizedIntensity`),
-    `\label{nbte_ic}` (`SatisfiesNBTEIC`, `satisfiesBTEIC_iff_nbteIC_normalizedIntensity`),
-    `\label{nbte-o-form}` (`nbteTransportOp`, `nbteSource`,
-    `satisfiesMultigroupNBTE_iff_operator_form`), `\label{nbte-alt}` (`SatisfiesConservativeNBTE`,
+    Eq. (14) (`SatisfiesNBTEIC`, `satisfiesBTEIC_iff_nbteIC_normalizedIntensity`),
+    Eq. (35) (`nbteTransportOp`, `nbteSource`,
+    `satisfiesMultigroupNBTE_iff_operator_form`), Eq. (63) (`SatisfiesConservativeNBTE`,
     `satisfiesConservativeNBTE_iff_multigroupNBTE`).
 
 ## Source notes
@@ -99,7 +99,7 @@ Equations and POD-Petrov-Galerkin Projection of the Normalized Boltzmann Transpo
 None.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 namespace Papers.arxiv_2308_15375
@@ -264,7 +264,7 @@ def zerothMoment (I_g : EuclideanSpace ℝ (Fin 3) → KineticTransport.UnitSphe
 /-- Unfolding lemma for `zerothMoment`. -/
 theorem zerothMoment_def (I_g : EuclideanSpace ℝ (Fin 3) → KineticTransport.UnitSphere 3 → ℝ → ℝ)
     (r : EuclideanSpace ℝ (Fin 3)) (t : ℝ) :
-    zerothMoment I_g r t = ∫ Ω, I_g r Ω t ∂(KineticTransport.sphereMeasure 3) := rfl
+    zerothMoment I_g r t = ∫ Ω, I_g r Ω t ∂(KineticTransport.sphereMeasure 3) := by rfl
 
 private lemma sphereMeasure_univ_real :
     (KineticTransport.sphereMeasure 3).real Set.univ = 4 * Real.pi := by
@@ -305,7 +305,7 @@ def normalizedIntensity (I_g : EuclideanSpace ℝ (Fin 3) → KineticTransport.U
 theorem normalizedIntensity_def
     (I_g : EuclideanSpace ℝ (Fin 3) → KineticTransport.UnitSphere 3 → ℝ → ℝ)
     (r : EuclideanSpace ℝ (Fin 3)) (Ω : KineticTransport.UnitSphere 3) (t : ℝ) :
-    normalizedIntensity I_g r Ω t = I_g r Ω t / zerothMoment I_g r t := rfl
+    normalizedIntensity I_g r Ω t = I_g r Ω t / zerothMoment I_g r t := by rfl
 
 /-- Reconstruction `ϕ_g(r, t) * Ī_g(r, Ω, t) = I_g(r, Ω, t)` whenever `ϕ_g(r, t) ≠ 0`. -/
 theorem zerothMoment_mul_normalizedIntensity
@@ -354,7 +354,7 @@ theorem modifiedOpacity_def (c : ℝ) (ϰ_g : ℝ → ℝ) (T : EuclideanSpace �
     (r : EuclideanSpace ℝ (Fin 3)) (Ω : KineticTransport.UnitSphere 3) (t : ℝ) :
     modifiedOpacity c ϰ_g T φ_g r Ω t =
       ϰ_g (T r t) + (1 / c) * deriv (fun s ↦ Real.log (φ_g r s)) t +
-        advectiveDeriv (fun x ↦ Real.log (φ_g x t)) r Ω := rfl
+        advectiveDeriv (fun x ↦ Real.log (φ_g x t)) r Ω := by rfl
 
 /-- Scaled Planckian function in the NBTE:
 `B̄_g(T, ϕ_g) = B_g(T(r, t)) / ϕ_g(r, t)`. -/
@@ -367,7 +367,7 @@ def scaledPlanckGroup (B_g : ℝ → ℝ) (T : EuclideanSpace ℝ (Fin 3) → �
 theorem scaledPlanckGroup_def (B_g : ℝ → ℝ) (T : EuclideanSpace ℝ (Fin 3) → ℝ → ℝ)
     (φ_g : EuclideanSpace ℝ (Fin 3) → ℝ → ℝ)
     (r : EuclideanSpace ℝ (Fin 3)) (t : ℝ) :
-    scaledPlanckGroup B_g T φ_g r t = B_g (T r t) / φ_g r t := rfl
+    scaledPlanckGroup B_g T φ_g r t = B_g (T r t) / φ_g r t := by rfl
 
 /-- Spatial streaming + modified-absorption operator `L̄_g[T, ϕ_g]` in the operator form of the
 NBTE: `(L̄_g Ī_g)(r, Ω, t) = Ω · ∇Ī_g + ϰ̂_g Ī_g`. -/
@@ -385,7 +385,7 @@ theorem nbteTransportOp_def (c : ℝ) (ϰ_g : ℝ → ℝ) (T : EuclideanSpace �
     (r : EuclideanSpace ℝ (Fin 3)) (Ω : KineticTransport.UnitSphere 3) (t : ℝ) :
     nbteTransportOp c ϰ_g T φ_g Ibar_g r Ω t =
       advectiveDeriv (fun x ↦ Ibar_g x Ω t) r Ω +
-        modifiedOpacity c ϰ_g T φ_g r Ω t * Ibar_g r Ω t := rfl
+        modifiedOpacity c ϰ_g T φ_g r Ω t * Ibar_g r Ω t := by rfl
 
 /-- Scaled Planckian emission source `q̄_g(T, ϕ_g) = ϰ_g(T) B̄_g(T, ϕ_g)`. -/
 def nbteSource (ϰ_g B_g : ℝ → ℝ) (T : EuclideanSpace ℝ (Fin 3) → ℝ → ℝ)
@@ -397,7 +397,7 @@ def nbteSource (ϰ_g B_g : ℝ → ℝ) (T : EuclideanSpace ℝ (Fin 3) → ℝ 
 theorem nbteSource_def (ϰ_g B_g : ℝ → ℝ) (T : EuclideanSpace ℝ (Fin 3) → ℝ → ℝ)
     (φ_g : EuclideanSpace ℝ (Fin 3) → ℝ → ℝ)
     (r : EuclideanSpace ℝ (Fin 3)) (t : ℝ) :
-    nbteSource ϰ_g B_g T φ_g r t = ϰ_g (T r t) * scaledPlanckGroup B_g T φ_g r t := rfl
+    nbteSource ϰ_g B_g T φ_g r t = ϰ_g (T r t) * scaledPlanckGroup B_g T φ_g r t := by rfl
 
 /-- Classical PDE predicate for the continuous multigroup NBTE:
 `(1/c) ∂_t Ī_g + Ω · ∇Ī_g + ϰ̂_g Ī_g = ϰ_g B̄_g`. -/
@@ -569,8 +569,8 @@ private lemma deriv_log_comp_at {f : ℝ → ℝ} {t : ℝ}
     exact (Real.hasDerivAt_log hf0).comp t hf.hasDerivAt
   exact h.deriv
 
-/-- Pointwise equivalence between the conservative product form `\eqref{nbte-alt}` and the
-normalized NBTE `\eqref{eq:nbte}` at `(r, Ω, t)` whenever `φ_g r t ≠ 0` and all factors are
+/-- Pointwise equivalence between the conservative product form Eq. (63) and the
+normalized NBTE Eq. (9) at `(r, Ω, t)` whenever `φ_g r t ≠ 0` and all factors are
 differentiable at `(r, t)`. -/
 theorem conservativeNBTE_iff_nbte_at {c : ℝ}
     {Ibar_g : EuclideanSpace ℝ (Fin 3) → KineticTransport.UnitSphere 3 → ℝ → ℝ}
@@ -1229,5 +1229,10 @@ theorem exists_nontrivial_multigroupBTE_nbte_solution :
     exact hnorm1.ne'
 
 end NontrivialWitness
+
+attribute [nolint defsWithUnderscore] SatisfiesMultigroupBTE SatisfiesBTEInflowBC SatisfiesBTEIC
+  SatisfiesMEB SatisfiesMEBIC zerothMoment normalizedIntensity modifiedOpacity scaledPlanckGroup
+  nbteTransportOp nbteSource SatisfiesMultigroupNBTE SatisfiesConservativeNBTE SatisfiesNBTEInflowBC
+  SatisfiesNBTEIC
 
 end Papers.arxiv_2308_15375

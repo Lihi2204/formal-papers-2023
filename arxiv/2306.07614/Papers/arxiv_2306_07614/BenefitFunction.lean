@@ -76,6 +76,7 @@ private lemma lowerSemicontinuous_add_coe {E : Type*} [TopologicalSpace E]
 section BenefitAndLemmas
 /-- Auxiliary benefit function Eq. (3.3):
 `H(u, v, w) = L(u) + ((α₁ + α₂)/2) ‖u - v‖² + (α₂/2) ‖v - w‖²`. -/
+@[nolint defsWithUnderscore]
 def benefitFun {Z : Type*} [SeminormedAddCommGroup Z]
     (L : Z → EReal) (α₁ α₂ : ℝ) (p : ThreeStepSpace Z) : EReal :=
   L (threeStepFst p) + (((α₁ + α₂) / 2 * ‖threeStepFst p - threeStepSnd p‖ ^ 2 +
@@ -409,6 +410,7 @@ theorem tiBPALM_lemma31 {f : X → EReal} {Q : TwoBlockSpace X Y → ℝ} {g : Y
     ⟨H_inf, hhReal_lim, hH_lim, hLReal_lim, hL_lim⟩, hsumm, hdiff_lim⟩
 
 /-- Block subgradient `s_{k+1} ∈ ∂L(x_{k+1}, y_{k+1})` from Eqs. (3.18)–(3.19) of Lemma 3.2. -/
+@[nolint defsWithUnderscore]
 def tiBPALMBlockSubgrad (Q : TwoBlockSpace X Y → ℝ) (φ₁ : X → ℝ) (φ₂ : Y → ℝ)
     (α₁k β₁k α₂k β₂k : ℕ → ℝ) (x : ℕ → X) (y : ℕ → Y) (k : ℕ) : TwoBlockSpace X Y :=
   let sx := seqExt (x 0) (x 0) x; let sy := seqExt (y 0) (y 0) y
@@ -438,6 +440,7 @@ theorem tiBPALMBlockSubgrad_def (Q : TwoBlockSpace X Y → ℝ) (φ₁ : X → �
         β₂k k • (seqExt (y 0) (y 0) y (k + 1) - seqExt (y 0) (y 0) y k)) := by rfl
 
 /-- Benefit-function subgradient `w_{k+1} ∈ ∂H(z_{k+1}, z_k, z_{k-1})` from Eq. (3.13). -/
+@[nolint defsWithUnderscore]
 def tiBPALMSubgradSeq (Q : TwoBlockSpace X Y → ℝ) (φ₁ : X → ℝ) (φ₂ : Y → ℝ)
     (α₁ α₂ : ℝ) (α₁k β₁k α₂k β₂k : ℕ → ℝ) (x : ℕ → X) (y : ℕ → Y) (k : ℕ) :
     ThreeStepSpace (TwoBlockSpace X Y) :=

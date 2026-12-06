@@ -32,7 +32,7 @@ import Mathlib.Topology.ContinuousMap.StoneWeierstrass
 # Moment Formulation and Semidefinite Programming Relaxations for Invariant Measures
 
 This module formalizes Section 2.2 (and the extended relaxation of Section 3) of Bramburger and
-Fantuzzi (`arXiv:2308.15318v1`), reducing the search for invariant Borel probability measures of a
+Fantuzzi (`arXiv:2308.15318v2`), reducing the search for invariant Borel probability measures of a
 discrete-time polynomial dynamical system on a compact basic semialgebraic domain to an
 infinite-dimensional moment linear program (`MeasureLP`) and a hierarchy of finite-dimensional
 semidefinite programming relaxations (`MeasureSDP` and `MeasureSDPExtended`):
@@ -80,15 +80,17 @@ structure PolyMapData (n d : ℕ) where
   /-- Positivity `1 ≤ d` of the degree bound. -/
   d_pos : 1 ≤ d
 
+attribute [nolint defsWithUnderscore] PolyMapData.comps
+
 /-- Pointwise evaluation map `x ↦ (f₁(x), …, fₙ(x))` induced by `F : PolyMapData n d`. -/
+@[nolint defsWithUnderscore]
 def PolyMapData.evalMap {n d : ℕ} (F : PolyMapData n d) (x : Fin n → ℝ) : Fin n → ℝ :=
   fun i ↦ eval x (F.comps i)
 
 /-- Explicit definitional formula for `PolyMapData.evalMap`. -/
 theorem PolyMapData.evalMap_def {n d : ℕ} (F : PolyMapData n d) :
-    F.evalMap = fun x i ↦ eval x (F.comps i) := by
-  unfold PolyMapData.evalMap
-  rfl
+    F.evalMap = fun x i ↦ eval x (F.comps i) :=
+  by rfl
 
 /-- Coordinate evaluation of `PolyMapData.evalMap`. -/
 @[simp, grind =] lemma PolyMapData.evalMap_apply {n d : ℕ} (F : PolyMapData n d)
@@ -107,21 +109,21 @@ theorem PolyMapData.measurable_evalMap {n d : ℕ} (F : PolyMapData n d) :
   F.continuous_evalMap.measurable
 
 /-- Algebraic Koopman pullback `p ↦ p ∘ f` on `MvPolynomial (Fin n) ℝ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def PolyMapData.pullbackPoly {n d : ℕ} (F : PolyMapData n d)
     (p : MvPolynomial (Fin n) ℝ) : MvPolynomial (Fin n) ℝ :=
   bind₁ F.comps p
 
 /-- Explicit definitional formula for `PolyMapData.pullbackPoly`. -/
 theorem PolyMapData.pullbackPoly_def {n d : ℕ} (F : PolyMapData n d)
-    (p : MvPolynomial (Fin n) ℝ) : F.pullbackPoly p = bind₁ F.comps p := by
-  unfold PolyMapData.pullbackPoly
-  rfl
+    (p : MvPolynomial (Fin n) ℝ) : F.pullbackPoly p = bind₁ F.comps p :=
+  by rfl
 
 /-- Evaluating `F.pullbackPoly p` at `x` equals evaluating `p` at `F.evalMap x`. -/
 theorem PolyMapData.eval_pullbackPoly {n d : ℕ} (F : PolyMapData n d)
     (x : Fin n → ℝ) (p : MvPolynomial (Fin n) ℝ) :
     eval x (F.pullbackPoly p) = eval (F.evalMap x) p := by
-  rw [pullbackPoly_def, ← aeval_eq_eval, aeval_bind₁, aeval_eq_eval]
+  rw [PolyMapData.pullbackPoly_def F, ← aeval_eq_eval, aeval_bind₁, aeval_eq_eval]
   rfl
 
 private lemma totalDegree_finset_sum_le {ι σ : Type*} (s : Finset ι)
@@ -168,7 +170,11 @@ structure SemialgebraicArchimedeanData (n d J : ℕ) where
     ((R : MvPolynomial (Fin n) ℝ) ^ 2 - ∑ i : Fin n, X i ^ 2) ∈
       AddSubmonoid.quadraticModuleClosure (Set.range sigma)
 
+attribute [nolint defsWithUnderscore]
+  SemialgebraicArchimedeanData.sigma SemialgebraicArchimedeanData.R
+
 /-- Basic closed semialgebraic domain `{x ∈ ℝⁿ | ∀ j, 0 ≤ σⱼ(x)}` cut out by `S`. -/
+@[nolint defsWithUnderscore]
 def SemialgebraicArchimedeanData.domain {n d J : ℕ}
     (S : SemialgebraicArchimedeanData n d J) : Set (Fin n → ℝ) :=
   basicClosedSet (Set.range S.sigma)
@@ -176,9 +182,8 @@ def SemialgebraicArchimedeanData.domain {n d J : ℕ}
 /-- Explicit definitional formula for `SemialgebraicArchimedeanData.domain`. -/
 theorem SemialgebraicArchimedeanData.domain_def {n d J : ℕ}
     (S : SemialgebraicArchimedeanData n d J) :
-    S.domain = basicClosedSet (Set.range S.sigma) := by
-  unfold SemialgebraicArchimedeanData.domain
-  rfl
+    S.domain = basicClosedSet (Set.range S.sigma) :=
+  by rfl
 
 /-- Membership characterization for `SemialgebraicArchimedeanData.domain`. -/
 @[simp, grind =] lemma SemialgebraicArchimedeanData.mem_domain_iff {n d J : ℕ}
@@ -208,6 +213,7 @@ theorem SemialgebraicArchimedeanData.measurableSet_domain {n d J : ℕ}
   S.isClosed_domain.measurableSet
 
 /-- Extended generator family `(σ₀, σ₁, …, σ_J)` with `σ₀ = 1` and `σ_{j+1} = S.sigma j`. -/
+@[nolint defsWithUnderscore]
 noncomputable def SemialgebraicArchimedeanData.sigmaExt {n d J : ℕ}
     (S : SemialgebraicArchimedeanData n d J) : Fin (J + 1) → MvPolynomial (Fin n) ℝ :=
   Fin.cases 1 S.sigma
@@ -249,6 +255,7 @@ end DomainAndDynamics
 section MomentInvariance
 
 /-- The `α`-th monomial moment `y_α = ∫ x, ∏ i, x i ^ α i ∂μ` of a measure `μ` on `ℝⁿ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def measureMoment {n : ℕ} (μ : Measure (Fin n → ℝ)) (α : Fin n →₀ ℕ) : ℝ :=
   ∫ x, ∏ i, x i ^ α i ∂μ
 
@@ -267,6 +274,7 @@ theorem measureMoment_eq_integral_monomial {n : ℕ} (μ : Measure (Fin n → �
   rw [eval_monomial, one_mul, Finsupp.prod_fintype _ _ (fun _ ↦ pow_zero _)]
 
 /-- Riesz linear functional `MvPolynomial (Fin n) ℝ →ₗ[ℝ] ℝ` sending `monomial α 1 ↦ y α`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rieszFunctional {n : ℕ} (y : (Fin n →₀ ℕ) → ℝ) :
     MvPolynomial (Fin n) ℝ →ₗ[ℝ] ℝ :=
   (Finsupp.linearCombination ℝ y).comp
@@ -322,6 +330,7 @@ private lemma rieszFunctional_measureMoment_eq_integral {n : ℕ} {X : Set (Fin 
 
 /-- Infinite-dimensional linear moment invariance and probability normalization equations
 `𝒜 y = 0` and `y₀ = 1`. -/
+@[nolint defsWithUnderscore]
 def MomentInvarianceSystem {n d : ℕ} (F : PolyMapData n d) (y : (Fin n →₀ ℕ) → ℝ) : Prop :=
   y 0 = 1 ∧ ∀ α : Fin n →₀ ℕ,
     rieszFunctional y (F.pullbackPoly (monomial α 1) - monomial α 1) = 0
@@ -330,9 +339,8 @@ def MomentInvarianceSystem {n d : ℕ} (F : PolyMapData n d) (y : (Fin n →₀ 
 theorem momentInvarianceSystem_def {n d : ℕ} (F : PolyMapData n d) (y : (Fin n →₀ ℕ) → ℝ) :
     MomentInvarianceSystem F y =
       (y 0 = 1 ∧ ∀ α : Fin n →₀ ℕ,
-        rieszFunctional y (F.pullbackPoly (monomial α 1) - monomial α 1) = 0) := by
-  unfold MomentInvarianceSystem
-  rfl
+        rieszFunctional y (F.pullbackPoly (monomial α 1) - monomial α 1) = 0) :=
+  by rfl
 
 /-- Characterization of `MomentInvarianceSystem`. -/
 @[simp, grind =] theorem momentInvarianceSystem_iff {n d : ℕ} {F : PolyMapData n d}
@@ -485,6 +493,7 @@ section MeasureLPAndSDP
 
 /-- Feasibility of a Borel measure `μ` on `ℝⁿ` for the infinite-dimensional invariant-measure
 linear program `MeasureLP` on `X` under polynomial map `F`. -/
+@[nolint defsWithUnderscore]
 def MeasureLPFeasible {n d : ℕ} (X : Set (Fin n → ℝ)) (F : PolyMapData n d)
     (μ : Measure (Fin n → ℝ)) : Prop :=
   IsProbabilityMeasure μ ∧ μ Xᶜ = 0 ∧ MeasurePreserving F.evalMap μ μ
@@ -493,9 +502,8 @@ def MeasureLPFeasible {n d : ℕ} (X : Set (Fin n → ℝ)) (F : PolyMapData n d
 theorem measureLPFeasible_def {n d : ℕ} (X : Set (Fin n → ℝ)) (F : PolyMapData n d)
     (μ : Measure (Fin n → ℝ)) :
     MeasureLPFeasible X F μ =
-      (IsProbabilityMeasure μ ∧ μ Xᶜ = 0 ∧ MeasurePreserving F.evalMap μ μ) := by
-  unfold MeasureLPFeasible
-  rfl
+      (IsProbabilityMeasure μ ∧ μ Xᶜ = 0 ∧ MeasurePreserving F.evalMap μ μ) :=
+  by rfl
 
 /-- Characterization of `MeasureLPFeasible`. -/
 @[simp, grind =] theorem measureLPFeasible_iff {n d : ℕ} {X : Set (Fin n → ℝ)}
@@ -505,6 +513,7 @@ theorem measureLPFeasible_def {n d : ℕ} (X : Set (Fin n → ℝ)) (F : PolyMap
   Iff.rfl
 
 /-- Optimality of `μ` for `MeasureLP` with moment objective `cost`. -/
+@[nolint defsWithUnderscore]
 def IsMeasureLPOptimal {n d : ℕ} (X : Set (Fin n → ℝ)) (F : PolyMapData n d)
     (cost : ((Fin n →₀ ℕ) → ℝ) → ℝ) (μ : Measure (Fin n → ℝ)) : Prop :=
   MeasureLPFeasible X F μ ∧
@@ -515,9 +524,8 @@ theorem isMeasureLPOptimal_def {n d : ℕ} (X : Set (Fin n → ℝ)) (F : PolyMa
     (cost : ((Fin n →₀ ℕ) → ℝ) → ℝ) (μ : Measure (Fin n → ℝ)) :
     IsMeasureLPOptimal X F cost μ =
       (MeasureLPFeasible X F μ ∧
-        ∀ ν, MeasureLPFeasible X F ν → cost (measureMoment μ) ≤ cost (measureMoment ν)) := by
-  unfold IsMeasureLPOptimal
-  rfl
+        ∀ ν, MeasureLPFeasible X F ν → cost (measureMoment μ) ≤ cost (measureMoment ν)) :=
+  by rfl
 
 /-- Characterization of `IsMeasureLPOptimal`. -/
 @[simp, grind =] theorem isMeasureLPOptimal_iff {n d : ℕ} {X : Set (Fin n → ℝ)}
@@ -529,6 +537,7 @@ theorem isMeasureLPOptimal_def {n d : ℕ} (X : Set (Fin n → ℝ)) (F : PolyMa
 
 /-- Truncated Riesz linear functional `MvPolynomial (Fin n) ℝ →ₗ[ℝ] ℝ` extending a finite moment
 vector `y : BoundedDegreeIndex (Fin n) m → ℝ` by `0` on monomials of degree `> m`. -/
+@[nolint defsWithUnderscore]
 noncomputable def truncatedRieszFunctional {n m : ℕ}
     (y : BoundedDegreeIndex (Fin n) m → ℝ) : MvPolynomial (Fin n) ℝ →ₗ[ℝ] ℝ :=
   rieszFunctional fun α : Fin n →₀ ℕ ↦ if h : α.degree ≤ m then y ⟨α, h⟩ else 0
@@ -560,6 +569,7 @@ theorem truncatedRieszFunctional_monomial_of_gt {n m : ℕ}
 
 /-- Truncated moment invariance matrix `A_k` of size `binom(n+k, k) × binom(n+dk, dk)`, whose
 `(α, β)`-entry is the coefficient of `X^β` in `f^*(X^α) - X^α`. -/
+@[nolint defsWithUnderscore]
 noncomputable def invarianceMatrix {n d : ℕ} (F : PolyMapData n d) (k : ℕ) :
     Matrix (BoundedDegreeIndex (Fin n) k) (BoundedDegreeIndex (Fin n) (d * k)) ℝ :=
   Matrix.of fun α β ↦ (F.pullbackPoly (monomial α.1 1) - monomial α.1 1).coeff β.1
@@ -567,9 +577,8 @@ noncomputable def invarianceMatrix {n d : ℕ} (F : PolyMapData n d) (k : ℕ) :
 /-- Explicit definitional formula for `invarianceMatrix`. -/
 theorem invarianceMatrix_def {n d : ℕ} (F : PolyMapData n d) (k : ℕ) :
     invarianceMatrix F k =
-      Matrix.of fun α β ↦ (F.pullbackPoly (monomial α.1 1) - monomial α.1 1).coeff β.1 := by
-  unfold invarianceMatrix
-  rfl
+      Matrix.of fun α β ↦ (F.pullbackPoly (monomial α.1 1) - monomial α.1 1).coeff β.1 :=
+  by rfl
 
 /-- Entry `(α, β)` of `invarianceMatrix F k`. -/
 @[simp, grind =] lemma invarianceMatrix_apply {n d : ℕ} (F : PolyMapData n d) (k : ℕ)
@@ -616,6 +625,7 @@ theorem invarianceMatrix_mulVec_apply {n d : ℕ} (F : PolyMapData n d) (k : ℕ
 
 /-- Zero-padded invariance matrix `A_{kℓ}` of size `binom(n+k, k) × binom(n+ℓ, ℓ)` agreeing with
 `A_k` on columns `|β| ≤ d * k` and vanishing on columns `|β| > d * k`. -/
+@[nolint defsWithUnderscore]
 noncomputable def extendedInvarianceMatrix {n d : ℕ} (F : PolyMapData n d) (k l : ℕ) :
     Matrix (BoundedDegreeIndex (Fin n) k) (BoundedDegreeIndex (Fin n) l) ℝ :=
   Matrix.of fun α β ↦ if h : β.1.degree ≤ d * k then invarianceMatrix F k α ⟨β.1, h⟩ else 0
@@ -624,9 +634,8 @@ noncomputable def extendedInvarianceMatrix {n d : ℕ} (F : PolyMapData n d) (k 
 theorem extendedInvarianceMatrix_def {n d : ℕ} (F : PolyMapData n d) (k l : ℕ) :
     extendedInvarianceMatrix F k l =
       Matrix.of fun α β ↦
-        if h : β.1.degree ≤ d * k then invarianceMatrix F k α ⟨β.1, h⟩ else 0 := by
-  unfold extendedInvarianceMatrix
-  rfl
+        if h : β.1.degree ≤ d * k then invarianceMatrix F k α ⟨β.1, h⟩ else 0 :=
+  by rfl
 
 /-- Entry `(α, β)` of `extendedInvarianceMatrix F k l`. -/
 @[simp, grind =] lemma extendedInvarianceMatrix_apply {n d : ℕ} (F : PolyMapData n d) (k l : ℕ)
@@ -662,6 +671,7 @@ theorem extendedInvarianceMatrix_mulVec_eq {n d : ℕ} (F : PolyMapData n d) {k 
 
 /-- Localizing moment matrix `M(σⱼ y)` of half-degree `⌊(m - deg σⱼ) / 2⌋` associated to the
 `j`-th extended generator `σⱼ = S.sigmaExt j` and truncated moment vector `y`. -/
+@[nolint defsWithUnderscore]
 noncomputable def localizingMomentMatrix {n d J : ℕ}
     (S : SemialgebraicArchimedeanData n d J) (m : ℕ)
     (y : BoundedDegreeIndex (Fin n) m → ℝ) (j : Fin (J + 1)) :
@@ -676,9 +686,8 @@ theorem localizingMomentMatrix_def {n d J : ℕ}
     (y : BoundedDegreeIndex (Fin n) m → ℝ) (j : Fin (J + 1)) :
     localizingMomentMatrix S m y j =
       momentMatrix ((m - (S.sigmaExt j).totalDegree) / 2)
-        ((truncatedRieszFunctional y).comp (LinearMap.mulLeft ℝ (S.sigmaExt j))) := by
-  unfold localizingMomentMatrix
-  rfl
+        ((truncatedRieszFunctional y).comp (LinearMap.mulLeft ℝ (S.sigmaExt j))) :=
+  by rfl
 
 /-- Entry `(α, β)` of `localizingMomentMatrix S m y j`. -/
 @[simp, grind =] lemma localizingMomentMatrix_apply {n d J : ℕ}
@@ -691,6 +700,7 @@ theorem localizingMomentMatrix_def {n d J : ℕ}
   simp
 
 /-- Feasibility for the order-`k` semidefinite relaxation `MeasureSDP`. -/
+@[nolint defsWithUnderscore]
 def MeasureSDPFeasible {n d J : ℕ} (S : SemialgebraicArchimedeanData n d J)
     (F : PolyMapData n d) (k : ℕ) (y : BoundedDegreeIndex (Fin n) (d * k) → ℝ) : Prop :=
   (invarianceMatrix F k).mulVec y = 0 ∧
@@ -703,9 +713,8 @@ theorem measureSDPFeasible_def {n d J : ℕ} (S : SemialgebraicArchimedeanData n
     MeasureSDPFeasible S F k y =
       ((invarianceMatrix F k).mulVec y = 0 ∧
         y ⟨0, Nat.zero_le _⟩ = 1 ∧
-        ∀ j : Fin (J + 1), (localizingMomentMatrix S (d * k) y j).PosSemidef) := by
-  unfold MeasureSDPFeasible
-  rfl
+        ∀ j : Fin (J + 1), (localizingMomentMatrix S (d * k) y j).PosSemidef) :=
+  by rfl
 
 /-- Characterization of `MeasureSDPFeasible`. -/
 @[simp, grind =] theorem measureSDPFeasible_iff {n d J : ℕ}
@@ -719,6 +728,7 @@ theorem measureSDPFeasible_def {n d J : ℕ} (S : SemialgebraicArchimedeanData n
 
 /-- Strict (Slater) feasibility for `MeasureSDP`, requiring strict positive definiteness of
 every localizing moment matrix `M(σⱼ y)`. -/
+@[nolint defsWithUnderscore]
 def MeasureSDPStrictlyFeasible {n d J : ℕ} (S : SemialgebraicArchimedeanData n d J)
     (F : PolyMapData n d) (k : ℕ) (y : BoundedDegreeIndex (Fin n) (d * k) → ℝ) : Prop :=
   (invarianceMatrix F k).mulVec y = 0 ∧
@@ -731,9 +741,8 @@ theorem measureSDPStrictlyFeasible_def {n d J : ℕ} (S : SemialgebraicArchimede
     MeasureSDPStrictlyFeasible S F k y =
       ((invarianceMatrix F k).mulVec y = 0 ∧
         y ⟨0, Nat.zero_le _⟩ = 1 ∧
-        ∀ j : Fin (J + 1), (localizingMomentMatrix S (d * k) y j).PosDef) := by
-  unfold MeasureSDPStrictlyFeasible
-  rfl
+        ∀ j : Fin (J + 1), (localizingMomentMatrix S (d * k) y j).PosDef) :=
+  by rfl
 
 /-- Characterization of `MeasureSDPStrictlyFeasible`. -/
 @[simp, grind =] theorem measureSDPStrictlyFeasible_iff {n d J : ℕ}
@@ -753,6 +762,7 @@ theorem MeasureSDPStrictlyFeasible.toFeasible {n d J : ℕ}
   ⟨hy.1, hy.2.1, fun j ↦ (hy.2.2 j).posSemidef⟩
 
 /-- Optimality of `y` for `MeasureSDP` with objective `cost`. -/
+@[nolint defsWithUnderscore]
 def IsMeasureSDPOptimal {n d J : ℕ} (S : SemialgebraicArchimedeanData n d J)
     (F : PolyMapData n d) (k : ℕ) (cost : (BoundedDegreeIndex (Fin n) (d * k) → ℝ) → ℝ)
     (y : BoundedDegreeIndex (Fin n) (d * k) → ℝ) : Prop :=
@@ -765,9 +775,8 @@ theorem isMeasureSDPOptimal_def {n d J : ℕ} (S : SemialgebraicArchimedeanData 
     (y : BoundedDegreeIndex (Fin n) (d * k) → ℝ) :
     IsMeasureSDPOptimal S F k cost y =
       (MeasureSDPFeasible S F k y ∧
-        ∀ z, MeasureSDPFeasible S F k z → cost y ≤ cost z) := by
-  unfold IsMeasureSDPOptimal
-  rfl
+        ∀ z, MeasureSDPFeasible S F k z → cost y ≤ cost z) :=
+  by rfl
 
 /-- Characterization of `IsMeasureSDPOptimal`. -/
 @[simp, grind =] theorem isMeasureSDPOptimal_iff {n d J : ℕ}
@@ -780,6 +789,7 @@ theorem isMeasureSDPOptimal_def {n d J : ℕ} (S : SemialgebraicArchimedeanData 
   Iff.rfl
 
 /-- Feasibility for the extended relaxation `MeasureSDPExtended` at degree pair `(k, ℓ)`. -/
+@[nolint defsWithUnderscore]
 def MeasureSDPExtendedFeasible {n d J : ℕ} (S : SemialgebraicArchimedeanData n d J)
     (F : PolyMapData n d) (k l : ℕ) (y : BoundedDegreeIndex (Fin n) l → ℝ) : Prop :=
   (extendedInvarianceMatrix F k l).mulVec y = 0 ∧
@@ -792,9 +802,8 @@ theorem measureSDPExtendedFeasible_def {n d J : ℕ} (S : SemialgebraicArchimede
     MeasureSDPExtendedFeasible S F k l y =
       ((extendedInvarianceMatrix F k l).mulVec y = 0 ∧
         y ⟨0, Nat.zero_le _⟩ = 1 ∧
-        ∀ j : Fin (J + 1), (localizingMomentMatrix S l y j).PosSemidef) := by
-  unfold MeasureSDPExtendedFeasible
-  rfl
+        ∀ j : Fin (J + 1), (localizingMomentMatrix S l y j).PosSemidef) :=
+  by rfl
 
 /-- Characterization of `MeasureSDPExtendedFeasible`. -/
 @[simp, grind =] theorem measureSDPExtendedFeasible_iff {n d J : ℕ}
@@ -807,6 +816,7 @@ theorem measureSDPExtendedFeasible_def {n d J : ℕ} (S : SemialgebraicArchimede
   Iff.rfl
 
 /-- Strict (Slater) feasibility for `MeasureSDPExtended`. -/
+@[nolint defsWithUnderscore]
 def MeasureSDPExtendedStrictlyFeasible {n d J : ℕ} (S : SemialgebraicArchimedeanData n d J)
     (F : PolyMapData n d) (k l : ℕ) (y : BoundedDegreeIndex (Fin n) l → ℝ) : Prop :=
   (extendedInvarianceMatrix F k l).mulVec y = 0 ∧
@@ -820,9 +830,8 @@ theorem measureSDPExtendedStrictlyFeasible_def {n d J : ℕ}
     MeasureSDPExtendedStrictlyFeasible S F k l y =
       ((extendedInvarianceMatrix F k l).mulVec y = 0 ∧
         y ⟨0, Nat.zero_le _⟩ = 1 ∧
-        ∀ j : Fin (J + 1), (localizingMomentMatrix S l y j).PosDef) := by
-  unfold MeasureSDPExtendedStrictlyFeasible
-  rfl
+        ∀ j : Fin (J + 1), (localizingMomentMatrix S l y j).PosDef) :=
+  by rfl
 
 /-- Characterization of `MeasureSDPExtendedStrictlyFeasible`. -/
 @[simp, grind =] theorem measureSDPExtendedStrictlyFeasible_iff {n d J : ℕ}
@@ -842,6 +851,7 @@ theorem MeasureSDPExtendedStrictlyFeasible.toFeasible {n d J : ℕ}
   ⟨hy.1, hy.2.1, fun j ↦ (hy.2.2 j).posSemidef⟩
 
 /-- Optimality of `y` for `MeasureSDPExtended` with objective `cost`. -/
+@[nolint defsWithUnderscore]
 def IsMeasureSDPExtendedOptimal {n d J : ℕ} (S : SemialgebraicArchimedeanData n d J)
     (F : PolyMapData n d) (k l : ℕ) (cost : (BoundedDegreeIndex (Fin n) l → ℝ) → ℝ)
     (y : BoundedDegreeIndex (Fin n) l → ℝ) : Prop :=
@@ -854,9 +864,8 @@ theorem isMeasureSDPExtendedOptimal_def {n d J : ℕ} (S : SemialgebraicArchimed
     (y : BoundedDegreeIndex (Fin n) l → ℝ) :
     IsMeasureSDPExtendedOptimal S F k l cost y =
       (MeasureSDPExtendedFeasible S F k l y ∧
-        ∀ z, MeasureSDPExtendedFeasible S F k l z → cost y ≤ cost z) := by
-  unfold IsMeasureSDPExtendedOptimal
-  rfl
+        ∀ z, MeasureSDPExtendedFeasible S F k l z → cost y ≤ cost z) :=
+  by rfl
 
 /-- Characterization of `IsMeasureSDPExtendedOptimal`. -/
 @[simp, grind =] theorem isMeasureSDPExtendedOptimal_iff {n d J : ℕ}
@@ -870,6 +879,7 @@ theorem isMeasureSDPExtendedOptimal_def {n d J : ℕ} (S : SemialgebraicArchimed
 
 /-- Truncation of a full moment sequence `y : (Fin n →₀ ℕ) → ℝ` to multi-indices of total degree
 at most `m`. -/
+@[nolint defsWithUnderscore]
 def truncateMoments {n : ℕ} (m : ℕ) (y : (Fin n →₀ ℕ) → ℝ) :
     BoundedDegreeIndex (Fin n) m → ℝ :=
   fun α ↦ y α.1
@@ -987,6 +997,7 @@ end MeasureLPAndSDP
 section ApproximateRecovery
 
 /-- Riesz linear functional `p ↦ ∫ x, eval x p ∂π` induced by a reference measure `π` on `ℝⁿ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def measureRieszFunctional {n : ℕ} (π : Measure (Fin n → ℝ)) :
     MvPolynomial (Fin n) ℝ →ₗ[ℝ] ℝ :=
   rieszFunctional (measureMoment π)
@@ -999,6 +1010,7 @@ theorem measureRieszFunctional_def {n : ℕ} (π : Measure (Fin n → ℝ)) :
 
 /-- Degree-`k` polynomial density `ρ_k(x) = p_k(x)ᵀ M_π⁻¹ y^k` reconstructing an approximate
 invariant density relative to a reference measure `π`. -/
+@[nolint defsWithUnderscore]
 noncomputable def recoveredDensityPoly {n k : ℕ} (π : Measure (Fin n → ℝ))
     (y : BoundedDegreeIndex (Fin n) k → ℝ) : MvPolynomial (Fin n) ℝ :=
   ∑ α : BoundedDegreeIndex (Fin n) k,
@@ -1023,6 +1035,7 @@ theorem eval_recoveredDensityPoly {n k : ℕ} (π : Measure (Fin n → ℝ))
   rw [map_mul, eval_C, eval_monomial_eq_monomialVec, mul_comm]
 
 /-- Recovered `π`-absolutely-continuous signed measure `μ_k(A) = ∫ x in A, ρ_k(x) ∂π`. -/
+@[nolint defsWithUnderscore]
 noncomputable def recoveredSignedMeasure {n k : ℕ} (π : Measure (Fin n → ℝ))
     (y : BoundedDegreeIndex (Fin n) k → ℝ) : SignedMeasure (Fin n → ℝ) :=
   π.withDensityᵥ fun x ↦ eval x (recoveredDensityPoly π y)

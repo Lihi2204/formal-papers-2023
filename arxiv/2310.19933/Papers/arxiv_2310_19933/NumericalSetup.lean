@@ -56,21 +56,24 @@ All declarations live in `namespace Papers.arxiv_2310_19933`:
   `ibInitialCellDensity_le_zero`, `isGreatest_ibInitialCellDensity`, `simYBar0`, `simA0`,
   `simInitialMde`, `simInitialEcm`, `simInitialCellDensity`, `simInitialRhoMax`,
   `two_thousand_le_simInitialRhoMax`, `simInitialRhoMax_pos`, `simInitialEcm_mem_Icc`,
-  `simProlifRandWalk_density_le_simInitialRhoMax`, and `simMde_nonneg_of_seq`.
+  `simProlifRandWalk_density_le_simInitialRhoMax`,
+  `simProlifRandWalk_unrescaled_density_le_simInitialRhoMax`, `simMde_nonneg_of_seq`, and
+  `simMde_rescaled_cfl_fails`.
 
 ## Source correspondence
 
 * `Arxiv_Final.tex` (`arXiv:2310.19933v2`):
   * Section 5.1.1 (rescaled lattice variables and coupled parameter schedule bridging
-    `\eqref{eq:scaledparam}` and `\eqref{eq:scaledpde_param}`): `rescaledIbTime`,
+    Eq. (3.1) and Eq. (4.1)): `rescaledIbTime`,
     `rescaledIbPopDensity`, `rescaledIbCellDensity`, `rescaledRandProb`, `rescaledHaptoScale`,
     `rescaledPhenoProb`, `rescaledParameters_continuum_bridge`.
   * Section 5.1.1 (simulation grid constants, quadratic model choices, and discrete stability
     across `ε ∈ {10⁻², 5 × 10⁻³, 10⁻³}`): `simTimeHorizon`, `simSpaceBound`, `simPhenoBound`,
     `simDeltaX`, `simDeltaY`, `simPhenoGridMax`, `simTau`, `simAlpha`, `simZeta`, `simPMin`,
     `simKappaM`, `simKappaE`, `simEMax`, `simHaptoSensitivity`, `simGrowthShape`,
-    `simMdeSecretion`, `simEpsilonSet`, `simParameters_admissible_for_all_eps`.
-  * Section 5.1.2 (`\label{def:icIB}`, Gaussian normalization, initial cell counts, spatial
+    `simMdeSecretion`, `simEpsilonSet`, `simParameters_admissible_for_all_eps`,
+    `simMde_rescaled_cfl_fails`.
+  * Section 5.1.2 (Eq. (5.4), Gaussian normalization, initial cell counts, spatial
     maximum at `i = 0`, and initial MDE/ECM profiles): `ibGaussianNormConst`,
     `ibGaussianNormConst_mul_integral`, `ibInitialProfileF`, `ibInitialCellCount`,
     `ibInitialCellDensity_le_zero`, `isGreatest_ibInitialCellDensity`, `simInitialRhoMax`,
@@ -78,8 +81,18 @@ All declarations live in `namespace Papers.arxiv_2310_19933`:
 
 ## Formalization Notes
 
-None for the numerical set-up, parameter schedule, and initial conditions formalized in this
-module.
+* Section 5.1.1 (`Arxiv_Final.tex`, lines 473–485, `arXiv:2310.19933v2`): the rescaled
+  time-grid remark `t_k ↦ t_k / ε = k * τ / ε` (line 473) introduces a clock-step `τ / ε`
+  in the unrescaled time variable, whereas the coupled parameter schedule
+  `(θ, η, β) = ((2 τ / Δx²) ε², (2 EMax τ / Δx²) ε, (2 τ / Δy²) ε²)` (line 482) and the
+  choice `τ = Δx² / 2` (line 485) satisfy Eq. (3.1)–(4.1)
+  with unrescaled IB time-step `τ`. Both `simTau / ε`
+  (`simProlifRandWalk_density_le_simInitialRhoMax`) and `simTau`
+  (`simProlifRandWalk_unrescaled_density_le_simInitialRhoMax`) satisfy the
+  cell-proliferation CFL condition `step * α ≤ 1` for `ε ∈ simEpsilonSet`, whereas for the
+  explicit-Euler MDE step `ibMdeStep` with `D_M = ε`, the unrescaled step `simTau` satisfies the
+  CFL bound `simTau * (2 * ε / Δx² + κ_M) ≤ 1` (`simMde_nonneg_of_seq`), while the rescaled
+  step `simTau / ε` violates it for every `ε > 0` (`simMde_rescaled_cfl_fails`).
 -/
 
 public section
@@ -656,6 +669,50 @@ theorem simMde_nonneg_of_seq {ε : ℝ} (hε : ε ∈ simEpsilonSet)
     (by simp only [simDeltaX_eq]; norm_num) (by simp only [simDeltaY_eq]; norm_num)
     simPhenoGridMax_mul_simDeltaY.le hadm.2.2.2.2.2.2 hn
     (fun i ↦ by rw [hM0, simInitialMde_apply]) hstep
+
+/-- End-to-end discrete nonnegativity and carrying-capacity preservation on the benchmark
+initial population density under spatially uniform ECM using the unrescaled IB time-step `simTau`
+(matching the clock of `simMde_nonneg_of_seq` and `rescaledParameters_continuum_bridge`) for
+every `ε ∈ simEpsilonSet` and step `k ∈ ℕ`. -/
+theorem simProlifRandWalk_unrescaled_density_le_simInitialRhoMax {ε : ℝ}
+    (hε : ε ∈ simEpsilonSet) (k : ℕ) :
+    let n0 := ibCellPopDensity simDeltaX simDeltaY
+      (ibInitialCellCount simPhenoBound simDeltaX simDeltaY simA0 simYBar0 ε)
+    let step := ibProlifRandWalkStep simTau simDeltaY
+      (rescaledRandProb simTau simDeltaX ε) (rescaledPhenoProb simTau simDeltaY ε)
+      simPhenoGridMax (phenotypeGrowthRate simAlpha (simInitialRhoMax ε) simGrowthShape)
+    (∀ i j, j ≤ simPhenoGridMax → 0 ≤ (step^[k] n0) i j) ∧
+      (∀ i, ibCellDensity simDeltaY simPhenoGridMax (step^[k] n0) i ≤ simInitialRhoMax ε) := by
+  have hadm := simParameters_admissible_for_all_eps hε
+  have hε_pos : 0 < ε := hadm.1
+  have hρMax : 0 < simInitialRhoMax ε := simInitialRhoMax_pos hε_pos
+  have hΔx : 0 < simDeltaX := by simp only [simDeltaX_eq]; norm_num
+  have hΔy : 0 < simDeltaY := by simp only [simDeltaY_eq]; norm_num
+  have hτ : 0 < simTau := by rw [simTau_eq, simDeltaX_eq]; norm_num
+  have hτα : simTau * simAlpha ≤ 1 := by
+    simp only [simTau_eq, simDeltaX_eq, simAlpha_eq]; norm_num
+  exact ibProlifRandWalk_density_le_rhoMax simGrowthShape_isPhenotypeGrowthShape
+    (by simp only [simAlpha_eq]; norm_num) hρMax hΔy simPhenoGridMax_mul_simDeltaY hτ hτα
+    hadm.2.1 hadm.2.2.1 (fun i j _ ↦ ibCellPopDensity_nonneg hΔx hΔy _ i j)
+    (fun i ↦ by
+      rw [← simInitialCellDensity_apply]
+      exact simInitialCellDensity_le_simInitialRhoMax hε_pos i)
+    k
+
+/-- Failure of the explicit-Euler MDE CFL bound under the rescaled step `simTau / ε` with
+`D_M = ε` and `simTau = simDeltaX^2 / 2`: for every `ε > 0`,
+`(simTau / ε) * (2 * ε / simDeltaX^2 + simKappaM) = 1 + simTau * simKappaM / ε > 1`, explaining
+why `simMde_nonneg_of_seq` uses the unrescaled step `simTau`. -/
+theorem simMde_rescaled_cfl_fails {ε : ℝ} (hε : 0 < ε) :
+    1 < (simTau / ε) * (2 * ε / simDeltaX ^ 2 + simKappaM) := by
+  have hΔx_ne : simDeltaX ≠ 0 := by simp only [simDeltaX_eq]; norm_num
+  have hrew : (simTau / ε) * (2 * ε / simDeltaX ^ 2 + simKappaM) =
+      1 + simTau * simKappaM / ε := by
+    rw [simTau_eq]; field_simp [hε.ne', hΔx_ne]
+  rw [hrew]
+  have hpos : 0 < simTau * simKappaM / ε := by
+    rw [simTau_eq, simDeltaX_eq, simKappaM_eq]; positivity
+  linarith
 
 end GaussianInitialConditions
 

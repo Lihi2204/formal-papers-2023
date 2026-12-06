@@ -14,14 +14,14 @@ public import Papers.arxiv_2312_06061.UFIPMoufang
 /-!
 # Associating Products, Strongly Associating Sets, and Stepping-Up Loops (Section 6)
 
-Formalization of Section 6 (`\label{sec:diassoc}`, lines 603--743; `\label{def:step}`) from
+Formalization of Section 6 (lines 603--743) from
 *Loops with universal and semi-universal flexibility* (`arXiv:2312.06061v1`), covering
 Definition 6.1 (`IsAssocProd`, `Associates`, `leftAssocProd`), Definition 6.2 & Lemma 6.3
 (`HasBoundedDiassoc`), Definition 6.4 (`SetStronglyAssociates`, `StronglyAssociates`,
 `SignedTripleAssociates`), and Definition 6.5 & Lemma 6.6 (`IsSteppingUp`,
 `IsMoufang.isSteppingUp`, `IsSteppingUp.isDiassociative`). Source discrepancies: None in Section 6.
 -/
-@[expose] public section
+public section
 namespace Papers.arxiv_2312_06061
 open Loop
 /-! ### Definition 6.1: Associating Tuples `A(x_1, ..., x_n)` -/
@@ -31,10 +31,10 @@ inductive IsAssocProd {L : Type*} [Loop L] : List L → L → Prop
   | mul {xs ys : List L} {u v : L} :
       xs ≠ [] → ys ≠ [] → IsAssocProd xs u → IsAssocProd ys v → IsAssocProd (xs ++ ys) (u * v)
 /-- A list `xs` in `L` *associates* (`A(x_1, ..., x_n)`) if all parenthesized products agree. -/
-def Associates {L : Type*} [Loop L] (xs : List L) : Prop :=
+@[expose] def Associates {L : Type*} [Loop L] (xs : List L) : Prop :=
   ∀ u v : L, IsAssocProd xs u → IsAssocProd xs v → u = v
 /-- Canonical left-associated product of a list in `L`. -/
-def leftAssocProd {L : Type*} [Loop L] : List L → L
+@[expose] def leftAssocProd {L : Type*} [Loop L] : List L → L
   | [] => 1
   | x :: xs => xs.foldl (· * ·) x
 section Main
@@ -151,7 +151,7 @@ end Main
 /-! ### Definition 6.2 & Lemma 6.3: Bounded Diassociativity `H(n)` -/
 /-- Property `H(n)` (Definition 6.2): every length-`n` sequence in `{1, a, a⁻¹, b, b⁻¹}`
 associates. -/
-def HasBoundedDiassoc (L : Type*) [Loop L] (n : ℕ) : Prop :=
+@[expose] def HasBoundedDiassoc (L : Type*) [Loop L] (n : ℕ) : Prop :=
   ∀ a b : L, ∀ xs : List L, xs.length = n → (∀ x ∈ xs,
     x ∈ ({1, a, leftInv a, b, leftInv b} : Set L)) → Associates xs
 private abbrev genSet {L : Type*} [Loop L] (a b : L) : Set L := {1, a, leftInv a, b, leftInv b}
@@ -314,12 +314,12 @@ theorem hasBoundedDiassoc_three_iff (hip : HasInverseProperty L) :
 /-! ### Definition 6.4: Strongly Associating Sets and Triples `SA(x, y, z)` -/
 /-- A subset `X` of `L` *strongly associates* (Definition 6.4) if `(x * y) * z = x * (y * z)`
 for all `x, y, z ∈ X ∪ leftInv '' X`. -/
-def SetStronglyAssociates (X : Set L) : Prop :=
+@[expose] def SetStronglyAssociates (X : Set L) : Prop :=
   ∀ x y z : L, x ∈ X ∪ leftInv '' X → y ∈ X ∪ leftInv '' X → z ∈ X ∪ leftInv '' X →
     (x * y) * z = x * (y * z)
 /-- Three elements `x, y, z` *strongly associate* (`SA(x, y, z)`) if `{x, y, z}` strongly
 associates. -/
-def StronglyAssociates (x y z : L) : Prop := SetStronglyAssociates ({x, y, z} : Set L)
+@[expose] def StronglyAssociates (x y z : L) : Prop := SetStronglyAssociates ({x, y, z} : Set L)
 /-- Any triple `(x, y, z)` that strongly associates satisfies `(x * y) * z = x * (y * z)`. -/
 theorem StronglyAssociates.assoc {x y z : L} (h : StronglyAssociates x y z) :
     (x * y) * z = x * (y * z) := h x y z (.inl (by simp)) (.inl (by simp)) (.inl (by simp))
@@ -376,7 +376,7 @@ private theorem associates_three_rev_iff (hip : HasInverseProperty L) (x y z : L
   · simpa only [hip.leftInv_mul_rev] using (congrArg leftInv h).symm
   · simpa only [hip.leftInv_mul_rev, hip.leftInv_leftInv] using (congrArg leftInv h).symm
 /-- Predicate asserting all 8 sign choices `(±u, ±v, ±w)` associate. -/
-def SignedTripleAssociates (u v w : L) : Prop :=
+@[expose] def SignedTripleAssociates (u v w : L) : Prop :=
   Associates [u, v, w] ∧ Associates [leftInv u, v, w] ∧
   Associates [u, leftInv v, w] ∧ Associates [u, v, leftInv w] ∧
   Associates [leftInv u, leftInv v, w] ∧ Associates [leftInv u, v, leftInv w] ∧
@@ -433,9 +433,9 @@ theorem stronglyAssociates_iff_twentyFour (hip : HasInverseProperty L) (hflex : 
       | exact signedTripleAssociates_mem hcba ‹_› ‹_› ‹_›
 end BoundedDiassociativity
 /-! ### Definition 6.5: Stepping-Up Loops -/
-/-- A *stepping-up loop* (`\label{def:step}`, Definition 6.5) is an alternative, flexible IP loop
+/-- A *stepping-up loop* (Definition 6.5) is an alternative, flexible IP loop
 `L` satisfying `SA(x, y, z) → SA(x, y, y * z)` for all `x, y, z : L`. -/
-def IsSteppingUp (L : Type*) [Loop L] : Prop :=
+@[expose] def IsSteppingUp (L : Type*) [Loop L] : Prop :=
   HasInverseProperty L ∧ IsAlternative L ∧ IsFlexible L ∧
     ∀ x y z : L, StronglyAssociates x y z → StronglyAssociates x y (y * z)
 section SteppingUpDef

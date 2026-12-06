@@ -11,7 +11,7 @@ module
 -/
 
 public import Papers.arxiv_2301_06183.Defs
-public import Papers.arxiv_2301_06183.Preliminaries
+import Papers.arxiv_2301_06183.Preliminaries
 import PaperLib.Analysis.SeipSamplingInterpolation.DynamicalFrameEquivalence
 
 /-!
@@ -20,72 +20,77 @@ import PaperLib.Analysis.SeipSamplingInterpolation.DynamicalFrameEquivalence
 Formalization of Propositions 2.2, 2.4, 2.6, Lemma 2.5, and Corollary 2.7 of Cheshmavar, Dallaki,
 and Baradaran (*On abstract results of operator representation of frames in Hilbert spaces*,
 `arXiv:2301.06183v1`), together with counterexamples and sharp repairs for Proposition 2.2
-(`\label{prop.4}`) and Lemma 2.5 (`\label{eqn.88}`). Proposition 2.8 (`\label{prop.8}`) and joint
-intended-domain witnesses live in `PerturbationAndWitnesses`.
+(`main.tex:301–379`) and Lemma 2.5 (`main.tex:619–668`). Proposition 2.8 (`main.tex:713–765`)
+and joint intended-domain witnesses live in `PerturbationAndWitnesses`.
 
 ## Main declarations
 
-- `Papers.«arxiv-2301.06183».not_denseRange_sub_smul_id_of_unilateralShift`:
+- `Papers.arxiv_2301_06183.not_denseRange_sub_smul_id_of_unilateralShift`:
   sharp counterexample on `ℓ²(ℕ, ℂ)` showing that the conclusion of Proposition 2.2
-  (`\label{prop.4}`) fails for every `λ : ℂ` with `‖λ‖ < 1` for the unilateral right shift.
-- `Papers.«arxiv-2301.06183».not_denseRange_sub_algebraMap_of_unilateralShift`:
+  (`main.tex:301–306`) fails for every `λ : ℂ` with `‖λ‖ < 1` for the unilateral right shift.
+- `Papers.arxiv_2301_06183.not_denseRange_sub_algebraMap_of_unilateralShift`:
   specialization at `λ = 0` of `not_denseRange_sub_smul_id_of_unilateralShift`.
-- `Papers.«arxiv-2301.06183».denseRange_sub_smul_id_of_isHilbertFrame_iterate`:
-  sharp repaired Proposition 2.2 (`\label{prop.4}`), proving `DenseRange (T - λ • 1)` for every
+- `Papers.arxiv_2301_06183.denseRange_sub_smul_id_of_isHilbertFrame_iterate`:
+  sharp repaired Proposition 2.2 (`main.tex:301–306`), proving `DenseRange (T - λ • 1)` for every
   `λ : ℂ` with `1 ≤ ‖λ‖`.
-- `Papers.«arxiv-2301.06183».isHilbertFrame_iterate_iff_tendsto_and_lyapunov`:
-  Proposition 2.4 (`\label{prop.6}`), characterizing cyclic frames `{T^n f₁}_{n=0}^∞` (`f₁ ≠ 0`)
-  via strong stability `(T^*)^n φ → 0` and the rank-one Lyapunov identity
+- `Papers.arxiv_2301_06183.isHilbertFrame_iterate_iff_tendsto_and_lyapunov`:
+  Proposition 2.4 (`main.tex:533–547`), characterizing cyclic frames `{T^n f₁}_{n=0}^∞`
+  (`f₁ ≠ 0`) via strong stability `(T^*)^n φ → 0` and the rank-one Lyapunov identity
   `T S T^* = S - ‖f₁‖ Λ_{f₁}^e`.
-- `Papers.«arxiv-2301.06183».not_isHilbertFrame_of_forall_inner_exists_frame_l2`:
+- `Papers.arxiv_2301_06183.not_isHilbertFrame_of_forall_inner_exists_frame_l2`:
   counterexample on `ℓ²(ℕ, ℂ)` showing that the literal pointwise-bounds converse of Lemma 2.5
-  (`\label{eqn.88}`) fails when frame bounds depend on `x`.
-- `Papers.«arxiv-2301.06183».isHilbertFrame_iff_forall_inner_isHilbertFrame` and
-  `Papers.«arxiv-2301.06183».isHilbertFrame_iff_forall_unit_inner_isHilbertFrame`:
-  Lemma 2.5 (`\label{eqn.88}`), characterizing Hilbert frames via scalar coefficient frames in `ℂ`
-  with quadratic scaling `(A * ‖x‖^2, B * ‖x‖^2)` and uniform unit-sphere bounds `(A, B)`.
-- `Papers.«arxiv-2301.06183».mem_unitary_of_isTightFrame_zpow`:
-  Proposition 2.6, showing that an invertible operator `T` generating a two-sided tight frame
-  `{T^k f₀}_{k ∈ ℤ}` is unitary.
-- `Papers.«arxiv-2301.06183».eq_of_isDualFrame_zpow_of_isTightFrame_zpow`:
-  Corollary 2.7, showing uniqueness `U = T` of dual two-sided orbits `{U^k g₀}_{k ∈ ℤ}`.
+  (`main.tex:619–624`) fails when frame bounds depend on `x`.
+- `Papers.arxiv_2301_06183.isHilbertFrame_iff_forall_inner_isHilbertFrame` and
+  `Papers.arxiv_2301_06183.isHilbertFrame_iff_forall_unit_inner_isHilbertFrame`:
+  Lemma 2.5 (`main.tex:619–668`), characterizing Hilbert frames via scalar coefficient frames in
+  `ℂ` with quadratic scaling `(A * ‖x‖^2, B * ‖x‖^2)` and uniform unit-sphere bounds `(A, B)`.
+- `Papers.arxiv_2301_06183.mem_unitary_of_isTightFrame_zpow`:
+  Proposition 2.6 (`main.tex:673–677`), showing that an invertible operator `T` generating a
+  two-sided tight frame `{T^k f₀}_{k ∈ ℤ}` is unitary.
+- `Papers.arxiv_2301_06183.eq_of_isDualFrame_zpow_of_isTightFrame_zpow`:
+  Corollary 2.7 (`main.tex:692–698`), showing uniqueness `U = T` of dual two-sided orbits
+  `{U^k g₀}_{k ∈ ℤ}`.
 
 ## Source correspondence
 
 From `main.tex` (`arXiv:2301.06183v1`, Section 2):
 
-- `\label{prop.4}`: `not_denseRange_sub_smul_id_of_unilateralShift`,
+- Proposition 2.2 (`main.tex:301–306`): `not_denseRange_sub_smul_id_of_unilateralShift`,
   `not_denseRange_sub_algebraMap_of_unilateralShift`,
   `denseRange_sub_smul_id_of_isHilbertFrame_iterate`.
-- `\label{prop.6}`: `isHilbertFrame_iterate_iff_tendsto_and_lyapunov`.
-- `\label{eqn.88}`: `not_isHilbertFrame_of_forall_inner_exists_frame_l2`,
+- Proposition 2.4 (`main.tex:533–547`): `isHilbertFrame_iterate_iff_tendsto_and_lyapunov`.
+- Lemma 2.5 (`main.tex:619–624`): `not_isHilbertFrame_of_forall_inner_exists_frame_l2`,
   `isHilbertFrame_inner_of_isHilbertFrame`,
   `isHilbertFrame_of_forall_inner_isHilbertFrame`,
   `isHilbertFrame_iff_forall_inner_isHilbertFrame`,
   `isHilbertFrame_iff_forall_unit_inner_isHilbertFrame`.
-- Unlabeled Proposition & Corollary (lines 673–705): `mem_unitary_of_isTightFrame_zpow`,
+- Proposition 2.6 & Corollary 2.7 (`main.tex:673–705`): `mem_unitary_of_isTightFrame_zpow`,
   `eq_of_isDualFrame_zpow_of_isTightFrame_zpow`.
-- `\label{prop.8}` and joint witnesses: moved to `PerturbationAndWitnesses`.
+- Proposition 2.8 (`main.tex:713–765`) and joint witnesses: moved to `PerturbationAndWitnesses`.
 
 ## Formalization notes
 
-- **Proposition 2.2 (`\label{prop.4}`, `main.tex` lines 301–306)**: asserts that if
-  `{T^k f₁}_{k=0}^∞` is a frame for `H`, then `ran(T - λ I)` is dense in `H` for all `λ ∈ ℂ`.
-  For the unilateral right shift `T` on `ℓ²(ℕ, ℂ)` with `f₁ = e₀` and any `λ : ℂ` with `‖λ‖ < 1`,
-  `{T^k f₁}_{k=0}^∞` is an orthonormal basis (hence a `(1, 1)`-frame) while `(conj λ)^k ∈ ℓ²`
-  is a nonzero vector orthogonal to `ran(T - λ I)`
-  (`not_denseRange_sub_smul_id_of_unilateralShift`, with `λ = 0` specialized in
-  `not_denseRange_sub_algebraMap_of_unilateralShift`). Adding the sharp spectral bound `1 ≤ ‖λ‖`
-  restores the conclusion (`denseRange_sub_smul_id_of_isHilbertFrame_iterate`).
-- **Lemma 2.5 (`\label{eqn.88}`, `main.tex` lines 619–668)**: asserts that `{f_k}` is a frame for
-  `H` iff for every nonzero `x ∈ H`, `{⟪f_k, x⟫}` is a frame for `ℂ`. In the backward direction
-  (`main.tex` lines 648–660), the proof silently assumes the frame bounds `A, B` of `{⟪f_k, x⟫}`
+- **Proposition 2.2 (`main.tex:301–379`)**: asserts that if `{T^k f₁}_{k=0}^∞` is a frame for
+  `H`, then `ran(T - λ I)` is dense in `H` for all `λ ∈ ℂ`. For the unilateral right shift `T` on
+  `ℓ²(ℕ, ℂ)` with `f₁ = e₀` and any `λ : ℂ` with `‖λ‖ < 1`, `{T^k f₁}_{k=0}^∞` is an
+  orthonormal basis (hence a `(1, 1)`-frame) while `(conj λ)^k ∈ ℓ²` is a nonzero vector
+  orthogonal to `ran(T - λ I)` (`not_denseRange_sub_smul_id_of_unilateralShift`, with `λ = 0`
+  specialized in `not_denseRange_sub_algebraMap_of_unilateralShift`). Adding the sharp spectral
+  bound `1 ≤ ‖λ‖` restores the conclusion (`denseRange_sub_smul_id_of_isHilbertFrame_iterate`).
+- **Proposition 2.4 (`main.tex:533–547`)**: adds the explicit domain guard `hf₁ : f₁ ≠ 0` so
+  that the unit vector `e = f₁ / ‖f₁‖` in `main.tex:545` is defined without zero division.
+- **Lemma 2.5 (`main.tex:619–668`)**: asserts that `{f_k}` is a frame for `H` iff for every
+  nonzero `x ∈ H`, `{⟪f_k, x⟫}` is a frame for `ℂ`. In the backward direction
+  (`main.tex:648–660`), the proof silently assumes the frame bounds `A, B` of `{⟪f_k, x⟫}`
   are independent of `x`. On `ℓ²(ℕ, ℂ)`, `f_k = (k + 1)⁻¹ • e_k` produces a tight frame for `ℂ`
   for every nonzero `x`, yet fails to be a frame for `ℓ²(ℕ, ℂ)`
   (`not_isHilbertFrame_of_forall_inner_exists_frame_l2`). Requiring either quadratic scaling
   `(A * ‖x‖^2, B * ‖x‖^2)` (`isHilbertFrame_iff_forall_inner_isHilbertFrame`) or uniform bounds
   `(A, B)` on the unit sphere `‖x‖ = 1` (`isHilbertFrame_iff_forall_unit_inner_isHilbertFrame`)
   gives an exact characterization.
+- **Corollary 2.7 (`main.tex:692–705`)**: models `U` as an invertible bounded operator
+  `eU : H ≃L[ℂ] H` so bilateral powers `U^k` (`k ∈ ℤ`) and the proof's reindexing
+  `⟨f, U^k g₀⟩ = ⟨U^* f, U^{k-1} g₀⟩` are well-defined.
 -/
 
 public noncomputable section
@@ -122,7 +127,7 @@ end PolarizationHelper
 
 section Prop4
 
-/-- **Sharp Counterexample to Proposition 2.2 (`\label{prop.4}`) for all `‖λ‖ < 1`**: on the
+/-- **Sharp Counterexample to Proposition 2.2 (`main.tex:301–306`) for all `‖λ‖ < 1`**: on the
 separable Hilbert space `H = ℓ²(ℕ, ℂ)`, the unilateral right shift `T = unilateralRightShift`
 generates the orthonormal basis frame `{T^k e₀}_{k=0}^∞`, yet for every `λ : ℂ` with `‖λ‖ < 1`,
 the vector `v_k = (conj λ)^k` belongs to `ℓ²(ℕ, ℂ)`, is orthogonal to `ran(T - λ • 1)`, and
@@ -185,7 +190,7 @@ theorem not_denseRange_sub_smul_id_of_unilateralShift :
     simp [v, vFun]
   exact one_ne_zero (h2.symm.trans h1)
 
-/-- **Counterexample to Proposition 2.2 (`\label{prop.4}`) at `λ = 0`**: on `ℓ²(ℕ, ℂ)`, the
+/-- **Counterexample to Proposition 2.2 (`main.tex:301–306`) at `λ = 0`**: on `ℓ²(ℕ, ℂ)`, the
 unilateral right shift `T = unilateralRightShift` generates the orthonormal basis frame
 `{T^k e₀}_{k=0}^∞`, yet for `λ = 0` (`‖λ‖ = 0 < 1`) the range of `T - 0 • 1 = T` is contained in
 the closed hyperplane `{y : y 0 = 0}` and is not dense. -/
@@ -200,8 +205,8 @@ theorem not_denseRange_sub_algebraMap_of_unilateralShift :
   obtain ⟨_, hf, hnd⟩ := not_denseRange_sub_smul_id_of_unilateralShift
   exact ⟨hf, by simp, hnd 0 (by simp)⟩
 
-/-- **Sharp Repaired Proposition 2.2 (`\label{prop.4}`)**: if `{T^k f₁}_{k=0}^∞` is a Hilbert frame
-for a complete complex Hilbert space `H` with `T ∈ B(H)`, then for every `λ : ℂ` satisfying
+/-- **Sharp Repaired Proposition 2.2 (`main.tex:301–379`)**: if `{T^k f₁}_{k=0}^∞` is a Hilbert
+frame for a complete complex Hilbert space `H` with `T ∈ B(H)`, then for every `λ : ℂ` satisfying
 `1 ≤ ‖λ‖`, the range of `T - λ • 1` is dense in `H`. -/
 theorem denseRange_sub_smul_id_of_isHilbertFrame_iterate
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
@@ -282,8 +287,8 @@ private lemma inner_pow_adjoint_right' (T : H →L[ℂ] H) (n : ℕ) (x y : H) :
     rw [pow_succ', mul_apply_eq_comp, ContinuousLinearMap.adjoint_inner_right, ih,
       ← mul_apply_eq_comp, ← pow_succ]
 
-/-- **Proposition 2.4 (`\label{prop.6}`)**: let `{f_k}_{k=1}^∞ = {T^n f₁}_{n=0}^∞` (`f₁ ≠ 0`) be a
-Bessel sequence in a complete complex Hilbert space `H` for some `T ∈ B(H)`. Then
+/-- **Proposition 2.4 (`main.tex:533–547`)**: let `{f_k}_{k=1}^∞ = {T^n f₁}_{n=0}^∞` (`f₁ ≠ 0`)
+be a Bessel sequence in a complete complex Hilbert space `H` for some `T ∈ B(H)`. Then
 `{T^n f₁}_{n=0}^∞` is a Hilbert frame for `H` iff:
 1. `(T^*)^n φ → 0` as `n → ∞` for every `φ : H`, and
 2. there exists a boundedly invertible operator `S : H ≃L[ℂ] H` such that
@@ -507,7 +512,7 @@ private lemma not_isHilbertFrame_invNatBasisVec (A B : ℝ) :
     exact hsq.trans_lt hn'
   linarith
 
-/-- **Counterexample to the literal pointwise converse of Lemma 2.5 (`\label{eqn.88}`)**:
+/-- **Counterexample to the literal pointwise converse of Lemma 2.5 (`main.tex:619–668`)**:
 on `H = ℓ²(ℕ, ℂ)`, the sequence `f k = (k + 1)⁻¹ • e_k` satisfies that `k ↦ ⟪f k, x⟫_ℂ` is a
 frame for `ℂ` for every nonzero `x : H` (with `x`-dependent bounds `A_x = B_x = ∑_k |x_k|²/(k+1)²`),
 yet `{f_k}_{k=0}^∞` is not a Hilbert frame for `H` because `∑_k |⟪f_k, e_n⟫_ℂ|² = (n + 1)⁻² → 0`. -/
@@ -523,7 +528,7 @@ theorem not_isHilbertFrame_of_forall_inner_exists_frame_l2 :
 
 variable {H ι : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 
-/-- **Lemma 2.5 (`\label{eqn.88}`, forward direction)**: if `f : ι → H` is an `(A, B)`-Hilbert
+/-- **Lemma 2.5 (`main.tex:619–647`, forward direction)**: if `f : ι → H` is an `(A, B)`-Hilbert
 frame for `H`, then for every nonzero `x : H`, the scalar sequence `k ↦ ⟪f k, x⟫_ℂ` is an
 `(A * ‖x‖ ^ 2, B * ‖x‖ ^ 2)`-Hilbert frame for `ℂ`. -/
 theorem isHilbertFrame_inner_of_isHilbertFrame {f : ι → H} {A B : ℝ}
@@ -546,7 +551,7 @@ theorem isHilbertFrame_inner_of_isHilbertFrame {f : ι → H} {A B : ℝ}
           mul_le_mul_of_nonneg_left (hbound x).2.2 (sq_nonneg _)
       _ = B * ‖x‖ ^ 2 * ‖g‖ ^ 2 := by ring
 
-/-- **Lemma 2.5 (`\label{eqn.88}`, backward direction)**: if for every nonzero `x : H` the scalar
+/-- **Lemma 2.5 (`main.tex:619–668`, backward direction)**: if for every nonzero `x : H` the scalar
 sequence `k ↦ ⟪f k, x⟫_ℂ` is an `(A * ‖x‖ ^ 2, B * ‖x‖ ^ 2)`-frame for `ℂ` (`0 < A ≤ B`), then
 `f : ι → H` is an `(A, B)`-Hilbert frame for `H`. -/
 theorem isHilbertFrame_of_forall_inner_isHilbertFrame {f : ι → H} {A B : ℝ}
@@ -563,8 +568,8 @@ theorem isHilbertFrame_of_forall_inner_isHilbertFrame {f : ι → H} {A B : ℝ}
   simp_rw [hid, norm_one, one_pow, mul_one] at h1
   exact h1
 
-/-- **Lemma 2.5 (`\label{eqn.88}`, full equivalence)**: `f : ι → H` is a Hilbert frame for `H` iff
-there exist `A, B` such that `k ↦ ⟪f k, x⟫_ℂ` is an `(A * ‖x‖ ^ 2, B * ‖x‖ ^ 2)`-frame for `ℂ`
+/-- **Lemma 2.5 (`main.tex:619–668`, full equivalence)**: `f : ι → H` is a Hilbert frame for `H`
+iff there exist `A, B` such that `k ↦ ⟪f k, x⟫_ℂ` is an `(A * ‖x‖ ^ 2, B * ‖x‖ ^ 2)`-frame for `ℂ`
 for every nonzero `x : H`. -/
 theorem isHilbertFrame_iff_forall_inner_isHilbertFrame {f : ι → H} :
     (∃ A B : ℝ, IsHilbertFrame ℂ f A B) ↔
@@ -588,7 +593,7 @@ theorem isHilbertFrame_iff_forall_inner_isHilbertFrame {f : ι → H} :
         have hAB : A ≤ B := le_of_mul_le_mul_right hABz hz_pos
         exact ⟨A, B, isHilbertFrame_of_forall_inner_isHilbertFrame hA hAB hall⟩⟩
 
-/-- **Lemma 2.5 (`\label{eqn.88}`, unit-sphere uniform-bounds equivalence)**: `f : ι → H` is a
+/-- **Lemma 2.5 (`main.tex:619–668`, unit-sphere uniform-bounds equivalence)**: `f : ι → H` is a
 Hilbert frame for `H` iff there exist uniform frame bounds `A, B : ℝ` such that `k ↦ ⟪f k, x⟫_ℂ`
 is an `(A, B)`-Hilbert frame for `ℂ` for every unit vector `x : H` (`‖x‖ = 1`). -/
 theorem isHilbertFrame_iff_forall_unit_inner_isHilbertFrame {f : ι → H} :

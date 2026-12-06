@@ -42,14 +42,14 @@ throughout the regular parameter domain `0 < α ≤ 2`, `θ ≠ ±1`.
 ## Source correspondence
 
 * `cdf_x2inf_eng.tex` (`arXiv:2303.12488v1`):
-  * `\label{theor:pdfExpansion}`:
+  * Section 2, Theorem 1:
     `Papers.arxiv_2303_12488.abs_stableFormCPDF_sub_seriesSum_le_eventually`.
-  * `\label{theor:cdfExpansion}`:
+  * Section 2, Theorem 2:
     `Papers.arxiv_2303_12488.abs_stableFormCCDF_sub_seriesSum_le_eventually`.
 
 ## Formalization Notes
 
-* Both `\label{theor:pdfExpansion}` and `\label{theor:cdfExpansion}` state their remainder bounds
+* Both Theorem 1 and Theorem 2 state their remainder bounds
   for all `x > 0`, whereas the proof relies on `τ / x → 0`. For `0 < α < 1`, global `x ≠ 0`
   bounds hold with an additional factor `(cos (π * |θ| / 2)) ^ (-(α * N + 1))`
   (`abs_stableFormCPDF_sub_seriesSum_le_of_lt_one`,
@@ -159,7 +159,7 @@ private lemma abs_tail_CDF_sub_seriesSum_le_of_pdf_bound {α θ x : ℝ}
   have _ := isProbabilityMeasure_stableFormCMeasure hα hθ one_pos
   let f : ℝ → ℝ := fun ξ ↦ stableFormCPDF α θ 1 ξ - stableFormCPDFSeriesSum ξ α θ N
   have hcdf_eq : 1 - stableFormCCDF α θ 1 x = ∫ ξ in Ioi x, stableFormCPDF α θ 1 ξ := by
-    have hint := integrable_stableFormCPDF α θ 1
+    have hint := integrable_stableFormCPDF hα hθ one_pos hreg
     have hdisj : Disjoint (Iic x) (Ioi x) := Iic_disjoint_Ioi le_rfl
     have hunion : Iic x ∪ Ioi x = (univ : Set ℝ) := Iic_union_Ioi
     have htot := setIntegral_union hdisj measurableSet_Ioi hint.integrableOn hint.integrableOn
@@ -225,7 +225,7 @@ private lemma abs_tail_CDF_sub_seriesSum_le_of_pdf_bound {α θ x : ℝ}
     exact integrable_finsetSum _ fun n hn ↦
       (hterm_integrable n (Finset.mem_Ico.mp hn).1).const_mul _
   have hint_f : IntegrableOn f (Ioi x) :=
-    (integrable_stableFormCPDF α θ 1).integrableOn.sub hint_ser
+    (integrable_stableFormCPDF hα hθ one_pos hreg).integrableOn.sub hint_ser
   have hint_rhs : IntegrableOn (fun ξ : ℝ ↦
       (C * Real.Gamma (α * (N : ℝ) + 1) / (Real.pi * (N.factorial : ℝ))) *
         ξ ^ (-(α * (N : ℝ) + 1))) (Ioi x) :=
@@ -233,7 +233,7 @@ private lemma abs_tail_CDF_sub_seriesSum_le_of_pdf_bound {α θ x : ℝ}
   have hdiff_eq : 1 - stableFormCCDF α θ 1 x - stableFormCCDFSeriesSum x α θ N =
       ∫ ξ in Ioi x, f ξ := by
     rw [hcdf_eq, hsum_eq, ← MeasureTheory.integral_sub
-      (integrable_stableFormCPDF α θ 1).integrableOn hint_ser]
+      (integrable_stableFormCPDF hα hθ one_pos hreg).integrableOn hint_ser]
   rw [hdiff_eq]
   have hnorm_le : |∫ ξ in Ioi x, f ξ| ≤ ∫ ξ in Ioi x, |f ξ| := by
     simpa [Real.norm_eq_abs] using MeasureTheory.norm_integral_le_integral_norm (f := f)

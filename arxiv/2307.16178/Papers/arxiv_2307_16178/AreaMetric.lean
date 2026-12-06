@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: MirSaleh Bahavarnia, Ahmad F. Taha, "Quick
    Updates for the Perturbed Static Output Feedback Control Problem in Linear Systems with
-   Applications to Power Systems", arXiv:2307.16178 (v1), https://arxiv.org/abs/2307.16178.
+   Applications to Power Systems", arXiv:2307.16178 (v5), https://arxiv.org/abs/2307.16178.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ two-dimensional Lebesgue measure formulas, region-inclusion monotonicity, and th
 metric `areaMetric` (and percentage form `areaPercent`), its Leibniz integral derivative, strict
 monotonicity, and right-hand limit at zero from MirSaleh Bahavarnia and Ahmad F. Taha, *"Quick
 Updates for the Perturbed Static Output Feedback Control Problem in Linear Systems with
-Applications to Power Systems"* (`arXiv:2307.16178v1`), under standard Lean axioms.
+Applications to Power Systems"* (`arXiv:2307.16178v5`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -51,15 +51,14 @@ Applications to Power Systems"* (`arXiv:2307.16178v1`), under standard Lean axio
 
 ## Source correspondence
 
-- `root.tex` (`arXiv:2307.16178v1`), Section `\label{sec:MR}`
-  (Subsection 4.2, `root.tex` lines 239–266) and Appendix `\label{ApndxC}` (`root.tex` lines
-  510–538):
-  - Proposition `\label{Prop2}` (ii), Equations `\label{SSS}` `(18a)`–`(18e)` and `\label{AreaM}`
-    `(19)`, and unit square discussion (`root.tex` line 266): `kappaRatio`, `regionAngleBound`,
-    `checkRegion`, `tildeRegion`, `guaranteedRegion`, `unitStabilitySquare`,
+- `root.tex` (`arXiv:2307.16178v5`), Section 4.2 (`root.tex:244-271`) and Appendix C
+  (`root.tex:722-751`):
+  - Proposition 2 (ii), Equations `(19a)`–`(19e)` and `(20)`, and unit square discussion
+    (`root.tex:271`): `kappaRatio`, `regionAngleBound`, `checkRegion`, `tildeRegion`,
+    `guaranteedRegion`, `unitStabilitySquare`,
     `unitStabilitySquare_eq_guaranteedRegion_one_union`, `guaranteedRegion_mono`,
     `guaranteedRegion_ssubset`, `areaMetric`, `areaPercent`.
-  - Appendix `\label{ApndxC}` (`root.tex` lines 529–533, Equation `\label{Der}` `(26)`):
+  - Appendix C (`root.tex:742-751`, Equation `(30)`):
     `volume_real_unitStabilitySquare`, `volume_real_guaranteedRegion`,
     `areaPercent_eq_volume_real_ratio`, `hasDerivAt_areaMetric`, `deriv_areaMetric_pos`,
     `strictMonoOn_areaMetric`, `strictMonoOn_areaPercent`.
@@ -69,7 +68,7 @@ Applications to Power Systems"* (`arXiv:2307.16178v1`), under standard Lean axio
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -81,6 +80,7 @@ open scoped Topology Interval
 /-! ### 1. Geometric Definitions and Region Inclusion Properties -/
 
 /-- Normalized angular threshold ratio `(2 / π) * arcsin (β / ρ)`. -/
+@[expose, nolint defsWithUnderscore]
 def kappaRatio (β ρ : ℝ) : ℝ := (2 / Real.pi) * Real.arcsin (β / ρ)
 
 /-- Definitional unfolding lemma for `kappaRatio`. -/
@@ -97,6 +97,7 @@ theorem kappaRatio_self {ρ : ℝ} (hρ : ρ ≠ 0) : kappaRatio ρ ρ = 1 := by
 theorem kappaRatio_zero_left (ρ : ℝ) : kappaRatio 0 ρ = 0 := by simp [kappaRatio_def]
 
 /-- Upper angular bound `(2 / π) * arcsin (sin (π * κ / 2) / sin (π * τ / 2))`. -/
+@[expose, nolint defsWithUnderscore]
 def regionAngleBound (τ κ : ℝ) : ℝ :=
   (2 / Real.pi) * Real.arcsin (Real.sin (Real.pi * κ / 2) / Real.sin (Real.pi * τ / 2))
 
@@ -121,6 +122,7 @@ theorem regionAngleBound_one_left {κ : ℝ} (hκ₁ : -(1 : ℝ) ≤ κ) (hκ�
   · nlinarith [Real.pi_pos]
 
 /-- Rectangular sub-region `(0, κ) × [0, 1]` of the guaranteed stability region. -/
+@[expose, nolint defsWithUnderscore]
 def checkRegion (κ : ℝ) : Set (ℝ × ℝ) := { p | p.1 ∈ Set.Ioo 0 κ ∧ p.2 ∈ Set.Icc 0 1 }
 
 /-- Definitional unfolding lemma for `checkRegion`. -/
@@ -133,6 +135,7 @@ theorem mem_checkRegion {κ : ℝ} {p : ℝ × ℝ} :
     p ∈ checkRegion κ ↔ p.1 ∈ Set.Ioo 0 κ ∧ p.2 ∈ Set.Icc 0 1 := Iff.rfl
 
 /-- Curved sub-region `{ (τ, θ) | τ ∈ [κ, 1] ∧ θ ∈ [0, regionAngleBound τ κ) }`. -/
+@[expose, nolint defsWithUnderscore]
 def tildeRegion (κ : ℝ) : Set (ℝ × ℝ) :=
   { p | p.1 ∈ Set.Icc κ 1 ∧ p.2 ∈ Set.Ico 0 (regionAngleBound p.1 κ) }
 
@@ -146,6 +149,7 @@ theorem mem_tildeRegion {κ : ℝ} {p : ℝ × ℝ} :
     p ∈ tildeRegion κ ↔ p.1 ∈ Set.Icc κ 1 ∧ p.2 ∈ Set.Ico 0 (regionAngleBound p.1 κ) := Iff.rfl
 
 /-- Guaranteed stability region `checkRegion κ ∪ tildeRegion κ`. -/
+@[expose, nolint defsWithUnderscore]
 def guaranteedRegion (κ : ℝ) : Set (ℝ × ℝ) := checkRegion κ ∪ tildeRegion κ
 
 /-- Definitional unfolding lemma for `guaranteedRegion`. -/
@@ -158,6 +162,7 @@ theorem mem_guaranteedRegion {κ : ℝ} {p : ℝ × ℝ} :
     p ∈ guaranteedRegion κ ↔ p ∈ checkRegion κ ∨ p ∈ tildeRegion κ := Iff.rfl
 
 /-- Full unit stability square `(0, 1] × [0, 1]` in the normalized parameter space. -/
+@[expose, nolint defsWithUnderscore]
 def unitStabilitySquare : Set (ℝ × ℝ) := { p | p.1 ∈ Set.Ioc 0 1 ∧ p.2 ∈ Set.Icc 0 1 }
 
 /-- Definitional unfolding lemma for `unitStabilitySquare`. -/
@@ -288,6 +293,7 @@ theorem guaranteedRegion_ssubset {κ₁ κ₂ : ℝ} (hκ₁ : 0 < κ₁) (h₁�
 /-! ### 2. Geometric Area Metric and Two-Dimensional Lebesgue Measure -/
 
 /-- Geometric area metric `ξ_κ = κ + ∫ τ in κ..1, regionAngleBound τ κ`. -/
+@[expose, nolint defsWithUnderscore]
 def areaMetric (κ : ℝ) : ℝ := κ + ∫ τ in κ..1, regionAngleBound τ κ
 
 /-- Definitional unfolding lemma for `areaMetric`. -/
@@ -299,6 +305,7 @@ theorem areaMetric_def (κ : ℝ) :
 theorem areaMetric_one : areaMetric 1 = 1 := by simp [areaMetric_def]
 
 /-- Percentage-based geometric area metric `100 * areaMetric κ`. -/
+@[expose, nolint defsWithUnderscore]
 def areaPercent (κ : ℝ) : ℝ := 100 * areaMetric κ
 
 /-- Definitional unfolding lemma for `areaPercent`. -/

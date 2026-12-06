@@ -12,8 +12,8 @@ module
 -/
 
 public import Papers.arxiv_2308_13308.Defs
-public import Papers.arxiv_2308_13308.AdaptedCalculus
 
+import Papers.arxiv_2308_13308.AdaptedCalculus
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Comp
@@ -49,7 +49,7 @@ the Lorentz Tangent Bundle Spacetime* (`arXiv:2308.13308v1`).
 
 ## Source correspondence
 
-* `apssamp.tex` (Section 5 `\label{secFRW}`, line 448; Appendix A `\label{app}`, lines 663--693):
+* `apssamp.tex` (Section 5, line 448; Appendix A, lines 663--693):
   4D FLRW base metric `γ_{μν}`, Christoffel symbols `γ^λ_{μν}`, Cartan nonlinear connection
   components `N^a_μ` (Eqs. (675)--(690)), and non-integrability of the Cartan nonlinear
   connection.
@@ -78,6 +78,7 @@ section FLRWMetric
 
 /-- Coordinate matrix `γ_{μν}(x) = diag(-1, a(t)²/(1 - κ r²), (r a(t))², (r a(t) sin θ)²)` of
 the 4D FLRW Lorentzian base metric (`t = x 0`, `r = x 1`, `θ = x 2`, `φ = x 3`). -/
+@[nolint defsWithUnderscore]
 def flrwCoordMatrix (a : ℝ → ℝ) (κ : ℝ) (x : EuclideanSpace ℝ (Fin 4)) :
     Matrix (Fin 4) (Fin 4) ℝ :=
   Matrix.diagonal
@@ -140,6 +141,7 @@ theorem flrwCoordMatrix_isSymm (a : ℝ → ℝ) (κ : ℝ) (x : EuclideanSpace 
 
 /-- Canonical 4D FLRW base metric `γ(x)` on `EuclideanSpace ℝ (Fin 4)` as a continuous bilinear
 form field. -/
+@[nolint defsWithUnderscore]
 def flrwBaseMetric (a : ℝ → ℝ) (κ : ℝ) (x : EuclideanSpace ℝ (Fin 4)) :
     EuclideanSpace ℝ (Fin 4) →L[ℝ] EuclideanSpace ℝ (Fin 4) →L[ℝ] ℝ :=
   ∑ i : Fin 4, flrwCoordMatrix a κ x i i •
@@ -1008,6 +1010,7 @@ theorem cartanNonlinearConn_flrw_33
 
 /-- Printed formula for `N^1_3` in Appendix A Eq. (682) of `apssamp.tex`, containing the
 spurious `y^2` factor: `-r (1 - κ r²) y^2 sin²θ y^3`. -/
+@[nolint defsWithUnderscore]
 def paperAppendixAN13 (κ : ℝ) (p : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4)) : ℝ :=
   -p.1 1 * (1 - κ * p.1 1 ^ 2) * p.2 2 * Real.sin (p.1 2) ^ 2 * p.2 3
 

@@ -31,39 +31,52 @@ documented in `README.md#formalization-notes`:
    $\chi_k := |1 + a_k^2| / (1 + a_k^2)$ has zero denominator at
    $a_k = \mathrm{i} \in \mathbb{C}_+$.
 2. **Lemma 1.3, Eq. `(1.28)`**: omitting the boundary terms
-   $-(\pm\mathrm{i}\lambda - z)^{-1}$ from $L_{n-1}(z, \pm\mathrm{i}\lambda)$ yields
-   $-\frac{1}{12}$ instead of $\frac{3}{8}$ at $z = 2\mathrm{i} \in \mathbb{C}_+$ for
-   $n = 1, a_0 = \mathrm{i}, \lambda = 1, A = 1, B = 0$ (using the normalized $(w - z)$
-   denominator convention of `lagrangeKernelL` for $w \in \mathbb{C}_-$; with the un-normalized
-   $(z - w)$ convention of Eq. `(1.25)`, the omitted boundary term on
-   $L_{n-1}(z, -\mathrm{i}\lambda)$ is $+(-\mathrm{i}\lambda - z)^{-1}$ and Eq. `(1.28)`
-   evaluates to $\frac{7}{24}$, also differing from $\frac{3}{8}$).
+   $-(\mathrm{i}\lambda - z)^{-1}$ and $-(\mathrm{i}\lambda + z)^{-1}$ from
+   $L_{n-1}(z, \mathrm{i}\lambda)$ and $L_{n-1}(z, -\mathrm{i}\lambda)$ yields
+   $\frac{7}{24}$ instead of $\frac{3}{8}$ at $z = 2\mathrm{i} \in \mathbb{C}_+$ for
+   $n = 1, a_0 = \mathrm{i}, \lambda = 1, A = 1, B = 0$.
 3. **Theorem 1.2, Eq. `(1.31)`**: omitting the normalizing factor
-   $(16 \lambda^4 |\rho_0|^2)^{-1}$ yields $5\pi$ instead of $\frac{5\pi}{16}$ for
-   $n = 0, A = 1, B = 0, \lambda = 1, \rho_0 = 1$.
+   $(16 \lambda^4 |\rho_0|^2)^{-1}$ yields $\frac{17\pi}{256}$ instead of
+   $\frac{17\pi}{262144}$ for $n = 1, a_0 = 2\mathrm{i}, A = 1, B = 0, \lambda = 2, \rho_0 = 2$.
 -/
 
 open Complex Finset
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2310_13531
 
 /-! ### 1. Erratum 1: Product Limit & Phase Factor at $a_k = \mathrm{i}$ in Eq. `(1.1)` -/
 
 /-- Literal phase factor $\chi_k^{\text{printed}} := |1 + a_k^2| / (1 + a_k^2)$ in Eq. `(1.1)`. -/
-noncomputable def printedChi (a : ℕ → ℂ) (k : ℕ) : ℂ :=
+@[expose] noncomputable def printedChi (a : ℕ → ℂ) (k : ℕ) : ℂ :=
   ((‖1 + a k ^ 2‖ : ℝ) : ℂ) / (1 + a k ^ 2)
+
+/-- Definitional unfolding of `printedChi`. -/
+theorem printedChi_def (a : ℕ → ℂ) (k : ℕ) :
+    printedChi a k = ((‖1 + a k ^ 2‖ : ℝ) : ℂ) / (1 + a k ^ 2) :=
+  rfl
 
 /-- Literal Blaschke product $B_n^{\text{printed}}$ from Eq. `(1.1)`: in 0-based indexing
 (`m = 0` for $n = 1$, `m ≥ 1` for $n = m + 1$), the upper limit $n - 1$ gives `m` factors
 (`blaschkeProd a m z`) instead of `m + 1` factors (`blaschkeProd a (m + 1) z`). -/
-noncomputable def printedBlaschkeProd (a : ℕ → ℂ) (m : ℕ) (z : ℂ) : ℂ :=
+@[expose] noncomputable def printedBlaschkeProd (a : ℕ → ℂ) (m : ℕ) (z : ℂ) : ℂ :=
   if m = 0 then 1 else blaschkeProd a m z
 
+/-- Definitional unfolding of `printedBlaschkeProd`. -/
+theorem printedBlaschkeProd_def (a : ℕ → ℂ) (m : ℕ) (z : ℂ) :
+    printedBlaschkeProd a m z = if m = 0 then 1 else blaschkeProd a m z :=
+  rfl
+
 /-- Takenaka–Malmquist function using the literal `printedBlaschkeProd`. -/
-noncomputable def printedTakenakaMalmquist (a : ℕ → ℂ) (m : ℕ) (z : ℂ) : ℂ :=
+@[expose] noncomputable def printedTakenakaMalmquist (a : ℕ → ℂ) (m : ℕ) (z : ℂ) : ℂ :=
   (((Real.sqrt (a m).im : ℝ) : ℂ) / (z - star (a m))) * printedBlaschkeProd a m z
+
+/-- Definitional unfolding of `printedTakenakaMalmquist`. -/
+theorem printedTakenakaMalmquist_def (a : ℕ → ℂ) (m : ℕ) (z : ℂ) :
+    printedTakenakaMalmquist a m z =
+      (((Real.sqrt (a m).im : ℝ) : ℂ) / (z - star (a m))) * printedBlaschkeProd a m z :=
+  rfl
 
 /-- At the genuine upper-half-plane point $a_0 = \mathrm{i} \in \mathbb{C}_+$, the denominator
 $1 + a_0^2$ in $\chi_0 = |1 + a_0^2| / (1 + a_0^2)$ vanishes. -/
@@ -182,10 +195,10 @@ theorem erratum1_printed_blaschkeProd_violates_dzhrbashyan :
 
 /-! ### 2. Erratum 2: Omitted Boundary Terms in Lemma 1.3, Eq. `(1.28)` -/
 
-/-- Literal Eq. `(1.28)` without the boundary terms
-$-(\pm\mathrm{i}\lambda - z)^{-1}$ in the $L_{n-1}$ coefficients (under the normalized $(w - z)$
-denominator convention of `lagrangeKernelL` for $w \in \mathbb{C}_-$). -/
-noncomputable def printedExtremalPolyVal (A B : ℂ) (lam : ℝ) (a : ℕ → ℂ) (n : ℕ) (z : ℂ) : ℂ :=
+/-- Literal Eq. `(1.28)` without the boundary cancellation terms
+$-(\mathrm{i}\lambda - z)^{-1}$ and $-(\mathrm{i}\lambda + z)^{-1}$ in the $L_{n-1}$ factors. -/
+@[expose] noncomputable def printedExtremalPolyVal (A B : ℂ) (lam : ℝ) (a : ℕ → ℂ) (n : ℕ)
+    (z : ℂ) : ℂ :=
   (1 / (4 * (lam : ℂ) ^ 2)) *
     ((A * I / (lam : ℂ) + (A + I * (lam : ℂ) * B) * sigmaSum a n lam) *
         lagrangeKernelL a n z (I * (lam : ℂ)) +
@@ -194,16 +207,28 @@ noncomputable def printedExtremalPolyVal (A B : ℂ) (lam : ℝ) (a : ℕ → �
       (A + I * (lam : ℂ) * B) * quadKernelM a n z (I * (lam : ℂ)) -
       (A - I * (lam : ℂ) * B) * quadKernelM a n z (-(I * (lam : ℂ))))
 
+/-- Definitional unfolding of `printedExtremalPolyVal`. -/
+theorem printedExtremalPolyVal_def (A B : ℂ) (lam : ℝ) (a : ℕ → ℂ) (n : ℕ) (z : ℂ) :
+    printedExtremalPolyVal A B lam a n z =
+      (1 / (4 * (lam : ℂ) ^ 2)) *
+        ((A * I / (lam : ℂ) + (A + I * (lam : ℂ) * B) * sigmaSum a n lam) *
+            lagrangeKernelL a n z (I * (lam : ℂ)) +
+          (A * I / (lam : ℂ) - (A - I * (lam : ℂ) * B) * star (sigmaSum a n lam)) *
+            lagrangeKernelL a n z (-(I * (lam : ℂ))) -
+          (A + I * (lam : ℂ) * B) * quadKernelM a n z (I * (lam : ℂ)) -
+          (A - I * (lam : ℂ) * B) * quadKernelM a n z (-(I * (lam : ℂ)))) :=
+  rfl
+
 /-- For $n = 1$, $a_0 = \mathrm{i} \in \mathbb{C}_+$, $\lambda = 1 > 0$, $A = 1$, $B = 0$, the true
 extremal polynomial evaluates at $z = 2\mathrm{i} \in \mathbb{C}_+$ to $\frac{3}{8}$, whereas
-`printedExtremalPolyVal` evaluates to $-\frac{1}{12}$. -/
+`printedExtremalPolyVal` evaluates to $\frac{7}{24}$. -/
 theorem erratum2_printed_T_formula_discrepancy :
     let a : ℕ → ℂ := fun _ ↦ I
     let z : ℂ := (2 : ℂ) * I
     (∀ k, 0 < (a k).im) ∧
     0 < z.im ∧
     extremalPolyVal 1 0 1 a 1 z = (3 : ℂ) / 8 ∧
-    printedExtremalPolyVal 1 0 1 a 1 z = -(1 : ℂ) / 12 ∧
+    printedExtremalPolyVal 1 0 1 a 1 z = (7 : ℂ) / 24 ∧
     printedExtremalPolyVal 1 0 1 a 1 z ≠ extremalPolyVal 1 0 1 a 1 z := by
   intro a z
   have ha : ∀ k, 0 < (a k).im := fun _ ↦ by simp [a]
@@ -224,13 +249,14 @@ theorem erratum2_printed_T_formula_discrepancy :
     simp [sigmaSum_def, a]; ring
   have hsub1 : I - z = -I := by simp [z]; ring
   have hsub2 : -I - z = -3 * I := by simp [z]; ring
+  have hadd2 : z - -I = 3 * I := by simp [z]; ring
   have hL_i : lagrangeKernelL a 1 z I = -I / 2 := by
     rw [lagrangeKernelL_def, ite_eq_right_iff.mpr (by simp), htau_i, htau_z, hsub1]
     rw [show (2 * I - 3 * I) / (-I * (2 * I)) = -I / (-2 * I ^ 2) by ring, I_sq]
     ring
-  have hL_ni : lagrangeKernelL a 1 z (-I) = I / 2 := by
-    rw [lagrangeKernelL_def, ite_eq_left_iff.mpr (by simp), hnu_ni, hnu_z, hsub2]
-    rw [show (-2 * I - I) / (-3 * I * (-2 * I)) = (-3 * I) / (6 * I ^ 2) by ring, I_sq]
+  have hL_ni : lagrangeKernelL a 1 z (-I) = -I / 2 := by
+    rw [lagrangeKernelL_def, ite_eq_left_iff.mpr (by simp), hnu_ni, hnu_z, hadd2]
+    rw [show (-2 * I - I) / (3 * I * (-2 * I)) = (-3 * I) / (-6 * I ^ 2) by ring, I_sq]
     ring
   have hM_i : quadKernelM a 1 z I = (1 : ℂ) / 2 := by
     rw [quadKernelM_def, ite_eq_right_iff.mpr (by simp), htau_i, htau_z, hsub1]
@@ -245,8 +271,9 @@ theorem erratum2_printed_T_formula_discrepancy :
     ring
   have hinv1 : (I - z)⁻¹ = I := by
     rw [hsub1, inv_neg, inv_I, neg_neg]
-  have hinv2 : (-I - z)⁻¹ = I / 3 := by
-    rw [hsub2, mul_inv, inv_I]
+  have hinv2 : (I + z)⁻¹ = -I / 3 := by
+    have hadd : I + z = 3 * I := by simp [z]; ring
+    rw [hadd, mul_inv, inv_I]
     ring
   have hstar : star (I / 2) = -I / 2 := by
     simp [star_div₀, Complex.conj_I]
@@ -256,10 +283,12 @@ theorem erratum2_printed_T_formula_discrepancy :
     ring_nf
     simp [I_sq]
     norm_num
-  have hprint : printedExtremalPolyVal 1 0 1 a 1 z = -(1 : ℂ) / 12 := by
+  have hprint : printedExtremalPolyVal 1 0 1 a 1 z = (7 : ℂ) / 24 := by
     simp only [printedExtremalPolyVal, Complex.ofReal_one, mul_one, hsig, hL_i, hL_ni, hM_i, hM_ni,
       hstar]
     ring_nf
+    simp [I_sq]
+    norm_num
   refine ⟨ha, hz, htrue, hprint, ?_⟩
   rw [htrue, hprint]
   norm_num
@@ -268,7 +297,7 @@ theorem erratum2_printed_T_formula_discrepancy :
 
 /-- Literal RHS of Eq. `(1.31)`, missing the factor
 $(16 \lambda^4 |\rho_0|^2)^{-1}$. -/
-noncomputable def printedInfimumValue (A B lam : ℝ) (a : ℕ → ℂ) (n : ℕ) : ℝ :=
+@[expose] noncomputable def printedInfimumValue (A B lam : ℝ) (a : ℕ → ℂ) (n : ℕ) : ℝ :=
   (2 * Real.pi / (lam * muProd a n lam)) *
     ((A / lam + lam * B * sigmaRe a n lam) ^ 2 +
       (3 * A ^ 2 + lam ^ 2 * B ^ 2) / (2 * lam ^ 2) +
@@ -276,31 +305,51 @@ noncomputable def printedInfimumValue (A B lam : ℝ) (a : ℕ → ℂ) (n : ℕ
       A ^ 2 * (sigmaRe a n lam) ^ 2 +
       (A ^ 2 + lam ^ 2 * B ^ 2) * (sigmaIm a n lam) ^ 2)
 
-/-- For $n = 0$, $A = 1$, $B = 0$, $\lambda = 1 > 0$, and $\rho_0 = 1 \neq 0$, the exact minimum
-of $\mathcal{F}_0(p, 1)$ over $P_{-1} = \{0\}$ is $\frac{5\pi}{16}$, whereas the printed
-Eq. `(1.31)` evaluates to $5\pi$. -/
+/-- Definitional unfolding of `printedInfimumValue`. -/
+theorem printedInfimumValue_def (A B lam : ℝ) (a : ℕ → ℂ) (n : ℕ) :
+    printedInfimumValue A B lam a n =
+      (2 * Real.pi / (lam * muProd a n lam)) *
+        ((A / lam + lam * B * sigmaRe a n lam) ^ 2 +
+          (3 * A ^ 2 + lam ^ 2 * B ^ 2) / (2 * lam ^ 2) +
+          ((3 * A ^ 2 + lam ^ 2 * B ^ 2) / lam) * sigmaIm a n lam +
+          A ^ 2 * (sigmaRe a n lam) ^ 2 +
+          (A ^ 2 + lam ^ 2 * B ^ 2) * (sigmaIm a n lam) ^ 2) :=
+  rfl
+
+/-- For $n = 1$, $a_k = 2\mathrm{i} \in \mathbb{C}_+$ (with $1 + a_k^2 = -3 \neq 0$), $A = 1$,
+$B = 0$, $\lambda = 2 > 0$, and $\rho_0 = 2 \neq 0$, the exact minimum of $\mathcal{F}_1(p, 2)$
+over $P_0$ is $\frac{17\pi}{262144}$, whereas the printed Eq. `(1.31)` evaluates to
+$\frac{17\pi}{256}$. -/
 theorem erratum3_printed_infimum_discrepancy :
-    let a : ℕ → ℂ := fun _ ↦ I
+    let a : ℕ → ℂ := fun _ ↦ (2 : ℂ) * I
     (∀ k, 0 < (a k).im) ∧
-    sInf {y : ℝ | ∃ p : Polynomial ℂ, p.degree < ((0 : ℕ) : WithBot ℕ) ∧
-        y = weightedL2Functional 1 0 1 1 a 0 p} = 5 * Real.pi / 16 ∧
-    printedInfimumValue 1 0 1 a 0 = 5 * Real.pi ∧
-    printedInfimumValue 1 0 1 a 0 ≠
-      sInf {y : ℝ | ∃ p : Polynomial ℂ, p.degree < ((0 : ℕ) : WithBot ℕ) ∧
-        y = weightedL2Functional 1 0 1 1 a 0 p} := by
+    (∀ k, 1 + a k ^ 2 ≠ 0) ∧
+    sInf {y : ℝ | ∃ p : Polynomial ℂ, p.degree < ((1 : ℕ) : WithBot ℕ) ∧
+        y = weightedL2Functional 1 0 2 (2 : ℂ) a 1 p} = 17 * Real.pi / 262144 ∧
+    printedInfimumValue 1 0 2 a 1 = 17 * Real.pi / 256 ∧
+    printedInfimumValue 1 0 2 a 1 ≠
+      sInf {y : ℝ | ∃ p : Polynomial ℂ, p.degree < ((1 : ℕ) : WithBot ℕ) ∧
+        y = weightedL2Functional 1 0 2 (2 : ℂ) a 1 p} := by
   intro a
   have ha : ∀ k, 0 < (a k).im := fun _ ↦ by simp [a]
+  have ha_ne : ∀ k, 1 + a k ^ 2 ≠ 0 := fun _ ↦ by
+    have h1 : 1 + ((2 : ℂ) * I) ^ 2 = -3 := by
+      calc 1 + ((2 : ℂ) * I) ^ 2 = 1 + 4 * I ^ 2 := by ring
+        _ = -3 := by rw [I_sq]; ring
+    simp only [a]
+    rw [h1]
+    norm_num
   have htrue :
-      sInf {y : ℝ | ∃ p : Polynomial ℂ, p.degree < ((0 : ℕ) : WithBot ℕ) ∧
-          y = weightedL2Functional 1 0 1 1 a 0 p} = 5 * Real.pi / 16 := by
-    rw [sInf_weightedL2Functional_eq ha 1 0 1 (by norm_num : (0 : ℝ) < 1)
-      (by norm_num : (1 : ℂ) ≠ 0) 0]
-    simp [exactInfimumValue_def, muProd_def, sigmaRe_def, sigmaIm_def]
+      sInf {y : ℝ | ∃ p : Polynomial ℂ, p.degree < ((1 : ℕ) : WithBot ℕ) ∧
+          y = weightedL2Functional 1 0 2 (2 : ℂ) a 1 p} = 17 * Real.pi / 262144 := by
+    rw [sInf_weightedL2Functional_eq ha 1 0 2 (by norm_num : (0 : ℝ) < 2)
+      (by norm_num : (2 : ℂ) ≠ 0) 1]
+    simp [exactInfimumValue_def, muProd_def, sigmaRe_def, sigmaIm_def, a]
     ring
-  have hprint : printedInfimumValue 1 0 1 a 0 = 5 * Real.pi := by
-    simp [printedInfimumValue, muProd_def, sigmaRe_def, sigmaIm_def]
+  have hprint : printedInfimumValue 1 0 2 a 1 = 17 * Real.pi / 256 := by
+    simp [printedInfimumValue_def, muProd_def, sigmaRe_def, sigmaIm_def, a]
     ring
-  refine ⟨ha, htrue, hprint, ?_⟩
+  refine ⟨ha, ha_ne, htrue, hprint, ?_⟩
   rw [htrue, hprint]
   linarith [Real.pi_pos]
 

@@ -1,9 +1,9 @@
-# Formalization of `arXiv:2305.08856`
+# Formalization of `arXiv:2305.08856v1`
 
 This directory contains a Lean 4 formalization of:
 
 > L. Benítez-Babilonia, R. Felipe, and L. Rubio, *Some results of fixed point of non-expansive
-> mappings on asymmetric spaces*, `arXiv:2305.08856` (2023).
+> mappings on asymmetric spaces*, `arXiv:2305.08856v1` (2023).
 
 All definitions, examples, lemmas, propositions, theorems, corollaries, and joint non-vacuity
 witnesses are formalized in `namespace Papers.arxiv_2305_08856` under standard Lean axioms
@@ -18,8 +18,6 @@ of Section 5 (Theorems 2–7, Corollary 1, and Lemmas 2–3) are proved in full.
 
 ## Module Structure
 
-- [`Papers/arxiv_2305_08856.lean`](Papers/arxiv_2305_08856/): Top-level umbrella re-exporting all
-  submodules.
 - [`AsymmetricSpaces.lean`](Papers/arxiv_2305_08856/AsymmetricSpaces.lean): Section 2 — asymmetric distances (Definition
   1), forward/backward balls and topologies, Example 1, $f$-/$b$-Cauchy sequences (Definition 2),
   Proposition 1, compactness and completeness (Definitions 3–4), Proposition 2, and Proposition 3
@@ -63,10 +61,10 @@ of Section 5 (Theorems 2–7, Corollary 1, and Lemmas 2–3) are proved in full.
 | Def. 7 (Section 3) | `IsForwardLipschitz`, `IsForwardNonexpansive`, `IsForwardContraction`, `IsForwardShrinkage`, etc. | Forward & backward classes |
 | Ex. 4 (Section 3) | `exampleDistD1`, `isForwardContraction_exampleMapHalf`, `not_isBackwardContraction_exampleMapHalf` | Proved faithfully |
 | Defs. 8–9 (Section 3.1) | `AsymmetricDual`, `weakForwardTopology`, `weakBackwardTopology`, `WeaklyForwardConvergesTo` | Section 3.1 weak topologies |
-| Thm. 1 (Section 3.1) | `not_mazur_backward_in_general`, `exists_convex_comb_forward_le_of_weaklyForwardConvergesTo`, `exists_convex_comb_backward_le_of_weaklyForwardConvergesTo` | Formalized counterexample and adjusted formulations (see [Formalization Notes](#formalization-notes)) |
+| Thm. 1 (Section 3.1) | `not_mazur_backward_in_general`, `not_forall_mazur_backward`, `exists_mem_convexHull_forward_le_of_weaklyForwardConvergesTo`, `exists_convex_comb_forward_le_of_weaklyForwardConvergesTo`, `exists_mem_convexHull_backward_le_of_weaklyForwardConvergesTo`, `exists_convex_comb_backward_le_of_weaklyForwardConvergesTo` | Formalized counterexample and adjusted formulations (see [Formalization Notes](#formalization-notes)) |
 | Def. 10 (Section 4) | `asymmetricDiam`, `forwardRadius`, `HasForwardNormalStructure` | Forward normal structure |
 | Def. 11 (Section 4) | `IsTInvariant`, `IsMinimalTInvariant` | Minimal $T$-invariant subsets |
-| Prop. 4 (Section 4) | `not_proposition_minimal_in_general`, `exists_minimalTInvariant_of_forwardImpBackward` | Formalized counterexample and adjusted formulation (see [Formalization Notes](#formalization-notes)) |
+| Prop. 4 (Section 4) | `not_proposition_minimal_in_general`, `not_forall_proposition_minimal`, `exists_minimalTInvariant_of_forwardImpBackward` | Formalized counterexample and adjusted formulation (see [Formalization Notes](#formalization-notes)) |
 | Lem. 1 (Section 4) | `IsMinimalTInvariant.eq_forwardClosure_convexHull_image` | Proved faithfully |
 | Thm. 2 (Section 5) | `existsUnique_fixedPoint_of_isForwardContraction` | Asymmetric Banach contraction principle |
 | Cor. 1 (Section 5) | `existsUnique_fixedPoint_of_iterate_isForwardContraction` | Iterate $f$-contraction |
@@ -106,9 +104,11 @@ in full under standard Lean axioms.
   1. Replacing the backward distance by the forward distance $\|y - x_0| \le \varepsilon$
      (i.e. $d(x_0, y) \le \varepsilon$) yields a true theorem in every asymmetric normed space,
      with $y \in \mathrm{conv}\{x_n\}$ (no adjoined $0$):
+     `Papers.arxiv_2305_08856.exists_mem_convexHull_forward_le_of_weaklyForwardConvergesTo` and
      `Papers.arxiv_2305_08856.exists_convex_comb_forward_le_of_weaklyForwardConvergesTo`.
   2. Retaining the paper's backward distance $\|x_0 - y| \le \varepsilon$ holds under the additional
      hypothesis that $f$-convergence implies $b$-convergence (the standing hypothesis of Section 5):
+     `Papers.arxiv_2305_08856.exists_mem_convexHull_backward_le_of_weaklyForwardConvergesTo` and
      `Papers.arxiv_2305_08856.exists_convex_comb_backward_le_of_weaklyForwardConvergesTo`.
 
 ### 2. Proposition 4 (Section 4) — Missing $f$-to-$b$ convergence hypothesis for minimal $T$-invariant subsets
@@ -131,7 +131,7 @@ in full under standard Lean axioms.
   - `Papers.arxiv_2305_08856.not_proposition_minimal_in_general` and
     `Papers.arxiv_2305_08856.not_forall_proposition_minimal`
     (`Papers/arxiv_2305_08856/NormalStructure.lean`).
-- **Formalization**:
+- **Adjusted formulation**:
   - Adding the hypothesis `ForwardImpBackwardConvergence p.quasiMetric` ($f$-convergence implies
     $b$-convergence, which is already assumed in Theorem 7) makes $\tau_w^f$ Hausdorff and ensures
     every weakly $f$-compact set is $f$-closed and every $f$-closed convex subset of $K$ is weakly
@@ -143,7 +143,7 @@ in full under standard Lean axioms.
 - **Title**: *Some results of fixed point of non-expansive mappings on asymmetric spaces*
 - **Author(s)**: L. Benítez-Babilonia, R. Felipe, L. Rubio
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2305.08856 (`arXiv:2305.08856`); arXiv math.GN (2023)
+- **Source**: https://arxiv.org/abs/2305.08856 (`arXiv:2305.08856v1`); arXiv math.GN (2023)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

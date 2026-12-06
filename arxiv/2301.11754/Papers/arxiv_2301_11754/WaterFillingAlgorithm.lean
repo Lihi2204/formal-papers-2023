@@ -65,6 +65,7 @@ variable {X Y : Type*}
 
 /-- Conditional probability $p_{Y \mid X}(y \mid x) = p_{XY}(x, y) / p_X(x)$, totalized to $0$
 when $p_X(x) = 0$. -/
+@[nolint defsWithUnderscore]
 def condProbYX (pXY : PMF (X × Y)) (y : Y) (x : X) : ℝ :=
   if hx : jointFst pXY x ≠ 0 then
     pmfReal (condPMF (pXY.map Prod.swap) x (by simpa [jointSnd_map_swap] using hx)) y
@@ -96,6 +97,7 @@ lemma mul_condProbYX (pXY : PMF (X × Y)) (x : X) (y : Y) :
 
 /-- Conditional Markov kernel $p_{Y \mid X} : \mathcal{X} \to \Delta(\mathcal{Y})$ extracted from
 a joint PMF `pXY`, defaulting to a point mass on zero-probability rows. -/
+@[nolint defsWithUnderscore]
 def condKernelYX [Nonempty Y] (pXY : PMF (X × Y)) : X → PMF Y :=
   fun x ↦ if hx : jointFst pXY x ≠ 0 then
     condPMF (pXY.map Prod.swap) x (by simpa [jointSnd_map_swap] using hx)
@@ -121,6 +123,7 @@ lemma pmfReal_condKernelYX_of_ne [Nonempty Y]
   simp [condKernelYX, condProbYX, hx]
 
 /-- Common minimum mass $\min_{x \in \mathcal{X}} p_{Y \mid X}(y \mid x)$ across rows. -/
+@[nolint defsWithUnderscore]
 def commonMinYX [Fintype X] [Nonempty X] (pYX : X → PMF Y) (y : Y) : ℝ :=
   Finset.univ.inf' Finset.univ_nonempty fun x : X ↦ pmfReal (pYX x) y
 
@@ -161,8 +164,11 @@ structure WaterFillResidual (X Y : Type*) [Fintype X] [Fintype Y] where
   /-- Row-sum invariance across all rows `x`. -/
   row_sum : ∀ x, ∑ y : Y, remLevel x y = rowSum
 
+attribute [nolint defsWithUnderscore] WaterFillResidual.remLevel WaterFillResidual.rowSum
+
 /-- Initial water-filling state $a_1(x, y) = p_{Y \mid X}(y \mid x) - \min_{x'} p_{Y \mid X}(y \mid
 x')$ with common row sum $1 - \sum_y \min_{x'} p_{Y \mid X}(y \mid x')$. -/
+@[nolint defsWithUnderscore]
 def initWaterFillResidual [Fintype X] [Nonempty X] [Fintype Y] (pYX : X → PMF Y) :
     WaterFillResidual X Y where
   remLevel x y := pmfReal (pYX x) y - commonMinYX pYX y
@@ -178,6 +184,7 @@ def initWaterFillResidual [Fintype X] [Nonempty X] [Fintype Y] (pYX : X → PMF 
   unfold initWaterFillResidual; rfl
 
 /-- Active cells `(x, y)` with strictly positive residual water level. -/
+@[nolint defsWithUnderscore]
 def waterFillPosCells [Fintype X] [Fintype Y] (s : WaterFillResidual X Y) : Finset (X × Y) :=
   Finset.univ.filter fun p : X × Y ↦ 0 < s.remLevel p.1 p.2
 
@@ -303,6 +310,7 @@ private lemma waterFillPosCells_card_nextState_lt [Fintype X] [Nonempty X] [Fint
   exact (Finset.card_le_card hsub).trans_lt (Finset.card_erase_lt_of_mem hpStar_mem)
 
 /-- Recursive water-filling step sequence `(weight, target)` starting from state `s`. -/
+@[nolint defsWithUnderscore]
 def waterFillSteps [Fintype X] [Nonempty X] [Fintype Y] [DecidableEq Y]
     (s : WaterFillResidual X Y) : List (ℝ × (X → Y)) :=
   if hpos : 0 < s.rowSum then
@@ -469,6 +477,7 @@ private lemma sum_alg1Weight [Fintype X] [Nonempty X] [Fintype Y] [DecidableEq Y
 
 /-- Water-filling privacy mechanism on $X \times Y$ constructed solely from the conditional
 distribution $p_{Y \mid X} : \mathcal{X} \to \Delta(\mathcal{Y})$, independent of $p_X$. -/
+@[nolint defsWithUnderscore]
 def alg1Channel [Fintype X] [Nonempty X] [Fintype Y] [DecidableEq Y]
     (pYX : X → PMF Y) :
     X × Y → PMF (Y ⊕ Fin (waterFillSteps (initWaterFillResidual pYX)).length) :=
@@ -1026,6 +1035,7 @@ theorem fullTradeoff_zero_ge [Fintype X] [Nonempty X] [Fintype Y] [Nonempty Y]
 
 /-- Conditional distribution $p_{Y \mid X}$ on `Fin 3 → PMF (Fin 3)` for the explicit $3 \times 3$
 water-filling benchmark. -/
+@[nolint defsWithUnderscore]
 def ex1CondKernel : Fin 3 → PMF (Fin 3)
   | ⟨0, _⟩ => pmfOfReal ![1 / 5, 1 / 2, 3 / 10]
       (fun i ↦ by fin_cases i <;> norm_num) (by simp [Fin.sum_univ_three]; norm_num)
@@ -1036,6 +1046,7 @@ def ex1CondKernel : Fin 3 → PMF (Fin 3)
 
 /-- Explicit $p_X$-invariant privacy mechanism `Fin 3 × Fin 3 → PMF (Fin 7)` produced by the
 water-filling procedure on `ex1CondKernel`. -/
+@[nolint defsWithUnderscore]
 def ex1Channel : Fin 3 × Fin 3 → PMF (Fin 7)
   | (⟨0, _⟩, ⟨0, _⟩) => pmfOfReal ![1, 0, 0, 0, 0, 0, 0]
       (fun i ↦ by fin_cases i <;> norm_num) (by simp [Fin.sum_univ_succ])

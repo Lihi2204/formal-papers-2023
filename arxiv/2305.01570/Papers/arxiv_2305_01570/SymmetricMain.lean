@@ -445,6 +445,7 @@ variable {V : Type*} {G : SimpleGraph V} {n : ℕ}
 if $\delta(\omega e) = \delta(e)$ for every edge $e \in E_G$ and no edge of $G$ connects two
 distinct partially invariant connected components of $G_{\mathrm{red}}^\delta$ or of
 $G_{\mathrm{blue}}^\delta$. -/
+@[nolint defsWithUnderscore]
 def IsCnSymmetricNACColoring (sym : CnSymmetry G n) (δ : G.edgeSet → EdgeColor) : Prop :=
   IsNACColoring G δ ∧
     (∀ e : G.edgeSet, δ (sym.actEdge e) = δ e) ∧
@@ -461,6 +462,7 @@ theorem isCnSymmetricNACColoring_def (sym : CnSymmetry G n) (δ : G.edgeSet → 
           ∀ v₁ ∈ C₁.supp, ∀ v₂ ∈ C₂.supp, ¬G.Adj v₁ v₂) := by rfl
 
 /-- A $\mathcal{C}_n$-symmetric NAC-coloring that is simultaneously a Cartesian NAC-coloring. -/
+@[nolint defsWithUnderscore]
 def IsCartesianCnSymmetricNACColoring (sym : CnSymmetry G n) (δ : G.edgeSet → EdgeColor) : Prop :=
   IsCartesianNACColoring G δ ∧ IsCnSymmetricNACColoring sym δ
 

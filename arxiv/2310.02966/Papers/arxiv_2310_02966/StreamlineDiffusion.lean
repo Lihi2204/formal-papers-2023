@@ -90,7 +90,8 @@ open scoped ContDiff ENNReal Gradient Matrix RealInnerProductSpace
 section ArtificialViscosityAndLinearization
 
 /-- Unit gradient direction `‖p‖⁻¹ • p` (totalized to `0` at `p = 0`). -/
-@[expose] def unitGradDir {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (p : E) : E :=
+@[expose, nolint defsWithUnderscore]
+def unitGradDir {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (p : E) : E :=
   ‖p‖⁻¹ • p
 
 /-- Definitional unfolding of `unitGradDir`. -/
@@ -133,7 +134,8 @@ theorem taylor_linearization_norm {E : Type*} [NormedAddCommGroup E] [InnerProdu
 `-\varepsilon \Delta u_1 + \|\nabla u_1\| f_1 + \phi_1 u_1 = K_1 + \lambda R + \phi_1 u_2` and
 `-\varepsilon \Delta u_2 + \|\nabla u_2\| f_2 + \phi_2 u_2 = K_2 + \phi_2 R + \phi_2 u_1`
 on `Ω` subject to `SatisfiesEikonalBC G D R`. -/
-@[expose] def IsAugmentedClassicalSolution {E : Type*} [NormedAddCommGroup E]
+@[expose, nolint defsWithUnderscore]
+def IsAugmentedClassicalSolution {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] (Ω G D : Set E) (eps : ℝ)
     (φ₁ φ₂ lam R K₁ K₂ f₁ f₂ : E → ℝ) (u₁ u₂ : E → ℝ) : Prop :=
   ContDiffOn ℝ 2 u₁ Ω ∧ ContDiffOn ℝ 2 u₂ Ω ∧
@@ -162,7 +164,8 @@ system with frozen normalized gradient fields `β₁, β₂ : E → E`:
 `-\varepsilon \Delta u_2 + \langle \beta_2, \nabla u_2 \rangle f_2 + \phi_2 u_2 =
   K_2 + \phi_2 R + \phi_2 u_1`
 on `Ω` subject to `SatisfiesEikonalBC G D R`. -/
-@[expose] def IsLinearizedClassicalSolution {E : Type*} [NormedAddCommGroup E]
+@[expose, nolint defsWithUnderscore]
+def IsLinearizedClassicalSolution {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] (Ω G D : Set E) (eps : ℝ)
     (φ₁ φ₂ lam R K₁ K₂ f₁ f₂ : E → ℝ) (β₁ β₂ : E → E) (u₁ u₂ : E → ℝ) : Prop :=
   ContDiffOn ℝ 2 u₁ Ω ∧ ContDiffOn ℝ 2 u₂ Ω ∧
@@ -244,11 +247,13 @@ end ArtificialViscosityAndLinearization
 section SpacesAndTensors
 
 /-- Two-dimensional Euclidean state space `ℝ²` for the planar path-planning discretization. -/
+@[nolint defsWithUnderscore]
 abbrev Euc2 := EuclideanSpace ℝ (Fin 2)
 
 /-- Conforming $P_1$ finite element subspace `V_{Γ; h}` of functions vanishing on `Γ : Set Euc2`.
 -/
-@[expose] def zeroOnSubsetSubmodule {Ω : Set Euc2}
+@[expose, nolint defsWithUnderscore]
+def zeroOnSubsetSubmodule {Ω : Set Euc2}
     {mesh : Finset (Affine.Simplex ℝ Euc2 2)} {σ Q : ℝ}
     (hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q) (Γ : Set Euc2) :
     Submodule ℝ (FiniteElement.ConformingScalarFE hmesh 1) where
@@ -275,7 +280,8 @@ instance instCompleteSpaceZeroOnSubset {Ω : Set Euc2} {mesh : Finset (Affine.Si
   FiniteDimensional.completeSpace ℝ _
 
 /-- Affine $P_1$ trial space `V_Γ(h) = g + V_{Γ; h}` of functions matching `g` on `Γ`. -/
-@[expose] def affineTrialSpace {Ω : Set Euc2} {mesh : Finset (Affine.Simplex ℝ Euc2 2)} {σ Q : ℝ}
+@[expose, nolint defsWithUnderscore]
+def affineTrialSpace {Ω : Set Euc2} {mesh : Finset (Affine.Simplex ℝ Euc2 2)} {σ Q : ℝ}
     (hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q) (Γ : Set Euc2)
     (g : FiniteElement.ConformingScalarFE hmesh 1) :
     Set (FiniteElement.ConformingScalarFE hmesh 1) :=
@@ -311,7 +317,8 @@ theorem mem_affineTrialSpace_iff_exists {Ω : Set Euc2}
   simpa using hv
 
 /-- Canonical affine shift equivalence `V_{Γ; h} ≃ V_Γ(h)` mapping `v ↦ g + v`. -/
-@[expose] def affineTrialEquiv {Ω : Set Euc2} {mesh : Finset (Affine.Simplex ℝ Euc2 2)} {σ Q : ℝ}
+@[expose, nolint defsWithUnderscore]
+def affineTrialEquiv {Ω : Set Euc2} {mesh : Finset (Affine.Simplex ℝ Euc2 2)} {σ Q : ℝ}
     (hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q) (Γ : Set Euc2)
     (g : FiniteElement.ConformingScalarFE hmesh 1) :
     zeroOnSubsetSubmodule hmesh Γ ≃ affineTrialSpace hmesh Γ g where
@@ -334,7 +341,8 @@ theorem affineTrialEquiv_symm_apply {Ω : Set Euc2} {mesh : Finset (Affine.Simpl
       u.1 - g := rfl
 
 /-- Streamline diffusion scaling weight `ν(β) = (‖β‖² + 1)^(-1/2)`. -/
-@[expose] def streamlineNu (β : Euc2) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+def streamlineNu (β : Euc2) : ℝ :=
   (‖β‖ ^ 2 + 1) ^ (-(1 / 2 : ℝ))
 
 /-- Definitional unfolding of `streamlineNu`. -/
@@ -364,7 +372,8 @@ theorem norm_mul_streamlineNu_le_one (β : Euc2) : ‖β‖ * streamlineNu β �
 
 /-- Petrov–Galerkin streamline diffusion test function
 `v(x) + θ * h * streamlineNu (β x) * ⟪β x, v.grad x⟫_ℝ`. -/
-@[expose] def streamlineTest {Ω : Set Euc2} {mesh : Finset (Affine.Simplex ℝ Euc2 2)} {σ Q : ℝ}
+@[expose, nolint defsWithUnderscore]
+def streamlineTest {Ω : Set Euc2} {mesh : Finset (Affine.Simplex ℝ Euc2 2)} {σ Q : ℝ}
     (hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q) (h θ : ℝ) (β : Euc2 → Euc2)
     (v : FiniteElement.ConformingScalarFE hmesh 1) (x : Euc2) : ℝ :=
   v x + θ * h * streamlineNu (β x) * ⟪β x, v.grad x⟫_ℝ
@@ -413,7 +422,8 @@ theorem streamlineTest_smul {Ω : Set Euc2} {mesh : Finset (Affine.Simplex ℝ E
   ring
 
 /-- Rank-one streamline diffusion tensor `B_k(x) = f(x) β(x) ⊗ β(x)`. -/
-@[expose] def streamlineTensor (β : Euc2 → Euc2) (f : Euc2 → ℝ) (x : Euc2) :
+@[expose, nolint defsWithUnderscore]
+def streamlineTensor (β : Euc2 → Euc2) (f : Euc2 → ℝ) (x : Euc2) :
     Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦ (β x).ofLp i * (β x).ofLp j * f x
 
@@ -442,7 +452,8 @@ theorem dotProduct_streamlineTensor_mulVec (β : Euc2 → Euc2) (f : Euc2 → �
   ring
 
 /-- Stabilized diffusion tensor `K_k(x) = ε I + θ h ν(β(x)) B_k(x)`. -/
-@[expose] def stabilizedDiffTensor (eps h θ : ℝ) (β : Euc2 → Euc2) (f : Euc2 → ℝ) (x : Euc2) :
+@[expose, nolint defsWithUnderscore]
+def stabilizedDiffTensor (eps h θ : ℝ) (β : Euc2 → Euc2) (f : Euc2 → ℝ) (x : Euc2) :
     Matrix (Fin 2) (Fin 2) ℝ :=
   eps • (1 : Matrix (Fin 2) (Fin 2) ℝ) +
     (θ * h * streamlineNu (β x)) • streamlineTensor β f x
@@ -775,7 +786,8 @@ lemma integrableOn_mul_scalarVal {Ω : Set Euc2}
 
 /-- Linear right-hand side functional
 `l_k(v) = ∫_Ω F(x) (v(x) + θ h ν(β(x)) ⟪β(x), ∇v(x)⟫) dx`. -/
-@[expose] def streamlineRHS {Ω : Set Euc2} {mesh : Finset (Affine.Simplex ℝ Euc2 2)} {σ Q : ℝ}
+@[expose, nolint defsWithUnderscore]
+def streamlineRHS {Ω : Set Euc2} {mesh : Finset (Affine.Simplex ℝ Euc2 2)} {σ Q : ℝ}
     (hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q) (h θ : ℝ)
     (β : Euc2 → Euc2) (hβ : AEStronglyMeasurable β (volume.restrict Ω))
     (F : Euc2 → ℝ) (hF : IntegrableOn F Ω volume) :
@@ -802,7 +814,8 @@ theorem streamlineRHS_def {Ω : Set Euc2} {mesh : Finset (Affine.Simplex ℝ Euc
       ∫ x in Ω, F x * streamlineTest hmesh h θ β v x := rfl
 
 /-- Domain-integral bilinear form constructor from a pointwise integrand. -/
-@[expose] def mkIntegralBilin {V : Type*} [AddCommGroup V] [Module ℝ V]
+@[expose, nolint defsWithUnderscore]
+def mkIntegralBilin {V : Type*} [AddCommGroup V] [Module ℝ V]
     (Ω : Set Euc2) (F : V → V → Euc2 → ℝ)
     (hint : ∀ u v, IntegrableOn (F u v) Ω volume)
     (hadd_r : ∀ u v₁ v₂ x, F u (v₁ + v₂) x = F u v₁ x + F u v₂ x)
@@ -827,7 +840,8 @@ theorem streamlineRHS_def {Ω : Set Euc2} {mesh : Finset (Affine.Simplex ℝ Euc
       smul_eq_mul, funext (hsmul_l r u v), integral_const_mul]
 
 /-- Facet-sum bilinear form constructor from a facetwise integrand over `μHE[1]`. -/
-@[expose] def mkFacetSumBilin {V : Type*} [AddCommGroup V] [Module ℝ V]
+@[expose, nolint defsWithUnderscore]
+def mkFacetSumBilin {V : Type*} [AddCommGroup V] [Module ℝ V]
     (s : Finset (Affine.Simplex ℝ Euc2 2 × Fin 3))
     (G : ∀ b ∈ s, V → V → Euc2 → ℝ)
     (hint : ∀ (b : Affine.Simplex ℝ Euc2 2 × Fin 3) (hb : b ∈ s) (u v : V),
@@ -878,7 +892,8 @@ lemma scalarGrad_smul {Ω : Set Euc2} {mesh : Finset (Affine.Simplex ℝ Euc2 2)
 
 /-- Coupling bilinear form
 `b_k(u, v) = ∫_Ω φ(x) u(x) (v(x) + θ h ν(β(x)) ⟪β(x), ∇v(x)⟫) dx`. -/
-@[expose] def couplingBilin {Ω : Set Euc2} {mesh : Finset (Affine.Simplex ℝ Euc2 2)} {σ Q : ℝ}
+@[expose, nolint defsWithUnderscore]
+def couplingBilin {Ω : Set Euc2} {mesh : Finset (Affine.Simplex ℝ Euc2 2)} {σ Q : ℝ}
     (hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q) (h θ : ℝ)
     (β : Euc2 → Euc2) (hβ : AEStronglyMeasurable β (volume.restrict Ω))
     (φ : Euc2 → ℝ) (hφ : IntegrableOn φ Ω volume) :
@@ -903,7 +918,8 @@ theorem couplingBilin_def {Ω : Set Euc2} {mesh : Finset (Affine.Simplex ℝ Euc
       ∫ x in Ω, φ x * u x * streamlineTest hmesh h θ β v x := rfl
 
 /-- Stabilized diffusion bilinear form `∫_Ω ⟪∇u, K_k ∇v⟫ dx`. -/
-@[expose] def stabilizedDiffBilin {Ω : Set Euc2} {mesh : Finset (Affine.Simplex ℝ Euc2 2)}
+@[expose, nolint defsWithUnderscore]
+def stabilizedDiffBilin {Ω : Set Euc2} {mesh : Finset (Affine.Simplex ℝ Euc2 2)}
     {σ Q : ℝ} (hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q) (eps h θ : ℝ)
     (β : Euc2 → Euc2) (hβ : AEStronglyMeasurable β (volume.restrict Ω))
     (f : Euc2 → ℝ) (hf : AEStronglyMeasurable f (volume.restrict Ω))
@@ -921,7 +937,8 @@ theorem couplingBilin_def {Ω : Set Euc2} {mesh : Finset (Affine.Simplex ℝ Euc
     (fun r u v x ↦ by rw [scalarGrad_smul, WithLp.ofLp_smul, smul_dotProduct, smul_eq_mul])
 
 /-- Galerkin convection bilinear form `∫_Ω ⟪β, ∇u⟫ f v dx`. -/
-@[expose] def convectionBilin {Ω : Set Euc2} {mesh : Finset (Affine.Simplex ℝ Euc2 2)} {σ Q : ℝ}
+@[expose, nolint defsWithUnderscore]
+def convectionBilin {Ω : Set Euc2} {mesh : Finset (Affine.Simplex ℝ Euc2 2)} {σ Q : ℝ}
     (hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q)
     (β : Euc2 → Euc2) (hβ : AEStronglyMeasurable β (volume.restrict Ω))
     (f : Euc2 → ℝ) (hf : AEStronglyMeasurable f (volume.restrict Ω))
@@ -937,7 +954,8 @@ theorem couplingBilin_def {Ω : Set Euc2} {mesh : Finset (Affine.Simplex ℝ Euc
     (fun r u v x ↦ by rw [scalarGrad_smul, real_inner_smul_right]; ring)
 
 /-- Boundary artificial-viscosity facet bilinear form. -/
-@[expose] def boundaryStreamlineBilin {Ω : Set Euc2} {mesh : Finset (Affine.Simplex ℝ Euc2 2)}
+@[expose, nolint defsWithUnderscore]
+def boundaryStreamlineBilin {Ω : Set Euc2} {mesh : Finset (Affine.Simplex ℝ Euc2 2)}
     {σ Q : ℝ} (hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q) (h θ : ℝ)
     (β : Euc2 → Euc2)
     (hβb : ∀ b ∈ FiniteElement.boundaryMeshFacets Ω mesh,
@@ -964,7 +982,8 @@ theorem couplingBilin_def {Ω : Set Euc2} {mesh : Finset (Affine.Simplex ℝ Euc
 /-- Streamline diffusion bilinear form `a_k(u, v)` on `ConformingScalarFE hmesh 1`, including
 the stabilized diffusion tensor `K_k`, Galerkin convection, streamline-weighted reaction, and
 the artificial-viscosity boundary integral over `FiniteElement.boundaryMeshFacets Ω mesh`. -/
-@[expose] def streamlineBilin {Ω : Set Euc2} {mesh : Finset (Affine.Simplex ℝ Euc2 2)} {σ Q : ℝ}
+@[expose, nolint defsWithUnderscore]
+def streamlineBilin {Ω : Set Euc2} {mesh : Finset (Affine.Simplex ℝ Euc2 2)} {σ Q : ℝ}
     (hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q) (eps h θ : ℝ)
     (β : Euc2 → Euc2) (hβ : AEStronglyMeasurable β (volume.restrict Ω))
     (hβb : ∀ b ∈ FiniteElement.boundaryMeshFacets Ω mesh,

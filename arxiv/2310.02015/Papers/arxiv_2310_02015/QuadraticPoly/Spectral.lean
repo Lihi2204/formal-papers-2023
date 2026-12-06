@@ -56,10 +56,10 @@ iterate contraction on `Q_{μ,L}`, and construct a concrete `ℝ²` gradient-des
 
 From `arxiv_version.tex` (`arXiv:2310.02015`, Section 2.1):
 
-* `\label{prop:link_algo_poly}`, `\label{eq:link_polynomial}`:
+* Proposition 2.1 and Eq. `(3)`:
   `inFirstOrderSpan_quadGrad_iff_exists_poly_seq`,
   `inFirstOrderSpan_iff_exists_poly_seq_of_hasFDerivAt`.
-* `\label{subsec:quad}` (lines 135–138): `norm_aeval_mulVec_le_of_isSymm`,
+* Section 2.1 (lines 135–138): `norm_aeval_mulVec_le_of_isSymm`,
   `norm_sub_le_of_eq_aeval`, `diagonal_posSemidef_bounds_and_norm_aeval_eq`,
   `witnessGD_contraction`.
 
@@ -68,7 +68,7 @@ From `arxiv_version.tex` (`arXiv:2310.02015`, Section 2.1):
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped RealInnerProductSpace Polynomial Matrix
 
@@ -101,7 +101,7 @@ private lemma exists_poly_seq_of_inFirstOrderSpan {H : Matrix (Fin d) (Fin d) �
   have hstep : ∀ t : ℕ, ∃ c : Fin (t + 1) → ℝ,
       ∑ s : Fin (t + 1), c s • quadGrad H xStar (x s) = x (t + 1) - x 0 := by
     intro t
-    exact (Submodule.mem_span_range_iff_exists_fun ℝ).1 (hspan t)
+    exact (Submodule.mem_span_range_iff_exists_fun ℝ).1 (inFirstOrderSpan_iff.1 hspan t)
   choose coeff hcoeff using hstep
   let P : ℕ → ℝ[X] := buildPolySeq coeff
   have hP0 : P 0 = 1 := by simp [P, buildPolySeq]
@@ -109,6 +109,7 @@ private lemma exists_poly_seq_of_inFirstOrderSpan {H : Matrix (Fin d) (Fin d) �
       P (k + 1) = 1 + ∑ s : Fin (k + 1), Polynomial.C (coeff k s) * (Polynomial.X * P s.1) :=
     fun k ↦ by simp [P, buildPolySeq]
   have hdeg : HasStepwiseDegBound P := by
+    rw [hasStepwiseDegBound_iff]
     refine ⟨by simp [hP0], fun t ↦ ?_⟩
     rw [hPsucc t]
     set D : ℕ := (Finset.range (t + 1)).sup (fun s ↦ (P s).natDegree)
@@ -174,6 +175,8 @@ private lemma inFirstOrderSpan_of_exists_poly_seq {H : Matrix (Fin d) (Fin d) �
     (hP : ∀ t : ℕ, (x t).ofLp - xStar.ofLp =
         (Polynomial.aeval H (P t)).mulVec ((x 0).ofLp - xStar.ofLp) ∧ (P t).eval 0 = 1) :
     InFirstOrderSpan (quadGrad H xStar) x := by
+  rw [inFirstOrderSpan_iff]
+  have hdeg' := hasStepwiseDegBound_iff.1 hdeg
   let S : ℕ → Submodule ℝ ℝ[X] := fun t ↦
     Submodule.span ℝ (Set.range fun s : Fin (t + 1) ↦ P s.1)
   have hmono : ∀ t : ℕ, ∀ p : ℝ[X],
@@ -182,7 +185,7 @@ private lemma inFirstOrderSpan_of_exists_poly_seq {H : Matrix (Fin d) (Fin d) �
     induction t with
     | zero =>
       intro p hp
-      have hP0_deg : (P 0).natDegree = 0 := hdeg.1
+      have hP0_deg : (P 0).natDegree = 0 := hdeg'.1
       have hP0_eq : P 0 = 1 := by
         have hC := Polynomial.eq_C_of_natDegree_eq_zero hP0_deg
         have h1 : (P 0).coeff 0 = 1 := by
@@ -215,7 +218,7 @@ private lemma inFirstOrderSpan_of_exists_poly_seq {H : Matrix (Fin d) (Fin d) �
         exact hSk_le (ih p hp)
       · have hPk1_eq : (P (k + 1)).natDegree = Dk + 1 := by
           have hgt : Dk + 1 ≤ (P (k + 1)).natDegree := Nat.succ_le_of_lt (Nat.lt_of_not_ge hle)
-          have hub : (P (k + 1)).natDegree ≤ 1 + Dk := hdeg.2 k
+          have hub : (P (k + 1)).natDegree ≤ 1 + Dk := hdeg'.2 k
           omega
         have hDk1 : Dk1 = Dk + 1 := by
           rw [hDk1_eq, hPk1_eq]
@@ -256,7 +259,7 @@ private lemma inFirstOrderSpan_of_exists_poly_seq {H : Matrix (Fin d) (Fin d) �
   have hQ_deg : Q.natDegree ≤ (Finset.range (t + 1)).sup (fun s ↦ (P s).natDegree) := by
     have hdiv : Q.natDegree = (P (t + 1)).natDegree - 1 :=
       Polynomial.natDegree_divX_eq_natDegree_tsub_one (p := P (t + 1))
-    have hstep := hdeg.2 t
+    have hstep := hdeg'.2 t
     omega
   have hQ_mem : Q ∈ S t := hmono t Q hQ_deg
   obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun ℝ).1 hQ_mem
@@ -267,7 +270,7 @@ private lemma inFirstOrderSpan_of_exists_poly_seq {H : Matrix (Fin d) (Fin d) �
     ext i
     simp
   have hP0_eq : P 0 = 1 := by
-    have hC := Polynomial.eq_C_of_natDegree_eq_zero hdeg.1
+    have hC := Polynomial.eq_C_of_natDegree_eq_zero hdeg'.1
     have h1 : (P 0).coeff 0 = 1 := by
       simpa [Polynomial.coeff_zero_eq_eval_zero] using (hP 0).2
     simpa [h1] using hC
@@ -488,33 +491,42 @@ end SpectralBound
 section ConcreteWitness
 
 /-- Non-scalar diagonal positive definite Hessian `diag(1, 3)` on `ℝ²` (`μ = 1, L = 3`). -/
+@[nolint defsWithUnderscore]
 def witnessHessian : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.diagonal ![1, 3]
 
 /-- Minimizer `xStar = (1, -1)` for the `ℝ²` witness quadratic objective. -/
+@[nolint defsWithUnderscore]
 def witnessXStar : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![1, -1]
 
 /-- Initial iterate `x₀ = (2, 1)` for the `ℝ²` fixed-step gradient descent witness. -/
+@[nolint defsWithUnderscore]
 def witnessX0 : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![2, 1]
 
 /-- Fixed-step gradient descent iterates with step size `1 / 2` on `witnessHessian` starting from
 `witnessX0`: `x (t + 1) = x t - (1 / 2) • quadGrad witnessHessian witnessXStar (x t)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def witnessGD : ℕ → EuclideanSpace ℝ (Fin 2)
   | 0 => witnessX0
   | t + 1 => witnessGD t - (1 / 2 : ℝ) • quadGrad witnessHessian witnessXStar (witnessGD t)
 
 /-- Associated gradient-descent residual polynomials `P_t(X) = (1 - (1 / 2) X) ^ t`. -/
+@[nolint defsWithUnderscore]
 noncomputable def witnessPoly (t : ℕ) : ℝ[X] :=
   (1 - Polynomial.C (1 / 2 : ℝ) * Polynomial.X) ^ t
 
 /-- Definitional formula for `witnessHessian`. -/
-theorem witnessHessian_def : witnessHessian = Matrix.diagonal ![1, 3] := rfl
+theorem witnessHessian_def : witnessHessian = Matrix.diagonal ![1, 3] := by
+  unfold witnessHessian
+  rfl
 
 /-- Definitional formula for `witnessPoly`. -/
 theorem witnessPoly_def (t : ℕ) :
-    witnessPoly t = (1 - Polynomial.C (1 / 2 : ℝ) * Polynomial.X) ^ t := rfl
+    witnessPoly t = (1 - Polynomial.C (1 / 2 : ℝ) * Polynomial.X) ^ t := by
+  unfold witnessPoly
+  rfl
 
 /-- `witnessHessian` is `1`-strongly convex and `3`-smooth (`1 • I ⪯ H ⪯ 3 • I`). -/
 theorem witnessHessian_bounds :
@@ -545,6 +557,7 @@ theorem witnessHessian_bounds :
 /-- The fixed-step gradient descent witness satisfies `InFirstOrderSpan`. -/
 theorem witnessGD_inFirstOrderSpan :
     InFirstOrderSpan (quadGrad witnessHessian witnessXStar) witnessGD := by
+  rw [inFirstOrderSpan_iff]
   intro t
   induction t with
   | zero =>
@@ -596,6 +609,7 @@ theorem witnessPoly_natDegree (t : ℕ) : (witnessPoly t).natDegree = t := by
 
 /-- The sequence `witnessPoly` satisfies `HasStepwiseDegBound`. -/
 theorem witnessPoly_hasStepwiseDegBound : HasStepwiseDegBound witnessPoly := by
+  rw [hasStepwiseDegBound_iff]
   refine ⟨by simp, fun t ↦ ?_⟩
   rw [witnessPoly_natDegree (t + 1)]
   have hle : t ≤ (Finset.range (t + 1)).sup (fun s ↦ (witnessPoly s).natDegree) := by

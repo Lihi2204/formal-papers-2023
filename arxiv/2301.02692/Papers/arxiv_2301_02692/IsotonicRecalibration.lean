@@ -12,6 +12,7 @@ module
 
 public import Papers.arxiv_2301_02692.Defs
 
+import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.MeasureTheory.Function.L1Space.Integrable
 import Mathlib.MeasureTheory.Integral.Bochner.Set
 
@@ -161,7 +162,308 @@ theorem isotoneLSE_fin_two_of_tie {r : Fin 2 → ℝ} (hr : r 0 = r 1) {w : Fin 
 
 /-! ### Bregman optimality, QLIKE invariance, and gamma null-model MLE -/
 
-/-- Bregman divergence optimality for isotonic recalibration over `r = π ∘ x`. -/
+/-- Any subgradient selection `φ'` of `φ` on `s ⊆ ℝ` is monotone on `s`. -/
+theorem monotoneOn_of_subgradient {s : Set ℝ} {φ φ' : ℝ → ℝ}
+    (hsub : ∀ u ∈ s, ∀ v ∈ s, φ v + φ' v * (u - v) ≤ φ u) :
+    MonotoneOn φ' s := by
+  intro u hu v hv huv
+  rcases eq_or_lt_of_le huv with rfl | hlt
+  · exact le_rfl
+  · have h1 := hsub v hv u hu
+    have h2 := hsub u hu v hv
+    by_contra! hgt
+    have hpos : 0 < (φ' u - φ' v) * (v - u) := mul_pos (sub_pos.mpr hgt) (sub_pos.mpr hlt)
+    linarith
+
+/-- Nonnegativity of `bregmanSubgradLoss` whenever `φ'` is a subgradient of `φ` on `s`. -/
+theorem bregmanSubgradLoss_nonneg {s : Set ℝ} {φ φ' : ℝ → ℝ}
+    (hsub : ∀ u ∈ s, ∀ v ∈ s, φ v + φ' v * (u - v) ≤ φ u)
+    {y μ : ℝ} (hy : y ∈ s) (hμ : μ ∈ s) :
+    0 ≤ bregmanSubgradLoss φ φ' y μ := by
+  rw [bregmanSubgradLoss_def]
+  linarith [hsub y hy μ hμ]
+
+/-- Strict positivity of `bregmanSubgradLoss` for a strictly convex function `φ` on `s` with
+subgradient selection `φ'` when `y ≠ μ`. -/
+theorem bregmanSubgradLoss_pos_of_ne {s : Set ℝ} {φ φ' : ℝ → ℝ}
+    (hφ : StrictConvexOn ℝ s φ)
+    (hsub : ∀ u ∈ s, ∀ v ∈ s, φ v + φ' v * (u - v) ≤ φ u)
+    {y μ : ℝ} (hy : y ∈ s) (hμ : μ ∈ s) (hne : y ≠ μ) :
+    0 < bregmanSubgradLoss φ φ' y μ := by
+  rw [bregmanSubgradLoss_def]
+  have hm_mem : (1 / 2 : ℝ) • y + (1 / 2 : ℝ) • μ ∈ s :=
+    hφ.convexOn.1 hy hμ (by norm_num) (by norm_num) (by norm_num)
+  have hlt := hφ.2 hy hμ hne (by norm_num : (0 : ℝ) < 1 / 2) (by norm_num : (0 : ℝ) < 1 / 2)
+    (by norm_num)
+  have hsub_m := hsub ((1 / 2 : ℝ) • y + (1 / 2 : ℝ) • μ) hm_mem μ hμ
+  simp only [smul_eq_mul] at hlt hsub_m
+  linarith
+
+private lemma bregmanSubgradLoss_isotoneLSE_sub_identity {ι X : Type*} [Fintype ι] [LE X]
+    {s : Set ℝ} {φ φ' : ℝ → ℝ} (hs : Convex ℝ s)
+    (hsub : ∀ u ∈ s, ∀ v ∈ s, φ v + φ' v * (u - v) ≤ φ u)
+    {x : ι → X} {w z g : ι → ℝ} (hw : ∀ j, 0 < w j) (hz : ∀ j, z j ∈ s)
+    (hg_mem : ∀ j, g j ∈ s) (hg : g ∈ isotoneCone x) :
+    (∑ j, w j * bregmanSubgradLoss φ φ' (z j) (g j)) -
+        (∑ j, w j * bregmanSubgradLoss φ φ' (z j) (isotoneLSE x w z j)) =
+      (∑ j, w j * bregmanSubgradLoss φ φ' (isotoneLSE x w z j) (g j)) +
+        (-∑ j, w j * (z j - isotoneLSE x w z j) * φ' (g j)) ∧
+      (∀ j, 0 ≤ w j * bregmanSubgradLoss φ φ' (isotoneLSE x w z j) (g j)) ∧
+      0 ≤ -∑ j, w j * (z j - isotoneLSE x w z j) * φ' (g j) := by
+  let μ := isotoneLSE x w z
+  have hμ_mem : ∀ j, μ j ∈ s := fun j ↦ isotoneLSE_mem_of_forall_mem hs hw hz j
+  have h_orth : ∑ j, w j * φ' (μ j) * (z j - μ j) = 0 :=
+    sum_mul_comp_isotoneLSE_mul_sub_eq_zero hw φ'
+  have h_mono : MonotoneOn φ' s := monotoneOn_of_subgradient hsub
+  have h_deriv_cone : (fun j ↦ φ' (g j)) ∈ isotoneCone x :=
+    fun i j hij ↦ h_mono (hg_mem i) (hg_mem j) (hg hij)
+  have h_var : ∑ j, w j * (z j - μ j) * φ' (g j) ≤ 0 :=
+    isotoneLSE_variational_mul_le_zero hw h_deriv_cone
+  have h_id : (∑ j, w j * bregmanSubgradLoss φ φ' (z j) (g j)) -
+      ∑ j, w j * bregmanSubgradLoss φ φ' (z j) (μ j) =
+      (∑ j, w j * bregmanSubgradLoss φ φ' (μ j) (g j)) +
+        (-∑ j, w j * (z j - μ j) * φ' (g j)) := by
+    rw [← Finset.sum_sub_distrib]
+    calc ∑ j, (w j * bregmanSubgradLoss φ φ' (z j) (g j) -
+          w j * bregmanSubgradLoss φ φ' (z j) (μ j)) =
+        ∑ j, (w j * bregmanSubgradLoss φ φ' (μ j) (g j) +
+          w j * φ' (μ j) * (z j - μ j) -
+          w j * (z j - μ j) * φ' (g j)) := by
+          refine Finset.sum_congr rfl fun j _ ↦ ?_
+          rw [bregmanSubgradLoss_three_point φ φ' (z j) (μ j) (g j)]
+          ring
+      _ = (∑ j, w j * bregmanSubgradLoss φ φ' (μ j) (g j)) +
+          (∑ j, w j * φ' (μ j) * (z j - μ j)) -
+          ∑ j, w j * (z j - μ j) * φ' (g j) := by
+          rw [Finset.sum_sub_distrib, Finset.sum_add_distrib]
+      _ = (∑ j, w j * bregmanSubgradLoss φ φ' (μ j) (g j)) +
+          (-∑ j, w j * (z j - μ j) * φ' (g j)) := by
+          rw [h_orth, add_zero, sub_eq_add_neg]
+  refine ⟨h_id, fun j ↦ ?_, neg_nonneg.mpr h_var⟩
+  exact mul_nonneg (hw j).le (bregmanSubgradLoss_nonneg hsub (hμ_mem j) (hg_mem j))
+
+/-- **Barlow–Bartholomew–Brenner–Brunk (1972, Theorem 1.10) with arbitrary subgradients**:
+for any convex `φ` on convex `s ⊆ ℝ` with arbitrary subgradient selection `φ'`, `isotoneLSE`
+minimizes the weighted `bregmanSubgradLoss` over `isotoneCone x`. -/
+theorem bregmanSubgradLoss_isotoneLSE_le {ι X : Type*} [Fintype ι] [LE X]
+    {s : Set ℝ} {φ φ' : ℝ → ℝ} (hφ : ConvexOn ℝ s φ)
+    (hsub : ∀ u ∈ s, ∀ v ∈ s, φ v + φ' v * (u - v) ≤ φ u)
+    {x : ι → X} {w z g : ι → ℝ} (hw : ∀ j, 0 < w j) (hz : ∀ j, z j ∈ s)
+    (hg_mem : ∀ j, g j ∈ s) (hg : g ∈ isotoneCone x) :
+    ∑ j, w j * bregmanSubgradLoss φ φ' (z j) (isotoneLSE x w z j) ≤
+      ∑ j, w j * bregmanSubgradLoss φ φ' (z j) (g j) := by
+  obtain ⟨h_id, h_term_nonneg, h_var_nonneg⟩ :=
+    bregmanSubgradLoss_isotoneLSE_sub_identity hφ.1 hsub hw hz hg_mem hg
+  have h_sum_nonneg : 0 ≤ ∑ j, w j * bregmanSubgradLoss φ φ' (isotoneLSE x w z j) (g j) :=
+    Finset.sum_nonneg fun j _ ↦ h_term_nonneg j
+  linarith
+
+/-- **Strict-convexity uniqueness under arbitrary subgradients** (`Remark 2.2`,
+`Manuscript.tex:273-275`): when `φ` is strictly convex on `s` with subgradient selection `φ'`,
+any `g ∈ isotoneCone x` in `s` attaining loss at most `isotoneLSE x w z` equals it. -/
+theorem eq_isotoneLSE_of_bregmanSubgradLoss_le {ι X : Type*} [Fintype ι] [LE X]
+    {s : Set ℝ} {φ φ' : ℝ → ℝ} (hφ : StrictConvexOn ℝ s φ)
+    (hsub : ∀ u ∈ s, ∀ v ∈ s, φ v + φ' v * (u - v) ≤ φ u)
+    {x : ι → X} {w z g : ι → ℝ} (hw : ∀ j, 0 < w j) (hz : ∀ j, z j ∈ s)
+    (hg_mem : ∀ j, g j ∈ s) (hg : g ∈ isotoneCone x)
+    (hle : ∑ j, w j * bregmanSubgradLoss φ φ' (z j) (g j) ≤
+      ∑ j, w j * bregmanSubgradLoss φ φ' (z j) (isotoneLSE x w z j)) :
+    g = isotoneLSE x w z := by
+  obtain ⟨h_id, h_term_nonneg, h_var_nonneg⟩ :=
+    bregmanSubgradLoss_isotoneLSE_sub_identity hφ.convexOn.1 hsub hw hz hg_mem hg
+  have h_sum_zero : ∑ j, w j * bregmanSubgradLoss φ φ' (isotoneLSE x w z j) (g j) = 0 := by
+    have h_le_zero : ∑ j, w j * bregmanSubgradLoss φ φ' (isotoneLSE x w z j) (g j) ≤ 0 := by
+      linarith
+    exact le_antisymm h_le_zero (Finset.sum_nonneg fun j _ ↦ h_term_nonneg j)
+  rw [Finset.sum_eq_zero_iff_of_nonneg fun j _ ↦ h_term_nonneg j] at h_sum_zero
+  ext j
+  have hj_zero : bregmanSubgradLoss φ φ' (isotoneLSE x w z j) (g j) = 0 := by
+    rcases mul_eq_zero.mp (h_sum_zero j (Finset.mem_univ j)) with hwj | hloss
+    · exact absurd hwj (hw j).ne'
+    · exact hloss
+  by_contra hne
+  have hμ_mem : isotoneLSE x w z j ∈ s :=
+    isotoneLSE_mem_of_forall_mem hφ.convexOn.1 hw hz j
+  have hpos : 0 < bregmanSubgradLoss φ φ' (isotoneLSE x w z j) (g j) :=
+    bregmanSubgradLoss_pos_of_ne hφ hsub hμ_mem (hg_mem j) (Ne.symm hne)
+  linarith
+
+/-- Strict Bregman suboptimality of any `g ≠ isotoneLSE x w z` for strictly convex `φ` with
+arbitrary subgradient selection `φ'`. -/
+theorem bregmanSubgradLoss_isotoneLSE_lt_of_ne {ι X : Type*} [Fintype ι] [LE X]
+    {s : Set ℝ} {φ φ' : ℝ → ℝ} (hφ : StrictConvexOn ℝ s φ)
+    (hsub : ∀ u ∈ s, ∀ v ∈ s, φ v + φ' v * (u - v) ≤ φ u)
+    {x : ι → X} {w z g : ι → ℝ} (hw : ∀ j, 0 < w j) (hz : ∀ j, z j ∈ s)
+    (hg_mem : ∀ j, g j ∈ s) (hg : g ∈ isotoneCone x) (hne : g ≠ isotoneLSE x w z) :
+    ∑ j, w j * bregmanSubgradLoss φ φ' (z j) (isotoneLSE x w z j) <
+      ∑ j, w j * bregmanSubgradLoss φ φ' (z j) (g j) :=
+  lt_of_le_of_ne
+    (bregmanSubgradLoss_isotoneLSE_le hφ.convexOn hsub hw hz hg_mem hg)
+    fun heq ↦ hne (eq_isotoneLSE_of_bregmanSubgradLoss_le hφ hsub hw hz hg_mem hg heq.ge)
+
+/-- **Optimal-solution invariance (`Remark 2.2`, `Manuscript.tex:273-275`)**: for any strictly
+convex `φ` on `s` with subgradient `φ'`, `isotoneLSE x w z` is the unique minimizer of weighted
+`bregmanSubgradLoss` over `{g ∈ isotoneCone x | ∀ j, g j ∈ s}`. -/
+theorem isMinOn_bregmanSubgradLoss_iff {ι X : Type*} [Fintype ι] [LE X]
+    {s : Set ℝ} {φ φ' : ℝ → ℝ} (hφ : StrictConvexOn ℝ s φ)
+    (hsub : ∀ u ∈ s, ∀ v ∈ s, φ v + φ' v * (u - v) ≤ φ u)
+    {x : ι → X} {w z μ : ι → ℝ} (hw : ∀ j, 0 < w j) (hz : ∀ j, z j ∈ s) :
+    (μ ∈ isotoneCone x ∧ (∀ j, μ j ∈ s) ∧
+        IsMinOn (fun g ↦ ∑ j, w j * bregmanSubgradLoss φ φ' (z j) (g j))
+          {g ∈ isotoneCone x | ∀ j, g j ∈ s} μ) ↔
+      μ = isotoneLSE x w z := by
+  refine ⟨fun ⟨hμ_cone, hμ_mem, hmin⟩ ↦ ?_, fun hμ ↦ ?_⟩
+  · have hlse_mem : isotoneLSE x w z ∈ {g ∈ isotoneCone x | ∀ j, g j ∈ s} :=
+      ⟨isotoneLSE_mem_isotoneCone x w z,
+        fun j ↦ isotoneLSE_mem_of_forall_mem hφ.convexOn.1 hw hz j⟩
+    exact eq_isotoneLSE_of_bregmanSubgradLoss_le hφ hsub hw hz hμ_mem hμ_cone (hmin hlse_mem)
+  · subst hμ
+    exact ⟨isotoneLSE_mem_isotoneCone x w z,
+      fun j ↦ isotoneLSE_mem_of_forall_mem hφ.convexOn.1 hw hz j,
+      fun _ hg ↦ bregmanSubgradLoss_isotoneLSE_le hφ.convexOn hsub hw hz hg.2 hg.1⟩
+
+/-- General subgradient Bregman optimality for isotonic recalibration over `r = π ∘ x`. -/
+theorem bregmanSubgradLoss_isotoneLSE_recalibration_le {n : ℕ} {χ : Type*} {s : Set ℝ}
+    {φ φ' : ℝ → ℝ} (hφ : ConvexOn ℝ s φ)
+    (hsub : ∀ u ∈ s, ∀ v ∈ s, φ v + φ' v * (u - v) ≤ φ u)
+    {w y : Fin n → ℝ} (hw : ∀ j, 0 < w j) (hy : ∀ j, y j ∈ s) (x : Fin n → χ) (π : χ → ℝ)
+    {g : Fin n → ℝ} (hg_mem : ∀ j, g j ∈ s) (hg : g ∈ isotoneCone (π ∘ x)) :
+    ∑ j, w j * bregmanSubgradLoss φ φ' (y j) (isotoneLSE (π ∘ x) w y j) ≤
+      ∑ j, w j * bregmanSubgradLoss φ φ' (y j) (g j) :=
+  bregmanSubgradLoss_isotoneLSE_le hφ hsub hw hy hg_mem hg
+
+/-- Strict-convexity uniqueness under arbitrary subgradients for isotonic recalibration. -/
+theorem eq_isotoneLSE_of_bregmanSubgradLoss_recalibration_le {n : ℕ} {χ : Type*} {s : Set ℝ}
+    {φ φ' : ℝ → ℝ} (hφ : StrictConvexOn ℝ s φ)
+    (hsub : ∀ u ∈ s, ∀ v ∈ s, φ v + φ' v * (u - v) ≤ φ u)
+    {w y : Fin n → ℝ} (hw : ∀ j, 0 < w j) (hy : ∀ j, y j ∈ s) (x : Fin n → χ) (π : χ → ℝ)
+    {g : Fin n → ℝ} (hg_mem : ∀ j, g j ∈ s) (hg : g ∈ isotoneCone (π ∘ x))
+    (hle : ∑ j, w j * bregmanSubgradLoss φ φ' (y j) (g j) ≤
+      ∑ j, w j * bregmanSubgradLoss φ φ' (y j) (isotoneLSE (π ∘ x) w y j)) :
+    g = isotoneLSE (π ∘ x) w y :=
+  eq_isotoneLSE_of_bregmanSubgradLoss_le hφ hsub hw hy hg_mem hg hle
+
+/-- Strict suboptimality of any `g ≠ isotoneLSE (π ∘ x) w y` under arbitrary subgradients. -/
+theorem bregmanSubgradLoss_isotoneLSE_recalibration_lt_of_ne {n : ℕ} {χ : Type*} {s : Set ℝ}
+    {φ φ' : ℝ → ℝ} (hφ : StrictConvexOn ℝ s φ)
+    (hsub : ∀ u ∈ s, ∀ v ∈ s, φ v + φ' v * (u - v) ≤ φ u)
+    {w y : Fin n → ℝ} (hw : ∀ j, 0 < w j) (hy : ∀ j, y j ∈ s) (x : Fin n → χ) (π : χ → ℝ)
+    {g : Fin n → ℝ} (hg_mem : ∀ j, g j ∈ s) (hg : g ∈ isotoneCone (π ∘ x))
+    (hne : g ≠ isotoneLSE (π ∘ x) w y) :
+    ∑ j, w j * bregmanSubgradLoss φ φ' (y j) (isotoneLSE (π ∘ x) w y j) <
+      ∑ j, w j * bregmanSubgradLoss φ φ' (y j) (g j) :=
+  bregmanSubgradLoss_isotoneLSE_lt_of_ne hφ hsub hw hy hg_mem hg hne
+
+/-- `isotoneLSE (π ∘ x) w y` is the unique optimal solution for any strictly convex Bregman
+loss with arbitrary subgradient `φ'` (`Remark 2.2`, `Manuscript.tex:273-275`). -/
+theorem isMinOn_bregmanSubgradLoss_recalibration_iff {n : ℕ} {χ : Type*} {s : Set ℝ}
+    {φ φ' : ℝ → ℝ} (hφ : StrictConvexOn ℝ s φ)
+    (hsub : ∀ u ∈ s, ∀ v ∈ s, φ v + φ' v * (u - v) ≤ φ u)
+    {w y : Fin n → ℝ} (hw : ∀ j, 0 < w j) (hy : ∀ j, y j ∈ s) (x : Fin n → χ) (π : χ → ℝ)
+    (μ : Fin n → ℝ) :
+    (μ ∈ isotoneCone (π ∘ x) ∧ (∀ j, μ j ∈ s) ∧
+        IsMinOn (fun g ↦ ∑ j, w j * bregmanSubgradLoss φ φ' (y j) (g j))
+          {g ∈ isotoneCone (π ∘ x) | ∀ j, g j ∈ s} μ) ↔
+      μ = isotoneLSE (π ∘ x) w y :=
+  isMinOn_bregmanSubgradLoss_iff hφ hsub hw hy
+
+/-- General subgradient Bregman optimality of `isotonicStepExtension` over monotone-in-rank
+covariate functions. -/
+theorem bregmanSubgradLoss_isotonicStepExtension_le {n : ℕ} {χ : Type*} {s : Set ℝ}
+    {φ φ' : ℝ → ℝ} (hφ : ConvexOn ℝ s φ)
+    (hsub : ∀ u ∈ s, ∀ v ∈ s, φ v + φ' v * (u - v) ≤ φ u)
+    {w y : Fin n → ℝ} (hw : ∀ j, 0 < w j) (hy : ∀ j, y j ∈ s) {x : Fin n → χ} {π : χ → ℝ}
+    (hs : StrictMono (π ∘ x)) {g : χ → ℝ} (hg_mem : ∀ j, g (x j) ∈ s) (hg : Monotone (g ∘ x)) :
+    ∑ j, w j * bregmanSubgradLoss φ φ' (y j) (isotonicStepExtension w x π y (x j)) ≤
+      ∑ j, w j * bregmanSubgradLoss φ φ' (y j) (g (x j)) := by
+  simp_rw [isotonicStepExtension_sample_eq hw hs y _]
+  exact bregmanSubgradLoss_isotoneLSE_le hφ hsub hw hy hg_mem
+    (mem_isotoneCone_iff_monotone.mpr hg)
+
+/-- Sample-point uniqueness of `isotonicStepExtension` under strictly convex `φ` and arbitrary
+subgradient `φ'`. -/
+theorem eq_isotonicStepExtension_on_sample_of_bregmanSubgradLoss_le {n : ℕ} {χ : Type*}
+    {s : Set ℝ} {φ φ' : ℝ → ℝ} (hφ : StrictConvexOn ℝ s φ)
+    (hsub : ∀ u ∈ s, ∀ v ∈ s, φ v + φ' v * (u - v) ≤ φ u)
+    {w y : Fin n → ℝ} (hw : ∀ j, 0 < w j) (hy : ∀ j, y j ∈ s) {x : Fin n → χ} {π : χ → ℝ}
+    (hs : StrictMono (π ∘ x)) {g : χ → ℝ} (hg_mem : ∀ j, g (x j) ∈ s) (hg : Monotone (g ∘ x))
+    (hle : ∑ j, w j * bregmanSubgradLoss φ φ' (y j) (g (x j)) ≤
+      ∑ j, w j * bregmanSubgradLoss φ φ' (y j) (isotonicStepExtension w x π y (x j))) :
+    ∀ j, g (x j) = isotonicStepExtension w x π y (x j) := by
+  simp_rw [isotonicStepExtension_sample_eq hw hs y _] at hle ⊢
+  exact congrFun (eq_isotoneLSE_of_bregmanSubgradLoss_le hφ hsub hw hy hg_mem
+    (mem_isotoneCone_iff_monotone.mpr hg) hle)
+
+/-- Non-differentiable strictly convex witness: `φ(u) = u ^ 2 + |u|` is strictly convex on `ℝ`
+and fails differentiability at `0`, yet `φ'(u) = 2 * u + (if 0 ≤ u then 1 else -1)` is a valid
+subgradient to which `isMinOn_bregmanSubgradLoss_recalibration_iff` applies. -/
+theorem bregmanSubgradLoss_nondiff_strictConvex_witness {n : ℕ} {χ : Type*} {w y : Fin n → ℝ}
+    (hw : ∀ j, 0 < w j) (x : Fin n → χ) (π : χ → ℝ) (μ : Fin n → ℝ) :
+    let φ : ℝ → ℝ := fun u ↦ u ^ 2 + |u|
+    let φ' : ℝ → ℝ := fun u ↦ 2 * u + if 0 ≤ u then 1 else -1
+    StrictConvexOn ℝ Set.univ φ ∧ ¬ DifferentiableAt ℝ φ 0 ∧
+      (∀ u v : ℝ, φ v + φ' v * (u - v) ≤ φ u) ∧
+      ((μ ∈ isotoneCone (π ∘ x) ∧ (∀ j, μ j ∈ (Set.univ : Set ℝ)) ∧
+          IsMinOn (fun g ↦ ∑ j, w j * bregmanSubgradLoss φ φ' (y j) (g j))
+            {g ∈ isotoneCone (π ∘ x) | ∀ j, g j ∈ (Set.univ : Set ℝ)} μ) ↔
+        μ = isotoneLSE (π ∘ x) w y) := by
+  intro φ φ'
+  have hsc : StrictConvexOn ℝ Set.univ φ := by
+    refine ⟨convex_univ, fun u _ v _ huv a b ha hb hab ↦ ?_⟩
+    have hsq : (a * u + b * v) ^ 2 < a * u ^ 2 + b * v ^ 2 := by
+      have hid : a * u ^ 2 + b * v ^ 2 - (a * u + b * v) ^ 2 = a * b * (u - v) ^ 2 := by
+        calc a * u ^ 2 + b * v ^ 2 - (a * u + b * v) ^ 2
+            = (a + b) * (a * u ^ 2 + b * v ^ 2) - (a * u + b * v) ^ 2 := by rw [hab, one_mul]
+          _ = a * b * (u - v) ^ 2 := by ring
+      have hpos : 0 < a * b * (u - v) ^ 2 :=
+        mul_pos (mul_pos ha hb) (sq_pos_of_ne_zero (sub_ne_zero.mpr huv))
+      linarith
+    have habs : |a * u + b * v| ≤ a * |u| + b * |v| := by
+      calc |a * u + b * v| ≤ |a * u| + |b * v| := abs_add_le _ _
+        _ = a * |u| + b * |v| := by rw [abs_mul, abs_mul, abs_of_pos ha, abs_of_pos hb]
+    simp only [φ, smul_eq_mul]
+    linarith
+  have hndiff : ¬ DifferentiableAt ℝ φ 0 := by
+    intro hdiff
+    have hsl := hasDerivAt_iff_tendsto_slope.mp hdiff.hasDerivAt
+    have hpos : Filter.Tendsto (slope φ 0) (nhdsWithin 0 (Set.Ioi 0))
+        (nhds (deriv φ 0)) :=
+      hsl.mono_left (nhdsWithin_mono 0 fun _ ht ↦ ne_of_gt ht)
+    have hneg : Filter.Tendsto (slope φ 0) (nhdsWithin 0 (Set.Iio 0))
+        (nhds (deriv φ 0)) :=
+      hsl.mono_left (nhdsWithin_mono 0 fun _ ht ↦ ne_of_lt ht)
+    have h1 : Filter.Tendsto (slope φ 0) (nhdsWithin 0 (Set.Ioi 0)) (nhds (1 : ℝ)) := by
+      have ht : Filter.Tendsto (fun t : ℝ ↦ t + 1) (nhdsWithin 0 (Set.Ioi 0)) (nhds (0 + 1)) :=
+        continuous_id.add continuous_const |>.continuousWithinAt
+      rw [zero_add] at ht
+      refine ht.congr' (Filter.eventually_of_mem self_mem_nhdsWithin fun t (ht0 : 0 < t) ↦ ?_)
+      simp only [φ, slope_def_field, abs_zero, add_zero, sub_zero, abs_of_pos ht0]
+      field_simp [ht0.ne']
+      ring
+    have hm1 : Filter.Tendsto (slope φ 0) (nhdsWithin 0 (Set.Iio 0)) (nhds (-1 : ℝ)) := by
+      have ht : Filter.Tendsto (fun t : ℝ ↦ t - 1) (nhdsWithin 0 (Set.Iio 0)) (nhds (0 - 1)) :=
+        continuous_id.sub continuous_const |>.continuousWithinAt
+      rw [zero_sub] at ht
+      refine ht.congr' (Filter.eventually_of_mem self_mem_nhdsWithin fun t (ht0 : t < 0) ↦ ?_)
+      simp only [φ, slope_def_field, abs_zero, add_zero, sub_zero, abs_of_neg ht0]
+      field_simp [ht0.ne]
+      ring
+    have hd1 : deriv φ 0 = 1 := tendsto_nhds_unique hpos h1
+    have hd2 : deriv φ 0 = -1 := tendsto_nhds_unique hneg hm1
+    linarith
+  have hsub : ∀ u v : ℝ, φ v + φ' v * (u - v) ≤ φ u := fun u v ↦ by
+    simp only [φ, φ']
+    have hsq : 0 ≤ (u - v) ^ 2 := sq_nonneg _
+    split_ifs with hv <;>
+      rcases abs_cases u with ⟨hu1, _⟩ | ⟨hu1, _⟩ <;>
+      rcases abs_cases v with ⟨hv1, _⟩ | ⟨hv1, _⟩ <;>
+      rw [hu1, hv1] <;> nlinarith
+  exact ⟨hsc, hndiff, hsub,
+    isMinOn_bregmanSubgradLoss_recalibration_iff hsc (fun u _ v _ ↦ hsub u v) hw
+      (fun _ ↦ Set.mem_univ _) x π μ⟩
+
+/-- Bregman divergence optimality for isotonic recalibration over `r = π ∘ x` (differentiable
+specialization). -/
 theorem bregmanPointwiseLoss_isotoneLSE_recalibration_le {n : ℕ} {χ : Type*} {s : Set ℝ}
     {φ : ℝ → ℝ} (hφ : ConvexOn ℝ s φ) (hdiff : ∀ u ∈ s, DifferentiableAt ℝ φ u)
     {w y : Fin n → ℝ} (hw : ∀ j, 0 < w j) (hy : ∀ j, y j ∈ s) (x : Fin n → χ) (π : χ → ℝ)
@@ -169,6 +471,45 @@ theorem bregmanPointwiseLoss_isotoneLSE_recalibration_le {n : ℕ} {χ : Type*} 
     ∑ j, w j * bregmanPointwiseLoss φ (y j) (isotoneLSE (π ∘ x) w y j) ≤
       ∑ j, w j * bregmanPointwiseLoss φ (y j) (g j) :=
   bregmanPointwiseLoss_isotoneLSE_le hφ hdiff hw hy hg_mem hg
+
+/-- Strict-convexity uniqueness for `bregmanPointwiseLoss` recalibration over `r = π ∘ x`. -/
+theorem eq_isotoneLSE_of_bregmanPointwiseLoss_recalibration_le {n : ℕ} {χ : Type*} {s : Set ℝ}
+    {φ : ℝ → ℝ} (hφ : StrictConvexOn ℝ s φ) (hdiff : ∀ u ∈ s, DifferentiableAt ℝ φ u)
+    {w y : Fin n → ℝ} (hw : ∀ j, 0 < w j) (hy : ∀ j, y j ∈ s) (x : Fin n → χ) (π : χ → ℝ)
+    {g : Fin n → ℝ} (hg_mem : ∀ j, g j ∈ s) (hg : g ∈ isotoneCone (π ∘ x))
+    (hle : ∑ j, w j * bregmanPointwiseLoss φ (y j) (g j) ≤
+      ∑ j, w j * bregmanPointwiseLoss φ (y j) (isotoneLSE (π ∘ x) w y j)) :
+    g = isotoneLSE (π ∘ x) w y :=
+  eq_isotoneLSE_of_bregmanPointwiseLoss_le hφ hdiff hw hy hg_mem hg hle
+
+/-- Strict suboptimality of `g ≠ isotoneLSE (π ∘ x) w y` under `bregmanPointwiseLoss`. -/
+theorem bregmanPointwiseLoss_isotoneLSE_recalibration_lt_of_ne {n : ℕ} {χ : Type*} {s : Set ℝ}
+    {φ : ℝ → ℝ} (hφ : StrictConvexOn ℝ s φ) (hdiff : ∀ u ∈ s, DifferentiableAt ℝ φ u)
+    {w y : Fin n → ℝ} (hw : ∀ j, 0 < w j) (hy : ∀ j, y j ∈ s) (x : Fin n → χ) (π : χ → ℝ)
+    {g : Fin n → ℝ} (hg_mem : ∀ j, g j ∈ s) (hg : g ∈ isotoneCone (π ∘ x))
+    (hne : g ≠ isotoneLSE (π ∘ x) w y) :
+    ∑ j, w j * bregmanPointwiseLoss φ (y j) (isotoneLSE (π ∘ x) w y j) <
+      ∑ j, w j * bregmanPointwiseLoss φ (y j) (g j) :=
+  bregmanPointwiseLoss_isotoneLSE_lt_of_ne hφ hdiff hw hy hg_mem hg hne
+
+/-- Optimal-solution characterization for `bregmanPointwiseLoss` recalibration over `r = π ∘ x`. -/
+theorem isMinOn_bregmanPointwiseLoss_recalibration_iff {n : ℕ} {χ : Type*} {s : Set ℝ}
+    {φ : ℝ → ℝ} (hφ : StrictConvexOn ℝ s φ) (hdiff : ∀ u ∈ s, DifferentiableAt ℝ φ u)
+    {w y : Fin n → ℝ} (hw : ∀ j, 0 < w j) (hy : ∀ j, y j ∈ s) (x : Fin n → χ) (π : χ → ℝ)
+    (μ : Fin n → ℝ) :
+    (μ ∈ isotoneCone (π ∘ x) ∧ (∀ j, μ j ∈ s) ∧
+        IsMinOn (fun g ↦ ∑ j, w j * bregmanPointwiseLoss φ (y j) (g j))
+          {g ∈ isotoneCone (π ∘ x) | ∀ j, g j ∈ s} μ) ↔
+      μ = isotoneLSE (π ∘ x) w y := by
+  refine ⟨fun ⟨hμ_cone, hμ_mem, hmin⟩ ↦ ?_, fun hμ ↦ ?_⟩
+  · have hlse_mem : isotoneLSE (π ∘ x) w y ∈ {g ∈ isotoneCone (π ∘ x) | ∀ j, g j ∈ s} :=
+      ⟨isotoneLSE_mem_isotoneCone (π ∘ x) w y,
+        fun j ↦ isotoneLSE_mem_of_forall_mem hφ.convexOn.1 hw hy j⟩
+    exact eq_isotoneLSE_of_bregmanPointwiseLoss_le hφ hdiff hw hy hμ_mem hμ_cone (hmin hlse_mem)
+  · subst hμ
+    exact ⟨isotoneLSE_mem_isotoneCone (π ∘ x) w y,
+      fun j ↦ isotoneLSE_mem_of_forall_mem hφ.convexOn.1 hw hy j,
+      fun _ hg ↦ bregmanPointwiseLoss_isotoneLSE_le hφ.convexOn hdiff hw hy hg.2 hg.1⟩
 
 /-- Bregman optimality of `isotonicStepExtension` over monotone-in-rank covariate functions. -/
 theorem bregmanPointwiseLoss_isotonicStepExtension_le {n : ℕ} {χ : Type*} {s : Set ℝ}
@@ -181,6 +522,53 @@ theorem bregmanPointwiseLoss_isotonicStepExtension_le {n : ℕ} {χ : Type*} {s 
   exact bregmanPointwiseLoss_isotoneLSE_le hφ hdiff hw hy hg_mem
     (mem_isotoneCone_iff_monotone.mpr hg)
 
+/-- Sample-point uniqueness of `isotonicStepExtension` under strictly convex differentiable `φ`. -/
+theorem eq_isotonicStepExtension_on_sample_of_bregmanPointwiseLoss_le {n : ℕ} {χ : Type*}
+    {s : Set ℝ} {φ : ℝ → ℝ} (hφ : StrictConvexOn ℝ s φ)
+    (hdiff : ∀ u ∈ s, DifferentiableAt ℝ φ u) {w y : Fin n → ℝ} (hw : ∀ j, 0 < w j)
+    (hy : ∀ j, y j ∈ s) {x : Fin n → χ} {π : χ → ℝ} (hs : StrictMono (π ∘ x)) {g : χ → ℝ}
+    (hg_mem : ∀ j, g (x j) ∈ s) (hg : Monotone (g ∘ x))
+    (hle : ∑ j, w j * bregmanPointwiseLoss φ (y j) (g (x j)) ≤
+      ∑ j, w j * bregmanPointwiseLoss φ (y j) (isotonicStepExtension w x π y (x j))) :
+    ∀ j, g (x j) = isotonicStepExtension w x π y (x j) := by
+  simp_rw [isotonicStepExtension_sample_eq hw hs y _] at hle ⊢
+  exact congrFun (eq_isotoneLSE_of_bregmanPointwiseLoss_le hφ hdiff hw hy hg_mem
+    (mem_isotoneCone_iff_monotone.mpr hg) hle)
+
+/-- QLIKE optimality for isotonic recalibration over `r = π ∘ x`. -/
+theorem qlikeLoss_isotoneLSE_recalibration_le {n : ℕ} {χ : Type*} {w y : Fin n → ℝ}
+    (hw : ∀ j, 0 < w j) (hy : ∀ j, 0 < y j) (x : Fin n → χ) (π : χ → ℝ)
+    {g : Fin n → ℝ} (hg_pos : ∀ j, 0 < g j) (hg : g ∈ isotoneCone (π ∘ x)) :
+    ∑ j, w j * qlikeLoss (y j) (isotoneLSE (π ∘ x) w y j) ≤
+      ∑ j, w j * qlikeLoss (y j) (g j) :=
+  qlikeLoss_isotoneLSE_le hw hy hg_pos hg
+
+/-- QLIKE uniqueness for isotonic recalibration over `r = π ∘ x`. -/
+theorem eq_isotoneLSE_of_qlikeLoss_recalibration_le {n : ℕ} {χ : Type*} {w y : Fin n → ℝ}
+    (hw : ∀ j, 0 < w j) (hy : ∀ j, 0 < y j) (x : Fin n → χ) (π : χ → ℝ)
+    {g : Fin n → ℝ} (hg_pos : ∀ j, 0 < g j) (hg : g ∈ isotoneCone (π ∘ x))
+    (hle : ∑ j, w j * qlikeLoss (y j) (g j) ≤
+      ∑ j, w j * qlikeLoss (y j) (isotoneLSE (π ∘ x) w y j)) :
+    g = isotoneLSE (π ∘ x) w y :=
+  eq_isotoneLSE_of_qlikeLoss_le hw hy hg_pos hg hle
+
+/-- QLIKE optimal-solution characterization for isotonic recalibration over `r = π ∘ x`. -/
+theorem isMinOn_qlikeLoss_recalibration_iff {n : ℕ} {χ : Type*} {w y : Fin n → ℝ}
+    (hw : ∀ j, 0 < w j) (hy : ∀ j, 0 < y j) (x : Fin n → χ) (π : χ → ℝ) (μ : Fin n → ℝ) :
+    (μ ∈ isotoneCone (π ∘ x) ∧ (∀ j, 0 < μ j) ∧
+        IsMinOn (fun g ↦ ∑ j, w j * qlikeLoss (y j) (g j))
+          {g ∈ isotoneCone (π ∘ x) | ∀ j, 0 < g j} μ) ↔
+      μ = isotoneLSE (π ∘ x) w y := by
+  refine ⟨fun ⟨hμ_cone, hμ_pos, hmin⟩ ↦ ?_, fun hμ ↦ ?_⟩
+  · have hlse_mem : isotoneLSE (π ∘ x) w y ∈ {g ∈ isotoneCone (π ∘ x) | ∀ j, 0 < g j} :=
+      ⟨isotoneLSE_mem_isotoneCone (π ∘ x) w y,
+        fun j ↦ isotoneLSE_mem_of_forall_mem (convex_Ioi (0 : ℝ)) hw hy j⟩
+    exact eq_isotoneLSE_of_qlikeLoss_le hw hy hμ_pos hμ_cone (hmin hlse_mem)
+  · subst hμ
+    exact ⟨isotoneLSE_mem_isotoneCone (π ∘ x) w y,
+      fun j ↦ isotoneLSE_mem_of_forall_mem (convex_Ioi (0 : ℝ)) hw hy j,
+      fun _ hg ↦ qlikeLoss_isotoneLSE_le hw hy hg.2 hg.1⟩
+
 /-- QLIKE optimality of `isotonicStepExtension` over positive monotone-in-rank competitors. -/
 theorem qlikeLoss_isotonicStepExtension_le {n : ℕ} {χ : Type*} {w y : Fin n → ℝ}
     (hw : ∀ j, 0 < w j) (hy : ∀ j, 0 < y j) {x : Fin n → χ} {π : χ → ℝ}
@@ -189,6 +577,17 @@ theorem qlikeLoss_isotonicStepExtension_le {n : ℕ} {χ : Type*} {w y : Fin n �
       ∑ j, w j * qlikeLoss (y j) (g (x j)) := by
   simp_rw [isotonicStepExtension_sample_eq hw hs y _]
   exact qlikeLoss_isotoneLSE_le hw hy hg_pos (mem_isotoneCone_iff_monotone.mpr hg)
+
+/-- Sample-point uniqueness of `isotonicStepExtension` under QLIKE loss. -/
+theorem eq_isotonicStepExtension_on_sample_of_qlikeLoss_le {n : ℕ} {χ : Type*} {w y : Fin n → ℝ}
+    (hw : ∀ j, 0 < w j) (hy : ∀ j, 0 < y j) {x : Fin n → χ} {π : χ → ℝ}
+    (hs : StrictMono (π ∘ x)) {g : χ → ℝ} (hg_pos : ∀ j, 0 < g (x j)) (hg : Monotone (g ∘ x))
+    (hle : ∑ j, w j * qlikeLoss (y j) (g (x j)) ≤
+      ∑ j, w j * qlikeLoss (y j) (isotonicStepExtension w x π y (x j))) :
+    ∀ j, g (x j) = isotonicStepExtension w x π y (x j) := by
+  simp_rw [isotonicStepExtension_sample_eq hw hs y _] at hle ⊢
+  exact congrFun (eq_isotoneLSE_of_qlikeLoss_le hw hy hg_pos
+    (mem_isotoneCone_iff_monotone.mpr hg) hle)
 
 private lemma sum_weights_and_mean_pos {n : ℕ} (hn : 0 < n) {w y : Fin n → ℝ}
     (hw : ∀ i, 0 < w i) (hy : ∀ i, 0 < y i) :
@@ -513,6 +912,7 @@ theorem isotoneLSE_zero_eq_of_zero_le {n : ℕ} (hn : 0 < n) {w : Fin n → ℝ}
       (z := -y) hw (b := -y z0) (fun k ↦ neg_le_neg (hy k)) z0]
 
 /-- Manually merge adjacent blocks at index `k` and `k + 1` in a block stack `stk`. -/
+@[nolint defsWithUnderscore]
 noncomputable def mergeAdjacentBlocks : List PavaBlock → ℕ → List PavaBlock
   | stk, 0 => match stk with | A :: B :: rest => A.merge B :: rest | _ => stk
   | stk, k + 1 => match stk with | A :: rest => A :: mergeAdjacentBlocks rest k | [] => []
@@ -680,6 +1080,7 @@ private noncomputable def isotonicMidpointEval {n : ℕ} (mu : Fin n → ℝ) (h
     (m : Fin (n + 1)) : ℝ := (mu ⟨m.1 - 1, by omega⟩ + mu ⟨min m.1 (n - 1), by omega⟩) / 2
 
 /-- Clamped piecewise-constant midpoint interpolation of `isotoneLSE id w y` along `π`. -/
+@[nolint defsWithUnderscore]
 noncomputable def isotonicMidpointPrediction {n : ℕ} {χ : Type*} (w : Fin n → ℝ) (x : Fin n → χ)
     (π : χ → ℝ) (y : Fin n → ℝ) (ξ : χ) : ℝ :=
   @dite ℝ (0 < n) (Classical.propDecidable _) (fun hn ↦ isotonicMidpointEval (isotoneLSE id w y)

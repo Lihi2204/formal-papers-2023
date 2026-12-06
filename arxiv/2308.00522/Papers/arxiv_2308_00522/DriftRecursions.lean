@@ -21,7 +21,7 @@ import Mathlib.Tactic.Positivity
 Scalar and coupled-sequence recursions for the Appendix B.2 analysis of `arXiv:2308.00522v1`:
 `A_k^t` exponential-decay telescoping (`ak_recursion_le`, `sum_pow_mul_s_ge`, `ak_bound_of_bk`),
 one-step local drift (`eps_k_step_le`) and adaptive momentum norm (`s_k_step_le`) inequalities,
-the quadratic condition equation `\label{condition_equation}` (`conditionEquation`), the coupled
+the quadratic condition equation (Eq. (19), `conditionEquation`), the coupled
 drift recursion (`coupled_drift_step_of_conditionEquation`, `eps_k_bound_of_coupled_drift`,
 `drift_bound_of_abstract_recursions`), and explicit root construction under the repaired local
 step-size condition (`exists_a_gamma_of_eta_l_le`).
@@ -44,12 +44,12 @@ step-size condition (`exists_a_gamma_of_eta_l_le`).
 
 ## Source correspondence
 
-- `src/appendix.tex:325-334, 465-485`: Eq. (7) and `A_K^t` / `A` bounds.
+- `src/appendix.tex:325-334, 465-485`: Eq. (18) and `A_K^t` / `A` bounds.
 - `src/appendix.tex:362-453`: `ε_k^t` and `S_k^t` coupled recursions,
-  Eq. (9), and positive root construction.
+  Eqs. (19)–(20), and positive root construction.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2308_00522
 
@@ -62,7 +62,7 @@ section DriftRecursions
 
 variable {d : ℕ}
 
-/-- **Appendix B.2.2 (Eq. (7) `\label{ak}`, `src/appendix.tex:325-334`)**:
+/-- **Appendix B.2.2 (Eq. (18), `src/appendix.tex:325-334`)**:
 if `0 ≤ β₁` and `A (k + 1) ≤ β₁ * A k + (1 - β₁) * B (k + 1)` for all `k < K`, then
 `A K ≤ β₁^K * A 0 + (1 - β₁) * ∑_{τ=1}^K β₁^{K - τ} * B τ`. -/
 theorem ak_recursion_le {β₁ : ℝ} (hβ0 : 0 ≤ β₁)
@@ -219,46 +219,46 @@ theorem eps_k_step_le (cfg : FedLADAParams) {a : ℝ}
     (st : FedLADALocalState d) :
     ‖(fedLADALocalStep cfg g_a_t st g_curr).x - x_t‖ ^ 2 ≤
       (1 + a) * ‖st.x - x_t‖ ^ 2 +
-        cfg.α * (1 + 1 / a) * cfg.η_l ^ 2 *
+        cfg.α * (1 + 1 / a) * cfg.ηl ^ 2 *
           ‖hadamard (fedLADALocalStep cfg g_a_t st g_curr).m
             (fedLADALocalStep cfg g_a_t st g_curr).vartheta‖ ^ 2 +
-        (1 - cfg.α) * (1 + 1 / a) * cfg.η_l ^ 2 * ‖g_a_t‖ ^ 2 := by
+        (1 - cfg.α) * (1 + 1 / a) * cfg.ηl ^ 2 * ‖g_a_t‖ ^ 2 := by
   let st' := fedLADALocalStep cfg g_a_t st g_curr
   have hdiff :
       st'.x - x_t =
         (st.x - x_t) -
-          cfg.η_l • (cfg.α • hadamard st'.m st'.vartheta + (1 - cfg.α) • g_a_t) := by
-    change (st.x - cfg.η_l • (cfg.α • hadamard st'.m st'.vartheta + (1 - cfg.α) • g_a_t)) - x_t = _
+          cfg.ηl • (cfg.α • hadamard st'.m st'.vartheta + (1 - cfg.α) • g_a_t) := by
+    change (st.x - cfg.ηl • (cfg.α • hadamard st'.m st'.vartheta + (1 - cfg.α) • g_a_t)) - x_t = _
     abel
   rw [hdiff]
   have h1 :
-      ‖(st.x - x_t) - cfg.η_l • (cfg.α • hadamard st'.m st'.vartheta + (1 - cfg.α) • g_a_t)‖ ^ 2 ≤
+      ‖(st.x - x_t) - cfg.ηl • (cfg.α • hadamard st'.m st'.vartheta + (1 - cfg.α) • g_a_t)‖ ^ 2 ≤
         (1 + a) * ‖st.x - x_t‖ ^ 2 +
           (1 + 1 / a) *
-            ‖cfg.η_l • (cfg.α • hadamard st'.m st'.vartheta + (1 - cfg.α) • g_a_t)‖ ^ 2 :=
+            ‖cfg.ηl • (cfg.α • hadamard st'.m st'.vartheta + (1 - cfg.α) • g_a_t)‖ ^ 2 :=
     norm_sub_sq_le_of_pos ha
   rw [norm_smul, Real.norm_eq_abs, mul_pow, sq_abs] at h1
   have h2 :
       ‖cfg.α • hadamard st'.m st'.vartheta + (1 - cfg.α) • g_a_t‖ ^ 2 ≤
         cfg.α * ‖hadamard st'.m st'.vartheta‖ ^ 2 + (1 - cfg.α) * ‖g_a_t‖ ^ 2 :=
     norm_convex_comb_sq_le hα0 hα1
-  have hcoeff_pos : 0 ≤ (1 + 1 / a) * cfg.η_l ^ 2 := by positivity
+  have hcoeff_pos : 0 ≤ (1 + 1 / a) * cfg.ηl ^ 2 := by positivity
   calc
-    ‖(st.x - x_t) - cfg.η_l • (cfg.α • hadamard st'.m st'.vartheta + (1 - cfg.α) • g_a_t)‖ ^ 2
+    ‖(st.x - x_t) - cfg.ηl • (cfg.α • hadamard st'.m st'.vartheta + (1 - cfg.α) • g_a_t)‖ ^ 2
       ≤ (1 + a) * ‖st.x - x_t‖ ^ 2 +
           (1 + 1 / a) *
-            (cfg.η_l ^ 2 *
+            (cfg.ηl ^ 2 *
               ‖cfg.α • hadamard st'.m st'.vartheta + (1 - cfg.α) • g_a_t‖ ^ 2) := h1
     _ ≤ (1 + a) * ‖st.x - x_t‖ ^ 2 +
           (1 + 1 / a) *
-            (cfg.η_l ^ 2 *
+            (cfg.ηl ^ 2 *
               (cfg.α * ‖hadamard st'.m st'.vartheta‖ ^ 2 + (1 - cfg.α) * ‖g_a_t‖ ^ 2)) := by
         refine add_le_add_right ?_ _
         have hmul := mul_le_mul_of_nonneg_left h2 hcoeff_pos
         linarith
     _ = (1 + a) * ‖st.x - x_t‖ ^ 2 +
-          cfg.α * (1 + 1 / a) * cfg.η_l ^ 2 * ‖hadamard st'.m st'.vartheta‖ ^ 2 +
-          (1 - cfg.α) * (1 + 1 / a) * cfg.η_l ^ 2 * ‖g_a_t‖ ^ 2 := by ring
+          cfg.α * (1 + 1 / a) * cfg.ηl ^ 2 * ‖hadamard st'.m st'.vartheta‖ ^ 2 +
+          (1 - cfg.α) * (1 + 1 / a) * cfg.ηl ^ 2 * ‖g_a_t‖ ^ 2 := by ring
 
 /-- **Appendix B.2.2 (One-step adaptive gradient inequality for `S_k^t`,
 `src/appendix.tex:376-387`)**. -/
@@ -358,8 +358,9 @@ theorem s_k_step_le (cfg : FedLADAParams)
             (‖g_curr - grad_loc_curr‖ ^ 2 + L ^ 2 * ‖x_curr - x_t‖ ^ 2 +
               σ_g ^ 2 + σ_u ^ 2) := by ring
 
-/-- **Condition Equation (Eq. (8), `src/appendix.tex:398`)**:
+/-- **Condition Equation (Eq. (19), `src/appendix.tex:398`)**:
 `4 β₁(1-β₁) G_ϑ^2 L^2 γ^2 + (1+a-β₁) γ - α (1+a)(1+1/a) η_l^2 = 0`. -/
+@[expose]
 def conditionEquation (β₁ G_ϑ L a α η_l γ : ℝ) : Prop :=
   4 * β₁ * (1 - β₁) * G_ϑ ^ 2 * L ^ 2 * γ ^ 2 + (1 + a - β₁) * γ -
     α * (1 + a) * (1 + 1 / a) * η_l ^ 2 = 0
@@ -383,7 +384,7 @@ theorem q_eq_of_conditionEquation {β₁ G_ϑ L a α η_l γ : ℝ}
   rw [div_eq_div_iff hden ha]
   linarith
 
-/-- **Coupled Drift Recursion (`src/appendix.tex:390-410`, Eq. (9))**. -/
+/-- **Coupled Drift Recursion (`src/appendix.tex:390-410`, Eq. (20))**. -/
 theorem coupled_drift_step_of_conditionEquation
     {β₁ G_ϑ L a α η_l γ ε_prev ε_curr S_prev S_curr mk D₁ D₂ : ℝ}
     (ha : 0 < 1 + a) (hγ : 0 ≤ γ)
@@ -507,21 +508,21 @@ theorem drift_bound_of_abstract_recursions (cfg : FedLADAParams)
     (hden : 1 / 2 ≤ 1 - 4 * γ * (1 - cfg.β₁) * G_ϑ ^ 2 * L ^ 2)
     (hp : (1 + a) / (1 - 4 * γ * (1 - cfg.β₁) * G_ϑ ^ 2 * L ^ 2) ≤
       1 + 1 / ((cfg.K : ℝ) - 1))
-    (hcond : conditionEquation cfg.β₁ G_ϑ L a cfg.α cfg.η_l γ)
+    (hcond : conditionEquation cfg.β₁ G_ϑ L a cfg.α cfg.ηl γ)
     (ε S_mom : ℕ → ℝ) (hε0 : ε 0 = 0) (hS0 : S_mom 0 = 0)
     (hε_nonneg : ∀ n, 0 ≤ ε n) (hS_nonneg : ∀ n, 0 ≤ S_mom n)
     {k : ℕ} (hk : k ≤ cfg.K)
     (hstep_ε : ∀ τ : ℕ, τ < k →
-      ε (τ + 1) ≤ (1 + a) * ε τ + cfg.α * (1 + 1 / a) * cfg.η_l ^ 2 * S_mom (τ + 1) +
+      ε (τ + 1) ≤ (1 + a) * ε τ + cfg.α * (1 + 1 / a) * cfg.ηl ^ 2 * S_mom (τ + 1) +
         (m_real * ((τ + 1 : ℕ) : ℝ)) *
-          ((1 - cfg.α) * (1 + 1 / a) * cfg.η_l ^ 2 * ga_sq))
+          ((1 - cfg.α) * (1 + 1 / a) * cfg.ηl ^ 2 * ga_sq))
     (hstep_S : ∀ τ : ℕ, τ < k →
       S_mom (τ + 1) ≤ cfg.β₁ * S_mom τ + 4 * (1 - cfg.β₁) * G_ϑ ^ 2 * L ^ 2 * ε (τ + 1) +
         (m_real * ((τ + 1 : ℕ) : ℝ)) * (4 * (1 - cfg.β₁) * G_ϑ ^ 2 * constSigmaSq σ_l σ_g σ_u)) :
     ε k ≤ m_real * (cfg.K : ℝ) *
-      (constC2_repaired cfg.α a cfg.K * cfg.η_l ^ 2 * ga_sq +
-        constC3 cfg.α cfg.β₁ a cfg.K G_ϑ * cfg.η_l ^ 2 * constSigmaSq σ_l σ_g σ_u) := by
-  let D₁ := (1 - cfg.α) * (1 + 1 / a) * cfg.η_l ^ 2 * ga_sq
+      (constC2Repaired cfg.α a cfg.K * cfg.ηl ^ 2 * ga_sq +
+        constC3 cfg.α cfg.β₁ a cfg.K G_ϑ * cfg.ηl ^ 2 * constSigmaSq σ_l σ_g σ_u) := by
+  let D₁ := (1 - cfg.α) * (1 + 1 / a) * cfg.ηl ^ 2 * ga_sq
   let D₂ := 4 * (1 - cfg.β₁) * G_ϑ ^ 2 * constSigmaSq σ_l σ_g σ_u
   let den := 1 - 4 * γ * (1 - cfg.β₁) * G_ϑ ^ 2 * L ^ 2
   let q := γ * cfg.β₁ / (1 + a)
@@ -556,24 +557,24 @@ theorem drift_bound_of_abstract_recursions (cfg : FedLADAParams)
     rw [div_le_iff₀ hden_pos]
     have hD_nonneg : 0 ≤ D₁ + γ * D₂ := add_nonneg hD₁_nonneg (mul_nonneg hγ hD₂_nonneg)
     nlinarith
-  have hγ_le : γ ≤ constC1 cfg.α cfg.β₁ a * cfg.η_l ^ 2 :=
+  have hγ_le : γ ≤ constC1 cfg.α cfg.β₁ a * cfg.ηl ^ 2 :=
     gamma_pos_le_constC1_mul_sq hβ₁0 hβ₁1 ha hcond
   calc
     ε k ≤ 3 * m_real * (cfg.K : ℝ) ^ 2 * C := by linarith
     _ ≤ 3 * m_real * (cfg.K : ℝ) ^ 2 * (2 * (D₁ + γ * D₂)) :=
         mul_le_mul_of_nonneg_left hC_le (by positivity)
     _ ≤ 3 * m_real * (cfg.K : ℝ) ^ 2 *
-          (2 * (D₁ + (constC1 cfg.α cfg.β₁ a * cfg.η_l ^ 2) * D₂)) := by
+          (2 * (D₁ + (constC1 cfg.α cfg.β₁ a * cfg.ηl ^ 2) * D₂)) := by
         refine mul_le_mul_of_nonneg_left ?_ (by positivity)
         nlinarith [mul_le_mul_of_nonneg_right hγ_le hD₂_nonneg]
     _ = m_real * (cfg.K : ℝ) *
-          (constC2_repaired cfg.α a cfg.K * cfg.η_l ^ 2 * ga_sq +
-            constC3 cfg.α cfg.β₁ a cfg.K G_ϑ * cfg.η_l ^ 2 * constSigmaSq σ_l σ_g σ_u) := by
+          (constC2Repaired cfg.α a cfg.K * cfg.ηl ^ 2 * ga_sq +
+            constC3 cfg.α cfg.β₁ a cfg.K G_ϑ * cfg.ηl ^ 2 * constSigmaSq σ_l σ_g σ_u) := by
         dsimp only [D₁, D₂]
         rw [constC2_repaired_def, constC3_def]
         ring
 
-/-- **Existence of `(a, γ)` solving `\label{condition_equation}` (`src/appendix.tex:398-443`)**:
+/-- **Existence of `(a, γ)` solving Eq. (19) (`src/appendix.tex:398-443`)**:
 with `a = 1 / (2 * K - 1)` (`K ≥ 2`) and the repaired local step-size condition
 `16 * α * K^2 * G_ϑ^2 * L^2 * η_l^2 ≤ 1`, the rationalized positive root
 `γ = 2 * C / (B + √(B^2 + 4 * A * C))` solves `conditionEquation` with `1 / 2 ≤ den` and
@@ -583,10 +584,10 @@ theorem exists_a_gamma_of_eta_l_le (cfg : FedLADAParams)
     (hβ0 : 0 ≤ cfg.β₁) (hβ1 : cfg.β₁ < 1)
     (hα0 : 0 ≤ cfg.α)
     {G_ϑ L : ℝ}
-    (hη : 16 * cfg.α * (cfg.K : ℝ) ^ 2 * G_ϑ ^ 2 * L ^ 2 * cfg.η_l ^ 2 ≤ 1) :
+    (hη : 16 * cfg.α * (cfg.K : ℝ) ^ 2 * G_ϑ ^ 2 * L ^ 2 * cfg.ηl ^ 2 ≤ 1) :
     let a : ℝ := 1 / (2 * (cfg.K : ℝ) - 1)
     0 < a ∧ ∃ γ ≥ 0,
-      conditionEquation cfg.β₁ G_ϑ L a cfg.α cfg.η_l γ ∧
+      conditionEquation cfg.β₁ G_ϑ L a cfg.α cfg.ηl γ ∧
       1 / 2 ≤ 1 - 4 * γ * (1 - cfg.β₁) * G_ϑ ^ 2 * L ^ 2 ∧
       (1 + a) / (1 - 4 * γ * (1 - cfg.β₁) * G_ϑ ^ 2 * L ^ 2) ≤ 1 + 1 / ((cfg.K : ℝ) - 1) := by
   intro a
@@ -598,7 +599,7 @@ theorem exists_a_gamma_of_eta_l_le (cfg : FedLADAParams)
   refine ⟨ha_pos, ?_⟩
   let A : ℝ := 4 * cfg.β₁ * (1 - cfg.β₁) * G_ϑ ^ 2 * L ^ 2
   let B : ℝ := 1 + a - cfg.β₁
-  let C : ℝ := cfg.α * (1 + a) * (1 + 1 / a) * cfg.η_l ^ 2
+  let C : ℝ := cfg.α * (1 + a) * (1 + 1 / a) * cfg.ηl ^ 2
   have h1β_pos : 0 < 1 - cfg.β₁ := sub_pos.mpr hβ1
   have hA_nonneg : 0 ≤ A := by dsimp only [A]; positivity
   have hB_pos : 0 < B := by dsimp only [B]; linarith
@@ -616,7 +617,7 @@ theorem exists_a_gamma_of_eta_l_le (cfg : FedLADAParams)
   have hS_pos : 0 < S := by linarith
   let γ : ℝ := 2 * C / S
   have hγ_nonneg : 0 ≤ γ := by dsimp only [γ]; positivity
-  have hcond : conditionEquation cfg.β₁ G_ϑ L a cfg.α cfg.η_l γ := by
+  have hcond : conditionEquation cfg.β₁ G_ϑ L a cfg.α cfg.ηl γ := by
     rw [conditionEquation_def]
     change A * γ ^ 2 + B * γ - C = 0
     dsimp only [γ]
@@ -650,7 +651,7 @@ theorem exists_a_gamma_of_eta_l_le (cfg : FedLADAParams)
     dsimp only [a]
     rw [one_div_one_div]
     ring
-  have hC_eq : C = 4 * cfg.α * (cfg.K : ℝ) ^ 2 * cfg.η_l ^ 2 / (2 * (cfg.K : ℝ) - 1) := by
+  have hC_eq : C = 4 * cfg.α * (cfg.K : ℝ) ^ 2 * cfg.ηl ^ 2 / (2 * (cfg.K : ℝ) - 1) := by
     dsimp only [C]
     rw [h1a_val, h1inva_val]
     ring
@@ -667,7 +668,7 @@ theorem exists_a_gamma_of_eta_l_le (cfg : FedLADAParams)
       _ ≤ (4 * G_ϑ ^ 2 * L ^ 2 * C) * 1 := by
           refine mul_le_mul_of_nonneg_left hratio_le_one ?_
           positivity
-      _ = (16 * cfg.α * (cfg.K : ℝ) ^ 2 * G_ϑ ^ 2 * L ^ 2 * cfg.η_l ^ 2) /
+      _ = (16 * cfg.α * (cfg.K : ℝ) ^ 2 * G_ϑ ^ 2 * L ^ 2 * cfg.ηl ^ 2) /
             (2 * (cfg.K : ℝ) - 1) := by
           rw [mul_one, hC_eq]
           ring

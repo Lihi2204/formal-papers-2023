@@ -594,6 +594,47 @@ theorem matrixCurvature_concrete_witness :
   simp [witnessU, witnessDiagUnit, witnessDiagVec, witnessGamma, Matrix.mul_apply,
     Fin.sum_univ_three] at h0
 
+private noncomputable def ceMatDiag : (Matrix (Fin 2) (Fin 2) ℚ)ˣ where
+  val := Matrix.diagonal ![1, 2]
+  inv := Matrix.diagonal ![1, (2⁻¹ : ℚ)]
+  val_inv := by
+    rw [Matrix.diagonal_mul_diagonal, ← Matrix.diagonal_one]
+    congr 1; ext i; fin_cases i <;> norm_num
+  inv_val := by
+    rw [Matrix.diagonal_mul_diagonal, ← Matrix.diagonal_one]
+    congr 1; ext i; fin_cases i <;> norm_num
+
+private noncomputable def ceMatU : Fin 2 → (Matrix (Fin 2) (Fin 2) ℚ)ˣ := fun _ ↦ ceMatDiag
+
+private def ceMatGamma : Fin 2 → Matrix (Fin 2) (Fin 2) ℚ
+  | ⟨0, _⟩ => 0
+  | ⟨1, _⟩ => 1
+
+/-- Counterexample showing Section 5 Example 2 (`symmetricsigmatau.tex`, eq. 5.5, L1503–1527)
+requires linear-relation compatibility (`hcompat`) or linear independence (`hli`): on `M_2(ℚ)`
+with commuting `U_0 = U_1 = diag(1, 2)`, `Γ_0 = 0`, `Γ_1 = 1`, we have `X_0 = X_1` in `TΣ`, yet
+no left connection satisfies `∇_{X_a}(A) = A - U_a A U_a⁻¹ Γ_a`. -/
+theorem matrixSymmConnection_counterexample :
+    ∃ (U : Fin 2 → (Matrix (Fin 2) (Fin 2) ℚ)ˣ) (Γ : Fin 2 → Matrix (Fin 2) (Fin 2) ℚ),
+      (∀ a b : Fin 2, Commute (U a : Matrix (Fin 2) (Fin 2) ℚ) (U b : Matrix (Fin 2) (Fin 2) ℚ)) ∧
+      (matrixExampleAlgebra U).tangentVec 0 = (matrixExampleAlgebra U).tangentVec 1 ∧
+      ¬ ∃ conn : LeftConnection (matrixExampleAlgebra U) (matrixConnLeftSigmaModule U Γ),
+        ∀ (a : Fin 2) (A : Matrix (Fin 2) (Fin 2) ℚ),
+          conn ((matrixExampleAlgebra U).tangentVec a) A = A -
+            (U a : Matrix (Fin 2) (Fin 2) ℚ) * A * (↑(U a)⁻¹ : Matrix (Fin 2) (Fin 2) ℚ) * Γ a := by
+  have htan : (matrixExampleAlgebra ceMatU).tangentVec 0 =
+      (matrixExampleAlgebra ceMatU).tangentVec 1 := by
+    apply Subtype.ext; ext A
+    simp [matrixExampleAlgebra_der_apply, ceMatU]
+  refine ⟨ceMatU, ceMatGamma, fun _ _ ↦ Commute.refl _, htan, ?_⟩
+  rintro ⟨conn, hconn⟩
+  let A : Matrix (Fin 2) (Fin 2) ℚ := Matrix.of ![![0, 1], ![0, 0]]
+  have h0 := hconn 0 A
+  have h1 := hconn 1 A
+  rw [htan, h1] at h0
+  have h01 := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℚ ↦ M 0 1) h0
+  simp [ceMatU, ceMatDiag, ceMatGamma, A, Matrix.mul_apply, Fin.sum_univ_two] at h01
+
 end ConcreteWitness
 
 end Papers.arxiv_2304_08918

@@ -24,7 +24,7 @@ import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 # RSCDT Hilbert Space Embedding and Sliced Finite-Energy Regularity
 
 This module constructs the target Hilbert space `(L²(μ_{r̃}) × L²([0, π]))²` for the 2D RSCDT
-isometric embedding of `arXiv:2307.15339v1` (Section 3.2, Proposition `\label{isometry_rscdt}`)
+isometric embedding of `arXiv:2307.15339v1` (Section 3.2, Proposition 3.7)
 and proves `MemLp 2` membership for all four RSCDT channels under standard Lean axioms:
 
 1. **Measures & Hilbert space**: `angleMeasure`, `radonStripMeasure`, `radonRefMeasure`,
@@ -52,10 +52,10 @@ and proves `MemLp 2` membership for all four RSCDT channels under standard Lean 
 
 ## Source correspondence
 
-- `arXiv:2307.15339v1`, Section 2 (`main.tex:753–761`, Proposition 2.12).
+- `arXiv:2307.15339v1`, Section 3 (`main.tex:753–761`, Proposition 3.7).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set
 open scoped ENNReal NNReal RealInnerProductSpace Topology
@@ -65,13 +65,16 @@ namespace Papers.arxiv_2307_15339
 section RscdtHilbertSpace
 
 /-- Angle measure `volume.restrict [0, π]` on `[0, π]`. -/
+@[nolint defsWithUnderscore]
 noncomputable abbrev angleMeasure : Measure ℝ := volume.restrict (Set.Icc (0 : ℝ) Real.pi)
 
 /-- Product measure `(volume.restrict [0, π]).prod volume` on `[0, π] × ℝ`. -/
+@[nolint defsWithUnderscore]
 noncomputable abbrev radonStripMeasure : Measure (ℝ × ℝ) := angleMeasure.prod volume
 
 /-- Reference-weighted sinogram measure on `[0, π] × ℝ`, given slicewise by
 `normDensityMeasure (radon2D r θ)` integrated over `θ ∈ [0, π]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def radonRefMeasure (r : ℝ × ℝ → ℝ) : Measure (ℝ × ℝ) :=
   radonStripMeasure.withDensity
     (fun p ↦ ENNReal.ofReal (radon2D r p.1 p.2 / ∫ u : ℝ, radon2D r p.1 u))
@@ -79,15 +82,17 @@ noncomputable def radonRefMeasure (r : ℝ × ℝ → ℝ) : Measure (ℝ × ℝ
 /-- Definitional unfolding of `radonRefMeasure`. -/
 theorem radonRefMeasure_def (r : ℝ × ℝ → ℝ) :
     radonRefMeasure r = radonStripMeasure.withDensity
-      (fun p ↦ ENNReal.ofReal (radon2D r p.1 p.2 / ∫ u : ℝ, radon2D r p.1 u)) := rfl
+      (fun p ↦ ENNReal.ofReal (radon2D r p.1 p.2 / ∫ u : ℝ, radon2D r p.1 u)) := by rfl
 
 /-- Single-sign RSCDT Hilbert component `(L²(radonRefMeasure r) × L²(angleMeasure))` with `ℓ²`
 product norm (`main.tex:755`). -/
+@[nolint defsWithUnderscore]
 abbrev RscdtChannelHilbert (r : ℝ × ℝ → ℝ) :=
   WithLp 2 (Lp ℝ 2 (radonRefMeasure r) × Lp ℝ 2 angleMeasure)
 
 /-- Target Hilbert space `(L²(radonRefMeasure r) × L²(angleMeasure))²` for the 2D RSCDT
-isometric embedding (eq. (3.8), `main.tex:755–761`). -/
+isometric embedding (eq. (3.7), `main.tex:755–761`). -/
+@[nolint defsWithUnderscore]
 abbrev RscdtHilbert (r : ℝ × ℝ → ℝ) :=
   WithLp 2 (RscdtChannelHilbert r × RscdtChannelHilbert r)
 
@@ -96,8 +101,9 @@ private lemma aestronglyMeasurable_angle_posNorm (s : ℝ × ℝ → ℝ)
     AEStronglyMeasurable (fun θ : ℝ ↦ ∫ t : ℝ, posPart (radon2D s θ) t) angleMeasure := by
   have hjoint := aestronglyMeasurable_radon2D hs
   have hpos : AEStronglyMeasurable (fun p : ℝ × ℝ ↦ posPart (radon2D s p.1) p.2)
-      radonStripMeasure :=
-    (continuous_const.max continuous_id).comp_aestronglyMeasurable hjoint
+      radonStripMeasure := by
+    simp_rw [posPart_apply]
+    exact (continuous_const.max continuous_id).comp_aestronglyMeasurable hjoint
   exact hpos.integral_prod_right'
 
 private lemma aestronglyMeasurable_angle_negNorm (s : ℝ × ℝ → ℝ)
@@ -105,8 +111,9 @@ private lemma aestronglyMeasurable_angle_negNorm (s : ℝ × ℝ → ℝ)
     AEStronglyMeasurable (fun θ : ℝ ↦ ∫ t : ℝ, negPart (radon2D s θ) t) angleMeasure := by
   have hjoint := aestronglyMeasurable_radon2D hs
   have hneg : AEStronglyMeasurable (fun p : ℝ × ℝ ↦ negPart (radon2D s p.1) p.2)
-      radonStripMeasure :=
-    (continuous_const.max continuous_neg).comp_aestronglyMeasurable hjoint
+      radonStripMeasure := by
+    simp_rw [negPart_apply]
+    exact (continuous_const.max continuous_neg).comp_aestronglyMeasurable hjoint
   exact hneg.integral_prod_right'
 
 /-- `MemLp 2 angleMeasure` for the slicewise Jordan `L¹` mass `θ ↦ ‖(radon2D s θ)⁺‖₁`, since it
@@ -147,6 +154,7 @@ theorem memLp_angle_negNorm {s : ℝ × ℝ → ℝ} (hs : Integrable s volume) 
   exact MemLp.of_bound haesm (∫ xy : ℝ × ℝ, |s xy|) (ae_of_all _ hbound)
 
 /-- Canonical `L²(angleMeasure)` element for `f : ℝ → ℝ` (defaulting to `0` if outside `MemLp`). -/
+@[nolint defsWithUnderscore]
 noncomputable def toAngleLp (f : ℝ → ℝ) : Lp ℝ 2 angleMeasure := by
   classical
   exact if h : MemLp f 2 angleMeasure then h.toLp f else 0
@@ -160,8 +168,18 @@ theorem toAngleLp_eq_toLp {f : ℝ → ℝ} (h : MemLp f 2 angleMeasure) :
   · rfl
   · exact absurd h h'
 
+/-- When `¬ MemLp f 2 angleMeasure`, `toAngleLp f` equals `0`. -/
+theorem toAngleLp_eq_zero_of_not_memLp {f : ℝ → ℝ} (h : ¬ MemLp f 2 angleMeasure) :
+    toAngleLp f = 0 := by
+  unfold toAngleLp
+  classical
+  split_ifs with h'
+  · exact absurd h' h
+  · rfl
+
 /-- Canonical `L²(radonRefMeasure r)` element for `f : ℝ × ℝ → ℝ` (defaulting to `0` if outside
 `MemLp`). -/
+@[nolint defsWithUnderscore]
 noncomputable def toRadonRefLp (r : ℝ × ℝ → ℝ) (f : ℝ × ℝ → ℝ) :
     Lp ℝ 2 (radonRefMeasure r) := by
   classical
@@ -177,8 +195,19 @@ theorem toRadonRefLp_eq_toLp {r : ℝ × ℝ → ℝ} {f : ℝ × ℝ → ℝ}
   · rfl
   · exact absurd h h'
 
+/-- When `¬ MemLp f 2 (radonRefMeasure r)`, `toRadonRefLp r f` equals `0`. -/
+theorem toRadonRefLp_eq_zero_of_not_memLp {r : ℝ × ℝ → ℝ} {f : ℝ × ℝ → ℝ}
+    (h : ¬ MemLp f 2 (radonRefMeasure r)) :
+    toRadonRefLp r f = 0 := by
+  unfold toRadonRefLp
+  classical
+  split_ifs with h'
+  · exact absurd h' h
+  · rfl
+
 /-- Hilbert embedding `toRscdtHilbert r s : RscdtHilbert r` representing `((s⁺)⋆, ‖s⁺‖₁,
 (s⁻)⋆, ‖s⁻‖₁)` inside `(L²(radonRefMeasure r) × L²(angleMeasure))²`. -/
+@[nolint defsWithUnderscore]
 noncomputable def toRscdtHilbert (r s : ℝ × ℝ → ℝ) : RscdtHilbert r :=
   WithLp.toLp 2
     (WithLp.toLp 2
@@ -197,7 +226,7 @@ theorem toRscdtHilbert_def (r s : ℝ × ℝ → ℝ) :
            toAngleLp (fun θ : ℝ ↦ ∫ u : ℝ, posPart (radon2D s θ) u)),
          WithLp.toLp 2
           (toRadonRefLp r (fun p : ℝ × ℝ ↦ cdt1D (negPart (radon2D s p.1)) (radon2D r p.1) p.2),
-           toAngleLp (fun θ : ℝ ↦ ∫ u : ℝ, negPart (radon2D s θ) u))) := rfl
+           toAngleLp (fun θ : ℝ ↦ ∫ u : ℝ, negPart (radon2D s θ) u))) := by rfl
 
 /-- Tonelli/Fubini bridge: integrating a nonnegative measurable function `F : ℝ × ℝ → ℝ≥0∞` against
 `radonRefMeasure r` equals integrating slicewise against `normDensityMeasure (radon2D r θ)` over
@@ -331,8 +360,9 @@ theorem integrable_abs_radon2D_mul_sq {s : ℝ × ℝ → ℝ} (hs : Integrable 
     have hrt : radonTransform (fun x : EuclideanSpace ℝ (Fin 2) ↦
         ((|s (planarEuclideanEquiv.symm x)| : ℝ) : ℂ))
         (planarEuclideanEquiv (planarUnitNormal θ)) t =
-        ((radon2D (fun xy ↦ |s xy|) θ t : ℝ) : ℂ) :=
-      radonTransform_comp_planarEuclideanEquiv_symm (fun xy ↦ |s xy|) θ t
+        ((radon2D (fun xy ↦ |s xy|) θ t : ℝ) : ℂ) := by
+      rw [radon2D_apply]
+      exact radonTransform_comp_planarEuclideanEquiv_symm (fun xy ↦ |s xy|) θ t
     rw [hrt, ← Complex.ofReal_mul]
     simp only [Complex.reCLM_apply, Complex.ofReal_re]
     ring
@@ -658,6 +688,7 @@ private lemma aestronglyMeasurable_cdt1D_slice {r s : ℝ × ℝ → ℝ}
 /-- Slicewise normalized 2-Wasserstein second moment of the positive or negative Jordan part of
 `radon2D s θ`, equal to `W_2(μ_{(radon2D s θ)±}, δ_0)^2 = (∫ t^2 (radon2D s θ)±) /
 ‖(radon2D s θ)±‖₁` when nontrivial (`0` at zero mass). -/
+@[nolint defsWithUnderscore]
 noncomputable def slicedSecondMomentEnergy (s : ℝ × ℝ → ℝ) (isPos : Bool) (θ : ℝ) : ℝ :=
   (TauCeti.wassersteinEDist 2
     (normDensityMeasure (if isPos then posPart (radon2D s θ) else negPart (radon2D s θ)))
@@ -668,12 +699,13 @@ theorem slicedSecondMomentEnergy_def (s : ℝ × ℝ → ℝ) (isPos : Bool) (θ
     slicedSecondMomentEnergy s isPos θ =
       (TauCeti.wassersteinEDist 2
         (normDensityMeasure (if isPos then posPart (radon2D s θ) else negPart (radon2D s θ)))
-        (Measure.dirac 0)).toReal ^ 2 := rfl
+        (Measure.dirac 0)).toReal ^ 2 := by rfl
 
 /-- Combined RSCDT second-moment regularity predicate: `s ∈ L¹(ℝ²)` has finite 2D second moment
 and integrable slicewise normalized second-moment energies `θ ↦ W_2(μ_{(radon2D s θ)±}, δ_0)^2` on
 `[0, π]` (automatically true for compactly supported images, nonnegative images with finite 2D
 second moment, and concrete signed witnesses such as `planarSignedGaussian`). -/
+@[nolint defsWithUnderscore]
 def HasFiniteSlicedEnergy (s : ℝ × ℝ → ℝ) : Prop :=
   Integrable s volume ∧
   Integrable (fun xy : ℝ × ℝ ↦ (xy.1 ^ 2 + xy.2 ^ 2) * |s xy|) volume ∧
@@ -686,7 +718,7 @@ theorem hasFiniteSlicedEnergy_iff (s : ℝ × ℝ → ℝ) :
       Integrable s volume ∧
       Integrable (fun xy : ℝ × ℝ ↦ (xy.1 ^ 2 + xy.2 ^ 2) * |s xy|) volume ∧
       IntegrableOn (slicedSecondMomentEnergy s true) (Set.Icc 0 Real.pi) volume ∧
-      IntegrableOn (slicedSecondMomentEnergy s false) (Set.Icc 0 Real.pi) volume := Iff.rfl
+      IntegrableOn (slicedSecondMomentEnergy s false) (Set.Icc 0 Real.pi) volume := by rfl
 
 private lemma dirac_zero_wasserstein_sq_eq {p r : ℝ → ℝ} (hp_nonneg : ∀ t, 0 ≤ p t)
     (hp_int : Integrable p volume)
@@ -734,8 +766,8 @@ private lemma wassersteinEDist_dirac_zero_eq_of_pos {p : ℝ → ℝ} (hp_nonneg
         = ∫⁻ x : ℝ, ‖cdt1D p p x‖ₑ ^ (2 : ℝ) ∂μp :=
           (dirac_zero_wasserstein_sq_eq hp_nonneg hp_int hp_nonneg hp_int hp_pos).symm
       _ = ∫⁻ u in Set.Ioo (0 : ℝ) 1, ‖μp.upperQuantile u‖ₑ ^ (2 : ℝ) := by
+          simp_rw [cdt1D_apply]
           rw [← hmap, lintegral_map hmeas1 (cdf μp).mono.measurable]
-          rfl
       _ = ∫⁻ u in Set.Ioo (0 : ℝ) 1, ‖μp.quantile u‖ₑ ^ (2 : ℝ) := lintegral_congr_ae hae1
       _ = ∫⁻ y : ℝ, ‖y‖ₑ ^ (2 : ℝ) ∂μp := by
           conv_rhs => rw [← Measure.map_quantile_volume_Ioo μp]

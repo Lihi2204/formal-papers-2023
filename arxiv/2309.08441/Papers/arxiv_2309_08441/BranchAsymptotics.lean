@@ -26,22 +26,22 @@ This module proves the first stage of Appendix A of
 `Main.tex` (`arXiv:2309.08441v1`):
 
 1. Exact closed-form evaluation of the Gaussian/Nakagami-`m` envelope integral `I_1(x)` in
-   `\eqref{Apeq1}` in terms of `TauCeti.lowerIncompleteGamma`.
+   Eq. (12) in terms of `TauCeti.lowerIncompleteGamma`.
 2. Exact single-port (`K = 1`) identity showing `branchFASCDF 1 m Ω μSq` coincides on `ℝ` with
    the cumulative distribution function of `R²` for `R ~ nakagamiMeasure m ((Ω 0)²)`.
 3. Non-asymptotic two-sided integral envelope bounds and exact small-argument asymptotic
    equivalence `branchFASCDF K m Ω μSq ~[𝓝[>] 0] fun x ↦ a0Branch K m Ω μSq * x ^ (K * m)`
-   (`\eqref{Apeq1}` and `\eqref{Apeq2}`).
+   (Eq. (12) and Eq. (13)).
 4. Stage-1 asymptotic matching between `branchFASCDF K m Ω μSq` and the shape--scale Gamma CDF
    `cdf (gammaScaleMeasure (alphaBranch K m) (betaBranch K m Ω μSq))` at `0⁺`
-   (`\eqref{eq10b}`, `\eqref{eq10c}`, `\eqref{Apeq3}`).
-5. High-SNR asymptotic equivalence for `nonDiversityFASOP` (`\eqref{eq5}`).
+   (Eqs. (10b), (10c), (14)).
+5. High-SNR asymptotic equivalence for `nonDiversityFASOP` (Eq. (5)).
 
 ## Main declarations
 
 * `Papers.arxiv_2309_08441.apeq1Rate`, `Papers.arxiv_2309_08441.apeq1Integral`,
   `Papers.arxiv_2309_08441.apeq1Integral_eq_lowerIncompleteGamma`: closed-form incomplete-Gamma
-  evaluation of the Stage-1 integral `I_1` (`\eqref{Apeq1}`).
+  evaluation of the Stage-1 integral `I_1` (Eq. (12)).
 * `Papers.arxiv_2309_08441.branchFASCDF_one_eq_cdf_map_sq`: exact `K = 1` identity showing
   `branchFASCDF 1 m Ω μSq` equals the CDF of `R²` for `R ~ nakagamiMeasure m ((Ω 0)²)`.
 * `Papers.arxiv_2309_08441.apeq1Integral_isEquivalent_nhdsGT_zero`,
@@ -49,21 +49,21 @@ This module proves the first stage of Appendix A of
   `Papers.arxiv_2309_08441.branchFASCDF_le_exp_mul_apeq1Integral`,
   `Papers.arxiv_2309_08441.branchFASCDF_isEquivalent_nhdsGT_zero`: two-sided integral sandwich
   and exact small-argument asymptotic equivalence
-  `F_{g_j^{FAS}}(x) ~ a_{0,j} * x^{K * m_j}` as `x → 0⁺` (`\eqref{Apeq2}`).
+  `F_{g_j^{FAS}}(x) ~ a_{0,j} * x^{K * m_j}` as `x → 0⁺` (Eq. (13)).
 * `Papers.arxiv_2309_08441.cdf_gammaScaleMeasure_branch_isEquivalent`: asymptotic expansion of
-  the matched branch Gamma CDF `\widetilde{F}_{g_j^{FAS}}(x)` (`\eqref{Apeq3}`).
+  the matched branch Gamma CDF `\widetilde{F}_{g_j^{FAS}}(x)` (Eq. (14)).
 * `Papers.arxiv_2309_08441.branchFASCDF_isEquivalent_gammaScaleMeasure`: Stage-1 Gamma matching
   `branchFASCDF K m Ω μSq ~[𝓝[>] 0]
   cdf (gammaScaleMeasure (alphaBranch K m) (betaBranch K m Ω μSq))`
-  (`\eqref{eq10b}`, `\eqref{eq10c}`, `\eqref{Apeq3}`).
+  (Eqs. (10b), (10c), (14)).
 * `Papers.arxiv_2309_08441.nonDiversityFASOP_isEquivalent_atTop`: high-SNR asymptotic equivalence
-  for the non-diversity FAS outage probability (`\eqref{eq5}`).
+  for the non-diversity FAS outage probability (Eq. (5)).
 
 ## Source correspondence
 
 * `Main.tex` (`arXiv:2309.08441v1`):
-  - `\eqref{eq5}`: `nonDiversityFASOP_isEquivalent_atTop`.
-  - `\eqref{eq10b}`, `\eqref{eq10c}`, `\eqref{Apeq1}`–`\eqref{Apeq3}`:
+  - Eq. (5): `nonDiversityFASOP_isEquivalent_atTop`.
+  - Eqs. (10b), (10c), Eqs. (12)–(14):
     `apeq1Integral_eq_lowerIncompleteGamma`, `apeq1Integral_isEquivalent_nhdsGT_zero`,
     `branchFASCDF_isEquivalent_nhdsGT_zero`, `cdf_gammaScaleMeasure_branch_isEquivalent`,
     `branchFASCDF_isEquivalent_gammaScaleMeasure`.
@@ -78,11 +78,12 @@ open scoped Topology Interval BigOperators Asymptotics
 
 namespace Papers.arxiv_2309_08441
 
-/-! ### Stage-1 integral `I_1` and quadratic exponent (`\eqref{Apeq1}`) -/
+/-! ### Stage-1 integral `I_1` and quadratic exponent (Eq. (12)) -/
 
 /-- Effective quadratic decay rate
 `A = m / Ω_0^2 + ∑_{k ≠ 0} m * μ_k^2 / (Ω_0^2 * (1 - μ_k^2))`
-appearing in the Gaussian/Nakagami-`m` envelope integral `I_1` of `\eqref{Apeq1}`. -/
+appearing in the Gaussian/Nakagami-`m` envelope integral `I_1` of Eq. (12). -/
+@[nolint defsWithUnderscore]
 def apeq1Rate {K : ℕ} (hK : 0 < K) (m : ℝ) (Ω μSq : Fin K → ℝ) : ℝ :=
   let i₀ : Fin K := ⟨0, hK⟩
   m / (Ω i₀) ^ 2 +
@@ -106,7 +107,8 @@ theorem apeq1Rate_pos {K : ℕ} (hK : 0 < K) {m : ℝ} (hm : 0 < m)
   refine Finset.sum_nonneg fun k _ ↦ div_nonneg (mul_nonneg hm.le (hμ0 k)) ?_
   exact mul_nonneg (sq_nonneg _) (sub_nonneg.mpr (hμ1 k).le)
 
-/-- Stage-1 approximate integral `I_1(x)` from `\eqref{Apeq1}` (`Main.tex:374`). -/
+/-- Stage-1 approximate integral `I_1(x)` from Eq. (12) (`Main.tex:374`). -/
+@[nolint defsWithUnderscore]
 def apeq1Integral {K : ℕ} (hK : 0 < K) (m : ℝ) (Ω μSq : Fin K → ℝ) (x : ℝ) : ℝ :=
   if x ≤ 0 then 0
   else
@@ -161,7 +163,7 @@ private lemma prod_rpow_mul_x {K : ℕ} (hK : 0 < K) {m x : ℝ} (hm : 0 < m) (h
   congr 1
   rw [← Real.rpow_natCast (x ^ m), ← Real.rpow_mul hx.le, mul_comm]
 
-/-- Closed-form evaluation of `apeq1Integral` (`\eqref{Apeq1}`, Gradshteyn--Ryzhik 3.381.1):
+/-- Closed-form evaluation of `apeq1Integral` (Eq. (12), Gradshteyn--Ryzhik 3.381.1):
 for `x > 0`, `apeq1Integral` evaluates in closed form via `TauCeti.lowerIncompleteGamma`. -/
 theorem apeq1Integral_eq_lowerIncompleteGamma {K : ℕ} (hK : 0 < K) {m : ℝ} (hm : 0 < m)
     {Ω μSq : Fin K → ℝ} (hΩ : ∀ k, 0 < Ω k) (hμ0 : ∀ k, 0 ≤ μSq k) (hμ1 : ∀ k, μSq k < 1)
@@ -265,7 +267,7 @@ theorem apeq1Integral_nonneg {K : ℕ} (hK : 0 < K) {m : ℝ} (hm : 0 < m)
 
 /-- At `K = 1` port, `branchFASCDF 1 m Ω μSq` coincides on `ℝ` with the exact CDF of `R²` where
 `R ~ TauCeti.Probability.nakagamiMeasure m ((Ω 0)²)`, confirming the
-`(2 * m^m) / (Γ(m) * Ω_0^{2m}) * r^{2m - 1}` normalization of `\eqref{Apeq1}`. -/
+`(2 * m^m) / (Γ(m) * Ω_0^{2m}) * r^{2m - 1}` normalization of Eq. (12). -/
 theorem branchFASCDF_one_eq_cdf_map_sq {m : ℝ} (hm : 0 < m)
     {Ω : Fin 1 → ℝ} (hΩ : 0 < Ω 0) (μSq : Fin 1 → ℝ) (x : ℝ) :
     let w : NNReal := Real.toNNReal ((Ω 0) ^ 2)
@@ -313,7 +315,7 @@ theorem branchFASCDF_one_eq_cdf_map_sq {m : ℝ} (hm : 0 < m)
     have hG_ne : Real.Gamma m ≠ 0 := (Real.Gamma_pos_of_pos hm).ne'
     field_simp [hm_ne, hΩ_ne, hG_ne]
 
-/-! ### Stage-1 sub-FAS branch small-argument asymptotic (`\eqref{Apeq2}`) -/
+/-! ### Stage-1 sub-FAS branch small-argument asymptotic (Eq. (13)) -/
 
 private lemma continuous_one_sub_marcumQ_sqrt_sq {m c b : ℝ} (hm : 0 < m) (hc : 0 ≤ c) :
     Continuous fun r : ℝ ↦ 1 - Real.marcumQReal m (Real.sqrt (c * r ^ 2)) b := by
@@ -456,7 +458,7 @@ private lemma intervalIntegrable_apeq1_integrand {K : ℕ} (hK : 0 < K) {m : ℝ
   exact (hpow.mul_continuousOn hcont.continuousOn).congr_ae
     (ae_of_all _ fun r ↦ by ring)
 
-/-- Small-argument asymptotic equivalence of `apeq1Integral` (`\eqref{Apeq1}` → `\eqref{Apeq2}`):
+/-- Small-argument asymptotic equivalence of `apeq1Integral` (Eq. (12) → Eq. (13)):
 `apeq1Integral hK m Ω μSq ~[𝓝[>] 0] fun x ↦ a0Branch K m Ω μSq * x ^ (K * m)`. -/
 theorem apeq1Integral_isEquivalent_nhdsGT_zero {K : ℕ} (hK : 0 < K) {m : ℝ} (hm : 0 < m)
     {Ω μSq : Fin K → ℝ} (hΩ : ∀ k, 0 < Ω k) (hμ0 : ∀ k, 0 ≤ μSq k) (hμ1 : ∀ k, μSq k < 1) :
@@ -765,7 +767,7 @@ theorem branchFASCDF_le_exp_mul_apeq1Integral {K : ℕ} (hK : 0 < K) {m : ℝ} (
             rw [Finset.prod_mul_distrib, ← hexp_prod]
             ring
 
-/-- **Stage-1 branch CDF small-argument asymptotic (`\eqref{Apeq2}`)**:
+/-- **Stage-1 branch CDF small-argument asymptotic (Eq. (13))**:
 for `0 < K`, `0 < m`, `0 < Ω k`, and `0 ≤ μSq k < 1`,
 `branchFASCDF K m Ω μSq ~[𝓝[>] 0] fun x ↦ a0Branch K m Ω μSq * x ^ (K * m)`. -/
 theorem branchFASCDF_isEquivalent_nhdsGT_zero {K : ℕ} (hK : 0 < K) {m : ℝ} (hm : 0 < m)
@@ -817,10 +819,10 @@ theorem branchFASCDF_isEquivalent_nhdsGT_zero {K : ℕ} (hK : 0 < K) {m : ℝ} (
       exact branchFASCDF_le_exp_mul_apeq1Integral hK hm hΩ hμ0 hμ1 hx_pos.le
   exact heq_I1.trans (apeq1Integral_isEquivalent_nhdsGT_zero hK hm hΩ hμ0 hμ1)
 
-/-! ### Stage-1 Gamma CDF matching (`\eqref{eq10b}`, `\eqref{eq10c}`, `\eqref{Apeq3}`) -/
+/-! ### Stage-1 Gamma CDF matching (Eq. (10b), Eq. (10c), Eq. (14)) -/
 
-/-- Algebraic calibration identity `a_{0,j} = 1 / (Γ(α_j + 1) * β_j^{α_j})` (`\eqref{eq10b}`,
-`\eqref{Apeq3}`). -/
+/-- Algebraic calibration identity `a_{0,j} = 1 / (Γ(α_j + 1) * β_j^{α_j})` (Eq. (10b),
+Eq. (14)). -/
 theorem inv_gamma_add_one_mul_betaBranch_rpow {K : ℕ} (hK : 0 < K) {m : ℝ} (hm : 0 < m)
     {Ω μSq : Fin K → ℝ} (hΩ : ∀ k, 0 < Ω k) (hμ1 : ∀ k, μSq k < 1) :
     (Real.Gamma (alphaBranch K m + 1) *
@@ -838,7 +840,7 @@ theorem inv_gamma_add_one_mul_betaBranch_rpow {K : ℕ} (hK : 0 < K) {m : ℝ} (
   field_simp [hG_ne, hα.ne', ha0.ne']
 
 /-- Asymptotic expansion of the Stage-1 matched Gamma CDF `\widetilde{F}_{g_j^{FAS}}`
-(`\eqref{Apeq3}`). -/
+(Eq. (14)). -/
 theorem cdf_gammaScaleMeasure_branch_isEquivalent {K : ℕ} (hK : 0 < K) {m : ℝ} (hm : 0 < m)
     {Ω μSq : Fin K → ℝ} (hΩ : ∀ k, 0 < Ω k) (hμ1 : ∀ k, μSq k < 1) :
     cdf (gammaScaleMeasure (alphaBranch K m) (betaBranch K m Ω μSq)) ~[𝓝[>] 0]
@@ -850,7 +852,7 @@ theorem cdf_gammaScaleMeasure_branch_isEquivalent {K : ℕ} (hK : 0 < K) {m : �
   dsimp only
   rw [div_eq_inv_mul, inv_gamma_add_one_mul_betaBranch_rpow hK hm hΩ hμ1]
 
-/-- **Stage-1 asymptotic Gamma matching (`\eqref{eq10b}`, `\eqref{eq10c}`, `\eqref{Apeq3}`)**:
+/-- **Stage-1 asymptotic Gamma matching (Eq. (10b), Eq. (10c), Eq. (14))**:
 `branchFASCDF K m Ω μSq` and the matched Gamma CDF
 `cdf (gammaScaleMeasure (alphaBranch K m) (betaBranch K m Ω μSq))` are asymptotically equivalent
 as `x → 0⁺`. -/
@@ -862,7 +864,7 @@ theorem branchFASCDF_isEquivalent_gammaScaleMeasure {K : ℕ} (hK : 0 < K) {m : 
     (Eventually.of_forall fun x ↦ by rw [← alphaBranch_def])
   exact h1.trans (cdf_gammaScaleMeasure_branch_isEquivalent hK hm hΩ hμ1).symm
 
-/-- **High-SNR non-diversity FAS outage probability asymptotic (`\eqref{eq5}`)**:
+/-- **High-SNR non-diversity FAS outage probability asymptotic (Eq. (5))**:
 as `γBar → ∞` for fixed `0 < γTh`, `nonDiversityFASOP L m Ω μSq γBar γTh` is asymptotically
 equivalent to `a0Branch L m Ω μSq * (γTh / γBar) ^ (L * m)`. -/
 theorem nonDiversityFASOP_isEquivalent_atTop {L : ℕ} (hL : 0 < L) {m : ℝ} (hm : 0 < m)

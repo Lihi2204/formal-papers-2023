@@ -22,8 +22,8 @@ in $*$-distribution and $\mathfrak{S}_k^*$-distribution.
 
 ## Main declarations
 
-- `IsStarProbFunctional`: algebraic $*$-probability functional (`\label{Def:StarDistr}` item 1).
-- `ConvergesInStarDist`: convergence in $*$-distribution (`\label{Def:StarDistr}` item 2).
+- `IsStarProbFunctional`: algebraic $*$-probability functional (Definition 2.1 item 1).
+- `ConvergesInStarDist`: convergence in $*$-distribution (Definition 2.1 item 2).
 - `IsGroupAlgPos`, `IsCompletelyPositiveToGroupAlg`, `SkProbSpace`, `ConvergesInSkDist`:
   $\mathfrak{S}_k^*$-probability space and convergence.
 - `SkProbSpace.canonicalState`, `SkProbSpace.isStarProbFunctional_canonicalState`,
@@ -34,8 +34,8 @@ in $*$-distribution and $\mathfrak{S}_k^*$-distribution.
 
 ## Source correspondence
 
-Formalizes Definitions `\label{Def:StarDistr}` (`\eqref{CVdistr}`) and `\label{DefOpValDistr}`
-(`\eqref{CVOPdistr}`), and Remark `\label{RemarkOnOpValSpaces}` of `arXiv:2307.11439v1`.
+Formalizes Definitions 2.1 (Eq. (2.1)) and 2.7
+(Eq. (2.5)), and Remark 2.8 of `arXiv:2307.11439v1`.
 
 ## Formalization Notes
 
@@ -55,7 +55,7 @@ section OpValSpaces
 
 open scoped SkGroupAlgStar
 
-/-- Algebraic $*$-probability functional (`\label{Def:StarDistr}` item 1). -/
+/-- Algebraic $*$-probability functional (Definition 2.1 item 1). -/
 def IsStarProbFunctional {A : Type*} [Ring A] [Algebra ℂ A] [StarRing A] (φ : A →ₗ[ℂ] ℂ) :
     Prop :=
   φ 1 = 1 ∧ ∀ a : A, 0 ≤ (φ (a * star a)).re ∧ (φ (a * star a)).im = 0
@@ -67,7 +67,7 @@ theorem isStarProbFunctional_iff {A : Type*} [Ring A] [Algebra ℂ A] [StarRing 
   rw [IsStarProbFunctional]
 
 /-- Convergence of random matrices `M N` in $*$-distribution toward a family `m` in `(A, φ)`
-(`\label{Def:StarDistr}` item 2, `\eqref{CVdistr}`). -/
+(Definition 2.1 item 2, Eq. (2.1)). -/
 def ConvergesInStarDist {Ω : ℕ → Type*} [∀ N, MeasurableSpace (Ω N)]
     (μ : ∀ N, Measure (Ω N)) {k : ℕ} {J A : Type*} [Ring A] [Algebra ℂ A] [StarRing A]
     (M : ∀ N, Ω N → J → Matrix (Fin k → Fin N) (Fin k → Fin N) ℂ)
@@ -122,7 +122,7 @@ theorem IsCompletelyPositiveToGroupAlg.isGroupAlgPos_mul_star {k : ℕ} {A : Typ
   ⟨by rw [← hE.1, star_mul, star_star], fun c ↦ by simpa using hE.2 1 (fun _ ↦ a) (fun _ ↦ c)⟩
 
 /-- Any $\mathbb{C}$-linear map preserving self-adjoint elements commutes with `star`, via
-$a = \mathrm{Re}(a) + i\,\mathrm{Im}(a)$ (`\label{RemarkOnOpValSpaces}` item 2). -/
+$a = \mathrm{Re}(a) + i\,\mathrm{Im}(a)$ (Remark 2.8 item 2). -/
 theorem map_star_of_map_selfAdjoint {A B : Type*} [Ring A] [Algebra ℂ A] [StarRing A]
     [StarModule ℂ A] [Ring B] [Algebra ℂ B] [StarRing B] [StarModule ℂ B]
     (E : A →ₗ[ℂ] B) (hsa : ∀ x : A, star x = x → star (E x) = E x) (a : A) :
@@ -145,7 +145,7 @@ theorem map_star_of_map_selfAdjoint {A B : Type*} [Ring A] [Algebra ℂ A] [Star
     hsa imA him, Complex.star_def, Complex.conj_I, neg_smul, ← sub_eq_add_neg]
 
 /-- An $\mathfrak{S}_k^*$-probability space $(\mathcal{A}, \mathbb{C}[\mathfrak{S}_k], \mathcal{E})$
-(`\label{DefOpValDistr}` item 1). -/
+(Definition 2.7 item 1). -/
 structure SkProbSpace (k : ℕ) (A : Type*) [Ring A] [Algebra ℂ A] [StarRing A]
     [StarModule ℂ A] where
   /-- Embedding of $\mathbb{C}[\mathfrak{S}_k]$ into $\mathcal{A}$. -/
@@ -160,7 +160,7 @@ structure SkProbSpace (k : ℕ) (A : Type*) [Ring A] [Algebra ℂ A] [StarRing A
   completelyPositive : IsCompletelyPositiveToGroupAlg condExp
 
 /-- Convergence of random matrices `M N` in $\mathfrak{S}_k^*$-distribution toward a family `m`
-in `S : SkProbSpace k A` (`\label{DefOpValDistr}` item 2, `\eqref{CVOPdistr}`). -/
+in `S : SkProbSpace k A` (Definition 2.7 item 2, Eq. (2.5)). -/
 def ConvergesInSkDist {Ω : ℕ → Type*} [∀ N, MeasurableSpace (Ω N)]
     (μ : ∀ N, Measure (Ω N)) {k : ℕ} {J A : Type*} [Ring A] [Algebra ℂ A] [StarRing A]
     [StarModule ℂ A] (M : ∀ N, Ω N → J → Matrix (Fin k → Fin N) (Fin k → Fin N) ℂ)
@@ -186,8 +186,7 @@ theorem convergesInSkDist_iff {Ω : ℕ → Type*} [∀ N, MeasurableSpace (Ω N
                 permMatrix N k (η ℓ)).prod).coeff τ)
           atTop (𝓝 ((S.condExp (List.ofFn fun ℓ ↦
             StarPolynomial.withStar m (j ℓ, ε ℓ) *
-              S.incl (groupAlgBasis k (η ℓ))).prod).coeff τ)) := by
-  rw [ConvergesInSkDist]
+              S.incl (groupAlgBasis k (η ℓ))).prod).coeff τ)) := by rfl
 
 namespace SkProbSpace
 
@@ -197,7 +196,7 @@ variable {k : ℕ} {A : Type*} [Ring A] [Algebra ℂ A] [StarRing A] [StarModule
 noncomputable def canonicalState (S : SkProbSpace k A) : A →ₗ[ℂ] ℂ := unitCoeff.comp S.condExp
 
 theorem canonicalState_def (S : SkProbSpace k A) (a : A) :
-    S.canonicalState a = unitCoeff (S.condExp a) := by rw [canonicalState]; rfl
+    S.canonicalState a = unitCoeff (S.condExp a) := by rfl
 
 @[simp] theorem condExp_incl (S : SkProbSpace k A) (b : SkAlg k) :
     S.condExp (S.incl b) = b := by simpa [S.map_one] using S.bimodule b 1 1
@@ -218,14 +217,14 @@ theorem canonicalState_def (S : SkProbSpace k A) (a : A) :
     S.canonicalState (star a) = star (S.canonicalState a) := by
   rw [canonicalState_def, S.condExp_star, unitCoeff_star, canonicalState_def]
 
-/-- `S.canonicalState` is a $*$-probability functional (`\label{RemarkOnOpValSpaces}` item 1). -/
+/-- `S.canonicalState` is a $*$-probability functional (Remark 2.8 item 1). -/
 theorem isStarProbFunctional_canonicalState (S : SkProbSpace k A) :
     IsStarProbFunctional S.canonicalState :=
   ⟨S.canonicalState_one, fun a ↦ by
     simpa [canonicalState_def] using S.completelyPositive.2 1 (fun _ ↦ a) (fun _ ↦ 1)⟩
 
 /-- Reconstruction $\mathcal{E}(a) = \sum_\eta \phi(a u_\eta^*)\, u_\eta$
-(`\label{RemarkOnOpValSpaces}` item 1). -/
+(Remark 2.8 item 1). -/
 theorem condExp_eq_sum_canonicalState (S : SkProbSpace k A) (a : A) :
     S.condExp a = ∑ η : Equiv.Perm (Fin k),
       S.canonicalState (a * S.incl (star (groupAlgBasis k η))) • groupAlgBasis k η := by
@@ -233,7 +232,7 @@ theorem condExp_eq_sum_canonicalState (S : SkProbSpace k A) (a : A) :
   exact Finset.sum_congr rfl fun η _ ↦ by
     rw [canonicalState_def, S.condExp_mul_right, unitCoeff_mul_star_groupAlgBasis]
 
-/-- Compatibility $\phi(\mathcal{E}(a)) = \phi(a)$ (`\label{RemarkOnOpValSpaces}` item 1). -/
+/-- Compatibility $\phi(\mathcal{E}(a)) = \phi(a)$ (Remark 2.8 item 1). -/
 @[simp] theorem canonicalState_incl_condExp (S : SkProbSpace k A) (a : A) :
     S.canonicalState (S.incl (S.condExp a)) = S.canonicalState a := by
   rw [canonicalState_def, S.condExp_incl, canonicalState_def]
@@ -264,7 +263,7 @@ noncomputable def self (k : ℕ) : SkProbSpace k (SkAlg k) where
 end SkProbSpace
 
 /-- Convergence in $\mathfrak{S}_k^*$-distribution implies convergence in $*$-distribution with
-respect to `S.canonicalState` (`\label{RemarkOnOpValSpaces}` item 1). -/
+respect to `S.canonicalState` (Remark 2.8 item 1). -/
 theorem ConvergesInSkDist.convergesInStarDist {Ω : ℕ → Type*} [∀ N, MeasurableSpace (Ω N)]
     {μ : ∀ N, Measure (Ω N)} {k : ℕ} {J A : Type*} [Ring A] [Algebra ℂ A] [StarRing A]
     [StarModule ℂ A] {M : ∀ N, Ω N → J → Matrix (Fin k → Fin N) (Fin k → Fin N) ℂ}

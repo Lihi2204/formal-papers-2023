@@ -66,6 +66,7 @@ namespace Papers.arxiv_2307_03429
 /-! ### Root-Type Variable and Parameter Transformations -/
 
 /-- The root-type data transformation `x ↦ a * x ^ b⁻¹` for positive parameters `a, b > 0`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rootTransform (a b x : ℝ) : ℝ :=
   a * x ^ b⁻¹
 
@@ -74,6 +75,7 @@ theorem rootTransform_def (a b x : ℝ) :
   unfold rootTransform; rfl
 
 /-- The inverse root-type transformation `y ↦ (y / a) ^ b` on `(0, ∞)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def invRootTransform (a b y : ℝ) : ℝ :=
   (y / a) ^ b
 
@@ -136,6 +138,7 @@ theorem rootTransform_comp {a₁ b₁ a₂ b₂ x : ℝ}
     mul_inv_rev, mul_comm b₁⁻¹ b₂⁻¹, mul_assoc]
 
 /-- The induced parameter action `(c, κ) ↦ (a * c ^ b⁻¹, b * κ)` on `(0, ∞) × (0, ∞)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def paramAction (a b : ℝ) (θ : ℝ × ℝ) : ℝ × ℝ :=
   (a * θ.1 ^ b⁻¹, b * θ.2)
 
@@ -144,6 +147,7 @@ theorem paramAction_def (a b : ℝ) (θ : ℝ × ℝ) :
   unfold paramAction; rfl
 
 /-- The inverse parameter action `(d, η) ↦ ((d / a) ^ b, η / b)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def invParamAction (a b : ℝ) (ϑ : ℝ × ℝ) : ℝ × ℝ :=
   ((ϑ.1 / a) ^ b, ϑ.2 / b)
 
@@ -181,16 +185,27 @@ theorem paramAction_invParamAction {a b d η : ℝ} (ha : 0 < a) (hb : b ≠ 0) 
 
 /-! ### Scale–Shape Distribution Functions, Densities, and Pushforward Laws -/
 
-/-- The scale–shape distribution function `F_{c,κ}(x) = F₀((x / c) ^ κ)` (Eq. (1.1)). -/
+/-- The scale–shape distribution function `F_{c,κ}(x) = F₀((x / c) ^ κ)` for `x > 0`,
+totalized to `0` for `x ≤ 0` (Eq. (1.1)). -/
+@[nolint defsWithUnderscore]
 noncomputable def scaleShapeCDF (F₀ : ℝ → ℝ) (c κ x : ℝ) : ℝ :=
-  F₀ ((x / c) ^ κ)
+  if x ≤ 0 then 0 else F₀ ((x / c) ^ κ)
 
 theorem scaleShapeCDF_def (F₀ : ℝ → ℝ) (c κ x : ℝ) :
-    scaleShapeCDF F₀ c κ x = F₀ ((x / c) ^ κ) := by
+    scaleShapeCDF F₀ c κ x = if x ≤ 0 then 0 else F₀ ((x / c) ^ κ) := by
   unfold scaleShapeCDF; rfl
+
+theorem scaleShapeCDF_of_pos (F₀ : ℝ → ℝ) {c κ x : ℝ} (hx : 0 < x) :
+    scaleShapeCDF F₀ c κ x = F₀ ((x / c) ^ κ) := by
+  rw [scaleShapeCDF_def, ite_eq_right (not_le.mpr hx)]
+
+theorem scaleShapeCDF_of_nonpos (F₀ : ℝ → ℝ) {c κ x : ℝ} (hx : x ≤ 0) :
+    scaleShapeCDF F₀ c κ x = 0 := by
+  rw [scaleShapeCDF_def, ite_eq_left hx]
 
 /-- The scale–shape density `f_{c,κ}(x) = (κ / c) * (x / c) ^ (κ - 1) * f₀((x / c) ^ κ)`
 (Eq. (2.2)). -/
+@[nolint defsWithUnderscore]
 noncomputable def scaleShapePDF (f₀ : ℝ → ℝ) (c κ x : ℝ) : ℝ :=
   (κ / c) * (x / c) ^ (κ - 1) * f₀ ((x / c) ^ κ)
 
@@ -209,10 +224,11 @@ theorem hasDerivAt_scaleShapeCDF {F₀ f₀ : ℝ → ℝ} {c κ x : ℝ}
   have hcomp : HasDerivAt (fun t : ℝ ↦ F₀ ((t / c) ^ κ))
       (f₀ ((x / c) ^ κ) * ((1 / c) * κ * (x / c) ^ (κ - 1))) x :=
     hF₀.comp x hpow
-  have heq : (fun t : ℝ ↦ F₀ ((t / c) ^ κ)) = scaleShapeCDF F₀ c κ := by
-    ext t; exact (scaleShapeCDF_def F₀ c κ t).symm
-  rw [heq] at hcomp
-  convert hcomp using 1
+  have hev : scaleShapeCDF F₀ c κ =ᶠ[nhds x] fun t : ℝ ↦ F₀ ((t / c) ^ κ) := by
+    filter_upwards [Ioi_mem_nhds hx] with t ht
+    exact scaleShapeCDF_of_pos F₀ ht
+  have hderiv := hcomp.congr_of_eventuallyEq hev
+  convert hderiv using 1
   rw [scaleShapePDF_def]
   ring
 
@@ -234,8 +250,8 @@ theorem scaleShapeCDF_rootTransform (F₀ : ℝ → ℝ) {a b c κ y : ℝ}
     (ha : 0 < a) (hb : b ≠ 0) (hc : 0 < c) (hy : 0 < y) :
     scaleShapeCDF F₀ c κ (invRootTransform a b y) =
       scaleShapeCDF F₀ (a * c ^ b⁻¹) (b * κ) y := by
-  rw [scaleShapeCDF_def, scaleShapeCDF_def, invRootTransform_def,
-    standardizedArg_rootTransform ha hb hc hy]
+  rw [scaleShapeCDF_of_pos F₀ (invRootTransform_pos ha hy), scaleShapeCDF_of_pos F₀ hy,
+    invRootTransform_def, standardizedArg_rootTransform ha hb hc hy]
 
 private lemma isProbabilityMeasure_map_of_measurable {μ : Measure ℝ} [IsProbabilityMeasure μ]
     {f : ℝ → ℝ} (hf : Measurable f) : IsProbabilityMeasure (μ.map f) :=
@@ -287,7 +303,7 @@ theorem cdf_map_rootTransform_eq_scaleShapeCDF {μ₀ : Measure ℝ} [IsProbabil
     (hμ₀ : μ₀ (Iic 0) = 0) {c κ x : ℝ} (hc : 0 < c) (hκ : 0 < κ) (hx : 0 < x) :
     cdf (μ₀.map (rootTransform c κ)) x = scaleShapeCDF (cdf μ₀) c κ x := by
   rw [cdf_map_rootTransform_of_measure_Iic_zero hμ₀ hc hκ,
-    ite_eq_right (not_le.mpr hx), scaleShapeCDF_def]
+    ite_eq_right (not_le.mpr hx), scaleShapeCDF_of_pos _ hx]
 
 /-- Vanishing of the CDF on `(-∞, 0]` for the pushforward of a positive probability measure. -/
 theorem cdf_map_rootTransform_of_nonpos {μ₀ : Measure ℝ} [IsProbabilityMeasure μ₀]
@@ -321,7 +337,7 @@ theorem scaleShapeMeasure_map_rootTransform {μ₀ : Measure ℝ} [IsProbability
     rw [cdf_map_rootTransform_eq_scaleShapeCDF hμ₀ hc hκ
         (rpow_pos_of_pos (div_pos hx_pos ha) _),
       ← invRootTransform_def, scaleShapeCDF_rootTransform (cdf μ₀) ha hb.ne' hc hx_pos,
-      scaleShapeCDF_def]
+      scaleShapeCDF_of_pos _ hx_pos]
 
 /-- Random-variable `HasLaw` version of Eq. (2.1): if `X` has law
 `μ₀.map (rootTransform c κ)`, then `a * X ^ b⁻¹` has law
@@ -349,7 +365,7 @@ theorem cdf_weibullMeasure_eq_scaleShapeCDF {c κ x : ℝ} (hc : 0 < c) (hκ : 0
     cdf (TauCeti.Probability.weibullMeasure κ c) x =
       scaleShapeCDF (cdf (expMeasure 1)) c κ x := by
   rw [TauCeti.Probability.cdf_weibullMeasure_eq hκ hc, ite_eq_right (not_le.mpr hx),
-    scaleShapeCDF_def, cdf_expMeasure_eq zero_lt_one,
+    scaleShapeCDF_of_pos _ hx, cdf_expMeasure_eq zero_lt_one,
     ite_eq_left (rpow_nonneg (div_nonneg hx.le hc.le) _), one_mul]
 
 /-- The Weibull density matches `scaleShapePDF (exponentialPDFReal 1) c κ` on `(0, ∞)`. -/
@@ -394,7 +410,7 @@ theorem weibullMeasure_map_rootTransform {a b c κ : ℝ}
 theorem cdf_paretoMeasure_eq_scaleShapeCDF {c κ x : ℝ} (hc : 0 < c) (hκ : 0 < κ) (hx : 0 < x) :
     cdf (paretoMeasure c κ) x =
       scaleShapeCDF (cdf (paretoMeasure 1 1)) c κ x := by
-  rw [TauCeti.Probability.cdf_paretoMeasure_eq hc hκ, scaleShapeCDF_def,
+  rw [TauCeti.Probability.cdf_paretoMeasure_eq hc hκ, scaleShapeCDF_of_pos _ hx,
     TauCeti.Probability.cdf_paretoMeasure_eq zero_lt_one zero_lt_one]
   have hlt_iff : x < c ↔ (x / c) ^ κ < 1 := by
     rw [← one_rpow κ]
@@ -441,7 +457,7 @@ theorem cdf_frechetScaleMeasure_eq_scaleShapeCDF {c κ x : ℝ}
     cdf (frechetScaleMeasure κ c) x =
       scaleShapeCDF (cdf (frechetScaleMeasure 1 1)) c κ x := by
   have hpow_pos : 0 < (x / c) ^ κ := rpow_pos_of_pos (div_pos hx hc) _
-  rw [cdf_frechetScaleMeasure_of_pos hκ hc hx, scaleShapeCDF_def,
+  rw [cdf_frechetScaleMeasure_of_pos hκ hc hx, scaleShapeCDF_of_pos _ hx,
     cdf_frechetScaleMeasure_of_pos zero_lt_one zero_lt_one hpow_pos,
     div_one, ← rpow_mul (div_nonneg hx.le hc.le), mul_neg_one]
 
@@ -470,12 +486,24 @@ theorem frechetScaleMeasure_map_rootTransform {a b c κ : ℝ}
         (mul_pos ha (rpow_pos_of_pos hc _)) (mul_pos hb hκ) hx_pos]
 
 /-- 4. **Burr type XII kernel distribution function** `F₀(x) = 1 - (1 + x) ^ (-ξ)` on `(0, ∞)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def burrXIIKernelCDF (ξ x : ℝ) : ℝ :=
   if x ≤ 0 then 0 else 1 - (1 + x) ^ (-ξ)
 
-/-- The Burr type XII distribution function `F_{c,κ,ξ}(x) = 1 - (1 + (x / c) ^ κ) ^ (-ξ)`. -/
+/-- The Burr type XII distribution function `F_{c,κ,ξ}(x) = 1 - (1 + (x / c) ^ κ) ^ (-ξ)` for
+`x > 0` (and `0` for `x ≤ 0`). -/
+@[nolint defsWithUnderscore]
 noncomputable def burrXIICDF (c κ ξ x : ℝ) : ℝ :=
   scaleShapeCDF (burrXIIKernelCDF ξ) c κ x
+
+theorem burrXIICDF_of_nonpos {c κ ξ x : ℝ} (hx : x ≤ 0) :
+    burrXIICDF c κ ξ x = 0 :=
+  scaleShapeCDF_of_nonpos (burrXIIKernelCDF ξ) hx
+
+theorem burrXIICDF_of_pos {c κ ξ x : ℝ} (hc : 0 < c) (hx : 0 < x) :
+    burrXIICDF c κ ξ x = 1 - (1 + (x / c) ^ κ) ^ (-ξ) := by
+  rw [burrXIICDF, scaleShapeCDF_of_pos _ hx, burrXIIKernelCDF,
+    ite_eq_right (not_le.mpr (rpow_pos_of_pos (div_pos hx hc) _))]
 
 /-- Burr type XII CDF transformation `(c, κ, ξ) ↦ (a * c ^ b⁻¹, b * κ, ξ)` under
 `invRootTransform`. -/
@@ -487,13 +515,24 @@ theorem burrXIICDF_rootTransform {a b c κ ξ y : ℝ}
 
 /-- 5. **Exponentiated Weibull kernel distribution function** `F₀(x) = (1 - exp (-x)) ^ ξ` on
 `(0, ∞)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def expWeibullKernelCDF (ξ x : ℝ) : ℝ :=
   if x ≤ 0 then 0 else (1 - Real.exp (-x)) ^ ξ
 
 /-- The exponentiated Weibull distribution function
-`F_{c,κ,ξ}(x) = (1 - exp (-(x / c) ^ κ)) ^ ξ`. -/
+`F_{c,κ,ξ}(x) = (1 - exp (-(x / c) ^ κ)) ^ ξ` for `x > 0` (and `0` for `x ≤ 0`). -/
+@[nolint defsWithUnderscore]
 noncomputable def expWeibullCDF (c κ ξ x : ℝ) : ℝ :=
   scaleShapeCDF (expWeibullKernelCDF ξ) c κ x
+
+theorem expWeibullCDF_of_nonpos {c κ ξ x : ℝ} (hx : x ≤ 0) :
+    expWeibullCDF c κ ξ x = 0 :=
+  scaleShapeCDF_of_nonpos (expWeibullKernelCDF ξ) hx
+
+theorem expWeibullCDF_of_pos {c κ ξ x : ℝ} (hc : 0 < c) (hx : 0 < x) :
+    expWeibullCDF c κ ξ x = (1 - Real.exp (-((x / c) ^ κ))) ^ ξ := by
+  rw [expWeibullCDF, scaleShapeCDF_of_pos _ hx, expWeibullKernelCDF,
+    ite_eq_right (not_le.mpr (rpow_pos_of_pos (div_pos hx hc) _))]
 
 /-- Exponentiated Weibull CDF transformation `(c, κ, ξ) ↦ (a * c ^ b⁻¹, b * κ, ξ)`. -/
 theorem expWeibullCDF_rootTransform {a b c κ ξ y : ℝ}

@@ -67,6 +67,7 @@ variable {V : Type*}
 
 /-- A vertex `v` in a directed graph `D` is a **sink** if it has no outgoing directed edges
 (`∀ w, ¬ D.Adj v w`). -/
+@[nolint defsWithUnderscore]
 def isSink (D : Digraph V) (v : V) : Prop := ∀ w : V, ¬ D.Adj v w
 
 /-- Definitional unfolding of `isSink`. -/
@@ -80,6 +81,7 @@ theorem isSink_iff {D : Digraph V} {v : V} : isSink D v ↔ ∀ w : V, ¬ D.Adj 
 
 /-- A vertex `v` in a directed graph `D` is a **source** if it has no incoming directed edges
 (`∀ u, ¬ D.Adj u v`). -/
+@[nolint defsWithUnderscore]
 def isSource (D : Digraph V) (v : V) : Prop := ∀ u : V, ¬ D.Adj u v
 
 /-- Definitional unfolding of `isSource`. -/
@@ -92,6 +94,7 @@ theorem isSource_iff {D : Digraph V} {v : V} : isSource D v ↔ ∀ u : V, ¬ D.
   isSource_def D v
 
 /-- The set of all sink vertices of `D`. -/
+@[nolint defsWithUnderscore]
 def sinkSet (D : Digraph V) : Set V := {v : V | isSink D v}
 
 /-- Membership in `sinkSet D`. -/
@@ -100,6 +103,7 @@ theorem mem_sinkSet_iff {D : Digraph V} {v : V} : v ∈ sinkSet D ↔ isSink D v
   unfold sinkSet; rfl
 
 /-- The set of all source vertices of `D`. -/
+@[nolint defsWithUnderscore]
 def sourceSet (D : Digraph V) : Set V := {v : V | isSource D v}
 
 /-- Membership in `sourceSet D`. -/
@@ -127,6 +131,7 @@ variable {V : Type*} [Fintype V]
 /-- A proper vertex subset `α : Finset V` with `2 ≤ α.card` is a **reachable subset** of `D`
 (Definition 6, Sugiyama–Sato 2022) if every eliminated vertex `u ∉ α` has a directed walk in `D`
 to at least one retained vertex `v ∈ α`. -/
+@[nolint defsWithUnderscore]
 def IsReachableSubset (D : Digraph V) (α : Finset V) : Prop :=
   2 ≤ α.card ∧ α ≠ Finset.univ ∧ ∀ u ∉ α, ∃ v ∈ α, ReflTransGen D.Adj u v
 
@@ -139,6 +144,7 @@ lemma isReachableSubset_def (D : Digraph V) (α : Finset V) :
 /-- A retained vertex subset `α : Finset V` is **valid** relative to a boundary set `Vb : Finset V`
 (Section 5.1) if `Vb ⊆ α`, `2 ≤ α.card`, and `α ≠ Finset.univ`
 (so at least one interior vertex is eliminated). -/
+@[nolint defsWithUnderscore]
 def IsValidRetainedSet (Vb α : Finset V) : Prop :=
   Vb ⊆ α ∧ 2 ≤ α.card ∧ α ≠ Finset.univ
 
@@ -157,6 +163,7 @@ variable {V : Type*}
 
 /-- The **walk product** `∏ j : Fin k, A (w j.castSucc) (w j.succ)` along a vertex sequence
 `w : Fin (k + 1) → V` in a weighted adjacency matrix `A : Matrix V V ℝ` (Definition 4). -/
+@[nolint defsWithUnderscore]
 def walkProduct {k : ℕ} (A : Matrix V V ℝ) (w : Fin (k + 1) → V) : ℝ :=
   ∏ j : Fin k, A (w j.castSucc) (w j.succ)
 
@@ -193,30 +200,34 @@ structure FiniteWeightedDigraph (V : Type*) [Fintype V] [DecidableEq V] where
   weight_pos : ∀ e, 0 < weight e
 
 attribute [instance] FiniteWeightedDigraph.decAdj
+attribute [nolint defsWithUnderscore]
+  FiniteWeightedDigraph.digraph FiniteWeightedDigraph.decAdj FiniteWeightedDigraph.weight
 
 namespace FiniteWeightedDigraph
 
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
 /-- The finite type of directed edges of `G`. -/
+@[nolint defsWithUnderscore]
 abbrev Edge (G : FiniteWeightedDigraph V) : Type _ :=
   {p : V × V // G.digraph.Adj p.1 p.2}
 
 /-- The weighted adjacency matrix `A` of `G` (`A i j = b_{(i,j)}` if `(i, j)` is an edge, else `0`,
 eq. `(5)`). -/
+@[nolint defsWithUnderscore]
 def adjMatrix (G : FiniteWeightedDigraph V) : Matrix V V ℝ :=
   fun i j ↦ if h : G.digraph.Adj i j then G.weight ⟨(i, j), h⟩ else 0
 
 /-- Definitional unfolding of `adjMatrix`. -/
 lemma adjMatrix_def (G : FiniteWeightedDigraph V) :
-    G.adjMatrix = fun i j ↦ if h : G.digraph.Adj i j then G.weight ⟨(i, j), h⟩ else 0 := by
-  unfold adjMatrix; rfl
+    G.adjMatrix = fun i j ↦ if h : G.digraph.Adj i j then G.weight ⟨(i, j), h⟩ else 0
+    := by rfl
 
 /-- Evaluation of `G.adjMatrix` at `(i, j)`. -/
 @[simp, grind =]
 theorem adjMatrix_apply (G : FiniteWeightedDigraph V) (i j : V) :
-    G.adjMatrix i j = if h : G.digraph.Adj i j then G.weight ⟨(i, j), h⟩ else 0 := by
-  unfold adjMatrix; rfl
+    G.adjMatrix i j = if h : G.digraph.Adj i j then G.weight ⟨(i, j), h⟩ else 0
+    := by rfl
 
 /-- Every entry of `G.adjMatrix` is non-negative. -/
 theorem adjMatrix_nonneg (G : FiniteWeightedDigraph V) (i j : V) :
@@ -246,94 +257,94 @@ theorem supportDigraph_adjMatrix (G : FiniteWeightedDigraph V) :
 
 /-- The incidence matrix `H : Matrix V G.Edge ℝ` of `G` (`Section 3.3`): for a directed edge
 `e = (u, v)` from `u` to `v`, `H u e = 1`, `H v e = -1`, and `0` elsewhere. -/
+@[nolint defsWithUnderscore]
 def incidenceMatrix (G : FiniteWeightedDigraph V) : Matrix V G.Edge ℝ :=
   fun i e ↦ if i = e.1.1 then 1 else if i = e.1.2 then -1 else 0
 
 /-- Definitional unfolding of `incidenceMatrix`. -/
 lemma incidenceMatrix_def (G : FiniteWeightedDigraph V) :
     G.incidenceMatrix =
-      fun i e ↦ if i = e.1.1 then 1 else if i = e.1.2 then -1 else 0 := by
-  unfold incidenceMatrix; rfl
+      fun i e ↦ if i = e.1.1 then 1 else if i = e.1.2 then -1 else 0
+    := by rfl
 
 /-- Evaluation of `G.incidenceMatrix`. -/
 @[simp, grind =]
 theorem incidenceMatrix_apply (G : FiniteWeightedDigraph V) (i : V) (e : G.Edge) :
-    G.incidenceMatrix i e = if i = e.1.1 then 1 else if i = e.1.2 then -1 else 0 := by
-  unfold incidenceMatrix; rfl
+    G.incidenceMatrix i e = if i = e.1.1 then 1 else if i = e.1.2 then -1 else 0
+    := by rfl
 
 /-- The outgoing incidence variation `H_o : Matrix V G.Edge ℝ` obtained from `H` by replacing
 all `-1` entries with `0` (`Section 3.3`). -/
+@[nolint defsWithUnderscore]
 def outIncidenceMatrix (G : FiniteWeightedDigraph V) : Matrix V G.Edge ℝ :=
   fun i e ↦ if i = e.1.1 then 1 else 0
 
 /-- Definitional unfolding of `outIncidenceMatrix`. -/
 lemma outIncidenceMatrix_def (G : FiniteWeightedDigraph V) :
-    G.outIncidenceMatrix = fun i e ↦ if i = e.1.1 then 1 else 0 := by
-  unfold outIncidenceMatrix; rfl
+    G.outIncidenceMatrix = fun i e ↦ if i = e.1.1 then 1 else 0 := by rfl
 
 /-- Evaluation of `G.outIncidenceMatrix`. -/
 @[simp, grind =]
 theorem outIncidenceMatrix_apply (G : FiniteWeightedDigraph V) (i : V) (e : G.Edge) :
-    G.outIncidenceMatrix i e = if i = e.1.1 then 1 else 0 := by
-  unfold outIncidenceMatrix; rfl
+    G.outIncidenceMatrix i e = if i = e.1.1 then 1 else 0 := by rfl
 
 /-- The incoming incidence variation `H_i : Matrix V G.Edge ℝ` obtained from `H` by replacing
 all `1` entries with `0` (`Section 3.3`). -/
+@[nolint defsWithUnderscore]
 def inIncidenceMatrix (G : FiniteWeightedDigraph V) : Matrix V G.Edge ℝ :=
   fun i e ↦ if i = e.1.2 then -1 else 0
 
 /-- Definitional unfolding of `inIncidenceMatrix`. -/
 lemma inIncidenceMatrix_def (G : FiniteWeightedDigraph V) :
-    G.inIncidenceMatrix = fun i e ↦ if i = e.1.2 then -1 else 0 := by
-  unfold inIncidenceMatrix; rfl
+    G.inIncidenceMatrix = fun i e ↦ if i = e.1.2 then -1 else 0 := by rfl
 
 /-- Evaluation of `G.inIncidenceMatrix`. -/
 @[simp, grind =]
 theorem inIncidenceMatrix_apply (G : FiniteWeightedDigraph V) (i : V) (e : G.Edge) :
-    G.inIncidenceMatrix i e = if i = e.1.2 then -1 else 0 := by
-  unfold inIncidenceMatrix; rfl
+    G.inIncidenceMatrix i e = if i = e.1.2 then -1 else 0 := by rfl
 
 /-- The positive definite diagonal edge-weight matrix `B = diag(b)` (`Section 4.1`). -/
+@[nolint defsWithUnderscore]
 def weightDiagonal (G : FiniteWeightedDigraph V) : Matrix G.Edge G.Edge ℝ :=
   Matrix.diagonal G.weight
 
 /-- Definitional unfolding of `weightDiagonal`. -/
 lemma weightDiagonal_def (G : FiniteWeightedDigraph V) :
-    G.weightDiagonal = Matrix.diagonal G.weight := by
-  unfold weightDiagonal; rfl
+    G.weightDiagonal = Matrix.diagonal G.weight := by rfl
 
 /-- The **weighted Laplacian matrix** `L = H_o * B * Hᵀ` of `G` (Definition 5, eq. `(13)`). -/
+@[nolint defsWithUnderscore]
 def weightedLaplacian (G : FiniteWeightedDigraph V) : Matrix V V ℝ :=
   G.outIncidenceMatrix * G.weightDiagonal * G.incidenceMatrixᵀ
 
 /-- Definitional unfolding of `weightedLaplacian`. -/
 lemma weightedLaplacian_def (G : FiniteWeightedDigraph V) :
-    G.weightedLaplacian = G.outIncidenceMatrix * G.weightDiagonal * G.incidenceMatrixᵀ := by
-  unfold weightedLaplacian; rfl
+    G.weightedLaplacian = G.outIncidenceMatrix * G.weightDiagonal * G.incidenceMatrixᵀ
+    := by rfl
 
 /-- The diagonal out-degree matrix `D = diag(outWeight A)` (`Section 3.3`). -/
+@[nolint defsWithUnderscore]
 def degreeMatrix (G : FiniteWeightedDigraph V) : Matrix V V ℝ :=
   Matrix.diagonal G.adjMatrix.outWeight
 
 /-- Definitional unfolding of `degreeMatrix`. -/
 lemma degreeMatrix_def (G : FiniteWeightedDigraph V) :
-    G.degreeMatrix = Matrix.diagonal G.adjMatrix.outWeight := by
-  unfold degreeMatrix; rfl
+    G.degreeMatrix = Matrix.diagonal G.adjMatrix.outWeight := by rfl
 
 /-- The conventional directed Laplacian matrix `L_conv = D - A = G.adjMatrix.outLaplacian`
 (`Section 4.2`, eq. `(15)`). -/
+@[nolint defsWithUnderscore]
 def convLaplacian (G : FiniteWeightedDigraph V) : Matrix V V ℝ :=
   G.degreeMatrix - G.adjMatrix
 
 /-- Definitional unfolding of `convLaplacian`. -/
 lemma convLaplacian_def (G : FiniteWeightedDigraph V) :
-    G.convLaplacian = G.degreeMatrix - G.adjMatrix := by
-  unfold convLaplacian; rfl
+    G.convLaplacian = G.degreeMatrix - G.adjMatrix := by rfl
 
 /-- `G.convLaplacian` coincides with `Matrix.outLaplacian G.adjMatrix`. -/
 theorem convLaplacian_eq_outLaplacian (G : FiniteWeightedDigraph V) :
     G.convLaplacian = G.adjMatrix.outLaplacian := by
-  rw [convLaplacian_def, degreeMatrix_def, Matrix.outLaplacian_def]
+  rw [convLaplacian_def G, degreeMatrix_def G, Matrix.outLaplacian_def]
 
 end FiniteWeightedDigraph
 
@@ -348,6 +359,7 @@ section Submatrices
 variable {V : Type*}
 
 /-- Principal submatrix `L[α, α]` on retained vertices `α : Finset V`. -/
+@[nolint defsWithUnderscore]
 def retainedBlock (L : Matrix V V ℝ) (α : Finset V) : Matrix α α ℝ :=
   L.submatrix Subtype.val Subtype.val
 
@@ -357,6 +369,7 @@ lemma retainedBlock_def (L : Matrix V V ℝ) (α : Finset V) :
   unfold retainedBlock; rfl
 
 /-- Principal submatrix `L[αᶜ, αᶜ]` on eliminated vertices `αᶜ`. -/
+@[nolint defsWithUnderscore]
 def eliminatedBlock (L : Matrix V V ℝ) (α : Finset V) :
     Matrix {v : V // v ∉ α} {v : V // v ∉ α} ℝ :=
   L.submatrix Subtype.val Subtype.val
@@ -367,6 +380,7 @@ lemma eliminatedBlock_def (L : Matrix V V ℝ) (α : Finset V) :
   unfold eliminatedBlock; rfl
 
 /-- Off-diagonal block `L[α, αᶜ]` coupling retained rows to eliminated columns. -/
+@[nolint defsWithUnderscore]
 def retainedElimBlock (L : Matrix V V ℝ) (α : Finset V) :
     Matrix α {v : V // v ∉ α} ℝ :=
   L.submatrix Subtype.val Subtype.val
@@ -377,6 +391,7 @@ lemma retainedElimBlock_def (L : Matrix V V ℝ) (α : Finset V) :
   unfold retainedElimBlock; rfl
 
 /-- Off-diagonal block `L[αᶜ, α]` coupling eliminated rows to retained columns. -/
+@[nolint defsWithUnderscore]
 def elimRetainedBlock (L : Matrix V V ℝ) (α : Finset V) :
     Matrix {v : V // v ∉ α} α ℝ :=
   L.submatrix Subtype.val Subtype.val
@@ -389,6 +404,7 @@ lemma elimRetainedBlock_def (L : Matrix V V ℝ) (α : Finset V) :
 /-- One step of **iterative Kron reduction** eliminating a single vertex `k : V` via rank-1
 Schur complement `(L / L[{k}, {k}])_{i, j} = L_{i, j} - L_{i, k} * L_{k, j} / L_{k, k}`
 (Definition 1, Sugiyama–Sato 2022, eq. `(4)`). -/
+@[nolint defsWithUnderscore]
 noncomputable def iterativeKronStep (L : Matrix V V ℝ) (k : V) :
     Matrix {v : V // v ≠ k} {v : V // v ≠ k} ℝ :=
   fun i j ↦ L i.1 j.1 - L i.1 k * L k j.1 / L k k
@@ -408,6 +424,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 /-- The **Kron-reduced Laplacian** `L_red = L_αα - L_ααᶜ * L_{αᶜ, αᶜ}⁻¹ * L_αᶜα`
 (Definition 7, eq. `(24)`), i.e., the Schur complement of `L` with
 respect to the retained vertices `α`. -/
+@[nolint defsWithUnderscore]
 noncomputable def schurComplementOf (L : Matrix V V ℝ) (α : Finset V) : Matrix α α ℝ :=
   retainedBlock L α -
     retainedElimBlock L α * (eliminatedBlock L α)⁻¹ * elimRetainedBlock L α
@@ -421,6 +438,7 @@ lemma schurComplementOf_def (L : Matrix V V ℝ) (α : Finset V) :
 
 /-- The accompanying matrix `L_ac = - L_ααᶜ * L_{αᶜ, αᶜ}⁻¹` mapping eliminated power extractions
 to retained power extractions (`Section 5.1`, eq. `(23)`). -/
+@[nolint defsWithUnderscore]
 noncomputable def accompanyingMatrix (L : Matrix V V ℝ) (α : Finset V) :
     Matrix α {v : V // v ∉ α} ℝ :=
   -(retainedElimBlock L α * (eliminatedBlock L α)⁻¹)
@@ -432,6 +450,7 @@ lemma accompanyingMatrix_def (L : Matrix V V ℝ) (α : Finset V) :
 
 /-- The reduced active power extraction vector `P_{v,red} = P_{v,α} + L_ac *ᵥ P_{v,αᶜ}` at
 retained vertices (`Section 5.1`, eq. `(23)` and eq. `(26)`). -/
+@[nolint defsWithUnderscore]
 noncomputable def reducedPowerExtraction (L : Matrix V V ℝ) (α : Finset V)
     (P : V → ℝ) : α → ℝ :=
   (fun i : α ↦ P i.1) + accompanyingMatrix L α *ᵥ (fun j : {v : V // v ∉ α} ↦ P j.1)

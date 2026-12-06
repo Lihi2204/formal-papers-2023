@@ -18,20 +18,19 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 /-!
 # Linear Regularization Families and Auxiliary Elements
 
-This module formalizes Sections 7.1, 7.2, and 7.4 (`\label{sec:verifications}` and
-`\label{auxels}`) of `arXiv:2305.00232v1` on the canonical `ContinuousLinearMap.PosTypeRegFamily`
-API from `PaperLib.Analysis.PositiveTypeOperator.Regularization`:
+This module formalizes Sections 7.1, 7.2, and 7.4 of `arXiv:2305.00232v1` on the canonical
+`ContinuousLinearMap.PosTypeRegFamily` API from
+`PaperLib.Analysis.PositiveTypeOperator.Regularization`:
 
 * Existence of an explicit linear regularization family with saturation `1 + A.a ≤ p₀` via
   $m$-step iterated Lavrentiev regularization (`m = ⌊1 + A.a⌋₊ + 1`), together with paper-level
-  links to Lemmas `\ref{th:auxel_0}`, `\ref{th:low-order-rate}`, and `\ref{th:low-order-rate-b}`.
+  links to Lemmas 12, 13, and 14.
 * Auxiliary elements `u_{aux,β} = ubar + R_β G (u† - ubar) = u† - S_β (u† - ubar)`
-  (`\eqref{eq:uaux-def}`) and the three scale functions `g₁`, `g₂`, `g₃`
-  (`\eqref{eq:auxel-a}`--`\eqref{eq:auxel-c}`).
-* Lemma `\ref{th:auxel_1}`: uniform boundedness of `g₁, g₂, g₃` on `(0, ∞)`, convergence to `0`
+  (Eq. (25)) and the three scale functions `g₁`, `g₂`, `g₃` (Eqs. (28)--(30)).
+* Lemma 15: uniform boundedness of `g₁, g₂, g₃` on `(0, ∞)`, convergence to `0`
   when `u† ∈ closure (range G)`, Hölder rates `O(β^p)` when `u† ∈ X_p` (`0 < p ≤ 1`), and
   logarithmic rates `O(φ(β))` when `u† ∈ D(log G)`.
-* Lemma `\ref{th:auxel_2}`: asymptotic error bounds under explicit parameter choices
+* Lemma 16: asymptotic error bounds under explicit parameter choices
   `β^*(δ)` in the no-smoothness, Hölder, and low-order regimes, together with eventual membership
   `u_{aux,β} ∈ DF ∩ range G`.
 
@@ -70,9 +69,9 @@ All proofs use only the standard Lean axioms (`propext`, `Classical.choice`, `Qu
 ## Source correspondence
 
 Formalizes material from `HKP_arxiv.tex` (`arXiv:2305.00232v1`):
-* Section 7.1 (Example, `\eqref{eq:rbeta}`--`\eqref{eq:uaux-def}`), Lemma `\ref{th:auxel_0}`.
-* Section 7.2, Lemmas `\ref{th:low-order-rate}` and `\ref{th:low-order-rate-b}`.
-* Section 7.4, Lemmas `\ref{th:auxel_1}` and `\ref{th:auxel_2}`.
+* Section 7.1 (Example 11, Eqs. (20)--(25)), Lemma 12.
+* Section 7.2, Lemmas 13 and 14.
+* Section 7.4, Lemmas 15 and 16.
 
 ## Formalization Notes
 
@@ -99,7 +98,7 @@ variable {X Y Z : Type*}
 
 /-- Existence of an explicit linear regularization family for `A.G` with saturation
 `1 + A.a ≤ p₀`, realized by iterated Lavrentiev regularization of order
-`m = ⌊1 + A.a⌋₊ + 1 ≥ 1` (`arXiv:2305.00232v1`, Section 7.1, Example). -/
+`m = ⌊1 + A.a⌋₊ + 1 ≥ 1` (`arXiv:2305.00232v1`, Section 7.1, Example 11). -/
 theorem exists_posTypeRegFamily_ge
     (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ) :
     ∃ (p₀ cStar cS : ℝ) (_ : A.G.PosTypeRegFamily p₀ cStar cS), 1 + A.a ≤ p₀ := by
@@ -111,7 +110,7 @@ theorem exists_posTypeRegFamily_ge
     exact (Nat.lt_floor_add_one (1 + A.a)).le
   exact ⟨(m : ℝ), _, _, A.G.iteratedLavrentievFamily A.isPositiveType_G hm, hp₀⟩
 
-/-- Lemma `\ref{th:auxel_0}` (`arXiv:2305.00232v1`, Section 7.1): for any linear regularization
+/-- Lemma 12 (`arXiv:2305.00232v1`, Section 7.1): for any linear regularization
 family `(R_β)_{β > 0}`, there exists `c > 0` such that `‖R_β G^p‖ ≤ c * β ^ (p - 1)` for all
 `0 < p ≤ 1` and `β > 0`. -/
 theorem auxel_0_bound {G : X →L[ℝ] X} {κ p₀ cStar cS : ℝ} (hG : G.IsPositiveType κ)
@@ -125,7 +124,7 @@ theorem auxel_0_bound {G : X →L[ℝ] X} {κ p₀ cStar cS : ℝ} (hG : G.IsPos
   have hcStar : 0 < cStar := R.cStar_pos
   positivity
 
-/-- Lemma `\ref{th:low-order-rate}` (`arXiv:2305.00232v1`, Section 7.2): for every
+/-- Lemma 13 (`arXiv:2305.00232v1`, Section 7.2): for every
 `u ∈ D(log G)` and `0 ≤ p < p₀`, `‖S_β G^p u‖ = O(β^p * φ(β))` as `β → 0⁺`. -/
 theorem low_order_rate_residual {G : X →L[ℝ] X} {κ p₀ cStar cS : ℝ} (hG : G.IsPositiveType κ)
     (R : G.PosTypeRegFamily p₀ cStar cS) {p : ℝ} (hp0 : 0 ≤ p) (hp_lt : p < p₀) {u : X}
@@ -135,7 +134,7 @@ theorem low_order_rate_residual {G : X →L[ℝ] X} {κ p₀ cStar cS : ℝ} (hG
   simpa only [lowOrderPhi_def, div_eq_mul_inv] using
     R.isBigO_residual_comp_posTypePow_of_mem_logDomain hG hp0 hp_lt hu
 
-/-- Lemma `\ref{th:low-order-rate-b}` (`arXiv:2305.00232v1`, Section 7.2): for every
+/-- Lemma 14 (`arXiv:2305.00232v1`, Section 7.2): for every
 `u ∈ D(log G)`, `‖R_β u‖ = O((β * log (1 / β))⁻¹)` as `β → 0⁺`. -/
 theorem low_order_rate_regOp {G : X →L[ℝ] X} {κ p₀ cStar cS : ℝ} (hG : G.IsPositiveType κ)
     (R : G.PosTypeRegFamily p₀ cStar cS) {u : X} (hu : u ∈ G.posTypeLogDomain) :
@@ -144,13 +143,13 @@ theorem low_order_rate_regOp {G : X →L[ℝ] X} {κ p₀ cStar cS : ℝ} (hG : 
 
 end Bridges
 
-/-! ### 2. Auxiliary Elements `\eqref{eq:uaux-def}` and Scale Functions `g₁, g₂, g₃` -/
+/-! ### 2. Auxiliary Elements (Eq. (25)) and Scale Functions `g₁, g₂, g₃` -/
 
 section AuxDef
 
 variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
 
-/-- Auxiliary element `u_{aux,β} = ubar + R_β (G (u† - ubar))` from `\eqref{eq:uaux-def}` of
+/-- Auxiliary element `u_{aux,β} = ubar + R_β (G (u† - ubar))` from Eq. (25) of
 `arXiv:2305.00232v1`. -/
 def auxElem (G : X →L[ℝ] X) {p₀ cStar cS : ℝ} (R : G.PosTypeRegFamily p₀ cStar cS)
     (ubar u_dag : X) (β : ℝ) : X :=
@@ -169,8 +168,7 @@ theorem auxElem_sub_ubar (G : X →L[ℝ] X) {p₀ cStar cS : ℝ}
     auxElem G R ubar u_dag β - ubar = R.regOp β (G (u_dag - ubar)) := by
   rw [auxElem_def, add_sub_cancel_left]
 
-/-- Companion residual representation `u_{aux,β} = u† - S_β (u† - ubar)` from
-`\eqref{eq:uaux-def}`. -/
+/-- Companion residual representation `u_{aux,β} = u† - S_β (u† - ubar)` from Eq. (25). -/
 theorem auxElem_eq_u_dag_sub_residual (G : X →L[ℝ] X) {p₀ cStar cS : ℝ}
     (R : G.PosTypeRegFamily p₀ cStar cS) (ubar u_dag : X) (β : ℝ) :
     auxElem G R ubar u_dag β = u_dag - R.residual β (u_dag - ubar) := by
@@ -202,7 +200,7 @@ theorem auxElem_mem_range {G : X →L[ℝ] X} {p₀ cStar cS : ℝ}
   rw [heq]
   exact Submodule.add_mem _ hubar (auxElem_sub_ubar_mem_range G R ubar u_dag hβ)
 
-/-- Coefficient function `g₁(β) = ‖u_{aux,β} - u†‖` from `\eqref{eq:auxel-a}`. -/
+/-- Coefficient function `g₁(β) = ‖u_{aux,β} - u†‖` from Eq. (28). -/
 def auxG1 (G : X →L[ℝ] X) {p₀ cStar cS : ℝ} (R : G.PosTypeRegFamily p₀ cStar cS)
     (ubar u_dag : X) (β : ℝ) : ℝ :=
   ‖auxElem G R ubar u_dag β - u_dag‖
@@ -220,7 +218,7 @@ theorem auxG1_nonneg (G : X →L[ℝ] X) {p₀ cStar cS : ℝ} (R : G.PosTypeReg
   rw [auxG1_def]
   exact norm_nonneg _
 
-/-- Identity `‖u_{aux,β} - u†‖ = g₁(β)` (`\eqref{eq:auxel-a}`). -/
+/-- Identity `‖u_{aux,β} - u†‖ = g₁(β)` (Eq. (28)). -/
 theorem norm_auxElem_sub_u_dag (G : X →L[ℝ] X) {p₀ cStar cS : ℝ}
     (R : G.PosTypeRegFamily p₀ cStar cS) (ubar u_dag : X) (β : ℝ) :
     ‖auxElem G R ubar u_dag β - u_dag‖ = auxG1 G R ubar u_dag β :=
@@ -232,8 +230,7 @@ theorem auxG1_eq (G : X →L[ℝ] X) {p₀ cStar cS : ℝ} (R : G.PosTypeRegFami
     auxG1 G R ubar u_dag β = ‖R.residual β (u_dag - ubar)‖ := by
   rw [auxG1_def, auxElem_sub_u_dag, norm_neg]
 
-/-- Coefficient function `g₂(β) = β ^ (-a) * ‖u_{aux,β} - u†‖_{-a}` from
-`\eqref{eq:auxel-b}`. -/
+/-- Coefficient function `g₂(β) = β ^ (-a) * ‖u_{aux,β} - u†‖_{-a}` from Eq. (29). -/
 def auxG2 (G : X →L[ℝ] X) {p₀ cStar cS : ℝ} (R : G.PosTypeRegFamily p₀ cStar cS)
     (a : ℝ) (ubar u_dag : X) (β : ℝ) : ℝ :=
   β ^ (-a) * G.posTypeScaleNorm (-a) (auxElem G R ubar u_dag β - u_dag)
@@ -252,8 +249,7 @@ theorem auxG2_nonneg (G : X →L[ℝ] X) {p₀ cStar cS : ℝ} (R : G.PosTypeReg
   rw [auxG2_def]
   exact mul_nonneg (Real.rpow_nonneg hβ (-a)) (G.posTypeScaleNorm_nonneg (-a) _)
 
-/-- Scale-norm identity `‖u_{aux,β} - u†‖_{-a} = g₂(β) * β ^ a` for `β > 0`
-(`\eqref{eq:auxel-b}`). -/
+/-- Scale-norm identity `‖u_{aux,β} - u†‖_{-a} = g₂(β) * β ^ a` for `β > 0` (Eq. (29)). -/
 theorem scaleNorm_neg_auxElem_sub_u_dag (G : X →L[ℝ] X) {p₀ cStar cS : ℝ}
     (R : G.PosTypeRegFamily p₀ cStar cS) (a : ℝ) (ubar u_dag : X) {β : ℝ} (hβ : 0 < β) :
     G.posTypeScaleNorm (-a) (auxElem G R ubar u_dag β - u_dag) =
@@ -278,7 +274,7 @@ theorem auxG2_eq_comp [CompleteSpace X] {G : X →L[ℝ] X} {κ p₀ cStar cS : 
   congr 2
   exact DFunLike.congr_fun (R.residual_comm_posTypePow hG hβ a).symm (u_dag - ubar)
 
-/-- Coefficient function `g₃(β) = β * ‖u_{aux,β} - ubar‖₁` from `\eqref{eq:auxel-c}`. -/
+/-- Coefficient function `g₃(β) = β * ‖u_{aux,β} - ubar‖₁` from Eq. (30). -/
 def auxG3 (G : X →L[ℝ] X) {p₀ cStar cS : ℝ} (R : G.PosTypeRegFamily p₀ cStar cS)
     (ubar u_dag : X) (β : ℝ) : ℝ :=
   β * G.posTypeScaleNorm 1 (auxElem G R ubar u_dag β - ubar)
@@ -296,8 +292,7 @@ theorem auxG3_nonneg (G : X →L[ℝ] X) {p₀ cStar cS : ℝ} (R : G.PosTypeReg
   rw [auxG3_def]
   exact mul_nonneg hβ (G.posTypeScaleNorm_nonneg 1 _)
 
-/-- Scale-norm identity `‖u_{aux,β} - ubar‖₁ = g₃(β) * β⁻¹` for `β > 0`
-(`\eqref{eq:auxel-c}`). -/
+/-- Scale-norm identity `‖u_{aux,β} - ubar‖₁ = g₃(β) * β⁻¹` for `β > 0` (Eq. (30)). -/
 theorem scaleNorm_one_auxElem_sub_ubar (G : X →L[ℝ] X) {p₀ cStar cS : ℝ}
     (R : G.PosTypeRegFamily p₀ cStar cS) (ubar u_dag : X) {β : ℝ} (hβ : 0 < β) :
     G.posTypeScaleNorm 1 (auxElem G R ubar u_dag β - ubar) =
@@ -349,7 +344,7 @@ private lemma tendsto_zero_of_mem_closure_range_of_uniform_bound {G : X →L[ℝ
 
 end AuxDef
 
-/-! ### 3. Lemma `\ref{th:auxel_1}`: Boundedness and Decay of `g₁, g₂, g₃` -/
+/-! ### 3. Lemma 15: Boundedness and Decay of `g₁, g₂, g₃` -/
 
 section AuxEl1
 
@@ -360,62 +355,62 @@ variable {X Y Z : Type*}
   [TopologicalSpace.SeparableSpace Z]
   {eZ : X ≃ₗᵢ[ℝ] StrongDual ℝ Z}
 
-/-- Boundedness part of Lemma `\ref{th:auxel_1}`: for `1 + A.a ≤ p₀`, the three functions
+/-- Boundedness part of Lemma 15: for `1 + A.a ≤ p₀`, the three functions
 `g₁, g₂, g₃` are uniformly bounded on `(0, ∞)`. -/
 theorem auxG_bounded (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ) {p₀ cStar cS : ℝ}
     (R : A.G.PosTypeRegFamily p₀ cStar cS) (hp₀ : 1 + A.a ≤ p₀) :
     ∃ C > 0, ∀ ⦃β : ℝ⦄, 0 < β →
-      auxG1 A.G R A.ubar A.u_dag β ≤ C ∧
-        auxG2 A.G R A.a A.ubar A.u_dag β ≤ C ∧
-        auxG3 A.G R A.ubar A.u_dag β ≤ C := by
-  let C : ℝ := max cS cStar * ‖A.u_dag - A.ubar‖ + 1
+      auxG1 A.G R A.ubar A.uDag β ≤ C ∧
+        auxG2 A.G R A.a A.ubar A.uDag β ≤ C ∧
+        auxG3 A.G R A.ubar A.uDag β ≤ C := by
+  let C : ℝ := max cS cStar * ‖A.uDag - A.ubar‖ + 1
   have hC : 0 < C := by
-    have : 0 ≤ max cS cStar * ‖A.u_dag - A.ubar‖ :=
+    have : 0 ≤ max cS cStar * ‖A.uDag - A.ubar‖ :=
       mul_nonneg (le_trans R.cS_pos.le (le_max_left _ _)) (norm_nonneg _)
     linarith
   refine ⟨C, hC, fun β hβ ↦ ⟨?_, ?_, ?_⟩⟩
   · rw [auxG1_eq]
-    calc ‖R.residual β (A.u_dag - A.ubar)‖
-        ≤ ‖R.residual β‖ * ‖A.u_dag - A.ubar‖ := ContinuousLinearMap.le_opNorm _ _
-      _ ≤ cS * ‖A.u_dag - A.ubar‖ := mul_le_mul_of_nonneg_right (R.norm_residual_le hβ)
+    calc ‖R.residual β (A.uDag - A.ubar)‖
+        ≤ ‖R.residual β‖ * ‖A.uDag - A.ubar‖ := ContinuousLinearMap.le_opNorm _ _
+      _ ≤ cS * ‖A.uDag - A.ubar‖ := mul_le_mul_of_nonneg_right (R.norm_residual_le hβ)
           (norm_nonneg _)
-      _ ≤ max cS cStar * ‖A.u_dag - A.ubar‖ := mul_le_mul_of_nonneg_right (le_max_left _ _)
+      _ ≤ max cS cStar * ‖A.uDag - A.ubar‖ := mul_le_mul_of_nonneg_right (le_max_left _ _)
           (norm_nonneg _)
       _ ≤ C := le_add_of_nonneg_right zero_le_one
   · have ha_mem : A.a ∈ Icc 0 p₀ := ⟨A.a_pos.le, by linarith⟩
     have hbd_pow : ‖(R.residual β).comp (A.G.posTypePow A.a)‖ ≤ cS * β ^ A.a := by
       simpa only [← R.residual_def] using R.norm_residual_comp_pow_le hβ ha_mem
-    rw [auxG2_eq_comp A.isPositiveType_G R A.a_pos.le A.ubar A.u_dag hβ]
-    calc β ^ (-A.a) * ‖((R.residual β).comp (A.G.posTypePow A.a)) (A.u_dag - A.ubar)‖
-        ≤ β ^ (-A.a) * (‖(R.residual β).comp (A.G.posTypePow A.a)‖ * ‖A.u_dag - A.ubar‖) := by
+    rw [auxG2_eq_comp A.isPositiveType_G R A.a_pos.le A.ubar A.uDag hβ]
+    calc β ^ (-A.a) * ‖((R.residual β).comp (A.G.posTypePow A.a)) (A.uDag - A.ubar)‖
+        ≤ β ^ (-A.a) * (‖(R.residual β).comp (A.G.posTypePow A.a)‖ * ‖A.uDag - A.ubar‖) := by
           gcongr
           exact ContinuousLinearMap.le_opNorm _ _
-      _ ≤ β ^ (-A.a) * (cS * β ^ A.a * ‖A.u_dag - A.ubar‖) := by gcongr
-      _ = (β ^ (-A.a) * β ^ A.a) * cS * ‖A.u_dag - A.ubar‖ := by ring
-      _ = cS * ‖A.u_dag - A.ubar‖ := by
+      _ ≤ β ^ (-A.a) * (cS * β ^ A.a * ‖A.uDag - A.ubar‖) := by gcongr
+      _ = (β ^ (-A.a) * β ^ A.a) * cS * ‖A.uDag - A.ubar‖ := by ring
+      _ = cS * ‖A.uDag - A.ubar‖ := by
           rw [← Real.rpow_add hβ, neg_add_cancel, Real.rpow_zero, one_mul]
-      _ ≤ max cS cStar * ‖A.u_dag - A.ubar‖ := mul_le_mul_of_nonneg_right (le_max_left _ _)
+      _ ≤ max cS cStar * ‖A.uDag - A.ubar‖ := mul_le_mul_of_nonneg_right (le_max_left _ _)
           (norm_nonneg _)
       _ ≤ C := le_add_of_nonneg_right zero_le_one
-  · rw [auxG3_eq A.injective_G R A.ubar A.u_dag hβ]
-    calc β * ‖R.regOp β (A.u_dag - A.ubar)‖
-        ≤ β * (‖R.regOp β‖ * ‖A.u_dag - A.ubar‖) := by
+  · rw [auxG3_eq A.injective_G R A.ubar A.uDag hβ]
+    calc β * ‖R.regOp β (A.uDag - A.ubar)‖
+        ≤ β * (‖R.regOp β‖ * ‖A.uDag - A.ubar‖) := by
           gcongr
           exact ContinuousLinearMap.le_opNorm _ _
-      _ ≤ β * ((cStar / β) * ‖A.u_dag - A.ubar‖) := by
+      _ ≤ β * ((cStar / β) * ‖A.uDag - A.ubar‖) := by
           gcongr
           exact R.norm_regOp_le hβ
-      _ = cStar * ‖A.u_dag - A.ubar‖ := by
+      _ = cStar * ‖A.uDag - A.ubar‖ := by
           field_simp [hβ.ne']
-      _ ≤ max cS cStar * ‖A.u_dag - A.ubar‖ := mul_le_mul_of_nonneg_right (le_max_right _ _)
+      _ ≤ max cS cStar * ‖A.uDag - A.ubar‖ := mul_le_mul_of_nonneg_right (le_max_right _ _)
           (norm_nonneg _)
       _ ≤ C := le_add_of_nonneg_right zero_le_one
 
 /-- Convergence `g₁(β) → 0` as `β → 0⁺` when `u† ∈ closure (range G)`. -/
 theorem auxG1_tendsto_zero (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ) {p₀ cStar cS : ℝ}
-    (R : A.G.PosTypeRegFamily p₀ cStar cS) (hu_dag : A.u_dag ∈ closure (A.G.range : Set X)) :
-    Tendsto (fun β : ℝ ↦ auxG1 A.G R A.ubar A.u_dag β) (𝓝[>] 0) (𝓝 0) := by
-  have hsub : A.u_dag - A.ubar ∈ closure (A.G.range : Set X) :=
+    (R : A.G.PosTypeRegFamily p₀ cStar cS) (hu_dag : A.uDag ∈ closure (A.G.range : Set X)) :
+    Tendsto (fun β : ℝ ↦ auxG1 A.G R A.ubar A.uDag β) (𝓝[>] 0) (𝓝 0) := by
+  have hsub : A.uDag - A.ubar ∈ closure (A.G.range : Set X) :=
     mem_closure_range_sub hu_dag A.ubar_mem_range
   have hT := R.tendsto_residual_zero_of_mem_closure_range A.isPositiveType_G hsub
   simpa only [auxG1_eq, norm_zero] using hT.norm
@@ -423,9 +418,9 @@ theorem auxG1_tendsto_zero (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ) {
 /-- Convergence `g₂(β) → 0` as `β → 0⁺` when `u† ∈ closure (range G)` and `1 + A.a ≤ p₀`. -/
 theorem auxG2_tendsto_zero (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ) {p₀ cStar cS : ℝ}
     (R : A.G.PosTypeRegFamily p₀ cStar cS) (hp₀ : 1 + A.a ≤ p₀)
-    (hu_dag : A.u_dag ∈ closure (A.G.range : Set X)) :
-    Tendsto (fun β : ℝ ↦ auxG2 A.G R A.a A.ubar A.u_dag β) (𝓝[>] 0) (𝓝 0) := by
-  have hsub : A.u_dag - A.ubar ∈ closure (A.G.range : Set X) :=
+    (hu_dag : A.uDag ∈ closure (A.G.range : Set X)) :
+    Tendsto (fun β : ℝ ↦ auxG2 A.G R A.a A.ubar A.uDag β) (𝓝[>] 0) (𝓝 0) := by
+  have hsub : A.uDag - A.ubar ∈ closure (A.G.range : Set X) :=
     mem_closure_range_sub hu_dag A.ubar_mem_range
   let T : ℝ → (X →L[ℝ] X) := fun β ↦ β ^ (-A.a) • (R.residual β).comp (A.G.posTypePow A.a)
   have hT_bd : ∀ ⦃β : ℝ⦄, 0 < β → ‖T β‖ ≤ cS := by
@@ -464,19 +459,19 @@ theorem auxG2_tendsto_zero (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ) {
       _ = cS * ‖y‖ * (β ^ (-A.a) * β ^ (A.a + 1)) := by ring
       _ = cS * ‖y‖ * β := by
           rw [← Real.rpow_add hβ, neg_add_cancel_left, Real.rpow_one]
-  have hlim : Tendsto (fun β : ℝ ↦ ‖T β (A.u_dag - A.ubar)‖) (𝓝[>] 0) (𝓝 0) := by
+  have hlim : Tendsto (fun β : ℝ ↦ ‖T β (A.uDag - A.ubar)‖) (𝓝[>] 0) (𝓝 0) := by
     simpa using (tendsto_zero_of_mem_closure_range_of_uniform_bound R.cS_pos hT_bd hT_range
       hsub).norm
   refine hlim.congr' ?_
   filter_upwards [self_mem_nhdsWithin] with β (hβ : 0 < β)
-  rw [auxG2_eq_comp A.isPositiveType_G R A.a_pos.le A.ubar A.u_dag hβ]
+  rw [auxG2_eq_comp A.isPositiveType_G R A.a_pos.le A.ubar A.uDag hβ]
   simp [T, norm_smul, Real.norm_of_nonneg (Real.rpow_nonneg hβ.le _)]
 
 /-- Convergence `g₃(β) → 0` as `β → 0⁺` when `u† ∈ closure (range G)`. -/
 theorem auxG3_tendsto_zero (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ) {p₀ cStar cS : ℝ}
-    (R : A.G.PosTypeRegFamily p₀ cStar cS) (hu_dag : A.u_dag ∈ closure (A.G.range : Set X)) :
-    Tendsto (fun β : ℝ ↦ auxG3 A.G R A.ubar A.u_dag β) (𝓝[>] 0) (𝓝 0) := by
-  have hsub : A.u_dag - A.ubar ∈ closure (A.G.range : Set X) :=
+    (R : A.G.PosTypeRegFamily p₀ cStar cS) (hu_dag : A.uDag ∈ closure (A.G.range : Set X)) :
+    Tendsto (fun β : ℝ ↦ auxG3 A.G R A.ubar A.uDag β) (𝓝[>] 0) (𝓝 0) := by
+  have hsub : A.uDag - A.ubar ∈ closure (A.G.range : Set X) :=
     mem_closure_range_sub hu_dag A.ubar_mem_range
   let T : ℝ → (X →L[ℝ] X) := fun β ↦ β • R.regOp β
   have hT_bd : ∀ ⦃β : ℝ⦄, 0 < β → ‖T β‖ ≤ cStar := by
@@ -504,53 +499,53 @@ theorem auxG3_tendsto_zero (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ) {
           gcongr
           exact R.norm_regOp_comp_self_le hβ
       _ = (cS + 1) * ‖y‖ * β := by ring
-  have hlim : Tendsto (fun β : ℝ ↦ ‖T β (A.u_dag - A.ubar)‖) (𝓝[>] 0) (𝓝 0) := by
+  have hlim : Tendsto (fun β : ℝ ↦ ‖T β (A.uDag - A.ubar)‖) (𝓝[>] 0) (𝓝 0) := by
     simpa using (tendsto_zero_of_mem_closure_range_of_uniform_bound R.cStar_pos hT_bd hT_range
       hsub).norm
   refine hlim.congr' ?_
   filter_upwards [self_mem_nhdsWithin] with β (hβ : 0 < β)
-  rw [auxG3_eq A.injective_G R A.ubar A.u_dag hβ]
+  rw [auxG3_eq A.injective_G R A.ubar A.uDag hβ]
   simp [T, norm_smul, Real.norm_of_nonneg hβ.le]
 
 /-- Strong convergence `u_{aux,β} → u†` as `β → 0⁺` whenever `u† ∈ closure (range G)`. -/
 theorem auxElem_tendsto_u_dag (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ)
     {p₀ cStar cS : ℝ} (R : A.G.PosTypeRegFamily p₀ cStar cS)
-    (hu_dag : A.u_dag ∈ closure (A.G.range : Set X)) :
-    Tendsto (fun β : ℝ ↦ auxElem A.G R A.ubar A.u_dag β) (𝓝[>] 0) (𝓝 A.u_dag) := by
+    (hu_dag : A.uDag ∈ closure (A.G.range : Set X)) :
+    Tendsto (fun β : ℝ ↦ auxElem A.G R A.ubar A.uDag β) (𝓝[>] 0) (𝓝 A.uDag) := by
   rw [tendsto_iff_norm_sub_tendsto_zero]
   simpa only [auxG1_def] using auxG1_tendsto_zero A R hu_dag
 
 /-- Eventual membership `u_{aux,β} ∈ DF` as `β → 0⁺` whenever `u† ∈ closure (range G)`. -/
 theorem auxElem_mem_DF_eventually (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ)
     {p₀ cStar cS : ℝ} (R : A.G.PosTypeRegFamily p₀ cStar cS)
-    (hu_dag : A.u_dag ∈ closure (A.G.range : Set X)) :
-    ∀ᶠ β in 𝓝[>] (0 : ℝ), auxElem A.G R A.ubar A.u_dag β ∈ A.DF :=
+    (hu_dag : A.uDag ∈ closure (A.G.range : Set X)) :
+    ∀ᶠ β in 𝓝[>] (0 : ℝ), auxElem A.G R A.ubar A.uDag β ∈ A.DF :=
   (auxElem_tendsto_u_dag A R hu_dag).eventually
     (mem_interior_iff_mem_nhds.mp A.u_dag_mem_interior)
 
-/-- Lemma `\ref{th:auxel_1}`, item 1 (no explicit smoothness): if `u† ∈ closure (range G)` and
+/-- Lemma 15, item 1 (no explicit smoothness): if `u† ∈ closure (range G)` and
 `1 + A.a ≤ p₀`, then `g₁(β), g₂(β), g₃(β) → 0` as `β → 0⁺`. -/
 theorem auxel_1_noSmoothness (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ)
     {p₀ cStar cS : ℝ} (R : A.G.PosTypeRegFamily p₀ cStar cS) (hp₀ : 1 + A.a ≤ p₀)
-    (hu_dag : A.u_dag ∈ closure (A.G.range : Set X)) :
-    Tendsto (fun β : ℝ ↦ auxG1 A.G R A.ubar A.u_dag β) (𝓝[>] 0) (𝓝 0) ∧
-      Tendsto (fun β : ℝ ↦ auxG2 A.G R A.a A.ubar A.u_dag β) (𝓝[>] 0) (𝓝 0) ∧
-      Tendsto (fun β : ℝ ↦ auxG3 A.G R A.ubar A.u_dag β) (𝓝[>] 0) (𝓝 0) :=
+    (hu_dag : A.uDag ∈ closure (A.G.range : Set X)) :
+    Tendsto (fun β : ℝ ↦ auxG1 A.G R A.ubar A.uDag β) (𝓝[>] 0) (𝓝 0) ∧
+      Tendsto (fun β : ℝ ↦ auxG2 A.G R A.a A.ubar A.uDag β) (𝓝[>] 0) (𝓝 0) ∧
+      Tendsto (fun β : ℝ ↦ auxG3 A.G R A.ubar A.uDag β) (𝓝[>] 0) (𝓝 0) :=
   ⟨auxG1_tendsto_zero A R hu_dag, auxG2_tendsto_zero A R hp₀ hu_dag,
     auxG3_tendsto_zero A R hu_dag⟩
 
-/-- Lemma `\ref{th:auxel_1}`, item 2 (Hölder smoothness): if `0 < p ≤ 1`,
+/-- Lemma 15, item 2 (Hölder smoothness): if `0 < p ≤ 1`,
 `u† ∈ A.G.posTypeScaleSubmodule p`, and `1 + A.a ≤ p₀`, then `g₁, g₂, g₃` are `O(β^p)` as
 `β → 0⁺`. -/
 theorem auxel_1_holder (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ)
     {p₀ cStar cS : ℝ} (R : A.G.PosTypeRegFamily p₀ cStar cS) (hp₀ : 1 + A.a ≤ p₀)
-    {p : ℝ} (hp0 : 0 < p) (hp1 : p ≤ 1) (hu_dag : A.u_dag ∈ A.G.posTypeScaleSubmodule p) :
-    (fun β : ℝ ↦ auxG1 A.G R A.ubar A.u_dag β) =O[𝓝[>] 0] (fun β ↦ β ^ p) ∧
-      (fun β : ℝ ↦ auxG2 A.G R A.a A.ubar A.u_dag β) =O[𝓝[>] 0] (fun β ↦ β ^ p) ∧
-      (fun β : ℝ ↦ auxG3 A.G R A.ubar A.u_dag β) =O[𝓝[>] 0] (fun β ↦ β ^ p) := by
+    {p : ℝ} (hp0 : 0 < p) (hp1 : p ≤ 1) (hu_dag : A.uDag ∈ A.G.posTypeScaleSubmodule p) :
+    (fun β : ℝ ↦ auxG1 A.G R A.ubar A.uDag β) =O[𝓝[>] 0] (fun β ↦ β ^ p) ∧
+      (fun β : ℝ ↦ auxG2 A.G R A.a A.ubar A.uDag β) =O[𝓝[>] 0] (fun β ↦ β ^ p) ∧
+      (fun β : ℝ ↦ auxG3 A.G R A.ubar A.uDag β) =O[𝓝[>] 0] (fun β ↦ β ^ p) := by
   have hubar_p : A.ubar ∈ A.G.posTypeScaleSubmodule p :=
     A.G.posTypeScaleSubmodule_antitone A.isPositiveType_G hp1 A.ubar_mem_scaleOne
-  have hsub_p : A.u_dag - A.ubar ∈ A.G.posTypeScaleSubmodule p :=
+  have hsub_p : A.uDag - A.ubar ∈ A.G.posTypeScaleSubmodule p :=
     Submodule.sub_mem _ hu_dag hubar_p
   obtain ⟨w, hw⟩ := (A.G.mem_posTypeScaleSubmodule_of_pos hp0).mp hsub_p
   have hp_mem : p ∈ Icc 0 p₀ := ⟨hp0.le, by linarith [A.a_pos]⟩
@@ -574,7 +569,7 @@ theorem auxel_1_holder (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ)
         (A.G.posTypePow_comp_posTypePow A.isPositiveType_G A.a_pos.le hp0.le) w
     rw [Real.norm_of_nonneg (auxG2_nonneg _ _ _ _ _ hβ.le),
       Real.norm_of_nonneg (Real.rpow_nonneg hβ.le _),
-      auxG2_eq_comp A.isPositiveType_G R A.a_pos.le A.ubar A.u_dag hβ, ← hw,
+      auxG2_eq_comp A.isPositiveType_G R A.a_pos.le A.ubar A.uDag hβ, ← hw,
       ContinuousLinearMap.comp_apply, hpow]
     calc β ^ (-A.a) * ‖((R.residual β).comp (A.G.posTypePow (A.a + p))) w‖
         ≤ β ^ (-A.a) * (‖(R.residual β).comp (A.G.posTypePow (A.a + p))‖ * ‖w‖) := by
@@ -589,7 +584,7 @@ theorem auxel_1_holder (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ)
     filter_upwards [self_mem_nhdsWithin] with β (hβ : 0 < β)
     rw [Real.norm_of_nonneg (auxG3_nonneg _ _ _ _ hβ.le),
       Real.norm_of_nonneg (Real.rpow_nonneg hβ.le _),
-      auxG3_eq A.injective_G R A.ubar A.u_dag hβ, ← hw]
+      auxG3_eq A.injective_G R A.ubar A.uDag hβ, ← hw]
     calc β * ‖((R.regOp β).comp (A.G.posTypePow p)) w‖
         ≤ β * (‖(R.regOp β).comp (A.G.posTypePow p)‖ * ‖w‖) := by
           gcongr
@@ -601,20 +596,20 @@ theorem auxel_1_holder (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ)
       _ = c * ‖w‖ * β ^ p := by
           rw [← Real.rpow_add hβ, add_sub_cancel]
 
-/-- Lemma `\ref{th:auxel_1}`, item 3 (low-order smoothness): if `u† ∈ A.G.posTypeLogDomain` and
+/-- Lemma 15, item 3 (low-order smoothness): if `u† ∈ A.G.posTypeLogDomain` and
 `1 + A.a ≤ p₀`, then `g₁, g₂, g₃` are `O(φ(β))` as `β → 0⁺`. -/
 theorem auxel_1_lowOrder (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ)
     {p₀ cStar cS : ℝ} (R : A.G.PosTypeRegFamily p₀ cStar cS) (hp₀ : 1 + A.a ≤ p₀)
-    (hu_dag : A.u_dag ∈ A.G.posTypeLogDomain) :
-    (fun β : ℝ ↦ auxG1 A.G R A.ubar A.u_dag β) =O[𝓝[>] 0] lowOrderPhi ∧
-      (fun β : ℝ ↦ auxG2 A.G R A.a A.ubar A.u_dag β) =O[𝓝[>] 0] lowOrderPhi ∧
-      (fun β : ℝ ↦ auxG3 A.G R A.ubar A.u_dag β) =O[𝓝[>] 0] lowOrderPhi := by
+    (hu_dag : A.uDag ∈ A.G.posTypeLogDomain) :
+    (fun β : ℝ ↦ auxG1 A.G R A.ubar A.uDag β) =O[𝓝[>] 0] lowOrderPhi ∧
+      (fun β : ℝ ↦ auxG2 A.G R A.a A.ubar A.uDag β) =O[𝓝[>] 0] lowOrderPhi ∧
+      (fun β : ℝ ↦ auxG3 A.G R A.ubar A.uDag β) =O[𝓝[>] 0] lowOrderPhi := by
   have hubar_log : A.ubar ∈ A.G.posTypeLogDomain := by
     have hr : A.ubar ∈ LinearMap.range (A.G.posTypePow 1 : X →ₗ[ℝ] X) := by
       rw [ContinuousLinearMap.posTypePow_one]
       exact A.ubar_mem_range
     exact A.G.range_posTypePow_le_posTypeLogDomain A.isPositiveType_G zero_lt_one hr
-  have hsub_log : A.u_dag - A.ubar ∈ A.G.posTypeLogDomain :=
+  have hsub_log : A.uDag - A.ubar ∈ A.G.posTypeLogDomain :=
     Submodule.sub_mem _ hu_dag hubar_log
   refine ⟨?_, ?_, ?_⟩
   · have hO := low_order_rate_residual A.isPositiveType_G R le_rfl R.p0_pos hsub_log
@@ -629,10 +624,10 @@ theorem auxel_1_lowOrder (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ)
     have hpow_pos : 0 < β ^ A.a := Real.rpow_pos_of_pos hβ.1 A.a
     rw [Real.norm_of_nonneg (auxG2_nonneg _ _ _ _ _ hβ.1.le),
       Real.norm_of_nonneg hphi_pos.le,
-      auxG2_eq_comp A.isPositiveType_G R A.a_pos.le A.ubar A.u_dag hβ.1]
+      auxG2_eq_comp A.isPositiveType_G R A.a_pos.le A.ubar A.uDag hβ.1]
     rw [Real.norm_of_nonneg (norm_nonneg _),
       Real.norm_of_nonneg (mul_nonneg hpow_pos.le hphi_pos.le)] at hbd
-    calc β ^ (-A.a) * ‖((R.residual β).comp (A.G.posTypePow A.a)) (A.u_dag - A.ubar)‖
+    calc β ^ (-A.a) * ‖((R.residual β).comp (A.G.posTypePow A.a)) (A.uDag - A.ubar)‖
         ≤ β ^ (-A.a) * (C * (β ^ A.a * lowOrderPhi β)) :=
           mul_le_mul_of_nonneg_left (by simpa only [ContinuousLinearMap.comp_apply] using hbd)
             (Real.rpow_nonneg hβ.1.le _)
@@ -646,10 +641,10 @@ theorem auxel_1_lowOrder (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ)
     have hlog_pos : 0 < Real.log (1 / β) := Real.log_pos (one_lt_one_div hβ.1 hβ.2)
     rw [Real.norm_of_nonneg (auxG3_nonneg _ _ _ _ hβ.1.le),
       Real.norm_of_nonneg hphi_pos.le,
-      auxG3_eq A.injective_G R A.ubar A.u_dag hβ.1]
+      auxG3_eq A.injective_G R A.ubar A.uDag hβ.1]
     rw [Real.norm_of_nonneg (norm_nonneg _),
       Real.norm_of_nonneg (inv_nonneg.mpr (mul_nonneg hβ.1.le hlog_pos.le))] at hbd
-    calc β * ‖R.regOp β (A.u_dag - A.ubar)‖
+    calc β * ‖R.regOp β (A.uDag - A.ubar)‖
         ≤ β * (C * (β * Real.log (1 / β))⁻¹) := mul_le_mul_of_nonneg_left hbd hβ.1.le
       _ = C * ((β * β⁻¹) * (Real.log (1 / β))⁻¹) := by rw [mul_inv]; ring
       _ = C * lowOrderPhi β := by
@@ -657,7 +652,7 @@ theorem auxel_1_lowOrder (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ)
 
 end AuxEl1
 
-/-! ### 4. Lemma `\ref{th:auxel_2}` and Eventual Domain Membership -/
+/-! ### 4. Lemma 16 and Eventual Domain Membership -/
 
 section AuxEl2
 
@@ -698,40 +693,40 @@ private lemma tendsto_lowOrder_param_nhdsGT_zero {c a : ℝ} (hc : 0 < c) (ha : 
 `D = DF ∩ range G`. -/
 theorem auxElem_mem_D_eventually_of_tendsto
     (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ) {p₀ cStar cS : ℝ}
-    (R : A.G.PosTypeRegFamily p₀ cStar cS) (hu_dag : A.u_dag ∈ closure (A.G.range : Set X))
+    (R : A.G.PosTypeRegFamily p₀ cStar cS) (hu_dag : A.uDag ∈ closure (A.G.range : Set X))
     {ι : Type*} {l : Filter ι} {β : ι → ℝ} (hβ : Tendsto β l (𝓝[>] 0)) :
-    ∀ᶠ t in l, auxElem A.G R A.ubar A.u_dag (β t) ∈ A.DF ∧
-      auxElem A.G R A.ubar A.u_dag (β t) ∈ LinearMap.range (A.G : X →ₗ[ℝ] X) := by
-  have hDF : ∀ᶠ t in l, auxElem A.G R A.ubar A.u_dag (β t) ∈ A.DF :=
+    ∀ᶠ t in l, auxElem A.G R A.ubar A.uDag (β t) ∈ A.DF ∧
+      auxElem A.G R A.ubar A.uDag (β t) ∈ LinearMap.range (A.G : X →ₗ[ℝ] X) := by
+  have hDF : ∀ᶠ t in l, auxElem A.G R A.ubar A.uDag (β t) ∈ A.DF :=
     hβ.eventually (auxElem_mem_DF_eventually A R hu_dag)
   have hpos : ∀ᶠ t in l, 0 < β t := hβ.eventually self_mem_nhdsWithin
   filter_upwards [hDF, hpos] with t htDF htpos
-  exact ⟨htDF, auxElem_mem_range R A.ubar_mem_range A.u_dag htpos⟩
+  exact ⟨htDF, auxElem_mem_range R A.ubar_mem_range A.uDag htpos⟩
 
 /-- Eventual membership `u_{aux,β} ∈ DF ∩ range G` as `β → 0⁺`. -/
 theorem auxElem_mem_D_eventually (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ)
     {p₀ cStar cS : ℝ} (R : A.G.PosTypeRegFamily p₀ cStar cS)
-    (hu_dag : A.u_dag ∈ closure (A.G.range : Set X)) :
-    ∀ᶠ β in 𝓝[>] (0 : ℝ), auxElem A.G R A.ubar A.u_dag β ∈ A.DF ∧
-      auxElem A.G R A.ubar A.u_dag β ∈ LinearMap.range (A.G : X →ₗ[ℝ] X) :=
+    (hu_dag : A.uDag ∈ closure (A.G.range : Set X)) :
+    ∀ᶠ β in 𝓝[>] (0 : ℝ), auxElem A.G R A.ubar A.uDag β ∈ A.DF ∧
+      auxElem A.G R A.ubar A.uDag β ∈ LinearMap.range (A.G : X →ₗ[ℝ] X) :=
   auxElem_mem_D_eventually_of_tendsto A R hu_dag tendsto_id
 
 /-- Eventual membership in `DF ∩ range G` for power parameter choices `β(t) = c * t ^ q` with
 `c > 0` and `q > 0` (covering `c * δ ^ (1 / a)` and `c * δ ^ (1 / (p + a))`). -/
 theorem auxElem_mem_D_eventually_rpow (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ)
     {p₀ cStar cS : ℝ} (R : A.G.PosTypeRegFamily p₀ cStar cS)
-    (hu_dag : A.u_dag ∈ closure (A.G.range : Set X)) {c q : ℝ} (hc : 0 < c) (hq : 0 < q) :
-    ∀ᶠ t in 𝓝[>] (0 : ℝ), auxElem A.G R A.ubar A.u_dag (c * t ^ q) ∈ A.DF ∧
-      auxElem A.G R A.ubar A.u_dag (c * t ^ q) ∈ LinearMap.range (A.G : X →ₗ[ℝ] X) :=
+    (hu_dag : A.uDag ∈ closure (A.G.range : Set X)) {c q : ℝ} (hc : 0 < c) (hq : 0 < q) :
+    ∀ᶠ t in 𝓝[>] (0 : ℝ), auxElem A.G R A.ubar A.uDag (c * t ^ q) ∈ A.DF ∧
+      auxElem A.G R A.ubar A.uDag (c * t ^ q) ∈ LinearMap.range (A.G : X →ₗ[ℝ] X) :=
   auxElem_mem_D_eventually_of_tendsto A R hu_dag (tendsto_const_mul_rpow_nhdsGT_zero hc hq)
 
 /-- Eventual membership in `DF ∩ range G` for `β(α) = α ^ kappaParam A.r A.a` as `α → 0⁺`. -/
 theorem auxElem_mem_D_eventually_kappa (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ)
     {p₀ cStar cS : ℝ} (R : A.G.PosTypeRegFamily p₀ cStar cS)
-    (hu_dag : A.u_dag ∈ closure (A.G.range : Set X)) :
+    (hu_dag : A.uDag ∈ closure (A.G.range : Set X)) :
     ∀ᶠ α in 𝓝[>] (0 : ℝ),
-      auxElem A.G R A.ubar A.u_dag (α ^ kappaParam A.r A.a) ∈ A.DF ∧
-        auxElem A.G R A.ubar A.u_dag (α ^ kappaParam A.r A.a) ∈
+      auxElem A.G R A.ubar A.uDag (α ^ kappaParam A.r A.a) ∈ A.DF ∧
+        auxElem A.G R A.ubar A.uDag (α ^ kappaParam A.r A.a) ∈
           LinearMap.range (A.G : X →ₗ[ℝ] X) := by
   simpa using auxElem_mem_D_eventually_rpow A R hu_dag one_pos
     (kappaParam_pos A.r_pos A.a_pos)
@@ -740,25 +735,25 @@ theorem auxElem_mem_D_eventually_kappa (A : MainAssumptions (X := X) (Y := Y) (Z
 `β(δ) = c * (δ / lowOrderPhi δ) ^ (1 / A.a)` as `δ → 0⁺`. -/
 theorem auxElem_mem_D_eventually_lowOrder (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ)
     {p₀ cStar cS : ℝ} (R : A.G.PosTypeRegFamily p₀ cStar cS)
-    (hu_dag : A.u_dag ∈ closure (A.G.range : Set X)) {c : ℝ} (hc : 0 < c) :
+    (hu_dag : A.uDag ∈ closure (A.G.range : Set X)) {c : ℝ} (hc : 0 < c) :
     ∀ᶠ δ in 𝓝[>] (0 : ℝ),
-      auxElem A.G R A.ubar A.u_dag (c * (δ / lowOrderPhi δ) ^ (1 / A.a)) ∈ A.DF ∧
-        auxElem A.G R A.ubar A.u_dag (c * (δ / lowOrderPhi δ) ^ (1 / A.a)) ∈
+      auxElem A.G R A.ubar A.uDag (c * (δ / lowOrderPhi δ) ^ (1 / A.a)) ∈ A.DF ∧
+        auxElem A.G R A.ubar A.uDag (c * (δ / lowOrderPhi δ) ^ (1 / A.a)) ∈
           LinearMap.range (A.G : X →ₗ[ℝ] X) :=
   auxElem_mem_D_eventually_of_tendsto A R hu_dag (tendsto_lowOrder_param_nhdsGT_zero hc A.a_pos)
 
-/-- Lemma `\ref{th:auxel_2}`, item 1 (no explicit smoothness): for `u† ∈ closure (range G)`,
+/-- Lemma 16, item 1 (no explicit smoothness): for `u† ∈ closure (range G)`,
 `1 + A.a ≤ p₀`, and `c > 0`, choosing `β^*(δ) = c * δ ^ (1 / A.a)` gives
 `‖u_{aux,β^*} - u†‖ → 0`, `‖u_{aux,β^*} - u†‖_{-a} = O(δ)`, and
 `‖u_{aux,β^*} - ubar‖₁ = o(δ ^ (-(1 / a)))` as `δ → 0⁺`. -/
 theorem auxel_2_noSmoothness (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ)
     {p₀ cStar cS : ℝ} (R : A.G.PosTypeRegFamily p₀ cStar cS) (hp₀ : 1 + A.a ≤ p₀)
-    (hu_dag : A.u_dag ∈ closure (A.G.range : Set X)) {c : ℝ} (hc : 0 < c) :
+    (hu_dag : A.uDag ∈ closure (A.G.range : Set X)) {c : ℝ} (hc : 0 < c) :
     let β : ℝ → ℝ := fun δ ↦ c * δ ^ (1 / A.a)
-    Tendsto (fun δ : ℝ ↦ ‖auxElem A.G R A.ubar A.u_dag (β δ) - A.u_dag‖) (𝓝[>] 0) (𝓝 0) ∧
-      (fun δ : ℝ ↦ A.G.posTypeScaleNorm (-A.a) (auxElem A.G R A.ubar A.u_dag (β δ) - A.u_dag))
+    Tendsto (fun δ : ℝ ↦ ‖auxElem A.G R A.ubar A.uDag (β δ) - A.uDag‖) (𝓝[>] 0) (𝓝 0) ∧
+      (fun δ : ℝ ↦ A.G.posTypeScaleNorm (-A.a) (auxElem A.G R A.ubar A.uDag (β δ) - A.uDag))
         =O[𝓝[>] 0] id ∧
-      (fun δ : ℝ ↦ A.G.posTypeScaleNorm 1 (auxElem A.G R A.ubar A.u_dag (β δ) - A.ubar))
+      (fun δ : ℝ ↦ A.G.posTypeScaleNorm 1 (auxElem A.G R A.ubar A.uDag (β δ) - A.ubar))
         =o[𝓝[>] 0] fun δ ↦ δ ^ (-(1 / A.a)) := by
   intro β
   have hβ : Tendsto β (𝓝[>] 0) (𝓝[>] 0) :=
@@ -776,14 +771,14 @@ theorem auxel_2_noSmoothness (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ)
         one_div_mul_cancel A.a_pos.ne', Real.rpow_one]
     rw [Real.norm_of_nonneg (A.G.posTypeScaleNorm_nonneg (-A.a) _),
       show ‖id δ‖ = δ from Real.norm_of_nonneg hδ.le,
-      scaleNorm_neg_auxElem_sub_u_dag A.G R A.a A.ubar A.u_dag hβ_pos, hβ_pow]
-    calc auxG2 A.G R A.a A.ubar A.u_dag (β δ) * (c ^ A.a * δ)
+      scaleNorm_neg_auxElem_sub_u_dag A.G R A.a A.ubar A.uDag hβ_pos, hβ_pow]
+    calc auxG2 A.G R A.a A.ubar A.uDag (β δ) * (c ^ A.a * δ)
         ≤ C * (c ^ A.a * δ) :=
           mul_le_mul_of_nonneg_right (hC hβ_pos).2.1 (mul_nonneg (Real.rpow_nonneg hc.le _) hδ.le)
       _ = C * c ^ A.a * δ := by ring
   · rw [Asymptotics.isLittleO_iff]
     intro ε hε
-    have hev : ∀ᶠ δ in 𝓝[>] (0 : ℝ), auxG3 A.G R A.ubar A.u_dag (β δ) ≤ ε * c :=
+    have hev : ∀ᶠ δ in 𝓝[>] (0 : ℝ), auxG3 A.G R A.ubar A.uDag (β δ) ≤ ε * c :=
       (h3.comp hβ).eventually (ge_mem_nhds (mul_pos hε hc))
     filter_upwards [self_mem_nhdsWithin, hev] with δ (hδ : 0 < δ) hδ_le
     have hβ_pos : 0 < β δ := mul_pos hc (Real.rpow_pos_of_pos hδ (1 / A.a))
@@ -792,29 +787,29 @@ theorem auxel_2_noSmoothness (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ)
       rw [mul_inv, Real.rpow_neg hδ.le]
     rw [Real.norm_of_nonneg (A.G.posTypeScaleNorm_nonneg 1 _),
       Real.norm_of_nonneg (Real.rpow_nonneg hδ.le _),
-      scaleNorm_one_auxElem_sub_ubar A.G R A.ubar A.u_dag hβ_pos, hβ_inv]
-    calc auxG3 A.G R A.ubar A.u_dag (β δ) * (c⁻¹ * δ ^ (-(1 / A.a)))
+      scaleNorm_one_auxElem_sub_ubar A.G R A.ubar A.uDag hβ_pos, hβ_inv]
+    calc auxG3 A.G R A.ubar A.uDag (β δ) * (c⁻¹ * δ ^ (-(1 / A.a)))
         ≤ (ε * c) * (c⁻¹ * δ ^ (-(1 / A.a))) :=
           mul_le_mul_of_nonneg_right hδ_le
             (mul_nonneg (inv_nonneg.mpr hc.le) (Real.rpow_nonneg hδ.le _))
       _ = ε * (c * c⁻¹) * δ ^ (-(1 / A.a)) := by ring
       _ = ε * δ ^ (-(1 / A.a)) := by rw [mul_inv_cancel₀ hc.ne', mul_one]
 
-/-- Lemma `\ref{th:auxel_2}`, item 2 (Hölder smoothness): for `0 < p ≤ 1`,
+/-- Lemma 16, item 2 (Hölder smoothness): for `0 < p ≤ 1`,
 `u† ∈ A.G.posTypeScaleSubmodule p`, `1 + A.a ≤ p₀`, and `c > 0`, choosing
 `β^*(δ) = c * δ ^ (1 / (p + A.a))` yields `‖u_{aux,β^*} - u†‖ = O(δ ^ (p / (p + a)))`,
 `‖u_{aux,β^*} - u†‖_{-a} = O(δ)`, and `‖u_{aux,β^*} - ubar‖₁ = O(δ ^ (-(1 - p) / (p + a)))`
 as `δ → 0⁺`. -/
 theorem auxel_2_holder (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ)
     {p₀ cStar cS : ℝ} (R : A.G.PosTypeRegFamily p₀ cStar cS) (hp₀ : 1 + A.a ≤ p₀)
-    {p : ℝ} (hp0 : 0 < p) (hp1 : p ≤ 1) (hu_dag : A.u_dag ∈ A.G.posTypeScaleSubmodule p)
+    {p : ℝ} (hp0 : 0 < p) (hp1 : p ≤ 1) (hu_dag : A.uDag ∈ A.G.posTypeScaleSubmodule p)
     {c : ℝ} (hc : 0 < c) :
     let β : ℝ → ℝ := fun δ ↦ c * δ ^ (1 / (p + A.a))
-    (fun δ : ℝ ↦ ‖auxElem A.G R A.ubar A.u_dag (β δ) - A.u_dag‖) =O[𝓝[>] 0]
+    (fun δ : ℝ ↦ ‖auxElem A.G R A.ubar A.uDag (β δ) - A.uDag‖) =O[𝓝[>] 0]
         (fun δ ↦ δ ^ (p / (p + A.a))) ∧
-      (fun δ : ℝ ↦ A.G.posTypeScaleNorm (-A.a) (auxElem A.G R A.ubar A.u_dag (β δ) - A.u_dag))
+      (fun δ : ℝ ↦ A.G.posTypeScaleNorm (-A.a) (auxElem A.G R A.ubar A.uDag (β δ) - A.uDag))
         =O[𝓝[>] 0] id ∧
-      (fun δ : ℝ ↦ A.G.posTypeScaleNorm 1 (auxElem A.G R A.ubar A.u_dag (β δ) - A.ubar))
+      (fun δ : ℝ ↦ A.G.posTypeScaleNorm 1 (auxElem A.G R A.ubar A.uDag (β δ) - A.ubar))
         =O[𝓝[>] 0] fun δ ↦ δ ^ (-(1 - p) / (p + A.a)) := by
   intro β
   have hpa : 0 < p + A.a := add_pos hp0 A.a_pos
@@ -852,8 +847,8 @@ theorem auxel_2_holder (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ)
       Real.norm_of_nonneg (Real.rpow_nonneg hβ_pos.le _)] at hbd
     rw [Real.norm_of_nonneg (A.G.posTypeScaleNorm_nonneg (-A.a) _),
       show ‖id δ‖ = δ from Real.norm_of_nonneg hδ.le,
-      scaleNorm_neg_auxElem_sub_u_dag A.G R A.a A.ubar A.u_dag hβ_pos]
-    calc auxG2 A.G R A.a A.ubar A.u_dag (β δ) * (β δ) ^ A.a
+      scaleNorm_neg_auxElem_sub_u_dag A.G R A.a A.ubar A.uDag hβ_pos]
+    calc auxG2 A.G R A.a A.ubar A.uDag (β δ) * (β δ) ^ A.a
         ≤ (C * (β δ) ^ p) * (β δ) ^ A.a := mul_le_mul_of_nonneg_right hbd
           (Real.rpow_nonneg hβ_pos.le _)
       _ = C * ((c ^ p * c ^ A.a) * (δ ^ (p / (p + A.a)) * δ ^ (A.a / (p + A.a)))) := by
@@ -877,8 +872,8 @@ theorem auxel_2_holder (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ)
       Real.norm_of_nonneg (Real.rpow_nonneg hβ_pos.le _)] at hbd
     rw [Real.norm_of_nonneg (A.G.posTypeScaleNorm_nonneg 1 _),
       Real.norm_of_nonneg (Real.rpow_nonneg hδ.le _),
-      scaleNorm_one_auxElem_sub_ubar A.G R A.ubar A.u_dag hβ_pos]
-    calc auxG3 A.G R A.ubar A.u_dag (β δ) * (β δ)⁻¹
+      scaleNorm_one_auxElem_sub_ubar A.G R A.ubar A.uDag hβ_pos]
+    calc auxG3 A.G R A.ubar A.uDag (β δ) * (β δ)⁻¹
         ≤ (C * (β δ) ^ p) * (β δ)⁻¹ := mul_le_mul_of_nonneg_right hbd (inv_pos.mpr hβ_pos).le
       _ = C * ((c ^ p * c⁻¹) * (δ ^ (p / (p + A.a)) * δ ^ (-(1 / (p + A.a))))) := by
           rw [hβ_p, hβ_inv]; ring
@@ -888,18 +883,18 @@ theorem auxel_2_holder (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ)
           ring_nf
       _ = C * c ^ (p - 1) * δ ^ (-(1 - p) / (p + A.a)) := by ring
 
-/-- Lemma `\ref{th:auxel_2}`, item 3 (low-order smoothness): for `u† ∈ A.G.posTypeLogDomain`,
+/-- Lemma 16, item 3 (low-order smoothness): for `u† ∈ A.G.posTypeLogDomain`,
 `1 + A.a ≤ p₀`, and `c > 0`, choosing `β^*(δ) = c * (δ / φ(δ)) ^ (1 / A.a)` yields
 `‖u_{aux,β^*} - u†‖ = O(φ(δ))`, `‖u_{aux,β^*} - u†‖_{-a} = O(δ)`, and
 `‖u_{aux,β^*} - ubar‖₁ = O(δ ^ (-(1 / a)) * φ(δ) ^ (1 + 1 / a))` as `δ → 0⁺`. -/
 theorem auxel_2_lowOrder (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ)
     {p₀ cStar cS : ℝ} (R : A.G.PosTypeRegFamily p₀ cStar cS) (hp₀ : 1 + A.a ≤ p₀)
-    (hu_dag : A.u_dag ∈ A.G.posTypeLogDomain) {c : ℝ} (hc : 0 < c) :
+    (hu_dag : A.uDag ∈ A.G.posTypeLogDomain) {c : ℝ} (hc : 0 < c) :
     let β : ℝ → ℝ := fun δ ↦ c * (δ / lowOrderPhi δ) ^ (1 / A.a)
-    (fun δ : ℝ ↦ ‖auxElem A.G R A.ubar A.u_dag (β δ) - A.u_dag‖) =O[𝓝[>] 0] lowOrderPhi ∧
-      (fun δ : ℝ ↦ A.G.posTypeScaleNorm (-A.a) (auxElem A.G R A.ubar A.u_dag (β δ) - A.u_dag))
+    (fun δ : ℝ ↦ ‖auxElem A.G R A.ubar A.uDag (β δ) - A.uDag‖) =O[𝓝[>] 0] lowOrderPhi ∧
+      (fun δ : ℝ ↦ A.G.posTypeScaleNorm (-A.a) (auxElem A.G R A.ubar A.uDag (β δ) - A.uDag))
         =O[𝓝[>] 0] id ∧
-      (fun δ : ℝ ↦ A.G.posTypeScaleNorm 1 (auxElem A.G R A.ubar A.u_dag (β δ) - A.ubar))
+      (fun δ : ℝ ↦ A.G.posTypeScaleNorm 1 (auxElem A.G R A.ubar A.uDag (β δ) - A.ubar))
         =O[𝓝[>] 0] fun δ ↦ δ ^ (-(1 / A.a)) * lowOrderPhi δ ^ (1 + 1 / A.a) := by
   intro β
   have hβ : Tendsto β (𝓝[>] 0) (𝓝[>] 0) := tendsto_lowOrder_param_nhdsGT_zero hc A.a_pos
@@ -919,11 +914,11 @@ theorem auxel_2_lowOrder (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ)
     rw [Real.norm_of_nonneg hphi_β_pos.le, Real.norm_of_nonneg hphi_δ_pos.le]
     exact hle
   obtain ⟨h1, h2, h3⟩ := auxel_1_lowOrder A R hp₀ hu_dag
-  have hg1_O : (fun δ ↦ auxG1 A.G R A.ubar A.u_dag (β δ)) =O[𝓝[>] 0] lowOrderPhi :=
+  have hg1_O : (fun δ ↦ auxG1 A.G R A.ubar A.uDag (β δ)) =O[𝓝[>] 0] lowOrderPhi :=
     (h1.comp_tendsto hβ).trans hphi_O
-  have hg2_O : (fun δ ↦ auxG2 A.G R A.a A.ubar A.u_dag (β δ)) =O[𝓝[>] 0] lowOrderPhi :=
+  have hg2_O : (fun δ ↦ auxG2 A.G R A.a A.ubar A.uDag (β δ)) =O[𝓝[>] 0] lowOrderPhi :=
     (h2.comp_tendsto hβ).trans hphi_O
-  have hg3_O : (fun δ ↦ auxG3 A.G R A.ubar A.u_dag (β δ)) =O[𝓝[>] 0] lowOrderPhi :=
+  have hg3_O : (fun δ ↦ auxG3 A.G R A.ubar A.uDag (β δ)) =O[𝓝[>] 0] lowOrderPhi :=
     (h3.comp_tendsto hβ).trans hphi_O
   refine ⟨?_, ?_, ?_⟩
   · simpa only [auxG1_def] using hg1_O
@@ -941,8 +936,8 @@ theorem auxel_2_lowOrder (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ)
       Real.norm_of_nonneg hphi_pos.le] at hbd
     rw [Real.norm_of_nonneg (A.G.posTypeScaleNorm_nonneg (-A.a) _),
       show ‖id δ‖ = δ from Real.norm_of_nonneg hδ.1.le,
-      scaleNorm_neg_auxElem_sub_u_dag A.G R A.a A.ubar A.u_dag hβ_pos, hβ_pow]
-    calc auxG2 A.G R A.a A.ubar A.u_dag (β δ) * (c ^ A.a * (δ / lowOrderPhi δ))
+      scaleNorm_neg_auxElem_sub_u_dag A.G R A.a A.ubar A.uDag hβ_pos, hβ_pow]
+    calc auxG2 A.G R A.a A.ubar A.uDag (β δ) * (c ^ A.a * (δ / lowOrderPhi δ))
         ≤ (C * lowOrderPhi δ) * (c ^ A.a * (δ / lowOrderPhi δ)) :=
           mul_le_mul_of_nonneg_right hbd (mul_nonneg (Real.rpow_nonneg hc.le _) hdiv_pos.le)
       _ = C * c ^ A.a * (δ * (lowOrderPhi δ / lowOrderPhi δ)) := by ring
@@ -963,8 +958,8 @@ theorem auxel_2_lowOrder (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ)
     rw [Real.norm_of_nonneg (A.G.posTypeScaleNorm_nonneg 1 _),
       Real.norm_of_nonneg (mul_nonneg (Real.rpow_nonneg hδ.1.le _)
         (Real.rpow_nonneg hphi_pos.le _)),
-      scaleNorm_one_auxElem_sub_ubar A.G R A.ubar A.u_dag hβ_pos, hβ_inv]
-    calc auxG3 A.G R A.ubar A.u_dag (β δ) *
+      scaleNorm_one_auxElem_sub_ubar A.G R A.ubar A.uDag hβ_pos, hβ_inv]
+    calc auxG3 A.G R A.ubar A.uDag (β δ) *
           (c⁻¹ * (δ ^ (-(1 / A.a)) * lowOrderPhi δ ^ (1 / A.a)))
         ≤ (C * lowOrderPhi δ) * (c⁻¹ * (δ ^ (-(1 / A.a)) * lowOrderPhi δ ^ (1 / A.a))) :=
           mul_le_mul_of_nonneg_right hbd (mul_nonneg (inv_nonneg.mpr hc.le)

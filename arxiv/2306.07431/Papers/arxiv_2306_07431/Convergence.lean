@@ -15,6 +15,8 @@ public import Papers.arxiv_2306_07431.DeformedBinomial
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Analysis.Normed.Group.InfiniteSum
 import Mathlib.Analysis.Complex.Norm
+import Mathlib.Analysis.Calculus.SmoothSeries
+import Mathlib.Analysis.Normed.Module.Convex
 import Mathlib.Order.Filter.AtTopBot.Basic
 
 /-!
@@ -198,6 +200,145 @@ lemma deformedBinomSeries_one_left_eq_tsum (s t u v x α : ℂ) :
       ∑' k : ℕ, deformedBinomCoeff s t u v α k * x ^ k := by
   simp only [deformedBinomSeries_def, deformedBinomCoeff_def, Complex.one_cpow, mul_one]
 
+/-- Any power series $\sum c_k R^k$ converging at a real radius $R$ converges at every
+$z \in \mathbb{C}$ with $\lVert z \rVert < R$. -/
+lemma summable_pow_of_summable_real {c : ℕ → ℂ} {R : ℝ}
+    (hsum : Summable (fun k : ℕ => c k * (R : ℂ) ^ k)) {z : ℂ} (hz : ‖z‖ < R) :
+    Summable (fun k : ℕ => c k * z ^ k) := by
+  have hR : 0 < R := (norm_nonneg z).trans_lt hz
+  have hlim : Tendsto (fun k : ℕ => ‖c k * (R : ℂ) ^ k‖) atTop (nhds 0) := by
+    simpa using hsum.tendsto_atTop_zero.norm
+  obtain ⟨N, hN⟩ := eventually_atTop.mp ((tendsto_order.mp hlim).2 1 one_pos)
+  have hgeom : Summable (fun k : ℕ => (‖z‖ / R) ^ k) :=
+    summable_geometric_of_lt_one (by positivity) ((div_lt_one hR).mpr hz)
+  have htail : Summable (fun k : ℕ => c (k + N) * z ^ (k + N)) := by
+    refine Summable.of_norm_bounded (hgeom.comp_injective (add_left_injective N)) fun k => ?_
+    have hk : ‖c (k + N) * (R : ℂ) ^ (k + N)‖ < 1 := hN (k + N) (Nat.le_add_left N k)
+    rw [norm_mul, norm_pow, Complex.norm_real, Real.norm_of_nonneg hR.le] at hk
+    have hRk : (0 : ℝ) < R ^ (k + N) := pow_pos hR _
+    dsimp only [Function.comp_def]
+    rw [norm_mul, norm_pow, div_pow, ← mul_one ((‖z‖ ^ (k + N)) / R ^ (k + N))]
+    calc
+      ‖c (k + N)‖ * ‖z‖ ^ (k + N) =
+          (‖c (k + N)‖ * R ^ (k + N)) * (‖z‖ ^ (k + N) / R ^ (k + N)) := by
+        field_simp [hRk.ne']
+      _ ≤ 1 * (‖z‖ ^ (k + N) / R ^ (k + N)) := mul_le_mul_of_nonneg_right hk.le (by positivity)
+      _ = ‖z‖ ^ (k + N) / R ^ (k + N) * 1 := by ring
+  exact (summable_nat_add_iff N).mp htail
+
+/-- Term-by-term differentiability of a complex power series inside a real convergence disk
+`Metric.ball 0 R`. -/
+lemma hasDerivAt_tsum_pow_of_summable_real {c : ℕ → ℂ} {R : ℝ} (hR0 : 0 < R)
+    (hsum : Summable (fun k : ℕ => c k * (R : ℂ) ^ k)) {z : ℂ} (hz : ‖z‖ < R) :
+    HasDerivAt (fun w : ℂ => ∑' k : ℕ, c k * w ^ k)
+      (∑' k : ℕ, c (k + 1) * ((k + 1 : ℕ) : ℂ) * z ^ k) z := by
+  set R₁ : ℝ := (‖z‖ + R) / 2
+  have hR₁0 : 0 < R₁ := by dsimp only [R₁]; linarith [norm_nonneg z]
+  have hzR₁ : ‖z‖ < R₁ := by dsimp only [R₁]; linarith
+  have hR₁R : R₁ < R := by dsimp only [R₁]; linarith
+  have hlim : Tendsto (fun k : ℕ => ‖c k * (R : ℂ) ^ k‖) atTop (nhds 0) := by
+    simpa using hsum.tendsto_atTop_zero.norm
+  obtain ⟨N, hN⟩ := eventually_atTop.mp ((tendsto_order.mp hlim).2 1 one_pos)
+  have hr_lt : R₁ / R < 1 := (div_lt_one hR0).mpr hR₁R
+  have hlin_sum : Summable (fun k : ℕ => ((k + 1 : ℕ) : ℝ) * (R₁ / R) ^ k) := by
+    have hq_lim : Tendsto (fun k : ℕ => (((k + 2 : ℕ) : ℝ) / ((k + 1 : ℕ) : ℝ)) * (R₁ / R))
+        atTop (nhds (1 * (R₁ / R))) := by
+      have hk_lim : Tendsto (fun k : ℕ => ((k + 2 : ℕ) : ℝ) / ((k + 1 : ℕ) : ℝ))
+          atTop (nhds 1) := by
+        have h1 : (fun k : ℕ => ((k + 2 : ℕ) : ℝ) / ((k + 1 : ℕ) : ℝ)) =
+            fun k : ℕ => 1 + 1 / ((k : ℝ) + 1) := by
+          ext k; push_cast; field_simp [show (k : ℝ) + 1 ≠ 0 by positivity]; ring
+        rw [h1]
+        simpa using tendsto_const_nhds.add
+          (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
+      exact hk_lim.mul_const (R₁ / R)
+    have hlt_mid : 1 * (R₁ / R) < (R₁ / R + 1) / 2 := by linarith
+    refine summable_of_ratio_norm_eventually_le (r := (R₁ / R + 1) / 2)
+      (by linarith) ?_
+    filter_upwards [(tendsto_order.mp hq_lim).2 _ hlt_mid] with k hk
+    have ha0 : 0 ≤ ((k + 1 : ℕ) : ℝ) * (R₁ / R) ^ k := by positivity
+    have ha1 : 0 ≤ ((k + 2 : ℕ) : ℝ) * (R₁ / R) ^ (k + 1) := by positivity
+    rw [Real.norm_of_nonneg ha1, Real.norm_of_nonneg ha0, pow_succ]
+    calc
+      ((k + 2 : ℕ) : ℝ) * ((R₁ / R) ^ k * (R₁ / R)) =
+          ((((k + 2 : ℕ) : ℝ) / ((k + 1 : ℕ) : ℝ)) * (R₁ / R)) *
+            (((k + 1 : ℕ) : ℝ) * (R₁ / R) ^ k) := by
+        have hk1 : ((k + 1 : ℕ) : ℝ) ≠ 0 := by positivity
+        field_simp [hk1]
+      _ ≤ ((R₁ / R + 1) / 2) * (((k + 1 : ℕ) : ℝ) * (R₁ / R) ^ k) :=
+        mul_le_mul_of_nonneg_right hk.le ha0
+  have hR₁_sum : Summable (fun k : ℕ => ‖c (k + 1)‖ * ((k + 1 : ℕ) : ℝ) * R₁ ^ k) := by
+    have htail : Summable (fun k : ℕ =>
+        ‖c (k + N + 1)‖ * ((k + N + 1 : ℕ) : ℝ) * R₁ ^ (k + N)) := by
+      refine Summable.of_nonneg_of_le (fun _ => by positivity) (fun k => ?_)
+        ((hlin_sum.comp_injective (add_left_injective N)).mul_left (1 / R))
+      have hk := hN (k + N + 1) (by omega)
+      rw [norm_mul, norm_pow, Complex.norm_real, Real.norm_of_nonneg hR0.le] at hk
+      have hR₁_pow : R₁ ^ (k + N) = R ^ (k + N) * (R₁ / R) ^ (k + N) := by
+        rw [← mul_pow, mul_div_cancel₀ _ hR0.ne']
+      calc
+        ‖c (k + N + 1)‖ * ((k + N + 1 : ℕ) : ℝ) * R₁ ^ (k + N) =
+            (‖c (k + N + 1)‖ * R ^ (k + N + 1)) *
+              ((1 / R) * (((k + N + 1 : ℕ) : ℝ) * (R₁ / R) ^ (k + N))) := by
+          rw [hR₁_pow, pow_succ R (k + N)]; field_simp [hR0.ne', (pow_pos hR0 _).ne']
+        _ ≤ 1 * ((1 / R) * (((k + N + 1 : ℕ) : ℝ) * (R₁ / R) ^ (k + N))) :=
+          mul_le_mul_of_nonneg_right hk.le (by positivity)
+        _ = (1 / R) * (((k + N + 1 : ℕ) : ℝ) * (R₁ / R) ^ (k + N)) := one_mul _
+    exact (summable_nat_add_iff N).mp (by
+      simpa only [Function.comp_def, Nat.add_right_comm] using htail)
+  let g : ℕ → ℂ → ℂ := fun k w => c k * w ^ k
+  let g' : ℕ → ℂ → ℂ := fun k w => if k = 0 then 0 else c k * (k : ℂ) * w ^ (k - 1)
+  let u : ℕ → ℝ := fun k => if k = 0 then 0 else ‖c k‖ * (k : ℝ) * R₁ ^ (k - 1)
+  have hu : Summable u := by
+    rw [← summable_nat_add_iff 1]
+    simpa [u] using hR₁_sum
+  have hg : ∀ k y, y ∈ Metric.ball (0 : ℂ) R₁ → HasDerivAt (g k) (g' k y) y := by
+    intro k y _
+    cases k with
+    | zero => simp only [g, g', pow_zero, mul_one, ↓reduceIte]; exact hasDerivAt_const y _
+    | succ m =>
+      simp only [g, g', Nat.succ_ne_zero, ↓reduceIte, Nat.add_sub_cancel]
+      simpa [mul_assoc] using ((hasDerivAt_pow (m + 1) y).const_mul (c (m + 1)))
+  have hg' : ∀ k y, y ∈ Metric.ball (0 : ℂ) R₁ → ‖g' k y‖ ≤ u k := by
+    intro k y hy
+    rw [Metric.mem_ball, dist_zero_right] at hy
+    cases k with
+    | zero => simp [g', u]
+    | succ m =>
+      simp only [g', u, Nat.succ_ne_zero, ↓reduceIte, Nat.add_sub_cancel, norm_mul, norm_pow,
+        Complex.norm_natCast]
+      exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg y) hy.le m) (by positivity)
+  have hg0 : Summable (fun k : ℕ => g k 0) := by
+    refine summable_of_ne_finset_zero (s := {0}) fun k hk => ?_
+    have hk0 : k ≠ 0 := by simpa using hk
+    simp [g, hk0]
+  have hd := hasDerivAt_tsum_of_isPreconnected hu Metric.isOpen_ball
+    (convex_ball (0 : ℂ) R₁).isPreconnected hg hg' (Metric.mem_ball_self hR₁0) hg0
+    (by simpa [Metric.mem_ball, dist_zero_right] using hzR₁)
+  have hsum_g' : Summable (fun k : ℕ => g' k z) :=
+    Summable.of_norm_bounded hu fun k => hg' k z (by simpa [Metric.mem_ball] using hzR₁)
+  have hshift : (∑' k : ℕ, g' k z) = ∑' k : ℕ, c (k + 1) * ((k + 1 : ℕ) : ℂ) * z ^ k := by
+    rw [hsum_g'.tsum_eq_zero_add]; simp [g']
+  simpa only [g, hshift] using hd
+
+/-- At $z = 0$, a power series convergent on `Metric.ball 0 R` ($R > 0$) has derivative $c_1$. -/
+lemma hasDerivAt_tsum_pow_zero {c : ℕ → ℂ} {R : ℝ} (hR0 : 0 < R)
+    (hsum : Summable (fun k : ℕ => c k * (R : ℂ) ^ k)) :
+    HasDerivAt (fun w : ℂ => ∑' k : ℕ, c k * w ^ k) (c 1) 0 := by
+  have hd := hasDerivAt_tsum_pow_of_summable_real hR0 hsum (z := 0) (by simpa using hR0)
+  have hsum1 : (∑' k : ℕ, c (k + 1) * ((k + 1 : ℕ) : ℂ) * (0 : ℂ) ^ k) = c 1 := by
+    rw [tsum_eq_single 0]
+    · simp
+    · intro k hk; simp [hk]
+  rwa [hsum1] at hd
+
+/-- Every everywhere-convergent complex power series is entire (`Differentiable ℂ`). -/
+lemma differentiable_tsum_pow_of_forall_summable {c : ℕ → ℂ}
+    (hsum : ∀ x : ℂ, Summable (fun k : ℕ => c k * x ^ k)) :
+    Differentiable ℂ (fun x : ℂ => ∑' k : ℕ, c k * x ^ k) := fun z =>
+  (hasDerivAt_tsum_pow_of_summable_real (R := ‖z‖ + 1) (by positivity)
+    (hsum ((‖z‖ + 1 : ℝ) : ℂ)) (by linarith)).differentiableAt
+
 /-- Exact ratio relation between consecutive coefficients of
 $(1 \oplus_{u,v} x)_{s,t}^{(\alpha)}$:
 $c_{k+1} \{k+1\}_{s,t} u^{\alpha - k - 1} = c_k \{\alpha - k\}_{s,t} v^k$ (`eqn_nbs` ratio,
@@ -339,6 +480,20 @@ theorem deformedBinom_summable_of_mul_lt {s t u v : ℂ} (ht : t ≠ 0) (hd : s 
       have hne : C * ‖x‖ / ‖u ^ (α - 1)‖ + 1 ≠ 0 := hK_pos.ne'
       field_simp [hne] at h1 ⊢; linarith
     _ = (1 / 2) * (‖deformedBinomCoeff s t u v α k‖ * ‖x‖ ^ k) := mul_comm _ _
+
+/-- Theorem 2(1) (line 473, entireness): when $t \ne 0$, $s^2 + 4t \ne 0$, $u \ne 0$,
+$|uv| < |t|$, and $|q| \ne 1$, the series $x \mapsto (1 \oplus_{u,v} x)_{s,t}^{(\alpha)}$
+is an entire function (`Differentiable ℂ`). -/
+theorem deformedBinomSeries_differentiable_of_mul_lt {s t u v : ℂ} (ht : t ≠ 0)
+    (hd : s ^ 2 + 4 * t ≠ 0) (hu : u ≠ 0) (hfk : ∀ k : ℕ, 1 ≤ k → genFib s t k ≠ 0)
+    (hq : ‖phi' s t / phi s t‖ ≠ 1) (huv : ‖u * v‖ < ‖t‖) (α : ℂ) :
+    Differentiable ℂ (fun x => deformedBinomSeries s t u v 1 x α) := by
+  have hfun : (fun x => deformedBinomSeries s t u v 1 x α) =
+      fun x => ∑' k : ℕ, deformedBinomCoeff s t u v α k * x ^ k := by
+    ext x; exact deformedBinomSeries_one_left_eq_tsum s t u v x α
+  rw [hfun]
+  exact differentiable_tsum_pow_of_forall_summable
+    (deformedBinom_summable_of_mul_lt ht hd hu hfk hq huv α)
 
 /-- Theorem 2(2a) (line 474): if $t \ne 0$, $s^2 + 4t \ne 0$, $u \ne 0$, $|uv| = |t|$, and
 $0 < |q| < 1$ where $q = \varphi'_{s,t}/\varphi_{s,t}$, then
@@ -567,6 +722,16 @@ lemma classicalBinomCoeff_def (u v α : ℂ) (k : ℕ) :
       ((∏ j ∈ Finset.range k, (α - j)) / (k.factorial : ℂ)) *
         u ^ chooseTwo (α - k) * v ^ chooseTwo k := by rfl
 
+/-- The classical $(u,v)$-deformed binomial series
+$(1 \oplus_{u,v} x)^{(\alpha)} = \sum_{k=0}^\infty \binom{\alpha}{k} u^{\binom{\alpha-k}{2}}
+v^{\binom{k}{2}} x^k$ (line 497 / 562, limiting specialization $(s,t) = (2, -1)$). -/
+noncomputable def classicalBinomSeries (u v x α : ℂ) : ℂ :=
+  ∑' k : ℕ, classicalBinomCoeff u v α k * x ^ k
+
+lemma classicalBinomSeries_def (u v x α : ℂ) :
+    classicalBinomSeries u v x α = ∑' k : ℕ, classicalBinomCoeff u v α k * x ^ k := by
+  rfl
+
 lemma norm_classicalBinomCoeff_succ {u v : ℂ} (hu : u ≠ 0) (α : ℂ) (k : ℕ) :
     ‖classicalBinomCoeff u v α (k + 1)‖ =
       ‖classicalBinomCoeff u v α k‖ *
@@ -771,6 +936,25 @@ $z \in \mathbb{C}$. -/
 theorem classicalBinom_neg_one_sub_summable {v : ℂ} (hv : ‖v‖ < 1) (z : ℂ) :
     Summable (fun k : ℕ => classicalBinomCoeff 1 v (-1) k * (-z) ^ k) :=
   classicalBinom_summable_of_mul_lt one_ne_zero (by rw [one_mul]; exact hv) (-1) (-z)
+
+/-- Theorem 3(1) (line 497, entireness): when $u \ne 0$ and $|uv| < 1$, the classical deformed
+binomial series $x \mapsto (1 \oplus_{u,v} x)^{(\alpha)}$ is an entire function
+(`Differentiable ℂ`). -/
+theorem classicalBinomSeries_differentiable_of_mul_lt {u v : ℂ} (hu : u ≠ 0)
+    (huv : ‖u * v‖ < 1) (α : ℂ) :
+    Differentiable ℂ (fun x => classicalBinomSeries u v x α) := by
+  have hfun : (fun x => classicalBinomSeries u v x α) =
+      fun x => ∑' k : ℕ, classicalBinomCoeff u v α k * x ^ k := by
+    ext x; exact classicalBinomSeries_def u v x α
+  rw [hfun]
+  exact differentiable_tsum_pow_of_forall_summable (classicalBinom_summable_of_mul_lt hu huv α)
+
+/-- Entireness corollary for $(1 \ominus_{1,v} z)^{(-1)}$ (line 503): when $|v| < 1$,
+$z \mapsto (1 \oplus_{1,v} (-z))^{(-1)}$ is entire (`Differentiable ℂ`). -/
+theorem classicalBinom_neg_one_sub_differentiable {v : ℂ} (hv : ‖v‖ < 1) :
+    Differentiable ℂ (fun z => classicalBinomSeries 1 v (-z) (-1)) :=
+  (classicalBinomSeries_differentiable_of_mul_lt one_ne_zero
+    (by rw [one_mul]; exact hv) (-1)).comp differentiable_neg
 
 end
 

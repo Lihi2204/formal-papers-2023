@@ -58,6 +58,7 @@ section EdgeCuts
 variable {V : Type*}
 
 /-- The set of edges of $G$ belonging to angle-preserving class $r$. -/
+@[nolint defsWithUnderscore]
 def apClassEdges (G : SimpleGraph V) (r : APClass G) : Set (Sym2 V) :=
   {e | ∃ h : e ∈ G.edgeSet, apClassOf G ⟨e, h⟩ = r}
 
@@ -141,6 +142,7 @@ variable {V : Type*}
 /-- The class potential $\rho_r(v) = \sum_{(w_1, w_2) \in W \cap r} (\rho(w_2) - \rho(w_1))$
 computed along any walk $W$ from basepoint $u_0$ to $v$. By walk-independence, this is
 independent of the choice of $W$. -/
+@[nolint defsWithUnderscore]
 noncomputable def classPotential (G : SimpleGraph V) (ρ : V → EuclideanSpace ℝ (Fin 2))
     (hconn : G.Connected) (u₀ : V) (r : APClass G) (v : V) : EuclideanSpace ℝ (Fin 2) :=
   walkClassSum G ρ r (hconn u₀ v).some
@@ -190,6 +192,7 @@ theorem classPotential_eq_zero_of_notMem {G : SimpleGraph V} (hconn : G.Connecte
 /-- Multi-parameter placement $\rho_{\mathbf{t}}(v) = \rho(u_0) + \sum_r \Theta(t_r)\,\rho_r(v)$
 defined via the finite set `walkAPClasses G (hconn u₀ v).some` (valid for both finite and infinite
 sets of angle-preserving classes). -/
+@[nolint defsWithUnderscore]
 noncomputable def multiParamFlex (G : SimpleGraph V) (ρ : V → EuclideanSpace ℝ (Fin 2))
     (hconn : G.Connected) (u₀ : V) (t : APClass G → ℝ) (v : V) : EuclideanSpace ℝ (Fin 2) :=
   ρ u₀ + ∑ r ∈ walkAPClasses G (hconn u₀ v).some, rot2D (t r) (classPotential G ρ hconn u₀ r v)
@@ -645,6 +648,7 @@ theorem prop_twoAPclassesImplyFlex_independent_params {G : SimpleGraph V}
 
 /-- Explicit infinitesimal flex $\varphi(w) = R \cdot \rho_r(w)$ associated with a fixed
 angle-preserving class $r$. -/
+@[nolint defsWithUnderscore]
 noncomputable def classInfFlex (G : SimpleGraph V) (ρ : V → EuclideanSpace ℝ (Fin 2))
     (hconn : G.Connected) (u₀ : V) (r : APClass G) (w : V) : EuclideanSpace ℝ (Fin 2) :=
   EuclideanGeometry.planarRotationMotion (classPotential G ρ hconn u₀ r w)
@@ -735,6 +739,7 @@ section CartesianProduct
 /-- The Cartesian product $\square_{i \in \iota} Q_i$ of a family of simple graphs $Q_i$ on vertex
 sets $W_i$. Two tuples $u, v : \forall i, W_i$ are adjacent iff there exists a coordinate
 $j \in \iota$ such that $Q_j.\mathrm{Adj}\ (u\,j)\ (v\,j)$ and $u\,i = v\,i$ for all $i \neq j$. -/
+@[nolint defsWithUnderscore]
 def GraphCartesianProduct {ι : Type*} {W : ι → Type*} (Q : ∀ i : ι, SimpleGraph (W i)) :
     SimpleGraph (∀ i : ι, W i) where
   Adj u v := ∃ j : ι, (Q j).Adj (u j) (v j) ∧ ∀ i : ι, i ≠ j → u i = v i
@@ -755,6 +760,7 @@ theorem graphCartesianProduct_adj {ι : Type*} {W : ι → Type*}
 graphs* if there exist graphs $Q_1, \dots, Q_\ell$ (with vertex types $W_i$ in the same universe as
 $V$) and an injective graph homomorphism $h : G \to \square_{i : \mathrm{Fin}\,\ell} Q_i$ such that
 every coordinate projection $v \mapsto h(v)_i$ takes at least two distinct values. -/
+@[nolint defsWithUnderscore]
 def IsNontrivialSubgraphOfBoxProd {V : Type u} (G : SimpleGraph V) (ℓ : ℕ) : Prop :=
   ∃ (W : Fin ℓ → Type u) (Q : ∀ i : Fin ℓ, SimpleGraph (W i))
     (h : G →g GraphCartesianProduct Q),
@@ -769,6 +775,7 @@ theorem isNontrivialSubgraphOfBoxProd_def {V : Type u} (G : SimpleGraph V) (ℓ 
 /-- The quotient graph $Q_r$ associated with an angle-preserving class $r$: its vertices are the
 connected components of $G \setminus r$, and two distinct components are adjacent iff some edge in
 $r$ links a vertex in one component to a vertex in the other. -/
+@[nolint defsWithUnderscore]
 def apQuotientGraph {V : Type*} (G : SimpleGraph V) (r : APClass G) :
     SimpleGraph (G.deleteEdges (apClassEdges G r)).ConnectedComponent where
   Adj C₁ C₂ :=

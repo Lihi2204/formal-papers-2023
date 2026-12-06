@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuan Sun, "Some remarks on selectively
-   star-ccc spaces", arXiv:2312.01626, https://arxiv.org/abs/2312.01626. Original paper
+   star-ccc spaces", arXiv:2312.01626 (v1), https://arxiv.org/abs/2312.01626. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,40 +19,43 @@ import Mathlib.Topology.Separation.CompletelyRegular
 # Star-Covering Equivalences on Regular, Normal, and Perfectly Normal Spaces
 
 Formalization of the second half of Section 3 of Yuan Sun, "Some remarks on selectively star-ccc
-spaces" (`arXiv:2312.01626`): Theorem 6 (regular weakly star-Lindelöf spaces are DCCC),
-multi-step regular shrinking (regular weakly $\omega$-star-Lindelöf spaces are DCCC), Corollary 7
-(11-fold equivalence on regular spaces), van Douwen's normality theorem and Corollary 8 (11-fold
+spaces" (`arXiv:2312.01626v1`): Theorem 15 (regular weakly star-Lindelöf spaces are DCCC),
+multi-step regular shrinking (regular weakly $\omega$-star-Lindelöf spaces are DCCC), Corollary 16
+(11-fold equivalence on regular spaces), van Douwen's normality theorem and Corollary 17 (11-fold
 equivalence on normal regular and $T_4$ spaces, answering Question 4.10 of Xuan and Song
-negatively), and Corollary 9 (12-fold equivalence with the countable chain condition on perfectly
+negatively), and Corollary 18 (12-fold equivalence with the countable chain condition on perfectly
 normal spaces), all proved under standard Lean axioms.
 
 ## Main declarations
 
 - `Papers.arxiv_2312_01626.isDcccSpace_of_regularSpace_isWeaklyOmegaStarLindelofSpace`,
-  `Papers.arxiv_2312_01626.isDcccSpace_of_regularSpace_isWeaklyStarLindelofSpace`: Theorem 6 and
+  `Papers.arxiv_2312_01626.isDcccSpace_of_regularSpace_isWeaklyStarLindelofSpace`: Theorem 15 and
   its multi-step iterated-star generalization via $(n+2)$-fold regular shrinking across
   $\Omega_0 \times \mathbb{N}$.
 - `Papers.arxiv_2312_01626.regularSpace_starCovering_tfae`,
-  `Papers.arxiv_2312_01626.regularSpace_starCovering_indexed_iff`: Corollary 7 and all
+  `Papers.arxiv_2312_01626.regularSpace_starCovering_indexed_iff`: Corollary 16 and all
   intermediate $k$-star-covering equivalences on regular spaces.
 - `Papers.arxiv_2312_01626.isWeaklyStronglyStarLindelofSpace_of_normalRegular_isDcccSpace`,
   `Papers.arxiv_2312_01626.normalSpace_regularSpace_starCovering_tfae`,
+  `Papers.arxiv_2312_01626.normalSpace_regularSpace_starCovering_indexed_iff`,
   `Papers.arxiv_2312_01626.t4Space_starCovering_tfae`,
   `Papers.arxiv_2312_01626.not_exists_normalRegular_selThreeStarCcc_not_weaklyStarLindelof`:
-  van Douwen's normality theorem, Corollary 8, its $T_4$ specialization, and the negative answer
+  van Douwen's normality theorem, Corollary 17, its $T_4$ specialization, and the negative answer
   to Question 4.10 of Xuan and Song.
 - `Papers.arxiv_2312_01626.hasSuslinProperty_of_perfectlyNormalSpace_isDcccSpace`,
-  `Papers.arxiv_2312_01626.perfectlyNormalSpace_starCovering_tfae`: Corollary 9 on perfectly
-  normal spaces.
+  `Papers.arxiv_2312_01626.perfectlyNormalSpace_starCovering_tfae`,
+  `Papers.arxiv_2312_01626.perfectlyNormalSpace_starCovering_indexed_iff`: Corollary 18 on
+  perfectly normal spaces.
 
 ## Source correspondence
 
 - `main.tex` lines 203–233 (`Section 3. general implications`:
-  Theorem 6, Corollary 7, Corollary 8, Corollary 9, and Question 4.10 answer, `arXiv:2312.01626`).
+  Theorem 15, Corollary 16, Corollary 17, Corollary 18, and Question 4.10 answer,
+  `arXiv:2312.01626v1`).
 
 ## Formalization Notes
 
-- In Theorem 6 (`main.tex` lines 205–213), the printed cover
+- In Theorem 15 (`main.tex` lines 205–213), the printed cover
   $\mathcal{V} = \{U_\alpha : \alpha \in S\} \cup \{X - \overline{V_\alpha}\}$ uses single
   shrinking and omits taking the union inside the complement; double shrinking
   $x_\alpha \in W_\alpha \subseteq \overline{W_\alpha} \subseteq V_\alpha \subseteq
@@ -61,9 +64,12 @@ normal spaces), all proved under standard Lean axioms.
   $\{X \setminus \bigcup_\alpha \overline{V_\alpha}\}$ repairs the proof cleanly (and
   $(n+2)$-fold shrinking across $\Omega_0 \times \mathbb{N}$ generalizes it to weakly
   $\omega$-star-Lindelöf spaces).
-- Corollaries 7, 8, and 9 (`main.tex` lines 219–229) require `[Nonempty X]` because
-  `IsSelectivelyNStarCccSpace k Empty` is false (`not_isSelectivelyNStarCccSpace_empty`), and
-  Corollary 8 pairs `[NormalSpace X]` with `[RegularSpace X]` (equivalently `[T4Space X]`)
+- Corollaries 16, 17, and 18 (`main.tex` lines 219–229) require `[Nonempty X]` because
+  `IsSelectivelyNStarCccSpace k Empty` and `IsSelectivelyOmegaStarCccSpace Empty` are false
+  (`not_isSelectivelyNStarCccSpace_empty`, `not_isSelectivelyOmegaStarCccSpace_empty`), whereas
+  Question 4.10's negative existential
+  `not_exists_normalRegular_selThreeStarCcc_not_weaklyStarLindelof` holds without `Nonempty X`.
+  Corollary 17 also pairs `[NormalSpace X]` with `[RegularSpace X]` (equivalently `[T4Space X]`)
   because Mathlib's `NormalSpace` does not assume $T_1$ or regularity.
 -/
 
@@ -156,7 +162,7 @@ private lemma not_countable_firstUncountableOrdinal :
   exact not_lt_of_ge hmk hlt
 
 /-- Every regular weakly $\omega$-star-Lindelöf space has the discrete countable chain condition
-(generalizing Theorem 6 of `arXiv:2312.01626` via $(n+2)$-fold regular shrinking across
+(generalizing Theorem 15 of `arXiv:2312.01626v1` via $(n+2)$-fold regular shrinking across
 $\Omega_0 \times \mathbb{N}$). -/
 theorem isDcccSpace_of_regularSpace_isWeaklyOmegaStarLindelofSpace {X : Type*} [TopologicalSpace X]
     [RegularSpace X] (h : IsWeaklyOmegaStarLindelofSpace X) : IsDcccSpace X := by
@@ -383,7 +389,7 @@ theorem isDcccSpace_of_regularSpace_isWeaklyOmegaStarLindelofSpace {X : Type*} [
   obtain ⟨z, hzW, hzStar⟩ := mem_closure_iff.mp hx_cl (Wext p₀ 1) hW₀_open hxW_p₀
   exact disjoint_left.mp hfinal_disj hzW hzStar
 
-/-- **Theorem 6** (`arXiv:2312.01626`, Section 3): every regular weakly star-Lindelöf space has
+/-- **Theorem 15** (`arXiv:2312.01626v1`, Section 3): every regular weakly star-Lindelöf space has
 the discrete countable chain condition. -/
 theorem isDcccSpace_of_regularSpace_isWeaklyStarLindelofSpace {X : Type*} [TopologicalSpace X]
     [RegularSpace X] (h : IsWeaklyStarLindelofSpace X) : IsDcccSpace X :=
@@ -394,11 +400,12 @@ end RegularShrinking
 
 section RegularEquivalences
 
-/-- **Corollary 7** (`arXiv:2312.01626`, Section 3): on any nonempty regular topological space $X$,
-the discrete countable chain condition, selectively $3$-star-ccc, selectively $\omega$-star-ccc,
-weakly star-Lindelöf, weakly $\omega$-star-Lindelöf, weakly strongly $2$-star-Lindelöf, weakly
-strongly $\omega$-star-Lindelöf, $2$-star-Lindelöf, $\omega$-star-Lindelöf, strongly
-$3$-star-Lindelöf, and strongly $\omega$-star-Lindelöf are all equivalent. -/
+/-- **Corollary 16** (`arXiv:2312.01626v1`, Section 3): on any nonempty regular topological
+space $X$, the discrete countable chain condition, selectively $3$-star-ccc, selectively
+$\omega$-star-ccc, weakly star-Lindelöf, weakly $\omega$-star-Lindelöf, weakly strongly
+$2$-star-Lindelöf, weakly strongly $\omega$-star-Lindelöf, $2$-star-Lindelöf,
+$\omega$-star-Lindelöf, strongly $3$-star-Lindelöf, and strongly $\omega$-star-Lindelöf are all
+equivalent. -/
 theorem regularSpace_starCovering_tfae (X : Type*) [TopologicalSpace X] [RegularSpace X]
     [Nonempty X] :
     List.TFAE
@@ -475,7 +482,7 @@ private lemma countable_Iio_lt_omegaOne {β : Ordinal.{0}}
   rw [Ordinal.cardinalMk_Iio, ← Cardinal.lift_aleph0.{1, 0}]
   exact Cardinal.lift_le.mpr hle
 
-/-- **van Douwen's normality theorem** (`arXiv:2312.01626`, Section 3): every normal regular
+/-- **van Douwen's normality theorem** (`arXiv:2312.01626v1`, Section 3): every normal regular
 space with the discrete countable chain condition is weakly strongly star-Lindelöf. -/
 theorem isWeaklyStronglyStarLindelofSpace_of_normalRegular_isDcccSpace {X : Type*}
     [TopologicalSpace X] [NormalSpace X] [RegularSpace X] (h : IsDcccSpace X) :
@@ -624,7 +631,7 @@ theorem isWeaklyStronglyStarLindelofSpace_of_normalRegular_isDcccSpace {X : Type
     exact Cardinal.aleph_lt_aleph.mpr zero_lt_one
   exact not_lt_of_ge hle hlt
 
-/-- **Corollary 8** (`arXiv:2312.01626`, Section 3): on any nonempty normal regular topological
+/-- **Corollary 17** (`arXiv:2312.01626v1`, Section 3): on any nonempty normal regular topological
 space $X$, DCCC, selectively $3$-star-ccc, selectively $\omega$-star-ccc, weakly star-Lindelöf,
 weakly $\omega$-star-Lindelöf, weakly strongly star-Lindelöf, weakly strongly
 $\omega$-star-Lindelöf, $2$-star-Lindelöf, $\omega$-star-Lindelöf, strongly $2$-star-Lindelöf,
@@ -663,7 +670,24 @@ theorem normalSpace_regularSpace_starCovering_tfae (X : Type*) [TopologicalSpace
   tfae_have 7 → 5 := isWeaklyOmegaStarLindelofSpace_iff_isWeaklyStronglyOmegaStarLindelofSpace.mpr
   tfae_finish
 
-/-- Specialization of **Corollary 8** (`arXiv:2312.01626`, Section 3) to any nonempty $T_4$
+/-- All intermediate finite-iteration star-covering properties between DCCC and $\omega$-star
+covering coincide on any nonempty normal regular space $X$. -/
+theorem normalSpace_regularSpace_starCovering_indexed_iff (X : Type*) [TopologicalSpace X]
+    [NormalSpace X] [RegularSpace X] [Nonempty X] :
+    (∀ {k : ℕ}, 1 ≤ k → (IsDcccSpace X ↔ IsWeaklyNStarLindelofSpace k X)) ∧
+    (∀ {k : ℕ}, 1 ≤ k → (IsDcccSpace X ↔ IsWeaklyStronglyNStarLindelofSpace k X)) ∧
+    (∀ {k : ℕ}, 2 ≤ k → (IsDcccSpace X ↔ IsNStarLindelofSpace k X)) ∧
+    (∀ {k : ℕ}, 2 ≤ k → (IsDcccSpace X ↔ IsStronglyNStarLindelofSpace k X)) ∧
+    (∀ {k : ℕ}, 3 ≤ k → (IsDcccSpace X ↔ IsSelectivelyNStarCccSpace k X)) := by
+  have hreg := regularSpace_starCovering_indexed_iff X
+  refine ⟨hreg.1, fun hk ↦ ?_, hreg.2.2.1, fun hk ↦ ?_, hreg.2.2.2.2⟩
+  · exact ⟨fun h ↦ (isWeaklyStronglyStarLindelofSpace_of_normalRegular_isDcccSpace h).mono hk,
+      fun h ↦ (hreg.1 hk).mpr h.isWeaklyNStarLindelofSpace⟩
+  · exact ⟨fun h ↦ ((isWeaklyStronglyStarLindelofSpace_of_normalRegular_isDcccSpace
+        h).isStronglyTwoStarLindelofSpace).mono hk,
+      fun h ↦ (hreg.2.2.1 hk).mpr h.isNStarLindelofSpace⟩
+
+/-- Specialization of **Corollary 17** (`arXiv:2312.01626v1`, Section 3) to any nonempty $T_4$
 space (`T4Space X` extends `T1Space` and `NormalSpace`, hence implies `RegularSpace`). -/
 theorem t4Space_starCovering_tfae (X : Type*) [TopologicalSpace X] [T4Space X] [Nonempty X] :
     List.TFAE
@@ -680,14 +704,14 @@ theorem t4Space_starCovering_tfae (X : Type*) [TopologicalSpace X] [T4Space X] [
        IsStronglyOmegaStarLindelofSpace X] :=
   normalSpace_regularSpace_starCovering_tfae X
 
-/-- **Negative answer to Question 4.10 of Xuan and Song** (`arXiv:2312.01626`, Section 3):
-there is no nonempty normal regular space that is selectively $3$-star-ccc without being
-weakly star-Lindelöf. -/
+/-- **Negative answer to Question 4.10 of Xuan and Song** (`arXiv:2312.01626v1`, Section 3):
+there is no normal regular space that is selectively $3$-star-ccc without being weakly
+star-Lindelöf. -/
 theorem not_exists_normalRegular_selThreeStarCcc_not_weaklyStarLindelof.{u} :
     ¬ ∃ (X : Type u) (_ : TopologicalSpace X),
-      NormalSpace X ∧ RegularSpace X ∧ Nonempty X ∧
+      NormalSpace X ∧ RegularSpace X ∧
         IsSelectivelyNStarCccSpace 3 X ∧ ¬ IsWeaklyStarLindelofSpace X := by
-  rintro ⟨X, τ, hnorm, hreg, hne, h3, hnot⟩
+  rintro ⟨X, τ, hnorm, hreg, h3, hnot⟩
   let _ : TopologicalSpace X := τ
   have hdccc : IsDcccSpace X :=
     isDcccSpace_of_regularSpace_isWeaklyOmegaStarLindelofSpace
@@ -779,7 +803,7 @@ theorem hasSuslinProperty_of_perfectlyNormalSpace_isDcccSpace {X : Type*} [Topol
   · exact mem_insert _ _
   · exact mem_insert_of_mem _ ⟨hC, hne⟩
 
-/-- **Corollary 9** (`arXiv:2312.01626`, Section 3): on any nonempty perfectly normal topological
+/-- **Corollary 18** (`arXiv:2312.01626v1`, Section 3): on any nonempty perfectly normal topological
 space $X$, the countable chain condition, selectively $2$-star-ccc, selectively $\omega$-star-ccc,
 weakly Lindelöf, weakly star-Lindelöf, weakly $\omega$-star-Lindelöf, weakly strongly
 star-Lindelöf, weakly strongly $\omega$-star-Lindelöf, star-Lindelöf, $\omega$-star-Lindelöf,
@@ -826,6 +850,66 @@ theorem perfectlyNormalSpace_starCovering_tfae (X : Type*) [TopologicalSpace X]
   tfae_have 8 → 6 := isWeaklyOmegaStarLindelofSpace_iff_isWeaklyStronglyOmegaStarLindelofSpace.mpr
   tfae_finish
 
+/-- All intermediate finite-iteration star-covering properties between the countable chain
+condition and $\omega$-star covering coincide on any nonempty perfectly normal space $X$. -/
+theorem perfectlyNormalSpace_starCovering_indexed_iff (X : Type*) [TopologicalSpace X]
+    [PerfectlyNormalSpace X] [Nonempty X] :
+    (∀ {k : ℕ}, TopologicalSpace.HasSuslinProperty X ↔ IsWeaklyNStarLindelofSpace k X) ∧
+    (∀ {k : ℕ}, 1 ≤ k →
+      (TopologicalSpace.HasSuslinProperty X ↔ IsWeaklyStronglyNStarLindelofSpace k X)) ∧
+    (∀ {k : ℕ}, 1 ≤ k → (TopologicalSpace.HasSuslinProperty X ↔ IsNStarLindelofSpace k X)) ∧
+    (∀ {k : ℕ}, 2 ≤ k →
+      (TopologicalSpace.HasSuslinProperty X ↔ IsStronglyNStarLindelofSpace k X)) ∧
+    (∀ {k : ℕ}, 2 ≤ k →
+      (TopologicalSpace.HasSuslinProperty X ↔ IsSelectivelyNStarCccSpace k X)) := by
+  refine ⟨fun {k} ↦ ?_, fun hk ↦ ?_, fun hk ↦ ?_, fun hk ↦ ?_, fun hk ↦ ?_⟩
+  · exact ⟨fun h ↦ (isWeaklyNStarLindelofSpace_zero_iff.mpr
+        (isWeaklyLindelofSpace_of_hasSuslinProperty h)).mono (Nat.zero_le k),
+      fun h ↦ by
+        rcases Nat.eq_zero_or_pos k with rfl | hkpos
+        · exact hasSuslinProperty_of_perfectlyNormalSpace_isDcccSpace
+            (isDcccSpace_of_regularSpace_isWeaklyOmegaStarLindelofSpace
+              ((h.mono (Nat.zero_le 1)).isWeaklyOmegaStarLindelofSpace (le_refl 1)))
+        · exact hasSuslinProperty_of_perfectlyNormalSpace_isDcccSpace
+            (isDcccSpace_of_regularSpace_isWeaklyOmegaStarLindelofSpace
+              (h.isWeaklyOmegaStarLindelofSpace hkpos))⟩
+  · exact ⟨fun h ↦ (isWeaklyNStarLindelofSpace_zero_iff.mpr
+        (isWeaklyLindelofSpace_of_hasSuslinProperty h)).isWeaklyStronglyNStarLindelofSpace_succ.mono
+        hk,
+      fun h ↦ hasSuslinProperty_of_perfectlyNormalSpace_isDcccSpace
+        (isDcccSpace_of_regularSpace_isWeaklyOmegaStarLindelofSpace
+          (h.isWeaklyNStarLindelofSpace.isWeaklyOmegaStarLindelofSpace hk))⟩
+  · exact ⟨fun h ↦ (isNStarLindelofSpace_one_iff.mpr
+        (isWeaklyLindelofSpace_of_hasSuslinProperty h).isStarLindelofSpace).mono hk,
+      fun h ↦ hasSuslinProperty_of_perfectlyNormalSpace_isDcccSpace
+        (isDcccSpace_of_regularSpace_isWeaklyOmegaStarLindelofSpace
+          (isOmegaStarLindelofSpace_of_isNStarLindelofSpace hk h).isWeaklyOmegaStarLindelofSpace)⟩
+  · exact ⟨fun h ↦ ((isWeaklyNStarLindelofSpace_zero_iff.mpr
+        (isWeaklyLindelofSpace_of_hasSuslinProperty
+          h)).isWeaklyStronglyNStarLindelofSpace_succ.isStronglyNStarLindelofSpace_succ).mono hk,
+      fun h ↦ hasSuslinProperty_of_perfectlyNormalSpace_isDcccSpace
+        (isDcccSpace_of_regularSpace_isWeaklyOmegaStarLindelofSpace
+          (isOmegaStarLindelofSpace_of_isNStarLindelofSpace (by omega)
+            h.isNStarLindelofSpace).isWeaklyOmegaStarLindelofSpace)⟩
+  · exact ⟨fun h ↦ (isSelectivelyNStarCccSpace_two_of_hasSuslinProperty h).mono hk,
+      fun h ↦ hasSuslinProperty_of_perfectlyNormalSpace_isDcccSpace
+        (isDcccSpace_of_regularSpace_isWeaklyOmegaStarLindelofSpace
+          (isOmegaStarLindelofSpace_of_isSelectivelyOmegaStarCccSpace
+            (h.isSelectivelyOmegaStarCccSpace (by omega))).isWeaklyOmegaStarLindelofSpace)⟩
+
 end PerfectlyNormalEquivalences
+
+section NonVacuityWitnesses
+
+/-- Non-vacuity witness on $\mathbb{R}$: $\mathbb{R}$ is selectively star-ccc and satisfies
+the hypotheses of Corollaries 16–18 simultaneously. -/
+theorem isSelectivelyStarCccSpace_real : IsSelectivelyStarCccSpace ℝ :=
+  isSelectivelyStarCccSpace_of_lindelofSpace
+
+/-- Non-vacuity witness for DCCC on $\mathbb{R}$. -/
+theorem isDcccSpace_real : IsDcccSpace ℝ :=
+  hasSuslinProperty_isDcccSpace (TopologicalSpace.hasSuslinProperty_real)
+
+end NonVacuityWitnesses
 
 end Papers.arxiv_2312_01626

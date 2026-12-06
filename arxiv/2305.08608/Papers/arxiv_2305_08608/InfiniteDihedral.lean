@@ -44,13 +44,14 @@ on `DihedralGroup 0` (`ZMod 0 = ℤ`).
 ## Source correspondence
 
 * `main.tex` (`arXiv:2305.08608`):
-  - Section `\label{in}` (lines 244–250): presentation
+  - Section 1 (`Introduction`, lines 244–250): presentation
     $\mathcal{D}_\infty = \langle z, s \mid s^2 = 1,\, s^{-1} z s = z^{-1} \rangle$ and rotation
     subgroup $\langle z \rangle$.
-  - Section `\label{Pr}` and Section 3 (`Proof of the main Results`, lines 442–505, 508–716, 775):
-    normal form `z^i s^j`, conjugation identities, automorphisms `flipAut` and `shiftAut`, the
-    automorphism obstruction preventing `η(z^k) = z^j s`, triviality of finite normal subgroups,
-    centralizers of reflections, and direct indecomposability of `DihedralGroup 0`.
+  - Section 2 (`Preliminary`) and Section 3 (`Proof of the main Results`, lines 442–505,
+    508–716, 775): normal form `z^i s^j`, conjugation identities, automorphisms `flipAut` and
+    `shiftAut`, the automorphism obstruction preventing `η(z^k) = z^j s`, triviality of finite
+    normal subgroups, centralizers of reflections, and direct indecomposability of
+    `DihedralGroup 0`.
 
 ## Formalization Notes
 

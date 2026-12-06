@@ -13,7 +13,7 @@ module
 public import Papers.arxiv_2304_04249.MomentsTable1
 
 /-!
-# Errata Counterexamples for Sections 2.2–2.3
+# Discrepancy Counterexamples for Sections 2.2–2.3
 
 This module constructs explicit standing-assumption-compliant counterexamples to the three
 formula discrepancies in Sections 2.2–2.3 of Ashwin K Seshadri, *"Convergent estimators of
@@ -22,17 +22,17 @@ variance of a spatial mean in the presence of missing observations"* (`arXiv:230
 ## Main declarations
 
 - `paperEq15Formula_counterexample`: counterexample on two sites ($\alpha = 2/3$, $r_i \equiv 1$)
-  showing $\mathrm{Var}(T_2) = 0$ while the literal Section 2.2 variance expression
+  showing $\mathrm{Var}(T_2) = 0$ while the literal Section 2.2 Eq. (15) variance expression
   `paperEq15Formula` evaluates to $9 / 32$.
 - `table1_ERS2_paper_counterexample`: counterexample on three sites ($\alpha = 1/2$, $r_i \equiv 1$)
   showing $\mathbf{E}[R S^2] = 1 / 4$ ($9 / 36$) while Table 1's literal formula
   `paperTable1ERS2Formula` evaluates to $5 / 18$ ($10 / 36$).
 - `eq_p55_unmerged_counterexample`: counterexample on two sites ($\alpha = 1/2$, $r_i \equiv 1$)
-  showing the unmerged product factoring of Section 2.3's intermediate identity evaluates to $1 / 4$
+  showing the unmerged product factoring of Section 2.3's Eq. (20) evaluates to $1 / 4$
   while $\mathbf{E}[R S] = 3 / 8$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2304_04249
 

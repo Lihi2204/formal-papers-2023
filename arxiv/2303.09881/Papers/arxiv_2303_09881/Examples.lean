@@ -10,7 +10,7 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2303_09881.Defs
+public import PaperLib.Optimization.Nonconvex.AbsSmooth.Calculus
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.Deriv.Basic
 import Mathlib.Analysis.Calculus.FDeriv.Pow
@@ -259,6 +259,7 @@ section MifflinII
 /-- Explicit $C^d$ abs-smooth form on `EuclideanSpace ℝ (Fin 2)` with `2` switching variables
 `z_0(x) = x_0^2 + x_1^2 - 1` and `z_1(x) = |z_0(x)|` representing the Mifflin II function
 `f(x) = -x_0 + 2(x_0^2 + x_1^2 - 1) + 1.75 |x_0^2 + x_1^2 - 1|` (Example 1.3). -/
+@[nolint defsWithUnderscore]
 noncomputable def mifflinIIForm (d : ℕ) : AbsSmoothForm d 2 2 where
   switchFun p := WithLp.toLp 2 ![p.1 0 ^ 2 + p.1 1 ^ 2 - 1, p.2.2 0]
   outFun p := -p.1 0 + 2 * p.2 0 + (7 / 4 : ℝ) * p.2 1
@@ -352,6 +353,7 @@ theorem isAbsSmooth_mifflinII {d : ℕ} (hd : 1 ≤ d) :
 
 /-- Closed-form incremental abs-linearization `Δf(x̄; Δx)` of Mifflin II at base point
 `xBar` and step `dx` (Example 1.5). -/
+@[nolint defsWithUnderscore]
 noncomputable def mifflinIIAbsLinearize (xBar dx : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   -dx 0 + 2 * (2 * xBar 0 * dx 0 + 2 * xBar 1 * dx 1) +
     (7 / 4 : ℝ) *
@@ -503,6 +505,7 @@ section NonlinearBenchmarks
 
 /-- Rosenbrock-Nesterov II piecewise linear test objective
 `ψ(x) = (1/4)|x_0 - 1| + ∑_{i=0}^{n-2} |x_{i+1} - 2|x_i| + 1|` (Section 4.1). -/
+@[nolint defsWithUnderscore]
 noncomputable def rosenbrockNesterovIIFun (n : ℕ) (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   (if h : 0 < n then (1 / 4 : ℝ) * |x ⟨0, h⟩ - 1| else 0) +
     ∑ i : Fin (n - 1), |x ⟨i.1 + 1, by omega⟩ - 2 * |x ⟨i.1, by omega⟩| + 1|
@@ -569,6 +572,7 @@ theorem isMinOn_rosenbrockNesterovIIFun_ones (n : ℕ) :
 
 /-- Nonconvex Rosenbrock-Nesterov I objective
 `f(x) = (1/4)(x_0 - 1)^2 + ∑_{i=0}^{n-2} |x_{i+1} - 2 x_i^2 + 1|` (Section 4.2.3). -/
+@[nolint defsWithUnderscore]
 noncomputable def rosenbrockNesterovIFun (n : ℕ) (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   (if h : 0 < n then (1 / 4 : ℝ) * (x ⟨0, h⟩ - 1) ^ 2 else 0) +
     ∑ i : Fin (n - 1), |x ⟨i.1 + 1, by omega⟩ - 2 * x ⟨i.1, by omega⟩ ^ 2 + 1|
@@ -633,6 +637,7 @@ theorem isMinOn_rosenbrockNesterovIFun_ones (n : ℕ) :
   exact add_nonneg h1 h2
 
 /-- Nonconvex Chained Crescent 1 objective `f(x) = max(f₁(x), f₂(x))` (Section 4.2.4). -/
+@[nolint defsWithUnderscore]
 noncomputable def chainedCrescent1Fun (n : ℕ) (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   max
     (∑ i : Fin (n - 1),

@@ -17,7 +17,7 @@ public import Papers.arxiv_2304_12327.ParabolicGalerkin
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import TauCeti.Analysis.Normed.Operator.Resolvent.Analytic
-import all Papers.arxiv_2304_12327.DiscreteParabolic
+import Papers.arxiv_2304_12327.DiscreteParabolic
 
 /-!
 # Céa Quasi-Optimality and Uniform-in-Parameter Galerkin Convergence
@@ -40,7 +40,7 @@ assumption **C1**.
 
 ## Source correspondence
 
-* Asserian, Luczak, and Rosen (2023), Section 6 (`\label{sec:6}`, lines 513–537): Trotter–Kato
+* Asserian, Luczak, and Rosen (2023), Section 6 (lines 513–537): Trotter–Kato
   Galerkin trajectory convergence under **B1–B3** and **C1**.
 
 ## Formalization Notes
@@ -127,7 +127,8 @@ private def convHankelContour {E : Type*} [NormedAddCommGroup E] [NormedSpace �
 private lemma convHankelContour_eq_hankelContour {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℂ E]
     (g : ℂ → E) (γ ρ : ℝ) :
-    hankelContour g γ ρ = convHankelContour g γ ρ := rfl
+    hankelContour g γ ρ = convHankelContour g γ ρ :=
+  hankelContour_eq g γ ρ
 
 private lemma convHankelContour_sub {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     {g₁ g₂ : ℂ → E} {γ ρ : ℝ}

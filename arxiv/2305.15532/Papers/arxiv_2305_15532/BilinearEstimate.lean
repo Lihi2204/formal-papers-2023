@@ -62,7 +62,7 @@ Lean axioms.
 * `KdV-KdV-Boundary-time-dep-delay.tex` (`arXiv:2305.15532v1`):
   * Uncontrolled energy identity (Section 1.2): `inner_kdvUncontrolled_eq`.
   * Nonlinearity regularity, continuity, and $T^{1/4}$ bilinear estimate
-    (Proposition 2.6, `\label{pr:RC_nl}`): `integrable_kdvNonlinSpatial`, `kdvNonlinBochnerL1`,
+    (Proposition 2.6): `integrable_kdvNonlinSpatial`, `kdvNonlinBochnerL1`,
     `kdvBilinearConst`, `integral_norm_kdvNonlinSpatial_sub_le`, `norm_kdvNonlinBochnerL1_sub_le`,
     `continuous_kdvNonlinBochnerL1`, `integral_norm_kdvNonlinSpatial_sub_le_of_mem_h01`.
 -/
@@ -700,7 +700,7 @@ def kdvNonlinBochnerL1 {L T : ℝ} (hL : 0 < L) (u : BourgainSpace L T) :
 theorem kdvNonlinBochnerL1_ae {L T : ℝ} (hL : 0 < L) (u : BourgainSpace L T) :
     (kdvNonlinBochnerL1 hL u : ℝ → PairL2 L) =ᵐ[volume.restrict (Ioo (0 : ℝ) T)]
       fun t ↦ kdvNonlinSpatial hL (u.h1Part t) :=
-  MemLp.coeFn_toLp _
+  (memLp_one_iff_integrable.mpr (integrable_kdvNonlinSpatial hL u.h1Part)).coeFn_toLp
 
 /-- Explicit positive constant `K(L, T) = 4 (√2 + L^{-1/2} T^{1/4})` in the KdV--KdV Bourgain-space
 bilinear estimate. -/

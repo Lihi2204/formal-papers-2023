@@ -55,7 +55,7 @@ with non monotone incidence function and various mortality rates*, `arXiv:2304.1
 * Section 1: non-monotone contact function $g(I) = \frac{\beta I}{1 + \alpha I^2}$, monotonicity
   intervals $[0, \alpha^{-1/2}]$ and $[\alpha^{-1/2}, \infty)$, and global maximum at
   $I = \alpha^{-1/2}$.
-* Section 2: reduction of `\eqref{a}`–`\eqref{b}` to the normalized planar system `\eqref{dd}`
+* Section 2: reduction of Eq. (2.2)–Eq. (2.3) to the normalized planar system Eq. (2.5)
   via total population conservation $S + I + R = N$.
 * Section 3 & Section 5: Jacobian matrix $J(S, I)$, positivity of $R_0$, and algebraic
   characterization of $x^* = (S^*, I^*) \in D_+$ when $R_0 > 1$.

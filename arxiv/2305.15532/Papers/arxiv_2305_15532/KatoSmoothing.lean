@@ -30,7 +30,7 @@ import TauCeti.MeasureTheory.Function.Lp.Norm
 /-!
 # Kato Smoothing and Boundary Observability for the Linear KdV--KdV System
 
-This module establishes Proposition 2.4 (`\label{pr:Kato}`) from Capistrano-Filho, Chentouf,
+This module establishes Proposition 2.4 from Capistrano-Filho, Chentouf,
 Gonzalez Martinez, and Muñoz (`arXiv:2305.15532v1`), proved under standard Lean axioms (building
 on the `GraphSpace` Sobolev lift and classical energy/Morawetz bounds from `LinearTraces` and the
 nonautonomous evolution family from `CauchyWellPosedness`).
@@ -46,20 +46,19 @@ nonautonomous evolution family from `CauchyWellPosedness`).
 * `kdv_kato_energy_le`, `kdv_kato_trace_le_totalEnergy`, `kdv_kato_trace_le`,
   `kdv_kato_smoothing_le`, `kdv_kato_initial_spatial_le`, `kdv_kato_initial_delay_weighted_le`,
   `exists_kdv_kato_initial_delay_le`: all five a priori, trace, Kato smoothing, and initial-data
-  observability estimates of Proposition 2.4 (`\label{eq:Kato1}`--`\label{eq:Kato4}`).
+  observability estimates of Proposition 2.4 (Eqs. (2.11)--(2.15)).
 
 ## Source correspondence
 
 * `KdV-KdV-Boundary-time-dep-delay.tex` (`arXiv:2305.15532v1`):
-  * Proposition 2.4 (`\label{pr:Kato}`):
-    * `\label{eq:Kato1}`: `kdv_kato_energy_le`.
-    * `\label{eq:Katotr0}`: `kdv_kato_trace_le_totalEnergy`, `kdv_kato_trace_le`.
-    * `\label{eq:Kato2}`: `kdv_kato_smoothing_le`.
-    * `\label{eq:Kato3}`: `kdv_kato_initial_spatial_le`.
-    * `\label{eq:Kato4}`: `kdv_kato_initial_delay_weighted_le`, `exists_kdv_kato_initial_delay_le`.
+  * Proposition 2.4:
+    * Eq. (2.11): `kdv_kato_energy_le`.
+    * Eq. (2.12): `kdv_kato_trace_le_totalEnergy`, `kdv_kato_trace_le`.
+    * Eq. (2.13): `kdv_kato_smoothing_le`.
+    * Eq. (2.14): `kdv_kato_initial_spatial_le`.
+    * Eq. (2.15): `kdv_kato_initial_delay_weighted_le`, `exists_kdv_kato_initial_delay_le`.
   * See `README.md` (`## Formalization Notes`) for details of the repaired inequalities in
-    `\label{eq:Kato1}`, `\label{eq:Katotr0}`, `\label{eq:Kato2}`, `\label{eq:Kato3}`, and
-    `\label{eq:Kato4}`.
+    Eqs. (2.11)--(2.15).
 -/
 
 public section
@@ -547,7 +546,7 @@ private lemma isUniformInducing_kdvDelayDomain_subtypeL {L : ℝ} (hL : 0 < L) (
     IsUniformInducing (kdvDelayDomain hL α β).subtypeL := isometry_subtype_coe.isUniformInducing
 
 /-- Continuous linear Bourgain-space solution operator `PhaseSpace L →L[ℝ] BourgainSpace L T`
-(`0 < T`) for the homogeneous linear KdV--KdV delay system (`\label{pr:Kato}`). -/
+(`0 < T`) for the homogeneous linear KdV--KdV delay system (Proposition 2.4). -/
 def kdvLinearBourgainL {L M d α β T : ℝ} {τ : ℝ → ℝ}
     (hL : 0 < L) (hτ : IsAdmissibleDelay M d τ) (hgain : IsFeedbackGain α β d) (hT : 0 < T) :
     PhaseSpace L →L[ℝ] BourgainSpace L T :=
@@ -726,9 +725,9 @@ private lemma norm_sq_kdvLinearTraces_of_domain {L M d α β T : ℝ} {τ : ℝ 
       (((graphDelayTrace1L hL hτ hgain).continuous.comp_continuousOn huzT).pow 2)
   exact ⟨h1, h2, by rw [h1, h2, ← integral_add ha_int hb_int]⟩
 
-/-! ### Section 3: Proposition 2.4 (`\label{pr:Kato}`) Linear A Priori & Observability Bounds -/
+/-! ### Section 3: Proposition 2.4 Linear A Priori & Observability Bounds -/
 
-/-- **Proposition 2.4(1) (Repaired `\label{eq:Kato1}`)**: energy bounds on `[0, T]`. -/
+/-- **Proposition 2.4(1) (Repaired Eq. (2.11))**: energy bounds on `[0, T]`. -/
 theorem kdv_kato_energy_le {L M d α β T : ℝ} {τ : ℝ → ℝ}
     (hL : 0 < L) (hτ : IsAdmissibleDelay M d τ) (hgain : IsFeedbackGain α β d)
     (u₀ : PhaseSpace L) {t : ℝ} (ht : t ∈ Icc (0 : ℝ) T) :
@@ -748,7 +747,7 @@ theorem kdv_kato_energy_le {L M d α β T : ℝ} {τ : ℝ → ℝ}
   have hnn : 0 ≤ |β| * ‖(kdvLinearMildSol hL hτ hgain u₀ t).snd‖ ^ 2 := by positivity
   exact ⟨h1, by nlinarith⟩
 
-/-- **Proposition 2.4(2a) (Repaired `\label{eq:Katotr0}` for `β ≠ 0`)**. -/
+/-- **Proposition 2.4(2a) (Repaired Eq. (2.12) for `β ≠ 0`)**. -/
 theorem kdv_kato_trace_le_totalEnergy {L M d α β T : ℝ} {τ : ℝ → ℝ}
     (hL : 0 < L) (hτ : IsAdmissibleDelay M d τ) (hgain : IsFeedbackGain α β d) (hT : 0 < T)
     (hβ : β ≠ 0) (u₀ : PhaseSpace L) :
@@ -772,7 +771,7 @@ theorem kdv_kato_trace_le_totalEnergy {L M d α β T : ℝ} {τ : ℝ → ℝ}
     show effTraceGap α β d = phiGap α β d by simp [effTraceGap_def, hβ], ← hsum] at hT_eff
   linarith [totalEnergy_nonneg β (hτ.tau_pos hT.le).le (kdvLinearMildSol hL hτ hgain x.1 T)]
 
-/-- **Proposition 2.4(2b) (Repaired `\label{eq:Katotr0}` for all `α, β`, including `β = 0`)**. -/
+/-- **Proposition 2.4(2b) (Repaired Eq. (2.12) for all `α, β`, including `β = 0`)**. -/
 theorem kdv_kato_trace_le {L M d α β T : ℝ} {τ : ℝ → ℝ}
     (hL : 0 < L) (hτ : IsAdmissibleDelay M d τ) (hgain : IsFeedbackGain α β d) (hT : 0 < T)
     (u₀ : PhaseSpace L) :
@@ -801,7 +800,7 @@ theorem kdv_kato_trace_le {L M d α β T : ℝ} {τ : ℝ → ℝ}
         ‖kdvLinearTraceZ1L hL hτ hgain hT x.1‖ ^ 2) ≤ effEnergy α β (τ 0) x.1 := by linarith
   linarith
 
-/-- **Proposition 2.4(3) (Kato Smoothing `\label{eq:Kato2}`)**: `L²(0, T; [H¹(0, L)]²)` derivative
+/-- **Proposition 2.4(3) (Kato Smoothing, Eq. (2.13))**: `L²(0, T; [H¹(0, L)]²)` derivative
 bound. -/
 theorem kdv_kato_smoothing_le {L M d α β T : ℝ} {τ : ℝ → ℝ}
     (hL : 0 < L) (hτ : IsAdmissibleDelay M d τ) (hgain : IsFeedbackGain α β d) (hT : 0 < T)
@@ -844,7 +843,7 @@ private lemma integral_norm_sq_mildSol_fst_eq {L M d α β T : ℝ} {τ : ℝ �
     (kdvLinearBourgainL hL hτ hgain hT u).compat] with t hcomp ⟨ht, hcompat⟩
   rw [hcomp, hcompat, kdvLinearBourgainL_contPart_apply]
 
-/-- **Proposition 2.4(4) (Repaired `\label{eq:Kato3}` — Initial `X₀` Observability)**. -/
+/-- **Proposition 2.4(4) (Repaired Eq. (2.14) — Initial `X₀` Observability)**. -/
 theorem kdv_kato_initial_spatial_le {L M d α β T : ℝ} {τ : ℝ → ℝ}
     (hL : 0 < L) (hτ : IsAdmissibleDelay M d τ) (hgain : IsFeedbackGain α β d) (hT : 0 < T)
     (u₀ : PhaseSpace L) :
@@ -936,7 +935,7 @@ private lemma norm_sq_sqrtOneSubDerivTauMulL {M d T : ℝ} {τ : ℝ → ℝ}
   change (Real.sqrt (1 - derivWithin τ (Ici (0 : ℝ)) t)) ^ 2 * (g t) ^ 2 = _
   rw [Real.sq_sqrt (by linarith [hτ.derivWithin_le htIcc.1, hτ.d_lt_one])]
 
-/-- **Proposition 2.4(5a) (Exact Transport Delay Observability `\label{eq:Kato4}`)**:
+/-- **Proposition 2.4(5a) (Exact Transport Delay Observability, Eq. (2.15))**:
 `τ(0) * ‖u₀.snd‖² ≤ τ(T) * ‖(u T).snd‖² + ∫_0^T (1 - τ'(t)) * z(t, 1)² dt`. -/
 theorem kdv_kato_initial_delay_weighted_le {L M d α β T : ℝ} {τ : ℝ → ℝ}
     (hL : 0 < L) (hτ : IsAdmissibleDelay M d τ) (hgain : IsFeedbackGain α β d) (hT : 0 < T)
@@ -973,7 +972,7 @@ theorem kdv_kato_initial_delay_weighted_le {L M d α β T : ℝ} {τ : ℝ → �
     refine integral_congr_ae ?_; filter_upwards [hae_z1] with t ht; rw [ht]
   rw [hcongr]; exact hkato4
 
-/-- **Proposition 2.4(5b) (Repaired `\label{eq:Kato4}` Norm Bound)**: there exists `C₁ > 0` such
+/-- **Proposition 2.4(5b) (Repaired Eq. (2.15) Norm Bound)**: there exists `C₁ > 0` such
 that `‖u₀.snd‖² ≤ C₁ * (‖(u T).snd‖² + ‖z(·, 1)‖_{L²(0, T)}²)` for all `u₀ : PhaseSpace L`. -/
 theorem exists_kdv_kato_initial_delay_le {L M d α β T : ℝ} {τ : ℝ → ℝ}
     (hL : 0 < L) (hτ : IsAdmissibleDelay M d τ) (hgain : IsFeedbackGain α β d) (hT : 0 < T) :

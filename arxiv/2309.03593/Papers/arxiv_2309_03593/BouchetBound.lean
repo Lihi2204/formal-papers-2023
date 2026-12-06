@@ -1063,7 +1063,7 @@ theorem lcvd_completeness_threshold_steps {Gs Gt : SimpleGraph V} [DecidableRel 
       simp
   · rw [applyOps_append, applyOps_map_lc, applyOps_map_vd, heq]
 
-/-- **Section 3.2 Figure 3 Normal Form (`\label{fig:gs-transform-circ}`, `main.tex:755-775`)**:
+/-- **Section 3.2 Figure 3 Normal Form (`main.tex:755-775`)**:
 if `Gs` can be transformed into `Gt` under LC+VD, then there exists a sequence of at most
 `bouchetBound (Fintype.card V)` local complementations such that subsequently deleting every
 vertex isolated in `Gt` produces `Gt`. -/

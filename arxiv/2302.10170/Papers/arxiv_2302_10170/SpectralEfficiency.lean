@@ -63,7 +63,7 @@ monotonicity with respect to BLER and expected rounds, and the Bluetooth rate-$1
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2302_10170
 
@@ -81,7 +81,7 @@ noncomputable def spectralEfficiency (K : ℕ) (Q expectedChannelUses bler : ℝ
 /-- Unfolding lemma for `spectralEfficiency` (Equation (5)). -/
 theorem spectralEfficiency_def (K : ℕ) (Q expectedChannelUses bler : ℝ) :
     spectralEfficiency K Q expectedChannelUses bler =
-      ((K : ℝ) * Q / expectedChannelUses) * (1 - bler) :=
+      ((K : ℝ) * Q / expectedChannelUses) * (1 - bler) := by
   rfl
 
 @[simp, grind =]
@@ -107,7 +107,7 @@ def constLengthExpectedChannelUses (N : ℕ) (expectedRounds : ℝ) : ℝ :=
 
 /-- Unfolding lemma for `constLengthExpectedChannelUses`. -/
 theorem constLengthExpectedChannelUses_def (N : ℕ) (expectedRounds : ℝ) :
-    constLengthExpectedChannelUses N expectedRounds = (N : ℝ) * expectedRounds :=
+    constLengthExpectedChannelUses N expectedRounds = (N : ℝ) * expectedRounds := by
   rfl
 
 /-- Expected total channel uses for a constant-length code is strictly positive whenever the block
@@ -201,7 +201,7 @@ theorem spectralEfficiency_constLength_lt_of_expectedRounds_lt {K N : ℕ} {Q d�
 
 /-- Concrete non-degenerate intended-domain evaluation witness for the Bluetooth rate-$1/2$ setting
 ($K = 800$ message bits, $N = 1600$ codeword symbols, BPSK $Q = 1$, target
-$\mathrm{BLER} = 10^{-5}$; Section V, Figures 5b and 6b): a $33\%$ reduction in average rounds
+$\mathrm{BLER} = 10^{-5}$; Section V, Figures 4b and 5b): a $33\%$ reduction in average rounds
 from $2.7$ to $1.8$ rounds increases the constant-length spectral efficiency by $50\%$ from
 $\frac{1}{5.4}(1 - 10^{-5})$ to $\frac{1}{3.6}(1 - 10^{-5})$ bits/s/Hz. -/
 theorem bluetoothRateHalf_spectralEfficiency_comparison :

@@ -55,23 +55,23 @@ noncommutative, non-reduced, nontrivial witness `ZMod 4 × Quaternion ℚ`.
 ## Source correspondence
 
 Corresponds to Section 2 of `main.tex` (`lines 197–335`):
-* Proposition 2.1 (unlabelled, `lines 201–204`):
+* Proposition 2.1 (`lines 201–204`):
   `Ring.forall_isNilpotent_isUniquelyNilCleanElement_iff`,
   `Ring.forall_isNilpotent_isUniquelyNilCleanElement_tfae`.
 * Definition of NCUNC-ring (`lines 221–222`): `Ring.IsNCUNCRing`, `Ring.isNCUNCRing_iff`,
   `Ring.instIsNCUNCRingOfSubsingleton`, `RingEquiv.isNCUNCRing_iff`.
-* Theorem 2.2 (`\label{01}`, `lines 231–238`): `Ring.isNCUNCRing_tfae`,
+* Theorem 2.2 (`lines 231–238`): `Ring.isNCUNCRing_tfae`,
   `Ring.isNCUNCRing_iff_isIdempotentCentral`, `Ring.IsNCUNCRing.toIsIdempotentCentral`,
   `Ring.IsIdempotentCentral.isNCUNCRing`.
 * Consequences of Theorem 2.2 (`lines 286–287`): `Ring.isNCUNCRing_of_commRing`,
   `Ring.instIsNCUNCRingOfCommRing`, `Ring.isNCUNCRing_of_isReduced`,
   `Ring.isNCUNCRing_of_idempotent_eq_zero_or_one`.
-* Remark 2.3 (unlabelled, `lines 289–295`):
+* Remark 2.3 (`lines 289–295`):
   `Matrix.nil_add_nil_inter_idem_eq_zero_and_not_isIdempotentCentral_upperTriangular_two_zmod_two`.
-* Corollary 2.4 (`\label{02}`, `lines 300–303`):
-  `IsIdempotentElem.isUniquelyNilCleanElement_iff_mem_center` (re-exported via
-  `PaperLib.RingTheory.UniquelyClean.Basic`).
-* Corollary 2.5 (`\label{03}`, `lines 307–312`):
+* Corollary 2.4 (`lines 300–303`):
+  `IsIdempotentElem.isUniquelyNilCleanElement_iff_mem_center` (recalling
+  `PaperLib.IsIdempotentElem.isUniquelyNilCleanElement_iff_mem_center`).
+* Corollary 2.5 (`lines 307–312`):
   `Ring.isIdempotentCentral_iff_quotient_and_existsUnique_lift_of_isNil`,
   `Ring.isIdempotentCentral_quotient_tfae_of_isNil`.
 
@@ -80,7 +80,7 @@ Corresponds to Section 2 of `main.tex` (`lines 197–335`):
 None.
 -/
 
-@[expose] public section
+public section
 
 open PaperLib
 open scoped Pointwise
@@ -119,17 +119,17 @@ private lemma eq_zero_of_isIdempotentElem_of_isNilpotent {x : R} (hx : IsIdempot
 and only if `({q : R | IsNilpotent q} + {q : R | IsNilpotent q}) ∩ {e : R | IsIdempotentElem e} =
 {0}`. -/
 theorem forall_isNilpotent_isUniquelyNilCleanElement_iff :
-    (∀ q : R, IsNilpotent q → Ring.IsUniquelyNilCleanElement q) ↔
+    (∀ q : R, IsNilpotent q → PaperLib.Ring.IsUniquelyNilCleanElement q) ↔
       ({q : R | IsNilpotent q} + {q : R | IsNilpotent q}) ∩ {e : R | IsIdempotentElem e} = {0} := by
   refine ⟨fun h ↦ Set.Subset.antisymm (fun e ⟨he_sum, he_idem⟩ ↦ ?_) ?_, fun h b hb ↦ ?_⟩
   · obtain ⟨b, hb, c, hc, rfl⟩ := Set.mem_add.mp he_sum
-    obtain ⟨f₀, _, huniq⟩ := Ring.isUniquelyNilCleanElement_iff.mp (h c hc)
+    obtain ⟨f₀, _, huniq⟩ := PaperLib.Ring.isUniquelyNilCleanElement_iff.mp (h c hc)
     have h0 : (0 : R) = f₀ := huniq 0 ⟨IsIdempotentElem.zero, by rw [sub_zero]; exact hc⟩
     have hsub : c - (b + c) = -b := by abel
     have hbc : b + c = f₀ := huniq (b + c) ⟨he_idem, hsub ▸ hb.neg⟩
     exact Set.mem_singleton_iff.mpr (hbc.trans h0.symm)
   · exact Set.singleton_subset_iff.mpr zero_mem_nil_add_nil_inter_idem
-  · refine Ring.isUniquelyNilCleanElement_iff.mpr
+  · refine PaperLib.Ring.isUniquelyNilCleanElement_iff.mpr
       ⟨0, ⟨IsIdempotentElem.zero, by simpa only [sub_zero] using hb⟩, fun f ⟨hf, hbf⟩ ↦ ?_⟩
     have hf_mem : f ∈ ({q : R | IsNilpotent q} + {q : R | IsNilpotent q}) ∩
         {e : R | IsIdempotentElem e} :=
@@ -139,7 +139,7 @@ theorem forall_isNilpotent_isUniquelyNilCleanElement_iff :
 /-- `List.TFAE` formulation of `Ring.forall_isNilpotent_isUniquelyNilCleanElement_iff`. -/
 theorem forall_isNilpotent_isUniquelyNilCleanElement_tfae :
     List.TFAE
-      [∀ q : R, IsNilpotent q → Ring.IsUniquelyNilCleanElement q,
+      [∀ q : R, IsNilpotent q → PaperLib.Ring.IsUniquelyNilCleanElement q,
        ({q : R | IsNilpotent q} + {q : R | IsNilpotent q}) ∩
          {e : R | IsIdempotentElem e} = {0}] := by
   tfae_have 1 ↔ 2 := forall_isNilpotent_isUniquelyNilCleanElement_iff
@@ -154,7 +154,7 @@ nil-clean. -/
 class IsNCUNCRing (R : Type*) [Ring R] : Prop where
   /-- Every nil-clean element of an NCUNC-ring is uniquely nil-clean. -/
   isUniquelyNilCleanElement_of_isNilCleanElement :
-    ∀ ⦃r : R⦄, Ring.IsNilCleanElement r → Ring.IsUniquelyNilCleanElement r
+    ∀ ⦃r : R⦄, PaperLib.Ring.IsNilCleanElement r → PaperLib.Ring.IsUniquelyNilCleanElement r
 
 section NCUNCDefs
 
@@ -164,13 +164,13 @@ variable {R S : Type*} [Ring R] [Ring S]
 @[grind =]
 theorem isNCUNCRing_iff :
     Ring.IsNCUNCRing R ↔
-      ∀ ⦃r : R⦄, Ring.IsNilCleanElement r → Ring.IsUniquelyNilCleanElement r :=
+      ∀ ⦃r : R⦄, PaperLib.Ring.IsNilCleanElement r → PaperLib.Ring.IsUniquelyNilCleanElement r :=
   ⟨fun h ↦ h.1, fun h ↦ ⟨h⟩⟩
 
 /-- Every subsingleton ring is an NCUNC-ring. -/
 instance instIsNCUNCRingOfSubsingleton [Subsingleton R] : Ring.IsNCUNCRing R where
   isUniquelyNilCleanElement_of_isNilCleanElement {r} _ :=
-    Ring.IsUniquelyNilCleanRing.isUniquelyNilCleanElement r
+    PaperLib.Ring.IsUniquelyNilCleanRing.isUniquelyNilCleanElement r
 
 end NCUNCDefs
 
@@ -183,12 +183,12 @@ theorem isNCUNCRing_iff {R S : Type*} [Ring R] [Ring S] (e : R ≃+* S) :
     Ring.IsNCUNCRing R ↔ Ring.IsNCUNCRing S := by
   rw [Ring.isNCUNCRing_iff, Ring.isNCUNCRing_iff]
   refine ⟨fun h s hs ↦ ?_, fun h r hr ↦ ?_⟩
-  · have hsymm : Ring.IsNilCleanElement (e.symm s) :=
-      (Ring.isNilCleanElement_ringEquiv_iff e.symm).mpr hs
+  · have hsymm : PaperLib.Ring.IsNilCleanElement (e.symm s) :=
+      (PaperLib.Ring.isNilCleanElement_ringEquiv_iff e.symm).mpr hs
     simpa only [e.apply_symm_apply] using
-      (e.isUniquelyNilCleanElement_iff (x := e.symm s)).mpr (h hsymm)
-  · exact (e.isUniquelyNilCleanElement_iff (x := r)).mp
-      (h ((Ring.isNilCleanElement_ringEquiv_iff e).mpr hr))
+      (PaperLib.RingEquiv.isUniquelyNilCleanElement_iff e (x := e.symm s)).mpr (h hsymm)
+  · exact (PaperLib.RingEquiv.isUniquelyNilCleanElement_iff e (x := r)).mp
+      (h ((PaperLib.Ring.isNilCleanElement_ringEquiv_iff e).mpr hr))
 
 end RingEquiv
 
@@ -203,8 +203,8 @@ variable {R : Type*} [Ring R]
 private lemma isNCUNCRing_of_isIdempotentCentral_aux (hab : Ring.IsIdempotentCentral R) :
     Ring.IsNCUNCRing R := by
   refine isNCUNCRing_iff.mpr fun r hr ↦ ?_
-  obtain ⟨e, b, he, hb, rfl⟩ := Ring.isNilCleanElement_iff.mp hr
-  refine Ring.isUniquelyNilCleanElement_iff.mpr
+  obtain ⟨e, b, he, hb, rfl⟩ := PaperLib.Ring.isNilCleanElement_iff.mp hr
+  refine PaperLib.Ring.isUniquelyNilCleanElement_iff.mpr
     ⟨e, ⟨he, by simpa only [add_sub_cancel_left] using hb⟩, fun f ⟨hf, hfb⟩ ↦ ?_⟩
   let c : R := e + b - f
   have hc : IsNilpotent c := hfb
@@ -249,8 +249,9 @@ six conditions are equivalent:
 theorem isNCUNCRing_tfae :
     List.TFAE
       [Ring.IsNCUNCRing R,
-       ∀ r : R, Ring.IsStronglyNilCleanElement r → Ring.IsUniquelyNilCleanElement r,
-       ∀ e : R, IsIdempotentElem e → Ring.IsUniquelyNilCleanElement e,
+       ∀ r : R, PaperLib.Ring.IsStronglyNilCleanElement r →
+         PaperLib.Ring.IsUniquelyNilCleanElement r,
+       ∀ e : R, IsIdempotentElem e → PaperLib.Ring.IsUniquelyNilCleanElement e,
        Ring.IsIdempotentCentral R,
        (∀ e q : R, IsIdempotentElem e → IsNilpotent q → Commute e q) ∧
          ({q : R | IsNilpotent q} + {q : R | IsNilpotent q}) ∩
@@ -261,8 +262,8 @@ theorem isNCUNCRing_tfae :
   tfae_have 2 → 3 := fun h e he ↦ h e he.isStronglyNilCleanElement
   tfae_have 3 → 4 := fun h ↦
     Ring.isIdempotentCentral_iff.mpr fun e he ↦
-      Subsemiring.mem_center_iff.mpr <|
-        Subring.mem_center_iff.mp (he.isUniquelyNilCleanElement_iff_mem_center.mp (h e he))
+      Subsemiring.mem_center_iff.mpr <| Subring.mem_center_iff.mp <|
+        (PaperLib.IsIdempotentElem.isUniquelyNilCleanElement_iff_mem_center he).mp (h e he)
   tfae_have 4 → 1 := isNCUNCRing_of_isIdempotentCentral_aux
   tfae_have 4 → 5 := fun hab ↦ by
     have hnc : Ring.IsNCUNCRing R := isNCUNCRing_of_isIdempotentCentral_aux hab
@@ -298,7 +299,7 @@ theorem isNCUNCRing_tfae :
       eq_zero_of_isIdempotentElem_of_isNilpotent (h1ef_eq ▸ h1ef_idem) hx_nil.neg
     exact Set.mem_singleton_iff.mpr (neg_eq_zero.mp hneg_zero)
   tfae_have 6 → 3 := fun h e he ↦
-    Ring.isUniquelyNilCleanElement_iff.mpr
+    PaperLib.Ring.isUniquelyNilCleanElement_iff.mpr
       ⟨e, ⟨he, by rw [sub_self]; exact IsNilpotent.zero⟩, fun f ⟨hf, hef⟩ ↦ by
         have hmem : e - f ∈ ({g : R | IsIdempotentElem g} - {g : R | IsIdempotentElem g}) ∩
             {q : R | IsNilpotent q} :=
@@ -375,7 +376,7 @@ theorem
         simpa only [Subring.coe_pow, ZeroMemClass.coe_zero] using congrArg Subtype.val hk
       have hdiag_nil : IsNilpotent (q.1 i i) :=
         ((Matrix.mem_upperTriangularSubring.mp q.2).isNilpotent_iff_forall_diag.mp ⟨k, hqk⟩) i
-      exact Ring.IsBoolean.eq_zero_of_isNilpotent hdiag_nil
+      exact PaperLib.Ring.IsBoolean.eq_zero_of_isNilpotent hdiag_nil
     have hstrict : (b + c).1.IsStrictlyUpperTriangular :=
       Matrix.isStrictlyUpperTriangular_iff_isUpperTriangular_and_diag.mpr
         ⟨Matrix.mem_upperTriangularSubring.mp (b + c).2, fun i ↦ by
@@ -410,30 +411,30 @@ theorem isIdempotentCentral_iff_quotient_and_existsUnique_lift_of_isNil
           ∃! e : R, IsIdempotentElem e ∧ Ideal.Quotient.mk I e = ebar := by
   let π : R →+* R ⧸ I := Ideal.Quotient.mk I
   refine ⟨fun hab ↦ ⟨Ring.isIdempotentCentral_iff.mpr fun ebar hebar ↦ ?_, fun ebar hebar ↦ ?_⟩, ?_⟩
-  · obtain ⟨e, he, rfl⟩ := Ideal.exists_isIdempotentElem_mk_eq_of_isNil I hI hebar
+  · obtain ⟨e, he, rfl⟩ := PaperLib.Ideal.exists_isIdempotentElem_mk_eq_of_isNil I hI hebar
     refine Subsemiring.mem_center_iff.mpr fun xbar ↦ ?_
     obtain ⟨x, rfl⟩ := Ideal.Quotient.mk_surjective xbar
     simpa only [← map_mul] using
       congrArg π (@Ring.IsIdempotentCentral.commute_of_isIdempotentElem R _ hab e he x).symm.eq
-  · obtain ⟨e, he, rfl⟩ := Ideal.exists_isIdempotentElem_mk_eq_of_isNil I hI hebar
+  · obtain ⟨e, he, rfl⟩ := PaperLib.Ideal.exists_isIdempotentElem_mk_eq_of_isNil I hI hebar
     refine ⟨e, ⟨he, rfl⟩, fun f ⟨hf, hfe⟩ ↦ ?_⟩
-    have he_unc : Ring.IsUniquelyNilCleanElement e :=
-      he.isUniquelyNilCleanElement_iff_mem_center.mpr
+    have he_unc : PaperLib.Ring.IsUniquelyNilCleanElement e :=
+      (PaperLib.IsIdempotentElem.isUniquelyNilCleanElement_iff_mem_center he).mpr
         (@Ring.IsIdempotentCentral.mem_subring_center R _ hab e he)
-    obtain ⟨e₀, _, huniq⟩ := Ring.isUniquelyNilCleanElement_iff.mp he_unc
+    obtain ⟨e₀, _, huniq⟩ := PaperLib.Ring.isUniquelyNilCleanElement_iff.mp he_unc
     have he_eq : e = e₀ := huniq e ⟨he, by rw [sub_self]; exact IsNilpotent.zero⟩
     have hef_mem : e - f ∈ I := Ideal.Quotient.eq.mp hfe.symm
     have hf_eq : f = e₀ := huniq f ⟨hf, hI (e - f) hef_mem⟩
     exact hf_eq.trans he_eq.symm
   · rintro ⟨hab_q, hlift⟩
     refine ((isNCUNCRing_tfae (R := R)).out 3 4).mp fun e he ↦ ?_
-    refine Ring.isUniquelyNilCleanElement_iff.mpr
+    refine PaperLib.Ring.isUniquelyNilCleanElement_iff.mpr
       ⟨e, ⟨he, by rw [sub_self]; exact IsNilpotent.zero⟩, fun f ⟨hf, hef⟩ ↦ ?_⟩
     have hπe : IsIdempotentElem (π e) := he.map π
-    have hπe_unc : Ring.IsUniquelyNilCleanElement (π e) :=
-      hπe.isUniquelyNilCleanElement_iff_mem_center.mpr
+    have hπe_unc : PaperLib.Ring.IsUniquelyNilCleanElement (π e) :=
+      (PaperLib.IsIdempotentElem.isUniquelyNilCleanElement_iff_mem_center hπe).mpr
         (@Ring.IsIdempotentCentral.mem_subring_center (R ⧸ I) _ hab_q (π e) hπe)
-    obtain ⟨ebar₀, _, huniq_q⟩ := Ring.isUniquelyNilCleanElement_iff.mp hπe_unc
+    obtain ⟨ebar₀, _, huniq_q⟩ := PaperLib.Ring.isUniquelyNilCleanElement_iff.mp hπe_unc
     have hπe_eq : π e = ebar₀ := huniq_q (π e) ⟨hπe, by rw [sub_self]; exact IsNilpotent.zero⟩
     have hπsub : π e - π f = π (e - f) := (map_sub π e f).symm
     have hπf_eq : π f = ebar₀ := huniq_q (π f) ⟨hf.map π, hπsub ▸ hef.map π⟩

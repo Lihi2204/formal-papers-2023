@@ -72,7 +72,7 @@ plan $\Pi^U(C, x, y, \varepsilon)$, and the main quantitative convergence-rate t
   `regAdmissibleInterval_affineGen_iff`.
 -/
 
-@[expose] public section
+public section
 
 open Set Filter Topology
 open scoped BigOperators ENNReal Pointwise
@@ -83,7 +83,7 @@ namespace Papers.arxiv_2309_11666
 
 /-- Vector Bregman divergence $D_U(z, w) = \sum_k d_U(z_k, w_k)$ on $\mathbb{R}^K$, valued in
 $[0, \infty]$. -/
-noncomputable def vecBregman (U : ℝ → ℝ) {K : ℕ} (z w : Fin K → ℝ) : ℝ≥0∞ :=
+@[expose] noncomputable def vecBregman (U : ℝ → ℝ) {K : ℕ} (z w : Fin K → ℝ) : ℝ≥0∞ :=
   ∑ k, scalarBregman U (z k) (w k)
 
 /-- Unfolding equation for `vecBregman`. -/
@@ -92,7 +92,7 @@ theorem vecBregman_def (U : ℝ → ℝ) {K : ℕ} (z w : Fin K → ℝ) :
 
 /-- Real-valued vector Bregman divergence $D_U(z, w) = \sum_{k : w_k \neq 0} d_U(z_k, w_k)$ when
 $\mathrm{spt}(z) \subseteq \mathrm{spt}(w)$. -/
-noncomputable def vecBregmanReal (U : ℝ → ℝ) {K : ℕ} (z w : Fin K → ℝ) : ℝ :=
+@[expose] noncomputable def vecBregmanReal (U : ℝ → ℝ) {K : ℕ} (z w : Fin K → ℝ) : ℝ :=
   ∑ k, if w k = 0 then 0 else scalarBregmanReal U (z k) (w k)
 
 /-- Unfolding equation for `vecBregmanReal`. -/
@@ -134,7 +134,8 @@ theorem vecBregman_eq_zero_iff {U : ℝ → ℝ} (hU : IsBregmanGen U) {K : ℕ}
 
 /-- Matrix/plan Bregman divergence $D_U(P, Q) = \sum_{i, j} d_U(P_{ij}, Q_{ij})$, valued in
 $[0, \infty]$. -/
-noncomputable def planBregman (U : ℝ → ℝ) {I J : ℕ} (P Q : Matrix (Fin I) (Fin J) ℝ) : ℝ≥0∞ :=
+@[expose] noncomputable def planBregman (U : ℝ → ℝ) {I J : ℕ}
+    (P Q : Matrix (Fin I) (Fin J) ℝ) : ℝ≥0∞ :=
   ∑ i, ∑ j, scalarBregman U (P i j) (Q i j)
 
 /-- Unfolding equation for `planBregman`. -/
@@ -143,7 +144,8 @@ theorem planBregman_def (U : ℝ → ℝ) {I J : ℕ} (P Q : Matrix (Fin I) (Fin
 
 /-- Real-valued plan Bregman divergence $D_U(P, Q) = \sum_{Q_{ij} \neq 0} d_U(P_{ij}, Q_{ij})$ when
 $\mathrm{spt}(P) \subseteq \mathrm{spt}(Q)$. -/
-noncomputable def planBregmanReal (U : ℝ → ℝ) {I J : ℕ} (P Q : Matrix (Fin I) (Fin J) ℝ) : ℝ :=
+@[expose] noncomputable def planBregmanReal (U : ℝ → ℝ) {I J : ℕ}
+    (P Q : Matrix (Fin I) (Fin J) ℝ) : ℝ :=
   ∑ i, ∑ j, if Q i j = 0 then 0 else scalarBregmanReal U (P i j) (Q i j)
 
 /-- Unfolding equation for `planBregmanReal`. -/
@@ -305,7 +307,8 @@ theorem planBregmanReal_affineGen {U : ℝ → ℝ} (hU : IsBregmanGen U) (l μ�
 
 /-- Real-valued Bregman radius $\mathfrak{D}_U(x, y) := \sup_{\Pi \in \Pi(x, y)} D_U(\Pi,
 x \otimes y)$. -/
-noncomputable def bregmanRadius (U : ℝ → ℝ) {I J : ℕ} (x : Fin I → ℝ) (y : Fin J → ℝ) : ℝ :=
+@[expose] noncomputable def bregmanRadius (U : ℝ → ℝ) {I J : ℕ}
+    (x : Fin I → ℝ) (y : Fin J → ℝ) : ℝ :=
   sSup ((fun P ↦ planBregmanReal U P (prodPlan x y)) '' transportPlans x y)
 
 /-- Unfolding equation for `bregmanRadius`. -/
@@ -387,7 +390,7 @@ theorem bregmanRadius_affineGen {U : ℝ → ℝ} (hU : IsBregmanGen U) {l : ℝ
 
 /-- The Bregman-regularized optimal transport objective
 $\langle C, P \rangle + \varepsilon D_U(P, x \otimes y)$. -/
-noncomputable def regObjective (U : ℝ → ℝ) {I J : ℕ} (C : Matrix (Fin I) (Fin J) ℝ)
+@[expose] noncomputable def regObjective (U : ℝ → ℝ) {I J : ℕ} (C : Matrix (Fin I) (Fin J) ℝ)
     (x : Fin I → ℝ) (y : Fin J → ℝ) (ε : ℝ) (P : Matrix (Fin I) (Fin J) ℝ) : ℝ :=
   transportCost C P + ε * planBregmanReal U P (prodPlan x y)
 
@@ -974,7 +977,7 @@ theorem regPlan_mem_intrinsicInterior_iff_unitDerivZero_eq_bot {U : ℝ → ℝ}
 
 /-- The radius parameter $R_U(x, y) := R_U(\mathfrak{D}_U(x, y)) \in [1/2, 1)$ solving
 $U'(R) - U'(1 - R) = \mathfrak{D}_U(x, y)$. -/
-noncomputable def radiusParam (U : ℝ → ℝ) {I J : ℕ} (x : Fin I → ℝ) (y : Fin J → ℝ) : ℝ :=
+@[expose] noncomputable def radiusParam (U : ℝ → ℝ) {I J : ℕ} (x : Fin I → ℝ) (y : Fin J → ℝ) : ℝ :=
   radiusParamScalar U (bregmanRadius U x y)
 
 /-- Unfolding equation for `radiusParam`. -/
@@ -982,7 +985,8 @@ theorem radiusParam_def (U : ℝ → ℝ) {I J : ℕ} (x : Fin I → ℝ) (y : F
     radiusParam U x y = radiusParamScalar U (bregmanRadius U x y) := rfl
 
 /-- The curvature bound $\nu_U(x, y) := \nu_U(R_U(x, y)) \in \mathbb{R}$. -/
-noncomputable def curvatureBound (U : ℝ → ℝ) {I J : ℕ} (x : Fin I → ℝ) (y : Fin J → ℝ) : ℝ :=
+@[expose] noncomputable def curvatureBound (U : ℝ → ℝ) {I J : ℕ}
+    (x : Fin I → ℝ) (y : Fin J → ℝ) : ℝ :=
   curvatureBoundScalar U (radiusParam U x y)
 
 /-- Unfolding equation for `curvatureBound`. -/
@@ -1004,8 +1008,8 @@ theorem radiusParam_mem_Ioo_and_unitDeriv_le_curvatureBound {U : ℝ → ℝ}
 /-- Admissibility interval for the regularization parameter $\varepsilon$:
 $(0, \Delta_C(x, y) R_U(x, y) / \mathfrak{D}_U(x, y)] \cap
 (0, \Delta_C(x, y) / (\mathfrak{D}_U(x, y) + \nu_U(x, y) - U'(1))]$. -/
-noncomputable def regAdmissibleInterval (U : ℝ → ℝ) {I J : ℕ} (C : Matrix (Fin I) (Fin J) ℝ)
-    (x : Fin I → ℝ) (y : Fin J → ℝ) : Set ℝ :=
+@[expose] noncomputable def regAdmissibleInterval (U : ℝ → ℝ) {I J : ℕ}
+    (C : Matrix (Fin I) (Fin J) ℝ) (x : Fin I → ℝ) (y : Fin J → ℝ) : Set ℝ :=
   Ioc 0 (suboptimalityGap C x y * radiusParam U x y / bregmanRadius U x y) ∩
     Ioc 0 (suboptimalityGap C x y /
       (bregmanRadius U x y + curvatureBound U x y - unitDeriv U 1))

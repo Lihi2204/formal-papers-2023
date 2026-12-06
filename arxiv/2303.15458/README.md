@@ -25,7 +25,7 @@ error/duality analysis, Kozubowski's Mittag-Leffler random variate generator, an
 results in Sections 4.2–4.3 (2D discrete Laplacian spectral decomposition and stiffness ratio,
 fractional Poisson expected jump count in Eq. (38), 2D random walk return probability and variance
 asymptotics, FEM variation-of-constants formula, and higher-order Mittag-Leffler derivatives).
-Sections 4.1, 4.4, the empirical C++/MATLAB/MPI timing and histogram plots in Sections 4.2–4.3,
+Sections 4.1, 4.4, 4.5, the empirical C++/MATLAB/MPI timing and histogram plots in Sections 4.2–4.3,
 and Section 5 (Conclusion) are computational benchmarks or prose discussions without additional
 mathematical theorems.
 
@@ -39,8 +39,6 @@ proved repairs in [Formalization Notes](#formalization-notes).
 
 ## Module Map
 
-- [`Papers/arxiv_2303_15458.lean`](Papers/arxiv_2303_15458/): Top-level umbrella re-exporting
-  all six modules below.
 - [`Papers/arxiv_2303_15458/Defs.lean`](Papers/arxiv_2303_15458/Defs.lean): Mittag-Leffler
   matrix-vector and scalar rate solutions (including direct Caputo ODE verification
   `caputoDeriv_scalarRateSolution`, Eq. (1), and Section 2's Mittag-Leffler definition), Caputo
@@ -92,9 +90,9 @@ proved repairs in [Formalization Notes](#formalization-notes).
 | Section 3.2, Algorithm 1, Eq. (32) (`sections/method.tex:135-178`) | Monte Carlo estimator unbiasedness, variance $\sigma^2/N_p$, standard error $\sigma N_p^{-1/2}$, Chebyshev bound | `integral_mcMean`, `variance_mcMean`, `sqrt_variance_mcMean`, `meas_ge_abs_mcMean_sub_mean_le`, `mittagLefflerMeasure_ne_of_ne_rate` |
 | Section 3.3, Algorithm 2 (`sections/method.tex:180-224`) | Full-vector importance-sampled transpose representation and Algorithm 2 witnesses | `sum_initialStateProb_eq_one`, `fractionalRateSolution_eq_sum_transpose`, `repairedProbRep_eq_sum_transpose`, `exists_transpose_transitionMatrix_not_row_stochastic`, `algorithm2_initial_state_accumulation_witness` |
 | Section 3.4, Eq. (33) (`sections/method.tex:226-235`) | Kozubowski Mittag-Leffler random variate distribution equality, $\alpha = 1$ exponential case, $\alpha > 1$ non-monotonicity | `kozubowskiSample_one`, `stieltjes_integral_mittagLeffler`, `integral_exp_neg_mul_kozubowskiSample`, `map_kozubowskiSample_eq_mittagLefflerMeasure`, `not_antitoneOn_mittagLefflerOne_two_neg` |
-| Section 4.2, Eq. (36) (`sections/results.tex:18-69`) | 2D discrete Laplacian eigenpairs, orthonormal spectral solution, unnormalized witness at $t > 0$, stiffness ratio $r \sim 4 m^2 / \pi^2$ | `diffusionMatrix_mulVec_rawEigenvec`, `fractionalRateSolution_diffusionMatrix_eq_spectral`, `rawEigenvecMatrix_spectral_ne_two`, `stiffnessRatio_eq_cot_sq`, `tendsto_stiffnessRatio_div_asymptotic` |
-| Section 4.2, Eqs. (37)–(42) (`sections/results.tex:97-128`) | Fractional Poisson mean jump count $\bar{n} = m^2 t^\alpha / \Gamma(\alpha + 1)$, 2D walk return probability, $P_0$ asymptotic, digamma sums, `xiApprox` logarithmic asymptotic/witness, and Bernoulli variance scaling | `expectedJumpCount_eq_const_diag`, `expectedJumpCount_diffusionMatrix`, `tendsto_walkReturnProb2D_asymptotic`, `literalReturnFormula_four_ne`, `tendsto_noEventProb_asymptotic`, `sum_inv_add_eq_digamma_sub`, `sum_asympReturnProb_eq_digamma`, `tendsto_xiApproxRepaired_log_asymptotic`, `not_tendsto_xiApproxRepaired_mul_scale_one`, `tendsto_bernoulliOutcomeVariance_xiApprox_asymptotic`, `tendsto_bernoulliOutcomeVariance_noEventProb_asymptotic` |
-| Section 4.3, Eqs. (45)–(47) (`sections/results.tex:176-225`) | Lumped-mass FEM system, repaired Duhamel formula and witness, higher-order Mittag-Leffler derivative series | `fem_lumped_system_iff`, `realLaplaceTransform_repairedFemSolution`, `literalFemSolution_ne_repairedFemSolution_witness`, `hasSum_iteratedDeriv_complex_mittagLefflerOne`, `hasSum_iteratedDeriv_real_mittagLefflerOne` |
+| Section 4.2, Eq. (36) (`sections/results.tex:18-71`) | 2D discrete Laplacian eigenpairs, orthonormal spectral solution, unnormalized witness at $t > 0$, stiffness ratio $r \sim 4 m^2 / \pi^2$ | `diffusionMatrix_mulVec_rawEigenvec`, `fractionalRateSolution_diffusionMatrix_eq_spectral`, `rawEigenvecMatrix_spectral_ne_two`, `stiffnessRatio_eq_cot_sq`, `tendsto_stiffnessRatio_div_asymptotic` |
+| Section 4.2, Eqs. (37)–(42) (`sections/results.tex:99-145`) | Fractional Poisson mean jump count $\bar{n} = m^2 t^\alpha / \Gamma(\alpha + 1)$, 2D walk return probability, $P_0$ asymptotic, digamma sums, `xiApprox` logarithmic asymptotic/witness, and Bernoulli variance scaling | `expectedJumpCount_eq_const_diag`, `expectedJumpCount_diffusionMatrix`, `tendsto_walkReturnProb2D_asymptotic`, `literalReturnFormula_four_ne`, `tendsto_noEventProb_asymptotic`, `sum_inv_add_eq_digamma_sub`, `sum_asympReturnProb_eq_digamma`, `tendsto_xiApproxRepaired_log_asymptotic`, `not_tendsto_xiApproxRepaired_mul_scale_one`, `tendsto_bernoulliOutcomeVariance_xiApprox_asymptotic`, `tendsto_bernoulliOutcomeVariance_noEventProb_asymptotic` |
+| Section 4.3, Eqs. (45)–(47) (`sections/results.tex:178-228`) | Lumped-mass FEM system, repaired Duhamel formula and witness, higher-order Mittag-Leffler derivative series | `fem_lumped_system_iff`, `realLaplaceTransform_repairedFemSolution`, `literalFemSolution_ne_repairedFemSolution_witness`, `hasSum_iteratedDeriv_complex_mittagLefflerOne`, `hasSum_iteratedDeriv_real_mittagLefflerOne` |
 
 ## Formalization Notes
 
@@ -142,7 +140,7 @@ formal discrepancy witnesses and sharp repairs verified under standard Lean axio
      `HasNegDiag A` and `HasNonzeroOffDiag A`), where the literal expectation equals $e^{-2} \ne 1
      = (E_1(\mat{A})\vec{u})_0$. Replacing $r_i$ with $r_i^+ = (\sum_{j=1}^n |m_{ij}|)/|d_i| =
      -r_i$ (`posWeightVec`, matching the nonnegative outcome $\{0, c m^2\}$ in Section 4.2,
-     `sections/results.tex:97`) repairs Theorem 1 completely:
+     `sections/results.tex:99`) repairs Theorem 1 completely:
      `Papers.arxiv_2303_15458.repairedProbRep_eq_fractionalRateSolution` proves equality with
      $E_\alpha(\mat{A} t^\alpha)\vec{u}$ for all $\alpha \in (0, 1]$, all `HasNegDiag A`, all
      $\vec{u}$, and all $t \ge 0$.
@@ -151,21 +149,33 @@ formal discrepancy witnesses and sharp repairs verified under standard Lean axio
      when $\beta = 3 \ne 1$ at $t = 0$ ($1/2 \ne 1$).
 
 3. **Pseudocode index and transpose discrepancies in Algorithms 1 and 2**
-   (Sections 3.2–3.3, `sections/method.tex:151, 153, 199, 201, 203, 206`):
+   (Sections 3.2–3.3, `sections/method.tex:151, 153, 199–201, 203, 206`):
    - *Algorithm 1 (`sections/method.tex:151`) and Algorithm 2 (`sections/method.tex:201`)*: Inside
      the `while` loop, the sojourn time for the newly transitioned state $X_{k+1}$ is sampled from
      $ML_\alpha(d_{X_k})$ before $k$ is incremented (lines 153 and 203) rather than from
      $ML_\alpha(d_{X_{k+1}})$. `Papers.arxiv_2303_15458.mittagLefflerMeasure_ne_of_ne_rate` shows
      that distinct negative diagonal rates $d_0 \ne d_1$ induce distinct Mittag-Leffler probability
      measures.
-   - *Algorithm 2 (`sections/method.tex:199`)*: Selecting the next state from $\mat{Q}^\intercal$
-     assumes $\mat{Q}^\intercal$ is row-stochastic, which fails for general asymmetric $\mat{A}$;
-     the transpose generator $\mat{A}^\intercal$ instead requires its own row-normalized transition
-     matrix $\mat{Q}(\mat{A}^\intercal)$ (equal to $\mat{Q}(\mat{A})^\intercal$ when $\mat{A}$ is
-     symmetric or has constant off-diagonal absolute row sums).
+   - *Algorithm 2 (`sections/method.tex:199–200`)*: Selecting the next state from $\mat{Q}^\intercal$
+     (line 199) assumes $\mat{Q}(\mat{A})^\intercal$ is row-stochastic and equals
+     $\mat{Q}(\mat{A}^\intercal)$, which fails in general—already for symmetric $\mat{A}$ with
+     non-uniform off-diagonal row sums (including the Section 4.2 2D discrete Laplacian for
+     $m \ge 3$) as well as for asymmetric $\mat{A}$. Moreover, line 200 ($\omega = \omega \times
+     r_{X_k} g_{X_k, X_{k+1}}$) uses $\mat{A}$'s weights $r_{X_k}$ and signs $g_{X_k, X_{k+1}}$
+     rather than those of $\mat{A}^\intercal$. In general, the transpose generator $\mat{A}^\intercal$
+     requires all three jump matrices formed from $\mat{A}^\intercal$: $\mat{Q}(\mat{A}^\intercal)$,
+     $\mat{R}^+(\mat{A}^\intercal)$ (column sums of $|\mat{M}|$ divided by $|d_k|$), and
+     $\mat{G}(\mat{A}^\intercal)$ ($g_{X_{k+1}, X_k}$), as done in
+     `Papers.arxiv_2303_15458.repairedProbRep_eq_sum_transpose`. Specifically,
+     `Papers.arxiv_2303_15458.transitionMatrix_transpose_eq_self_of_isSymm` proves
+     $\mat{Q}(\mat{A}^\intercal) = \mat{Q}(\mat{A})$ (not $\mat{Q}(\mat{A})^\intercal$) when
+     $\mat{A}$ is symmetric, and
+     `Papers.arxiv_2303_15458.transitionMatrix_transpose_eq_transpose_of_const_offDiagRowSum` proves
+     $\mat{Q}(\mat{A}^\intercal) = \mat{Q}(\mat{A})^\intercal$ when $\mat{A}$ and $\mat{A}^\intercal$
+     share a common constant off-diagonal absolute row sum $c$.
      `Papers.arxiv_2303_15458.exists_transpose_transitionMatrix_not_row_stochastic` constructs a
      $3 \times 3$ matrix with `HasNegDiag A`, `HasNonzeroOffDiag A`, and `HasNonzeroOffDiag Aᵀ`
-     whose $\mat{Q}^\intercal$ has row-0 sum $2/3 \ne 1$.
+     whose $\mat{Q}(\mat{A})^\intercal$ has row-0 sum $2/3 \ne 1$.
    - *Algorithm 2 accumulation (`sections/method.tex:206`)*: The full-vector estimator must
      accumulate into the terminal state $y_{X_k}$ (as written on line 206 of v6) rather than the
      initial state $y_{X_0}$, which would leave every coordinate $i$ with $u_i = 0$ identically
@@ -178,10 +188,10 @@ formal discrepancy witnesses and sharp repairs verified under standard Lean axio
      `Papers.arxiv_2303_15458.repairedProbRep_eq_sum_transpose`.
 
 4. **Unnormalized eigenvectors in the 2D spectral solution formula**
-   (Section 4.2, Eq. (36), `sections/results.tex:59, 65`):
-   - *Source statement*: Line 59 defines the eigenvectors $v_{(i,j)} = \sin(ix\pi/(m+1))
+   (Section 4.2, Eq. (36), `sections/results.tex:61, 67`):
+   - *Source statement*: Line 61 defines the eigenvectors $v_{(i,j)} = \sin(ix\pi/(m+1))
      \sin(jy\pi/(m+1))$, whose Euclidean norm squared is $(m+1)^2/4$ rather than $1$, and then
-     Eq. (36) (line 65) writes $\hat{u}(t) = \mat{V} E_\alpha(\mat{D} t^\alpha) \mat{V}^\intercal
+     Eq. (36) (line 67) writes $\hat{u}(t) = \mat{V} E_\alpha(\mat{D} t^\alpha) \mat{V}^\intercal
      \hat{u}_0$.
    - *Witness and repair*: `Papers.arxiv_2303_15458.rawEigenvecMatrix_spectral_eq_smul` proves that
      the unnormalized matrix $\mat{V}_{\mathrm{raw}}$ yields $\frac{(m+1)^2}{4} E_\alpha(\mat{A}
@@ -193,30 +203,30 @@ formal discrepancy witnesses and sharp repairs verified under standard Lean axio
      E_\alpha(\mat{A} t^\alpha)\hat{u}_0$.
 
 5. **Discrepancies in the 2D random walk return probability, $P_0$ sign, and digamma-to-$\xi$
-   asymptotic** (Section 4.2, Eqs. (37), (41), (42), `sections/results.tex:100, 109, 122-128`):
-   - *Eq. (37) (`sections/results.tex:100`)*: Writes $h_n = \bigl[\binom{n}{n/2} \frac{1}{2n}\bigr]^2$
+   asymptotic** (Section 4.2, Eqs. (37), (41), (42), `sections/results.tex:102, 126, 139-145`):
+   - *Eq. (37) (`sections/results.tex:102`)*: Writes $h_n = \bigl[\binom{n}{n/2} \frac{1}{2n}\bigr]^2$
      instead of $\bigl[\binom{n}{n/2} \frac{1}{2^n}\bigr]^2$.
      `Papers.arxiv_2303_15458.literalReturnFormula_four_ne` proves the literal formula gives
      $9/16 \ne 9/64$ at $n = 4$, and `Papers.arxiv_2303_15458.one_lt_literalReturnFormula_six`
      proves it exceeds $1$ at $n = 6$. The repaired formula `walkReturnProb2D` satisfies the
      stated asymptotic $h_{2k} \sim \frac{2}{\pi(2k+1)}$
      (`Papers.arxiv_2303_15458.tendsto_walkReturnProb2D_asymptotic`).
-   - *`sections/results.tex:109`*: Writes $P_0 = E_\alpha(m^2 t^\alpha)$ with a positive argument
+   - *`sections/results.tex:126`*: Writes $P_0 = E_\alpha(m^2 t^\alpha)$ with a positive argument
      instead of $E_\alpha(-m^2 t^\alpha)$. `Papers.arxiv_2303_15458.one_lt_mittagLefflerOne_pos_arg`
      proves $E_\alpha(m^2 t^\alpha) > 1$ for all $m \ge 1, t > 0, \alpha > 0$, whereas
      `Papers.arxiv_2303_15458.tendsto_noEventProb_asymptotic` proves the stated asymptotic
      $E_\alpha(-m^2 t^\alpha) \sim [m^2 t^\alpha \Gamma(1 - \alpha)]^{-1}$ as $m \to \infty$ for
      $\alpha \in (0, 1)$.
-   - *Eq. (41) (`sections/results.tex:122`)*: The digamma sum $\sum_{k=1}^N \frac{2}{\pi(2k+1)}$
+   - *Eq. (41) (`sections/results.tex:139`)*: The digamma sum $\sum_{k=1}^N \frac{2}{\pi(2k+1)}$
      evaluates to $\frac{1}{\pi}\bigl[\psi(\frac{3}{2} + N) - \psi(\frac{3}{2})\bigr]$
      (`Papers.arxiv_2303_15458.sum_asympReturnProb_eq_digamma`), whereas Eq. (41) subtracts
      $\psi(\frac{5}{2}) = \psi(\frac{3}{2}) + \frac{2}{3}$
      (`Papers.arxiv_2303_15458.digamma_five_halves_sub_three_halves`).
-   - *Eqs. (41)–(42) (`sections/results.tex:122-128`, digamma-to-$\xi$ logarithmic factor)*: From
+   - *Eqs. (41)–(42) (`sections/results.tex:139-145`, digamma-to-$\xi$ logarithmic factor)*: From
      the digamma approximation in Eq. (41), $\xi_{\mathrm{approx}}(m) = P_0 +
      \frac{P_0}{\pi}\bigl[\psi(\frac{3}{2} + \frac{1}{P_0}) - \psi(\frac{3}{2})\bigr]$ (or with
      $\psi(\frac{5}{2})$), and $P_0 = E_\alpha(-m^2 t^\alpha) \sim [m^2 t^\alpha
-     \Gamma(1-\alpha)]^{-1}$, line 124 claims $\xi \sim [m^2 t^\alpha \Gamma(1-\alpha)]^{-1}$,
+     \Gamma(1-\alpha)]^{-1}$, line 141 claims $\xi \sim [m^2 t^\alpha \Gamma(1-\alpha)]^{-1}$,
      omitting the logarithmic growth $\psi(\frac{3}{2} + P_0^{-1}) \sim 2 \ln m$. Both
      `Papers.arxiv_2303_15458.tendsto_xiApproxRepaired_mul_scale_atTop` /
      `not_tendsto_xiApproxRepaired_mul_scale_one` and
@@ -232,11 +242,11 @@ formal discrepancy witnesses and sharp repairs verified under standard Lean axio
      contribution `noEventProb α t m`.
 
 6. **One-parameter $E_\alpha$ instead of two-parameter $E_{\alpha,\alpha}$ in the inhomogeneous
-   FEM Duhamel integral** (Section 4.3, Eq. (46), `sections/results.tex:186`):
+   FEM Duhamel integral** (Section 4.3, Eq. (46), `sections/results.tex:189`):
    - *Source statement*: Eq. (46) writes the forcing term as
      $\int_0^t (t - s)^{\alpha - 1} E_\alpha(\mat{A}(t - s)^\alpha)\vec{v}\,ds$ instead of
      $\int_0^t (t - s)^{\alpha - 1} E_{\alpha,\alpha}(\mat{A}(t - s)^\alpha)\vec{v}\,ds$.
-     (Note that on line 188 the paper immediately sets $\vec{h} = 0$, so the forcing term vanishes
+     (Note that on line 191 the paper immediately sets $\vec{h} = 0$, so the forcing term vanishes
      for the numerical experiments.)
    - *Witness and repair*: `Papers.arxiv_2303_15458.literalFemSolution_ne_repairedFemSolution_witness`
      proves that at $\alpha = 1/2$, $\mat{A} = 0$, $\vec{u}_0 = 0$, $\vec{v} = (1)$, $t = 1$, the

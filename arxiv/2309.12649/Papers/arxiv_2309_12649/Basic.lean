@@ -66,10 +66,10 @@ In `arXiv:2309.12649v1`:
   `renyiTransProb`, `hasSum_renyiTransProb`, `renyiCondDensity`, `renyiCondMeasure`,
   `renyiCondMeasure_real_Iic`, `renyiCondMeasure_one`, `integral_renyiCondMeasure_real`,
   `renyiState`, `renyiWordState`, `renyiCylinder`.
-- Section 2.2, `Theorem \ref{BBLgen}` (`(2.15)`) and `Corollary \ref{cor.2.6}` (`(2.18)`):
+- Section 2.2, `Theorem 2.5` (`(2.15)`) and `Corollary 2.6` (`(2.18)`):
   `renyiCondMeasure_real_cylinder_inter_preimage_Iio`,
   `renyiCondMeasure_real_cylinder_inter_preimage`.
-- Section 4 (`\label{sect.4}`, lines 782–785): `renyiPastSigma`, `renyiFutureSigma`,
+- Section 4 (lines 782–785): `renyiPastSigma`, `renyiFutureSigma`,
   `measurableSet_renyiPastSigma_iff`, `renyiFutureSigma_eq_comap`.
 
 ## Formalization Notes
@@ -110,6 +110,7 @@ private lemma Iic_one_eq_univ : Set.Iic (1 : I) = Set.univ := by
 
 /-- The Rényi-type continued fraction transformation $R_N : I \to I$, mapping $1 \mapsto 0$ and
 $x \neq 1$ to $(N / (1 - x)) - \lfloor N / (1 - x) \rfloor$. -/
+@[nolint defsWithUnderscore]
 def renyiMap (N : ℕ) (x : I) : I :=
   if x = 1 then 0
   else ⟨(N : ℝ) / (1 - (x : ℝ)) - ⌊(N : ℝ) / (1 - (x : ℝ))⌋,
@@ -153,6 +154,7 @@ theorem iterate_renyiMap_ne_one (N : ℕ) {n : ℕ} (hn : 1 ≤ n) (x : I) :
   exact measurable_fract.comp (measurable_const.div (measurable_const.sub measurable_subtype_coe))
 /-- First incomplete quotient $a_1(x) \in \mathbb{N}_\infty$, equal to $\top$ at $x = 1$ and
 $\lfloor N / (1 - x) \rfloor$ for $x \neq 1$. -/
+@[nolint defsWithUnderscore]
 def renyiDigit₁ (N : ℕ) (x : I) : ℕ∞ :=
   if x = 1 then ⊤ else (⌊(N : ℝ) / (1 - (x : ℝ))⌋₊ : ℕ∞)
 theorem renyiDigit₁_def (N : ℕ) (x : I) :
@@ -163,6 +165,7 @@ theorem renyiDigit₁_of_ne_one (N : ℕ) {x : I} (hx : x ≠ 1) :
 @[simp, grind =] theorem renyiDigit₁_eq_top_iff (N : ℕ) (x : I) : renyiDigit₁ N x = ⊤ ↔ x = 1 := by
   by_cases hx : x = 1 <;> simp [renyiDigit₁, hx]
 /-- Incomplete quotient $a_n(x) = a_1(R_N^{n-1}(x)) \in \mathbb{N}_\infty$ for $1 \le n$. -/
+@[nolint defsWithUnderscore]
 def renyiDigit (N : ℕ) (n : ℕ) (x : I) : ℕ∞ := renyiDigit₁ N ((renyiMap N)^[n - 1] x)
 theorem renyiDigit_def (N : ℕ) (n : ℕ) (x : I) :
     renyiDigit N n x = renyiDigit₁ N ((renyiMap N)^[n - 1] x) := by rfl
@@ -174,6 +177,7 @@ theorem renyiDigit_succ_of_pos (N : ℕ) {n : ℕ} (hn : 1 ≤ n) (x : I) :
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hn
   simp [renyiDigit, Function.iterate_succ_apply]
 /-- Natural-valued $n$-th incomplete quotient $\lfloor N / (1 - R_N^{n-1}(x)) \rfloor_+$. -/
+@[nolint defsWithUnderscore]
 def renyiNatDigit (N : ℕ) (n : ℕ) (x : I) : ℕ :=
   ⌊(N : ℝ) / (1 - ((renyiMap N)^[n - 1] x : ℝ))⌋₊
 theorem renyiNatDigit_def (N : ℕ) (n : ℕ) (x : I) :
@@ -245,12 +249,14 @@ theorem renyiDigit₁_eq_coe_iff {N i : ℕ} (hN : 1 ≤ N) (hi : N ≤ i) (x : 
 /-! ### 2. Inverse Branches and Rényi-Type Continued Fraction Expansion -/
 
 /-- Inverse branch $u_{N, i} : I \to I$ given by $x \mapsto 1 - N / (x + i)$ projected onto $I$. -/
+@[nolint defsWithUnderscore]
 def renyiBranch (N i : ℕ) (x : I) : I :=
   Set.projIcc 0 1 zero_le_one (1 - (N : ℝ) / ((x : ℝ) + (i : ℝ)))
 theorem renyiBranch_def (N i : ℕ) (x : I) :
     renyiBranch N i x = Set.projIcc 0 1 zero_le_one (1 - (N : ℝ) / ((x : ℝ) + (i : ℝ))) := by rfl
 /-- Extended inverse branch on $\mathbb{N}_\infty \times I$, mapping $\top \mapsto 1$ and
 $(i : \mathbb{N}) \mapsto u_{N, i}(x)$. -/
+@[nolint defsWithUnderscore]
 def renyiExtBranch (N : ℕ) (d : ℕ∞) (x : I) : I :=
   match d with | ⊤ => 1 | (i : ℕ) => renyiBranch N i x
 theorem renyiExtBranch_def (N : ℕ) (d : ℕ∞) (x : I) :
@@ -379,6 +385,7 @@ theorem abs_coe_renyiBranch_sub_le {N i : ℕ} (hN : 2 ≤ N) (hi : N ≤ i) (x 
   exact (div_le_div_of_nonneg_left (mul_nonneg hN_pos.le (abs_nonneg _)) (mul_pos hN_pos hN_pos)
     (mul_le_mul hx_den hy_den hN_pos.le hx_pos.le)).trans_eq (by field_simp)
 /-- Finite Rényi continued fraction evaluation folding `w` from right to left onto $z \in I$. -/
+@[nolint defsWithUnderscore]
 def renyiFiniteEval (N : ℕ) (w : List ℕ) (z : I) : I := w.foldr (renyiBranch N) z
 theorem renyiFiniteEval_def (N : ℕ) (w : List ℕ) (z : I) :
     renyiFiniteEval N w z = w.foldr (renyiBranch N) z := by rfl
@@ -409,6 +416,7 @@ theorem abs_coe_renyiFiniteEval_sub_le {N : ℕ} (hN : 2 ≤ N) {w : List ℕ}
     exact (abs_coe_renyiBranch_sub_le hN hw.1 _ _).trans
       ((mul_le_mul_of_nonneg_left (ih hw.2) (by positivity)).trans_eq (by ring))
 /-- Infinite Rényi continued fraction evaluation $[d_0, d_1, d_2, \ldots]_R \in I$. -/
+@[nolint defsWithUnderscore]
 def renyiContFractEval (N : ℕ) (d : ℕ → ℕ) : I :=
   limUnder atTop (fun k ↦ renyiFiniteEval N (List.ofFn (fun j : Fin k ↦ d j)) 0)
 theorem renyiContFractEval_def (N : ℕ) (d : ℕ → ℕ) :
@@ -617,17 +625,20 @@ private instance instNullSingletonWithDensityUnitInterval (g : I → ℝ≥0∞)
   measure_singleton x := by rw [withDensity_apply _ (measurableSet_singleton x)]; simp
 /-- Density $\nu_N(x) = (\log(N / (N - 1)))^{-1} / (x + N - 1)$ of the invariant measure
 $\rho_N$. -/
+@[nolint defsWithUnderscore]
 def renyiDensity (N : ℕ) (x : ℝ) : ℝ :=
   (Real.log ((N : ℝ) / ((N : ℝ) - 1)))⁻¹ / (x + (N : ℝ) - 1)
 theorem renyiDensity_def (N : ℕ) (x : ℝ) :
     renyiDensity N x = (Real.log ((N : ℝ) / ((N : ℝ) - 1)))⁻¹ / (x + (N : ℝ) - 1) := by rfl
 /-- The Gröchenig–Haas invariant measure $\rho_N$ on $I$ with Lebesgue density `renyiDensity N`. -/
+@[nolint defsWithUnderscore]
 def renyiMeasure (N : ℕ) : Measure I :=
   (volume : Measure I).withDensity (fun x : I ↦ ENNReal.ofReal (renyiDensity N (x : ℝ)))
 theorem renyiMeasure_def (N : ℕ) :
     renyiMeasure N = (volume : Measure I).withDensity
       (fun x : I ↦ ENNReal.ofReal (renyiDensity N (x : ℝ))) := by rfl
 /-- Cumulative distribution function $G_N(s) = \rho_N([0, s])$ of `renyiMeasure N`. -/
+@[nolint defsWithUnderscore]
 def renyiCDF (N : ℕ) (s : I) : ℝ := (renyiMeasure N).real (Set.Iic s)
 theorem renyiCDF_def (N : ℕ) (s : I) : renyiCDF N s = (renyiMeasure N).real (Set.Iic s) := by rfl
 /-- `renyiMeasure N` is atomless (`NullSingletonClass`) for all $N \in \mathbb{N}$. -/
@@ -808,6 +819,7 @@ theorem measurePreserving_renyiMap {N : ℕ} (hN : 2 ≤ N) :
       Iic_eq_Icc_zero s, renyiMeasure_Icc_eq hN 0 s (zero_le_I s)]
     simp [c, g]
 /-- Transition probability weight $P_{N, i}(x) = (x + N - 1) / ((x + i)(x + i - 1))$. -/
+@[nolint defsWithUnderscore]
 def renyiTransProb (N i : ℕ) (x : ℝ) : ℝ :=
   (x + (N : ℝ) - 1) / ((x + (i : ℝ)) * (x + (i : ℝ) - 1))
 theorem renyiTransProb_def (N i : ℕ) (x : ℝ) :
@@ -847,6 +859,7 @@ theorem hasSum_renyiTransProb {N : ℕ} (hN : 2 ≤ N) {s : ℝ} (hs : 0 ≤ s) 
 @[simp] theorem tsum_renyiTransProb {N : ℕ} (hN : 2 ≤ N) {s : ℝ} (hs : 0 ≤ s) :
     (∑' k : ℕ, renyiTransProb N (N + k) s) = 1 := (hasSum_renyiTransProb hN hs).tsum_eq
 /-- Conditional Doeblin density $h^t_N(x) = N(N - 1 + t) / (N - (1 - x)(1 - t))^2$. -/
+@[nolint defsWithUnderscore]
 def renyiCondDensity (N : ℕ) (t x : ℝ) : ℝ :=
   (N : ℝ) * ((N : ℝ) - 1 + t) / ((N : ℝ) - (1 - x) * (1 - t)) ^ 2
 theorem renyiCondDensity_def (N : ℕ) (t x : ℝ) :
@@ -854,6 +867,7 @@ theorem renyiCondDensity_def (N : ℕ) (t x : ℝ) :
       (N : ℝ) * ((N : ℝ) - 1 + t) / ((N : ℝ) - (1 - x) * (1 - t)) ^ 2 := by rfl
 /-- Doeblin conditional probability measure $\rho^t_N$ on $I$ with density
 `renyiCondDensity N t`. -/
+@[nolint defsWithUnderscore]
 def renyiCondMeasure (N : ℕ) (t : I) : Measure I :=
   (volume : Measure I).withDensity
     (fun x : I ↦ ENNReal.ofReal (renyiCondDensity N (t : ℝ) (x : ℝ)))
@@ -1023,6 +1037,7 @@ theorem integral_renyiCondMeasure_real {N : ℕ} (hN : 2 ≤ N) {E : Set I} (hE 
 /-! ### 4. Markov States, Fundamental Cylinders, and Brodén–Borel–Lévy Identity -/
 
 /-- Markov state sequence $s^t_{N, n} : I \to I$ starting at $t$ via $u_{N, a_{n+1}}$. -/
+@[nolint defsWithUnderscore]
 def renyiState (N : ℕ) (t : I) : ℕ → I → I
   | 0 => fun _ ↦ t
   | n + 1 => fun x ↦ renyiExtBranch N (renyiDigit N (n + 1) x) (renyiState N t n x)
@@ -1050,6 +1065,7 @@ theorem coe_renyiState_succ_of_ne_one {N : ℕ} (hN : 1 ≤ N) (t : I) (n : ℕ)
   | succ n ih =>
     exact (measurable_renyiExtBranch N).comp ((measurable_renyiDigit N (n + 1)).prodMk ih)
 /-- Deterministic state `renyiWordState N t w` folding a finite word `w` onto $t \in I$. -/
+@[nolint defsWithUnderscore]
 def renyiWordState (N : ℕ) (t : I) {n : ℕ} (w : Fin n → ℕ) : I :=
   (List.ofFn w).foldl (fun s d ↦ renyiBranch N d s) t
 theorem renyiWordState_def (N : ℕ) (t : I) {n : ℕ} (w : Fin n → ℕ) :
@@ -1067,6 +1083,7 @@ theorem renyiWordState_eq_renyiFiniteEval_reverse (N : ℕ) (t : I) {n : ℕ} (w
     renyiWordState N t w = renyiFiniteEval N (List.ofFn w).reverse t := by
   rw [renyiWordState, renyiFiniteEval, ← List.foldr_reverse]
 /-- The $n$-th order Rényi cylinder $I(w) = \{x \in I \mid \forall k,\, a_{k+1}(x) = w_k\}$. -/
+@[nolint defsWithUnderscore]
 def renyiCylinder (N : ℕ) {n : ℕ} (w : Fin n → ℕ) : Set I :=
   {x : I | ∀ k : Fin n, renyiDigit N (k.1 + 1) x = (w k : ℕ∞)}
 theorem renyiCylinder_def (N : ℕ) {n : ℕ} (w : Fin n → ℕ) :
@@ -1352,13 +1369,15 @@ theorem renyiCondMeasure_real_cylinder_inter_preimage_Iic {N n : ℕ} (hN : 2 �
 /-! ### 5. Past and Future $\sigma$-Algebras -/
 
 /-- The past $\sigma$-algebra $\mathcal{B}^k_1 = \sigma(a_1, \ldots, a_k)$ on $I$. -/
-@[instance_reducible] def renyiPastSigma (N k : ℕ) : MeasurableSpace I :=
+@[instance_reducible, nolint defsWithUnderscore]
+def renyiPastSigma (N k : ℕ) : MeasurableSpace I :=
   ⨆ j : Fin k, MeasurableSpace.comap (renyiDigit N (j.1 + 1)) inferInstance
 theorem renyiPastSigma_def (N k : ℕ) :
     renyiPastSigma N k =
       ⨆ j : Fin k, MeasurableSpace.comap (renyiDigit N (j.1 + 1)) inferInstance := by rfl
 /-- The future $\sigma$-algebra $\mathcal{B}^\infty_k = \sigma(a_k, a_{k+1}, \ldots)$ on $I$. -/
-@[instance_reducible] def renyiFutureSigma (N k : ℕ) : MeasurableSpace I :=
+@[instance_reducible, nolint defsWithUnderscore]
+def renyiFutureSigma (N k : ℕ) : MeasurableSpace I :=
   ⨆ m : ℕ, MeasurableSpace.comap (renyiDigit N (k + m)) inferInstance
 theorem renyiFutureSigma_def (N k : ℕ) :
     renyiFutureSigma N k =

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jan Krajíček, "Extended Nullstellensatz
-   proof systems", arXiv:2301.10617v1, https://arxiv.org/abs/2301.10617, DOI:
+   proof systems", arXiv:2301.10617v3, https://arxiv.org/abs/2301.10617, DOI:
    https://doi.org/10.1090/proc/16709. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -10,40 +10,45 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2301_10617.BinaryTreePebbling
+public import PaperLib.Logic.ProofComplexity.ExtendedNullstellensatz
+public import Mathlib.Analysis.Complex.Exponential
 
+import Papers.arxiv_2301_10617.BinaryTreePebbling
 import Mathlib.Data.ZMod.Basic
 import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
-# Full Separation for Corollary `21.1.23a` (`|\mathcal{E}| < e^{h/p}` Necessity)
+# Full Separation for Corollary 2.6 (`|\mathcal{E}| < e^{h/p}` Necessity)
 
 This module proves that the extra size hypothesis $|\mathcal{E}| < e^{h / p}$ in Corollary
-`\label{21.1.23a}` (`ens_to_uens_simulation` in `Systems.lean`) is genuinely required not merely to
+2.6 (`ens_to_uens_simulation` in `Systems.lean`) is genuinely required not merely to
 preserve the extension-polynomial count, but for **existence** of any fixed-accuracy `UENS`
 refutation of degree $O(p d)$ over $\mathbb{F}_2$:
 
-- Using the complete binary tree implication system `binF 62` (`BinaryTreePebbling.lean`),
-  constructs an explicit accuracy-$1$, degree-$\le 6$ `ENS` refutation (`extCard \ge 2 \ge
-  e^{1/2}`), while `uens_h1_to_ns_two_deg` and `patersonHewittDesign 62 60` rule out any `UENS`
-  refutation of `binF 62` of accuracy $1$ and degree $\le (2 + 3) \cdot \mathrm{pf.degree}$.
+- Using the complete binary tree implication system `binF H` (`BinaryTreePebbling.lean`),
+  constructs an explicit accuracy-$1$, degree-$\le 6$ `ENS` refutation (`extCard ≥ 2 ≥
+  e^{1/2}`), while `uens_h1_to_ns_two_deg` and `patersonHewittDesign` rule out any `UENS`
+  refutation of `binF 62` of accuracy $1$ and degree $\le (2 + 3) \cdot \mathrm{pf.degree}$
+  (and in fact any constant multiple $C \cdot \mathrm{pf.degree}$).
 
 ## Main declarations
 
 - `Papers.arxiv_2301_10617.errata_ens_to_uens_requires_card_bound`.
+- `Papers.arxiv_2301_10617.errata_ens_to_uens_requires_card_bound_all_const`.
 
 ## Source correspondence
 
-- `main.tex` (Corollary `\label{21.1.23a}`, lines 347–351):
+- `main.tex` (Corollary 2.6, `main.tex:358–362`):
   complements `errata_ens_to_uens_hcard_obstruction` in `Systems.lean`.
 
 ## Formalization Notes
 
-- **Corollary `\label{21.1.23a}`** (`arXiv:2301.10617v1`, lines 347–351): fixed-accuracy
+- **Corollary 2.6** (`arXiv:2301.10617v3`, `main.tex:358–362`): fixed-accuracy
   simulation from `ENS` to `UENS` at degree $O(p d)$ fails without $|\mathcal{E}| < e^{h / p}$
-  (`errata_ens_to_uens_requires_card_bound`).
+  (`errata_ens_to_uens_requires_card_bound`,
+  `errata_ens_to_uens_requires_card_bound_all_const`).
 -/
 
 public section
@@ -1029,7 +1034,7 @@ private lemma binENS_exists {H : ℕ} (hH : 1 ≤ H) :
     rw [hacc1]; norm_num; exact hexp_le2
   exact ⟨Fin K × Fin K, pf, rfl, hdeg6, hexp_acc⟩
 
-/-- Full obstruction for Corollary `\label{21.1.23a}` (`arXiv:2301.10617v1`, lines 347–351):
+/-- Full obstruction for Corollary 2.6 (`arXiv:2301.10617v3`, `main.tex:358–362`):
 without the size hypothesis $|\mathcal{E}| < e^{h / p}$, fixed-accuracy `UENS` simulation of
 degree $O(p d)$ fails altogether. Over $\mathbb{F}_2$, the binary-tree implication system `binF 62`
 contains all Boolean axioms and admits an accuracy-$1$, degree-$\le 6$ `ENSRefutation` `pf` (with
@@ -1061,6 +1066,46 @@ theorem errata_ens_to_uens_requires_card_bound :
     refine Finset.sum_eq_zero fun f hf ↦ ?_
     rw [mul_comm]
     have hdeg' : (f * ref.coeff f).totalDegree ≤ 60 := by
+      rw [mul_comm]; exact hdeg_each f hf
+    exact ω.eval_mul_of_mem hf (ref.coeff f) hdeg'
+  rw [heval0] at heval1
+  exact zero_ne_one heval1
+
+/-- Asymptotic obstruction for Corollary 2.6 (`arXiv:2301.10617v3`, `main.tex:358–362`):
+for **every** constant `C : ℕ`, there is a Boolean-axiom system over $\mathbb{F}_2$ admitting an
+accuracy-$1$, degree-$\le 6$ `ENSRefutation` `pf` (with $e^{1/2} \le |\mathcal{E}|$) such that
+every accuracy-$1$ `UENSRefutation` `pf'` has `C * pf.degree < pf'.degree`. -/
+theorem errata_ens_to_uens_requires_card_bound_all_const (C : ℕ) :
+    ∃ (σ : Type) (F : Finset (MvPolynomial σ (ZMod 2)))
+      (τ : Type) (pf : ENSRefutation 2 τ F),
+      HasBooleanAxioms F ∧ pf.accuracy = 1 ∧ pf.degree ≤ 6 ∧
+      Real.exp ((pf.accuracy : ℝ) / 2) ≤ (pf.extCard : ℝ) ∧
+      ∀ {τ' : Type*} (pf' : UENSRefutation 2 τ' F),
+        pf'.accuracy = pf.accuracy → C * pf.degree < pf'.degree := by
+  let H := 12 * C + 2
+  obtain ⟨τ, pf, hacc1, hdeg6, hexp⟩ := binENS_exists (by omega : 1 ≤ H)
+  refine ⟨BinNode H, binF H, τ, pf, binF_hasBooleanAxioms H, hacc1, hdeg6, hexp, ?_⟩
+  intro τ' pf' hacc'
+  by_contra hle
+  push Not at hle
+  obtain ⟨ref, href_deg⟩ :=
+    uens_h1_to_ns_two_deg (binF_hasBooleanAxioms H) pf' (hacc'.trans hacc1)
+  have hmul_le : 2 * (C * pf.degree) ≤ 12 * C := by
+    calc 2 * (C * pf.degree) = C * (2 * pf.degree) := by ring
+      _ ≤ C * (2 * 6) := Nat.mul_le_mul_left C (by omega)
+      _ = 12 * C := by ring
+  have href_deg' : ref.degree ≤ 12 * C := href_deg.trans (by omega)
+  let ω : Design (ZMod 2) (binF H) (12 * C) :=
+    patersonHewittDesign H (12 * C) (by dsimp only [H]; omega)
+  have hdeg_each : ∀ f ∈ binF H, (ref.coeff f * f).totalDegree ≤ 12 * C := fun f hf ↦
+    (ref.totalDegree_coeff_mul_le hf).trans href_deg'
+  have heval1 : ω.eval (∑ f ∈ binF H, ref.coeff f * f) = 1 := by
+    rw [ref.sum_eq_one, ω.eval_one]
+  rw [ω.eval_sum (binF H) _ hdeg_each] at heval1
+  have heval0 : ∑ f ∈ binF H, ω.eval (ref.coeff f * f) = 0 := by
+    refine Finset.sum_eq_zero fun f hf ↦ ?_
+    rw [mul_comm (ref.coeff f) f]
+    have hdeg' : (f * ref.coeff f).totalDegree ≤ 12 * C := by
       rw [mul_comm]; exact hdeg_each f hf
     exact ω.eval_mul_of_mem hf (ref.coeff f) hdeg'
   rw [heval0] at heval1

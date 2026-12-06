@@ -24,7 +24,7 @@ import Mathlib.Topology.MetricSpace.Pseudo.Lemmas
 
 Formalizes Sections 2.2, 2.3, and 2.4 of Khimshiashvili and Siersma (*"Hooke and Coulomb Energy of
 Tripod Spiders"*, `arXiv:2301.09314v1`): Lemma 1 (boundary-circle extrema), Proposition 1
-(`maxDiscWorkspace`), Proposition 2 (`\label{p:3holes}` on `threeHoleWorkspace`), Remark 1
+(`maxDiscWorkspace`), Proposition 2 (on `threeHoleWorkspace`), Remark 1
 (negative gradient trajectories, conflict rays, and visibility points), weighted extensions, and a
 rational witness.
 
@@ -1072,7 +1072,8 @@ theorem prop2_threeHoleWorkspace
       fderiv ℝ (hookeEnergy A B C) N u < 0 ∧
       ∃ δ > 0, ∀ x ∈ Metric.ball N δ ∩ W₂, ∀ t ∈ Set.Ioo (0 : ℝ) δ,
         x + t • u ∈ W₂ ∧ hookeEnergy A B C (x + t • u) < hookeEnergy A B C x) := by
-  have h := prop2_weighted_threeHoleWorkspace (α := 1) (β := 1) (γ := 1) (by norm_num) (by simpa)
+  have h := prop2_weighted_threeHoleWorkspace (α := 1) (β := 1) (γ := 1) (by norm_num)
+    (by simpa using hH)
   simp_rw [weighted_one_fun, weightedBarycenter_one] at h; exact h
 
 /-! ### Section 5: Remark 1 — Gradient Flow, Conflict Rays & Visibility Points -/

@@ -61,13 +61,13 @@ convergence constants from `arXiv:2308.00522v1`.
   `Papers.arxiv_2308_00522.AdaptiveState`, `Papers.arxiv_2308_00522.FedLADAParams`,
   `Papers.arxiv_2308_00522.FedLADALocalState`, `Papers.arxiv_2308_00522.FedLADAGlobalState`.
 - **Convergence constants (`src/convergence_analysis.tex:42-50`)**:
-  `Papers.arxiv_2308_00522.constC`, `Papers.arxiv_2308_00522.constC_eff`,
+  `Papers.arxiv_2308_00522.constC`, `Papers.arxiv_2308_00522.constCEff`,
   `Papers.arxiv_2308_00522.constC1`, `Papers.arxiv_2308_00522.constC2`,
-  `Papers.arxiv_2308_00522.constC2_repaired`, `Papers.arxiv_2308_00522.constC3`,
+  `Papers.arxiv_2308_00522.constC2Repaired`, `Papers.arxiv_2308_00522.constC3`,
   `Papers.arxiv_2308_00522.constSigmaSq`, `Papers.arxiv_2308_00522.partialRatio`,
-  `Papers.arxiv_2308_00522.constGc`, `Papers.arxiv_2308_00522.constGc_appendix`,
-  `Papers.arxiv_2308_00522.constGc_repaired`, `Papers.arxiv_2308_00522.constPsi_stated`,
-  `Papers.arxiv_2308_00522.constPsi_repaired`, `Papers.arxiv_2308_00522.constPsi_partial`.
+  `Papers.arxiv_2308_00522.constGc`, `Papers.arxiv_2308_00522.constGcAppendix`,
+  `Papers.arxiv_2308_00522.constGcRepaired`, `Papers.arxiv_2308_00522.constPsiStated`,
+  `Papers.arxiv_2308_00522.constPsiRepaired`, `Papers.arxiv_2308_00522.constPsiPartial`.
 
 ## Source correspondence
 
@@ -84,11 +84,11 @@ convergence constants from `arXiv:2308.00522v1`.
 ## Formalization Notes
 
 See `README.md#formalization-notes` for the comparison between `constC2` / `constGc` /
-`constPsi_stated` (`src/convergence_analysis.tex:46-50`, `src/appendix.tex:364, 371, 453`),
-`constC2_repaired` / `constGc_repaired` / `constPsi_repaired`, and `constPsi_partial`.
+`constPsiStated` (`src/convergence_analysis.tex:46-50`, `src/appendix.tex:364, 371, 453`),
+`constC2Repaired` / `constGcRepaired` / `constPsiRepaired`, and `constPsiPartial`.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Set
 open scoped BigOperators InnerProductSpace
@@ -104,6 +104,7 @@ section VectorOps
 variable {d : ℕ}
 
 /-- Coordinatewise (Hadamard) product `x ⊙ y` on `EuclideanSpace ℝ (Fin d)`. -/
+@[expose]
 def hadamard (x y : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
   (WithLp.equiv 2 (Fin d → ℝ)).symm fun j ↦ x j * y j
 
@@ -173,6 +174,7 @@ theorem sum_hadamard {ι : Type*} (s : Finset ι) (f : ι → EuclideanSpace ℝ
   simp [Finset.sum_mul]
 
 /-- Coordinatewise division `x / y` on `EuclideanSpace ℝ (Fin d)`. -/
+@[expose]
 def vecDiv (x y : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
   (WithLp.equiv 2 (Fin d → ℝ)).symm fun j ↦ x j / y j
 
@@ -185,6 +187,7 @@ theorem vecDiv_apply (x y : EuclideanSpace ℝ (Fin d)) (j : Fin d) :
     vecDiv x y j = x j / y j := rfl
 
 /-- Coordinatewise square `x ⊙ x` on `EuclideanSpace ℝ (Fin d)`. -/
+@[expose]
 def vecSq (x : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
   hadamard x x
 
@@ -202,6 +205,7 @@ theorem vecSq_apply_nonneg (x : EuclideanSpace ℝ (Fin d)) (j : Fin d) :
   mul_self_nonneg (x j)
 
 /-- Coordinatewise square root `√x` on `EuclideanSpace ℝ (Fin d)`. -/
+@[expose]
 def vecSqrt (x : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
   (WithLp.equiv 2 (Fin d → ℝ)).symm fun j ↦ Real.sqrt (x j)
 
@@ -225,6 +229,7 @@ theorem hadamard_vecSqrt_self {v : EuclideanSpace ℝ (Fin d)} (hv : ∀ j, 0 �
   simp [Real.mul_self_sqrt (hv j)]
 
 /-- Coordinatewise maximum `max(x, y)` on `EuclideanSpace ℝ (Fin d)`. -/
+@[expose]
 def vecMax (x y : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
   (WithLp.equiv 2 (Fin d → ℝ)).symm fun j ↦ max (x j) (y j)
 
@@ -247,6 +252,7 @@ theorem le_vecMax_right (x y : EuclideanSpace ℝ (Fin d)) (j : Fin d) :
   le_max_right (x j) (y j)
 
 /-- Coordinatewise reciprocal square root `ϑ(v̂) = 1 / √v̂` on `EuclideanSpace ℝ (Fin d)`. -/
+@[expose]
 def invSqrt (v : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
   (WithLp.equiv 2 (Fin d → ℝ)).symm fun j ↦ 1 / Real.sqrt (v j)
 
@@ -272,6 +278,7 @@ theorem vecDiv_vecSqrt_eq_hadamard_invSqrt (m v : EuclideanSpace ℝ (Fin d)) :
   ring
 
 /-- Constant vector `(c, c, ..., c)` in `EuclideanSpace ℝ (Fin d)`. -/
+@[expose]
 def constVec (d : ℕ) (c : ℝ) : EuclideanSpace ℝ (Fin d) :=
   (WithLp.equiv 2 (Fin d → ℝ)).symm fun _ ↦ c
 
@@ -290,6 +297,7 @@ theorem constVec_zero (d : ℕ) :
 
 /-- The `ℓ_∞` (supremum) norm `‖x‖_∞ = max_j |x_j|` on `EuclideanSpace ℝ (Fin d)`, defined as the
 canonical `Pi` supremum norm of the underlying coordinate function `Fin d → ℝ`. -/
+@[expose]
 def linfNorm (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   ‖WithLp.equiv 2 (Fin d → ℝ) x‖
 
@@ -399,14 +407,15 @@ theorem norm_sq_le_dim_mul_linfNorm_sq (x : EuclideanSpace ℝ (Fin d)) :
 
 end VectorOps
 
-/-! ### Finite-sum federated optimization setup (`\label{core-problem}`, `src/method.tex:33-38`) -/
+/-! ### Finite-sum federated optimization setup (Eq. (1), `src/method.tex:33-38`) -/
 
 section FiniteSumProblem
 
 variable {m d : ℕ}
 
-/-- The finite-sum global objective function (`\label{core-problem}`, `src/method.tex:35`):
+/-- The finite-sum global objective function (Eq. (1), `src/method.tex:34-37`):
 `F(x) = (1 / m) * ∑_{i=1}^m F_i(x)`. -/
+@[expose]
 def globalObj (F : Fin m → EuclideanSpace ℝ (Fin d) → ℝ)
     (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   (1 / (m : ℝ)) * ∑ i : Fin m, F i x
@@ -418,6 +427,7 @@ theorem globalObj_def (F : Fin m → EuclideanSpace ℝ (Fin d) → ℝ)
 
 /-- The finite-sum global gradient field:
 `∇F(x) = (1 / m) • ∑_{i=1}^m ∇F_i(x)`. -/
+@[expose]
 def globalGrad (gradF : Fin m → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (x : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
   (1 / (m : ℝ)) • ∑ i : Fin m, gradF i x
@@ -455,6 +465,7 @@ theorem globalGrad_const (hm : 0 < m)
 
 /-- Server average `Average_{i ∈ S^t}(u_i)` over the sampled active client set `S^t`
 (`src/method.tex:21, 62, 130-131`). -/
+@[expose]
 def serverAverage (S_t : Finset (Fin m))
     (vec : Fin m → EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
   (1 / (S_t.card : ℝ)) • ∑ i ∈ S_t, vec i
@@ -556,10 +567,10 @@ section ActivationsAndCorrections
 
 variable {d : ℕ}
 
-/-- Smooth GeLU cubic-tanh approximation from Table 3 (`\label{activation}`,
-`src/appendix.tex:59`):
+/-- Smooth GeLU cubic-tanh approximation from Table 3 (`src/appendix.tex:59`):
 `GeLU(w) = (w / 2) * (1 + tanh(√(2 / π) * (w + 0.044715 * w^3)))`,
 where `tanh(u) = sinh(u) / cosh(u)`. -/
+@[expose]
 def geluApprox (w : ℝ) : ℝ :=
   let u := Real.sqrt (2 / Real.pi) * (w + (44715 / 1000000 : ℝ) * w ^ 3)
   (w / 2) * (1 + Real.sinh u / Real.cosh u)
@@ -578,9 +589,10 @@ theorem geluApprox_def (w : ℝ) :
 theorem geluApprox_zero : geluApprox 0 = 0 := by
   simp [geluApprox_def]
 
-/-- Smooth SMU activation from Table 3 (`\label{activation}`, `src/appendix.tex:60`) using the
+/-- Smooth SMU activation from Table 3 (`src/appendix.tex:60`) using the
 canonical error function `TauCeti.Real.erf`:
 `SMU(x) = (1 / 2) * (x + x * erf(μ * x))`. -/
+@[expose]
 def smuActivation (μ x : ℝ) : ℝ :=
   (1 / 2 : ℝ) * (x + x * TauCeti.Real.erf (μ * x))
 
@@ -593,9 +605,10 @@ theorem smuActivation_zero (μ : ℝ) :
     smuActivation μ 0 = 0 := by
   simp [smuActivation_def]
 
-/-- SCAFFOLD variance-reduced local gradient correction (`\label{scaffold}`,
+/-- SCAFFOLD variance-reduced local gradient correction (Eq. (22),
 `src/appendix.tex:652-655`):
 `g_correct = g_{i,τ}^t + g_a^t - g̅_i^{t-1}`. -/
+@[expose]
 def scaffoldCorrection (gLocal gGlobal gPrevLocal : EuclideanSpace ℝ (Fin d)) :
     EuclideanSpace ℝ (Fin d) :=
   gLocal + gGlobal - gPrevLocal
@@ -604,8 +617,9 @@ def scaffoldCorrection (gLocal gGlobal gPrevLocal : EuclideanSpace ℝ (Fin d)) 
 theorem scaffoldCorrection_def (gLocal gGlobal gPrevLocal : EuclideanSpace ℝ (Fin d)) :
     scaffoldCorrection gLocal gGlobal gPrevLocal = gLocal + gGlobal - gPrevLocal := rfl
 
-/-- FedLADA locally amended update direction (`\label{amended}`, `src/appendix.tex:658-661`):
+/-- FedLADA locally amended update direction (Eq. (23), `src/appendix.tex:658-661`):
 `g_correct = α • g_{i,τ}^t + (1 - α) • g_a^t`. -/
+@[expose]
 def fedLADACorrection (α : ℝ) (gLocal gGlobal : EuclideanSpace ℝ (Fin d)) :
     EuclideanSpace ℝ (Fin d) :=
   α • gLocal + (1 - α) • gGlobal
@@ -614,7 +628,7 @@ def fedLADACorrection (α : ℝ) (gLocal gGlobal : EuclideanSpace ℝ (Fin d)) :
 theorem fedLADACorrection_def (α : ℝ) (gLocal gGlobal : EuclideanSpace ℝ (Fin d)) :
     fedLADACorrection α gLocal gGlobal = α • gLocal + (1 - α) • gGlobal := rfl
 
-/-- Equivalent residual form of `fedLADACorrection` (`\label{amended}`, `src/appendix.tex:660`):
+/-- Equivalent residual form of `fedLADACorrection` (Eq. (23), `src/appendix.tex:660`):
 `α • g_{i,τ}^t + (1 - α) • g_a^t = g_{i,τ}^t + (1 - α) • (g_a^t - g_{i,τ}^t)`. -/
 theorem fedLADACorrection_eq_add_one_sub_smul (α : ℝ)
     (gLocal gGlobal : EuclideanSpace ℝ (Fin d)) :
@@ -629,9 +643,10 @@ theorem fedLADACorrection_one (gLocal gGlobal : EuclideanSpace ℝ (Fin d)) :
     fedLADACorrection 1 gLocal gGlobal = gLocal := by
   simp [fedLADACorrection_def]
 
-/-- Scaled-coefficient SCAFFOLD gradient correction (`\label{add_alpha}`,
+/-- Scaled-coefficient SCAFFOLD gradient correction (Eq. (26),
 `src/appendix.tex:701-704`):
 `g_correct = g_{i,τ}^t + α • (g_a^t - g̅_i^{t-1})`. -/
+@[expose]
 def scaledScaffoldCorrection (α : ℝ) (gLocal gGlobal gPrevLocal : EuclideanSpace ℝ (Fin d)) :
     EuclideanSpace ℝ (Fin d) :=
   gLocal + α • (gGlobal - gPrevLocal)
@@ -656,7 +671,7 @@ theorem scaledScaffoldCorrection_one (gLocal gGlobal gPrevLocal : EuclideanSpace
       scaffoldCorrection gLocal gGlobal gPrevLocal := by
   rw [scaledScaffoldCorrection_def, scaffoldCorrection_def, one_smul, add_sub_assoc]
 
-/-- Exact two-round similarity equivalence for SCAFFOLD (`\label{scaffold_condition}`,
+/-- Exact two-round similarity equivalence for SCAFFOLD (Eqs. (24)–(25),
 `src/appendix.tex:664-671`):
 `g_a^{t+1} - g̅_i^t = g_a^t - g̅_i^{t-1} ↔ g_a^{t+1} - g_a^t = g̅_i^t - g̅_i^{t-1}`. -/
 theorem scaffold_similarity_iff (gGlobalNext gGlobal gLocalCurr gLocalPrev :
@@ -688,7 +703,7 @@ theorem hasGradientAt_globalObj
   rw [hasGradientAt_iff_hasFDerivAt, globalGrad_def, map_smul, map_sum]
   exact (HasFDerivAt.fun_sum fun i _ ↦ (hGrad i).hasFDerivAt).const_smul (1 / (m : ℝ))
 
-/-- Smoothness assumption (`\label{smoothness}`, `src/convergence_analysis.tex:4-7`):
+/-- Smoothness assumption (Assumption 3.1, `src/convergence_analysis.tex:4-7`):
 each local objective `F_i` is differentiable with gradient `∇F_i = gradF_loc i` and is
 $L$-smooth (`‖∇F_i(x) - ∇F_i(y)‖ ≤ L * ‖x - y‖` for all `x, y ∈ ℝ^d`). -/
 structure AssumptionSmoothness
@@ -753,7 +768,7 @@ theorem AssumptionSmoothness.global_descent_le
       globalObj F_loc x + ⟪globalGrad gradF_loc x, y - x⟫ + L / 2 * ‖y - x‖ ^ 2 :=
   (h.hasLipschitzGrad_globalObj hm).apply_le_add_inner_add_div_norm_sq x y
 
-/-- Unbiasedness and bounded local variance assumption (`\label{bounded_stochastic_gradient_I}`,
+/-- Unbiasedness and bounded local variance assumption (Assumption 3.2,
 `src/convergence_analysis.tex:8-11`):
 on a probability space `(Ω, μ)`, the jointly measurable mini-batch stochastic gradient
 estimator `g_est i x` is an unbiased estimator of `gradF_loc i x` with variance bounded by
@@ -779,7 +794,7 @@ structure AssumptionBoundedStochGrad1
   variance_le : ∀ (i : Fin m) (x : EuclideanSpace ℝ (Fin d)),
     ∫ ω, ‖g_est i x ω - gradF_loc i x‖ ^ 2 ∂μ ≤ σ_l ^ 2
 
-/-- Coordinatewise bounded gradient assumption (`\label{bounded_stochastic_gradient_II}`,
+/-- Coordinatewise bounded gradient assumption (Assumption 3.3,
 `src/convergence_analysis.tex:12-15, 21`):
 each coordinate of the stochastic gradient and local gradient is bounded by `G_g` in `ℓ_∞` norm:
 `‖g_i(x, ε_i)‖_∞ ≤ G_g` and `‖∇F_i(x)‖_∞ ≤ G_g`. -/
@@ -809,7 +824,7 @@ theorem AssumptionBoundedStochGrad2.globalGrad_bounds
       ‖globalGrad gradF_loc x‖ ^ 2 ≤ (d : ℝ) * G_g ^ 2 :=
   linfNorm_globalGrad_le hm fun i ↦ h.local_linf_le i x
 
-/-- Bounded gradient heterogeneity assumption (`\label{bounded_heterogeneity}`,
+/-- Bounded gradient heterogeneity assumption (Assumption 3.4,
 `src/convergence_analysis.tex:16-19`):
 the gradient dissimilarity between each local client `i` and the global objective is bounded:
 `‖∇F_i(x) - ∇F(x)‖^2 ≤ σ_g^2` for all `x ∈ ℝ^d`. -/
@@ -879,13 +894,13 @@ weight `β₂`. -/
 @[ext]
 structure FedLADAParams where
   /-- Local learning rate `η_l`. -/
-  η_l : ℝ
+  ηl : ℝ
   /-- Global learning rate `η_g`. -/
-  η_g : ℝ
+  ηg : ℝ
   /-- Number of local training iterations `K` per communication round. -/
   K : ℕ
   /-- Second-order momentum initialization floor `ε_v` (with `v̂^0 = ε_v^2`). -/
-  ε_v : ℝ
+  εv : ℝ
   /-- Amended weight `α ∈ (0, 1]`. -/
   α : ℝ
   /-- First-order momentum decay parameter `β₁ ∈ [0, 1)`. -/
@@ -894,15 +909,16 @@ structure FedLADAParams where
   β₂ : ℝ
 
 /-- Effective global learning rate `η = K * η_g` (`src/appendix.tex:214`). -/
+@[expose]
 def FedLADAParams.effLR (cfg : FedLADAParams) : ℝ :=
-  (cfg.K : ℝ) * cfg.η_g
+  (cfg.K : ℝ) * cfg.ηg
 
 /-- Definitional unfolding of `FedLADAParams.effLR`. -/
 theorem FedLADAParams.effLR_def (cfg : FedLADAParams) :
-    cfg.effLR = (cfg.K : ℝ) * cfg.η_g := rfl
+    cfg.effLR = (cfg.K : ℝ) * cfg.ηg := rfl
 
 /-- Local client state `(x_{i,τ}^t, m_{i,τ}^t, v_{i,τ}^t, v̂_{i,τ}^t)` in Algorithm 3
-(`\label{algorithm_fedLada}`, `src/method.tex:119-126`). -/
+(`src/method.tex:119-126`). -/
 @[ext]
 structure FedLADALocalState (d : ℕ) where
   /-- Local model parameter `x_{i,τ}^t ∈ ℝ^d`. -/
@@ -915,6 +931,7 @@ structure FedLADALocalState (d : ℕ) where
   vHat : EuclideanSpace ℝ (Fin d)
 
 /-- Preconditioner vector `ϑ_{i,τ}^t = 1 / √v̂_{i,τ}^t` in Algorithm 3 (`src/method.tex:125`). -/
+@[expose]
 def FedLADALocalState.vartheta {d : ℕ} (st : FedLADALocalState d) :
     EuclideanSpace ℝ (Fin d) :=
   invSqrt st.vHat
@@ -928,7 +945,7 @@ theorem FedLADALocalState.vartheta_apply {d : ℕ} (st : FedLADALocalState d) (j
     st.vartheta j = 1 / Real.sqrt (st.vHat j) := rfl
 
 /-- Global server state `(x^t, v^t, g_a^t, x^{t-1})` of FedLADA at communication round `t`
-(`\label{algorithm_fedLada}`, `src/method.tex:111-133`, `src/appendix.tex:194`). -/
+(Algorithm 3, `src/method.tex:111-133`, `src/appendix.tex:194`). -/
 @[ext]
 structure FedLADAGlobalState (d : ℕ) where
   /-- Global model parameters `x^t ∈ ℝ^d`. -/
@@ -936,12 +953,13 @@ structure FedLADAGlobalState (d : ℕ) where
   /-- Global averaged second-order momentum `v^t ∈ ℝ^d`. -/
   v : EuclideanSpace ℝ (Fin d)
   /-- Global average offset estimation `g_a^t ∈ ℝ^d`. -/
-  g_a : EuclideanSpace ℝ (Fin d)
+  ga : EuclideanSpace ℝ (Fin d)
   /-- Previous global model parameters `x^{t-1} ∈ ℝ^d` (with `x^{-1} = x^0`). -/
   xPrev : EuclideanSpace ℝ (Fin d)
 
 /-- Auxiliary sequence vector `z^t = (1 / α) • x^t - ((1 - α) / α) • x^{t-1}`
 (`src/convergence_analysis.tex:40`, `src/appendix.tex:194`). -/
+@[expose]
 def FedLADAGlobalState.z {d : ℕ} (cfg : FedLADAParams) (st : FedLADAGlobalState d) :
     EuclideanSpace ℝ (Fin d) :=
   (1 / cfg.α) • st.x - ((1 - cfg.α) / cfg.α) • st.xPrev
@@ -958,6 +976,7 @@ section ConvergenceConstants
 
 /-- Constant `C = (1 / 2) * (1 - β₁ / ((1 - β₁) * K))` (`src/convergence_analysis.tex:44`;
 denoted `C₄` in `src/appendix.tex:589`). -/
+@[expose]
 def constC (β₁ : ℝ) (K : ℕ) : ℝ :=
   (1 / 2) * (1 - β₁ / ((1 - β₁) * (K : ℝ)))
 
@@ -986,26 +1005,28 @@ theorem constC_le_half {β₁ : ℝ} {K : ℕ} (hβ0 : 0 ≤ β₁) (hβ1 : β�
 
 /-- Effective descent constant `C_eff`: `constC β₁ K` when `S = m` (full participation)
 and `constC β₁ K / 2` when `S ≠ m` (partial participation). -/
-def constC_eff (β₁ : ℝ) (K m S : ℕ) : ℝ :=
+@[expose]
+def constCEff (β₁ : ℝ) (K m S : ℕ) : ℝ :=
   if S = m then constC β₁ K else constC β₁ K / 2
 
-/-- Definitional unfolding of `constC_eff`. -/
+/-- Definitional unfolding of `constCEff`. -/
 theorem constC_eff_def (β₁ : ℝ) (K m S : ℕ) :
-    constC_eff β₁ K m S = if S = m then constC β₁ K else constC β₁ K / 2 := rfl
+    constCEff β₁ K m S = if S = m then constC β₁ K else constC β₁ K / 2 := rfl
 
 @[simp, grind =]
 theorem constC_eff_self (β₁ : ℝ) (K m : ℕ) :
-    constC_eff β₁ K m m = constC β₁ K := by
+    constCEff β₁ K m m = constC β₁ K := by
   simp [constC_eff_def]
 
-/-- Positivity of `constC_eff` whenever `constC β₁ K > 0`. -/
+/-- Positivity of `constCEff` whenever `constC β₁ K > 0`. -/
 theorem constC_eff_pos {β₁ : ℝ} {K m S : ℕ} (hC : 0 < constC β₁ K) :
-    0 < constC_eff β₁ K m S := by
+    0 < constCEff β₁ K m S := by
   rw [constC_eff_def]
   split_ifs <;> linarith
 
 /-- Constant `C₁ = α * (1 + a) * (1 + 1 / a) / (1 + a - β₁)`
 (`src/convergence_analysis.tex:50`, `src/appendix.tex:437, 453`). -/
+@[expose]
 def constC1 (α β₁ a : ℝ) : ℝ :=
   α * (1 + a) * (1 + 1 / a) / (1 + a - β₁)
 
@@ -1015,6 +1036,7 @@ theorem constC1_def (α β₁ a : ℝ) :
 
 /-- Constant `C₂ = 6 * (1 - α) * (1 + 1 / a) * K * G_ϑ^2`
 (`src/convergence_analysis.tex:50`, `src/appendix.tex:453`). -/
+@[expose]
 def constC2 (α a : ℝ) (K : ℕ) (G_ϑ : ℝ) : ℝ :=
   6 * (1 - α) * (1 + 1 / a) * (K : ℝ) * G_ϑ ^ 2
 
@@ -1025,18 +1047,19 @@ theorem constC2_def (α a : ℝ) (K : ℕ) (G_ϑ : ℝ) :
 /-- Repaired constant `C_{2,\mathrm{repaired}} = 6 * (1 - α) * (1 + 1 / a) * K`:
 drops the spurious `G_ϑ^2` factor arising from `src/appendix.tex:364` because Algorithm 3
 (`src/method.tex:126`) does not precondition `(1 - α) g_a^t` by `ϑ_{i,τ}^t`. -/
-def constC2_repaired (α a : ℝ) (K : ℕ) : ℝ :=
+@[expose]
+def constC2Repaired (α a : ℝ) (K : ℕ) : ℝ :=
   6 * (1 - α) * (1 + 1 / a) * (K : ℝ)
 
-/-- Definitional unfolding of `constC2_repaired`. -/
+/-- Definitional unfolding of `constC2Repaired`. -/
 theorem constC2_repaired_def (α a : ℝ) (K : ℕ) :
-    constC2_repaired α a K = 6 * (1 - α) * (1 + 1 / a) * (K : ℝ) := rfl
+    constC2Repaired α a K = 6 * (1 - α) * (1 + 1 / a) * (K : ℝ) := rfl
 
-/-- Comparison `constC2_repaired α a K ≤ constC2 α a K G_ϑ` whenever `1 ≤ G_ϑ`, `α ≤ 1`,
+/-- Comparison `constC2Repaired α a K ≤ constC2 α a K G_ϑ` whenever `1 ≤ G_ϑ`, `α ≤ 1`,
 and `0 < a`. -/
 theorem constC2_repaired_le_constC2 {α a G_ϑ : ℝ} {K : ℕ}
     (hα : α ≤ 1) (ha : 0 < a) (hGϑ : 1 ≤ G_ϑ) :
-    constC2_repaired α a K ≤ constC2 α a K G_ϑ := by
+    constC2Repaired α a K ≤ constC2 α a K G_ϑ := by
   rw [constC2_repaired_def, constC2_def]
   have hcoeff : 0 ≤ 6 * (1 - α) * (1 + 1 / a) * (K : ℝ) := by
     have : 0 ≤ 1 - α := sub_nonneg.mpr hα
@@ -1046,6 +1069,7 @@ theorem constC2_repaired_le_constC2 {α a G_ϑ : ℝ} {K : ℕ}
 
 /-- Constant `C₃ = 24 * (1 - β₁) * K * G_ϑ^2 * C₁`
 (`src/convergence_analysis.tex:50`, `src/appendix.tex:453`). -/
+@[expose]
 def constC3 (α β₁ a : ℝ) (K : ℕ) (G_ϑ : ℝ) : ℝ :=
   24 * (1 - β₁) * (K : ℝ) * G_ϑ ^ 2 * constC1 α β₁ a
 
@@ -1055,6 +1079,7 @@ theorem constC3_def (α β₁ a : ℝ) (K : ℕ) (G_ϑ : ℝ) :
 
 /-- Combined gradient variance constant `σ^2 = σ_l^2 + σ_g^2 + σ_u^2`
 (`src/convergence_analysis.tex:50`, `src/appendix.tex:388`). -/
+@[expose]
 def constSigmaSq (σ_l σ_g σ_u : ℝ) : ℝ :=
   σ_l ^ 2 + σ_g ^ 2 + σ_u ^ 2
 
@@ -1064,6 +1089,7 @@ theorem constSigmaSq_def (σ_l σ_g σ_u : ℝ) :
 
 /-- Partial-participation variance multiplier `(m - S) / (S * (m - 1))` (and `0` when
 `m ≤ 1`), arising from uniform subset sampling without replacement (`src/appendix.tex:266`). -/
+@[expose]
 def partialRatio (m S : ℕ) : ℝ :=
   if m ≤ 1 then 0 else ((m : ℝ) - (S : ℝ)) / ((S : ℝ) * ((m : ℝ) - 1))
 
@@ -1091,6 +1117,7 @@ theorem partialRatio_nonneg {m S : ℕ} (hSm : S ≤ m) : 0 ≤ partialRatio m S
 
 /-- Constant `G_c` as printed in Theorem 3.5 (`src/convergence_analysis.tex:50`):
 `2 * G_g^4 / ε_v^4 + 2 * β₁^2 * G_ϑ^2 * σ_l^2 / (S * K) + 4 * G_ϑ^2 * (σ_g^2 + σ_u^2)`. -/
+@[expose]
 def constGc (S K : ℕ) (β₁ G_g ε_v G_ϑ σ_l σ_g σ_u : ℝ) : ℝ :=
   2 * G_g ^ 4 / ε_v ^ 4 +
     2 * β₁ ^ 2 * G_ϑ ^ 2 * σ_l ^ 2 / ((S : ℝ) * (K : ℝ)) +
@@ -1105,165 +1132,170 @@ theorem constGc_def (S K : ℕ) (β₁ G_g ε_v G_ϑ σ_l σ_g σ_u : ℝ) :
 
 /-- Dimension-indexed constant `G_c(d)` from Appendix B.2
 (`src/appendix.tex:522, 531, 602`), retaining `d` in the first term. -/
-def constGc_appendix (d S K : ℕ) (β₁ G_g ε_v G_ϑ σ_l σ_g σ_u : ℝ) : ℝ :=
+@[expose]
+def constGcAppendix (d S K : ℕ) (β₁ G_g ε_v G_ϑ σ_l σ_g σ_u : ℝ) : ℝ :=
   2 * (d : ℝ) * G_g ^ 4 / ε_v ^ 4 +
     2 * β₁ ^ 2 * G_ϑ ^ 2 * σ_l ^ 2 / ((S : ℝ) * (K : ℝ)) +
     4 * G_ϑ ^ 2 * (σ_g ^ 2 + σ_u ^ 2)
 
-/-- Definitional unfolding of `constGc_appendix`. -/
+/-- Definitional unfolding of `constGcAppendix`. -/
 theorem constGc_appendix_def (d S K : ℕ) (β₁ G_g ε_v G_ϑ σ_l σ_g σ_u : ℝ) :
-    constGc_appendix d S K β₁ G_g ε_v G_ϑ σ_l σ_g σ_u =
+    constGcAppendix d S K β₁ G_g ε_v G_ϑ σ_l σ_g σ_u =
       2 * (d : ℝ) * G_g ^ 4 / ε_v ^ 4 +
         2 * β₁ ^ 2 * G_ϑ ^ 2 * σ_l ^ 2 / ((S : ℝ) * (K : ℝ)) +
         4 * G_ϑ ^ 2 * (σ_g ^ 2 + σ_u ^ 2) := rfl
 
 @[simp]
 theorem constGc_appendix_one (S K : ℕ) (β₁ G_g ε_v G_ϑ σ_l σ_g σ_u : ℝ) :
-    constGc_appendix 1 S K β₁ G_g ε_v G_ϑ σ_l σ_g σ_u =
+    constGcAppendix 1 S K β₁ G_g ε_v G_ϑ σ_l σ_g σ_u =
       constGc S K β₁ G_g ε_v G_ϑ σ_l σ_g σ_u := by
-  simp [constGc_appendix, constGc]
+  simp [constGcAppendix, constGc]
 
 /-- Repaired `G_c` constant (`src/convergence_analysis.tex:50`, `src/appendix.tex:518-531`):
 retains the dimension factor `d` on `2 * d * G_g^4 / ε_v^4`, the true EMA local stochastic
 variance `4 * G_ϑ^2 * σ_l^2 / (S * K)` (which does not vanish at `β₁ = 0`), and the outer
 factor `2` from splitting `‖d_0 + δ_ϑ‖^2 ≤ 2‖d_0‖^2 + 2‖δ_ϑ‖^2`. -/
-def constGc_repaired (d S K : ℕ) (G_g ε_v G_ϑ σ_l σ_g σ_u : ℝ) : ℝ :=
+@[expose]
+def constGcRepaired (d S K : ℕ) (G_g ε_v G_ϑ σ_l σ_g σ_u : ℝ) : ℝ :=
   2 * (d : ℝ) * G_g ^ 4 / ε_v ^ 4 +
     4 * G_ϑ ^ 2 * σ_l ^ 2 / ((S : ℝ) * (K : ℝ)) +
     8 * G_ϑ ^ 2 * (σ_g ^ 2 + σ_u ^ 2)
 
-/-- Definitional unfolding of `constGc_repaired`. -/
+/-- Definitional unfolding of `constGcRepaired`. -/
 theorem constGc_repaired_def (d S K : ℕ) (G_g ε_v G_ϑ σ_l σ_g σ_u : ℝ) :
-    constGc_repaired d S K G_g ε_v G_ϑ σ_l σ_g σ_u =
+    constGcRepaired d S K G_g ε_v G_ϑ σ_l σ_g σ_u =
       2 * (d : ℝ) * G_g ^ 4 / ε_v ^ 4 +
         4 * G_ϑ ^ 2 * σ_l ^ 2 / ((S : ℝ) * (K : ℝ)) +
         8 * G_ϑ ^ 2 * (σ_g ^ 2 + σ_u ^ 2) := rfl
 
 /-- Residual term `Ψ` as literally printed in Theorem 3.5 (`src/convergence_analysis.tex:46-49`,
 with `G_ϑ` in the denominator and `constGc`). -/
-def constPsi_stated (cfg : FedLADAParams) (d S T : ℕ)
+@[expose]
+def constPsiStated (cfg : FedLADAParams) (d S T : ℕ)
     (L G_g G_ϑ σ_l σ_g σ_u a : ℝ) : ℝ :=
   let C := constC cfg.β₁ cfg.K
   let C2 := constC2 cfg.α a cfg.K G_ϑ
   let C3 := constC3 cfg.α cfg.β₁ a cfg.K G_ϑ
-  let Gc := constGc S cfg.K cfg.β₁ G_g cfg.ε_v G_ϑ σ_l σ_g σ_u
+  let Gc := constGc S cfg.K cfg.β₁ G_g cfg.εv G_ϑ σ_l σ_g σ_u
   let σ2 := constSigmaSq σ_l σ_g σ_u
-  (cfg.effLR * cfg.η_l) *
+  (cfg.effLR * cfg.ηl) *
       (2 * cfg.β₁ ^ 2 * G_ϑ * L * σ_l ^ 2 / (C * (S : ℝ) * (cfg.K : ℝ)) +
-        (d : ℝ) * G_g ^ 4 * L / (cfg.ε_v ^ 4 * C * G_ϑ * (T : ℝ))) +
-    (d : ℝ) * G_g ^ 4 / (2 * cfg.ε_v ^ 3 * C * G_ϑ * (T : ℝ)) +
-    cfg.η_l ^ 2 * (L ^ 2 * C2 * Gc / C + L ^ 2 * C3 * σ2 / C) +
-    (cfg.effLR * cfg.η_l) ^ 2 * ((1 - cfg.α) ^ 2 * L ^ 2 * Gc / (cfg.α ^ 2 * C))
+        (d : ℝ) * G_g ^ 4 * L / (cfg.εv ^ 4 * C * G_ϑ * (T : ℝ))) +
+    (d : ℝ) * G_g ^ 4 / (2 * cfg.εv ^ 3 * C * G_ϑ * (T : ℝ)) +
+    cfg.ηl ^ 2 * (L ^ 2 * C2 * Gc / C + L ^ 2 * C3 * σ2 / C) +
+    (cfg.effLR * cfg.ηl) ^ 2 * ((1 - cfg.α) ^ 2 * L ^ 2 * Gc / (cfg.α ^ 2 * C))
 
-/-- Definitional unfolding of `constPsi_stated`. -/
+/-- Definitional unfolding of `constPsiStated`. -/
 theorem constPsi_stated_def (cfg : FedLADAParams) (d S T : ℕ)
     (L G_g G_ϑ σ_l σ_g σ_u a : ℝ) :
-    constPsi_stated cfg d S T L G_g G_ϑ σ_l σ_g σ_u a =
+    constPsiStated cfg d S T L G_g G_ϑ σ_l σ_g σ_u a =
       let C := constC cfg.β₁ cfg.K
       let C2 := constC2 cfg.α a cfg.K G_ϑ
       let C3 := constC3 cfg.α cfg.β₁ a cfg.K G_ϑ
-      let Gc := constGc S cfg.K cfg.β₁ G_g cfg.ε_v G_ϑ σ_l σ_g σ_u
+      let Gc := constGc S cfg.K cfg.β₁ G_g cfg.εv G_ϑ σ_l σ_g σ_u
       let σ2 := constSigmaSq σ_l σ_g σ_u
-      (cfg.effLR * cfg.η_l) *
+      (cfg.effLR * cfg.ηl) *
           (2 * cfg.β₁ ^ 2 * G_ϑ * L * σ_l ^ 2 / (C * (S : ℝ) * (cfg.K : ℝ)) +
-            (d : ℝ) * G_g ^ 4 * L / (cfg.ε_v ^ 4 * C * G_ϑ * (T : ℝ))) +
-        (d : ℝ) * G_g ^ 4 / (2 * cfg.ε_v ^ 3 * C * G_ϑ * (T : ℝ)) +
-        cfg.η_l ^ 2 * (L ^ 2 * C2 * Gc / C + L ^ 2 * C3 * σ2 / C) +
-        (cfg.effLR * cfg.η_l) ^ 2 * ((1 - cfg.α) ^ 2 * L ^ 2 * Gc / (cfg.α ^ 2 * C)) := rfl
+            (d : ℝ) * G_g ^ 4 * L / (cfg.εv ^ 4 * C * G_ϑ * (T : ℝ))) +
+        (d : ℝ) * G_g ^ 4 / (2 * cfg.εv ^ 3 * C * G_ϑ * (T : ℝ)) +
+        cfg.ηl ^ 2 * (L ^ 2 * C2 * Gc / C + L ^ 2 * C3 * σ2 / C) +
+        (cfg.effLR * cfg.ηl) ^ 2 * ((1 - cfg.α) ^ 2 * L ^ 2 * Gc / (cfg.α ^ 2 * C)) := rfl
 
 /-- Repaired residual term `Ψ_repaired` for Theorem 3.5 under full participation (`S = m`) or
 deterministic homogeneous clients (`σ_g = σ_l = 0`): uses `C * ϑ_min` in the descent denominator,
-`constC2_repaired` (removing the spurious `G_ϑ^2` factor from `src/appendix.tex:364`), and
-`constGc_repaired` (removing the spurious `β₁^2` factor and retaining dimension `d` and outer
+`constC2Repaired` (removing the spurious `G_ϑ^2` factor from `src/appendix.tex:364`), and
+`constGcRepaired` (removing the spurious `β₁^2` factor and retaining dimension `d` and outer
 factor `2`). -/
-def constPsi_repaired (cfg : FedLADAParams) (d S T : ℕ)
+@[expose]
+def constPsiRepaired (cfg : FedLADAParams) (d S T : ℕ)
     (L G_g G_ϑ ϑ_min σ_l σ_g σ_u a μ : ℝ) : ℝ :=
   let C := constC cfg.β₁ cfg.K
-  let C2 := constC2_repaired cfg.α a cfg.K
+  let C2 := constC2Repaired cfg.α a cfg.K
   let C3 := constC3 cfg.α cfg.β₁ a cfg.K G_ϑ
-  let Gc := constGc_repaired d S cfg.K G_g cfg.ε_v G_ϑ σ_l σ_g σ_u
+  let Gc := constGcRepaired d S cfg.K G_g cfg.εv G_ϑ σ_l σ_g σ_u
   let σ2 := constSigmaSq σ_l σ_g σ_u
-  (cfg.effLR * cfg.η_l) *
+  (cfg.effLR * cfg.ηl) *
       (2 * G_ϑ ^ 2 * L * σ_l ^ 2 / (C * ϑ_min * (S : ℝ) * (cfg.K : ℝ)) +
-        (d : ℝ) * G_g ^ 4 * L / (cfg.ε_v ^ 4 * C * ϑ_min * (T : ℝ))) +
-    (d : ℝ) * G_g ^ 4 / (2 * cfg.ε_v ^ 3 * C * ϑ_min * (T : ℝ)) +
-    cfg.η_l ^ 2 *
+        (d : ℝ) * G_g ^ 4 * L / (cfg.εv ^ 4 * C * ϑ_min * (T : ℝ))) +
+    (d : ℝ) * G_g ^ 4 / (2 * cfg.εv ^ 3 * C * ϑ_min * (T : ℝ)) +
+    cfg.ηl ^ 2 *
       ((1 + μ) * G_ϑ * L ^ 2 * C2 * Gc / (2 * C * ϑ_min) +
         (1 + μ) * G_ϑ * L ^ 2 * C3 * σ2 / (2 * C * ϑ_min)) +
-    (cfg.effLR * cfg.η_l) ^ 2 *
+    (cfg.effLR * cfg.ηl) ^ 2 *
       ((1 + 1 / μ) * (1 - cfg.α) ^ 2 * G_ϑ * L ^ 2 * Gc / (2 * cfg.α ^ 2 * C * ϑ_min))
 
-/-- Definitional unfolding of `constPsi_repaired`. -/
+/-- Definitional unfolding of `constPsiRepaired`. -/
 theorem constPsi_repaired_def (cfg : FedLADAParams) (d S T : ℕ)
     (L G_g G_ϑ ϑ_min σ_l σ_g σ_u a μ : ℝ) :
-    constPsi_repaired cfg d S T L G_g G_ϑ ϑ_min σ_l σ_g σ_u a μ =
+    constPsiRepaired cfg d S T L G_g G_ϑ ϑ_min σ_l σ_g σ_u a μ =
       let C := constC cfg.β₁ cfg.K
-      let C2 := constC2_repaired cfg.α a cfg.K
+      let C2 := constC2Repaired cfg.α a cfg.K
       let C3 := constC3 cfg.α cfg.β₁ a cfg.K G_ϑ
-      let Gc := constGc_repaired d S cfg.K G_g cfg.ε_v G_ϑ σ_l σ_g σ_u
+      let Gc := constGcRepaired d S cfg.K G_g cfg.εv G_ϑ σ_l σ_g σ_u
       let σ2 := constSigmaSq σ_l σ_g σ_u
-      (cfg.effLR * cfg.η_l) *
+      (cfg.effLR * cfg.ηl) *
           (2 * G_ϑ ^ 2 * L * σ_l ^ 2 / (C * ϑ_min * (S : ℝ) * (cfg.K : ℝ)) +
-            (d : ℝ) * G_g ^ 4 * L / (cfg.ε_v ^ 4 * C * ϑ_min * (T : ℝ))) +
-        (d : ℝ) * G_g ^ 4 / (2 * cfg.ε_v ^ 3 * C * ϑ_min * (T : ℝ)) +
-        cfg.η_l ^ 2 *
+            (d : ℝ) * G_g ^ 4 * L / (cfg.εv ^ 4 * C * ϑ_min * (T : ℝ))) +
+        (d : ℝ) * G_g ^ 4 / (2 * cfg.εv ^ 3 * C * ϑ_min * (T : ℝ)) +
+        cfg.ηl ^ 2 *
           ((1 + μ) * G_ϑ * L ^ 2 * C2 * Gc / (2 * C * ϑ_min) +
             (1 + μ) * G_ϑ * L ^ 2 * C3 * σ2 / (2 * C * ϑ_min)) +
-        (cfg.effLR * cfg.η_l) ^ 2 *
+        (cfg.effLR * cfg.ηl) ^ 2 *
           ((1 + 1 / μ) * (1 - cfg.α) ^ 2 * G_ϑ * L ^ 2 * Gc /
             (2 * cfg.α ^ 2 * C * ϑ_min)) := rfl
 
 /-- Repaired residual term `Ψ_partial` for general partial participation `1 ≤ S ≤ m`: uses
-`C_eff = constC_eff cfg.β₁ cfg.K m S`, `constC2_repaired`, and retains explicit `partialRatio m S`
+`C_eff = constCEff cfg.β₁ cfg.K m S`, `constC2Repaired`, and retains explicit `partialRatio m S`
 heterogeneity and drift residuals (which vanish identically when `S = m`, reducing to
-`constPsi_repaired`). -/
-def constPsi_partial (cfg : FedLADAParams) (d m S T : ℕ)
+`constPsiRepaired`). -/
+@[expose]
+def constPsiPartial (cfg : FedLADAParams) (d m S T : ℕ)
     (L G_g G_ϑ ϑ_min σ_l σ_g σ_u a μ : ℝ) : ℝ :=
-  let C_eff := constC_eff cfg.β₁ cfg.K m S
-  let C2 := constC2_repaired cfg.α a cfg.K
+  let C_eff := constCEff cfg.β₁ cfg.K m S
+  let C2 := constC2Repaired cfg.α a cfg.K
   let C3 := constC3 cfg.α cfg.β₁ a cfg.K G_ϑ
-  let Gc := constGc_repaired d S cfg.K G_g cfg.ε_v G_ϑ σ_l σ_g σ_u
+  let Gc := constGcRepaired d S cfg.K G_g cfg.εv G_ϑ σ_l σ_g σ_u
   let σ2 := constSigmaSq σ_l σ_g σ_u
-  let η_eff := cfg.effLR * cfg.η_l
+  let η_eff := cfg.effLR * cfg.ηl
   let pRatio := partialRatio m S
   let B_coef :=
-    cfg.η_l ^ 2 * ((1 + μ) * G_ϑ * L ^ 2 * (C2 * Gc + C3 * σ2)) +
+    cfg.ηl ^ 2 * ((1 + μ) * G_ϑ * L ^ 2 * (C2 * Gc + C3 * σ2)) +
       η_eff ^ 2 * ((1 + 1 / μ) * ((1 - cfg.α) / cfg.α) ^ 2 * G_ϑ * L ^ 2 * Gc)
   η_eff *
       (2 * G_ϑ ^ 2 * L * σ_l ^ 2 / (C_eff * ϑ_min * (S : ℝ) * (cfg.K : ℝ)) +
-        (d : ℝ) * G_g ^ 4 * L / (cfg.ε_v ^ 4 * C_eff * ϑ_min * (T : ℝ))) +
-    (d : ℝ) * G_g ^ 4 / (2 * cfg.ε_v ^ 3 * C_eff * ϑ_min * (T : ℝ)) +
+        (d : ℝ) * G_g ^ 4 * L / (cfg.εv ^ 4 * C_eff * ϑ_min * (T : ℝ))) +
+    (d : ℝ) * G_g ^ 4 / (2 * cfg.εv ^ 3 * C_eff * ϑ_min * (T : ℝ)) +
     (1 / 2 + 6 * L * G_ϑ * η_eff * pRatio) * B_coef / (C_eff * ϑ_min) +
     18 * L * G_ϑ ^ 2 * η_eff * pRatio * σ_g ^ 2 / (C_eff * ϑ_min)
 
-/-- Definitional unfolding of `constPsi_partial`. -/
+/-- Definitional unfolding of `constPsiPartial`. -/
 theorem constPsi_partial_def (cfg : FedLADAParams) (d m S T : ℕ)
     (L G_g G_ϑ ϑ_min σ_l σ_g σ_u a μ : ℝ) :
-    constPsi_partial cfg d m S T L G_g G_ϑ ϑ_min σ_l σ_g σ_u a μ =
-      let C_eff := constC_eff cfg.β₁ cfg.K m S
-      let C2 := constC2_repaired cfg.α a cfg.K
+    constPsiPartial cfg d m S T L G_g G_ϑ ϑ_min σ_l σ_g σ_u a μ =
+      let C_eff := constCEff cfg.β₁ cfg.K m S
+      let C2 := constC2Repaired cfg.α a cfg.K
       let C3 := constC3 cfg.α cfg.β₁ a cfg.K G_ϑ
-      let Gc := constGc_repaired d S cfg.K G_g cfg.ε_v G_ϑ σ_l σ_g σ_u
+      let Gc := constGcRepaired d S cfg.K G_g cfg.εv G_ϑ σ_l σ_g σ_u
       let σ2 := constSigmaSq σ_l σ_g σ_u
-      let η_eff := cfg.effLR * cfg.η_l
+      let η_eff := cfg.effLR * cfg.ηl
       let pRatio := partialRatio m S
       let B_coef :=
-        cfg.η_l ^ 2 * ((1 + μ) * G_ϑ * L ^ 2 * (C2 * Gc + C3 * σ2)) +
+        cfg.ηl ^ 2 * ((1 + μ) * G_ϑ * L ^ 2 * (C2 * Gc + C3 * σ2)) +
           η_eff ^ 2 * ((1 + 1 / μ) * ((1 - cfg.α) / cfg.α) ^ 2 * G_ϑ * L ^ 2 * Gc)
       η_eff *
           (2 * G_ϑ ^ 2 * L * σ_l ^ 2 / (C_eff * ϑ_min * (S : ℝ) * (cfg.K : ℝ)) +
-            (d : ℝ) * G_g ^ 4 * L / (cfg.ε_v ^ 4 * C_eff * ϑ_min * (T : ℝ))) +
-        (d : ℝ) * G_g ^ 4 / (2 * cfg.ε_v ^ 3 * C_eff * ϑ_min * (T : ℝ)) +
+            (d : ℝ) * G_g ^ 4 * L / (cfg.εv ^ 4 * C_eff * ϑ_min * (T : ℝ))) +
+        (d : ℝ) * G_g ^ 4 / (2 * cfg.εv ^ 3 * C_eff * ϑ_min * (T : ℝ)) +
         (1 / 2 + 6 * L * G_ϑ * η_eff * pRatio) * B_coef / (C_eff * ϑ_min) +
         18 * L * G_ϑ ^ 2 * η_eff * pRatio * σ_g ^ 2 / (C_eff * ϑ_min) := rfl
 
-/-- Under full participation (`S = m`), `constPsi_partial` coincides identically with
-`constPsi_repaired`. -/
+/-- Under full participation (`S = m`), `constPsiPartial` coincides identically with
+`constPsiRepaired`. -/
 @[simp]
 theorem constPsi_partial_self (cfg : FedLADAParams) (d m T : ℕ)
     (L G_g G_ϑ ϑ_min σ_l σ_g σ_u a μ : ℝ) :
-    constPsi_partial cfg d m m T L G_g G_ϑ ϑ_min σ_l σ_g σ_u a μ =
-      constPsi_repaired cfg d m T L G_g G_ϑ ϑ_min σ_l σ_g σ_u a μ := by
+    constPsiPartial cfg d m m T L G_g G_ϑ ϑ_min σ_l σ_g σ_u a μ =
+      constPsiRepaired cfg d m T L G_g G_ϑ ϑ_min σ_l σ_g σ_u a μ := by
   rw [constPsi_partial_def, constPsi_repaired_def, constC_eff_self, partialRatio_self]
   simp only [mul_zero, add_zero]
   rw [div_pow]

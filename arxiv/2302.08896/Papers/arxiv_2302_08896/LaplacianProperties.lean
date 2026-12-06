@@ -32,8 +32,11 @@ of weighted directed Laplacian matrices from Sections 3.3 and 4.1–4.2 of Wang 
 3. **Spectral and sign properties (Theorem 4.1)**: all complex eigenvalues of
    `L` have non-negative real part via Gershgorin's disc theorem
    (`weightedLaplacian_eigenvalue_re_nonneg`), non-negative diagonal entries, non-positive
-   off-diagonal entries, zero row sums, `L *ᵥ 1 = 0`, and a `Fin 2` witness of asymmetry and
-   orientation dependence (`exists_orientation_dependent_weightedLaplacian`).
+   off-diagonal entries, zero row sums, `L *ᵥ 1 = 0`, exact symmetry characterization
+   (`weightedLaplacian_transpose_eq_iff`), asymmetry and orientation dependence for nonempty
+   oriented digraphs (`weightedLaplacian_ne_transpose_of_oriented`,
+   `weightedLaplacian_ne_of_reverse_of_oriented`), and a `Fin 2` witness
+   (`exists_orientation_dependent_weightedLaplacian`).
 4. **Walk products (Remark 2)**: positivity of `walkProduct G.adjMatrix w`
    characterizes directed walks and implies `Relation.ReflTransGen G.digraph.Adj` reachability.
 5. **Existence of Schur complements via reachable subsets (Lemma 4.2,
@@ -44,7 +47,7 @@ of weighted directed Laplacian matrices from Sections 3.3 and 4.1–4.2 of Wang 
 6. **Strongly connected graphs (Lemma 4.3)**: strict positivity of all
    diagonal entries and invertibility of every proper principal eliminated block for `|V| ≥ 2`
    (`stronglyConnected_weightedLaplacian_properties`).
-7. **Sink characterization and sink-reachable graphs (Lemma 4.5)**:
+7. **Sink characterization and sink-reachable graphs (Lemma 4.4)**:
    vanishing of `L_{v,v}` iff `v` is a sink, necessity of retaining all sinks for invertibility of
    `eliminatedBlock L α` (`sink_mem_of_isUnit_eliminatedBlock`), and the exact equivalence when
    every eliminated vertex can reach a sink
@@ -57,7 +60,9 @@ of weighted directed Laplacian matrices from Sections 3.3 and 4.1–4.2 of Wang 
   `weightedLaplacian_eq_convLaplacian`, `weightedLaplacian_eq_outLaplacian`
 - `weightedLaplacian_eigenvalue_re_nonneg`, `weightedLaplacian_diag_nonneg`,
   `weightedLaplacian_offDiag_nonpos`, `weightedLaplacian_rowSum_zero`,
-  `weightedLaplacian_mulVec_one`, `exists_orientation_dependent_weightedLaplacian`
+  `weightedLaplacian_mulVec_one`, `exists_orientation_dependent_weightedLaplacian`,
+  `weightedLaplacian_transpose_eq_iff`, `weightedLaplacian_ne_transpose_of_oriented`,
+  `weightedLaplacian_ne_of_reverse_of_oriented`
 - `walkProduct_adjMatrix_pos_iff`, `reflTransGen_of_walkProduct_pos`
 - `isUnit_eliminatedBlock_iff_isReachableSubset`,
   `stronglyConnected_weightedLaplacian_properties`
@@ -78,16 +83,23 @@ of weighted directed Laplacian matrices from Sections 3.3 and 4.1–4.2 of Wang 
   - Theorem 4.1:
     `weightedLaplacian_eigenvalue_re_nonneg`, `weightedLaplacian_diag_nonneg`,
     `weightedLaplacian_offDiag_nonpos`, `weightedLaplacian_rowSum_zero`,
-    `weightedLaplacian_mulVec_one`, `exists_orientation_dependent_weightedLaplacian`.
+    `weightedLaplacian_mulVec_one`, `exists_orientation_dependent_weightedLaplacian`,
+    `weightedLaplacian_transpose_eq_iff`, `weightedLaplacian_ne_transpose_of_oriented`,
+    `weightedLaplacian_ne_of_reverse_of_oriented`.
   - Lemma 4.2: `isUnit_eliminatedBlock_iff_isReachableSubset`.
   - Lemma 4.3: `stronglyConnected_weightedLaplacian_properties`.
-  - Lemma 4.5: `weightedLaplacian_diag_eq_zero_iff_isSink`,
+  - Lemma 4.4: `weightedLaplacian_diag_eq_zero_iff_isSink`,
     `weightedLaplacian_diag_pos_of_not_isSink`, `sink_mem_of_isUnit_eliminatedBlock`,
     `isUnit_eliminatedBlock_iff_sink_subset_of_sink_reachable`.
 
 ## Formalization Notes
 
-- Lemma 4.5(2) in `arXiv:2302.08896v1` claims that for a quasi-strongly-connected digraph with
+- Theorem 4.1(1) in `arXiv:2302.08896v1` states that `L` is asymmetric and orientation-dependent;
+  a symmetric weighted digraph has a symmetric weighted Laplacian
+  (`weightedLaplacian_transpose_eq_iff`, witnessed by `symmetric_weightedLaplacian_witness`), while
+  every nonempty oriented digraph has an asymmetric, orientation-dependent weighted Laplacian
+  (`weightedLaplacian_ne_transpose_of_oriented`, `weightedLaplacian_ne_of_reverse_of_oriented`).
+- Lemma 4.4(2) in `arXiv:2302.08896v1` claims that for a quasi-strongly-connected digraph with
   sinks, `eliminatedBlock L α` is invertible iff `α` contains all sinks; however, a
   quasi-strongly-connected digraph may contain a directed cycle among eliminated vertices with no
   path to any sink. `isUnit_eliminatedBlock_iff_sink_subset_of_sink_reachable` formalizes the
@@ -342,6 +354,63 @@ theorem exists_orientation_dependent_weightedLaplacian :
     have h1 : G₁.adjMatrix 0 1 = 1 := by simp [G₁, D₁]
     have h10 : G₁.adjMatrix 1 0 = 0 := by simp [G₁, D₁]
     linarith
+
+/-- The weighted Laplacian `G.weightedLaplacian` is symmetric if and only if the weighted adjacency
+matrix `G.adjMatrix` is symmetric (`Theorem 4.1(1)`). -/
+theorem weightedLaplacian_transpose_eq_iff (G : FiniteWeightedDigraph V) :
+    G.weightedLaplacianᵀ = G.weightedLaplacian ↔ G.adjMatrixᵀ = G.adjMatrix := by
+  constructor
+  · intro hsym
+    ext i j
+    rw [Matrix.transpose_apply]
+    rcases eq_or_ne i j with rfl | hij
+    · rfl
+    · have h := congrFun (congrFun hsym i) j
+      rw [Matrix.transpose_apply, weightedLaplacian_apply_of_ne G hij.symm,
+        weightedLaplacian_apply_of_ne G hij] at h
+      linarith
+  · intro hsym
+    ext i j
+    rw [Matrix.transpose_apply]
+    rcases eq_or_ne i j with rfl | hij
+    · rfl
+    · have h := congrFun (congrFun hsym i) j
+      rw [Matrix.transpose_apply] at h
+      rw [weightedLaplacian_apply_of_ne G hij.symm, weightedLaplacian_apply_of_ne G hij, h]
+
+/-- Every nonempty oriented weighted digraph (no antiparallel edges) has an asymmetric weighted
+Laplacian (`Theorem 4.1(1)`). -/
+theorem weightedLaplacian_ne_transpose_of_oriented (G : FiniteWeightedDigraph V)
+    (hori : ∀ u v : V, G.digraph.Adj u v → ¬ G.digraph.Adj v u)
+    (hedge : ∃ u v : V, G.digraph.Adj u v) :
+    G.weightedLaplacian ≠ G.weightedLaplacianᵀ := by
+  obtain ⟨u, v, huv⟩ := hedge
+  have huv_ne : u ≠ v := fun h ↦ G.loopless.not_adj_self u (h ▸ huv)
+  intro heq
+  have h0 := congrFun (congrFun heq u) v
+  rw [Matrix.transpose_apply, weightedLaplacian_apply_of_ne G huv_ne,
+    weightedLaplacian_apply_of_ne G huv_ne.symm] at h0
+  have hpos : 0 < G.adjMatrix u v := (G.adjMatrix_pos_iff u v).mpr huv
+  have hzero : G.adjMatrix v u = 0 := by simp [hori u v huv]
+  linarith
+
+/-- Reversing the orientation of a nonempty oriented weighted digraph strictly changes its weighted
+Laplacian (`Theorem 4.1(1)`). -/
+theorem weightedLaplacian_ne_of_reverse_of_oriented (G₁ G₂ : FiniteWeightedDigraph V)
+    (hori : ∀ u v : V, G₁.digraph.Adj u v → ¬ G₁.digraph.Adj v u)
+    (hedge : ∃ u v : V, G₁.digraph.Adj u v)
+    (hrev : G₂.digraph = G₁.digraph.reverse) :
+    G₁.weightedLaplacian ≠ G₂.weightedLaplacian := by
+  obtain ⟨u, v, huv⟩ := hedge
+  have huv_ne : u ≠ v := fun h ↦ G₁.loopless.not_adj_self u (h ▸ huv)
+  intro heq
+  have h0 := congrFun (congrFun heq u) v
+  rw [weightedLaplacian_apply_of_ne G₁ huv_ne, weightedLaplacian_apply_of_ne G₂ huv_ne] at h0
+  have hpos : 0 < G₁.adjMatrix u v := (G₁.adjMatrix_pos_iff u v).mpr huv
+  have hnot : ¬ G₂.digraph.Adj u v := by
+    rw [hrev]; exact hori u v huv
+  have hzero : G₂.adjMatrix u v = 0 := by simp [hnot]
+  linarith
 
 end Theorem41
 
@@ -649,14 +718,14 @@ theorem stronglyConnected_weightedLaplacian_properties (G : FiniteWeightedDigrap
 
 end Lemma43
 
-/-! ### 7. Sink vertices and sink-reachable digraphs (Lemma 4.5) -/
+/-! ### 7. Sink vertices and sink-reachable digraphs (Lemma 4.4) -/
 
-section Lemma45
+section Lemma44
 
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
 /-- The `v`-th diagonal entry of `G.weightedLaplacian` vanishes if and only if `v` is a sink of
-`G.digraph` (`Lemma 4.5(1)`). -/
+`G.digraph` (`Lemma 4.4(1)`). -/
 theorem weightedLaplacian_diag_eq_zero_iff_isSink (G : FiniteWeightedDigraph V) (v : V) :
     G.weightedLaplacian v v = 0 ↔ isSink G.digraph v := by
   rw [weightedLaplacian_apply_diag, Matrix.outWeight_def,
@@ -667,7 +736,7 @@ theorem weightedLaplacian_diag_eq_zero_iff_isSink (G : FiniteWeightedDigraph V) 
   · simp [h w]
 
 /-- If `v` is not a sink of `G.digraph`, then `G.weightedLaplacian v v > 0`
-(`Lemma 4.5(1)`). -/
+(`Lemma 4.4(1)`). -/
 theorem weightedLaplacian_diag_pos_of_not_isSink (G : FiniteWeightedDigraph V) {v : V}
     (hv : ¬ isSink G.digraph v) :
     0 < G.weightedLaplacian v v :=
@@ -675,7 +744,7 @@ theorem weightedLaplacian_diag_pos_of_not_isSink (G : FiniteWeightedDigraph V) {
     (Ne.symm (mt (weightedLaplacian_diag_eq_zero_iff_isSink G v).mp hv))
 
 /-- If `eliminatedBlock G.weightedLaplacian α` is invertible, then every sink vertex of `G.digraph`
-must be retained in `α` (`Lemma 4.5(2)`). -/
+must be retained in `α` (`Lemma 4.4(2)`). -/
 theorem sink_mem_of_isUnit_eliminatedBlock (G : FiniteWeightedDigraph V) {α : Finset V}
     (hunit : IsUnit (eliminatedBlock G.weightedLaplacian α)) :
     ∀ s : V, isSink G.digraph s → s ∈ α := by
@@ -697,7 +766,7 @@ theorem sink_mem_of_isUnit_eliminatedBlock (G : FiniteWeightedDigraph V) {α : F
 
 /-- When every vertex outside `α` can reach at least one sink of `G.digraph`, the eliminated block
 `eliminatedBlock G.weightedLaplacian α` is invertible if and only if `α` contains all sinks of
-`G.digraph` (`Lemma 4.5(2)`). -/
+`G.digraph` (`Lemma 4.4(2)`). -/
 theorem isUnit_eliminatedBlock_iff_sink_subset_of_sink_reachable (G : FiniteWeightedDigraph V)
     {α : Finset V} (hα2 : 2 ≤ α.card) (hαu : α ≠ Finset.univ)
     (hsink_reach : ∀ u ∉ α, ∃ s : V, isSink G.digraph s ∧ ReflTransGen G.digraph.Adj u s) :
@@ -708,6 +777,6 @@ theorem isUnit_eliminatedBlock_iff_sink_subset_of_sink_reachable (G : FiniteWeig
   obtain ⟨s, hs, hp⟩ := hsink_reach u hu
   exact ⟨s, hsinks s hs, hp⟩
 
-end Lemma45
+end Lemma44
 
 end Papers.arxiv_2302_08896

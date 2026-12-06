@@ -37,15 +37,17 @@ Theorem 5.3 simultaneously.
     $\Delta_n$ bound of Lemma 4.1 when negative correlations occur.
   - `l2Dist_centeredIndicator_dyadicGridFinset_gt`: at resolution $\delta = 1/16$ ($m = 4$), the
     centered half-line indicator at quantile $p = 1/32$ has $L^2(\gamma)$ distance at least
-    $\sqrt{31/1024} > 1/8 = 2\delta$ to every element of $\{0\} \cup F_\delta$, refuting the
-    $2\delta$ covering radius claimed in Lemma 5.1.
+    $\sqrt{31/1024} > 1/8 = 2\delta$ to every element of $\{0\} \cup F_\delta$, showing that the
+    proof's specific grid at scale $2^{-(m+1)} < \delta \le 2^{-m}$ in Lemma 5.1 fails the
+    $2\delta$ covering radius (whereas the literal existential statement of Lemma 5.1 holds at
+    the finer dyadic scale $\delta' = 2\delta^2$).
 - **Non-vacuity benchmark on a dependent Gaussian process**:
   - `ma1GaussianMeasure`, `ma1Process`, `isGaussianProcess_ma1Process`, `hasLaw_ma1Process`,
     `covariance_ma1Process_zero_one`, `absCorrSum_ma1Process_le`,
     `tendsto_empiricalProcessSize_ma1Process_div_nat_rpow`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -180,10 +182,13 @@ theorem bivariate_signed_corr_sum_lt_hermite2_variance :
 
 /-! ### 3. Section 5 Lemma 5.1 $2\delta$ Covering Radius Counterexample -/
 
-/-- **Erratum 3 counterexample (Section 5, Lemma 5.1)**: for any atomless probability measure
-`γ` on `ℝ` (such as `gaussianReal 0 1`), at dyadic resolution $\delta = 1/16$ ($m = 4$), the
-centered half-line indicator at quantile $p = 1/32$ has $L^2(\gamma)$ distance strictly greater
-than $2\delta = 1/8$ to every element of $\{0\} \cup F_\delta$. -/
+/-- **Lemma 5.1 proof-scale counterexample (Section 5, lines 192–193)**: for any atomless
+probability measure `γ` on `ℝ` (such as `gaussianReal 0 1`), the grid constructed in the proof of
+Lemma 5.1 at dyadic resolution $\delta = 1/16$ ($m = 4$) fails the $2\delta$ $L^2(\gamma)$ bound:
+the centered half-line indicator at quantile $p = 1/32$ has $L^2(\gamma)$ distance strictly greater
+than $2\delta = 1/8$ to every element of $\{0\} \cup F_\delta$. (The literal existential statement
+of Lemma 5.1 instead holds at the finer dyadic scale $\delta' = 2\delta^2$; see
+`exists_finset_indicator_chaining_bound`.) -/
 theorem l2Dist_centeredIndicator_dyadicGridFinset_gt (γ : Measure ℝ) [IsProbabilityMeasure γ]
     [NullSingletonClass γ] :
     let x : ℝ := Measure.quantile γ (1 / 32)

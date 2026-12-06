@@ -73,12 +73,12 @@ take home from Gödel's introduction* (`arXiv:2311.06568v1`):
 ## Source correspondence
 
 - Specification file: `main.tex`
--  (Step 1 & Step 2): `exists_saysAboutSelf_and_iff_not_of_unsound`,
+- Section 3 (Step 1 & Step 2): `exists_saysAboutSelf_and_iff_not_of_unsound`,
   `exists_counterexample_scheme123_tautological`,
   `exists_counterexample_scheme123_provable`,
   `exists_counterexample_scheme123_unprovable`,
   `paAddNotCon_counterexamples_scheme123_and_scheme123Prime`.
--  (Subsection 3.1 & Footnote 7):
+- Subsection 3.1 & Footnote 7:
   `invalidation_scheme123_or_scheme123Prime`,
   `consistentWithFormula`,
   `exists_counterexample_scheme123Prime`.
@@ -270,6 +270,7 @@ theorem exists_counterexample_scheme123_unprovable {P : ArithTheoryPresentation}
 
 /-- Unary formula `¬Pr_P(#¬x)` (`consistentWithFormula P`) expressing that the negation of the
 sentence with code `x` is not `P`-provable (i.e., the sentence is consistent with `P`). -/
+@[nolint defsWithUnderscore]
 noncomputable def consistentWithFormula (P : ArithTheoryPresentation) :
     Language.arithmetic.BoundedFormula Empty 1 :=
   ∼(∃' (negCodeFormula.substBound ![&0, &1] ⊓ P.provSigma1Formula.substBound ![&1]))
@@ -363,6 +364,7 @@ theorem exists_counterexample_scheme123Prime {P : ArithTheoryPresentation}
 
 /-- Canonical arithmetical presentation of the consistent, unsound theory `PA + ¬Con(PA)`
 (Section 3 Footnote 4). -/
+@[nolint defsWithUnderscore]
 noncomputable def paAddNotConPresentation : ArithTheoryPresentation :=
   peanoPresentation.addSentence (∼peanoPresentation.conSentence)
 

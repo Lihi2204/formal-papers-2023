@@ -26,18 +26,19 @@ Formalizes Subsections 6.1 (`Eulerex`), 6.4 (`NSex`), and Section 7 (`sec:open_q
 of Jan Nordström, "Nonlinear Boundary Conditions for Initial Boundary Value Problems with
 Applications in Computational Fluid Dynamics" (`arXiv:2306.01297v2`, `BC_CFD_NEW_VISC_V10.tex`):
 skew-symmetric 2D IEE split system, boundary rotation and congruence diagonalization, inflow
-Dirichlet (`R = (-1, 0)ᵀ`) and outflow characteristic bounds, alternative nonnegative-pressure
-variables, 2D INSE viscous `6 × 6` block diagonalization, `4 × 4` rank-deficiency reduction,
-inflow/outflow bounds, and continuous IBVP energy bridges with a unit-disk shear-flow witness.
+Dirichlet (`R = (-1, 0)ᵀ`), strongly-bounded modified inflow (`R = (R₁, 0)ᵀ`, `S = diag(α, β)`,
+Example 6.1), and outflow characteristic bounds, alternative nonnegative-pressure variables,
+2D INSE viscous `6 × 6` block diagonalization, `4 × 4` rank-deficiency reduction, inflow/outflow
+bounds, and continuous IBVP energy bridges with a unit-disk shear-flow witness.
 
 ## Source correspondence
 
-* `arXiv:2306.01297v2` (`BC_CFD_NEW_VISC_V10.tex`): Subsection 6.1 (`Eulerex`, Example 6.1,
-  Example 6.2 `IEE_inflow_ex`), Subsection 6.4 (`NSex`, Eq. (6.31) `matrix-vector_lower`), and
-  Section 7 (`sec:open_q_number` Remark).
+* `arXiv:2306.01297v2` (`BC_CFD_NEW_VISC_V10.tex`): Subsection 6.1 (`Eulerex`, Example 6.1
+  `IEE_inflow_ex_0`–`IEE_inflow_ex_Scompute`, Example 6.2 `IEE_inflow_ex`), Subsection 6.4 (`NSex`,
+  Eq. (6.31) `matrix-vector_lower`), and Section 7 (`sec:open_q_number` Remark).
 -/
 
-@[expose] public section
+public section
 noncomputable section
 namespace Papers.arxiv_2306_01297
 
@@ -140,26 +141,26 @@ end Helpers
 section IncompressibleEuler
 
 /-- Energy semi-norm diagonal matrix `diag(1, 1, 0)` for 2D incompressible flow. -/
-def ieeP : Matrix (Fin 3) (Fin 3) ℝ := Matrix.diagonal ![1, 1, 0]
+@[expose] def ieeP : Matrix (Fin 3) (Fin 3) ℝ := Matrix.diagonal ![1, 1, 0]
 theorem ieeP_def : ieeP = Matrix.diagonal ![1, 1, 0] := rfl
 /-- First flux matrix `A(U)` for the 2D incompressible Euler equations. -/
-def ieeA (U : Fin 3 → ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
+@[expose] def ieeA (U : Fin 3 → ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of ![![U 0, 0, 1], ![0, U 0, 0], ![1, 0, 0] ]
 theorem ieeA_def (U : Fin 3 → ℝ) :
     ieeA U = Matrix.of ![![U 0, 0, 1], ![0, U 0, 0], ![1, 0, 0] ] := rfl
 /-- Second flux matrix `B(U)` for the 2D incompressible Euler equations. -/
-def ieeB (U : Fin 3 → ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
+@[expose] def ieeB (U : Fin 3 → ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of ![![U 1, 0, 0], ![0, U 1, 1], ![0, 1, 0] ]
 theorem ieeB_def (U : Fin 3 → ℝ) :
     ieeB U = Matrix.of ![![U 1, 0, 0], ![0, U 1, 1], ![0, 1, 0] ] := rfl
 /-- Scaled first split flux matrix `(1 / 2) • ieeA U`. -/
-def ieeFluxA (U : Fin 3 → ℝ) : Matrix (Fin 3) (Fin 3) ℝ := (1 / 2 : ℝ) • ieeA U
+@[expose] def ieeFluxA (U : Fin 3 → ℝ) : Matrix (Fin 3) (Fin 3) ℝ := (1 / 2 : ℝ) • ieeA U
 theorem ieeFluxA_def (U : Fin 3 → ℝ) : ieeFluxA U = (1 / 2 : ℝ) • ieeA U := rfl
 /-- Scaled second split flux matrix `(1 / 2) • ieeB U`. -/
-def ieeFluxB (U : Fin 3 → ℝ) : Matrix (Fin 3) (Fin 3) ℝ := (1 / 2 : ℝ) • ieeB U
+@[expose] def ieeFluxB (U : Fin 3 → ℝ) : Matrix (Fin 3) (Fin 3) ℝ := (1 / 2 : ℝ) • ieeB U
 theorem ieeFluxB_def (U : Fin 3 → ℝ) : ieeFluxB U = (1 / 2 : ℝ) • ieeB U := rfl
 /-- Split flux family `(ieeFluxA, ieeFluxB)` indexed by `Fin 2`. -/
-def ieeFlux : Fin 2 → (Fin 3 → ℝ) → Matrix (Fin 3) (Fin 3) ℝ := ![ieeFluxA, ieeFluxB]
+@[expose] def ieeFlux : Fin 2 → (Fin 3 → ℝ) → Matrix (Fin 3) (Fin 3) ℝ := ![ieeFluxA, ieeFluxB]
 theorem ieeFlux_def : ieeFlux = ![ieeFluxA, ieeFluxB] := rfl
 
 /-- Symmetry of `ieeP`. -/
@@ -188,7 +189,7 @@ theorem ieeFlux_contDiff (i : Fin 2) (a b : Fin 3) : ContDiff ℝ 1 (fun v ↦ i
       contDiff_const, contDiff_inv2_coord])
 
 /-- Normal-tangential boundary matrix `Ã` for 2D incompressible flow. -/
-def ieeBoundaryMat (u_n : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
+@[expose] def ieeBoundaryMat (u_n : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of ![![u_n, 0, 1], ![0, u_n, 0], ![1, 0, 0] ]
 theorem ieeBoundaryMat_def (u_n : ℝ) :
     ieeBoundaryMat u_n = Matrix.of ![![u_n, 0, 1], ![0, u_n, 0], ![1, 0, 0] ] := rfl
@@ -196,20 +197,20 @@ theorem ieeBoundaryMat_def (u_n : ℝ) :
 theorem ieeBoundaryMat_isSymm (u_n : ℝ) : (ieeBoundaryMat u_n).IsSymm := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [ieeBoundaryMat_def]
 /-- Inverse congruence matrix `T⁻¹` mapping `(u_n, u_τ, p)ᵀ` to rotated variables `W`. -/
-def ieeTInv (u_n : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
+@[expose] def ieeTInv (u_n : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of ![![1, 0, 1 / u_n], ![0, 1, 0], ![0, 0, 1] ]
 theorem ieeTInv_def (u_n : ℝ) :
     ieeTInv u_n = Matrix.of ![![1, 0, 1 / u_n], ![0, 1, 0], ![0, 0, 1] ] := rfl
 /-- Congruence transformation matrix `T` diagonalizing `ieeBoundaryMat u_n`. -/
-def ieeT (u_n : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
+@[expose] def ieeT (u_n : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of ![![1, 0, -1 / u_n], ![0, 1, 0], ![0, 0, 1] ]
 theorem ieeT_def (u_n : ℝ) :
     ieeT u_n = Matrix.of ![![1, 0, -1 / u_n], ![0, 1, 0], ![0, 0, 1] ] := rfl
 /-- Rotated characteristic vector `W = (u_n + p / u_n, u_τ, p)ᵀ` for 2D IEE. -/
-def ieeW (u_n u_τ p : ℝ) : Fin 3 → ℝ := ![u_n + p / u_n, u_τ, p]
+@[expose] def ieeW (u_n u_τ p : ℝ) : Fin 3 → ℝ := ![u_n + p / u_n, u_τ, p]
 theorem ieeW_def (u_n u_τ p : ℝ) : ieeW u_n u_τ p = ![u_n + p / u_n, u_τ, p] := rfl
 /-- Diagonal eigenvalue vector `(u_n, u_n, -1 / u_n)` for rotated 2D IEE. -/
-def ieeLambda (u_n : ℝ) : Fin 3 → ℝ := ![u_n, u_n, -1 / u_n]
+@[expose] def ieeLambda (u_n : ℝ) : Fin 3 → ℝ := ![u_n, u_n, -1 / u_n]
 theorem ieeLambda_def (u_n : ℝ) : ieeLambda u_n = ![u_n, u_n, -1 / u_n] := rfl
 
 /-- Unit-normal rotation identity `Uᵀ (n₁ A + n₂ B) U = U_nᵀ Ã U_n` and its `1/2` split match. -/
@@ -284,36 +285,36 @@ end IncompressibleEuler
 section EulerExamples
 
 /-- Ingoing rotated variables `W⁻ = (u_n + p / u_n, u_τ)ᵀ` at 2D IEE inflow (`u_n < 0`). -/
-def ieeInflowWMinus (u_n u_τ p : ℝ) : Fin 2 → ℝ := ![u_n + p / u_n, u_τ]
+@[expose] def ieeInflowWMinus (u_n u_τ p : ℝ) : Fin 2 → ℝ := ![u_n + p / u_n, u_τ]
 theorem ieeInflowWMinus_def (u_n u_τ p : ℝ) :
     ieeInflowWMinus u_n u_τ p = ![u_n + p / u_n, u_τ] := rfl
 /-- Negative eigenvalues `Λ⁻ = (u_n, u_n)` at 2D IEE inflow (`u_n < 0`). -/
-def ieeInflowLambdaMinus (u_n : ℝ) : Fin 2 → ℝ := ![u_n, u_n]
+@[expose] def ieeInflowLambdaMinus (u_n : ℝ) : Fin 2 → ℝ := ![u_n, u_n]
 theorem ieeInflowLambdaMinus_def (u_n : ℝ) : ieeInflowLambdaMinus u_n = ![u_n, u_n] := rfl
 /-- Outgoing rotated variable `W⁺ = (p)` at 2D IEE inflow (`u_n < 0`). -/
-def ieeInflowWPlus (p : ℝ) : Fin 1 → ℝ := ![p]
+@[expose] def ieeInflowWPlus (p : ℝ) : Fin 1 → ℝ := ![p]
 theorem ieeInflowWPlus_def (p : ℝ) : ieeInflowWPlus p = ![p] := rfl
 /-- Positive eigenvalue `Λ⁺ = (-1 / u_n)` at 2D IEE inflow (`u_n < 0`). -/
-def ieeInflowLambdaPlus (u_n : ℝ) : Fin 1 → ℝ := ![-1 / u_n]
+@[expose] def ieeInflowLambdaPlus (u_n : ℝ) : Fin 1 → ℝ := ![-1 / u_n]
 theorem ieeInflowLambdaPlus_def (u_n : ℝ) : ieeInflowLambdaPlus u_n = ![-1 / u_n] := rfl
 /-- Repaired inflow boundary coupling matrix `R = (-1, 0)ᵀ` cancelling pressure `p`. -/
-def ieeInflowR : Matrix (Fin 2) (Fin 1) ℝ := Matrix.of ![![-1], ![0] ]
+@[expose] def ieeInflowR : Matrix (Fin 2) (Fin 1) ℝ := Matrix.of ![![-1], ![0] ]
 theorem ieeInflowR_def : ieeInflowR = Matrix.of ![![-1], ![0] ] := rfl
 /-- Outgoing rotated variables `W⁺ = (u_n + p / u_n, u_τ)ᵀ` at 2D IEE outflow (`u_n > 0`). -/
-def ieeOutflowWPlus (u_n u_τ p : ℝ) : Fin 2 → ℝ := ![u_n + p / u_n, u_τ]
+@[expose] def ieeOutflowWPlus (u_n u_τ p : ℝ) : Fin 2 → ℝ := ![u_n + p / u_n, u_τ]
 theorem ieeOutflowWPlus_def (u_n u_τ p : ℝ) :
     ieeOutflowWPlus u_n u_τ p = ![u_n + p / u_n, u_τ] := rfl
 /-- Positive eigenvalues `Λ⁺ = (u_n, u_n)` at 2D IEE outflow (`u_n > 0`). -/
-def ieeOutflowLambdaPlus (u_n : ℝ) : Fin 2 → ℝ := ![u_n, u_n]
+@[expose] def ieeOutflowLambdaPlus (u_n : ℝ) : Fin 2 → ℝ := ![u_n, u_n]
 theorem ieeOutflowLambdaPlus_def (u_n : ℝ) : ieeOutflowLambdaPlus u_n = ![u_n, u_n] := rfl
 /-- Ingoing rotated variable `W⁻ = (p)` at 2D IEE outflow (`u_n > 0`). -/
-def ieeOutflowWMinus (p : ℝ) : Fin 1 → ℝ := ![p]
+@[expose] def ieeOutflowWMinus (p : ℝ) : Fin 1 → ℝ := ![p]
 theorem ieeOutflowWMinus_def (p : ℝ) : ieeOutflowWMinus p = ![p] := rfl
 /-- Negative eigenvalue `Λ⁻ = (-1 / u_n)` at 2D IEE outflow (`u_n > 0`). -/
-def ieeOutflowLambdaMinus (u_n : ℝ) : Fin 1 → ℝ := ![-1 / u_n]
+@[expose] def ieeOutflowLambdaMinus (u_n : ℝ) : Fin 1 → ℝ := ![-1 / u_n]
 theorem ieeOutflowLambdaMinus_def (u_n : ℝ) : ieeOutflowLambdaMinus u_n = ![-1 / u_n] := rfl
 /-- Zero coupling matrix `R = (0, 0)` for the characteristic pressure outflow condition. -/
-def ieeOutflowR : Matrix (Fin 1) (Fin 2) ℝ := 0
+@[expose] def ieeOutflowR : Matrix (Fin 1) (Fin 2) ℝ := 0
 theorem ieeOutflowR_def : ieeOutflowR = (0 : Matrix (Fin 1) (Fin 2) ℝ) := rfl
 
 private lemma iee_split_quad {u_n : ℝ} (hu : u_n ≠ 0) (u_τ p : ℝ) :
@@ -396,6 +397,209 @@ theorem iee_inflow_strong_homogeneous {u_n : ℝ} (hu : u_n < 0)
   have ⟨hPos, hNeg⟩ := ieeInflow_sign hu
   exact genBC_strong_homogeneous hPos hNeg (weakR_of_mul_eq_one hRmul).2.1 wPos wNeg hbc
 
+/-- Modified 2D IEE inflow coupling matrix `R = (R₁, 0)ᵀ` (Subsection 6.1, Example 6.1). -/
+@[expose] def ieeInflowR1 (R₁ : ℝ) : Matrix (Fin 2) (Fin 1) ℝ := Matrix.of ![![R₁], ![0] ]
+theorem ieeInflowR1_def (R₁ : ℝ) : ieeInflowR1 R₁ = Matrix.of ![![R₁], ![0] ] := rfl
+
+/-- Diagonal scaling matrix `S = diag(α, β)` for the 2D IEE inflow boundary condition. -/
+@[expose] def ieeInflowS (α β : ℝ) : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![α, β]
+theorem ieeInflowS_def (α β : ℝ) : ieeInflowS α β = Matrix.diagonal ![α, β] := rfl
+
+/-- Reduced 2D IEE inflow boundary operator (Example 6.1, Eqs. `IEE_inflow_ex_tangentiall` and
+`IEE_inflow_ex_normal`): for `u_n < 0`, `R = (R₁, 0)ᵀ`, and invertible `S = diag(α, β)`,
+`S⁻¹ (√|Λ⁻| W⁻ - R √Λ⁺ W⁺)` equals `[-(α⁻¹/√|u_n|)(u_n² + (1 + R₁)p), (β⁻¹/√|u_n|)(|u_n| u_τ)]`.
+Note `R₁ = -1` eliminates `p` (Dirichlet `u_n`), while `R₁ = 1` yields scaled total pressure. -/
+theorem iee_inflow_example_operator_eq {u_n α β : ℝ} (hu : u_n < 0)
+    (hα : α ≠ 0) (hβ : β ≠ 0) (R₁ u_τ p : ℝ) :
+    (ieeInflowS α β)⁻¹ *ᵥ (sqrtDiagMat (-ieeInflowLambdaMinus u_n) *ᵥ ieeInflowWMinus u_n u_τ p -
+        ieeInflowR1 R₁ *ᵥ (sqrtDiagMat (ieeInflowLambdaPlus u_n) *ᵥ ieeInflowWPlus p)) =
+      ![-(α⁻¹ / Real.sqrt |u_n|) * (u_n ^ 2 + (1 + R₁) * p),
+        (β⁻¹ / Real.sqrt |u_n|) * (|u_n| * u_τ)] := by
+  have hd_ne : ∀ i : Fin 2, (![α, β] : Fin 2 → ℝ) i ≠ 0 := fun i ↦ by
+    rcases fin2_cases i with rfl | rfl <;> simp [hα, hβ]
+  have hSinv : (ieeInflowS α β)⁻¹ = Matrix.diagonal ![α⁻¹, β⁻¹] := by
+    rw [ieeInflowS_def, diag_inv_eq hd_ne]
+    congr 1; ext i; rcases fin2_cases i with rfl | rfl <;> simp
+  have hsqrt_inv : Real.sqrt (-1 / u_n) = (Real.sqrt (-u_n))⁻¹ := by
+    simpa [one_div] using (inv_neg_sqrt_eq hu).1
+  have hpos_neg : 0 < -u_n := neg_pos.mpr hu
+  have hsq : Real.sqrt (-u_n) ^ 2 = -u_n := Real.sq_sqrt hpos_neg.le
+  have hne : Real.sqrt (-u_n) ≠ 0 := (Real.sqrt_pos.mpr hpos_neg).ne'
+  have habs : |u_n| = -u_n := abs_of_neg hu
+  have hd1 : sqrtDiagMat (-ieeInflowLambdaMinus u_n) *ᵥ ieeInflowWMinus u_n u_τ p =
+      ![Real.sqrt (-u_n) * (u_n + p / u_n), Real.sqrt (-u_n) * u_τ] := by
+    ext i; rcases fin2_cases i with rfl | rfl <;>
+      simp [sqrtDiagMat_def, Matrix.mulVec_diagonal, ieeInflowLambdaMinus_def, ieeInflowWMinus_def]
+  have hd2 : sqrtDiagMat (ieeInflowLambdaPlus u_n) *ᵥ ieeInflowWPlus p =
+      ![(Real.sqrt (-u_n))⁻¹ * p] := by
+    ext i; fin_cases i
+    simp [sqrtDiagMat_def, Matrix.mulVec_diagonal, ieeInflowLambdaPlus_def, ieeInflowWPlus_def,
+      hsqrt_inv]
+  rw [hSinv, hd1, hd2]
+  ext i
+  rw [Matrix.mulVec_diagonal]
+  rcases fin2_cases i with rfl | rfl <;>
+    simp only [Pi.sub_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_one, ieeInflowR1_def,
+      Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one, habs]
+  · field_simp [hu.ne, hne, hα]
+    rw [show Real.sqrt (-u_n) ^ 2 = -u_n from hsq]
+    ring
+  · field_simp [hne, hβ]
+    rw [show Real.sqrt (-u_n) ^ 2 = -u_n from hsq]
+    ring
+
+/-- Characterization of `WeakRCondition` and `StrongRCondition` for `R = (R₁, 0)ᵀ`:
+`WeakRCondition` holds iff `R₁² ≤ 1` (and `1 - Rᵀ R = 0` when `R₁ = ±1`), while
+`StrongRCondition` holds iff `R₁² < 1`. -/
+theorem iee_inflow_r1_strong_iff (R₁ : ℝ) :
+    (1 - (ieeInflowR1 R₁)ᵀ * ieeInflowR1 R₁ = Matrix.diagonal ![1 - R₁ ^ 2]) ∧
+      (WeakRCondition (ieeInflowR1 R₁) ↔ R₁ ^ 2 ≤ 1) ∧
+      (StrongRCondition (ieeInflowR1 R₁) ↔ R₁ ^ 2 < 1) := by
+  have hgram : 1 - (ieeInflowR1 R₁)ᵀ * ieeInflowR1 R₁ = Matrix.diagonal ![1 - R₁ ^ 2] := by
+    ext i j; fin_cases i; fin_cases j
+    simp [ieeInflowR1_def, Matrix.mul_apply, Fin.sum_univ_two]; ring
+  have hweak : WeakRCondition (ieeInflowR1 R₁) ↔ R₁ ^ 2 ≤ 1 := by
+    rw [weakRCondition_iff, hgram, Matrix.posSemidef_diagonal_iff]
+    constructor
+    · intro h; have h0 := h 0; simp only [Matrix.cons_val_fin_one] at h0; linarith
+    · intro h i; fin_cases i; simp only [Matrix.cons_val_fin_one]; linarith
+  have hstrong : StrongRCondition (ieeInflowR1 R₁) ↔ R₁ ^ 2 < 1 := by
+    rw [strongRCondition_iff, hgram, Matrix.posDef_diagonal_iff]
+    constructor
+    · intro h; have h0 := h 0; simp only [Matrix.cons_val_fin_one] at h0; linarith
+    · intro h i; fin_cases i; simp only [Matrix.cons_val_fin_one]; linarith
+  exact ⟨hgram, hweak, hstrong⟩
+
+/-- Boundary-case failure of strong boundedness for `R = (±1, 0)ᵀ`: `1 - Rᵀ R = 0`, so
+`WeakRCondition` holds while `StrongRCondition` fails. -/
+theorem iee_inflow_r1_pm_one {R₁ : ℝ} (hR₁ : R₁ = 1 ∨ R₁ = -1) :
+    1 - (ieeInflowR1 R₁)ᵀ * ieeInflowR1 R₁ = 0 ∧
+      WeakRCondition (ieeInflowR1 R₁) ∧ ¬ StrongRCondition (ieeInflowR1 R₁) := by
+  have hRsq : R₁ ^ 2 = 1 := by rcases hR₁ with rfl | rfl <;> norm_num
+  have ⟨hgram, hweak, hstrong⟩ := iee_inflow_r1_strong_iff R₁
+  refine ⟨?_, hweak.mpr (by linarith), fun h ↦ ?_⟩
+  · rw [hgram, hRsq]; ext i j; fin_cases i; fin_cases j; simp
+  · linarith [hstrong.mp h]
+
+/-- Schur-complement matrix identity (Subsection 6.1, Eq. `IEE_inflow_ex_Scompute`): for
+`R = (R₁, 0)ᵀ` with `R₁² < 1` and `S = diag(α, β)`,
+`I - Sᵀ S - (Rᵀ S)ᵀ (I - Rᵀ R)⁻¹ (Rᵀ S) = diag(1 - α² / (1 - R₁²), 1 - β²)`. -/
+theorem iee_inflow_sCompute_mat_eq {R₁ : ℝ} (hR₁ : R₁ ^ 2 < 1) (α β : ℝ) :
+    1 - (ieeInflowS α β)ᵀ * ieeInflowS α β -
+        ((ieeInflowR1 R₁)ᵀ * ieeInflowS α β)ᵀ *
+          (1 - (ieeInflowR1 R₁)ᵀ * ieeInflowR1 R₁)⁻¹ *
+          ((ieeInflowR1 R₁)ᵀ * ieeInflowS α β) =
+      Matrix.diagonal ![1 - α ^ 2 / (1 - R₁ ^ 2), 1 - β ^ 2] := by
+  have hne : 1 - R₁ ^ 2 ≠ 0 := by linarith
+  have hgram : 1 - (ieeInflowR1 R₁)ᵀ * ieeInflowR1 R₁ = Matrix.diagonal ![1 - R₁ ^ 2] :=
+    (iee_inflow_r1_strong_iff R₁).1
+  have hinv : (1 - (ieeInflowR1 R₁)ᵀ * ieeInflowR1 R₁)⁻¹ =
+      Matrix.diagonal ![(1 - R₁ ^ 2)⁻¹] := by
+    rw [hgram, diag_inv_eq (fun i ↦ by fin_cases i; exact hne)]
+    congr 1; ext i; fin_cases i; simp
+  rw [hinv]
+  ext i j
+  rcases fin2_cases i with rfl | rfl <;> rcases fin2_cases j with rfl | rfl <;>
+    simp [ieeInflowS_def, ieeInflowR1_def, Matrix.mul_apply, Fin.sum_univ_two]
+  · field_simp [hne]; ring
+  · ring
+
+/-- Exact necessary and sufficient conditions for strongly-bounded invertible 2D IEE inflow
+with `R = (R₁, 0)ᵀ` and `S = diag(α, β)` (Subsection 6.1, Example 6.1):
+`R₁² < 1`, `0 < α² ≤ 1 - R₁²`, and `0 < β² ≤ 1`. -/
+theorem iee_inflow_modified_strongly_bounded_iff (R₁ α β : ℝ) :
+    (IsUnit (ieeInflowS α β) ∧ StrongRCondition (ieeInflowR1 R₁) ∧
+        SCondition (ieeInflowR1 R₁) (ieeInflowS α β)) ↔
+      R₁ ^ 2 < 1 ∧ 0 < α ^ 2 ∧ α ^ 2 ≤ 1 - R₁ ^ 2 ∧ 0 < β ^ 2 ∧ β ^ 2 ≤ 1 := by
+  have hdet : (ieeInflowS α β).det = α * β := by
+    simp [ieeInflowS_def, Matrix.det_diagonal]
+  have hunit_iff : IsUnit (ieeInflowS α β) ↔ 0 < α ^ 2 ∧ 0 < β ^ 2 := by
+    rw [Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero, hdet, mul_ne_zero_iff]
+    exact ⟨fun ⟨ha, hb⟩ ↦ ⟨sq_pos_iff.mpr ha, sq_pos_iff.mpr hb⟩,
+      fun ⟨ha, hb⟩ ↦ ⟨sq_pos_iff.mp ha, sq_pos_iff.mp hb⟩⟩
+  have hR_iff := (iee_inflow_r1_strong_iff R₁).2.2
+  constructor
+  · rintro ⟨hunit, hR, hS⟩
+    have hRlt := hR_iff.mp hR
+    have ⟨hα, hβ⟩ := hunit_iff.mp hunit
+    rw [sCondition_iff_inv hR, iee_inflow_sCompute_mat_eq hRlt,
+      Matrix.posSemidef_diagonal_iff] at hS
+    have h0 := hS 0; have h1 := hS 1
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_one] at h0 h1
+    have hα_le : α ^ 2 ≤ 1 - R₁ ^ 2 := by
+      have : α ^ 2 / (1 - R₁ ^ 2) ≤ 1 := by linarith
+      exact (div_le_one (by linarith)).mp this
+    have hβ_le : β ^ 2 ≤ 1 := by linarith
+    exact ⟨hRlt, hα, hα_le, hβ, hβ_le⟩
+  · rintro ⟨hRlt, hα, hα_le, hβ, hβ_le⟩
+    have hR : StrongRCondition (ieeInflowR1 R₁) := hR_iff.mpr hRlt
+    refine ⟨hunit_iff.mpr ⟨hα, hβ⟩, hR, ?_⟩
+    rw [sCondition_iff_inv hR, iee_inflow_sCompute_mat_eq hRlt, Matrix.posSemidef_diagonal_iff]
+    intro i; rcases fin2_cases i with rfl | rfl
+    · simp only [Matrix.cons_val_zero, sub_nonneg]
+      exact (div_le_one (by linarith)).mpr hα_le
+    · simp only [Matrix.cons_val_one, Matrix.cons_val_zero]; linarith
+
+/-- Strong and weak inhomogeneous 2D IEE inflow bounds for the modified condition
+`R = (R₁, 0)ᵀ`, `S = diag(α, β)` with `R₁² < 1`, `α² ≤ 1 - R₁²`, `β² ≤ 1`, and `u_n < 0`. -/
+theorem iee_inflow_modified_strong_weak {u_n R₁ α β : ℝ} (hu : u_n < 0)
+    (hR₁ : R₁ ^ 2 < 1) (hα : α ^ 2 ≤ 1 - R₁ ^ 2) (hβ : β ^ 2 ≤ 1)
+    (u_τ p : ℝ) (g : Fin 2 → ℝ) :
+    (StrongRCondition (ieeInflowR1 R₁) ∧ SCondition (ieeInflowR1 R₁) (ieeInflowS α β)) ∧
+      (sqrtDiagMat (-ieeInflowLambdaMinus u_n) *ᵥ ieeInflowWMinus u_n u_τ p =
+          ieeInflowR1 R₁ *ᵥ (sqrtDiagMat (ieeInflowLambdaPlus u_n) *ᵥ ieeInflowWPlus p) +
+            ieeInflowS α β *ᵥ g →
+        -(g ⬝ᵥ g) ≤ ![u_n, u_τ, p] ⬝ᵥ (ieeBoundaryMat u_n *ᵥ ![u_n, u_τ, p])) ∧
+      -(g ⬝ᵥ g) ≤ ![u_n, u_τ, p] ⬝ᵥ (ieeBoundaryMat u_n *ᵥ ![u_n, u_τ, p]) +
+        weakBCPenalty (ieeInflowLambdaPlus u_n) (ieeInflowLambdaMinus u_n)
+          (ieeInflowR1 R₁) (ieeInflowS α β)
+          (ieeInflowWPlus p) (ieeInflowWMinus u_n u_τ p) g := by
+  have hR : StrongRCondition (ieeInflowR1 R₁) := (iee_inflow_r1_strong_iff R₁).2.2.mpr hR₁
+  have hS : SCondition (ieeInflowR1 R₁) (ieeInflowS α β) := by
+    rw [sCondition_iff_inv hR, iee_inflow_sCompute_mat_eq hR₁, Matrix.posSemidef_diagonal_iff]
+    intro i; rcases fin2_cases i with rfl | rfl
+    · simp only [Matrix.cons_val_zero, sub_nonneg]
+      exact (div_le_one (by linarith)).mpr hα
+    · simp only [Matrix.cons_val_one, Matrix.cons_val_zero]; linarith
+  have hsplit : ![u_n, u_τ, p] ⬝ᵥ (ieeBoundaryMat u_n *ᵥ ![u_n, u_τ, p]) =
+      ieeInflowWPlus p ⬝ᵥ (Matrix.diagonal (ieeInflowLambdaPlus u_n) *ᵥ ieeInflowWPlus p) +
+        ieeInflowWMinus u_n u_τ p ⬝ᵥ
+          (Matrix.diagonal (ieeInflowLambdaMinus u_n) *ᵥ ieeInflowWMinus u_n u_τ p) :=
+    (iee_split_quad hu.ne u_τ p).trans (add_comm _ _)
+  have ⟨hPos, hNeg⟩ := ieeInflow_sign hu
+  refine ⟨⟨hR, hS⟩, fun hbc ↦ ?_, ?_⟩
+  · rw [hsplit]
+    exact genBC_strong_inhomogeneous hPos hNeg hR hS _ _ g hbc
+  · rw [hsplit]
+    exact genBC_weak_inhomogeneous hPos hNeg hR hS _ _ g
+
+/-- Non-vacuity witness for the strongly-bounded modified 2D IEE inflow condition:
+`R₁ = 1/2`, `α = 1/2`, `β = 1`, `u_n = -1`, `u_τ = 1`, `p = 1`, with nonzero boundary data `g`. -/
+theorem iee_inflow_modified_witness :
+    let R := ieeInflowR1 (1 / 2)
+    let S := ieeInflowS (1 / 2) 1
+    let g : Fin 2 → ℝ := ![-5, 1]
+    IsUnit S ∧ StrongRCondition R ∧ SCondition R S ∧
+      S⁻¹ *ᵥ (sqrtDiagMat (-ieeInflowLambdaMinus (-1)) *ᵥ ieeInflowWMinus (-1) 1 1 -
+          R *ᵥ (sqrtDiagMat (ieeInflowLambdaPlus (-1)) *ᵥ ieeInflowWPlus 1)) = g ∧
+      -(g ⬝ᵥ g) ≤ ![-1, 1, 1] ⬝ᵥ (ieeBoundaryMat (-1) *ᵥ ![-1, 1, 1]) := by
+  intro R S g
+  have hcond : IsUnit S ∧ StrongRCondition R ∧ SCondition R S :=
+    (iee_inflow_modified_strongly_bounded_iff (1 / 2) (1 / 2) 1).mpr (by norm_num)
+  have hop : S⁻¹ *ᵥ (sqrtDiagMat (-ieeInflowLambdaMinus (-1)) *ᵥ ieeInflowWMinus (-1) 1 1 -
+      R *ᵥ (sqrtDiagMat (ieeInflowLambdaPlus (-1)) *ᵥ ieeInflowWPlus 1)) = g := by
+    rw [iee_inflow_example_operator_eq (by norm_num) (by norm_num) (by norm_num)]
+    ext i; rcases fin2_cases i with rfl | rfl <;> norm_num [g]
+  have hbc : sqrtDiagMat (-ieeInflowLambdaMinus (-1)) *ᵥ ieeInflowWMinus (-1) 1 1 =
+      R *ᵥ (sqrtDiagMat (ieeInflowLambdaPlus (-1)) *ᵥ ieeInflowWPlus 1) + S *ᵥ g := by
+    have hmul := congrArg (fun v ↦ S *ᵥ v) hop
+    have hdet : IsUnit S.det := (Matrix.isUnit_iff_isUnit_det _).mp hcond.1
+    rw [Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ hdet, Matrix.one_mulVec] at hmul
+    exact (sub_eq_iff_eq_add.mp hmul).trans (add_comm _ _)
+  have hbd := (iee_inflow_modified_strong_weak (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) 1 1 g).2.1 hbc
+  exact ⟨hcond.1, hcond.2.1, hcond.2.2, hop, hbd⟩
+
 /-- Strong and weak inhomogeneous 2D IEE outflow pressure boundary bounds (`u_n > 0`). -/
 theorem iee_outflow_characteristic {u_n : ℝ} (hu : 0 < u_n) (u_τ p : ℝ)
     {q : ℕ} (S : Matrix (Fin 1) (Fin q) ℝ) (hS : (1 - Sᵀ * S).PosSemidef) (g : Fin q → ℝ) :
@@ -432,10 +636,10 @@ theorem iee_outflow_characteristic {u_n : ℝ} (hu : 0 < u_n) (u_τ p : ℝ)
     by simpa [ieeOutflowR_def] using hstrong, by simpa [ieeOutflowR_def] using hweak⟩
 
 /-- Alternative 2D IEE variable vector `(u_n, u_τ, √p)ᵀ` for `p ≥ 0`. -/
-def ieeAltW (u_n u_τ p : ℝ) : Fin 3 → ℝ := ![u_n, u_τ, Real.sqrt p]
+@[expose] def ieeAltW (u_n u_τ p : ℝ) : Fin 3 → ℝ := ![u_n, u_τ, Real.sqrt p]
 theorem ieeAltW_def (u_n u_τ p : ℝ) : ieeAltW u_n u_τ p = ![u_n, u_τ, Real.sqrt p] := rfl
 /-- Alternative 2D IEE eigenvalue vector `(u_n, u_n, 2 u_n)` having three same-sign entries. -/
-def ieeAltLambda (u_n : ℝ) : Fin 3 → ℝ := ![u_n, u_n, 2 * u_n]
+@[expose] def ieeAltLambda (u_n : ℝ) : Fin 3 → ℝ := ![u_n, u_n, 2 * u_n]
 theorem ieeAltLambda_def (u_n : ℝ) : ieeAltLambda u_n = ![u_n, u_n, 2 * u_n] := rfl
 
 /-- Alternative 2D IEE diagonalization identity for `p ≥ 0` using `W_alt = (u_n, u_τ, √p)ᵀ` and
@@ -457,7 +661,7 @@ end EulerExamples
 section NavierStokesViscous
 
 /-- Viscous flux vectors `D_i = ieeP *ᵥ U_{x_i}` for the 2D INSE system. -/
-def inseViscousFlux (U : ℝ → EuclideanSpace ℝ (Fin 2) → (Fin 3 → ℝ))
+@[expose] def inseViscousFlux (U : ℝ → EuclideanSpace ℝ (Fin 2) → (Fin 3 → ℝ))
     (i : Fin 2) (t : ℝ) (x : EuclideanSpace ℝ (Fin 2)) : Fin 3 → ℝ :=
   ieeP *ᵥ spacePartial i (U t) x
 theorem inseViscousFlux_def (U : ℝ → EuclideanSpace ℝ (Fin 2) → (Fin 3 → ℝ))
@@ -474,11 +678,11 @@ theorem inse_viscous_dissipative (U : ℝ → EuclideanSpace ℝ (Fin 2) → (Fi
       ieeP_posSemidef.dotProduct_mulVec_nonneg (spacePartial i (U t) x)
 
 /-- Rotated normal/tangential viscous stress vector `F̃ = (Fn, Fτ, 0)ᵀ`. -/
-def inseViscousFtilde (Fn Fτ : ℝ) : Fin 3 → ℝ := ![Fn, Fτ, 0]
+@[expose] def inseViscousFtilde (Fn Fτ : ℝ) : Fin 3 → ℝ := ![Fn, Fτ, 0]
 theorem inseViscousFtilde_def (Fn Fτ : ℝ) : inseViscousFtilde Fn Fτ = ![Fn, Fτ, 0] := rfl
 
 /-- Rotated 2D INSE boundary quadratic form `U_nᵀ Ã U_n - ε (U_nᵀ F̃ + F̃ᵀ U_n)`. -/
-def inseViscousBoundaryTerm (u_n u_τ p ε Fn Fτ : ℝ) : ℝ :=
+@[expose] def inseViscousBoundaryTerm (u_n u_τ p ε Fn Fτ : ℝ) : ℝ :=
   ![u_n, u_τ, p] ⬝ᵥ (ieeBoundaryMat u_n *ᵥ ![u_n, u_τ, p]) -
     ε * (![u_n, u_τ, p] ⬝ᵥ inseViscousFtilde Fn Fτ + inseViscousFtilde Fn Fτ ⬝ᵥ ![u_n, u_τ, p])
 theorem inseViscousBoundaryTerm_def (u_n u_τ p ε Fn Fτ : ℝ) :
@@ -607,13 +811,13 @@ theorem inse_four_by_four_reduced {u_n : ℝ} (hu : u_n ≠ 0) (u_τ p ε Fn Fτ
   simp only [dotProduct, Matrix.mulVec_diagonal, Fin.sum_univ_one, Matrix.cons_val_fin_one]; ring
 
 /-- Rescaled `4`-component reduced characteristic vector for 2D INSE. -/
-def inseWRed (u_n u_τ p ε Fn Fτ : ℝ) : Fin 4 → ℝ :=
+@[expose] def inseWRed (u_n u_τ p ε Fn Fτ : ℝ) : Fin 4 → ℝ :=
   ![u_n ^ 2 + p - ε * Fn, u_n * u_τ - ε * Fτ, p - ε * Fn, -ε * Fτ]
 theorem inseWRed_def (u_n u_τ p ε Fn Fτ : ℝ) :
     inseWRed u_n u_τ p ε Fn Fτ =
       ![u_n ^ 2 + p - ε * Fn, u_n * u_τ - ε * Fτ, p - ε * Fn, -ε * Fτ] := rfl
 /-- Rescaled `4`-entry eigenvalue vector `(1/u_n, 1/u_n, -1/u_n, -1/u_n)` for 2D INSE. -/
-def inseLambdaRed (u_n : ℝ) : Fin 4 → ℝ := ![1 / u_n, 1 / u_n, -1 / u_n, -1 / u_n]
+@[expose] def inseLambdaRed (u_n : ℝ) : Fin 4 → ℝ := ![1 / u_n, 1 / u_n, -1 / u_n, -1 / u_n]
 theorem inseLambdaRed_def (u_n : ℝ) :
     inseLambdaRed u_n = ![1 / u_n, 1 / u_n, -1 / u_n, -1 / u_n] := rfl
 
@@ -641,34 +845,34 @@ end NavierStokesViscous
 section NavierStokesExamples
 
 /-- Ingoing variables `W⁻ = (u_n² + p - ε Fn, u_n u_τ - ε Fτ)ᵀ` at 2D INSE inflow (`u_n < 0`). -/
-def inseInflowWMinus (u_n u_τ p ε Fn Fτ : ℝ) : Fin 2 → ℝ :=
+@[expose] def inseInflowWMinus (u_n u_τ p ε Fn Fτ : ℝ) : Fin 2 → ℝ :=
   ![u_n ^ 2 + p - ε * Fn, u_n * u_τ - ε * Fτ]
 theorem inseInflowWMinus_def (u_n u_τ p ε Fn Fτ : ℝ) :
     inseInflowWMinus u_n u_τ p ε Fn Fτ = ![u_n ^ 2 + p - ε * Fn, u_n * u_τ - ε * Fτ] := rfl
 /-- Negative eigenvalues `Λ⁻ = (1 / u_n, 1 / u_n)` at 2D INSE inflow (`u_n < 0`). -/
-def inseInflowLambdaMinus (u_n : ℝ) : Fin 2 → ℝ := ![1 / u_n, 1 / u_n]
+@[expose] def inseInflowLambdaMinus (u_n : ℝ) : Fin 2 → ℝ := ![1 / u_n, 1 / u_n]
 theorem inseInflowLambdaMinus_def (u_n : ℝ) : inseInflowLambdaMinus u_n = ![1 / u_n, 1 / u_n] := rfl
 /-- Outgoing variables `W⁺ = (p - ε Fn, -ε Fτ)ᵀ` at 2D INSE inflow (`u_n < 0`). -/
-def inseInflowWPlus (p ε Fn Fτ : ℝ) : Fin 2 → ℝ := ![p - ε * Fn, -ε * Fτ]
+@[expose] def inseInflowWPlus (p ε Fn Fτ : ℝ) : Fin 2 → ℝ := ![p - ε * Fn, -ε * Fτ]
 theorem inseInflowWPlus_def (p ε Fn Fτ : ℝ) :
     inseInflowWPlus p ε Fn Fτ = ![p - ε * Fn, -ε * Fτ] := rfl
 /-- Positive eigenvalues `Λ⁺ = (-1 / u_n, -1 / u_n)` at 2D INSE inflow (`u_n < 0`). -/
-def inseInflowLambdaPlus (u_n : ℝ) : Fin 2 → ℝ := ![-1 / u_n, -1 / u_n]
+@[expose] def inseInflowLambdaPlus (u_n : ℝ) : Fin 2 → ℝ := ![-1 / u_n, -1 / u_n]
 theorem inseInflowLambdaPlus_def (u_n : ℝ) : inseInflowLambdaPlus u_n = ![-1 / u_n, -1 / u_n] := rfl
 /-- Outgoing variables `W⁺ = (u_n² + p - ε Fn, u_n u_τ - ε Fτ)ᵀ` at 2D INSE outflow (`u_n > 0`). -/
-def inseOutflowWPlus (u_n u_τ p ε Fn Fτ : ℝ) : Fin 2 → ℝ :=
+@[expose] def inseOutflowWPlus (u_n u_τ p ε Fn Fτ : ℝ) : Fin 2 → ℝ :=
   ![u_n ^ 2 + p - ε * Fn, u_n * u_τ - ε * Fτ]
 theorem inseOutflowWPlus_def (u_n u_τ p ε Fn Fτ : ℝ) :
     inseOutflowWPlus u_n u_τ p ε Fn Fτ = ![u_n ^ 2 + p - ε * Fn, u_n * u_τ - ε * Fτ] := rfl
 /-- Positive eigenvalues `Λ⁺ = (1 / u_n, 1 / u_n)` at 2D INSE outflow (`u_n > 0`). -/
-def inseOutflowLambdaPlus (u_n : ℝ) : Fin 2 → ℝ := ![1 / u_n, 1 / u_n]
+@[expose] def inseOutflowLambdaPlus (u_n : ℝ) : Fin 2 → ℝ := ![1 / u_n, 1 / u_n]
 theorem inseOutflowLambdaPlus_def (u_n : ℝ) : inseOutflowLambdaPlus u_n = ![1 / u_n, 1 / u_n] := rfl
 /-- Ingoing variables `W⁻ = (p - ε Fn, -ε Fτ)ᵀ` at 2D INSE outflow (`u_n > 0`). -/
-def inseOutflowWMinus (p ε Fn Fτ : ℝ) : Fin 2 → ℝ := ![p - ε * Fn, -ε * Fτ]
+@[expose] def inseOutflowWMinus (p ε Fn Fτ : ℝ) : Fin 2 → ℝ := ![p - ε * Fn, -ε * Fτ]
 theorem inseOutflowWMinus_def (p ε Fn Fτ : ℝ) :
     inseOutflowWMinus p ε Fn Fτ = ![p - ε * Fn, -ε * Fτ] := rfl
 /-- Negative eigenvalues `Λ⁻ = (-1 / u_n, -1 / u_n)` at 2D INSE outflow (`u_n > 0`). -/
-def inseOutflowLambdaMinus (u_n : ℝ) : Fin 2 → ℝ := ![-1 / u_n, -1 / u_n]
+@[expose] def inseOutflowLambdaMinus (u_n : ℝ) : Fin 2 → ℝ := ![-1 / u_n, -1 / u_n]
 theorem inseOutflowLambdaMinus_def (u_n : ℝ) :
     inseOutflowLambdaMinus u_n = ![-1 / u_n, -1 / u_n] := rfl
 

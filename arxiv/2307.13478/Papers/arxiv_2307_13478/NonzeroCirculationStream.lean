@@ -52,7 +52,7 @@ characterization of stability islands on two point vortex systems"*, `arXiv:2307
 * `RSPA_Author_tex.tex`, Section 2.2 (Eqs. (40)–(41)) and Section 3.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2307_13478
 
@@ -62,7 +62,7 @@ open Real Filter Topology
 (`RSPA_Author_tex.tex`, Section 2.2):
 $$\psi(x, y) = -\frac{1}{2}\left[\gamma \log\left((x - (1 - \gamma))^2 + y^2\right) +
   (1 - \gamma) \log\left((x + \gamma)^2 + y^2\right) - (x^2 + y^2)\right].$$ -/
-noncomputable def nonzeroSumStream (γ x y : ℝ) : ℝ :=
+@[expose] noncomputable def nonzeroSumStream (γ x y : ℝ) : ℝ :=
   -(1 / 2 : ℝ) * (γ * Real.log ((x - (1 - γ)) ^ 2 + y ^ 2) +
     (1 - γ) * Real.log ((x + γ) ^ 2 + y ^ 2) - (x ^ 2 + y ^ 2))
 
@@ -76,7 +76,7 @@ theorem nonzeroSumStream_def (γ x y : ℝ) :
 /-- Modified stream function $\widetilde{\psi}(x, y) = e^{-2\psi(x, y)}$ (Eq. (41)):
 $$\widetilde{\psi}(x, y) = \left[(x - (1 - \gamma))^2 + y^2\right]^{\gamma}
   \left[(x + \gamma)^2 + y^2\right]^{1 - \gamma} e^{-(x^2 + y^2)}.$$ -/
-noncomputable def nonzeroSumModStream (γ x y : ℝ) : ℝ :=
+@[expose] noncomputable def nonzeroSumModStream (γ x y : ℝ) : ℝ :=
   (((x - (1 - γ)) ^ 2 + y ^ 2) ^ γ) * (((x + γ) ^ 2 + y ^ 2) ^ (1 - γ)) *
     Real.exp (-(x ^ 2 + y ^ 2))
 
@@ -102,7 +102,7 @@ theorem nonzeroSumModStream_eq_exp {γ x y : ℝ}
 
 /-- Rescaled 2D autonomous velocity field $F_\gamma(x, y) = (\dot{x}, \dot{y})$ of a passive
 particle in the co-rotating frame (`RSPA_Author_tex.tex`, Section 2.2). -/
-noncomputable def nonzeroSumAdvectionField (γ : ℝ) (p : ℝ × ℝ) : ℝ × ℝ :=
+@[expose] noncomputable def nonzeroSumAdvectionField (γ : ℝ) (p : ℝ × ℝ) : ℝ × ℝ :=
   (-γ * p.2 / ((p.1 - (1 - γ)) ^ 2 + p.2 ^ 2) -
       (1 - γ) * p.2 / ((p.1 + γ) ^ 2 + p.2 ^ 2) + p.2,
     (p.1 - (1 - γ)) * γ / ((p.1 - (1 - γ)) ^ 2 + p.2 ^ 2) +

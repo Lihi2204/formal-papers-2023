@@ -186,7 +186,7 @@ def IsZFSurjection (X Y g : ZFSet.{u}) : Prop :=
   ZFSet.IsFunc X Y g ∧ ∀ b ∈ Y, ∃ a ∈ X, ZFSet.pair a b ∈ g
 theorem isZFSurjection_def (X Y g : ZFSet.{u}) :
     IsZFSurjection X Y g = (ZFSet.IsFunc X Y g ∧ ∀ b ∈ Y, ∃ a ∈ X, ZFSet.pair a b ∈ g) := by rfl
-@[simp, grind =] theorem isZFSurjection_iff :
+@[grind =] theorem isZFSurjection_iff :
     IsZFSurjection X Y g ↔ ZFSet.IsFunc X Y g ∧ ∀ b ∈ Y, ∃ a ∈ X, ZFSet.pair a b ∈ g := by rfl
 
 /-- Range `{b | ∃ a, pair a b ∈ fam}` of a Kuratowski-pair relation `fam : ZFSet.{u}`. -/
@@ -405,7 +405,7 @@ def IsZFFinite (M : ZFClass.{u}) (X : ZFSet.{u}) : Prop :=
   ∃ n : ℕ, Equipotent M (n : Ordinal.{u}).toZFSet X
 theorem isZFFinite_def (M : ZFClass.{u}) (X : ZFSet.{u}) :
     IsZFFinite M X = ∃ n : ℕ, Equipotent M (n : Ordinal.{u}).toZFSet X := by rfl
-@[simp, grind =] theorem isZFFinite_iff :
+@[grind =] theorem isZFFinite_iff :
     IsZFFinite M X ↔ ∃ n : ℕ, Equipotent M (n : Ordinal.{u}).toZFSet X := by rfl
 
 private lemma natCast_lt_omega0_ord (n : ℕ) : (n : Ordinal.{u}) < Ordinal.omega0 :=
@@ -1188,5 +1188,7 @@ theorem exists_disjoint_finite_wellOrdered_no_surjection_family (hM : M.IsZFMode
     (hM.isTransitiveClass.mem_of_mem hfamM hiA)) (hfin i hiI A hiA)] at heqv
   exact ⟨hBne, hRsub, hwo, IsZFFinite.finite ⟨Nat.card ↥A + 1, heqv⟩,
     ncard_eq_of_equipotent_natCast heqv, hnosurj⟩
+
+attribute [nolint defsWithUnderscore] IsZFSurjection zfRange IsZFFinite hartogsNoSurjOrd
 
 end Papers.arxiv_2309_06116

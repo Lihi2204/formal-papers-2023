@@ -19,13 +19,12 @@ Source paper attribution (adapted work):
 
 public import PaperLib.InformationTheory.Coding.Hull
 public import Papers.arxiv_2306_00285.MatrixMinors
-public import Papers.arxiv_2306_00285.GramRankAndLCD
-public import Papers.arxiv_2306_00285.ArbitraryHull
-public import Papers.arxiv_2306_00285.PureLCD
-
 public import Mathlib.FieldTheory.Finite.GaloisField
 public import Mathlib.Data.ZMod.Basic
 
+import Papers.arxiv_2306_00285.GramRankAndLCD
+import Papers.arxiv_2306_00285.ArbitraryHull
+import Papers.arxiv_2306_00285.PureLCD
 import Mathlib.Algebra.CharP.Two
 import Mathlib.FieldTheory.Finite.Basic
 
@@ -39,11 +38,11 @@ axioms:
 
 * **Helper bridges**: `exists_unitDiagScale_isLCD_of_one_fromCols` and coordinate-by-coordinate
   interpolation `exists_unitDiagScale_hullDim_eq_one_of_isLCD_of_not_isPureLCD`.
-* **Theorem 4.7 (`\label{theorem42}`, lines 359–385)**: repaired even-characteristic non-pure LCD
+* **Theorem 4.7 (lines 359–385)**: repaired even-characteristic non-pure LCD
   and `1`-dimensional hull criterion (`theorem47_not_isPureLCD_and_exists_hullDim_eq_one`),
-  Case-1 counterexample `theorem47_unguarded_counterexample` when `2 ≤ J.card` is omitted, and
+  counterexample `theorem47_unguarded_counterexample` when `2 ≤ J.card` is omitted, and
   unconditional `GaloisField 2 2` witnesses for both conditions.
-* **Remark 4.8 & Conjecture 4.1 (lines 388–395)**: Case-1 counterexamples
+* **Remark 4.8 & Conjecture 4.1 (lines 388–395)**: counterexamples
   `conjecture41_and_remark48_unguarded_counterexample`, Remark 4.8 minor identity
   `det_principalDelete_one_fromCols_of_mul_transpose_eq_zero`, pure LCD property of `[I_k | 0]`,
   repaired `EvenCharNoPureLCDConjecture`, unconditional `k = 1` proof, and `GaloisField 2 2`
@@ -131,7 +130,7 @@ end HelperBridges
 
 section Theorem47
 
-/-- **Case-1 counterexample for unguarded Theorem 4.7 Condition 2** (`main.tex:362`):
+/-- **Counterexample for unguarded Theorem 4.7 Condition 2** (`main.tex:362`):
 when `2 ≤ J.card` is omitted, the `[2, 1]` systematic code `G = [1 | 0]` over `GaloisField 2 2`
 with `J = {0}` satisfies `(principalDelete (G * Gᵀ) J).det ≠ 0` and vacuously satisfies
 `∀ I ⊆ J, 1 ≤ I.card → I.card < J.card → (principalDelete (G * Gᵀ) I).det = 0`, yet `C` is
@@ -197,7 +196,7 @@ theorem theorem47_unguarded_counterexample :
     omega
   exact ⟨hcard, hG, hfin, hLCD, hJcard, hMJ, hvac, hpure, hno1⟩
 
-/-- **Theorem 4.7, Case 1** (`\label{theorem42}`, `main.tex:361, 370`): over a finite field `F` of
+/-- **Theorem 4.7, Case 1** (`main.tex:361, 370`): over a finite field `F` of
 characteristic `2`, if `G = [I_k | P]` generates `C`, `M = G * Gᵀ`, and some single-index
 principal minor satisfies `(principalDelete M {j}).det ≠ 0` and
 `(principalDelete M {j}).det ≠ M.det`, then `C` is not pure LCD. -/
@@ -230,7 +229,7 @@ theorem not_isPureLCD_of_det_principalDelete_singleton_ne_char_two
       (sub_eq_iff_eq_add.mp hα)
   · exact fun h ↦ hLCD h.isLCD
 
-/-- **Theorem 4.7, Case 2 (repaired with `2 ≤ J.card`)** (`\label{theorem42}`, `main.tex:362,
+/-- **Theorem 4.7, Case 2 (repaired with `2 ≤ J.card`)** (`main.tex:362,
 371–384`): over a finite field `F` of characteristic `2` with `3 < Fintype.card F`, if
 `G = [I_k | P]` generates `C`, `M = G * Gᵀ`, and there exists `J : Finset κ` with `2 ≤ J.card`,
 `(principalDelete M J).det ≠ 0`, and `(principalDelete M I).det = 0` for all `I ⊆ J` with
@@ -259,7 +258,7 @@ theorem not_isPureLCD_of_two_le_card_of_det_principalDelete_ne_zero_char_two
     exact lemma46_not_isPureLCD_of_det_add_diagonal_eq_zero hG hu1 hdet
   · exact fun h ↦ hLCD h.isLCD
 
-/-- **Theorem 4.7 (repaired full statement)** (`\label{theorem42}`, `main.tex:359–385`):
+/-- **Theorem 4.7 (repaired full statement)** (`main.tex:359–385`):
 over any finite field `F` of characteristic `2` with `3 < Fintype.card F`, if `C` has systematic
 generator matrix `G = [I_k | P]` and `M = G * Gᵀ` satisfies either Condition 1 or the repaired
 Condition 2 (`2 ≤ J.card`), then `C` is not pure LCD and admits a unit diagonal scaling with hull
@@ -501,7 +500,7 @@ theorem isPureLCD_generatedBy_one_fromCols_zero
   rw [hgram, Matrix.det_diagonal]
   exact Finset.prod_ne_zero_iff.mpr fun i _ ↦ pow_ne_zero 2 (a (Sum.inl i)).ne_zero
 
-/-- **Case-1 counterexample for unguarded Conjecture 4.1 and Remark 4.8** (`main.tex:388–395`):
+/-- **Counterexample for unguarded Conjecture 4.1 and Remark 4.8** (`main.tex:388–395`):
 over `F = GaloisField 2 2` (`Fintype.card F = 2 ^ 2`), without `d ≥ 2` and `1 ≤ k < n`:
 1. The `[2, 1]` code `G₁ = [1 | 0]` has `1 ≤ finrank F C₁ < 2` and `G₁ * G₁ᵀ = 1`, yet
    `C₁.IsPureLCD`.

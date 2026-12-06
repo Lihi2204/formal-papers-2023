@@ -11,7 +11,6 @@ module
 -/
 
 public import PaperLib.Geometry.PseudoRiemannian.MinkowskiSpace
-public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.FDeriv.Defs
 public import Mathlib.Data.Matrix.Basic
 
@@ -22,9 +21,12 @@ import Mathlib.Tactic
 /-!
 # Causal Relativistic Fluid Dynamics: Foundational Definitions and Tensors
 
-Foundational Minkowski geometry, Lorentzian orthogonal decomposition, ideal polytropic
-thermodynamics, dissipation parameter algebra, covariant and rest-frame relativistic
-Navier--Stokes dissipation tensors, and conservation laws for `arXiv:2301.05424v1`.
+Foundational Minkowski geometry (including convenience bilinearity lemmas
+`minkowskiInner_add_left`, `minkowskiInner_add_right`, `minkowskiInner_smul_left`,
+`minkowskiInner_smul_right` for `PseudoEuclidean.minkowskiInner`), Lorentzian orthogonal
+decomposition, ideal polytropic thermodynamics, dissipation parameter algebra, covariant and
+rest-frame relativistic Navier--Stokes dissipation tensors, and conservation laws for
+`arXiv:2301.05424v1`.
 
 All results in this module are proved under standard Lean axioms.
 -/
@@ -1439,6 +1441,13 @@ theorem satisfiesConservationLaws_eq (ρ p n : (Fin 4 → ℝ) → ℝ)
   exact Iff.rfl
 
 end FluidTensors
+
+attribute [nolint defsWithUnderscore] minkowskiMetric lowerIndex raiseIndex IsUnitTimelike
+  projTensor velParallel velOrth restVelocity spaceEmbed spaceProj IsPolytropicParams
+  IsPolytropicEOS specificEnthalpy IsDissipationActive IsDissipationNoDiff IsDissipationNonneg
+  polyDenom tildeZeta1 tildeZeta3 sigmaCoeff tildeZeta2 tildeZeta tildeSigma chiStar chiMaxHKM
+  spacetimeDeriv spacetimeVecDeriv eulerStressEnergy eulerNumberCurrent negDeltaT negDeltaN
+  shearStrain restFrameDissipationMat SatisfiesConservationLaws
 
 end Papers.arxiv_2301_05424
 

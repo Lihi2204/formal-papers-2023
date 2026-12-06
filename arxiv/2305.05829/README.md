@@ -15,8 +15,8 @@ with Markovian-Correlated Customer Arrivals"* (`arXiv:2305.05829v1`).
 
 ## Scope
 
-All theorems in [`Papers/arxiv_2305_05829.lean`](Papers/arxiv_2305_05829/) and all submodules under
-`Papers/arxiv_2305_05829/` live in `namespace Papers.arxiv_2305_05829` and are proved under
+All theorems in the 11 modules under [`Papers/arxiv_2305_05829/`](Papers/arxiv_2305_05829/)
+live in `namespace Papers.arxiv_2305_05829` and are proved under
 **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and
 zero external axioms.
 
@@ -43,7 +43,6 @@ simulations, which are outside formal proof scope.
 
 | Source Reference (`paper.tex`) | Module | Primary Lean Declarations |
 | :--- | :--- | :--- |
-| Root export | [`Papers/arxiv_2305_05829.lean`](Papers/arxiv_2305_05829/) | Public re-export of all 11 leaf modules |
 | §2 (`sec:problem`, `eqn:042203`) | [`Model.lean`](Papers/arxiv_2305_05829/Model.lean) | `NRMInstance`, `reqSet`, `prodSet`, `maxResources`, `canServe`, `consumeCap`, `markovKernel`, `markovChainMeasure`, `marginalPMF`, `marginalProb`, `condProb`, `pathPMF`, `pathPMF_toMeasure_eq` |
 | §2–§3 (`eqn:capacityconstraint`, `eqn:optimal`, `eqn:regret`, `eqn:backward`) | [`DynamicProgram.lean`](Papers/arxiv_2305_05829/DynamicProgram.lean) | `RandOnlinePolicy`, `policyJointPMF`, `policyJointPMF_support_capacity`, `expectedReward`, `dpVal`, `expectedReward_le_dpVal`, `dpGreedyPolicy`, `dpGreedy_expectedReward_eq_dpVal`, `optReward`, `approxRatio`, `approxRatio_dpGreedyPolicy_eq_one` |
 | §3, App. B, §7.1 (`lp:DP`, `lp:ADP`, `lem:LPupperbound`, `alg:linearADP`, `eqn:100501`–`100504`) | [`LinearApproxLP.lean`](Papers/arxiv_2305_05829/LinearApproxLP.lean) | `IsDPFeasible`, `dpLPVal_eq_optReward`, `IsADPFeasible`, `adpLPVal_eq_sInf_ineqPrimal`, `exists_isADPFeasible_adpObj_eq_adpLPVal`, `dpVal_le_linApproxVal`, `optReward_le_adpLPVal`, `linearADPPolicy`, `basisADPPolicy` |
@@ -120,8 +119,8 @@ equation repair are compiled under standard Lean axioms (`propext`, `Classical.c
        for every optimal dual `(y^*, \mu^*)` of `lp:DualUF`, the literal recursion
        `(hvADPThetaLiteral, hvADPBeta)` violates `const:ADP` at `t = T`.
    - **Intermediate bound `LP(ADP) ≤ V^{UF}` (`paper.tex:785`)**: The intermediate claim that
-     `LP \eqref{lp:ADP} ≤ V^{UF}` does not hold in general; the sharp bound is
-     `LP \eqref{lp:ADP} ≤ (1 + 1 / \min_i C_i) V^{UF}`.
+     `LP (7) ≤ V^{UF}` (`lp:ADP`) does not hold in general; the sharp bound is
+     `LP (7) ≤ (1 + 1 / \min_i C_i) V^{UF}`.
      - *Disproof*: `Papers.arxiv_2305_05829.hvLiteralLPGap_uf_lt_adp` on `hvLiteralLPGapInst`:
        `V^{UF} = 1` whereas `\mathrm{LP(ADP)} = 2 = (1 + 1 / \min_i C_i) V^{UF}`.
    - *Repair (`HighVarianceLP.lean`, `HighVarianceAsymptotics.lean`)*: Add the boundary compensation
@@ -136,7 +135,8 @@ equation repair are compiled under standard Lean axioms (`propext`, `Classical.c
    - **Missing indicator `1_{j ∈ \hat{A}_t(\bs)}` in `eqn:052202` (`paper.tex:545, 1089, 1149,
      1184`)**: Equation `eqn:052202` adds `\sum_{j ∈ \hat{A}_t(\bs)} \phi_j(\hat{A}_t(\bs), \bs)
      [\dots]^+` unconditionally for every `j ∈ [n]` rather than only for `j ∈ \hat{A}_t(\bs)`,
-     multiplying the stage gain by `|\hat{A}_t(\bm{s})|` when summed over `j ∈ [n]`.
+     multiplying the stage gain by `n` when summed over `j ∈ [n]` (or by `n + 1` over
+     `\{0, \dots, n\}`).
      - *Counterexample*: `Papers.arxiv_2305_05829.lem_assortlowerbound_false_literal_eqn052202` on
        `literal052202Inst` (`T = 1, m = 1, n = 2, C = (1)`): the policy collects expected reward
        `2 / 3`, whereas literal `eqn:052202` yields `\sum_{j} \nu^1_j = 2` (or `4 / 3` summed over

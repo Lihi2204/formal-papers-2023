@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wen-Jie Liu, Yong Xu, James C. N. Yang,
    Wen-Bin Yu, Lian-Hua Chi, "Privacy-Preserving Quantum Two-Party Geometric Intersection",
-   arXiv:2309.12605, https://arxiv.org/abs/2309.12605, DOI:
+   arXiv:2309.12605v1, https://arxiv.org/abs/2309.12605, DOI:
    https://doi.org/10.32604/cmc.2019.03551. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -23,11 +23,11 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Communication Cost and Asymptotic Efficiency Analysis (`arXiv:2309.12605`)
+# Communication Cost and Asymptotic Efficiency Analysis (`arXiv:2309.12605v1`)
 
 This module formalizes Section 3.3 and Table 1 of Wen-Jie Liu, Yong Xu, James C. N. Yang,
 Wen-Bin Yu, and Lian-Hua Chi, *Privacy-Preserving Quantum Two-Party Geometric Intersection*
-(`arXiv:2309.12605`, `paper.md:226-242`).
+(`arXiv:2309.12605v1`, `paper.md:226-242`).
 
 ## Main definitions
 

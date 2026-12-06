@@ -1,9 +1,9 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Nicolas L. Guidotti, Juan Acebrón, José
+   Adapted (AI-generated Lean 4 formalization) from: Nicolas L. Guidotti, Juan A. Acebrón, José
    Monteiro, "A Stochastic Method for Solving Time-Fractional Differential Equations",
-   arXiv:2303.15458, https://arxiv.org/abs/2303.15458, DOI:
+   arXiv:2303.15458v6, https://arxiv.org/abs/2303.15458, DOI:
    https://doi.org/10.1016/j.camwa.2024.02.020. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -19,26 +19,26 @@ import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 /-!
 # Renewal Equation, Volterra Series, Repaired Theorem 1, and Discrepancy Witnesses
 
-Formalizes the main theorems and counterexamples of Section 3.1 (`\label{theorem1}`,
-`sections/method.tex:28-118`) of Guidotti, Acebrón, and Monteiro, *A Stochastic Method for Solving
-Time-Fractional Differential Equations* (`arXiv:2303.15458`), building on the waiting-time bridges,
-convolution engine, and path-space measures in `Papers.arxiv_2303_15458.RenewalPathSpace`:
+Formalizes the main theorems and counterexamples of Section 3.1 (Theorem 1,
+`sections/method.tex:28-132`) of Guidotti, Acebrón, and Monteiro, *A Stochastic Method for Solving
+Time-Fractional Differential Equations* (`arXiv:2303.15458v6`), building on the waiting-time
+bridges, convolution engine, and path-space measures in `Papers.arxiv_2303_15458.RenewalPathSpace`:
 
 1. **Transition probabilities, renewal equation, and row stochasticity**
-   (`\label{prob_def1}`, `sections/method.tex:43-68`): defines the $\eta$-jump
+   (Eqs. (11)–(16), `sections/method.tex:43-68`): defines the $\eta$-jump
    transition probabilities $p_{ij}^{(\eta)}(t)$ and total transition probabilities
-   $p_{ij}(t) = \sum_{\eta = 0}^\infty p_{ij}^{(\eta)}(t)$, proves the one-jump formula (14),
+   $p_{ij}(t) = \sum_{\eta = 0}^\infty p_{ij}^{(\eta)}(t)$, proves the one-jump formula Eq. (16),
    path-space representation `etaStepTransProb_eq_sum_path`, geometric exponential bounds,
-   continuity, the renewal integral equation (12), and row stochasticity $\sum_j p_{ij}(t) = 1$.
-2. **Volterra operator `H` and repaired Theorem 1** (`sections/method.tex:70-118`): defines the
-   Volterra integral operator `volterraOp`, proves the alternating iterate formula (16) for
+   continuity, the renewal integral equation Eq. (14), and row stochasticity $\sum_j p_{ij}(t) = 1$.
+2. **Volterra operator `H` and repaired Theorem 1** (`sections/method.tex:70-132`): defines the
+   Volterra integral operator `volterraOp`, proves the alternating iterate formula Eq. (25) for
    `posJumpContrib`, the unsigned iterate formula for `literalJumpContrib`, the Volterra integral
-   equation (19) for `repairedProbRep`, the Laplace-domain linear system
+   equation Eq. (27) for `repairedProbRep`, the Laplace-domain linear system
    $(s^\alpha \mat{I} - \mat{A})\hat{\vec{y}}(s) = s^{\alpha - 1}\vec{u}$, and Laplace inversion
    via Lerch uniqueness yielding `repairedProbRep_eq_fractionalRateSolution`.
 3. **Characterization of the literal weight and concrete discrepancy witnesses**: proves that
-   the literal weight $r_i = (\sum_j |m_{ij}|)/d_i$ in display equation (8) (`\label{def.R}`,
-   `sections/method.tex:22`) computes $E_\alpha((\mat{D} - \mat{M}) t^\alpha) \vec{u}$
+   the literal weight $r_i = (\sum_j |m_{ij}|)/d_i$ in Eq. (8) (`sections/method.tex:22`)
+   computes $E_\alpha((\mat{D} - \mat{M}) t^\alpha) \vec{u}$
    (`literalProbRep_eq_flipped`), gives a concrete $2 \times 2$ counterexample with non-vacuous
    standing hypotheses (`literalProbRep_ne_fractionalRateSolution_witness`), and gives a concrete
    $\beta = 3 \ne 1$ discrepancy witness (`mittagLefflerAction_beta_ne_one_witness`) for
@@ -109,7 +109,7 @@ private lemma etaStepTransProb_eq_convIter (α : ℝ) (A : Matrix n n ℝ) (η :
   | succ η ih =>
     simp only [etaStepTransProb_succ, convIter_succ, ih]
 
-/-- One-jump transition probability formula matching display equation (14)
+/-- One-jump transition probability formula matching Eq. (16)
 (`sections/method.tex:67`):
 $p_{ij}^{(1)}(t) = \int_0^t f_i(s) \, q_{ij} E_\alpha(d_j (t - s)^\alpha) \, ds$. -/
 theorem etaStepTransProb_one (α : ℝ) (A : Matrix n n ℝ) (t : ℝ) (i j : n) :
@@ -269,7 +269,7 @@ theorem continuousOn_transProb {α : ℝ} (hα : α ∈ Ioc (0 : ℝ) 1) {A : Ma
   simp_rw [transProb_eq_convSeries]
   exact continuousOn_convSeries hα (transitionMatrix A) hA (fun l ↦ if l = j then 1 else 0) i
 
-/-- Renewal integral equation (`\label{prob_def2}`, `sections/method.tex:58`):
+/-- Renewal integral equation (Eq. (14), `sections/method.tex:58`):
 $p_{ij}(t) = \delta_{ij} E_\alpha(d_i t^\alpha) + \int_0^t f_i(s) \sum_l q_{il} p_{lj}(t - s) \,
 ds$. -/
 theorem transProb_renewal_eq {α : ℝ} (hα : α ∈ Ioc (0 : ℝ) 1) {A : Matrix n n ℝ}
@@ -427,7 +427,7 @@ section Theorem1
 variable [Fintype n] [DecidableEq n]
 
 /-- Volterra integral operator $(\mat{H}\psi)(t)_i = \int_0^t f_i(s) (\mat{D}^{-1}\mat{M}
-\psi(t - s))_i \, ds$ (`sections/method.tex:91`). -/
+\psi(t - s))_i \, ds$ (Eq. (23), `sections/method.tex:95-97`). -/
 noncomputable def volterraOp (α : ℝ) (A : Matrix n n ℝ) (ψ : ℝ → n → ℝ) (t : ℝ) (i : n) : ℝ :=
   ∫ s in Ioc 0 t, mlDensity α (A i i) s *
     ((invDiagPart A * offDiagPart A).mulVec (ψ (t - s)) i)
@@ -470,7 +470,7 @@ lemma posJumpContrib_def (α : ℝ) (A : Matrix n n ℝ) (u : n → ℝ) (η : �
   rfl
 
 /-- Literal $\eta$-jump contribution using the literal weight vector $r_i = (\sum_j |m_{ij}|) /
-d_i$ from display equation (8) (`\label{def.R}`, `sections/method.tex:22, 36`). -/
+d_i$ from Eq. (8) (`sections/method.tex:22, 36`). -/
 noncomputable def literalJumpContrib (α : ℝ) (A : Matrix n n ℝ) (u : n → ℝ) (η : ℕ) (t : ℝ)
     (i : n) : ℝ :=
   weightedPathExpectation α A (literalWeightVec A) u η t i
@@ -504,7 +504,7 @@ theorem literalJumpContrib_eq_iterate_volterraOp {α : ℝ} (hα : α ∈ Ioc (0
   rw [literalJumpContrib_def, weightedPathExpectation_eq_convIter hα hA _ u η ht i,
     literal_kernel_eq, iterate_volterraOp_eq_convIter]
 
-/-- Display equation (16) (`sections/method.tex:87`): the repaired positive-weight $\eta$-jump
+/-- Eq. (25) (`sections/method.tex:105`): the repaired positive-weight $\eta$-jump
 contribution satisfies $\boldsymbol{\nu}^{(\eta)}(t) = (-1)^\eta \mat{H}^\eta (E_\alpha(\mat{D}
 t^\alpha) \vec{u})$. -/
 theorem posJumpContrib_eq_neg_one_pow_iterate_volterraOp {α : ℝ} (hα : α ∈ Ioc (0 : ℝ) 1)
@@ -518,7 +518,7 @@ theorem posJumpContrib_eq_neg_one_pow_iterate_volterraOp {α : ℝ} (hα : α �
 
 /-- Repaired probabilistic representation $\vec{y}(t) = \sum_{\eta = 0}^\infty
 \boldsymbol{\nu}^{(\eta)}(t)$ using the positive-rate jump weights $r_i^+$
-(`sections/method.tex:36, 95`). -/
+(`sections/method.tex:36, 109`). -/
 noncomputable def repairedProbRep (α : ℝ) (A : Matrix n n ℝ) (u : n → ℝ) (t : ℝ) (i : n) : ℝ :=
   ∑' η : ℕ, posJumpContrib α A u η t i
 
@@ -531,8 +531,8 @@ lemma repairedProbRep_apply (α : ℝ) (A : Matrix n n ℝ) (u : n → ℝ) (t :
     repairedProbRep α A u t i = ∑' η : ℕ, posJumpContrib α A u η t i := by
   rfl
 
-/-- Literal probabilistic representation from display equation (10) (`\label{prob_rep}`,
-`sections/method.tex:36`) using the literal weight vector $r_i = (\sum_j |m_{ij}|) / d_i$. -/
+/-- Literal probabilistic representation from Eq. (10)
+(`sections/method.tex:36`) using the literal weight vector $r_i = (\sum_j |m_{ij}|) / d_i$. -/
 noncomputable def literalProbRep (α : ℝ) (A : Matrix n n ℝ) (u : n → ℝ) (t : ℝ) (i : n) : ℝ :=
   ∑' η : ℕ, literalJumpContrib α A u η t i
 
@@ -568,7 +568,7 @@ theorem continuousOn_repairedProbRep {α : ℝ} (hα : α ∈ Ioc (0 : ℝ) 1) {
   (continuousOn_convSeries hα (-(invDiagPart A * offDiagPart A)) hA u i).congr fun _ ht ↦
     repairedProbRep_eq_convSeries hα hA u ht i
 
-/-- Volterra integral equation (19) (`sections/method.tex:99`):
+/-- Volterra integral equation Eq. (27) (`sections/method.tex:113`):
 $y_i(t) = E_\alpha(d_i t^\alpha) u_i - (\mat{H}\vec{y})(t)_i$. -/
 theorem repairedProbRep_volterra_eq {α : ℝ} (hα : α ∈ Ioc (0 : ℝ) 1) {A : Matrix n n ℝ}
     (hA : HasNegDiag A) (u : n → ℝ) {t : ℝ} (ht : 0 ≤ t) (i : n) :
@@ -594,7 +594,7 @@ theorem repairedProbRep_volterra_eq {α : ℝ} (hα : α ∈ Ioc (0 : ℝ) 1) {A
   rw [repairedProbRep_eq_convSeries hα hA u (sub_nonneg.mpr hs.2) l]
 
 /-- Laplace-domain linear system for the repaired probabilistic representation
-(`sections/method.tex:105-112`): for all sufficiently large $s$,
+(Eqs. (29)–(30), `sections/method.tex:120-126`): for all sufficiently large $s$,
 $(s^\alpha \mat{I} - \mat{A}) \hat{\vec{y}}(s) = s^{\alpha - 1} \vec{u}$. -/
 theorem realLaplaceTransform_repairedProbRep_eq {α s₀ s : ℝ} (hα : α ∈ Ioc (0 : ℝ) 1)
     {A : Matrix n n ℝ} (hA : HasNegDiag A) (hs₀ : 0 ≤ s₀) (hdomA : ∀ i : n, -A i i ≤ s₀ ^ α)
@@ -948,7 +948,7 @@ private lemma laplace_fractionalRateSolution_eq_neumann {α s : ℝ} (hα : 0 < 
       smul_eq_mul, smul_eq_mul, ← mul_assoc, hcancel, one_mul]
     exact htele
 
-/-- **Repaired Theorem 1** (`\label{theorem1}`, `sections/method.tex:28-118`): for every
+/-- **Repaired Theorem 1** (Theorem 1, `sections/method.tex:28-132`): for every
 $0 < \alpha \le 1$, matrix $\mat{A}$ with negative diagonal (`HasNegDiag A`), initial vector
 $\vec{u}$, and $t \ge 0$, the repaired positive-weight probabilistic representation
 `repairedProbRep α A u t` equals the Mittag-Leffler solution
@@ -1033,8 +1033,8 @@ theorem repairedProbRep_eq_fractionalRateSolution {α : ℝ} (hα : α ∈ Ioc (
       simp only [realLaplaceTransform_def, neg_mul] at h
       exact h) ht_pos
 
-/-- Exact characterization of the literal weight $r_i = (\sum_j |m_{ij}|) / d_i$ from display
-equation (8) (`\label{def.R}`, `sections/method.tex:22`): the literal probabilistic representation
+/-- Exact characterization of the literal weight $r_i = (\sum_j |m_{ij}|) / d_i$ from Eq. (8)
+(`sections/method.tex:22`): the literal probabilistic representation
 `literalProbRep α A u t` computes the Mittag-Leffler solution for the off-diagonal sign-flipped
 generator $\mat{D} - \mat{M}$ rather than $\mat{A} = \mat{D} + \mat{M}$. -/
 theorem literalProbRep_eq_flipped {α : ℝ} (hα : α ∈ Ioc (0 : ℝ) 1) {A : Matrix n n ℝ}
@@ -1085,7 +1085,7 @@ theorem literalProbRep_eq_flipped {α : ℝ} (hα : α ∈ Ioc (0 : ℝ) 1) {A :
 
 /-! ### Concrete Discrepancy Witnesses -/
 
-/-- Concrete $2 \times 2$ counterexample to literal Theorem 1 (`\label{theorem1}`,
+/-- Concrete $2 \times 2$ counterexample to literal Theorem 1 (Theorem 1,
 `sections/method.tex:22, 36`): for $\mat{A} = \begin{pmatrix} -1 & 1 \\ 1 & -1 \end{pmatrix}$,
 $\vec{u} = (1, 1)^T$, $\alpha = 1$, $t = 1$, the standing hypotheses `HasNegDiag A` and
 `HasNonzeroOffDiag A` both hold, yet `literalProbRep 1 A u 1 0 = Real.exp (-2)` while

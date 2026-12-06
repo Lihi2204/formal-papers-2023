@@ -18,6 +18,7 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
@@ -39,8 +40,12 @@ inviscid Burgers equation in planar, cylindrical and spherical problems"* (`arXi
   self-similar shock ansatz `\zeta = x / X(t)`, `\phi = \rho / \dot{X}(t)` and reduction of the
   PDE to the similarity ordinary differential equation.
 - `Papers.arxiv_2311_09909.SatisfiesPowerLawShock`,
-  `Papers.arxiv_2311_09909.powerLawShockTrajectory`: power-law shock speed `\dot{X} = B X^\theta`
-  and integrated shock trajectories `X(t) = C t^N`.
+  `Papers.arxiv_2311_09909.powerLawShockTrajectory`,
+  `Papers.arxiv_2311_09909.exists_satisfiesPowerLawShock_of_shockDecayCoeff_const`,
+  `Papers.arxiv_2311_09909.exists_powerLawShockTrajectory_of_shockDecayCoeff_const_expanding`,
+  `Papers.arxiv_2311_09909.exists_powerLawShockTrajectory_of_shockDecayCoeff_const_imploding`:
+  power-law shock speed `\dot{X} = B X^\theta` and bidirectional ODE integration with
+  `X(t) = C t^N`.
 
 ## Source correspondence
 
@@ -52,7 +57,7 @@ inviscid Burgers equation in planar, cylindrical and spherical problems"* (`arXi
   derivative expression in Section 3, formalized cleanly via `Real.log`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2311_09909
 
@@ -65,7 +70,7 @@ inductive Geometry : Type where
   deriving DecidableEq, Repr
 
 /-- Spatial geometry index `j \in \{0, 1, 2\}` appearing in the geometric source term `j / x`. -/
-def Geometry.dimIndex : Geometry → ℕ
+@[expose] def Geometry.dimIndex : Geometry → ℕ
   | .planar => 0
   | .cylindrical => 1
   | .spherical => 2
@@ -81,7 +86,7 @@ lemma Geometry.dimIndex_spherical : Geometry.spherical.dimIndex = 2 := rfl
 
 /-- Geometric surface factor `k_j` equal to `1` for planar, `2\pi` for cylindrical, and `4\pi`
 for spherical symmetry. -/
-noncomputable def Geometry.solidAngleFactor : Geometry → ℝ
+@[expose] noncomputable def Geometry.solidAngleFactor : Geometry → ℝ
   | .planar => 1
   | .cylindrical => 2 * Real.pi
   | .spherical => 4 * Real.pi
@@ -102,7 +107,8 @@ lemma Geometry.solidAngleFactor_pos (g : Geometry) : 0 < g.solidAngleFactor := b
   cases g <;> simp [Geometry.solidAngleFactor, Real.pi_pos]
 
 /-- Inviscid Burgers flux `q(\rho) = \rho^2 / 2` (reusing `TauCeti.PDE.burgersFlux`). -/
-noncomputable def burgersFlux (ρ : ℝ) : ℝ := TauCeti.PDE.burgersFlux ρ
+@[expose] noncomputable def burgersFlux (ρ : ℝ) : ℝ :=
+  TauCeti.PDE.burgersFlux ρ
 
 lemma burgersFlux_def : burgersFlux = TauCeti.PDE.burgersFlux := rfl
 
@@ -178,7 +184,8 @@ lemma isBurgersFickettSolution_geometry_iff (g : Geometry) {ρ : ℝ → ℝ →
   Iff.rfl
 
 /-- Similarity coordinate `\zeta(x, t) = x / X(t)`. -/
-noncomputable def similarityCoord (X : ℝ → ℝ) (t x : ℝ) : ℝ := x / X t
+@[expose] noncomputable def similarityCoord (X : ℝ → ℝ) (t x : ℝ) : ℝ :=
+  x / X t
 
 lemma similarityCoord_def : similarityCoord = fun X t x ↦ x / X t := rfl
 
@@ -186,7 +193,8 @@ lemma similarityCoord_def : similarityCoord = fun X t x ↦ x / X t := rfl
 lemma similarityCoord_apply (X : ℝ → ℝ) (t x : ℝ) : similarityCoord X t x = x / X t := rfl
 
 /-- Self-similar density ansatz `\rho(x, t) = \dot{X}(t) \phi(x / X(t))`. -/
-noncomputable def similarityDensity (X φ : ℝ → ℝ) (t x : ℝ) : ℝ :=
+@[expose] noncomputable def similarityDensity
+    (X φ : ℝ → ℝ) (t x : ℝ) : ℝ :=
   deriv X t * φ (similarityCoord X t x)
 
 lemma similarityDensity_def :
@@ -263,7 +271,7 @@ theorem deriv_similarityDensity_space {X φ : ℝ → ℝ} {t x : ℝ}
   ring
 
 /-- Shock decay coefficient `\theta = \ddot{X}(t) X(t) / \dot{X}(t)^2`. -/
-noncomputable def shockDecayCoeff (X : ℝ → ℝ) (t : ℝ) : ℝ :=
+@[expose] noncomputable def shockDecayCoeff (X : ℝ → ℝ) (t : ℝ) : ℝ :=
   deriv (deriv X) t * X t / deriv X t ^ 2
 
 lemma shockDecayCoeff_def :
@@ -275,23 +283,23 @@ lemma shockDecayCoeff_apply (X : ℝ → ℝ) (t : ℝ) :
 
 /-- Right-hand side of the similarity ODE:
 `-\bigl((j/2)(\phi^2 / \zeta) + \theta \phi\bigr) / (\phi - \zeta)`. -/
-noncomputable def similarityODE_rhs (j θ ζ φ : ℝ) : ℝ :=
+@[expose] noncomputable def similarityODERhs (j θ ζ φ : ℝ) : ℝ :=
   -((j / 2) * (φ ^ 2 / ζ) + θ * φ) / (φ - ζ)
 
-lemma similarityODE_rhs_def :
-    similarityODE_rhs = fun j θ ζ φ ↦ -((j / 2) * (φ ^ 2 / ζ) + θ * φ) / (φ - ζ) := rfl
+lemma similarityODERhs_def :
+    similarityODERhs = fun j θ ζ φ ↦ -((j / 2) * (φ ^ 2 / ζ) + θ * φ) / (φ - ζ) := rfl
 
 @[simp]
-lemma similarityODE_rhs_apply (j θ ζ φ : ℝ) :
-    similarityODE_rhs j θ ζ φ = -((j / 2) * (φ ^ 2 / ζ) + θ * φ) / (φ - ζ) := rfl
+lemma similarityODERhs_apply (j θ ζ φ : ℝ) :
+    similarityODERhs j θ ζ φ = -((j / 2) * (φ ^ 2 / ζ) + θ * φ) / (φ - ζ) := rfl
 
 /-- Similarity ordinary differential equation
 `\dot{\phi}(\zeta) = \mathrm{rhs}(j, \theta, \zeta, \phi(\zeta))`. -/
 noncomputable def IsSimilarityODE (j θ : ℝ) (φ : ℝ → ℝ) (ζ : ℝ) : Prop :=
-  deriv φ ζ = similarityODE_rhs j θ ζ (φ ζ)
+  deriv φ ζ = similarityODERhs j θ ζ (φ ζ)
 
 lemma isSimilarityODE_def (j θ : ℝ) (φ : ℝ → ℝ) (ζ : ℝ) :
-    IsSimilarityODE j θ φ ζ ↔ deriv φ ζ = similarityODE_rhs j θ ζ (φ ζ) := Iff.rfl
+    IsSimilarityODE j θ φ ζ ↔ deriv φ ζ = similarityODERhs j θ ζ (φ ζ) := Iff.rfl
 
 /-- Reduction of the Burgers–Fickett PDE to the similarity ODE: for `X(t) \ne 0`,
 `\dot{X}(t) \ne 0`, `x \ne 0`, and `\phi(\zeta) \ne \zeta` at `\zeta = x / X(t)`, the self-similar
@@ -310,7 +318,7 @@ theorem isBurgersFickettSolution_similarityDensity_iff {j : ℝ} {X φ : ℝ →
   have hsub : φ ζ - ζ ≠ 0 := sub_ne_zero.mpr hsonic
   rw [isBurgersFickettSolution_def, isSimilarityODE_def,
     deriv_similarityDensity_time hX hdX hX0 hφ, deriv_similarityDensity_space hφ]
-  simp only [similarityDensity_apply, shockDecayCoeff_apply, similarityODE_rhs_apply]
+  simp only [similarityDensity_apply, shockDecayCoeff_apply, similarityODERhs_apply]
   have hx_eq : x = ζ * X t := by
     simp only [ζ, similarityCoord_apply]
     field_simp [hX0]
@@ -419,7 +427,115 @@ theorem deriv_log_shockSpeed_eq {B θ : ℝ} {X : ℝ → ℝ} {t : ℝ}
   have hpow1_ne : X t ^ (θ - 1) ≠ 0 := (Real.rpow_pos_of_pos hXpos (θ - 1)).ne'
   field_simp [hBpos.ne', hXne, hpow1_ne]
 
+/-- Rewriting the shock decay coefficient as the ratio of logarithmic derivatives
+`\theta = (\ddot{X}/\dot{X}) / (\dot{X}/X)` (`BurgersSimilarity.tex`, Eq. (11)). -/
+theorem shockDecayCoeff_eq_quotient {X : ℝ → ℝ} {t : ℝ}
+    (hX0 : X t ≠ 0) (hdX0 : deriv X t ≠ 0) :
+    shockDecayCoeff X t = (deriv (deriv X) t / deriv X t) / (deriv X t / X t) := by
+  rw [shockDecayCoeff_apply]
+  field_simp [hX0, hdX0]
+
+/-- Converse logarithmic derivative identity (`BurgersSimilarity.tex`, Eq. (11)): if `X(t) > 0`,
+`\dot{X}(t) > 0`, and `shockDecayCoeff X t = \theta`, then
+`\mathrm{d}(\ln \dot{X}) / \mathrm{d}t = \theta \, \mathrm{d}(\ln X) / \mathrm{d}t`. -/
+theorem deriv_log_shockSpeed_eq_of_shockDecayCoeff {θ : ℝ} {X : ℝ → ℝ} {t : ℝ}
+    (hX : DifferentiableAt ℝ X t) (hdX : DifferentiableAt ℝ (deriv X) t)
+    (hXpos : 0 < X t) (hdXpos : 0 < deriv X t) (hθ : shockDecayCoeff X t = θ) :
+    deriv (fun τ ↦ Real.log (deriv X τ)) t = θ * deriv (fun τ ↦ Real.log (X τ)) t := by
+  have hlogdX :
+      HasDerivAt (fun τ ↦ Real.log (deriv X τ)) ((deriv X t)⁻¹ * deriv (deriv X) t) t :=
+    (Real.hasDerivAt_log hdXpos.ne').comp t hdX.hasDerivAt
+  have hlogX : HasDerivAt (fun τ ↦ Real.log (X τ)) ((X t)⁻¹ * deriv X t) t :=
+    (Real.hasDerivAt_log hXpos.ne').comp t hX.hasDerivAt
+  rw [hlogdX.deriv, hlogX.deriv, ← hθ, shockDecayCoeff_apply]
+  field_simp [hXpos.ne', hdXpos.ne']
+
+/-- Signed logarithmic derivative identity (`BurgersSimilarity.tex`, Eq. (11)) for any nonzero
+shock speed `\dot{X}(t) \ne 0`:
+`\mathrm{d}(\ln |\dot{X}|) / \mathrm{d}t = \theta \, \mathrm{d}(\ln X) / \mathrm{d}t`. -/
+theorem deriv_log_abs_shockSpeed_eq_of_shockDecayCoeff {θ : ℝ} {X : ℝ → ℝ} {t : ℝ}
+    (hX : DifferentiableAt ℝ X t) (hdX : DifferentiableAt ℝ (deriv X) t)
+    (hXpos : 0 < X t) (hdXne : deriv X t ≠ 0) (hθ : shockDecayCoeff X t = θ) :
+    deriv (fun τ ↦ Real.log |deriv X τ|) t = θ * deriv (fun τ ↦ Real.log (X τ)) t := by
+  have hlogdX :
+      HasDerivAt (fun τ ↦ Real.log |deriv X τ|) ((deriv X t)⁻¹ * deriv (deriv X) t) t := by
+    rcases lt_or_gt_of_ne hdXne with hdXneg | hdXpos
+    · have hev : ∀ᶠ τ in nhds t, Real.log |deriv X τ| = Real.log (-deriv X τ) := by
+        filter_upwards [(hdX.continuousAt.eventually (isOpen_Iio.mem_nhds hdXneg))] with τ hτ
+        rw [abs_of_neg hτ]
+      have hneg : HasDerivAt (fun τ ↦ Real.log (-deriv X τ))
+          ((-deriv X t)⁻¹ * (-deriv (deriv X) t)) t := by
+        simpa [Function.comp_def] using
+          (Real.hasDerivAt_log (neg_pos.mpr hdXneg).ne').comp t hdX.hasDerivAt.neg
+      convert hneg.congr_of_eventuallyEq hev using 1
+      ring
+    · have hev : ∀ᶠ τ in nhds t, Real.log |deriv X τ| = Real.log (deriv X τ) := by
+        filter_upwards [(hdX.continuousAt.eventually (isOpen_Ioi.mem_nhds hdXpos))] with τ hτ
+        rw [abs_of_pos hτ]
+      exact ((Real.hasDerivAt_log hdXpos.ne').comp t hdX.hasDerivAt).congr_of_eventuallyEq hev
+  have hlogX : HasDerivAt (fun τ ↦ Real.log (X τ)) ((X t)⁻¹ * deriv X t) t :=
+    (Real.hasDerivAt_log hXpos.ne').comp t hX.hasDerivAt
+  rw [hlogdX.deriv, hlogX.deriv, ← hθ, shockDecayCoeff_apply]
+  field_simp [hXpos.ne', hdXne]
+
+/-- Converse ODE integration of Section 3 (`BurgersSimilarity.tex`, Eqs. (10)–(12)): if
+`\theta = \ddot{X} X / \dot{X}^2` is constant on an open preconnected time domain `I` where
+`X(t) > 0` and `\dot{X}(t) \ne 0`, then there exists an integration constant `B \ne 0` such that
+`\dot{X}(t) = B X(t)^\theta` (`SatisfiesPowerLawShock B \theta X t`) for all `t \in I`. -/
+theorem exists_satisfiesPowerLawShock_of_shockDecayCoeff_const
+    {θ : ℝ} {X : ℝ → ℝ} {I : Set ℝ}
+    (hI_open : IsOpen I) (hI_conn : IsPreconnected I) (hI_ne : I.Nonempty)
+    (hX : DifferentiableOn ℝ X I) (hdX : DifferentiableOn ℝ (deriv X) I)
+    (hXpos : ∀ t ∈ I, 0 < X t) (hdXne : ∀ t ∈ I, deriv X t ≠ 0)
+    (hconst : ∀ t ∈ I, shockDecayCoeff X t = θ) :
+    ∃ B : ℝ, B ≠ 0 ∧ ∀ t ∈ I, SatisfiesPowerLawShock B θ X t := by
+  let f : ℝ → ℝ := fun τ ↦ deriv X τ * X τ ^ (-θ)
+  have hf_hasDeriv : ∀ t ∈ I, HasDerivAt f 0 t := by
+    intro t ht
+    have hXt : DifferentiableAt ℝ X t := hX.differentiableAt (hI_open.mem_nhds ht)
+    have hdXt : DifferentiableAt ℝ (deriv X) t := hdX.differentiableAt (hI_open.mem_nhds ht)
+    have hXpt : 0 < X t := hXpos t ht
+    have hXnet : X t ≠ 0 := hXpt.ne'
+    have hdXnet : deriv X t ≠ 0 := hdXne t ht
+    have hrpow : HasDerivAt (fun τ ↦ X τ ^ (-θ)) (deriv X t * (-θ) * X t ^ (-θ - 1)) t :=
+      hXt.hasDerivAt.rpow_const (Or.inl hXnet)
+    have hprod := hdXt.hasDerivAt.mul hrpow
+    have hθt : deriv (deriv X) t * X t = θ * deriv X t ^ 2 := by
+      have h := hconst t ht
+      rw [shockDecayCoeff_apply] at h
+      exact (div_eq_iff (pow_ne_zero 2 hdXnet)).mp h
+    have hpow_split : X t ^ (-θ) = X t ^ (-θ - 1) * X t := by
+      rw [← Real.rpow_add_one hXnet]
+      ring_nf
+    have hzero :
+        deriv (deriv X) t * X t ^ (-θ) +
+          deriv X t * (deriv X t * (-θ) * X t ^ (-θ - 1)) = 0 := by
+      rw [hpow_split]
+      calc
+        deriv (deriv X) t * (X t ^ (-θ - 1) * X t) +
+            deriv X t * (deriv X t * (-θ) * X t ^ (-θ - 1))
+            = X t ^ (-θ - 1) * (deriv (deriv X) t * X t - θ * deriv X t ^ 2) := by ring
+        _ = 0 := by rw [hθt, sub_self, mul_zero]
+    rwa [hzero] at hprod
+  have hf_diff : DifferentiableOn ℝ f I :=
+    fun t ht ↦ (hf_hasDeriv t ht).differentiableAt.differentiableWithinAt
+  have hf_zero : Set.EqOn (deriv f) 0 I := fun t ht ↦ (hf_hasDeriv t ht).deriv
+  rcases hI_ne with ⟨t₀, ht₀⟩
+  refine ⟨f t₀, ?_, ?_⟩
+  · exact mul_ne_zero (hdXne t₀ ht₀) (Real.rpow_pos_of_pos (hXpos t₀ ht₀) (-θ)).ne'
+  · intro t ht
+    have hconst_val : f t = f t₀ :=
+      IsOpen.is_const_of_deriv_eq_zero hI_open hI_conn hf_diff hf_zero ht ht₀
+    have hXpt : 0 < X t := hXpos t ht
+    rw [satisfiesPowerLawShock_def]
+    calc
+      deriv X t = deriv X t * (X t ^ (-θ) * X t ^ θ) := by
+          rw [← Real.rpow_add hXpt, neg_add_cancel, Real.rpow_zero, mul_one]
+      _ = f t * X t ^ θ := by simp only [f, mul_assoc]
+      _ = f t₀ * X t ^ θ := by rw [hconst_val]
+
 /-- Power-law shock trajectory `X(t) = C t^N`. -/
+@[expose]
 noncomputable def powerLawShockTrajectory (C N t : ℝ) : ℝ := C * t ^ N
 
 lemma powerLawShockTrajectory_def : powerLawShockTrajectory = fun C N t ↦ C * t ^ N := rfl
@@ -518,5 +634,226 @@ theorem powerLawShockTrajectory_satisfies_imploding {B θ : ℝ} (hB : B < 0) (h
     C * (N * (-t) ^ (N * θ) * (-1)) = -(C * N) * (-t) ^ (N * θ) := by ring
     _ = -(-B * (-B * (1 - θ)) ^ (N * θ)) * (-t) ^ (N * θ) := by rw [hCN]
     _ = B * ((-B * (1 - θ)) ^ (N * θ) * (-t) ^ (N * θ)) := by ring
+
+private lemma rpow_one_sub_eq_of_satisfiesPowerLaw_Ioi {B θ : ℝ} (hθ : θ < 1) {X : ℝ → ℝ}
+    (hX0 : X 0 = 0) (hcont : ContinuousWithinAt X (Set.Ici 0) 0)
+    (hdiff : DifferentiableOn ℝ X (Set.Ioi 0)) (hXpos : ∀ t > 0, 0 < X t)
+    (hlaw : ∀ t > 0, SatisfiesPowerLawShock B θ X t) {t : ℝ} (ht : 0 < t) :
+    X t ^ (1 - θ) = B * (1 - θ) * t := by
+  have h1θ : 0 < 1 - θ := sub_pos.mpr hθ
+  let g : ℝ → ℝ := fun τ ↦ X τ ^ (1 - θ) - B * (1 - θ) * τ
+  have hg_hasDeriv : ∀ τ ∈ Set.Ioi (0 : ℝ), HasDerivAt g 0 τ := by
+    intro τ hτ
+    have hXτ : DifferentiableAt ℝ X τ := hdiff.differentiableAt (isOpen_Ioi.mem_nhds hτ)
+    have hXp : 0 < X τ := hXpos τ hτ
+    have hrpow :
+        HasDerivAt (fun s ↦ X s ^ (1 - θ)) (deriv X τ * (1 - θ) * X τ ^ (1 - θ - 1)) τ :=
+      hXτ.hasDerivAt.rpow_const (Or.inl hXp.ne')
+    have hlin : HasDerivAt (fun s ↦ B * (1 - θ) * s) (B * (1 - θ)) τ := by
+      simpa using (hasDerivAt_id τ).const_mul (B * (1 - θ))
+    have hsub := hrpow.sub hlin
+    have hlawτ : deriv X τ = B * X τ ^ θ := (satisfiesPowerLawShock_def B θ X τ).mp (hlaw τ hτ)
+    have hexp : 1 - θ - 1 = -θ := by ring
+    have hzero : deriv X τ * (1 - θ) * X τ ^ (1 - θ - 1) - B * (1 - θ) = 0 := by
+      rw [hlawτ, hexp]
+      calc
+        B * X τ ^ θ * (1 - θ) * X τ ^ (-θ) - B * (1 - θ)
+            = B * (1 - θ) * (X τ ^ θ * X τ ^ (-θ)) - B * (1 - θ) := by ring
+        _ = B * (1 - θ) * 1 - B * (1 - θ) := by
+            rw [← Real.rpow_add hXp, add_neg_cancel, Real.rpow_zero]
+        _ = 0 := by ring
+    rwa [hzero] at hsub
+  have hg_diff : DifferentiableOn ℝ g (Set.Ioi 0) :=
+    fun τ hτ ↦ (hg_hasDeriv τ hτ).differentiableAt.differentiableWithinAt
+  have hg_zero : Set.EqOn (deriv g) 0 (Set.Ioi 0) :=
+    fun τ hτ ↦ (hg_hasDeriv τ hτ).deriv
+  have hconst_g : ∀ τ ∈ Set.Ioi (0 : ℝ), g τ = g t :=
+    fun τ hτ ↦ IsOpen.is_const_of_deriv_eq_zero isOpen_Ioi isPreconnected_Ioi hg_diff hg_zero hτ ht
+  have hlim_X : Filter.Tendsto X (nhdsWithin 0 (Set.Ioi 0)) (nhds 0) := by
+    have hcont' : Filter.Tendsto X (nhdsWithin 0 (Set.Ici 0)) (nhds 0) := by
+      simpa [hX0] using hcont.tendsto
+    exact hcont'.mono_left (nhdsWithin_mono 0 Set.Ioi_subset_Ici_self)
+  have hlim_rpow : Filter.Tendsto (fun τ ↦ X τ ^ (1 - θ)) (nhdsWithin 0 (Set.Ioi 0)) (nhds 0) := by
+    have h0 : (0 : ℝ) ^ (1 - θ) = 0 := Real.zero_rpow h1θ.ne'
+    simpa [h0] using hlim_X.rpow_const (Or.inr h1θ.le)
+  have hlim_lin :
+      Filter.Tendsto (fun τ ↦ B * (1 - θ) * τ) (nhdsWithin 0 (Set.Ioi 0)) (nhds 0) := by
+    have hid : Filter.Tendsto (fun τ : ℝ ↦ τ) (nhdsWithin 0 (Set.Ioi 0)) (nhds 0) :=
+      continuousWithinAt_id
+    simpa [mul_zero] using tendsto_const_nhds.mul hid
+  have hlim_g : Filter.Tendsto g (nhdsWithin 0 (Set.Ioi 0)) (nhds 0) := by
+    simpa [g, sub_zero] using hlim_rpow.sub hlim_lin
+  have hlim_const : Filter.Tendsto g (nhdsWithin 0 (Set.Ioi 0)) (nhds (g t)) := by
+    refine Filter.Tendsto.congr' ?_ tendsto_const_nhds
+    filter_upwards [self_mem_nhdsWithin] with τ hτ
+    exact (hconst_g τ hτ).symm
+  have : (nhdsWithin (0 : ℝ) (Set.Ioi 0)).NeBot :=
+    mem_closure_iff_nhdsWithin_neBot.mp (by rw [closure_Ioi]; exact Set.mem_Ici.mpr le_rfl)
+  have hg_zero_val : g t = 0 := tendsto_nhds_unique hlim_const hlim_g
+  exact sub_eq_zero.mp hg_zero_val
+
+private lemma rpow_one_sub_eq_of_satisfiesPowerLaw_Iio {B θ : ℝ} (hθ : θ < 1) {X : ℝ → ℝ}
+    (hX0 : X 0 = 0) (hcont : ContinuousWithinAt X (Set.Iic 0) 0)
+    (hdiff : DifferentiableOn ℝ X (Set.Iio 0)) (hXpos : ∀ t < 0, 0 < X t)
+    (hlaw : ∀ t < 0, SatisfiesPowerLawShock B θ X t) {t : ℝ} (ht : t < 0) :
+    X t ^ (1 - θ) = (-B * (1 - θ)) * (-t) := by
+  have h1θ : 0 < 1 - θ := sub_pos.mpr hθ
+  let g : ℝ → ℝ := fun τ ↦ X τ ^ (1 - θ) - B * (1 - θ) * τ
+  have hg_hasDeriv : ∀ τ ∈ Set.Iio (0 : ℝ), HasDerivAt g 0 τ := by
+    intro τ hτ
+    have hXτ : DifferentiableAt ℝ X τ := hdiff.differentiableAt (isOpen_Iio.mem_nhds hτ)
+    have hXp : 0 < X τ := hXpos τ hτ
+    have hrpow :
+        HasDerivAt (fun s ↦ X s ^ (1 - θ)) (deriv X τ * (1 - θ) * X τ ^ (1 - θ - 1)) τ :=
+      hXτ.hasDerivAt.rpow_const (Or.inl hXp.ne')
+    have hlin : HasDerivAt (fun s ↦ B * (1 - θ) * s) (B * (1 - θ)) τ := by
+      simpa using (hasDerivAt_id τ).const_mul (B * (1 - θ))
+    have hsub := hrpow.sub hlin
+    have hlawτ : deriv X τ = B * X τ ^ θ := (satisfiesPowerLawShock_def B θ X τ).mp (hlaw τ hτ)
+    have hexp : 1 - θ - 1 = -θ := by ring
+    have hzero : deriv X τ * (1 - θ) * X τ ^ (1 - θ - 1) - B * (1 - θ) = 0 := by
+      rw [hlawτ, hexp]
+      calc
+        B * X τ ^ θ * (1 - θ) * X τ ^ (-θ) - B * (1 - θ)
+            = B * (1 - θ) * (X τ ^ θ * X τ ^ (-θ)) - B * (1 - θ) := by ring
+        _ = B * (1 - θ) * 1 - B * (1 - θ) := by
+            rw [← Real.rpow_add hXp, add_neg_cancel, Real.rpow_zero]
+        _ = 0 := by ring
+    rwa [hzero] at hsub
+  have hg_diff : DifferentiableOn ℝ g (Set.Iio 0) :=
+    fun τ hτ ↦ (hg_hasDeriv τ hτ).differentiableAt.differentiableWithinAt
+  have hg_zero : Set.EqOn (deriv g) 0 (Set.Iio 0) :=
+    fun τ hτ ↦ (hg_hasDeriv τ hτ).deriv
+  have hconst_g : ∀ τ ∈ Set.Iio (0 : ℝ), g τ = g t :=
+    fun τ hτ ↦ IsOpen.is_const_of_deriv_eq_zero isOpen_Iio isPreconnected_Iio hg_diff hg_zero hτ ht
+  have hlim_X : Filter.Tendsto X (nhdsWithin 0 (Set.Iio 0)) (nhds 0) := by
+    have hcont' : Filter.Tendsto X (nhdsWithin 0 (Set.Iic 0)) (nhds 0) := by
+      simpa [hX0] using hcont.tendsto
+    exact hcont'.mono_left (nhdsWithin_mono 0 Set.Iio_subset_Iic_self)
+  have hlim_rpow : Filter.Tendsto (fun τ ↦ X τ ^ (1 - θ)) (nhdsWithin 0 (Set.Iio 0)) (nhds 0) := by
+    have h0 : (0 : ℝ) ^ (1 - θ) = 0 := Real.zero_rpow h1θ.ne'
+    simpa [h0] using hlim_X.rpow_const (Or.inr h1θ.le)
+  have hlim_lin :
+      Filter.Tendsto (fun τ ↦ B * (1 - θ) * τ) (nhdsWithin 0 (Set.Iio 0)) (nhds 0) := by
+    have hid : Filter.Tendsto (fun τ : ℝ ↦ τ) (nhdsWithin 0 (Set.Iio 0)) (nhds 0) :=
+      continuousWithinAt_id
+    simpa [mul_zero] using tendsto_const_nhds.mul hid
+  have hlim_g : Filter.Tendsto g (nhdsWithin 0 (Set.Iio 0)) (nhds 0) := by
+    simpa [g, sub_zero] using hlim_rpow.sub hlim_lin
+  have hlim_const : Filter.Tendsto g (nhdsWithin 0 (Set.Iio 0)) (nhds (g t)) := by
+    refine Filter.Tendsto.congr' ?_ tendsto_const_nhds
+    filter_upwards [self_mem_nhdsWithin] with τ hτ
+    exact (hconst_g τ hτ).symm
+  have : (nhdsWithin (0 : ℝ) (Set.Iio 0)).NeBot :=
+    mem_closure_iff_nhdsWithin_neBot.mp (by rw [closure_Iio]; exact Set.mem_Iic.mpr le_rfl)
+  have hg_zero_val : g t = 0 := tendsto_nhds_unique hlim_const hlim_g
+  have hmul : X t ^ (1 - θ) = B * (1 - θ) * t := sub_eq_zero.mp hg_zero_val
+  linarith [hmul]
+
+/-- Converse ODE integration for expanding power-law shocks (`BurgersSimilarity.tex`, Section 4):
+if `\theta < 1`, `B > 0`, `X(0) = 0`, `X` is continuous from the right at `0`, differentiable with
+`X(t) > 0` on `(0, \infty)`, and satisfies `\dot{X}(t) = B X(t)^\theta` for all `t > 0`, then
+`X(t) = (B (1 - \theta))^N t^N` with `N = 1 / (1 - \theta)` for all `t \ge 0`. -/
+theorem eq_powerLawShockTrajectory_of_satisfiesPowerLaw_expanding {B θ : ℝ}
+    (hB : 0 < B) (hθ : θ < 1) {X : ℝ → ℝ}
+    (hX0 : X 0 = 0) (hcont : ContinuousWithinAt X (Set.Ici 0) 0)
+    (hdiff : DifferentiableOn ℝ X (Set.Ioi 0)) (hXpos : ∀ t > 0, 0 < X t)
+    (hlaw : ∀ t > 0, SatisfiesPowerLawShock B θ X t) {t : ℝ} (ht : 0 ≤ t) :
+    X t = powerLawShockTrajectory ((B * (1 - θ)) ^ (1 / (1 - θ))) (1 / (1 - θ)) t := by
+  have h1θ : 0 < 1 - θ := sub_pos.mpr hθ
+  have hNpos : 0 < 1 / (1 - θ) := div_pos one_pos h1θ
+  rcases eq_or_lt_of_le ht with rfl | htpos
+  · rw [hX0, powerLawShockTrajectory_zero _ hNpos]
+  · have hrpow := rpow_one_sub_eq_of_satisfiesPowerLaw_Ioi hθ hX0 hcont hdiff hXpos hlaw htpos
+    have hXp : 0 < X t := hXpos t htpos
+    have hB1θ : 0 ≤ B * (1 - θ) := (mul_pos hB h1θ).le
+    rw [powerLawShockTrajectory_apply]
+    calc
+      X t = (X t ^ (1 - θ)) ^ (1 / (1 - θ)) := by
+          rw [← Real.rpow_mul hXp.le, mul_one_div_cancel h1θ.ne', Real.rpow_one]
+      _ = ((B * (1 - θ)) * t) ^ (1 / (1 - θ)) := by rw [hrpow, mul_assoc]
+      _ = (B * (1 - θ)) ^ (1 / (1 - θ)) * t ^ (1 / (1 - θ)) :=
+          Real.mul_rpow hB1θ htpos.le
+
+/-- Converse ODE integration for imploding power-law shocks: if `\theta < 1`, `B < 0`, `X(0) = 0`,
+`X` is continuous from the left at `0`, differentiable with `X(t) > 0` on `(-\infty, 0)`, and
+satisfies `\dot{X}(t) = B X(t)^\theta` for all `t < 0`, then
+`X(t) = (|B| (1 - \theta))^N (-t)^N` with `N = 1 / (1 - \theta)` for all `t \le 0`. -/
+theorem eq_powerLawShockTrajectory_of_satisfiesPowerLaw_imploding {B θ : ℝ}
+    (hB : B < 0) (hθ : θ < 1) {X : ℝ → ℝ}
+    (hX0 : X 0 = 0) (hcont : ContinuousWithinAt X (Set.Iic 0) 0)
+    (hdiff : DifferentiableOn ℝ X (Set.Iio 0)) (hXpos : ∀ t < 0, 0 < X t)
+    (hlaw : ∀ t < 0, SatisfiesPowerLawShock B θ X t) {t : ℝ} (ht : t ≤ 0) :
+    X t = powerLawShockTrajectory ((-B * (1 - θ)) ^ (1 / (1 - θ))) (1 / (1 - θ)) (-t) := by
+  have h1θ : 0 < 1 - θ := sub_pos.mpr hθ
+  have hNpos : 0 < 1 / (1 - θ) := div_pos one_pos h1θ
+  rcases eq_or_lt_of_le ht with rfl | htneg
+  · rw [neg_zero, hX0, powerLawShockTrajectory_zero _ hNpos]
+  · have hrpow := rpow_one_sub_eq_of_satisfiesPowerLaw_Iio hθ hX0 hcont hdiff hXpos hlaw htneg
+    have hXp : 0 < X t := hXpos t htneg
+    have hB1θ : 0 ≤ -B * (1 - θ) := (mul_pos (neg_pos.mpr hB) h1θ).le
+    have hnegt : 0 < -t := neg_pos.mpr htneg
+    rw [powerLawShockTrajectory_apply]
+    calc
+      X t = (X t ^ (1 - θ)) ^ (1 / (1 - θ)) := by
+          rw [← Real.rpow_mul hXp.le, mul_one_div_cancel h1θ.ne', Real.rpow_one]
+      _ = ((-B * (1 - θ)) * (-t)) ^ (1 / (1 - θ)) := by rw [hrpow]
+      _ = (-B * (1 - θ)) ^ (1 / (1 - θ)) * (-t) ^ (1 / (1 - θ)) :=
+          Real.mul_rpow hB1θ hnegt.le
+
+/-- End-to-end converse ODE integration for expanding shocks (`BurgersSimilarity.tex`, Section 3
+and Section 4): if `\theta < 1`, `X(0) = 0`, `X` is continuous from the right at `0`, `X(t) > 0`
+and `\dot{X}(t) \ne 0` for `t > 0`, and `shockDecayCoeff X t = \theta` is constant on `(0, \infty)`,
+then there exists `B > 0` such that `X(t) = (B (1 - \theta))^N t^N` (`N = 1 / (1 - \theta)`) for
+all `t \ge 0`. -/
+theorem exists_powerLawShockTrajectory_of_shockDecayCoeff_const_expanding
+    {θ : ℝ} (hθ : θ < 1) {X : ℝ → ℝ}
+    (hX0 : X 0 = 0) (hcont : ContinuousWithinAt X (Set.Ici 0) 0)
+    (hX : DifferentiableOn ℝ X (Set.Ioi 0))
+    (hdX : DifferentiableOn ℝ (deriv X) (Set.Ioi 0))
+    (hXpos : ∀ t > 0, 0 < X t) (hdXne : ∀ t > 0, deriv X t ≠ 0)
+    (hconst : ∀ t > 0, shockDecayCoeff X t = θ) :
+    ∃ B : ℝ, 0 < B ∧ ∀ t ≥ 0,
+      X t = powerLawShockTrajectory ((B * (1 - θ)) ^ (1 / (1 - θ))) (1 / (1 - θ)) t := by
+  have hne : (Set.Ioi (0 : ℝ)).Nonempty := ⟨1, one_pos⟩
+  obtain ⟨B, -, hlaw⟩ := exists_satisfiesPowerLawShock_of_shockDecayCoeff_const
+    isOpen_Ioi isPreconnected_Ioi hne hX hdX hXpos hdXne hconst
+  have hrpow1 : X 1 ^ (1 - θ) = B * (1 - θ) * 1 :=
+    rpow_one_sub_eq_of_satisfiesPowerLaw_Ioi hθ hX0 hcont hX hXpos hlaw one_pos
+  have h1θ : 0 < 1 - θ := sub_pos.mpr hθ
+  have hpos1 : 0 < B * (1 - θ) := by
+    have h : 0 < X 1 ^ (1 - θ) := Real.rpow_pos_of_pos (hXpos 1 one_pos) (1 - θ)
+    linarith [hrpow1]
+  have hBpos : 0 < B := pos_of_mul_pos_left hpos1 h1θ.le
+  refine ⟨B, hBpos, fun t ht ↦
+    eq_powerLawShockTrajectory_of_satisfiesPowerLaw_expanding
+      hBpos hθ hX0 hcont hX hXpos hlaw ht⟩
+
+/-- End-to-end converse ODE integration for imploding shocks: if `\theta < 1`, `X(0) = 0`, `X` is
+continuous from the left at `0`, `X(t) > 0` and `\dot{X}(t) \ne 0` for `t < 0`, and
+`shockDecayCoeff X t = \theta` is constant on `(-\infty, 0)`, then there exists `B < 0` such that
+`X(t) = (|B| (1 - \theta))^N (-t)^N` (`N = 1 / (1 - \theta)`) for all `t \le 0`. -/
+theorem exists_powerLawShockTrajectory_of_shockDecayCoeff_const_imploding
+    {θ : ℝ} (hθ : θ < 1) {X : ℝ → ℝ}
+    (hX0 : X 0 = 0) (hcont : ContinuousWithinAt X (Set.Iic 0) 0)
+    (hX : DifferentiableOn ℝ X (Set.Iio 0))
+    (hdX : DifferentiableOn ℝ (deriv X) (Set.Iio 0))
+    (hXpos : ∀ t < 0, 0 < X t) (hdXne : ∀ t < 0, deriv X t ≠ 0)
+    (hconst : ∀ t < 0, shockDecayCoeff X t = θ) :
+    ∃ B : ℝ, B < 0 ∧ ∀ t ≤ 0,
+      X t = powerLawShockTrajectory ((-B * (1 - θ)) ^ (1 / (1 - θ))) (1 / (1 - θ)) (-t) := by
+  have hne : (Set.Iio (0 : ℝ)).Nonempty := ⟨-1, neg_one_lt_zero⟩
+  obtain ⟨B, -, hlaw⟩ := exists_satisfiesPowerLawShock_of_shockDecayCoeff_const
+    isOpen_Iio isPreconnected_Iio hne hX hdX hXpos hdXne hconst
+  have hrpow1 : X (-1) ^ (1 - θ) = (-B * (1 - θ)) * (-(-1)) :=
+    rpow_one_sub_eq_of_satisfiesPowerLaw_Iio hθ hX0 hcont hX hXpos hlaw neg_one_lt_zero
+  have h1θ : 0 < 1 - θ := sub_pos.mpr hθ
+  have hpos1 : 0 < -B * (1 - θ) := by
+    have h : 0 < X (-1) ^ (1 - θ) := Real.rpow_pos_of_pos (hXpos (-1) neg_one_lt_zero) (1 - θ)
+    linarith [hrpow1]
+  have hnegB : 0 < -B := pos_of_mul_pos_left hpos1 h1θ.le
+  refine ⟨B, neg_pos.mp hnegB, fun t ht ↦
+    eq_powerLawShockTrajectory_of_satisfiesPowerLaw_imploding
+      (neg_pos.mp hnegB) hθ hX0 hcont hX hXpos hlaw ht⟩
 
 end Papers.arxiv_2311_09909

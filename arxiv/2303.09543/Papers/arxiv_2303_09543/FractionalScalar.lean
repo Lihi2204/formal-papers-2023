@@ -85,12 +85,12 @@ Uniqueness Theorems for Differential Equations with Proportional Delay* (`arXiv:
 ## Source correspondence
 
 * `Manuscript.tex`:
-  - Section 7 (Equations `(8)`–`(10)` and fractional IVP–Volterra equivalence `\label{9}`):
+  - Section 7 (Eqs. (7.1)–(7.3) and fractional IVP–Volterra equivalence, Theorem 13):
     `caputoOrderLeOne`, `IsFracPropDelayIVPSolOn`, `IsFracPropDelayIVPSolOn.caputoOrderLeOne_eq`,
     `IsFracPropDelayIntegralSolOn`, `isFracPropDelayIVPSolOn_iff_integral_Icc`,
     `isFracPropDelayIVPSolOn_iff_integral_Icc_of_continuous`.
-  - Section 7 (`\label{thm5}` and Picard–Lindelöf existence/uniqueness): `fracPropDelayApprox`,
-    `fracPropDelayRadius`, `fracPropDelayApprox_continuousOn_and_bounds`,
+  - Section 7 (Theorem 14 and Picard–Lindelöf existence/uniqueness, Theorem 15):
+    `fracPropDelayApprox`, `fracPropDelayRadius`, `fracPropDelayApprox_continuousOn_and_bounds`,
     `fracPropDelayApprox_step_bound`, `tendstoUniformlyOn_fracPropDelayApprox`,
     `fracPropDelayApprox_sub_sol_bound`,
     `existsUnique_fracPropDelayIntegralSolOn_of_lipschitz`,
@@ -112,7 +112,7 @@ Uniqueness Theorems for Differential Equations with Proportional Delay* (`arXiv:
     `fracAmbartsumianSeries_hasCaputoDerivAt`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2303_09543
 
@@ -125,6 +125,7 @@ open scoped ContDiff Topology
 with the general $m$-th order Caputo derivative `caputoDerivGeneral 1`:
 $D^1 f(t) = f'(t)$ for $\alpha = 1$, and $D^\alpha f(t) = (I_{0^+}^{1 - \alpha} f')(t)$ for
 $\alpha \ne 1$. -/
+@[nolint defsWithUnderscore]
 noncomputable abbrev caputoOrderLeOne (α : ℝ) (f : ℝ → ℝ) (t : ℝ) : ℝ :=
   caputoDerivGeneral 1 α f t
 
@@ -151,6 +152,7 @@ theorem caputoOrderLeOne_of_lt_one {α : ℝ} (hα : α < 1) (f : ℝ → ℝ) (
 /-- Predicate asserting that $\phi : \mathbb{R} \to \mathbb{R}$ is a continuous solution of the
 regularized Caputo fractional proportional-delay initial value problem
 $D^\alpha y(t) = f(t, y(t), y(qt))$, $y(0) = y_0$ on $[0, T]$. -/
+@[expose, nolint defsWithUnderscore]
 def IsFracPropDelayIVPSolOn (α : ℝ) (f : ℝ → ℝ → ℝ → ℝ) (q y₀ T : ℝ) (φ : ℝ → ℝ) : Prop :=
   φ 0 = y₀ ∧ ContinuousOn φ (Set.Icc 0 T) ∧
     ∀ t ∈ Set.Ioo 0 T,
@@ -185,6 +187,7 @@ theorem IsFracPropDelayIVPSolOn.caputoOrderLeOne_eq {α q y₀ T : ℝ}
 /-- Predicate asserting that $\phi : \mathbb{R} \to \mathbb{R}$ is a continuous solution of the
 fractional Volterra integral equation
 $y(t) = y_0 + (I_{0^+}^\alpha (x \mapsto f(x, y(x), y(qx))))(t)$ on $[0, T]$. -/
+@[expose, nolint defsWithUnderscore]
 def IsFracPropDelayIntegralSolOn (α : ℝ) (f : ℝ → ℝ → ℝ → ℝ) (q y₀ T : ℝ) (φ : ℝ → ℝ) : Prop :=
   ContinuousOn φ (Set.Icc 0 T) ∧
     ∀ t ∈ Set.Icc 0 T,
@@ -265,6 +268,7 @@ theorem isFracPropDelayIVPSolOn_iff_integral_Icc_of_continuous {T q y₀ α : �
 
 /-- Fractional successive approximation sequence $\phi_k$ defined by $\phi_0(t) = y_0$ and
 $\phi_{k+1}(t) = y_0 + (I_{0^+}^\alpha (x \mapsto f(x, \phi_k(x), \phi_k(qx))))(t)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def fracPropDelayApprox (α : ℝ) (f : ℝ → ℝ → ℝ → ℝ) (q y₀ : ℝ) : ℕ → ℝ → ℝ
   | 0, _ => y₀
   | k + 1, t =>
@@ -296,6 +300,7 @@ theorem fracPropDelayApprox_succ (α : ℝ) (f : ℝ → ℝ → ℝ → ℝ) (q
 
 /-- Existence radius $\zeta = \min\{a, (\Gamma(\alpha + 1) b / M)^{1/\alpha}\}$ for the
 fractional proportional-delay Picard–Lindelöf theorem. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def fracPropDelayRadius (α a b M : ℝ) : ℝ :=
   min a ((Real.Gamma (α + 1) * b / M) ^ (1 / α))
 
@@ -923,6 +928,7 @@ theorem fracPropDelay_satisfies_thm15_hypotheses :
 
 /-- The $m$-th product coefficient $\prod_{j=0}^{m-1} (a + b q^{\alpha j})$ of the fractional
 pantograph series. -/
+@[nolint defsWithUnderscore]
 noncomputable def fracPantographCoeff (α a b q : ℝ) (m : ℕ) : ℝ :=
   ∏ j ∈ Finset.range m, (a + b * q ^ (α * (j : ℝ)))
 
@@ -940,6 +946,7 @@ noncomputable def fracPantographCoeff (α a b q : ℝ) (m : ℕ) : ℝ :=
 /-- The $k$-th partial sum
 $\sum_{m=0}^{k} \frac{t^{\alpha m}}{\Gamma(\alpha m + 1)} \prod_{j=0}^{m-1} (a + b q^{\alpha j})$
 of the fractional pantograph series. -/
+@[nolint defsWithUnderscore]
 noncomputable def fracPantographPartialSum (α a b q : ℝ) (k : ℕ) (t : ℝ) : ℝ :=
   ∑ m ∈ Finset.range (k + 1),
     fracPantographCoeff α a b q m * t ^ (α * (m : ℝ)) / Real.Gamma (α * (m : ℝ) + 1)
@@ -952,6 +959,7 @@ noncomputable def fracPantographPartialSum (α a b q : ℝ) (k : ℕ) (t : ℝ) 
 $\sum_{m=0}^{\infty} \frac{t^{\alpha m}}{\Gamma(\alpha m + 1)}
 \prod_{j=0}^{m-1} (a + b q^{\alpha j})$
 of the fractional pantograph equation $D^\alpha y(t) = a y(t) + b y(qt)$, $y(0) = 1$. -/
+@[nolint defsWithUnderscore]
 noncomputable def fracPantographSeries (α a b q t : ℝ) : ℝ :=
   ∑' m : ℕ, fracPantographCoeff α a b q m * t ^ (α * (m : ℝ)) / Real.Gamma (α * (m : ℝ) + 1)
 
@@ -1270,6 +1278,7 @@ theorem mittagLefflerOne_le_fracPantographSeries_le {α q a b t : ℝ}
 /-- The $m$-th product coefficient
 $\prod_{j=0}^{m-1} \left(\frac{1}{q^{1 + \alpha j}} - 1\right)$
 of the fractional Ambartsumian series. -/
+@[nolint defsWithUnderscore]
 noncomputable def fracAmbartsumianCoeff (α q : ℝ) (m : ℕ) : ℝ :=
   ∏ j ∈ Finset.range m, (1 / q ^ (1 + α * (j : ℝ)) - 1)
 
@@ -1299,6 +1308,7 @@ theorem fracAmbartsumianCoeff_eq_fracPantographCoeff {q : ℝ} (hq : 0 < q) (α 
 $\sum_{m=0}^{k} \frac{t^{\alpha m}}{\Gamma(\alpha m + 1)}
 \prod_{j=0}^{m-1} \left(\frac{1}{q^{1 + \alpha j}} - 1\right)$
 of the fractional Ambartsumian series. -/
+@[nolint defsWithUnderscore]
 noncomputable def fracAmbartsumianPartialSum (α q : ℝ) (k : ℕ) (t : ℝ) : ℝ :=
   ∑ m ∈ Finset.range (k + 1),
     fracAmbartsumianCoeff α q m * t ^ (α * (m : ℝ)) / Real.Gamma (α * (m : ℝ) + 1)
@@ -1312,6 +1322,7 @@ $\sum_{m=0}^{\infty} \frac{t^{\alpha m}}{\Gamma(\alpha m + 1)}
 \prod_{j=0}^{m-1} \left(\frac{1}{q^{1 + \alpha j}} - 1\right)$
 of the fractional Ambartsumian equation $D^\alpha y(t) = -y(t) + \frac{1}{q} y(t/q)$,
 $y(0) = 1$. -/
+@[nolint defsWithUnderscore]
 noncomputable def fracAmbartsumianSeries (α q t : ℝ) : ℝ :=
   ∑' m : ℕ, fracAmbartsumianCoeff α q m * t ^ (α * (m : ℝ)) / Real.Gamma (α * (m : ℝ) + 1)
 

@@ -9,7 +9,7 @@ The notes below record discrepancies encountered when formalizing Jie Fan, *Unkn
 ### 1. Proposition 10 (Section 3.1, lines 421–428): Vacuity of $\nvDash [U_i p]U_i p$ for atomic $p$
 
 #### Source Location
-`arXiv:2310.05777v1`, Section 3.1 (*Similarities*), Proposition 10 (`\begin{proposition} $\vDash [U_i p]\neg U_i p$, and thus $\nvDash [U_i p]U_i p$. \end{proposition}`, lines 421–428; also the Similarities table entry `[U_i p]\neg U_i p` on line 292).
+`arXiv:2310.05777v1`, Section 3.1 (*Similarities*), Proposition 10 ($\vDash [U_i p]\neg U_i p$, and thus $\nvDash [U_i p]U_i p$, lines 421–428; also the Similarities table entry `[U_i p]\neg U_i p` on line 292).
 
 #### Note
 The first clause $\vDash [U_i p]\neg U_i p$ holds for every propositional variable $p \in \mathbf{P}$ (`Papers.arxiv_2310_05777.Formula.valid_announce_unknowable_var_neg`). However, because an atomic propositional variable $p \in \mathbf{P}$ already belongs to $\mathbf{EL}$ and satisfies $\mathcal{M}|_p, s \vDash \textit{K}_i p$ in every model $\mathcal{M}$ and state $s$ whenever $\mathcal{M}, s \vDash p$, the formula $U_i p$ is unsatisfiable: $\vDash \neg U_i p$ (`Papers.arxiv_2310_05777.Formula.valid_neg_unknowable_var`). Consequently, for every reflexive model $\mathcal{M}$ and state $s$, the announcement antecedent $\mathcal{M}, s \vDash U_i p$ fails, making $[U_i p]\chi$ vacuously true at every state for every formula $\chi$, including $\chi = U_i p$. Thus $\vDash [U_i p]U_i p$ holds, contradicting the second clause $\nvDash [U_i p]U_i p$ for atomic $p$.
@@ -35,7 +35,7 @@ In [`Countermodels.lean`](Papers/arxiv_2310_05777/Countermodels.lean) (all under
 - **Source**: https://arxiv.org/abs/2310.05777 (`arXiv:2310.05777v1`); arXiv cs.LO (2023)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
@@ -56,7 +56,6 @@ The formalization covers all compiled definitions, propositions, remarks, lemmas
 | Section 4 | Definitions 18–19, Proposition 20 (universe-polymorphic soundness), consistency | [`ProofSystem.lean`](Papers/arxiv_2310_05777/ProofSystem.lean) |
 | Section 4 | Definition 21, Proposition 22 ($s + \varphi$), Lemma 23 (Lindenbaum's Lemma) | [`Theories.lean`](Papers/arxiv_2310_05777/Theories.lean) |
 | Section 5 | Definitions 24 & 27, Propositions 25–26, 28, 31, Lemma 29 (Truth Lemma), Theorem 30 | [`Completeness.lean`](Papers/arxiv_2310_05777/Completeness.lean) |
-| Umbrella Re-export | Public export of all paper modules | [`../arxiv-2310.05777.lean`](Papers/arxiv_2310_05777/) |
 
 ## Verification
 
@@ -65,6 +64,12 @@ Build, lint, and audit the paper modules with:
 ```bash
 lake build
 lake exe runLinter --no-build
-lake exe module-system 'Papers.arxiv_2310_05777'
-lake exe axioms --module 'Papers.arxiv_2310_05777'
+lake exe module-system \
+  Papers.arxiv_2310_05777.SyntaxSemantics \
+  Papers.arxiv_2310_05777.LogicalProperties \
+  Papers.arxiv_2310_05777.Countermodels \
+  Papers.arxiv_2310_05777.ProofSystem \
+  Papers.arxiv_2310_05777.Theories \
+  Papers.arxiv_2310_05777.Completeness
+lake exe axioms --module Papers.arxiv_2310_05777.Completeness
 ```

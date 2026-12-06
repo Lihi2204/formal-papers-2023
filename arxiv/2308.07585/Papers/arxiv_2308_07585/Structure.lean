@@ -5,6 +5,15 @@ Authors: The Formal Papers contributors
 -/
 module
 
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Sergii Favorov, "Generalized Fourier
+   quasicrystals and almost periodic sets", arXiv:2308.07585v1,
+   https://arxiv.org/abs/2308.07585. Public domain dedication under CC0 1.0
+   (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
+   https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
+   Lean 4; no endorsement by the original authors is implied. See README.md.
+-/
+
 public import Papers.arxiv_2308_07585.Density
 
 import Mathlib.Analysis.PSeries
@@ -15,16 +24,16 @@ import Mathlib.Order.Int.ConditionallyCompleteOrder
 
 Formalization of Theorem 1 and Corollary 1 from Section 2 of
 S. Yu. Favorov, *"Generalized Fourier quasicrystals and almost periodic sets"*
-(`arXiv:2308.07585`):
+(`arXiv:2308.07585v1`):
 
-1. **Representation of monotone almost periodic multisets (`\label{T1}`, `\eqref{p}`)**:
+1. **Representation of monotone almost periodic multisets (Theorem 1, Eq. (6))**:
    every monotone almost periodic multiset `A = {a_n}_{n ∈ ℤ} ⊂ ℝ` of asymptotic density
    `d = multisetDensity a > 0` admits the representation `a_n = n / d + φ(n)`, where
    `φ : ℤ → ℝ` is a Bohr almost periodic sequence on `ℤ` (and in particular uniformly bounded).
-2. **Principal-value and symmetric reciprocal series**:
+2. **Principal-value and symmetric reciprocal series (Corollary 1)**:
    whenever `a_n ≠ 0` for all `n ∈ ℤ`, the symmetric partial sums `∑_{|a_n| < R} 1 / a_n`
-   converge to a finite limit `α_0` as `R → ∞`, and for every `z ∈ ℂ \ A` the paired series
-   `∑_{n ≥ 1} ((z - a_n)⁻¹ + (z - a_{-n})⁻¹)` converges absolutely.
+   converge to a finite limit `α_0` as `R → ∞`, and for every monotone `A` and `z ∈ ℂ \ A` the
+   paired series `∑_{n ≥ 1} ((z - a_n)⁻¹ + (z - a_{-n})⁻¹)` converges absolutely.
 
 ## Main declarations
 
@@ -37,8 +46,8 @@ S. Yu. Favorov, *"Generalized Fourier quasicrystals and almost periodic sets"*
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2308.07585`,
-  `\eqref{p}`, `\eqref{s0}`): Theorem 1 and Corollary 1.
+* `main.tex` (`arXiv:2308.07585v1`, Equations (6)–(7), `main.tex:235,249`): Theorem 1
+  (`main.tex:232-238`) and Corollary 1 (`main.tex:291-301`).
 
 ## Formalization Notes
 
@@ -813,7 +822,7 @@ theorem theorem1_representation {a : ℤ → ℝ} (ha : IsAlmostPeriodicMultiset
   dsimp only [a']
   field_simp [hd.ne']
 
-/-- **Theorem 1 (`\label{T1}`, existential form):** Every monotone almost periodic multiset
+/-- **Theorem 1 (`main.tex:232-238`, existential form):** Every monotone almost periodic multiset
 `a : ℤ → ℝ` admits a decomposition `a n = n / multisetDensity a + φ n` with
 `IsIntBohrAlmostPeriodic φ`. -/
 theorem theorem1_exists_perturbation {a : ℤ → ℝ} (ha : IsAlmostPeriodicMultiset a)
@@ -823,8 +832,9 @@ theorem theorem1_exists_perturbation {a : ℤ → ℝ} (ha : IsAlmostPeriodicMul
   ⟨fun n ↦ a n - (n : ℝ) / multisetDensity a, theorem1_representation ha hmono,
     fun _n ↦ (add_sub_cancel _ _).symm⟩
 
-/-- **Theorem 1 (`\label{T1}`, uniform boundedness):** For every monotone almost periodic multiset
-`a : ℤ → ℝ`, the perturbation `n ↦ a n - n / multisetDensity a` is uniformly bounded on `ℤ`. -/
+/-- **Theorem 1 (`main.tex:232-238`, uniform boundedness):** For every monotone almost periodic
+multiset `a : ℤ → ℝ`, the perturbation `n ↦ a n - n / multisetDensity a` is uniformly bounded on
+`ℤ`. -/
 theorem theorem1_bounded_perturbation {a : ℤ → ℝ} (ha : IsAlmostPeriodicMultiset a)
     (hmono : Monotone a) :
     ∃ M : ℝ, 0 ≤ M ∧ ∀ n : ℤ, |a n - (n : ℝ) / multisetDensity a| ≤ M :=
@@ -832,9 +842,9 @@ theorem theorem1_bounded_perturbation {a : ℤ → ℝ} (ha : IsAlmostPeriodicMu
 
 /-! ### Corollary 1: Principal Value and Symmetric Series Convergence -/
 
-/-- **Corollary 1 (`\label{C1}`, absolute convergence of paired series):** For any monotone almost
-periodic multiset `a : ℤ → ℝ` and any `z ∈ ℂ` outside `Set.range (fun n ↦ (a n : ℂ))`, the paired
-reciprocal series `∑_{n ≥ 1} ‖(z - a_n)⁻¹ + (z - a_{-n})⁻¹‖` converges. -/
+/-- **Corollary 1 (`main.tex:296-300`, absolute convergence of paired series):** For any monotone
+almost periodic multiset `a : ℤ → ℝ` and any `z ∈ ℂ` outside `Set.range (fun n ↦ (a n : ℂ))`,
+the paired reciprocal series `∑_{n ≥ 1} ‖(z - a_n)⁻¹ + (z - a_{-n})⁻¹‖` converges. -/
 theorem corollary1_symm_summable_norm {a : ℤ → ℝ} (ha : IsAlmostPeriodicMultiset a)
     (hmono : Monotone a) {z : ℂ} (hz : ∀ n : ℤ, z ≠ (a n : ℂ)) :
     Summable (fun n : ℕ ↦
@@ -925,19 +935,16 @@ theorem corollary1_symm_summable_norm {a : ℤ → ℝ} (ha : IsAlmostPeriodicMu
         dsimp only [C]
         field_simp [hd.ne', hkpos.ne']
 
-/-- **Corollary 1 (`\label{C1}`, convergence of paired series):** For any monotone almost periodic
-multiset `a : ℤ → ℝ` and any `z ∈ ℂ` outside `Set.range (fun n ↦ (a n : ℂ))`, the paired
-reciprocal series `∑_{n ≥ 1} ((z - a_n)⁻¹ + (z - a_{-n})⁻¹)` is summable in `ℂ`. -/
+/-- **Corollary 1 (`main.tex:296-300`, convergence of paired series):** For any monotone almost
+periodic multiset `a : ℤ → ℝ` and any `z ∈ ℂ` outside `Set.range (fun n ↦ (a n : ℂ))`, the
+paired reciprocal series `∑_{n ≥ 1} ((z - a_n)⁻¹ + (z - a_{-n})⁻¹)` is summable in `ℂ`. -/
 theorem corollary1_symm_summable {a : ℤ → ℝ} (ha : IsAlmostPeriodicMultiset a)
     (hmono : Monotone a) {z : ℂ} (hz : ∀ n : ℤ, z ≠ (a n : ℂ)) :
     Summable (fun n : ℕ ↦
       (z - (a ((n : ℤ) + 1) : ℂ))⁻¹ + (z - (a (-((n : ℤ) + 1)) : ℂ))⁻¹) :=
   (corollary1_symm_summable_norm ha hmono hz).of_norm
 
-/-- **Corollary 1 (`\label{C1}`, principal-value limit):** For any monotone almost periodic
-multiset `a : ℤ → ℝ` with `a n ≠ 0` for all `n ∈ ℤ`, the symmetric partial sums
-`∑_{|a n| < R} (a n)⁻¹` converge to a finite limit `α₀ : ℝ` as `R → ∞`. -/
-theorem corollary1_principal_value {a : ℤ → ℝ} (ha : IsAlmostPeriodicMultiset a)
+private lemma corollary1_principal_value_of_monotone {a : ℤ → ℝ} (ha : IsAlmostPeriodicMultiset a)
     (hmono : Monotone a) (hzero : ∀ n : ℤ, a n ≠ 0) :
     ∃ α₀ : ℝ, Filter.Tendsto
       (fun R : ℝ ↦
@@ -1137,6 +1144,25 @@ theorem corollary1_principal_value {a : ℤ → ℝ} (ha : IsAlmostPeriodicMulti
         abs_add_le _ _
     _ < ε / 2 + ε / 2 := add_lt_add_of_le_of_lt (hdiff_bound.trans herr.le) hmain
     _ = ε := add_halves ε
+
+/-- **Corollary 1 (`main.tex:291-295`, principal-value limit):** For any almost periodic multiset
+`a : ℤ → ℝ` with `a n ≠ 0` for all `n ∈ ℤ`, the symmetric partial sums
+`∑_{|a n| < R} (a n)⁻¹` converge to a finite limit `α₀ : ℝ` as `R → ∞`. -/
+theorem corollary1_principal_value {a : ℤ → ℝ} (ha : IsAlmostPeriodicMultiset a)
+    (hzero : ∀ n : ℤ, a n ≠ 0) :
+    ∃ α₀ : ℝ, Filter.Tendsto
+      (fun R : ℝ ↦
+        have : Fintype {n : ℤ | |a n| < R} :=
+          ((ha.1 (-R) R).subset fun _ hn ↦ ⟨(abs_lt.1 hn).1.le, (abs_lt.1 hn).2.le⟩).fintype
+        ∑ n ∈ ({n : ℤ | |a n| < R}).toFinset, (a n)⁻¹)
+      Filter.atTop (𝓝 α₀) := by
+  obtain ⟨π, hmono⟩ := ha.exists_perm_monotone
+  have ha' : IsAlmostPeriodicMultiset (a ∘ π) := (isAlmostPeriodicMultiset_comp_perm π).2 ha
+  have hzero' : ∀ n : ℤ, (a ∘ π) n ≠ 0 := fun n ↦ hzero (π n)
+  obtain ⟨α₀, hlim⟩ := corollary1_principal_value_of_monotone ha' hmono hzero'
+  refine ⟨α₀, hlim.congr fun R ↦ ?_⟩
+  refine Finset.sum_equiv π (fun n ↦ ?_) (fun _ _ ↦ rfl)
+  simp only [Set.mem_toFinset, Set.mem_ofPred_eq, Function.comp_apply]
 
 end
 end Papers.arxiv_2308_07585

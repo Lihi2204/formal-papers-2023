@@ -122,6 +122,7 @@ theorem Tightens.bounds {d : ℕ} {b₁ b₂ : ProcBounds d} (h : b₁.Tightens 
 /-- `setIdle b k t t = b`. -/
 theorem setIdle_self {d : ℕ} (b : ProcBounds d) (k t : ℕ) :
     b.setIdle k t t = b := by
+  cases b
   ext s
   · rfl
   · simp only [setIdle]
@@ -132,6 +133,7 @@ theorem setIdle_self {d : ℕ} (b : ProcBounds d) (k t : ℕ) :
 /-- `setBusy b k t t = b`. -/
 theorem setBusy_self {d : ℕ} (b : ProcBounds d) (k t : ℕ) :
     b.setBusy k t t = b := by
+  cases b
   ext s
   · simp only [setBusy]
     split_ifs with h
@@ -912,6 +914,11 @@ theorem pltr_keepBusy_stop_bounds {J : Type*} [Fintype J] (I : Instance J)
       omega
     · exact h0
   · exact hinfeas2
+
+attribute [nolint defsWithUnderscore]
+  ProcBounds.lo ProcBounds.hi ProcBounds.init ProcBounds.setIdle ProcBounds.setBusy
+  ProcBounds.Tightens keepIdle keepBusy keepIdleEnd keepBusyEnd
+  pltrBoundsDown pltrBounds pltrProcLoop pltrSchedule
 
 end Papers.arxiv_2307_00949
 

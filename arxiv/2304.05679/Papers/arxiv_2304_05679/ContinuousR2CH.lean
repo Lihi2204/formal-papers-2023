@@ -64,10 +64,9 @@ periodic Helmholtz inverse operator $G_L * f = (1 - \partial_x^2)^{-1} f$ on $[0
 ## Source correspondence
 
 * `arXiv:2304.05679v1` (`template.tex`):
-  * Section `\ref{sec1}` (, –,
-    –, lines 74–115): continuous CH and R2CH systems and
-    conservation laws $I_1, I_2, E$.
-  * Section `\ref{sec5_2}` (line 716): reduction of R2CH to classical CH when
+  * Section 1 (Eq. (1.1), lines 75–77; Eqs. (1.2)–(1.3), lines 83–87; Eqs. (1.4)–(1.5),
+    lines 97–100; conservation laws $I_1, I_2, E$, lines 109–115): continuous CH and R2CH systems.
+  * Section 5.2 (Example 5.2, lines 716–730): reduction of R2CH to classical CH when
     $\rho = A = \mu = 0$ and $\sigma = 1$.
   * Appendix (lines 1016–1029): periodic Green's function operator $G * f$.
 

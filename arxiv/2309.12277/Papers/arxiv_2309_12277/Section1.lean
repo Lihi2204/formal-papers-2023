@@ -25,37 +25,36 @@ import Papers.arxiv_2309_12277.Section2A
 # Section 1: Introductory Example, Pourciau's Theorem, and Hadamard's Theorem
 
 Formalization of Section 1 (`Pall2.tex:162-290`) of Amos Uderzo, *"On some generalizations of
-Hadamard's inversion theorem beyond differentiability"* (`arXiv:2309.12277`, `Pall2.tex`):
+Hadamard's inversion theorem beyond differentiability"* (`arXiv:2309.12277v1`, `Pall2.tex`):
 
 1. **Introductory Example (`Pall2.tex:175-191`)**: `introExampleFun`, sending rationals to `x` and
    irrationals to `-x`. We prove that `introExampleFun` is an involution (hence globally
    invertible with inverse equal to itself), continuous exclusively at `0`, and nowhere
    differentiable on `ℝ`.
-2. **Pourciau's Inversion Theorem (`thm:Pourciau`, `Pall2.tex:266-290`)**: every locally Lipschitz
+2. **Pourciau's Inversion Theorem (Theorem 1.3, `Pall2.tex:266-290`)**: every locally Lipschitz
    mapping `f : E → E` on a finite-dimensional real inner product space whose Clarke generalized
    Jacobians consist of bijective operators with uniformly `κ`-bounded inverses is a global
    homeomorphism with `κ`-Lipschitz inverse
    (`pourciau_inversion`, `pourciau_inversion_homeomorph`).
-3. **Hadamard's Inversion Theorem (`thm:Hadamard`, `Pall2.tex:212-235`)**: derived from Pourciau's
+3. **Hadamard's Inversion Theorem (Theorem 1.2, `Pall2.tex:212-235`)**: derived from Pourciau's
    theorem together with the $C^1$ collapse of the Clarke generalized Jacobian and the local
    inverse derivative theorem, yielding a global $C^1$ diffeomorphism (`hadamard_inversion`).
 
 ## Main declarations
 
-- `Papers.«arxiv-2309.12277».introExampleFun`, `introExampleFun_eq_indicator`,
+- `Papers.arxiv_2309_12277.introExampleFun`, `introExampleFun_eq_indicator`,
   `introExampleFun_involutive`, `introExampleFun_left_right_inverse`, `introExampleFun_bijective`,
   `continuousAt_introExampleFun_iff`, `not_differentiableAt_introExampleFun`
-- `Papers.«arxiv-2309.12277».locallyLipschitzAt_iff_lipBound_lt_top`
-- `Papers.«arxiv-2309.12277».pourciau_inversion`,
-  `Papers.«arxiv-2309.12277».pourciau_inversion_homeomorph`
-- `Papers.«arxiv-2309.12277».hadamard_inversion`
+- `Papers.arxiv_2309_12277.locallyLipschitzAt_iff_lipBound_lt_top`
+- `Papers.arxiv_2309_12277.pourciau_inversion`,
+  `Papers.arxiv_2309_12277.pourciau_inversion_homeomorph`
+- `Papers.arxiv_2309_12277.hadamard_inversion`
 
 ## Source correspondence
 
-Corresponds to the Introductory Example (`Pall2.tex:175-191`), Theorem `\ref{thm:Hadamard}`
-(`Pall2.tex:212-235`), the local Lipschitz modulus characterization (`in:Lipcondef`,
-`Pall2.tex:245-253`), and Theorem `\ref{thm:Pourciau}` (`Pall2.tex:266-290`) of
-`Pall2.tex` (`arXiv:2309.12277`).
+Corresponds to Example 1.1 (`Pall2.tex:175-191`), Theorem 1.2 (`Pall2.tex:212-235`), the local
+Lipschitz modulus characterization (Eq. (1), `Pall2.tex:245-253`), and Theorem 1.3
+(`Pall2.tex:266-290`) of `Pall2.tex` (`arXiv:2309.12277v1`).
 -/
 
 public section

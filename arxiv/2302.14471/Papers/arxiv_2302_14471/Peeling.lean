@@ -675,16 +675,25 @@ then setting $u'_j = 0$ is safe (`sections/peeling.tex`). -/
 theorem entrywise_peeling_nonneg_safe {nu : BnbNode n} {A : Matrix (Fin m) (Fin n) ℝ}
     {y : EuclideanSpace ℝ (Fin m)} {lam pBar : ℝ} (hlam : 0 ≤ lam)
     {l u : EuclideanSpace ℝ (Fin n)} (hl : l ≤ 0) (hu : 0 ≤ u)
-    {j : Fin n} (hj : j ∈ nu.freeSet) (huj : 0 < u j)
+    {j : Fin n} (hj : j ∈ nu.freeSet)
     {w : EuclideanSpace ℝ (Fin m)} (hw : 0 ≤ inner ℝ (colVec A j) w)
     (hcond : pBar < dualPeelObj nu A y lam l u w + peelOffset A l u lam j w) :
     IsSafePeeledInterval nu A y lam pBar l u l (peelUpperCoord u j 0) := by
-  have hcond0 :
-      pBar < dualPeelObj nu A y lam l u w + peelOffset A l u lam j w +
-        0 * posPart (-inner ℝ (colVec A j) w) := by
-    simpa [posPart_neg_of_nonneg hw] using hcond
-  exact ideal_peeling_test_safe ⟨le_rfl, huj⟩
-    (alpha_peeling_condition_implies_ideal hlam hl hu hj ⟨le_rfl, huj⟩ hcond0)
+  rcases eq_or_lt_of_le (hu j) with huj0 | huj
+  · have heq : peelUpperCoord u j 0 = u := by
+      ext i
+      by_cases hij : i = j
+      · subst hij
+        simpa using huj0
+      · simp [hij]
+    rw [heq]
+    exact ⟨fun _ hx ↦ False.elim (hx.2 hx.1), Set.Subset.rfl⟩
+  · have hcond0 :
+        pBar < dualPeelObj nu A y lam l u w + peelOffset A l u lam j w +
+          0 * posPart (-inner ℝ (colVec A j) w) := by
+      simpa [posPart_neg_of_nonneg hw] using hcond
+    exact ideal_peeling_test_safe ⟨le_rfl, huj⟩
+      (alpha_peeling_condition_implies_ideal hlam hl hu hj ⟨le_rfl, huj⟩ hcond0)
 
 /-- Tractable entrywise peeling rule (negative inner product case): if
 $\mathbf{a}_j^{\mathrm{T}} \mathbf{w} < 0$, then setting $u'_j = \alpha$ for any
@@ -769,12 +778,12 @@ theorem heritage_entrywise_peeling_nonneg_safe {nu nu' : BnbNode n}
     {A : Matrix (Fin m) (Fin n) ℝ} {y : EuclideanSpace ℝ (Fin m)} {lam pBar : ℝ} (hlam : 0 ≤ lam)
     {l u l' u' : EuclideanSpace ℝ (Fin n)} (hl' : l' ≤ 0) (hu' : 0 ≤ u')
     (hsafe_parent : IsSafePeeledInterval nu A y lam pBar l u l' u')
-    {j : Fin n} (hj : j ∈ nu'.freeSet) (huj : 0 < u' j)
+    {j : Fin n} (hj : j ∈ nu'.freeSet)
     {w : EuclideanSpace ℝ (Fin m)} (hw : 0 ≤ inner ℝ (colVec A j) w)
     (hcond : pBar < dualPeelObj nu' A y lam l' u' w + peelOffset A l' u' lam j w) :
     IsSafePeeledInterval nu' A y lam pBar l u l' (peelUpperCoord u' j 0) :=
   heritage_peeling_safe hchild.isDescendantOf hsafe_parent
-    (entrywise_peeling_nonneg_safe hlam hl' hu' hj huj hw hcond)
+    (entrywise_peeling_nonneg_safe hlam hl' hu' hj hw hcond)
 
 /-- Tree propagation specialized to child nodes and the negative entrywise peeling rule
 (`sections/peeling.tex`). -/

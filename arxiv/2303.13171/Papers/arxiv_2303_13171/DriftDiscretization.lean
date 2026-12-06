@@ -25,7 +25,7 @@ import Mathlib.MeasureTheory.Function.L2Space
 
 This module proves the martingale-Taylor $L^2(\Omega)$ drift discretization estimate and the
 piecewise-constant diffusion discretization and Doob maximal bounds on arbitrary partitions of
-`[0, T]` used in Lemma 3 and Proposition 2
+`[0, T]` used in Lemma 2 and Proposition 2
 of Łukasz Stępień, *Adaptive step-size control for global approximation of SDEs driven by
 countably dimensional Wiener process* (`arXiv:2303.13171`, submitted 2023-03-23) under standard
 Lean axioms:
@@ -51,7 +51,7 @@ Lean axioms:
 ## Source correspondence
 
 * `main.tex` (`arXiv:2303.13171`, submitted 2023-03-23):
-  * Appendix proof of Proposition 2 (`\label{prop:findim}`, eqs. `(31)`–`(35)`):
+  * Appendix proof of Proposition 2 (Eqs. (64)–(68)):
     `integral_sq_wienerInt_sub_gridEulerDiff_le`, `integral_sq_drift_step_error_le`.
 
 ## Formalization Notes
@@ -664,7 +664,7 @@ private lemma sum_sub_min_grid_eq {T : ℝ} (π : TimePartition T) {t : ℝ} (ht
 
 /-- Uniform $O(\pi.\text{meshSize}^2)$ $L^2(\Omega)$ bound on the subinterval drift discretization
 error $\sum_{j < k_n} \int_{\min(t_j, t)}^{\min(t_{j+1}, t)} (a(s, X^M(s)) - a(t_j, X^M(t_j)))\,ds$
-(`\tilde{A}_{n,1} + \tilde{A}_{n,2}` in Appendix eqs. `(31)`–`(34)`). -/
+(`\tilde{A}_{n,1} + \tilde{A}_{n,2}` in Appendix Eqs. `(64)`–`(67)`). -/
 theorem integral_sq_drift_step_error_le {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {ℱ : Filtration ℝ≥0 mΩ} {W : ℕ → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
     (hW : IsNormalCylindricalBrownian ℱ W P) {T C₁ C₂ : ℝ} {δ : ℕ → ℝ}

@@ -63,7 +63,7 @@ standard deviation is positive (`0 < std`), rather than strictly positive at alr
 zero-variance points with `hBest ≤ mean`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2306_12644
 
@@ -181,7 +181,7 @@ theorem boEvalFun_le_eps_iff (M : MarketSpec) (epsEmp δ : ℝ) :
 `epsEmp ∈ (M.epsJot - δ, M.epsJot + δ)`. -/
 theorem boEvalFun_lt_eps_iff (M : MarketSpec) (epsEmp δ : ℝ) :
     boEvalFun epsEmp M.epsJot < δ ↔ M.epsJot - δ < epsEmp ∧ epsEmp < M.epsJot + δ := by
-  rw [boEvalFun_apply, abs_sub_lt_iff]
+  rw [boEvalFun_apply epsEmp M.epsJot, abs_sub_lt_iff]
   constructor <;> intro h <;> constructor <;> linarith
 
 /-- Benchmark reliability tolerance check: when `M.epsJot = 0.2`, `boEvalFun epsEmp M.epsJot ≤ 0.05`
@@ -198,7 +198,7 @@ end EmpiricalLoss
 section GaussianProcessSurrogate
 
 /-- Gram matrix `(K (xs i) (xs j))_{i, j}` of covariance kernel `K` evaluated at sites `xs`. -/
-def boGramMatrix {X n : Type*} (K : X → X → ℝ) (xs : n → X) : Matrix n n ℝ :=
+@[expose] def boGramMatrix {X n : Type*} (K : X → X → ℝ) (xs : n → X) : Matrix n n ℝ :=
   Matrix.of fun i j ↦ K (xs i) (xs j)
 /-- Definitional unfolding of `boGramMatrix`. -/
 theorem boGramMatrix_def {X n : Type*} (K : X → X → ℝ) (xs : n → X) :
@@ -208,6 +208,7 @@ theorem boGramMatrix_def {X n : Type*} (K : X → X → ℝ) (xs : n → X) :
     (i j : n) : boGramMatrix K xs i j = K (xs i) (xs j) := rfl
 
 /-- Cross-covariance matrix `(K (xt i) (xs j))_{i, j}` between target and observation sites. -/
+@[expose]
 def boCrossMatrix {X m n : Type*} (K : X → X → ℝ) (xt : m → X) (xs : n → X) : Matrix m n ℝ :=
   Matrix.of fun i j ↦ K (xt i) (xs j)
 /-- Definitional unfolding of `boCrossMatrix`. -/
@@ -229,14 +230,14 @@ private lemma posSemidef_boGramMatrix {X n : Type*} [Finite n] {K : X → X → 
 
 /-- Well-posedness predicate for a Gaussian process surrogate: `K` is a positive-semidefinite
 covariance kernel and `boGramMatrix K xs` is positive definite. -/
-def IsWellPosedGaussianSurrogate {X n : Type*} (K : X → X → ℝ) (xs : n → X) : Prop :=
+@[expose] def IsWellPosedGaussianSurrogate {X n : Type*} (K : X → X → ℝ) (xs : n → X) : Prop :=
   ProbabilityTheory.IsCovarianceKernel K ∧ (boGramMatrix K xs).PosDef
 /-- Definitional unfolding of `IsWellPosedGaussianSurrogate`. -/
 theorem isWellPosedGaussianSurrogate_def {X n : Type*} (K : X → X → ℝ) (xs : n → X) :
     IsWellPosedGaussianSurrogate K xs =
       (ProbabilityTheory.IsCovarianceKernel K ∧ (boGramMatrix K xs).PosDef) := rfl
 /-- Equivalence characterization of `IsWellPosedGaussianSurrogate`. -/
-@[simp, grind =] theorem isWellPosedGaussianSurrogate_iff {X n : Type*}
+@[grind =] theorem isWellPosedGaussianSurrogate_iff {X n : Type*}
     {K : X → X → ℝ} {xs : n → X} :
     IsWellPosedGaussianSurrogate K xs ↔
       ProbabilityTheory.IsCovarianceKernel K ∧ (boGramMatrix K xs).PosDef := Iff.rfl
@@ -264,7 +265,7 @@ theorem isSymm_gramMatrix (h : IsWellPosedGaussianSurrogate K xs) : (boGramMatri
 end IsWellPosedGaussianSurrogate
 
 /-- Gaussian process predictive conditional mean vector at target sites `xt`. -/
-noncomputable def boPredMean {X m n : Type*} [Fintype n] [DecidableEq n]
+@[expose] noncomputable def boPredMean {X m n : Type*} [Fintype n] [DecidableEq n]
     (μ : X → ℝ) (K : X → X → ℝ) (xs : n → X) (y : n → ℝ) (xt : m → X) : m → ℝ :=
   ProbabilityTheory.simpleKrigingPredMean
     (boGramMatrix K xs) (boCrossMatrix K xt xs) y (μ ∘ xs) (μ ∘ xt)
@@ -281,7 +282,7 @@ theorem boPredMean_def {X m n : Type*} [Fintype n] [DecidableEq n]
   rw [boPredMean_def, ProbabilityTheory.simpleKrigingPredMean_apply]; rfl
 
 /-- Gaussian process predictive conditional covariance matrix at target sites `xt`. -/
-noncomputable def boPredCov {X m n : Type*} [Fintype n] [DecidableEq n]
+@[expose] noncomputable def boPredCov {X m n : Type*} [Fintype n] [DecidableEq n]
     (K : X → X → ℝ) (xs : n → X) (xt : m → X) : Matrix m m ℝ :=
   ProbabilityTheory.simpleKrigingPredCov
     (boGramMatrix K xt) (boCrossMatrix K xt xs) (boGramMatrix K xs)
@@ -298,7 +299,7 @@ theorem boPredCov_def {X m n : Type*} [Fintype n] [DecidableEq n]
   rw [boPredCov_def, ProbabilityTheory.simpleKrigingPredCov_apply, boGramMatrix_apply]
 
 /-- Scalar Gaussian process predictive conditional variance at a candidate point `xStar`. -/
-noncomputable def boPredVar {X n : Type*} [Fintype n] [DecidableEq n]
+@[expose] noncomputable def boPredVar {X n : Type*} [Fintype n] [DecidableEq n]
     (K : X → X → ℝ) (xs : n → X) (xStar : X) : ℝ :=
   boPredCov K xs (fun _ : Fin 1 ↦ xStar) 0 0
 /-- Definitional unfolding of `boPredVar`. -/
@@ -307,7 +308,7 @@ theorem boPredVar_def {X n : Type*} [Fintype n] [DecidableEq n]
     boPredVar K xs xStar = boPredCov K xs (fun _ : Fin 1 ↦ xStar) 0 0 := rfl
 
 /-- Scalar Gaussian process predictive conditional standard deviation at `xStar`. -/
-noncomputable def boPredStd {X n : Type*} [Fintype n] [DecidableEq n]
+@[expose] noncomputable def boPredStd {X n : Type*} [Fintype n] [DecidableEq n]
     (K : X → X → ℝ) (xs : n → X) (xStar : X) : ℝ := √(boPredVar K xs xStar)
 /-- Definitional unfolding of `boPredStd`. -/
 theorem boPredStd_def {X n : Type*} [Fintype n] [DecidableEq n]
@@ -592,7 +593,7 @@ theorem continuous_boPredStd {X n : Type*} [TopologicalSpace X] [Fintype n] [Dec
 
 /-- Multivariate Gaussian negative log-likelihood potential for GP regression with prior mean `μ`,
 covariance kernel `K`, nugget noise scale `σNoise`, observation sites `xs`, and values `y`. -/
-noncomputable def boMvnNegLogLik {X : Type*} {n : ℕ}
+@[expose] noncomputable def boMvnNegLogLik {X : Type*} {n : ℕ}
     (μ : X → ℝ) (K : X → X → ℝ) (σNoise : ℝ) (xs : Fin n → X) (y : Fin n → ℝ) : ℝ :=
   ProbabilityTheory.mvnNegLogLik
     (WithLp.toLp 2 fun i ↦ μ (xs i))
@@ -610,7 +611,7 @@ theorem boMvnNegLogLik_def {X : Type*} {n : ℕ}
 
 /-- Hyperparameter Bayes posterior measure for Gaussian process regression under prior `ψ₀`,
 mean/kernel/noise family `(μθ, Kθ, σNoise)`, observation sites `xs`, and values `y`. -/
-noncomputable def boHyperparamPosterior {Θ X : Type*} [MeasurableSpace Θ] {n : ℕ}
+@[expose] noncomputable def boHyperparamPosterior {Θ X : Type*} [MeasurableSpace Θ] {n : ℕ}
     (ψ₀ : Measure Θ) (μθ : Θ → X → ℝ) (Kθ : Θ → X → X → ℝ) (σNoise : Θ → ℝ)
     (xs : Fin n → X) (y : Fin n → ℝ) : Measure Θ :=
   ProbabilityTheory.gibbsPosterior ψ₀ fun θ ↦ boMvnNegLogLik (μθ θ) (Kθ θ) (σNoise θ) xs y
@@ -737,7 +738,7 @@ section ExpectedImprovementAndLoop
 
 /-- Expected Improvement acquisition value `EI(hBest, mean, std)` for minimizing the evaluation
 function against incumbent minimum loss `hBest`. -/
-noncomputable def boExpectedImprovement (hBest mean std : ℝ) : ℝ :=
+@[expose] noncomputable def boExpectedImprovement (hBest mean std : ℝ) : ℝ :=
   ProbabilityTheory.expectedImprovement hBest mean std
 /-- Definitional unfolding of `boExpectedImprovement`. -/
 theorem boExpectedImprovement_def (hBest mean std : ℝ) :
@@ -898,13 +899,13 @@ theorem continuous_boExpectedImprovement :
   exact mul_le_mul_of_nonneg_right hMaxLe (ProbabilityTheory.gaussianPDFReal_nonneg 0 1 z)
 
 /-- Exploration hypercube `[ε^{jot}/N_{MG}, ε^{jot}]^{N_{MG}}` for individual violation rates. -/
-noncomputable def boExplorationBox (M : MarketSpec) : Set (Fin M.nMG → ℝ) :=
+@[expose] noncomputable def boExplorationBox (M : MarketSpec) : Set (Fin M.nMG → ℝ) :=
   Set.pi Set.univ fun (_ : Fin M.nMG) ↦ epsIndRange M.epsJot M.nMG
 /-- Definitional unfolding of `boExplorationBox`. -/
 theorem boExplorationBox_def (M : MarketSpec) :
     boExplorationBox M = Set.pi Set.univ fun (_ : Fin M.nMG) ↦ epsIndRange M.epsJot M.nMG := rfl
 /-- Membership characterization for `boExplorationBox`. -/
-@[simp, grind =] theorem mem_boExplorationBox_iff {M : MarketSpec} {eps : Fin M.nMG → ℝ} :
+@[grind =] theorem mem_boExplorationBox_iff {M : MarketSpec} {eps : Fin M.nMG → ℝ} :
     eps ∈ boExplorationBox M ↔ ∀ i : Fin M.nMG, eps i ∈ epsIndRange M.epsJot M.nMG := by
   rw [boExplorationBox_def, Set.mem_univ_pi]
 
@@ -932,7 +933,7 @@ theorem isCompact_boExplorationBox (M : MarketSpec) : IsCompact (boExplorationBo
   rw [boExplorationBox_def]; exact isCompact_univ_pi fun _ ↦ isCompact_epsIndRange M.epsJot M.nMG
 
 /-- Candidate vector `epsStar` maximizes Expected Improvement over `boExplorationBox M`. -/
-def IsBOAcquisitionMaximizer (M : MarketSpec) (hBest : ℝ)
+@[expose] def IsBOAcquisitionMaximizer (M : MarketSpec) (hBest : ℝ)
     (gpMean gpStd : (Fin M.nMG → ℝ) → ℝ) (epsStar : Fin M.nMG → ℝ) : Prop :=
   epsStar ∈ boExplorationBox M ∧
     IsMaxOn (fun eps ↦ boExpectedImprovement hBest (gpMean eps) (gpStd eps))
@@ -944,7 +945,7 @@ theorem isBOAcquisitionMaximizer_def (M : MarketSpec) (hBest : ℝ)
       IsMaxOn (fun eps ↦ boExpectedImprovement hBest (gpMean eps) (gpStd eps))
         (boExplorationBox M) epsStar) := rfl
 /-- Equivalence characterization of `IsBOAcquisitionMaximizer`. -/
-@[simp, grind =] theorem isBOAcquisitionMaximizer_iff {M : MarketSpec} {hBest : ℝ}
+@[grind =] theorem isBOAcquisitionMaximizer_iff {M : MarketSpec} {hBest : ℝ}
     {gpMean gpStd : (Fin M.nMG → ℝ) → ℝ} {epsStar : Fin M.nMG → ℝ} :
     IsBOAcquisitionMaximizer M hBest gpMean gpStd epsStar ↔
       epsStar ∈ boExplorationBox M ∧
@@ -1013,7 +1014,7 @@ theorem exists_diag_boAcquisitionMaximizer {M : MarketSpec} (hM : IsWellPosedMar
 
 /-- Best observed evaluation loss `H' = min_{(ε, ε^e) ∈ history} |ε^e - ε^{jot}|` across the
 accumulated Bayesian optimization history (returning `0` on the empty list). -/
-def boBestLoss {nMG : ℕ} (epsJot : ℝ) : List ((Fin nMG → ℝ) × ℝ) → ℝ
+@[expose] def boBestLoss {nMG : ℕ} (epsJot : ℝ) : List ((Fin nMG → ℝ) × ℝ) → ℝ
   | [] => 0
   | [p] => boEvalFun p.2 epsJot
   | p :: q :: rest => min (boEvalFun p.2 epsJot) (boBestLoss epsJot (q :: rest))
@@ -1121,7 +1122,7 @@ theorem boBestLoss_eq_foldl {nMG : ℕ} (epsJot : ℝ) (p : (Fin nMG → ℝ) ×
 
 /-- Single Bayesian optimization loop state update recording `(epsNew, epsEmpNew)` in `history`.
 -/
-def boRecordSample {nMG nT nOS : ℕ} (s : BayesianOptState nMG nT nOS)
+@[expose] def boRecordSample {nMG nT nOS : ℕ} (s : BayesianOptState nMG nT nOS)
     (epsNew : Fin nMG → ℝ) (epsEmpNew : ℝ) : BayesianOptState nMG nT nOS :=
   { s with history := s.history ++ [(epsNew, epsEmpNew)] }
 /-- Definitional unfolding of `boRecordSample`. -/
@@ -1142,7 +1143,8 @@ theorem boRecordSample_bestLoss_le {nMG nT nOS : ℕ} (epsJot : ℝ)
     (epsNew : Fin nMG → ℝ) (epsEmpNew : ℝ) :
     boBestLoss epsJot (boRecordSample s epsNew epsEmpNew).history ≤
       boBestLoss epsJot s.history := by
-  rw [boRecordSample_def]; exact boBestLoss_append_singleton_le epsJot (epsNew, epsEmpNew) hs
+  rw [boRecordSample_def s epsNew epsEmpNew]
+  exact boBestLoss_append_singleton_le epsJot (epsNew, epsEmpNew) hs
 
 end ExpectedImprovementAndLoop
 
@@ -1152,7 +1154,7 @@ section GridSearch
 
 /-- `m`-th discrete grid-search point `ε^{jot}/N_{MG} + m * d` across `nSch` grid points on
 `[ε^{jot}/N_{MG}, ε^{jot}]`. -/
-noncomputable def boGridPoint (epsJot : ℝ) (nMG nSch : ℕ) (m : ℕ) : ℝ :=
+@[expose] noncomputable def boGridPoint (epsJot : ℝ) (nMG nSch : ℕ) (m : ℕ) : ℝ :=
   epsJot / (nMG : ℝ) + (m : ℝ) * boGridStep epsJot nMG nSch
 
 /-- Definitional unfolding of `boGridPoint`. -/

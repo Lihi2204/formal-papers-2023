@@ -33,7 +33,7 @@ $A_1(S) \le 5 \varepsilon \Delta |S|$ for all vertex subsets $|S| \le s_0$.
 ## Source correspondence
 
 Corresponds to `main.tex`:
-- Section 2 (`\ref{lem4}`, lines 595–600) and Section 3.4 (Proof of Lemma 7, part (b) and dyadic
+- Section 2 (Lemma 7, lines 595–600) and Section 3.4 (Proof of Lemma 7, part (b) and dyadic
   summation, lines 711–734): `holdsWhp_extCommonNbrCount_le_small_k`, `holdsWhp_typeOneSum_le`.
 -/
 
@@ -371,10 +371,10 @@ private lemma sum_biUnion_le_of_nonneg {α β : Type*} [DecidableEq β]
       Finset.sum_le_sum_of_subset_of_nonneg Finset.sdiff_subset fun x _ _ ↦ hf x
     exact add_le_add le_rfl (hsdiff.trans ih)
 
-private lemma eventually_small_k_poly_exp_le {c : ℝ} (hc : 0 < c) :
+private lemma eventually_small_k_poly_exp_le_mul {c δ : ℝ} (hc : 0 < c) (hδ : 0 < δ) :
     ∀ᶠ n : ℕ in atTop,
       ((⌊kZeroParam n⌋₊ : ℝ) ^ 3 * (10 * max c 1) ^ ⌊kZeroParam n⌋₊) ≤
-        (1 / 2) * (epsParam n * friezeKaronskiLower n) := by
+        δ * (epsParam n * friezeKaronskiLower n) := by
   set B : ℝ := 10 * max c 1
   have hB_pos : 0 < B := by positivity
   have hB_ge10 : 10 ≤ B := by dsimp only [B]; linarith [le_max_right c 1]
@@ -398,14 +398,14 @@ private lemma eventually_small_k_poly_exp_le {c : ℝ} (hc : 0 < c) :
   have hlll_big := tendsto_log_log_log_atTop.eventually_ge_atTop (2 * (3 + Real.log B))
   filter_upwards [eventually_ge_atTop (2 : ℕ), eventually_thetaParam_pos,
     eventually_log_div_log_log_sq_le_eps_fkLower, hlll_big,
-    (tendsto_order.mp hll2_div).2 (1 / 2 : ℝ) (by norm_num)] with
+    (tendsto_order.mp hll2_div).2 δ hδ] with
     n hn2 hth ⟨hll1, hlll1, hL_epsF⟩ hlll_b hdiv
   set L : ℝ := Real.log (n : ℝ)
   set ℓ : ℝ := Real.log L
   set ℓ₃ : ℝ := Real.log ℓ
   have hL_pos : 0 < L := Real.log_pos (by exact_mod_cast hn2)
   have hk0_nn : 0 ≤ kZeroParam n := by rw [kZeroParam_def]; positivity
-  have hth_eq : thetaParam n = 4 * ℓ₃ / ℓ := rfl
+  have hth_eq : thetaParam n = 4 * ℓ₃ / ℓ := thetaParam_def n
   have hk0_eq : kZeroParam n = ℓ / (2 * ℓ₃) := by
     rw [kZeroParam_def, epsParam_sq hth.le, hth_eq]
     field_simp [(by linarith : ℓ₃ ≠ 0), (by linarith : ℓ ≠ 0)]
@@ -434,22 +434,32 @@ private lemma eventually_small_k_poly_exp_le {c : ℝ} (hc : 0 < c) :
     rw [Real.rpow_def_of_pos hL_pos, mul_comm]
     congr 1
     ring
-  have h2L : 2 * L ^ ((1 : ℝ) / 4) ≤ L / ℓ ^ 2 := by
+  have hδL : (1 / δ) * L ^ ((1 : ℝ) / 4) ≤ L / ℓ ^ 2 := by
     rw [le_div_iff₀ (sq_pos_of_pos (by linarith))]
-    have h1 : ℓ ^ 2 ≤ (1 / 2 : ℝ) * L ^ ((3 : ℝ) / 4) := (div_lt_iff₀ (by positivity)).mp hdiv |>.le
-    calc 2 * L ^ ((1 : ℝ) / 4) * ℓ ^ 2
-        ≤ 2 * L ^ ((1 : ℝ) / 4) * ((1 / 2 : ℝ) * L ^ ((3 : ℝ) / 4)) := by gcongr
-      _ = L ^ ((1 : ℝ) / 4) * L ^ ((3 : ℝ) / 4) := by ring
+    have h1 : ℓ ^ 2 ≤ δ * L ^ ((3 : ℝ) / 4) := (div_lt_iff₀ (by positivity)).mp hdiv |>.le
+    calc (1 / δ) * L ^ ((1 : ℝ) / 4) * ℓ ^ 2
+        ≤ (1 / δ) * L ^ ((1 : ℝ) / 4) * (δ * L ^ ((3 : ℝ) / 4)) := by gcongr
+      _ = L ^ ((1 : ℝ) / 4) * L ^ ((3 : ℝ) / 4) := by field_simp [hδ.ne']
       _ = L ^ ((1 : ℝ) / 4 + (3 : ℝ) / 4) := (Real.rpow_add hL_pos _ _).symm
       _ = L := by norm_num
+  have hL_le : L ^ ((1 : ℝ) / 4) ≤ δ * (L / ℓ ^ 2) :=
+    calc L ^ ((1 : ℝ) / 4) = δ * ((1 / δ) * L ^ ((1 : ℝ) / 4)) := by
+          field_simp [hδ.ne']
+      _ ≤ δ * (L / ℓ ^ 2) := mul_le_mul_of_nonneg_left hδL hδ.le
   calc ((⌊kZeroParam n⌋₊ : ℝ) ^ 3 * B ^ ⌊kZeroParam n⌋₊)
       ≤ Real.exp (3 * kZeroParam n) * Real.exp (kZeroParam n * Real.log B) :=
         mul_le_mul hpow3 hpowB (by positivity) (Real.exp_pos _).le
     _ = Real.exp ((3 + Real.log B) * kZeroParam n) := by rw [← Real.exp_add]; congr 1; ring
     _ ≤ Real.exp (ℓ / 4) := Real.exp_le_exp.mpr hexp_le
     _ = L ^ ((1 : ℝ) / 4) := hL14
-    _ ≤ (1 / 2) * (L / ℓ ^ 2) := by linarith
-    _ ≤ (1 / 2) * (epsParam n * friezeKaronskiLower n) := by gcongr
+    _ ≤ δ * (L / ℓ ^ 2) := hL_le
+    _ ≤ δ * (epsParam n * friezeKaronskiLower n) := by gcongr
+
+private lemma eventually_small_k_poly_exp_le {c : ℝ} (hc : 0 < c) :
+    ∀ᶠ n : ℕ in atTop,
+      ((⌊kZeroParam n⌋₊ : ℝ) ^ 3 * (10 * max c 1) ^ ⌊kZeroParam n⌋₊) ≤
+        (1 / 2) * (epsParam n * friezeKaronskiLower n) :=
+  eventually_small_k_poly_exp_le_mul hc (by norm_num)
 
 /-- **Lemma 7**: w.h.p. $A_1(S) \le 5 \varepsilon \Delta |S|$ for all subsets
 $S \subseteq \mathrm{Fin}\,n$ with $|S| \le s_0$. -/
@@ -607,6 +617,194 @@ theorem holdsWhp_typeOneSum_le {c : ℝ} (hc : 0 < c) :
       _ ≤ (4 * (1 + epsParam n) * (M : ℝ) * (S.card : ℝ)) * 1 := by gcongr
       _ ≤ (9 / 2) * (epsParam n * (maxDeg G : ℝ)) * (S.card : ℝ) * 1 := by gcongr
       _ = (9 / 2) * epsParam n * (maxDeg G : ℝ) * (S.card : ℝ) := by ring
+  linarith
+
+private lemma abel_sum_choose_two {a₀ M : ℕ} (ha₀ : 1 ≤ a₀) (hle : a₀ ≤ M)
+    (a : ℕ → ℝ) (B : ℝ) (hB : 0 ≤ B)
+    (hsum : ∀ k ∈ Finset.Icc a₀ M, ∑ j ∈ Finset.Icc k M, a j ≤ B / (k : ℝ)) :
+    ∑ k ∈ Finset.Icc a₀ M, a k * (k.choose 2 : ℝ) ≤ B * (M : ℝ) := by
+  let S : ℕ → ℝ := fun k ↦ ∑ j ∈ Finset.Icc k M, a j
+  let f : ℕ → ℝ := fun k ↦ (k.choose 2 : ℝ)
+  have hsub : ∑ k ∈ Finset.Icc a₀ M, a k * f k =
+      ∑ k ∈ Finset.Icc a₀ M, S k * f k - ∑ k ∈ Finset.Icc a₀ M, S (k + 1) * f k := by
+    rw [← Finset.sum_sub_distrib]
+    refine Finset.sum_congr rfl fun k hk ↦ ?_
+    have hkM : k ≤ M := (Finset.mem_Icc.mp hk).2
+    have hIcc : Finset.Icc k M = insert k (Finset.Icc (k + 1) M) := by
+      ext x; simp only [Finset.mem_Icc, Finset.mem_insert]; omega
+    have hSk : S k = a k + S (k + 1) := by
+      dsimp only [S]; rw [hIcc, Finset.sum_insert (by simp)]
+    rw [hSk]; ring
+  have hleft : ∑ k ∈ Finset.Icc a₀ M, S k * f k =
+      S a₀ * f a₀ + ∑ k ∈ Finset.Icc (a₀ + 1) M, S k * f k := by
+    have hIcc : Finset.Icc a₀ M = insert a₀ (Finset.Icc (a₀ + 1) M) := by
+      ext x; simp only [Finset.mem_Icc, Finset.mem_insert]; omega
+    rw [hIcc, Finset.sum_insert (by simp)]
+  have hright : ∑ k ∈ Finset.Icc a₀ M, S (k + 1) * f k =
+      ∑ k ∈ Finset.Icc (a₀ + 1) M, S k * f (k - 1) := by
+    have hIcc : Finset.Icc a₀ M = insert M (Finset.Icc a₀ (M - 1)) := by
+      ext x; simp only [Finset.mem_Icc, Finset.mem_insert]; omega
+    have hnot : M ∉ Finset.Icc a₀ (M - 1) := by simp; omega
+    have hSM1 : S (M + 1) = 0 := by simp [S]
+    rw [hIcc, Finset.sum_insert hnot, hSM1, zero_mul, zero_add]
+    refine Finset.sum_bij (fun k _ ↦ k + 1) (fun k hk ↦ ?_) (fun _ _ _ _ h ↦ by omega)
+      (fun k hk ↦ ⟨k - 1, ?_, by simp only [Finset.mem_Icc] at hk; omega⟩)
+      (fun k _ ↦ by simp)
+    · simp only [Finset.mem_Icc] at hk ⊢; omega
+    · simp only [Finset.mem_Icc] at hk ⊢; omega
+  have hid : ∑ k ∈ Finset.Icc a₀ M, a k * f k =
+      S a₀ * f a₀ + ∑ k ∈ Finset.Icc (a₀ + 1) M, S k * (f k - f (k - 1)) := by
+    rw [hsub, hleft, hright]
+    simp_rw [mul_sub]
+    rw [Finset.sum_sub_distrib]
+    ring
+  have hf_diff : ∀ k : ℕ, 2 ≤ k → f k - f (k - 1) = (k : ℝ) - 1 := fun k hk ↦ by
+    dsimp only [f]
+    have hk1 : k.choose 2 = k * (k - 1) / 2 := Nat.choose_two_right k
+    have hk2 : (k - 1).choose 2 = (k - 1) * (k - 2) / 2 := Nat.choose_two_right (k - 1)
+    have hd1 : 2 ∣ k * (k - 1) := by
+      have := (Nat.even_mul_succ_self (k - 1)).two_dvd
+      rwa [Nat.sub_add_cancel (by omega), mul_comm] at this
+    have hd2 : 2 ∣ (k - 1) * (k - 2) := by
+      have := (Nat.even_mul_succ_self (k - 2)).two_dvd
+      rwa [show k - 2 + 1 = k - 1 by omega, mul_comm] at this
+    rw [hk1, hk2, Nat.cast_div hd1 (by norm_num), Nat.cast_div hd2 (by norm_num)]
+    have hc1 : ((k - 1 : ℕ) : ℝ) = (k : ℝ) - 1 := by
+      rw [Nat.cast_sub (by omega), Nat.cast_one]
+    have hc2 : ((k - 2 : ℕ) : ℝ) = (k : ℝ) - 2 := by
+      rw [Nat.cast_sub (by omega)]; norm_num
+    rw [Nat.cast_mul, Nat.cast_mul, hc1, hc2]
+    ring
+  have hfirst : S a₀ * f a₀ ≤ B * (((a₀ : ℝ) - 1) / 2) := by
+    have ha₀_pos : (0 : ℝ) < (a₀ : ℝ) := Nat.cast_pos.mpr ha₀
+    have hfa₀ : f a₀ = (a₀ : ℝ) * ((a₀ : ℝ) - 1) / 2 := by
+      dsimp only [f]
+      rw [Nat.choose_two_right]
+      have hd : 2 ∣ a₀ * (a₀ - 1) := by
+        have := (Nat.even_mul_succ_self (a₀ - 1)).two_dvd
+        rwa [Nat.sub_add_cancel ha₀, mul_comm] at this
+      rw [Nat.cast_div hd (by norm_num), Nat.cast_mul, Nat.cast_sub ha₀, Nat.cast_one]
+      norm_num
+    have hSa₀ : S a₀ ≤ B / (a₀ : ℝ) := hsum a₀ (Finset.mem_Icc.mpr ⟨le_rfl, hle⟩)
+    calc S a₀ * f a₀ ≤ (B / (a₀ : ℝ)) * f a₀ :=
+          mul_le_mul_of_nonneg_right hSa₀ (Nat.cast_nonneg _)
+      _ = B * (((a₀ : ℝ) - 1) / 2) := by
+          rw [hfa₀]; field_simp [ha₀_pos.ne']
+  have htail : ∑ k ∈ Finset.Icc (a₀ + 1) M, S k * (f k - f (k - 1)) ≤
+      B * ((M : ℝ) - (a₀ : ℝ)) := by
+    have hterm : ∀ k ∈ Finset.Icc (a₀ + 1) M, S k * (f k - f (k - 1)) ≤ B := by
+      intro k hk
+      have hk_mem := Finset.mem_Icc.mp hk
+      have hk2 : 2 ≤ k := by omega
+      have hk_pos : (0 : ℝ) < (k : ℝ) := Nat.cast_pos.mpr (by omega)
+      have hk1_nn : (0 : ℝ) ≤ (k : ℝ) - 1 := by
+        have : (1 : ℝ) ≤ (k : ℝ) := by exact_mod_cast (by omega : 1 ≤ k)
+        linarith
+      have hSk : S k ≤ B / (k : ℝ) := hsum k (Finset.mem_Icc.mpr ⟨by omega, hk_mem.2⟩)
+      rw [hf_diff k hk2]
+      calc S k * ((k : ℝ) - 1) ≤ (B / (k : ℝ)) * ((k : ℝ) - 1) :=
+            mul_le_mul_of_nonneg_right hSk hk1_nn
+        _ ≤ (B / (k : ℝ)) * (k : ℝ) := by
+            gcongr; linarith
+        _ = B := by field_simp [hk_pos.ne']
+    calc ∑ k ∈ Finset.Icc (a₀ + 1) M, S k * (f k - f (k - 1))
+        ≤ ∑ _k ∈ Finset.Icc (a₀ + 1) M, B := Finset.sum_le_sum hterm
+      _ = ((Finset.Icc (a₀ + 1) M).card : ℝ) * B := by rw [Finset.sum_const, nsmul_eq_mul]
+      _ = ((M - a₀ : ℕ) : ℝ) * B := by
+          congr 2; rw [Nat.card_Icc]; omega
+      _ = B * ((M : ℝ) - (a₀ : ℝ)) := by
+          rw [Nat.cast_sub hle]; ring
+  have ha₀_real : (1 : ℝ) ≤ (a₀ : ℝ) := Nat.one_le_cast.mpr ha₀
+  calc ∑ k ∈ Finset.Icc a₀ M, a k * (k.choose 2 : ℝ)
+      = S a₀ * f a₀ + ∑ k ∈ Finset.Icc (a₀ + 1) M, S k * (f k - f (k - 1)) := hid
+    _ ≤ B * (((a₀ : ℝ) - 1) / 2) + B * ((M : ℝ) - (a₀ : ℝ)) := add_le_add hfirst htail
+    _ = B * ((M : ℝ) - ((a₀ : ℝ) + 1) / 2) := by ring
+    _ ≤ B * (M : ℝ) := by gcongr; linarith
+
+/-- **Tight Type-1 Pair Bound**: w.h.p.
+$\sum_{k=2}^{\lfloor \varepsilon \Delta \rfloor} a_{k, S} \binom{k}{2} \le
+\frac{5}{4} \varepsilon \Delta |S|$ for all subsets $S \subseteq \mathrm{Fin}\,n$ with
+$|S| \le s_0$. -/
+theorem holdsWhp_typeOnePairSum_le {c : ℝ} (hc : 0 < c) :
+    HoldsWhp c (fun n G ↦
+      ∀ S : Finset (Fin n), (S.card : ℝ) ≤ sZeroThreshold c n →
+        (typeOnePairSum G S : ℝ) ≤
+          (5 / 4 : ℝ) * epsParam n * (maxDeg G : ℝ) * (S.card : ℝ)) := by
+  have hall := ((holdsWhp_sum_extCommonNbrCount_interval_le hc).and
+    (holdsWhp_extCommonNbrCount_le_small_k hc)).and (holdsWhp_lower_le_maxDeg hc)
+  refine hall.mono_eventually ?_
+  filter_upwards [eventually_epsParam_pos,
+    (tendsto_order.mp tendsto_epsParam_zero).2 (1 / 8 : ℝ) (by norm_num),
+    eventually_friezeKaronskiLower_pos,
+    eventually_small_k_poly_exp_le_mul hc (by norm_num : (0 : ℝ) < 1 / 8)] with
+    n heps heps18 _ hsmall G ⟨⟨h_int, h_sm⟩, h_max⟩ S hSc
+  set K₀ : ℕ := ⌊kZeroParam n⌋₊
+  set M : ℕ := ⌊epsParam n * (maxDeg G : ℝ)⌋₊
+  have hsub : Finset.Icc 2 M ⊆ Finset.Icc 2 K₀ ∪ Finset.Icc (K₀ + 1) M := fun k hk ↦ by
+    rw [Finset.mem_Icc] at hk
+    rw [Finset.mem_union, Finset.mem_Icc, Finset.mem_Icc]
+    omega
+  have hdisj : Disjoint (Finset.Icc 2 K₀) (Finset.Icc (K₀ + 1) M) :=
+    Finset.disjoint_left.mpr fun k hk₁ hk₂ ↦ by
+      rw [Finset.mem_Icc] at hk₁ hk₂
+      omega
+  have hsplit : (typeOnePairSum G S : ℝ) ≤
+      (∑ k ∈ Finset.Icc 2 K₀, (extCommonNbrCount G S k : ℝ) * (k.choose 2 : ℝ)) +
+        (∑ k ∈ Finset.Icc (K₀ + 1) M, (extCommonNbrCount G S k : ℝ) * (k.choose 2 : ℝ)) := by
+    rw [typeOnePairSum_def]
+    push_cast
+    exact (Finset.sum_le_sum_of_subset_of_nonneg hsub fun _ _ _ ↦ by positivity).trans_eq
+      (Finset.sum_union hdisj)
+  have hpart1 : ∑ k ∈ Finset.Icc 2 K₀, (extCommonNbrCount G S k : ℝ) * (k.choose 2 : ℝ) ≤
+      (1 / 8) * epsParam n * (maxDeg G : ℝ) * (S.card : ℝ) := by
+    set L_n : ℝ := (10 * max c 1) ^ K₀
+    have h1 : ∑ k ∈ Finset.Icc 2 K₀, (extCommonNbrCount G S k : ℝ) * (k.choose 2 : ℝ) ≤
+        ∑ _k ∈ Finset.Icc 2 K₀, (L_n * (S.card : ℝ)) * (K₀ : ℝ) ^ 2 := by
+      refine Finset.sum_le_sum fun k hk ↦ ?_
+      have hk_mem := Finset.mem_Icc.mp hk
+      have hk_le_k0 : (k : ℝ) ≤ kZeroParam n :=
+        (Nat.cast_le.mpr hk_mem.2).trans (Nat.floor_le (by rw [kZeroParam_def]; positivity))
+      have hsm := h_sm S hSc k hk_mem.1 hk_le_k0
+      have hk_ch_le : (k.choose 2 : ℝ) ≤ (K₀ : ℝ) ^ 2 := by
+        have hnat : k.choose 2 ≤ k ^ 2 := by
+          rw [Nat.choose_two_right]
+          exact (Nat.div_le_self _ 2).trans
+            (by rw [sq]; exact Nat.mul_le_mul_left _ (Nat.sub_le _ _))
+        exact (Nat.cast_le.mpr (hnat.trans (Nat.pow_le_pow_left hk_mem.2 2))).trans_eq
+          (Nat.cast_pow K₀ 2)
+      exact mul_le_mul hsm hk_ch_le (by positivity) (by positivity)
+    have hcard : ((Finset.Icc 2 K₀).card : ℝ) ≤ (K₀ : ℝ) := by
+      exact_mod_cast (by rw [Nat.card_Icc]; omega : (Finset.Icc 2 K₀).card ≤ K₀)
+    calc ∑ k ∈ Finset.Icc 2 K₀, (extCommonNbrCount G S k : ℝ) * (k.choose 2 : ℝ)
+        ≤ ((Finset.Icc 2 K₀).card : ℝ) * ((L_n * (S.card : ℝ)) * (K₀ : ℝ) ^ 2) := by
+          refine h1.trans_eq ?_
+          rw [Finset.sum_const, nsmul_eq_mul]
+      _ ≤ (K₀ : ℝ) * ((L_n * (S.card : ℝ)) * (K₀ : ℝ) ^ 2) := by gcongr
+      _ = ((K₀ : ℝ) ^ 3 * L_n) * (S.card : ℝ) := by ring
+      _ ≤ ((1 / 8) * (epsParam n * friezeKaronskiLower n)) * (S.card : ℝ) := by gcongr
+      _ ≤ ((1 / 8) * (epsParam n * (maxDeg G : ℝ))) * (S.card : ℝ) := by gcongr
+      _ = (1 / 8) * epsParam n * (maxDeg G : ℝ) * (S.card : ℝ) := by ring
+  have hpart2 : ∑ k ∈ Finset.Icc (K₀ + 1) M, (extCommonNbrCount G S k : ℝ) * (k.choose 2 : ℝ) ≤
+      (9 / 8) * epsParam n * (maxDeg G : ℝ) * (S.card : ℝ) := by
+    by_cases hKM : K₀ + 1 ≤ M
+    · have habel := abel_sum_choose_two (Nat.succ_pos K₀) hKM
+        (fun k ↦ (extCommonNbrCount G S k : ℝ)) ((1 + epsParam n) * (S.card : ℝ))
+        (by positivity) fun k hk ↦ by
+          have hk_mem := Finset.mem_Icc.mp hk
+          have hk_gt : kZeroParam n < (k : ℝ) := by
+            have hlt : kZeroParam n < ((K₀ + 1 : ℕ) : ℝ) := by
+              push_cast [K₀]; exact Nat.lt_floor_add_one _
+            exact hlt.trans_le (Nat.cast_le.mpr hk_mem.1)
+          exact h_int S hSc k M hk_gt hk_mem.2 le_rfl
+      have hM_le : (M : ℝ) ≤ epsParam n * (maxDeg G : ℝ) :=
+        Nat.floor_le (mul_nonneg heps.le (Nat.cast_nonneg _))
+      have h98 : 1 + epsParam n ≤ 9 / 8 := by linarith [heps18.le]
+      calc ∑ k ∈ Finset.Icc (K₀ + 1) M, (extCommonNbrCount G S k : ℝ) * (k.choose 2 : ℝ)
+          ≤ (1 + epsParam n) * (S.card : ℝ) * (M : ℝ) := habel
+        _ ≤ (9 / 8) * (S.card : ℝ) * (epsParam n * (maxDeg G : ℝ)) := by gcongr
+        _ = (9 / 8) * epsParam n * (maxDeg G : ℝ) * (S.card : ℝ) := by ring
+    · rw [Finset.Icc_eq_empty (by omega), Finset.sum_empty]
+      positivity
   linarith
 
 end Papers.arxiv_2312_03563

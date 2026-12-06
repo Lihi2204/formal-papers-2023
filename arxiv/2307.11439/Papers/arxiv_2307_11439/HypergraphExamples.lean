@@ -16,7 +16,7 @@ public import Papers.arxiv_2307_11439.LoomBound
 
 General twisted scalar covariance convergence (`tendsto_phiN_flat_mul_perm_flat`), reusable
 strip-hypergraph quotient pairing helpers, and the untwisted 4-edge example $T_1$
-(`\label{Sec:Examples}`, Figure `\ref{fig_1_Test_Graph}`).
+(Section 5.3, Figure 1).
 
 ## Main declarations
 
@@ -30,7 +30,7 @@ strip-hypergraph quotient pairing helpers, and the untwisted 4-edge example $T_1
 
 ## Source correspondence
 
-Formalizes the first part of Section 5.3 (`\label{Sec:Examples}`, Figure `\ref{fig_1_Test_Graph}`)
+Formalizes the first part of Section 5.3 (Figure 1)
 of `arXiv:2307.11439v1`. (Example $T_2$ is formalized in `TwistedExampleT2`.)
 
 ## Formalization Notes
@@ -425,7 +425,7 @@ private lemma exampleT1_card_one_of_not_match {k : ℕ} (hk : 1 ≤ k)
           (fun h ↦ hn03 ((entryTuple_exampleT1_pair03_iff k σ ε).1 h.symm)) (by decide)
     rw [he0, Finset.card_singleton]
 
-/-- Exact finite-$N$ formula for $\tau_N^0[T_1]$ (`\label{Sec:Examples}`,
+/-- Exact finite-$N$ formula for $\tau_N^0[T_1]$ (Section 5.3,
 `tensor-hyper.tex:1016-1017`). -/
 theorem tauZero_exampleT1_eq {Ω : ℕ → Type*} [∀ N, MeasurableSpace (Ω N)]
     {μ : ∀ N, Measure (Ω N)} {k : ℕ} (hk : 1 ≤ k)

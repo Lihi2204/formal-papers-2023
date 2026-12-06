@@ -247,7 +247,10 @@ theorem computableInPolyTime_fib_unary :
 def litPrefixLen (Cs : CNF ℕ) (j : ℕ) : ℕ :=
   ((List.range j).flatMap fun j' ↦ Cs.getD j' []).length
 
-private lemma litPrefixLen_succ (Cs : CNF ℕ) (j : ℕ) :
+lemma litPrefixLen_zero (Cs : CNF ℕ) : litPrefixLen Cs 0 = 0 := by
+  simp [litPrefixLen]
+
+lemma litPrefixLen_succ (Cs : CNF ℕ) (j : ℕ) :
     litPrefixLen Cs (j + 1) = litPrefixLen Cs j + (Cs.getD j []).length := by
   simp [litPrefixLen, List.range_succ]
 
@@ -255,6 +258,9 @@ private lemma litPrefixLen_succ (Cs : CNF ℕ) (j : ℕ) :
 @[expose]
 def flatLits (Cs : CNF ℕ) : List (Literal ℕ) :=
   (List.range Cs.length).flatMap fun j ↦ Cs.getD j []
+
+lemma flatLits_length (Cs : CNF ℕ) :
+    (flatLits Cs).length = litPrefixLen Cs Cs.length := rfl
 
 private lemma flatLits_eq_prefix_append (Cs : CNF ℕ) {j : ℕ} (hj : j < Cs.length) :
     flatLits Cs = ((List.range j).flatMap fun j' ↦ Cs.getD j' []) ++ Cs[j] ++
@@ -765,10 +771,10 @@ private lemma mainClauses_vars_eq (n : ℕ) (Cs : CNF ℕ) :
   simpa [flatLits, litPrefixLen] using hgen Cs.length le_rfl
 
 /-- Every output of `toCubicDeclaredCNF k φ` satisfies `IsThreeDegCNF` (every variable occurs at
-most `3` times across the entire formula). -/
+most `3` times across the entire formula, hence appears in at most `3` clauses). -/
 theorem toCubicDeclaredCNF_isThreeDeg (k : ℕ) (φ : DeclaredCNF) :
     IsThreeDegCNF (toCubicDeclaredCNF k φ) := by
-  refine ⟨toCubicDeclaredCNF_wellFormed k φ, ?_⟩
+  refine isThreeDegCNF_of_vars_count_le_three (toCubicDeclaredCNF_wellFormed k φ) ?_
   dsimp only [toCubicDeclaredCNF]
   by_cases hg : (!φ.wellFormed || decide (k = 0)) = true
   · rw [ite_eq_left hg]

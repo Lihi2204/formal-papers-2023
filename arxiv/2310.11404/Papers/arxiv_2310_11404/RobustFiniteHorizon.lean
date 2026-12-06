@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dennis Gramlich, Carsten W. Scherer, Hannah
    Häring, Christian Ebenbauer, "Synthesis of constrained robust feedback policies and model
-   predictive control", arXiv:2310.11404, https://arxiv.org/abs/2310.11404. Original paper
+   predictive control", arXiv:2310.11404v1, https://arxiv.org/abs/2310.11404. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,44 +15,46 @@ public import Papers.arxiv_2310_11404.NominalFiniteHorizon
 /-!
 # Uncertain Finite-Horizon Robust Control and LMI Synthesis
 
-Formalization of Section 3 (`\eqref{eq:uncertainSystem}`, `\eqref{eq:controlConstraint}`,
-`\eqref{eq:disturbanceConstraint}`, `\eqref{eq:robustDP}`, `\eqref{eq:robustCostBound}`,
-`\eqref{eq:relaxedRobustCostBound}`, Proposition 2 `prop:PreliminaryRobustInequaities`,
-Theorem 4 `thm:RobustPeakGainControllerSynthesis`, and `\eqref{eq:relaxedRobustDP}`) of
-`arXiv:2310.11404` (*Synthesis of constrained robust feedback policies and model predictive
+Formalization of Section 3 (Eq. (9), Eq. (11),
+Eq. (12), Eq. (10), Eq. (13),
+Eq. (14), Proposition 3.1 `prop:PreliminaryRobustInequaities`,
+Theorem 3.2 `thm:RobustPeakGainControllerSynthesis`, and Eq. (18)) of
+`arXiv:2310.11404v1` (*Synthesis of constrained robust feedback policies and model predictive
 control*).
 
 ## Main declarations
 
-- `Papers.«arxiv-2310.11404».UncertainStepData`: one-step discrete-time LTV system matrices
+- `Papers.arxiv_2310_11404.UncertainStepData`: one-step discrete-time LTV system matrices
   `(f_k, A_k, B_k^1, B_k^2, g_k^1, C_k^1, D_k^{11}, D_k^{12}, g_{ki}^2, C_{ki}^2, D_{ki}^{21},
   g_k^3, C_k^3, D_k^{31}, D_k^{32})` with uncertainty channel `(z_k, w_k)`.
-- `Papers.«arxiv-2310.11404».IsAdmissibleDisturbance`: quadratic multiplier constraint
-  `(z_k; w_k)ᵀ M_k (z_k; w_k) ≥ 0` for all `M_k ∈ M` (`\eqref{eq:disturbanceConstraint}`).
-- `Papers.«arxiv-2310.11404».robustCostInequalityMatrix`: outer-product matrix inequality
-  `\eqref{eq:robustCostInequality}` characterizing `\eqref{eq:relaxedRobustCostBound}`.
-- `Papers.«arxiv-2310.11404».prop_preliminary_robust_inequalities`: Proposition 2
+- `Papers.arxiv_2310_11404.IsAdmissibleDisturbance`: quadratic multiplier constraint
+  `(z_k; w_k)ᵀ M_k (z_k; w_k) ≥ 0` for all `M_k ∈ M` (Eq. (12)).
+- `Papers.arxiv_2310_11404.robustCostInequalityMatrix`: outer-product matrix inequality
+  Eq. (15) characterizing Eq. (14).
+- `Papers.arxiv_2310_11404.robustCostLMI_iff_relaxedRobustCostBound` and
+  `Papers.arxiv_2310_11404.prop_preliminary_robust_inequalities`: Proposition 3.1
   (`prop:PreliminaryRobustInequaities`).
-- `Papers.«arxiv-2310.11404».IsMultiplierBlock`: multiplier cone structural hypothesis
+- `Papers.arxiv_2310_11404.IsMultiplierBlock`: multiplier cone structural hypothesis
   `M_k.IsSymm ∧ M_k^{11} ≻ 0 ∧ -M_k^{22} ≻ 0` (`main.tex:449`).
-- `Papers.«arxiv-2310.11404».robustLinearCostMatrix`: convexified LMI
-  `\eqref{eq:robustLinearCostInequality}` for Theorem 4.
-- `Papers.«arxiv-2310.11404».thm_robust_peak_gain_controller_synthesis`: Theorem 4
+- `Papers.arxiv_2310_11404.robustLinearCostMatrix`: convexified LMI
+  Eq. (17) for `thm:RobustPeakGainControllerSynthesis`.
+- `Papers.arxiv_2310_11404.thm_robust_peak_gain_controller_synthesis`: Theorem 3.2
   (`thm:RobustPeakGainControllerSynthesis`), proved via `dualization_block_shear`.
 
 ## Formalization notes
 
-- In Proposition 2 (`\eqref{eq:robustCostInequality}`, `main.tex:547-555`), the right outer factor
+- In Proposition 3.1 (Eq. (15), `main.tex:547-555`), the right outer factor
   places the closed-loop transition rows `(f_k^K, A_k^K, B_k^2; g_k^{1K}, C_k^{1K}, D_k^{12};
   g_k^{3K}, C_k^{3K}, D_k^{32})` in block rows 2–4 instead of block rows 5–7; we align them with
   the middle block matrix ordering `((1, x), w, (1, x^+), y, z)` (`rightShear (robustClShearMap)`).
-- In Theorem 4 (`main.tex:612-615`, `665-669`), the `(1, 5)` entry of the left dualization factor
-  is printed as `+1` instead of `-1` and the `w`-column of `\widetilde{Q}_k` is printed with `+`
-  instead of `-` on `(B_k^2, D_k^{12}, D_k^{32})`; we use `-` so the equivalence holds for all
-  multipliers including `M_k^{12} ≠ 0`.
+- In Theorem 3.2 (`thm:RobustPeakGainControllerSynthesis`, `main.tex:612-615`, `665-669`), the
+  `(1, 5)` entry of the left dualization factor in the proof is printed as `+1` instead of `-1`
+  and the `w`-column of `\widetilde{Q}_k` is printed with `+` instead of `-` on
+  `(B_k^2, D_k^{12}, D_k^{32})`; we use `-` so the equivalence holds for all multipliers
+  including `M_k^{12} ≠ 0`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2310_11404
 
@@ -65,8 +67,8 @@ section UncertainSystem
 
 variable {n m l p r s q : ℕ}
 
-/-- One-step system matrices at time `k` for the uncertain LTV system `\eqref{eq:uncertainSystem}`
-and `\eqref{eq:robustDP}` (`main.tex:464-468`). -/
+/-- One-step system matrices at time `k` for the uncertain LTV system Eq. (9)
+and Eq. (10) (`main.tex:464-468`). -/
 structure UncertainStepData (n m l p r s q : ℕ) where
   /-- State affine offset `f_k`. -/
   f : Fin n → ℝ
@@ -116,9 +118,9 @@ def UncertainStepData.toNominal (step : UncertainStepData n m l p r s q) :
 theorem UncertainStepData.toNominal_def (step : UncertainStepData n m l p r s q) :
     step.toNominal =
       { f := step.f, A := step.A, B1 := step.B1, g1 := step.g1, C1 := step.C1,
-        D11 := step.D11, g2 := step.g2, C2 := step.C2, D21 := step.D21 } := rfl
+        D11 := step.D11, g2 := step.g2, C2 := step.C2, D21 := step.D21 } := by rfl
 
-/-- State trajectory `x_k` of `\eqref{eq:uncertainSystem}` starting from `x_0 = x₀` under input
+/-- State trajectory `x_k` of Eq. (9) starting from `x_0 = x₀` under input
 sequence `u` and disturbance sequence `w`. -/
 def uncertainState (sys : ℕ → UncertainStepData n m l p r s q) (x₀ : Fin n → ℝ)
     (u : ℕ → Fin m → ℝ) (w : ℕ → Fin l → ℝ) : ℕ → Fin n → ℝ
@@ -130,14 +132,14 @@ def uncertainState (sys : ℕ → UncertainStepData n m l p r s q) (x₀ : Fin n
 @[simp]
 theorem uncertainState_zero (sys : ℕ → UncertainStepData n m l p r s q) (x₀ : Fin n → ℝ)
     (u : ℕ → Fin m → ℝ) (w : ℕ → Fin l → ℝ) :
-    uncertainState sys x₀ u w 0 = x₀ := rfl
+    uncertainState sys x₀ u w 0 = x₀ := by rfl
 
 @[simp]
 theorem uncertainState_succ (sys : ℕ → UncertainStepData n m l p r s q) (x₀ : Fin n → ℝ)
     (u : ℕ → Fin m → ℝ) (w : ℕ → Fin l → ℝ) (k : ℕ) :
     uncertainState sys x₀ u w (k + 1) =
       (sys k).f + (sys k).A *ᵥ uncertainState sys x₀ u w k +
-        (sys k).B1 *ᵥ u k + (sys k).B2 *ᵥ w k := rfl
+        (sys k).B1 *ᵥ u k + (sys k).B2 *ᵥ w k := by rfl
 
 /-- Performance output `y_k = g_k^1 + C_k^1 x_k + D_k^{11} u_k + D_k^{12} w_k`. -/
 def uncertainPerfOut (sys : ℕ → UncertainStepData n m l p r s q) (x₀ : Fin n → ℝ)
@@ -156,7 +158,7 @@ def uncertainChannelOut (sys : ℕ → UncertainStepData n m l p r s q) (x₀ : 
   (sys k).g3 + (sys k).C3 *ᵥ uncertainState sys x₀ u w k +
     (sys k).D31 *ᵥ u k + (sys k).D32 *ᵥ w k
 
-/-- Finite-horizon objective of `\eqref{eq:robustDP}` for a given trajectory `(u, w)`. -/
+/-- Finite-horizon objective of Eq. (10) for a given trajectory `(u, w)`. -/
 def uncertainCost (sys : ℕ → UncertainStepData n m l p r s q) (x₀ : Fin n → ℝ)
     (Pf : Matrix (Unit ⊕ Fin n) (Unit ⊕ Fin n) ℝ) (N : ℕ)
     (u : ℕ → Fin m → ℝ) (w : ℕ → Fin l → ℝ) : ℝ :=
@@ -168,31 +170,31 @@ theorem uncertainCost_def (sys : ℕ → UncertainStepData n m l p r s q) (x₀ 
     (u : ℕ → Fin m → ℝ) (w : ℕ → Fin l → ℝ) :
     uncertainCost sys x₀ Pf N u w =
       (∑ k ∈ Finset.range N, uncertainPerfOut sys x₀ u w k ⬝ᵥ uncertainPerfOut sys x₀ u w k) +
-        quadForm Pf (augVec (uncertainState sys x₀ u w N)) := rfl
+        quadForm Pf (augVec (uncertainState sys x₀ u w N)) := by rfl
 
-/-- Quadratic control constraint `u_k ∈ U_k(x_k)` (`\eqref{eq:controlConstraint}`) along
+/-- Quadratic control constraint `u_k ∈ U_k(x_k)` (Eq. (11)) along
 `0 ≤ k < N`. -/
-def IsRobustlyFeasible (sys : ℕ → UncertainStepData n m l p r s q) (x₀ : Fin n → ℝ)
+@[expose] def IsRobustlyFeasible (sys : ℕ → UncertainStepData n m l p r s q) (x₀ : Fin n → ℝ)
     (N : ℕ) (u : ℕ → Fin m → ℝ) (w : ℕ → Fin l → ℝ) : Prop :=
   ∀ k < N, ∀ i : Fin s,
     uncertainConstrOut sys x₀ u w k i ⬝ᵥ uncertainConstrOut sys x₀ u w k i ≤ 1
 
 /-- Quadratic multiplier disturbance constraint `w_k ∈ W_k(z_k)`
-(`\eqref{eq:disturbanceConstraint}`, `main.tex:437-448`):
+(Eq. (12), `main.tex:437-448`):
 `(z_k; w_k)ᵀ M (z_k; w_k) ≥ 0` for all `M ∈ M_cone`. -/
-def IsAdmissibleDisturbance (M_cone : Set (Matrix (Fin q ⊕ Fin l) (Fin q ⊕ Fin l) ℝ))
+@[expose] def IsAdmissibleDisturbance (M_cone : Set (Matrix (Fin q ⊕ Fin l) (Fin q ⊕ Fin l) ℝ))
     (z : Fin q → ℝ) (w : Fin l → ℝ) : Prop :=
   ∀ M ∈ M_cone, 0 ≤ quadForm M (Sum.elim z w)
 
 /-- Admissibility of a disturbance sequence `(w_k)_{k=0}^{N-1}` along a trajectory. -/
-def IsAdmissibleDisturbanceSeq (M_cone : Set (Matrix (Fin q ⊕ Fin l) (Fin q ⊕ Fin l) ℝ))
+@[expose] def IsAdmissibleDisturbanceSeq (M_cone : Set (Matrix (Fin q ⊕ Fin l) (Fin q ⊕ Fin l) ℝ))
     (sys : ℕ → UncertainStepData n m l p r s q) (x₀ : Fin n → ℝ)
     (N : ℕ) (u : ℕ → Fin m → ℝ) (w : ℕ → Fin l → ℝ) : Prop :=
   ∀ k < N, IsAdmissibleDisturbance M_cone (uncertainChannelOut sys x₀ u w k) (w k)
 
 end UncertainSystem
 
-/-! ### 2. Closed-Loop Operators and Proposition 2 -/
+/-! ### 2. Closed-Loop Operators and Proposition 3.1 -/
 
 section PreliminaryRobustInequalities
 
@@ -207,7 +209,7 @@ def clChannelMat (step : UncertainStepData n m l p r s q)
 theorem clChannelMat_def (step : UncertainStepData n m l p r s q)
     (K : Matrix (Fin m) (Unit ⊕ Fin n) ℝ) :
     clChannelMat step K =
-      fromCols (Matrix.replicateCol Unit step.g3) step.C3 + step.D31 * K := rfl
+      fromCols (Matrix.replicateCol Unit step.g3) step.C3 + step.D31 * K := by rfl
 
 /-- Full closed-loop state update matrix `[f_k^K, A_k^K, B_k^2]`. -/
 def robustClStateVec (step : UncertainStepData n m l p r s q)
@@ -217,7 +219,7 @@ def robustClStateVec (step : UncertainStepData n m l p r s q)
 
 theorem robustClStateVec_def (step : UncertainStepData n m l p r s q)
     (K : Matrix (Fin m) (Unit ⊕ Fin n) ℝ) :
-    robustClStateVec step K = fromCols (clStateMat step.toNominal K) step.B2 := rfl
+    robustClStateVec step K = fromCols (clStateMat step.toNominal K) step.B2 := by rfl
 
 /-- Lifted closed-loop state matrix `[[1, 0, 0], [f_k^K, A_k^K, B_k^2]]`. -/
 def robustLiftClStateMat (step : UncertainStepData n m l p r s q)
@@ -228,7 +230,7 @@ def robustLiftClStateMat (step : UncertainStepData n m l p r s q)
 theorem robustLiftClStateMat_def (step : UncertainStepData n m l p r s q)
     (K : Matrix (Fin m) (Unit ⊕ Fin n) ℝ) :
     robustLiftClStateMat step K =
-      fromCols (liftClStateMat step.toNominal K) (fromRows 0 step.B2) := rfl
+      fromCols (liftClStateMat step.toNominal K) (fromRows 0 step.B2) := by rfl
 
 /-- Full closed-loop performance output matrix `[g_k^{1K}, C_k^{1K}, D_k^{12}]`. -/
 def robustClPerfMat (step : UncertainStepData n m l p r s q)
@@ -238,7 +240,7 @@ def robustClPerfMat (step : UncertainStepData n m l p r s q)
 
 theorem robustClPerfMat_def (step : UncertainStepData n m l p r s q)
     (K : Matrix (Fin m) (Unit ⊕ Fin n) ℝ) :
-    robustClPerfMat step K = fromCols (clPerfMat step.toNominal K) step.D12 := rfl
+    robustClPerfMat step K = fromCols (clPerfMat step.toNominal K) step.D12 := by rfl
 
 /-- Full closed-loop uncertainty channel matrix `[g_k^{3K}, C_k^{3K}, D_k^{32}]`. -/
 def robustClChannelMat (step : UncertainStepData n m l p r s q)
@@ -248,7 +250,7 @@ def robustClChannelMat (step : UncertainStepData n m l p r s q)
 
 theorem robustClChannelMat_def (step : UncertainStepData n m l p r s q)
     (K : Matrix (Fin m) (Unit ⊕ Fin n) ℝ) :
-    robustClChannelMat step K = fromCols (clChannelMat step K) step.D32 := rfl
+    robustClChannelMat step K = fromCols (clChannelMat step K) step.D32 := by rfl
 
 private lemma mulVec_fromCols {α β γ : Type*} [Fintype β] [Fintype γ]
     (M1 : Matrix α β ℝ) (M2 : Matrix α γ ℝ) (v1 : β → ℝ) (v2 : γ → ℝ) :
@@ -304,7 +306,7 @@ def robustClShearMap (step : UncertainStepData n m l p r s q)
   fromRows (robustLiftClStateMat step K)
     (fromRows (robustClPerfMat step K) (robustClChannelMat step K))
 
-/-- Center block matrix `Ψ(P_k, P_{k+1}, M_k)` of `\eqref{eq:robustCostInequality}` indexed by
+/-- Center block matrix `Ψ(P_k, P_{k+1}, M_k)` of Eq. (15) indexed by
 `((1, x), w) ⊕ ((1, x^+), (y, z))` (`main.tex:538-546`). -/
 def robustCostMiddleMat (P_k P_next : Matrix (Unit ⊕ Fin n) (Unit ⊕ Fin n) ℝ)
     (M_k : Matrix (Fin q ⊕ Fin l) (Fin q ⊕ Fin l) ℝ) :
@@ -323,10 +325,10 @@ theorem robustCostMiddleMat_def (P_k P_next : Matrix (Unit ⊕ Fin n) (Unit ⊕ 
         (fromBlocks (-P_k) 0 0 M_k.toBlocks₂₂)
         (fromBlocks 0 0 0 (fromCols 0 M_k.toBlocks₂₁))
         (fromBlocks 0 0 0 (fromRows 0 M_k.toBlocks₁₂))
-        (fromBlocks P_next 0 0 (fromBlocks 1 0 0 M_k.toBlocks₁₁)) := rfl
+        (fromBlocks P_next 0 0 (fromBlocks 1 0 0 M_k.toBlocks₁₁)) := by rfl
 
-/-- Outer-product matrix `\eqref{eq:robustCostInequality}` (`main.tex:536-556`) characterizing
-`\eqref{eq:relaxedRobustCostBound}`. -/
+/-- Outer-product matrix Eq. (15) (`main.tex:536-556`) characterizing
+Eq. (14). -/
 def robustCostInequalityMatrix (step : UncertainStepData n m l p r s q)
     (P_k P_next : Matrix (Unit ⊕ Fin n) (Unit ⊕ Fin n) ℝ)
     (K : Matrix (Fin m) (Unit ⊕ Fin n) ℝ)
@@ -343,9 +345,9 @@ theorem robustCostInequalityMatrix_def (step : UncertainStepData n m l p r s q)
     robustCostInequalityMatrix step P_k P_next K M_k =
       (rightShear (robustClShearMap step K))ᵀ *
         robustCostMiddleMat P_k P_next M_k *
-        rightShear (robustClShearMap step K) := rfl
+        rightShear (robustClShearMap step K) := by rfl
 
-/-- Matrix inequality `\eqref{eq:robustCostInequality}`: `robustCostInequalityMatrix ≤ 0`. -/
+/-- Matrix inequality Eq. (15): `robustCostInequalityMatrix ≤ 0`. -/
 def robustCostLMI (step : UncertainStepData n m l p r s q)
     (P_k P_next : Matrix (Unit ⊕ Fin n) (Unit ⊕ Fin n) ℝ)
     (K : Matrix (Fin m) (Unit ⊕ Fin n) ℝ)
@@ -357,7 +359,7 @@ theorem robustCostLMI_def (step : UncertainStepData n m l p r s q)
     (K : Matrix (Fin m) (Unit ⊕ Fin n) ℝ)
     (M_k : Matrix (Fin q ⊕ Fin l) (Fin q ⊕ Fin l) ℝ) :
     robustCostLMI step P_k P_next K M_k =
-      (robustCostInequalityMatrix step P_k P_next K M_k ≤ 0) := rfl
+      (robustCostInequalityMatrix step P_k P_next K M_k ≤ 0) := by rfl
 
 theorem robustCostInequalityMatrix_isSymm (step : UncertainStepData n m l p r s q)
     {P_k P_next : Matrix (Unit ⊕ Fin n) (Unit ⊕ Fin n) ℝ}
@@ -485,9 +487,9 @@ theorem posSemidef_iff_forall_quadForm_augVec_sum_nonneg {n l : ℕ}
         rw [quadForm_smul_right]
       simp only [quadForm_def, star_trivial] at hq ⊢
       rw [hq]
-      exact mul_nonneg (sq_nonneg t) (hnonneg x w)
+      exact mul_nonneg (sq_nonneg t) (by rw [← quadForm_def]; exact hnonneg x w)
 
-/-- Closed-loop state trajectory of `\eqref{eq:uncertainSystem}` under affine state feedback
+/-- Closed-loop state trajectory of Eq. (9) under affine state feedback
 `u_k = K_k (1; x_k)` and disturbance sequence `w`. -/
 def robustClosedLoopState (sys : ℕ → UncertainStepData n m l p r s q) (x₀ : Fin n → ℝ)
     (K : ℕ → Matrix (Fin m) (Unit ⊕ Fin n) ℝ) (w : ℕ → Fin l → ℝ) : ℕ → Fin n → ℝ
@@ -499,23 +501,50 @@ def robustClosedLoopState (sys : ℕ → UncertainStepData n m l p r s q) (x₀ 
 @[simp]
 theorem robustClosedLoopState_zero (sys : ℕ → UncertainStepData n m l p r s q) (x₀ : Fin n → ℝ)
     (K : ℕ → Matrix (Fin m) (Unit ⊕ Fin n) ℝ) (w : ℕ → Fin l → ℝ) :
-    robustClosedLoopState sys x₀ K w 0 = x₀ := rfl
+    robustClosedLoopState sys x₀ K w 0 = x₀ := by rfl
 
 @[simp]
 theorem robustClosedLoopState_succ (sys : ℕ → UncertainStepData n m l p r s q) (x₀ : Fin n → ℝ)
     (K : ℕ → Matrix (Fin m) (Unit ⊕ Fin n) ℝ) (w : ℕ → Fin l → ℝ) (k : ℕ) :
     robustClosedLoopState sys x₀ K w (k + 1) =
       robustClStateVec (sys k) (K k) *ᵥ
-        Sum.elim (augVec (robustClosedLoopState sys x₀ K w k)) (w k) := rfl
+        Sum.elim (augVec (robustClosedLoopState sys x₀ K w k)) (w k) := by rfl
 
-/-- **Proposition 2 (`prop:PreliminaryRobustInequaities`, `main.tex:513-599`)**:
-1. The matrix inequality `\eqref{eq:robustCostInequality}` is equivalent to the quadratic
-   dissipation condition `\eqref{eq:relaxedRobustCostBound}`.
-2. If `\eqref{eq:robustCostInequality}` (for `M_k ∈ M_cone`), `\eqref{eq:initialInequality1}`,
-   `\eqref{eq:terminalInequality1}`, and `\eqref{eq:constraintInequality1}` hold, then for every
+/-- Single-step equivalence (`Proposition 3.1`, `main.tex:534, 562`): for symmetric `P_k`, `P_next`,
+and `M_k`, the matrix inequality Eq. (15) is equivalent to the quadratic
+dissipation condition Eq. (14). -/
+theorem robustCostLMI_iff_relaxedRobustCostBound (step : UncertainStepData n m l p r s q)
+    {P_k P_next : Matrix (Unit ⊕ Fin n) (Unit ⊕ Fin n) ℝ}
+    (hPk : P_k.IsSymm) (hPnext : P_next.IsSymm)
+    (K : Matrix (Fin m) (Unit ⊕ Fin n) ℝ)
+    {M_k : Matrix (Fin q ⊕ Fin l) (Fin q ⊕ Fin l) ℝ} (hM : M_k.IsSymm) :
+    robustCostLMI step P_k P_next K M_k ↔
+      ∀ (x : Fin n → ℝ) (w : Fin l → ℝ),
+        lyapEval P_next (robustClStateVec step K *ᵥ Sum.elim (augVec x) w) +
+          (robustClPerfMat step K *ᵥ Sum.elim (augVec x) w ⬝ᵥ
+            robustClPerfMat step K *ᵥ Sum.elim (augVec x) w) +
+          quadForm M_k (Sum.elim (robustClChannelMat step K *ᵥ Sum.elim (augVec x) w) w) ≤
+        lyapEval P_k x := by
+  have hsym := (robustCostInequalityMatrix_isSymm step hPk hPnext K hM).neg
+  rw [robustCostLMI_def, Matrix.le_iff, zero_sub,
+    posSemidef_iff_forall_quadForm_augVec_sum_nonneg hsym]
+  refine forall₂_congr fun x w ↦ ?_
+  have hq_neg :
+      quadForm (-robustCostInequalityMatrix step P_k P_next K M_k) (Sum.elim (augVec x) w) =
+        -quadForm (robustCostInequalityMatrix step P_k P_next K M_k)
+          (Sum.elim (augVec x) w) := by
+    simp only [quadForm_def, Matrix.neg_mulVec, dotProduct_neg]
+  rw [hq_neg, quadForm_robustCostInequalityMatrix]
+  constructor <;> intro h <;> linarith
+
+/-- **Proposition 3.1 (`prop:PreliminaryRobustInequaities`, `main.tex:513-599`)**:
+1. For each stage `k < N`, the matrix inequality Eq. (15) is equivalent
+   to the quadratic dissipation condition Eq. (14).
+2. If Eq. (15) (for `M_k ∈ M_cone`), Eq. (6b),
+   Eq. (6c), and Eq. (6d) hold, then for every
    admissible disturbance realization `(w_k)_{k=0}^{N-1}` satisfying
-   `\eqref{eq:disturbanceConstraint}`, the affine feedback policy `u_k = K_k (1; x_k)` robustly
-   satisfies all control constraints `\eqref{eq:controlConstraint}` and guarantees
+   Eq. (12), the affine feedback policy `u_k = K_k (1; x_k)` robustly
+   satisfies all control constraints Eq. (11) and guarantees
    `uncertainCost sys x₀ Pf N u w ≤ ν`. -/
 theorem prop_preliminary_robust_inequalities (sys : ℕ → UncertainStepData n m l p r s q)
     (x₀ : Fin n → ℝ)
@@ -527,42 +556,43 @@ theorem prop_preliminary_robust_inequalities (sys : ℕ → UncertainStepData n 
     {ν : ℝ} (hν : 0 < ν)
     (M_cone : Set (Matrix (Fin q ⊕ Fin l) (Fin q ⊕ Fin l) ℝ))
     (M : ℕ → Matrix (Fin q ⊕ Fin l) (Fin q ⊕ Fin l) ℝ)
-    (hM_mem : ∀ k < N, M k ∈ M_cone)
-    (hM_symm : ∀ k < N, (M k).IsSymm)
-    (hcost : ∀ k < N, robustCostLMI (sys k) (P k) (P (k + 1)) (K k) (M k))
-    (hinit : initialLMI (P 0) x₀ ν)
-    (hterm : terminalLMI (P N) Pf)
-    (hconstr : ∀ k < N, constraintLMI (sys k).toNominal (P k) (K k) ν) :
-    (∀ k < N, ∀ (x : Fin n → ℝ) (w : Fin l → ℝ),
-      lyapEval (P (k + 1)) (robustClStateVec (sys k) (K k) *ᵥ Sum.elim (augVec x) w) +
-        (robustClPerfMat (sys k) (K k) *ᵥ Sum.elim (augVec x) w ⬝ᵥ
-          robustClPerfMat (sys k) (K k) *ᵥ Sum.elim (augVec x) w) +
-        quadForm (M k) (Sum.elim (robustClChannelMat (sys k) (K k) *ᵥ Sum.elim (augVec x) w) w) ≤
-      lyapEval (P k) x) ∧
-    (∀ w : ℕ → Fin l → ℝ,
-      let u : ℕ → Fin m → ℝ := fun k ↦ K k *ᵥ augVec (robustClosedLoopState sys x₀ K w k)
-      IsAdmissibleDisturbanceSeq M_cone sys x₀ N u w →
-        IsRobustlyFeasible sys x₀ N u w ∧ uncertainCost sys x₀ Pf N u w ≤ ν) := by
+    (hM_symm : ∀ k < N, (M k).IsSymm) :
+    (∀ k < N,
+      robustCostLMI (sys k) (P k) (P (k + 1)) (K k) (M k) ↔
+        ∀ (x : Fin n → ℝ) (w : Fin l → ℝ),
+          lyapEval (P (k + 1)) (robustClStateVec (sys k) (K k) *ᵥ Sum.elim (augVec x) w) +
+            (robustClPerfMat (sys k) (K k) *ᵥ Sum.elim (augVec x) w ⬝ᵥ
+              robustClPerfMat (sys k) (K k) *ᵥ Sum.elim (augVec x) w) +
+            quadForm (M k)
+              (Sum.elim (robustClChannelMat (sys k) (K k) *ᵥ Sum.elim (augVec x) w) w) ≤
+          lyapEval (P k) x) ∧
+    ((∀ k < N, M k ∈ M_cone) →
+      (∀ k < N, robustCostLMI (sys k) (P k) (P (k + 1)) (K k) (M k)) →
+      initialLMI (P 0) x₀ ν →
+      terminalLMI (P N) Pf →
+      (∀ k < N, constraintLMI (sys k).toNominal (P k) (K k) ν) →
+      ∀ w : ℕ → Fin l → ℝ,
+        let u : ℕ → Fin m → ℝ := fun k ↦ K k *ᵥ augVec (robustClosedLoopState sys x₀ K w k)
+        IsAdmissibleDisturbanceSeq M_cone sys x₀ N u w →
+          IsRobustlyFeasible sys x₀ N u w ∧ uncertainCost sys x₀ Pf N u w ≤ ν) := by
+  have heq : ∀ k < N,
+      robustCostLMI (sys k) (P k) (P (k + 1)) (K k) (M k) ↔
+        ∀ (x : Fin n → ℝ) (w : Fin l → ℝ),
+          lyapEval (P (k + 1)) (robustClStateVec (sys k) (K k) *ᵥ Sum.elim (augVec x) w) +
+            (robustClPerfMat (sys k) (K k) *ᵥ Sum.elim (augVec x) w ⬝ᵥ
+              robustClPerfMat (sys k) (K k) *ᵥ Sum.elim (augVec x) w) +
+            quadForm (M k)
+              (Sum.elim (robustClChannelMat (sys k) (K k) *ᵥ Sum.elim (augVec x) w) w) ≤
+          lyapEval (P k) x := fun k hk ↦
+    robustCostLMI_iff_relaxedRobustCostBound (sys k)
+      (hP k (Nat.le_of_lt hk)) (hP (k + 1) (Nat.succ_le_of_lt hk)) (K k) (hM_symm k hk)
+  refine ⟨heq, fun hM_mem hcost hinit hterm hconstr w ↦ ?_⟩
   have hdiss : ∀ k < N, ∀ (x : Fin n → ℝ) (w : Fin l → ℝ),
       lyapEval (P (k + 1)) (robustClStateVec (sys k) (K k) *ᵥ Sum.elim (augVec x) w) +
         (robustClPerfMat (sys k) (K k) *ᵥ Sum.elim (augVec x) w ⬝ᵥ
           robustClPerfMat (sys k) (K k) *ᵥ Sum.elim (augVec x) w) +
         quadForm (M k) (Sum.elim (robustClChannelMat (sys k) (K k) *ᵥ Sum.elim (augVec x) w) w) ≤
-      lyapEval (P k) x := by
-    intro k hk x w
-    have hsym := (robustCostInequalityMatrix_isSymm (sys k)
-      (hP k (Nat.le_of_lt hk)) (hP (k + 1) (Nat.succ_le_of_lt hk)) (K k) (hM_symm k hk)).neg
-    have hpsd : (-robustCostInequalityMatrix (sys k) (P k) (P (k + 1)) (K k) (M k)).PosSemidef := by
-      simpa only [zero_sub] using Matrix.le_iff.mp (hcost k hk)
-    have hq := (posSemidef_iff_forall_quadForm_augVec_sum_nonneg hsym).mp hpsd x w
-    have hq_neg : quadForm (-robustCostInequalityMatrix (sys k) (P k) (P (k + 1)) (K k) (M k))
-        (Sum.elim (augVec x) w) =
-        -quadForm (robustCostInequalityMatrix (sys k) (P k) (P (k + 1)) (K k) (M k))
-          (Sum.elim (augVec x) w) := by
-      simp only [quadForm_def, Matrix.neg_mulVec, dotProduct_neg]
-    rw [hq_neg, quadForm_robustCostInequalityMatrix] at hq
-    linarith
-  refine ⟨hdiss, fun w ↦ ?_⟩
+      lyapEval (P k) x := fun k hk ↦ (heq k hk).mp (hcost k hk)
   dsimp only
   intro hw_adm
   let u : ℕ → Fin m → ℝ := fun k ↦ K k *ᵥ augVec (robustClosedLoopState sys x₀ K w k)
@@ -640,7 +670,7 @@ theorem prop_preliminary_robust_inequalities (sys : ℕ → UncertainStepData n 
 
 end PreliminaryRobustInequalities
 
-/-! ### 3. Multiplier Structure and Theorem 4 (Robust Controller Synthesis LMI) -/
+/-! ### 3. Multiplier Structure and Theorem 3.2 (Robust Controller Synthesis LMI) -/
 
 section RobustSynthesis
 
@@ -649,7 +679,7 @@ variable {n m l p r s q : ℕ}
 /-- Structural assumption on multiplier matrices `M_k ∈ M` (`main.tex:449`): `M_k` is symmetric,
 its `(1,1)` block `M_k^{11}` is positive definite, and its `(2,2)` block `M_k^{22}` is negative
 definite (`(-M_k^{22}).PosDef`). -/
-def IsMultiplierBlock (M : Matrix (Fin q ⊕ Fin l) (Fin q ⊕ Fin l) ℝ) : Prop :=
+@[expose] def IsMultiplierBlock (M : Matrix (Fin q ⊕ Fin l) (Fin q ⊕ Fin l) ℝ) : Prop :=
   M.IsSymm ∧ M.toBlocks₁₁.PosDef ∧ (-M.toBlocks₂₂).PosDef
 
 private lemma posDef_signature {ι : Type*} [Fintype ι]
@@ -835,7 +865,7 @@ private lemma robustCostMiddleMat_isUnit_inv_sig (p : ℕ)
       (Fintype.card ((Unit ⊕ Fin n) ⊕ (Fin p ⊕ Fin q)) : ℤ) -
         (Fintype.card ((Unit ⊕ Fin n) ⊕ Fin l) : ℤ) := by
     have hsub : (D.submatrix e e).signature = D.signature := by
-      have hrew : D.submatrix e.symm.symm e.symm.symm = D.submatrix e e := rfl
+      have hrew : D.submatrix e.symm.symm e.symm.symm = D.submatrix e e := by rfl
       rw [← hrew]
       exact Matrix.signature_submatrix_equiv_self e.symm D
     rw [hmid_eq, hsub]
@@ -857,13 +887,13 @@ theorem tildeClChannelMat_def (step : UncertainStepData n m l p r s q)
     (P_tilde : Matrix (Unit ⊕ Fin n) (Unit ⊕ Fin n) ℝ)
     (K_tilde : Matrix (Fin m) (Unit ⊕ Fin n) ℝ) :
     tildeClChannelMat step P_tilde K_tilde =
-      fromCols (Matrix.replicateCol Unit step.g3) step.C3 * P_tilde + step.D31 * K_tilde := rfl
+      fromCols (Matrix.replicateCol Unit step.g3) step.C3 * P_tilde + step.D31 * K_tilde := by rfl
 
 theorem clChannelMat_mul_P_tilde (step : UncertainStepData n m l p r s q)
     (K : Matrix (Fin m) (Unit ⊕ Fin n) ℝ)
     (P_tilde : Matrix (Unit ⊕ Fin n) (Unit ⊕ Fin n) ℝ) :
     clChannelMat step K * P_tilde = tildeClChannelMat step P_tilde (K * P_tilde) := by
-  simp [clChannelMat, tildeClChannelMat, Matrix.add_mul, Matrix.mul_assoc]
+  simp [clChannelMat_def step K, tildeClChannelMat_def step, Matrix.add_mul, Matrix.mul_assoc]
 
 /-- Quadratic multiplier block `\widetilde{Q}_k` (`main.tex:611-626`) with corrected `-` sign on the
 disturbance feedthrough column `(B_k^2, D_k^{12}, D_k^{32})` matching `L = [-E, I]`. -/
@@ -901,11 +931,11 @@ theorem tildeQ_def (step : UncertainStepData n m l p r s q)
           (fromRows (0 : Matrix (Unit ⊕ Fin n) (Fin l) ℝ)
             (fromRows (0 : Matrix (Fin p) (Fin l) ℝ) M_tilde.toBlocks₁₂))
           (fromBlocks P_tilde_next 0 0 (fromBlocks 1 0 0 M_tilde.toBlocks₁₁))
-      U_Q * Ψ_Q * U_Qᵀ := rfl
+      U_Q * Ψ_Q * U_Qᵀ := by rfl
 
 /-- Off-diagonal block `[(\tilde{p}_k^{11}, \tilde{p}_k^{12}); (\tilde{f}_k^K, \widetilde{A}_k^K);
 (\tilde{g}_k^{1K}, \widetilde{C}_k^{1K}); (\tilde{g}_k^{3K}, \widetilde{C}_k^{3K})]` of
-`\eqref{eq:robustLinearCostInequality}` (`main.tex:648-651`). -/
+Eq. (17) (`main.tex:648-651`). -/
 def robustLinearCostOffDiag (step : UncertainStepData n m l p r s q)
     (P_tilde : Matrix (Unit ⊕ Fin n) (Unit ⊕ Fin n) ℝ)
     (K_tilde : Matrix (Fin m) (Unit ⊕ Fin n) ℝ) :
@@ -924,9 +954,9 @@ theorem robustLinearCostOffDiag_def (step : UncertainStepData n m l p r s q)
         (fromRows (P_tilde.submatrix Sum.inl id)
           (tildeClStateMat step.toNominal P_tilde K_tilde))
         (fromRows (tildeClPerfMat step.toNominal P_tilde K_tilde)
-          (tildeClChannelMat step P_tilde K_tilde)) := rfl
+          (tildeClChannelMat step P_tilde K_tilde)) := by rfl
 
-/-- Convexified robust Bellman LMI matrix `\eqref{eq:robustLinearCostInequality}`
+/-- Convexified robust Bellman LMI matrix Eq. (17)
 (`main.tex:647-654`). -/
 def robustLinearCostMatrix (step : UncertainStepData n m l p r s q)
     (P_tilde P_tilde_next : Matrix (Unit ⊕ Fin n) (Unit ⊕ Fin n) ℝ)
@@ -949,16 +979,16 @@ theorem robustLinearCostMatrix_def (step : UncertainStepData n m l p r s q)
         (tildeQ step P_tilde_next M_tilde)
         (robustLinearCostOffDiag step P_tilde K_tilde)
         (robustLinearCostOffDiag step P_tilde K_tilde)ᵀ
-        P_tilde := rfl
+        P_tilde := by rfl
 
-/-- **Theorem 4 (`thm:RobustPeakGainControllerSynthesis`, `main.tex:603-682`)**:
+/-- **Theorem 3.2 (`thm:RobustPeakGainControllerSynthesis`, `main.tex:603-682`)**:
 For `P_tilde, P_tilde_next ≻ 0`, `M_k` satisfying `IsMultiplierBlock M_k` with `M_tilde = M_k⁻¹`,
 `P_k = P_tilde⁻¹`, `P_{k+1} = P_tilde_next⁻¹`, `K_k = K_tilde * P_k`, and `ν = ν_tilde⁻¹`, the
-bilinear matrix inequalities `\eqref{eq:robustCostInequality}`, `\eqref{eq:initialInequality1}`,
-`\eqref{eq:terminalInequality1}`, and `\eqref{eq:constraintInequality1}` are equivalent to the
-linear matrix inequalities `\eqref{eq:robustLinearCostInequality}`,
-`\eqref{eq:linearInitialInequality}`, `\eqref{eq:linearTerminalInequality}`, and
-`\eqref{eq:constraintInequality2}`. -/
+bilinear matrix inequalities Eq. (15), Eq. (6b),
+Eq. (6c), and Eq. (6d) are equivalent to the
+linear matrix inequalities Eq. (17),
+Eq. (7b), Eq. (7c), and
+Eq. (7d). -/
 theorem thm_robust_peak_gain_controller_synthesis (step : UncertainStepData n m l p r s q)
     {P_tilde P_tilde_next P_tilde_N Pf : Matrix (Unit ⊕ Fin n) (Unit ⊕ Fin n) ℝ}
     (hP : P_tilde.PosDef) (hPnext : P_tilde_next.PosDef)
@@ -1048,8 +1078,8 @@ theorem thm_robust_peak_gain_controller_synthesis (step : UncertainStepData n m 
         Fintype.sum_sum_type, Matrix.fromRows_apply_inl] at h ⊢
       exact h
     · have h := congrFun (congrFun hL1 (Sum.inr a2)) b1
-      simp only [B_unscaled, robustLinearCostOffDiag, Matrix.mul_apply, Fintype.sum_sum_type,
-        Matrix.fromRows_apply_inl, Matrix.fromRows_apply_inr] at h ⊢
+      simp only [B_unscaled, robustLinearCostOffDiag, liftClStateMat_def, Matrix.mul_apply,
+        Fintype.sum_sum_type, Matrix.fromRows_apply_inl, Matrix.fromRows_apply_inr] at h ⊢
       exact h
     · have h := congrFun (congrFun hC1 a3) b1
       simp only [B_unscaled, robustLinearCostOffDiag, Matrix.mul_apply, Fintype.sum_sum_type,

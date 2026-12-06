@@ -44,19 +44,20 @@ observations, and momentum-eliminated auxiliary sequence identities from `arXiv:
   `u_{i,k}^t`, `z^t`, and zero-drift point.
 
 ## Source correspondence
-* `\label{finite_sum}`, `\label{bounded_heterogeneity}`:
+* Eq. (1) (`text/methodology.tex:8`), Assumption 4.3 (`text/convergence_analysis.tex:12-14`):
   `TauCeti.finiteSumObj`, `IsSmoothClientFamily`, `HasBoundedHeterogeneity`.
-* `\label{DGR}`: `quasiGrad`, `localLoop`, `fedSpeedPartialRound`, `fedSpeedPartialRun`,
-  `fedSpeedGlobal`, `fedSpeedProxControl`, `fedSpeedLocal`, `fedSpeedExtraPoint`,
-  `fedSpeedAmended`, `oracleGrad1`, `oracleGrad2`.
-* `\label{local_offset}`, `\label{update_g_hat}`: `proxWeight`,
-  `proxWeightSum`, `proxWeightSum_eq`, `localLoop_sub_init_eq`, `fedSpeedLocal_offset_eq`,
-  `fedSpeedLocal_offset_normalized_eq`, `fedSpeedProxControl_succ_eq`,
+* Algorithm 1 (`text/methodology.tex:18-47`): `quasiGrad`, `localLoop`, `fedSpeedPartialRound`,
+  `fedSpeedPartialRun`, `fedSpeedGlobal`, `fedSpeedProxControl`, `fedSpeedLocal`,
+  `fedSpeedExtraPoint`, `fedSpeedAmended`, `oracleGrad1`, `oracleGrad2`.
+* Eq. (2) (`text/methodology.tex:55`), Eq. (3) (`text/methodology.tex:61`), Lemma C.1–C.2:
+  `proxWeight`, `proxWeightSum`, `proxWeightSum_eq`, `localLoop_sub_init_eq`,
+  `fedSpeedLocal_offset_eq`, `fedSpeedLocal_offset_normalized_eq`, `fedSpeedProxControl_succ_eq`,
   `fedSpeedProxControl_succ_normalized_eq`, `fedSpeedPartialRun_offset_eq`,
   `fedSpeedPartialRun_offset_normalized_eq`, `fedSpeedPartialRun_proxControl_succ_eq_of_mem`,
   `fedSpeedPartialRun_proxControl_succ_normalized_eq_of_mem`,
   `fedSpeedPartialRun_proxControl_succ_of_notMem`.
-* `\label{ut}`, `\label{z}`: `uSeq`, `uSeq_succ_eq`, `uVirtual`,
+* Eq. (4) (`text/convergence_analysis.tex:20`), Eq. (5) (`text/convergence_analysis.tex:24`),
+  Lemma C.3: `uSeq`, `uSeq_succ_eq`, `uVirtual`,
   `fedSpeedProxControl_succ_eq_neg_inv_smul_uVirtual_sub`, `zSeq`, `zSeq_succ_eq`,
   `fedSpeedGlobal_sub_zSeq_eq`.
 

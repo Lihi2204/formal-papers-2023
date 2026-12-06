@@ -60,9 +60,10 @@ formalized under standard Lean axioms.
   `hasMultiplicativeDensity_isPerfectPow_zero`,
   `hasAdditiveSubsetDensity_exists_isPerfectPow_zero`, and
   `hasMultiplicativeSubsetDensity_exists_isPerfectPow_zero`.
-- Section 2.1, Lemmas 2.4 and 2.5 (`\label{qthpoweradditive}`,
-  lines 195–224): `card_powersetCard_symmInterval_isPerfectPow_le_sum`,
-  `exists_pos_card_powersetCard_symmInterval_isPerfectPow_le`, and
+- Section 2.1, Lemmas 2.4 and 2.5 (lines 195–224):
+  `card_powersetCard_symmInterval_isPerfectPow_le_sum`,
+  `exists_pos_card_powersetCard_symmInterval_isPerfectPow_le`,
+  `exists_powersetCard_symmInterval_isPerfectPow_zero_one_lt`, and
   `exists_pos_card_powersetCard_mulBox_isPerfectPow_le`.
 - Section 3 (lines 228–282): `radQ_two_erase_eq_of_isSquare_prod`,
   `card_symmInterval_noSquare_oddProdSquare_le_sum`,
@@ -479,6 +480,24 @@ theorem exists_pos_card_powersetCard_symmInterval_isPerfectPow_le {q : ℕ} (hq 
           rw [mul_pow, Real.rpow_natCast]; ring
       _ = (3 : ℝ) ^ (k + 1) * (N : ℝ) ^ (((k + 1 : ℕ) : ℝ) - (1 - 1 / (q : ℝ))) := by
           rw [← Real.rpow_add hNpos]; congr 2; push_cast; ring
+
+/-- At `k = 1` and `N = 0`, `symmInterval 0 = {0}` contains the perfect `q`-th power `0`, so the
+unguarded real-power bound `card ≤ a' * 0 ^ (1 - (1 - 1 / q))` fails for every `a' : ℝ`. -/
+theorem exists_powersetCard_symmInterval_isPerfectPow_zero_one_lt {q : ℕ} (hq : q.Prime)
+    (a' : ℝ) :
+    a' * ((0 : ℕ) : ℝ) ^ (((1 : ℕ) : ℝ) - (1 - 1 / (q : ℝ))) <
+      ((((symmInterval 0).powersetCard 1).filter (fun B ↦ ∃ b ∈ B, IsPerfectPow q b)).card :
+        ℝ) := by
+  have hq_pos : (0 : ℝ) < q := Nat.cast_pos.mpr hq.pos
+  have hexp_ne : (((1 : ℕ) : ℝ) - (1 - 1 / (q : ℝ))) ≠ 0 := by
+    push_cast; ring_nf; exact inv_ne_zero hq_pos.ne'
+  rw [Nat.cast_zero, Real.zero_rpow hexp_ne, mul_zero]
+  have hcard : 1 ≤ (((symmInterval 0).powersetCard 1).filter
+      (fun B ↦ ∃ b ∈ B, IsPerfectPow q b)).card := by
+    refine Finset.card_pos.mpr ⟨{0}, Finset.mem_filter.mpr ⟨Finset.mem_powersetCard.mpr
+      ⟨Finset.singleton_subset_iff.mpr (mem_symmInterval_iff.mpr ⟨le_rfl, le_rfl⟩),
+        Finset.card_singleton 0⟩, 0, Finset.mem_singleton_self 0, isPerfectPow_zero hq.ne_zero⟩⟩
+  exact_mod_cast hcard
 
 /-- For any prime `q` and `k : ℕ`, there is a constant `m' > 0` such that for all `N : ℕ`, the
 number of `k`-element subsets of `mulBox N` containing at least one perfect `q`-th power is at most

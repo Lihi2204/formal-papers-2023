@@ -245,6 +245,7 @@ private lemma rpsNoDirect_fiber_lower {mH ΩH cH r Rmax gj : ℝ} {u : Euclidean
             dsimp only [δθ]; field_simp [show Rmax ≠ 0 by linarith]; ring
           linarith)
 
+@[nolint defsWithUnderscore]
 private noncomputable def rpsNoDirectPiCoord {ι : Type*} (s : Finset ι) (mH mG ΩH ΩG : ι → ℝ) :
     s × Fin 3 → Measure ℝ := fun k ↦ match k.2 with
   | 0 => TauCeti.Probability.nakagamiMeasure (mH k.1.1) (ΩH k.1.1)
@@ -265,7 +266,7 @@ private lemma rpsNoDirect_pi_closedBall_lower {ι : Type*} (s : Finset ι) (hs :
     (hΩH : ∀ n ∈ s, 0 < ΩH n) (hΩG : ∀ n ∈ s, 0 < ΩG n) :
     let μ_coord := rpsNoDirectPiCoord s mH mG ΩH ΩG
     let P : Measure ((s × Fin 3) → ℝ) := Measure.pi μ_coord
-    let V : ((s × Fin 3) → ℝ) → EuclideanSpace ℝ (Fin 2) := rpsVector_noDirect
+    let V : ((s × Fin 3) → ℝ) → EuclideanSpace ℝ (Fin 2) := rpsVectorNoDirect
       (Finset.univ : Finset s) (fun n ω ↦ ω (n, 0)) (fun n ω ↦ ω (n, 1)) (fun n ω ↦ ω (n, 2))
     ∃ c₀ > 0, ∀ r : ℝ, 0 < r → r ≤ 1 → c₀ * r ^ 2 ≤ P.real {ω | ‖V ω‖ ≤ r} := by
   classical
@@ -436,9 +437,9 @@ theorem rpsCharacteristicHankel_noDirect_integral_pos {ι : Type*} (s : Finset �
     (hs : 2 ≤ s.card) {mH mG ΩH ΩG : ι → ℝ} (hmH : ∀ n ∈ s, 0 < mH n)
     (hmG : ∀ n ∈ s, 0 < mG n) (hΩH : ∀ n ∈ s, 0 < ΩH n) (hΩG : ∀ n ∈ s, 0 < ΩG n)
     (hsum : 1 < ∑ n ∈ s, min (mH n) (mG n)) :
-    0 < ∫ t in Ioi (0 : ℝ), t * rpsCharacteristicHankel_noDirect s mH mG ΩH ΩG t := by
+    0 < ∫ t in Ioi (0 : ℝ), t * rpsCharacteristicHankelNoDirect s mH mG ΩH ΩG t := by
   classical
-  let Hfn := rpsCharacteristicHankel_noDirect s mH mG ΩH ΩG
+  let Hfn := rpsCharacteristicHankelNoDirect s mH mG ΩH ΩG
   have hH_int := (integrableOn_mul_rpsCharacteristicHankel_noDirect s hmH hmG hΩH hΩG hsum).2.2
   let μ_coord := rpsNoDirectPiCoord s mH mG ΩH ΩG
   have : ∀ k, IsProbabilityMeasure (μ_coord k) :=
@@ -464,8 +465,8 @@ theorem rpsCharacteristicHankel_noDirect_integral_pos {ι : Type*} (s : Finset �
     refine ((ProbabilityTheory.iIndepFun_pi (μ := μ_coord) (X := fun _ x ↦ x)
       (fun _ ↦ aemeasurable_id)).precomp e.injective).congr fun k ↦ ae_of_all _ fun ω ↦ ?_
     rcases k with ⟨⟨n, _⟩, c⟩; fin_cases c <;> rfl
-  let V : Ω₀ → EuclideanSpace ℝ (Fin 2) := rpsVector_noDirect Finset.univ H_rv G_rv phi_rv
-  have hHfn_eq : rpsCharacteristicHankel_noDirect (Finset.univ : Finset s)
+  let V : Ω₀ → EuclideanSpace ℝ (Fin 2) := rpsVectorNoDirect Finset.univ H_rv G_rv phi_rv
+  have hHfn_eq : rpsCharacteristicHankelNoDirect (Finset.univ : Finset s)
       (fun n ↦ mH n.1) (fun n ↦ mG n.1) (fun n ↦ ΩH n.1) (fun n ↦ ΩG n.1) = Hfn := by
     ext t; dsimp only [Hfn]
     rw [rpsCharacteristicHankel_noDirect_def, rpsCharacteristicHankel_noDirect_def,

@@ -48,17 +48,16 @@ via Combinatorial Design* (`GMACC-10-10.tex`).
 - Section II.A, Eq. (1) (`GMACC-10-10.tex`, lines 239--253): `SharedLinkScheme`,
   `SharedLinkScheme.worstCaseLoad`, `SharedLinkScheme.Realizes`, `IsExactSharedLinkAchievable`,
   `IsSharedLinkAchievable`.
-- Definition 1 (`\label{def-PDA}`, lines 254--277), Algorithm 1 (`\label{alg:PDA}`, lines
-  285--300), and Lemma 1 (`\label{le-Fundamental}`, lines 280--283): `PDAEntry`, `IsPDA`,
-  `pdaSharedLinkScheme`, `pdaSharedLinkScheme_realizes`, `IsExactSharedLinkAchievable.of_isPDA`.
-- Lemma 2 (`\label{le-MN}`, lines 314--318) and Example 1 (`\label{MN-pda}`,
-  lines 320--363): `mnCandidatePDA`, `not_exists_isPDA_mn_at_mu_eq_one`, `exists_mn_isPDA`,
-  `exists_mn_sharedLinkScheme`, `mn_sharedLink_achievable`, `example1PDA`, `isPDA_example1PDA`,
-  `example1Scheme`.
+- Definition 1 (lines 254--277), Algorithm 1 (lines 285--300), and Lemma 1 (lines 280--283):
+  `PDAEntry`, `IsPDA`, `pdaSharedLinkScheme`, `pdaSharedLinkScheme_realizes`,
+  `IsExactSharedLinkAchievable.of_isPDA`.
+- Lemma 2 (lines 314--318) and Example 1 (lines 320--363): `mnCandidatePDA`,
+  `not_exists_isPDA_mn_at_mu_eq_one`, `exists_mn_isPDA`, `exists_mn_sharedLinkScheme`,
+  `mn_sharedLink_achievable`, `example1PDA`, `isPDA_example1PDA`, `example1Scheme`.
 
 ## Formalization Notes
 
-- Lemma 2 (`\label{le-MN}`, line 316) includes $\mu = K / K = 1$ in the index set of a
+- Lemma 2 (line 316) includes $\mu = K / K = 1$ in the index set of a
   $(K, \binom{K}{K\mu}, \binom{K-1}{K\mu-1}, \binom{K}{K\mu+1})$ PDA; at $\mu = 1$ one has
   $S = \binom{K}{K+1} = 0$, contradicting $S > 0$ (`not_exists_isPDA_mn_at_mu_eq_one`).
   The PDA exists for $1 \le t < K$ (`exists_mn_isPDA`), while shared-link achievability holds for
@@ -134,17 +133,21 @@ structure SharedLinkScheme (K N F : ℕ) (usr : Type*) [Fintype usr] (A : Type*)
   decode_correct : ∀ (W : Fin N → Fin F → A) (d : usr → Fin N) (u : usr),
     decode u d (place u W) (deliver d W) = W (d u)
 
+attribute [nolint defsWithUnderscore] SharedLinkScheme.cacheSize SharedLinkScheme.place
+  SharedLinkScheme.broadcastLen SharedLinkScheme.deliver SharedLinkScheme.decode
+
 namespace SharedLinkScheme
 variable {K N F : ℕ} {usr : Type*} [Fintype usr] {A : Type*}
 
 /-- Worst-case normalized shared-link transmission load `max_d (S_d / F)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def worstCaseLoad (S : SharedLinkScheme K N F usr A) : ℝ :=
   by classical exact (((Finset.univ : Finset (usr → Fin N)).sup S.broadcastLen : ℕ) : ℝ) / (F : ℝ)
 
 lemma worstCaseLoad_def (S : SharedLinkScheme K N F usr A) :
     S.worstCaseLoad = (by classical
-      exact (((Finset.univ : Finset (usr → Fin N)).sup S.broadcastLen : ℕ) : ℝ) / (F : ℝ)) := by
-  rfl
+      exact (((Finset.univ : Finset (usr → Fin N)).sup S.broadcastLen : ℕ) : ℝ) / (F : ℝ)) :=
+  by rfl
 lemma worstCaseLoad_nonneg (S : SharedLinkScheme K N F usr A) : 0 ≤ S.worstCaseLoad :=
   maxLoad_nonneg N F S.broadcastLen
 lemma broadcastLen_div_le_worstCaseLoad (S : SharedLinkScheme K N F usr A) (d : usr → Fin N) :
@@ -157,6 +160,7 @@ lemma worstCaseLoad_eq_of_forall_eq (S : SharedLinkScheme K N F usr A) {B : ℕ}
   maxLoad_eq_of_forall S.pos_N F S.broadcastLen h
 
 /-- Memory-load realization predicate `(M, R)` for a shared-link scheme. -/
+@[nolint defsWithUnderscore]
 def Realizes (S : SharedLinkScheme K N F usr A) (M R : ℝ) : Prop :=
   0 ≤ M ∧ (∀ u : usr, (S.cacheSize u : ℝ) ≤ M * (F : ℝ)) ∧ S.worstCaseLoad ≤ R
 
@@ -174,6 +178,7 @@ lemma Realizes.mono {S : SharedLinkScheme K N F usr A} {M M' R R' : ℝ}
     le_trans h.2.2 hR⟩
 
 /-- Reindexing the user set of a shared-link scheme along an equivalence. -/
+@[nolint defsWithUnderscore]
 def reindex {usr' : Type*} [Fintype usr'] (e : usr ≃ usr')
     (S : SharedLinkScheme K N F usr A) : SharedLinkScheme K N F usr' A where
   card_users := (Fintype.card_congr e.symm).trans S.card_users
@@ -200,6 +205,7 @@ lemma Realizes.reindex {usr' : Type*} [Fintype usr'] (e : usr ≃ usr')
   exact ⟨h.1, fun u' ↦ h.2.1 (e.symm u'), by simpa [worstCaseLoad_reindex] using h.2.2⟩
 
 /-- Transporting a shared-link scheme along an equivalence of packet alphabets. -/
+@[nolint defsWithUnderscore]
 def mapAlphabet {A' : Type*} (eA : A ≃ A') (S : SharedLinkScheme K N F usr A) :
     SharedLinkScheme K N F usr A' where
   card_users := S.card_users; pos_K := S.pos_K; pos_N := S.pos_N; pos_F := S.pos_F
@@ -217,6 +223,7 @@ lemma Realizes.mapAlphabet {A' : Type*} (eA : A ≃ A') {S : SharedLinkScheme K 
 end SharedLinkScheme
 
 /-- Exact achievability of `(M, R)` in the `(K, N)` shared-link coded caching model. -/
+@[nolint defsWithUnderscore]
 def IsExactSharedLinkAchievable (K N : ℕ) (M R : ℝ) : Prop :=
   ∃ (F : ℕ) (A : Type) (_ : Fintype A) (_ : Nontrivial A)
     (S : SharedLinkScheme K N F (Fin K) A), S.Realizes M R
@@ -226,6 +233,7 @@ def IsExactSharedLinkAchievable (K N : ℕ) (M R : ℝ) : Prop :=
       (S : SharedLinkScheme K N F (Fin K) A), S.Realizes M R := by rfl
 
 /-- Epsilon-achievability of `(M, R)` in the `(K, N)` shared-link coded caching model. -/
+@[nolint defsWithUnderscore]
 def IsSharedLinkAchievable (K N : ℕ) (M R : ℝ) : Prop :=
   0 ≤ M ∧ ∀ ε : ℝ, 0 < ε → IsExactSharedLinkAchievable K N M (R + ε)
 
@@ -259,6 +267,7 @@ theorem IsExactSharedLinkAchievable.of_scheme {K N F : ℕ} {usr : Type*} [Finty
     (S.reindex eU).mapAlphabet eA, (hS.reindex eU).mapAlphabet eA⟩
 
 /-- Trivial `1`-division zero-memory shared-link scheme broadcasting `min K N` uncoded packets. -/
+@[nolint defsWithUnderscore]
 def trivialZeroMemSharedLinkScheme (K N : ℕ) (hK : 0 < K) (hN : 0 < N) (A : Type*) :
     SharedLinkScheme K N 1 (Fin K) A where
   card_users := Fintype.card_fin K; pos_K := hK; pos_N := hN; pos_F := zero_lt_one
@@ -286,6 +295,7 @@ theorem isExactSharedLinkAchievable_zero_K {K N : ℕ} (hK : 0 < K) (hN : 0 < N)
   (isExactSharedLinkAchievable_zero_min hK hN).mono le_rfl (Nat.cast_le.mpr (Nat.min_le_left K N))
 
 /-- Trivial `1`-division full-memory shared-link scheme with zero transmission load. -/
+@[nolint defsWithUnderscore]
 def trivialFullMemSharedLinkScheme (K N : ℕ) (hK : 0 < K) (hN : 0 < N) (A : Type*) :
     SharedLinkScheme K N 1 (Fin K) A where
   card_users := Fintype.card_fin K; pos_K := hK; pos_N := hN; pos_F := zero_lt_one
@@ -308,8 +318,12 @@ theorem isExactSharedLinkAchievable_full {K N : ℕ} (hK : 0 < K) (hN : 0 < N) :
 /-- Entry of a Placement Delivery Array: cache marker `*` (`star`) or message label `msg s`. -/
 inductive PDAEntry (α : Type*) | star | msg (s : α) deriving DecidableEq, Repr
 
+attribute [nolint defsWithUnderscore] instDecidableEqPDAEntry instDecidableEqPDAEntry.decEq
+  instReprPDAEntry instReprPDAEntry.repr
+
 namespace PDAEntry
 /-- Maps a function over the message labels of a `PDAEntry`. -/
+@[nolint defsWithUnderscore]
 def map {α β : Type*} (f : α → β) : PDAEntry α → PDAEntry β
   | .star => .star | .msg s => .msg (f s)
 @[simp] theorem map_star {α β : Type*} (f : α → β) :
@@ -364,6 +378,7 @@ lemma c3_decode_eq {row col : Type*} [Fintype row] [Fintype col] {F S N : ℕ}
 
 /-- Predicate that an `F × K` array `P` over `PDAEntry (Fin S)` is a `(K, F, Z, S)` Placement
 Delivery Array. -/
+@[nolint defsWithUnderscore]
 def IsPDA {row col : Type*} [Fintype row] [Fintype col]
     (K F Z S : ℕ) (P : Matrix row col (PDAEntry (Fin S))) : Prop :=
   0 < K ∧ 0 < F ∧ 0 < Z ∧ 0 < S ∧ Fintype.card col = K ∧ Fintype.card row = F ∧
@@ -448,6 +463,7 @@ theorem isPDA_reindex_iff {row col row' col' : Type*} [Fintype row] [Fintype col
     ext j k; simp) ▸ h.reindex eRow.symm eCol.symm, fun h ↦ h.reindex eRow eCol⟩
 
 /-- Set of message labels actually occurring in a candidate PDA `P₀`. -/
+@[nolint defsWithUnderscore]
 def usedLabels {row col ι : Type*} [Fintype row] [Fintype col] [DecidableEq ι]
     (P₀ : Matrix row col (PDAEntry ι)) : Finset ι :=
   (Finset.univ : Finset (row × col)).biUnion fun jk ↦
@@ -479,6 +495,7 @@ theorem card_usedLabels_pos {row col ι : Type*} [Fintype row] [Fintype col] [De
   | msg s => exact Finset.card_pos.mpr ⟨s, mem_usedLabels.mpr ⟨j, k, hjk⟩⟩
 
 /-- Compresses a candidate PDA over `ι` onto `Fin #(usedLabels P₀)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def compressPDA {row col ι : Type*} [Fintype row] [Fintype col] [DecidableEq ι]
     (P₀ : Matrix row col (PDAEntry ι)) : Matrix row col (PDAEntry (Fin #(usedLabels P₀))) :=
   let e := Fintype.equivFinOfCardEq (Fintype.card_coe (usedLabels P₀))
@@ -543,6 +560,7 @@ theorem IsPDA.of_candidate {row col ι : Type*} [Fintype row] [Fintype col] [Fin
 
 /-- Explicit `F`-division `(K, M, N)` shared-link coded caching scheme generated by a
 `(K, F, Z, S)` Placement Delivery Array over an additive commutative group `A`. -/
+@[nolint defsWithUnderscore]
 noncomputable def pdaSharedLinkScheme {row col : Type*} [Fintype row] [Fintype col]
     {K F Z S : ℕ} {P : Matrix row col (PDAEntry (Fin S))} (hP : IsPDA K F Z S P)
     {N : ℕ} (hN : 0 < N) {A : Type*} [AddCommGroup A] :
@@ -614,6 +632,7 @@ theorem IsExactSharedLinkAchievable.of_isPDA {row col : Type*} [Fintype row] [Fi
 /-! ### 3. Maddah-Ali--Niesen (MN) PDA, boundary disproof, and four-user example -/
 
 /-- Candidate Maddah-Ali--Niesen PDA indexed by `t`-subsets of `Fin K` and `(t + 1)`-subsets. -/
+@[nolint defsWithUnderscore]
 def mnCandidatePDA (K t : ℕ) :
     Matrix {D : Finset (Fin K) // #D = t} (Fin K)
       (PDAEntry {S : Finset (Fin K) // #S = t + 1}) :=
@@ -758,6 +777,7 @@ theorem mn_sharedLink_achievable {K t N : ℕ} (ht : 1 ≤ t) (htK : t ≤ K) (h
     exact IsExactSharedLinkAchievable.of_scheme S hS
 
 /-- Explicit `6 × 4` Placement Delivery Array for `(K, F, Z, S) = (4, 6, 3, 4)`. -/
+@[nolint defsWithUnderscore]
 def example1PDA : Matrix (Fin 6) (Fin 4) (PDAEntry (Fin 4)) :=
   Matrix.of fun j k ↦ match j.1, k.1 with
     | 0, 0 => .star   | 0, 1 => .star   | 0, 2 => .msg 0 | 0, 3 => .msg 1
@@ -787,6 +807,7 @@ theorem isPDA_example1PDA : IsPDA 4 6 3 4 example1PDA := by
     simpa only [hi1, hi2] using ex1_coords_c3 s i₁ i₂ fun eqi ↦ hne (hi1.symm.trans (eqi ▸ hi2))
 
 /-- Explicit `6`-division `(4, 2, 4)` shared-link scheme generated by `example1PDA`. -/
+@[nolint defsWithUnderscore]
 noncomputable def example1Scheme : SharedLinkScheme 4 4 6 (Fin 4) (ZMod 2) :=
   pdaSharedLinkScheme isPDA_example1PDA (by decide)
 

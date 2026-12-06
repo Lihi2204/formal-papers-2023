@@ -19,13 +19,13 @@ standard Lean axioms.
   multiples of the identity $u_{\mathrm{id}}$, without requiring $\mathbf{m}$ to be centered
   ($\mathcal{E}(m_j) = 0$). Without centering, $\mathcal{E}(m_j)$ shifts the scalar free cumulants
   at order $4$ and breaks semicircular factorization.
-- **Counterexample**: [`Papers.arxiv_2307_11439.not_compareFreeness_without_centered`](Papers/arxiv_2307_11439/SkCircularFreeness.lean#L521-L545)
+- **Counterexample**: [`Papers.arxiv_2307_11439.not_compareFreeness_without_centered`](Papers/arxiv_2307_11439/SkCircularFreeness.lean#L520-L544)
   constructs the singleton family $m = u_{(0\,1)}$ in the self-space
   $(\mathbb{C}[\mathfrak{S}_2], \mathrm{id}, \phi)$: $m$ is $\mathfrak{S}_2$-circular with
   $\mathcal{E}(m^{\varepsilon_1} m^{\varepsilon_2}) = 1$, yet $\phi(u_{(0\,1)}^4) = 1 \ne 2 =
   C_2$, so `StarPolynomial.withStar m` is not a semicircular system.
-- **Formalization**: [`Papers.arxiv_2307_11439.isSemicircularSystem_of_isSkCircular`](Papers/arxiv_2307_11439/SkCircularFreeness.lean)
-  and [`Papers.arxiv_2307_11439.isStarFreelyIndependentElements_of_isSkCircular`](Papers/arxiv_2307_11439/SkCircularFreeness.lean#L425-L450)
+- **Formalization**: [`Papers.arxiv_2307_11439.isSemicircularSystem_of_isSkCircular`](Papers/arxiv_2307_11439/SkCircularFreeness.lean#L334-L419)
+  and [`Papers.arxiv_2307_11439.isStarFreelyIndependentElements_of_isSkCircular`](Papers/arxiv_2307_11439/SkCircularFreeness.lean#L424-L449)
   prove both conclusions under the missing `IsSkCentered S m` hypothesis.
 
 ### 2. Ginibre Dimension Scaling and Diluted Normalization in Example 1.3
@@ -168,7 +168,7 @@ standard Lean axioms.
 
 This directory contains a complete, `sorry`-free Lean 4 formalization of `arXiv:2307.11439v1`
 (`tensor-hyper.tex`) inside `namespace Papers.arxiv_2307_11439`,
-exported via `Papers/arxiv_2307_11439.lean`.
+organized into concrete leaf modules under `Papers/arxiv_2307_11439/`.
 
 - **Canonical carriers**: The formalization builds directly on `Mathlib` and `TauCeti` carriers
   (`Equiv.Perm (Fin k)`, `Equiv.Perm (Fin (2 * k))`, `TauCeti.orbitCount`, `Equiv.Perm.sign`,
@@ -232,7 +232,7 @@ exported via `Papers/arxiv_2307_11439.lean`.
 | [`LoomBound.lean`](Papers/arxiv_2307_11439/LoomBound.lean) | `prefixVerts`, `prefixQuotVerts`, `prefixSkeletonEdges`, `loomQ`, `depExponent_le_zero`, `IsContributingPartition` (Section 5.4, Lemma 5.10) |
 | [`FirstBacktrack.lean`](Papers/arxiv_2307_11439/FirstBacktrack.lean) | `pairTwistMatch`, `firstBacktrack`, `firstBacktrackTwist`, and length-2 classification |
 | [`PairContraction.lean`](Papers/arxiv_2307_11439/PairContraction.lean) | Contraction of first backtracks, preservation of contributing partitions, noncrossing edge partitions |
-| [`ContractionEquiv.lean`](Papers/arxiv_2307_11439/ContractionEquiv.lean) | Bijection `contributingPartition_pairingEquiv` between contributing vertex partitions and $\mathrm{NC}_2(L)$ |
+| [`ContractionEquiv.lean`](Papers/arxiv_2307_11439/ContractionEquiv.lean) | Bijection `contributingPartitionPairingEquiv` between contributing vertex partitions and $\mathrm{NC}_2(L)$ |
 | [`InjectiveTraces.lean`](Papers/arxiv_2307_11439/InjectiveTraces.lean) | `tauZero`, `hypergraphWeight`, Lemma 5.8, asymptotic decay/convergence |
 | [`HypergraphExamples.lean`](Papers/arxiv_2307_11439/HypergraphExamples.lean) | Section 5.3 Example $T_1$ and pairwise quotient trace limits |
 | [`TwistedExampleT2.lean`](Papers/arxiv_2307_11439/TwistedExampleT2.lean) | Section 5.3.2 twisted Example $T_2$ and `exampleT2_source_twist_counterexample` |

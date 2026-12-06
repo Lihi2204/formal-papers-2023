@@ -17,15 +17,15 @@ import Mathlib.Probability.Independence.Integration
 /-!
 # Injective Trace Weights and Dependence Asymptotics
 
-Normalized expected injective traces $\tau_N^0[T]$ (`\eqref{Def:Tau0}`), dependence-class weights
-$\omega_N[T]$ (`\eqref{Def:Omega}`), the exact factorization identity (`\label{Lem:InjExpress}`,
-`\eqref{Eq:InjExpress}`), and asymptotic vanishing and limit formulas in terms of the dependence
+Normalized expected injective traces $\tau_N^0[T]$ (Eq. (5.4)), dependence-class weights
+$\omega_N[T]$ (Eq. (5.5)), the exact factorization identity (Lemma 5.8,
+Eq. (5.6)), and asymptotic vanishing and limit formulas in terms of the dependence
 exponent $-k - k|\hat{E}| + |V|$.
 
 ## Main declarations
 
 - `tauZero`, `phiN_prod_flattening_eq_sum_tauZero`: normalized expected injective trace and
-  flattening-moment decomposition (`\eqref{Def:Tau0}`).
+  flattening-moment decomposition (Eq. (5.4)).
 - `hypergraphWeight`, `tauZero_eq_hypergraphWeight`, `tauZero_quotient_eq_hypergraphWeight`:
   dependence-class weight and exact injective trace factorization.
 - `hypergraphWeightLimit`, `tendsto_hypergraphWeight`, `hypergraphWeight_bounded`,
@@ -34,8 +34,8 @@ exponent $-k - k|\hat{E}| + |V|$.
 
 ## Source correspondence
 
-Formalizes Section 5.1 Eq. `\eqref{Def:Tau0}` and Section 5.2 Definition `\label{def:dependence}`
-(`\eqref{Def:Omega}`) and Lemma `\label{Lem:InjExpress}` (`\eqref{Eq:InjExpress}`) of
+Formalizes Section 5.1 Eq. (5.4) and Section 5.2 Definition 5.6
+(Eq. (5.5)) and Lemma 5.8 (Eq. (5.6)) of
 `arXiv:2307.11439v1`. (Section 5.3 examples $T_1, T_2$ are formalized in `HypergraphExamples` and
 `TwistedExampleT2`.)
 
@@ -54,7 +54,7 @@ namespace Papers.arxiv_2307_11439
 section InjectiveTraceAndWeight
 
 /-- Normalized expected injective trace $\tau_N^0[T] = N^{-k} \mathbb{E}[\mathrm{Tr}^0[T(M_N)]]$
-(`\eqref{Def:Tau0}`). -/
+(Eq. (5.4)). -/
 noncomputable def tauZero {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) (N k : ℕ)
     {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E]
     (T : StarTestHypergraph k V E) (M : Ω → (Fin (2 * k) → Fin N) → ℂ) : ℂ :=
@@ -63,8 +63,7 @@ noncomputable def tauZero {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) (N
 theorem tauZero_def {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) (N k : ℕ)
     {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E]
     (T : StarTestHypergraph k V E) (M : Ω → (Fin (2 * k) → Fin N) → ℂ) :
-    tauZero μ N k T M = ((N : ℂ) ^ k)⁻¹ * ∫ ω, hypergraphInjTrace T (M ω) ∂μ := by
-  rw [tauZero]
+    tauZero μ N k T M = ((N : ℂ) ^ k)⁻¹ * ∫ ω, hypergraphInjTrace T (M ω) ∂μ := by rfl
 
 /-- Under `IsRandomTensorModel`, the injective trace of any finite $^*$-test hypergraph is
 integrable. -/
@@ -85,8 +84,8 @@ theorem IsRandomTensorModel.integrable_hypergraphInjTrace {Ω : ℕ → Type*}
   exact hM.integrable_prod_entries N (fun e ↦ j.1 ∘ entryTuple T e) T.adj
 
 /-- Normalized expected trace of a flattening product decomposes into the sum of $\tau_N^0[T^\pi]$
-over all vertex partitions (`\eqref{StarMomentGraph}`,
-`\eqref{Def:Tau0}`). -/
+over all vertex partitions (Eq. (5.3),
+Eq. (5.4)). -/
 theorem phiN_prod_flattening_eq_sum_tauZero {Ω : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) (N k L : ℕ) [NeZero L]
     (M : Ω → (Fin (2 * k) → Fin N) → ℂ)
@@ -114,7 +113,7 @@ theorem IsRandomTensorModel.phiN_prod_flattening_eq_sum_tauZero {Ω : ℕ → Ty
   Papers.arxiv_2307_11439.phiN_prod_flattening_eq_sum_tauZero (μ N) N k L (M N) σ ε
     (fun π ↦ hM.integrable_hypergraphInjTrace N ((stripHypergraph k L σ ε).quotient π))
 
-/-- Dependence-class weight $\omega_N[T]$ of a $^*$-test hypergraph (`\eqref{Def:Omega}`). -/
+/-- Dependence-class weight $\omega_N[T]$ of a $^*$-test hypergraph (Eq. (5.5)). -/
 noncomputable def hypergraphWeight {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) (N k : ℕ)
     {V E : Type*} [DecidableEq V] [Fintype E]
     (T : StarTestHypergraph k V E) (M : Ω → (Fin (2 * k) → Fin N) → ℂ) : ℂ :=
@@ -134,14 +133,13 @@ theorem hypergraphWeight_def {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
           (N : ℂ) ^ k *
             ∫ ω, (M ω (fun _ ↦ ⟨0, hN⟩)) ^ (depClassPosCount T cls) *
               star (M ω (fun _ ↦ ⟨0, hN⟩)) ^ (depClassNegCount T cls) ∂μ
-      else 0 := by
-  rw [hypergraphWeight]
+      else 0 := by rfl
 
 @[simp] theorem hypergraphWeight_zero {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) (k : ℕ)
     {V E : Type*} [DecidableEq V] [Fintype E]
     (T : StarTestHypergraph k V E) (M : Ω → (Fin (2 * k) → Fin 0) → ℂ) :
     hypergraphWeight μ 0 k T M = 0 := by
-  simp [hypergraphWeight_def]
+  simp [hypergraphWeight_def μ 0 k T M]
 
 theorem hypergraphWeight_pos {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) {N : ℕ} (hN : 0 < N)
     (k : ℕ) {V E : Type*} [DecidableEq V] [Fintype E]
@@ -151,7 +149,7 @@ theorem hypergraphWeight_pos {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
         (N : ℂ) ^ k *
           ∫ ω, (M ω (fun _ ↦ ⟨0, hN⟩)) ^ (depClassPosCount T cls) *
             star (M ω (fun _ ↦ ⟨0, hN⟩)) ^ (depClassNegCount T cls) ∂μ := by
-  rw [hypergraphWeight_def]; simp only [hN, ↓reduceDIte]
+  rw [hypergraphWeight_def μ N k T M]; simp only [hN, ↓reduceDIte]
 
 private lemma prod_edgeEval_eq_prod_depClasses {k N : ℕ} {V E : Type*} [DecidableEq V] [Fintype E]
     (T : StarTestHypergraph k V E) (M : (Fin (2 * k) → Fin N) → ℂ) (j : V → Fin N) :
@@ -187,7 +185,7 @@ private lemma prod_edgeEval_eq_prod_depClasses {k N : ℕ} {V E : Type*} [Decida
     rw [edgeEval_true T M j e he_adj, (mem_depClassEdges_iff T cls e).1 he_cls]
   rw [hpos, hneg]
 
-/-- Exact injective-trace factorization (`\label{Lem:InjExpress}`, `\eqref{Eq:InjExpress}`):
+/-- Exact injective-trace factorization (Lemma 5.8, Eq. (5.6)):
 $\tau_N^0[T] = N^{-k - k|\hat{E}|} \frac{N!}{(N - |V|)!} \omega_N[T]$. -/
 theorem tauZero_eq_hypergraphWeight {Ω : ℕ → Type*} [∀ N, MeasurableSpace (Ω N)]
     {μ : ∀ N, Measure (Ω N)} {k : ℕ} {M : ∀ N, Ω N → (Fin (2 * k) → Fin N) → ℂ}
@@ -250,7 +248,7 @@ theorem tauZero_eq_hypergraphWeight {Ω : ℕ → Type*} [∀ N, MeasurableSpace
       fun x y a c b h ↦ by (conv_lhs => rw [← mul_one x, ← h]); ring
     exact hcancel _ _ _ _ _ hinv
 
-/-- Quotient specialization of `tauZero_eq_hypergraphWeight` (`\eqref{Eq:InjExpress}`). -/
+/-- Quotient specialization of `tauZero_eq_hypergraphWeight` (Eq. (5.6)). -/
 theorem tauZero_quotient_eq_hypergraphWeight {Ω : ℕ → Type*} [∀ N, MeasurableSpace (Ω N)]
     {μ : ∀ N, Measure (Ω N)} {k : ℕ} {M : ∀ N, Ω N → (Fin (2 * k) → Fin N) → ℂ}
     {c : ℝ} {c' : ℂ} (hM : IsRandomTensorModel μ k M c c')
@@ -287,8 +285,7 @@ theorem hypergraphWeightLimit_def {k : ℕ} {V E : Type*} [DecidableEq V] [Finty
           if depClassPosCount T cls = 1 then (c : ℂ)
           else if depClassPosCount T cls = 2 then c'
           else star c'
-        else 0 := by
-  rw [hypergraphWeightLimit]
+        else 0 := by rfl
 
 /-- If any dependence class has cardinality $\ne 2$, then `hypergraphWeightLimit` vanishes. -/
 theorem hypergraphWeightLimit_eq_zero_of_ne_two {k : ℕ} {V E : Type*} [DecidableEq V] [Fintype E]

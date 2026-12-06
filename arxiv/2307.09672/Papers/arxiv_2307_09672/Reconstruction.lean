@@ -50,23 +50,23 @@ standard Lean axioms.
 ## Source correspondence
 
 Corresponds to `camera_ready.tex` (`arXiv:2307.09672v1`,
-Sections 4.4–4.5): Theorem `\ref{rec}`, `\eqref{eq:leftinv}`, `\eqref{eq:can-non}`, and
-Algorithm `\ref{alg:rec}`.
+Sections 4.4–4.5): Theorem 4.8, Eq. (23), Eq. (24), and
+Algorithm 2.
 
 ## Formalization Notes
 
-* Local reconstruction via facets (`camera_ready.tex:813–831`, Theorem `\ref{rec}`): the claim
+* Local reconstruction via facets (`camera_ready.tex:813–831`, Theorem 4.8): the claim
   that every omnidirectional unit-norm frame `X` that is `α`-rectifying on `𝔹` reconstructs every
   `x ∈ 𝔹` via `\tilde{D}_{I_{F_j}} C_α x = x` for some facet `F_j` of `P_X` does not hold for
   arbitrary `α`-rectifying biases, even when `α ≤ 0` (`rec_counterexample` on
   `EuclideanSpace ℝ (Fin 2)` with `m = 5`). Replacing arbitrary `α`-rectifying bias by `α ≤ α^𝔹`
   (in particular `α = α^𝔹`, or the active-facet covering condition `∀ x ∈ K, ∃ F_j, I_{F_j} ⊆ I_x^α`
-  used in Algorithm `\ref{alg:rec}`) restores exact facet reconstruction across `𝔹` and `𝔹^+`
+  used in Algorithm 2) restores exact facet reconstruction across `𝔹` and `𝔹^+`
   (`IsOmnidirectional.exists_isFacet_facetLeftInverse_reluLayer_eq_of_le_pbeBallBias`,
   `IsNonnegOmnidirectional.exists_isFacet_facetLeftInverse_reluLayer_eq_of_le_pbeNonnegBallBias`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2307_09672
 
@@ -81,6 +81,7 @@ section FacetLeftInverse
 
 /-- The affine canonical dual left-inverse `c ↦ ∑ i ∈ L, (c i + α i) • S_L⁻¹ (X i)` associated
 with a sub-collection `subframe X L` and bias vector `α`. -/
+@[expose, nolint defsWithUnderscore]
 def facetLeftInverse {E ι : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (X : ι → E) (α : ι → ℝ) (L : Finset ι) (c : EuclideanSpace ℝ ι) : E :=
   ∑ i ∈ L, (c i + α i) • Ring.inverse (FiniteFrame.frameOp ℝ (subframe X L)) (X i)

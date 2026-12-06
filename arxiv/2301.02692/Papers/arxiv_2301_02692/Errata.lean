@@ -13,36 +13,44 @@ module
 public import Papers.arxiv_2301_02692.Defs
 public import Papers.arxiv_2301_02692.IsotonicRecalibration
 public import Papers.arxiv_2301_02692.PavaKKT
+public import Papers.arxiv_2301_02692.SignalToNoise
 
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
 
 /-!
-# Errata Counterexamples and Sharp Repairs
+# Source Discrepancy Counterexamples and Sharp Repairs
 
 Formalizes genuine-carrier counterexamples and sharp repairs under standard Lean axioms for
-four compiled-source errors in Wüthrich–Ziegel (`arXiv:2301.02692v1`,
-`Manuscript.tex`):
+compiled-source discrepancies in Wüthrich–Ziegel (`arXiv:2301.02692v1`, `Manuscript.tex`):
 
 ## Source correspondence
 
 1. **`Manuscript.tex:257` (transposed matrix shape `A ∈ ℝ^{n × (n-1)}`)**: the printed matrix
    dimensions are transposed relative to `A *ᵥ μ ≥ 0` on `μ ∈ ℝ^n`. The sharp repair is
    `diffConstraintMatrix n : Matrix (Fin (n - 1)) (Fin n) ℝ` acting on `Fin n → ℝ`.
-2. **`Manuscript.tex:274` (`rem:Bregman`, sign error in Bregman loss)**: the printed formula
+2. **`Manuscript.tex:274` (`Remark 2.2`, sign error in Bregman loss)**: the printed formula
    `L_φ(y, μ) = φ(y) - φ(μ) + φ'(μ)(y - μ)` has `+` in place of `-`, yielding
    `1 - y / μ - log (y / μ)` (`= -qlikeLoss y μ - 2 log (y / μ)`) for `φ(u) = -log u` and
    failing to be minimized by `isotoneLSE` for both QLIKE (`φ(u) = -log u`) and quadratic
-   (`φ(u) = u ^ 2`) generators. The sharp repair is `ProbabilityTheory.bregmanPointwiseLoss`.
+   (`φ(u) = u ^ 2`) generators. The sharp repair is `bregmanSubgradLoss` (for general convex /
+   strictly convex `φ` with arbitrary subgradient `φ'`, including unique-minimizer invariance)
+   and `ProbabilityTheory.bregmanPointwiseLoss` in the differentiable case.
 3. **`Manuscript.tex:463` (covariate-space step-function indexing and boundary gap)**: using
    right-endpoint slicing indices `i_k` in `[π(x_{i_k}), π(x_{i_{k+1}}))` misassigns
    in-sample predictions and leaves points outside `[π(x_{i_1}), π(x_{i_K}))` uncovered. The
    sharp repair is `isotonicStepExtension` and `covariatePartition`.
-4. **`Manuscript.tex:1126` (`KKT1`, missing factor of `2`)**: the printed stationarity equation
-   omits the factor of `2` in `∇_μ L(μ, η) = -2 W(y - μ) - Aᵀ η`. The sharp repair uses
+4. **`Manuscript.tex:1126` (`(A.1)`/`KKT1`, missing factor of `2`)**: the printed stationarity
+   equation omits the factor of `2` in `∇_μ L(μ, η) = -2 W(y - μ) - Aᵀ η`. The sharp repair uses
    `hasFDerivAt_isotonicLagrangian` and dual-multiplier rescaling `η ↦ 2 • η`.
+5. **`Manuscript.tex:373-377` (`Theorem 2.3` Part 2, implicit `2 ≤ n` guard)**: the literal
+   theorem omits `n ≥ 2` even though its proof (`Manuscript.tex:1257`) uses `μ_2 - μ_1 > 0`
+   and for `n ≤ 1` `StrictMono μ` holds vacuously while `K(Y_σ) ≡ n` is constant. The sharp
+   repair requires `2 ≤ n` (`expected_complexityNumber_strictAnti`) or `∃ i j, μ i < μ j`
+   (`expected_complexityNumber_strictAnti_of_exists_lt`).
 -/
 
 public section
@@ -57,6 +65,7 @@ open scoped Matrix
 section MatrixDimensionErratum
 
 /-- Literally printed `n × (n - 1)` matrix with entries `1_{i+1=j} - 1_{i=j}`. -/
+@[nolint defsWithUnderscore]
 def printedDiffConstraintMatrix (n : ℕ) : Matrix (Fin n) (Fin (n - 1)) ℝ :=
   Matrix.of fun i j ↦ (if i.1 + 1 = j.1 then 1 else 0) - (if i.1 = j.1 then 1 else 0)
 
@@ -102,6 +111,7 @@ end MatrixDimensionErratum
 section BregmanSignErratum
 
 /-- Literally printed Bregman formula with `+` instead of `-` before the derivative term. -/
+@[nolint defsWithUnderscore]
 noncomputable def printedBregmanLoss (φ : ℝ → ℝ) (y μ : ℝ) : ℝ :=
   φ y - φ μ + deriv φ μ * (y - μ)
 
@@ -258,6 +268,35 @@ theorem bregmanPointwiseLoss_repair {ι X : Type*} [Fintype ι] [LE X]
       ∑ j, w j * bregmanPointwiseLoss φ (z j) (g j) :=
   bregmanPointwiseLoss_isotoneLSE_le hφ hdiff hw hz hg_mem hg
 
+/-- Sharp strict-convexity uniqueness repair for differentiable Bregman generators: any
+isotonic competitor achieving loss at most `isotoneLSE x w z` coincides with it. -/
+theorem bregmanPointwiseLoss_uniqueness_repair {ι X : Type*} [Fintype ι] [LE X]
+    {s : Set ℝ} {φ : ℝ → ℝ} (hφ : StrictConvexOn ℝ s φ)
+    (hdiff : ∀ u ∈ s, DifferentiableAt ℝ φ u) {x : ι → X} {w z g : ι → ℝ}
+    (hw : ∀ j, 0 < w j) (hz : ∀ j, z j ∈ s) (hg_mem : ∀ j, g j ∈ s)
+    (hg : g ∈ isotoneCone x)
+    (hle : ∑ j, w j * bregmanPointwiseLoss φ (z j) (g j) ≤
+      ∑ j, w j * bregmanPointwiseLoss φ (z j) (isotoneLSE x w z j)) :
+    g = isotoneLSE x w z :=
+  eq_isotoneLSE_of_bregmanPointwiseLoss_le hφ hdiff hw hz hg_mem hg hle
+
+/-- Sharp general subgradient repair for `Remark 2.2` (`Manuscript.tex:273-275`): with the
+minus sign in `bregmanSubgradLoss`, for any strictly convex `φ` on `s` with arbitrary subgradient
+`φ'`, `isotoneLSE x w z` minimizes the weighted Bregman loss and is the unique optimal solution. -/
+theorem bregmanSubgradLoss_repair {ι X : Type*} [Fintype ι] [LE X]
+    {s : Set ℝ} {φ φ' : ℝ → ℝ} (hφ : StrictConvexOn ℝ s φ)
+    (hsub : ∀ u ∈ s, ∀ v ∈ s, φ v + φ' v * (u - v) ≤ φ u)
+    {x : ι → X} {w z μ : ι → ℝ} (hw : ∀ j, 0 < w j) (hz : ∀ j, z j ∈ s) :
+    (∀ g, (∀ j, g j ∈ s) → g ∈ isotoneCone x →
+      ∑ j, w j * bregmanSubgradLoss φ φ' (z j) (isotoneLSE x w z j) ≤
+        ∑ j, w j * bregmanSubgradLoss φ φ' (z j) (g j)) ∧
+      ((μ ∈ isotoneCone x ∧ (∀ j, μ j ∈ s) ∧
+          IsMinOn (fun g ↦ ∑ j, w j * bregmanSubgradLoss φ φ' (z j) (g j))
+            {g ∈ isotoneCone x | ∀ j, g j ∈ s} μ) ↔
+        μ = isotoneLSE x w z) :=
+  ⟨fun _ hg_mem hg ↦ bregmanSubgradLoss_isotoneLSE_le hφ.convexOn hsub hw hz hg_mem hg,
+    isMinOn_bregmanSubgradLoss_iff hφ hsub hw hz⟩
+
 /-- Sharp QLIKE specialization of the Bregman repair via
 `ProbabilityTheory.qlikeLoss_isotoneLSE_le`. -/
 theorem qlikeLoss_repair {ι X : Type*} [Fintype ι] [LE X] {x : ι → X} {w z g : ι → ℝ}
@@ -267,6 +306,15 @@ theorem qlikeLoss_repair {ι X : Type*} [Fintype ι] [LE X] {x : ι → X} {w z 
       ∑ j, w j * qlikeLoss (z j) (g j) :=
   qlikeLoss_isotoneLSE_le hw hz hg_pos hg
 
+/-- Sharp QLIKE uniqueness repair via `ProbabilityTheory.eq_isotoneLSE_of_qlikeLoss_le`. -/
+theorem qlikeLoss_uniqueness_repair {ι X : Type*} [Fintype ι] [LE X] {x : ι → X} {w z g : ι → ℝ}
+    (hw : ∀ j, 0 < w j) (hz : ∀ j, 0 < z j) (hg_pos : ∀ j, 0 < g j)
+    (hg : g ∈ isotoneCone x)
+    (hle : ∑ j, w j * qlikeLoss (z j) (g j) ≤
+      ∑ j, w j * qlikeLoss (z j) (isotoneLSE x w z j)) :
+    g = isotoneLSE x w z :=
+  eq_isotoneLSE_of_qlikeLoss_le hw hz hg_pos hg hle
+
 end BregmanSignErratum
 
 /-! ### Erratum 3: Covariate-space step-function indexing and boundary gap -/
@@ -275,6 +323,7 @@ section StepExtensionErratum
 
 /-- Zero-based last sample index `blockRight w y k - 1` of the `k`-th PAVA block, corresponding
 to the `1`-based slicing point `i_{k+1}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def blockLastIndex {n : ℕ} (w y : Fin n → ℝ)
     (k : Fin (complexityNumber w y)) : Fin n :=
   ⟨blockRight w y k - 1,
@@ -292,6 +341,7 @@ theorem blockLastIndex_def {n : ℕ} (w y : Fin n → ℝ) (k : Fin (complexityN
 
 /-- Printed half-open covariate interval `π (x (iPts k)) ≤ π ξ < π (x (iPts (k + 1)))` for an
 adjacent pair of block right-endpoint sample indices. -/
+@[nolint defsWithUnderscore]
 def printedStepInterval {n K : ℕ} {χ : Type*} (x : Fin n → χ) (π : χ → ℝ)
     (iPts : Fin K → Fin n) (k : Fin (K - 1)) (ξ : χ) : Prop :=
   π (x (iPts ⟨k.1, by omega⟩)) ≤ π ξ ∧ π ξ < π (x (iPts ⟨k.1 + 1, by omega⟩))
@@ -465,6 +515,7 @@ end StepExtensionErratum
 section KKT1GradientErratum
 
 /-- Literally printed Lagrangian stationarity residual omitting the factor of `2`. -/
+@[nolint defsWithUnderscore]
 def printedKKT1Residual {n : ℕ} (w y μ : Fin n → ℝ) (η : Fin (n - 1) → ℝ) : Fin n → ℝ :=
   -(weightDiagMatrix w *ᵥ (y - μ)) - (diffConstraintMatrix n)ᵀ *ᵥ η
 
@@ -558,5 +609,78 @@ theorem kkt1_sharp_repair {n : ℕ} (w y μ : Fin n → ℝ) (η : Fin (n - 1) �
       have hi := h i; simp only [Pi.smul_apply, smul_eq_mul] at hi; linarith⟩⟩
 
 end KKT1GradientErratum
+
+/-! ### Discrepancy 5: Implicit `2 ≤ n` domain guard in Theorem 2.3 Part 2 -/
+
+section Theorem23SizeGuardErratum
+
+/-- Whenever `n ≤ 1`, `complexityNumber` equals `n` identically, so the expected complexity
+`E[K(Y_σ)]` is constant in `σ` regardless of `w`, `μ`, or the noise distribution. -/
+theorem expected_complexityNumber_eq_const_of_le_one {Ω : Type*} [MeasurableSpace Ω]
+    (P : MeasureTheory.Measure Ω) {n : ℕ} (hn : n ≤ 1) (w μ : Fin n → ℝ) (ε : Ω → Fin n → ℝ)
+    (σ : ℝ) :
+    ∫ ω, (complexityNumber w (locationScaleY μ (ε ω) σ) : ℝ) ∂P =
+      (n : ℝ) * (P Set.univ).toReal := by
+  have hconst : ∀ ω : Ω, complexityNumber w (locationScaleY μ (ε ω) σ) = n := fun ω ↦ by
+    have hle := complexityNumber_le w (locationScaleY μ (ε ω) σ)
+    rcases Nat.eq_zero_or_pos n with rfl | hn_pos
+    · omega
+    · have hpos := complexityNumber_pos hn_pos w (locationScaleY μ (ε ω) σ)
+      omega
+  simp_rw [hconst, MeasureTheory.integral_const, smul_eq_mul, MeasureTheory.measureReal_def]
+  ring
+
+/-- Counterexample at `n = 1`: with `P = stdGaussianProductMeasure 1`, `w = ![1]`, `μ = ![0]`,
+and `ε = id`, all literal hypotheses of `Theorem 2.3` (`Manuscript.tex:373-377`) hold
+(`StrictMono μ` vacuously, full-support Gaussian noise on `ℝ¹`), yet `σ ↦ E[K(Y_σ)]` is
+identically `1` and therefore not strictly decreasing on `(0, ∞)`. -/
+theorem theorem23_le_one_counterexample :
+    let P := stdGaussianProductMeasure 1
+    let w : Fin 1 → ℝ := ![1]
+    let μ : Fin 1 → ℝ := ![0]
+    MeasureTheory.IsProbabilityMeasure P ∧
+      (∀ j : Fin 1, 0 < w j) ∧
+      StrictMono μ ∧
+      Measurable (id : (Fin 1 → ℝ) → Fin 1 → ℝ) ∧
+      (P.map id).IsOpenPosMeasure ∧
+      ¬ StrictAntiOn
+          (fun σ ↦ ∫ ω : Fin 1 → ℝ, (complexityNumber w (locationScaleY μ ω σ) : ℝ) ∂P)
+          (Set.Ioi 0) := by
+  intro P w μ
+  have hprob : MeasureTheory.IsProbabilityMeasure P :=
+    isProbabilityMeasure_stdGaussianProductMeasure 1
+  have hw : ∀ j : Fin 1, 0 < w j := fun j ↦ by fin_cases j; norm_num [w]
+  have hμ : StrictMono μ := fun i j hij ↦ by
+    fin_cases i; fin_cases j; exact absurd hij (by decide)
+  have hsupp : (P.map id).IsOpenPosMeasure := by
+    rw [MeasureTheory.Measure.map_id]
+    exact isOpenPosMeasure_stdGaussianProductMeasure 1
+  refine ⟨hprob, hw, hμ, measurable_id, hsupp, fun hanti ↦ ?_⟩
+  have hlt := hanti (by norm_num : (1 : ℝ) ∈ Set.Ioi 0) (by norm_num : (2 : ℝ) ∈ Set.Ioi 0)
+    (by norm_num : (1 : ℝ) < 2)
+  have h2 := expected_complexityNumber_eq_const_of_le_one P (le_refl 1) w μ id 2
+  have h1 := expected_complexityNumber_eq_const_of_le_one P (le_refl 1) w μ id 1
+  simp only [id_eq] at h2 h1
+  dsimp only at hlt
+  rw [h2, h1] at hlt
+  exact lt_irrefl _ hlt
+
+/-- Sharp repair for `Theorem 2.3` Part 2 (`Manuscript.tex:373-377`, `1257`): either require the
+implicit sample-size guard `2 ≤ n` with `StrictMono μ`, or more generally `Monotone μ` with at
+least two distinct location parameters `∃ i j, μ i < μ j` (`Manuscript.tex:385`). -/
+theorem theorem23_size_guard_repair {Ω : Type*} [MeasurableSpace Ω]
+    {P : MeasureTheory.Measure Ω} [MeasureTheory.IsFiniteMeasure P] {n : ℕ}
+    {w : Fin n → ℝ} (hw : ∀ j, 0 < w j) {μ : Fin n → ℝ} {ε : Ω → Fin n → ℝ}
+    (hε : Measurable ε) (hsupp : (P.map ε).IsOpenPosMeasure) :
+    (2 ≤ n → StrictMono μ →
+      StrictAntiOn
+        (fun σ ↦ ∫ ω, (complexityNumber w (locationScaleY μ (ε ω) σ) : ℝ) ∂P) (Set.Ioi 0)) ∧
+      (Monotone μ → (∃ i j : Fin n, μ i < μ j) →
+        StrictAntiOn
+          (fun σ ↦ ∫ ω, (complexityNumber w (locationScaleY μ (ε ω) σ) : ℝ) ∂P) (Set.Ioi 0)) :=
+  ⟨fun hn hμ ↦ expected_complexityNumber_strictAnti hn hw hμ hε hsupp,
+    fun hμ hlt ↦ expected_complexityNumber_strictAnti_of_exists_lt hw hμ hlt hε hsupp⟩
+
+end Theorem23SizeGuardErratum
 
 end Papers.arxiv_2301_02692

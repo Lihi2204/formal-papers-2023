@@ -19,13 +19,14 @@ import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Convex.Continuous
 import Mathlib.Analysis.LocallyConvex.Separation
 import Mathlib.Analysis.MeanInequalities
+import Mathlib.Tactic.Linter.Style
 import TauCeti.Probability.ProbabilityMassFunction.Finite
 
 /-!
 # Assumptions, KKT Equivalence, Dual Boundedness, and Lagrangian Smoothness
 
-Formalization of Section 4 (`Assumptions 4.1–4.3`) and Appendix C
-(`Lemma C.3`, `Lemma C.5`, `Lemma C.6`) of Donghao Ying, Yunkai Zhang, Yuhao Ding, Alec Koppel,
+Formalization of Section 4 (`Assumptions 4.1–4.3`) and Appendix F
+(`Lemma F.3`, `Lemma F.5`, `Lemma F.6`) of Donghao Ying, Yunkai Zhang, Yuhao Ding, Alec Koppel,
 and Javad Lavaei, *Scalable Primal-Dual Actor-Critic Method for Safe Multi-Agent RL with General
 Utilities* (`arXiv:2305.17568v1`).
 
@@ -51,14 +52,13 @@ Utilities* (`arXiv:2305.17568v1`).
 
 Corresponds to `arXiv:2305.17568v1`:
 - Section 4.
-- Appendix C.1, Appendix C.2,
-  and Appendix C.3.
+- Appendix F.1 and Appendix F.2.
 
 ## Formalization Notes
 
 - In `app/appendix3.tex` line 173, the dual constraint box is written as $[0, \overline{u}]^n$,
   a variable typo for $[0, \overline{\mu}]^n$.
-- In `app/appendix3.tex` line 199, the hypothesis of Lemma C.6 writes "$u^\star$ is in the
+- In `app/appendix3.tex` line 199, the hypothesis of Lemma F.6 writes "$u^\star$ is in the
   interior of $\mathcal{U}$" as a variable typo for $\mu^\star$ (and the proof only uses
   $\mu^\star \in [0, \overline{\mu}]^n$ with $\mu_i^\star < \overline{\mu}$ for all $i$).
 -/
@@ -152,7 +152,7 @@ theorem hasUtilityLipschitzGrad_def (mdp : MultiAgentCMDP n S A) (prob : SafeMAR
             ‖eucGrad (prob.f i) lam₁ - eucGrad (prob.f i) lam₂‖ ≤
               L_lam * localOccL2Norm (lam₁ - lam₂) ∧
             ‖eucGrad (prob.g i) lam₁ - eucGrad (prob.g i) lam₂‖ ≤
-              L_lam * localOccL2Norm (lam₁ - lam₂))) := (rfl)
+              L_lam * localOccL2Norm (lam₁ - lam₂))) := by rfl
 
 /-- Equivalence characterization of `HasUtilityLipschitzGrad`. -/
 theorem hasUtilityLipschitzGrad_iff (mdp : MultiAgentCMDP n S A) (prob : SafeMARLProblem n S A)
@@ -166,7 +166,8 @@ theorem hasUtilityLipschitzGrad_iff (mdp : MultiAgentCMDP n S A) (prob : SafeMAR
             ‖eucGrad (prob.f i) lam₁ - eucGrad (prob.f i) lam₂‖ ≤
               L_lam * localOccL2Norm (lam₁ - lam₂) ∧
             ‖eucGrad (prob.g i) lam₁ - eucGrad (prob.g i) lam₂‖ ≤
-              L_lam * localOccL2Norm (lam₁ - lam₂)) := Iff.rfl
+              L_lam * localOccL2Norm (lam₁ - lam₂)) :=
+  by rw [hasUtilityLipschitzGrad_def mdp prob]
 
 section ParameterizedAssumptions
 
@@ -218,7 +219,7 @@ theorem hasBoundedScoreAndSmoothUtilities_def (mdp : MultiAgentCMDP n S A)
           ∀ i : Fin n,
             ‖gradient (fun θ'' ↦ prob.constraintValue mdp (evalParamPolicy π θ'') i) θ -
                 gradient (fun θ'' ↦ prob.constraintValue mdp (evalParamPolicy π θ'') i) θ'‖ ≤
-              L_θ * ‖θ - θ'‖)) := (rfl)
+              L_θ * ‖θ - θ'‖)) := by rfl
 
 /-- Equivalence characterization of `HasBoundedScoreAndSmoothUtilities`. -/
 theorem hasBoundedScoreAndSmoothUtilities_iff (mdp : MultiAgentCMDP n S A)
@@ -241,7 +242,8 @@ theorem hasBoundedScoreAndSmoothUtilities_iff (mdp : MultiAgentCMDP n S A)
           ∀ i : Fin n,
             ‖gradient (fun θ'' ↦ prob.constraintValue mdp (evalParamPolicy π θ'') i) θ -
                 gradient (fun θ'' ↦ prob.constraintValue mdp (evalParamPolicy π θ'') i) θ'‖ ≤
-              L_θ * ‖θ - θ'‖) := Iff.rfl
+              L_θ * ‖θ - θ'‖) :=
+  by rw [hasBoundedScoreAndSmoothUtilities_def mdp prob]
 
 end ParameterizedAssumptions
 
@@ -334,7 +336,7 @@ variable [∀ i, NormedAddCommGroup (Θ i)] [∀ i, InnerProductSpace ℝ (Θ i)
 variable [∀ i, CompleteSpace (Θ i)]
 
 /-- First-order stationary point (FOSP) / KKT conditions (`app/appendix3.tex:206-210`) for the
-decentralized Safe MARL problem `\label{eq:dec_prob}`. -/
+decentralized Safe MARL problem Eq. (5). -/
 def IsFOSP (mdp : MultiAgentCMDP n S A) (prob : SafeMARLProblem n S A)
     (π : ParamFactorizedPolicy Θ S A) (ThetaSet : Set (GlobalParam Θ))
     (θStar : GlobalParam Θ) (μStar : Fin n → ℝ) : Prop :=
@@ -355,7 +357,7 @@ theorem isFOSP_def (mdp : MultiAgentCMDP n S A) (prob : SafeMARLProblem n S A)
         (∀ i : Fin n, prob.constraintValue mdp (evalParamPolicy π θStar) i * μStar i = 0) ∧
         (∀ θ' ∈ ThetaSet,
           ⟪gradient (fun θ'' ↦ prob.lagrangian mdp (evalParamPolicy π θ'') μStar) θStar,
-            θ' - θStar⟫_ℝ ≤ 0)) := (rfl)
+            θ' - θStar⟫_ℝ ≤ 0)) := by rfl
 
 /-- Equivalence characterization of `IsFOSP`. -/
 theorem isFOSP_iff (mdp : MultiAgentCMDP n S A) (prob : SafeMARLProblem n S A)
@@ -367,10 +369,11 @@ theorem isFOSP_iff (mdp : MultiAgentCMDP n S A) (prob : SafeMARLProblem n S A)
         (∀ i : Fin n, prob.constraintValue mdp (evalParamPolicy π θStar) i * μStar i = 0) ∧
         (∀ θ' ∈ ThetaSet,
           ⟪gradient (fun θ'' ↦ prob.lagrangian mdp (evalParamPolicy π θ'') μStar) θStar,
-            θ' - θStar⟫_ℝ ≤ 0) := Iff.rfl
+            θ' - θStar⟫_ℝ ≤ 0) :=
+  by rw [isFOSP_def mdp prob]
 
 /-- Assumption 4.3: there exist an FOSP $(\theta^\star,
-\mu^\star)$ of `\label{eq:dec_prob}` and $\overline{\mu} > 0$ such that
+\mu^\star)$ of Eq. (5) and $\overline{\mu} > 0$ such that
 $\mu_i^\star < \overline{\mu}$ for all $i \in \mathcal{N}$. -/
 def HasDualInteriorBound (mdp : MultiAgentCMDP n S A) (prob : SafeMARLProblem n S A)
     (π : ParamFactorizedPolicy Θ S A) (ThetaSet : Set (GlobalParam Θ)) (μBar : ℝ) : Prop :=
@@ -381,14 +384,15 @@ theorem hasDualInteriorBound_def (mdp : MultiAgentCMDP n S A) (prob : SafeMARLPr
     (π : ParamFactorizedPolicy Θ S A) (ThetaSet : Set (GlobalParam Θ)) (μBar : ℝ) :
     HasDualInteriorBound mdp prob π ThetaSet μBar =
       (0 < μBar ∧ ∃ θStar μStar,
-        IsFOSP mdp prob π ThetaSet θStar μStar ∧ ∀ i : Fin n, μStar i < μBar) := (rfl)
+        IsFOSP mdp prob π ThetaSet θStar μStar ∧ ∀ i : Fin n, μStar i < μBar) := by rfl
 
 /-- Equivalence characterization of `HasDualInteriorBound`. -/
 theorem hasDualInteriorBound_iff (mdp : MultiAgentCMDP n S A) (prob : SafeMARLProblem n S A)
     (π : ParamFactorizedPolicy Θ S A) (ThetaSet : Set (GlobalParam Θ)) (μBar : ℝ) :
     HasDualInteriorBound mdp prob π ThetaSet μBar ↔
       0 < μBar ∧ ∃ θStar μStar,
-        IsFOSP mdp prob π ThetaSet θStar μStar ∧ ∀ i : Fin n, μStar i < μBar := Iff.rfl
+        IsFOSP mdp prob π ThetaSet θStar μStar ∧ ∀ i : Fin n, μStar i < μBar :=
+  by rw [hasDualInteriorBound_def mdp prob]
 
 end KKTAndDualInterior
 
@@ -422,7 +426,7 @@ theorem primalStationarityMetric_def (mdp : MultiAgentCMDP n S A) (prob : SafeMA
     primalStationarityMetric mdp prob π ThetaSet θ μ =
       sSup { v : ℝ | ∃ θ' ∈ ThetaSet, ‖θ' - θ‖ ≤ 1 ∧
         v = ⟪gradient (fun θ'' ↦ prob.lagrangian mdp (evalParamPolicy π θ'') μ) θ,
-          θ' - θ⟫_ℝ } := (rfl)
+          θ' - θ⟫_ℝ } := by rfl
 
 private theorem bddAbove_primalStationaritySet (mdp : MultiAgentCMDP n S A)
     (prob : SafeMARLProblem n S A) (π : ParamFactorizedPolicy Θ S A)
@@ -475,7 +479,7 @@ theorem dualStationarityMetric_def (mdp : MultiAgentCMDP n S A) (prob : SafeMARL
     dualStationarityMetric mdp prob π μBar θ μ =
       - sInf { v : ℝ | ∃ μ' ∈ dualBox n μBar, ‖μ' - μ‖ ≤ 1 ∧
         v = ⟪gradient (fun μ'' : EuclideanSpace ℝ (Fin n) ↦
-          prob.lagrangian mdp (evalParamPolicy π θ) μ''.ofLp) μ, μ' - μ⟫_ℝ } := (rfl)
+          prob.lagrangian mdp (evalParamPolicy π θ) μ''.ofLp) μ, μ' - μ⟫_ℝ } := by rfl
 
 private theorem bddBelow_dualStationaritySet (mdp : MultiAgentCMDP n S A)
     (prob : SafeMARLProblem n S A) (π : ParamFactorizedPolicy Θ S A) (μBar : ℝ)
@@ -607,14 +611,14 @@ theorem stationarityGap_def (mdp : MultiAgentCMDP n S A) (prob : SafeMARLProblem
     (θ : GlobalParam Θ) (μ : EuclideanSpace ℝ (Fin n)) :
     stationarityGap mdp prob π ThetaSet μBar θ μ =
       (primalStationarityMetric mdp prob π ThetaSet θ μ.ofLp) ^ 2 +
-        (dualStationarityMetric mdp prob π μBar θ μ) ^ 2 := (rfl)
+        (dualStationarityMetric mdp prob π μBar θ μ) ^ 2 := by rfl
 
 /-- Nonnegativity of `stationarityGap`. -/
 theorem stationarityGap_nonneg (mdp : MultiAgentCMDP n S A) (prob : SafeMARLProblem n S A)
     (π : ParamFactorizedPolicy Θ S A) (ThetaSet : Set (GlobalParam Θ)) (μBar : ℝ)
     (θ : GlobalParam Θ) (μ : EuclideanSpace ℝ (Fin n)) :
     0 ≤ stationarityGap mdp prob π ThetaSet μBar θ μ := by
-  rw [stationarityGap_def]; positivity
+  rw [stationarityGap_def mdp prob]; positivity
 
 /-- $\epsilon$-FOSP predicate: $(\theta, \mu) \in \Theta \times \mathcal{U}$
 and $\mathcal{E}(\theta, \mu) \le \epsilon$. -/
@@ -629,7 +633,7 @@ theorem isEpsFOSP_def (mdp : MultiAgentCMDP n S A) (prob : SafeMARLProblem n S A
     (θ : GlobalParam Θ) (μ : EuclideanSpace ℝ (Fin n)) (eps : ℝ) :
     IsEpsFOSP mdp prob π ThetaSet μBar θ μ eps =
       (θ ∈ ThetaSet ∧ μ ∈ dualBox n μBar ∧
-        stationarityGap mdp prob π ThetaSet μBar θ μ ≤ eps) := (rfl)
+        stationarityGap mdp prob π ThetaSet μBar θ μ ≤ eps) := by rfl
 
 /-- Equivalence characterization of `IsEpsFOSP`. -/
 theorem isEpsFOSP_iff (mdp : MultiAgentCMDP n S A) (prob : SafeMARLProblem n S A)
@@ -637,12 +641,13 @@ theorem isEpsFOSP_iff (mdp : MultiAgentCMDP n S A) (prob : SafeMARLProblem n S A
     (θ : GlobalParam Θ) (μ : EuclideanSpace ℝ (Fin n)) (eps : ℝ) :
     IsEpsFOSP mdp prob π ThetaSet μBar θ μ eps ↔
       θ ∈ ThetaSet ∧ μ ∈ dualBox n μBar ∧
-        stationarityGap mdp prob π ThetaSet μBar θ μ ≤ eps := Iff.rfl
+        stationarityGap mdp prob π ThetaSet μBar θ μ ≤ eps :=
+  by rw [isEpsFOSP_def mdp prob]
 
-/-- **Lemma C.6**: if `ThetaSet` is convex,
+/-- **Lemma F.6**: if `ThetaSet` is convex,
 `θStar ∈ ThetaSet`, `μStar ∈ dualBox n μBar` satisfies `μStar i < μBar` for all `i`, and
 `stationarityGap mdp prob π ThetaSet μBar θStar μStar = 0`, then `(θStar, μStar.ofLp)` is a
-first-order stationary point (`IsFOSP`) of `\label{eq:dec_prob}`. -/
+first-order stationary point (`IsFOSP`) of Eq. (5). -/
 theorem lemma_kkt_equivalence (mdp : MultiAgentCMDP n S A) (prob : SafeMARLProblem n S A)
     (π : ParamFactorizedPolicy Θ S A) {ThetaSet : Set (GlobalParam Θ)} {μBar : ℝ}
     (hconv : Convex ℝ ThetaSet) (_hμBar : 0 < μBar)
@@ -715,7 +720,7 @@ end StationarityMetricsAndKKTEquivalence
 
 section DualBoundedness
 
-/-- **Lemma C.3** (`\label{lemma:boundedness_dual}`, strong duality and boundedness of optimal
+/-- **Lemma F.3** (`app/appendix3.tex:76–92`, strong duality and boundedness of optimal
 dual multiplier in centralized general-utility RL): if `f, g : (S × A → ℝ) → ℝ` are concave on
 `Set.univ`, `closure (lam '' ThetaSet)` is convex, Slater's condition holds at `θTilde ∈ ThetaSet`
 with `0 < ξ ≤ g (lam θTilde)`, and `θStar ∈ ThetaSet` is constrained optimal, then there exists
@@ -867,7 +872,7 @@ private theorem continuous_localOccL2Norm {ι : Type*} [Fintype ι] :
   change Continuous fun v : ι → ℝ ↦ Real.sqrt (∑ p : ι, (v p) ^ 2)
   fun_prop
 
-/-- **Lemma C.5, Part I**: under `HasUtilityLipschitzGrad`, the
+/-- **Lemma F.5, Part I**: under `HasUtilityLipschitzGrad`, the
 Euclidean gradients $\nabla_{\lambda_i} f_i(\lambda_i)$ and $\nabla_{\lambda_i} g_i(\lambda_i)$
 are uniformly bounded in $\ell_2$-norm over the compact local occupancy sub-simplices
 $\mathcal{B}_i$. -/
@@ -1018,7 +1023,7 @@ theorem norm_gradient_constraintValue_le (mdp : MultiAgentCMDP n S A)
       (hMr i _ (localOccupancy_mem_localOccupancySubsimplex mdp _ i)))).trans_eq ?_
   field_simp [h1γ.ne']
 
-/-- **Lemma C.5, Part II**: under `HasUtilityLipschitzGrad`,
+/-- **Lemma F.5, Part II**: under `HasUtilityLipschitzGrad`,
 `HasBoundedScoreAndSmoothUtilities`, and $0 < \overline{\mu}$, both the Lagrangian and its
 primal gradient are uniformly bounded on $\Theta \times \mathcal{U}$, with explicit bounds
 $M_L = M_f + \overline{\mu} M_g$ and
@@ -1297,7 +1302,7 @@ theorem norm_gradient_lagrangian_sub_mu_le (mdp : MultiAgentCMDP n S A)
             _ = (M_r * M_π / (1 - mdp.discount) ^ 2) * ‖μ - μ'‖ := by
                 rw [hsq, div_self hn_real.ne', one_mul]
 
-/-- **Lemma C.5, Part III**: under `HasUtilityLipschitzGrad`,
+/-- **Lemma F.5, Part III**: under `HasUtilityLipschitzGrad`,
 `HasBoundedScoreAndSmoothUtilities`, $0 < \overline{\mu}$, and shadow-reward bound `M_r`,
 $\nabla_\theta \mathcal{L}(\theta, \mu)$ is Lipschitz with constants
 $L_{\theta\theta} \coloneqq (1 + \overline{\mu}) L_\theta$ in $\theta$ and
@@ -1408,5 +1413,9 @@ theorem lagrangian_smooth_ineq (mdp : MultiAgentCMDP n S A)
 end WithParamSpace
 
 end LagrangianPropertiesAndSmoothness
+
+attribute [nolint defsWithUnderscore] HasBoundedScoreAndSmoothUtilities HasDualInteriorBound
+  HasUtilityLipschitzGrad IsEpsFOSP IsFOSP dualBox dualStationarityMetric localOccL2Norm
+  primalStationarityMetric stationarityGap
 
 end Papers.arxiv_2305_17568

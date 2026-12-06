@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jan Krajíček, "Extended Nullstellensatz
-   proof systems", arXiv:2301.10617v1, https://arxiv.org/abs/2301.10617, DOI:
+   proof systems", arXiv:2301.10617v3, https://arxiv.org/abs/2301.10617, DOI:
    https://doi.org/10.1090/proc/16709. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 # Sections 1–2: Nullstellensatz, ENS, UENS, and Simulation
 
 This module formalizes Sections 1 and 2 of Jan Krajíček, *"Extended Nullstellensatz proof
-systems"* (`arXiv:2301.10617v1`).
+systems"* (`arXiv:2301.10617v3`).
 
 ## Main declarations
 
@@ -39,30 +39,30 @@ systems"* (`arXiv:2301.10617v1`).
   polynomials and `ENS` refutations by `UENS` refutations of the same accuracy.
 - `Papers.arxiv_2301_10617.errata_1_unstructured_generator_typo`,
   `Papers.arxiv_2301_10617.errata_ens_to_uens_hcard_obstruction`: compiling counterexamples
-  for the line 339 generator typo and the $|\mathcal{E}| < e^{h/p}$ size requirement in
-  Corollary `\label{21.1.23a}`.
+  for the earlier-draft generator typo in Lemma 2.5 and the $|\mathcal{E}| < e^{h/p}$ size
+  requirement in Corollary 2.6.
 
 ## Source correspondence
 
-- `main.tex` (Section 1, Eq. `\label{e2}`):
+- `main.tex` (Section 1, Eq. (2)):
   `PolyFamilyBounds`, `ns_soundness`, `ns_degree_mono`.
-- `main.tex` (Section 2, Lemma `\label{25.1.23a}`,
-  `disj`, Lemma `\label{15.1.23c}`):
+- `main.tex` (Section 2, Lemma 2.2, `disj`, Lemma 2.4):
   `ens_soundness`, `disj_eval_all_zero`, `disj_eval_some_nonzero`, `disj_totalDegree_le`,
   `uens_soundness`.
-- `main.tex` (Lemma `\label{15.1.23b}`,
-  Corollary `\label{21.1.23a}`):
+- `main.tex` (Lemma 2.5, Corollary 2.6):
   `companionToUnstructured`, `companion_to_unstructured_simulation`, `ens_to_uens_simulation`.
 
 ## Formalization Notes
 
-- **Errata 1** (`main.tex`, Lemma `\label{15.1.23b}`, line 339): prints $E_{i, \overline{g}}$
-  instead of $E'_{i, \overline{g}}$ in the generating set (`errata_1_unstructured_generator_typo`).
-- **Corollary `\label{21.1.23a}`** (`main.tex`, lines 347–351): fixed-accuracy simulation into
+- **Lemma 2.5 generator substitution** (`main.tex:345–353`, earlier draft): an earlier draft
+  printed $E_{i, \overline{g}}$ instead of $E'_{i, \overline{g}}$ in the generating set
+  (`errata_1_unstructured_generator_typo`; corrected to $E'_{i, \overline{g}}$ at
+  `main.tex:350` in `v3`).
+- **Corollary 2.6** (`main.tex:358–362`): fixed-accuracy simulation into
   `UENS` requires $|\mathcal{E}| < e^{h/p}$ (`errata_ens_to_uens_hcard_obstruction`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2301_10617
 
@@ -70,9 +70,10 @@ open ProofComplexity
 
 section PolynomialGrowthAndNS
 
-/-- Polynomial size, variable-count, and degree growth bounds (Eq. `\label{e2}`):
+/-- Polynomial size, variable-count, and degree growth bounds (Eq. (2)):
 $|\mathcal{F}_n| \le n^c$, $|Var(\mathcal{F}_n)| \le n^c$, and $\max_{f \in \mathcal{F}_n} \deg(f)
 \le c$. -/
+@[expose, nolint defsWithUnderscore]
 def PolyFamilyBounds (c n N : ℕ) {p : ℕ} {σ : Type*} [Fintype σ]
     (F : Finset (MvPolynomial σ (ZMod p))) : Prop :=
   F.card ≤ n ^ c ∧ Fintype.card σ ≤ N ∧ N ≤ n ^ c ∧ ∀ f ∈ F, f.totalDegree ≤ c
@@ -101,7 +102,7 @@ end PolynomialGrowthAndNS
 
 section ENSandUENS
 
-/-- Lemma `\label{25.1.23a}`: if `F` admits a stratified `ENSRefutation` of any level $\ell \ge 1$
+/-- Lemma 2.2: if `F` admits a stratified `ENSRefutation` of any level $\ell \ge 1$
 and accuracy $h \ge 1$ over $\mathbb{F}_p$, then `F` is unsolvable. -/
 theorem ens_soundness {p : ℕ} [Fact p.Prime] {σ τ : Type*}
     {F : Finset (MvPolynomial σ (ZMod p))} (pf : ENSRefutation p τ F) : IsUnsolvable F :=
@@ -131,7 +132,7 @@ theorem disj_totalDegree_le {p m h : ℕ} {σ τ : Type*}
     (disjPoly g r).totalDegree ≤ h * (1 + Finset.univ.sup fun j ↦ (g j).totalDegree) :=
   totalDegree_disjPoly_le g r
 
-/-- Lemma `\label{15.1.23c}`: if $h \ge 1$ and $\mathcal{E}$ is a set of unstructured extension
+/-- Lemma 2.4: if $h \ge 1$ and $\mathcal{E}$ is a set of unstructured extension
 polynomials of accuracy $h$ with $|\mathcal{E}| < e^{h/p}$ such that $\mathcal{F} \cup
 \mathcal{E} \cup \mathcal{R}(\mathcal{E})$ has an NS-refutation, then $\mathcal{F}$ is
 unsolvable. -/
@@ -506,7 +507,8 @@ section SimulationAndCorollary
 
 /-- Unstructured extension polynomial $E'_{i, \overline{g}} := \prod_{u < h}
 (g_i^{p-2}(1 - \sum_{j \ne i} r_{u, j} g_j) - r_{u, i})$ simulating the companion extension
-polynomial $E_{i, \overline{g}}$ of accuracy `h` (Lemma `\label{15.1.23b}`). -/
+polynomial $E_{i, \overline{g}}$ of accuracy `h` (Lemma 2.5). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def companionToUnstructured {p m h : ℕ} [Fact p.Prime] {σ τ : Type*}
     (g : Fin m → MvPolynomial (σ ⊕ τ) (ZMod p)) (r : Fin h → Fin m → τ)
     (hr_inj : Function.Injective2 r) (hr_fresh : ∀ u j k, Sum.inr (r u j) ∉ (g k).vars)
@@ -528,7 +530,7 @@ noncomputable def companionToUnstructured {p m h : ℕ} [Fact p.Prime] {σ τ : 
           exact (Finset.ne_of_mem_erase hj_mem) hX.2.symm
         · exact hr_fresh u i j hgj
 
-/-- Lemma `\label{15.1.23b}` (`[BIKPRS, Thm. 6.14(1)]`): for every companion extension polynomial
+/-- Lemma 2.5 (`[BIKPRS, Thm. 6.14(1)]`): for every companion extension polynomial
 $E_{i, \overline{g}}$ of accuracy $h \ge 1$, the unstructured extension polynomial
 $E'_{i, \overline{g}} = \mathrm{companionToUnstructured}$ of the same accuracy expresses
 $E_{i, \overline{g}}$ in $\mathbb{F}_p[\overline{x}, \overline{r}]$ as a polynomial linear
@@ -780,13 +782,14 @@ private structure ActiveDecomp (p : ℕ) (σ τ : Type*)
   deg_x : ∀ x ∈ S_x, (cx x * booleanAxiom (Sum.inl x)).totalDegree ≤ bound
   deg_r : ∀ z ∈ S_r, (cr z * fieldAxiom p (Sum.inr z)).totalDegree ≤ bound
 
-/-- Corollary `\label{21.1.23a}`: if a system `F` containing the Boolean axioms $x^2 - x$
+/-- Corollary 2.6: if a system `F` containing the Boolean axioms $x^2 - x$
 admits an `ENSRefutation` $(h, \mathcal{E}, L)$ of degree $d$ whose extension set size
 $S := |\mathcal{E}|$ satisfies $S < e^{h / p}$ (`hcard_lt`), then `F` admits a `UENSRefutation`
 $(h, \mathcal{E}', L')$ of the **same** accuracy $h$ and degree $O(p d)$
 (specifically $\le (p + 3) d$). The extra size condition $S < e^{h / p}$ is necessary at fixed
-accuracy $h$ because the `UENS` definition (`main.tex:328`) requires $|\mathcal{E}'| < e^{h / p}$;
-see `errata_ens_to_uens_hcard_obstruction` and `errata_ens_to_uens_requires_card_bound`. -/
+accuracy $h$ because the `UENS` definition (`main.tex:337–341`) requires
+$|\mathcal{E}'| < e^{h / p}$; see `errata_ens_to_uens_hcard_obstruction` and
+`errata_ens_to_uens_requires_card_bound`. -/
 theorem ens_to_uens_simulation {p : ℕ} [Fact p.Prime] {σ τ : Type*}
     {F : Finset (MvPolynomial σ (ZMod p))} (hbool : HasBooleanAxioms F)
     (pf : ENSRefutation p τ F)
@@ -1133,8 +1136,9 @@ end SimulationAndCorollary
 
 section ErrataCounterexample
 
-/-- Compiling counterexample for Errata 1 (`arXiv:2301.10617v1`, Section 2, Lemma 2.5, line 339):
-the source prints the generating set as "$E_{i,\overline{g}}$, $x^2 - x$ for all $x$ and
+/-- Compiling counterexample for the earlier-draft generator typo (`arXiv:2301.10617v3`,
+Section 2, Lemma 2.5, `main.tex:345–353`; corrected in `v3` at `main.tex:350`):
+an earlier draft printed the generating set as "$E_{i,\overline{g}}$, $x^2 - x$ for all $x$ and
 $r^p - r$ for all $r$" (writing $E_{i,\overline{g}}$ instead of $E'_{i,\overline{g}}$). For
 $p = 2$, $h = 1$, $m = 1$, $g_0 = x$, and $E_{0,g} = x(1 - r x)$, the unstructured polynomial
 $E'_{0,g} = 1 - r$ evaluates to $1$ at $(x, r) = (0, 0)$, whereas $E_{0,g}$, $x^2 - x$, and
@@ -1158,7 +1162,7 @@ theorem errata_1_unstructured_generator_typo :
   rw [UnstructuredExtPoly.poly_def]
   simp [companionExtPoly_def, booleanAxiom_def, fieldAxiom_def, v, g, r]
 
-/-- Errata witness for Corollary `\label{21.1.23a}` (`arXiv:2301.10617v1`, lines 347–351):
+/-- Witness for Corollary 2.6 (`arXiv:2301.10617v3`, `main.tex:358–362`):
 fixed-accuracy `UENS` simulation requires $|\mathcal{E}| < e^{h / p}$ (`hcard_lt`). For
 $p = 2$, $F = \{x_0^2 - x_0, 1\}$, there exists an `ENS`-refutation `pf` with `pf.accuracy = 1`,
 `pf.degree = 0`, `pf.extCard = 2`, and $e^{1 / 2} \le |\mathcal{E}|$, whereas every

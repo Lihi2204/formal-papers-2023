@@ -85,6 +85,7 @@ variable {E ι : Type*} [NormedAddCommGroup E]
 
 /-- A point `A₀` is a weighted Fermat point for anchor points `A` indexed by `s` with weights `b`
 if it globally minimizes the pulley potential `pulleyPotential s b A`. -/
+@[nolint defsWithUnderscore]
 def IsWeightedFermatPoint (s : Finset ι) (b : ι → ℝ) (A : ι → E) (A₀ : E) : Prop :=
   IsMinOn (pulleyPotential s b A) Set.univ A₀
 
@@ -457,6 +458,7 @@ theorem weightedFermat_R3_char {m : ℕ} {b : Fin m → ℝ}
 
 /-- Vertices of a regular tetrahedron centered at the origin in `ℝ³`:
 `(1, 1, 1)`, `(1, -1, -1)`, `(-1, 1, -1)`, and `(-1, -1, 1)`. -/
+@[nolint defsWithUnderscore]
 def regularTetrahedronVertex : Fin 4 → EuclideanSpace ℝ (Fin 3)
   | 0 => !₂[1, 1, 1]
   | 1 => !₂[1, -1, -1]

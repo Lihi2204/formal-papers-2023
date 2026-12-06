@@ -10,6 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
+public import Papers.arxiv_2308_04165.CoffeyJohnstonConditional
 public import Papers.arxiv_2308_04165.MomentHelpers
 
 import PaperLib.Analysis.SpecialFunctions.Hypergeometric.Balanced
@@ -19,7 +20,8 @@ import PaperLib.Analysis.SpecialFunctions.Hypergeometric.Balanced
 
 Parameter-shift identities (`+1, +4, +4`, `+2, +8, +8`, `+3, +12, +12`, `-1, -4, -4`) for the
 Coffey–Johnston Gamma prefactor, positivity and real-part extraction lemmas for real parameters,
-and factored offset summation helpers used by the Section 3 moment lemmas and inclusion theorems.
+and factored offset summation helpers (both unconditional `tsum` and conditional `Filter.limUnder`
+on `-1 < Re(c - 2a - b)`) used by the Section 3 moment lemmas and inclusion theorems.
 
 ## Main declarations
 
@@ -29,11 +31,13 @@ and factored offset summation helpers used by the Section 3 moment lemmas and in
 * `coffeyJohnstonTerm_im_eq_zero`, `coffeyJohnston_tsum_im_eq_zero`,
   `coffeyJohnston_tsum_re_eq`, `coffeyJohnston_tsum_re_pos_of_nonneg`.
 * `coffeyJohnston_tsum_offset_re_eq`, `coffeyJohnston_tsum_shift_re_eq`.
+* `coffeyJohnston_lim_im_eq_zero`, `coffeyJohnston_lim_re_eq`,
+  `coffeyJohnston_lim_offset_im_eq_zero`, `coffeyJohnston_lim_offset_re_eq`.
 
 ## Source correspondence
 
 * `main.tex` (`arXiv:2308.04165v1`, `2023-08-08`), Section 3.2
-  (`L856-L906`, `\label{chp5lem3eqn1}`).
+  (`L856-L906`, `chp5lem3eqn1`).
 -/
 
 public section
@@ -43,7 +47,7 @@ noncomputable section
 namespace Papers.arxiv_2308_04165
 
 open Complex Filter Polynomial
-open scoped Nat
+open scoped Nat Topology
 
 private lemma ne_neg_natCast_of_re_pos' {w : ℂ} (hw : 0 < w.re) (k : ℕ) : w ≠ -(k : ℂ) := by
   intro h
@@ -347,6 +351,106 @@ theorem coffeyJohnston_tsum_shift_re_eq {a b c : ℝ} (hb : 0 < b) (hcab : 1 < c
     show ((a : ℂ) / ((c : ℂ) - (a : ℂ) - (b : ℂ) - 1)) =
       ((a / (c - a - b - 1) : ℝ) : ℂ) by push_cast; rfl,
     Complex.re_ofReal_mul, hre_s]
+
+private lemma tendsto_coffeyJohnstonTermCut_ofReal {a b c : ℝ} (hb : 0 < b) (hcb : 0 < c - b)
+    (hcab : 0 < c - a - b) (hc2ab : -1 < c - 2 * a - b) :
+    Tendsto
+      (fun N : ℕ ↦ ∑ n ∈ Finset.range N, coffeyJohnstonTermCut (a : ℂ) (b : ℂ) (c : ℂ) n)
+      atTop
+      (𝓝 ((coffeyJohnstonPrefactor (a : ℂ) (b : ℂ) (c : ℂ))⁻¹ *
+        seriesFiveFour (a : ℂ) (b : ℂ) (c : ℂ) 1)) := by
+  have hb' : 0 < (b : ℂ).re := by simpa using hb
+  have hcb' : 0 < ((c : ℂ) - (b : ℂ)).re := by simpa [sub_re] using hcb
+  have hcab' : 0 < ((c : ℂ) - (a : ℂ) - (b : ℂ)).re := by simpa [sub_re] using hcab
+  have hc2ab' : -1 < ((c : ℂ) - 2 * (a : ℂ) - (b : ℂ)).re := by
+    simp only [sub_re, mul_re, re_ofNat, im_ofNat, ofReal_re, ofReal_im, mul_zero, sub_zero]
+    exact hc2ab
+  have hc_re : 0 < (c : ℂ).re := by
+    have : 0 < c := by linarith
+    simpa using this
+  have hpre_ne : coffeyJohnstonPrefactor (a : ℂ) (b : ℂ) (c : ℂ) ≠ 0 := by
+    rw [coffeyJohnstonPrefactor_eq]
+    exact div_ne_zero
+      (mul_ne_zero (gamma_ne_zero_of_re_pos' hc_re) (gamma_ne_zero_of_re_pos' hcab'))
+      (mul_ne_zero (gamma_ne_zero_of_re_pos' hb') (gamma_ne_zero_of_re_pos' hcb'))
+  have ht := (tendsto_sum_coffeyJohnstonTermCut hb' hcb' hcab' hc2ab').const_mul
+    (coffeyJohnstonPrefactor (a : ℂ) (b : ℂ) (c : ℂ))⁻¹
+  refine ht.congr fun N ↦ ?_
+  rw [Finset.mul_sum]
+  exact Finset.sum_congr rfl fun n _ ↦ inv_mul_cancel_left₀ hpre_ne _
+
+/-- Imaginary part of the conditional Coffey–Johnston partial-sum limit vanishes for real
+parameters (`0 < b`, `0 < c - b`, `0 < c - a - b`, `-1 < c - 2 * a - b`). -/
+theorem coffeyJohnston_lim_im_eq_zero {a b c : ℝ} (hb : 0 < b) (hcb : 0 < c - b)
+    (hcab : 0 < c - a - b) (hc2ab : -1 < c - 2 * a - b) :
+    (Filter.limUnder atTop
+      (fun N : ℕ ↦
+        ∑ n ∈ Finset.range N, coffeyJohnstonTermCut (a : ℂ) (b : ℂ) (c : ℂ) n)).im = 0 := by
+  have ht := tendsto_coffeyJohnstonTermCut_ofReal hb hcb hcab hc2ab
+  have him_seq := Complex.continuous_im.continuousAt.tendsto.comp ht
+  have him_zero : (fun N : ℕ ↦
+      (∑ n ∈ Finset.range N, coffeyJohnstonTermCut (a : ℂ) (b : ℂ) (c : ℂ) n).im) =
+      fun _ ↦ (0 : ℝ) := by
+    ext N
+    rw [Complex.im_sum]
+    exact Finset.sum_eq_zero fun n _ ↦ coffeyJohnstonTermCut_im_eq_zero hb hcab n
+  dsimp only [Function.comp_def] at him_seq
+  rw [him_zero] at him_seq
+  rw [ht.limUnder_eq]
+  exact tendsto_nhds_unique him_seq tendsto_const_nhds
+
+/-- Interchange of `.re` and `Filter.limUnder` for real-parameter `coffeyJohnstonTermCut` partial
+sums on `-1 < c - 2 * a - b`. -/
+theorem coffeyJohnston_lim_re_eq {a b c : ℝ} (hb : 0 < b) (hcb : 0 < c - b)
+    (hcab : 0 < c - a - b) (hc2ab : -1 < c - 2 * a - b) :
+    (Filter.limUnder atTop
+      (fun N : ℕ ↦
+        ∑ n ∈ Finset.range N, coffeyJohnstonTermCut (a : ℂ) (b : ℂ) (c : ℂ) n)).re =
+      Filter.limUnder atTop
+        (fun N : ℕ ↦
+          ∑ n ∈ Finset.range N, (coffeyJohnstonTermCut (a : ℂ) (b : ℂ) (c : ℂ) n).re) := by
+  have ht := tendsto_coffeyJohnstonTermCut_ofReal hb hcb hcab hc2ab
+  have hre := Complex.continuous_re.continuousAt.tendsto.comp ht
+  have hre' : Tendsto
+      (fun N : ℕ ↦
+        ∑ n ∈ Finset.range N, (coffeyJohnstonTermCut (a : ℂ) (b : ℂ) (c : ℂ) n).re)
+      atTop
+      (𝓝 ((Filter.limUnder atTop
+        (fun N : ℕ ↦
+          ∑ n ∈ Finset.range N, coffeyJohnstonTermCut (a : ℂ) (b : ℂ) (c : ℂ) n)).re)) := by
+    rw [ht.limUnder_eq]
+    refine hre.congr fun N ↦ ?_
+    exact Complex.re_sum _ _
+  exact hre'.limUnder_eq.symm
+
+/-- Shifted-parameter `.im = 0` for conditional real `coffeyJohnstonTermCut` partial-sum limits.
+-/
+theorem coffeyJohnston_lim_offset_im_eq_zero {a b c da db dc : ℝ} (hb : 0 < b + db)
+    (hcb : 0 < (c + dc) - (b + db)) (hcab : 0 < (c + dc) - (a + da) - (b + db))
+    (hc2ab : -1 < (c + dc) - 2 * (a + da) - (b + db)) :
+    (Filter.limUnder atTop
+      (fun N : ℕ ↦
+        ∑ n ∈ Finset.range N,
+          coffeyJohnstonTermCut ((a : ℂ) + (da : ℂ)) ((b : ℂ) + (db : ℂ))
+            ((c : ℂ) + (dc : ℂ)) n)).im = 0 := by
+  simpa only [← ofReal_add] using coffeyJohnston_lim_im_eq_zero hb hcb hcab hc2ab
+
+/-- Shifted-parameter `.re` / `Filter.limUnder` interchange for real `coffeyJohnstonTermCut`
+partial sums on `-1 < (c + dc) - 2 * (a + da) - (b + db)`. -/
+theorem coffeyJohnston_lim_offset_re_eq {a b c da db dc : ℝ} (hb : 0 < b + db)
+    (hcb : 0 < (c + dc) - (b + db)) (hcab : 0 < (c + dc) - (a + da) - (b + db))
+    (hc2ab : -1 < (c + dc) - 2 * (a + da) - (b + db)) :
+    (Filter.limUnder atTop
+      (fun N : ℕ ↦
+        ∑ n ∈ Finset.range N,
+          coffeyJohnstonTermCut ((a : ℂ) + (da : ℂ)) ((b : ℂ) + (db : ℂ))
+            ((c : ℂ) + (dc : ℂ)) n)).re =
+      Filter.limUnder atTop
+        (fun N : ℕ ↦
+          ∑ n ∈ Finset.range N,
+            (coffeyJohnstonTermCut ((a : ℂ) + (da : ℂ)) ((b : ℂ) + (db : ℂ))
+              ((c : ℂ) + (dc : ℂ)) n).re) := by
+  simpa only [← ofReal_add] using coffeyJohnston_lim_re_eq hb hcb hcab hc2ab
 
 end Papers.arxiv_2308_04165
 

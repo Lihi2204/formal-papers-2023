@@ -11,8 +11,9 @@ module
    original authors is implied. See README.md.
 -/
 
-public import Mathlib.Algebra.Group.TypeTags.Finite
 public import Mathlib.Data.ZMod.Basic
+public import PaperLib.Algebra.HopfAlgebra.PentagonEquation.Basic
+public import PaperLib.Algebra.HopfAlgebra.PentagonEquation.Group
 public import PaperLib.GroupTheory.Semigroup.InverseStructure
 public import PaperLib.GroupTheory.Semigroup.Stability
 
@@ -21,13 +22,29 @@ public import PaperLib.GroupTheory.Semigroup.Stability
 
 This module sets up the foundational infrastructure for `arXiv:2301.09944v1` (Mazzotta,
 Pérez-Calabuig, and Stefanelli, *Set-theoretical solutions of the pentagon equation on Clifford
-semigroups*, Introduction and Section 1):
+semigroups*, Introduction and Section 1), building directly on
+`PaperLib.Algebra.HopfAlgebra.PentagonEquation.Basic` and
+`PaperLib.Algebra.HopfAlgebra.PentagonEquation.Group` (together with
+`PaperLib.Algebra.YangBaxter.Pentagon` and `PaperLib.Algebra.YangBaxter.SetTheoretic`):
 
-1. **Set-theoretic and linear pentagon equations**: the linear pentagon equation, the
-   set-theoretic pentagon equation, finite-set function-space linearization, semigroup
-   decomposition `(P1)`–`(P2)`, solution isomorphisms, Militaru's commuting-idempotents and
-   idempotent-endomorphism families, and commutative/cocommutative solutions
-   (`YangBaxter.IsCommutative`, `YangBaxter.IsCocommutative`).
+1. **Set-theoretic and linear pentagon equations**: the linear pentagon equation
+   (`YangBaxter.IsLinearPentagon`), the set-theoretic pentagon equation
+   (`YangBaxter.IsPentagonSolution`), Kashaev–Sergeev finite-set function-space dual linearization
+   (`YangBaxter.kashaevSergeevOp`, `PaperLib.PentagonEquation.funTensorThreeEquiv`,
+   `YangBaxter.IsPentagonSolution.isLinearPentagon_kashaevSergeevOp`), semigroup decomposition
+   `(P1)`–`(P2)` (`YangBaxter.pentagonMap`, `PaperLib.PentagonEquation.ofMulTheta`,
+   `YangBaxter.IsPentagonTheta`, `YangBaxter.isPentagonSolution_pentagonMap_iff`), solution
+   isomorphisms (`YangBaxter.SolEquiv`, `PaperLib.PentagonEquation.ArePentagonIsomorphic`,
+   `YangBaxter.IsPentagonThetaIso`, `PaperLib.PentagonEquation.AreSemigroupPentagonIsomorphic`),
+   Militaru's commuting-idempotents (`PaperLib.PentagonEquation.commutingIdempotents`,
+   `PaperLib.PentagonEquation.isPentagonSolution_commutingIdempotents`) and idempotent-endomorphism
+   (`PaperLib.PentagonEquation.ofIdempotentEnd`,
+   `PaperLib.PentagonEquation.isPentagonTheta_ofIdempotentEnd`) families, Catino–Mazzotta–Miccoli
+   group solutions (`YangBaxter.groupTheta`, `YangBaxter.thetaOneKer`,
+   `PaperLib.PentagonEquation.groupPentagonEquivNormalTransversal`), and commutative/cocommutative
+   solutions (`YangBaxter.IsCommutative`, `YangBaxter.IsCocommutative`,
+   `YangBaxter.IsPentagonSolution.isCommutative_of_involutive`,
+   `YangBaxter.IsPentagonSolution.isCocommutative_of_involutive`).
 2. **Clifford natural preorder and equivalence**: on any inverse semigroup `S`, the preorder
    `cliffordLE a b` ($a a^* \le b b^*$ in `Semigroup.IdempotentPoset S`), its antisymmetric
    equivalence `Semigroup.GreenR`, the product characterization `cliffordLE_iff_exists_mul`, and
@@ -40,7 +57,7 @@ semigroups*, Introduction and Section 1):
 4. **Canonical solutions on Clifford semigroups**: the idempotent-part
    solution $\mathcal{F}(a, b) = (a b, b b^*)$ (`cliffordIdemTheta`) and constant idempotent
    solution $\mathcal{E}(a, b) = (a b, e)$ (`cliffordConstTheta`), alongside the identity solution
-   $\mathcal{I}(a, b) = (a b, b)$ (`PentagonEquation.idTheta`).
+   $\mathcal{I}(a, b) = (a b, b)$ (`PaperLib.PentagonEquation.idTheta`).
 5. **Canonical 3-element commutative Clifford monoid**: `ThreeElemClifford` ($\{1, a, b\}$
    with $a^2 = b^2 = a$ and $a b = b$), constructed via `Semigroup.StrongSemilattice` over `Bool`.
 
@@ -54,10 +71,19 @@ semigroups*, Introduction and Section 1):
 - `greenH_idempotent_iff`, `toMaximalSubgroup`, `iUnion_greenH_eq_univ`, `disjoint_greenH_of_ne`,
   `existsUnique_idempotent_greenH`, `connectingHom`, `connectingHom_refl`, `connectingHom_comp`,
   `mul_eq_connectingHom_mul`: Clifford's structure theorem.
-- `areSemigroupPentagonIsomorphic_iff_exists_mulEquiv_prod_map`, `cliffordIdemEnd`,
-  `cliffordIdemEnd_idem`, `cliffordIdemTheta`, `isSemigroupPentagon_cliffordIdemTheta`,
-  `cliffordConstEnd`, `cliffordConstTheta`, `isSemigroupPentagon_cliffordConstTheta`: canonical
-  Clifford solutions.
+- `areSemigroupPentagonIsomorphic_iff_exists_mulEquiv_prod_map`,
+  `isSemigroupPentagonIso_iff_prod_map`, `IsSemigroupPentagonIso.isSemigroupPentagon_iff`,
+  `isSemigroupPentagon_idTheta`, `isSemigroupPentagon_ofIdempotentEnd`,
+  `isCommutative_ofSemigroup_iff`, `isCocommutative_ofSemigroup_iff`,
+  `isCocommutative_ofSemigroup_idTheta`, `IsSemigroupPentagon.theta_star_self`,
+  `IsSemigroupPentagon.theta_star_mul_self_eq`,
+  `IsSemigroupPentagon.theta_star_mul_self_mem_idempotents`,
+  `IsSemigroupPentagon.theta_mul_star_self_eq_comp`, `IsSemigroupPentagon.theta_one`,
+  `IsSemigroupPentagon.theta_mul_mem_groupKernel`, `isSemigroupPentagon_ofGroupTransversal`,
+  `isSemigroupPentagon_zmod4`, `groupKernel_zmod4`: preserved `PaperLib` pentagon bridges.
+- `cliffordIdemEnd`, `cliffordIdemEnd_idem`, `cliffordIdemTheta`,
+  `isSemigroupPentagon_cliffordIdemTheta`, `cliffordConstEnd`, `cliffordConstTheta`,
+  `isSemigroupPentagon_cliffordConstTheta`: canonical Clifford solutions.
 - `threeElemFiber`, `threeElemBundle`, `ThreeElemClifford`, `instCommMonoidThreeElemClifford`,
   `isCliffordSemigroup_threeElemClifford`, `threeOne`, `threeA`, `threeB`,
   `threeElemClifford_cases`, `idempotents_threeElemClifford`: canonical 3-element commutative
@@ -66,382 +92,54 @@ semigroups*, Introduction and Section 1):
 ## Source correspondence
 
 References labels in `main.tex` (`arXiv:2301.09944v1`):
-- Introduction, : `PentagonEquation.IsLinearPentagon`.
-- Introduction, : `PentagonEquation.IsPentagonSolution`.
-- Introduction, finite-set function-space linearization:
-  `PentagonEquation.piTensorPiLinearEquiv`, `PentagonEquation.dualLinearPentagon`,
-  `PentagonEquation.isLinearPentagon_dualLinearPentagon`.
-- Section 1.1, : `cliffordLE`, `cliffordLE_and_cliffordLE_iff_greenR`,
+- Introduction, Eq. (`vec_equa`): `YangBaxter.IsLinearPentagon`.
+- Introduction, Eq. (`set_equa`): `YangBaxter.IsPentagonSolution`.
+- Introduction, finite-set function-space dual linearization:
+  `YangBaxter.pullbackMap`, `YangBaxter.funTensorEquiv`, `YangBaxter.kashaevSergeevOp`,
+  `PaperLib.PentagonEquation.funTensorThreeEquiv`,
+  `YangBaxter.IsPentagonSolution.isLinearPentagon_kashaevSergeevOp`,
+  `YangBaxter.isLinearPentagon_kashaevSergeevOp_iff`.
+- Section 1.1, Eq. (`leq-prod`): `cliffordLE`, `cliffordLE_and_cliffordLE_iff_greenR`,
   `cliffordLE_iff_exists_mul`, `cliffordLE_of_greenH`.
-- Section 1.1,  and converse remark:
+- Section 1.1, Theorem 1 and converse remark:
   `iUnion_greenH_eq_univ`, `disjoint_greenH_of_ne`, `existsUnique_idempotent_greenH`,
   `connectingHom`, `connectingHom_refl`, `connectingHom_comp`, `mul_eq_connectingHom_mul`,
   `mul_idempotent_of_cliffordLE`, `Semigroup.StrongSemilattice.isCliffordSemigroup_of_group`.
-- Section 1.2, , : `PentagonEquation.IsSemigroupPentagon`,
-  `PentagonEquation.isPentagonSolution_ofSemigroup_iff`.
-- Section 1.2, Definition 2: `PentagonEquation.IsSemigroupPentagonIso`,
-  `PentagonEquation.AreSemigroupPentagonIsomorphic`,
+- Section 1.2, Eqs. (`P1`)–(`P2`): `YangBaxter.pentagonMap`, `PaperLib.PentagonEquation.ofMulTheta`,
+  `YangBaxter.IsPentagonTheta`, `YangBaxter.isPentagonSolution_pentagonMap_iff`,
+  `YangBaxter.isPentagonSolution_iff_assoc_and_theta`,
+  `PaperLib.PentagonEquation.isPentagonSolution_ofMulTheta_iff`.
+- Section 1.2, Definition 2: `YangBaxter.SolEquiv`,
+  `PaperLib.PentagonEquation.ArePentagonIsomorphic`, `YangBaxter.IsPentagonThetaIso`,
+  `PaperLib.PentagonEquation.AreSemigroupPentagonIsomorphic`,
   `areSemigroupPentagonIsomorphic_iff_exists_mulEquiv_prod_map`.
 - Section 1.2, Examples 1:
-  `PentagonEquation.isPentagonSolution_commutingIdempotents`,
-  `PentagonEquation.isSemigroupPentagon_ofIdempotentEnd`.
-- Section 1.2, : `PentagonEquation.idTheta`,
-  `PentagonEquation.isSemigroupPentagon_idTheta`, `cliffordIdemEnd`, `cliffordIdemTheta`,
+  `PaperLib.PentagonEquation.commutingIdempotents`,
+  `PaperLib.PentagonEquation.isPentagonSolution_commutingIdempotents`,
+  `PaperLib.PentagonEquation.isCommutative_commutingIdempotents`,
+  `PaperLib.PentagonEquation.isCocommutative_commutingIdempotents`,
+  `PaperLib.PentagonEquation.ofIdempotentEnd`,
+  `PaperLib.PentagonEquation.isPentagonTheta_ofIdempotentEnd`.
+- Section 1.2, Eq. (`solu_Clifford`): `PaperLib.PentagonEquation.idTheta`,
+  `PaperLib.PentagonEquation.isPentagonTheta_idTheta`, `cliffordIdemEnd`, `cliffordIdemTheta`,
   `isSemigroupPentagon_cliffordIdemTheta`, `cliffordConstEnd`, `cliffordConstTheta`,
   `isSemigroupPentagon_cliffordConstTheta`.
-- Section 1.2, Definition 3: `YangBaxter.IsCommutative`, `YangBaxter.IsCocommutative`.
+- Section 1.2, Definition 3 and involutive remark: `YangBaxter.IsCommutative`,
+  `YangBaxter.IsCocommutative`, `YangBaxter.isCommutative_pentagonMap_iff`,
+  `YangBaxter.isCocommutative_pentagonMap_iff`,
+  `YangBaxter.IsPentagonSolution.isCommutative_of_involutive`,
+  `YangBaxter.IsPentagonSolution.isCocommutative_of_involutive`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
-
-namespace YangBaxter
-
-/-- A map `s : X × X → X × X` is *commutative* if $s_{12} \circ s_{13} = s_{13} \circ s_{12}$
-on `X × X × X`. -/
-def IsCommutative {X : Type*} (s : X × X → X × X) : Prop :=
-  ∀ a b c : X,
-    (let p := s (a, c); let q := s (p.1, b); (q.1, q.2, p.2)) =
-      (let p := s (a, b); let q := s (p.1, c); (q.1, p.2, q.2))
-
-/-- A map `s : X × X → X × X` is *cocommutative* if $s_{13} \circ s_{23} = s_{23} \circ s_{13}$
-on `X × X × X`. -/
-def IsCocommutative {X : Type*} (s : X × X → X × X) : Prop :=
-  ∀ a b c : X,
-    (let p := s (b, c); let q := s (a, p.2); (q.1, p.1, q.2)) =
-      (let p := s (a, c); let q := s (b, p.2); (p.1, q.1, q.2))
-
-end YangBaxter
-
-namespace PentagonEquation
-
-/-- Semigroup map $s_\theta(a, b) = (a b, \theta_a(b))$ on `S × S`. -/
-def ofSemigroup {S : Type*} [Mul S] (θ : S → S → S) : S × S → S × S :=
-  fun p ↦ (p.1 * p.2, θ p.1 p.2)
-
-/-- Evaluation of `ofSemigroup`. -/
-@[simp, grind =]
-lemma ofSemigroup_apply {S : Type*} [Mul S] (θ : S → S → S) (a b : S) :
-    ofSemigroup θ (a, b) = (a * b, θ a b) := rfl
-
-/-- A family `θ : S → S → S` on a semigroup `S` satisfies the semigroup pentagon identities
-`(P1)` $\theta_a(b) \theta_{a b}(c) = \theta_a(b c)$ and
-`(P2)` $\theta_{\theta_a(b)}(\theta_{a b}(c)) = \theta_b(c)$. -/
-def IsSemigroupPentagon {S : Type*} [Semigroup S] (θ : S → S → S) : Prop :=
-  (∀ a b c : S, θ a b * θ (a * b) c = θ a (b * c)) ∧
-    (∀ a b c : S, θ (θ a b) (θ (a * b) c) = θ b c)
-
-lemma IsSemigroupPentagon.theta_mul {S : Type*} [Semigroup S] {θ : S → S → S}
-    (hθ : IsSemigroupPentagon θ) (a b c : S) :
-    θ a b * θ (a * b) c = θ a (b * c) := hθ.1 a b c
-
-lemma IsSemigroupPentagon.theta_theta {S : Type*} [Semigroup S] {θ : S → S → S}
-    (hθ : IsSemigroupPentagon θ) (a b c : S) :
-    θ (θ a b) (θ (a * b) c) = θ b c := hθ.2 a b c
-
-/-- Semigroup pentagon isomorphism witnessed by a multiplicative equivalence `ψ : S ≃* T`. -/
-def IsSemigroupPentagonIso {S T : Type*} [Semigroup S] [Semigroup T]
-    (ψ : S ≃* T) (θ : S → S → S) (η : T → T → T) : Prop :=
-  ∀ a b : S, ψ (θ a b) = η (ψ a) (ψ b)
-
-lemma isSemigroupPentagonIso_iff {S T : Type*} [Semigroup S] [Semigroup T]
-    (ψ : S ≃* T) (θ : S → S → S) (η : T → T → T) :
-    IsSemigroupPentagonIso ψ θ η ↔ ∀ a b : S, ψ (θ a b) = η (ψ a) (ψ b) := Iff.rfl
-
-theorem isSemigroupPentagonIso_iff_prod_map {S T : Type*} [Semigroup S] [Semigroup T]
-    (ψ : S ≃* T) (θ : S → S → S) (η : T → T → T) :
-    IsSemigroupPentagonIso ψ θ η ↔
-      Prod.map ψ ψ ∘ ofSemigroup θ = ofSemigroup η ∘ Prod.map ψ ψ := by
-  constructor
-  · intro h
-    ext ⟨a, b⟩
-    · exact map_mul ψ a b
-    · exact h a b
-  · intro h a b
-    exact congrArg Prod.snd (congr_fun h (a, b))
-
-theorem IsSemigroupPentagonIso.isSemigroupPentagon_iff {S T : Type*} [Semigroup S] [Semigroup T]
-    {ψ : S ≃* T} {θ : S → S → S} {η : T → T → T} (hψ : IsSemigroupPentagonIso ψ θ η) :
-    IsSemigroupPentagon θ ↔ IsSemigroupPentagon η := by
-  constructor
-  · intro hθ
-    refine ⟨fun x y z ↦ ?_, fun x y z ↦ ?_⟩
-    · obtain ⟨a, rfl⟩ := ψ.surjective x
-      obtain ⟨b, rfl⟩ := ψ.surjective y
-      obtain ⟨c, rfl⟩ := ψ.surjective z
-      rw [← hψ a b, ← map_mul ψ a b, ← hψ (a * b) c, ← map_mul ψ, hθ.theta_mul a b c,
-        ← map_mul ψ b c, hψ a (b * c)]
-    · obtain ⟨a, rfl⟩ := ψ.surjective x
-      obtain ⟨b, rfl⟩ := ψ.surjective y
-      obtain ⟨c, rfl⟩ := ψ.surjective z
-      rw [← hψ a b, ← map_mul ψ a b, ← hψ (a * b) c, ← hψ (θ a b) (θ (a * b) c),
-        hθ.theta_theta a b c, hψ b c]
-  · intro hη
-    refine ⟨fun a b c ↦ ψ.injective ?_, fun a b c ↦ ψ.injective ?_⟩
-    · rw [map_mul ψ, hψ a b, hψ (a * b) c, map_mul ψ a b, hη.theta_mul (ψ a) (ψ b) (ψ c),
-        ← map_mul ψ b c, ← hψ a (b * c)]
-    · rw [hψ (θ a b) (θ (a * b) c), hψ a b, hψ (a * b) c, map_mul ψ a b,
-        hη.theta_theta (ψ a) (ψ b) (ψ c), ← hψ b c]
-
-/-- Two semigroup pentagon families are isomorphic if some `ψ : S ≃* T` intertwines them. -/
-def AreSemigroupPentagonIsomorphic {S T : Type*} [Semigroup S] [Semigroup T]
-    (θ : S → S → S) (η : T → T → T) : Prop :=
-  ∃ ψ : S ≃* T, IsSemigroupPentagonIso ψ θ η
-
-/-- The identity family $\theta_a(b) = b$. -/
-def idTheta (S : Type*) : S → S → S := fun _ b ↦ b
-
-@[simp, grind =]
-lemma idTheta_apply {S : Type*} (a b : S) : idTheta S a b = b := rfl
-
-theorem isSemigroupPentagon_idTheta {S : Type*} [Semigroup S] :
-    IsSemigroupPentagon (idTheta S) :=
-  ⟨fun _ _ _ ↦ rfl, fun _ _ _ ↦ rfl⟩
-
-/-- The constant-in-first-argument family $\theta_a(b) = \gamma(b)$ induced by an endomorphism
-`γ : S →ₙ* S`. -/
-def ofIdempotentEnd {S : Type*} [Semigroup S] (γ : S →ₙ* S) : S → S → S := fun _ b ↦ γ b
-
-theorem isSemigroupPentagon_ofIdempotentEnd {S : Type*} [Semigroup S]
-    {γ : S →ₙ* S} (hγ : ∀ x : S, γ (γ x) = γ x) :
-    IsSemigroupPentagon (ofIdempotentEnd γ) :=
-  ⟨fun _ b c ↦ (map_mul γ b c).symm, fun _ _ c ↦ hγ c⟩
-
-theorem isCommutative_ofSemigroup_iff {S : Type*} [Semigroup S] (θ : S → S → S) :
-    YangBaxter.IsCommutative (ofSemigroup θ) ↔
-      (∀ a b c : S, a * c * b = a * b * c) ∧ (∀ a b : S, θ a = θ (a * b)) := by
-  constructor
-  · intro h
-    refine ⟨fun a b c ↦ ?_, fun a b ↦ funext fun c ↦ ?_⟩
-    · exact congrArg Prod.fst (h a b c)
-    · exact congrArg (fun t ↦ t.2.2) (h a b c)
-  · rintro ⟨h1, h2⟩ a b c
-    change (a * c * b, θ (a * c) b, θ a c) = (a * b * c, θ a b, θ (a * b) c)
-    rw [h1 a b c, ← h2 a c, ← h2 a b]
-
-theorem isCocommutative_ofSemigroup_iff {S : Type*} [Semigroup S] (θ : S → S → S) :
-    YangBaxter.IsCocommutative (ofSemigroup θ) ↔
-      (∀ a b c : S, a * θ b c = a * c) ∧ (∀ a b c : S, θ a (θ b c) = θ b (θ a c)) := by
-  constructor
-  · intro h
-    refine ⟨fun a b c ↦ ?_, fun a b c ↦ ?_⟩
-    · exact congrArg Prod.fst (h a b c)
-    · exact congrArg (fun t ↦ t.2.2) (h a b c)
-  · rintro ⟨h1, h2⟩ a b c
-    change (a * θ b c, b * c, θ a (θ b c)) = (a * c, b * θ a c, θ b (θ a c))
-    rw [h1 a b c, h1 b a c, h2 a b c]
-
-theorem isCocommutative_ofSemigroup_idTheta {S : Type*} [Semigroup S] :
-    YangBaxter.IsCocommutative (ofSemigroup (idTheta S)) :=
-  (isCocommutative_ofSemigroup_iff (idTheta S)).mpr ⟨fun _ _ _ ↦ rfl, fun _ _ _ ↦ rfl⟩
-
-section InverseSemigroupIdentities
-
-variable {S : Type*} [InverseSemigroup S] {θ : S → S → S}
-
-theorem IsSemigroupPentagon.theta_star_self (hθ : IsSemigroupPentagon θ) (a : S) :
-    θ a (star a) = star (θ (a * star a) a) := by
-  have h1 : θ (a * star a) a * θ a (star a) * θ (a * star a) a = θ (a * star a) a := by
-    have haa : (a * star a) * a = a := InverseSemigroup.mul_star_mul_self a
-    have hidem : (a * star a) * (a * star a) = a * star a :=
-      InverseSemigroup.mem_idempotents_iff.mp (InverseSemigroup.mul_star_self_mem_idempotents a)
-    calc
-      θ (a * star a) a * θ a (star a) * θ (a * star a) a
-          = (θ (a * star a) a * θ ((a * star a) * a) (star a)) * θ (a * star a) a := by rw [haa]
-      _ = θ (a * star a) (a * star a) * θ ((a * star a) * (a * star a)) a := by
-            rw [hθ.theta_mul (a * star a) a (star a), hidem]
-      _ = θ (a * star a) ((a * star a) * a) := hθ.theta_mul (a * star a) (a * star a) a
-      _ = θ (a * star a) a := by rw [haa]
-  have h2 : θ a (star a) * θ (a * star a) a * θ a (star a) = θ a (star a) := by
-    have haaa : a * (star a * a) = a := by
-      rw [← mul_assoc, InverseSemigroup.mul_star_mul_self a]
-    have hsaaa : (star a * a) * star a = star a := InverseSemigroup.star_mul_self_mul_star a
-    calc
-      θ a (star a) * θ (a * star a) a * θ a (star a)
-          = θ a (star a * a) * θ (a * (star a * a)) (star a) := by
-            rw [hθ.theta_mul a (star a) a, haaa]
-      _ = θ a ((star a * a) * star a) := hθ.theta_mul a (star a * a) (star a)
-      _ = θ a (star a) := by rw [hsaaa]
-  exact (InverseSemigroup.isSemigroupInverse_iff_eq_star _ _).mp ⟨h1, h2⟩
-
-theorem IsSemigroupPentagon.theta_star_mul_self_eq (hθ : IsSemigroupPentagon θ) (a : S) :
-    θ a (star a * a) = θ a (star a) * star (θ a (star a)) := by
-  rw [← hθ.theta_mul a (star a) a, hθ.theta_star_self a, star_star]
-
-theorem IsSemigroupPentagon.theta_star_mul_self_mem_idempotents
-    (hθ : IsSemigroupPentagon θ) (a : S) :
-    θ a (star a * a) ∈ InverseSemigroup.idempotents S := by
-  rw [hθ.theta_star_mul_self_eq a]
-  exact InverseSemigroup.mul_star_self_mem_idempotents _
-
-theorem IsSemigroupPentagon.theta_mul_star_self_eq_comp (hθ : IsSemigroupPentagon θ) (a : S) :
-    θ (a * star a) = θ (θ (star a) (a * star a)) ∘ θ (star a) := by
-  funext b
-  have hs : star a * (a * star a) = star a := by
-    rw [← mul_assoc, InverseSemigroup.star_mul_self_mul_star a]
-  have h := hθ.theta_theta (star a) (a * star a) b
-  rw [hs] at h
-  exact h.symm
-
-end InverseSemigroupIdentities
-
-section GroupSolutions
-
-variable {G : Type*} [Group G] {θ : G → G → G}
-
-theorem IsSemigroupPentagon.theta_one (hθ : IsSemigroupPentagon θ) (a : G) : θ a 1 = 1 := by
-  have h := hθ.theta_mul a 1 1
-  simp only [mul_one] at h
-  exact mul_left_cancel (h.trans (mul_one _).symm)
-
-private lemma IsSemigroupPentagon.theta_eq_theta_one_of_eq_one
-    (hθ : IsSemigroupPentagon θ) {k : G} (hk : θ 1 k = 1) (b : G) : θ k b = θ 1 b := by
-  calc
-    θ k b = θ (θ 1 k) (θ (1 * k) b) := (hθ.theta_theta 1 k b).symm
-    _ = θ (θ k 1) (θ (k * 1) b) := by rw [hk, hθ.theta_one k, one_mul, mul_one]
-    _ = θ 1 b := hθ.theta_theta k 1 b
-
-/-- The kernel subgroup $\{a \in G \mid \theta_1(a) = 1\}$ of a group pentagon solution. -/
-def IsSemigroupPentagon.groupKernel (hθ : IsSemigroupPentagon θ) : Subgroup G where
-  carrier := {a : G | θ 1 a = 1}
-  one_mem' := hθ.theta_one 1
-  mul_mem' {a b} ha hb := by
-    change θ 1 (a * b) = 1
-    rw [← hθ.theta_mul 1 a b, ha, one_mul, one_mul,
-      hθ.theta_eq_theta_one_of_eq_one ha b, hb]
-  inv_mem' {a} ha := by
-    change θ 1 a⁻¹ = 1
-    have h := hθ.theta_mul 1 a a⁻¹
-    rw [ha, one_mul, one_mul, mul_inv_cancel, hθ.theta_one 1,
-      hθ.theta_eq_theta_one_of_eq_one ha a⁻¹] at h
-    exact h
-
-@[simp, grind =]
-lemma IsSemigroupPentagon.mem_groupKernel_iff (hθ : IsSemigroupPentagon θ) {a : G} :
-    a ∈ hθ.groupKernel ↔ θ 1 a = 1 := Iff.rfl
-
-private lemma IsSemigroupPentagon.theta_of_mem_groupKernel (hθ : IsSemigroupPentagon θ)
-    (a : G) {k : G} (hk : k ∈ hθ.groupKernel) : θ a k = 1 := by
-  calc
-    θ a k = θ (θ a⁻¹ a) (θ (a⁻¹ * a) k) := (hθ.theta_theta a⁻¹ a k).symm
-    _ = θ (θ a⁻¹ a) 1 := by rw [inv_mul_cancel, hθ.mem_groupKernel_iff.mp hk]
-    _ = 1 := hθ.theta_one _
-
-private lemma IsSemigroupPentagon.conj_mem_groupKernel (hθ : IsSemigroupPentagon θ)
-    (a : G) {k : G} (hk : k ∈ hθ.groupKernel) : a * k * a⁻¹ ∈ hθ.groupKernel := by
-  have hk' : θ 1 k = 1 := hθ.mem_groupKernel_iff.mp hk
-  have hinner : θ a⁻¹ (a * k * a⁻¹) = 1 := by
-    calc
-      θ a⁻¹ (a * k * a⁻¹) = θ a⁻¹ (a * k) * θ (a⁻¹ * (a * k)) a⁻¹ :=
-            (hθ.theta_mul a⁻¹ (a * k) a⁻¹).symm
-      _ = (θ a⁻¹ a * θ (a⁻¹ * a) k) * θ k a⁻¹ := by
-            rw [hθ.theta_mul a⁻¹ a k, inv_mul_cancel_left]
-      _ = θ a⁻¹ a * θ 1 a⁻¹ := by
-            rw [inv_mul_cancel, hk', mul_one, hθ.theta_eq_theta_one_of_eq_one hk']
-      _ = θ a⁻¹ a * θ (a⁻¹ * a) a⁻¹ := by rw [inv_mul_cancel]
-      _ = θ a⁻¹ (a * a⁻¹) := hθ.theta_mul a⁻¹ a a⁻¹
-      _ = 1 := by rw [mul_inv_cancel, hθ.theta_one]
-  rw [hθ.mem_groupKernel_iff]
-  calc
-    θ 1 (a * k * a⁻¹) = θ (θ a⁻¹ 1) (θ (a⁻¹ * 1) (a * k * a⁻¹)) :=
-          (hθ.theta_theta a⁻¹ 1 (a * k * a⁻¹)).symm
-    _ = θ 1 1 := by rw [hθ.theta_one, mul_one, hinner]
-    _ = 1 := hθ.theta_one 1
-
-theorem IsSemigroupPentagon.theta_mul_mem_groupKernel (hθ : IsSemigroupPentagon θ)
-    (a : G) {k : G} (hk : k ∈ hθ.groupKernel) : θ (a * k) = θ a := by
-  funext b
-  have hk' : b⁻¹ * k * b ∈ hθ.groupKernel := by
-    simpa only [inv_inv] using hθ.conj_mem_groupKernel b⁻¹ hk
-  calc
-    θ (a * k) b = θ a k * θ (a * k) b := by
-          rw [hθ.theta_of_mem_groupKernel a hk, one_mul]
-    _ = θ a (k * b) := hθ.theta_mul a k b
-    _ = θ a (b * (b⁻¹ * k * b)) := by simp only [mul_assoc, mul_inv_cancel_left]
-    _ = θ a b * θ (a * b) (b⁻¹ * k * b) := (hθ.theta_mul a b _).symm
-    _ = θ a b * 1 := by rw [hθ.theta_of_mem_groupKernel (a * b) hk']
-    _ = θ a b := mul_one _
-
-/-- Left-coset transversal selector for a subgroup `K ≤ G`. -/
-def IsGroupTransversal (K : Subgroup G) (μ : G → G) : Prop :=
-  (∀ x : G, (μ x)⁻¹ * x ∈ K) ∧ (∀ x y : G, x⁻¹ * y ∈ K → μ x = μ y)
-
-lemma isGroupTransversal_iff (K : Subgroup G) (μ : G → G) :
-    IsGroupTransversal K μ ↔
-      (∀ x : G, (μ x)⁻¹ * x ∈ K) ∧ (∀ x y : G, x⁻¹ * y ∈ K → μ x = μ y) := Iff.rfl
-
-/-- Group pentagon family $\theta_a(b) = \mu(a)^{-1} \mu(a b)$ induced by `μ : G → G`. -/
-def ofGroupTransversal (μ : G → G) (a b : G) : G := (μ a)⁻¹ * μ (a * b)
-
-@[simp, grind =]
-lemma ofGroupTransversal_apply (μ : G → G) (a b : G) :
-    ofGroupTransversal μ a b = (μ a)⁻¹ * μ (a * b) := rfl
-
-theorem isSemigroupPentagon_ofGroupTransversal {K : Subgroup G} [K.Normal] {μ : G → G}
-    (hμ : IsGroupTransversal K μ) : IsSemigroupPentagon (ofGroupTransversal μ) := by
-  have hshift : ∀ a x : G, μ ((μ a)⁻¹ * μ (a * x)) = μ x := fun a x ↦ by
-    apply hμ.2
-    have h1 : (μ (a * x))⁻¹ * (a * x) ∈ K := hμ.1 (a * x)
-    have h2 : a⁻¹ * μ a ∈ K := by
-      simpa only [mul_inv_rev, inv_inv] using K.inv_mem (hμ.1 a)
-    have h3 : x⁻¹ * (a⁻¹ * μ a) * x ∈ K :=
-      Subgroup.Normal.conj_mem' ‹K.Normal› _ h2 x
-    have hprod : ((μ (a * x))⁻¹ * (a * x)) * (x⁻¹ * (a⁻¹ * μ a) * x) ∈ K := K.mul_mem h1 h3
-    have heq : ((μ a)⁻¹ * μ (a * x))⁻¹ * x =
-        ((μ (a * x))⁻¹ * (a * x)) * (x⁻¹ * (a⁻¹ * μ a) * x) := by
-      simp only [mul_inv_rev, inv_inv, mul_assoc, mul_inv_cancel_left]
-    rwa [heq]
-  refine ⟨fun a b c ↦ ?_, fun a b c ↦ ?_⟩
-  · simp only [ofGroupTransversal_apply, mul_assoc, mul_inv_cancel_left]
-  · simp only [ofGroupTransversal_apply, mul_assoc, mul_inv_cancel_left]
-    rw [hshift a b, hshift a (b * c)]
-
-/-- Even subgroup $\{0, 2\}$ of `Multiplicative (ZMod 4)`. -/
-def zmod4EvenSubgroup : Subgroup (Multiplicative (ZMod 4)) where
-  carrier := {u | Multiplicative.toAdd u = 0 ∨ Multiplicative.toAdd u = 2}
-  one_mem' := Or.inl rfl
-  mul_mem' {a b} := by revert a b; decide
-  inv_mem' {a} := by revert a; decide
-
-lemma mem_zmod4EvenSubgroup_iff {u : Multiplicative (ZMod 4)} :
-    u ∈ zmod4EvenSubgroup ↔ Multiplicative.toAdd u = 0 ∨ Multiplicative.toAdd u = 2 := Iff.rfl
-
-/-- Canonical transversal for `zmod4EvenSubgroup` sending $\{0, 2\} \mapsto 0$ and
-$\{1, 3\} \mapsto 1$. -/
-def zmod4Transversal (u : Multiplicative (ZMod 4)) : Multiplicative (ZMod 4) :=
-  Multiplicative.ofAdd (((Multiplicative.toAdd u).val % 2 : ℕ) : ZMod 4)
-
-private lemma isGroupTransversal_zmod4 :
-    IsGroupTransversal zmod4EvenSubgroup zmod4Transversal := by
-  rw [isGroupTransversal_iff]
-  refine ⟨fun x ↦ ?_, fun x y ↦ ?_⟩
-  · change Multiplicative.toAdd ((zmod4Transversal x)⁻¹ * x) = 0 ∨
-      Multiplicative.toAdd ((zmod4Transversal x)⁻¹ * x) = 2
-    revert x; decide
-  · change (Multiplicative.toAdd (x⁻¹ * y) = 0 ∨ Multiplicative.toAdd (x⁻¹ * y) = 2) →
-      zmod4Transversal x = zmod4Transversal y
-    revert x y; decide
-
-theorem isSemigroupPentagon_zmod4 :
-    IsSemigroupPentagon (ofGroupTransversal zmod4Transversal) :=
-  isSemigroupPentagon_ofGroupTransversal isGroupTransversal_zmod4
-
-theorem groupKernel_zmod4 :
-    isSemigroupPentagon_zmod4.groupKernel = zmod4EvenSubgroup := by
-  ext u
-  rw [IsSemigroupPentagon.mem_groupKernel_iff, mem_zmod4EvenSubgroup_iff]
-  revert u; decide
-
-end GroupSolutions
-
-end PentagonEquation
+public section
 
 namespace Papers.arxiv_2301_09944
 
-open Semigroup PentagonEquation
+open Semigroup YangBaxter PaperLib.PentagonEquation
 
 /-! ### 1. Clifford Natural Preorder and Equivalence -/
 
@@ -451,6 +149,7 @@ variable {S : Type*} [InverseSemigroup S]
 
 /-- Clifford natural preorder $a \le b \iff a a^* \le b b^*$ on an inverse semigroup `S`, extending
 the Rees partial order on `IdempotentPoset S`. -/
+@[nolint defsWithUnderscore]
 def cliffordLE (a b : S) : Prop :=
   (⟨a * star a, InverseSemigroup.mul_star_self_mem_idempotents a⟩ : IdempotentPoset S) ≤
     ⟨b * star b, InverseSemigroup.mul_star_self_mem_idempotents b⟩
@@ -459,7 +158,7 @@ def cliffordLE (a b : S) : Prop :=
 lemma cliffordLE_def (a b : S) :
     cliffordLE a b =
       ((⟨a * star a, InverseSemigroup.mul_star_self_mem_idempotents a⟩ : IdempotentPoset S) ≤
-        ⟨b * star b, InverseSemigroup.mul_star_self_mem_idempotents b⟩) := rfl
+        ⟨b * star b, InverseSemigroup.mul_star_self_mem_idempotents b⟩) := by rfl
 
 /-- Equational characterization of `Semigroup.cliffordLE`. -/
 @[simp, grind =]
@@ -623,6 +322,7 @@ theorem cliffordLE_of_greenH (hC : IsCliffordSemigroup S)
 
 /-- Canonical element of `InverseSemigroup.MaximalSubgroup` over $a a^*$ for any element $a$ of a
 Clifford semigroup. -/
+@[nolint defsWithUnderscore]
 def toMaximalSubgroup (hC : IsCliffordSemigroup S) (a : S) :
     InverseSemigroup.MaximalSubgroup
       ⟨a * star a, InverseSemigroup.mul_star_self_mem_idempotents a⟩ :=
@@ -633,13 +333,13 @@ def toMaximalSubgroup (hC : IsCliffordSemigroup S) (a : S) :
 lemma toMaximalSubgroup_def (hC : IsCliffordSemigroup S) (a : S) :
     toMaximalSubgroup hC a =
       ⟨a, (greenH_idempotent_iff hC
-        ⟨a * star a, InverseSemigroup.mul_star_self_mem_idempotents a⟩).mpr rfl⟩ := rfl
+        ⟨a * star a, InverseSemigroup.mul_star_self_mem_idempotents a⟩).mpr rfl⟩ := by rfl
 
 /-- Underlying element of `toMaximalSubgroup` in `S`. -/
 @[simp, grind =]
 lemma coe_toMaximalSubgroup (hC : IsCliffordSemigroup S) (a : S) :
     ((toMaximalSubgroup hC a : InverseSemigroup.MaximalSubgroup
-      ⟨a * star a, InverseSemigroup.mul_star_self_mem_idempotents a⟩) : S) = a := rfl
+      ⟨a * star a, InverseSemigroup.mul_star_self_mem_idempotents a⟩) : S) = a := by rfl
 
 /-- In a Clifford semigroup, the $\mathcal{H}$-classes $\{G_e\}_{e \in E(S)}$ cover `S`. -/
 theorem iUnion_greenH_eq_univ (hC : IsCliffordSemigroup S) :
@@ -665,6 +365,7 @@ theorem existsUnique_idempotent_greenH (hC : IsCliffordSemigroup S) (x : S) :
 
 /-- Connecting group homomorphism $\varphi_{f, e} : G_f \to^* G_e$ ($e \le f$) given by
 $\varphi_{f, e}(b) = e b$ for a Clifford semigroup `S`. -/
+@[nolint defsWithUnderscore]
 def connectingHom (hC : IsCliffordSemigroup S)
     {e f : IdempotentPoset S} (hef : e ≤ f) :
     InverseSemigroup.MaximalSubgroup f →* InverseSemigroup.MaximalSubgroup e where
@@ -692,13 +393,15 @@ def connectingHom (hC : IsCliffordSemigroup S)
 /-- Definitional unfolding of `connectingHom`. -/
 lemma connectingHom_def (hC : IsCliffordSemigroup S)
     {e f : IdempotentPoset S} (hef : e ≤ f) (b : InverseSemigroup.MaximalSubgroup f) :
-    ((connectingHom hC hef b : InverseSemigroup.MaximalSubgroup e) : S) = e.val * (b : S) := rfl
+    ((connectingHom hC hef b : InverseSemigroup.MaximalSubgroup e) : S) = e.val * (b : S) := by
+  rfl
 
 /-- Underlying value of `connectingHom` in `S`. -/
 @[simp, grind =]
 lemma coe_connectingHom (hC : IsCliffordSemigroup S)
     {e f : IdempotentPoset S} (hef : e ≤ f) (b : InverseSemigroup.MaximalSubgroup f) :
-    ((connectingHom hC hef b : InverseSemigroup.MaximalSubgroup e) : S) = e.val * (b : S) := rfl
+    ((connectingHom hC hef b : InverseSemigroup.MaximalSubgroup e) : S) = e.val * (b : S) := by
+  rfl
 
 /-- The connecting homomorphism at `le_refl e` is the identity on $G_e$. -/
 @[simp]
@@ -748,12 +451,121 @@ s_\eta \circ (\psi \times \psi)$ for a semigroup isomorphism $\psi : S \simeq_* 
 theorem areSemigroupPentagonIsomorphic_iff_exists_mulEquiv_prod_map
     {S T : Type*} [Semigroup S] [Semigroup T] (θ : S → S → S) (η : T → T → T) :
     AreSemigroupPentagonIsomorphic θ η ↔
-      ∃ ψ : S ≃* T, Prod.map ψ ψ ∘ ofSemigroup θ = ofSemigroup η ∘ Prod.map ψ ψ :=
-  exists_congr fun ψ ↦ isSemigroupPentagonIso_iff_prod_map ψ θ η
+      ∃ ψ : S ≃* T,
+        Prod.map ψ ψ ∘ YangBaxter.pentagonMap θ = YangBaxter.pentagonMap η ∘ Prod.map ψ ψ :=
+  (areSemigroupPentagonIsomorphic_iff θ η).trans
+    (exists_congr fun ψ ↦ YangBaxter.isPentagonThetaIso_iff_map_comp θ η ψ)
+
+section PentagonEquationPreserved
+
+/-- Recalled intertwining characterization of `YangBaxter.IsPentagonThetaIso`. -/
+theorem isSemigroupPentagonIso_iff_prod_map {S T : Type*} [Semigroup S] [Semigroup T]
+    (ψ : S ≃* T) (θ : S → S → S) (η : T → T → T) :
+    YangBaxter.IsPentagonThetaIso θ η ψ ↔
+      Prod.map ψ ψ ∘ YangBaxter.pentagonMap θ = YangBaxter.pentagonMap η ∘ Prod.map ψ ψ :=
+  YangBaxter.isPentagonThetaIso_iff_map_comp θ η ψ
+
+/-- Recalled transport of `YangBaxter.IsPentagonTheta` along `YangBaxter.IsPentagonThetaIso`. -/
+theorem IsSemigroupPentagonIso.isSemigroupPentagon_iff {S T : Type*} [Semigroup S] [Semigroup T]
+    {ψ : S ≃* T} {θ : S → S → S} {η : T → T → T}
+    (hψ : YangBaxter.IsPentagonThetaIso θ η ψ) :
+    YangBaxter.IsPentagonTheta θ ↔ YangBaxter.IsPentagonTheta η :=
+  hψ.isPentagonTheta_iff
+
+/-- Recalled pentagon property of `PaperLib.PentagonEquation.idTheta`. -/
+theorem isSemigroupPentagon_idTheta {S : Type*} [Semigroup S] :
+    YangBaxter.IsPentagonTheta (PaperLib.PentagonEquation.idTheta S) :=
+  PaperLib.PentagonEquation.isPentagonTheta_idTheta
+
+/-- Recalled pentagon property of `PaperLib.PentagonEquation.ofIdempotentEnd`. -/
+theorem isSemigroupPentagon_ofIdempotentEnd {S : Type*} [Semigroup S]
+    {γ : S →ₙ* S} (hγ : ∀ x : S, γ (γ x) = γ x) :
+    YangBaxter.IsPentagonTheta (PaperLib.PentagonEquation.ofIdempotentEnd γ) :=
+  PaperLib.PentagonEquation.isPentagonTheta_ofIdempotentEnd hγ
+
+/-- Recalled characterization of commutativity on `YangBaxter.pentagonMap θ`. -/
+theorem isCommutative_ofSemigroup_iff {S : Type*} [Semigroup S] (θ : S → S → S) :
+    YangBaxter.IsCommutative (YangBaxter.pentagonMap θ) ↔
+      (∀ a b c : S, a * c * b = a * b * c) ∧ (∀ a b : S, θ a = θ (a * b)) :=
+  YangBaxter.isCommutative_pentagonMap_iff θ
+
+/-- Recalled characterization of cocommutativity on `YangBaxter.pentagonMap θ`. -/
+theorem isCocommutative_ofSemigroup_iff {S : Type*} [Semigroup S] (θ : S → S → S) :
+    YangBaxter.IsCocommutative (YangBaxter.pentagonMap θ) ↔
+      (∀ a b c : S, a * θ b c = a * c) ∧ (∀ a b c : S, θ a (θ b c) = θ b (θ a c)) := by
+  rw [YangBaxter.isCocommutative_pentagonMap_iff]
+  simp only [funext_iff, Function.comp_apply]
+
+/-- Recalled cocommutativity of `YangBaxter.pentagonMap (PaperLib.PentagonEquation.idTheta S)`.
+-/
+theorem isCocommutative_ofSemigroup_idTheta {S : Type*} [Semigroup S] :
+    YangBaxter.IsCocommutative (YangBaxter.pentagonMap (PaperLib.PentagonEquation.idTheta S)) :=
+  PaperLib.PentagonEquation.isCocommutative_pentagonMap_idTheta
+
+/-- Recalled inverse-semigroup pentagon identity $\theta_a(a^*) = (\theta_{a a^*}(a))^*$. -/
+theorem IsSemigroupPentagon.theta_star_self {S : Type*} [InverseSemigroup S] {θ : S → S → S}
+    (hθ : YangBaxter.IsPentagonTheta θ) (a : S) :
+    θ a (star a) = star (θ (a * star a) a) :=
+  PaperLib.PentagonEquation.theta_star_self hθ a
+
+/-- Recalled inverse-semigroup identity
+$\theta_a(a^* a) = \theta_a(a^*) (\theta_a(a^*))^*$. -/
+theorem IsSemigroupPentagon.theta_star_mul_self_eq {S : Type*} [InverseSemigroup S]
+    {θ : S → S → S} (hθ : YangBaxter.IsPentagonTheta θ) (a : S) :
+    θ a (star a * a) = θ a (star a) * star (θ a (star a)) :=
+  PaperLib.PentagonEquation.theta_star_mul_self_eq hθ a
+
+/-- Recalled idempotence $\theta_a(a^* a) \in E(S)$ on an inverse semigroup. -/
+theorem IsSemigroupPentagon.theta_star_mul_self_mem_idempotents
+    {S : Type*} [InverseSemigroup S] {θ : S → S → S}
+    (hθ : YangBaxter.IsPentagonTheta θ) (a : S) :
+    θ a (star a * a) ∈ InverseSemigroup.idempotents S :=
+  PaperLib.PentagonEquation.theta_star_mul_self_mem_idempotents hθ a
+
+/-- Recalled composition identity $\theta_{a a^*} = \theta_{\theta_{a^*}(a a^*)} \circ \theta_{a^*}$
+on an inverse semigroup. -/
+theorem IsSemigroupPentagon.theta_mul_star_self_eq_comp {S : Type*} [InverseSemigroup S]
+    {θ : S → S → S} (hθ : YangBaxter.IsPentagonTheta θ) (a : S) :
+    θ (a * star a) = θ (θ (star a) (a * star a)) ∘ θ (star a) :=
+  PaperLib.PentagonEquation.theta_mul_star_self_eq_comp hθ a
+
+/-- Recalled group pentagon identity $\theta_a(1) = 1$. -/
+theorem IsSemigroupPentagon.theta_one {G : Type*} [Group G] {θ : G → G → G}
+    (hθ : YangBaxter.IsPentagonTheta θ) (a : G) : θ a 1 = 1 :=
+  hθ.apply_one a
+
+/-- Recalled right kernel invariance $\theta_{a k} = \theta_a$ on a group. -/
+theorem IsSemigroupPentagon.theta_mul_mem_groupKernel {G : Type*} [Group G] {θ : G → G → G}
+    (hθ : YangBaxter.IsPentagonTheta θ) (a : G) {k : G}
+    (hk : k ∈ YangBaxter.thetaOneKer hθ) : θ (a * k) = θ a :=
+  PaperLib.PentagonEquation.theta_mul_mem_thetaOneKer hθ a hk
+
+/-- Recalled Catino–Mazzotta–Miccoli left-coset transversal solution on a group. -/
+theorem isSemigroupPentagon_ofGroupTransversal {G : Type*} [Group G]
+    {K : Subgroup G} [K.Normal] {μ : G → G}
+    (hμ : PaperLib.PentagonEquation.IsGroupTransversal K μ) :
+    YangBaxter.IsPentagonTheta (YangBaxter.groupTheta μ) :=
+  PaperLib.PentagonEquation.isPentagonTheta_groupTheta_of_isGroupTransversal hμ
+
+/-- Recalled $\mathbb{Z}/4\mathbb{Z}$ transversal pentagon solution. -/
+theorem isSemigroupPentagon_zmod4 :
+    YangBaxter.IsPentagonTheta
+      (YangBaxter.groupTheta PaperLib.PentagonEquation.zmod4Transversal) :=
+  PaperLib.PentagonEquation.isPentagonTheta_zmod4
+
+/-- Recalled kernel identification for the $\mathbb{Z}/4\mathbb{Z}$ transversal pentagon
+solution. -/
+theorem groupKernel_zmod4 :
+    YangBaxter.thetaOneKer PaperLib.PentagonEquation.isPentagonTheta_zmod4 =
+      PaperLib.PentagonEquation.zmod4EvenSubgroup :=
+  PaperLib.PentagonEquation.thetaOneKer_zmod4
+
+end PentagonEquationPreserved
 
 section CliffordCanonicalSolutions
 
 /-- Semigroup endomorphism $b \mapsto b b^*$ on a Clifford semigroup `S`. -/
+@[nolint defsWithUnderscore]
 def cliffordIdemEnd {S : Type*} [InverseSemigroup S] (hC : Semigroup.IsCliffordSemigroup S) :
     S →ₙ* S where
   toFun b := b * star b
@@ -762,13 +574,13 @@ def cliffordIdemEnd {S : Type*} [InverseSemigroup S] (hC : Semigroup.IsCliffordS
 /-- Definitional unfolding of `cliffordIdemEnd`. -/
 lemma cliffordIdemEnd_def {S : Type*} [InverseSemigroup S]
     (hC : Semigroup.IsCliffordSemigroup S) (b : S) :
-    cliffordIdemEnd hC b = b * star b := rfl
+    cliffordIdemEnd hC b = b * star b := by rfl
 
 /-- Evaluation of `cliffordIdemEnd`. -/
 @[simp, grind =]
 lemma cliffordIdemEnd_apply {S : Type*} [InverseSemigroup S]
     (hC : Semigroup.IsCliffordSemigroup S) (b : S) :
-    cliffordIdemEnd hC b = b * star b := rfl
+    cliffordIdemEnd hC b = b * star b := by rfl
 
 /-- The endomorphism `cliffordIdemEnd hC` is idempotent. -/
 theorem cliffordIdemEnd_idem {S : Type*} [InverseSemigroup S]
@@ -781,24 +593,28 @@ theorem cliffordIdemEnd_idem {S : Type*} [InverseSemigroup S]
 
 /-- The family $\theta_a(b) = b b^*$ corresponding to $\mathcal{F}(a, b) = (a b, b b^{-1})$
 (`solu_Clifford`). -/
+@[nolint defsWithUnderscore]
 def cliffordIdemTheta (S : Type*) [InverseSemigroup S] : S → S → S := fun _ b ↦ b * star b
 
 /-- Definitional unfolding of `cliffordIdemTheta`. -/
 lemma cliffordIdemTheta_def (S : Type*) [InverseSemigroup S] :
-    cliffordIdemTheta S = fun _ b ↦ b * star b := rfl
+    cliffordIdemTheta S = fun _ b ↦ b * star b := by rfl
 
 /-- Evaluation of `cliffordIdemTheta`. -/
 @[simp, grind =]
 lemma cliffordIdemTheta_apply {S : Type*} [InverseSemigroup S] (a b : S) :
-    cliffordIdemTheta S a b = b * star b := rfl
+    cliffordIdemTheta S a b = b * star b := by rfl
 
-/-- On any Clifford semigroup, `cliffordIdemTheta S` satisfies `IsSemigroupPentagon`. -/
+/-- On any Clifford semigroup, `cliffordIdemTheta S` satisfies `YangBaxter.IsPentagonTheta`. -/
 theorem isSemigroupPentagon_cliffordIdemTheta {S : Type*} [InverseSemigroup S]
     (hC : Semigroup.IsCliffordSemigroup S) :
-    IsSemigroupPentagon (cliffordIdemTheta S) :=
-  isSemigroupPentagon_ofIdempotentEnd (cliffordIdemEnd_idem hC)
+    YangBaxter.IsPentagonTheta (cliffordIdemTheta S) := by
+  rw [show cliffordIdemTheta S = ofIdempotentEnd (cliffordIdemEnd hC) from
+    funext fun _ ↦ funext fun _ ↦ (ofIdempotentEnd_apply (cliffordIdemEnd hC) _ _).symm]
+  exact isPentagonTheta_ofIdempotentEnd (cliffordIdemEnd_idem hC)
 
 /-- Constant semigroup endomorphism $b \mapsto e$ induced by an idempotent $e \in E(S)$. -/
+@[nolint defsWithUnderscore]
 def cliffordConstEnd {S : Type*} [Semigroup S] {e : S} (he : IsIdempotentElem e) :
     S →ₙ* S where
   toFun _ := e
@@ -806,41 +622,47 @@ def cliffordConstEnd {S : Type*} [Semigroup S] {e : S} (he : IsIdempotentElem e)
 
 /-- Definitional unfolding of `cliffordConstEnd`. -/
 lemma cliffordConstEnd_def {S : Type*} [Semigroup S] {e : S} (he : IsIdempotentElem e)
-    (b : S) : cliffordConstEnd he b = e := rfl
+    (b : S) : cliffordConstEnd he b = e := by rfl
 
 /-- Evaluation of `cliffordConstEnd`. -/
 @[simp, grind =]
 lemma cliffordConstEnd_apply {S : Type*} [Semigroup S] {e : S} (he : IsIdempotentElem e)
-    (b : S) : cliffordConstEnd he b = e := rfl
+    (b : S) : cliffordConstEnd he b = e := by rfl
 
 /-- The constant family $\theta_a(b) = e$ corresponding to $\mathcal{E}(a, b) = (a b, e)$
 (`solu_Clifford`). -/
+@[nolint defsWithUnderscore]
 def cliffordConstTheta {S : Type*} (e : S) : S → S → S := fun _ _ ↦ e
 
 /-- Definitional unfolding of `cliffordConstTheta`. -/
-lemma cliffordConstTheta_def {S : Type*} (e : S) : cliffordConstTheta e = fun _ _ ↦ e := rfl
+lemma cliffordConstTheta_def {S : Type*} (e : S) : cliffordConstTheta e = fun _ _ ↦ e := by rfl
 
 /-- Evaluation of `cliffordConstTheta`. -/
 @[simp, grind =]
 lemma cliffordConstTheta_apply {S : Type*} (e a b : S) :
-    cliffordConstTheta e a b = e := rfl
+    cliffordConstTheta e a b = e := by rfl
 
-/-- For any idempotent $e \in E(S)$, `cliffordConstTheta e` satisfies `IsSemigroupPentagon`. -/
+/-- For any idempotent $e \in E(S)$, `cliffordConstTheta e` satisfies `YangBaxter.IsPentagonTheta`.
+-/
 theorem isSemigroupPentagon_cliffordConstTheta {S : Type*} [Semigroup S] {e : S}
     (he : e ∈ InverseSemigroup.idempotents S) :
-    IsSemigroupPentagon (cliffordConstTheta e) :=
-  isSemigroupPentagon_ofIdempotentEnd (γ := cliffordConstEnd he) (fun _ ↦ rfl)
+    YangBaxter.IsPentagonTheta (cliffordConstTheta e) := by
+  rw [show cliffordConstTheta e = ofIdempotentEnd (cliffordConstEnd he) from
+    funext fun _ ↦ funext fun _ ↦ (ofIdempotentEnd_apply (cliffordConstEnd he) _ _).symm]
+  exact isPentagonTheta_ofIdempotentEnd (γ := cliffordConstEnd he) fun _ ↦ rfl
 
 end CliffordCanonicalSolutions
 
 /-! ### 4. Canonical 3-Element Commutative Clifford Monoid $\{1, a, b\}$ -/
 
 /-- Fiber type family over `Bool`: `Multiplicative (ZMod 2)` at `false` and `Unit` at `true`. -/
-def threeElemFiber : Bool → Type
+@[nolint defsWithUnderscore]
+abbrev threeElemFiber : Bool → Type
   | false => Multiplicative (ZMod 2)
   | true => Unit
 
 /-- Canonical commutative group structure on each fiber `threeElemFiber b`. -/
+@[nolint defsWithUnderscore]
 instance instCommGroupThreeElemFiber (b : Bool) : CommGroup (threeElemFiber b) :=
   match b with
   | false => inferInstanceAs (CommGroup (Multiplicative (ZMod 2)))
@@ -856,6 +678,7 @@ instance instCommGroupThreeElemFiber (b : Bool) : CommGroup (threeElemFiber b) :
 
 /-- Strong semilattice bundle over `Bool` with connecting map sending `()` to `1` along
 `false ≤ true`. -/
+@[expose, nolint defsWithUnderscore]
 def threeElemBundle : StrongSemilatticeBundle Bool threeElemFiber where
   map
     | false, false, _ => MulHom.id (threeElemFiber false)
@@ -871,15 +694,19 @@ def threeElemBundle : StrongSemilatticeBundle Bool threeElemFiber where
 
 /-- Canonical 3-element commutative Clifford monoid $\{1, a, b\}$ with $a^2 = b^2 = a$ and
 $a b = b$, constructed via `Semigroup.StrongSemilattice`. -/
+@[nolint defsWithUnderscore]
 abbrev ThreeElemClifford : Type := StrongSemilattice threeElemBundle.toGroupInverse
 
 /-- Identity element `1` of `ThreeElemClifford` (lying in the `true` fiber). -/
+@[expose, nolint defsWithUnderscore]
 def threeOne : ThreeElemClifford := ⟨true, ⟨()⟩⟩
 
 /-- Idempotent element `a` of `ThreeElemClifford` (identity of the `false` fiber). -/
+@[expose, nolint defsWithUnderscore]
 def threeA : ThreeElemClifford := ⟨false, ⟨Multiplicative.ofAdd (0 : ZMod 2)⟩⟩
 
 /-- Order-2 element `b` of `ThreeElemClifford` (generator of the `false` fiber). -/
+@[expose, nolint defsWithUnderscore]
 def threeB : ThreeElemClifford := ⟨false, ⟨Multiplicative.ofAdd (1 : ZMod 2)⟩⟩
 
 /-- Exhaustive case split on `ThreeElemClifford`: every element is `threeOne`, `threeA`, or
@@ -970,11 +797,11 @@ theorem threeB_mul_threeA : threeB * threeA = threeB := by
 
 /-- Involution on `threeOne` fixes `threeOne`. -/
 @[simp]
-theorem star_threeOne : star threeOne = threeOne := rfl
+theorem star_threeOne : star threeOne = threeOne := by rfl
 
 /-- Involution on `threeA` fixes `threeA`. -/
 @[simp]
-theorem star_threeA : star threeA = threeA := rfl
+theorem star_threeA : star threeA = threeA := by rfl
 
 /-- Involution on `threeB` fixes `threeB`. -/
 @[simp]
@@ -985,6 +812,7 @@ theorem star_threeB : star threeB = threeB := by
     (Multiplicative.toAdd.injective (by decide)))
 
 /-- Commutative monoid instance on `ThreeElemClifford` with identity `threeOne`. -/
+@[nolint defsWithUnderscore]
 instance instCommMonoidThreeElemClifford : CommMonoid ThreeElemClifford where
   mul := (· * ·)
   mul_assoc := mul_assoc

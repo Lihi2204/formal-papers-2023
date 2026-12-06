@@ -2,8 +2,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Arne Bouillon, Giovanni Samaey, Karl
    Meerbergen, "Diagonalization-Based Preconditioners and Generalized Convergence Bounds for
-   ParaOpt", arXiv:2304.09235, https://arxiv.org/abs/2304.09235, DOI:
-   https://doi.org/10.1137/23m1571423. Original paper copyright (c) 2024 the author(s), licensed
+   ParaOpt", arXiv:2304.09235v2, https://arxiv.org/abs/2304.09235, DOI:
+   https://doi.org/10.1137/23m1571423. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -16,25 +16,25 @@ public import Papers.arxiv_2304_09235.TerminalConvergence
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
 
 /-!
-# Special Convergence Cases: Tracking Exact/IE1 and Terminal-Cost FOTD vs. FDTO (`arXiv:2304.09235`)
+# Special Cases: Tracking Exact/IE1 and Terminal-Cost FOTD vs. FDTO (`arXiv:2304.09235v2`)
 
-Formalizes Example 3.7 (`\label{ex:conv:conv:special}`, Equation (3.15)), its proof in Appendix A.4
-(`src/apdx-po-prop/special.tex`, Equations (A.7)–(A.10)), and the unconditional convergence vs.
+Formalizes Example 3.1 (`src/conv/conv.tex:16-22`, Equation (3.18)), its proof in Appendix A.4
+(`src/apdx-po-prop/special.tex`, Equations (A.11)–(A.14)), and the unconditional convergence vs.
 possible divergence contrast between one-step FOTD and FDTO implicit-Euler coarse propagators for
 terminal-cost ParaOpt (`src/conv/interp.tex:81-83`, `src/num/conv-tc.tex:23`) in Bouillon, Samaey,
-and Meerbergen (`arXiv:2304.09235`), under standard Lean axioms.
+and Meerbergen (`arXiv:2304.09235v2`), under standard Lean axioms.
 
 ## Main declarations
 
 - `trackingSpecialS`, `trackingSpecialA`, `trackingSpecialB`: auxiliary quantities `s`,
   `a = cosh s`, and `b = sinh s / s` from Appendix A.4.
 - `hasSum_cosh_maclaurin`, `hasSum_sinh_div_maclaurin`: Maclaurin series expansions of
-  `cosh s` and `sinh s / s` (Equation (A.7)).
+  `cosh s` and `sinh s / s` (Equation (A.11)).
 - `one_lt_sinh_div_of_pos`, `sinh_div_lt_cosh_of_pos`: `1 < sinh s / s < cosh s` for `s > 0`.
 - `cosh_mul_one_sub_sq_lt_one`, `hasDerivAt_trackingSpecialGap`, `trackingSpecial_ineq1`,
-  `trackingSpecial_ineq2`: Appendix A.4 inequalities (Equations (A.8)–(A.10)).
+  `trackingSpecial_ineq2`: Appendix A.4 inequalities (Equations (A.12)–(A.14)).
 - `trackingExactPhi_lt_trackingIEPhi_one`, `trackingModalBound_exact_ie1_lt_one`,
-  `example3_7_tracking_exact_ie1_convergence`: Example 3.7 (`ρ < ρ* < 1` for all `ΔT, γ > 0`
+  `example3_7_tracking_exact_ie1_convergence`: Example 3.1 (`ρ < ρ* < 1` for all `ΔT, γ > 0`
   and `hK : K.PosDef`).
 - `terminalModalBound_exact_fotd_ie1_lt_one`, `terminal_exact_fotd_ie1_convergence`:
   unconditional convergence `ρ ≤ ρ* < 1` for exact fine and 1-step FOTD implicit-Euler coarse
@@ -44,8 +44,8 @@ and Meerbergen (`arXiv:2304.09235`), under standard Lean axioms.
 
 ## Source correspondence
 
-- `src/conv/conv.tex` (`\label{ex:conv:conv:special}`, Eq. (3.15)).
-- `src/apdx-po-prop/special.tex` (Appendix A.4, Eqs. (A.7)–(A.10)).
+- `src/conv/conv.tex` (Example 3.1, Eq. (3.18)).
+- `src/apdx-po-prop/special.tex` (Appendix A.4, Eqs. (A.11)–(A.14)).
 - `src/conv/interp.tex` (`lines 81–83`).
 - `src/num/conv-tc.tex` (`line 23`).
 -/
@@ -184,7 +184,7 @@ theorem abs_trackingExactC_eq_special {ΔT σ γ : ℝ} (hΔT : 0 ≤ ΔT) (_hγ
 
 end TrackingSpecialSeries
 
-/-! ### Appendix A.4 Key Inequalities and Example 3.7 -/
+/-! ### Appendix A.4 Key Inequalities and Example 3.1 -/
 
 section TrackingSpecialBounds
 

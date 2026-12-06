@@ -10,7 +10,7 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2303_13171.Basic
+import Papers.arxiv_2303_13171.Basic
 public import Mathlib.MeasureTheory.Integral.Prod
 
 import Mathlib.MeasureTheory.Function.L2Space

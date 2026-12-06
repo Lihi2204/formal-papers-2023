@@ -11,7 +11,7 @@ module
 -/
 
 public import Papers.arxiv_2306_12615.Invariants
-public import Papers.arxiv_2306_12615.LeftBruhat
+public import Papers.arxiv_2306_12615.SteinbergReduction
 
 /-!
 # Bruhat Words, Modulo-$3\mathfrak{o}$ Inverse Lifting, and Invariant Reconstruction
@@ -44,8 +44,7 @@ and the congruence and invariant identities for $W$.
 
 ## Source correspondence
 
-* Subsection 3.2 (`\label{equation: D And Y}`,
-  `\label{equation: Mod 1}`–`\label{equation: Mod 5}`, lines 1495–1731):
+* Subsection 3.2 (Theorem 3.3 setup, Eq. (3.8), and Eqs. (3.16)–(3.20), lines 1495–1731):
   `EisensteinInt.IsUnitOrbitRep`, `Matrix.modThreeMatrix`, `mkSL2`, `mkDiagUnits`, `mkOrbitWord`,
   `coe_mkOrbitWord_eq`, `orbitInvariants_mkOrbitWord`, `IsCongrUpperUnipotentModThree`,
   `modThreeInvSL3`, `modThreeInvSL3_spec`, `B₂_C₂_eq_of_relations`,
@@ -56,7 +55,7 @@ and the congruence and invariant identities for $W$.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2306_12615
 
@@ -65,27 +64,29 @@ open _root_.EisensteinInt
 
 /-- Canonical unit-orbit transversal $\mathfrak{o} / \mathfrak{o}^\times$, consisting of $0$
 together with all sector representatives `IsSectorRep z`. -/
-def IsUnitOrbitRep (z : EisensteinInt) : Prop := z = 0 ∨ IsSectorRep z
+@[nolint defsWithUnderscore] def IsUnitOrbitRep (z : EisensteinInt) : Prop := z = 0 ∨ IsSectorRep z
 /-- Definitional equation for `EisensteinInt.IsUnitOrbitRep`. -/
-theorem isUnitOrbitRep_def (z : EisensteinInt) : IsUnitOrbitRep z = (z = 0 ∨ IsSectorRep z) := rfl
+theorem isUnitOrbitRep_def (z : EisensteinInt) : IsUnitOrbitRep z = (z = 0 ∨ IsSectorRep z) :=
+  by rfl
 /-- Characterization of `EisensteinInt.IsUnitOrbitRep`. -/
-@[simp, grind =] theorem isUnitOrbitRep_iff (z : EisensteinInt) :
-    IsUnitOrbitRep z ↔ z = 0 ∨ IsSectorRep z := Iff.rfl
+@[grind =] theorem isUnitOrbitRep_iff (z : EisensteinInt) :
+    IsUnitOrbitRep z ↔ z = 0 ∨ IsSectorRep z := by rfl
 /-- $0$ lies in the unit-orbit transversal `EisensteinInt.IsUnitOrbitRep`. -/
-theorem isUnitOrbitRep_zero : IsUnitOrbitRep 0 := Or.inl rfl
+theorem isUnitOrbitRep_zero : IsUnitOrbitRep 0 := by rw [isUnitOrbitRep_iff]; exact Or.inl rfl
 /-- Every element in `EisensteinInt.IsSectorRep` lies in `EisensteinInt.IsUnitOrbitRep`. -/
-theorem IsSectorRep.isUnitOrbitRep {z : EisensteinInt} (hz : IsSectorRep z) : IsUnitOrbitRep z :=
-  Or.inr hz
+theorem IsSectorRep.isUnitOrbitRep {z : EisensteinInt} (hz : IsSectorRep z) : IsUnitOrbitRep z := by
+  rw [isUnitOrbitRep_iff]; exact Or.inr hz
 /-- Any nonzero element in `EisensteinInt.IsUnitOrbitRep` lies in `EisensteinInt.IsSectorRep`. -/
 theorem IsUnitOrbitRep.isSectorRep_of_ne_zero {z : EisensteinInt}
-    (hz : IsUnitOrbitRep z) (hne : z ≠ 0) : IsSectorRep z := hz.resolve_left hne
+    (hz : IsUnitOrbitRep z) (hne : z ≠ 0) : IsSectorRep z :=
+  ((isUnitOrbitRep_iff z).mp hz).resolve_left hne
 end EisensteinInt
 
 namespace Matrix
 open _root_.Matrix
 /-- Entrywise canonical modulo-$3\mathfrak{o}$ reduction of a $3 \times 3$ matrix over
 $\mathbb{Z}[\omega]$. -/
-def modThreeMatrix (M : Matrix (Fin 3) (Fin 3) EisensteinInt) :
+@[expose, nolint defsWithUnderscore] def modThreeMatrix (M : Matrix (Fin 3) (Fin 3) EisensteinInt) :
     Matrix (Fin 3) (Fin 3) EisensteinInt :=
   Matrix.of fun i j ↦ EisensteinInt.modThree (M i j)
 /-- Definitional equation for `Matrix.modThreeMatrix`. -/
@@ -104,6 +105,8 @@ open _root_.Matrix _root_.Matrix.SpecialLinearGroup
 section MasterWord
 variable {R : Type*} [CommRing R]
 /-- Explicit constructor for $\begin{pmatrix} p & q \\ r & s \end{pmatrix} \in \mathrm{SL}_2(R)$. -/
+@[expose,
+  nolint defsWithUnderscore]
 def mkSL2 (p q r s : R) (h : p * s - q * r = 1) : SpecialLinearGroup (Fin 2) R :=
   ⟨Matrix.of ![![p, q], ![r, s]], by simp [det_fin_two, h]⟩
 /-- Definitional equation for `Matrix.SpecialLinearGroup.mkSL2`. -/
@@ -119,7 +122,7 @@ theorem mkSL2_def (p q r s : R) (h : p * s - q * r = 1) :
     (mkSL2 p q r s h : Matrix (Fin 2) (Fin 2) R) 1 1 = s := rfl
 /-- The $3 \times 3$ Bruhat word
 $W = d \cdot \varphi_1(y_3) \cdot \varphi_2(y_2) \cdot \varphi_1(y_1) \in \mathrm{SL}_3(R)$. -/
-def mkOrbitWord (d : SpecialLinearGroup (Fin 3) R)
+@[expose, nolint defsWithUnderscore] def mkOrbitWord (d : SpecialLinearGroup (Fin 3) R)
     (y₁ y₂ y₃ : SpecialLinearGroup (Fin 2) R) : SpecialLinearGroup (Fin 3) R :=
   d * phiOne y₃ * phiTwo y₂ * phiOne y₁
 /-- Definitional equation for `Matrix.SpecialLinearGroup.mkOrbitWord`. -/
@@ -176,7 +179,7 @@ theorem mem_steinbergY_mkSL2 {p q r s : EisensteinInt} (h : p * s - q * r = 1)
   mem_steinbergY_and_ne_one_iff.mpr ⟨hr, hp⟩
 /-- Diagonal torus matrix $\mathrm{diag}(\gamma, \beta, \alpha) \in D(3)$ from units
 $\alpha \beta \gamma = 1$. -/
-def mkDiagUnits (α β γ : EisensteinIntˣ) (h : α * β * γ = 1) :
+@[expose, nolint defsWithUnderscore] def mkDiagUnits (α β γ : EisensteinIntˣ) (h : α * β * γ = 1) :
     SpecialLinearGroup (Fin 3) EisensteinInt :=
   mkDiagonalThree (γ : EisensteinInt) (β : EisensteinInt) (α : EisensteinInt) <| by
     have hval : ((α * β * γ : EisensteinIntˣ) : EisensteinInt) = 1 := by rw [h, Units.val_one]
@@ -190,6 +193,7 @@ theorem mkDiagUnits_mem_diagonalThree (α β γ : EisensteinIntˣ) (h : α * β 
     mkDiagUnits α β γ h ∈ diagonalThree := mkDiagonalThree_mem_diagonalThree _ _ _ _
 /-- Predicate that $W \in \mathrm{SL}_3(\mathbb{Z}[\omega])$ is congruent modulo $3\mathfrak{o}$ to
 an upper-triangular unipotent matrix. -/
+@[nolint defsWithUnderscore]
 def IsCongrUpperUnipotentModThree (W : SpecialLinearGroup (Fin 3) EisensteinInt) : Prop :=
   let M : Matrix (Fin 3) (Fin 3) EisensteinInt := W
   (3 : EisensteinInt) ∣ M 1 0 ∧ (3 : EisensteinInt) ∣ M 2 0 ∧ (3 : EisensteinInt) ∣ M 2 1 ∧
@@ -200,14 +204,14 @@ theorem isCongrUpperUnipotentModThree_def (W : SpecialLinearGroup (Fin 3) Eisens
     IsCongrUpperUnipotentModThree W = (let M : Matrix (Fin 3) (Fin 3) EisensteinInt := W
       (3 : EisensteinInt) ∣ M 1 0 ∧ (3 : EisensteinInt) ∣ M 2 0 ∧ (3 : EisensteinInt) ∣ M 2 1 ∧
         (3 : EisensteinInt) ∣ M 0 0 - 1 ∧ (3 : EisensteinInt) ∣ M 1 1 - 1 ∧
-        (3 : EisensteinInt) ∣ M 2 2 - 1) := rfl
+        (3 : EisensteinInt) ∣ M 2 2 - 1) := by rfl
 /-- Characterization of `IsCongrUpperUnipotentModThree`. -/
-@[simp, grind =] theorem isCongrUpperUnipotentModThree_iff
+@[grind =] theorem isCongrUpperUnipotentModThree_iff
     (W : SpecialLinearGroup (Fin 3) EisensteinInt) :
     IsCongrUpperUnipotentModThree W ↔ let M : Matrix (Fin 3) (Fin 3) EisensteinInt := W
       (3 : EisensteinInt) ∣ M 1 0 ∧ (3 : EisensteinInt) ∣ M 2 0 ∧ (3 : EisensteinInt) ∣ M 2 1 ∧
         (3 : EisensteinInt) ∣ M 0 0 - 1 ∧ (3 : EisensteinInt) ∣ M 1 1 - 1 ∧
-        (3 : EisensteinInt) ∣ M 2 2 - 1 := Iff.rfl
+        (3 : EisensteinInt) ∣ M 2 2 - 1 := by rfl
 private lemma three_dvd_minor_sub_one {a b c d : EisensteinInt}
     (ha : (3 : EisensteinInt) ∣ a - 1) (hb : (3 : EisensteinInt) ∣ b - 1)
     (hc : (3 : EisensteinInt) ∣ c) : (3 : EisensteinInt) ∣ a * b - d * c - 1 := by
@@ -216,9 +220,9 @@ private lemma three_dvd_minor_sub_one {a b c d : EisensteinInt}
 private lemma inv_congr_unipotent_of_congr_unipotent
     {W : SpecialLinearGroup (Fin 3) EisensteinInt} (hW : IsCongrUpperUnipotentModThree W) :
     IsCongrUpperUnipotentModThree W⁻¹ := by
+  rw [isCongrUpperUnipotentModThree_iff] at hW ⊢
   rcases hW with ⟨h10, h20, h21, h00, h11, h22⟩
-  rw [isCongrUpperUnipotentModThree_iff, SpecialLinearGroup.coe_inv,
-    ← Matrix.upsilonOne_wedgeTwo_eq_adjugate]
+  rw [SpecialLinearGroup.coe_inv, ← Matrix.upsilonOne_wedgeTwo_eq_adjugate]
   simp only [Matrix.upsilonOne_one_zero, Matrix.upsilonOne_two_zero, Matrix.upsilonOne_two_one,
     Matrix.upsilonOne_zero_zero, Matrix.upsilonOne_one_one, Matrix.upsilonOne_two_two,
     Matrix.wedgeTwo_two_one, Matrix.wedgeTwo_two_zero, Matrix.wedgeTwo_one_zero,
@@ -234,12 +238,14 @@ private lemma modThreeMatrix_eq_mkUpperUnipotent_of_congr
     Matrix.modThreeMatrix ZM =
       (mkUpperUnipotent (EisensteinInt.modThree (ZM 0 1)) (EisensteinInt.modThree (ZM 0 2))
         (EisensteinInt.modThree (ZM 1 2)) : Matrix (Fin 3) (Fin 3) EisensteinInt) := by
+  rw [isCongrUpperUnipotentModThree_iff] at hZ
   rcases hZ with ⟨hz10, hz20, hz21, hz00, hz11, hz22⟩
   dsimp only; refine Matrix.ext fun i j ↦ ?_; rw [Matrix.modThreeMatrix_apply]
   fin_cases i <;> fin_cases j <;> simp [EisensteinInt.modThree_eq_zero_iff.mpr,
     EisensteinInt.modThree_eq_one_iff.mpr, hz00, hz10, hz11, hz20, hz21, hz22]
 /-- Mod-$3\mathfrak{o}$ inverse reduction $V = ((W^{-1})_3)$ in $\mathrm{SL}_3(\mathfrak{o})$. -/
-def modThreeInvSL3 (W : SpecialLinearGroup (Fin 3) EisensteinInt)
+@[expose,
+  nolint defsWithUnderscore] def modThreeInvSL3 (W : SpecialLinearGroup (Fin 3) EisensteinInt)
     (hW : IsCongrUpperUnipotentModThree W) : SpecialLinearGroup (Fin 3) EisensteinInt :=
   ⟨Matrix.modThreeMatrix
       ((W⁻¹ : SpecialLinearGroup (Fin 3) EisensteinInt) : Matrix (Fin 3) (Fin 3) EisensteinInt), by

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Roberto Cominetti, Valerio Dose, Marco
-   Scarsini, "Monotonicity of Equilibria in Nonatomic Congestion Games", arXiv:2308.00434 (v1),
+   Scarsini, "Monotonicity of Equilibria in Nonatomic Congestion Games", arXiv:2308.00434 (v2),
    https://arxiv.org/abs/2308.00434, DOI: https://doi.org/10.1016/j.ejor.2024.01.050. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -15,13 +15,13 @@ public import Papers.arxiv_2308_00434.Defs
 public import Papers.arxiv_2308_00434.Singleton
 
 /-!
-# Product and Union of Congestion Games (Definition 9 & Theorem 10)
+# Product and Union of Congestion Games (Definition 22 & Theorem 23)
 
-This module formalizes product and union operations on congestion games (Definition 9), the
+This module formalizes product and union operations on congestion games (Definition 22), the
 inductive class of product-union congestion games, existence of monotonic equilibrium selections
-(Theorem 10), and equilibrium cost monotonicity from Section 5 of Roberto Cominetti, Valerio Dose,
+(Theorem 23), and equilibrium cost monotonicity from Section 5 of Roberto Cominetti, Valerio Dose,
 and Marco Scarsini, *"Monotonicity of Equilibria in Nonatomic Congestion Games"*
-(`arXiv:2308.00434v1`).
+(`arXiv:2308.00434v2`).
 
 ## Main declarations
 
@@ -42,13 +42,13 @@ and Marco Scarsini, *"Monotonicity of Equilibria in Nonatomic Congestion Games"*
   `Papers.arxiv_2308_00434.IsCarrierProductUnionGame`,
   `Papers.arxiv_2308_00434.IsProductUnionGame.hasMES`,
   `Papers.arxiv_2308_00434.IsProductUnionGame.eqCost_mono`,
-  `Papers.arxiv_2308_00434.IsCarrierProductUnionGame.hasMES`: Theorem 10 (`HasMES` for all
+  `Papers.arxiv_2308_00434.IsCarrierProductUnionGame.hasMES`: Theorem 23 (`HasMES` for all
   product-union congestion games) and monotonicity of equilibrium commodity costs.
 
 ## Source correspondence
 
-- Section 5, Definition 9, and
-  Theorem 10.
+- Section 5, Definition 22, and
+  Theorem 23.
 
 ## Formalization Notes
 
@@ -63,7 +63,7 @@ open scoped BigOperators
 attribute [local instance] Classical.propDecidable
 universe u v
 
-/-! ### Product and Union of Congestion Games (Definition 9 & Theorem 10) -/
+/-! ### Product and Union of Congestion Games (Definition 22 & Theorem 23) -/
 
 /-- Left resource projection `s ↦ {r₁ ∈ R₁ | Sum.inl r₁ ∈ s}`. -/
 noncomputable def projL {R₁ R₂ : Type*} (s : Finset (R₁ ⊕ R₂)) : Finset R₁ :=
@@ -119,6 +119,11 @@ def productGame {R₁ H₁ R₂ H₂ : Type*} [DecidableEq R₁] [DecidableEq R�
   strategies p := (G₁.strategies p.1 ×ˢ G₂.strategies p.2).image (fun s ↦ joinStrat s.1 s.2)
   strategies_nonempty p :=
     ((G₁.strategies_nonempty p.1).product (G₂.strategies_nonempty p.2)).image _
+  strategy_nonempty p s hs := by
+    rcases Finset.mem_image.mp hs with ⟨⟨s₁, s₂⟩, hprod, rfl⟩
+    rcases Finset.mem_product.mp hprod with ⟨hs₁, _⟩
+    rcases G₁.strategy_nonempty p.1 s₁ hs₁ with ⟨r₁, hr₁⟩
+    exact ⟨Sum.inl r₁, by simp [hr₁]⟩
 
 @[simp] theorem productGame_cost {R₁ H₁ R₂ H₂ : Type*} [DecidableEq R₁] [DecidableEq R₂]
     (G₁ : CongestionGame R₁ H₁) (G₂ : CongestionGame R₂ H₂) :
@@ -142,6 +147,14 @@ def unionGame {R₁ H₁ R₂ H₂ : Type*} [DecidableEq R₁] [DecidableEq R₂
     (fun j ↦ (G₂.strategies j).image (fun s ↦ joinStrat ∅ s))
   strategies_nonempty := Sum.rec (fun i ↦ (G₁.strategies_nonempty i).image _)
     (fun j ↦ (G₂.strategies_nonempty j).image _)
+  strategy_nonempty := by
+    rintro (i | j) s hs
+    · rcases Finset.mem_image.mp hs with ⟨s₁, hs₁, rfl⟩
+      rcases G₁.strategy_nonempty i s₁ hs₁ with ⟨r₁, hr₁⟩
+      exact ⟨Sum.inl r₁, by simp [hr₁]⟩
+    · rcases Finset.mem_image.mp hs with ⟨s₂, hs₂, rfl⟩
+      rcases G₂.strategy_nonempty j s₂ hs₂ with ⟨r₂, hr₂⟩
+      exact ⟨Sum.inr r₂, by simp [hr₂]⟩
 
 @[simp] theorem unionGame_cost {R₁ H₁ R₂ H₂ : Type*} [DecidableEq R₁] [DecidableEq R₂]
     (G₁ : CongestionGame R₁ H₁) (G₂ : CongestionGame R₂ H₂) :
@@ -638,8 +651,8 @@ theorem isCarrierProductUnionGame_def {R : Type u} {H : Type v} (G : CongestionG
       ∃ (R' : Type u) (H' : Type v) (_ : Fintype R') (_ : Fintype H') (_ : DecidableEq R')
         (G' : CongestionGame R' H') (eR : R ≃ R') (eH : H ≃ H'),
         IsProductUnionGame G' ∧ (∀ r x, G'.cost (eR r) x = G.cost r x) ∧
-          ∀ h, G'.strategies (eH h) = (G.strategies h).image (Finset.map eR.toEmbedding) :=
-  Iff.rfl
+          ∀ h, G'.strategies (eH h) =
+            (G.strategies h).image (Finset.map eR.toEmbedding) := by rfl
 
 /-- Every congestion game satisfying `IsCarrierProductUnionGame` admits a monotonic equilibrium
 selection (MES). -/
@@ -701,5 +714,8 @@ theorem IsCarrierProductUnionGame.hasMES {R : Type u} {H : Type v}
     rw [hsc s, hsc s₂]; exact hf'.strategyCost_le hs' hpos' hs₂'
   · intro μ₁ μ₂ hμ₁ hμ₂ hle r
     exact hx'.monotone (hdem hμ₁) (hdem hμ₂) (fun h' ↦ hle (eH.symm h')) (eR r)
+
+attribute [nolint defsWithUnderscore]
+  projL projR joinStrat productGame unionGame IsCarrierProductUnionGame
 
 end Papers.arxiv_2308_00434

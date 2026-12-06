@@ -53,17 +53,18 @@ standard Lean axioms.
 
 ## Source correspondence
 
-`main.tex` (`\label{sec:HT}`, `arXiv:2306.03080v1`):
-* `\eqref{dtn}`, `\eqref{nary}`: `iteratedDeriv_comp_eq_diracSecondaryConstraint`,
+`main.tex` (Section 2, `arXiv:2306.03080v1`):
+* Eqs. (6)–(7) (`main.tex:177–183`): `iteratedDeriv_comp_eq_diracSecondaryConstraint`,
   `diracSecondaryConstraint_eq_zero_of_primary_eq_zero`, `constraint_eq_zero_of_deriv_eq_zero`.
-* `\eqref{chain}` and lines 186–205: `poissonBracket_canonical_eq_zero_of_isFirstClassOn`,
+* Eq. (9) (`main.tex:195–197`) and lines 186–205:
+  `poissonBracket_canonical_eq_zero_of_isFirstClassOn`,
   `poissonBracket_eq_zero_of_isIneffectiveOn`, `isIneffectiveOn_mul_sq`,
   `poissonBracket_castellaniGenerator_eq_primary_of_isIneffectiveOn`.
 
 ## Formalization Notes
 
 See `README.md#formalization-notes` for the sign repair `d^n c₀ / dt^n = (-1)^n c_{(n)}`
-relative to `\eqref{nary}` (`main.tex:182`).
+relative to Eq. (7) (`main.tex:182`).
 -/
 
 public section
@@ -392,8 +393,8 @@ theorem nonvacuous_constrained_legendre_witness :
   let L : (ℝ × ℝ) × (ℝ × ℝ) → ℝ := fun xv ↦ (1 / 2 : ℝ) * xv.2.1 ^ 2
   let c₀ : Fin 1 → (ℝ × ℝ) × StrongDual ℝ (ℝ × ℝ) → ℝ := fun _ zp ↦ zp.2 (0, 1)
   let w : (ℝ × ℝ) × StrongDual ℝ (ℝ × ℝ) → ℝ × ℝ := fun zp ↦ (zp.2 (1, 0), 0)
-  have hFL : ∀ q v : ℝ × ℝ, fderiv ℝ (fun u : ℝ × ℝ ↦ L (q, u)) v =
-      v.1 • fst ℝ ℝ ℝ := by
+  have hFL_deriv : ∀ q v : ℝ × ℝ, HasFDerivAt (fun u : ℝ × ℝ ↦ L (q, u))
+      (v.1 • fst ℝ ℝ ℝ) v := by
     intro q v
     have hmul : HasFDerivAt (fun u : ℝ × ℝ ↦ L (q, u))
         ((1 / 2 : ℝ) • (v.1 • fst ℝ ℝ ℝ + v.1 • fst ℝ ℝ ℝ)) v :=
@@ -401,17 +402,33 @@ theorem nonvacuous_constrained_legendre_witness :
         (hasFDerivAt_fst (𝕜 := ℝ) (E := ℝ) (F := ℝ) (p := v))).const_mul
           (1 / 2 : ℝ)).congr_of_eventuallyEq
         (Filter.Eventually.of_forall fun u ↦ by simp only [L, pow_two])
-    refine hmul.fderiv.trans (ContinuousLinearMap.ext fun u ↦ ?_)
+    refine hmul.congr_fderiv (ContinuousLinearMap.ext fun u ↦ ?_)
     simp
     ring
-  refine ⟨L, c₀, w, fun q v ↦ ?_, fun q v ↦ ?_⟩
-  · rw [primaryConstrained_iff]
+  have hFL : ∀ q v : ℝ × ℝ, fderiv ℝ (fun u : ℝ × ℝ ↦ L (q, u)) v =
+      v.1 • fst ℝ ℝ ℝ := fun q v ↦ (hFL_deriv q v).fderiv
+  have hc : ∀ q v, PrimaryConstrained c₀ (linearLegendreMap L (q, v)) := fun q v ↦ by
+    rw [primaryConstrained_iff]
     intro _
     simp [c₀, linearLegendreMap_snd, hFL]
-  · dsimp only [w]
-    rw [legendreHamiltonian_apply, linearLegendreMap_fst, linearLegendreMap_snd,
-      canonicalEnergy_apply, hFL]
-    simp [L]
+  refine ⟨L, c₀, w, hc, fun q v ↦ ?_⟩
+  have hp : ∀ z', PrimaryConstrained c₀ z' →
+      fderiv ℝ (fun u : ℝ × ℝ ↦ L (z'.1, u)) (w z') = z'.2 := by
+    intro z' hz'
+    rw [hFL]
+    refine ContinuousLinearMap.ext fun ⟨a, b⟩ ↦ ?_
+    have h01 : z'.2 (0, 1) = 0 := (primaryConstrained_iff c₀ z').1 hz' 0
+    have hvec : (a, b) = a • ((1 : ℝ), (0 : ℝ)) + b • ((0 : ℝ), (1 : ℝ)) := by ext <;> simp
+    have hz2 : z'.2 (a, b) = a * z'.2 (1, 0) + b * z'.2 (0, 1) := by
+      rw [hvec, map_add, map_smul, map_smul, smul_eq_mul, smul_eq_mul]
+    rw [hz2]
+    simp [w, h01, mul_comm]
+  refine canonicalEnergy_eq_legendreHamiltonian (hc q v) hp
+    (fun t _ ↦ (hFL_deriv q _).differentiableAt) (fun t _ ↦ ?_)
+  rw [hFL, hFL]
+  congr 1
+  simp [w, linearLegendreMap_snd, hFL]
+  ring
 
 end NonVacuity
 

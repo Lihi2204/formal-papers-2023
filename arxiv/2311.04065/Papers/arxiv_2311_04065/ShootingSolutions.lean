@@ -51,15 +51,14 @@ Construction and ODE properties of the backward shooting initial-value solutions
 
 ## Source correspondence
 
-- `heat-arxiv.tex`: `\label{ssct:shoot}` (items 1–3, lines
-  772–776).
+- `heat-arxiv.tex`: Section 3.4 (items 1–3, lines 772–776).
 
 ## Formalization Notes
 
 None in the IVP definitions or differential equations formalized here.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2311_04065
 
@@ -188,7 +187,7 @@ private lemma shoot_second_deriv_of_sqrt_potential {P y : ℝ → ℝ} {p' c x :
 
 /-- Backward shooting IVP solution `heatShootPos B T δ` for `δ > 0`: solves
 `y' = √2 B √(heatPoly y + δ)` with `y(1) = T` on `[0, 1]`. -/
-noncomputable def heatShootPos (B T δ x : ℝ) : ℝ :=
+@[expose] noncomputable def heatShootPos (B T δ x : ℝ) : ℝ :=
   Function.invFunOn
     (fun y ↦ ∫ z in (-1 : ℝ)..y,
       (Real.sqrt 2 * B * Real.sqrt (heatPoly (max (-1) z) + δ))⁻¹) (Icc (-1) T)
@@ -292,7 +291,7 @@ theorem heatShootPos_hasDerivAt_second {B T δ : ℝ} (hB : 0 < B) (hT : 1 < T) 
 
 /-- Backward shooting IVP solution `heatShootZero B T` (`y_{RK+}` for `δ = 0`): solves
 `y' = √2 B √(heatPoly y)` with `y(1) = T`, taking values strictly in `(1, T]` on `[0, 1]`. -/
-noncomputable def heatShootZero (B T x : ℝ) : ℝ :=
+@[expose] noncomputable def heatShootZero (B T x : ℝ) : ℝ :=
   Function.invFunOn
     (fun y ↦ ∫ z in y..T, (Real.sqrt 2 * B * Real.sqrt (heatPoly z))⁻¹) (Ioi 1) (1 - x)
 

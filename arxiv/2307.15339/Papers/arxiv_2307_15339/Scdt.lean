@@ -19,15 +19,16 @@ import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 /-!
 # One-Dimensional Signed Cumulative Distribution Transform (SCDT)
 
-This module formalizes Section 2.5 (eqs. (2.10)–(2.11), Lemma `\label{Composition_Signed}`) of
+This module formalizes Section 2.5 (eqs. (2.15)–(2.18), Lemma 2.3) of
 `arXiv:2307.15339v1` under standard Lean axioms:
 
 1. **Jordan decomposition and SCDT**: `posPart`, `negPart`, `ScdtTransform` (with componentwise
-   real vector space structure), and `scdtTransform` (eq. `\label{signed}`).
+   real vector space structure), and `scdtTransform` (eq. (2.16)).
 2. **$L^1(\mathbb{R})$ injectivity, non-surjectivity, and inverse formula**: `scdtTransform_inj_ae`,
    `IsInScdtCodomain`, `scdtTransform_not_surjective_N_prod_N` (Erratum 5), oracle-free
-   `scdtInverse` (eq. `\label{SCDT_inv}`), `scdtInverse_scdtTransform`, and signed non-vacuity
-   witness `scdtInverse_scdtTransform_signed_witness`.
+   `scdtInverse` (eq. (2.18)), `scdtInverse_scdtTransform`, signed non-vacuity
+   witness `scdtInverse_scdtTransform_signed_witness`, and junk-free interior witness
+   `scdtInverse_scdtTransform_interior_witness`.
 3. **Composition property and Erratum 1**: `erratum1_composition_counterexample` (disproving
    the unguarded composition identity when one Jordan part vanishes and `g 0 ≠ 0`),
    `scdtTransform_comp_diffeo_piecewise`, and `scdtTransform_comp_diffeo`.
@@ -41,19 +42,20 @@ This module formalizes Section 2.5 (eqs. (2.10)–(2.11), Lemma `\label{Composit
   `Papers.«arxiv-2307.15339».scdtTransform_not_surjective_N_prod_N`,
   `Papers.«arxiv-2307.15339».scdtInverse`,
   `Papers.«arxiv-2307.15339».scdtInverse_scdtTransform`,
-  `Papers.«arxiv-2307.15339».scdtInverse_scdtTransform_signed_witness`
+  `Papers.«arxiv-2307.15339».scdtInverse_scdtTransform_signed_witness`,
+  `Papers.«arxiv-2307.15339».scdtInverse_scdtTransform_interior_witness`
 - `Papers.«arxiv-2307.15339».scdtTransform_comp_diffeo_piecewise`,
   `Papers.«arxiv-2307.15339».scdtTransform_comp_diffeo`,
   `Papers.«arxiv-2307.15339».erratum1_composition_counterexample`
 
 ## Source correspondence
 
-- `arXiv:2307.15339v1`, Section 2.5 (`main.tex:493–543`): Jordan decomposition
-  `\label{JordanDeco}`, SCDT `\label{signed}`–`\label{Normalized_CDT}`, codomain `\mathcal{N} \times
-  \mathcal{N}`, inverse `\label{SCDT_inv}`, and Lemma `\label{Composition_Signed}`.
+- `arXiv:2307.15339v1`, Section 2.5 (`main.tex:493–543`): Jordan decomposition (eq. (2.15)),
+  SCDT (eqs. (2.16)–(2.17)), codomain `\mathcal{N} \times \mathcal{N}`, inverse (eq. (2.18)),
+  and Lemma 2.3.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set
 open scoped ENNReal NNReal Topology
@@ -63,24 +65,26 @@ namespace Papers.arxiv_2307_15339
 section JordanParts
 
 /-- Positive Jordan part `s⁺(t) = max 0 (s t)` of a real-valued function `s : ℝ → ℝ`. -/
+@[nolint defsWithUnderscore]
 def posPart (s : ℝ → ℝ) (t : ℝ) : ℝ := max 0 (s t)
 
 /-- Function-level unfolding of `posPart`. -/
-theorem posPart_def (s : ℝ → ℝ) : posPart s = fun t : ℝ ↦ max 0 (s t) := rfl
+theorem posPart_def (s : ℝ → ℝ) : posPart s = fun t : ℝ ↦ max 0 (s t) := by rfl
 
 /-- Pointwise evaluation of `posPart`. -/
 @[simp, grind =]
-theorem posPart_apply (s : ℝ → ℝ) (t : ℝ) : posPart s t = max 0 (s t) := rfl
+theorem posPart_apply (s : ℝ → ℝ) (t : ℝ) : posPart s t = max 0 (s t) := by rfl
 
 /-- Negative Jordan part `s⁻(t) = max 0 (-s t)` of a real-valued function `s : ℝ → ℝ`. -/
+@[nolint defsWithUnderscore]
 def negPart (s : ℝ → ℝ) (t : ℝ) : ℝ := max 0 (-s t)
 
 /-- Function-level unfolding of `negPart`. -/
-theorem negPart_def (s : ℝ → ℝ) : negPart s = fun t : ℝ ↦ max 0 (-s t) := rfl
+theorem negPart_def (s : ℝ → ℝ) : negPart s = fun t : ℝ ↦ max 0 (-s t) := by rfl
 
 /-- Pointwise evaluation of `negPart`. -/
 @[simp, grind =]
-theorem negPart_apply (s : ℝ → ℝ) (t : ℝ) : negPart s t = max 0 (-s t) := rfl
+theorem negPart_apply (s : ℝ → ℝ) (t : ℝ) : negPart s t = max 0 (-s t) := by rfl
 
 /-- Nonnegativity of `posPart s t`. -/
 theorem posPart_nonneg (s : ℝ → ℝ) (t : ℝ) : 0 ≤ posPart s t := le_max_left 0 (s t)
@@ -124,7 +128,7 @@ theorem negPart_zero : negPart (0 : ℝ → ℝ) = 0 := by
 
 /-- Positive part of `-s` equals `negPart s`. -/
 @[simp]
-theorem posPart_neg (s : ℝ → ℝ) : posPart (fun t ↦ -s t) = negPart s := rfl
+theorem posPart_neg (s : ℝ → ℝ) : posPart (fun t ↦ -s t) = negPart s := by rfl
 
 /-- Negative part of `-s` equals `posPart s`. -/
 @[simp]
@@ -208,6 +212,9 @@ structure ScdtTransform where
   /-- `L¹` mass `‖s⁻‖₁` of the negative part. -/
   negNorm : ℝ
 
+attribute [nolint defsWithUnderscore] ScdtTransform.posCdt ScdtTransform.posNorm
+attribute [nolint defsWithUnderscore] ScdtTransform.negCdt ScdtTransform.negNorm
+
 /-- Extensionality for `ScdtTransform`. -/
 @[ext]
 theorem ScdtTransform.ext {T₁ T₂ : ScdtTransform}
@@ -221,22 +228,27 @@ theorem ScdtTransform.ext {T₁ T₂ : ScdtTransform}
 
 namespace ScdtTransform
 
+@[nolint defsWithUnderscore]
 instance : Zero ScdtTransform where
   zero := ⟨0, 0, 0, 0⟩
 
+@[nolint defsWithUnderscore]
 instance : Add ScdtTransform where
   add T₁ T₂ :=
     ⟨fun x ↦ T₁.posCdt x + T₂.posCdt x, T₁.posNorm + T₂.posNorm,
      fun x ↦ T₁.negCdt x + T₂.negCdt x, T₁.negNorm + T₂.negNorm⟩
 
+@[nolint defsWithUnderscore]
 instance : Neg ScdtTransform where
   neg T := ⟨fun x ↦ -T.posCdt x, -T.posNorm, fun x ↦ -T.negCdt x, -T.negNorm⟩
 
+@[nolint defsWithUnderscore]
 instance : Sub ScdtTransform where
   sub T₁ T₂ :=
     ⟨fun x ↦ T₁.posCdt x - T₂.posCdt x, T₁.posNorm - T₂.posNorm,
      fun x ↦ T₁.negCdt x - T₂.negCdt x, T₁.negNorm - T₂.negNorm⟩
 
+@[nolint defsWithUnderscore]
 instance : SMul ℝ ScdtTransform where
   smul c T := ⟨fun x ↦ c * T.posCdt x, c * T.posNorm, fun x ↦ c * T.negCdt x, c * T.negNorm⟩
 
@@ -312,6 +324,7 @@ instance : SMul ℝ ScdtTransform where
 @[simp] theorem smul_negNorm (c : ℝ) (T : ScdtTransform) :
     (c • T).negNorm = c * T.negNorm := rfl
 
+@[nolint defsWithUnderscore]
 instance : AddCommGroup ScdtTransform where
   add_assoc a b c := by ext x <;> simp [add_assoc]
   zero_add a := by ext x <;> simp
@@ -322,6 +335,7 @@ instance : AddCommGroup ScdtTransform where
   nsmul := nsmulRec
   zsmul := zsmulRec
 
+@[nolint defsWithUnderscore]
 instance : Module ℝ ScdtTransform where
   one_smul a := by ext x <;> simp
   mul_smul c d a := by ext x <;> simp [mul_assoc]
@@ -333,7 +347,8 @@ instance : Module ℝ ScdtTransform where
 end ScdtTransform
 
 /-- One-dimensional Signed Cumulative Distribution Transform (SCDT) of `s` with respect to
-positive reference density `r`: `((s⁺)⋆, ‖s⁺‖₁, (s⁻)⋆, ‖s⁻‖₁)` (eq. `\label{signed}`). -/
+positive reference density `r`: `((s⁺)⋆, ‖s⁺‖₁, (s⁻)⋆, ‖s⁻‖₁)` (eq. (2.16)). -/
+@[nolint defsWithUnderscore]
 noncomputable def scdtTransform (r s : ℝ → ℝ) : ScdtTransform where
   posCdt := cdt1D (posPart s) r
   posNorm := ∫ u : ℝ, posPart s u
@@ -343,28 +358,28 @@ noncomputable def scdtTransform (r s : ℝ → ℝ) : ScdtTransform where
 /-- Definitional unfolding of `scdtTransform`. -/
 theorem scdtTransform_def (r s : ℝ → ℝ) :
     scdtTransform r s =
-      ⟨cdt1D (posPart s) r, ∫ u : ℝ, posPart s u, cdt1D (negPart s) r, ∫ u : ℝ, negPart s u⟩ :=
+      ⟨cdt1D (posPart s) r, ∫ u : ℝ, posPart s u, cdt1D (negPart s) r, ∫ u : ℝ, negPart s u⟩ := by
   rfl
 
 /-- `posCdt` coordinate of `scdtTransform r s`. -/
 @[simp, grind =]
 theorem scdtTransform_posCdt (r s : ℝ → ℝ) :
-    (scdtTransform r s).posCdt = cdt1D (posPart s) r := rfl
+    (scdtTransform r s).posCdt = cdt1D (posPart s) r := by rfl
 
 /-- `posNorm` coordinate of `scdtTransform r s`. -/
 @[simp, grind =]
 theorem scdtTransform_posNorm (r s : ℝ → ℝ) :
-    (scdtTransform r s).posNorm = ∫ u : ℝ, posPart s u := rfl
+    (scdtTransform r s).posNorm = ∫ u : ℝ, posPart s u := by rfl
 
 /-- `negCdt` coordinate of `scdtTransform r s`. -/
 @[simp, grind =]
 theorem scdtTransform_negCdt (r s : ℝ → ℝ) :
-    (scdtTransform r s).negCdt = cdt1D (negPart s) r := rfl
+    (scdtTransform r s).negCdt = cdt1D (negPart s) r := by rfl
 
 /-- `negNorm` coordinate of `scdtTransform r s`. -/
 @[simp, grind =]
 theorem scdtTransform_negNorm (r s : ℝ → ℝ) :
-    (scdtTransform r s).negNorm = ∫ u : ℝ, negPart s u := rfl
+    (scdtTransform r s).negNorm = ∫ u : ℝ, negPart s u := by rfl
 
 /-- Nonnegativity of `(scdtTransform r s).posNorm`. -/
 theorem scdtTransform_posNorm_nonneg (r s : ℝ → ℝ) : 0 ≤ (scdtTransform r s).posNorm :=
@@ -435,14 +450,14 @@ theorem scdtTransform_inj_ae {r s₁ s₂ : ℝ → ℝ} (hr_nonneg : ∀ t, 0 �
 /-- Predicate defining the target product space `𝒩 × 𝒩` of `main.tex:515–519`:
 `𝒩 := {f : ℝ → ℝ non-decreasing} × ℝ⁺`, so `T ∈ 𝒩 × 𝒩` iff `T.posCdt, T.negCdt` are monotone and
 `0 ≤ T.posNorm, 0 ≤ T.negNorm`. -/
+@[nolint defsWithUnderscore]
 def IsInScdtCodomain (T : ScdtTransform) : Prop :=
   Monotone T.posCdt ∧ 0 ≤ T.posNorm ∧ Monotone T.negCdt ∧ 0 ≤ T.negNorm
 
 /-- Definitional unfolding of `IsInScdtCodomain`. -/
 theorem isInScdtCodomain_iff (T : ScdtTransform) :
     IsInScdtCodomain T ↔
-      Monotone T.posCdt ∧ 0 ≤ T.posNorm ∧ Monotone T.negCdt ∧ 0 ≤ T.negNorm :=
-  Iff.rfl
+      Monotone T.posCdt ∧ 0 ≤ T.posNorm ∧ Monotone T.negCdt ∧ 0 ≤ T.negNorm := by rfl
 
 /-- **Non-surjectivity onto `𝒩 × 𝒩` (`arXiv:2307.15339v1`, Section 2.5, `main.tex:515–520`)**:
 contradicts the claim that `scdtTransform r : L¹(ℝ) → 𝒩 × 𝒩` is a bijection:
@@ -508,9 +523,10 @@ theorem scdtTransform_not_surjective_N_prod_N :
   obtain ⟨s, hs_int, heq⟩ := hsurj T₂ hT₂_in
   exact hT₂_no r s hr_nonneg hr_int hr_pos hs_int heq
 
-/-- Inverse SCDT formula (eq. `\label{SCDT_inv}`, `main.tex:522`): given `T = (f, u, g, v)`,
+/-- Inverse SCDT formula (eq. (2.18), `main.tex:522`): given `T = (f, u, g, v)`,
 reconstructs `(u / ‖r‖₁) * r(f† t) * (f†)'(t) - (v / ‖r‖₁) * r(g† t) * (g†)'(t)`
 where `f† = genInv T.posCdt` and `g† = genInv T.negCdt` (`main.tex:490`). -/
+@[nolint defsWithUnderscore]
 noncomputable def scdtInverse (r : ℝ → ℝ) (T : ScdtTransform) (t : ℝ) : ℝ :=
   let fDag := genInv T.posCdt
   let gDag := genInv T.negCdt
@@ -523,7 +539,7 @@ theorem scdtInverse_def (r : ℝ → ℝ) (T : ScdtTransform) :
       let fDag := genInv T.posCdt
       let gDag := genInv T.negCdt
       (T.posNorm / ∫ u : ℝ, r u) * r (fDag t) * deriv fDag t -
-        (T.negNorm / ∫ u : ℝ, r u) * r (gDag t) * deriv gDag t :=
+        (T.negNorm / ∫ u : ℝ, r u) * r (gDag t) * deriv gDag t := by
   rfl
 
 /-- Pointwise evaluation of `scdtInverse`. -/
@@ -533,10 +549,10 @@ theorem scdtInverse_apply (r : ℝ → ℝ) (T : ScdtTransform) (t : ℝ) :
       let fDag := genInv T.posCdt
       let gDag := genInv T.negCdt
       (T.posNorm / ∫ u : ℝ, r u) * r (fDag t) * deriv fDag t -
-        (T.negNorm / ∫ u : ℝ, r u) * r (gDag t) * deriv gDag t :=
+        (T.negNorm / ∫ u : ℝ, r u) * r (gDag t) * deriv gDag t := by
   rfl
 
-/-- Local inverse reconstruction for `scdtTransform` (eq. `\label{SCDT_inv}`, `main.tex:521–524`)
+/-- Local inverse reconstruction for `scdtTransform` (eq. (2.18), `main.tex:521–524`)
 assuming continuity of `s` at `t` and continuity of the generalized inverses `f†, g†` at `t`. -/
 theorem scdtInverse_scdtTransform_of_continuousAt {r s : ℝ → ℝ}
     (hr_pos : ∀ u, 0 < r u) (hr_int : Integrable r volume) (hr_cont : Continuous r)
@@ -557,7 +573,7 @@ theorem scdtInverse_scdtTransform_of_continuousAt {r s : ℝ → ℝ}
   dsimp only
   rw [hp, hn, posPart_sub_negPart s t]
 
-/-- Exact inverse reconstruction for `scdtTransform` (eq. `\label{SCDT_inv}`, `main.tex:521–524`):
+/-- Exact inverse reconstruction for `scdtTransform` (eq. (2.18), `main.tex:521–524`):
 recovers `s t` pointwise whenever `r` is positive, continuous, and integrable, `s ∈ L¹(ℝ)` is
 continuous at `t`, and `genInv (scdtTransform r s).posCdt`, `genInv (scdtTransform r s).negCdt`
 are differentiable at `t`. -/
@@ -570,7 +586,9 @@ theorem scdtInverse_scdtTransform {r s : ℝ → ℝ}
   scdtInverse_scdtTransform_of_continuousAt hr_pos hr_int hr_cont hs_int hs_cont
     hpos_diff.continuousAt hneg_diff.continuousAt
 
-private lemma setIntegral_Ioo_pos_of_continuous_pos {p : ℝ → ℝ} (hp_nonneg : ∀ u, 0 ≤ p u)
+/-- Positivity of the integral of a nonnegative integrable function that is strictly positive on a
+nonempty open interval `(a, b)`. -/
+theorem setIntegral_Ioo_pos_of_continuous_pos {p : ℝ → ℝ} (hp_nonneg : ∀ u, 0 ≤ p u)
     (hp_int : Integrable p volume) {a b : ℝ} (hab : a < b)
     (hp_pos : ∀ u ∈ Set.Ioo a b, 0 < p u) :
     0 < ∫ u in Set.Ioo a b, p u := by
@@ -745,23 +763,11 @@ theorem differentiableAt_genInv_scdtTransform_hermite (c : ℝ)
     exact ⟨differentiableAt_genInv_posHermite hc hr_pos hr_int hr_cont ht,
       differentiableAt_genInv_negHermite hc hr_pos hr_int hr_cont ht⟩
 
-/-- **Non-vacuity witness on a genuinely signed signal**: for the normalized Gaussian reference
-`r(t) = (√π)⁻¹ exp(-t²)` and signed Hermite-Gaussian `s(t) = t exp(-t²)` (`s(-1) < 0 < s(1)`),
-every standing assumption (`∫ r = 1`, `r ∈ L¹ ∩ L²`, `s ∈ L¹ ∩ L²`) and differentiability of
-`f†, g†` hold jointly at every `t ≠ 0`, yielding exact pointwise recovery
-`scdtInverse r (scdtTransform r s) t = s t`. -/
-theorem scdtInverse_scdtTransform_signed_witness :
+private lemma normalizedGaussian1D_props :
     let r : ℝ → ℝ := fun t ↦ (Real.sqrt Real.pi)⁻¹ * Real.exp (-t ^ 2)
-    let s : ℝ → ℝ := fun t ↦ t * Real.exp (-t ^ 2)
-    (∀ t, 0 < r t) ∧ Integrable r volume ∧ (∫ u : ℝ, r u = 1) ∧ MemLp r 2 volume ∧
-      Continuous r ∧ Integrable s volume ∧ MemLp s 2 volume ∧ Continuous s ∧
-      s (-1) < 0 ∧ 0 < s 1 ∧
-      ∀ t : ℝ, t ≠ 0 →
-        DifferentiableAt ℝ (genInv (scdtTransform r s).posCdt) t ∧
-        DifferentiableAt ℝ (genInv (scdtTransform r s).negCdt) t ∧
-        scdtInverse r (scdtTransform r s) t = s t := by
+    (∀ t, 0 < r t) ∧ Integrable r volume ∧ (∫ u : ℝ, r u = 1) ∧
+      MemLp r 2 volume ∧ Continuous r := by
   let r : ℝ → ℝ := fun t ↦ (Real.sqrt Real.pi)⁻¹ * Real.exp (-t ^ 2)
-  let s : ℝ → ℝ := fun t ↦ t * Real.exp (-t ^ 2)
   have hr_pos : ∀ t, 0 < r t := fun t ↦
     mul_pos (inv_pos.mpr (Real.sqrt_pos.mpr Real.pi_pos)) (Real.exp_pos _)
   have hg_int : Integrable (fun t : ℝ ↦ Real.exp (-t ^ 2)) volume := by
@@ -779,6 +785,26 @@ theorem scdtInverse_scdtTransform_signed_witness :
     dsimp only [r]
     rw [mul_pow, ← Real.exp_nat_mul]
     congr 2; ring
+  exact ⟨hr_pos, hr_int, hr_one, hr_l2, hr_cont⟩
+
+/-- **Non-vacuity witness on a genuinely signed signal**: for the normalized Gaussian reference
+`r(t) = (√π)⁻¹ exp(-t²)` and signed Hermite-Gaussian `s(t) = t exp(-t²)` (`s(-1) < 0 < s(1)`),
+every standing assumption (`∫ r = 1`, `r ∈ L¹ ∩ L²`, `s ∈ L¹ ∩ L²`) and differentiability of
+`f†, g†` hold jointly at every `t ≠ 0`, yielding exact pointwise recovery
+`scdtInverse r (scdtTransform r s) t = s t`. -/
+theorem scdtInverse_scdtTransform_signed_witness :
+    let r : ℝ → ℝ := fun t ↦ (Real.sqrt Real.pi)⁻¹ * Real.exp (-t ^ 2)
+    let s : ℝ → ℝ := fun t ↦ t * Real.exp (-t ^ 2)
+    (∀ t, 0 < r t) ∧ Integrable r volume ∧ (∫ u : ℝ, r u = 1) ∧ MemLp r 2 volume ∧
+      Continuous r ∧ Integrable s volume ∧ MemLp s 2 volume ∧ Continuous s ∧
+      s (-1) < 0 ∧ 0 < s 1 ∧
+      ∀ t : ℝ, t ≠ 0 →
+        DifferentiableAt ℝ (genInv (scdtTransform r s).posCdt) t ∧
+        DifferentiableAt ℝ (genInv (scdtTransform r s).negCdt) t ∧
+        scdtInverse r (scdtTransform r s) t = s t := by
+  obtain ⟨hr_pos, hr_int, hr_one, hr_l2, hr_cont⟩ := normalizedGaussian1D_props
+  let r : ℝ → ℝ := fun t ↦ (Real.sqrt Real.pi)⁻¹ * Real.exp (-t ^ 2)
+  let s : ℝ → ℝ := fun t ↦ t * Real.exp (-t ^ 2)
   have hs_int : Integrable s volume := by
     have hu : Integrable (fun t : ℝ ↦ t * Real.exp (-1 * t ^ 2)) volume := by
       simpa using integrable_mul_exp_neg_mul_sq (by norm_num : (0 : ℝ) < 1)
@@ -807,6 +833,202 @@ theorem scdtInverse_scdtTransform_signed_witness :
   rw [← hs_eq] at hd
   exact ⟨hd.1, hd.2, scdtInverse_scdtTransform hr_pos hr_int hr_cont hs_int
     hs_cont.continuousAt hd.1 hd.2⟩
+
+/-- **Interior non-vacuity witness on an oscillating signed signal (zero totalization)**:
+for the normalized Gaussian reference `r(t) = (√π)⁻¹ exp(-t²)` and signed signal
+`s(t) = (t³ - t) exp(-t²)` (`s(-2) < 0 < s(-1/2)`, `s(1/2) < 0 < s(2)`), every standing
+assumption (`∫ r = 1`, `r, s ∈ L¹ ∩ L²`, continuity) holds and at every `t ∈ (-1, 1)` both
+Jordan CDFs lie strictly inside `(0, 1)` (so neither `genInv` channel relies on `Real.sInf ∅`
+or `Real.sInf Set.univ` totalization), yielding differentiability of `f†, g†` and exact pointwise
+recovery `scdtInverse r (scdtTransform r s) t = s t`. -/
+theorem scdtInverse_scdtTransform_interior_witness :
+    let r : ℝ → ℝ := fun t ↦ (Real.sqrt Real.pi)⁻¹ * Real.exp (-t ^ 2)
+    let s : ℝ → ℝ := fun t ↦ (t ^ 3 - t) * Real.exp (-t ^ 2)
+    (∀ t, 0 < r t) ∧ Integrable r volume ∧ (∫ u : ℝ, r u = 1) ∧ MemLp r 2 volume ∧
+      Continuous r ∧ Integrable s volume ∧ MemLp s 2 volume ∧ Continuous s ∧
+      s (-2) < 0 ∧ 0 < s (-1 / 2) ∧ s (1 / 2) < 0 ∧ 0 < s 2 ∧
+      ∀ t ∈ Set.Ioo (-1 : ℝ) 1,
+        cdf (normDensityMeasure (posPart s)) t ∈ Set.Ioo (0 : ℝ) 1 ∧
+        cdf (normDensityMeasure (negPart s)) t ∈ Set.Ioo (0 : ℝ) 1 ∧
+        DifferentiableAt ℝ (genInv (scdtTransform r s).posCdt) t ∧
+        DifferentiableAt ℝ (genInv (scdtTransform r s).negCdt) t ∧
+        scdtInverse r (scdtTransform r s) t = s t := by
+  obtain ⟨hr_pos, hr_int, hr_one, hr_l2, hr_cont⟩ := normalizedGaussian1D_props
+  let r : ℝ → ℝ := fun t ↦ (Real.sqrt Real.pi)⁻¹ * Real.exp (-t ^ 2)
+  let s : ℝ → ℝ := fun t ↦ (t ^ 3 - t) * Real.exp (-t ^ 2)
+  have hs_cont : Continuous s := by unfold s; fun_prop
+  have hs_int : Integrable s volume := by
+    have hdom : Integrable (fun t : ℝ ↦ 34 * Real.exp (-(1 / 2) * t ^ 2)) volume :=
+      (integrable_exp_neg_mul_sq (by norm_num : (0 : ℝ) < 1 / 2)).const_mul 34
+    refine hdom.mono hs_cont.aestronglyMeasurable (Eventually.of_forall fun t ↦ ?_)
+    dsimp only [s]
+    have ht2 : t ^ 2 ≤ 4 * Real.exp (t ^ 2 / 4) := by
+      linarith [Real.add_one_le_exp (t ^ 2 / 4)]
+    have ht4 : t ^ 4 ≤ 16 * Real.exp (t ^ 2 / 2) := by
+      calc t ^ 4 = (t ^ 2) ^ 2 := by ring
+        _ ≤ (4 * Real.exp (t ^ 2 / 4)) ^ 2 := pow_le_pow_left₀ (sq_nonneg t) ht2 2
+        _ = 16 * Real.exp (t ^ 2 / 2) := by
+            rw [mul_pow, ← Real.exp_nat_mul]
+            congr 1
+            · norm_num
+            · congr 1; push_cast; ring
+    have hexp1 : (1 : ℝ) ≤ Real.exp (t ^ 2 / 2) := Real.one_le_exp (by positivity)
+    have hpow1 : |t| ≤ 1 + t ^ 4 := by
+      rcases le_total |t| 1 with h | h
+      · linarith [pow_nonneg (sq_nonneg t) 2]
+      · have : |t| ≤ |t| ^ 4 := by
+          calc |t| = |t| * 1 := (mul_one _).symm
+            _ ≤ |t| * |t| ^ 3 :=
+                mul_le_mul_of_nonneg_left (one_le_pow₀ h) (abs_nonneg t)
+            _ = |t| ^ 4 := by ring
+        rw [show |t| ^ 4 = t ^ 4 by rw [show (4 : ℕ) = 2 * 2 by rfl, pow_mul, sq_abs, ← pow_mul]]
+          at this
+        linarith
+    have hpow3 : |t| ^ 3 ≤ 1 + t ^ 4 := by
+      rcases le_total |t| 1 with h | h
+      · have : |t| ^ 3 ≤ 1 := pow_le_one₀ (abs_nonneg t) h
+        linarith [pow_nonneg (sq_nonneg t) 2]
+      · have : |t| ^ 3 ≤ |t| ^ 4 := by
+          calc |t| ^ 3 = |t| ^ 3 * 1 := (mul_one _).symm
+            _ ≤ |t| ^ 3 * |t| := mul_le_mul_of_nonneg_left h (pow_nonneg (abs_nonneg t) 3)
+            _ = |t| ^ 4 := by ring
+        rw [show |t| ^ 4 = t ^ 4 by rw [show (4 : ℕ) = 2 * 2 by rfl, pow_mul, sq_abs, ← pow_mul]]
+          at this
+        linarith
+    have hpoly : |t ^ 3 - t| ≤ 34 * Real.exp (t ^ 2 / 2) := by
+      calc |t ^ 3 - t| ≤ |t ^ 3| + |t| := abs_sub _ _
+        _ = |t| ^ 3 + |t| := by rw [abs_pow]
+        _ ≤ 2 * (1 + t ^ 4) := by linarith
+        _ ≤ 2 * (Real.exp (t ^ 2 / 2) + 16 * Real.exp (t ^ 2 / 2)) := by linarith
+        _ = 34 * Real.exp (t ^ 2 / 2) := by ring
+    rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_mul, abs_of_pos (Real.exp_pos _),
+      abs_of_nonneg (mul_nonneg (by positivity) (Real.exp_pos _).le)]
+    calc |t ^ 3 - t| * Real.exp (-t ^ 2)
+        ≤ (34 * Real.exp (t ^ 2 / 2)) * Real.exp (-t ^ 2) :=
+          mul_le_mul_of_nonneg_right hpoly (Real.exp_pos _).le
+      _ = 34 * Real.exp (-(1 / 2) * t ^ 2) := by
+          rw [mul_assoc, ← Real.exp_add]; congr 2; ring
+  have hs_l2 : MemLp s 2 volume := by
+    refine (memLp_two_iff_integrable_sq hs_cont.aestronglyMeasurable).mpr ?_
+    have hdom : Integrable (fun t : ℝ ↦ 1040 * Real.exp (-(13 / 8) * t ^ 2)) volume :=
+      (integrable_exp_neg_mul_sq (by norm_num : (0 : ℝ) < 13 / 8)).const_mul 1040
+    refine hdom.mono (hs_cont.pow 2).aestronglyMeasurable (Eventually.of_forall fun t ↦ ?_)
+    dsimp only [s]
+    have ht2_8 : t ^ 2 ≤ 8 * Real.exp (t ^ 2 / 8) := by
+      linarith [Real.add_one_le_exp (t ^ 2 / 8)]
+    have hexp_le : Real.exp (t ^ 2 / 8) ≤ Real.exp (3 * t ^ 2 / 8) :=
+      Real.exp_le_exp.mpr (by linarith [sq_nonneg t])
+    have ht2 : t ^ 2 ≤ 8 * Real.exp (3 * t ^ 2 / 8) := ht2_8.trans (by linarith)
+    have ht6 : t ^ 6 ≤ 512 * Real.exp (3 * t ^ 2 / 8) := by
+      calc t ^ 6 = (t ^ 2) ^ 3 := by ring
+        _ ≤ (8 * Real.exp (t ^ 2 / 8)) ^ 3 := pow_le_pow_left₀ (sq_nonneg t) ht2_8 3
+        _ = 512 * Real.exp (3 * t ^ 2 / 8) := by
+            rw [mul_pow, ← Real.exp_nat_mul]
+            congr 1
+            · norm_num
+            · congr 1; push_cast; ring
+    have hsq : (t ^ 3 - t) ^ 2 ≤ 2 * (t ^ 6 + t ^ 2) := by
+      nlinarith [sq_nonneg (t ^ 3 + t)]
+    rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _),
+      abs_of_nonneg (mul_nonneg (by positivity) (Real.exp_pos _).le), mul_pow,
+      ← Real.exp_nat_mul]
+    calc (t ^ 3 - t) ^ 2 * Real.exp (↑(2 : ℕ) * (-t ^ 2))
+        ≤ (2 * (512 * Real.exp (3 * t ^ 2 / 8) + 8 * Real.exp (3 * t ^ 2 / 8))) *
+            Real.exp (-2 * t ^ 2) := by
+          refine mul_le_mul (hsq.trans (by linarith [ht6, ht2]))
+            (by push_cast; ring_nf; exact le_rfl) (Real.exp_pos _).le (by positivity)
+      _ = 1040 * Real.exp (-(13 / 8) * t ^ 2) := by
+          rw [show 2 * (512 * Real.exp (3 * t ^ 2 / 8) + 8 * Real.exp (3 * t ^ 2 / 8)) =
+              1040 * Real.exp (3 * t ^ 2 / 8) by ring,
+            mul_assoc, ← Real.exp_add]
+          congr 2; ring
+  have hs_m2 : s (-2) < 0 := by
+    dsimp only [s]; exact mul_neg_of_neg_of_pos (by norm_num) (Real.exp_pos _)
+  have hs_mhalf : 0 < s (-1 / 2) := by
+    dsimp only [s]; exact mul_pos (by norm_num) (Real.exp_pos _)
+  have hs_phalf : s (1 / 2) < 0 := by
+    dsimp only [s]; exact mul_neg_of_neg_of_pos (by norm_num) (Real.exp_pos _)
+  have hs_p2 : 0 < s 2 := by
+    dsimp only [s]; exact mul_pos (by norm_num) (Real.exp_pos _)
+  refine ⟨hr_pos, hr_int, hr_one, hr_l2, hr_cont, hs_int, hs_l2, hs_cont,
+    hs_m2, hs_mhalf, hs_phalf, hs_p2, ?_⟩
+  intro t ht
+  let p : ℝ → ℝ := posPart s
+  let q : ℝ → ℝ := negPart s
+  have hp_nonneg : ∀ u, 0 ≤ p u := posPart_nonneg s
+  have hq_nonneg : ∀ u, 0 ≤ q u := negPart_nonneg s
+  have hp_int : Integrable p volume := integrable_posPart hs_int
+  have hq_int : Integrable q volume := integrable_negPart hs_int
+  have hp_cont : Continuous p := continuous_zero.max hs_cont
+  have hq_cont : Continuous q := continuous_zero.max hs_cont.neg
+  have hp_Iic_pos : 0 < ∫ u in Set.Iic t, p u := by
+    have hsub_pos : 0 < ∫ u in Set.Ioo (-1 : ℝ) (min t 0), p u := by
+      refine setIntegral_Ioo_pos_of_continuous_pos hp_nonneg hp_int
+        (lt_min ht.1 (by norm_num)) fun u hu ↦ ?_
+      have hu0 : u < 0 := hu.2.trans_le (min_le_right t 0)
+      have hpoly : 0 < u ^ 3 - u := by
+        rw [show u ^ 3 - u = (u * (u - 1)) * (u + 1) by ring]
+        exact mul_pos (mul_pos_of_neg_of_neg hu0 (by linarith)) (by linarith [hu.1])
+      exact (mul_pos hpoly (Real.exp_pos _)).trans_le (le_max_right 0 _)
+    exact hsub_pos.trans_le (setIntegral_mono_set hp_int.integrableOn
+      (ae_of_all _ hp_nonneg) (Eventually.of_forall fun u hu ↦ hu.2.le.trans (min_le_left t 0)))
+  have hp_Ioi_pos : 0 < ∫ u in Set.Ioi t, p u := by
+    have hsub_pos : 0 < ∫ u in Set.Ioo (1 : ℝ) 2, p u := by
+      refine setIntegral_Ioo_pos_of_continuous_pos hp_nonneg hp_int (by norm_num) fun u hu ↦ ?_
+      have hpoly : 0 < u ^ 3 - u := by
+        rw [show u ^ 3 - u = (u * (u - 1)) * (u + 1) by ring]
+        exact mul_pos (mul_pos (by linarith [hu.1]) (by linarith [hu.1])) (by linarith [hu.1])
+      exact (mul_pos hpoly (Real.exp_pos _)).trans_le (le_max_right 0 _)
+    exact hsub_pos.trans_le (setIntegral_mono_set hp_int.integrableOn
+      (ae_of_all _ hp_nonneg) (Eventually.of_forall fun u hu ↦ ht.2.trans hu.1))
+  have hp_split : (∫ u in Set.Iic t, p u) + (∫ u in Set.Ioi t, p u) = ∫ u : ℝ, p u := by
+    rw [← setIntegral_union (Set.Iic_disjoint_Ioi le_rfl) measurableSet_Ioi
+      hp_int.integrableOn hp_int.integrableOn, Set.Iic_union_Ioi, setIntegral_univ]
+  have hp_pos : 0 < ∫ u : ℝ, p u := by linarith
+  have hp_mem : cdf (normDensityMeasure p) t ∈ Set.Ioo (0 : ℝ) 1 := by
+    rw [cdf_normDensityMeasure_eq hp_nonneg hp_int hp_pos t]
+    exact ⟨div_pos hp_Iic_pos hp_pos, (div_lt_one hp_pos).mpr (by linarith)⟩
+  have hq_Iic_pos : 0 < ∫ u in Set.Iic t, q u := by
+    have hsub_pos : 0 < ∫ u in Set.Ioo (-2 : ℝ) (-1), q u := by
+      refine setIntegral_Ioo_pos_of_continuous_pos hq_nonneg hq_int (by norm_num) fun u hu ↦ ?_
+      have hpoly : 0 < -(u ^ 3 - u) := by
+        rw [show -(u ^ 3 - u) = ((-u) * (1 - u)) * (-1 - u) by ring]
+        exact mul_pos (mul_pos (by linarith [hu.2]) (by linarith [hu.2])) (by linarith [hu.2])
+      have hs_neg : 0 < -s u := by
+        dsimp only [s]; rw [← neg_mul]; exact mul_pos hpoly (Real.exp_pos _)
+      exact hs_neg.trans_le (le_max_right 0 _)
+    exact hsub_pos.trans_le (setIntegral_mono_set hq_int.integrableOn
+      (ae_of_all _ hq_nonneg) (Eventually.of_forall fun u hu ↦ (hu.2.trans ht.1).le))
+  have hq_Ioi_pos : 0 < ∫ u in Set.Ioi t, q u := by
+    have hsub_pos : 0 < ∫ u in Set.Ioo (max t 0) 1, q u := by
+      refine setIntegral_Ioo_pos_of_continuous_pos hq_nonneg hq_int
+        (max_lt ht.2 zero_lt_one) fun u hu ↦ ?_
+      have hu0 : 0 < u := (le_max_right t 0).trans_lt hu.1
+      have hpoly : 0 < -(u ^ 3 - u) := by
+        rw [show -(u ^ 3 - u) = (u * (1 - u)) * (u + 1) by ring]
+        exact mul_pos (mul_pos hu0 (by linarith [hu.2])) (by linarith)
+      have hs_neg : 0 < -s u := by
+        dsimp only [s]; rw [← neg_mul]; exact mul_pos hpoly (Real.exp_pos _)
+      exact hs_neg.trans_le (le_max_right 0 _)
+    exact hsub_pos.trans_le (setIntegral_mono_set hq_int.integrableOn
+      (ae_of_all _ hq_nonneg) (Eventually.of_forall fun u hu ↦ (le_max_left t 0).trans_lt hu.1))
+  have hq_split : (∫ u in Set.Iic t, q u) + (∫ u in Set.Ioi t, q u) = ∫ u : ℝ, q u := by
+    rw [← setIntegral_union (Set.Iic_disjoint_Ioi le_rfl) measurableSet_Ioi
+      hq_int.integrableOn hq_int.integrableOn, Set.Iic_union_Ioi, setIntegral_univ]
+  have hq_pos : 0 < ∫ u : ℝ, q u := by linarith
+  have hq_mem : cdf (normDensityMeasure q) t ∈ Set.Ioo (0 : ℝ) 1 := by
+    rw [cdf_normDensityMeasure_eq hq_nonneg hq_int hq_pos t]
+    exact ⟨div_pos hq_Iic_pos hq_pos, (div_lt_one hq_pos).mpr (by linarith)⟩
+  have hp_diff : DifferentiableAt ℝ (genInv (scdtTransform r s).posCdt) t := by
+    rw [scdtTransform_posCdt]
+    exact differentiableAt_genInv_cdt1D_of_cdf_mem_Ioo hp_nonneg hp_int hp_pos hr_pos hr_int
+      hp_mem hp_cont.continuousAt hr_cont.continuousAt
+  have hq_diff : DifferentiableAt ℝ (genInv (scdtTransform r s).negCdt) t := by
+    rw [scdtTransform_negCdt]
+    exact differentiableAt_genInv_cdt1D_of_cdf_mem_Ioo hq_nonneg hq_int hq_pos hr_pos hr_int
+      hq_mem hq_cont.continuousAt hr_cont.continuousAt
+  exact ⟨hp_mem, hq_mem, hp_diff, hq_diff,
+    scdtInverse_scdtTransform hr_pos hr_int hr_cont hs_int hs_cont.continuousAt hp_diff hq_diff⟩
 
 end InjectivityAndInverse
 
@@ -918,27 +1140,10 @@ theorem erratum1_composition_counterexample :
       (∀ t, 0 < s t) ∧ Integrable s volume ∧ (∫ u : ℝ, s u = 1) ∧ MemLp s 2 volume ∧
       (scdtTransform r (fun t ↦ deriv g t * s (g t))).negCdt 0 ≠
         g.symm ((scdtTransform r s).negCdt 0) := by
+  obtain ⟨hr_pos, hr_int, hr_one, hr_l2, _⟩ := normalizedGaussian1D_props
   let r : ℝ → ℝ := fun t ↦ (Real.sqrt Real.pi)⁻¹ * Real.exp (-t ^ 2)
   let s : ℝ → ℝ := fun t ↦ (Real.sqrt Real.pi)⁻¹ * Real.exp (-t ^ 2)
   let g : IncreasingDiffeo1D := affineDiffeo1D 1 (-1) zero_lt_one
-  have hr_pos : ∀ t, 0 < r t := fun t ↦
-    mul_pos (inv_pos.mpr (Real.sqrt_pos.mpr Real.pi_pos)) (Real.exp_pos _)
-  have hr_int : Integrable r volume := by
-    have hg : Integrable (fun t : ℝ ↦ Real.exp (-t ^ 2)) volume := by
-      simpa using integrable_exp_neg_mul_sq (by norm_num : (0 : ℝ) < 1)
-    exact hg.const_mul _
-  have hr_one : (∫ u : ℝ, r u) = 1 := by
-    have hg : (∫ u : ℝ, Real.exp (-u ^ 2)) = Real.sqrt Real.pi := by
-      simpa using integral_gaussian (1 : ℝ)
-    rw [integral_const_mul, hg, inv_mul_cancel₀ (Real.sqrt_pos.mpr Real.pi_pos).ne']
-  have hr_cont : Continuous r := by unfold r; fun_prop
-  have hr_l2 : MemLp r 2 volume := by
-    refine (memLp_two_iff_integrable_sq hr_cont.aestronglyMeasurable).mpr ?_
-    refine ((integrable_exp_neg_mul_sq (by norm_num : (0 : ℝ) < 2)).const_mul
-      ((Real.sqrt Real.pi)⁻¹ ^ 2)).congr (Eventually.of_forall fun t ↦ ?_)
-    dsimp only [r]
-    rw [mul_pow, ← Real.exp_nat_mul]
-    congr 2; ring
   refine ⟨r, s, g, hr_pos, hr_int, hr_one, hr_l2, hr_pos, hr_int, hr_one, hr_l2, ?_⟩
   let sg : ℝ → ℝ := fun t ↦ deriv g t * s (g t)
   have hsg_nonneg : ∀ t, 0 ≤ sg t := fun t ↦

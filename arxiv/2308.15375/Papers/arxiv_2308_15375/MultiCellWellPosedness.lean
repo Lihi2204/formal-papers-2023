@@ -61,10 +61,10 @@ invertibility and Petrov–Galerkin well-posedness results of Coale and Anistrat
 ## Source correspondence
 
 - `jmc-dya-nbte-podpg-Arxiv.tex` (`arXiv:2308.15375v1`):
-  - Section 5 (`\label{sec:nbte_disc}`, lines 670–843): discrete unnormalized SCB and normalized
+  - Section 5 (lines 670–843): discrete unnormalized SCB and normalized
     NBTE systems on multi-cell conforming and $N_x \times N_y$
     rectangular spatial meshes.
-  - Section 6 (`\label{sec:nbte_proj}`, lines 987–1084): Petrov–Galerkin projection of the
+  - Section 6 (lines 987–1084): Petrov–Galerkin projection of the
     discrete NBTE and $\mathbf{W}$-norm residual minimization well-posedness
     over truncated POD bases.
 
@@ -73,7 +73,7 @@ invertibility and Petrov–Galerkin well-posedness results of Coale and Anistrat
 None.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 namespace Papers.arxiv_2308_15375
@@ -583,8 +583,9 @@ theorem existsUnique_projectedNBTE_rect {G M Nx Ny N r k : ℕ}
     hw hc hdt Ω₂ κ hκ B_bar φ_cell_prev φ_cell_curr hφ I_inPlus I_inMinus Ibar_prev hD hk
 
 /-- **End-to-End Snapshot-to-ROM Well-Posedness on Arbitrary $N_x \times N_y$ Rectangular
-Meshes**: constructs the weighted POD basis via `Matrix.canonicalThinSVD` and proves unique
-existence and $\mathbf{W}$-norm optimality of the projected NBTE coordinates `Λ`. -/
+Meshes**: constructs the weighted POD basis via `Matrix.canonicalThinSVD`, proves Volkwein
+snapshot $\mathbf{W}$-norm optimality, and proves unique existence and $\mathbf{W}$-norm residual
+optimality of the projected NBTE coordinates `Λ`. -/
 theorem existsUnique_projectedNBTE_rect_fromSnapshots {G M Nx Ny N k : ℕ}
     {dx dy c dt : ℝ} (hdx : 0 < dx) (hdy : 0 < dy) (hc : 0 < c) (hdt : 0 < dt)
     {w : Fin M → ℝ} (hw : ∀ m, 0 < w m)
@@ -593,30 +594,46 @@ theorem existsUnique_projectedNBTE_rect_fromSnapshots {G M Nx Ny N k : ℕ}
     (hφ : ∀ g i, φ_cell_curr g i ≠ 0)
     (I_inPlus I_inMinus : Fin G → Fin M → Fin (Nx * Ny) → Fin 4 → ℝ)
     (Ibar_prev : (Fin G × Fin M × Fin (Nx * Ny) × Fin 4) → ℝ)
-    (dt_snap : Fin N → ℝ) (A : Matrix (Fin (G * M * (Nx * Ny) * 4)) (Fin N) ℝ)
+    (dt_snap : Fin N → ℝ) (hdt_snap : ∀ n, 0 < dt_snap n)
+    (A : Matrix (Fin (G * M * (Nx * Ny) * 4)) (Fin N) ℝ)
     (hk : k ≤ min (G * M * (Nx * Ny) * 4) N) :
     (let mesh : CornerCellMesh (Nx * Ny) 4 := rectCornerCellMesh Nx Ny dx dy;
       let W := scbWeightMatrix G w mesh.area
+      let W_flat := scbWeightMatrixFlat G w mesh.area
       let Ahat := weightedSnapshotMatrix (scbWeightDiagFlat G w mesh.area) dt_snap A
       let D := Matrix.canonicalThinSVD Ahat
       let T_h := scbTimeMatrix (G := G) (M := M) mesh c dt
       let Tbar_h := nbteTimePrevMatrix (G := G) (M := M) mesh c dt φ_cell_prev φ_cell_curr
       let Lbar_h := nbteTransportMatrix mesh Ω₂ κ φ_cell_curr
       let Qbar_h := nbteSourceVec mesh Ω₂ κ B_bar φ_cell_curr I_inPlus I_inMinus
+      let Uk_flat := podBasisMatrix (scbWeightDiagFlat G w mesh.area)
+        (D.U.submatrix id (Fin.castLE hk))
       let U_k := scbPodBasisMatrix G w mesh.area (D.U.submatrix id (Fin.castLE hk))
       let Ψ := pgTestMatrix T_h Lbar_h U_k
       D.IsOrderedThinSVD Ahat ∧ W.PosDef ∧ Matrix.IsQOrthonormal W U_k ∧
+        ((∑ n : Fin N, dt_snap n * Matrix.qNormSq W_flat
+            ((fun p ↦ A p n) - Matrix.qOrthProj W_flat Uk_flat *ᵥ (fun p ↦ A p n))) =
+          (∑ l : Fin (min (G * M * (Nx * Ny) * 4) N) with k ≤ l.1, D.s l ^ 2) ∧
+          ∀ (B_cand : Matrix (Fin (G * M * (Nx * Ny) * 4)) (Fin k) ℝ) (Λ_cand : Fin N → Fin k → ℝ),
+            (∑ l : Fin (min (G * M * (Nx * Ny) * 4) N) with k ≤ l.1, D.s l ^ 2) ≤
+              ∑ n : Fin N, dt_snap n * Matrix.qNormSq W_flat
+                ((fun p ↦ A p n) - B_cand *ᵥ Λ_cand n)) ∧
         (pgReducedMatrix W Ψ T_h Lbar_h U_k).PosDef ∧
         ∃! Λ : Fin k → ℝ, SatisfiesProjectedNBTE W Ψ T_h Tbar_h Lbar_h Qbar_h Ibar_prev U_k Λ ∧
           ∀ ζ : Fin k → ℝ,
             Matrix.qNormSq W (nbteResidual T_h Tbar_h Lbar_h Qbar_h Ibar_prev (U_k *ᵥ Λ)) ≤
               Matrix.qNormSq W (nbteResidual T_h Tbar_h Lbar_h Qbar_h Ibar_prev (U_k *ᵥ ζ))) := by
-  intro mesh W Ahat D T_h Tbar_h Lbar_h Qbar_h U_k Ψ
+  intro mesh W W_flat Ahat D T_h Tbar_h Lbar_h Qbar_h Uk_flat U_k Ψ
+  have hw_mesh := isWellFormed_rectCornerCellMesh Nx Ny hdx hdy
+  have hdx_flat : ∀ p, 0 < scbWeightDiagFlat G w mesh.area p := fun p ↦ by
+    rw [scbWeightDiagFlat_apply, scbWeightDiag_apply]; exact mul_pos (hw _) (hw_mesh.area_pos _ _)
   have hthin : D.IsOrderedThinSVD Ahat := Matrix.isOrderedThinSVD_canonicalThinSVD Ahat
+  have hopt := podSnapshotOptimality hdx_flat hdt_snap A hthin hk
+  rw [← scbWeightMatrixFlat_def] at hopt
   obtain ⟨hW, hU, hGpd, _, hex⟩ := existsUnique_projectedNBTE_rect
     hdx hdy hc hdt hw Ω₂ κ hκ B_bar φ_cell_prev φ_cell_curr hφ I_inPlus I_inMinus Ibar_prev
     ((Matrix.CompactSVD.isOrderedThinSVD_iff D Ahat).mp hthin).1 hk
-  exact ⟨hthin, hW, hU, hGpd, hex⟩
+  exact ⟨hthin, hW, hU, hopt, hGpd, hex⟩
 
 end MultiCellInvertibility
 

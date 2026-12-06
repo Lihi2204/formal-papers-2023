@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Roberto Cominetti, Valerio Dose, Marco
-   Scarsini, "Monotonicity of Equilibria in Nonatomic Congestion Games", arXiv:2308.00434 (v1),
+   Scarsini, "Monotonicity of Equilibria in Nonatomic Congestion Games", arXiv:2308.00434 (v2),
    https://arxiv.org/abs/2308.00434, DOI: https://doi.org/10.1016/j.ejor.2024.01.050. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -23,7 +23,7 @@ import Mathlib.Topology.Algebra.Order.Field
 # Monotonicity in Singleton Congestion Games
 
 This module formalizes Section 3 of Roberto Cominetti, Valerio Dose, and Marco Scarsini,
-*"Monotonicity of Equilibria in Nonatomic Congestion Games"* (`arXiv:2308.00434v1`),
+*"Monotonicity of Equilibria in Nonatomic Congestion Games"* (`arXiv:2308.00434v2`),
 proving that every singleton congestion game admits a monotonic equilibrium selection (MES)
 via strictly increasing cost monotonicity and Tikhonov regularization.
 
@@ -63,13 +63,13 @@ via strictly increasing cost monotonicity and Tikhonov regularization.
 
 ## Source correspondence
 
-- Section 3, Theorem 3:
+- Section 3, Theorem 6:
   `IsSingletonGame.le_of_isEquilibriumLoad_of_strictMonoOn`,
   `IsSingletonGame.minNormEqLoad_mono`, `IsSingletonGame.isMES_minNormEqLoad`,
   `IsSingletonGame.hasMES`.
-- Equations `\label{eq:R0+}`, `\label{eq:R0=}`:
+- Eqs. (3.1)–(3.3):
   `R0`, `R0Plus`, `R0Minus`, `R0Eq`, `IsSingletonGame.R0Minus_eq_empty_of_strictMonoOn`.
-- Equation `\label{eq:Beckmann-regularized}`:
+- Eq. (3.4):
   `loadNormSq`, `perturbedGame`, `perturbedGame_resourcePotential`,
   `perturbedGame_beckmannPotential`, `minNormEqLoad`,
   `tendsto_perturbedGame_eqLoad_minNormEqLoad`.
@@ -172,7 +172,7 @@ theorem IsSingletonGame.strategyCost_singleton [Fintype H] [DecidableEq R]
 theorem eqResourceCost_singleton [Fintype H] [DecidableEq R] (G : CongestionGame R H)
     (μ : H → ℝ) (r : R) :
     (∑ r' ∈ ({r} : Finset R), G.eqResourceCost μ r') = G.eqResourceCost μ r :=
-  Finset.sum_singleton _ _
+  Finset.sum_singleton (f := G.eqResourceCost μ) r
 
 /-- In a singleton congestion game, the sum of equilibrium resource costs over `{r}` is
 `G.eqResourceCost μ r`. -/
@@ -459,7 +459,7 @@ theorem R0_def [Fintype R] [Fintype H] [DecidableEq R]
 theorem mem_R0_iff [Fintype R] [Fintype H] [DecidableEq R]
     (G : CongestionGame R H) (μ₀ : H → ℝ) (h : H) (r : R) :
     r ∈ G.R0 μ₀ h ↔ G.eqResourceCost μ₀ r = G.eqCost μ₀ h := by
-  simp [R0]
+  simp [G.R0_def]
 
 /-- In a singleton congestion game, the active resources for commodity `h` at demand `μ₀` are
 precisely the feasible resources in `G.singletonResources h` belonging to `G.R0 μ₀ h`. -/
@@ -511,22 +511,28 @@ noncomputable def R0Eq [Fintype R] [Fintype H] [DecidableEq H] [DecidableEq R]
 theorem mem_R0Plus_iff [Fintype R] [Fintype H] [DecidableEq H] [DecidableEq R]
     (G : CongestionGame R H) (μ₀ : H → ℝ) (h : H) (t : ℝ) (r : R) :
     r ∈ G.R0Plus μ₀ h t ↔
-      r ∈ G.R0 μ₀ h ∧ G.eqLoad μ₀ r < G.eqLoad (Function.update μ₀ h (μ₀ h + t)) r :=
-  Finset.mem_filter
+      r ∈ G.R0 μ₀ h ∧ G.eqLoad μ₀ r < G.eqLoad (Function.update μ₀ h (μ₀ h + t)) r := by
+  change r ∈ ({r ∈ G.R0 μ₀ h |
+    G.eqLoad μ₀ r < G.eqLoad (Function.update μ₀ h (μ₀ h + t)) r} : Finset R) ↔ _
+  exact Finset.mem_filter
 
 @[simp]
 theorem mem_R0Minus_iff [Fintype R] [Fintype H] [DecidableEq H] [DecidableEq R]
     (G : CongestionGame R H) (μ₀ : H → ℝ) (h : H) (t : ℝ) (r : R) :
     r ∈ G.R0Minus μ₀ h t ↔
-      r ∈ G.R0 μ₀ h ∧ G.eqLoad (Function.update μ₀ h (μ₀ h + t)) r < G.eqLoad μ₀ r :=
-  Finset.mem_filter
+      r ∈ G.R0 μ₀ h ∧ G.eqLoad (Function.update μ₀ h (μ₀ h + t)) r < G.eqLoad μ₀ r := by
+  change r ∈ ({r ∈ G.R0 μ₀ h |
+    G.eqLoad (Function.update μ₀ h (μ₀ h + t)) r < G.eqLoad μ₀ r} : Finset R) ↔ _
+  exact Finset.mem_filter
 
 @[simp]
 theorem mem_R0Eq_iff [Fintype R] [Fintype H] [DecidableEq H] [DecidableEq R]
     (G : CongestionGame R H) (μ₀ : H → ℝ) (h : H) (t : ℝ) (r : R) :
     r ∈ G.R0Eq μ₀ h t ↔
-      r ∈ G.R0 μ₀ h ∧ G.eqLoad (Function.update μ₀ h (μ₀ h + t)) r = G.eqLoad μ₀ r :=
-  Finset.mem_filter
+      r ∈ G.R0 μ₀ h ∧ G.eqLoad (Function.update μ₀ h (μ₀ h + t)) r = G.eqLoad μ₀ r := by
+  change r ∈ ({r ∈ G.R0 μ₀ h |
+    G.eqLoad (Function.update μ₀ h (μ₀ h + t)) r = G.eqLoad μ₀ r} : Finset R) ↔ _
+  exact Finset.mem_filter
 
 /-- The subsets `R₀⁺`, `R₀⁻`, and `R₀⁼` partition `R₀(μ₀, h)`. -/
 theorem R0Plus_union_R0Minus_union_R0Eq [Fintype R] [Fintype H] [DecidableEq H] [DecidableEq R]
@@ -581,6 +587,7 @@ def perturbedGame (G : CongestionGame R H) (ε : ℝ) (hε : 0 ≤ ε) : Congest
     add_nonneg (G.cost_nonneg r hx) (mul_nonneg (by linarith) hx)
   strategies := G.strategies
   strategies_nonempty := G.strategies_nonempty
+  strategy_nonempty := G.strategy_nonempty
 
 @[simp]
 theorem perturbedGame_cost (G : CongestionGame R H) (ε : ℝ) (hε : 0 ≤ ε) (r : R) (x : ℝ) :
@@ -607,7 +614,7 @@ theorem perturbedGame_flowLoad [Fintype H] [DecidableEq R]
 theorem perturbedGame_isFeasibleLoad_iff [Fintype H] [DecidableEq R]
     (G : CongestionGame R H) (ε : ℝ) (hε : 0 ≤ ε) (μ : H → ℝ) (x : R → ℝ) :
     (G.perturbedGame ε hε).IsFeasibleLoad μ x ↔ G.IsFeasibleLoad μ x := by
-  simp only [isFeasibleLoad_def, perturbedGame_isFeasibleFlow_iff, perturbedGame_flowLoad]
+  simp only [isFeasibleLoad_def, G.perturbedGame_isFeasibleFlow_iff, G.perturbedGame_flowLoad]
 
 /-- If `G` is a singleton congestion game, then so is `G.perturbedGame ε hε`. -/
 theorem perturbedGame_isSingletonGame {G : CongestionGame R H} {ε : ℝ} {hε : 0 ≤ ε}
@@ -852,7 +859,7 @@ theorem eq_minNormEqLoad_of_isEquilibriumLoad_of_loadNormSq_le
     (G.isEquilibriumLoad_minNormEqLoad hx.isDemand)
     (fun _ hy ↦ G.loadNormSq_minNormEqLoad_le hy) hx hle
 
-/-! ### Tikhonov Regularization Convergence as `ε ↓ 0` and Theorem 3 -/
+/-! ### Tikhonov Regularization Convergence as `ε ↓ 0` and Theorem 6 -/
 
 /-- For any nonnegative demand `μ` and `ε ≥ 0`, the equilibrium load of `G.perturbedGame ε hε` is
 a feasible load for `G`. -/
@@ -1070,5 +1077,9 @@ export CongestionGame (
   tendsto_perturbedGame_eqLoad_minNormEqLoad
   tendsto_subtype_perturbedGame_eqLoad_minNormEqLoad
 )
+
+attribute [nolint defsWithUnderscore] loadNormSq CongestionGame.R0 CongestionGame.R0Plus
+  CongestionGame.R0Minus CongestionGame.R0Eq CongestionGame.perturbedGame
+  CongestionGame.minNormEqLoad
 
 end Papers.arxiv_2308_00434

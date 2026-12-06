@@ -49,37 +49,35 @@ under standard Lean axioms.
 ## Source correspondence
 
 `MOHD-1.tex`:
-- Theorem 2.16 (`\label{Boshra22}`, `MOHD-1.tex:457-465, 476-485`) → `thm_Boshra22`.
-- Corollary 2.17 (`\label{Boshra33}`, `MOHD-1.tex:468-474`) → `cor_Boshra33`.
-- Theorem 2.18 (`\label{mohmmm}`, `\label{mohm1}`, `\label{mohm2}`, `MOHD-1.tex:487-547`) →
-  `thm_mohmmm`.
-- Corollary 2.19 (`\label{maka1}`, `\label{result1}`, `MOHD-1.tex:550-561`) → `cor_maka1_polar`,
-  `cor_maka1`.
-- Corollary 2.20 (`\label{maka2}`, `\label{result2}`, `MOHD-1.tex:563-576`) → `cor_maka2`.
-- Corollary 2.21 (`\label{maka3}`, `MOHD-1.tex:578-595`) → `cor_maka3`.
-- Theorem 2.22 (`\label{supqad}`, `\label{sq2}`, `MOHD-1.tex:607-631`) → `thm_supqad`.
+- Theorem 2.16 (`MOHD-1.tex:457-465, 476-485`) → `thm_Boshra22`.
+- Corollary 2.17 (`MOHD-1.tex:468-474`) → `cor_Boshra33`.
+- Theorem 2.18 (`MOHD-1.tex:487-547`) → `thm_mohmmm`.
+- Corollary 2.19, Eq. (26) (`MOHD-1.tex:550-561`) → `cor_maka1_polar`, `cor_maka1`.
+- Corollary 2.20, Eq. (27) (`MOHD-1.tex:563-576`) → `cor_maka2`.
+- Corollary 2.21, Eq. (28) (`MOHD-1.tex:578-595`) → `cor_maka3`.
+- Theorem 2.22, Eq. (30) (`MOHD-1.tex:607-631`) → `thm_supqad`.
 - Corollary 2.23 (`MOHD-1.tex:635-640`) → `cor_supqad_rpow`, `cor_supqad_two`.
 
 ## Formalization notes
 
-* In `\label{Boshra22}` (`MOHD-1.tex:457-465, 482-483`), the statement mixes function symbols
+* In Theorem 2.16 (`MOHD-1.tex:457-465, 482-483`), the statement mixes function symbols
   `f`, `h`, and `ψ`, omits `ψ 0 = 0`, and writes an outer sandwich
   `0 < m' ≤ |BA|^2 ≤ |(DC)*|^2 ≤ M'` instead of the separated spectrum condition of
-  `\label{Boshra33}`; `thm_Boshra22` uses a unified `ψ` with `ψ 0 = 0` and separated modulus
+  Corollary 2.17; `thm_Boshra22` uses a unified `ψ` with `ψ 0 = 0` and separated modulus
   squares `|BA|^2 ≤ m' ≤ M' ≤ |(DC)*|^2` (or swapped).
-* In `\label{Boshra33}` (`MOHD-1.tex:453-456, 468-474`), the preliminary formula writes
+* In Corollary 2.17 (`MOHD-1.tex:453-456, 468-474`), the preliminary formula writes
   `A ∇_ν B = ν A + (1 - ν) B` while `A ♯_ν B` weights `B` by `ν`, and the displayed inequality
   interchanges the inner separation ratio `h' = M' / m'` (used in `MOHD-1.tex:477` for the lower
   bound) with the outer ratio `h = M / m` (needed for the upper bound); `cor_Boshra33` uses
   `CStarAlgebra.weightedArithMean ν T S = (1 - ν) • T + ν • S` with `M' / m'` in the lower bound
   and `M / m` in the upper bound.
-* In `\label{maka1}` (`MOHD-1.tex:550-556`), negative powers `|T|^{α - 1}` and `|T|^{β - 1}`
+* In Corollary 2.19 (`MOHD-1.tex:550-556`), negative powers `|T|^{α - 1}` and `|T|^{β - 1}`
   require invertibility unless written in polar form `U |T|^β U |T|^α`; both `cor_maka1_polar`
   (for arbitrary `T` and `0 ≤ α, 0 ≤ β`) and `cor_maka1` (under `IsUnit T` and `0 ≤ α, 0 ≤ β`)
   are proved, generalizing away the redundant hypothesis `1 ≤ α + β`.
-* In `\label{maka3}` (`MOHD-1.tex:578-585`), the left-hand side prints an unbound operator `|S|^β`
+* In Corollary 2.21 (`MOHD-1.tex:578-585`), the left-hand side prints an unbound operator `|S|^β`
   where the proof (`MOHD-1.tex:587`) sets `A = |T|^β`; `cor_maka3` uses `T.modulus ^ β`.
-* In `\label{supqad}` and its power corollary (`MOHD-1.tex:607-612, 635-640`), the unit-vector
+* In Theorem 2.22 and Corollary 2.23 (`MOHD-1.tex:607-612, 635-640`), the unit-vector
   argument `ξ` inside the infimum norm (present in `MOHD-1.tex:626`) was omitted in the displayed
   statements; `thm_supqad`, `cor_supqad_rpow`, and `cor_supqad_two` use
   `superquadraticModulusDispersionInf` and `rpowModulusDispersionInf`.

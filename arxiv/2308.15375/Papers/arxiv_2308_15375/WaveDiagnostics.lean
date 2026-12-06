@@ -115,8 +115,7 @@ Equations and POD-Petrov-Galerkin Projection of the Normalized Boltzmann Transpo
 ## Source correspondence
 
 - `jmc-dya-nbte-podpg-Arxiv.tex` (`arXiv:2308.15375v1`):
-  - Section 5 (`\label{sec:nbte_disc}`, lines 841–843) and Section 9.1
-    (`\label{sec:numerical_results}`, lines 1398–1468): `fleckCummingsHeatCapacity`,
+  - Section 5 (lines 841–843) and Section 9.1 (lines 1398–1468): `fleckCummingsHeatCapacity`,
     `deriv_fleckCummingsEnergy_heatCapacity`, `groupMidpointFreq`,
     `fleckCummingsOpacity_group_strictAnti`, `planckGroup_partition_pos`, `sum_fin_planckGroup_eq`,
     `fcFreqGrid`, `strictMono_fcFreqGrid`, `fcFreqGrid_nonneg`,
@@ -125,7 +124,7 @@ Equations and POD-Petrov-Galerkin Projection of the Normalized Boltzmann Transpo
   - Sections 9.3–9.4 (lines 1535–1597): `relEuclideanError`, `relPiL2Error`,
     `relEuclideanError_le_saturation_add`, `saturation_sub_le_relEuclideanError`,
     `abs_relEuclideanError_sub_saturation_le`.
-  - Section 9.5 (lines 1602–1671, Eqs. 1615 and 1661): `planarPoint3D`, `unitDir3DX`,
+  - Section 9.5 (lines 1602–1671, lines 1615 and 1661): `planarPoint3D`, `unitDir3DX`,
     `rightBoundaryAvgFlux`, `rightBoundaryAvgEnergy`, `rightBoundaryAvgTemp`,
     `relRightBoundaryAvgEnergyError`, `relRightBoundaryAvgEnergyError_le_saturation_add`,
     `rightBoundaryAvgFlux_eq_miftenLarsen_vacuum`, `radiationBreakoutTime`,
@@ -139,7 +138,7 @@ Equations and POD-Petrov-Galerkin Projection of the Normalized Boltzmann Transpo
 None.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 namespace Papers.arxiv_2308_15375
@@ -156,7 +155,7 @@ def fleckCummingsHeatCapacity (aR Tin : ℝ) : ℝ := (5917 / 10000 : ℝ) * aR 
 
 /-- Unfolding lemma for `fleckCummingsHeatCapacity`. -/
 theorem fleckCummingsHeatCapacity_def (aR Tin : ℝ) :
-    fleckCummingsHeatCapacity aR Tin = (5917 / 10000 : ℝ) * aR * Tin ^ 3 := rfl
+    fleckCummingsHeatCapacity aR Tin = (5917 / 10000 : ℝ) * aR * Tin ^ 3 := by rfl
 @[simp, grind =] theorem fleckCummingsHeatCapacity_zero_right (aR : ℝ) :
     fleckCummingsHeatCapacity aR 0 = 0 := by simp [fleckCummingsHeatCapacity_def]
 @[simp, grind =] theorem fleckCummingsHeatCapacity_zero_left (Tin : ℝ) :
@@ -195,9 +194,9 @@ def groupMidpointFreq {G : ℕ} (ν : Fin (G + 1) → ℝ) (g : Fin G) : ℝ :=
 
 /-- Unfolding lemma for `groupMidpointFreq`. -/
 theorem groupMidpointFreq_def {G : ℕ} (ν : Fin (G + 1) → ℝ) (g : Fin G) :
-    groupMidpointFreq ν g = (ν g.castSucc + ν g.succ) / 2 := rfl
+    groupMidpointFreq ν g = (ν g.castSucc + ν g.succ) / 2 := by rfl
 @[simp, grind =] theorem groupMidpointFreq_apply {G : ℕ} (ν : Fin (G + 1) → ℝ) (g : Fin G) :
-    groupMidpointFreq ν g = (ν g.castSucc + ν g.succ) / 2 := rfl
+    groupMidpointFreq ν g = (ν g.castSucc + ν g.succ) / 2 := by rfl
 
 /-- Each group midpoint frequency lies strictly inside `(ν_{g-1}, ν_g)` when `StrictMono ν`. -/
 theorem groupMidpointFreq_mem_Ioo {G : ℕ} {ν : Fin (G + 1) → ℝ} (hν : StrictMono ν) (g : Fin G) :
@@ -285,7 +284,7 @@ def fcFreqGrid : Fin 18 → ℝ :=
 theorem fcFreqGrid_def : fcFreqGrid =
     ![0, 7075 / 10000, 1415 / 1000, 2123 / 1000, 2830 / 1000, 3538 / 1000,
       4245 / 1000, 5129 / 1000, 6014 / 1000, 6898 / 1000, 7783 / 1000, 8667 / 1000,
-      9551 / 1000, 1044 / 100, 1132 / 100, 1220 / 100, 1309 / 100, 10000000] := rfl
+      9551 / 1000, 1044 / 100, 1132 / 100, 1220 / 100, 1309 / 100, 10000000] := by rfl
 
 /-- Strict monotonicity of the 17-group Fleck–Cummings frequency grid `fcFreqGrid`. -/
 theorem strictMono_fcFreqGrid : StrictMono fcFreqGrid := by
@@ -322,7 +321,7 @@ def fcTestMesh : CornerCellMesh (10 * 10) 4 :=
   rectCornerCellMesh 10 10 (6 / 10) (6 / 10)
 
 /-- Unfolding lemma for `fcTestMesh`. -/
-theorem fcTestMesh_def : fcTestMesh = rectCornerCellMesh 10 10 (6 / 10) (6 / 10) := rfl
+theorem fcTestMesh_def : fcTestMesh = rectCornerCellMesh 10 10 (6 / 10) (6 / 10) := by rfl
 
 /-- Geometric well-formedness of the `10 × 10` Fleck–Cummings spatial mesh `fcTestMesh`. -/
 theorem isWellFormed_fcTestMesh : fcTestMesh.IsWellFormed :=
@@ -349,7 +348,7 @@ def relEuclideanError (xFOM xROM : EuclideanSpace ℝ ι) : ℝ := ‖xFOM - xRO
 
 /-- Unfolding lemma for `relEuclideanError`. -/
 theorem relEuclideanError_def (xFOM xROM : EuclideanSpace ℝ ι) :
-    relEuclideanError xFOM xROM = ‖xFOM - xROM‖ / ‖xFOM‖ := rfl
+    relEuclideanError xFOM xROM = ‖xFOM - xROM‖ / ‖xFOM‖ := by rfl
 
 /-- Relative discrete 2-norm error on coordinate arrays `ι → ℝ` (Section 9.3, line 1556). -/
 def relPiL2Error (uFOM uROM : ι → ℝ) : ℝ :=
@@ -357,7 +356,7 @@ def relPiL2Error (uFOM uROM : ι → ℝ) : ℝ :=
 
 /-- Unfolding lemma for `relPiL2Error`. -/
 theorem relPiL2Error_def (uFOM uROM : ι → ℝ) :
-    relPiL2Error uFOM uROM = relEuclideanError (WithLp.toLp 2 uFOM) (WithLp.toLp 2 uROM) := rfl
+    relPiL2Error uFOM uROM = relEuclideanError (WithLp.toLp 2 uFOM) (WithLp.toLp 2 uROM) := by rfl
 
 /-- Nonnegativity of `relEuclideanError`. -/
 theorem relEuclideanError_nonneg (xFOM xROM : EuclideanSpace ℝ ι) :
@@ -469,10 +468,11 @@ section BoundaryAveragesAndBreakout
 def planarPoint3D (x y : ℝ) : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 ![x, y, 0]
 
 /-- Unfolding lemma for `planarPoint3D`. -/
-theorem planarPoint3D_def (x y : ℝ) : planarPoint3D x y = WithLp.toLp 2 ![x, y, 0] := rfl
-@[simp, grind =] theorem planarPoint3D_ofLp_zero (x y : ℝ) : (planarPoint3D x y).ofLp 0 = x := rfl
-@[simp, grind =] theorem planarPoint3D_ofLp_one (x y : ℝ) : (planarPoint3D x y).ofLp 1 = y := rfl
-@[simp, grind =] theorem planarPoint3D_ofLp_two (x y : ℝ) : (planarPoint3D x y).ofLp 2 = 0 := rfl
+theorem planarPoint3D_def (x y : ℝ) : planarPoint3D x y = WithLp.toLp 2 ![x, y, 0] := by rfl
+@[simp, grind =] theorem planarPoint3D_ofLp_zero (x y : ℝ) : (planarPoint3D x y).ofLp 0 = x := by
+  rfl
+@[simp, grind =] theorem planarPoint3D_ofLp_one (x y : ℝ) : (planarPoint3D x y).ofLp 1 = y := by rfl
+@[simp, grind =] theorem planarPoint3D_ofLp_two (x y : ℝ) : (planarPoint3D x y).ofLp 2 = 0 := by rfl
 
 /-- Basis decomposition `planarPoint3D x y = x • e_x + y • e_y`. -/
 theorem planarPoint3D_eq_smul_single (x y : ℝ) : planarPoint3D x y =
@@ -486,11 +486,11 @@ theorem continuous_planarPoint3D_right (x : ℝ) : Continuous (planarPoint3D x) 
       funext (planarPoint3D_eq_smul_single x)]
   exact continuous_const.add (continuous_id.smul continuous_const)
 
-/-- Outward right-boundary unit direction vector `e_x = (1, 0, 0)` (Section 9.5, Eq. 1615). -/
+/-- Outward right-boundary unit direction vector `e_x = (1, 0, 0)` (Section 9.5, line 1615). -/
 def unitDir3DX : EuclideanSpace ℝ (Fin 3) := EuclideanSpace.single 0 1
 
 /-- Unfolding lemma for `unitDir3DX`. -/
-theorem unitDir3DX_def : unitDir3DX = EuclideanSpace.single 0 1 := rfl
+theorem unitDir3DX_def : unitDir3DX = EuclideanSpace.single 0 1 := by rfl
 @[simp, grind =] theorem norm_unitDir3DX : ‖unitDir3DX‖ = 1 := by simp [unitDir3DX_def]
 @[simp, grind =] theorem inner_unitDir3DX (v : EuclideanSpace ℝ (Fin 3)) :
     ⟪unitDir3DX, v⟫_ℝ = v.ofLp 0 := by simp [unitDir3DX_def, EuclideanSpace.inner_single_left]
@@ -500,33 +500,34 @@ theorem unitDir3DX_ne_zero : unitDir3DX ≠ 0 := fun h ↦ by
   have hn := norm_unitDir3DX; rw [h, norm_zero] at hn; norm_num at hn
 
 /-- Right-boundary spatial average of normal radiation flux
-`F̄_R(t) = (1 / L_R) ∫_0^{L_R} e_x · F(x_R, y, t) dy` (Section 9.5, Eq. 1615). -/
+`F̄_R(t) = (1 / L_R) ∫_0^{L_R} e_x · F(x_R, y, t) dy` (Section 9.5, line 1615). -/
 def rightBoundaryAvgFlux (F : EuclideanSpace ℝ (Fin 3) → ℝ → EuclideanSpace ℝ (Fin 3))
     (xR LR t : ℝ) : ℝ := (1 / LR) * ∫ y in (0 : ℝ)..LR, ⟪unitDir3DX, F (planarPoint3D xR y) t⟫_ℝ
 
 /-- Unfolding lemma for `rightBoundaryAvgFlux`. -/
 theorem rightBoundaryAvgFlux_def (F : EuclideanSpace ℝ (Fin 3) → ℝ → EuclideanSpace ℝ (Fin 3))
     (xR LR t : ℝ) : rightBoundaryAvgFlux F xR LR t =
-      (1 / LR) * ∫ y in (0 : ℝ)..LR, ⟪unitDir3DX, F (planarPoint3D xR y) t⟫_ℝ := rfl
+      (1 / LR) * ∫ y in (0 : ℝ)..LR, ⟪unitDir3DX, F (planarPoint3D xR y) t⟫_ℝ := by rfl
 
 /-- Right-boundary spatial average of radiation energy density
-`Ē_R(t) = (1 / L_R) ∫_0^{L_R} E(x_R, y, t) dy` (Section 9.5, Eq. 1615). -/
+`Ē_R(t) = (1 / L_R) ∫_0^{L_R} E(x_R, y, t) dy` (Section 9.5, line 1615). -/
 def rightBoundaryAvgEnergy (E : EuclideanSpace ℝ (Fin 3) → ℝ → ℝ) (xR LR t : ℝ) : ℝ :=
   (1 / LR) * ∫ y in (0 : ℝ)..LR, E (planarPoint3D xR y) t
 
 /-- Unfolding lemma for `rightBoundaryAvgEnergy`. -/
 theorem rightBoundaryAvgEnergy_def (E : EuclideanSpace ℝ (Fin 3) → ℝ → ℝ) (xR LR t : ℝ) :
     rightBoundaryAvgEnergy E xR LR t = (1 / LR) * ∫ y in (0 : ℝ)..LR, E (planarPoint3D xR y) t :=
-  rfl
+  by rfl
 
 /-- Right-boundary spatial average of material temperature
-`T̄_R(t) = (1 / L_R) ∫_0^{L_R} T(x_R, y, t) dy` (Section 9.5, Eq. 1615). -/
+`T̄_R(t) = (1 / L_R) ∫_0^{L_R} T(x_R, y, t) dy` (Section 9.5, line 1615). -/
 def rightBoundaryAvgTemp (T : EuclideanSpace ℝ (Fin 3) → ℝ → ℝ) (xR LR t : ℝ) : ℝ :=
   (1 / LR) * ∫ y in (0 : ℝ)..LR, T (planarPoint3D xR y) t
 
 /-- Unfolding lemma for `rightBoundaryAvgTemp`. -/
 theorem rightBoundaryAvgTemp_def (T : EuclideanSpace ℝ (Fin 3) → ℝ → ℝ) (xR LR t : ℝ) :
-    rightBoundaryAvgTemp T xR LR t = (1 / LR) * ∫ y in (0 : ℝ)..LR, T (planarPoint3D xR y) t := rfl
+    rightBoundaryAvgTemp T xR LR t = (1 / LR) * ∫ y in (0 : ℝ)..LR, T (planarPoint3D xR y) t := by
+  rfl
 
 /-- Constant-profile evaluation for `rightBoundaryAvgEnergy` when `0 < LR`. -/
 theorem rightBoundaryAvgEnergy_const (xR : ℝ) {LR : ℝ} (hLR : 0 < LR) (t a : ℝ) :
@@ -665,7 +666,7 @@ theorem rightBoundaryAvgEnergy_pos_of_continuousOn {E : EuclideanSpace ℝ (Fin 
     0 < rightBoundaryAvgEnergy E xR LR t :=
   mul_pos (by positivity) (intervalIntegral_pos_of_continuousOn hLR hcont hnn hex)
 
-/-- **Miften–Larsen Right-Boundary Vacuum Outflow Identity** (Section 9.1, line 1399; Eq. 1615):
+/-- **Miften–Larsen Right-Boundary Vacuum Outflow Identity** (Section 9.1, line 1399; line 1615):
 if `(E, F)` satisfies `SatisfiesEffectiveGreyBC` on `{planarPoint3D xR y | y ∈ Set.Icc 0 LR}` with
 outward normal `unitDir3DX` and vacuum inflow `fluxIn = 0`, then for `0 < LR` and
 `t ∈ Set.Icc 0 tEnd`, `rightBoundaryAvgFlux F xR LR t = (c / LR) * ∫_0^{LR} βGrey E dy`. -/
@@ -746,7 +747,7 @@ theorem relRightBoundaryAvgEnergyError_def (EFOM EROM : EuclideanSpace ℝ (Fin 
     (xR LR t : ℝ) :
     relRightBoundaryAvgEnergyError EFOM EROM xR LR t =
       |rightBoundaryAvgEnergy EFOM xR LR t - rightBoundaryAvgEnergy EROM xR LR t| /
-        |rightBoundaryAvgEnergy EFOM xR LR t| := rfl
+        |rightBoundaryAvgEnergy EFOM xR LR t| := by rfl
 
 /-- Nonnegativity of `relRightBoundaryAvgEnergyError`. -/
 theorem relRightBoundaryAvgEnergyError_nonneg (EFOM EROM : EuclideanSpace ℝ (Fin 3) → ℝ → ℝ)
@@ -797,7 +798,7 @@ def radiationBreakoutTime (fluxAvg : ℝ → ℝ) (tEnd threshold : ℝ) : ℝ :
 /-- Unfolding lemma for `radiationBreakoutTime`. -/
 theorem radiationBreakoutTime_def (fluxAvg : ℝ → ℝ) (tEnd threshold : ℝ) :
     radiationBreakoutTime fluxAvg tEnd threshold =
-      sInf {t ∈ Set.Icc 0 tEnd | threshold ≤ fluxAvg t} := rfl
+      sInf {t ∈ Set.Icc 0 tEnd | threshold ≤ fluxAvg t} := by rfl
 
 private lemma isCompact_breakoutSet {fluxAvg : ℝ → ℝ} {tEnd threshold : ℝ}
     (hcont : ContinuousOn fluxAvg (Set.Icc 0 tEnd)) :
@@ -880,7 +881,7 @@ def groupSpectralEnergyDensity (νLo νHi Eg : ℝ) : ℝ := Eg / (νHi - νLo)
 
 /-- Unfolding lemma for `groupSpectralEnergyDensity`. -/
 theorem groupSpectralEnergyDensity_def (νLo νHi Eg : ℝ) :
-    groupSpectralEnergyDensity νLo νHi Eg = Eg / (νHi - νLo) := rfl
+    groupSpectralEnergyDensity νLo νHi Eg = Eg / (νHi - νLo) := by rfl
 @[simp, grind =] theorem groupSpectralEnergyDensity_zero (νLo νHi : ℝ) :
     groupSpectralEnergyDensity νLo νHi 0 = 0 := by simp [groupSpectralEnergyDensity_def]
 
@@ -909,12 +910,12 @@ theorem abs_sub_div_groupSpectralEnergyDensity {νLo νHi eFOM eROM : ℝ} (hν 
   rw [groupSpectralEnergyDensity_def, groupSpectralEnergyDensity_def, ← sub_div,
     abs_div, abs_div, abs_of_pos hd, div_div_div_cancel_right₀ hd.ne']
 
-/-- Continuous temporal `L²` norm `‖x‖₂ᵗ = (∫_0^{tEnd} x(t)² dt)^{1/2}` (Section 9.5, Eq. 1661). -/
+/-- Continuous temporal `L²` norm `‖x‖₂ᵗ = (∫_0^{tEnd} x(t)² dt)^{1/2}` (Section 9.5, line 1661). -/
 def temporalL2Norm (tEnd : ℝ) (x : ℝ → ℝ) : ℝ := Real.sqrt (∫ t in (0 : ℝ)..tEnd, x t ^ 2)
 
 /-- Unfolding lemma for `temporalL2Norm`. -/
 theorem temporalL2Norm_def (tEnd : ℝ) (x : ℝ → ℝ) :
-    temporalL2Norm tEnd x = Real.sqrt (∫ t in (0 : ℝ)..tEnd, x t ^ 2) := rfl
+    temporalL2Norm tEnd x = Real.sqrt (∫ t in (0 : ℝ)..tEnd, x t ^ 2) := by rfl
 
 /-- Relative temporal `L²` error `‖xFOM - xROM‖₂ᵗ / ‖xFOM‖₂ᵗ` (Section 9.5, Fig. 13). -/
 def relTemporalL2Error (tEnd : ℝ) (xFOM xROM : ℝ → ℝ) : ℝ :=
@@ -923,7 +924,7 @@ def relTemporalL2Error (tEnd : ℝ) (xFOM xROM : ℝ → ℝ) : ℝ :=
 /-- Unfolding lemma for `relTemporalL2Error`. -/
 theorem relTemporalL2Error_def (tEnd : ℝ) (xFOM xROM : ℝ → ℝ) :
     relTemporalL2Error tEnd xFOM xROM =
-      temporalL2Norm tEnd (fun t ↦ xFOM t - xROM t) / temporalL2Norm tEnd xFOM := rfl
+      temporalL2Norm tEnd (fun t ↦ xFOM t - xROM t) / temporalL2Norm tEnd xFOM := by rfl
 
 /-- Nonnegativity of `temporalL2Norm`. -/
 theorem temporalL2Norm_nonneg (tEnd : ℝ) (x : ℝ → ℝ) : 0 ≤ temporalL2Norm tEnd x :=
@@ -1435,5 +1436,10 @@ theorem exists_nontrivial_wavefront_diagnostics_witness :
       (radEnergyDensity_pos zero_lt_one (hφ_pos g (planarPoint3D 6 0) 0))).ne'⟩
 
 end WavefrontWitness
+
+attribute [nolint defsWithUnderscore] fleckCummingsHeatCapacity groupMidpointFreq fcFreqGrid
+  fcTestMesh relEuclideanError relPiL2Error planarPoint3D unitDir3DX rightBoundaryAvgFlux
+  rightBoundaryAvgEnergy rightBoundaryAvgTemp relRightBoundaryAvgEnergyError radiationBreakoutTime
+  groupSpectralEnergyDensity temporalL2Norm relTemporalL2Error
 
 end Papers.arxiv_2308_15375

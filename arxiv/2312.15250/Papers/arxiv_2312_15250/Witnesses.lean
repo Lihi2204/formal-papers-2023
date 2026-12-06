@@ -37,6 +37,10 @@ concrete separation for every attack and enhancement formalized across Sections 
   temporary-ID modification (`Section 5.1`), and replay (`Section 5.2`) on Masud et al. (2022).
 * `witness_enhanced_protocol_full_run`: exhibits an end-to-end 5-message execution of the
   enhanced protocol on noisy biometrics with synchronized temporary IDs and masked `R_u^* ≠ SK_u`.
+* `witness_within_window_nonce_replay_separation`: exhibits a within-window (`tMsg = 10`,
+  `tCurr = 12`, `maxDelay = 5`) nonce substitution (`0x05#8 ↦ 0x99#8`) that bypasses a
+  nonce-unauthenticated tag (`authTagWithTimestamp`) yet is rejected by `enhancedGwStep2` via
+  `authTagWithNonceTimestamp`.
 -/
 
 public section
@@ -289,5 +293,32 @@ theorem witness_enhanced_protocol_full_run :
     10 12 13 15 16 18 19 21 22 24 5
     (by omega) (by omega) (by omega) (by omega) (by omega)
     ∅ (by simp) (by decide) (by decide) (by decide) hgen hrep
+
+/-! ### Witness 7: Within-window nonce-substitution replay separation (Section 6.3) -/
+
+/-- Unconditional concrete separation at `tMsg = 10`, `tCurr = 12`, `maxDelay = 5` (strictly
+within the timestamp window): substituting unseen nonce `0x99#8` for `0x05#8` bypasses a
+timestamp-only tag (`authTagWithTimestamp`), whereas `enhancedGwStep2` rejects `{ m1 with
+nonce1 := 0x99#8 }` via `authTagWithNonceTimestamp`. -/
+theorem witness_within_window_nonce_replay_separation :
+    let seen : Finset (BitVec 8) := {0x05#8}
+    let gwU : EnhancedGWUser 8 :=
+      ⟨0x01#8, 0x20#8, 0x33#8, 0x11#8, concretePrimitives.pufUD 0x11#8, none⟩
+    let tag := authTagWithNonceTimestamp concretePrimitives 0x20#8 0x33#8 0x05#8 10
+    let m1 : EnhancedM1 8 := ⟨0x20#8, 0x05#8, 10, tag⟩
+    enhancedFreshnessCheck seen 0x99#8 10 12 5 = true ∧
+      authTagWithTimestamp concretePrimitives 0x20#8 0x33#8 10 =
+        authTagWithTimestamp concretePrimitives 0x20#8 0x33#8 10 ∧
+      enhancedGwStep2 concretePrimitives gwU seen { m1 with nonce1 := 0x99#8 } 12 5 0xC9#8
+        0x06#8 13 = none := by
+  have hnoColl :
+      concretePrimitives.hash4 0x20#8 0x33#8 0x99#8 (BitVec.ofNat 8 10) ≠
+        concretePrimitives.hash4 0x20#8 0x33#8 0x05#8 (BitVec.ofNat 8 10) := by
+    decide
+  refine ⟨?_, rfl, ?_⟩
+  · exact (unauthenticated_nonce_in_tag_bypassable concretePrimitives 0x20#8 0x33#8 {0x05#8}
+      0x99#8 (by decide) (by omega) (by omega)).1
+  · exact enhanced_gw_rejects_within_window_nonce_replay_m1 concretePrimitives _ {0x05#8} _
+      0x99#8 12 5 0xC9#8 0x06#8 13 rfl hnoColl
 
 end Papers.arxiv_2312_15250

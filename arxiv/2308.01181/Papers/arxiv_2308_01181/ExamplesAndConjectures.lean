@@ -33,10 +33,11 @@ polynomials* (`arXiv:2308.01181`), under standard Lean axioms.
 * `Family9Conjecture`, `family9_two_pow_collatzLength`, `family9_two_pow_collatzOddDegList`,
   `table39_*`: the open conjecture for `{(M ^ 2 + M + 1) ^ n : n ≥ 2}`, the unconditional
   `n = 2 ^ u` family (including `n = 16`), and verified tables for `n ∈ {9..16}`.
-* `TrinomialBlockConjecture`, `TrinomialLengthConjecture`,
-  `trinomialLengthConjecture_of_trinomialBlockConjecture`, `trinomial_two_*`,
-  `trinomial_three_*`, `trinomial_four_*`, `table310_*`: the two conjectures for
-  `{X ^ n + X + 1 : n ≥ 2}`, the implication between them, unconditional small cases, and
+* `TrinomialBlockConjectureLiteral`, `TrinomialBlockConjecture`, `TrinomialLengthConjecture`,
+  `trinomialLengthConjecture_of_trinomialBlockConjecture`,
+  `trinomialBlockConjectureLiteral_of_trinomialBlockConjecture`, `trinomial_two_*`,
+  `trinomial_three_*`, `trinomial_four_*`, `table310_*`: the conjectures for
+  `{X ^ n + X + 1 : n ≥ 2}`, the implications between them, unconditional small cases, and
   verified degree tables for `n ∈ {7, 8, 14, 15, 16, 17, 18}`.
 * `reciprocalPoly`, `reciprocalPoly_eq_sum`, `eval₂_reciprocalPoly_inv`,
   `reciprocal_not_collatz_commute`, `exists_reciprocal_collatz_mismatch`: the reciprocal
@@ -50,19 +51,32 @@ polynomials* (`arXiv:2308.01181`), under standard Lean axioms.
 * Section 3.9, Conjecture `theofam3` and table (`main.tex`, lines 484--503):
   `Family9Conjecture`, `family9_two_pow_collatzLength`, `table39_*`.
 * Section 3.10, Conjectures `proppartcase` and `theorempartcase` and table (`main.tex`, lines
-  504--533): `TrinomialBlockConjecture`, `TrinomialLengthConjecture`,
-  `trinomialLengthConjecture_of_trinomialBlockConjecture`, `table310_*`.
+  504--533): `TrinomialBlockConjectureLiteral`, `TrinomialBlockConjecture`,
+  `TrinomialLengthConjecture`, `trinomialLengthConjecture_of_trinomialBlockConjecture`,
+  `trinomialBlockConjectureLiteral_of_trinomialBlockConjecture`, `table310_*`.
 * Section 3.11, Remark `remarques` (`main.tex`, lines 534--538): `collatzOddDegList_shiftOne`,
   `reciprocalPoly`, and `reciprocal_not_collatz_commute`.
 
 ## Formalization notes
 
-No source discrepancies occur in the compiled statements or tables of Sections 3.5--3.11; in
-Section 3.10, the defining condition `n - 2 ^ (s + 1) ≥ 1` for `s ∈ ℕ` naturally restricts the
-two trinomial conjectures to `n ≥ 3` (the remaining case `n = 2` is handled unconditionally).
+No source discrepancies occur in the compiled statements or tables of Sections 3.5--3.9 or 3.11.
+In Section 3.10:
+1. The defining condition `n - 2 ^ (s + 1) ≥ 1` for `s ∈ ℕ` restricts `proppartcase` and
+   `theorempartcase` to `n ≥ 3` (at `n = 2`, no `s : ℕ` satisfies `2 ^ (s + 1) < 2`, and over `ℤ`
+   the maximal `s = -1` gives `2 ^ (-1) + 1 = 3 / 2 ≠ 2 = ℓ_{X^2+X+1}`); `n = 2` is proved
+   unconditionally in `trinomial_two_collatzLength` and documented in `Errata.lean`
+   (`erratum_theorempartcase_two`).
+2. `TrinomialBlockConjectureLiteral` captures the literal wording of Conjecture `proppartcase`
+   (`main.tex`, lines 507--510), whereas `TrinomialBlockConjecture` makes explicit the partition
+   and termination clauses (`A_{2^{s+1}+1} = 1`, `A_1 ≠ 1`, `A_3 ≠ 1` for `s ≥ 1`, positive block
+   degrees `1 ≤ d`, and exact block ranges `2 ^ t ≤ k < 2 ^ (t + 1)`) implicitly assumed at
+   `main.tex`, lines 516--519 to deduce Conjecture `theorempartcase`
+   (`trinomialLengthConjecture_of_trinomialBlockConjecture`), and implies
+   `TrinomialBlockConjectureLiteral`
+   (`trinomialBlockConjectureLiteral_of_trinomialBlockConjecture`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2308_01181
 
@@ -78,7 +92,7 @@ noncomputable def collatzOddDegList (A : (ZMod 2)[X]) : List ℕ :=
 
 /-- Definitional unfolding lemma for `collatzOddDegList`. -/
 theorem collatzOddDegList_def (A : (ZMod 2)[X]) :
-    collatzOddDegList A = (collatzOddPrefix A).map Polynomial.natDegree := rfl
+    collatzOddDegList A = (collatzOddPrefix A).map Polynomial.natDegree := by rfl
 
 /-- `collatzOddDegList 0 = []`. -/
 @[simp, grind =]
@@ -299,99 +313,68 @@ private def xc : B4 := (false, false, true, true)
 private def xd : B4 := (true, false, true, true)
 private def xe : B4 := (false, true, true, true)
 private def xf : B4 := (true, true, true, true)
-
 private noncomputable def toPolyB4 (a : B4) : (ZMod 2)[X] :=
   cond a.1 1 0 + cond a.2.1 X 0 + cond a.2.2.1 (X ^ 2) 0 + cond a.2.2.2 (X ^ 3) 0
-
 private noncomputable def toPoly4 : List B4 → (ZMod 2)[X]
   | [] => 0
   | a :: as => toPolyB4 a + X ^ 4 * toPoly4 as
-
 private def add4 (a b : B4) : B4 :=
   (xor a.1 b.1, xor a.2.1 b.2.1, xor a.2.2.1 b.2.2.1, xor a.2.2.2 b.2.2.2)
-
 private def bAdd4 : List B4 → List B4 → List B4
   | [], ys => ys
   | x :: xs, ys =>
     match ys with
     | [] => x :: xs
     | y :: ys => add4 x y :: bAdd4 xs ys
-
 private def shift1Aux : Bool → List B4 → List B4
   | c, [] => if c then [(c, false, false, false)] else []
   | c, a :: as => (c, a.1, a.2.1, a.2.2.1) :: shift1Aux a.2.2.2 as
-
 private def bMulX4 (xs : List B4) : List B4 := shift1Aux false xs
-
-private def bMulM4 (xs : List B4) : List B4 :=
-  let s1 := bMulX4 xs
-  bAdd4 xs (bAdd4 s1 (bMulX4 s1))
-
-private def bMulM24 (xs : List B4) : List B4 :=
-  bAdd4 xs (bAdd4 (bMulX4 xs) (x0 :: xs))
-
+private def bMulM4 (xs : List B4) : List B4 := let s1 := bMulX4 xs; bAdd4 xs (bAdd4 s1 (bMulX4 s1))
+private def bMulM24 (xs : List B4) : List B4 := bAdd4 xs (bAdd4 (bMulX4 xs) (x0 :: xs))
 private def bPowM4 : ℕ → List B4
   | 0 => [x1]
   | n + 1 => bMulM4 (bPowM4 n)
-
 private def bPowM24 : ℕ → List B4
   | 0 => [x1]
   | n + 1 => bMulM24 (bPowM24 n)
-
 private def bPowX4 : ℕ → List B4
   | 0 => [x1]
   | n + 1 => bMulX4 (bPowX4 n)
-
 private def bMulX1_4 (xs : List B4) : List B4 := bAdd4 xs (bMulX4 xs)
-
 private def bMulPowX4 : ℕ → List B4 → List B4
   | 0, xs => xs
   | a + 1, xs => bMulPowX4 a (bMulX4 xs)
-
 private def bMulPowX1_4 : ℕ → List B4 → List B4
   | 0, xs => xs
   | b + 1, xs => bMulPowX1_4 b (bMulX1_4 xs)
-
-private def bEval0_4 : List B4 → Bool
-  | [] => false
-  | a :: _ => a.1
-
-private def parity4 (a : B4) : Bool :=
-  xor (xor a.1 a.2.1) (xor a.2.2.1 a.2.2.2)
-
+private def bEval0_4 : List B4 → Bool | [] => false | a :: _ => a.1
+private def parity4 (a : B4) : Bool := xor (xor a.1 a.2.1) (xor a.2.2.1 a.2.2.2)
 private def bEval1Acc4 (acc : Bool) : List B4 → Bool
   | [] => acc
   | a :: as => bEval1Acc4 (xor acc (parity4 a)) as
-
 private def bIsOdd4 (xs : List B4) : Bool := bEval0_4 xs && bEval1Acc4 false xs
-
 private def eq4 (a b : B4) : Bool :=
   !(xor a.1 b.1) && !(xor a.2.1 b.2.1) && !(xor a.2.2.1 b.2.2.1) && !(xor a.2.2.2 b.2.2.2)
-
 private def bEqZero4 : List B4 → Bool
   | [] => true
   | x :: xs => eq4 x x0 && bEqZero4 xs
-
 private def bEq4 : List B4 → List B4 → Bool
   | [], ys => bEqZero4 ys
   | x :: xs, ys =>
     match ys with
     | [] => bEqZero4 (x :: xs)
     | y :: ys => eq4 x y && bEq4 xs ys
-
 private def deg4 (a : B4) : ℕ :=
   if a.2.2.2 then 3 else if a.2.2.1 then 2 else if a.2.1 then 1 else 0
-
 private def bDegOpt4 : List B4 → Option ℕ
   | [] => none
   | a :: as =>
     match bDegOpt4 as with
     | some d => some (d + 4)
     | none => if eq4 a x0 then none else some (deg4 a)
-
 private def checkStep4 (s : List B4) (a b : ℕ) (s' : List B4) : Bool :=
   bIsOdd4 s' && bEq4 (bAdd4 [x1] (bMulM4 s)) (bMulPowX4 a (bMulPowX1_4 b s'))
-
 private def checkSteps4 : List B4 → List (ℕ × ℕ × List B4) → List ℕ → Bool
   | s, [], degs => bEq4 s [x1] && (degs == [0])
   | s, (a, b, s') :: rest, ds =>
@@ -399,7 +382,6 @@ private def checkSteps4 : List B4 → List (ℕ × ℕ × List B4) → List ℕ 
     | [] => false
     | d :: ds =>
       (d != 0) && (bDegOpt4 s == some d) && checkStep4 s a b s' && checkSteps4 s' rest ds
-
 private def checkCert4 (init : List B4) (a0 b0 : ℕ) (s0 : List B4)
     (steps : List (ℕ × ℕ × List B4)) (degs : List ℕ) : Bool :=
   bIsOdd4 s0 && bEq4 init (bMulPowX4 a0 (bMulPowX1_4 b0 s0)) && checkSteps4 s0 steps degs
@@ -407,16 +389,13 @@ private def checkCert4 (init : List B4) (a0 b0 : ℕ) (s0 : List B4)
 private theorem poly_cond_xor (a b : Bool) (P : (ZMod 2)[X]) :
     cond (xor a b) P 0 = cond a P 0 + cond b P 0 := by
   cases a <;> cases b <;> simp [char_two_add_self]
-
 private theorem toPolyB4_add4 (a b : B4) : toPolyB4 (add4 a b) = toPolyB4 a + toPolyB4 b := by
   simp only [add4, toPolyB4, poly_cond_xor]; ring
-
 private theorem toPoly4_x1 : toPoly4 [x1] = 1 := by simp [toPoly4, toPolyB4, x1]
 private theorem toPoly4_x3 : toPoly4 [x3] = X + 1 := by simp [toPoly4, toPolyB4, x3]; ring
 private theorem toPoly4_x9 : toPoly4 [x9] = X ^ 3 + 1 := by simp [toPoly4, toPolyB4, x9]; ring
 private theorem toPoly4_x1_x2 : toPoly4 [x1, x2] = X ^ 5 + 1 := by
   simp [toPoly4, toPolyB4, x1, x2]; ring
-
 private theorem toPoly4_bAdd4 (xs ys : List B4) :
     toPoly4 (bAdd4 xs ys) = toPoly4 xs + toPoly4 ys := by
   induction xs generalizing ys with
@@ -425,7 +404,6 @@ private theorem toPoly4_bAdd4 (xs ys : List B4) :
     cases ys with
     | nil => simp [bAdd4, toPoly4]
     | cons y ys => simp only [bAdd4, toPoly4, toPolyB4_add4, ih]; ring
-
 private theorem toPoly4_shift1Aux (c : Bool) (xs : List B4) :
     toPoly4 (shift1Aux c xs) = cond c 1 0 + X * toPoly4 xs := by
   induction xs generalizing c with
@@ -434,13 +412,10 @@ private theorem toPoly4_shift1Aux (c : Bool) (xs : List B4) :
     rcases a with ⟨a0, a1, a2, a3⟩
     cases a0 <;> cases a1 <;> cases a2 <;> cases a3 <;>
       simp [shift1Aux, toPoly4, ih, toPolyB4] <;> ring
-
 private theorem toPoly4_bMulX4 (xs : List B4) : toPoly4 (bMulX4 xs) = X * toPoly4 xs := by
   simpa [bMulX4] using toPoly4_shift1Aux false xs
-
 private theorem toPoly4_bMulM4 (xs : List B4) : toPoly4 (bMulM4 xs) = M * toPoly4 xs := by
   simp only [bMulM4, toPoly4_bAdd4, toPoly4_bMulX4, M_def]; ring
-
 private theorem M_sq_add_M_add_one_eq : M ^ 2 + M + 1 = X ^ 4 + X + 1 := by
   have hm : M = X ^ 2 + (X + 1) := by rw [M_def, add_assoc]
   rw [hm, add_pow_two, add_pow_two, one_pow]
@@ -448,46 +423,37 @@ private theorem M_sq_add_M_add_one_eq : M ^ 2 + M + 1 = X ^ 4 + X + 1 := by
       = X ^ 4 + X + (X ^ 2 + X ^ 2) + ((1 : (ZMod 2)[X]) + 1 + 1) := by ring
     _ = X ^ 4 + X + 1 := by
       rw [char_two_add_self (X ^ 2), add_zero, char_two_add_self (1 : (ZMod 2)[X]), zero_add]
-
 private theorem toPoly4_bMulM24 (xs : List B4) :
     toPoly4 (bMulM24 xs) = (M ^ 2 + M + 1) * toPoly4 xs := by
   simp [bMulM24, toPoly4_bAdd4, toPoly4_bMulX4, toPoly4, toPolyB4, x0, M_sq_add_M_add_one_eq]
   ring
-
 private theorem toPoly4_bPowM4 (n : ℕ) : toPoly4 (bPowM4 n) = M ^ n := by
   induction n with
   | zero => exact toPoly4_x1
   | succ n ih => rw [bPowM4, toPoly4_bMulM4, ih, pow_succ']
-
 private theorem toPoly4_bPowM24 (n : ℕ) : toPoly4 (bPowM24 n) = (M ^ 2 + M + 1) ^ n := by
   induction n with
   | zero => exact toPoly4_x1
   | succ n ih => rw [bPowM24, toPoly4_bMulM24, ih, pow_succ' _ n]
-
 private theorem toPoly4_bPowX4 (n : ℕ) : toPoly4 (bPowX4 n) = X ^ n := by
   induction n with
   | zero => exact toPoly4_x1
   | succ n ih => rw [bPowX4, toPoly4_bMulX4, ih, pow_succ']
-
 private theorem toPoly4_bMulX1_4 (xs : List B4) :
     toPoly4 (bMulX1_4 xs) = (X + 1) * toPoly4 xs := by
   simp only [bMulX1_4, toPoly4_bAdd4, toPoly4_bMulX4]; ring
-
 private theorem toPoly4_bMulPowX4 (a : ℕ) (xs : List B4) :
     toPoly4 (bMulPowX4 a xs) = X ^ a * toPoly4 xs := by
   induction a generalizing xs with
   | zero => simp [bMulPowX4]
   | succ a ih => rw [bMulPowX4, ih, toPoly4_bMulX4, pow_succ]; ring
-
 private theorem toPoly4_bMulPowX1_4 (b : ℕ) (xs : List B4) :
     toPoly4 (bMulPowX1_4 b xs) = (X + 1) ^ b * toPoly4 xs := by
   induction b generalizing xs with
   | zero => simp [bMulPowX1_4]
   | succ b ih => rw [bMulPowX1_4, ih, toPoly4_bMulX1_4, pow_succ]; ring
-
 private theorem eval_zero_cond_zero (c : Bool) {p : (ZMod 2)[X]} (hp : p.eval 0 = 0) :
     (cond c p 0).eval 0 = 0 := by cases c <;> simp [hp]
-
 private theorem eval_zero_toPolyB4 (a : B4) :
     (toPolyB4 a).eval 0 = cond a.1 1 0 := by
   rcases a with ⟨a0, a1, a2, a3⟩
@@ -495,29 +461,22 @@ private theorem eval_zero_toPolyB4 (a : B4) :
     eval_zero_cond_zero a1 (by simp), eval_zero_cond_zero a2 (by simp),
     eval_zero_cond_zero a3 (by simp)]
   cases a0 <;> simp
-
 private theorem eval_zero_toPoly4 (xs : List B4) :
     (toPoly4 xs).eval 0 = cond (bEval0_4 xs) 1 0 := by
   cases xs with
   | nil => simp [bEval0_4, toPoly4]
   | cons a as =>
-    rcases a with ⟨a0, a1, a2, a3⟩
-    cases a0 <;> simp [bEval0_4, toPoly4, eval_zero_toPolyB4]
-
+    rcases a with ⟨a0, a1, a2, a3⟩; cases a0 <;> simp [bEval0_4, toPoly4, eval_zero_toPolyB4]
 private theorem zmod_cond_xor (a b : Bool) :
-    cond (xor a b) (1 : ZMod 2) 0 = cond a 1 0 + cond b 1 0 := by
-  cases a <;> cases b <;> decide
-
+    cond (xor a b) (1 : ZMod 2) 0 = cond a 1 0 + cond b 1 0 := by cases a <;> cases b <;> decide
 private theorem eval_one_cond (c : Bool) {p : (ZMod 2)[X]} (hp : p.eval 1 = 1) :
     (cond c p 0).eval 1 = cond c 1 0 := by cases c <;> simp [hp]
-
 private theorem eval_one_toPolyB4 (a : B4) :
     (toPolyB4 a).eval 1 = cond (parity4 a) 1 0 := by
   rw [toPolyB4, eval_add, eval_add, eval_add,
     eval_one_cond a.1 (by simp), eval_one_cond a.2.1 (by simp),
     eval_one_cond a.2.2.1 (by simp), eval_one_cond a.2.2.2 (by simp),
     parity4, zmod_cond_xor, zmod_cond_xor, zmod_cond_xor, add_assoc]
-
 private theorem bEval1Acc4_eq (acc : Bool) (xs : List B4) :
     bEval1Acc4 acc xs = xor acc (bEval1Acc4 false xs) := by
   induction xs generalizing acc with
@@ -525,7 +484,6 @@ private theorem bEval1Acc4_eq (acc : Bool) (xs : List B4) :
   | cons a as ih =>
     simp only [bEval1Acc4]
     rw [ih (xor acc (parity4 a)), ih (xor false (parity4 a)), Bool.false_xor, Bool.xor_assoc]
-
 private theorem eval_one_toPoly4 (xs : List B4) :
     (toPoly4 xs).eval 1 = cond (bEval1Acc4 false xs) 1 0 := by
   induction xs with
@@ -534,23 +492,18 @@ private theorem eval_one_toPoly4 (xs : List B4) :
     rw [toPoly4, eval_add, eval_mul, eval_pow, eval_X, one_pow, one_mul, eval_one_toPolyB4, ih,
       bEval1Acc4, bEval1Acc4_eq (xor false (parity4 a)) as, Bool.false_xor]
     exact (zmod_cond_xor (parity4 a) (bEval1Acc4 false as)).symm
-
 private theorem isOddPoly_of_bIsOdd4 {xs : List B4} (h : bIsOdd4 xs = true) :
     IsOddPoly (toPoly4 xs) := by
   simp only [bIsOdd4, Bool.and_eq_true] at h
   rw [isOddPoly_def, eval_zero_toPoly4, eval_one_toPoly4, h.1, h.2]
   exact ⟨rfl, rfl⟩
-
 private theorem eq_of_not_xor {a b : Bool} (h : !(xor a b) = true) : a = b := by
   cases a <;> cases b <;> simp_all
-
 private theorem eq4_eq {a b : B4} (h : eq4 a b = true) : a = b := by
-  rcases a with ⟨a0, a1, a2, a3⟩
-  rcases b with ⟨b0, b1, b2, b3⟩
+  rcases a with ⟨a0, a1, a2, a3⟩; rcases b with ⟨b0, b1, b2, b3⟩
   simp only [eq4, Bool.and_eq_true] at h
   obtain ⟨⟨⟨h0, h1⟩, h2⟩, h3⟩ := h
   simp only [eq_of_not_xor h0, eq_of_not_xor h1, eq_of_not_xor h2, eq_of_not_xor h3]
-
 private theorem toPoly4_eq_zero_of_bEqZero4 {xs : List B4} (h : bEqZero4 xs = true) :
     toPoly4 xs = 0 := by
   induction xs with
@@ -558,7 +511,6 @@ private theorem toPoly4_eq_zero_of_bEqZero4 {xs : List B4} (h : bEqZero4 xs = tr
   | cons a as ih =>
     simp only [bEqZero4, Bool.and_eq_true] at h
     rw [toPoly4, eq4_eq h.1, ih h.2]; simp [toPolyB4, x0]
-
 private theorem toPoly4_eq_of_bEq4 {xs ys : List B4} (h : bEq4 xs ys = true) :
     toPoly4 xs = toPoly4 ys := by
   induction xs generalizing ys with
@@ -567,18 +519,12 @@ private theorem toPoly4_eq_of_bEq4 {xs ys : List B4} (h : bEq4 xs ys = true) :
     cases ys with
     | nil => rw [bEq4] at h; rw [toPoly4_eq_zero_of_bEqZero4 h, toPoly4]
     | cons y ys =>
-      simp only [bEq4, Bool.and_eq_true] at h
-      rw [toPoly4, toPoly4, eq4_eq h.1, ih h.2]
-
+      simp only [bEq4, Bool.and_eq_true] at h; rw [toPoly4, toPoly4, eq4_eq h.1, ih h.2]
 private theorem deg_add_lt {p q : (ZMod 2)[X]} {d : WithBot ℕ}
     (hp : p.degree < d) (hq : q.degree < d) : (p + q).degree < d :=
   (degree_add_le p q).trans_lt (max_lt hp hq)
-
 private theorem deg_cond_lt {c : Bool} {p : (ZMod 2)[X]} {d : WithBot ℕ} (hp : p.degree < d) :
-    (cond c p 0).degree < d := by
-  cases c
-  · exact bot_le.trans_lt hp
-  · exact hp
+    (cond c p 0).degree < d := by cases c <;> [exact bot_le.trans_lt hp; exact hp]
 
 private theorem toPolyB4_degree_lt_four (a : B4) : (toPolyB4 a).degree < (4 : ℕ) := by
   rw [toPolyB4]
@@ -1147,10 +1093,51 @@ theorem trinomial_four_collatzLength : collatzLength (X ^ 4 + X + 1) = 2 := by
 theorem trinomial_four_collatzOddDegList : collatzOddDegList (X ^ 4 + X + 1) = [4, 0] := by
   rw [X_pow_four_add_X_add_one_eq]; simpa using family9_two_pow_collatzOddDegList 0
 
-/-- Section 3.10 block-degree conjecture (`proppartcase`): for `n, s` with `s` maximal such that
-`2 ^ (s + 1) < n` (equivalently `n - 2 ^ (s + 1) ≥ 1`), the odd Collatz sequence of
-`A = X ^ n + X + 1` reaches `1` at `k = 2 ^ s`, after `A_1` (`k = 0`), `A_3` (`k = 1` if
-`s ≥ 1`), and for each `1 ≤ t ≤ s - 1` a block of `2 ^ t` consecutive terms
+/-- Literal wording of Section 3.10 Conjecture `proppartcase` (`main.tex`, lines 507--510)
+restricted to `n ≥ 3` (`s : ℕ` maximal with `2 ^ (s + 1) < n`): for each `1 ≤ t ≤ s - 1`,
+`collatzOddPrefix (X ^ n + X + 1)` contains `2 ^ t` terms of equal degree `d`, with the
+`t = 1` and `t = 2` blocks beginning at `A_5, A_7` and `A_9, A_{11}, A_{13}, A_{15}`.
+Note: this literal wording is vacuous for `s ∈ {0, 1}` and does not alone upper-bound
+`collatzLength`; see `TrinomialBlockConjecture` for the full block-partition structure
+implicitly assumed at `main.tex`, lines 516--519. -/
+def TrinomialBlockConjectureLiteral : Prop :=
+  ∀ n s : ℕ, 2 ^ (s + 1) < n → (∀ s' : ℕ, 2 ^ (s' + 1) < n → s' ≤ s) →
+    let A : (ZMod 2)[X] := X ^ n + X + 1
+    (∀ t : ℕ, 1 ≤ t → t ≤ s - 1 →
+      ∃ d : ℕ, ∃ S : Finset ℕ, S.card = 2 ^ t ∧
+        (∀ k ∈ S, k < collatzLength A ∧ (collatzOddSeq A k).natDegree = d)) ∧
+    (2 ≤ s →
+      3 < collatzLength A ∧
+      (collatzOddSeq A 2).natDegree = (collatzOddSeq A 3).natDegree) ∧
+    (3 ≤ s →
+      7 < collatzLength A ∧
+      (collatzOddSeq A 4).natDegree = (collatzOddSeq A 5).natDegree ∧
+      (collatzOddSeq A 4).natDegree = (collatzOddSeq A 6).natDegree ∧
+      (collatzOddSeq A 4).natDegree = (collatzOddSeq A 7).natDegree)
+
+/-- Definitional unfolding lemma for `TrinomialBlockConjectureLiteral`. -/
+theorem trinomialBlockConjectureLiteral_def :
+    TrinomialBlockConjectureLiteral ↔
+      ∀ n s : ℕ, 2 ^ (s + 1) < n → (∀ s' : ℕ, 2 ^ (s' + 1) < n → s' ≤ s) →
+        let A : (ZMod 2)[X] := X ^ n + X + 1
+        (∀ t : ℕ, 1 ≤ t → t ≤ s - 1 →
+          ∃ d : ℕ, ∃ S : Finset ℕ, S.card = 2 ^ t ∧
+            (∀ k ∈ S, k < collatzLength A ∧ (collatzOddSeq A k).natDegree = d)) ∧
+        (2 ≤ s →
+          3 < collatzLength A ∧
+          (collatzOddSeq A 2).natDegree = (collatzOddSeq A 3).natDegree) ∧
+        (3 ≤ s →
+          7 < collatzLength A ∧
+          (collatzOddSeq A 4).natDegree = (collatzOddSeq A 5).natDegree ∧
+          (collatzOddSeq A 4).natDegree = (collatzOddSeq A 6).natDegree ∧
+          (collatzOddSeq A 4).natDegree = (collatzOddSeq A 7).natDegree) :=
+  Iff.rfl
+
+/-- Section 3.10 block-degree conjecture (`proppartcase` together with the partition and
+termination structure implicitly assumed at `main.tex`, lines 516--519): for `n, s` with `s`
+maximal such that `2 ^ (s + 1) < n` (equivalently `n - 2 ^ (s + 1) ≥ 1`, hence `n ≥ 3`), the odd
+Collatz sequence of `A = X ^ n + X + 1` reaches `1` at `k = 2 ^ s`, after `A_1` (`k = 0`),
+`A_3` (`k = 1` if `s ≥ 1`), and for each `1 ≤ t ≤ s - 1` a block of `2 ^ t` consecutive terms
 (`2 ^ t ≤ k < 2 ^ (t + 1)`) having a common positive degree `d_t`. -/
 def TrinomialBlockConjecture : Prop :=
   ∀ n s : ℕ, 2 ^ (s + 1) < n → (∀ s' : ℕ, 2 ^ (s' + 1) < n → s' ≤ s) →
@@ -1175,8 +1162,9 @@ theorem trinomialBlockConjecture_def :
               ∀ k : ℕ, 2 ^ t ≤ k → k < 2 ^ (t + 1) → (collatzOddSeq A k).natDegree = d :=
   Iff.rfl
 
-/-- Section 3.10 length conjecture (`theorempartcase`): for `n, s` with `s` maximal such that
-`2 ^ (s + 1) < n`, `collatzLength (X ^ n + X + 1) = 2 ^ s + 1`. -/
+/-- Section 3.10 length conjecture (`theorempartcase`, restricted to `n ≥ 3` by `s : ℕ`):
+for `n, s` with `s` maximal such that `2 ^ (s + 1) < n`,
+`collatzLength (X ^ n + X + 1) = 2 ^ s + 1`. -/
 def TrinomialLengthConjecture : Prop :=
   ∀ n s : ℕ, 2 ^ (s + 1) < n → (∀ s' : ℕ, 2 ^ (s' + 1) < n → s' ≤ s) →
     collatzLength (X ^ n + X + 1) = 2 ^ s + 1
@@ -1225,14 +1213,12 @@ theorem trinomialBlockConjecture_particular_blocks (h : TrinomialBlockConjecture
       hd 6 (by norm_num) (by norm_num), hd 7 (by norm_num) (by norm_num)]
     exact ⟨rfl, rfl, rfl⟩
 
-/-- Conjecture `theorempartcase` follows from Conjecture `proppartcase`. -/
+/-- Conjecture `theorempartcase` follows from `TrinomialBlockConjecture`. -/
 theorem trinomialLengthConjecture_of_trinomialBlockConjecture :
     TrinomialBlockConjecture → TrinomialLengthConjecture := by
   intro h n s hs hmax
   classical
-  have h2pos : 2 ≤ 2 ^ (s + 1) := by
-    calc 2 = 2 ^ 1 := by simp
-    _ ≤ 2 ^ (s + 1) := Nat.pow_le_pow_right (by omega) (by omega)
+  have h2pos : 2 ≤ 2 ^ (s + 1) := Nat.le_self_pow (by omega) 2
   have hAne : (X ^ n + X + 1 : (ZMod 2)[X]) ≠ 0 :=
     (X_pow_add_X_add_one_isOddPoly (by omega)).ne_zero
   obtain ⟨hterm, h0, h1, hblk⟩ := h n s hs hmax
@@ -1261,6 +1247,26 @@ theorem trinomialLengthConjecture_of_trinomialBlockConjecture :
   have hdeg := hd k hkt ht_lt
   intro hk_one
   rw [hk_one, natDegree_one] at hdeg; omega
+
+/-- `TrinomialBlockConjecture` implies the literal wording `TrinomialBlockConjectureLiteral`. -/
+theorem trinomialBlockConjectureLiteral_of_trinomialBlockConjecture :
+    TrinomialBlockConjecture → TrinomialBlockConjectureLiteral := by
+  intro h n s hs hmax
+  have hlen : collatzLength (X ^ n + X + 1) = 2 ^ s + 1 :=
+    trinomialLengthConjecture_of_trinomialBlockConjecture h n s hs hmax
+  have hblk := (h n s hs hmax).2.2.2
+  have hpart := trinomialBlockConjecture_particular_blocks h hs hmax
+  refine ⟨fun t ht1 hts => ?_, fun hs2 => ?_, fun hs3 => ?_⟩
+  · obtain ⟨d, _, hd⟩ := hblk t ht1 hts
+    refine ⟨d, Finset.Ico (2 ^ t) (2 ^ (t + 1)), ?_, fun k hk => ?_⟩
+    · rw [Nat.card_Ico, pow_succ]; omega
+    · rw [Finset.mem_Ico] at hk
+      have hpow : 2 ^ (t + 1) ≤ 2 ^ s := Nat.pow_le_pow_right (by omega) (by omega)
+      exact ⟨by omega, hd k hk.1 hk.2⟩
+  · have hpow : 2 ^ 2 ≤ 2 ^ s := Nat.pow_le_pow_right (by omega) hs2
+    exact ⟨by omega, hpart.1 hs2⟩
+  · have hpow : 2 ^ 3 ≤ 2 ^ s := Nat.pow_le_pow_right (by omega) hs3
+    exact ⟨by omega, hpart.2 hs3⟩
 
 /-- Section 3.10 table (`n = 7`): stopping length and degree list `[7, 5, 0]`. -/
 theorem table310_n7 : collatzLength (X ^ 7 + X + 1) = 3 ∧
@@ -1354,7 +1360,7 @@ theorem collatzOddPrefix_shiftOne (A : (ZMod 2)[X]) :
 noncomputable def reciprocalPoly (S : (ZMod 2)[X]) : (ZMod 2)[X] := S.reverse
 
 /-- Definitional unfolding lemma for `reciprocalPoly`. -/
-theorem reciprocalPoly_def (S : (ZMod 2)[X]) : reciprocalPoly S = S.reverse := rfl
+theorem reciprocalPoly_def (S : (ZMod 2)[X]) : reciprocalPoly S = S.reverse := by rfl
 
 /-- `reciprocalPoly 0 = 0`. -/
 @[simp, grind =]

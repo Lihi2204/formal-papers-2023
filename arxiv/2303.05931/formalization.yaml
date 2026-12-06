@@ -23,7 +23,8 @@ sources:
     year: 2023
     url: "https://arxiv.org/abs/2303.05931v1"
     source_category: "arxiv"
-    arxiv: "2303.05931v1"
+    arxiv: "2303.05931"
+    arxiv_version: "v1"
     submitted_date: "2023-12-14"
     doi: "10.1142/s0219498825501300"
     venue: "Journal of Algebra and Its Applications"
@@ -44,9 +45,9 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

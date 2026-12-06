@@ -91,7 +91,7 @@ standard Lean axioms.
   (`concavityIndexSup_eq_one_iff_monotoneOn`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Function Set
 open scoped ENNReal Topology
@@ -102,7 +102,7 @@ namespace Papers.arxiv_2309_11666
 
 /-- Derivative of $U : \mathbb{R} \to \mathbb{R}$ within $(0, 1]$, agreeing with the ordinary
 derivative on $(0, 1)$ and the left-hand derivative at $r = 1$. -/
-noncomputable def unitDeriv (U : ℝ → ℝ) (r : ℝ) : ℝ := derivWithin U (Ioc 0 1) r
+@[expose] noncomputable def unitDeriv (U : ℝ → ℝ) (r : ℝ) : ℝ := derivWithin U (Ioc 0 1) r
 
 /-- Unfolding equation for `unitDeriv`. -/
 theorem unitDeriv_def (U : ℝ → ℝ) (r : ℝ) : unitDeriv U r = derivWithin U (Ioc 0 1) r := rfl
@@ -118,7 +118,7 @@ theorem unitDeriv_one_eq_deriv {U : ℝ → ℝ} (h : DifferentiableAt ℝ U 1) 
 
 /-- A scalar Bregman generator on $[0, 1]$: continuous and strictly convex on $[0, 1]$, and
 continuously differentiable on $(0, 1]$. -/
-def IsBregmanGen (U : ℝ → ℝ) : Prop :=
+@[expose] def IsBregmanGen (U : ℝ → ℝ) : Prop :=
   ContinuousOn U (Icc 0 1) ∧ StrictConvexOn ℝ (Icc 0 1) U ∧ ContDiffOn ℝ 1 U (Ioc 0 1)
 
 /-- Definitional equality for `IsBregmanGen`. -/
@@ -196,7 +196,7 @@ private lemma strictConvexOn_linear_comb {U : ℝ → ℝ} (hU : StrictConvexOn 
 /-! ### 2. Limiting Behavior at $0$ -/
 
 /-- Extended-real right-hand limit $U'(0) := \inf_{h \in (0, 1]} U'(h) \in [-\infty, \infty)$. -/
-noncomputable def unitDerivZero (U : ℝ → ℝ) : EReal :=
+@[expose] noncomputable def unitDerivZero (U : ℝ → ℝ) : EReal :=
   sInf ((fun h ↦ (unitDeriv U h : EReal)) '' Ioc 0 1)
 
 /-- Unfolding equation for `unitDerivZero`. -/
@@ -253,7 +253,7 @@ theorem tendsto_mul_unitDeriv_nhdsGT_zero {U : ℝ → ℝ} (hU : IsBregmanGen U
 
 /-- Real-valued scalar Bregman divergence $d_U(r, r_0) = U(r) - U(r_0) - (r - r_0) U'(r_0)$ for
 $r_0 \in (0, 1]$. -/
-noncomputable def scalarBregmanReal (U : ℝ → ℝ) (r r₀ : ℝ) : ℝ :=
+@[expose] noncomputable def scalarBregmanReal (U : ℝ → ℝ) (r r₀ : ℝ) : ℝ :=
   U r - U r₀ - (r - r₀) * unitDeriv U r₀
 
 /-- Unfolding equation for `scalarBregmanReal`. -/
@@ -262,7 +262,7 @@ theorem scalarBregmanReal_def (U : ℝ → ℝ) (r r₀ : ℝ) :
 
 /-- Extended-nonnegative-real scalar Bregman divergence $d_U : [0, 1] \times [0, 1] \to [0, \infty]$
 obtained by continuous right-hand extension as $r_0 \downarrow 0$. -/
-noncomputable def scalarBregman (U : ℝ → ℝ) (r r₀ : ℝ) : ℝ≥0∞ :=
+@[expose] noncomputable def scalarBregman (U : ℝ → ℝ) (r r₀ : ℝ) : ℝ≥0∞ :=
   if 0 < r₀ then ENNReal.ofReal (scalarBregmanReal U r r₀)
   else if r = 0 then 0
   else if unitDerivZero U = ⊥ then ⊤
@@ -393,7 +393,7 @@ theorem exists_scalarBregman_zero_eq_top_iff (U : ℝ → ℝ) :
 /-- Regularity assumptions on a Bregman generator $U : \mathbb{R} \to \mathbb{R}$ on $[0, 1]$:
 $U \in C([0, 1]) \cap C^1((0, 1]) \cap C^2((0, 1))$, $U'' > 0$ on $(0, 1)$,
 $\lim_{h \downarrow 0} U'(h) = -\infty$, and $r \mapsto r U''(r)$ non-decreasing on $(0, 1)$. -/
-def IsRegularBregmanGen (U : ℝ → ℝ) : Prop :=
+@[expose] def IsRegularBregmanGen (U : ℝ → ℝ) : Prop :=
   ContinuousOn U (Icc 0 1) ∧ ContDiffOn ℝ 1 U (Ioc 0 1) ∧ ContDiffOn ℝ 2 U (Ioo 0 1) ∧
     (∀ r ∈ Ioo 0 1, 0 < iteratedDeriv 2 U r) ∧ Tendsto (unitDeriv U) (𝓝[>] 0) atBot ∧
     MonotoneOn (fun r ↦ r * iteratedDeriv 2 U r) (Ioo 0 1)
@@ -469,7 +469,7 @@ theorem image_unitDeriv_Ioc {U : ℝ → ℝ} (hU : IsRegularBregmanGen U) :
   exact ⟨r, ⟨lt_of_lt_of_le ha.1 hr.1, hr.2⟩, hr_eq⟩
 
 /-- Inverse function $e_U : \mathbb{R} \to \mathbb{R}$ of $U' : (0, 1] \to (-\infty, U'(1)]$. -/
-noncomputable def derivInv (U : ℝ → ℝ) (τ : ℝ) : ℝ :=
+@[expose] noncomputable def derivInv (U : ℝ → ℝ) (τ : ℝ) : ℝ :=
   Function.invFunOn (unitDeriv U) (Ioc 0 1) τ
 
 /-- Unfolding equation for `derivInv`. -/
@@ -550,7 +550,7 @@ theorem existsUnique_radiusParamScalar {U : ℝ → ℝ} (hU : IsRegularBregmanG
     exact ⟨R, ⟨hR_Icc.1, hR_Icc.2.trans_lt hb_mem.2⟩, hRD⟩
 
 /-- Scalar radius parameter $R_U(D) \in [1/2, 1)$ solving $U'(R) - U'(1 - R) = D$. -/
-noncomputable def radiusParamScalar (U : ℝ → ℝ) (D : ℝ) : ℝ :=
+@[expose] noncomputable def radiusParamScalar (U : ℝ → ℝ) (D : ℝ) : ℝ :=
   Function.invFunOn (fun R ↦ unitDeriv U R - unitDeriv U (1 - R)) (Ico (1 / 2 : ℝ) 1) D
 
 /-- For $D \ge 0$, `radiusParamScalar U D ∈ Ico (1 / 2) 1`. -/
@@ -587,7 +587,7 @@ theorem radiusParamScalar_zero {U : ℝ → ℝ} (hU : IsRegularBregmanGen U) :
   radiusParamScalar_eq hU ⟨le_rfl, by norm_num⟩ (by norm_num)
 
 /-- Scalar curvature bound $\nu_U(R) := \sup_{r \in (0, R]} (U'(1 - r) + r U''(r))$. -/
-noncomputable def curvatureBoundScalar (U : ℝ → ℝ) (R : ℝ) : ℝ :=
+@[expose] noncomputable def curvatureBoundScalar (U : ℝ → ℝ) (R : ℝ) : ℝ :=
   sSup ((fun r ↦ unitDeriv U (1 - r) + r * iteratedDeriv 2 U r) '' Ioc 0 R)
 
 /-- Unfolding equation for `curvatureBoundScalar`. -/
@@ -640,7 +640,7 @@ theorem unitDeriv_one_le_curvatureBoundScalar {U : ℝ → ℝ} (hU : IsRegularB
 
 /-- Concavity index $q_U(r) := r U''(r) \limsup_{h \downarrow 0} h^{-1} (1/U''(r+h) - 1/U''(r))$
 valued in $\overline{\mathbb{R}}$. -/
-noncomputable def concavityIndex (U : ℝ → ℝ) (r : ℝ) : EReal :=
+@[expose] noncomputable def concavityIndex (U : ℝ → ℝ) (r : ℝ) : EReal :=
   (r * iteratedDeriv 2 U r : EReal) *
     limsup (fun h ↦ (((1 / iteratedDeriv 2 U (r + h) - 1 / iteratedDeriv 2 U r) / h : ℝ) : EReal))
       (𝓝[>] 0)
@@ -654,7 +654,8 @@ theorem concavityIndex_def (U : ℝ → ℝ) (r : ℝ) :
           (𝓝[>] 0) := rfl
 
 /-- Supremum concavity index $Q_U := \sup_{r \in (0, 1)} q_U(r) \in \overline{\mathbb{R}}$. -/
-noncomputable def concavityIndexSup (U : ℝ → ℝ) : EReal := sSup (concavityIndex U '' Ioo 0 1)
+@[expose] noncomputable def concavityIndexSup (U : ℝ → ℝ) : EReal :=
+  sSup (concavityIndex U '' Ioo 0 1)
 
 /-- Unfolding equation for `concavityIndexSup`. -/
 theorem concavityIndexSup_def (U : ℝ → ℝ) :
@@ -1046,7 +1047,7 @@ theorem exists_derivInv_le_exp {U : ℝ → ℝ} (hU : IsRegularBregmanGen U) :
     simp only [Φ] at hΦ_le; linarith
 
 /-- Affine transformation $U_{l, \mu_0, \mu_1}(r) := l U(r) + \mu_1 r + \mu_0$. -/
-def affineGen (U : ℝ → ℝ) (l μ₀ μ₁ r : ℝ) : ℝ := l * U r + μ₁ * r + μ₀
+@[expose] def affineGen (U : ℝ → ℝ) (l μ₀ μ₁ r : ℝ) : ℝ := l * U r + μ₁ * r + μ₀
 
 /-- Unfolding equation for `affineGen`. -/
 theorem affineGen_def (U : ℝ → ℝ) (l μ₀ μ₁ r : ℝ) :

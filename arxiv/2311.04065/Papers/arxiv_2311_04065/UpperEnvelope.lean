@@ -29,9 +29,9 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 Formalization of Sections 3.1–3.3 of Halic (`arXiv:2311.04065`):
 
 1. Optimal second-order contact exponent `r₀ = √10 - 5/2` (`vanishingExp`).
-2. Global upper envelope `yTildePlus B t` (`\label{eq:tBp}`, Lemma 3.1 `\label{lm:tBp}`).
+2. Global upper envelope `yTildePlus B t` (Equation (3.8), Lemma 3.1).
 3. Upper bounds on `heatDelta B t⁻¹` and the right-endpoint derivative `yHeat'(1)`
-   (Proposition 3.2 `\label{prop:dery1}`).
+   (Proposition 3.2).
 
 ## Source correspondence
 
@@ -104,7 +104,7 @@ theorem second_deriv_diff_at_one_eq_zero (r : ℝ) :
   change deriv (deriv f) 1 = 0 ↔ _
   rw [hd2]; constructor <;> intro h <;> linarith
 
-/-! ### 2. Global Upper Envelope `yTildePlus` (`\label{eq:tBp}`, Lemma 3.1 `\label{lm:tBp}`) -/
+/-! ### 2. Global Upper Envelope `yTildePlus` (Equation (3.8), Lemma 3.1) -/
 
 private noncomputable def qPlusSq (t : ℝ) : ℝ :=
   (1 - t ^ 3) * (5 + t ^ 3) / (5 * (1 - t ^ 4))
@@ -185,7 +185,7 @@ private lemma qPlusSq_antitoneOn : AntitoneOn qPlusSq (Ioo 0 1) := by
     have h2 : 0 < 1 - s := sub_pos.mpr hs.2
     exact div_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (by positivity)) (sq_nonneg _)
 
-/-- Scaling factor `q̃_+(t) = √((1 - t³)(5 + t³) / (5(1 - t⁴)))` in `\label{eq:tBp}`. -/
+/-- Scaling factor `q̃_+(t) = √((1 - t³)(5 + t³) / (5(1 - t⁴)))` in Equation (3.8). -/
 @[expose] noncomputable def tildeQPlus (t : ℝ) : ℝ :=
   Real.sqrt ((1 - t ^ 3) * (5 + t ^ 3) / (5 * (1 - t ^ 4)))
 
@@ -205,7 +205,7 @@ theorem tildeQPlus_mem_Ioo {t : ℝ} (ht0 : 0 < t) (ht1 : t < 1) :
       < Real.sqrt 1 := Real.sqrt_lt_sqrt hnonneg hhi
     _ = 1 := Real.sqrt_one
 
-/-- Boosted parameter `B̃_+ = B / tildeQPlus t` in `\label{eq:tBp}`. -/
+/-- Boosted parameter `B̃_+ = B / tildeQPlus t` in Equation (3.8). -/
 @[expose] noncomputable def tildeBPlus (B t : ℝ) : ℝ := B / tildeQPlus t
 
 /-- Definitional unfolding of `tildeBPlus`. -/

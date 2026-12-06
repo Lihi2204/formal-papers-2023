@@ -45,7 +45,7 @@ optimality-deficiency shift $(m - s, m - C(x))$ proved $O(\log n)$-equivalent to
 `Papers.«arxiv-2303.13185».exists_enumUpperGraph_optCurve_equiv`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2303_13185
 
@@ -173,7 +173,7 @@ plane points `p : ℕ × ℝ` whose second coordinate `(p.2 : EReal)` is at leas
 def upperGraph (f : ℕ → EReal) : Set (ℕ × ℝ) :=
   {p | f p.1 ≤ (p.2 : EReal)}
 
-lemma upperGraph_def (f : ℕ → EReal) : upperGraph f = {p | f p.1 ≤ (p.2 : EReal)} := rfl
+lemma upperGraph_def (f : ℕ → EReal) : upperGraph f = {p | f p.1 ≤ (p.2 : EReal)} := by rfl
 
 @[simp, grind =]
 lemma mem_upperGraph_iff {f : ℕ → EReal} {p : ℕ × ℝ} :
@@ -203,7 +203,7 @@ def IsWithinNeighborhood (r : ℝ) (U V : Set (ℕ × ℝ)) : Prop :=
 
 lemma isWithinNeighborhood_def (r : ℝ) (U V : Set (ℕ × ℝ)) :
     IsWithinNeighborhood r U V =
-      (∀ p ∈ U, ∃ q ∈ V, |(p.1 : ℝ) - (q.1 : ℝ)| ≤ r ∧ |p.2 - q.2| ≤ r) := rfl
+      (∀ p ∈ U, ∃ q ∈ V, |(p.1 : ℝ) - (q.1 : ℝ)| ≤ r ∧ |p.2 - q.2| ≤ r) := by rfl
 
 lemma isWithinNeighborhood_iff {r : ℝ} {U V : Set (ℕ × ℝ)} :
     IsWithinNeighborhood r U V ↔
@@ -280,7 +280,7 @@ lemma resourceCurve_def (x : List Bool) (k : ℕ) :
     resourceCurve x k =
       match plainComplexityBounded (busyBeaver k) x with
       | ⊤ => ⊤
-      | (m : ℕ) => (((m : ℝ) - (plainComplexity x : ℝ) : ℝ) : EReal) := rfl
+      | (m : ℕ) => (((m : ℝ) - (plainComplexity x : ℝ) : ℝ) : EReal) := by rfl
 
 /-- At `k = 0`, `Papers.«arxiv-2303.13185».busyBeaver 0 = 0`, so
 `Papers.«arxiv-2303.13185».resourceCurve x 0 = ⊤`. -/
@@ -402,7 +402,7 @@ noncomputable def optCurve (x : List Bool) (k : ℕ) : EReal :=
 lemma optCurve_def (x : List Bool) (k : ℕ) :
     optCurve x k =
       ⨅ S : {S : Finset (List Bool) // x ∈ S ∧ plainComplexitySet S ≤ k},
-        ((optDeficiency x S.1 : ℝ) : EReal) := rfl
+        ((optDeficiency x S.1 : ℝ) : EReal) := by rfl
 
 /-- At `k = 0`, no finite set has plain complexity `≤ 0`, so
 `Papers.«arxiv-2303.13185».optCurve x 0 = ⊤`. -/
@@ -443,7 +443,7 @@ noncomputable def stochCurve (x : List Bool) (k : ℕ) : EReal :=
 lemma stochCurve_def (x : List Bool) (k : ℕ) :
     stochCurve x k =
       ⨅ S : {S : Finset (List Bool) // x ∈ S ∧ plainComplexitySet S ≤ k},
-        ((randDeficiency x S.1 : ℝ) : EReal) := rfl
+        ((randDeficiency x S.1 : ℝ) : EReal) := by rfl
 
 /-- At `k = 0`, no finite set has plain complexity `≤ 0`, so
 `Papers.«arxiv-2303.13185».stochCurve x 0 = ⊤`. -/
@@ -482,7 +482,7 @@ noncomputable def stochNatCurve (x : List Bool) (k : ℕ) : EReal :=
   ⨅ l : {l : ℕ // IsStochastic k l x}, ((l : ℝ) : EReal)
 
 lemma stochNatCurve_def (x : List Bool) (k : ℕ) :
-    stochNatCurve x k = ⨅ l : {l : ℕ // IsStochastic k l x}, ((l : ℝ) : EReal) := rfl
+    stochNatCurve x k = ⨅ l : {l : ℕ // IsStochastic k l x}, ((l : ℝ) : EReal) := by rfl
 
 /-- At `k = 0`, `Papers.«arxiv-2303.13185».stochNatCurve x 0 = ⊤`. -/
 @[simp, grind =]
@@ -566,7 +566,7 @@ lemma enumUpperGraph_def (x : List Bool) :
     enumUpperGraph x =
       {p | ∃ m : ℕ, plainComplexity x ≤ m ∧
         m - Nat.log2 (plainSublevelTail m x) ≤ p.1 ∧
-        (m : ℝ) - (plainComplexity x : ℝ) ≤ p.2} := rfl
+        (m : ℝ) - (plainComplexity x : ℝ) ≤ p.2} := by rfl
 
 @[simp, grind =]
 lemma mem_enumUpperGraph_iff {x : List Bool} {p : ℕ × ℝ} :
@@ -719,7 +719,7 @@ lemma literalEnumUpperGraph_def (x : List Bool) :
     literalEnumUpperGraph x =
       {p | ∃ m : ℕ, plainComplexity x ≤ m ∧
         m - Nat.log2 (plainSublevelTail m x) ≤ p.1 ∧
-        (Nat.log2 (plainSublevelTail m x) : ℝ) ≤ p.2} := rfl
+        (Nat.log2 (plainSublevelTail m x) : ℝ) ≤ p.2} := by rfl
 
 @[simp, grind =]
 lemma mem_literalEnumUpperGraph_iff {x : List Bool} {p : ℕ × ℝ} :

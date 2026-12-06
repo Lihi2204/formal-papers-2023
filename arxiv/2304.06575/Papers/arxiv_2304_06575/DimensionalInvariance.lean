@@ -75,8 +75,8 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-* Section 3, lines 117–123 (`arXiv:2304.06575v1`): `metricContinuous_iff`,
-  `not_continuous_iff`, `IsNowhereContinuous`, `nowhereContinuous_iff`.
+* Section 3, lines 117–123 and Equation (2) (`template.tex:119–121`, `arXiv:2304.06575v1`):
+  `metricContinuous_iff`, `not_continuous_iff`, `IsNowhereContinuous`, `nowhereContinuous_iff`.
 * Section 3, Theorem 1 (lines 128–130, 148): `finrank_eq_of_continuous_bijective`,
   `manifold_dim_eq_of_continuous_bijective`, `bijective_not_continuous_of_ne`,
   `bijective_not_continuous_euclidean_of_ne`, `bijective_not_continuous_l1_of_ne`.
@@ -87,6 +87,7 @@ under standard Lean axioms.
 * Section 3, line 142 (proof claim) and sharp local form:
   `exists_bijective_norm_le_two_mul`, `exists_bijective_continuousAt_zero`,
   `exists_bijective_continuousAt_zero_euclidean`, `exists_bijective_continuousAt_zero_two_one`,
+  `not_forall_bijective_isNowhereContinuous`, `not_forall_bijective_isNowhereContinuous_two_one`,
   `finrank_le_of_continuousOn_of_injOn`, `not_continuousOn_of_injOn_of_gt`,
   `exists_bijective_continuousOn_ball_of_lt`.
 
@@ -798,6 +799,20 @@ theorem exists_bijective_continuousAt_zero_two_one :
     ∃ f : (Fin 2 → ℝ) → (Fin 1 → ℝ),
       Bijective f ∧ (∀ x, ‖f x - f 0‖ ≤ 2 * ‖x‖) ∧ ContinuousAt f 0 :=
   exists_bijective_continuousAt_zero (by decide) (by decide)
+
+/-- For all `n, m ≥ 1`, not every bijection `(Fin n → ℝ) → (Fin m → ℝ)` is nowhere
+continuous. -/
+theorem not_forall_bijective_isNowhereContinuous {n m : ℕ} (hn : 0 < n) (hm : 0 < m) :
+    ¬ ∀ f : (Fin n → ℝ) → (Fin m → ℝ), Bijective f → IsNowhereContinuous f := by
+  intro h
+  rcases exists_bijective_continuousAt_zero hn hm with ⟨f, hf_bij, _, hf_cont⟩
+  exact h f hf_bij 0 hf_cont
+
+/-- Explicit refutation of the Section 3 (`template.tex:142`) claim that every bijection
+`ℝ² → ℝ¹` is nowhere continuous. -/
+theorem not_forall_bijective_isNowhereContinuous_two_one :
+    ¬ ∀ f : (Fin 2 → ℝ) → (Fin 1 → ℝ), Bijective f → IsNowhereContinuous f :=
+  not_forall_bijective_isNowhereContinuous (by decide) (by decide)
 
 /-- **Local invariance-of-dimension inequality**: if a map `f : E → F` between finite-dimensional
 real normed spaces is continuous and injective on a nonempty open set `U ⊆ E`, then

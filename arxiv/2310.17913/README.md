@@ -1,14 +1,14 @@
 # An Advanced Fuel Efficiency Optimization Model with Fractional Programming
 
-Formalization in Lean 4 of Md Isfakul Anam and Tuyen Vu, *An Advanced Fuel Efficiency Optimization Model with Fractional Programming* (`arXiv:2310.17913`). All formalized theorems are proved under standard Lean axioms.
+Formalization in Lean 4 of Md Isfakul Anam and Tuyen Vu, *An Advanced Fuel Efficiency Optimization Model with Fractional Programming* (`arXiv:2310.17913v1`). All formalized theorems are proved under standard Lean axioms.
 
 ## Formalization Notes
 
-The notes below record mathematical discrepancies and modeling clarifications identified while formalizing Md Isfakul Anam and Tuyen Vu, *An Advanced Fuel Efficiency Optimization Model with Fractional Programming* (`arXiv:2310.17913`, compiled source `main.tex`).
+The notes below record mathematical discrepancies and modeling clarifications identified while formalizing Md Isfakul Anam and Tuyen Vu, *An Advanced Fuel Efficiency Optimization Model with Fractional Programming* (`arXiv:2310.17913v1`, compiled source `main.tex`).
 
 ### 1. Multiplicative vs. Sum-of-Ratios Auxiliary Objective and Zero-Numerator Attainment (Section 2.2, Equations (18)–(19), lines 234–261)
 
-- **Source location**: `main.tex`, Section 2.2, Equations (18) and (19), lines 234–261 (`arXiv:2310.17913`).
+- **Source location**: `main.tex`, Section 2.2, Equations (18) and (19), lines 234–261 (`arXiv:2310.17913v1`).
 - **Note**:
   1. Equation (18) writes the auxiliary objective for the sum-of-ratios problem $H(x) = \sum_{i=1}^m A_i(x)/B_i(x)$ (Equation (17)) as
      $$F(x, \zeta, \beta) = \frac{1}{2} \sum_{i=1}^m \left[\zeta_i (A_i(x))^2 + \beta_i (B_i(x))^2\right]$$
@@ -16,11 +16,11 @@ The notes below record mathematical discrepancies and modeling clarifications id
   2. Analogously, Equation (19) writes $f(P, \zeta, \beta) = \frac{1}{2}[\sum_{i=1}^m (\zeta_i (P_{i,g}^t)^2 + \beta_i \eta_{i,g}^2)]\Delta t$, multiplying by $\eta_{i,g}^2$ instead of dividing by $\eta_{i,g}^2$, and omitting the factor $1/\alpha$ and time summation $\sum_{t=0}^T$ from Equation (1).
   3. When $A_i(x^*) = 0$ and $B_i(x^*) > 0$ (as occurs when a generator has zero dispatch $P_{i,g}^t = 0$), $\inf_{\zeta_i, \beta_i > 0,\, \zeta_i \beta_i \ge 1} \frac{1}{2}[\zeta_i \cdot 0^2 + \beta_i (1/B_i(x^*))^2] = 0$, so the infimum is not attained at any finite strictly positive pair $(\zeta_i^*, \beta_i^*) \in (0, \infty)^2$.
 - **Lean counterexample**: `Papers.arxiv_2310_17913.erratum_eq18_product_vs_ratio` and `Papers.arxiv_2310_17913.erratum_eq18_zero_numerator_unattained` in `Papers/arxiv_2310_17913/CaseStudiesAndErrata.lean`.
-- **Formalized statement**: Replace $B_i(x)$ by $1/B_i(x)$ in Equation (18) (`ratioAuxObjective` in `FractionalReformulation.lean`), restore $\frac{1}{\alpha}\sum_{t=0}^T$ and $1/\eta_{i,g}^2$ in Equation (19) (`fuelAuxObjective`), state exact attainment on $\{A_i(x) > 0,\, B_i(x) > 0\}$ (`isMinOn_sumOfRatiosObj_of_isMinOn_ratioAuxObjective`), and state infimal equivalence on $\{A_i(x) \ge 0,\, B_i(x) > 0\}$ (`sInf_ratioAuxObjective_eq_sumOfRatiosObj`).
+- **Formalized statement**: Replace $B_i(x)$ by $1/B_i(x)$ in Equation (18) (`ratioAuxObjective` in `FractionalReformulation.lean`), restore $\frac{1}{\alpha}\sum_{t=0}^T$ and $1/\eta_{i,g}^2$ in Equation (19) (`fuelAuxObjective`), prove infimal equivalence on $\{A_i(x) \ge 0,\, B_i(x) > 0\}$ (`sInf_ratioAuxObjective_eq_sumOfRatiosObj`), prove auxiliary-to-original global optimality transfer over the full $\{A_i(x) \ge 0,\, B_i(x) > 0\}$ (resp. $\{P_{i,g}^t \ge 0,\, \eta_{i,g} > 0\}$) domain (`isMinOn_sumOfRatiosObj_of_isMinOn_ratioAuxObjective`, `isMinOn_fuelConsumption_of_isMinOn_fuelAuxObjective`, `isMinOn_fuelConsumption_acFeasible_of_isMinOn_fuelAuxObjective`), and prove original-to-auxiliary transfer requiring strict positivity only at the minimizer $x^*$ or $d^*$ (`isMinOn_ratioAuxObjective_of_isMinOn_sumOfRatiosObj`, `isMinOn_fuelAuxObjective_of_isMinOn_fuelConsumption`).
 
 ### 2. Reactive Power Injection Sign (Section 2.1, Equation (5), line 141)
 
-- **Source location**: `main.tex`, Section 2.1, Equation (5), line 141 (`arXiv:2310.17913`).
+- **Source location**: `main.tex`, Section 2.1, Equation (5), line 141 (`arXiv:2310.17913v1`).
 - **Note**: Equation (5) writes
   $$Q_{i,\mathrm{inj}} = \sum_{k \in B} V_i V_k (G_{ik} \sin\theta_{ik} + B_{ik} \cos\theta_{ik})$$
   with a $+$ sign before $B_{ik}\cos\theta_{ik}$, whereas standard AC power flow $\mathrm{Im}(V_i e^{j\theta_i} \sum_k Y_{ik}^* V_k e^{-j\theta_k})$ and Equation (23) (line 273) use $-B_{ik}\cos\theta_{ik}$ (and exclude the diagonal index $k = i$ from the off-diagonal sum when separating $-\sqrt{2}u_i B_{ii}$).
@@ -45,26 +45,26 @@ The notes below record mathematical discrepancies and modeling clarifications id
 - **Source location**: `main.tex`, Section 3, Equations (29)–(30) (lines 321–335) and Algorithm 1 (lines 344–354).
 - **Note**:
   1. Equations (29)–(30) inherit the uninverted $(B_i(x))^2$ term from Equation (18); `primalSubproblemObj` and `multiplierSubproblemObj` (`Papers/arxiv_2310_17913/AlgorithmAndCones.lean`) replace $(B_i(x))^2$ with $(1/B_i(x))^2$ for consistency with the sum-of-ratios objective.
-  2. In Algorithm 1, Step 3 is omitted from the step numbering, Step 4 reuses $(\zeta_i, \beta_i)$ for both the cutting-plane decision variables and the reference iterate, and Step 5 writes "return to step 0" (meaning Step 1 after initializing $i = 0$ once). `IsAlgorithm1Trajectory` formalizes the intended iterative primal–multiplier and hyperbolic cutting-plane loop.
+  2. In Algorithm 1, Step 3 is omitted from the step numbering, Step 4 reuses $(\zeta_i, \beta_i)$ for both the cutting-plane decision variables and the reference iterate, and Step 5 writes "return to step 0" (meaning Step 1 after initializing $i = 0$ once). `IsAlgorithm1Trajectory` models the exact alternating loop solving Equation (29) and Equation (30) over $\{\zeta_i > 0, \beta_i > 0, \zeta_i \beta_i \ge 1\}$ (deriving the closed-form multipliers via `algorithm1_multiplier_eq_optRatio`), while `IsCuttingPlaneTrajectory` models the active outer-approximation cutting-plane reading in which Step 2 solves Equation (30) over `IsHyperbolicCutFeasible (cuts k i)` and Step 4 strictly separates violated iterates with $\zeta_i^{(k)} \beta_i^{(k)} < 1$ (`cuttingPlane_active_separation`, `cuttingPlane_nonvacuity_witness`).
 
 ## Source & Attribution
 
 - **Title**: *An Advanced Fuel Efficiency Optimization Model with Fractional Programming*
 - **Author(s)**: Md Isfakul Anam, Tuyen Vu
 - **Copyright**: Copyright © 2023 Md Isfakul Anam, Tuyen Vu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2310.17913 (`arXiv:2310.17913`); arXiv math.OC (2023)
+- **Source**: https://arxiv.org/abs/2310.17913 (`arXiv:2310.17913v1`); arXiv math.OC (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Summary
 
-This formalization covers the mathematical optimization formulation, fractional programming reformulation, second-order cone relaxation, iterative hyperbolic cutting-plane algorithm, and test-system parameter models of `arXiv:2310.17913` (Sections 2–4):
+This formalization covers the mathematical optimization formulation, fractional programming reformulation, second-order cone relaxation, iterative hyperbolic cutting-plane algorithm, and test-system parameter models of `arXiv:2310.17913v1` (Sections 2–4):
 
 - **Section 2.1 (`NetworkModel.lean`)**: Multi-period AC optimal power flow (AC-OPF) with energy storage systems (ESS) and sum-of-ratios fuel consumption objective (Equations (1)–(15)), concavity of quadratic generator efficiency curves (`concaveOn_generatorEfficiency`), cyclic ESS energy conservation (`ess_energy_telescope`), and explicit AC-feasible dispatch witnesses (`acFeasible_nonempty_witness`).
-- **Section 2.2 (`FractionalReformulation.lean`)**: Konno–Kuno–Yajima hyperbolic auxiliary reformulation of sum-of-ratios objectives (Equations (16)–(21)), global majorization (`sumOfRatiosObj_le_ratioAuxObjective`), exact attainment at closed-form multipliers (`ratioAuxObjective_optRatio_eq`), global optimality equivalence (`isMinOn_sumOfRatiosObj_of_isMinOn_ratioAuxObjective`), infimal equivalence for nonnegative numerators (`sInf_ratioAuxObjective_eq_sumOfRatiosObj`), and convexity of the reformulated fuel objective in generator active power outputs (`convexOn_fuelAuxObjective_genActive`).
+- **Section 2.2 (`FractionalReformulation.lean`)**: Konno–Kuno–Yajima hyperbolic auxiliary reformulation of sum-of-ratios objectives (Equations (16)–(21)), global majorization (`sumOfRatiosObj_le_ratioAuxObjective`), exact attainment at closed-form multipliers (`ratioAuxObjective_optRatio_eq`), infimal equivalence for nonnegative numerators (`sInf_ratioAuxObjective_eq_sumOfRatiosObj`), global optimality equivalence (`isMinOn_sumOfRatiosObj_of_isMinOn_ratioAuxObjective`, `isMinOn_ratioAuxObjective_of_isMinOn_sumOfRatiosObj`, `isMinOn_fuelConsumption_of_isMinOn_fuelAuxObjective`, `isMinOn_fuelAuxObjective_of_isMinOn_fuelConsumption`), and convexity of the reformulated fuel objective in generator active power outputs (`convexOn_fuelAuxObjective_genActive`).
 - **Section 2.3 (`ConvexRelaxation.lean`)**: Lifted second-order cone (SOCP) relaxation of AC power flow (Equations (22)–(28)), exact polar-to-lifted soundness (`acFeasible_implies_socpRelaxed`), rotated second-order cone equivalence (`isRotatedSocConeBound_iff_polarLiftVec_mem`), and multivariable Fréchet derivative proof of the first-order Taylor arctangent angle linearization (`hasFDerivAt_arctan_div`, `taylorAngleLinearized_iff_firstOrderTaylor`).
-- **Section 3 (`AlgorithmAndCones.lean`)**: Iterative alternating subproblems (Equations (29)–(30)) and linear hyperbolic cutting-plane algorithm (Algorithm 1), monotone objective descent (`algorithm1_monotone_descent`), cut validity and separation (`algorithm1_cut_valid_and_separating`), fixed-point stationarity (`algorithm1_fixedPoint_stationarity`), and general/rotated quadratic cone embeddings (`mem_generalQuadraticCone_iff_secondOrderCone`, `mem_rotatedQuadraticCone_iff_rotatedSecondOrderCone`, `hyperbolicConstraint_mem_rotatedCone_iff`, `epigraphSq_mem_rotatedCone_iff`, `branchCone_mem_rotatedCone_iff`).
+- **Section 3 (`AlgorithmAndCones.lean`)**: Iterative alternating subproblems (Equations (29)–(30)) and linear hyperbolic cutting-plane algorithm (Algorithm 1), derived Equation (30) closed-form multipliers (`algorithm1_multiplier_eq_optRatio`), monotone objective descent (`algorithm1_monotone_descent`), cut validity and separation (`algorithm1_cut_valid_and_separating`), fixed-point stationarity (`algorithm1_fixedPoint_stationarity`), active outer-approximation cutting-plane trajectories (`IsCuttingPlaneTrajectory`, `cuttingPlane_active_separation`, `cuttingPlane_multiplierObj_le_sumOfRatios`, `cuttingPlane_nonvacuity_witness`), and general/rotated quadratic cone embeddings (`mem_generalQuadraticCone_iff_secondOrderCone`, `mem_rotatedQuadraticCone_iff_rotatedSecondOrderCone`, `hyperbolicConstraint_mem_rotatedCone_iff`, `epigraphSq_mem_rotatedCone_iff`, `branchCone_mem_rotatedCone_iff`).
 - **Section 4 & Formalization notes (`CaseStudiesAndErrata.lean`)**: Parameter instantiations for the notional 12-bus MVAC ship system generators and ESS units (Tables I–II), efficiency crossover between auxiliary and main gas turbine generators (`atg_higher_efficiency_at_atg_rated_power`), four-generator MVAC feasibility witness (`mvac_four_gen_dispatch_feasible`), and compiling counterexamples for source equation discrepancies (`## Formalization Notes`).
 
 Empirical solver runtimes, iteration counts, and figure plots from Section 4 (Tables III–V) are numerical simulation benchmarks rather than mathematical theorems and are out of scope.

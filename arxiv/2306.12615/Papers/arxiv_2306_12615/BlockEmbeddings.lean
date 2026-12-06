@@ -66,9 +66,8 @@ subgroups* (`arXiv:2306.12615`, `main.tex`).
 
 ## Formalization Notes
 
-* Statement discrepancy in Lemma 2.6 (`\label{lemma: Wedge 2}`,
-  `main.tex`, lines 919–927): parts (2)–(3) quantify over all
-  $y \in M_{2 \times 2}(\mathfrak{o})$, whereas
+* Statement discrepancy in Lemma 2.6 (`main.tex`, lines 919–927): parts (2)–(3) quantify over
+  all $y \in M_{2 \times 2}(\mathfrak{o})$, whereas
   $(\Lambda^2(\varphi_1(y)))_{0,0} = \det(y)$ and $(\Lambda^2(\varphi_2(y)))_{2,2} = \det(y)$, so
   both identities hold if and only if $\det(y) = 1$ (`Matrix.wedgeTwo_phiOne_eq_phiTwo_iff`,
   `Matrix.wedgeTwo_phiTwo_eq_phiOne_iff`; counterexamples for $\det(y) \ne 1$ in
@@ -79,7 +78,7 @@ subgroups* (`arXiv:2306.12615`, `main.tex`).
   `Matrix.SpecialLinearGroup.wedgeTwo_phiOne` and `Matrix.SpecialLinearGroup.wedgeTwo_phiTwo`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2306_12615
 
@@ -95,7 +94,8 @@ variable {R : Type*} [CommRing R]
 
 /-- Upper-left $2 \times 2$ block embedding $\varphi_1 : M_{2 \times 2}(R) \to M_{3 \times 3}(R)$
 placing `y` in rows/columns `{0, 1}` and `1` at `(2, 2)`. -/
-def phiOne (y : Matrix (Fin 2) (Fin 2) R) : Matrix (Fin 3) (Fin 3) R :=
+@[expose,
+  nolint defsWithUnderscore] def phiOne (y : Matrix (Fin 2) (Fin 2) R) : Matrix (Fin 3) (Fin 3) R :=
   Matrix.of ![![y 0 0, y 0 1, 0], ![y 1 0, y 1 1, 0], ![0, 0, 1]]
 
 /-- Definitional equation for `Matrix.phiOne`. -/
@@ -104,7 +104,8 @@ theorem phiOne_def (y : Matrix (Fin 2) (Fin 2) R) :
 
 /-- Lower-right $2 \times 2$ block embedding $\varphi_2 : M_{2 \times 2}(R) \to M_{3 \times 3}(R)$
 placing `1` at `(0, 0)` and `y` in rows/columns `{1, 2}`. -/
-def phiTwo (y : Matrix (Fin 2) (Fin 2) R) : Matrix (Fin 3) (Fin 3) R :=
+@[expose,
+  nolint defsWithUnderscore] def phiTwo (y : Matrix (Fin 2) (Fin 2) R) : Matrix (Fin 3) (Fin 3) R :=
   Matrix.of ![![1, 0, 0], ![0, y 0 0, y 0 1], ![0, y 1 0, y 1 1]]
 
 /-- Definitional equation for `Matrix.phiTwo`. -/
@@ -227,7 +228,7 @@ variable {R : Type*} [CommRing R]
 
 /-- The Bump–Hoffstein involution ${}^\iota A = J (A^{-1})^{\mathsf{T}} J$ as a multiplicative
 group automorphism of $\mathrm{GL}_3(R)$, where $J = \mathrm{antiDiagThree}\,R$. -/
-def bumpHoffsteinInvolution : GL (Fin 3) R ≃* GL (Fin 3) R :=
+@[nolint defsWithUnderscore] def bumpHoffsteinInvolution : GL (Fin 3) R ≃* GL (Fin 3) R :=
   ((MulEquiv.inv' (GL (Fin 3) R)).trans
     (_root_.Matrix.GeneralLinearGroup.transposeMulEquiv (Fin 3)).symm).trans
     (MulAut.conj ⟨antiDiagThree R, antiDiagThree R,
@@ -235,7 +236,7 @@ def bumpHoffsteinInvolution : GL (Fin 3) R ≃* GL (Fin 3) R :=
 
 @[simp] theorem coe_bumpHoffsteinInvolution (A : GL (Fin 3) R) :
     (bumpHoffsteinInvolution A : Matrix (Fin 3) (Fin 3) R) =
-      antiDiagThree R * (↑A⁻¹ : Matrix (Fin 3) (Fin 3) R)ᵀ * antiDiagThree R := rfl
+      antiDiagThree R * (↑A⁻¹ : Matrix (Fin 3) (Fin 3) R)ᵀ * antiDiagThree R := by rfl
 
 /-- The Bump–Hoffstein automorphism on $\mathrm{GL}_3(R)$ is involutive. -/
 @[simp] theorem bumpHoffsteinInvolution_bumpHoffsteinInvolution (A : GL (Fin 3) R) :
@@ -273,6 +274,8 @@ variable {R : Type*} [CommRing R]
 
 /-- The second wedge product lifted as a group endomorphism
 $\Lambda^2 : \mathrm{SL}_3(R) \to \mathrm{SL}_3(R)$. -/
+@[expose,
+  nolint defsWithUnderscore]
 def wedgeTwo : SpecialLinearGroup (Fin 3) R →* SpecialLinearGroup (Fin 3) R where
   toFun A :=
     ⟨Matrix.wedgeTwo (A : Matrix (Fin 3) (Fin 3) R), by
@@ -295,6 +298,8 @@ theorem wedgeTwo_mul (A B : SpecialLinearGroup (Fin 3) R) :
 
 /-- The first adjugate $\Upsilon^1$ lifted as an involutive anti-automorphism of
 $\mathrm{SL}_3(R)$. -/
+@[expose,
+  nolint defsWithUnderscore]
 def upsilonOne (A : SpecialLinearGroup (Fin 3) R) : SpecialLinearGroup (Fin 3) R :=
   ⟨Matrix.upsilonOne (A : Matrix (Fin 3) (Fin 3) R), by rw [Matrix.det_upsilonOne, A.det_coe]⟩
 
@@ -356,7 +361,7 @@ private theorem bumpHoffsteinSL_invol (A : SpecialLinearGroup (Fin 3) R) :
 
 /-- The Bump–Hoffstein involution ${}^\iota A = J (A^{-1})^{\mathsf{T}} J$ restricted to a group
 automorphism of $\mathrm{SL}_3(R)$. -/
-def bumpHoffsteinInvolution :
+@[nolint defsWithUnderscore] def bumpHoffsteinInvolution :
     SpecialLinearGroup (Fin 3) R ≃* SpecialLinearGroup (Fin 3) R where
   toFun A :=
     (⟨(GeneralLinearGroup.bumpHoffsteinInvolution (toGL A) : Matrix (Fin 3) (Fin 3) R), by
@@ -369,18 +374,18 @@ def bumpHoffsteinInvolution :
   map_mul' A B := by apply Subtype.ext; simp; rfl
 
 @[simp] theorem toGL_bumpHoffsteinInvolution (A : SpecialLinearGroup (Fin 3) R) :
-    toGL (bumpHoffsteinInvolution A) = GeneralLinearGroup.bumpHoffsteinInvolution (toGL A) :=
-  Units.ext rfl
+    toGL (bumpHoffsteinInvolution A) = GeneralLinearGroup.bumpHoffsteinInvolution (toGL A) := by
+  exact Units.ext rfl
 
 @[simp] theorem coe_bumpHoffsteinInvolution (A : SpecialLinearGroup (Fin 3) R) :
     ((bumpHoffsteinInvolution A : SpecialLinearGroup (Fin 3) R) : Matrix (Fin 3) (Fin 3) R) =
       antiDiagThree R * ((A⁻¹ : SpecialLinearGroup (Fin 3) R) : Matrix (Fin 3) (Fin 3) R)ᵀ *
-        antiDiagThree R := rfl
+        antiDiagThree R := by rfl
 
 @[simp] theorem bumpHoffsteinInvolution_symm :
     (bumpHoffsteinInvolution :
       SpecialLinearGroup (Fin 3) R ≃* SpecialLinearGroup (Fin 3) R).symm =
-      bumpHoffsteinInvolution := rfl
+      bumpHoffsteinInvolution := by rfl
 
 /-- The Bump–Hoffstein automorphism on $\mathrm{SL}_3(R)$ is involutive. -/
 @[simp] theorem bumpHoffsteinInvolution_bumpHoffsteinInvolution (A : SpecialLinearGroup (Fin 3) R) :
@@ -415,6 +420,8 @@ theorem wedgeTwo_bottom_row_bumpHoffsteinInvolution (A : SpecialLinearGroup (Fin
 
 /-- Upper-left $2 \times 2$ block group homomorphism
 $\varphi_1 : \mathrm{SL}_2(R) \to \mathrm{SL}_3(R)$. -/
+@[expose,
+  nolint defsWithUnderscore]
 def phiOne : SpecialLinearGroup (Fin 2) R →* SpecialLinearGroup (Fin 3) R where
   toFun y := ⟨Matrix.phiOne (y : Matrix (Fin 2) (Fin 2) R), by rw [Matrix.det_phiOne, y.det_coe]⟩
   map_one' := by apply Subtype.ext; exact Matrix.phiOne_one
@@ -428,6 +435,8 @@ def phiOne : SpecialLinearGroup (Fin 2) R →* SpecialLinearGroup (Fin 3) R wher
 
 /-- Lower-right $2 \times 2$ block group homomorphism
 $\varphi_2 : \mathrm{SL}_2(R) \to \mathrm{SL}_3(R)$. -/
+@[expose,
+  nolint defsWithUnderscore]
 def phiTwo : SpecialLinearGroup (Fin 2) R →* SpecialLinearGroup (Fin 3) R where
   toFun y := ⟨Matrix.phiTwo (y : Matrix (Fin 2) (Fin 2) R), by rw [Matrix.det_phiTwo, y.det_coe]⟩
   map_one' := by apply Subtype.ext; exact Matrix.phiTwo_one

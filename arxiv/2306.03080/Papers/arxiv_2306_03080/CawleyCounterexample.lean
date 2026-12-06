@@ -35,19 +35,18 @@ import Mathlib.Tactic.Ring
 /-!
 # Cawley's Counterexample to Dirac's Conjecture
 
-Formalizes Section 4 (`\label{sec:count2}`, `main.tex` lines
-326–400) of Mauricio Valenzuela, *Quantization of counterexamples to Dirac's conjecture*
-(`arXiv:2306.03080v1`) under standard Lean axioms: phase space, Legendre transform (`\eqref{330}`),
-Euler–Lagrange reduction (`cawleyEulerLagrange_canonical_iff`, `cawleyEulerLagrange_iff`), total
-Hamiltonian dynamics (`\eqref{py0}`–`\eqref{Ceom4}`), secondary/tertiary constraints,
-ineffectiveness, Castellani reduction, Dirac extended Hamiltonian contrast (`cawley_px_z_effective`,
-`cawleyExtendedHamiltonian`, `hamiltonianVectorField_cawleyExtendedHamiltonian`,
-`cawley_extendedHamiltonian_gauges_away`), initial-condition equivalence
-(`\eqref{zpxt0}`–`\eqref{znpn}`), Dirac-bracket gauge fixing (`\eqref{Heq2}`–`\eqref{sol}`), and
+Formalizes Section 4 (`main.tex` lines 326–400) of Mauricio Valenzuela, *Quantization of
+counterexamples to Dirac's conjecture* (`arXiv:2306.03080v1`) under standard Lean axioms: phase
+space, Legendre transform (Eq. (30)), Euler–Lagrange reduction (`cawleyEulerLagrange_canonical_iff`,
+`cawleyEulerLagrange_iff`), total Hamiltonian dynamics (Eqs. (33)–(37)), secondary/tertiary
+constraints, ineffectiveness, Castellani reduction, Dirac extended Hamiltonian contrast
+(`cawley_px_z_effective`, `cawleyExtendedHamiltonian`,
+`hamiltonianVectorField_cawleyExtendedHamiltonian`, `cawley_extendedHamiltonian_gauges_away`),
+initial-condition equivalence (Eqs. (38)–(39)), Dirac-bracket gauge fixing (Eqs. (41)–(46)), and
 global Grönwall uniqueness.
 
 See `README.md#formalization-notes` for `cawley_tertiary_sign_discrepancy` (`main.tex:348`)
-and `cawley_gaugeFixed_literal_pz_deriv_false` (`main.tex:387`, `\eqref{Ceom2f}`).
+and `cawley_gaugeFixed_literal_pz_deriv_false` (`main.tex:387`, Eq. (44)).
 -/
 
 public section
@@ -62,6 +61,7 @@ open scoped ContDiff
 /-! ### Phase Space, Lagrangian, and Legendre Transform -/
 
 /-- Reduced symplectic phase space with coordinates `((x, p_x), (z, p_z))`. -/
+@[nolint defsWithUnderscore]
 def cawleyBaseSymp : SymplecticForm ((ℝ × ℝ) × (ℝ × ℝ)) :=
   (stdSymplecticForm (V := ℝ)).prod (stdSymplecticForm (V := ℝ))
 
@@ -75,6 +75,7 @@ theorem cawleyBaseSymp_apply (u v : (ℝ × ℝ) × (ℝ × ℝ)) :
   simp [cawleyBaseSymp_def]; ring
 
 /-- Full 6-dimensional symplectic phase space `(((x, p_x), (z, p_z)), (y, p_y))`. -/
+@[nolint defsWithUnderscore]
 def cawleySymp : SymplecticForm (((ℝ × ℝ) × (ℝ × ℝ)) × (ℝ × ℝ)) :=
   cawleyBaseSymp.prod (stdSymplecticForm (V := ℝ))
 
@@ -88,6 +89,7 @@ theorem cawleySymp_apply (u v : ((ℝ × ℝ) × (ℝ × ℝ)) × (ℝ × ℝ)) 
 
 /-- Continuous linear equivalence identifying `(ℝ × ℝ × ℝ) × StrongDual ℝ (ℝ × ℝ × ℝ)`
 with `(((x, p_x), (z, p_z)), (y, p_y))`. -/
+@[nolint defsWithUnderscore]
 def cawleyCotangentEquiv :
     ((ℝ × ℝ × ℝ) × StrongDual ℝ (ℝ × ℝ × ℝ)) ≃L[ℝ] (((ℝ × ℝ) × (ℝ × ℝ)) × (ℝ × ℝ)) where
   toFun qp := (((qp.1.1, qp.2 (1, 0, 0)), (qp.1.2.2, qp.2 (0, 0, 1))), (qp.1.2.1, qp.2 (0, 1, 0)))
@@ -140,6 +142,7 @@ theorem isSymplectomorphism_cawleyCotangentEquiv :
   SymplecticForm.isSymplectomorphism_iff.2 cawleySymp_cawleyCotangentEquiv
 
 /-- Cawley's Lagrangian `L((x, y, z), (vx, vy, vz)) = vx * vz + (1/2) * y * z^2`. -/
+@[nolint defsWithUnderscore]
 def cawleyLagrangian (qv : (ℝ × ℝ × ℝ) × (ℝ × ℝ × ℝ)) : ℝ :=
   qv.2.1 * qv.2.2.2 + 2⁻¹ * qv.1.2.1 * qv.1.2.2 ^ 2
 
@@ -151,6 +154,7 @@ theorem cawleyLagrangian_apply (qv : (ℝ × ℝ × ℝ) × (ℝ × ℝ × ℝ))
     cawleyLagrangian qv = qv.2.1 * qv.2.2.2 + 2⁻¹ * qv.1.2.1 * qv.1.2.2 ^ 2 := (rfl)
 
 /-- Primary constraint `c₀(x, p_x, z, p_z, y, p_y) = p_y` for Cawley's system. -/
+@[nolint defsWithUnderscore]
 def cawleyPrimaryConstraint : Fin 1 → ((ℝ × ℝ) × (ℝ × ℝ)) × (ℝ × ℝ) → ℝ := fun _ u ↦ u.2.2
 
 theorem cawleyPrimaryConstraint_def :
@@ -162,6 +166,7 @@ theorem cawleyPrimaryConstraint_apply (i : Fin 1) (u : ((ℝ × ℝ) × (ℝ × 
     cawleyPrimaryConstraint i u = u.2.2 := (rfl)
 
 /-- Canonical Hamiltonian `H_C(x, p_x, z, p_z, y, p_y) = p_x * p_z - (1/2) * y * z^2`. -/
+@[nolint defsWithUnderscore]
 def cawleyCanonicalHamiltonian (u : ((ℝ × ℝ) × (ℝ × ℝ)) × (ℝ × ℝ)) : ℝ :=
   u.1.1.2 * u.1.2.2 - 2⁻¹ * u.2.1 * u.1.2.1 ^ 2
 
@@ -175,6 +180,7 @@ theorem cawleyCanonicalHamiltonian_apply (u : ((ℝ × ℝ) × (ℝ × ℝ)) × 
     cawleyCanonicalHamiltonian u = u.1.1.2 * u.1.2.2 - 2⁻¹ * u.2.1 * u.1.2.1 ^ 2 := (rfl)
 
 /-- Velocity recovery map `w((x, y, z), p) = (p_z, 0, p_x)` on the cotangent bundle. -/
+@[nolint defsWithUnderscore]
 def cawleyVel (qp : (ℝ × ℝ × ℝ) × StrongDual ℝ (ℝ × ℝ × ℝ)) : ℝ × ℝ × ℝ :=
   (qp.2 (0, 0, 1), 0, qp.2 (1, 0, 0))
 
@@ -373,6 +379,7 @@ theorem cawleyEulerLagrange_iff {x z : ℝ → ℝ} (hx : ContDiff ℝ 2 x) (hz 
 /-! ### Total Hamiltonian Dynamics, Secondary Constraints, and Castellani Chain -/
 
 /-- Total Hamiltonian `H_T = H_C + μ(0) * p_y` for Cawley's system. -/
+@[nolint defsWithUnderscore]
 def cawleyTotalHamiltonian (μ : Fin 1 → ℝ) : ((ℝ × ℝ) × (ℝ × ℝ)) × (ℝ × ℝ) → ℝ :=
   totalHamiltonian cawleyCanonicalHamiltonian cawleyPrimaryConstraint μ
 
@@ -477,7 +484,7 @@ theorem cawley_tertiaryConstraint_eq (μ : Fin 1 → ℝ) (u : ((ℝ × ℝ) × 
     ← timeDerivConstraint_eq_neg_diracSecondaryConstraint, cawley_timeDerivConstraint_one_eq,
     neg_neg]
 
-/-- Case 1 erratum disproof: `c_{(2)} = {H_T, c_{(1)}} = +z p_x` differs from `-z p_x`
+/-- Sign-discrepancy disproof: `c_{(2)} = {H_T, c_{(1)}} = +z p_x` differs from `-z p_x`
 whenever `z ≠ 0` and `p_x ≠ 0` (the literal expression `-z p_x` is `{c_{(1)}, H_T}`). -/
 theorem cawley_tertiary_sign_discrepancy (μ : Fin 1 → ℝ)
     {u : ((ℝ × ℝ) × (ℝ × ℝ)) × (ℝ × ℝ)} (hz : u.1.2.1 ≠ 0) (hpx : u.1.1.2 ≠ 0) :
@@ -677,6 +684,7 @@ theorem cawley_px_z_effective (u : ((ℝ × ℝ) × (ℝ × ℝ)) × (ℝ × ℝ
 
 /-- Dirac extended Hamiltonian `H_E = H_T + μ_x * p_x + μ_z * z` adding the first-class
 secondary and tertiary constraints `(p_x, z)` with Lagrange multipliers `(μ_x, μ_z)`. -/
+@[nolint defsWithUnderscore]
 def cawleyExtendedHamiltonian (μ μx μz : ℝ) (u : ((ℝ × ℝ) × (ℝ × ℝ)) × (ℝ × ℝ)) : ℝ :=
   cawleyTotalHamiltonian (fun _ ↦ μ) u + μx * u.1.1.2 + μz * u.1.2.1
 
@@ -736,6 +744,7 @@ theorem cawley_extendedHamiltonian_gauges_away {x y pz x' y' pz' : ℝ → ℝ}
 /-! ### Gauge Fixing, Dirac Bracket, and Global Uniqueness -/
 
 /-- Second-class gauge-fixing constraints `(y - a(x, p_z), p_y)` for Cawley's system. -/
+@[nolint defsWithUnderscore]
 def cawleyGaugeConstraints (a : ℝ × ℝ → ℝ) :
     Fin 2 → (((ℝ × ℝ) × (ℝ × ℝ)) × (ℝ × ℝ)) → ℝ :=
   ![fun u ↦ u.2.1 - a (u.1.1.1, u.1.2.2), fun u ↦ u.2.2]
@@ -859,6 +868,7 @@ theorem diracVectorField_cawleyGaugeConstraints_eq (a : ℝ × ℝ → ℝ)
     (differentiableAt_cawleyGaugeFun ha) u.2.1 u.2.2 hH
 
 /-- Gauge-fixed Hamiltonian `H_f(x, p_x, z, p_z) = p_x * p_z - (1/2) * a(x, p_z) * z^2`. -/
+@[nolint defsWithUnderscore]
 def cawleyGaugeFixedHamiltonian (a : ℝ × ℝ → ℝ) (v : (ℝ × ℝ) × (ℝ × ℝ)) : ℝ :=
   v.1.2 * v.2.2 - 2⁻¹ * a (v.1.1, v.2.2) * v.2.1 ^ 2
 
@@ -925,9 +935,9 @@ theorem hasDerivAt_cawleyGaugeFixedTraj_iff {a : ℝ × ℝ → ℝ} (ha : ∀ p
   · have ht := h t; rw [hamiltonianVectorField_cawleyGaugeFixedHamiltonian (ha _)]
     exact (ht.1.prodMk ht.2.1).prodMk (ht.2.2.1.prodMk ht.2.2.2)
 
-/-- Case 1 erratum disproof: for `a(x, p_z) = p_z` at `(x = 0, p_x = 0, z = 1, p_z = 0)`,
-the true `p_z`-component of `X_{H_f}` is `a * z = 0`, whereas the literal expression
-`a * z - (1/2) (∂_{p_z} a) z^2` evaluates to `-1/2`. -/
+/-- Equation-of-motion discrepancy disproof: for `a(x, p_z) = p_z` at
+`(x = 0, p_x = 0, z = 1, p_z = 0)`, the true `p_z`-component of `X_{H_f}` is `a * z = 0`, whereas
+the literal expression `a * z - (1/2) (∂_{p_z} a) z^2` evaluates to `-1/2`. -/
 theorem cawley_gaugeFixed_literal_pz_deriv_false :
     let a : ℝ × ℝ → ℝ := Prod.snd
     let v : (ℝ × ℝ) × (ℝ × ℝ) := ((0, 0), (1, 0))

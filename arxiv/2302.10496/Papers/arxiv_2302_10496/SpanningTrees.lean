@@ -11,12 +11,13 @@ module
 -/
 
 public import Papers.arxiv_2302_10496.BaseEulerianDigraphs
-public import Mathlib.LinearAlgebra.Matrix.SchurComplement
+
+import Mathlib.LinearAlgebra.Matrix.SchurComplement
 
 /-!
 # Spanning Trees of Power-Hypergraph Eulerian Digraphs (Section 4.2, Lemma 4.5)
 
-This module formalizes Section 4.2 (`\label{scsyinli}`, eq. `\eqref{scsshizi}`) of
+This module formalizes Section 4.2 (Lemma 4.5, eq. (4.6), `sp21feb.tex`:509–514) of
 `arXiv:2302.10496` (v1) on canonical `SimpleGraph` and `DirectedMultigraph` carriers under standard
 Lean axioms:
 
@@ -26,7 +27,7 @@ Lean axioms:
   `t(D)` to `t(D*)` for every `m ∈ 𝔇_d(H^{(k)})` (`3 ≤ k`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2302_10496
 
@@ -41,21 +42,22 @@ noncomputable def edgeHalfArcSum {W : Type*} (mStar : W → W → ℕ) (e : Sym2
 theorem edgeHalfArcSum_def {W : Type*} (mStar : W → W → ℕ) (e : Sym2 W) :
     edgeHalfArcSum mStar e =
       Sym2.lift ⟨fun i j : W ↦ ((mStar i j : ℝ) + (mStar j i : ℝ)) / 2,
-        fun _ _ ↦ by dsimp only; ring⟩ e :=
-  rfl
+        fun _ _ ↦ by dsimp only; ring⟩ e := by
+  unfold edgeHalfArcSum; rfl
 
 /-- Evaluation of `edgeHalfArcSum` on `s(i, j)`. -/
 @[simp]
 theorem edgeHalfArcSum_mk {W : Type*} (mStar : W → W → ℕ) (i j : W) :
-    edgeHalfArcSum mStar s(i, j) = ((mStar i j : ℝ) + (mStar j i : ℝ)) / 2 :=
-  rfl
+    edgeHalfArcSum mStar s(i, j) = ((mStar i j : ℝ) + (mStar j i : ℝ)) / 2 := by
+  rw [edgeHalfArcSum_def]; rfl
 
 /-- Membership in `powerEulerianArcMults H k d` forces `W` to be nonempty. -/
 theorem nonempty_of_mem_powerEulerianArcMults {W : Type*} [Fintype W] {H : SimpleGraph W}
     {k d : ℕ} {m : PowerVert H k → PowerVert H k → ℕ}
     (hm : m ∈ powerEulerianArcMults H k d) : Nonempty W := by
   classical
-  rcases (mem_eulerianArcMults_iff (powerHypergraph H k) k d m).mp hm with ⟨L, _, hwalk, hLm⟩
+  rcases (mem_eulerianArcMults_iff (powerHypergraph H k) k d m).mp
+      ((mem_powerEulerianArcMults_iff H k d m).mp hm) with ⟨L, _, hwalk, hLm⟩
   have hwalk' : 0 < Hypermatrix.multiArcClosedWalkCount m := by
     rw [Hypermatrix.rootedTupleWalkCount_def, hLm] at hwalk
     convert hwalk using 2
@@ -188,7 +190,7 @@ private def reducedVertEquiv {W : Type*} (H : SimpleGraph W) (k : ℕ) (r₀ : W
   left_inv x := by cases x <;> rfl
   right_inv x := by rcases x with ⟨v | p, _⟩ <;> rfl
 
-/-- Lemma 4.5 (`\label{scsyinli}`, eq. `\eqref{scsshizi}`): for `3 ≤ k` and any Eulerian
+/-- Lemma 4.5 (eq. (4.6), `sp21feb.tex`:509–514): for `3 ≤ k` and any Eulerian
 arc-multiplicity matrix `m ∈ 𝔇_d(H^{(k)})`, the spanning tree count `t(D)` of
 `D = ofArcMult m` reduces to `t(D*)` of `D* = ofArcMult (restrictArcMult m)` via
 `t(D) = t(D*) * k^(|E|(k - 3) + |V| - 1) * 2^(|E| - |V| + 1) * ∏_{e ∈ E} c(e)^(k - 2)`. -/
@@ -207,7 +209,8 @@ theorem spanningTreeCount_ofArcMult_powerEulerian {W : Type*} [Fintype W]
   have hlift : liftArcMult H k mStar = m := liftArcMult_restrictArcMult hk hm
   obtain ⟨hsupp, _⟩ := restrictArcMult_supp_and_even hk hm
   have hbalD : (DirectedMultigraph.ofArcMult m).IsBalanced := by
-    rcases (mem_eulerianArcMults_iff (powerHypergraph H k) k d m).mp hm with ⟨L, _, hwalk, hLm⟩
+    rcases (mem_eulerianArcMults_iff (powerHypergraph H k) k d m).mp
+        ((mem_powerEulerianArcMults_iff H k d m).mp hm) with ⟨L, _, hwalk, hLm⟩
     have hwalk' : 0 < Hypermatrix.multiArcClosedWalkCount m := by
       rw [Hypermatrix.rootedTupleWalkCount_def, hLm] at hwalk
       convert hwalk using 2
@@ -222,8 +225,9 @@ theorem spanningTreeCount_ofArcMult_powerEulerian {W : Type*} [Fintype W]
     | _ a b =>
       have hab : H.Adj a b := H.mem_edgeSet.mp he
       have hcore1 : mStar a b + mStar b a =
-          2 * m (Sum.inr (⟨s(a, b), he⟩, ⟨0, by omega⟩)) (Sum.inl a) :=
-        (powerEulerian_core_arcMult hk hm hab ⟨0, by omega⟩).1
+          2 * m (Sum.inr (⟨s(a, b), he⟩, ⟨0, by omega⟩)) (Sum.inl a) := by
+        simpa [mStar, restrictArcMult_apply] using
+          (powerEulerian_core_arcMult hk hm hab ⟨0, by omega⟩).1
       have hcore2 : 1 ≤ m (Sum.inr (⟨s(a, b), he⟩, ⟨0, by omega⟩)) (Sum.inl a) :=
         (powerEulerian_core_arcMult hk hm hab ⟨0, by omega⟩).2.2
       have hc_val : cNat ⟨s(a, b), he⟩ = (mStar a b + mStar b a) / 2 := rfl

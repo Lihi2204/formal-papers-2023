@@ -119,7 +119,7 @@ def spectreUpdateTmp (v : Valuation SpectreVar SpectreSort) : Valuation SpectreV
 `main.tex:247-251`). -/
 @[expose]
 def spectreProgram : Program SpectreVar SpectreSort SpectreLoc where
-  init s := s.pc = .inst .branch ∧ s.vars .k = 0 ∧ s.vars .tmp = 0
+  init := { s | s.pc = .inst .branch ∧ s.vars .k = 0 ∧ s.vars .tmp = 0 }
   instr
     | .branch =>
         .condBranch (fun v ↦ 0 ≤ v .idx ∧ v .idx < v .sizeA)
@@ -339,7 +339,8 @@ theorem spectreLeakTrace_isExecution (sec : ℤ) :
     refine ⟨rfl, rfl, Or.inl ⟨SpecPC.isRedirect_inst_of_notMem (by simp [spectreThreatModel]),
       Or.inr ⟨Or.inl (by simp [spectreLeakVal]), rfl⟩⟩⟩
   refine TransitionSystem.IsExecution.mk (by simp [spectreLeakTrace]) ?_ ?_
-  · refine ⟨⟨spectreLeakVal sec, .inst .branch⟩, by simp [spectreProgram, spectreLeakVal],
+  · change specInit spectreProgram ∅ _
+    refine ⟨⟨spectreLeakVal sec, .inst .branch⟩, by simp [spectreProgram, spectreLeakVal],
       rfl, rfl, rfl, fun i ↦ by simp [spectreLeakTrace]⟩
   · exact ((M.isPath_singleton _).cons hstep2 |>.cons hstep1).cons hstep0
 
@@ -417,7 +418,9 @@ theorem spectreProgram_fenced_safe :
     (s.pc = .inst .branch → s.spec = 0) ∧
     (s.pc ≠ .check .branch ∧ s.pc ≠ .check .readA ∧ s.pc ≠ .check .halt)
   refine TransitionSystem.safe_of_safeInductiveInvariant (inv := inv) ⟨?_, ?_, ?_⟩
-  · rintro s ⟨s₀, hs₀, _, hpc, hsp, hf⟩
+  · intro s hs
+    change specInit spectreProgram {SpectreLoc.readA} s at hs
+    rcases hs with ⟨s₀, hs₀, _, hpc, hsp, hf⟩
     simp only [spectreProgram] at hs₀
     have hfA : s.fences .readA = true := (hf .readA).mpr (Set.mem_singleton _)
     have hpcB : s.pc = .inst .branch := by rw [hpc, hs₀.1]; rfl
@@ -511,7 +514,7 @@ instruction (`2 ∈ VInst`) on the false branch:
 - `2`: `goto 1` (vulnerable memory instruction). -/
 @[expose]
 def directBranchProgram : Program DirectVar DirectSort (Fin 3) where
-  init s := s.pc = .inst 0 ∧ s.vars .pubX = 0
+  init := { s | s.pc = .inst 0 ∧ s.vars .pubX = 0 }
   instr
     | ⟨0, _⟩ => .condBranch (fun v ↦ v .pubX = 0) (fun _ ↦ 1) (fun _ ↦ 2)
     | ⟨1, _⟩ => .uncond id (fun _ ↦ 1)
@@ -647,7 +650,8 @@ theorem unfenced_assert_counterexample {k : WithTop ℕ} (hk : (1 : WithTop ℕ)
       Or.inr ⟨Or.inl rfl, rfl⟩⟩⟩
   have hex : M.IsExecution π := by
     refine TransitionSystem.IsExecution.mk (by simp [π]) ?_ ?_
-    · exact ⟨⟨v₀, .inst 0⟩, by simp [directBranchProgram, v₀], rfl, rfl, rfl,
+    · change specInit directBranchProgram B _
+      exact ⟨⟨v₀, .inst 0⟩, by simp [directBranchProgram, v₀], rfl, rfl, rfl,
         fun i ↦ by simp [π, fB]⟩
     · exact ((M.isPath_singleton _).cons hstep1).cons hstep0
   rw [TransitionSystem.isUnsafe_iff_exists_counterexample]
@@ -688,7 +692,7 @@ theorem directBranch_spacer_terminates :
     let s₂ : CoreSpecState DirectVar DirectSort (Fin 3) := ⟨v₀, .bot, 1⟩
     let fB : Fin 3 → Bool := fun i ↦ decide (i ∈ B)
     have hfB : ∀ l, fB l = true ↔ l ∈ (B : Set (Fin 3)) := fun l ↦ by simp [fB]
-    have hinit0 : M.init s₀ := ⟨⟨v₀, .inst 0⟩, by simp [directBranchProgram, v₀], rfl, rfl, rfl⟩
+    have hinit0 : s₀ ∈ M.init := ⟨⟨v₀, .inst 0⟩, by simp [directBranchProgram, v₀], rfl, rfl, rfl⟩
     have htr01 : M.tr s₀ s₁ := by
       refine ⟨.step, fB, hfB, Or.inr ⟨WithTop.coe_lt_top _, ?_⟩⟩
       simp only [CoreSpecState.toSpec_pc, CoreSpecState.toSpec_spec, s₀]
@@ -712,7 +716,7 @@ theorem directBranch_spacer_terminates :
       let sp1 : SpacerState (CoreSpecState DirectVar DirectSort (Fin 3)) :=
         { spA with queue := insert (fun c ↦ c = s₂, spA.level) spA.queue }
       have hst1 : SpacerStep M coreSpecBad spA sp1 := by
-        refine .candidate (fun c hc ↦ ?_)
+        refine .candidate ⟨s₂, rfl⟩ (fun c hc ↦ ?_)
         subst hc
         exact ⟨hinvA.frame_overapprox (hr2.le_mono hlevA), rfl⟩
       have hq1 : (fun c ↦ c = s₂, (spA.level - 1) + 1) ∈ sp1.queue := by
@@ -737,47 +741,57 @@ theorem directBranch_spacer_terminates :
       rw [SpacerState.canReturnCex_iff]
       exact ⟨fun c ↦ c = s₀, spA.level - 2, s₀, Set.mem_insert _ _, rfl,
         hinvA.init_le_reach s₀ hinit0⟩
-    -- From `sp.level = 1`, `resetReach` + `candidate` + `newLemma` + `unfold` reaches `level = 2`.
+    -- From `sp.level = 1`, either `unfold` fires directly or
+    -- `candidate` + `newLemma` + `unfold` reaches `level = 2`.
     have hfrom_eq1 : ∀ spA, SpacerInvariant M coreSpecBad spA → spA.level = 1 →
         ∃ spB, Relation.ReflTransGen (SpacerStep M coreSpecBad) spA spB ∧ spB.level = 2 := by
       intro spA hinvA hlev1
-      let spR : SpacerState (CoreSpecState DirectVar DirectSort (Fin 3)) :=
-        { spA with reach := M.init }
-      have hstR : SpacerStep M coreSpecBad spA spR := .resetReach
-      let spC : SpacerState (CoreSpecState DirectVar DirectSort (Fin 3)) :=
-        { spR with queue := insert (fun _ ↦ False, spR.level) spR.queue }
-      have hstC : SpacerStep M coreSpecBad spR spC := .candidate (fun _ h ↦ False.elim h)
-      have hqC : (fun _ ↦ False, 0 + 1) ∈ spC.queue := by
-        simp only [spC, spR, hlev1, Nat.zero_add, Set.mem_insert_iff, true_or]
-      let spL : SpacerState (CoreSpecState DirectVar DirectSort (Fin 3)) :=
-        { spC with
-          frames := fun j c ↦ if j ≤ 1 then spC.frames j c ∧ c.pc ≠ .bot else spC.frames j c }
-      have hstL : SpacerStep M coreSpecBad spC spL := by
-        refine .newLemma (j := 0) (by dsimp [spC, spR]; omega) hqC (fun _ _ h ↦ h) ?_ ?_
-        · rintro c ⟨s', hs', _, hpc, _⟩
-          simp only [directBranchProgram] at hs'
-          rw [hpc, hs'.1]; intro h; cases h
-        · intro c c' _ hf0 ⟨μ, f, _, hμ⟩
-          rcases hinvA.frame0_le_init c hf0 with ⟨s', hs', _, hpc, hsp0⟩
-          simp only [directBranchProgram] at hs'
-          have hpc0 : c.pc = .inst 0 := by rw [hpc, hs'.1]; rfl
-          rcases hμ with ⟨hle, _, _⟩ | ⟨_, hbody⟩
-          · exact absurd (WithTop.coe_lt_top c.spec) (not_lt_of_ge hle)
-          · simp only [CoreSpecState.toSpec_pc, CoreSpecState.toSpec_spec, hpc0] at hbody
-            rcases hbody with ⟨_, hpos, _, _⟩ | ⟨_, _, hst⟩
-            · omega
-            · rw [specInstStep_condBranch rfl] at hst
-              rcases hst.2.2 with ⟨hred, _⟩ | ⟨hred, _⟩ <;>
-                exact SpecPC.ne_bot_of_isRedirect hred
-      have hsafe1 : ∀ c, spL.frames spL.level c → ¬ coreSpecBad c := by
-        intro c hc
-        have hlevL : spL.level = 1 := hlev1
-        rw [hlevL] at hc
-        simp only [spL, le_refl, ↓reduceIte] at hc
-        exact hc.2
-      exact ⟨{ spL with level := spL.level + 1 },
-        (((Relation.ReflTransGen.single hstR).tail hstC).tail hstL).tail (.unfold hsafe1),
-        by dsimp [spL, spC, spR]; omega⟩
+      by_cases hsafe1 : ∀ c, c ∈ spA.frames spA.level → ¬ coreSpecBad c
+      · exact ⟨{ spA with level := spA.level + 1 }, .single (.unfold hsafe1),
+          by dsimp; omega⟩
+      · push Not at hsafe1
+        rcases hsafe1 with ⟨c₀, hfr₀, hbad₀⟩
+        let spR : SpacerState (CoreSpecState DirectVar DirectSort (Fin 3)) :=
+          { spA with reach := M.init }
+        have hstR : SpacerStep M coreSpecBad spA spR := .resetReach
+        let spC : SpacerState (CoreSpecState DirectVar DirectSort (Fin 3)) :=
+          { spR with queue := insert (fun c ↦ c = c₀, spR.level) spR.queue }
+        have hstC : SpacerStep M coreSpecBad spR spC :=
+          .candidate ⟨c₀, rfl⟩ (fun c hc ↦ hc ▸ ⟨hfr₀, hbad₀⟩)
+        have hqC : (fun c ↦ c = c₀, 0 + 1) ∈ spC.queue := by
+          simp only [spC, spR, hlev1, Nat.zero_add, Set.mem_insert_iff, true_or]
+        let spL : SpacerState (CoreSpecState DirectVar DirectSort (Fin 3)) :=
+          { spC with
+            frames := fun j ↦
+              if j ≤ 1 then { c | c ∈ spC.frames j ∧ c.pc ≠ .bot } else spC.frames j }
+        have hstL : SpacerStep M coreSpecBad spC spL := by
+          refine .newLemma (j := 0) (by dsimp [spC, spR]; omega) hqC ?_ ?_ ?_
+          · intro c hpc heq
+            exact hpc (heq ▸ hbad₀)
+          · rintro c ⟨s', hs', _, hpc, _⟩
+            simp only [directBranchProgram] at hs'
+            rw [hpc, hs'.1]; intro h; cases h
+          · intro c c' _ hf0 ⟨μ, f, _, hμ⟩
+            rcases hinvA.frame0_le_init c hf0 with ⟨s', hs', _, hpc, hsp0⟩
+            simp only [directBranchProgram] at hs'
+            have hpc0 : c.pc = .inst 0 := by rw [hpc, hs'.1]; rfl
+            rcases hμ with ⟨hle, _, _⟩ | ⟨_, hbody⟩
+            · exact absurd (WithTop.coe_lt_top c.spec) (not_lt_of_ge hle)
+            · simp only [CoreSpecState.toSpec_pc, CoreSpecState.toSpec_spec, hpc0] at hbody
+              rcases hbody with ⟨_, hpos, _, _⟩ | ⟨_, _, hst⟩
+              · omega
+              · rw [specInstStep_condBranch rfl] at hst
+                rcases hst.2.2 with ⟨hred, _⟩ | ⟨hred, _⟩ <;>
+                  exact SpecPC.ne_bot_of_isRedirect hred
+        have hsafe1' : ∀ c, c ∈ spL.frames spL.level → ¬ coreSpecBad c := by
+          intro c hc
+          have hlevL : spL.level = 1 := hlev1
+          rw [hlevL] at hc
+          simp only [spL, le_refl, ↓reduceIte, Set.mem_ofPred_eq] at hc
+          exact hc.2
+        exact ⟨{ spL with level := spL.level + 1 },
+          (((Relation.ReflTransGen.single hstR).tail hstC).tail hstL).tail (.unfold hsafe1'),
+          by dsimp [spL, spC, spR]; omega⟩
     by_cases hge2 : 2 ≤ sp.level
     · obtain ⟨sp', hrun, hcex⟩ := hfrom_ge2 sp hinv hge2
       exact ⟨sp', hrun, Or.inr hcex⟩
@@ -786,12 +800,13 @@ theorem directBranch_spacer_terminates :
         obtain ⟨sp', hrun2, hcex⟩ := hfrom_ge2 spB (hinv.rtc_step hrun1) (by omega)
         exact ⟨sp', hrun1.trans hrun2, Or.inr hcex⟩
       · have h0 : sp.level = 0 := by omega
-        have hsafe0 : ∀ c, sp.frames sp.level c → ¬ coreSpecBad c := by
+        have hsafe0 : ∀ c, c ∈ sp.frames sp.level → ¬ coreSpecBad c := by
           intro c hc
           rw [h0] at hc
           rcases hinv.frame0_le_init c hc with ⟨s', hs', _, hpc, _⟩
           simp only [directBranchProgram] at hs'
-          simp only [coreSpecBad_iff, hpc, hs'.1]; intro h; cases h
+          rw [hs'.1] at hpc
+          simp only [coreSpecBad_iff, hpc]; intro h; cases h
         let sp1 := { sp with level := sp.level + 1 }
         have hst0 : SpacerStep M coreSpecBad sp sp1 := .unfold hsafe0
         obtain ⟨spB, hrun1, hlevB⟩ := hfrom_eq1 sp1 (hinv.step hst0) (by dsimp [sp1]; omega)
@@ -844,7 +859,7 @@ then `Init̂_i` and `F_0` are disjoint; in particular, whenever `P.init` is none
 projection `CoreSpecState` (`spacerInvariant_addFence`). -/
 theorem literal_init_frame_broken_by_addFence {Var : Type*} {SortOf : Var → Type*} {Loc : Type*}
     {P : Program Var SortOf Loc} {B : Set Loc} {i : Loc}
-    (hne : ∃ s₀, P.init s₀) (hni : i ∉ B) :
+    (hne : ∃ s₀, s₀ ∈ P.init) (hni : i ∉ B) :
     (∀ s, ¬ (specInit P (insert i B) s ∧ specInit P B s)) ∧
     ¬ (∀ s, specInit P (insert i B) s → specInit P B s) := by
   have hdisj : ∀ s, ¬ (specInit P (insert i B) s ∧ specInit P B s) := by

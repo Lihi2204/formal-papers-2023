@@ -13,15 +13,16 @@ public import Mathlib.Analysis.Asymptotics.Defs
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 public import Mathlib.Basic.Real.ConjExponents
 public import Mathlib.MeasureTheory.Function.LpSeminorm.LpNorm
-public import Papers.arxiv_2303_01981.Foundations
 public import Papers.arxiv_2303_01981.Spaces
 
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Integral
 import Mathlib.MeasureTheory.Function.LpSeminorm.CompareExp
 import Mathlib.MeasureTheory.Function.LpSeminorm.Indicator
+import Papers.arxiv_2303_01981.Foundations
 import TauCeti.MeasureTheory.Function.BoundedMeanOscillation.Log
 import TauCeti.MeasureTheory.Function.Lp.LIntegralRpow
+import TauCeti.MeasureTheory.Measure.Haar.EuclideanSpace
 
 /-!
 # Interpolation Inequalities in Lebesgue, Weak Lebesgue, and BMO Spaces
@@ -621,6 +622,7 @@ theorem exists_john_nirenberg_cube (n : ℕ) :
 
 /-- Explicit embedding constant $C(p, q, n)$ for the interpolation inclusion
 $L^p(\mathbb{R}^n) \cap \mathrm{BMO}(\mathbb{R}^n) \subseteq L^q(\mathbb{R}^n)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def lebesgueBMOConst (p q : ℝ) (n : ℕ) : ℝ :=
   (czBMOMomentConst p q n) ^ (1 / q)
 

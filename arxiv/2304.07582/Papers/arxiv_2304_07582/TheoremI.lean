@@ -28,38 +28,38 @@ finite discrete alphabets `A : Type v` satisfy any of five equivalent dynamical 
 
 ## Main declarations
 
-* `Papers.«arxiv-2304.07582».mapAlphabetEquiv`,
-  `Papers.«arxiv-2304.07582».mapAlphabetSubshiftEquiv`,
-  `Papers.«arxiv-2304.07582».mapAlphabetEquiv_nonempty_iff`,
-  `Papers.«arxiv-2304.07582».mapAlphabetEquiv_isOfFiniteType_iff`,
-  `Papers.«arxiv-2304.07582».mapAlphabetEquiv_isStronglyIrreducible_iff`,
-  `Papers.«arxiv-2304.07582».mapAlphabetEquiv_isSofic_iff`,
-  `Papers.«arxiv-2304.07582».topEntropy_mapAlphabetEquiv`, and
-  `Papers.«arxiv-2304.07582».mapAlphabetEquiv_isEntropyMinimal_iff`: discrete alphabet-bijection
+* `Papers.arxiv_2304_07582.mapAlphabetEquiv`,
+  `Papers.arxiv_2304_07582.mapAlphabetSubshiftEquiv`,
+  `Papers.arxiv_2304_07582.mapAlphabetEquiv_nonempty_iff`,
+  `Papers.arxiv_2304_07582.mapAlphabetEquiv_isOfFiniteType_iff`,
+  `Papers.arxiv_2304_07582.mapAlphabetEquiv_isStronglyIrreducible_iff`,
+  `Papers.arxiv_2304_07582.mapAlphabetEquiv_isSofic_iff`,
+  `Papers.arxiv_2304_07582.topEntropy_mapAlphabetEquiv`, and
+  `Papers.arxiv_2304_07582.mapAlphabetEquiv_isEntropyMinimal_iff`: discrete alphabet-bijection
   transport of subshifts across universes and preservation of dynamical and entropic invariants.
-* `Papers.«arxiv-2304.07582».exists_finite_subgroup_freeExtension`,
-  `Papers.«arxiv-2304.07582».isStronglyIrreducible_of_finite_subgroup_freeExtension`,
-  `Papers.«arxiv-2304.07582».isStronglyIrreducible_of_isOfFiniteType_of_isLocallyFinite`,
-  `exists_isOfFiniteType_not_isStronglyIrreducible_of_not_isLocallyFinite`,
-  `Papers.«arxiv-2304.07582».isOfFiniteType_of_isStronglyIrreducible_of_isLocallyFinite`, and
-  `Papers.«arxiv-2304.07582».isOfFiniteType_iff_isStronglyIrreducible_of_isLocallyFinite`:
+* `Papers.arxiv_2304_07582.exists_finite_subgroup_freeExtension`,
+  `Papers.arxiv_2304_07582.isStronglyIrreducible_of_finite_subgroup_freeExtension`,
+  `Papers.arxiv_2304_07582.isStronglyIrreducible_of_isOfFiniteType_of_isLocallyFinite`,
+  `Papers.arxiv_2304_07582.exists_isOfFiniteType_not_isStronglyIrreducible_of_not_isLocallyFinite`,
+  `Papers.arxiv_2304_07582.isOfFiniteType_of_isStronglyIrreducible_of_isLocallyFinite`, and
+  `Papers.arxiv_2304_07582.isOfFiniteType_iff_isStronglyIrreducible_of_isLocallyFinite`:
   free-extension structure and equivalence of finite type and strong irreducibility on locally
   finite groups.
-* `Papers.«arxiv-2304.07582».isOfFiniteType_of_isFactorMap_of_isLocallyFinite`,
-  `Papers.«arxiv-2304.07582».isOfFiniteType_of_isSofic_of_isLocallyFinite`,
-  `Papers.«arxiv-2304.07582».isSofic_iff_isOfFiniteType_of_isLocallyFinite`,
-  `Papers.«arxiv-2304.07582».isSofic_freeExtension`, and
-  `Papers.«arxiv-2304.07582».exists_isSofic_not_isOfFiniteType_of_not_isLocallyFinite`:
+* `Papers.arxiv_2304_07582.isOfFiniteType_of_isFactorMap_of_isLocallyFinite`,
+  `Papers.arxiv_2304_07582.isOfFiniteType_of_isSofic_of_isLocallyFinite`,
+  `Papers.arxiv_2304_07582.isSofic_iff_isOfFiniteType_of_isLocallyFinite`,
+  `Papers.arxiv_2304_07582.isSofic_freeExtension`, and
+  `Papers.arxiv_2304_07582.exists_isSofic_not_isOfFiniteType_of_not_isLocallyFinite`:
   equivalence of soficity and finite type on locally finite groups and sofic free extensions.
-* `Papers.«arxiv-2304.07582».isLocallyFinite_aut_of_isLocallyFinite`,
-  `Papers.«arxiv-2304.07582».isLocallyFinite_of_injective`,
-  `Papers.«arxiv-2304.07582».isLocallyFinite_of_isLocallyFinite_aut_top`,
-  `Papers.«arxiv-2304.07582».isLocallyFinite_of_forall_isOfFiniteType_isLocallyFinite_aut`, and
-  `Papers.«arxiv-2304.07582».isLocallyFinite_tfae_subshift`: automorphism rigidity and Theorem I.
-* `Papers.«arxiv-2304.07582».isLocallyFinite_multiplicative_finsupp_zmod2`,
-  `Papers.«arxiv-2304.07582».infinite_multiplicative_finsupp_zmod2`,
-  `Papers.«arxiv-2304.07582».witness_locallyFinite_finsupp_zmod2`, and
-  `Papers.«arxiv-2304.07582».witness_not_locallyFinite_multiplicative_int`: concrete witnesses on
+* `Papers.arxiv_2304_07582.isLocallyFinite_aut_of_isLocallyFinite`,
+  `Papers.arxiv_2304_07582.isLocallyFinite_of_injective`,
+  `Papers.arxiv_2304_07582.isLocallyFinite_of_isLocallyFinite_aut_top`,
+  `Papers.arxiv_2304_07582.isLocallyFinite_of_forall_isOfFiniteType_isLocallyFinite_aut`, and
+  `Papers.arxiv_2304_07582.isLocallyFinite_tfae_subshift`: automorphism rigidity and Theorem I.
+* `Papers.arxiv_2304_07582.isLocallyFinite_multiplicative_finsupp_zmod2`,
+  `Papers.arxiv_2304_07582.infinite_multiplicative_finsupp_zmod2`,
+  `Papers.arxiv_2304_07582.witness_locallyFinite_finsupp_zmod2`, and
+  `Papers.arxiv_2304_07582.witness_not_locallyFinite_multiplicative_int`: concrete witnesses on
   `Multiplicative (ℕ →₀ ZMod 2)` and `Multiplicative ℤ`.
 
 ## Source correspondence
@@ -67,9 +67,9 @@ finite discrete alphabets `A : Type v` satisfy any of five equivalent dynamical 
 * `main.tex` (`arXiv:2304.07582`):
   - Section 1, lines 34--42: `isLocallyFinite_multiplicative_finsupp_zmod2`,
     `infinite_multiplicative_finsupp_zmod2`, `witness_locallyFinite_finsupp_zmod2`.
-  - Section 1, `\label{thmI}` (lines 46--56) and Section 4.1 (lines 773--783):
+  - Section 1, Theorem I (lines 46--56) and Section 4.1 (lines 773--783):
     `isLocallyFinite_tfae_subshift`.
-  - Section 4.1, `\label{LFG:SFT_are_ext}` (lines 791--796):
+  - Section 4.1, Proposition 4.2 (lines 791--796):
     `exists_finite_subgroup_freeExtension`.
   - Section 4.1, lines 799--827: `isStronglyIrreducible_of_finite_subgroup_freeExtension`,
     `isStronglyIrreducible_of_isOfFiniteType_of_isLocallyFinite`,
@@ -85,12 +85,12 @@ finite discrete alphabets `A : Type v` satisfy any of five equivalent dynamical 
 
 ## Formalization notes
 
-In `main.tex` (`arXiv:2304.07582v2`, lines 867--874), implication
-`(d) => (a)` of Theorem I (`\ref{thmI}\ref{I:ir2} \implies \ref{thmI}\ref{I:lf}`) cites strong
-irreducibility of `evenShift H S` for arbitrary infinite finitely generated groups `H`, which fails
-on `ThreeInvGroup` (`Papers.«arxiv-2304.07582».MarkedEvenShift`). Here `(d) => (a)` in
-`isLocallyFinite_tfae_subshift` is proved unconditionally with no extra hypotheses on `G` by
-applying `exists_isStronglyIrreducible_not_isOfFiniteType_of_not_isLocallyFinite` transported to
+In `main.tex` (`arXiv:2304.07582v2`, lines 867--874), Lemma 4.9 (implication `(d) => (a)` of
+Theorem I) cites strong irreducibility of `evenShift H S` for arbitrary infinite finitely
+generated groups `H`, which fails on `ThreeInvGroup` (`Papers.arxiv_2304_07582.MarkedEvenShift`).
+Here `(d) => (a)` in `isLocallyFinite_tfae_subshift` is proved unconditionally with no extra
+hypotheses on `G` by applying
+`exists_isStronglyIrreducible_not_isOfFiniteType_of_not_isLocallyFinite` transported to
 `ULift.{v} (Unit ⊕ Bool)` via `mapAlphabetEquiv`.
 -/
 
@@ -750,13 +750,13 @@ theorem witness_not_locallyFinite_multiplicative_int.{v} :
     exists_isOfFiniteType_not_isStronglyIrreducible_of_not_isLocallyFinite hnotLF
   obtain ⟨X_si, hne_si, hsi, hnsft⟩ :=
     exists_isStronglyIrreducible_not_isOfFiniteType_of_not_isLocallyFinite hnotLF
-  let e : Unit ⊕ Bool ≃ ULift.{v} (Unit ⊕ Bool) := Equiv.ulift.symm
   refine ⟨inferInstance, hnotLF, fun hfe ↦ ?_,
     ⟨X_sft, hne_sft, hsft, hnsi⟩,
-    ⟨ULift.{v} (Unit ⊕ Bool), inferInstance, inferInstance, inferInstance, inferInstance,
-      mapAlphabetEquiv e X_si, (mapAlphabetEquiv_nonempty_iff e).mpr hne_si,
-      (mapAlphabetEquiv_isStronglyIrreducible_iff e).mpr hsi,
-      fun hsft' ↦ hnsft ((mapAlphabetEquiv_isOfFiniteType_iff e).mp hsft')⟩,
+    ⟨_, inferInstance, inferInstance, inferInstance, inferInstance,
+      mapAlphabetEquiv Equiv.ulift.{v, 0}.symm X_si,
+      (mapAlphabetEquiv_nonempty_iff Equiv.ulift.{v, 0}.symm).mpr hne_si,
+      (mapAlphabetEquiv_isStronglyIrreducible_iff Equiv.ulift.{v, 0}.symm).mpr hsi,
+      fun hsft' ↦ hnsft ((mapAlphabetEquiv_isOfFiniteType_iff Equiv.ulift.{v, 0}.symm).mp hsft')⟩,
     exists_isSofic_not_isOfFiniteType_of_not_isLocallyFinite hnotLF,
     fun haut ↦ hnotLF (isLocallyFinite_of_isLocallyFinite_aut_top haut)⟩
   obtain ⟨H, _, Y, _, hXY⟩ := hfe X_sft hsft

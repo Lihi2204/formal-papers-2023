@@ -9,23 +9,23 @@ module
    original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2307_04465.TropicalProjection
 public import Papers.arxiv_2307_04465.LocationProblems
+
+import Papers.arxiv_2307_04465.TropicalProjection
 
 /-!
 # Tropical Location Examples and Concrete Benchmark Verification
 
-Formalization of Subsection 5.1 (`\label{subsec:examples}`, lines 902–1038) of Andrei Comăneci,
+Formalization of Subsection 5.1 (lines 902–1038) of Andrei Comăneci,
 *Tropical convexity in location problems* (`arXiv:2307.04465v1`,
 `main.tex`), building on
 `Papers.arxiv_2307_04465.LocationProblems`:
 
-1. **Tropical Fermat–Weber and Fréchet mean problems (Example `\label{eg:tropFW+Frechet}`,
-   lines 934–942)**: `Papers.arxiv_2307_04465.tropFermatWeberObj`,
-   `Papers.arxiv_2307_04465.tropFrechetObj`,
+1. **Tropical Fermat–Weber and Fréchet mean problems (Example 23, lines 934–942)**:
+   `Papers.arxiv_2307_04465.tropFermatWeberObj`, `Papers.arxiv_2307_04465.tropFrechetObj`,
    `Papers.arxiv_2307_04465.exists_mem_maxTropHull_isMinOn_tropFermatWeber`, and
    `Papers.arxiv_2307_04465.exists_mem_maxTropHull_isMinOn_tropFrechet`.
-2. **Tropical center and LP formulations (Example `\label{eg:tropCenter}`, lines 944–973)**:
+2. **Tropical center and LP formulations (Example 24, lines 944–973)**:
    `Papers.arxiv_2307_04465.tropCenterObj`, `Papers.arxiv_2307_04465.IsTropCenterLPFeasible`,
    `Papers.arxiv_2307_04465.IsEquiTropCenterLPFeasible`,
    `Papers.arxiv_2307_04465.isTropCenterLPFeasible_iff_asymDist_le`,
@@ -34,40 +34,45 @@ Formalization of Subsection 5.1 (`\label{subsec:examples}`, lines 902–1038) of
    `Papers.arxiv_2307_04465.isMinOn_tropCenterObj_projTorusMk_sup'`,
    `Papers.arxiv_2307_04465.eq_projTorusMk_sup'_of_isMinOn_tropCenterObj`, and
    `Papers.arxiv_2307_04465.projTorusMk_sup'_mem_maxTropHull`.
-3. **Transportation problems and weighted simplex gauges (Example `\label{eg:transport}`,
-   lines 975–989)**: `Papers.arxiv_2307_04465.weightedSimplexFWObj`,
+3. **Transportation problems and weighted simplex gauges (Example 25, lines 975–989)**:
+   `Papers.arxiv_2307_04465.weightedSimplexFWObj`,
    `Papers.arxiv_2307_04465.exists_mem_maxTropHull_isMinOn_weightedSimplexFW`, and
    `Papers.arxiv_2307_04465.isMinOn_weightedSimplexFWObj_smul_iff`.
-4. **Locating tropical hyperplanes (lines 991–1002)**: `Papers.arxiv_2307_04465.secondSmallest`,
-   `Papers.arxiv_2307_04465.maxHyperplaneDist`,
+4. **Locating tropical hyperplanes (Example 26, lines 991–1002)**:
+   `Papers.arxiv_2307_04465.secondSmallest`, `Papers.arxiv_2307_04465.maxHyperplaneDist`,
    `Papers.arxiv_2307_04465.isTriangStarQuasiconvex_maxHyperplaneDist`,
    `Papers.arxiv_2307_04465.maxHyperplaneDist_neg_comm`,
    `Papers.arxiv_2307_04465.maxHyperplaneDist_le_symmDist_of_mem_maxHyperplane`,
+   `Papers.arxiv_2307_04465.exists_mem_maxHyperplane_symmDist_eq`,
+   `Papers.arxiv_2307_04465.isLeast_symmDist_maxHyperplane`,
+   `Papers.arxiv_2307_04465.maxHyperplaneDist_eq_sInf`,
    `Papers.arxiv_2307_04465.tropPCAObj`, and `Papers.arxiv_2307_04465.tropLinearRegObj`.
 5. **Concrete $3 \times 4$ matrix benchmark (lines 1011–1028)**:
    `Papers.arxiv_2307_04465.exampleVCols` and
    `Papers.arxiv_2307_04465.exampleV_locations_verified`, verifying the tropical center $(1,1,0)$,
-   Fréchet minimizer $(1,1,0)$, median $(0,0,0)$, 6 Fermat–Weber hexagon vertices, and tropical
-   linear regression ray $(\lambda, \lambda, 0)$ ($\lambda \le 1$).
+   Fréchet minimizer $(1,1,0)$, median $(0,0,0)$, unique tropical PCA minimizer $(0,0,0)$,
+   6 Fermat–Weber hexagon vertices, and tropical linear regression ray $(\lambda, \lambda, 0)$
+   ($\lambda \le 1$).
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2307.04465v1`, Subsection 5.1
-`\label{subsec:examples}`, lines 902–1038):
-* Example `\label{eg:tropFW+Frechet}` (lines 934–942): `tropFermatWeberObj`, `tropFrechetObj`,
+Anchored to `main.tex` (`arXiv:2307.04465v1`, Subsection 5.1, lines 902–1038):
+* Example 23 (lines 934–942): `tropFermatWeberObj`, `tropFrechetObj`,
   `exists_mem_maxTropHull_tropFermatWeber_le`, `exists_mem_maxTropHull_isMinOn_tropFermatWeber`,
   `exists_mem_maxTropHull_tropFrechet_le`, `exists_mem_maxTropHull_isMinOn_tropFrechet`.
-* Example `\label{eg:tropCenter}` (lines 944–973): `tropCenterObj`, `IsTropCenterLPFeasible`,
+* Example 24 (lines 944–973): `tropCenterObj`, `IsTropCenterLPFeasible`,
   `IsEquiTropCenterLPFeasible`, `isTropCenterLPFeasible_iff_asymDist_le`,
   `sum_sup'_le_equiTropCenterLP_obj`, `eq_projTorusMk_sup'_of_equiTropCenterLP_eq`,
   `isMinOn_tropCenterObj_projTorusMk_sup'`, `eq_projTorusMk_sup'_of_isMinOn_tropCenterObj`,
   `projTorusMk_sup'_mem_maxTropHull`.
-* Example `\label{eg:transport}` (lines 975–989): `weightedSimplexFWObj`,
+* Example 25 (lines 975–989): `weightedSimplexFWObj`,
   `isMinOn_weightedSimplexFWObj_smul_iff`, `exists_mem_maxTropHull_weightedSimplexFW_le`,
   `exists_mem_maxTropHull_isMinOn_weightedSimplexFW`.
-* Locating tropical hyperplanes (lines 991–1002): `secondSmallest`, `maxHyperplaneDist`,
+* Locating tropical hyperplanes (Example 26, lines 991–1002): `secondSmallest`, `maxHyperplaneDist`,
   `isTriangStarQuasiconvex_maxHyperplaneDist`, `maxHyperplaneDist_neg_comm`,
-  `maxHyperplaneDist_le_symmDist_of_mem_maxHyperplane`, `tropPCAObj`, `tropLinearRegObj`,
+  `maxHyperplaneDist_le_symmDist_of_mem_maxHyperplane`,
+  `exists_mem_maxHyperplane_symmDist_eq`, `isLeast_symmDist_maxHyperplane`,
+  `maxHyperplaneDist_eq_sInf`, `tropPCAObj`, `tropLinearRegObj`,
   `exists_mem_maxTropHull_isMinOn_tropPCA`, `exists_mem_maxTropHull_isMinOn_tropLinearReg`.
 * Concrete $3 \times 4$ matrix `V` (lines 1011–1028): `exampleVCols`,
   `exampleV_locations_verified`.
@@ -89,10 +94,9 @@ section Examples
 
 variable {ι : Type*} [Fintype ι] [Nonempty ι]
 
-/-! #### Example `\label{eg:tropFW+Frechet}`: Tropical Fermat–Weber and Fréchet Problems -/
+/-! #### Example 23: Tropical Fermat–Weber and Fréchet Problems -/
 
-/-- The tropical Fermat–Weber objective `∑ i, symmDist (v i) x` (Example
-`\label{eg:tropFW+Frechet}`). -/
+/-- The tropical Fermat–Weber objective `∑ i, symmDist (v i) x` (Example 23). -/
 noncomputable def tropFermatWeberObj {m : ℕ} (v : Fin m → ProjTorus ι) (x : ProjTorus ι) : ℝ :=
   ∑ i, symmDist (v i) x
 
@@ -100,8 +104,7 @@ noncomputable def tropFermatWeberObj {m : ℕ} (v : Fin m → ProjTorus ι) (x :
 theorem tropFermatWeberObj_def {m : ℕ} (v : Fin m → ProjTorus ι) (x : ProjTorus ι) :
     tropFermatWeberObj v x = ∑ i, symmDist (v i) x := by rfl
 
-/-- The tropical Fréchet mean objective `∑ i, (symmDist (v i) x) ^ 2` (Example
-`\label{eg:tropFW+Frechet}`). -/
+/-- The tropical Fréchet mean objective `∑ i, (symmDist (v i) x) ^ 2` (Example 23). -/
 noncomputable def tropFrechetObj {m : ℕ} (v : Fin m → ProjTorus ι) (x : ProjTorus ι) : ℝ :=
   ∑ i, (symmDist (v i) x) ^ 2
 
@@ -160,9 +163,9 @@ theorem exists_mem_maxTropHull_isMinOn_tropFrechet {m : ℕ} [NeZero m]
   obtain ⟨xOpt, hxOpt_hull, hxOpt_le⟩ := exists_mem_maxTropHull_tropFrechet_le v x
   exact ⟨xOpt, hxOpt_hull, fun z hz ↦ hxOpt_le.trans (hx hz)⟩
 
-/-! #### Example `\label{eg:tropCenter}`: Tropical Center and LP Formulations -/
+/-! #### Example 24: Tropical Center and LP Formulations -/
 
-/-- The tropical center objective `max_i asymDist (v i) x` (Example `\label{eg:tropCenter}`). -/
+/-- The tropical center objective `max_i asymDist (v i) x` (Example 24). -/
 noncomputable def tropCenterObj {m : ℕ} [NeZero m] (v : Fin m → ProjTorus ι)
     (x : ProjTorus ι) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty fun i ↦ asymDist (v i) x
@@ -171,16 +174,15 @@ noncomputable def tropCenterObj {m : ℕ} [NeZero m] (v : Fin m → ProjTorus ι
 theorem tropCenterObj_def {m : ℕ} [NeZero m] (v : Fin m → ProjTorus ι) (x : ProjTorus ι) :
     tropCenterObj v x = Finset.univ.sup' Finset.univ_nonempty fun i ↦ asymDist (v i) x := by rfl
 
-/-- Feasibility predicate for linear program `\eqref{lp:trop_center}` (lines 950–956). -/
+/-- Feasibility predicate for linear program Eq. (2) (lines 950–956). -/
 def IsTropCenterLPFeasible {m : ℕ} (v_lift : Fin m → ι → ℝ) (t : ℝ) (x : ι → ℝ) : Prop :=
   (∀ (i : Fin m) (j : ι), v_lift i j - x j ≤ t) ∧ ∑ j, x j = 0
 
-/-- Feasibility predicate for the equivalent linear program `\eqref{lp:equi_trop_center}`
-(lines 959–964). -/
+/-- Feasibility predicate for the equivalent linear program Eq. (3) (lines 959–964). -/
 def IsEquiTropCenterLPFeasible {m : ℕ} (v_lift : Fin m → ι → ℝ) (t : ℝ) (x : ι → ℝ) : Prop :=
   ∀ (i : Fin m) (j : ι), v_lift i j - x j ≤ t
 
-/-- Equivalence between feasibility of `\eqref{lp:trop_center}` and the sublevel inequality
+/-- Equivalence between feasibility of Eq. (2) and the sublevel inequality
 `asymDist (projTorusMk (v_lift i)) (projTorusMk x) ≤ (Fintype.card ι : ℝ) * t` for zero-sum
 representatives `WithLp.toLp 2 (v_lift i) ∈ zeroSumSubmodule ι` and `∑ j, x j = 0`. -/
 theorem isTropCenterLPFeasible_iff_asymDist_le {m : ℕ} {v_lift : Fin m → ι → ℝ}
@@ -214,7 +216,7 @@ theorem isTropCenterLPFeasible_iff_asymDist_le {m : ℕ} {v_lift : Fin m → ι 
     simp only [Pi.sub_apply] at hj
     linarith
 
-/-- Lower bound for `\eqref{lp:equi_trop_center}` (lines 966–970):
+/-- Lower bound for Eq. (3) (lines 966–970):
 for any feasible `(t, x)`, `∑ j, (sup'_i v_lift i j) ≤ n * t + ∑ j, x j`. -/
 theorem sum_sup'_le_equiTropCenterLP_obj {κ : Type*} [Fintype κ] {m : ℕ} [NeZero m]
     {v_lift : Fin m → κ → ℝ} {t : ℝ} {x : κ → ℝ}
@@ -229,7 +231,7 @@ theorem sum_sup'_le_equiTropCenterLP_obj {κ : Type*} [Fintype κ] {m : ℕ} [Ne
     _ = (Fintype.card κ : ℝ) * t + ∑ j, x j := by
           rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
 
-/-- Equality in `\eqref{lp:equi_trop_center}` forces `x = V - t • 1`, hence
+/-- Equality in Eq. (3) forces `x = V - t • 1`, hence
 `projTorusMk x = projTorusMk V` (line 969). -/
 theorem eq_projTorusMk_sup'_of_equiTropCenterLP_eq {κ : Type*} [Fintype κ] {m : ℕ} [NeZero m]
     {v_lift : Fin m → κ → ℝ} {t : ℝ} {x : κ → ℝ}
@@ -327,7 +329,7 @@ theorem eq_projTorusMk_sup'_of_isMinOn_tropCenterObj {m : ℕ} [NeZero m] {v_lif
   exact eq_projTorusMk_sup'_of_equiTropCenterLP_eq hfeas.1 (le_antisymm hupper hlower)
 
 /-- Hull containment of the tropical center `projTorusMk (fun j ↦ sup'_i v_lift i j)`
-(lines 971–972): follows immediately from Theorem `\label{th:locationTropConv}` and uniqueness. -/
+(lines 971–972): follows immediately from Theorem 20 and uniqueness. -/
 theorem projTorusMk_sup'_mem_maxTropHull {m : ℕ} [NeZero m] {v_lift : Fin m → ι → ℝ}
     (hv_zero : ∀ i, WithLp.toLp 2 (v_lift i) ∈ zeroSumSubmodule ι) :
     projTorusMk (fun j : ι ↦ Finset.univ.sup' Finset.univ_nonempty fun i ↦ v_lift i j) ∈
@@ -348,10 +350,10 @@ theorem projTorusMk_sup'_mem_maxTropHull {m : ℕ} [NeZero m] {v_lift : Fin m �
       tropCenterObj_def, ← locationObj_def] using hxOpt_min
   rwa [eq_projTorusMk_sup'_of_isMinOn_tropCenterObj hv_zero hxOpt_min'] at hxOpt_hull
 
-/-! #### Example `\label{eg:transport}`: Transportation Problems and Simplex Gauges -/
+/-! #### Example 25: Transportation Problems and Simplex Gauges -/
 
 /-- The weighted simplex gauge Fermat–Weber objective `∑ i, w i * simplexGauge lam (x - v i)`
-(Example `\label{eg:transport}`, lines 975–989). -/
+(Example 25, lines 975–989). -/
 noncomputable def weightedSimplexFWObj {m : ℕ} (w : Fin m → ℝ) (lam : ι → ℝ)
     (v : Fin m → ProjTorus ι) (x : ProjTorus ι) : ℝ :=
   ∑ i, w i * simplexGauge lam (x - v i)
@@ -564,6 +566,91 @@ theorem maxHyperplaneDist_le_symmDist_of_mem_maxHyperplane {κ : Type*} [Fintype
       exact h
     linarith
 
+/-- Attainment of `maxHyperplaneDist a x` by some `z ∈ maxHyperplane x` (line 993). -/
+theorem exists_mem_maxHyperplane_symmDist_eq {κ : Type*} [Fintype κ] [Nontrivial κ]
+    [DecidableEq κ] (a x : ProjTorus κ) :
+    ∃ z ∈ maxHyperplane x, symmDist a z = maxHyperplaneDist a x := by
+  set u : κ → ℝ := canonCoord (x - a)
+  obtain ⟨i₁, hi₁⟩ := exists_canonCoord_eq_zero (x - a)
+  have hu_nonneg : ∀ j, 0 ≤ u j := canonCoord_nonneg (x - a)
+  have hsec_eq : maxHyperplaneDist a x =
+      (Finset.univ.erase i₁).inf' (erase_univ_nonempty_of_nontrivial i₁) u := by
+    rw [maxHyperplaneDist_def, secondSmallest_def]
+    refine le_antisymm ?_ ?_
+    · refine Finset.sup'_le Finset.univ_nonempty _ fun i _ ↦ ?_
+      by_cases hii₁ : i = i₁
+      · subst hii₁; exact le_rfl
+      · have hi₁_mem : i₁ ∈ Finset.univ.erase i :=
+          Finset.mem_erase.mpr ⟨Ne.symm hii₁, Finset.mem_univ i₁⟩
+        have hle0 : (Finset.univ.erase i).inf' (erase_univ_nonempty_of_nontrivial i) u ≤ 0 :=
+          (Finset.inf'_le u hi₁_mem).trans_eq hi₁
+        exact hle0.trans (Finset.le_inf' (erase_univ_nonempty_of_nontrivial i₁) u
+          fun j _ ↦ hu_nonneg j)
+    · exact Finset.le_sup'
+        (f := fun i ↦ (Finset.univ.erase i).inf' (erase_univ_nonempty_of_nontrivial i) u)
+        (Finset.mem_univ i₁)
+  set d : ℝ := maxHyperplaneDist a x
+  have hd_nonneg : 0 ≤ d := maxHyperplaneDist_nonneg a x
+  obtain ⟨i₂, hi₂_mem, hi₂_eq⟩ :=
+    Finset.exists_mem_eq_inf' (erase_univ_nonempty_of_nontrivial i₁) u
+  have hi₂_ne : i₂ ≠ i₁ := (Finset.mem_erase.mp hi₂_mem).1
+  have hui₂ : u i₂ = d := by rw [hsec_eq, hi₂_eq]
+  have hd_le : ∀ j, j ≠ i₁ → d ≤ u j := fun j hj ↦ by
+    rw [hsec_eq]
+    exact Finset.inf'_le u (Finset.mem_erase.mpr ⟨hj, Finset.mem_univ j⟩)
+  set w : κ → ℝ := fun j ↦ if j = i₁ then 0 else u j - d
+  have hw_nonneg : ∀ j, 0 ≤ w j := fun j ↦ by
+    by_cases hj : j = i₁
+    · simp [w, hj]
+    · simp [w, hj, sub_nonneg.mpr (hd_le j hj)]
+  have hw₁ : w i₁ = 0 := by simp [w]
+  have hw₂ : w i₂ = 0 := by simp [w, hi₂_ne, hui₂]
+  have hw_bdry : w ∈ orthantBoundary κ := mem_orthantBoundary_iff.mpr ⟨hw_nonneg, i₁, hw₁⟩
+  refine ⟨x - projTorusMk w, ?_, ?_⟩
+  · rw [mem_maxHyperplane_iff]
+    have hxz : x - (x - projTorusMk w) = projTorusMk w := by abel
+    refine ⟨i₁, i₂, hi₂_ne.symm, ?_, ?_⟩
+    · rw [hxz, canonCoord_projTorusMk_eq_self hw_bdry]; exact hw₁
+    · rw [hxz, canonCoord_projTorusMk_eq_self hw_bdry]; exact hw₂
+  · have haz : (x - projTorusMk w) - a = projTorusMk (u - w) := by
+      calc
+        (x - projTorusMk w) - a = (x - a) - projTorusMk w := by abel
+        _ = projTorusMk u - projTorusMk w := by rw [projTorusMk_canonCoord]
+        _ = projTorusMk (u - w) := (map_sub projTorusMk u w).symm
+    rw [symmDist_def, haz, lpGauge_top_projTorusMk]
+    have huw₁ : (u - w) i₁ = 0 := by simp [w, show u i₁ = 0 from hi₁]
+    have huw_ne : ∀ j, j ≠ i₁ → (u - w) j = d := fun j hj ↦ by simp [w, hj]
+    have hsup : Finset.univ.sup' Finset.univ_nonempty (u - w) = d := by
+      refine le_antisymm (Finset.sup'_le Finset.univ_nonempty _ fun j _ ↦ ?_) ?_
+      · by_cases hj : j = i₁
+        · subst hj; simpa [huw₁] using hd_nonneg
+        · rw [huw_ne j hj]
+      · exact (huw_ne i₂ hi₂_ne).symm.trans_le
+          (Finset.le_sup' (u - w) (Finset.mem_univ i₂))
+    have hinf : Finset.univ.inf' Finset.univ_nonempty (u - w) = 0 := by
+      refine le_antisymm ((Finset.inf'_le (u - w) (Finset.mem_univ i₁)).trans_eq huw₁)
+        (Finset.le_inf' Finset.univ_nonempty _ fun j _ ↦ ?_)
+      by_cases hj : j = i₁
+      · subst hj; exact huw₁.ge
+      · rw [huw_ne j hj]; exact hd_nonneg
+    rw [hsup, hinf, sub_zero]
+
+/-- `maxHyperplaneDist a x` is the least `symmDist a z` over `z ∈ maxHyperplane x`
+(line 993). -/
+theorem isLeast_symmDist_maxHyperplane {κ : Type*} [Fintype κ] [Nontrivial κ]
+    [DecidableEq κ] (a x : ProjTorus κ) :
+    IsLeast ((fun z ↦ symmDist a z) '' maxHyperplane x) (maxHyperplaneDist a x) :=
+  let ⟨z, hz, hdz⟩ := exists_mem_maxHyperplane_symmDist_eq a x
+  ⟨⟨z, hz, hdz⟩,
+    fun _ ⟨_, hw, hw_eq⟩ ↦ hw_eq ▸ maxHyperplaneDist_le_symmDist_of_mem_maxHyperplane hw⟩
+
+/-- Infimum distance characterization
+`maxHyperplaneDist a x = sInf ((fun z ↦ symmDist a z) '' maxHyperplane x)` (line 993). -/
+theorem maxHyperplaneDist_eq_sInf {κ : Type*} [Fintype κ] [Nontrivial κ]
+    [DecidableEq κ] (a x : ProjTorus κ) :
+    maxHyperplaneDist a x = sInf ((fun z ↦ symmDist a z) '' maxHyperplane x) :=
+  (isLeast_symmDist_maxHyperplane a x).csInf_eq.symm
+
 /-- Tropical PCA objective (`L^1` hyperplane error, line 998):
 `∑ i, maxHyperplaneDist (v i) x`. -/
 noncomputable def tropPCAObj {κ : Type*} [Fintype κ] [Nontrivial κ] [DecidableEq κ] {m : ℕ}
@@ -665,75 +752,51 @@ private lemma canonCoord_fin3_ex {x : Fin 3 → ℝ} (h0 : ∀ i, 0 ≤ x i) {i�
 
 private lemma inf'_fin3_eq (r₀ r₁ r₂ : ℝ) :
     Finset.univ.inf' Finset.univ_nonempty (![r₀, r₁, r₂] : Fin 3 → ℝ) = min r₀ (min r₁ r₂) := by
-  refine le_antisymm ?_ (Finset.le_inf' Finset.univ_nonempty _ fun i _ ↦ ?_)
-  · have h0 := Finset.inf'_le (![r₀, r₁, r₂] : Fin 3 → ℝ) (Finset.mem_univ (0 : Fin 3))
-    have h1 := Finset.inf'_le (![r₀, r₁, r₂] : Fin 3 → ℝ) (Finset.mem_univ (1 : Fin 3))
-    have h2 := Finset.inf'_le (![r₀, r₁, r₂] : Fin 3 → ℝ) (Finset.mem_univ (2 : Fin 3))
-    exact le_min h0 (le_min h1 h2)
-  · fin_cases i
-    · exact min_le_left _ _
-    · exact (min_le_right _ _).trans (min_le_left _ _)
-    · exact (min_le_right _ _).trans (min_le_right _ _)
+  refine le_antisymm (le_min (Finset.inf'_le _ (Finset.mem_univ (0 : Fin 3)))
+      (le_min (Finset.inf'_le _ (Finset.mem_univ (1 : Fin 3)))
+        (Finset.inf'_le _ (Finset.mem_univ (2 : Fin 3)))))
+    (Finset.le_inf' Finset.univ_nonempty _ fun i _ ↦ ?_)
+  fin_cases i <;> [exact min_le_left _ _; exact (min_le_right _ _).trans (min_le_left _ _);
+    exact (min_le_right _ _).trans (min_le_right _ _)]
 
 private lemma sup'_fin3_eq (r₀ r₁ r₂ : ℝ) :
     Finset.univ.sup' Finset.univ_nonempty (![r₀, r₁, r₂] : Fin 3 → ℝ) = max r₀ (max r₁ r₂) := by
-  refine le_antisymm (Finset.sup'_le Finset.univ_nonempty _ fun i _ ↦ ?_) ?_
-  · fin_cases i
-    · exact le_max_left _ _
-    · exact (le_max_left _ _).trans (le_max_right _ _)
-    · exact (le_max_right _ _).trans (le_max_right _ _)
-  · have h0 := Finset.le_sup' (![r₀, r₁, r₂] : Fin 3 → ℝ) (Finset.mem_univ (0 : Fin 3))
-    have h1 := Finset.le_sup' (![r₀, r₁, r₂] : Fin 3 → ℝ) (Finset.mem_univ (1 : Fin 3))
-    have h2 := Finset.le_sup' (![r₀, r₁, r₂] : Fin 3 → ℝ) (Finset.mem_univ (2 : Fin 3))
-    exact max_le h0 (max_le h1 h2)
+  refine le_antisymm (Finset.sup'_le Finset.univ_nonempty _ fun i _ ↦ ?_)
+    (max_le (Finset.le_sup' (f := (![r₀, r₁, r₂] : Fin 3 → ℝ)) (Finset.mem_univ 0))
+      (max_le (Finset.le_sup' (f := (![r₀, r₁, r₂] : Fin 3 → ℝ)) (Finset.mem_univ 1))
+        (Finset.le_sup' (f := (![r₀, r₁, r₂] : Fin 3 → ℝ)) (Finset.mem_univ 2))))
+  fin_cases i <;> [exact le_max_left _ _; exact (le_max_left _ _).trans (le_max_right _ _);
+    exact (le_max_right _ _).trans (le_max_right _ _)]
+
+private lemma erase_fin3_inf' (r₀ r₁ r₂ : ℝ) (i : Fin 3) :
+    (Finset.univ.erase i).inf' (erase_univ_nonempty_of_nontrivial i) ![r₀, r₁, r₂] =
+      if i = 0 then min r₁ r₂ else if i = 1 then min r₀ r₂ else min r₀ r₁ := by
+  fin_cases i <;> refine le_antisymm ?_ (Finset.le_inf' _ _ fun j hj ↦ ?_)
+  · exact le_min (Finset.inf'_le _ (Finset.mem_erase.mpr ⟨by decide, Finset.mem_univ 1⟩))
+      (Finset.inf'_le _ (Finset.mem_erase.mpr ⟨by decide, Finset.mem_univ 2⟩))
+  · fin_cases j <;> simp_all
+  · exact le_min (Finset.inf'_le _ (Finset.mem_erase.mpr ⟨by decide, Finset.mem_univ 0⟩))
+      (Finset.inf'_le _ (Finset.mem_erase.mpr ⟨by decide, Finset.mem_univ 2⟩))
+  · fin_cases j <;> simp_all
+  · exact le_min (Finset.inf'_le _ (Finset.mem_erase.mpr ⟨by decide, Finset.mem_univ 0⟩))
+      (Finset.inf'_le _ (Finset.mem_erase.mpr ⟨by decide, Finset.mem_univ 1⟩))
+  · fin_cases j <;> simp_all
 
 private lemma secondSmallest_fin3_eq (r₀ r₁ r₂ : ℝ) :
     secondSmallest (![r₀, r₁, r₂] : Fin 3 → ℝ) =
       max (min r₁ r₂) (max (min r₀ r₂) (min r₀ r₁)) := by
-  have he0 : (Finset.univ.erase (0 : Fin 3)).inf'
-      (erase_univ_nonempty_of_nontrivial (0 : Fin 3)) ![r₀, r₁, r₂] = min r₁ r₂ := by
-    refine le_antisymm ?_ (Finset.le_inf' _ _ fun j hj ↦ ?_)
-    · exact le_min
-        (Finset.inf'_le _ (Finset.mem_erase.mpr ⟨by decide, Finset.mem_univ (1 : Fin 3)⟩))
-        (Finset.inf'_le _ (Finset.mem_erase.mpr ⟨by decide, Finset.mem_univ (2 : Fin 3)⟩))
-    · fin_cases j
-      · simp at hj
-      · exact min_le_left _ _
-      · exact min_le_right _ _
-  have he1 : (Finset.univ.erase (1 : Fin 3)).inf'
-      (erase_univ_nonempty_of_nontrivial (1 : Fin 3)) ![r₀, r₁, r₂] = min r₀ r₂ := by
-    refine le_antisymm ?_ (Finset.le_inf' _ _ fun j hj ↦ ?_)
-    · exact le_min
-        (Finset.inf'_le _ (Finset.mem_erase.mpr ⟨by decide, Finset.mem_univ (0 : Fin 3)⟩))
-        (Finset.inf'_le _ (Finset.mem_erase.mpr ⟨by decide, Finset.mem_univ (2 : Fin 3)⟩))
-    · fin_cases j
-      · exact min_le_left _ _
-      · simp at hj
-      · exact min_le_right _ _
-  have he2 : (Finset.univ.erase (2 : Fin 3)).inf'
-      (erase_univ_nonempty_of_nontrivial (2 : Fin 3)) ![r₀, r₁, r₂] = min r₀ r₁ := by
-    refine le_antisymm ?_ (Finset.le_inf' _ _ fun j hj ↦ ?_)
-    · exact le_min
-        (Finset.inf'_le _ (Finset.mem_erase.mpr ⟨by decide, Finset.mem_univ (0 : Fin 3)⟩))
-        (Finset.inf'_le _ (Finset.mem_erase.mpr ⟨by decide, Finset.mem_univ (1 : Fin 3)⟩))
-    · fin_cases j
-      · exact min_le_left _ _
-      · exact min_le_right _ _
-      · simp at hj
   rw [secondSmallest_def]
-  refine le_antisymm (Finset.sup'_le Finset.univ_nonempty _ fun i _ ↦ ?_) ?_
-  · fin_cases i
-    · dsimp; rw [he0]; exact le_max_left _ _
-    · dsimp; rw [he1]; exact (le_max_left _ _).trans (le_max_right _ _)
-    · dsimp; rw [he2]; exact (le_max_right _ _).trans (le_max_right _ _)
-  · have h0 := Finset.le_sup' (f := fun i ↦ (Finset.univ.erase i).inf'
-      (erase_univ_nonempty_of_nontrivial i) ![r₀, r₁, r₂]) (Finset.mem_univ (0 : Fin 3))
-    have h1 := Finset.le_sup' (f := fun i ↦ (Finset.univ.erase i).inf'
-      (erase_univ_nonempty_of_nontrivial i) ![r₀, r₁, r₂]) (Finset.mem_univ (1 : Fin 3))
-    have h2 := Finset.le_sup' (f := fun i ↦ (Finset.univ.erase i).inf'
-      (erase_univ_nonempty_of_nontrivial i) ![r₀, r₁, r₂]) (Finset.mem_univ (2 : Fin 3))
-    rw [he0] at h0; rw [he1] at h1; rw [he2] at h2
-    exact max_le h0 (max_le h1 h2)
+  simp only [erase_fin3_inf']
+  refine le_antisymm (Finset.sup'_le Finset.univ_nonempty _ fun i _ ↦ ?_) (max_le ?_ (max_le ?_ ?_))
+  · fin_cases i <;> dsimp <;>
+      [exact le_max_left _ _; exact (le_max_left _ _).trans (le_max_right _ _);
+        exact (le_max_right _ _).trans (le_max_right _ _)]
+  · exact (Finset.le_sup' (f := fun i : Fin 3 ↦ if i = 0 then min r₁ r₂ else
+      if i = 1 then min r₀ r₂ else min r₀ r₁) (Finset.mem_univ 0)).trans_eq' (by simp)
+  · exact (Finset.le_sup' (f := fun i : Fin 3 ↦ if i = 0 then min r₁ r₂ else
+      if i = 1 then min r₀ r₂ else min r₀ r₁) (Finset.mem_univ 1)).trans_eq' (by simp)
+  · exact (Finset.le_sup' (f := fun i : Fin 3 ↦ if i = 0 then min r₁ r₂ else
+      if i = 1 then min r₀ r₂ else min r₀ r₁) (Finset.mem_univ 2)).trans_eq' (by simp)
 
 private lemma mem_maxTropHull_exampleVCols_of_hex (a b : ℝ)
     (ha : 0 ≤ a) (hb : 0 ≤ b) (ha2 : a ≤ 2) (_hb2 : b ≤ 2)
@@ -743,59 +806,46 @@ private lemma mem_maxTropHull_exampleVCols_of_hex (a b : ℝ)
   intro k
   fin_cases k
   · by_cases ha0 : a = 0
-    · subst ha0
-      refine ⟨exampleVCols 1, ⟨1, rfl⟩, ?_⟩
+    · subst ha0; refine ⟨exampleVCols 1, ⟨1, rfl⟩, ?_⟩
       have hsub : projTorusMk ![0, b, 0] - exampleVCols 1 = projTorusMk ![0, b + 1, 0] := by
         rw [show exampleVCols 1 = projTorusMk ![1, 0, 1] from rfl, ← map_sub]
-        refine projTorusMk_eq_iff.mpr ⟨-1, funext fun j ↦ ?_⟩
-        fin_cases j <;> simp
-      dsimp
-      rw [hsub, canonCoord_fin3_ex (fun j ↦ by fin_cases j <;> dsimp <;> linarith) (i₀ := 0) rfl]
-      rfl
+        exact projTorusMk_eq_iff.mpr ⟨-1, funext fun j ↦ by fin_cases j <;> simp⟩
+      have hn : ∀ j : Fin 3, 0 ≤ ![0, b + 1, 0] j := fun j ↦ by fin_cases j <;> dsimp <;> linarith
+      dsimp; rw [hsub, canonCoord_fin3_ex hn (i₀ := 0) rfl]; rfl
     · refine ⟨exampleVCols 2, ⟨2, rfl⟩, ?_⟩
       set m : ℝ := min (a - 3) (b - 2)
-      have hm_le_a : m ≤ a - 3 := min_le_left _ _
-      have hm_le_b : m ≤ b - 2 := min_le_right _ _
+      have hm : m ≤ a - 3 ∧ m ≤ b - 2 := ⟨min_le_left _ _, min_le_right _ _⟩
       have hsub : projTorusMk ![a, b, 0] - exampleVCols 2 =
           projTorusMk ![a - 3 - m, b - 2 - m, -m] := by
         rw [show exampleVCols 2 = projTorusMk ![3, 2, 0] from rfl, ← map_sub]
-        refine projTorusMk_eq_iff.mpr ⟨m, funext fun j ↦ ?_⟩
-        fin_cases j <;> simp
+        exact projTorusMk_eq_iff.mpr ⟨m, funext fun j ↦ by fin_cases j <;> simp⟩
+      have hn : ∀ j : Fin 3, 0 ≤ ![a - 3 - m, b - 2 - m, -m] j := fun j ↦ by
+        fin_cases j <;> dsimp <;> linarith [hm.1, hm.2]
       rcases le_total (a - 3) (b - 2) with hle | hle
       · have h0 : a - 3 - m = 0 := by simp [m, min_eq_left hle]
-        dsimp
-        rw [hsub, canonCoord_fin3_ex (fun j ↦ by fin_cases j <;> dsimp <;> linarith) (i₀ := 0) h0]
-        exact h0
+        dsimp; rw [hsub, canonCoord_fin3_ex hn (i₀ := 0) h0]; exact h0
       · have h1 : b - 2 - m = 0 := by simp [m, min_eq_right hle]
-        dsimp
-        rw [hsub, canonCoord_fin3_ex (fun j ↦ by fin_cases j <;> dsimp <;> linarith) (i₀ := 1) h1]
-        dsimp; linarith
+        dsimp; rw [hsub, canonCoord_fin3_ex hn (i₀ := 1) h1]; dsimp; linarith
   · refine ⟨exampleVCols 3, ⟨3, rfl⟩, ?_⟩
     set m : ℝ := min (a - 2) (b - 3)
-    have hm_le_a : m ≤ a - 2 := min_le_left _ _
-    have hm_le_b : m ≤ b - 3 := min_le_right _ _
+    have hm : m ≤ a - 2 ∧ m ≤ b - 3 := ⟨min_le_left _ _, min_le_right _ _⟩
     have hsub : projTorusMk ![a, b, 0] - exampleVCols 3 =
         projTorusMk ![a - 2 - m, b - 3 - m, -m] := by
       rw [show exampleVCols 3 = projTorusMk ![2, 3, 0] from rfl, ← map_sub]
-      refine projTorusMk_eq_iff.mpr ⟨m, funext fun j ↦ ?_⟩
-      fin_cases j <;> simp
+      exact projTorusMk_eq_iff.mpr ⟨m, funext fun j ↦ by fin_cases j <;> simp⟩
+    have hn : ∀ j : Fin 3, 0 ≤ ![a - 2 - m, b - 3 - m, -m] j := fun j ↦ by
+      fin_cases j <;> dsimp <;> linarith [hm.1, hm.2]
     rcases le_total (a - 2) (b - 3) with hle | hle
     · have h0 : a - 2 - m = 0 := by simp [m, min_eq_left hle]
-      dsimp
-      rw [hsub, canonCoord_fin3_ex (fun j ↦ by fin_cases j <;> dsimp <;> linarith) (i₀ := 0) h0]
-      dsimp; linarith
+      dsimp; rw [hsub, canonCoord_fin3_ex hn (i₀ := 0) h0]; dsimp; linarith
     · have h1 : b - 3 - m = 0 := by simp [m, min_eq_right hle]
-      dsimp
-      rw [hsub, canonCoord_fin3_ex (fun j ↦ by fin_cases j <;> dsimp <;> linarith) (i₀ := 1) h1]
-      exact h1
+      dsimp; rw [hsub, canonCoord_fin3_ex hn (i₀ := 1) h1]; exact h1
   · refine ⟨exampleVCols 0, ⟨0, rfl⟩, ?_⟩
     have hsub : projTorusMk ![a, b, 0] - exampleVCols 0 = projTorusMk ![a + 1, b, 0] := by
       rw [show exampleVCols 0 = projTorusMk ![0, 1, 1] from rfl, ← map_sub]
-      refine projTorusMk_eq_iff.mpr ⟨-1, funext fun j ↦ ?_⟩
-      fin_cases j <;> simp; ring
-    dsimp
-    rw [hsub, canonCoord_fin3_ex (fun j ↦ by fin_cases j <;> dsimp <;> linarith) (i₀ := 2) rfl]
-    rfl
+      exact projTorusMk_eq_iff.mpr ⟨-1, funext fun j ↦ by fin_cases j <;> simp; ring⟩
+    have hn : ∀ j : Fin 3, 0 ≤ ![a + 1, b, 0] j := fun j ↦ by fin_cases j <;> dsimp <;> linarith
+    dsimp; rw [hsub, canonCoord_fin3_ex hn (i₀ := 2) rfl]; rfl
 
 private lemma exampleVCols_symmDist_formulas (a b : ℝ) :
     symmDist (exampleVCols 0) (projTorusMk ![a, b, 0]) =
@@ -807,22 +857,18 @@ private lemma exampleVCols_symmDist_formulas (a b : ℝ) :
     symmDist (exampleVCols 3) (projTorusMk ![a, b, 0]) =
       max (a - 2) (max (b - 3) 0) - min (a - 2) (min (b - 3) 0) := by
   refine ⟨?_, ?_, ?_, ?_⟩
-  · rw [show exampleVCols 0 = projTorusMk ![0, 1, 1] from rfl, symmDist_projTorusMk]
-    have hv : (![a, b, 0] : Fin 3 → ℝ) - ![0, 1, 1] = ![a, b - 1, -1] := by
-      ext j; fin_cases j <;> simp
-    rw [hv, sup'_fin3_eq, inf'_fin3_eq]
-  · rw [show exampleVCols 1 = projTorusMk ![1, 0, 1] from rfl, symmDist_projTorusMk]
-    have hv : (![a, b, 0] : Fin 3 → ℝ) - ![1, 0, 1] = ![a - 1, b, -1] := by
-      ext j; fin_cases j <;> simp
-    rw [hv, sup'_fin3_eq, inf'_fin3_eq]
-  · rw [show exampleVCols 2 = projTorusMk ![3, 2, 0] from rfl, symmDist_projTorusMk]
-    have hv : (![a, b, 0] : Fin 3 → ℝ) - ![3, 2, 0] = ![a - 3, b - 2, 0] := by
-      ext j; fin_cases j <;> simp
-    rw [hv, sup'_fin3_eq, inf'_fin3_eq]
-  · rw [show exampleVCols 3 = projTorusMk ![2, 3, 0] from rfl, symmDist_projTorusMk]
-    have hv : (![a, b, 0] : Fin 3 → ℝ) - ![2, 3, 0] = ![a - 2, b - 3, 0] := by
-      ext j; fin_cases j <;> simp
-    rw [hv, sup'_fin3_eq, inf'_fin3_eq]
+  · rw [show exampleVCols 0 = projTorusMk ![0, 1, 1] from rfl, symmDist_projTorusMk,
+      show (![a, b, 0] : Fin 3 → ℝ) - ![0, 1, 1] = ![a, b - 1, -1] from by
+        ext j; fin_cases j <;> simp, sup'_fin3_eq, inf'_fin3_eq]
+  · rw [show exampleVCols 1 = projTorusMk ![1, 0, 1] from rfl, symmDist_projTorusMk,
+      show (![a, b, 0] : Fin 3 → ℝ) - ![1, 0, 1] = ![a - 1, b, -1] from by
+        ext j; fin_cases j <;> simp, sup'_fin3_eq, inf'_fin3_eq]
+  · rw [show exampleVCols 2 = projTorusMk ![3, 2, 0] from rfl, symmDist_projTorusMk,
+      show (![a, b, 0] : Fin 3 → ℝ) - ![3, 2, 0] = ![a - 3, b - 2, 0] from by
+        ext j; fin_cases j <;> simp, sup'_fin3_eq, inf'_fin3_eq]
+  · rw [show exampleVCols 3 = projTorusMk ![2, 3, 0] from rfl, symmDist_projTorusMk,
+      show (![a, b, 0] : Fin 3 → ℝ) - ![2, 3, 0] = ![a - 2, b - 3, 0] from by
+        ext j; fin_cases j <;> simp, sup'_fin3_eq, inf'_fin3_eq]
 
 private lemma exampleVCols_asymDist_formulas (a b : ℝ) :
     asymDist (exampleVCols 0) (projTorusMk ![a, b, 0]) =
@@ -835,25 +881,21 @@ private lemma exampleVCols_asymDist_formulas (a b : ℝ) :
       (a + b - 5) - 3 * min (a - 2) (min (b - 3) 0) := by
   refine ⟨?_, ?_, ?_, ?_⟩
   · rw [show exampleVCols 0 = projTorusMk ![0, 1, 1] from rfl, asymDist_projTorusMk,
-      Fin.sum_univ_three, Fintype.card_fin]
-    have hv : (![a, b, 0] : Fin 3 → ℝ) - ![0, 1, 1] = ![a, b - 1, -1] := by
-      ext j; fin_cases j <;> simp
-    rw [hv, inf'_fin3_eq]; simp; ring
+      Fin.sum_univ_three, Fintype.card_fin,
+      show (![a, b, 0] : Fin 3 → ℝ) - ![0, 1, 1] = ![a, b - 1, -1] from by
+        ext j; fin_cases j <;> simp, inf'_fin3_eq]; simp; ring
   · rw [show exampleVCols 1 = projTorusMk ![1, 0, 1] from rfl, asymDist_projTorusMk,
-      Fin.sum_univ_three, Fintype.card_fin]
-    have hv : (![a, b, 0] : Fin 3 → ℝ) - ![1, 0, 1] = ![a - 1, b, -1] := by
-      ext j; fin_cases j <;> simp
-    rw [hv, inf'_fin3_eq]; simp; ring
+      Fin.sum_univ_three, Fintype.card_fin,
+      show (![a, b, 0] : Fin 3 → ℝ) - ![1, 0, 1] = ![a - 1, b, -1] from by
+        ext j; fin_cases j <;> simp, inf'_fin3_eq]; simp; ring
   · rw [show exampleVCols 2 = projTorusMk ![3, 2, 0] from rfl, asymDist_projTorusMk,
-      Fin.sum_univ_three, Fintype.card_fin]
-    have hv : (![a, b, 0] : Fin 3 → ℝ) - ![3, 2, 0] = ![a - 3, b - 2, 0] := by
-      ext j; fin_cases j <;> simp
-    rw [hv, inf'_fin3_eq]; simp; ring
+      Fin.sum_univ_three, Fintype.card_fin,
+      show (![a, b, 0] : Fin 3 → ℝ) - ![3, 2, 0] = ![a - 3, b - 2, 0] from by
+        ext j; fin_cases j <;> simp, inf'_fin3_eq]; simp; ring
   · rw [show exampleVCols 3 = projTorusMk ![2, 3, 0] from rfl, asymDist_projTorusMk,
-      Fin.sum_univ_three, Fintype.card_fin]
-    have hv : (![a, b, 0] : Fin 3 → ℝ) - ![2, 3, 0] = ![a - 2, b - 3, 0] := by
-      ext j; fin_cases j <;> simp
-    rw [hv, inf'_fin3_eq]; simp; ring
+      Fin.sum_univ_three, Fintype.card_fin,
+      show (![a, b, 0] : Fin 3 → ℝ) - ![2, 3, 0] = ![a - 2, b - 3, 0] from by
+        ext j; fin_cases j <;> simp, inf'_fin3_eq]; simp; ring
 
 private lemma exampleV_outside :
     projTorusMk ![-1, -1, 0] ∉ maxTropHull (Set.range exampleVCols) := by
@@ -861,35 +903,26 @@ private lemma exampleV_outside :
   push Not
   refine ⟨2, ?_⟩
   rintro _ ⟨i, rfl⟩
-  fin_cases i
-  · have hsub : projTorusMk ![-1, -1, 0] - exampleVCols 0 = projTorusMk ![1, 0, 1] := by
+  have hcc : ∀ (x : Fin 3 → ℝ) (k : Fin 3), (∀ j, 0 ≤ x j) → x k = 0 → x 2 ≠ 0 →
+      canonCoord (projTorusMk x) 2 ≠ 0 := fun x k h0 hk h2 ↦ by
+    rw [canonCoord_fin3_ex h0 hk]; exact h2
+  fin_cases i <;> dsimp
+  · rw [show projTorusMk ![-1, -1, 0] - exampleVCols 0 = projTorusMk ![1, 0, 1] from by
       rw [show exampleVCols 0 = projTorusMk ![0, 1, 1] from rfl, ← map_sub]
-      refine projTorusMk_eq_iff.mpr ⟨-2, funext fun j ↦ ?_⟩
-      fin_cases j <;> simp <;> norm_num
-    have hcc := canonCoord_fin3_ex (x := ![1, 0, 1]) (fun j ↦ by fin_cases j <;> norm_num)
-      (i₀ := 1) rfl
-    dsimp; rw [hsub, hcc]; norm_num
-  · have hsub : projTorusMk ![-1, -1, 0] - exampleVCols 1 = projTorusMk ![0, 1, 1] := by
+      exact projTorusMk_eq_iff.mpr ⟨-2, funext fun j ↦ by fin_cases j <;> simp <;> norm_num⟩]
+    exact hcc ![1, 0, 1] 1 (fun j ↦ by fin_cases j <;> norm_num) rfl one_ne_zero
+  · rw [show projTorusMk ![-1, -1, 0] - exampleVCols 1 = projTorusMk ![0, 1, 1] from by
       rw [show exampleVCols 1 = projTorusMk ![1, 0, 1] from rfl, ← map_sub]
-      refine projTorusMk_eq_iff.mpr ⟨-2, funext fun j ↦ ?_⟩
-      fin_cases j <;> simp <;> norm_num
-    have hcc := canonCoord_fin3_ex (x := ![0, 1, 1]) (fun j ↦ by fin_cases j <;> norm_num)
-      (i₀ := 0) rfl
-    dsimp; rw [hsub, hcc]; norm_num
-  · have hsub : projTorusMk ![-1, -1, 0] - exampleVCols 2 = projTorusMk ![0, 1, 4] := by
+      exact projTorusMk_eq_iff.mpr ⟨-2, funext fun j ↦ by fin_cases j <;> simp <;> norm_num⟩]
+    exact hcc ![0, 1, 1] 0 (fun j ↦ by fin_cases j <;> norm_num) rfl one_ne_zero
+  · rw [show projTorusMk ![-1, -1, 0] - exampleVCols 2 = projTorusMk ![0, 1, 4] from by
       rw [show exampleVCols 2 = projTorusMk ![3, 2, 0] from rfl, ← map_sub]
-      refine projTorusMk_eq_iff.mpr ⟨-4, funext fun j ↦ ?_⟩
-      fin_cases j <;> simp <;> norm_num
-    have hcc := canonCoord_fin3_ex (x := ![0, 1, 4]) (fun j ↦ by fin_cases j <;> norm_num)
-      (i₀ := 0) rfl
-    dsimp; rw [hsub, hcc]; norm_num
-  · have hsub : projTorusMk ![-1, -1, 0] - exampleVCols 3 = projTorusMk ![1, 0, 4] := by
+      exact projTorusMk_eq_iff.mpr ⟨-4, funext fun j ↦ by fin_cases j <;> simp <;> norm_num⟩]
+    exact hcc ![0, 1, 4] 0 (fun j ↦ by fin_cases j <;> norm_num) rfl (by norm_num)
+  · rw [show projTorusMk ![-1, -1, 0] - exampleVCols 3 = projTorusMk ![1, 0, 4] from by
       rw [show exampleVCols 3 = projTorusMk ![2, 3, 0] from rfl, ← map_sub]
-      refine projTorusMk_eq_iff.mpr ⟨-4, funext fun j ↦ ?_⟩
-      fin_cases j <;> simp <;> norm_num
-    have hcc := canonCoord_fin3_ex (x := ![1, 0, 4]) (fun j ↦ by fin_cases j <;> norm_num)
-      (i₀ := 1) rfl
-    dsimp; rw [hsub, hcc]; norm_num
+      exact projTorusMk_eq_iff.mpr ⟨-4, funext fun j ↦ by fin_cases j <;> simp <;> norm_num⟩]
+    exact hcc ![1, 0, 4] 1 (fun j ↦ by fin_cases j <;> norm_num) rfl (by norm_num)
 
 private lemma exampleV_hull_hex :
     projTorusMk ![1, 1, 0] ∈ maxTropHull (Set.range exampleVCols) ∧
@@ -917,15 +950,11 @@ private lemma exampleV_center :
     fin_cases i <;> simp [vZero] <;> norm_num
   have hvZero_proj : (fun i : Fin 4 ↦ projTorusMk (vZero i)) = exampleVCols := by
     ext i
-    fin_cases i
-    · refine projTorusMk_eq_iff.mpr ⟨-2 / 3, funext fun j ↦ ?_⟩
-      fin_cases j <;> simp [vZero] <;> norm_num
-    · refine projTorusMk_eq_iff.mpr ⟨-2 / 3, funext fun j ↦ ?_⟩
-      fin_cases j <;> simp [vZero] <;> norm_num
-    · refine projTorusMk_eq_iff.mpr ⟨-5 / 3, funext fun j ↦ ?_⟩
-      fin_cases j <;> simp [vZero] <;> norm_num
-    · refine projTorusMk_eq_iff.mpr ⟨-5 / 3, funext fun j ↦ ?_⟩
-      fin_cases j <;> simp [vZero] <;> norm_num
+    fin_cases i <;> [refine projTorusMk_eq_iff.mpr ⟨-2 / 3, ?_⟩;
+      refine projTorusMk_eq_iff.mpr ⟨-2 / 3, ?_⟩;
+      refine projTorusMk_eq_iff.mpr ⟨-5 / 3, ?_⟩;
+      refine projTorusMk_eq_iff.mpr ⟨-5 / 3, ?_⟩] <;>
+      exact funext fun j ↦ by fin_cases j <;> simp [vZero] <;> norm_num
   have hVsup :
       projTorusMk (fun j : Fin 3 ↦ Finset.univ.sup' Finset.univ_nonempty fun i ↦ vZero i j) =
         pCenter := by
@@ -935,11 +964,11 @@ private lemma exampleV_center :
       refine le_antisymm (Finset.sup'_le Finset.univ_nonempty _ fun i _ ↦ ?_) ?_
       · fin_cases j <;> fin_cases i <;> simp [vZero] <;> norm_num
       · fin_cases j
-        · exact (Finset.le_sup' (f := fun i ↦ vZero i 0) (Finset.mem_univ (2 : Fin 4))).trans_eq'
+        · exact (Finset.le_sup' (f := fun i ↦ vZero i 0) (Finset.mem_univ 2)).trans_eq'
             (by simp [vZero])
-        · exact (Finset.le_sup' (f := fun i ↦ vZero i 1) (Finset.mem_univ (3 : Fin 4))).trans_eq'
+        · exact (Finset.le_sup' (f := fun i ↦ vZero i 1) (Finset.mem_univ 3)).trans_eq'
             (by simp [vZero])
-        · exact (Finset.le_sup' (f := fun i ↦ vZero i 2) (Finset.mem_univ (0 : Fin 4))).trans_eq'
+        · exact (Finset.le_sup' (f := fun i ↦ vZero i 2) (Finset.mem_univ 0)).trans_eq'
             (by simp [vZero])
     rw [hvec]
     exact projTorusMk_eq_iff.mpr ⟨1 / 3, funext fun j ↦ by fin_cases j <;> simp <;> norm_num⟩
@@ -947,18 +976,13 @@ private lemma exampleV_center :
     rw [← hvZero_proj, ← hVsup]
     exact isMinOn_tropCenterObj_projTorusMk_sup' hvZero_mem
   have hcenter_uniq : ∀ x, IsMinOn (tropCenterObj exampleVCols) Set.univ x → x = pCenter := by
-    intro x hx
-    rw [← hvZero_proj] at hx
+    intro x hx; rw [← hvZero_proj] at hx
     exact (eq_projTorusMk_sup'_of_isMinOn_tropCenterObj hvZero_mem hx).trans hVsup
   have hcenter_val : tropCenterObj exampleVCols pCenter = 3 := by
     obtain ⟨ha0, ha1, ha2, ha3⟩ := exampleVCols_asymDist_formulas 1 1
     rw [tropCenterObj_def]
     refine le_antisymm (Finset.sup'_le Finset.univ_nonempty _ fun i _ ↦ ?_) ?_
-    · fin_cases i
-      · dsimp [pCenter]; rw [ha0]; norm_num
-      · dsimp [pCenter]; rw [ha1]; norm_num
-      · dsimp [pCenter]; rw [ha2]; norm_num
-      · dsimp [pCenter]; rw [ha3]; norm_num
+    · fin_cases i <;> dsimp [pCenter] <;> [rw [ha0]; rw [ha1]; rw [ha2]; rw [ha3]] <;> norm_num
     · have h0 := Finset.le_sup' (fun i ↦ asymDist (exampleVCols i) pCenter)
         (Finset.mem_univ (0 : Fin 4))
       dsimp [pCenter] at h0; rw [ha0] at h0; norm_num at h0; exact h0
@@ -969,11 +993,9 @@ private lemma exampleV_diag_dists :
       symmDist (exampleVCols 1) (exampleVCols 3) = 4 := by
   refine ⟨?_, ?_⟩
   · obtain ⟨h0, _, _, _⟩ := exampleVCols_symmDist_formulas 3 2
-    rw [show exampleVCols 2 = projTorusMk ![3, 2, 0] from rfl, h0]
-    norm_num
+    rw [show exampleVCols 2 = projTorusMk ![3, 2, 0] from rfl, h0]; norm_num
   · obtain ⟨_, h1, _, _⟩ := exampleVCols_symmDist_formulas 2 3
-    rw [show exampleVCols 3 = projTorusMk ![2, 3, 0] from rfl, h1]
-    norm_num
+    rw [show exampleVCols 3 = projTorusMk ![2, 3, 0] from rfl, h1]; norm_num
 
 private lemma exampleV_fw_hex :
     tropFermatWeberObj exampleVCols (projTorusMk ![0, 0, 0]) = 8 ∧
@@ -984,48 +1006,34 @@ private lemma exampleV_fw_hex :
         IsMinOn (tropFermatWeberObj exampleVCols) Set.univ q ∧
         tropFermatWeberObj exampleVCols q = 8 := by
   obtain ⟨hd02, hd13⟩ := exampleV_diag_dists
-  have hfw_lb : ∀ x : ProjTorus (Fin 3), 8 ≤ tropFermatWeberObj exampleVCols x := by
-    intro x
+  have hfw_lb : ∀ x : ProjTorus (Fin 3), 8 ≤ tropFermatWeberObj exampleVCols x := fun x ↦ by
     rw [tropFermatWeberObj_def, Fin.sum_univ_four]
     have h02 : 4 ≤ symmDist (exampleVCols 0) x + symmDist (exampleVCols 2) x := by
       rw [← hd02, symmDist_comm (exampleVCols 2) x]; exact symmDist_triangle _ x _
     have h13 : 4 ≤ symmDist (exampleVCols 1) x + symmDist (exampleVCols 3) x := by
       rw [← hd13, symmDist_comm (exampleVCols 3) x]; exact symmDist_triangle _ x _
     linarith
-  have hfw_vertex : ∀ a b : ℝ,
-      (a = 2 ∧ b = 1) ∨ (a = 1 ∧ b = 0) ∨ (a = 0 ∧ b = 0) ∨
-      (a = 0 ∧ b = 1) ∨ (a = 1 ∧ b = 2) ∨ (a = 2 ∧ b = 2) →
-      tropFermatWeberObj exampleVCols (projTorusMk ![a, b, 0]) = 8 := by
-    intro a b hcase
-    obtain ⟨hs0, hs1, hs2, hs3⟩ := exampleVCols_symmDist_formulas a b
-    rw [tropFermatWeberObj_def, Fin.sum_univ_four, hs0, hs1, hs2, hs3]
-    rcases hcase with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ |
-      ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> norm_num
-  refine ⟨hfw_vertex 0 0 (Or.inr (Or.inr (Or.inl ⟨rfl, rfl⟩))), ?_⟩
+  have hfw_ok : ∀ a b : ℝ, 0 ≤ a → 0 ≤ b → a ≤ 2 → b ≤ 2 → a ≤ b + 1 → b ≤ a + 1 →
+      tropFermatWeberObj exampleVCols (projTorusMk ![a, b, 0]) = 8 →
+      projTorusMk ![a, b, 0] ∈ maxTropHull (Set.range exampleVCols) ∧
+        IsMinOn (tropFermatWeberObj exampleVCols) Set.univ (projTorusMk ![a, b, 0]) ∧
+        tropFermatWeberObj exampleVCols (projTorusMk ![a, b, 0]) = 8 :=
+    fun a b ha hb ha2 hb2 hab1 hba1 hv ↦
+      ⟨mem_maxTropHull_exampleVCols_of_hex a b ha hb ha2 hb2 hab1 hba1,
+        fun z _ ↦ hv.le.trans (hfw_lb z), hv⟩
+  refine ⟨by obtain ⟨hs0, hs1, hs2, hs3⟩ := exampleVCols_symmDist_formulas 0 0
+             rw [tropFermatWeberObj_def, Fin.sum_univ_four, hs0, hs1, hs2, hs3]; norm_num, ?_⟩
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
-  rintro q (rfl | rfl | rfl | rfl | rfl | rfl)
-  · have hv := hfw_vertex 2 1 (Or.inl ⟨rfl, rfl⟩)
-    exact ⟨mem_maxTropHull_exampleVCols_of_hex 2 1 (by norm_num) (by norm_num)
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num),
-      fun z _ ↦ hv.le.trans (hfw_lb z), hv⟩
-  · have hv := hfw_vertex 1 0 (Or.inr (Or.inl ⟨rfl, rfl⟩))
-    exact ⟨mem_maxTropHull_exampleVCols_of_hex 1 0 (by norm_num) (by norm_num)
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num),
-      fun z _ ↦ hv.le.trans (hfw_lb z), hv⟩
-  · have hv := hfw_vertex 0 0 (Or.inr (Or.inr (Or.inl ⟨rfl, rfl⟩)))
-    exact ⟨exampleV_hull_hex.2.1, fun z _ ↦ hv.le.trans (hfw_lb z), hv⟩
-  · have hv := hfw_vertex 0 1 (Or.inr (Or.inr (Or.inr (Or.inl ⟨rfl, rfl⟩))))
-    exact ⟨mem_maxTropHull_exampleVCols_of_hex 0 1 (by norm_num) (by norm_num)
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num),
-      fun z _ ↦ hv.le.trans (hfw_lb z), hv⟩
-  · have hv := hfw_vertex 1 2 (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨rfl, rfl⟩)))))
-    exact ⟨mem_maxTropHull_exampleVCols_of_hex 1 2 (by norm_num) (by norm_num)
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num),
-      fun z _ ↦ hv.le.trans (hfw_lb z), hv⟩
-  · have hv := hfw_vertex 2 2 (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨rfl, rfl⟩)))))
-    exact ⟨mem_maxTropHull_exampleVCols_of_hex 2 2 (by norm_num) (by norm_num)
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num),
-      fun z _ ↦ hv.le.trans (hfw_lb z), hv⟩
+  rintro q (rfl | rfl | rfl | rfl | rfl | rfl) <;>
+    refine hfw_ok _ _ (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+      (by norm_num) (by norm_num) ?_ <;>
+    [obtain ⟨hs0, hs1, hs2, hs3⟩ := exampleVCols_symmDist_formulas 2 1;
+     obtain ⟨hs0, hs1, hs2, hs3⟩ := exampleVCols_symmDist_formulas 1 0;
+     obtain ⟨hs0, hs1, hs2, hs3⟩ := exampleVCols_symmDist_formulas 0 0;
+     obtain ⟨hs0, hs1, hs2, hs3⟩ := exampleVCols_symmDist_formulas 0 1;
+     obtain ⟨hs0, hs1, hs2, hs3⟩ := exampleVCols_symmDist_formulas 1 2;
+     obtain ⟨hs0, hs1, hs2, hs3⟩ := exampleVCols_symmDist_formulas 2 2] <;>
+    (rw [tropFermatWeberObj_def, Fin.sum_univ_four, hs0, hs1, hs2, hs3]; norm_num)
 
 private lemma exampleV_frechet :
     let pCenter : ProjTorus (Fin 3) := projTorusMk ![1, 1, 0]
@@ -1037,8 +1045,7 @@ private lemma exampleV_frechet :
   have hfrechet_val : tropFrechetObj exampleVCols pCenter = 16 := by
     obtain ⟨hs0, hs1, hs2, hs3⟩ := exampleVCols_symmDist_formulas 1 1
     rw [tropFrechetObj_def, Fin.sum_univ_four, hs0, hs1, hs2, hs3]; norm_num
-  have hfrechet_lb : ∀ x : ProjTorus (Fin 3), 16 ≤ tropFrechetObj exampleVCols x := by
-    intro x
+  have hfrechet_lb : ∀ x : ProjTorus (Fin 3), 16 ≤ tropFrechetObj exampleVCols x := fun x ↦ by
     rw [tropFrechetObj_def, Fin.sum_univ_four]
     have h02 : 4 ≤ symmDist (exampleVCols 0) x + symmDist (exampleVCols 2) x := by
       rw [← hd02, symmDist_comm (exampleVCols 2) x]; exact symmDist_triangle _ x _
@@ -1063,38 +1070,30 @@ private lemma exampleV_frechet :
     set d1 := symmDist (exampleVCols 1) (projTorusMk ![a, b, 0])
     set d2 := symmDist (exampleVCols 2) (projTorusMk ![a, b, 0])
     set d3 := symmDist (exampleVCols 3) (projTorusMk ![a, b, 0])
-    have h02_sq : 8 ≤ d0 ^ 2 + d2 ^ 2 := by nlinarith [h02, sq_nonneg (d0 - d2)]
-    have h13_sq : 8 ≤ d1 ^ 2 + d3 ^ 2 := by nlinarith [h13, sq_nonneg (d1 - d3)]
-    have h02_le : d0 ^ 2 + d2 ^ 2 ≤ 8 := by linarith
-    have h13_le : d1 ^ 2 + d3 ^ 2 ≤ 8 := by linarith
-    have hd02_eq : d0 = d2 := by nlinarith [sq_nonneg (d0 - d2)]
-    have hd13_eq : d1 = d3 := by nlinarith [sq_nonneg (d1 - d3)]
-    have hd0_ge : 2 ≤ d0 := by linarith
-    have hd1_ge : 2 ≤ d1 := by linarith
-    have hd0_le : d0 ≤ 2 := by nlinarith [sq_nonneg (d0 - 2)]
-    have hd1_le : d1 ≤ 2 := by nlinarith [sq_nonneg (d1 - 2)]
-    have hd0_eq : d0 = 2 := le_antisymm hd0_le hd0_ge
+    have hd02_eq : d0 = d2 := by nlinarith [h02, h13, sq_nonneg (d0 - d2), sq_nonneg (d1 - d3)]
+    have hd13_eq : d1 = d3 := by nlinarith [h02, h13, sq_nonneg (d0 - d2), sq_nonneg (d1 - d3)]
+    have hd0_eq : d0 = 2 := by nlinarith [h02, hd02_eq, sq_nonneg (d0 - 2)]
+    have hd1_eq : d1 = 2 := by nlinarith [h13, hd13_eq, sq_nonneg (d1 - 2)]
     have hd2_eq : d2 = 2 := hd02_eq.symm.trans hd0_eq
-    have hd1_eq : d1 = 2 := le_antisymm hd1_le hd1_ge
     have hd3_eq : d3 = 2 := hd13_eq.symm.trans hd1_eq
     obtain ⟨hs0, hs1, hs2, hs3⟩ := exampleVCols_symmDist_formulas a b
     dsimp only [d0, d1, d2, d3] at hd0_eq hd1_eq hd2_eq hd3_eq
     rw [hs0] at hd0_eq; rw [hs1] at hd1_eq; rw [hs2] at hd2_eq; rw [hs3] at hd3_eq
     have ha1 : a = 1 := by
-      have hmax0 : max a (max (b - 1) (-1)) ≤ 1 := by
-        linarith [min_le_right a (min (b - 1) (-1)), min_le_right (b - 1) (-1)]
-      have ha_le : a ≤ 1 := (max_le_iff.mp hmax0).1
-      have hmin2 : -2 ≤ min (a - 3) (min (b - 2) 0) := by
-        linarith [le_max_right (a - 3) (max (b - 2) 0), le_max_right (b - 2) 0]
-      have ha_ge : 1 ≤ a := by linarith [(le_min_iff.mp hmin2).1]
+      have ha_le : a ≤ 1 := (max_le_iff.mp (show max a (max (b - 1) (-1)) ≤ 1 by
+        linarith [min_le_right a (min (b - 1) (-1)), min_le_right (b - 1) (-1)])).1
+      have ha_ge : 1 ≤ a := by
+        have hmin2 : -2 ≤ min (a - 3) (min (b - 2) 0) := by
+          linarith [le_max_right (a - 3) (max (b - 2) 0), le_max_right (b - 2) 0]
+        linarith [(le_min_iff.mp hmin2).1]
       linarith
     have hb1 : b = 1 := by
-      have hmax1 : max (a - 1) (max b (-1)) ≤ 1 := by
-        linarith [min_le_right (a - 1) (min b (-1)), min_le_right b (-1)]
-      have hb_le : b ≤ 1 := (max_le_iff.mp (max_le_iff.mp hmax1).2).1
-      have hmin3 : -2 ≤ min (a - 2) (min (b - 3) 0) := by
-        linarith [le_max_right (a - 2) (max (b - 3) 0), le_max_right (b - 3) 0]
-      have hb_ge : 1 ≤ b := by linarith [(le_min_iff.mp (le_min_iff.mp hmin3).2).1]
+      have hb_le : b ≤ 1 := (max_le_iff.mp (max_le_iff.mp (show max (a - 1) (max b (-1)) ≤ 1 by
+        linarith [min_le_right (a - 1) (min b (-1)), min_le_right b (-1)])).2).1
+      have hb_ge : 1 ≤ b := by
+        have hmin3 : -2 ≤ min (a - 2) (min (b - 3) 0) := by
+          linarith [le_max_right (a - 2) (max (b - 3) 0), le_max_right (b - 3) 0]
+        linarith [(le_min_iff.mp (le_min_iff.mp hmin3).2).1]
       linarith
     subst ha1 hb1; rfl
   exact ⟨fun z _ ↦ hfrechet_val.le.trans (hfrechet_lb z), hfrechet_val, hfrechet_uniq⟩
@@ -1107,27 +1106,42 @@ private lemma exampleV_median :
     simp only [weightedSimplexFWObj_def, Pi.one_apply, one_mul, ← asymDist_def,
       Fin.sum_univ_four, ha0, ha1, ha2, ha3]
     norm_num
-  refine ⟨?_, hmed_val⟩
-  simp only [IsMinOn, IsMinFilter, Filter.eventually_principal, Set.mem_univ, forall_true_left]
-  intro x
+  refine ⟨fun x _ ↦ ?_, hmed_val⟩
   obtain ⟨a, b, rfl⟩ := projTorusMk_fin3_eq_last_zero x
   obtain ⟨ha0, ha1, ha2, ha3⟩ := exampleVCols_asymDist_formulas a b
   rw [hmed_val]
-  simp only [weightedSimplexFWObj_def, Pi.one_apply, one_mul, ← asymDist_def, Fin.sum_univ_four]
+  simp only [Set.mem_ofPred_eq, weightedSimplexFWObj_def, Pi.one_apply, one_mul, ← asymDist_def,
+    Fin.sum_univ_four]
   rw [ha0, ha1, ha2, ha3]
-  have hm0a : min a (min (b - 1) (-1)) ≤ a := min_le_left _ _
-  have hm0b : min a (min (b - 1) (-1)) ≤ b - 1 := (min_le_right _ _).trans (min_le_left _ _)
-  have hm0c : min a (min (b - 1) (-1)) ≤ -1 := (min_le_right _ _).trans (min_le_right _ _)
-  have hm1a : min (a - 1) (min b (-1)) ≤ a - 1 := min_le_left _ _
-  have hm1b : min (a - 1) (min b (-1)) ≤ b := (min_le_right _ _).trans (min_le_left _ _)
-  have hm1c : min (a - 1) (min b (-1)) ≤ -1 := (min_le_right _ _).trans (min_le_right _ _)
-  have hm2a : min (a - 3) (min (b - 2) 0) ≤ a - 3 := min_le_left _ _
-  have hm2b : min (a - 3) (min (b - 2) 0) ≤ b - 2 := (min_le_right _ _).trans (min_le_left _ _)
-  have hm2c : min (a - 3) (min (b - 2) 0) ≤ 0 := (min_le_right _ _).trans (min_le_right _ _)
-  have hm3a : min (a - 2) (min (b - 3) 0) ≤ a - 2 := min_le_left _ _
-  have hm3b : min (a - 2) (min (b - 3) 0) ≤ b - 3 := (min_le_right _ _).trans (min_le_left _ _)
-  have hm3c : min (a - 2) (min (b - 3) 0) ≤ 0 := (min_le_right _ _).trans (min_le_right _ _)
-  linarith
+  linarith [min_le_left a (min (b - 1) (-1)),
+    (min_le_right a (min (b - 1) (-1))).trans (min_le_left (b - 1) (-1)),
+    (min_le_right a (min (b - 1) (-1))).trans (min_le_right (b - 1) (-1)),
+    min_le_left (a - 1) (min b (-1)),
+    (min_le_right (a - 1) (min b (-1))).trans (min_le_left b (-1)),
+    (min_le_right (a - 1) (min b (-1))).trans (min_le_right b (-1)),
+    min_le_left (a - 3) (min (b - 2) 0),
+    (min_le_right (a - 3) (min (b - 2) 0)).trans (min_le_left (b - 2) 0),
+    (min_le_right (a - 3) (min (b - 2) 0)).trans (min_le_right (b - 2) 0),
+    min_le_left (a - 2) (min (b - 3) 0),
+    (min_le_right (a - 2) (min (b - 3) 0)).trans (min_le_left (b - 3) 0),
+    (min_le_right (a - 2) (min (b - 3) 0)).trans (min_le_right (b - 3) 0)]
+
+private lemma maxHyperplaneDist_projTorusMk_fin3 (x₀ x₁ x₂ y₀ y₁ y₂ : ℝ) :
+    maxHyperplaneDist (projTorusMk ![x₀, x₁, x₂]) (projTorusMk ![y₀, y₁, y₂]) =
+      max (min (y₁ - x₁) (y₂ - x₂))
+          (max (min (y₀ - x₀) (y₂ - x₂)) (min (y₀ - x₀) (y₁ - x₁))) -
+        min (y₀ - x₀) (min (y₁ - x₁) (y₂ - x₂)) := by
+  rw [maxHyperplaneDist_def, ← map_sub]
+  have hv : (![y₀, y₁, y₂] : Fin 3 → ℝ) - ![x₀, x₁, x₂] = ![y₀ - x₀, y₁ - x₁, y₂ - x₂] := by
+    ext j; fin_cases j <;> simp
+  rw [hv]
+  have hcc : canonCoord (projTorusMk (![y₀ - x₀, y₁ - x₁, y₂ - x₂] : Fin 3 → ℝ)) =
+      ![y₀ - x₀ - min (y₀ - x₀) (min (y₁ - x₁) (y₂ - x₂)),
+        y₁ - x₁ - min (y₀ - x₀) (min (y₁ - x₁) (y₂ - x₂)),
+        y₂ - x₂ - min (y₀ - x₀) (min (y₁ - x₁) (y₂ - x₂))] := by
+    ext j; rw [canonCoord_projTorusMk, inf'_fin3_eq]; fin_cases j <;> simp
+  rw [hcc, secondSmallest_fin3_eq]
+  simp only [min_sub_sub_right, max_sub_sub_right]
 
 private lemma exampleV_linreg_formula (a b : ℝ) :
     maxHyperplaneDist (exampleVCols 0) (projTorusMk ![a, b, 0]) =
@@ -1140,47 +1154,47 @@ private lemma exampleV_linreg_formula (a b : ℝ) :
     maxHyperplaneDist (exampleVCols 3) (projTorusMk ![a, b, 0]) =
       max (min (b - 3) 0) (max (min (a - 2) 0) (min (a - 2) (b - 3))) -
         min (a - 2) (min (b - 3) 0) := by
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · rw [show exampleVCols 0 = projTorusMk ![0, 1, 1] from rfl, maxHyperplaneDist_def, ← map_sub]
-    have hv : (![a, b, 0] : Fin 3 → ℝ) - ![0, 1, 1] = ![a, b - 1, -1] := by
-      ext j; fin_cases j <;> simp
-    rw [hv]
-    have hcc : canonCoord (projTorusMk (![a, b - 1, -1] : Fin 3 → ℝ)) =
-        ![a - min a (min (b - 1) (-1)), b - 1 - min a (min (b - 1) (-1)),
-          -1 - min a (min (b - 1) (-1))] := by
-      ext j; rw [canonCoord_projTorusMk, inf'_fin3_eq]; fin_cases j <;> simp
-    rw [hcc, secondSmallest_fin3_eq]
-    simp only [min_sub_sub_right, max_sub_sub_right]
-  · rw [show exampleVCols 1 = projTorusMk ![1, 0, 1] from rfl, maxHyperplaneDist_def, ← map_sub]
-    have hv : (![a, b, 0] : Fin 3 → ℝ) - ![1, 0, 1] = ![a - 1, b, -1] := by
-      ext j; fin_cases j <;> simp
-    rw [hv]
-    have hcc : canonCoord (projTorusMk (![a - 1, b, -1] : Fin 3 → ℝ)) =
-        ![a - 1 - min (a - 1) (min b (-1)), b - min (a - 1) (min b (-1)),
-          -1 - min (a - 1) (min b (-1))] := by
-      ext j; rw [canonCoord_projTorusMk, inf'_fin3_eq]; fin_cases j <;> simp
-    rw [hcc, secondSmallest_fin3_eq]
-    simp only [min_sub_sub_right, max_sub_sub_right]
-  · rw [show exampleVCols 2 = projTorusMk ![3, 2, 0] from rfl, maxHyperplaneDist_def, ← map_sub]
-    have hv : (![a, b, 0] : Fin 3 → ℝ) - ![3, 2, 0] = ![a - 3, b - 2, 0] := by
-      ext j; fin_cases j <;> simp
-    rw [hv]
-    have hcc : canonCoord (projTorusMk (![a - 3, b - 2, 0] : Fin 3 → ℝ)) =
-        ![a - 3 - min (a - 3) (min (b - 2) 0), b - 2 - min (a - 3) (min (b - 2) 0),
-          0 - min (a - 3) (min (b - 2) 0)] := by
-      ext j; rw [canonCoord_projTorusMk, inf'_fin3_eq]; fin_cases j <;> simp
-    rw [hcc, secondSmallest_fin3_eq]
-    simp only [min_sub_sub_right, max_sub_sub_right]
-  · rw [show exampleVCols 3 = projTorusMk ![2, 3, 0] from rfl, maxHyperplaneDist_def, ← map_sub]
-    have hv : (![a, b, 0] : Fin 3 → ℝ) - ![2, 3, 0] = ![a - 2, b - 3, 0] := by
-      ext j; fin_cases j <;> simp
-    rw [hv]
-    have hcc : canonCoord (projTorusMk (![a - 2, b - 3, 0] : Fin 3 → ℝ)) =
-        ![a - 2 - min (a - 2) (min (b - 3) 0), b - 3 - min (a - 2) (min (b - 3) 0),
-          0 - min (a - 2) (min (b - 3) 0)] := by
-      ext j; rw [canonCoord_projTorusMk, inf'_fin3_eq]; fin_cases j <;> simp
-    rw [hcc, secondSmallest_fin3_eq]
-    simp only [min_sub_sub_right, max_sub_sub_right]
+  refine ⟨?_, ?_, ?_, ?_⟩ <;>
+    [rw [show exampleVCols 0 = projTorusMk ![0, 1, 1] from rfl];
+     rw [show exampleVCols 1 = projTorusMk ![1, 0, 1] from rfl];
+     rw [show exampleVCols 2 = projTorusMk ![3, 2, 0] from rfl];
+     rw [show exampleVCols 3 = projTorusMk ![2, 3, 0] from rfl]] <;>
+    (rw [maxHyperplaneDist_projTorusMk_fin3]; norm_num)
+
+private def sec3 (x y z : ℝ) : ℝ :=
+  max (min y z) (max (min x z) (min x y)) - min x (min y z)
+
+private lemma sec3_swap12 (x y z : ℝ) : sec3 y x z = sec3 x y z := by
+  simp only [sec3, min_comm y x, max_comm (min x z) (min x y),
+    max_left_comm (min x z) (min y z), min_left_comm y x]
+
+private lemma sec3_swap23 (x y z : ℝ) : sec3 x z y = sec3 x y z := by
+  simp only [sec3, min_comm z y, max_comm (min x y) (min x z)]
+
+private lemma sec3_swap13 (x y z : ℝ) : sec3 z y x = sec3 x y z := by
+  rw [sec3_swap12, sec3_swap23, sec3_swap12]
+
+private lemma sec3_of_min1 {x y z : ℝ} (hxy : x ≤ y) (hxz : x ≤ z) :
+    sec3 x y z = min y z - x := by
+  have hx : min x z = x := min_eq_left hxz
+  have hx' : min x y = x := min_eq_left hxy
+  have hm : x ≤ min y z := le_min hxy hxz
+  simp only [sec3, min_eq_left hm, hx, hx', max_self, max_eq_left hm]
+
+private lemma sec3_of_min2 {x y z : ℝ} (hyx : y ≤ x) (hyz : y ≤ z) :
+    sec3 x y z = min x z - y := by
+  rw [← sec3_swap12]; exact sec3_of_min1 hyx hyz
+
+private lemma sec3_of_min3 {x y z : ℝ} (hzx : z ≤ x) (hzy : z ≤ y) :
+    sec3 x y z = min x y - z := by
+  rw [← sec3_swap13, sec3_of_min1 hzy hzx, min_comm]
+
+private lemma exampleV_sec3_formulas (a b : ℝ) :
+    maxHyperplaneDist (exampleVCols 0) (projTorusMk ![a, b, 0]) = sec3 a (b - 1) (-1) ∧
+    maxHyperplaneDist (exampleVCols 1) (projTorusMk ![a, b, 0]) = sec3 (a - 1) b (-1) ∧
+    maxHyperplaneDist (exampleVCols 2) (projTorusMk ![a, b, 0]) = sec3 (a - 3) (b - 2) 0 ∧
+    maxHyperplaneDist (exampleVCols 3) (projTorusMk ![a, b, 0]) = sec3 (a - 2) (b - 3) 0 :=
+  exampleV_linreg_formula a b
 
 private lemma exampleV_linreg_ray : ∀ lam : ℝ, lam ≤ 1 →
     IsMinOn (tropLinearRegObj exampleVCols) Set.univ (projTorusMk ![lam, lam, 0]) ∧
@@ -1189,125 +1203,252 @@ private lemma exampleV_linreg_ray : ∀ lam : ℝ, lam ≤ 1 →
     intro x
     obtain ⟨a, b, rfl⟩ := projTorusMk_fin3_eq_last_zero x
     obtain ⟨h0, h1, h2, h3⟩ := exampleV_linreg_formula a b
-    have hle0 : maxHyperplaneDist (exampleVCols 0) (projTorusMk ![a, b, 0]) ≤
-        tropLinearRegObj exampleVCols (projTorusMk ![a, b, 0]) :=
-      Finset.le_sup' (fun i ↦ maxHyperplaneDist (exampleVCols i) _) (Finset.mem_univ (0 : Fin 4))
-    have hle1 : maxHyperplaneDist (exampleVCols 1) (projTorusMk ![a, b, 0]) ≤
-        tropLinearRegObj exampleVCols (projTorusMk ![a, b, 0]) :=
-      Finset.le_sup' (fun i ↦ maxHyperplaneDist (exampleVCols i) _) (Finset.mem_univ (1 : Fin 4))
-    have hle2 : maxHyperplaneDist (exampleVCols 2) (projTorusMk ![a, b, 0]) ≤
-        tropLinearRegObj exampleVCols (projTorusMk ![a, b, 0]) :=
-      Finset.le_sup' (fun i ↦ maxHyperplaneDist (exampleVCols i) _) (Finset.mem_univ (2 : Fin 4))
-    have hle3 : maxHyperplaneDist (exampleVCols 3) (projTorusMk ![a, b, 0]) ≤
-        tropLinearRegObj exampleVCols (projTorusMk ![a, b, 0]) :=
-      Finset.le_sup' (fun i ↦ maxHyperplaneDist (exampleVCols i) _) (Finset.mem_univ (3 : Fin 4))
-    rw [h0] at hle0; rw [h1] at hle1; rw [h2] at hle2; rw [h3] at hle3
+    have hle : ∀ i : Fin 4, maxHyperplaneDist (exampleVCols i) (projTorusMk ![a, b, 0]) ≤
+        tropLinearRegObj exampleVCols (projTorusMk ![a, b, 0]) := fun i ↦
+      Finset.le_sup' (fun j ↦ maxHyperplaneDist (exampleVCols j) _) (Finset.mem_univ i)
+    have hle0 := h0 ▸ hle 0; have hle1 := h1 ▸ hle 1
+    have hle2 := h2 ▸ hle 2; have hle3 := h3 ▸ hle 3
     rcases le_total a b with hab | hba
     · rcases le_total a 2 with ha2 | ha2
       · have hhi : a - 2 ≤ max (min (b - 2) 0) (max (min (a - 3) 0) (min (a - 3) (b - 2))) :=
           (le_min (by linarith) (by linarith)).trans (le_max_left _ _)
-        have hlo : min (a - 3) (min (b - 2) 0) ≤ a - 3 := min_le_left _ _
-        linarith
-      · have hlo : min a (min (b - 1) (-1)) ≤ -1 := (min_le_right _ _).trans (min_le_right _ _)
-        have hhi : (1 : ℝ) ≤ max (min (b - 1) (-1)) (max (min a (-1)) (min a (b - 1))) :=
+        linarith [min_le_left (a - 3) (min (b - 2) 0)]
+      · have hhi : (1 : ℝ) ≤ max (min (b - 1) (-1)) (max (min a (-1)) (min a (b - 1))) :=
           (le_min (by linarith) (by linarith)).trans ((le_max_right _ _).trans (le_max_right _ _))
-        linarith
+        linarith [(min_le_right a (min (b - 1) (-1))).trans (min_le_right (b - 1) (-1))]
     · rcases le_total b 2 with hb2 | hb2
       · have hhi : b - 2 ≤ max (min (b - 3) 0) (max (min (a - 2) 0) (min (a - 2) (b - 3))) :=
           ((le_min (by linarith) (by linarith)).trans (le_max_left _ _)).trans (le_max_right _ _)
-        have hlo : min (a - 2) (min (b - 3) 0) ≤ b - 3 :=
-          (min_le_right _ _).trans (min_le_left _ _)
-        linarith
-      · have hlo : min (a - 1) (min b (-1)) ≤ -1 := (min_le_right _ _).trans (min_le_right _ _)
-        have hhi : (1 : ℝ) ≤ max (min b (-1)) (max (min (a - 1) (-1)) (min (a - 1) b)) :=
+        linarith [(min_le_right (a - 2) (min (b - 3) 0)).trans (min_le_left (b - 3) 0)]
+      · have hhi : (1 : ℝ) ≤ max (min b (-1)) (max (min (a - 1) (-1)) (min (a - 1) b)) :=
           (le_min (by linarith) (by linarith)).trans ((le_max_right _ _).trans (le_max_right _ _))
-        linarith
+        linarith [(min_le_right (a - 1) (min b (-1))).trans (min_le_right b (-1))]
   intro lam hlam
-  obtain ⟨h0, h1, h2, h3⟩ := exampleV_linreg_formula lam lam
+  obtain ⟨h0, h1, h2, h3⟩ := exampleV_sec3_formulas lam lam
   have hval2 : maxHyperplaneDist (exampleVCols 2) (projTorusMk ![lam, lam, 0]) = 1 := by
-    rw [h2]
-    have hmin : min (lam - 3) (min (lam - 2) 0) = lam - 3 :=
-      min_eq_left (le_min (by linarith) (by linarith))
-    have hmax : max (min (lam - 2) 0) (max (min (lam - 3) 0) (min (lam - 3) (lam - 2))) =
-        lam - 2 := by
-      rw [min_eq_left (by linarith : lam - 2 ≤ 0), min_eq_left (by linarith : lam - 3 ≤ 0),
-        min_eq_left (by linarith : lam - 3 ≤ lam - 2)]
-      exact max_eq_left (max_le (by linarith) (by linarith))
-    rw [hmin, hmax]; ring
+    rw [h2, sec3_of_min1 (by linarith) (by linarith), min_eq_left (by linarith : lam - 2 ≤ 0)]
+    ring
   have hval3 : maxHyperplaneDist (exampleVCols 3) (projTorusMk ![lam, lam, 0]) = 1 := by
-    rw [h3]
-    have hmin : min (lam - 2) (min (lam - 3) 0) = lam - 3 :=
-      le_antisymm ((min_le_right _ _).trans (min_le_left _ _))
-        (le_min (by linarith) (le_min le_rfl (by linarith)))
-    have hmax : max (min (lam - 3) 0) (max (min (lam - 2) 0) (min (lam - 2) (lam - 3))) =
-        lam - 2 := by
-      rw [min_eq_left (by linarith : lam - 3 ≤ 0), min_eq_left (by linarith : lam - 2 ≤ 0),
-        min_eq_right (by linarith : lam - 3 ≤ lam - 2)]
-      rw [max_eq_left (by linarith : lam - 3 ≤ lam - 2)]
-      exact max_eq_right (by linarith)
-    rw [hmin, hmax]; ring
+    rw [h3, sec3_of_min2 (by linarith) (by linarith), min_eq_left (by linarith : lam - 2 ≤ 0)]
+    ring
   have hval0 : maxHyperplaneDist (exampleVCols 0) (projTorusMk ![lam, lam, 0]) ≤ 1 := by
     rw [h0]
-    set m := min lam (min (lam - 1) (-1))
     rcases le_total lam 0 with hle0 | hge0
-    · have hm : m = lam - 1 :=
-        le_antisymm ((min_le_right _ _).trans (min_le_left _ _))
-          (le_min (by linarith) (le_min le_rfl (by linarith)))
-      have hmax : max (min (lam - 1) (-1)) (max (min lam (-1)) (min lam (lam - 1))) =
-          min lam (-1) := by
-        rw [min_eq_left (by linarith : lam - 1 ≤ -1), min_eq_right (by linarith : lam - 1 ≤ lam)]
-        rw [max_eq_left (le_min (by linarith) (by linarith))]
-        exact max_eq_right (le_min (by linarith) (by linarith))
-      rw [hm, hmax]
-      linarith [min_le_left lam (-1)]
-    · have hm : m = -1 :=
-        le_antisymm ((min_le_right _ _).trans (min_le_right _ _))
-          (le_min (by linarith) (le_min (by linarith) le_rfl))
-      have hmax : max (min (lam - 1) (-1)) (max (min lam (-1)) (min lam (lam - 1))) =
-          max (lam - 1) (-1) := by
-        rw [min_eq_right (by linarith : -1 ≤ lam), min_eq_right (by linarith : lam - 1 ≤ lam)]
-        rcases le_total (lam - 1) (-1) with h1' | h1'
-        · rw [min_eq_left h1', max_eq_right h1', max_eq_left h1', max_eq_right h1']
-        · rw [min_eq_right h1', max_eq_left h1', max_eq_right h1']
-          exact max_eq_right h1'
-      rw [hm, hmax]
-      linarith [max_le (by linarith : lam - 1 ≤ 0) (by linarith : (-1 : ℝ) ≤ 0)]
+    · rw [sec3_of_min2 (by linarith) (by linarith)]; linarith [min_le_left lam (-1)]
+    · rw [sec3_of_min3 (by linarith) (by linarith)]; linarith [min_le_right lam (lam - 1)]
   have hval1 : maxHyperplaneDist (exampleVCols 1) (projTorusMk ![lam, lam, 0]) ≤ 1 := by
     rw [h1]
-    set m := min (lam - 1) (min lam (-1))
     rcases le_total lam 0 with hle0 | hge0
-    · have hm : m = lam - 1 := min_eq_left (le_min (by linarith) (by linarith))
-      have hmax : max (min lam (-1)) (max (min (lam - 1) (-1)) (min (lam - 1) lam)) =
-          min lam (-1) := by
-        rw [min_eq_left (by linarith : lam - 1 ≤ -1), min_eq_left (by linarith : lam - 1 ≤ lam)]
-        rw [max_eq_left (by linarith : lam - 1 ≤ lam - 1)]
-        exact max_eq_left (le_min (by linarith) (by linarith))
-      rw [hm, hmax]
-      linarith [min_le_left lam (-1)]
-    · have hm : m = -1 :=
-        le_antisymm ((min_le_right _ _).trans (min_le_right _ _))
-          (le_min (by linarith) (le_min (by linarith) le_rfl))
-      have hmax : max (min lam (-1)) (max (min (lam - 1) (-1)) (min (lam - 1) lam)) =
-          max (lam - 1) (-1) := by
-        rw [min_eq_right (by linarith : -1 ≤ lam), min_eq_left (by linarith : lam - 1 ≤ lam)]
-        rcases le_total (lam - 1) (-1) with h1' | h1'
-        · rw [min_eq_left h1', max_eq_right h1', max_self, max_eq_left h1']
-        · rw [min_eq_right h1', max_eq_left h1', max_eq_right h1']
-          exact max_eq_right h1'
-      rw [hm, hmax]
-      linarith [max_le (by linarith : lam - 1 ≤ 0) (by linarith : (-1 : ℝ) ≤ 0)]
+    · rw [sec3_of_min1 (by linarith) (by linarith)]; linarith [min_le_left lam (-1)]
+    · rw [sec3_of_min3 (by linarith) (by linarith)]; linarith [min_le_left (lam - 1) lam]
   have hobj1 : tropLinearRegObj exampleVCols (projTorusMk ![lam, lam, 0]) = 1 := by
     rw [tropLinearRegObj_def]
-    refine le_antisymm (Finset.sup'_le Finset.univ_nonempty _ fun i _ ↦ ?_) ?_
-    · fin_cases i
-      · exact hval0
-      · exact hval1
-      · exact hval2.le
-      · exact hval3.le
-    · exact hval2.symm.trans_le
-        (Finset.le_sup' (fun i ↦ maxHyperplaneDist (exampleVCols i) _)
-          (Finset.mem_univ (2 : Fin 4)))
+    refine le_antisymm (Finset.sup'_le Finset.univ_nonempty _ fun i _ ↦ ?_)
+      (hval2.symm.trans_le
+        (Finset.le_sup' (f := fun i ↦ maxHyperplaneDist (exampleVCols i) _)
+          (Finset.mem_univ (2 : Fin 4))))
+    fin_cases i <;> [exact hval0; exact hval1; exact hval2.le; exact hval3.le]
   exact ⟨fun z _ ↦ hobj1.le.trans (hlinreg_lb z), hobj1⟩
+
+private lemma exampleV_pca_val_zero :
+    tropPCAObj exampleVCols (projTorusMk ![0, 0, 0]) = 2 := by
+  rw [tropPCAObj_def, Fin.sum_univ_four]
+  obtain ⟨h0, h1, h2, h3⟩ := exampleV_linreg_formula 0 0
+  rw [h0, h1, h2, h3]
+  norm_num
+
+private lemma exampleV_swap_dists (a b : ℝ) :
+    maxHyperplaneDist (exampleVCols 0) (projTorusMk ![b, a, 0]) =
+      maxHyperplaneDist (exampleVCols 1) (projTorusMk ![a, b, 0]) ∧
+    maxHyperplaneDist (exampleVCols 1) (projTorusMk ![b, a, 0]) =
+      maxHyperplaneDist (exampleVCols 0) (projTorusMk ![a, b, 0]) ∧
+    maxHyperplaneDist (exampleVCols 2) (projTorusMk ![b, a, 0]) =
+      maxHyperplaneDist (exampleVCols 3) (projTorusMk ![a, b, 0]) ∧
+    maxHyperplaneDist (exampleVCols 3) (projTorusMk ![b, a, 0]) =
+      maxHyperplaneDist (exampleVCols 2) (projTorusMk ![a, b, 0]) := by
+  obtain ⟨h0, h1, h2, h3⟩ := exampleV_sec3_formulas a b
+  obtain ⟨h0', h1', h2', h3'⟩ := exampleV_sec3_formulas b a
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · rw [h0', h1, sec3_swap12]
+  · rw [h1', h0, sec3_swap12]
+  · rw [h2', h3, sec3_swap12]
+  · rw [h3', h2, sec3_swap12]
+
+private lemma exampleV_pca_ge_of_le (a b : ℝ) (hab : a ≤ b) :
+    2 ≤ tropPCAObj exampleVCols (projTorusMk ![a, b, 0]) ∧
+      (tropPCAObj exampleVCols (projTorusMk ![a, b, 0]) = 2 → a = 0 ∧ b = 0) := by
+  have hd0_nn : 0 ≤ maxHyperplaneDist (exampleVCols 0) (projTorusMk ![a, b, 0]) :=
+    maxHyperplaneDist_nonneg _ _
+  have hd1_nn : 0 ≤ maxHyperplaneDist (exampleVCols 1) (projTorusMk ![a, b, 0]) :=
+    maxHyperplaneDist_nonneg _ _
+  have hd2_nn : 0 ≤ maxHyperplaneDist (exampleVCols 2) (projTorusMk ![a, b, 0]) :=
+    maxHyperplaneDist_nonneg _ _
+  have hd3_nn : 0 ≤ maxHyperplaneDist (exampleVCols 3) (projTorusMk ![a, b, 0]) :=
+    maxHyperplaneDist_nonneg _ _
+  obtain ⟨h0, h1, h2, h3⟩ := exampleV_sec3_formulas a b
+  have hsum : tropPCAObj exampleVCols (projTorusMk ![a, b, 0]) =
+      maxHyperplaneDist (exampleVCols 0) (projTorusMk ![a, b, 0]) +
+      maxHyperplaneDist (exampleVCols 1) (projTorusMk ![a, b, 0]) +
+      maxHyperplaneDist (exampleVCols 2) (projTorusMk ![a, b, 0]) +
+      maxHyperplaneDist (exampleVCols 3) (projTorusMk ![a, b, 0]) := by
+    rw [tropPCAObj_def, Fin.sum_univ_four]
+  rcases le_or_gt b 0 with hb0 | hb0
+  · have hd2_val : maxHyperplaneDist (exampleVCols 2) (projTorusMk ![a, b, 0]) = b - a + 1 := by
+      rw [h2, sec3_of_min1 (by linarith) (by linarith), min_eq_left (by linarith : b - 2 ≤ 0)]
+      ring
+    rcases le_or_gt (b - a) 1 with hba1 | hba1
+    · have hd3_val : maxHyperplaneDist (exampleVCols 3) (projTorusMk ![a, b, 0]) = a - b + 1 := by
+        rw [h3, sec3_of_min2 (by linarith) (by linarith), min_eq_left (by linarith : a - 2 ≤ 0)]
+        ring
+      have hd1_val : maxHyperplaneDist (exampleVCols 1) (projTorusMk ![a, b, 0]) =
+          min b (-1) - (a - 1) := by
+        rw [h1, sec3_of_min1 (by linarith) (by linarith)]
+      rcases le_or_gt b (-1) with hb1 | hb1
+      · have hd1_ge : 1 ≤ maxHyperplaneDist (exampleVCols 1) (projTorusMk ![a, b, 0]) := by
+          rw [hd1_val, min_eq_left hb1]; linarith
+        exact ⟨by linarith, fun h ↦ by linarith⟩
+      · have hd1_eq : maxHyperplaneDist (exampleVCols 1) (projTorusMk ![a, b, 0]) = -a := by
+          rw [hd1_val, min_eq_right hb1.le]; ring
+        refine ⟨by linarith, fun heq ↦ ?_⟩
+        have ha0 : a = 0 := by linarith
+        exact ⟨ha0, by linarith⟩
+    · have hd3_val : maxHyperplaneDist (exampleVCols 3) (projTorusMk ![a, b, 0]) = b - a - 1 := by
+        rw [h3, sec3_of_min1 (by linarith) (by linarith), min_eq_left (by linarith : b - 3 ≤ 0)]
+        ring
+      exact ⟨by linarith, fun h ↦ by linarith⟩
+  · rcases le_or_gt b 2 with hb2 | hb2
+    · have hd2_val : maxHyperplaneDist (exampleVCols 2) (projTorusMk ![a, b, 0]) = b - a + 1 := by
+        rw [h2, sec3_of_min1 (by linarith) (by linarith), min_eq_left (by linarith : b - 2 ≤ 0)]
+        ring
+      rcases le_or_gt (b - a) 1 with hba1 | hba1
+      · have hd3_val : maxHyperplaneDist (exampleVCols 3) (projTorusMk ![a, b, 0]) = a - b + 1 := by
+          rw [h3, sec3_of_min2 (by linarith) (by linarith), min_eq_left (by linarith : a - 2 ≤ 0)]
+          ring
+        rcases le_or_gt a (-1) with ha1 | ha1
+        · have hd1_val : maxHyperplaneDist (exampleVCols 1) (projTorusMk ![a, b, 0]) = -a := by
+            rw [h1, sec3_of_min1 (by linarith) (by linarith),
+              min_eq_right (by linarith : -1 ≤ b)]; ring
+          exact ⟨by linarith, fun h ↦ by linarith⟩
+        · have hd0_gt : 0 < maxHyperplaneDist (exampleVCols 0) (projTorusMk ![a, b, 0]) := by
+            rw [h0, sec3_of_min3 (by linarith) (by linarith)]
+            rcases le_total a (b - 1) with hab' | hab'
+            · rw [min_eq_left hab']; linarith
+            · rw [min_eq_right hab']; linarith
+          exact ⟨by linarith, fun h ↦ by linarith⟩
+      · exact ⟨by linarith, fun h ↦ by linarith⟩
+    · rcases le_or_gt a 2 with ha2 | ha2
+      · have hd2_val : maxHyperplaneDist (exampleVCols 2) (projTorusMk ![a, b, 0]) = 3 - a := by
+          rw [h2, sec3_of_min1 (by linarith) (by linarith), min_eq_right (by linarith : 0 ≤ b - 2)]
+          ring
+        rcases le_or_gt a (-1) with ha1 | ha1
+        · exact ⟨by linarith, fun h ↦ by linarith⟩
+        · have hd02_gt : 2 < maxHyperplaneDist (exampleVCols 0) (projTorusMk ![a, b, 0]) +
+              maxHyperplaneDist (exampleVCols 2) (projTorusMk ![a, b, 0]) := by
+            rw [h0, sec3_of_min3 (by linarith) (by linarith), hd2_val]
+            rcases le_total a (b - 1) with hab' | hab'
+            · rw [min_eq_left hab']; linarith
+            · rw [min_eq_right hab']; linarith
+          exact ⟨by linarith, fun h ↦ by linarith⟩
+      · have hd0_gt : 2 < maxHyperplaneDist (exampleVCols 0) (projTorusMk ![a, b, 0]) := by
+          rw [h0, sec3_of_min3 (by linarith) (by linarith)]
+          rcases le_total a (b - 1) with hab' | hab'
+          · rw [min_eq_left hab']; linarith
+          · rw [min_eq_right hab']; linarith
+        exact ⟨by linarith, fun h ↦ by linarith⟩
+
+private lemma exampleV_pca :
+    let pMedian : ProjTorus (Fin 3) := projTorusMk ![0, 0, 0]
+    IsMinOn (tropPCAObj exampleVCols) Set.univ pMedian ∧
+      tropPCAObj exampleVCols pMedian = 2 ∧
+      ∀ x, IsMinOn (tropPCAObj exampleVCols) Set.univ x → x = pMedian := by
+  have hsymm : ∀ a b : ℝ, tropPCAObj exampleVCols (projTorusMk ![b, a, 0]) =
+      tropPCAObj exampleVCols (projTorusMk ![a, b, 0]) := fun a b ↦ by
+    obtain ⟨s0, s1, s2, s3⟩ := exampleV_swap_dists a b
+    rw [tropPCAObj_def, tropPCAObj_def, Fin.sum_univ_four, Fin.sum_univ_four, s0, s1, s2, s3]
+    ring
+  have hge : ∀ a b : ℝ, 2 ≤ tropPCAObj exampleVCols (projTorusMk ![a, b, 0]) ∧
+      (tropPCAObj exampleVCols (projTorusMk ![a, b, 0]) = 2 → a = 0 ∧ b = 0) := by
+    intro a b
+    rcases le_total a b with hab | hba
+    · exact exampleV_pca_ge_of_le a b hab
+    · obtain ⟨h1, h2⟩ := exampleV_pca_ge_of_le b a hba
+      rw [hsymm] at h1 h2
+      exact ⟨h1, fun h ↦ (h2 h).symm⟩
+  refine ⟨fun x _ ↦ ?_, exampleV_pca_val_zero, fun x hx ↦ ?_⟩
+  · obtain ⟨a, b, rfl⟩ := projTorusMk_fin3_eq_last_zero x
+    exact exampleV_pca_val_zero.le.trans (hge a b).1
+  · obtain ⟨a, b, rfl⟩ := projTorusMk_fin3_eq_last_zero x
+    have hle : tropPCAObj exampleVCols (projTorusMk ![a, b, 0]) ≤ 2 :=
+      exampleV_pca_val_zero ▸ hx (Set.mem_univ _)
+    obtain ⟨rfl, rfl⟩ := (hge a b).2 (le_antisymm hle (hge a b).1)
+    rfl
+
+private lemma exampleV_linreg_le_one_of_le {a b : ℝ} (hab : a ≤ b)
+    (hle : tropLinearRegObj exampleVCols (projTorusMk ![a, b, 0]) ≤ 1) :
+    a = b ∧ a ≤ 1 := by
+  have hd0 : maxHyperplaneDist (exampleVCols 0) (projTorusMk ![a, b, 0]) ≤ 1 :=
+    (Finset.le_sup' (fun i ↦ maxHyperplaneDist (exampleVCols i) _)
+      (Finset.mem_univ (0 : Fin 4))).trans hle
+  have hd2 : maxHyperplaneDist (exampleVCols 2) (projTorusMk ![a, b, 0]) ≤ 1 :=
+    (Finset.le_sup' (fun i ↦ maxHyperplaneDist (exampleVCols i) _)
+      (Finset.mem_univ (2 : Fin 4))).trans hle
+  obtain ⟨h0, _, h2, _⟩ := exampleV_sec3_formulas a b
+  rcases le_or_gt b 2 with hb2 | hb2
+  · rw [h2, sec3_of_min1 (by linarith) (by linarith),
+      min_eq_left (by linarith : b - 2 ≤ 0)] at hd2
+    have hab_eq : a = b := by linarith
+    subst hab_eq
+    refine ⟨rfl, ?_⟩
+    by_contra! ha1
+    rw [h0, sec3_of_min3 (by linarith) (by linarith),
+      min_eq_right (by linarith : a - 1 ≤ a)] at hd0
+    linarith
+  · exfalso
+    rcases le_or_gt a 2 with ha2 | ha2
+    · rw [h2, sec3_of_min1 (by linarith) (by linarith),
+        min_eq_right (by linarith : 0 ≤ b - 2)] at hd2
+      have ha_eq : a = 2 := by linarith
+      subst ha_eq
+      rw [h0, sec3_of_min3 (by linarith) (by linarith)] at hd0
+      rcases le_total (2 : ℝ) (b - 1) with h2b | h2b
+      · rw [min_eq_left h2b] at hd0; linarith
+      · rw [min_eq_right h2b] at hd0; linarith
+    · rw [h0, sec3_of_min3 (by linarith) (by linarith)] at hd0
+      rcases le_total a (b - 1) with hab' | hab'
+      · rw [min_eq_left hab'] at hd0; linarith
+      · rw [min_eq_right hab'] at hd0; linarith
+
+private lemma exampleV_linreg_iff (x : ProjTorus (Fin 3)) :
+    IsMinOn (tropLinearRegObj exampleVCols) Set.univ x ↔
+      ∃ lam : ℝ, lam ≤ 1 ∧ x = projTorusMk ![lam, lam, 0] := by
+  constructor
+  · intro hx
+    have hle : tropLinearRegObj exampleVCols x ≤ 1 :=
+      (exampleV_linreg_ray 0 (by norm_num)).2 ▸ hx (Set.mem_univ _)
+    obtain ⟨a, b, rfl⟩ := projTorusMk_fin3_eq_last_zero x
+    have hsymm : tropLinearRegObj exampleVCols (projTorusMk ![b, a, 0]) =
+        tropLinearRegObj exampleVCols (projTorusMk ![a, b, 0]) := by
+      obtain ⟨s0, s1, s2, s3⟩ := exampleV_swap_dists a b
+      rw [tropLinearRegObj_def, tropLinearRegObj_def]
+      refine le_antisymm (Finset.sup'_le Finset.univ_nonempty _ fun i _ ↦ ?_)
+        (Finset.sup'_le Finset.univ_nonempty _ fun i _ ↦ ?_)
+      · fin_cases i
+        · exact s0 ▸ Finset.le_sup' (fun j ↦ maxHyperplaneDist (exampleVCols j) _) (by simp)
+        · exact s1 ▸ Finset.le_sup' (fun j ↦ maxHyperplaneDist (exampleVCols j) _) (by simp)
+        · exact s2 ▸ Finset.le_sup' (fun j ↦ maxHyperplaneDist (exampleVCols j) _) (by simp)
+        · exact s3 ▸ Finset.le_sup' (fun j ↦ maxHyperplaneDist (exampleVCols j) _) (by simp)
+      · fin_cases i
+        · exact s1 ▸ Finset.le_sup' (fun j ↦ maxHyperplaneDist (exampleVCols j) _) (by simp)
+        · exact s0 ▸ Finset.le_sup' (fun j ↦ maxHyperplaneDist (exampleVCols j) _) (by simp)
+        · exact s3 ▸ Finset.le_sup' (fun j ↦ maxHyperplaneDist (exampleVCols j) _) (by simp)
+        · exact s2 ▸ Finset.le_sup' (fun j ↦ maxHyperplaneDist (exampleVCols j) _) (by simp)
+    rcases le_total a b with hab | hba
+    · obtain ⟨rfl, ha1⟩ := exampleV_linreg_le_one_of_le hab hle
+      exact ⟨a, ha1, rfl⟩
+    · obtain ⟨rfl, hb1⟩ := exampleV_linreg_le_one_of_le hba (hsymm.symm ▸ hle)
+      exact ⟨b, hb1, rfl⟩
+  · rintro ⟨lam, hlam, rfl⟩
+    exact (exampleV_linreg_ray lam hlam).1
 
 /-- Verification of all optimal locations for the concrete `3 × 4` matrix `V` in
 `main.tex` lines 1013–1028 and `tropical_locations.tex`. -/
@@ -1331,13 +1472,18 @@ theorem exampleV_locations_verified :
           tropFermatWeberObj exampleVCols q = 8) ∧
     (IsMinOn (weightedSimplexFWObj 1 1 exampleVCols) Set.univ pMedian ∧
       weightedSimplexFWObj 1 1 exampleVCols pMedian = 10) ∧
+    (IsMinOn (tropPCAObj exampleVCols) Set.univ pMedian ∧
+      tropPCAObj exampleVCols pMedian = 2 ∧
+      ∀ x, IsMinOn (tropPCAObj exampleVCols) Set.univ x → x = pMedian) ∧
     ((∀ lam : ℝ, lam ≤ 1 →
         IsMinOn (tropLinearRegObj exampleVCols) Set.univ (projTorusMk ![lam, lam, 0]) ∧
         tropLinearRegObj exampleVCols (projTorusMk ![lam, lam, 0]) = 1) ∧
+      (∀ x, IsMinOn (tropLinearRegObj exampleVCols) Set.univ x ↔
+        ∃ lam : ℝ, lam ≤ 1 ∧ x = projTorusMk ![lam, lam, 0]) ∧
       projTorusMk ![-1, -1, 0] ∉ H) :=
   ⟨exampleV_hull_hex.1, exampleV_hull_hex.2.1, exampleV_hull_hex.2.2,
-    exampleV_center, exampleV_frechet, exampleV_fw_hex, exampleV_median,
-    ⟨exampleV_linreg_ray, exampleV_outside⟩⟩
+    exampleV_center, exampleV_frechet, exampleV_fw_hex, exampleV_median, exampleV_pca,
+    ⟨exampleV_linreg_ray, exampleV_linreg_iff, exampleV_outside⟩⟩
 
 end Examples
 

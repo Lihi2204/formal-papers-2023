@@ -37,13 +37,13 @@ Formalization of Sections 5.1–5.3 of `arXiv:2301.11678v2`:
 
 ## Main declarations
 
-- `Papers.«arxiv-2301.11678».hosuSeq`, `Papers.«arxiv-2301.11678».errorTensor`.
-- `Papers.«arxiv-2301.11678».polynomial_finite_step_convergence`.
-- `Papers.«arxiv-2301.11678».opNorm_errorTensor_le`,
-  `Papers.«arxiv-2301.11678».frobNorm_sq_hosuRecursive_sub_eq`.
-- `Papers.«arxiv-2301.11678».hosuSeq_comp_toEuclideanLin`,
-  `Papers.«arxiv-2301.11678».convergence_of_uniformlyLinearlyIndependent`,
-  `Papers.«arxiv-2301.11678».convergence_psb_of_uniformlyLinearlyIndependent`.
+- `Papers.arxiv_2301_11678.hosuSeq`, `Papers.arxiv_2301_11678.errorTensor`.
+- `Papers.arxiv_2301_11678.polynomial_finite_step_convergence`.
+- `Papers.arxiv_2301_11678.opNorm_errorTensor_le`,
+  `Papers.arxiv_2301_11678.frobNorm_sq_hosuRecursive_sub_eq`.
+- `Papers.arxiv_2301_11678.hosuSeq_comp_toEuclideanLin`,
+  `Papers.arxiv_2301_11678.convergence_of_uniformlyLinearlyIndependent`,
+  `Papers.arxiv_2301_11678.convergence_psb_of_uniformlyLinearlyIndependent`.
 
 ## Source correspondence
 

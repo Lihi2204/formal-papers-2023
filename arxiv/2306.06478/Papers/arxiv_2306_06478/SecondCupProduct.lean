@@ -451,7 +451,7 @@ end
 
 /-! ### 2. Iterated relative cup product and vanishing for MV-admissible families -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -466,7 +466,7 @@ universe u v
 
 /-- Iterated Mayer-Vietoris surjectivity predicate along the left-associated binary join tower of
 a finite family of maps `α : ∀ i : Fin (n + 1), U i → X`. -/
-def HasIterMayerVietorisSurj {X : Type v} :
+@[expose] def HasIterMayerVietorisSurj {X : Type v} :
     ∀ {n : ℕ} {U : Fin (n + 1) → Type u} [∀ i, DiffeologicalSpace (U i)],
       (∀ i, U i → X) → Prop
   | 0, _, _, _ => True
@@ -489,7 +489,7 @@ theorem hasIterMayerVietorisSurj_two_iff {X : Type v} {U : Fin 2 → Type u}
 
 /-- Iterated left-associated second relative cup product of `n + 1` relative classes under
 `HasIterMayerVietorisSurj α`, landing in `SecondRelCohomology` of `iterJoinMap α`. -/
-def iterSecondRelCup {X : Type v} [DiffeologicalSpace X] :
+@[expose] def iterSecondRelCup {X : Type v} [DiffeologicalSpace X] :
     ∀ {n : ℕ} {U : Fin (n + 1) → Type u} [∀ i, DiffeologicalSpace (U i)]
       {α : ∀ i, U i → X} (hα : ∀ i, DSmooth (α i)),
       HasIterMayerVietorisSurj α → {deg : Fin (n + 1) → ℕ} →

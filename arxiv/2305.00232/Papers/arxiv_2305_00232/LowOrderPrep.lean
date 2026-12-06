@@ -68,15 +68,16 @@ Formalization of the elementary scale functions and asymptotic estimates used fo
 
 `HKP_arxiv.tex` (`arXiv:2305.00232v1`, Section 7.3):
 
-* `\label{eq:phi-def}`, `\label{eq:chi-def}` — `lowOrderPhi`, `lowOrderChiPos`,
+* Eqs. (26)--(27) (`HKP_arxiv.tex:1160-1166`) — `lowOrderPhi`, `lowOrderChiPos`,
   `lowOrderChiNeg`.
-* `\label{it:low_oder_prep_a}` — `strictMonoOn_lowOrderChiPos`, `tendsto_lowOrderChiPos_zero`,
-  `tendsto_lowOrderChiPos_one`, `strictMonoOn_lowOrderPhi`, `tendsto_lowOrderPhi_zero`.
-* `\label{it:low_oder_prep_b}` — `strictMonoOn_lowOrderChiNeg`, `tendsto_lowOrderChiNeg_zero`,
-  `antitoneOn_lowOrderPhi_mul_rpow_neg`.
-* `\label{it:low_oder_prep_c}` — `lowOrderChiPosInv`, `lowOrderChiPosInv_spec`,
+* Section 7.3, item (a) (`HKP_arxiv.tex:1178-1180`) — `strictMonoOn_lowOrderChiPos`,
+  `tendsto_lowOrderChiPos_zero`, `tendsto_lowOrderChiPos_one`, `strictMonoOn_lowOrderPhi`,
+  `tendsto_lowOrderPhi_zero`.
+* Section 7.3, item (b) (`HKP_arxiv.tex:1183-1186`) — `strictMonoOn_lowOrderChiNeg`,
+  `tendsto_lowOrderChiNeg_zero`, `antitoneOn_lowOrderPhi_mul_rpow_neg`.
+* Section 7.3, item (c) (`HKP_arxiv.tex:1189-1206`) — `lowOrderChiPosInv`, `lowOrderChiPosInv_spec`,
   `tendsto_lowOrderChiPosInv_div`, `exists_bounds_lowOrderChiPosInv`.
-* `\label{it:low_oder_prep_d}` — `tendsto_lowOrderPhi_comp_lowOrderChiPos_div`,
+* Section 7.3, item (d) (`HKP_arxiv.tex:1209-1220`) — `tendsto_lowOrderPhi_comp_lowOrderChiPos_div`,
   `tendsto_lowOrderPhi_comp_lowOrderChiNeg_div`,
   `not_tendsto_lowOrderPhi_comp_lowOrderChiPos_div_mul`,
   `not_tendsto_lowOrderPhi_comp_lowOrderChiNeg_div_mul`,
@@ -84,7 +85,8 @@ Formalization of the elementary scale functions and asymptotic estimates used fo
   `exists_lowOrderPhi_comp_lowOrderChiNeg_rpow_le`,
   `exists_lowOrderPhi_comp_mul_lowOrderChiPos_rpow_le`,
   `exists_lowOrderPhi_comp_mul_lowOrderChiNeg_rpow_le`.
-* `\label{it:low_oder_prep_e}` — `tendsto_lowOrderPhi_mul_div`, `exists_bounds_lowOrderPhi_mul`.
+* Section 7.3, item (e) (`HKP_arxiv.tex:1225-1237`) — `tendsto_lowOrderPhi_mul_div`,
+  `exists_bounds_lowOrderPhi_mul`.
 
 ## Formalization Notes
 

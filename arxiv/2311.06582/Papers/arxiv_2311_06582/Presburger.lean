@@ -17,7 +17,6 @@ public import CslibFrontier.Computability.Machines.Turing.MultiTape.Encodings.Un
 public import CslibFrontier.Computability.Machines.Turing.MultiTape.PolyTime
 public import CslibFrontier.Foundations.Data.List.DotProduct
 public import Mathlib.Algebra.Polynomial.Eval.Defs
-public import Papers.arxiv_2311_06582.IntegerBounds
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.Lists
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.BitString
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Fold
@@ -34,6 +33,7 @@ import Mathlib.Data.List.GetD
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2311_06582.IntegerBounds
 
 /-!
 # Quantifier-free linear integer arithmetic, semilinear normal form, and star elimination
@@ -86,6 +86,9 @@ structure LinearIneq where
     have hp := (encPair (encList encIntBin) encIntBin).injective h
     exact LinearIneq.ext (congrArg Prod.fst hp) (congrArg Prod.snd hp)⟩
 
+theorem encLinearIneq_apply (a : LinearIneq) :
+    encLinearIneq a = encPair (encList encIntBin) encIntBin (a.coeffs, a.rhs) := rfl
+
 /-- Computable evaluation of a linear inequality on a list of natural-number values
 (missing coordinates default to `0`). -/
 @[expose] def LinearIneq.eval (a : LinearIneq) (v : List ℕ) : Bool :=
@@ -96,7 +99,8 @@ structure LinearIneq where
   (∑ j : Fin d, a.coeffs.getD j.1 0 * (x j : ℤ)) ≤ a.rhs
 
 theorem LinearIneq.holds_iff_sum_le {d : ℕ} (a : LinearIneq) (x : Fin d → ℕ) :
-    a.Holds x ↔ (∑ j : Fin d, a.coeffs.getD j.1 0 * (x j : ℤ)) ≤ a.rhs := Iff.rfl
+    a.Holds x ↔ (∑ j : Fin d, a.coeffs.getD j.1 0 * (x j : ℤ)) ≤ a.rhs := by
+  cases a; exact Iff.rfl
 
 /-- Exact integer negation of a linear inequality: `¬ (c · x ≤ b)` iff `(-c) · x ≤ -b - 1`. -/
 @[expose] def LinearIneq.neg (a : LinearIneq) : LinearIneq :=
@@ -148,7 +152,8 @@ private lemma dotProduct_ofFn_eq_sum {d : ℕ} (c : List ℤ) (x : Fin d → ℕ
 
 theorem LinearIneq.eval_ofFn_iff {d : ℕ} (a : LinearIneq) (x : Fin d → ℕ) :
     a.eval (List.ofFn x) = true ↔ a.Holds x := by
-  simp only [LinearIneq.eval, LinearIneq.Holds, decide_eq_true_eq, dotProduct_ofFn_eq_sum]
+  simp only [LinearIneq.eval, LinearIneq.Holds, decide_eq_true_eq,
+    dotProduct_ofFn_eq_sum a.coeffs x]
 
 theorem LinearIneq.neg_holds_iff {d : ℕ} (a : LinearIneq) (x : Fin d → ℕ) :
     a.neg.Holds x ↔ ¬ a.Holds x := by
@@ -242,7 +247,7 @@ inductive QFLIAFormula where
 @[simp] theorem QFLIAFormula.holds_tt {d : ℕ} (x : Fin d → ℕ) : QFLIAFormula.tt.Holds x := trivial
 @[simp] theorem QFLIAFormula.holds_ff {d : ℕ} (x : Fin d → ℕ) : ¬ QFLIAFormula.ff.Holds x := id
 @[simp] theorem QFLIAFormula.holds_atom {d : ℕ} (a : LinearIneq) (x : Fin d → ℕ) :
-    (QFLIAFormula.atom a).Holds x ↔ a.Holds x := Iff.rfl
+    (QFLIAFormula.atom a).Holds x ↔ a.Holds x := by cases a; exact Iff.rfl
 @[simp] theorem QFLIAFormula.holds_not {d : ℕ} (ψ : QFLIAFormula) (x : Fin d → ℕ) :
     (QFLIAFormula.not ψ).Holds x ↔ ¬ ψ.Holds x := Iff.rfl
 theorem QFLIAFormula.holds_and {d : ℕ} (ψ₁ ψ₂ : QFLIAFormula) (x : Fin d → ℕ) :
@@ -280,6 +285,8 @@ inductive QFLIAToken where
   | .or => (4, ⟨[], 0⟩)
   | .atom a => (5, a)
 
+theorem tokenToPair_atom (a : LinearIneq) : tokenToPair (.atom a) = (5, a) := rfl
+
 theorem tokenToPair_injective : Function.Injective tokenToPair := by
   intro t₁ t₂ h
   cases t₁ <;> cases t₂ <;> simp only [tokenToPair, Prod.mk.injEq] at h <;>
@@ -289,6 +296,9 @@ theorem tokenToPair_injective : Function.Injective tokenToPair := by
 @[expose] def encQFLIAToken : QFLIAToken ↪ List Bool :=
   ⟨fun t => encPair encUnary encLinearIneq (tokenToPair t), fun _ _ h =>
     tokenToPair_injective ((encPair encUnary encLinearIneq).injective h)⟩
+
+theorem encQFLIAToken_apply (t : QFLIAToken) :
+    encQFLIAToken t = encPair encUnary encLinearIneq (tokenToPair t) := rfl
 
 /-- Prefix (Polish) token serialization of a `QFLIAFormula`. -/
 @[expose] def QFLIAFormula.toPN : QFLIAFormula → List QFLIAToken
@@ -368,6 +378,9 @@ theorem QFLIAFormula.toRPN_injective : Function.Injective QFLIAFormula.toRPN := 
 @[expose] def encQFLIA : QFLIAFormula ↪ List Bool :=
   ⟨fun φ => encList encQFLIAToken φ.toRPN, fun _ _ h =>
     QFLIAFormula.toRPN_injective ((encList encQFLIAToken).injective h)⟩
+
+theorem encQFLIA_apply (φ : QFLIAFormula) :
+    encQFLIA φ = encList encQFLIAToken φ.toRPN := rfl
 
 private def evalRPNStep (v : List ℕ) (stk : List Bool) (tok : QFLIAToken) : List Bool :=
   match tok with

@@ -8,12 +8,12 @@ warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifica
 statements and proofs translated and formalized in Lean 4; no endorsement by the original author is
 implied. See README.md. -/
 
-public import Papers.arxiv_2311_04065.Comparison
 public import Papers.arxiv_2311_04065.DeformedODE
 public import Papers.arxiv_2311_04065.ExactSolutions
 public import Papers.arxiv_2311_04065.Residue
 public import Papers.arxiv_2311_04065.Transcendental
 public import Papers.arxiv_2311_04065.UpperEnvelope
+import Papers.arxiv_2311_04065.Comparison
 import TauCeti.Analysis.SpecialFunctions.Artanh
 
 /-!
@@ -35,18 +35,16 @@ Formalization of Section 5.1 of Halic (`arXiv:2311.04065`):
 
 ## Source correspondence
 
-* `heat-arxiv.tex`, Section 5.1:
-  `\label{sssct:global-min}`,
-  `\label{sssct:part-min}`.
+* `heat-arxiv.tex`, Section 5.1: Section 5.1.1, Section 5.1.2.
 
 ## Formalization Notes
 
-* Proposition 5.1 (`\label{prop:global-min}`, line 1143) is stated for all `b > 0, t ∈ (0, 1)`,
+* Proposition 5.1 (`heat-arxiv.tex`, line 1143) is stated for all `b > 0, t ∈ (0, 1)`,
   whereas the hyperbolic lower parameter construction `cTildeMinus` requires
   `1 < (3 / 2) * √2 * bTildeMinus B t` (which holds whenever `1 ≤ B` by
   `one_lt_lambdaMinus_of_one_le_B`, and fails for small `B > 0` by
   `exists_small_B_lambdaMinus_le_one`).
-* Proposition 5.2 (`\label{prop:partial-}`, lines 1182–1191) omits explicit parameter bounds on
+* Proposition 5.2 (`heat-arxiv.tex`, lines 1182–1191) omits explicit parameter bounds on
   `B` and `t`: `epsPartialMinus t = epsTildePlus t` exceeds `1` when `t > 2 / 3` (witnessed by
   `one_lt_epsPartialMinus_witness`), and `cPartialMinus` requires
   `1 < (3 / 2) * √2 * bPartialMinus B t` (implied by `1 ≤ B` via

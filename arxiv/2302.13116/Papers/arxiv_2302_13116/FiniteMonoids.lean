@@ -596,7 +596,8 @@ def evalOpt {α S : Type*} [Semigroup S] (f : α → S) : List α → Option S
     | some s => some (f a * s)
 
 @[simp]
-theorem evalOpt_nil {α S : Type*} [Semigroup S] (f : α → S) : evalOpt f [] = none := by rfl
+theorem evalOpt_nil {α S : Type*} [Semigroup S] (f : α → S) :
+    evalOpt f (List.nil : List α) = (none : Option S) := by rfl
 
 theorem evalOpt_cons {α S : Type*} [Semigroup S] (f : α → S) (a : α) (w : List α) :
     evalOpt f (a :: w) =

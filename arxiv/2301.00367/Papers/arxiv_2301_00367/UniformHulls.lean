@@ -111,6 +111,12 @@ for every `d : ι`, `dist_d (f i) p` is eventually bounded by a natural number f
 def IsUniformFinitePoint (f : I → X) : Prop :=
   ∀ d : ι, ∃ p : X, ∃ n : ℕ, ∀ᶠ i in (U : Filter I), @dist X (Δ d).toDist (f i) p < (n : ℝ)
 
+lemma isUniformFinitePoint_iff (f : I → X) :
+    IsUniformFinitePoint U Δ f ↔
+      ∀ d : ι, ∃ p : X, ∃ n : ℕ,
+        ∀ᶠ i in (U : Filter I), @dist X (Δ d).toDist (f i) p < (n : ℝ) := by
+  rfl
+
 lemma isUniformFinitePoint_const (x : X) : IsUniformFinitePoint U Δ (fun _ ↦ x) :=
   fun d ↦ ⟨x, 1, Eventually.of_forall fun _ ↦ by
     simp only [@dist_self X (Δ d) x]
@@ -203,6 +209,12 @@ def uniformHullRel (f g : UniformFiniteSeq U Δ) : Prop :=
   ∀ d : ι, ∀ n : ℕ, 0 < n →
     ∀ᶠ i in (U : Filter I), @dist X (Δ d).toDist (f.1 i) (g.1 i) < 1 / (n : ℝ)
 
+lemma uniformHullRel_def (f g : UniformFiniteSeq U Δ) :
+    uniformHullRel U Δ f g =
+      ∀ d : ι, ∀ n : ℕ, 0 < n →
+        ∀ᶠ i in (U : Filter I), @dist X (Δ d).toDist (f.1 i) (g.1 i) < 1 / (n : ℝ) := by
+  rfl
+
 lemma uniformHullRel_iff_forall_preDist_eq_zero {f g : UniformFiniteSeq U Δ} :
     uniformHullRel U Δ f g ↔ ∀ d : ι, uniformHullPreDist U Δ d f g = 0 := by
   refine ⟨fun h d ↦ le_antisymm ?_ (uniformHullPreDist_nonneg U Δ d f g), fun h d n hn ↦ ?_⟩
@@ -231,6 +243,10 @@ lemma equivalence_uniformHullRel : Equivalence (uniformHullRel U Δ) where
 def uniformHullSetoid (U : Ultrafilter I) (Δ : ι → PseudoMetricSpace X) :
     Setoid (UniformFiniteSeq U Δ) :=
   ⟨uniformHullRel U Δ, equivalence_uniformHullRel U Δ⟩
+
+lemma uniformHullSetoid_iff {f g : UniformFiniteSeq U Δ} :
+    (uniformHullSetoid U Δ).r f g ↔ uniformHullRel U Δ f g := by
+  rfl
 
 /-- Uniform nonstandard hull `\widehat{M} = B / E` of `(X, Δ)` along `U`. -/
 @[expose] def UniformNonstandardHull (U : Ultrafilter I) (Δ : ι → PseudoMetricSpace X) :

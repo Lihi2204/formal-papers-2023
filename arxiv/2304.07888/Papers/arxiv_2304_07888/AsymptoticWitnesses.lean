@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wenxiong Chen, Lingwei Ma, "Gibbons'
-   conjecture for entire solutions of master equations", arXiv:2304.07888,
+   conjecture for entire solutions of master equations", arXiv:2304.07888 (v1),
    https://arxiv.org/abs/2304.07888, DOI: https://doi.org/10.1142/s0219199724500305. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -36,7 +36,7 @@ import Mathlib.Topology.MetricSpace.UniformConvergence
 
 This module establishes two complementary collections of explicit witnesses for the Gibbons
 conjecture for the fractional heat master equation `(∂_t - Δ)^s u = f(t, u)` in
-`arXiv:2304.07888`, formalized under standard Lean axioms:
+`arXiv:2304.07888v1`, formalized under standard Lean axioms:
 
 1. **Canonical entire `s = 1 / 2` solution witness (`gibbonsWitnessU`, `gibbonsWitnessF`)**:
    the stationary one-dimensional profile `u(x, t) = (2 / π) arctan(x_n)` in arbitrary dimension
@@ -46,7 +46,7 @@ conjecture for the fractional heat master equation `(∂_t - Δ)^s u = f(t, u)` 
    uniformly equicontinuous, tail-nonincreasing nonlinearity `f(t, u) = (1 / π) sin(π u)`.
 2. **Counterexamples to Section 4 Step 2 without uniform-in-`t` equicontinuity/boundedness**:
    explicit genuine-carrier witnesses refuting the unguarded compactness and continuity assertions
-   in Step 2 of Section 4 (`\eqref{Main6}`, `\eqref{Main10}`, `\eqref{Main13}`, `\eqref{Main16}`):
+   in Step 2 of Section 4 (Eq. (5.7), Eq. (5.11), Eq. (5.14), Eq. (5.17)):
    * `unboundedTimeF` (`not_tendsto_f_sub_of_continuous_tailNonincreasing`): `f(t, u) =
      (1 + t^2)(u - u^3)` is continuous and tail-nonincreasing yet violates `f(t_k, a_k) -
      f(t_k, b_k) → 0` when `a_k - b_k → 0` and `t_k → +∞`.
@@ -63,28 +63,28 @@ conjecture for the fractional heat master equation `(∂_t - Δ)^s u = f(t, u)` 
 
 ## Main declarations
 
-* `Papers.«arxiv-2304.07888».gibbonsWitnessU`, `Papers.«arxiv-2304.07888».gibbonsWitnessF`,
-  `Papers.«arxiv-2304.07888».contDiff_gibbonsWitnessU`,
-  `Papers.«arxiv-2304.07888».abs_gibbonsWitnessU_le_one`,
-  `Papers.«arxiv-2304.07888».tendstoUniformlyLastCoord_gibbonsWitnessU`,
-  `Papers.«arxiv-2304.07888».strictMono_lastCoord_gibbonsWitnessU`,
-  `Papers.«arxiv-2304.07888».gibbonsWitnessU_eq_splitCoords_zero`,
-  `Papers.«arxiv-2304.07888».uniformEquicontinuousOn_gibbonsWitnessF`,
-  `Papers.«arxiv-2304.07888».isTailNonincreasing_gibbonsWitnessF`,
-  `Papers.«arxiv-2304.07888».masterOperator_gibbonsWitnessU`.
-* `Papers.«arxiv-2304.07888».unboundedTimeF`,
-  `Papers.«arxiv-2304.07888».not_tendsto_f_sub_of_continuous_tailNonincreasing`.
-* `Papers.«arxiv-2304.07888».fastTimeU`,
-  `Papers.«arxiv-2304.07888».not_strict_sup_neg_of_tendstoUniformlyLastCoord`,
-  `Papers.«arxiv-2304.07888».not_arzela_ascoli_subseq_of_tendstoUniformlyLastCoord`.
-* `Papers.«arxiv-2304.07888».periodicSpikeU`,
-  `Papers.«arxiv-2304.07888».not_uniform_lam_continuity_on_slab_times_univ`.
+* `Papers.arxiv_2304_07888.gibbonsWitnessU`, `Papers.arxiv_2304_07888.gibbonsWitnessF`,
+  `Papers.arxiv_2304_07888.contDiff_gibbonsWitnessU`,
+  `Papers.arxiv_2304_07888.abs_gibbonsWitnessU_le_one`,
+  `Papers.arxiv_2304_07888.tendstoUniformlyLastCoord_gibbonsWitnessU`,
+  `Papers.arxiv_2304_07888.strictMono_lastCoord_gibbonsWitnessU`,
+  `Papers.arxiv_2304_07888.gibbonsWitnessU_eq_splitCoords_zero`,
+  `Papers.arxiv_2304_07888.uniformEquicontinuousOn_gibbonsWitnessF`,
+  `Papers.arxiv_2304_07888.isTailNonincreasing_gibbonsWitnessF`,
+  `Papers.arxiv_2304_07888.masterOperator_gibbonsWitnessU`.
+* `Papers.arxiv_2304_07888.unboundedTimeF`,
+  `Papers.arxiv_2304_07888.not_tendsto_f_sub_of_continuous_tailNonincreasing`.
+* `Papers.arxiv_2304_07888.fastTimeU`,
+  `Papers.arxiv_2304_07888.not_strict_sup_neg_of_tendstoUniformlyLastCoord`,
+  `Papers.arxiv_2304_07888.not_arzela_ascoli_subseq_of_tendstoUniformlyLastCoord`.
+* `Papers.arxiv_2304_07888.periodicSpikeU`,
+  `Papers.arxiv_2304_07888.not_uniform_lam_continuity_on_slab_times_univ`.
 
 ## Source correspondence
 
-* Theorem 1.1 (`\label{Mainresult}`): `main.tex:447-468`.
-* Section 4 Step 2 compactness and continuity steps (`\eqref{Main6}`, `\eqref{Main10}`,
-  `\eqref{Main13}`, `\eqref{Main16}`): `main.tex:1097-1280`.
+* Theorem 1.1: `main.tex:447-468`.
+* Section 4 Step 2 compactness and continuity steps (Eq. (5.7), Eq. (5.11), Eq. (5.14),
+  Eq. (5.17)): `main.tex:1097-1280`.
 
 ## Formalization notes
 
@@ -930,7 +930,7 @@ theorem isTailNonincreasing_unboundedTimeF :
       exact mul_nonneg (sub_nonneg.mpr huv) (by nlinarith)
     exact mul_le_mul_of_nonneg_left (sub_nonneg.mp hpoly) (by positivity)
 
-/-- Refutation of the `\eqref{Main10}` convergence step (`main.tex:1172-1174`) without
+/-- Refutation of the Eq. (5.11) convergence step (`main.tex:1172-1174`) without
 uniform-in-`t` equicontinuity of `f(t, ·)` on `[-1, 1]`. -/
 theorem not_tendsto_f_sub_of_continuous_tailNonincreasing :
     Continuous (fun p : ℝ × ℝ ↦ unboundedTimeF p.1 p.2) ∧
@@ -1047,7 +1047,7 @@ theorem vertSlideDiff_fastTimeU_neg {n : ℕ} [NeZero n] {lam : ℝ} (hlam : 0 <
   exact mul_lt_mul_of_pos_left
     (Real.arctan_lt_arctan_iff.mpr (by nlinarith)) (by positivity)
 
-/-- Refutation of the `\eqref{Main6}` strict slab supremum inequality (`main.tex:1109`) for
+/-- Refutation of the Eq. (5.7) strict slab supremum inequality (`main.tex:1109`) for
 `fastTimeU`, which satisfies all standing regularity, bound, and uniform asymptotic conditions
 together with `vertSlideDiff fastTimeU lam p < 0` everywhere. -/
 theorem not_strict_sup_neg_of_tendstoUniformlyLastCoord {n : ℕ} [NeZero n]
@@ -1116,7 +1116,7 @@ private theorem tendsto_fastTimeU_shift_subseq {n : ℕ} [NeZero n]
   rw [heq]
   exact tendsto_two_div_pi_mul_arctan_atTop.comp harg
 
-/-- Refutation of the `\eqref{Main13}` Arzelà–Ascoli subsequence compactness step
+/-- Refutation of the Eq. (5.14) Arzelà–Ascoli subsequence compactness step
 (`main.tex:1209`) for `fastTimeU` along the sequence `x_k = 0`, `t_k = k + 5`. -/
 theorem not_arzela_ascoli_subseq_of_tendstoUniformlyLastCoord {n : ℕ} [NeZero n]
     {a : ℝ} (ha : 0 < a) :
@@ -1368,7 +1368,7 @@ private theorem smoothTransition_slab_eq_one {y : ℝ} (hy : -4 ≤ y ∧ y ≤ 
   rw [Real.smoothTransition.one_of_one_le (by linarith),
     Real.smoothTransition.one_of_one_le (by linarith), mul_one]
 
-/-- Refutation of the `\eqref{Main16}` parameter-continuity step (`main.tex:1274`) on the
+/-- Refutation of the Eq. (5.17) parameter-continuity step (`main.tex:1274`) on the
 unbounded slab `{x | |x_n| ≤ 2} × ℝ` without uniform-in-`t` compactness. -/
 theorem not_uniform_lam_continuity_on_slab_times_univ {n : ℕ} [NeZero n] :
     ContDiff ℝ (⊤ : ℕ∞) (periodicSpikeU (n := n)) ∧

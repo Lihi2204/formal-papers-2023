@@ -28,7 +28,7 @@ This module formalizes Sections 2–4 of Bhaskar, Chandlee, and Jardine,
 - Headless schemes (`HeadlessBMRS`), multiheaded schemes (`MultiHeadBMRS`),
   and one-way subclasses (`IsPredBMRS`, `IsSuccBMRS`).
 - Order-preserving `m`-fold interpretations (`Interpretation`), well-definedness (`WellDefined`),
-  strictness (`Strict`), and induced string transductions (`transduction`, `def:transduction`).
+  strictness (`Strict`), and induced string transductions (`transduction`, Definition 10).
 - Reindexing of recursive function names (`reindex`) and syntactic left-right duality (`dual`).
 -/
 
@@ -144,7 +144,7 @@ inductive SortType : Type
   | bool
   deriving DecidableEq
 
-/-- Typed `α`-terms over a type `F` of recursive function names (Figure `fig:terms`). -/
+/-- Typed `α`-terms over a type `F` of recursive function names (Figure 1). -/
 inductive Term (α : Type*) (F : Type*) : SortType → Type _
   | var : Term α F .ind
   | pred : Term α F .ind → Term α F .ind
@@ -378,7 +378,7 @@ structure HeadlessBMRS (α : Type*) (F : Type*) where
 
 namespace HeadlessBMRS
 
-/-- Big-step operational semantics `s, x ⊢_p T → v` (Figure `fig:semantics`). -/
+/-- Big-step operational semantics `s, x ⊢_p T → v` (Figure 2). -/
 inductive Eval {α F : Type*} (p : HeadlessBMRS α F) (s : List α) :
     Fin s.length → {τ : SortType} → Term α F τ → Term.Value s τ → Prop
   | var (x : Fin s.length) :
@@ -887,7 +887,7 @@ noncomputable def emitBlock {α β F : Type*} {m : ℕ} (π : Interpretation α 
   (List.finRange m).filterMap (π.emitAt s q)
 
 /-- The transduction `⟦π⟧ : List β → List α` induced by an interpretation `π`
-(`def:transduction`). -/
+(Definition 10). -/
 noncomputable def transduction {α β F : Type*} {m : ℕ} (π : Interpretation α β m F)
     (s : List β) : List α :=
   (List.finRange s.length).flatMap (π.emitBlock s)
@@ -964,7 +964,7 @@ theorem length_transduction_le {α β F : Type*} {m : ℕ} (π : Interpretation 
 def lexPairs (n m : ℕ) : List (Fin n × Fin m) :=
   (List.finRange n).flatMap (fun q ↦ (List.finRange m).map (fun r ↦ (q, r)))
 
-/-- The active index pairs `J` of `π` on `s` in lexicographic order (`def:transduction`). -/
+/-- The active index pairs `J` of `π` on `s` in lexicographic order (Definition 10). -/
 noncomputable def activePairs {α β F : Type*} {m : ℕ} (π : Interpretation α β m F)
     (s : List β) : List (Fin s.length × Fin m) :=
   (lexPairs s.length m).filter (fun p ↦ (π.emitAt s p.1 p.2).isSome)
@@ -988,7 +988,7 @@ theorem length_transduction_eq_activePairs {α β F : Type*} {m : ℕ}
   | cons p ps ih =>
       cases h : π.emitAt s p.1 p.2 <;> simp [h, ih]
 
-/-- Exact character characterization of `def:transduction`: index `x` of `⟦π⟧(s)` carries `σ`
+/-- Exact character characterization of Definition 10: index `x` of `⟦π⟧(s)` carries `σ`
 iff the `x`-th lexicographic active pair `(q, r) ∈ J` satisfies `s, q ⊢ π(σ, r) → ⊤`. -/
 theorem transduction_getElem_eq_iff {α β F : Type*} {m : ℕ} {π : Interpretation α β m F}
     (hπ : π.WellDefined) (s : List β) (x : Fin (π.transduction s).length) (σ : α) :
@@ -1058,7 +1058,7 @@ theorem length_emitBlock_of_strict {α β F : Type*} {m : ℕ} {π : Interpretat
             exact congrArg Nat.succ (ih (fun r' hr' ↦ hl r' (List.mem_cons_of_mem _ hr')))
   rw [haux _ hsome, List.length_finRange]
 
-/-- Strict specialization of `def:transduction`: `|⟦π⟧(s)| = m * |s|`. -/
+/-- Strict specialization of Definition 10: `|⟦π⟧(s)| = m * |s|`. -/
 theorem length_transduction_of_strict {α β F : Type*} {m : ℕ} {π : Interpretation α β m F}
     (hπ : π.Strict) (s : List β) :
     (π.transduction s).length = m * s.length := by
@@ -1071,7 +1071,7 @@ theorem length_transduction_of_strict {α β F : Type*} {m : ℕ} {π : Interpre
     exact length_emitBlock_of_strict hπ s q
   rw [hmap, list_sum_map_const, List.length_finRange]
 
-/-- Strict specialization of `def:transduction`: for `x < m * |s|`, index `x` carries `σ` iff
+/-- Strict specialization of Definition 10: for `x < m * |s|`, index `x` carries `σ` iff
 `s, (x / m) ⊢ π(σ, x % m) → ⊤`. -/
 theorem transduction_getElem_of_strict {α β F : Type*} {m : ℕ} {π : Interpretation α β m F}
     (hπ : π.Strict) (s : List β) (x : Fin (π.transduction s).length) (σ : α) :

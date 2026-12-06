@@ -42,8 +42,9 @@ Section 2 of Gallardo and Rahavandrainy's paper *On Collatz Conjecture for binar
   `collatzOddSeq_natDegree_eq_of_ge`, `exists_collatzSeq_periodic`: convergence, eventual
   constancy of degrees and valuations, and pigeonhole periodicity of the Collatz sequence.
 * `collatzCirculantMatrix`, `det_collatzCirculantMatrix`, `det_collatzCirculantMatrix_ne_zero`,
-  `collatzOddSeq_eq_one_of_stationary`: the `t × t` circulant linear system over `(ZMod 2)[X]`,
-  its determinant `M ^ t + (1 + M) ^ t`, non-vanishing, and eventual stabilization at `1`.
+  `collatzOddSeq_eq_one_of_stationary`, `exists_collatzOddSeq_eq_one_stationary`: the `t × t`
+  circulant linear system over `(ZMod 2)[X]`, its determinant `M ^ t + (1 + M) ^ t`,
+  non-vanishing, and eventual stabilization at `1`.
 * `collatzStopIdx`, `collatzLength`, `collatzOddPrefix`, `collatzEvenPrefix`,
   `collatzLength_le_two_pow_pred`, `BinaryPolyCollatzConjecture`,
   `binaryPolyCollatzConjecture_holds`: stopping index and length API, finite distinct odd
@@ -63,7 +64,7 @@ Section 2 of Gallardo and Rahavandrainy's paper *On Collatz Conjecture for binar
   127--146): `exists_collatzDeg_limits` through `exists_collatzSeq_periodic` and
   `exists_collatzSeq_periodic_le_natDegree`.
 * Section 2, Proposition `lesAjodd=1` (`main.tex`, lines 147--165): `collatzCirculantMatrix`
-  through `collatzOddSeq_eq_one_of_stationary`.
+  through `exists_collatzOddSeq_eq_one_stationary`.
 
 ## Formalization notes
 
@@ -78,7 +79,7 @@ Section 2 of Gallardo and Rahavandrainy's paper *On Collatz Conjecture for binar
   `collatzLength 1 = 1`, and `collatzLength A ≤ 2 ^ (deg A - 1)` whenever `1 ≤ deg A`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2308_01181
 
@@ -97,7 +98,7 @@ noncomputable def polyDegSet (d : ℕ) : Finset (ZMod 2)[X] :=
 /-- Definitional unfolding lemma for `polyDegSet`. -/
 theorem polyDegSet_def (d : ℕ) :
     polyDegSet d = (Finset.univ : Finset (Fin d → ZMod 2)).image fun v =>
-      X ^ d + ∑ i : Fin d, C (v i) * X ^ (i : ℕ) :=
+      X ^ d + ∑ i : Fin d, C (v i) * X ^ (i : ℕ) := by
   rfl
 
 /-- The finite set of nonzero degree-`d` binary polynomials vanishing at `0`. -/
@@ -211,7 +212,7 @@ theorem mem_oddPolyDegSet_iff {d : ℕ} {S : (ZMod 2)[X]} :
     S ∈ oddPolyDegSet d ↔ S.natDegree = d ∧ IsOddPoly S := by
   rw [oddPolyDegSet, Finset.mem_inter, mem_polyDeg01_iff, mem_polyDeg11_iff, isOddPoly_def]
   refine ⟨fun ⟨⟨_, hd, h0⟩, ⟨_, _, h1⟩⟩ => ⟨hd, h0, h1⟩, fun ⟨hd, h0, h1⟩ => ?_⟩
-  have hodd : IsOddPoly S := ⟨h0, h1⟩
+  have hodd : IsOddPoly S := (isOddPoly_def S).2 ⟨h0, h1⟩
   have hS0 : S ≠ 0 := hodd.ne_zero
   exact ⟨⟨hS0, hd, h0⟩, ⟨hS0, hd, h1⟩⟩
 
@@ -620,7 +621,7 @@ noncomputable def collatzCirculantMatrix (t : ℕ) : Matrix (Fin t) (Fin t) (ZMo
 /-- Definitional unfolding lemma for `collatzCirculantMatrix`. -/
 theorem collatzCirculantMatrix_apply (t : ℕ) (i j : Fin t) :
     collatzCirculantMatrix t i j =
-      (if j = i then M else 0) + (if j.val = (i.val + 1) % t then 1 + M else 0) :=
+      (if j = i then M else 0) + (if j.val = (i.val + 1) % t then 1 + M else 0) := by
   rfl
 
 /-- Applying `collatzCirculantMatrix t` to a vector `v` gives
@@ -807,47 +808,105 @@ theorem eq_const_one_of_collatzCirculantMatrix_mulVec_eq_one {t : ℕ} (ht : 1 �
   exact det_collatzCirculantMatrix_ne_zero ht
     (Matrix.det_eq_zero_of_mulVec_eq_zero_of_mem_nonZeroDivisors hw (i := i) hmem)
 
-/-- For `A ≠ 0`, the Collatz sequences stabilize at `A_{2k+1} = 1` and `A_{2k} = 1 + M`
-from some index `m ≥ 1` onward. -/
-theorem collatzOddSeq_eq_one_of_stationary {A : (ZMod 2)[X]} (hA : A ≠ 0) :
-    ∃ m ≥ 1, ∀ k ≥ m, collatzOddSeq A k = 1 ∧ collatzEvenSeq A k = 1 + M := by
-  obtain ⟨m, hm, _, t, ht, _, hstat, _, hodd_per⟩ := exists_collatzSeq_periodic hA
-  let v : Fin t → (ZMod 2)[X] := fun i => collatzOddSeq A (m + i.val)
+/-- Proposition `lesAjodd=1` (`main.tex`, lines 147--149): for any `A ≠ 0` and any stationary
+index `m` (with `p₁`, `p₂` as in Corollary `stationnaire`), `p₁ = 0`, `p₂ = 2`,
+`A_{2k+1} = 1` and `A_{2k} = 1 + M` for all `k ≥ m`, and the period is `t = 1`. -/
+theorem collatzOddSeq_eq_one_of_stationary {A : (ZMod 2)[X]} (hA : A ≠ 0)
+    {m p₁ p₂ : ℕ}
+    (hstat : ∀ k ≥ m,
+      collatzDeg A (2 * k + 1) = p₁ ∧
+      collatzDeg A (2 * k) = p₂ ∧
+      collatzValX A k = 1 ∧
+      collatzValXAddOne A k = 1) :
+    p₁ = 0 ∧ p₂ = 2 ∧
+      (∀ k ≥ m, collatzOddSeq A k = 1 ∧ collatzEvenSeq A k = 1 + M) ∧
+      (collatzEvenSeq A (m + 1) = collatzEvenSeq A m ∧
+        collatzOddSeq A (m + 1) = collatzOddSeq A m) := by
+  let N := (oddPolyDegSet p₁).card
+  let f : ℕ → (ZMod 2)[X] := fun r => collatzOddSeq A (m + r)
+  have hmaps : Set.MapsTo f ↑(Finset.range (N + 1)) ↑(oddPolyDegSet p₁) := by
+    intro r _
+    rw [Finset.mem_coe, mem_oddPolyDegSet_iff]
+    refine ⟨?_, isOddPoly_collatzOddSeq hA (m + r)⟩
+    rw [← collatzDeg_two_mul_add_one]
+    exact (hstat (m + r) (by omega)).1
+  have hcard : (oddPolyDegSet p₁).card < (Finset.range (N + 1)).card := by
+    rw [Finset.card_range]
+    omega
+  obtain ⟨i, hi, j, hj, hne, heq⟩ :=
+    Finset.exists_ne_map_eq_of_card_lt_of_maps_to hcard hmaps
+  rw [Finset.mem_range] at hi hj
+  have hex_per : ∃ m₀ t : ℕ, m ≤ m₀ ∧ 1 ≤ t ∧
+      collatzOddSeq A (m₀ + t) = collatzOddSeq A m₀ := by
+    rcases lt_or_gt_of_ne hne with hij | hji
+    · refine ⟨m + i, j - i, by omega, by omega, ?_⟩
+      simpa [f, show m + i + (j - i) = m + j by omega] using heq.symm
+    · refine ⟨m + j, i - j, by omega, by omega, ?_⟩
+      simpa [f, show m + j + (i - j) = m + i by omega] using heq
+  obtain ⟨m₀, t, hm₀, ht, hodd_per⟩ := hex_per
+  let v : Fin t → (ZMod 2)[X] := fun i => collatzOddSeq A (m₀ + i.val)
   have hsys : collatzCirculantMatrix t *ᵥ v = fun _ => 1 := by
     funext i
     rw [collatzCirculantMatrix_mulVec_apply ht]
-    have hstep : M * collatzOddSeq A (m + i.val) +
-        (1 + M) * collatzOddSeq A (m + i.val + 1) = 1 := by
-      have heven₁ : collatzEvenSeq A (m + i.val + 1) = 1 + M * collatzOddSeq A (m + i.val) :=
-        collatzEvenSeq_succ A (m + i.val)
-      have heven₂ : collatzEvenSeq A (m + i.val + 1) =
-          (1 + M) * collatzOddSeq A (m + i.val + 1) := by
-        have hfac := collatzEvenSeq_eq_X_pow_mul A (m + i.val + 1)
-        have hvx := (hstat (m + i.val + 1) (by omega)).2.1
-        have hvx1 := (hstat (m + i.val + 1) (by omega)).2.2
+    have hstep : M * collatzOddSeq A (m₀ + i.val) +
+        (1 + M) * collatzOddSeq A (m₀ + i.val + 1) = 1 := by
+      have heven₁ : collatzEvenSeq A (m₀ + i.val + 1) =
+          1 + M * collatzOddSeq A (m₀ + i.val) :=
+        collatzEvenSeq_succ A (m₀ + i.val)
+      have heven₂ : collatzEvenSeq A (m₀ + i.val + 1) =
+          (1 + M) * collatzOddSeq A (m₀ + i.val + 1) := by
+        have hfac := collatzEvenSeq_eq_X_pow_mul A (m₀ + i.val + 1)
+        have hvx := (hstat (m₀ + i.val + 1) (by omega)).2.2.1
+        have hvx1 := (hstat (m₀ + i.val + 1) (by omega)).2.2.2
         rw [hvx, hvx1, pow_one, pow_one, ← one_add_M] at hfac
         exact hfac
       rw [heven₁] at heven₂
       calc
-        M * collatzOddSeq A (m + i.val) + (1 + M) * collatzOddSeq A (m + i.val + 1)
-          = M * collatzOddSeq A (m + i.val) + (1 + M * collatzOddSeq A (m + i.val)) := by
+        M * collatzOddSeq A (m₀ + i.val) + (1 + M) * collatzOddSeq A (m₀ + i.val + 1)
+          = M * collatzOddSeq A (m₀ + i.val) + (1 + M * collatzOddSeq A (m₀ + i.val)) := by
             rw [← heven₂]
-        _ = (M * collatzOddSeq A (m + i.val) + M * collatzOddSeq A (m + i.val)) + 1 := by ring
+        _ = (M * collatzOddSeq A (m₀ + i.val) + M * collatzOddSeq A (m₀ + i.val)) + 1 := by ring
         _ = 1 := by rw [char_two_add_self, zero_add]
     have hwrap : v ⟨(i.val + 1) % t, Nat.mod_lt _ (by omega)⟩ =
-        collatzOddSeq A (m + i.val + 1) := by
+        collatzOddSeq A (m₀ + i.val + 1) := by
       rcases Nat.lt_or_ge (i.val + 1) t with hlt | hge
       · simp [v, Nat.mod_eq_of_lt hlt, add_assoc]
       · have heq_t : i.val + 1 = t := by omega
         simp [v, heq_t, Nat.mod_self, add_assoc, hodd_per]
     simpa only [v, hwrap] using hstep
   have hv1 := eq_const_one_of_collatzCirculantMatrix_mulVec_eq_one ht hsys
-  have hm1 : collatzOddSeq A m = 1 := by
+  have hm₁ : collatzOddSeq A m₀ = 1 := by
     have h := congr_fun hv1 ⟨0, by omega⟩
     simpa [v] using h
-  refine ⟨m + 1, by omega, fun k hk => ?_⟩
-  exact ⟨collatzOddSeq_eq_one_of_le hm1 (by omega),
-    collatzEvenSeq_eq_one_add_M_of_lt hm1 (by omega)⟩
+  have hp₁ : p₁ = 0 := by
+    rw [← (hstat m₀ hm₀).1, collatzDeg_two_mul_add_one, hm₁, natDegree_one]
+  have hp₂ : p₂ = 2 := by
+    rw [← (hstat m le_rfl).2.1, collatzDeg_even_eq_add_vals, (hstat m le_rfl).1,
+      (hstat m le_rfl).2.2.1, (hstat m le_rfl).2.2.2, hp₁]
+  have hconst : ∀ k ≥ m, collatzOddSeq A k = 1 ∧ collatzEvenSeq A k = 1 + M := by
+    intro k hk
+    have hk_odd : collatzOddSeq A k = 1 := by
+      have hmem : collatzOddSeq A k ∈ oddPolyDegSet 0 := by
+        rw [mem_oddPolyDegSet_iff, ← collatzDeg_two_mul_add_one, ← hp₁]
+        exact ⟨(hstat k hk).1, isOddPoly_collatzOddSeq hA k⟩
+      rw [oddPolyDegSet_zero, Finset.mem_singleton] at hmem
+      exact hmem
+    have hk_even : collatzEvenSeq A k = 1 + M := by
+      have hev := collatzEvenSeq_eq_X_pow_mul A k
+      rw [(hstat k hk).2.2.1, (hstat k hk).2.2.2, hk_odd, pow_one, pow_one, mul_one,
+        ← one_add_M] at hev
+      exact hev
+    exact ⟨hk_odd, hk_even⟩
+  exact ⟨hp₁, hp₂, hconst,
+    (hconst (m + 1) (by omega)).2.trans (hconst m le_rfl).2.symm,
+    (hconst (m + 1) (by omega)).1.trans (hconst m le_rfl).1.symm⟩
+
+/-- Existential form of `collatzOddSeq_eq_one_of_stationary`: for `A ≠ 0`, the Collatz sequences
+stabilize at `A_{2k+1} = 1` and `A_{2k} = 1 + M` from some index `m ≥ 1` onward. -/
+theorem exists_collatzOddSeq_eq_one_stationary {A : (ZMod 2)[X]} (hA : A ≠ 0) :
+    ∃ m ≥ 1, ∀ k ≥ m, collatzOddSeq A k = 1 ∧ collatzEvenSeq A k = 1 + M := by
+  obtain ⟨m, hm, _, _, _, hstat⟩ := exists_stationary_collatzDeg hA
+  exact ⟨m, hm, (collatzOddSeq_eq_one_of_stationary hA hstat).2.2.1⟩
 
 /-- When `1 ≤ A.natDegree`, the stabilized Collatz sequences admit a positive period `t` bounded
 by `A.natDegree`. -/
@@ -856,7 +915,7 @@ theorem exists_collatzSeq_periodic_le_natDegree {A : (ZMod 2)[X]} (hA : A ≠ 0)
     ∃ m ≥ 1, ∃ t : ℕ, 1 ≤ t ∧ t ≤ A.natDegree ∧
       collatzEvenSeq A (m + t) = collatzEvenSeq A m ∧
       collatzOddSeq A (m + t) = collatzOddSeq A m := by
-  obtain ⟨m, hm, hstat⟩ := collatzOddSeq_eq_one_of_stationary hA
+  obtain ⟨m, hm, hstat⟩ := exists_collatzOddSeq_eq_one_stationary hA
   refine ⟨m, hm, 1, le_rfl, hdeg, ?_, ?_⟩
   · rw [(hstat (m + 1) (by omega)).2, (hstat m le_rfl).2]
   · rw [(hstat (m + 1) (by omega)).1, (hstat m le_rfl).1]
@@ -864,14 +923,14 @@ theorem exists_collatzSeq_periodic_le_natDegree {A : (ZMod 2)[X]} (hA : A ≠ 0)
 /-- For `A ≠ 0`, the odd Collatz degrees `d_{2k+1}` converge to `0`. -/
 theorem collatzDeg_odd_tendsto_zero {A : (ZMod 2)[X]} (hA : A ≠ 0) :
     Filter.Tendsto (fun k => collatzDeg A (2 * k + 1)) Filter.atTop (nhds 0) := by
-  obtain ⟨m, _, hstat⟩ := collatzOddSeq_eq_one_of_stationary hA
+  obtain ⟨m, _, hstat⟩ := exists_collatzOddSeq_eq_one_stationary hA
   refine tendsto_atTop_of_eventually_const (i₀ := m) fun k hk => ?_
   rw [collatzDeg_two_mul_add_one, (hstat k hk).1, natDegree_one]
 
 /-- For `A ≠ 0`, the even Collatz degrees `d_{2k}` converge to `2`. -/
 theorem collatzDeg_even_tendsto_two {A : (ZMod 2)[X]} (hA : A ≠ 0) :
     Filter.Tendsto (fun k => collatzDeg A (2 * k)) Filter.atTop (nhds 2) := by
-  obtain ⟨m, _, hstat⟩ := collatzOddSeq_eq_one_of_stationary hA
+  obtain ⟨m, _, hstat⟩ := exists_collatzOddSeq_eq_one_stationary hA
   refine tendsto_atTop_of_eventually_const (i₀ := m) fun k hk => ?_
   rw [collatzDeg_two_mul, (hstat k hk).2, natDegree_one_add_M]
 
@@ -884,7 +943,7 @@ section StoppingLengthAndConjecture
 /-- For every `A ≠ 0`, `collatzOddSeq A` eventually reaches `1`. -/
 theorem exists_collatzOddSeq_eq_one {A : (ZMod 2)[X]} (hA : A ≠ 0) :
     ∃ m : ℕ, collatzOddSeq A m = 1 := by
-  obtain ⟨m, _, hm⟩ := collatzOddSeq_eq_one_of_stationary hA
+  obtain ⟨m, _, hm⟩ := exists_collatzOddSeq_eq_one_stationary hA
   exact ⟨m, (hm m le_rfl).1⟩
 
 /-- The least index `m : ℕ` at which `collatzOddSeq A m = 1` (defaulting to `0` when `A = 0`). -/
@@ -898,12 +957,12 @@ noncomputable def collatzLength (A : (ZMod 2)[X]) : ℕ :=
 
 /-- Definitional unfolding lemma for `collatzStopIdx`. -/
 theorem collatzStopIdx_def (A : (ZMod 2)[X]) :
-    collatzStopIdx A = if hA : A = 0 then 0 else Nat.find (exists_collatzOddSeq_eq_one hA) :=
+    collatzStopIdx A = if hA : A = 0 then 0 else Nat.find (exists_collatzOddSeq_eq_one hA) := by
   rfl
 
 /-- Definitional unfolding lemma for `collatzLength`. -/
 theorem collatzLength_def (A : (ZMod 2)[X]) :
-    collatzLength A = if A = 0 then 0 else collatzStopIdx A + 1 :=
+    collatzLength A = if A = 0 then 0 else collatzStopIdx A + 1 := by
   rfl
 
 /-- `collatzStopIdx 0 = 0`. -/
@@ -1177,12 +1236,12 @@ noncomputable def collatzEvenPrefix (A : (ZMod 2)[X]) : List (ZMod 2)[X] :=
 
 /-- Definitional unfolding lemma for `collatzOddPrefix`. -/
 theorem collatzOddPrefix_def (A : (ZMod 2)[X]) :
-    collatzOddPrefix A = List.ofFn fun i : Fin (collatzLength A) => collatzOddSeq A i :=
+    collatzOddPrefix A = List.ofFn fun i : Fin (collatzLength A) => collatzOddSeq A i := by
   rfl
 
 /-- Definitional unfolding lemma for `collatzEvenPrefix`. -/
 theorem collatzEvenPrefix_def (A : (ZMod 2)[X]) :
-    collatzEvenPrefix A = List.ofFn fun i : Fin (collatzLength A) => collatzEvenSeq A (i + 1) :=
+    collatzEvenPrefix A = List.ofFn fun i : Fin (collatzLength A) => collatzEvenSeq A (i + 1) := by
   rfl
 
 /-- The length of `collatzOddPrefix A` equals `collatzLength A`. -/

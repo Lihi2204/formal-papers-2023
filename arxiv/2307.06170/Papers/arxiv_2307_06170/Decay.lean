@@ -59,7 +59,7 @@ exponential decay theorem simultaneously.
 ## Source correspondence
 
 * `Bound-control_paper_F_2_.tex`:
-  * `\label{Theorem-1}`, `\label{27}`:
+  * `Theorem 1`, eqs. `(19)`–`(27)` (`ll. 308-352`):
     `beamDecayFactor_pos`, `beamDecayRate_pos`, `beamPenaltyUpper_pos`,
     `beamLyapunovFunctional_bounds`, `hasWeakLineDerivOn_beamLyapunovFunctional`,
     `absolutelyContinuousOnInterval_beamLyapunovFunctional`,
@@ -69,11 +69,12 @@ exponential decay theorem simultaneously.
     `beamLyapunovFunctional_le_exp_decay`, `beamTotalEnergy_le_exp_decay`,
     `beamTotalEnergy_le_exp_decay_stateEnergy`,
     `exists_penalty_beamTotalEnergy_le_exp_decay`.
-  * `\label{1a}`, `\label{4a}`: `beamLyapunovFunctional_bounds_cantilever`,
+  * Section 4.1, eqs. `(1a)`, `(4a)`, `(20a)` (`ll. 375-400`):
+    `beamLyapunovFunctional_bounds_cantilever`,
     `beamStateEnergy_free_cantilever`,
     `beamTotalEnergy_le_exp_decay_free_cantilever`.
-  * `\label{1b}` (Section 4.3, p. 9, l. 448): `beamTotalEnergy_le_exp_decay_damped_mast`.
-  * `\label{NE1}` (Section 5.2, ll. 547 & 566): `beamBetaZero_test_eq`,
+  * Section 4.3, eq. `(1b)` (`ll. 424-449`): `beamTotalEnergy_le_exp_decay_damped_mast`.
+  * Section 5.2, eq. `(NE1)` (`ll. 528-569`): `beamBetaZero_test_eq`,
     `beamBetaOne_test_eq`, `exists_testTrajectory_energy_aux_eq`,
     `exists_variableCoeff_regularWeakSolution_pos_energy`.
 

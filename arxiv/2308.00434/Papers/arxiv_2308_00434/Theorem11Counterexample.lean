@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Roberto Cominetti, Valerio Dose, Marco
-   Scarsini, "Monotonicity of Equilibria in Nonatomic Congestion Games", arXiv:2308.00434 (v1),
+   Scarsini, "Monotonicity of Equilibria in Nonatomic Congestion Games", arXiv:2308.00434 (v2),
    https://arxiv.org/abs/2308.00434, DOI: https://doi.org/10.1016/j.ejor.2024.01.050. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -14,10 +14,10 @@ module
 public import Papers.arxiv_2308_00434.ProductUnionExamples
 
 /-!
-# Example 5, Remarks 8–9, Section 6 Recognition Note, and Theorem 11 Counterexample
+# Example 21, Remarks 24 and 28, Section 6 Note, and Theorem 27 Counterexample
 
 This module completes Sections 5–6 of Roberto Cominetti, Valerio Dose, and Marco Scarsini,
-*"Monotonicity of Equilibria in Nonatomic Congestion Games"* (`arXiv:2308.00434v1`).
+*"Monotonicity of Equilibria in Nonatomic Congestion Games"* (`arXiv:2308.00434v2`).
 
 ## Main declarations
 
@@ -25,29 +25,32 @@ This module completes Sections 5–6 of Roberto Cominetti, Valerio Dose, and Mar
   (`_isCommonOD`, `_isSeriesParallelGraph`, `_hasFixedVertexSequence`,
   `_not_hasEdgeExchangeClosure`, `_not_hasMES`, `_not_isCarrierProductUnionGame`,
   `_not_gameEquiv_of_isProductUnionGame`, `braessGame_not_gameEquiv_of_isProductUnionGame`):
-  Example 5, Remark 9 clause 3, and non-product-union
+  Example 21, Remark 28 clause 3, and non-product-union
   impossibility results via `HasBraessTriple`.
 - `Papers.arxiv_2308_00434.braessGame_strategies_card`,
   `Papers.arxiv_2308_00434.bypassBraessCRG_strategies_card`,
   `Papers.arxiv_2308_00434.braessGame_not_gameEquiv_of_isTwoLinkSeriesGame`,
   `Papers.arxiv_2308_00434.bypassBraessCRG_not_gameEquiv_of_isTwoLinkSeriesGame`:
-  Remark 8 impossibility results via `IsTwoLinkSeriesGame.strategies_card_ne_three`.
+  Remark 24 impossibility results via `IsTwoLinkSeriesGame.strategies_card_ne_three`.
 - `Papers.arxiv_2308_00434.sec6SingletonGame`, `_isSingletonGame`, `_isProductUnionGame`,
   `Papers.arxiv_2308_00434.sec6SingletonGame_bypassCRG_not_hasEdgeExchangeClosure`:
-  Section 6 counterexample (`MonotonicityOfFlows20220709.tex`, lines 1700–1701) showing `bypassCRG`
+  Section 6 counterexample (`MonoFlows20240107.tex`, line 1835) showing `bypassCRG`
   does not preserve edge-exchange closure even for single-commodity singleton games.
 - `Papers.arxiv_2308_00434.thm11CounterexampleCRG` and its properties (`_isCommonOD`,
   `_isSeriesParallelGraph`, `_hasFixedVertexSequence`, `_hasEdgeExchangeClosure`,
   `_hasPathSplicingClosure`, `_not_gameEquiv_of_isProductUnionGame`):
   two-commodity common-OD series-parallel game on `chainSPGraph 1` satisfying conditions
-  (i)–(iii) of Theorem 11 while admitting no
+  (i)–(iii) of Theorem 27 while admitting no
   `GameEquiv` from any product-union congestion game.
 
-## Source correspondence & errata
+## Source correspondence
 
-- Section 5: Example 5, Remark 8, Remark 9 clause 3, Theorem 11.
-- Section 6, lines 1700–1701: `sec6SingletonGame` recognition note.
-- Erratum (Theorem 11, `MonotonicityOfFlows20220709.tex:1625`): the routing converse requires the
+- Section 5: Example 21, Remark 24, Remark 28 clause 3, Theorem 27.
+- Section 6, line 1835: `sec6SingletonGame` recognition note.
+
+## Formalization Notes
+
+- In Theorem 27 (`MonoFlows20240107.tex:1745–1779`), the routing converse requires the
   single-commodity restriction (`|H| = 1`); `thm11CounterexampleCRG` refutes the multi-commodity
   converse.
 -/
@@ -674,7 +677,7 @@ private theorem isProductUnionGame_not_hasCrossingPattern
         exact ih₂ (by omega) (by nlinarith) (by nlinarith)
           (product_crossing_reduce_right (by nlinarith) (by nlinarith) hc)
 
-/-! ### Part 1: Example 5, Remark 8 Link, and Remark 9 Clause 3 -/
+/-! ### Part 1: Example 21, Remark 24 Link, and Remark 28 Clause 3 -/
 
 /-- The common-OD series-parallel bypass representation of Braess' Wheatstone network. -/
 noncomputable abbrev bypassBraessCRG := bypassCRG braessGame
@@ -735,8 +738,8 @@ theorem bypassCRG_hasFixedVertexSequence {R H : Type*} [Fintype R] [DecidableEq 
     (G : CongestionGame R H) : (bypassCRG G).HasFixedVertexSequence := by
   rw [hasFixedVertexSequence_def]
   intro h p₁ hp₁ p₂ hp₂
-  have hw₁ := ((bypassCRG G).routes_isDirectedPath h p₁ hp₁).1
-  have hw₂ := ((bypassCRG G).routes_isDirectedPath h p₂ hp₂).1
+  have hw₁ := ((bypassCRG G).routes_isDirectedPath h p₁ hp₁).walk
+  have hw₂ := ((bypassCRG G).routes_isDirectedPath h p₂ hp₂).walk
   rw [bypassCRG_graph, bypassCRG_origin] at hw₁ hw₂ ⊢
   rw [bypassCRG_destination] at hw₁ hw₂
   exact walkVertices_chainSPGraph_eq_aux hw₁ rfl hw₂ rfl
@@ -773,7 +776,7 @@ private theorem bypassRoute_length_and_get {R : Type*} [Fintype R] [DecidableEq 
           ((Fintype.equivFin R r).castSucc, decide (r ∈ s)) := by
   have hp : bypassRoute s ∈ (bypassCRG G).routes () := by
     rw [bypassCRG_routes]; exact Finset.mem_image_of_mem _ hs
-  have hw := ((bypassCRG G).routes_isDirectedPath () (bypassRoute s) hp).1
+  have hw := ((bypassCRG G).routes_isDirectedPath () (bypassRoute s) hp).walk
   rw [bypassCRG_graph, bypassCRG_origin, bypassCRG_destination] at hw
   have hlg := chainSPGraph_walk_length_and_fst_aux hw rfl
   have hlen : (bypassRoute s).length = Fintype.card R + 1 := by simpa using hlg.1
@@ -919,7 +922,7 @@ private theorem braessGame_sum_eq (f : Unit → Finset (Fin 5) → ℝ) {r : ℝ
     ∑ s ∈ braessGame.strategies (), f () s = r := by
   have hs := hf.sum_eq (); rwa [braessDemand_apply] at hs
 
-/-- Remark 8: the single commodity of `braessGame` has exactly `3` feasible strategies. -/
+/-- Remark 24: the single commodity of `braessGame` has exactly `3` feasible strategies. -/
 theorem braessGame_strategies_card : (braessGame.strategies ()).card = 3 := by
   have hle3 : (braessGame.strategies ()).card ≤ 3 := by
     rw [braessGame_strategies]
@@ -1056,12 +1059,12 @@ private theorem not_hasEdgeExchangeClosure_of_strategies_card_three
   have pBC := hpar B (by rw [hS]; simp) C (by rw [hS]; simp) hBC
   omega
 
-/-- Remark 9 clause 3: `bypassBraessCRG` fails condition (iii) (`HasEdgeExchangeClosure`), since
+/-- Remark 28 clause 3: `bypassBraessCRG` fails condition (iii) (`HasEdgeExchangeClosure`), since
 the single-commodity game `braessGame` has `3` distinct feasible strategies. -/
 theorem bypassBraessCRG_not_hasEdgeExchangeClosure : ¬ bypassBraessCRG.HasEdgeExchangeClosure :=
   not_hasEdgeExchangeClosure_of_strategies_card_three braessGame_strategies_card
 
-/-- Example 5: the common-OD series-parallel bypass routing game `bypassBraessCRG.toCongestionGame`
+/-- Example 21: the common-OD series-parallel bypass routing game `bypassBraessCRG.toCongestionGame`
 admits no monotonic equilibrium selection (MES), since the bridge edge load drops from `1` at
 demand `1` to `0` at demand `2`. -/
 theorem bypassBraessCRG_not_hasMES : ¬ bypassBraessCRG.toCongestionGame.HasMES := by
@@ -1253,13 +1256,13 @@ theorem bypassBraessCRG_not_isCarrierProductUnionGame :
     ¬ IsCarrierProductUnionGame bypassBraessCRG.toCongestionGame :=
   fun hPU ↦ bypassBraessCRG_not_hasMES hPU.hasMES
 
-/-- Remark 8: the single commodity of `bypassBraessCRG.toCongestionGame` has `3` strategies. -/
+/-- Remark 24: the single commodity of `bypassBraessCRG.toCongestionGame` has `3` strategies. -/
 theorem bypassBraessCRG_strategies_card :
     (bypassBraessCRG.toCongestionGame.strategies ()).card = 3 := by
   rw [← Fintype.card_coe, ← Fintype.card_congr ((bypassCRGEquiv braessGame).strategyEquiv ()),
     Fintype.card_coe, braessGame_strategies_card]
 
-/-- Remark 8: no congestion game `G'` built from at-most-two-strategy singleton games via product
+/-- Remark 24: no congestion game `G'` built from at-most-two-strategy singleton games via product
 and union operations admits a `GameEquiv` from `braessGame`. -/
 theorem braessGame_not_gameEquiv_of_isTwoLinkSeriesGame
     {R' : Type u} {H' : Type v} [Fintype R'] [Fintype H'] [DecidableEq R']
@@ -1269,7 +1272,7 @@ theorem braessGame_not_gameEquiv_of_isTwoLinkSeriesGame
   rw [← Fintype.card_coe, ← Fintype.card_congr (e.strategyEquiv ()), Fintype.card_coe,
     braessGame_strategies_card]
 
-/-- Remark 8: no congestion game `G'` built from at-most-two-strategy singleton games via product
+/-- Remark 24: no congestion game `G'` built from at-most-two-strategy singleton games via product
 and union operations admits a `GameEquiv` from `bypassBraessCRG.toCongestionGame`. -/
 theorem bypassBraessCRG_not_gameEquiv_of_isTwoLinkSeriesGame
     {R' : Type u} {H' : Type v} [Fintype R'] [Fintype H'] [DecidableEq R']
@@ -1278,7 +1281,7 @@ theorem bypassBraessCRG_not_gameEquiv_of_isTwoLinkSeriesGame
   ⟨fun e ↦ (braessGame_not_gameEquiv_of_isTwoLinkSeriesGame h2).false
     ((bypassCRGEquiv braessGame).trans e)⟩
 
-/-! ### Part 2: Section 6 Recognition Counterexample (`tex` lines 1700–1701) -/
+/-! ### Part 2: Section 6 Recognition Counterexample (`MonoFlows20240107.tex:1835`) -/
 
 /-- Two-resource single-commodity singleton congestion game used in Section 6 to show that
 product-union structure and edge-exchange closure are not preserved by `bypassCRG`. -/
@@ -1289,6 +1292,10 @@ def sec6SingletonGame : CongestionGame (Fin 2) Unit where
   cost_nonneg _ _ hx := hx
   strategies _ := {{0}, {1}}
   strategies_nonempty _ := ⟨{0}, by simp⟩
+  strategy_nonempty _ s hs := by
+    rcases Finset.mem_insert.mp hs with rfl | hs
+    · exact Finset.singleton_nonempty _
+    · exact (Finset.mem_singleton.mp hs) ▸ Finset.singleton_nonempty _
 
 @[simp] theorem sec6SingletonGame_cost (r : Fin 2) (x : ℝ) :
     sec6SingletonGame.cost r x = x := by rfl
@@ -1323,9 +1330,9 @@ theorem sec6SingletonGame_bypassCRG_not_hasEdgeExchangeClosure :
   · exact (by decide : (1 : Fin 2) ∉ ({0} : Finset (Fin 2))) h1_in
   · exact (by decide : (0 : Fin 2) ∉ ({1} : Finset (Fin 2))) h0_in
 
-/-! ### Part 3: Theorem 11 Multi-Commodity Counterexample -/
+/-! ### Part 3: Theorem 27 Multi-Commodity Counterexample -/
 
-/-- Route sets for the two-commodity counterexample to the multi-commodity converse of Theorem 11
+/-- Route sets for the two-commodity counterexample to the multi-commodity converse of Theorem 27
 on `chainSPGraph 1`: commodity `0` uses `{[(0, false), (1, false)], [(0, true), (1, false)]}`
 and commodity `1` uses `{[(0, true), (1, false)], [(0, true), (1, true)]}`. -/
 def thm11CounterexampleRoutes (h : Fin 2) : Finset (List (Fin 2 × Bool)) :=
@@ -1346,13 +1353,19 @@ def thm11CounterexampleCRG : ConstrainedRoutingGame (Fin 3) (Fin 2 × Bool) (Fin
   routes := thm11CounterexampleRoutes
   routes_nonempty h := by fin_cases h <;> simp [thm11CounterexampleRoutes]
   routes_isDirectedPath h p hp := by
+    rw [isDirectedPath_def]
     fin_cases h <;>
       simp only [thm11CounterexampleRoutes, Finset.mem_insert, Finset.mem_singleton] at hp <;>
       rcases hp with rfl | rfl <;>
-      exact ⟨IsDirectedWalk.cons (v := 1) _ _ (by rw [chainSPGraph_src]; rfl)
+      refine ⟨IsDirectedWalk.cons (v := 1) _ _ (by rw [chainSPGraph_src]; rfl)
         (by rw [chainSPGraph_tgt]; rfl)
         (IsDirectedWalk.cons (v := 2) _ _ (by rw [chainSPGraph_src]; rfl)
-          (by rw [chainSPGraph_tgt]; rfl) (IsDirectedWalk.nil 2)), by decide⟩
+          (by rw [chainSPGraph_tgt]; rfl) (IsDirectedWalk.nil 2)), ?_⟩ <;>
+      simp [walkVertices_def, chainSPGraph_tgt]
+  routes_ne_nil h p hp := by
+    fin_cases h <;>
+      simp only [thm11CounterexampleRoutes, Finset.mem_insert, Finset.mem_singleton] at hp <;>
+      rcases hp with rfl | rfl <;> simp
   routes_toFinset_injOn h p₁ hp₁ p₂ hp₂ hfin := by
     fin_cases h <;>
       simp only [thm11CounterexampleRoutes, Finset.coe_insert, Finset.coe_singleton,
@@ -1376,23 +1389,23 @@ theorem thm11CounterexampleCRG_isCommonOD : thm11CounterexampleCRG.IsCommonOD 0 
   (thm11CounterexampleCRG.isCommonOD_def 0 2).mpr fun h ↦
     ⟨thm11CounterexampleCRG_origin h, thm11CounterexampleCRG_destination h⟩
 
-/-- Theorem 11 condition (i): `thm11CounterexampleCRG.graph` is series-parallel from `0` to `2`. -/
+/-- Theorem 27 condition (i): `thm11CounterexampleCRG.graph` is series-parallel from `0` to `2`. -/
 theorem thm11CounterexampleCRG_isSeriesParallelGraph :
     IsSeriesParallelGraph thm11CounterexampleCRG.graph 0 2 := by
   rw [thm11CounterexampleCRG_graph]; exact chainSPGraph_isSeriesParallelGraph 1
 
-/-- Theorem 11 condition (ii): every route in `thm11CounterexampleCRG` visits `[0, 1, 2]`. -/
+/-- Theorem 27 condition (ii): every route in `thm11CounterexampleCRG` visits `[0, 1, 2]`. -/
 theorem thm11CounterexampleCRG_hasFixedVertexSequence :
     thm11CounterexampleCRG.HasFixedVertexSequence := by
   rw [hasFixedVertexSequence_def]
   intro h p₁ hp₁ p₂ hp₂
-  have hw₁ := (thm11CounterexampleCRG.routes_isDirectedPath h p₁ hp₁).1
-  have hw₂ := (thm11CounterexampleCRG.routes_isDirectedPath h p₂ hp₂).1
+  have hw₁ := (thm11CounterexampleCRG.routes_isDirectedPath h p₁ hp₁).walk
+  have hw₂ := (thm11CounterexampleCRG.routes_isDirectedPath h p₂ hp₂).walk
   rw [thm11CounterexampleCRG_graph, thm11CounterexampleCRG_origin] at hw₁ hw₂ ⊢
   rw [thm11CounterexampleCRG_destination] at hw₁ hw₂
   exact walkVertices_chainSPGraph_eq_aux hw₁ rfl hw₂ rfl
 
-/-- Theorem 11 condition (iii): `thm11CounterexampleCRG` satisfies `HasEdgeExchangeClosure`. -/
+/-- Theorem 27 condition (iii): `thm11CounterexampleCRG` satisfies `HasEdgeExchangeClosure`. -/
 theorem thm11CounterexampleCRG_hasEdgeExchangeClosure :
     thm11CounterexampleCRG.HasEdgeExchangeClosure := by
   rw [hasEdgeExchangeClosure_def]
@@ -1406,7 +1419,7 @@ theorem thm11CounterexampleCRG_hasEdgeExchangeClosure :
     (simp only [chainSPGraph_src, chainSPGraph_tgt] at hsrc hdst
      first | decide | (exfalso; revert hsrc hdst; decide))
 
-/-- By Remark 10, `thm11CounterexampleCRG` also satisfies path-splicing closure. -/
+/-- By Remark 29, `thm11CounterexampleCRG` also satisfies path-splicing closure. -/
 theorem thm11CounterexampleCRG_hasPathSplicingClosure :
     thm11CounterexampleCRG.HasPathSplicingClosure :=
   (thm11CounterexampleCRG.hasPathSplicingClosure_iff_hasEdgeExchangeClosure
@@ -1455,8 +1468,8 @@ private theorem thm11CounterexampleCRG_hasCrossingPattern :
   · simp_rw [hloadB]; simp [b₀]
   · simp_rw [hloadB]; simp [b₀]
 
-/-- Theorem 11 multi-commodity counterexample: `thm11CounterexampleCRG` satisfies conditions
-(i)–(iii) of Theorem 11, yet no product-union congestion game `G'` admits a `GameEquiv` from
+/-- Theorem 27 multi-commodity counterexample: `thm11CounterexampleCRG` satisfies conditions
+(i)–(iii) of Theorem 27, yet no product-union congestion game `G'` admits a `GameEquiv` from
 `thm11CounterexampleCRG.toCongestionGame`. -/
 theorem thm11CounterexampleCRG_not_gameEquiv_of_isProductUnionGame
     {R' : Type u} {H' : Type v} [Fintype R'] [Fintype H'] [DecidableEq R']
@@ -1473,5 +1486,8 @@ theorem thm11CounterexampleCRG_not_gameEquiv_of_isProductUnionGame
       thm11Counterexample_strategies_eq.2]; decide
   exact isProductUnionGame_not_hasCrossingPattern hPU hHcard hS0 hS1
     (thm11CounterexampleCRG_hasCrossingPattern.map e)
+
+attribute [nolint defsWithUnderscore]
+  bypassBraessCRG sec6SingletonGame thm11CounterexampleRoutes thm11CounterexampleCRG
 
 end Papers.arxiv_2308_00434

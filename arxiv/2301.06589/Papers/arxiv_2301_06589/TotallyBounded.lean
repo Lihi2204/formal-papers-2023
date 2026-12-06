@@ -43,25 +43,34 @@ All results are proved under standard Lean axioms.
 
 ## Source correspondence
 
-- `\label{sec-precompact}`, `\label{sec-precompact-ssec1}`: `IsOpenBallNet`, `netDistInf`
-- `\label{sec-pl-tboun-theo1}`: `isometry_of_lipschitzWith_one_surjective_of_netDistInf_le`,
-  `isECPlasticPair_of_netDistInf_le`
-- `\label{sec-precompact-ssec2}`: `sepDistSup`, `maxSepCard`,
+- Section 3, Subsection 3.1 (`main.tex`, lines 403–418): `IsOpenBallNet`, `netDistInf`
+- Theorem 3.1 (`main.tex`, lines 419–451):
+  `isometry_of_lipschitzWith_one_surjective_of_netDistInf_le`, `isECPlasticPair_of_netDistInf_le`
+- Subsection 3.2 (`main.tex`, lines 455–462): `sepDistSup`, `maxSepCard`,
   `isSeparatedBy_finite_of_totallyBounded`, `isOpenBallNet_of_maximal_isSeparatedBy`
-- `\label{lem-eps-sep}`: `maximal_isSeparatedBy_image_of_sepDistSup_sub_lt`
-- Unlabelled theorem (lines 478–507): `isStronglyPlasticPair_of_exists_sepDistSup_gt`
-- `\label{sec3-cor-spp}` and remark (line 518): `isStronglyPlasticPair_of_sepDistSup_ge`,
+- Lemma 3.2 (`main.tex`, lines 463–475): `maximal_isSeparatedBy_image_of_sepDistSup_sub_lt`
+- Theorem 3.3 (unlabelled theorem, `main.tex`, lines 478–507):
+  `isStronglyPlasticPair_of_exists_sepDistSup_gt`
+- Corollary 3.4 and remark (`main.tex`, lines 511–518): `isStronglyPlasticPair_of_sepDistSup_ge`,
   `isStronglyPlasticSpace_of_totallyBounded`
-- `\label{sec3-lem2-unif}` and internal Claim (lines 550–561):
+- Lemma 3.5 and internal Claim (`main.tex`, lines 527–583):
   `maximal_isSeparatedBy_image_of_almost_noncontractive`, `exists_dist_le_sub_of_sepDistSup_ge`,
   `exists_dist_le_sub_of_sepDistSup_ge_of_four_le_maxSepCard`
-- `\label{sec3-theor3-unif}`: `isUniformlyStronglyPlasticPair_of_sepDistSup_ge`,
+- Theorem 3.6 (`main.tex`, lines 587–603): `isUniformlyStronglyPlasticPair_of_sepDistSup_ge`,
   `isUniformlyStronglyPlasticSpace_of_totallyBounded`,
   `infinite_witness_isUniformlyStronglyPlasticPair_Icc`
 
 ## Formalization Notes
 
-None.
+- Both `netDistInf` (`α(X, ε)`) and `sepDistSup` (`s(X, ε)`) use the unordered pairwise distance
+  sum `finsetPairwiseDistSum A = (∑ a ∈ A, ∑ b ∈ A, dist a b) / 2`, matching `main.tex`
+  (lines 446, 473, 503–506, 555–575).
+- In Lemma 3.5 (`main.tex`, line 529), the displayed bound `δ < ε / (N(N - 1) - 6)` requires
+  `4 ≤ N = maxSepCard X (ε / 9)` for positivity of `N(N - 1) - 6`. We prove the
+  cleared-denominator form `exists_dist_le_sub_of_sepDistSup_ge` for all `maxSepCard X (ε / 9)`
+  and the divided form `exists_dist_le_sub_of_sepDistSup_ge_of_four_le_maxSepCard` under
+  `4 ≤ maxSepCard X (ε / 9)`, while `isUniformlyStronglyPlasticPair_of_sepDistSup_ge` (Theorem 3.6)
+  guards the denominator via `max (N * (N - 1) - 6) 1`.
 -/
 
 public section
@@ -170,11 +179,30 @@ theorem isometry_of_lipschitzWith_one_surjective_of_netDistInf_le {X Y : Type*}
     have ht2 := dist_triangle4 x₁ a₁ a₂ x₂
     rw [dist_comm (f a₁) (f x₁)] at ht1; rw [dist_comm a₂ x₂] at ht2
     linarith
-  have hprod_lt : (∑ a ∈ A, ∑ b ∈ A, dist (f a) (f b)) + ε / 3 < finsetPairwiseDistSum A := by
+  have ha_ne : a₁ ≠ a₂ := by
+    rintro rfl; simp only [dist_self] at hfa_lt; linarith
+  have hprod_lt :
+      (∑ a ∈ A, ∑ b ∈ A, dist (f a) (f b)) / 2 + ε / 3 < finsetPairwiseDistSum A := by
     rw [finsetPairwiseDistSum_def, ← Finset.sum_product', ← Finset.sum_product']
-    have hp : (a₁, a₂) ∈ A ×ˢ A := Finset.mem_product.mpr ⟨ha₁, ha₂⟩
-    rw [← Finset.add_sum_erase _ _ hp, ← Finset.add_sum_erase (A ×ˢ A) (fun p ↦ dist p.1 p.2) hp]
-    linarith [Finset.sum_le_sum (s := (A ×ˢ A).erase (a₁, a₂)) fun p _ ↦ hle p.1 p.2]
+    let P : Finset (X × X) := {(a₁, a₂), (a₂, a₁)}
+    have hp_ne : (a₁, a₂) ≠ (a₂, a₁) := fun h ↦ ha_ne (Prod.mk.inj h).1
+    have hPA : P ⊆ A ×ˢ A := fun p hp ↦ by
+      rcases Finset.mem_insert.mp hp with rfl | hp'
+      · exact Finset.mem_product.mpr ⟨ha₁, ha₂⟩
+      · rw [Finset.mem_singleton.mp hp']; exact Finset.mem_product.mpr ⟨ha₂, ha₁⟩
+    have hsplit_f :
+        ∑ p ∈ A ×ˢ A, dist (f p.1) (f p.2) =
+          ∑ p ∈ P, dist (f p.1) (f p.2) + ∑ p ∈ A ×ˢ A \ P, dist (f p.1) (f p.2) := by
+      rw [← Finset.sum_union disjoint_sdiff_self_right, Finset.union_sdiff_of_subset hPA]
+    have hsplit_id :
+        ∑ p ∈ A ×ˢ A, dist p.1 p.2 =
+          ∑ p ∈ P, dist p.1 p.2 + ∑ p ∈ A ×ˢ A \ P, dist p.1 p.2 := by
+      rw [← Finset.sum_union disjoint_sdiff_self_right, Finset.union_sdiff_of_subset hPA]
+    have hP_lt : ∑ p ∈ P, dist (f p.1) (f p.2) + 2 * (ε / 3) < ∑ p ∈ P, dist p.1 p.2 := by
+      simp only [P, Finset.sum_pair hp_ne, dist_comm (f a₂) (f a₁), dist_comm a₂ a₁]; linarith
+    have hR_le : ∑ p ∈ A ×ˢ A \ P, dist (f p.1) (f p.2) ≤ ∑ p ∈ A ×ˢ A \ P, dist p.1 p.2 :=
+      Finset.sum_le_sum fun p _ ↦ hle p.1 p.2
+    linarith
   linarith [finsetPairwiseDistSum_image_le_sum A f, netDistInf_le_of_isOpenBallNet hfAnet,
     hα (ε / 6) hε6]
 
@@ -288,6 +316,8 @@ theorem bddAbove_sepDistSup_set {X : Type*} [PseudoMetricSpace X]
   have hsum : finsetPairwiseDistSum B ≤
       (B.card : ℝ) * ((B.card : ℝ) * Metric.diam (Set.univ : Set X)) := by
     rw [finsetPairwiseDistSum_def]
+    refine (div_le_self (Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ dist_nonneg)
+      (by norm_num)).trans ?_
     refine (Finset.sum_le_sum fun a _ ↦ Finset.sum_le_sum fun b _ ↦
       Metric.dist_le_diam_of_mem hX.isBounded (mem_univ a) (mem_univ b)).trans (by simp)
   exact hsum.trans (mul_le_mul hBcard (mul_le_mul_of_nonneg_right hBcard Metric.diam_nonneg)
@@ -327,13 +357,14 @@ theorem isOpenBallNet_of_maximal_isSeparatedBy {X : Type*} [PseudoMetricSpace X]
     exact hnot hmax.1
 
 /-- When `0 < δ < Metric.diam (Set.univ : Set Y)` on a totally bounded space `Y`,
-`Metric.diam (Set.univ : Set Y) < sepDistSup Y δ`. -/
-theorem diam_lt_sepDistSup_of_lt_diam {Y : Type*} [PseudoMetricSpace Y]
+`Metric.diam (Set.univ : Set Y) ≤ sepDistSup Y δ`. -/
+theorem diam_le_sepDistSup_of_lt_diam {Y : Type*} [PseudoMetricSpace Y]
     (hY : TotallyBounded (Set.univ : Set Y)) {δ : ℝ} (hδ : 0 < δ)
     (hδD : δ < Metric.diam (Set.univ : Set Y)) :
-    Metric.diam (Set.univ : Set Y) < sepDistSup Y δ := by
+    Metric.diam (Set.univ : Set Y) ≤ sepDistSup Y δ := by
   classical
-  let t : ℝ := max δ (Metric.diam (Set.univ : Set Y) / 2)
+  refine le_of_forall_pos_lt_add fun η hη ↦ ?_
+  let t : ℝ := max δ (Metric.diam (Set.univ : Set Y) - η / 2)
   have ht_pos : 0 < t := lt_max_of_lt_left hδ
   have ht_lt : t < Metric.diam (Set.univ : Set Y) := max_lt hδD (by linarith)
   have hex : ∃ y₁ y₂ : Y, t < dist y₁ y₂ := by
@@ -350,9 +381,65 @@ theorem diam_lt_sepDistSup_of_lt_diam {Y : Type*} [PseudoMetricSpace Y]
     · rw [Finset.mem_singleton.mp hb']; exact hδ_lt.le
     · rw [Finset.mem_singleton.mp ha', dist_comm]; exact hδ_lt.le
     · rw [Finset.mem_singleton.mp ha', Finset.mem_singleton.mp hb'] at hab; exact (hab rfl).elim
-  have hBsum : Metric.diam (Set.univ : Set Y) < finsetPairwiseDistSum B := by
+  have hBsum : Metric.diam (Set.univ : Set Y) < finsetPairwiseDistSum B + η := by
     rw [finsetPairwiseDistSum_pair hne]
-    linarith [(le_max_right δ (Metric.diam (Set.univ : Set Y) / 2)).trans_lt hy]
+    linarith [(le_max_right δ (Metric.diam (Set.univ : Set Y) - η / 2)).trans_lt hy]
+  linarith [finsetPairwiseDistSum_le_sepDistSup hY hδ ⟨y₁, by simp [B]⟩ hBsep]
+
+/-- When `0 < 2 * δ < Metric.diam (Set.univ : Set Y)` on a totally bounded preconnected space `Y`,
+`Metric.diam (Set.univ : Set Y) < sepDistSup Y δ`. -/
+theorem diam_lt_sepDistSup_of_lt_diam {Y : Type*} [PseudoMetricSpace Y] [PreconnectedSpace Y]
+    (hY : TotallyBounded (Set.univ : Set Y)) {δ : ℝ} (hδ : 0 < δ)
+    (hδD : 2 * δ < Metric.diam (Set.univ : Set Y)) :
+    Metric.diam (Set.univ : Set Y) < sepDistSup Y δ := by
+  classical
+  let D : ℝ := Metric.diam (Set.univ : Set Y)
+  let t : ℝ := max (2 * δ) (D - δ)
+  have ht_pos : 0 < t := lt_max_of_lt_left (by linarith)
+  have ht_lt : t < D := max_lt hδD (by linarith)
+  have hex : ∃ y₁ y₂ : Y, t < dist y₁ y₂ := by
+    by_contra! hle
+    exact ht_lt.not_ge (Metric.diam_le_of_forall_dist_le ht_pos.le fun y₁ _ y₂ _ ↦ hle y₁ y₂)
+  obtain ⟨y₁, y₂, hy⟩ := hex
+  have h2δ_lt : 2 * δ < dist y₁ y₂ := (le_max_left _ _).trans_lt hy
+  have hDδ_lt : D - δ < dist y₁ y₂ := (le_max_right _ _).trans_lt hy
+  have hne₁₂ : y₁ ≠ y₂ := fun h ↦ by simp [h] at h2δ_lt; linarith
+  have himg_pre : IsPreconnected ((fun y : Y ↦ dist y₁ y) '' Set.univ) :=
+    isPreconnected_univ.image (fun y ↦ dist y₁ y) (continuous_const.dist continuous_id).continuousOn
+  have hδ_mem : δ ∈ Set.Icc (dist y₁ y₁) (dist y₁ y₂) := by
+    simp only [dist_self, Set.mem_Icc]
+    exact ⟨hδ.le, by linarith⟩
+  have hδ_img : δ ∈ (fun y : Y ↦ dist y₁ y) '' Set.univ :=
+    himg_pre.ordConnected.out (Set.mem_image_of_mem _ (Set.mem_univ y₁))
+      (Set.mem_image_of_mem _ (Set.mem_univ y₂)) hδ_mem
+  obtain ⟨y₃, -, hy₃⟩ := hδ_img
+  dsimp only at hy₃
+  have hdist₂₃ : δ < dist y₂ y₃ := by
+    have htri := dist_triangle y₁ y₃ y₂
+    rw [hy₃, dist_comm y₃ y₂] at htri
+    linarith
+  have hne₁₃ : y₁ ≠ y₃ := fun h ↦ by simp [h] at hy₃; linarith
+  have hne₂₃ : y₂ ≠ y₃ := fun h ↦ by simp [h] at hdist₂₃; linarith
+  let B : Finset Y := {y₁, y₂, y₃}
+  have hBsep : Metric.IsSeparatedBy δ (B : Set Y) := fun a ha b hb hab ↦ by
+    simp only [B, Finset.coe_insert, Finset.coe_singleton, Set.mem_insert_iff,
+      Set.mem_singleton_iff] at ha hb
+    rcases ha with rfl | rfl | rfl <;> rcases hb with rfl | rfl | rfl
+    · exact (hab rfl).elim
+    · linarith
+    · linarith
+    · rw [dist_comm]; linarith
+    · exact (hab rfl).elim
+    · linarith
+    · rw [dist_comm]; linarith
+    · rw [dist_comm]; linarith
+    · exact (hab rfl).elim
+  have hy₁_notMem : y₁ ∉ ({y₂, y₃} : Finset Y) := by simp [hne₁₂, hne₁₃]
+  have hBsum : D < finsetPairwiseDistSum B := by
+    change D < finsetPairwiseDistSum (insert y₁ {y₂, y₃})
+    rw [finsetPairwiseDistSum_insert_of_notMem hy₁_notMem, finsetPairwiseDistSum_pair hne₂₃,
+      Finset.sum_pair hne₂₃, dist_comm y₂ y₁, dist_comm y₃ y₁]
+    linarith
   exact hBsum.trans_le (finsetPairwiseDistSum_le_sepDistSup hY hδ ⟨y₁, by simp [B]⟩ hBsep)
 
 /-- On `(0, +∞)`, `t ↦ sepDistSup Y t` is antitone for any totally bounded space `Y`. -/
@@ -475,7 +562,7 @@ theorem isStronglyPlasticPair_of_sepDistSup_ge {X Y : Type*} [MetricSpace X] [Me
     have hδ_eps : δ < ε := (half_lt_self (lt_min hε hD_pos)).trans_le (min_le_left _ _)
     have hδ_diam : δ < Metric.diam (Set.univ : Set Y) :=
       (half_lt_self (lt_min hε hD_pos)).trans_le (min_le_right _ _)
-    have hdiam_lt := diam_lt_sepDistSup_of_lt_diam hY hδ_pos hδ_diam
+    have hdiam_le := diam_le_sepDistSup_of_lt_diam hY hδ_pos hδ_diam
     exact ⟨δ, ⟨hδ_pos, hδ_eps⟩, by linarith [hs δ hδ_pos], by linarith⟩
 
 /-- Every totally bounded metric space is strongly plastic. -/
@@ -521,15 +608,14 @@ theorem maximal_isSeparatedBy_image_of_almost_noncontractive {X Y : Type*}
   have hto : hfAfin.toFinset = hAfin.toFinset.image f := by ext; simp
   have hfB_card : hfAfin.toFinset.card = hAfin.toFinset.card := by
     rw [hto, Finset.card_image_of_injOn (by rwa [Set.Finite.coe_toFinset])]
-  have hfar : 2 * (hAfin.toFinset.card : ℝ) * (ε / 9 - δ) ≤
-      2 * ∑ z ∈ hfAfin.toFinset, dist z y := by
+  have hfar : (hAfin.toFinset.card : ℝ) * (ε / 9 - δ) ≤ ∑ z ∈ hfAfin.toFinset, dist z y := by
     have hsum : (hfAfin.toFinset.card : ℝ) * (ε / 9 - δ) ≤ ∑ z ∈ hfAfin.toFinset, dist z y := by
       have hc : (hfAfin.toFinset.card : ℝ) * (ε / 9 - δ) =
           ∑ _ ∈ hfAfin.toFinset, (ε / 9 - δ) := by rw [Finset.sum_const, nsmul_eq_mul]
       exact hc.trans_le <| Finset.sum_le_sum fun z hz ↦ by
         rw [dist_comm]
         exact ((Metric.isSeparatedBy_insert_of_notMem hy).mp hins).2 z (hfAfin.mem_toFinset.mp hz)
-    rw [hfB_card] at hsum; linarith
+    rwa [hfB_card] at hsum
   obtain ⟨a₁, ha₁, a₂, ha₂, ha_ne⟩ := Finset.one_lt_card.mp (by omega : 1 < hAfin.toFinset.card)
   have hlt_sum := finsetPairwiseDistSum_lt_of_pair_lt_of_forall_le_add
     (A := hAfin.toFinset) (f := f) (c := -δ) (δ := δ) ha₁ ha₂ ha_ne (by linarith [hcontr a₁ a₂])
@@ -538,11 +624,12 @@ theorem maximal_isSeparatedBy_image_of_almost_noncontractive {X Y : Type*}
     ← setPairwiseDistSum_of_finite hAfin, ← setPairwiseDistSum_of_finite hfAfin] at hlt_sum
   have hδ_n : δ * ((hAfin.toFinset.card : ℝ) + 1) < ε / 9 :=
     (le_or_gt δ 0).elim (fun _ ↦ by nlinarith) (fun _ ↦ by nlinarith)
-  have hgain : ε / 18 < 2 * (hAfin.toFinset.card : ℝ) * (ε / 9 - δ) -
-      (hAfin.toFinset.card : ℝ) * ((hAfin.toFinset.card : ℝ) - 1) * δ := by
-    have hid : 2 * (hAfin.toFinset.card : ℝ) * (ε / 9 - δ) -
-        (hAfin.toFinset.card : ℝ) * ((hAfin.toFinset.card : ℝ) - 1) * δ =
-        (hAfin.toFinset.card : ℝ) * (2 * ε / 9 - δ * ((hAfin.toFinset.card : ℝ) + 1)) := by ring
+  have hgain : ε / 18 < (hAfin.toFinset.card : ℝ) * (ε / 9 - δ) -
+      (hAfin.toFinset.card : ℝ) * ((hAfin.toFinset.card : ℝ) - 1) / 2 * δ := by
+    have hid : (hAfin.toFinset.card : ℝ) * (ε / 9 - δ) -
+        (hAfin.toFinset.card : ℝ) * ((hAfin.toFinset.card : ℝ) - 1) / 2 * δ =
+        (hAfin.toFinset.card : ℝ) * (2 * ε / 9 - δ * ((hAfin.toFinset.card : ℝ) + 1)) / 2 := by
+      ring
     rw [hid]; nlinarith
   linarith [setPairwiseDistSum_insert_of_notMem hfAfin hy,
     setPairwiseDistSum_le_sepDistSup hY hsep_pos (insert_nonempty y _) hins]
@@ -683,7 +770,7 @@ theorem isUniformlyStronglyPlasticPair_of_sepDistSup_ge {X Y : Type*}
     have hs1 : sepDistSup Y (ε₀ / 9 - δ₀) - ν₀ ≤ sepDistSup X (ε₀ / 9) := by
       dsimp [ν₀]; linarith [hs (ε₀ / 9) (by linarith)]
     have hs2 : 0 < sepDistSup Y (ε₀ / 9 - δ₀) - ν₀ := by
-      dsimp [ν₀]; linarith [diam_lt_sepDistSup_of_lt_diam hY (δ := ε₀ / 9) (by linarith)
+      dsimp [ν₀]; linarith [diam_le_sepDistSup_of_lt_diam hY (δ := ε₀ / 9) (by linarith)
         (by linarith)]
     have hδ1 : δ₀ * (N * (N - 1) - 6) < ε₀ := by
       have h2 : δ₀ * (N * (N - 1) - 6) ≤ δ₀ * M :=
@@ -721,6 +808,7 @@ theorem sepDistSup_le_of_isometry {X Y : Type*} [MetricSpace X] [PseudoMetricSpa
       rw [hι.dist_eq]; exact hBsep ha₁ ha₂ fun h ↦ hne' (congrArg ι h)
     have hsum : finsetPairwiseDistSum (B.image ι) = finsetPairwiseDistSum B := by
       rw [finsetPairwiseDistSum_image_eq_of_injOn hι.injective.injOn, finsetPairwiseDistSum_def]
+      congr 1
       exact Finset.sum_congr rfl fun a _ ↦ Finset.sum_congr rfl fun b _ ↦ hι.dist_eq a b
     rw [hr, ← hsum]; exact finsetPairwiseDistSum_le_sepDistSup hY hδ (hBne.image ι) hfsep
   · rw [Set.not_nonempty_iff_eq_empty] at hne

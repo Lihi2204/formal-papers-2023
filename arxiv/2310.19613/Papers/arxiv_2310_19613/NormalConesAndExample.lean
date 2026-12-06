@@ -23,7 +23,7 @@ This module formalizes the first half of Section 5 of Romeo and Anju (`arXiv:231
    equipped with diagrammatic composition $(T_1 T_2)(x) = T_2(T_1(x))$, and the canonical
    semigroup embedding $\mathcal{S} \hookrightarrow \mathcal{S}'$
    (`FiniteRankOp.toUnbounded`).
-2. **Theorem 5.1 (`\label{t61}`, normal cone semigroup isomorphism)**: The cone semigroup
+2. **Theorem 5.1 (normal cone semigroup isomorphism)**: The cone semigroup
    $T\mathscr{F}(H)$ of all normal cones in $\mathscr{F}(H)$ is isomorphic to $\mathcal{S}'$ via
    $T \mapsto \gamma^T$ where $\gamma^T(M) = T|_M : M \to R(T)$, with inverse constructed from a
    Hamel basis $\mathscr{B}$ of $H$ via $T(b) = \gamma(\langle b \rangle)(b)$
@@ -51,14 +51,14 @@ This module formalizes the first half of Section 5 of Romeo and Anju (`arXiv:231
 ## Source correspondence
 
 - `main.tex` (Section 5, lines 348–389):
-  - Theorem 5.1 (`\label{t61}`, lines 350–371): `UnboundedFiniteRankOp`,
+  - Theorem 5.1 (lines 350–371): `UnboundedFiniteRankOp`,
     `coneOfUnboundedFiniteRankOp`, `unboundedFiniteRankMulEquivCone`
   - Corollary 5.1 (lines 372–375): `isRegularSemigroup_unboundedFiniteRankOp`
   - Example 5.1 (lines 376–389): `example51UnboundedOp`,
     `example51UnboundedOp_not_bounded`, `example51NormalCones`
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2310_19613
 
@@ -77,8 +77,11 @@ structure UnboundedFiniteRankOp where
   /-- Proof that `toLinearMap` has finite-dimensional range. -/
   hasFiniteRange : toLinearMap.HasFiniteRange
 
+attribute [nolint defsWithUnderscore] UnboundedFiniteRankOp.toLinearMap
+
 variable {𝕜 H}
 
+@[nolint defsWithUnderscore]
 instance instSemigroupUnboundedFiniteRankOp : Semigroup (UnboundedFiniteRankOp 𝕜 H) where
   mul T₁ T₂ :=
     { toLinearMap := T₂.toLinearMap.comp T₁.toLinearMap
@@ -99,6 +102,7 @@ variable {𝕜 H : Type*} [RCLike 𝕜] [NormedAddCommGroup H] [InnerProductSpac
 
 /-- Forget continuity to embed a bounded finite-rank operator $T \in \mathcal{S}$ into the
 semigroup $\mathcal{S}'$ of all finite-rank linear operators. -/
+@[expose, nolint defsWithUnderscore]
 def FiniteRankOp.toUnbounded (T : FiniteRankOp 𝕜 H) : UnboundedFiniteRankOp 𝕜 H :=
   ⟨(T.toOp : H →ₗ[𝕜] H), T.hasFiniteRange⟩
 
@@ -120,7 +124,9 @@ theorem FiniteRankOp.toUnbounded_injective :
 
 /-- The range $R(T)$ of a finite-rank linear operator $T \in \mathcal{S}'$ as an object of
 $\mathscr{F}(H)$. -/
-def UnboundedFiniteRankOp.range (T : UnboundedFiniteRankOp 𝕜 H) : FinDimSubspace 𝕜 H :=
+@[expose, nolint defsWithUnderscore]
+def UnboundedFiniteRankOp.range (T : UnboundedFiniteRankOp 𝕜 H) :
+    FinDimSubspace 𝕜 H :=
   ⟨LinearMap.range T.toLinearMap,
     Module.Finite.iff_fg.mpr (LinearMap.hasFiniteRange_iff_range.mp T.hasFiniteRange)⟩
 
@@ -130,6 +136,7 @@ theorem UnboundedFiniteRankOp.carrier_range (T : UnboundedFiniteRankOp 𝕜 H) :
 
 /-- The normal cone $\gamma^T$ in $\mathscr{F}(H)$ associated to a finite-rank linear operator
 $T \in \mathcal{S}'$, defined by $\gamma^T(M) = T|_M : M \to R(T)$ with vertex $R(T)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def coneOfUnboundedFiniteRankOp (T : UnboundedFiniteRankOp 𝕜 H) :
     Cone (FinDimSubspace 𝕜 H) where
   vertex := T.range
@@ -252,6 +259,7 @@ theorem coneOfUnboundedFiniteRankOp_mul (T₁ T₂ : UnboundedFiniteRankOp 𝕜 
 /-- Recover the finite-rank linear operator $T_\gamma \in \mathcal{S}'$ from a normal cone
 $\gamma \in T\mathscr{F}(H)$ by $T_\gamma(b) = \gamma(\langle b \rangle)(b)$ on a Hamel basis
 $\mathscr{B}$ of $H$. -/
+@[nolint defsWithUnderscore]
 noncomputable def unboundedFiniteRankOpOfCone (γ : Cone (FinDimSubspace 𝕜 H)) :
     UnboundedFiniteRankOp 𝕜 H :=
   let b := Module.Free.chooseBasis 𝕜 H
@@ -462,9 +470,10 @@ theorem coneOfUnboundedFiniteRankOp_injective :
     (FinDimSubspace.lin (γ.app spanB) bi : H)) h
   simpa only [coneOfUnboundedFiniteRankOp_app_coe] using h1
 
-/-- **Theorem 5.1 (`\label{t61}`, semigroup isomorphism $T\mathscr{F}(H) \cong \mathcal{S}'$)**:
+/-- **Theorem 5.1 (semigroup isomorphism $T\mathscr{F}(H) \cong \mathcal{S}'$)**:
 The semigroup $\mathcal{S}'$ of all finite-rank linear operators on $H$ is isomorphic to the cone
 semigroup $T\mathscr{F}(H)$ of all normal cones in $\mathscr{F}(H)$ via $T \mapsto \gamma^T$. -/
+@[nolint defsWithUnderscore]
 noncomputable def unboundedFiniteRankMulEquivCone :
     UnboundedFiniteRankOp 𝕜 H ≃* Cone (FinDimSubspace 𝕜 H) where
   toFun := coneOfUnboundedFiniteRankOp
@@ -491,6 +500,7 @@ section Example51
 variable (𝕜 : Type*) [RCLike 𝕜]
 
 /-- Standard unit basis vectors $e_n \in \ell^2(\mathbb{N}, \mathbf{K})$ ($n \in \mathbb{N}$). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def l2BasisVec (n : ℕ) : lp (fun _ : ℕ ↦ 𝕜) 2 :=
   lp.single 2 n 1
 
@@ -529,6 +539,7 @@ theorem linearIndependent_l2BasisVec :
 /-- **Example 5.1 (unbounded rank-1 operator on $\ell^2(\mathbb{N}, \mathbf{K})$)**: Extending
 $e_n \mapsto (n + 1) e_0$ from the span of $\{e_n\}_{n \in \mathbb{N}}$ and $0$ on a complement
 produces a rank-1 linear operator $T \in \mathcal{S}'$ that is unbounded. -/
+@[nolint defsWithUnderscore]
 noncomputable def example51UnboundedOp :
     UnboundedFiniteRankOp 𝕜 (lp (fun _ : ℕ ↦ 𝕜) 2) :=
   let hli := linearIndependent_l2BasisVec 𝕜
@@ -622,43 +633,262 @@ theorem example51UnboundedOp_not_bounded :
   rw [hnorm_n] at hbound
   linarith
 
+/-- For a finite-dimensional subspace $M \le \ell^2(\mathbb{N}, \mathbf{K})$, the bounded
+finite-rank operator $P_M T \in P_M \mathcal{S} P_{\langle e_0 \rangle}$ given by
+$x \mapsto T(P_M x)$ for the unbounded rank-1 operator $T$ of Example 5.1. -/
+@[expose, nolint defsWithUnderscore]
+noncomputable def example51ProjMulOp
+    (M : Submodule 𝕜 (lp (fun _ : ℕ ↦ 𝕜) 2)) [FiniteDimensional 𝕜 M] :
+    SubspaceHomOp M (Submodule.span 𝕜 {l2BasisVec 𝕜 0}) :=
+  extendSubspaceHom
+    (((example51UnboundedOp 𝕜).toLinearMap.domRestrict M).codRestrict
+      (Submodule.span 𝕜 {l2BasisVec 𝕜 0}) fun m ↦ by
+      have hmem : (example51UnboundedOp 𝕜).toLinearMap m.1 ∈
+          (example51UnboundedOp 𝕜).range.carrier := ⟨m.1, rfl⟩
+      rwa [congrArg FinDimSubspace.carrier (example51UnboundedOp_range 𝕜)] at hmem)
+
+@[simp]
+theorem example51ProjMulOp_apply
+    (M : Submodule 𝕜 (lp (fun _ : ℕ ↦ 𝕜) 2)) [FiniteDimensional 𝕜 M]
+    (x : lp (fun _ : ℕ ↦ 𝕜) 2) :
+    (example51ProjMulOp 𝕜 M).1.toOp x =
+      (example51UnboundedOp 𝕜).toLinearMap (M.starProjection x) :=
+  rfl
+
+private theorem example51ConeL_vertex :
+    (leftIdealNormalCatIsoFinDimSubspace.coneMulEquiv.symm
+      (coneOfUnboundedFiniteRankOp (example51UnboundedOp 𝕜))).vertex =
+      leftIdealObj (Submodule.span 𝕜 {l2BasisVec 𝕜 0}) := by
+  apply LeftIdealCat.ext
+  change (leftIdealObj (example51UnboundedOp 𝕜).range.carrier).carrier =
+    (leftIdealObj (Submodule.span 𝕜 {l2BasisVec 𝕜 0})).carrier
+  rw [leftIdealObj_carrier, leftIdealObj_carrier, leftPrincipalIdeal_eq_iff,
+    projOp_range, projOp_range, congrArg FinDimSubspace.carrier (example51UnboundedOp_range 𝕜)]
+
+private theorem example51ConeR_vertex :
+    (leftIdealNormalCatIsoRightIdeal.coneMulEquiv
+      (leftIdealNormalCatIsoFinDimSubspace.coneMulEquiv.symm
+        (coneOfUnboundedFiniteRankOp (example51UnboundedOp 𝕜)))).vertex =
+      rightIdealObj (Submodule.span 𝕜 {l2BasisVec 𝕜 0}) := by
+  let ρ := leftIdealNormalCatIsoFinDimSubspace.coneMulEquiv.symm
+    (coneOfUnboundedFiniteRankOp (example51UnboundedOp 𝕜))
+  have hρv : ρ.vertex = leftIdealObj (Submodule.span 𝕜 {l2BasisVec 𝕜 0}) :=
+    example51ConeL_vertex 𝕜
+  apply RightIdealCat.ext
+  change rightPrincipalIdeal (projOp ρ.vertex.gen.range) =
+    rightPrincipalIdeal (projOp (Submodule.span 𝕜 {l2BasisVec 𝕜 0}))
+  rw [rightPrincipalIdeal_eq_iff, projOp_ker, projOp_ker,
+    (by rw [hρv, leftIdealObj_gen_range] : ρ.vertex.gen.range = Submodule.span 𝕜 {l2BasisVec 𝕜 0})]
+
+private theorem example51ConeL_app
+    (M : Submodule 𝕜 (lp (fun _ : ℕ ↦ 𝕜) 2)) [FiniteDimensional 𝕜 M] :
+    (leftIdealNormalCatIsoFinDimSubspace.coneMulEquiv.symm
+      (coneOfUnboundedFiniteRankOp (example51UnboundedOp 𝕜))).app (leftIdealObj M) ≫
+      eqToHom (example51ConeL_vertex 𝕜) =
+      leftIdealHomEquiv M (Submodule.span 𝕜 {l2BasisVec 𝕜 0}) (example51ProjMulOp 𝕜 M) := by
+  let γ := coneOfUnboundedFiniteRankOp (example51UnboundedOp 𝕜)
+  apply LeftIdealCat.Hom.ext_val
+  intro x
+  have houter : ∀ {A B : LeftIdealCat (FiniteRankOp 𝕜 (lp (fun _ : ℕ ↦ 𝕜) 2))}
+      (h : A = B) (y : A.carrier), ((eqToHom h).toFun y).1 = y.1 := fun h _ ↦ by cases h; rfl
+  rw [LeftIdealCat.comp_toFun, houter (example51ConeL_vertex 𝕜)]
+  have happ : (leftIdealNormalCatIsoFinDimSubspace.coneMulEquiv.symm γ).app (leftIdealObj M) =
+      eqToHom (leftIdealNormalCatIsoFinDimSubspace.inv_obj_functor (leftIdealObj M)).symm ≫
+        leftIdealNormalCatIsoFinDimSubspace.inverse.map
+          (γ.app (leftIdealNormalCatIsoFinDimSubspace.functor.obj (leftIdealObj M))) := rfl
+  rw [happ, LeftIdealCat.comp_toFun, leftIdealHomEquiv_apply_toFun_coe]
+  let M' : FinDimSubspace 𝕜 (lp (fun _ : ℕ ↦ 𝕜) 2) :=
+    leftIdealNormalCatIsoFinDimSubspace.functor.obj (leftIdealObj M)
+  have hM' : M'.carrier = M := leftIdealObj_gen_range M
+  let y : (leftIdealObj M'.carrier).carrier :=
+    (eqToHom (leftIdealNormalCatIsoFinDimSubspace.inv_obj_functor
+      (leftIdealObj M)).symm).toFun x
+  have hy_val : y.1 = x.1 := houter _ x
+  change ((leftIdealHomEquiv M'.carrier γ.vertex.carrier
+    (extendSubspaceHom (FinDimSubspace.lin (γ.app M')))).toFun y).1 =
+    x.1 * (example51ProjMulOp 𝕜 M).1
+  rw [leftIdealHomEquiv_apply_toFun_coe, hy_val]
+  apply FiniteRankOp.ext
+  apply ContinuousLinearMap.ext
+  intro v
+  simp only [FiniteRankOp.mul_apply, example51ProjMulOp_apply]
+  have hx_rng : x.1.toOp v ∈ M := ((mem_leftIdealObj_iff M x.1).mp x.2) ⟨v, rfl⟩
+  have hx_rng' : x.1.toOp v ∈ M'.carrier := hM'.symm ▸ hx_rng
+  rw [extendSubspaceHom_apply_mem _ ⟨x.1.toOp v, hx_rng'⟩,
+    coneOfUnboundedFiniteRankOp_app_coe, M.starProjection_eq_self_iff.mpr hx_rng]
+
+private theorem example51ConeR_app
+    (M : Submodule 𝕜 (lp (fun _ : ℕ ↦ 𝕜) 2)) [FiniteDimensional 𝕜 M] :
+    (leftIdealNormalCatIsoRightIdeal.coneMulEquiv
+      (leftIdealNormalCatIsoFinDimSubspace.coneMulEquiv.symm
+        (coneOfUnboundedFiniteRankOp (example51UnboundedOp 𝕜)))).app (rightIdealObj M) ≫
+      eqToHom (example51ConeR_vertex 𝕜) =
+      rightIdealHomEquiv M (Submodule.span 𝕜 {l2BasisVec 𝕜 0})
+        (SubspaceHomOp.adjoint (example51ProjMulOp 𝕜 M)) := by
+  let H := lp (fun _ : ℕ ↦ 𝕜) 2
+  let ρ := leftIdealNormalCatIsoFinDimSubspace.coneMulEquiv.symm
+    (coneOfUnboundedFiniteRankOp (example51UnboundedOp 𝕜))
+  let lam := leftIdealNormalCatIsoRightIdeal.coneMulEquiv ρ
+  apply RightIdealCat.Hom.ext_val
+  intro x
+  have houterR : ∀ {A B : RightIdealCat (FiniteRankOp 𝕜 H)} (h : A = B) (y : A.carrier),
+      ((eqToHom h).toFun y).1 = y.1 := fun h _ ↦ by cases h; rfl
+  have houterL : ∀ {A B : LeftIdealCat (FiniteRankOp 𝕜 H)} (h : A = B) (y : A.carrier),
+      ((eqToHom h).toFun y).1 = y.1 := fun h _ ↦ by cases h; rfl
+  rw [RightIdealCat.comp_toFun, houterR (example51ConeR_vertex 𝕜)]
+  let K : Submodule 𝕜 H := (rightIdealObj M).gen.kerᗮ
+  have hK_fd : FiniteDimensional 𝕜 K := finiteDimensional_ker_orthogonal (rightIdealObj M).gen
+  have hKM : K = M := rightIdealObj_gen_ker_orth M
+  have hT_eq : (example51ProjMulOp 𝕜 K).1 = (example51ProjMulOp 𝕜 M).1 := by
+    apply FiniteRankOp.ext
+    apply ContinuousLinearMap.ext
+    intro v
+    simp only [example51ProjMulOp_apply, hKM]
+  let I : LeftIdealCat (FiniteRankOp 𝕜 H) := leftIdealObj K
+  let φ : leftIdealObj I.gen.range ⟶ leftIdealObj ρ.vertex.gen.range :=
+    eqToHom (leftIdealObj_range_gen I) ≫ ρ.app I ≫ eqToHom (leftIdealObj_range_gen ρ.vertex).symm
+  have hI_range : I.gen.range = M := (leftIdealObj_gen_range K).trans hKM
+  let y : (rightIdealObj I.gen.range).carrier :=
+    ⟨x.1, (mem_rightIdealObj_iff I.gen.range x.1).mpr
+      (by rw [hI_range]; exact (mem_rightIdealObj_iff M x.1).mp x.2)⟩
+  have hlam_val : ((lam.app (rightIdealObj M)).toFun x).1 =
+      ((leftIdealRightIdealHomEquiv I.gen.range ρ.vertex.gen.range φ).toFun y).1 := by
+    have h1 : lam.app (rightIdealObj M) =
+        eqToHom (leftIdealNormalCatIsoRightIdeal.functor_obj_inv (rightIdealObj M)).symm ≫
+          leftIdealNormalCatIsoRightIdeal.functor.map
+            (ρ.app (leftIdealNormalCatIsoRightIdeal.inverse.obj (rightIdealObj M))) := rfl
+    rw [h1, RightIdealCat.comp_toFun]
+    have hxy : (eqToHom (leftIdealNormalCatIsoRightIdeal.functor_obj_inv
+        (rightIdealObj M)).symm).toFun x = y := Subtype.ext (houterR _ x)
+    rw [hxy]
+    rfl
+  have hA_eq : ((leftIdealHomEquiv I.gen.range ρ.vertex.gen.range).symm φ).1 =
+      (example51ProjMulOp 𝕜 M).1 := by
+    set A := (leftIdealHomEquiv I.gen.range ρ.vertex.gen.range).symm φ
+    have hφ_eq : leftIdealHomEquiv I.gen.range ρ.vertex.gen.range A = φ :=
+      (leftIdealHomEquiv _ _).apply_symm_apply φ
+    have hmul : ∀ z : (leftIdealObj I.gen.range).carrier,
+        z.1 * A.1 = z.1 * (example51ProjMulOp 𝕜 M).1 := by
+      intro z
+      have h1 : (φ.toFun z).1 = z.1 * A.1 := by
+        rw [← hφ_eq, leftIdealHomEquiv_apply_toFun_coe]
+      rw [← h1]
+      dsimp only [φ]
+      rw [LeftIdealCat.comp_toFun, LeftIdealCat.comp_toFun, houterL _ _]
+      let z' : (leftIdealObj K).carrier := (eqToHom (leftIdealObj_range_gen I)).toFun z
+      have hz' : z'.1 = z.1 := houterL _ z
+      have h2 : ((ρ.app I).toFun z').1 =
+          ((ρ.app I ≫ eqToHom (example51ConeL_vertex 𝕜)).toFun z').1 :=
+        (houterL (example51ConeL_vertex 𝕜) _).symm
+      rw [h2, example51ConeL_app 𝕜 K, leftIdealHomEquiv_apply_toFun_coe, hz', hT_eq]
+    let p : (leftIdealObj I.gen.range).carrier :=
+      ⟨projOp I.gen.range, mem_leftPrincipalIdeal_iff.mpr (GreenLLE.refl _)⟩
+    have hp : projOp I.gen.range * A.1 = projOp I.gen.range * (example51ProjMulOp 𝕜 M).1 := hmul p
+    have hA_fix : projOp I.gen.range * A.1 = A.1 := (projOp_mul_eq_self_iff A.1).mpr A.2.1
+    have hT_ker : I.gen.rangeᗮ ≤ (example51ProjMulOp 𝕜 M).1.ker := by
+      rw [hI_range]; exact (example51ProjMulOp 𝕜 M).2.1
+    have hT_fix : projOp I.gen.range * (example51ProjMulOp 𝕜 M).1 =
+        (example51ProjMulOp 𝕜 M).1 :=
+      (projOp_mul_eq_self_iff (example51ProjMulOp 𝕜 M).1).mpr hT_ker
+    exact hA_fix.symm.trans (hp.trans hT_fix)
+  rw [hlam_val, leftIdealRightIdealHomEquiv_apply_toFun_coe, hA_eq,
+    rightIdealHomEquiv_apply_toFun_coe, SubspaceHomOp.coe_adjoint]
+
+private theorem example51ProjMulOp_unbounded (α : ℝ) :
+    ∃ n : ℕ,
+      let Mn : Submodule 𝕜 (lp (fun _ : ℕ ↦ 𝕜) 2) := Submodule.span 𝕜 {l2BasisVec 𝕜 n}
+      α < ‖(example51ProjMulOp 𝕜 Mn).1‖ := by
+  obtain ⟨n, hn⟩ := exists_nat_gt α
+  refine ⟨n, ?_⟩
+  intro Mn
+  have hnorm_e0 : ‖l2BasisVec 𝕜 0‖ = 1 := norm_l2BasisVec 𝕜 0
+  have hnorm_en : ‖l2BasisVec 𝕜 n‖ = 1 := norm_l2BasisVec 𝕜 n
+  have hen_mem : l2BasisVec 𝕜 n ∈ Mn := Submodule.mem_span_singleton_self _
+  have hle : (n : ℝ) + 1 ≤ ‖(example51ProjMulOp 𝕜 Mn).1‖ := by
+    have h1 : ‖(example51ProjMulOp 𝕜 Mn).1.toOp (l2BasisVec 𝕜 n)‖ ≤
+        ‖(example51ProjMulOp 𝕜 Mn).1.toOp‖ * ‖l2BasisVec 𝕜 n‖ :=
+      (example51ProjMulOp 𝕜 Mn).1.toOp.le_opNorm _
+    rw [hnorm_en, mul_one, example51ProjMulOp_apply, Mn.starProjection_eq_self_iff.mpr hen_mem,
+      example51UnboundedOp_apply_basis, norm_smul, hnorm_e0, mul_one] at h1
+    have hnat : ((n + 1 : ℕ) : 𝕜) = (n : 𝕜) + 1 := Nat.cast_add_one n
+    rw [← hnat, RCLike.norm_natCast, Nat.cast_add_one] at h1
+    exact h1
+  linarith
+
 /-- **Example 5.1 (normal cones $\gamma^T, \rho^T, \lambda^T$)**: The unbounded rank-1 operator
 $T$ induces normal cones $\gamma^T$ in $\mathscr{F}(\ell^2)$ with vertex
-$\mathrm{span}\{e_0\}$, $\rho^T$ in $\mathscr{L}(\mathcal{S})$ with vertex
-$\mathcal{S} P_{\mathrm{span}\{e_0\}}$, and $\lambda^T$ in $\mathscr{R}(\mathcal{S})$
-with vertex $P_{\mathrm{span}\{e_0\}} \mathcal{S}$. -/
+$\mathrm{span}\{e_0\}$ and components $\gamma^T(M) = T|_M$, $\rho^T$ in $\mathscr{L}(\mathcal{S})$
+with vertex $\mathcal{S} P_{\mathrm{span}\{e_0\}}$ and components
+$\rho^T(\mathcal{S} P_M) = \rho(P_M, P_M T, P_{\mathrm{span}\{e_0\}})$, and $\lambda^T$ in
+$\mathscr{R}(\mathcal{S})$ with vertex $P_{\mathrm{span}\{e_0\}} \mathcal{S}$ and components
+$\lambda^T(P_M \mathcal{S}) = \lambda(P_M, (P_M T)^*, P_{\mathrm{span}\{e_0\}})$, all three
+of which are unbounded. -/
 theorem example51NormalCones :
-    ∃ (γ : Cone (FinDimSubspace 𝕜 (lp (fun _ : ℕ ↦ 𝕜) 2)))
-      (ρ : Cone (LeftIdealCat (FiniteRankOp 𝕜 (lp (fun _ : ℕ ↦ 𝕜) 2))))
-      (lam : Cone (RightIdealCat (FiniteRankOp 𝕜 (lp (fun _ : ℕ ↦ 𝕜) 2)))),
-      γ = coneOfUnboundedFiniteRankOp (example51UnboundedOp 𝕜) ∧
-      γ.vertex = ⟨Submodule.span 𝕜 {l2BasisVec 𝕜 0}, inferInstance⟩ ∧
-      ρ.vertex = leftIdealObj (Submodule.span 𝕜 {l2BasisVec 𝕜 0}) ∧
-      lam.vertex = rightIdealObj (Submodule.span 𝕜 {l2BasisVec 𝕜 0}) := by
-  let T := example51UnboundedOp 𝕜
-  let γ := coneOfUnboundedFiniteRankOp T
-  let ρ := leftIdealNormalCatIsoFinDimSubspace.coneMulEquiv.symm γ
-  let lam := leftIdealNormalCatIsoRightIdeal.coneMulEquiv ρ
-  refine ⟨γ, ρ, lam, rfl, example51UnboundedOp_range 𝕜, ?_, ?_⟩
-  · change leftIdealObj γ.vertex.carrier = leftIdealObj (Submodule.span 𝕜 {l2BasisVec 𝕜 0})
-    rw [coneOfUnboundedFiniteRankOp_vertex, example51UnboundedOp_range 𝕜]
-  · change rightIdealObj ρ.vertex.gen.range = rightIdealObj (Submodule.span 𝕜 {l2BasisVec 𝕜 0})
-    have hρv : ρ.vertex = leftIdealObj (Submodule.span 𝕜 {l2BasisVec 𝕜 0}) := by
-      change leftIdealObj γ.vertex.carrier = leftIdealObj (Submodule.span 𝕜 {l2BasisVec 𝕜 0})
-      rw [coneOfUnboundedFiniteRankOp_vertex, example51UnboundedOp_range 𝕜]
-    have hgen : ρ.vertex.gen.range = Submodule.span 𝕜 {l2BasisVec 𝕜 0} := by
-      rw [hρv]
-      have hL : GreenL (leftIdealObj (Submodule.span 𝕜 {l2BasisVec 𝕜 0})).gen
-          (projOp (Submodule.span 𝕜 {l2BasisVec 𝕜 0})) :=
-        (LeftIdealCat.mkObj_eq_mkObj_iff
-          (leftIdealObj (Submodule.span 𝕜 {l2BasisVec 𝕜 0})).isIdempotentElem_gen
-          (isIdempotentElem_projOp (Submodule.span 𝕜 {l2BasisVec 𝕜 0}))).mp
-          (leftIdealObj (Submodule.span 𝕜 {l2BasisVec 𝕜 0})).mkObj_gen
-      have h1 : leftPrincipalIdeal (leftIdealObj (Submodule.span 𝕜 {l2BasisVec 𝕜 0})).gen =
-          leftPrincipalIdeal (projOp (Submodule.span 𝕜 {l2BasisVec 𝕜 0})) :=
-        greenL_iff_leftPrincipalIdeal_eq.mp hL
-      rwa [leftPrincipalIdeal_eq_iff, projOp_range] at h1
-    congr 1
+    let H := lp (fun _ : ℕ ↦ 𝕜) 2
+    let V : Submodule 𝕜 H := Submodule.span 𝕜 {l2BasisVec 𝕜 0}
+    let γ : Cone (FinDimSubspace 𝕜 H) :=
+      coneOfUnboundedFiniteRankOp (example51UnboundedOp 𝕜)
+    let ρ : Cone (LeftIdealCat (FiniteRankOp 𝕜 H)) :=
+      leftIdealNormalCatIsoFinDimSubspace.coneMulEquiv.symm γ
+    let lam : Cone (RightIdealCat (FiniteRankOp 𝕜 H)) :=
+      leftIdealNormalCatIsoRightIdeal.coneMulEquiv ρ
+    ∃ (hγv : γ.vertex = ⟨V, inferInstance⟩)
+      (hρv : ρ.vertex = leftIdealObj V)
+      (hlamv : lam.vertex = rightIdealObj V),
+      (∀ (M : FinDimSubspace 𝕜 H) (m : M.carrier),
+        (FinDimSubspace.lin (γ.app M ≫ eqToHom hγv) m : H) =
+          (example51UnboundedOp 𝕜).toLinearMap m.1) ∧
+      (∀ (M : Submodule 𝕜 H) [FiniteDimensional 𝕜 M],
+        ρ.app (leftIdealObj M) ≫ eqToHom hρv =
+          leftIdealHomEquiv M V (example51ProjMulOp 𝕜 M)) ∧
+      (∀ (M : Submodule 𝕜 H) [FiniteDimensional 𝕜 M],
+        lam.app (rightIdealObj M) ≫ eqToHom hlamv =
+          rightIdealHomEquiv M V (SubspaceHomOp.adjoint (example51ProjMulOp 𝕜 M))) ∧
+      (¬ ∃ α : ℝ, ∀ M : FinDimSubspace 𝕜 H, ‖γ.app M‖ ≤ α) ∧
+      (¬ ∃ α : ℝ, ∀ (M : Submodule 𝕜 H) [FiniteDimensional 𝕜 M],
+        ‖ρ.app (leftIdealObj M) ≫ eqToHom hρv‖ ≤ α) ∧
+      (¬ ∃ α : ℝ, ∀ (M : Submodule 𝕜 H) [FiniteDimensional 𝕜 M],
+        ‖lam.app (rightIdealObj M) ≫ eqToHom hlamv‖ ≤ α) := by
+  intro H V γ ρ lam
+  have hγv : γ.vertex = ⟨V, inferInstance⟩ := example51UnboundedOp_range 𝕜
+  refine ⟨hγv, example51ConeL_vertex 𝕜, example51ConeR_vertex 𝕜,
+    ?_, example51ConeL_app 𝕜, example51ConeR_app 𝕜, ?_, ?_, ?_⟩
+  · intro M m
+    have heq : ∀ {A B : FinDimSubspace 𝕜 H} (h : A = B) (y : A.carrier),
+        (FinDimSubspace.lin (eqToHom h) y : H) = y.1 := fun h _ ↦ by cases h; rfl
+    rw [FinDimSubspace.comp_apply, heq hγv, coneOfUnboundedFiniteRankOp_app_coe]
+  · rintro ⟨α, hα⟩
+    obtain ⟨n, hn⟩ := exists_nat_gt α
+    let Mn : FinDimSubspace 𝕜 H := ⟨Submodule.span 𝕜 {l2BasisVec 𝕜 n}, inferInstance⟩
+    let en : Mn.carrier := ⟨l2BasisVec 𝕜 n, Submodule.mem_span_singleton_self _⟩
+    have hnorm_e0 : ‖l2BasisVec 𝕜 0‖ = 1 := norm_l2BasisVec 𝕜 0
+    have hnorm_en : ‖en‖ = 1 := norm_l2BasisVec 𝕜 n
+    have h1 : (n : ℝ) + 1 ≤ ‖γ.app Mn‖ := by
+      have hle := FinDimSubspace.le_opNorm_apply (γ.app Mn) en
+      rw [hnorm_en, mul_one] at hle
+      change ‖(FinDimSubspace.lin (γ.app Mn) en : H)‖ ≤ ‖γ.app Mn‖ at hle
+      rw [coneOfUnboundedFiniteRankOp_app_coe, example51UnboundedOp_apply_basis, norm_smul,
+        hnorm_e0, mul_one] at hle
+      have hnat : ((n + 1 : ℕ) : 𝕜) = (n : 𝕜) + 1 := Nat.cast_add_one n
+      rw [← hnat, RCLike.norm_natCast, Nat.cast_add_one] at hle
+      exact hle
+    linarith [hα Mn]
+  · rintro ⟨α, hα⟩
+    obtain ⟨n, hn⟩ := example51ProjMulOp_unbounded 𝕜 α
+    let Mn : Submodule 𝕜 H := Submodule.span 𝕜 {l2BasisVec 𝕜 n}
+    have hnorm : ‖ρ.app (leftIdealObj Mn) ≫ eqToHom (example51ConeL_vertex 𝕜)‖ =
+        ‖(example51ProjMulOp 𝕜 Mn).1‖ := by
+      rw [example51ConeL_app 𝕜 Mn, leftIdealHom_norm_def, (leftIdealHomEquiv Mn V).symm_apply_apply]
+    linarith [hα Mn]
+  · rintro ⟨α, hα⟩
+    obtain ⟨n, hn⟩ := example51ProjMulOp_unbounded 𝕜 α
+    let Mn : Submodule 𝕜 H := Submodule.span 𝕜 {l2BasisVec 𝕜 n}
+    have hnorm : ‖lam.app (rightIdealObj Mn) ≫ eqToHom (example51ConeR_vertex 𝕜)‖ =
+        ‖(example51ProjMulOp 𝕜 Mn).1‖ := by
+      rw [example51ConeR_app 𝕜 Mn, rightIdealHom_norm_def,
+        (rightIdealHomEquiv Mn V).symm_apply_apply, SubspaceHomOp.coe_adjoint,
+        FiniteRankOp.norm_star]
+    linarith [hα Mn]
 
 end Example51
 

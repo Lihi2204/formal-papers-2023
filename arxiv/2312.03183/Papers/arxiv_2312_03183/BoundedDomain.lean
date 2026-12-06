@@ -27,7 +27,7 @@ import Mathlib.Tactic.LinearCombination
 /-!
 # Axisymmetric Enskog Flows in Bounded Domains with Impermeable Walls
 
-This module formalizes Section 4.2 (`\label{sec:bdd}`, lines 705–945) of Shigeru Takata and Aoto
+This module formalizes Section 4.2 (lines 705–945) of Shigeru Takata and Aoto
 Takahashi, *Note on the summational invariant and corresponding local Maxwellian for the Enskog
 equation* (`arXiv:2312.03183`, `Note20231128.tex`), analyzing local Maxwellian solutions of the
 modified Enskog equation in bounded domains with impermeable walls ($\bm{v} \cdot \bm{n} = 0$) for
@@ -37,23 +37,23 @@ circular cylinders (Case 1) and spheres (Case 2).
 
 * `cylinderDomain`, `isImpermeable_cylinder_wall`, `cylinder_axisymmetric_system_iff`,
   `cylinder_omega_deriv_zero`, `cylinder_not_radially_uniform`, `cylinder_subcase_1b`,
-  `cylinder_subcase_1c`: circular cylinder domain, `\eqref{eq:tube1}`–`\eqref{eq:tube4}`, and
-  Subcases 1a–1c (`\eqref{eq:bff_tube}`).
+  `cylinder_subcase_1c`: circular cylinder domain, Eq. (42a)–Eq. (42d), and
+  Subcases 1a–1c (Eq. (44)).
 * `sphereBallDomain`, `isImpermeable_sphere_wall_iff`, `uz_eq_zero_of_isImpermeable_sphere_wall`,
   `partitionPhi_sphereBallDomain_pos`, `modifiedPairCorr_sphereBallDomain_pos`,
   `gradVec_axisymmetric_sph`, `sphere_axisymmetric_system_iff`, `sphere_omega_deriv_zero`,
   `sphere_reduced_system`, `sphere_not_radially_uniform`, `sphere_subcase_2b`: spherical domain,
-  `\eqref{eq:sp1}`–`\eqref{eq:sp4}`, `\eqref{eq:sp1a}`–`\eqref{eq:sp2a}`, and Subcases 2a–2b.
+  Eq. (47)–Eq. (50), Eq. (57)–Eq. (58), and Subcases 2a–2b.
 
 ## Source correspondence
 
 * `Note20231128.tex` (`arXiv:2312.03183`):
-  - `\label{sec:bdd}` Case 1, `\label{eq:tube1}`–`\label{eq:tube4}`, `\label{eq:bff_tube}`
+  - Section 4.2 Case 1, Eq. (42a)–Eq. (42d), Eq. (44)
     (lines 706–818): `cylinderDomain`, `isImpermeable_cylinder_wall`,
     `cylinder_axisymmetric_system_iff`, `cylinder_omega_deriv_zero`,
     `cylinder_not_radially_uniform`, `cylinder_subcase_1b`, `cylinder_subcase_1c`.
-  - `\label{sec:bdd}` Case 2, `\label{eq:sp1}`–`\label{eq:sp4}`,
-    `\label{eq:sp1a}`–`\label{eq:sp2a}` (lines 820–945): `sphereBallDomain`,
+  - Section 4.2 Case 2, Eq. (47)–Eq. (50),
+    Eq. (57)–Eq. (58) (lines 820–945): `sphereBallDomain`,
     `partitionPhi_sphereBallDomain_pos`, `modifiedPairCorr_sphereBallDomain_pos`,
     `isImpermeable_sphere_wall_iff`, `uz_eq_zero_of_isImpermeable_sphere_wall`,
     `gradVec_axisymmetric_sph`, `sphere_axisymmetric_system_iff`, `sphere_omega_deriv_zero`,
@@ -196,7 +196,7 @@ private def unitReflect (u : Vec3) (hu : ‖u‖ = 1) : Vec3 ≃ₗᵢ[ℝ] Vec3
 private lemma unitReflect_apply (u : Vec3) (hu : ‖u‖ = 1) (v : Vec3) :
     unitReflect u hu v = v - (2 * ⟪v, u⟫) • u := rfl
 
-/-! ### Part 1: Case 1 — Axisymmetric Solution in a Circular Cylinder (`\label{sec:bdd}`, item 1) -/
+/-! ### Part 1: Case 1 — Axisymmetric Solution in a Circular Cylinder (Section 4.2, item 1) -/
 
 /-- Circular cylinder domain $D = \{\bm{X} \in \mathbb{R}^3 \mid X_x^2 + X_y^2 \le
 R_{\mathrm{cyl}}^2\}$ (`Note20231128.tex`, lines 745–746). -/
@@ -270,8 +270,8 @@ private lemma gradVec_axisymmetric_cyl_aux {ρ : Vec3 → ℝ} {dρ_dX : Vec3 �
     fderiv_ePhi_eq_zero_of_zRot hP haxis hX, (hX.comp_hasDerivAt z hcurve_z).unique hz_d,
     zero_smul, add_zero]
 
-/-- Equivalence between `\eqref{eq:lnrho}`–`\eqref{eq:last}` at `cylPoint P φ z` ($0 < P$) in a
-circular cylinder and `\eqref{eq:tube1}`–`\eqref{eq:tube4}` (`Note20231128.tex`, lines 750–768). -/
+/-- Equivalence between Eq. (30)–Eq. (33) at `cylPoint P φ z` ($0 < P$) in a
+circular cylinder and Eq. (42a)–Eq. (42d) (`Note20231128.tex`, lines 750–768). -/
 theorem cylinder_axisymmetric_system_iff {R_cyl P φ z σ m R T uz duz_dt ωz dωz_dt : ℝ}
     {ρ : Vec3 → ℝ} {dρ_dt dρ_dP dρ_dz : ℝ} {dρ_dX : Vec3 →L[ℝ] ℝ} {g₂ : Vec3 → Vec3 → ℝ}
     (hP : 0 < P) (hρ : 0 < ρ (cylPoint P φ z)) (haxis : ∀ (ψ : ℝ) (Y : Vec3), ρ (zRot ψ Y) = ρ Y)
@@ -327,7 +327,7 @@ theorem cylinder_axisymmetric_system_iff {R_cyl P φ z σ m R T uz duz_dt ωz d�
   rw [hcont_iff, hmom_iff, hLHS_Z, hLHS_Phi, hLHS_P,
     hRHS_proj eZ, hRHS_proj (ePhi φ), hRHS_proj (eP φ)]
 
-/-- Vanishing of `\eqref{eq:tube3}` RHS and constancy of $\omega_z$ in a circular cylinder
+/-- Vanishing of Eq. (42c) RHS and constancy of $\omega_z$ in a circular cylinder
 (`Note20231128.tex`, lines 770–773). -/
 theorem cylinder_omega_deriv_zero {R_cyl P φ z σ m R T : ℝ} (hP : 0 < P)
     {ρ : ℝ → Vec3 → ℝ} {g₂ : ℝ → Vec3 → Vec3 → ℝ} {ωz dωz_dt : ℝ → ℝ}
@@ -362,7 +362,7 @@ theorem cylinder_omega_deriv_zero {R_cyl P φ z σ m R T : ℝ} (hP : 0 < P)
     (fun t ↦ (hω_t t).differentiableAt) (fun t ↦ by rw [(hω_t t).deriv, hdω_zero t]) t₁ t₂⟩
 
 /-- Subcase 1a (`Note20231128.tex`, lines 775–788): at $P = R_{\mathrm{cyl}}$ ($0 < \sigma <
-2 R_{\mathrm{cyl}}$), `\eqref{eq:tube4}` RHS is strictly positive when $\rho, g_2 > 0$, making
+2 R_{\mathrm{cyl}}$), Eq. (42d) RHS is strictly positive when $\rho, g_2 > 0$, making
 $\partial_P \rho = 0$ impossible for every $\omega_z$. -/
 theorem cylinder_not_radially_uniform {R_cyl σ m R T : ℝ}
     (hR_cyl : 0 < R_cyl) (hσ_pos : 0 < σ) (hσ_lt : σ < 2 * R_cyl)
@@ -401,9 +401,9 @@ theorem cylinder_not_radially_uniform {R_cyl σ m R T : ℝ}
 
 private def reflectZ : Vec3 ≃ₗᵢ[ℝ] Vec3 := unitReflect eZ norm_eZ
 
-/-- Subcase 1b (`Note20231128.tex`, lines 790–802, `\eqref{eq:bff_tube}`): when $\partial_z \rho =
-0$ and $\rho, g_2$ are axially symmetric, $\partial_t \rho = 0$, `\eqref{eq:tube2}` RHS vanishes so
-$du_z / dt = 0$, and `\eqref{eq:tube4}` reduces to `\eqref{eq:bff_tube}`. -/
+/-- Subcase 1b (`Note20231128.tex`, lines 790–802, Eq. (44)): when $\partial_z \rho =
+0$ and $\rho, g_2$ are axially symmetric, $\partial_t \rho = 0$, Eq. (42b) RHS vanishes so
+$du_z / dt = 0$, and Eq. (42d) reduces to Eq. (44). -/
 theorem cylinder_subcase_1b {R_cyl P φ z σ m R T uz duz_dt ωz dρ_dt dρ_dP dρ_dz : ℝ}
     {ρ : Vec3 → ℝ} {g₂ : Vec3 → Vec3 → ℝ}
     (hρ : 0 < ρ (cylPoint P φ z)) (hR : 0 < R) (hT : 0 < T) (hdρ_dz : dρ_dz = 0)
@@ -445,7 +445,7 @@ theorem cylinder_subcase_1b {R_cyl P φ z σ m R T uz duz_dt ωz dρ_dt dρ_dP d
     -P * ωz ^ 2 + R * T * (dρ_dP / ρ X) by field_simp [hRT_ne, hρ.ne'], htube4]; ring
 
 /-- Subcase 1c (`Note20231128.tex`, lines 804–815): when $u_z = 0$ and $du_z / dt = 0$,
-$\partial_t \rho = 0$ and `\eqref{eq:tube2}`, `\eqref{eq:tube4}` reduce to the stationary system. -/
+$\partial_t \rho = 0$ and Eq. (42b), Eq. (42d) reduce to the stationary system. -/
 theorem cylinder_subcase_1c {R_cyl P φ z σ m R T uz duz_dt ωz dρ_dt dρ_dP dρ_dz : ℝ}
     {ρ : Vec3 → ℝ} {g₂ : Vec3 → Vec3 → ℝ} (hρ : 0 < ρ (cylPoint P φ z)) (hR : 0 < R) (hT : 0 < T)
     (huz : uz = 0) (hduz_dt : duz_dt = 0) :
@@ -468,7 +468,7 @@ theorem cylinder_subcase_1c {R_cyl P φ z σ m R T uz duz_dt ωz dρ_dt dρ_dP d
   · rw [show (R * T) * (-P * (ωz ^ 2 / (R * T)) + dρ_dP / ρ X) =
       -P * ωz ^ 2 + R * T * (dρ_dP / ρ X) by field_simp [hRT_ne, hρ.ne'], htube4]; ring
 
-/-! ### Part 2: Case 2 — Axisymmetric Solution in a Sphere (`\label{sec:bdd}`, item 2) -/
+/-! ### Part 2: Case 2 — Axisymmetric Solution in a Sphere (Section 4.2, item 2) -/
 
 /-- Closed spherical domain $D = \overline{B}(\bm{0}, R_{\mathrm{sph}})$ (`Note20231128.tex`,
 lines 820–821). -/
@@ -570,8 +570,8 @@ theorem gradVec_axisymmetric_sph {ρ : Vec3 → ℝ} {dρ_dX : Vec3 →L[ℝ] �
   rw [inner_gradVec, inner_gradVec, inner_gradVec, (hX.comp_hasDerivAt r hcurve_r).unique hr_d,
     hd_θ, fderiv_ePhi_eq_zero_of_zRot hrθ haxis hX_cyl, zero_smul, add_zero]
 
-/-- Equivalence between `\eqref{eq:lnrho}`–`\eqref{eq:last}` at `sphPoint r θ φ` ($r\sin\theta \ne
-0$) in a sphere and `\eqref{eq:sp1}`–`\eqref{eq:sp4}` (`Note20231128.tex`, lines 831–852). -/
+/-- Equivalence between Eq. (30)–Eq. (33) at `sphPoint r θ φ` ($r\sin\theta \ne
+0$) in a sphere and Eq. (47)–Eq. (50) (`Note20231128.tex`, lines 831–852). -/
 theorem sphere_axisymmetric_system_iff {R_sph r θ φ σ m R T uz duz_dt ωz dωz_dt : ℝ}
     {ρ : Vec3 → ℝ} {dρ_dt dρ_dr dρ_dθ : ℝ} {dρ_dX : Vec3 →L[ℝ] ℝ} {g₂ : Vec3 → Vec3 → ℝ}
     (hrθ : r * Real.sin θ ≠ 0) (hρ : 0 < ρ (sphPoint r θ φ))
@@ -649,7 +649,7 @@ theorem sphere_axisymmetric_system_iff {R_sph r θ φ σ m R T uz duz_dt ωz dω
   rw [hcont_iff, hmom_iff, hLHS_R, hLHS_Theta, hLHS_Phi,
     hRHS_proj (eR θ φ), hRHS_proj (eTheta θ φ), hRHS_proj (ePhi φ)]
 
-/-- Vanishing of `\eqref{eq:sp4}` RHS and constancy of $\omega_z$ (`Note20231128.tex`,
+/-- Vanishing of Eq. (50) RHS and constancy of $\omega_z$ (`Note20231128.tex`,
 lines 892–896). -/
 theorem sphere_omega_deriv_zero {R_sph r θ φ σ m R T : ℝ} (hrθ : 0 < r * Real.sin θ)
     {ρ : ℝ → Vec3 → ℝ} {g₂ : ℝ → Vec3 → Vec3 → ℝ} {ωz dωz_dt : ℝ → ℝ}
@@ -685,7 +685,7 @@ theorem sphere_omega_deriv_zero {R_sph r θ φ σ m R T : ℝ} (hrθ : 0 < r * R
   exact ⟨hint_zero, hdω_zero, fun t₁ t₂ ↦ is_const_of_deriv_eq_zero
     (fun t ↦ (hω_t t).differentiableAt) (fun t ↦ by rw [(hω_t t).deriv, hdω_zero t]) t₁ t₂⟩
 
-/-- Stationary reduction `\eqref{eq:sp1a}`–`\eqref{eq:sp2a}` of `\eqref{eq:sp1}`–`\eqref{eq:sp3}`
+/-- Stationary reduction Eq. (57)–Eq. (58) of Eq. (47)–Eq. (49)
 in a sphere when $u_z = 0$ and $du_z/dt = 0$ (`Note20231128.tex`, lines 897–913). -/
 theorem sphere_reduced_system {R_sph r θ φ σ m R T uz duz_dt ωz dρ_dt dρ_dr dρ_dθ : ℝ}
     {ρ : Vec3 → ℝ} {g₂ : Vec3 → Vec3 → ℝ} (hr : 0 < r) (hρ : 0 < ρ (sphPoint r θ φ))
@@ -717,7 +717,7 @@ theorem sphere_reduced_system {R_sph r θ φ σ m R T uz duz_dt ωz dρ_dt dρ_d
         rw [hduz_dt]; field_simp [hRT_ne, hr.ne', hρ.ne']; ring, hsp3]; ring
 
 /-- Subcase 2a (`Note20231128.tex`, lines 916–926): at $r = R_{\mathrm{sph}}$ ($0 < \sigma <
-2 R_{\mathrm{sph}}$), `\eqref{eq:sp1a}` RHS is strictly positive when $\rho, g_2 > 0$, making
+2 R_{\mathrm{sph}}$), Eq. (57) RHS is strictly positive when $\rho, g_2 > 0$, making
 $\partial_r \rho = 0$ impossible for every $\omega_z \in \mathbb{R}$. -/
 theorem sphere_not_radially_uniform {R_sph σ m R T : ℝ}
     (hR_sph : 0 < R_sph) (hσ_pos : 0 < σ) (hσ_lt : σ < 2 * R_sph)
@@ -759,10 +759,10 @@ theorem sphere_not_radially_uniform {R_sph σ m R T : ℝ}
   have h1 : 0 ≤ (R_sph * ωz ^ 2 / (R * T)) * Real.sin θ ^ 2 := by positivity
   linarith
 
-/-- Subcase 2b (`Note20231128.tex`, lines 928–943, Eq. (57)): when $\rho$ depends only on
+/-- Subcase 2b (`Note20231128.tex`, lines 928–943, Eq. (60)): when $\rho$ depends only on
 $\|\bm{Y}\|$ and $g_2$ is invariant under linear isometries fixing $\bm{X}$, $\partial_\theta \rho
-= 0$, `\eqref{eq:sp2a}` RHS vanishes, $\theta = \pi/4$ forces $\omega_z = 0$, and `\eqref{eq:sp1a}`
-reduces to Eq. (57). -/
+= 0$, Eq. (58) RHS vanishes, $\theta = \pi/4$ forces $\omega_z = 0$, and Eq. (57)
+reduces to Eq. (60). -/
 theorem sphere_subcase_2b {R_sph r σ m R T ωz : ℝ} {ρ_rad : ℝ → ℝ} {ρ : Vec3 → ℝ}
     {g₂ : Vec3 → Vec3 → ℝ} (hr : 0 < r) (hR : 0 < R) (hT : 0 < T) (hρ_rad : ∀ Y, ρ Y = ρ_rad ‖Y‖)
     (hg₂_iso : ∀ (θ φ : ℝ) (T_iso : Vec3 ≃ₗᵢ[ℝ] Vec3) (V : Vec3),

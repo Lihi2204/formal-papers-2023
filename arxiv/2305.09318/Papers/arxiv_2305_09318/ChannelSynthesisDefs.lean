@@ -20,7 +20,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 Definitions and basic evaluation lemmas for conditioned memoryless channels, local random
 codebook ensembles $\mathcal{C}^{(n)}$, empirical conditional mutual information
 $I_{\widetilde{P}}(U; V \mid W)$, maximum single-letter information variance, and conditioned
-block information density from Section III (`\label{lem:csc}`, lines 358–366) and Section IV
+block information density from Section III (Lemma 2, lines 358–366) and Section IV
 of Niu–Gündüz–Bai–Han (`arXiv:2305.09318v1`).
 
 ## Main declarations
@@ -44,9 +44,9 @@ of Niu–Gündüz–Bai–Han (`arXiv:2305.09318v1`).
 ## Source correspondence
 
 In `main.tex`:
-- Section III, Lemma 2 (`\label{lem:csc}`, lines 358–366): `localTargetMarginal` through
+- Section III, Lemma 2 (lines 358–366): `localTargetMarginal` through
   `localBlockInfoDensity`.
-- Section IV, Equations (6)–(7) (`\label{eq:tv-barpq}`, lines 447–481):
+- Section IV, Equations (2)–(3) (lines 447–481):
   `avgCondMutualInfo`, `condMutualInfoVariance`.
 
 ## Formalization Notes
@@ -54,7 +54,7 @@ In `main.tex`:
 None.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 open scoped BigOperators ENNReal NNReal Topology
 open Filter InformationTheory Set
@@ -70,22 +70,24 @@ variable {U V W : Type*}
 $P_{V \mid W}(\cdot \mid w_0) =
   \sum_{u \in U} P_{U \mid W}(u \mid w_0) P_{V \mid U W}(\cdot \mid u, w_0)$
 at side-information symbol `w₀ : W`. -/
+@[nolint defsWithUnderscore]
 def localTargetMarginal (P_U : W → PMF U) (W_V : W → DiscreteChannel U V) (w₀ : W) : PMF V :=
   channelOutputPMF (P_U w₀) (W_V w₀)
 
 /-- Definitional unfolding of `localTargetMarginal`. -/
 lemma localTargetMarginal_def (P_U : W → PMF U) (W_V : W → DiscreteChannel U V) (w₀ : W) :
-    localTargetMarginal P_U W_V w₀ = channelOutputPMF (P_U w₀) (W_V w₀) := rfl
+    localTargetMarginal P_U W_V w₀ = channelOutputPMF (P_U w₀) (W_V w₀) := by rfl
 
 /-- Conditioned $n$-letter product input distribution
 $P_{U^n \mid W^n = w^n}(u^n) = \prod_{i=0}^{n-1} P_{U \mid W}(u_i \mid w_i)$ for a side-information
 sequence `w : Fin n → W`. -/
+@[nolint defsWithUnderscore]
 def localBlockInputPMF {n : ℕ} (P_U : W → PMF U) (w : Fin n → W) : PMF (Fin n → U) :=
   PMF.pi fun i : Fin n ↦ P_U (w i)
 
 /-- Definitional unfolding of `localBlockInputPMF`. -/
 lemma localBlockInputPMF_def {n : ℕ} (P_U : W → PMF U) (w : Fin n → W) :
-    localBlockInputPMF P_U w = PMF.pi fun i : Fin n ↦ P_U (w i) := rfl
+    localBlockInputPMF P_U w = PMF.pi fun i : Fin n ↦ P_U (w i) := by rfl
 
 /-- Pointwise evaluation of `localBlockInputPMF`. -/
 @[simp, grind =]
@@ -95,13 +97,14 @@ theorem localBlockInputPMF_apply {n : ℕ} (P_U : W → PMF U) (w : Fin n → W)
 /-- Conditioned $n$-letter memoryless channel
 $P_{V^n \mid U^n, W^n = u^n, w^n}(v^n) = \prod_{i=0}^{n-1} P_{V \mid U W}(v_i \mid u_i, w_i)$
 conditioned on side-information sequence `w : Fin n → W`. -/
+@[nolint defsWithUnderscore]
 def localBlockChannel {n : ℕ} (W_V : W → DiscreteChannel U V) (w : Fin n → W) :
     DiscreteChannel (Fin n → U) (Fin n → V) :=
   fun u ↦ PMF.pi fun i : Fin n ↦ W_V (w i) (u i)
 
 /-- Definitional unfolding of `localBlockChannel`. -/
 lemma localBlockChannel_def {n : ℕ} (W_V : W → DiscreteChannel U V) (w : Fin n → W) :
-    localBlockChannel W_V w = fun u ↦ PMF.pi fun i : Fin n ↦ W_V (w i) (u i) := rfl
+    localBlockChannel W_V w = fun u ↦ PMF.pi fun i : Fin n ↦ W_V (w i) (u i) := by rfl
 
 /-- Pointwise evaluation of `localBlockChannel`. -/
 @[simp, grind =]
@@ -112,6 +115,7 @@ theorem localBlockChannel_apply {n : ℕ} (W_V : W → DiscreteChannel U V) (w :
 /-- Conditioned $n$-letter target output product distribution
 $P_{V^n \mid W^n = w^n}(v^n) = \prod_{i=0}^{n-1} P_{V \mid W}(v_i \mid w_i)$ for side-information
 sequence `w : Fin n → W`. -/
+@[nolint defsWithUnderscore]
 def localBlockTargetPMF {n : ℕ} (P_U : W → PMF U) (W_V : W → DiscreteChannel U V)
     (w : Fin n → W) : PMF (Fin n → V) :=
   PMF.pi fun i : Fin n ↦ localTargetMarginal P_U W_V (w i)
@@ -120,7 +124,7 @@ def localBlockTargetPMF {n : ℕ} (P_U : W → PMF U) (W_V : W → DiscreteChann
 lemma localBlockTargetPMF_def {n : ℕ} (P_U : W → PMF U) (W_V : W → DiscreteChannel U V)
     (w : Fin n → W) :
     localBlockTargetPMF P_U W_V w =
-      PMF.pi fun i : Fin n ↦ localTargetMarginal P_U W_V (w i) := rfl
+      PMF.pi fun i : Fin n ↦ localTargetMarginal P_U W_V (w i) := by rfl
 
 /-- Pointwise evaluation of `localBlockTargetPMF`. -/
 @[simp, grind =]
@@ -160,6 +164,7 @@ theorem channelOutputPMF_localBlockInputPMF [Finite U] {n : ℕ} (P_U : W → PM
 /-- Synthesized block output distribution $\mathbf{Q}_{V^n \mid W^n = w^n}(c)$ obtained by passing a
 uniformly randomly selected codeword `c J` (`J ~ PMF.uniformFintype (Fin M)`) from codebook
 `c : Fin M → (Fin n → U)` through `localBlockChannel W_V w`. -/
+@[nolint defsWithUnderscore]
 def localSynthesizedOutputPMF {n M : ℕ} [NeZero M] (W_V : W → DiscreteChannel U V)
     (w : Fin n → W) (c : Fin M → (Fin n → U)) : PMF (Fin n → V) :=
   (PMF.uniformFintype (Fin M)).bind (fun j ↦ localBlockChannel W_V w (c j))
@@ -168,7 +173,7 @@ def localSynthesizedOutputPMF {n M : ℕ} [NeZero M] (W_V : W → DiscreteChanne
 lemma localSynthesizedOutputPMF_def {n M : ℕ} [NeZero M] (W_V : W → DiscreteChannel U V)
     (w : Fin n → W) (c : Fin M → (Fin n → U)) :
     localSynthesizedOutputPMF W_V w c =
-      (PMF.uniformFintype (Fin M)).bind (fun j ↦ localBlockChannel W_V w (c j)) := rfl
+      (PMF.uniformFintype (Fin M)).bind (fun j ↦ localBlockChannel W_V w (c j)) := by rfl
 
 /-- Real-valued pointwise evaluation of `localSynthesizedOutputPMF W_V w c` as the empirical average
 of the codeword channel output laws over `j : Fin M`. -/
@@ -192,13 +197,14 @@ theorem toReal_localSynthesizedOutputPMF_apply {n M : ℕ} [NeZero M]
 /-- Random codebook ensemble
 $\mathcal{C}^{(n)} \sim \prod_{j \in \mathrm{Fin}\,M} P_{U^n \mid W^n = w^n}$
 generating `M` independent codewords according to `localBlockInputPMF P_U w`. -/
+@[nolint defsWithUnderscore]
 def localCodebookEnsemble {n M : ℕ} (P_U : W → PMF U) (w : Fin n → W) :
     PMF (Fin M → (Fin n → U)) :=
   PMF.pi fun _ : Fin M ↦ localBlockInputPMF P_U w
 
 /-- Definitional unfolding of `localCodebookEnsemble`. -/
 lemma localCodebookEnsemble_def {n M : ℕ} (P_U : W → PMF U) (w : Fin n → W) :
-    localCodebookEnsemble (M := M) P_U w = PMF.pi fun _ : Fin M ↦ localBlockInputPMF P_U w := rfl
+    localCodebookEnsemble (M := M) P_U w = PMF.pi fun _ : Fin M ↦ localBlockInputPMF P_U w := by rfl
 
 /-- Pointwise evaluation of `localCodebookEnsemble`. -/
 @[simp, grind =]
@@ -213,6 +219,7 @@ $\mathbb{E}_{\mathcal{C}^{(n)}}
 between the conditioned target output distribution `localBlockTargetPMF P_U W_V w` and the
 synthesized codebook output distribution `localSynthesizedOutputPMF W_V w c` under
 `c ~ localCodebookEnsemble P_U w`. -/
+@[nolint defsWithUnderscore]
 def localSynthesisExpectedTV [Fintype U] [Fintype V] {n M : ℕ} [NeZero M] (P_U : W → PMF U)
     (W_V : W → DiscreteChannel U V) (w : Fin n → W) : ℝ :=
   ∑ c : Fin M → (Fin n → U),
@@ -225,7 +232,7 @@ lemma localSynthesisExpectedTV_def [Fintype U] [Fintype V] {n M : ℕ} [NeZero M
     localSynthesisExpectedTV (M := M) P_U W_V w =
       ∑ c : Fin M → (Fin n → U),
         (localCodebookEnsemble P_U w c).toReal *
-          pmfTVDist (localBlockTargetPMF P_U W_V w) (localSynthesizedOutputPMF W_V w c) :=
+          pmfTVDist (localBlockTargetPMF P_U W_V w) (localSynthesizedOutputPMF W_V w c) := by
   rfl
 
 /-- Nonnegativity of `localSynthesisExpectedTV`. -/
@@ -252,6 +259,7 @@ theorem localSynthesisExpectedTV_le_one [Fintype U] [Fintype V] {n M : ℕ} [NeZ
 $I_{\widetilde{P}}(U; V \mid W) =
   \frac{1}{n} \sum_{i=0}^{n-1} I(P_{U \mid W = w_i}, P_{V \mid U, W = w_i})$
 associated with the empirical distribution $\hat{P}_{w^n}$ of `w : Fin n → W`. -/
+@[nolint defsWithUnderscore]
 def empiricalCondMutualInfo [Fintype U] [Fintype V] {n : ℕ} (P_U : W → PMF U)
     (W_V : W → DiscreteChannel U V) (w : Fin n → W) : ℝ :=
   (n : ℝ)⁻¹ * ∑ i : Fin n, channelMutualInfo (P_U (w i)) (W_V (w i))
@@ -260,7 +268,7 @@ def empiricalCondMutualInfo [Fintype U] [Fintype V] {n : ℕ} (P_U : W → PMF U
 lemma empiricalCondMutualInfo_def [Fintype U] [Fintype V] {n : ℕ} (P_U : W → PMF U)
     (W_V : W → DiscreteChannel U V) (w : Fin n → W) :
     empiricalCondMutualInfo P_U W_V w =
-      (n : ℝ)⁻¹ * ∑ i : Fin n, channelMutualInfo (P_U (w i)) (W_V (w i)) := rfl
+      (n : ℝ)⁻¹ * ∑ i : Fin n, channelMutualInfo (P_U (w i)) (W_V (w i)) := by rfl
 
 /-- Nonnegativity of `empiricalCondMutualInfo`. -/
 theorem empiricalCondMutualInfo_nonneg [Fintype U] [Fintype V] {n : ℕ} (P_U : W → PMF U)
@@ -282,6 +290,7 @@ theorem mul_empiricalCondMutualInfo [Fintype U] [Fintype V] {n : ℕ} (hn : 0 < 
 /-- Uniform single-letter information variance bound
 $\sum_{w_0 \in W} V(P_{U \mid W = w_0}, P_{V \mid U, W = w_0})$ across all conditioning letters
 `w₀ : W`. -/
+@[nolint defsWithUnderscore]
 def maxLocalInfoVariance [Fintype U] [Fintype V] [Fintype W] (P_U : W → PMF U)
     (W_V : W → DiscreteChannel U V) : ℝ :=
   ∑ w₀ : W, channelInfoVariance (P_U w₀) (W_V w₀)
@@ -289,7 +298,7 @@ def maxLocalInfoVariance [Fintype U] [Fintype V] [Fintype W] (P_U : W → PMF U)
 /-- Definitional unfolding of `maxLocalInfoVariance`. -/
 lemma maxLocalInfoVariance_def [Fintype U] [Fintype V] [Fintype W] (P_U : W → PMF U)
     (W_V : W → DiscreteChannel U V) :
-    maxLocalInfoVariance P_U W_V = ∑ w₀ : W, channelInfoVariance (P_U w₀) (W_V w₀) := rfl
+    maxLocalInfoVariance P_U W_V = ∑ w₀ : W, channelInfoVariance (P_U w₀) (W_V w₀) := by rfl
 
 /-- Nonnegativity of `maxLocalInfoVariance`. -/
 theorem maxLocalInfoVariance_nonneg [Fintype U] [Fintype V] [Fintype W] (P_U : W → PMF U)
@@ -306,6 +315,7 @@ theorem channelInfoVariance_le_maxLocalInfoVariance [Fintype U] [Fintype V] [Fin
 
 /-- Conditioned $n$-letter block information density
 $\iota_{w^n}(u^n, v^n) = \sum_{i=0}^{n-1} \iota_{P_U(w_i), W_V(w_i)}(u_i, v_i)$. -/
+@[nolint defsWithUnderscore]
 def localBlockInfoDensity {n : ℕ} (P_U : W → PMF U) (W_V : W → DiscreteChannel U V)
     (w : Fin n → W) (u : Fin n → U) (v : Fin n → V) : ℝ :=
   ∑ i : Fin n, channelInfoDensity (P_U (w i)) (W_V (w i)) (u i, v i)
@@ -314,11 +324,12 @@ def localBlockInfoDensity {n : ℕ} (P_U : W → PMF U) (W_V : W → DiscreteCha
 lemma localBlockInfoDensity_def {n : ℕ} (P_U : W → PMF U) (W_V : W → DiscreteChannel U V)
     (w : Fin n → W) (u : Fin n → U) (v : Fin n → V) :
     localBlockInfoDensity P_U W_V w u v =
-      ∑ i : Fin n, channelInfoDensity (P_U (w i)) (W_V (w i)) (u i, v i) := rfl
+      ∑ i : Fin n, channelInfoDensity (P_U (w i)) (W_V (w i)) (u i, v i) := by rfl
 
 /-- Single-letter conditional mutual information
 $I(U; V \mid W) = \sum_{w_0 \in W} P_W(w_0) I(P_{U \mid W = w_0}, P_{V \mid U, W = w_0})$
 under a side-information distribution `P_W : PMF W`. -/
+@[nolint defsWithUnderscore]
 def avgCondMutualInfo [Fintype U] [Fintype V] [Fintype W] (P_W : PMF W) (P_U : W → PMF U)
     (W_V : W → DiscreteChannel U V) : ℝ :=
   ∑ w₀ : W, (P_W w₀).toReal * channelMutualInfo (P_U w₀) (W_V w₀)
@@ -327,7 +338,7 @@ def avgCondMutualInfo [Fintype U] [Fintype V] [Fintype W] (P_W : PMF W) (P_U : W
 lemma avgCondMutualInfo_def [Fintype U] [Fintype V] [Fintype W] (P_W : PMF W) (P_U : W → PMF U)
     (W_V : W → DiscreteChannel U V) :
     avgCondMutualInfo P_W P_U W_V =
-      ∑ w₀ : W, (P_W w₀).toReal * channelMutualInfo (P_U w₀) (W_V w₀) := rfl
+      ∑ w₀ : W, (P_W w₀).toReal * channelMutualInfo (P_U w₀) (W_V w₀) := by rfl
 
 /-- Nonnegativity of `avgCondMutualInfo`. -/
 theorem avgCondMutualInfo_nonneg [Fintype U] [Fintype V] [Fintype W] (P_W : PMF W)
@@ -337,6 +348,7 @@ theorem avgCondMutualInfo_nonneg [Fintype U] [Fintype V] [Fintype W] (P_W : PMF 
 
 /-- Variance of the single-letter conditioned mutual information
 $w_0 \mapsto I(P_{U \mid W = w_0}, P_{V \mid U, W = w_0})$ under `w₀ ~ P_W`. -/
+@[nolint defsWithUnderscore]
 def condMutualInfoVariance [Fintype U] [Fintype V] [Fintype W] (P_W : PMF W) (P_U : W → PMF U)
     (W_V : W → DiscreteChannel U V) : ℝ :=
   ∑ w₀ : W, (P_W w₀).toReal *
@@ -347,7 +359,7 @@ lemma condMutualInfoVariance_def [Fintype U] [Fintype V] [Fintype W] (P_W : PMF 
     (P_U : W → PMF U) (W_V : W → DiscreteChannel U V) :
     condMutualInfoVariance P_W P_U W_V =
       ∑ w₀ : W, (P_W w₀).toReal *
-        (channelMutualInfo (P_U w₀) (W_V w₀) - avgCondMutualInfo P_W P_U W_V) ^ 2 := rfl
+        (channelMutualInfo (P_U w₀) (W_V w₀) - avgCondMutualInfo P_W P_U W_V) ^ 2 := by rfl
 
 /-- Nonnegativity of `condMutualInfoVariance`. -/
 theorem condMutualInfoVariance_nonneg [Fintype U] [Fintype V] [Fintype W] (P_W : PMF W)

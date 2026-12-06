@@ -1,8 +1,8 @@
-# Formalization of *A domain splitting strategy for solving PDEs* (`arXiv:2303.01163`)
+# Formalization of *A domain splitting strategy for solving PDEs* (`arXiv:2303.01163v1`)
 
 ## Formalization Notes
 
-The following minor statement discrepancies in Ken Trotti, *A domain splitting strategy for solving PDEs* (`arXiv:2303.01163`, `asdsm.tex`) were identified during formalization, accompanied by explicit counterexamples in `Papers/arxiv_2303_01163/ErrataCounterexamples.lean`:
+The following minor statement discrepancies in Ken Trotti, *A domain splitting strategy for solving PDEs* (`arXiv:2303.01163v1`, `asdsm.tex`) were identified during formalization, accompanied by explicit counterexamples in `Papers/arxiv_2303_01163/ErrataCounterexamples.lean`:
 
 1. **Index formula in Remark 2.2 (Section 2.2, `asdsm.tex`, lines 403–406)**:
    - *Source statement*: For the $x$-fastest column-major vector ordering $v = [v_{1,1}, v_{2,1}, \dots, v_{N_f^{(x)},1}, v_{1,2}, \dots, v_{N_f^{(x)},N_f^{(y)}}]^{\mathrm{T}}$, Remark 2.2 states that $v_m = v_{i,j}$ with $(i - 1) N_f^{(y)} + j = m$.
@@ -21,29 +21,28 @@ The following minor statement discrepancies in Ken Trotti, *A domain splitting s
 - **Title**: *A domain splitting strategy for solving PDEs*
 - **Author(s)**: Ken Trotti
 - **Copyright**: Copyright © 2023 Ken Trotti (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2303.01163 (`arXiv:2303.01163`); arXiv math.NA (2023)
+- **Source**: https://arxiv.org/abs/2303.01163 (`arXiv:2303.01163v1`); arXiv math.NA (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Mathematical Scope
 
-This Lean 4 formalization covers the mathematical definitions, discrete operators, algorithms, and theoretical propositions of Ken Trotti's preprint *A domain splitting strategy for solving PDEs* (`arXiv:2303.01163`), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+This Lean 4 formalization covers the mathematical definitions, discrete operators, algorithms, and theoretical propositions of Ken Trotti's preprint *A domain splitting strategy for solving PDEs* (`arXiv:2303.01163v1`), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 - **Mesh Hierarchy (`Section 2.1` & `Section 3.4`)**: 2D refinement compatibility equations, fine and coarse step lengths, fine/anisotropic/coarse/hole submeshes, nestedness relations, pairwise disjointness of hole subdomains, the skeleton-hole partition of the fine mesh (Proposition 2.1), and the 3D anisotropic plane-mesh intersection property.
 - **Grid Ordering & Projectors (`Section 2.2`)**: Column-major vector ordering (Remark 2.2), restriction and prolongation projectors between fine, anisotropic, coarse, and hole subgrids (Definition 2.3), right-invertibility $P P^{\mathrm{T}} = I$, cross-grid composition laws, the fine-grid partition of identity, and induced matrix $1$-norm and $\infty$-norm identities on nonempty target subgrids (Proposition 2.4).
-- **Finite-Difference Discretization (`Section 2.3` & `Section 3.3`)**: Kronecker-sum centered finite-difference operators for the 2D advection-diffusion equation, positive definiteness in the pure diffusion regime ($\alpha > 0, \beta = 0$), block-diagonal structure and invertibility of the hole-projected matrix $P_{ff}^{holes} A_{ff} P_{holes}^{ff} = I \otimes A_{(ij)}$ (Remark 2.5), and third-order interior and one-sided boundary second-derivative stencils.
-- **ASDSM Algorithms & Residual Structure (`Section 3`)**: Piecewise-linear nodal spline interpolation, the Skeleton Builder (Algorithm 2), the Hole Filler (Algorithm 3), the two-branch Initial Guess Builder (Algorithm 1), characterization of exactness via skeleton agreement, vanishing of the residual inside all holes regardless of anisotropic discretization (Proposition 3.2 and Remark 3.3), the stencil structure at coarse cross-points versus adjacent skeleton points, and the iterative ASDSM algorithm with optimal nonnegative residual-minimizing step size and monotone non-increasing residual norm (Algorithm 4 and Remark 3.4).
+- **Finite-Difference Discretization (`Section 2.3` & `Section 3.3`)**: Kronecker-sum centered finite-difference operators for the 2D advection-diffusion equation, positive definiteness in the pure diffusion regime ($\alpha > 0, \beta = 0$), block-diagonal structure and invertibility of the hole-projected matrix $P_{ff}^{holes} A_{ff} P_{holes}^{ff} = I \otimes A_{(ij)}$ (Remark 2.5), and third-order interior and one-sided boundary second-derivative stencils verified exact through degree-$4$ (and degree-$5$) polynomials.
+- **ASDSM Algorithms & Residual Structure (`Section 3`)**: Piecewise-linear nodal spline interpolation, the Skeleton Builder (Algorithm 2), the Hole Filler (Algorithm 3), the two-branch Initial Guess Builder (Algorithm 1), characterization of exactness via skeleton agreement, vanishing of the residual inside all holes regardless of anisotropic discretization (Proposition 3.2 and Remark 3.3), the stencil structure at coarse cross-points versus adjacent skeleton points, and the iterative ASDSM algorithm with per-iteration cross-point selection, optimal nonnegative residual-minimizing step size, monotone non-increasing residual norm, and Proposition 3.2 invariants for all iterates $u^{(k)}$, $k \ge 0$ (Algorithm 4 and Remark 3.4).
 - **Numerical Experiments (`Section 4`)**: Empirical Matlab residual plots and runtime benchmarks are outside the scope of theorem proving, though the underlying 2D Poisson and advection-diffusion discretizations and algorithmic updates are formalized.
 
 ## Module Structure
 
 | Module | Contents |
 |:--- |:--- |
-| `Papers/arxiv_2303_01163.lean` | Top-level library export importing all modules below. |
 | `Papers/arxiv_2303_01163/Meshes.lean` | 2D and 3D mesh parameters, step sizes, submeshes, Proposition 2.1, and 3D intersection identity. |
 | `Papers/arxiv_2303_01163/Projectors.lean` | Grid ordering, restriction/prolongation projectors (Definition 2.3), algebraic identities, and matrix norms (Proposition 2.4). |
 | `Papers/arxiv_2303_01163/Discretization.lean` | Kronecker-sum finite-difference operators, hole block-diagonalization (Remark 2.5), and third-order stencils. |
 | `Papers/arxiv_2303_01163/AlgorithmAndTheory.lean` | Algorithms 1–4 (`InitialGuess`, `Skeleton`, `Filler`, `ASDSM`), Proposition 3.2, Remark 3.3, and Remark 3.4. |
 | `Papers/arxiv_2303_01163/ErrataCounterexamples.lean` | Concrete counterexamples illustrating the source preprint notes in `## Formalization Notes`. |
-| `## Formalization Notes` | Formalization notes on minor indexing and boundary-case discrepancies in `arXiv:2303.01163`. |
+| `## Formalization Notes` | Formalization notes on minor indexing and boundary-case discrepancies in `arXiv:2303.01163v1`. |

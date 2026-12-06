@@ -39,13 +39,11 @@ Lean axioms.
 ## Source correspondence
 
 Formalizes `arXiv:2305.09328v1` (`NOMA_RIS_INAC_Arxiv.tex`):
-- Sections III-B & III-D (Prop. `\label{Expected rate CO_INAC}`, Eqs.
-  `\label{Channel Hardening_CO_INAC}`–`\label{rate CO_INAC_communication}`, Remarks
-  `\label{remark5:channel capacity of CO-INAC}`–`\label{remark6:channel capacity}`).
-- Sections IV-A & IV-C (Prop. `\label{Expected rate NO_INAC}`, Eqs.
-  `\label{High SNR NO_INAC_Communication}`–`\label{Rate_NO_INAC_NAvigation}`, Remark
-  `\label{remark7:NO-INAC}`).
-- Section V-6, Fig.: hybrid CO/NO-INAC crossover.
+- Sections III-B & III-D (Proposition 2, Eqs. (24)–(28), Remarks 5–6;
+  `NOMA_RIS_INAC_Arxiv.tex:466–500`).
+- Sections IV-A & IV-C (Proposition 4, Eqs. (47)–(50), Remark 7;
+  `NOMA_RIS_INAC_Arxiv.tex:720–742`).
+- Section V-6, Fig. 6 (`NOMA_RIS_INAC_Arxiv.tex:832–842`): hybrid CO/NO-INAC crossover.
 
 ## Formalization Notes
 

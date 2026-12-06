@@ -57,7 +57,7 @@ Read against Section 5.3 (lines 652–732) of
   `Papers.arxiv_2307_11134.exists_twoStep_sub_gt_inv_sqrt_three_fin3`.
 -/
 
-@[expose] public section
+public section
 
 open Set Optimization
 open scoped InnerProductSpace
@@ -69,7 +69,7 @@ namespace Papers.arxiv_2307_11134
 /-- Two-step worst-case last-iterate suboptimality profile on `ℝ`:
 `1 / √2 - h` when `h ≤ 1 / (8 * √2)`, and `h + 1 / (64 * h) + 16 * h / (1 + 8 * √2 * h) ^ 2`
 when `1 / (8 * √2) < h`. -/
-noncomputable def twoStepWorstRate (h : ℝ) : ℝ :=
+@[expose] noncomputable def twoStepWorstRate (h : ℝ) : ℝ :=
   if h ≤ 1 / (8 * Real.sqrt 2) then 1 / Real.sqrt 2 - h
   else h + 1 / (64 * h) + 16 * h / (1 + 8 * Real.sqrt 2 * h) ^ 2
 

@@ -91,7 +91,7 @@ identities from Chung-Han Hsieh and Xin-Yu Wang, *Robust Trading in a Generalize
 None.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory
 open scoped ENNReal ProbabilityTheory
@@ -118,6 +118,7 @@ structure DoubleLinearPolicy (n : ℕ) where
 
 /-- Admissibility predicate for a multi-double linear policy: $\alpha \in [0, 1]$, $w_i \in [0, 1]$
 and $v_i \in [0, 1]$ for all $i$, $\sum_{i=1}^n v_i = 1$, $V_0 > 0$, and $r_f \ge 0$. -/
+@[expose]
 def IsAdmissiblePolicy {n : ℕ} (pol : DoubleLinearPolicy n) : Prop :=
   pol.α ∈ Set.Icc 0 1 ∧ (∀ i, pol.w i ∈ Set.Icc 0 1) ∧
     (∀ i, pol.v i ∈ Set.Icc 0 1) ∧ (∑ i, pol.v i = 1) ∧ 0 < pol.v₀ ∧ 0 ≤ pol.rf
@@ -137,6 +138,7 @@ theorem isAdmissiblePolicy_iff {n : ℕ} (pol : DoubleLinearPolicy n) :
 
 /-- Interior multi-double linear policy predicate: $\alpha \in (0, 1)$, $w_i \in (0, 1)$ for all
 $i$, $v_i \in [0, 1]$ for all $i$, $\sum_{i=1}^n v_i = 1$, $V_0 > 0$, and $r_f \ge 0$. -/
+@[expose]
 def IsInteriorPolicy {n : ℕ} (pol : DoubleLinearPolicy n) : Prop :=
   pol.α ∈ Set.Ioo 0 1 ∧ (∀ i, pol.w i ∈ Set.Ioo 0 1) ∧
     (∀ i, pol.v i ∈ Set.Icc 0 1) ∧ (∑ i, pol.v i = 1) ∧ 0 < pol.v₀ ∧ 0 ≤ pol.rf
@@ -169,17 +171,20 @@ lemma IsAdmissiblePolicy.exists_v_pos {n : ℕ} {pol : DoubleLinearPolicy n}
   linarith [h.2.2.2.1]
 
 /-- Initial capital $V_{i,0} = v_i V_0$ allocated to asset $i$. -/
+@[expose]
 def assetInitValue {n : ℕ} (pol : DoubleLinearPolicy n) (i : Fin n) : ℝ :=
   pol.v i * pol.v₀
 
 /-- Cumulative long-position growth factor
 $R_{i+}(k) = \prod_{j=0}^{k-1} ((1 + r_f) + w_i (X_i(j) - r_f))$ for asset $i$ up to stage $k$. -/
+@[expose]
 def longFactor {n : ℕ} (pol : DoubleLinearPolicy n) {Ω : Type*}
     (X : Fin n → ℕ → Ω → ℝ) (i : Fin n) (k : ℕ) (ω : Ω) : ℝ :=
   ∏ j ∈ Finset.range k, ((1 + pol.rf) + pol.w i * (X i j ω - pol.rf))
 
 /-- Cumulative short-position growth factor
 $R_{i-}(k) = \prod_{j=0}^{k-1} (1 - w_i X_i(j))$ for asset $i$ up to stage $k$. -/
+@[expose]
 def shortFactor {n : ℕ} (pol : DoubleLinearPolicy n) {Ω : Type*}
     (X : Fin n → ℕ → Ω → ℝ) (i : Fin n) (k : ℕ) (ω : Ω) : ℝ :=
   ∏ j ∈ Finset.range k, (1 - pol.w i * X i j ω)
@@ -223,36 +228,46 @@ def totalAccount {n : ℕ} (pol : DoubleLinearPolicy n) {Ω : Type*}
 @[simp]
 theorem longFactor_zero {n : ℕ} (pol : DoubleLinearPolicy n) {Ω : Type*}
     (X : Fin n → ℕ → Ω → ℝ) (i : Fin n) (ω : Ω) : longFactor pol X i 0 ω = 1 := by
-  simp [longFactor]
+  change (∏ j ∈ Finset.range 0, ((1 + pol.rf) + pol.w i * (X i j ω - pol.rf))) = 1
+  simp
 
 @[simp]
 theorem shortFactor_zero {n : ℕ} (pol : DoubleLinearPolicy n) {Ω : Type*}
     (X : Fin n → ℕ → Ω → ℝ) (i : Fin n) (ω : Ω) : shortFactor pol X i 0 ω = 1 := by
-  simp [shortFactor]
+  change (∏ j ∈ Finset.range 0, (1 - pol.w i * X i j ω)) = 1
+  simp
 
 /-- One-step multiplicative update for `longFactor`. -/
 theorem longFactor_succ {n : ℕ} (pol : DoubleLinearPolicy n) {Ω : Type*}
     (X : Fin n → ℕ → Ω → ℝ) (i : Fin n) (k : ℕ) (ω : Ω) :
     longFactor pol X i (k + 1) ω =
       longFactor pol X i k ω * ((1 + pol.rf) + pol.w i * (X i k ω - pol.rf)) := by
-  simp [longFactor, Finset.prod_range_succ]
+  change (∏ j ∈ Finset.range (k + 1), ((1 + pol.rf) + pol.w i * (X i j ω - pol.rf))) = _
+  rw [Finset.prod_range_succ]
+  rfl
 
 /-- One-step multiplicative update for `shortFactor`. -/
 theorem shortFactor_succ {n : ℕ} (pol : DoubleLinearPolicy n) {Ω : Type*}
     (X : Fin n → ℕ → Ω → ℝ) (i : Fin n) (k : ℕ) (ω : Ω) :
     shortFactor pol X i (k + 1) ω =
       shortFactor pol X i k ω * (1 - pol.w i * X i k ω) := by
-  simp [shortFactor, Finset.prod_range_succ]
+  change (∏ j ∈ Finset.range (k + 1), (1 - pol.w i * X i j ω)) = _
+  rw [Finset.prod_range_succ]
+  rfl
 
 /-- Initial long-position account value $V_{i,L}(0) = \alpha V_{i,0}$. -/
 theorem longAccount_zero {n : ℕ} (pol : DoubleLinearPolicy n) {Ω : Type*}
     (X : Fin n → ℕ → Ω → ℝ) (i : Fin n) (ω : Ω) :
-    longAccount pol X i 0 ω = pol.α * assetInitValue pol i := by simp [longAccount]
+    longAccount pol X i 0 ω = pol.α * assetInitValue pol i := by
+  change pol.α * assetInitValue pol i * longFactor pol X i 0 ω = _
+  rw [longFactor_zero, mul_one]
 
 /-- Initial short-position account value $V_{i,S}(0) = (1 - \alpha) V_{i,0}$. -/
 theorem shortAccount_zero {n : ℕ} (pol : DoubleLinearPolicy n) {Ω : Type*}
     (X : Fin n → ℕ → Ω → ℝ) (i : Fin n) (ω : Ω) :
-    shortAccount pol X i 0 ω = (1 - pol.α) * assetInitValue pol i := by simp [shortAccount]
+    shortAccount pol X i 0 ω = (1 - pol.α) * assetInitValue pol i := by
+  change (1 - pol.α) * assetInitValue pol i * shortFactor pol X i 0 ω = _
+  rw [shortFactor_zero, mul_one]
 
 /-- Recursive long-position account value dynamics
 $V_{i,L}(k+1) = V_{i,L}(k) + \pi_{i,L}(k) X_i(k) + (V_{i,L}(k) - \pi_{i,L}(k)) r_f$. -/
@@ -261,7 +276,9 @@ theorem longAccount_succ {n : ℕ} (pol : DoubleLinearPolicy n) {Ω : Type*}
     longAccount pol X i (k + 1) ω =
       longAccount pol X i k ω + longPolicy pol X i k ω * X i k ω +
         (longAccount pol X i k ω - longPolicy pol X i k ω) * pol.rf := by
-  simp only [longAccount, longPolicy, longFactor_succ]
+  change pol.α * assetInitValue pol i * longFactor pol X i (k + 1) ω = _
+  rw [longFactor_succ]
+  dsimp [longAccount, longPolicy]
   ring
 
 /-- Recursive short-position account value dynamics
@@ -270,7 +287,9 @@ theorem shortAccount_succ {n : ℕ} (pol : DoubleLinearPolicy n) {Ω : Type*}
     (X : Fin n → ℕ → Ω → ℝ) (i : Fin n) (k : ℕ) (ω : Ω) :
     shortAccount pol X i (k + 1) ω =
       shortAccount pol X i k ω + shortPolicy pol X i k ω * X i k ω := by
-  simp only [shortAccount, shortPolicy, shortFactor_succ]
+  change (1 - pol.α) * assetInitValue pol i * shortFactor pol X i (k + 1) ω = _
+  rw [shortFactor_succ]
+  dsimp [shortAccount, shortPolicy]
   ring
 
 /-- Initial overall portfolio account value $V(0) = V_0$ for any admissible policy. -/
@@ -326,6 +345,7 @@ theorem cumGainLoss_eq_sum_factors {n : ℕ} {pol : DoubleLinearPolicy n}
 
 /-- Robust positive expectation (RPE) property of a multi-double linear trading policy:
 $\overline{\mathcal{G}}(k) > 0$ and $\mathcal{G}(k) \in L^2(\mu)$ for all $k > 1$. -/
+@[expose]
 def HasRPE {n : ℕ} {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
     (pol : DoubleLinearPolicy n) (X : Fin n → ℕ → Ω → ℝ) : Prop :=
   (∀ k > 1, 0 < expectedGainLoss μ pol X k) ∧ (∀ k > 1, MemLp (cumGainLoss pol X k) 2 μ)

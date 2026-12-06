@@ -13,11 +13,13 @@ module
 
 public import PaperLib.NumberTheory.AdelicAnalysis.SecA_3_2
 public import PaperLib.NumberTheory.AdelicAnalysis.SecA_3_2.LocalTamagawa
+public import PaperLib.NumberTheory.ClassFieldHecke.HeckeIntegral
 public import PaperLib.NumberTheory.IdelicZeta.Sec3_2_2.IdelicZeta
 public import PaperLib.NumberTheory.IdelicZeta.Sec3_2_2.IdelicZetaDistribution
 public import Mathlib.Analysis.Meromorphic.Basic
 public import Mathlib.MeasureTheory.Function.JacobianOneDim
 public import Mathlib.NumberTheory.LSeries.RiemannZeta
+public import Mathlib.NumberTheory.NumberField.DedekindZeta
 public import Papers.arxiv_2307_12007.PoissonAndRiemannRoch
 public import Papers.arxiv_2307_12007.ValuationsAndAdeles
 
@@ -25,7 +27,7 @@ public import Papers.arxiv_2307_12007.ValuationsAndAdeles
 # Global Zeta Function, Truncated Functional Equation, and Meromorphic Continuation
 
 This module formalizes Sections 2 and 4 of Subham De, *Meromorphic Continuation Of Global Zeta
-Function For Number Fields* (`arXiv:2307.12007v1`), in Lean with standard axioms.
+Function For Number Fields* (`arXiv:2307.12007v1`), in Lean with standard Lean axioms.
 
 ## Main declarations
 
@@ -62,55 +64,71 @@ Function For Number Fields* (`arXiv:2307.12007v1`), in Lean with standard axioms
   simple-pole residues $-\kappa f(0)$ at $s = iy$ and $+\kappa \hat{f}(0)$ at $s = 1 + iy$, and
   the global functional equation $Z(f, \chi) = Z(\hat{f}, \check{\chi})$.
 * `Papers.arxiv_2307_12007.normOneClassGroupVolume`,
+  `Papers.arxiv_2307_12007.ideleClassNormOneVolume_eq_dedekindZeta_residue`,
+  `Papers.arxiv_2307_12007.normOneClassGroupVolume_normOneTamagawa_eq_dedekindZeta_residue`,
+  `Papers.arxiv_2307_12007.tendsto_sub_one_mul_dedekindZeta_nhdsGT_normOneTamagawa`,
+  `Papers.arxiv_2307_12007.tendsto_sub_one_mul_dedekindZetaC_normOneTamagawa`,
+  `Papers.arxiv_2307_12007.globalZeta_residue_at_one_normOneTamagawa`,
+  `Papers.arxiv_2307_12007.dedekindZeta_residue_pos_ne_neg`,
   `Papers.arxiv_2307_12007.dedekindZeta_residue_rat_and_gaussian_witness`,
   `Papers.arxiv_2307_12007.exists_nonarch_place_scaling_not_surjective`,
   `Papers.arxiv_2307_12007.not_isFiniteMeasure_ideleClassHaar`,
   `Papers.arxiv_2307_12007.riemannZeta_residue_pos_ne_neg`: volume
-  $\kappa = \mathrm{Vol}(\mathcal{C}_K^1)$, intended-domain Gaussian witness on $\mathbb{Q}$, a
-  $\mathcal{C}_K$ vs. $\mathcal{C}_K^1$ Haar measure comparison
-  (`not_isFiniteMeasure_ideleClassHaar`), and the Section 4 scaling and residue-sign
-  formalization-note counterexamples (`exists_nonarch_place_scaling_not_surjective`,
-  `riemannZeta_residue_pos_ne_neg`).
+  $\kappa = \mathrm{Vol}(\mathcal{C}_K^1)$, arbitrary-number-field identification
+  $\mathrm{Vol}(\mathcal{C}_K^1) = \mathrm{Res}_{s=1}\zeta_K(s)$ under `normOneTamagawa K`,
+  intended-domain Gaussian witness on $\mathbb{Q}$, a $\mathcal{C}_K$ vs. $\mathcal{C}_K^1$ Haar
+  measure comparison (`not_isFiniteMeasure_ideleClassHaar`), and the Section 4 scaling and
+  residue-sign formalization-note counterexamples (`exists_nonarch_place_scaling_not_surjective`,
+  `dedekindZeta_residue_pos_ne_neg`, `riemannZeta_residue_pos_ne_neg`).
 
 ## Source correspondence
 
 * Section 2 (`arXiv:2307.12007v1`, lines 478–502):
-  - `\label{def15}` (eq. (5) & line 502): `globalZeta`, `globalZeta_eq_integral_of_one_lt`,
+  - Definition 2.0.1 (eq. (2.1) & line 502): `globalZeta`, `globalZeta_eq_integral_of_one_lt`,
     `differentiableOn_globalZeta_of_one_lt`.
-  - `\label{rmk13}` (lines 487–501): `localMultHaarFactor`,
+  - Remark 2.0.2 (lines 487–501): `localMultHaarFactor`,
     `localFiniteMulTamagawa_eq_localMultHaarFactor_smul_withDensity`, `localUnitRingVolume`,
     `eventually_localUnitRingVolume_eq_one`, `localMultHaarFactor_rat_prime`,
     `localUnitRingVolume_rat`.
 * Section 4 (`arXiv:2307.12007v1`, lines 638–860):
-  - Eq. (4.2) / `\label{8}` (line 662): `globalZeta_eq_mellin_of_one_lt`.
-  - Eq. (4.3) / `\label{9}` (line 666): `truncatedZeta`.
-  - `\label{prop5}` (eq. (4.4), lines 682–715): `truncatedZeta_functional_eq`,
+  - Eq. (4.2) (line 662): `globalZeta_eq_mellin_of_one_lt`.
+  - Eq. (4.3) (line 666): `truncatedZeta`.
+  - Proposition 4.0.2 (eq. (4.4), lines 682–715): `truncatedZeta_functional_eq`,
     `not_isFiniteMeasure_ideleClassHaar` (explaining `\Ck := \mathcal{C}_K^1` at `main.tex:49`,
     so `\int_{\Ck}` already integrates over $\mathcal{C}_K^1$).
-  - Eqs. (11)–(17) (lines 718–775): `globalZetaPolarErrorTerm`, `globalZeta_split_upper_lower`,
+  - Eqs. (4.5)–(4.10) (lines 718–775): `globalZetaPolarErrorTerm`, `globalZeta_split_upper_lower`,
     `globalZetaPolarErrorTerm_of_ne_one`, `globalZetaPolarErrorTerm_of_eq_one`,
     `globalZetaPolarErrorTerm_invariant`.
-  - `\label{thm3}` (eq. (7), lines 640–655 & 717–846): `globalZeta_meromorphic`,
+  - Theorem 4.0.1 (eq. (4.1), lines 640–655 & 717–846): `globalZeta_meromorphic`,
     `globalZeta_entire_of_ne_one`, `globalZeta_holomorphic_away_from_poles`,
     `globalZeta_residue_at_iy`, `globalZeta_residue_at_one_add_iy`,
     `globalZeta_functional_eq`, `globalZeta_main_theorem`.
-  - `\label{rmk15}` (lines 848–850): `normOneClassGroupVolume`,
+  - Remark 4.0.3 (lines 848–850): `normOneClassGroupVolume`,
     `normOneTamagawa_real_univ_eq_normOneClassGroupVolume`.
-  - `\label{rmk16}` (lines 851–857): `dedekindZeta_residue_rat_and_gaussian_witness`.
+  - Remark 4.0.4 (lines 851–857): `ideleClassNormOneVolume_eq_dedekindZeta_residue`,
+    `normOneClassGroupVolume_normOneTamagawa_eq_dedekindZeta_residue`,
+    `tendsto_sub_one_mul_dedekindZeta_nhdsGT_normOneTamagawa`,
+    `tendsto_sub_one_mul_dedekindZetaC_normOneTamagawa`,
+    `globalZeta_residue_at_one_normOneTamagawa`, `dedekindZeta_residue_pos_ne_neg`,
+    `dedekindZeta_residue_rat_and_gaussian_witness`.
 
 ## Formalization notes
 
-* In Section 4 (eq. (4.3) / `\label{9}`, lines 668–680 of `arXiv:2307.12007v1`), the scaling $tx$
+* In Section 4 (eq. (4.3), lines 668–680 of `arXiv:2307.12007v1`), the scaling $tx$
   for $t \in \mathbb{R}$ is defined by multiplying only a single non-archimedean coordinate
   $x_{\nu'}$ by $t$. At a finite place $\nu'$, local norms take values only in the discrete group
   $q_{\nu'}^{\mathbb{Z}}$, so single-place finite scaling cannot parametrize $(0, \infty)$;
   `truncatedZeta` scales along a global norm section $\tau : \mathbb{R}_{>0} \to \mathbb{I}_K$,
   and `exists_nonarch_place_scaling_not_surjective` proves that no single finite place hits all of
   $(0, \infty)$.
-* In Section 4 (`\label{rmk16}`, line 854 of `arXiv:2307.12007v1`), the residue relation is
+* In Section 4 (Remark 4.0.4, line 854 of `arXiv:2307.12007v1`), the residue relation is
   printed with a minus sign as $\mathrm{Vol}(\mathcal{C}_K^1) = -\mathrm{Res}_{s=1}\zeta_K(s)$.
   Since $\zeta_K(s) > 0$ for real $s > 1$ and $\mathrm{Vol}(\mathcal{C}_K^1) > 0$, the residue at
-  $s = 1$ is positive (`riemannZeta_residue_pos_ne_neg` over $K = \mathbb{Q}$).
+  $s = 1$ is positive and equals $+\mathrm{Vol}(\mathcal{C}_K^1)$ for every number field $K$ under
+  `GlobalNumberFields.normOneTamagawa K`
+  (`normOneClassGroupVolume_normOneTamagawa_eq_dedekindZeta_residue`,
+  `tendsto_sub_one_mul_dedekindZetaC_normOneTamagawa`, `dedekindZeta_residue_pos_ne_neg`, and
+  `riemannZeta_residue_pos_ne_neg` over $K = \mathbb{Q}$).
 -/
 
 public section
@@ -131,12 +149,13 @@ section GlobalZetaDefAndLocalHaar
 
 variable (K : Type*) [Field K] [NumberField K]
 
-/-- The **Global Zeta Function** $Z(f, \chi)$ of a number field $K$ (`\label{def15}`, eq. (5)),
+/-- The **Global Zeta Function** $Z(f, \chi)$ of a number field $K$ (Definition 2.0.1, eq. (2.1)),
 defined for an idele norm section `τ`, finite Haar measure `μ₁` on $\mathcal{C}_K^1$, adelic
 Schwartz–Bruhat function `f : NumberField.IdelicZeta.AdelicSchwartz K`, and idele class
 quasi-character `χ : HeckeCharacter K`. On the half-plane $\mathrm{Re}(s) > 1$ it agrees with
 the quotient-unfolded idelic Mellin integral over $\mathcal{C}_K$, and across $\mathbb{C}$ it
 gives its meromorphic continuation. -/
+@[nolint defsWithUnderscore]
 def globalZeta (τ : IdeleNormSection K)
     (μ₁ : Measure (IdeleClassGroup.normOne K))
     (f : NumberField.IdelicZeta.AdelicSchwartz K) (χ : HeckeCharacter K) : ℂ :=
@@ -149,7 +168,7 @@ theorem globalZeta_def (τ : IdeleNormSection K)
   rfl
 
 /-- Integral representation of `globalZeta` on the convergence half-plane
-$\Omega(\mathcal{C}_K)_{>1}$ (`\label{def15}`, eq. (5)). -/
+$\Omega(\mathcal{C}_K)_{>1}$ (Definition 2.0.1, eq. (2.1)). -/
 theorem globalZeta_eq_integral_of_one_lt (τ : IdeleNormSection K)
     (μ₁ : Measure (IdeleClassGroup.normOne K)) [IsFiniteMeasure μ₁]
     [μ₁.IsMulLeftInvariant] [μ₁.IsInvInvariant]
@@ -159,7 +178,7 @@ theorem globalZeta_eq_integral_of_one_lt (τ : IdeleNormSection K)
   globalIdelicZeta_eq_idelicZetaIntegral_of_one_lt τ μ₁ f hχ
 
 /-- Holomorphicity of $s \mapsto Z(f, \omega \otimes |\cdot|^s)$ on the half-plane
-$\{s \in \mathbb{C} \mid 1 < \mathrm{Re}(s)\}$ (`\label{def15}`, line 502). -/
+$\{s \in \mathbb{C} \mid 1 < \mathrm{Re}(s)\}$ (Definition 2.0.1, line 502). -/
 theorem differentiableOn_globalZeta_of_one_lt (τ : IdeleNormSection K)
     (μ₁ : Measure (IdeleClassGroup.normOne K)) [IsFiniteMeasure μ₁]
     [μ₁.IsMulLeftInvariant] [μ₁.IsInvInvariant]
@@ -175,6 +194,7 @@ variable {K}
 
 /-- The local multiplicative Haar normalizing constant $c_v = \frac{q_v}{q_v - 1}$ at a finite
 place $v$ of $K$, where $q_v = |\mathcal{O}_K / \mathfrak{p}_v|$. -/
+@[nolint defsWithUnderscore]
 def localMultHaarFactor (v : HeightOneSpectrum (𝓞 K)) : ℝ :=
   (Nat.card (𝓞 K ⧸ v.asIdeal) : ℝ) / ((Nat.card (𝓞 K ⧸ v.asIdeal) : ℝ) - 1)
 
@@ -223,6 +243,7 @@ theorem localFiniteMulTamagawa_eq_localMultHaarFactor_smul_withDensity
 /-- The local unit-ring volume $\mathrm{Vol}(\mathcal{O}_v^\times) =
 \sqrt{\mathcal{N}(\mathcal{D}_v)^{-1}} = q_v^{-d_v/2}$ at a finite place $v$, where
 $d_v = \mathrm{ord}_v(\mathfrak{d}_K)$ is the local different exponent. -/
+@[nolint defsWithUnderscore]
 def localUnitRingVolume (v : HeightOneSpectrum (𝓞 K)) : ℝ :=
   (Real.sqrt ((Nat.card (𝓞 K ⧸ v.asIdeal) : ℝ) ^
     multiplicity v.asIdeal (differentIdeal ℤ (𝓞 K))))⁻¹
@@ -259,7 +280,7 @@ theorem localFiniteMulTamagawa_integralUnits_eq_localUnitRingVolume
     localUnitRingVolume_eq_absNorm]
 
 /-- At all but finitely many finite places $v$ of $K$, the local different exponent $d_v$ vanishes
-(`\label{rmk13}`, line 500). -/
+(Remark 2.0.2, line 500). -/
 theorem eventually_localDifferentMultiplicity_eq_zero :
     ∀ᶠ v : HeightOneSpectrum (𝓞 K) in Filter.cofinite,
       multiplicity v.asIdeal (differentIdeal ℤ (𝓞 K)) = 0 := by
@@ -299,6 +320,7 @@ theorem localUnitRingVolume_rat (v : HeightOneSpectrum (𝓞 ℚ)) :
   rwa [localUnitRingVolume_eq_absNorm]
 
 /-- The prime ideal $(p)$ of $\mathcal{O}_{\mathbb{Q}}$ associated to a rational prime $p$. -/
+@[nolint defsWithUnderscore]
 def ratPrimeSpectrum (p : ℕ) [Fact p.Prime] : HeightOneSpectrum (𝓞 ℚ) where
   asIdeal := Ideal.span {(p : 𝓞 ℚ)}
   isPrime := by
@@ -355,9 +377,10 @@ private lemma ideleClassGroup_mul_comm (x y : IdeleClassGroup (𝓞 K) K) :
   rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, mul_comm]
 
 /-- The **truncated zeta integral** $\zeta_t(f, \chi)$ along a global norm section `τ`
-(Section 4, eq. (4.3) / `\label{9}`, line 666):
+(Section 4, eq. (4.3), line 666):
 $$\zeta_t(f, \chi) = \int_{u \in \mathcal{C}_K^1} \Phi_K(f)(u \cdot \tau(t))\,
 \chi(\tau(t) \cdot u)\,\mathrm{d}\mu_1(u).$$ -/
+@[nolint defsWithUnderscore]
 def truncatedZeta (τ : IdeleNormSection K)
     (μ₁ : Measure (IdeleClassGroup.normOne K))
     (f : NumberField.IdelicZeta.AdelicSchwartz K) (t : ℝ) (χ : HeckeCharacter K) : ℂ :=
@@ -412,7 +435,7 @@ private lemma integral_multHaar_eq_setIntegral_Ioi (g : ℝ → ℂ) :
   rw [abs_of_pos (Real.exp_pos x), Complex.real_smul, mul_comm (Real.exp x : ℂ),
     mul_assoc, inv_mul_cancel₀ hexp_ne, mul_one]
 
-/-- **Mellin integral representation** (Section 4, eq. (4.2) / `\label{8}`, line 662): for
+/-- **Mellin integral representation** (Section 4, eq. (4.2), line 662): for
 $\chi \in \Omega(\mathcal{C}_K)_{>1}$,
 $$Z(f, \chi) = \int_0^\infty \zeta_t(f, \chi)\,t^{-1}\,\mathrm{d}t.$$ -/
 theorem globalZeta_eq_mellin_of_one_lt (τ : IdeleNormSection K)
@@ -447,7 +470,7 @@ private lemma quasiCharNormOneRestriction_dualQuasiChar
   conv_lhs => rw [hχ, dualQuasiChar_quasiCharOfSection,
     quasiCharNormOneRestriction_quasiCharOfSection]
 
-/-- **Proposition 5 (`\label{prop5}`, eq. (4.4), lines 682–715)**: exact functional equation for the
+/-- **Proposition 4.0.2 (eq. (4.4), lines 682–715)**: exact functional equation for the
 truncated zeta integral $\zeta_t(f, \chi)$ ($t > 0$) with boundary integrals over the compact
 norm-$1$ idele class group $\mathcal{C}_K^1$:
 $$\zeta_t(f, \chi) = \zeta_{t^{-1}}(\hat{f}, \check{\chi}) +
@@ -547,16 +570,17 @@ theorem truncatedZeta_functional_eq (τ : IdeleNormSection K)
 
 end TruncatedZeta
 
-/-! ### Part 3: Upper/Lower Mellin Decomposition and Polar Error Term (eqs. (11)–(17)) -/
+/-! ### Part 3: Upper/Lower Mellin Decomposition and Polar Error Term (`main.tex:720–774`) -/
 
 section PolarErrorTerm
 
 variable (K : Type*) [Field K] [NumberField K]
 
 /-- The **polar error term** $\mathcal{E}(f, \chi)$ arising from the boundary integrals on
-$(0, 1]$ (Section 4, eqs. (15) & (17), lines 744–774): zero when $\chi|_{\mathcal{C}_K^1} \ne 1$,
+$(0, 1]$ (Section 4, eqs. (4.9)–(4.10), lines 744–774): zero when $\chi|_{\mathcal{C}_K^1} \ne 1$,
 and equal to $\mu_1(\mathcal{C}_K^1)\bigl(\frac{\hat{f}(0)}{s' - 1} - \frac{f(0)}{s'}\bigr)$
 when $\chi = |\cdot|_K^{s'}$. -/
+@[nolint defsWithUnderscore]
 def globalZetaPolarErrorTerm (τ : IdeleNormSection K)
     (μ₁ : Measure (IdeleClassGroup.normOne K))
     (f : NumberField.IdelicZeta.AdelicSchwartz K) (χ : HeckeCharacter K) : ℂ :=
@@ -567,7 +591,7 @@ def globalZetaPolarErrorTerm (τ : IdeleNormSection K)
   else 0
 
 /-- Split decomposition $Z(f, \chi) = I_{\ge 1}(f, \chi) + I_{\ge 1}(\hat{f}, \check{\chi}) +
-\mathcal{E}(f, \chi)$ (Section 4, eqs. (11)–(15), lines 720–748). -/
+\mathcal{E}(f, \chi)$ (Section 4, eqs. (4.5)–(4.10), lines 720–748). -/
 theorem globalZeta_split_upper_lower (τ : IdeleNormSection K)
     (μ₁ : Measure (IdeleClassGroup.normOne K))
     (f : NumberField.IdelicZeta.AdelicSchwartz K) (χ : HeckeCharacter K) :
@@ -592,7 +616,7 @@ theorem globalZetaPolarErrorTerm_of_ne_one (τ : IdeleNormSection K)
 
 /-- When $\chi = |\cdot|_K^{s'}$ is trivial on $\mathcal{C}_K^1$, the polar error term evaluates to
 $\kappa\bigl(\frac{\hat{f}(0)}{s' - 1} - \frac{f(0)}{s'}\bigr)$ with
-$\kappa = \mu_1(\mathcal{C}_K^1)$ (Section 4, eq. (17), line 773). -/
+$\kappa = \mu_1(\mathcal{C}_K^1)$ (Section 4, lines 772–774). -/
 theorem globalZetaPolarErrorTerm_of_eq_one (τ : IdeleNormSection K)
     (μ₁ : Measure (IdeleClassGroup.normOne K))
     (f : NumberField.IdelicZeta.AdelicSchwartz K) (s' : ℂ) :
@@ -633,7 +657,7 @@ section MainTheorem
 
 variable (K : Type*) [Field K] [NumberField K]
 
-/-- **Main Theorem (`\label{thm3}`, Part 1 — Meromorphic Continuation)**: for every
+/-- **Main Theorem (Theorem 4.0.1, Part 1 — Meromorphic Continuation)**: for every
 `f : NumberField.IdelicZeta.AdelicSchwartz K` and every unitary character $\omega$ of
 $\mathcal{C}_K^1$, the function $s \mapsto Z(f, \omega \otimes |\cdot|^s)$ extends
 meromorphically to all of $\mathbb{C}$. -/
@@ -681,7 +705,7 @@ theorem globalZeta_meromorphic (τ : IdeleNormSection K)
       exact MeromorphicAt.const 0 s
   exact (hm1.add hm2).add hm3
 
-/-- **Main Theorem (`\label{thm3}`, Part 2a — Holomorphy on Non-Trivial Components)**: when
+/-- **Main Theorem (Theorem 4.0.1, Part 2a — Holomorphy on Non-Trivial Components)**: when
 $\omega \ne 1$ (i.e., $\mu \ne |\cdot|^{-iy}$ for $y \in \mathbb{R}$),
 $s \mapsto Z(f, \omega \otimes |\cdot|^s)$ is entire on $\mathbb{C}$. -/
 theorem globalZeta_entire_of_ne_one (τ : IdeleNormSection K)
@@ -692,7 +716,7 @@ theorem globalZeta_entire_of_ne_one (τ : IdeleNormSection K)
     Differentiable ℂ (fun s : ℂ ↦ globalZeta K τ μ₁ f (quasiCharOfSection τ ω s)) :=
   differentiable_globalIdelicZeta_of_ne_one τ μ₁ f hω
 
-/-- **Main Theorem (`\label{thm3}`, Part 2b — Holomorphy Locus on the Principal Component)**:
+/-- **Main Theorem (Theorem 4.0.1, Part 2b — Holomorphy Locus on the Principal Component)**:
 when $\mu = |\cdot|^{-iy}$ ($y \in \mathbb{R}$), so that $\chi = |\cdot|^{s - iy}$, the function
 $s \mapsto Z(f, |\cdot|^{s - iy})$ is holomorphic at every $s \notin \{iy, 1 + iy\}$. -/
 theorem globalZeta_holomorphic_away_from_poles (τ : IdeleNormSection K)
@@ -716,7 +740,7 @@ theorem globalZeta_holomorphic_away_from_poles (τ : IdeleNormSection K)
     hd.comp s (differentiableAt_id.sub (differentiableAt_const _))
   exact hcomp
 
-/-- **Main Theorem (`\label{thm3}`, Part 2c — Simple Pole and Residue at $s = iy$)**:
+/-- **Main Theorem (Theorem 4.0.1, Part 2c — Simple Pole and Residue at $s = iy$)**:
 $$\lim_{s \to iy} (s - iy)\,Z(f, |\cdot|^{s - iy}) = -\kappa\,f(0),$$
 where $\kappa = \mu_1(\mathcal{C}_K^1)$. -/
 theorem globalZeta_residue_at_iy (τ : IdeleNormSection K)
@@ -738,7 +762,7 @@ theorem globalZeta_residue_at_iy (τ : IdeleNormSection K)
       exact sub_ne_zero.mpr hs
   exact (globalIdelicZeta_residue_zero τ μ₁ f).comp hshift
 
-/-- **Main Theorem (`\label{thm3}`, Part 2d — Simple Pole and Residue at $s = 1 + iy$)**:
+/-- **Main Theorem (Theorem 4.0.1, Part 2d — Simple Pole and Residue at $s = 1 + iy$)**:
 $$\lim_{s \to 1 + iy} (s - (1 + iy))\,Z(f, |\cdot|^{s - iy}) = +\kappa\,\hat{f}(0),$$
 where $\kappa = \mu_1(\mathcal{C}_K^1)$. -/
 theorem globalZeta_residue_at_one_add_iy (τ : IdeleNormSection K)
@@ -785,7 +809,7 @@ theorem globalZeta_residue_at_one (τ : IdeleNormSection K)
       (𝓝[≠] (1 : ℂ)) (𝓝 ((μ₁.real Set.univ : ℂ) * f.fourier 0)) :=
   globalIdelicZeta_residue_one τ μ₁ f
 
-/-- **Main Theorem (`\label{thm3}`, Part 3 — Global Functional Equation, eq. (7))**:
+/-- **Main Theorem (Theorem 4.0.1, Part 3 — Global Functional Equation, eq. (4.1))**:
 $$Z(f, \chi) = Z(\hat{f}, \check{\chi})$$
 for every `f : NumberField.IdelicZeta.AdelicSchwartz K` and every idele class quasi-character
 `χ : HeckeCharacter K`. -/
@@ -795,7 +819,7 @@ theorem globalZeta_functional_eq (τ : IdeleNormSection K)
     globalZeta K τ μ₁ f χ = globalZeta K τ μ₁ f.fourier (dualQuasiChar χ) :=
   globalIdelicZeta_functional_eq τ μ₁ f χ
 
-/-- **Main Theorem (`\label{thm3}`, bundled Parts 1–3)**: meromorphic continuation on $\mathbb{C}$,
+/-- **Main Theorem (Theorem 4.0.1, bundled Parts 1–3)**: meromorphic continuation on $\mathbb{C}$,
 holomorphy locus and simple-pole residues, and global functional equation for `globalZeta`. -/
 theorem globalZeta_main_theorem (τ : IdeleNormSection K)
     (μ₁ : Measure (IdeleClassGroup.normOne K)) [IsFiniteMeasure μ₁]
@@ -830,7 +854,7 @@ theorem globalZeta_main_theorem (τ : IdeleNormSection K)
 
 end MainTheorem
 
-/-! ### Part 5: Remarks `\label{rmk15}` & `\label{rmk16}`, Rational Witness, and Section 4 Notes -/
+/-! ### Part 5: Remarks 4.0.3 & 4.0.4, Rational Witness, and Section 4 Notes -/
 
 section RemarksWitnessesAndNotes
 
@@ -838,7 +862,8 @@ variable (K : Type*) [Field K] [NumberField K]
 
 /-- The volume $\kappa = \mathrm{Vol}(\mathcal{C}_K^1)$ of the compact norm-$1$ idele class group
 $\mathcal{C}_K^1 = \mathbb{I}_K^1 / K^\times$ with respect to a finite Haar measure `μ₁`
-(`\label{rmk15}`, lines 848–850). -/
+(Remark 4.0.3, lines 848–850). -/
+@[nolint defsWithUnderscore]
 def normOneClassGroupVolume (μ₁ : Measure (IdeleClassGroup.normOne K)) : ℝ :=
   μ₁.real Set.univ
 
@@ -864,8 +889,104 @@ theorem normOneTamagawa_real_univ_eq_normOneClassGroupVolume :
       ideleClassNormOneVolume K :=
   GlobalNumberFields.normOneTamagawa_real_univ K
 
-/-- **Intended-domain instantiation on $K = \mathbb{Q}$ (`\label{rmk16}` & non-vacuity)**:
-instantiating `\label{thm3}` on $K = \mathbb{Q}$ with the canonical norm section
+/-- Exact equality between the Tamagawa volume constant `ideleClassNormOneVolume K` and the
+analytic class number formula residue `NumberField.dedekindZeta_residue K` for any number field
+$K$. -/
+theorem ideleClassNormOneVolume_eq_dedekindZeta_residue :
+    ideleClassNormOneVolume K = NumberField.dedekindZeta_residue K := by
+  rw [ideleClassNormOneVolume_def, NumberField.dedekindZeta_residue_def]
+  ring
+
+/-- **Remark 4.0.4 (lines 851–857) for arbitrary number fields $K$**: under
+`GlobalNumberFields.normOneTamagawa K`, the volume $\mathrm{Vol}(\mathcal{C}_K^1)$ equals
+$+\mathrm{Res}_{s=1}\,\zeta_K(s) = \mathrm{dedekindZeta\_residue}\,K$. -/
+theorem normOneClassGroupVolume_normOneTamagawa_eq_dedekindZeta_residue :
+    normOneClassGroupVolume K (GlobalNumberFields.normOneTamagawa K) =
+      NumberField.dedekindZeta_residue K :=
+  (normOneTamagawa_real_univ_eq_normOneClassGroupVolume K).trans
+    (ideleClassNormOneVolume_eq_dedekindZeta_residue K)
+
+/-- **Dirichlet class number formula / Remark 4.0.4 in the real limit $s \to 1^+$**:
+for any number field $K$,
+$\lim_{s \to 1^+} (s - 1)\zeta_K(s) = \mathrm{Vol}(\mathcal{C}_K^1)$ under
+`GlobalNumberFields.normOneTamagawa K`. -/
+theorem tendsto_sub_one_mul_dedekindZeta_nhdsGT_normOneTamagawa :
+    Tendsto (fun s : ℝ ↦ (s - 1) * NumberField.dedekindZeta K s) (𝓝[>] 1)
+      (𝓝 (normOneClassGroupVolume K (GlobalNumberFields.normOneTamagawa K))) := by
+  rw [normOneClassGroupVolume_normOneTamagawa_eq_dedekindZeta_residue K]
+  exact NumberField.tendsto_sub_one_mul_dedekindZeta_nhdsGT K
+
+/-- **Remark 4.0.4 in the complex punctured limit $s \to 1$**: for any number
+field $K$, the continued Dedekind zeta function `TauCeti.LFunctions.dedekindZetaC K` satisfies
+$\lim_{s \to 1} (s - 1)\zeta_K(s) = \mathrm{Vol}(\mathcal{C}_K^1)$ under
+`GlobalNumberFields.normOneTamagawa K`. -/
+theorem tendsto_sub_one_mul_dedekindZetaC_normOneTamagawa :
+    Tendsto (fun s : ℂ ↦ (s - 1) * TauCeti.LFunctions.dedekindZetaC K s) (𝓝[≠] (1 : ℂ))
+      (𝓝 (normOneClassGroupVolume K (GlobalNumberFields.normOneTamagawa K) : ℂ)) := by
+  have hcont : ContinuousAt (NumberField.Hecke.dedekindZetaMulSubOne K) 1 :=
+    (NumberField.Hecke.differentiableOn_dedekindZetaMulSubOne (K := K)).continuousOn.continuousAt
+      ((isOpen_lt continuous_const Complex.continuous_re).mem_nhds (by simp))
+  have htend : Tendsto (NumberField.Hecke.dedekindZetaMulSubOne K) (𝓝[≠] (1 : ℂ))
+      (𝓝 (NumberField.dedekindZeta_residue K : ℂ)) := by
+    rw [← NumberField.Hecke.dedekindZetaMulSubOne_one (K := K)]
+    exact hcont.tendsto.mono_left nhdsWithin_le_nhds
+  rw [normOneClassGroupVolume_normOneTamagawa_eq_dedekindZeta_residue K]
+  refine htend.congr' ?_
+  have hre : ∀ᶠ s : ℂ in 𝓝[≠] (1 : ℂ), 0 < s.re :=
+    nhdsWithin_le_nhds ((isOpen_lt continuous_const Complex.continuous_re).mem_nhds (by simp))
+  have hne0 : ∀ᶠ s : ℂ in 𝓝[≠] (1 : ℂ), s ≠ 0 :=
+    nhdsWithin_le_nhds (isOpen_ne.mem_nhds one_ne_zero)
+  filter_upwards [hre, hne0, self_mem_nhdsWithin] with s hs_re hs0 hs1
+  rw [Set.mem_compl_iff, Set.mem_singleton_iff] at hs1
+  rw [NumberField.Hecke.dedekindZetaMulSubOne_eq_mul (K := K) hs0 hs1,
+    NumberField.Hecke.dedekindZetaC_eq_dedekindZetaCont (K := K) hs_re hs1]
+
+/-- Residue of `globalZeta K τ (normOneTamagawa K) f` at $s = 1$ in terms of
+`NumberField.dedekindZeta_residue K`. -/
+theorem globalZeta_residue_at_one_normOneTamagawa (τ : IdeleNormSection K)
+    (f : NumberField.IdelicZeta.AdelicSchwartz K) :
+    Tendsto
+      (fun s : ℂ ↦ (s - 1) * globalZeta K τ (GlobalNumberFields.normOneTamagawa K) f
+        (quasiCharOfSection τ 1 s))
+      (𝓝[≠] (1 : ℂ))
+      (𝓝 ((NumberField.dedekindZeta_residue K : ℂ) * f.fourier 0)) := by
+  have hres := globalZeta_residue_at_one K τ (GlobalNumberFields.normOneTamagawa K) f
+  have hvol : (GlobalNumberFields.normOneTamagawa K).real Set.univ =
+      NumberField.dedekindZeta_residue K :=
+    normOneClassGroupVolume_normOneTamagawa_eq_dedekindZeta_residue K
+  simpa [hvol] using hres
+
+/-- **Formalization note counterexample for Section 4 (Remark 4.0.4, line 854) for every
+number field $K$**: $\mathrm{Vol}(\mathcal{C}_K^1) = \mathrm{Res}_{s=1}\,\zeta_K(s) > 0$,
+refuting the minus sign in $\mathrm{Vol}(\mathcal{C}_K^1) = -\mathrm{Res}_{s=1}\,\zeta_K(s)$
+both in the real limit $s \to 1^+$ and in the complex punctured limit $s \to 1$. -/
+theorem dedekindZeta_residue_pos_ne_neg :
+    0 < normOneClassGroupVolume K (GlobalNumberFields.normOneTamagawa K) ∧
+      Tendsto (fun s : ℝ ↦ (s - 1) * NumberField.dedekindZeta K s) (𝓝[>] 1)
+        (𝓝 (normOneClassGroupVolume K (GlobalNumberFields.normOneTamagawa K))) ∧
+      ¬ Tendsto (fun s : ℝ ↦ (s - 1) * NumberField.dedekindZeta K s) (𝓝[>] 1)
+        (𝓝 (-normOneClassGroupVolume K (GlobalNumberFields.normOneTamagawa K))) ∧
+      Tendsto (fun s : ℂ ↦ (s - 1) * TauCeti.LFunctions.dedekindZetaC K s) (𝓝[≠] (1 : ℂ))
+        (𝓝 (normOneClassGroupVolume K (GlobalNumberFields.normOneTamagawa K) : ℂ)) ∧
+      ¬ Tendsto (fun s : ℂ ↦ (s - 1) * TauCeti.LFunctions.dedekindZetaC K s) (𝓝[≠] (1 : ℂ))
+        (𝓝 (-(normOneClassGroupVolume K (GlobalNumberFields.normOneTamagawa K) : ℂ))) := by
+  have hpos : 0 < normOneClassGroupVolume K (GlobalNumberFields.normOneTamagawa K) := by
+    rw [normOneClassGroupVolume_normOneTamagawa_eq_dedekindZeta_residue K]
+    exact NumberField.dedekindZeta_residue_pos K
+  have hreal := tendsto_sub_one_mul_dedekindZeta_nhdsGT_normOneTamagawa K
+  have hcplx := tendsto_sub_one_mul_dedekindZetaC_normOneTamagawa K
+  refine ⟨hpos, hreal, fun hneg ↦ ?_, hcplx, fun hneg ↦ ?_⟩
+  · have heq := tendsto_nhds_unique hreal hneg
+    have hre := congrArg Complex.re heq
+    simp only [Complex.ofReal_re, Complex.neg_re] at hre
+    linarith
+  · have heq := tendsto_nhds_unique hcplx hneg
+    have hre := congrArg Complex.re heq
+    simp only [Complex.ofReal_re, Complex.neg_re] at hre
+    linarith
+
+/-- **Intended-domain instantiation on $K = \mathbb{Q}$ (Remark 4.0.4 & non-vacuity)**:
+instantiating Theorem 4.0.1 on $K = \mathbb{Q}$ with the canonical norm section
 `ideleNormSectionOfPlace ℚ Rat.infinitePlace`, the unit-volume Haar measure `normOneHaar ℚ`, and
 the canonical Gaussian pure tensor `f = NumberField.IdelicZeta.AdelicSchwartz.gaussian ℚ`:
 1. $\kappa = \mathrm{Vol}(\mathcal{C}_{\mathbb{Q}}^1) = 1 > 0$;
@@ -907,7 +1028,7 @@ theorem dedekindZeta_residue_rat_and_gaussian_witness :
     by rw [normOneClassGroupVolume_normOneHaar]; exact zero_lt_one,
     hf0, hfhat0, hres0, hres1, riemannZeta_residue_one⟩
 
-/-- **Formalization note counterexample for Section 4 (eq. (4.3) / `\label{9}`, lines 668–680)**:
+/-- **Formalization note counterexample for Section 4 (eq. (4.3), lines 668–680)**:
 scaling at a single non-archimedean place $v'$ only attains idelic norms in the discrete cyclic
 group $q_{v'}^{\mathbb{Z}}$, failing to parametrize $(0, \infty)$. -/
 theorem exists_nonarch_place_scaling_not_surjective
@@ -932,13 +1053,13 @@ theorem exists_nonarch_place_scaling_not_surjective
       simpa using zpow_le_zpow_right₀ hq_gt.le hn1
     linarith
 
-/-- **Haar measure comparison on $\mathcal{C}_K$ vs. $\mathcal{C}_K^1$ (`\label{prop5}` &
-`\label{rmk15}`)**: the Haar measure `ideleClassHaar τ μ₁` on the full idele class group
+/-- **Haar measure comparison on $\mathcal{C}_K$ vs. $\mathcal{C}_K^1$ (Proposition 4.0.2 &
+Remark 4.0.3)**: the Haar measure `ideleClassHaar τ μ₁` on the full idele class group
 $\mathcal{C}_K$ is infinite (`Set.univ` has measure $\top$), whereas `normOneHaar K` on the
 compact norm-$1$ subgroup $\mathcal{C}_K^1$ is a probability measure (`Set.univ` has measure
-$1 < \top$). This clarifies why the boundary integrals in `\label{prop5}` (`\int_{\Ck}`, with
+$1 < \top$). This clarifies why the boundary integrals in Proposition 4.0.2 (`\int_{\Ck}`, with
 `\Ck := \mathcal{C}_K^1` at `main.tex:49`) and $\kappa = \mathrm{Vol}(\mathcal{C}_K^1)$ in
-`\label{rmk15}` converge over $\mathcal{C}_K^1$ while $\mathcal{C}_K$ has infinite Haar measure. -/
+Remark 4.0.3 converge over $\mathcal{C}_K^1$ while $\mathcal{C}_K$ has infinite Haar measure. -/
 theorem not_isFiniteMeasure_ideleClassHaar (τ : IdeleNormSection K)
     (μ₁ : Measure (IdeleClassGroup.normOne K)) (hμ₁ : 0 < μ₁ Set.univ) :
     ideleClassHaar τ μ₁ Set.univ = ⊤ ∧
@@ -999,7 +1120,7 @@ theorem not_isFiniteMeasure_ideleClassHaar (τ : IdeleNormSection K)
       ENNReal.mul_top hμ₁.ne']
   exact ⟨huniv_top, fun hfin ↦ hfin.measure_univ_lt_top.ne huniv_top, normOneHaar_univ K⟩
 
-/-- **Formalization note counterexample for Section 4 (`\label{rmk16}`, line 854)**: for
+/-- **Formalization note counterexample for Section 4 (Remark 4.0.4, line 854)**: for
 $K = \mathbb{Q}$, $\mathrm{Res}_{s=1} \zeta_{\mathbb{Q}}(s) = 1 > 0$ and
 $\mathrm{Vol}(\mathcal{C}_{\mathbb{Q}}^1) = 1$, refuting the minus sign in
 $\mathrm{Vol}(\mathcal{C}_K^1) = -\mathrm{Res}_{s=1}\zeta_K(s)$. -/

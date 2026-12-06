@@ -23,12 +23,12 @@ Jung-Chao Ban, Wen-Guei Hu, and Guan-Yu Lai,
 
 ## Main results
 
-* **Theorem 2.1, Part 4** (, `isotropicTreeExtensionEntropySet_two_zero_dichotomy`,
+* **Theorem 2.1, Part 4** (`isotropicTreeExtensionEntropySet_two_zero_dichotomy`,
   `closure_isotropicTreeExtensionEntropySet_two_zero_disjoint_Ioo`): every entropy value in
   $\mathcal{H}_i^{2,0}$ equals $0$ or is at least $\frac{\log 2}{2}$; consequently,
   $$\overline{\mathcal{H}_i^{2,0}} \cap \left(0, \frac{\log 2}{2}\right) = \emptyset.$$
 * **Theorem 2.1 (combined)** (`theorem_2_1`): packages all four assertions of Theorem 2.1.
-* **Theorem 2.2** (, `isLatticeTransitive2D_isotropic_cycleBranch`,
+* **Theorem 2.2** (`isLatticeTransitive2D_isotropic_cycleBranch`,
   `hasLatticePeriodicPoint2D_isotropic_cycleBranch`, `isTreeTransitive2D_cycleBranch_one`,
   `hasTreePeriodicPoint2D_cycleBranch_one`, `theorem_2_2`): the infima of $\mathbf{H}^{2,0}$
   and $\mathcal{H}^{2,0}$ restricted to transitive axial products possessing a periodic point both
@@ -491,7 +491,7 @@ theorem isotropicTreeExtensionEntropySet_two_zero_dichotomy {h : ℝ}
     push Not at hbr
     exact eq_zero_of_no_branching_cycle hbr hne hent
 
-/-- **Theorem 2.1, Part 4** (, `banaxialextension.tex` lines 283, 372--380):
+/-- **Theorem 2.1, Part 4** (`banaxialextension.tex` lines 283, 372--380):
 the closure of $\mathcal{H}_i^{2,0}$ does not intersect the open interval
 $\left(0, \frac{\log 2}{2}\right)$. -/
 theorem closure_isotropicTreeExtensionEntropySet_two_zero_disjoint_Ioo :
@@ -513,7 +513,7 @@ theorem closure_isotropicTreeExtensionEntropySet_two_zero_disjoint_Ioo :
   · rw [Set.mem_Ici] at hge
     linarith
 
-/-- **Theorem 2.1 (complete statement)** (, `banaxialextension.tex` lines
+/-- **Theorem 2.1 (complete statement)** (`banaxialextension.tex` lines
 282--284): the closures of $\mathbf{H}_i^{2,0}$, $\mathbf{H}^{2,0}$, and $\mathcal{H}^{2,0}$ equal
 $[0, \infty)$, and the closure of $\mathcal{H}_i^{2,0}$ does not intersect
 $(0, \frac{\log 2}{2})$. -/
@@ -810,6 +810,7 @@ theorem hasTreePeriodicPoint2D_cycleBranch_one (m n : ℕ) [NeZero n] :
 
 /-- The set of entropies in $\mathbf{H}^{2,0}$ achieved by transitive $\mathbb{N}^2$ axial products
 of SFTs possessing a periodic point (`banaxialextension.tex` lines 394--396). -/
+@[nolint defsWithUnderscore]
 def transitivePeriodicLatticeEntropySet : Set ℝ :=
   {h : ℝ | ∃ (k : ℕ) (_ : 0 < k) (M : Fin 2 → Matrix (Fin k) (Fin k) ℕ),
     (∀ i, (M i).IsZeroOne) ∧
@@ -838,6 +839,7 @@ theorem transitivePeriodicLatticeEntropySet_def :
 
 /-- The set of entropies in $\mathcal{H}^{2,0}$ achieved by transitive $\mathcal{T}_2$ axial
 products of SFTs possessing a periodic point (`banaxialextension.tex` lines 394--396). -/
+@[nolint defsWithUnderscore]
 def transitivePeriodicTreeEntropySet : Set ℝ :=
   {h : ℝ | ∃ (k : ℕ) (_ : 0 < k) (M : Fin 2 → Matrix (Fin k) (Fin k) ℕ),
     (∀ i, (M i).IsZeroOne) ∧
@@ -864,7 +866,7 @@ theorem transitivePeriodicTreeEntropySet_def :
         HasTreeEntropy (fullTreeAxialExtension 2 0
           (fun i ↦ (oneSidedMarkovShift (M i) : Set (ℕ → Fin k)))) h} := by rfl
 
-/-- **Theorem 2.2, lattice part** (, `banaxialextension.tex` lines 394--400):
+/-- **Theorem 2.2, lattice part** (`banaxialextension.tex` lines 394--400):
 $\inf \{h(X_1 \otimes X_2) \in \mathbf{H}^{2,0} : X_1 \otimes X_2 \text{ is transitive and has a
 periodic point}\} = 0$. -/
 theorem theorem_2_2_lattice : sInf transitivePeriodicLatticeEntropySet = 0 := by
@@ -914,7 +916,7 @@ theorem theorem_2_2_lattice : sInf transitivePeriodicLatticeEntropySet = 0 := by
     rcases hh with ⟨k, _, M, _, hne, _, _, hent⟩
     exact hasLatticeEntropy_nonneg hne hent
 
-/-- **Theorem 2.2, binary-tree part** (, `banaxialextension.tex` lines 394--400):
+/-- **Theorem 2.2, binary-tree part** (`banaxialextension.tex` lines 394--400):
 $\inf \{h(X_1 \times X_2) \in \mathcal{H}^{2,0} : X_1 \times X_2 \text{ is transitive and has a
 periodic point}\} = 0$. -/
 theorem theorem_2_2_tree : sInf transitivePeriodicTreeEntropySet = 0 := by
@@ -971,7 +973,7 @@ theorem theorem_2_2_tree : sInf transitivePeriodicTreeEntropySet = 0 := by
     rcases hh with ⟨k, _, M, _, hne, _, _, hent⟩
     exact hasTreeEntropy_nonneg hne hent
 
-/-- **Theorem 2.2 (combined)** (, `banaxialextension.tex` lines 394--400):
+/-- **Theorem 2.2 (combined)** (`banaxialextension.tex` lines 394--400):
 both $\inf \mathbf{H}^{2,0}$ and $\inf \mathcal{H}^{2,0}$, taken over transitive axial products
 having a periodic point, equal $0$. -/
 theorem theorem_2_2 :

@@ -30,12 +30,12 @@ discrepancies documented in `README.md#formalization-notes` for
 *A Distributionally Robust Random Utility Model* (`arXiv:2303.05888v1`):
 
 1. **Flat generator at `1` and `ρ = 0` recovery**
-   (`erratum_flat_generator_zero_divergence_and_rho_zero`): Prop. 1 (`\label{phi_properties}`)
+   (`erratum_flat_generator_zero_divergence_and_rho_zero`): Prop. 1 (Sec. 3.1)
    and Cor. 1 at `ρ = 0` fail without strict convexity at `1`.
 2. **Boundary dual minimizer `λ^\star = 0` and Table 1 conjugates**
    (`erratum_boundary_lambda_zero_and_table1_conjugates`):
    (a) bounded-domain generator in `Φ` with `ρ = 2 > 1` has boundary minimizer `λ^\star = 0`
-   (Lemmas 2–3, `\label{optimal_mu}`); (b) Table 1 (`\label{tb:div}`) pairs unnormalized
+   (Lemmas 2–3, Sec. 3.3); (b) Table 1 (Sec. 3.3) pairs unnormalized
    `t log t` with `e^{s-1}` rather than `e^s - 1` for `t log t - t + 1`; (c) Table 1 omits
    `s < 1` for the Hellinger conjugate (`φ*(1) = ⊤`).
 3. **Shift invariance along `1` and simplex effective domain**
@@ -44,15 +44,14 @@ discrepancies documented in `README.md#formalization-notes` for
    is finite outside `Δ_{J+1}` while `int Δ_{J+1} = ∅` (Theorem 2); (c) MNL boundary point
    `0 ∈ Δ̃_1` is unattained by `v ↦ projU 1 (∇W(embedU 1 v))` (Theorem 3).
 4. **Missing `1 / λ` exponent in the KL random coefficient model**
-   (`erratum_rcm_missing_inv_lambda_exponent`): Sec. 4.2 Eq. (30) (`\label{Robust_RCM}`).
+   (`erratum_rcm_missing_inv_lambda_exponent`): Sec. 4.2 Eq. (30).
 
 ## Source correspondence
 
 * `Robust_RUM_March_2023_copy.tex` (`arXiv:2303.05888v1`):
-  Prop. 1 (`\label{phi_properties}`), Cor. 1, Table 1 (`\label{tb:div}`),
-  Lemmas 2–3 (`\label{uniqueness_convexity_RSCM}`, `\label{optimal_mu}`),
-  Lemma 4 (`\label{strict_convexity_w_dro}`), Theorems 2–3 (`\label{Robust_W_conjugate}`,
-  `\label{Robust_Fenchel}`), and Sec. 4.2 Eq. (30) (`\label{Robust_RCM}`).
+  Prop. 1 (Sec. 3.1), Cor. 1 (Sec. 3.2), Table 1 (Sec. 3.3),
+  Lemmas 2–3 (Sec. 3.3), Lemma 4 (Sec. 4.1), Theorems 2–3 (Sec. 4.1),
+  and Sec. 4.2 Eq. (30).
 -/
 
 public section
@@ -1132,7 +1131,7 @@ def rcmTrueKlInner (J : ℕ) (T lam : ℝ) (u : EuclideanSpace ℝ (Fin (J + 1))
     ((1 / 2 : ℝ) * (∑ j : Fin (J + 1), Real.exp ((u j + Z e₀ j) / T)) ^ (T / lam) +
      (1 / 2 : ℝ) * (∑ j : Fin (J + 1), Real.exp ((u j + Z e₁ j) / T)) ^ (T / lam))
 
-/-- Paper's Eq. (30) (`\label{Robust_RCM}`) inner objective
+/-- Paper's Sec. 4.2 Eq. (30) inner objective
 `λ log E_{F_e}[(∑_j exp((u_j + (Z e)_j)/T))^T]` omitting the `1 / λ` power. -/
 def rcmPaperEq40Inner (J : ℕ) (T lam : ℝ) (u : EuclideanSpace ℝ (Fin (J + 1)))
     (Z : ℝ → EuclideanSpace ℝ (Fin (J + 1))) (e₀ e₁ : ℝ) : ℝ :=
@@ -1169,6 +1168,10 @@ theorem erratum_rcm_missing_inv_lambda_exponent :
   exact mul_lt_mul_of_pos_left (Real.log_lt_log hpos hlt) (by norm_num)
 
 end Erratum4
+
+attribute [nolint defsWithUnderscore] klNormPhiGen klUnnormPhiGen flatPhiGen hellingerPhiGen
+  circPhiGen stdUnivariateGumbel stdBivariateGumbel flatPerturbedGumbel gumbelMedian
+  pOutsideSimplex rcmPaperEq40Inner rcmTrueKlInner
 
 end Papers.arxiv_2303_05888
 

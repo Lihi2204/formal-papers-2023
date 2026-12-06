@@ -74,12 +74,14 @@ variable {V W : Type*} {G : SimpleGraph V} {H : SimpleGraph W}
 /-- The **perfect edge-magic deficiency** $\mu_p(G) \in \mathbb{N} \cup \{\infty\}$ of a finite
 simple graph `G`: the infimum in `ℕ∞` of `n : ℕ` such that `G ⊕g (⊥ : SimpleGraph (Fin n))` is
 perfect edge-magic (`⊤` if no such `n` exists). -/
+@[nolint defsWithUnderscore]
 noncomputable def perfectEdgeMagicDeficiency (G : SimpleGraph V) [Fintype V] : ℕ∞ :=
   ⨅ (n : ℕ) (_ : (G ⊕g (⊥ : SimpleGraph (Fin n))).IsPerfectEdgeMagic), (n : ℕ∞)
 
 /-- The **perfect super edge-magic deficiency** $\mu_p^s(G) \in \mathbb{N} \cup \{\infty\}$ of a
 finite simple graph `G`: the infimum in `ℕ∞` of `n : ℕ` such that `G ⊕g (⊥ : SimpleGraph (Fin n))`
 is perfect super edge-magic (`⊤` if no such `n` exists). -/
+@[nolint defsWithUnderscore]
 noncomputable def perfectSuperEdgeMagicDeficiency (G : SimpleGraph V) [Fintype V] : ℕ∞ :=
   ⨅ (n : ℕ) (_ : (G ⊕g (⊥ : SimpleGraph (Fin n))).IsPerfectSuperEdgeMagic), (n : ℕ∞)
 
@@ -87,6 +89,7 @@ noncomputable def perfectSuperEdgeMagicDeficiency (G : SimpleGraph V) [Fintype V
 $\widetilde{\mu}_p^s(G) \in \mathbb{N} \cup \{\infty\}$ of a finite simple graph `G`: the infimum
 in `ℕ∞` of `t : ℕ` such that `G ⊕g (⊥ : SimpleGraph (Fin m))` is perfect super edge-magic for
 every `m ≥ t` (`⊤` if no such `t` exists). -/
+@[nolint defsWithUnderscore]
 noncomputable def strongPerfectSuperEdgeMagicDeficiency (G : SimpleGraph V) [Fintype V] : ℕ∞ :=
   ⨅ (t : ℕ) (_ : ∀ m ≥ t, (G ⊕g (⊥ : SimpleGraph (Fin m))).IsPerfectSuperEdgeMagic), (t : ℕ∞)
 
@@ -276,6 +279,7 @@ section ValenceFamilies
 /-- An indexed sequence `F : ∀ n : ℕ, SimpleGraph (V n)` of finite simple graphs with nonempty edge
 sets is an **$\mathfrak{F}^k$-family** if every `F n` admits exactly `k` distinct super edge-magic
 valences and `|I_{F_n}| → +∞` as `n → +∞`. -/
+@[nolint defsWithUnderscore]
 def IsSuperEdgeMagicValenceFamily {V : ℕ → Type*} [∀ n, Fintype (V n)]
     (F : ∀ n, SimpleGraph (V n)) (k : ℕ) : Prop :=
   (∀ n, (F n).edgeSet.Nonempty) ∧
@@ -285,6 +289,7 @@ def IsSuperEdgeMagicValenceFamily {V : ℕ → Type*} [∀ n, Fintype (V n)]
 /-- An indexed sequence `F : ∀ n : ℕ, SimpleGraph (V n)` of finite simple graphs with nonempty edge
 sets is an **$\mathfrak{E}^k$-family** if every `F n` admits exactly `k` distinct edge-magic
 valences and `|λ_{F_n}| → +∞` as `n → +∞`. -/
+@[nolint defsWithUnderscore]
 def IsEdgeMagicValenceFamily {V : ℕ → Type*} [∀ n, Fintype (V n)]
     (F : ∀ n, SimpleGraph (V n)) (k : ℕ) : Prop :=
   (∀ n, (F n).edgeSet.Nonempty) ∧

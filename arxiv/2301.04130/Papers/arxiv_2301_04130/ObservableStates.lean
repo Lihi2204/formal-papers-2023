@@ -28,7 +28,7 @@ Zolotavkin, Baryshev, Lukichov, Mähn, and Köpsell (`arXiv:2301.04130v1`), esta
   \lambda (\tilde{\mathbf{X}}_{i,\mathcal{B}} - \tilde{\mathbf{X}}_{i,\mathcal{R}})$
   (`segmentObsState`), orthogonal-projection distortion reduction onto the segment
   (`exists_segmentObsState_sqErrorDist_le`), and exact squared-error distances;
-- Lemma `\ref{lmm:lmbd}` and Corollary `\ref{cor:lmbd_01}`: minimum conditional distortion
+- Lemma 3 and Corollary 2: minimum conditional distortion
   $\Delta_i^2 p_j (1 - p_j) \le \Delta_i^2 / 4$ achieved uniquely at $\lambda_j = 1 - p_j$
   (`segmentCondDistortion_ge`, `segmentCondDistortion_eq_iff`, `minCondDistortion_le_quarter`,
   `generalCondDistortion_ge`).
@@ -47,12 +47,12 @@ Zolotavkin, Baryshev, Lukichov, Mähn, and Köpsell (`arXiv:2301.04130v1`), esta
 ## Source correspondence
 
 In `Main.tex` (`arXiv:2301.04130v1`, Section 4.3):
-- `\label{eqn:dist_01}`, `\label{eqn:dist_02}`: `condStateDistortion`, `expectedStepDistortion`,
+- Eqs. (16)–(17): `condStateDistortion`, `expectedStepDistortion`,
   `expectedStepDistortion_eq_joint`.
-- `\label{fig:obser_st}`, `\label{eqn:lmbd_01}`: `segmentObsState`,
+- Figure 3, Eq. (18): `segmentObsState`,
   `norm_sub_segmentObsState_fst`, `norm_sub_segmentObsState_snd`, `optObsPoint1`,
   `optObsPoint2`, `exists_segmentObsState_sqErrorDist_le`.
-- `\label{lmm:lmbd}`, `\label{cor:lmbd_01}`: `segmentCondDistortion_ge`,
+- Lemma 3, Corollary 2: `segmentCondDistortion_ge`,
   `segmentCondDistortion_eq_iff`, `minCondDistortion_le_quarter`.
 
 ## Formalization notes
@@ -287,7 +287,7 @@ lemma segmentObsState_snd (x : E × E) (lam : ℝ) :
   module
 
 /-- Distance from $x^A$ to the first coordinate of $\mathbf{y}(\lambda)$ along the segment
-$[x^A, x^B]$ equals $|\lambda| \|x^A - x^B\|$, matching Fig. `\ref{fig:obser_st}`. -/
+$[x^A, x^B]$ equals $|\lambda| \|x^A - x^B\|$, matching Figure 3. -/
 lemma norm_sub_segmentObsState_fst (x : E × E) (lam : ℝ) :
     ‖x.1 - (segmentObsState x lam).1‖ = |lam| * ‖x.1 - x.2‖ := by
   have h : x.1 - (segmentObsState x lam).1 = lam • (x.1 - x.2) := by
@@ -296,7 +296,7 @@ lemma norm_sub_segmentObsState_fst (x : E × E) (lam : ℝ) :
   rw [h, norm_smul, Real.norm_eq_abs]
 
 /-- Distance from the first coordinate of $\mathbf{y}(\lambda)$ to $x^B$ along the segment
-$[x^A, x^B]$ equals $|1 - \lambda| \|x^A - x^B\|$, matching Fig. `\ref{fig:obser_st}`. -/
+$[x^A, x^B]$ equals $|1 - \lambda| \|x^A - x^B\|$, matching Figure 3. -/
 lemma norm_sub_segmentObsState_snd (x : E × E) (lam : ℝ) :
     ‖(segmentObsState x lam).1 - x.2‖ = |1 - lam| * ‖x.1 - x.2‖ := by
   have h : (segmentObsState x lam).1 - x.2 = (1 - lam) • (x.1 - x.2) := by
@@ -305,12 +305,12 @@ lemma norm_sub_segmentObsState_snd (x : E × E) (lam : ℝ) :
   rw [h, norm_smul, Real.norm_eq_abs]
 
 /-- First canonical observable state $\mathbf{y}_1^{(i)} = (\hat{y}^{(i)}, \check{y}^{(i)})$
-from Fig. `\ref{fig:obser_st}` with $\lambda_1 = 1 - \nu$. -/
+from Figure 3 with $\lambda_1 = 1 - \nu$. -/
 def optObsPoint1 (x : E × E) (ν : ℝ) : E × E :=
   segmentObsState x (1 - ν)
 
 /-- Second canonical observable state $\mathbf{y}_2^{(i)} = (\check{y}^{(i)}, \hat{y}^{(i)})$
-from Fig. `\ref{fig:obser_st}` with $\lambda_2 = \nu = 1 - \lambda_1$. -/
+from Figure 3 with $\lambda_2 = \nu = 1 - \lambda_1$. -/
 def optObsPoint2 (x : E × E) (ν : ℝ) : E × E :=
   segmentObsState x ν
 

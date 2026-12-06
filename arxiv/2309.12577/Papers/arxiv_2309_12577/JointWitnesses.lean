@@ -42,11 +42,8 @@ open-loop plant `A = 6 / 5` (Witness 2), all under standard Lean axioms.
 
 ## Source correspondence
 
-- `Optimal-Consensus0922.tex` (`arXiv:2309.12577`v1): Section 2.2 Lemma 1, Section 3.1 Theorem
-  1, LMI
-  `\eqref{Lmi}`–`\eqref{choose-gamma}`, Theorem 2,
-  Section 3.3 Lemma 2, Theorem 3, and
-  Theorem 4.
+- `Optimal-Consensus0922.tex` (`arXiv:2309.12577`v1): Section 2.2 Lemma 1, Section 3.1 Theorem 1,
+  LMIs (22)–(23), Theorem 2, Section 3.3 Lemma 2, Theorem 3, and Theorem 4.
 -/
 
 public section
@@ -76,7 +73,7 @@ private lemma completeDigraph2_errorEdge_cases (e : ErrorEdge completeDigraph2) 
   rcases e with ⟨⟨a, b⟩, hab⟩; fin_cases a <;> fin_cases b <;> simp at hab ⊢
 
 private lemma r_diag_fin2_smul (c : ℝ) :
-    R_diag (fun _ : Fin 2 ↦ c • (1 : Matrix (Fin 1) (Fin 1) ℝ)) = c • 1 := by
+    rDiag (fun _ : Fin 2 ↦ c • (1 : Matrix (Fin 1) (Fin 1) ℝ)) = c • 1 := by
   ext ⟨i, α⟩ ⟨j, β⟩; fin_cases α; fin_cases β
   by_cases hij : i = j <;> simp [R_diag_apply, Matrix.blockDiagonal'_apply, hij]
 
@@ -172,22 +169,26 @@ end PrivateHelpers
 section Witness1ErrorLQR
 
 /-- Scalar open-loop state matrix `A = 1 / 2` for Witness 1. -/
+@[nolint defsWithUnderscore]
 noncomputable def witnessErrA : Matrix (Fin 1) (Fin 1) ℝ := (1 / 2 : ℝ) • 1
 theorem witnessErrA_def : witnessErrA = (1 / 2 : ℝ) • (1 : Matrix (Fin 1) (Fin 1) ℝ) := by rfl
 @[simp] lemma witnessErrA_apply (r c : Fin 1) : witnessErrA r c = (1 / 2 : ℝ) := by
   fin_cases r; fin_cases c; simp [witnessErrA]
 
 /-- Scalar input matrices `B_i = 1` for both agents in Witness 1. -/
+@[nolint defsWithUnderscore]
 def witnessErrB : Fin 2 → Matrix (Fin 1) (Fin 1) ℝ := fun _ ↦ 1
 theorem witnessErrB_def : witnessErrB = fun _ : Fin 2 ↦ (1 : Matrix (Fin 1) (Fin 1) ℝ) := by rfl
 @[simp] lemma witnessErrB_apply (i : Fin 2) : witnessErrB i = 1 := by rfl
 
 /-- Positive definite state-error penalty `Q = 7 / 8` for Witness 1. -/
+@[nolint defsWithUnderscore]
 noncomputable def witnessErrQ : Matrix (Fin 1) (Fin 1) ℝ := Matrix.of fun _ _ ↦ (7 / 8 : ℝ)
 theorem witnessErrQ_def : witnessErrQ = Matrix.of fun _ _ ↦ (7 / 8 : ℝ) := by rfl
 @[simp] lemma witnessErrQ_apply (r c : Fin 1) : witnessErrQ r c = (7 / 8 : ℝ) := by rfl
 
 /-- Scalar control penalties `R_i = 4` for both agents in Witness 1. -/
+@[nolint defsWithUnderscore]
 def witnessErrR : Fin 2 → Matrix (Fin 1) (Fin 1) ℝ := fun _ ↦ (4 : ℝ) • 1
 theorem witnessErrR_def :
     witnessErrR = fun _ : Fin 2 ↦ (4 : ℝ) • (1 : Matrix (Fin 1) (Fin 1) ℝ) := by rfl
@@ -195,6 +196,7 @@ theorem witnessErrR_def :
 
 /-- Explicit rational error-DARE solution `P_e` with diagonal `13 / 12` and off-diagonal `1 / 12`.
 -/
+@[nolint defsWithUnderscore]
 noncomputable def witnessErrPe :
     Matrix (ErrorEdge completeDigraph2 × Fin 1) (ErrorEdge completeDigraph2 × Fin 1) ℝ :=
   Matrix.of fun r c ↦ if r = c then (13 / 12 : ℝ) else (1 / 12 : ℝ)
@@ -205,28 +207,30 @@ theorem witnessErrPe_def : witnessErrPe =
     witnessErrPe r c = if r = c then (13 / 12 : ℝ) else (1 / 12 : ℝ) := by rfl
 
 /-- Distributed observer gains `Upsilon_i` canceling agent `i`'s measured neighbor error column in
-`tildeA_ec` for Witness 1. -/
+`tildeAEc` for Witness 1. -/
+@[nolint defsWithUnderscore]
 noncomputable def witnessErrUpsilon (i : Fin 2) : Matrix (ErrorEdge completeDigraph2 × Fin 1)
     ({ j : Fin 2 // completeDigraph2.Adj j i } × Fin 1) ℝ :=
   let Ke := centralizedErrorGain completeDigraph2 witnessErrA witnessErrB witnessErrR witnessErrPe
   Matrix.of fun r (c : { j : Fin 2 // completeDigraph2.Adj j i } × Fin 1) ↦
-    (tildeA_err completeDigraph2 witnessErrA + barB completeDigraph2 witnessErrB * Ke -
-      barB_agent completeDigraph2 witnessErrB i * errFeedbackBlock Ke i) r
+    (tildeAErr completeDigraph2 witnessErrA + barB completeDigraph2 witnessErrB * Ke -
+      barBAgent completeDigraph2 witnessErrB i * errFeedbackBlock Ke i) r
       (⟨(i, c.1.1), c.1.2⟩, c.2)
 theorem witnessErrUpsilon_def (i : Fin 2) : witnessErrUpsilon i =
     let Ke := centralizedErrorGain completeDigraph2 witnessErrA witnessErrB witnessErrR witnessErrPe
     Matrix.of fun r (c : { j : Fin 2 // completeDigraph2.Adj j i } × Fin 1) ↦
-      (tildeA_err completeDigraph2 witnessErrA + barB completeDigraph2 witnessErrB * Ke -
-        barB_agent completeDigraph2 witnessErrB i * errFeedbackBlock Ke i) r
+      (tildeAErr completeDigraph2 witnessErrA + barB completeDigraph2 witnessErrB * Ke -
+        barBAgent completeDigraph2 witnessErrB i * errFeedbackBlock Ke i) r
         (⟨(i, c.1.1), c.1.2⟩, c.2) := by rfl
 @[simp] lemma witnessErrUpsilon_apply (i : Fin 2) (r : ErrorEdge completeDigraph2 × Fin 1)
     (c : { j : Fin 2 // completeDigraph2.Adj j i } × Fin 1) : witnessErrUpsilon i r c =
     let Ke := centralizedErrorGain completeDigraph2 witnessErrA witnessErrB witnessErrR witnessErrPe
-    (tildeA_err completeDigraph2 witnessErrA + barB completeDigraph2 witnessErrB * Ke -
-      barB_agent completeDigraph2 witnessErrB i * errFeedbackBlock Ke i) r
+    (tildeAErr completeDigraph2 witnessErrA + barB completeDigraph2 witnessErrB * Ke -
+      barBAgent completeDigraph2 witnessErrB i * errFeedbackBlock Ke i) r
       (⟨(i, c.1.1), c.1.2⟩, c.2) := by rfl
 
 /-- Non-degenerate initial state `x₀(0) = 1`, `x₀(1) = -1` for Witness 1. -/
+@[nolint defsWithUnderscore]
 def witnessErrX0 : Fin 2 → Fin 1 → ℝ := fun i _ ↦ if i = 0 then 1 else -1
 theorem witnessErrX0_def :
     witnessErrX0 = fun (i : Fin 2) (_ : Fin 1) ↦ if i = 0 then (1 : ℝ) else -1 := by rfl
@@ -249,29 +253,29 @@ theorem witnessErrPe_posDef : witnessErrPe.PosDef :=
 
 private lemma witnessErr_HinvBtPA :
     ((barB completeDigraph2 witnessErrB)ᵀ * witnessErrPe *
-        tildeA_err completeDigraph2 witnessErrA =
+        tildeAErr completeDigraph2 witnessErrA =
       Matrix.of fun (r : Σ _ : Fin 2, Fin 1) (c : ErrorEdge completeDigraph2 × Fin 1) ↦
         if c.1.1.1 = r.1 then (1 / 2 : ℝ) else (-1 / 2 : ℝ)) ∧
-    ((Matrix.lqrControlHessian (barB completeDigraph2 witnessErrB) (R_diag witnessErrR)
+    ((Matrix.lqrControlHessian (barB completeDigraph2 witnessErrB) (rDiag witnessErrR)
         witnessErrPe)⁻¹ *
       ((barB completeDigraph2 witnessErrB)ᵀ * witnessErrPe *
-        tildeA_err completeDigraph2 witnessErrA) =
+        tildeAErr completeDigraph2 witnessErrA) =
       Matrix.of fun (r : Σ _ : Fin 2, Fin 1) (c : ErrorEdge completeDigraph2 × Fin 1) ↦
         if c.1.1.1 = r.1 then (1 / 16 : ℝ) else (-1 / 16 : ℝ)) := by
   have hHinv : (Matrix.lqrControlHessian (barB completeDigraph2 witnessErrB)
-      (R_diag witnessErrR) witnessErrPe)⁻¹ =
+      (rDiag witnessErrR) witnessErrPe)⁻¹ =
       Matrix.of fun (r c : Σ _ : Fin 2, Fin 1) ↦
         if r.1 = c.1 then (3 / 16 : ℝ) else 1 / 16 := by
-    rw [show Matrix.lqrControlHessian (barB completeDigraph2 witnessErrB) (R_diag witnessErrR)
+    rw [show Matrix.lqrControlHessian (barB completeDigraph2 witnessErrB) (rDiag witnessErrR)
         witnessErrPe = Matrix.of fun (r c : Σ _ : Fin 2, Fin 1) ↦
         if r.1 = c.1 then (6 : ℝ) else -2 from by
-      rw [Matrix.lqrControlHessian_def, show R_diag witnessErrR = (4 : ℝ) • 1 from by
+      rw [Matrix.lqrControlHessian_def, show rDiag witnessErrR = (4 : ℝ) • 1 from by
         rw [witnessErrR_def]; exact r_diag_fin2_smul 4]
       ext ⟨i, α⟩ ⟨j, β⟩; fin_cases α; fin_cases β; fin_cases i <;> fin_cases j <;>
         simp [Matrix.mul_apply, Fintype.sum_prod_type, sum_errorEdge_completeDigraph2] <;> norm_num]
     exact inv_symm2x2_sigma (by norm_num) (by norm_num)
   have hBtPA : (barB completeDigraph2 witnessErrB)ᵀ * witnessErrPe *
-      tildeA_err completeDigraph2 witnessErrA =
+      tildeAErr completeDigraph2 witnessErrA =
       Matrix.of fun (r : Σ _ : Fin 2, Fin 1) (c : ErrorEdge completeDigraph2 × Fin 1) ↦
         if c.1.1.1 = r.1 then (1 / 2 : ℝ) else (-1 / 2 : ℝ) := by
     ext ⟨i, β⟩ ⟨e, α⟩; fin_cases β; fin_cases α
@@ -293,31 +297,31 @@ private lemma witnessErrKe_apply (i : Fin 2) (β : Fin 1) (e : ErrorEdge complet
 
 /-- `witnessErrPe` solves the discrete-time algebraic Riccati equation for Witness 1. -/
 theorem witnessErrPe_dare :
-    Matrix.riccatiStep (tildeA_err completeDigraph2 witnessErrA) (barB completeDigraph2 witnessErrB)
-      (tildeQ_err completeDigraph2 witnessErrQ) (R_diag witnessErrR) witnessErrPe =
+    Matrix.riccatiStep (tildeAErr completeDigraph2 witnessErrA) (barB completeDigraph2 witnessErrB)
+      (tildeQErr completeDigraph2 witnessErrQ) (rDiag witnessErrR) witnessErrPe =
       witnessErrPe := by
   obtain ⟨hBtPA, hHinvBtPA⟩ := witnessErr_HinvBtPA
   have hPesymm : witnessErrPe.IsSymm := by
     ext ⟨e₁, α⟩ ⟨e₂, β⟩; fin_cases α; fin_cases β
     rcases completeDigraph2_errorEdge_cases e₁ with rfl | rfl <;>
       rcases completeDigraph2_errorEdge_cases e₂ with rfl | rfl <;> simp [eq_comm]
-  have hgain : (tildeA_err completeDigraph2 witnessErrA)ᵀ * witnessErrPe *
+  have hgain : (tildeAErr completeDigraph2 witnessErrA)ᵀ * witnessErrPe *
       barB completeDigraph2 witnessErrB * ((Matrix.lqrControlHessian
-        (barB completeDigraph2 witnessErrB) (R_diag witnessErrR) witnessErrPe)⁻¹ *
+        (barB completeDigraph2 witnessErrB) (rDiag witnessErrR) witnessErrPe)⁻¹ *
         ((barB completeDigraph2 witnessErrB)ᵀ * witnessErrPe *
-          tildeA_err completeDigraph2 witnessErrA)) =
+          tildeAErr completeDigraph2 witnessErrA)) =
       Matrix.of fun r c : ErrorEdge completeDigraph2 × Fin 1 ↦
         if r = c then (1 / 16 : ℝ) else (-1 / 16 : ℝ) := by
-    rw [show (tildeA_err completeDigraph2 witnessErrA)ᵀ * witnessErrPe *
+    rw [show (tildeAErr completeDigraph2 witnessErrA)ᵀ * witnessErrPe *
         barB completeDigraph2 witnessErrB = ((barB completeDigraph2 witnessErrB)ᵀ * witnessErrPe *
-          tildeA_err completeDigraph2 witnessErrA)ᵀ from by
+          tildeAErr completeDigraph2 witnessErrA)ᵀ from by
       simp [Matrix.transpose_mul, hPesymm.eq, Matrix.mul_assoc], hHinvBtPA, hBtPA]
     ext ⟨e₁, α⟩ ⟨e₂, β⟩; fin_cases α; fin_cases β
     rcases completeDigraph2_errorEdge_cases e₁ with rfl | rfl <;>
       rcases completeDigraph2_errorEdge_cases e₂ with rfl | rfl <;>
       simp [Matrix.mul_apply, Fintype.sum_sigma, Fin.sum_univ_two] <;> norm_num
-  have hAtPA : (tildeA_err completeDigraph2 witnessErrA)ᵀ * witnessErrPe *
-      tildeA_err completeDigraph2 witnessErrA =
+  have hAtPA : (tildeAErr completeDigraph2 witnessErrA)ᵀ * witnessErrPe *
+      tildeAErr completeDigraph2 witnessErrA =
       Matrix.of fun r c : ErrorEdge completeDigraph2 × Fin 1 ↦
         if r = c then (13 / 48 : ℝ) else (1 / 48 : ℝ) := by
     ext ⟨e₁, α⟩ ⟨e₂, β⟩; fin_cases α; fin_cases β
@@ -325,7 +329,7 @@ theorem witnessErrPe_dare :
       rcases completeDigraph2_errorEdge_cases e₂ with rfl | rfl <;>
       simp [Matrix.mul_apply, Fintype.sum_prod_type, sum_errorEdge_completeDigraph2,
         tildeA_err_def] <;> norm_num
-  rw [Matrix.riccatiStep_def, Matrix.mul_assoc ((tildeA_err completeDigraph2 witnessErrA)ᵀ *
+  rw [Matrix.riccatiStep_def, Matrix.mul_assoc ((tildeAErr completeDigraph2 witnessErrA)ᵀ *
       witnessErrPe * barB completeDigraph2 witnessErrB) _ _, hgain, hAtPA]
   ext ⟨e₁, α⟩ ⟨e₂, β⟩; fin_cases α; fin_cases β
   rcases completeDigraph2_errorEdge_cases e₁ with rfl | rfl <;>
@@ -334,18 +338,18 @@ theorem witnessErrPe_dare :
 
 /-- `witnessErrPe` is a stabilizing DARE solution for Witness 1. -/
 theorem witnessErr_isStabilizingDARE :
-    Matrix.IsStabilizingDARE (tildeA_err completeDigraph2 witnessErrA)
-      (barB completeDigraph2 witnessErrB) (tildeQ_err completeDigraph2 witnessErrQ)
-      (R_diag witnessErrR) witnessErrPe :=
+    Matrix.IsStabilizingDARE (tildeAErr completeDigraph2 witnessErrA)
+      (barB completeDigraph2 witnessErrB) (tildeQErr completeDigraph2 witnessErrQ)
+      (rDiag witnessErrR) witnessErrPe :=
   isStabilizingDARE_of_posDef_of_posDef_Q (posDef_tildeQ_err completeDigraph2 witnessErrQ_posDef)
     (posDef_R_diag witnessErrR_posDef) witnessErrPe_posDef witnessErrPe_dare
 
 /-- Uniqueness of `witnessErrPe` among positive definite DARE solutions for Witness 1. -/
 theorem witnessErrPe_unique
     (P' : Matrix (ErrorEdge completeDigraph2 × Fin 1) (ErrorEdge completeDigraph2 × Fin 1) ℝ)
-    (hP' : P'.PosDef) (hdare : Matrix.riccatiStep (tildeA_err completeDigraph2 witnessErrA)
-      (barB completeDigraph2 witnessErrB) (tildeQ_err completeDigraph2 witnessErrQ)
-      (R_diag witnessErrR) P' = P') : P' = witnessErrPe :=
+    (hP' : P'.PosDef) (hdare : Matrix.riccatiStep (tildeAErr completeDigraph2 witnessErrA)
+      (barB completeDigraph2 witnessErrB) (tildeQErr completeDigraph2 witnessErrQ)
+      (rDiag witnessErrR) P' = P') : P' = witnessErrPe :=
   Matrix.eq_of_isStabilizingDARE (posSemidef_tildeQ_err completeDigraph2
       witnessErrQ_posDef.posSemidef) (posDef_R_diag witnessErrR_posDef)
     (isStabilizingDARE_of_posDef_of_posDef_Q (posDef_tildeQ_err completeDigraph2 witnessErrQ_posDef)
@@ -356,14 +360,14 @@ theorem witnessErrPe_unique
 proved from the Frobenius sum of squares `(3 + 51 + 51 + 3) / 256 = 27 / 64 ≤ 1 / 2`. -/
 theorem witnessErrLMI :
     let Ke := centralizedErrorGain completeDigraph2 witnessErrA witnessErrB witnessErrR witnessErrPe
-    (-observerGainLMI (tildeA_ec completeDigraph2 witnessErrA witnessErrB Ke
+    (-observerGainLMI (tildeAEc completeDigraph2 witnessErrA witnessErrB Ke
       (neighborErrorMeas completeDigraph2) witnessErrUpsilon) (1 / 2 : ℝ)).PosSemidef := by
   intro Ke
-  let Aec := tildeA_ec completeDigraph2 witnessErrA witnessErrB Ke
+  let Aec := tildeAEc completeDigraph2 witnessErrA witnessErrB Ke
     (neighborErrorMeas completeDigraph2) witnessErrUpsilon
   have hM : ∀ (i : Fin 2) (e₁ e₂ : ErrorEdge completeDigraph2) (α β : Fin 1),
-      (tildeA_err completeDigraph2 witnessErrA + barB completeDigraph2 witnessErrB * Ke -
-        barB_agent completeDigraph2 witnessErrB i * errFeedbackBlock Ke i) (e₁, α) (e₂, β) =
+      (tildeAErr completeDigraph2 witnessErrA + barB completeDigraph2 witnessErrB * Ke -
+        barBAgent completeDigraph2 witnessErrB i * errFeedbackBlock Ke i) (e₁, α) (e₂, β) =
       if e₁ = e₂ then (7 / 16 : ℝ) else (1 / 16 : ℝ) := by
     intro i e₁ e₂ α β; fin_cases α; fin_cases β; dsimp only [Ke]
     rcases completeDigraph2_errorEdge_cases e₁ with rfl | rfl <;>
@@ -426,10 +430,10 @@ theorem witnessErr_lemma1 :
     let Ke := centralizedErrorGain completeDigraph2 witnessErrA witnessErrB witnessErrR witnessErrPe
     let K_vec : (Fin 2 → Fin 1 → ℝ) → Fin 2 → Fin 1 → ℝ :=
       fun x ↦ unstackInput (Ke *ᵥ errorVector completeDigraph2 x)
-    Matrix.IsStabilizingDARE (tildeA_err completeDigraph2 witnessErrA)
-        (barB completeDigraph2 witnessErrB) (tildeQ_err completeDigraph2 witnessErrQ)
-        (R_diag witnessErrR) witnessErrPe ∧
-      (tildeA_err completeDigraph2 witnessErrA +
+    Matrix.IsStabilizingDARE (tildeAErr completeDigraph2 witnessErrA)
+        (barB completeDigraph2 witnessErrB) (tildeQErr completeDigraph2 witnessErrQ)
+        (rDiag witnessErrR) witnessErrPe ∧
+      (tildeAErr completeDigraph2 witnessErrA +
         barB completeDigraph2 witnessErrB * Ke).IsSchurStable ∧
       consensusCost completeDigraph2 witnessErrQ witnessErrR
           (closedLoopAgentTrajectory witnessErrA witnessErrB K_vec witnessErrX0)
@@ -447,7 +451,7 @@ theorem witnessErr_lemma1 :
 /-- Simultaneous instantiation of `theorem1_errorConsensus_neighborErrorMeas` on Witness 1. -/
 theorem witnessErr_theorem1_neighborErrorMeas :
     let Ke := centralizedErrorGain completeDigraph2 witnessErrA witnessErrB witnessErrR witnessErrPe
-    (barA_ec completeDigraph2 witnessErrA witnessErrB Ke (neighborErrorMeas completeDigraph2)
+    (barAEc completeDigraph2 witnessErrA witnessErrB Ke (neighborErrorMeas completeDigraph2)
       witnessErrUpsilon).IsSchurStable ∧
       (∀ x₀ eHat₀, AchievesConsensus (distributedErrorAgentTraj completeDigraph2 witnessErrA
         witnessErrB Ke (neighborErrorMeas completeDigraph2) witnessErrUpsilon x₀ eHat₀)) :=
@@ -460,7 +464,7 @@ theorem witnessErr_theorem1_neighborErrorMeas :
 `witnessErrX0` and `eHat₀ = 0`. -/
 theorem witnessErr_theorem1_lmi :
     let Ke := centralizedErrorGain completeDigraph2 witnessErrA witnessErrB witnessErrR witnessErrPe
-    (barA_ec completeDigraph2 witnessErrA witnessErrB Ke (neighborErrorMeas completeDigraph2)
+    (barAEc completeDigraph2 witnessErrA witnessErrB Ke (neighborErrorMeas completeDigraph2)
       witnessErrUpsilon).IsSchurStable ∧
       AchievesConsensus (distributedErrorAgentTraj completeDigraph2 witnessErrA witnessErrB Ke
         (neighborErrorMeas completeDigraph2) witnessErrUpsilon witnessErrX0 0) ∧
@@ -479,7 +483,7 @@ theorem witnessErr_theorem1_lmi :
 /-- Instantiation of `theorem2_errorCostDifference_unique_posDef` on `witnessErrX0` and `0`. -/
 theorem witnessErr_theorem2_unique_posDef :
     let Ke := centralizedErrorGain completeDigraph2 witnessErrA witnessErrB witnessErrR witnessErrPe
-    let D := costDiffBlock_err completeDigraph2 witnessErrA witnessErrB witnessErrR Ke witnessErrPe
+    let D := costDiffBlockErr completeDigraph2 witnessErrA witnessErrB witnessErrR Ke witnessErrPe
     let x := distributedErrorAgentTraj completeDigraph2 witnessErrA witnessErrB Ke
       (neighborErrorMeas completeDigraph2) witnessErrUpsilon witnessErrX0 0
     let ustar := fun k ↦ distributedErrorControl Ke (distributedErrorObsTraj completeDigraph2
@@ -513,7 +517,7 @@ theorem witnessErr_theorem2_lmi :
       witnessErrX0 0 k)
     let z := augErrorVec completeDigraph2 witnessErrA witnessErrB Ke
       (neighborErrorMeas completeDigraph2) witnessErrUpsilon witnessErrX0 0
-    let D := costDiffBlock_err completeDigraph2 witnessErrA witnessErrB witnessErrR Ke witnessErrPe
+    let D := costDiffBlockErr completeDigraph2 witnessErrA witnessErrB witnessErrR Ke witnessErrPe
     (∀ s : ℕ, consensusCost completeDigraph2 witnessErrQ witnessErrR x ustar s -
         consensusCost completeDigraph2 witnessErrQ witnessErrR
           (closedLoopAgentTrajectory witnessErrA witnessErrB K_vec (x s))
@@ -537,6 +541,7 @@ end Witness1ErrorLQR
 section Witness2StateLQR
 
 /-- Unstable scalar open-loop state matrix `A = 6 / 5` for Witness 2. -/
+@[nolint defsWithUnderscore]
 noncomputable def witnessStateA : Matrix (Fin 1) (Fin 1) ℝ := (6 / 5 : ℝ) • 1
 theorem witnessStateA_def :
     witnessStateA = (6 / 5 : ℝ) • (1 : Matrix (Fin 1) (Fin 1) ℝ) := by rfl
@@ -544,23 +549,27 @@ theorem witnessStateA_def :
   fin_cases r; fin_cases c; simp [witnessStateA]
 
 /-- Scalar input matrices `B_i = 1` for both agents in Witness 2. -/
+@[nolint defsWithUnderscore]
 def witnessStateB : Fin 2 → Matrix (Fin 1) (Fin 1) ℝ := fun _ ↦ 1
 theorem witnessStateB_def : witnessStateB = fun _ : Fin 2 ↦ (1 : Matrix (Fin 1) (Fin 1) ℝ) := by rfl
 @[simp] lemma witnessStateB_apply (i : Fin 2) : witnessStateB i = 1 := by rfl
 
 /-- Scalar state weight `Q = 7 / 50` forming `completeLaplacianCost witnessStateQ` in Witness 2.
 -/
+@[nolint defsWithUnderscore]
 noncomputable def witnessStateQ : Matrix (Fin 1) (Fin 1) ℝ := Matrix.of fun _ _ ↦ (7 / 50 : ℝ)
 theorem witnessStateQ_def : witnessStateQ = Matrix.of fun _ _ ↦ (7 / 50 : ℝ) := by rfl
 @[simp] lemma witnessStateQ_apply (r c : Fin 1) : witnessStateQ r c = (7 / 50 : ℝ) := by rfl
 
 /-- Unit scalar input weights `R_i = 1` for both agents in Witness 2. -/
+@[nolint defsWithUnderscore]
 def witnessStateR : Fin 2 → Matrix (Fin 1) (Fin 1) ℝ := fun _ ↦ 1
 theorem witnessStateR_def : witnessStateR = fun _ : Fin 2 ↦ (1 : Matrix (Fin 1) (Fin 1) ℝ) := by rfl
 @[simp] lemma witnessStateR_apply (i : Fin 2) : witnessStateR i = 1 := by rfl
 
 /-- Exact rational solution `P` of the `completeLaplacianCost` DARE (`18 / 25` on diagonal,
 `-7 / 25` off diagonal). -/
+@[nolint defsWithUnderscore]
 noncomputable def witnessStateP : Matrix (Fin 2 × Fin 1) (Fin 2 × Fin 1) ℝ :=
   Matrix.of fun r c ↦ if r.1 = c.1 then (18 / 25 : ℝ) else (-7 / 25 : ℝ)
 theorem witnessStateP_def : witnessStateP =
@@ -571,18 +580,20 @@ theorem witnessStateP_def : witnessStateP =
 
 /-- Observer gain matrices `L_i = (\tilde{A} + \tilde{B} K - \tilde{B}_i K_i) C_iᵀ` making
 `W_i = 0` for `C = neighborStateMeas completeDigraph2`. -/
+@[nolint defsWithUnderscore]
 noncomputable def witnessStateL (i : Fin 2) : Matrix (Fin 2 × Fin 1)
     ({ j : Fin 2 // j = i ∨ completeDigraph2.Adj j i } × Fin 1) ℝ :=
   let K := centralizedStateGain witnessStateA witnessStateB witnessStateR witnessStateP
-  (tildeA_state witnessStateA + tildeB witnessStateB * K -
-    tildeB_agent witnessStateB i * errFeedbackBlock K i) * (neighborStateMeas completeDigraph2 i)ᵀ
+  (tildeAState witnessStateA + tildeB witnessStateB * K -
+    tildeBAgent witnessStateB i * errFeedbackBlock K i) * (neighborStateMeas completeDigraph2 i)ᵀ
 theorem witnessStateL_def (i : Fin 2) : witnessStateL i =
     let K := centralizedStateGain witnessStateA witnessStateB witnessStateR witnessStateP
-    (tildeA_state witnessStateA + tildeB witnessStateB * K -
-      tildeB_agent witnessStateB i * errFeedbackBlock K i) *
+    (tildeAState witnessStateA + tildeB witnessStateB * K -
+      tildeBAgent witnessStateB i * errFeedbackBlock K i) *
       (neighborStateMeas completeDigraph2 i)ᵀ := by rfl
 
 /-- Nonzero initial state `x₀(0) = 1`, `x₀(1) = -1` for Witness 2. -/
+@[nolint defsWithUnderscore]
 def witnessStateX0 : Fin 2 → Fin 1 → ℝ := fun i _ ↦ if i = 0 then 1 else -1
 theorem witnessStateX0_def :
     witnessStateX0 = fun (i : Fin 2) (_ : Fin 1) ↦ if i = 0 then (1 : ℝ) else -1 := by rfl
@@ -611,13 +622,13 @@ theorem witnessStateP_posDef : witnessStateP.PosDef :=
   witnessStateP_def ▸ posDef_symm2x2_fin2 (by norm_num) (by norm_num)
 
 private lemma witnessState_Hinv :
-    (Matrix.lqrControlHessian (tildeB witnessStateB) (R_diag witnessStateR) witnessStateP)⁻¹ =
+    (Matrix.lqrControlHessian (tildeB witnessStateB) (rDiag witnessStateR) witnessStateP)⁻¹ =
       Matrix.of fun (r c : Σ _ : Fin 2, Fin 1) ↦
         if r.1 = c.1 then (43 / 72 : ℝ) else (7 / 72 : ℝ) := by
-  rw [show Matrix.lqrControlHessian (tildeB witnessStateB) (R_diag witnessStateR) witnessStateP =
+  rw [show Matrix.lqrControlHessian (tildeB witnessStateB) (rDiag witnessStateR) witnessStateP =
       Matrix.of fun (r c : Σ _ : Fin 2, Fin 1) ↦
         if r.1 = c.1 then (43 / 25 : ℝ) else (-7 / 25 : ℝ) from by
-    rw [Matrix.lqrControlHessian_def, show R_diag witnessStateR = 1 from by
+    rw [Matrix.lqrControlHessian_def, show rDiag witnessStateR = 1 from by
       simpa [witnessStateR_def] using r_diag_fin2_smul 1]
     ext ⟨i, α⟩ ⟨j, β⟩; fin_cases α; fin_cases β; fin_cases i <;> fin_cases j <;>
       simp [Matrix.mul_apply, Fintype.sum_prod_type] <;> norm_num]
@@ -633,8 +644,8 @@ private lemma witnessStateK_apply (i j : Fin 2) (β α : Fin 1) :
 
 /-- `witnessStateP` solves the `completeLaplacianCost` DARE for Witness 2. -/
 theorem witnessStateP_dare :
-    Matrix.riccatiStep (tildeA_state witnessStateA) (tildeB witnessStateB)
-      (completeLaplacianCost (V := Fin 2) witnessStateQ) (R_diag witnessStateR) witnessStateP =
+    Matrix.riccatiStep (tildeAState witnessStateA) (tildeB witnessStateB)
+      (completeLaplacianCost (V := Fin 2) witnessStateQ) (rDiag witnessStateR) witnessStateP =
       witnessStateP := by
   rw [Matrix.riccatiStep_def, witnessState_Hinv]
   ext ⟨i, α⟩ ⟨j, β⟩; fin_cases α; fin_cases β; fin_cases i <;> fin_cases j <;>
@@ -644,11 +655,11 @@ theorem witnessStateP_dare :
 /-- Uniqueness of `witnessStateP` among positive definite solutions of the
 `completeLaplacianCost` DARE for Witness 2. -/
 theorem witnessStateP_unique (P' : Matrix (Fin 2 × Fin 1) (Fin 2 × Fin 1) ℝ) (hP' : P'.PosDef)
-    (hdare : Matrix.riccatiStep (tildeA_state witnessStateA) (tildeB witnessStateB)
-      (completeLaplacianCost (V := Fin 2) witnessStateQ) (R_diag witnessStateR) P' = P') :
+    (hdare : Matrix.riccatiStep (tildeAState witnessStateA) (tildeB witnessStateB)
+      (completeLaplacianCost (V := Fin 2) witnessStateQ) (rDiag witnessStateR) P' = P') :
     P' = witnessStateP := by
-  let A₂ := tildeA_state (V := Fin 2) witnessStateA; let U := tildeB witnessStateB
-  let Q_c := completeLaplacianCost (V := Fin 2) witnessStateQ; let R₂ := R_diag witnessStateR
+  let A₂ := tildeAState (V := Fin 2) witnessStateA; let U := tildeB witnessStateB
+  let Q_c := completeLaplacianCost (V := Fin 2) witnessStateQ; let R₂ := rDiag witnessStateR
   let S : Matrix (Fin 2 × Fin 1) (Fin 2 × Fin 1) ℝ := 1 + P'
   have hS_det : IsUnit S.det := (Matrix.isUnit_iff_isUnit_det S).mp
     (Matrix.PosDef.one.add_posSemidef hP'.posSemidef).isUnit
@@ -718,22 +729,22 @@ theorem witnessStateP_unique (P' : Matrix (Fin 2 × Fin 1) (Fin 2 × Fin 1) ℝ)
     simp only [witnessStateP_apply, ↓reduceIte]
   exacts [ha, hb, hb'.trans hb, hd]
 
-/-- Observer-gain LMI feasibility `(-observerGainLMI (tildeA_c ...) (1 / 2)).PosSemidef` for
+/-- Observer-gain LMI feasibility `(-observerGainLMI (tildeAc ...) (1 / 2)).PosSemidef` for
 Witness 2 via `2 * ((29 / 60)^2 + (7 / 60)^2) = 89 / 180 ≤ 1 / 2`. -/
 theorem witnessStateLMI :
     let K := centralizedStateGain witnessStateA witnessStateB witnessStateR witnessStateP
-    (-observerGainLMI (tildeA_c witnessStateA witnessStateB K
+    (-observerGainLMI (tildeAc witnessStateA witnessStateB K
       (neighborStateMeas completeDigraph2) witnessStateL) (1 / 2 : ℝ)).PosSemidef := by
   intro K
-  let Ac := tildeA_c witnessStateA witnessStateB K
+  let Ac := tildeAc witnessStateA witnessStateB K
     (neighborStateMeas completeDigraph2) witnessStateL
   have hAc_entry : ∀ i j k l : Fin 2, Ac (i, (k, (0 : Fin 1))) (j, (l, (0 : Fin 1))) =
       if i ≠ j ∧ k = j then (if l = j then (29 / 60 : ℝ) else (-7 / 60 : ℝ)) else 0 := by
     intro i j k l; dsimp only [Ac]; rw [tildeA_c_apply]
     by_cases hij : i = j
     · subst hij
-      rw [show tildeA_state witnessStateA + tildeB witnessStateB * K -
-          tildeB_agent witnessStateB i * errFeedbackBlock K i -
+      rw [show tildeAState witnessStateA + tildeB witnessStateB * K -
+          tildeBAgent witnessStateB i * errFeedbackBlock K i -
           witnessStateL i * neighborStateMeas completeDigraph2 i = 0 from by
         rw [witnessStateL_def, Matrix.mul_assoc,
           neighborStateMeas_completeDigraph2_transpose_mul_self, Matrix.mul_one, sub_self]]; simp
@@ -750,9 +761,9 @@ theorem witnessStateLMI :
   simp only [h00, h01, h10, h11, ↓reduceIte, ne_eq, zero_ne_one, one_ne_zero,
     not_false_eq_true, true_and]; norm_num
 
-/-- Schur stability of `tildeA_c` for Witness 2 deduced from `witnessStateLMI`. -/
+/-- Schur stability of `tildeAc` for Witness 2 deduced from `witnessStateLMI`. -/
 theorem witnessState_tildeA_c_isSchurStable :
-    (tildeA_c witnessStateA witnessStateB (centralizedStateGain witnessStateA witnessStateB
+    (tildeAc witnessStateA witnessStateB (centralizedStateGain witnessStateA witnessStateB
       witnessStateR witnessStateP) (neighborStateMeas completeDigraph2)
       witnessStateL).IsSchurStable :=
   isSchurStable_of_observerGainLMI (by norm_num : (1 / 2 : ℝ) < 1) witnessStateLMI
@@ -771,9 +782,9 @@ theorem witnessState_lemma2_completeLaplacian :
     let K := centralizedStateGain witnessStateA witnessStateB witnessStateR witnessStateP
     let K_vec : (Fin 2 → Fin 1 → ℝ) → Fin 2 → Fin 1 → ℝ :=
       fun x ↦ unstackInput (K *ᵥ stackState x)
-    Matrix.IsStabilizingDARE (tildeA_state witnessStateA) (tildeB witnessStateB)
-        (completeLaplacianCost (V := Fin 2) witnessStateQ) (R_diag witnessStateR) witnessStateP ∧
-      (tildeA_state witnessStateA + tildeB witnessStateB * K).IsSchurStable ∧
+    Matrix.IsStabilizingDARE (tildeAState witnessStateA) (tildeB witnessStateB)
+        (completeLaplacianCost (V := Fin 2) witnessStateQ) (rDiag witnessStateR) witnessStateP ∧
+      (tildeAState witnessStateA + tildeB witnessStateB * K).IsSchurStable ∧
       stateCost (completeLaplacianCost (V := Fin 2) witnessStateQ) witnessStateR
           (closedLoopAgentTrajectory witnessStateA witnessStateB K_vec witnessStateX0)
           (fun k ↦ K_vec (closedLoopAgentTrajectory witnessStateA witnessStateB
@@ -795,7 +806,7 @@ theorem witnessState_theorem3_completeLaplacian :
     let x := distributedStateAgentTraj witnessStateA witnessStateB K
       (neighborStateMeas completeDigraph2) witnessStateL witnessStateX0 0
     ¬ witnessStateA.IsSchurStable ∧
-      (barA_c witnessStateA witnessStateB K
+      (barAc witnessStateA witnessStateB K
         (neighborStateMeas completeDigraph2) witnessStateL).IsSchurStable ∧
       (∀ i : Fin 2, Tendsto (fun k ↦ x k i) atTop (𝓝 0)) ∧
       AchievesConsensus x ∧
@@ -823,7 +834,7 @@ theorem witnessState_theorem4_completeLaplacian :
       witnessStateB K (neighborStateMeas completeDigraph2) witnessStateL witnessStateX0 0 k)
     let z := augStateVec witnessStateA witnessStateB K
       (neighborStateMeas completeDigraph2) witnessStateL witnessStateX0 0
-    let D := costDiffBlock_state witnessStateA witnessStateB witnessStateR K witnessStateP
+    let D := costDiffBlockState witnessStateA witnessStateB witnessStateR K witnessStateP
     (∀ s : ℕ, stateCost Qc witnessStateR x ustar s =
         stackState (x s) ⬝ᵥ (witnessStateP *ᵥ stackState (x s)) +
           ∑' k, z (s + k) ⬝ᵥ (D *ᵥ z (s + k)) ∧

@@ -41,6 +41,7 @@ ratio ($\mathrm{SINR}$), and achievable sum rate.
   propagation phase shifts (via canonical `RadioPropagation.wavelength`), Rician LOS/NLOS channel
   combinations, and exponential spatial correlation covariance matrices.
 * `Papers.arxiv_2303_09476.parabolicAntennaGain`,
+  `Papers.arxiv_2303_09476.parabolicAntennaGainSq`,
   `Papers.arxiv_2303_09476.parabolicPeakGain`,
   `Papers.arxiv_2303_09476.ruGain`,
   `Papers.arxiv_2303_09476.fsplUserToIrs2`,
@@ -67,19 +68,20 @@ ratio ($\mathrm{SINR}$), and achievable sum rate.
 ## Source correspondence
 
 * `main.tex` (`arXiv:2303.09476v1`):
-  Section II (`main.tex:290-435`, eqs. (1)-(14)), Section III-A (`main.tex:463-520`, eqs.
-  `\eqref{eq:Rate}`, `\eqref{sinr1}`, `\eqref{Prmn}`, `\eqref{Total Received Power Initial Exp}`,
-  `\eqref{Total Received Power}`, `\eqref{eq:Signal to Noise Ratio}`), Section III-B
-  (`main.tex:522-530`, `\eqref{eq:max_SumRate0}`), Section IV (`main.tex:692-710`,
-  `\eqref{eq:SumRate}`, `\eqref{eq:max_SumRate}`).
+  Section II (`main.tex:290-435`, eqs. `(1)`–`(14)`), Section III-A (`main.tex:463-520`, rate,
+  $\mathrm{SINR}$, per-RU reflected/captured powers, and total received power displays),
+  Section III-B (`main.tex:522-530`, desired-user rate maximization), Section IV
+  (`main.tex:692-710`, sum rate and sum-rate maximization).
 
 ## Formalization Notes
 
-* Equation `(16)` (`\label{sinr1}`, `main.tex:468`) writes $P^k_{\mathrm{Rx}}$ inside the
-  interference sum $\sum_{i \ne k}$ instead of $P^i_{\mathrm{Rx}}$ (already corrected in eq. `(23)`,
-  `main.tex:519`).
-* Equation `(7)` (`main.tex:353`) omits the square present in the peak gain `(8)` (`main.tex:362`),
-  and equation `(6)` (`main.tex:332`) omits $j$ in the complex exponential phase factor.
+* Equation `(16)` (`main.tex:468`) writes $P^k_{\mathrm{Rx}}$ inside the interference sum
+  $\sum_{i \ne k}$ instead of $P^i_{\mathrm{Rx}}$ (already corrected in eq. `(23)`, `main.tex:519`).
+* Equation `(7)` (`main.tex:353`) omits the square present in the peak gain `(8)` (`main.tex:362`);
+  both `parabolicAntennaGain` (literal off-boresight expression) and `parabolicAntennaGainSq`
+  (squared pattern matching peak gain at boresight) are formalized. Equation `(6)` (`main.tex:332`)
+  omits $j$ in the complex exponential phase factor; both `expSpatialCorrMatrix` and
+  `expSpatialCorrMatrixComplex` are formalized.
 -/
 
 public section
@@ -97,6 +99,7 @@ section ReflectionMatrices
 
 /-- Complex phase-shift vector `fun i ↦ exp (-I * θ i)` corresponding to real phase shifts
 `θ : ι → ℝ`. -/
+@[nolint defsWithUnderscore]
 def phaseShiftVec {ι : Type*} (θ : ι → ℝ) : ι → ℂ :=
   fun i ↦ Complex.exp (-Complex.I * (θ i : ℂ))
 
@@ -126,6 +129,7 @@ theorem norm_sq_phaseShiftVec {ι : Type*} (θ : ι → ℝ) (i : ι) :
   rw [norm_phaseShiftVec, one_pow]
 
 /-- Constant-modulus constraint $|\phi_i|^2 = 1$ on an IRS phase-shift vector `φ : ι → ℂ`. -/
+@[nolint defsWithUnderscore]
 def IsUnitModulusReflection {ι : Type*} (φ : ι → ℂ) : Prop :=
   ∀ i : ι, ‖φ i‖ ^ 2 = 1
 
@@ -174,6 +178,7 @@ theorem isUnitModulusReflection_iff_exists_phaseShiftVec {ι : Type*} (φ : ι �
     exact isUnitModulusReflection_phaseShiftVec θ
 
 /-- Diagonal IRS phase-shift reflection matrix `Matrix.diagonal (phaseShiftVec θ)`. -/
+@[nolint defsWithUnderscore]
 def phaseShiftMatrix {ι : Type*} [DecidableEq ι] (θ : ι → ℝ) : Matrix ι ι ℂ :=
   Matrix.diagonal (phaseShiftVec θ)
 
@@ -196,6 +201,7 @@ section ChannelModel
 
 /-- Deterministic propagation phase shift $2\pi r / \lambda$ over path distance `r` at
 wavelength `lam`. -/
+@[nolint defsWithUnderscore]
 def linkPhaseShift (r lam : ℝ) : ℝ := 2 * Real.pi * r / lam
 
 /-- Definitional expansion of `linkPhaseShift`. -/
@@ -209,6 +215,7 @@ theorem linkPhaseShift_wavelength (r c f : ℝ) :
 
 /-- Rician fading channel $\sqrt{K/(K+1)} \bar{\mathbf{h}} + \sqrt{1/(K+1)} \tilde{\mathbf{h}}$
 with Rician factor `K`, line-of-sight component `hLos`, and non-line-of-sight component `hNlos`. -/
+@[nolint defsWithUnderscore]
 def ricianChannel {m n : Type*} (K : ℝ) (hLos hNlos : Matrix m n ℂ) : Matrix m n ℂ :=
   ((Real.sqrt (K / (K + 1)) : ℝ) : ℂ) • hLos +
     ((Real.sqrt (1 / (K + 1)) : ℝ) : ℂ) • hNlos
@@ -237,6 +244,7 @@ theorem ricianChannel_weights_sq_sum {K : ℝ} (hK : 0 ≤ K) :
 
 /-- Exponential spatial correlation matrix entry $\rho^{|m - n|} e^{|m - n| \theta_{i,2}}$
 as written in the source paper. -/
+@[nolint defsWithUnderscore]
 def expSpatialCorrMatrix (M : ℕ) (ρ θi2 : ℝ) : Matrix (Fin M) (Fin M) ℝ :=
   Matrix.of fun m n ↦
     ρ ^ Int.natAbs ((m : ℤ) - (n : ℤ)) *
@@ -252,6 +260,7 @@ theorem expSpatialCorrMatrix_apply (M : ℕ) (ρ θi2 : ℝ) (m n : Fin M) :
 
 /-- Complex exponential spatial correlation matrix $\rho^{|m - n|} e^{j |m - n| \theta_{i,2}}$
 with imaginary phase factor. -/
+@[nolint defsWithUnderscore]
 def expSpatialCorrMatrixComplex (M : ℕ) (ρ θi2 : ℝ) : Matrix (Fin M) (Fin M) ℂ :=
   Matrix.of fun m n ↦
     ((ρ ^ Int.natAbs ((m : ℤ) - (n : ℤ)) : ℝ) : ℂ) *
@@ -288,6 +297,7 @@ section PathLoss
 `Real.sin o = 0` and the literal off-boresight expression
 `4 * e * (Complex.besselJ 1 (((Real.pi * D * Real.sin o / lam : ℝ) : ℂ))).re / Real.sin o`
 from eq. `(7)` (`main.tex:353`) otherwise. -/
+@[nolint defsWithUnderscore]
 def parabolicAntennaGain (e D lam o : ℝ) : ℝ :=
   if Real.sin o = 0 then e * (Real.pi * D / lam) ^ 2
   else 4 * e * (Complex.besselJ 1 (((Real.pi * D * Real.sin o / lam : ℝ) : ℂ))).re / Real.sin o
@@ -301,6 +311,7 @@ theorem parabolicAntennaGain_def (e D lam o : ℝ) :
   rfl
 
 /-- Parabolic antenna boresight maximum gain $e_\varkappa (\pi D_\varkappa / \lambda)^2$. -/
+@[nolint defsWithUnderscore]
 def parabolicPeakGain (e D lam : ℝ) : ℝ :=
   e * (Real.pi * D / lam) ^ 2
 
@@ -309,7 +320,38 @@ theorem parabolicPeakGain_def (e D lam : ℝ) :
     parabolicPeakGain e D lam = e * (Real.pi * D / lam) ^ 2 := by
   rfl
 
+/-- Squared parabolic directional antenna gain assigning `parabolicPeakGain e D lam` at
+boresight (`Real.sin o = 0`) and
+`4 * e * ((Complex.besselJ 1 (((Real.pi * D * Real.sin o / lam : ℝ) : ℂ))).re / Real.sin o) ^ 2`
+otherwise, restoring the square omitted in eq. `(7)` (`main.tex:353`) so that the off-boresight
+pattern agrees with eq. `(8)` (`main.tex:362`) in the limit `o → 0`. -/
+@[nolint defsWithUnderscore]
+def parabolicAntennaGainSq (e D lam o : ℝ) : ℝ :=
+  if Real.sin o = 0 then e * (Real.pi * D / lam) ^ 2
+  else
+    4 * e *
+      ((Complex.besselJ 1 (((Real.pi * D * Real.sin o / lam : ℝ) : ℂ))).re / Real.sin o) ^ 2
+
+/-- Definitional expansion of `parabolicAntennaGainSq`. -/
+theorem parabolicAntennaGainSq_def (e D lam o : ℝ) :
+    parabolicAntennaGainSq e D lam o =
+      if Real.sin o = 0 then e * (Real.pi * D / lam) ^ 2
+      else
+        4 * e *
+          ((Complex.besselJ 1 (((Real.pi * D * Real.sin o / lam : ℝ) : ℂ))).re /
+            Real.sin o) ^ 2 := by
+  rfl
+
+/-- Nonnegativity of `parabolicAntennaGainSq` for nonnegative aperture efficiency `0 ≤ e`. -/
+theorem parabolicAntennaGainSq_nonneg {e : ℝ} (he : 0 ≤ e) (D lam o : ℝ) :
+    0 ≤ parabolicAntennaGainSq e D lam o := by
+  rw [parabolicAntennaGainSq_def]
+  split_ifs
+  · exact mul_nonneg he (sq_nonneg _)
+  · exact mul_nonneg (mul_nonneg (by norm_num) he) (sq_nonneg _)
+
 /-- Reflecting-unit radiation gain $4 \cos(\theta)$ for incident or reflected angle $\theta$. -/
+@[nolint defsWithUnderscore]
 def ruGain (θ : ℝ) : ℝ := 4 * Real.cos θ
 
 /-- Definitional expansion of `ruGain`. -/
@@ -322,6 +364,7 @@ theorem ruGain_nonneg {θ : ℝ} (h0 : 0 ≤ θ) (h1 : θ ≤ Real.pi / 2) : 0 �
 
 /-- First-hop free-space path loss $L_{\mathrm{FSPL},k}$ for user $k$ reflected by $\mathrm{IRS}_1$
 toward $\mathrm{IRS}_2$. -/
+@[nolint defsWithUnderscore]
 def fsplUserToIrs2 (lam Gt Gθi1 Gθr1 rtk : ℝ) : ℝ :=
   (lam / (4 * Real.pi)) ^ 2 * (Gt * Gθi1 * Gθr1) / rtk ^ 2
 
@@ -343,6 +386,7 @@ theorem fsplUserToIrs2_eq_div_fsplLinear {c f rtk : ℝ} (hc : c ≠ 0) (hf : f 
 
 /-- Second- and third-hop free-space path loss $L_{\mathrm{FSPL},r}$ between $\mathrm{IRS}_1$ and
 the receiver $R_x$. -/
+@[nolint defsWithUnderscore]
 def fsplIrs1ToRx (lam Gθi2 Gθr2 Gr r2 r3 : ℝ) : ℝ :=
   (lam / (4 * Real.pi)) ^ 4 * (Gθi2 * Gθr2 * Gr) / (r2 ^ 2 * r3 ^ 2)
 
@@ -353,6 +397,7 @@ theorem fsplIrs1ToRx_def (lam Gθi2 Gθr2 Gr r2 r3 : ℝ) :
   rfl
 
 /-- Total three-hop free-space path loss $L_{\mathrm{FSPL},\tau,k}$. -/
+@[nolint defsWithUnderscore]
 def totalFSPL (lam Gt Gθi1 Gθr1 Gθi2 Gθr2 Gr rtk r2 r3 : ℝ) : ℝ :=
   (lam / (4 * Real.pi)) ^ 6 * (Gt * Gθi1 * Gθr1 * Gθi2 * Gθr2 * Gr) /
     (rtk ^ 2 * r2 ^ 2 * r3 ^ 2)
@@ -366,6 +411,7 @@ theorem totalFSPL_def (lam Gt Gθi1 Gθr1 Gθi2 Gθr2 Gr rtk r2 r3 : ℝ) :
 
 /-- Total end-to-end path loss/gain $L_{\tau,k} = L_{\mathrm{FSPL},\tau,k} L_{\mathrm{abs},\tau,k}$
 incorporating molecular absorption losses. -/
+@[nolint defsWithUnderscore]
 def totalPathLoss (Lfspl Labs : ℝ) : ℝ := Lfspl * Labs
 
 /-- Definitional expansion of `totalPathLoss`. -/
@@ -378,6 +424,7 @@ end PathLoss
 section SignalsAndRates
 
 /-- Transmitted signal $x_k = \sqrt{P_t} z_k$ for transmit power `Pt` and unit-power symbol `z`. -/
+@[nolint defsWithUnderscore]
 def transmittedSignal (Pt : ℝ) (z : ℂ) : ℂ :=
   (Real.sqrt Pt : ℂ) * z
 
@@ -389,6 +436,7 @@ theorem transmittedSignal_def (Pt : ℝ) (z : ℂ) :
 /-- Scalar cascaded end-to-end channel coefficient
 $(\mathbf{h}_r^H \mathbf{\Phi}_N \mathbf{H}^H \mathbf{\Phi}_M \mathbf{h}_{t,k}^H)_{0,0}$
 for IRS reflection vectors `φM : Fin M → ℂ` and `φN : Fin N → ℂ`. -/
+@[nolint defsWithUnderscore]
 def cascadedChannelScalar {M N : ℕ}
     (hr : Matrix (Fin N) (Fin 1) ℂ) (H : Matrix (Fin M) (Fin N) ℂ)
     (ht : Matrix (Fin 1) (Fin M) ℂ) (φM : Fin M → ℂ) (φN : Fin N → ℂ) : ℂ :=
@@ -404,6 +452,7 @@ theorem cascadedChannelScalar_def {M N : ℕ}
 
 /-- Received signal $y_k = \mathbf{h}_r^H \mathbf{\Phi}_N \mathbf{H}^H \mathbf{\Phi}_M
 \mathbf{h}_{t,k}^H x_k + n_0$ for a single user's transmitted signal `x` and additive noise `n₀`. -/
+@[nolint defsWithUnderscore]
 def receivedSignal {M N : ℕ}
     (hr : Matrix (Fin N) (Fin 1) ℂ) (H : Matrix (Fin M) (Fin N) ℂ)
     (ht : Matrix (Fin 1) (Fin M) ℂ) (φM : Fin M → ℂ) (φN : Fin N → ℂ) (x n₀ : ℂ) : ℂ :=
@@ -417,6 +466,7 @@ theorem receivedSignal_def {M N : ℕ}
   rfl
 
 /-- Power reflected from the $m$-th reflecting unit of $\mathrm{IRS}_1$. -/
+@[nolint defsWithUnderscore]
 def reflectedPowerIRS1 (lam Gt Gθi1 Gθr1 rtk Pt : ℝ) (htm αm : ℂ) : ℝ :=
   (lam / (4 * Real.pi)) ^ 2 * (Gt * Gθi1 * Gθr1) / rtk ^ 2 *
     (‖htm‖ ^ 2 * ‖αm‖ ^ 2 * Pt)
@@ -430,6 +480,7 @@ theorem reflectedPowerIRS1_def (lam Gt Gθi1 Gθr1 rtk Pt : ℝ) (htm αm : ℂ)
 
 /-- Power reflected from the $n$-th reflecting unit of $\mathrm{IRS}_2$ illuminated by the
 $m$-th reflecting unit of $\mathrm{IRS}_1$. -/
+@[nolint defsWithUnderscore]
 def reflectedPowerIRS2 (lam Gt Gθi1 Gθr1 Gθi2 Gθr2 rtk r2 Pt : ℝ)
     (htm αm Hmn αn : ℂ) : ℝ :=
   (lam / (4 * Real.pi)) ^ 4 * (Gt * Gθi1 * Gθr1 * Gθi2 * Gθr2) / (rtk ^ 2 * r2 ^ 2) *
@@ -444,6 +495,7 @@ theorem reflectedPowerIRS2_def (lam Gt Gθi1 Gθr1 Gθi2 Gθr2 rtk r2 Pt : ℝ)
   rfl
 
 /-- Power captured at the receiver $R_x$ via the $(m,n)$ reflecting-unit pair. -/
+@[nolint defsWithUnderscore]
 def capturedPowerRx (lam Gt Gθi1 Gθr1 Gθi2 Gθr2 Gr rtk r2 r3 Pt : ℝ)
     (htm αm Hmn αn hrn : ℂ) : ℝ :=
   totalFSPL lam Gt Gθi1 Gθr1 Gθi2 Gθr2 Gr rtk r2 r3 *
@@ -459,6 +511,7 @@ theorem capturedPowerRx_def (lam Gt Gθi1 Gθr1 Gθi2 Gθr2 Gr rtk r2 r3 Pt : �
 
 /-- Polar-form double-sum total received power with general IRS reflection amplitudes `αM, αN`,
 channel phases `φt, φH, φr`, IRS phase shifts `η, ψ`, and link phase shifts `Ωk, Ω3`. -/
+@[nolint defsWithUnderscore]
 def receivedPowerPolarGeneral {M N : ℕ} (L Pt Ωk Ω3 : ℝ)
     (ht : Matrix (Fin 1) (Fin M) ℂ) (H : Matrix (Fin M) (Fin N) ℂ)
     (hr : Matrix (Fin N) (Fin 1) ℂ) (αM : Fin M → ℂ) (αN : Fin N → ℂ)
@@ -485,6 +538,7 @@ theorem receivedPowerPolarGeneral_def {M N : ℕ} (L Pt Ωk Ω3 : ℝ)
   rfl
 
 /-- Unit-modulus polar-form double-sum total received power ($|\alpha_m| = |\alpha_n| = 1$). -/
+@[nolint defsWithUnderscore]
 def receivedPowerPolar {M N : ℕ} (L Pt Ωk Ω3 : ℝ)
     (ht : Matrix (Fin 1) (Fin M) ℂ) (H : Matrix (Fin M) (Fin N) ℂ)
     (hr : Matrix (Fin N) (Fin 1) ℂ)
@@ -513,6 +567,7 @@ theorem receivedPowerPolar_def {M N : ℕ} (L Pt Ωk Ω3 : ℝ)
 /-- Matrix-product total received power
 $|\sqrt{L_{\tau,k}} e^{-j\Omega_3} \mathbf{h}_r^H \mathbf{\Phi}_N \mathbf{H}^H \mathbf{\Phi}_M
 \mathbf{h}_{t,k}^H e^{-j\Omega_k}|^2 P_t$. -/
+@[nolint defsWithUnderscore]
 def receivedPowerMatrix {M N : ℕ} (L Pt Ωk Ω3 : ℝ)
     (hr : Matrix (Fin N) (Fin 1) ℂ) (H : Matrix (Fin M) (Fin N) ℂ)
     (ht : Matrix (Fin 1) (Fin M) ℂ) (φM : Fin M → ℂ) (φN : Fin N → ℂ) : ℝ :=
@@ -538,6 +593,7 @@ theorem receivedPowerMatrix_nonneg {M N : ℕ} (L Pt Ωk Ω3 : ℝ)
 
 /-- Signal-to-interference-plus-noise ratio $\gamma_k = P_{\mathrm{Rx}}^k /
 (\sum_{i \ne k} P_{\mathrm{Rx}}^i + \sigma^2)$ for user `k : Fin K`. -/
+@[nolint defsWithUnderscore]
 def userSINR {K : ℕ} (P : Fin K → ℝ) (σsq : ℝ) (k : Fin K) : ℝ :=
   P k / ((∑ i ∈ Finset.univ.erase k, P i) + σsq)
 
@@ -555,6 +611,7 @@ theorem userSINR_nonneg {K : ℕ} {P : Fin K → ℝ} {σsq : ℝ}
   exact div_nonneg (hP k) (by linarith)
 
 /-- Achievable base-2 data rate $R_k = \log_2(1 + \gamma_k)$ from $\mathrm{SINR}$ $\gamma_k$. -/
+@[nolint defsWithUnderscore]
 def userRate (γ : ℝ) : ℝ := Real.logb 2 (1 + γ)
 
 /-- Definitional expansion of `userRate`. -/
@@ -572,6 +629,7 @@ theorem userRate_mono {γ₁ γ₂ : ℝ} (hγ₁ : -1 < γ₁) (hle : γ₁ ≤
   exact Real.logb_le_logb_of_le (by norm_num) (by linarith) (by linarith)
 
 /-- Sum rate $R_{\mathrm{sum}} = \sum_{k=1}^K \log_2(1 + \gamma_k)$ across all `K` users. -/
+@[nolint defsWithUnderscore]
 def sumRate {K : ℕ} (P : Fin K → ℝ) (σsq : ℝ) : ℝ :=
   ∑ k : Fin K, userRate (userSINR P σsq k)
 

@@ -44,24 +44,21 @@ This module formalizes sufficiency criteria for White's vector Bellman equations
 
 ## Main declarations
 
-- `ProbabilityTheory.VectorMDP.continuous_markovExpectedReward`,
-  `ProbabilityTheory.VectorMDP.markovReturnSet_isCompact`,
-  `ProbabilityTheory.VectorMDP.exists_le_mem_maximalElements_markovReturnSet`.
-- `ProbabilityTheory.VectorMDP.sum_smul_le_sum_smul`,
-  `ProbabilityTheory.VectorMDP.vec_add_le_add_left`.
-- `ProbabilityTheory.VectorMDP.whiteSet_eq_maximalElements_markovReturnSet_of_hasPropertyP`,
-  `ProbabilityTheory.VectorMDP.isWhiteSolution_maximalElements_markovReturnSet_of_hasPropertyP`.
-- `ProbabilityTheory.VectorMDP.hasPropertyP_of_horizon_le_three`,
-  `ProbabilityTheory.VectorMDP.whiteSet_eq_maximalElements_markovReturnSet_of_horizon_le_three`,
-  `ProbabilityTheory.VectorMDP.corollary1MDP`,
-  `ProbabilityTheory.VectorMDP.corollary1_literal_counterexample`.
-- `ProbabilityTheory.VectorMDP.uScalar`, `ProbabilityTheory.VectorMDP.scalarOptimalPolicy`,
-  `ProbabilityTheory.VectorMDP.scalarPolicyAt`,
-  `ProbabilityTheory.VectorMDP.whiteSet_eq_singleton_uScalar`,
-  `ProbabilityTheory.VectorMDP.hasPropertyP_of_dim_one`,
-  `ProbabilityTheory.VectorMDP.whiteSet_eq_maximalElements_markovReturnSet_of_dim_one`.
-- `ProbabilityTheory.VectorMDP.IsDeterministic.hasPropertyP`,
-  `ProbabilityTheory.VectorMDP.IsDeterministic.whiteSet_eq_maximalElements_markovReturnSet`.
+In `namespace Papers.arxiv_2306_16937`:
+
+- `VectorMDP.continuous_markovExpectedReward`, `VectorMDP.markovReturnSet_isCompact`,
+  `VectorMDP.exists_le_mem_maximalElements_markovReturnSet`.
+- `VectorMDP.sum_smul_le_sum_smul`, `VectorMDP.vec_add_le_add_left`.
+- `VectorMDP.whiteSet_eq_maximalElements_markovReturnSet_of_hasPropertyP`,
+  `VectorMDP.isWhiteSolution_maximalElements_markovReturnSet_of_hasPropertyP`.
+- `VectorMDP.hasPropertyP_of_horizon_le_three`,
+  `VectorMDP.whiteSet_eq_maximalElements_markovReturnSet_of_horizon_le_three`,
+  `VectorMDP.corollary1MDP`, `VectorMDP.corollary1_literal_counterexample`.
+- `VectorMDP.uScalar`, `VectorMDP.scalarOptimalPolicy`, `VectorMDP.scalarPolicyAt`,
+  `VectorMDP.whiteSet_eq_singleton_uScalar`, `VectorMDP.hasPropertyP_of_dim_one`,
+  `VectorMDP.whiteSet_eq_maximalElements_markovReturnSet_of_dim_one`.
+- `VectorMDP.IsDeterministic.hasPropertyP`,
+  `VectorMDP.IsDeterministic.whiteSet_eq_maximalElements_markovReturnSet`.
 
 ## Source correspondence
 
@@ -89,13 +86,13 @@ This module formalizes sufficiency criteria for White's vector Bellman equations
   and construct `corollary1_literal_counterexample` refuting the literal equation.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
 open scoped BigOperators Topology
 
-namespace ProbabilityTheory
+namespace Papers.arxiv_2306_16937
 
 namespace VectorMDP
 
@@ -249,7 +246,7 @@ theorem isWhiteSolution_maximalElements_markovReturnSet_of_hasPropertyP (hP : M.
   exact M.isWhiteSolution_whiteSet
 
 /-- Ambient action underlying single-pair policy modification `replaceActionAt`. -/
-def replaceActionAtVal (πBase : M.MarkovPolicy) (t : Fin (N - 1)) (s : S)
+@[expose] def replaceActionAtVal (πBase : M.MarkovPolicy) (t : Fin (N - 1)) (s : S)
     (a : M.availAction s) (k : Fin (N - 1)) (j : S) : A := by
   classical exact if k = t ∧ j = s then a.1 else (πBase k j).1
 
@@ -270,7 +267,7 @@ lemma replaceActionAtVal_mem (πBase : M.MarkovPolicy) (t : Fin (N - 1)) (s : S)
   · exact (πBase k j).2
 
 /-- Markovian policy agreeing with `πBase` everywhere except prescribing `a` at `(t, s)`. -/
-def replaceActionAt (πBase : M.MarkovPolicy) (t : Fin (N - 1)) (s : S)
+@[expose] def replaceActionAt (πBase : M.MarkovPolicy) (t : Fin (N - 1)) (s : S)
     (a : M.availAction s) : M.MarkovPolicy :=
   fun k j ↦ ⟨M.replaceActionAtVal πBase t s a k j, M.replaceActionAtVal_mem πBase t s a k j⟩
 
@@ -388,7 +385,7 @@ section CorollaryOneErratum
 
 /-- Concrete 1-state, 2-action, horizon-`2`, scalar (`m = 1`) MDP witnessing that the transposed
 equality `e(M.whiteSet t s) = M.markovReturnSet t s` fails when dominated returns are present. -/
-def corollary1MDP : VectorMDP Unit (Fin 2) 1 2 where
+@[expose] def corollary1MDP : VectorMDP Unit (Fin 2) 1 2 where
   horizon_ge := le_rfl
   state_nonempty := ⟨()⟩
   avail _ := Set.univ
@@ -448,7 +445,7 @@ variable (M : VectorMDP S A 1 N)
 
 /-- Auxiliary backward-recursive solver for the scalar (`m = 1`) Bellman equations in remaining
 steps `r`. -/
-def uScalarAux : ℕ → ℕ → S → ℝ
+@[expose] def uScalarAux : ℕ → ℕ → S → ℝ
   | 0, _, s => M.terminalReward s 0
   | r + 1, t, s =>
     if ht : t < N - 1 then
@@ -457,7 +454,7 @@ def uScalarAux : ℕ → ℕ → S → ℝ
     else M.terminalReward s 0
 
 /-- Scalar Bellman optimal value function `u_t(s)` when `m = 1`. -/
-def uScalar (t : Fin N) (s : S) : ℝ :=
+@[expose] def uScalar (t : Fin N) (s : S) : ℝ :=
   M.uScalarAux (N - 1 - t.val) t.val s
 
 /-- Definitional unfolding of `VectorMDP.uScalar`. -/
@@ -499,7 +496,7 @@ theorem exists_isMax_scalarBellman (t : Fin (N - 1)) (s : S) :
   exact ⟨aStar, fun a ↦ haStar (Set.mem_univ a)⟩
 
 /-- Chosen maximizing action `d_t^*(s)` for the scalar Bellman equation. -/
-def scalarOptimalAction (t : Fin (N - 1)) (s : S) : M.availAction s :=
+@[expose] def scalarOptimalAction (t : Fin (N - 1)) (s : S) : M.availAction s :=
   Classical.choose (M.exists_isMax_scalarBellman t s)
 
 /-- Definitional unfolding of `VectorMDP.scalarOptimalAction`. -/
@@ -532,7 +529,7 @@ lemma uScalar_epochCast_eq_action (t : Fin (N - 1)) (s : S) :
     exact M.scalarOptimalAction_spec t s a
 
 /-- Optimal Markovian policy `π^*` constructed from `scalarOptimalAction`. -/
-def scalarOptimalPolicy : M.MarkovPolicy :=
+@[expose] def scalarOptimalPolicy : M.MarkovPolicy :=
   fun t s ↦ M.scalarOptimalAction t s
 
 /-- Definitional unfolding of `VectorMDP.scalarOptimalPolicy`. -/
@@ -568,7 +565,7 @@ theorem markovExpectedReward_scalarOptimalPolicy (t : Fin N) (s : S) :
 
 /-- One-step deviating policy `π(s, a, t)`: takes action `a` in state `s` at epoch `t` and follows
 `scalarOptimalPolicy` at all other state-epoch pairs. -/
-def scalarPolicyAt (s : S) (a : M.availAction s) (t : Fin (N - 1)) : M.MarkovPolicy :=
+@[expose] def scalarPolicyAt (s : S) (a : M.availAction s) (t : Fin (N - 1)) : M.MarkovPolicy :=
   M.replaceActionAt M.scalarOptimalPolicy t s a
 
 /-- Definitional unfolding of `VectorMDP.scalarPolicyAt`. -/
@@ -752,4 +749,4 @@ end DeterministicDynamics
 
 end VectorMDP
 
-end ProbabilityTheory
+end Papers.arxiv_2306_16937

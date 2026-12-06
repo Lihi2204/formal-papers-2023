@@ -38,7 +38,7 @@ Aitzhanova, Makar-Limanov, and Umirbaev (`arXiv:2307.07823v1`):
    of the `d`-th Veronese subalgebra `P_0` extends uniquely to a `d`-graded Poisson derivation of
    `FreePoissonAlgebra K σ` (`FreePoissonAlgebra.extendVeronesePoissonDerivation`,
    `FreePoissonAlgebra.existsUnique_modGraded_poissonDerivation_extension`), and preserves local
-   nilpotency (`FreePoissonAlgebra.isLocallyNilpotent_of_veronese`,
+   nilpotency (`FreePoissonAlgebra.poisson_isLocallyNilpotent_of_veronese`,
    `FreePoissonAlgebra.existsUnique_locallyNilpotent_modGraded_poissonDerivation_extension`).
 3. **Sharpness counterexample (`n = 1`) and non-vacuity witness (`Fin 2`, `ℚ`)**:
    when `[Unique σ]` and `2 ≤ d`, `FreePoissonAlgebra K σ ≃ₐ[K] K[X]` with zero Poisson bracket
@@ -69,8 +69,8 @@ Aitzhanova, Makar-Limanov, and Umirbaev (`arXiv:2307.07823v1`):
   `FreePoissonAlgebra.extendVeronesePoissonDerivation`,
   `FreePoissonAlgebra.existsUnique_modGraded_poissonDerivation_extension_fin`,
   `FreePoissonAlgebra.exists_veronese_poissonDerivation_not_extendable_of_unique`,
-  `FreePoissonAlgebra.isLocallyNilpotent_of_veronese`,
-  `FreePoissonAlgebra.isLocallyNilpotent_of_extends_veronese`,
+  `FreePoissonAlgebra.poisson_isLocallyNilpotent_of_veronese`,
+  `FreePoissonAlgebra.poisson_isLocallyNilpotent_of_extends_veronese`,
   `FreePoissonAlgebra.existsUnique_locallyNilpotent_modGraded_poissonDerivation_extension`,
   `FreePoissonAlgebra.extendVeronesePoissonDerivation_isLocallyNilpotent`,
   `FreePoissonAlgebra.existsUnique_locallyNilpotent_modGraded_poissonDerivation_extension_fin`.
@@ -84,28 +84,28 @@ Aitzhanova, Makar-Limanov, and Umirbaev (`arXiv:2307.07823v1`):
 
 Cites `main.tex` (`arXiv:2307.07823v1`):
 
-- `\label{h7}`: `FreePoissonAlgebra.modSubmodule`,
+- Equation (7) (`main.tex:253`): `FreePoissonAlgebra.modSubmodule`,
   `FreePoissonAlgebra.instGradedAlgebraModSubmodule`, `FreePoissonAlgebra.mul_mem_modSubmodule`,
   `FreePoissonAlgebra.bracket_mem_modSubmodule`, `FreePoissonAlgebra.IsModGraded`.
-- `\label{m2}`: `FreePoissonAlgebra.IsModGraded.isPoissonDerivation_restrictSubalgebra`,
+- Lemma 2 (`main.tex:332`): `FreePoissonAlgebra.IsModGraded.isPoissonDerivation_restrictSubalgebra`,
   `FreePoissonAlgebra.existsUnique_modGraded_poissonDerivation_extension`,
   `FreePoissonAlgebra.existsUnique_modGraded_poissonDerivation_extension_fin`,
   `FreePoissonAlgebra.exists_veronese_poissonDerivation_not_extendable_of_unique`.
-- `\label{m3}`: `FreePoissonAlgebra.isLocallyNilpotent_of_veronese`,
+- Lemma 3 (`main.tex:413`): `FreePoissonAlgebra.poisson_isLocallyNilpotent_of_veronese`,
   `FreePoissonAlgebra.existsUnique_locallyNilpotent_modGraded_poissonDerivation_extension`,
   `FreePoissonAlgebra.existsUnique_locallyNilpotent_modGraded_poissonDerivation_extension_fin`.
 
 ## Formalization Notes
 
-- Section 3 of `arXiv:2307.07823v1` places a standing characteristic-zero assumption on `K` and
-  states `\label{m2}` and `\label{m3}` without repeating the `n ≥ 2` and `d ≥ 2` hypotheses from
-  the abstract and introduction. Here `\label{m2}` and `\label{m3}` require `[CharZero K]`,
-  `[Nontrivial σ]` (`n ≥ 2`), and `1 ≤ d` (generalizing `2 ≤ d`); and `n = 1` (`[Unique σ]`,
-  `2 ≤ d`) is explicitly refuted by
+- Section 3 of `arXiv:2307.07823v1` (`main.tex:280`) places a standing characteristic-zero
+  assumption on `K` and states Lemma 2 (`main.tex:332`) and Lemma 3 (`main.tex:413`) without
+  repeating the `n ≥ 2` (`main.tex:86,358`) and `d ≥ 2` hypotheses from the abstract and
+  introduction. Here Lemma 2 and Lemma 3 require `[CharZero K]`, `[Nontrivial σ]` (`n ≥ 2`), and
+  `1 ≤ d` (generalizing `2 ≤ d`); and `n = 1` (`[Unique σ]`, `2 ≤ d`) is explicitly refuted by
   `FreePoissonAlgebra.exists_veronese_poissonDerivation_not_extendable_of_unique`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2307_07823
 
@@ -181,6 +181,7 @@ variable (R σ : Type*) [CommRing R]
 
 /-- The `r`-th homogeneous component of the mod-`d` grading on `FreePoissonAlgebra R σ`, defined
 as the coarsening of `FreePoissonAlgebra.homogeneousSubmodule R σ` along `ℕ →+ ZMod d`. -/
+@[expose]
 noncomputable def modSubmodule (d : ℕ) (r : ZMod d) : Submodule R (FreePoissonAlgebra R σ) :=
   TauCeti.coarsenGrading (homogeneousSubmodule R σ) (Nat.castAddMonoidHom (ZMod d)) r
 
@@ -344,8 +345,8 @@ theorem isModGraded_def (d : ℕ)
 @[simp, grind =]
 theorem isModGraded_iff (d : ℕ)
     (D : Derivation R (FreePoissonAlgebra R σ) (FreePoissonAlgebra R σ)) :
-    IsModGraded d D ↔ ∀ i : σ, D (of R i) ∈ modSubmodule R σ d 1 :=
-  Iff.rfl
+    IsModGraded d D ↔ ∀ i : σ, D (of R i) ∈ modSubmodule R σ d 1 := by
+  exact Iff.rfl
 
 private lemma IsModGraded.apply_ι_word_mem_modSubmodule {d : ℕ}
     {D : Derivation R (FreePoissonAlgebra R σ) (FreePoissonAlgebra R σ)}
@@ -729,8 +730,8 @@ theorem extendVeronesePoissonDerivation_unique
 
 end ExtendVeroneseAPI
 
-/-- Concrete `n`-variable specialization of `\label{m2}` for `P⟨x_1, ..., x_n⟩` (`σ = Fin n`) with
-`2 ≤ n` and `2 ≤ d`. -/
+/-- Concrete `n`-variable specialization of Lemma 2 (`main.tex:332`) for
+`P⟨x_1, ..., x_n⟩` (`σ = Fin n`) with `2 ≤ n` and `2 ≤ d`. -/
 theorem existsUnique_modGraded_poissonDerivation_extension_fin
     {K : Type*} [Field K] [CharZero K] {n : ℕ} (hn : 2 ≤ n) {d : ℕ} (hd : 2 ≤ d)
     (D : Derivation K
@@ -1030,8 +1031,8 @@ theorem extendVeronesePoissonDerivation_isLocallyNilpotent
   poisson_isLocallyNilpotent_of_extends_veronese hd hLND
     (extendVeronesePoissonDerivation_apply hd D hD)
 
-/-- Concrete `n`-variable specialization of `\label{m3}` for `P⟨x_1, ..., x_n⟩` (`σ = Fin n`) with
-`2 ≤ n` and `2 ≤ d`. -/
+/-- Concrete `n`-variable specialization of Lemma 3 (`main.tex:413`) for
+`P⟨x_1, ..., x_n⟩` (`σ = Fin n`) with `2 ≤ n` and `2 ≤ d`. -/
 theorem existsUnique_locallyNilpotent_modGraded_poissonDerivation_extension_fin
     {K : Type*} [Field K] [CharZero K] {n : ℕ} (hn : 2 ≤ n) {d : ℕ} (hd : 2 ≤ d)
     (D : Derivation K

@@ -19,7 +19,7 @@ public import PaperLib.Combinatorics.SimpleGraph.RootedTreeAut
 # Preliminaries and Rooted Binary Tree Classes (`arXiv:2308.02825`, Sections 1–2)
 
 Formalizes the preliminary definitions and foundational level-counting and closed-ball intersection
-bounds from Sections 1 and 2 (`\label{sec:introduction}`, `\label{sec:Preliminaries}`) of Sandip
+bounds from Sections 1 and 2 (`main.tex:110, 219`) of Sandip
 Das, Sk Samim Islam, Ritam M Mitra, and Sanchita Paul, *Burning a binary tree and its
 generalization* (`arXiv:2308.02825v1`), on canonical `SimpleGraph` trees `(T, hT, o)`.
 
@@ -37,12 +37,12 @@ generalization* (`arXiv:2308.02825v1`), on canonical `SimpleGraph` trees `(T, hT
   trees, full binary trees, perfect binary trees, and full binary trees that are not perfect
   (FBTNP).
 - `Papers.«arxiv-2308.02825».NeedsOneLeafToBePerfect`,
+  `Papers.«arxiv-2308.02825».completeBinaryHeapGraph`,
   `Papers.«arxiv-2308.02825».IsCompleteBinaryTree`,
   `Papers.«arxiv-2308.02825».IsCompleteBinaryTreeMissingTwoLeaves`: complete binary trees and the
-  last-level leaf conditions of Section 4 (`\label{pft}`, `\label{cbtt}`).
+  last-level leaf conditions of Section 4 (`main.tex:167-174, 281-297`).
 - `Papers.«arxiv-2308.02825».IsThreeKAryTree`, `Papers.«arxiv-2308.02825».degreeTwoCount`:
-  `(3, k)`-ary trees and the count `n₂` of degree-`2` vertices from Section 6
-  (`\label{sec:generaltree}`).
+  `(3, k)`-ary trees and the count `n₂` of degree-`2` vertices from Section 6 (`main.tex:822-835`).
 - `Papers.«arxiv-2308.02825».card_sectorLevelFinset_le_two_pow`,
   `Papers.«arxiv-2308.02825».card_closedBallFinset_inter_levelFinset_le`,
   `Papers.«arxiv-2308.02825».card_closedBallFinset_inter_two_levels_le`: exponential level and
@@ -337,29 +337,347 @@ theorem needsOneLeafToBePerfect_iff [Finite V] (hT : T.IsTree) {o : V} :
         (levelSet T o (hT.height o)).ncard = 2 ^ hT.height o - 1 := by
   rfl
 
-/-- Unlabeled structural condition satisfied by every complete binary tree (`main.tex:164, 279`):
-a finite binary tree `(T, o)` in which every level `< hT.height o` is completely filled and at most
-one node at depth `hT.height o - 1` has `1` child. This matches left-filled complete binary trees
-exactly for height `≤ 2` and strictly generalizes them for height `≥ 3`. -/
-def IsCompleteBinaryTree [Finite V] (hT : T.IsTree) (o : V) : Prop :=
-  IsBinaryTree hT o ∧
-    (∀ v : V, T.dist o v + 1 < hT.height o → (hT.children o v).ncard = 2) ∧
-    {v : V | T.dist o v + 1 = hT.height o ∧ (hT.children o v).ncard = 1}.ncard ≤ 1
+/-- The canonical left-filled complete binary tree on `n` vertices (`Fin n`), rooted at `0`,
+where every nonzero vertex `v` has parent `(v - 1) / 2` (equivalently, each vertex `u` has left
+child `2 * u + 1` and right child `2 * u + 2` whenever in bounds). -/
+@[expose] def completeBinaryHeapGraph (n : ℕ) : SimpleGraph (Fin n) where
+  Adj u v :=
+    (0 < v.val ∧ u.val = (v.val - 1) / 2) ∨ (0 < u.val ∧ v.val = (u.val - 1) / 2)
+  symm := ⟨fun _ _ h ↦ h.symm⟩
+  loopless := ⟨fun u hu ↦ by rcases hu with ⟨h, he⟩ | ⟨h, he⟩ <;> omega⟩
 
-theorem isCompleteBinaryTree_def [Finite V] (hT : T.IsTree) (o : V) :
+theorem completeBinaryHeapGraph_def (n : ℕ) :
+    completeBinaryHeapGraph n =
+      { Adj := fun u v ↦
+          (0 < v.val ∧ u.val = (v.val - 1) / 2) ∨ (0 < u.val ∧ v.val = (u.val - 1) / 2)
+        symm := ⟨fun _ _ h ↦ h.symm⟩
+        loopless := ⟨fun u hu ↦ by rcases hu with ⟨h, he⟩ | ⟨h, he⟩ <;> omega⟩ } :=
+  rfl
+
+theorem completeBinaryHeapGraph_adj {n : ℕ} {u v : Fin n} :
+    (completeBinaryHeapGraph n).Adj u v ↔
+      (0 < v.val ∧ u.val = (v.val - 1) / 2) ∨ (0 < u.val ∧ v.val = (u.val - 1) / 2) :=
+  Iff.rfl
+
+private def heapDepth : ℕ → ℕ
+  | 0 => 0
+  | k + 1 => heapDepth (k / 2) + 1
+
+private lemma heapDepth_mono {a b : ℕ} (hab : a ≤ b) : heapDepth a ≤ heapDepth b := by
+  induction b using Nat.strong_induction_on generalizing a with
+  | ind b ih =>
+    cases a with
+    | zero => simp [heapDepth]
+    | succ a' =>
+      cases b with
+      | zero => omega
+      | succ b' =>
+        have hdiv : a' / 2 ≤ b' / 2 := Nat.div_le_div_right (by omega)
+        have hlt : b' / 2 < b' + 1 := by omega
+        simp only [heapDepth]
+        exact Nat.succ_le_succ (ih (b' / 2) hlt hdiv)
+
+private lemma lt_of_heapDepth_add_one_lt {u v : ℕ} (h : heapDepth u + 1 < heapDepth v) :
+    2 * u + 2 < v := by
+  cases v with
+  | zero => simp [heapDepth] at h
+  | succ k =>
+    simp only [heapDepth] at h
+    by_contra hle
+    have hdiv : k / 2 ≤ u := by omega
+    have := heapDepth_mono hdiv
+    omega
+
+/-- For `0 < n`, `completeBinaryHeapGraph n` is a tree. -/
+theorem isTree_completeBinaryHeapGraph {n : ℕ} (hn : 0 < n) :
+    (completeBinaryHeapGraph n).IsTree := by
+  let _ : Nonempty (Fin n) := ⟨⟨0, hn⟩⟩
+  rw [isTree_iff_connected_and_card]
+  refine ⟨Connected.mk fun u v ↦ ?_, ?_⟩
+  · have h0 : ∀ k : ℕ, ∀ hk : k < n,
+        (completeBinaryHeapGraph n).Reachable ⟨0, hn⟩ ⟨k, hk⟩ := fun k ↦ by
+      induction k using Nat.strong_induction_on with
+      | ind k ih =>
+        intro hk
+        cases k with
+        | zero => exact Reachable.refl _
+        | succ m =>
+          have hm : m / 2 < m + 1 := by omega
+          have hmn : m / 2 < n := by omega
+          have hadj : (completeBinaryHeapGraph n).Adj ⟨m / 2, hmn⟩ ⟨m + 1, hk⟩ :=
+            Or.inl ⟨Nat.succ_pos m, by simp⟩
+          exact (ih (m / 2) hm hmn).trans hadj.reachable
+    exact (h0 u.val u.isLt).symm.trans (h0 v.val v.isLt)
+  · classical
+    let G := completeBinaryHeapGraph n
+    let f : {v : Fin n // 0 < v.val} → Sym2 (Fin n) :=
+      fun v ↦ s(⟨(v.1.val - 1) / 2, by omega⟩, v.1)
+    have hf_inj : Function.Injective f := by
+      intro u v huv
+      rw [Sym2.eq_iff] at huv
+      rcases huv with ⟨_, h2⟩ | ⟨h1, h2⟩
+      · exact Subtype.ext h2
+      · have h1v := congrArg Fin.val h1
+        have h2v := congrArg Fin.val h2
+        dsimp only at h1v h2v
+        omega
+    have himg : G.edgeFinset = Finset.univ.image f := by
+      ext e
+      induction e using Sym2.ind with
+      | _ a b =>
+        simp only [mem_edgeFinset, mem_edgeSet, Finset.mem_image, Finset.mem_univ, true_and]
+        constructor
+        · rintro (⟨hb, hab⟩ | ⟨ha, hba⟩)
+          · refine ⟨⟨b, hb⟩, ?_⟩
+            have ha' : a = ⟨(b.val - 1) / 2, by omega⟩ := Fin.ext hab
+            simp [f, ha']
+          · refine ⟨⟨a, ha⟩, ?_⟩
+            have hb' : b = ⟨(a.val - 1) / 2, by omega⟩ := Fin.ext hba
+            rw [Sym2.eq_swap]
+            simp [f, hb']
+        · rintro ⟨v, hv⟩
+          rw [Sym2.eq_iff] at hv
+          rcases hv with ⟨h1, h2⟩ | ⟨h1, h2⟩
+          · left
+            have h1v := congrArg Fin.val h1
+            have h2v := congrArg Fin.val h2
+            dsimp only at h1v h2v
+            exact ⟨by have := v.2; omega, by omega⟩
+          · right
+            have h1v := congrArg Fin.val h1
+            have h2v := congrArg Fin.val h2
+            dsimp only at h1v h2v
+            exact ⟨by have := v.2; omega, by omega⟩
+    have hcard_pos : Fintype.card {v : Fin n // 0 < v.val} = n - 1 := by
+      let e : {v : Fin n // 0 < v.val} ≃ Fin (n - 1) :=
+        { toFun := fun v ↦ ⟨v.1.val - 1, by omega⟩
+          invFun := fun k ↦ ⟨⟨k.val + 1, by omega⟩, by simp⟩
+          left_inv := fun v ↦ Subtype.ext (Fin.ext (by dsimp only; have := v.2; omega))
+          right_inv := fun k ↦ Fin.ext (by simp) }
+      rw [Fintype.card_congr e, Fintype.card_fin]
+    have hcard_edge : Nat.card G.edgeSet = n - 1 := by
+      rw [← G.coe_edgeFinset, Nat.card_coe_set_eq, Set.ncard_coe_finset,
+        himg, Finset.card_image_of_injective _ hf_inj, Finset.card_univ, hcard_pos]
+    rw [hcard_edge, Nat.card_eq_fintype_card, Fintype.card_fin]
+    omega
+
+private lemma dist_completeBinaryHeapGraph_root {n : ℕ} (hn : 0 < n) (v : Fin n) :
+    (completeBinaryHeapGraph n).dist ⟨0, hn⟩ v = heapDepth v.val := by
+  let G := completeBinaryHeapGraph n
+  have hG : G.IsTree := isTree_completeBinaryHeapGraph hn
+  apply le_antisymm
+  · suffices h : ∀ k : ℕ, ∀ hk : k < n, G.dist ⟨0, hn⟩ ⟨k, hk⟩ ≤ heapDepth k from
+      h v.val v.isLt
+    intro k
+    induction k using Nat.strong_induction_on with
+    | ind k ih =>
+      intro hk
+      cases k with
+      | zero => simp [heapDepth]
+      | succ m =>
+        have hm : m / 2 < m + 1 := by omega
+        have hmn : m / 2 < n := by omega
+        have hadj : G.Adj ⟨m / 2, hmn⟩ ⟨m + 1, hk⟩ := Or.inl ⟨Nat.succ_pos m, by simp⟩
+        have htri : G.dist ⟨0, hn⟩ ⟨m + 1, hk⟩ ≤
+            G.dist ⟨0, hn⟩ ⟨m / 2, hmn⟩ + G.dist ⟨m / 2, hmn⟩ ⟨m + 1, hk⟩ :=
+          hG.connected.dist_triangle
+        have h1 : G.dist ⟨m / 2, hmn⟩ ⟨m + 1, hk⟩ = 1 := dist_eq_one_iff_adj.mpr hadj
+        have hih := ih (m / 2) hm hmn
+        simp only [heapDepth]
+        omega
+  · have hwalk :
+        ∀ {a b : Fin n} (w : G.Walk a b), heapDepth b.val ≤ heapDepth a.val + w.length := by
+      intro a b w
+      induction w with
+      | nil => exact Nat.le_add_right _ _
+      | @cons x y z hadj q ih =>
+        have hstep : heapDepth y.val ≤ heapDepth x.val + 1 := by
+          rcases hadj with ⟨hy, hxy⟩ | ⟨hx, hyx⟩
+          · obtain ⟨m, hm⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hy)
+            have hm' : y.val = m + 1 := hm
+            have hdiv : x.val = m / 2 := by rw [hxy, hm']; simp
+            rw [hm', hdiv]
+            simp [heapDepth]
+          · exact (heapDepth_mono (by omega)).trans (Nat.le_add_right _ 1)
+        simp only [Walk.length_cons]
+        omega
+    have hlen := hwalk (hG.uniquePath ⟨0, hn⟩ v)
+    rw [hG.uniquePath_length_eq_dist] at hlen
+    simpa [heapDepth] using hlen
+
+private lemma height_completeBinaryHeapGraph {n : ℕ} (hn : 0 < n) :
+    (isTree_completeBinaryHeapGraph hn).height ⟨0, hn⟩ = heapDepth (n - 1) := by
+  let hG := isTree_completeBinaryHeapGraph hn
+  apply le_antisymm
+  · rw [hG.height_le_iff]
+    intro v
+    rw [vertexLength_def, dist_completeBinaryHeapGraph_root]
+    exact heapDepth_mono (by omega)
+  · have hle := hG.vertexLength_le_height ⟨0, hn⟩ ⟨n - 1, by omega⟩
+    rwa [vertexLength_def, dist_completeBinaryHeapGraph_root] at hle
+
+private lemma children_completeBinaryHeapGraph {n : ℕ} (hn : 0 < n) (u : Fin n) :
+    (isTree_completeBinaryHeapGraph hn).children ⟨0, hn⟩ u =
+      {w : Fin n | w.val = 2 * u.val + 1 ∨ w.val = 2 * u.val + 2} := by
+  let hG := isTree_completeBinaryHeapGraph hn
+  ext w
+  rw [hG.mem_children_iff, hG.isChild_iff_adj_and_dist_eq,
+    dist_completeBinaryHeapGraph_root, dist_completeBinaryHeapGraph_root]
+  constructor
+  · rintro ⟨hadj, hdist⟩
+    have hlt : u.val < w.val := by
+      by_contra hle
+      have := heapDepth_mono (show w.val ≤ u.val by omega)
+      omega
+    rcases hadj with ⟨_, hu⟩ | ⟨_, hw⟩
+    · simp only [Set.mem_ofPred_eq]
+      omega
+    · omega
+  · intro hw
+    rcases hw with hw1 | hw2
+    · refine ⟨Or.inl ⟨by omega, by omega⟩, ?_⟩
+      obtain ⟨m, hm⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : w.val ≠ 0)
+      have hm' : w.val = m + 1 := hm
+      have hdiv : m / 2 = u.val := by omega
+      rw [hm']
+      simp [heapDepth, hdiv]
+    · refine ⟨Or.inl ⟨by omega, by omega⟩, ?_⟩
+      obtain ⟨m, hm⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : w.val ≠ 0)
+      have hm' : w.val = m + 1 := hm
+      have hdiv : m / 2 = u.val := by omega
+      rw [hm']
+      simp [heapDepth, hdiv]
+
+/-- A finite rooted tree `(T, o)` is a complete binary tree (`main.tex:164, 279`) if every level
+except possibly the last is completely filled and all nodes in the last level are filled from as
+left as possible—equivalently, `(T, o)` is rooted-graph-isomorphic to `completeBinaryHeapGraph n`
+rooted at `0` for some `n ≥ 1`. -/
+def IsCompleteBinaryTree (_hT : T.IsTree) (o : V) : Prop :=
+  ∃ (n : ℕ) (hn : 0 < n) (e : V ≃ Fin n),
+    e o = ⟨0, hn⟩ ∧ ∀ u v : V, T.Adj u v ↔ (completeBinaryHeapGraph n).Adj (e u) (e v)
+
+theorem isCompleteBinaryTree_def (hT : T.IsTree) (o : V) :
     IsCompleteBinaryTree hT o ↔
-      IsBinaryTree hT o ∧
-        (∀ v : V, T.dist o v + 1 < hT.height o → (hT.children o v).ncard = 2) ∧
-        {v : V | T.dist o v + 1 = hT.height o ∧ (hT.children o v).ncard = 1}.ncard ≤ 1 := by
+      ∃ (n : ℕ) (hn : 0 < n) (e : V ≃ Fin n),
+        e o = ⟨0, hn⟩ ∧ ∀ u v : V, T.Adj u v ↔ (completeBinaryHeapGraph n).Adj (e u) (e v) := by
   rfl
 
 @[simp, grind =]
-theorem isCompleteBinaryTree_iff [Finite V] (hT : T.IsTree) {o : V} :
+theorem isCompleteBinaryTree_iff (hT : T.IsTree) {o : V} :
     IsCompleteBinaryTree hT o ↔
-      IsBinaryTree hT o ∧
-        (∀ v : V, T.dist o v + 1 < hT.height o → (hT.children o v).ncard = 2) ∧
-        {v : V | T.dist o v + 1 = hT.height o ∧ (hT.children o v).ncard = 1}.ncard ≤ 1 := by
+      ∃ (n : ℕ) (hn : 0 < n) (e : V ≃ Fin n),
+        e o = ⟨0, hn⟩ ∧ ∀ u v : V, T.Adj u v ↔ (completeBinaryHeapGraph n).Adj (e u) (e v) := by
   rfl
+
+private lemma ncard_children_completeBinaryHeapGraph_eq_two {n : ℕ} (hn : 0 < n) (u : Fin n)
+    (hu : 2 * u.val + 2 < n) :
+    ((isTree_completeBinaryHeapGraph hn).children ⟨0, hn⟩ u).ncard = 2 := by
+  let c₁ : Fin n := ⟨2 * u.val + 1, by omega⟩
+  let c₂ : Fin n := ⟨2 * u.val + 2, hu⟩
+  have hne : c₁ ≠ c₂ := fun h ↦ by have := congrArg Fin.val h; dsimp [c₁, c₂] at this; omega
+  have hset : (isTree_completeBinaryHeapGraph hn).children ⟨0, hn⟩ u = {c₁, c₂} := by
+    rw [children_completeBinaryHeapGraph]
+    ext w
+    simp only [Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff, Fin.ext_iff, c₁, c₂]
+  rw [hset, Set.ncard_pair hne]
+
+private lemma ncard_children_completeBinaryHeapGraph_eq_zero {n : ℕ} (hn : 0 < n) (u : Fin n)
+    (hu : n ≤ 2 * u.val + 1) :
+    ((isTree_completeBinaryHeapGraph hn).children ⟨0, hn⟩ u).ncard = 0 := by
+  have hset : (isTree_completeBinaryHeapGraph hn).children ⟨0, hn⟩ u = ∅ := by
+    rw [children_completeBinaryHeapGraph]
+    ext w
+    simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
+    omega
+  rw [hset, Set.ncard_empty]
+
+private lemma image_children_treeRootedIso {W : Type*} {G : SimpleGraph W} (hT : T.IsTree)
+    {hG : G.IsTree} {o' : W} {o : V} (eIso : TreeRootedIso hT o hG o') (u : V) :
+    eIso '' hT.children o u = hG.children o' (eIso u) := by
+  ext w
+  constructor
+  · rintro ⟨x, hx, rfl⟩
+    rw [hG.mem_children_iff, eIso.map_isChild_iff]
+    exact hx
+  · intro hw
+    refine ⟨eIso.symm w, ?_, eIso.apply_symm_apply w⟩
+    rw [hT.mem_children_iff, ← eIso.map_isChild_iff, eIso.apply_symm_apply]
+    exact hw
+
+private lemma ncard_children_treeRootedIso {W : Type*} {G : SimpleGraph W} (hT : T.IsTree)
+    {hG : G.IsTree} {o' : W} {o : V} (eIso : TreeRootedIso hT o hG o') (u : V) :
+    (hT.children o u).ncard = (hG.children o' (eIso u)).ncard := by
+  rw [← image_children_treeRootedIso hT eIso u,
+    Set.ncard_image_of_injective (hT.children o u) (EquivLike.injective eIso)]
+
+theorem IsCompleteBinaryTree.isBinaryTree [Finite V] {hT : T.IsTree} {o : V}
+    (hcbt : IsCompleteBinaryTree hT o) : IsBinaryTree hT o := by
+  rcases hcbt with ⟨n, hn, e, heo, hadj⟩
+  let eIso : TreeRootedIso hT o (isTree_completeBinaryHeapGraph hn) ⟨0, hn⟩ :=
+    ⟨⟨e, fun {u v} ↦ (hadj u v).symm⟩, heo⟩
+  rw [isBinaryTree_iff_ncard]
+  intro v
+  rw [ncard_children_treeRootedIso hT eIso v, children_completeBinaryHeapGraph]
+  have hsub : {w : Fin n | w.val = 2 * (eIso v).val + 1 ∨ w.val = 2 * (eIso v).val + 2} ⊆
+      ({⟨(2 * (eIso v).val + 1) % n, Nat.mod_lt _ hn⟩,
+        ⟨(2 * (eIso v).val + 2) % n, Nat.mod_lt _ hn⟩} : Set (Fin n)) := by
+    intro w hw
+    rcases hw with hw1 | hw2
+    · left; exact Fin.ext (by dsimp only; rw [← hw1, Nat.mod_eq_of_lt w.isLt])
+    · right; exact Fin.ext (by dsimp only; rw [← hw2, Nat.mod_eq_of_lt w.isLt])
+  refine (Set.ncard_le_ncard hsub (Set.toFinite _)).trans ?_
+  exact (Set.ncard_insert_le _ _).trans (by simp [Set.ncard_singleton])
+
+theorem IsCompleteBinaryTree.ncard_children_eq_two_of_dist_add_one_lt [Finite V] {hT : T.IsTree}
+    {o : V} (hcbt : IsCompleteBinaryTree hT o) {v : V} (hv : T.dist o v + 1 < hT.height o) :
+    (hT.children o v).ncard = 2 := by
+  rcases hcbt with ⟨n, hn, e, heo, hadj⟩
+  let eIso : TreeRootedIso hT o (isTree_completeBinaryHeapGraph hn) ⟨0, hn⟩ :=
+    ⟨⟨e, fun {u w} ↦ (hadj u w).symm⟩, heo⟩
+  have hdist : (completeBinaryHeapGraph n).dist ⟨0, hn⟩ (eIso v) = T.dist o v := by
+    simpa [SimpleGraph.vertexLength_def] using eIso.map_vertexLength v
+  have hv' : heapDepth (eIso v).val + 1 < heapDepth (n - 1) := by
+    rw [← dist_completeBinaryHeapGraph_root hn (eIso v), ← height_completeBinaryHeapGraph hn,
+      hdist, ← eIso.height_eq]
+    exact hv
+  have hlt : 2 * (eIso v).val + 2 < n - 1 := lt_of_heapDepth_add_one_lt hv'
+  rw [ncard_children_treeRootedIso hT eIso v]
+  exact ncard_children_completeBinaryHeapGraph_eq_two hn (eIso v) (by omega)
+
+theorem IsCompleteBinaryTree.ncard_one_child_le_one [Finite V] {hT : T.IsTree} {o : V}
+    (hcbt : IsCompleteBinaryTree hT o) :
+    {v : V | T.dist o v + 1 = hT.height o ∧ (hT.children o v).ncard = 1}.ncard ≤ 1 := by
+  rcases hcbt with ⟨n, hn, e, heo, hadj⟩
+  let eIso : TreeRootedIso hT o (isTree_completeBinaryHeapGraph hn) ⟨0, hn⟩ :=
+    ⟨⟨e, fun {u w} ↦ (hadj u w).symm⟩, heo⟩
+  have hsub : Set.Subsingleton
+      {v : V | T.dist o v + 1 = hT.height o ∧ (hT.children o v).ncard = 1} := by
+    intro v₁ hv₁ v₂ hv₂
+    have h1 : ((isTree_completeBinaryHeapGraph hn).children ⟨0, hn⟩ (eIso v₁)).ncard = 1 := by
+      rw [← ncard_children_treeRootedIso hT eIso v₁]
+      exact hv₁.2
+    have h2 : ((isTree_completeBinaryHeapGraph hn).children ⟨0, hn⟩ (eIso v₂)).ncard = 1 := by
+      rw [← ncard_children_treeRootedIso hT eIso v₂]
+      exact hv₂.2
+    have hlt₁ : ¬2 * (eIso v₁).val + 2 < n := fun h ↦ by
+      have := ncard_children_completeBinaryHeapGraph_eq_two hn (eIso v₁) h; omega
+    have hge₁ : ¬n ≤ 2 * (eIso v₁).val + 1 := fun h ↦ by
+      have := ncard_children_completeBinaryHeapGraph_eq_zero hn (eIso v₁) h; omega
+    have hlt₂ : ¬2 * (eIso v₂).val + 2 < n := fun h ↦ by
+      have := ncard_children_completeBinaryHeapGraph_eq_two hn (eIso v₂) h; omega
+    have hge₂ : ¬n ≤ 2 * (eIso v₂).val + 1 := fun h ↦ by
+      have := ncard_children_completeBinaryHeapGraph_eq_zero hn (eIso v₂) h; omega
+    have heq_fin : eIso v₁ = eIso v₂ := Fin.ext (by omega)
+    exact (EquivLike.injective eIso) heq_fin
+  rcases Set.eq_empty_or_nonempty
+      {v : V | T.dist o v + 1 = hT.height o ∧ (hT.children o v).ncard = 1} with h_empty | ⟨x, hx⟩
+  · rw [h_empty, Set.ncard_empty]
+    omega
+  · have h_sing :
+        {v : V | T.dist o v + 1 = hT.height o ∧ (hT.children o v).ncard = 1} = {x} := by
+      ext y
+      exact ⟨fun hy ↦ hsub hy hx, fun hy ↦ by rw [Set.mem_singleton_iff] at hy; rwa [hy]⟩
+    rw [h_sing, Set.ncard_singleton]
 
 /-- A complete binary tree of height `h` missing at least `2` leaves at its last level
 (`main.tex:172, 290, 292`). -/

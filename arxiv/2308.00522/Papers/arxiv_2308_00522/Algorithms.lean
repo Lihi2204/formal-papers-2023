@@ -29,19 +29,19 @@ from `arXiv:2308.00522v1` (reusing the state and hyperparameter records in `Defs
 
 - **General adaptive update (`src/method.tex:71-80`, Eq. (2))**:
   `Papers.arxiv_2308_00522.adaptiveUpdate`.
-- **Algorithm 1: Global Federated Adaptive (`\label{global}`, `src/method.tex:4-29`)**:
+- **Algorithm 1: Global Federated Adaptive (`src/method.tex:4-29`)**:
   `Papers.arxiv_2308_00522.localSGDRollout`, `Papers.arxiv_2308_00522.localSGDOffset`,
   `Papers.arxiv_2308_00522.localSGDOffset_eq_smul_sum`,
   `Papers.arxiv_2308_00522.globalFedAdaptiveRound`,
   `Papers.arxiv_2308_00522.globalFedAdaptiveRollout`.
-- **Algorithm 2: Local Federated Adaptive (`\label{local}`, `src/method.tex:42-67`)**:
+- **Algorithm 2: Local Federated Adaptive (`src/method.tex:42-67`)**:
   `Papers.arxiv_2308_00522.localAdaptiveStep`,
   `Papers.arxiv_2308_00522.localAdaptiveRollout`,
   `Papers.arxiv_2308_00522.localAdaptiveOffset`,
   `Papers.arxiv_2308_00522.localAdaptiveOffset_eq_smul_sum`,
   `Papers.arxiv_2308_00522.localFedAdaptiveRound`,
   `Papers.arxiv_2308_00522.localFedAdaptiveRollout`.
-- **Algorithm 3: FedLADA (`\label{algorithm_fedLada}`, `src/method.tex:106-148`)**:
+- **Algorithm 3: FedLADA (`src/method.tex:106-148`)**:
   `Papers.arxiv_2308_00522.fedLADALocalInit`,
   `Papers.arxiv_2308_00522.fedLADALocalStep`,
   `Papers.arxiv_2308_00522.fedLADALocalRollout`,
@@ -91,7 +91,7 @@ from `arXiv:2308.00522v1` (reusing the state and hyperparameter records in `Defs
 None in this module.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators InnerProductSpace
 
@@ -110,6 +110,7 @@ variable {d : ℕ}
 `v_{t+1} = (1 - β₂) • v_t + β₂ • (g_t ⊙ g_t)`,
 `v̂_{t+1} = h_t(v_{t+1}, v̂_t)`, and
 `x_{t+1} = x_t - η_t • (m_{t+1} / √v̂_{t+1})`. -/
+@[expose]
 def adaptiveUpdate (β_t β₂ η_t : ℝ)
     (h_t : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (st : AdaptiveState d) (g_t : EuclideanSpace ℝ (Fin d)) : AdaptiveState d :=
@@ -158,14 +159,15 @@ theorem adaptiveUpdate_x (β_t β₂ η_t : ℝ)
 
 end GeneralAdaptive
 
-/-! ### Algorithm 1: Global Federated Adaptive (`\label{global}`, `src/method.tex:4-29`) -/
+/-! ### Algorithm 1: Global Federated Adaptive (`src/method.tex:4-29`) -/
 
 section GlobalFederatedAdaptive
 
 variable {m d : ℕ}
 
-/-- Local SGD trajectory on a client in Algorithm 1 (`\label{global}`, `src/method.tex:14-18`):
+/-- Local SGD trajectory on a client in Algorithm 1 (`src/method.tex:14-18`):
 `x_{i,0}^t = x^t` and `x_{i,τ+1}^t = x_{i,τ}^t - η_l • g_{i,τ}^t`. -/
+@[expose]
 def localSGDRollout (η_l : ℝ) (x_init : EuclideanSpace ℝ (Fin d))
     (g : ℕ → EuclideanSpace ℝ (Fin d)) : ℕ → EuclideanSpace ℝ (Fin d)
   | 0 => x_init
@@ -192,6 +194,7 @@ theorem localSGDRollout_succ (η_l : ℝ) (x_init : EuclideanSpace ℝ (Fin d))
 
 /-- Local offset communicated to the server in Algorithm 1 (`src/method.tex:19`):
 `ĝ_i^t = x_{i,0}^t - x_{i,K}^t`. -/
+@[expose]
 def localSGDOffset (η_l : ℝ) (K : ℕ) (x_init : EuclideanSpace ℝ (Fin d))
     (g : ℕ → EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
   x_init - localSGDRollout η_l x_init g K
@@ -215,6 +218,7 @@ theorem localSGDOffset_eq_smul_sum (η_l : ℝ) (K : ℕ) (x_init : EuclideanSpa
 
 /-- One communication round of Algorithm 1 (Global Federated Adaptive,
 `src/method.tex:11-26`). -/
+@[expose]
 def globalFedAdaptiveRound (η_l η_g β₁ β₂ : ℝ) (K : ℕ)
     (h_t : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (S_t : Finset (Fin m)) (st : AdaptiveState d)
@@ -231,7 +235,8 @@ theorem globalFedAdaptiveRound_def (η_l η_g β₁ β₂ : ℝ) (K : ℕ)
       adaptiveUpdate β₁ β₂ η_g h_t st
         (serverAverage S_t fun i ↦ localSGDOffset η_l K st.x (g i)) := rfl
 
-/-- Multi-round rollout of Algorithm 1 (`\label{global}`, `src/method.tex:11-27`). -/
+/-- Multi-round rollout of Algorithm 1 (`src/method.tex:11-27`). -/
+@[expose]
 def globalFedAdaptiveRollout (η_l η_g β₁ β₂ : ℝ) (K : ℕ)
     (h : ℕ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (S_seq : ℕ → Finset (Fin m)) (init : AdaptiveState d)
@@ -259,14 +264,15 @@ theorem globalFedAdaptiveRollout_succ (η_l η_g β₁ β₂ : ℝ) (K : ℕ)
 
 end GlobalFederatedAdaptive
 
-/-! ### Algorithm 2: Local Federated Adaptive (`\label{local}`, `src/method.tex:42-67`) -/
+/-! ### Algorithm 2: Local Federated Adaptive (`src/method.tex:42-67`) -/
 
 section LocalFederatedAdaptive
 
 variable {m d : ℕ}
 
-/-- One local adaptive step on client `i` in Algorithm 2 (`\label{local}`,
-`src/method.tex:54-58`). -/
+/-- One local adaptive step on client `i` in Algorithm 2
+(`src/method.tex:54-58`). -/
+@[expose]
 def localAdaptiveStep (η_l β₁ β₂ : ℝ)
     (h_t : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (st : AdaptiveState d) (g_i_τ : EuclideanSpace ℝ (Fin d)) : AdaptiveState d :=
@@ -278,8 +284,9 @@ theorem localAdaptiveStep_def (η_l β₁ β₂ : ℝ)
     (st : AdaptiveState d) (g_i_τ : EuclideanSpace ℝ (Fin d)) :
     localAdaptiveStep η_l β₁ β₂ h_t st g_i_τ = adaptiveUpdate β₁ β₂ η_l h_t st g_i_τ := rfl
 
-/-- Local `K`-step adaptive rollout on client `i` in Algorithm 2 (`\label{local}`,
-`src/method.tex:52-59`). -/
+/-- Local `K`-step adaptive rollout on client `i` in Algorithm 2
+(`src/method.tex:52-59`). -/
+@[expose]
 def localAdaptiveRollout (η_l β₁ β₂ : ℝ)
     (h_t : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (init : AdaptiveState d) (g_i : ℕ → EuclideanSpace ℝ (Fin d)) : ℕ → AdaptiveState d
@@ -304,6 +311,7 @@ theorem localAdaptiveRollout_succ (η_l β₁ β₂ : ℝ)
 
 /-- Local parameter offset communicated to the server in Algorithm 2 (`src/method.tex:60`):
 `ĝ_i^t = x_{i,0}^t - x_{i,K}^t`. -/
+@[expose]
 def localAdaptiveOffset (η_l β₁ β₂ : ℝ) (K : ℕ)
     (h_t : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (init : AdaptiveState d) (g_i : ℕ → EuclideanSpace ℝ (Fin d)) :
@@ -336,6 +344,7 @@ theorem localAdaptiveOffset_eq_smul_sum (η_l β₁ β₂ : ℝ) (K : ℕ)
 
 /-- One communication round of Algorithm 2 (Local Federated Adaptive,
 `src/method.tex:49-64`). -/
+@[expose]
 def localFedAdaptiveRound (η_l η_g β₁ β₂ : ℝ) (K : ℕ)
     (h_t : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (S_t : Finset (Fin m)) (x_t : EuclideanSpace ℝ (Fin d))
@@ -355,7 +364,8 @@ theorem localFedAdaptiveRound_def (η_l η_g β₁ β₂ : ℝ) (K : ℕ)
       x_t - η_g • serverAverage S_t
         (fun i ↦ localAdaptiveOffset η_l β₁ β₂ K h_t (clientInit i x_t) (g i)) := rfl
 
-/-- Multi-round rollout of Algorithm 2 (`\label{local}`, `src/method.tex:49-65`). -/
+/-- Multi-round rollout of Algorithm 2 (`src/method.tex:49-65`). -/
+@[expose]
 def localFedAdaptiveRollout (η_l η_g β₁ β₂ : ℝ) (K : ℕ)
     (h : ℕ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (S_seq : ℕ → Finset (Fin m)) (x₀ : EuclideanSpace ℝ (Fin d))
@@ -377,7 +387,7 @@ theorem localFedAdaptiveRollout_zero (η_l η_g β₁ β₂ : ℝ) (K : ℕ)
 
 end LocalFederatedAdaptive
 
-/-! ### Algorithm 3: FedLADA (`\label{algorithm_fedLada}`, `src/method.tex:106-148`) -/
+/-! ### Algorithm 3: FedLADA (`src/method.tex:106-148`) -/
 
 section FedLADA
 
@@ -385,6 +395,7 @@ variable {m d : ℕ}
 
 /-- Local state initialization at the start of round `t` (`src/method.tex:119`):
 `x_{i,0}^t = x^t`, `m_{i,0}^t = 0`, `v_{i,0}^t = v^t`, `v̂_{i,0}^t = v^t`. -/
+@[expose]
 def fedLADALocalInit (x_t v_t : EuclideanSpace ℝ (Fin d)) : FedLADALocalState d :=
   ⟨x_t, 0, v_t, v_t⟩
 
@@ -412,19 +423,20 @@ theorem fedLADALocalInit_vHat (x_t v_t : EuclideanSpace ℝ (Fin d)) :
 theorem fedLADALocalInit_vartheta (x_t v_t : EuclideanSpace ℝ (Fin d)) :
     (fedLADALocalInit x_t v_t).vartheta = invSqrt v_t := rfl
 
-/-- Single local iteration step of FedLADA (`\label{algorithm_fedLada}`, `src/method.tex:122-126`):
+/-- Single local iteration step of FedLADA (Algorithm 3, `src/method.tex:122-126`):
 - `m_{i,τ}^t = β₁ • m_{i,τ-1}^t + (1 - β₁) • g_{i,τ}^t`
 - `v_{i,τ}^t = β₂ • v_{i,τ-1}^t + (1 - β₂) • (g_{i,τ}^t ⊙ g_{i,τ}^t)`
 - `v̂_{i,τ}^t = max(v_{i,τ}^t, v̂_{i,τ-1}^t)`
 - `ϑ_{i,τ}^t = 1 / √v̂_{i,τ}^t`
 - `x_{i,τ}^t = x_{i,τ-1}^t - η_l • (α • (m_{i,τ}^t ⊙ ϑ_{i,τ}^t) + (1 - α) • g_a^t)`. -/
+@[expose]
 def fedLADALocalStep (cfg : FedLADAParams) (g_a_t : EuclideanSpace ℝ (Fin d))
     (st : FedLADALocalState d) (g_τ : EuclideanSpace ℝ (Fin d)) : FedLADALocalState d :=
   let mNext := cfg.β₁ • st.m + (1 - cfg.β₁) • g_τ
   let vNext := cfg.β₂ • st.v + (1 - cfg.β₂) • vecSq g_τ
   let vHatNext := vecMax vNext st.vHat
   let varthetaNext := invSqrt vHatNext
-  let xNext := st.x - cfg.η_l • (cfg.α • hadamard mNext varthetaNext + (1 - cfg.α) • g_a_t)
+  let xNext := st.x - cfg.ηl • (cfg.α • hadamard mNext varthetaNext + (1 - cfg.α) • g_a_t)
   ⟨xNext, mNext, vNext, vHatNext⟩
 
 /-- Definitional unfolding of `fedLADALocalStep`. -/
@@ -435,7 +447,7 @@ theorem fedLADALocalStep_def (cfg : FedLADAParams) (g_a_t : EuclideanSpace ℝ (
       let vNext := cfg.β₂ • st.v + (1 - cfg.β₂) • vecSq g_τ
       let vHatNext := vecMax vNext st.vHat
       let varthetaNext := invSqrt vHatNext
-      ⟨st.x - cfg.η_l • (cfg.α • hadamard mNext varthetaNext + (1 - cfg.α) • g_a_t),
+      ⟨st.x - cfg.ηl • (cfg.α • hadamard mNext varthetaNext + (1 - cfg.α) • g_a_t),
         mNext, vNext, vHatNext⟩ := rfl
 
 @[simp, grind =]
@@ -458,13 +470,14 @@ theorem fedLADALocalStep_vHat (cfg : FedLADAParams) (g_a_t : EuclideanSpace ℝ 
 theorem fedLADALocalStep_x (cfg : FedLADAParams) (g_a_t : EuclideanSpace ℝ (Fin d))
     (st : FedLADALocalState d) (g_τ : EuclideanSpace ℝ (Fin d)) :
     (fedLADALocalStep cfg g_a_t st g_τ).x =
-      st.x - cfg.η_l •
+      st.x - cfg.ηl •
         (cfg.α • hadamard (fedLADALocalStep cfg g_a_t st g_τ).m
           (fedLADALocalStep cfg g_a_t st g_τ).vartheta + (1 - cfg.α) • g_a_t) := rfl
 
 /-- Local iteration rollout `(x_{i,τ}^t, m_{i,τ}^t, v_{i,τ}^t, v̂_{i,τ}^t)` for `τ ≥ 0`, where
 step `τ + 1` consumes the `(τ + 1)`-th stochastic gradient `g_i (τ + 1)`
 (`src/method.tex:119-127`, `src/appendix.tex:199, 209`). -/
+@[expose]
 def fedLADALocalRollout (cfg : FedLADAParams) (x_t v_t g_a_t : EuclideanSpace ℝ (Fin d))
     (g_i : ℕ → EuclideanSpace ℝ (Fin d)) : ℕ → FedLADALocalState d
   | 0 => fedLADALocalInit x_t v_t
@@ -549,7 +562,7 @@ theorem fedLADALocalRollout_offset_eq_sum (cfg : FedLADAParams)
     (g_i : ℕ → EuclideanSpace ℝ (Fin d)) (k : ℕ) :
     x_t - (fedLADALocalRollout cfg x_t v_t g_a_t g_i k).x =
       ∑ τ ∈ Finset.Icc 1 k,
-        cfg.η_l •
+        cfg.ηl •
           (cfg.α • hadamard (fedLADALocalRollout cfg x_t v_t g_a_t g_i τ).m
             (fedLADALocalRollout cfg x_t v_t g_a_t g_i τ).vartheta + (1 - cfg.α) • g_a_t) := by
   induction k with
@@ -561,13 +574,14 @@ theorem fedLADALocalRollout_offset_eq_sum (cfg : FedLADAParams)
 
 /-- Initial global server state at `t = 0` (`src/method.tex:111`):
 `x^0 = x_0`, `v^0 = v̂^0 = ε_v^2`, `g_a^0 = 0`, and `x^{-1} = x_0`. -/
+@[expose]
 def fedLADAGlobalInit (cfg : FedLADAParams) (x₀ : EuclideanSpace ℝ (Fin d)) :
     FedLADAGlobalState d :=
-  ⟨x₀, constVec d (cfg.ε_v ^ 2), 0, x₀⟩
+  ⟨x₀, constVec d (cfg.εv ^ 2), 0, x₀⟩
 
 /-- Definitional unfolding of `fedLADAGlobalInit`. -/
 theorem fedLADAGlobalInit_def (cfg : FedLADAParams) (x₀ : EuclideanSpace ℝ (Fin d)) :
-    fedLADAGlobalInit cfg x₀ = ⟨x₀, constVec d (cfg.ε_v ^ 2), 0, x₀⟩ := rfl
+    fedLADAGlobalInit cfg x₀ = ⟨x₀, constVec d (cfg.εv ^ 2), 0, x₀⟩ := rfl
 
 @[simp, grind =]
 theorem fedLADAGlobalInit_x (cfg : FedLADAParams) (x₀ : EuclideanSpace ℝ (Fin d)) :
@@ -575,11 +589,11 @@ theorem fedLADAGlobalInit_x (cfg : FedLADAParams) (x₀ : EuclideanSpace ℝ (Fi
 
 @[simp, grind =]
 theorem fedLADAGlobalInit_v (cfg : FedLADAParams) (x₀ : EuclideanSpace ℝ (Fin d)) :
-    (fedLADAGlobalInit cfg x₀).v = constVec d (cfg.ε_v ^ 2) := rfl
+    (fedLADAGlobalInit cfg x₀).v = constVec d (cfg.εv ^ 2) := rfl
 
 @[simp, grind =]
 theorem fedLADAGlobalInit_g_a (cfg : FedLADAParams) (x₀ : EuclideanSpace ℝ (Fin d)) :
-    (fedLADAGlobalInit cfg x₀).g_a = 0 := rfl
+    (fedLADAGlobalInit cfg x₀).ga = 0 := rfl
 
 @[simp, grind =]
 theorem fedLADAGlobalInit_xPrev (cfg : FedLADAParams) (x₀ : EuclideanSpace ℝ (Fin d)) :
@@ -600,14 +614,15 @@ theorem fedLADAGlobalInit_z {cfg : FedLADAParams} (hα : cfg.α ≠ 0)
   `v^{t+1} = (1 / |S_t|) • ∑_{i ∈ S_t} v̂_{i,K}^t`,
   `x^{t+1} = x^t - η_g • (1 / |S_t|) • ∑_{i ∈ S_t} (x_{i,0}^t - x_{i,K}^t)`,
   `g_a^{t+1} = (1 / (η_g * η_l * K)) • (x^t - x^{t+1})`. -/
+@[expose]
 def fedLADARoundStep (cfg : FedLADAParams) (S_t : Finset (Fin m))
     (st : FedLADAGlobalState d)
     (g_t : Fin m → ℕ → EuclideanSpace ℝ (Fin d)) : FedLADAGlobalState d :=
-  let loc := fun i τ ↦ fedLADALocalRollout cfg st.x st.v st.g_a (g_t i) τ
+  let loc := fun i τ ↦ fedLADALocalRollout cfg st.x st.v st.ga (g_t i) τ
   let vNext := serverAverage S_t fun i ↦ (loc i cfg.K).vHat
   let avgOffset := serverAverage S_t fun i ↦ st.x - (loc i cfg.K).x
-  let xNext := st.x - cfg.η_g • avgOffset
-  let gaNext := (1 / (cfg.η_g * cfg.η_l * (cfg.K : ℝ))) • (st.x - xNext)
+  let xNext := st.x - cfg.ηg • avgOffset
+  let gaNext := (1 / (cfg.ηg * cfg.ηl * (cfg.K : ℝ))) • (st.x - xNext)
   ⟨xNext, vNext, gaNext, st.x⟩
 
 /-- Definitional unfolding of `fedLADARoundStep`. -/
@@ -615,11 +630,11 @@ theorem fedLADARoundStep_def (cfg : FedLADAParams) (S_t : Finset (Fin m))
     (st : FedLADAGlobalState d)
     (g_t : Fin m → ℕ → EuclideanSpace ℝ (Fin d)) :
     fedLADARoundStep cfg S_t st g_t =
-      let loc := fun i τ ↦ fedLADALocalRollout cfg st.x st.v st.g_a (g_t i) τ
+      let loc := fun i τ ↦ fedLADALocalRollout cfg st.x st.v st.ga (g_t i) τ
       let vNext := serverAverage S_t fun i ↦ (loc i cfg.K).vHat
       let avgOffset := serverAverage S_t fun i ↦ st.x - (loc i cfg.K).x
-      let xNext := st.x - cfg.η_g • avgOffset
-      let gaNext := (1 / (cfg.η_g * cfg.η_l * (cfg.K : ℝ))) • (st.x - xNext)
+      let xNext := st.x - cfg.ηg • avgOffset
+      let gaNext := (1 / (cfg.ηg * cfg.ηl * (cfg.K : ℝ))) • (st.x - xNext)
       ⟨xNext, vNext, gaNext, st.x⟩ := rfl
 
 @[simp, grind =]
@@ -634,26 +649,27 @@ theorem fedLADARoundStep_v (cfg : FedLADAParams) (S_t : Finset (Fin m))
     (g_t : Fin m → ℕ → EuclideanSpace ℝ (Fin d)) :
     (fedLADARoundStep cfg S_t st g_t).v =
       serverAverage S_t fun i ↦
-        (fedLADALocalRollout cfg st.x st.v st.g_a (g_t i) cfg.K).vHat := rfl
+        (fedLADALocalRollout cfg st.x st.v st.ga (g_t i) cfg.K).vHat := rfl
 
 @[simp, grind =]
 theorem fedLADARoundStep_x (cfg : FedLADAParams) (S_t : Finset (Fin m))
     (st : FedLADAGlobalState d)
     (g_t : Fin m → ℕ → EuclideanSpace ℝ (Fin d)) :
     (fedLADARoundStep cfg S_t st g_t).x =
-      st.x - cfg.η_g • serverAverage S_t
-        (fun i ↦ st.x - (fedLADALocalRollout cfg st.x st.v st.g_a (g_t i) cfg.K).x) := rfl
+      st.x - cfg.ηg • serverAverage S_t
+        (fun i ↦ st.x - (fedLADALocalRollout cfg st.x st.v st.ga (g_t i) cfg.K).x) := rfl
 
 @[simp, grind =]
 theorem fedLADARoundStep_g_a (cfg : FedLADAParams) (S_t : Finset (Fin m))
     (st : FedLADAGlobalState d)
     (g_t : Fin m → ℕ → EuclideanSpace ℝ (Fin d)) :
-    (fedLADARoundStep cfg S_t st g_t).g_a =
-      (1 / (cfg.η_g * cfg.η_l * (cfg.K : ℝ))) •
+    (fedLADARoundStep cfg S_t st g_t).ga =
+      (1 / (cfg.ηg * cfg.ηl * (cfg.K : ℝ))) •
         (st.x - (fedLADARoundStep cfg S_t st g_t).x) := rfl
 
 /-- Multi-round rollout of Algorithm 3 (FedLADA,
 `src/method.tex:113-134`). -/
+@[expose]
 def fedLADARollout (cfg : FedLADAParams) (S_seq : ℕ → Finset (Fin m))
     (x₀ : EuclideanSpace ℝ (Fin d))
     (g : ℕ → Fin m → ℕ → EuclideanSpace ℝ (Fin d)) : ℕ → FedLADAGlobalState d
@@ -676,13 +692,14 @@ theorem fedLADARollout_succ (cfg : FedLADAParams) (S_seq : ℕ → Finset (Fin m
 /-- Average adaptive direction across active clients `i ∈ S_t` and local iterations
 `τ ∈ {1, ..., K}` at round `t`:
 `(1 / (|S_t| * K)) • ∑_{i ∈ S_t} ∑_{τ=1}^K m_{i,τ}^t ⊙ ϑ_{i,τ}^t`. -/
+@[expose]
 def roundAdaptiveDirection (cfg : FedLADAParams) (S_t : Finset (Fin m))
     (st : FedLADAGlobalState d)
     (g_t : Fin m → ℕ → EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
   (1 / ((S_t.card : ℝ) * (cfg.K : ℝ))) •
     ∑ i ∈ S_t, ∑ τ ∈ Finset.Icc 1 cfg.K,
-      hadamard (fedLADALocalRollout cfg st.x st.v st.g_a (g_t i) τ).m
-        (fedLADALocalRollout cfg st.x st.v st.g_a (g_t i) τ).vartheta
+      hadamard (fedLADALocalRollout cfg st.x st.v st.ga (g_t i) τ).m
+        (fedLADALocalRollout cfg st.x st.v st.ga (g_t i) τ).vartheta
 
 /-- Definitional unfolding of `roundAdaptiveDirection`. -/
 theorem roundAdaptiveDirection_def (cfg : FedLADAParams) (S_t : Finset (Fin m))
@@ -691,8 +708,8 @@ theorem roundAdaptiveDirection_def (cfg : FedLADAParams) (S_t : Finset (Fin m))
     roundAdaptiveDirection cfg S_t st g_t =
       (1 / ((S_t.card : ℝ) * (cfg.K : ℝ))) •
         ∑ i ∈ S_t, ∑ τ ∈ Finset.Icc 1 cfg.K,
-          hadamard (fedLADALocalRollout cfg st.x st.v st.g_a (g_t i) τ).m
-            (fedLADALocalRollout cfg st.x st.v st.g_a (g_t i) τ).vartheta := rfl
+          hadamard (fedLADALocalRollout cfg st.x st.v st.ga (g_t i) τ).m
+            (fedLADALocalRollout cfg st.x st.v st.ga (g_t i) τ).vartheta := rfl
 
 private lemma sum_apply {ι : Type*} (s : Finset ι)
     (f : ι → EuclideanSpace ℝ (Fin d)) (j : Fin d) :
@@ -710,20 +727,20 @@ theorem fedLADARoundStep_x_sub_eq (cfg : FedLADAParams) {S_t : Finset (Fin m)}
     (hS : S_t.Nonempty) (st : FedLADAGlobalState d)
     (g_t : Fin m → ℕ → EuclideanSpace ℝ (Fin d)) :
     st.x - (fedLADARoundStep cfg S_t st g_t).x =
-      (cfg.η_g * cfg.η_l * (cfg.K : ℝ)) •
-        (cfg.α • roundAdaptiveDirection cfg S_t st g_t + (1 - cfg.α) • st.g_a) := by
+      (cfg.ηg * cfg.ηl * (cfg.K : ℝ)) •
+        (cfg.α • roundAdaptiveDirection cfg S_t st g_t + (1 - cfg.α) • st.ga) := by
   have hS_pos : (0 : ℝ) < S_t.card := Nat.cast_pos.mpr hS.card_pos
   have hS_ne : (S_t.card : ℝ) ≠ 0 := hS_pos.ne'
   rw [fedLADARoundStep_x, sub_sub_cancel, serverAverage_def, roundAdaptiveDirection_def]
   have hsum :
-      (∑ i ∈ S_t, (st.x - (fedLADALocalRollout cfg st.x st.v st.g_a (g_t i) cfg.K).x)) =
+      (∑ i ∈ S_t, (st.x - (fedLADALocalRollout cfg st.x st.v st.ga (g_t i) cfg.K).x)) =
         ∑ i ∈ S_t, ∑ τ ∈ Finset.Icc 1 cfg.K,
-          cfg.η_l •
-            (cfg.α • hadamard (fedLADALocalRollout cfg st.x st.v st.g_a (g_t i) τ).m
-              (fedLADALocalRollout cfg st.x st.v st.g_a (g_t i) τ).vartheta +
-              (1 - cfg.α) • st.g_a) :=
+          cfg.ηl •
+            (cfg.α • hadamard (fedLADALocalRollout cfg st.x st.v st.ga (g_t i) τ).m
+              (fedLADALocalRollout cfg st.x st.v st.ga (g_t i) τ).vartheta +
+              (1 - cfg.α) • st.ga) :=
     Finset.sum_congr rfl fun i _ ↦
-      fedLADALocalRollout_offset_eq_sum cfg st.x st.v st.g_a (g_t i) cfg.K
+      fedLADALocalRollout_offset_eq_sum cfg st.x st.v st.ga (g_t i) cfg.K
   rw [hsum]
   ext j
   simp only [PiLp.smul_apply, PiLp.add_apply, smul_eq_mul, sum_apply,
@@ -740,12 +757,12 @@ When `η_g ≠ 0`, `η_l ≠ 0`, `K ≠ 0`, and `S_t.Nonempty`,
 `g_a^{t+1} = α • ((1 / (|S_t| * K)) • ∑_{i ∈ S_t} ∑_{τ=1}^K m_{i,τ}^t ⊙ ϑ_{i,τ}^t) +
   (1 - α) • g_a^t`. -/
 theorem fedLADARoundStep_g_a_eq (cfg : FedLADAParams)
-    (hηg : cfg.η_g ≠ 0) (hηl : cfg.η_l ≠ 0) (hK : cfg.K ≠ 0)
+    (hηg : cfg.ηg ≠ 0) (hηl : cfg.ηl ≠ 0) (hK : cfg.K ≠ 0)
     {S_t : Finset (Fin m)} (hS : S_t.Nonempty)
     (st : FedLADAGlobalState d) (g_t : Fin m → ℕ → EuclideanSpace ℝ (Fin d)) :
-    (fedLADARoundStep cfg S_t st g_t).g_a =
-      cfg.α • roundAdaptiveDirection cfg S_t st g_t + (1 - cfg.α) • st.g_a := by
-  have hprod_ne : cfg.η_g * cfg.η_l * (cfg.K : ℝ) ≠ 0 :=
+    (fedLADARoundStep cfg S_t st g_t).ga =
+      cfg.α • roundAdaptiveDirection cfg S_t st g_t + (1 - cfg.α) • st.ga := by
+  have hprod_ne : cfg.ηg * cfg.ηl * (cfg.K : ℝ) ≠ 0 :=
     mul_ne_zero (mul_ne_zero hηg hηl) (Nat.cast_ne_zero.mpr hK)
   rw [fedLADARoundStep_g_a, fedLADARoundStep_x_sub_eq cfg hS st g_t,
     smul_smul, one_div_mul_cancel hprod_ne, one_smul]
@@ -754,32 +771,32 @@ theorem fedLADARoundStep_g_a_eq (cfg : FedLADAParams)
 for `0 ≤ α ≤ 1`, `η_g ≠ 0`, `η_l ≠ 0`, `K ≠ 0`, and `S_t.Nonempty`,
 `‖g_a^{t+1}‖^2 ≤ α * ‖roundAdaptiveDirection‖^2 + (1 - α) * ‖g_a^t‖^2`. -/
 theorem norm_fedLADARoundStep_g_a_sq_le (cfg : FedLADAParams)
-    (hηg : cfg.η_g ≠ 0) (hηl : cfg.η_l ≠ 0) (hK : cfg.K ≠ 0)
+    (hηg : cfg.ηg ≠ 0) (hηl : cfg.ηl ≠ 0) (hK : cfg.K ≠ 0)
     (hα0 : 0 ≤ cfg.α) (hα1 : cfg.α ≤ 1)
     {S_t : Finset (Fin m)} (hS : S_t.Nonempty)
     (st : FedLADAGlobalState d) (g_t : Fin m → ℕ → EuclideanSpace ℝ (Fin d)) :
-    ‖(fedLADARoundStep cfg S_t st g_t).g_a‖ ^ 2 ≤
-      cfg.α * ‖roundAdaptiveDirection cfg S_t st g_t‖ ^ 2 + (1 - cfg.α) * ‖st.g_a‖ ^ 2 := by
+    ‖(fedLADARoundStep cfg S_t st g_t).ga‖ ^ 2 ≤
+      cfg.α * ‖roundAdaptiveDirection cfg S_t st g_t‖ ^ 2 + (1 - cfg.α) * ‖st.ga‖ ^ 2 := by
   rw [fedLADARoundStep_g_a_eq cfg hηg hηl hK hS st g_t]
   exact norm_convex_comb_sq_le hα0 hα1
 
 /-- Global step relation `x^t - x^{t-1} = -(η_g * η_l * K) • g_a^t = -(η * η_l) • g_a^t`
 along a FedLADA rollout (`src/appendix.tex:208-209`). -/
 theorem fedLADARollout_x_sub_xPrev (cfg : FedLADAParams)
-    (hηg : cfg.η_g ≠ 0) (hηl : cfg.η_l ≠ 0) (hK : cfg.K ≠ 0)
+    (hηg : cfg.ηg ≠ 0) (hηl : cfg.ηl ≠ 0) (hK : cfg.K ≠ 0)
     (S_seq : ℕ → Finset (Fin m)) (x₀ : EuclideanSpace ℝ (Fin d))
     (g : ℕ → Fin m → ℕ → EuclideanSpace ℝ (Fin d)) (t : ℕ) :
     (fedLADARollout cfg S_seq x₀ g t).x - (fedLADARollout cfg S_seq x₀ g t).xPrev =
-      -(cfg.effLR * cfg.η_l) • (fedLADARollout cfg S_seq x₀ g t).g_a := by
+      -(cfg.effLR * cfg.ηl) • (fedLADARollout cfg S_seq x₀ g t).ga := by
   cases t with
   | zero => simp
   | succ t =>
-    have hprod_ne : cfg.η_g * cfg.η_l * (cfg.K : ℝ) ≠ 0 :=
+    have hprod_ne : cfg.ηg * cfg.ηl * (cfg.K : ℝ) ≠ 0 :=
       mul_ne_zero (mul_ne_zero hηg hηl) (Nat.cast_ne_zero.mpr hK)
     rw [fedLADARollout_succ, fedLADARoundStep_xPrev, fedLADARoundStep_g_a,
       smul_smul, FedLADAParams.effLR_def]
     have h1 :
-        -((cfg.K : ℝ) * cfg.η_g * cfg.η_l) * (1 / (cfg.η_g * cfg.η_l * (cfg.K : ℝ))) = -1 := by
+        -((cfg.K : ℝ) * cfg.ηg * cfg.ηl) * (1 / (cfg.ηg * cfg.ηl * (cfg.K : ℝ))) = -1 := by
       field_simp [hprod_ne]
     rw [h1, neg_one_smul, neg_sub]
 
@@ -787,15 +804,15 @@ theorem fedLADARollout_x_sub_xPrev (cfg : FedLADAParams)
 `x^t - z^t = (((1 - α) / α) * η * η_l) • g_a^t` and
 `‖x^t - z^t‖^2 = ((1 - α) / α)^2 * η^2 * η_l^2 * ‖g_a^t‖^2`. -/
 theorem fedLADARollout_x_sub_z (cfg : FedLADAParams)
-    (hηg : cfg.η_g ≠ 0) (hηl : cfg.η_l ≠ 0) (hK : cfg.K ≠ 0) (hα : cfg.α ≠ 0)
+    (hηg : cfg.ηg ≠ 0) (hηl : cfg.ηl ≠ 0) (hK : cfg.K ≠ 0) (hα : cfg.α ≠ 0)
     (S_seq : ℕ → Finset (Fin m)) (x₀ : EuclideanSpace ℝ (Fin d))
     (g : ℕ → Fin m → ℕ → EuclideanSpace ℝ (Fin d)) (t : ℕ) :
     (fedLADARollout cfg S_seq x₀ g t).x - (fedLADARollout cfg S_seq x₀ g t).z cfg =
-      (((1 - cfg.α) / cfg.α) * (cfg.effLR * cfg.η_l)) •
-        (fedLADARollout cfg S_seq x₀ g t).g_a ∧
+      (((1 - cfg.α) / cfg.α) * (cfg.effLR * cfg.ηl)) •
+        (fedLADARollout cfg S_seq x₀ g t).ga ∧
     ‖(fedLADARollout cfg S_seq x₀ g t).x - (fedLADARollout cfg S_seq x₀ g t).z cfg‖ ^ 2 =
-      ((1 - cfg.α) / cfg.α) ^ 2 * cfg.effLR ^ 2 * cfg.η_l ^ 2 *
-        ‖(fedLADARollout cfg S_seq x₀ g t).g_a‖ ^ 2 := by
+      ((1 - cfg.α) / cfg.α) ^ 2 * cfg.effLR ^ 2 * cfg.ηl ^ 2 *
+        ‖(fedLADARollout cfg S_seq x₀ g t).ga‖ ^ 2 := by
   set st := fedLADARollout cfg S_seq x₀ g t
   have hdiff : st.x - st.z cfg = -((1 - cfg.α) / cfg.α) • (st.x - st.xPrev) := by
     rw [FedLADAGlobalState.z_def]
@@ -805,7 +822,7 @@ theorem fedLADARollout_x_sub_z (cfg : FedLADAParams)
     ring
   have hprev := fedLADARollout_x_sub_xPrev cfg hηg hηl hK S_seq x₀ g t
   have hvec : st.x - st.z cfg =
-      (((1 - cfg.α) / cfg.α) * (cfg.effLR * cfg.η_l)) • st.g_a := by
+      (((1 - cfg.α) / cfg.α) * (cfg.effLR * cfg.ηl)) • st.ga := by
     rw [hdiff, hprev, smul_smul]
     congr 1
     ring
@@ -813,24 +830,24 @@ theorem fedLADARollout_x_sub_z (cfg : FedLADAParams)
   rw [hvec, norm_smul, Real.norm_eq_abs, mul_pow, sq_abs]
   ring
 
-/-- **Lemma B.8 (`\label{lemma_update}`, `src/appendix.tex:197-214`)** (single-round form):
-Whenever `st.x - st.xPrev = -(η * η_l) • st.g_a`, `α ≠ 0`, and `S_t.Nonempty`,
+/-- **Lemma B.8 (`src/appendix.tex:197-214`)** (single-round form):
+Whenever `st.x - st.xPrev = -(η * η_l) • st.ga`, `α ≠ 0`, and `S_t.Nonempty`,
 `z^{t+1} = z^t - (η * η_l) • ((1 / (|S_t| * K)) • ∑_{i ∈ S_t} ∑_{τ=1}^K m_{i,τ}^t ⊙ ϑ_{i,τ}^t)`. -/
 theorem fedLADARoundStep_z_eq (cfg : FedLADAParams) (hα : cfg.α ≠ 0)
     {S_t : Finset (Fin m)} (hS : S_t.Nonempty) (st : FedLADAGlobalState d)
-    (hprev : st.x - st.xPrev = -(cfg.effLR * cfg.η_l) • st.g_a)
+    (hprev : st.x - st.xPrev = -(cfg.effLR * cfg.ηl) • st.ga)
     (g_t : Fin m → ℕ → EuclideanSpace ℝ (Fin d)) :
     (fedLADARoundStep cfg S_t st g_t).z cfg =
-      st.z cfg - (cfg.effLR * cfg.η_l) • roundAdaptiveDirection cfg S_t st g_t := by
+      st.z cfg - (cfg.effLR * cfg.ηl) • roundAdaptiveDirection cfg S_t st g_t := by
   have hstep := fedLADARoundStep_x_sub_eq cfg hS st g_t
   have hxNext : (fedLADARoundStep cfg S_t st g_t).x =
-      st.x - (cfg.effLR * cfg.η_l) •
-        (cfg.α • roundAdaptiveDirection cfg S_t st g_t + (1 - cfg.α) • st.g_a) := by
+      st.x - (cfg.effLR * cfg.ηl) •
+        (cfg.α • roundAdaptiveDirection cfg S_t st g_t + (1 - cfg.α) • st.ga) := by
     rw [sub_eq_iff_eq_add] at hstep
     rw [FedLADAParams.effLR_def]
-    have hmul : (cfg.K : ℝ) * cfg.η_g * cfg.η_l = cfg.η_g * cfg.η_l * (cfg.K : ℝ) := by ring
+    have hmul : (cfg.K : ℝ) * cfg.ηg * cfg.ηl = cfg.ηg * cfg.ηl * (cfg.K : ℝ) := by ring
     rw [hmul, hstep, add_sub_cancel_left]
-  have hxPrev : st.xPrev = st.x + (cfg.effLR * cfg.η_l) • st.g_a := by
+  have hxPrev : st.xPrev = st.x + (cfg.effLR * cfg.ηl) • st.ga := by
     ext j
     have hj := congr_arg (fun v : EuclideanSpace ℝ (Fin d) ↦ v j) hprev
     simp only [PiLp.sub_apply, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul] at hj ⊢
@@ -841,17 +858,17 @@ theorem fedLADARoundStep_z_eq (cfg : FedLADAParams) (hα : cfg.α ≠ 0)
   field_simp [hα]
   ring
 
-/-- **Lemma B.8 (`\label{lemma_update}`, `src/appendix.tex:197-214`)** (rollout form):
+/-- **Lemma B.8 (`src/appendix.tex:197-214`)** (rollout form):
 Along any FedLADA rollout with `η_g ≠ 0`, `η_l ≠ 0`, `K ≠ 0`, `α ≠ 0`, and `(S_seq t).Nonempty`,
 `z^{t+1} = z^t - (η * η_l) • roundAdaptiveDirection`. -/
 theorem fedLADARollout_z_succ (cfg : FedLADAParams)
-    (hηg : cfg.η_g ≠ 0) (hηl : cfg.η_l ≠ 0) (hK : cfg.K ≠ 0) (hα : cfg.α ≠ 0)
+    (hηg : cfg.ηg ≠ 0) (hηl : cfg.ηl ≠ 0) (hK : cfg.K ≠ 0) (hα : cfg.α ≠ 0)
     (S_seq : ℕ → Finset (Fin m)) (t : ℕ) (hS : (S_seq t).Nonempty)
     (x₀ : EuclideanSpace ℝ (Fin d))
     (g : ℕ → Fin m → ℕ → EuclideanSpace ℝ (Fin d)) :
     (fedLADARollout cfg S_seq x₀ g (t + 1)).z cfg =
       (fedLADARollout cfg S_seq x₀ g t).z cfg -
-        (cfg.effLR * cfg.η_l) •
+        (cfg.effLR * cfg.ηl) •
           roundAdaptiveDirection cfg (S_seq t) (fedLADARollout cfg S_seq x₀ g t) (g t) := by
   rw [fedLADARollout_succ]
   exact fedLADARoundStep_z_eq cfg hα hS (fedLADARollout cfg S_seq x₀ g t)
@@ -933,7 +950,7 @@ theorem fedLADARollout_v_ge_eps_sq (cfg : FedLADAParams)
     (S_seq : ℕ → Finset (Fin m)) (hS : ∀ t, (S_seq t).Nonempty)
     (x₀ : EuclideanSpace ℝ (Fin d))
     (g : ℕ → Fin m → ℕ → EuclideanSpace ℝ (Fin d)) (t : ℕ) (j : Fin d) :
-    cfg.ε_v ^ 2 ≤ (fedLADARollout cfg S_seq x₀ g t).v j := by
+    cfg.εv ^ 2 ≤ (fedLADARollout cfg S_seq x₀ g t).v j := by
   induction t with
   | zero => simp
   | succ t ih =>
@@ -941,12 +958,12 @@ theorem fedLADARollout_v_ge_eps_sq (cfg : FedLADAParams)
     simp only [PiLp.smul_apply, sum_apply, smul_eq_mul]
     have hcard_pos : (0 : ℝ) < (S_seq t).card := Nat.cast_pos.mpr (hS t).card_pos
     calc
-      cfg.ε_v ^ 2 = 1 / ((S_seq t).card : ℝ) * ∑ _i ∈ S_seq t, cfg.ε_v ^ 2 := by
+      cfg.εv ^ 2 = 1 / ((S_seq t).card : ℝ) * ∑ _i ∈ S_seq t, cfg.εv ^ 2 := by
         simp [inv_mul_cancel_left₀ hcard_pos.ne']
       _ ≤ 1 / ((S_seq t).card : ℝ) *
             ∑ i ∈ S_seq t,
               (fedLADALocalRollout cfg (fedLADARollout cfg S_seq x₀ g t).x
-                (fedLADARollout cfg S_seq x₀ g t).v (fedLADARollout cfg S_seq x₀ g t).g_a
+                (fedLADARollout cfg S_seq x₀ g t).v (fedLADARollout cfg S_seq x₀ g t).ga
                 (g t i) cfg.K).vHat j :=
         mul_le_mul_of_nonneg_left
           (Finset.sum_le_sum fun i _ ↦
@@ -958,7 +975,7 @@ if `0 ≤ β₂ ≤ 1`, `0 ≤ G_g`, `ε_v ≤ G_g`, and `‖g_{i,τ}^t‖_∞ �
 `(v^t)_j ≤ G_g^2` for all `t` and `j`. -/
 theorem fedLADARollout_v_le_sq (cfg : FedLADAParams)
     (hβ0 : 0 ≤ cfg.β₂) (hβ1 : cfg.β₂ ≤ 1)
-    {G_g : ℝ} (hε : 0 ≤ cfg.ε_v) (hεG : cfg.ε_v ≤ G_g)
+    {G_g : ℝ} (hε : 0 ≤ cfg.εv) (hεG : cfg.εv ≤ G_g)
     (S_seq : ℕ → Finset (Fin m)) (hS : ∀ t, (S_seq t).Nonempty)
     (x₀ : EuclideanSpace ℝ (Fin d))
     (g : ℕ → Fin m → ℕ → EuclideanSpace ℝ (Fin d))
@@ -976,7 +993,7 @@ theorem fedLADARollout_v_le_sq (cfg : FedLADAParams)
       1 / ((S_seq t).card : ℝ) *
           ∑ i ∈ S_seq t,
             (fedLADALocalRollout cfg (fedLADARollout cfg S_seq x₀ g t).x
-              (fedLADARollout cfg S_seq x₀ g t).v (fedLADARollout cfg S_seq x₀ g t).g_a
+              (fedLADARollout cfg S_seq x₀ g t).v (fedLADARollout cfg S_seq x₀ g t).ga
               (g t i) cfg.K).vHat j
         ≤ 1 / ((S_seq t).card : ℝ) * ∑ _i ∈ S_seq t, G_g ^ 2 := by
           refine mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun i _ ↦ ?_) (by positivity)
@@ -1096,6 +1113,7 @@ variable {d m : ℕ}
 /-- Closed-loop local rollout of Algorithm 3 (`src/method.tex:120-133`), where at each
 local step `k + 1` the stochastic gradient oracle `oracle (k + 1)` is evaluated at the
 current local model `(closedLoopLocalRollout cfg x_0 v_0 g_a oracle k).x`. -/
+@[expose]
 def closedLoopLocalRollout (cfg : FedLADAParams)
     (x_0 v_0 g_a : EuclideanSpace ℝ (Fin d))
     (oracle : ℕ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)) :
@@ -1107,6 +1125,7 @@ def closedLoopLocalRollout (cfg : FedLADAParams)
 
 /-- The feedback sequence `k ↦ g_{i,k}^t` induced by evaluating `oracle` along
 `closedLoopLocalRollout`. -/
+@[expose]
 def closedLoopFeedback (cfg : FedLADAParams)
     (x_0 v_0 g_a : EuclideanSpace ℝ (Fin d))
     (oracle : ℕ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)) :
@@ -1138,6 +1157,7 @@ theorem fedLADALocalRollout_closedLoopFeedback (cfg : FedLADAParams)
 sequence of active client subsets `S_seq : ℕ → Finset (Fin m)` and per-client
 gradient oracles
 `oracle : ℕ → Fin m → ℕ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)`. -/
+@[expose]
 def closedLoopGlobalRollout (cfg : FedLADAParams)
     (S_seq : ℕ → Finset (Fin m))
     (x₀ : EuclideanSpace ℝ (Fin d))
@@ -1147,9 +1167,10 @@ def closedLoopGlobalRollout (cfg : FedLADAParams)
   | t + 1 =>
     let st := closedLoopGlobalRollout cfg S_seq x₀ oracle t
     fedLADARoundStep cfg (S_seq t) st
-      (fun i ↦ closedLoopFeedback cfg st.x st.v st.g_a (oracle t i))
+      (fun i ↦ closedLoopFeedback cfg st.x st.v st.ga (oracle t i))
 
 /-- The multi-round feedback family `t i k ↦ g_{i,k}^t` induced by `closedLoopGlobalRollout`. -/
+@[expose]
 def closedLoopGlobalFeedback (cfg : FedLADAParams)
     (S_seq : ℕ → Finset (Fin m))
     (x₀ : EuclideanSpace ℝ (Fin d))
@@ -1157,7 +1178,7 @@ def closedLoopGlobalFeedback (cfg : FedLADAParams)
     ℕ → Fin m → ℕ → EuclideanSpace ℝ (Fin d) :=
   fun t i ↦
     let st := closedLoopGlobalRollout cfg S_seq x₀ oracle t
-    closedLoopFeedback cfg st.x st.v st.g_a (oracle t i)
+    closedLoopFeedback cfg st.x st.v st.ga (oracle t i)
 
 /-- `fedLADARollout` driven by `closedLoopGlobalFeedback` coincides with
 `closedLoopGlobalRollout` at every communication round `t : ℕ`. -/
@@ -1207,7 +1228,7 @@ theorem closedLoopGlobalRollout_succ (cfg : FedLADAParams)
     closedLoopGlobalRollout cfg S_seq x₀ oracle (t + 1) =
       let st := closedLoopGlobalRollout cfg S_seq x₀ oracle t
       fedLADARoundStep cfg (S_seq t) st
-        (fun i ↦ closedLoopFeedback cfg st.x st.v st.g_a (oracle t i)) := rfl
+        (fun i ↦ closedLoopFeedback cfg st.x st.v st.ga (oracle t i)) := rfl
 
 theorem closedLoopGlobalFeedback_def (cfg : FedLADAParams)
     (S_seq : ℕ → Finset (Fin m)) (x₀ : EuclideanSpace ℝ (Fin d))
@@ -1215,7 +1236,7 @@ theorem closedLoopGlobalFeedback_def (cfg : FedLADAParams)
     (t : ℕ) (i : Fin m) :
     closedLoopGlobalFeedback cfg S_seq x₀ oracle t i =
       let st := closedLoopGlobalRollout cfg S_seq x₀ oracle t
-      closedLoopFeedback cfg st.x st.v st.g_a (oracle t i) := rfl
+      closedLoopFeedback cfg st.x st.v st.ga (oracle t i) := rfl
 
 end ClosedLoop
 

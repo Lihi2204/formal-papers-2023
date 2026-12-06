@@ -18,9 +18,9 @@ import Mathlib.Tactic.Linarith
 
 This file proves:
 
-* **Corollary 3.2 (`\label{C-verify}`, `main.tex:353-356`)**: `energeticCost_eq_of_relax_le`,
+* **Corollary 3.2 (`main.tex:353-356`)**: `energeticCost_eq_of_relax_le`,
   showing that a sound tentative cost map `d` with `d s ≤ 0` and `d v ≤ d u ⊕_B c(uv)` for
-  every arc `uv ∈ A` equals `δ_B(s, v)` everywhere, together with the Case-1 counterexample
+  every arc `uv ∈ A` equals `δ_B(s, v)` everywhere, together with the counterexample
   `corollary_verify_counterexample_without_source_zero` showing that omitting `d s ≤ 0`
   makes the literal statement false.
 * **Shared predecessor-tree invariant (`PredInv`)**: acyclicity preservation under strict
@@ -37,9 +37,9 @@ universe u
 
 open WeightedDigraph
 
-/-! ### Corollary 3.2 (`\label{C-verify}`, `main.tex:353-356`) and Case-1 counterexample -/
+/-! ### Corollary 3.2 (`main.tex:353-356`) and counterexample without `d s ≤ 0` -/
 
-/-- **Corollary 3.2 (repaired with `d s ≤ 0`)** (`\label{C-verify}`, `main.tex:353-356`):
+/-- **Corollary 3.2 (repaired with `d s ≤ 0`, `main.tex:353-356`)**:
 if `d s ≤ 0`, every finite `d v < ∞` equals the energetic cost of some `s`-`v` walk, and
 `d v ≤ d u ⊕_B c(uv)` for every arc `uv ∈ A`, then `d v = δ_B(s, v)` for every `v ∈ V`. -/
 theorem energeticCost_eq_of_relax_le {V : Type u} {G : WeightedDigraph V} {B : ℝ}
@@ -63,7 +63,7 @@ theorem energeticCost_eq_of_relax_le {V : Type u} {G : WeightedDigraph V} {B : �
     · obtain ⟨p, hp⟩ := hsound v (lt_top_iff_ne_top.mpr htop)
       exact (energeticCost_le G B p).trans_eq hp
 
-/-- **Case-1 counterexample for Corollary 3.2 (`\label{C-verify}`, `main.tex:353-356`)**:
+/-- **Counterexample for Corollary 3.2 without `d s ≤ 0` (`main.tex:353-356`)**:
 omitting `d s = 0` (or `d s ≤ 0`) makes the literal statement false even on a 3-vertex
 loopless graph with non-negative arc costs, no negative cycles, `B = 3 > 0`, and all
 values `d v` finite and achieved by `s`-`v` walks. -/
@@ -198,18 +198,13 @@ structure PredInv {V : Type u} (G : WeightedDigraph V) (B : ℝ) (s : V)
 /-- The initial state `(d₀, π₀)` with `d₀(s) = 0`, `d₀(v) = ⊤` for `v ≠ s`, and
 `π₀(v) = none` satisfies `PredInv`. -/
 theorem predInv_init {V : Type u} [DecidableEq V] (G : WeightedDigraph V) (B : ℝ) (s : V) :
-    PredInv G B s (Function.update (fun _ ↦ ⊤) s (0 : ℝ)) (fun _ ↦ none) where
-  dist_source := by simp
-  pred_source := rfl
-  dist_nonneg v := by
-    by_cases hv : v = s
+    PredInv G B s (Function.update (fun _ ↦ ⊤) s (0 : ℝ)) (fun _ ↦ none) := by
+  refine ⟨by simp, rfl, fun v ↦ ?_, fun v hv hlt ↦ ?_, fun _ _ ↦ rfl, fun h ↦ (by cases h), ?_⟩
+  · by_cases hv : v = s
     · subst hv; simp
     · simp [hv]
-  has_pred_of_lt_top v hv hlt := by
-    simp [hv] at hlt
-  pred_none_of_top _ _ := rfl
-  pred_spec h := by cases h
-  acyclic v hc := by
+  · simp [hv] at hlt
+  · intro v hc
     cases hc with
     | single h => cases h
     | tail _ h => cases h

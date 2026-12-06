@@ -56,28 +56,28 @@ axioms.
 ## Source correspondence
 
 `MOHD-1.tex`:
-- `\label{Boshra22}`, `\label{Boshra33}` (`MOHD-1.tex:457-485`) → `furuichiGamma`,
+- Theorem 2.16 and Corollary 2.17 (`MOHD-1.tex:457-485`) → `furuichiGamma`,
   `furuichiGamma_mul_sqrt_le_arithMean`.
-- `\label{mohmmm}`, `\label{maka1}`, `\label{maka2}`, `\label{maka3}` (`MOHD-1.tex:487-595`) →
+- Theorem 2.18 and Corollaries 2.19–2.21 (`MOHD-1.tex:487-595`) →
   `midpointConvexityGap`, `midpointConvexityGapInf`.
-- `\label{supqad}` and its power corollary (`MOHD-1.tex:607-640`) →
+- Theorem 2.22 and Corollary 2.23 (`MOHD-1.tex:607-640`) →
   `superquadraticModulusDispersion`, `superquadraticModulusDispersionInf`,
   `rpowModulusDispersion`, `rpowModulusDispersionInf`.
-- `\label{N1}`, `\label{N3}` and its quadratic corollary (`MOHD-1.tex:766-840`) →
+- Theorems 3.9–3.10 and Corollary 3.11 (`MOHD-1.tex:766-840`) →
   `youngPowerGap`, `youngPowerGapInf`, `higherYoungPowerGap`, `higherYoungPowerGapInf`.
-- `\label{sch1}`, `\label{okasha1}`, `\label{okasha2}`, `\label{okasha3}`, `\label{sch2}`
-  (`MOHD-1.tex:856-971`) → `mixedSchwarzLeftOp`, `mixedSchwarzRightOp`,
-  `mixedSchwarzPowerLeftOp`, `mixedSchwarzPowerRightOp`, `mixedSchwarzGap`,
-  `mixedSchwarzGapInf`, `higherMixedSchwarzGap`, `higherMixedSchwarzGapInf`.
+- Theorems 3.13, 3.17 and Corollaries 3.14–3.16, 3.18 (`MOHD-1.tex:856-971`) →
+  `mixedSchwarzLeftOp`, `mixedSchwarzRightOp`, `mixedSchwarzPowerLeftOp`,
+  `mixedSchwarzPowerRightOp`, `mixedSchwarzGap`, `mixedSchwarzGapInf`,
+  `higherMixedSchwarzGap`, `higherMixedSchwarzGapInf`.
 
 ## Formalization notes
 
-* In `\label{Boshra22}` (`MOHD-1.tex:460, 482-483`), the Furuichi separation condition from
-  `\label{Boshra33}` (`0 < σ ≤ m' < M' ≤ τ` or swapped) is written as an outer sandwich
+* In Theorem 2.16 (`MOHD-1.tex:460, 482-483`), the Furuichi separation condition from
+  Corollary 2.17 (`0 < σ ≤ m' < M' ≤ τ` or swapped) is written as an outer sandwich
   `0 < m' ≤ min{σ, τ} ≤ max{σ, τ} ≤ M'`, which fails whenever `m' < M'` and `σ = τ ∈ [m', M']`
   (see `exists_furuichiGamma_mul_sqrt_gt_arithMean_of_lt`). `furuichiGamma_mul_sqrt_le_arithMean`
   records the sharp separated inequality `0 ≤ min σ τ ≤ m' ≤ M' ≤ max σ τ`.
-* In `\label{N1}` (`MOHD-1.tex:774`), the displayed definition of `ψ(ξ)` has an extra delimiter
+* In Theorem 3.9 (`MOHD-1.tex:774`), the displayed definition of `ψ(ξ)` has an extra delimiter
   and omits the exponent `2` on `|(D_i C_i^{m-j})^*|`, whereas the proof (`MOHD-1.tex:786, 791`)
   uses `⟨|(D_i C_i^{m-j})^*|^2 ξ, ξ⟩^{q/2}`; `youngPowerGap` formalizes the proof-consistent
   square-modulus form.
@@ -95,6 +95,7 @@ section FuruichiGamma
 
 /-- Midpoint Kantorovich-type scalar refinement constant
 `(1 - (1 / 8) * (1 - (M' / m')⁻¹) ^ 2)⁻¹`. -/
+@[nolint defsWithUnderscore]
 noncomputable def furuichiGamma (m' M' : ℝ) : ℝ :=
   (1 - (1 / 8 : ℝ) * (1 - (M' / m')⁻¹) ^ 2)⁻¹
 
@@ -206,6 +207,7 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 
 /-- Pointwise midpoint convexity remainder
 `ψ(re ⟪ξ, X ξ⟫) + ψ(re ⟪ξ, Y ξ⟫) - 2 ψ((re ⟪ξ, X ξ⟫ + re ⟪ξ, Y ξ⟫) / 2)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def midpointConvexityGap (ψ : ℝ → ℝ) (X Y : H →L[ℂ] H) (ξ : H) : ℝ :=
   ψ (RCLike.re ⟪ξ, X ξ⟫_ℂ) + ψ (RCLike.re ⟪ξ, Y ξ⟫_ℂ) -
     2 * ψ ((RCLike.re ⟪ξ, X ξ⟫_ℂ + RCLike.re ⟪ξ, Y ξ⟫_ℂ) / 2)
@@ -229,6 +231,7 @@ theorem midpointConvexityGap_comm (ψ : ℝ → ℝ) (X Y : H →L[ℂ] H) (ξ :
   simp only [midpointConvexityGap_apply, add_comm]
 
 /-- Infimum of `midpointConvexityGap ψ X Y` over the unit sphere `Metric.sphere 0 1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def midpointConvexityGapInf (ψ : ℝ → ℝ) (X Y : H →L[ℂ] H) : ℝ :=
   sInf (midpointConvexityGap ψ X Y '' Metric.sphere (0 : H) 1)
 
@@ -342,6 +345,7 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteS
 /-- Pointwise spectral-dispersion remainder
 `‖cfc (fun t ↦ √(ψ t)) (CFC.abs (A.modulus - ‖A‖ • 1)) ξ‖ ^ 2` for superquadratic numerical-radius
 estimates. -/
+@[nolint defsWithUnderscore]
 noncomputable def superquadraticModulusDispersion (ψ : ℝ → ℝ) (A : H →L[ℂ] H) (ξ : H) : ℝ :=
   ‖cfc (fun t ↦ √(ψ t)) (CFC.abs (A.modulus - ‖A‖ • (1 : H →L[ℂ] H))) ξ‖ ^ 2
 
@@ -363,6 +367,7 @@ theorem superquadraticModulusDispersion_nonneg (ψ : ℝ → ℝ) (A : H →L[�
   exact sq_nonneg _
 
 /-- Unit-sphere infimum of `superquadraticModulusDispersion ψ A`. -/
+@[nolint defsWithUnderscore]
 noncomputable def superquadraticModulusDispersionInf (ψ : ℝ → ℝ) (A : H →L[ℂ] H) : ℝ :=
   sInf (superquadraticModulusDispersion ψ A '' Metric.sphere (0 : H) 1)
 
@@ -402,6 +407,7 @@ theorem superquadraticModulusDispersionInf_eq_iInf (ψ : ℝ → ℝ) (A : H →
 
 /-- Pointwise power spectral-dispersion remainder
 `‖(CFC.abs (A.modulus - ‖A‖ • 1) ^ (r / 2)) ξ‖ ^ 2`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rpowModulusDispersion (r : ℝ) (A : H →L[ℂ] H) (ξ : H) : ℝ :=
   ‖(CFC.abs (A.modulus - ‖A‖ • (1 : H →L[ℂ] H)) ^ (r / 2)) ξ‖ ^ 2
 
@@ -423,6 +429,7 @@ theorem rpowModulusDispersion_nonneg (r : ℝ) (A : H →L[ℂ] H) (ξ : H) :
   exact sq_nonneg _
 
 /-- Unit-sphere infimum of `rpowModulusDispersion r A`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rpowModulusDispersionInf (r : ℝ) (A : H →L[ℂ] H) : ℝ :=
   sInf (rpowModulusDispersion r A '' Metric.sphere (0 : H) 1)
 
@@ -498,6 +505,7 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteS
 
 /-- Kittaneh–Manasrah Young-refinement remainder functional `ψ(ξ)` for operator power sums, using
 the proof-consistent square-modulus term `((D i ∘L (C i ^ (m - j)))†).modulus ^ 2`. -/
+@[nolint defsWithUnderscore]
 noncomputable def youngPowerGap {n : ℕ} (m : ℕ) (p q : ℝ)
     (A C D : Fin n → H →L[ℂ] H) (ξ : H) : ℝ :=
   ((n : ℝ) / (m : ℝ)) * ∑ j ∈ Finset.Icc 1 m, ∑ i : Fin n,
@@ -529,6 +537,7 @@ theorem youngPowerGap_nonneg {n : ℕ} (m : ℕ) (p q : ℝ)
     (Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
 
 /-- Unit-sphere infimum of `youngPowerGap m p q A C D`. -/
+@[nolint defsWithUnderscore]
 noncomputable def youngPowerGapInf {n : ℕ} (m : ℕ) (p q : ℝ)
     (A C D : Fin n → H →L[ℂ] H) : ℝ :=
   sInf (youngPowerGap m p q A C D '' Metric.sphere (0 : H) 1)
@@ -562,6 +571,7 @@ theorem youngPowerGapInf_nonneg {n : ℕ} (m : ℕ) (p q : ℝ) (A C D : Fin n �
 
 /-- Higher-order Kittaneh–Manasrah Young-refinement remainder functional `η(ξ)` for `2k`-th
 powers of the numerical radius of operator power sums. -/
+@[nolint defsWithUnderscore]
 noncomputable def higherYoungPowerGap {n : ℕ} (m k : ℕ) (p q : ℝ)
     (A C D : Fin n → H →L[ℂ] H) (ξ : H) : ℝ :=
   ((n : ℝ) ^ (2 * k - 1) / (m : ℝ)) * ∑ j ∈ Finset.Icc 1 m, ∑ i : Fin n,
@@ -597,6 +607,7 @@ theorem higherYoungPowerGap_nonneg {n : ℕ} (m k : ℕ) (p q : ℝ)
     (Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
 
 /-- Unit-sphere infimum of `higherYoungPowerGap m k p q A C D`. -/
+@[nolint defsWithUnderscore]
 noncomputable def higherYoungPowerGapInf {n : ℕ} (m k : ℕ) (p q : ℝ)
     (A C D : Fin n → H →L[ℂ] H) : ℝ :=
   sInf (higherYoungPowerGap m k p q A C D '' Metric.sphere (0 : H) 1)
@@ -639,6 +650,7 @@ section MixedSchwarz
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
 /-- Left mixed-Schwarz positive operator `S_{i,j} = X ∘L cfc (ψ ^ 2) |(A ^ j)†| ∘L X†`. -/
+@[nolint defsWithUnderscore]
 noncomputable def mixedSchwarzLeftOp (ψ : ℝ → ℝ) (A X : H →L[ℂ] H) (j : ℕ) : H →L[ℂ] H :=
   X ∘L cfc (fun t ↦ ψ t ^ 2) ((A ^ j)†).modulus ∘L X†
 
@@ -653,6 +665,7 @@ theorem mixedSchwarzLeftOp_apply (ψ : ℝ → ℝ) (A X : H →L[ℂ] H) (j : �
 
 /-- Right mixed-Schwarz positive operator
 `T_{i,j} = (A ^ (m - j) ∘L B)† ∘L cfc (φ ^ 2) |A ^ j| ∘L (A ^ (m - j) ∘L B)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def mixedSchwarzRightOp (φ : ℝ → ℝ) (A B : H →L[ℂ] H) (m j : ℕ) :
     H →L[ℂ] H :=
   ((A ^ (m - j)) ∘L B)† ∘L cfc (fun t ↦ φ t ^ 2) (A ^ j).modulus ∘L ((A ^ (m - j)) ∘L B)
@@ -671,6 +684,7 @@ theorem mixedSchwarzRightOp_apply (φ : ℝ → ℝ) (A B : H →L[ℂ] H) (m j 
   rfl
 
 /-- Power specialization `X ∘L |(A ^ j)†| ^ (2 * rlam) ∘L X†` of `mixedSchwarzLeftOp`. -/
+@[nolint defsWithUnderscore]
 noncomputable def mixedSchwarzPowerLeftOp (rlam : ℝ) (A X : H →L[ℂ] H) (j : ℕ) :
     H →L[ℂ] H :=
   X ∘L (((A ^ j)†).modulus ^ (2 * rlam)) ∘L X†
@@ -687,6 +701,7 @@ theorem mixedSchwarzPowerLeftOp_apply (rlam : ℝ) (A X : H →L[ℂ] H) (j : �
 
 /-- Power specialization `(A ^ (m - j) ∘L B)† ∘L |A ^ j| ^ (2 * (1 - rlam)) ∘L (A ^ (m - j) ∘L B)`
 of `mixedSchwarzRightOp`. -/
+@[nolint defsWithUnderscore]
 noncomputable def mixedSchwarzPowerRightOp (rlam : ℝ) (A B : H →L[ℂ] H) (m j : ℕ) :
     H →L[ℂ] H :=
   ((A ^ (m - j)) ∘L B)† ∘L ((A ^ j).modulus ^ (2 * (1 - rlam))) ∘L ((A ^ (m - j)) ∘L B)
@@ -843,6 +858,7 @@ theorem norm_cfc_comp_apply_sq_eq_re_inner_mixedSchwarzRightOp {φ : ℝ → ℝ
     ← ContinuousLinearMap.adjoint_inner_right, mixedSchwarzRightOp_apply]
 
 /-- Mixed-Schwarz remainder functional `ρ(ξ)` parameterized by operator families `S, T`. -/
+@[nolint defsWithUnderscore]
 noncomputable def mixedSchwarzGap {n : ℕ} (m : ℕ) (p q r : ℝ)
     (S T : Fin n → ℕ → H →L[ℂ] H) (ξ : H) : ℝ :=
   ((n : ℝ) ^ (2 * r - 1) / (m : ℝ)) * ∑ j ∈ Finset.Icc 1 m, ∑ i : Fin n,
@@ -875,6 +891,7 @@ theorem mixedSchwarzGap_nonneg {n : ℕ} (m : ℕ) (p q r : ℝ)
     (Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
 
 /-- Unit-sphere infimum of `mixedSchwarzGap m p q r S T`. -/
+@[nolint defsWithUnderscore]
 noncomputable def mixedSchwarzGapInf {n : ℕ} (m : ℕ) (p q r : ℝ)
     (S T : Fin n → ℕ → H →L[ℂ] H) : ℝ :=
   sInf (mixedSchwarzGap m p q r S T '' Metric.sphere (0 : H) 1)
@@ -919,6 +936,7 @@ theorem mixedSchwarzGap_fin_one (m : ℕ) (p q r : ℝ)
 
 /-- Higher-order mixed-Schwarz remainder functional `ω(ξ)` parameterized by operator families
 `S, T`. -/
+@[nolint defsWithUnderscore]
 noncomputable def higherMixedSchwarzGap {n : ℕ} (m k : ℕ) (p q : ℝ)
     (S T : Fin n → ℕ → H →L[ℂ] H) (ξ : H) : ℝ :=
   ((n : ℝ) ^ (2 * k - 1) / (m : ℝ)) * ∑ j ∈ Finset.Icc 1 m, ∑ i : Fin n,
@@ -951,6 +969,7 @@ theorem higherMixedSchwarzGap_nonneg {n : ℕ} (m k : ℕ) (p q : ℝ)
     (Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
 
 /-- Unit-sphere infimum of `higherMixedSchwarzGap m k p q S T`. -/
+@[nolint defsWithUnderscore]
 noncomputable def higherMixedSchwarzGapInf {n : ℕ} (m k : ℕ) (p q : ℝ)
     (S T : Fin n → ℕ → H →L[ℂ] H) : ℝ :=
   sInf (higherMixedSchwarzGap m k p q S T '' Metric.sphere (0 : H) 1)

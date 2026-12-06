@@ -45,7 +45,7 @@ throughout `arXiv:2302.10496` under standard Lean axioms:
    `powerMomentFormula_two` at `k = 2`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2302_10496
 

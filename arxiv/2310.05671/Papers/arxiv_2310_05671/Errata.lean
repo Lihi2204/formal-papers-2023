@@ -27,69 +27,72 @@ $k$* (`CC23_8.tex`, arXiv:2310.05671, dated 2023-10-09).
 
 ## Main declarations
 
-- **Backward finite differences**: `ProbabilityTheory.rawAlternatingBackwardDiff`,
-  `ProbabilityTheory.rawAlternatingBackwardDiff_def`,
-  `ProbabilityTheory.rawAlternatingBackwardDiff_eq_neg_backwardDiff`,
-  `ProbabilityTheory.rawAlternatingBackwardDiff_two_one_two_eq`,
-  `ProbabilityTheory.rawAlternatingBackwardDiff_two_one_two_lt_zero`,
-  `ProbabilityTheory.rawAlternatingBackwardDiff_two_one_two_ne_diff`,
-  `ProbabilityTheory.poissonOrderBackwardDiff_two_one_two`,
-  `ProbabilityTheory.poissonOrderBackwardDiff_eq_sum_of_le`,
-  `ProbabilityTheory.poissonOrderBackwardDiff_pos_of_le`,
-  `ProbabilityTheory.poissonOrderPMF_backwardDiff_pos_of_le`.
+- **Backward finite differences**: `Papers.arxiv_2310_05671.rawAlternatingBackwardDiff`,
+  `Papers.arxiv_2310_05671.rawAlternatingBackwardDiff_def`,
+  `Papers.arxiv_2310_05671.rawAlternatingBackwardDiff_eq_neg_backwardDiff`,
+  `Papers.arxiv_2310_05671.rawAlternatingBackwardDiff_two_one_two_eq`,
+  `Papers.arxiv_2310_05671.rawAlternatingBackwardDiff_two_one_two_lt_zero`,
+  `Papers.arxiv_2310_05671.rawAlternatingBackwardDiff_two_one_two_ne_diff`,
+  `Papers.arxiv_2310_05671.poissonOrderBackwardDiff_two_one_two`,
+  `Papers.arxiv_2310_05671.poissonOrderBackwardDiff_eq_sum_of_le`,
+  `Papers.arxiv_2310_05671.poissonOrderBackwardDiff_pos_of_le`,
+  `Papers.arxiv_2310_05671.poissonOrderPMF_backwardDiff_pos_of_le`.
 - **Second difference ($k = 3, n = 6$)**:
-  `ProbabilityTheory.poissonOrderScaledPMF_three_second_diff_six_expanded`,
-  `ProbabilityTheory.not_k3_second_diff_seven_twentyfourths`,
-  `ProbabilityTheory.not_k3_second_diff_seven_twentyfourths_of_ne_zero`,
-  `ProbabilityTheory.poissonOrderPMF_three_second_diff_six_one`.
-- **Second-block difference**: `ProbabilityTheory.not_delta1_cubic_term_quartic`,
-  `ProbabilityTheory.poissonOrderScaledPMF_two_four_sub_three_ne_quartic_trunc`,
-  `ProbabilityTheory.poissonOrderScaledPMF_sub_block_two`,
-  `ProbabilityTheory.poissonOrderScaledPMF_add_two_sub_add_one_expansion`,
-  `ProbabilityTheory.poissonOrderPMF_add_two_sub_add_one_expansion`.
-- **Root $\lambda_{3,4}$ ($k = 2$)**: `ProbabilityTheory.k2_adjRoot_pos`,
-  `ProbabilityTheory.k2_adjRoot_cubic_lt_zero`, `ProbabilityTheory.not_k2_adjRoot_cubic_eq_zero`,
-  `ProbabilityTheory.k2_adjRoot_quartic_eq_zero`,
-  `ProbabilityTheory.poissonOrderScaledPMF_two_three_sub_two`,
-  `ProbabilityTheory.poissonOrderScaledPMF_two_four_sub_three`,
-  `ProbabilityTheory.poissonOrderScaledPMF_two_four_sub_three_adjRoot`,
-  `ProbabilityTheory.poissonOrderScaledPMF_two_four_sub_three_eq_zero_iff`,
-  `ProbabilityTheory.exists_pos_poissonOrderMeasure_two_four_eq_three_adjRoot`.
+  `Papers.arxiv_2310_05671.poissonOrderScaledPMF_three_second_diff_six_expanded`,
+  `Papers.arxiv_2310_05671.not_k3_second_diff_seven_twentyfourths`,
+  `Papers.arxiv_2310_05671.not_k3_second_diff_seven_twentyfourths_of_ne_zero`,
+  `Papers.arxiv_2310_05671.poissonOrderPMF_three_second_diff_six_one`.
+- **Second-block difference**: `Papers.arxiv_2310_05671.not_delta1_cubic_term_quartic`,
+  `Papers.arxiv_2310_05671.poissonOrderScaledPMF_two_four_sub_three_ne_quartic_trunc`,
+  `Papers.arxiv_2310_05671.poissonOrderScaledPMF_sub_block_two`,
+  `Papers.arxiv_2310_05671.poissonOrderScaledPMF_add_two_sub_add_one_expansion`,
+  `Papers.arxiv_2310_05671.poissonOrderPMF_add_two_sub_add_one_expansion`.
+- **Root $\lambda_{3,4}$ ($k = 2$)**: `Papers.arxiv_2310_05671.k2_adjRoot_pos`,
+  `Papers.arxiv_2310_05671.k2_adjRoot_cubic_lt_zero`,
+  `Papers.arxiv_2310_05671.not_k2_adjRoot_cubic_eq_zero`,
+  `Papers.arxiv_2310_05671.k2_adjRoot_quartic_eq_zero`,
+  `Papers.arxiv_2310_05671.poissonOrderScaledPMF_two_three_sub_two`,
+  `Papers.arxiv_2310_05671.poissonOrderScaledPMF_two_four_sub_three`,
+  `Papers.arxiv_2310_05671.poissonOrderScaledPMF_two_four_sub_three_adjRoot`,
+  `Papers.arxiv_2310_05671.poissonOrderScaledPMF_two_four_sub_three_eq_zero_iff`,
+  `Papers.arxiv_2310_05671.exists_pos_poissonOrderMeasure_two_four_eq_three_adjRoot`.
 
 ## Source correspondence (`CC23_8.tex`, arXiv:2310.05671)
 
-- `\label{eq:Delta_m_def}`, `\label{prop:monotone_m}`:
-  `ProbabilityTheory.rawAlternatingBackwardDiff`,
-  `ProbabilityTheory.rawAlternatingBackwardDiff_two_one_two_lt_zero`,
-  `ProbabilityTheory.poissonOrderBackwardDiff_eq_sum_of_le`.
-- `\label{sec:block_kp1_2k}`: `ProbabilityTheory.not_k3_second_diff_seven_twentyfourths`,
-  `ProbabilityTheory.not_delta1_cubic_term_quartic`,
-  `ProbabilityTheory.poissonOrderScaledPMF_add_two_sub_add_one_expansion`,
-  `ProbabilityTheory.not_k2_adjRoot_cubic_eq_zero`,
-  `ProbabilityTheory.exists_pos_poissonOrderMeasure_two_four_eq_three_adjRoot`.
+- Eq. (3.2) (`CC23_8.tex:446`) and Proposition 3.1 (`CC23_8.tex:514`):
+  `Papers.arxiv_2310_05671.rawAlternatingBackwardDiff`,
+  `Papers.arxiv_2310_05671.rawAlternatingBackwardDiff_two_one_two_lt_zero`,
+  `Papers.arxiv_2310_05671.poissonOrderBackwardDiff_eq_sum_of_le`.
+- Section 4 (`CC23_8.tex:623, 686, 740`):
+  `Papers.arxiv_2310_05671.not_k3_second_diff_seven_twentyfourths`,
+  `Papers.arxiv_2310_05671.not_delta1_cubic_term_quartic`,
+  `Papers.arxiv_2310_05671.poissonOrderScaledPMF_add_two_sub_add_one_expansion`,
+  `Papers.arxiv_2310_05671.not_k2_adjRoot_cubic_eq_zero`,
+  `Papers.arxiv_2310_05671.exists_pos_poissonOrderMeasure_two_four_eq_three_adjRoot`.
 
 ## Formalization Notes (`CC23_8.tex`, arXiv:2310.05671)
 
-- `\label{eq:Delta_m_def}`, `\label{prop:monotone_m}`: `(-1)^{j-1}` yields
+- Eq. (3.2) and Proposition 3.1 (`CC23_8.tex:446, 514`): `(-1)^{j-1}` yields
   `-poissonOrderBackwardDiff k r m n` (`-1 / 2` at `k = 2, r = 1, m = 1, n = 2`) instead of
-  `(-1)^j` (`1 / 2` in `\label{eq:fd_1_2}`).
-- `\label{sec:block_kp1_2k}` ($k = 3$): `7\lambda^4 / 24` replaces `\lambda^4 / 8`
+  `(-1)^j` (`1 / 2` in eqs. (3.3a)–(3.3b)).
+- Section 4 (`k = 3`, `CC23_8.tex:623`): `7\lambda^4 / 24` replaces `\lambda^4 / 8`
   (`-11 / 720` vs `-131 / 720` at `r = 1`).
-- `\label{sec:block_kp1_2k}` (`p_n - p_{n-1}`): `\lambda^4 / 4!` replaces `\lambda^3 / 3!`
+- Section 4 (`p_n - p_{n-1}`, `CC23_8.tex:686`): `\lambda^4 / 4!` replaces `\lambda^3 / 3!`
   (`-5 / 12` vs `-1 / 6` at `k = 2, n = 4, r = 1`).
-- `\label{sec:block_kp1_2k}` Remark (`k = 2`): `\frac16\lambda^3 + \frac12\lambda^2 - \lambda = 0`
-  (`p_3 - p_2 = 0`, negative at `2(\sqrt{7} - 2)`) replaces
+- Section 4 Remark 4.4 (`k = 2`, `CC23_8.tex:740`):
+  `\frac16\lambda^3 + \frac12\lambda^2 - \lambda = 0` (`p_3 - p_2 = 0`, negative at
+  `2(\sqrt{7} - 2)`) replaces
   `p_4 - p_3 = \frac1{24}\lambda^4 + \frac13\lambda^3 - \frac12\lambda^2 = 0`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
 open MeasureTheory ProbabilityTheory Real
 open scoped BigOperators Nat NNReal
 
-namespace ProbabilityTheory
+namespace Papers.arxiv_2310_05671
 
 private lemma pascal_sub_sum (a n : ℕ) (han : a + 1 ≤ n) (f : ℕ → ℝ) :
     (∑ j ∈ Finset.Icc a n, ((n - a).choose (j - a) : ℝ) * f j) -
@@ -132,11 +135,11 @@ private lemma k2_adjRoot_sq_eq :
 /-! ### Discrepancy 1: alternating sign in backward finite differences -/
 
 /-- Raw alternating backward difference with exponent `(j : ℤ) - 1`. -/
-def rawAlternatingBackwardDiff (k : ℕ) (r : ℝ) (m n : ℕ) : ℝ :=
+@[expose] def rawAlternatingBackwardDiff (k : ℕ) (r : ℝ) (m n : ℕ) : ℝ :=
   ∑ j ∈ Finset.range (m + 1),
     (-1 : ℝ) ^ ((j : ℤ) - 1) * (m.choose j : ℝ) * poissonOrderScaledPMF k r (n - j)
 
-/-- Definitional unfolding of `ProbabilityTheory.rawAlternatingBackwardDiff`. -/
+/-- Definitional unfolding of `Papers.arxiv_2310_05671.rawAlternatingBackwardDiff`. -/
 lemma rawAlternatingBackwardDiff_def (k : ℕ) (r : ℝ) (m n : ℕ) :
     rawAlternatingBackwardDiff k r m n =
       ∑ j ∈ Finset.range (m + 1),
@@ -396,4 +399,4 @@ theorem exists_pos_poissonOrderMeasure_two_four_eq_three_adjRoot :
   refine ⟨r₀, NNReal.coe_pos.mp k2_adjRoot_pos, rfl, ?_, hpmf⟩
   rw [← poissonOrderPMF_def, ← poissonOrderPMF_def]; exact hpmf
 
-end ProbabilityTheory
+end Papers.arxiv_2310_05671

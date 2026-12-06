@@ -95,7 +95,11 @@ section QuadraticApprox
 variable {d n s : ℕ}
 
 /-- Quadratic approximation property of the piecewise-linear model `f(x̄) + Δf(x̄; x - x̄)` on a
-subset `D` contained in a compact convex set `K` (Theorem 1.4). -/
+subset `D` contained in a compact convex set `K` (Theorem 1.4).
+
+Note: requires `2 ≤ d` (sharpening the paper's `d ≥ 1` remark in Definition 1.1, line 397, to
+match Griewank [Gr13, Proposition 1]) because the quadratic remainder bound fails for general
+`C^1` functions; see `theorem14_d_eq_1_counterexample` and `README.md#formalization-notes`. -/
 theorem exists_piecewiseLinear_quadratic_approx (hd : 2 ≤ d) (R : AbsSmoothForm d n s)
     {D K : Set (EuclideanSpace ℝ (Fin n))} (hDK : D ⊆ K) (_hD : IsOpen D)
     (hK : IsCompact K) (_hKconv : Convex ℝ K) :
@@ -105,7 +109,7 @@ theorem exists_piecewiseLinear_quadratic_approx (hd : 2 ≤ d) (R : AbsSmoothFor
   exact ⟨γ, hγ, fun x hx xBar hxBar ↦ hbound x (hDK hx) xBar (hDK hxBar)⟩
 
 /-- Direct specialization of the quadratic piecewise-linear approximation bound to a compact set
-`C`. -/
+`C` (`2 ≤ d`; see `README.md#formalization-notes`). -/
 theorem exists_quadratic_approx_on_compact_convex (hd : 2 ≤ d) (R : AbsSmoothForm d n s)
     {C : Set (EuclideanSpace ℝ (Fin n))} (hC : IsCompact C) :
     ∃ γ > 0, ∀ x ∈ C, ∀ xBar ∈ C,
@@ -122,6 +126,7 @@ variable {d n s : ℕ}
 
 /-- Minimum pointwise generalized Frank-Wolfe gap `\min_{0 ≤ k < t} -Δf(x_k; α_k(v_k - x_k)) / α_k`
 over iterations `0, …, t - 1` (`1 ≤ t`). -/
+@[nolint defsWithUnderscore]
 noncomputable def minGapOverHorizon (R : AbsSmoothForm d n s)
     (α : ℕ → ℝ) (x v : ℕ → EuclideanSpace ℝ (Fin n)) (t : ℕ) (ht : 1 ≤ t) : ℝ :=
   Finset.inf' (Finset.range t) (Finset.nonempty_range_iff.mpr (by omega))
@@ -138,6 +143,7 @@ theorem minGapOverHorizon_def (R : AbsSmoothForm d n s)
 /-- Horizon-`t` (`1 ≤ t`) $\mathcal{O}(1/\sqrt{t})$ generalized Frank-Wolfe gap bound with
 prefactor `C₀`:
 `0 ≤ min_{0 ≤ k < t} gap_k ≤ (1/t) ∑_{k=0}^{t-1} gap_k ≤ C₀ / √t`. -/
+@[nolint defsWithUnderscore]
 noncomputable def HasSqrtHorizonConvergence (R : AbsSmoothForm d n s)
     (α : ℕ → ℝ) (x v : ℕ → EuclideanSpace ℝ (Fin n))
     (C₀ : ℝ) (t : ℕ) (ht : 1 ≤ t) : Prop :=
@@ -572,7 +578,9 @@ theorem openLoop_asfw_convergence_explicit {R : AbsSmoothForm d n s}
 
 /-- Theorem 2.5: open-loop $O(1/\sqrt{t})$ convergence of Algorithm 2 (ASFW) with
 $\alpha_t = 1/\sqrt{1+t}$ for any abs-smooth function (`2 ≤ d`) on a nonempty compact convex set
-`C`. -/
+`C`. Note: `2 ≤ d` is required for invoking Theorem 1.4 (`exists_quadratic_approx_on_compact`);
+`openLoop_asfw_convergence_explicit` holds for arbitrary `d` given `happrox` directly (see
+`README.md#formalization-notes`). -/
 theorem openLoop_asfw_convergence (hd : 2 ≤ d) (R : AbsSmoothForm d n s)
     {C : Set (EuclideanSpace ℝ (Fin n))} (hCne : C.Nonempty) (hCcomp : IsCompact C)
     (hCconv : Convex ℝ C) {D : ℝ} (hD0 : 0 ≤ D) (hD : ∀ u ∈ C, ∀ w ∈ C, ‖u - w‖ ≤ D)
@@ -671,7 +679,8 @@ theorem fixedHorizon_asfw_convergence_explicit {R : AbsSmoothForm d n s}
             field_simp [hsqrt_pos.ne']
 
 /-- Remark 2.6(1): fixed-horizon ASFW with step size `1 / √T` achieves $O(1/\sqrt{T})$ gap
-convergence. -/
+convergence (`2 ≤ d` for Theorem 1.4; `fixedHorizon_asfw_convergence_explicit` holds for arbitrary
+`d` given `happrox`; see `README.md#formalization-notes`). -/
 theorem fixedHorizon_asfw_convergence (hd : 2 ≤ d) (R : AbsSmoothForm d n s)
     {C : Set (EuclideanSpace ℝ (Fin n))} (hCne : C.Nonempty) (hCcomp : IsCompact C)
     (hCconv : Convex ℝ C) {D : ℝ} (hD0 : 0 ≤ D) (hD : ∀ u ∈ C, ∀ w ∈ C, ‖u - w‖ ≤ D) :
@@ -796,7 +805,9 @@ theorem monotone_asfw_step_gap_bounds {R : AbsSmoothForm d n s}
       _ = (R.eval (x t) - R.eval (x t)) / α t + α t * γ * D ^ 2 := by simp
 
 /-- Remark 2.6(2): monotone ASFW with open-loop step sizes `α_t = 1 / √(1 + t)`
-achieves $O(1/\sqrt{t})$ generalized Frank-Wolfe gap convergence. -/
+achieves $O(1/\sqrt{t})$ generalized Frank-Wolfe gap convergence (`2 ≤ d` for Theorem 1.4;
+`monotone_asfw_step_gap_bounds` holds for arbitrary `d` given `happrox`; see
+`README.md#formalization-notes`). -/
 theorem monotone_asfw_convergence (hd : 2 ≤ d) (R : AbsSmoothForm d n s)
     {C : Set (EuclideanSpace ℝ (Fin n))} (hCne : C.Nonempty) (hCcomp : IsCompact C)
     (hCconv : Convex ℝ C) {D : ℝ} (hD0 : 0 ≤ D) (hD : ∀ u ∈ C, ∀ w ∈ C, ‖u - w‖ ≤ D)
@@ -1119,9 +1130,9 @@ theorem shortStep_asfw_convergence_explicit {R : AbsSmoothForm d n s}
             div_le_div_of_nonneg_left (mul_nonneg zero_le_two hΔ₀) hsqrt_pos hsqrt_le
       exact hlin_bound.trans (div_le_div_of_nonneg_right (le_max_right _ _) hsqrt_pos.le)
 
-/-- Remark 2.6(3): short-step ASFW under convex abs-linearizations achieves
-$O(1/\sqrt{t})$ generalized Frank-Wolfe gap convergence. -/
-theorem shortStep_asfw_convergence (hd : 2 ≤ d) (R : AbsSmoothForm d n s)
+/-- Remark 2.6(3): short-step ASFW under convex abs-linearizations (`1 ≤ d`, given quadratic
+remainder bound `happrox`) achieves $O(1/\sqrt{t})$ generalized Frank-Wolfe gap convergence. -/
+theorem shortStep_asfw_convergence (hd : 1 ≤ d) (R : AbsSmoothForm d n s)
     {C : Set (EuclideanSpace ℝ (Fin n))} (hCne : C.Nonempty) (hCcomp : IsCompact C)
     (hCconv : Convex ℝ C) {D : ℝ} (hD0 : 0 ≤ D) (hD : ∀ u ∈ C, ∀ w ∈ C, ‖u - w‖ ≤ D)
     {γ : ℝ} (hγ : 0 < γ)
@@ -1137,8 +1148,7 @@ theorem shortStep_asfw_convergence (hd : 2 ≤ d) (R : AbsSmoothForm d n s)
     ∃ C₀ > 0, ∀ (t : ℕ) (ht : 1 ≤ t),
       0 ≤ minGapOverHorizon R (fun _ ↦ 1) x v t ht ∧
         minGapOverHorizon R (fun _ ↦ 1) x v t ht ≤ C₀ / Real.sqrt (t : ℝ) := by
-  have hd1 : 1 ≤ d := by omega
-  have hRcont : ContinuousOn R.eval C := (R.continuous_eval hd1).continuousOn
+  have hRcont : ContinuousOn R.eval C := (R.continuous_eval hd).continuousOn
   obtain ⟨xStar, _, _, hbound⟩ := shortStep_asfw_convergence_explicit hCne hCcomp hCconv hRcont
     hD0 hD hγ happrox hconv hx0 hsub hα_bounds hα_eq hstep
   let Δ₀ := R.eval (x 0) - R.eval xStar
@@ -1159,7 +1169,13 @@ variable {d n s : ℕ}
 /-- Explicit $\mathcal{O}(1/t)$ objective gap bound
 `R.eval (x t) - R.eval xStar ≤ 4 γ D^2 / (t + 2)` for `t ≥ 1` under open-loop step sizes
 `α_t = 2 / (t + 2)`, convex abs-linearizations, and the star-convexity inequality
-`Δf(x_t; x_* - x_t) ≤ f(x_*) - f(x_t)` (lines 917–922). -/
+`Δf(x_t; x_* - x_t) ≤ f(x_*) - f(x_t)` (Section 2.3, lines 952–956).
+
+Note: `hconv : ∀ t, ConvexOn ℝ Set.univ (R.absLinearize (x t))` is required alongside `hstar`
+because Algorithm 2 minimizes the scaled subproblem `Δf(x_t; α_t (v - x_t))`; without convexity
+(or subhomogeneity) of `Δf(x_t; ·)`, the $\mathcal{O}(1/t)$ bound fails even for 1D $C^\infty$
+abs-smooth objectives (see `starConvex_rate_without_convex_absLinearize_counterexample` and
+`README.md#formalization-notes`). -/
 theorem openLoop_asfw_starConvex_rate_explicit {R : AbsSmoothForm d n s}
     {C : Set (EuclideanSpace ℝ (Fin n))} (hCconv : Convex ℝ C)
     {D : ℝ} (hD0 : 0 ≤ D) (hD : ∀ u ∈ C, ∀ w ∈ C, ‖u - w‖ ≤ D)
@@ -1256,7 +1272,12 @@ theorem openLoop_asfw_starConvex_rate_explicit {R : AbsSmoothForm d n s}
         _ = 4 * γ * D ^ 2 / (s + 3) := by ring
 
 /-- $\mathcal{O}(1/t)$ objective gap convergence for `α_t = 2 / (t + 2)` under convex
-abs-linearizations and the star-convexity inequality (lines 917–922). -/
+abs-linearizations and the star-convexity inequality (Section 2.3, lines 952–956).
+
+Note: requires `2 ≤ d` for Theorem 1.4 (`exists_quadratic_approx_on_compact`) and `hconv` for
+subhomogeneity of the scaled subproblem (see `theorem14_d_eq_1_counterexample`,
+`starConvex_rate_without_convex_absLinearize_counterexample`, and
+`README.md#formalization-notes`). -/
 theorem openLoop_asfw_starConvex_rate (hd : 2 ≤ d) (R : AbsSmoothForm d n s)
     {C : Set (EuclideanSpace ℝ (Fin n))} (hCcomp : IsCompact C) (hCconv : Convex ℝ C)
     {D : ℝ} (hD0 : 0 ≤ D) (hD : ∀ u ∈ C, ∀ w ∈ C, ‖u - w‖ ≤ D)
@@ -1308,7 +1329,8 @@ theorem oneStep_aasm_mem {R : AbsSmoothForm d n s}
 
 /-- Section 3.2: replacing the exact global subproblem solve in Algorithm 2 (ASFW) with a single
 iteration of Algorithm 3 (AASM) with `α_t = 1 / √(1 + t)` still guarantees $O(1/\sqrt{t})$
-convergence to zero of the surrogate quantity `-Δf(x_t; α_t(v_t - x_t)) / α_t`. -/
+convergence to zero of the surrogate quantity `-Δf(x_t; α_t(v_t - x_t)) / α_t` (`2 ≤ d` for
+Theorem 1.4; see `README.md#formalization-notes`). -/
 theorem oneStep_aasm_convergence (hd : 2 ≤ d) (R : AbsSmoothForm d n s)
     {C : Set (EuclideanSpace ℝ (Fin n))} (hCne : C.Nonempty) (hCcomp : IsCompact C)
     (hCconv : Convex ℝ C) {D : ℝ} (hD0 : 0 ≤ D) (hD : ∀ u ∈ C, ∀ w ∈ C, ‖u - w‖ ≤ D)

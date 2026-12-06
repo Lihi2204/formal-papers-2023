@@ -78,33 +78,33 @@ differences is necessary for the radix construction.
 
 ## Source correspondence
 
-Corresponds to Theorem `\label{thm:main3}` and its proof in Section 3 (Matchings) of
-K. Bhowmick, B. Lund, and O. Roche-Newton, *Large convex sets in difference sets*,
-`arXiv:2309.07527`:
+Corresponds to Theorem 1.3 (`main.tex:250-252`) and its proof in Section 3 (Matchings,
+`main.tex:582-870`) of K. Bhowmick, B. Lund, and O. Roche-Newton,
+*Large convex sets in difference sets*, `arXiv:2309.07527`:
 
-* Radix construction `a_j`, `A`, `d_j^{(k)}`, `D_k`, `K(S)` (Section 3):
+* Radix construction `a_j`, `A`, `d_j^{(k)}`, `D_k`, `K(S)` (Section 3, `main.tex:584-605, 699`):
   `Papers.arxiv_2309_07527.radixConvexElem`, `Papers.arxiv_2309_07527.radixConvexSet`,
   `Papers.arxiv_2309_07527.radixConvexDiff`, `Papers.arxiv_2309_07527.radixConvexDiffBlock`,
   `Papers.arxiv_2309_07527.radixConvexIndexSet`,
   `Papers.arxiv_2309_07527.radixConvexElem_succ_sub`,
   `Papers.arxiv_2309_07527.isAddConvex_radixConvexSet`,
   `Papers.arxiv_2309_07527.card_radixConvexSet`, `Papers.arxiv_2309_07527.radixConvexDiff_eq_sum`
-* Equation `\label{basic}`: `Papers.arxiv_2309_07527.radixConvex_geom_sum_le`,
+* Eq. (12) (`main.tex:681-683`): `Papers.arxiv_2309_07527.radixConvex_geom_sum_le`,
   `Papers.arxiv_2309_07527.radixConvex_geom_tail_le`
-* Claim `\label{claim:most21}`: `Papers.arxiv_2309_07527.radixConvex_inter_block_eq_empty_of_lt`,
+* Claim 3.1 (`main.tex:664-666`): `Papers.arxiv_2309_07527.radixConvex_inter_block_eq_empty_of_lt`,
   `Papers.arxiv_2309_07527.radixConvex_at_most_one_multiblock`
-* Claim `\label{claim:weak}`: `Papers.arxiv_2309_07527.radixConvex_isWeaklyAddConvex_indexSet`
-* Claim `\label{claim:most22}`: `Papers.arxiv_2309_07527.radixConvex_card_inter_block_le_two`
-* Equation `\label{Sbound}` (repaired to positive elements):
+* Claim 3.2 (`main.tex:702-704`): `Papers.arxiv_2309_07527.radixConvex_isWeaklyAddConvex_indexSet`
+* Claim 3.3 (`main.tex:779-785`): `Papers.arxiv_2309_07527.radixConvex_card_inter_block_le_two`
+* Eq. (17) (`main.tex:811-813`, repaired to positive elements):
   `Papers.arxiv_2309_07527.radixConvex_card_pos_le_indexSet_add_one`
-* Claim `\label{claim:ap}`: `Papers.arxiv_2309_07527.radixConvex_not_hasFourConsecAP_indexSet`
-* Theorem `\label{thm:main3}` (repaired to positive pair matchings):
+* Claim 3.4 (`main.tex:817-819`): `Papers.arxiv_2309_07527.radixConvex_not_hasFourConsecAP_indexSet`
+* Theorem 1.3 (`main.tex:250-252`, repaired to positive pair matchings):
   `Papers.arxiv_2309_07527.radixConvex_card_posPairMatching_le`,
   `Papers.arxiv_2309_07527.exists_addConvex_posPairMatching_card_le_sqrt`,
   `Papers.arxiv_2309_07527.exists_addConvex_maxPosMatchingConvexCard_le_sqrt`
 -/
 
-@[expose] public section
+public section
 
 open scoped Pointwise
 
@@ -184,10 +184,11 @@ private lemma sum_range_split_at {n p : ℕ} (hp : p < n) (f : ℕ → ℝ) :
 
 /-- The `j`-th element of the radix additively convex set of order `n`, given by
 `∑_{r=0}^{j-1} (j - r) (2n)^{n - r}`. -/
+@[expose]
 noncomputable def radixConvexElem (n j : ℕ) : ℝ :=
   ∑ r ∈ Finset.range j, ((j - r : ℕ) : ℝ) * ((2 * n : ℝ) ^ (n - r))
 
-/-- Definitional equality unfolding `Finset.radixConvexElem`. -/
+/-- Definitional equality unfolding `radixConvexElem`. -/
 theorem radixConvexElem_def (n j : ℕ) :
     radixConvexElem n j = ∑ r ∈ Finset.range j, ((j - r : ℕ) : ℝ) * ((2 * n : ℝ) ^ (n - r)) :=
   rfl
@@ -198,10 +199,11 @@ theorem radixConvexElem_zero (n : ℕ) : radixConvexElem n 0 = 0 := by
 
 /-- The radix additively convex set of cardinality `n` in `ℝ`:
 `{radixConvexElem n j | 1 ≤ j ≤ n}`. -/
+@[expose]
 noncomputable def radixConvexSet (n : ℕ) : Finset ℝ :=
   (Finset.Icc 1 n).image (radixConvexElem n)
 
-/-- Definitional equality unfolding `Finset.radixConvexSet`. -/
+/-- Definitional equality unfolding `radixConvexSet`. -/
 theorem radixConvexSet_def (n : ℕ) :
     radixConvexSet n = (Finset.Icc 1 n).image (radixConvexElem n) := rfl
 
@@ -213,10 +215,11 @@ theorem mem_radixConvexSet_iff {n : ℕ} {x : ℝ} :
 theorem radixConvexSet_zero : radixConvexSet 0 = ∅ := by simp [radixConvexSet_def]
 
 /-- The `k`-step difference `radixConvexElem n (j + k) - radixConvexElem n j`. -/
+@[expose]
 noncomputable def radixConvexDiff (n k j : ℕ) : ℝ :=
   radixConvexElem n (j + k) - radixConvexElem n j
 
-/-- Definitional equality unfolding `Finset.radixConvexDiff`. -/
+/-- Definitional equality unfolding `radixConvexDiff`. -/
 theorem radixConvexDiff_def (n k j : ℕ) :
     radixConvexDiff n k j = radixConvexElem n (j + k) - radixConvexElem n j := rfl
 
@@ -225,10 +228,11 @@ theorem radixConvexDiff_zero (n j : ℕ) : radixConvexDiff n 0 j = 0 := by
   simp [radixConvexDiff_def]
 
 /-- The `k`-th positive difference block `{radixConvexDiff n k j | 1 ≤ j ≤ n - k}`. -/
+@[expose]
 noncomputable def radixConvexDiffBlock (n k : ℕ) : Finset ℝ :=
   (Finset.Icc 1 (n - k)).image (radixConvexDiff n k)
 
-/-- Definitional equality unfolding `Finset.radixConvexDiffBlock`. -/
+/-- Definitional equality unfolding `radixConvexDiffBlock`. -/
 theorem radixConvexDiffBlock_def (n k : ℕ) :
     radixConvexDiffBlock n k = (Finset.Icc 1 (n - k)).image (radixConvexDiff n k) := rfl
 
@@ -238,12 +242,13 @@ theorem mem_radixConvexDiffBlock_iff {n k : ℕ} {x : ℝ} :
   mem_image
 
 /-- The integer indexing set `K(S)` of block indices `k ∈ {1, ..., n - 1}` whose block
-`Finset.radixConvexDiffBlock n k` intersects `S`. -/
+`radixConvexDiffBlock n k` intersects `S`. -/
+@[expose]
 noncomputable def radixConvexIndexSet (n : ℕ) (S : Finset ℝ) : Finset ℤ :=
   ((Finset.Icc 1 (n - 1)).filter (fun k ↦ (S ∩ radixConvexDiffBlock n k).Nonempty)).image
     (fun k : ℕ ↦ (k : ℤ))
 
-/-- Definitional equality unfolding `Finset.radixConvexIndexSet`. -/
+/-- Definitional equality unfolding `radixConvexIndexSet`. -/
 theorem radixConvexIndexSet_def (n : ℕ) (S : Finset ℝ) :
     radixConvexIndexSet n S =
       ((Finset.Icc 1 (n - 1)).filter (fun k ↦ (S ∩ radixConvexDiffBlock n k).Nonempty)).image
@@ -255,7 +260,7 @@ theorem mem_radixConvexIndexSet_iff {n : ℕ} {S : Finset ℝ} {z : ℤ} :
       ∃ k ∈ Finset.Icc 1 (n - 1), (S ∩ radixConvexDiffBlock n k).Nonempty ∧ (k : ℤ) = z := by
   simp only [radixConvexIndexSet_def, mem_image, mem_filter, and_assoc]
 
-/-- Consecutive difference formula for `Finset.radixConvexElem`:
+/-- Consecutive difference formula for `radixConvexElem`:
 `a_{j+1} - a_j = ∑_{r=0}^j (2n)^{n - r}`. -/
 theorem radixConvexElem_succ_sub (n j : ℕ) :
     radixConvexElem n (j + 1) - radixConvexElem n j =
@@ -273,7 +278,7 @@ theorem radixConvexElem_succ_sub (n j : ℕ) :
     rw [← sub_mul, hcoeff, one_mul]
   rw [hsub, show j + 1 - j = 1 by omega]; simp
 
-/-- For `n ≥ 1`, `Finset.radixConvexElem n` is strictly increasing on `ℕ`. -/
+/-- For `n ≥ 1`, `radixConvexElem n` is strictly increasing on `ℕ`. -/
 theorem radixConvexElem_strictMono {n : ℕ} (hn : 1 ≤ n) : StrictMono (radixConvexElem n) := by
   refine strictMono_nat_of_lt_succ fun j ↦ ?_
   have hpos : 0 < radixConvexElem n (j + 1) - radixConvexElem n j := by
@@ -286,7 +291,7 @@ theorem radixConvexElem_strictMono {n : ℕ} (hn : 1 ≤ n) : StrictMono (radixC
     linarith
   linarith
 
-/-- For every `n : ℕ`, `Finset.radixConvexSet n` is additively convex. -/
+/-- For every `n : ℕ`, `radixConvexSet n` is additively convex. -/
 theorem isAddConvex_radixConvexSet (n : ℕ) : (radixConvexSet n).IsAddConvex := by
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · simp
@@ -299,14 +304,14 @@ theorem isAddConvex_radixConvexSet (n : ℕ) : (radixConvexSet n).IsAddConvex :=
       positivity
     linarith
 
-/-- For every `n : ℕ`, `Finset.radixConvexSet n` has cardinality `n`. -/
+/-- For every `n : ℕ`, `radixConvexSet n` has cardinality `n`. -/
 theorem card_radixConvexSet (n : ℕ) : #(radixConvexSet n) = n := by
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · simp
   · rw [radixConvexSet_def, card_image_of_injective _ (radixConvexElem_strictMono hn).injective]
     simp
 
-/-- Coefficient-minimum sum identity for `Finset.radixConvexDiff`:
+/-- Coefficient-minimum sum identity for `radixConvexDiff`:
 `d_j^{(k)} = ∑_{r=0}^{j+k-1} min(k, j + k - r) (2n)^{n - r}`. -/
 theorem radixConvexDiff_eq_sum_min (n k j : ℕ) :
     radixConvexDiff n k j =
@@ -323,7 +328,7 @@ theorem radixConvexDiff_eq_sum_min (n k j : ℕ) :
   · refine sum_congr rfl fun r hr ↦ ?_
     rcases mem_Ico.mp hr with ⟨hjr, _⟩; rw [show min k (j + k - r) = j + k - r by omega]
 
-/-- Expanded two-part formula for `Finset.radixConvexDiff`:
+/-- Expanded two-part formula for `radixConvexDiff`:
 `d_j^{(k)} = k ∑_{r=0}^j (2n)^{n - r} + ∑_{s=1}^{k-1} (k - s) (2n)^{n - (j + s)}`. -/
 theorem radixConvexDiff_eq_sum (n k j : ℕ) :
     radixConvexDiff n k j =
@@ -344,7 +349,7 @@ theorem radixConvexDiff_eq_sum (n k j : ℕ) :
       · intro r hr; rcases mem_Ico.mp hr with ⟨h1, h2⟩
         rw [show min k (j + k - r) = k - (r - j) by omega, show j + (r - j) = r by omega]
 
-/-- Uniform `Finset.range n` representation of `Finset.radixConvexDiff n k j` whenever
+/-- Uniform `Finset.range n` representation of `radixConvexDiff n k j` whenever
 `j + k ≤ n`. -/
 theorem radixConvexDiff_eq_sum_range {n k j : ℕ} (hjk : j + k ≤ n) :
     radixConvexDiff n k j =
@@ -545,7 +550,7 @@ theorem radixConvexDiff_block_diam_le {n k : ℕ} (hk1 : 1 ≤ k) (hkn : k ≤ n
   exact htail_le.trans (radixConvex_tail_mul_lt (n := n) (c := k) (a := 2) (by omega)
     (by omega) (by omega) (by omega)).le
 
-/-- Every element of a valid difference block `Finset.radixConvexDiffBlock n k`
+/-- Every element of a valid difference block `radixConvexDiffBlock n k`
 (`1 ≤ k ≤ n - 1`) is strictly positive. -/
 theorem radixConvexDiffBlock_pos {n k : ℕ} (hk1 : 1 ≤ k) (hkn : k ≤ n - 1) {x : ℝ}
     (hx : x ∈ radixConvexDiffBlock n k) : 0 < x := by
@@ -563,7 +568,7 @@ private lemma radixConvexDiffBlock_lt_of_lt {n k₁ k₂ : ℕ} (hk₁ : 1 ≤ k
     (mem_Icc.mp hj₂).1
   exact lt_of_le_of_lt h1 (lt_of_lt_of_le (radixConvexDiff_lt_of_lt_block hk₁ hlt hk₂) h2)
 
-/-- Distinct blocks `Finset.radixConvexDiffBlock n k₁` and `Finset.radixConvexDiffBlock n k₂`
+/-- Distinct blocks `radixConvexDiffBlock n k₁` and `radixConvexDiffBlock n k₂`
 for `k₁, k₂ ∈ {1, ..., n - 1}` are disjoint. -/
 theorem radixConvexDiffBlock_disjoint {n k₁ k₂ : ℕ} (hk₁ : k₁ ∈ Finset.Icc 1 (n - 1))
     (hk₂ : k₂ ∈ Finset.Icc 1 (n - 1)) (hne : k₁ ≠ k₂) :
@@ -668,7 +673,7 @@ theorem radixConvex_inter_block_eq_empty_of_lt {n k₁ k₂ : ℕ} {S : Finset �
     pow_le_pow_right₀ (by exact_mod_cast (show 1 ≤ 2 * n by omega)) (Nat.sub_le n 1)
   linarith
 
-/-- At most one block `Finset.radixConvexDiffBlock n k` (`1 ≤ k ≤ n - 1`) contains two or more
+/-- At most one block `radixConvexDiffBlock n k` (`1 ≤ k ≤ n - 1`) contains two or more
 elements of an additively convex subset `S ⊆ radixConvexSet n - radixConvexSet n`. -/
 theorem radixConvex_at_most_one_multiblock {n : ℕ} {S : Finset ℝ}
     (hSA : S ⊆ radixConvexSet n - radixConvexSet n) (hS : S.IsAddConvex) :
@@ -743,7 +748,7 @@ private lemma no_mem_between_consec_blocks {n k₁ k₂ : ℕ} {S : Finset ℝ}
         (not_lt.mpr huy.le)
 
 /-- For any additively convex subset `S ⊆ radixConvexSet n - radixConvexSet n`, its block
-indexing set `Finset.radixConvexIndexSet n S` is weakly additively convex. -/
+indexing set `radixConvexIndexSet n S` is weakly additively convex. -/
 theorem radixConvex_isWeaklyAddConvex_indexSet {n : ℕ} {S : Finset ℝ}
     (hSA : S ⊆ radixConvexSet n - radixConvexSet n) (hS : S.IsAddConvex) :
     IsWeaklyAddConvex (radixConvexIndexSet n S) := by
@@ -809,7 +814,7 @@ theorem radixConvex_isWeaklyAddConvex_indexSet {n : ℕ} {S : Finset ℝ}
       _ = (2 * n : ℝ) ^ n := hpow2.symm
   linarith
 
-/-- Every block `Finset.radixConvexDiffBlock n k` (`k ∈ {1, ..., n - 1}`) contains at most two
+/-- Every block `radixConvexDiffBlock n k` (`k ∈ {1, ..., n - 1}`) contains at most two
 elements of any additively convex subset `S ⊆ radixConvexSet n - radixConvexSet n`. -/
 theorem radixConvex_card_inter_block_le_two {n k : ℕ} {S : Finset ℝ}
     (hSA : S ⊆ radixConvexSet n - radixConvexSet n) (hS : S.IsAddConvex)
@@ -1009,8 +1014,8 @@ private lemma radixConvex_ap_step_contra_gt {n k t j₁ j₂ j₃ : ℕ}
     rw [hpre, zero_add, hmid]; linarith
   linarith
 
-/-- If `M` is a pair matching on `Finset.radixConvexSet n` with additively convex restricted
-difference set `matchingDiff M`, then `Finset.radixConvexIndexSet n (matchingDiff M)` contains
+/-- If `M` is a pair matching on `radixConvexSet n` with additively convex restricted
+difference set `matchingDiff M`, then `radixConvexIndexSet n (matchingDiff M)` contains
 no four consecutive terms in arithmetic progression. -/
 theorem radixConvex_not_hasFourConsecAP_indexSet {n : ℕ} {M : Finset (ℝ × ℝ)}
     (hM : IsPairMatching (radixConvexSet n) M) (hS : (matchingDiff M).IsAddConvex) :
@@ -1195,7 +1200,7 @@ private lemma radixConvex_card_filter_pos_le_two_mul_sqrt_add_three {n : ℕ} {M
     rw [hcard_eq]; exact_mod_cast radixConvex_card_pos_le_indexSet_add_one hSA hS
   linarith
 
-/-- For any pair matching `M` on `Finset.radixConvexSet n` with additively convex
+/-- For any pair matching `M` on `radixConvexSet n` with additively convex
 `matchingDiff M`, the number of positive-difference pairs in `M` is at most
 `5 * Real.sqrt n`. -/
 theorem radixConvex_card_filter_pos_le_of_isPairMatching {n : ℕ} {M : Finset (ℝ × ℝ)}
@@ -1210,7 +1215,7 @@ theorem radixConvex_card_filter_pos_le_of_isPairMatching {n : ℕ} {M : Finset (
       Real.le_sqrt_of_sq_le (by exact_mod_cast (show 1 ≤ n by omega))
     linarith
 
-/-- For any positive pair matching `M` on `Finset.radixConvexSet n` with additively convex
+/-- For any positive pair matching `M` on `radixConvexSet n` with additively convex
 `matchingDiff M`, `(#M : ℝ) ≤ 2 * Real.sqrt n + 3`. -/
 theorem radixConvex_card_posPairMatching_le {n : ℕ} {M : Finset (ℝ × ℝ)}
     (hM : IsPosPairMatching (radixConvexSet n) M) (hS : (matchingDiff M).IsAddConvex) :
@@ -1219,7 +1224,7 @@ theorem radixConvex_card_posPairMatching_le {n : ℕ} {M : Finset (ℝ × ℝ)}
   simpa only [hfilt] using
     radixConvex_card_filter_pos_le_two_mul_sqrt_add_three hM.isPairMatching hS
 
-/-- For any positive pair matching `M` on `Finset.radixConvexSet n` with additively convex
+/-- For any positive pair matching `M` on `radixConvexSet n` with additively convex
 `matchingDiff M`, `(#M : ℝ) ≤ 5 * Real.sqrt n`. -/
 theorem radixConvex_card_posPairMatching_le_five_mul_sqrt {n : ℕ} {M : Finset (ℝ × ℝ)}
     (hM : IsPosPairMatching (radixConvexSet n) M) (hS : (matchingDiff M).IsAddConvex) :
@@ -1237,7 +1242,7 @@ theorem exists_addConvex_posPairMatching_card_le_sqrt :
   ⟨5, by norm_num, fun n ↦ ⟨radixConvexSet n, isAddConvex_radixConvexSet n, card_radixConvexSet n,
     fun _ hM hS ↦ radixConvex_card_posPairMatching_le_five_mul_sqrt hM hS⟩⟩
 
-/-- Extremal-quantity form of `Finset.exists_addConvex_posPairMatching_card_le_sqrt`:
+/-- Extremal-quantity form of `exists_addConvex_posPairMatching_card_le_sqrt`:
 there exists `C > 0` such that for every `n : ℕ`, there is an additively convex set `A ⊆ ℝ` of
 cardinality `n` satisfying `(maxPosMatchingConvexCard A : ℝ) ≤ C * Real.sqrt n`. -/
 theorem exists_addConvex_maxPosMatchingConvexCard_le_sqrt :
@@ -1302,7 +1307,7 @@ theorem radixConvex_sbound_counterexample {n : ℕ} (hn : 3 ≤ n) :
   have hKcard : #(radixConvexIndexSet n S) = 0 := by rw [hKempty]; simp
   exact ⟨hSA, hSconv, hScard, hKcard, by omega⟩
 
-/-- Counterexample showing that signed pair matchings on `Finset.radixConvexSet n` can attain
+/-- Counterexample showing that signed pair matchings on `radixConvexSet n` can attain
 linear size `n / 2` with additively convex `matchingDiff M`: pairing consecutive elements
 `(a_{2r+1}, a_{2r+2})` for `0 ≤ r < n / 2` yields negative differences `-d_{2r+1}^{(1)}` whose
 sorted consecutive gaps strictly increase. -/
@@ -1381,7 +1386,7 @@ theorem radixConvex_signed_matching_counterexample (n : ℕ) :
     exact ⟨hM, hMcard, hMconv⟩
 
 /-- No `O(√n)` upper bound holds for arbitrary signed pair matchings on
-`Finset.radixConvexSet n` with additively convex `matchingDiff M`. -/
+`radixConvexSet n` with additively convex `matchingDiff M`. -/
 theorem not_radixConvex_signed_matching_sqrt_bound :
     ¬ ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, ∀ M : Finset (ℝ × ℝ),
       IsPairMatching (radixConvexSet n) M → (matchingDiff M).IsAddConvex →

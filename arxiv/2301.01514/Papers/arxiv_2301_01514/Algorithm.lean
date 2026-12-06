@@ -11,11 +11,11 @@ module
    original authors is implied. See README.md.
 -/
 
-public import PaperLib.Optimization.GameTheory.VariationalInequality
 public import PaperLib.Optimization.VariationalAnalysis.OMinimalKL
 public import Papers.arxiv_2301_01514.Convolution
 public import Papers.arxiv_2301_01514.SpoqPenalty
 
+import PaperLib.Optimization.GameTheory.VariationalInequality
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.InnerProductSpace.Calculus
 
@@ -54,6 +54,7 @@ Noise, Trend and Sparse Spikes* (`arXiv:2301.01514v1`).
 * `Papers.arxiv_2301_01514.IsTRBCVMFBSeq`, `Papers.arxiv_2301_01514.exists_tr_bc_vmfb_seq`,
   `Papers.arxiv_2301_01514.loewner_lower_and_lipConst2_ge`,
   `Papers.arxiv_2301_01514.loewner_and_lipConst2_bounds_of_bdd`,
+  `Papers.arxiv_2301_01514.counterexample_unguarded_lipConst2_zero`,
   `Papers.arxiv_2301_01514.sufficient_decrease_signal`,
   `Papers.arxiv_2301_01514.sufficient_decrease_kernel`,
   `Papers.arxiv_2301_01514.sufficient_decrease_step`: TR-BC-VMFB sequence specification,
@@ -64,26 +65,28 @@ Noise, Trend and Sparse Spikes* (`arXiv:2301.01514v1`).
 Anchored to `main.tex` (`arXiv:2301.01514v1`) and
 `supplementary_final.tex`:
 
-* `main.tex`, Section `\label{Sec_Problem}`, Eq. (5) & Section
-  `\label{Sec_Algorithm}`, Eqs. (10)–(12): `smoothObj`, `grad1SmoothObj`, `indicatorObj`,
-  `totalObj`,
+* `main.tex`, Section II-A, Eq. (5) (`main.tex:202–205`) & Section III-A, Eqs. (10)–(12)
+  (`main.tex:241–256`): `smoothObj`, `grad1SmoothObj`, `indicatorObj`, `totalObj`,
   `zero_mem_limitingSubdiff_totalObj_iff`.
-* `main.tex`, Section `\label{Sec_Algorithm}`, Algorithm 1, Eq. (16), Eq. (17), Eq. (19):
-  `trRadius`, `IsSignalSubproblemSol`, `IsKernelSubproblemSol`, `IsTRBCVMFBSeq`.
-* `main.tex`, Section `\label{Sec_Algorithm}`, Theorem 1 (`\label{prop:conv_BD}`, KL hypothesis):
+* `main.tex`, Section III-B, Algorithm 1 (`main.tex:262–288`), Eq. (16) (`main.tex:314–322`),
+  Eq. (17) (`main.tex:324–331`), Eq. (19) (`main.tex:341–348`): `trRadius`,
+  `IsSignalSubproblemSol`, `IsKernelSubproblemSol`, `IsTRBCVMFBSeq`.
+* `main.tex`, Section III-C, Theorem 1 (`main.tex:358–361`, KL hypothesis):
   `isSubdiffKLFun_totalObj`.
-* `supplementary_final.tex`, Lemma 1 (`\label{lem:1}`, Eq. (A1)) & Lemma 2 (`\label{prop:descent}`,
-  Eqs. (A2)–(A3)): `loewner_and_lipConst2_bounds_of_bdd`, `sufficient_decrease_signal`,
+* `supplementary_final.tex`, Lemma 1 (`supplementary_final.tex:131–143`, Eq. (A1)) & Lemma 2
+  (`supplementary_final.tex:146–157`, Eqs. (A2)–(A3)): `loewner_and_lipConst2_bounds_of_bdd`,
+  `counterexample_unguarded_lipConst2_zero`, `sufficient_decrease_signal`,
   `sufficient_decrease_kernel`, `sufficient_decrease_step`.
 
 ## Formalization Notes
 
 * Uses the repaired normalized initial trust-region radius
-  $\rho_{k,1} = (\sum_{n=1}^N |s_{n,k}|^q)^{1/q}$ in `trRadius`
-  (see `README.md#formalization-notes`).
+  $\rho_{k,1} = (\sum_{n=1}^N |s_{n,k}|^q)^{1/q}$ in `trRadius` and safeguarded Lipschitz
+  constants `lipConst1`/`lipConst2` with $\Lambda_{\min} > 0$
+  (`counterexample_unguarded_lipConst2_zero`; see `README.md#formalization-notes`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -110,7 +113,7 @@ theorem smoothObj_def {N L : ℕ}
     (y : EuclideanSpace ℝ (Fin N)) (lam p q α β η : ℝ)
     (s : EuclideanSpace ℝ (Fin N)) (π : EuclideanSpace ℝ (Fin L)) :
     smoothObj H y lam p q α β η s π =
-      dataFidelity H y s π + lam * spoqPenalty p q α β η s := rfl
+      dataFidelity H y s π + lam * spoqPenalty p q α β η s := by rfl
 
 /-- Partial gradient $\nabla_1 f(\bm{s}, \bm{\pi}) = \nabla_1 \rho(\bm{s}, \bm{\pi}) +
 \lambda \nabla \Psi(\bm{s})$ of `smoothObj` with respect to the signal $\bm{s}$. -/
@@ -127,7 +130,7 @@ theorem grad1SmoothObj_def {N L : ℕ}
     (y : EuclideanSpace ℝ (Fin N)) (lam p q α β η : ℝ)
     (s : EuclideanSpace ℝ (Fin N)) (π : EuclideanSpace ℝ (Fin L)) :
     grad1SmoothObj H y lam p q α β η s π =
-      grad1DataFidelity H y s π + lam • gradSpoqPenalty p q α β η s := rfl
+      grad1DataFidelity H y s π + lam • gradSpoqPenalty p q α β η s := by rfl
 
 /-- Joint continuous linear Fréchet derivative of `(s, π) ↦ smoothObj H y lam p q α β η s π`. -/
 def fderivSmoothObj {N L : ℕ}
@@ -139,6 +142,18 @@ def fderivSmoothObj {N L : ℕ}
       (ContinuousLinearMap.fst ℝ (EuclideanSpace ℝ (Fin N)) (EuclideanSpace ℝ (Fin L))) +
     (innerSL ℝ (grad2DataFidelity H y s π)).comp
       (ContinuousLinearMap.snd ℝ (EuclideanSpace ℝ (Fin N)) (EuclideanSpace ℝ (Fin L)))
+
+/-- Definitional unfolding of `fderivSmoothObj`. -/
+theorem fderivSmoothObj_def {N L : ℕ}
+    (H : EuclideanSpace ℝ (Fin N) →L[ℝ] EuclideanSpace ℝ (Fin N))
+    (y : EuclideanSpace ℝ (Fin N)) (lam p q α β η : ℝ)
+    (s : EuclideanSpace ℝ (Fin N)) (π : EuclideanSpace ℝ (Fin L)) :
+    fderivSmoothObj H y lam p q α β η s π =
+      (innerSL ℝ (grad1SmoothObj H y lam p q α β η s π)).comp
+          (ContinuousLinearMap.fst ℝ (EuclideanSpace ℝ (Fin N)) (EuclideanSpace ℝ (Fin L))) +
+        (innerSL ℝ (grad2DataFidelity H y s π)).comp
+          (ContinuousLinearMap.snd ℝ (EuclideanSpace ℝ (Fin N)) (EuclideanSpace ℝ (Fin L))) := by
+  rfl
 
 /-- Partial gradient `HasGradientAt` of `s ↦ smoothObj H y lam p q α β η s π`. -/
 theorem hasGradientAt_smoothObj_fst {N L : ℕ}
@@ -208,7 +223,7 @@ theorem indicatorObj_def {N L : ℕ}
     (C₁ : Set (EuclideanSpace ℝ (Fin N))) (C₂ : Set (EuclideanSpace ℝ (Fin L)))
     (s : EuclideanSpace ℝ (Fin N)) (π : EuclideanSpace ℝ (Fin L)) :
     indicatorObj C₁ C₂ s π =
-      VariationalAnalysis.charIndicator C₁ s + VariationalAnalysis.charIndicator C₂ π := rfl
+      VariationalAnalysis.charIndicator C₁ s + VariationalAnalysis.charIndicator C₂ π := by rfl
 
 /-- `indicatorObj C₁ C₂ s π` coincides with the characteristic indicator of `C₁ ×ˢ C₂`. -/
 theorem indicatorObj_eq_charIndicator_prod {N L : ℕ}
@@ -243,7 +258,7 @@ theorem totalObj_def {N L : ℕ}
     (C₁ : Set (EuclideanSpace ℝ (Fin N))) (C₂ : Set (EuclideanSpace ℝ (Fin L)))
     (z : EuclideanSpace ℝ (Fin N) × EuclideanSpace ℝ (Fin L)) :
     totalObj H y lam p q α β η C₁ C₂ z =
-      (smoothObj H y lam p q α β η z.1 z.2 : EReal) + indicatorObj C₁ C₂ z.1 z.2 := rfl
+      (smoothObj H y lam p q α β η z.1 z.2 : EReal) + indicatorObj C₁ C₂ z.1 z.2 := by rfl
 
 /-- `totalObj` never takes the value `⊥`. -/
 theorem totalObj_ne_bot {N L : ℕ}
@@ -486,7 +501,8 @@ theorem isDefinableFun_spoqPenalty_anExp {N : ℕ} {p q α β η : ℝ}
       (fun x : Fin N → ℝ ↦
         ellPAlphaPow p α ((WithLp.equiv 2 (Fin N → ℝ)).symm x) + β ^ p) :=
     ((isDefinableFun_finset_sum hU Finset.univ fun n _ ↦ hp_term n).add
-      (Real.OMinimalStructure.IsDefinableFun.const hU (β ^ p))).congr (fun _ _ ↦ rfl)
+      (Real.OMinimalStructure.IsDefinableFun.const hU (β ^ p))).congr
+        (fun x _ ↦ by rw [ellPAlphaPow_def]; rfl)
   have hlog_p : D.IsDefinableFun Set.univ
       (fun x : Fin N → ℝ ↦
         (1 / p) * Real.log (ellPAlphaPow p α ((WithLp.equiv 2 (Fin N → ℝ)).symm x) + β ^ p)) :=
@@ -503,7 +519,8 @@ theorem isDefinableFun_spoqPenalty_anExp {N : ℕ} {p q α β η : ℝ}
   have hDq_inner : D.IsDefinableFun Set.univ
       (fun x : Fin N → ℝ ↦ ellQEtaPow q η ((WithLp.equiv 2 (Fin N → ℝ)).symm x)) :=
     ((Real.OMinimalStructure.IsDefinableFun.const hU (η ^ q)).add
-      (isDefinableFun_finset_sum hU Finset.univ fun n _ ↦ hq_term n)).congr (fun _ _ ↦ rfl)
+      (isDefinableFun_finset_sum hU Finset.univ fun n _ ↦ hq_term n)).congr
+        (fun x _ ↦ by rw [ellQEtaPow_def]; rfl)
   have hlog_q : D.IsDefinableFun Set.univ
       (fun x : Fin N → ℝ ↦
         (1 / q) * Real.log (ellQEtaPow q η ((WithLp.equiv 2 (Fin N → ℝ)).symm x))) :=
@@ -538,9 +555,11 @@ theorem isDefinableEReal_totalObj_anExp {N L : ℕ}
       (isDefinableFun_spoqPenalty_anExp hp hα hβ hη)
   have hspoq : VariationalAnalysis.IsDefinableEReal D
       (fun z : Fin (N + L) → ℝ ↦
-        (lam * spoqPenalty p q α β η (prodLpEquiv N L z).1 : EReal)) :=
-    VariationalAnalysis.isDefinableEReal_preimage_coord
-      (VariationalAnalysis.isDefinableEReal_coe hspoq_x) (Fin.castAdd L)
+        (lam * spoqPenalty p q α β η (prodLpEquiv N L z).1 : EReal)) := by
+    convert VariationalAnalysis.isDefinableEReal_preimage_coord
+      (VariationalAnalysis.isDefinableEReal_coe hspoq_x) (Fin.castAdd L) using 1
+    ext z
+    simp [prodLpEquiv_fst, Function.comp_def]
   have hC₁_def : D.IsDefinable ((WithLp.equiv 2 (Fin N → ℝ)) '' C₁) :=
     VariationalAnalysis.isDefinable_of_isSemialgebraic D hC₁_sa
   have hC₂_def : D.IsDefinable ((WithLp.equiv 2 (Fin L → ℝ)) '' C₂) :=
@@ -551,12 +570,16 @@ theorem isDefinableEReal_totalObj_anExp {N L : ℕ}
       (hC₂_def.preimage_coord (Fin.natAdd N))).of_eq (Set.ext fun z ↦ ?_)
     simp only [Set.mem_inter_iff, Set.mem_ofPred_eq, Set.mem_image, Set.mem_prod]
     refine ⟨fun ⟨⟨s, hs, hseq⟩, ⟨π, hπ, hπeq⟩⟩ ↦ ⟨?_, ?_⟩,
-      fun ⟨hs, hπ⟩ ↦ ⟨⟨(prodLpEquiv N L z).1, hs, rfl⟩, ⟨(prodLpEquiv N L z).2, hπ, rfl⟩⟩⟩
+      fun ⟨hs, hπ⟩ ↦
+        ⟨⟨(prodLpEquiv N L z).1, hs, by simp [prodLpEquiv_fst, Function.comp_def]⟩,
+         ⟨(prodLpEquiv N L z).2, hπ, by simp [prodLpEquiv_snd, Function.comp_def]⟩⟩⟩
     · have : (prodLpEquiv N L z).1 = s :=
-        (WithLp.equiv 2 (Fin N → ℝ)).injective (hseq.symm)
+        (WithLp.equiv 2 (Fin N → ℝ)).injective
+          (by rw [prodLpEquiv_fst, (WithLp.equiv 2 (Fin N → ℝ)).apply_symm_apply]; exact hseq.symm)
       rwa [this]
     · have : (prodLpEquiv N L z).2 = π :=
-        (WithLp.equiv 2 (Fin L → ℝ)).injective (hπeq.symm)
+        (WithLp.equiv 2 (Fin L → ℝ)).injective
+          (by rw [prodLpEquiv_snd, (WithLp.equiv 2 (Fin L → ℝ)).apply_symm_apply]; exact hπeq.symm)
       rwa [this]
   have hind : VariationalAnalysis.IsDefinableEReal D
       (fun z : Fin (N + L) → ℝ ↦
@@ -601,6 +624,12 @@ $\rho_{k,i} = 0$ for $i \ge I_{\max}$. -/
 def trRadius {N : ℕ} (I_max : ℕ) (θ q : ℝ) (sk : EuclideanSpace ℝ (Fin N)) (i : ℕ) : ℝ :=
   if I_max ≤ i then 0
   else θ ^ (i - 1) * (∑ n : Fin N, |sk n| ^ q) ^ (1 / q)
+
+/-- Definitional unfolding of `trRadius`. -/
+theorem trRadius_def {N : ℕ} (I_max : ℕ) (θ q : ℝ) (sk : EuclideanSpace ℝ (Fin N)) (i : ℕ) :
+    trRadius I_max θ q sk i =
+      if I_max ≤ i then 0
+      else θ ^ (i - 1) * (∑ n : Fin N, |sk n| ^ q) ^ (1 / q) := by rfl
 
 /-- Nonnegativity of `trRadius` when `0 ≤ θ`. -/
 theorem trRadius_nonneg {N : ℕ} (I_max : ℕ) {θ : ℝ} (hθ : 0 ≤ θ) (q : ℝ)
@@ -703,10 +732,10 @@ theorem isSignalSubproblemSol_def {N L : ℕ}
         ∃ r₁ : EuclideanSpace ℝ (Fin N),
           innerSL ℝ r₁ ∈ VariationalAnalysis.limitingNormalCone C₁ s' ∧
             ‖grad1SmoothObj H y lam p q α β η sk πk + r₁‖ ≤
-              κ₁ * mmNorm Λ₁ lam p q α β η ρ sk (s' - sk)) := rfl
+              κ₁ * mmNorm Λ₁ lam p q α β η ρ sk (s' - sk)) := by rfl
 
 /-- Characterization equivalence for `IsSignalSubproblemSol`. -/
-@[simp, grind =]
+@[grind =]
 theorem isSignalSubproblemSol_iff {N L : ℕ}
     {H : EuclideanSpace ℝ (Fin N) →L[ℝ] EuclideanSpace ℝ (Fin N)}
     {y : EuclideanSpace ℝ (Fin N)} {lam p q α β η Λ₁ ρ γ_s κ₁ : ℝ}
@@ -720,7 +749,7 @@ theorem isSignalSubproblemSol_iff {N L : ℕ}
         ∃ r₁ : EuclideanSpace ℝ (Fin N),
           innerSL ℝ r₁ ∈ VariationalAnalysis.limitingNormalCone C₁ s' ∧
             ‖grad1SmoothObj H y lam p q α β η sk πk + r₁‖ ≤
-              κ₁ * mmNorm Λ₁ lam p q α β η ρ sk (s' - sk) := Iff.rfl
+              κ₁ * mmNorm Λ₁ lam p q α β η ρ sk (s' - sk) := by exact Iff.rfl
 
 /-- Inexact first-order optimality conditions (`main.tex` Eq. (19)) for the kernel subproblem at
 updated signal `s_next` and current kernel `πk` with Lipschitz constant `Λ₂`, step size `γ_π`, and
@@ -751,10 +780,10 @@ theorem isKernelSubproblemSol_def {N L : ℕ}
           γ_π⁻¹ * Λ₂ * ‖π' - πk‖ ^ 2 ≤ 0 ∧
         ∃ r₂ : EuclideanSpace ℝ (Fin L),
           innerSL ℝ r₂ ∈ VariationalAnalysis.limitingNormalCone C₂ π' ∧
-            ‖grad2DataFidelity H y s_next πk + r₂‖ ≤ κ₂ * Real.sqrt Λ₂ * ‖π' - πk‖) := rfl
+            ‖grad2DataFidelity H y s_next πk + r₂‖ ≤ κ₂ * Real.sqrt Λ₂ * ‖π' - πk‖) := by rfl
 
 /-- Characterization equivalence for `IsKernelSubproblemSol`. -/
-@[simp, grind =]
+@[grind =]
 theorem isKernelSubproblemSol_iff {N L : ℕ}
     {H : EuclideanSpace ℝ (Fin N) →L[ℝ] EuclideanSpace ℝ (Fin N)}
     {y : EuclideanSpace ℝ (Fin N)} {Λ₂ γ_π κ₂ : ℝ}
@@ -767,7 +796,8 @@ theorem isKernelSubproblemSol_iff {N L : ℕ}
           γ_π⁻¹ * Λ₂ * ‖π' - πk‖ ^ 2 ≤ 0 ∧
         ∃ r₂ : EuclideanSpace ℝ (Fin L),
           innerSL ℝ r₂ ∈ VariationalAnalysis.limitingNormalCone C₂ π' ∧
-            ‖grad2DataFidelity H y s_next πk + r₂‖ ≤ κ₂ * Real.sqrt Λ₂ * ‖π' - πk‖ := Iff.rfl
+            ‖grad2DataFidelity H y s_next πk + r₂‖ ≤ κ₂ * Real.sqrt Λ₂ * ‖π' - πk‖ := by
+  exact Iff.rfl
 
 /-- Any point `s' ∈ C₁` satisfying the `mmMetricOp`-weighted variational inequality
 `inner ℝ (sk - s') (mmMetricOp ... sk (z - s')) - γ_s * inner ℝ grad1 (z - s') ≤ 0` for all
@@ -1068,10 +1098,10 @@ theorem isTRBCVMFBSeq_def {N L : ℕ}
             IsSignalSubproblemSol H y lam p q α β η
               (lipConst1 Λ_min H (π k)) ρ (γ_s k) κ₁ C₁ (s k) (π k) (s (k + 1))) ∧
           IsKernelSubproblemSol H y (lipConst2 L Λ_min H (s (k + 1)))
-            (γ_π k) κ₂ C₂ (s (k + 1)) (π k) (π (k + 1))) := rfl
+            (γ_π k) κ₂ C₂ (s (k + 1)) (π k) (π (k + 1))) := by rfl
 
 /-- Characterization equivalence for `IsTRBCVMFBSeq`. -/
-@[simp, grind =]
+@[grind =]
 theorem isTRBCVMFBSeq_iff {N L : ℕ}
     {H : EuclideanSpace ℝ (Fin N) →L[ℝ] EuclideanSpace ℝ (Fin N)}
     {y : EuclideanSpace ℝ (Fin N)}
@@ -1088,7 +1118,7 @@ theorem isTRBCVMFBSeq_iff {N L : ℕ}
             IsSignalSubproblemSol H y lam p q α β η
               (lipConst1 Λ_min H (π k)) ρ (γ_s k) κ₁ C₁ (s k) (π k) (s (k + 1))) ∧
           IsKernelSubproblemSol H y (lipConst2 L Λ_min H (s (k + 1)))
-            (γ_π k) κ₂ C₂ (s (k + 1)) (π k) (π (k + 1)) := Iff.rfl
+            (γ_π k) κ₂ C₂ (s (k + 1)) (π k) (π (k + 1)) := by exact Iff.rfl
 
 /-- Every iterate generated by `IsTRBCVMFBSeq` remains feasible in `C₁ × C₂`. -/
 theorem IsTRBCVMFBSeq.mem_feasible {N L : ℕ}
@@ -1276,6 +1306,21 @@ theorem loewner_and_lipConst2_bounds_of_bdd {N L : ℕ}
     hloew.2.trans (mul_le_mul_of_nonneg_right hupper_coeff (sq_nonneg ‖z‖)),
     le_lipConst2 L Λ_min H (s k),
     (hΛ₂_le (s k) (Set.mem_range_self k)).trans (le_max_left Λ₂_max (Λ₁_max + c_spoq))⟩
+
+/-- Unguarded lower Lipschitz constant (`Λ_min = 0`) vanishes on `0 ∈ [0, 100]¹`, violating
+the positive uniform lower bound `0 < lam_lo ≤ Λ₂(s_k)` of `supplementary_final.tex` Lemma 1
+(`line 136`, Eq. (A1)). -/
+theorem counterexample_unguarded_lipConst2_zero :
+    let H := ContinuousLinearMap.id ℝ (EuclideanSpace ℝ (Fin 1))
+    let s₀ : EuclideanSpace ℝ (Fin 1) := 0
+    (∀ n : Fin 1, 0 ≤ s₀ n ∧ s₀ n ≤ 100) ∧ lipConst2 1 0 H s₀ = 0 ∧
+      ¬ ∃ lam_lo : ℝ, 0 < lam_lo ∧ lam_lo ≤ lipConst2 1 0 H s₀ := by
+  have hs₀ : ∀ n : Fin 1, 0 ≤ (0 : EuclideanSpace ℝ (Fin 1)) n ∧
+      (0 : EuclideanSpace ℝ (Fin 1)) n ≤ 100 := fun _ ↦ ⟨le_rfl, by norm_num⟩
+  have hlip0 : lipConst2 1 0 (ContinuousLinearMap.id ℝ (EuclideanSpace ℝ (Fin 1))) 0 = 0 := by
+    rw [lipConst2_def, convKernelOp_zero, ContinuousLinearMap.comp_zero, norm_zero]; norm_num
+  refine ⟨hs₀, hlip0, fun ⟨_, hpos, hle⟩ ↦ ?_⟩
+  rw [hlip0] at hle; linarith
 
 /-- **Lemma 2, signal step** (`supplementary_final.tex`, Eq. (A2)):
 any trust-region signal iterate `s'` satisfying `IsSignalSubproblemSol` and

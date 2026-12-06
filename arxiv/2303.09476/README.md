@@ -66,7 +66,7 @@ All references below are to the compiled LaTeX source `main.tex`
 
 ### 2. Block-Solution Multiplicity and Block-Size Indexing (`main.tex:648, 653, 656, 670, 887`)
 
-- **Compiled claim**: `\eqref{Total Received Power Block Solution}` (`main.tex:653`) rewrites the
+- **Compiled claim**: The block-solution received power display (`main.tex:652-654`) rewrites the
   received power as a double sum over $V = M / N_{\mathrm{blk}}$ and $W = N / N_{\mathrm{blk}}$
   block indices without an explicit block-size factor; `main.tex:648` refers to $N_{\mathrm{blk}}$
   as the number of blocks whereas `main.tex:656` and `main.tex:887` compute $V = M / N_{\mathrm{blk}}$
@@ -81,19 +81,20 @@ All references below are to the compiled LaTeX source `main.tex`
 ### 3. Minor Notational and Display Discrepancies
 
 - **Displayed binary matrix (`main.tex:562-568`)**: The display prints a block-identity form
-  $[I \mid I]$ rather than the $(M \times N) \times (M + N)$ bipartite incidence matrix matching
-  `\eqref{Matrix_Phases}` (`main.tex:544-600`). Formalized directly from `\eqref{Solve_for_Phases}`
-  and `\eqref{Matrix_Phases}` as `Papers.arxiv_2303_09476.phaseSystemMatrix`.
+  $[I \mid I]$ rather than the $(M \times N) \times (M + N)$ bipartite incidence matrix matching the
+  phase-alignment system (`main.tex:538-600`). Formalized directly from the phase-alignment
+  equations (`main.tex:538-548`) as `Papers.arxiv_2303_09476.phaseSystemMatrix`.
 - **SINR denominator (`main.tex:468`)**: The interference sum in eq. `(16)` prints
-  $P^k_{Rx}$ rather than $P^i_{Rx}$; the authors correct this in eq. `(23)` (`main.tex:519`,
-  `\eqref{eq:Signal to Noise Ratio}`).
-- **Link phase sign in `\eqref{Matrix_Phases}` (`main.tex:545-547, 587-599`)**: The RHS displays
-  $+\Omega_{3,n}$ whereas `\eqref{Solve_for_Phases}` (`main.tex:539`) has $+\Omega_3$ on the LHS
+  $P^k_{Rx}$ rather than $P^i_{Rx}$; the authors correct this in eq. `(23)` (`main.tex:519`).
+- **Link phase sign in RHS display (`main.tex:545-547, 587-599`)**: The RHS displays
+  $+\Omega_{3,n}$ whereas the phase-alignment equation (`main.tex:539`) has $+\Omega_3$ on the LHS
   (i.e., $-\Omega_3$ on the RHS).
 - **Antenna pattern square (`main.tex:353` vs. `main.tex:362`)**: Eq. `(7)` omits the square on
   $J_1(\cdot)/\sin(o)$ needed to match the squared boresight peak gain in eq. `(8)` (the limit as
   $o \to 0$ of eq. `(7)` as written is $2 e_\varkappa \pi D_\varkappa / \lambda$ rather than
-  $e_\varkappa (\pi D_\varkappa / \lambda)^2$).
+  $e_\varkappa (\pi D_\varkappa / \lambda)^2$). Both `Papers.arxiv_2303_09476.parabolicAntennaGain`
+  (literal off-boresight expression) and `Papers.arxiv_2303_09476.parabolicAntennaGainSq`
+  (repaired squared pattern) are formalized.
 - **Spatial correlation exponent (`main.tex:332`)**: Eq. `(6)` prints
   $\rho^{|m-n|} e^{|m-n|\theta_{i,2}}$ without the imaginary unit $j$; both
   `Papers.arxiv_2303_09476.expSpatialCorrMatrix` and

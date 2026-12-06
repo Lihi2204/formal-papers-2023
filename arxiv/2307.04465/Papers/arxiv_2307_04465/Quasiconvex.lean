@@ -73,25 +73,24 @@ Formalization of Section 4 of Andrei Comăneci,
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2307.04465v1`, Section 4
-`\label{sec:tropQuasiconv}`, lines 649–814):
-* Definition 13 (`\label{def:tropqconvfunc}`, lines 663–669): `Papers.arxiv_2307_04465.canonLift`,
+Anchored to `main.tex` (`arXiv:2307.04465v1`, Section 4, lines 649–814):
+* Definition 13 (lines 663–669): `Papers.arxiv_2307_04465.canonLift`,
   `Papers.arxiv_2307_04465.IsTriangStarQuasiconvex`,
   `Papers.arxiv_2307_04465.IsStrictTriangStarQuasiconvex`.
-* Example 14 (`\label{eg:tropicalLp}`, lines 674–698): simplex, `asymDist`, `lpGauge`, and
+* Example 14 (lines 674–698): simplex, `asymDist`, `lpGauge`, and
   `symmDist` `△`-star-quasiconvexity theorems and the $p = \infty$ counterexample.
-* Remark 15 and Lemma 16 (`\label{lem:extension}`, lines 700–725): monotone, strictly monotone,
+* Remark 15 and Lemma 16 (lines 700–725): monotone, strictly monotone,
   and continuous extensions from `orthantBoundary ι` to `orthantNonneg ι`.
-* Theorem 17 (`\label{th:starQuasiConv}`, lines 752–782) and Remark 18 (lines 784–788): sublevel
+* Theorem 17 (lines 752–782) and Remark 18 (lines 784–788): sublevel
   characterizations and plateau / discontinuity sharpness counterexamples.
-* Lemma 19 (`\label{lem:convexGammaHat}`, lines 793–813):
+* Lemma 19 (lines 793–813):
   `Papers.arxiv_2307_04465.convexOn_canonLift`,
   `Papers.arxiv_2307_04465.strictConvexOn_canonLift`, and translated-kernel corollaries.
 
 ## Formalization Notes
 
-* **Statement discrepancy in Theorem 17 (`\label{th:starQuasiConv}`, `arXiv:2307.04465v1`,
-  lines 752–782)**: The strict converse claims that if `f : ProjTorus ι → ℝ` is continuous and all
+* **Statement discrepancy in Theorem 17 (`arXiv:2307.04465v1`, lines 752–782)**:
+  The strict converse claims that if `f : ProjTorus ι → ℝ` is continuous and all
   nonempty sublevel sets are strictly `△`-star-convex with a common kernel, then `f` is strictly
   `△`-star-quasiconvex. At line 780, the proof identifies `interior {x | f x ≤ f y}` with
   `{x | f x < f y}` via continuity alone, which fails when `f` has a radial plateau. On

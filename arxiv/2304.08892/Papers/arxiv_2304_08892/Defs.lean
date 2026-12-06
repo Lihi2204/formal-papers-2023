@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bernhard Haeupler, D Ellis Hershkowitz,
-   Zihan Tan, "Parallel Greedy Spanners", arXiv:2304.08892, https://arxiv.org/abs/2304.08892.
+   Zihan Tan, "Parallel Greedy Spanners", arXiv:2304.08892v1, https://arxiv.org/abs/2304.08892.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,36 +23,36 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 
 /-!
-# Core Definitions for "Parallel Greedy Spanners" (`arXiv:2304.08892`)
+# Core Definitions for "Parallel Greedy Spanners" (`arXiv:2304.08892v1`)
 
 This module defines the fundamental graph-theoretic, flow, demand, moving-cut, and
 length-constrained expander structures used throughout Haeupler, Hershkowitz, and Tan,
-*Parallel Greedy Spanners* (`arXiv:2304.08892`):
+*Parallel Greedy Spanners* (`arXiv:2304.08892v1`):
 
 ## Main definitions
 
-* `Papers.«arxiv-2304.08892».IsSpanner`: multiplicative `t`-spanner (recalled from
+* `Papers.arxiv_2304_08892.IsSpanner`: multiplicative `t`-spanner (recalled from
   `SimpleGraph.IsMultSpanner` in `PaperLib.Combinatorics.SimpleGraph.Spanner.Basic`;
   `main.tex:136`).
-* `Papers.«arxiv-2304.08892».IsUnspannedEdge`, `Papers.«arxiv-2304.08892».IsUnspannedEdgeSet`:
+* `Papers.arxiv_2304_08892.IsUnspannedEdge`, `Papers.arxiv_2304_08892.IsUnspannedEdgeSet`:
   `t`-unspanned edges and edge sets (`main.tex:145, 178`).
-* `Papers.«arxiv-2304.08892».IsEdgeMatching`, `Papers.«arxiv-2304.08892».IsPGSequence`,
-  `Papers.«arxiv-2304.08892».IsPGGraph`, `Papers.«arxiv-2304.08892».IsParallelGreedyOutput`:
-  matchings, `t`-`pg` graphs (`main.tex:610`), and outputs of Parallel Greedy (`alg:parGreedy`,
+* `Papers.arxiv_2304_08892.IsEdgeMatching`, `Papers.arxiv_2304_08892.IsPGSequence`,
+  `Papers.arxiv_2304_08892.IsPGGraph`, `Papers.arxiv_2304_08892.IsParallelGreedyOutput`:
+  matchings, `t`-`pg` graphs (`main.tex:610`), and outputs of Parallel Greedy (Algorithm 2,
   `main.tex:185`).
-* `Papers.«arxiv-2304.08892».arboricity`: minimum size of an edge-disjoint forest cover
+* `Papers.arxiv_2304_08892.arboricity`: minimum size of an edge-disjoint forest cover
   (`main.tex:274`), together with `ncard_neighborSet_eq_degree` bridging the `DecidableRel`-free
   vertex degree `(G.neighborSet v).ncard` used in statements with `SimpleGraph.degree`.
-* `Papers.«arxiv-2304.08892».walkLen`, `Papers.«arxiv-2304.08892».wdist`: weighted walk lengths
+* `Papers.arxiv_2304_08892.walkLen`, `Papers.arxiv_2304_08892.wdist`: weighted walk lengths
   and shortest-path metric in `ℝ≥0∞` (`main.tex:272`).
-* `Papers.«arxiv-2304.08892».Demand`, `Papers.«arxiv-2304.08892».MulticommodityFlow`,
-  `Papers.«arxiv-2304.08892».IsRoutable`, `Papers.«arxiv-2304.08892».IsMatchingRoutable`:
+* `Papers.arxiv_2304_08892.Demand`, `Papers.arxiv_2304_08892.MulticommodityFlow`,
+  `Papers.arxiv_2304_08892.IsRoutable`, `Papers.arxiv_2304_08892.IsMatchingRoutable`:
   multicommodity flows, demands, and routability (`main.tex:277-293`).
-* `Papers.«arxiv-2304.08892».MovingCut`, `Papers.«arxiv-2304.08892».cutDist`,
-  `Papers.«arxiv-2304.08892».sepDemand`, `Papers.«arxiv-2304.08892».cutSparsity`,
-  `Papers.«arxiv-2304.08892».IsCapLengthExpander`, `Papers.«arxiv-2304.08892».IsLengthExpander`,
-  `Papers.«arxiv-2304.08892».linkedDegree`,
-  `Papers.«arxiv-2304.08892».IsPureLinkedExpanderDecomp`: length-constrained cuts,
+* `Papers.arxiv_2304_08892.MovingCut`, `Papers.arxiv_2304_08892.cutDist`,
+  `Papers.arxiv_2304_08892.sepDemand`, `Papers.arxiv_2304_08892.cutSparsity`,
+  `Papers.arxiv_2304_08892.IsCapLengthExpander`, `Papers.arxiv_2304_08892.IsLengthExpander`,
+  `Papers.arxiv_2304_08892.linkedDegree`,
+  `Papers.arxiv_2304_08892.IsPureLinkedExpanderDecomp`: length-constrained cuts,
   expanders, self-loop degree augmentation, and linked expander decompositions
   (`main.tex:316-398`).
 -/
@@ -69,6 +69,7 @@ variable {V : Type*}
 
 /-- A multiplicative `t`-spanner of `G` (`main.tex:136`), recalling
 `SimpleGraph.IsMultSpanner` from `PaperLib.Combinatorics.SimpleGraph.Spanner.Basic`. -/
+@[nolint defsWithUnderscore]
 abbrev IsSpanner (G : SimpleGraph V) (t : ℝ) (H : SimpleGraph V) : Prop :=
   G.IsMultSpanner t H
 
@@ -79,6 +80,7 @@ lemma isSpanner_iff {G H : SimpleGraph V} {t : ℝ} :
 
 /-- An edge `{u, v}` of `G` is `t`-unspanned with respect to `H` if `d_H(u, v) > t`
 (`main.tex:145`). Using `H.edist` in `ℕ∞` treats unreachable pairs as having distance `∞ > t`. -/
+@[nolint defsWithUnderscore]
 def IsUnspannedEdge (G H : SimpleGraph V) (t : ℕ) (e : Sym2 V) : Prop :=
   e ∈ G.edgeSet ∧ Sym2.lift ⟨fun u v ↦ (t : ℕ∞) < H.edist u v,
     fun u v ↦ by dsimp only; rw [SimpleGraph.edist_comm]⟩ e
@@ -91,11 +93,13 @@ lemma isUnspannedEdge_mk_iff {G H : SimpleGraph V} {t : ℕ} {u v : V} :
 
 /-- An edge set `Ehat` is `t`-unspanned with respect to `H` if every edge in `Ehat` is
 `t`-unspanned with respect to `H` (`main.tex:178`). -/
+@[nolint defsWithUnderscore]
 def IsUnspannedEdgeSet (G H : SimpleGraph V) (t : ℕ) (Ehat : Set (Sym2 V)) : Prop :=
   ∀ e ∈ Ehat, IsUnspannedEdge G H t e
 
 /-- A set of edges `M` is a matching in `G` if every edge belongs to `G` and distinct edges in
 `M` are vertex-disjoint (`main.tex:272`). -/
+@[nolint defsWithUnderscore]
 def IsEdgeMatching (G : SimpleGraph V) (M : Set (Sym2 V)) : Prop :=
   M ⊆ G.edgeSet ∧ ∀ e₁ ∈ M, ∀ e₂ ∈ M, e₁ ≠ e₂ → ∀ v : V, ¬ (v ∈ e₁ ∧ v ∈ e₂)
 
@@ -117,18 +121,21 @@ lemma IsEdgeMatching.eq_of_mem_of_mem {G : SimpleGraph V} {M : Set (Sym2 V)}
   exact hM.2 e₁ he₁ e₂ he₂ hne v ⟨hv₁, hv₂⟩
 
 /-- The prefix graph formed by the union of the first `i` edge sets in a list `seq`. -/
+@[nolint defsWithUnderscore]
 def prefixGraph (seq : List (Set (Sym2 V))) (i : ℕ) : SimpleGraph V :=
   SimpleGraph.fromEdgeSet
     (⋃ j : Fin (min i seq.length),
       seq.get ⟨j.1, lt_of_lt_of_le j.2 (Nat.min_le_right _ _)⟩)
 
 /-- The union graph of a list of edge sets `seq`. -/
+@[nolint defsWithUnderscore]
 def unionGraph (seq : List (Set (Sym2 V))) : SimpleGraph V :=
   SimpleGraph.fromEdgeSet (⋃ j : Fin seq.length, seq.get j)
 
 /-- A sequence of edge sets `(E_1, ..., E_k)` on `V` is `t`-`pg` if each `E_i` is a matching of
 non-loop edges whose endpoints have distance `> t` in the prefix graph `G_{i-1}`
 (`main.tex:610-617`). -/
+@[nolint defsWithUnderscore]
 def IsPGSequence (t : ℕ) (seq : List (Set (Sym2 V))) : Prop :=
   ∀ i : Fin seq.length,
     IsEdgeMatching (⊤ : SimpleGraph V) (seq.get i) ∧
@@ -136,12 +143,14 @@ def IsPGSequence (t : ℕ) (seq : List (Set (Sym2 V))) : Prop :=
 
 /-- A simple graph `G` is `t`-`pg` if its edge set is the union of some `t`-`pg` sequence
 (`main.tex:616`). -/
+@[nolint defsWithUnderscore]
 def IsPGGraph (t : ℕ) (G : SimpleGraph V) : Prop :=
   ∃ seq : List (Set (Sym2 V)), IsPGSequence t seq ∧ unionGraph seq = G
 
-/-- A subgraph `H` of `G` is an output of the Parallel Greedy algorithm (`alg:parGreedy`,
+/-- A subgraph `H` of `G` is an output of the Parallel Greedy algorithm (Algorithm 2,
 `main.tex:185-198`) with parameter `t` if `H ≤ G`, `H` is generated by a `t`-`pg` sequence of
 matchings inside `G`, and no edge of `G` remains `t`-unspanned with respect to `H`. -/
+@[nolint defsWithUnderscore]
 def IsParallelGreedyOutput (G : SimpleGraph V) (t : ℕ) (H : SimpleGraph V) : Prop :=
   H ≤ G ∧ IsPGGraph t H ∧ ∀ e ∈ G.edgeSet, ¬ IsUnspannedEdge G H t e
 
@@ -200,6 +209,7 @@ lemma prefixGraph_zero (seq : List (Set (Sym2 V))) :
 
 /-- The arboricity of a simple graph `G`: the minimum number `k` of pairwise edge-disjoint
 acyclic spanning subgraphs (forests) whose union is `G` (`main.tex:274`). -/
+@[nolint defsWithUnderscore]
 noncomputable def arboricity (G : SimpleGraph V) : ℕ :=
   sInf {k : ℕ | ∃ F : Fin k → SimpleGraph V,
     (∀ i, (F i).IsAcyclic) ∧ (∀ i, F i ≤ G) ∧ (⨆ i, F i = G) ∧
@@ -213,6 +223,7 @@ lemma ncard_neighborSet_eq_degree [Fintype V] (G : SimpleGraph V) [DecidableRel 
 /-! ### 3. Edge Lengths, Weighted Walk Lengths, and Shortest-Path Distances -/
 
 /-- The unit edge-length function assigning length `1` to every edge (`main.tex:272`). -/
+@[nolint defsWithUnderscore]
 def unitLen : Sym2 V → ℝ := fun _ ↦ 1
 
 @[simp]
@@ -221,6 +232,7 @@ lemma unitLen_apply (e : Sym2 V) : unitLen e = 1 := by
   rfl
 
 /-- Total weighted length of a walk `p` in `G` under edge-length function `len`. -/
+@[nolint defsWithUnderscore]
 def walkLen {G : SimpleGraph V} (len : Sym2 V → ℝ) : ∀ {u v : V}, G.Walk u v → ℝ
   | _, _, .nil => 0
   | u, _, .cons (v := w) _ p => len s(u, w) + walkLen len p
@@ -340,6 +352,7 @@ lemma exists_path_walkLen_le {G : SimpleGraph V} {len : Sym2 V → ℝ}
 
 /-- Shortest-path distance between vertices `u` and `v` in `G` with edge lengths `len`,
 valued in `ℝ≥0∞` (`⊤` when unreachable). -/
+@[nolint defsWithUnderscore]
 noncomputable def wdist (G : SimpleGraph V) (len : Sym2 V → ℝ) (u v : V) : ℝ≥0∞ :=
   ⨅ p : G.Walk u v, ENNReal.ofReal (walkLen len p)
 
@@ -499,35 +512,44 @@ structure Demand (V : Type*) where
 
 namespace Demand
 
+attribute [nolint defsWithUnderscore] val
+
 /-- The zero demand. -/
+@[nolint defsWithUnderscore]
 def zero : Demand V where
   val := fun _ _ ↦ 0
   nonneg := fun _ _ ↦ le_rfl
 
 /-- Total outgoing demand at vertex `v`. -/
+@[nolint defsWithUnderscore]
 def outLoad [Fintype V] (D : Demand V) (v : V) : ℝ :=
   ∑ u : V, D.val v u
 
 /-- Total incoming demand at vertex `v`. -/
+@[nolint defsWithUnderscore]
 def inLoad [Fintype V] (D : Demand V) (v : V) : ℝ :=
   ∑ u : V, D.val u v
 
 /-- Total size `|D| = ∑_{u, v} D(u, v)` of a demand (`main.tex:285`). -/
+@[nolint defsWithUnderscore]
 def size [Fintype V] (D : Demand V) : ℝ :=
   ∑ u : V, ∑ v : V, D.val u v
 
 /-- A demand `D` is `cap`-bounded if both its incoming and outgoing load at every vertex `v`
 are at most `cap v`. -/
+@[nolint defsWithUnderscore]
 def IsCapBounded [Fintype V] (D : Demand V) (cap : V → ℝ) : Prop :=
   ∀ v : V, D.inLoad v ≤ cap v ∧ D.outLoad v ≤ cap v
 
 /-- A demand `D` is unit in `G` if its incoming and outgoing loads at every vertex `v` are at
 most `deg_G(v)` (`main.tex:285`). -/
+@[nolint defsWithUnderscore]
 def IsUnit [Fintype V] (G : SimpleGraph V) (D : Demand V) : Prop :=
   D.IsCapBounded (fun v ↦ ((G.neighborSet v).ncard : ℝ))
 
 /-- A demand `D` is `h`-length constrained in `(G, len)` if every pair `(u, v)` with `D(u, v) > 0`
 has weighted distance at most `h` in `(G, len)` (`main.tex:286`). -/
+@[nolint defsWithUnderscore]
 def IsHLength (G : SimpleGraph V) (len : Sym2 V → ℝ) (h : ℝ) (D : Demand V) : Prop :=
   ∀ u v : V, 0 < D.val u v → wdist G len u v ≤ ENNReal.ofReal h
 
@@ -555,18 +577,15 @@ lemma IsCapBounded.mono [Fintype V] {D : Demand V} {cap₁ cap₂ : V → ℝ}
 
 /-- Sum formula for `Demand.outLoad`. -/
 lemma outLoad_eq_sum [Fintype V] (D : Demand V) (v : V) :
-    D.outLoad v = ∑ u : V, D.val v u := by
-  unfold outLoad; rfl
+    D.outLoad v = ∑ u : V, D.val v u := by rfl
 
 /-- Sum formula for `Demand.inLoad`. -/
 lemma inLoad_eq_sum [Fintype V] (D : Demand V) (v : V) :
-    D.inLoad v = ∑ u : V, D.val u v := by
-  unfold inLoad; rfl
+    D.inLoad v = ∑ u : V, D.val u v := by rfl
 
 /-- Sum formula for `Demand.size`. -/
 lemma size_eq_sum [Fintype V] (D : Demand V) :
-    D.size = ∑ u : V, ∑ v : V, D.val u v := by
-  unfold size; rfl
+    D.size = ∑ u : V, ∑ v : V, D.val u v := by rfl
 
 /-- Characterization of `Demand.IsCapBounded`. -/
 lemma isCapBounded_iff [Fintype V] {D : Demand V} {cap : V → ℝ} :
@@ -604,8 +623,11 @@ structure MulticommodityFlow (G : SimpleGraph V) where
 
 namespace MulticommodityFlow
 
+attribute [nolint defsWithUnderscore] val
+
 /-- Congestion of flow `F` on an edge `e`: total flow over all simple paths containing `e`
 (`main.tex:280`). -/
+@[nolint defsWithUnderscore]
 noncomputable def edgeCongestion [Fintype V] {G : SimpleGraph V}
     (F : MulticommodityFlow G) (e : Sym2 V) : ℝ := by
   classical
@@ -614,17 +636,20 @@ noncomputable def edgeCongestion [Fintype V] {G : SimpleGraph V}
 
 /-- A flow `F` has congestion at most `η` if `0 ≤ η` and every edge of `G` has congestion at
 most `η` (`main.tex:280`). -/
+@[nolint defsWithUnderscore]
 def HasCongestion [Fintype V] {G : SimpleGraph V}
     (F : MulticommodityFlow G) (η : ℝ) : Prop :=
   0 ≤ η ∧ ∀ e ∈ G.edgeSet, F.edgeCongestion e ≤ η
 
 /-- A flow `F` has dilation (length) at most `h` under edge lengths `len` if every flow-path
 with positive flow has weighted length at most `h` (`main.tex:281`). -/
+@[nolint defsWithUnderscore]
 def HasDilation {G : SimpleGraph V} (F : MulticommodityFlow G)
     (len : Sym2 V → ℝ) (h : ℝ) : Prop :=
   ∀ u v : V, ∀ p : G.Path u v, 0 < F.val p → walkLen len p.1 ≤ h
 
 /-- The demand `D_F` routed by flow `F` (`main.tex:287-289`). -/
+@[nolint defsWithUnderscore]
 noncomputable def routedDemand [Fintype V] {G : SimpleGraph V}
     (F : MulticommodityFlow G) : Demand V where
   val u v := by
@@ -665,7 +690,10 @@ lemma edgeCongestion_eq_sum [Fintype V] {G : SimpleGraph V}
   classical
   unfold edgeCongestion
   refine Finset.sum_congr rfl fun u _ ↦ Finset.sum_congr rfl fun v _ ↦ ?_
-  refine Finset.sum_congr (by ext p; simp) fun p _ ↦ by split_ifs <;> rfl
+  refine Finset.sum_congr (by ext p; simp) fun p _ ↦ ?_
+  split_ifs
+  · exact (rfl : F.val p = F.val p)
+  · rfl
 
 /-- Evaluation of `MulticommodityFlow.routedDemand`. -/
 lemma routedDemand_val [Fintype V] {G : SimpleGraph V}
@@ -674,7 +702,7 @@ lemma routedDemand_val [Fintype V] {G : SimpleGraph V}
   classical
   unfold routedDemand
   dsimp only
-  refine Finset.sum_congr (by ext p; simp) fun _ _ ↦ rfl
+  refine Finset.sum_congr (by ext p; simp) fun p _ ↦ (rfl : F.val p = F.val p)
 
 /-- Characterization of `MulticommodityFlow.HasCongestion`. -/
 lemma hasCongestion_iff [Fintype V] {G : SimpleGraph V} {F : MulticommodityFlow G} {η : ℝ} :
@@ -691,6 +719,7 @@ end MulticommodityFlow
 /-- A demand `D` is routable in `(G, len)` with congestion `η` and dilation `h` if there exists
 a multicommodity flow `F` routing `D` with congestion `≤ η` and dilation `≤ h`
 (`main.tex:292`). -/
+@[nolint defsWithUnderscore]
 def IsRoutable [Fintype V] (G : SimpleGraph V) (len : Sym2 V → ℝ)
     (D : Demand V) (η h : ℝ) : Prop :=
   ∃ F : MulticommodityFlow G, F.HasCongestion η ∧ F.HasDilation len h ∧ F.routedDemand = D
@@ -705,6 +734,7 @@ lemma isRoutable_iff [Fintype V] {G : SimpleGraph V} {len : Sym2 V → ℝ}
 /-- A demand `D` is an oriented matching demand for matching `M` at weight `δ` if each edge
 `{u, v} ∈ M` receives `δ` in one canonical direction and `0` in the opposite direction, while
 non-matching pairs receive `0` (`main.tex:292`). -/
+@[nolint defsWithUnderscore]
 def IsMatchingDemand (M : Set (Sym2 V)) (δ : ℝ) (D : Demand V) : Prop :=
   (∀ u v : V, s(u, v) ∈ M → u ≠ v →
     (D.val u v = δ ∧ D.val v u = 0) ∨ (D.val u v = 0 ∧ D.val v u = δ)) ∧
@@ -713,6 +743,7 @@ def IsMatchingDemand (M : Set (Sym2 V)) (δ : ℝ) (D : Demand V) : Prop :=
 /-- A matching `M` is `δ`-routable in `(G, len)` with congestion `η` and dilation `h` if every
 canonical oriented matching demand `D_M` for `M` at weight `δ` is routable with congestion `η`
 and dilation `h` (`main.tex:292`). -/
+@[nolint defsWithUnderscore]
 def IsMatchingRoutable [Fintype V] (G : SimpleGraph V) (len : Sym2 V → ℝ)
     (M : Set (Sym2 V)) (δ η h : ℝ) : Prop :=
   ∀ D : Demand V, IsMatchingDemand M δ D → IsRoutable G len D η h
@@ -808,25 +839,32 @@ structure MovingCut (G : SimpleGraph V) (L : ℕ) where
 
 namespace MovingCut
 
+attribute [nolint defsWithUnderscore] steps
+
 /-- The real value `C(e) = steps e / L ∈ [0, 1]` of an `L`-length moving cut. -/
+@[nolint defsWithUnderscore]
 noncomputable def val {G : SimpleGraph V} {L : ℕ} (C : MovingCut G L) (e : Sym2 V) : ℝ :=
   (C.steps e : ℝ) / (L : ℝ)
 
 /-- Support `{e | C(e) > 0}` of a moving cut. -/
+@[nolint defsWithUnderscore]
 def support {G : SimpleGraph V} {L : ℕ} (C : MovingCut G L) : Set (Sym2 V) :=
   {e | C.steps e ≠ 0}
 
 /-- A moving cut is pure if every edge has `C(e) ∈ {0, 1}` (`main.tex:317`). -/
+@[nolint defsWithUnderscore]
 def IsPure {G : SimpleGraph V} {L : ℕ} (C : MovingCut G L) : Prop :=
   ∀ e, C.steps e = 0 ∨ C.steps e = L
 
 /-- The zero moving cut. -/
+@[nolint defsWithUnderscore]
 def zero (G : SimpleGraph V) (L : ℕ) : MovingCut G L where
   steps := fun _ ↦ 0
   le_L := fun _ ↦ Nat.zero_le L
   support_subset := fun _ h ↦ absurd rfl h
 
 /-- Construct a pure `L`-length moving cut from an edge subset `S ⊆ G.edgeSet`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ofPureSet (G : SimpleGraph V) (L : ℕ) (S : Set (Sym2 V))
     (hS : S ⊆ G.edgeSet) : MovingCut G L where
   steps := by
@@ -864,11 +902,13 @@ lemma support_ofPureSet {G : SimpleGraph V} {L : ℕ} (hL : 1 ≤ L)
   · exact ⟨fun hne ↦ absurd rfl hne, fun he ↦ absurd he h⟩
 
 /-- The size `|C| = ∑_{e ∈ E(G)} C(e)` of a moving cut (`main.tex:317`). -/
+@[nolint defsWithUnderscore]
 noncomputable def size [Fintype V] {G : SimpleGraph V} {L : ℕ} (C : MovingCut G L) : ℝ := by
   classical
   exact ∑ e ∈ G.edgeFinset, C.val e
 
 /-- Vertex cut load `C(v) = ∑_{e ∋ v} C(e)` (`main.tex:392`). -/
+@[nolint defsWithUnderscore]
 noncomputable def vertexLoad [Fintype V] {G : SimpleGraph V} {L : ℕ}
     (C : MovingCut G L) (v : V) : ℝ := by
   classical
@@ -877,7 +917,7 @@ noncomputable def vertexLoad [Fintype V] {G : SimpleGraph V} {L : ℕ}
 /-- Cut values are nonnegative. -/
 lemma val_nonneg {G : SimpleGraph V} {L : ℕ} (C : MovingCut G L) (e : Sym2 V) :
     0 ≤ C.val e :=
-  div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)
+  div_nonneg (Nat.cast_nonneg (C.steps e)) (Nat.cast_nonneg L)
 
 /-- Cut values are at most `1` when `1 ≤ L`. -/
 lemma val_le_one {G : SimpleGraph V} {L : ℕ} (hL : 1 ≤ L) (C : MovingCut G L) (e : Sym2 V) :
@@ -913,8 +953,7 @@ lemma size_ofPureSet [Fintype V] {G : SimpleGraph V} {L : ℕ} (hL : 1 ≤ L)
 
 /-- Value formula `C.val e = (C.steps e : ℝ) / L`. -/
 lemma val_eq {G : SimpleGraph V} {L : ℕ} (C : MovingCut G L) (e : Sym2 V) :
-    C.val e = (C.steps e : ℝ) / (L : ℝ) := by
-  unfold val; rfl
+    C.val e = (C.steps e : ℝ) / (L : ℝ) := by rfl
 
 /-- Membership in `MovingCut.support`. -/
 lemma mem_support_iff {G : SimpleGraph V} {L : ℕ} {C : MovingCut G L} {e : Sym2 V} :
@@ -930,7 +969,8 @@ lemma size_eq_sum [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj] {L : ℕ}
     C.size = ∑ e ∈ G.edgeFinset, C.val e := by
   classical
   unfold size
-  refine Finset.sum_congr (by ext e; simp [SimpleGraph.mem_edgeFinset]) fun _ _ ↦ rfl
+  refine Finset.sum_congr (by ext e; simp [SimpleGraph.mem_edgeFinset]) fun e _ ↦
+    (rfl : C.val e = C.val e)
 
 /-- Sum formula for `MovingCut.vertexLoad`. -/
 lemma vertexLoad_eq_sum [Fintype V] [DecidableEq V] {G : SimpleGraph V} [DecidableRel G.Adj]
@@ -938,13 +978,16 @@ lemma vertexLoad_eq_sum [Fintype V] [DecidableEq V] {G : SimpleGraph V} [Decidab
     C.vertexLoad v = ∑ e ∈ G.edgeFinset, if v ∈ e then C.val e else 0 := by
   classical
   unfold vertexLoad
-  refine Finset.sum_congr (by ext e; simp [SimpleGraph.mem_edgeFinset]) fun e _ ↦ by
-    split_ifs <;> rfl
+  refine Finset.sum_congr (by ext e; simp [SimpleGraph.mem_edgeFinset]) fun e _ ↦ ?_
+  split_ifs
+  · exact (rfl : C.val e = C.val e)
+  · rfl
 
 end MovingCut
 
 /-- Edge lengths of `G - C` for a general (non-pure) `L`-length moving cut `C`:
 `l_{G - C}(e) = l_G(e) + L * C(e)` (`main.tex:322`). -/
+@[nolint defsWithUnderscore]
 noncomputable def applyCutLen {G : SimpleGraph V} {L : ℕ}
     (len : Sym2 V → ℝ) (C : MovingCut G L) (e : Sym2 V) : ℝ :=
   len e + (L : ℝ) * C.val e
@@ -952,11 +995,11 @@ noncomputable def applyCutLen {G : SimpleGraph V} {L : ℕ}
 /-- Formula for `applyCutLen`. -/
 lemma applyCutLen_eq {G : SimpleGraph V} {L : ℕ}
     (len : Sym2 V → ℝ) (C : MovingCut G L) (e : Sym2 V) :
-    applyCutLen len C e = len e + (L : ℝ) * C.val e := by
-  unfold applyCutLen; rfl
+    applyCutLen len C e = len e + (L : ℝ) * C.val e := by rfl
 
 /-- Shortest-path distance in `G - C` (`main.tex:321-323`): if `C` is pure, edges in `C.support`
 are deleted; otherwise edge lengths increase by `L * C(e)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def cutDist (G : SimpleGraph V) (len : Sym2 V → ℝ) (L : ℕ)
     (C : MovingCut G L) (u v : V) : ℝ≥0∞ := by
   classical
@@ -1040,6 +1083,7 @@ lemma ofReal_lt_cutDist_iff_applyCutLen [Finite V] {G : SimpleGraph V} {len : Sy
   · rfl
 
 /-- The amount `sep_L(C, D)` of `L`-length separated demand (`main.tex:330-333`). -/
+@[nolint defsWithUnderscore]
 noncomputable def sepDemand [Fintype V] (G : SimpleGraph V) (len : Sym2 V → ℝ)
     (L : ℕ) (C : MovingCut G L) (D : Demand V) : ℝ := by
   classical
@@ -1050,23 +1094,26 @@ lemma sepDemand_nonneg [Fintype V] (G : SimpleGraph V) (len : Sym2 V → ℝ)
     (L : ℕ) (C : MovingCut G L) (D : Demand V) :
     0 ≤ sepDemand G len L C D := by
   classical
+  unfold sepDemand
   refine Finset.sum_nonneg fun u _ ↦ Finset.sum_nonneg fun v _ ↦ ?_
-  split_ifs
-  · exact D.nonneg u v
-  · exact le_rfl
+  by_cases h : ENNReal.ofReal (L : ℝ) < cutDist G len L C u v
+  · simp only [h, ↓reduceIte]; exact D.nonneg u v
+  · simp only [h, ↓reduceIte]; exact le_rfl
 
 /-- `sepDemand` is at most the total demand size `D.size`. -/
 lemma sepDemand_le_size [Fintype V] (G : SimpleGraph V) (len : Sym2 V → ℝ)
     (L : ℕ) (C : MovingCut G L) (D : Demand V) :
     sepDemand G len L C D ≤ D.size := by
   classical
+  unfold sepDemand Demand.size
   refine Finset.sum_le_sum fun u _ ↦ Finset.sum_le_sum fun v _ ↦ ?_
-  split_ifs
-  · exact le_rfl
-  · exact D.nonneg u v
+  by_cases h : ENNReal.ofReal (L : ℝ) < cutDist G len L C u v
+  · simp only [h, ↓reduceIte]; exact le_rfl
+  · simp only [h, ↓reduceIte]; exact D.nonneg u v
 
 /-- The `L`-length sparsity `spars_L(C, D) = |C| / sep_L(C, D)` of cut `C` for demand `D`
 (`main.tex:336-339`). -/
+@[nolint defsWithUnderscore]
 noncomputable def cutSparsity [Fintype V] (G : SimpleGraph V) (len : Sym2 V → ℝ)
     (L : ℕ) (C : MovingCut G L) (D : Demand V) : ℝ :=
   C.size / sepDemand G len L C D
@@ -1074,6 +1121,7 @@ noncomputable def cutSparsity [Fintype V] (G : SimpleGraph V) (len : Sym2 V → 
 /-- `(G, len)` with vertex capacity function `cap` is an `(h, s)`-length `φ`-expander if every
 `(h * s)`-length cut `C` and every `h`-length `cap`-bounded demand `D` with positive separation
 satisfies `φ ≤ spars_{h*s}(C, D)` (`main.tex:342-358`). -/
+@[nolint defsWithUnderscore]
 def IsCapLengthExpander [Fintype V] (G : SimpleGraph V) (len : Sym2 V → ℝ)
     (cap : V → ℝ) (h s : ℕ) (φ : ℝ) : Prop :=
   ∀ (C : MovingCut G (h * s)) (D : Demand V),
@@ -1099,12 +1147,14 @@ lemma isCapLengthExpander_iff_mul [Fintype V] {G : SimpleGraph V} {len : Sym2 V 
 
 /-- Standard `(h, s)`-length `φ`-expander on `(G, len)` (`main.tex:356-358`): vertex capacities
 equal vertex degrees `deg_G(v)`. -/
+@[nolint defsWithUnderscore]
 def IsLengthExpander [Fintype V] (G : SimpleGraph V)
     (len : Sym2 V → ℝ) (h s : ℕ) (φ : ℝ) : Prop :=
   IsCapLengthExpander G len (fun v ↦ ((G.neighborSet v).ncard : ℝ)) h s φ
 
 /-- Vertex degree in `G + L^ℓ_C - C` for a pure cut `C`: remaining non-loop degree plus
 `ℓ * C(v)` added self-loops (`main.tex:391-393`). -/
+@[nolint defsWithUnderscore]
 noncomputable def linkedDegree [Fintype V] (G : SimpleGraph V) (L : ℕ)
     (C : MovingCut G L) (ℓ : ℝ) (v : V) : ℝ :=
   (((G.deleteEdges C.support).neighborSet v).ncard : ℝ) + ℓ * C.vertexLoad v
@@ -1145,6 +1195,7 @@ lemma ncard_deleteEdges_add_vertexLoad [Fintype V] (G : SimpleGraph V)
 /-- A pure `ℓ`-linked `(h, s)`-length `φ`-expander decomposition of `(G, len)` with cut slack `κ`
 (`main.tex:396-398`): a pure `(h * s)`-length cut `C` with `|C| ≤ κ * φ * |E(G)|` such that
 `G + L^ℓ_C - C` is an `(h, s)`-length `φ`-expander. -/
+@[nolint defsWithUnderscore]
 def IsPureLinkedExpanderDecomp [Fintype V] (G : SimpleGraph V) (len : Sym2 V → ℝ)
     (h s : ℕ) (φ ℓ κ : ℝ) (C : MovingCut G (h * s)) : Prop :=
   C.IsPure ∧
@@ -1160,14 +1211,17 @@ lemma sepDemand_eq_sum [Fintype V] (G : SimpleGraph V) (len : Sym2 V → ℝ)
         if ENNReal.ofReal (L : ℝ) < cutDist G len L C u v then D.val u v else 0 := by
   classical
   unfold sepDemand
-  refine Finset.sum_congr rfl fun u _ ↦ Finset.sum_congr rfl fun v _ ↦ by
-    split_ifs <;> rfl
+  refine Finset.sum_congr rfl fun u _ ↦ Finset.sum_congr rfl fun v _ ↦ ?_
+  by_cases h : ENNReal.ofReal (L : ℝ) < cutDist G len L C u v
+  · rw [show (if ENNReal.ofReal (L : ℝ) < cutDist G len L C u v then D.val u v else 0) =
+        D.val u v by simp only [h, ↓reduceIte]]
+    simp only [h, ↓reduceIte]
+  · simp only [h, ↓reduceIte]
 
 /-- Formula for `cutSparsity`. -/
 lemma cutSparsity_eq [Fintype V] (G : SimpleGraph V) (len : Sym2 V → ℝ)
     (L : ℕ) (C : MovingCut G L) (D : Demand V) :
-    cutSparsity G len L C D = C.size / sepDemand G len L C D := by
-  unfold cutSparsity; rfl
+    cutSparsity G len L C D = C.size / sepDemand G len L C D := by rfl
 
 /-- Characterization of `IsCapLengthExpander`. -/
 lemma isCapLengthExpander_iff [Fintype V] {G : SimpleGraph V} {len : Sym2 V → ℝ}
@@ -1175,7 +1229,7 @@ lemma isCapLengthExpander_iff [Fintype V] {G : SimpleGraph V} {len : Sym2 V → 
     IsCapLengthExpander G len cap h s φ ↔
       ∀ (C : MovingCut G (h * s)) (D : Demand V),
         D.IsCapBounded cap → D.IsHLength G len (h : ℝ) →
-          0 < sepDemand G len (h * s) C D → φ ≤ cutSparsity G len (h * s) C D := Iff.rfl
+          0 < sepDemand G len (h * s) C D → φ ≤ cutSparsity G len (h * s) C D := by rfl
 
 /-- Characterization of `IsLengthExpander`. -/
 lemma isLengthExpander_iff [Fintype V] {G : SimpleGraph V} {len : Sym2 V → ℝ}
@@ -1187,8 +1241,7 @@ lemma isLengthExpander_iff [Fintype V] {G : SimpleGraph V} {len : Sym2 V → ℝ
 lemma linkedDegree_eq [Fintype V] (G : SimpleGraph V) (L : ℕ)
     (C : MovingCut G L) (ℓ : ℝ) (v : V) :
     linkedDegree G L C ℓ v =
-      (((G.deleteEdges C.support).neighborSet v).ncard : ℝ) + ℓ * C.vertexLoad v := by
-  unfold linkedDegree; rfl
+      (((G.deleteEdges C.support).neighborSet v).ncard : ℝ) + ℓ * C.vertexLoad v := by rfl
 
 /-- Characterization of `IsPureLinkedExpanderDecomp`. -/
 lemma isPureLinkedExpanderDecomp_iff [Fintype V] {G : SimpleGraph V} {len : Sym2 V → ℝ}
@@ -1262,16 +1315,14 @@ lemma cutDist_self {G : SimpleGraph V} (len : Sym2 V → ℝ) {L : ℕ}
     (C : MovingCut G L) (u : V) :
     cutDist G len L C u u = 0 := by
   classical
-  unfold cutDist
-  split_ifs <;> simp
+  by_cases hpure : C.IsPure <;> simp [cutDist, hpure]
 
 /-- Symmetry of `cutDist`. -/
 lemma cutDist_comm {G : SimpleGraph V} (len : Sym2 V → ℝ) {L : ℕ}
     (C : MovingCut G L) (u v : V) :
     cutDist G len L C u v = cutDist G len L C v u := by
   classical
-  unfold cutDist
-  split_ifs <;> exact wdist_comm _ _ u v
+  by_cases hpure : C.IsPure <;> simp [cutDist, hpure, wdist_comm]
 
 /-- Triangle inequality for `cutDist` under nonnegative edge lengths. -/
 lemma cutDist_triangle {G : SimpleGraph V} {len : Sym2 V → ℝ}

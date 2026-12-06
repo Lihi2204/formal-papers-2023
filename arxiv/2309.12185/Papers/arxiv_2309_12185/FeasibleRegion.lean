@@ -26,6 +26,7 @@ import Mathlib.Data.Set.Finite.Lattice
 import Mathlib.Order.ConditionallyCompleteLattice.Finset
 import Mathlib.SetTheory.Cardinal.Finite
 import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.Linter.Style
 import Mathlib.Tactic.NormNum
 
 /-!
@@ -1479,5 +1480,11 @@ theorem feasibleSet_eq_empty_iff_admissibleTripleSet_eq_empty (hb : âˆ€ i, b i â
     feasibleSet_nonempty_iff_admissibleTripleSet_nonempty hb]
 
 end CellDecomposition
+
+attribute [nolint defsWithUnderscore] rowMinMax fuzzyMinMaxMul rowFeasibleSet feasibleSet
+  colGtSet colEqSet colGeSet rowGtSet rowEqSet rowLtSet rowUpperVec1 rowUpperVec2 rowUpperBranch
+  rowLowerVec rowLowerVecPair UpperChoice2 UpperChoice3 LowerChoice3 xLower1 xUpper1 xLower2
+  xUpper2 xLower3 xUpper3 SelectionTriple tripleLowerVec tripleUpperVec IsAdmissibleTriple
+  admissibleTripleSet groupFeasibleSet1 groupFeasibleSet2 groupFeasibleSet3
 
 end Papers.arxiv_2309_12185

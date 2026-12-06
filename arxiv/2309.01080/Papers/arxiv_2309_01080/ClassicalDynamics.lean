@@ -76,20 +76,20 @@ This module formalizes Section 3.2 of Sharma, Vicente, Graef, Ramos, and Wang,
 ## Source correspondence
 
 * `BDT_v4.tex` (`arXiv:2309.01080v1`, Sec. 3.2):
-  - Eq. (`\ref{FinalHamiltonian}`) with `N = \sqrt{p_1 p_2 p_3}`: `classicalHamiltonian`,
+  - `Eq. 3.11` with `N = \sqrt{p_1 p_2 p_3}`: `classicalHamiltonian`,
     `classicalHamiltonian_eq_smeared`, `classicalHamiltonian_eq_integral`.
-  - Eqs. (`\ref{cI_EOM}`)-(`\ref{pphi_EOM}`): `poissonBracket_*_eq_fderiv`,
+  - `Eqs. 3.14–3.17`: `poissonBracket_*_eq_fderiv`,
     `hamiltonianVectorField_classicalHamiltonian`.
-  - Eq. (`\ref{gauge}`): `hasDerivWithinAt_comp_cosmicTime`,
+  - `Eq. 3.18`: `hasDerivWithinAt_comp_cosmicTime`,
     `hasDerivWithinAt_comp_harmonicTime`, `cosmic_harmonic_time_gauge_inconsistent_of_ne_one`.
-  - Eqs. (`\ref{cClassical}`)-(`\ref{pphidot}`): `poissonBracket_*_classicalHamiltonian`,
+  - `Eqs. 3.19–3.22`: `poissonBracket_*_classicalHamiltonian`,
     `hasDerivWithinAt_*_of_integralCurve`.
   - Vacuum GR limit (`\omega \to \infty`): `tendsto_*_atTop`.
 
 ## Formalization Notes
 
-* Equation (`\ref{gauge}`) displays `d\tau \equiv N dt = \sqrt{p_1 p_2 p_3} dt`, whereas the
-  chosen lapse `N = \sqrt{p_1 p_2 p_3}` in (`\ref{FinalHamiltonian}`) and `Eq. (\ref{phi2})`
+* `Eq. 3.18` displays `d\tau \equiv N dt = \sqrt{p_1 p_2 p_3} dt`, whereas the
+  chosen lapse `N = \sqrt{p_1 p_2 p_3}` in `Eq. 3.11` and `Eq. 4.19`
   (`dot(φ)^2 = (φ')^2 / (p_1 p_2 p_3)`) correspond to `dt = N d\tau = \sqrt{p_1 p_2 p_3} d\tau`.
   Theorem `cosmic_harmonic_time_gauge_inconsistent_of_ne_one` records that `d\tau = N dt` and
   `dt = N d\tau` are incompatible whenever `N > 0` and `N \ne 1`.
@@ -115,6 +115,7 @@ private lemma toLp_eq_sum_basisFun (f : Fin 3 → ℝ) :
 
 /-- Classical Bianchi I Brans-Dicke Hamiltonian constraint evaluated in the harmonic-volume time
 gauge `N = √(p₁ p₂ p₃)` on `BianchiIPhaseSpace`. -/
+@[nolint defsWithUnderscore]
 noncomputable def classicalHamiltonian (ωBD γ : ℝ) (z : BianchiIPhaseSpace) : ℝ :=
   -(1 / (γ ^ 2 * coordPhi z)) *
     ((coordConn 0 z * coordConn 1 z * coordArea 0 z * coordArea 1 z +

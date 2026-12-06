@@ -54,19 +54,19 @@ to `TauCeti.Probability.empiricalMeasureOfFintype`), and time-mixed marginals `t
 ## Source correspondence
 
 In `main.tex` (`arXiv:2305.09318v1`):
-- Section II, Eq. (1) (`\label{eq:emp}`, lines 180–184) & Section V, lines 595–603:
+- Section II, Eq. (1) (lines 180–184) & Section V, lines 595–603:
   `empiricalPMF` through `pmfTVDist_timeMixedMarginal_le_expect_empirical`.
 - Section II, Definition 3 (lines 222–227) & Section III, Properties 1–4 (lines 340–355):
   `pmfTVDist` through `abs_expect_sub_le_mul_pmfTVDist`.
-- Section II, `\label{eq:n-tv-bound}` (lines 245–249): `pmfTVDist_timeMixedMarginal_le_block`,
-  `pmfTVDist_eval_le`.
+- Section II, unnumbered display after Definition 4 (lines 245–249):
+  `pmfTVDist_timeMixedMarginal_le_block`, `pmfTVDist_eval_le`.
 
 ## Formalization Notes
 
 None in this module (the finite-$n$ counterexample to line 247 is formalized in `Defs.lean`).
 -/
 
-@[expose] public section
+public section
 noncomputable section
 open scoped BigOperators ENNReal NNReal Topology
 open Filter InformationTheory MeasureTheory ProbabilityTheory Set
@@ -120,12 +120,13 @@ private lemma map_eval_pi_const {n : ℕ} (P : PMF X) (i : Fin n) :
 
 /-- Total variation distance $d_{\mathrm{TV}}(P, Q) = \frac{1}{2} \sum_x |P(x) - Q(x)|$ on
 finite probability mass functions, defined via `ProbabilityTheory.finTvDist`. -/
+@[nolint defsWithUnderscore]
 def pmfTVDist [Fintype α] (P Q : PMF α) : ℝ :=
   ProbabilityTheory.finTvDist P.toProbDist Q.toProbDist
 
 /-- Definitional unfolding of `pmfTVDist`. -/
 lemma pmfTVDist_def [Fintype α] (P Q : PMF α) :
-    pmfTVDist P Q = ProbabilityTheory.finTvDist P.toProbDist Q.toProbDist := rfl
+    pmfTVDist P Q = ProbabilityTheory.finTvDist P.toProbDist Q.toProbDist := by rfl
 
 /-- Explicit half-$\ell_1$ sum formula for `pmfTVDist`. -/
 theorem pmfTVDist_eq_half_sum_abs [Fintype α] (P Q : PMF α) :
@@ -167,12 +168,13 @@ theorem pmfTVDist_eq_zero_iff [Fintype α] {P Q : PMF α} : pmfTVDist P Q = 0 �
     or_iff_right (by norm_num : (2⁻¹ : ℝ) ≠ 0), pmfL1Dist_eq_zero_iff]
 
 /-- Probability assigned by `P : PMF α` to a subset `A : Set α`. -/
+@[nolint defsWithUnderscore]
 def pmfSetProb [Fintype α] (P : PMF α) (A : Set α) : ℝ :=
   ∑ x : α, A.indicator (fun a ↦ (P a).toReal) x
 
 /-- Definitional unfolding of `pmfSetProb`. -/
 lemma pmfSetProb_def [Fintype α] (P : PMF α) (A : Set α) :
-    pmfSetProb P A = ∑ x : α, A.indicator (fun a ↦ (P a).toReal) x := rfl
+    pmfSetProb P A = ∑ x : α, A.indicator (fun a ↦ (P a).toReal) x := by rfl
 
 /-- Equivalence of `pmfTVDist` and Definition 3 ($d_{\mathrm{TV}}(P, Q) = \sup_A |P(A) - Q(A)|$). -/
 theorem pmfTVDist_eq_iSup_abs_sub [Fintype α] (P Q : PMF α) :
@@ -257,12 +259,12 @@ theorem pmfTVDist_map_le [Fintype α] [Fintype β] (P Q : PMF α) (f : α → β
         rw [Finset.sum_ite_eq' Finset.univ (f a) (fun _ ↦ |(P a).toReal - (Q a).toReal|)]
         simp [Finset.mem_univ]
 
-/-- **Property 2 (`\label{prop:marginal}`, first marginal)**:
+/-- **Property 2 (first marginal)**:
 $d_{\mathrm{TV}}(P_X, Q_X) \le d_{\mathrm{TV}}(P_{XY}, Q_{XY})$. -/
 theorem pmfTVDist_fst_le [Fintype X] [Fintype Y] (P Q : PMF (X × Y)) :
     pmfTVDist (P.map Prod.fst) (Q.map Prod.fst) ≤ pmfTVDist P Q := pmfTVDist_map_le P Q Prod.fst
 
-/-- **Property 2 (`\label{prop:marginal}`, second marginal)**:
+/-- **Property 2 (second marginal)**:
 $d_{\mathrm{TV}}(P_Y, Q_Y) \le d_{\mathrm{TV}}(P_{XY}, Q_{XY})$. -/
 theorem pmfTVDist_snd_le [Fintype X] [Fintype Y] (P Q : PMF (X × Y)) :
     pmfTVDist (P.map Prod.snd) (Q.map Prod.snd) ≤ pmfTVDist P Q := pmfTVDist_map_le P Q Prod.snd
@@ -352,10 +354,12 @@ section EmpiricalDistributions
 variable {n : ℕ} [NeZero n] {X Y : Type*}
 
 /-- Empirical distribution $\hat{P}_{x^n} = \frac{1}{n} \sum_{i=1}^n \delta_{x_i}$ (Eq. (1)). -/
+@[nolint defsWithUnderscore]
 def empiricalPMF (x : Fin n → X) : PMF X := (PMF.uniformFintype (Fin n)).map x
 
 /-- Definitional unfolding of `empiricalPMF`. -/
-lemma empiricalPMF_def (x : Fin n → X) : empiricalPMF x = (PMF.uniformFintype (Fin n)).map x := rfl
+lemma empiricalPMF_def (x : Fin n → X) :
+    empiricalPMF x = (PMF.uniformFintype (Fin n)).map x := by rfl
 
 /-- Bridge from `(empiricalPMF x).toMeasure` to
 `TauCeti.Probability.empiricalMeasureOfFintype x`. -/
@@ -375,12 +379,13 @@ theorem toMeasure_empiricalPMF [MeasurableSpace X] (x : Fin n → X) :
     simp [hnmem, hxi]
 
 /-- Joint empirical distribution $\hat{P}_{x^n, y^n}$ of `x` and `y` (Eq. (1)). -/
+@[nolint defsWithUnderscore]
 def jointEmpiricalPMF (x : Fin n → X) (y : Fin n → Y) : PMF (X × Y) :=
   empiricalPMF (fun i ↦ (x i, y i))
 
 /-- Definitional unfolding of `jointEmpiricalPMF`. -/
 lemma jointEmpiricalPMF_def (x : Fin n → X) (y : Fin n → Y) :
-    jointEmpiricalPMF x y = empiricalPMF (fun i ↦ (x i, y i)) := rfl
+    jointEmpiricalPMF x y = empiricalPMF (fun i ↦ (x i, y i)) := by rfl
 
 /-- First marginal of `jointEmpiricalPMF x y` is `empiricalPMF x`. -/
 @[simp, grind =]
@@ -406,12 +411,13 @@ theorem toReal_empiricalPMF_apply [DecidableEq X] (x : Fin n → X) (a : X) :
   simp_rw [hterm, ← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul, div_eq_mul_inv]
 
 /-- Time-mixed marginal $P_{X_T} = \frac{1}{n} \sum_{t=1}^n P_{X_t}$ (lines 554, 596). -/
+@[nolint defsWithUnderscore]
 def timeMixedMarginal (P : PMF (Fin n → X)) : PMF X :=
   (PMF.uniformFintype (Fin n)).bind (fun t ↦ P.map (fun x ↦ x t))
 
 /-- Definitional unfolding of `timeMixedMarginal`. -/
 lemma timeMixedMarginal_def (P : PMF (Fin n → X)) :
-    timeMixedMarginal P = (PMF.uniformFintype (Fin n)).bind (fun t ↦ P.map (fun x ↦ x t)) := rfl
+    timeMixedMarginal P = (PMF.uniformFintype (Fin n)).bind (fun t ↦ P.map (fun x ↦ x t)) := by rfl
 
 /-- Expectation of the empirical distribution equals the time-mixed marginal (line 596). -/
 theorem bind_empiricalPMF_eq_timeMixedMarginal (P : PMF (Fin n → X)) :

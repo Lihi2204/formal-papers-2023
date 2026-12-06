@@ -13,8 +13,8 @@ module
 public import PaperLib.Probability.Renewal.DirectlyRiemannIntegrable
 public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 public import Mathlib.Probability.StrongLaw
-public import Papers.arxiv_2308_07773.Distributions
 public import Papers.arxiv_2308_07773.GeneralLaw
+import Papers.arxiv_2308_07773.Distributions
 import Mathlib.MeasureTheory.Function.ContinuousMapDense
 
 /-!
@@ -28,9 +28,9 @@ Riemann-integrable periodized densities).
 
 ## Source correspondence (`Benf_11_Aug.tex`, arXiv:2308.07773v1)
 
-* Equations (22)--(23) (`\label{LLN}`, lines 568--580): `rvRankProb`,
+* Equations (24)--(25) (lines 568--580): `rvRankProb`,
   `rvGlorqSSD`, `tendsto_rankFreq_ae_eq_rvRankProb`, `tendsto_glorqSSD_ae_eq_rvGlorqSSD`.
-* Equations (25)--(29) (`\label{tildep}`, lines 591--624): `logBin`, `pairwiseDisjoint_logBin`,
+* Equations (27)--(31) (lines 591--624): `logBin`, `pairwiseDisjoint_logBin`,
   `biUnion_logBin_eq_Ico`,
   `volume_real_logBin_eq`, `integral_exp_logBin_eq`,
   `rankFD_eq_iff_log_mem_logBin_add_zmultiples`, `periodizedLogDensity`,
@@ -39,7 +39,7 @@ Riemann-integrable periodized densities).
   `integral_periodizedLogDensity_Ico`, `densityRankProb`, `densityGlorqSSD`,
   `rvRankProb_eq_densityRankProb`, `rvGlorqSSD_eq_densityGlorqSSD`,
   `periodizedLogDensity_ae_const_glorq`.
-* Theorem 1, Equations (30)--(32) (`\label{integral}`, lines 625--658):
+* Theorem 1, Equations (32)--(34) (lines 625--658):
   `integral_exp_neg_mul_sq_sub_logBin`,
   `mul_densityGlorqSSD_le_integral`, `mul_rvGlorqSSD_le_integral`,
   `mul_densityGlorqSSD_le_of_dvd`, `mul_rvGlorqSSD_le_of_dvd`,
@@ -49,7 +49,7 @@ Riemann-integrable periodized densities).
   `tendsto_mul_rvGlorqSSD_atTop_of_isRiemannIntegrableOn`.
 -/
 
-@[expose] public section
+public section
 namespace Papers.arxiv_2308_07773
 open MeasureTheory Filter Topology Finset ProbabilityTheory Real Function
 open scoped BigOperators ENNReal NNReal
@@ -59,7 +59,7 @@ $d$-th Kossovsky rank bin under measure $P$. -/
 noncomputable def rvRankProb {Ω : Type*} [MeasurableSpace Ω] (F : ℝ) (D : ℕ) (X : Ω → ℝ)
     (P : Measure Ω) (d : ℕ) : ℝ := P.real {ω | rankFD F D (X ω) = d}
 theorem rvRankProb_def {Ω : Type*} [MeasurableSpace Ω] (F : ℝ) (D : ℕ) (X : Ω → ℝ)
-    (P : Measure Ω) (d : ℕ) : rvRankProb F D X P d = P.real {ω | rankFD F D (X ω) = d} := rfl
+    (P : Measure Ω) (d : ℕ) : rvRankProb F D X P d = P.real {ω | rankFD F D (X ω) = d} := by rfl
 /-- Nonnegativity of `rvRankProb`. -/
 theorem rvRankProb_nonneg {Ω : Type*} [MeasurableSpace Ω] (F : ℝ) (D : ℕ) (X : Ω → ℝ)
     (P : Measure Ω) (d : ℕ) : 0 ≤ rvRankProb F D X P d := measureReal_nonneg
@@ -70,7 +70,7 @@ noncomputable def rvGlorqSSD {Ω : Type*} [MeasurableSpace Ω] (F : ℝ) (D : �
     (P : Measure Ω) : ℝ := ∑ d ∈ Icc 1 D, (rvRankProb F D X P d - glorqProb F D d) ^ 2
 theorem rvGlorqSSD_def {Ω : Type*} [MeasurableSpace Ω] (F : ℝ) (D : ℕ) (X : Ω → ℝ)
     (P : Measure Ω) :
-    rvGlorqSSD F D X P = ∑ d ∈ Icc 1 D, (rvRankProb F D X P d - glorqProb F D d) ^ 2 := rfl
+    rvGlorqSSD F D X P = ∑ d ∈ Icc 1 D, (rvRankProb F D X P d - glorqProb F D d) ^ 2 := by rfl
 /-- Nonnegativity of `rvGlorqSSD`. -/
 theorem rvGlorqSSD_nonneg {Ω : Type*} [MeasurableSpace Ω] (F : ℝ) (D : ℕ) (X : Ω → ℝ)
     (P : Measure Ω) : 0 ≤ rvGlorqSSD F D X P := sum_nonneg fun _ _ ↦ sq_nonneg _
@@ -104,7 +104,7 @@ theorem tendsto_rankFreq_ae_eq_rvRankProb {Ω : Type*} [MeasurableSpace Ω] {P :
   have hlln := strong_law_ae_real Y hY0_int (fun _ _ hij ↦ (hindep hij).comp hφ hφ)
     (fun i ↦ (hident i).comp hφ)
   have hmean : ∫ ω, Y 0 ω ∂P = rvRankProb F D (X 0) P d := by
-    have hind : Y 0 = (X 0 ⁻¹' S).indicator (fun _ ↦ (1 : ℝ)) := rfl
+    have hind : Y 0 = (X 0 ⁻¹' S).indicator (fun _ ↦ (1 : ℝ)) := by rfl
     rw [hind, integral_indicator₀ ((hmeas 0).nullMeasurable hS), setIntegral_const, smul_eq_mul,
       mul_one, rvRankProb_def]; rfl
   rw [hmean] at hlln
@@ -170,7 +170,7 @@ noncomputable def logBin (F : ℝ) (D d : ℕ) : Set ℝ :=
 theorem logBin_def (F : ℝ) (D d : ℕ) :
     logBin F D d =
       Set.Ico (Real.log (1 + ((d : ℝ) - 1) * (F - 1) / (D : ℝ)))
-        (Real.log (1 + (d : ℝ) * (F - 1) / (D : ℝ))) := rfl
+        (Real.log (1 + (d : ℝ) * (F - 1) / (D : ℝ))) := by rfl
 private lemma logBin_eq_lNode {F : ℝ} {D d : ℕ} (hd : 1 ≤ d) :
     logBin F D d = Set.Ico (lNode F D (d - 1)) (lNode F D d) := by
   rw [logBin_def, lNode_sub_one hd, lNode]
@@ -262,7 +262,7 @@ $\widetilde{p}(x) = \sum_{j \in \mathbb{Z}} p(x + j \ln F)$. -/
 noncomputable def periodizedLogDensity (F : ℝ) (p : ℝ → ℝ) (x : ℝ) : ℝ :=
   ∑' j : ℤ, p (x + (j : ℝ) * Real.log F)
 theorem periodizedLogDensity_def (F : ℝ) (p : ℝ → ℝ) (x : ℝ) :
-    periodizedLogDensity F p x = ∑' j : ℤ, p (x + (j : ℝ) * Real.log F) := rfl
+    periodizedLogDensity F p x = ∑' j : ℤ, p (x + (j : ℝ) * Real.log F) := by rfl
 /-- The periodized log-density `periodizedLogDensity F p` agrees with the canonical lattice
 periodization `MeasureTheory.periodicLatticeSum p (Real.log F)`. -/
 theorem periodizedLogDensity_eq_periodicLatticeSum (F : ℝ) (p : ℝ → ℝ) (x : ℝ) :
@@ -391,13 +391,13 @@ theorem integral_periodizedLogDensity_Ico_eq_one {F : ℝ} {p : ℝ → ℝ} (hF
 noncomputable def densityRankProb (F : ℝ) (D : ℕ) (p : ℝ → ℝ) (d : ℕ) : ℝ :=
   ∫ x in logBin F D d, periodizedLogDensity F p x
 theorem densityRankProb_def (F : ℝ) (D : ℕ) (p : ℝ → ℝ) (d : ℕ) :
-    densityRankProb F D p d = ∫ x in logBin F D d, periodizedLogDensity F p x := rfl
+    densityRankProb F D p d = ∫ x in logBin F D d, periodizedLogDensity F p x := by rfl
 /-- The sum-of-squares deviation $\sum_{d=1}^D (\int_{I_{F,D}(d)} \widetilde{p} - L_{F,D}(d))^2$
 induced by a log-density $p$. -/
 noncomputable def densityGlorqSSD (F : ℝ) (D : ℕ) (p : ℝ → ℝ) : ℝ :=
   ∑ d ∈ Icc 1 D, (densityRankProb F D p d - glorqProb F D d) ^ 2
 theorem densityGlorqSSD_def (F : ℝ) (D : ℕ) (p : ℝ → ℝ) :
-    densityGlorqSSD F D p = ∑ d ∈ Icc 1 D, (densityRankProb F D p d - glorqProb F D d) ^ 2 := rfl
+    densityGlorqSSD F D p = ∑ d ∈ Icc 1 D, (densityRankProb F D p d - glorqProb F D d) ^ 2 := by rfl
 /-- Nonnegativity of `densityGlorqSSD`. -/
 theorem densityGlorqSSD_nonneg (F : ℝ) (D : ℕ) (p : ℝ → ℝ) : 0 ≤ densityGlorqSSD F D p :=
   sum_nonneg fun _ _ ↦ sq_nonneg _

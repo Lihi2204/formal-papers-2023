@@ -20,6 +20,7 @@ import Mathlib.MeasureTheory.Function.LpSeminorm.CompareExp
 import TauCeti.MeasureTheory.Function.BoundedMeanOscillation.Log
 import TauCeti.MeasureTheory.Function.Lp.LIntegralRpow
 import TauCeti.MeasureTheory.Function.Lp.Norm
+import TauCeti.MeasureTheory.Measure.Haar.EuclideanSpace
 
 /-!
 # Morrey–BMO Interpolation, Linear Growth, and Bilinear Estimates
@@ -78,7 +79,7 @@ interpolation in classical Fourier analysis* (`arXiv:2303.01981`, Section 2.2).
   preserving linear $\mathcal{O}(q)$ growth as $q \to \infty$ for every fixed $\kappa < 1$.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Metric Set WithLp
 open scoped ENNReal NNReal Topology
@@ -147,6 +148,7 @@ inequality $L^{p,\kappa}(\mathbb{R}^n) \cap \mathrm{BMO}(\mathbb{R}^n) \subseteq
 L^{q,\kappa}(\mathbb{R}^n)$, combining the localized Calderón–Zygmund moment constant
 `czBMOMomentConst p q n` on large cubes with the John–Nirenberg oscillation and dyadic
 $\mathrm{BMO}$ average-telescoping constant on small cubes. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def morreyBMOConst (p q : ℝ) (n : ℕ) (κ : ℝ) : ℝ :=
   max ((czBMOMomentConst p q n) ^ (1 / q))
     (Real.exp (1 / q) * (2 : ℝ) ^ n * Real.exp 1 * (Real.Gamma (q + 1)) ^ (1 / q) +

@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2303.18003"
+  description: "Lean 4 formalization of \"Near Optimal Colourability on Hereditary Graph Families\" (arXiv:2303.18003)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Near Optimal Colourability on Hereditary Graph Families"
+    authors:
+      - "Yiao Ju"
+      - "Shenwei Huang"
+    id: "https://arxiv.org/abs/2303.18003"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2303.18003"
+    source_category: "arxiv"
+    arxiv: "2303.18003"
+    arxiv_version: "v2"
+    submitted_date: "2023-03-31"
+    updated_date: "2023-05-06"
+    note: "source_tarball_sha256=6b75143d39d51a936996e99d1eac20fe6b3943bafabea7a485373e88971083d6"
+
+classification:
+  arxiv:
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+    - PaperLib.SimpleGraph.IsBerge.isPerfect_of_finite
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md"
+
+review:
+  status: "agent-reviewed"

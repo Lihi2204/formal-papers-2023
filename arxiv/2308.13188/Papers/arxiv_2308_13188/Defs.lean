@@ -43,7 +43,7 @@ harmonic-mapping foundations from `PaperLib` under standard Lean axioms.
 
 ## Source correspondence
 
-- `main.tex` (Sections 1–3, `\eqref{B-eq-3.1}`).
+- `main.tex` (Sections 1–3, Eq. (3.1)).
 
 ## Formalization notes
 
@@ -74,7 +74,7 @@ theorem harmEval_apply (h g : ℂ → ℂ) (z : ℂ) : harmEval h g z = h z + st
 def IsHarmonicOnDisc (h g : ℂ → ℂ) : Prop :=
   DifferentiableOn ℂ h (ball (0 : ℂ) 1) ∧ DifferentiableOn ℂ g (ball (0 : ℂ) 1) ∧ g 0 = 0
 
-@[simp, grind =]
+@[grind =]
 theorem isHarmonicOnDisc_iff {h g : ℂ → ℂ} :
     IsHarmonicOnDisc h g ↔
       DifferentiableOn ℂ h (ball (0 : ℂ) 1) ∧
@@ -96,7 +96,7 @@ theorem IsHarmonicOnDisc.harmonicOnNhd {h g : ℂ → ℂ} (hf : IsHarmonicOnDis
 def InClassH (h g : ℂ → ℂ) : Prop :=
   IsHarmonicOnDisc h g ∧ h 0 = 0 ∧ deriv h 0 = 1
 
-@[simp, grind =]
+@[grind =]
 theorem inClassH_iff {h g : ℂ → ℂ} :
     InClassH h g ↔ IsHarmonicOnDisc h g ∧ h 0 = 0 ∧ deriv h 0 = 1 :=
   Iff.rfl
@@ -105,7 +105,7 @@ theorem inClassH_iff {h g : ℂ → ℂ} :
 def InClassH0 (h g : ℂ → ℂ) : Prop :=
   InClassH h g ∧ deriv g 0 = 0
 
-@[simp, grind =]
+@[grind =]
 theorem inClassH0_iff {h g : ℂ → ℂ} :
     InClassH0 h g ↔ InClassH h g ∧ deriv g 0 = 0 :=
   Iff.rfl
@@ -117,7 +117,7 @@ def InClassGtilde0 (β : ℝ) (h g : ℂ → ℂ) : Prop :=
   InClassH0 h g ∧ β < 1 ∧
     ∀ z ∈ ball (0 : ℂ) 1 \ {0}, ‖g z / z‖ < (h z / z).re - β
 
-@[simp, grind =]
+@[grind =]
 theorem inClassGtilde0_iff {β : ℝ} {h g : ℂ → ℂ} :
     InClassGtilde0 β h g ↔
       InClassH0 h g ∧ β < 1 ∧

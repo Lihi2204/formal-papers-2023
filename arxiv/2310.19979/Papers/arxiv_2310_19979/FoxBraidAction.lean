@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anthony Christiana, Huizheng Guo, Jozef H.
    Przytycki, "Using Fibonacci Numbers and Chebyshev Polynomials to Express Fox Coloring Groups
-   and Alexander-Burau-Fox Modules of Diagrams of Wheel Graphs", arXiv:2310.19979,
+   and Alexander-Burau-Fox Modules of Diagrams of Wheel Graphs", arXiv:2310.19979v2,
    https://arxiv.org/abs/2310.19979. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -41,7 +41,7 @@ presentation matrix `A_{2n}` (Lemma 2.7).
 
 ## Source correspondence
 
-- `ArXiv-Cheb-Fib.tex` (`arXiv:2310.19979`):
+- `ArXiv-Cheb-Fib.tex` (`arXiv:2310.19979v2`):
   - Proposition 2.1: `foxBraidHom_alternating_sum`, `foxBraidHom_diff_eq_linear_comb`.
   - Lemma 2.2: `foxP_succ`, `foxQ_succ`.
   - Lemma 2.3: `foxP_add_two`, `foxQ_add_two`.
@@ -51,7 +51,7 @@ presentation matrix `A_{2n}` (Lemma 2.7).
   - Lemma 2.7: `foxMatrix`, `foxRelationMatrix_eq_foxMatrix`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2310_19979
 
@@ -220,27 +220,27 @@ def foxQy (n : ℕ) : ℤ :=
 def foxP (n : ℕ) (x y : ℤ) : ℤ :=
   foxPx n * x + foxPy n * y
 
-theorem foxP_def (n : ℕ) (x y : ℤ) : foxP n x y = foxPx n * x + foxPy n * y := rfl
+theorem foxP_def (n : ℕ) (x y : ℤ) : foxP n x y = foxPx n * x + foxPy n * y := by rfl
 
 /-- Linear form `Q_n(x, y) = Q_n^x * x + Q_n^y * y` giving `c' - c` after `(σ₁ σ₂⁻¹)^n`. -/
 def foxQ (n : ℕ) (x y : ℤ) : ℤ :=
   foxQx n * x + foxQy n * y
 
-theorem foxQ_def (n : ℕ) (x y : ℤ) : foxQ n x y = foxQx n * x + foxQy n * y := rfl
+theorem foxQ_def (n : ℕ) (x y : ℤ) : foxQ n x y = foxQx n * x + foxQy n * y := by rfl
 
-@[simp] theorem foxPx_zero : foxPx 0 = 0 := rfl
-@[simp] theorem foxPx_one : foxPx 1 = 1 := rfl
-theorem foxPx_add_two (n : ℕ) : foxPx (n + 2) = 3 * foxPx (n + 1) - foxPx n := rfl
+@[simp] theorem foxPx_zero : foxPx 0 = 0 := by rfl
+@[simp] theorem foxPx_one : foxPx 1 = 1 := by rfl
+theorem foxPx_add_two (n : ℕ) : foxPx (n + 2) = 3 * foxPx (n + 1) - foxPx n := by rfl
 
-@[simp] theorem foxPy_zero : foxPy 0 = 0 := rfl
-@[simp] theorem foxPy_one : foxPy 1 = 0 := rfl
-theorem foxPy_add_two (n : ℕ) : foxPy (n + 2) = 3 * foxPy (n + 1) - foxPy n + 1 := rfl
+@[simp] theorem foxPy_zero : foxPy 0 = 0 := by rfl
+@[simp] theorem foxPy_one : foxPy 1 = 0 := by rfl
+theorem foxPy_add_two (n : ℕ) : foxPy (n + 2) = 3 * foxPy (n + 1) - foxPy n + 1 := by rfl
 
-@[simp] theorem foxQx_zero : foxQx 0 = 0 := rfl
-@[simp] theorem foxQx_one : foxQx 1 = 1 := rfl
+@[simp] theorem foxQx_zero : foxQx 0 = 0 := by rfl
+@[simp] theorem foxQx_one : foxQx 1 = 1 := by rfl
 
-theorem foxQy_eq_foxPx (n : ℕ) : foxQy n = foxPx n := rfl
-theorem foxQx_eq_foxPy_succ (n : ℕ) : foxQx n = foxPy (n + 1) := rfl
+theorem foxQy_eq_foxPx (n : ℕ) : foxQy n = foxPx n := by rfl
+theorem foxQx_eq_foxPy_succ (n : ℕ) : foxQx n = foxPy (n + 1) := by rfl
 
 theorem foxQx_add_two (n : ℕ) : foxQx (n + 2) = 3 * foxQx (n + 1) - foxQx n + 1 :=
   foxPy_add_two (n + 1)
@@ -403,7 +403,7 @@ def foxMatrix (n : ℕ) : Matrix (Fin 2) (Fin 2) ℤ :=
 theorem foxMatrix_def (n : ℕ) :
     foxMatrix n =
       !![Int.fib (2 * (n : ℤ)), Int.fib (2 * (n : ℤ) - 1) - 1;
-         Int.fib (2 * (n : ℤ) + 1) - 1, Int.fib (2 * (n : ℤ))] := rfl
+         Int.fib (2 * (n : ℤ) + 1) - 1, Int.fib (2 * (n : ℤ))] := by rfl
 
 /-- Equality between `[[P_n^x, P_n^y], [Q_n^x, Q_n^y]]` and `A_{2n}` (Lemma 2.7). -/
 theorem foxRelationMatrix_eq_foxMatrix (n : ℕ) :

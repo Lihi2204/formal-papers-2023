@@ -29,9 +29,8 @@ segments from `arXiv:2302.09666v1`, proved under standard Lean axioms.
   `isInitialSegment_iff_semEquiv`, `exampleSetE`.
 
 ## Source correspondence
-* `\label{subsec:filesystem}` (527–531),
-  Section 4.2 (688–763, 1317–1325), `\label{eq:example}`
-  (782–856), and `\label{claim:1}` (Section 5, Claim 1, 1581–1604).
+* Section 2.1 (lines 527–531), Section 2.3–2.4 & Section 4.2 (lines 688–763, 1317–1325),
+  Equation (1) & Theorem 4 (lines 782–856), and Section 5, Claim 9 (lines 1581–1604).
 
 ## Formalization Notes
 None.

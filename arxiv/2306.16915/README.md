@@ -8,12 +8,14 @@ All items below refer strictly to the compiled LaTeX source (`main.tex` and its 
 
 ### 1. Zero-Entropy-Loss Truncation and `+ Ω(1)` in Section 3 (`mergerupperbound.tex`, `results.tex`)
 
-- **Statement discrepancy (Theorem 2, `mergerupperbound.tex`, lines 6–55)**: The theorem takes any integer `m ≤ n` and proves existence of an `ε`-extracting merger `E : ({0,1}^n)^t × {0,1}^d → {0,1}^m` by truncating each input block `x_i` to its first `m` bits (producing an `(m · t)`-bit source of min-entropy `m`) and applying a strong `(m, ε)`-extractor `Ext₀ : {0,1}^{mt} × {0,1}^d → {0,1}^m` with zero entropy loss.
+- **Statement discrepancy (Theorem 2, `mergerupperbound.tex`, lines 6–55)**: The theorem takes any integer `m ≤ n` and proves existence of an `ε`-extracting merger `E : ({0,1}^n)^t × {0,1}^d → {0,1}^m` (defined as strong in Definition 4, `mergerdefs.tex`, lines 42–52) by truncating each input block `x_i` to its first `m` bits (producing an `(m · t)`-bit source of min-entropy `m`) and applying a strong `(m, ε)`-extractor `Ext₀ : {0,1}^{mt} × {0,1}^d → {0,1}^m` with zero entropy loss.
   - **Counterexamples in Lean**:
     - `Papers.arxiv_2306_16915.not_exists_strongExtractingMerger_n_one_t_two` ([`MergerUpperBounds.lean`](Papers/arxiv_2306_16915/MergerUpperBounds.lean)): for `n = m = 1`, `t = 2`, any seed length `d`, and `ε < 1 / 3`, no strong `ε`-extracting merger `({0,1}^1)^2 × {0,1}^d → {0,1}^1` exists.
     - `Papers.arxiv_2306_16915.not_exists_zero_loss_paper_extractor` (`ε < 1 / 12`) and `Papers.arxiv_2306_16915.not_exists_zero_loss_paper_avgExtractor` (`ε < 1 / 6`): for `t ≥ 2`, `m ≥ 1`, and any `d`, no zero-entropy-loss strong or average-case strong `(m, ε)`-extractor `{0,1}^{mt} × {0,1}^d → {0,1}^m` exists.
-  - **Formalization**: Truncate each `x_i` to `b ≤ n` bits satisfying `b ≥ m + 2 log₂(1 / ε) + 1` (weak) or `b ≥ m + 4 log₂(1 / ε) + 1` (strong), matching Vadhan's extractor theorem with seed length `d ≤ log₂((t - 1) b + 1) + 2 log₂(1 / ε) + 3` (respectively `+ 4 log₂(1 / ε) + 3`). Formalized in `exists_isWeakExtractingMerger_upper` and `exists_isStrongExtractingMerger_upper`.
-- **Minor notation discrepancy (Theorem 3, `mergerupperbound.tex`, lines 76–83)**: The upper bound requires the same truncation slack `b ≥ a + 2 log₂(1 / ε) + 1` (or `+ 4 log₂(1 / ε) + 1` strong), and line 80 writes `+ Ω(1)` in the seed-length upper bound rather than `+ O(1)` (`exists_isWeakExtractingMultimerger_upper`, `exists_isStrongExtractingMultimerger_upper`, `exists_isWeakExtractingMultimerger_mul`, `exists_isStrongExtractingMultimerger_mul`).
+  - **Formalization**:
+    - For **weak** extracting mergers and multimergers, truncating directly to `m` (respectively `a`) bits works for every `m ≤ n` (respectively `a ≤ n`, `m = s · a`) with zero entropy-loss slack via `exists_bitstring_isWeakExtractor`, giving seed length `d ≤ log₂((t - 1) m + 1) + 2 log₂(1 / ε) + 3` (`exists_isWeakExtractingMerger_of_le`) and `d ≤ log₂((t - s) a + 1) + 2 log₂(1 / ε) + 3` (`exists_isWeakExtractingMultimerger_mul_of_le`). Average-case-strong-backed constructions also hold for any `b ≤ n` with `b ≥ m + 2 log₂(1 / ε) + 1` (`exists_isWeakExtractingMerger_upper`, `exists_isWeakExtractingMultimerger_upper`).
+    - For **strong** extracting mergers and multimergers, truncate each `x_i` to `b ≤ n` bits satisfying `b ≥ m + 4 log₂(1 / ε) + 1`, yielding seed length `d ≤ log₂((t - 1) b + 1) + 4 log₂(1 / ε) + 3` (`exists_isStrongExtractingMerger_upper`, `exists_isStrongExtractingMultimerger_upper`), where Markov conversion from average-case strong extractors accounts for the `4 log₂(1 / ε)` term.
+- **Minor notation discrepancy (Theorem 3, `mergerupperbound.tex`, lines 76–83)**: For strong extracting multimergers, the upper bound requires the same truncation slack `b ≥ a + 4 log₂(1 / ε) + 1` (`b ≥ a + 2 log₂(1 / ε) + 1` via average-case strong extractors, whereas `exists_isWeakExtractingMultimerger_mul_of_le` needs only `a ≤ n`), and line 80 writes `+ Ω(1)` in the seed-length upper bound rather than `+ O(1)` (`exists_isWeakExtractingMultimerger_upper`, `exists_isStrongExtractingMultimerger_upper`, `exists_isWeakExtractingMultimerger_mul`, `exists_isStrongExtractingMultimerger_mul`).
 - **Quantifier order for random-`E` failure (`mergerupperbound.tex`, lines 59–64)**: For each fixed `(j, x)`, defining `f_j(x)` produces a function varying with the seed `j`, whereas the merger property requires a single somewhere-random source independent of `j`. Fixing `y` uniformly across all `j` (`∀ x, ∃ y, ∀ j, E(x, y, j) = 0`) yields a single source `pairFirstSource f` simultaneously refuting both weak and strong extracting mergers with probability at least `1 - 2^n (1 - 2^{-2^d})^{2^n}` (`measureReal_not_isWeakExtractingMerger_ge`, `measureReal_not_isStrongExtractingMerger_ge`).
 - **Minor typo (`results.tex`, line 23)**: `"Pick one such x and call it g(x)"` should read `g(y)`.
 
@@ -39,7 +41,7 @@ All items below refer strictly to the compiled LaTeX source (`main.tex` and its 
 - **Piecewise formula vs Figure 2 (Definition 9, Lemma 4, `partition-multiple.tex`, lines 18–36)**: The literal piecewise formula assigns `0` when `|x| > u ∧ |y| > u`, `1` when `|x| ≤ u ∧ |y| ≤ u ∧ |z| ≤ 1 / 2`, and `2` otherwise. On `[0, 1]^3`, the `XY`-projection of part `2` omits only `(u, 1]^2` and has area `1 - (1 - u)^2 > 0.619`.
   - **Counterexample in Lean**: `Papers.arxiv_2306_16915.CubePartitionThree.gr3Raw_projXY_part2_gt` ([`CubePartitionThree.lean`](Papers/arxiv_2306_16915/CubePartitionThree.lean)) computes `volume (projXY {x ∈ unitCube3 | gr3Raw x = 2}) = ENNReal.ofReal (1 - (1 - goldenRatioU)^2)` and proves `0.619 < 1 - (1 - goldenRatioU)^2`.
   - **Formalization**: Formalized Figure 2 (`gr3Repaired`, assigning `0` when `1 - u < x ∧ z ≤ u`, else `1` when `y ≤ 1 / 2`, else `2`), for which all nine 2-dimensional projection areas are bounded by `goldenRatioU ≤ 0.619` (`gr3Repaired_proj_volume_le`).
-- **Threshold equation typo (Theorem 7, `partition-multiple.tex`, lines 104–108, 369)**: The RHS is printed as `(1 / 6)(4 - η₀)` instead of `4 - 6η₀` (the defining equation for `λ^* = 4 - 6η₀` from line 269). Solving the printed equation over `[0.5, 1]` yields a root `η > 3 / 4`, at which the discrete 3-partition bound on `[2]^3` and the open 3-cover corollary on `[0, 1]^3` fail.
+- **Threshold equation typo (Theorem 7, `partition-multiple.tex`, lines 104–108, 269, 369)**: The RHS is printed as `(1 / 6)(4 - η₀)` instead of `4 - 6η₀` (the defining equation for `λ^* = 4 - 6η₀` from line 269). Solving the printed equation over `[0.5, 1]` yields a root `η > 3 / 4`, at which the discrete 3-partition bound on `[2]^3` and the open 3-cover corollary on `[0, 1]^3` fail.
   - **Counterexample in Lean**: `Papers.arxiv_2306_16915.CubePartitionThree.exists_paper_eta_equation_gt_three_fourths` proves both existence of a root `η ∈ (3 / 4, 1)` to the printed equation and failure of the discrete `[2]^3` bound and open `[0, 1]^3` cover bound for every `η > 3 / 4`.
   - **Formalization**: Replacing `(1 / 6)(4 - η)` by `4 - 6η` gives the unique root `etaStar ∈ [0.5237, 0.524]` (`exists_etaStar`, `etaStar_unique`), for which `thm_three_part_cube_proj` and `open_cover_three_part_cube_proj` hold unconditionally.
 - **Optimization maximum (`partition-multiple.tex`, lines 364–370)**: At `η = 0.5264`, the feasible assignment `q = 0`, `q_X = 3η - 1`, `q_Y = 2 - 3η`, `g_X = 1`, `g_Y = 2η + u(η) - 1` satisfies all stated constraints `g_X + g_Y ≤ 2η + u(η)`, `q_X, q_Y ≤ 3η - 1`, and `q + q_X + q_Y ≤ 1` while making the objective strictly greater than `4 - 6η`.
@@ -54,7 +56,7 @@ All items below refer strictly to the compiled LaTeX source (`main.tex` and its 
 - **Copyright**: Copyright © 2023 Swastik Kopparty and Vishvajeet N (retained under the source license)
 - **Source License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — [License Deed](https://creativecommons.org/licenses/by/4.0/) (`https://creativecommons.org/licenses/by/4.0/`) and [Legal Code](https://creativecommons.org/licenses/by/4.0/legalcode) (`https://creativecommons.org/licenses/by/4.0/legalcode`)
 - **Warranty Disclaimer**: As provided under CC BY 4.0 Section 5, the source work and this adapted formalization are provided "as-is" without warranties of any kind.
-- **Modifications / Adaptation Notice**: This AI-generated Lean 4 formalization (`Papers/arxiv_2306_16915.lean`, `Papers/arxiv_2306_16915/*.lean`), along with `README.md`, is adapted from the source preprint.
+- **Modifications / Adaptation Notice**: This AI-generated Lean 4 formalization (`Papers/arxiv_2306_16915/*.lean`), along with `README.md`, is adapted from the source preprint.
 - **Non-Endorsement Notice**: No endorsement of this formalization by the original authors is implied.
 
 ## Scope
@@ -66,20 +68,24 @@ All items below refer strictly to the compiled LaTeX source (`main.tex` and its 
 
 | Paper Section | Lean Module | Main Declarations |
 |:--- |:--- |:--- |
-| Reusable Extractor Foundations | `PaperLib/InformationTheory/Extractor.lean` | `IsKSource`, `IsFlatKSource`, `IsWeakExtractor`, `IsAvgStrongExtractor`, `IsStrongExtractor`, `exists_bitstring_isAvgStrongExtractor`, `exists_bitstring_isStrongExtractor`, `not_exists_bitstring_isStrongExtractor_eq` |
+| Reusable Extractor Foundations | `PaperLib/InformationTheory/Extractor/Basic.lean`, `PaperLib/InformationTheory/Extractor/Existence.lean` | `IsKSource`, `IsFlatKSource`, `IsWeakExtractor`, `IsAvgStrongExtractor`, `IsStrongExtractor`, `exists_bitstring_isWeakExtractor`, `exists_bitstring_isAvgStrongExtractor`, `exists_bitstring_isStrongExtractor`, `not_exists_bitstring_isStrongExtractor_eq` |
 | §2 Sources and Mergers | [`Defs.lean`](Papers/arxiv_2306_16915/Defs.lean) | `IsSomewhereRandomSource`, `IsSWhereRandomSource`, `IsStrongExtractingMerger`, `IsWeakExtractingMerger`, `IsStrongExtractingMultimerger`, `IsWeakExtractingMultimerger`, `transportMerger`, `prefixTrunc` |
 | §3.1 No Seedless Mergers | [`MergerUpperBounds.lean`](Papers/arxiv_2306_16915/MergerUpperBounds.lean) | `not_isWeakExtractingMerger_seed_zero`, `not_isStrongExtractingMerger_seed_zero`, `not_isWeakExtractingMerger_of_seed_zero`, `not_isStrongExtractingMerger_of_seed_zero` |
-| §3.2–3.3 Upper Bounds & Random `E` | [`MergerUpperBounds.lean`](Papers/arxiv_2306_16915/MergerUpperBounds.lean) | `exists_isWeakExtractingMerger_upper`, `exists_isStrongExtractingMerger_upper`, `exists_isWeakExtractingMultimerger_upper`, `exists_isStrongExtractingMultimerger_upper`, `uniformMergerMeasure`, `measureReal_not_isWeakExtractingMerger_ge`, `measureReal_not_isStrongExtractingMerger_ge` |
+| §3.2–3.3 Upper Bounds & Random `E` | [`MergerUpperBounds.lean`](Papers/arxiv_2306_16915/MergerUpperBounds.lean) | `exists_isWeakExtractingMerger_of_le`, `exists_isWeakExtractingMultimerger_mul_of_le`, `exists_isWeakExtractingMerger_upper`, `exists_isStrongExtractingMerger_upper`, `exists_isWeakExtractingMultimerger_upper`, `exists_isStrongExtractingMultimerger_upper`, `uniformMergerMeasure`, `measureReal_not_isWeakExtractingMerger_ge`, `measureReal_not_isStrongExtractingMerger_ge` |
 | §3.4 Seedless Majority | [`MergerUpperBounds.lean`](Papers/arxiv_2306_16915/MergerUpperBounds.lean) | `seedlessMaj`, `isStrongExtractingMultimerger_seedlessMaj_odd`, `isStrongExtractingMultimerger_seedlessMaj`, `isWeakExtractingMultimerger_seedlessMaj` |
 | §4.1–4.3 Lower Bounds | [`MergerLowerBounds.lean`](Papers/arxiv_2306_16915/MergerLowerBounds.lean) | `totallyMisses`, `mostlyMisses`, `IsAbnormalConductor`, `exists_slice_isAbnormalConductor`, `conductor_seed_lower_bound_of_isAbnormalConductor`, `merger_lower_bound_weak`, `merger_lower_bound_strong`, `merger_lower_bound_weak_of_two_le`, `merger_lower_bound_strong_of_two_le` |
 | §5.2 Seedless Multimergers ↔ Partitions | [`CubePartitionTwo.lean`](Papers/arxiv_2306_16915/CubePartitionTwo.lean) | `seedless_multimerger_oneBit_iff_partition`, `seedless_strong_multimerger_oneBit_iff_partition`, `discreteMaj3` |
 | §5.3 2-Part Cube Projections | [`CubePartitionTwo.lean`](Papers/arxiv_2306_16915/CubePartitionTwo.lean) | `unitCube3`, `maj3`, `maj3_proj_volume_eq`, `maj3_proj_volume_le`, `two_part_cube_proj_ge`, `open_cover_two_part_cube_proj` |
 | §6 3-Part Cube Projections | [`CubePartitionThree.lean`](Papers/arxiv_2306_16915/CubePartitionThree.lean) | `goldenRatioU`, `gr3Repaired`, `gr3Repaired_proj_volume_le`, `set_intersection_inequality`, `etaStar`, `threePartSupport`, `lambda_avg_le`, `qX_add_lambdaY_le_one`, `thm_three_part_cube_proj`, `open_cover_three_part_cube_proj` |
 
-## Umbrella Import
+## Modules
 
-Import the entire formalization via:
+Import the formalization modules directly:
 
 ```lean
-import Papers.arxiv_2306_16915
+import Papers.arxiv_2306_16915.Defs
+import Papers.arxiv_2306_16915.MergerUpperBounds
+import Papers.arxiv_2306_16915.MergerLowerBounds
+import Papers.arxiv_2306_16915.CubePartitionTwo
+import Papers.arxiv_2306_16915.CubePartitionThree
 ```

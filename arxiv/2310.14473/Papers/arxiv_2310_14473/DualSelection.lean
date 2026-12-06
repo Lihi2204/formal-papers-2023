@@ -21,7 +21,7 @@ import Mathlib.Data.Rat.Denumerable
 # Forward-Convex Sequence Extraction and Measurable Subgradient Selection
 
 Construction of `HasDualApproximantLimits` from a gauge-normalized minimizing dual sequence under
-`IsIrreducibleConvexOrder μ ν` (Section 3, Steps 2–3, `\eqref{duallimit}` of Tongseok Lim,
+`IsIrreducibleConvexOrder μ ν` (Section 3, Steps 2–3, Eq. (3.11), `main.tex:656` of Tongseok Lim,
 *Optimal exercise decision of American options under model uncertainty*, `arXiv:2310.14473v2`):
 
 1. Rational diagonalization and convexity give pointwise convergence `χ₀ (r k) y → χ y` on
@@ -39,7 +39,7 @@ Construction of `HasDualApproximantLimits` from a gauge-normalized minimizing du
 
 ## Source correspondence
 
-* Section 3 (`arXiv:2310.14473v2`, Proof of Proposition 2.2, Steps 2–3, `\eqref{duallimit}`):
+* Section 3 (`arXiv:2310.14473v2`, Proof of Proposition 2.2, Steps 2–3, Eq. (3.11), `main.tex:656`):
   `Papers.arxiv_2310_14473.exists_hasDualApproximantLimits_of_isIrreducibleConvexOrder`.
 -/
 
@@ -659,7 +659,7 @@ private lemma lscConvexEnvelope1D_subgradient_at_interior {g : ℝ → EReal} {t
 /-- Under `IsIrreducibleConvexOrder μ ν` and continuous `L¹`-dominated payoffs `c`, any
 gauge-normalized minimizing dual sequence `(φ₀, ψ₀, θ₀, χ₀)` yields a forward-convex approximating
 sequence with pointwise limits `(φ, ψ)` and Borel measurable multipliers `θ l` satisfying the
-dual inequality everywhere (Section 3, Steps 2–3, `\eqref{duallimit}`). -/
+dual inequality everywhere (Section 3, Steps 2–3, Eq. (3.11), `main.tex:656`). -/
 theorem exists_hasDualApproximantLimits_of_isIrreducibleConvexOrder {L : ℕ}
     (c : Fin L → ℝ × ℝ → ℝ) {μ ν : Measure ℝ} (h_irr : IsIrreducibleConvexOrder μ ν)
     (hc_cont : ∀ l : Fin L, Continuous (c l))

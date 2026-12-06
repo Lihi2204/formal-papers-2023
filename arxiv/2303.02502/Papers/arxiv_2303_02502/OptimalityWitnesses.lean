@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Félix del Teso, María Medina, Pablo Ochoa,
    "Higher-order asymptotic expansions and finite difference schemes for the fractional
-   p-Laplacian", arXiv:2303.02502, https://arxiv.org/abs/2303.02502, DOI:
+   p-Laplacian", arXiv:2303.02502v1, https://arxiv.org/abs/2303.02502, DOI:
    https://doi.org/10.1007/s00208-023-02748-x. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -62,9 +62,9 @@ the convergence exponents in the local (`\mathcal{M}_{r,1}^p`, `\mathcal{M}_{r,2
 ## Source correspondence
 
 * `2023-03-04-OrdersMVP.tex` (`arXiv:2303.02502v1`):
-  * `\label{rem:optim}`: optimality of local and fractional mean-value orders via
+  * Remark 2.2 (lines 397–414): optimality of local and fractional mean-value orders via
     `φ(x) = min(x^2, 1)` (`p > 2`) and `φ(x) = min(e^x, 2)` (`p ≥ 4`).
-  * Remark following `\label{asympExp}` (lines 438–441) and `\label{thm:1Dresult}`: validity of
+  * Remark 2.4 (lines 438–441) and Theorem 2.5 (lines 468–477): validity of
     the exponential optimality witness across `p ≥ 3` (and all `p > 1` in dimension `1`).
 
 ## Formalization notes
@@ -72,7 +72,7 @@ the convergence exponents in the local (`\mathcal{M}_{r,1}^p`, `\mathcal{M}_{r,2
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter InnerProductSpace Laplacian MeasureTheory Metric Set TauCeti.Probability Topology
 open scoped Gradient RealInnerProductSpace
@@ -173,7 +173,7 @@ def optimalityProfileQuad (x : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `optimalityProfileQuad`. -/
 theorem optimalityProfileQuad_def (x : ℝ) :
-    optimalityProfileQuad x = min (x ^ 2) 1 := rfl
+    optimalityProfileQuad x = min (x ^ 2) 1 := by rfl
 
 /-- On `|x| ≤ 1`, `optimalityProfileQuad x` agrees with `x ^ 2`. -/
 @[simp, grind =]
@@ -246,7 +246,7 @@ theorem classicalPLaplacian_optimalityProfileQuad_zero {p : ℝ} (hp : 2 < p) :
 def optimalityConstQuadSphere : ℝ := 2
 
 /-- Unfolding lemma for `optimalityConstQuadSphere`. -/
-theorem optimalityConstQuadSphere_def : optimalityConstQuadSphere = 2 := rfl
+theorem optimalityConstQuadSphere_def : optimalityConstQuadSphere = 2 := by rfl
 
 /-- `optimalityConstQuadSphere` is strictly positive. -/
 theorem optimalityConstQuadSphere_pos : 0 < optimalityConstQuadSphere := by
@@ -261,7 +261,7 @@ def optimalityConstQuadBall (p : ℝ) : ℝ := 2 * (p + 1) / (2 * p - 1)
 
 /-- Unfolding lemma for `optimalityConstQuadBall`. -/
 theorem optimalityConstQuadBall_def (p : ℝ) :
-    optimalityConstQuadBall p = 2 * (p + 1) / (2 * p - 1) := rfl
+    optimalityConstQuadBall p = 2 * (p + 1) / (2 * p - 1) := by rfl
 
 /-- `optimalityConstQuadBall p` is strictly positive for `2 < p`. -/
 theorem optimalityConstQuadBall_pos {p : ℝ} (hp : 2 < p) : 0 < optimalityConstQuadBall p :=
@@ -279,7 +279,7 @@ def optimalityConstQuadFrac (s p : ℝ) : ℝ :=
 /-- Unfolding lemma for `optimalityConstQuadFrac`. -/
 theorem optimalityConstQuadFrac_def (s p : ℝ) :
     optimalityConstQuadFrac s p =
-      2 * (p - 2) * (p * s + 1) / (((p - 2) + p * (1 - s)) * (p * (1 - s)) * (2 * p - 1)) := rfl
+      2 * (p - 2) * (p * s + 1) / (((p - 2) + p * (1 - s)) * (p * (1 - s)) * (2 * p - 1)) := by rfl
 
 /-- `optimalityConstQuadFrac s p` is strictly positive for `0 < s < 1` and `2 < p`. -/
 theorem optimalityConstQuadFrac_pos {s p : ℝ} (hs₀ : 0 < s) (hs₁ : s < 1) (hp : 2 < p) :
@@ -505,7 +505,7 @@ def optimalityProfileExp (x : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `optimalityProfileExp`. -/
 theorem optimalityProfileExp_def (x : ℝ) :
-    optimalityProfileExp x = min (Real.exp x) 2 := rfl
+    optimalityProfileExp x = min (Real.exp x) 2 := by rfl
 
 /-- For `x ≤ log 2`, `optimalityProfileExp x` agrees with `Real.exp x`. -/
 @[simp, grind =]
@@ -601,7 +601,7 @@ def optimalityConstExpSphere (p : ℝ) : ℝ :=
 
 /-- Unfolding lemma for `optimalityConstExpSphere`. -/
 theorem optimalityConstExpSphere_def (p : ℝ) :
-    optimalityConstExpSphere p = p * (p - 1) ^ 2 / 24 := rfl
+    optimalityConstExpSphere p = p * (p - 1) ^ 2 / 24 := by rfl
 
 /-- `optimalityConstExpSphere p` is strictly positive for `1 < p`. -/
 theorem optimalityConstExpSphere_pos {p : ℝ} (hp : 1 < p) : 0 < optimalityConstExpSphere p := by
@@ -621,7 +621,7 @@ def optimalityConstExpBall (p : ℝ) : ℝ :=
 
 /-- Unfolding lemma for `optimalityConstExpBall`. -/
 theorem optimalityConstExpBall_def (p : ℝ) :
-    optimalityConstExpBall p = p * (p + 1) * (p - 1) ^ 2 / (24 * (p + 3)) := rfl
+    optimalityConstExpBall p = p * (p + 1) * (p - 1) ^ 2 / (24 * (p + 3)) := by rfl
 
 /-- `optimalityConstExpBall p` is strictly positive for `1 < p`. -/
 theorem optimalityConstExpBall_pos {p : ℝ} (hp : 1 < p) : 0 < optimalityConstExpBall p := by
@@ -642,7 +642,7 @@ def optimalityConstExpFrac (s p : ℝ) : ℝ :=
 /-- Unfolding lemma for `optimalityConstExpFrac`. -/
 theorem optimalityConstExpFrac_def (s p : ℝ) :
     optimalityConstExpFrac s p =
-      (p * s + 1) * (p - 1) ^ 2 / (12 * (2 + p * (1 - s)) * (1 - s) * (p + 3)) := rfl
+      (p * s + 1) * (p - 1) ^ 2 / (12 * (2 + p * (1 - s)) * (1 - s) * (p + 3)) := by rfl
 
 /-- `optimalityConstExpFrac s p` is strictly positive for `0 < s < 1` and `1 < p`. -/
 theorem optimalityConstExpFrac_pos {s p : ℝ} (hs₀ : 0 < s) (hs₁ : s < 1) (hp : 1 < p) :

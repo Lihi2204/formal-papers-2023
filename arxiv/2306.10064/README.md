@@ -40,7 +40,6 @@ Section 4 are formalized and verified directly. Statement discrepancies in Equat
 
 ## Module Map
 
-- `Papers/arxiv_2306_10064.lean` — Top-level umbrella re-exporting all modules of the paper.
 - `Papers/arxiv_2306_10064/ElasticMedia.lean` — Isotropic planar linear-elastic media
   (`ElasticMedium`), Lamé reconstruction from wave speeds (`lameOfWaveSpeeds`), sandwiched
   waveguide geometry (`SandwichedWaveguide`), dispersion relations (`IsDispersionWavenumbers`),
@@ -78,9 +77,9 @@ Section 4 are formalized and verified directly. Statement discrepancies in Equat
   `epoxyAluminiumWaveguide` collocation instantiations.
 - `Papers/arxiv_2306_10064/FiniteElementTimeStep.lean` — Semi-discrete elastodynamic finite-element
   equation, second-order central-difference time stepping with finite-sum superposition,
-  unconditional positive-definiteness (including stiffness-proportional absorbing-layer damping) and
-  unique next-step retrieval, standing-wave eigenmode propagation, and mesh-step / absorbing-layer
-  bounds across all six bulk wave speeds.
+  unconditional positive-definiteness (including spatially graded element-wise
+  stiffness-proportional absorbing-layer damping) and unique next-step retrieval, standing-wave
+  eigenmode propagation, and mesh-step / absorbing-layer bounds across all six bulk wave speeds.
 - `Papers/arxiv_2306_10064/ExcitationAndPostProcessing.lean` — Hann-windowed tonebursts, broadband
   16-frequency multi-modal excitation with FE superposition (`isCentralDiffFEStep_broadband_sum`)
   and narrowband 11-cycle single-mode excitations, monitor placement geometry, and 2D-DFT spacetime
@@ -103,7 +102,7 @@ Section 4 are formalized and verified directly. Statement discrepancies in Equat
 
 ## Formalization Notes
 
-1. **Bulk vs. transverse wavenumber notation in Equation (1) (, `ManuscriptArxiv.tex:144`, `arXiv:2306.10064v2`)**:
+1. **Bulk vs. transverse wavenumber notation in Equation (1) (`ManuscriptArxiv.tex:144`, `arXiv:2306.10064v2`)**:
    The printed display writes $k_{y_{l_j}}^2 = k_{l_j}^2 - k_x^2$, $k_{y_{t_j}}^2 = k_{t_j}^2 - k_x^2$,
    $k_{y_{l_j}} = \omega / c_{l_j}$, and $k_{y_{t_j}} = \omega / c_{t_j}$. Here $\omega / c_{l_j}$ and
    $\omega / c_{t_j}$ are the isotropic bulk wavenumbers $k_{l_j}$ and $k_{t_j}$
@@ -115,7 +114,7 @@ Section 4 are formalized and verified directly. Statement discrepancies in Equat
    with an explicit nonzero-$k_x$ counterexample to the literal printed equalities on aluminium at
    $\omega = 10$, $k_x = 1$ in `Papers.arxiv_2306_10064.aluminium_wavenumberDecomp_counterexample`.
 
-2. **Shear-potential curl sign convention between Equation (3) (, `ManuscriptArxiv.tex:159`, `arXiv:2306.10064v2`) and Equations (9)–(12) (`ManuscriptArxiv.tex:197-212`)**:
+2. **Shear-potential curl sign convention between Equation (3) (`ManuscriptArxiv.tex:159`, `arXiv:2306.10064v2`) and Equations (9)–(12) (`ManuscriptArxiv.tex:197-212`)**:
    Equation (3) prints $\bar{\boldsymbol{u}}_j = \nabla \bar{\phi}_j + \nabla \times (0, 0, \bar{\Psi}_j)^T$
    (`halfSpaceCurlPlusDisp`), whereas the explicit normal-stress, shear-stress, tangential-displacement,
    and normal-displacement continuity residuals in Equations (9)–(12) correspond to the opposite shear-potential

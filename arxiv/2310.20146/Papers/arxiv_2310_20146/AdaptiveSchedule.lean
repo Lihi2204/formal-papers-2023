@@ -40,16 +40,16 @@ in Lean with standard Lean axioms.
 
 Read against `fconvergence.tex`:
 
-* Section 3.1, Fact 3.2 (`\label{fact:preliminaries}`, lines 733–819).
+* Section 3.1, Fact 3.2 (lines 733–819).
 
 ## Formalization notes
 
-* In Fact 3.2(vi) (`\label{fact:preliminaries:bc}`, line 814), `arXiv:2310.20146v1` prints
+* In Fact 3.2(vi) (line 814), `arXiv:2310.20146v1` prints
   `\sigma` in place of the positive margin constant `\delta` defined on line 757 (`ogaProxDelta`).
   `ogaProx_preliminaries_bc` uses `ogaProxDelta`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -63,6 +63,7 @@ namespace Papers.arxiv_2310_20146
 /-- Auxiliary triple state `(θ_k, τ_k, σ_k)` for the adaptive OGAProx schedule
 (lines 741–746): `θ_0 = 1`, `θ_{k+1} = 1 / √(1 + ν σ_k)`, `τ_{k+1} = τ_k / θ_{k+1}`,
 `σ_{k+1} = θ_{k+1} σ_k`. -/
+@[expose, nolint defsWithUnderscore]
 def ogaProxStepTriple (ν τ0 σ0 : ℝ) : ℕ → ℝ × ℝ × ℝ
   | 0 => (1, τ0, σ0)
   | k + 1 =>
@@ -71,20 +72,25 @@ def ogaProxStepTriple (ν τ0 σ0 : ℝ) : ℕ → ℝ × ℝ × ℝ
     (θ1, s.2.1 / θ1, θ1 * s.2.2)
 
 /-- Step ratio sequence `θ_k` of the adaptive OGAProx schedule. -/
+@[expose, nolint defsWithUnderscore]
 def ogaProxTheta (ν τ0 σ0 : ℝ) (k : ℕ) : ℝ := (ogaProxStepTriple ν τ0 σ0 k).1
 
 /-- Primal step size sequence `τ_k` of the adaptive OGAProx schedule. -/
+@[expose, nolint defsWithUnderscore]
 def ogaProxTau (ν τ0 σ0 : ℝ) (k : ℕ) : ℝ := (ogaProxStepTriple ν τ0 σ0 k).2.1
 
 /-- Dual step size sequence `σ_k` of the adaptive OGAProx schedule. -/
+@[expose, nolint defsWithUnderscore]
 def ogaProxSigma (ν τ0 σ0 : ℝ) (k : ℕ) : ℝ := (ogaProxStepTriple ν τ0 σ0 k).2.2
 
 /-- Auxiliary sequence `α_k` (lines 748–754): `α_0 = c_α τ_0` and `α_{k+1} = c_α τ_k`. -/
+@[expose, nolint defsWithUnderscore]
 def ogaProxAlpha (ν cAlpha τ0 σ0 : ℝ) : ℕ → ℝ
   | 0 => cAlpha * τ0
   | k + 1 => cAlpha * ogaProxTau ν τ0 σ0 k
 
 /-- Margin constant `δ := min (1 - L_yx / c_α) (1 - (c_α L_yx τ_0 + 2 L_yy) σ_0)` (line 757). -/
+@[expose, nolint defsWithUnderscore]
 def ogaProxDelta (L_yx L_yy cAlpha τ0 σ0 : ℝ) : ℝ :=
   min (1 - L_yx / cAlpha) (1 - (cAlpha * L_yx * τ0 + 2 * L_yy) * σ0)
 
@@ -132,6 +138,7 @@ theorem ogaProxAlpha_succ (ν cAlpha τ0 σ0 : ℝ) (k : ℕ) :
 
 /-- Standing admissibility predicate for the OGAProx schedule parameters
 `(ν, L_yx, L_yy, c_α, τ_0, σ_0)` (lines 735–740). -/
+@[expose, nolint defsWithUnderscore]
 def IsOGAProxScheduleParams (ν L_yx L_yy cAlpha τ0 σ0 : ℝ) : Prop :=
   0 ≤ ν ∧ 0 ≤ L_yx ∧ L_yx < cAlpha ∧ 0 ≤ L_yy ∧ 0 < τ0 ∧ 0 < σ0 ∧
     (cAlpha * L_yx * τ0 + 2 * L_yy) * σ0 < 1
@@ -327,7 +334,7 @@ private lemma phi_isStronglyConvexWith_zero {H₁ H₂ : Type*} [NormedAddCommGr
     VariationalAnalysis.IsStronglyConvexWith (0 : ℝ) (fun x ↦ Φ x y) :=
   VariationalAnalysis.isStronglyConvexWith_zero_iff.2 (hc.phi_x_convex hy)
 
-/-- **Fact 3.2(iv)** (`\label{fact:preliminaries:f}`, `EReal` form): one-step OGAProx descent
+/-- **Fact 3.2(iv)** (`EReal` form): one-step OGAProx descent
 inequality for convex-concave `Φ` (`μ = 0`). -/
 theorem ogaProx_preliminaries_f_ereal {H₁ H₂ : Type*} [NormedAddCommGroup H₁]
     [InnerProductSpace ℝ H₁] [CompleteSpace H₁] [NormedAddCommGroup H₂] [InnerProductSpace ℝ H₂]
@@ -350,7 +357,7 @@ theorem ogaProx_preliminaries_f_ereal {H₁ H₂ : Type*} [NormedAddCommGroup H�
   simpa using ogaProx_oneStep_ereal_le hc (phi_isStronglyConvexWith_zero hc)
     hsch.2.2.1 hsch.2.1 (fun j ↦ (hsch.1 j).1.le) hα hx0 hy0 x y k
 
-/-- **Fact 3.2(iv)** (`\label{fact:preliminaries:f}`, `.toReal` form) on
+/-- **Fact 3.2(iv)** (`.toReal` form) on
 `domPhiProj Φ × {y | g y ≠ ⊤}`. -/
 theorem ogaProx_preliminaries_f_toReal {H₁ H₂ : Type*} [NormedAddCommGroup H₁]
     [InnerProductSpace ℝ H₁] [CompleteSpace H₁] [NormedAddCommGroup H₂] [InnerProductSpace ℝ H₂]
@@ -644,7 +651,7 @@ theorem ogaProx_sum_t_sub_toReal_le {H₁ H₂ : Type*} [NormedAddCommGroup H₁
           ‖y - ogaProxY Φ g σ τ θ x0 y0 k‖ ^ 2 := by ring
   linarith [htel k]
 
-/-- **Fact 3.2(v)** (`\label{fact:preliminaries:fhatxy}`, `.toReal` form) on
+/-- **Fact 3.2(v)** (`.toReal` form) on
 `domPhiProj Φ × {y | g y ≠ ⊤}`. -/
 theorem ogaProx_preliminaries_fhatxy_toReal {H₁ H₂ : Type*} [NormedAddCommGroup H₁]
     [InnerProductSpace ℝ H₁] [CompleteSpace H₁] [NormedAddCommGroup H₂] [InnerProductSpace ℝ H₂]
@@ -740,7 +747,7 @@ theorem ogaProx_preliminaries_fhatxy_toReal {H₁ H₂ : Type*} [NormedAddCommGr
           exact Finset.sum_congr rfl fun j _ ↦ by ring
   exact hjensen_sum.trans (ogaProx_sum_t_sub_toReal_le hc hp hx0 hy0 hx hy k)
 
-/-- **Fact 3.2(v)** (`\label{fact:preliminaries:fhatxy}`, `EReal` form) for ALL `(x, y) ∈ H₁ × H₂`.
+/-- **Fact 3.2(v)** (`EReal` form) for ALL `(x, y) ∈ H₁ × H₂`.
 -/
 theorem ogaProx_preliminaries_fhatxy_ereal {H₁ H₂ : Type*} [NormedAddCommGroup H₁]
     [InnerProductSpace ℝ H₁] [CompleteSpace H₁] [NormedAddCommGroup H₂] [InnerProductSpace ℝ H₂]

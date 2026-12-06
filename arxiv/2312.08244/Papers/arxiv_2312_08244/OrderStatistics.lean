@@ -14,14 +14,17 @@ public import Papers.arxiv_2312_08244.RowSignProjection
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.MeasureTheory.Integral.Pi
 import Mathlib.Probability.Distributions.Gaussian.Real
+import Papers.arxiv_2312_08244.ErfMoments
 import TauCeti.MeasureTheory.Constructions.Pi
 /-!
-# Gaussian Order-Statistic Moments and Three-Neuron Capacity Bounds
+# Gaussian Order-Statistic Moments and Low-Width Capacity Bounds
 
 Closed-form one-dimensional integral evaluation of `orderStatSqMoment` for arbitrary `l` and `d`,
 the reciprocal representation `rdtCapacityUpperBound_eq_inv_integral_rowSignDistSq`, exact
-low-width evaluations for `d = 1` and `d = 3`, strict positivity `rdtCapacityUpperBound_pos`, and
-the numerical bracket `1 < rdtCapacityUpperBoundThree < 50` under standard Lean axioms.
+low-width evaluations for `d = 1`, `d = 3`, and `d = 5`, strict positivity
+`rdtCapacityUpperBound_pos`, and tight numerical Table 1 evaluations (`4.025 < ĉ(3; sign) < 4.0255`
+and `5.7685 < ĉ(5; sign) < 5.7695`, improving on Mitchell–Durban's `5.421` and `6.425`) under
+standard Lean axioms.
 
 ## Main declarations
 
@@ -32,12 +35,18 @@ the numerical bracket `1 < rdtCapacityUpperBoundThree < 50` under standard Lean 
   `rdtCapacityUpperBound_three_eq`.
 * `integral_rowSignDistSq_pos`, `rdtCapacityUpperBound_pos`,
   `one_lt_rdtCapacityUpperBoundThree`, `rdtCapacityUpperBoundThree_lt_fifty`.
+* `phiGOne_eq`, `phiGTwo_eq`, `rdtCapacityUpperBoundThree_eq`,
+  `rdtCapacityUpperBoundThree_bounds`, `rdtCapacityUpperBoundThree_lt_mitchellDurban`,
+  `rdtCapacityUpperBound_three_lt_mitchellDurban`.
+* `phiOneIntegral_one_five`, `phiOneIntegral_two_five`, `phiOneIntegral_three_five`,
+  `rdtCapacityUpperBound_five_eq`, `rdtCapacityUpperBound_five_bounds`,
+  `rdtCapacityUpperBound_five_lt_mitchellDurban`.
 
 ## Source correspondence
 
 * `nncapsph2lay.tex` (`arXiv:2312.08244v1`):
-  `\label{eq:34}`–`\label{eq:35}`, `\label{eq:ta31}`–`\label{eq:ta33}`,
-  `\label{eq:supp22}`–`\label{eq:supp27}`.
+  Table 1, Eqs. (44)–(45), Eqs. (41)–(43),
+  Eqs. (52)–(57).
 -/
 public section
 namespace Papers.arxiv_2312_08244
@@ -792,4 +801,698 @@ theorem rdtCapacityUpperBoundThree_lt_fifty : rdtCapacityUpperBoundThree < 50 :=
   rw [← rdtCapacityUpperBound_three_eq,
     rdtCapacityUpperBound_eq_inv_integral_rowSignDistSq (by decide : Odd 3)]
   exact inv_lt_of_inv_lt₀ (by norm_num : (0 : ℝ) < 50) (by norm_num; exact hrow_gt)
+
+/-! ### Exact closed-form evaluations and tight Table 1 numerical bounds (d = 3, d = 5) -/
+
+private lemma integrableOn_Ioi_phiThree_mul {q : ℝ → ℝ} (hq : Continuous q) {C : ℝ} (hC : 0 ≤ C)
+    (hqb : ∀ g : ℝ, |q g| ≤ C) :
+    IntegrableOn (fun g : ℝ ↦ phiThree g * q g * Real.exp (-g ^ 2 / 2)) (Set.Ioi 0) :=
+  (integrable_poly_mul_exp_neg_sq (p := fun g ↦ phiThree g * q g)
+    (continuous_phiThree.mul hq) (C := (1 + 2 / √(2 * Real.pi)) * C) (c := 1 / 2)
+    (mul_nonneg (by positivity) hC) (by norm_num : (0 : ℝ) < 1 / 2) fun g ↦ by
+      rw [abs_mul]
+      calc |phiThree g| * |q g|
+          ≤ ((1 + 2 / √(2 * Real.pi)) * (1 + g ^ 2)) * C :=
+            mul_le_mul (abs_phiThree_le g) (hqb g) (abs_nonneg _) (by positivity)
+        _ = ((1 + 2 / √(2 * Real.pi)) * C) * (1 + g ^ 2) := by ring).integrableOn.congr_fun
+    (fun _ _ ↦ by ring_nf) (by simp)
+
+private lemma continuous_phiFour : Continuous phiFour := by
+  rw [show phiFour = fun g ↦ TauCeti.Real.erf (|g| / √2) from funext phiFour_def]
+  exact TauCeti.Real.continuous_erf.comp (continuous_abs.div_const √2)
+
+private lemma abs_erf_div_sqrt_two_le (g : ℝ) : |TauCeti.Real.erf (g / √2)| ≤ 1 :=
+  (TauCeti.Real.abs_erf_lt_one _).le
+
+private lemma abs_one_sub_erf_div_sqrt_two_le (g : ℝ) : |1 - TauCeti.Real.erf (g / √2)| ≤ 2 := by
+  have h := abs_le.mp (abs_erf_div_sqrt_two_le g)
+  exact abs_le.mpr ⟨by linarith, by linarith⟩
+
+/-- Closed-form evaluation `φ_g^{(1)} = 1 / 2 - 1 / π`. -/
+theorem phiGOne_eq : phiGOne = 1 / 2 - 1 / Real.pi := by
+  have heven : ∀ g : ℝ,
+      (-g) ^ 2 * TauCeti.Real.erfc (|-g| / √2) * Real.exp (-(-g) ^ 2 / 2) =
+        g ^ 2 * TauCeti.Real.erfc (|g| / √2) * Real.exp (-g ^ 2 / 2) := fun g ↦ by
+    simp [abs_neg]
+  have hint : Integrable (fun g : ℝ ↦
+      g ^ 2 * TauCeti.Real.erfc (|g| / √2) * Real.exp (-g ^ 2 / 2)) :=
+    integrable_mul_erfc_exp (continuous_pow 2) zero_le_one fun g ↦ by
+      rw [abs_of_nonneg (sq_nonneg g)]; linarith
+  rw [phiGOne_def, integral_even_eq_two_mul_Ioi hint heven]
+  have h_eq : ∫ g in Set.Ioi (0 : ℝ),
+      g ^ 2 * TauCeti.Real.erfc (|g| / √2) * Real.exp (-g ^ 2 / 2) =
+      (∫ g in Set.Ioi (0 : ℝ), g ^ 2 * (TauCeti.Real.erf (g / √2)) ^ 0 * Real.exp (-g ^ 2 / 2)) -
+      ∫ g in Set.Ioi (0 : ℝ),
+        g ^ 2 * (TauCeti.Real.erf (g / √2)) ^ 1 * Real.exp (-g ^ 2 / 2) := by
+    have hfun : Set.EqOn
+        (fun g : ℝ ↦ g ^ 2 * TauCeti.Real.erfc (|g| / √2) * Real.exp (-g ^ 2 / 2))
+        (fun g : ℝ ↦ g ^ 2 * (TauCeti.Real.erf (g / √2)) ^ 0 * Real.exp (-g ^ 2 / 2) -
+          g ^ 2 * (TauCeti.Real.erf (g / √2)) ^ 1 * Real.exp (-g ^ 2 / 2)) (Set.Ioi 0) :=
+      fun g hg ↦ by dsimp only; rw [abs_of_pos hg, TauCeti.Real.erfc_def]; ring
+    rw [setIntegral_congr_fun measurableSet_Ioi hfun,
+      integral_sub (integrableOn_Ioi_g_sq_erf_pow 0) (integrableOn_Ioi_g_sq_erf_pow 1)]
+  rw [h_eq, ← mul_assoc, show (1 / √(2 * Real.pi)) * 2 = 2 / √(2 * Real.pi) by ring,
+    mul_sub, ← erfMoment_def, ← erfMoment_def, erfMoment_zero, erfMoment_one]
+  ring
+
+/-- Closed-form evaluation `φ_g^{(2)} = 1 / 3 - √3 / (3 * π)`. -/
+theorem phiGTwo_eq : phiGTwo = 1 / 3 - √3 / (3 * Real.pi) := by
+  have h_erf : Continuous (fun g : ℝ ↦ TauCeti.Real.erf (|g| / √2)) :=
+    TauCeti.Real.continuous_erf.comp (continuous_abs.div_const √2)
+  have heven : ∀ g : ℝ,
+      (TauCeti.Real.erf (|-g| / √2) - 2 * Real.exp (-|-g| ^ 2 / 2) * |-g| / √(2 * Real.pi) +
+          (-g) ^ 2 * TauCeti.Real.erf (|-g| / √2)) *
+        TauCeti.Real.erfc (|-g| / √2) * Real.exp (-(-g) ^ 2 / 2) =
+      (TauCeti.Real.erf (|g| / √2) - 2 * Real.exp (-|g| ^ 2 / 2) * |g| / √(2 * Real.pi) +
+          g ^ 2 * TauCeti.Real.erf (|g| / √2)) *
+        TauCeti.Real.erfc (|g| / √2) * Real.exp (-g ^ 2 / 2) := fun g ↦ by
+    simp [abs_neg]
+  have hint : Integrable (fun g : ℝ ↦
+      (TauCeti.Real.erf (|g| / √2) - 2 * Real.exp (-|g| ^ 2 / 2) * |g| / √(2 * Real.pi) +
+          g ^ 2 * TauCeti.Real.erf (|g| / √2)) *
+        TauCeti.Real.erfc (|g| / √2) * Real.exp (-g ^ 2 / 2)) :=
+    integrable_mul_erfc_exp ((h_erf.sub (by fun_prop)).add ((continuous_pow 2).mul h_erf))
+      (by positivity : 0 ≤ 1 + 2 / √(2 * Real.pi)) fun g ↦ by
+      have herf := abs_le.mp (TauCeti.Real.abs_erf_lt_one (|g| / √2)).le
+      have hexp1 : Real.exp (-|g| ^ 2 / 2) ≤ 1 :=
+        Real.exp_le_one_iff.mpr (by nlinarith [sq_nonneg |g|])
+      have habs : |g| ≤ 1 + g ^ 2 := by nlinarith [sq_nonneg (|g| - 1), sq_abs g]
+      have hmid2 : 2 * Real.exp (-|g| ^ 2 / 2) * |g| / √(2 * Real.pi) ≤
+          (2 / √(2 * Real.pi)) * (1 + g ^ 2) :=
+        (div_le_div_of_nonneg_right (show 2 * Real.exp (-|g| ^ 2 / 2) * |g| ≤ 2 * (1 + g ^ 2) by
+          nlinarith [abs_nonneg g]) (by positivity)).trans_eq (by ring)
+      have hmid0 : 0 ≤ 2 * Real.exp (-|g| ^ 2 / 2) * |g| / √(2 * Real.pi) := by positivity
+      exact abs_le.mpr ⟨by nlinarith [sq_nonneg g], by nlinarith [sq_nonneg g]⟩
+  rw [phiGTwo_def, integral_even_eq_two_mul_Ioi hint heven,
+    ← mul_assoc, show (1 / √(2 * Real.pi)) * 2 = 2 / √(2 * Real.pi) by ring]
+  have hi_phi3 : IntegrableOn (fun g : ℝ ↦
+      phiThree g * (1 - TauCeti.Real.erf (g / √2)) * Real.exp (-g ^ 2 / 2)) (Set.Ioi 0) :=
+    integrableOn_Ioi_phiThree_mul
+      (continuous_const.sub (TauCeti.Real.continuous_erf.comp (continuous_id.div_const √2)))
+      (by norm_num : (0 : ℝ) ≤ 2) abs_one_sub_erf_div_sqrt_two_le
+  have hi_g0 := integrableOn_Ioi_g_sq_erf_pow 0
+  have hi_g1 := integrableOn_Ioi_g_sq_erf_pow 1
+  have hi_g2 := integrableOn_Ioi_g_sq_erf_pow 2
+  have hsplit : ∫ g in Set.Ioi (0 : ℝ),
+      (TauCeti.Real.erf (|g| / √2) - 2 * Real.exp (-|g| ^ 2 / 2) * |g| / √(2 * Real.pi) +
+          g ^ 2 * TauCeti.Real.erf (|g| / √2)) *
+        TauCeti.Real.erfc (|g| / √2) * Real.exp (-g ^ 2 / 2) =
+      (∫ g in Set.Ioi (0 : ℝ),
+        phiThree g * (1 - TauCeti.Real.erf (g / √2)) * Real.exp (-g ^ 2 / 2)) +
+      (∫ g in Set.Ioi (0 : ℝ), g ^ 2 * (TauCeti.Real.erf (g / √2)) ^ 1 * Real.exp (-g ^ 2 / 2)) -
+      ∫ g in Set.Ioi (0 : ℝ), g ^ 2 * (TauCeti.Real.erf (g / √2)) ^ 2 * Real.exp (-g ^ 2 / 2) := by
+    have hfun : Set.EqOn
+        (fun g : ℝ ↦ (TauCeti.Real.erf (|g| / √2) -
+            2 * Real.exp (-|g| ^ 2 / 2) * |g| / √(2 * Real.pi) +
+            g ^ 2 * TauCeti.Real.erf (|g| / √2)) *
+          TauCeti.Real.erfc (|g| / √2) * Real.exp (-g ^ 2 / 2))
+        (fun g : ℝ ↦ (phiThree g * (1 - TauCeti.Real.erf (g / √2)) * Real.exp (-g ^ 2 / 2) +
+            g ^ 2 * (TauCeti.Real.erf (g / √2)) ^ 1 * Real.exp (-g ^ 2 / 2)) -
+          g ^ 2 * (TauCeti.Real.erf (g / √2)) ^ 2 * Real.exp (-g ^ 2 / 2)) (Set.Ioi 0) :=
+      fun g hg ↦ by dsimp only; rw [phiThree_def, abs_of_pos hg, TauCeti.Real.erfc_def]; ring
+    have h1 := integral_add hi_phi3 hi_g1
+    have h2 := integral_sub (hi_phi3.add hi_g1) hi_g2
+    simp only [Pi.add_apply] at h2
+    rw [setIntegral_congr_fun measurableSet_Ioi hfun, h2, h1]
+  have hpart1 : (2 / √(2 * Real.pi)) * ∫ g in Set.Ioi (0 : ℝ),
+      phiThree g * (1 - TauCeti.Real.erf (g / √2)) * Real.exp (-g ^ 2 / 2) =
+      (1 / 2) * (erfMoment 0 - 2 * erfMoment 1 + erfMoment 2) := by
+    have hRQ : ∀ p : ℝ, HasDerivAt (fun x : ℝ ↦ -(1 - x) ^ 2 / 2) (1 - p) p := fun p ↦ by
+      have h1 : HasDerivAt (fun x : ℝ ↦ 1 - x) (-1) p := by
+        simpa using (hasDerivAt_id p).const_sub 1
+      exact (((h1.pow 2).neg).div_const 2).congr_deriv (by ring)
+    have hI := integral_phiThree_mul_eq (fun p ↦ 1 - p) (fun p ↦ -(1 - p) ^ 2 / 2)
+      (by fun_prop) (by fun_prop) hRQ (by norm_num)
+      ⟨2, by norm_num, fun p hp ↦ abs_le.mpr
+        ⟨by linarith [abs_le.mp hp], by linarith [abs_le.mp hp]⟩⟩
+      ⟨2, by norm_num, fun p hp ↦ abs_le.mpr
+        ⟨by nlinarith [(abs_le.mp hp).1, (abs_le.mp hp).2, sq_nonneg (1 - p)],
+         by nlinarith [sq_nonneg (1 - p)]⟩⟩
+    rw [hI]
+    have hrew : ∫ g in Set.Ioi (0 : ℝ),
+        g ^ 2 * (-(1 - TauCeti.Real.erf (g / √2)) ^ 2 / 2) * Real.exp (-g ^ 2 / 2) =
+        -(1 / 2) * ((∫ g in Set.Ioi (0 : ℝ),
+            g ^ 2 * (TauCeti.Real.erf (g / √2)) ^ 0 * Real.exp (-g ^ 2 / 2)) -
+          2 * (∫ g in Set.Ioi (0 : ℝ),
+            g ^ 2 * (TauCeti.Real.erf (g / √2)) ^ 1 * Real.exp (-g ^ 2 / 2)) +
+          (∫ g in Set.Ioi (0 : ℝ),
+            g ^ 2 * (TauCeti.Real.erf (g / √2)) ^ 2 * Real.exp (-g ^ 2 / 2))) := by
+      have hfun : Set.EqOn
+          (fun g : ℝ ↦
+            g ^ 2 * (-(1 - TauCeti.Real.erf (g / √2)) ^ 2 / 2) * Real.exp (-g ^ 2 / 2))
+          (fun g : ℝ ↦ -(1 / 2) *
+            ((g ^ 2 * (TauCeti.Real.erf (g / √2)) ^ 0 * Real.exp (-g ^ 2 / 2) -
+              2 * (g ^ 2 * (TauCeti.Real.erf (g / √2)) ^ 1 * Real.exp (-g ^ 2 / 2))) +
+              g ^ 2 * (TauCeti.Real.erf (g / √2)) ^ 2 * Real.exp (-g ^ 2 / 2))) (Set.Ioi 0) :=
+        fun g _ ↦ by ring
+      have h1 := integral_sub hi_g0 (hi_g1.const_mul 2)
+      have h2 := integral_add (hi_g0.sub (hi_g1.const_mul 2)) hi_g2
+      simp only [Pi.sub_apply] at h2
+      rw [setIntegral_congr_fun measurableSet_Ioi hfun, integral_const_mul,
+        h2, h1, integral_const_mul]
+    rw [hrew]; simp only [erfMoment_def]; ring
+  rw [hsplit, mul_sub, mul_add, hpart1, ← erfMoment_def, ← erfMoment_def,
+    erfMoment_zero, erfMoment_two]
+  have h3 : √3 ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr (by norm_num))
+  have hpi : Real.pi ≠ 0 := Real.pi_pos.ne'
+  field_simp; ring_nf; rw [Real.sq_sqrt (by norm_num)]; ring
+
+/-- Exact closed-form expression for `rdtCapacityUpperBoundThree` in terms of `π` and `√3`. -/
+theorem rdtCapacityUpperBoundThree_eq :
+    rdtCapacityUpperBoundThree = 8 * Real.pi / (5 * Real.pi - 6 - 2 * √3) := by
+  rw [← rdtCapacityUpperBound_three_eq, rdtCapacityUpperBound_def,
+    show Finset.Icc 1 ((3 + 1) / 2) = {1, 2} by decide, Finset.sum_pair (by decide),
+    phiOneIntegral_one_three, phiOneIntegral_two_three, phiGOne_eq, phiGTwo_eq]
+  rw [show Nat.choose 3 ((3 + 1) / 2 - 1) = 3 by decide,
+    show Nat.choose 3 ((3 + 1) / 2 - 2) = 1 by decide]
+  rw [one_div, show 8 * Real.pi / (5 * Real.pi - 6 - 2 * √3) =
+    ((5 * Real.pi - 6 - 2 * √3) / (8 * Real.pi))⁻¹ by rw [inv_div]]
+  congr 1
+  have hpi : Real.pi ≠ 0 := Real.pi_pos.ne'
+  field_simp; ring
+
+/-- Tight Table 1 numerical bracket `4.025 < ĉ(3; sign) < 4.0255` (matching `≈ 4.025`). -/
+theorem rdtCapacityUpperBoundThree_bounds :
+    4.025 < rdtCapacityUpperBoundThree ∧ rdtCapacityUpperBoundThree < 4.0255 := by
+  rw [rdtCapacityUpperBoundThree_eq]
+  have hpi_lo : (3.141592 : ℝ) < Real.pi := Real.pi_gt_d6
+  have hpi_hi : Real.pi < (3.141593 : ℝ) := Real.pi_lt_d6
+  have ⟨hs3_lo, hs3_hi⟩ := sqrt_three_bounds
+  have hden_lo : (6.24384 : ℝ) < 5 * Real.pi - 6 - 2 * √3 := by linarith
+  have hden_hi : 5 * Real.pi - 6 - 2 * √3 < (6.243865 : ℝ) := by linarith
+  have hden_pos : 0 < 5 * Real.pi - 6 - 2 * √3 := by linarith
+  constructor
+  · rw [lt_div_iff₀ hden_pos]; nlinarith
+  · rw [div_lt_iff₀ hden_pos]; nlinarith
+
+/-- Table 1 improvement for `d = 3`: `ĉ(3; sign) < 5.421` (Mitchell–Durban bound). -/
+theorem rdtCapacityUpperBoundThree_lt_mitchellDurban : rdtCapacityUpperBoundThree < 5.421 :=
+  rdtCapacityUpperBoundThree_bounds.2.trans (by norm_num)
+
+/-- Table 1 improvement for `d = 3` on `rdtCapacityUpperBound 3`: `ĉ(3; sign) < 5.421`. -/
+theorem rdtCapacityUpperBound_three_lt_mitchellDurban : rdtCapacityUpperBound 3 < 5.421 :=
+  rdtCapacityUpperBound_three_eq.symm ▸ rdtCapacityUpperBoundThree_lt_mitchellDurban
+
+/-- Exact closed-form evaluation `φ₁(1; 5) = 1 - (6 - 2 * √3) / π`. -/
+theorem phiOneIntegral_one_five : phiOneIntegral 1 5 = 1 - (6 - 2 * √3) / Real.pi := by
+  rw [phiOneIntegral_def, phiTwo_def, show Nat.choose (5 / 2 + 1) 1 = 3 by decide,
+    show ((1 * 3 : ℕ) : ℝ) = 3 by norm_num]
+  have hint_eq : ∫ g : ℝ,
+      (((1 - 1 : ℕ) : ℝ) * phiThree g * phiFour g ^ (1 - 2) + g ^ 2 * phiFour g ^ (1 - 1)) *
+        (1 - phiFour g) ^ (5 / 2) * Real.exp (-g ^ 2 / 2) =
+      ∫ g : ℝ, g ^ 2 * (1 - phiFour g) ^ 2 * Real.exp (-g ^ 2 / 2) := by
+    congr 1; ext g; simp
+  have heven : ∀ g : ℝ, (-g) ^ 2 * (1 - phiFour (-g)) ^ 2 * Real.exp (-(-g) ^ 2 / 2) =
+      g ^ 2 * (1 - phiFour g) ^ 2 * Real.exp (-g ^ 2 / 2) := fun g ↦ by
+    simp [phiFour_def, abs_neg]
+  have hint : Integrable (fun g : ℝ ↦ g ^ 2 * (1 - phiFour g) ^ 2 * Real.exp (-g ^ 2 / 2)) := by
+    refine (integrable_poly_mul_exp_neg_sq (p := fun g ↦ g ^ 2 * (1 - phiFour g) ^ 2)
+      ((continuous_pow 2).mul ((continuous_const.sub continuous_phiFour).pow 2))
+      (by norm_num : (0 : ℝ) ≤ 4) (by norm_num : (0 : ℝ) < 1 / 2) fun g ↦ ?_).congr
+      (Filter.Eventually.of_forall fun g ↦ by
+        dsimp only; rw [show -(1 / 2 : ℝ) * g ^ 2 = -g ^ 2 / 2 by ring])
+    rw [abs_mul, abs_of_nonneg (sq_nonneg g), abs_pow]
+    have h1 : |1 - phiFour g| ≤ 2 := by
+      rw [phiFour_def]
+      have h := abs_le.mp (TauCeti.Real.abs_erf_lt_one (|g| / √2)).le
+      exact abs_le.mpr ⟨by linarith, by linarith⟩
+    have h2 : |1 - phiFour g| ^ 2 ≤ 4 := by nlinarith [abs_nonneg (1 - phiFour g)]
+    calc g ^ 2 * |1 - phiFour g| ^ 2 ≤ g ^ 2 * 4 := mul_le_mul_of_nonneg_left h2 (sq_nonneg g)
+      _ ≤ 4 * (1 + g ^ 2) := by nlinarith
+  rw [hint_eq, integral_even_eq_two_mul_Ioi hint heven]
+  have hi0 := integrableOn_Ioi_g_sq_erf_pow 0
+  have hi1 := integrableOn_Ioi_g_sq_erf_pow 1
+  have hi2 := integrableOn_Ioi_g_sq_erf_pow 2
+  have hsplit : ∫ g in Set.Ioi (0 : ℝ), g ^ 2 * (1 - phiFour g) ^ 2 * Real.exp (-g ^ 2 / 2) =
+      (∫ g in Set.Ioi (0 : ℝ), g ^ 2 * (TauCeti.Real.erf (g / √2)) ^ 0 * Real.exp (-g ^ 2 / 2)) -
+      2 * (∫ g in Set.Ioi (0 : ℝ),
+        g ^ 2 * (TauCeti.Real.erf (g / √2)) ^ 1 * Real.exp (-g ^ 2 / 2)) +
+      ∫ g in Set.Ioi (0 : ℝ), g ^ 2 * (TauCeti.Real.erf (g / √2)) ^ 2 * Real.exp (-g ^ 2 / 2) := by
+    have hfun : Set.EqOn
+        (fun g : ℝ ↦ g ^ 2 * (1 - phiFour g) ^ 2 * Real.exp (-g ^ 2 / 2))
+        (fun g : ℝ ↦ (g ^ 2 * (TauCeti.Real.erf (g / √2)) ^ 0 * Real.exp (-g ^ 2 / 2) -
+          2 * (g ^ 2 * (TauCeti.Real.erf (g / √2)) ^ 1 * Real.exp (-g ^ 2 / 2))) +
+          g ^ 2 * (TauCeti.Real.erf (g / √2)) ^ 2 * Real.exp (-g ^ 2 / 2)) (Set.Ioi 0) :=
+      fun g hg ↦ by dsimp only; rw [phiFour_def, abs_of_pos hg]; ring
+    have h1 := integral_sub hi0 (hi1.const_mul 2)
+    have h2 := integral_add (hi0.sub (hi1.const_mul 2)) hi2
+    simp only [Pi.sub_apply] at h2
+    rw [setIntegral_congr_fun measurableSet_Ioi hfun, h2, h1, integral_const_mul]
+  rw [hsplit]
+  have hrew : (3 : ℝ) * (1 / √(2 * Real.pi)) * (2 * ((∫ g in Set.Ioi (0 : ℝ),
+      g ^ 2 * (TauCeti.Real.erf (g / √2)) ^ 0 * Real.exp (-g ^ 2 / 2)) -
+    2 * (∫ g in Set.Ioi (0 : ℝ),
+      g ^ 2 * (TauCeti.Real.erf (g / √2)) ^ 1 * Real.exp (-g ^ 2 / 2)) +
+    ∫ g in Set.Ioi (0 : ℝ),
+      g ^ 2 * (TauCeti.Real.erf (g / √2)) ^ 2 * Real.exp (-g ^ 2 / 2))) =
+    3 * (erfMoment 0 - 2 * erfMoment 1 + erfMoment 2) := by simp only [erfMoment_def]; ring
+  rw [hrew, erfMoment_zero, erfMoment_one, erfMoment_two]
+  have h3 : √3 ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr (by norm_num))
+  have hpi : Real.pi ≠ 0 := Real.pi_pos.ne'
+  field_simp; ring_nf; rw [Real.sq_sqrt (by norm_num)]; ring
+
+/-- Exact closed-form evaluation `φ₁(2; 5) = 2 - 8 / (π * √3)`. -/
+theorem phiOneIntegral_two_five : phiOneIntegral 2 5 = 2 - 8 / (Real.pi * √3) := by
+  rw [phiOneIntegral_def, phiTwo_def, show Nat.choose (5 / 2 + 2) 2 = 6 by decide,
+    show ((2 * 6 : ℕ) : ℝ) = 12 by norm_num]
+  have hint_eq : ∫ g : ℝ,
+      (((2 - 1 : ℕ) : ℝ) * phiThree g * phiFour g ^ (2 - 2) + g ^ 2 * phiFour g ^ (2 - 1)) *
+        (1 - phiFour g) ^ (5 / 2) * Real.exp (-g ^ 2 / 2) =
+      ∫ g : ℝ, (phiThree g + g ^ 2 * phiFour g) * (1 - phiFour g) ^ 2 * Real.exp (-g ^ 2 / 2) := by
+    congr 1; ext g; simp
+  have heven : ∀ g : ℝ,
+      (phiThree (-g) + (-g) ^ 2 * phiFour (-g)) * (1 - phiFour (-g)) ^ 2 *
+          Real.exp (-(-g) ^ 2 / 2) =
+      (phiThree g + g ^ 2 * phiFour g) * (1 - phiFour g) ^ 2 * Real.exp (-g ^ 2 / 2) := fun g ↦ by
+    simp [phiThree_def, phiFour_def, abs_neg]
+  have hint : Integrable (fun g : ℝ ↦
+      (phiThree g + g ^ 2 * phiFour g) * (1 - phiFour g) ^ 2 * Real.exp (-g ^ 2 / 2)) := by
+    refine (integrable_poly_mul_exp_neg_sq
+      (p := fun g ↦ (phiThree g + g ^ 2 * phiFour g) * (1 - phiFour g) ^ 2)
+      (((continuous_phiThree.add ((continuous_pow 2).mul continuous_phiFour))).mul
+        ((continuous_const.sub continuous_phiFour).pow 2))
+      (by positivity : 0 ≤ (1 + 2 / √(2 * Real.pi)) * 4) (by norm_num : (0 : ℝ) < 1 / 2)
+      fun g ↦ ?_).congr (Filter.Eventually.of_forall fun g ↦ by
+        dsimp only; rw [show -(1 / 2 : ℝ) * g ^ 2 = -g ^ 2 / 2 by ring])
+    rw [abs_mul, abs_pow]
+    have herf : |phiFour g| ≤ 1 := by
+      rw [phiFour_def]; exact (TauCeti.Real.abs_erf_lt_one _).le
+    have herf2 : |1 - phiFour g| ^ 2 ≤ 4 := by
+      rw [phiFour_def]
+      have h := abs_le.mp (TauCeti.Real.abs_erf_lt_one (|g| / √2)).le
+      have h1 : |1 - TauCeti.Real.erf (|g| / √2)| ≤ 2 := abs_le.mpr ⟨by linarith, by linarith⟩
+      nlinarith [abs_nonneg (1 - TauCeti.Real.erf (|g| / √2))]
+    have hsum' : |phiThree g + g ^ 2 * phiFour g| ≤ (1 + 2 / √(2 * Real.pi)) * (1 + g ^ 2) := by
+      calc |phiThree g + g ^ 2 * phiFour g|
+          ≤ |phiThree g| + |g ^ 2 * phiFour g| := abs_add_le _ _
+        _ ≤ (1 + 2 / √(2 * Real.pi)) * (1 + g ^ 2) := by
+            rw [abs_mul, abs_of_nonneg (sq_nonneg g)]
+            have hle : g ^ 2 * |phiFour g| ≤ g ^ 2 := by nlinarith [sq_nonneg g]
+            have herf1 : |TauCeti.Real.erf (|g| / √2)| ≤ 1 := (TauCeti.Real.abs_erf_lt_one _).le
+            have hexp1 : Real.exp (-|g| ^ 2 / 2) ≤ 1 :=
+              Real.exp_le_one_iff.mpr (by nlinarith [sq_nonneg |g|])
+            have habs : |g| ≤ 1 + g ^ 2 := by nlinarith [sq_nonneg (|g| - 1), sq_abs g]
+            have hmid : |2 * Real.exp (-|g| ^ 2 / 2) * |g| / √(2 * Real.pi)| ≤
+                (2 / √(2 * Real.pi)) * (1 + g ^ 2) := by
+              rw [abs_div, abs_mul, abs_mul, abs_two, abs_of_pos (Real.exp_pos _), abs_abs,
+                abs_of_pos (Real.sqrt_pos.mpr (by positivity))]
+              exact (div_le_div_of_nonneg_right (show 2 * Real.exp (-|g| ^ 2 / 2) * |g| ≤
+                2 * (1 + g ^ 2) by nlinarith [abs_nonneg g]) (by positivity)).trans_eq (by ring)
+            calc |phiThree g| + g ^ 2 * |phiFour g|
+                ≤ (1 + (2 / √(2 * Real.pi)) * (1 + g ^ 2)) + g ^ 2 := by
+                  rw [phiThree_def]
+                  linarith [abs_sub (TauCeti.Real.erf (|g| / √2))
+                    (2 * Real.exp (-|g| ^ 2 / 2) * |g| / √(2 * Real.pi))]
+              _ = (1 + 2 / √(2 * Real.pi)) * (1 + g ^ 2) := by ring
+    calc |phiThree g + g ^ 2 * phiFour g| * |1 - phiFour g| ^ 2
+        ≤ (1 + 2 / √(2 * Real.pi)) * (1 + g ^ 2) * 4 :=
+          mul_le_mul hsum' herf2 (sq_nonneg _) (by positivity)
+      _ = (1 + 2 / √(2 * Real.pi)) * 4 * (1 + g ^ 2) := by ring
+  rw [hint_eq, integral_even_eq_two_mul_Ioi hint heven]
+  have hi_phi3 : IntegrableOn (fun g : ℝ ↦
+      phiThree g * (1 - TauCeti.Real.erf (g / √2)) ^ 2 * Real.exp (-g ^ 2 / 2)) (Set.Ioi 0) :=
+    integrableOn_Ioi_phiThree_mul
+      ((continuous_const.sub (TauCeti.Real.continuous_erf.comp (continuous_id.div_const √2))).pow 2)
+      (by norm_num : (0 : ℝ) ≤ 4) fun g ↦ by
+        rw [abs_pow]
+        have h1 := abs_one_sub_erf_div_sqrt_two_le g
+        nlinarith [abs_nonneg (1 - TauCeti.Real.erf (g / √2))]
+  have hi_g0 := integrableOn_Ioi_g_sq_erf_pow 0
+  have hi_g1 := integrableOn_Ioi_g_sq_erf_pow 1
+  have hi_g2 := integrableOn_Ioi_g_sq_erf_pow 2
+  have hi_g3 := integrableOn_Ioi_g_sq_erf_pow 3
+  have hsplit : ∫ g in Set.Ioi (0 : ℝ),
+      (phiThree g + g ^ 2 * phiFour g) * (1 - phiFour g) ^ 2 * Real.exp (-g ^ 2 / 2) =
+      (∫ g in Set.Ioi (0 : ℝ),
+        phiThree g * (1 - TauCeti.Real.erf (g / √2)) ^ 2 * Real.exp (-g ^ 2 / 2)) +
+      (∫ g in Set.Ioi (0 : ℝ), g ^ 2 * (TauCeti.Real.erf (g / √2)) ^ 1 * Real.exp (-g ^ 2 / 2)) -
+      2 * (∫ g in Set.Ioi (0 : ℝ),
+        g ^ 2 * (TauCeti.Real.erf (g / √2)) ^ 2 * Real.exp (-g ^ 2 / 2)) +
+      ∫ g in Set.Ioi (0 : ℝ), g ^ 2 * (TauCeti.Real.erf (g / √2)) ^ 3 * Real.exp (-g ^ 2 / 2) := by
+    have hfun : Set.EqOn
+        (fun g : ℝ ↦
+          (phiThree g + g ^ 2 * phiFour g) * (1 - phiFour g) ^ 2 * Real.exp (-g ^ 2 / 2))
+        (fun g : ℝ ↦
+          ((phiThree g * (1 - TauCeti.Real.erf (g / √2)) ^ 2 * Real.exp (-g ^ 2 / 2) +
+            g ^ 2 * (TauCeti.Real.erf (g / √2)) ^ 1 * Real.exp (-g ^ 2 / 2)) -
+            2 * (g ^ 2 * (TauCeti.Real.erf (g / √2)) ^ 2 * Real.exp (-g ^ 2 / 2))) +
+          g ^ 2 * (TauCeti.Real.erf (g / √2)) ^ 3 * Real.exp (-g ^ 2 / 2)) (Set.Ioi 0) :=
+      fun g hg ↦ by dsimp only; rw [phiFour_def, abs_of_pos hg]; ring
+    have h1 := integral_add hi_phi3 hi_g1
+    have h2 := integral_sub (hi_phi3.add hi_g1) (hi_g2.const_mul 2)
+    have h3 := integral_add ((hi_phi3.add hi_g1).sub (hi_g2.const_mul 2)) hi_g3
+    simp only [Pi.add_apply, Pi.sub_apply] at h1 h2 h3
+    rw [setIntegral_congr_fun measurableSet_Ioi hfun, h3, h2, h1, integral_const_mul]
+  have hpart1 : (2 / √(2 * Real.pi)) * ∫ g in Set.Ioi (0 : ℝ),
+      phiThree g * (1 - TauCeti.Real.erf (g / √2)) ^ 2 * Real.exp (-g ^ 2 / 2) =
+      (1 / 3) * (erfMoment 0 - 3 * erfMoment 1 + 3 * erfMoment 2 - erfMoment 3) := by
+    have hRQ : ∀ p : ℝ, HasDerivAt (fun x : ℝ ↦ -(1 - x) ^ 3 / 3) ((1 - p) ^ 2) p := fun p ↦ by
+      have h1 : HasDerivAt (fun x : ℝ ↦ 1 - x) (-1) p := by
+        simpa using (hasDerivAt_id p).const_sub 1
+      exact (((h1.pow 3).neg).div_const 3).congr_deriv (by ring)
+    have hI := integral_phiThree_mul_eq (fun p ↦ (1 - p) ^ 2) (fun p ↦ -(1 - p) ^ 3 / 3)
+      (by fun_prop) (by fun_prop) hRQ (by norm_num)
+      ⟨4, by norm_num, fun p hp ↦ by
+        have h1 := abs_le.mp hp
+        exact abs_le.mpr ⟨by nlinarith [sq_nonneg (1 - p)], by nlinarith [h1.1, h1.2]⟩⟩
+      ⟨4, by norm_num, fun p hp ↦ by
+        have h1 := abs_le.mp hp
+        have hb : |1 - p| ≤ 2 := abs_le.mpr ⟨by linarith, by linarith⟩
+        have hb2 : |1 - p| ^ 2 ≤ 4 := by nlinarith [abs_nonneg (1 - p)]
+        have hb3 : |1 - p| ^ 3 ≤ 8 := by nlinarith [abs_nonneg (1 - p)]
+        rw [abs_div, abs_neg, abs_pow, abs_of_pos (by norm_num : (0 : ℝ) < 3)]
+        linarith⟩
+    rw [hI]
+    have hrew : ∫ g in Set.Ioi (0 : ℝ),
+        g ^ 2 * (-(1 - TauCeti.Real.erf (g / √2)) ^ 3 / 3) * Real.exp (-g ^ 2 / 2) =
+        -(1 / 3) * ((∫ g in Set.Ioi (0 : ℝ),
+            g ^ 2 * (TauCeti.Real.erf (g / √2)) ^ 0 * Real.exp (-g ^ 2 / 2)) -
+          3 * (∫ g in Set.Ioi (0 : ℝ),
+            g ^ 2 * (TauCeti.Real.erf (g / √2)) ^ 1 * Real.exp (-g ^ 2 / 2)) +
+          3 * (∫ g in Set.Ioi (0 : ℝ),
+            g ^ 2 * (TauCeti.Real.erf (g / √2)) ^ 2 * Real.exp (-g ^ 2 / 2)) -
+          (∫ g in Set.Ioi (0 : ℝ),
+            g ^ 2 * (TauCeti.Real.erf (g / √2)) ^ 3 * Real.exp (-g ^ 2 / 2))) := by
+      have hfun : Set.EqOn
+          (fun g : ℝ ↦
+            g ^ 2 * (-(1 - TauCeti.Real.erf (g / √2)) ^ 3 / 3) * Real.exp (-g ^ 2 / 2))
+          (fun g : ℝ ↦ -(1 / 3) *
+            (((g ^ 2 * (TauCeti.Real.erf (g / √2)) ^ 0 * Real.exp (-g ^ 2 / 2) -
+              3 * (g ^ 2 * (TauCeti.Real.erf (g / √2)) ^ 1 * Real.exp (-g ^ 2 / 2))) +
+              3 * (g ^ 2 * (TauCeti.Real.erf (g / √2)) ^ 2 * Real.exp (-g ^ 2 / 2))) -
+              g ^ 2 * (TauCeti.Real.erf (g / √2)) ^ 3 * Real.exp (-g ^ 2 / 2))) (Set.Ioi 0) :=
+        fun g _ ↦ by ring
+      have h1 := integral_sub hi_g0 (hi_g1.const_mul 3)
+      have h2 := integral_add (hi_g0.sub (hi_g1.const_mul 3)) (hi_g2.const_mul 3)
+      have h3 := integral_sub ((hi_g0.sub (hi_g1.const_mul 3)).add (hi_g2.const_mul 3)) hi_g3
+      simp only [Pi.add_apply, Pi.sub_apply] at h1 h2 h3
+      rw [setIntegral_congr_fun measurableSet_Ioi hfun, integral_const_mul,
+        h3, h2, h1, integral_const_mul 3, integral_const_mul 3]
+    rw [hrew]; simp only [erfMoment_def]; ring
+  rw [hsplit, mul_assoc]
+  have h12 : (1 / √(2 * Real.pi)) * (2 * ((∫ g in Set.Ioi (0 : ℝ),
+        phiThree g * (1 - TauCeti.Real.erf (g / √2)) ^ 2 * Real.exp (-g ^ 2 / 2)) +
+      (∫ g in Set.Ioi (0 : ℝ), g ^ 2 * (TauCeti.Real.erf (g / √2)) ^ 1 * Real.exp (-g ^ 2 / 2)) -
+      2 * (∫ g in Set.Ioi (0 : ℝ),
+        g ^ 2 * (TauCeti.Real.erf (g / √2)) ^ 2 * Real.exp (-g ^ 2 / 2)) +
+      ∫ g in Set.Ioi (0 : ℝ), g ^ 2 * (TauCeti.Real.erf (g / √2)) ^ 3 * Real.exp (-g ^ 2 / 2))) =
+      (1 / 3) * (erfMoment 0 - 3 * erfMoment 1 + 3 * erfMoment 2 - erfMoment 3) +
+        erfMoment 1 - 2 * erfMoment 2 + erfMoment 3 := by
+    have hp1 := hpart1
+    simp only [erfMoment_def] at hp1 ⊢
+    linear_combination hp1
+  rw [h12, erfMoment_zero, erfMoment_two, erfMoment_three]
+  have h3 : √3 ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr (by norm_num))
+  have hpi : Real.pi ≠ 0 := Real.pi_pos.ne'
+  field_simp; ring
+
+/-- Exact closed-form evaluation
+`φ₁(3; 5) = 3 - 40 / (π * √3) + 720 / (π^2 * √3) * arctan (4 - √15)`. -/
+theorem phiOneIntegral_three_five :
+    phiOneIntegral 3 5 =
+      3 - 40 / (Real.pi * √3) + 720 / (Real.pi ^ 2 * √3) * Real.arctan (4 - √15) := by
+  rw [phiOneIntegral_def, phiTwo_def, show Nat.choose (5 / 2 + 3) 3 = 10 by decide,
+    show ((3 * 10 : ℕ) : ℝ) = 30 by norm_num]
+  have hint_eq : ∫ g : ℝ,
+      (((3 - 1 : ℕ) : ℝ) * phiThree g * phiFour g ^ (3 - 2) + g ^ 2 * phiFour g ^ (3 - 1)) *
+        (1 - phiFour g) ^ (5 / 2) * Real.exp (-g ^ 2 / 2) =
+      ∫ g : ℝ, (2 * phiThree g * phiFour g + g ^ 2 * phiFour g ^ 2) *
+        (1 - phiFour g) ^ 2 * Real.exp (-g ^ 2 / 2) := by
+    congr 1; ext g; simp
+  have heven : ∀ g : ℝ,
+      (2 * phiThree (-g) * phiFour (-g) + (-g) ^ 2 * phiFour (-g) ^ 2) *
+        (1 - phiFour (-g)) ^ 2 * Real.exp (-(-g) ^ 2 / 2) =
+      (2 * phiThree g * phiFour g + g ^ 2 * phiFour g ^ 2) *
+        (1 - phiFour g) ^ 2 * Real.exp (-g ^ 2 / 2) := fun g ↦ by
+    simp [phiThree_def, phiFour_def, abs_neg]
+  have hint : Integrable (fun g : ℝ ↦
+      (2 * phiThree g * phiFour g + g ^ 2 * phiFour g ^ 2) *
+        (1 - phiFour g) ^ 2 * Real.exp (-g ^ 2 / 2)) := by
+    refine (integrable_poly_mul_exp_neg_sq
+      (p := fun g ↦ (2 * phiThree g * phiFour g + g ^ 2 * phiFour g ^ 2) * (1 - phiFour g) ^ 2)
+      ((((continuous_phiThree.const_mul 2).mul continuous_phiFour).add
+        ((continuous_pow 2).mul (continuous_phiFour.pow 2))).mul
+        ((continuous_const.sub continuous_phiFour).pow 2))
+      (by positivity : 0 ≤ (2 * (1 + 2 / √(2 * Real.pi)) + 1) * 4)
+      (by norm_num : (0 : ℝ) < 1 / 2) fun g ↦ ?_).congr
+      (Filter.Eventually.of_forall fun g ↦ by
+        dsimp only; rw [show -(1 / 2 : ℝ) * g ^ 2 = -g ^ 2 / 2 by ring])
+    rw [abs_mul, abs_pow]
+    have herf : |phiFour g| ≤ 1 := by
+      rw [phiFour_def]; exact (TauCeti.Real.abs_erf_lt_one _).le
+    have herf2 : |1 - phiFour g| ^ 2 ≤ 4 := by
+      rw [phiFour_def]
+      have h := abs_le.mp (TauCeti.Real.abs_erf_lt_one (|g| / √2)).le
+      have h1 : |1 - TauCeti.Real.erf (|g| / √2)| ≤ 2 := abs_le.mpr ⟨by linarith, by linarith⟩
+      nlinarith [abs_nonneg (1 - TauCeti.Real.erf (|g| / √2))]
+    have h1 : |2 * phiThree g * phiFour g| ≤ 2 * (1 + 2 / √(2 * Real.pi)) * (1 + g ^ 2) := by
+      rw [abs_mul, abs_mul, abs_two]
+      calc 2 * |phiThree g| * |phiFour g|
+          ≤ 2 * ((1 + 2 / √(2 * Real.pi)) * (1 + g ^ 2)) * 1 :=
+            mul_le_mul (mul_le_mul_of_nonneg_left (abs_phiThree_le g) zero_le_two) herf
+              (abs_nonneg _) (by positivity)
+        _ = 2 * (1 + 2 / √(2 * Real.pi)) * (1 + g ^ 2) := by ring
+    have h2 : |g ^ 2 * phiFour g ^ 2| ≤ 1 + g ^ 2 := by
+      rw [abs_mul, abs_of_nonneg (sq_nonneg g), abs_pow]
+      have hsq1 : |phiFour g| ^ 2 ≤ 1 := pow_le_one₀ (abs_nonneg _) herf
+      calc g ^ 2 * |phiFour g| ^ 2 ≤ g ^ 2 * 1 := mul_le_mul_of_nonneg_left hsq1 (sq_nonneg g)
+        _ ≤ 1 + g ^ 2 := by linarith
+    have hsum : |2 * phiThree g * phiFour g + g ^ 2 * phiFour g ^ 2| ≤
+        (2 * (1 + 2 / √(2 * Real.pi)) + 1) * (1 + g ^ 2) := by
+      calc |2 * phiThree g * phiFour g + g ^ 2 * phiFour g ^ 2|
+          ≤ |2 * phiThree g * phiFour g| + |g ^ 2 * phiFour g ^ 2| := abs_add_le _ _
+        _ ≤ 2 * (1 + 2 / √(2 * Real.pi)) * (1 + g ^ 2) + (1 + g ^ 2) := add_le_add h1 h2
+        _ = (2 * (1 + 2 / √(2 * Real.pi)) + 1) * (1 + g ^ 2) := by ring
+    calc |2 * phiThree g * phiFour g + g ^ 2 * phiFour g ^ 2| * |1 - phiFour g| ^ 2
+        ≤ (2 * (1 + 2 / √(2 * Real.pi)) + 1) * (1 + g ^ 2) * 4 :=
+          mul_le_mul hsum herf2 (sq_nonneg _) (by positivity)
+      _ = (2 * (1 + 2 / √(2 * Real.pi)) + 1) * 4 * (1 + g ^ 2) := by ring
+  rw [hint_eq, integral_even_eq_two_mul_Ioi hint heven]
+  have hi_phi3 : IntegrableOn (fun g : ℝ ↦
+      phiThree g * (TauCeti.Real.erf (g / √2) * (1 - TauCeti.Real.erf (g / √2)) ^ 2) *
+        Real.exp (-g ^ 2 / 2)) (Set.Ioi 0) :=
+    integrableOn_Ioi_phiThree_mul
+      ((TauCeti.Real.continuous_erf.comp (continuous_id.div_const √2)).mul
+        ((continuous_const.sub (TauCeti.Real.continuous_erf.comp
+          (continuous_id.div_const √2))).pow 2))
+      (by norm_num : (0 : ℝ) ≤ 4) fun g ↦ by
+        rw [abs_mul, abs_pow]
+        have h1 := abs_erf_div_sqrt_two_le g
+        have h2 := abs_one_sub_erf_div_sqrt_two_le g
+        have h2sq : |1 - TauCeti.Real.erf (g / √2)| ^ 2 ≤ 4 := by
+          nlinarith [abs_nonneg (1 - TauCeti.Real.erf (g / √2))]
+        nlinarith [abs_nonneg (TauCeti.Real.erf (g / √2))]
+  have hi_g0 := integrableOn_Ioi_g_sq_erf_pow 0
+  have hi_g2 := integrableOn_Ioi_g_sq_erf_pow 2
+  have hi_g3 := integrableOn_Ioi_g_sq_erf_pow 3
+  have hi_g4 := integrableOn_Ioi_g_sq_erf_pow 4
+  have hsplit : ∫ g in Set.Ioi (0 : ℝ),
+      (2 * phiThree g * phiFour g + g ^ 2 * phiFour g ^ 2) *
+        (1 - phiFour g) ^ 2 * Real.exp (-g ^ 2 / 2) =
+      2 * (∫ g in Set.Ioi (0 : ℝ),
+        phiThree g * (TauCeti.Real.erf (g / √2) * (1 - TauCeti.Real.erf (g / √2)) ^ 2) *
+          Real.exp (-g ^ 2 / 2)) +
+      (∫ g in Set.Ioi (0 : ℝ), g ^ 2 * (TauCeti.Real.erf (g / √2)) ^ 2 * Real.exp (-g ^ 2 / 2)) -
+      2 * (∫ g in Set.Ioi (0 : ℝ),
+        g ^ 2 * (TauCeti.Real.erf (g / √2)) ^ 3 * Real.exp (-g ^ 2 / 2)) +
+      ∫ g in Set.Ioi (0 : ℝ), g ^ 2 * (TauCeti.Real.erf (g / √2)) ^ 4 * Real.exp (-g ^ 2 / 2) := by
+    have hfun : Set.EqOn
+        (fun g : ℝ ↦
+          (2 * phiThree g * phiFour g + g ^ 2 * phiFour g ^ 2) *
+            (1 - phiFour g) ^ 2 * Real.exp (-g ^ 2 / 2))
+        (fun g : ℝ ↦
+          ((2 * (phiThree g *
+              (TauCeti.Real.erf (g / √2) * (1 - TauCeti.Real.erf (g / √2)) ^ 2) *
+              Real.exp (-g ^ 2 / 2)) +
+            g ^ 2 * (TauCeti.Real.erf (g / √2)) ^ 2 * Real.exp (-g ^ 2 / 2)) -
+            2 * (g ^ 2 * (TauCeti.Real.erf (g / √2)) ^ 3 * Real.exp (-g ^ 2 / 2))) +
+          g ^ 2 * (TauCeti.Real.erf (g / √2)) ^ 4 * Real.exp (-g ^ 2 / 2)) (Set.Ioi 0) :=
+      fun g hg ↦ by dsimp only; rw [phiFour_def, abs_of_pos hg]; ring
+    have h1 := integral_add (hi_phi3.const_mul 2) hi_g2
+    have h2 := integral_sub ((hi_phi3.const_mul 2).add hi_g2) (hi_g3.const_mul 2)
+    have h3 := integral_add (((hi_phi3.const_mul 2).add hi_g2).sub (hi_g3.const_mul 2)) hi_g4
+    simp only [Pi.add_apply, Pi.sub_apply] at h1 h2 h3
+    rw [setIntegral_congr_fun measurableSet_Ioi hfun, h3, h2, h1,
+      integral_const_mul, integral_const_mul]
+  let R : ℝ → ℝ := fun p ↦ p ^ 2 / 2 - 2 * p ^ 3 / 3 + p ^ 4 / 4 - 1 / 12
+  have hpart1 : (2 / √(2 * Real.pi)) * ∫ g in Set.Ioi (0 : ℝ),
+      phiThree g * (TauCeti.Real.erf (g / √2) * (1 - TauCeti.Real.erf (g / √2)) ^ 2) *
+        Real.exp (-g ^ 2 / 2) =
+      (1 / 12) * erfMoment 0 - (1 / 2) * erfMoment 2 +
+        (2 / 3) * erfMoment 3 - (1 / 4) * erfMoment 4 := by
+    have hRQ : ∀ p : ℝ, HasDerivAt R (p * (1 - p) ^ 2) p := fun p ↦ by
+      have h1 : HasDerivAt (fun x : ℝ ↦ x ^ 2 / 2) p p :=
+        ((hasDerivAt_pow 2 p).div_const 2).congr_deriv (by ring)
+      have h2 : HasDerivAt (fun x : ℝ ↦ 2 * x ^ 3 / 3) (2 * p ^ 2) p :=
+        (((hasDerivAt_pow 3 p).const_mul 2).div_const 3).congr_deriv (by ring)
+      have h3 : HasDerivAt (fun x : ℝ ↦ x ^ 4 / 4) (p ^ 3) p :=
+        ((hasDerivAt_pow 4 p).div_const 4).congr_deriv (by ring)
+      exact (((h1.sub h2).add h3).sub_const (1 / 12)).congr_deriv (by ring)
+    have hI := integral_phiThree_mul_eq (fun p ↦ p * (1 - p) ^ 2) R
+      (by fun_prop) (by fun_prop) hRQ (by norm_num [R])
+      ⟨4, by norm_num, fun p hp ↦ by
+        have h1 := abs_le.mp hp
+        rw [abs_mul, abs_pow]
+        have h1p : |1 - p| ≤ 2 := abs_le.mpr ⟨by linarith, by linarith⟩
+        nlinarith [abs_nonneg p, abs_nonneg (1 - p)]⟩
+      ⟨4, by norm_num, fun p hp ↦ by
+        have h1 := abs_le.mp hp
+        have hp2 : p ^ 2 ≤ 1 := by nlinarith
+        have hp3 := abs_le.mp (show |p ^ 3| ≤ 1 by
+          rw [abs_pow]; exact pow_le_one₀ (abs_nonneg p) hp)
+        have hp4 : p ^ 4 ≤ 1 := by nlinarith [sq_nonneg p]
+        dsimp only [R]
+        exact abs_le.mpr ⟨by linarith [sq_nonneg p, sq_nonneg (p ^ 2)],
+          by linarith [sq_nonneg p, sq_nonneg (p ^ 2)]⟩⟩
+    rw [hI]
+    have hrew : ∫ g in Set.Ioi (0 : ℝ),
+        g ^ 2 * R (TauCeti.Real.erf (g / √2)) * Real.exp (-g ^ 2 / 2) =
+        (1 / 2) * (∫ g in Set.Ioi (0 : ℝ),
+            g ^ 2 * (TauCeti.Real.erf (g / √2)) ^ 2 * Real.exp (-g ^ 2 / 2)) -
+          (2 / 3) * (∫ g in Set.Ioi (0 : ℝ),
+            g ^ 2 * (TauCeti.Real.erf (g / √2)) ^ 3 * Real.exp (-g ^ 2 / 2)) +
+          (1 / 4) * (∫ g in Set.Ioi (0 : ℝ),
+            g ^ 2 * (TauCeti.Real.erf (g / √2)) ^ 4 * Real.exp (-g ^ 2 / 2)) -
+          (1 / 12) * (∫ g in Set.Ioi (0 : ℝ),
+            g ^ 2 * (TauCeti.Real.erf (g / √2)) ^ 0 * Real.exp (-g ^ 2 / 2)) := by
+      have hfun : Set.EqOn
+          (fun g : ℝ ↦ g ^ 2 * R (TauCeti.Real.erf (g / √2)) * Real.exp (-g ^ 2 / 2))
+          (fun g : ℝ ↦
+            ((1 / 2 * (g ^ 2 * (TauCeti.Real.erf (g / √2)) ^ 2 * Real.exp (-g ^ 2 / 2)) -
+              2 / 3 * (g ^ 2 * (TauCeti.Real.erf (g / √2)) ^ 3 * Real.exp (-g ^ 2 / 2))) +
+              1 / 4 * (g ^ 2 * (TauCeti.Real.erf (g / √2)) ^ 4 * Real.exp (-g ^ 2 / 2))) -
+              1 / 12 * (g ^ 2 * (TauCeti.Real.erf (g / √2)) ^ 0 * Real.exp (-g ^ 2 / 2)))
+          (Set.Ioi 0) :=
+        fun g _ ↦ by simp only [R]; ring
+      have h1 := integral_sub (hi_g2.const_mul (1 / 2)) (hi_g3.const_mul (2 / 3))
+      have h2 := integral_add ((hi_g2.const_mul (1 / 2)).sub (hi_g3.const_mul (2 / 3)))
+        (hi_g4.const_mul (1 / 4))
+      have h3 := integral_sub (((hi_g2.const_mul (1 / 2)).sub (hi_g3.const_mul (2 / 3))).add
+        (hi_g4.const_mul (1 / 4))) (hi_g0.const_mul (1 / 12))
+      simp only [Pi.add_apply, Pi.sub_apply] at h1 h2 h3
+      rw [setIntegral_congr_fun measurableSet_Ioi hfun, h3, h2, h1,
+        integral_const_mul (1 / 2), integral_const_mul (2 / 3),
+        integral_const_mul (1 / 4), integral_const_mul (1 / 12)]
+    rw [hrew]; simp only [erfMoment_def]; ring
+  rw [hsplit, mul_assoc]
+  have h12 : (1 / √(2 * Real.pi)) * (2 * (2 * (∫ g in Set.Ioi (0 : ℝ),
+        phiThree g * (TauCeti.Real.erf (g / √2) * (1 - TauCeti.Real.erf (g / √2)) ^ 2) *
+          Real.exp (-g ^ 2 / 2)) +
+      (∫ g in Set.Ioi (0 : ℝ), g ^ 2 * (TauCeti.Real.erf (g / √2)) ^ 2 * Real.exp (-g ^ 2 / 2)) -
+      2 * (∫ g in Set.Ioi (0 : ℝ),
+        g ^ 2 * (TauCeti.Real.erf (g / √2)) ^ 3 * Real.exp (-g ^ 2 / 2)) +
+      ∫ g in Set.Ioi (0 : ℝ), g ^ 2 * (TauCeti.Real.erf (g / √2)) ^ 4 * Real.exp (-g ^ 2 / 2))) =
+      2 * ((1 / 12) * erfMoment 0 - (1 / 2) * erfMoment 2 +
+          (2 / 3) * erfMoment 3 - (1 / 4) * erfMoment 4) +
+        erfMoment 2 - 2 * erfMoment 3 + erfMoment 4 := by
+    have hp1 := hpart1
+    simp only [erfMoment_def] at hp1 ⊢
+    linear_combination 2 * hp1
+  rw [h12, erfMoment_zero, erfMoment_three, erfMoment_four]
+  have h3 : √3 ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr (by norm_num))
+  have hpi : Real.pi ≠ 0 := Real.pi_pos.ne'
+  field_simp; ring
+
+/-- Exact closed-form expression for `rdtCapacityUpperBound 5` in terms of `π`, `√3`, and
+`arctan (4 - √15)`. -/
+theorem rdtCapacityUpperBound_five_eq :
+    rdtCapacityUpperBound 5 = 32 / (23 - 60 / Real.pi - 20 / (Real.pi * √3) +
+      720 / (Real.pi ^ 2 * √3) * Real.arctan (4 - √15)) := by
+  rw [rdtCapacityUpperBound_def,
+    show Finset.Icc 1 ((5 + 1) / 2) = {1, 2, 3} by decide,
+    Finset.sum_insert (by decide), Finset.sum_pair (by decide),
+    phiOneIntegral_one_five, phiOneIntegral_two_five, phiOneIntegral_three_five]
+  rw [show Nat.choose 5 ((5 + 1) / 2 - 1) = 10 by decide,
+    show Nat.choose 5 ((5 + 1) / 2 - 2) = 5 by decide,
+    show Nat.choose 5 ((5 + 1) / 2 - 3) = 1 by decide]
+  rw [one_div, show 32 / (23 - 60 / Real.pi - 20 / (Real.pi * √3) +
+      720 / (Real.pi ^ 2 * √3) * Real.arctan (4 - √15)) =
+    ((23 - 60 / Real.pi - 20 / (Real.pi * √3) +
+      720 / (Real.pi ^ 2 * √3) * Real.arctan (4 - √15)) / 32)⁻¹ by rw [inv_div]]
+  congr 1
+  have h3 : √3 ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr (by norm_num))
+  have hpi : Real.pi ≠ 0 := Real.pi_pos.ne'
+  field_simp; ring_nf; rw [Real.sq_sqrt (by norm_num)]; ring
+
+/-- Tight Table 1 numerical bracket `5.7685 < ĉ(5; sign) < 5.7695` (matching `≈ 5.769`). -/
+theorem rdtCapacityUpperBound_five_bounds :
+    5.7685 < rdtCapacityUpperBound 5 ∧ rdtCapacityUpperBound 5 < 5.7695 := by
+  rw [rdtCapacityUpperBound_five_eq]
+  have hpi_lo : (3.141592 : ℝ) < Real.pi := Real.pi_gt_d6
+  have hpi_hi : Real.pi < (3.141593 : ℝ) := Real.pi_lt_d6
+  have ⟨hs3_lo, hs3_hi⟩ := sqrt_three_bounds
+  have ⟨hs15_lo, hs15_hi⟩ := sqrt_fifteen_bounds
+  have hu_lo : (0.12701 : ℝ) < 4 - √15 := by linarith
+  have hu_hi : 4 - √15 < (0.12702 : ℝ) := by linarith
+  have hu0 : 0 ≤ 4 - √15 := by linarith
+  obtain ⟨hat_lo, hat_hi⟩ := arctan_taylor_bounds hu0
+  have h_poly_lo : (0.12701 : ℝ) - (0.12701 : ℝ) ^ 3 / 3 < (4 - √15) - (4 - √15) ^ 3 / 3 := by
+    have hdiff : ((4 - √15) - (4 - √15) ^ 3 / 3) - ((0.12701 : ℝ) - (0.12701 : ℝ) ^ 3 / 3) =
+        ((4 - √15) - 0.12701) *
+          (1 - ((4 - √15) ^ 2 + (4 - √15) * 0.12701 + 0.12701 ^ 2) / 3) := by ring
+    have hpos1 : 0 < (4 - √15) - (0.12701 : ℝ) := by linarith
+    have hpos2 : 0 < 1 - ((4 - √15) ^ 2 + (4 - √15) * 0.12701 + 0.12701 ^ 2) / 3 := by nlinarith
+    linarith [mul_pos hpos1 hpos2]
+  have h_poly_hi : (4 - √15) - (4 - √15) ^ 3 / 3 + (4 - √15) ^ 5 / 5 <
+      (0.12702 : ℝ) - (0.12702 : ℝ) ^ 3 / 3 + (0.12702 : ℝ) ^ 5 / 5 := by
+    have h1 : (4 - √15) - (4 - √15) ^ 3 / 3 < (0.12702 : ℝ) - (0.12702 : ℝ) ^ 3 / 3 := by
+      have hdiff : ((0.12702 : ℝ) - (0.12702 : ℝ) ^ 3 / 3) - ((4 - √15) - (4 - √15) ^ 3 / 3) =
+          (0.12702 - (4 - √15)) *
+            (1 - (0.12702 ^ 2 + 0.12702 * (4 - √15) + (4 - √15) ^ 2) / 3) := by ring
+      have hpos1 : 0 < (0.12702 : ℝ) - (4 - √15) := by linarith
+      have hpos2 : 0 < 1 - (0.12702 ^ 2 + 0.12702 * (4 - √15) + (4 - √15) ^ 2) / 3 := by nlinarith
+      linarith [mul_pos hpos1 hpos2]
+    have h2 : (4 - √15) ^ 5 / 5 < (0.12702 : ℝ) ^ 5 / 5 := by gcongr
+    linarith
+  have hat_num_lo : (0.126327 : ℝ) < Real.arctan (4 - √15) := by
+    have : (0.126327 : ℝ) < (0.12701 : ℝ) - (0.12701 : ℝ) ^ 3 / 3 := by norm_num
+    linarith
+  have hat_num_hi : Real.arctan (4 - √15) < (0.126344 : ℝ) := by
+    have : (0.12702 : ℝ) - (0.12702 : ℝ) ^ 3 / 3 + (0.12702 : ℝ) ^ 5 / 5 < (0.126344 : ℝ) := by
+      norm_num
+    linarith
+  have hpi_s3_lo : (5.44139 : ℝ) < Real.pi * √3 := by nlinarith
+  have hpi_s3_hi : Real.pi * √3 < (5.44143 : ℝ) := by nlinarith
+  have hpi2_s3_lo : (17.0946 : ℝ) < Real.pi ^ 2 * √3 := by nlinarith
+  have hpi2_s3_hi : Real.pi ^ 2 * √3 < (17.09476 : ℝ) := by nlinarith
+  have hinv_pi_lo : (60 / 3.141593 : ℝ) < 60 / Real.pi :=
+    div_lt_div_of_pos_left (by norm_num) Real.pi_pos hpi_hi
+  have hinv_pi_hi : 60 / Real.pi < (60 / 3.141592 : ℝ) :=
+    div_lt_div_of_pos_left (by norm_num) (by norm_num) hpi_lo
+  have hinv_pis3_lo : (20 / 5.44143 : ℝ) < 20 / (Real.pi * √3) :=
+    div_lt_div_of_pos_left (by norm_num) (by positivity) hpi_s3_hi
+  have hinv_pis3_hi : 20 / (Real.pi * √3) < (20 / 5.44139 : ℝ) :=
+    div_lt_div_of_pos_left (by norm_num) (by norm_num) hpi_s3_lo
+  have hinv_pi2s3_lo : (720 / 17.09476 : ℝ) < 720 / (Real.pi ^ 2 * √3) :=
+    div_lt_div_of_pos_left (by norm_num) (by positivity) hpi2_s3_hi
+  have hinv_pi2s3_hi : 720 / (Real.pi ^ 2 * √3) < (720 / 17.0946 : ℝ) :=
+    div_lt_div_of_pos_left (by norm_num) (by norm_num) hpi2_s3_lo
+  have hprod_lo : (720 / 17.09476 : ℝ) * 0.126327 <
+      720 / (Real.pi ^ 2 * √3) * Real.arctan (4 - √15) :=
+    mul_lt_mul' hinv_pi2s3_lo.le hat_num_lo (by norm_num) (by positivity)
+  have hprod_hi : 720 / (Real.pi ^ 2 * √3) * Real.arctan (4 - √15) <
+      (720 / 17.0946 : ℝ) * 0.126344 :=
+    mul_lt_mul hinv_pi2s3_hi hat_num_hi.le (by linarith) (by positivity)
+  let D : ℝ := 23 - 60 / Real.pi - 20 / (Real.pi * √3) +
+    720 / (Real.pi ^ 2 * √3) * Real.arctan (4 - √15)
+  have hD_lo : (5.5465 : ℝ) < D := by
+    have hnum : (5.5465 : ℝ) <
+        23 - 60 / 3.141592 - 20 / 5.44139 + (720 / 17.09476) * 0.126327 := by
+      norm_num
+    dsimp only [D]; linarith
+  have hD_hi : D < (5.54735 : ℝ) := by
+    have hnum :
+        23 - 60 / 3.141593 - 20 / 5.44143 + (720 / 17.0946) * 0.126344 < (5.54735 : ℝ) := by
+      norm_num
+    dsimp only [D]; linarith
+  have hD_pos : 0 < D := by linarith
+  change 5.7685 < 32 / D ∧ 32 / D < 5.7695
+  constructor
+  · rw [lt_div_iff₀ hD_pos]; norm_num at *; linarith
+  · rw [div_lt_iff₀ hD_pos]; norm_num at *; linarith
+
+/-- Table 1 improvement for `d = 5`: `ĉ(5; sign) < 6.425` (Mitchell–Durban bound). -/
+theorem rdtCapacityUpperBound_five_lt_mitchellDurban : rdtCapacityUpperBound 5 < 6.425 :=
+  rdtCapacityUpperBound_five_bounds.2.trans (by norm_num)
+
 end Papers.arxiv_2312_08244

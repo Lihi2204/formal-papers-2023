@@ -16,9 +16,8 @@ public import Papers.arxiv_2301_11754.PublicWaterFilling
 # Iterative Binary-Indicator Condensation for Public Observation
 
 Iterative binary-indicator condensation schemes for arbitrary finite private alphabets
-(`Proposition 3`, `Eqs. (34)-(39)`,
-`\label{rt1}`–`\label{rt4}`) and the greedy realization-selection heuristic (`Algorithm 4`) for
-`arXiv:2301.11754v1`.
+(`Proposition 3`, `Eqs. (68)-(73)`, `main.tex:1528-1555`) and the greedy realization-selection
+heuristic (`Algorithm 4`) for `arXiv:2301.11754v1`.
 
 ## Main declarations
 
@@ -32,8 +31,8 @@ Iterative binary-indicator condensation schemes for arbitrary finite private alp
   `Papers.arxiv_2301_11754.publicCondenseStep_utility_ge`,
   `Papers.arxiv_2301_11754.publicCondenseStep_leakage_le`: indicator independence, preservation
   of prior indicator independences, utility drop bound $I(Y; V) \ge I(Y; U) - 1$
-  (`Eqs. (34)-(35)`), and privacy-leakage drop bound $I(X; V) \le I(X; U) - I(\hat{X}; U)$
-  (`Eqs. (36)-(39)`).
+  (`Eqs. (68)-(69)`), and privacy-leakage drop bound $I(X; V) \le I(X; U) - I(\hat{X}; U)$
+  (`Eqs. (70)-(73)`).
 - `Papers.arxiv_2301_11754.publicCondenseSeq`,
   `Papers.arxiv_2301_11754.isKIndependent_publicCondenseSeq`,
   `Papers.arxiv_2301_11754.prop3Points`,
@@ -48,12 +47,12 @@ Iterative binary-indicator condensation schemes for arbitrary finite private alp
 
 ## Source correspondence
 
-- Section IV (`Proposition 3`, `Eqs. (34)-(39)`): `binaryIndJoint`,
+- Section IV (`Proposition 3`, `Eqs. (68)-(73)`, `main.tex:1528-1555`): `binaryIndJoint`,
   `publicCondenseStep`, `publicCondenseStep_indep`, `publicCondenseStep_indep_of_indep`,
   `publicCondenseStep_utility_ge`, `publicCondenseStep_leakage_le`, `publicCondenseSeq`,
   `isKIndependent_publicCondenseSeq`, `prop3Points`, `prop3_achievable`, `prop3AllPoints`,
   `prop3Points_subset_prop3AllPoints`, `prop3AllPoints_achievable`.
-- Section IV (`Algorithm 4`): `alg4Prefix`, `alg4List`, `alg4_achievable`.
+- Section IV (`Algorithm 4`, `main.tex:1568-1587`): `alg4Prefix`, `alg4List`, `alg4_achievable`.
 
 ## Formalization Notes
 
@@ -69,7 +68,7 @@ open InformationTheory MeasureTheory ProbabilityTheory Set
 
 namespace Papers.arxiv_2301_11754
 
-/-! ### Binary-Indicator Condensation (`Proposition 3`, `Eqs. (34)-(39)`, `Algorithm 4`) -/
+/-! ### Binary-Indicator Condensation (`Proposition 3`, `Eqs. (68)-(73)`, `Algorithm 4`) -/
 
 section Prop3AndAlg4
 
@@ -77,6 +76,7 @@ variable {X Y U V Z : Type*}
 
 /-- Sequential composition $(W_2 \circ W_1)(v \mid y) = \sum_{u} W_2(v \mid u) W_1(u \mid y)$ of
 two discrete channels. -/
+@[nolint defsWithUnderscore]
 def publicChannelComp (W₁ : Y → PMF U) (W₂ : U → PMF V) : Y → PMF V :=
   fun y ↦ (W₁ y).bind W₂
 
@@ -96,7 +96,7 @@ private lemma bind_snd_eq_publicXU (pZU : PMF (Z × U)) (W₂ : U → PMF V) :
     (pZU.bind fun p ↦ (W₂ p.2).map (p.1, ·)) = publicXU pZU W₂ := by
   rw [publicXU_def, fullXU_def, fullJoint_def, channelJoint_def, PMF.map_bind]
   simp_rw [PMF.map_comp]
-  rfl
+  congr 1; funext ⟨z, u⟩; rw [publicToFull_apply]; rfl
 
 private lemma pmfReal_bind_snd [Fintype U] (pZU : PMF (Z × U)) (W₂ : U → PMF V)
     (z : Z) (v : V) :
@@ -131,6 +131,7 @@ private lemma publicYU_comp [Finite Y] [Finite U]
 
 /-- Joint distribution of $(\mathbf{1}_{X = x_0}, U)$ on `Bool × U` induced by `pXU : PMF (X × U)`
 and a target realization `x₀ : X`. -/
+@[nolint defsWithUnderscore]
 def binaryIndJoint [DecidableEq X] (pXU : PMF (X × U)) (x₀ : X) : PMF (Bool × U) :=
   pXU.map fun p ↦ (decide (p.1 = x₀), p.2)
 
@@ -227,7 +228,7 @@ private lemma markov_bind_snd (pZU : PMF (Z × U)) (W₂ : U → PMF V) :
       PMF.map_comp]; rfl
   · rw [tripleYZ_def, publicXYZ_def, PMF.map_comp, fullJoint_def, channelJoint_def,
       PMF.map_bind, jointSnd_def, PMF.bind_map]
-    simp_rw [PMF.map_comp]; rfl
+    simp_rw [PMF.map_comp]; congr 1; funext ⟨z, u⟩; rw [publicToFull_apply]; rfl
 
 private lemma mutualInfo2_bind_snd_le [Fintype Z] [Fintype U] [Fintype V]
     (pZU : PMF (Z × U)) (W₂ : U → PMF V) :
@@ -412,6 +413,7 @@ private lemma publicCondenseBU_snd_ne_zero [DecidableEq X] [Fintype U]
 /-- Single binary-indicator condensation step: given a public mechanism `W : Y → PMF U` and a
 target private realization `x₀ : X`, post-composes `W` with the binary water-filling channel on
 active realizations of $U$ so that $I(\mathbf{1}_{X = x_0}; V) = 0$. -/
+@[nolint defsWithUnderscore]
 def publicCondenseStep [DecidableEq X] [Fintype U] [DecidableEq U]
     (pXY : PMF (X × Y)) (W : Y → PMF U) (x₀ : X) : Y → PMF (Fin (Fintype.card U)) :=
   let S : Finset U := Finset.univ.filter fun u : U ↦ publicU pXY W u ≠ 0
@@ -674,9 +676,9 @@ theorem publicCondenseStep_leakage_le [Fintype X] [DecidableEq X] [Finite Y] [Fi
     rw [hZeq]
     refine mul_le_mul_of_nonneg_left ?_ (pmfReal_nonneg _ _)
     have hSV : jointSnd qV b ≠ 0 := by
-      dsimp [qV]; rw [jointSnd_def, PMF.map_comp]; exact hbV
+      dsimp [qV]; rw [jointSnd_def, PMF.map_comp]; rwa [tripleZ_def] at hbV
     have hSU : jointSnd qU b ≠ 0 := by
-      dsimp [qU]; rw [jointSnd_def, PMF.map_comp]; exact hbU
+      dsimp [qU]; rw [jointSnd_def, PMF.map_comp]; rwa [tripleZ_def] at hbU
     have hcond_bind : condPMF qV b hSV =
         (condPMF qU b hSU).bind fun p ↦ (W₂ p.2).map (p.1, ·) := pmf_ext_real fun ⟨x, v⟩ ↦ by
       rw [pmfReal_condPMF, pmfReal_bind_snd]
@@ -763,6 +765,7 @@ private lemma publicCondenseFinStep_eqs [Fintype X] [DecidableEq X] [Fintype Y]
 
 /-- Public channel generated by iteratively applying binary-indicator condensation along
 `xs : List X`, initialized at the lossless relabeling of $Y$ onto `Fin (Fintype.card Y)`. -/
+@[nolint defsWithUnderscore]
 def publicCondenseSeq [DecidableEq X] [Fintype Y]
     (pXY : PMF (X × Y)) (xs : List X) : Y → PMF (Fin (Fintype.card Y)) :=
   xs.foldl (publicCondenseFinStep pXY) (fun y ↦ (PMF.pure y).map (Fintype.equivFin Y))
@@ -829,6 +832,7 @@ private lemma publicCondenseSeq_zero_leakage [Fintype X] [DecidableEq X] [Fintyp
 
 /-- Finite set of achievable privacy-utility pairs generated by the prefixes of `xs : List X`,
 together with the full-revelation endpoint $(I(X; Y), H(Y))$. -/
+@[nolint defsWithUnderscore]
 def prop3Points [Fintype X] [DecidableEq X] [Fintype Y]
     (pXY : PMF (X × Y)) (xs : List X) : Finset (ℝ × ℝ) :=
   insert (mutualInfo2 pXY, entropy2 (jointSnd pXY))
@@ -942,6 +946,7 @@ theorem prop3_achievable [Fintype X] [DecidableEq X] [Fintype Y]
 
 /-- Prefix constructor that greedily appends an uncondensed private realization maximizing
 $I(\mathbf{1}_{X = x}; U_{k-1})$. -/
+@[nolint defsWithUnderscore]
 def alg4Prefix [Fintype X] [DecidableEq X] [Fintype Y]
     (pXY : PMF (X × Y)) : ℕ → List X
   | 0 => []
@@ -956,6 +961,7 @@ def alg4Prefix [Fintype X] [DecidableEq X] [Fintype Y]
 
 /-- Greedy $(|\mathcal{X}| - 1)$-step realization schedule selecting at each step an uncondensed
 realization $x \in \mathcal{X}$ maximizing $I(\mathbf{1}_{X = x}; U_{i-1})$. -/
+@[nolint defsWithUnderscore]
 def alg4List [Fintype X] [DecidableEq X] [Fintype Y] (pXY : PMF (X × Y)) : List X :=
   alg4Prefix pXY (Fintype.card X - 1)
 
@@ -987,6 +993,7 @@ private lemma alg4Prefix_spec [Fintype X] [DecidableEq X] [Fintype Y]
 /-- Union $\mathcal{P} = \bigcup_S \mathcal{P}_S \cup \{(I(X; Y), H(Y))\}$ of all privacy-utility
 points generated across every ordered $(|\mathcal{X}| - 1)$-tuple $S$ of distinct realizations of
 $X$, together with the full-revelation endpoint. -/
+@[nolint defsWithUnderscore]
 def prop3AllPoints [Fintype X] [DecidableEq X] [Fintype Y]
     (pXY : PMF (X × Y)) : Finset (ℝ × ℝ) :=
   insert (mutualInfo2 pXY, entropy2 (jointSnd pXY))

@@ -18,7 +18,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.Real
 /-!
 # Infima and Permutation-Matrix Characterization (`arXiv:2303.13011v1`, Section 3.1)
 
-This module formalizes Theorem 3.2 (, `banaxialextension.tex` lines 463--475) of:
+This module formalizes Theorem 3.2 (`banaxialextension.tex` lines 463--475) of:
 Jung-Chao Ban, Wen-Guei Hu, and Guan-Yu Lai,
 *"The entropy structures of axial products on $\mathbb{N}^d$ and Trees"*, `arXiv:2303.13011v1`.
 
@@ -27,11 +27,12 @@ Jung-Chao Ban, Wen-Guei Hu, and Guan-Yu Lai,
 * **Theorem 3.2** (`projCard_mono_of_subset`, `not_exists_projCard_zero_eq_and_one_eq_one`,
   `theorem_3_2_part1_disproof_full_root_alphabet`, `theorem_3_2_part1_disproof_nonempty_lt`,
   `theorem_3_2_part1_disproof_nonempty_eq`, `theorem_3_2_part1_repaired`, `constSubshift`,
-  `theorem_3_2_part2`, `theorem_3_2_part3`):
+  `theorem_3_2_part2`, `theorem_3_2_part2_subalphabet_counterexample`, `theorem_3_2_part3`):
   projection monotonicity $|\mathcal{P}(\Delta_0, Y)| \le |\mathcal{P}(\Delta_n, Y)|$,
   the counterexamples, exact infimum disproofs, and sharp repair for Theorem 3.2(1), the constant
-  $k$-point subshift witness and infimum $\frac{r \log k}{d}$ for Theorem 3.2(2), and the
-  permutation-matrix characterization for irreducible SFTs in Theorem 3.2(3).
+  $k$-point subshift witness, infimum $\frac{r \log k}{d}$ under the full root-alphabet condition,
+  and subalphabet counterexample for Theorem 3.2(2), and the permutation-matrix characterization
+  for irreducible SFTs in Theorem 3.2(3).
 -/
 
 public section
@@ -180,6 +181,7 @@ theorem treeEntropy_gt_part1_formula_of_projCard_zero_eq {d r k : ℕ}
 /-- The tree axial extension entropy series functional
 $H(c) = r(d - 1) \sum_{j=0}^\infty \frac{\log(c_j)}{d^{j+2}}$ applied to a complexity sequence
 $c : \mathbb{N} \to \mathbb{N}$ (`banaxialextension.tex` lines 412, 472). -/
+@[nolint defsWithUnderscore]
 def complexityEntropySeries (d r : ℕ) (c : ℕ → ℕ) : ℝ :=
   (r : ℝ) * ((d : ℝ) - 1) * ∑' j : ℕ, Real.log (c j) / ((d : ℝ) ^ (j + 2))
 
@@ -188,7 +190,7 @@ theorem complexityEntropySeries_def (d r : ℕ) (c : ℕ → ℕ) :
     complexityEntropySeries d r c =
       (r : ℝ) * ((d : ℝ) - 1) * ∑' j : ℕ, Real.log (c j) / ((d : ℝ) ^ (j + 2)) := by rfl
 
-/-- **Sharp repair of Theorem 3.2(1)** (, `banaxialextension.tex` lines 466, 472):
+/-- **Sharp repair of Theorem 3.2(1)** (`banaxialextension.tex` lines 466, 472):
 over the set of complexity sequences $c : \mathbb{N} \to \mathbb{N}$ satisfying the proof's stated
 conditions $c(0) = k$ and $1 \le c(n) \le k^{|\Delta_n(\mathcal{T}_{d-r})|}$ for all $n \ge 1$,
 the infimum of the entropy series $r(d-1) \sum_{j=0}^\infty \frac{\log(c_j)}{d^{j+2}}$ equals
@@ -240,6 +242,7 @@ theorem theorem_3_2_part1_repaired {d r k : ℕ} (hd : 2 ≤ d) (hr : 1 ≤ r) (
 
 /-- The $k$-point constant subshift $\{0^\infty, \dots, (k-1)^\infty\} \subseteq
 (\mathrm{Fin}\ k)^{\mathbb{N}}$ (`banaxialextension.tex` line 473). -/
+@[nolint defsWithUnderscore]
 def constSubshift (k : ℕ) : Subshift (Fin k) ℕ where
   carrier := {x : ℕ → Fin k | ∀ n : ℕ, x n = x 0}
   isClosed := by
@@ -328,7 +331,7 @@ theorem treeEntropy_fullTreeAxialExtension_constSubshift {d r k : ℕ}
   rw [mul_sub_one_mul_tsum_const_div_pow_add_two hd r (Real.log k)] at hhas
   exact ⟨hhas, hhas.treeEntropy_eq⟩
 
-/-- **Theorem 3.2(2)** (, `banaxialextension.tex` lines 467, 473):
+/-- **Theorem 3.2(2)** (`banaxialextension.tex` lines 467, 473):
 for $d \ge 2$, $1 \le r \le d$, and $k \ge 1$, the infimum of $h(E^r \times_{i=1}^{d-r} X_i)$
 over all subshift families $X_1, \dots, X_{d-r} \subseteq (\mathrm{Fin}\ k)^{\mathbb{N}}$ with full
 root alphabet $|\mathcal{P}(\Delta_0, \times_{i=1}^{d-r} X_i)| = k$ equals
@@ -361,8 +364,101 @@ theorem theorem_3_2_part2 {d r k : ℕ} (hd : 2 ≤ d) (hr : 1 ≤ r) (h : r ≤
     exact treeEntropy_ge_of_projCard_zero_ge hd hr h hk
       (fun i ↦ (X i : Set (ℕ → Fin k))) (le_of_eq hX.symm)
 
-/-- **Disproof of Theorem 3.2(1) under the full root-alphabet condition** (,
-`banaxialextension.tex` lines 465--466, 472): for $d \ge 2$, $1 \le r \le d$, and $k \ge 2$,
+private def singletonConstSubshift {k : ℕ} (a₀ : Fin k) : Subshift (Fin k) ℕ where
+  carrier := {fun _ ↦ a₀}
+  isClosed := isClosed_singleton
+  mapsTo _ _ hx := by rw [Set.mem_singleton_iff] at hx ⊢; subst hx; rfl
+
+private theorem treeEntropy_fullTreeAxialExtension_singleton_const {d r k : ℕ}
+    (hd : 2 ≤ d) (hr : 1 ≤ r) (hlt : r < d) (a₀ : Fin k) :
+    let X₀ : Fin (d - r) → Set (ℕ → Fin k) := fun _ ↦ {fun _ ↦ a₀}
+    (treeAxialProduct X₀).Nonempty ∧
+    treeEntropy (fullTreeAxialExtension d r X₀) = 0 := by
+  intro X₀
+  have hprod_eq : treeAxialProduct X₀ = {fun _ ↦ a₀} := by
+    ext t
+    simp only [mem_treeAxialProduct_iff, Set.mem_singleton_iff]
+    constructor
+    · intro ht
+      funext w
+      have hi : (0 : ℕ) < d - r := by omega
+      have hray := ht w ⟨0, hi⟩
+      have h0 := congrFun hray 0
+      simpa [treeRay_apply] using h0
+    · rintro rfl g i
+      funext n; rw [treeRay_apply]
+  have hne : (treeAxialProduct X₀).Nonempty := by
+    rw [hprod_eq]; exact Set.singleton_nonempty _
+  have hproj_one : ∀ n : ℕ, projCard (treeBall (d - r) n) (treeAxialProduct X₀) = 1 := by
+    intro n
+    rw [projCard_def, hprod_eq]
+    have heq : admissibleBlocks ({fun _ ↦ a₀} : Set (FreeMonoid (Fin (d - r)) → Fin k))
+        (treeBall (d - r) n) = {fun _ ↦ a₀} := by
+      ext p
+      simp only [mem_admissibleBlocks_iff, Set.mem_singleton_iff]
+      constructor
+      · rintro ⟨t, rfl, rfl⟩; rfl
+      · rintro rfl; exact ⟨fun _ ↦ a₀, rfl, rfl⟩
+    rw [heq, Nat.card_coe_set_eq, Set.ncard_singleton]
+  refine ⟨hne, ?_⟩
+  rw [theorem_3_1_part2 hd hr (le_of_lt hlt) X₀ hne]
+  simp [hproj_one]
+
+/-- **Subalphabet counterexample to the literal reading of Theorem 3.2(2)**
+(`banaxialextension.tex` lines 467, 473): without the full root-alphabet condition
+$|\mathcal{P}(\Delta_0, \times_{i=1}^{d-r} X_i)| = k$, for $d \ge 2$, $1 \le r < d$, and
+$k \ge 2$, the singleton constant subshift
+$X_i = \{0^\infty\} \subseteq (\mathrm{Fin}\ k)^{\mathbb{N}}$ produces a nonempty subshift
+$\times_{i=1}^{d-r} X_i$ with entropy $0$, so the infimum over all subshift families with
+nonempty axial product equals $0$ and is unequal to $\frac{r \log k}{d}$.
+Thus the explicit full root-alphabet condition in `theorem_3_2_part2` is necessary. -/
+theorem theorem_3_2_part2_subalphabet_counterexample {d r k : ℕ}
+    (hd : 2 ≤ d) (hr : 1 ≤ r) (hlt : r < d) (hk : 2 ≤ k) :
+    sInf ((fun X : Fin (d - r) → Subshift (Fin k) ℕ ↦
+      treeEntropy (fullTreeAxialExtension d r (fun i ↦ (X i : Set (ℕ → Fin k))))) ''
+      {X : Fin (d - r) → Subshift (Fin k) ℕ |
+        (treeAxialProduct (fun i ↦ (X i : Set (ℕ → Fin k)))).Nonempty}) = 0 ∧
+    sInf ((fun X : Fin (d - r) → Subshift (Fin k) ℕ ↦
+      treeEntropy (fullTreeAxialExtension d r (fun i ↦ (X i : Set (ℕ → Fin k))))) ''
+      {X : Fin (d - r) → Subshift (Fin k) ℕ |
+        (treeAxialProduct (fun i ↦ (X i : Set (ℕ → Fin k)))).Nonempty}) ≠
+      (r : ℝ) * Real.log k / (d : ℝ) := by
+  let a₀ : Fin k := ⟨0, by omega⟩
+  let S₀ : Fin (d - r) → Subshift (Fin k) ℕ := fun _ ↦ singletonConstSubshift a₀
+  obtain ⟨hS₀_mem, hS₀_val⟩ := treeEntropy_fullTreeAxialExtension_singleton_const hd hr hlt a₀
+  have hnonneg :
+      ∀ X ∈ {X : Fin (d - r) → Subshift (Fin k) ℕ |
+        (treeAxialProduct (fun i ↦ (X i : Set (ℕ → Fin k)))).Nonempty},
+        0 ≤ treeEntropy (fullTreeAxialExtension d r (fun i ↦ (X i : Set (ℕ → Fin k)))) := by
+    intro X hX
+    rw [theorem_3_1_part2 hd hr (le_of_lt hlt) _ hX]
+    refine mul_nonneg (mul_nonneg (Nat.cast_nonneg r) ?_) (tsum_nonneg fun j ↦
+      div_nonneg (Real.log_natCast_nonneg _) (pow_nonneg (Nat.cast_nonneg d) (j + 2)))
+    have : (2 : ℝ) ≤ (d : ℝ) := Nat.ofNat_le_cast.mpr hd
+    linarith
+  have hsInf :
+      sInf ((fun X : Fin (d - r) → Subshift (Fin k) ℕ ↦
+        treeEntropy (fullTreeAxialExtension d r (fun i ↦ (X i : Set (ℕ → Fin k))))) ''
+        {X : Fin (d - r) → Subshift (Fin k) ℕ |
+          (treeAxialProduct (fun i ↦ (X i : Set (ℕ → Fin k)))).Nonempty}) = 0 := by
+    apply le_antisymm
+    · rw [← hS₀_val]
+      refine csInf_le ⟨0, ?_⟩ ⟨S₀, hS₀_mem, rfl⟩
+      rintro _ ⟨X, hX, rfl⟩
+      exact hnonneg X hX
+    · refine le_csInf ⟨_, S₀, hS₀_mem, rfl⟩ ?_
+      rintro _ ⟨X, hX, rfl⟩
+      exact hnonneg X hX
+  refine ⟨hsInf, ?_⟩
+  rw [hsInf]
+  have hd_pos : (0 : ℝ) < (d : ℝ) := Nat.cast_pos.mpr (by omega)
+  have hr_pos : (0 : ℝ) < (r : ℝ) := Nat.cast_pos.mpr (by omega)
+  have hlog_pos : 0 < Real.log k := Real.log_pos (by
+    have : (2 : ℝ) ≤ (k : ℝ) := Nat.ofNat_le_cast.mpr hk; linarith)
+  exact ne_of_lt (div_pos (mul_pos hr_pos hlog_pos) hd_pos)
+
+/-- **Disproof of Theorem 3.2(1) under the full root-alphabet condition**
+(`banaxialextension.tex` lines 465--466, 472): for $d \ge 2$, $1 \le r \le d$, and $k \ge 2$,
 the infimum of $h(E^r \times_{i=1}^{d-r} X_i)$ over all families
 $X_1, \dots, X_{d-r} \subseteq (\mathrm{Fin}\ k)^{\mathbb{N}}$ with
 $|\mathcal{P}(\Delta_0, \times_{i=1}^{d-r} X_i)| = k$ equals $\frac{r \log k}{d}$ and is
@@ -405,8 +501,8 @@ theorem theorem_3_2_part1_disproof_full_root_alphabet {d r k : ℕ}
   rw [hsInf, ← hX₀_val]
   exact ne_of_gt (treeEntropy_gt_part1_formula_of_projCard_zero_eq hd hr h hk X₀ hX₀_mem)
 
-/-- **Disproof of Theorem 3.2(1) under nonemptiness alone ($1 \le r < d$)** (,
-`banaxialextension.tex` lines 465--466): for $d \ge 2$, $1 \le r < d$, and $k \ge 2$, the infimum
+/-- **Disproof of Theorem 3.2(1) under nonemptiness alone ($1 \le r < d$)**
+(`banaxialextension.tex` lines 465--466): for $d \ge 2$, $1 \le r < d$, and $k \ge 2$, the infimum
 of $h(E^r \times_{i=1}^{d-r} X_i)$ over all families
 $X_1, \dots, X_{d-r} \subseteq (\mathrm{Fin}\ k)^{\mathbb{N}}$ with nonempty axial product
 $\times_{i=1}^{d-r} X_i$ equals $0$ (attained by the singleton family $X_i = \{0^\infty\}$) and is
@@ -422,37 +518,7 @@ theorem theorem_3_2_part1_disproof_nonempty_lt {d r k : ℕ}
       (r : ℝ) * ((d : ℝ) - 1) * Real.log k / ((d : ℝ) ^ 2) := by
   let a₀ : Fin k := ⟨0, by omega⟩
   let X₀ : Fin (d - r) → Set (ℕ → Fin k) := fun _ ↦ {fun _ ↦ a₀}
-  have hprod_eq : treeAxialProduct X₀ = {fun _ ↦ a₀} := by
-    ext t
-    simp only [mem_treeAxialProduct_iff, Set.mem_singleton_iff]
-    constructor
-    · intro ht
-      funext w
-      have hi : (0 : ℕ) < d - r := by omega
-      have hray := ht w ⟨0, hi⟩
-      have h0 := congrFun hray 0
-      simpa [treeRay_apply] using h0
-    · rintro rfl g i
-      funext n; rw [treeRay_apply]
-  have hX₀_mem :
-      X₀ ∈ {X : Fin (d - r) → Set (ℕ → Fin k) | (treeAxialProduct X).Nonempty} := by
-    change (treeAxialProduct X₀).Nonempty
-    rw [hprod_eq]
-    exact Set.singleton_nonempty _
-  have hproj_one : ∀ n : ℕ, projCard (treeBall (d - r) n) (treeAxialProduct X₀) = 1 := by
-    intro n
-    rw [projCard_def, hprod_eq]
-    have heq : admissibleBlocks ({fun _ ↦ a₀} : Set (FreeMonoid (Fin (d - r)) → Fin k))
-        (treeBall (d - r) n) = {fun _ ↦ a₀} := by
-      ext p
-      simp only [mem_admissibleBlocks_iff, Set.mem_singleton_iff]
-      constructor
-      · rintro ⟨t, rfl, rfl⟩; rfl
-      · rintro rfl; exact ⟨fun _ ↦ a₀, rfl, rfl⟩
-    rw [heq, Nat.card_coe_set_eq, Set.ncard_singleton]
-  have hX₀_val : treeEntropy (fullTreeAxialExtension d r X₀) = 0 := by
-    rw [theorem_3_1_part2 hd hr (le_of_lt hlt) X₀ hX₀_mem]
-    simp [hproj_one]
+  obtain ⟨hX₀_mem, hX₀_val⟩ := treeEntropy_fullTreeAxialExtension_singleton_const hd hr hlt a₀
   have hnonneg : ∀ X ∈ {X : Fin (d - r) → Set (ℕ → Fin k) | (treeAxialProduct X).Nonempty},
       0 ≤ treeEntropy (fullTreeAxialExtension d r X) := by
     intro X hX
@@ -483,8 +549,8 @@ theorem theorem_3_2_part1_disproof_nonempty_lt {d r k : ℕ}
     have : (2 : ℝ) ≤ (k : ℝ) := Nat.ofNat_le_cast.mpr hk; linarith)
   exact ne_of_lt (div_pos (mul_pos (mul_pos hr_pos hd1_pos) hlog_pos) (pow_pos hd_pos 2))
 
-/-- **Disproof of Theorem 3.2(1) under nonemptiness alone ($r = d$)** (,
-`banaxialextension.tex` lines 465--466): for $d \ge 2$ and $k \ge 2$, when $r = d$ the full
+/-- **Disproof of Theorem 3.2(1) under nonemptiness alone ($r = d$)**
+(`banaxialextension.tex` lines 465--466): for $d \ge 2$ and $k \ge 2$, when $r = d$ the full
 extension $E^d$ has entropy $\log k$ identically, so the infimum over all nonempty families equals
 $\log k$ and is unequal to $\frac{d(d-1)\log k}{d^2}$. -/
 theorem theorem_3_2_part1_disproof_nonempty_eq {d k : ℕ} (hd : 2 ≤ d) (hk : 2 ≤ k) :
@@ -816,7 +882,7 @@ private theorem isPermutationMatrix_of_projCard_treeBall_one_eq {m k : ℕ}
   have hsum := hcol_sum b
   omega
 
-/-- **Theorem 3.2(3)** (, `banaxialextension.tex` lines 468, 474):
+/-- **Theorem 3.2(3)** (`banaxialextension.tex` lines 468, 474):
 for $d \ge 2$, $1 \le r \le d$, $k \ge 1$, and irreducible binary transition matrices
 $M_1, \dots, M_{d-r} \in \{0, 1\}^{k \times k}$,
 $$h(E^r \times_{i=1}^{d-r} X_{M_i}) = \frac{r \log k}{d}

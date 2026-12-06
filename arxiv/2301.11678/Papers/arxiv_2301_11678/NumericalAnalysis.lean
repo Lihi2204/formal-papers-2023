@@ -38,21 +38,21 @@ Formalization of the mathematical components in Section 6 (`work.tex:889–1020`
 
 ## Main declarations
 
-- `Papers.«arxiv-2301.11678».rosenbrock`, `Papers.«arxiv-2301.11678».rosenbrock_def`,
-  `Papers.«arxiv-2301.11678».contDiff_rosenbrock`,
-  `Papers.«arxiv-2301.11678».rosenbrock_nonneg`,
-  `Papers.«arxiv-2301.11678».rosenbrock_eq_zero_iff`.
-- `Papers.«arxiv-2301.11678».iteratedFDeriv_rosenbrock_one`,
-  `Papers.«arxiv-2301.11678».iteratedFDeriv_rosenbrock_two`,
-  `Papers.«arxiv-2301.11678».iteratedFDeriv_rosenbrock_three`,
-  `Papers.«arxiv-2301.11678».iteratedFDeriv_rosenbrock_three_basis`,
-  `Papers.«arxiv-2301.11678».rosenbrock_thirdDeriv_erratum_v2`.
-- `Papers.«arxiv-2301.11678».abs_cancellation_error_le`,
-  `Papers.«arxiv-2301.11678».abs_sub_perturbed_sub_le`,
-  `Papers.«arxiv-2301.11678».frobNorm_entrywise_diff_sub_le`,
-  `Papers.«arxiv-2301.11678».two_error_terms_secant_bound`,
-  `Papers.«arxiv-2301.11678».stationary_point_cancellation_bound`.
-- `Papers.«arxiv-2301.11678».norm_and_applyVec_orthonormal_mix`.
+- `Papers.arxiv_2301_11678.rosenbrock`, `Papers.arxiv_2301_11678.rosenbrock_def`,
+  `Papers.arxiv_2301_11678.contDiff_rosenbrock`,
+  `Papers.arxiv_2301_11678.rosenbrock_nonneg`,
+  `Papers.arxiv_2301_11678.rosenbrock_eq_zero_iff`.
+- `Papers.arxiv_2301_11678.iteratedFDeriv_rosenbrock_one`,
+  `Papers.arxiv_2301_11678.iteratedFDeriv_rosenbrock_two`,
+  `Papers.arxiv_2301_11678.iteratedFDeriv_rosenbrock_three`,
+  `Papers.arxiv_2301_11678.iteratedFDeriv_rosenbrock_three_basis`,
+  `Papers.arxiv_2301_11678.rosenbrock_thirdDeriv_erratum_v2`.
+- `Papers.arxiv_2301_11678.abs_cancellation_error_le`,
+  `Papers.arxiv_2301_11678.abs_sub_perturbed_sub_le`,
+  `Papers.arxiv_2301_11678.frobNorm_entrywise_diff_sub_le`,
+  `Papers.arxiv_2301_11678.two_error_terms_secant_bound`,
+  `Papers.arxiv_2301_11678.stationary_point_cancellation_bound`.
+- `Papers.arxiv_2301_11678.norm_and_applyVec_orthonormal_mix`.
 
 ## Source correspondence
 

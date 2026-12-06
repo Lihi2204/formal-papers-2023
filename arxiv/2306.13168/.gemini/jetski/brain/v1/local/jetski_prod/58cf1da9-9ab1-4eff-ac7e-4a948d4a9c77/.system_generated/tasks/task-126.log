@@ -1,0 +1,10 @@
+✔ [7354/7362] Built Papers.arxiv_2306_13168.Defs (2.8s)
+✔ [7356/7362] Built Papers.arxiv_2306_13168.SuzukiEstimates (3.4s)
+✔ [7358/7362] Built Papers.arxiv_2306_13168.JordanBanachTrotter (4.4s)
+✔ [7360/7362] Built Papers.arxiv_2306_13168.CStarSuzukiEstimates (7.3s)
+Build completed successfully (7362 jobs).
+duplicate-declarations: checked 4 local modules and 5389 dependency modules; no duplicate declarations.
+axioms: audited 304 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 0 valid PaperLib megatheorem(s).
+axioms-used: ["propext","Classical.choice","Quot.sound"]
+[«arxiv-2306-13168»/Papers_arxiv_2306_13168:default] Axiom audit: 4719 declarations checked; axioms used: [Quot.sound, Classical.choice, propext]
+-- Linting passed for «arxiv-2306-13168»/Papers_arxiv_2306_13168:default.

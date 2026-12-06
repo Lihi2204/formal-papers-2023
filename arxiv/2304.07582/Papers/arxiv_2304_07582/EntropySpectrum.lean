@@ -27,28 +27,28 @@ sum `Multiplicative (ℕ →₀ ZMod 2)` from Raymond's *Shifts of Finite Type o
 
 ## Main declarations
 
-* `Papers.«arxiv-2304.07582».IsAtypical`, `Papers.«arxiv-2304.07582».IsTypical`, and
-  `Papers.«arxiv-2304.07582».IsLocallyTypical`: atypical (infinite torsion), typical, and locally
-  typical groups, together with `Papers.«arxiv-2304.07582».isLocallyTypical_iff_forall_fg`,
-  `Papers.«arxiv-2304.07582».IsLocallyTypical.subgroup`,
-  `Papers.«arxiv-2304.07582».isLocallyTypical_congr`,
-  `Papers.«arxiv-2304.07582».isLocallyTypical_of_isLocallyFinite`,
-  `Papers.«arxiv-2304.07582».isLocallyTypical_of_commGroup`, and concrete witnesses on
+* `Papers.arxiv_2304_07582.IsAtypical`, `Papers.arxiv_2304_07582.IsTypical`, and
+  `Papers.arxiv_2304_07582.IsLocallyTypical`: atypical (infinite torsion), typical, and locally
+  typical groups, together with `Papers.arxiv_2304_07582.isLocallyTypical_iff_forall_fg`,
+  `Papers.arxiv_2304_07582.IsLocallyTypical.subgroup`,
+  `Papers.arxiv_2304_07582.isLocallyTypical_congr`,
+  `Papers.arxiv_2304_07582.isLocallyTypical_of_isLocallyFinite`,
+  `Papers.arxiv_2304_07582.isLocallyTypical_of_commGroup`, and concrete witnesses on
   `Multiplicative (ℕ →₀ ZMod 2)`, `Multiplicative ℤ`, and `Multiplicative (ZMod 2)`.
-* `Papers.«arxiv-2304.07582».ratLogSet` and `Papers.«arxiv-2304.07582».finiteSubgroupLogSet`:
+* `Papers.arxiv_2304_07582.ratLogSet` and `Papers.arxiv_2304_07582.finiteSubgroupLogSet`:
   the rational-logarithm set $\mathbb{Q}^+_{\log} = \{\log n / m : n, m \in \mathbb{N}_{>0}\}$ and
   the finite-subgroup logarithm set
   $\{\log n / |H| : H \le G\text{ finite}, n \in \mathbb{N}_{>0}\}$, with
-  `Papers.«arxiv-2304.07582».finiteSubgroupLogSet_congr` and
-  `Papers.«arxiv-2304.07582».finiteSubgroupLogSet_subset_ratLogSet`.
-* `Papers.«arxiv-2304.07582».isOfFiniteType_of_finite_group`,
-  `Papers.«arxiv-2304.07582».sftEntropySet_eq_finiteSubgroupLogSet`, and
-  `Papers.«arxiv-2304.07582».sftEntropySet_subset_ratLogSet_of_isLocallyFinite`: every subshift on
+  `Papers.arxiv_2304_07582.finiteSubgroupLogSet_congr` and
+  `Papers.arxiv_2304_07582.finiteSubgroupLogSet_subset_ratLogSet`.
+* `Papers.arxiv_2304_07582.isOfFiniteType_of_finite_group`,
+  `Papers.arxiv_2304_07582.sftEntropySet_eq_finiteSubgroupLogSet`, and
+  `Papers.arxiv_2304_07582.sftEntropySet_subset_ratLogSet_of_isLocallyFinite`: every subshift on
   a finite group over a finite discrete inhabited alphabet is of finite type, and for any locally
   finite group `G`, `sftEntropySet G = finiteSubgroupLogSet G ⊆ ratLogSet`.
-* `Papers.«arxiv-2304.07582».isLocallyFinite_multiplicative_finsupp_zmod_two`,
-  `Papers.«arxiv-2304.07582».sftEntropySet_multiplicative_finsupp_zmod_two`, and
-  `Papers.«arxiv-2304.07582».sftEntropySet_multiplicative_finsupp_zmod_two_ssubset_ratLogSet`:
+* `Papers.arxiv_2304_07582.isLocallyFinite_multiplicative_finsupp_zmod_two`,
+  `Papers.arxiv_2304_07582.sftEntropySet_multiplicative_finsupp_zmod_two`, and
+  `Papers.arxiv_2304_07582.sftEntropySet_multiplicative_finsupp_zmod_two_ssubset_ratLogSet`:
   exact SFT entropy spectrum of $\bigoplus_{n \in \mathbb{N}} \mathbb{Z}/2\mathbb{Z}$ and its
   strict inclusion in $\mathbb{Q}^+_{\log}$.
 
@@ -62,7 +62,7 @@ sum `Multiplicative (ℕ →₀ ZMod 2)` from Raymond's *Shifts of Finite Type o
     typical, and locally typical groups): `IsAtypical`, `IsTypical`, `IsLocallyTypical`,
     `isLocallyTypical_iff_forall_fg`, `isLocallyTypical_of_isLocallyFinite`,
     `isLocallyTypical_of_commGroup`, `sftEntropySet_eq_finiteSubgroupLogSet`.
-  - Section 4.2.3 (`\label{LF-sft_ent}`), `\label{ffe_entropies}` (lines 1004--1036):
+  - Section 4.2.3, Lemma 4.16 (lines 1004--1036):
     `ratLogSet`, `finiteSubgroupLogSet`, `finiteSubgroupLogSet_subset_ratLogSet`,
     `isOfFiniteType_of_finite_group`, `sftEntropySet_eq_finiteSubgroupLogSet`,
     `sftEntropySet_subset_ratLogSet_of_isLocallyFinite`,

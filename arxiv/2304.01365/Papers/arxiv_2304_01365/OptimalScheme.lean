@@ -54,7 +54,7 @@ for Theorem 1 and Theorem 7 and joint non-vacuity benchmarks.
     and $(n, s, \ell) = (16, 2, 5)$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2304_01365
 
@@ -213,7 +213,7 @@ def optimalSQGTMatrix (n s c h : ℕ) (T : Thresholds s n) :
 
 theorem isBinaryMatrix_optimalSQGTMatrix (n s c h : ℕ) (T : Thresholds s n) :
     IsBinaryMatrix (optimalSQGTMatrix n s c h T) :=
-  (isBinaryMatrix_generalSketchMatrix _ _ _ _).vcat
+  (isBinaryMatrix_generalSketchMatrix _ _ T _).vcat
     (isBinaryMatrix_generalRefinementMatrix _ _ _)
 
 private theorem lastThreshold_le_burstLen {s n c h : ℕ} (T : Thresholds s n)
@@ -811,5 +811,8 @@ theorem benchmark_colbourn_16_5 :
       Nat.clog 2 ((16 + 5 - 1) / 5) + ((2 * 5 + 2 - 1) / 2 + (Nat.clog 2 16 + 1)) = 12 := by
     decide
   exact ⟨hC, hLB_val ▸ hLB, hRows ▸ minMeasBounded_le_of_solves hC⟩
+
+attribute [nolint defsWithUnderscore] optimalSQGTMatrix singleThresholdSQGTMatrix
+  benchmarkThresholds120 benchmarkThresholds128
 
 end Papers.arxiv_2304_01365

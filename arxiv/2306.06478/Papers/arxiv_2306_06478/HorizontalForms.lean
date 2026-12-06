@@ -76,7 +76,7 @@ See `Papers/arxiv_2306_06478/README.md` (`## Formalization Notes`, §1–§2) an
 `ErrataCounterexamples.lean`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -136,7 +136,7 @@ variable {U X : Type*} [DiffeologicalSpace U]
 
 /-- A real differential `k`-form `θ` on `U` is `α`-horizontal (Definition `VERTEQ`) if it agrees
 on all pairs of plots `h, h' : 𝔼ᵐ → U` satisfying `α ∘ h = α ∘ h'`. -/
-def IsHorizontalForm {k : ℕ} (α : U → X) (θ : RealDifferentialForm k U) : Prop :=
+@[expose] def IsHorizontalForm {k : ℕ} (α : U → X) (θ : RealDifferentialForm k U) : Prop :=
   ∀ {m : ℕ} (h h' : EuclideanSpace ℝ (Fin m) → U) (hh : IsPlot h) (hh' : IsPlot h'),
     α ∘ h = α ∘ h' → θ.evalPlot h hh = θ.evalPlot h' hh'
 
@@ -167,7 +167,7 @@ theorem isHorizontalForm_iff_pullback_euclidean {k : ℕ} {α : U → X}
     congrArg (fun η : RealDifferentialForm k _ ↦ η.evalPlot id isPlot_id) hpb
 
 /-- The `ℝ`-submodule `Ω^k(α) ⊆ Ω^k(U)` of `α`-horizontal differential `k`-forms on `U`. -/
-def horizForms (k : ℕ) (α : U → X) : Submodule ℝ (RealDifferentialForm k U) where
+@[expose] def horizForms (k : ℕ) (α : U → X) : Submodule ℝ (RealDifferentialForm k U) where
   carrier := {θ | IsHorizontalForm α θ}
   zero_mem' _ _ _ _ _ := rfl
   add_mem' h₁ h₂ _ h h' hh hh' heq := by
@@ -204,7 +204,7 @@ theorem extDeriv_mem_horizForms {k : ℕ} {α : U → X} {θ : RealDifferentialF
   simp only [DifferentialForm.extDeriv_evalPlot, hθ h h' hh hh' heq]
 
 /-- The exterior derivative `d : Ω^k(α) →ₗ[ℝ] Ω^{k+1}(α)` on `α`-horizontal forms. -/
-def horizExtDeriv (k : ℕ) (α : U → X) : horizForms k α →ₗ[ℝ] horizForms (k + 1) α :=
+@[expose] def horizExtDeriv (k : ℕ) (α : U → X) : horizForms k α →ₗ[ℝ] horizForms (k + 1) α :=
   LinearMap.codRestrict (horizForms (k + 1) α)
     (DifferentialForm.extDeriv.comp (horizForms k α).subtype)
     fun θ ↦ extDeriv_mem_horizForms θ.2
@@ -234,7 +234,7 @@ theorem castDeg_mem_horizForms {k l : ℕ} (h : k = l) {α : U → X}
   subst h; exact Iff.rfl
 
 /-- Canonical degree transport `Ω^k(α) ≃ₗ[ℝ] Ω^l(α)` along `h : k = l`. -/
-def horizCastDeg {k l : ℕ} (h : k = l) (α : U → X) :
+@[expose] def horizCastDeg {k l : ℕ} (h : k = l) (α : U → X) :
     horizForms k α ≃ₗ[ℝ] horizForms l α :=
   h ▸ LinearEquiv.refl ℝ (horizForms k α)
 
@@ -280,7 +280,7 @@ theorem one_mem_horizForms (α : U → X) : DifferentialForm.one U ∈ horizForm
   fun _ _ _ _ _ ↦ rfl
 
 /-- The unit `α`-horizontal `0`-form `1 ∈ Ω^0(α)`. -/
-def horizOne (α : U → X) : horizForms 0 α :=
+@[expose] def horizOne (α : U → X) : horizForms 0 α :=
   ⟨DifferentialForm.one U, one_mem_horizForms α⟩
 
 /-- Underlying form of `horizOne α` is `DifferentialForm.one U`. -/
@@ -298,7 +298,7 @@ theorem wedge_mem_horizForms {r s : ℕ} {α : U → X}
   rw [hθ h h' hh hh' heq, hτ h h' hh hh' heq]
 
 /-- The exterior product `Ω^r(α) →ₗ[ℝ] Ω^s(α) →ₗ[ℝ] Ω^{r+s}(α)` on `α`-horizontal forms. -/
-def horizWedge (r s : ℕ) (α : U → X) :
+@[expose] def horizWedge (r s : ℕ) (α : U → X) :
     horizForms r α →ₗ[ℝ] horizForms s α →ₗ[ℝ] horizForms (r + s) α where
   toFun θ :=
     LinearMap.codRestrict (horizForms (r + s) α)
@@ -372,7 +372,7 @@ theorem pullback_mem_horizForms {k : ℕ} [DiffeologicalSpace X] {α : U → X} 
   simp only [DifferentialForm.pullback_evalPlot]; exact ω.evalPlot_congr heq
 
 /-- Corestricted pullback `α* : Ω^k(X) →ₗ[ℝ] Ω^k(α)` landing in `α`-horizontal forms. -/
-def horizPullback (k : ℕ) [DiffeologicalSpace X] (α : U → X) (hα : DSmooth α) :
+@[expose] def horizPullback (k : ℕ) [DiffeologicalSpace X] (α : U → X) (hα : DSmooth α) :
     RealDifferentialForm k X →ₗ[ℝ] horizForms k α :=
   LinearMap.codRestrict (horizForms k α) (DifferentialForm.pullback hα)
     (pullback_mem_horizForms hα)
@@ -414,7 +414,7 @@ theorem horizPullback_one [DiffeologicalSpace X] (α : U → X) (hα : DSmooth �
 /-! #### Horizontal closed forms, exact forms, and horizontal De Rham cohomology -/
 
 /-- The submodule of closed `α`-horizontal `k`-forms `ker (horizExtDeriv k α)`. -/
-def horizClosedForms (k : ℕ) (α : U → X) : Submodule ℝ (horizForms k α) :=
+@[expose] def horizClosedForms (k : ℕ) (α : U → X) : Submodule ℝ (horizForms k α) :=
   LinearMap.ker (horizExtDeriv k α)
 
 /-- A horizontal `k`-form is closed iff its horizontal exterior derivative vanishes. -/
@@ -430,7 +430,7 @@ theorem mem_horizClosedForms_iff_coe {k : ℕ} {α : U → X} {θ : horizForms k
 
 /-- The submodule of exact `α`-horizontal `k`-forms: `⊥` in degree `0` and
 `LinearMap.range (horizExtDeriv k α)` in degree `k + 1`. -/
-def horizExactForms : (k : ℕ) → (α : U → X) → Submodule ℝ (horizForms k α)
+@[expose] def horizExactForms : (k : ℕ) → (α : U → X) → Submodule ℝ (horizForms k α)
   | 0, _ => ⊥
   | k + 1, α => LinearMap.range (horizExtDeriv k α)
 
@@ -472,7 +472,7 @@ theorem horizCastDeg_mem_exactForms {k l : ℕ} (h : k = l) {α : U → X} {θ :
   subst h; exact Iff.rfl
 
 /-- The `k`-th horizontal De Rham cohomology `H^k(α) = Z^k(α) / B^k(α)` of `α : U → X`. -/
-def HorizCohomology (k : ℕ) (α : U → X) : Type _ :=
+@[expose] def HorizCohomology (k : ℕ) (α : U → X) : Type _ :=
   horizClosedForms k α ⧸ (horizExactForms k α).comap (horizClosedForms k α).subtype
 
 /-- Additive commutative group structure on `HorizCohomology k α`. -/
@@ -490,7 +490,7 @@ instance instModuleHorizCohomology (k : ℕ) (α : U → X) :
       (horizExactForms k α).comap (horizClosedForms k α).subtype))
 
 /-- Quotient projection sending a closed `α`-horizontal `k`-form to its class in `H^k(α)`. -/
-def horizCohomMk (k : ℕ) (α : U → X) : horizClosedForms k α →ₗ[ℝ] HorizCohomology k α :=
+@[expose] def horizCohomMk (k : ℕ) (α : U → X) : horizClosedForms k α →ₗ[ℝ] HorizCohomology k α :=
   Submodule.mkQ ((horizExactForms k α).comap (horizClosedForms k α).subtype)
 
 /-- Every horizontal cohomology class is represented by a closed horizontal form. -/
@@ -511,7 +511,7 @@ theorem horizCohomMk_eq_mk_iff {k : ℕ} {α : U → X} {θ₁ θ₂ : horizClos
   rw [← sub_eq_zero, ← map_sub, horizCohomMk_eq_zero_iff, Submodule.coe_sub]
 
 /-- Canonical degree transport `H^k(α) ≃ₗ[ℝ] H^l(α)` along `h : k = l`. -/
-def horizCohomCastDeg {k l : ℕ} (h : k = l) (α : U → X) :
+@[expose] def horizCohomCastDeg {k l : ℕ} (h : k = l) (α : U → X) :
     HorizCohomology k α ≃ₗ[ℝ] HorizCohomology l α :=
   h ▸ LinearEquiv.refl ℝ (HorizCohomology k α)
 
@@ -541,7 +541,7 @@ theorem horizCohomCastDeg_trans {k l m : ℕ} (h₁ : k = l) (h₂ : l = m) (α 
   subst h₁ h₂; rfl
 
 /-- Induced map `α* : H^k(X) →ₗ[ℝ] H^k(α)` in horizontal cohomology for a smooth map `α : U → X`. -/
-def horizPullbackCohom (k : ℕ) [DiffeologicalSpace X] (α : U → X) (hα : DSmooth α) :
+@[expose] def horizPullbackCohom (k : ℕ) [DiffeologicalSpace X] (α : U → X) (hα : DSmooth α) :
     RealDeRhamCohomology k X →ₗ[ℝ] HorizCohomology k α :=
   Submodule.mapQ
     ((DifferentialForm.exactForms k X ℝ).comap (DifferentialForm.closedForms k X ℝ).subtype)
@@ -572,7 +572,7 @@ theorem horizPullbackCohom_mk (k : ℕ) [DiffeologicalSpace X] (α : U → X) (h
   rfl
 
 /-- Canonical map `H^k(α) →ₗ[ℝ] H^k(U)` induced by the inclusion `Ω^k(α) ↪ Ω^k(U)`. -/
-def horizToFullCohom (k : ℕ) (α : U → X) :
+@[expose] def horizToFullCohom (k : ℕ) (α : U → X) :
     HorizCohomology k α →ₗ[ℝ] RealDeRhamCohomology k U :=
   Submodule.mapQ
     ((horizExactForms k α).comap (horizClosedForms k α).subtype)
@@ -613,7 +613,7 @@ theorem horizForms_eq_top_of_injective {k : ℕ} {α : U → X} (hα : Function.
   eq_top_iff.mpr fun θ _ _ _ _ _ _ heq ↦ θ.evalPlot_congr (funext fun z ↦ hα (congrFun heq z))
 
 /-- When `α : U → X` is injective, the inclusion `Ω^k(α) ↪ Ω^k(U)` is an `ℝ`-linear equivalence. -/
-def horizFormsEquivOfInjective (k : ℕ) {α : U → X} (hα : Function.Injective α) :
+@[expose] def horizFormsEquivOfInjective (k : ℕ) {α : U → X} (hα : Function.Injective α) :
     horizForms k α ≃ₗ[ℝ] RealDifferentialForm k U where
   toFun θ := θ.1
   invFun θ := ⟨θ, fun _ _ _ _ heq ↦ θ.evalPlot_congr (funext fun z ↦ hα (congrFun heq z))⟩
@@ -636,7 +636,7 @@ theorem horizFormsEquivOfInjective_symm_coe (k : ℕ) {α : U → X} (hα : Func
 
 /-- When `α : U → X` is injective, `horizToFullCohom k α : H^k(α) ≃ₗ[ℝ] H^k(U)` is an
 isomorphism. -/
-def horizCohomEquivOfInjective (k : ℕ) {α : U → X} (hα : Function.Injective α) :
+@[expose] def horizCohomEquivOfInjective (k : ℕ) {α : U → X} (hα : Function.Injective α) :
     HorizCohomology k α ≃ₗ[ℝ] RealDeRhamCohomology k U :=
   LinearEquiv.ofLinearMap
     (horizToFullCohom k α)
@@ -680,7 +680,7 @@ theorem pullback_mem_horizForms_comp {k : ℕ} {Y Z : Type*} [DiffeologicalSpace
 
 /-- Bundled pullback linear map `f* : Ω^k(g) →ₗ[ℝ] Ω^k(h)` whenever `g ∘ f = h` and `f` is
 smooth (Lemma `EASY`). -/
-def horizPullbackComp (k : ℕ) {Y Z : Type*} [DiffeologicalSpace Y]
+@[expose] def horizPullbackComp (k : ℕ) {Y Z : Type*} [DiffeologicalSpace Y]
     {f : U → Y} {g : Y → Z} {h : U → Z} (hf : DSmooth f) (hcomp : g ∘ f = h) :
     horizForms k g →ₗ[ℝ] horizForms k h :=
   LinearMap.codRestrict (horizForms k h)
@@ -712,7 +712,7 @@ theorem horizPullbackComp_wedge {r s : ℕ} {Y Z : Type*} [DiffeologicalSpace Y]
   Subtype.ext (DifferentialForm.pullback_wedge hf θ.1 τ.1)
 
 /-- Induced pullback `H^k(g) →ₗ[ℝ] H^k(h)` in horizontal cohomology for `g ∘ f = h`. -/
-def horizPullbackCompCohom (k : ℕ) {Y Z : Type*} [DiffeologicalSpace Y]
+@[expose] def horizPullbackCompCohom (k : ℕ) {Y Z : Type*} [DiffeologicalSpace Y]
     {f : U → Y} {g : Y → Z} {h : U → Z} (hf : DSmooth f) (hcomp : g ∘ f = h) :
     HorizCohomology k g →ₗ[ℝ] HorizCohomology k h :=
   Submodule.mapQ
@@ -810,7 +810,7 @@ theorem horizPullback_bijective_of_isSubduction {k : ℕ} {π : U → X} (hπ : 
 
 /-- **Corollary `ISOM` (`main.tex:408`, differential forms)**: for a subduction `π : U → X`,
 `π*` yields an `ℝ`-linear isomorphism `Ω^k(X) ≃ₗ[ℝ] Ω^k(π)`. -/
-def subductionHorizLinearEquiv (k : ℕ) {π : U → X} (hπ : IsSubduction π) :
+@[expose] def subductionHorizLinearEquiv (k : ℕ) {π : U → X} (hπ : IsSubduction π) :
     RealDifferentialForm k X ≃ₗ[ℝ] horizForms k π :=
   LinearEquiv.ofBijective (horizPullback k π hπ.dSmooth)
     (horizPullback_bijective_of_isSubduction hπ)
@@ -857,7 +857,7 @@ theorem subductionHorizLinearEquiv_symm_wedge {r s : ℕ} {π : U → X} (hπ : 
 
 /-- **Corollary `ISOM` (`main.tex:408`, cohomology)**: for any subduction `π : U → X`,
 `horizPullbackCohom k π hπ.dSmooth` is an `ℝ`-linear isomorphism `H^k(X) ≃ₗ[ℝ] H^k(π)`. -/
-def subductionHorizCohomEquiv (k : ℕ) {π : U → X} (hπ : IsSubduction π) :
+@[expose] def subductionHorizCohomEquiv (k : ℕ) {π : U → X} (hπ : IsSubduction π) :
     RealDeRhamCohomology k X ≃ₗ[ℝ] HorizCohomology k π :=
   LinearEquiv.ofLinearMap
     (horizPullbackCohom k π hπ.dSmooth)
@@ -1133,7 +1133,7 @@ end
 
 end
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -1228,21 +1228,60 @@ theorem existsUnique_of_isGeneratingFamily_pullback {k : ℕ} {ι : Type*}
     (fun i j _ ↦ hcompat i j)
 
 /-- Unconditional generating-family form isomorphism `Ω^k(X) ≃ₗ[ℝ] Ω^k(multiJoinMap α)`. -/
-def generatingFamilyHorizFormEquiv (k : ℕ) {ι : Type*} (α : ι → OpenPlot X)
+@[expose] def generatingFamilyHorizFormEquiv (k : ℕ) {ι : Type*} (α : ι → OpenPlot X)
     (hgen : IsGeneratingFamily α) :
     RealDifferentialForm k X ≃ₗ[ℝ] horizForms k (multiJoinMap fun i ↦ (α i).toFun) :=
   subductionHorizLinearEquiv k (isSubduction_multiJoinMap_of_isGeneratingFamily α hgen)
 
 /-- Unconditional generating-family cohomology isomorphism
 `H^k(X) ≃ₗ[ℝ] H^k(multiJoinMap α)` (repaired Theorem `GENER-COHOM`, `main.tex:508`). -/
-def generatingFamilyHorizCohomEquiv (k : ℕ) {ι : Type*} (α : ι → OpenPlot X)
+@[expose] def generatingFamilyHorizCohomEquiv (k : ℕ) {ι : Type*} (α : ι → OpenPlot X)
     (hgen : IsGeneratingFamily α) :
     RealDeRhamCohomology k X ≃ₗ[ℝ] HorizCohomology k (multiJoinMap fun i ↦ (α i).toFun) :=
   subductionHorizCohomEquiv k (isSubduction_multiJoinMap_of_isGeneratingFamily α hgen)
 
+/-- If both maps `α : U → X` and `β : V → X` are injective, then `joinMap α β` is injective. -/
+theorem joinMap_injective {U V X : Type*} {α : U → X} {β : V → X}
+    (hα : Function.Injective α) (hβ : Function.Injective β) :
+    Function.Injective (joinMap α β) := by
+  intro q₁ q₂ h
+  refine Quotient.inductionOn₂ q₁ q₂ (fun s₁ s₂ (h :
+      joinMap α β (joinProj α β s₁) = joinMap α β (joinProj α β s₂)) ↦ ?_) h
+  cases s₁ with
+  | inl u₁ =>
+    cases s₂ with
+    | inl u₂ => exact congrArg (joinInl α β) (hα h)
+    | inr v₂ => exact joinInl_eq_joinInr h
+  | inr v₁ =>
+    cases s₂ with
+    | inl u₂ => exact (joinInl_eq_joinInr (α := α) (β := β) h.symm).symm
+    | inr v₂ => exact congrArg (joinInr α β) (hβ h)
+
+/-- If each map `α i` is injective, then `multiJoinMap α` is injective (repaired Lemma 9.4). -/
+theorem multiJoinMap_injective {ι : Type*} {U : ι → Type*} {X : Type*} {α : ∀ i, U i → X}
+    (hinj : ∀ i, Function.Injective (α i)) :
+    Function.Injective (multiJoinMap α) := by
+  intro q₁ q₂ h
+  refine Quotient.inductionOn₂ q₁ q₂ (fun s₁ s₂ (h :
+      multiJoinMap α (multiJoinProj α s₁) = multiJoinMap α (multiJoinProj α s₂)) ↦ ?_) h
+  rcases s₁ with ⟨i, u⟩
+  rcases s₂ with ⟨j, v⟩
+  by_cases hij : i = j
+  · subst hij
+    exact congrArg (multiJoinIn α i) (hinj i h)
+  · exact multiJoinIn_eq hij h
+
+/-- If each map `α i` in a finite family is injective, then `iterJoinMap α` is injective. -/
+theorem iterJoinMap_injective {X : Type*} :
+    ∀ {n : ℕ} {U : Fin (n + 1) → Type*} {α : ∀ i, U i → X},
+      (∀ i, Function.Injective (α i)) → Function.Injective (iterJoinMap α)
+  | 0, _, _, hinj => hinj 0
+  | _ + 1, _, _, hinj =>
+      joinMap_injective (iterJoinMap_injective fun i ↦ hinj i.castSucc) (hinj (Fin.last _))
+
 /-- **Repaired Theorem `GENER-COHOM` (`main.tex:508`)**: when `multiJoinMap α` is injective,
 `H^k(X) ≃ₗ[ℝ] H^k(MultiJoin α)`. -/
-def generatingFamilyCohomEquivOfInjective (k : ℕ) {ι : Type*} (α : ι → OpenPlot X)
+@[expose] def generatingFamilyCohomEquivOfInjective (k : ℕ) {ι : Type*} (α : ι → OpenPlot X)
     (hgen : IsGeneratingFamily α)
     (hinj : Function.Injective (multiJoinMap fun i ↦ (α i).toFun)) :
     RealDeRhamCohomology k X ≃ₗ[ℝ] RealDeRhamCohomology k (MultiJoin fun i ↦ (α i).toFun) :=
@@ -1262,13 +1301,14 @@ theorem generatingFamilyCohomEquivOfInjective_apply (k : ℕ) {ι : Type*} (α :
       (isSubduction_multiJoinMap_of_isGeneratingFamily α hgen).dSmooth)) c
 
 /-- Finite iterated-join horizontal cohomology isomorphism `H^k(X) ≃ₗ[ℝ] H^k(iterJoinMap α)`. -/
-def generatingFamilyIterHorizCohomEquiv (k : ℕ) {n : ℕ} (α : Fin (n + 1) → OpenPlot X)
+@[expose] def generatingFamilyIterHorizCohomEquiv (k : ℕ) {n : ℕ} (α : Fin (n + 1) → OpenPlot X)
     (hgen : IsGeneratingFamily α) :
     RealDeRhamCohomology k X ≃ₗ[ℝ] HorizCohomology k (iterJoinMap fun i ↦ (α i).toFun) :=
   subductionHorizCohomEquiv k (isSubduction_iterJoinMap_of_isGeneratingFamily α hgen)
 
 /-- Finite iterated-join cohomology isomorphism `H^k(X) ≃ₗ[ℝ] H^k(IterJoin α)` when
 `iterJoinMap α` is injective. -/
+@[expose]
 def generatingFamilyIterCohomEquivOfInjective (k : ℕ) {n : ℕ} (α : Fin (n + 1) → OpenPlot X)
     (hgen : IsGeneratingFamily α)
     (hinj : Function.Injective (iterJoinMap fun i ↦ (α i).toFun)) :
@@ -1298,7 +1338,7 @@ variable {U V X : Type*} [DiffeologicalSpace U] [DiffeologicalSpace V]
 
 /-- First morphism `J : Ω^k(α * β) →ₗ[ℝ] Ω^k(α) × Ω^k(β)` in the horizontal Mayer-Vietoris
 sequence (`main.tex:562`), defined by `ρ ↦ (joinInl* ρ, joinInr* ρ)`. -/
-def mvJ (k : ℕ) (α : U → X) (β : V → X) :
+@[expose] def mvJ (k : ℕ) (α : U → X) (β : V → X) :
     horizForms k (joinMap α β) →ₗ[ℝ] horizForms k α × horizForms k β :=
   LinearMap.prod
     (horizPullbackComp k dSmooth_joinInl joinMap_comp_joinInl)
@@ -1318,7 +1358,7 @@ theorem mvJ_apply_snd_coe (k : ℕ) (α : U → X) (β : V → X) (ρ : horizFor
 
 /-- Second morphism `Π : Ω^k(α) × Ω^k(β) →ₗ[ℝ] Ω^k(p_X)` in the horizontal Mayer-Vietoris
 sequence (`main.tex:562`), defined by `(θ, τ) ↦ pbFst* θ - pbSnd* τ`. -/
-def mvPi (k : ℕ) (α : U → X) (β : V → X) :
+@[expose] def mvPi (k : ℕ) (α : U → X) (β : V → X) :
     horizForms k α × horizForms k β →ₗ[ℝ] horizForms k (pbMap α β) :=
   (horizPullbackComp k (dSmooth_pbFst (α := α) (β := β)) pbMap_eq_left.symm).comp
       (LinearMap.fst ℝ (horizForms k α) (horizForms k β)) -
@@ -1430,7 +1470,7 @@ theorem mv_exact (k : ℕ) (α : U → X) (β : V → X) :
 
 /-- The Mayer-Vietoris surjectivity property for a pair of maps `α : U → X` and `β : V → X`: the
 difference map `mvPi k α β : Ω^k(α) × Ω^k(β) →ₗ[ℝ] Ω^k(p_X)` is surjective in every degree `k`. -/
-def HasMayerVietorisSurj (α : U → X) (β : V → X) : Prop :=
+@[expose] def HasMayerVietorisSurj (α : U → X) (β : V → X) : Prop :=
   ∀ k : ℕ, Function.Surjective (mvPi k α β)
 
 end MayerVietoris

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xian Wu Lvzhou Li, "Asymptotically optimal
-   synthesis of reversible circuits", arXiv:2302.06074, https://arxiv.org/abs/2302.06074, DOI:
+   synthesis of reversible circuits", arXiv:2302.06074v1, https://arxiv.org/abs/2302.06074, DOI:
    https://doi.org/10.1016/j.ic.2024.105235. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,27 +22,25 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Asymptotically Optimal Reversible Circuit Synthesis (Theorems 1 and 2)
+# Asymptotically Optimal Reversible Circuit Synthesis (Theorems 1 and 11)
 
-This module formalizes Section 3 of arXiv:2302.06074 ("Asymptotically optimal synthesis of
+This module formalizes Section 3 of arXiv:2302.06074v1 ("Asymptotically optimal synthesis of
 reversible circuits" by Xian Wu Lvzhou Li): the target-state encoding `P_{map}`, the iterative
-main-swap reduction (**Theorem 2**), the main asymptotically optimal
-`O(2^n n / log n)` zero-ancilla synthesis theorem (**Theorem 1**, `\label{maintheorem}` /
-`\label{main-theorem}`), and the worked `n = 8, m = 2` example (`main.tex:481-640`).
+main-swap reduction (**Theorem 11**), the main asymptotically optimal `O(2^n n / log n)`
+zero-ancilla synthesis theorem (**Theorem 1**), and the worked `n = 8, m = 2` example
+(`main.tex:481-640`).
 
 ## Main definitions
 
 * `Papers.arxiv_2302_06074.yVec`: the target basis states `|y_j⟩ = |1 0 … 0⟩_{n-m} |j⟩_m`
-  (`0 ≤ j < 2^m`, `main.tex:430-432`).
+  (`0 ≤ j < 2^m`, `main.tex:434`).
 
 ## Main results
 
 * `Papers.arxiv_2302_06074.construct_Pmap_circuit`: constructs `P_{map}` mapping `e_j ↦ y_j`
   (`0 ≤ j < 2^m`) in `O(2^m m)` gates over `mainCoreGateLibrary` (`main.tex:472`).
-* `Papers.arxiv_2302_06074.main_swap_reduction`: **Theorem 2** (`\label{mainswap}`,
-  `main.tex:419-478`).
-* `Papers.arxiv_2302_06074.optimal_reversible_synthesis`: **Theorem 1** (`\label{maintheorem}`,
-  `main.tex:73-77, 644-650`).
+* `Papers.arxiv_2302_06074.main_swap_reduction`: **Theorem 11** (`main.tex:418-478`).
+* `Papers.arxiv_2302_06074.optimal_reversible_synthesis`: **Theorem 1** (`main.tex:89-92, 644-650`).
 * `Papers.arxiv_2302_06074.optimal_reversible_synthesis_le_one`: exact synthesis companion for
   `n ≤ 1` qubits.
 * `Papers.arxiv_2302_06074.worked_example_n8`: verification of the `n = 8, m = 2` example
@@ -57,9 +55,10 @@ public section
 
 /-! ### Target states `y_j` and binary encoding helpers -/
 
-/-- Target basis state `|y_j⟩ = |1 0 … 0⟩_{n-m} |j⟩_m` (`0 ≤ j < 2^m`, `main.tex:430-432`), with
+/-- Target basis state `|y_j⟩ = |1 0 … 0⟩_{n-m} |j⟩_m` (`0 ≤ j < 2^m`, `main.tex:434`), with
 `1` on wire `0`, `0` on wires `1, …, n - m - 1`, and the `m`-bit binary expansion of `j` (MSB on
 wire `n - m`, LSB on wire `n - 1`) on the last `m` wires. -/
+@[nolint defsWithUnderscore]
 def yVec (n m j : ℕ) : Fin n → Bool :=
   fun s ↦
     if s.val = 0 then true
@@ -639,7 +638,7 @@ private lemma swap_reduce_changedSet {n : ℕ} (f : Equiv.Perm (Fin n → Bool))
           exact hp1
   exact hrec (changedSet f).card f le_rfl
 
-/-! ### Main Swap Iteration and Theorem 2 (`\label{mainswap}`, `main.tex:419-478`) -/
+/-! ### Main Swap Iteration and Theorem 11 (`main.tex:418-478`) -/
 
 private lemma main_swap_step :
     ∃ Cstep : ℝ, 0 < Cstep ∧ ∀ (n : ℕ), 8 ≤ n →
@@ -884,7 +883,7 @@ private lemma main_swap_step :
   push_cast
   linarith
 
-/-- **Theorem 2 (`\label{mainswap}`, `main.tex:419-478`)**: there exists a universal constant
+/-- **Theorem 11 (`main.tex:418-478`)**: there exists a universal constant
 `C > 0` such that for all `n ≥ 2` and every `n`-bit reversible function `f`, there exists an
 `n`-qubit circuit over `mainGateLibrary n` of length at most `C * (2^n * n / Real.log n)`
 computing a permutation `pQ` with `|S_{pQ * f}| ≤ 2^{n/2 - 1}`. -/
@@ -1010,9 +1009,9 @@ theorem main_swap_reduction :
       have hnn : (0 : ℝ) ≤ (2 : ℝ) ^ n * (n : ℝ) := by positivity
       nlinarith
 
-/-! ### Theorem 1 (`\label{maintheorem}`, `main.tex:73-77, 644-650`) -/
+/-! ### Theorem 1 (`main.tex:89-92, 644-650`) -/
 
-/-- **Theorem 1 (`\label{maintheorem}` / `\label{main-theorem}`, `main.tex:73-77, 644-650`)**:
+/-- **Theorem 1 (`main.tex:89-92, 644-650`)**:
 there exists a universal constant `C > 0` such that for all `n ≥ 2`, every `n`-bit reversible
 function `f` can be exactly synthesized (with zero ancillary bits) over `mainGateLibrary n` using
 at most `C * (2^n * n / Real.log n)` elementary gates. -/
@@ -1123,6 +1122,7 @@ theorem optimal_reversible_synthesis_le_one {n : ℕ} (hn : n ≤ 1)
 /-! ### Worked `n = 8, m = 2` Example (`main.tex:481-640`) -/
 
 /-- Big-endian `8`-bit binary encoding of a natural number `k` (`main.tex:494-504`). -/
+@[nolint defsWithUnderscore]
 def natToBits8 (k : ℕ) : Fin 8 → Bool :=
   fun s ↦ Nat.testBit k (7 - s.val)
 
@@ -1163,6 +1163,7 @@ private def exampleInvNat (k : ℕ) : ℕ :=
 
 /-- The `8`-bit reversible function from the worked example (`main.tex:481-490`):
 `f(0) = 0`, `f(254) = 1`, `f(255) = 2`, and `f(x) = x + 2` otherwise. -/
+@[nolint defsWithUnderscore]
 def workedExamplePerm : Equiv.Perm (Fin 8 → Bool) where
   toFun x := natToBits8 (exampleFunNat (bits8ToNat x))
   invFun x := natToBits8 (exampleInvNat (bits8ToNat x))

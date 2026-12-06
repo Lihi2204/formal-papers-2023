@@ -47,17 +47,17 @@ classical Krawtchouk polynomials, and intended-domain degree-$2$ joint satisfiab
 ## Source correspondence
 
 Source file: `main.tex` (`arXiv:2306.05371v1`), Section 5:
-* Boundary $n = N - \gamma \in \mathbb{N}$ and `\eqref{AKP_4F3_3}` (lines 580–590): continuity in
+* Boundary $n = N - \gamma \in \mathbb{N}$ and `(5.6)` (lines 580–590): continuity in
   $N$ and $(M - k)$-truncated ${}_3F_2(1)$ formula.
-* `\eqref{gen_AKP_2}` and classical Krawtchouk specialization (lines 592–609, where line 602 writes
+* `(5.8)` and classical Krawtchouk specialization (lines 592–609, where line 602 writes
   `${}_3F_2` with parameters `1, -x` and `-N` for Gauss's `${}_2F_1` citing Koekoek–Swarttouw
   `(1.10.13)`): Taylor partial-sum generating functions.
 
 ## Formalization notes
 
-* **Boundary formula `\eqref{AKP_4F3_3}` (lines 580–590, `arXiv:2306.05371v1`)**: At
+* **Boundary formula `(5.6)` (lines 580–590, `arXiv:2306.05371v1`)**: At
   $n = N - \gamma = M \in \mathbb{N}$, cancelling $(k - M)_j$ against $(\gamma - N + k)_j =
-  (k - M)_j$ in `\eqref{AKP_4F3_2}` is valid for $0 \le j \le M - k$, whereas both vanish for
+  (k - M)_j$ in `(5.4)` is valid for $0 \le j \le M - k$, whereas both vanish for
   $j > M - k$ while $(-M - 1)_j \ne 0$ up to $j = M + 1$. At $p = 1/2$, $N = 2$, $\gamma = 1$,
   $M = 1$, and $x = 0$, $\mathscr{K}_1(0; 1/2, 2, 1) = 2$ whereas the untruncated ${}_3F_2(1)$
   formula evaluates to $1$ (`assocKrawtchoukPoly_boundary_untruncated3F2_counterexample`).

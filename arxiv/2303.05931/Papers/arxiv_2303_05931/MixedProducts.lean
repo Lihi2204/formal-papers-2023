@@ -18,7 +18,7 @@ public import Papers.arxiv_2303_05931.MixedProductsUpper
 
 This module establishes the twin-excess lower bounds via quotient pigeonhole on `validMixedCodes`
 and combines them with `MixedProductsUpper` to prove the sharp repaired form of Corollary 3.2
-(`\label{isomorphismqwen}`):
+(`main.tex:539-579`):
 - When `2 ≤ n` (in particular for all `n ≥ 4`) and `m, k ∉ {1, 2, 3}`,
   `dim_M(PIS(R)) = |A(R)^*| - 3 ^ (n + m) * 2 ^ k + 2 * m + k + 1`.
 - When `n = 0`, `m, k ∉ {1, 2, 3}`, and `(m, k) ≠ (0, 0)`,
@@ -973,7 +973,7 @@ theorem metricDim_mixedRing_ge_zero {m k : ℕ} (hmk : 1 ≤ m + k)
 
 end LowerBounds
 
-/-! ### Repaired Corollary 3.2 (`\label{isomorphismqwen}`) -/
+/-! ### Repaired Corollary 3.2 (`main.tex:539-579`) -/
 
 section Corollary32
 
@@ -982,7 +982,7 @@ private lemma eq_zero_or_four_le_of_notMem {x : ℕ} (hx : x ∉ ({1, 2, 3} : Fi
   simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hx
   omega
 
-/-- **Repaired Corollary 3.2 (positive `S₁`-block, `2 ≤ n`)** (`\label{isomorphismqwen}`):
+/-- **Repaired Corollary 3.2 (positive `S₁`-block, `2 ≤ n`)** (`main.tex:539-579`):
 If `R ≃+* S₁ × S₂ × S₃` with `S₁ ≃+* ∀ i : Fin n, R₁ i` (`2 ≤ n`, in particular for all
 `n ≥ 4`), `S₂ ≃+* ∀ j : Fin m, R₂ j`, and `S₃ ≃+* ∀ t : Fin k, F t`, where `m, k ∉ {1, 2, 3}`,
 each `R₁ i` is an Artinian local PIR with `|A(R₁ i)^*| ≥ 2`, each `R₂ j` is a local ring with
@@ -1020,7 +1020,7 @@ theorem corollary_3_2_repaired_pos
     Nat.mul_pos (Nat.pos_of_ne_zero (by positivity)) (Nat.pos_of_ne_zero (by positivity))
   omega
 
-/-- **Repaired Corollary 3.2 (empty `S₁`-block, `n = 0`)** (`\label{isomorphismqwen}`):
+/-- **Repaired Corollary 3.2 (empty `S₁`-block, `n = 0`)** (`main.tex:539-579`):
 When `n = 0`, `m, k ∉ {1, 2, 3}`, and `(m, k) ≠ (0, 0)`, the printed integer formula
 `|A(R)^*| - 3 ^ (n + m) * 2 ^ k + 2 * m + k + 2` holds and simplifies to `2 * m + k`. -/
 theorem corollary_3_2_repaired_zero
@@ -1073,7 +1073,7 @@ theorem corollary_3_2_repaired_zero
   push_cast
   ring
 
-/-- **Unified Repaired Corollary 3.2** (`\label{isomorphismqwen}`):
+/-- **Unified Repaired Corollary 3.2** (`main.tex:539-579`):
 For all `n, m, k ∉ {1, 2, 3}` with `(n, m, k) ≠ (0, 0, 0)`,
 `dim_M(PIS(R)) = |A(R)^*| - 3 ^ (n + m) * 2 ^ k + 2 * m + k + (if n = 0 then 2 else 1)` in `ℤ`. -/
 theorem corollary_3_2_repaired

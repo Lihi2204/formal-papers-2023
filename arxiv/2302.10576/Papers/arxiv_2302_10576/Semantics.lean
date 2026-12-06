@@ -1125,6 +1125,7 @@ public theorem evalDenot_call (env : DefEnv) (name : FilterName) (args : List Fi
     (c : Ctx) (u : Val) :
     evalDenot env (.call name args) c (.ok u) =
       evalDenot env (d.body.substParams d.params args) c (.ok u) := by
+  rcases d with ⟨params, body⟩
   unfold evalDenot
   rw [← LazyStream.ωSup_shift]
   exact LazyStream.ωSup_congr fun n ↦ by

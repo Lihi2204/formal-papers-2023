@@ -64,7 +64,7 @@ a concrete asymmetric non-convex witness in `EuclideanSpace ℂ (Fin 3)`.
     `mainsec_circle`; disproved without boundedness by `mainsec_counterexample_unbounded`.
 -/
 
-@[expose] public section
+public section
 
 open scoped Pointwise
 
@@ -79,13 +79,13 @@ def ellipsoidBall (n : ℕ) : Set (EuclideanSpace ℂ (Fin n)) :=
   {x | ‖x‖ ≤ 1}
 
 lemma ellipsoidBall_def (n : ℕ) :
-    ellipsoidBall n = {x : EuclideanSpace ℂ (Fin n) | ‖x‖ ≤ 1} :=
+    ellipsoidBall n = {x : EuclideanSpace ℂ (Fin n) | ‖x‖ ≤ 1} := by
   rfl
 
 @[simp, grind =]
 theorem mem_ellipsoidBall_iff {n : ℕ} {x : EuclideanSpace ℂ (Fin n)} :
-    x ∈ ellipsoidBall n ↔ ‖x‖ ≤ 1 :=
-  Iff.rfl
+    x ∈ ellipsoidBall n ↔ ‖x‖ ≤ 1 := by
+  rfl
 
 private lemma ellipsoidBall_eq_closedBall (n : ℕ) :
     ellipsoidBall n = Metric.closedBall (0 : EuclideanSpace ℂ (Fin n)) 1 := by
@@ -100,7 +100,7 @@ def ellipsoidStretched (n : ℕ) : Set (EuclideanSpace ℂ (Fin n)) :=
 lemma ellipsoidStretched_def (n : ℕ) :
     ellipsoidStretched n =
       {x : EuclideanSpace ℂ (Fin n) |
-        ‖x‖ ^ 2 + (if h : 0 < n then 3 * ‖x ⟨0, h⟩‖ ^ 2 else 0) ≤ 4} :=
+        ‖x‖ ^ 2 + (if h : 0 < n then 3 * ‖x ⟨0, h⟩‖ ^ 2 else 0) ≤ 4} := by
   rfl
 
 @[simp, grind =]
@@ -359,7 +359,7 @@ noncomputable def erratumRawVec (i : ℕ) : EuclideanSpace ℂ (Fin 3) :=
   (WithLp.equiv 2 (Fin 3 → ℂ)).symm fun k ↦ ((i : ℂ) + 1)⁻¹ ^ (k : ℕ)
 
 lemma erratumRawVec_def (i : ℕ) :
-    erratumRawVec i = (WithLp.equiv 2 (Fin 3 → ℂ)).symm fun k ↦ ((i : ℂ) + 1)⁻¹ ^ (k : ℕ) :=
+    erratumRawVec i = (WithLp.equiv 2 (Fin 3 → ℂ)).symm fun k ↦ ((i : ℂ) + 1)⁻¹ ^ (k : ℕ) := by
   rfl
 
 private lemma erratumRawVec_apply (i : ℕ) (k : Fin 3) :
@@ -376,7 +376,7 @@ noncomputable def erratumVec (i : ℕ) : EuclideanSpace ℂ (Fin 3) :=
   (‖erratumRawVec i‖⁻¹ : ℂ) • erratumRawVec i
 
 lemma erratumVec_def (i : ℕ) :
-    erratumVec i = (‖erratumRawVec i‖⁻¹ : ℂ) • erratumRawVec i :=
+    erratumVec i = (‖erratumRawVec i‖⁻¹ : ℂ) • erratumRawVec i := by
   rfl
 
 /-- Every direction vector `erratumVec i` has norm `1`. -/
@@ -395,7 +395,7 @@ private lemma erratumVec_ne_zero (i : ℕ) : erratumVec i ≠ 0 := by
 noncomputable def erratumPrime (i : ℕ) : ℕ :=
   Nat.nth Nat.Prime (2 * i + 3)
 
-lemma erratumPrime_def (i : ℕ) : erratumPrime i = Nat.nth Nat.Prime (2 * i + 3) :=
+lemma erratumPrime_def (i : ℕ) : erratumPrime i = Nat.nth Nat.Prime (2 * i + 3) := by
   rfl
 
 /-- Each `erratumPrime i` is prime. -/
@@ -427,14 +427,14 @@ private lemma coprime_erratumPrime {i j : ℕ} (hij : i ≠ j) :
 noncomputable def erratumBaseExp (i : ℕ) : ℤ :=
   (erratumPrime i : ℤ) / 2
 
-lemma erratumBaseExp_def (i : ℕ) : erratumBaseExp i = (erratumPrime i : ℤ) / 2 :=
+lemma erratumBaseExp_def (i : ℕ) : erratumBaseExp i = (erratumPrime i : ℤ) / 2 := by
   rfl
 
 /-- Shift exponent `aᵢ` (`0` for `i = 0`, `1` for `i ≥ 1`) for the second unbounded set. -/
 def erratumShift (i : ℕ) : ℤ :=
   if i = 0 then 0 else 1
 
-lemma erratumShift_def (i : ℕ) : erratumShift i = if i = 0 then 0 else 1 :=
+lemma erratumShift_def (i : ℕ) : erratumShift i = if i = 0 then 0 else 1 := by
   rfl
 
 /-- First closed unbounded set of the Vandermonde-prime counterexample. -/
@@ -444,7 +444,7 @@ noncomputable def erratumSectionsSet₁ : Set (EuclideanSpace ℂ (Fin 3)) :=
 
 lemma erratumSectionsSet₁_def :
     erratumSectionsSet₁ = insert 0 (⋃ i : ℕ, ⋃ m : ℤ,
-      {(2 : ℂ) ^ (erratumBaseExp i + m * (erratumPrime i : ℤ)) • erratumVec i}) :=
+      {(2 : ℂ) ^ (erratumBaseExp i + m * (erratumPrime i : ℤ)) • erratumVec i}) := by
   rfl
 
 /-- Second closed unbounded set of the Vandermonde-prime counterexample. -/
@@ -455,7 +455,7 @@ noncomputable def erratumSectionsSet₂ : Set (EuclideanSpace ℂ (Fin 3)) :=
 lemma erratumSectionsSet₂_def :
     erratumSectionsSet₂ = insert 0 (⋃ i : ℕ, ⋃ m : ℤ,
       {(2 : ℂ) ^ (erratumBaseExp i + erratumShift i + m * (erratumPrime i : ℤ)) •
-        erratumVec i}) :=
+        erratumVec i}) := by
   rfl
 
 private lemma abs_exp_ge_of_shift (c : ℕ → ℤ)
@@ -1287,7 +1287,8 @@ section NonconvexWitness
 /-- Unit complex rotation `e^{i π / 3}` used to rotate `witnessNonconvex₁`. -/
 noncomputable def witnessRot : ℂ := Complex.exp (((Real.pi / 3 : ℝ) : ℂ) * Complex.I)
 
-lemma witnessRot_def : witnessRot = Complex.exp (((Real.pi / 3 : ℝ) : ℂ) * Complex.I) := rfl
+lemma witnessRot_def : witnessRot = Complex.exp (((Real.pi / 3 : ℝ) : ℂ) * Complex.I) := by
+  rfl
 
 /-- `witnessRot` has norm `1`. -/
 @[simp]
@@ -1300,7 +1301,8 @@ private lemma witnessRot_im : witnessRot.im = Real.sqrt 3 / 2 := by
 /-- Non-real complex homothety `3 * e^{i π / 3}`. -/
 noncomputable def witnessHomothety : ℂ := (3 : ℂ) * witnessRot
 
-lemma witnessHomothety_def : witnessHomothety = (3 : ℂ) * witnessRot := rfl
+lemma witnessHomothety_def : witnessHomothety = (3 : ℂ) * witnessRot := by
+  rfl
 
 private lemma witnessHomothety_ne_zero : witnessHomothety ≠ 0 := fun h ↦ by
   have hnorm := congrArg norm h
@@ -1312,14 +1314,16 @@ noncomputable def witnessNonconvex₁ : Set (EuclideanSpace ℂ (Fin 3)) :=
   {witnessBasisVec 0, witnessBasisVec 1, witnessBasisVec 2}
 
 lemma witnessNonconvex₁_def :
-    witnessNonconvex₁ = {witnessBasisVec 0, witnessBasisVec 1, witnessBasisVec 2} := rfl
+    witnessNonconvex₁ = {witnessBasisVec 0, witnessBasisVec 1, witnessBasisVec 2} := by
+  rfl
 
 /-- Rotated and scaled asymmetric set `witnessHomothety • witnessNonconvex₁` in
 `EuclideanSpace ℂ (Fin 3)`. -/
 noncomputable def witnessNonconvex₂ : Set (EuclideanSpace ℂ (Fin 3)) :=
   witnessHomothety • witnessNonconvex₁
 
-lemma witnessNonconvex₂_def : witnessNonconvex₂ = witnessHomothety • witnessNonconvex₁ := rfl
+lemma witnessNonconvex₂_def : witnessNonconvex₂ = witnessHomothety • witnessNonconvex₁ := by
+  rfl
 
 private lemma finite_witnessNonconvex₁ : witnessNonconvex₁.Finite :=
   ((Set.finite_singleton _).insert _).insert _

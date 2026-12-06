@@ -4,11 +4,12 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dmitry A. Pasechnyuk, Michael Persiianov,
    Pavel Dvurechensky, Alexander Gasnikov, "Algorithms for Euclidean-regularised Optimal
-   Transport", arXiv:2307.00321, https://arxiv.org/abs/2307.00321. Original paper copyright (c)
-   2023 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
-   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
-   Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
-   endorsement by the original authors is implied. See README.md.
+   Transport", arXiv:2307.00321 (v1), https://arxiv.org/abs/2307.00321. Original paper copyright
+   (c) 2023 the author(s), licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
+   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
+   statements and proofs translated and formalized in Lean 4; no endorsement by the original
+   authors is implied. See README.md.
 -/
 
 public import Papers.arxiv_2307_00321.Rounding
@@ -16,10 +17,11 @@ public import Papers.arxiv_2307_00321.Rounding
 /-!
 # Adaptive Primal-Dual Accelerated Gradient Descent (APDAGD)
 
-Formalizes Section 3.3 of Pasechnyuk–Persiianov–Dvurechensky–Gasnikov (`arXiv:2307.00321`):
+Formalizes Section 3.3 of Pasechnyuk–Persiianov–Dvurechensky–Gasnikov (`arXiv:2307.00321v1`):
 repaired Algorithm 3 (Adaptive Primal-Dual Accelerated Gradient Descent), a direct proof of
-Theorem 3 (Dvurechensky et al. 2018, Theorem 3) under standard Lean axioms, Algorithm 4
-(rounded approximate OT via APDAGD), and Theorem 4.
+Theorem 3.3 (`main.tex:340-345`, Dvurechensky et al. 2018 Theorem 3) under standard Lean axioms,
+Algorithm 4 (`main.tex:407-421`, rounded approximate OT via APDAGD), and Theorem 3.4
+(`main.tex:400-405`).
 
 ## Main declarations
 
@@ -36,23 +38,25 @@ Theorem 3 (Dvurechensky et al. 2018, Theorem 3) under standard Lean axioms, Algo
   master primal-dual Lyapunov invariant and quadratic weight growth `β_k ≥ γ k^2 / (8 (n + m))`.
 * `Papers.arxiv_2307_00321.apdagd_convergence`,
   `Papers.arxiv_2307_00321.apdagd_convergence_bounded`:
-  direct proof of Theorem 3 giving `O(1/k^2)` primal-dual gap, `O(1/k^2)` marginal violation,
+  direct proof of Theorem 3.3 giving `O(1/k^2)` primal-dual gap, `O(1/k^2)` marginal violation,
   and `O(1/k)` primal distance bounds.
-* `Papers.arxiv_2307_00321.approxOT_apdagd`,
+* `Papers.arxiv_2307_00321.approxOTApdagd`,
   `Papers.arxiv_2307_00321.approxOT_apdagd_mem_transportPolytope`,
-  `Papers.arxiv_2307_00321.isEpsOTOptimal_approxOT_apdagd`:
-  Algorithm 4 and Theorem 4 yielding an `eps`-optimal feasible transport plan in
-  `O((n + m) (‖C‖_∞ + eps) / eps)` iterations.
+  `Papers.arxiv_2307_00321.isEpsOTOptimal_approxOT_apdagd`,
+  `Papers.arxiv_2307_00321.isEpsOTOptimal_approxOT_apdagd_min`:
+  Algorithm 4 and Theorem 3.4 yielding an `eps`-optimal feasible transport plan in
+  `O((n + m) (‖C‖_∞ + eps) / eps)` and `O(min((n + m)^(3/2) ‖C‖_∞^2 / eps^2, (n + m) ‖C‖_∞ / eps))`
+  iterations.
 
 ## Source correspondence
 
-* Section 3.3: `ApdagdState`, `apdagdStep`, `apdagdIter`, `apdagdPlan`,
+* Section 3.3 (`main.tex:347-373`): `ApdagdState`, `apdagdStep`, `apdagdIter`, `apdagdPlan`,
   `exists_apdagdTrial_descent`, `apdagdIter_L_le`, `apdagdIter_X_nonneg`.
-* Section 3.3: `apdagd_lyapunov_invariant`, `apdagd_beta_ge`,
+* Section 3.3 (`main.tex:340-345`): `apdagd_lyapunov_invariant`, `apdagd_beta_ge`,
   `apdagd_convergence`, `apdagd_convergence_bounded`.
-* Section 3.3:
-  `approxOT_apdagd`, `approxOT_apdagd_mem_transportPolytope`,
-  `isEpsOTOptimal_approxOT_apdagd`.
+* Section 3.3 (`main.tex:400-421`):
+  `approxOTApdagd`, `approxOT_apdagd_mem_transportPolytope`,
+  `isEpsOTOptimal_approxOT_apdagd`, `isEpsOTOptimal_approxOT_apdagd_min`.
 
 ## Formalization Notes
 
@@ -67,8 +71,10 @@ are repaired here:
    for `ψ = -φ` (repairing `+ (L_{k+1} / 2)`).
 4. Primal iterate update: evaluates `primalFromDual` at `x_{k+1} = (\tilde λ_k, \tilde μ_k)`
    rather than `v_{k+1} = (λ_{k+1}, μ_{k+1})`.
-Theorem 3 uses `R_2` (`‖(λ^*, μ^*)‖_2 ≤ R_2`), and Theorem 4 avoids the unproved `\leq_2` step
-of `main.tex` by closing directly from the `1 / k^2` marginal residual branch `\leq_1`.
+Theorem 3.3 uses `R_2` (`‖(λ^*, μ^*)‖_2 ≤ R_2`) and assumes `0 < L₀ ≤ 2 (n + m) / γ`.
+Theorem 3.4 closes directly from the `1 / k^2` marginal residual branch (avoiding the unproved
+`1 / k` primal-distance step in `main.tex:385`), and `isEpsOTOptimal_approxOT_apdagd_min` gives
+the full `min` bound of `main.tex:400-405`.
 -/
 
 public section
@@ -165,7 +171,7 @@ theorem apdagdTrialStep_def (C : Matrix ι κ ℝ) (γ : ℝ) (a : ι → ℝ) (
           negDualGrad C γ a b (apdagdTrialX s.beta s.v s.z L),
         s.X + (apdagdAlpha L s.beta / apdagdBetaNext L s.beta) •
           (primalFromDual C γ (vecLam (apdagdTrialX s.beta s.v s.z L))
-            (vecMu (apdagdTrialX s.beta s.v s.z L)) - s.X)⟩ := (rfl)
+            (vecMu (apdagdTrialX s.beta s.v s.z L)) - s.X)⟩ := by rfl
 
 /-- Repaired quadratic upper-bound line-search acceptance condition for `ψ = negDualFun C γ a b`
 at trial parameter `L`. -/
@@ -183,8 +189,8 @@ theorem apdagdDescentCond_def (C : Matrix ι κ ℝ) (γ : ℝ) (a : ι → ℝ)
         negDualFun C γ a b (apdagdTrialX s.beta s.v s.z L) +
           ⟪negDualGrad C γ a b (apdagdTrialX s.beta s.v s.z L),
             (apdagdTrialStep C γ a b s L).v - apdagdTrialX s.beta s.v s.z L⟫ +
-          (L / 2) * ‖(apdagdTrialStep C γ a b s L).v - apdagdTrialX s.beta s.v s.z L‖ ^ 2) :=
-  (rfl)
+          (L / 2) *
+            ‖(apdagdTrialStep C γ a b s L).v - apdagdTrialX s.beta s.v s.z L‖ ^ 2) := by rfl
 
 /-- Any `L` at least `((card ι + card κ) : ℝ) / γ` satisfies `apdagdDescentCond`. -/
 theorem apdagdDescentCond_of_le (C : Matrix ι κ ℝ) {γ : ℝ} (hγ : 0 < γ)
@@ -244,7 +250,7 @@ def apdagdStep (C : Matrix ι κ ℝ) (γ : ℝ) (a : ι → ℝ) (b : κ → �
 theorem apdagdStep_def (C : Matrix ι κ ℝ) (γ : ℝ) (a : ι → ℝ) (b : κ → ℝ)
     (s : ApdagdState ι κ) :
     apdagdStep C γ a b s =
-      apdagdTrialStep C γ a b s (apdagdTrialL s.L (apdagdBacktrackIdx C γ a b s)) := (rfl)
+      apdagdTrialStep C γ a b s (apdagdTrialL s.L (apdagdBacktrackIdx C γ a b s)) := by rfl
 
 /-- Iterate sequence `k ↦ (L_k, β_k, v_k, z_k, X_k)` of repaired Algorithm 3 starting from
 `L_0` and `(β_0, v_0, z_0, X_0) = (0, 0, 0, 0)`. -/
@@ -456,7 +462,7 @@ theorem apdagdPlan_nonneg (C : Matrix ι κ ℝ) {γ : ℝ} (hγ : 0 < γ)
 
 end StepProperties
 
-/-! ### Master Lyapunov invariant, weight growth, and direct proof of Theorem 3 -/
+/-! ### Master Lyapunov invariant, weight growth, and direct proof of Theorem 3.3 -/
 
 section LyapunovAndTheorem3
 
@@ -760,9 +766,10 @@ theorem apdagd_beta_ge (C : Matrix ι κ ℝ) {γ : ℝ} (hγ : 0 < γ)
     dsimp [M]; field_simp [hγ.ne', hN.ne']; ring
   rwa [heq] at hge
 
-/-- **Theorem 3 (Dvurechensky et al. 2018, Theorem 3)**: under `0 < L₀ ≤ 2 * (n + m) / γ` and
-an optimal dual pair `(lamStar, muStar)` with `‖pairToVec lamStar muStar‖ ≤ R_2`, repaired
-Algorithm 3 satisfies all three `O(1/k^2)` / `O(1/k)` primal-dual convergence bounds for `k ≥ 1`. -/
+/-- **Theorem 3.3 (`main.tex:340-345`, Dvurechensky et al. 2018 Theorem 3)**: under
+`0 < L₀ ≤ 2 * (n + m) / γ` and an optimal dual pair `(lamStar, muStar)` with
+`‖pairToVec lamStar muStar‖ ≤ R_2`, repaired Algorithm 3 satisfies all three `O(1/k^2)` / `O(1/k)`
+primal-dual convergence bounds for `k ≥ 1`. -/
 theorem apdagd_convergence (C : Matrix ι κ ℝ) {γ : ℝ} (hγ : 0 < γ)
     {a : ι → ℝ} {b : κ → ℝ} (ha : isSimplexVec a) (hb : isSimplexVec b)
     {L₀ : ℝ} (hL₀ : 0 < L₀)
@@ -941,7 +948,7 @@ theorem apdagd_convergence (C : Matrix ι κ ℝ) {γ : ℝ} (hγ : 0 < γ)
     exact le_of_sq_le_sq hsq_bd (by positivity)
   exact ⟨h1, h2, h3, h4, hmarg_norm, h6⟩
 
-/-- Specialization of Theorem 3 (`apdagd_convergence`) using `exists_optimal_dual_bounded`,
+/-- Specialization of Theorem 3.3 (`apdagd_convergence`) using `exists_optimal_dual_bounded`,
 taking `R_2 = √(card ι + card κ) * (infNorm C + γ)` explicitly from `0 ≤ C` and `0 < γ`. -/
 theorem apdagd_convergence_bounded {C : Matrix ι κ ℝ} (hC : ∀ i j, 0 ≤ C i j)
     {γ : ℝ} (hγ : 0 < γ) {a : ι → ℝ} {b : κ → ℝ} (ha : isSimplexVec a) (hb : isSimplexVec b)
@@ -970,43 +977,43 @@ theorem apdagd_convergence_bounded {C : Matrix ι κ ℝ} (hC : ∀ i j, 0 ≤ C
 
 end LyapunovAndTheorem3
 
-/-! ### Algorithm 4 and Theorem 4: `ε`-optimal feasible transport via APDAGD + rounding -/
+/-! ### Algorithm 4 and Theorem 3.4: `ε`-optimal feasible transport via APDAGD + rounding -/
 
 section Algorithm4AndTheorem4
 
 variable {ι κ : Type*} [Fintype ι] [Fintype κ]
 
-/-- **Algorithm 4**: runs repaired Algorithm 3 with
+/-- **Algorithm 4 (`main.tex:407-421`)**: runs repaired Algorithm 3 with
 regularisation parameter `γ = eps / 3` for `K` iterations and rounds the resulting primal matrix
 onto `Matrix.transportPolytope a b` via `roundPlan`. -/
-def approxOT_apdagd (C : Matrix ι κ ℝ) (a : ι → ℝ) (b : κ → ℝ)
+def approxOTApdagd (C : Matrix ι κ ℝ) (a : ι → ℝ) (b : κ → ℝ)
     (L₀ eps : ℝ) (K : ℕ) : Matrix ι κ ℝ :=
   roundPlan (apdagdPlan C (eps / 3) a b L₀ K) a b
 
 theorem approxOT_apdagd_def (C : Matrix ι κ ℝ) (a : ι → ℝ) (b : κ → ℝ)
     (L₀ eps : ℝ) (K : ℕ) :
-    approxOT_apdagd C a b L₀ eps K = roundPlan (apdagdPlan C (eps / 3) a b L₀ K) a b := (rfl)
+    approxOTApdagd C a b L₀ eps K = roundPlan (apdagdPlan C (eps / 3) a b L₀ K) a b := (rfl)
 
-/-- Feasibility of Algorithm 4 (`approxOT_apdagd C a b L₀ eps K ∈ Matrix.transportPolytope a b`)
+/-- Feasibility of Algorithm 4 (`approxOTApdagd C a b L₀ eps K ∈ Matrix.transportPolytope a b`)
 whenever `0 < eps`, `0 < L₀`, and `(a, b)` are probability simplex vectors. -/
 theorem approxOT_apdagd_mem_transportPolytope (C : Matrix ι κ ℝ) (L₀ : ℝ) {eps : ℝ}
     (heps : 0 < eps) (hL₀ : 0 < L₀) {a : ι → ℝ} {b : κ → ℝ}
     (ha : isSimplexVec a) (hb : isSimplexVec b) (K : ℕ) :
-    approxOT_apdagd C a b L₀ eps K ∈ Matrix.transportPolytope a b := by
+    approxOTApdagd C a b L₀ eps K ∈ Matrix.transportPolytope a b := by
   rw [approxOT_apdagd_def]
   exact roundPlan_mem_transportPolytope (apdagdPlan_nonneg C (by linarith) a b hL₀ K) ha hb
 
-/-- **Theorem 4**: for `0 ≤ C`, `0 < eps`, simplex marginals `(a, b)`,
+/-- **Theorem 3.4 (`main.tex:400-405`)**: for `0 ≤ C`, `0 < eps`, simplex marginals `(a, b)`,
 initial smoothness `0 < L₀ ≤ 2 * (card ι + card κ) / (eps / 3)`, and
 `17 * (card ι + card κ) * (infNorm C + eps) / eps ≤ K`, Algorithm 4 returns an `eps`-optimal
-feasible transportation plan `IsEpsOTOptimal C a b eps (approxOT_apdagd C a b L₀ eps K)`. -/
+feasible transportation plan `IsEpsOTOptimal C a b eps (approxOTApdagd C a b L₀ eps K)`. -/
 theorem isEpsOTOptimal_approxOT_apdagd {C : Matrix ι κ ℝ} (hC : ∀ i j, 0 ≤ C i j)
     {a : ι → ℝ} {b : κ → ℝ} (ha : isSimplexVec a) (hb : isSimplexVec b)
     {L₀ eps : ℝ} (heps : 0 < eps) (hL₀ : 0 < L₀)
     (hL₀_le : L₀ ≤ 2 * (((Fintype.card ι + Fintype.card κ : ℕ) : ℝ) / (eps / 3)))
     {K : ℕ}
     (hK : 17 * ((Fintype.card ι + Fintype.card κ : ℕ) : ℝ) * (infNorm C + eps) / eps ≤ (K : ℝ)) :
-    IsEpsOTOptimal C a b eps (approxOT_apdagd C a b L₀ eps K) := by
+    IsEpsOTOptimal C a b eps (approxOTApdagd C a b L₀ eps K) := by
   have : Nonempty ι := ha.nonempty
   have : Nonempty κ := hb.nonempty
   have hγ : 0 < eps / 3 := by linarith
@@ -1067,7 +1074,7 @@ theorem isEpsOTOptimal_approxOT_apdagd {C : Matrix ι κ ℝ} (hC : ∀ i j, 0 �
         (eps / 3) / 2 :=
       mul_le_of_le_one_right (half_pos hγ).le hsq
     linarith
-  have hround_err : otCost C (approxOT_apdagd C a b L₀ eps K) - otCost C XK ≤ eps / 3 := by
+  have hround_err : otCost C (approxOTApdagd C a b L₀ eps K) - otCost C XK ≤ eps / 3 := by
     rw [approxOT_apdagd_def]
     have h1 := otCost_roundPlan_sub_le C hXK_nn ha hb
     have h2 := l1_marginal_err_le_sqrt_mul_norm XK a b
@@ -1124,6 +1131,58 @@ theorem isEpsOTOptimal_approxOT_apdagd {C : Matrix ι κ ℝ} (hC : ∀ i j, 0 �
       linarith
     exact hchain.trans (hsimp ▸ ((div_le_div_of_nonneg_right hnum_le hden_pos.le).trans hfinal))
   linarith
+
+/-- **Theorem 3.4 (min-complexity form matching `main.tex:400-405`)**: for `0 ≤ C`, `0 < eps`,
+simplex marginals `(a, b)`, initial smoothness `0 < L₀ ≤ 2 * (card ι + card κ) / (eps / 3)`, and
+`K ≥ min (34 (n + m)^{3/2} ‖C‖_∞^2 / ε^2, 34 (n + m) ‖C‖_∞ / ε)`, Algorithm 4 returns an
+`eps`-optimal feasible transportation plan
+`IsEpsOTOptimal C a b eps (approxOTApdagd C a b L₀ eps K)`. -/
+theorem isEpsOTOptimal_approxOT_apdagd_min {C : Matrix ι κ ℝ} (hC : ∀ i j, 0 ≤ C i j)
+    {a : ι → ℝ} {b : κ → ℝ} (ha : isSimplexVec a) (hb : isSimplexVec b)
+    {L₀ eps : ℝ} (heps : 0 < eps) (hL₀ : 0 < L₀)
+    (hL₀_le : L₀ ≤ 2 * (((Fintype.card ι + Fintype.card κ : ℕ) : ℝ) / (eps / 3)))
+    {K : ℕ}
+    (hK : min
+      (34 * ((Fintype.card ι + Fintype.card κ : ℕ) : ℝ) ^ (3 / 2 : ℝ) *
+        (infNorm C) ^ 2 / eps ^ 2)
+      (34 * ((Fintype.card ι + Fintype.card κ : ℕ) : ℝ) * infNorm C / eps) ≤ (K : ℝ)) :
+    IsEpsOTOptimal C a b eps (approxOTApdagd C a b L₀ eps K) := by
+  by_cases hC_le : infNorm C ≤ eps
+  · refine isEpsOTOptimal_iff.2 ⟨approxOT_apdagd_mem_transportPolytope C L₀ heps hL₀ ha hb K, ?_⟩
+    intro XStar hXStar
+    have hcost := otCost_sub_le_infNorm hC ha
+      (approxOT_apdagd_mem_transportPolytope C L₀ heps hL₀ ha hb K) hXStar
+    linarith
+  · push Not at hC_le
+    have : Nonempty ι := ha.nonempty
+    have : Nonempty κ := hb.nonempty
+    set N : ℝ := ((Fintype.card ι + Fintype.card κ : ℕ) : ℝ)
+    have hNge2 : 2 ≤ N := by
+      simpa [N] using (Nat.cast_le (α := ℝ)).2 (Nat.add_le_add Fintype.card_pos Fintype.card_pos)
+    have hNpos : 0 < N := by linarith
+    have hN_rpow : N ^ (3 / 2 : ℝ) = N * Real.sqrt N := by
+      rw [show (3 / 2 : ℝ) = 1 + 1 / 2 by norm_num, Real.rpow_add hNpos, Real.rpow_one,
+        Real.sqrt_eq_rpow]
+    have hsqrt_gt1 : 1 < Real.sqrt N := by rw [Real.lt_sqrt zero_le_one]; linarith
+    have hmin_eq : min (34 * N ^ (3 / 2 : ℝ) * (infNorm C) ^ 2 / eps ^ 2)
+        (34 * N * infNorm C / eps) = 34 * N * infNorm C / eps := by
+      rw [hN_rpow]
+      refine min_eq_right ?_
+      rw [div_le_div_iff₀ (by positivity) (by positivity)]
+      have hmul : eps < Real.sqrt N * infNorm C := by nlinarith
+      have hpos1 : 0 ≤ 34 * N * infNorm C * eps :=
+        mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) hNpos.le) (infNorm_nonneg C)) heps.le
+      calc 34 * N * infNorm C * eps ^ 2 = (34 * N * infNorm C * eps) * eps := by ring
+        _ ≤ (34 * N * infNorm C * eps) * (Real.sqrt N * infNorm C) :=
+            mul_le_mul_of_nonneg_left hmul.le hpos1
+        _ = 34 * (N * Real.sqrt N) * (infNorm C) ^ 2 * eps := by ring
+    rw [hmin_eq] at hK
+    have hK' : 17 * N * (infNorm C + eps) / eps ≤ (K : ℝ) := by
+      have hle : 17 * N * (infNorm C + eps) / eps ≤ 34 * N * infNorm C / eps := by
+        refine div_le_div_of_nonneg_right ?_ heps.le
+        nlinarith [hNpos]
+      exact hle.trans hK
+    exact isEpsOTOptimal_approxOT_apdagd hC ha hb heps hL₀ hL₀_le hK'
 
 end Algorithm4AndTheorem4
 

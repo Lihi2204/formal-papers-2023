@@ -21,12 +21,12 @@ This module formalizes the definitions and categorical structures of Section 4.1
 Roman Kniazev, and Jérémy Ledent, *A many-sorted epistemic logic for chromatic hypergraphs*
 (`arXiv:2308.00477v1`), on canonical `Mathlib` and `PaperLib` carriers under standard Lean
 axioms:
-1. **Partial epistemic frames (Section 4.1, Definition 22)**: `PartialEpistemicFrame` (a carrier
+1. **Partial epistemic frames (Section 4.1, Definition 23)**: `PartialEpistemicFrame` (a carrier
    `World` equipped with partial equivalence relations `rel a` such that every world is reflexive
    for at least one agent), alive worlds `AliveWorld`, the setoid `perSetoid`, equivalence classes
    `EquivClass`, `setRel`, frame morphisms `PartialEpistemicFrame.Hom`, and their `Category`
    instance.
-2. **Morphisms of chromatic hypergraphs (Section 4.1, Definition 23)**:
+2. **Morphisms of chromatic hypergraphs (Section 4.1, Definition 24)**:
    `ChromaticHypergraph.Hom` (`mapEdge`, `mapView`, `map_proj`), unique determination of `mapView`
    from `mapEdge` (`Hom.mapView_eq_of_mapEdge_eq`, `Hom.ext_mapEdge`), and the `Category`
    instance on `ChromaticHypergraph`.
@@ -47,9 +47,9 @@ axioms:
 - `Papers.arxiv_2308_00477.ChromaticHypergraphModel.Hom`
 
 ## Source correspondence
-- `\label{sec:equivalence-frames}` (Section 4.1, Definition 22) ↔ `PartialEpistemicFrame`,
+- Section 4.1, Definition 23 (`arxiv.tex:819–824`) ↔ `PartialEpistemicFrame`,
   `PartialEpistemicFrame.Hom`, `Category (PartialEpistemicFrame A)`
-- Section 4.1, Definition 23 ↔ `ChromaticHypergraph.Hom`, `Category (ChromaticHypergraph A)`
+- Section 4.1, Definition 24 ↔ `ChromaticHypergraph.Hom`, `Category (ChromaticHypergraph A)`
 - Section 4.1 ↔ `PartialEpistemicModel`,
   `PartialEpistemicModel.Hom`, `Category (PartialEpistemicModel A ApE)`,
   `ChromaticHypergraphModel.Hom`, `Category (ChromaticHypergraphModel A Ap ApE)`
@@ -66,7 +66,7 @@ open CategoryTheory
 
 universe u v w₁ w₂
 
-/-! ### Section 4.1: Partial Epistemic Frames (Definition 22) -/
+/-! ### Section 4.1: Partial Epistemic Frames (Definition 23) -/
 
 /-- A partial epistemic frame over agent set `A` consists of a type `World` of worlds and a
 family of partial equivalence relations `rel a` (symmetric and transitive) such that every world
@@ -75,17 +75,25 @@ structure PartialEpistemicFrame (A : Type u) : Type (max u (v + 1)) where
   /-- The carrier type of possible worlds. -/
   World : Type v
   /-- The partial indistinguishability relation $\sim_a$ for each agent `a : A`. -/
-  rel : A → World → World → Prop
+  setRel : A → SetRel World World
   /-- Symmetry of each relation $\sim_a$. -/
-  rel_symm : ∀ (a : A) {w w' : World}, rel a w w' → rel a w' w
+  rel_symm : ∀ (a : A) {w w' : World}, (w, w') ∈ setRel a → (w', w) ∈ setRel a
   /-- Transitivity of each relation $\sim_a$. -/
-  rel_trans : ∀ (a : A) {w₁ w₂ w₃ : World}, rel a w₁ w₂ → rel a w₂ w₃ → rel a w₁ w₃
-  /-- Non-emptiness: every world has at least one alive agent (`rel a w w`). -/
-  exists_rel_self : ∀ w : World, ∃ a : A, rel a w w
+  rel_trans : ∀ (a : A) {w₁ w₂ w₃ : World},
+    (w₁, w₂) ∈ setRel a → (w₂, w₃) ∈ setRel a → (w₁, w₃) ∈ setRel a
+  /-- Non-emptiness: every world has at least one alive agent (`(w, w) ∈ setRel a`). -/
+  exists_rel_self : ∀ w : World, ∃ a : A, (w, w) ∈ setRel a
 
 namespace PartialEpistemicFrame
 
 variable {A : Type u}
+
+/-- Partial indistinguishability relation $\sim_a$ as a curried binary predicate. -/
+@[expose] def rel (M : PartialEpistemicFrame.{u, v} A) (a : A) (w w' : M.World) : Prop :=
+  (w, w') ∈ M.setRel a
+
+lemma rel_def (M : PartialEpistemicFrame.{u, v} A) (a : A) (w w' : M.World) :
+    M.rel a w w' = ((w, w') ∈ M.setRel a) := rel.eq_def M a w w'
 
 /-- If `w ~_a w'`, then `w` is reflexive for `a` (`w ~_a w`). -/
 theorem rel_self_left (M : PartialEpistemicFrame.{u, v} A) {a : A} {w w' : M.World}
@@ -130,15 +138,6 @@ abbrev EquivClass (M : PartialEpistemicFrame.{u, v} A) (a : A) : Type v :=
     M.mkEquivClass a w₁ hw₁ = M.mkEquivClass a w₂ hw₂ ↔ M.rel a w₁ w₂ :=
   Quotient.eq (r := M.perSetoid a)
 
-/-- Accessibility relation of a partial epistemic frame packaged as a `SetRel`. -/
-@[expose] def setRel (M : PartialEpistemicFrame.{u, v} A) (a : A) :
-    SetRel M.World M.World :=
-  {p | M.rel a p.1 p.2}
-
-lemma setRel_def (M : PartialEpistemicFrame.{u, v} A) (a : A) :
-    M.setRel a = {p | M.rel a p.1 p.2} :=
-  setRel.eq_def M a
-
 @[simp, grind =] theorem mem_setRel_iff (M : PartialEpistemicFrame.{u, v} A) (a : A)
     (w w' : M.World) : (w, w') ∈ M.setRel a ↔ M.rel a w w' :=
   Iff.rfl
@@ -180,7 +179,7 @@ def mapAliveWorld {M M' : PartialEpistemicFrame.{u, v} A} (f : Hom M M') (a : A)
 
 lemma mapAliveWorld_def {M M' : PartialEpistemicFrame.{u, v} A} (f : Hom M M') (a : A)
     (w : M.AliveWorld a) : f.mapAliveWorld a w = ⟨f.toFun w.1, f.map_rel a w.2⟩ := by
-  rw [mapAliveWorld.eq_def]
+  rw [mapAliveWorld.eq_def f a w]
 
 @[simp, grind =] theorem id_toFun (M : PartialEpistemicFrame.{u, v} A) :
     (Hom.id M).toFun = _root_.id := by
@@ -208,7 +207,7 @@ lemma mapEquivClass_def {M M' : PartialEpistemicFrame.{u, v} A} (f : Hom M M') (
       change M'.rel a (f.mapAliveWorld a x).1 (f.mapAliveWorld a y).1
       rw [mapAliveWorld_coe, mapAliveWorld_coe]
       exact f.map_rel a h := by
-  rw [mapEquivClass.eq_def]
+  rw [mapEquivClass.eq_def f a]
 
 @[simp, grind =] theorem mapEquivClass_mk {M M' : PartialEpistemicFrame.{u, v} A}
     (f : Hom M M') (a : A) {w : M.World} (hw : M.rel a w w) :
@@ -246,7 +245,7 @@ instance instCategory : Category.{v} (PartialEpistemicFrame.{u, v} A) where
 
 end PartialEpistemicFrame
 
-/-! ### Section 4.1: Chromatic Hypergraph Morphisms (Definition 23) -/
+/-! ### Section 4.1: Chromatic Hypergraph Morphisms (Definition 24) -/
 
 namespace ChromaticHypergraph
 
@@ -366,16 +365,7 @@ namespace PartialEpistemicModel
 
 variable {A : Type u} {ApE : Type w₂}
 
-/-- Accessibility relation of a partial epistemic model packaged as a `SetRel`. -/
-@[expose] def setRel (M : PartialEpistemicModel.{u, v, w₂} A ApE) (a : A) :
-    SetRel M.World M.World :=
-  M.toPartialEpistemicFrame.setRel a
-
-lemma setRel_def (M : PartialEpistemicModel.{u, v, w₂} A ApE) (a : A) :
-    M.setRel a = M.toPartialEpistemicFrame.setRel a :=
-  setRel.eq_def M a
-
-@[simp, grind =] theorem mem_setRel_iff (M : PartialEpistemicModel.{u, v, w₂} A ApE)
+theorem mem_setRel_iff (M : PartialEpistemicModel.{u, v, w₂} A ApE)
     (a : A) (w w' : M.World) : (w, w') ∈ M.setRel a ↔ M.rel a w w' :=
   Iff.rfl
 

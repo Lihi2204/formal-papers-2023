@@ -52,14 +52,16 @@ Steinerberger (*Maximal polarization for periodic configurations on the real lin
 ## Source correspondence
 
 * `polarization_final_arxiv.tex`:
-  * Section 1, equations `\eqref{eq:p_alpha}` and `\eqref{eq:f_alpha}`:
-    `realGaussSum`, `realThetaSum`, `circleThetaSum`, `periodicConfig`.
-  * Section 3.1, `\eqref{eq:FT}`: `phiGauss`, `fourier_phiGauss`.
-  * Section 3.2, `\eqref{eq:polar_1}`–`\eqref{eq:polar_2}` and scaling/duality identities:
-    `realGaussSum_scaling`, `realThetaSum_eq_inv_sqrt_mul_realGaussSum`,
+  * Section 1, Eq. (1.1) (`polarization_final_arxiv.tex:100`) and Eq. (1.2)
+    (`polarization_final_arxiv.tex:104`): `realGaussSum`, `realThetaSum`, `circleThetaSum`,
+    `periodicConfig`.
+  * Section 3.1, Eq. (3.1) (`polarization_final_arxiv.tex:260`): `phiGauss`, `fourier_phiGauss`.
+  * Section 3.2, Eq. (3.6)–(3.7) (`polarization_final_arxiv.tex:298`) and scaling/duality
+    identities: `realGaussSum_scaling`, `realThetaSum_eq_inv_sqrt_mul_realGaussSum`,
     `realGaussSum_one_eq_inv_sqrt_mul_realThetaSum`, `realGaussSum_scaled_eq_realThetaSum`,
     and extremal polarization bridges.
-  * Section 3.3: `intervalIntegral_realThetaSum`, `integral_circleThetaSum`.
+  * Section 3.3 (`polarization_final_arxiv.tex:319-337`): `intervalIntegral_realThetaSum`,
+    `integral_circleThetaSum`.
 
 ## Formalization Notes
 
@@ -99,7 +101,7 @@ theorem phiGauss_zero (α : ℝ) : phiGauss α 0 = 1 := by
 theorem phiGauss_neg (α x : ℝ) : phiGauss α (-x) = phiGauss α x := by
   simp [phiGauss_def]
 
-/-- **Gaussian Fourier transform** (`\S 3.1`, `\eqref{eq:FT}`): for $\alpha > 0$,
+/-- **Gaussian Fourier transform** (Section 3.1, Eq. (3.1)): for $\alpha > 0$,
 $\widehat{\phi_\alpha}(\omega) = \alpha^{-1/2} \phi_{1/\alpha}(\omega)$. -/
 theorem fourier_phiGauss {α : ℝ} (hα : 0 < α) (ω : ℝ) :
     (𝓕 fun x : ℝ ↦ (phiGauss α x : ℂ)) ω =
@@ -125,7 +127,7 @@ theorem fourier_phiGauss {α : ℝ} (hα : 0 < α) (ω : ℝ) :
 
 /-- Periodic Gaussian sum $p_{\delta,\alpha}(y) = \sum_{j=0}^{n-1}\sum_{k\in\mathbb{Z}}
 e^{-\pi\alpha (y - (\delta k + x_j))^2}$ for a configuration `x : Fin n → ℝ` of period `δ`.
-At `δ = 1`, this is $p_\alpha$ from `\eqref{eq:p_alpha}`. -/
+At `δ = 1`, this is $p_\alpha$ from Eq. (1.1) (`polarization_final_arxiv.tex:100`). -/
 def realGaussSum (δ α : ℝ) {n : ℕ} (x : Fin n → ℝ) (y : ℝ) : ℝ :=
   ∑ j : Fin n, ∑' k : ℤ, phiGauss α (y - (δ * (k : ℝ) + x j))
 
@@ -143,7 +145,7 @@ theorem realThetaSum_def (α : ℝ) {n : ℕ} (x : Fin n → ℝ) (y : ℝ) :
     realThetaSum α x y = ∑ j : Fin n, Real.periodicTheta α (y - x j) := by rfl
 
 /-- Circle periodic theta sum $f_\alpha(y) = \sum_{j=0}^{n-1} \Theta_\alpha(y - x_j)$ on
-`UnitAddCircle` $= \mathbb{R} / \mathbb{Z}$ (`\eqref{eq:f_alpha}`). -/
+`UnitAddCircle` $= \mathbb{R} / \mathbb{Z}$ (Eq. (1.2), `polarization_final_arxiv.tex:104`). -/
 def circleThetaSum (α : ℝ) {n : ℕ} (x : Fin n → UnitAddCircle) (y : UnitAddCircle) : ℝ :=
   ∑ j : Fin n, AddCircle.periodicTheta α (y - x j)
 
@@ -227,7 +229,7 @@ theorem realGaussSum_comp_equiv (δ α : ℝ) {n : ℕ} (x : Fin n → ℝ)
   exact Equiv.sum_comp σ fun j ↦ ∑' k : ℤ, phiGauss α (y - (δ * (k : ℝ) + x j))
 
 /-- Expression of `realGaussSum δ α x y` in terms of `Real.periodicGaussian` for `0 < δ`
-(`\eqref{eq:polar_1}`). -/
+(Eq. (3.6), `polarization_final_arxiv.tex:298`). -/
 theorem realGaussSum_eq_sum_periodicGaussian {δ : ℝ} (hδ : 0 < δ) (α : ℝ) {n : ℕ}
     (x : Fin n → ℝ) (y : ℝ) :
     realGaussSum δ α x y =
@@ -246,7 +248,7 @@ theorem realGaussSum_one_eq_sum_periodicGaussian (α : ℝ) {n : ℕ} (x : Fin n
     realGaussSum 1 α x y = ∑ j : Fin n, Real.periodicGaussian α (y - x j) := by
   simpa using realGaussSum_eq_sum_periodicGaussian one_pos α x y
 
-/-- Period-rescaling identity (`\S 3.2`): rescaling period `δ > 0` to `1` scales `α` to
+/-- Period-rescaling identity (Section 3.2): rescaling period `δ > 0` to `1` scales `α` to
 `α * δ ^ 2`. -/
 theorem realGaussSum_scaling {δ : ℝ} (hδ : 0 < δ) (α : ℝ) {n : ℕ} (x : Fin n → ℝ) (y : ℝ) :
     realGaussSum δ α x y =
@@ -255,7 +257,7 @@ theorem realGaussSum_scaling {δ : ℝ} (hδ : 0 < δ) (α : ℝ) {n : ℕ} (x :
   refine Finset.sum_congr rfl fun j _ ↦ ?_
   rw [sub_div]
 
-/-- **Poisson duality (`f_α = α^{-1/2} p_{1/α}`)** (`\S 3.2`): for `0 < α`. -/
+/-- **Poisson duality (`f_α = α^{-1/2} p_{1/α}`)** (Section 3.2): for `0 < α`. -/
 theorem realThetaSum_eq_inv_sqrt_mul_realGaussSum {α : ℝ} (hα : 0 < α) {n : ℕ}
     (x : Fin n → ℝ) (y : ℝ) :
     realThetaSum α x y = (1 / Real.sqrt α) * realGaussSum 1 (1 / α) x y := by
@@ -263,7 +265,7 @@ theorem realThetaSum_eq_inv_sqrt_mul_realGaussSum {α : ℝ} (hα : 0 < α) {n :
   refine Finset.sum_congr rfl fun j _ ↦ ?_
   exact Real.periodicTheta_eq_periodicGaussian_inv hα (y - x j)
 
-/-- **Poisson duality (`p_α = α^{-1/2} f_{1/α}`)** (`\S 3.2`): for `0 < α`. -/
+/-- **Poisson duality (`p_α = α^{-1/2} f_{1/α}`)** (Section 3.2): for `0 < α`. -/
 theorem realGaussSum_one_eq_inv_sqrt_mul_realThetaSum {α : ℝ} (hα : 0 < α) {n : ℕ}
     (x : Fin n → ℝ) (y : ℝ) :
     realGaussSum 1 α x y = (1 / Real.sqrt α) * realThetaSum (1 / α) x y := by
@@ -271,7 +273,8 @@ theorem realGaussSum_one_eq_inv_sqrt_mul_realThetaSum {α : ℝ} (hα : 0 < α) 
   refine Finset.sum_congr rfl fun j _ ↦ ?_
   exact Real.periodicGaussian_eq_periodicTheta_inv hα (y - x j)
 
-/-- **Scaled Poisson duality (`\eqref{eq:polar_2}`)** for arbitrary period `δ > 0` and `α > 0`. -/
+/-- **Scaled Poisson duality (Eq. (3.7), `polarization_final_arxiv.tex:298`)** for arbitrary period
+`δ > 0` and `α > 0`. -/
 theorem realGaussSum_scaled_eq_realThetaSum {δ α : ℝ} (hδ : 0 < δ) (hα : 0 < α) {n : ℕ}
     (x : Fin n → ℝ) (y : ℝ) :
     realGaussSum δ α x y =
@@ -342,7 +345,7 @@ theorem realGaussSum_periodic {δ : ℝ} (hδ : 0 < δ) (α : ℝ) {n : ℕ} (x 
   rw [harg]
   exact Real.periodicGaussian_periodic (α * δ ^ 2) ((y - x j) / δ)
 
-/-- Mean value of `circleThetaSum α x` on `UnitAddCircle` equals `n` (`0 < α`, `\S 3.3`). -/
+/-- Mean value of `circleThetaSum α x` on `UnitAddCircle` equals `n` (`0 < α`, Section 3.3). -/
 theorem integral_circleThetaSum {α : ℝ} (hα : 0 < α) {n : ℕ} (x : Fin n → UnitAddCircle) :
     ∫ y : UnitAddCircle, circleThetaSum α x y = n := by
   have hfun : circleThetaSum α x =
@@ -377,7 +380,7 @@ theorem integral_circleThetaSum {α : ℝ} (hα : 0 < α) {n : ℕ} (x : Fin n �
   rw [hfun]
   simpa using hint_sum Finset.univ
 
-/-- Mean value of `realThetaSum α x` over `[0, 1]` equals `n` (`0 < α`, `\S 3.3`). -/
+/-- Mean value of `realThetaSum α x` over `[0, 1]` equals `n` (`0 < α`, Section 3.3). -/
 theorem intervalIntegral_realThetaSum {α : ℝ} (hα : 0 < α) {n : ℕ} (x : Fin n → ℝ) :
     ∫ y in (0 : ℝ)..1, realThetaSum α x y = n := by
   have hpre := UnitAddCircle.intervalIntegral_preimage (0 : ℝ)
@@ -385,8 +388,9 @@ theorem intervalIntegral_realThetaSum {α : ℝ} (hα : 0 < α) {n : ℕ} (x : F
   rw [zero_add] at hpre
   simpa only [circleThetaSum_coe] using hpre.trans (integral_circleThetaSum hα _)
 
-/-- Equispaced theta sum evaluation (`\eqref{eq:theta_min_periodic}`): for `0 < α` and `0 < n`,
-`circleThetaSum α (fun j ↦ (realGrid n j : UnitAddCircle)) y = n * periodicTheta (n² α) (n • y)`. -/
+/-- Equispaced theta sum evaluation (Eq. (5.1), `polarization_final_arxiv.tex:457`): for
+`0 < α` and `0 < n`, `circleThetaSum α (fun j ↦ (realGrid n j : UnitAddCircle)) y =
+n * periodicTheta (n² α) (n • y)`. -/
 theorem circleThetaSum_equispaced_eq {α : ℝ} (hα : 0 < α) {n : ℕ} (hn : 0 < n)
     (y : UnitAddCircle) :
     circleThetaSum α (fun j : Fin n ↦ (realGrid n j : UnitAddCircle)) y =
@@ -632,8 +636,9 @@ theorem maxCircleThetaSum_eq_inv_sqrt_mul_maxRealGaussSum {α : ℝ} (hα : 0 < 
   have hpos : (0 : ℝ) < Real.sqrt α := Real.sqrt_pos.mpr hα
   field_simp [hpos.ne']
 
-/-- Maximum of `circleThetaSum α` on equispaced configurations (`\eqref{eq:maximum_equispaced}`):
-for `0 < α` and `0 < n`, the maximum equals `n * Real.jacobiTheta₃ (n² * α)`. -/
+/-- Maximum of `circleThetaSum α` on equispaced configurations (Eq. (4.5),
+`polarization_final_arxiv.tex:375`): for `0 < α` and `0 < n`, the maximum equals
+`n * Real.jacobiTheta₃ (n² * α)`. -/
 theorem maxCircleThetaSum_equispaced_eq {α : ℝ} (hα : 0 < α) {n : ℕ} (hn : 0 < n)
     {x : Fin n → UnitAddCircle} (hx : AddCircle.IsEquispaced x) :
     maxCircleThetaSum α x = (n : ℝ) * Real.jacobiTheta₃ ((n : ℝ) ^ 2 * α) := by

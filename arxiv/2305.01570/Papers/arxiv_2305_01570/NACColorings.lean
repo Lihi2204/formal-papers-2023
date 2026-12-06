@@ -1485,4 +1485,8 @@ theorem cor_FlexIffCartNAC [Finite V] {G : SimpleGraph V} (hconn : G.Connected)
 
 end CorollaryFlexIffCartNAC
 
+attribute [nolint defsWithUnderscore] instDecidableEqEdgeColor EdgeColor.flip colorSubgraph
+  walkEdgeColors IsMonochromaticWalk IsNACColoring IsCartesianNACColoring listLinearChanges
+  listCyclicChanges cycleColorChanges IsInducedCycle colorQuotientGraph
+
 end Papers.arxiv_2305_01570

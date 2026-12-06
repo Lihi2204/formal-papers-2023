@@ -96,6 +96,7 @@ variable {P : Type*} [PartialOrder P]
 
 /-- Unsharp implication $a \to b := \mathrm{Max}\{x \in P \mid L(a, x) \le \{b\}\}$ on elements of
 $P$. -/
+@[nolint defsWithUnderscore]
 def elemImp (a b : P) : Set P :=
   maxSet {x : P | setLE (lowerCone a x) {b}}
 
@@ -124,6 +125,7 @@ theorem elemImp_eq_singleton_of_isRelPseudocomplement {a b c : P}
 
 /-- Unsharp implication
 $A \to B := \mathrm{Max}\{y \in P \mid \forall x \in A,\, L(x, y) \le_1 B\}$ on subsets of $P$. -/
+@[nolint defsWithUnderscore]
 def setImp (A B : Set P) : Set P :=
   maxSet {y : P | ∀ x ∈ A, setLE1 (lowerCone x y) B}
 
@@ -148,6 +150,7 @@ theorem setImp_singleton_singleton (a b : P) :
   rw [setImp_def, elemImp_def, h]
 
 /-- Unsharp conjunction $a \odot b := \mathrm{Max}\, L(a, b)$ on elements of $P$. -/
+@[nolint defsWithUnderscore]
 def elemConj (a b : P) : Set P :=
   maxSet (lowerCone a b)
 
@@ -160,6 +163,7 @@ lemma mem_elemConj_iff {a b x : P} :
   simp only [mem_lowerCone_iff]
 
 /-- Unsharp conjunction $A \odot B := \mathrm{Max}\, \Lambda(A, B)$ on subsets of $P$. -/
+@[nolint defsWithUnderscore]
 def setConj (A B : Set P) : Set P :=
   maxSet (setLowerCone A B)
 

@@ -61,11 +61,14 @@ In `sections/4_numerical.tex`:
 
 ## Formalization Notes
 
-In `sections/4_numerical.tex` (lines 71–79), the cosine-angle bound in the covering-radius
-derivation omits the $\sin\theta_i$ factor in the second term inside the parentheses of
-$|\langle \mathbf{x} - \mathbf{y}, \mathbf{y} - \mathbf{z}\rangle|$; `hemisphere_inner_le` and
-`hemisphere_grid_dist_sq_le` formalize the exact trigonometric bound. See
-`Papers/arxiv_2307_13660/Errata.lean` and `README.md#formalization-notes`.
+In `sections/4_numerical.tex` (lines 71–79), the derivation equates
+$|\cos\angle\mathbf{x}\mathbf{y}\mathbf{z}|$ with $|\langle \mathbf{x} - \mathbf{y},
+\mathbf{y} - \mathbf{z}\rangle|$, writes $\cos(\varphi - \varphi_j(\theta_i))$ instead of
+$1 - \cos(\varphi - \varphi_j(\theta_i))$ in the inner product, and multiplies the resulting
+bound by $\|\mathbf{x} - \mathbf{y}\|\|\mathbf{y} - \mathbf{z}\|$ in the law-of-cosines
+expansion; `hemisphere_inner_le` and `hemisphere_grid_dist_sq_le` formalize the exact
+trigonometric bounds. See `Papers/arxiv_2307_13660/Errata.lean` and
+`README.md#formalization-notes`.
 -/
 
 public section
@@ -211,7 +214,8 @@ theorem abs_ghDist_sub_ghDist_net_le {X Y : Type*} [MetricSpace X] [MetricSpace 
   exact ⟨by linarith, by linarith⟩
 
 /-- Unit circle $S^1 \subset \mathbb{R}^2$. -/
-@[expose] noncomputable def UnitCircle2 : Set (EuclideanSpace ℝ (Fin 2)) :=
+@[nolint defsWithUnderscore, expose]
+noncomputable def UnitCircle2 : Set (EuclideanSpace ℝ (Fin 2)) :=
   Metric.sphere 0 1
 
 /-- Definitional formula for `UnitCircle2`. -/
@@ -220,7 +224,8 @@ theorem unitCircle2_def :
   rfl
 
 /-- Unit sphere $S^2 \subset \mathbb{R}^3$. -/
-@[expose] noncomputable def UnitSphere3 : Set (EuclideanSpace ℝ (Fin 3)) :=
+@[nolint defsWithUnderscore, expose]
+noncomputable def UnitSphere3 : Set (EuclideanSpace ℝ (Fin 3)) :=
   Metric.sphere 0 1
 
 /-- Definitional formula for `UnitSphere3`. -/
@@ -229,7 +234,8 @@ theorem unitSphere3_def :
   rfl
 
 /-- Closed upper unit hemisphere $\{x \in S^2 : x_2 \ge 0\} \subset \mathbb{R}^3$. -/
-@[expose] noncomputable def ClosedHemisphere3 : Set (EuclideanSpace ℝ (Fin 3)) :=
+@[nolint defsWithUnderscore, expose]
+noncomputable def ClosedHemisphere3 : Set (EuclideanSpace ℝ (Fin 3)) :=
   {x ∈ UnitSphere3 | 0 ≤ x 2}
 
 /-- Definitional formula for `ClosedHemisphere3`. -/
@@ -238,7 +244,8 @@ theorem closedHemisphere3_def :
   rfl
 
 /-- Open upper unit hemisphere $\{x \in S^2 : x_2 > 0\} \subset \mathbb{R}^3$. -/
-@[expose] noncomputable def OpenHemisphere3 : Set (EuclideanSpace ℝ (Fin 3)) :=
+@[nolint defsWithUnderscore, expose]
+noncomputable def OpenHemisphere3 : Set (EuclideanSpace ℝ (Fin 3)) :=
   {x ∈ UnitSphere3 | 0 < x 2}
 
 /-- Definitional formula for `OpenHemisphere3`. -/
@@ -248,7 +255,8 @@ theorem openHemisphere3_def :
 
 /-- Lim--Mémoli--Okutan "helmet" of $S^2$: the open upper hemisphere together with the half-equator
 $\varphi \in [0, \pi)$ where $x_1 > 0$ or $(x_1 = 0 \land x_0 > 0)$. -/
-@[expose] noncomputable def HelmetSphere3 : Set (EuclideanSpace ℝ (Fin 3)) :=
+@[nolint defsWithUnderscore, expose]
+noncomputable def HelmetSphere3 : Set (EuclideanSpace ℝ (Fin 3)) :=
   {x ∈ UnitSphere3 | 0 < x 2 ∨ (x 2 = 0 ∧ (0 < x 1 ∨ (x 1 = 0 ∧ 0 < x 0)))}
 
 /-- Definitional formula for `HelmetSphere3`. -/
@@ -259,7 +267,8 @@ theorem helmetSphere3_def :
 
 /-- Spherical parameterization $(\sin\theta\cos\varphi, \sin\theta\sin\varphi, \cos\theta) \in
 \mathbb{R}^3$ on `EuclideanSpace ℝ (Fin 3)`. -/
-@[expose] noncomputable def spherePoint (θ φ : ℝ) : EuclideanSpace ℝ (Fin 3) :=
+@[nolint defsWithUnderscore, expose]
+noncomputable def spherePoint (θ φ : ℝ) : EuclideanSpace ℝ (Fin 3) :=
   WithLp.toLp 2 ![Real.sin θ * Real.cos φ, Real.sin θ * Real.sin φ, Real.cos θ]
 
 /-- Definitional formula for `spherePoint`. -/

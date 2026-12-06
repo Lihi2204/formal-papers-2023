@@ -171,6 +171,7 @@ end SharedHelpers
 section HouseWitness
 
 /-- Boolean adjacency predicate for `houseGraph`. -/
+@[nolint defsWithUnderscore]
 def houseAdj (u v : Fin 5) : Bool :=
   (u == 0 && v == 1) || (u == 1 && v == 0) ||
   (u == 1 && v == 2) || (u == 2 && v == 1) ||
@@ -181,12 +182,15 @@ def houseAdj (u v : Fin 5) : Bool :=
 
 /-- The 5-vertex, 6-edge house graph: a 4-cycle `(0, 1, 2, 3)` with a triangle `(2, 3, 4)`
 attached along edge `2-3`. -/
+@[nolint defsWithUnderscore]
 def houseGraph : SimpleGraph (Fin 5) where
   Adj u v := houseAdj u v = true
   symm := ⟨by decide⟩
   loopless := ⟨by decide⟩
 
-instance instDecidableRelHouseGraphAdj : DecidableRel houseGraph.Adj :=
+/-- Decidable adjacency for `houseGraph`. -/
+@[nolint defsWithUnderscore]
+local instance instDecidableRelHouseGraphAdj : DecidableRel houseGraph.Adj :=
   fun u v ↦ inferInstanceAs (Decidable (houseAdj u v = true))
 
 theorem houseGraph_adj (u v : Fin 5) :
@@ -198,6 +202,7 @@ theorem houseGraph_adj (u v : Fin 5) :
 
 /-- Rational-coordinate placement of `houseGraph`: unit square `(0, 0), (1, 0), (1, 1), (0, 1)`
 topped with right triangle vertex `(0, 2)`. -/
+@[nolint defsWithUnderscore]
 def housePlacement : Fin 5 → EuclideanSpace ℝ (Fin 2)
   | ⟨0, _⟩ => !₂[0, 0]
   | ⟨1, _⟩ => !₂[1, 0]
@@ -444,6 +449,7 @@ private def squareAdj (u v : Fin 4) : Bool :=
   (u == 3 && v == 0) || (u == 0 && v == 3)
 
 /-- The 4-cycle graph $C_4$ on `Fin 4` with cyclic edges `0-1-2-3-0`. -/
+@[nolint defsWithUnderscore]
 def squareGraph : SimpleGraph (Fin 4) where
   Adj u v := squareAdj u v = true
   symm := ⟨by decide⟩
@@ -459,6 +465,7 @@ theorem squareGraph_adj (u v : Fin 4) :
   revert u v; decide
 
 /-- Unit-square placement `0 ↦ (0, 0)`, `1 ↦ (1, 0)`, `2 ↦ (1, 1)`, `3 ↦ (0, 1)`. -/
+@[nolint defsWithUnderscore]
 def unitSquarePlacement : Fin 4 → EuclideanSpace ℝ (Fin 2)
   | ⟨0, _⟩ => !₂[0, 0]
   | ⟨1, _⟩ => !₂[1, 0]
@@ -620,6 +627,7 @@ private def bracedSquareAdj (u v : Fin 4) : Bool :=
   squareAdj u v || (u == 0 && v == 2) || (u == 2 && v == 0)
 
 /-- The 4-vertex, 5-edge braced square graph: unit square `(0, 1, 2, 3)` plus diagonal `0-2`. -/
+@[nolint defsWithUnderscore]
 def bracedSquareGraph : SimpleGraph (Fin 4) where
   Adj u v := bracedSquareAdj u v = true
   symm := ⟨by decide⟩
@@ -724,6 +732,7 @@ theorem bracedSquare_isInfinitesimallyRigid :
 
 /-- The doubly-braced unit square ($K_4$ on `Fin 4`): square `(0, 1, 2, 3)` plus both diagonals
 `0-2` and `1-3`. It is simultaneously a rigid braced P-framework and a rigid TP-framework. -/
+@[nolint defsWithUnderscore]
 def doubleBracedSquareGraph : SimpleGraph (Fin 4) := ⊤
 
 private local instance instDecidableRelDoubleBracedSquareGraphAdj :
@@ -852,10 +861,12 @@ theorem doubleBracedSquare_isInfinitesimallyRigid :
 section CenteredSquareSymmetricWitness
 
 /-- The centered 4-cycle graph (same underlying graph as `squareGraph`). -/
+@[nolint defsWithUnderscore]
 abbrev centeredSquareGraph : SimpleGraph (Fin 4) := squareGraph
 
 /-- Centered diamond placement of `centeredSquareGraph`: `0 ↦ (1, 0)`, `1 ↦ (0, 1)`,
 `2 ↦ (-1, 0)`, `3 ↦ (0, -1)`. -/
+@[nolint defsWithUnderscore]
 def centeredSquarePlacement : Fin 4 → EuclideanSpace ℝ (Fin 2)
   | ⟨0, _⟩ => !₂[1, 0]
   | ⟨1, _⟩ => !₂[0, 1]
@@ -902,6 +913,7 @@ theorem centeredSquare_isWalkIndependent :
   lem_zeroSumAPclass centeredSquare_isTPFramework
 
 /-- Half-turn ($\mathcal{C}_2$) rotational symmetry $\omega(i) = i + 2$ on `centeredSquareGraph`. -/
+@[nolint defsWithUnderscore]
 def centeredSquareC2Sym : CnSymmetry centeredSquareGraph 2 where
   hn := le_rfl
   ω :=
@@ -977,6 +989,7 @@ theorem centeredSquare_isFlexible :
 
 /-- Quarter-turn ($\mathcal{C}_4$) rotational symmetry $\omega(i) = i + 1$ on
 `centeredSquareGraph`. -/
+@[nolint defsWithUnderscore]
 def centeredSquareC4Sym : CnSymmetry centeredSquareGraph 4 where
   hn := by decide
   ω :=

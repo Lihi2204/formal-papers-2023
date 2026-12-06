@@ -16,7 +16,7 @@ import TauCeti.InformationTheory.Coding.Elementary.Basic
 /-!
 # Field-Size Support-Weight Bounds and Dual-Distance Bounds for LRCs
 
-This module formalizes the first part of Section 5 (`\label{sec:fieldsize}`, lines 979–1062) of
+This module formalizes the first part of Section 5 (lines 979–1062) of
 Gruica, Jany, and Ravagnani, *"LRCs: Duality, LP Bounds, and Field Size"* (`arXiv:2309.03676v1`),
 covering:
 
@@ -73,13 +73,13 @@ covering:
 
 ## Source correspondence
 
-* `GJR.tex`, Section 5 (`\label{sec:fieldsize}`, lines 979–1062):
-  * Proposition 5.1 (`\label{prop:weightbound}`, lines 993–1012):
+* `GJR.tex`, Section 5 (lines 979–1062):
+  * Proposition 5.1 (lines 993–1012):
     `exists_hammingNorm_le_of_supportBoundedSet_nonempty`,
     `exists_ne_zero_hammingNorm_le_of_supportBoundedSet_nonempty`.
-  * Corollary 5.2 (`\label{cor:sharperSinglbound}`, lines 1017–1022):
+  * Corollary 5.2 (lines 1017–1022):
     `hammingMinDist_le_sharper_singleton_bound`, `hammingMinDist_le_card_field_of_isMDS`.
-  * Example 5.3 (`\label{ex:simplex}`, lines 1030–1039):
+  * Example 5.3 (lines 1030–1039):
     `forall_card_two_exists_mem_supportBoundedSet_simplexCode`,
     `generalizedHammingWeight_simplexCode_two`,
     `generalizedHammingWeight_simplexCode_two_gt_weight_bound`.
@@ -90,7 +90,7 @@ covering:
 
 ## Formalization Notes
 
-* In Corollary 5.2 (`\label{cor:sharperSinglbound}`, lines 1017–1020), the proof applies
+* In Corollary 5.2 (lines 1017–1020), the proof applies
   Proposition 5.1 to a singleton set $S$ of cardinality $1$, which requires $1 = |S| \le k - 1$,
   i.e., $k \ge 2$. For $k = 1$, the non-degenerate, non-trivial $[3, 1, 3]$ binary repetition code
   (`repCode3`) has $d = 3 > 3 - 1 + 1 - (3 - 2) / 2 = 5 / 2$ (and is an MDS code with
@@ -150,7 +150,7 @@ private lemma exists_ne_zero_mem_and_eq_zero_on [Finite ι] {C : LinearCode F ι
     exact Subtype.ext hy0
   · exact congrFun (LinearMap.mem_ker.mp v.2) ⟨i, hiA⟩
 
-/-- **Proposition 5.1 (`\label{prop:weightbound}`, nonempty-support form)**: Let
+/-- **Proposition 5.1 (nonempty-support form)**: Let
 $\mathcal{C} \le \mathbb{F}_q^n$ be a linear code of dimension $k$ and minimum distance $d$, and let
 $S \subseteq [n]$ be a nonempty coordinate subset with $|S| \le k - 1$. If
 $\mathcal{C}(S, [n]) \ne \emptyset$, then there exists a nonzero codeword
@@ -512,7 +512,7 @@ private lemma exists_vecMul_simplexGeneratorMatrix_pair_ne_zero :
   rw [simplexGeneratorMatrix_def]
   decide
 
-/-- **Example 5.3 (`\label{ex:simplex}`, lines 1030–1037)**: For every subset
+/-- **Example 5.3 (lines 1030–1037)**: For every subset
 $S \subseteq \mathrm{Fin}\ 7$ with $|S| = 2$, the set $\mathcal{C}(S, [7])$ for the binary
 $[7, 3, 4]$ simplex code `simplexCode` is nonempty and every codeword in $\mathcal{C}(S, [7])$ has
 Hamming weight $4$. -/
@@ -543,7 +543,7 @@ private lemma six_le_card_union_wordSupport_simplexGeneratorMatrix :
   rw [simplexGeneratorMatrix_def]
   decide
 
-/-- **Example 5.3 (`\label{ex:simplex}`, line 1038)**: The second generalized Hamming weight
+/-- **Example 5.3 (line 1038)**: The second generalized Hamming weight
 $d_2(\mathcal{C})$ of the binary $[7, 3, 4]$ simplex code `simplexCode` equals $6$. -/
 theorem generalizedHammingWeight_simplexCode_two :
     generalizedHammingWeight simplexCode 2 = 6 := by
@@ -587,7 +587,7 @@ theorem generalizedHammingWeight_simplexCode_two :
           Set (Fin 7))).ncard := (Set.ncard_coe_finset _).symm
     _ ≤ (subcodeSupport D).ncard := Set.ncard_le_ncard hsub
 
-/-- **Example 5.3 (`\label{ex:simplex}`, lines 1038–1039)**: For the $[7, 3, 4]$ binary simplex
+/-- **Example 5.3 (lines 1038–1039)**: For the $[7, 3, 4]$ binary simplex
 code ($n = 7, k = 3, d = 4, q = 2$) and $|S| = 2$, the right-hand side of Proposition 5.1 equals
 $7 - 3 + 2 - (4 - 2) / 2 = 5$, which is strictly smaller than $d_2(\mathcal{C}) = 6$. -/
 theorem generalizedHammingWeight_simplexCode_two_gt_weight_bound :
@@ -596,7 +596,7 @@ theorem generalizedHammingWeight_simplexCode_two_gt_weight_bound :
   rw [generalizedHammingWeight_simplexCode_two]
   constructor <;> norm_num
 
-/-- Symbolic parameter form of **Example 5.3 (`\label{ex:simplex}`, lines 1038–1039)**: the upper
+/-- Symbolic parameter form of **Example 5.3 (lines 1038–1039)**: the upper
 bound $n - k + 2 - (d - q) / q$ of Proposition 5.1 is strictly smaller than
 $d_2(\text{simplexCode}) = 6$. -/
 theorem weight_bound_lt_generalizedHammingWeight_simplexCode_two :

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xian Wu Lvzhou Li, "Asymptotically optimal
-   synthesis of reversible circuits", arXiv:2302.06074, https://arxiv.org/abs/2302.06074, DOI:
+   synthesis of reversible circuits", arXiv:2302.06074v1, https://arxiv.org/abs/2302.06074, DOI:
    https://doi.org/10.1016/j.ic.2024.105235. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -19,17 +19,15 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Section 4 Distinct-Pair Selection and Batched Iteration Step (Lemma 10)
+# Section 4 Distinct-Pair Selection and Batched Iteration Step (Lemma 12)
 
-This module formalizes **Lemma 10** (`\label{lemma_distinct}`, `main.tex:661-667`) together with
-the self-inverse block encoder `P_e`, batched groups-of-16 `P_{map}`, and single-iteration main
-swap step (`sec4_step_blocks`) used to prove the Section 4 rest-part synthesis theorem in
-`Papers.arxiv_2302_06074.RestPart`.
+This module formalizes **Lemma 12** (`main.tex:661-667`) together with the self-inverse block
+encoder `P_e`, batched groups-of-16 `P_{map}`, and single-iteration main swap step
+(`sec4_step_blocks`) used to prove Theorem 13 in `Papers.arxiv_2302_06074.RestPart`.
 
 ## Main results
 
-* `Papers.arxiv_2302_06074.select_distinct_pairs`: **Lemma 10** (`\label{lemma_distinct}`,
-  `main.tex:661-667`).
+* `Papers.arxiv_2302_06074.select_distinct_pairs`: **Lemma 12** (`main.tex:661-667`).
 * `Papers.arxiv_2302_06074.sec4_step_blocks`: single Section 4 iteration reducing `|S_f|` by at
   least `2^{m - 1}` in at most `2^{m - 1} * (4 * n + 19 * m + 1699)` elementary gates.
 -/
@@ -166,9 +164,9 @@ private lemma cnotTargetList_blocks {n : ℕ} {B : Set (Σ k, Gate k)}
     · subst his; simp [cnotPerm_apply, hnod.1]
     · simp [cnotPerm_apply, his]
 
-/-! ### Lemma 10 (`\label{lemma_distinct}`, `main.tex:661-667`) -/
+/-! ### Lemma 12 (`main.tex:661-667`) -/
 
-/-- **Lemma 10 (`\label{lemma_distinct}`, `main.tex:661-667`)**: for any `n`-bit permutation `f`
+/-- **Lemma 12 (`main.tex:661-667`)**: for any `n`-bit permutation `f`
 and integer `m` with `3 * 2 ^ (m - 1) - 3 < (changedSet f).card`, there exist `2 ^ (m - 1)`
 inputs `pairs t ∈ changedSet f` such that all `2 ^ m` elements `pairs t` and `f (pairs t)` are
 pairwise distinct. -/
@@ -1093,7 +1091,7 @@ private lemma construct_Pmap_batched_blocks {n : ℕ} {B : Set (Σ a, Gate a)}
   rcases hall_groups (2 ^ (m - 4)) le_rfl with ⟨bs, hlen, hdone, _⟩
   exact ⟨bs, hlen, fun j ↦ hdone j.val (by omega)⟩
 
-/-! ### Section 4 iteration step and Theorem 3 (`main.tex:669-721`) -/
+/-! ### Section 4 iteration step and Theorem 13 (`main.tex:669-721`) -/
 
 /-- Single Section 4 iteration step (`n ≥ 64`, `m = Nat.log 2 n - 1`): whenever
 `0 ∉ changedSet f` and `3 * 2^(m - 1) - 3 < (changedSet f).card`, constructs a circuit `Q` over

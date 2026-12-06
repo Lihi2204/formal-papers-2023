@@ -84,7 +84,7 @@ zero-source uniqueness on bounded domains.
 
 * `arXiv.tex`, Section 2 (`arXiv:2309.07274v1`):
   * Line 81 (distribution function `λ_f`): `Papers.«arxiv-2309.07274».absDistFun`.
-  * Equation `\label{dist}` (lines 82–85): `Papers.«arxiv-2309.07274».lintegral_rpow_abs_eq_dist`,
+  * Eq. (3) (lines 82–85): `Papers.«arxiv-2309.07274».lintegral_rpow_abs_eq_dist`,
     `Papers.«arxiv-2309.07274».memLp_iff_integrableOn_absDistFun`,
     `Papers.«arxiv-2309.07274».integral_abs_rpow_eq_integral_absDistFun`,
     `Papers.«arxiv-2309.07274».toReal_eLpNorm_rpow_eq_integral_absDistFun`,
@@ -94,7 +94,7 @@ zero-source uniqueness on bounded domains.
     `Papers.«arxiv-2309.07274».pPoissonCritExponent`,
     `Papers.«arxiv-2309.07274».memLp_value_sobolevConjugateExp_ofReal`,
     `Papers.«arxiv-2309.07274».toReal_eLpNorm_value_ofReal_le_mul_norm_gradient`.
-  * Equations `\label{p-Poisson}` and `\label{weak}` (lines 48–53, 91–99):
+  * Eqs. (1) and (4) (lines 48–53, 91–99):
     `Papers.«arxiv-2309.07274».IsWeakPPoissonSol`,
     `Papers.«arxiv-2309.07274».IsWeakPPoissonSol.pLaplacePairing_eq_of_ae_abs_le`,
     `Papers.«arxiv-2309.07274».integrable_mul_value_w1p0`,
@@ -121,6 +121,7 @@ variable {E : Type*} [MeasureSpace E]
 
 /-- The distribution function `λ_f(α) = m({x ∈ Ω : |f(x)| > α})` of a real-valued function `f` on
 `Ω` with respect to ambient volume. -/
+@[nolint defsWithUnderscore]
 def absDistFun (Ω : Set E) (f : E → ℝ) (α : ℝ) : ℝ :=
   (volume.restrict Ω).real {x | α < |f x|}
 
@@ -261,7 +262,7 @@ theorem memLp_iff_integrableOn_absDistFun {Ω : Set E} (hΩ : volume Ω ≠ ∞)
     ENNReal.rpow_lt_top_iff_of_pos (one_div_pos.mpr hq), hl, ← hasFiniteIntegral_iff_eNorm]
   exact ⟨fun h ↦ ⟨hg_aesm, h⟩, fun h ↦ h.hasFiniteIntegral⟩
 
-/-- **Layer-cake identity (`\label{dist}`).** For `0 < q`, `volume Ω ≠ ∞`, and
+/-- **Layer-cake identity (Eq. (3)).** For `0 < q`, `volume Ω ≠ ∞`, and
 `f ∈ L^q(Ω)`, `∫ x in Ω, |f x| ^ q = ∫ α in Ioi 0, q * α ^ (q - 1) * absDistFun Ω f α`. -/
 theorem integral_abs_rpow_eq_integral_absDistFun {Ω : Set E} (hΩ : volume Ω ≠ ∞) {f : E → ℝ}
     {q : ℝ} (hq : 0 < q) (hf : MemLp f (ENNReal.ofReal q) (volume.restrict Ω)) :
@@ -323,6 +324,7 @@ section SobolevExponents
 
 /-- The Hölder conjugate `(p*)' = n * p / (n * p - n + p)` of the Sobolev conjugate exponent
 `p* = n * p / (n - p)` in dimension `n`. -/
+@[nolint defsWithUnderscore]
 def sobolevDualExponent (n : ℕ) (p : ℝ) : ℝ :=
   (n : ℝ) * p / ((n : ℝ) * p - (n : ℝ) + p)
 
@@ -375,6 +377,7 @@ theorem holderConjugate_sobolevConjugateExp_sobolevDualExponent {n : ℕ} {p : �
   ring
 
 /-- The critical `p`-Poisson Lebesgue exponent `(p - 1) * q * n / (n - p * q)` in dimension `n`. -/
+@[nolint defsWithUnderscore]
 def pPoissonCritExponent (n : ℕ) (p q : ℝ) : ℝ :=
   (p - 1) * q * (n : ℝ) / ((n : ℝ) - p * q)
 
@@ -521,9 +524,10 @@ variable {E : Type*} [MeasurableSpace E] [NormedAddCommGroup E] [InnerProductSpa
   [FiniteDimensional ℝ E] [BorelSpace E]
 
 /-- A function `u ∈ W^{1,p}_0(Ω)` is a weak solution of the homogeneous Dirichlet `p`-Poisson
-problem `-div(|∇u|^{p-2} ∇u) = f` in `Ω` (`\label{p-Poisson}`, `\label{weak}`) if
+problem `-div(|∇u|^{p-2} ∇u) = f` in `Ω` (Eqs. (1), (4)) if
 `∫_Ω ⟪|∇u|^{p-2} ∇u, ∇φ⟫ dx = ∫_Ω f φ dx` holds for every smooth compactly supported test function
 `φ ∈ 𝓓(Ω, ℝ)`. -/
+@[nolint defsWithUnderscore]
 def IsWeakPPoissonSol (Ω : Opens E) (p : ℝ≥0∞) [Fact (1 ≤ p)] (f : E → ℝ)
     (u : W1p0 volume Ω p) : Prop :=
   ∀ φ : 𝓓(Ω, ℝ),
@@ -869,6 +873,7 @@ theorem integrable_mul_value_w1p0 {Ω : Opens E} {p q : ℝ≥0∞} [Fact (1 ≤
 /-- Bundled continuous linear source functional `φ ↦ ∫_Ω f(x) φ(x) dx` on `W^{1,p}_0(Ω)` when `Ω`
 is bounded, `1 ≤ p < ∞`, `p.toReal < dim E`, and `f ∈ L^q(Ω)` with
 `q ≥ sobolevDualExponent (dim E) p.toReal`. -/
+@[nolint defsWithUnderscore]
 def sourceFunctionalL {Ω : Opens E} {p q : ℝ≥0∞} [Fact (1 ≤ p)]
     (hp_top : p ≠ ∞) (hpn : p.toReal < (finrank ℝ E : ℝ)) (hΩ : Bornology.IsBounded (Ω : Set E))
     {f : E → ℝ} (hf : MemLp f q (volume.restrict Ω))
@@ -909,7 +914,7 @@ def sourceFunctionalL {Ω : Opens E} {p q : ℝ≥0∞} [Fact (1 ≤ p)]
       (inv_ofReal_sobolevConjugateExp_add_inv_nat hp_top hpn) φ] with x hfx hφx
   rw [hfx, hφx]
 
-/-- **Density Theorem Part B (`W^{1,p}_0(Ω)` test-function characterization of `\eqref{weak}`).**
+/-- **Density Theorem Part B (`W^{1,p}_0(Ω)` test-function characterization of Eq. (4)).**
 For `1 < p < ∞` with `p.toReal < dim E`, bounded `Ω`, and `f ∈ L^q(Ω)` with
 `q ≥ sobolevDualExponent (dim E) p.toReal`, `u ∈ W^{1,p}_0(Ω)` is a weak `p`-Poisson solution if
 and only if `pLaplacePairing u φ = ∫_Ω f(x) φ(x) dx` holds for all `φ ∈ W^{1,p}_0(Ω)`. -/

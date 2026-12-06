@@ -603,7 +603,7 @@ private theorem aperiodic_semigroup_evalOpt_isStarFree_type0 :
           ext w
           change evalOpt f w = some m ↔ w ∈ (0 : _root_.Language α)
           cases w with
-          | nil => simp
+          | nil => simp [(evalOpt_eq_none_iff f).mpr rfl]
           | cons a _ => exact hAemp.elim a
         change IsStarFree target; rw [heq]; exact IsStarFree.zero
       rw [not_isEmpty_iff] at hAemp
@@ -652,7 +652,9 @@ private theorem aperiodic_semigroup_evalOpt_isStarFree_type0 :
           refine and_congr_right fun hall => ?_
           have hsame : evalOpt fB (eraseLetter a w) = evalOpt f w := by
             induction w with
-            | nil => simp [eraseLetter]
+            | nil =>
+              simp [eraseLetter, (evalOpt_eq_none_iff fB).mpr rfl,
+                (evalOpt_eq_none_iff f).mpr rfl]
             | cons c cs ih =>
               have hca : c ≠ a := hall c List.mem_cons_self
               simp only [eraseLetter, hca, ↓reduceDIte, evalOpt_cons, fB]
@@ -730,7 +732,8 @@ private theorem aperiodic_semigroup_evalOpt_isStarFree_type0 :
               rw [evalOpt_append, h_erase v ((hmem_EndB v).mp hend), her', hAplus_eval z hz]
               exact congrArg some hsx
           · intro hm
-            have hne : w ≠ [] := by intro h0; subst h0; simp at hm
+            have hne : w ≠ [] := by
+              intro h0; subst h0; simp [(evalOpt_eq_none_iff f).mpr rfl] at hm
             by_cases hall : ∀ c ∈ w, c = a
             · left; left
               have hA : w ∈ Aplus := ⟨hall, fun h0 => hne ((_root_.Language.mem_one w).mp h0)⟩
@@ -859,7 +862,8 @@ private theorem aperiodic_semigroup_evalOpt_isStarFree_type0 :
             obtain ⟨bs, rfl⟩ := hq_bs
             have hbs_ev : evalOpt fB bs = some c.2 := by
               rw [← evalOpt_map Subtype.val f bs]; exact hq_ev
-            have hbs_ne : bs ≠ [] := by intro h0; subst h0; simp at hbs_ev
+            have hbs_ne : bs ≠ [] := by
+              intro h0; subst h0; simp [(evalOpt_eq_none_iff fB).mpr rfl] at hbs_ev
             split_ifs at hp with hlt
             · change p = List.replicate (c.1.val + 1) a at hp
               subst hp
@@ -1076,7 +1080,8 @@ private theorem aperiodic_semigroup_evalOpt_isStarFree_type0 :
           induction blks generalizing cs with
           | nil =>
             simp only [List.mapM_nil, Option.pure_def, Option.some.injEq] at hmap
-            subst hmap; simp [renderABlocks]
+            subst hmap
+            simp [renderABlocks, (evalOpt_eq_none_iff f).mpr rfl, (evalOpt_eq_none_iff g).mpr rfl]
           | cons p ps ih =>
             rw [mapM_option_cons_eq_some] at hmap
             obtain ⟨c, rest, hc, hrest, rfl⟩ := hmap
@@ -1138,18 +1143,20 @@ private theorem aperiodic_semigroup_evalOpt_isStarFree_type0 :
           IsStarFree.iSup fun p => ((hLu_sf p.1.1).mul (hLz_sf p.1.2.1)).mul (hLk_sf p.1.2.2)
         have hLu_ev : ∀ (o : Option S) (w : List α), w ∈ Lu o → evalOpt f w = o := by
           rintro (_ | s) w hw
-          · rw [(_root_.Language.mem_one w).mp hw]; simp
+          · rw [(_root_.Language.mem_one w).mp hw]; exact (evalOpt_eq_none_iff f).mpr rfl
           · exact hw.2
         have hLz_ev : ∀ (o : Option T) (w : List α), w ∈ Lz o →
             evalOpt f w = o.map Subtype.val := by
           rintro (_ | t) w hw
-          · rw [(_root_.Language.mem_one w).mp hw]; simp
+          · rw [(_root_.Language.mem_one w).mp hw]
+            simp [(evalOpt_eq_none_iff f).mpr rfl]
           · obtain ⟨cs, hcs, hev⟩ := hw
             rw [heval_decode w cs hcs, hev]
         have hLk_ev : ∀ (o : Option (Fin (ω + 1))) (w : List α), w ∈ Lk o →
             evalOpt f w = o.map fun i => spow x i.val := by
           rintro (_ | i) w hw
-          · rw [(_root_.Language.mem_one w).mp hw]; simp
+          · rw [(_root_.Language.mem_one w).mp hw]
+            simp [(evalOpt_eq_none_iff f).mpr rfl]
           · dsimp only [Lk] at hw
             split_ifs at hw with hlt
             · change w = List.replicate (i.val + 1) a at hw
@@ -1315,7 +1322,8 @@ theorem aperiodic_semigroup_evalOpt_isStarFree {α S : Type*} [Finite α] [Semig
   have htr : ∀ w : List α, evalOpt fFin (w.map eA) = (evalOpt f w).map eS := by
     intro w
     induction w with
-    | nil => simp
+    | nil =>
+      simp [(evalOpt_eq_none_iff fFin).mpr rfl, (evalOpt_eq_none_iff f).mpr rfl]
     | cons a t ih =>
       simp only [List.map_cons, evalOpt_cons, ih, fFin, Equiv.symm_apply_apply]
       cases evalOpt f t with
@@ -1359,7 +1367,8 @@ theorem aperiodic_preimage_isStarFree {α M : Type*} [Finite α] [Monoid M] [Fin
         cases hw : evalOpt f w with
         | none => simp [(evalOpt_eq_none_iff f).mp hw]
         | some s =>
-          have hne' : w ≠ [] := by intro h0; subst h0; simp at hw
+          have hne' : w ≠ [] := by
+            intro h0; subst h0; simp [(evalOpt_eq_none_iff f).mpr rfl] at hw
           simp [hne']
       change IsStarFree Ltot; rw [← heq]; exact IsStarFree.one.add hne
     · let Lne : _root_.Language α := { w : List α | evalOpt f w = some m }

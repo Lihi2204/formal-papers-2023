@@ -75,6 +75,7 @@ namespace Papers.arxiv_2308_15758
 
 /-- Canonical Euclidean embedding of planar lattice points `ℤ × ℤ` into
 `EuclideanSpace ℝ (Fin 2)` (`main.tex:466`). -/
+@[nolint defsWithUnderscore]
 noncomputable def latticeToEuclid (p : ℤ × ℤ) : EuclideanSpace ℝ (Fin 2) :=
   (EuclideanSpace.equiv (Fin 2) ℝ).symm ![((p.1 : ℝ)), ((p.2 : ℝ))]
 
@@ -88,6 +89,7 @@ theorem norm_latticeToEuclid_sub (x s : ℤ × ℤ) :
 
 /-- Visibility region `V(s) = {x ∈ Ω^D | ‖x - s‖ ≤ δ}` of a sensor placed at `s`
 (`main.tex:466`). -/
+@[nolint defsWithUnderscore]
 noncomputable def visibilityRegion (ΩD : Finset (ℤ × ℤ)) (δ : ℝ) (s : ℤ × ℤ) : Finset (ℤ × ℤ) := by
   classical
   exact ΩD.filter (fun x ↦ ‖latticeToEuclid x - latticeToEuclid s‖ ≤ δ)
@@ -100,6 +102,7 @@ theorem mem_visibilityRegion_iff (ΩD : Finset (ℤ × ℤ)) (δ : ℝ) (s x : �
 
 /-- Single-sensor detection probability `p(x, s) = e^{-λ ‖x - s‖} · 1_{x ∈ V(s)}`
 (`main.tex:466`). -/
+@[nolint defsWithUnderscore]
 noncomputable def sensorDetectProb (ΩD : Finset (ℤ × ℤ)) (δ lam : ℝ) (x s : ℤ × ℤ) : ℝ := by
   classical
   exact Real.exp (-lam * ‖latticeToEuclid x - latticeToEuclid s‖) *
@@ -144,6 +147,7 @@ theorem sensorDetectProb_le_one (ΩD : Finset (ℤ × ℤ)) (δ : ℝ) {lam : �
 
 /-- Multi-sensor detection probability `p(x, S) = 1 - ∏_{s ∈ S} (1 - p(x, s))` assuming independent
 sensors (`main.tex:468`). -/
+@[nolint defsWithUnderscore]
 noncomputable def multiSensorDetectProb (ΩD : Finset (ℤ × ℤ)) (δ lam : ℝ) (x : ℤ × ℤ)
     (S : Finset (ℤ × ℤ)) : ℝ :=
   1 - ∏ s ∈ S, (1 - sensorDetectProb ΩD δ lam x s)
@@ -215,6 +219,7 @@ theorem isSubmodular_multiSensorDetectProb (ΩD : Finset (ℤ × ℤ)) (δ : ℝ
 
 /-- Discrete multi-agent sensor coverage objective `H(S) = ∑_{x ∈ Ω^D} R(x) p(x, S)`
 (`main.tex:468`, eq. (1) at `main.tex:471`). -/
+@[nolint defsWithUnderscore]
 noncomputable def sensorCoverageObj (ΩD : Finset (ℤ × ℤ)) (R : ℤ × ℤ → ℝ) (δ lam : ℝ)
     (S : Finset (ℤ × ℤ)) : ℝ :=
   ∑ x ∈ ΩD, R x * multiSensorDetectProb ΩD δ lam x S
@@ -263,6 +268,7 @@ theorem isTauCetiSubmodular_sensorCoverageObj (ΩD : Finset (ℤ × ℤ)) {R : �
 /-- The uniform set matroid `Γ = {S ⊆ Ω^D : |S| ≤ K}` for placing at most `K` sensors on the
 discrete mission space `Ω^D` (eq. (1), `main.tex:471`), reusing `Matroid.unifOn` from
 `PaperLib.Combinatorics.Matroid.Rank`. -/
+@[nolint defsWithUnderscore]
 noncomputable def sensorMatroid (ΩD : Finset (ℤ × ℤ)) (K : ℕ) : Matroid (ℤ × ℤ) :=
   Matroid.unifOn (ΩD : Set (ℤ × ℤ)) K
 
@@ -279,6 +285,7 @@ theorem sensorMatroid_eRank_eq {ΩD : Finset (ℤ × ℤ)} {K : ℕ} (hK : K ≤
   exact min_eq_right (Nat.cast_le.mpr hK)
 
 /-- Set-level sensor coverage objective lifted to `Set (ℤ × ℤ) → ℝ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def sensorCoverageSetObj (ΩD : Finset (ℤ × ℤ)) (R : ℤ × ℤ → ℝ) (δ lam : ℝ) :
     Set (ℤ × ℤ) → ℝ :=
   liftFinsetFun (sensorCoverageObj ΩD R δ lam)
@@ -382,10 +389,12 @@ theorem exists_greedy_optimal_topSingletons_sensorCoverage {ΩD : Finset (ℤ ×
 
 /-- Rectangular planar lattice mission space `[0, xMax] × [0, yMax]` of Section V (`main.tex:481`,
 specialized to `xMax = 60`, `yMax = 50`). -/
+@[nolint defsWithUnderscore]
 def rectMissionSpace (xMax yMax : ℤ) : Finset (ℤ × ℤ) :=
   (Finset.Icc (0 : ℤ) xMax) ×ˢ (Finset.Icc (0 : ℤ) yMax)
 
 /-- Linear event mass function `R(x, y) = (x + y) / (xMax + yMax)` of Section V (`main.tex:481`). -/
+@[nolint defsWithUnderscore]
 noncomputable def rectEventMass (xMax yMax : ℤ) (p : ℤ × ℤ) : ℝ :=
   ((p.1 : ℝ) + (p.2 : ℝ)) / ((xMax : ℝ) + (yMax : ℝ))
 
@@ -848,6 +857,213 @@ theorem exists_uniform_orderDependent_strict_improvement_witness :
   have hfG : f G = 6 := by norm_num [G, f, orderDepObj]
   rw [hfG, hB_eq]
   linarith
+
+private noncomputable def gapDef7Obj (S : Set (Fin 3)) : ℝ := by
+  classical
+  exact if (0 : Fin 3) ∈ S then 10
+    else (if (1 : Fin 3) ∈ S then 8 else 0) + (if (2 : Fin 3) ∈ S then 8 else 0)
+
+/-- Witness for Definition 7 (`main.tex:383-389`): on the rank-2 uniform set matroid over
+`Fin 3`, there exist a set submodular objective `f` (`f ∅ = 0`), greedy strategy `G = [0, 1]`,
+top-2 singletons `r = [0, 1]`, and optimal strategy `O = [1, 2]` such that `R < S(G, α)` (`α = 0`,
+`S = ∞`, `R = 18`), the second greedy increment vanishes (`ρ_{g_2}(G_1) = 0`, giving the `0 / 0`
+indeterminate form in Definition 7), the literal totalized sum `∑ (1 / β_i) ρ_{g_i}(G_{i-1})`
+evaluates to `10 < 16 = f̃(O)` (and `f̃(G) / f̃(O) = 5 / 8 < 1 = f̃(G) / 10`), whereas
+`combinedUpperBoundB` evaluates to `18 ≥ 16 = f̃(O)`. -/
+theorem exists_setMatroid_literal_def7_zero_increment_gap :
+    ∃ (M : Matroid (Fin 3)) (f : Set (Fin 3) → ℝ) (G r O : List (Fin 3))
+      (hGlen : G.length = 2),
+      M.eRank = (2 : ℕ) ∧
+      IsSetSubmodularOn f M ∧
+      f ∅ = 0 ∧
+      IsGreedyString (stringMatroidOfMatroid M) (stringExtension f) G 2 ∧
+      IsTopSingletons (stringMatroidOfMatroid M) (stringExtension f) G r 2 ∧
+      IsOptimalString (stringMatroidOfMatroid M) (stringExtension f) O ∧
+      (0 : ℝ) < stringExtension f O ∧
+      (singletonUpperBoundR (stringExtension f) r : WithTop ℝ) <
+        curvatureUpperBoundS (stringMatroidOfMatroid M) (stringExtension f) G 2 ∧
+      discreteDeriv (stringExtension f) (G.take 1) (G[1]'(hGlen.symm ▸ by decide)) = 0 ∧
+      (∑ i : Fin 2,
+        (stageBeta (stringMatroidOfMatroid M) (stringExtension f) G r 2 i)⁻¹ *
+          discreteDeriv (stringExtension f) (G.take i.1) (G[i.1]'(hGlen.symm ▸ i.2))) <
+        stringExtension f O ∧
+      stringExtension f O ≤
+        combinedUpperBoundB (stringMatroidOfMatroid M) (stringExtension f) G r 2 := by
+  classical
+  let M : Matroid (Fin 3) := Matroid.unifOn Set.univ 2
+  let X := stringMatroidOfMatroid M
+  let f := gapDef7Obj
+  let ftilde := stringExtension f
+  let G : List (Fin 3) := [0, 1]
+  let r : List (Fin 3) := [0, 1]
+  let O : List (Fin 3) := [1, 2]
+  have hM_rank : M.eRank = (2 : ℕ) := by
+    rw [Matroid.unifOn_eRank_eq, show (Set.univ : Set (Fin 3)).encard = 3 by simp]
+    decide
+  have hInd_iff : ∀ S : Set (Fin 3), M.Indep S ↔ S.encard ≤ 2 := by
+    intro S; simp [M, Matroid.unifOn_indep_iff]
+  have hf0 : f ∅ = 0 := by simp [f, gapDef7Obj]
+  have hf_mono : ∀ ⦃S T : Set (Fin 3)⦄, M.Indep S → M.Indep T → S ⊆ T → f S ≤ f T := by
+    intro S T _ hT hST
+    rw [hInd_iff] at hT
+    by_cases h0S : (0 : Fin 3) ∈ S
+    · have h0T : (0 : Fin 3) ∈ T := hST h0S
+      simp [f, gapDef7Obj, h0S, h0T]
+    · by_cases h0T : (0 : Fin 3) ∈ T
+      · have hnot12 : ¬ ((1 : Fin 3) ∈ S ∧ (2 : Fin 3) ∈ S) := by
+          rintro ⟨h1S, h2S⟩
+          have hsub3 : Set.univ ⊆ T := by
+            intro x _
+            fin_cases x <;> [exact h0T; exact hST h1S; exact hST h2S]
+          have hcard3 : (3 : ℕ∞) ≤ T.encard := by
+            simpa using Set.encard_le_encard hsub3
+          exact (not_le_of_gt (by decide : (2 : ℕ∞) < 3)) (hcard3.trans hT)
+        by_cases h1S : (1 : Fin 3) ∈ S <;> by_cases h2S : (2 : Fin 3) ∈ S
+        · exact (hnot12 ⟨h1S, h2S⟩).elim
+        · simp [f, gapDef7Obj, h0S, h0T, h1S, h2S]; norm_num
+        · simp [f, gapDef7Obj, h0S, h0T, h1S, h2S]; norm_num
+        · simp [f, gapDef7Obj, h0S, h0T, h1S, h2S]
+      · simp only [f, gapDef7Obj, h0S, ↓reduceIte, h0T]
+        have h1 : (if (1 : Fin 3) ∈ S then (8 : ℝ) else 0) ≤ if (1 : Fin 3) ∈ T then 8 else 0 := by
+          split_ifs with ha hb
+          · exact le_rfl
+          · exact (hb (hST ha)).elim
+          · norm_num
+          · exact le_rfl
+        have h2 : (if (2 : Fin 3) ∈ S then (8 : ℝ) else 0) ≤ if (2 : Fin 3) ∈ T then 8 else 0 := by
+          split_ifs with ha hb
+          · exact le_rfl
+          · exact (hb (hST ha)).elim
+          · norm_num
+          · exact le_rfl
+        linarith
+  have hf_sub : IsSetSubmodularOn f M := by
+    refine ⟨hf_mono, fun S T hS hT hST a haS haT ↦ ?_⟩
+    by_cases haT_mem : a ∈ T
+    · rw [Set.insert_eq_of_mem haT_mem, sub_self, sub_nonneg]
+      exact hf_mono hS haS (Set.subset_insert a S)
+    · rw [hInd_iff, Set.encard_insert_of_notMem haT_mem] at haT
+      have hTcard_le : T.toFinset.card ≤ 1 := by
+        rw [← Set.coe_toFinset T, Set.encard_coe_eq_coe_finsetCard] at haT
+        have haT' : ((T.toFinset.card + 1 : ℕ) : ℕ∞) ≤ ((2 : ℕ) : ℕ∞) := by
+          simpa [Nat.cast_add, Nat.cast_one] using haT
+        exact Nat.le_of_lt_succ (ENat.natCast_le_natCast.mp haT')
+      by_cases hST_eq : S = T
+      · subst hST_eq; exact le_rfl
+      · have hS_lt : S.toFinset.card < T.toFinset.card :=
+          Finset.card_lt_card (Set.toFinset_ssubset_toFinset.mpr
+            (Set.ssubset_iff_subset_ne.mpr ⟨hST, hST_eq⟩))
+        have hS0 : S.toFinset.card = 0 := by omega
+        have hT1 : T.toFinset.card = 1 := by omega
+        have hS_empty : S = ∅ := by
+          rw [← Set.coe_toFinset S, Finset.card_eq_zero.mp hS0, Finset.coe_empty]
+        obtain ⟨b, hb⟩ := Finset.card_eq_one.mp hT1
+        have hT_eq : T = {b} := by rw [← Set.coe_toFinset T, hb, Finset.coe_singleton]
+        subst hS_empty; rw [hT_eq]
+        have hab : a ≠ b := by
+          intro h; apply haT_mem; rw [hT_eq, h]; simp
+        fin_cases a <;> fin_cases b <;>
+          first | exact (hab rfl).elim | simp [f, gapDef7Obj]
+  have hGmem : G ∈ X := by
+    rw [show X = stringMatroidOfMatroid M from rfl, mem_stringMatroidOfMatroid_iff, hInd_iff]
+    refine ⟨by decide, ?_⟩
+    have : stringToSet G ⊆ ({0, 1} : Set (Fin 3)) := by
+      intro x hx
+      simp only [G, mem_stringToSet_iff, List.mem_cons, List.not_mem_nil, or_false] at hx
+      exact hx
+    exact (Set.encard_le_encard this).trans (by rw [Set.encard_pair (by decide)])
+  have hOmem : O ∈ X := by
+    rw [show X = stringMatroidOfMatroid M from rfl, mem_stringMatroidOfMatroid_iff, hInd_iff]
+    refine ⟨by decide, ?_⟩
+    have : stringToSet O ⊆ ({1, 2} : Set (Fin 3)) := by
+      intro x hx
+      simp only [O, mem_stringToSet_iff, List.mem_cons, List.not_mem_nil, or_false] at hx
+      exact hx
+    exact (Set.encard_le_encard this).trans (by rw [Set.encard_pair (by decide)])
+  have hf_val : ∀ A : List (Fin 3),
+      ftilde A = if (0 : Fin 3) ∈ A then 10
+        else (if (1 : Fin 3) ∈ A then 8 else 0) + (if (2 : Fin 3) ∈ A then 8 else 0) := by
+    intro A; dsimp only [ftilde]; rw [stringExtension_eq]
+    simp [f, gapDef7Obj, mem_stringToSet_iff]
+  have hGreedy : IsGreedyString X ftilde G 2 := by
+    refine ⟨hGmem, rfl, fun i a ha ↦ ?_⟩
+    fin_cases i
+    · fin_cases a <;> simp [G, hf_val] <;> norm_num
+    · have htake : G.take 1 = [0] := rfl
+      have htake_mem : G.take 1 ∈ X :=
+        (isFiniteRankStringMatroid_ofMatroid M hM_rank).take_mem hGmem 1
+      have ha_ne0 : a ≠ 0 := by
+        have := ((isFeasible_stringMatroidOfMatroid_iff htake_mem a).mp ha).1
+        intro h0; exact this (by simp [htake, h0])
+      fin_cases a
+      · exact (ha_ne0 rfl).elim
+      · simp [G, hf_val]
+      · simp [G, hf_val]
+  have hsing_mem : ∀ a : Fin 3, [a] ∈ X := fun a ↦ by
+    rw [show X = stringMatroidOfMatroid M from rfl, mem_stringMatroidOfMatroid_iff, hInd_iff]
+    refine ⟨List.nodup_singleton a, ?_⟩
+    have : stringToSet [a] = ({a} : Set (Fin 3)) := by ext x; simp [mem_stringToSet_iff]
+    rw [this, Set.encard_singleton]; decide
+  have hr : IsTopSingletons X ftilde G r 2 := by
+    refine ⟨rfl, by decide, fun a _ ↦ hsing_mem a, fun _ _ ↦ rfl, fun i a _ hatake ↦ ?_⟩
+    fin_cases i
+    · fin_cases a <;> simp [r, discreteDeriv_eq_sub, hf_val] <;> norm_num
+    · have ha_ne0 : a ≠ 0 := fun h0 ↦ hatake (by simp [r, h0])
+      fin_cases a
+      · exact (ha_ne0 rfl).elim
+      · simp [r, discreteDeriv_eq_sub, hf_val]
+      · simp [r, discreteDeriv_eq_sub, hf_val]
+  have hOpt : IsOptimalString X ftilde O := by
+    refine ⟨hOmem, fun A _ ↦ ?_⟩
+    have hO16 : ftilde O = 16 := by simp [O, hf_val]; norm_num
+    rw [hO16, hf_val]
+    split_ifs <;> norm_num
+  have hα_le : minAlpha X ftilde G 2 ≤ 0 := by
+    have h1_mem : (1 : Fin 3) ∈ feasiblePosActions X ftilde G 1 := by
+      rw [mem_feasiblePosActions_iff]
+      refine ⟨hsing_mem 1, by simp [discreteDeriv_eq_sub, hf_val], ?_⟩
+      rw [isFeasible_stringMatroidOfMatroid_iff
+        ((isFiniteRankStringMatroid_ofMatroid M hM_rank).take_mem hGmem 1)]
+      refine ⟨by decide, (hInd_iff _).mpr ?_⟩
+      have : insert (1 : Fin 3) (stringToSet (G.take 1)) ⊆ ({0, 1} : Set (Fin 3)) := by
+        intro x hx; rcases Set.mem_insert_iff.mp hx with rfl | hx
+        · simp
+        · simp [G, mem_stringToSet_iff] at hx; simp [hx]
+      exact (Set.encard_le_encard this).trans (by rw [Set.encard_pair (by decide)])
+    have h1_unp := (mem_feasiblePosActions_iff X ftilde G 1 1).mp h1_mem
+    have hmul := stageAlpha_mul_le (isStringSubmodularOn_stringExtension hf_sub).forwardMonotone
+      (isFiniteRankStringMatroid_ofMatroid M hM_rank).nil_mem
+      ((isFiniteRankStringMatroid_ofMatroid M hM_rank).take_mem hGmem 1) h1_unp.1 h1_unp.2.2
+    have hder0 : discreteDeriv ftilde [] (1 : Fin 3) = 8 := by
+      simp [discreteDeriv_eq_sub, hf_val]
+    have hder1 : discreteDeriv ftilde (G.take 1) (1 : Fin 3) = 0 := by
+      simp [G, discreteDeriv_eq_sub, hf_val]
+    rw [hder0, hder1] at hmul
+    exact (minAlpha_le X ftilde G ⟨1, by omega⟩).trans (by linarith)
+  have hS_top : curvatureUpperBoundS X ftilde G 2 = ⊤ :=
+    curvatureUpperBoundS_of_minAlpha_le_zero hα_le
+  have hR_eq : singletonUpperBoundR ftilde r = 18 := by
+    rw [singletonUpperBoundR_eq_sum ftilde (r := r) (K := 2) rfl, Fin.sum_univ_two]
+    simp [r, discreteDeriv_eq_sub, hf_val]
+    norm_num
+  have hR_lt_S :
+      (singletonUpperBoundR ftilde r : WithTop ℝ) < curvatureUpperBoundS X ftilde G 2 := by
+    rw [hS_top]; exact WithTop.coe_lt_top _
+  have hGlen : G.length = 2 := rfl
+  have hder_G1 : discreteDeriv ftilde (G.take 1) (G[1]'(hGlen.symm ▸ by decide)) = 0 := by
+    simp [G, discreteDeriv_eq_sub, hf_val]
+  have hsum_eq :
+      (∑ i : Fin 2, (stageBeta X ftilde G r 2 i)⁻¹ *
+        discreteDeriv ftilde (G.take i.1) (G[i.1]'(hGlen.symm ▸ i.2))) = 10 := by
+    rw [Fin.sum_univ_two]
+    rw [stageBeta_of_lt 0 hR_lt_S (by simp [G]) (by simp [r]),
+      stageBeta_of_lt 1 hR_lt_S (by simp [G]) (by simp [r])]
+    simp [G, r, discreteDeriv_eq_sub, hf_val]
+  have hO16 : ftilde O = 16 := by simp [O, hf_val]; norm_num
+  have hB18 : combinedUpperBoundB X ftilde G r 2 = 18 := by
+    rw [combinedUpperBoundB_of_minAlpha_le_zero hα_le, hR_eq]
+  refine ⟨M, f, G, r, O, hGlen, hM_rank, hf_sub, hf0, hGreedy, hr, hOpt,
+    by linarith, hR_lt_S, hder_G1, by linarith, by linarith⟩
 
 end NonVacuityAndStrictImprovementWitnesses
 

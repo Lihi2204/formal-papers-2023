@@ -29,15 +29,15 @@ $(\mathfrak{S}_{k,k} \rtimes \langle \tau \rangle)$-cosets.
   `youngSwapCosetEnsemble`: right-coset equivalences, quotients, and coset ensembles.
 - `condExp_mul_groupAlg_mul_eq_zero_of_basis`: basis reduction for $\mathfrak{S}_k$-covariance.
 - `isSkFree_youngSubgroup_cosets_of_c'_eq_zero`, `isSkFree_youngSwapSubgroup_cosets`,
-  `not_isSkFree_same_youngCoset`, `not_isSkFree_same_youngSwapCoset`: `\label{MainTh3}`.
+  `not_isSkFree_same_youngCoset`, `not_isSkFree_same_youngSwapCoset`: Corollary 2.17.
 - `isSemicircularSystem_of_distinct_youngSwapCosets`, `isCircular_of_distinct_youngSwapCosets`,
   `isStarFreelyIndependent_of_distinct_youngSwapCosets`,
   `convergesInStarDist_of_distinct_youngSwapCosets`, `repWithTranspose`:
-  `\label{cor:Cfree-general}` (and `c' = 0` transpose extension).
+  Corollary 2.18 (and `c' = 0` transpose extension).
 
 ## Source correspondence
 
-Formalizes Section `\ref{Sec:MainTh}` Corollaries `\label{MainTh3}` and `\label{cor:Cfree-general}`
+Formalizes Section 2.2 Corollaries 2.17 and 2.18
 of `arXiv:2307.11439v1`.
 
 ## Formalization Notes
@@ -206,7 +206,7 @@ theorem condExp_mul_groupAlg_mul_eq_zero_of_basis {k : ℕ} {A : Type*}
     S.condExp (x * S.incl b * y) = 0 := by
   conv_lhs => rw [groupAlg_eq_sum_basis b, map_sum, Finset.mul_sum, Finset.sum_mul, map_sum]
   refine Finset.sum_eq_zero fun η _ ↦ ?_
-  rw [map_smul, mul_smul_comm, smul_mul_assoc, map_smul, hbasis η, smul_zero]
+  rw [map_smul, mul_smul_comm, smul_mul_assoc, S.condExp.map_smul, hbasis η, smul_zero]
 
 private lemma sameYoungCoset_of_withStar_match {k : ℕ} {σ₁ σ₂ : Equiv.Perm (Fin (2 * k))}
     {ε₁ ε₂ : Bool} (hne : ε₁ ≠ ε₂) {η η' : Equiv.Perm (Fin k)}
@@ -259,7 +259,7 @@ private lemma if_bool_eq_withStar {B K : Type*} [Star B] (m : K → B) (j : K) (
     (if ε = true then star (m j) else m j) = StarPolynomial.withStar m (j, ε) := by
   cases ε <;> simp
 
-/-- Corollary `\label{MainTh3}` (item 1, general $\mathfrak{S}_k^*$-limit): when $c' = 0$, the
+/-- Corollary 2.17 (item 1, general $\mathfrak{S}_k^*$-limit): when $c' = 0$, the
 ensembles indexed by distinct right $\mathfrak{S}_{k,k}$-cosets are $\mathfrak{S}_k$-free. -/
 theorem isSkFree_youngSubgroup_cosets_of_c'_eq_zero_of_convergesInSkDist
     {Ω : ℕ → Type*} [∀ N, MeasurableSpace (Ω N)] {μ : ∀ N, Measure (Ω N)} {k : ℕ} (hk : 1 ≤ k)
@@ -288,7 +288,7 @@ theorem isSkFree_youngSubgroup_cosets_of_c'_eq_zero_of_convergesInSkDist
         (sameYoungCoset_of_withStar_match hε heq)) hq
     · rw [ite_eq_right heq, zero_smul]
 
-/-- Corollary `\label{MainTh3}` (item 1): when $c' = 0$, the limiting flattenings indexed by
+/-- Corollary 2.17 (item 1): when $c' = 0$, the limiting flattenings indexed by
 distinct right $\mathfrak{S}_{k,k}$-cosets are $\mathfrak{S}_k$-free in `limitSkProbSpace`. -/
 theorem isSkFree_youngSubgroup_cosets_of_c'_eq_zero
     {Ω : ℕ → Type*} [∀ N, MeasurableSpace (Ω N)] {μ : ∀ N, Measure (Ω N)} {k : ℕ} (hk : 1 ≤ k)
@@ -298,7 +298,7 @@ theorem isSkFree_youngSubgroup_cosets_of_c'_eq_zero
   isSkFree_youngSubgroup_cosets_of_c'_eq_zero_of_convergesInSkDist hk hM hc'
     (convergesInSkDist_limitSkProbSpace hk hM)
 
-/-- Corollary `\label{MainTh3}` (item 2, general $\mathfrak{S}_k^*$-limit): for arbitrary
+/-- Corollary 2.17 (item 2, general $\mathfrak{S}_k^*$-limit): for arbitrary
 $(c, c')$, ensembles indexed by distinct right $(\mathfrak{S}_{k,k} \rtimes
 \langle \tau \rangle)$-cosets are $\mathfrak{S}_k$-free. -/
 theorem isSkFree_youngSwapSubgroup_cosets_of_convergesInSkDist
@@ -326,7 +326,7 @@ theorem isSkFree_youngSwapSubgroup_cosets_of_convergesInSkDist
       (sameYoungSwapCoset_of_withStar_match heq)) hq
   · rw [ite_eq_right heq, zero_smul]
 
-/-- Corollary `\label{MainTh3}` (item 2): for arbitrary $(c, c')$, the limiting flattenings indexed
+/-- Corollary 2.17 (item 2): for arbitrary $(c, c')$, the limiting flattenings indexed
 by distinct right $(\mathfrak{S}_{k,k} \rtimes \langle \tau \rangle)$-cosets are
 $\mathfrak{S}_k$-free in `limitSkProbSpace`. -/
 theorem isSkFree_youngSwapSubgroup_cosets
@@ -337,7 +337,7 @@ theorem isSkFree_youngSwapSubgroup_cosets
   isSkFree_youngSwapSubgroup_cosets_of_convergesInSkDist hk hM
     (convergesInSkDist_limitSkProbSpace hk hM)
 
-/-- Sharpness of `\label{MainTh3}` (general limit): two flattenings in the same right
+/-- Sharpness of Corollary 2.17 (general limit): two flattenings in the same right
 $\mathfrak{S}_{k,k}$-coset are not $\mathfrak{S}_k$-free (since $c > 0$). -/
 theorem not_isSkFree_same_youngCoset_of_convergesInSkDist
     {Ω : ℕ → Type*} [∀ N, MeasurableSpace (Ω N)] {μ : ∀ N, Measure (Ω N)} {k : ℕ} (hk : 1 ≤ k)
@@ -363,7 +363,7 @@ theorem not_isSkFree_same_youngCoset_of_convergesInSkDist
   rw [ite_eq_left hσ] at hcoeff
   exact Complex.ofReal_ne_zero.mpr hM.hc_pos.ne' hcoeff.symm
 
-/-- Sharpness of `\label{MainTh3}` (item 1): flattenings in the same right
+/-- Sharpness of Corollary 2.17 (item 1): flattenings in the same right
 $\mathfrak{S}_{k,k}$-coset are not $\mathfrak{S}_k$-free in `limitSkProbSpace`. -/
 theorem not_isSkFree_same_youngCoset
     {Ω : ℕ → Type*} [∀ N, MeasurableSpace (Ω N)] {μ : ∀ N, Measure (Ω N)} {k : ℕ} (hk : 1 ≤ k)
@@ -374,7 +374,7 @@ theorem not_isSkFree_same_youngCoset
   not_isSkFree_same_youngCoset_of_convergesInSkDist hk hM
     (convergesInSkDist_limitSkProbSpace hk hM) hcos
 
-/-- Sharpness of `\label{MainTh3}` (general limit, $c' \ne 0$): two flattenings in the same
+/-- Sharpness of Corollary 2.17 (general limit, $c' \ne 0$): two flattenings in the same
 right $(\mathfrak{S}_{k,k} \rtimes \langle \tau \rangle)$-coset are not $\mathfrak{S}_k$-free. -/
 theorem not_isSkFree_same_youngSwapCoset_of_convergesInSkDist
     {Ω : ℕ → Type*} [∀ N, MeasurableSpace (Ω N)] {μ : ∀ N, Measure (Ω N)} {k : ℕ} (hk : 1 ≤ k)
@@ -403,7 +403,7 @@ theorem not_isSkFree_same_youngSwapCoset_of_convergesInSkDist
     rw [ite_eq_left hσ'] at hcoeff
     exact hc' hcoeff.symm
 
-/-- Sharpness of `\label{MainTh3}` (item 2): when $c' \ne 0$, flattenings in the same right
+/-- Sharpness of Corollary 2.17 (item 2): when $c' \ne 0$, flattenings in the same right
 $(\mathfrak{S}_{k,k} \rtimes \langle \tau \rangle)$-coset are not $\mathfrak{S}_k$-free in
 `limitSkProbSpace`. -/
 theorem not_isSkFree_same_youngSwapCoset
@@ -520,7 +520,7 @@ private lemma condExp_withStar_distinct_youngSwapCosets_any_c'
     · exact absurd (sameYoungSwapCoset_of_withStar_match heq) (hrep hij)
     · rw [ite_eq_right heq, zero_smul]
 
-/-- Corollary `\label{cor:Cfree-general}` (part 1a): for any representative map `rep` landing in
+/-- Corollary 2.18 (part 1a): for any representative map `rep` landing in
 pairwise distinct $(\mathfrak{S}_{k,k} \rtimes \langle \tau \rangle)$-cosets and arbitrary
 $(c, c')$, `(StarPolynomial.withStar (limitGen k ∘ rep))` is a scalar semicircular system with
 variance-$c$ circular covariance. -/
@@ -548,7 +548,7 @@ theorem isSemicircularSystem_of_distinct_youngSwapCosets
   ext x y
   rw [SkProbSpace.canonicalState_def, hscal x y, map_smul, unitCoeff_one, smul_eq_mul, mul_one]
 
-/-- Corollary `\label{cor:Cfree-general}` (part 1b): each scaled coordinate
+/-- Corollary 2.18 (part 1b): each scaled coordinate
 $c^{-1/2} m_{\mathrm{rep}(i)}$ is a standard circular variable in `limitSkProbSpace`. -/
 theorem isCircular_of_distinct_youngSwapCosets
     {Ω : ℕ → Type*} [∀ N, MeasurableSpace (Ω N)] {μ : ∀ N, Measure (Ω N)} {k : ℕ} (hk : 1 ≤ k)
@@ -590,7 +590,7 @@ theorem isCircular_of_distinct_youngSwapCosets
   rw [hvec, hcov] at hscaled
   exact hscaled
 
-/-- Corollary `\label{cor:Cfree-general}` (part 1c): `fun i ↦ limitGen k (rep i)` is $*$-freely
+/-- Corollary 2.18 (part 1c): `fun i ↦ limitGen k (rep i)` is $*$-freely
 independent in `limitSkProbSpace`. -/
 theorem isStarFreelyIndependent_of_distinct_youngSwapCosets
     {Ω : ℕ → Type*} [∀ N, MeasurableSpace (Ω N)] {μ : ∀ N, Measure (Ω N)} {k : ℕ} (hk : 1 ≤ k)
@@ -610,7 +610,7 @@ theorem isStarFreelyIndependent_of_distinct_youngSwapCosets
   rw [SkProbSpace.canonicalState_def, hscal (j₁, ε₁) (j₂, ε₂), ite_eq_right (by simp [hj]),
     zero_smul, map_zero]
 
-/-- Corollary `\label{cor:Cfree-general}` (part 1d): the finite-$N$ flattenings
+/-- Corollary 2.18 (part 1d): the finite-$N$ flattenings
 `fun N ω i ↦ flattening (M N ω) (rep i)` converge in $*$-distribution to `limitGen k ∘ rep`. -/
 theorem convergesInStarDist_of_distinct_youngSwapCosets
     {Ω : ℕ → Type*} [∀ N, MeasurableSpace (Ω N)] {μ : ∀ N, Measure (Ω N)} {k : ℕ} (hk : 1 ≤ k)
@@ -704,7 +704,7 @@ private lemma condExp_withStar_repWithTranspose {Ω : ℕ → Type*} [∀ N, Mea
           (pairwise_not_sameYoungCoset_repWithTranspose hk hrep hpq)
       · rw [ite_eq_right heq, zero_smul]
 
-/-- Corollary `\label{cor:Cfree-general}` (part 2a, $c' = 0$): adjoining the transposes via
+/-- Corollary 2.18 (part 2a, $c' = 0$): adjoining the transposes via
 `repWithTranspose rep` still yields a scalar semicircular system. -/
 theorem isSemicircularSystem_of_distinct_youngSwapCosets_withTranspose
     {Ω : ℕ → Type*} [∀ N, MeasurableSpace (Ω N)] {μ : ∀ N, Measure (Ω N)} {k : ℕ} (hk : 1 ≤ k)
@@ -726,7 +726,7 @@ theorem isSemicircularSystem_of_distinct_youngSwapCosets_withTranspose
   ext x y
   rw [SkProbSpace.canonicalState_def, hscal x y, map_smul, unitCoeff_one, smul_eq_mul, mul_one]
 
-/-- Corollary `\label{cor:Cfree-general}` (part 2b, $c' = 0$): `limitGen k ∘ repWithTranspose rep`
+/-- Corollary 2.18 (part 2b, $c' = 0$): `limitGen k ∘ repWithTranspose rep`
 is $*$-freely independent in `limitSkProbSpace`. -/
 theorem isStarFreelyIndependent_of_distinct_youngSwapCosets_withTranspose
     {Ω : ℕ → Type*} [∀ N, MeasurableSpace (Ω N)] {μ : ∀ N, Measure (Ω N)} {k : ℕ} (hk : 1 ≤ k)
@@ -747,7 +747,7 @@ theorem isStarFreelyIndependent_of_distinct_youngSwapCosets_withTranspose
   rw [SkProbSpace.canonicalState_def, hscal (p, ε₁) (q, ε₂), ite_eq_right (by simp [hpq]),
     zero_smul, map_zero]
 
-/-- Corollary `\label{cor:Cfree-general}` (part 2c): the flattenings together with their
+/-- Corollary 2.18 (part 2c): the flattenings together with their
 transposes converge in $*$-distribution to `limitGen k ∘ repWithTranspose rep`. -/
 theorem convergesInStarDist_of_distinct_youngSwapCosets_withTranspose
     {Ω : ℕ → Type*} [∀ N, MeasurableSpace (Ω N)] {μ : ∀ N, Measure (Ω N)} {k : ℕ} (hk : 1 ≤ k)

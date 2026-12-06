@@ -12,7 +12,7 @@ module
 -/
 
 public import Papers.arxiv_2308_13308.Defs
-public import Papers.arxiv_2308_13308.AdaptedCalculus
+import Papers.arxiv_2308_13308.AdaptedCalculus
 
 import Mathlib.Analysis.Calculus.FDeriv.Comp
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 # Metrical d-Connection on the Anisotropic Conformal Tangent Bundle
 
 Formalizes the four components `(L^λ_{μν}, L̃^a_{bμ}, C^c_{ab}, C̃^λ_{μc})` of the metrical
-d-connection from Section 2 (`\label{sec2}`, Eqs. (11)--(14)) of *Anisotropic Conformal Dark
+d-connection from Section 2 (Eqs. (11)--(14)) of *Anisotropic Conformal Dark
 Gravity on the Lorentz Tangent Bundle Spacetime* (`arXiv:2308.13308v1`), proves their equivalence
 with the `σ = exp(f)` formulations, proves horizontal and vertical torsion-freeness, and proves
 all four metric compatibility identities.
@@ -36,7 +36,7 @@ all four metric compatibility identities.
 
 ## Source correspondence
 
-* `apssamp.tex` (`\label{sec2}`, Eqs. (11)--(14)): metrical d-connection components
+* `apssamp.tex` (Sec. 2, Eqs. (11)--(14)): metrical d-connection components
   `(L, L̃, C, C̃)` and their torsion-free and metric compatibility properties.
 
 ## Formalization Notes
@@ -57,6 +57,7 @@ section DConnection
 variable {n : ℕ}
 
 /-- Horizontal d-connection coefficient `L^λ_{μν}` (Eq. (11)). -/
+@[nolint defsWithUnderscore]
 def dConnL
     (γ : EuclideanSpace ℝ (Fin n) →
       EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ)
@@ -83,6 +84,7 @@ theorem dConnL_def
             ∑ rho : Fin n, metricInv γ p.1 lam rho * adaptedDeriv N f rho p) := by rfl
 
 /-- Mixed horizontal-vertical d-connection coefficient `L̃^a_{bμ}` (Eq. (12)). -/
+@[nolint defsWithUnderscore]
 def dConnTildeL
     (γ : EuclideanSpace ℝ (Fin n) →
       EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ)
@@ -113,6 +115,7 @@ theorem dConnTildeL_def
             vertPartial (fun q ↦ N q d mu) c p) := by rfl
 
 /-- Vertical d-connection coefficient `C^c_{ab}` (Eq. (13)). -/
+@[nolint defsWithUnderscore]
 def dConnC
     (γ : EuclideanSpace ℝ (Fin n) →
       EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ)
@@ -135,6 +138,7 @@ theorem dConnC_def
           ∑ d : Fin n, metricInv γ p.1 c d * vertPartial f d p) := by rfl
 
 /-- Mixed vertical-horizontal d-connection coefficient `C̃^λ_{μc}` (Eq. (14)). -/
+@[nolint defsWithUnderscore]
 def dConnTildeC
     (f : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n) → ℝ)
     (p : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n)) (lam mu c : Fin n) : ℝ :=

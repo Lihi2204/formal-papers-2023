@@ -46,9 +46,9 @@ Bernoulli witness.
   * Squared Hellinger distance $H(P, Q)^2 = \frac{1}{2} \int (\sqrt{p} - \sqrt{q})^2 \, d\nu$
     (lines 301–302): `InformationTheory.sqHellingerDist`, `hellingerDist`,
     `InformationTheory.sqHellingerDist_eq_half_integral_of_ac`.
-  * `\label{lem.general_lb}`, eq. `\eqref{eq.lem1_2}` (lines 303–311):
+  * Lemma 2.1, eq. `(1)` (lines 303–311):
     `sq_integral_sub_div_mul_inv_sub_le_variance_add`.
-  * Eq. `\eqref{eq.1}` (lines 313–319): `model_sq_integral_sub_le_variance_add`.
+  * Eq. `(2)` (lines 313–319): `model_sq_integral_sub_le_variance_add`.
   * Worst-case variance lower bound (lines 320–326): `model_worstCase_variance_lower_bound`,
     `model_worstCase_sSup_variance_lower_bound`.
   * Sharpness witness on `Bool`: `bernoulli_sq_integral_sub_div_mul_inv_sub_eq_variance_add`.
@@ -72,6 +72,7 @@ section Hellinger
 variable {Ω : Type*} [MeasurableSpace Ω]
 
 /-- The Hellinger distance `H(P, Q) = √(sqHellingerDist P Q)` between measures `P` and `Q`. -/
+@[nolint defsWithUnderscore]
 noncomputable def hellingerDist (P Q : Measure Ω) : ℝ :=
   Real.sqrt (sqHellingerDist P Q)
 

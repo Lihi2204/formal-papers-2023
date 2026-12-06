@@ -79,14 +79,11 @@ Subsection 2.2.2 of Janus, Ulanicki, and Diao
 ## Source correspondence
 
 Corresponds to `milp_scheduling_manuscript.tex`:
-- Subsection 2.2.1:
-  `\label{linearized_pump_power_long}`,
-  and `\label{eq:power_binary_linearization}`.
+- Subsection 2.2.1: Eqs. (11)–(17).
 - Appendix Subsection 5.1: analytical slope and
   intercept formulas `m_j^q`, `m_j^s`, and `c_j = -2 P_j(q₀, s₀)`.
 - Subsection 2.2.2: 3-segment secant slopes and
-  intercepts and binary disaggregation equations `\label{eq:flow_single_pipe}`, and
-  `\label{eq:pipe_headloss_linear}`.
+  intercepts and binary disaggregation equations Eqs. (18)–(23).
 
 ## Formalization Notes
 
@@ -94,9 +91,8 @@ Corresponds to `milp_scheduling_manuscript.tex`:
    lines 399–412)**: Line 399 states that `U_{power}`
    need only exceed the largest power consumption calculated by the model. However, when pump `j` is
    switched off (`n_j(k) = 0`), pump segment disaggregation forces `q_j(k) = 0` and `s_j(k) = 0`,
-   while `\label{eq:power_binary_linearization}` forces `P_j(k) = 0`. Substituting these values into
-   `\label{eq:linearized_pump_power_inequality}` yields `-U_{power} ≤ c_j ≤ U_{power}`, where
-   `c_j = -2 P_j(q₀, s₀)`. Because `2 P_j(q₀, s₀)` can
+   while Eq. (17) forces `P_j(k) = 0`. Substituting these values into Eq. (16) yields
+   `-U_{power} ≤ c_j ≤ U_{power}`, where `c_j = -2 P_j(q₀, s₀)`. Because `2 P_j(q₀, s₀)` can
    exceed the maximum power over the operating range (for instance when `q₀` is near the nominal
    operating flow), choosing `U_{power}` larger than maximum model power alone can leave the `OFF`
    state infeasible (`not_exists_isPumpPowerBigU_off_of_gt_maxPower`). Feasibility of both `ON` and
@@ -109,7 +105,7 @@ Corresponds to `milp_scheduling_manuscript.tex`:
    (`isLinearizedPipeStep_nodeHead_iff`).
 -/
 
-@[expose] public section
+public section
 
 open Matrix
 
@@ -121,6 +117,7 @@ section PumpPowerLinearization
 
 /-- Flow slope coefficient `m_j^q = 3 a₃ q₀² + 2 a₂ s₀ q₀ + a₁ s₀²` in the linearized pump power
 equation. -/
+@[expose]
 def linPumpPowerFlowCoeff (a₃ a₂ a₁ q₀ s₀ : ℝ) : ℝ :=
   3 * a₃ * q₀ ^ 2 + 2 * a₂ * s₀ * q₀ + a₁ * s₀ ^ 2
 
@@ -138,6 +135,7 @@ lemma linPumpPowerFlowCoeff_apply (a₃ a₂ a₁ q₀ s₀ : ℝ) :
 
 /-- Speed slope coefficient `m_j^s = a₂ q₀² + 2 a₁ q₀ s₀ + 3 a₀ s₀²` in the linearized pump power
 equation. -/
+@[expose]
 def linPumpPowerSpeedCoeff (a₂ a₁ a₀ q₀ s₀ : ℝ) : ℝ :=
   a₂ * q₀ ^ 2 + 2 * a₁ * q₀ * s₀ + 3 * a₀ * s₀ ^ 2
 
@@ -155,6 +153,7 @@ lemma linPumpPowerSpeedCoeff_apply (a₂ a₁ a₀ q₀ s₀ : ℝ) :
 
 /-- Affine intercept `c_j = -2 (a₀ s₀³ + a₁ q₀ s₀² + a₂ q₀² s₀ + a₃ q₀³)` in the linearized pump
 power equation. -/
+@[expose]
 def linPumpPowerIntercept (a₃ a₂ a₁ a₀ q₀ s₀ : ℝ) : ℝ :=
   -2 * (a₀ * s₀ ^ 3 + a₁ * q₀ * s₀ ^ 2 + a₂ * q₀ ^ 2 * s₀ + a₃ * q₀ ^ 3)
 
@@ -243,6 +242,7 @@ theorem hasFDerivAt_singlePumpPower (a₃ a₂ a₁ a₀ q₀ s₀ : ℝ) :
     ring
 
 /-- First-order power difference `P'(q, s) = m^q (q - q₀) + m^s (s - s₀)` relative to `(q₀, s₀)`. -/
+@[expose]
 def linPumpPowerDiff (a₃ a₂ a₁ a₀ q₀ s₀ q s : ℝ) : ℝ :=
   linPumpPowerFlowCoeff a₃ a₂ a₁ q₀ s₀ * (q - q₀) +
     linPumpPowerSpeedCoeff a₂ a₁ a₀ q₀ s₀ * (s - s₀)
@@ -261,6 +261,7 @@ lemma linPumpPowerDiff_self (a₃ a₂ a₁ a₀ q₀ s₀ : ℝ) :
   ring
 
 /-- Tangent-plane linearized pump power `P(q₀, s₀) + P'(q, s)`. -/
+@[expose]
 def linPumpPowerTangent (a₃ a₂ a₁ a₀ q₀ s₀ q s : ℝ) : ℝ :=
   singlePumpPower a₃ a₂ a₁ a₀ q₀ s₀ + linPumpPowerDiff a₃ a₂ a₁ a₀ q₀ s₀ q s
 
@@ -276,6 +277,7 @@ lemma linPumpPowerTangent_self (a₃ a₂ a₁ a₀ q₀ s₀ : ℝ) :
   rw [linPumpPowerTangent_def, linPumpPowerDiff_self, add_zero]
 
 /-- Collected affine pump power expression `m^q q + m^s s + c`. -/
+@[expose]
 def linPumpPowerAffine (a₃ a₂ a₁ a₀ q₀ s₀ q s : ℝ) : ℝ :=
   linPumpPowerFlowCoeff a₃ a₂ a₁ q₀ s₀ * q +
     linPumpPowerSpeedCoeff a₂ a₁ a₀ q₀ s₀ * s +
@@ -290,7 +292,7 @@ lemma linPumpPowerAffine_def (a₃ a₂ a₁ a₀ q₀ s₀ q s : ℝ) :
   rfl
 
 /-- **Exact algebraic equivalence of tangent and affine pump power formulas
-(`\label{eq:linearized_pump_power}` and `\label{eq:linearized_pump_power_simplified}`).** -/
+(Eqs. (14)–(15)).** -/
 theorem linPumpPowerTangent_eq_linPumpPowerAffine (a₃ a₂ a₁ a₀ q₀ s₀ q s : ℝ) :
     linPumpPowerTangent a₃ a₂ a₁ a₀ q₀ s₀ q s =
       linPumpPowerAffine a₃ a₂ a₁ a₀ q₀ s₀ q s := by
@@ -329,10 +331,10 @@ end PumpPowerLinearization
 
 section PumpPowerBigU
 
-/-- Big-`U_{power}` status-gated linearized pump power system
-(`\label{eq:linearized_pump_power_inequality}` and `\label{eq:power_binary_linearization}`):
+/-- Big-`U_{power}` status-gated linearized pump power system (Eqs. (16)–(17)):
 binary status `n ∈ {0, 1}`, `(n - 1) * uPower ≤ m_q * q + m_s * s + c - p ≤ (1 - n) * uPower`,
 and `0 ≤ p ≤ n * uPower`. -/
+@[expose]
 def IsPumpPowerBigU (uPower m_q m_s c n q s p : ℝ) : Prop :=
   Optimization.IsBinary n ∧
     (n - 1) * uPower ≤ m_q * q + m_s * s + c - p ∧
@@ -441,7 +443,7 @@ parameters `(a₃, a₂, a₁, a₀) = (1 / 10, 1 / 5, 1, 2)` on the operating b
 linearized at nominal speed `(q₀, s₀) = (1, 1)` with `uPower = 6`:
 1. `singlePumpPower` is strictly positive and strictly increasing in flow on `[0, 3 / 2] × (0, 1]`,
    attaining its maximum `343 / 80 < uPower` on `[0, 3 / 2] × [0, 1]` at `(3 / 2, 1)`;
-2. `linPumpPowerAffine` also attains its maximum `23 / 4 < uPower` on `[0, 3 / 2] × [0, 1]`;
+2. `linPumpPowerAffine` also attains its maximum `83 / 20 < uPower` on `[0, 3 / 2] × [0, 1]`;
 3. at `(q₀, s₀) = (1, 1)`, the active state `n = 1` satisfies `IsPumpPowerBigU`;
 4. yet at the switched-off state `(n, q, s) = (0, 0, 0)`, no `p : ℝ` satisfies `IsPumpPowerBigU`
    because `|c| = 2 P(q₀, s₀) = 33 / 5 > 6 = uPower`. -/
@@ -583,7 +585,7 @@ structure PipeBreakpoints where
 
 /-- Strict positivity and ordering predicate `0 < bp.q1 ∧ bp.q1 < bp.q2` for symmetric 3-segment
 pipe breakpoints. -/
-def PipeBreakpoints.IsOrdered (bp : PipeBreakpoints) : Prop :=
+@[expose] def PipeBreakpoints.IsOrdered (bp : PipeBreakpoints) : Prop :=
   0 < bp.q1 ∧ bp.q1 < bp.q2
 
 /-- Definitional equality for `PipeBreakpoints.IsOrdered`. -/
@@ -594,10 +596,10 @@ lemma PipeBreakpoints.isOrdered_def (bp : PipeBreakpoints) :
 @[simp, grind =]
 lemma PipeBreakpoints.isOrdered_iff (bp : PipeBreakpoints) :
     bp.IsOrdered ↔ 0 < bp.q1 ∧ bp.q1 < bp.q2 :=
-  Iff.rfl
+  Iff.of_eq (PipeBreakpoints.isOrdered_def bp)
 
 /-- Symmetric 4-breakpoint flow vector `![-q₂, -q₁, q₁, q₂]` on `Fin 4`. -/
-def pipeNodes (q₁ q₂ : ℝ) : Fin 4 → ℝ :=
+@[expose] def pipeNodes (q₁ q₂ : ℝ) : Fin 4 → ℝ :=
   ![-q₂, -q₁, q₁, q₂]
 
 /-- Definitional equality for `pipeNodes`. -/
@@ -632,7 +634,7 @@ theorem PipeBreakpoints.IsOrdered.strictMono_pipeNodes {bp : PipeBreakpoints}
 
 /-- Lower flow endpoints `![-q₂, -q₁, q₁]` of the 3 pipe segments
 `[-q₂, -q₁]`, `[-q₁, q₁]`, `[q₁, q₂]`. -/
-def pipeSegLower (q₁ q₂ : ℝ) : Fin 3 → ℝ :=
+@[expose] def pipeSegLower (q₁ q₂ : ℝ) : Fin 3 → ℝ :=
   ![-q₂, -q₁, q₁]
 
 /-- Definitional equality for `pipeSegLower`. -/
@@ -656,7 +658,7 @@ lemma pipeSegLower_eq_pipeNodes_castSucc (q₁ q₂ : ℝ) (i : Fin 3) :
 
 /-- Upper flow endpoints `![-q₁, q₁, q₂]` of the 3 pipe segments
 `[-q₂, -q₁]`, `[-q₁, q₁]`, `[q₁, q₂]`. -/
-def pipeSegUpper (q₁ q₂ : ℝ) : Fin 3 → ℝ :=
+@[expose] def pipeSegUpper (q₁ q₂ : ℝ) : Fin 3 → ℝ :=
   ![-q₁, q₁, q₂]
 
 /-- Definitional equality for `pipeSegUpper`. -/
@@ -680,7 +682,7 @@ lemma pipeSegUpper_eq_pipeNodes_succ (q₁ q₂ : ℝ) (i : Fin 3) :
 
 /-- Secant slope `m_{j,i}` of segment `i : Fin 3` of the 3-segment piecewise-linear pipe headloss
 characteristic. -/
-noncomputable def pipeSegSlope (R q₁ q₂ : ℝ) (i : Fin 3) : ℝ :=
+@[expose] noncomputable def pipeSegSlope (R q₁ q₂ : ℝ) (i : Fin 3) : ℝ :=
   Optimization.secantSlope
     (pipeSegLower q₁ q₂ i) (pipeHeadlossChar R (pipeSegLower q₁ q₂ i))
     (pipeSegUpper q₁ q₂ i) (pipeHeadlossChar R (pipeSegUpper q₁ q₂ i))
@@ -695,7 +697,7 @@ lemma pipeSegSlope_def (R q₁ q₂ : ℝ) (i : Fin 3) :
 
 /-- Secant intercept `c_{j,i}` of segment `i : Fin 3` of the 3-segment piecewise-linear pipe
 headloss characteristic. -/
-noncomputable def pipeSegIntercept (R q₁ q₂ : ℝ) (i : Fin 3) : ℝ :=
+@[expose] noncomputable def pipeSegIntercept (R q₁ q₂ : ℝ) (i : Fin 3) : ℝ :=
   Optimization.secantIntercept
     (pipeSegLower q₁ q₂ i) (pipeHeadlossChar R (pipeSegLower q₁ q₂ i))
     (pipeSegUpper q₁ q₂ i) (pipeHeadlossChar R (pipeSegUpper q₁ q₂ i))
@@ -896,7 +898,7 @@ theorem abs_pipeHeadlossChar_sub_pipeSeg_zero_le {R q₁ q₂ q : ℝ}
   exact hsym
 
 /-- Continuous 3-segment piecewise-linear pipe headloss function on `[-q₂, q₂]`. -/
-noncomputable def linPipeHeadloss (R q₁ q₂ q : ℝ) : ℝ :=
+@[expose] noncomputable def linPipeHeadloss (R q₁ q₂ q : ℝ) : ℝ :=
   if q < -q₁ then R * (q₂ + q₁) * q + R * q₁ * q₂
   else if q ≤ q₁ then R * q₁ * q
   else R * (q₂ + q₁) * q - R * q₁ * q₂
@@ -956,7 +958,7 @@ theorem linPipeHeadloss_neg (R : ℝ) {q₁ : ℝ} (hq₁ : 0 ≤ q₁) (q₂ q 
 `bb` is binary, `bb_i \tilde{q}_{i-1} ≤ ww_i ≤ bb_i \tilde{q}_i` for `i : Fin 3`,
 `q - ∑ i, ww_i = 0`, `(∑ i, bb_i) - 1 = 0`, and
 `h_o - h_d - ∑ i, (m_i ww_i + c_i bb_i) = 0`. -/
-def IsLinearizedPipeStep (R q₁ q₂ q h_o h_d : ℝ) (ww bb : Fin 3 → ℝ) : Prop :=
+@[expose] def IsLinearizedPipeStep (R q₁ q₂ q h_o h_d : ℝ) (ww bb : Fin 3 → ℝ) : Prop :=
   Optimization.IsBinaryVec bb ∧
     (∀ i : Fin 3,
       bb i * pipeSegLower q₁ q₂ i ≤ ww i ∧ ww i ≤ bb i * pipeSegUpper q₁ q₂ i) ∧

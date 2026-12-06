@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: MirSaleh Bahavarnia, Ahmad F. Taha, "Quick
    Updates for the Perturbed Static Output Feedback Control Problem in Linear Systems with
-   Applications to Power Systems", arXiv:2307.16178 (v1), https://arxiv.org/abs/2307.16178.
+   Applications to Power Systems", arXiv:2307.16178 (v5), https://arxiv.org/abs/2307.16178.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.Topology.Order.IntermediateValue
 This module integrates the stability-radius, optimal gain-update, and geometric area-metric
 frameworks for perturbed static output feedback (SOF) linear systems from MirSaleh Bahavarnia and
 Ahmad F. Taha, *"Quick Updates for the Perturbed Static Output Feedback Control Problem in Linear
-Systems with Applications to Power Systems"* (`arXiv:2307.16178v1`), under standard Lean axioms:
+Systems with Applications to Power Systems"* (`arXiv:2307.16178v5`), under standard Lean axioms:
 
 1. **Updated SOF gain and closed-loop identity**: `updatedSofGain`, `updatedSofGain_zero`, and
    `updatedClosedLoopMatrix_eq_updatedSofGain`.
@@ -81,25 +81,26 @@ Systems with Applications to Power Systems"* (`arXiv:2307.16178v1`), under stand
 
 ## Source correspondence
 
-- `root.tex` (`arXiv:2307.16178v1`), Sections `\label{sec:MR}`, and Appendix `\label{ApndxC}`:
-  - Proposition `\label{Prop2}` (`root.tex` lines 241–266), Corollary `\label{Coro2}` (`root.tex`
-    lines 267–293), and Appendix `\label{ApndxC}` Equation `\label{ssbr}` `(25)` (`root.tex` lines
-    512–528): `norm_lt_mdrp_of_lt`, `norm_optUpdateResidual_lt_mdrp_iff`,
+- `root.tex` (`arXiv:2307.16178v5`), Section 4.2, Section 5, and Appendix C:
+  - Proposition 2 (`root.tex:246-265`, Equations `(19a)`–`(20)`), Corollary 2
+    (`root.tex:272-297`, Equations `(21)`–`(22)`), and Appendix C Equation `(29)`
+    (`root.tex:722-741`): `norm_lt_mdrp_of_lt`, `norm_optUpdateResidual_lt_mdrp_iff`,
     `proposition2_stability_of_rho_lt_mdrp`, `proposition2_param_mem_unitStabilitySquare`,
     `proposition2_stability_of_mem_guaranteedRegion`, `proposition2_areaMetric_monotonicity`,
     `corollary2_areaMetric_derivatives_and_limits`.
-  - Procedure `\label{proced}` (`root.tex` lines 313–324): `updatedSofGain`, `updatedSofGain_zero`,
+  - Procedure 1 (`root.tex:319-328`): `updatedSofGain`, `updatedSofGain_zero`,
     `updatedClosedLoopMatrix_eq_updatedSofGain`.
-  - Section 5.1 (`root.tex` lines 326–356), Equation `\label{OPaux}` `(22)` and `AC3` benchmark:
-    `auxMaxSpectralAbscissa`, `exists_unit_vec_eq_auxMaxSpectralAbscissa`,
-    `auxMaxSpectralAbscissa_lt_zero_iff`, `zero_le_auxMaxSpectralAbscissa_iff`, `ac3Fnominal`,
-    `ac3Gopt`, `ac3Fupdated`, `ac3Fnominal_add_ac3Gopt`, `ac3_gainUpdate_eq`,
-    `ac3_concrete_nonvacuity`, `ac3_end_to_end_pipeline`.
-  - Section 5.2 (`root.tex` lines 357–386), Equations `\label{NDAEs}` `(23a)`–`(23b)`, `(24)`,
-    LQR-to-SOF gain conversion, and IEEE multi-machine power system benchmarks:
-    `ndaeLinearizedStateMatrix`, `ndae_algebraic_elimination`, `lqrToSofGain`,
-    `lqrToSofGain_of_mul`, `lqrToSofGain_ieeeOutputMatrix`, `updatedSofGain_lqrToSofGain`,
-    `ieeeOutputMatrix`, `ieeeOutputMatrix_rank`, `ieee_dimensions_valid`, `ieee_benchmark_cases`,
+  - Section 5.1 (`root.tex:330-359`), Equations `(23)`–`(24)`, and Section 5.2 (`AC3` benchmark,
+    `root.tex:376-404`): `auxMaxSpectralAbscissa`,
+    `exists_unit_vec_eq_auxMaxSpectralAbscissa`, `auxMaxSpectralAbscissa_lt_zero_iff`,
+    `zero_le_auxMaxSpectralAbscissa_iff`, `ac3Fnominal`, `ac3Gopt`, `ac3Fupdated`,
+    `ac3Fnominal_add_ac3Gopt`, `ac3_gainUpdate_eq`, `ac3_concrete_nonvacuity`,
+    `ac3_end_to_end_pipeline`.
+  - Section 5.3.1 (`root.tex:454-520`), Equations `(27a)`–`(27b)` and `(28)`, LQR-to-SOF gain
+    conversion, and IEEE multi-machine power system benchmarks: `ndaeLinearizedStateMatrix`,
+    `ndae_algebraic_elimination`, `lqrToSofGain`, `lqrToSofGain_of_mul`,
+    `lqrToSofGain_ieeeOutputMatrix`, `updatedSofGain_lqrToSofGain`, `ieeeOutputMatrix`,
+    `ieeeOutputMatrix_rank`, `ieee_dimensions_valid`, `ieee_benchmark_cases`,
     `relativePerturbationPercent`.
 
 ## Formalization Notes
@@ -107,7 +108,7 @@ Systems with Applications to Power Systems"* (`arXiv:2307.16178v1`), under stand
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -121,6 +122,7 @@ open scoped InnerProductSpace Matrix Matrix.Norms.Frobenius Kronecker
 section UpdatedGain
 
 /-- Updated static output feedback controller gain `F + gainUpdateOpt B C Δ`. -/
+@[expose, nolint defsWithUnderscore]
 def updatedSofGain {n m p : ℕ} (B : Matrix (Fin n) (Fin m) ℝ)
     (C : Matrix (Fin p) (Fin n) ℝ) (F : Matrix (Fin m) (Fin p) ℝ)
     (Δ : Matrix (Fin n) (Fin n) ℝ) : Matrix (Fin m) (Fin p) ℝ :=
@@ -487,7 +489,9 @@ section AuxiliaryOptimization
 /-- Auxiliary optimization objective
 `sSup { r | ∃ v ≠ 0, r = α(𝒜 + β • vecLinearEquiv.symm (‖v‖⁻¹ • v)) }` for estimating the minimum
 destabilizing real perturbation of `𝒜`. -/
-noncomputable def auxMaxSpectralAbscissa {n : ℕ} (𝒜 : Matrix (Fin n) (Fin n) ℝ) (β : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def auxMaxSpectralAbscissa {n : ℕ} (𝒜 : Matrix (Fin n) (Fin n) ℝ) (β : ℝ) :
+    ℝ :=
   sSup { r : ℝ | ∃ v : Fin n × Fin n → ℝ,
     v ≠ 0 ∧
       r = (𝒜 + β • (Matrix.vecLinearEquiv ℝ (Fin n) (Fin n)).symm
@@ -688,6 +692,7 @@ section BenchmarkVerifications
 
 /-- Nominal static output feedback gain matrix `F` for the `L-1011` lateral-axis (`AC3`)
 benchmark (`n = 5`, `m = 2`, `p = 4`). -/
+@[expose, nolint defsWithUnderscore]
 def ac3Fnominal : Matrix (Fin 2) (Fin 4) ℝ :=
   Matrix.of ![![0, 0, 0, -0.5057], ![0.7521, 0, -3.0713, 1.1408]]
 
@@ -703,6 +708,7 @@ theorem ac3Fnominal_apply (i : Fin 2) (j : Fin 4) :
   rfl
 
 /-- Optimal static output feedback gain update `G*` for the `AC3` benchmark at `(0.45, 0.45)`. -/
+@[expose, nolint defsWithUnderscore]
 def ac3Gopt : Matrix (Fin 2) (Fin 4) ℝ :=
   Matrix.of ![![0.0745, -0.2034, 0.0214, -0.0939], ![0.0115, -0.0302, 0.0018, -0.0169]]
 
@@ -720,6 +726,7 @@ theorem ac3Gopt_apply (i : Fin 2) (j : Fin 4) :
   rfl
 
 /-- Updated static output feedback gain matrix `F + G*` for the `AC3` benchmark. -/
+@[expose, nolint defsWithUnderscore]
 def ac3Fupdated : Matrix (Fin 2) (Fin 4) ℝ :=
   Matrix.of ![![0.0745, -0.2034, 0.0214, -0.5996], ![0.7636, -0.0302, -3.0695, 1.1239]]
 
@@ -750,6 +757,7 @@ theorem ac3_gainUpdate_eq (B : Matrix (Fin 5) (Fin 2) ℝ) (C : Matrix (Fin 4) (
 
 /-- Linearized power-network state matrix `g_x - g_a * h_a⁻¹ * h_x` obtained by eliminating the
 algebraic variables from a linearized differential-algebraic equation. -/
+@[expose, nolint defsWithUnderscore]
 def ndaeLinearizedStateMatrix {n_x n_a : ℕ}
     (g_x : Matrix (Fin n_x) (Fin n_x) ℝ) (g_a : Matrix (Fin n_x) (Fin n_a) ℝ)
     (h_x : Matrix (Fin n_a) (Fin n_x) ℝ) (h_a : Matrix (Fin n_a) (Fin n_a) ℝ) :
@@ -800,6 +808,7 @@ theorem ndae_algebraic_elimination {n_x n_a m : ℕ}
 
 /-- Nominal static output feedback gain `K * Cᵀ * (C * Cᵀ)⁻¹` extracted from a state-feedback
 gain `K` and output matrix `C`. -/
+@[expose, nolint defsWithUnderscore]
 def lqrToSofGain {n m p : ℕ} (K : Matrix (Fin m) (Fin n) ℝ)
     (C : Matrix (Fin p) (Fin n) ℝ) : Matrix (Fin m) (Fin p) ℝ :=
   K * Cᵀ * (C * Cᵀ)⁻¹
@@ -836,6 +845,7 @@ theorem updatedSofGain_lqrToSofGain {n m p : ℕ}
 
 /-- Rectangular identity output matrix `C ∈ ℝ^{p × n}` with `1` on the main diagonal and `0`
 elsewhere. -/
+@[expose, nolint defsWithUnderscore]
 def ieeeOutputMatrix (n p : ℕ) : Matrix (Fin p) (Fin n) ℝ :=
   Matrix.of fun i j ↦ if (i : ℕ) = (j : ℕ) then 1 else 0
 
@@ -923,6 +933,7 @@ theorem ieee_benchmark_cases :
     ⟨h49.1, h49.2.1, h49.2.2, ieeeOutputMatrix_rank (by norm_num)⟩⟩
 
 /-- Relative Frobenius-norm perturbation percentage `100 * (‖Δ‖ / ‖A₀‖)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def relativePerturbationPercent {n : ℕ}
     (A₀ Δ : Matrix (Fin n) (Fin n) ℝ) : ℝ :=
   100 * (‖Δ‖ / ‖A₀‖)

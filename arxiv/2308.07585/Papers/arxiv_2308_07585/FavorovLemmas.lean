@@ -5,6 +5,15 @@ Authors: The Formal Papers contributors
 -/
 module
 
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Sergii Favorov, "Generalized Fourier
+   quasicrystals and almost periodic sets", arXiv:2308.07585v1,
+   https://arxiv.org/abs/2308.07585. Public domain dedication under CC0 1.0
+   (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
+   https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
+   Lean 4; no endorsement by the original authors is implied. See README.md.
+-/
+
 public import Mathlib.Analysis.Analytic.Order
 public import Papers.arxiv_2308_07585.Defs
 
@@ -24,7 +33,7 @@ import TauCeti.Analysis.Complex.Conformal.Hurwitz
 
 Formalization of the two classical complex-analytic lemmas invoked in the proof of Theorem 3 in
 Section 3 of S. Yu. Favorov, *"Generalized Fourier quasicrystals and almost
-periodic sets"* (`arXiv:2308.07585`):
+periodic sets"* (`arXiv:2308.07585v1`):
 
 1. **Levin's zero-avoidance lower bound (`levin_zero_avoidance_lower_bound`)**:
    for any non-identically-zero entire almost periodic function `G : ℂ → ℂ`, any horizontal strip
@@ -46,9 +55,8 @@ periodic sets"* (`arXiv:2308.07585`):
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2308.07585`, `\cite{L}` Ch. VI
-  Lemma 1): Levin's lower bound outside `ε`-neighborhoods of zeros and Hadamard's order-1
-  exponential quotient representation.
+* `main.tex` (`arXiv:2308.07585v1`, `main.tex:538-546`): Levin (1980) Ch. VI Lemma 1 lower bound
+  outside `ε`-neighborhoods of zeros and Hadamard's order-1 exponential quotient representation.
 
 ## Formalization Notes
 

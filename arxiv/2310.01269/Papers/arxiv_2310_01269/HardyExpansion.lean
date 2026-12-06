@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Javad Mashreghi, William Verreault,
-   "Nonlinear expansions in reproducing kernel Hilbert spaces", arXiv:2310.01269,
+   "Nonlinear expansions in reproducing kernel Hilbert spaces", arXiv:2310.01269v1,
    https://arxiv.org/abs/2310.01269, DOI: https://doi.org/10.1007/s43670-023-00069-3. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -19,7 +19,7 @@ import TauCeti.Analysis.Fourier.Uniqueness
 /-!
 # Nonlinear Expansions in Disc Hardy Spaces $H^p(\mathbb{D})$ ($1 < p < \infty$)
 
-Formalizes Section 3 of Mashreghi–Verreault (`arXiv:2310.01269`):
+Formalizes Section 3 of Mashreghi–Verreault (`arXiv:2310.01269v1`, `main.tex:287-438`):
 
 1. Analytic and co-analytic Toeplitz operators on `Complex.DiskHardySpace p` ($1 < p < \infty$),
    establishing the M. Riesz boundedness bound (`norm_toeplitz_op_le`), analytic multiplication
@@ -29,9 +29,10 @@ Formalizes Section 3 of Mashreghi–Verreault (`arXiv:2310.01269`):
 2. Operators `hardyP` ($P_b = T_b T_{\bar b}$) and `hardyQ` ($Q_b = I - P_b$), the one-step
    identity `hardy_step0`, idempotence for inner multipliers across all $1 < p < \infty$
    (`hardyCoAnalytic_comp_hardyMulOp_of_isInnerElement`, `hardyP_idempotent_of_isInnerElement`),
-   the $H^2$ dichotomy `hardyP_two_idempotent_iff` ($P_b^2 = P_b \iff b = 0 \lor b$ inner), and the
-   counterexample `hardyP_idempotent_counterexample` ($b = 0$) to the prose claim that $P_b$ and
-   $Q_b$ are projections iff $b$ is inner.
+   the full $H^p$ dichotomy `hardyP_idempotent_iff` ($P_b^2 = P_b \iff b = 0 \lor b$ inner)
+   and `hardyQ_idempotent_iff_hardyP` for all $1 < p < \infty$ (with $H^2$ specialization
+   `hardyP_two_idempotent_iff`), and the counterexample `hardyP_idempotent_counterexample` ($b = 0$)
+   to the prose claim that $P_b$ and $Q_b$ are projections iff $b$ is inner.
 3. Finite partial products `hardyPartialProd` and iterated finite-step expansions `hardy_step1`,
    `hardy_step2`, `hardy_step3`, and `hardy_partial_expansion`.
 4. Convergence theorems `hardy_conv_one` and
@@ -54,6 +55,8 @@ Formalizes Section 3 of Mashreghi–Verreault (`arXiv:2310.01269`):
   `Papers.arxiv_2310_01269.hardyQ_add_hardyP`, `Papers.arxiv_2310_01269.hardy_step0`,
   `Papers.arxiv_2310_01269.hardyCoAnalytic_comp_hardyMulOp_of_isInnerElement`,
   `Papers.arxiv_2310_01269.hardyP_idempotent_of_isInnerElement`,
+  `Papers.arxiv_2310_01269.hardyP_idempotent_iff`,
+  `Papers.arxiv_2310_01269.hardyQ_idempotent_iff_hardyP`,
   `Papers.arxiv_2310_01269.hardyP_two_idempotent_iff`,
   `Papers.arxiv_2310_01269.hardyP_idempotent_counterexample`.
 - `Papers.arxiv_2310_01269.hardyPartialProd`,
@@ -69,24 +72,26 @@ Formalizes Section 3 of Mashreghi–Verreault (`arXiv:2310.01269`):
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2310.01269`, Section 3):
-- `\label{E:toeplitz-0}`--\label{E:toeplitz-2}` (lines 296--306): `norm_toeplitz_op_le`,
+In `main.tex` (`arXiv:2310.01269v1`, Section 3):
+- Equations (3.1)--(3.3) (`main.tex:296-306`): `norm_toeplitz_op_le`,
   `hardyAnalyticToeplitz_eq_hardyMulOp`, `hardyCoAnalyticToeplitz_comp`.
-- Lines 308--321: `hardyP`, `hardyQ`, `hardy_step0`,
-  `hardyP_idempotent_of_isInnerElement`, `hardyP_two_idempotent_iff`,
+- `main.tex:308-321`: `hardyP`, `hardyQ`, `hardy_step0`,
+  `hardyP_idempotent_of_isInnerElement`, `hardyP_idempotent_iff`,
+  `hardyQ_idempotent_iff_hardyP`, `hardyP_two_idempotent_iff`,
   `hardyP_idempotent_counterexample`.
-- `\label{E:step1}`--\label{E:step3}` (lines 324--335) and line 360: `hardy_step1`, `hardy_step2`,
+- Equations (3.5)--(3.7) (`main.tex:324-335`) and `main.tex:360`: `hardy_step1`, `hardy_step2`,
   `hardy_step3`, `hardy_partial_expansion`.
-- `\label{T:conv-1}` (lines 341--411): `hardy_conv_one`.
-- `\label{T:conv-2}` (lines 421--438): `hardy_conv_two_of_tendsto_pointwise`, `hardy_conv_two`.
+- Theorem 3.8 (`main.tex:341-411`): `hardy_conv_one`.
+- Theorem 3.9 (`main.tex:421-438`): `hardy_conv_two_of_tendsto_pointwise`, `hardy_conv_two`.
 
 ## Formalization Notes
 
-In `main.tex` (line 314), the prose claims that for $b$ in the
-closed unit ball of $H^\infty$, $P_b$ and $Q_b$ are projections if and only if $b$ is inner. This
-fails at $b = 0$, where $P_0 = 0$ and $Q_0 = I$ are idempotent (`hardyP_idempotent_counterexample`
-for all $1 < p < \infty$); on $H^2(\mathbb{D})$, `hardyP_two_idempotent_iff` establishes the sharp
-dichotomy $P_b^2 = P_b \iff b = 0 \lor \mathrm{IsInnerElement}\, b$.
+In `main.tex:314`, the prose claims that for $b$ in the closed unit ball of $H^\infty$, $P_b$
+and $Q_b$ are projections if and only if $b$ is inner. This fails at $b = 0$, where $P_0 = 0$
+and $Q_0 = I$ are idempotent (`hardyP_idempotent_counterexample` for all $1 < p < \infty$);
+`hardyP_idempotent_iff` and `hardyQ_idempotent_iff_hardyP` establish the sharp dichotomy
+$P_b^2 = P_b \iff Q_b^2 = Q_b \iff b = 0 \lor \mathrm{IsInnerElement}\, b$ for all
+$1 < p < \infty$.
 -/
 
 public section
@@ -163,8 +168,8 @@ def hardyCoAnalyticToeplitz (p : ℝ) [Fact (1 ≤ p)] (hp : 1 < p)
     DiskHardySpace p →L[ℂ] DiskHardySpace p :=
   toeplitz p hp (star (HInftyBanachAlg.toHardyMultiplierLp b))
 
-/-- **Equation `(E:toeplitz-0)`**: operator-norm bound `‖T_φ‖ ≤ c_p ‖φ‖_∞` on `DiskHardySpace p`
-for $1 < p < \infty$. -/
+/-- **Equation (3.1)** (`main.tex:296-298`): operator-norm bound `‖T_φ‖ ≤ c_p ‖φ‖_∞` on
+`DiskHardySpace p` for $1 < p < \infty$. -/
 theorem norm_toeplitz_op_le (p : ℝ) [Fact (1 ≤ p)] (hp : 1 < p)
     (φ : Lp ℂ ∞ unitCircleMeasure) :
     ‖toeplitz p hp φ‖ ≤ rieszProjConst p * ‖φ‖ :=
@@ -177,7 +182,8 @@ theorem norm_hardyCoAnalyticToeplitz_le (p : ℝ) [Fact (1 ≤ p)] (hp : 1 < p)
   have h := norm_toeplitz_op_le p hp (star (HInftyBanachAlg.toHardyMultiplierLp b))
   rwa [norm_star, HInftyBanachAlg.norm_toHardyMultiplierLp] at h
 
-/-- **Equation `(E:toeplitz-1)`**: $T_b = M_b$ on `DiskHardySpace p` ($1 < p < \infty$). -/
+/-- **Equation (3.2)** (`main.tex:300-302`):
+$T_b = M_b$ on `DiskHardySpace p` ($1 < p < \infty$). -/
 theorem hardyAnalyticToeplitz_eq_hardyMulOp (p : ℝ) [Fact (1 ≤ p)] (hp : 1 < p)
     (b : HInftyBanachAlg (Metric.ball (0 : ℂ) 1)) :
     hardyAnalyticToeplitz p hp b = hardyMulOp p b :=
@@ -190,7 +196,7 @@ theorem hardyAnalyticToeplitz_apply_of_mem (p : ℝ) [Fact (1 ≤ p)] (hp : 1 < 
     hardyAnalyticToeplitz p hp b f z = bcfZeroExtend b.1 z * f z := by
   rw [hardyAnalyticToeplitz_eq_hardyMulOp, hardyMulOp_apply_of_mem p b f hz]
 
-/-- **Equation `(E:toeplitz-2)`**: co-analytic Toeplitz operators commute and satisfy
+/-- **Equation (3.3)** (`main.tex:304-306`): co-analytic Toeplitz operators commute and satisfy
 $T_{\overline{b_1}} T_{\overline{b_2}} = T_{\overline{b_2}} T_{\overline{b_1}} =
 T_{\overline{b_1 b_2}}$. -/
 theorem hardyCoAnalyticToeplitz_comp (p : ℝ) [Fact (1 ≤ p)] (hp : 1 < p)
@@ -236,8 +242,8 @@ theorem hardyQ_add_hardyP (p : ℝ) [Fact (1 ≤ p)] (hp : 1 < p)
     hardyQ p hp b + hardyP p hp b = ContinuousLinearMap.id ℂ (DiskHardySpace p) :=
   sub_add_cancel _ _
 
-/-- **Equation `(E:step0)`**: one-step decomposition $f = Q_b f + b\, T_{\overline{b}} f$ in
-`DiskHardySpace p` ($1 < p < \infty$). -/
+/-- **Equation (3.4)** (`main.tex:319-321`): one-step decomposition
+$f = Q_b f + b\, T_{\overline{b}} f$ in `DiskHardySpace p` ($1 < p < \infty$). -/
 theorem hardy_step0 (p : ℝ) [Fact (1 ≤ p)] (hp : 1 < p)
     (b : HInftyBanachAlg (Metric.ball (0 : ℂ) 1)) (f : DiskHardySpace p) :
     f = hardyQ p hp b f + hardyMulOp p b (hardyCoAnalyticToeplitz p hp b f) := by
@@ -501,49 +507,11 @@ private lemma inner_toHardySpace_hardyCoAnalytic_left
   have h := inner_toHardySpace_toeplitz (star (HInftyBanachAlg.toHardyMultiplierLp b)) u v
   rwa [star_star] at h
 
-private lemma isInnerElement_of_hardyMulOp_monomial_two_norm_one
+private lemma isInnerElement_of_integral_norm_sq_eq_one
     {b : HInftyBanachAlg (Metric.ball (0 : ℂ) 1)} (hb : ‖b‖ ≤ 1)
-    (h1 : ‖hardyMulOp 2 b (monomial 2 0)‖ = 1) :
+    (hint_sq :
+      ∫ θ : AddCircle (1 : ℝ), ‖radialBoundaryValue b θ‖ ^ 2 ∂unitCircleMeasure = 1) :
     IsInnerElement b := by
-  have hbd_norm : ‖(toHardySpace (hardyMulOp 2 b (monomial 2 0)) :
-      Lp ℂ 2 (AddCircle.haarAddCircle (T := 1)))‖ ^ 2 = 1 := by
-    change ‖toHardySpace (hardyMulOp 2 b (monomial 2 0))‖ ^ 2 = 1
-    rw [toHardySpace.norm_map, h1, one_pow]
-  have hint_sq :
-      ∫ θ : AddCircle (1 : ℝ), ‖radialBoundaryValue b θ‖ ^ 2 ∂unitCircleMeasure = 1 := by
-    have hae : ((toHardySpace (hardyMulOp 2 b (monomial 2 0)) :
-        Lp ℂ 2 (AddCircle.haarAddCircle (T := 1))) : AddCircle (1 : ℝ) → ℂ) =ᵐ[
-        unitCircleMeasure] radialBoundaryValue b := by
-      have hfour : (fourierLp (T := 1) (ENNReal.ofReal 2) 0 : AddCircle (1 : ℝ) → ℂ) =ᵐ[
-          unitCircleMeasure] ⇑(fourier (T := 1) (0 : ℤ)) :=
-        ae_unitCircle_iff.mpr (coeFn_fourierLp (T := 1) (ENNReal.ofReal 2) 0)
-      filter_upwards [coeFn_toHardySpace (hardyMulOp 2 b (monomial 2 0)),
-        show (boundaryLp 2 (hardyMulOp 2 b (monomial 2 0)) : AddCircle (1 : ℝ) → ℂ) =ᵐ[
-            unitCircleMeasure] radialBoundaryValue b by
-          rw [boundaryLp_hardyMulOp 2 (by norm_num) b (monomial 2 0)]
-          filter_upwards [Lp.coeFn_lpSMul (r := ENNReal.ofReal 2)
-              (HInftyBanachAlg.toHardyMultiplierLp b) (boundaryLp 2 (monomial 2 0)),
-            HInftyBanachAlg.coeFn_toHardyMultiplierLp b,
-            show (boundaryLp 2 (monomial 2 0) : AddCircle (1 : ℝ) → ℂ) =ᵐ[unitCircleMeasure]
-              ⇑(fourier (T := 1) (0 : ℤ)) by rw [boundaryLp_monomial]; exact hfour] with
-              θ a1 a2 a3
-          rw [a1, Pi.smul_apply', a2, a3, fourier_zero, smul_eq_mul, mul_one]] with θ c1 c2
-      exact c1.trans c2
-    have hL2 := Lp.integral_norm_sq_eq_norm_sq
-      (toHardySpace (hardyMulOp 2 b (monomial 2 0)) :
-        Lp ℂ 2 (AddCircle.haarAddCircle (T := 1)))
-    rw [hbd_norm] at hL2
-    have hae_haar := ae_unitCircle_iff.mp hae
-    have h_eq_haar :=
-      (integral_congr_ae (hae_haar.mono fun θ hθ ↦ congrArg (fun z : ℂ ↦ ‖z‖ ^ 2) hθ)).symm
-    rw [hL2] at h_eq_haar
-    have h_int_eq :
-        ∫ θ : AddCircle (1 : ℝ), ‖radialBoundaryValue b θ‖ ^ 2 ∂unitCircleMeasure =
-          ∫ θ : AddCircle (1 : ℝ), ‖radialBoundaryValue b θ‖ ^ 2
-            ∂AddCircle.haarAddCircle (T := 1) :=
-      congrArg (fun μ ↦ ∫ θ : AddCircle (1 : ℝ), ‖radialBoundaryValue b θ‖ ^ 2 ∂μ)
-        unitCircleMeasure_def
-    exact h_int_eq.trans h_eq_haar
   have hint_rb : Integrable (fun θ : AddCircle (1 : ℝ) ↦ ‖radialBoundaryValue b θ‖ ^ 2)
       unitCircleMeasure := by
     have haesm : AEStronglyMeasurable (fun θ : AddCircle (1 : ℝ) ↦
@@ -573,113 +541,191 @@ private lemma isInnerElement_of_hardyMulOp_monomial_two_norm_one
   filter_upwards [fatouRadialLimitProperty b, hae_one] with θ ⟨L, hL⟩ hnorm
   exact ⟨L, hL, hL.radialBoundaryValue_eq ▸ hnorm⟩
 
-/-- **$H^2$ projection dichotomy**: on `DiskHardySpace 2`, for `b` in the closed unit ball of
+private lemma powerSeries_coeff_zero_eq_zero_of_ball
+    {a : ℕ → ℂ} {C : ℝ} (hC : ∀ n : ℕ, ‖a n‖ ≤ C)
+    {z₀ : ℂ} (hz₀ : z₀ ∈ Metric.ball (0 : ℂ) 1) {r : ℝ} (hr0 : 0 < r)
+    (hzero : ∀ w ∈ Metric.ball z₀ r, ∑' n : ℕ, a n * w ^ n = 0) :
+    a 0 = 0 := by
+  let R : ℝ := (1 + ‖z₀‖) / 2
+  have hz₀_lt : ‖z₀‖ < 1 := mem_ball_zero_iff.mp hz₀
+  have hR_gt : ‖z₀‖ < R := by dsimp [R]; linarith
+  have hR_lt : R < 1 := by dsimp [R]; linarith
+  have hR_pos : 0 < R := (norm_nonneg z₀).trans_lt hR_gt
+  let r₀ : ℝ≥0 := ⟨R, hR_pos.le⟩
+  let pser : FormalMultilinearSeries ℂ ℂ ℂ := FormalMultilinearSeries.ofScalars ℂ a
+  have hrad : (r₀ : ℝ≥0∞) ≤ pser.radius := pser.le_radius_of_bound (max C 0) fun n ↦ by
+    have hpn : ‖pser n‖ ≤ ‖a n‖ := (pser n).opNorm_le_bound (norm_nonneg _)
+      fun m ↦ by
+        simp only [pser, FormalMultilinearSeries.ofScalars, _root_.smul_apply,
+          ContinuousMultilinearMap.mkPiAlgebraFin_apply, smul_eq_mul, norm_mul,
+          List.prod_ofFn, norm_prod, le_refl]
+    calc ‖pser n‖ * (r₀ : ℝ) ^ n ≤ max C 0 * 1 :=
+          mul_le_mul (hpn.trans ((hC n).trans (le_max_left _ _)))
+            (pow_le_one₀ hR_pos.le hR_lt.le) (pow_nonneg hR_pos.le _) (le_max_right _ _)
+      _ = max C 0 := mul_one _
+  have hfp := pser.hasFPowerSeriesOnBall (lt_of_lt_of_le (by exact_mod_cast hR_pos) hrad)
+  have hana : AnalyticOnNhd ℂ (fun w : ℂ ↦ pser.sum w) (Metric.ball (0 : ℂ) R) :=
+    hfp.analyticOnNhd.mono fun w hw ↦ by
+      refine lt_of_lt_of_le ?_ hrad
+      rw [edist_dist, dist_zero_right, show (r₀ : ℝ≥0∞) = ENNReal.ofReal R from
+        (ENNReal.ofReal_eq_coe_nnreal hR_pos.le).symm]
+      exact (ENNReal.ofReal_lt_ofReal_iff hR_pos).mpr (mem_ball_zero_iff.mp hw)
+  have hsum_eq : ∀ w : ℂ, pser.sum w = ∑' n : ℕ, a n * w ^ n := fun w ↦ by
+    simp [FormalMultilinearSeries.sum, pser, mul_comm]
+  have hev : (fun w : ℂ ↦ pser.sum w) =ᶠ[𝓝 z₀] 0 := by
+    filter_upwards [IsOpen.mem_nhds Metric.isOpen_ball (mem_ball_zero_iff.mpr hR_gt),
+      Metric.ball_mem_nhds z₀ hr0] with w _ hw
+    rw [hsum_eq, hzero w hw, Pi.zero_apply]
+  have hEq0 := hana.eqOn_zero_of_preconnected_of_eventuallyEq_zero
+    (convex_ball (0 : ℂ) R).isPreconnected (mem_ball_zero_iff.mpr hR_gt) hev
+    (mem_ball_self hR_pos)
+  dsimp only at hEq0
+  rw [Pi.zero_apply, hsum_eq, show (fun n : ℕ ↦ a n * (0 : ℂ) ^ n) =
+    fun n ↦ if n = 0 then a 0 else 0 from funext fun n ↦ by cases n <;> simp,
+    tsum_ite_eq] at hEq0
+  exact hEq0
+
+/-- **$H^p$ projection dichotomy** (sharp repair of the prose `"iff"` at `main.tex:314`):
+on `DiskHardySpace p` for every $1 < p < \infty$ and every `b` in the closed unit ball of
 $H^\infty_b(\mathbb{D})$, $P_b$ is idempotent if and only if $b = 0$ or $b$ is inner. -/
-theorem hardyP_two_idempotent_iff {b : HInftyBanachAlg (Metric.ball (0 : ℂ) 1)} (hb : ‖b‖ ≤ 1) :
-    hardyP 2 (by norm_num) b * hardyP 2 (by norm_num) b = hardyP 2 (by norm_num) b ↔
+theorem hardyP_idempotent_iff (p : ℝ) [Fact (1 ≤ p)] (hp : 1 < p)
+    {b : HInftyBanachAlg (Metric.ball (0 : ℂ) 1)} (hb : ‖b‖ ≤ 1) :
+    hardyP p hp b * hardyP p hp b = hardyP p hp b ↔
       b = 0 ∨ IsInnerElement b := by
   constructor
   · intro hP
     by_cases hb0 : b = 0
     · exact Or.inl hb0
     · right
-      let T : DiskHardySpace 2 →L[ℂ] DiskHardySpace 2 := hardyAnalyticToeplitz 2 (by norm_num) b
-      let T_star : DiskHardySpace 2 →L[ℂ] DiskHardySpace 2 :=
-        hardyCoAnalyticToeplitz 2 (by norm_num) b
-      let C : DiskHardySpace 2 →L[ℂ] DiskHardySpace 2 :=
-        ContinuousLinearMap.id ℂ (DiskHardySpace 2) - T_star.comp T
-      have hsym_C : ∀ u v : DiskHardySpace 2,
-          ⟪toHardySpace u, toHardySpace (C v)⟫_ℂ =
-            ⟪toHardySpace (C u), toHardySpace v⟫_ℂ := fun u v ↦ by
-        simp only [C, _root_.sub_apply, ContinuousLinearMap.id_apply,
-          ContinuousLinearMap.comp_apply, map_sub, inner_sub_right, inner_sub_left]
-        dsimp only [T, T_star]
-        rw [inner_toHardySpace_hardyCoAnalytic_left, ← inner_toHardySpace_hardyAnalytic_left]
-      have hbound_C : ∀ u : DiskHardySpace 2,
-          ∃ r : ℝ, 0 ≤ r ∧ r ≤ ‖u‖ ^ 2 ∧
-            ⟪toHardySpace u, toHardySpace (C u)⟫_ℂ = (r : ℂ) := fun u ↦ by
-        refine ⟨‖u‖ ^ 2 - ‖T u‖ ^ 2, ?_, sub_le_self _ (sq_nonneg _), ?_⟩
-        · have hTu : ‖T u‖ ≤ ‖u‖ := by
-            have h := norm_hardyMulOp_apply_le 2 b u
-            rw [← hardyAnalyticToeplitz_eq_hardyMulOp 2 (by norm_num) b] at h
-            exact h.trans (mul_le_of_le_one_left (norm_nonneg u) hb)
-          nlinarith [norm_nonneg (T u), norm_nonneg u]
-        · simp only [C, _root_.sub_apply, ContinuousLinearMap.id_apply,
-            ContinuousLinearMap.comp_apply, map_sub, inner_sub_right]
-          dsimp only [T, T_star]
-          rw [inner_toHardySpace_hardyCoAnalytic_left, inner_self_eq_norm_sq_to_K,
-            inner_self_eq_norm_sq_to_K, toHardySpace.norm_map, toHardySpace.norm_map]
-          push_cast; rfl
-      have hCT_star : ∀ x : DiskHardySpace 2, C (T_star x) = 0 := fun x ↦ by
-        have hle := norm_sq_le_of_selfAdjoint_between_zero_one C hsym_C hbound_C (T_star x)
-        have hinner0 : ⟪toHardySpace (T_star x), toHardySpace (C (T_star x))⟫_ℂ = 0 := by
-          rw [← inner_toHardySpace_hardyAnalytic_left b x (C (T_star x))]
-          have hTC : T (C (T_star x)) =
-              hardyP 2 (by norm_num) b x -
-                (hardyP 2 (by norm_num) b * hardyP 2 (by norm_num) b) x := by
-            simp only [C, T, T_star, hardyP, _root_.sub_apply, ContinuousLinearMap.id_apply,
-              ContinuousLinearMap.comp_apply, mul_apply_eq_comp, map_sub]
-          rw [hTC, hP, sub_self, map_zero, inner_zero_right]
-        rw [hinner0, Complex.zero_re] at hle
-        exact norm_eq_zero.mp (by nlinarith [norm_nonneg (C (T_star x))])
-      have hTC : ∀ f : DiskHardySpace 2, T (C f) = 0 := fun f ↦ by
-        have hself : ⟪toHardySpace (T (C f)), toHardySpace (T (C f))⟫_ℂ = 0 := by
-          calc ⟪toHardySpace (T (C f)), toHardySpace (T (C f))⟫_ℂ
-              = ⟪toHardySpace (T_star (T (C f))), toHardySpace (C f)⟫_ℂ :=
-                inner_toHardySpace_hardyAnalytic_left b (T (C f)) (C f)
-            _ = ⟪toHardySpace (C (T_star (T (C f)))), toHardySpace f⟫_ℂ :=
-                hsym_C (T_star (T (C f))) f
-            _ = 0 := by rw [hCT_star (T (C f)), map_zero, inner_zero_left]
-        rw [inner_self_eq_norm_sq_to_K, toHardySpace.norm_map] at hself
-        have hsq : (‖T (C f)‖ : ℂ) ^ 2 = 0 := hself
-        rw [← Complex.ofReal_pow, Complex.ofReal_eq_zero] at hsq
-        exact norm_eq_zero.mp (sq_eq_zero_iff.mp hsq)
-      have hCf : ∀ f : DiskHardySpace 2, C f = 0 := fun f ↦ by
-        obtain ⟨z₀, hz₀⟩ : ∃ z₀ : Metric.ball (0 : ℂ) 1, b.1 z₀ ≠ 0 := by
-          by_contra! hzero
-          exact hb0 (Subtype.ext (BoundedContinuousFunction.ext hzero))
-        have hbz₀ : bcfZeroExtend b.1 z₀.1 ≠ 0 := by
-          rwa [bcfZeroExtend_of_mem _ z₀.2]
-        have hcont : ContinuousAt (bcfZeroExtend b.1) z₀.1 :=
-          (isBoundedHolomorphicOn_bcfZeroExtend b).differentiableOn.continuousOn.continuousAt
-            (Metric.isOpen_ball.mem_nhds z₀.2)
-        have hev_eq : C f =ᶠ[𝓝 z₀.1] 0 := by
-          filter_upwards [Metric.isOpen_ball.mem_nhds z₀.2, hcont.eventually_ne hbz₀] with
-              z hz hbz
-          have hTCz := congrArg (fun g : DiskHardySpace 2 ↦ g z) (hTC f)
-          rw [DiskHardySpace.zero_apply] at hTCz
-          change T (C f) z = 0 at hTCz
-          rw [hardyAnalyticToeplitz_apply_of_mem 2 (by norm_num) b (C f) hz] at hTCz
-          exact (mul_eq_zero.mp hTCz).resolve_left hbz
-        have hAna := (C f).differentiableOn.analyticOnNhd Metric.isOpen_ball
-        have hEqOn : Set.EqOn (C f) 0 (Metric.ball (0 : ℂ) 1) :=
-          hAna.eqOn_zero_of_preconnected_of_eventuallyEq_zero
-            (convex_ball (0 : ℂ) 1).isPreconnected z₀.2 hev_eq
-        exact DiskHardySpace.ext fun z hz ↦ hEqOn hz
-      have hC1 : T_star (T (monomial 2 0)) = monomial 2 0 := by
-        have h := hCf (monomial 2 0)
-        dsimp only [C] at h
-        rw [_root_.sub_apply, ContinuousLinearMap.id_apply, ContinuousLinearMap.comp_apply,
-          sub_eq_zero] at h
-        exact h.symm
-      have hnorm1 : ‖hardyMulOp 2 b (monomial 2 0)‖ = 1 := by
-        have hsq : ‖T (monomial 2 0)‖ ^ 2 = 1 := by
-          have hin : ⟪toHardySpace (T (monomial 2 0)), toHardySpace (T (monomial 2 0))⟫_ℂ = 1 := by
-            rw [inner_toHardySpace_hardyAnalytic_left b (T (monomial 2 0)) (monomial 2 0), hC1,
-              inner_self_eq_norm_sq_to_K, toHardySpace.norm_map, norm_monomial]
-            norm_num
-          rw [inner_self_eq_norm_sq_to_K, toHardySpace.norm_map] at hin
-          have hsqc : (‖T (monomial 2 0)‖ : ℂ) ^ 2 = ((1 : ℝ) : ℂ) := hin
-          rw [← Complex.ofReal_pow, Complex.ofReal_inj] at hsqc
-          exact hsqc
-        rw [← hardyAnalyticToeplitz_eq_hardyMulOp 2 (by norm_num) b]
-        nlinarith [norm_nonneg (T (monomial 2 0))]
-      exact isInnerElement_of_hardyMulOp_monomial_two_norm_one hb hnorm1
+      obtain ⟨z₀, hz₀⟩ : ∃ z₀ : Metric.ball (0 : ℂ) 1, b.1 z₀ ≠ 0 := by
+        by_contra! hzero
+        exact hb0 (Subtype.ext (BoundedContinuousFunction.ext hzero))
+      have hbz₀ : bcfZeroExtend b.1 z₀.1 ≠ 0 := by rwa [bcfZeroExtend_of_mem _ z₀.2]
+      have hcont : ContinuousAt (bcfZeroExtend b.1) z₀.1 :=
+        (isBoundedHolomorphicOn_bcfZeroExtend b).differentiableOn.continuousOn.continuousAt
+          (IsOpen.mem_nhds Metric.isOpen_ball z₀.2)
+      have hmul_inj : Function.Injective (hardyMulOp p b) := fun u v huv ↦ by
+        have hsub : hardyMulOp p b (u - v) = 0 := by rw [map_sub, huv, sub_self]
+        have hev : (u - v : DiskHardySpace p) =ᶠ[𝓝 z₀.1] 0 := by
+          filter_upwards [IsOpen.mem_nhds Metric.isOpen_ball z₀.2,
+              hcont.eventually_ne hbz₀] with z hz hbz
+          have hz0 := congrArg (fun g : DiskHardySpace p ↦ g z) hsub
+          rw [DiskHardySpace.zero_apply, hardyMulOp_apply_of_mem p b (u - v) hz] at hz0
+          exact (mul_eq_zero.mp hz0).resolve_left hbz
+        have hEqOn := ((u - v).differentiableOn.analyticOnNhd
+          Metric.isOpen_ball).eqOn_zero_of_preconnected_of_eventuallyEq_zero
+            (convex_ball (0 : ℂ) 1).isPreconnected z₀.2 hev
+        exact sub_eq_zero.mp (DiskHardySpace.ext fun z hz ↦ hEqOn hz)
+      have hcomp_star : ∀ f : DiskHardySpace p,
+          hardyCoAnalyticToeplitz p hp b
+              (hardyMulOp p b (hardyCoAnalyticToeplitz p hp b f)) =
+            hardyCoAnalyticToeplitz p hp b f := fun f ↦ hmul_inj <| by
+        have hfx := congrArg (fun T : DiskHardySpace p →L[ℂ] DiskHardySpace p ↦ T f) hP
+        simpa only [hardyP, mul_apply_eq_comp, ContinuousLinearMap.comp_apply,
+          hardyAnalyticToeplitz_eq_hardyMulOp] using hfx
+      obtain ⟨r, hr0, hr_sub, hr_ne⟩ :
+          ∃ r > 0, Metric.ball z₀.1 r ⊆ Metric.ball (0 : ℂ) 1 ∧
+            ∀ w ∈ Metric.ball z₀.1 r, bcfZeroExtend b.1 w ≠ 0 := by
+        have hev := Filter.Eventually.and (IsOpen.mem_nhds Metric.isOpen_ball z₀.2)
+          (hcont.eventually_ne hbz₀)
+        obtain ⟨r, hr0, hr⟩ := Metric.mem_nhds_iff.mp hev
+        exact ⟨r, hr0, fun w hw ↦ (hr hw).1, fun w hw ↦ (hr hw).2⟩
+      let L : DiskHardySpace p →L[ℂ] DiskHardySpace p :=
+        (hardyCoAnalyticToeplitz p hp b).comp (hardyMulOp p b) -
+          ContinuousLinearMap.id ℂ (DiskHardySpace p)
+      have hL_cauchy : ∀ w ∈ Metric.ball z₀.1 r,
+          ∀ hw : w ∈ Metric.ball (0 : ℂ) 1, L (cauchyKernel p w hw) = 0 := fun w hw_r hw ↦ by
+        have hck := hcomp_star (cauchyKernel p w hw)
+        rw [hardyCoAnalyticToeplitz_cauchyKernel p hp b hw, map_smul, map_smul] at hck
+        have hfix := smul_right_injective (DiskHardySpace p)
+          (star_ne_zero.mpr (hr_ne w hw_r)) hck
+        simp only [L, _root_.sub_apply, ContinuousLinearMap.comp_apply,
+          ContinuousLinearMap.id_apply, hfix, sub_self]
+      have hL1 : L (monomial p 0) = 0 := DiskHardySpace.ext fun z hz ↦ by
+        let ℓ : DiskHardySpace p →L[ℂ] ℂ := evalCLM p z hz
+        let a : ℕ → ℂ := fun n ↦ star (ℓ (L (monomial p n)))
+        have ha_bound : ∀ n : ℕ, ‖a n‖ ≤ ‖ℓ‖ * ‖L‖ := fun n ↦ by
+          dsimp [a]; rw [Complex.norm_conj]
+          exact (ℓ.le_opNorm _).trans (mul_le_mul_of_nonneg_left
+            ((L.le_opNorm _).trans (by rw [norm_monomial, mul_one])) (norm_nonneg _))
+        have hzero : ∀ w ∈ Metric.ball z₀.1 r, ∑' n : ℕ, a n * w ^ n = 0 := fun w hw_r ↦ by
+          have hw : w ∈ Metric.ball (0 : ℂ) 1 := hr_sub hw_r
+          have hsum2 : HasSum (fun n : ℕ ↦ a n * w ^ n) (star (ℓ (L (cauchyKernel p w hw)))) :=
+            ((hasSum_cauchyKernel p hw).map (ℓ.comp L) (ℓ.comp L).continuous).map
+              (starRingEnd ℂ) continuous_star |>.congr_fun fun n ↦ by
+                simp only [Function.comp_apply, ContinuousLinearMap.comp_apply, map_smul,
+                  smul_eq_mul, starRingEnd_apply, star_mul', star_pow, star_star, a]; ring
+          rw [hL_cauchy w hw_r hw, map_zero, star_zero] at hsum2
+          exact hsum2.tsum_eq
+        have ha0 := powerSeries_coeff_zero_eq_zero_of_ball ha_bound z₀.2 hr0 hzero
+        simpa [a, ℓ, evalCLM_apply] using congrArg star ha0
+      have hT_mon :
+          hardyCoAnalyticToeplitz p hp b (hardyMulOp p b (monomial p 0)) = monomial p 0 := by
+        simpa [L] using sub_eq_zero.mp hL1
+      have hint_sq :
+          ∫ θ : AddCircle (1 : ℝ), ‖radialBoundaryValue b θ‖ ^ 2 ∂unitCircleMeasure = 1 := by
+        have hcoeff := congrArg (taylorCoeffCLM p 0) hT_mon
+        have hmon0 : taylorCoeffCLM p 0 (monomial p 0) = 1 := by simp [taylorCoeffCLM_monomial]
+        rw [hmon0, hardyCoAnalyticToeplitz, toeplitz_apply,
+          boundaryLp_hardyMulOp p hp b (monomial p 0), lp_smul_lp_smul,
+          taylorCoeffCLM_rieszProj] at hcoeff
+        have hae :
+            (((star (HInftyBanachAlg.toHardyMultiplierLp b) *
+                HInftyBanachAlg.toHardyMultiplierLp b) • boundaryLp p (monomial p 0) :
+              Lp ℂ (ENNReal.ofReal p) unitCircleMeasure) : AddCircle (1 : ℝ) → ℂ) =ᵐ[
+              unitCircleMeasure]
+              fun θ ↦ ((‖radialBoundaryValue b θ‖ ^ 2 : ℝ) : ℂ) := by
+          have hfour : (fourierLp (T := 1) (ENNReal.ofReal p) 0 : AddCircle (1 : ℝ) → ℂ) =ᵐ[
+              unitCircleMeasure] ⇑(fourier (T := 1) (0 : ℤ)) :=
+            ae_unitCircle_iff.mpr (coeFn_fourierLp (T := 1) (ENNReal.ofReal p) 0)
+          filter_upwards
+            [Lp.coeFn_lpSMul (r := ENNReal.ofReal p)
+              (star (HInftyBanachAlg.toHardyMultiplierLp b) *
+                HInftyBanachAlg.toHardyMultiplierLp b) (boundaryLp p (monomial p 0)),
+            Lp.coeFn_mul (star (HInftyBanachAlg.toHardyMultiplierLp b))
+              (HInftyBanachAlg.toHardyMultiplierLp b),
+            Lp.coeFn_star (HInftyBanachAlg.toHardyMultiplierLp b),
+            HInftyBanachAlg.coeFn_toHardyMultiplierLp b,
+            show (boundaryLp p (monomial p 0) : AddCircle (1 : ℝ) → ℂ) =ᵐ[unitCircleMeasure]
+              ⇑(fourier (T := 1) (0 : ℤ)) by rw [boundaryLp_monomial]; exact hfour] with
+              θ a1 a2 a3 a4 a5
+          rw [a1, Pi.smul_apply', a2, Pi.mul_apply, a3, Pi.star_apply, a4, a5, fourier_zero,
+            smul_eq_mul, mul_one, Complex.star_def, Complex.conj_mul', Complex.ofReal_pow]
+        have hfc :
+            fourierCoeff (((star (HInftyBanachAlg.toHardyMultiplierLp b) *
+                HInftyBanachAlg.toHardyMultiplierLp b) • boundaryLp p (monomial p 0) :
+              Lp ℂ (ENNReal.ofReal p) unitCircleMeasure) : AddCircle (1 : ℝ) → ℂ) ((0 : ℕ) : ℤ) =
+              ((∫ θ : AddCircle (1 : ℝ), ‖radialBoundaryValue b θ‖ ^ 2 ∂unitCircleMeasure :
+                ℝ) : ℂ) := by
+          rw [fourierCoeff_congr_ae (ae_unitCircle_iff.mp hae), fourierCoeff]
+          simp only [Nat.cast_zero, neg_zero, fourier_zero, one_smul, ← unitCircleMeasure_def]
+          exact integral_complex_ofReal
+        rw [hfc] at hcoeff
+        exact Complex.ofReal_inj.mp hcoeff
+      exact isInnerElement_of_integral_norm_sq_eq_one hb hint_sq
   · rintro (rfl | hinner)
-    · have hzero : hardyP 2 (by norm_num) 0 = 0 := by
+    · have hzero : hardyP p hp 0 = 0 := by
         ext1 f; simp [hardyP, hardyCoAnalyticToeplitz]
       rw [hzero, mul_zero]
-    · exact (hardyP_idempotent_of_isInnerElement 2 (by norm_num) hinner).1
+    · exact (hardyP_idempotent_of_isInnerElement p hp hinner).1
+
+/-- For every $1 < p < \infty$ and $b \in H^\infty_b(\mathbb{D})$, $Q_b$ is idempotent if and
+only if $P_b$ is idempotent. -/
+theorem hardyQ_idempotent_iff_hardyP (p : ℝ) [Fact (1 ≤ p)] (hp : 1 < p)
+    (b : HInftyBanachAlg (Metric.ball (0 : ℂ) 1)) :
+    hardyQ p hp b * hardyQ p hp b = hardyQ p hp b ↔
+      hardyP p hp b * hardyP p hp b = hardyP p hp b := by
+  have hQ : hardyQ p hp b = 1 - hardyP p hp b := rfl
+  rw [← sub_eq_zero, ← sub_eq_zero (b := hardyP p hp b), hQ]
+  have hid : (1 - hardyP p hp b) * (1 - hardyP p hp b) - (1 - hardyP p hp b) =
+      hardyP p hp b * hardyP p hp b - hardyP p hp b := by noncomm_ring
+  rw [hid]
+
+/-- **$H^2$ projection dichotomy**: specialization of `hardyP_idempotent_iff` to `p = 2`. -/
+theorem hardyP_two_idempotent_iff {b : HInftyBanachAlg (Metric.ball (0 : ℂ) 1)} (hb : ‖b‖ ≤ 1) :
+    hardyP 2 (by norm_num) b * hardyP 2 (by norm_num) b = hardyP 2 (by norm_num) b ↔
+      b = 0 ∨ IsInnerElement b :=
+  hardyP_idempotent_iff 2 (by norm_num) hb
 
 /-- **Counterexample to the prose `"iff"` at `main.tex` line 314**: for every $1 < p < \infty$,
 taking $b = 0$ makes $P_0 = 0$ and $Q_0 = I$ idempotent, even though $0$ is not inner. -/
@@ -748,14 +794,14 @@ private lemma norm_hardyTailProd_le_one
     rw [hardyTailProd]
     exact (norm_mul_le _ _).trans ((mul_le_of_le_one_left (norm_nonneg _) ih).trans (hb (N + k)))
 
-/-- **Equation `(E:step1)`**: first step of the Hardy expansion,
+/-- **Equation (3.5)** (`main.tex:325-327`): first step of the Hardy expansion,
 $f = Q_{b_0} f + b_0 T_{\overline{b_0}} f$. -/
 theorem hardy_step1 (p : ℝ) [Fact (1 ≤ p)] (hp : 1 < p)
     (b : ℕ → HInftyBanachAlg (Metric.ball (0 : ℂ) 1)) (f : DiskHardySpace p) :
     f = hardyQ p hp (b 0) f + hardyMulOp p (b 0) (hardyCoAnalyticToeplitz p hp (b 0) f) :=
   hardy_step0 p hp (b 0) f
 
-/-- **Equation `(E:step2)`**: second step applied to $T_{\overline{b_0}} f$. -/
+/-- **Equation (3.6)** (`main.tex:329-331`): second step applied to $T_{\overline{b_0}} f$. -/
 theorem hardy_step2 (p : ℝ) [Fact (1 ≤ p)] (hp : 1 < p)
     (b : ℕ → HInftyBanachAlg (Metric.ball (0 : ℂ) 1)) (f : DiskHardySpace p) :
     hardyCoAnalyticToeplitz p hp (b 0) f =
@@ -764,8 +810,8 @@ theorem hardy_step2 (p : ℝ) [Fact (1 ≤ p)] (hp : 1 < p)
         (hardyCoAnalyticToeplitz p hp (b 1) (hardyCoAnalyticToeplitz p hp (b 0) f)) :=
   hardy_step0 p hp (b 1) (hardyCoAnalyticToeplitz p hp (b 0) f)
 
-/-- **Finite $N$-step Hardy expansion**: for all $1 < p < \infty$, $f \in H^p(\mathbb{D})$, and
-$N \in \mathbb{N}$,
+/-- **Finite $N$-step Hardy expansion** (`main.tex:360`): for all $1 < p < \infty$,
+$f \in H^p(\mathbb{D})$, and $N \in \mathbb{N}$,
 $$f = \sum_{n=0}^{N-1} B_n Q_{b_n} T_{\overline{B_n}} f + B_N T_{\overline{B_N}} f.$$ -/
 theorem hardy_partial_expansion (p : ℝ) [Fact (1 ≤ p)] (hp : 1 < p)
     (b : ℕ → HInftyBanachAlg (Metric.ball (0 : ℂ) 1)) (f : DiskHardySpace p) (N : ℕ) :
@@ -796,7 +842,7 @@ theorem hardy_partial_expansion (p : ℝ) [Fact (1 ≤ p)] (hp : 1 < p)
     rw [← hardyMulOp_mul, ← hardyPartialProd_succ] at hmul_step
     rw [Finset.sum_range_succ, add_assoc, ← hmul_step, ← ih]
 
-/-- **Equation `(E:step3)`**: two-step expansion
+/-- **Equation (3.7)** (`main.tex:333-335`): two-step expansion
 $f = Q_{b_0} f + b_0 Q_{b_1} T_{\overline{b_0}} f + b_0 b_1 T_{\overline{b_0 b_1}} f$. -/
 theorem hardy_step3 (p : ℝ) [Fact (1 ≤ p)] (hp : 1 < p)
     (b : ℕ → HInftyBanachAlg (Metric.ball (0 : ℂ) 1)) (f : DiskHardySpace p) :
@@ -907,8 +953,8 @@ private lemma tendsto_hardyCoAnalyticToeplitz_of_pointwise (p : ℝ) [Fact (1 �
     _ < ε / 4 + ε / 4 + ε / 2 := add_lt_add (add_lt_add h1 h2) h3
     _ = ε := by ring
 
-/-- **Theorem `T:conv-1`**: if `(b n)` lies in the closed unit ball of $H^\infty_b(\mathbb{D})$
-and $B_n(z) \to 0$ pointwise on $\mathbb{D}$, then
+/-- **Theorem 3.8** (`main.tex:341-411`): if `(b n)` lies in the closed unit ball of
+$H^\infty_b(\mathbb{D})$ and $B_n(z) \to 0$ pointwise on $\mathbb{D}$, then
 $f = \sum_{n=0}^\infty B_n Q_{b_n} T_{\overline{B_n}} f$ in `DiskHardySpace p` for every
 $1 < p < \infty$. -/
 theorem hardy_conv_one (p : ℝ) [Fact (1 ≤ p)] (hp : 1 < p)
@@ -1271,8 +1317,8 @@ private lemma tendsto_hardyMulOp_monomial_of_tendsto_cauchyKernel_two
     dsimp only [Function.comp_apply]
     rw [← Real.rpow_mul ENNReal.toReal_nonneg, mul_one_div_cancel hp0.ne', Real.rpow_one]
 
-/-- **Theorem `T:conv-2` (pointwise-limit form)**: if `(b n)` lies in the closed unit ball of
-$H^\infty_b(\mathbb{D})$ and $B_n(z) \to B(z)$ pointwise on $\mathbb{D}$ for some
+/-- **Theorem 3.9 (pointwise-limit form)** (`main.tex:421-438`): if `(b n)` lies in the closed
+unit ball of $H^\infty_b(\mathbb{D})$ and $B_n(z) \to B(z)$ pointwise on $\mathbb{D}$ for some
 $B \in H^\infty_b(\mathbb{D})$, then
 $f = B T_{\overline{B}} f + \sum_{n=0}^\infty B_n Q_{b_n} T_{\overline{B_n}} f$ in
 `DiskHardySpace p` for every $1 < p < \infty$. -/
@@ -1291,16 +1337,14 @@ theorem hardy_conv_two_of_tendsto_pointwise (p : ℝ) [Fact (1 ≤ p)] (hp : 1 <
   by_cases hB0 : B = 0
   · subst hB0
     have hlim0 : ∀ z ∈ Metric.ball (0 : ℂ) 1,
-        Tendsto (fun n ↦ bcfZeroExtend (hardyPartialProd b n).1 z) atTop (𝓝 0) := by
-      intro z hz
-      simpa [bcfZeroExtend_of_mem _ hz] using hlim z hz
+        Tendsto (fun n ↦ bcfZeroExtend (hardyPartialProd b n).1 z) atTop (𝓝 0) :=
+      fun z hz ↦ by simpa [bcfZeroExtend_of_mem _ hz] using hlim z hz
     have h0 : hardyMulOp p 0 (hardyCoAnalyticToeplitz p hp 0 f) = 0 := by
       simp [hardyCoAnalyticToeplitz]
     simpa [h0] using hardy_conv_one p hp b hb hlim0 f
   · have hB_norm : ‖B‖ ≤ 1 := norm_le_one_of_tendsto_pointwise hb hlim
     obtain ⟨w, hwB⟩ : ∃ w : Metric.ball (0 : ℂ) 1, B.1 w ≠ 0 := by
-      by_contra! hzero
-      exact hB0 (Subtype.ext (BoundedContinuousFunction.ext hzero))
+      by_contra! hzero; exact hB0 (Subtype.ext (BoundedContinuousFunction.ext hzero))
     have hBw : bcfZeroExtend B.1 w.1 ≠ 0 := by rwa [bcfZeroExtend_of_mem _ w.2]
     have hP_kw := tendsto_hardyP_two_of_pointwise hb hB_norm hlim (cauchyKernel 2 w.1 w.2)
     have hk_lim : Tendsto
@@ -1319,12 +1363,8 @@ theorem hardy_conv_two_of_tendsto_pointwise (p : ℝ) [Fact (1 ≤ p)] (hp : 1 <
       rw [inv_smul_smul₀ (star_ne_zero.mpr hBw)] at hprod
       have hev_ne : ∀ᶠ N : ℕ in atTop, star (bcfZeroExtend (hardyPartialProd b N).1 w.1) ≠ 0 :=
         ((continuous_star.tendsto _).comp (hlim w.1 w.2)).eventually_ne (star_ne_zero.mpr hBw)
-      refine hprod.congr' ?_
-      filter_upwards [hev_ne] with N hN
-      rw [inv_smul_smul₀ hN]
-    have hm_lim : ∀ m : ℕ,
-        Tendsto (fun N : ℕ ↦ hardyMulOp p (hardyPartialProd b N) (monomial p m))
-          atTop (𝓝 (hardyMulOp p B (monomial p m))) :=
+      exact hprod.congr' (hev_ne.mono fun N hN ↦ inv_smul_smul₀ hN _)
+    have hm_lim :=
       tendsto_hardyMulOp_monomial_of_tendsto_cauchyKernel_two p hp hb hB_norm w.2 hk_lim
     have hmul_lim : ∀ h : DiskHardySpace p,
         Tendsto (fun N : ℕ ↦ hardyMulOp p (hardyPartialProd b N) h)
@@ -1337,40 +1377,26 @@ theorem hardy_conv_two_of_tendsto_pointwise (p : ℝ) [Fact (1 ≤ p)] (hp : 1 <
         | zero => simp
         | add x y _ _ hx hy => simpa only [map_add] using hx.add hy
         | smul c x _ hx => simpa only [map_smul] using hx.const_smul c
-      rw [Metric.tendsto_atTop]
-      intro ε hε
-      obtain ⟨q, hq_mem, hq_dist⟩ := Metric.mem_closure_iff.mp (dense_span_monomial p h)
-        (ε / 4) (by positivity)
+      rw [Metric.tendsto_atTop]; intro ε hε
+      obtain ⟨q, hq_mem, hq_dist⟩ :=
+        Metric.mem_closure_iff.mp (dense_span_monomial p h) (ε / 4) (by positivity)
       rw [dist_eq_norm] at hq_dist
       obtain ⟨N₀, hN₀⟩ := Metric.tendsto_atTop.mp (hspan q hq_mem) (ε / 2) (half_pos hε)
       refine ⟨N₀, fun N hN ↦ ?_⟩
-      rw [dist_eq_norm]
-      have hsplit : hardyMulOp p (hardyPartialProd b N) h - hardyMulOp p B h =
-          hardyMulOp p (hardyPartialProd b N) (h - q) - hardyMulOp p B (h - q) +
-            (hardyMulOp p (hardyPartialProd b N) q - hardyMulOp p B q) := by
-        simp only [map_sub]; abel
-      have h1 : ‖hardyMulOp p (hardyPartialProd b N) (h - q)‖ < ε / 4 := by
-        calc ‖hardyMulOp p (hardyPartialProd b N) (h - q)‖
-            ≤ ‖hardyPartialProd b N‖ * ‖h - q‖ := norm_hardyMulOp_apply_le p _ _
-          _ ≤ 1 * ‖h - q‖ := mul_le_mul_of_nonneg_right
-              (norm_hardyPartialProd_le_one hb N) (norm_nonneg _)
-          _ = ‖h - q‖ := one_mul _
-          _ < ε / 4 := hq_dist
-      have h2 : ‖hardyMulOp p B (h - q)‖ < ε / 4 := by
-        calc ‖hardyMulOp p B (h - q)‖
-            ≤ ‖B‖ * ‖h - q‖ := norm_hardyMulOp_apply_le p B _
-          _ ≤ 1 * ‖h - q‖ := mul_le_mul_of_nonneg_right hB_norm (norm_nonneg _)
-          _ = ‖h - q‖ := one_mul _
-          _ < ε / 4 := hq_dist
+      have h_le : ∀ A : HInftyBanachAlg (Metric.ball (0 : ℂ) 1),
+          ‖A‖ ≤ 1 → ‖hardyMulOp p A (h - q)‖ < ε / 4 := fun A hA ↦
+        (norm_hardyMulOp_apply_le p A _).trans_lt <|
+          (mul_le_of_le_one_left (norm_nonneg _) hA).trans_lt hq_dist
+      rw [dist_eq_norm, show hardyMulOp p (hardyPartialProd b N) h - hardyMulOp p B h =
+        hardyMulOp p (hardyPartialProd b N) (h - q) - hardyMulOp p B (h - q) +
+          (hardyMulOp p (hardyPartialProd b N) q - hardyMulOp p B q) by simp only [map_sub]; abel]
       have h3 : ‖hardyMulOp p (hardyPartialProd b N) q - hardyMulOp p B q‖ < ε / 2 := by
         simpa [dist_eq_norm] using hN₀ N hN
-      rw [hsplit]
-      calc ‖hardyMulOp p (hardyPartialProd b N) (h - q) - hardyMulOp p B (h - q) +
-              (hardyMulOp p (hardyPartialProd b N) q - hardyMulOp p B q)‖
-          ≤ ‖hardyMulOp p (hardyPartialProd b N) (h - q)‖ + ‖hardyMulOp p B (h - q)‖ +
+      calc _ ≤ ‖hardyMulOp p (hardyPartialProd b N) (h - q)‖ + ‖hardyMulOp p B (h - q)‖ +
               ‖hardyMulOp p (hardyPartialProd b N) q - hardyMulOp p B q‖ :=
             (norm_add_le _ _).trans (add_le_add (norm_sub_le _ _) le_rfl)
-        _ < ε / 4 + ε / 4 + ε / 2 := add_lt_add (add_lt_add h1 h2) h3
+        _ < ε / 4 + ε / 4 + ε / 2 :=
+            add_lt_add (add_lt_add (h_le _ (norm_hardyPartialProd_le_one hb N)) (h_le _ hB_norm)) h3
         _ = ε := by ring
     have hco_lim := tendsto_hardyCoAnalyticToeplitz_of_pointwise p hp hb hB_norm hlim f
     have hrem_err : Tendsto (fun N : ℕ ↦ hardyMulOp p (hardyPartialProd b N)
@@ -1379,25 +1405,14 @@ theorem hardy_conv_two_of_tendsto_pointwise (p : ℝ) [Fact (1 ≤ p)] (hp : 1 <
       rw [tendsto_zero_iff_norm_tendsto_zero]
       refine squeeze_zero (fun N ↦ norm_nonneg _) (fun N ↦ ?_)
         (tendsto_iff_norm_sub_tendsto_zero.mp hco_lim)
-      calc ‖hardyMulOp p (hardyPartialProd b N)
-              (hardyCoAnalyticToeplitz p hp (hardyPartialProd b N) f -
-                hardyCoAnalyticToeplitz p hp B f)‖
-          ≤ ‖hardyPartialProd b N‖ *
-              ‖hardyCoAnalyticToeplitz p hp (hardyPartialProd b N) f -
-                hardyCoAnalyticToeplitz p hp B f‖ :=
-            norm_hardyMulOp_apply_le p _ _
-        _ ≤ 1 * ‖hardyCoAnalyticToeplitz p hp (hardyPartialProd b N) f -
-              hardyCoAnalyticToeplitz p hp B f‖ :=
-            mul_le_mul_of_nonneg_right (norm_hardyPartialProd_le_one hb N) (norm_nonneg _)
-        _ = ‖hardyCoAnalyticToeplitz p hp (hardyPartialProd b N) f -
-              hardyCoAnalyticToeplitz p hp B f‖ := one_mul _
+      exact (norm_hardyMulOp_apply_le p _ _).trans
+        (mul_le_of_le_one_left (norm_nonneg _) (norm_hardyPartialProd_le_one hb N))
     have hrem : Tendsto (fun N : ℕ ↦ hardyMulOp p (hardyPartialProd b N)
         (hardyCoAnalyticToeplitz p hp (hardyPartialProd b N) f))
         atTop (𝓝 (hardyMulOp p B (hardyCoAnalyticToeplitz p hp B f))) := by
       have hadd := (hmul_lim (hardyCoAnalyticToeplitz p hp B f)).add hrem_err
       rw [add_zero] at hadd
-      refine hadd.congr fun N ↦ ?_
-      rw [← map_add, add_sub_cancel]
+      exact hadd.congr fun N ↦ by rw [← map_add, add_sub_cancel]
     have hexp_eq : (fun N : ℕ ↦ hardyMulOp p B (hardyCoAnalyticToeplitz p hp B f) +
         ∑ n ∈ Finset.range N,
           hardyMulOp p (hardyPartialProd b n)
@@ -1407,32 +1422,17 @@ theorem hardy_conv_two_of_tendsto_pointwise (p : ℝ) [Fact (1 ≤ p)] (hp : 1 <
             (hardyCoAnalyticToeplitz p hp (hardyPartialProd b N) f)) := by
       funext N
       have hexp := hardy_partial_expansion p hp b f N
-      calc hardyMulOp p B (hardyCoAnalyticToeplitz p hp B f) +
-              ∑ n ∈ Finset.range N, hardyMulOp p (hardyPartialProd b n)
-                (hardyQ p hp (b n) (hardyCoAnalyticToeplitz p hp (hardyPartialProd b n) f))
-          = (∑ n ∈ Finset.range N, hardyMulOp p (hardyPartialProd b n)
-              (hardyQ p hp (b n) (hardyCoAnalyticToeplitz p hp (hardyPartialProd b n) f))) +
-            hardyMulOp p (hardyPartialProd b N)
-              (hardyCoAnalyticToeplitz p hp (hardyPartialProd b N) f) +
-            (hardyMulOp p B (hardyCoAnalyticToeplitz p hp B f) -
-              hardyMulOp p (hardyPartialProd b N)
-                (hardyCoAnalyticToeplitz p hp (hardyPartialProd b N) f)) := by abel
-        _ = f + (hardyMulOp p B (hardyCoAnalyticToeplitz p hp B f) -
-              hardyMulOp p (hardyPartialProd b N)
-                (hardyCoAnalyticToeplitz p hp (hardyPartialProd b N) f)) := by
-            rw [← hexp]
+      conv_rhs => arg 1; rw [hexp]
+      abel
     rw [hexp_eq]
-    have hlim_rhs : Tendsto (fun N : ℕ ↦
-        f + (hardyMulOp p B (hardyCoAnalyticToeplitz p hp B f) -
-          hardyMulOp p (hardyPartialProd b N)
-            (hardyCoAnalyticToeplitz p hp (hardyPartialProd b N) f)))
-        atTop (𝓝 (f + (hardyMulOp p B (hardyCoAnalyticToeplitz p hp B f) -
-          hardyMulOp p B (hardyCoAnalyticToeplitz p hp B f)))) :=
-      tendsto_const_nhds.add (tendsto_const_nhds.sub hrem)
-    simpa only [sub_self, add_zero] using hlim_rhs
+    simpa only [sub_self, add_zero] using
+      (tendsto_const_nhds.add (tendsto_const_nhds.sub hrem) :
+        Tendsto _ atTop (𝓝 (f + (hardyMulOp p B (hardyCoAnalyticToeplitz p hp B f) -
+          hardyMulOp p B (hardyCoAnalyticToeplitz p hp B f)))))
 
-/-- **Theorem `T:conv-2`**: if `(b n)` lies in the closed unit ball of $H^\infty_b(\mathbb{D})$
-and $B_n \to B$ locally uniformly on $\mathbb{D}$ for some $B \in H^\infty_b(\mathbb{D})$, then
+/-- **Theorem 3.9** (`main.tex:421-438`): if `(b n)` lies in the closed unit ball of
+$H^\infty_b(\mathbb{D})$ and $B_n \to B$ locally uniformly on $\mathbb{D}$ for some
+$B \in H^\infty_b(\mathbb{D})$, then
 $f = B T_{\overline{B}} f + \sum_{n=0}^\infty B_n Q_{b_n} T_{\overline{B_n}} f$ in
 `DiskHardySpace p` for every $1 < p < \infty$. -/
 theorem hardy_conv_two (p : ℝ) [Fact (1 ≤ p)] (hp : 1 < p)

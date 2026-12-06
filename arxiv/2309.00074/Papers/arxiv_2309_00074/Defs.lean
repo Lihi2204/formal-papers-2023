@@ -22,9 +22,10 @@ Safety of Connected Cruise Control: Analysis and Synthesis with Control Barrier 
 1. **State space and coordinates**: `CCCState := EuclideanSpace ℝ (Fin 3)`, constructor
    `mkCCCState`, coordinate accessors `stateDist`, `stateVel`, `stateLeadVel`, and extensionality.
 2. **Parameters, feedback gains, and car-following dynamics**: `CCCParams`, `CCCGains`, range and
-   speed policies `rangePolicyV`, `speedPolicyW`, nominal controller `cccDesiredLaw` with Lipschitz
-   constant `cccDesiredLawLip`, and affine control system `cccDrift`, `cccInputVec`,
-   `cccSystemField`.
+   speed policies `rangePolicyV`, `speedPolicyW`, autonomous and exogenous time-varying nominal
+   controllers `cccDesiredLaw` / `cccDesiredLawTime` with Lipschitz constant `cccDesiredLawLip`,
+   and affine control system `cccDrift` / `cccDriftTime`, `cccInputVec`, `cccSystemField` /
+   `cccSystemFieldTime`.
 3. **Safety indicators and safe sets**: distance (`distBarrier`, `distSafeSet`), time headway
    (`headwayBarrier`, `headwaySafeSet`), and time to conflict (`ttcBarrier`, `ttcSafeSet`).
 4. **Stability conditions and concrete parameter sets**: `IsPlantStable`, `IsStringStable`,
@@ -35,9 +36,9 @@ Safety of Connected Cruise Control: Analysis and Synthesis with Control Barrier 
 - Compiled source: `2023_cdc.tex` (Section II,
   `arXiv:2309.00074v1`):
   - Eq. (1): `CCCState`, `stateDist`, `stateVel`, `stateLeadVel`,
-    `cccDrift`, `cccInputVec`, `cccSystemField`.
+    `cccDrift`, `cccDriftTime`, `cccInputVec`, `cccSystemField`, `cccSystemFieldTime`.
   - Eqs. (2)–(3): `rangePolicyV`, `speedPolicyW`,
-    `cccDesiredLaw`, `cccDesiredLawLip`.
+    `cccDesiredLaw`, `cccDesiredLawTime`, `cccDesiredLawLip`.
   - Eqs. (4)–(6):
     `distBarrier`, `distSafeSet`, `headwayBarrier`, `headwaySafeSet`, `ttcBarrier`, `ttcSafeSet`.
   - Fig. 4: `IsPlantStable`, `IsStringStable`.
@@ -317,6 +318,102 @@ theorem stateLeadVel_cccSystemField (p aL : ℝ → ℝ) (x : CCCState) (u : ℝ
   rw [← stateLeadVel_apply, ← stateLeadVel_apply, stateLeadVel_cccDrift, stateLeadVel_cccInputVec]
   ring
 
+/-- Nominal CCC controller with exogenous time-varying lead acceleration `aL : ℝ → ℝ`:
+$k_{\mathrm{d}}(t, x) = A(V(D) - v) + B(W(v_{\mathrm{L}}) - v) + C a_{\mathrm{L}}(t)$. -/
+def cccDesiredLawTime (P : CCCParams) (G : CCCGains) (aL : ℝ → ℝ) (t : ℝ) (x : CCCState) : ℝ :=
+  G.A * (rangePolicyV P (stateDist x) - stateVel x) +
+    G.B * (speedPolicyW P (stateLeadVel x) - stateVel x) +
+    G.C * aL t
+
+theorem cccDesiredLawTime_def (P : CCCParams) (G : CCCGains) (aL : ℝ → ℝ) :
+    cccDesiredLawTime P G aL = fun t : ℝ ↦ fun x : CCCState ↦
+      G.A * (rangePolicyV P (stateDist x) - stateVel x) +
+        G.B * (speedPolicyW P (stateLeadVel x) - stateVel x) +
+        G.C * aL t := by rfl
+
+@[simp, grind =]
+theorem cccDesiredLawTime_apply (P : CCCParams) (G : CCCGains) (aL : ℝ → ℝ) (t : ℝ)
+    (x : CCCState) :
+    cccDesiredLawTime P G aL t x =
+      G.A * (rangePolicyV P (stateDist x) - stateVel x) +
+        G.B * (speedPolicyW P (stateLeadVel x) - stateVel x) +
+        G.C * aL t := by rfl
+
+theorem cccDesiredLawTime_eq_cccDesiredLaw_const (P : CCCParams) (G : CCCGains) (aL : ℝ → ℝ)
+    (t : ℝ) (x : CCCState) :
+    cccDesiredLawTime P G aL t x = cccDesiredLaw P G (fun _ ↦ aL t) x := by rfl
+
+/-- Time-varying drift vector field
+$f(t, x) = [v_{\mathrm{L}} - v,\ -p(v),\ a_{\mathrm{L}}(t)]^\top$
+for exogenous lead-vehicle acceleration `aL : ℝ → ℝ`. -/
+noncomputable def cccDriftTime (p aL : ℝ → ℝ) (t : ℝ) (x : CCCState) : CCCState :=
+  mkCCCState (stateLeadVel x - stateVel x) (-p (stateVel x)) (aL t)
+
+theorem cccDriftTime_def (p aL : ℝ → ℝ) (t : ℝ) (x : CCCState) :
+    cccDriftTime p aL t x =
+      mkCCCState (stateLeadVel x - stateVel x) (-p (stateVel x)) (aL t) := by rfl
+
+@[simp, grind =]
+theorem cccDriftTime_apply_zero (p aL : ℝ → ℝ) (t : ℝ) (x : CCCState) :
+    cccDriftTime p aL t x 0 = stateLeadVel x - stateVel x := by rfl
+
+@[simp, grind =]
+theorem cccDriftTime_apply_one (p aL : ℝ → ℝ) (t : ℝ) (x : CCCState) :
+    cccDriftTime p aL t x 1 = -p (stateVel x) := by rfl
+
+@[simp, grind =]
+theorem cccDriftTime_apply_two (p aL : ℝ → ℝ) (t : ℝ) (x : CCCState) :
+    cccDriftTime p aL t x 2 = aL t := by rfl
+
+@[grind =]
+theorem stateDist_cccDriftTime (p aL : ℝ → ℝ) (t : ℝ) (x : CCCState) :
+    stateDist (cccDriftTime p aL t x) = stateLeadVel x - stateVel x := by rfl
+
+@[grind =]
+theorem stateVel_cccDriftTime (p aL : ℝ → ℝ) (t : ℝ) (x : CCCState) :
+    stateVel (cccDriftTime p aL t x) = -p (stateVel x) := by rfl
+
+@[grind =]
+theorem stateLeadVel_cccDriftTime (p aL : ℝ → ℝ) (t : ℝ) (x : CCCState) :
+    stateLeadVel (cccDriftTime p aL t x) = aL t := by rfl
+
+theorem cccDriftTime_eq_cccDrift_const (p aL : ℝ → ℝ) (t : ℝ) (x : CCCState) :
+    cccDriftTime p aL t x = cccDrift p (fun _ ↦ aL t) x := by rfl
+
+/-- Open-loop car-following vector field with exogenous time-varying lead acceleration `aL(t)`:
+`cccDriftTime p aL t x + u • cccInputVec x`. -/
+noncomputable def cccSystemFieldTime (p aL : ℝ → ℝ) (t : ℝ) (x : CCCState) (u : ℝ) : CCCState :=
+  cccDriftTime p aL t x + u • cccInputVec x
+
+theorem cccSystemFieldTime_def (p aL : ℝ → ℝ) (t : ℝ) (x : CCCState) (u : ℝ) :
+    cccSystemFieldTime p aL t x u = cccDriftTime p aL t x + u • cccInputVec x := by rfl
+
+@[simp, grind =]
+theorem cccSystemFieldTime_apply (p aL : ℝ → ℝ) (t : ℝ) (x : CCCState) (u : ℝ) :
+    cccSystemFieldTime p aL t x u = cccDriftTime p aL t x + u • cccInputVec x := by rfl
+
+@[grind =]
+theorem stateDist_cccSystemFieldTime (p aL : ℝ → ℝ) (t : ℝ) (x : CCCState) (u : ℝ) :
+    stateDist (cccSystemFieldTime p aL t x u) = stateLeadVel x - stateVel x := by
+  change (cccDriftTime p aL t x).ofLp 0 + u * (cccInputVec x).ofLp 0 = stateLeadVel x - stateVel x
+  rw [← stateDist_apply, ← stateDist_apply, stateDist_cccDriftTime, stateDist_cccInputVec]
+  ring
+
+@[grind =]
+theorem stateVel_cccSystemFieldTime (p aL : ℝ → ℝ) (t : ℝ) (x : CCCState) (u : ℝ) :
+    stateVel (cccSystemFieldTime p aL t x u) = u - p (stateVel x) := by
+  change (cccDriftTime p aL t x).ofLp 1 + u * (cccInputVec x).ofLp 1 = u - p (stateVel x)
+  rw [← stateVel_apply, ← stateVel_apply, stateVel_cccDriftTime, stateVel_cccInputVec]
+  ring
+
+@[grind =]
+theorem stateLeadVel_cccSystemFieldTime (p aL : ℝ → ℝ) (t : ℝ) (x : CCCState) (u : ℝ) :
+    stateLeadVel (cccSystemFieldTime p aL t x u) = aL t := by
+  change (cccDriftTime p aL t x).ofLp 2 + u * (cccInputVec x).ofLp 2 = aL t
+  rw [← stateLeadVel_apply, ← stateLeadVel_apply, stateLeadVel_cccDriftTime,
+    stateLeadVel_cccInputVec]
+  ring
+
 end Dynamics
 
 /-! ## 3. Safety Indicators and Safe Sets -/
@@ -348,7 +445,7 @@ theorem mem_distSafeSet_iff (P : CCCParams) (x : CCCState) :
 
 theorem mem_distSafeSet_iff_nonneg (P : CCCParams) (x : CCCState) :
     x ∈ distSafeSet P ↔ 0 ≤ distBarrier P x := by
-  simp only [mem_distSafeSet_iff, distBarrier_apply, sub_nonneg]
+  simp only [mem_distSafeSet_iff P, distBarrier_apply P, sub_nonneg]
 
 /-- Time-headway safety indicator $h_{\mathrm{TH}}(x) = (D - D_{\mathrm{sf}}) / T_{\mathrm{h}} - v$.
 -/

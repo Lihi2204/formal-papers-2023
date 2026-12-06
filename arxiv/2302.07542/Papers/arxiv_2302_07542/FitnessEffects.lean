@@ -56,7 +56,7 @@ consistency witness:
   theorem on a four-nucleotide, two-locus Wright-Fisher graph.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2302_07542
 

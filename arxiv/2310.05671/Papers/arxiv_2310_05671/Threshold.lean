@@ -35,61 +35,61 @@ unconditionally under standard Lean axioms:
 ## Main declarations
 
 - **First-pair and second-block concavity up to `λ_{k+1,k+2}`**:
-  `ProbabilityTheory.poissonOrderScaledPMF_succ_lt_at_k_of_le_adjRoot`,
-  `ProbabilityTheory.poissonOrderBackwardDiff_two_secondBlock_neg_of_le_adjRoot`.
+  `Papers.arxiv_2310_05671.poissonOrderScaledPMF_succ_lt_at_k_of_le_adjRoot`,
+  `Papers.arxiv_2310_05671.poissonOrderBackwardDiff_two_secondBlock_neg_of_le_adjRoot`.
 - **Exact decreasing-tail threshold and boundary behavior**:
-  `ProbabilityTheory.poissonOrderScaledPMF_strictAntiOn_Icc_of_lt_adjRoot`,
-  `ProbabilityTheory.poissonOrderScaledPMF_strictAnti_Ici_iff_lt_adjRoot`,
-  `ProbabilityTheory.poissonOrderPMF_strictAnti_Ici_iff_lt_adjRoot`,
-  `ProbabilityTheory.poissonOrderDecSup_eq_adjRoot`,
-  `ProbabilityTheory.poissonOrderScaledPMF_strictAnti_Ici_of_add_two_lt_add_one`,
-  `ProbabilityTheory.ConjectureUpboundMonotoneDecrease`,
-  `ProbabilityTheory.conjectureUpboundMonotoneDecrease`,
-  `ProbabilityTheory.poissonOrderScaledPMF_at_adjRoot_eq`,
-  `ProbabilityTheory.poissonOrderScaledPMF_at_adjRoot_strictAnti_tail`,
-  `ProbabilityTheory.poissonOrderPMF_at_adjRoot_strictAnti_tail`.
+  `Papers.arxiv_2310_05671.poissonOrderScaledPMF_strictAntiOn_Icc_of_lt_adjRoot`,
+  `Papers.arxiv_2310_05671.poissonOrderScaledPMF_strictAnti_Ici_iff_lt_adjRoot`,
+  `Papers.arxiv_2310_05671.poissonOrderPMF_strictAnti_Ici_iff_lt_adjRoot`,
+  `Papers.arxiv_2310_05671.poissonOrderDecSup_eq_adjRoot`,
+  `Papers.arxiv_2310_05671.poissonOrderScaledPMF_strictAnti_Ici_of_add_two_lt_add_one`,
+  `Papers.arxiv_2310_05671.ConjectureUpboundMonotoneDecrease`,
+  `Papers.arxiv_2310_05671.conjectureUpboundMonotoneDecrease`,
+  `Papers.arxiv_2310_05671.poissonOrderScaledPMF_at_adjRoot_eq`,
+  `Papers.arxiv_2310_05671.poissonOrderScaledPMF_at_adjRoot_strictAnti_tail`,
+  `Papers.arxiv_2310_05671.poissonOrderPMF_at_adjRoot_strictAnti_tail`.
 - **Upper bound `4 / (k + 1)`**:
-  `ProbabilityTheory.poissonOrderAdjRoot_lt_four_div_succ`,
-  `ProbabilityTheory.poissonOrderDecSup_lt_four_div_succ`.
+  `Papers.arxiv_2310_05671.poissonOrderAdjRoot_lt_four_div_succ`,
+  `Papers.arxiv_2310_05671.poissonOrderDecSup_lt_four_div_succ`.
 - **Sufficient bound `9 / (4k - 1)`, failure at `9.05 / (4k - 1)`, and Table 1 brackets**:
-  `ProbabilityTheory.nine_div_four_mul_sub_one_lt_adjRoot`,
-  `ProbabilityTheory.nine_div_four_mul_sub_one_lt_decSup`,
-  `ProbabilityTheory.poissonOrderPMF_strictAnti_Ici_of_lt_nine_div`,
-  `ProbabilityTheory.ConjectureSuffNotNecUpboundMonotoneDecrease`,
-  `ProbabilityTheory.conjectureSuffNotNecUpboundMonotoneDecrease`,
-  `ProbabilityTheory.adjRoot_lt_905_div_four_mul_sub_one`,
-  `ProbabilityTheory.not_poissonOrderPMF_anti_at_905_div`,
-  `ProbabilityTheory.poissonOrderAdjRoot_table_bounds_le_ten`.
+  `Papers.arxiv_2310_05671.nine_div_four_mul_sub_one_lt_adjRoot`,
+  `Papers.arxiv_2310_05671.nine_div_four_mul_sub_one_lt_decSup`,
+  `Papers.arxiv_2310_05671.poissonOrderPMF_strictAnti_Ici_of_lt_nine_div`,
+  `Papers.arxiv_2310_05671.ConjectureSuffNotNecUpboundMonotoneDecrease`,
+  `Papers.arxiv_2310_05671.conjectureSuffNotNecUpboundMonotoneDecrease`,
+  `Papers.arxiv_2310_05671.adjRoot_lt_905_div_four_mul_sub_one`,
+  `Papers.arxiv_2310_05671.not_poissonOrderPMF_anti_at_905_div`,
+  `Papers.arxiv_2310_05671.poissonOrderAdjRoot_table_bounds_le_ten`.
 
 ## Source correspondence
 
 - `CC23_8.tex` (arXiv:2310.05671, dated 2023-10-09):
   - Lines 617–618, 711:
-    `ProbabilityTheory.poissonOrderScaledPMF_strictAnti_Ici_of_add_two_lt_add_one`.
-  - `\label{conj:upbound_monotone_decrease}`, `\label{eq:conj_lambda_k_dec}`:
-    `ProbabilityTheory.poissonOrderScaledPMF_strictAntiOn_Icc_of_lt_adjRoot`,
-    `ProbabilityTheory.poissonOrderScaledPMF_strictAnti_Ici_iff_lt_adjRoot`,
-    `ProbabilityTheory.poissonOrderPMF_strictAnti_Ici_iff_lt_adjRoot`,
-    `ProbabilityTheory.poissonOrderDecSup_eq_adjRoot`,
-    `ProbabilityTheory.ConjectureUpboundMonotoneDecrease`,
-    `ProbabilityTheory.conjectureUpboundMonotoneDecrease`.
-  - Lines 742–755 (`\label{rem:upbound_k3}` generalized to `k ≥ 2`):
-    `ProbabilityTheory.poissonOrderScaledPMF_at_adjRoot_eq`,
-    `ProbabilityTheory.poissonOrderScaledPMF_at_adjRoot_strictAnti_tail`,
-    `ProbabilityTheory.poissonOrderPMF_at_adjRoot_strictAnti_tail`.
-  - `\label{eq:lambda_dec_upbound}`:
-    `ProbabilityTheory.poissonOrderAdjRoot_lt_four_div_succ`,
-    `ProbabilityTheory.poissonOrderDecSup_lt_four_div_succ`.
-  - `\label{conj:suff_not_nec_upbound_monotone_decrease}`,
-    `\label{eq:suff_not_nec_upbound_monotone_decrease}`:
-    `ProbabilityTheory.nine_div_four_mul_sub_one_lt_adjRoot`,
-    `ProbabilityTheory.nine_div_four_mul_sub_one_lt_decSup`,
-    `ProbabilityTheory.poissonOrderPMF_strictAnti_Ici_of_lt_nine_div`,
-    `ProbabilityTheory.ConjectureSuffNotNecUpboundMonotoneDecrease`,
-    `ProbabilityTheory.conjectureSuffNotNecUpboundMonotoneDecrease`.
-  - Line 853 (Remark 5.2): `ProbabilityTheory.adjRoot_lt_905_div_four_mul_sub_one`,
-    `ProbabilityTheory.not_poissonOrderPMF_anti_at_905_div`.
-  - `\label{tb:lam_pk1k2}`: `ProbabilityTheory.poissonOrderAdjRoot_table_bounds_le_ten`.
+    `Papers.arxiv_2310_05671.poissonOrderScaledPMF_strictAnti_Ici_of_add_two_lt_add_one`.
+  - Conjecture 4.3 and eq. (4.10) (`CC23_8.tex:725-734`):
+    `Papers.arxiv_2310_05671.poissonOrderScaledPMF_strictAntiOn_Icc_of_lt_adjRoot`,
+    `Papers.arxiv_2310_05671.poissonOrderScaledPMF_strictAnti_Ici_iff_lt_adjRoot`,
+    `Papers.arxiv_2310_05671.poissonOrderPMF_strictAnti_Ici_iff_lt_adjRoot`,
+    `Papers.arxiv_2310_05671.poissonOrderDecSup_eq_adjRoot`,
+    `Papers.arxiv_2310_05671.ConjectureUpboundMonotoneDecrease`,
+    `Papers.arxiv_2310_05671.conjectureUpboundMonotoneDecrease`.
+  - Lines 742–755 (Remark 4.5 generalized to `k ≥ 2`):
+    `Papers.arxiv_2310_05671.poissonOrderScaledPMF_at_adjRoot_eq`,
+    `Papers.arxiv_2310_05671.poissonOrderScaledPMF_at_adjRoot_strictAnti_tail`,
+    `Papers.arxiv_2310_05671.poissonOrderPMF_at_adjRoot_strictAnti_tail`.
+  - Proposition 4.7 and eq. (4.13) (`CC23_8.tex:788-796`):
+    `Papers.arxiv_2310_05671.poissonOrderAdjRoot_lt_four_div_succ`,
+    `Papers.arxiv_2310_05671.poissonOrderDecSup_lt_four_div_succ`.
+  - Conjecture 5.1 and eq. (5.2) (`CC23_8.tex:842-851`):
+    `Papers.arxiv_2310_05671.nine_div_four_mul_sub_one_lt_adjRoot`,
+    `Papers.arxiv_2310_05671.nine_div_four_mul_sub_one_lt_decSup`,
+    `Papers.arxiv_2310_05671.poissonOrderPMF_strictAnti_Ici_of_lt_nine_div`,
+    `Papers.arxiv_2310_05671.ConjectureSuffNotNecUpboundMonotoneDecrease`,
+    `Papers.arxiv_2310_05671.conjectureSuffNotNecUpboundMonotoneDecrease`.
+  - Line 853 (Remark 5.2): `Papers.arxiv_2310_05671.adjRoot_lt_905_div_four_mul_sub_one`,
+    `Papers.arxiv_2310_05671.not_poissonOrderPMF_anti_at_905_div`.
+  - Table 1 (`CC23_8.tex:928-951`):
+    `Papers.arxiv_2310_05671.poissonOrderAdjRoot_table_bounds_le_ten`.
 
 ## Formalization Notes
 
@@ -97,14 +97,14 @@ None beyond those already recorded in `Defs.lean`, `FirstBlock.lean`, `SecondBlo
 `Errata.lean`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
 open MeasureTheory ProbabilityTheory Real
 open scoped BigOperators Nat NNReal
 
-namespace ProbabilityTheory
+namespace Papers.arxiv_2310_05671
 
 /-! ### Private combinatorial, geometric-tail, and inductive helpers -/
 
@@ -612,7 +612,7 @@ theorem poissonOrderScaledPMF_strictAnti_Ici_of_add_two_lt_add_one {k : ℕ} (hk
 /-- Statement that for all `k ≥ 2`, `poissonOrderDecSup k = poissonOrderAdjRoot k` and
 `n ↦ poissonOrderPMF k r n` strictly decreases for `n ≥ k` whenever
 `0 < r < poissonOrderAdjRoot k`. -/
-def ConjectureUpboundMonotoneDecrease : Prop :=
+@[expose] def ConjectureUpboundMonotoneDecrease : Prop :=
   ∀ (k : ℕ) (hk : 2 ≤ k),
     poissonOrderDecSup k = poissonOrderAdjRoot k (by omega) ∧
       ∀ (r : ℝ≥0), 0 < r → (r : ℝ) < poissonOrderAdjRoot k (by omega) →
@@ -823,7 +823,7 @@ theorem poissonOrderPMF_strictAnti_Ici_of_lt_nine_div {k : ℕ} (hk : 2 ≤ k) {
 
 /-- Statement that `9 / (4 * k - 1)` is a sufficient, not strictly necessary, upper bound for
 strict monotone decrease of `poissonOrderPMF k r` on `n ≥ k` for every `k ≥ 2`. -/
-def ConjectureSuffNotNecUpboundMonotoneDecrease : Prop :=
+@[expose] def ConjectureSuffNotNecUpboundMonotoneDecrease : Prop :=
   ∀ (k : ℕ), 2 ≤ k →
     9 / (4 * (k : ℝ) - 1) < poissonOrderDecSup k ∧
       ∀ (r : ℝ≥0), 0 < r → (r : ℝ) < 9 / (4 * (k : ℝ) - 1) →
@@ -996,4 +996,4 @@ theorem poissonOrderAdjRoot_table_bounds_le_ten :
     table_row_bounds (by omega) 258135 258136 (by norm_num) (by norm_num) (by decide) (by decide),
     table_row_bounds (by omega) 231648 231649 (by norm_num) (by norm_num) (by decide) (by decide)⟩
 
-end ProbabilityTheory
+end Papers.arxiv_2310_05671

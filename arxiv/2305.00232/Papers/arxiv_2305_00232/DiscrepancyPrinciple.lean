@@ -39,12 +39,12 @@ Section 6, and Section 7.5 of
 
 ## Formalization notes
 
-* Feasibility of Algorithm `\ref{th:discrepancy-def}` (`exists_isDiscrepancyParam`, Remark 9(b))
+* Feasibility of Algorithm 8 (`exists_isDiscrepancyParam`, Remark 9(b))
   and termination/correctness of the Section 6 sequential discrepancy rule
   (`sequentialDiscrepancy_spec`) depend on the `lim_{α → 0⁺} ‖F(u_α^δ) - fδ‖ ≤ e_r δ` bound of
-  Proposition `\ref{th:misfit-behavior}`, which requires `u† ∈ closure (range G)` (omitted from
-  Assumption `\ref{th:main_assump}`; counterexamples in `Papers.arxiv_2305_00232.ErrataNonDense`,
-  and see `Papers/arxiv_2305_00232/README.md`, Formalization Notes, Item 3).
+  Proposition 7, which requires `u† ∈ closure (range G)` (omitted from
+  Assumption 1; counterexamples in `Papers.arxiv_2305_00232.ErrataNonDense`,
+  and see `README.md`, Formalization Notes, Item 3).
 -/
 
 public section
@@ -113,11 +113,10 @@ section Predicate
 
 variable {X Y : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] [NormedAddCommGroup Y]
 
-/-- Selection predicate for Algorithm `\ref{th:discrepancy-def}` (`arXiv:2305.00232v1`,
-Section 4): either `‖F ubar - fδ‖ ≤ b * δ` with `α_* = ⊤` and `u_* = ubar`, or
-`b * δ < ‖F ubar - fδ‖` and there exist `0 < α ≤ αbar ≤ c * α` with `α_* = (α : WithTop ℝ)` and
-Tikhonov minimizers `u_* = uα` at `α`, `uαbar` at `αbar` such that
-`‖F uα - fδ‖ ≤ b * δ ≤ ‖F uαbar - fδ‖`. -/
+/-- Selection predicate for Algorithm 8 (`arXiv:2305.00232v1`, Section 4): either
+`‖F ubar - fδ‖ ≤ b * δ` with `α_* = ⊤` and `u_* = ubar`, or `b * δ < ‖F ubar - fδ‖` and there
+exist `0 < α ≤ αbar ≤ c * α` with `α_* = (α : WithTop ℝ)` and Tikhonov minimizers `u_* = uα` at
+`α`, `uαbar` at `αbar` such that `‖F uα - fδ‖ ≤ b * δ ≤ ‖F uαbar - fδ‖`. -/
 def IsDiscrepancyParam (G : X →L[ℝ] X) (F : X → Y) (DF : Set X) (r : ℝ) (ubar : X)
     (fδ : Y) (δ b c : ℝ) (αstar : WithTop ℝ) (ustar : X) : Prop :=
   (‖F ubar - fδ‖ ≤ b * δ ∧ αstar = ⊤ ∧ ustar = ubar) ∨
@@ -267,12 +266,11 @@ variable {X Y Z : Type*}
   {eZ : X ≃ₗᵢ[ℝ] StrongDual ℝ Z}
 
 /-- Correctness and termination of the Section 6 sequential discrepancy principle with `c = θ`
-(see `Papers/arxiv_2305_00232/README.md`, Formalization Notes, Item 3 for
-`u† ∈ closure (range G)`). -/
+(see `README.md`, Formalization Notes, Item 3 for `u† ∈ closure (range G)`). -/
 theorem sequentialDiscrepancy_spec (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ)
-    (hu_dag : A.u_dag ∈ closure (A.G.range : Set X))
+    (hu_dag : A.uDag ∈ closure (A.G.range : Set X))
     {δ b θ α₀ : ℝ} (hδ : 0 < δ) (hb : erConst A.r < b) (hθ : 1 < θ) (hα₀ : 0 < α₀)
-    {fδ : Y} (hfδ : ‖fδ - A.f_dag‖ ≤ δ)
+    {fδ : Y} (hfδ : ‖fδ - A.fDag‖ ≤ δ)
     {u : ℝ → X} (hu : ∀ α > 0, IsTikhonovMinimizer A.G A.F A.DF A.r α A.ubar fδ (u α)) :
     let αstar := sequentialDiscrepancy A.F A.ubar fδ δ b θ α₀ u
     IsDiscrepancyParam A.G A.F A.DF A.r A.ubar fδ δ b θ αstar
@@ -345,15 +343,14 @@ theorem sequentialDiscrepancy_spec (A : MainAssumptions (X := X) (Y := Y) (Z := 
         (hαbar_eq.symm ▸ le_mul_of_one_le_left hα_pos.le hθ.le) hαbar_eq.le
         (hu α hα_pos) (hu αbar hαbar_pos) hmis_lo hk₂.2
 
-/-- **Remark 9(b) (feasibility of Algorithm `\ref{th:discrepancy-def}`)** (`arXiv:2305.00232v1`,
-Section 4; see `Papers/arxiv_2305_00232/README.md`, Formalization Notes, Item 3 for
-`u† ∈ closure (range G)`):
-for `b > erConst A.r`, `c > 1`, `δ > 0`, and `‖fδ - f†‖ ≤ δ`, there exist `αstar : WithTop ℝ` and
-`ustar : X` satisfying `IsDiscrepancyParam`. -/
+/-- **Remark 9(b) (feasibility of Algorithm 8)** (`arXiv:2305.00232v1`, Section 4; see `README.md`,
+Formalization Notes, Item 3 for `u† ∈ closure (range G)`): for `b > erConst A.r`, `c > 1`, `δ > 0`,
+and `‖fδ - f†‖ ≤ δ`, there exist `αstar : WithTop ℝ` and `ustar : X` satisfying
+`IsDiscrepancyParam`. -/
 theorem exists_isDiscrepancyParam (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ)
-    (hu_dag : A.u_dag ∈ closure (A.G.range : Set X))
+    (hu_dag : A.uDag ∈ closure (A.G.range : Set X))
     {δ b c : ℝ} (hδ : 0 < δ) (hb : erConst A.r < b) (hc : 1 < c)
-    {fδ : Y} (hfδ : ‖fδ - A.f_dag‖ ≤ δ) :
+    {fδ : Y} (hfδ : ‖fδ - A.fDag‖ ≤ δ) :
     ∃ (αstar : WithTop ℝ) (ustar : X),
       IsDiscrepancyParam A.G A.F A.DF A.r A.ubar fδ δ b c αstar ustar := by
   classical
@@ -486,7 +483,7 @@ private lemma isBigO_interp_sum {a K : ℝ} (ha : 0 < a) (hK : 0 < K)
 
 end PureHelpers
 
-/-! ### 4. Lemma `\ref{th:upardel_norma_lemma}` and Corollaries `\ref{th:upardel_cor}`/`_b` -/
+/-! ### 4. Lemma 17 and Corollaries 19 and 20 -/
 
 section DiscrepancyEstimates
 
@@ -508,37 +505,37 @@ private lemma eventually_nonneg_of_isDiscrepancyParam
   obtain ⟨δ, hδ_pos, hδ_disc⟩ := (hmem.and hdisc).exists
   exact nonneg_of_mul_nonneg_left ((norm_nonneg _).trans hδ_disc.misfit_le) hδ_pos
 
-/-- **Lemma `\ref{th:upardel_norma_lemma}`** (`arXiv:2305.00232v1`, Section 7.5):
+/-- **Lemma 17** (`arXiv:2305.00232v1`, Section 7.5):
 `‖u_{α_*}^δ - u†‖_{-a} = O(δ)` as `δ → 0⁺`. -/
 theorem upardel_norma_lemma (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ)
     {b c : ℝ} {fδ : ℝ → Y} {αstar : ℝ → WithTop ℝ} {ustar : ℝ → X}
-    (hfδ : ∀ᶠ δ in 𝓝[>] (0 : ℝ), ‖fδ δ - A.f_dag‖ ≤ δ)
+    (hfδ : ∀ᶠ δ in 𝓝[>] (0 : ℝ), ‖fδ δ - A.fDag‖ ≤ δ)
     (hdisc : ∀ᶠ δ in 𝓝[>] (0 : ℝ),
       IsDiscrepancyParam A.G A.F A.DF A.r A.ubar (fδ δ) δ b c (αstar δ) (ustar δ)) :
-    (fun δ : ℝ ↦ A.G.posTypeScaleNorm (-A.a) (ustar δ - A.u_dag)) =O[𝓝[>] 0] id := by
+    (fun δ : ℝ ↦ A.G.posTypeScaleNorm (-A.a) (ustar δ - A.uDag)) =O[𝓝[>] 0] id := by
   have hb0 : 0 ≤ b := eventually_nonneg_of_isDiscrepancyParam A hdisc
   have hb1 : 0 < b + 1 := by linarith
-  refine IsBigO.of_bound ((b + 1) / A.c_a) ?_
+  refine IsBigO.of_bound ((b + 1) / A.cA) ?_
   filter_upwards [Ioc_mem_nhdsGT (div_pos A.c₁_pos hb1), hfδ, hdisc]
     with δ hδ hfδ_le hδ_disc
-  have hF_le : ‖A.F (ustar δ) - A.f_dag‖ ≤ (b + 1) * δ := by
-    have htri : ‖A.F (ustar δ) - A.f_dag‖ ≤ ‖A.F (ustar δ) - fδ δ‖ + ‖fδ δ - A.f_dag‖ := by
-      simpa only [sub_add_sub_cancel] using norm_add_le (A.F (ustar δ) - fδ δ) (fδ δ - A.f_dag)
+  have hF_le : ‖A.F (ustar δ) - A.fDag‖ ≤ (b + 1) * δ := by
+    have htri : ‖A.F (ustar δ) - A.fDag‖ ≤ ‖A.F (ustar δ) - fδ δ‖ + ‖fδ δ - A.fDag‖ := by
+      simpa only [sub_add_sub_cancel] using norm_add_le (A.F (ustar δ) - fδ δ) (fδ δ - A.fDag)
     linarith [hδ_disc.misfit_le]
-  have hF_c₁ : ‖A.F (ustar δ) - A.f_dag‖ ≤ A.c₁ :=
+  have hF_c₁ : ‖A.F (ustar δ) - A.fDag‖ ≤ A.c₁ :=
     hF_le.trans ((mul_le_mul_of_nonneg_left hδ.2 hb1.le).trans_eq (mul_div_cancel₀ _ hb1.ne'))
   have hlow := A.lower_le_norm_sub (ustar δ) (hδ_disc.mem_DF A.ubar_mem_DF)
     (hδ_disc.mem_range A.injective_G A.r_pos A.ubar_mem_DF A.ubar_mem_range) hF_c₁
   rw [Real.norm_of_nonneg (A.G.posTypeScaleNorm_nonneg (-A.a) _),
     show ‖id δ‖ = δ from Real.norm_of_nonneg hδ.1.le]
-  calc A.G.posTypeScaleNorm (-A.a) (ustar δ - A.u_dag)
-      ≤ ‖A.F (ustar δ) - A.f_dag‖ / A.c_a := (le_div_iff₀' A.c_a_pos).mpr hlow
-    _ ≤ ((b + 1) * δ) / A.c_a := div_le_div_of_nonneg_right hF_le A.c_a_pos.le
-    _ = (b + 1) / A.c_a * δ := by ring
+  calc A.G.posTypeScaleNorm (-A.a) (ustar δ - A.uDag)
+      ≤ ‖A.F (ustar δ) - A.fDag‖ / A.cA := (le_div_iff₀' A.c_a_pos).mpr hlow
+    _ ≤ ((b + 1) * δ) / A.cA := div_le_div_of_nonneg_right hF_le A.c_a_pos.le
+    _ = (b + 1) / A.cA * δ := by ring
 
 private lemma upardel_cor_split (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ)
     {α₀ : ℝ} {f₂ : ℝ → ℝ}
-    (hupardel : ∀ ⦃α δ : ℝ⦄ ⦃fδ : Y⦄ ⦃u : X⦄, 0 < α → α ≤ α₀ → 0 ≤ δ → ‖fδ - A.f_dag‖ ≤ δ →
+    (hupardel : ∀ ⦃α δ : ℝ⦄ ⦃fδ : Y⦄ ⦃u : X⦄, 0 < α → α ≤ α₀ → 0 ≤ δ → ‖fδ - A.fDag‖ ≤ δ →
       IsTikhonovMinimizer A.G A.F A.DF A.r α A.ubar fδ u →
         (‖A.F u - fδ‖ ^ A.r + α * A.G.posTypeScaleNorm 1 (u - A.ubar) ^ A.r) ^ (1 / A.r) ≤
           f₂ α * α ^ (kappaParam A.r A.a * A.a) + erConst A.r * δ ∧
@@ -546,7 +543,7 @@ private lemma upardel_cor_split (A : MainAssumptions (X := X) (Y := Y) (Z := Z) 
           f₂ α * α ^ (kappaParam A.r A.a * A.a) + erConst A.r * δ)
     {α_s q c b δ : ℝ} {fδ : Y} {αstar : WithTop ℝ} {ustar : X} {rhs : ℝ}
     (hα_s : 0 < α_s) (hα_s_le : α_s ≤ α₀) (hq : 0 < q) (hc : 0 < c) (hδ : 0 < δ)
-    (hfδ : ‖fδ - A.f_dag‖ ≤ δ)
+    (hfδ : ‖fδ - A.fDag‖ ≤ δ)
     (hdisc : IsDiscrepancyParam A.G A.F A.DF A.r A.ubar fδ δ b c αstar ustar)
     (hrhs : 0 ≤ rhs) (haway : (α_s / c) ^ (-q) ≤ rhs)
     (hsmall : ∀ α αbar : ℝ, 0 < α → 0 < αbar → αbar ≤ α_s → αbar ≤ c * α →
@@ -568,12 +565,12 @@ private lemma upardel_cor_split (A : MainAssumptions (X := X) (Y := Y) (Z := Z) 
         ((le_max_left _ _).trans (hupardel hαbar_pos (hbar_le_s.trans hα_s_le) hδ.le hfδ huαbar).2)
       exact hsmall α αbar hα hαbar_pos hbar_le_s hbar_c (by linarith)
 
-/-- **Corollary `\ref{th:upardel_cor}`, item 1 (no explicit smoothness)**:
+/-- **Corollary 19, item 1 (no explicit smoothness)**:
 if `u† ∈ closure (range G)`, then `α_*(δ) ^ (-κ a) = o(δ⁻¹)` as `δ → 0⁺`. -/
 theorem upardel_cor_noSmoothness (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ)
-    (hu_dag : A.u_dag ∈ closure (A.G.range : Set X))
+    (hu_dag : A.uDag ∈ closure (A.G.range : Set X))
     {b c : ℝ} (hb : erConst A.r < b) (hc : 1 < c) {fδ : ℝ → Y}
-    (hfδ : ∀ᶠ δ in 𝓝[>] (0 : ℝ), ‖fδ δ - A.f_dag‖ ≤ δ)
+    (hfδ : ∀ᶠ δ in 𝓝[>] (0 : ℝ), ‖fδ δ - A.fDag‖ ≤ δ)
     {αstar : ℝ → WithTop ℝ} {ustar : ℝ → X}
     (hdisc : ∀ᶠ δ in 𝓝[>] (0 : ℝ),
       IsDiscrepancyParam A.G A.F A.DF A.r A.ubar (fδ δ) δ b c (αstar δ) (ustar δ)) :
@@ -606,18 +603,18 @@ theorem upardel_cor_noSmoothness (A : MainAssumptions (X := X) (Y := Y) (Z := Z)
   exact (hinv.trans_eq (by dsimp only [C₁]; ring)).trans
     (mul_le_mul_of_nonneg_right hC₁_le (inv_nonneg.mpr hδ.1.le))
 
-/-- **Corollary `\ref{th:upardel_cor}`, item 2 (Hölder smoothness)**:
+/-- **Corollary 19, item 2 (Hölder smoothness)**:
 if `0 < p ≤ 1` and `u† ∈ X_p`, then `α_*(δ) ^ (-κ (p + a)) = O(δ⁻¹)` as `δ → 0⁺`. -/
 theorem upardel_cor_holder (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ)
-    {p : ℝ} (hp0 : 0 < p) (hp1 : p ≤ 1) (hu_dag : A.u_dag ∈ A.G.posTypeScaleSubmodule p)
+    {p : ℝ} (hp0 : 0 < p) (hp1 : p ≤ 1) (hu_dag : A.uDag ∈ A.G.posTypeScaleSubmodule p)
     {b c : ℝ} (hb : erConst A.r < b) (hc : 1 < c) {fδ : ℝ → Y}
-    (hfδ : ∀ᶠ δ in 𝓝[>] (0 : ℝ), ‖fδ δ - A.f_dag‖ ≤ δ)
+    (hfδ : ∀ᶠ δ in 𝓝[>] (0 : ℝ), ‖fδ δ - A.fDag‖ ≤ δ)
     {αstar : ℝ → WithTop ℝ} {ustar : ℝ → X}
     (hdisc : ∀ᶠ δ in 𝓝[>] (0 : ℝ),
       IsDiscrepancyParam A.G A.F A.DF A.r A.ubar (fδ δ) δ b c (αstar δ) (ustar δ)) :
     (fun δ : ℝ ↦ withTopRpowNeg (αstar δ) (kappaParam A.r A.a * (p + A.a))) =O[𝓝[>] 0]
       fun δ : ℝ ↦ δ⁻¹ := by
-  have hu_cl : A.u_dag ∈ closure (A.G.range : Set X) := by
+  have hu_cl : A.uDag ∈ closure (A.G.range : Set X) := by
     rw [A.G.posTypeScaleSubmodule_of_pos hp0] at hu_dag
     exact A.G.posTypeLogDomain_subset_closure_range A.isPositiveType_G
       (A.G.range_posTypePow_le_posTypeLogDomain A.isPositiveType_G hp0 hu_dag)
@@ -657,18 +654,18 @@ theorem upardel_cor_holder (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ)
     hαbar hC₀.le hbar_c hup').trans
     (mul_le_mul_of_nonneg_right (le_max_right K_away K_small) (inv_nonneg.mpr hδ.1.le))
 
-/-- **Corollary `\ref{th:upardel_cor}`, item 3 (low-order smoothness)**:
+/-- **Corollary 19, item 3 (low-order smoothness)**:
 if `u† ∈ D(log G)`, then `α_*(δ) ^ (-κ a) = O(δ⁻¹ * φ(δ))` as `δ → 0⁺`. -/
 theorem upardel_cor_lowOrder (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ)
-    (hu_dag : A.u_dag ∈ A.G.posTypeLogDomain)
+    (hu_dag : A.uDag ∈ A.G.posTypeLogDomain)
     {b c : ℝ} (hb : erConst A.r < b) (hc : 1 < c) {fδ : ℝ → Y}
-    (hfδ : ∀ᶠ δ in 𝓝[>] (0 : ℝ), ‖fδ δ - A.f_dag‖ ≤ δ)
+    (hfδ : ∀ᶠ δ in 𝓝[>] (0 : ℝ), ‖fδ δ - A.fDag‖ ≤ δ)
     {αstar : ℝ → WithTop ℝ} {ustar : ℝ → X}
     (hdisc : ∀ᶠ δ in 𝓝[>] (0 : ℝ),
       IsDiscrepancyParam A.G A.F A.DF A.r A.ubar (fδ δ) δ b c (αstar δ) (ustar δ)) :
     (fun δ : ℝ ↦ withTopRpowNeg (αstar δ) (kappaParam A.r A.a * A.a)) =O[𝓝[>] 0]
       fun δ : ℝ ↦ δ⁻¹ * lowOrderPhi δ := by
-  have hu_cl : A.u_dag ∈ closure (A.G.range : Set X) :=
+  have hu_cl : A.uDag ∈ closure (A.G.range : Set X) :=
     A.G.posTypeLogDomain_subset_closure_range A.isPositiveType_G hu_dag
   obtain ⟨α₀, f₂, hα₀, ⟨_, hf₂_bd⟩, hupardel, _, _, hf₂_log⟩ := upardel_lemma A hu_cl
   set κ : ℝ := kappaParam A.r A.a; set q : ℝ := κ * A.a
@@ -757,28 +754,28 @@ theorem upardel_cor_lowOrder (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ)
         mul_le_mul_of_nonneg_right (le_max_right _ _) hrhs_nn
 
 private lemma scaleNorm_one_le_of_ge (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ)
-    {b c α₁ δ : ℝ} (hα₁ : 0 < α₁) (hδ1 : δ ≤ 1) {fδ : Y} (hfδ : ‖fδ - A.f_dag‖ ≤ δ)
+    {b c α₁ δ : ℝ} (hα₁ : 0 < α₁) (hδ1 : δ ≤ 1) {fδ : Y} (hfδ : ‖fδ - A.fDag‖ ≤ δ)
     {α : ℝ} (hα_ge : α₁ ≤ α) {ustar : X}
     (hdisc : IsDiscrepancyParam A.G A.F A.DF A.r A.ubar fδ δ b c (α : WithTop ℝ) ustar) :
     A.G.posTypeScaleNorm 1 (ustar - A.ubar) ≤
-      α₁ ^ (-(1 / A.r)) * (‖A.F A.ubar - A.f_dag‖ + 1) := by
+      α₁ ^ (-(1 / A.r)) * (‖A.F A.ubar - A.fDag‖ + 1) := by
   obtain ⟨_, hα, hu_min, _⟩ := hdisc.elim_coe
   have hreal := hu_min.real_le_self A.injective_G A.r_pos hα A.ubar_mem_DF
-  have hM_nn : 0 ≤ ‖A.F A.ubar - A.f_dag‖ + 1 := by positivity
-  have hF_ubar : ‖A.F A.ubar - fδ‖ ≤ ‖A.F A.ubar - A.f_dag‖ + 1 := by
-    have htri : ‖A.F A.ubar - fδ‖ ≤ ‖A.F A.ubar - A.f_dag‖ + ‖fδ - A.f_dag‖ := by
+  have hM_nn : 0 ≤ ‖A.F A.ubar - A.fDag‖ + 1 := by positivity
+  have hF_ubar : ‖A.F A.ubar - fδ‖ ≤ ‖A.F A.ubar - A.fDag‖ + 1 := by
+    have htri : ‖A.F A.ubar - fδ‖ ≤ ‖A.F A.ubar - A.fDag‖ + ‖fδ - A.fDag‖ := by
       simpa only [sub_sub_sub_cancel_right] using
-        norm_sub_le (A.F A.ubar - A.f_dag) (fδ - A.f_dag)
+        norm_sub_le (A.F A.ubar - A.fDag) (fδ - A.fDag)
     linarith
   have hpow_le : α₁ * A.G.posTypeScaleNorm 1 (ustar - A.ubar) ^ A.r ≤
-      (‖A.F A.ubar - A.f_dag‖ + 1) ^ A.r := by
+      (‖A.F A.ubar - A.fDag‖ + 1) ^ A.r := by
     calc α₁ * A.G.posTypeScaleNorm 1 (ustar - A.ubar) ^ A.r
         ≤ α * A.G.posTypeScaleNorm 1 (ustar - A.ubar) ^ A.r :=
           mul_le_mul_of_nonneg_right hα_ge (Real.rpow_nonneg (A.G.posTypeScaleNorm_nonneg 1 _) _)
       _ ≤ ‖A.F ustar - fδ‖ ^ A.r + α * A.G.posTypeScaleNorm 1 (ustar - A.ubar) ^ A.r :=
           le_add_of_nonneg_left (Real.rpow_nonneg (norm_nonneg _) _)
       _ ≤ ‖A.F A.ubar - fδ‖ ^ A.r := hreal
-      _ ≤ (‖A.F A.ubar - A.f_dag‖ + 1) ^ A.r :=
+      _ ≤ (‖A.F A.ubar - A.fDag‖ + 1) ^ A.r :=
           Real.rpow_le_rpow (norm_nonneg _) hF_ubar A.r_pos.le
   have hroot := Real.rpow_le_rpow (Real.rpow_nonneg (A.G.posTypeScaleNorm_nonneg 1 _) _)
     ((le_div_iff₀' hα₁).mpr hpow_le) (div_nonneg zero_le_one A.r_pos.le)
@@ -789,9 +786,9 @@ private lemma scaleNorm_one_le_of_ge (A : MainAssumptions (X := X) (Y := Y) (Z :
 
 private lemma scaleNorm_one_discrepancy_split (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ)
     {α₁ δ b c : ℝ} {fδ : Y} {αstar : WithTop ℝ} {ustar : X} {rhs : ℝ}
-    (hα₁ : 0 < α₁) (hδ1 : δ ≤ 1) (hfδ : ‖fδ - A.f_dag‖ ≤ δ)
+    (hα₁ : 0 < α₁) (hδ1 : δ ≤ 1) (hfδ : ‖fδ - A.fDag‖ ≤ δ)
     (hdisc : IsDiscrepancyParam A.G A.F A.DF A.r A.ubar fδ δ b c αstar ustar)
-    (hrhs : 0 ≤ rhs) (haway : α₁ ^ (-(1 / A.r)) * (‖A.F A.ubar - A.f_dag‖ + 1) ≤ rhs)
+    (hrhs : 0 ≤ rhs) (haway : α₁ ^ (-(1 / A.r)) * (‖A.F A.ubar - A.fDag‖ + 1) ≤ rhs)
     (hsmall : ∀ α : ℝ, αstar = (α : WithTop ℝ) → 0 < α → α < α₁ →
       IsTikhonovMinimizer A.G A.F A.DF A.r α A.ubar fδ ustar →
       A.G.posTypeScaleNorm 1 (ustar - A.ubar) ≤ rhs) :
@@ -807,12 +804,12 @@ private lemma scaleNorm_one_discrepancy_split (A : MainAssumptions (X := X) (Y :
     · obtain ⟨_, hα, hu_min, _⟩ := hdisc.elim_coe
       exact hsmall α hαs hα (lt_of_not_ge hge) hu_min
 
-/-- **Corollary `\ref{th:upardel_cor_b}`, item 1 (no explicit smoothness)**:
+/-- **Corollary 20, item 1 (no explicit smoothness)**:
 if `u† ∈ closure (range G)`, then `‖u_{α_*}^δ - ubar‖₁ = o(δ ^ (-1 / a))` as `δ → 0⁺`. -/
 theorem upardel_cor_b_noSmoothness (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ)
-    (hu_dag : A.u_dag ∈ closure (A.G.range : Set X))
+    (hu_dag : A.uDag ∈ closure (A.G.range : Set X))
     {b c : ℝ} (hb : erConst A.r < b) (hc : 1 < c) {fδ : ℝ → Y}
-    (hfδ : ∀ᶠ δ in 𝓝[>] (0 : ℝ), ‖fδ δ - A.f_dag‖ ≤ δ)
+    (hfδ : ∀ᶠ δ in 𝓝[>] (0 : ℝ), ‖fδ δ - A.fDag‖ ≤ δ)
     {αstar : ℝ → WithTop ℝ} {ustar : ℝ → X}
     (hdisc : ∀ᶠ δ in 𝓝[>] (0 : ℝ),
       IsDiscrepancyParam A.G A.F A.DF A.r A.ubar (fδ δ) δ b c (αstar δ) (ustar δ)) :
@@ -823,7 +820,7 @@ theorem upardel_cor_b_noSmoothness (A : MainAssumptions (X := X) (Y := Y) (Z := 
   have ha_pos : 0 < A.a := A.a_pos; have ha1_pos : 0 < A.a + 1 := by linarith
   have hM₂_pos : 0 < M₂ + 1 := by linarith [(hf₂_bd hα₀ le_rfl).1, (hf₂_bd hα₀ le_rfl).2]
   have her_pos : 0 < erConst A.r := erConst_pos A.r
-  let B_away : ℝ := α₀ ^ (-(1 / A.r)) * (‖A.F A.ubar - A.f_dag‖ + 1)
+  let B_away : ℝ := α₀ ^ (-(1 / A.r)) * (‖A.F A.ubar - A.fDag‖ + 1)
   have hcor := upardel_cor_noSmoothness A hu_dag hb hc hfδ hdisc
   rw [Asymptotics.isLittleO_iff] at hcor ⊢; intro ε hε
   let ε₁ : ℝ := min ((ε / (2 * (M₂ + 1))) ^ A.a) ((ε / (2 * erConst A.r)) ^ (A.a / (A.a + 1)))
@@ -883,18 +880,18 @@ theorem upardel_cor_b_noSmoothness (A : MainAssumptions (X := X) (Y := Y) (Z := 
         mul_le_mul_of_nonneg_right (add_le_add hM₂_ε₁ her_ε₁) (Real.rpow_nonneg hδ.1.le _)
     _ = ε * δ ^ (-(1 / A.a)) := by rw [add_halves]
 
-/-- **Corollary `\ref{th:upardel_cor_b}`, item 2 (Hölder smoothness)**:
+/-- **Corollary 20, item 2 (Hölder smoothness)**:
 if `0 < p ≤ 1` and `u† ∈ X_p`, then `‖u_{α_*}^δ - ubar‖₁ = O(δ ^ (-(1 - p) / (p + a)))`. -/
 theorem upardel_cor_b_holder (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ)
-    {p : ℝ} (hp0 : 0 < p) (hp1 : p ≤ 1) (hu_dag : A.u_dag ∈ A.G.posTypeScaleSubmodule p)
+    {p : ℝ} (hp0 : 0 < p) (hp1 : p ≤ 1) (hu_dag : A.uDag ∈ A.G.posTypeScaleSubmodule p)
     {b c : ℝ} (hb : erConst A.r < b) (hc : 1 < c) {fδ : ℝ → Y}
-    (hfδ : ∀ᶠ δ in 𝓝[>] (0 : ℝ), ‖fδ δ - A.f_dag‖ ≤ δ)
+    (hfδ : ∀ᶠ δ in 𝓝[>] (0 : ℝ), ‖fδ δ - A.fDag‖ ≤ δ)
     {αstar : ℝ → WithTop ℝ} {ustar : ℝ → X}
     (hdisc : ∀ᶠ δ in 𝓝[>] (0 : ℝ),
       IsDiscrepancyParam A.G A.F A.DF A.r A.ubar (fδ δ) δ b c (αstar δ) (ustar δ)) :
     (fun δ : ℝ ↦ A.G.posTypeScaleNorm 1 (ustar δ - A.ubar)) =O[𝓝[>] 0]
       fun δ : ℝ ↦ δ ^ (-(1 - p) / (p + A.a)) := by
-  have hu_cl : A.u_dag ∈ closure (A.G.range : Set X) := by
+  have hu_cl : A.uDag ∈ closure (A.G.range : Set X) := by
     rw [A.G.posTypeScaleSubmodule_of_pos hp0] at hu_dag
     exact A.G.posTypeLogDomain_subset_closure_range A.isPositiveType_G
       (A.G.range_posTypePow_le_posTypeLogDomain A.isPositiveType_G hp0 hu_dag)
@@ -908,7 +905,7 @@ theorem upardel_cor_b_holder (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ)
   have he₁ : 0 ≤ e₁ := div_nonneg (sub_nonneg.mpr hp1) hpa.le
   obtain ⟨C_cor, hC_cor, hcor_ev⟩ :=
     (upardel_cor_holder A hp0 hp1 hu_dag hb hc hfδ hdisc).exists_pos
-  let B_away : ℝ := α₁ ^ (-(1 / A.r)) * (‖A.F A.ubar - A.f_dag‖ + 1)
+  let B_away : ℝ := α₁ ^ (-(1 / A.r)) * (‖A.F A.ubar - A.fDag‖ + 1)
   let B_small : ℝ := C₂ * C_cor ^ e₁ + erConst A.r * C_cor ^ e₂
   refine IsBigO.of_bound (max B_away B_small) ?_
   filter_upwards [Ioc_mem_nhdsGT zero_lt_one, hcor_ev.bound, hfδ, hdisc]
@@ -956,18 +953,18 @@ theorem upardel_cor_b_holder (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ)
     _ ≤ max B_away B_small * δ ^ (-(1 - p) / (p + A.a)) :=
         mul_le_mul_of_nonneg_right (le_max_right _ _) (Real.rpow_nonneg hδ.1.le _)
 
-/-- **Corollary `\ref{th:upardel_cor_b}`, item 3 (low-order smoothness)**:
+/-- **Corollary 20, item 3 (low-order smoothness)**:
 if `u† ∈ D(log G)`, then `‖u_{α_*}^δ - ubar‖₁ = O(δ ^ (-1 / a) * φ(δ) ^ (1 + 1 / a))`. -/
 theorem upardel_cor_b_lowOrder (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ)
-    (hu_dag : A.u_dag ∈ A.G.posTypeLogDomain)
+    (hu_dag : A.uDag ∈ A.G.posTypeLogDomain)
     {b c : ℝ} (hb : erConst A.r < b) (hc : 1 < c) {fδ : ℝ → Y}
-    (hfδ : ∀ᶠ δ in 𝓝[>] (0 : ℝ), ‖fδ δ - A.f_dag‖ ≤ δ)
+    (hfδ : ∀ᶠ δ in 𝓝[>] (0 : ℝ), ‖fδ δ - A.fDag‖ ≤ δ)
     {αstar : ℝ → WithTop ℝ} {ustar : ℝ → X}
     (hdisc : ∀ᶠ δ in 𝓝[>] (0 : ℝ),
       IsDiscrepancyParam A.G A.F A.DF A.r A.ubar (fδ δ) δ b c (αstar δ) (ustar δ)) :
     (fun δ : ℝ ↦ A.G.posTypeScaleNorm 1 (ustar δ - A.ubar)) =O[𝓝[>] 0]
       fun δ : ℝ ↦ δ ^ (-(1 / A.a)) * lowOrderPhi δ ^ (1 + 1 / A.a) := by
-  have hu_cl : A.u_dag ∈ closure (A.G.range : Set X) :=
+  have hu_cl : A.uDag ∈ closure (A.G.range : Set X) :=
     A.G.posTypeLogDomain_subset_closure_range A.isPositiveType_G hu_dag
   obtain ⟨α₀, f₂, hα₀, ⟨_, hf₂_bd⟩, hupardel, _, _, hf₂_log⟩ := upardel_lemma A hu_cl
   set κ : ℝ := kappaParam A.r A.a; set q : ℝ := κ * A.a
@@ -996,7 +993,7 @@ theorem upardel_cor_b_lowOrder (A : MainAssumptions (X := X) (Y := Y) (Z := Z) e
   have hchi_inv_ev : ∀ᶠ δ in 𝓝[>] (0 : ℝ), lowOrderChiNeg (1 / (A.a + 1)) δ ≤ 1 :=
     (tendsto_lowOrderChiNeg_zero (div_pos one_pos (by linarith))).eventually
       (ge_mem_nhds zero_lt_one)
-  let B_away : ℝ := α₁ ^ (-(1 / A.r)) * (‖A.F A.ubar - A.f_dag‖ + 1)
+  let B_away : ℝ := α₁ ^ (-(1 / A.r)) * (‖A.F A.ubar - A.fDag‖ + 1)
   let B_small : ℝ := C₂ * c₄ * c_low ^ (-κ) + erConst A.r * C_cor ^ ((A.a + 1) / A.a)
   refine IsBigO.of_bound (max B_away B_small) ?_
   filter_upwards [Ioc_mem_nhdsGT ht₁.1, hcor_ev.bound, ht_cut_ev, hchi_inv_ev, hfδ, hdisc]
@@ -1080,7 +1077,7 @@ theorem upardel_cor_b_lowOrder (A : MainAssumptions (X := X) (Y := Y) (Z := Z) e
 
 end DiscrepancyEstimates
 
-/-! ### 5. Main Theorem `\ref{th:discrepancy_main_result}` -/
+/-! ### 5. Main Theorem 10 -/
 
 section MainTheorem
 
@@ -1094,18 +1091,18 @@ variable {X Y Z : Type*}
 private lemma discrepancy_interp_bound (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ)
     {p₀ cStar cS : ℝ} (R : A.G.PosTypeRegFamily p₀ cStar cS)
     {b c : ℝ} {fδ : ℝ → Y} {αstar : ℝ → WithTop ℝ} {ustar : ℝ → X}
-    (hfδ : ∀ᶠ δ in 𝓝[>] (0 : ℝ), ‖fδ δ - A.f_dag‖ ≤ δ)
+    (hfδ : ∀ᶠ δ in 𝓝[>] (0 : ℝ), ‖fδ δ - A.fDag‖ ≤ δ)
     (hdisc : ∀ᶠ δ in 𝓝[>] (0 : ℝ),
       IsDiscrepancyParam A.G A.F A.DF A.r A.ubar (fδ δ) δ b c (αstar δ) (ustar δ))
     {β : ℝ → ℝ} (hβ_pos : ∀ᶠ δ in 𝓝[>] (0 : ℝ), 0 < β δ)
     (haux_neg : (fun δ : ℝ ↦ A.G.posTypeScaleNorm (-A.a)
-        (auxElem A.G R A.ubar A.u_dag (β δ) - A.u_dag)) =O[𝓝[>] 0] id) :
+        (auxElem A.G R A.ubar A.uDag (β δ) - A.uDag)) =O[𝓝[>] 0] id) :
     ∃ K : ℝ, 0 < K ∧ ∀ᶠ δ in 𝓝[>] (0 : ℝ),
-      ‖ustar δ - A.u_dag‖ ≤ K * δ ^ (1 / (1 + A.a)) *
+      ‖ustar δ - A.uDag‖ ≤ K * δ ^ (1 / (1 + A.a)) *
           (A.G.posTypeScaleNorm 1 (ustar δ - A.ubar) +
-            A.G.posTypeScaleNorm 1 (auxElem A.G R A.ubar A.u_dag (β δ) - A.ubar)) ^
+            A.G.posTypeScaleNorm 1 (auxElem A.G R A.ubar A.uDag (β δ) - A.ubar)) ^
             (A.a / (1 + A.a)) +
-        ‖auxElem A.G R A.ubar A.u_dag (β δ) - A.u_dag‖ := by
+        ‖auxElem A.G R A.ubar A.uDag (β δ) - A.uDag‖ := by
   obtain ⟨c_int, hc_int, hc_interp⟩ := A.G.exists_posTypeScaleNorm_le_interp A.isPositiveType_G
     A.injective_G (τ₁ := -A.a) (τ₂ := 0) (τ₃ := 1) (neg_lt_zero.mpr A.a_pos) zero_lt_one
   obtain ⟨C_neg, hC_neg, hneg_ev⟩ := ((upardel_norma_lemma A hfδ hdisc).add haux_neg).exists_pos
@@ -1113,9 +1110,9 @@ private lemma discrepancy_interp_bound (A : MainAssumptions (X := X) (Y := Y) (Z
   refine ⟨c_int * C_neg ^ (1 / (1 + A.a)), mul_pos hc_int (Real.rpow_pos_of_pos hC_neg _), ?_⟩
   filter_upwards [self_mem_nhdsWithin, hβ_pos, hneg_ev.bound, hdisc]
     with δ (hδ : 0 < δ) hβδ hneg_bd hδ_disc
-  set uaux := auxElem A.G R A.ubar A.u_dag (β δ)
+  set uaux := auxElem A.G R A.ubar A.uDag (β δ)
   have hu_sub := hδ_disc.sub_mem_range A.injective_G A.r_pos A.ubar_mem_DF
-  have haux_sub := auxElem_sub_ubar_mem_range A.G R A.ubar A.u_dag hβδ
+  have haux_sub := auxElem_sub_ubar_mem_range A.G R A.ubar A.uDag hβδ
   have hmem1 : ustar δ - uaux ∈ A.G.posTypeScaleSubmodule 1 := by
     rw [A.G.posTypeScaleSubmodule_one, show ustar δ - uaux = (ustar δ - A.ubar) - (uaux - A.ubar)
       by abel]
@@ -1125,10 +1122,10 @@ private lemma discrepancy_interp_bound (A : MainAssumptions (X := X) (Y := Y) (Z
     show (1 - 0 : ℝ) / (1 - (-A.a)) = 1 / (1 + A.a) by ring,
     show (0 - (-A.a) : ℝ) / (1 - (-A.a)) = A.a / (1 + A.a) by ring] at hinterp
   have hneg_tri : A.G.posTypeScaleNorm (-A.a) (ustar δ - uaux) ≤
-      A.G.posTypeScaleNorm (-A.a) (ustar δ - A.u_dag) +
-        A.G.posTypeScaleNorm (-A.a) (uaux - A.u_dag) := by
+      A.G.posTypeScaleNorm (-A.a) (ustar δ - A.uDag) +
+        A.G.posTypeScaleNorm (-A.a) (uaux - A.uDag) := by
     rw [A.scaleNorm_neg_a_eq, A.scaleNorm_neg_a_eq, A.scaleNorm_neg_a_eq,
-      show ustar δ - uaux = (ustar δ - A.u_dag) - (uaux - A.u_dag) by abel, map_sub]
+      show ustar δ - uaux = (ustar δ - A.uDag) - (uaux - A.uDag) by abel, map_sub]
     exact norm_sub_le _ _
   have hneg_le : A.G.posTypeScaleNorm (-A.a) (ustar δ - uaux) ≤ C_neg * δ := by
     rw [Real.norm_of_nonneg (add_nonneg (A.G.posTypeScaleNorm_nonneg (-A.a) _)
@@ -1139,8 +1136,8 @@ private lemma discrepancy_interp_bound (A : MainAssumptions (X := X) (Y := Y) (Z
       A.G.posTypeScaleNorm 1 (ustar δ - A.ubar) + A.G.posTypeScaleNorm 1 (uaux - A.ubar) := by
     rw [show ustar δ - uaux = (ustar δ - A.ubar) - (uaux - A.ubar) by abel]
     exact A.G.posTypeScaleNorm_one_sub_le A.injective_G hu_sub haux_sub
-  have htri : ‖ustar δ - A.u_dag‖ ≤ ‖ustar δ - uaux‖ + ‖uaux - A.u_dag‖ := by
-    simpa only [sub_add_sub_cancel] using norm_add_le (ustar δ - uaux) (uaux - A.u_dag)
+  have htri : ‖ustar δ - A.uDag‖ ≤ ‖ustar δ - uaux‖ + ‖uaux - A.uDag‖ := by
+    simpa only [sub_add_sub_cancel] using norm_add_le (ustar δ - uaux) (uaux - A.uDag)
   have hdiff_le : ‖ustar δ - uaux‖ ≤ c_int * C_neg ^ (1 / (1 + A.a)) * δ ^ (1 / (1 + A.a)) *
       (A.G.posTypeScaleNorm 1 (ustar δ - A.ubar) +
         A.G.posTypeScaleNorm 1 (uaux - A.ubar)) ^ (A.a / (1 + A.a)) := by
@@ -1163,36 +1160,36 @@ private lemma discrepancy_interp_bound (A : MainAssumptions (X := X) (Y := Y) (Z
           rw [Real.mul_rpow hC_neg.le hδ.le]; ring
   exact htri.trans (add_le_add hdiff_le le_rfl)
 
-/-- **Theorem `\ref{th:discrepancy_main_result}`, item 1 (no explicit smoothness)**:
+/-- **Theorem 10, item 1 (no explicit smoothness)**:
 if `u† ∈ closure (range G)`, then `‖u_{α_*}^δ - u†‖ → 0` as `δ → 0⁺`. -/
 theorem discrepancy_main_result_noSmoothness
     (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ)
-    (hu_dag : A.u_dag ∈ closure (A.G.range : Set X))
+    (hu_dag : A.uDag ∈ closure (A.G.range : Set X))
     {b c : ℝ} (hb : erConst A.r < b) (hc : 1 < c) {fδ : ℝ → Y}
-    (hfδ : ∀ᶠ δ in 𝓝[>] (0 : ℝ), ‖fδ δ - A.f_dag‖ ≤ δ)
+    (hfδ : ∀ᶠ δ in 𝓝[>] (0 : ℝ), ‖fδ δ - A.fDag‖ ≤ δ)
     {αstar : ℝ → WithTop ℝ} {ustar : ℝ → X}
     (hdisc : ∀ᶠ δ in 𝓝[>] (0 : ℝ),
       IsDiscrepancyParam A.G A.F A.DF A.r A.ubar (fδ δ) δ b c (αstar δ) (ustar δ)) :
-    Tendsto (fun δ : ℝ ↦ ‖ustar δ - A.u_dag‖) (𝓝[>] 0) (𝓝 0) := by
+    Tendsto (fun δ : ℝ ↦ ‖ustar δ - A.uDag‖) (𝓝[>] 0) (𝓝 0) := by
   obtain ⟨p₀, cStar, cS, R, hp₀⟩ := exists_posTypeRegFamily_ge A
   let β : ℝ → ℝ := fun δ ↦ δ ^ (1 / A.a)
   have hβ_pos : ∀ᶠ δ in 𝓝[>] (0 : ℝ), 0 < β δ :=
     Eventually.mono self_mem_nhdsWithin fun δ hδ ↦ Real.rpow_pos_of_pos hδ (1 / A.a)
   have haux := auxel_2_noSmoothness A R hp₀ hu_dag one_pos; dsimp only at haux
-  have haux_lim : Tendsto (fun δ : ℝ ↦ ‖auxElem A.G R A.ubar A.u_dag (β δ) - A.u_dag‖)
+  have haux_lim : Tendsto (fun δ : ℝ ↦ ‖auxElem A.G R A.ubar A.uDag (β δ) - A.uDag‖)
       (𝓝[>] 0) (𝓝 0) := by simpa only [one_mul, β] using haux.1
   have haux_neg : (fun δ : ℝ ↦ A.G.posTypeScaleNorm (-A.a)
-      (auxElem A.G R A.ubar A.u_dag (β δ) - A.u_dag)) =O[𝓝[>] 0] id := by
+      (auxElem A.G R A.ubar A.uDag (β δ) - A.uDag)) =O[𝓝[>] 0] id := by
     simpa only [one_mul, β] using haux.2.1
   have haux_one : (fun δ : ℝ ↦ A.G.posTypeScaleNorm 1
-      (auxElem A.G R A.ubar A.u_dag (β δ) - A.ubar)) =o[𝓝[>] 0] fun δ ↦ δ ^ (-(1 / A.a)) := by
+      (auxElem A.G R A.ubar A.uDag (β δ) - A.ubar)) =o[𝓝[>] 0] fun δ ↦ δ ^ (-(1 / A.a)) := by
     simpa only [one_mul, β] using haux.2.2
   obtain ⟨K, hK, hbd⟩ := discrepancy_interp_bound A R hfδ hdisc hβ_pos haux_neg
   have hsum_o := (upardel_cor_b_noSmoothness A hu_dag hb hc hfδ hdisc).add haux_one
   have hfirst_lim : Tendsto
       (fun δ : ℝ ↦ K * δ ^ (1 / (1 + A.a)) *
         (A.G.posTypeScaleNorm 1 (ustar δ - A.ubar) +
-          A.G.posTypeScaleNorm 1 (auxElem A.G R A.ubar A.u_dag (β δ) - A.ubar)) ^
+          A.G.posTypeScaleNorm 1 (auxElem A.G R A.ubar A.uDag (β δ) - A.ubar)) ^
             (A.a / (1 + A.a))) (𝓝[>] 0) (𝓝 0) := by
     rw [Metric.tendsto_nhds]; intro ε hε
     have ha1 : 0 < 1 + A.a := by linarith [A.a_pos]
@@ -1205,19 +1202,19 @@ theorem discrepancy_main_result_noSmoothness
     filter_upwards [self_mem_nhdsWithin, (Asymptotics.isLittleO_iff.mp hsum_o) hε₁]
       with δ (hδ : 0 < δ) hsum_δ
     have hS_nn : 0 ≤ A.G.posTypeScaleNorm 1 (ustar δ - A.ubar) +
-        A.G.posTypeScaleNorm 1 (auxElem A.G R A.ubar A.u_dag (β δ) - A.ubar) :=
+        A.G.posTypeScaleNorm 1 (auxElem A.G R A.ubar A.uDag (β δ) - A.ubar) :=
       add_nonneg (A.G.posTypeScaleNorm_nonneg 1 _) (A.G.posTypeScaleNorm_nonneg 1 _)
     rw [dist_zero_right, Real.norm_of_nonneg (by positivity)]
     rw [Real.norm_of_nonneg hS_nn, Real.norm_of_nonneg (Real.rpow_nonneg hδ.le _)] at hsum_δ
     have hpow_le : (A.G.posTypeScaleNorm 1 (ustar δ - A.ubar) +
-          A.G.posTypeScaleNorm 1 (auxElem A.G R A.ubar A.u_dag (β δ) - A.ubar)) ^
+          A.G.posTypeScaleNorm 1 (auxElem A.G R A.ubar A.uDag (β δ) - A.ubar)) ^
             (A.a / (1 + A.a)) ≤ ε₁ ^ (A.a / (1 + A.a)) * δ ^ (-(1 / (1 + A.a))) := by
       refine (Real.rpow_le_rpow hS_nn hsum_δ (div_nonneg A.a_pos.le ha1.le)).trans_eq ?_
       rw [Real.mul_rpow hε₁.le (Real.rpow_nonneg hδ.le _), ← Real.rpow_mul hδ.le]
       congr 2; field_simp [A.a_pos.ne', ha1.ne']
     calc K * δ ^ (1 / (1 + A.a)) *
           (A.G.posTypeScaleNorm 1 (ustar δ - A.ubar) +
-            A.G.posTypeScaleNorm 1 (auxElem A.G R A.ubar A.u_dag (β δ) - A.ubar)) ^
+            A.G.posTypeScaleNorm 1 (auxElem A.G R A.ubar A.uDag (β δ) - A.ubar)) ^
               (A.a / (1 + A.a))
         ≤ K * δ ^ (1 / (1 + A.a)) * (ε₁ ^ (A.a / (1 + A.a)) * δ ^ (-(1 / (1 + A.a)))) :=
           mul_le_mul_of_nonneg_left hpow_le (mul_nonneg hK.le (Real.rpow_nonneg hδ.le _))
@@ -1228,29 +1225,29 @@ theorem discrepancy_main_result_noSmoothness
   exact squeeze_zero' (Eventually.of_forall fun _ ↦ norm_nonneg _) hbd
     (by simpa only [add_zero] using hfirst_lim.add haux_lim)
 
-/-- **Theorem `\ref{th:discrepancy_main_result}`, item 2 (Hölder smoothness)**:
+/-- **Theorem 10, item 2 (Hölder smoothness)**:
 if `0 < p ≤ 1` and `u† ∈ X_p`, then `‖u_{α_*}^δ - u†‖ = O(δ ^ (p / (p + a)))` as `δ → 0⁺`. -/
 theorem discrepancy_main_result_holder
     (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ)
-    {p : ℝ} (hp0 : 0 < p) (hp1 : p ≤ 1) (hu_dag : A.u_dag ∈ A.G.posTypeScaleSubmodule p)
+    {p : ℝ} (hp0 : 0 < p) (hp1 : p ≤ 1) (hu_dag : A.uDag ∈ A.G.posTypeScaleSubmodule p)
     {b c : ℝ} (hb : erConst A.r < b) (hc : 1 < c) {fδ : ℝ → Y}
-    (hfδ : ∀ᶠ δ in 𝓝[>] (0 : ℝ), ‖fδ δ - A.f_dag‖ ≤ δ)
+    (hfδ : ∀ᶠ δ in 𝓝[>] (0 : ℝ), ‖fδ δ - A.fDag‖ ≤ δ)
     {αstar : ℝ → WithTop ℝ} {ustar : ℝ → X}
     (hdisc : ∀ᶠ δ in 𝓝[>] (0 : ℝ),
       IsDiscrepancyParam A.G A.F A.DF A.r A.ubar (fδ δ) δ b c (αstar δ) (ustar δ)) :
-    (fun δ : ℝ ↦ ‖ustar δ - A.u_dag‖) =O[𝓝[>] 0] fun δ : ℝ ↦ δ ^ (p / (p + A.a)) := by
+    (fun δ : ℝ ↦ ‖ustar δ - A.uDag‖) =O[𝓝[>] 0] fun δ : ℝ ↦ δ ^ (p / (p + A.a)) := by
   obtain ⟨p₀, cStar, cS, R, hp₀⟩ := exists_posTypeRegFamily_ge A
   let β : ℝ → ℝ := fun δ ↦ δ ^ (1 / (p + A.a))
   have hβ_pos : ∀ᶠ δ in 𝓝[>] (0 : ℝ), 0 < β δ :=
     Eventually.mono self_mem_nhdsWithin fun δ hδ ↦ Real.rpow_pos_of_pos hδ (1 / (p + A.a))
   have haux := auxel_2_holder A R hp₀ hp0 hp1 hu_dag one_pos; dsimp only at haux
-  have haux_main : (fun δ : ℝ ↦ ‖auxElem A.G R A.ubar A.u_dag (β δ) - A.u_dag‖) =O[𝓝[>] 0]
+  have haux_main : (fun δ : ℝ ↦ ‖auxElem A.G R A.ubar A.uDag (β δ) - A.uDag‖) =O[𝓝[>] 0]
       fun δ ↦ δ ^ (p / (p + A.a)) := by simpa only [one_mul, β] using haux.1
   have haux_neg : (fun δ : ℝ ↦ A.G.posTypeScaleNorm (-A.a)
-      (auxElem A.G R A.ubar A.u_dag (β δ) - A.u_dag)) =O[𝓝[>] 0] id := by
+      (auxElem A.G R A.ubar A.uDag (β δ) - A.uDag)) =O[𝓝[>] 0] id := by
     simpa only [one_mul, β] using haux.2.1
   have haux_one : (fun δ : ℝ ↦ A.G.posTypeScaleNorm 1
-      (auxElem A.G R A.ubar A.u_dag (β δ) - A.ubar)) =O[𝓝[>] 0]
+      (auxElem A.G R A.ubar A.uDag (β δ) - A.ubar)) =O[𝓝[>] 0]
       fun δ ↦ δ ^ (-(1 - p) / (p + A.a)) := by simpa only [one_mul, β] using haux.2.2
   obtain ⟨K, hK, hbd⟩ := discrepancy_interp_bound A R hfδ hdisc hβ_pos haux_neg
   have ha1 : 0 < 1 + A.a := by linarith [A.a_pos]
@@ -1266,30 +1263,30 @@ theorem discrepancy_main_result_holder
     show 1 / (1 + A.a) + -(1 - p) / (p + A.a) * (A.a / (1 + A.a)) = p / (p + A.a) by
       field_simp [ha1.ne', hpa.ne']; ring]
 
-/-- **Theorem `\ref{th:discrepancy_main_result}`, item 3 (low-order smoothness)**:
+/-- **Theorem 10, item 3 (low-order smoothness)**:
 if `u† ∈ D(log G)`, then `‖u_{α_*}^δ - u†‖ = O(φ(δ))` as `δ → 0⁺`. -/
 theorem discrepancy_main_result_lowOrder
     (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ)
-    (hu_dag : A.u_dag ∈ A.G.posTypeLogDomain)
+    (hu_dag : A.uDag ∈ A.G.posTypeLogDomain)
     {b c : ℝ} (hb : erConst A.r < b) (hc : 1 < c) {fδ : ℝ → Y}
-    (hfδ : ∀ᶠ δ in 𝓝[>] (0 : ℝ), ‖fδ δ - A.f_dag‖ ≤ δ)
+    (hfδ : ∀ᶠ δ in 𝓝[>] (0 : ℝ), ‖fδ δ - A.fDag‖ ≤ δ)
     {αstar : ℝ → WithTop ℝ} {ustar : ℝ → X}
     (hdisc : ∀ᶠ δ in 𝓝[>] (0 : ℝ),
       IsDiscrepancyParam A.G A.F A.DF A.r A.ubar (fδ δ) δ b c (αstar δ) (ustar δ)) :
-    (fun δ : ℝ ↦ ‖ustar δ - A.u_dag‖) =O[𝓝[>] 0] lowOrderPhi := by
+    (fun δ : ℝ ↦ ‖ustar δ - A.uDag‖) =O[𝓝[>] 0] lowOrderPhi := by
   obtain ⟨p₀, cStar, cS, R, hp₀⟩ := exists_posTypeRegFamily_ge A
   let β : ℝ → ℝ := fun δ ↦ (δ / lowOrderPhi δ) ^ (1 / A.a)
   have hβ_pos : ∀ᶠ δ in 𝓝[>] (0 : ℝ), 0 < β δ :=
     Eventually.mono (Ioo_mem_nhdsGT zero_lt_one) fun δ hδ ↦
       Real.rpow_pos_of_pos (div_pos hδ.1 (lowOrderPhi_pos hδ.1 hδ.2)) (1 / A.a)
   have haux := auxel_2_lowOrder A R hp₀ hu_dag one_pos; dsimp only at haux
-  have haux_main : (fun δ : ℝ ↦ ‖auxElem A.G R A.ubar A.u_dag (β δ) - A.u_dag‖) =O[𝓝[>] 0]
+  have haux_main : (fun δ : ℝ ↦ ‖auxElem A.G R A.ubar A.uDag (β δ) - A.uDag‖) =O[𝓝[>] 0]
       lowOrderPhi := by simpa only [one_mul, β] using haux.1
   have haux_neg : (fun δ : ℝ ↦ A.G.posTypeScaleNorm (-A.a)
-      (auxElem A.G R A.ubar A.u_dag (β δ) - A.u_dag)) =O[𝓝[>] 0] id := by
+      (auxElem A.G R A.ubar A.uDag (β δ) - A.uDag)) =O[𝓝[>] 0] id := by
     simpa only [one_mul, β] using haux.2.1
   have haux_one : (fun δ : ℝ ↦ A.G.posTypeScaleNorm 1
-      (auxElem A.G R A.ubar A.u_dag (β δ) - A.ubar)) =O[𝓝[>] 0]
+      (auxElem A.G R A.ubar A.uDag (β δ) - A.ubar)) =O[𝓝[>] 0]
       fun δ ↦ δ ^ (-(1 / A.a)) * lowOrderPhi δ ^ (1 + 1 / A.a) := by
     simpa only [one_mul, β] using haux.2.2
   obtain ⟨K, hK, hbd⟩ := discrepancy_interp_bound A R hfδ hdisc hβ_pos haux_neg
@@ -1310,22 +1307,22 @@ theorem discrepancy_main_result_lowOrder
     show (1 + 1 / A.a) * (A.a / (1 + A.a)) = 1 by field_simp [A.a_pos.ne', ha1.ne']; ring,
     Real.rpow_one, ← mul_assoc, ← Real.rpow_add hδ.1, add_neg_cancel, Real.rpow_zero, one_mul]
 
-/-- **Main Theorem `\ref{th:discrepancy_main_result}`** (`arXiv:2305.00232v1`, Section 4):
+/-- **Main Theorem 10** (`arXiv:2305.00232v1`, Section 4):
 under `MainAssumptions`, `‖fδ δ - f†‖ ≤ δ`, and `IsDiscrepancyParam` (`b > erConst A.r`, `c > 1`),
 `ustar δ` converges strongly, at rate `O(δ ^ (p / (p + a)))` for `u† ∈ X_p`, and at rate `O(φ(δ))`
 for `u† ∈ D(log G)`. -/
 theorem discrepancy_main_result (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ)
     {b c : ℝ} (hb : erConst A.r < b) (hc : 1 < c) {fδ : ℝ → Y}
-    (hfδ : ∀ᶠ δ in 𝓝[>] (0 : ℝ), ‖fδ δ - A.f_dag‖ ≤ δ)
+    (hfδ : ∀ᶠ δ in 𝓝[>] (0 : ℝ), ‖fδ δ - A.fDag‖ ≤ δ)
     {αstar : ℝ → WithTop ℝ} {ustar : ℝ → X}
     (hdisc : ∀ᶠ δ in 𝓝[>] (0 : ℝ),
       IsDiscrepancyParam A.G A.F A.DF A.r A.ubar (fδ δ) δ b c (αstar δ) (ustar δ)) :
-    (A.u_dag ∈ closure (A.G.range : Set X) →
-      Tendsto (fun δ : ℝ ↦ ‖ustar δ - A.u_dag‖) (𝓝[>] 0) (𝓝 0)) ∧
-    (∀ {p : ℝ}, 0 < p → p ≤ 1 → A.u_dag ∈ A.G.posTypeScaleSubmodule p →
-      (fun δ : ℝ ↦ ‖ustar δ - A.u_dag‖) =O[𝓝[>] 0] fun δ : ℝ ↦ δ ^ (p / (p + A.a))) ∧
-    (A.u_dag ∈ A.G.posTypeLogDomain →
-      (fun δ : ℝ ↦ ‖ustar δ - A.u_dag‖) =O[𝓝[>] 0] lowOrderPhi) :=
+    (A.uDag ∈ closure (A.G.range : Set X) →
+      Tendsto (fun δ : ℝ ↦ ‖ustar δ - A.uDag‖) (𝓝[>] 0) (𝓝 0)) ∧
+    (∀ {p : ℝ}, 0 < p → p ≤ 1 → A.uDag ∈ A.G.posTypeScaleSubmodule p →
+      (fun δ : ℝ ↦ ‖ustar δ - A.uDag‖) =O[𝓝[>] 0] fun δ : ℝ ↦ δ ^ (p / (p + A.a))) ∧
+    (A.uDag ∈ A.G.posTypeLogDomain →
+      (fun δ : ℝ ↦ ‖ustar δ - A.uDag‖) =O[𝓝[>] 0] lowOrderPhi) :=
   ⟨fun hu ↦ discrepancy_main_result_noSmoothness A hu hb hc hfδ hdisc,
    fun hp0 hp1 hu ↦ discrepancy_main_result_holder A hp0 hp1 hu hb hc hfδ hdisc,
    fun hu ↦ discrepancy_main_result_lowOrder A hu hb hc hfδ hdisc⟩

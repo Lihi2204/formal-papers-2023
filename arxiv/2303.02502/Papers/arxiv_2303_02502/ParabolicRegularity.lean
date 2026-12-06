@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Félix del Teso, María Medina, Pablo Ochoa,
    "Higher-order asymptotic expansions and finite difference schemes for the fractional
-   p-Laplacian", arXiv:2303.02502, https://arxiv.org/abs/2303.02502, DOI:
+   p-Laplacian", arXiv:2303.02502v1, https://arxiv.org/abs/2303.02502, DOI:
    https://doi.org/10.1007/s00208-023-02748-x. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -19,33 +19,37 @@ import TauCeti.Analysis.Calculus.Gradient
 /-!
 # Uniform Spatial Regularity, Continuous Dependence, and Temporal Regularity
 
-Uniform `L^\infty` and `a`-Hölder spatial bounds `\label{lem:equi}`, continuous dependence in
-`L^\infty` `\label{Equi 1}`, and both temporal regularity bounds (`\eqref{Eq in time s}` and
-`\eqref{Eq in time}`) of `\label{lem: holder comb}` for the spatially continuous explicit scheme
-`\eqref{scheme8}`, together with `[Nontrivial]` positive and negative witnesses.
+Uniform `L^\infty` and `a`-Hölder spatial bounds (Lemma 5.3), continuous dependence in `L^\infty`
+(Lemma 5.4), and both temporal regularity bounds (Eq. (5.9) and Eq. (5.8) of Lemma 5.5) for the
+spatially continuous explicit scheme Eq. (5.7), together with `[Nontrivial]` positive and negative
+witnesses.
 
 ## Main declarations
 * `spaceSchemeSol_dataConst_bounds`,
   `spaceSchemeSol_bounded_and_holder`,
-  `spaceSchemeSol_isBoundedHolderData`, `spaceSchemeSol_sub_le`.
+  `spaceSchemeSol_isBoundedHolderData`, `spaceSchemeSol_sub_le`,
+  `not_spaceSchemeSol_sub_le_without_joint_cfl`.
 * `spaceSchemeSol_time_scale_le`, `spaceSchemeSol_time_holder`.
 
 ## Source correspondence
 * `2023-03-04-OrdersMVP.tex` (`arXiv:2303.02502v1`):
-  `\label{lem:equi}`, `\label{lem: holder comb}` (`\eqref{Eq in time s}` and
-  `\eqref{Eq in time}`).
+  Lemma 5.3 (lines 1440–1449), Lemma 5.4 (lines 1521–1526), and Lemma 5.5 (lines 1529–1539,
+  Eq. (5.9) and Eq. (5.8)).
 
 ## Formalization notes
-* **Large-`t_k` exterior term in `\label{lem: holder comb}` (`\eqref{Eq in time}`)**:
+* **Large-`t_k` exterior term in Lemma 5.5 (Eq. (5.8))**:
   The paper's mollification estimate `1 \le \delta^{(a-1)(p-2)+a-2}` holds only when `\delta \le 1`
   (`L_{u_0}^{p-2} t_k \le 1`). For `L_{u_0}^{p-2} t_k \ge 1`, `spaceSchemeSol_time_holder` instead
-  combines `\label{Equi 1}` (`spaceSchemeSol_sub_le` against `(0, f)`) with `\eqref{Eq in time s}`
+  combines Lemma 5.4 (`spaceSchemeSol_sub_le` against `(0, f)`) with Eq. (5.9)
   (`timeStepDerivConst ... 0 = 0`), preserving exact `K > 0` uniformity independent of `T`.
-* See `Papers.arxiv_2303_02502.ParabolicStability` for the near-`1` CFL discrepancy, non-circular
-  `\tilde{K}_2`, and joint CFL hypotheses in `\label{Equi 1}`.
+* **Joint CFL in Lemma 5.4**: Assuming `IsCFLAdmissible` for `(u₀, f)` alone does not yield the
+  `L^\infty` contraction (`not_spaceSchemeSol_sub_le_without_joint_cfl`), because `cflBound` for
+  `(0, 0)` permits a fixed step `τ > 0` that destabilizes arbitrarily large Lipschitz data `v₀`.
+  See `Papers.arxiv_2303_02502.ParabolicStability` for the near-`1` CFL discrepancy and
+  non-circular `\tilde{K}_2`.
 -/
 
-@[expose] public section
+public section
 open Filter Function MeasureTheory Metric Set
 open scoped Convolution ENNReal Gradient NNReal RealInnerProductSpace Topology
 noncomputable section
@@ -109,7 +113,7 @@ theorem spaceSchemeSol_bounded_and_holder {d : ℕ} (hd : 1 ≤ d) {s p h r τ a
     refine ⟨fun x ↦ ?_, fun x z ↦ ?_⟩
     · rw [show U 0 x = u₀ x from spaceSchemeSol_zero ω p h τ N u₀ f x,
         Fin.val_zero, timeGridPoint_zero, zero_mul, add_zero]
-      exact abs_le_supNorm hu₀.1 x
+      exact abs_le_supNorm (isBoundedHolderData_iff.mp hu₀).1 x
     · rw [show U 0 x = u₀ x from spaceSchemeSol_zero ω p h τ N u₀ f x,
         show U 0 z = u₀ z from spaceSchemeSol_zero ω p h τ N u₀ f z,
         Fin.val_zero, timeGridPoint_zero, zero_mul, add_zero]
@@ -131,7 +135,8 @@ theorem spaceSchemeSol_bounded_and_holder {d : ℕ} (hd : 1 ≤ d) {s p h r τ a
         (U j.castSucc x + τ * discreteNonlocalOp ω p h (U j.castSucc) x) + τ * f x by ring]
       have hf_bd : |τ * f x| ≤ τ * supNorm f := by
         rw [abs_mul, abs_of_pos hcfl.tau_pos]
-        exact mul_le_mul_of_nonneg_left (abs_le_supNorm hf.1 x) hcfl.tau_pos.le
+        exact mul_le_mul_of_nonneg_left
+          (abs_le_supNorm (isBoundedHolderData_iff.mp hf).1 x) hcfl.tau_pos.le
       calc |(U j.castSucc x + τ * discreteNonlocalOp ω p h (U j.castSucc) x) + τ * f x|
           ≤ |U j.castSucc x + τ * discreteNonlocalOp ω p h (U j.castSucc) x| +
               |τ * f x| := abs_add_le _ _
@@ -199,7 +204,8 @@ theorem spaceSchemeSol_isBoundedHolderData {d : ℕ} (hd : 1 ≤ d) {s p h r τ 
         dataConst a u₀ + timeGridPoint τ j * dataConst a f := by
   have hbh := spaceSchemeSol_bounded_and_holder hd hs₀ hs₁ hp ha hT hTN hω hu₀ hf hcfl j
   set L : ℝ := dataConst a u₀ + timeGridPoint τ j * dataConst a f
-  have htj_nn : 0 ≤ timeGridPoint τ j := mul_nonneg hcfl.tau_pos.le (Nat.cast_nonneg _)
+  have htj_nn : 0 ≤ timeGridPoint τ j := by
+    rw [timeGridPoint_def]; exact mul_nonneg hcfl.tau_pos.le (Nat.cast_nonneg _)
   have hL0 : 0 ≤ L := add_nonneg (dataConst_nonneg a u₀) (mul_nonneg htj_nn (dataConst_nonneg a f))
   have hsup_le : ∀ x, |spaceSchemeSol ω p h τ N u₀ f j x| ≤ L := fun x ↦
     (hbh.1 x).trans (add_le_add (by rw [dataConst_def]; exact le_max_right _ _)
@@ -216,7 +222,7 @@ theorem spaceSchemeSol_isBoundedHolderData {d : ℕ} (hd : 1 ≤ d) {s p h r τ 
       _ = ENNReal.ofReal L * ENNReal.ofReal (‖x - z‖ ^ a) := ENNReal.ofReal_mul hL0
       _ = ENNReal.ofReal L * ENNReal.ofReal ‖x - z‖ ^ a := by
           rw [ENNReal.ofReal_rpow_of_nonneg (norm_nonneg _) ha.1.le]
-  refine ⟨⟨hbdd, L.toNNReal, hhw⟩, ?_⟩
+  refine ⟨isBoundedHolderData_iff.mpr ⟨hbdd, L.toNNReal, hhw⟩, ?_⟩
   have hsup_norm : supNorm (spaceSchemeSol ω p h τ N u₀ f j) ≤ L := by
     rw [supNorm_def]; exact ciSup_le hsup_le
   have hsem : holderSeminorm a (spaceSchemeSol ω p h τ N u₀ f j) ≤ L := by
@@ -246,7 +252,7 @@ theorem spaceSchemeSol_sub_le {d : ℕ} (hd : 1 ≤ d) {s p h r τ a T : ℝ}
   | zero =>
     rw [spaceSchemeSol_zero, spaceSchemeSol_zero, Fin.val_zero, timeGridPoint_zero, zero_mul,
       add_zero]
-    exact abs_le_supNorm (hu₀.sub hv₀).1 x
+    exact abs_le_supNorm (isBoundedHolderData_iff.mp (hu₀.sub hv₀)).1 x
   | succ j ih =>
     have hU_bd := spaceSchemeSol_dataConst_bounds hT hTN hcfl_u.tau_pos.le (hub j.castSucc)
     have hV_bd := spaceSchemeSol_dataConst_bounds hT hTN hcfl_u.tau_pos.le (hvb j.castSucc)
@@ -265,7 +271,8 @@ theorem spaceSchemeSol_sub_le {d : ℕ} (hd : 1 ≤ d) {s p h r τ a T : ℝ}
           τ * (f x - g x) by ring]
     have hfg : |τ * (f x - g x)| ≤ τ * supNorm (f - g) := by
       rw [abs_mul, abs_of_pos hcfl_u.tau_pos]
-      exact mul_le_mul_of_nonneg_left (abs_le_supNorm (hf.sub hg).1 x) hcfl_u.tau_pos.le
+      exact mul_le_mul_of_nonneg_left (abs_le_supNorm (isBoundedHolderData_iff.mp (hf.sub hg)).1 x)
+        hcfl_u.tau_pos.le
     calc |((spaceSchemeSol ω p h τ N u₀ f j.castSucc x -
               spaceSchemeSol ω p h τ N v₀ g j.castSucc x) +
             τ * (discreteNonlocalOp ω p h (spaceSchemeSol ω p h τ N u₀ f j.castSucc) x -
@@ -309,8 +316,8 @@ private theorem spaceSchemeSol_time_step_le {d : ℕ} (hd : 1 ≤ d) {s p h r τ
     have hu_eq : spaceSchemeSol ω p h τ N u₀ f ⟨0, Nat.lt_succ_of_lt hm⟩ = u₀ := by
       ext y; exact spaceSchemeSol_zero ω p h τ N u₀ f y
     rw [hsucc, hu_eq, add_sub_cancel_left, abs_mul, abs_of_pos hcfl.tau_pos]
-    exact mul_le_mul_of_nonneg_left
-      ((abs_add_le _ _).trans (add_le_add (hM₀ x) (abs_le_supNorm hf.1 x))) hcfl.tau_pos.le
+    exact mul_le_mul_of_nonneg_left ((abs_add_le _ _).trans
+      (add_le_add (hM₀ x) (abs_le_supNorm (isBoundedHolderData_iff.mp hf).1 x))) hcfl.tau_pos.le
   | succ m ih =>
     have hm_lt : m < N := Nat.lt_of_succ_lt hm
     have hbd₁ := spaceSchemeSol_dataConst_bounds hT hTN hcfl.tau_pos.le
@@ -382,7 +389,7 @@ private theorem abs_discreteNonlocalOp_le_timeStepDerivConst {d : ℕ} (hd : 1 �
     fun β ↦ hω.nonneg hs₁ hp0 hh.1.le hr.1 β.2
   have hω_sum := hω.summable hd hs₀ hs₁ hp0 hh.1 hr.1
   have hsumm := summable_discreteNonlocalOp (h := h) (by linarith : 1 < p) hω_nn hω_sum
-    (fun y ↦ abs_le_supNorm hφ.1 y) x
+    (fun y ↦ abs_le_supNorm (isBoundedHolderData_iff.mp hφ).1 y) x
   have hspec := weightSumConst_spec hd hs₀ hs₁ hp ha hh hr hhr hω
   set L := dataConst a φ
   have hL0 : 0 ≤ L := dataConst_nonneg a φ
@@ -401,7 +408,8 @@ private theorem abs_discreteNonlocalOp_le_timeStepDerivConst {d : ℕ} (hd : 1 �
       ((abs_sub _ _).trans (by
         have hsup_le : supNorm φ ≤ L := by
           change supNorm φ ≤ dataConst a φ; rw [dataConst_def]; exact le_max_right _ _
-        linarith [abs_le_supNorm hφ.1 (x + y), abs_le_supNorm hφ.1 x])) (by linarith))
+        linarith [abs_le_supNorm (isBoundedHolderData_iff.mp hφ).1 (x + y),
+          abs_le_supNorm (isBoundedHolderData_iff.mp hφ).1 x])) (by linarith))
   have hnorm_le : |discreteNonlocalOp ω p h φ x| ≤
       ∑' β : {β : Fin d → ℤ // β ≠ 0}, |φ (x + gridPoint h β.1) - φ x| ^ (p - 1) * ω β.1 := by
     rw [discreteNonlocalOp_def]
@@ -445,8 +453,8 @@ private theorem abs_discreteNonlocalOp_le_timeStepDerivConst {d : ℕ} (hd : 1 �
           weightMomentScale s p (a * (p - 1)) r := by ring
     _ ≤ timeStepDerivConst s p d a φ * weightMomentScale s p (a * (p - 1)) r := h12
 
-/-- **Temporal Lipschitz-in-`S_{a(p-1)}(r)` bound (`\eqref{Eq in time s}` of
-`\label{lem: holder comb}`):** for all `m + k ≤ N` and `x`,
+/-- **Temporal Lipschitz-in-`S_{a(p-1)}(r)` bound (Eq. (5.9) of Lemma 5.5,
+`2023-03-04-OrdersMVP.tex:1529-1539`):** for all `m + k ≤ N` and `x`,
 `|U^{m+k}(x) - U^m(x)| ≤ timeStepDerivConst s p d a u₀ * timeGridPoint τ k * S_{a(p-1)}(r) +`
 `supNorm f * timeGridPoint τ k`. -/
 theorem spaceSchemeSol_time_scale_le {d : ℕ} (hd : 1 ≤ d) {s p h r τ a T : ℝ}
@@ -488,7 +496,7 @@ private theorem spaceSchemeSol_time_diff_le_supNorm_u0 {d : ℕ} (hd : 1 ≤ d) 
   have hcfl0 : IsCFLAdmissible s p d a T 0 f h r τ :=
     hcfl.mono_data hp hT (by rw [dataConst_zero_eq]; exact dataConst_nonneg a u₀) le_rfl
   have h0data : IsBoundedHolderData a (0 : EuclideanSpace ℝ (Fin d) → ℝ) :=
-    ⟨⟨0, by rintro _ ⟨_, _, rfl⟩; simp⟩, 0, by intro _ _; simp⟩
+    isBoundedHolderData_const a 0
   have hsub1 := spaceSchemeSol_sub_le hd hs₀ hs₁ hp ha hT hTN hω hu₀ hf h0data hf hcfl hcfl0
     ⟨m + k, hmk⟩ x
   have hsub2 := spaceSchemeSol_sub_le hd hs₀ hs₁ hp ha hT hTN hω h0data hf hu₀ hf hcfl0 hcfl
@@ -539,7 +547,7 @@ private lemma mollifyKernel_eq_zero_of_le_norm {d : ℕ} {δ : ℝ} (hδ : 0 < �
     rw [norm_smul, Real.norm_of_nonneg (inv_pos.mpr hδ).le]
     exact (one_le_inv_mul₀ hδ).mpr hw
   have hnot : δ⁻¹ • w ∉ Function.support ((unitBump d).normed volume) := by
-    rw [ContDiffBump.support_normed_eq, mem_ball_zero_iff, not_lt]; exact h1
+    rw [ContDiffBump.support_normed_eq, mem_ball_zero_iff, not_lt, unitBump_def]; exact h1
   rw [mollifyKernel, Function.notMem_support.mp hnot, mul_zero]
 
 private lemma hasCompactSupport_mollifyKernel {d : ℕ} {δ : ℝ} (hδ : 0 < δ) :
@@ -569,7 +577,7 @@ private lemma integral_mollifyKernel {d : ℕ} {δ : ℝ} (hδ : 0 < δ) :
 
 private lemma isBoundedHolderData_continuous {d : ℕ} {a : ℝ} (ha : 0 < a)
     {u : EuclideanSpace ℝ (Fin d) → ℝ} (hu : IsBoundedHolderData a u) : Continuous u := by
-  obtain ⟨C, hC⟩ := hu.2
+  obtain ⟨C, hC⟩ := (isBoundedHolderData_iff.mp hu).2
   exact hC.continuous (by simpa [Real.toNNReal_pos] using ha)
 
 private lemma convolution_mollify_eq_integral {d : ℕ} (δ : ℝ)
@@ -592,7 +600,8 @@ private lemma mollify_isBoundedHolderData_and_sub {d : ℕ} {a : ℝ} (ha : a �
       Integrable (fun w ↦ u (x - w) * mollifyKernel d δ w) volume := by
     refine Integrable.bdd_mul hmk_int
       (hu_cont.comp (continuous_const.sub continuous_id)).aestronglyMeasurable
-      (ae_of_all _ fun w ↦ by rw [Real.norm_eq_abs]; exact abs_le_supNorm hu.1 _)
+      (ae_of_all _ fun w ↦ by
+        rw [Real.norm_eq_abs]; exact abs_le_supNorm (isBoundedHolderData_iff.mp hu).1 _)
   have hsup_bd : ∀ x, |mollify δ u x| ≤ supNorm u := fun x ↦ by
     rw [convolution_mollify_eq_integral δ x, ← Real.norm_eq_abs]
     refine (norm_integral_le_integral_norm _).trans ?_
@@ -600,7 +609,8 @@ private lemma mollify_isBoundedHolderData_and_sub {d : ℕ} {a : ℝ} (ha : a �
       (hmk_int.mul_const (supNorm u)) (ae_of_all _ fun w ↦ ?_)).trans ?_
     · dsimp only
       rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (mollifyKernel_nonneg hδ.le w), mul_comm]
-      exact mul_le_mul_of_nonneg_left (abs_le_supNorm hu.1 _) (mollifyKernel_nonneg hδ.le w)
+      exact mul_le_mul_of_nonneg_left (abs_le_supNorm (isBoundedHolderData_iff.mp hu).1 _)
+        (mollifyKernel_nonneg hδ.le w)
     · rw [integral_mul_const, integral_mollifyKernel hδ, one_mul]
   have hhold_bd : ∀ x z, |mollify δ u x - mollify δ u z| ≤
       holderSeminorm a u * ‖x - z‖ ^ a := fun x z ↦ by
@@ -613,7 +623,8 @@ private lemma mollify_isBoundedHolderData_and_sub {d : ℕ} {a : ℝ} (ha : a �
       rw [← sub_mul, Real.norm_eq_abs, abs_mul,
         abs_of_nonneg (mollifyKernel_nonneg hδ.le w), mul_comm]
       refine mul_le_mul_of_nonneg_left ?_ (mollifyKernel_nonneg hδ.le w)
-      have h1 := abs_sub_le_holderSeminorm_mul ha.1.le hu.2 (x - w) (z - w)
+      have h1 :=
+        abs_sub_le_holderSeminorm_mul ha.1.le (isBoundedHolderData_iff.mp hu).2 (x - w) (z - w)
       rw [dist_eq_norm, sub_sub_sub_cancel_right] at h1
       exact h1
     · rw [integral_mul_const, integral_mollifyKernel hδ, one_mul]
@@ -656,7 +667,7 @@ private lemma mollify_isBoundedHolderData_and_sub {d : ℕ} {a : ℝ} (ha : a �
       (Real.coe_toNNReal (holderSeminorm a u) (holderSeminorm_nonneg a u))
   have hdc_le : dataConst a (mollify δ u) ≤ dataConst a u := by
     rw [dataConst_def, dataConst_def]; exact max_le_max hsem_le hsup_le
-  exact ⟨⟨hbdd, (holderSeminorm a u).toNNReal, hhw⟩, hdc_le, hsub_bd⟩
+  exact ⟨isBoundedHolderData_iff.mpr ⟨hbdd, (holderSeminorm a u).toNNReal, hhw⟩, hdc_le, hsub_bd⟩
 
 private lemma iteratedFDeriv_mollifyKernel_eq_zero_of_lt_norm {d : ℕ} {δ : ℝ} (hδ : 0 < δ)
     (n : ℕ) {w : EuclideanSpace ℝ (Fin d)} (hw : δ < ‖w‖) :
@@ -760,7 +771,8 @@ private lemma norm_iteratedFDeriv_mollify_le {d : ℕ} {a : ℝ} (ha : a ∈ Set
       (fun w ↦ u (x - w) • iteratedFDeriv ℝ n (mollifyKernel d δ) w) volume :=
     hker_int.bdd_smul (supNorm u)
       (hu_cont.comp (continuous_const.sub continuous_id)).aestronglyMeasurable
-      (ae_of_all _ fun w ↦ by rw [Real.norm_eq_abs]; exact abs_le_supNorm hu.1 _)
+      (ae_of_all _ fun w ↦ by
+        rw [Real.norm_eq_abs]; exact abs_le_supNorm (isBoundedHolderData_iff.mp hu).1 _)
   have hconv := (hasCompactSupport_mollifyKernel hδ).iteratedFDeriv_convolution_right (μ := volume)
     (ContinuousLinearMap.lsmul ℝ ℝ) hu_cont.locallyIntegrable
     (contDiff_mollifyKernel δ) (le_top : (n : ℕ∞) ≤ ⊤)
@@ -928,14 +940,13 @@ private lemma abs_discreteNonlocalOp_mollify_le {d : ℕ} (hd : 1 ≤ d) {s p h 
   have hω_sum := hω.summable hd hs₀ hs₁ hp0 hh.1 hr.1
   have hmoll := mollify_isBoundedHolderData_and_sub ha hδ0 hu₀
   have hsumm := summable_discreteNonlocalOp (h := h) (by linarith : 1 < p) hω_nn hω_sum
-    (fun y ↦ abs_le_supNorm hmoll.1.1 y) x
+    (fun y ↦ abs_le_supNorm (isBoundedHolderData_iff.mp hmoll.1).1 y) x
   have hspec := weightSumConst_spec hd hs₀ hs₁ hp ha hh hr hhr hω
   let A : Set {β : Fin d → ℤ // β ≠ 0} := {β | ‖gridPoint h β.1‖ < 1}
   let g : {β : Fin d → ℤ // β ≠ 0} → ℝ :=
     fun β ↦ pLaplaceVec p (mollify δ u₀ (x + gridPoint h β.1) - mollify δ u₀ x) * ω β.1
   have hsplit := hsumm.tsum_subtype_add_tsum_subtype_compl (s := A)
-  change (∑' β : A, g β.1) + (∑' β : (Aᶜ : Set {β : Fin d → ℤ // β ≠ 0}), g β.1) =
-    discreteNonlocalOp ω p h (mollify δ u₀) x at hsplit
+  rw [← discreteNonlocalOp_def] at hsplit
   have hsumm_in : Summable fun β : A ↦ g β.1 := hsumm.subtype (fun β ↦ β ∈ A)
   have hsumm_out : Summable fun β : (Aᶜ : Set {β : Fin d → ℤ // β ≠ 0}) ↦ g β.1 :=
     hsumm.subtype (fun β ↦ β ∈ (Aᶜ : Set _))
@@ -1068,13 +1079,12 @@ private lemma abs_discreteNonlocalOp_mollify_le {d : ℕ} (hd : 1 ≤ d) {s p h 
         norm_pLaplaceVec (by linarith : 1 < p), Real.norm_eq_abs, abs_of_nonneg (hω_nn β.1)]
       refine mul_le_mul_of_nonneg_right (Real.rpow_le_rpow (abs_nonneg _) ?_ (by linarith))
         (hω_nn β.1)
-      have hsup_le : supNorm (mollify δ u₀) ≤ L := by
-        have h1 : supNorm (mollify δ u₀) ≤ dataConst a (mollify δ u₀) := by
-          rw [dataConst_def]; exact le_max_right _ _
-        exact h1.trans hmoll.2.1
+      have hsup_le : supNorm (mollify δ u₀) ≤ L :=
+        (by rw [dataConst_def]; exact le_max_right _ _ :
+          supNorm (mollify δ u₀) ≤ dataConst a (mollify δ u₀)).trans hmoll.2.1
       exact (abs_sub _ _).trans (by
-        linarith [abs_le_supNorm hmoll.1.1 (x + gridPoint h β.1.1),
-          abs_le_supNorm hmoll.1.1 x])
+        linarith [abs_le_supNorm (isBoundedHolderData_iff.mp hmoll.1).1 (x + gridPoint h β.1.1),
+          abs_le_supNorm (isBoundedHolderData_iff.mp hmoll.1).1 x])
     refine (norm_tsum_le_tsum_norm hsumm_out.norm).trans ?_
     refine (hsumm_out.norm.tsum_le_tsum hpt
       ((hω_sum.subtype (fun β ↦ β ∈ (Aᶜ : Set _))).mul_left _)).trans ?_
@@ -1095,7 +1105,7 @@ private lemma abs_discreteNonlocalOp_mollify_le {d : ℕ} (hd : 1 ≤ d) {s p h 
   refine (abs_add_le _ _).trans ((add_le_add h_in_sum (h_out_sum.trans h_out_scaled)).trans_eq ?_)
   ring
 
-/-- **Temporal Hölder regularity (`\eqref{Eq in time}` of `\label{lem: holder comb}`):**
+/-- **Temporal Hölder regularity (Eq. (5.8) of Lemma 5.5, `2023-03-04-OrdersMVP.tex:1529-1539`):**
 there exists a constant `K > 0` depending only on `(s, p, d, a)` such that for all admissible
 scheme parameters `(h, r, τ)`, data `(u₀, f)`, `m + k ≤ N`, and `x`,
 `|U^{m+k}(x) - U^m(x)| ≤ K * (dataConst a u₀)^{p / E} * (timeGridPoint τ k)^{a / E} +`
@@ -1130,10 +1140,11 @@ theorem spaceSchemeSol_time_holder {d : ℕ} (hd : 1 ≤ d) {s p a : ℝ}
   set L := dataConst a u₀
   have hL0 : 0 ≤ L := dataConst_nonneg a u₀
   set tk := timeGridPoint τ k
-  have htk0 : 0 ≤ tk := mul_nonneg hcfl.tau_pos.le (Nat.cast_nonneg _)
+  have htk0 : 0 ≤ tk := by
+    dsimp [tk]; rw [timeGridPoint_def]; exact mul_nonneg hcfl.tau_pos.le (Nat.cast_nonneg _)
   rcases eq_or_lt_of_le hL0 with hL_eq | hL_pos
   · have hu₀_zero : u₀ = 0 := by
-      ext y; have h := abs_le_supNorm hu₀.1 y
+      ext y; have h := abs_le_supNorm (isBoundedHolderData_iff.mp hu₀).1 y
       have hsup0 : supNorm u₀ ≤ L := by
         change supNorm u₀ ≤ dataConst a u₀; rw [dataConst_def]; exact le_max_right _ _
       rw [← hL_eq] at hsup0; exact abs_nonpos_iff.mp (h.trans hsup0)
@@ -1284,7 +1295,7 @@ theorem exists_isCFLAdmissible_pos :
       simpa [u₀] using (abs_max_sub_max_le_max (-1 : ℝ) (min 1 (x 0)) (-1) (min 1 (y 0))).trans
         (by simpa using hmin)
     exact h1.trans (by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le (x - y) 0)
-  have hu₀_data : IsBoundedHolderData 1 u₀ := ⟨hu₀_bd, 1, hu₀_hw⟩
+  have hu₀_data : IsBoundedHolderData 1 u₀ := isBoundedHolderData_iff.mpr ⟨hu₀_bd, 1, hu₀_hw⟩
   have hu₀_pos : 0 < dataConst 1 u₀ := by
     let x₁ : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![1, 0]
     have hx₁ : (0 : ℝ) < |u₀ x₁| := by
@@ -1306,7 +1317,8 @@ theorem exists_isCFLAdmissible_pos :
   have hcb_pos : 0 < cflBound (1 / 2) 3 2 1 1 u₀ 0 r :=
     cflBound_pos (by norm_num) 2 1 (by norm_num) u₀ 0 ⟨hr0, le_rfl⟩
   let τ : ℝ := cflBound (1 / 2) 3 2 1 1 u₀ 0 r
-  exact ⟨h, r, τ, u₀, hu₀_pos, hu₀_data, ⟨hh_mem, ⟨hr0, le_rfl⟩, hhr, hcb_pos, le_rfl⟩,
+  exact ⟨h, r, τ, u₀, hu₀_pos, hu₀_data,
+    isCFLAdmissible_iff.mpr ⟨hh_mem, ⟨hr0, le_rfl⟩, hhr, hcb_pos, le_rfl⟩,
     isSpaceSchemeSol_spaceSchemeSol _ _ _ _ _ _ _⟩
 
 /-- Negative witness: `IsCFLAdmissible` rejects `τ > cflBound` even when `h` and `r` satisfy the
@@ -1336,14 +1348,150 @@ theorem exists_not_isSpaceSchemeSol_neg :
         3 (1 / 4) (1 / 8) 1 0 0 U := by
   refine ⟨fun j _ ↦ if j = 0 then 0 else 1, ?_⟩
   intro hsol
-  have hstep := hsol.2 0 0
+  have hstep := (isSpaceSchemeSol_iff.mp hsol).2 0 0
   simp only [Fin.succ_zero_eq_one, Fin.castSucc_zero, one_ne_zero, ↓reduceIte,
     Pi.zero_apply] at hstep
   rw [discreteNonlocalOp_const, add_zero, mul_zero, zero_add] at hstep
   norm_num at hstep
 
-end RegularityWitnesses
+/-- **Counterexample for Lemma 5.4 (`2023-03-04-OrdersMVP.tex:1521-1526`) without joint CFL:**
+if `IsCFLAdmissible` is assumed only for `(u₀, f) = (0, 0)` (with `T = τ = cflBound ... 0 0 r`,
+`N = 1`, `d = 1`, `s = 1/2`, `p = 3`, `a = 1`, `r = exp (-1)`, `h = r / 4`, `ω = schemeWeightMid`),
+then for a sufficiently tall bounded Lipschitz tent `v₀ x = M * max 0 (1 - |x 0| / h)` (where
+`M = 3 / (τ * ∑' β ≠ 0, ω β)` and `g = 0`), a single Euler step reverses sign with amplitude
+`2 * M > M = supNorm (0 - v₀) + timeGridPoint τ 1 * supNorm (0 - 0)`, refuting continuous
+dependence without joint CFL admissibility. -/
+theorem not_spaceSchemeSol_sub_le_without_joint_cfl :
+    ∃ (h r τ T : ℝ) (v₀ : EuclideanSpace ℝ (Fin 1) → ℝ),
+      let ω := schemeWeightMid (d := 1) (1 / 2) 3 h r
+      0 ≤ T ∧ timeGridPoint τ 1 ≤ T ∧
+        IsSchemeWeightFamily (1 / 2) 3 h r ω ∧
+        IsBoundedHolderData (1 : ℝ) (0 : EuclideanSpace ℝ (Fin 1) → ℝ) ∧
+        IsBoundedHolderData (1 : ℝ) v₀ ∧
+        IsCFLAdmissible (1 / 2) 3 1 1 T 0 0 h r τ ∧
+        supNorm ((0 : EuclideanSpace ℝ (Fin 1) → ℝ) - v₀) +
+          timeGridPoint τ 1 * supNorm ((0 : EuclideanSpace ℝ (Fin 1) → ℝ) - 0) <
+          |spaceSchemeSol ω 3 h τ 1 0 0 1 0 - spaceSchemeSol ω 3 h τ 1 v₀ 0 1 0| := by
+  let r : ℝ := Real.exp (-1)
+  have hr_pos : 0 < r := Real.exp_pos _
+  have hr_lt1 : r < 1 := Real.exp_lt_one_iff.mpr (by norm_num)
+  let h : ℝ := r / 4
+  have hh_pos : 0 < h := by positivity
+  have hh_mem : h ∈ Set.Ioo (0 : ℝ) 1 := ⟨hh_pos, by dsimp [h]; linarith⟩
+  have hr_mem : r ∈ Set.Ioc (0 : ℝ) (Real.exp (-1)) := ⟨hr_pos, le_rfl⟩
+  have hhr : h ≤ (Real.sqrt (1 : ℕ) / 2) * r := by
+    rw [Nat.cast_one, Real.sqrt_one]; dsimp [h]; linarith
+  let τ : ℝ := cflBound (1 / 2) 3 1 1 0 0 0 r
+  have hτ_pos : 0 < τ := cflBound_pos (by norm_num) 1 1 le_rfl 0 0 hr_mem
+  let T : ℝ := τ
+  have hcfl_eq : cflBound (1 / 2) 3 1 1 T 0 0 r = τ := by
+    dsimp [τ]; rw [cflBound_def, cflBound_def, cflConst_def, cflConst_def]
+    simp [dataConst_zero_eq]
+  have hcfl_u : IsCFLAdmissible (1 / 2) 3 1 1 T 0 0 h r τ :=
+    isCFLAdmissible_iff.mpr ⟨hh_mem, hr_mem, hhr, hτ_pos, hcfl_eq.symm.le⟩
+  have hT1 : timeGridPoint τ 1 ≤ T := by simp [T, timeGridPoint_def]
+  let ω := schemeWeightMid (d := 1) (1 / 2) 3 h r
+  have hω : IsSchemeWeightFamily (d := 1) (1 / 2) 3 h r ω :=
+    isSchemeWeightFamily_mid (1 / 2) 3 h r
+  have hω_nn : ∀ β : {β : Fin 1 → ℤ // β ≠ 0}, 0 ≤ ω β.1 :=
+    fun β ↦ hω.nonneg (by norm_num) (by norm_num) hh_pos.le hr_pos β.2
+  have hω_sum : Summable fun β : {β : Fin 1 → ℤ // β ≠ 0} ↦ ω β.1 :=
+    hω.summable (le_refl 1) (by norm_num) (by norm_num) (by norm_num) hh_pos hr_pos
+  let W : ℝ := ∑' β : {β : Fin 1 → ℤ // β ≠ 0}, ω β.1
+  have hW_pos : 0 < W := by
+    let β₁ : {β : Fin 1 → ℤ // β ≠ 0} :=
+      ⟨fun _ ↦ 1, fun h0 ↦ one_ne_zero (congrFun h0 0)⟩
+    have hω₁_pos : 0 < ω β₁.1 := by
+      have hnorm : 0 < ‖gridPoint h β₁.1‖ :=
+        hh_pos.trans_le (le_norm_gridPoint_of_ne_zero hh_pos.le β₁.2)
+      dsimp [ω, β₁]
+      rw [schemeWeightMid_def]
+      split_ifs with h0 hball
+      · exfalso; exact absurd (congrFun h0 0) one_ne_zero
+      · have h1s : (0 : ℝ) < 1 - 1 / 2 := by norm_num
+        positivity
+      · rw [tailWeightMid_def]; positivity
+    exact hω₁_pos.trans_le (hω_sum.le_tsum β₁ (fun β _ ↦ hω_nn β))
+  let M : ℝ := 3 / (τ * W)
+  have hM_pos : 0 < M := by positivity
+  let v₀ : EuclideanSpace ℝ (Fin 1) → ℝ := fun x ↦ M * max 0 (1 - |x 0| / h)
+  have hv₀_0 : v₀ 0 = M := by simp [v₀]
+  have hv₀_range : ∀ x, 0 ≤ v₀ x ∧ v₀ x ≤ M := fun x ↦ by
+    dsimp [v₀]
+    refine ⟨mul_nonneg hM_pos.le (le_max_left _ _), mul_le_of_le_one_right hM_pos.le ?_⟩
+    exact max_le zero_le_one (sub_le_self 1 (div_nonneg (abs_nonneg _) hh_pos.le))
+  have hv₀_bdd : BddAbove ((fun x ↦ |v₀ x|) '' Set.univ) :=
+    ⟨M, by
+      rintro _ ⟨x, _, rfl⟩; dsimp only; rw [abs_of_nonneg (hv₀_range x).1]; exact (hv₀_range x).2⟩
+  have hv₀_hw : HolderWith (M / h).toNNReal (Real.toNNReal 1) v₀ := by
+    rw [Real.toNNReal_one, holderWith_one, lipschitzWith_iff_dist_le_mul]
+    intro x y
+    rw [Real.coe_toNNReal _ (by positivity), Real.dist_eq, dist_eq_norm]
+    have h1 : |max (0 : ℝ) (1 - |x 0| / h) - max 0 (1 - |y 0| / h)| ≤ |x 0 - y 0| / h := by
+      have hm := abs_max_sub_max_le_max (0 : ℝ) (1 - |x 0| / h) 0 (1 - |y 0| / h)
+      have hmax : max |0 - 0| |(1 - |x 0| / h) - (1 - |y 0| / h)| =
+          |(1 - |x 0| / h) - (1 - |y 0| / h)| := by
+        rw [sub_self, abs_zero, max_eq_right (abs_nonneg _)]
+      rw [hmax, show (1 - |x 0| / h) - (1 - |y 0| / h) = (|y 0| - |x 0|) / h by ring,
+        abs_div, abs_of_pos hh_pos, abs_sub_comm (|y 0|) (|x 0|)] at hm
+      exact hm.trans (div_le_div_of_nonneg_right (abs_abs_sub_abs_le_abs_sub _ _) hh_pos.le)
+    have h2 : |v₀ x - v₀ y| ≤ (M / h) * |x 0 - y 0| := by
+      rw [show v₀ x - v₀ y = M * (max 0 (1 - |x 0| / h) - max 0 (1 - |y 0| / h)) by
+        dsimp [v₀]; ring, abs_mul, abs_of_pos hM_pos]
+      exact (mul_le_mul_of_nonneg_left h1 hM_pos.le).trans_eq (by ring)
+    exact h2.trans (mul_le_mul_of_nonneg_left
+      (by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le (x - y) 0) (by positivity))
+  have hv₀_data : IsBoundedHolderData (1 : ℝ) v₀ :=
+    isBoundedHolderData_iff.mpr ⟨hv₀_bdd, (M / h).toNNReal, hv₀_hw⟩
+  have hzero_data : IsBoundedHolderData (1 : ℝ) (0 : EuclideanSpace ℝ (Fin 1) → ℝ) :=
+    isBoundedHolderData_const 1 0
+  have hv₀_grid : ∀ β : {β : Fin 1 → ℤ // β ≠ 0}, v₀ (0 + gridPoint h β.1) = 0 := by
+    intro β
+    have hne : β.1 0 ≠ 0 := fun h0 ↦ β.2 (funext fun i ↦ by fin_cases i; exact h0)
+    have habs_real : (1 : ℝ) ≤ |(β.1 0 : ℝ)| := by exact_mod_cast Int.one_le_abs hne
+    have hge_h : h ≤ |gridPoint h β.1 0| := by
+      simp only [gridPoint_apply, abs_mul, abs_of_pos hh_pos]
+      exact le_mul_of_one_le_right hh_pos.le habs_real
+    have hdiv : 1 ≤ |(0 + gridPoint h β.1) 0| / h := by
+      rw [zero_add, one_le_div hh_pos]; exact hge_h
+    change M * max 0 (1 - |(0 + gridPoint h β.1) 0| / h) = 0
+    rw [max_eq_left (by linarith [hdiv]), mul_zero]
+  have hop_v0 : discreteNonlocalOp ω 3 h v₀ 0 = -(M ^ 2) * W := by
+    rw [discreteNonlocalOp_def]
+    have hterm : (fun β : {β : Fin 1 → ℤ // β ≠ 0} ↦
+        pLaplaceVec 3 (v₀ (0 + gridPoint h β.1) - v₀ 0) * ω β.1) =
+        fun β ↦ -(M ^ 2) * ω β.1 := by
+      ext β
+      rw [hv₀_grid β, hv₀_0, zero_sub, pLaplaceVec_real_eq, abs_neg, abs_of_pos hM_pos,
+        show (3 : ℝ) - 2 = 1 by norm_num, Real.rpow_one]
+      ring
+    rw [hterm, tsum_mul_left]
+  have hU0 : spaceSchemeSol ω 3 h τ 1 0 0 1 0 = 0 := by
+    have hsucc := spaceSchemeSol_succ ω 3 h τ 1 0 0 0 0
+    have hfn : spaceSchemeSol ω 3 h τ 1 0 0 0 = 0 := funext (spaceSchemeSol_zero _ _ _ _ _ _ _)
+    have hconst : discreteNonlocalOp ω 3 h (0 : EuclideanSpace ℝ (Fin 1) → ℝ) 0 = 0 :=
+      discreteNonlocalOp_const ω 3 h 0 0
+    rw [show (Fin.castSucc (0 : Fin 1) : Fin 2) = 0 from rfl,
+      show (Fin.succ (0 : Fin 1) : Fin 2) = 1 from rfl, hfn, hconst] at hsucc
+    simpa using hsucc
+  have hV0 : spaceSchemeSol ω 3 h τ 1 v₀ 0 1 0 = -2 * M := by
+    have hsucc := spaceSchemeSol_succ ω 3 h τ 1 v₀ 0 0 0
+    have hfn : spaceSchemeSol ω 3 h τ 1 v₀ 0 0 = v₀ := funext (spaceSchemeSol_zero _ _ _ _ _ _ _)
+    rw [show (Fin.castSucc (0 : Fin 1) : Fin 2) = 0 from rfl,
+      show (Fin.succ (0 : Fin 1) : Fin 2) = 1 from rfl, hfn, hv₀_0, hop_v0] at hsucc
+    simp only [Pi.zero_apply, add_zero] at hsucc
+    have hmul : τ * (-(M ^ 2) * W) = -3 * M := by dsimp [M]; field_simp [hτ_pos.ne', hW_pos.ne']
+    linarith
+  have hsup_uv : supNorm ((0 : EuclideanSpace ℝ (Fin 1) → ℝ) - v₀) ≤ M := by
+    rw [supNorm_def]; exact ciSup_le fun x ↦ by
+      simp only [Pi.sub_apply, Pi.zero_apply, zero_sub, abs_neg, abs_of_nonneg (hv₀_range x).1]
+      exact (hv₀_range x).2
+  refine ⟨h, r, τ, T, v₀, hτ_pos.le, hT1, hω, hzero_data, hv₀_data, hcfl_u, ?_⟩
+  rw [sub_self, supNorm_zero_eq, mul_zero, add_zero, hU0, hV0, show |(0 : ℝ) - -2 * M| = 2 * M by
+    rw [show (0 : ℝ) - -2 * M = 2 * M by ring, abs_of_pos (by positivity)]]
+  linarith
 
+end RegularityWitnesses
 end Papers.arxiv_2303_02502
 end
 end

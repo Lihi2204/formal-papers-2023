@@ -18,7 +18,7 @@ import TauCeti.Computability.Primrec.Bitwise
 # Rational Probability Distributions and Dyadic Level-Set Conversion
 
 This module formalizes the rational probability mass models and dyadic level-set conversion from
-Section 2 (*Двухчастные описания и структурная функция Колмогорова*, `\label{sec:structure}`,
+Section 2 (*Двухчастные описания и структурная функция Колмогорова*,
 compiled line 346) and Section 3 of Semenov, Shen, and Vereshchagin, *Kolmogorov's Last Discovery?
 (Kolmogorov and algorithmic statistics)* (`arXiv:2303.13185v1`):
 

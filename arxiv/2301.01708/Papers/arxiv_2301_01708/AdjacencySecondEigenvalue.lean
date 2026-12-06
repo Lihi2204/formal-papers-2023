@@ -38,12 +38,12 @@ under standard Lean axioms:
 
 ## Source correspondence
 
-- Section 2 (`\label{sec-larg-max}`, `24-12-22.tex`, lines 208–214):
+- Section 2, Theorem 2.6 (`24-12-22.tex`, lines 208–214):
   `adjSecondEigenvalue_endStarTree_five_eq_hofmeisterRoot`, `adjSecondEigenvalue_le_sqrt_div_two`,
   `adjSecondEigenvalue_eq_sqrt_div_two_iff`.
 -/
 
-@[expose] public section
+public section
 
 open SimpleGraph Polynomial
 open scoped Matrix
@@ -506,8 +506,10 @@ private lemma nonStar_tree_adjSpectralRadius_lt_of_three_le {W : Type*} [Fintype
       B.adjSpectralRadius_eq_adjEigenvalues_zero.symm
     have hel0 : B.adjEigenvalues (Fin.rev i0) = -B.adjSpectralRadius := by
       rw [hbip.adjEigenvalues_rev i0, he0]
-    have hel1 : B.adjEigenvalues (Fin.rev i1) = -adjSecondEigenvalue B :=
-      hbip.adjEigenvalues_rev i1
+    have he1 : B.adjEigenvalues i1 = adjSecondEigenvalue B :=
+      (adjSecondEigenvalue_def B).symm
+    have hel1 : B.adjEigenvalues (Fin.rev i1) = -adjSecondEigenvalue B := by
+      rw [hbip.adjEigenvalues_rev i1, he1]
     have hsum4 : ∑ i ∈ S4, B.adjEigenvalues i ^ 2 =
         2 * B.adjSpectralRadius ^ 2 + 2 * adjSecondEigenvalue B ^ 2 := by
       dsimp [S4]
@@ -516,9 +518,8 @@ private lemma nonStar_tree_adjSpectralRadius_lt_of_three_le {W : Type*} [Fintype
         Finset.sum_insert (by simp only [Finset.mem_insert, Finset.mem_singleton, Fin.ext_iff,
             i0, i1, Fin.val_rev]; omega),
         Finset.sum_pair (Fin.rev_injective.ne (by simp [Fin.ext_iff, i0, i1])),
-        he0, hel0, hel1]
-      change B.adjSpectralRadius ^ 2 + (adjSecondEigenvalue B ^ 2 +
-        ((-adjSecondEigenvalue B) ^ 2 + (-B.adjSpectralRadius) ^ 2)) = _; ring
+        he0, he1, hel0, hel1]
+      ring
     have hle_tot : ∑ i ∈ S4, B.adjEigenvalues i ^ 2 ≤ ∑ i, B.adjEigenvalues i ^ 2 :=
       Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _) fun _ _ _ ↦ sq_nonneg _
     have hedges : B.edgeFinset.card = s + 1 := by have := hB.card_edgeFinset; omega

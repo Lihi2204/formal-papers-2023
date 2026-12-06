@@ -18,7 +18,7 @@ import Mathlib.Tactic.Ring
 
 Projector absorption identities for `limitSym1`, `limitAlt2`, and `limitHermSym3`, second-moment
 calculations in `limitSkProbSpace`, and the full five-part $\mathfrak{S}_k$-conditional
-expectation computation of Lemma `\label{InternalLemma}`.
+expectation computation of Lemma 2.24.
 
 ## Main declarations
 
@@ -28,11 +28,11 @@ expectation computation of Lemma `\label{InternalLemma}`.
   `limitHermSym3_mul_symProjAlg`, `symProjAlg_mul_limitHermSym3`: projector absorption laws.
 - `limitCondExp_limitSym1_mul_unit`, `limitCondExp_star_limitSym1_mul_unit`,
   `limitCondExp_limitAlt2_mul_unit`, `limitCondExp_star_limitAlt2_mul_unit`,
-  `limitCondExp_limitHermSym3_mul_unit`: Lemma `\label{InternalLemma}`.
+  `limitCondExp_limitHermSym3_mul_unit`: Lemma 2.24.
 
 ## Source correspondence
 
-Formalizes Lemma `\label{InternalLemma}` of `arXiv:2307.11439v1`.
+Formalizes Lemma 2.24 of `arXiv:2307.11439v1`.
 
 ## Formalization Notes
 
@@ -463,7 +463,7 @@ private lemma canonicalState_limitHermSym3_mul_self {Ω : ℕ → Type*} [∀ N,
     exact Complex.ofReal_ne_zero.mpr hre.ne'
   dsimp only [d]; push_cast; field_simp [hk0, h2k0, hre0]
 
-/-- Lemma `\label{InternalLemma}` (part 1a):
+/-- Lemma 2.24 (part 1a):
 $\mathcal{E}(s_1 u_\eta s_1^*) = (k!)^{-1} \sum_{\eta' \in \mathfrak{S}_k} u_{\eta'}$. -/
 theorem limitCondExp_limitSym1_mul_unit {Ω : ℕ → Type*} [∀ N, MeasurableSpace (Ω N)]
     {μ : ∀ N, Measure (Ω N)} {k : ℕ} (hk : 1 ≤ k)
@@ -478,7 +478,7 @@ theorem limitCondExp_limitSym1_mul_unit {Ω : ℕ → Type*} [∀ N, MeasurableS
   rw [limitSkProbSpace_incl hk hM, groupAlgBasis_star, mul_assoc, star_limitSym1_mul_limitIncl,
     canonicalState_limitSym1_mul_star hk hM]
 
-/-- Lemma `\label{InternalLemma}` (part 1b):
+/-- Lemma 2.24 (part 1b):
 $\mathcal{E}(s_1^* u_\eta s_1) = (k!)^{-1} \sum_{\eta' \in \mathfrak{S}_k} u_{\eta'}$. -/
 theorem limitCondExp_star_limitSym1_mul_unit {Ω : ℕ → Type*} [∀ N, MeasurableSpace (Ω N)]
     {μ : ∀ N, Measure (Ω N)} {k : ℕ} (hk : 1 ≤ k)
@@ -493,7 +493,7 @@ theorem limitCondExp_star_limitSym1_mul_unit {Ω : ℕ → Type*} [∀ N, Measur
   rw [limitSkProbSpace_incl hk hM, groupAlgBasis_star, mul_assoc, limitSym1_mul_limitIncl,
     canonicalState_star_limitSym1_mul hk hM]
 
-/-- Lemma `\label{InternalLemma}` (part 2a):
+/-- Lemma 2.24 (part 2a):
 $\mathcal{E}(s_2 u_\eta s_2^*) = \mathrm{sg}(\eta)(k!)^{-1} \sum_{\eta' \in \mathfrak{S}_k}
 \mathrm{sg}(\eta') u_{\eta'}$. -/
 theorem limitCondExp_limitAlt2_mul_unit {Ω : ℕ → Type*} [∀ N, MeasurableSpace (Ω N)]
@@ -512,7 +512,7 @@ theorem limitCondExp_limitAlt2_mul_unit {Ω : ℕ → Type*} [∀ N, MeasurableS
     mul_smul_comm, map_smul, canonicalState_limitAlt2_mul_star hk hM, map_inv,
     Int.units_inv_eq_self, smul_eq_mul, smul_smul, mul_comm]
 
-/-- Lemma `\label{InternalLemma}` (part 2b):
+/-- Lemma 2.24 (part 2b):
 $\mathcal{E}(s_2^* u_\eta s_2) = \mathrm{sg}(\eta)(k!)^{-1} \sum_{\eta' \in \mathfrak{S}_k}
 \mathrm{sg}(\eta') u_{\eta'}$. -/
 theorem limitCondExp_star_limitAlt2_mul_unit {Ω : ℕ → Type*} [∀ N, MeasurableSpace (Ω N)]
@@ -531,7 +531,7 @@ theorem limitCondExp_star_limitAlt2_mul_unit {Ω : ℕ → Type*} [∀ N, Measur
     mul_smul_comm, map_smul, canonicalState_star_limitAlt2_mul hk hM, map_inv,
     Int.units_inv_eq_self, smul_eq_mul, smul_smul, mul_comm]
 
-/-- Lemma `\label{InternalLemma}` (part 3, under $0 < c + \Re c'$):
+/-- Lemma 2.24 (part 3, under $0 < c + \Re c'$):
 $\mathcal{E}(s_3 u_\eta s_3) = (k!)^{-1} \sum_{\eta' \in \mathfrak{S}_k} u_{\eta'}$. -/
 theorem limitCondExp_limitHermSym3_mul_unit {Ω : ℕ → Type*} [∀ N, MeasurableSpace (Ω N)]
     {μ : ∀ N, Measure (Ω N)} {k : ℕ} (hk : 1 ≤ k)

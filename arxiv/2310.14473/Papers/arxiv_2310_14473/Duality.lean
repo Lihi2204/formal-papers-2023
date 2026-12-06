@@ -21,7 +21,7 @@ import Mathlib.Topology.UrysohnsBounded
 
 Strong duality `\overline{P}_c = \overline{D}_c` for vectorial relaxed martingale transports
 under continuous `L¹`-dominated payoff vectors and `ConvexOrder μ ν`
-(Section 2, Proposition 2.1, `\label{duality2}` of Tongseok Lim, *Optimal exercise decision of
+(Section 2, Proposition 2.1, `main.tex:576` of Tongseok Lim, *Optimal exercise decision of
 American options under model uncertainty*, `arXiv:2310.14473v2`).
 
 ## Main declarations
@@ -31,7 +31,7 @@ American options under model uncertainty*, `arXiv:2310.14473v2`).
 
 ## Source correspondence
 
-* Section 2 (`arXiv:2310.14473v2`, Proposition 2.1 `\label{duality2}`):
+* Section 2 (`arXiv:2310.14473v2`, Proposition 2.1, `main.tex:576`):
   `Papers.arxiv_2310_14473.relaxedPrimalValue_eq_relaxedDualValue`.
 -/
 
@@ -739,7 +739,7 @@ private lemma relaxedPrimalValue_eq_relaxedDualValue_of_bounded {L : ℕ} [NeZer
 
 /-- **Strong duality** `\overline{P}_c = \overline{D}_c` for vectorial relaxed martingale
 transports under continuous `L¹`-dominated payoff vectors and `ConvexOrder μ ν`
-(Proposition 2.1, `\label{duality2}` of `arXiv:2310.14473v2`). -/
+(Proposition 2.1, `main.tex:576` of `arXiv:2310.14473v2`). -/
 theorem relaxedPrimalValue_eq_relaxedDualValue {L : ℕ} [NeZero L]
     {c : Fin L → ℝ × ℝ → ℝ} {μ ν : Measure ℝ}
     (hc : ∀ l : Fin L, Continuous (c l)) (hμν : ConvexOrder μ ν)

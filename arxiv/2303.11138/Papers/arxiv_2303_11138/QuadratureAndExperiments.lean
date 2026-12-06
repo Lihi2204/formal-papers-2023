@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zachary Morrison, Benjamin P. Russo,
    Yingzhao Lian, Rushikesh Kamalapurkar, "Fault Detection via Occupation Kernel Principal
-   Component Analysis", arXiv:2303.11138 (v1), https://arxiv.org/abs/2303.11138, DOI:
+   Component Analysis", arXiv:2303.11138 (v2), https://arxiv.org/abs/2303.11138, DOI:
    https://doi.org/10.1109/LCSYS.2023.3287568. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,7 +25,7 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 # Composite Simpson Quadrature and Dynamical System Experiments
 
 This module formalizes Section 4 (Experiments) of Morrison, Russo, Lian, and Kamalapurkar,
-*Fault Detection via Occupation Kernel Principal Component Analysis* (`arXiv:2303.11138v1`),
+*Fault Detection via Occupation Kernel Principal Component Analysis* (`arXiv:2303.11138v2`),
 together with the irregular-grid composite Simpson quadrature and discretized OKPCA reconstruction
 error from the authors' companion implementation (`genSimpsonsRuleWeights.m` and
 `OKPCAReconstructionError.m`).
@@ -70,7 +70,7 @@ error from the authors' companion implementation (`genSimpsonsRuleWeights.m` and
 From `main.tex` and
 `code/`:
 
-* Section 1 (`main.tex:52, 67`) and `code/OKPCA/lib/genSimpsonsRuleWeights.m`:
+* Section 1 (`main.tex:61, 76`) and `code/OKPCA/lib/genSimpsonsRuleWeights.m`:
   `simpsonLeftWeight`, `simpsonMidWeight`, `simpsonRightWeight`, `compositeSimpsonWeights`,
   `compositeSimpson_exact_quadratic`.
 * `code/OKPCA/lib/OKPCAReconstructionError.m`: `quadOccInner`, `quadratureGramMatrix`,
@@ -78,27 +78,28 @@ From `main.tex` and
   `quadratureOKPCAReconstructionError`, `quadratureOKPCAReconstructionError_train_eq`,
   `quadratureOKPCAReconstructionError_eq_hoffmanRecError`,
   `quadratureOKPCAReconstructionError_nonneg`.
-* Section 4, Experiment 1 (`\label{exp:academic}`, `main.tex:233-302`) and
+* Section 4, Experiment 1 (`main.tex:231-301`) and
   `code/OKPCA/examples/Academic/academicExample.m`: `academicNominalField`,
   `academicFaultyField`, `contDiff_academicNominalField`, `contDiff_academicFaultyField`,
   `inner_self_academicNominalField_le`, `inner_self_academicFaultyField_le`,
   `academicNominal_exists_unique_global_solution`, `academicFaulty_exists_unique_global_solution`,
   `academicNominal_trajectory_ne_academicFaulty`.
-* Section 4, Experiment 2 (`\label{exp:quadrotor}`, `main.tex:303-335`) and
-  `code/OKPCA/examples/Quadrotor/{quadOpenLoop.m, quadControl.m, normalModel.m, faultyModel.m}`:
+* Section 4, Experiment 2 (`main.tex:302-342`) and
+  `code/OKPCA/examples/{Quadrotor,RevisedQuadrotorForExp2}` (`quadOpenLoop.m`, `quadControl.m`,
+  `normalModel.m`, `faultyModel.m`):
   `quadClosedLoopField`, `quadDomain`, `contDiffAt_quadClosedLoopField`,
   `quadClosedLoopField_exists_unique_local`, `quad_models_pairwise_distinct`,
   `quad_trajectories_pairwise_distinct`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
 namespace Papers.arxiv_2303_11138
 
 open PaperLib
-open scoped Real InnerProductSpace ComplexOrder Matrix Topology NNReal
+open scoped Real InnerProductSpace ComplexOrder _root_.Matrix Topology NNReal
 
 /-! ### Irregular-Grid Composite Simpson Quadrature & Discretized OKPCA -/
 
@@ -337,12 +338,14 @@ theorem compositeSimpson_exact_quadratic {m : ℕ} {t : Fin (2 * m + 1) → ℝ}
 
 /-- Quadrature-discretized occupation-kernel inner product
 `∑ r₁, ∑ r₂, w₁ r₁ * w₂ r₂ * k (x₁ r₁) (x₂ r₂)` for sampled trajectories of lengths `L₁, L₂`. -/
+@[expose]
 def quadOccInner {X : Type*} (k : X → X → ℝ) {L₁ L₂ : ℕ}
     (w₁ : Fin L₁ → ℝ) (x₁ : Fin L₁ → X) (w₂ : Fin L₂ → ℝ) (x₂ : Fin L₂ → X) : ℝ :=
   ∑ r₁ : Fin L₁, ∑ r₂ : Fin L₂, w₁ r₁ * w₂ r₂ * k (x₁ r₁) (x₂ r₂)
 
 /-- Quadrature-discretized occupation-kernel Gram matrix `G_{i, j} = quadOccInner k (w i) (x i)
 (w j) (x j)` for variable-length sampled trajectories. -/
+@[expose]
 def quadratureGramMatrix {X : Type*} (k : X → X → ℝ) {M : ℕ}
     (L : Fin M → ℕ) (w : ∀ j : Fin M, Fin (L j) → ℝ) (x : ∀ j : Fin M, Fin (L j) → X) :
     Matrix (Fin M) (Fin M) ℝ :=
@@ -396,6 +399,7 @@ theorem posSemidef_centeredQuadratureGramMatrix {X : Type*} {k : X → X → ℝ
 /-- Quadrature-discretized OKPCA reconstruction error for a test trajectory `(L_te, w_te, x_te)`
 relative to training trajectories `(L, w, x)` and eigenvectors `α : Fin N → Fin M → ℝ` of
 `Matrix.centerGram (quadratureGramMatrix k L w x)`. -/
+@[expose]
 def quadratureOKPCAReconstructionError {X : Type*} (k : X → X → ℝ) {M N : ℕ}
     (L : Fin M → ℕ) (w : ∀ j : Fin M, Fin (L j) → ℝ) (x : ∀ j : Fin M, Fin (L j) → X)
     (α : Fin N → Fin M → ℝ) {L_te : ℕ} (w_te : Fin L_te → ℝ) (x_te : Fin L_te → X) : ℝ :=
@@ -742,6 +746,7 @@ section AcademicExperiment
 
 /-- Nominal 2D nonlinear vector field
 `f_nom(x₁, x₂) = (-x₁ + x₂ sin(π x₁ / 2), -x₂ + x₁ cos(π x₁ / 2))`. -/
+@[expose]
 def academicNominalField (x : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2
     ![- x 0 + x 1 * Real.sin (Real.pi * x 0 / 2),
@@ -749,6 +754,7 @@ def academicNominalField (x : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (
 
 /-- Faulty 2D nonlinear vector field
 `f_fault(x₁, x₂) = (-x₁ + 0.9 x₂ sin(π x₁ / 5), -x₂ + 0.8 x₁ cos(π x₂ / 3))`. -/
+@[expose]
 def academicFaultyField (x : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2
     ![- x 0 + (9 / 10 : ℝ) * x 1 * Real.sin (Real.pi * x 0 / 5),
@@ -1043,23 +1049,25 @@ def quadMajorFaultGains : ℝ × ℝ × ℝ := (15, 12, 2)
 /-- Minor actuator-fault PID gains `(K_P, K_I, K_D) = (4, 3, 7)`. -/
 def quadMinorFaultGains : ℝ × ℝ × ℝ := (4, 3, 7)
 
-/-- Trajectory horizon `T = 15.2` seconds for the quadrotor benchmark. -/
+/-- Trajectory horizon `T = 15.2` seconds from `code/OKPCA/examples/Quadrotor/quadMain.m`
+(a concrete finite-horizon representative of the variable-length trajectories in
+`main.tex:339`). -/
 def quadHorizon : ℝ := 76 / 5
 
 /-- Sampling interval `Δt = 0.2` seconds (`5` Hz) for the quadrotor benchmark. -/
 def quadSampleStep : ℝ := 1 / 5
 
-/-- Gaussian RBF kernel width `μ = 1000` for the quadrotor benchmark. -/
-def quadKernelWidth : ℝ := 1000
+/-- Gaussian RBF kernel width `μ = 10` for the quadrotor benchmark (`main.tex:341`). -/
+def quadKernelWidth : ℝ := 10
 
-/-- Number of retained eigenvectors `N = 50` for the quadrotor benchmark. -/
-def quadNumEigenvectors : ℕ := 50
+/-- Number of retained eigenvectors `N = 100` for the quadrotor benchmark (`main.tex:341`). -/
+def quadNumEigenvectors : ℕ := 100
 
-/-- Major-fault threshold multiplier `10` for the quadrotor benchmark. -/
-def quadMajorThresholdMultiplier : ℝ := 10
+/-- Major-fault threshold multiplier `2` for the quadrotor benchmark (`main.tex:341`). -/
+def quadMajorThresholdMultiplier : ℝ := 2
 
-/-- Minor-fault threshold multiplier `3` for the quadrotor benchmark. -/
-def quadMinorThresholdMultiplier : ℝ := 3
+/-- Minor-fault threshold multiplier `1` for the quadrotor benchmark (`main.tex:341`). -/
+def quadMinorThresholdMultiplier : ℝ := 1
 
 /-- Commanded roll angle `φ_com(z) = arctan(v cos(θ) / (g - w))`. -/
 def quadPhiCom (z : EuclideanSpace ℝ (Fin 17)) : ℝ :=

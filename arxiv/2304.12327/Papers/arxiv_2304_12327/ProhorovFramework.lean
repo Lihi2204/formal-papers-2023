@@ -93,9 +93,9 @@ metrizable spaces.
 
 ## Source correspondence
 
-Corresponds to `main.tex`, Section 2 (`\label{sec:2}`, lines
-233–274), real-simplex compactness (`\ref{eq.PhatnmNM}`, line 434), and Section 4 measurable
-selection (`\label{sec:4}`, lines 355–363):
+Corresponds to `main.tex`, Section 2 (lines
+233–274), real-simplex compactness (Eq. (13), line 434), and Section 4 measurable
+selection (lines 355–363):
 
 - Lines 245–250 (Prohorov metric $\rho$ on $\mathcal{P}(Q)$): `prohorovDist`, `prohorovDist_nonneg`,
   `prohorovDist_le_one`, `prohorovDist_self`, `prohorovDist_comm`, `prohorovDist_triangle`,
@@ -107,13 +107,13 @@ selection (`\label{sec:4}`, lines 355–363):
   and separability/completeness/compactness of $\mathcal{P}(Q)$): `diracProb`,
   `prohorovDist_dirac_dirac`, `cauchySeq_diracProb_iff`, `separableSpace_probabilityMeasure_iff`,
   `completeSpace_levyProkhorov_iff`, `compactSpace_probabilityMeasure_iff`.
-- Lines 265–274 (`\ref{eq.Ptilde}`, rational Dirac mixtures $\tilde{\mathcal{P}}_d(Q)$,
-  $\mathcal{P}_M(Q)$) and line 434 (`\ref{eq.PhatnmNM}`, simplex $\widetilde{\mathbb{R}^M}$):
+- Lines 265–274 (Eq. (6), rational Dirac mixtures $\tilde{\mathcal{P}}_d(Q)$,
+  $\mathcal{P}_M(Q)$) and line 434 (Eq. (13), simplex $\widetilde{\mathbb{R}^M}$):
   `realSimplex`, `isCompact_realSimplex`, `nonempty_realSimplex`, `diracMixture`,
   `integral_diracMixture`, `continuous_diracMixture_weights`, `rationalDiracMixtures`,
   `prefixRationalDiracMixtures`, `dense_rationalDiracMixtures`,
   `exists_tendsto_rationalDiracMixture_prefix`.
-- Section 4 (`\label{sec:4}`, lines 355–363) measurable argmax selection:
+- Section 4 (lines 355–363) measurable argmax selection:
   `exists_measurable_argmax_of_compact`, `exists_measurable_argmax_probabilityMeasure`.
 
 ## Formalization Notes
@@ -1484,4 +1484,5 @@ theorem exists_measurable_argmax_probabilityMeasure {Ω Q : Type*} [MeasurableSp
   have : BorelSpace (ProbabilityMeasure Q) := TauCeti.MeasureTheory.ProbabilityMeasure.borelSpace
   exact exists_measurable_argmax_of_compact F hcont hmeas
 end CaratheodoryArgmax
+
 end Papers.arxiv_2304_12327

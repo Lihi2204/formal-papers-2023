@@ -20,32 +20,31 @@ public import TauCeti.Analysis.Convex.Subdifferential
 /-!
 # Robust Demand Inversion for `arxiv-2303.05888`
 
-This module formalizes Section 4.1 (`\label{s4:empirical_content}`) of *A Distributionally Robust
-Random Utility Model* (`arXiv:2303.05888v1`) inside `Papers.«arxiv-2303.05888»`.
+This module formalizes Section 4.1 (Empirical content of the DRO-RUM) of *A Distributionally
+Robust Random Utility Model* (`arXiv:2303.05888v1`) inside `Papers.arxiv_2303_05888`.
 
 ## Main declarations
 
 * **Reduced DRO social surplus & Legendre–Fenchel conjugate**:
   `reducedDroSurplus`, `reducedDroConj`, `hasGradientAt_reducedDroSurplus`,
   `differentiable_reducedDroSurplus`, `gradient_reducedDroSurplus`.
-* **Strict convexity of reduced DRO surplus (Lemma 4, `\label{strict_convexity_w_dro}`)**:
+* **Strict convexity of reduced DRO surplus (Lemma 4, Sec. 4.1)**:
   `strictConvexOn_reducedDroSurplus`.
-* **Domain, continuity, and $C^1$ smoothness of conjugate (Theorem 2,
-  `\label{Robust_W_conjugate}`)**:
+* **Domain, continuity, and $C^1$ smoothness of conjugate (Theorem 2, Sec. 4.1)**:
   `effectiveDomain_reducedDroConj_eq_reducedSimplex`, `continuousOn_reducedDroConj`,
   `contDiffOn_one_reducedDroConj_interior`.
 * **Distributionally robust Fenchel equivalence & joint demand inversion program (Theorem 3,
-  `\label{Robust_Fenchel}`, `\label{Fenchel1}`, `\label{Demand_Inversion_equivalence}`)**:
-  `jointInversionObj`, `fenchel_gradient_inversion_iff`, `isMinOn_jointInversionObj_iff`,
-  `existsUnique_minimizer_jointInversionObj`, `robust_fenchel_equivalence`.
+  Eqs. (27)–(29))**:
+  `jointInversionObj`, `strictConvexOn_jointInversionObj`, `fenchel_gradient_inversion_iff`,
+  `isMinOn_jointInversionObj_iff`, `existsUnique_minimizer_jointInversionObj`,
+  `robust_fenchel_equivalence`.
 
 ## Source correspondence
 
 Compiled source `Robust_RUM_March_2023_copy.tex`
 (`arXiv:2303.05888v1`):
-* Sec. 4.1 (`\label{s4:empirical_content}`): conjugate (`\label{con.conj}`),
-  Lemma 4 (`\label{strict_convexity_w_dro}`), Theorem 2 (`\label{Robust_W_conjugate}`),
-  Theorem 3 (`\label{Robust_Fenchel}`, `\label{Fenchel1}`, `\label{Demand_Inversion_equivalence}`).
+* Sec. 4.1 (Empirical content of the DRO-RUM): conjugate definition,
+  Lemma 4, Theorem 2, Theorem 3 (Eqs. (27)–(29)).
 -/
 
 public section
@@ -81,7 +80,7 @@ theorem reducedDroSurplus_apply {J : ℕ} (φ : ℝ → EReal)
     reducedDroSurplus φ F ρ v = (droSurplus φ F ρ (embedU J v)).toReal := by rfl
 
 /-- The Legendre–Fenchel conjugate `(W^{DRO})*(p) = sup_{v ∈ ℝ^J} {⟪v, p⟫ - W^{DRO}(0, v)}`
-(`\label{con.conj}`) on `EuclideanSpace ℝ (Fin J)`. -/
+(Sec. 4.1) on `EuclideanSpace ℝ (Fin J)`. -/
 def reducedDroConj {J : ℕ} (φ : ℝ → EReal)
     (F : Measure (EuclideanSpace ℝ (Fin (J + 1)))) (ρ : ℝ)
     (p : EuclideanSpace ℝ (Fin J)) : EReal :=
@@ -252,23 +251,24 @@ private lemma integrable_phiStar_surplus_of_shift {J : ℕ} {φ : ℝ → EReal}
     by linarith [h2, le_abs_self (φStar ((surplusKernel u₀ ε - (mu - d)) / lam)),
       abs_nonneg (φStar ((surplusKernel u₀ ε - (mu + d)) / lam))]⟩
 
-/-- **Lemma 4 (`\label{strict_convexity_w_dro}`)**: under Assumptions 1 and 2 and interior dual
-attainment, `reducedDroSurplus φ F ρ` is strictly convex on `EuclideanSpace ℝ (Fin J)`. -/
-theorem strictConvexOn_reducedDroSurplus {J : ℕ} {φ : ℝ → EReal} {φStar : ℝ → ℝ}
-    {F : Measure (EuclideanSpace ℝ (Fin (J + 1)))} (hφ : IsPhiDivGen φ) (hF : IsRumNominal F)
-    (hdual : IsSmoothDualPhiGen φ φStar) {ρ lam₀ : ℝ} (hρ : 0 ≤ ρ) (hlam₀ : 0 ≤ lam₀)
-    (hattain : ∀ v : EuclideanSpace ℝ (Fin J), ∃ lamStar muStar : ℝ, lam₀ < lamStar ∧
-      (∀ (l m : ℝ), lam₀ < l →
-        Integrable (fun ε ↦ φStar ((surplusKernel (embedU J v) ε - m) / l)) F) ∧
-      droSurplus φ F ρ (embedU J v) =
-        (realDualObj φStar F ρ (embedU J v) lamStar muStar : EReal)) :
-    StrictConvexOn ℝ Set.univ (reducedDroSurplus φ F ρ) := by
+private lemma realDualObj_embedU_strict_combo {J : ℕ} {φ : ℝ → EReal} {φStar : ℝ → ℝ}
+    {F : Measure (EuclideanSpace ℝ (Fin (J + 1)))} (hF : IsRumNominal F)
+    (hdual : IsSmoothDualPhiGen φ φStar) (ρ : ℝ) {lam₀ : ℝ} (hlam₀ : 0 ≤ lam₀)
+    {v₁ v₂ : EuclideanSpace ℝ (Fin J)} {lam₁ lam₂ mu₁ mu₂ : ℝ}
+    (hlam₁ : lam₀ < lam₁) (hlam₂ : lam₀ < lam₂)
+    (hne : (v₁, lam₁, mu₁) ≠ (v₂, lam₂, mu₂))
+    (hint₁ : ∀ (l m : ℝ), lam₀ < l →
+      Integrable (fun ε ↦ φStar ((surplusKernel (embedU J v₁) ε - m) / l)) F)
+    (hint₂ : ∀ (l m : ℝ), lam₀ < l →
+      Integrable (fun ε ↦ φStar ((surplusKernel (embedU J v₂) ε - m) / l)) F)
+    {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (hab : a + b = 1) :
+    realDualObj φStar F ρ (embedU J (a • v₁ + b • v₂))
+        (a * lam₁ + b * lam₂) (a * mu₁ + b * mu₂) <
+      a * realDualObj φStar F ρ (embedU J v₁) lam₁ mu₁ +
+        b * realDualObj φStar F ρ (embedU J v₂) lam₂ mu₂ := by
   classical
   have : IsProbabilityMeasure F := hF.isProb
-  refine ⟨convex_univ, fun v₁ _ v₂ _ hv_ne a b ha hb hab ↦ ?_⟩
   let v := a • v₁ + b • v₂
-  obtain ⟨lam₁, mu₁, hlam₁, hint₁, hatt₁⟩ := hattain v₁
-  obtain ⟨lam₂, mu₂, hlam₂, hint₂, hatt₂⟩ := hattain v₂
   have hlam₁_pos : 0 < lam₁ := lt_of_le_of_lt hlam₀ hlam₁
   have hlam₂_pos : 0 < lam₂ := lt_of_le_of_lt hlam₀ hlam₂
   let lam := a * lam₁ + b * lam₂
@@ -282,114 +282,93 @@ theorem strictConvexOn_reducedDroSurplus {J : ℕ} {φ : ℝ → EReal} {φStar 
   have hθ_sum : θ₁ + θ₂ = 1 := by
     dsimp [θ₁, θ₂, lam]
     field_simp [hlam_pos.ne']
-  obtain ⟨i, hi_ne⟩ : ∃ i : Fin J, v₁ i ≠ v₂ i := by
-    by_contra! h
-    exact hv_ne (by ext i; exact h i)
-  let U : Set (EuclideanSpace ℝ (Fin (J + 1))) :=
-    { ε | ∀ j : Fin (J + 1), j ≠ i.succ →
-      embedU J v₁ j + ε j < embedU J v₁ i.succ + ε i.succ ∧
-      embedU J v₂ j + ε j < embedU J v₂ i.succ + ε i.succ }
-  let U₀ : Set (EuclideanSpace ℝ (Fin (J + 1))) :=
-    { ε | ∀ j : Fin (J + 1), j ≠ 0 →
-      embedU J v₁ j + ε j < embedU J v₁ 0 + ε 0 ∧
-      embedU J v₂ j + ε j < embedU J v₂ 0 + ε 0 }
-  have hU_open : IsOpen U := by
-    rw [show U = ⋂ j ∈ (Finset.univ.erase i.succ : Finset (Fin (J + 1))),
-        ({ ε | embedU J v₁ j + ε j < embedU J v₁ i.succ + ε i.succ } ∩
-          { ε | embedU J v₂ j + ε j < embedU J v₂ i.succ + ε i.succ }) from by
-      ext ε; simp [U, Finset.mem_erase]]
-    exact isOpen_biInter_finset fun j _ ↦
-      (isOpen_lt (continuous_const.add (PiLp.continuous_apply 2 _ j))
-        (continuous_const.add (PiLp.continuous_apply 2 _ i.succ))).inter
-        (isOpen_lt (continuous_const.add (PiLp.continuous_apply 2 _ j))
-          (continuous_const.add (PiLp.continuous_apply 2 _ i.succ)))
-  have hU₀_open : IsOpen U₀ := by
-    rw [show U₀ = ⋂ j ∈ (Finset.univ.erase 0 : Finset (Fin (J + 1))),
-        ({ ε | embedU J v₁ j + ε j < embedU J v₁ 0 + ε 0 } ∩
-          { ε | embedU J v₂ j + ε j < embedU J v₂ 0 + ε 0 }) from by
-      ext ε; simp [U₀, Finset.mem_erase]]
-    exact isOpen_biInter_finset fun j _ ↦
-      (isOpen_lt (continuous_const.add (PiLp.continuous_apply 2 _ j))
-        (continuous_const.add (PiLp.continuous_apply 2 _ 0))).inter
-        (isOpen_lt (continuous_const.add (PiLp.continuous_apply 2 _ j))
-          (continuous_const.add (PiLp.continuous_apply 2 _ 0)))
-  let W : Set (EuclideanSpace ℝ (Fin (J + 1))) :=
-    (U ∩ { ε | (v₁ i + ε i.succ - mu₁) / lam₁ ≠ (v₂ i + ε i.succ - mu₂) / lam₂ }) ∪
-    (U₀ ∩ { ε | (ε 0 - mu₁) / lam₁ ≠ (ε 0 - mu₂) / lam₂ })
-  have hW_open : IsOpen W := by
-    refine (hU_open.inter (isOpen_ne_fun ?_ ?_)).union (hU₀_open.inter (isOpen_ne_fun ?_ ?_))
-    · exact ((continuous_const.add (PiLp.continuous_apply 2 _ i.succ)).sub
-        continuous_const).div_const _
-    · exact ((continuous_const.add (PiLp.continuous_apply 2 _ i.succ)).sub
-        continuous_const).div_const _
-    · exact ((PiLp.continuous_apply 2 _ 0).sub continuous_const).div_const _
-    · exact ((PiLp.continuous_apply 2 _ 0).sub continuous_const).div_const _
-  let M : ℝ := ∑ k : Fin J, (|v₁ k| + |v₂ k|) + 1
-  have hbd_all : ∀ j : Fin (J + 1), |embedU J v₁ j| ≤ M - 1 ∧ |embedU J v₂ j| ≤ M - 1 := fun j ↦ by
-    refine Fin.cases ?_ (fun k ↦ ?_) j
-    · rw [embedU_zero, embedU_zero, abs_zero]
-      dsimp [M]
-      have hs : 0 ≤ ∑ k : Fin J, (|v₁ k| + |v₂ k|) :=
-        Finset.sum_nonneg fun k _ ↦ add_nonneg (abs_nonneg _) (abs_nonneg _)
-      exact ⟨by linarith, by linarith⟩
-    · rw [embedU_succ, embedU_succ]
-      have hk := Finset.single_le_sum (f := fun k' : Fin J ↦ |v₁ k'| + |v₂ k'|)
-        (fun k' _ ↦ add_nonneg (abs_nonneg _) (abs_nonneg _)) (Finset.mem_univ k)
-      dsimp [M]
-      exact ⟨by linarith [abs_nonneg (v₂ k)], by linarith [abs_nonneg (v₁ k)]⟩
+  let s₁ : EuclideanSpace ℝ (Fin (J + 1)) → ℝ :=
+    fun ε ↦ (surplusKernel (embedU J v₁) ε - mu₁) / lam₁
+  let s₂ : EuclideanSpace ℝ (Fin (J + 1)) → ℝ :=
+    fun ε ↦ (surplusKernel (embedU J v₂) ε - mu₂) / lam₂
+  let s : EuclideanSpace ℝ (Fin (J + 1)) → ℝ :=
+    fun ε ↦ (surplusKernel (embedU J v) ε - mu) / lam
+  let W : Set (EuclideanSpace ℝ (Fin (J + 1))) := { ε | s₁ ε ≠ s₂ ε }
+  have hW_open : IsOpen W :=
+    isOpen_ne_fun
+      (((continuous_surplusKernel_right (embedU J v₁)).sub continuous_const).div_const _)
+      (((continuous_surplusKernel_right (embedU J v₂)).sub continuous_const).div_const _)
   have hW_nonempty : W.Nonempty := by
-    let ε₀ : EuclideanSpace ℝ (Fin (J + 1)) := WithLp.toLp 2 (Pi.single i.succ (2 * M))
-    let ε₁ : EuclideanSpace ℝ (Fin (J + 1)) := WithLp.toLp 2 (Pi.single i.succ (2 * M + 1))
-    let ε₂ : EuclideanSpace ℝ (Fin (J + 1)) := WithLp.toLp 2 (Pi.single 0 (2 * M))
-    have hε₀_U : ε₀ ∈ U := fun j hj ↦ by
-      have hεj : ε₀ j = 0 := by simp [ε₀, Pi.single_eq_of_ne hj]
-      have hεi : ε₀ i.succ = 2 * M := by simp [ε₀, Pi.single_eq_same]
-      rw [hεj, hεi, embedU_succ, embedU_succ]
-      exact ⟨by linarith [(abs_le.mp (hbd_all j).1).2, (abs_le.mp (hbd_all i.succ).1).1,
-          embedU_succ J v₁ i],
-        by linarith [(abs_le.mp (hbd_all j).2).2, (abs_le.mp (hbd_all i.succ).2).1,
-          embedU_succ J v₂ i]⟩
-    have hε₁_U : ε₁ ∈ U := fun j hj ↦ by
-      have hεj : ε₁ j = 0 := by simp [ε₁, Pi.single_eq_of_ne hj]
-      have hεi : ε₁ i.succ = 2 * M + 1 := by simp [ε₁, Pi.single_eq_same]
-      rw [hεj, hεi, embedU_succ, embedU_succ]
-      exact ⟨by linarith [(abs_le.mp (hbd_all j).1).2, (abs_le.mp (hbd_all i.succ).1).1,
-          embedU_succ J v₁ i],
-        by linarith [(abs_le.mp (hbd_all j).2).2, (abs_le.mp (hbd_all i.succ).2).1,
-          embedU_succ J v₂ i]⟩
-    have hε₂_U₀ : ε₂ ∈ U₀ := fun j hj ↦ by
-      have hεj : ε₂ j = 0 := by simp [ε₂, Pi.single_eq_of_ne hj]
-      have hε0 : ε₂ 0 = 2 * M := by simp [ε₂, Pi.single_eq_same]
-      have hM_pos : 0 < M := by
+    let M : ℝ := ∑ k : Fin J, (|v₁ k| + |v₂ k|) + 1
+    have hM_pos : 0 < M := by
+      dsimp [M]
+      linarith [Finset.sum_nonneg (s := Finset.univ)
+        (f := fun k : Fin J ↦ |v₁ k| + |v₂ k|)
+        (fun k _ ↦ add_nonneg (abs_nonneg _) (abs_nonneg _))]
+    have hbd_all : ∀ j : Fin (J + 1), |embedU J v₁ j| ≤ M - 1 ∧ |embedU J v₂ j| ≤ M - 1 :=
+      fun j ↦ Fin.cases (by
+        rw [embedU_zero, embedU_zero, abs_zero]
         dsimp [M]
-        linarith [Finset.sum_nonneg (s := Finset.univ)
-          (f := fun k : Fin J ↦ |v₁ k| + |v₂ k|)
-          (fun k _ ↦ add_nonneg (abs_nonneg _) (abs_nonneg _))]
-      rw [hεj, hε0, embedU_zero, embedU_zero]
-      exact ⟨by linarith [(abs_le.mp (hbd_all j).1).2],
-        by linarith [(abs_le.mp (hbd_all j).2).2]⟩
+        have hs : 0 ≤ ∑ k : Fin J, (|v₁ k| + |v₂ k|) :=
+          Finset.sum_nonneg fun k _ ↦ add_nonneg (abs_nonneg _) (abs_nonneg _)
+        exact ⟨by linarith, by linarith⟩)
+        (fun k ↦ by
+          rw [embedU_succ, embedU_succ]
+          have hk := Finset.single_le_sum (f := fun k' : Fin J ↦ |v₁ k'| + |v₂ k'|)
+            (fun k' _ ↦ add_nonneg (abs_nonneg _) (abs_nonneg _)) (Finset.mem_univ k)
+          dsimp [M]
+          exact ⟨by linarith [abs_nonneg (v₂ k)], by linarith [abs_nonneg (v₁ k)]⟩) j
+    have hkernel_single : ∀ (k : Fin (J + 1)) {R : ℝ}, 2 * M ≤ R →
+        surplusKernel (embedU J v₁) (WithLp.toLp 2 (Pi.single k R)) = embedU J v₁ k + R ∧
+        surplusKernel (embedU J v₂) (WithLp.toLp 2 (Pi.single k R)) = embedU J v₂ k + R := by
+      intro k R hR
+      constructor
+      · refine le_antisymm (surplusKernel_le_iff.mpr fun j ↦ ?_) ?_
+        · rcases eq_or_ne j k with rfl | hjk
+          · simp [Pi.single_eq_same]
+          · have hδj : (WithLp.toLp 2 (Pi.single k R) : EuclideanSpace ℝ (Fin (J + 1))) j = 0 := by
+              simp [Pi.single_eq_of_ne hjk]
+            rw [hδj, add_zero]
+            linarith [(abs_le.mp (hbd_all j).1).2, (abs_le.mp (hbd_all k).1).1]
+        · simpa [Pi.single_eq_same] using
+            le_surplusKernel (embedU J v₁) (WithLp.toLp 2 (Pi.single k R)) k
+      · refine le_antisymm (surplusKernel_le_iff.mpr fun j ↦ ?_) ?_
+        · rcases eq_or_ne j k with rfl | hjk
+          · simp [Pi.single_eq_same]
+          · have hδj : (WithLp.toLp 2 (Pi.single k R) : EuclideanSpace ℝ (Fin (J + 1))) j = 0 := by
+              simp [Pi.single_eq_of_ne hjk]
+            rw [hδj, add_zero]
+            linarith [(abs_le.mp (hbd_all j).2).2, (abs_le.mp (hbd_all k).2).1]
+        · simpa [Pi.single_eq_same] using
+            le_surplusKernel (embedU J v₂) (WithLp.toLp 2 (Pi.single k R)) k
     by_contra! hW_empty
-    have h0_eq : (v₁ i + 2 * M - mu₁) / lam₁ = (v₂ i + 2 * M - mu₂) / lam₂ := by
-      by_contra hne
-      have hmem : ε₀ ∈ W := Or.inl ⟨hε₀_U, by simpa [ε₀, Pi.single_eq_same] using hne⟩
-      rw [hW_empty] at hmem; exact hmem
-    have h1_eq : (v₁ i + (2 * M + 1) - mu₁) / lam₁ = (v₂ i + (2 * M + 1) - mu₂) / lam₂ := by
-      by_contra hne
-      have hmem : ε₁ ∈ W := Or.inl ⟨hε₁_U, by simpa [ε₁, Pi.single_eq_same] using hne⟩
-      rw [hW_empty] at hmem; exact hmem
-    have h2_eq : (2 * M - mu₁) / lam₁ = (2 * M - mu₂) / lam₂ := by
-      by_contra hne
-      have hmem : ε₂ ∈ W := Or.inr ⟨hε₂_U₀, by simpa [ε₂, Pi.single_eq_same] using hne⟩
-      rw [hW_empty] at hmem; exact hmem
+    have heq_all : ∀ ε, s₁ ε = s₂ ε := fun ε ↦ by
+      by_contra hne_ε
+      have hmem : ε ∈ W := hne_ε
+      rw [hW_empty] at hmem
+      exact hmem
+    have h0 := heq_all (WithLp.toLp 2 (Pi.single (0 : Fin (J + 1)) (2 * M)))
+    have h0' := heq_all (WithLp.toLp 2 (Pi.single (0 : Fin (J + 1)) (2 * M + 1)))
+    have hk0 := hkernel_single (0 : Fin (J + 1)) (R := 2 * M) le_rfl
+    have hk0' := hkernel_single (0 : Fin (J + 1)) (R := 2 * M + 1) (by linarith)
+    dsimp only [s₁, s₂] at h0 h0'
+    rw [hk0.1, hk0.2, embedU_zero, embedU_zero, zero_add] at h0
+    rw [hk0'.1, hk0'.2, embedU_zero, embedU_zero, zero_add] at h0'
     have hinv_eq : lam₁⁻¹ = lam₂⁻¹ := by
-      have hd1 : (v₁ i + (2 * M + 1) - mu₁) / lam₁ - (v₁ i + 2 * M - mu₁) / lam₁ = lam₁⁻¹ := by
+      have hd1 : (2 * M + 1 - mu₁) / lam₁ - (2 * M - mu₁) / lam₁ = lam₁⁻¹ := by
         field_simp [hlam₁_pos.ne']; ring
-      have hd2 : (v₂ i + (2 * M + 1) - mu₂) / lam₂ - (v₂ i + 2 * M - mu₂) / lam₂ = lam₂⁻¹ := by
+      have hd2 : (2 * M + 1 - mu₂) / lam₂ - (2 * M - mu₂) / lam₂ = lam₂⁻¹ := by
         field_simp [hlam₂_pos.ne']; ring
       linarith
     have hlam_eq : lam₁ = lam₂ := inv_injective hinv_eq
     subst hlam_eq
-    rw [div_left_inj₀ hlam₁_pos.ne'] at h0_eq h2_eq
+    have hmu_eq : mu₁ = mu₂ := by
+      rw [div_left_inj₀ hlam₁_pos.ne'] at h0
+      linarith
+    subst hmu_eq
+    have hv_ne : v₁ ≠ v₂ := fun hv ↦ hne (by subst hv; rfl)
+    obtain ⟨i, hi_ne⟩ : ∃ i : Fin J, v₁ i ≠ v₂ i := by
+      by_contra! h
+      exact hv_ne (by ext i; exact h i)
+    have hi := heq_all (WithLp.toLp 2 (Pi.single i.succ (2 * M)))
+    have hki := hkernel_single i.succ (R := 2 * M) le_rfl
+    dsimp only [s₁, s₂] at hi
+    rw [hki.1, hki.2, embedU_succ, embedU_succ, div_left_inj₀ hlam₁_pos.ne'] at hi
     exact hi_ne (by linarith)
   have hpos_W : 0 < F W := by
     obtain ⟨εW, hεW⟩ := hW_nonempty
@@ -401,12 +380,6 @@ theorem strictConvexOn_reducedDroSurplus {J : ℕ} {φ : ℝ → EReal} {φStar 
       simp [measure_mono_null hu h0]
     rw [hF.support_eq_univ] at hnot
     exact hnot trivial
-  let s : EuclideanSpace ℝ (Fin (J + 1)) → ℝ :=
-    fun ε ↦ (surplusKernel (embedU J v) ε - mu) / lam
-  let s₁ : EuclideanSpace ℝ (Fin (J + 1)) → ℝ :=
-    fun ε ↦ (surplusKernel (embedU J v₁) ε - mu₁) / lam₁
-  let s₂ : EuclideanSpace ℝ (Fin (J + 1)) → ℝ :=
-    fun ε ↦ (surplusKernel (embedU J v₂) ε - mu₂) / lam₂
   have hs_le : ∀ ε, s ε ≤ θ₁ * s₁ ε + θ₂ * s₂ ε := by
     intro ε
     have hv_eq : embedU J v = a • embedU J v₁ + b • embedU J v₂ := by
@@ -423,51 +396,13 @@ theorem strictConvexOn_reducedDroSurplus {J : ℕ} {φ : ℝ → EReal} {φStar 
       ring
     linarith
   have hmono := monotone_of_smoothDual hdual
-  have hpt_le : ∀ ε, φStar (s ε) ≤ θ₁ * φStar (s₁ ε) + θ₂ * φStar (s₂ ε) := by
-    intro ε
+  have hpt_le : ∀ ε, φStar (s ε) ≤ θ₁ * φStar (s₁ ε) + θ₂ * φStar (s₂ ε) := fun ε ↦ by
     have hconv := hdual.strictConvex.convexOn.2 (Set.mem_univ (s₁ ε)) (Set.mem_univ (s₂ ε))
       hθ₁_pos.le hθ₂_pos.le hθ_sum
     simp only [smul_eq_mul] at hconv
     exact (hmono (hs_le ε)).trans hconv
-  have hpt_lt : ∀ ε ∈ W, φStar (s ε) < θ₁ * φStar (s₁ ε) + θ₂ * φStar (s₂ ε) := by
-    intro ε hW
-    have hs_ne : s₁ ε ≠ s₂ ε := by
-      rcases hW with ⟨hU, hne⟩ | ⟨hU₀, hne⟩
-      · have hH1 : surplusKernel (embedU J v₁) ε = v₁ i + ε i.succ := by
-          apply le_antisymm
-          · rw [surplusKernel_le_iff]
-            intro j
-            rcases eq_or_ne j i.succ with rfl | hj
-            · rw [embedU_succ]
-            · rw [← embedU_succ J v₁ i]; exact (hU j hj).1.le
-          · simpa [embedU_succ] using le_surplusKernel (embedU J v₁) ε i.succ
-        have hH2 : surplusKernel (embedU J v₂) ε = v₂ i + ε i.succ := by
-          apply le_antisymm
-          · rw [surplusKernel_le_iff]
-            intro j
-            rcases eq_or_ne j i.succ with rfl | hj
-            · rw [embedU_succ]
-            · rw [← embedU_succ J v₂ i]; exact (hU j hj).2.le
-          · simpa [embedU_succ] using le_surplusKernel (embedU J v₂) ε i.succ
-        dsimp [s₁, s₂]; rwa [hH1, hH2]
-      · have hH1 : surplusKernel (embedU J v₁) ε = ε 0 := by
-          apply le_antisymm
-          · rw [surplusKernel_le_iff]
-            intro j
-            rcases eq_or_ne j 0 with rfl | hj
-            · rw [embedU_zero, zero_add]
-            · rw [← zero_add (ε 0), ← embedU_zero J v₁]; exact (hU₀ j hj).1.le
-          · simpa [embedU_zero] using le_surplusKernel (embedU J v₁) ε 0
-        have hH2 : surplusKernel (embedU J v₂) ε = ε 0 := by
-          apply le_antisymm
-          · rw [surplusKernel_le_iff]
-            intro j
-            rcases eq_or_ne j 0 with rfl | hj
-            · rw [embedU_zero, zero_add]
-            · rw [← zero_add (ε 0), ← embedU_zero J v₂]; exact (hU₀ j hj).2.le
-          · simpa [embedU_zero] using le_surplusKernel (embedU J v₂) ε 0
-        dsimp [s₁, s₂]; rwa [hH1, hH2]
-    have hsc := hdual.strictConvex.2 (Set.mem_univ (s₁ ε)) (Set.mem_univ (s₂ ε)) hs_ne
+  have hpt_lt : ∀ ε ∈ W, φStar (s ε) < θ₁ * φStar (s₁ ε) + θ₂ * φStar (s₂ ε) := fun ε hW ↦ by
+    have hsc := hdual.strictConvex.2 (Set.mem_univ (s₁ ε)) (Set.mem_univ (s₂ ε)) hW
       hθ₁_pos hθ₂_pos hθ_sum
     simp only [smul_eq_mul] at hsc
     exact (hmono (hs_le ε)).trans_lt hsc
@@ -495,26 +430,53 @@ theorem strictConvexOn_reducedDroSurplus {J : ℕ} {φ : ℝ → EReal} {φStar 
         integral_const_mul, integral_const_mul]
     rw [hadd_eq]
   rw [hg_eq_int] at hg_pos
-  have hdual_lt : realDualObj φStar F ρ (embedU J v) lam mu <
-      a * realDualObj φStar F ρ (embedU J v₁) lam₁ mu₁ +
-        b * realDualObj φStar F ρ (embedU J v₂) lam₂ mu₂ := by
-    simp only [realDualObj_def]
-    change lam * ρ + mu + lam * ∫ ε, φStar (s ε) ∂F <
-      a * (lam₁ * ρ + mu₁ + lam₁ * ∫ ε, φStar (s₁ ε) ∂F) +
-        b * (lam₂ * ρ + mu₂ + lam₂ * ∫ ε, φStar (s₂ ε) ∂F)
-    have hmul_int : lam * (θ₁ * ∫ ε, φStar (s₁ ε) ∂F + θ₂ * ∫ ε, φStar (s₂ ε) ∂F) =
-        a * (lam₁ * ∫ ε, φStar (s₁ ε) ∂F) + b * (lam₂ * ∫ ε, φStar (s₂ ε) ∂F) := by
-      dsimp [θ₁, θ₂]
-      field_simp [hlam_pos.ne']
-    have hlin : lam * ρ + mu = a * (lam₁ * ρ + mu₁) + b * (lam₂ * ρ + mu₂) := by
-      dsimp [lam, mu]; ring
-    have hstrict := mul_lt_mul_of_pos_left (sub_pos.mp hg_pos) hlam_pos
-    linarith
-  have hv_le : reducedDroSurplus φ F ρ v ≤ realDualObj φStar F ρ (embedU J v) lam mu := by
+  simp only [realDualObj_def]
+  change lam * ρ + mu + lam * ∫ ε, φStar (s ε) ∂F <
+    a * (lam₁ * ρ + mu₁ + lam₁ * ∫ ε, φStar (s₁ ε) ∂F) +
+      b * (lam₂ * ρ + mu₂ + lam₂ * ∫ ε, φStar (s₂ ε) ∂F)
+  have hmul_int : lam * (θ₁ * ∫ ε, φStar (s₁ ε) ∂F + θ₂ * ∫ ε, φStar (s₂ ε) ∂F) =
+      a * (lam₁ * ∫ ε, φStar (s₁ ε) ∂F) + b * (lam₂ * ∫ ε, φStar (s₂ ε) ∂F) := by
+    dsimp [θ₁, θ₂]
+    field_simp [hlam_pos.ne']
+  have hlin : lam * ρ + mu = a * (lam₁ * ρ + mu₁) + b * (lam₂ * ρ + mu₂) := by
+    dsimp [lam, mu]; ring
+  have hstrict := mul_lt_mul_of_pos_left (sub_pos.mp hg_pos) hlam_pos
+  linarith
+
+/-- **Lemma 4 (Sec. 4.1)**: under Assumptions 1 and 2 and interior dual
+attainment, `reducedDroSurplus φ F ρ` is strictly convex on `EuclideanSpace ℝ (Fin J)`. -/
+theorem strictConvexOn_reducedDroSurplus {J : ℕ} {φ : ℝ → EReal} {φStar : ℝ → ℝ}
+    {F : Measure (EuclideanSpace ℝ (Fin (J + 1)))} (hφ : IsPhiDivGen φ) (hF : IsRumNominal F)
+    (hdual : IsSmoothDualPhiGen φ φStar) {ρ lam₀ : ℝ} (hρ : 0 ≤ ρ) (hlam₀ : 0 ≤ lam₀)
+    (hattain : ∀ v : EuclideanSpace ℝ (Fin J), ∃ lamStar muStar : ℝ, lam₀ < lamStar ∧
+      (∀ (l m : ℝ), lam₀ < l →
+        Integrable (fun ε ↦ φStar ((surplusKernel (embedU J v) ε - m) / l)) F) ∧
+      droSurplus φ F ρ (embedU J v) =
+        (realDualObj φStar F ρ (embedU J v) lamStar muStar : EReal)) :
+    StrictConvexOn ℝ Set.univ (reducedDroSurplus φ F ρ) := by
+  refine ⟨convex_univ, fun v₁ _ v₂ _ hv_ne a b ha hb hab ↦ ?_⟩
+  let v := a • v₁ + b • v₂
+  obtain ⟨lam₁, mu₁, hlam₁, hint₁, hatt₁⟩ := hattain v₁
+  obtain ⟨lam₂, mu₂, hlam₂, hint₂, hatt₂⟩ := hattain v₂
+  have hlam_gt : lam₀ < a * lam₁ + b * lam₂ := by nlinarith
+  have hlam_pos : 0 < a * lam₁ + b * lam₂ := lt_of_le_of_lt hlam₀ hlam_gt
+  have hne : (v₁, lam₁, mu₁) ≠ (v₂, lam₂, mu₂) := fun h ↦
+    hv_ne (congrArg Prod.fst h)
+  have hdual_lt := realDualObj_embedU_strict_combo hF hdual ρ hlam₀ hlam₁ hlam₂ hne
+    hint₁ hint₂ ha hb hab
+  have hint_s :
+      Integrable (fun ε ↦
+        φStar ((surplusKernel (embedU J v) ε - (a * mu₁ + b * mu₂)) / (a * lam₁ + b * lam₂))) F :=
+    integrable_phiStar_surplus_of_shift hF hdual hlam₀ hlam_gt (a * mu₁ + b * mu₂)
+      (embedU J v₁) (embedU J v) hint₁
+  have hv_le :
+      reducedDroSurplus φ F ρ v ≤
+        realDualObj φStar F ρ (embedU J v) (a * lam₁ + b * lam₂) (a * mu₁ + b * mu₂) := by
     have hle : droSurplus φ F ρ (embedU J v) ≤
-        (realDualObj φStar F ρ (embedU J v) lam mu : EReal) :=
-      (droSurplus_le_dualObj hφ hF hρ (embedU J v) hlam_pos.le mu).trans_eq
-        (dualObj_eq_coe_realDualObj hφ hF hdual.conj_eq ρ (embedU J v) hlam_pos mu hint_s)
+        (realDualObj φStar F ρ (embedU J v) (a * lam₁ + b * lam₂) (a * mu₁ + b * mu₂) : EReal) :=
+      (droSurplus_le_dualObj hφ hF hρ (embedU J v) hlam_pos.le (a * mu₁ + b * mu₂)).trans_eq
+        (dualObj_eq_coe_realDualObj hφ hF hdual.conj_eq ρ (embedU J v) hlam_pos
+          (a * mu₁ + b * mu₂) hint_s)
     rw [droSurplus_embedU_eq_coe hφ hF ρ (ne_top_of_le_ne_top (EReal.coe_ne_top _) hle),
       EReal.coe_le_coe_iff] at hle
     exact hle
@@ -611,7 +573,7 @@ private lemma reducedDroConj_bounds_on_reducedSimplex {J : ℕ} {φ : ℝ → ER
     dsimp [M₀] at hsum_ge ⊢
     linarith
 
-/-- **Theorem 2 (effective domain, `\label{Robust_W_conjugate}`)**: the effective domain of
+/-- **Theorem 2 (effective domain, Sec. 4.1)**: the effective domain of
 `reducedDroConj φ F ρ` coincides with the reduced probability simplex `reducedSimplex J`. -/
 theorem effectiveDomain_reducedDroConj_eq_reducedSimplex {J : ℕ} {φ : ℝ → EReal}
     {F : Measure (EuclideanSpace ℝ (Fin (J + 1)))} (hφ : IsPhiDivGen φ) (hF : IsRumNominal F)
@@ -1114,7 +1076,7 @@ private lemma lowerSemicontinuousOn_reducedDroConj_toReal {J : ℕ} {φ : ℝ �
   rw [← EReal.coe_lt_coe_iff, EReal.coe_toReal htop_q hbot_q]
   exact hq
 
-/-- **Theorem 2 (continuity on domain, `\label{Robust_W_conjugate}`)**: the real representative
+/-- **Theorem 2 (continuity on domain, Sec. 4.1)**: the real representative
 `p ↦ ((reducedDroConj φ F ρ p).toReal)` is continuous on `reducedSimplex J`. -/
 theorem continuousOn_reducedDroConj {J : ℕ} {φ : ℝ → EReal}
     {F : Measure (EuclideanSpace ℝ (Fin (J + 1)))} (hφ : IsPhiDivGen φ) (hF : IsRumNominal F)
@@ -1143,7 +1105,7 @@ theorem range_gradient_reducedDroSurplus_eq_interior {J : ℕ} {φ : ℝ → ERe
   rw [hsc.range_gradient_eq_interior_effectiveDomain hdiff,
     ← reducedDroConj_def, effectiveDomain_reducedDroConj_eq_reducedSimplex hφ hF ρ hfin]
 
-/-- **Theorem 2 ($C^1$ smoothness on interior, `\label{Robust_W_conjugate}`)**: the real
+/-- **Theorem 2 ($C^1$ smoothness on interior, Sec. 4.1)**: the real
 representative `p ↦ ((reducedDroConj φ F ρ p).toReal)` is continuously differentiable (`C^1`) on
 `interior (reducedSimplex J)`. -/
 theorem contDiffOn_one_reducedDroConj_interior {J : ℕ} {φ : ℝ → EReal} {φStar : ℝ → ℝ}
@@ -1168,7 +1130,7 @@ section RobustFenchel
 
 /-- The joint convex optimization objective
 `Ψ_{(0, v)}(λ, μ) - ⟪v, p⟫ = λ ρ + μ + λ E_F[φ*((H((0, v), ε) - μ)/λ)] - ⟪v, p⟫`
-appearing in Theorem 3 (`\label{Demand_Inversion_equivalence}`). -/
+appearing in Theorem 3 (Sec. 4.1, Eq. (29)). -/
 def jointInversionObj {J : ℕ} (φStar : ℝ → ℝ)
     (F : Measure (EuclideanSpace ℝ (Fin (J + 1)))) (ρ : ℝ)
     (p v : EuclideanSpace ℝ (Fin J)) (lam mu : ℝ) : ℝ :=
@@ -1189,7 +1151,29 @@ theorem jointInversionObj_apply {J : ℕ} (φStar : ℝ → ℝ)
     jointInversionObj φStar F ρ p v lam mu =
       realDualObj φStar F ρ (embedU J v) lam mu - ⟪v, p⟫_ℝ := by rfl
 
-/-- **Theorem 3 `(i) ↔ (ii)` (`\label{Robust_Fenchel}`, `\label{Fenchel1}`)**: for any interior
+/-- **Theorem 3 (Sec. 4.1, Eq. (29), joint strict convexity)**:
+`jointInversionObj φStar F ρ p` is jointly strictly convex in the 3-tuple `(v, lam, mu)` on
+`Set.univ ×ˢ {lam | lam₀ < lam} ×ˢ Set.univ`. -/
+theorem strictConvexOn_jointInversionObj {J : ℕ} {φ : ℝ → EReal} {φStar : ℝ → ℝ}
+    {F : Measure (EuclideanSpace ℝ (Fin (J + 1)))} (hF : IsRumNominal F)
+    (hdual : IsSmoothDualPhiGen φ φStar) (ρ : ℝ) {lam₀ : ℝ} (hlam₀ : 0 ≤ lam₀)
+    (hint : ∀ (v : EuclideanSpace ℝ (Fin J)) (l m : ℝ), lam₀ < l →
+      Integrable (fun ε ↦ φStar ((surplusKernel (embedU J v) ε - m) / l)) F)
+    (p : EuclideanSpace ℝ (Fin J)) :
+    StrictConvexOn ℝ
+      ((Set.univ : Set (EuclideanSpace ℝ (Fin J))) ×ˢ
+        ({ l : ℝ | lam₀ < l } ×ˢ (Set.univ : Set ℝ)))
+      (fun y : EuclideanSpace ℝ (Fin J) × ℝ × ℝ ↦
+        jointInversionObj φStar F ρ p y.1 y.2.1 y.2.2) := by
+  refine ⟨convex_univ.prod ((convex_Ioi lam₀).prod convex_univ), ?_⟩
+  rintro ⟨v₁, lam₁, mu₁⟩ ⟨_, hlam₁, _⟩ ⟨v₂, lam₂, mu₂⟩ ⟨_, hlam₂, _⟩ hne a b ha hb hab
+  have hdual_lt := realDualObj_embedU_strict_combo hF hdual ρ hlam₀ hlam₁ hlam₂ hne
+    (hint v₁) (hint v₂) ha hb hab
+  simp only [jointInversionObj_apply, Prod.smul_mk, Prod.mk_add_mk, smul_eq_mul,
+    inner_add_left, real_inner_smul_left]
+  linarith
+
+/-- **Theorem 3 `(i) ↔ (ii)` (Sec. 4.1, Eqs. (27)–(28))**: for any interior
 choice probability vector `p ∈ interior (reducedSimplex J)`, the gradient optimality conditions
 `∇ W^{DRO}(0, v) = p` and `∇ (W^{DRO})*(p) = v` are equivalent. -/
 theorem fenchel_gradient_inversion_iff {J : ℕ} {φ : ℝ → EReal} {φStar : ℝ → ℝ}
@@ -1357,10 +1341,10 @@ theorem isMinOn_jointInversionObj_iff {J : ℕ} {φ : ℝ → EReal} {φStar : �
     exact neg_reducedDroConj_le_jointInversionObj hφ hF hdual hρ hlam₀ hfin hint_all
       hp_simp w hl m
 
-/-- **Theorem 3 (`(iii)` existence, uniqueness, and optimal value,
-`\label{Demand_Inversion_equivalence}`)**: for any `p ∈ interior (reducedSimplex J)`, there
-exists a unique minimizer `(vStar, lamStar, muStar)` of `jointInversionObj φStar F ρ p` on
-`Set.univ ×ˢ {lam | lam₀ < lam} ×ˢ Set.univ`, attaining `-(reducedDroConj φ F ρ p).toReal`. -/
+/-- **Theorem 3 `(iii)` (existence, uniqueness, and optimal value, Sec. 4.1, Eq. (29))**: for any
+`p ∈ interior (reducedSimplex J)`, there exists a unique minimizer `(vStar, lamStar, muStar)` of
+`jointInversionObj φStar F ρ p` on `Set.univ ×ˢ {lam | lam₀ < lam} ×ˢ Set.univ`, attaining
+`-(reducedDroConj φ F ρ p).toReal`. -/
 theorem existsUnique_minimizer_jointInversionObj {J : ℕ} {φ : ℝ → EReal} {φStar : ℝ → ℝ}
     {F : Measure (EuclideanSpace ℝ (Fin (J + 1)))} (hφ : IsPhiDivGen φ) (hF : IsRumNominal F)
     (hdual : IsSmoothDualPhiGen φ φStar) {ρ lam₀ : ℝ} (hρ : 0 ≤ ρ) (hlam₀ : 0 ≤ lam₀)
@@ -1423,14 +1407,13 @@ theorem existsUnique_minimizer_jointInversionObj {J : ℕ} {φ : ℝ → EReal} 
   cases hlm_eq
   rfl
 
-/-- **Theorem 3 (`\label{Robust_Fenchel}`, `\label{Fenchel1}`,
-`\label{Demand_Inversion_equivalence}`)**: complete three-way equivalence for nonparametric
+/-- **Theorem 3 (Sec. 4.1, Eqs. (27)–(29))**: complete three-way equivalence for nonparametric
 demand inversion at an interior choice probability vector `p ∈ interior (reducedSimplex J)`:
 1. `(i) ↔ (ii)`: `gradient (reducedDroSurplus φ F ρ) v = p` if and only if
    `gradient (fun q ↦ (reducedDroConj φ F ρ q).toReal) p = v`.
-2. `(iii)`: there exists a unique minimizer `(vStar, lamStar, muStar)` of
-   `jointInversionObj φStar F ρ p` on `Set.univ ×ˢ {lam | lam₀ < lam} ×ˢ Set.univ`, attaining
-   `-(reducedDroConj φ F ρ p).toReal`, with
+2. `(iii)`: `jointInversionObj φStar F ρ p` is jointly strictly convex on
+   `Set.univ ×ˢ {lam | lam₀ < lam} ×ˢ Set.univ`, and there exists a unique minimizer
+   `(vStar, lamStar, muStar)` attaining `-(reducedDroConj φ F ρ p).toReal`, with
    `vStar = gradient (fun q ↦ (reducedDroConj φ F ρ q).toReal) p` and
    `gradient (reducedDroSurplus φ F ρ) vStar = p`. -/
 theorem robust_fenchel_equivalence {J : ℕ} {φ : ℝ → EReal} {φStar : ℝ → ℝ}
@@ -1445,6 +1428,11 @@ theorem robust_fenchel_equivalence {J : ℕ} {φ : ℝ → EReal} {φStar : ℝ 
     (∀ v : EuclideanSpace ℝ (Fin J),
       gradient (reducedDroSurplus φ F ρ) v = p ↔
         gradient (fun q ↦ (reducedDroConj φ F ρ q).toReal) p = v) ∧
+    StrictConvexOn ℝ
+      ((Set.univ : Set (EuclideanSpace ℝ (Fin J))) ×ˢ
+        ({ l : ℝ | lam₀ < l } ×ˢ (Set.univ : Set ℝ)))
+      (fun y : EuclideanSpace ℝ (Fin J) × ℝ × ℝ ↦
+        jointInversionObj φStar F ρ p y.1 y.2.1 y.2.2) ∧
     (∃! x : EuclideanSpace ℝ (Fin J) × ℝ × ℝ,
       x ∈ (Set.univ : Set (EuclideanSpace ℝ (Fin J))) ×ˢ
         ({ l : ℝ | lam₀ < l } ×ˢ (Set.univ : Set ℝ)) ∧
@@ -1456,7 +1444,11 @@ theorem robust_fenchel_equivalence {J : ℕ} {φ : ℝ → EReal} {φStar : ℝ 
       jointInversionObj φStar F ρ p x.1 x.2.1 x.2.2 = -(reducedDroConj φ F ρ p).toReal ∧
       gradient (reducedDroSurplus φ F ρ) x.1 = p ∧
       gradient (fun q ↦ (reducedDroConj φ F ρ q).toReal) p = x.1) := by
-  refine ⟨fun v ↦ fenchel_gradient_inversion_iff hφ hF hdual hρ hlam₀ hattain hp v, ?_⟩
+  have hint_all : ∀ (v : EuclideanSpace ℝ (Fin J)) (l m : ℝ), lam₀ < l →
+      Integrable (fun ε ↦ φStar ((surplusKernel (embedU J v) ε - m) / l)) F := fun v l m hl ↦
+    (hattain v).choose_spec.choose_spec.2.1 l m hl
+  refine ⟨fun v ↦ fenchel_gradient_inversion_iff hφ hF hdual hρ hlam₀ hattain hp v,
+    strictConvexOn_jointInversionObj hF hdual ρ hlam₀ hint_all p, ?_⟩
   obtain ⟨x, ⟨hx_mem, hx_min, hx_val⟩, hx_uniq⟩ :=
     existsUnique_minimizer_jointInversionObj hφ hF hdual hρ hlam₀ hattain hp
   have hx_grad :=
@@ -1468,6 +1460,8 @@ theorem robust_fenchel_equivalence {J : ℕ} {φ : ℝ → EReal} {φStar : ℝ 
   exact hx_uniq y ⟨hy_mem, hy_min, hy_val⟩
 
 end RobustFenchel
+
+attribute [nolint defsWithUnderscore] reducedDroSurplus reducedDroConj jointInversionObj
 
 end Papers.arxiv_2303_05888
 

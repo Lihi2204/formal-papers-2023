@@ -69,6 +69,7 @@ section DDPGMapping
 
 /-- Three-dimensional DDPG state vector `[γ₁, γ₂, pRx]` for the first objective (maximizing
 received power of the desired user). -/
+@[nolint defsWithUnderscore]
 def ddpgStateObj1 (γ₁ γ₂ pRx : ℝ) : Fin 3 → ℝ :=
   ![γ₁, γ₂, pRx]
 
@@ -97,6 +98,7 @@ theorem ddpgStateObj1_two (γ₁ γ₂ pRx : ℝ) : ddpgStateObj1 γ₁ γ₂ pR
 
 /-- Three-dimensional DDPG state vector `[γ₁, γ₂, rSum]` for the second objective (maximizing
 multi-user sum rate). -/
+@[nolint defsWithUnderscore]
 def ddpgStateObj2 (γ₁ γ₂ rSum : ℝ) : Fin 3 → ℝ :=
   ![γ₁, γ₂, rSum]
 
@@ -145,6 +147,7 @@ theorem ddpgStateObj2_nonneg_of_powers {P : Fin 2 → ℝ} (hP : ∀ i : Fin 2, 
 
 /-- DDPG exploration action `a = μ + noise` combining deterministic actor output `μ` with
 Ornstein–Uhlenbeck exploration noise across the `M + N` IRS phase shifts. -/
+@[nolint defsWithUnderscore]
 def ddpgActionStep {M N : ℕ} (μ : Fin M ⊕ Fin N → ℝ) (noise : Fin M ⊕ Fin N → ℝ) :
     Fin M ⊕ Fin N → ℝ :=
   fun i ↦ μ i + noise i
@@ -162,6 +165,7 @@ theorem ddpgActionStep_apply {M N : ℕ} (μ noise : Fin M ⊕ Fin N → ℝ)
   rfl
 
 /-- Diagonal IRS phase-shift matrices `(Φ_M, Φ_N)` reshaped from a DDPG phase action vector. -/
+@[nolint defsWithUnderscore]
 def ddpgPhaseMatrices {M N : ℕ} (action : Fin M ⊕ Fin N → ℝ) :
     Matrix (Fin M) (Fin M) ℂ × Matrix (Fin N) (Fin N) ℂ :=
   (phaseShiftMatrix (fun m ↦ action (.inl m)), phaseShiftMatrix (fun n ↦ action (.inr n)))
@@ -206,6 +210,7 @@ theorem ddpgPhaseMatrices_snd_diag_unitModulus {M N : ℕ} (action : Fin M ⊕ F
 
 /-- Bellman target `r + γ * qNext` for immediate reward `r`, discount factor `gamma`, and
 target critic value `qNext`. -/
+@[nolint defsWithUnderscore]
 def ddpgBellmanTarget (r gamma qNext : ℝ) : ℝ :=
   r + gamma * qNext
 
@@ -224,6 +229,7 @@ theorem ddpgBellmanTarget_nonneg {r gamma qNext : ℝ}
 
 /-- Mean-squared-error critic loss `(∑ i, (qTarget i - qPred i) ^ 2) / B` over a mini-batch of
 size `B`. -/
+@[nolint defsWithUnderscore]
 def ddpgCriticLoss {B : ℕ} (qTarget qPred : Fin B → ℝ) : ℝ :=
   (∑ i : Fin B, (qTarget i - qPred i) ^ 2) / B
 
@@ -257,6 +263,7 @@ theorem ddpgCriticLoss_eq_zero_iff {B : ℕ} (hB : 0 < B) (qTarget qPred : Fin B
 
 /-- Sampled DDPG policy gradient over a mini-batch of states `s : Fin B → S`, given critic `Q`
 and actor `μ` at actor parameter `θ`. -/
+@[nolint defsWithUnderscore]
 def ddpgSampledPolicyGradient {S A Θ : Type*}
     [NormedAddCommGroup A] [NormedSpace ℝ A] [NormedAddCommGroup Θ] [NormedSpace ℝ Θ]
     {B : ℕ} (Q : S → A → ℝ) (μ : S → Θ → A) (s : Fin B → S) (θ : Θ) : Θ →L[ℝ] ℝ :=
@@ -299,6 +306,7 @@ theorem ddpgSampledPolicyGradient_eq_fderiv_avg {S A Θ : Type*}
 
 /-- Polyak (soft) target-network parameter update `τ • θ + (1 - τ) • θ'` interpolating online
 parameters `θ` and target parameters `θ'`. -/
+@[nolint defsWithUnderscore]
 def softTargetUpdate {V : Type*} [AddCommGroup V] [Module ℝ V]
     (τ : ℝ) (θ θ' : V) : V :=
   τ • θ + (1 - τ) • θ'
@@ -372,6 +380,7 @@ section ComplexityAnalysis
 
 /-- Forward-pass layer multiplication complexity `S * Ui + n * Ui * Uj + Uj * A` of an actor
 multi-layer perceptron before the output action selection step. -/
+@[nolint defsWithUnderscore]
 def drlHiddenPlusLayersComplexity (S Ui n Uj A : ℕ) : ℕ :=
   S * Ui + n * Ui * Uj + Uj * A
 
@@ -382,6 +391,7 @@ theorem drlHiddenPlusLayersComplexity_def (S Ui n Uj A : ℕ) :
 
 /-- Total DRL actor forward-pass complexity `S * Ui + n * Ui * Uj + Uj * A + A` including linear
 output action selection. -/
+@[nolint defsWithUnderscore]
 def drlComplexity (S Ui n Uj A : ℕ) : ℕ :=
   S * Ui + n * Ui * Uj + Uj * A + A
 
@@ -403,6 +413,7 @@ theorem drlHiddenPlusLayersComplexity_le_drlComplexity (S Ui n Uj A : ℕ) :
 
 /-- SVD pseudo-inverse complexity `(M * N) ^ 2 * (M + N)` for the `(M * N) × (M + N)` phase
 linear system. -/
+@[nolint defsWithUnderscore]
 def pseudoInverseComplexity (M N : ℕ) : ℕ :=
   (M * N) ^ 2 * (M + N)
 
@@ -413,6 +424,7 @@ theorem pseudoInverseComplexity_def (M N : ℕ) :
 
 /-- Block-solution SVD complexity `((M : ℝ) * N / Nblk ^ 2) ^ 2 * (((M : ℝ) + N) / Nblk)` with
 block factor `Nblk`. -/
+@[nolint defsWithUnderscore]
 def blockSolutionComplexity (M N Nblk : ℕ) : ℝ :=
   ((M : ℝ) * (N : ℝ) / (Nblk : ℝ) ^ 2) ^ 2 * (((M : ℝ) + (N : ℝ)) / (Nblk : ℝ))
 
@@ -459,6 +471,7 @@ theorem blockSolutionComplexity_of_dvd {M N Nblk : ℕ} (hblk : 1 ≤ Nblk)
 
 /-- Discretized exhaustive-search complexity `K * (Ξ + 1) ^ (M + N)` for `K` users and `Ξ`
 phase quantization intervals. -/
+@[nolint defsWithUnderscore]
 def exhaustiveSearchComplexity (K Ξ M N : ℕ) : ℕ :=
   K * (Ξ + 1) ^ (M + N)
 

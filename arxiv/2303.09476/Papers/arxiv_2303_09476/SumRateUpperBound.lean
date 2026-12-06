@@ -47,8 +47,9 @@ complex witness. All proofs use only the standard Lean axioms.
 ## Source correspondence
 
 * `main.tex` (`arXiv:2303.09476v1`):
-  Section IV (`main.tex:692-710`, `\eqref{eq:SumRate}`, `\eqref{eq:max_SumRate}`),
-  Section IV-A (`main.tex:720-746`, `\eqref{eq:SNR-Upperbound}`, `\eqref{eq:SumRate-Upperbound}`).
+  Section IV (`main.tex:692-710`, sum rate $R_{\mathrm{sum}}$ and sum-rate maximization),
+  Section IV-A (`main.tex:720-746`, upper-bound $\mathrm{SINR}$ $\gamma_k^U$ and upper-bound sum
+  rate $R_{\mathrm{sum}}^U$).
 -/
 
 public section
@@ -65,6 +66,7 @@ section CascadedChannelBound
 
 /-- Entrywise-modulus cascaded channel scalar
 `(Matrix.entrywiseAbs hrᴴ * Matrix.entrywiseAbs Hᴴ * Matrix.entrywiseAbs htᴴ) 0 0`. -/
+@[nolint defsWithUnderscore]
 def cascadedChannelUpperScalar {M N : ℕ}
     (hr : Matrix (Fin N) (Fin 1) ℂ) (H : Matrix (Fin M) (Fin N) ℂ)
     (ht : Matrix (Fin 1) (Fin M) ℂ) : ℝ :=
@@ -131,6 +133,7 @@ private theorem norm_exp_neg_I_mul_ofReal (θ : ℝ) :
 
 /-- Interference-free upper-bound received power
 `(Real.sqrt L * cascadedChannelUpperScalar hr H ht) ^ 2 * Pt`. -/
+@[nolint defsWithUnderscore]
 def upperBoundPower {M N : ℕ} (L Pt : ℝ)
     (hr : Matrix (Fin N) (Fin 1) ℂ) (H : Matrix (Fin M) (Fin N) ℂ)
     (ht : Matrix (Fin 1) (Fin M) ℂ) : ℝ :=
@@ -154,6 +157,7 @@ theorem upperBoundPower_nonneg {M N : ℕ} {L Pt : ℝ}
 
 /-- Interference-free upper-bound signal-to-interference-plus-noise ratio
 `upperBoundPower L Pt hr H ht / σsq`. -/
+@[nolint defsWithUnderscore]
 def upperBoundSINR {M N : ℕ} (L Pt σsq : ℝ)
     (hr : Matrix (Fin N) (Fin 1) ℂ) (H : Matrix (Fin M) (Fin N) ℂ)
     (ht : Matrix (Fin 1) (Fin M) ℂ) : ℝ :=
@@ -175,6 +179,7 @@ theorem upperBoundSINR_nonneg {M N : ℕ} {L Pt σsq : ℝ}
   exact div_nonneg (upperBoundPower_nonneg hr H ht hPt) hσ.le
 
 /-- Interference-free upper bound on the achievable sum rate across all `K` users. -/
+@[nolint defsWithUnderscore]
 def upperBoundSumRate {K M N : ℕ} (L : Fin K → ℝ) (Pt σsq : ℝ)
     (hr : Matrix (Fin N) (Fin 1) ℂ) (H : Matrix (Fin M) (Fin N) ℂ)
     (ht : Fin K → Matrix (Fin 1) (Fin M) ℂ) : ℝ :=

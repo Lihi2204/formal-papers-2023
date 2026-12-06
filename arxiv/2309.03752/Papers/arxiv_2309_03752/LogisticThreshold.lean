@@ -54,6 +54,10 @@ programming value factors for the marked point process decision models of van Li
 
 ## Formalization Notes
 
+* In Theorem 1 (`mdp-arxiv.tex`, lines 359–360) and Eq. (7) (lines 388–392), the `n = 0`
+  quotient in $d^*_\alpha$ is indeterminate $0/0$ while Eq. (7) sets the `n = 0` term to `0`;
+  `logisticThresholdTerm` explicitly sets `0 ↦ 0`, and `logisticThresholdTerm_eq_unconditional_div`
+  and `optimalFrenchThreshold_eq_iSup_div` prove exact equality with Lean's total real division.
 * In Section 3.1 (`arXiv:2309.03752v1`, lines 767–769), the displayed supremum for
   $\tilde s(x, m)$ omits the birth-intensity factor $\beta$ from the penalty term
   $\alpha K \beta |b(x, K) \cap W|$ of $\tilde s_n(x, m)$ (lines 624–630 and 728–730).
@@ -63,13 +67,14 @@ programming value factors for the marked point process decision models of van Li
   `tildeFactorPrintedNoBeta`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2309_03752
 
 /-! ### 1. Verhulst–Quetelet logistic growth -/
 
 /-- The $n$-step Verhulst–Quetelet logistic growth curve on $[0, K]$, sending $0 \mapsto 0$. -/
+@[expose]
 noncomputable def logisticGrowth (K lam : ℝ) (n : ℕ) (m : ℝ) : ℝ :=
   if m = 0 then 0 else K / (1 + (K / m - 1) * Real.exp (-lam * (n : ℝ)))
 
@@ -205,6 +210,7 @@ theorem tendsto_logisticGrowth_atTop (K : ℝ) {lam : ℝ} (hlam : 0 < lam) {m :
   rwa [div_one] at hdiv
 
 /-- Bundled one-step Verhulst–Quetelet logistic growth map on `Set.Icc (0 : ℝ) K` for `0 ≤ lam`. -/
+@[expose]
 noncomputable def logisticMarkMap (K : ℝ) (hK : 0 < K) (lam : ℝ) (hlam : 0 ≤ lam)
     (m : Set.Icc (0 : ℝ) K) : Set.Icc (0 : ℝ) K :=
   ⟨logisticGrowth K lam 1 m.1,
@@ -237,6 +243,7 @@ theorem le_coe_logisticMarkMap (K : ℝ) (hK : 0 < K) (lam : ℝ) (hlam : 0 ≤ 
 /-! ### 2. French thinning thresholds $d_n$ and $d^*_\alpha$ -/
 
 /-- Step-$n$ French thinning threshold ratio $\theta_n$, guarded to $0$ at $n = 0$. -/
+@[expose]
 noncomputable def logisticThresholdTerm (K α pd lam : ℝ) (n : ℕ) : ℝ :=
   if n = 0 then 0
   else (K / (1 - Real.exp (-(n : ℝ) * lam))) *
@@ -265,6 +272,7 @@ theorem logisticThresholdTerm_eq_unconditional_div (K α pd lam : ℝ) (n : ℕ)
   by_cases hn : n = 0 <;> [simp [hn]; exact logisticThresholdTerm_of_ne_zero K α pd lam hn]
 
 /-- Finite-horizon French thinning threshold $d_n = \max_{0 \le k < \max(n, 1)} \theta_k$. -/
+@[expose]
 noncomputable def finiteFrenchThreshold (K α pd lam : ℝ) (n : ℕ) : ℝ :=
   (Finset.range (max n 1)).sup' (by simp) (logisticThresholdTerm K α pd lam)
 
@@ -281,11 +289,20 @@ theorem finiteFrenchThreshold_one (K α pd lam : ℝ) :
     finiteFrenchThreshold K α pd lam 1 = 0 := by simp [finiteFrenchThreshold]
 
 /-- Infinite-horizon optimal French thinning threshold $d^*_\alpha = \sup_{n \ge 0} \theta_n$. -/
+@[expose]
 noncomputable def optimalFrenchThreshold (K α pd lam : ℝ) : ℝ :=
   ⨆ n : ℕ, logisticThresholdTerm K α pd lam n
 
 theorem optimalFrenchThreshold_def (K α pd lam : ℝ) :
     optimalFrenchThreshold K α pd lam = ⨆ n : ℕ, logisticThresholdTerm K α pd lam n := rfl
+
+/-- Unconditional real-division form of `optimalFrenchThreshold` matching Theorem 1
+(`mdp-arxiv.tex:359–360`), using Lean total real division `x / 0 = 0` at `n = 0`. -/
+theorem optimalFrenchThreshold_eq_iSup_div (K α pd lam : ℝ) :
+    optimalFrenchThreshold K α pd lam =
+      ⨆ n : ℕ, (K / (1 - Real.exp (-(n : ℝ) * lam))) *
+        (α ^ n * (1 - pd) ^ n - Real.exp (-(n : ℝ) * lam)) := by
+  simp_rw [optimalFrenchThreshold_def, logisticThresholdTerm_eq_unconditional_div]
 
 private lemma one_sub_exp_neg_mul_pos {lam : ℝ} (hlam : 0 < lam) {k : ℕ} (hk : 1 ≤ k) :
     0 < 1 - Real.exp (-(k : ℝ) * lam) := by
@@ -438,6 +455,7 @@ theorem pow_mul_logisticGrowth_le_iff_logisticThresholdTerm_le {K lam m : ℝ} (
 /-! ### 3. Single-point factors $s_k(m)$ and $s(m)$ & unimodal first-crossing identity -/
 
 /-- Finite-horizon single-point reward factor $s_k(m)$ ($0$ at $k = 0$). -/
+@[expose]
 noncomputable def finitePointFactor (K α pd lam : ℝ) (k : ℕ) (m : ℝ) : ℝ :=
   if hk : k = 0 then 0
   else (Finset.range k).sup' (Finset.nonempty_range_iff.mpr hk)
@@ -463,6 +481,7 @@ theorem finitePointFactor_zero_mark (K α pd lam : ℝ) (k : ℕ) :
   by_cases hk : k = 0 <;> simp [finitePointFactor, hk]
 
 /-- Infinite-horizon single-point reward factor $s(m)$. -/
+@[expose]
 noncomputable def optimalPointFactor (K α pd lam : ℝ) (m : ℝ) : ℝ :=
   ⨆ n : ℕ, α ^ n * (1 - pd) ^ n * logisticGrowth K lam n m
 
@@ -849,6 +868,7 @@ theorem tsum_firstCrossing_eq_optimalPointFactor {K α pd lam : ℝ} (hK : 0 < K
 /-! ### 4. General growth factors and discrepancy witness -/
 
 /-- Finite-horizon general-growth upper-bound factor $\hat s_n(m)$ ($0$ at $n = 0$). -/
+@[expose]
 noncomputable def hatFactorStep (α pd : ℝ) (g : ℝ → ℝ) (n : ℕ) (m : ℝ) : ℝ :=
   if hn : n = 0 then 0
   else (Finset.range n).sup' (Finset.nonempty_range_iff.mpr hn)
@@ -869,6 +889,7 @@ theorem hatFactorStep_one (α pd : ℝ) (g : ℝ → ℝ) (m : ℝ) :
     hatFactorStep α pd g 1 m = m := by simp [hatFactorStep]
 
 /-- Infinite-horizon general-growth upper-bound factor $\hat s(m)$. -/
+@[expose]
 noncomputable def hatFactor (α pd : ℝ) (g : ℝ → ℝ) (m : ℝ) : ℝ :=
   ⨆ n : ℕ, α ^ n * (1 - pd) ^ n * g^[n] m
 
@@ -877,6 +898,7 @@ theorem hatFactor_def (α pd : ℝ) (g : ℝ → ℝ) (m : ℝ) :
 
 /-- Finite-horizon hard-core lower-bound factor $\tilde s_n(x, m)$ parameterized by
 `areaCap` ($|b(x, K) \cap W|$) and birth intensity $\beta$. -/
+@[expose]
 noncomputable def tildeFactorStep (K α pd β areaCap : ℝ) (g : ℝ → ℝ) (n : ℕ) (m : ℝ) : ℝ :=
   if hn : n = 0 then 0
   else (Finset.range n).sup' (Finset.nonempty_range_iff.mpr hn)
@@ -899,6 +921,7 @@ theorem tildeFactorStep_one (K α pd β areaCap : ℝ) (g : ℝ → ℝ) (m : �
     tildeFactorStep K α pd β areaCap g 1 m = m := by simp [tildeFactorStep]
 
 /-- Infinite-horizon hard-core lower-bound factor $\tilde s(x, m)$ retaining $\beta$. -/
+@[expose]
 noncomputable def tildeFactor (K α pd β areaCap : ℝ) (g : ℝ → ℝ) (m : ℝ) : ℝ :=
   ⨆ n : ℕ, (α ^ n * (1 - pd) ^ n * g^[n] m -
     α * K * β * areaCap * ∑ i ∈ Finset.range n, α ^ i * (1 - pd) ^ i)
@@ -910,6 +933,7 @@ theorem tildeFactor_def (K α pd β areaCap : ℝ) (g : ℝ → ℝ) (m : ℝ) :
 
 /-- Variant of `tildeFactor` omitting the birth-intensity factor $\beta$ in the ball-area
 penalty. -/
+@[expose]
 noncomputable def tildeFactorPrintedNoBeta (K α pd areaCap : ℝ) (g : ℝ → ℝ) (m : ℝ) : ℝ :=
   ⨆ n : ℕ, (α ^ n * (1 - pd) ^ n * g^[n] m -
     α * K * areaCap * ∑ i ∈ Finset.range n, α ^ i * (1 - pd) ^ i)

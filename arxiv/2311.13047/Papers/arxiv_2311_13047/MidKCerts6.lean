@@ -1,0 +1,1004 @@
+module
+
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Herbert Batte, Florian Luca, "On the
+   Largest Prime factor of the k-generalized Lucas numbers", arXiv:2311.13047,
+   https://arxiv.org/abs/2311.13047. Original paper copyright (c) 2023 the author(s), licensed
+   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
+   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
+   statements and proofs translated and formalized in Lean 4; no endorsement by the original
+   authors is implied. See README.md.
+-/
+
+public import Papers.arxiv_2311_13047.Defs
+import Mathlib.Tactic
+import Papers.arxiv_2311_13047.SmallKBatch
+import Papers.arxiv_2311_13047.SmallKCore
+
+/-!
+# Certified 5D LLL Bounds ($n \le 620$) for $209 \le k \le 238$
+
+Verifies 5-dimensional inhomogeneous LLL certificates for $209 \le k \le 238$ using
+`checkFiveDBatch` and `smallK_range_le_620_of_batch` from `SmallKBatch.lean`.
+-/
+
+public section
+
+namespace Papers.arxiv_2311_13047
+
+private def certs_209_238 : List FiveDCert := [
+  { k := 209, b := 680, Q := 698, N := 3,
+    uLo :=
+      0x20000000000000000000000000000000000000000000000000068800000 * radix256 +
+        0x200b3ffffffffffffffffe,
+    uHi :=
+      0x20000000000000000000000000000000000000000000000000068800000 * radix256 +
+        0x200b400000000000000003,
+    w0 :=
+      (((0x55ad2391 * radix256 +
+           0xa7bf05a681216c08f2b69d89698c73df4bca7395ed6edbcb7b0fd957455af346) * radix256 +
+         0x523e52515f0a6c51891dbaef4e90b88b5de6291d0dea749e9f40400dc9370fd9) : ℤ),
+    w1 :=
+      (((0x87cb33e7 * radix256 +
+           0x191147abac5b3a065113f6720f6085d699d57afef20726efdb402836b3ca95b8) * radix256 +
+         0xcc2be333ad02827f8a50a727b559f3f54897a7d8a01719808d87686abda03825) : ℤ),
+    w2 :=
+      (((0xc6ef2be8 * radix256 +
+           0x868f9ef8ae4509814e7896669f610ecc6a899eaff5f153efbb241d1464feeeed) * radix256 +
+         0xfa480b928de487c5b21a8270d2334e39f08e82ebf6297c54f7675096c9770ad0) : ℤ),
+    w3 :=
+      (((0xf0861b06 * radix256 +
+           0x2c825822e268ebf99d251f28184599b55189275dbdbfb752151a7c3a7c055983) * radix256 +
+         0x68b6e6f86f2cd67cccd165e8b79aba4795fe49bed2fc38ad31451f5af0688ec4) : ℤ),
+    w4 :=
+      (((0x55ad2391 * radix256 +
+           0xa7bf05a681216c08f2b69d89698c73df4bca7395ed6ebce4c5e452522cf3f228) * radix256 +
+         0xa930dd2b53ee02907ac371c19a08f5f9df7a1439b5baa928d7b49898ce23516e) : ℤ),
+    q :=
+      -(((0x321e1055 * radix256 +
+            0x715242052b39cdfd5e5d58e8a5d411f74e0b076904b13d63f753f9a7219733b9) * radix256 +
+          0x9e2023989b92cb5d976b551e246250ca2c394a891ce4a8a08bae543ee9c43480) : ℤ),
+    nUb := (0x6bec0c9c7b62b4c91e9775d0b3b16eae3 : ℤ) },
+  { k := 210, b := 675, Q := 693, N := 3,
+    uLo :=
+      0x800000000000000000000000000000000000000000000000000d20000 * radix256 +
+        0x2059dffffffffffffffe,
+    uHi :=
+      0x800000000000000000000000000000000000000000000000000d20000 * radix256 +
+        0x2059e000000000000003,
+    w0 :=
+      -(((0xf8bd50 * radix256 +
+            0x3efb715993eaf3d5bc825cc291fafa73b937141dd2eb9a333718f2feba97a461) * radix256 +
+          0xae8371a3f5caf4d14cff5eaa39e3fcf6bd2a918d53a143f6799f73e9615c3019) : ℤ),
+    w1 :=
+      -(((0x18a3e27 * radix256 +
+            0x6b64063aff748f64ec5386bd519d37f17a3470b30f412fcfa9a93deef9b078c3) * radix256 +
+          0xd946557d3844253c4a2ec14d24cadeb74b4ad6947a5aa53b684934990ecc9a41) : ℤ),
+    w2 :=
+      -(((0x2418e24 * radix256 +
+            0xa44e7cba44e4c5c872595a05eccd56ca4756a2b96e9a40a0db6149afee6b8494) * radix256 +
+          0x1c8753485b5113537c29e2f15766755de23752580816ee0909dd1f88241d09ed) : ℤ),
+    w3 :=
+      -(((0x2ba4cd1 * radix256 +
+            0xc21dd59070c1dcdc311bdb4f8b7c0aaf406ea76b2dbc72553c3ebbb2c788c1dc) * radix256 +
+          0x20c94fd8419295f89444ee1abc1a2415b78441e93d54446b0a85c4280055d3f9) : ℤ),
+    w4 :=
+      -(((0xf8bd50 * radix256 +
+            0x3efb715993eaf3d5bc825cc291fafa73b937141dd2eb9a065bbabae6c490c7e5) * radix256 +
+          0x8a6d13716fbbc507e662fd3d765de41e13a1c148c48fd3e6cdebdc1cd0319298) : ℤ),
+    q :=
+      (((0x9180d7 * radix256 +
+           0x2c6894e16b899b8f2fd129fabfa23d7dc0fd5c953c55b9ffbb53cbb57d545a6b) * radix256 +
+         0x70e7f82aaccaf4208f5fbfdd86ae5ed94f569ff2a781d86c7bfe4241f3508f6a) : ℤ),
+    nUb := (0x6f96c78b1729db1c547ece3d240ff9620 : ℤ) },
+  { k := 211, b := 675, Q := 693, N := 3,
+    uLo :=
+      0x40000000000000000000000000000000000000000000000000034c000 * radix256 +
+        0x4151bfffffffffffffe,
+    uHi :=
+      0x40000000000000000000000000000000000000000000000000034c000 * radix256 +
+        0x4151c00000000000003,
+    w0 :=
+      (((0x6999893 * radix256 +
+           0xca654173c0e2cad8a027a75f1eacd28c6d6f57ab691d01a244c2db31cd0c4bf1) * radix256 +
+         0xd28c5086c1c2d010545d9f9530e87e983a42af43170d323bb4bf1f9903fdcdd9) : ℤ),
+    w1 :=
+      (((0xa75f241 * radix256 +
+           0x563a187120213d221df7d8d2bd2ba6025766e44732032182d289208319afd923) * radix256 +
+         0x6027de1d9959fd9357d1b3e6b870c6d172adeb4fb65e04bc5ac3a81675eea0e3) : ℤ),
+    w2 :=
+      (((0xf531ed4 * radix256 +
+           0xb6e3e78b62bbfe2418008902e14ec91542dfbc0af4ccb1d881cff5ce0dcb21e1) * radix256 +
+         0x7d66cf400d6a339bbaabc9c7fec45a31ff7be73f0bcd491eba2b46675299116f) : ℤ),
+    w3 :=
+      (((0x12874bb0 * radix256 +
+           0x7430c43a7f33a5e1b711b354c07798971eab8f92c62a8cfc061d7d4ed35ecbee) * radix256 +
+         0xd32962593f67f2cbff642d65f9f26469a45068a3e644f4c1914386ad9cac9151) : ℤ),
+    w4 :=
+      (((0x6999893 * radix256 +
+           0xca654173c0e2cad8a027a75f1eacd28c6d6f57ab691d0109eb9cdad9bd3e49b2) * radix256 +
+         0xc7bb9922cc5774979972b3abb1017ea9d32e1355bd27b2c3a780b0d1a8fcb514) : ℤ),
+    q :=
+      -(((0x3dc59ad * radix256 +
+            0x8bd4d6fd5f3e72497dd031739e7ed375e9f78c9bc8e69c0e8d6a8d18d93961e9) * radix256 +
+          0xb3bbb3bb8d1911eb5ef05f4fc87ce48f286526a3e68b4bf4000ec0266836e193) : ℤ),
+    nUb := (0x735cb7976d1553a68aef4064ab24b0b81 : ℤ) },
+  { k := 212, b := 675, Q := 693, N := 3,
+    uLo :=
+      0x2000000000000000000000000000000000000000000000000000d4000 * radix256 +
+        0x83e0fffffffffffffe,
+    uHi :=
+      0x2000000000000000000000000000000000000000000000000000d4000 * radix256 +
+        0x83e100000000000003,
+    w0 :=
+      (((0x1432ea * radix256 +
+           0xf6f8508b92be5f06a3cbd57e75a555f3c81e1a75a1bb14e5ba3f41c17785a46b) * radix256 +
+         0x8cf98dc85a86821aba6ffa2f02730c455478e296e297487954c78eabbf78e493) : ℤ),
+    w1 :=
+      (((0x2003b5 * radix256 +
+           0xfaaf23e9114f6a82c339efe480e1e97d29cadb9b8e2a090c96c5283b79195d73) * radix256 +
+         0xe6e591952b2d7b0f292202b88640df0894239f72e2ce603b9b97f02dc3447db6) : ℤ),
+    w2 :=
+      (((0x2ee67f * radix256 +
+           0xd7e575f98d74d049bbf9531175a67e0fe144d38aa3137acc057d6eb7bbf078e4) * radix256 +
+         0x7b37f0df979abfb2e4ce45720f0628eb1b05aee272d16b0a7360ff01d71f637e) : ℤ),
+    w3 :=
+      (((0x38b49a * radix256 +
+           0x40cfb26eaf666fb456cd1690ae5e0a830dd904bfe0e0f21a10dff4d3340671d) * radix256 +
+         0x4f48287aa4a9c95beea91a2193f830095c2e4a5e43a1324e9f777431e9ff508d) : ℤ),
+    w4 :=
+      (((0x1432ea * radix256 +
+           0xf6f8508b92be5f06a3cbd57e75a555f3c81e1a75a1bb14e4d11ecbf8d6ad3add) * radix256 +
+         0x188c2aba705237d71cc3f7ca3b1094f6941992c4d5eac92275e3ae518986ff7e) : ℤ),
+    q :=
+      -(((0xbd0cb * radix256 +
+            0x3b6d35d7e910b7c1f6e1a660b3c938961acc125ec6ef4e5cb710875bd7cd75f) * radix256 +
+          0xa2d7987a17a76553be7fe68d01d8998259243d8e0506ae28a5200c98e9bef77) : ℤ),
+    nUb := (0x773e842d21af89eaaf1c6c36a648f5000 : ℤ) },
+  { k := 213, b := 680, Q := 698, N := 3,
+    uLo :=
+      0x20000000000000000000000000000000000000000000000000006a8000 * radix256 +
+        0x2147ffffffffffffffe,
+    uHi :=
+      0x20000000000000000000000000000000000000000000000000006a8000 * radix256 +
+        0x2148000000000000003,
+    w0 :=
+      -(((0x45af4322 * radix256 +
+            0xab6d8a66a764b373bce818925a0a98264a9cc1fbc68aa6fbce20794f62c388d6) * radix256 +
+          0xf2ca6a4bad5199948e6a139f77f387b6684fbf2c17856e7aa3837729963b952c) : ℤ),
+    w1 :=
+      -(((0x6e728fcb * radix256 +
+            0xc899927d7c2455e2603e59b94aed45b760a218d85dede32bb2bf38fd89188183) * radix256 +
+          0x7b04ac6330a1e1b65dc8ae2bd088feb7b3bda894bd2ebcaf1d9170aa90b0bdaa) : ℤ),
+    w2 :=
+      -(((0xa1cd7bf4 * radix256 +
+            0xde70de02d9b67f7c7a419a14deedb490bdc69a8340a65ec46faa8d090f1e7630) * radix256 +
+          0xfc379d3f9f30c9282ba9a200dc20469f2c6cd7e8c7978bd1870f9edf78060634) : ℤ),
+    w3 :=
+      -(((0xc3a12403 * radix256 +
+            0x6ad624cc823b645cd61d848d940acea7026100a6f3e21a24517002f564edc41c) * radix256 +
+          0x82cc413cab65ceabce48e91a0e7d2785cf3583cebd073b700ca58d0ee19f3e14) : ℤ),
+    w4 :=
+      -(((0x45af4322 * radix256 +
+            0xab6d8a66a764b373bce818925a0a98264a9cc1fbc68aa569abaa88189c3e167b) * radix256 +
+          0x2ca197506f6dd6e31aaf0573fff262d4ee1399c33739bdb7c9dc921752e5ea45) : ℤ),
+    q :=
+      (((0x28c34ca9 * radix256 +
+           0x1d2c0816d4bfa26ea3564126f0e2ad91160556dc9764871c4057ea16d97b1432) * radix256 +
+         0x447d362d1c132a290bf798fc6edbd090119e41811657559a380254f894f0c404) : ℤ),
+    nUb := (0x7b3cd7ec17bb0fda798ccfbe862ec3656 : ℤ) },
+  { k := 214, b := 680, Q := 698, N := 3,
+    uLo :=
+      0x10000000000000000000000000000000000000000000000000001ac000 * radix256 +
+        0x43303ffffffffffffe,
+    uHi :=
+      0x10000000000000000000000000000000000000000000000000001ac000 * radix256 +
+        0x433040000000000003,
+    w0 :=
+      -(((0x52d260c7 * radix256 +
+            0xb8b8bb84278cdb82804972ea44bfdbd9aba9f624275530c995d8ab939b00358) * radix256 +
+          0x97b8f8b080ed6ef0f7bda1ae3533edb4c015a288c4a5f60b45f3034cec8e4f95) : ℤ),
+    w1 :=
+      -(((0x8344f95f * radix256 +
+            0x9ab1dcd1adcd678d83ae59818b2b00f1b160a60b563519efac7db1af48d6a6c6) * radix256 +
+          0x78ca6452e7b598795c00f28612264e5a844ff814203e16ee88b2ea080bc51692) : ℤ),
+    w2 :=
+      -(((0xc04e65b1 * radix256 +
+            0xb7129c6691da839c3a5a6211f7153524f0a797b04a1f834194919fa1bf530798) * radix256 +
+          0xb625535dbfacbd31195c04368c9f4c0ba35069920ebe654a7859133ee760d977) : ℤ),
+    w3 :=
+      -(((0xe88299b0 * radix256 +
+            0x3cd0ce3e0bbd07f770d8f5a9cff6371f0e63d0d5bc043ed24dfed85734a5fa0) * radix256 +
+          0x3e246d5cd23501f993a8195f4a32e9305b78688794943631d7ca7b887edca002) : ℤ),
+    w4 :=
+      -(((0x52d260c7 * radix256 +
+            0xb8b8bb84278cdb82804972ea44bfdbd9aba9f624275521da03bedf026ef3da5) * radix256 +
+          0x89fc9f09d1000b05bdcaec4cddd1e948d73a8938dd157946bb4f09adbef9ea4d) : ℤ),
+    q :=
+      (((0x30729898 * radix256 +
+           0x8f2651196b5499d55ba9c252e6df033416a606a913c08c79ba9573e13b34c479) * radix256 +
+         0x91cce11f320fc705f89b48fe7252b3349e7b23f76ff5cbd9e72af30035da9a6d) : ℤ),
+    nUb := (0x7f5860b427da89a770899cdedfb4fed60 : ℤ) },
+  { k := 215, b := 680, Q := 698, N := 3,
+    uLo :=
+      0x80000000000000000000000000000000000000000000000000006b800 * radix256 +
+        0x87a27fffffffffffe,
+    uHi :=
+      0x80000000000000000000000000000000000000000000000000006b800 * radix256 +
+        0x87a28000000000003,
+    w0 :=
+      -(((0x4d1b53b9 * radix256 +
+            0x17ad34dc709f2e7b50aed5d1cef8e56d264efa30eb18cbfe9976368e1d24356b) * radix256 +
+          0x44b721f658089c41f27ead43f4b4f73b03454ba8fe2c07f0e4c351bc2c80f5b2) : ℤ),
+    w1 :=
+      -(((0x7a3617d8 * radix256 +
+            0xdab79fee34b41770c81e8b85126c384c1e104f78e957c6ea619bdc0b2b8e9ff9) * radix256 +
+          0xfa3e7ff40eb9459af431ccda0eb124ef35eb2a6de6fed12a6d4dba2a52b281cf) : ℤ),
+    w2 :=
+      -(((0xb3094c4c * radix256 +
+            0xc3f637af406af7b4bc9e583a11240379b788f1164d43ba4560f32dc94ec1566) * radix256 +
+          0xcc5d7b884390c9195ee0125f23725bcea2803fb311559ef006b2146f2804c978) : ℤ),
+    w3 :=
+      -(((0xd8774c03 * radix256 +
+            0xc298fb1ee3c93f09393b82656726a00c98b490f3702782c5fe82bbc7bd808816) * radix256 +
+          0x8adee74e1a5930a5e9499c7736038cf8aaab0c198684a034155a8b662858e1e7) : ℤ),
+    w4 :=
+      -(((0x4d1b53b9 * radix256 +
+            0x17ad34dc709f2e7b50aed5d1cef8e56d264efa30eb18cb8f5ba1edc76e83e07e) * radix256 +
+          0xcd2ddd673b2bae989e03ae6aa3b8ae2958048919d4331924947c773a0c8372e9) : ℤ),
+    q :=
+      (((0x2d1ac41f * radix256 +
+           0xc30a6b11c414e8f5776fb5b3437352def7c15547fe3f5755252a1a8a1f9ba1aa) * radix256 +
+         0x2e4fce10638c2ae8535801e0b90e10c9ddb95d7b8f54df00b9e33993e6d9e24) : ℤ),
+    nUb := (0x8391cfb0f4a74704d566c6c73861d9084 : ℤ) },
+  { k := 216, b := 680, Q := 698, N := 3,
+    uLo :=
+      0x40000000000000000000000000000000000000000000000000001b000 * radix256 +
+        0x111cbfffffffffffe,
+    uHi :=
+      0x40000000000000000000000000000000000000000000000000001b000 * radix256 +
+        0x111cc000000000003,
+    w0 :=
+      -(((0x30324f4 * radix256 +
+            0xfdaa5458b4fe2c6221ea1f1209b42edf6e43f5d40052a43ff0490acd52542280) * radix256 +
+          0xcebbe87ce34ff412555838e52fb830bdac1cf001a75bb48bb19e0223b21f40b7) : ℤ),
+    w1 :=
+      -(((0x4c63c22 * radix256 +
+            0x4d776ef50330f0708d1a16a1482e3bf1d08cce30b81bc43b5759ddcf042ef68e) * radix256 +
+          0xd859fcb6f88b1f33108b771a386164b56a25bfb0fe76744e3c41a25691079f5d) : ℤ),
+    w2 :=
+      -(((0x6fe8ab0 * radix256 +
+            0xeebe4ddfcd3da6c082d942b4115f4d877b58ddc3a68833eee295ce4ba6a9b667) * radix256 +
+          0x84ae1a39f1656a327e7cc9c048861b5d11c789afe7013257f4d2dcb0c58d46e0) : ℤ),
+    w3 :=
+      -(((0x874e03c * radix256 +
+            0x8b3d2852eb6f404e6046d4ec84455cd0d66f672204916647567c1db31f00809d) * radix256 +
+          0x7ace36b09a61e8a569a30b55f1ba0cfac9cdfbc5d87c9d558876a3c1aba5285a) : ℤ),
+    w4 :=
+      -(((0x30324f4 * radix256 +
+            0xfdaa5458b4fe2c6221ea1f1209b42edf6e43f5d40052a43dc405b1f634a94e54) * radix256 +
+          0xbc4ad496fa7cf0df118a883093c5c622d681e00cc739cad436e4bc960ec553fa) : ℤ),
+    q :=
+      (((0x1c3172d * radix256 +
+           0x4fcd1a9c4e32c40e6b2ff78f3e7a0d126248d85cb7c921cbadf14e8cca19ea2c) * radix256 +
+         0x18a9afc8bd598194fd35ba4886a82ddd5c2d407a82559069b4f303111e37e149) : ℤ),
+    nUb := (0x8e98b913e244e4e3e394b7aaaee1b0000 : ℤ) },
+  { k := 217, b := 680, Q := 698, N := 3,
+    uLo :=
+      0x200000000000000000000000000000000000000000000000000006c80 * radix256 +
+        0x228abffffffffffe,
+    uHi :=
+      0x200000000000000000000000000000000000000000000000000006c80 * radix256 +
+        0x228ac00000000003,
+    w0 :=
+      (((0x217db942 * radix256 +
+           0xf7fe0cdc39ca460aa8c03fdd73b3d84f2a390dd5fe547e4c7587139c17cd474c) * radix256 +
+         0xd149a397ea107e82236b04f0b8f2ca13cbe2e21f76a3262c8763f4bd552c3be1) : ℤ),
+    w1 :=
+      (((0x351507d0 * radix256 +
+           0x3f504b76c7516051721bbe1b219d484a47ca82c1a80da5b9ca183e341992e765) * radix256 +
+         0xf93b937637f7443568bd0fc7ab70cf415cba262627581cb43e336287f325539b) : ℤ),
+    w2 :=
+      (((0x4dc391e4 * radix256 +
+           0xca803b400b7410cbbce225736577c3b856c651314918a9883cdcae9b40a64e5) * radix256 +
+         0xbf84965c292f35c9bc94ca7b31e5179346ea66816541ce77d71b31c40c82fda6) : ℤ),
+    w3 :=
+      (((0x5e057c41 * radix256 +
+           0x1597ebbc0efcaa73495ad692817e95fd090a17ff0696744fb1774edb99e491ee) * radix256 +
+         0xa4b029cc48752c362cc3fe63cbc129efd4ef70f2883d1c9756166e4f7f663e59) : ℤ),
+    w4 :=
+      (((0x217db942 * radix256 +
+           0xf7fe0cdc39ca460aa8c03fdd73b3d84f2a390dd5fe547e406135e2564b73ae2e) * radix256 +
+         0xcf1a840e52e404c3c9dcab453dc48db6000fb7426f6edcbdbdeeafa3457ffe03) : ℤ),
+    q :=
+      -(((0x13974e8d * radix256 +
+            0x47523e9a8d871a46c95b7e3dade96ffb1d9174eba9b9318e5dfbd11f5ce75a98) * radix256 +
+          0x522061e911dcdbfbb35a914ce7edf929d1ab8b4ef558888ecc7be1faf656e771) : ℤ),
+    nUb := (0x93484dfce2051337c705544c5b3229928 : ℤ) },
+  { k := 218, b := 680, Q := 698, N := 3,
+    uLo :=
+      0x100000000000000000000000000000000000000000000000000001b40 * radix256 +
+        0x45b8bfffffffffe,
+    uHi :=
+      0x100000000000000000000000000000000000000000000000000001b40 * radix256 +
+        0x45b8c0000000003,
+    w0 :=
+      (((0x891544f3 * radix256 +
+           0x1e41128d9d5b4390d2a4465e4ffc4e4fa7717b65a6edf52285f16735c967095b) * radix256 +
+         0xa62e7259ac1da8ce90bccf6a7fc3cb0b8e7c4db57bede149efae5b1e687bd035) : ℤ),
+    w1 :=
+      (((0xd9458413 * radix256 +
+           0x8acb695dffb1420f5571e5e677a47e6b5a0ef9e1a86b900db2546680d32ff4bd) * radix256 +
+         0x62bf2f542d99b1f63f99d8e7ae973a9ad5c218e0b5c67a7f3434cc135b9d9f26) : ℤ),
+    w2 :=
+      (((0x13e4c0c4a * radix256 +
+           0x5c7f0ca7f0fa73d30d492f9f0d59c22eeb6bd447e18794e4f18f87234338f331) * radix256 +
+         0x70c30fc5051d6277380c9ccf58c70729d0cdf52891010c04c7f61b189988b060) : ℤ),
+    w3 :=
+      (((0x180d7432c * radix256 +
+           0x811cdb95b966b502bda899e49953f5248ffd6058976362ea6b5ebace29e123fd) * radix256 +
+         0xa4ba1145b67013db9542e8523afe73b8e37ec017ebb95cc4df29f314e82dab77) : ℤ),
+    w4 :=
+      (((0x891544f3 * radix256 +
+           0x1e41128d9d5b4390d2a4465e4ffc4e4fa7717b65a6edf509cd551010d60d85dc) * radix256 +
+         0x75c1978285cbfe1dcb869b29f2b45bd7416900e6ae56657b8796400bcc24d888) : ℤ),
+    q :=
+      -(((0x50303f20 * radix256 +
+            0x6c8a56d06255fe7e82cd9f8827a8301bb29d7e7c017dafbeb2c31416b6dcb2dd) * radix256 +
+          0x884519907448d5687d870e895a2973f436fda10ed25df3ee50489a8a0baf8306) : ℤ),
+    nUb := (0x9819845c91377935c442ab353a9ffbf74 : ℤ) },
+  { k := 219, b := 680, Q := 698, N := 3,
+    uLo :=
+      0x800000000000000000000000000000000000000000000000000006d8 * radix256 +
+        0x8cb97ffffffffe,
+    uHi :=
+      0x800000000000000000000000000000000000000000000000000006d8 * radix256 +
+        0x8cb98000000003,
+    w0 :=
+      (((0x53701208 * radix256 +
+           0x88d742d2841885e0c26eea7f92e8752812b4c52d8091c7b467af15e35b395507) * radix256 +
+         0xd1572a03b628a7dd319d5517a3ea91f14dec2b50f3c190b750cf861c7d588984) : ℤ),
+    w1 :=
+      (((0x843ee921 * radix256 +
+           0x4ec0dd870f29ed5eea53cb07553c91fecc341a8652ddcbe5119f7f2515efb14f) * radix256 +
+         0xcd82c13498e7357bd819393e0e9c00f9737ed99589b97a32589507a8438aae24) : ℤ),
+    w2 :=
+      (((0xc1bc8c34 * radix256 +
+           0x15871553b28df2a5e37e4b7d8cd779de99a2f0baa3a2911fb5c8daec741c4870) * radix256 +
+         0x16179199bba6fd23137ef1c6f508dd75cca679ee8679e914e6630c1f7469c118) : ℤ),
+    w3 :=
+      (((0xea3d4c84 * radix256 +
+           0x3e81b70028694053de2997d36986d02acf318b33055d8e3fff5b67ccfdbe2d62) * radix256 +
+         0xbea157462ce26104f33f45285239ac7f54f23d4b66e8d30555e4d1295f917555) : ℤ),
+    w4 :=
+      (((0x53701208 * radix256 +
+           0x88d742d2841885e0c26eea7f92e8752812b4c52d8091c7ace1ae0095f6a89882) * radix256 +
+         0xe39a876f0b99807e9f94537c37a3a95bbe0fe3a61c9397a672827cc3dd2c5d5b) : ℤ),
+    q :=
+      -(((0x30ced718 * radix256 +
+            0xc5e99ab48b11677e27e4e087c2541cd6b97f5558d24c0a8ebedb1b6cd7e094c9) * radix256 +
+          0x31d286593d3c8a5394c5eb06b95f9d9d3cd8ea73b30a28dfe7c617c7badd987a) : ℤ),
+    nUb := (0x9d0d24685b130b2efd04606a0658d5f1b : ℤ) },
+  { k := 220, b := 680, Q := 698, N := 3,
+    uLo :=
+      0x400000000000000000000000000000000000000000000000000001b8 * radix256 +
+        0x11c05ffffffffe,
+    uHi :=
+      0x400000000000000000000000000000000000000000000000000001b8 * radix256 +
+        0x11c06000000003,
+    w0 :=
+      (((0x58e33a0 * radix256 +
+           0x1ed3d7853d69afe26b0574bd1df60a1eae099b4d3700e404b409796bf121156c) * radix256 +
+         0xe598b8b016cb97aebf3b097a781a6d169c4167d907cc46f2b46b3d6b1cb59823) : ℤ),
+    w1 :=
+      (((0x8ce22e4 * radix256 +
+           0xbc3b190e693cdf4bb0d0806a14e331a457d4f0951aab5e08a778e2fd3da70734) * radix256 +
+         0xde80b718200dfc3bbbb7def8895adc8c0fa3882a7b3dd922ec534b2bc490d125) : ℤ),
+    w2 :=
+      (((0xce63fff * radix256 +
+           0xb5d2aaff674e49dbdad5b8e1e5fdf20aafd000f7fef3af24534f4db690f4bd84) * radix256 +
+         0xacd2f956ae0114b8e5bee84f3313939275914a280c126d6c198d4ae3aa2893c9) : ℤ),
+    w3 :=
+      (((0xf989ff5 * radix256 +
+           0x3fcec3ccbed3c22a3269b2830ba3cfb955f8ce476a84b601c3e1a70bc3a741d8) * radix256 +
+         0x41057a65448754cdddab160acda970aee57c438283419864541356dab97cdc22) : ℤ),
+    w4 :=
+      (((0x58e33a0 * radix256 +
+           0x1ed3d7853d69afe26b0574bd1df60a1eae099b4d3700e40473eb0c4b4e98a749) * radix256 +
+         0x7425c443b7d486c406b31ce5f7283ebdae0144c0030d6f42a6ba374d953d44ff) : ℤ),
+    q :=
+      -(((0x33fef44 * radix256 +
+            0x9d6741892bd32f6945cb0bacf6ed2785a9cb5547e3aa7a3a77f8dda62930ec95) * radix256 +
+          0x6efb268cc7ff1c1fe2b9a7c25f2b2d12b140b63053e67710c6c5f61efe425de0) : ℤ),
+    nUb := (0xa223fa0ac3a899a4a33e2852317aa1e00 : ℤ) },
+  { k := 221, b := 680, Q := 698, N := 3,
+    uLo :=
+      0x2000000000000000000000000000000000000000000000000000006e * radix256 +
+        0x80000000000000000000000000000000000000000000000000023d37fffffffe,
+    uHi :=
+      0x2000000000000000000000000000000000000000000000000000006e * radix256 +
+        0x80000000000000000000000000000000000000000000000000023d3800000003,
+    w0 :=
+      (((0x28423ecf * radix256 +
+           0xa2734d334a4cfd6a30769726be60ad9ee20145f4507e724d03d340275c5f7e9c) * radix256 +
+         0xe111f1fd71ddc47d78ade181cabf1cb445df46830c4abd9fb59ed1f1c52fd616) : ℤ),
+    w1 :=
+      (((0x3fcf032d * radix256 +
+           0x707602a10bcf6c43a5ba6102a6329b9a10edf05cb7e9fc7c8e03755e60c25c58) * radix256 +
+         0xc18bb5c776ecc494063dace60748c375001fa1275bc6c1d0c48a8b67b72a71d9) : ℤ),
+    w2 :=
+      (((0x5d7a5c53 * radix256 +
+           0x2fb5f8754f6d887b3bb53611ccc9b4ceff3e4c666cbf431a03e09a213aeb2a63) * radix256 +
+         0x1c2403c1a7af1ef59142ab5374b92fe8c2b904f01134e1b7473f0dfed69f5ce7) : ℤ),
+    w3 :=
+      (((0x710549e3 * radix256 +
+           0x7c4d3d44a71f3b2820dfc0327a9e9a7cac34f835aa97d6ffe7fa9c2a80687ca1) * radix256 +
+         0xd5676935d0935e9f07e5460147b1e0f85e8a1df5ff54a0ae621c230197967dd3) : ℤ),
+    w4 :=
+      (((0x28423ecf * radix256 +
+           0xa2734d334a4cfd6a30769726be60ad9ee20145f4507e724c1b802ca19aad9d8f) * radix256 +
+         0xf91a0f949402e65fb71191d4b47d2dfcdfb0792d3f9867521ae4c8cced150642) : ℤ),
+    q :=
+      -(((0x178cc45d * radix256 +
+            0xce02b56dc1826ed97543c9dbe7d1edfb2eecaa68676b8af5fbd0e221cc5318c2) * radix256 +
+          0x435d2b230020ed698692f3c94dae368023bc517fae044dd0999b0e57ecd0572) : ℤ),
+    nUb := (0xa75ed4f086ced426524d6633311536378 : ℤ) },
+  { k := 222, b := 680, Q := 698, N := 3,
+    uLo :=
+      0x1000000000000000000000000000000000000000000000000000001b * radix256 +
+        0xc000000000000000000000000000000000000000000000000000484d3ffffffe,
+    uHi :=
+      0x1000000000000000000000000000000000000000000000000000001b * radix256 +
+        0xc000000000000000000000000000000000000000000000000000484d40000003,
+    w0 :=
+      (((0x3dfe6c33 * radix256 +
+           0x763fda6bc3485b30fe85f227a697d8601f1555b1986c4355b6f41be7e42f432d) * radix256 +
+         0x97a0c22ed1fcc8c0b224183a3644f7999e09a3c79b16772b6885aa0e46a5075e) : ℤ),
+    w1 :=
+      (((0x62420658 * radix256 +
+           0x724b6d84d7f60024396c6079b74710521aac0fe960be1bca560d243d7335d2d8) * radix256 +
+         0x94cc13322426b2e34fcf6af8bed70b8ef21ffec7460a6356c5825229519023b8) : ℤ),
+    w2 :=
+      (((0x8ff1faf1 * radix256 +
+           0xd4fd1d5279aad4d22feff237527cab3f64fc3fb886d83ac1006df5aab1c41980) * radix256 +
+         0x33ec3fccfd4d0e89a11c86ccc22afd318f2a20896d7645037a764c3336128802) : ℤ),
+    w3 :=
+      (((0xae09e8bf * radix256 +
+           0x63cd8a85cc59f2fa1782c662d704ff54305dd633103ca8a94a48d946ffc6266a) * radix256 +
+         0xe16660a3deae849aecd974b0974f527cde2d6ffa0aaae771c53dfabb3cd21337) : ℤ),
+    w4 :=
+      (((0x3dfe6c33 * radix256 +
+           0x763fda6bc3485b30fe85f227a697d8601f1555b1986c43550413bfb5eb93e778) * radix256 +
+         0x2b80474ceedae568dfc1cc353e606ce21f97694d526342fc29b10a3419b79249) : ℤ),
+    q :=
+      -(((0x24439a24 * radix256 +
+            0xfc0b931914ada4f33ae66e5210af37f1fb96ba37c851d90e1c48248be1aaebac) * radix256 +
+          0xc50a1781e23dfdd3795938573e57c6137ec5ba60a187c990dd57625470c5da25) : ℤ),
+    nUb := (0xacbe8895d5df0816a0d407b0c20c40a5c : ℤ) },
+  { k := 223, b := 680, Q := 698, N := 3,
+    uLo :=
+      0x8000000000000000000000000000000000000000000000000000006 * radix256 +
+        0xf800000000000000000000000000000000000000000000000000091e87fffffe,
+    uHi :=
+      0x8000000000000000000000000000000000000000000000000000006 * radix256 +
+        0xf800000000000000000000000000000000000000000000000000091e88000003,
+    w0 :=
+      -(((0x82ad970 * radix256 +
+            0xaa6b7daf0eb7e58472e97d4b742921f91f384985a868538692e25f31e4ee89c0) * radix256 +
+          0xc42245d10aaa49540ce85e22e6dac886f78361a595f8552551f37642df539e2e) : ℤ),
+    w1 :=
+      -(((0xcf1eaf8 * radix256 +
+            0x85c4952ffdef2ebef4b87e35d7bd7160158c4258a060d75b7880ce440c394884) * radix256 +
+          0x917cdc4fcc2e3ae4878040f10602d639f49dca81f19b283772dc458f385ebf44) : ℤ),
+    w2 :=
+      -(((0x12f6cd49 * radix256 +
+            0xc5497929f68cc8de6367cfcb4cff4312b3463450fabe7706b7b8eec945c80d4c) * radix256 +
+          0x58ed65a8ea2ad69fb17e1ec65d8d23d9a891dd614a763a67b0541385232246b3) : ℤ),
+    w3 :=
+      -(((0x16edc19b * radix256 +
+            0xe9a3da47f97178616ede0d3575b3e3f5ce99b1330065955d75067c28f55dcc43) * radix256 +
+          0x7eead77874db05d59aa3daf14b2f91b5302fa2cac43f6b78e404e18905149069) : ℤ),
+    w4 :=
+      -(((0x82ad970 * radix256 +
+            0xaa6b7daf0eb7e58472e97d4b742921f91f384985a86853868719e9f0c27dc655) * radix256 +
+          0xb0ec58ca8487911c2e072dce1abefb080f56dd879e153fca246febd0cf388bf3) : ℤ),
+    q :=
+      (((0x4c71187 * radix256 +
+           0xdb591780ef37493a81cf00ea63944f66f653f8d2f7f883df0dbe2be1d7288665) * radix256 +
+         0x72b90c90b71670e98b38be60f1f2fc1c8cef9d98ed41626f65798d67d2749da) : ℤ),
+    nUb := (0xb243ec53b466a0de91808763bb7393db2 : ℤ) },
+  { k := 224, b := 680, Q := 698, N := 3,
+    uLo :=
+      0x4000000000000000000000000000000000000000000000000000001 * radix256 +
+        0xc00000000000000000000000000000000000000000000000000001266ffffffe,
+    uHi :=
+      0x4000000000000000000000000000000000000000000000000000001 * radix256 +
+        0xc000000000000000000000000000000000000000000000000000012670000003,
+    w0 :=
+      (((0x1c806da * radix256 +
+           0x8561b1cea44bf5eed82a859b55367d2b3e8c2a74465c2f20a199ba522ae3a0d2) * radix256 +
+         0x6ddaf5336965d3a1a937502b5ce75e4a34ad97992309d42ddd2a71c96eede699) : ℤ),
+    w1 :=
+      (((0x2d2c90b * radix256 +
+           0x90e3eca4771fd7ce365eb83a9aab8bcb74eac65eab79e434600bd858d5177e12) * radix256 +
+         0xee056e72a93f0ec54e5e06240077f82749fd54949c5583c6cd603e45f5c8d5d6) : ℤ),
+    w2 :=
+      (((0x422dc82 * radix256 +
+           0xfb3a1aa26b23c869cdc03bc4c41074d7b63b4c86565d3d30d1152f4e6a1b0016) * radix256 +
+         0xd8e2169ad0b685dfb8c39719cbffa881c7a363d010910c257f3bf9b305f66d0) : ℤ),
+    w3 :=
+      (((0x5003a9f * radix256 +
+           0xe9e4901d9ed75d47c75a22d9924b70b7a5bea5fb93d2b2602695b8978d8b4303) * radix256 +
+         0xea6e719506031fa7ce13d1af21df802e416930b370d183a00771f303891f4c5b) : ℤ),
+    w4 :=
+      (((0x1c806da * radix256 +
+           0x8561b1cea44bf5eed82a859b55367d2b3e8c2a74465c2f20a050c6272aa7534c) * radix256 +
+         0xf97cca58a3a023d57a4b9d89b41aeefa5570c08147795745f7e5ac9fb5c23f16) : ℤ),
+    q :=
+      -(((0x10ac231 * radix256 +
+            0xb823ad5d2d3e1df5e34329f45750ea0365e9bea651db514db483497de6afd24) * radix256 +
+          0x430994add4b0739af092629dcc94fc060c53518dd5507484e2a480b4e60275dc) : ℤ),
+    nUb := (0xb7efdb6d73f16f1889030098fc0000000 : ℤ) },
+  { k := 225, b := 685, Q := 703, N := 3,
+    uLo :=
+      0x4000000000000000000000000000000000000000000000000000000e * radix256 +
+        0x100000000000000000000000000000000000000000000000000004a447fffffe,
+    uHi :=
+      0x4000000000000000000000000000000000000000000000000000000e * radix256 +
+        0x100000000000000000000000000000000000000000000000000004a448000003,
+    w0 :=
+      -(((0x166041384 * radix256 +
+            0x5b6c490c1bc315024ccb54c6bfb862969958ced6a381b132cf83680f7661c464) * radix256 +
+          0x7d169cdd349699dc1c8005f946c71d361f381d4edda1b0be577ab260f32f0893) : ℤ),
+    w1 :=
+      -(((0x237711a9c * radix256 +
+            0x88fcaebec4747c39146a876c87276b72cf9574476b83ddcfb32b6f208efa0e49) * radix256 +
+          0x20adfe0afaf0c3d82a129ea14336ec003b7a4968af8b2bdcb2060d6ffb415c6d) : ℤ),
+    w2 :=
+      -(((0x33f4987e0 * radix256 +
+            0xb6a491c56575190807789dbdb922b62b4ce6ec487af35926a46d0ce42b254471) * radix256 +
+          0xd130f8f8c3845c6d8848cc1e0996f89efbb2f19bc69e7bbc549fcaf41a3e1338) : ℤ),
+    w3 :=
+      -(((0x3ed13e847 * radix256 +
+            0xbb9e984e141407082dcf778c1b3251c38942af604b2753ba18f962fc744972aa) * radix256 +
+          0xf94b7adad1b3f9b29adb681fd6a4656a021dca38989abe61ecceffa67ce599ff) : ℤ),
+    w4 :=
+      -(((0x166041384 * radix256 +
+            0x5b6c490c1bc315024ccb54c6bfb862969958ced6a381b1324e62e853069bb587) * radix256 +
+          0xbbc3333093b24320eb1423ebdb213a967ba54a4e31ea1659080d26cd9702e6b8) : ℤ),
+    q :=
+      (((0xd16d0718 * radix256 +
+           0x2d9065b2a8b16736c79f32a5c76f08dc363ca570c8022d0d33ec76f7a6328c92) * radix256 +
+         0x2024a0a9b7a044cdb4bde1a99e0e41a462a1bfdfcbfd6a396f3fa590a24180bb) : ℤ),
+    nUb := (0xbdc3351e4f10bc3b6f6f3e4a0126ddda1 : ℤ) },
+  { k := 226, b := 680, Q := 698, N := 3,
+    uLo :=
+      0x1000000000000000000000000000000000000000000000000000000 * radix256 +
+        0x1c400000000000000000000000000000000000000000000000000004aedbfffe,
+    uHi :=
+      0x1000000000000000000000000000000000000000000000000000000 * radix256 +
+        0x1c400000000000000000000000000000000000000000000000000004aedc0003,
+    w0 :=
+      (((0x360c61f5 * radix256 +
+           0xeecc082b308ae325d27f53d17506fd533298dff0b1f009b3263d87613c2de903) * radix256 +
+         0xd7169b3814cbcb37b952838af6acf33ba32d2aebf695932b4e93634e13dffb0b) : ℤ),
+    w1 :=
+      (((0x55aa25cd * radix256 +
+           0xb1c1afd984d9ce019ac021ee220b009494ef005a28d5147004b87b4aa4fdca6) * radix256 +
+         0x2497a58d1d424dfef9bc4428b2cdce7f43dfc544698cff0b102389e982bd9e44) : ℤ),
+    w2 :=
+      (((0x7d7f15eb * radix256 +
+           0xab65462c756924f2549d268e0e3bcb59cf5b25dd397eb735f97ad057688921a6) * radix256 +
+         0xcfa0b3e503d2720ddfac5082475d236e419f5d647af808cff48f9aa7124fcad5) : ℤ),
+    w3 :=
+      (((0x97bba30f * radix256 +
+           0xde925aa81995e36f2390d8e464f3e7de1c8fa39d710492ed3b31381ed3c17fb1) * radix256 +
+         0xc3398c8941c96298439f790a6834c714d657f913ad54700d80af958a15f142f8) : ℤ),
+    w4 :=
+      (((0x360c61f5 * radix256 +
+           0xeecc082b308ae325d27f53d17506fd533298dff0b1f009b31c7e51996270e2c8) * radix256 +
+         0x8c8cd35d84b23549111c8e55fb4d8ef30dca2bd403366d34f24f4629ae34e24a) : ℤ),
+    q :=
+      -(((0x1f9dc3d7 * radix256 +
+            0x1c5012d267c2b9ba472cae4d6d19b2b616b61014f09d479c5e1d529a0048656f) * radix256 +
+          0xc28ca6f4eed12c4ae238fd3d5bce24037adb7abf7d3443ff2b23a8a793d94b6b) : ℤ),
+    nUb := (0xc3bedca723c3304ea34baf60b68674a24 : ℤ) },
+  { k := 227, b := 680, Q := 698, N := 3,
+    uLo :=
+      0x800000000000000000000000000000000000000000000000000000 * radix256 +
+        0x7180000000000000000000000000000000000000000000000000000972f7ffe,
+    uHi :=
+      0x800000000000000000000000000000000000000000000000000000 * radix256 +
+        0x7180000000000000000000000000000000000000000000000000000972f8003,
+    w0 :=
+      -(((0xc0f273e * radix256 +
+            0xbc3134c3e4d7c8d97705b7f9423c198079e9540c69ec43c1f3075a87ef244d6a) * radix256 +
+          0xe19a1a04199ff0830c8e5a5c48c752737640dba9060eef713cabaafc77dc7e83) : ℤ),
+    w1 :=
+      -(((0x131d05af * radix256 +
+            0xf4000fff35e0aa8cfc54c89dd24b7c4c8a7b9d08a57a0aeecd1ad3892b2c7566) * radix256 +
+          0x88d32c0ba69f52a2811dcc5922f3120a0b64be02c3c818922dd5a778df844b49) : ℤ),
+    w2 :=
+      -(((0x1c0025e2 * radix256 +
+            0x3423f916dcfc645df35db70715c9d0d47c5718b4136965a356e09d835211ec36) * radix256 +
+          0x486ef89a407dd335ef784dd895d38039a22608dfcd6254759760e3d3aa090c72) : ℤ),
+    w3 :=
+      -(((0x21dabc29 * radix256 +
+            0xed1963c16f1b82fbc074ec16a4789197289d36292db940fe5e804c3a3f61b779) * radix256 +
+          0x1641ee693f5766cfae92fdb9a8e72c1b33fb09a01d29309022ebdc8994b94ade) : ℤ),
+    w4 :=
+      -(((0xc0f273e * radix256 +
+            0xbc3134c3e4d7c8d97705b7f9423c198079e9540c69ec43c1f1f0fd661c2cd870) * radix256 +
+          0x73834db31c7f6961594b5827aea61d3a5acc9eca4aea7c60272315c52911cd0f) : ℤ),
+    q :=
+      (((0x70dde71 * radix256 +
+           0x37cedb3b5108e1b3854f10a4900f62cc109248fc3b8dc72dce5e8a05b688d118) * radix256 +
+         0x4490611b078b4f081c08b6d17350750a027bf88383a0dc2261499a7097151bd0) : ℤ),
+    nUb := (0xc9e3b95c4d618f2f648d2a580c316290b : ℤ) },
+  { k := 228, b := 680, Q := 698, N := 3,
+    uLo :=
+      0x400000000000000000000000000000000000000000000000000000 * radix256 +
+        0x1c8000000000000000000000000000000000000000000000000000013109ffe,
+    uHi :=
+      0x400000000000000000000000000000000000000000000000000000 * radix256 +
+        0x1c800000000000000000000000000000000000000000000000000001310a003,
+    w0 :=
+      (((0x1990636d * radix256 +
+           0x49e6e6b5e1c367e77a9135517893c82cce8087066d35a74f0b5595a7038d0da1) * radix256 +
+         0x7a259a888e2f0b3158d3dc7758ab6f2e04616c0a02d87591d77ffa9dbf6e44c3) : ℤ),
+    w1 :=
+      (((0x28849c34 * radix256 +
+           0xec46f2bc08543494d5373427b76eaa4d6fba54147b0fda81a6b3104a3072107d) * radix256 +
+         0x79c8012df4492093c9593d420d9209fb882768ab6828386d358e072fc22ac9af) : ℤ),
+    w2 :=
+      (((0x3b5b9968 * radix256 +
+           0xfb6eb6ac3661cd7fcc34b183cf9d201255f3ea0231660ad9bf58ac60817426b3) * radix256 +
+         0xc2df1a52c32eba4388d83dff5ba79bea1d8ac7015594aa74fc45d542abfb2319) : ℤ),
+    w3 :=
+      (((0x47c46bc3 * radix256 +
+           0x44c39fe4056509e99d5f54b22676654fa6149e9a4b5d558f01695474a0cd981f) * radix256 +
+         0xea199aeb23f78587c002736aa4aff4d31f9b763856a2eff2f391d723fe7f6648) : ℤ),
+    w4 :=
+      (((0x1990636d * radix256 +
+           0x49e6e6b5e1c367e77a9135517893c82cce8087066d35a74f0a2e8932f3ce36ca) * radix256 +
+         0x8540ff8c72882b21b55f86d22b2285fc7bb53ef95ac3a29903d4061b23870d56) : ℤ),
+    q :=
+      -(((0xef438c7 * radix256 +
+            0xa2600c062690ccad5aa5fed63edae220a139cd0e0dda33339f741f9d0e1f0fad) * radix256 +
+          0xdfd1b0371b899880dc123565d896d577a8e1b653e68ad6e42cb6fbf1f7a1af83) : ℤ),
+    nUb := (0xd032b6b39e3452f05dbf6a4ae27730200 : ℤ) },
+  { k := 229, b := 680, Q := 698, N := 3,
+    uLo :=
+      0x200000000000000000000000000000000000000000000000000000 * radix256 +
+        0x72800000000000000000000000000000000000000000000000000002676ffe,
+    uHi :=
+      0x200000000000000000000000000000000000000000000000000000 * radix256 +
+        0x72800000000000000000000000000000000000000000000000000002677003,
+    w0 :=
+      (((0xcb5b538 * radix256 +
+           0x4db470470913ef6fbfcfac8ad088b73d780ca5084957f25aa576044e84fa08c) * radix256 +
+         0x2af32a3f803e2266ce250a636ac4603b59eb9e34c214ddb02fa9cd2cf5171870) : ℤ),
+    w1 :=
+      (((0x14250146 * radix256 +
+           0xdf106515cc68bd3837f4be36fd467ec4535aabdee1f27df5fd04851380759931) * radix256 +
+         0x10810f1d42edeeb67b88f1c5785fce099a0f547f9896a8231383e3b21dfe11ea) : ℤ),
+    w2 :=
+      (((0x1d82e031 * radix256 +
+           0x5b7bab582ebeb5fdfa48ae85b5604a56693aab6b0dc9d101b3b5331bb0219f9f) * radix256 +
+         0xd4fd46f4bf53365e4aa563d71b7729fe3dc593681924d3b255e5a226a809c1d6) : ℤ),
+    w3 :=
+      (((0x23ae5016 * radix256 +
+           0xdbb3bc122f2b5b8272de6eecf6f692efbde744c1df0749e743d63b90bd8e1ffe) * radix256 +
+         0x2af570f4c51446c23941f373880677745efa9f52e4f34b3d0878eca9cf76bb6d) : ℤ),
+    w4 :=
+      (((0xcb5b538 * radix256 +
+           0x4db470470913ef6fbfcfac8ad088b73d780ca5084957f25aa0e07d614069682) * radix256 +
+         0xf4f187ef42939d5e9fa6d80232471de9906338b2d55791f3f2ad2b05937b3558) : ℤ),
+    q :=
+      -(((0x76f4c0e * radix256 +
+            0xda351e115bd77e413bf7c36e503df3507bd9e18e5d5cfed0939e1c4538d18622) * radix256 +
+          0xc559be9b1aaeb8e2d2082cc11d8d0e35b92ebff93fff34ed404174a76e69e68) : ℤ),
+    nUb := (0xd6acc45278d628dbf19a2f82d9c4360c8 : ℤ) },
+  { k := 230, b := 685, Q := 703, N := 3,
+    uLo :=
+      0x2000000000000000000000000000000000000000000000000000000 * radix256 +
+        0x398000000000000000000000000000000000000000000000000000009b347fe,
+    uHi :=
+      0x2000000000000000000000000000000000000000000000000000000 * radix256 +
+        0x398000000000000000000000000000000000000000000000000000009b34803,
+    w0 :=
+      -(((0x379f23899 * radix256 +
+            0x91f46ce9e2c8ad2be1716bb1e7b87380af9f37e1ce8135cf8f76e355890a756a) * radix256 +
+          0x3ce0feef0a0eaa34d7a010aa361506f1f82069f70a3eeb798e810ddd2bd57524) : ℤ),
+    w1 :=
+      -(((0x582880461 * radix256 +
+            0x933da0178dd03d8861f825703a26c8a26953e2641c2ac7023d38a2b14b7c4e1a) * radix256 +
+          0x57d42d2bddc314eb09b15bfe2d1b735f35291e05c3b523836ff36a94882b5a5) : ℤ),
+    w2 :=
+      -(((0x812641a7f * radix256 +
+            0x892191e24b03d4b7f15e71e7c5c80886a85c024955a98b1889311d08224e40ac) * radix256 +
+          0x86464750146fdbfa73a87f46b316377dd98419060d4a524ea10ce1dfe7e3e3b0) : ℤ),
+    w3 :=
+      -(((0x9c265102b * radix256 +
+            0x41b239a9c7897bc8cba5af085e883f2f25c84c87d253475ebceeb0d314774479) * radix256 +
+          0x63c9ea451a75645413d9fc8234f1636f6e9dc017b311534e960bd6e6bbbcc394) : ℤ),
+    w4 :=
+      -(((0x379f23899 * radix256 +
+            0x91f46ce9e2c8ad2be1716bb1e7b87380af9f37e1ce8135cf856f0bd0bec2f813) * radix256 +
+          0x43c56f6849259a1a7f168e5ec95d9fa3c1816d121fba6bb78d898af7b999b70) : ℤ),
+    q :=
+      (((0x20895cbc8 * radix256 +
+           0x149332dab07905c8086b9be526e5521b9b4aa824da9913b9965bf1e515afb41) * radix256 +
+         0x28604fe7bf5bd9ff40a38d505ed65894de996f5257762d6559c7048c29095009) : ℤ),
+    nUb := (0xdd52d61c098756a1f342ed989532fe10c : ℤ) },
+  { k := 231, b := 680, Q := 698, N := 3,
+    uLo :=
+      0x80000000000000000000000000000000000000000000000000000 * radix256 +
+        0x738000000000000000000000000000000000000000000000000000009c8e6,
+    uHi :=
+      0x80000000000000000000000000000000000000000000000000000 * radix256 +
+        0x738000000000000000000000000000000000000000000000000000009c8eb,
+    w0 :=
+      -(((0x538f32c0 * radix256 +
+            0xd184be244e4ab680b3cb5edbbce6bad074db159ae98ffbd01466dcdad0124304) * radix256 +
+          0x53595b1b5dabbb9c309a5a1ab65f9953b30b5dcf3b8821201052ee857cd47e3a) : ℤ),
+    w1 :=
+      -(((0x84703f40 * radix256 +
+            0x9451735045828d32377fb039bb00738bd81df62dc46e1f19532cf9761d03a39d) * radix256 +
+          0xb889a129e396fa42215e60874bbd3f4ed3b87613bb435fce420f0865c84936a6) : ℤ),
+    w2 :=
+      -(((0xc204d2ff * radix256 +
+            0x7b3ec65fb63b91d0a5b8cc44c65afe9e32a20ddfbdc1298d8a431022272ea6a0) * radix256 +
+          0x881c9b47ddead769c5155f4984b174c4a5e682e390dd6f2fb0616e6425b1cba) : ℤ),
+    w3 :=
+      -(((0xea94af8a * radix256 +
+            0x9f92389b17801a63c1c70530841b4b60a4cdf667d283b14cd848424bc3c3b9cd) * radix256 +
+          0x5ee4b9a68c29ab24b308b232797ac05e52ac29e473bb9489fa3a6257074dec79) : ℤ),
+    w4 :=
+      -(((0x538f32c0 * radix256 +
+            0xd184be244e4ab680b3cb5edbbce6bad074db159ae98ffbd013ee4fe10c7b9c3e) * radix256 +
+          0xff9072024d8ea764f4ecf5435cc62a459492e28d930814ae417939221c791f21) : ℤ),
+    q :=
+      (((0x30e10c7f * radix256 +
+           0xc2ccb52bf737d6b183b4515dfe19b8bb6342e092dade2349aa74090956d7acdb) * radix256 +
+         0x91507bc6ea8f4d513efac41d486ad897ada0863fde100d2e9719984809ce7fc4) : ℤ),
+    nUb := (0xe425e43f9f960d396f7af136fe694664b : ℤ) },
+  { k := 232, b := 685, Q := 703, N := 3,
+    uLo :=
+      0x800000000000000000000000000000000000000000000000000000 * radix256 +
+        0x3a000000000000000000000000000000000000000000000000000000277a7e,
+    uHi :=
+      0x800000000000000000000000000000000000000000000000000000 * radix256 +
+        0x3a000000000000000000000000000000000000000000000000000000277a83,
+    w0 :=
+      -(((0x8db0814d * radix256 +
+            0x98fb1ecda5e72ab0312b5f28040cba357f3a1a61bbe0a0681d9d51bab23f5342) * radix256 +
+          0x772ec2dd36e85a2626b895c3368036691383b7de11ecd9563d0476e2a4f365ae) : ℤ),
+    w1 :=
+      -(((0xe0928f74 * radix256 +
+            0xc2097b469bfea7ec03144880f47983dd4cfb1ad649388c2409fd0128bcdac923) * radix256 +
+          0xbb1aa182fe7a800e6ad976a13d1b50d1448029fa463e7fc4d01b2dd6740eedd6) : ℤ),
+    w2 :=
+      -(((0x148fe260d * radix256 +
+            0x57dc319e7697865d64b77bfec838df2bbc7e9f4b33b8bd7a3743dea694069420) * radix256 +
+          0x928b68d21c4e95bafb0e022811e9e20c74295d19e2184588aa151418db8ab78d) : ℤ),
+    w3 :=
+      -(((0x18dc5cbb3 * radix256 +
+            0x8d46df4c4778cbc3a933e61c2155a0d27dad6a0e0cd27d82325d6f54f2c3ba6) * radix256 +
+          0xedb8d0754ce6e19a56ef496a12636758c3d3f95c3c23077ba09ca3166dbb38f4) : ℤ),
+    w4 :=
+      -(((0x8db0814d * radix256 +
+            0x98fb1ecda5e72ab0312b5f28040cba357f3a1a61bbe0a0681d371ca5ce09cce7) * radix256 +
+          0x50a714c109f964ebc781cab67b30c09f84a744aec373eb4c5375916938085570) : ℤ),
+    q :=
+      (((0x52e20e27 * radix256 +
+           0x290e5c78f6177d3bd1e8e958f06cc9a7cdc100748d57ebbc48114e81714afefc) * radix256 +
+         0xd4fa67421748269baf9e5ff4bc39c63b5b6d1d8d0537b8fe2ce8344380075115) : ℤ),
+    nUb := (0xeb26eb4726ffaeff2cf9e793195ad0000 : ℤ) },
+  { k := 233, b := 685, Q := 703, N := 3,
+    uLo :=
+      0x400000000000000000000000000000000000000000000000000000 * radix256 +
+        0xe90000000000000000000000000000000000000000000000000000004fa36,
+    uHi :=
+      0x400000000000000000000000000000000000000000000000000000 * radix256 +
+        0xe90000000000000000000000000000000000000000000000000000004fa3b,
+    w0 :=
+      -(((0x7ff5a96e9 * radix256 +
+            0xdb14f1a16e935331c40ac06974ffff72423afd380b39d4fbe2b6f85be2733f88) * radix256 +
+          0xadc89e66f674d80ecddcb8423b8de5366bac7b102a3395b69e89d237790d9bf7) : ℤ),
+    w1 :=
+      -(((0xcacfaa670 * radix256 +
+            0x138d50a2554b14f648fcc0092bc045939ac7d8ba1fee3e690f50ddc59af1b295) * radix256 +
+          0x2e4e5f239d4174b6280bd9e82be624f09190cd5c20d853baf019566a50c4273) : ℤ),
+    w2 :=
+      -(((0x1291cef73a * radix256 +
+            0xa7d631fd63d911223962e4ae0fe173aec1275efdc3979246fc89c635e66ff7eb) * radix256 +
+          0x5d3a8cf1c03871ae6602672bf35376fc6f732f3abfaf2367fabab218c9db15f2) : ℤ),
+    w3 :=
+      -(((0x1673a621a4 * radix256 +
+            0x24167e9194022c6006b5f2b8f8a69b1818903106e2395fbf7fd1974cc70751f7) * radix256 +
+          0xcb1b7750d4b3c48bdb8af550e8581fbaf0ec1581c1e792f6c14aed315004091a) : ℤ),
+    w4 :=
+      -(((0x7ff5a96e9 * radix256 +
+            0xdb14f1a16e935331c40ac06974ffff72423afd380b39d4fbdfd48b17fff97739) * radix256 +
+          0x19942d053086fe76a1864bd4b0d3db99843cba8bfb68db6d81d2ef1726015980) : ℤ),
+    q :=
+      (((0x4ada00f86 * radix256 +
+           0x38785f00e6b7c1c484f1ff9fb6c04621588cdb8214b4696fc5f4593f1e399ac0) * radix256 +
+         0x89b270f99b04a459dd2db80ff17bd123d0c8b38ab8a35b21b2a0b3b476542b5e) : ℤ),
+    nUb := (0xf256ec25c26f0e998a34b1a9f68c1fa4f : ℤ) },
+  { k := 234, b := 685, Q := 703, N := 3,
+    uLo :=
+      0x200000000000000000000000000000000000000000000000000000 * radix256 +
+        0x3a8000000000000000000000000000000000000000000000000000000a0a3,
+    uHi :=
+      0x200000000000000000000000000000000000000000000000000000 * radix256 +
+        0x3a8000000000000000000000000000000000000000000000000000000a0a8,
+    w0 :=
+      (((0x326d4f452 * radix256 +
+           0xe1117635c1471e3ecce00361677fa3757e2ba5d43fc69bb932b49c0af2a311f5) * radix256 +
+         0x713ea3d63277c84fc7f6d191056c0320c63d1ab5032635d1b2eb709b50d4764d) : ℤ),
+    w1 :=
+      (((0x4fecc58e6 * radix256 +
+           0xbc2b2b6e7972f427ae1a666dc54fe334e62b8ad56cc34d70b18006ebab6f1712) * radix256 +
+         0x8dd034a666053fee0228d220f166517b4692800e71cdb277c6479be8001276cf) : ℤ),
+    w2 :=
+      (((0x75167d1f6 * radix256 +
+           0x754d0332b0bd424a924af85dc0a0cb72829caa9792bb32dcaf1dae3b6248a668) * radix256 +
+         0xad177e48198d37b76f7125e2d06e8a6a19a689d91dd900706cf9747c7365130a) : ℤ),
+    w3 :=
+      (((0x8d9103947 * radix256 +
+           0xc8d9db1887f5564e9d5eb76e8431e334f58810c93d5ca2ea8d593e2175584761) * radix256 +
+         0x94e027115bf4f959fafa30c7b0fdf2b1eaf0d28ce8e0941930a20f8f69815b40) : ℤ),
+    w4 :=
+      (((0x326d4f452 * radix256 +
+           0xe1117635c1471e3ecce00361677fa3757e2ba5d43fc69bb932231ba613d333e7) * radix256 +
+         0x1a6b9e0e96465e12faf47e479de15db630ee755b1d18117132ec60c1560f6fbe) : ℤ),
+    q :=
+      -(((0x1d7f76493 * radix256 +
+            0xdb19b538b82bd5e8e13a630c5dd03fbf67ffe5012cfcb1b8027746290592a2c1) * radix256 +
+          0xaeddcbc88c4545f9154cb4a7f471ffce488107b3fbbfb85964954afbac214bac) : ℤ),
+    nUb := (0xf9b6ec4685bbac2a5ed06d56526f59b54 : ℤ) },
+  { k := 235, b := 685, Q := 703, N := 3,
+    uLo :=
+      0x100000000000000000000000000000000000000000000000000000 * radix256 +
+        0xeb000000000000000000000000000000000000000000000000000000143e,
+    uHi :=
+      0x100000000000000000000000000000000000000000000000000000 * radix256 +
+        0xeb0000000000000000000000000000000000000000000000000000001443,
+    w0 :=
+      (((0x527d334cf * radix256 +
+           0x2a1901bc4f74d182a02adf1d5a131115e786f3b55e9f18e8901afbc101d97c41) * radix256 +
+         0x3491d18697d766fdd606426e13d135ca3fd3cbd79a1f142ea627242f24ac6848) : ℤ),
+    w1 :=
+      (((0x82bdf8829 * radix256 +
+           0xbcbb0973ba45bf9f0b5658a9a3f1c04a1009173d132c75f7ca62f8f2e6dbc71e) * radix256 +
+         0xcab521d1921f2fda66f2dc8fa1097c3ea04b9f3c0a5334b41dc73758c8d4a70a) : ℤ),
+    w2 :=
+      (((0xbf889ef1d * radix256 +
+           0x5825f68114ba2817cd2bcd17d6dfcbbe235f283b4384062d5e0740c5b1450400) * radix256 +
+         0x1cda05c782aadfd68ce90fbef99340caad18e0ee8428489991f2ff2f92af3323) : ℤ),
+    w3 :=
+      (((0xe79379f97 * radix256 +
+           0xb23cf38ab969d14546da636eaf9029a39746fd381bfbb32040d1831ce53cb7a9) * radix256 +
+         0xa2f7adf65248af737ee971a4e8ae0355fbf29eeef6bc3334537f9895e26745cb) : ℤ),
+    w4 :=
+      (((0x527d334cf * radix256 +
+           0x2a1901bc4f74d182a02adf1d5a131115e786f3b55e9f18e88fa3fa12dabd6872) * radix256 +
+         0x7acd850b454d1271d44c64c447b757d5399fa57ae2b3a74fda402b2bcf7b7048) : ℤ),
+    q :=
+      -(((0x3040c535a * radix256 +
+            0x92a207b76ad0ee1c6b2b798c49deaf3428822387b48d5d0fa670d9797086f615) * radix256 +
+          0x168b7db55400a01b77d9651e6210007aae88065326fc0c81056eb24f93d24cb6) : ℤ),
+    nUb := (0x10dba62b807958ee4da0a701e7439ea000 : ℤ) },
+  { k := 236, b := 685, Q := 703, N := 3,
+    uLo :=
+      0x80000000000000000000000000000000000000000000000000000 * radix256 +
+        0x3b000000000000000000000000000000000000000000000000000000028b,
+    uHi :=
+      0x80000000000000000000000000000000000000000000000000000 * radix256 +
+        0x3b0000000000000000000000000000000000000000000000000000000290,
+    w0 :=
+      (((0xded81927 * radix256 +
+           0x3a0f542681fe7069e06df572647de9e33e39a2c61c55b267e694a7824a3114a) * radix256 +
+         0xe902432ab0df17d47fa466f6e527767ca59503f6dfb408f7e02e817eba8ecb3) : ℤ),
+    w1 :=
+      (((0x1613318b2 * radix256 +
+           0x1e48c25583fa8a6d04b4e8e8892d01ac607b32e7a1a1c92ad30852be4a51b11) * radix256 +
+         0xf888baa3dca830f9e1da37fb5134b8c0191bcca254b1f62b6937001162405304) : ℤ),
+    w2 :=
+      (((0x2056d9503 * radix256 +
+           0xdcd7aab0b7ccde23aba67ca224faf40546b9b87f8834b4c4fc93b3eb69cc53a4) * radix256 +
+         0x233c3c88ca86d081e2623b0c79c00b343f0ea376848a232cec730460c28aa21) : ℤ),
+    w3 :=
+      (((0x2719a4269 * radix256 +
+           0x626fcad15f388eb8de16199181669eb0d5fa4db53b073f9f803db37daa990c5c) * radix256 +
+         0xf233b0920c9b43c39ff3c26c6c7a9615a63ad176c6db705a525831d7437a350c) : ℤ),
+    w4 :=
+      (((0xded81927 * radix256 +
+           0x3a0f542681fe7069e06df572647de9e33e39a2c61c55b267e5f3e80135a3fe0) * radix256 +
+         0x2a66eec9ee22c9195790d14e53a641fe5cd4c29ac8d6278e75badfb319bc4c09) : ℤ),
+    q :=
+      -(((0x825aff8a * radix256 +
+            0xfe4396e2f01fc1a032446f37624af17c922419021854c16c37f2d220dc23d96f) * radix256 +
+          0x2b95abb5a1941d5fb4cc856de611ac93456a7055a3b57ebc69a665d70fde6dae) : ℤ),
+    nUb := (0x115dda6608acc444c98f98b1c628000000 : ℤ) },
+  { k := 237, b := 685, Q := 703, N := 3,
+    uLo :=
+      0x40000000000000000000000000000000000000000000000000000 * radix256 +
+        0xed000000000000000000000000000000000000000000000000000000050,
+    uHi :=
+      0x40000000000000000000000000000000000000000000000000000 * radix256 +
+        0xed000000000000000000000000000000000000000000000000000000055,
+    w0 :=
+      -(((0xb929aa7a * radix256 +
+            0xb1c7aaca7f8267b85b501ce6682a77a128c736b1f1edef770a3469bbb1b01b8) * radix256 +
+          0xc8805fa78828d8bbdc891ce3d920126418fe01dde92996a7df00de14c4deff6a) : ℤ),
+    w1 :=
+      -(((0x12579dceb * radix256 +
+            0x1adac2cf1d79e8a06a443b75f9d818b7cf0e73bc7fc0c7324272a179fc0338cd) * radix256 +
+          0x20eae3e7a40b4e486fa45cd40bec128fefa2acbb1dac78228522ed2238c5eea3) : ℤ),
+    w2 :=
+      -(((0x1adef4285 * radix256 +
+            0xdd3e59d53effe1b3328118164ef8ee292df0e86c4aeb50f0395cee2e1a674e2c) * radix256 +
+          0xc9d6392a426e93de03e7b12b09915e31abb788ac60ffdfbbc250be8b1f983fda) : ℤ),
+    w3 :=
+      -(((0x207d14cd6 * radix256 +
+            0x78016819a31afcb9574428d0aac48317b99aa11953e0351902b03d93dbd48265) * radix256 +
+          0x86763a0207ff87cc6e94e5fe0976fb4fc9aea37fb43f29dd55d44961c75fab) : ℤ),
+    w4 :=
+      -(((0xb929aa7a * radix256 +
+            0xb1c7aaca7f8267b85b501ce6682a77a128c736b1f1edef7709f1a13232f74e4) * radix256 +
+          0x3df0e5b91991d843050d4b02d03d89a5af05f1bffa4960353eec193a2df722ac) : ℤ),
+    q :=
+      (((0x6c503271 * radix256 +
+           0xfbe48227581c224e48f39a79355713dbc82005160a1e83ad5a2d8142e294f3e) * radix256 +
+         0x69a497ad0f839a76f464e3857c959624f5e1ba2d766a47c5772f9765a397110) : ℤ),
+    nUb := (0x11e368ea741da7612d13efea9d27dc6000 : ℤ) },
+  { k := 238, b := 685, Q := 703, N := 3,
+    uLo :=
+      0x20000000000000000000000000000000000000000000000000000 * radix256 +
+        0x3b800000000000000000000000000000000000000000000000000000008,
+    uHi :=
+      0x20000000000000000000000000000000000000000000000000000 * radix256 +
+        0x3b80000000000000000000000000000000000000000000000000000000d,
+    w0 :=
+      -(((0x2ae26e595 * radix256 +
+            0x6b9f62cc07b7a3b481890c50b0aff93481ad7c7091745269a148b682b0f3b6c2) * radix256 +
+          0xb827f50f2a25993bb42059ba9881f9e534dcc8ec724e77bf2cba1478ca235a6e) : ℤ),
+    w1 :=
+      -(((0x43f866cac * radix256 +
+            0xf04d4d29cd5ea41a19ee36ce4c7473e0d9b950e190f6e14ebabf464712f11136) * radix256 +
+          0x575f165fe8bfc43efe0ca599f221a31beb63eae8f0d26f6981dae887a8696ec) : ℤ),
+    w2 :=
+      -(((0x639320a37 * radix256 +
+            0x9374a2d8167a92e20de9cb67f0e23da3dc2b26a3e4c96208642be1e497054834) * radix256 +
+          0x39400741dbdc24f09d30c336d9d4f750a47bbd21085b5cfc68e36b37ac4f3d1c) : ℤ),
+    w3 :=
+      -(((0x78645a39f * radix256 +
+            0x1b13670252c48ccb5d90f834aae0820b7f54263f9157fdf4cb6ae6223996e65a) * radix256 +
+          0xc6c89fd6efe807e06b86f459e8f724301630179140d5155728219bed526a5a8d) : ℤ),
+    w4 :=
+      -(((0x2ae26e595 * radix256 +
+            0x6b9f62cc07b7a3b481890c50b0aff93481ad7c7091745269a140fab1cb4d0489) * radix256 +
+          0x34df1206e2e3f8f9183d96de6bcdce572408ee6d8d5f8a704efae3ee197d5600) : ℤ),
+    q :=
+      (((0x1915f8717 * radix256 +
+           0x84adea5dc5a7006598652a7d9bc47aac580bd470ff828ee520952067cb1cc165) * radix256 +
+         0x28bc51a06d2595af122b27f98326e36a078aef3d87633075d175d6cfbbc03df4) : ℤ),
+    nUb := (0x126c640f7264163181edb59c9e7f100000 : ℤ) }
+]
+
+private lemma certs_209_238_ok :
+    checkFiveDBatch 209 238 certs_209_238 = true := by
+  decide +kernel
+
+/-- For $209 \le k \le 238$, $n \ge k + 1$, $P(L_n^{(k)}) \le 7$, and
+$n < 8.5 \cdot 10^{20} k^7 (\log k)^3$, we have $n \le 620$. -/
+theorem smallK_209_to_238_le_620 {k n : ℕ} (hk_lo : 209 ≤ k) (hk_hi : k ≤ 238)
+    (hn : k + 1 ≤ n) (hp : largestPrimeFactorNat (genLucasNat k n) ≤ 7)
+    (hn_ub : (n : ℝ) < 8.5e20 * (k : ℝ) ^ 7 * Real.log k ^ 3) : n ≤ 620 :=
+  smallK_range_le_620_of_batch 209 238 certs_209_238
+    certs_209_238_ok hk_lo hk_hi hn hp hn_ub
+
+end Papers.arxiv_2311_13047

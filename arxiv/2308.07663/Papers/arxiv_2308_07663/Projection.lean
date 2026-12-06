@@ -45,16 +45,16 @@ and Péter Koltai) under standard Lean axioms:
   `matrixSingularValues_rescaledTransitionMatrix_mul_rescaledDBMRProjection_le`
 
 ## Source correspondence
-- `\label{example:DBMR_as_projection}`,
-  `\label{eq:dim_Fi}` (`bibliography.tex`, lines 780–1014, 1888–1981).
+- Section 5 (Example 8, Remark 9, Theorem 10, Remark 11, Corollary 12, Proposition 13,
+  Equations (21)–(32)) and Appendix B (Lemma 24) (`bibliography.tex`, lines 780–1014, 1888–1981).
 
 ## Formalization Notes
-- In Corollary `\label{cor:DBMR_as_best_approximation}`, Equation `\label{eq:bestapprox}`
-  (`arXiv:2308.07663v1`, `bibliography.tex`, lines 930–935), $\mathrm{argmax}_{\lambda'}$ is
-  printed instead of $\mathrm{argmin}_{\lambda'}$ for $\|\widetilde{P} - D_q^{-1/2} \lambda'
-  \Gamma D_p^{1/2}\|_F$. For `erratumCountMatrix` and $\Gamma = I_2$, `dbmrLambda` achieves zero
-  error whereas $\lambda' = I_2$ gives strictly positive error (`counterexample_cor12_argmax`);
-  minimization is proved in `frobenius_norm_sub_rescaledTransitionMatrix_dbmr_le`.
+- In Corollary 12, Equation (29) (`arXiv:2308.07663v1`, `bibliography.tex`, lines 930–935),
+  $\mathrm{argmax}_{\lambda'}$ is printed instead of $\mathrm{argmin}_{\lambda'}$ for
+  $\|\widetilde{P} - D_q^{-1/2} \lambda' \Gamma D_p^{1/2}\|_F$. For `erratumCountMatrix` and
+  $\Gamma = I_2$, `dbmrLambda` achieves zero error whereas $\lambda' = I_2$ gives strictly positive
+  error (`counterexample_cor12_argmax`); minimization is proved in
+  `frobenius_norm_sub_rescaledTransitionMatrix_dbmr_le`.
 -/
 
 public section

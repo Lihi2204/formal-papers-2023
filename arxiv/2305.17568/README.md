@@ -19,13 +19,13 @@ Lean 4 formalization of the mathematical theory in Donghao Ying, Yunkai Zhang, Y
 
 ## Module Structure
 
-All paper declarations live in `namespace Papers.arxiv_2305_17568` and are re-exported by [`Papers/arxiv_2305_17568.lean`](Papers/arxiv_2305_17568/).
+All paper declarations live in `namespace Papers.arxiv_2305_17568` across the modules under [`Papers/arxiv_2305_17568/`](Papers/arxiv_2305_17568/).
 
 | Module | Contents |
 | --- | --- |
 | `MDPFormulation.lean` | Multi-agent CMDP (`MultiAgentCMDP`), factorized policies, $\kappa$-hop graph neighborhoods, global/local occupancy measures & polytopes, general utility problem (`SafeMARLProblem`), LP value identity (`standardCMDP_value_eq`), utility classes, synthetic/wireless models, and the Eq. (45) Bellman flow counterexample. |
 | `ParameterizedPolicy.lean` | Hilbert-space product parameters (`GlobalParam`), local/global score functions, shadow rewards & shadow Q-functions (`Definition 3.1`), policy gradient theorem (`Lemma D.1`), and primal/dual Lagrangian gradient formulas. |
-| `TruncatedPolicyGradient.lean` | Transition spatial correlation decay (`Assumption 3.1`), $\kappa$-hop policies (`Assumption 3.2`), occupancy approximation (`Proposition 3.4`), truncated shadow Q-functions & truncated policy gradients, complement cancellation ($\mathcal{T}_2 = 0$), and repaired `Lemma 3.5` under explicit `HasShadowQDecay`. |
+| `TruncatedPolicyGradient.lean` | Transition spatial correlation decay (`Assumption 3.2`), $\kappa$-hop policies (`Assumption 3.3`), occupancy approximation (`Proposition 3.4`), truncated shadow Q-functions & truncated policy gradients, complement cancellation ($\mathcal{T}_2 = 0$), and repaired `Lemma 3.5` under explicit `HasShadowQDecay`. |
 | `ZeroHopDecayAndErratum.lean` | Unconditional $0$-hop shadow-Q decay via maximal coupling (`hasShadowQDecay_zero_of_transitionDecay`, `norm_truncatedPolicyGrad_sub_le_zero`) and the $3$-agent $\kappa = 1$ counterexample (`lemma_truncated_grad_kappa_one_erratum_counterexample`). |
 | `TDSubroutineAndProps.lean` | Algorithm 2 asynchronous tabular TD(0) subroutine (`tdEvalSubroutine`), repaired and exact `Proposition F.4` (`prop_subroutine_complexity_repaired`, `prop_subroutine_complexity_exact`), $\kappa = 0$ aggregation counterexample (`prop_subroutine_complexity_erratum_counterexample`), and `Assumption 4.5` (`HasQEstimationAccuracy`). |
 | `DualityAndProperties.lean` | `Assumptions 4.1–4.3`, FOSP metrics (`primalStationarityMetric`, `dualStationarityMetric`, `stationarityGap`, `IsEpsFOSP`), strong duality & dual boundedness (`lemma_boundedness_dual`, Lemma F.3), Lagrangian boundedness & Lipschitz properties (`lemma_properties_*`, Lemma F.5), and KKT equivalence (`lemma_kkt_equivalence`, Lemma F.6). |
@@ -37,15 +37,15 @@ All paper declarations live in `namespace Papers.arxiv_2305_17568` and are re-ex
 | `UniformDualConcentration.lean` | Uniform-in-dual single-batch concentration (`prop_estimators_uniform_dual`) resolving batch-dependent $\mu^{t+1}$ conditioning, plus $\mathcal{O}(\epsilon^2)$ / $\mathcal{O}(\epsilon)$ estimator error scalings (`estimatorEps_sample_bounds`). |
 | `AlgorithmProcess.lean` | Explicit finite-product stochastic execution law for Algorithm 1 (`alg1Step`, `alg1BatchSeqPMF`, `alg1Iterates`) and multi-iteration high-probability union bound (`prob_alg1BatchSeqPMF_forall_good`). |
 | `SampleComplexity.lean` | Schedule definitions (`alg1PrimalStep`, `alg1BatchSize`, `alg1EpisodeHorizon`), repaired sample-based convergence and $\widetilde{\mathcal{O}}(\epsilon^{-3.5})$ sample complexity (`Theorem 4.6`: `thm_sample_complexity_core`, `thm_sample_complexity`), and unconditional $0$-hop specialization (`thm_sample_complexity_zero_hop`). |
-| `JointWitness.lean` | Concrete coupled $2$-agent non-vacuity witness (`exists_nontrivial_safeMARL_joint_witness`) simultaneously verifying Assumptions 3.1, 3.2 ($\kappa = 0$), 4.1–4.3, and 4.5 and discharging both `thm_convergence_zero_hop` and `thm_sample_complexity_zero_hop`. |
+| `JointWitness.lean` | Concrete coupled $2$-agent non-vacuity witness (`exists_nontrivial_safeMARL_joint_witness`) simultaneously verifying Assumptions 3.2, 3.3 ($\kappa = 0$), 4.1–4.3, and 4.5 and discharging both `thm_convergence_zero_hop` and `thm_sample_complexity_zero_hop`. |
 
 ## Paper-to-Lean Theorem Correspondence
 
 | Paper Result (`arXiv:2305.17568v1`) | Lean Declaration (`Papers.arxiv_2305_17568.*`) | Module |
 | --- | --- | --- |
 | Definition 3.1 | `shadowReward`, `shadowQValue` | `ParameterizedPolicy.lean` |
-| Assumption 3.1 | `HasTransitionDecay` | `TruncatedPolicyGradient.lean` |
-| Assumption 3.2 | `IsKHopPolicy`, `IsKHopParamPolicy` | `TruncatedPolicyGradient.lean` |
+| Assumption 3.2 | `HasTransitionDecay` | `TruncatedPolicyGradient.lean` |
+| Assumption 3.3 | `IsKHopPolicy`, `IsKHopParamPolicy` | `TruncatedPolicyGradient.lean` |
 | Proposition 3.4 | `prop_khop_policy` | `TruncatedPolicyGradient.lean` |
 | Lemma 3.5 | `norm_truncatedPolicyGrad_sub_le_of_decay`, `norm_truncatedPolicyGrad_sub_le_zero`, `lemma_truncated_grad_kappa_one_erratum_counterexample` | `TruncatedPolicyGradient.lean`, `ZeroHopDecayAndErratum.lean` |
 | Algorithm 1 | `alg1Step`, `alg1BatchSeqPMF`, `alg1Iterates` | `AlgorithmProcess.lean` |
@@ -82,13 +82,13 @@ This section records mathematical discrepancies identified during the Lean 4 for
 
 ### 2. Truncated Policy Gradient Error for $\kappa \ge 1$ (Section 3, Lemma 3.5; Appendix E.2)
 
-- **Source statement**: Lemma 3.5 claims that Assumptions 3.1 and 3.2 alone imply exponential decay of shadow Q-functions and the policy-gradient truncation error bound
+- **Source statement**: Lemma 3.5 claims that Assumptions 3.2 and 3.3 alone imply exponential decay of shadow Q-functions and the policy-gradient truncation error bound
   $$\|\widehat{\nabla}_{\theta_i}\mathcal{L}(\theta, \mu) - \nabla_{\theta_i}\mathcal{L}(\theta, \mu)\|_2 \le \frac{(1 + \|\mu\|_\infty) M_\pi c_0 \phi_0^\kappa}{1 - \gamma}$$
   for all $\kappa \ge 0$, where $c_0 = 2\gamma\chi M_r / (2 - \gamma\chi)$ and $\phi_0 = e^{-\omega}$.
-- **Mathematical discrepancy**: For $\kappa \ge 1$, decoupled transitions ($M_{ij} = 0$ for all $i \ne j$) satisfy Assumption 3.1 for arbitrarily large $\omega > 0$ (making $\phi_0 = e^{-\omega}$ arbitrarily small), while a $\kappa$-hop policy allows agent $j$'s action to depend on neighbors at distance $\kappa$ and thus propagate state dependence past distance $\kappa$ across multiple steps.
-- **Counterexample**: `Papers.arxiv_2305_17568.lemma_truncated_grad_kappa_one_erratum_counterexample` (`ZeroHopDecayAndErratum.lean`) constructs a $3$-agent binary CMDP on `lineGraph 3` with decoupled transitions ($M_{ij} = 0$ for $i \ne j$), satisfying Assumptions 3.1 and 3.2 at $\kappa = 1$, for which the exact truncation error strictly exceeds the claimed bound at $\theta = 0$.
+- **Mathematical discrepancy**: For $\kappa \ge 1$, decoupled transitions ($M_{ij} = 0$ for all $i \ne j$) satisfy Assumption 3.2 for arbitrarily large $\omega > 0$ (making $\phi_0 = e^{-\omega}$ arbitrarily small), while a $\kappa$-hop policy allows agent $j$'s action to depend on neighbors at distance $\kappa$ and thus propagate state dependence past distance $\kappa$ across multiple steps.
+- **Counterexample**: `Papers.arxiv_2305_17568.lemma_truncated_grad_kappa_one_erratum_counterexample` (`ZeroHopDecayAndErratum.lean`) constructs a $3$-agent binary CMDP on `lineGraph 3` with decoupled transitions ($M_{ij} = 0$ for $i \ne j$), satisfying Assumptions 3.2 and 3.3 at $\kappa = 1$, for which the exact truncation error strictly exceeds the claimed bound at $\theta = 0$.
 - **Repair**:
-  - For $\kappa = 0$, the claim holds unconditionally from Assumptions 3.1 and 3.2 alone: proved via maximal coupling in `hasShadowQDecay_zero_of_transitionDecay` and `norm_truncatedPolicyGrad_sub_le_zero` (`ZeroHopDecayAndErratum.lean`), yielding unconditional $0$-hop versions of Theorems 4.4 and 4.6 (`thm_convergence_zero_hop`, `thm_sample_complexity_zero_hop`).
+  - For $\kappa = 0$, the claim holds unconditionally from Assumptions 3.2 and 3.3 alone: proved via maximal coupling in `hasShadowQDecay_zero_of_transitionDecay` and `norm_truncatedPolicyGrad_sub_le_zero` (`ZeroHopDecayAndErratum.lean`), yielding unconditional $0$-hop versions of Theorems 4.4 and 4.6 (`thm_convergence_zero_hop`, `thm_sample_complexity_zero_hop`).
   - For general $\kappa \ge 0$, assuming explicit shadow-Q spatial correlation decay (`HasShadowQDecay`) yields the sharp truncation bound `norm_truncatedPolicyGrad_sub_le_of_decay` (`TruncatedPolicyGradient.lean`) and the general-$\kappa$ convergence and sample-complexity theorems (`thm_convergence_of_decay`, `thm_sample_complexity`).
 
 ---

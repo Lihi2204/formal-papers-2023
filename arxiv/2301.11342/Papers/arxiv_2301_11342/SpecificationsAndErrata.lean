@@ -61,8 +61,12 @@ source discrepancies documented in `README.md#formalization-notes`.
 * `Papers.arxiv_2301_11342.erratum1_rmi_printed_fsat_counterexample`,
   `Papers.arxiv_2301_11342.erratum2_lin_term_nonvertex_minimizer_counterexample`,
   `Papers.arxiv_2301_11342.erratum3_lemmaA1_local_min_terminating_counterexample`,
-  `Papers.arxiv_2301_11342.erratum4_acasXu_printed_vacuous_counterexample`: compiling
-  counterexamples for the four source discrepancies in `README.md#formalization-notes`.
+  `Papers.arxiv_2301_11342.example1_local_min_terminating_counterexample`,
+  `Papers.arxiv_2301_11342.erratum4_acasXu_printed_vacuous_counterexample`,
+  `Papers.arxiv_2301_11342.lin_term_infeasible_no_terminating_run`,
+  `Papers.arxiv_2301_11342.lin_term_no_cr_min_no_terminating_run`: compiling
+  counterexamples for the source discrepancies and implicit-domain necessity witnesses in
+  `README.md#formalization-notes`.
 
 ## Source correspondence
 
@@ -85,18 +89,23 @@ source discrepancies documented in `README.md#formalization-notes`.
 * Appendix A.3 (`main.tex:2092`): the intermediate proof claim `x^{(N)} ∈ vert(X_φ)` fails without
   vertex tie-breaking (`erratum2_lin_term_nonvertex_minimizer_counterexample`), though Theorem 4.3
   remains true via active minimising vertex faces (`LinearTermination.lean`).
-* Appendix A.2 (`main.tex:1916-1917`): under Algorithm 1's literal local-minimiser step,
-  `θ^{(1)} = -1` is a valid local minimiser of `CR_1`
-  (`erratum3_lemmaA1_local_min_terminating_counterexample`), whereas the divergence claim holds
-  for global minimisers of `CR_N`.
+* Appendix A.2 (`main.tex:1916-1917`, `2068-2079`): under Algorithm 1's literal local-minimiser
+  step, `θ^{(1)} = -1` in Lemma A.1 (`erratum3_lemmaA1_local_min_terminating_counterexample`) and
+  `θ^{(1)} = 1` in Example 1 (`example1_local_min_terminating_counterexample`) are valid local
+  minimisers of `CR_1` yielding 2-step terminating runs, whereas universal divergence holds for
+  global minimisers of `CR_N`.
 * Appendix C.2 (`main.tex:2725, 2737`): the printed ACAS Xu `φ_2` disjunction and satisfaction
   function include `i = 1` (`y 0 ≤ y 0`), collapsing `acasXuPhi2OutputSetPrinted` to `Set.univ`
   and making `0 ≤ specRepairAcasXuPhi2FSatPrinted y` everywhere
   (`erratum4_acasXu_printed_vacuous_counterexample`); repaired to exclude index `0` (`i ≠ 0` in
   0-indexed `Fin 5`) so Clear-of-Conflict (`y 0`) is not the strictly maximal score.
+* Theorems 4.3–4.4 (`main.tex:1092-1107`, `1148-1164`): Algorithm 1 implicitly assumes that `R` is
+  feasible and every feasible `CR_k` step admits a local minimiser; dropping either hypothesis
+  breaks termination-run existence even on `[0, 1]` (`lin_term_infeasible_no_terminating_run`,
+  `lin_term_no_cr_min_no_terminating_run`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2301_11342
 
@@ -108,8 +117,8 @@ def linfBall {n : ℕ} (x₀ : Fin n → ℝ) (ε : ℝ) : Set (Fin n → ℝ) :
 
 /-- Unfolding lemma for `linfBall`. -/
 theorem mem_linfBall_iff {n : ℕ} {x₀ x : Fin n → ℝ} {ε : ℝ} :
-    x ∈ linfBall x₀ ε ↔ ∀ i : Fin n, |x i - x₀ i| ≤ ε :=
-  Iff.rfl
+    x ∈ linfBall x₀ ε ↔ ∀ i : Fin n, |x i - x₀ i| ≤ ε := by
+  rfl
 
 /-- An `L_∞` ball around `x₀` of radius `ε` equals the hyper-rectangle `[x₀ - ε, x₀ + ε]`. -/
 theorem linfBall_eq_hyperRectangle {n : ℕ} (x₀ : Fin n → ℝ) (ε : ℝ) :
@@ -143,7 +152,7 @@ def linfRobustnessProperty {n m : ℕ} (x₀ : Fin n → ℝ) (c : Fin m) (ε : 
 
 /-- Unfolding lemma for `linfRobustnessProperty`. -/
 theorem linfRobustnessProperty_def {n m : ℕ} (x₀ : Fin n → ℝ) (c : Fin m) (ε : ℝ) :
-    linfRobustnessProperty x₀ c ε = ⟨linfBall x₀ ε, {y | ∀ i : Fin m, y i ≤ y c}⟩ :=
+    linfRobustnessProperty x₀ c ε = ⟨linfBall x₀ ε, {y | ∀ i : Fin m, y i ≤ y c}⟩ := by
   rfl
 
 /-- `L_∞` adversarial robustness specification `Φ = {φ(x₀, c) | (x₀, c) ∈ D}` of radius `ε`. -/
@@ -156,7 +165,7 @@ def specRepairLinfFSat {m : ℕ} [NeZero m] (c : Fin m) (y : Fin m → ℝ) : �
 
 /-- Unfolding lemma for `specRepairLinfFSat`. -/
 theorem specRepairLinfFSat_def {m : ℕ} [NeZero m] (c : Fin m) (y : Fin m → ℝ) :
-    specRepairLinfFSat c y = Finset.univ.inf' Finset.univ_nonempty (fun i => y c - y i) :=
+    specRepairLinfFSat c y = Finset.univ.inf' Finset.univ_nonempty (fun i => y c - y i) := by
   rfl
 
 /-- `specRepairLinfFSat c` is a valid satisfaction function for `linfRobustnessProperty x₀ c ε`. -/
@@ -181,7 +190,7 @@ def linfRobustnessSplitFSat {m : ℕ} (c i : Fin m) (y : Fin m → ℝ) : ℝ :=
 
 /-- Unfolding lemma for `linfRobustnessSplitFSat`. -/
 theorem linfRobustnessSplitFSat_def {m : ℕ} (c i : Fin m) (y : Fin m → ℝ) :
-    linfRobustnessSplitFSat c i y = y c - y i :=
+    linfRobustnessSplitFSat c i y = y c - y i := by
   rfl
 
 /-- Splitting `linfRobustnessProperty x₀ c ε` into `m` single-constraint properties preserves
@@ -214,8 +223,8 @@ def acasXuPhi2InputSet : Set (Fin 5 → ℝ) :=
 
 /-- Unfolding lemma for `acasXuPhi2InputSet`. -/
 theorem mem_acasXuPhi2InputSet_iff {x : Fin 5 → ℝ} :
-    x ∈ acasXuPhi2InputSet ↔ 55947.691 ≤ x 0 ∧ 1145 ≤ x 3 ∧ x 4 ≤ 60 :=
-  Iff.rfl
+    x ∈ acasXuPhi2InputSet ↔ 55947.691 ≤ x 0 ∧ 1145 ≤ x 3 ∧ x 4 ≤ 60 := by
+  rfl
 
 /-- Literal printed output set `{y ∈ ℝ^5 | ∃ i, y_0 ≤ y_i}` in `main.tex:2725`, which
 includes `i = 0` (`y_0 ≤ y_0`) and therefore collapses to `Set.univ`. -/
@@ -224,8 +233,8 @@ def acasXuPhi2OutputSetPrinted : Set (Fin 5 → ℝ) :=
 
 /-- Unfolding lemma for `acasXuPhi2OutputSetPrinted`. -/
 theorem mem_acasXuPhi2OutputSetPrinted_iff {y : Fin 5 → ℝ} :
-    y ∈ acasXuPhi2OutputSetPrinted ↔ ∃ i : Fin 5, y 0 ≤ y i :=
-  Iff.rfl
+    y ∈ acasXuPhi2OutputSetPrinted ↔ ∃ i : Fin 5, y 0 ≤ y i := by
+  rfl
 
 /-- Disjunctive output set `{y ∈ ℝ^5 | ∃ i ≠ 0, y_0 ≤ y_i}` of ACAS Xu `φ_2` (Clear-of-Conflict
 is not the strictly maximal score, matching the prose at `main.tex:2729-2730`). -/
@@ -234,8 +243,8 @@ def acasXuPhi2OutputSet : Set (Fin 5 → ℝ) :=
 
 /-- Unfolding lemma for `acasXuPhi2OutputSet`. -/
 theorem mem_acasXuPhi2OutputSet_iff {y : Fin 5 → ℝ} :
-    y ∈ acasXuPhi2OutputSet ↔ ∃ i : Fin 5, i ≠ 0 ∧ y 0 ≤ y i :=
-  Iff.rfl
+    y ∈ acasXuPhi2OutputSet ↔ ∃ i : Fin 5, i ≠ 0 ∧ y 0 ≤ y i := by
+  rfl
 
 /-- ACAS Xu safety property `φ_2` requiring Clear-of-Conflict (`y 0`) not to be the strictly
 maximal output score on `acasXuPhi2InputSet`. -/
@@ -257,7 +266,7 @@ def specRepairAcasXuPhi2FSatPrinted (y : Fin 5 → ℝ) : ℝ :=
 /-- Unfolding lemma for `specRepairAcasXuPhi2FSatPrinted`. -/
 theorem specRepairAcasXuPhi2FSatPrinted_def (y : Fin 5 → ℝ) :
     specRepairAcasXuPhi2FSatPrinted y =
-      Finset.univ.sup' Finset.univ_nonempty (fun i => y i - y 0) :=
+      Finset.univ.sup' Finset.univ_nonempty (fun i => y i - y 0) := by
   rfl
 
 /-- Repaired SpecRepair satisfaction function `f_Sat(y) = max_{i ≠ 0} (y_i - y_0)` for ACAS Xu
@@ -268,7 +277,7 @@ def specRepairAcasXuPhi2FSat (y : Fin 5 → ℝ) : ℝ :=
 /-- Unfolding lemma for `specRepairAcasXuPhi2FSat`. -/
 theorem specRepairAcasXuPhi2FSat_def (y : Fin 5 → ℝ) :
     specRepairAcasXuPhi2FSat y =
-      (Finset.univ.erase (0 : Fin 5)).sup' (by decide) (fun i => y i - y 0) :=
+      (Finset.univ.erase (0 : Fin 5)).sup' (by decide) (fun i => y i - y 0) := by
   rfl
 
 /-- `specRepairAcasXuPhi2FSat` is a satisfaction function for `acasXuPhi2Property`. -/
@@ -308,8 +317,8 @@ def rmiKeyInterval (k_prev k_curr k_next : ℝ) : Set (Fin 1 → ℝ) :=
 /-- Unfolding lemma for `rmiKeyInterval`. -/
 theorem mem_rmiKeyInterval_iff {k_prev k_curr k_next : ℝ} {x : Fin 1 → ℝ} :
     x ∈ rmiKeyInterval k_prev k_curr k_next ↔
-      x 0 ∈ Set.Icc (min (k_prev + 1) k_curr) (max (k_next - 1) k_curr) :=
-  Iff.rfl
+      x 0 ∈ Set.Icc (min (k_prev + 1) k_curr) (max (k_next - 1) k_curr) := by
+  rfl
 
 /-- The lower endpoint of `rmiKeyInterval` is always at most its upper endpoint. -/
 theorem rmiKeyInterval_endpoints_le (k_prev k_curr k_next : ℝ) :
@@ -357,7 +366,7 @@ def rmiSecondStageLowerFSat (p_i ε : ℝ) (y : Fin 1 → ℝ) : ℝ :=
 
 /-- Unfolding lemma for `rmiSecondStageLowerFSat`. -/
 theorem rmiSecondStageLowerFSat_def (p_i ε : ℝ) (y : Fin 1 → ℝ) :
-    rmiSecondStageLowerFSat p_i ε y = y 0 - p_i + ε :=
+    rmiSecondStageLowerFSat p_i ε y = y 0 - p_i + ε := by
   rfl
 
 /-- Affine satisfaction function `f_Sat(y) = p_i + ε - y_0` for `rmiSecondStageUpperProperty`. -/
@@ -366,7 +375,7 @@ def rmiSecondStageUpperFSat (p_i ε : ℝ) (y : Fin 1 → ℝ) : ℝ :=
 
 /-- Unfolding lemma for `rmiSecondStageUpperFSat`. -/
 theorem rmiSecondStageUpperFSat_def (p_i ε : ℝ) (y : Fin 1 → ℝ) :
-    rmiSecondStageUpperFSat p_i ε y = p_i + ε - y 0 :=
+    rmiSecondStageUpperFSat p_i ε y = p_i + ε - y 0 := by
   rfl
 
 /-- `rmiSecondStageLowerFSat p_i ε` is an exact satisfaction function for
@@ -458,8 +467,8 @@ theorem isLinearSpecification_rmiSecondStageSplitSpec {ι : Type*}
     if hL : φ ∈ Set.range lowerProp then rmiSecondStageLowerFSat (p (Classical.choose hL)) ε
     else if hU : φ ∈ Set.range upperProp then rmiSecondStageUpperFSat (p (Classical.choose hU)) ε
     else fun _ => 0, ?_⟩
+  rw [isLinearSpecification_iff]
   intro φ hφ
-  dsimp only
   split_ifs with hL hU
   · exact Eq.ndrec (motive := fun ψ =>
         IsLinearProperty ψ (rmiSecondStageLowerFSat (p (Classical.choose hL)) ε))
@@ -486,19 +495,20 @@ noncomputable def nonVacuityLinearRegProblem : RepairProblem ((Fin 2 → ℝ) ×
 
 @[simp]
 theorem nonVacuityLinearRegProblem_net :
-    nonVacuityLinearRegProblem.net = linearRegressionNet := rfl
+    nonVacuityLinearRegProblem.net = linearRegressionNet := by rfl
 
 @[simp]
 theorem nonVacuityLinearRegProblem_property :
-    nonVacuityLinearRegProblem.property = ⟨hyperRectangle ![-1, -1] ![1, 1], {y | 1 ≤ y 0}⟩ := rfl
+    nonVacuityLinearRegProblem.property = ⟨hyperRectangle ![-1, -1] ![1, 1], {y | 1 ≤ y 0}⟩ := by
+  rfl
 
 @[simp]
 theorem nonVacuityLinearRegProblem_fSat :
-    nonVacuityLinearRegProblem.fSat = fun y : Fin 1 → ℝ => y 0 - 1 := rfl
+    nonVacuityLinearRegProblem.fSat = fun y : Fin 1 → ℝ => y 0 - 1 := by rfl
 
 @[simp]
 theorem nonVacuityLinearRegProblem_objective :
-    nonVacuityLinearRegProblem.objective = mseObjective ![0] (fun _ => 1) := rfl
+    nonVacuityLinearRegProblem.objective = mseObjective ![0] (fun _ => 1) := by rfl
 
 /-- Joint intended-domain non-vacuity witness for linear-constraint termination
 (`lin_term_exists_terminating_run` and `linearRegression_terminating_run_bound_and_optimality`): on
@@ -540,7 +550,7 @@ theorem nonVacuity_linearRegression_witness :
     refine ⟨0, fun i _ => ?_⟩
     fin_cases i <;> simp
   have hfeas : (repairFeasibleSet nonVacuityLinearRegProblem).Nonempty := by
-    refine ⟨(0, 1), fun x _ => ?_⟩
+    refine ⟨(0, 1), mem_repairFeasibleSet_iff.2 fun x _ => ?_⟩
     rw [nonVacuityLinearRegProblem_fSat, nonVacuityLinearRegProblem_net]
     change 0 ≤ linearRegressionNet (0, 1) x 0 - 1
     simp [linearRegressionNet_apply]
@@ -929,7 +939,9 @@ theorem nonVacuity_singleReluNeuron_witness :
       norm_num
   have hpref : ∀ k < 2, PrefersVertexGlobalMinV
       (singleReluRepairProblem 2 φ (fun y => y 0 - 1) J) (θ k) (x k) := by
-    intro k hk _
+    intro k hk
+    rw [prefersVertexGlobalMinV_iff]
+    intro _
     have hk_cases : k = 0 ∨ k = 1 := by omega
     rcases hk_cases with rfl | rfl
     · simpa only [singleReluRepairProblem_property, x, ↓reduceIte] using hx₀_ext
@@ -1052,5 +1064,104 @@ theorem erratum4_acasXu_printed_vacuous_counterexample :
     all_goals norm_num at hle
   refine ⟨huniv, hnonneg, hnotmem, fun hsat => ?_⟩
   exact hnotmem ((hsat ![1, 0, 0, 0, 0]).mpr (hnonneg ![1, 0, 0, 0, 0]))
+
+/-- Counterexample for local vs. global minimisers of `CR_N` in Example 1 (`main.tex:1042-1073`,
+`2068-2079`): under Algorithm 1's literal local-minimiser step on `example1RepairProblem`, the
+iterates `θ = (2, 1, ...)`, `x = (0, 0, ...)` form a valid 2-step terminating execution with
+`θ 1 = 1` (whereas all global-minimiser iterates satisfy `2 ≤ θ k` and diverge). -/
+theorem example1_local_min_terminating_counterexample :
+    ∃ θ x, IsCgrTerminatingRun example1RepairProblem θ x 2 ∧ θ 1 = 1 :=
+  ⟨fun k => if k = 0 then 2 else 1, fun _ _ => 0, example1_local_terminating_run, by norm_num⟩
+
+/-- Necessity of `(repairFeasibleSet R).Nonempty` in `lin_term_exists_terminating_run` and
+`elem_monot_hyperrect_exists_terminating_run`: on `[0, 1]`, the infeasible constant repair problem
+`net θ x = fun _ => -1`, `fSat y = y 0`, `J θ = θ ^ 2` satisfies all regularity, linearity,
+element-wise monotonicity, and conditional `CR_k`-solvability hypotheses, yet admits no terminating
+CGR execution. -/
+theorem lin_term_infeasible_no_terminating_run :
+    let φ : Property 1 1 := ⟨hyperRectangle ![0] ![1], {y | 0 ≤ y 0}⟩
+    let R : RepairProblem ℝ 1 1 :=
+      ⟨fun _ _ _ => -1, φ, fun y => y 0, fun θ => θ ^ 2⟩
+    IsSatisfactionFunction R.property R.fSat ∧
+      R.property.inputSet.Nonempty ∧
+      IsCompact R.property.inputSet ∧
+      TauCeti.IsConvexPolyhedron R.property.inputSet ∧
+      (∀ θ', IsAffineReal (fun x => R.fSat (R.net θ' x))) ∧
+      (∀ θ', ContinuousOn (fun x => R.fSat (R.net θ' x)) (hyperRectangle ![0] ![1])) ∧
+      (∀ θ', IsElementwiseMonotoneOn (hyperRectangle ![0] ![1])
+        (fun x => R.fSat (R.net θ' x))) ∧
+      (∀ (k : ℕ) (xs : Fin k → (Fin 1 → ℝ)),
+        (∀ i, xs i ∈ R.property.inputSet) → (crFeasibleSet R xs).Nonempty →
+        ∃ θ₀, IsLocalMinCR R xs θ₀) ∧
+      repairFeasibleSet R = ∅ ∧
+      ¬ ∃ θ x nBar, IsCgrTerminatingRun R θ x nBar := by
+  intro φ R
+  have hx0 : (0 : Fin 1 → ℝ) ∈ R.property.inputSet := fun i _ => by fin_cases i; norm_num
+  refine ⟨by exact fun _ => Iff.rfl, ⟨0, hx0⟩, isCompact_hyperRectangle _ _,
+    isConvexPolyhedron_hyperRectangle _ _, fun _ => IsAffineReal.const (-1),
+    fun _ => continuousOn_const,
+    fun _ => isElementwiseMonotoneOn_iff.2 fun i _ _ => Or.inl (fun _ _ _ _ _ => le_rfl),
+    ?_, ?_, ?_⟩
+  · intro k xs _ hcr
+    cases k with
+    | zero =>
+      refine ⟨0, IsGlobalMinCR.isLocalMinCR (isGlobalMinCR_iff.2 ?_)⟩
+      refine ⟨by simp [crFeasibleSet_zero], fun θ' _ => ?_⟩
+      change (0 : ℝ) ^ 2 ≤ θ' ^ 2
+      nlinarith
+    | succ m =>
+      exfalso
+      obtain ⟨θ', hθ'⟩ := hcr
+      have h0 := mem_crFeasibleSet_iff.1 hθ' ⟨0, Nat.succ_pos m⟩
+      change 0 ≤ (-1 : ℝ) at h0
+      norm_num at h0
+  · refine Set.eq_empty_iff_forall_notMem.2 fun θ hmem => ?_
+    have h0 := mem_repairFeasibleSet_iff.1 hmem 0 hx0
+    change 0 ≤ (-1 : ℝ) at h0
+    norm_num at h0
+  · rintro ⟨θ, x, nBar, hterm⟩
+    have hlast := hterm.2.2.2
+    change 0 ≤ (-1 : ℝ) at hlast
+    norm_num at hlast
+
+/-- Necessity of `CR_k`-minimiser existence in `lin_term_exists_terminating_run` and
+`elem_monot_hyperrect_exists_terminating_run`: on `[0, 1]`, the feasible constant repair problem
+`net θ x = fun _ => 1`, `fSat y = y 0`, `J θ = -θ` satisfies feasibility and all linearity and
+element-wise monotonicity hypotheses, yet admits no `CR_0` local minimiser and hence no terminating
+CGR execution. -/
+theorem lin_term_no_cr_min_no_terminating_run :
+    let φ : Property 1 1 := ⟨hyperRectangle ![0] ![1], {y | 0 ≤ y 0}⟩
+    let R : RepairProblem ℝ 1 1 :=
+      ⟨fun _ _ _ => 1, φ, fun y => y 0, fun θ => -θ⟩
+    IsSatisfactionFunction R.property R.fSat ∧
+      R.property.inputSet.Nonempty ∧
+      IsCompact R.property.inputSet ∧
+      TauCeti.IsConvexPolyhedron R.property.inputSet ∧
+      (∀ θ', IsAffineReal (fun x => R.fSat (R.net θ' x))) ∧
+      (∀ θ', ContinuousOn (fun x => R.fSat (R.net θ' x)) (hyperRectangle ![0] ![1])) ∧
+      (∀ θ', IsElementwiseMonotoneOn (hyperRectangle ![0] ![1])
+        (fun x => R.fSat (R.net θ' x))) ∧
+      (repairFeasibleSet R).Nonempty ∧
+      ¬ ∃ θ x nBar, IsCgrTerminatingRun R θ x nBar := by
+  intro φ R
+  refine ⟨by exact fun _ => Iff.rfl, ⟨0, fun i _ => by fin_cases i; norm_num⟩,
+    isCompact_hyperRectangle _ _, isConvexPolyhedron_hyperRectangle _ _,
+    fun _ => IsAffineReal.const 1, fun _ => continuousOn_const,
+    fun _ => isElementwiseMonotoneOn_iff.2 fun i _ _ => Or.inl (fun _ _ _ _ _ => le_rfl),
+    ?_, ?_⟩
+  · refine ⟨0, mem_repairFeasibleSet_iff.2 fun x _ => ?_⟩
+    change 0 ≤ (1 : ℝ)
+    norm_num
+  · rintro ⟨θ, x, nBar, hterm⟩
+    have hloc := (hterm.2.1 0 hterm.1).1
+    obtain ⟨_, hmin⟩ := isLocalMinCR_iff.1 hloc
+    rw [IsLocalMinOn, IsMinFilter, eventually_nhdsWithin_iff, Metric.eventually_nhds_iff] at hmin
+    obtain ⟨ε, hε, hball⟩ := hmin
+    have hdist : dist (θ 0 + ε / 2) (θ 0) < ε := by
+      rw [Real.dist_eq, add_sub_cancel_left, abs_of_pos (half_pos hε)]
+      linarith
+    have hle := hball hdist (by simp [crFeasibleSet_zero])
+    change -(θ 0) ≤ -(θ 0 + ε / 2) at hle
+    linarith
 
 end Papers.arxiv_2301_11342

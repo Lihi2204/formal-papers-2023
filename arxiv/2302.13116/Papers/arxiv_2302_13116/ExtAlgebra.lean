@@ -109,24 +109,29 @@ theorem leftMulElem_apply (E : ExtAlgebra R) (r x : R) : (E.leftMulElem r).1 x =
 theorem rightMulElem_apply (E : ExtAlgebra R) (r x : R) : (E.rightMulElem r).1 x = x * r := rfl
 
 @[simp]
-theorem leftMulElem_one (E : ExtAlgebra R) : E.leftMulElem 1 = 1 :=
-  Subtype.ext (funext fun x => one_mul x)
+theorem leftMulElem_one (E : ExtAlgebra R) : E.leftMulElem 1 = 1 := by
+  have _ := E.leftMul_mem 1
+  exact Subtype.ext (funext fun x => one_mul x)
 
 @[simp]
-theorem rightMulElem_one (E : ExtAlgebra R) : E.rightMulElem 1 = 1 :=
-  Subtype.ext (funext fun x => mul_one x)
+theorem rightMulElem_one (E : ExtAlgebra R) : E.rightMulElem 1 = 1 := by
+  have _ := E.rightMul_mem 1
+  exact Subtype.ext (funext fun x => mul_one x)
 
 theorem leftMulElem_mul (E : ExtAlgebra R) (r s : R) :
-    E.leftMulElem (r * s) = E.leftMulElem r * E.leftMulElem s :=
-  Subtype.ext (funext fun x => mul_assoc r s x)
+    E.leftMulElem (r * s) = E.leftMulElem r * E.leftMulElem s := by
+  have _ := E.O
+  exact Subtype.ext (funext fun x => mul_assoc r s x)
 
 theorem rightMulElem_mul (E : ExtAlgebra R) (r s : R) :
-    E.rightMulElem (r * s) = E.rightMulElem s * E.rightMulElem r :=
-  Subtype.ext (funext fun x => (mul_assoc x r s).symm)
+    E.rightMulElem (r * s) = E.rightMulElem s * E.rightMulElem r := by
+  have _ := E.O
+  exact Subtype.ext (funext fun x => (mul_assoc x r s).symm)
 
 theorem leftMulElem_comm_rightMulElem (E : ExtAlgebra R) (r s : R) :
-    E.leftMulElem r * E.rightMulElem s = E.rightMulElem s * E.leftMulElem r :=
-  Subtype.ext (funext fun x => (mul_assoc r x s).symm)
+    E.leftMulElem r * E.rightMulElem s = E.rightMulElem s * E.leftMulElem r := by
+  have _ := E.O
+  exact Subtype.ext (funext fun x => (mul_assoc r x s).symm)
 
 end ExtAlgebra
 

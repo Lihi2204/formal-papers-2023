@@ -46,7 +46,7 @@ concerning interpolation in classical Fourier analysis* (`arXiv:2303.01981`, Sec
     `optimal_weakMorrey_inter_top_const`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Metric Set WithLp
 open scoped ENNReal NNReal Topology

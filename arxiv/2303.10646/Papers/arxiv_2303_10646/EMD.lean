@@ -47,7 +47,7 @@ variable {V : Type*} [DecidableEq V]
 
 /-- Self-contained local specification of a subtree `t` of a valid `NiceCliqueTree` of `G`:
 local validity, subtree-boundary separation, and internal edge coverage. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def SubtreeSpec (G : SimpleGraph V) (t : NiceCliqueTree V) : Prop :=
   t.LocalValid G ∧
   (∀ ⦃u w : V⦄, u ∈ t.subtreeVerts \ t.bag → w ∉ t.subtreeVerts → ¬ G.Adj u w) ∧
@@ -222,7 +222,7 @@ section VectorsAndTraces
 variable {V α : Type*}
 
 /-- Minimum coordinate of a natural-valued vector on a bag `K` (`0` if `K` is empty). -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def vecMin {K : Finset V} (f : K → ℕ) : ℕ :=
   if hK : K.Nonempty then
     (K.attach.image f).min' (by
@@ -258,7 +258,7 @@ theorem vecMin_add_const {K : Finset V} (hK : K.Nonempty) (f : K → ℕ) (c : �
   omega
 
 /-- Restriction of a vector on `K₂` to a subset `K₁ ⊆ K₂` (corresponds to `r⁻`). -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def restrictVec {K₁ K₂ : Finset V} (h : K₁ ⊆ K₂) (f : K₂ → α) : K₁ → α :=
   fun u ↦ f ⟨u.1, h u.2⟩
 
@@ -267,7 +267,7 @@ theorem restrictVec_apply {K₁ K₂ : Finset V} (h : K₁ ⊆ K₂) (f : K₂ �
 
 /-- Extension of a vector on `K` to `insert v K` by assigning value `m` at `v` (corresponds to
 `r | m` when `v ∉ K`). -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def extendVec [DecidableEq V] {K : Finset V} (f : K → α) (v : V) (m : α) :
     ↥(insert v K) → α :=
   fun u ↦ if h : u.1 ∈ K then f ⟨u.1, h⟩ else m
@@ -293,7 +293,7 @@ theorem restrictVec_extendVec [DecidableEq V] {K : Finset V} (f : K → α) (v :
   ext ⟨x, hx⟩; simp [restrictVec, extendVec, hx]
 
 /-- Extension of a vector on `K.erase v` to `K` by assigning value `m` at `v`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def extendErase [DecidableEq V] {K : Finset V} (v : V) (f : ↥(K.erase v) → α) (m : α) :
     K → α :=
   fun u ↦ if h : u.1 = v then m else f ⟨u.1, Finset.mem_erase.mpr ⟨h, u.2⟩⟩
@@ -323,7 +323,7 @@ theorem restrictVec_extendErase [DecidableEq V] {K : Finset V} (v : V)
   simp [restrictVec, extendErase, hne]
 
 /-- Transport a vector along an equality of bags `K₁ = K₂`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def castVec {K₁ K₂ : Finset V} (h : K₁ = K₂) (f : K₁ → α) : K₂ → α :=
   fun u ↦ f ⟨u.1, h.symm ▸ u.2⟩
 
@@ -332,15 +332,16 @@ theorem castVec_apply {K₁ K₂ : Finset V} (h : K₁ = K₂) (f : K₁ → α)
 
 /-- A Boolean trace vector on `K` is *valid* if it is not the all-ones vector, i.e., at least one
 coordinate is `false` (`0`). -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def IsValidTrace {K : Finset V} (r : K → Bool) : Prop :=
   ∃ u : K, r u = false
 
-instance decidable_isValidTrace {K : Finset V} (r : K → Bool) : Decidable (IsValidTrace r) :=
+@[nolint defsWithUnderscore]
+instance instDecidableIsValidTrace {K : Finset V} (r : K → Bool) : Decidable (IsValidTrace r) :=
   Fintype.decidableExistsFintype
 
 /-- Distance vector of a vertex `x` to a bag `K` (`main.tex:326`). -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def distVec (G : SimpleGraph V) (K : Finset V) (x : V) : K → ℕ :=
   fun u ↦ G.dist x u.1
 
@@ -360,7 +361,7 @@ theorem vecMin_distVec {G : SimpleGraph V} {K : Finset V} (hK : K.Nonempty) (x :
 
 /-- Trace vector of a vertex `x` on a clique `K` (`main.tex:333`): coordinate `u` is `false` (`0`)
 if `G.dist x u = d(x, K)` and `true` (`1`) otherwise (`d(x, K) + 1`). -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def traceVec (G : SimpleGraph V) (K : Finset V) (x : V) : K → Bool :=
   fun u ↦ decide (G.dist x u.1 ≠ distToSet G x (K : Set V))
 
@@ -392,7 +393,7 @@ theorem isValidTrace_traceVec {G : SimpleGraph V} {K : Finset V} (hKne : K.Nonem
   exact ⟨⟨u, Finset.mem_coe.mp huK⟩, traceVec_eq_false_iff.mpr heq⟩
 
 /-- Trace set `Tr_K(S)` of a finite vertex set `S` on `K` (`main.tex:335`). -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def traceSet (G : SimpleGraph V) (K : Finset V) (S : Finset V) : Finset (K → Bool) :=
   S.image (traceVec G K)
 
@@ -401,7 +402,7 @@ theorem traceSet_eq_image (G : SimpleGraph V) (K : Finset V) (S : Finset V) :
 
 /-- Vector resolution (`def_resolve_vec`, `main.tex:340-342`): trace vector `r` resolves `(p, q)`
 if `min_u (p u + r u) ≠ min_u (q u + r u)`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def ResolvesVec {K : Finset V} (r : K → Bool) (p q : K → ℕ) : Prop :=
   vecMin (fun u ↦ p u + if r u then 1 else 0) ≠ vecMin (fun u ↦ q u + if r u then 1 else 0)
 
@@ -410,16 +411,18 @@ theorem resolvesVec_iff {K : Finset V} {r : K → Bool} {p q : K → ℕ} :
       vecMin (fun u ↦ p u + if r u then 1 else 0) ≠
         vecMin (fun u ↦ q u + if r u then 1 else 0) := Iff.rfl
 
-instance decidable_resolvesVec {K : Finset V} (r : K → Bool) (p q : K → ℕ) :
+@[nolint defsWithUnderscore]
+instance instDecidableResolvesVec {K : Finset V} (r : K → Bool) (p q : K → ℕ) :
     Decidable (ResolvesVec r p q) :=
   inferInstanceAs (Decidable (_ ≠ _))
 
 /-- Resolution of a pair of distance vectors by a set `M` of trace vectors (`main.tex:353-355`). -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def SetResolvesVec {K : Finset V} (M : Finset (K → Bool)) (p q : K → ℕ) : Prop :=
   ∃ r ∈ M, ResolvesVec r p q
 
-instance decidable_setResolvesVec {K : Finset V} (M : Finset (K → Bool))
+@[nolint defsWithUnderscore]
+instance instDecidableSetResolvesVec {K : Finset V} (M : Finset (K → Bool))
     (p q : K → ℕ) : Decidable (SetResolvesVec M p q) :=
   Finset.decidableExistsAndFinset
 
@@ -548,19 +551,19 @@ section EMDCore
 variable {V : Type*}
 
 /-- Coerce a `Fin 4`-valued distance vector on `K` to `K → ℕ`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def toNat4 {K : Finset V} (p : K → Fin 4) : K → ℕ := fun u ↦ (p u).1
 
 theorem toNat4_apply {K : Finset V} (p : K → Fin 4) (u : K) : toNat4 p u = (p u).1 := rfl
 
 /-- Coerce a `Fin 5`-valued distance vector on `K` to `K → ℕ`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def toNat5 {K : Finset V} (q : K → Fin 5) : K → ℕ := fun u ↦ (q u).1
 
 theorem toNat5_apply {K : Finset V} (q : K → Fin 5) (u : K) : toNat5 q u = (q u).1 := rfl
 
 /-- Embed a `Fin 4`-valued distance vector into `Fin 5`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def fin4ToFin5 {K : Finset V} (p : K → Fin 4) : K → Fin 5 := fun u ↦ ⟨(p u).1, by omega⟩
 
 theorem fin4ToFin5_val {K : Finset V} (p : K → Fin 4) (u : K) :
@@ -585,52 +588,55 @@ theorem toNat5_injective {K : Finset V} : Function.Injective (toNat5 (K := K)) :
 @[ext]
 structure EMDData (K : Finset V) where
   /-- Prescribed subset of `K` included in the resolving set. -/
-  S_I : Finset V
+  sI : Finset V
   /-- Required internal trace vectors on `K`. -/
-  D_int : Finset (K → Bool)
+  dInt : Finset (K → Bool)
   /-- Available external trace vectors on `K`. -/
-  D_ext : Finset (K → Bool)
+  dExt : Finset (K → Bool)
   /-- Pairs `(p, q)` of distance vectors (`p` inside at distance `≤ 2`, `q` outside at distance
   `≤ min p + 1 ≤ 3`) required to be resolved by the subtree solution. -/
-  D_pair : Finset ((K → Fin 4) × (K → Fin 5))
+  dPair : Finset ((K → Fin 4) × (K → Fin 5))
   deriving DecidableEq
+
+attribute [nolint defsWithUnderscore] EMDData.sI EMDData.dInt EMDData.dExt EMDData.dPair
+  instDecidableEqEMDData instDecidableEqEMDData.decEq
 
 /-- Validity predicate for an EMD instance `I` at a node `t` of a nice clique tree
 (`main.tex:360-370`, with the closed `D_pair` outer-distance bound `d(y, K) ≤ d(x, K) + 1 ≤ 3`
 and valid-trace invariant on `D_int`, `D_ext`). -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def IsValidEMDInstance [DecidableEq V] (G : SimpleGraph V) (t : NiceCliqueTree V)
     (I : EMDData t.bag) : Prop :=
-  I.S_I ⊆ t.bag ∧
-  (∀ r ∈ I.D_int, IsValidTrace r) ∧
-  (∀ r ∈ I.D_ext, IsValidTrace r) ∧
-  (I.D_ext.Nonempty ∨ I.S_I.Nonempty) ∧
-  (∀ pq ∈ I.D_pair,
+  I.sI ⊆ t.bag ∧
+  (∀ r ∈ I.dInt, IsValidTrace r) ∧
+  (∀ r ∈ I.dExt, IsValidTrace r) ∧
+  (I.dExt.Nonempty ∨ I.sI.Nonempty) ∧
+  (∀ pq ∈ I.dPair,
     (∃ x ∈ t.subtreeVerts, distToSet G x (t.bag : Set V) ≤ 2 ∧
       distVec G t.bag x = toNat4 pq.1) ∧
     (∃ y ∉ t.subtreeVerts, distToSet G y (t.bag : Set V) ≤ vecMin (toNat4 pq.1) + 1 ∧
       distVec G t.bag y = toNat5 pq.2))
 
 /-- Solution predicate for an EMD instance `I` (`def_instance`, `main.tex:373-382`):
-`(S1)` resolves all pairs in `t.subtreeVerts` via `S` or `I.D_ext`,
-`(S2)` realizes all traces in `I.D_int`,
-`(S3)` resolves all vertex pairs realizing `(p, q) ∈ I.D_pair`, and
-`(S4)` satisfies `S ∩ t.bag = I.S_I`. -/
-@[expose]
+`(S1)` resolves all pairs in `t.subtreeVerts` via `S` or `I.dExt`,
+`(S2)` realizes all traces in `I.dInt`,
+`(S3)` resolves all vertex pairs realizing `(p, q) ∈ I.dPair`, and
+`(S4)` satisfies `S ∩ t.bag = I.sI`. -/
+@[expose, nolint defsWithUnderscore]
 def IsEMDSolution [DecidableEq V] (G : SimpleGraph V) (t : NiceCliqueTree V)
     (I : EMDData t.bag) (S : Finset V) : Prop :=
   S ⊆ t.subtreeVerts ∧
   (∀ x ∈ t.subtreeVerts, ∀ y ∈ t.subtreeVerts, x ≠ y →
     SetResolves G (S : Set V) x y ∨
-      SetResolvesVec I.D_ext (distVec G t.bag x) (distVec G t.bag y)) ∧
-  (∀ r ∈ I.D_int, ∃ s ∈ S, traceVec G t.bag s = r) ∧
-  (∀ pq ∈ I.D_pair, ∀ x ∈ t.subtreeVerts, distVec G t.bag x = toNat4 pq.1 →
+      SetResolvesVec I.dExt (distVec G t.bag x) (distVec G t.bag y)) ∧
+  (∀ r ∈ I.dInt, ∃ s ∈ S, traceVec G t.bag s = r) ∧
+  (∀ pq ∈ I.dPair, ∀ x ∈ t.subtreeVerts, distVec G t.bag x = toNat4 pq.1 →
     ∀ y ∉ t.subtreeVerts, distVec G t.bag y = toNat5 pq.2 → SetResolves G (S : Set V) x y) ∧
-  S ∩ t.bag = I.S_I
+  S ∩ t.bag = I.sI
 
 /-- Extended metric dimension `dim(I)` in `ℕ∞` (`def_dim`, `main.tex:385-387`): the minimum
 cardinality of a solution `S` of `I`, or `⊤` if no solution exists. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def emdDim [DecidableEq V] (G : SimpleGraph V) (t : NiceCliqueTree V)
     (I : EMDData t.bag) : ℕ∞ :=
   ⨅ (S : Finset V) (_ : IsEMDSolution G t I S), (S.card : ℕ∞)
@@ -671,12 +677,12 @@ theorem exists_isEMDSolution_card_eq_emdDim [DecidableEq V] {G : SimpleGraph V}
 
 /-- The canonical root EMD instance `I₀ = ({r}, ∅, ∅, ∅)` for a nice clique tree rooted at `{r}`
 (`Lemma correct`, `main.tex:393-395`). -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def rootEMDInstance [DecidableEq V] {T : NiceCliqueTree V} {r : V} : EMDData T.bag :=
   ⟨{r}, ∅, ∅, ∅⟩
 
 /-- Minimum cardinality of a metric generator (resolving set) of `G` containing vertex `r`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def minResolvingContaining (G : SimpleGraph V) (r : V) : ℕ :=
   sInf {k : ℕ | ∃ S : Finset V, S.card = k ∧ r ∈ S ∧ G.IsMetricGenerator (S : Set V)}
 
@@ -730,16 +736,16 @@ metric dimension of any valid EMD instance at a leaf node `NiceCliqueTree.leaf v
 theorem emdDim_leaf [DecidableEq V] {G : SimpleGraph V} (hG : G.Connected) {v : V}
     {I : EMDData (NiceCliqueTree.leaf v).bag} (hI : IsValidEMDInstance G (.leaf v) I) :
     emdDim G (.leaf v) I =
-      if I.S_I = ∅ ∧ I.D_int = ∅ ∧ I.D_pair = ∅ then (0 : ℕ∞)
-      else if I.S_I = {v} ∧ I.D_int ⊆ {fun _ ↦ false} then (1 : ℕ∞)
+      if I.sI = ∅ ∧ I.dInt = ∅ ∧ I.dPair = ∅ then (0 : ℕ∞)
+      else if I.sI = {v} ∧ I.dInt ⊆ {fun _ ↦ false} then (1 : ℕ∞)
       else ⊤ := by
-  have hsub_SI : I.S_I = ∅ ∨ I.S_I = {v} := by
-    have h : I.S_I ⊆ {v} := hI.1
+  have hsub_SI : I.sI = ∅ ∨ I.sI = {v} := by
+    have h : I.sI ⊆ {v} := hI.1
     exact Finset.subset_singleton_iff.mp h
-  have hsol_eq : ∀ S : Finset V, IsEMDSolution G (.leaf v) I S → S = I.S_I := by
+  have hsol_eq : ∀ S : Finset V, IsEMDSolution G (.leaf v) I S → S = I.sI := by
     intro S hS
     have h1 : S ⊆ {v} := hS.1
-    have h2 : S ∩ {v} = I.S_I := hS.2.2.2.2
+    have h2 : S ∩ {v} = I.sI := hS.2.2.2.2
     rw [Finset.inter_eq_left.mpr h1] at h2
     exact h2
   split_ifs with h0 h1
@@ -784,13 +790,13 @@ theorem emdDim_leaf [DecidableEq V] {G : SimpleGraph V} (hG : G.Connected) {v : 
     subst hSeq
     rcases hsub_SI with hSI | hSI
     · rw [hSI] at hS
-      have hDint : I.D_int = ∅ := by
+      have hDint : I.dInt = ∅ := by
         ext r
         simp only [Finset.notMem_empty, iff_false]
         intro hr
         obtain ⟨s, hs, -⟩ := hS.2.2.1 r hr
         exact Finset.notMem_empty s hs
-      have hDpair : I.D_pair = ∅ := by
+      have hDpair : I.dPair = ∅ := by
         ext pq
         simp only [Finset.notMem_empty, iff_false]
         intro hpq
@@ -798,7 +804,7 @@ theorem emdDim_leaf [DecidableEq V] {G : SimpleGraph V} (hG : G.Connected) {v : 
         obtain ⟨s, hs, -⟩ := hS.2.2.2.1 pq hpq x hx hxp y hy hyq
         exact Finset.notMem_empty s (Finset.mem_coe.mp hs)
       exact h0 ⟨hSI, hDint, hDpair⟩
-    · have hDint : I.D_int ⊆ {fun _ ↦ false} := by
+    · have hDint : I.dInt ⊆ {fun _ ↦ false} := by
         intro r hr
         rw [Finset.mem_singleton]
         obtain ⟨u, hu⟩ := hI.2.1 r hr
@@ -818,7 +824,7 @@ section ExactDistSets
 variable {V : Type*} [DecidableEq V]
 
 /-- Helper to coerce `ℕ` into `Fin 5` by clamping at `4` (exact on values `≤ 4`). -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def toFin5 (n : ℕ) : Fin 5 := ⟨min n 4, by omega⟩
 
 theorem toFin5_val_of_le_four {n : ℕ} (hn : n ≤ 4) : (toFin5 n).1 = n := by
@@ -827,7 +833,7 @@ theorem toFin5_val_of_le_four {n : ℕ} (hn : n ≤ 4) : (toFin5 n).1 = n := by
 /-- Bottom-up exact set of `Fin 5`-valued distance vectors on `t.bag` of all vertices
 `x ∈ t.subtreeVerts` at distance `≤ 3` from `t.bag`. Computed purely from `t` without querying
 graph distances. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def insideDist3 : (t : NiceCliqueTree V) → Finset (t.bag → Fin 5)
   | .leaf _ => {fun _ ↦ ⟨0, by omega⟩}
   | .introduce v c =>
@@ -1051,7 +1057,7 @@ theorem mem_insideDist3_iff {G : SimpleGraph V} (hG : G.Connected) {t : NiceCliq
 
 /-- Exact top-down transition of the `outsideDist3` distance-vector set across each constructor of
 `NiceCliqueTree`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def outsideDist3IntroChild (v : V) (c : NiceCliqueTree V)
     (out : Finset (↥(insert v c.bag) → Fin 5)) : Finset (c.bag → Fin 5) :=
   insert (fun _ ↦ ⟨1, by omega⟩)
@@ -1060,13 +1066,13 @@ def outsideDist3IntroChild (v : V) (c : NiceCliqueTree V)
       (restrictVec (Finset.subset_insert v c.bag)))
 
 /-- Top-down transition of `outsideDist3` across a forget node `NiceCliqueTree.forget v c`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def outsideDist3ForgetChild (v : V) (c : NiceCliqueTree V)
     (out : Finset (↥(c.bag.erase v) → Fin 5)) : Finset (c.bag → Fin 5) :=
   out.image fun q ↦ extendErase v q (toFin5 (vecMin (toNat5 q) + 1))
 
 /-- Top-down transition of `outsideDist3` to the left child `l` of `NiceCliqueTree.join l r`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def outsideDist3JoinLeft (l r : NiceCliqueTree V)
     (out : Finset (l.bag → Fin 5)) : Finset (l.bag → Fin 5) :=
   out ∪
@@ -1081,7 +1087,7 @@ theorem outsideDist3JoinLeft_eq_of_bag_eq {l r : NiceCliqueTree V} (h : l.bag = 
   simp [outsideDist3JoinLeft, h]
 
 /-- Top-down transition of `outsideDist3` to the right child `r` of `NiceCliqueTree.join l r`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def outsideDist3JoinRight (l r : NiceCliqueTree V)
     (out : Finset (l.bag → Fin 5)) : Finset (r.bag → Fin 5) :=
   if h : l.bag = r.bag then
@@ -1097,7 +1103,7 @@ theorem outsideDist3JoinRight_eq_of_bag_eq {l r : NiceCliqueTree V} (h : l.bag =
   simp [outsideDist3JoinRight, h]
 
 /-- Invariant predicate for the top-down `outsideDist3` set at a subtree `t`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def IsOutsideDist3 (G : SimpleGraph V) (t : NiceCliqueTree V)
     (out : Finset (t.bag → Fin 5)) : Prop :=
   ∀ q : t.bag → Fin 5, q ∈ out ↔
@@ -1375,20 +1381,21 @@ theorem isOutsideDist3_join_right {G : SimpleGraph V} (hG : G.Connected)
 
 /-- Computable validity predicate for an EMD instance `I` at a bag `K`, parameterized by the
 precomputed exact `insideDist3` and `outsideDist3` sets (`main.tex:360-370`). -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def IsValidEMDData {K : Finset V} (in3 out3 : Finset (K → Fin 5)) (I : EMDData K) : Prop :=
-  I.S_I ⊆ K ∧
-  (∀ r ∈ I.D_int, IsValidTrace r) ∧
-  (∀ r ∈ I.D_ext, IsValidTrace r) ∧
-  (I.D_ext.Nonempty ∨ I.S_I.Nonempty) ∧
-  (∀ pq ∈ I.D_pair,
+  I.sI ⊆ K ∧
+  (∀ r ∈ I.dInt, IsValidTrace r) ∧
+  (∀ r ∈ I.dExt, IsValidTrace r) ∧
+  (I.dExt.Nonempty ∨ I.sI.Nonempty) ∧
+  (∀ pq ∈ I.dPair,
     vecMin (toNat4 pq.1) ≤ 2 ∧
     fin4ToFin5 pq.1 ∈ in3 ∧
     vecMin (toNat5 pq.2) ≤ vecMin (toNat4 pq.1) + 1 ∧
     pq.2 ∈ out3)
 
-instance decidable_isValidEMDData {K : Finset V} (in3 out3 : Finset (K → Fin 5)) (I : EMDData K) :
-    Decidable (IsValidEMDData in3 out3 I) :=
+@[nolint defsWithUnderscore]
+instance instDecidableIsValidEMDData {K : Finset V} (in3 out3 : Finset (K → Fin 5))
+    (I : EMDData K) : Decidable (IsValidEMDData in3 out3 I) :=
   inferInstanceAs (Decidable (_ ∧ _ ∧ _ ∧ _ ∧ _))
 
 /-- Equivalence between computable `IsValidEMDData` and graph-theoretic `IsValidEMDInstance`

@@ -31,10 +31,10 @@ This module formalizes Section II of Lei, Tang, and Wang,
    (`receivedPower_ge_iff_le_maxCommDistance`), exact calibration of `minRequiredPower`, and
    transmit power scaling `P = Θ(r^α)` in the Short-Hop (`Θ(1)`) and Long-Hop (`Θ(n^(α/2))`)
    regimes (Section II.B, Eqs. (1)–(3)).
-3. Single-tier throughput components (Section II.C, Eqs. (4)–(10)): Shannon link-rate monotonicity
-   and `Θ(W)` scaling, interfering cell count `Δc = 3 r (r + 1) = Θ(r^2)`, the Chernoff upper-tail
-   bound `ℙ(Z_i ≥ (1 + δ) 𝔼[Z_i]) ≤ n^(-2)` with `δ = √(6 log n / 𝔼[Z_i])`, and the Short-Hop
-   relay load bound `Z^{(U,SH)} = Θ(√n)`.
+3. Single-tier throughput components (Section II.C, Eqs. (4), (6)–(12)): Shannon link-rate
+   monotonicity and `Θ(W)` scaling, interfering cell count `Δc = 3 r (r + 1) = Θ(r^2)`, the
+   Chernoff upper-tail bound `ℙ(Z_i ≥ (1 + δ) 𝔼[Z_i]) ≤ n^(-2)` with
+   `δ = √(6 log n / 𝔼[Z_i])`, and the Short-Hop relay load bound `Z^{(U,SH)} = Θ(√n)`.
 4. Theorem 1 (`thm_singleTier_throughput_sh`, `thm_singleTier_throughput_lh`,
    `thm_singleTier_perturbed_and_regular`): achievable per-node
    throughput `R(n) = Θ(W / √n)` for Short-Hop and `R(n) = Θ(W / n)` for Long-Hop, together with
@@ -46,7 +46,8 @@ This module formalizes Section II of Lei, Tang, and Wang,
 * `card_hexOuterRing`, `card_hexCellNetwork`, `card_interferingCells`,
   `natCast_isTheta_sqrt_hexNodeCount`, `hexNetworkRadius_isTheta_sqrt_nodeCount`.
 * `isRegularPlacement_isPerturbedPlacement`, `dist_hexCellCenter_eq_of_adj`,
-  `dist_perturbed_le_ringMaxDist`, `ringMaxDist_isTheta`, `ringMinDist_isTheta`.
+  `dist_perturbed_le_ringMaxDist`, `ringMinDist_le_dist_perturbed`,
+  `dist_perturbed_le_iff_triangularDist_le`, `ringMaxDist_isTheta`, `ringMinDist_isTheta`.
 * `receivedPower_ge_iff_le_maxCommDistance`, `receivedPower_minRequiredPower`,
   `minRequiredPower_ringMaxDist_isTheta`, `minRequiredPower_sh_isTheta`,
   `minRequiredPower_lh_isTheta`.
@@ -59,17 +60,15 @@ This module formalizes Section II of Lei, Tang, and Wang,
 ## Source correspondence
 
 * `main.tex` (`arXiv:2310.20227v1`), Section II (lines 128–348):
-  * Section II.A (`Network Model`, Fig. `\ref{fig:network}`): `card_hexOuterRing`,
-    `card_hexCellNetwork`, `natCast_isTheta_sqrt_hexNodeCount`,
-    `hexNetworkRadius_isTheta_sqrt_nodeCount`, `isRegularPlacement_isPerturbedPlacement`,
-    `dist_hexCellCenter_eq_of_adj`, `dist_perturbed_le_ringMaxDist`, `ringMaxDist_isTheta`,
-    `ringMinDist_isTheta`.
-  * Section II.B (`Transmission Model`, `\ref{equ:P_ij}`, `\ref{equ:d_ij}`, `\ref{equ:P_single}`,
-    `\ref{equ:R_ij}`, `\ref{equ:P_single_scaling}`): `receivedPower_ge_iff_le_maxCommDistance`,
+  * Section II.A (`Network Model`, Fig. 1): `card_hexOuterRing`, `card_hexCellNetwork`,
+    `natCast_isTheta_sqrt_hexNodeCount`, `hexNetworkRadius_isTheta_sqrt_nodeCount`,
+    `isRegularPlacement_isPerturbedPlacement`, `dist_hexCellCenter_eq_of_adj`,
+    `dist_perturbed_le_ringMaxDist`, `ringMinDist_le_dist_perturbed`,
+    `dist_perturbed_le_iff_triangularDist_le`, `ringMaxDist_isTheta`, `ringMinDist_isTheta`.
+  * Section II.B (`Transmission Model`, Eqs. (1)–(5)): `receivedPower_ge_iff_le_maxCommDistance`,
     `receivedPower_minRequiredPower`, `minRequiredPower_ringMaxDist_isTheta`,
     `minRequiredPower_sh_isTheta`, `minRequiredPower_lh_isTheta`, `shannonLinkRate_mono`.
-  * Section II.C (`Throughput Analysis of Single-Tier Mesh Networks`, Theorem
-    `\ref{thm:R(n)_Single_Tier}`, `\ref{equ:R(n)_ini_single}`–`\ref{equ:R(n)_single}`):
+  * Section II.C (`Throughput Analysis of Single-Tier Mesh Networks`, Theorem 1, Eqs. (6)–(12)):
     `shannonLinkRate_isTheta`, `card_interferingCells`, `interferingCells_isTheta_sq`,
     `interferingCells_sh_isTheta`, `interferingCells_lh_isTheta`, `chernoff_relayLoad_upperTail`,
     `relayLoadBound_sh_isTheta`, `thm_singleTier_throughput_sh`, `thm_singleTier_throughput_lh`,
@@ -224,6 +223,118 @@ theorem dist_perturbed_le_ringMaxDist {a ε : ℝ} (ha : 0 ≤ a)
         rw [ringMaxDist_def]
         ring
 
+/-- Lower bound on the squared Euclidean norm of a unit-embedded triangular lattice vector in
+terms of its hexagonal norm: `(3 / 4) * (triangularNorm d)^2 ≤ ‖triangularLatticeEmbed d‖^2`. -/
+private lemma three_fourths_sq_triangularNorm_le_norm_sq (d : ℤ × ℤ) :
+    (3 / 4 : ℝ) * (triangularNorm d : ℝ) ^ 2 ≤ ‖triangularLatticeEmbed d‖ ^ 2 := by
+  have hnormSq : ‖triangularLatticeEmbed d‖ ^ 2 =
+      (d.1 : ℝ) ^ 2 - (d.1 : ℝ) * (d.2 : ℝ) + (d.2 : ℝ) ^ 2 := by
+    rw [← _root_.Complex.normSq_eq_norm_sq, normSq_triangularLatticeEmbed]
+    push_cast
+    ring
+  rw [hnormSq]
+  have h1 : (3 / 4 : ℝ) * (d.1 : ℝ) ^ 2 ≤
+      (d.1 : ℝ) ^ 2 - (d.1 : ℝ) * (d.2 : ℝ) + (d.2 : ℝ) ^ 2 := by
+    nlinarith [sq_nonneg ((d.2 : ℝ) - (d.1 : ℝ) / 2)]
+  have h2 : (3 / 4 : ℝ) * (d.2 : ℝ) ^ 2 ≤
+      (d.1 : ℝ) ^ 2 - (d.1 : ℝ) * (d.2 : ℝ) + (d.2 : ℝ) ^ 2 := by
+    nlinarith [sq_nonneg ((d.1 : ℝ) - (d.2 : ℝ) / 2)]
+  have h3 : (3 / 4 : ℝ) * ((d.1 : ℝ) - (d.2 : ℝ)) ^ 2 ≤
+      (d.1 : ℝ) ^ 2 - (d.1 : ℝ) * (d.2 : ℝ) + (d.2 : ℝ) ^ 2 := by
+    nlinarith [sq_nonneg (((d.1 : ℝ) + (d.2 : ℝ)) / 2)]
+  rw [triangularNorm_def]
+  rcases le_total (max d.1.natAbs d.2.natAbs) (d.1 - d.2).natAbs with h | h
+  · rw [max_eq_right h, Nat.cast_natAbs]
+    push_cast
+    rw [sq_abs]
+    exact h3
+  · rw [max_eq_left h]
+    rcases le_total d.1.natAbs d.2.natAbs with h' | h'
+    · rw [max_eq_right h', Nat.cast_natAbs]; push_cast; rw [sq_abs]; exact h2
+    · rw [max_eq_left h', Nat.cast_natAbs]; push_cast; rw [sq_abs]; exact h1
+
+/-- Under an `ε`-perturbed placement, any two nodes in cells at hop distance `l` are separated by
+at least Euclidean distance `ringMinDist a ε l = ((3 / 2) * l - 2 * ε) * a` (Section II.B). -/
+theorem ringMinDist_le_dist_perturbed {a ε : ℝ} (ha : 0 ≤ a)
+    {pos : ℤ × ℤ → ℂ} (hpos : IsPerturbedPlacement a ε pos)
+    {p q : ℤ × ℤ} {l : ℕ} (hl : triangularDist p q = l) :
+    ringMinDist a ε l ≤ ‖pos p - pos q‖ := by
+  rw [isPerturbedPlacement_def] at hpos
+  have hsq : (Real.sqrt 3 / 2 * (l : ℝ)) ^ 2 ≤ ‖triangularLatticeEmbed (p - q)‖ ^ 2 := by
+    have hlat := three_fourths_sq_triangularNorm_le_norm_sq (p - q)
+    rw [← triangularDist_def, hl] at hlat
+    have h3 : (Real.sqrt 3 / 2 * (l : ℝ)) ^ 2 = (3 / 4 : ℝ) * (l : ℝ) ^ 2 := by
+      rw [mul_pow, div_pow, Real.sq_sqrt (by norm_num)]
+      ring
+    linarith
+  have hlat_le : Real.sqrt 3 / 2 * (l : ℝ) ≤ ‖triangularLatticeEmbed (p - q)‖ :=
+    (abs_le_of_sq_le_sq' hsq (norm_nonneg _)).2
+  have hcenter : (3 / 2 : ℝ) * (l : ℝ) * a ≤ ‖hexCellCenter a p - hexCellCenter a q‖ := by
+    rw [hexCellCenter_def, hexCellCenter_def, ← mul_sub, norm_mul,
+      Complex.norm_of_nonneg (by positivity), ← triangularLatticeEmbed_sub]
+    calc
+      (3 / 2 : ℝ) * (l : ℝ) * a
+          = (Real.sqrt 3 * a) * (Real.sqrt 3 / 2 * (l : ℝ)) := by
+            have h3 : Real.sqrt 3 * Real.sqrt 3 = 3 := Real.mul_self_sqrt (by norm_num)
+            calc
+              (3 / 2 : ℝ) * (l : ℝ) * a
+                  = (Real.sqrt 3 * Real.sqrt 3 / 2) * (l : ℝ) * a := by rw [h3]
+              _ = (Real.sqrt 3 * a) * (Real.sqrt 3 / 2 * (l : ℝ)) := by ring
+      _ ≤ (Real.sqrt 3 * a) * ‖triangularLatticeEmbed (p - q)‖ :=
+            mul_le_mul_of_nonneg_left hlat_le (by positivity)
+  have htri : ‖hexCellCenter a p - hexCellCenter a q‖ ≤
+      ε * a + ‖pos p - pos q‖ + ε * a := by
+    have hp : ‖hexCellCenter a p - pos p‖ ≤ ε * a := by
+      rw [norm_sub_rev]; exact hpos p
+    calc
+      ‖hexCellCenter a p - hexCellCenter a q‖
+          = ‖(hexCellCenter a p - pos p) +
+              ((pos p - pos q) + (pos q - hexCellCenter a q))‖ := by ring_nf
+      _ ≤ ‖hexCellCenter a p - pos p‖ +
+            ‖(pos p - pos q) + (pos q - hexCellCenter a q)‖ := norm_add_le _ _
+      _ ≤ ‖hexCellCenter a p - pos p‖ + (‖pos p - pos q‖ + ‖pos q - hexCellCenter a q‖) :=
+            add_le_add_right (norm_add_le _ _) _
+      _ ≤ ε * a + (‖pos p - pos q‖ + ε * a) := add_le_add hp (add_le_add_right (hpos q) _)
+      _ = ε * a + ‖pos p - pos q‖ + ε * a := by ring
+  rw [ringMinDist_def]
+  linarith
+
+/-- Monotonicity of `ringMaxDist a ε` in the hop distance `l` for `a ≥ 0`. -/
+theorem ringMaxDist_mono {a : ℝ} (ha : 0 ≤ a) (ε : ℝ) {l₁ l₂ : ℕ} (hl : l₁ ≤ l₂) :
+    ringMaxDist a ε l₁ ≤ ringMaxDist a ε l₂ := by
+  rw [ringMaxDist_def, ringMaxDist_def]
+  have hcast : (l₁ : ℝ) ≤ (l₂ : ℝ) := Nat.cast_le.mpr hl
+  have hsqrt : Real.sqrt 3 * (l₁ : ℝ) ≤ Real.sqrt 3 * (l₂ : ℝ) :=
+    mul_le_mul_of_nonneg_left hcast (Real.sqrt_nonneg 3)
+  exact mul_le_mul_of_nonneg_right (by linarith) ha
+
+/-- Monotonicity of `ringMinDist a ε` in the hop distance `l` for `a ≥ 0`. -/
+theorem ringMinDist_mono {a : ℝ} (ha : 0 ≤ a) (ε : ℝ) {l₁ l₂ : ℕ} (hl : l₁ ≤ l₂) :
+    ringMinDist a ε l₁ ≤ ringMinDist a ε l₂ := by
+  rw [ringMinDist_def, ringMinDist_def]
+  have hcast : (l₁ : ℝ) ≤ (l₂ : ℝ) := Nat.cast_le.mpr hl
+  nlinarith
+
+/-- Ring communication characterization (Section II.B): whenever the transmission range `r₀`
+satisfies `d_{r,max} ≤ r₀ < d_{r+1,min}`, two `ε`-perturbed nodes lie within distance `r₀` if and
+only if their cells are at hop distance at most `r`. -/
+theorem dist_perturbed_le_iff_triangularDist_le {a ε r₀ : ℝ} (ha : 0 ≤ a)
+    {pos : ℤ × ℤ → ℂ} (hpos : IsPerturbedPlacement a ε pos)
+    {r : ℕ} (hr_lo : ringMaxDist a ε r ≤ r₀) (hr_hi : r₀ < ringMinDist a ε (r + 1))
+    (p q : ℤ × ℤ) :
+    ‖pos p - pos q‖ ≤ r₀ ↔ triangularDist p q ≤ r := by
+  constructor
+  · intro hdist
+    by_contra hnot
+    have hr1 : r + 1 ≤ triangularDist p q := Nat.lt_of_not_le hnot
+    have hmin := ringMinDist_le_dist_perturbed ha hpos (p := p) (q := q) rfl
+    have hmono := ringMinDist_mono ha ε hr1
+    linarith
+  · intro htri
+    have hmax := dist_perturbed_le_ringMaxDist ha hpos (p := p) (q := q) rfl
+    have hmono := ringMaxDist_mono ha ε htri
+    linarith
+
 /-- For fixed `a > 0` and `ε ≥ 0`, the upper hop distance `ringMaxDist a ε l` scales linearly
 as `Θ(l)` (Section II.B). -/
 theorem ringMaxDist_isTheta {a ε : ℝ} (ha : 0 < a) (hε : 0 ≤ ε) :
@@ -313,7 +424,7 @@ theorem receivedPower_minRequiredPower {C P₀ dMax α : ℝ}
     _ = P₀ := by simp
 
 /-- Minimum required transmit power to reach the `r`-th outer ring scales as `Θ(r^α)`
-(Eq. `\ref{equ:P_single}`). -/
+(Eq. (3)). -/
 theorem minRequiredPower_ringMaxDist_isTheta {P₀ C a ε α : ℝ}
     (hP₀ : 0 < P₀) (hC : 0 < C) (ha : 0 < a) (hε : 0 ≤ ε) :
     (fun r : ℕ ↦ minRequiredPower P₀ (ringMaxDist a ε r) α C) =Θ[atTop]
@@ -330,7 +441,7 @@ theorem minRequiredPower_ringMaxDist_isTheta {P₀ C a ε α : ℝ}
   · exact Eventually.of_forall fun k ↦ Nat.cast_nonneg k
 
 /-- In the Short-Hop regime `r(n) = Θ(1)`, minimum required transmit power scales as `Θ(1)`
-(Eq. `\ref{equ:P_single_scaling}`). -/
+(Eq. (5)). -/
 theorem minRequiredPower_sh_isTheta {P₀ C a ε α : ℝ}
     (hP₀ : 0 < P₀) (hC : 0 < C) (ha : 0 < a) (hε : 0 ≤ ε)
     {r : ℕ → ℕ} (hr : (fun n : ℕ ↦ (r n : ℝ)) =Θ[atTop] fun _ : ℕ ↦ (1 : ℝ)) :
@@ -375,7 +486,7 @@ theorem minRequiredPower_sh_isTheta {P₀ C a ε α : ℝ}
   simpa only [Real.one_rpow] using hrpow
 
 /-- In the Long-Hop regime `r(n) = Θ(√n)`, minimum required transmit power scales as `Θ(n^(α/2))`
-(Eq. `\ref{equ:P_single_scaling}`). -/
+(Eq. (5)). -/
 theorem minRequiredPower_lh_isTheta {P₀ C a ε α : ℝ}
     (hP₀ : 0 < P₀) (hC : 0 < C) (ha : 0 < a) (hε : 0 ≤ ε)
     {r : ℕ → ℕ} (hr : (fun n : ℕ ↦ (r n : ℝ)) =Θ[atTop] fun n : ℕ ↦ Real.sqrt (n : ℝ)) :
@@ -434,7 +545,7 @@ theorem shannonLinkRate_mono {W γ₁ γ₂ : ℝ} (hW : 0 ≤ W) (hγ₁ : -1 <
     (Real.logb_le_logb_of_le (by norm_num) (by linarith) (by linarith)) hW
 
 /-- When SINR is eventually bounded between positive constants `γ_min` and `γ_max`, the Shannon
-link rate scales as `Θ(W)` (Eq. `\ref{equ:R_L_single}`). -/
+link rate scales as `Θ(W)` (Eq. (7)). -/
 theorem shannonLinkRate_isTheta {W γ_min γ_max : ℝ} (hW : 0 < W) (hγ_min : 0 < γ_min)
     {γ : ℕ → ℝ} (hγ : ∀ᶠ n in atTop, γ_min ≤ γ n ∧ γ n ≤ γ_max) :
     (fun n : ℕ ↦ shannonLinkRate W (γ n)) =Θ[atTop] fun _ : ℕ ↦ W := by
@@ -465,7 +576,7 @@ theorem shannonLinkRate_isTheta {W γ_min γ_max : ℝ} (hW : 0 < W) (hγ_min : 
         mul_le_mul_of_nonneg_left h1 (by positivity)
 
 /-- The interfering cell count `3 * r * (r + 1)` scales quadratically as `Θ(r^2)`
-(Eq. `\ref{equ:Delta_c_single}`). -/
+(Eq. (8)). -/
 theorem interferingCells_isTheta_sq :
     (fun r : ℕ ↦ ((3 * r * (r + 1) : ℕ) : ℝ)) =Θ[atTop] fun r : ℕ ↦ (r : ℝ) ^ (2 : ℝ) := by
   refine ⟨IsBigO.of_bound 6 ?_, IsBigO.of_bound (1 / 3 : ℝ) ?_⟩
@@ -483,7 +594,7 @@ theorem interferingCells_isTheta_sq :
     nlinarith
 
 /-- In the Short-Hop regime `r(n) = Θ(1)`, both `Δc(n)` and `1 + Δc(n)` scale as `Θ(1)`
-(Eq. `\ref{equ:Delta_c_single}`). -/
+(Eq. (8)). -/
 theorem interferingCells_sh_isTheta {r : ℕ → ℕ}
     (hr : (fun n : ℕ ↦ (r n : ℝ)) =Θ[atTop] fun _ : ℕ ↦ (1 : ℝ)) :
     (fun n : ℕ ↦ ((3 * r n * (r n + 1) : ℕ) : ℝ)) =Θ[atTop] (fun _ : ℕ ↦ (1 : ℝ)) ∧
@@ -517,7 +628,7 @@ theorem interferingCells_sh_isTheta {r : ℕ → ℕ}
   exact ⟨hΔ, h1Δ⟩
 
 /-- In the Long-Hop regime `r(n) = Θ(√n)`, both `Δc(n)` and `1 + Δc(n)` scale as `Θ(n)`
-(Eq. `\ref{equ:Delta_c_single}`). -/
+(Eq. (8)). -/
 theorem interferingCells_lh_isTheta {r : ℕ → ℕ}
     (hr : (fun n : ℕ ↦ (r n : ℝ)) =Θ[atTop] fun n : ℕ ↦ Real.sqrt (n : ℝ)) :
     (fun n : ℕ ↦ ((3 * r n * (r n + 1) : ℕ) : ℝ)) =Θ[atTop] (fun n : ℕ ↦ (n : ℝ)) ∧
@@ -566,7 +677,7 @@ theorem interferingCells_lh_isTheta {r : ℕ → ℕ}
 /-- Multiplicative Chernoff upper-tail bound for node relay load `Z_i = ∑_{j=1}^n X_j` with
 independent `[0, 1]`-valued flow indicators `X_j` and mean `μ = 𝔼[Z_i] ≥ 6 log n` (`n ≥ 2`):
 setting `δ = √(6 log n / μ)`, we have `0 ≤ δ ≤ 1` and
-`ℙ(Z_i ≥ (1 + δ) μ) ≤ n^(-2)` (Section II.C.3, Eq. `\ref{equ:Z_upper_o}`). -/
+`ℙ(Z_i ≥ (1 + δ) μ) ≤ n^(-2)` (Section II.C.3, Eq. (9)). -/
 theorem chernoff_relayLoad_upperTail {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
     {n : ℕ} (hn : 2 ≤ n) {X : Fin n → Ω → ℝ}
     (h_indep : iIndepFun X P)
@@ -601,7 +712,7 @@ theorem chernoff_relayLoad_upperTail {Ω : Type*} {mΩ : MeasurableSpace Ω} {P 
   exact ⟨hδ0, hδ1, hchernoff⟩
 
 /-- Under the Short-Hop scaling `𝔼[Z_i] = μ(n) = Θ(√n)`, the Chernoff relay-load upper bound
-`Z^{(U,SH)} = (1 + √(6 log n / μ(n))) * μ(n)` scales as `Θ(√n)` (Eq. `\ref{equ:Z_upper_o}`). -/
+`Z^{(U,SH)} = (1 + √(6 log n / μ(n))) * μ(n)` scales as `Θ(√n)` (Eq. (9)). -/
 theorem relayLoadBound_sh_isTheta {μ : ℕ → ℝ}
     (hμ : μ =Θ[atTop] fun n : ℕ ↦ Real.sqrt (n : ℝ)) :
     (fun n : ℕ ↦ (1 + Real.sqrt (6 * Real.log (n : ℝ) / μ n)) * μ n) =Θ[atTop]

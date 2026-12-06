@@ -35,8 +35,8 @@ Machine Learning* (`arXiv:2310.19920`, INFORMS Journal on Computing, 2023).
 
 ## Source correspondence
 
-- `CGLP.tex` lines 604--623 (`\label{sec:consistency}`, Definitions 1--2)
-- `CGLP.tex` lines 628--696 (`\label{alg:partialLP-consistency}`, `\label{prop:new_CGLP}` setup)
+- `CGLP.tex` lines 604--623 (Section 3, Definitions 1--2)
+- `CGLP.tex` lines 628--696 (Algorithm 1, Proposition 7 setup)
 
 ## Formalization Notes
 
@@ -181,7 +181,7 @@ lemma hasPartialLPConsistency_def {m : Type*} {n : ℕ}
   rfl
 
 /-- Row index type `(i₀, J, J₁)` for the rank-`r` RLT augmented system generated in Step 2 of
-Algorithm 1 (`\label{alg:partialLP-consistency}`, `CGLP.tex:635`), ranging over rows `i₀ : m`,
+Algorithm 1 (`CGLP.tex:635`), ranging over rows `i₀ : m`,
 subsets `J ⊆ N` with `|J| = r`, and subsets `J₁ ⊆ J`. -/
 abbrev RLTRowIdx (m : Type*) (n r : ℕ) : Type _ :=
   m × Σ J : {S : Finset (Fin n) // S.card = r}, {S : Finset (Fin n) // S ⊆ J.1}
@@ -203,6 +203,18 @@ noncomputable def rltMonomialEval {n r : ℕ} (I : Finset (Fin n))
   else if hle : K.card ≤ r + 1 then
     β ⟨K, ⟨by omega, hle⟩⟩
   else 0
+
+lemma rltMonomialEval_def {n r : ℕ} (I : Finset (Fin n))
+    (αI : I → ℝ) (αUnfixed : {k : Fin n // k ∉ I} → ℝ) (β : RLTProdIdx n r → ℝ)
+    (K : Finset (Fin n)) :
+    rltMonomialEval I αI αUnfixed β K =
+      if h0 : K.card = 0 then 1
+      else if h1 : K.card = 1 then
+        let k : Fin n := (Finset.card_eq_one.mp h1).choose
+        if hkI : k ∈ I then αI ⟨k, hkI⟩ else αUnfixed ⟨k, hkI⟩
+      else if hle : K.card ≤ r + 1 then
+        β ⟨K, ⟨by omega, hle⟩⟩
+      else 0 := by rfl
 
 @[simp]
 lemma rltMonomialEval_empty {n r : ℕ} (I : Finset (Fin n))
@@ -367,7 +379,7 @@ lemma mem_rltProjSet_iff {m : Type*} {n r : ℕ}
   exact ⟨fun ⟨z, hz, hv⟩ ↦ ⟨z.2.1, z.2.2, hv ▸ hz⟩, fun ⟨αU, β, hz⟩ ↦ ⟨(vI, αU, β), hz, rfl⟩⟩
 
 /-- Feasible cone `{x ≥ 0 | A_Jᵀ x = 0 ∧ Bᵀ x = 0}` of the equality-constrained consistency CGLP
-`\eqref{eq:CGLP-2}`--`\eqref{eq:CGLP-5}` in Proposition 6 (`CGLP.tex:651-655`). -/
+(Equations (1b)--(1d)) in Proposition 6 (`CGLP.tex:651-655`). -/
 def consistencyCglpCone {m : Type*} [Fintype m] {n r : ℕ}
     (A : Matrix m (Fin n) ℝ) (b : m → ℝ) (I : Finset (Fin n)) :
     Set (RLTRowIdx m n r → ℝ) :=
@@ -381,8 +393,7 @@ lemma mem_consistencyCglpCone_iff {m : Type*} [Fintype m] {n r : ℕ}
         (rltMatBeta (r := r) A b)ᵀ *ᵥ x = 0 := by rfl
 
 /-- Extended-real optimal value `w*(v_I)` of the consistency CGLP
-`\eqref{eq:CGLP-1}`--`\eqref{eq:CGLP-5}` in Proposition 6 (`\label{prop:CGLP}`,
-`CGLP.tex:650-655`). -/
+(Equations (1a)--(1d)) in Proposition 6 (`CGLP.tex:650-655`). -/
 noncomputable def consistencyCglpVal {m : Type*} [Fintype m] {n r : ℕ}
     (A : Matrix m (Fin n) ℝ) (b : m → ℝ) (I : Finset (Fin n)) (vI : I → ℝ) : EReal :=
   sSup ((fun x : RLTRowIdx m n r → ℝ ↦
@@ -397,8 +408,7 @@ lemma consistencyCglpVal_def {m : Type*} [Fintype m] {n r : ℕ}
         consistencyCglpCone (r := r) A b I) := by rfl
 
 /-- Feasible cone `{x ≥ 0 | A_Jᵀ x ≥ 0 ∧ Bᵀ x ≥ 0}` of the inequality-reformulated consistency
-CGLP `\eqref{eq:New_CGLP-2}`--`\eqref{eq:New_CGLP-5}` in Proposition 7 (`\label{prop:new_CGLP}`,
-`CGLP.tex:692-695`). -/
+CGLP (Equations (2b)--(2d)) in Proposition 7 (`CGLP.tex:692-695`). -/
 def ineqConsistencyCglpCone {m : Type*} [Fintype m] {n r : ℕ}
     (A : Matrix m (Fin n) ℝ) (b : m → ℝ) (I : Finset (Fin n)) :
     Set (RLTRowIdx m n r → ℝ) :=
@@ -412,7 +422,7 @@ lemma mem_ineqConsistencyCglpCone_iff {m : Type*} [Fintype m] {n r : ℕ}
         0 ≤ (rltMatBeta (r := r) A b)ᵀ *ᵥ x := by rfl
 
 /-- Extended-real optimal value `w̄*(v_I)` of the inequality-reformulated consistency CGLP
-`\eqref{eq:New_CGLP-1}`--`\eqref{eq:New_CGLP-5}` in Proposition 7 (`CGLP.tex:691-695`). -/
+(Equations (2a)--(2d)) in Proposition 7 (`CGLP.tex:691-695`). -/
 noncomputable def ineqConsistencyCglpVal {m : Type*} [Fintype m] {n r : ℕ}
     (A : Matrix m (Fin n) ℝ) (b : m → ℝ) (I : Finset (Fin n)) (vI : I → ℝ) : EReal :=
   sSup ((fun x : RLTRowIdx m n r → ℝ ↦

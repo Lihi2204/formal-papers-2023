@@ -19,7 +19,7 @@ import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 # Two-Dimensional Compactness Counterexample for Complex Line Transversals
 
 This module lifts the one-dimensional counterexample from `Papers.arxiv_2303_16467.Errata` to
-`ℂ^2` (`EuclideanSpace ℂ (Fin 2)`), showing that the compactness hypothesis in `\label{thm:main}`
+`ℂ^2` (`EuclideanSpace ℂ (Fin 2)`), showing that the compactness hypothesis in Theorem 3.4
 of Daniel McGinnis, *A complex analogue of the Goodman-Pollack-Wenger theorem*
 (`arXiv:2303.16467v1`) is also indispensable for complex `1`-transversals (`d = 2`, `d - 1 = 1`)
 with a nontrivial target space `P ⊆ ℂ^1`.
@@ -55,7 +55,7 @@ therefore intersects `ℂ × {0}` in at most one point, whereas `errataSet₁`, 
 
 ## Source correspondence
 
-- `\label{thm:main}` (`main.tex`, lines 196–199,
+- Theorem 3.4 (`main.tex`, lines 196–199,
   `arXiv:2303.16467v1`):
   `Papers.arxiv_2303_16467.counterexample_thm_main_without_compactness_dim_two`.
 -/

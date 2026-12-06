@@ -57,7 +57,7 @@ Approach to factoring Integers"* (`arXiv:2304.07474v1`) in Lean under standard L
   `factorization_example_21`, `factorization_example_35`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2304_07474
 
@@ -83,6 +83,7 @@ section JacobiIntegrality
 /-- The monic integer quartic polynomial
 $X^4 - 16n X^3 + (2n^4 + 92n^2 + 2) X^2 - (16n^5 + 224n^3 + 16n) X + (n^4 + 14n^2 + 1)^2$
 over $\mathbb{Z}$. -/
+@[expose]
 noncomputable def jacobiQuarticPolyZ (n : ℤ) : Polynomial ℤ :=
   Polynomial.quarticPoly 1 (jacobiB n) (jacobiC n) (jacobiD n) (jacobiE n ^ 2)
 
@@ -446,6 +447,7 @@ section FieldMaps
 variable {K : Type*} [Field K]
 
 /-- First backward step $\mathcal{K}^{-1} : E_{k \neq 2, 3}(X', Y) \to E_w(x, y)$. -/
+@[expose]
 def backwardStep1 (n : K) (p : K × K) : K × K := isoShortToWeierstrass n p
 
 /-- Definitional unfolding of `backwardStep1`. -/
@@ -457,6 +459,7 @@ theorem backwardStep1_def (n : K) (p : K × K) :
     backwardStep1 n p = isoShortToWeierstrass n p := rfl
 
 /-- Second backward step $\mathcal{J}^{-1} : E_w(x, y) \to J_Q(X, Z)$. -/
+@[expose]
 def backwardStep2 (n : K) (p : K × K) : K × K := mapWeierstrassToJacobi n p
 
 /-- Definitional unfolding of `backwardStep2`. -/
@@ -468,6 +471,7 @@ theorem backwardStep2_def (n : K) (p : K × K) :
     backwardStep2 n p = mapWeierstrassToJacobi n p := rfl
 
 /-- Third backward step $\mathcal{I}^{-1} : J_Q(X, Z) \to R_n(X, Y)$. -/
+@[expose]
 def backwardStep3 (n : K) (p : K × K) : K × K := isoJacobiToR n p
 
 /-- Definitional unfolding of `backwardStep3`. -/
@@ -480,6 +484,7 @@ theorem backwardStep3_def (n : K) (p : K × K) :
 
 /-- Composite 3-step backward map $\mathcal{I}^{-1} \circ \mathcal{J}^{-1} \circ \mathcal{K}^{-1}$
 sending $E_{k \neq 2, 3}(X', Y)$ to $R_n(X, Y)$. -/
+@[expose]
 def backwardToR (n : K) : K × K → K × K :=
   backwardStep3 n ∘ backwardStep2 n ∘ backwardStep1 n
 
@@ -493,6 +498,7 @@ theorem backwardToR_def (n : K) :
 
 /-- Composite 3-step forward map $\mathcal{K} \circ \mathcal{J} \circ \mathcal{I}$
 sending $R_n(X, Y)$ to $E_{k \neq 2, 3}(X', Y)$. -/
+@[expose]
 def forwardFromR (n : K) : K × K → K × K :=
   isoWeierstrassToShort n ∘ mapJacobiToWeierstrass n ∘ isoRToJacobi n
 
@@ -510,6 +516,7 @@ end FieldMaps
 /-- Fourth backward step $h^{-1}(X, Y) = \left(\frac{X + \sqrt{X^2 - 4Y}}{2},
 \frac{X - \sqrt{X^2 - 4Y}}{2}\right)$, recovering the two integer abscissas from their sum
 $X$ and product $Y$. -/
+@[expose]
 def recoverAbscissaPair (X Y : ℤ) : ℤ × ℤ :=
   ((X + Int.sqrt (X ^ 2 - 4 * Y)) / 2, (X - Int.sqrt (X ^ 2 - 4 * Y)) / 2)
 
@@ -1069,6 +1076,7 @@ section WeierstrassPoints
 variable {K : Type*} [Field K]
 
 /-- The singular node $(-2e, 0)$ of $E_w(x, y)$. -/
+@[expose]
 def weierstrassNodePoint (n : K) : K × K := (-2 * jacobiE n, 0)
 
 /-- Definitional unfolding of `weierstrassNodePoint`. -/
@@ -1086,6 +1094,7 @@ theorem weierstrassNodePoint_def (n : K) :
 /-- The $\mathcal{K}$-image
 $\left(\frac{1}{3}\left(-2a_2 + \frac{a_1^2}{4}\right), \frac{1}{2}(a_1 a_2 - a_3)\right)$
 of the singular node on $E_{k \neq 2, 3}(X', Y)$. -/
+@[expose]
 def shortWeierstrassNodePoint (n : K) : K × K :=
   ((1 / 3) * (-2 * (weierstrassModel n).a₂ + (weierstrassModel n).a₁ ^ 2 / 4),
    (1 / 2) * ((weierstrassModel n).a₁ * (weierstrassModel n).a₂ - (weierstrassModel n).a₃))
@@ -1191,6 +1200,7 @@ theorem shortWeierstrassNodePoint_not_nonsingular [NeZero (2 : K)] [NeZero (3 : 
 
 /-- The genuine nonsingular rational $2$-torsion point $(2e - 64n^2, 32n(e - 16n^2))$ on
 $E_w(x, y)$. -/
+@[expose]
 def weierstrassTwoTorsionPoint (n : K) : K × K :=
   (2 * jacobiE n - 64 * n ^ 2, 32 * n * (jacobiE n - 16 * n ^ 2))
 
@@ -1209,6 +1219,7 @@ theorem weierstrassTwoTorsionPoint_def (n : K) :
 
 /-- The $\mathcal{K}$-image $\left(\frac{8e - 128n^2}{3}, 0\right)$ of
 `weierstrassTwoTorsionPoint n` on $E_{k \neq 2, 3}(X', Y)$. -/
+@[expose]
 def shortWeierstrassTwoTorsionPoint (n : K) : K × K :=
   ((8 * jacobiE n - 128 * n ^ 2) / 3, 0)
 

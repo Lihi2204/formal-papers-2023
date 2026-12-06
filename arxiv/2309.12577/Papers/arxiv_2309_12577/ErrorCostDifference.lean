@@ -33,9 +33,9 @@ optimal control, geometric convergence bound, and asymptotic optimality) from
   `Papers.arxiv_2309_12577.norm_eigenvalue_sq_le_of_observerGainLMI`,
   `Papers.arxiv_2309_12577.spectralRadius_sq_le_of_observerGainLMI`,
   `Papers.arxiv_2309_12577.spectralRadius_toReal_le_sqrt_of_observerGainLMI`.
-- `Papers.arxiv_2309_12577.omega_e1`, `Papers.arxiv_2309_12577.omega_e1_mulVec`,
-  `Papers.arxiv_2309_12577.omega_e2`, `Papers.arxiv_2309_12577.costDiffM_e1`,
-  `Papers.arxiv_2309_12577.costDiffM_e2`, `Papers.arxiv_2309_12577.costDiffBlock_err`.
+- `Papers.arxiv_2309_12577.omegaE1`, `Papers.arxiv_2309_12577.omega_e1_mulVec`,
+  `Papers.arxiv_2309_12577.omegaE2`, `Papers.arxiv_2309_12577.costDiffME1`,
+  `Papers.arxiv_2309_12577.costDiffME2`, `Papers.arxiv_2309_12577.costDiffBlockErr`.
 - `Papers.arxiv_2309_12577.consensusStageCost_distributed_eq`,
   `Papers.arxiv_2309_12577.theorem2_errorCostDifference`,
   `Papers.arxiv_2309_12577.theorem2_errorCostDifference_unique_posDef`,
@@ -44,12 +44,10 @@ optimal control, geometric convergence bound, and asymptotic optimality) from
 
 ## Source correspondence
 
-- `Optimal-Consensus0922.tex` Section 3.1 LMI `\eqref{Lmi}`–`\eqref{choose-gamma}` (L900–917) and
+- `Optimal-Consensus0922.tex` Section 3.1 LMIs (22)–(23) (L900–917) and
   Section 3.2 spectral-radius remarks (L1176–1177).
 - `Optimal-Consensus0922.tex` Section 3.1 cost-difference matrices (L939–961) and Theorem 2
-  (`\label{cost-difference-theorem-error-1}`, L963–1146,
-  `\eqref{cost-function-distributed-control-error-homo}`, `\eqref{cost-difference-error-1}`,
-  `\eqref{cost-difference-estimtaor}`).
+  (L963–1146, Eq. (24), Eq. (25), Eq. (28)).
 -/
 
 public section
@@ -283,32 +281,33 @@ variable {V n : Type*} {m : V → Type*} [∀ i, Fintype (m i)]
 
 /-- Horizontal Gram block matrix
 `\Omega_{e1} = [K_{e1}ᵀ R_1 K_{e1} ⋯ K_{eN}ᵀ R_N K_{eN}]`. -/
-def omega_e1 (G : Digraph V) (R : ∀ i : V, Matrix (m i) (m i) ℝ)
+@[nolint defsWithUnderscore]
+def omegaE1 (G : Digraph V) (R : ∀ i : V, Matrix (m i) (m i) ℝ)
     (Ke : Matrix (Σ i : V, m i) (ErrorEdge G × n) ℝ) :
     Matrix (ErrorEdge G × n) (V × (ErrorEdge G × n)) ℝ :=
   Matrix.of fun r c ↦ ((errFeedbackBlock Ke c.1)ᵀ * R c.1 * errFeedbackBlock Ke c.1) r c.2
 
-/-- Definitional formula for `omega_e1`. -/
+/-- Definitional formula for `omegaE1`. -/
 lemma omega_e1_def (G : Digraph V) (R : ∀ i : V, Matrix (m i) (m i) ℝ)
     (Ke : Matrix (Σ i : V, m i) (ErrorEdge G × n) ℝ) :
-    omega_e1 G R Ke = Matrix.of fun r c ↦
+    omegaE1 G R Ke = Matrix.of fun r c ↦
       ((errFeedbackBlock Ke c.1)ᵀ * R c.1 * errFeedbackBlock Ke c.1) r c.2 := by
   rfl
 
-/-- Entrywise evaluation of `omega_e1`. -/
+/-- Entrywise evaluation of `omegaE1`. -/
 @[simp]
 lemma omega_e1_apply (G : Digraph V) (R : ∀ i : V, Matrix (m i) (m i) ℝ)
     (Ke : Matrix (Σ i : V, m i) (ErrorEdge G × n) ℝ)
     (r : ErrorEdge G × n) (j : V) (c : ErrorEdge G × n) :
-    omega_e1 G R Ke r (j, c) =
+    omegaE1 G R Ke r (j, c) =
       ((errFeedbackBlock Ke j)ᵀ * R j * errFeedbackBlock Ke j) r c := by
   rfl
 
-/-- Action of `omega_e1 G R Ke` on a stacked observer-error vector `Z`. -/
+/-- Action of `omegaE1 G R Ke` on a stacked observer-error vector `Z`. -/
 theorem omega_e1_mulVec [Fintype V] (G : Digraph V) [DecidableRel G.Adj] [Fintype n]
     (R : ∀ i : V, Matrix (m i) (m i) ℝ) (Ke : Matrix (Σ i : V, m i) (ErrorEdge G × n) ℝ)
     (Z : V × (ErrorEdge G × n) → ℝ) :
-    omega_e1 G R Ke *ᵥ Z =
+    omegaE1 G R Ke *ᵥ Z =
       ∑ j : V, ((errFeedbackBlock Ke j)ᵀ * R j * errFeedbackBlock Ke j) *ᵥ fun c ↦ Z (j, c) := by
   ext r
   simp [Matrix.mulVec, dotProduct, Fintype.sum_prod_type]
@@ -319,94 +318,98 @@ variable [Fintype V] [DecidableEq V] (G : Digraph V) [DecidableRel G.Adj] [Finty
   (Pe : Matrix (ErrorEdge G × n) (ErrorEdge G × n) ℝ)
 
 /-- Quadratic observer-error coupling matrix `\Omega_{e2} = \Omega_eᵀ P_e \Omega_e`. -/
-def omega_e2 : Matrix (V × (ErrorEdge G × n)) (V × (ErrorEdge G × n)) ℝ :=
-  (omega_e G B Ke)ᵀ * Pe * omega_e G B Ke
+@[nolint defsWithUnderscore]
+def omegaE2 : Matrix (V × (ErrorEdge G × n)) (V × (ErrorEdge G × n)) ℝ :=
+  (omegaE G B Ke)ᵀ * Pe * omegaE G B Ke
 
-/-- Definitional formula for `omega_e2`. -/
-lemma omega_e2_def : omega_e2 G B Ke Pe = (omega_e G B Ke)ᵀ * Pe * omega_e G B Ke := by rfl
+/-- Definitional formula for `omegaE2`. -/
+lemma omega_e2_def : omegaE2 G B Ke Pe = (omegaE G B Ke)ᵀ * Pe * omegaE G B Ke := by rfl
 
-/-- Entrywise evaluation of `omega_e2`. -/
+/-- Entrywise evaluation of `omegaE2`. -/
 @[simp]
 lemma omega_e2_apply (r c : V × (ErrorEdge G × n)) :
-    omega_e2 G B Ke Pe r c = ((omega_e G B Ke)ᵀ * Pe * omega_e G B Ke) r c := by rfl
+    omegaE2 G B Ke Pe r c = ((omegaE G B Ke)ᵀ * Pe * omegaE G B Ke) r c := by rfl
 
 /-- Off-diagonal cost-difference block
 `M_{e1} = (\tilde{A} + \bar{B} K_e)ᵀ P_e \Omega_e - \Omega_{e1}`. -/
-def costDiffM_e1 : Matrix (ErrorEdge G × n) (V × (ErrorEdge G × n)) ℝ :=
-  (tildeA_err G A + barB G B * Ke)ᵀ * Pe * omega_e G B Ke - omega_e1 G R Ke
+@[nolint defsWithUnderscore]
+def costDiffME1 : Matrix (ErrorEdge G × n) (V × (ErrorEdge G × n)) ℝ :=
+  (tildeAErr G A + barB G B * Ke)ᵀ * Pe * omegaE G B Ke - omegaE1 G R Ke
 
-/-- Definitional formula for `costDiffM_e1`. -/
+/-- Definitional formula for `costDiffME1`. -/
 lemma costDiffM_e1_def :
-    costDiffM_e1 G A B R Ke Pe =
-      (tildeA_err G A + barB G B * Ke)ᵀ * Pe * omega_e G B Ke - omega_e1 G R Ke := by
+    costDiffME1 G A B R Ke Pe =
+      (tildeAErr G A + barB G B * Ke)ᵀ * Pe * omegaE G B Ke - omegaE1 G R Ke := by
   rfl
 
-/-- Entrywise evaluation of `costDiffM_e1`. -/
+/-- Entrywise evaluation of `costDiffME1`. -/
 @[simp]
 lemma costDiffM_e1_apply (r : ErrorEdge G × n) (c : V × (ErrorEdge G × n)) :
-    costDiffM_e1 G A B R Ke Pe r c =
-      ((tildeA_err G A + barB G B * Ke)ᵀ * Pe * omega_e G B Ke) r c - omega_e1 G R Ke r c := by
+    costDiffME1 G A B R Ke Pe r c =
+      ((tildeAErr G A + barB G B * Ke)ᵀ * Pe * omegaE G B Ke) r c - omegaE1 G R Ke r c := by
   rfl
 
 /-- Lower-right cost-difference block
 `M_{e2} = blockDiag(K_{ei}ᵀ R_i K_{ei}) + \Omega_{e2}`. -/
-def costDiffM_e2 : Matrix (V × (ErrorEdge G × n)) (V × (ErrorEdge G × n)) ℝ :=
+@[nolint defsWithUnderscore]
+def costDiffME2 : Matrix (V × (ErrorEdge G × n)) (V × (ErrorEdge G × n)) ℝ :=
   (Matrix.blockDiagonal fun i : V ↦
     (errFeedbackBlock Ke i)ᵀ * R i * errFeedbackBlock Ke i).submatrix Prod.swap Prod.swap +
-    omega_e2 G B Ke Pe
+    omegaE2 G B Ke Pe
 
-/-- Definitional formula for `costDiffM_e2`. -/
+/-- Definitional formula for `costDiffME2`. -/
 lemma costDiffM_e2_def :
-    costDiffM_e2 G B R Ke Pe =
+    costDiffME2 G B R Ke Pe =
       (Matrix.blockDiagonal fun i : V ↦
         (errFeedbackBlock Ke i)ᵀ * R i * errFeedbackBlock Ke i).submatrix Prod.swap Prod.swap +
-        omega_e2 G B Ke Pe := by
+        omegaE2 G B Ke Pe := by
   rfl
 
-/-- Block-entry characterization of `costDiffM_e2`. -/
+/-- Block-entry characterization of `costDiffME2`. -/
 @[simp]
 lemma costDiffM_e2_apply (i j : V) (r c : ErrorEdge G × n) :
-    costDiffM_e2 G B R Ke Pe (i, r) (j, c) =
+    costDiffME2 G B R Ke Pe (i, r) (j, c) =
       (if i = j then ((errFeedbackBlock Ke i)ᵀ * R i * errFeedbackBlock Ke i) r c else 0) +
-        omega_e2 G B Ke Pe (i, r) (j, c) := by
+        omegaE2 G B Ke Pe (i, r) (j, c) := by
   simp [costDiffM_e2_def, Matrix.blockDiagonal_apply]
 
 /-- Symmetric block cost-perturbation matrix `D_e = fromBlocks 0 M_{e1} M_{e1}ᵀ M_{e2}`. -/
-def costDiffBlock_err :
+@[nolint defsWithUnderscore]
+def costDiffBlockErr :
     Matrix ((ErrorEdge G × n) ⊕ (V × (ErrorEdge G × n)))
       ((ErrorEdge G × n) ⊕ (V × (ErrorEdge G × n))) ℝ :=
-  Matrix.fromBlocks 0 (costDiffM_e1 G A B R Ke Pe) (costDiffM_e1 G A B R Ke Pe)ᵀ
-    (costDiffM_e2 G B R Ke Pe)
+  Matrix.fromBlocks 0 (costDiffME1 G A B R Ke Pe) (costDiffME1 G A B R Ke Pe)ᵀ
+    (costDiffME2 G B R Ke Pe)
 
-/-- Definitional formula for `costDiffBlock_err`. -/
+/-- Definitional formula for `costDiffBlockErr`. -/
 lemma costDiffBlock_err_def :
-    costDiffBlock_err G A B R Ke Pe =
-      Matrix.fromBlocks 0 (costDiffM_e1 G A B R Ke Pe) (costDiffM_e1 G A B R Ke Pe)ᵀ
-        (costDiffM_e2 G B R Ke Pe) := by
+    costDiffBlockErr G A B R Ke Pe =
+      Matrix.fromBlocks 0 (costDiffME1 G A B R Ke Pe) (costDiffME1 G A B R Ke Pe)ᵀ
+        (costDiffME2 G B R Ke Pe) := by
   rfl
 
-/-- Top-left block entry of `costDiffBlock_err`. -/
+/-- Top-left block entry of `costDiffBlockErr`. -/
 @[simp]
 lemma costDiffBlock_err_inl_inl (r c : ErrorEdge G × n) :
-    costDiffBlock_err G A B R Ke Pe (Sum.inl r) (Sum.inl c) = 0 := by rfl
+    costDiffBlockErr G A B R Ke Pe (Sum.inl r) (Sum.inl c) = 0 := by rfl
 
-/-- Top-right block entry of `costDiffBlock_err`. -/
+/-- Top-right block entry of `costDiffBlockErr`. -/
 @[simp]
 lemma costDiffBlock_err_inl_inr (r : ErrorEdge G × n) (c : V × (ErrorEdge G × n)) :
-    costDiffBlock_err G A B R Ke Pe (Sum.inl r) (Sum.inr c) =
-      costDiffM_e1 G A B R Ke Pe r c := by rfl
+    costDiffBlockErr G A B R Ke Pe (Sum.inl r) (Sum.inr c) =
+      costDiffME1 G A B R Ke Pe r c := by rfl
 
-/-- Bottom-left block entry of `costDiffBlock_err`. -/
+/-- Bottom-left block entry of `costDiffBlockErr`. -/
 @[simp]
 lemma costDiffBlock_err_inr_inl (r : V × (ErrorEdge G × n)) (c : ErrorEdge G × n) :
-    costDiffBlock_err G A B R Ke Pe (Sum.inr r) (Sum.inl c) =
-      costDiffM_e1 G A B R Ke Pe c r := by rfl
+    costDiffBlockErr G A B R Ke Pe (Sum.inr r) (Sum.inl c) =
+      costDiffME1 G A B R Ke Pe c r := by rfl
 
-/-- Bottom-right block entry of `costDiffBlock_err`. -/
+/-- Bottom-right block entry of `costDiffBlockErr`. -/
 @[simp]
 lemma costDiffBlock_err_inr_inr (r c : V × (ErrorEdge G × n)) :
-    costDiffBlock_err G A B R Ke Pe (Sum.inr r) (Sum.inr c) =
-      costDiffM_e2 G B R Ke Pe r c := by rfl
+    costDiffBlockErr G A B R Ke Pe (Sum.inr r) (Sum.inr c) =
+      costDiffME2 G B R Ke Pe r c := by rfl
 
 end ErrorCostDiffMatrices
 
@@ -427,7 +430,7 @@ theorem consensusStageCost_distributed_eq
     {Q : Matrix n n ℝ} {R : ∀ i : V, Matrix (m i) (m i) ℝ}
     {Pe : Matrix (ErrorEdge G × n) (ErrorEdge G × n) ℝ}
     (hQ : Q.PosSemidef) (hR : ∀ i, (R i).PosDef) (hPe : Pe.PosSemidef)
-    (hdare : Matrix.riccatiStep (tildeA_err G A) (barB G B) (tildeQ_err G Q) (R_diag R) Pe = Pe)
+    (hdare : Matrix.riccatiStep (tildeAErr G A) (barB G B) (tildeQErr G Q) (rDiag R) Pe = Pe)
     (x₀ : V → n → ℝ) (eHat₀ : V → ErrorEdge G × n → ℝ) (k : ℕ) :
     let Ke := centralizedErrorGain G A B R Pe
     let x := distributedErrorAgentTraj G A B Ke H Upsilon x₀ eHat₀
@@ -436,19 +439,19 @@ theorem consensusStageCost_distributed_eq
       (errorVector G (x k) ⬝ᵥ (Pe *ᵥ errorVector G (x k)) -
         errorVector G (x (k + 1)) ⬝ᵥ (Pe *ᵥ errorVector G (x (k + 1)))) +
         augErrorVec G A B Ke H Upsilon x₀ eHat₀ k ⬝ᵥ
-          (costDiffBlock_err G A B R Ke Pe *ᵥ augErrorVec G A B Ke H Upsilon x₀ eHat₀ k) := by
+          (costDiffBlockErr G A B R Ke Pe *ᵥ augErrorVec G A B Ke H Upsilon x₀ eHat₀ k) := by
   intro Ke x eHat
   let ek := errorVector G (x k)
   let etilde := errorObsTilde G A B Ke H Upsilon x₀ eHat₀ k
   let Zk := stackErrorObsTilde G A B Ke H Upsilon x₀ eHat₀ k
   let Kei := errFeedbackBlock Ke
-  let Acl := tildeA_err G A + barB G B * Ke
-  let Ω := omega_e G B Ke
-  have hstein : Pe - Aclᵀ * Pe * Acl = tildeQ_err G Q + Keᵀ * R_diag R * Ke := by
+  let Acl := tildeAErr G A + barB G B * Ke
+  let Ω := omegaE G B Ke
+  have hstein : Pe - Aclᵀ * Pe * Acl = tildeQErr G Q + Keᵀ * rDiag R * Ke := by
     have hs := Matrix.steinLinearMap_of_dare (posSemidef_tildeQ_err G hQ) (posDef_R_diag hR)
       hPe hdare
-    have hAcl : tildeA_err G A -
-        barB G B * Matrix.lqrGain (tildeA_err G A) (barB G B) (R_diag R) Pe = Acl := by
+    have hAcl : tildeAErr G A -
+        barB G B * Matrix.lqrGain (tildeAErr G A) (barB G B) (rDiag R) Pe = Acl := by
       dsimp only [Acl, Ke]
       rw [centralizedErrorGain_def, add_mul_dareFeedbackGain]
     rw [Matrix.steinLinearMap_apply, hAcl] at hs
@@ -458,8 +461,8 @@ theorem consensusStageCost_distributed_eq
     exact hs
   have htelescope : ek ⬝ᵥ (Pe *ᵥ ek) -
       errorVector G (x (k + 1)) ⬝ᵥ (Pe *ᵥ errorVector G (x (k + 1))) =
-      ek ⬝ᵥ ((tildeQ_err G Q + Keᵀ * R_diag R * Ke) *ᵥ ek) -
-        2 * (ek ⬝ᵥ ((Aclᵀ * Pe * Ω) *ᵥ Zk)) - Zk ⬝ᵥ (omega_e2 G B Ke Pe *ᵥ Zk) := by
+      ek ⬝ᵥ ((tildeQErr G Q + Keᵀ * rDiag R * Ke) *ᵥ ek) -
+        2 * (ek ⬝ᵥ ((Aclᵀ * Pe * Ω) *ᵥ Zk)) - Zk ⬝ᵥ (omegaE2 G B Ke Pe *ᵥ Zk) := by
     rw [show x (k + 1) = distributedErrorAgentTraj G A B Ke H Upsilon x₀ eHat₀ (k + 1) from rfl,
       errorVector_distributed_succ]
     change ek ⬝ᵥ (Pe *ᵥ ek) - (Acl *ᵥ ek + Ω *ᵥ Zk) ⬝ᵥ (Pe *ᵥ (Acl *ᵥ ek + Ω *ᵥ Zk)) = _
@@ -469,26 +472,26 @@ theorem consensusStageCost_distributed_eq
       ← dotProduct_transpose_mul_mul_vec Acl Pe Ω ek Zk,
       ← dotProduct_transpose_mul_mul_vec Ω Pe Ω Zk Zk, ← omega_e2_def]
     have he_eq : ek ⬝ᵥ (Pe *ᵥ ek) - ek ⬝ᵥ ((Aclᵀ * Pe * Acl) *ᵥ ek) =
-        ek ⬝ᵥ ((tildeQ_err G Q + Keᵀ * R_diag R * Ke) *ᵥ ek) := by
+        ek ⬝ᵥ ((tildeQErr G Q + Keᵀ * rDiag R * Ke) *ᵥ ek) := by
       rw [← dotProduct_sub, ← sub_mulVec, hstein]
     linarith
   have hpert : augErrorVec G A B Ke H Upsilon x₀ eHat₀ k ⬝ᵥ
-      (costDiffBlock_err G A B R Ke Pe *ᵥ augErrorVec G A B Ke H Upsilon x₀ eHat₀ k) =
-      2 * (ek ⬝ᵥ ((Aclᵀ * Pe * Ω) *ᵥ Zk)) - 2 * (ek ⬝ᵥ (omega_e1 G R Ke *ᵥ Zk)) +
+      (costDiffBlockErr G A B R Ke Pe *ᵥ augErrorVec G A B Ke H Upsilon x₀ eHat₀ k) =
+      2 * (ek ⬝ᵥ ((Aclᵀ * Pe * Ω) *ᵥ Zk)) - 2 * (ek ⬝ᵥ (omegaE1 G R Ke *ᵥ Zk)) +
         (∑ i : V, etilde i ⬝ᵥ (((Kei i)ᵀ * R i * Kei i) *ᵥ etilde i)) +
-        Zk ⬝ᵥ (omega_e2 G B Ke Pe *ᵥ Zk) := by
+        Zk ⬝ᵥ (omegaE2 G B Ke Pe *ᵥ Zk) := by
     rw [augErrorVec_def, costDiffBlock_err_def, Matrix.fromBlocks_mulVec, Matrix.zero_mulVec,
       zero_add, sum_elim_dotProduct]
-    change ek ⬝ᵥ (costDiffM_e1 G A B R Ke Pe *ᵥ Zk) +
-      Zk ⬝ᵥ ((costDiffM_e1 G A B R Ke Pe)ᵀ *ᵥ ek + costDiffM_e2 G B R Ke Pe *ᵥ Zk) = _
+    change ek ⬝ᵥ (costDiffME1 G A B R Ke Pe *ᵥ Zk) +
+      Zk ⬝ᵥ ((costDiffME1 G A B R Ke Pe)ᵀ *ᵥ ek + costDiffME2 G B R Ke Pe *ᵥ Zk) = _
     rw [dotProduct_add, dotProduct_mulVec Zk, vecMul_transpose, dotProduct_comm _ ek,
       costDiffM_e1_def, sub_mulVec, dotProduct_sub]
-    have hsub : Zk ⬝ᵥ (costDiffM_e2 G B R Ke Pe *ᵥ Zk) - Zk ⬝ᵥ (omega_e2 G B Ke Pe *ᵥ Zk) =
+    have hsub : Zk ⬝ᵥ (costDiffME2 G B R Ke Pe *ᵥ Zk) - Zk ⬝ᵥ (omegaE2 G B Ke Pe *ᵥ Zk) =
         ∑ i : V, etilde i ⬝ᵥ (((Kei i)ᵀ * R i * Kei i) *ᵥ etilde i) := by
       rw [← dotProduct_sub, ← sub_mulVec]
       change (∑ r : V × (ErrorEdge G × n), Zk r *
         ∑ c : V × (ErrorEdge G × n),
-          (costDiffM_e2 G B R Ke Pe r c - omega_e2 G B Ke Pe r c) * Zk c) = _
+          (costDiffME2 G B R Ke Pe r c - omegaE2 G B Ke Pe r c) * Zk c) = _
       rw [Fintype.sum_prod_type]
       refine Finset.sum_congr rfl fun i _ ↦ ?_
       change (∑ r : ErrorEdge G × n, Zk (i, r) * ∑ c : V × (ErrorEdge G × n), _) =
@@ -502,9 +505,9 @@ theorem consensusStageCost_distributed_eq
         (fun j _ hji ↦ Finset.sum_eq_zero fun _ _ ↦ by simp [hji.symm])
         (fun hi ↦ absurd (Finset.mem_univ i) hi)]
       simp only [costDiffM_e2_apply, stackErrorObsTilde_apply, ↓reduceIte, add_sub_cancel_right]
-    change (ek ⬝ᵥ ((Aclᵀ * Pe * Ω) *ᵥ Zk) - ek ⬝ᵥ (omega_e1 G R Ke *ᵥ Zk)) + _ = _
+    change (ek ⬝ᵥ ((Aclᵀ * Pe * Ω) *ᵥ Zk) - ek ⬝ᵥ (omegaE1 G R Ke *ᵥ Zk)) + _ = _
     linarith
-  have homega1 : ek ⬝ᵥ (omega_e1 G R Ke *ᵥ Zk) =
+  have homega1 : ek ⬝ᵥ (omegaE1 G R Ke *ᵥ Zk) =
       ∑ i : V, (Kei i *ᵥ ek) ⬝ᵥ (R i *ᵥ (Kei i *ᵥ etilde i)) := by
     rw [omega_e1_mulVec, dotProduct_sum]
     refine Finset.sum_congr rfl fun i _ ↦ ?_
@@ -513,8 +516,8 @@ theorem consensusStageCost_distributed_eq
     rw [hZi]
     exact dotProduct_transpose_mul_mul_vec (Kei i) (R i) (Kei i) ek (etilde i)
   have hstage : consensusStageCost G Q R (x k) (distributedErrorControl Ke (eHat k)) =
-      ek ⬝ᵥ ((tildeQ_err G Q + Keᵀ * R_diag R * Ke) *ᵥ ek) -
-        2 * (ek ⬝ᵥ (omega_e1 G R Ke *ᵥ Zk)) +
+      ek ⬝ᵥ ((tildeQErr G Q + Keᵀ * rDiag R * Ke) *ᵥ ek) -
+        2 * (ek ⬝ᵥ (omegaE1 G R Ke *ᵥ Zk)) +
         ∑ i : V, etilde i ⬝ᵥ (((Kei i)ᵀ * R i * Kei i) *ᵥ etilde i) := by
     rw [consensusStageCost_eq_error_lqrStageCost, dotProduct_R_diag_mulVec,
       unstackInput_stackInput, add_mulVec, dotProduct_add, transpose_mul_R_diag_mul,
@@ -534,7 +537,7 @@ theorem consensusStageCost_distributed_eq
         dotProduct_transpose_mul_mul_vec (Kei i) (R i) (Kei i)]
       ring
     simp_rw [hu_i, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum]
-    change ek ⬝ᵥ (tildeQ_err G Q *ᵥ ek) + _ = _
+    change ek ⬝ᵥ (tildeQErr G Q *ᵥ ek) + _ = _
     dsimp only [Kei]
     linarith
   linarith [htelescope, hpert, hstage]
@@ -544,7 +547,7 @@ private lemma consensusCost_centralized_eq_of_isStabilizingDARE [DecidableEq n]
     {Q : Matrix n n ℝ} {R : ∀ i : V, Matrix (m i) (m i) ℝ}
     {Pe : Matrix (ErrorEdge G × n) (ErrorEdge G × n) ℝ}
     (hQ : Q.PosSemidef) (hR : ∀ i, (R i).PosDef)
-    (hstab : Matrix.IsStabilizingDARE (tildeA_err G A) (barB G B) (tildeQ_err G Q) (R_diag R) Pe)
+    (hstab : Matrix.IsStabilizingDARE (tildeAErr G A) (barB G B) (tildeQErr G Q) (rDiag R) Pe)
     (y₀ : V → n → ℝ) :
     let Ke := centralizedErrorGain G A B R Pe
     let K_vec : (V → n → ℝ) → ∀ i : V, m i → ℝ := fun y ↦ unstackInput (Ke *ᵥ errorVector G y)
@@ -554,36 +557,36 @@ private lemma consensusCost_centralized_eq_of_isStabilizingDARE [DecidableEq n]
   intro Ke K_vec xstar
   have hhs := Matrix.hasSum_stageCost_of_isStabilizingDARE (posSemidef_tildeQ_err G hQ)
     (posDef_R_diag hR) hstab (errorVector G y₀)
-  have hA_eq : tildeA_err G A -
-      barB G B * Matrix.lqrGain (tildeA_err G A) (barB G B) (R_diag R) Pe =
-      tildeA_err G A + barB G B * Ke := by
+  have hA_eq : tildeAErr G A -
+      barB G B * Matrix.lqrGain (tildeAErr G A) (barB G B) (rDiag R) Pe =
+      tildeAErr G A + barB G B * Ke := by
     dsimp only [Ke]
     rw [centralizedErrorGain_def, add_mul_dareFeedbackGain]
   have hstage_eq : ∀ k : ℕ,
       consensusStageCost G Q R (xstar (0 + k)) (K_vec (xstar (0 + k))) =
-        (((tildeA_err G A -
-            barB G B * Matrix.lqrGain (tildeA_err G A) (barB G B) (R_diag R) Pe) ^ k) *ᵥ
+        (((tildeAErr G A -
+            barB G B * Matrix.lqrGain (tildeAErr G A) (barB G B) (rDiag R) Pe) ^ k) *ᵥ
             errorVector G y₀) ⬝ᵥ
-          (tildeQ_err G Q *ᵥ
-            (((tildeA_err G A -
-              barB G B * Matrix.lqrGain (tildeA_err G A) (barB G B) (R_diag R) Pe) ^ k) *ᵥ
+          (tildeQErr G Q *ᵥ
+            (((tildeAErr G A -
+              barB G B * Matrix.lqrGain (tildeAErr G A) (barB G B) (rDiag R) Pe) ^ k) *ᵥ
               errorVector G y₀)) +
-          (-(Matrix.lqrGain (tildeA_err G A) (barB G B) (R_diag R) Pe *ᵥ
-            (((tildeA_err G A -
-              barB G B * Matrix.lqrGain (tildeA_err G A) (barB G B) (R_diag R) Pe) ^ k) *ᵥ
+          (-(Matrix.lqrGain (tildeAErr G A) (barB G B) (rDiag R) Pe *ᵥ
+            (((tildeAErr G A -
+              barB G B * Matrix.lqrGain (tildeAErr G A) (barB G B) (rDiag R) Pe) ^ k) *ᵥ
               errorVector G y₀))) ⬝ᵥ
-            (R_diag R *ᵥ
-              (-(Matrix.lqrGain (tildeA_err G A) (barB G B) (R_diag R) Pe *ᵥ
-                (((tildeA_err G A -
-                  barB G B * Matrix.lqrGain (tildeA_err G A) (barB G B) (R_diag R) Pe) ^ k) *ᵥ
+            (rDiag R *ᵥ
+              (-(Matrix.lqrGain (tildeAErr G A) (barB G B) (rDiag R) Pe *ᵥ
+                (((tildeAErr G A -
+                  barB G B * Matrix.lqrGain (tildeAErr G A) (barB G B) (rDiag R) Pe) ^ k) *ᵥ
                   errorVector G y₀)))) := fun k ↦ by
     rw [Nat.zero_add, consensusStageCost_eq_error_lqrStageCost, hA_eq]
     have htr : errorVector G (xstar k) =
-        ((tildeA_err G A + barB G B * Ke) ^ k) *ᵥ errorVector G y₀ := by
+        ((tildeAErr G A + barB G B * Ke) ^ k) *ᵥ errorVector G y₀ := by
       dsimp only [xstar, K_vec]
       exact errorVector_closedLoopAgentTrajectory G A B Ke y₀ k
     have hst : stackInput (K_vec (xstar k)) =
-        -(Matrix.lqrGain (tildeA_err G A) (barB G B) (R_diag R) Pe *ᵥ
+        -(Matrix.lqrGain (tildeAErr G A) (barB G B) (rDiag R) Pe *ᵥ
           errorVector G (xstar k)) := by
       simp only [K_vec, stackInput_unstackInput, Ke, centralizedErrorGain_def,
         dareFeedbackGain_def, Matrix.neg_mulVec]
@@ -593,16 +596,14 @@ private lemma consensusCost_centralized_eq_of_isStabilizingDARE [DecidableEq n]
 
 variable [DecidableEq n]
 
-/-- **Theorem 2 (`\label{cost-difference-theorem-error-1}`, L963–1146)**: Under `Q ⪰ 0`,
+/-- **Theorem 2 (L963–1146)**: Under `Q ⪰ 0`,
 `R_i ≻ 0`, stabilizing DARE solution `Pe`, and Schur-stable `\tilde{A}_{ec}`:
 (a) Stage cost and perturbation quadratic forms are summable for every start time `s`,
-(b) `consensusCost G Q R x ustar s = e(s)ᵀ Pe e(s) + ∑' k, z(s+k)ᵀ D_e z(s+k)`
-    (`\eqref{cost-function-distributed-control-error-homo}`),
+(b) `consensusCost G Q R x ustar s = e(s)ᵀ Pe e(s) + ∑' k, z(s+k)ᵀ D_e z(s+k)` (Eq. (24)),
 (c) The difference against Lemma 1's centralized optimal cost starting at `x(s)` equals
-    `∑' k, z(s+k)ᵀ D_e z(s+k)` (`\eqref{cost-difference-error-1}`),
+    `∑' k, z(s+k)ᵀ D_e z(s+k)` (Eq. (25)),
 (d) `0 ≤ ΔJ s`,
-(e) Explicit geometric upper bound `ΔJ s ≤ abar * γ ^ (2 * s)`
-    (`\eqref{cost-difference-estimtaor}`),
+(e) Explicit geometric upper bound `ΔJ s ≤ abar * γ ^ (2 * s)` (Eq. (28)),
 (f) `Tendsto ΔJ atTop (𝓝 0)` and `∀ ε > 0, ∃ M, ∀ s ≥ M, ΔJ s < ε`. -/
 theorem theorem2_errorCostDifference
     {A : Matrix n n ℝ} {B : ∀ i : V, Matrix n (m i) ℝ}
@@ -611,8 +612,8 @@ theorem theorem2_errorCostDifference
     {Q : Matrix n n ℝ} {R : ∀ i : V, Matrix (m i) (m i) ℝ}
     {Pe : Matrix (ErrorEdge G × n) (ErrorEdge G × n) ℝ}
     (hQ : Q.PosSemidef) (hR : ∀ i, (R i).PosDef)
-    (hstab : Matrix.IsStabilizingDARE (tildeA_err G A) (barB G B) (tildeQ_err G Q) (R_diag R) Pe)
-    (hAec : (tildeA_ec G A B (centralizedErrorGain G A B R Pe) H Upsilon).IsSchurStable)
+    (hstab : Matrix.IsStabilizingDARE (tildeAErr G A) (barB G B) (tildeQErr G Q) (rDiag R) Pe)
+    (hAec : (tildeAEc G A B (centralizedErrorGain G A B R Pe) H Upsilon).IsSchurStable)
     (x₀ : V → n → ℝ) (eHat₀ : V → ErrorEdge G × n → ℝ) :
     let Ke := centralizedErrorGain G A B R Pe
     let K_vec : (V → n → ℝ) → ∀ i : V, m i → ℝ := fun y ↦ unstackInput (Ke *ᵥ errorVector G y)
@@ -620,7 +621,7 @@ theorem theorem2_errorCostDifference
     let ustar (k : ℕ) :=
       distributedErrorControl Ke (distributedErrorObsTraj G A B Ke H Upsilon x₀ eHat₀ k)
     let z := augErrorVec G A B Ke H Upsilon x₀ eHat₀
-    let D := costDiffBlock_err G A B R Ke Pe
+    let D := costDiffBlockErr G A B R Ke Pe
     let ΔJ (s : ℕ) :=
       consensusCost G Q R x ustar s - errorVector G (x s) ⬝ᵥ (Pe *ᵥ errorVector G (x s))
     (∀ s : ℕ,
@@ -682,14 +683,14 @@ theorem theorem2_errorCostDifference
     ring
   have hnonneg (s : ℕ) : 0 ≤ ΔJ s := by
     let u_s (k : ℕ) := stackInput (ustar (s + k))
-    let e_s := Matrix.controlTrajectory (tildeA_err G A) (barB G B) (errorVector G (x s)) u_s
+    let e_s := Matrix.controlTrajectory (tildeAErr G A) (barB G B) (errorVector G (x s)) u_s
     have htraj_s (k : ℕ) : errorVector G (x (s + k)) = e_s k := by
       have hx_ag := distributedErrorAgentTraj_eq_agentTrajectory G A B Ke H Upsilon x₀ eHat₀
       dsimp only [x, e_s]
       rw [hx_ag (s + k), hx_ag s, errorVector_agentTrajectory_eq_controlTrajectory,
         errorVector_agentTrajectory_eq_controlTrajectory, controlTrajectory_add]
     have hstage_lqr (k : ℕ) : consensusStageCost G Q R (x (s + k)) (ustar (s + k)) =
-        e_s k ⬝ᵥ (tildeQ_err G Q *ᵥ e_s k) + u_s k ⬝ᵥ (R_diag R *ᵥ u_s k) := by
+        e_s k ⬝ᵥ (tildeQErr G Q *ᵥ e_s k) + u_s k ⬝ᵥ (rDiag R *ᵥ u_s k) := by
       rw [consensusStageCost_eq_error_lqrStageCost, ← htraj_s k]
     have he_lim : Tendsto e_s atTop (𝓝 0) :=
       ((tendsto_add_atTop_iff_nat s).mpr (herr0 x₀ eHat₀)).congr fun k ↦ by
@@ -697,7 +698,7 @@ theorem theorem2_errorCostDifference
     have hle := Matrix.le_tsum_stageCost_of_isStabilizingDARE (posDef_R_diag hR) hstab he_lim
       ((hstage_hs s).summable.congr hstage_lqr)
     have hcost_lqr : consensusCost G Q R x ustar s =
-        ∑' k, (e_s k ⬝ᵥ (tildeQ_err G Q *ᵥ e_s k) + u_s k ⬝ᵥ (R_diag R *ᵥ u_s k)) := by
+        ∑' k, (e_s k ⬝ᵥ (tildeQErr G Q *ᵥ e_s k) + u_s k ⬝ᵥ (rDiag R *ᵥ u_s k)) := by
       rw [consensusCost_def]
       exact tsum_congr hstage_lqr
     dsimp only [ΔJ]
@@ -726,20 +727,20 @@ theorem theorem2_errorCostDifference_unique_posDef
     {Q : Matrix n n ℝ} {R : ∀ i : V, Matrix (m i) (m i) ℝ}
     {Pe : Matrix (ErrorEdge G × n) (ErrorEdge G × n) ℝ}
     (hQ : Q.PosSemidef) (hR : ∀ i, (R i).PosDef) (hPe : Pe.PosDef)
-    (hdare : Matrix.riccatiStep (tildeA_err G A) (barB G B) (tildeQ_err G Q) (R_diag R) Pe = Pe)
+    (hdare : Matrix.riccatiStep (tildeAErr G A) (barB G B) (tildeQErr G Q) (rDiag R) Pe = Pe)
     (huniq : ∀ P' : Matrix (ErrorEdge G × n) (ErrorEdge G × n) ℝ, P'.PosDef →
-      Matrix.riccatiStep (tildeA_err G A) (barB G B) (tildeQ_err G Q) (R_diag R) P' = P' →
+      Matrix.riccatiStep (tildeAErr G A) (barB G B) (tildeQErr G Q) (rDiag R) P' = P' →
       P' = Pe)
-    (hAec : (tildeA_ec G A B (centralizedErrorGain G A B R Pe) H Upsilon).IsSchurStable)
+    (hAec : (tildeAEc G A B (centralizedErrorGain G A B R Pe) H Upsilon).IsSchurStable)
     (x₀ : V → n → ℝ) (eHat₀ : V → ErrorEdge G × n → ℝ) :
-    let Ke := centralizedErrorGain G A B R Pe; let D := costDiffBlock_err G A B R Ke Pe
+    let Ke := centralizedErrorGain G A B R Pe; let D := costDiffBlockErr G A B R Ke Pe
     let x := distributedErrorAgentTraj G A B Ke H Upsilon x₀ eHat₀
     let eHat := distributedErrorObsTraj G A B Ke H Upsilon x₀ eHat₀
     let ustar := fun k ↦ distributedErrorControl Ke (eHat k)
     let z := augErrorVec G A B Ke H Upsilon x₀ eHat₀
     let ΔJ (s : ℕ) :=
       consensusCost G Q R x ustar s - errorVector G (x s) ⬝ᵥ (Pe *ᵥ errorVector G (x s))
-    Matrix.IsStabilizingDARE (tildeA_err G A) (barB G B) (tildeQ_err G Q) (R_diag R) Pe ∧
+    Matrix.IsStabilizingDARE (tildeAErr G A) (barB G B) (tildeQErr G Q) (rDiag R) Pe ∧
       (∀ s : ℕ,
         consensusCost G Q R x ustar s =
           errorVector G (x s) ⬝ᵥ (Pe *ᵥ errorVector G (x s)) +
@@ -763,15 +764,15 @@ theorem theorem2_errorCostDifference_posDef_Q
     {Q : Matrix n n ℝ} {R : ∀ i : V, Matrix (m i) (m i) ℝ}
     {Pe : Matrix (ErrorEdge G × n) (ErrorEdge G × n) ℝ}
     (hQ : Q.PosDef) (hR : ∀ i, (R i).PosDef) (hPe : Pe.PosDef)
-    (hdare : Matrix.riccatiStep (tildeA_err G A) (barB G B) (tildeQ_err G Q) (R_diag R) Pe = Pe)
-    (hAec : (tildeA_ec G A B (centralizedErrorGain G A B R Pe) H Upsilon).IsSchurStable)
+    (hdare : Matrix.riccatiStep (tildeAErr G A) (barB G B) (tildeQErr G Q) (rDiag R) Pe = Pe)
+    (hAec : (tildeAEc G A B (centralizedErrorGain G A B R Pe) H Upsilon).IsSchurStable)
     (x₀ : V → n → ℝ) (eHat₀ : V → ErrorEdge G × n → ℝ) :
     let Ke := centralizedErrorGain G A B R Pe; let z := augErrorVec G A B Ke H Upsilon x₀ eHat₀
     let x := distributedErrorAgentTraj G A B Ke H Upsilon x₀ eHat₀
     let u (k : ℕ) :=
       distributedErrorControl Ke (distributedErrorObsTraj G A B Ke H Upsilon x₀ eHat₀ k)
-    let D := costDiffBlock_err G A B R Ke Pe
-    Matrix.IsStabilizingDARE (tildeA_err G A) (barB G B) (tildeQ_err G Q) (R_diag R) Pe ∧
+    let D := costDiffBlockErr G A B R Ke Pe
+    Matrix.IsStabilizingDARE (tildeAErr G A) (barB G B) (tildeQErr G Q) (rDiag R) Pe ∧
       (∀ s : ℕ,
         Summable (fun k ↦ consensusStageCost G Q R (x (s + k)) (u (s + k))) ∧
         consensusCost G Q R x u s =
@@ -788,8 +789,8 @@ theorem theorem2_errorCostDifference_posDef_Q
     theorem2_errorCostDifference G hQ.posSemidef hR hstab hAec x₀ eHat₀
   exact ⟨hstab, fun s ↦ ⟨(hall s).1, (hall s).2.2.1, (hall s).2.2.2.2⟩, htend, heps⟩
 
-/-- Theorem 2 certified via observer gain LMI feasibility `(-observerGainLMI (tildeA_ec ...) ρ)
-.PosSemidef` with `ρ < 1` (`\eqref{choose-gamma}`). -/
+/-- Theorem 2 certified via observer gain LMI feasibility `(-observerGainLMI (tildeAEc ...) ρ)
+.PosSemidef` with `ρ < 1` (Eq. (23)). -/
 theorem theorem2_errorCostDifference_of_observerGainLMI
     {A : Matrix n n ℝ} {B : ∀ i : V, Matrix n (m i) ℝ}
     {H : ∀ i : V, Matrix (p i) (ErrorEdge G × n) ℝ}
@@ -797,18 +798,18 @@ theorem theorem2_errorCostDifference_of_observerGainLMI
     {Q : Matrix n n ℝ} {R : ∀ i : V, Matrix (m i) (m i) ℝ}
     {Pe : Matrix (ErrorEdge G × n) (ErrorEdge G × n) ℝ} {ρ : ℝ}
     (hQ : Q.PosSemidef) (hR : ∀ i, (R i).PosDef)
-    (hstab : Matrix.IsStabilizingDARE (tildeA_err G A) (barB G B) (tildeQ_err G Q) (R_diag R) Pe)
+    (hstab : Matrix.IsStabilizingDARE (tildeAErr G A) (barB G B) (tildeQErr G Q) (rDiag R) Pe)
     (hρ : ρ < 1)
     (hlmi : (-observerGainLMI
-      (tildeA_ec G A B (centralizedErrorGain G A B R Pe) H Upsilon) ρ).PosSemidef)
+      (tildeAEc G A B (centralizedErrorGain G A B R Pe) H Upsilon) ρ).PosSemidef)
     (x₀ : V → n → ℝ) (eHat₀ : V → ErrorEdge G × n → ℝ) :
     let Ke := centralizedErrorGain G A B R Pe
     let K_vec : (V → n → ℝ) → ∀ i : V, m i → ℝ := fun y ↦ unstackInput (Ke *ᵥ errorVector G y)
     let x := distributedErrorAgentTraj G A B Ke H Upsilon x₀ eHat₀
     let eHat := distributedErrorObsTraj G A B Ke H Upsilon x₀ eHat₀
     let ustar (k : ℕ) := distributedErrorControl Ke (eHat k)
-    let z := augErrorVec G A B Ke H Upsilon x₀ eHat₀; let D := costDiffBlock_err G A B R Ke Pe
-    (tildeA_ec G A B Ke H Upsilon).IsSchurStable ∧
+    let z := augErrorVec G A B Ke H Upsilon x₀ eHat₀; let D := costDiffBlockErr G A B R Ke Pe
+    (tildeAEc G A B Ke H Upsilon).IsSchurStable ∧
       (∀ s : ℕ,
         consensusCost G Q R x ustar s -
           consensusCost G Q R (closedLoopAgentTrajectory A B K_vec (x s))

@@ -11,13 +11,14 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2304_11792.WeightedHardyBounds
+public import Papers.arxiv_2304_11792.Operators
 
+import Papers.arxiv_2304_11792.HardyBounds
 import TauCeti.Analysis.SpecialFunctions.Pow.Integral
 import TauCeti.MeasureTheory.Constructions.HaarToSphere
 
 /-!
-# Genuine-Carrier Counterexamples for Compiled Errata in `arXiv:2304.11792`
+# Genuine-Carrier Counterexamples for Compiled Errata in `arXiv:2304.11792v1`
 
 This module formalizes counterexamples on `HeisenbergGroupN n` demonstrating the mathematical
 inaccuracies documented in `README.md#formalization-notes`:
@@ -32,18 +33,24 @@ inaccuracies documented in `README.md#formalization-notes`:
    $\bar p_2 > \bar p_1$** (`main.tex:288, 295, 305`): because $\mathcal{H}_{hw}$ and
    $\mathcal{H}^*_{hw}$ act purely along radial dilations and preserve angular factors
    $u(\theta)$, for every $n \ge 1$, $1 < p < \infty$, and $1 \le \bar p_1 < \bar p_2 < \infty$,
-   taking $w \equiv 1$ yields explicit functions
+   the admissible strictly positive weight `erratum2Weight n` ($w(t) = t^Q$ on $(0, 1]$ and
+   $w(0) = 1$, satisfying the `IntegrableOn` weight-integrability qualifiers of Theorems 3
+   and 4 for all $1 < p < \infty$) yields explicit functions
    $f \in L^p_{|x|_h} L^{\bar p_1}_\theta(\mathbf{H}_n)$ such that
    $\mathcal{H}_{hw} f \notin L^p_{|x|_h} L^{\bar p_2}_\theta(\mathbf{H}_n)$ and
    $\mathcal{H}^*_{hw} f \notin L^p_{|x|_h} L^{\bar p_2}_\theta(\mathbf{H}_n)$.
 
 ## Main declarations
 
-* `Papers.«arxiv-2304.11792».paperOmegaQ`, `Papers.«arxiv-2304.11792».paperOmegaQ_def`.
-* `Papers.«arxiv-2304.11792».erratum1_unitKoranyiBallVol_n1`,
-  `Papers.«arxiv-2304.11792».erratum1_sharp_bound_factor_two_n1`.
-* `Papers.«arxiv-2304.11792».erratum2_weightedHardyOp_unbounded_of_lt`,
-  `Papers.«arxiv-2304.11792».erratum2_weightedCesaroOp_unbounded_of_lt`.
+* `Papers.arxiv_2304_11792.paperOmegaQ`, `Papers.arxiv_2304_11792.paperOmegaQ_def`.
+* `Papers.arxiv_2304_11792.erratum1_unitKoranyiBallVol_n1`,
+  `Papers.arxiv_2304_11792.erratum1_sharp_bound_factor_two_n1`,
+  `Papers.arxiv_2304_11792.erratum1_sharp_bound_factor_two_n2`.
+* `Papers.arxiv_2304_11792.erratum2Weight`, `Papers.arxiv_2304_11792.erratum2Weight_def`,
+  `Papers.arxiv_2304_11792.erratum2_weightedHardyOp_unbounded_of_weight`,
+  `Papers.arxiv_2304_11792.erratum2_weightedCesaroOp_unbounded_of_weight`,
+  `Papers.arxiv_2304_11792.erratum2_weightedHardyOp_unbounded_of_lt`,
+  `Papers.arxiv_2304_11792.erratum2_weightedCesaroOp_unbounded_of_lt`.
 -/
 
 public section
@@ -59,11 +66,12 @@ section ErratumOne
 
 /-- The closed-form expression written for $\Omega_Q$ in `main.tex:115`, which carries an extra
 factor of $2$ relative to the true Korányi unit-ball volume `unitKoranyiBallVol n`. -/
-noncomputable def paperOmegaQ (n : ℕ) : ℝ :=
+@[expose] noncomputable def paperOmegaQ (n : ℕ) : ℝ :=
   (2 * Real.pi ^ ((n : ℝ) + 1 / 2) * Real.Gamma ((n : ℝ) / 2)) /
     (((n : ℝ) + 1) * Real.Gamma n * Real.Gamma (((n : ℝ) + 1) / 2))
 
-private theorem paperOmegaQ_def (n : ℕ) :
+/-- Definitional unfolding of `paperOmegaQ`. -/
+theorem paperOmegaQ_def (n : ℕ) :
     paperOmegaQ n =
       (2 * Real.pi ^ ((n : ℝ) + 1 / 2) * Real.Gamma ((n : ℝ) / 2)) /
         (((n : ℝ) + 1) * Real.Gamma n * Real.Gamma (((n : ℝ) + 1) / 2)) := rfl
@@ -112,6 +120,37 @@ theorem erratum1_sharp_bound_factor_two_n1 :
   have hlt : 2 * Real.pi ^ 2 < 4 * Real.pi ^ 2 := by linarith
   have hpow_lt : (4 * Real.pi ^ 2) ^ (-(1 / 4 : ℝ)) < (2 * Real.pi ^ 2) ^ (-(1 / 4 : ℝ)) :=
     Real.rpow_lt_rpow_of_neg (by positivity) hlt (by norm_num)
+  exact hpow_lt.ne hcancel.symm
+
+/-- At $n = 2$ (satisfying $n \ge 2$ in Theorem 1, `main.tex:161`), $Q = 6$, $p = 2$,
+$\bar p_1 = 2$, $\bar p_2 = 4$, the paper's constant
+$\frac{p}{p - 1} (Q\,\Omega_Q^{\text{paper}})^{1/\bar p_2 - 1/\bar p_1}$ in Theorem 1
+(`main.tex:163`) differs from the true sharp operator norm of $\mathcal{H}_h$. -/
+theorem erratum1_sharp_bound_factor_two_n2 :
+    mixedOpNorm 2 (ENNReal.ofReal 2) (ENNReal.ofReal 2) (ENNReal.ofReal 4) (hardyOp 2) ≠
+      (2 / (2 - 1 : ℝ)) * (6 * paperOmegaQ 2) ^ ((4 : ℝ)⁻¹ - (2 : ℝ)⁻¹) := by
+  rw [hardyOp_sharp_bound_gamma (by norm_num : 1 ≤ 2) (by norm_num : (1 : ℝ) < 2)
+    (by norm_num : (1 : ℝ) ≤ 2) (by norm_num : (1 : ℝ) ≤ 4), paperOmegaQ_def]
+  intro heq
+  have h2 : (2 / (2 - 1 : ℝ)) = 2 := by norm_num
+  have hexp : (4 : ℝ)⁻¹ - (2 : ℝ)⁻¹ = -(1 / 4 : ℝ) := by norm_num
+  rw [h2, hexp] at heq
+  let A : ℝ := (2 * Real.pi ^ ((2 : ℕ) + 1 / 2 : ℝ) * Real.Gamma ((2 : ℕ) / 2 : ℝ)) /
+    (Real.Gamma (2 : ℕ) * Real.Gamma (((2 : ℕ) + 1) / 2 : ℝ))
+  have hA_pos : 0 < A := by
+    dsimp only [A]
+    exact div_pos (mul_pos (mul_pos zero_lt_two (Real.rpow_pos_of_pos Real.pi_pos _))
+      (Real.Gamma_pos_of_pos (by norm_num)))
+      (mul_pos (Real.Gamma_pos_of_pos (by norm_num)) (Real.Gamma_pos_of_pos (by norm_num)))
+  have hpaper : 6 * ((2 * Real.pi ^ (((2 : ℕ) : ℝ) + 1 / 2) * Real.Gamma (((2 : ℕ) : ℝ) / 2)) /
+      ((((2 : ℕ) : ℝ) + 1) * Real.Gamma (2 : ℕ) *
+        Real.Gamma ((((2 : ℕ) : ℝ) + 1) / 2))) = 2 * A := by
+    dsimp only [A]; norm_num; ring
+  have hcancel : A ^ (-(1 / 4 : ℝ)) = (2 * A) ^ (-(1 / 4 : ℝ)) := by
+    have heq' := mul_left_cancel₀ (by norm_num : (2 : ℝ) ≠ 0) heq
+    simpa only [hpaper] using heq'
+  have hpow_lt : (2 * A) ^ (-(1 / 4 : ℝ)) < A ^ (-(1 / 4 : ℝ)) :=
+    Real.rpow_lt_rpow_of_neg hA_pos (by linarith) (by norm_num)
   exact hpow_lt.ne hcancel.symm
 
 end ErratumOne
@@ -343,15 +382,107 @@ private lemma exists_nonneg_angular_separation {n : ℕ} (hn : 1 ≤ n)
       ENNReal.top_rpow_of_pos (one_div_pos.mpr hq2_pos)]
   exact ⟨u, hu_meas, hu_nonneg, hu_L1, hu_not_L2⟩
 
-/-- **Counterexample to Theorem 3 (`main.tex:288`) for $\bar p_2 > \bar p_1$**: for every
-$n \ge 1$, $1 < p < \infty$, $1 \le \bar p_1 < \bar p_2 < \infty$, and constant weight
-$w(t) = 1 > 0$, there exists $f \in L^p_{|x|_h} L^{\bar p_1}_\theta(\mathbf{H}_n)$ such that
+/-- Admissible strictly positive weight $w(t) = t^Q$ on $(0, \infty)$ extended by $1$ on
+$(-\infty, 0]$, used to refute Theorems 3 and 4 when $\bar p_2 > \bar p_1$. It satisfies the
+`IntegrableOn` weight-integrability conditions of both Theorems 3 and 4 for all $n \in \mathbb{N}$
+and all $1 < p < \infty$. -/
+@[expose] noncomputable def erratum2Weight (n : ℕ) (t : ℝ) : ℝ :=
+  if t ≤ 0 then 1 else t ^ (2 * n + 2 : ℝ)
+
+/-- Definitional unfolding of `erratum2Weight`. -/
+theorem erratum2Weight_def (n : ℕ) (t : ℝ) :
+    erratum2Weight n t = if t ≤ 0 then 1 else t ^ (2 * n + 2 : ℝ) := rfl
+
+private lemma measurable_erratum2Weight (n : ℕ) : Measurable (erratum2Weight n) :=
+  measurable_const.ite measurableSet_Iic (measurable_id.pow_const _)
+
+private lemma erratum2Weight_pos (n : ℕ) (t : ℝ) : 0 < erratum2Weight n t := by
+  rw [erratum2Weight_def]
+  split_ifs with ht
+  · exact zero_lt_one
+  · exact Real.rpow_pos_of_pos (lt_of_not_ge ht) _
+
+private lemma integrableOn_erratum2Weight_hardy {n : ℕ} {p : ℝ} (hp : 1 < p) :
+    IntegrableOn (fun t : ℝ ↦ t ^ (-((2 * n + 2 : ℝ) / p)) * erratum2Weight n t)
+      (Set.Ioo (0 : ℝ) 1) volume := by
+  have hp_pos : 0 < p := zero_lt_one.trans hp
+  have hexp_pos : 0 < (2 * n + 2 : ℝ) * (1 - 1 / p) :=
+    mul_pos (by positivity) (sub_pos.mpr (div_lt_one hp_pos |>.mpr hp))
+  have hmeas : Measurable fun t : ℝ ↦ t ^ (-((2 * n + 2 : ℝ) / p)) * erratum2Weight n t :=
+    (measurable_id.pow_const _).mul (measurable_erratum2Weight n)
+  refine (integrableOn_const (hs := measure_Ioo_lt_top.ne) (C := (1 : ℝ))).mono'
+    hmeas.aestronglyMeasurable ?_
+  rw [ae_restrict_iff' measurableSet_Ioo]
+  refine ae_of_all _ fun t ht ↦ ?_
+  have ht_pos : 0 < t := ht.1
+  have hnot : ¬ t ≤ 0 := not_le.mpr ht_pos
+  simp only [erratum2Weight_def, hnot, ↓reduceIte]
+  rw [← Real.rpow_add ht_pos]
+  have hexp : -((2 * (n : ℝ) + 2) / p) + (2 * (n : ℝ) + 2) =
+      (2 * (n : ℝ) + 2) * (1 - 1 / p) := by ring
+  rw [hexp, Real.norm_eq_abs, abs_of_nonneg (Real.rpow_nonneg ht_pos.le _)]
+  exact Real.rpow_le_one ht_pos.le ht.2.le hexp_pos.le
+
+private lemma integrableOn_erratum2Weight_cesaro {n : ℕ} {p : ℝ} (hp : 1 < p) :
+    IntegrableOn (fun t : ℝ ↦ t ^ (-((2 * n + 2 : ℝ) * (1 - 1 / p))) * erratum2Weight n t)
+      (Set.Ioo (0 : ℝ) 1) volume := by
+  have hp_pos : 0 < p := zero_lt_one.trans hp
+  have hexp_pos : 0 < (2 * n + 2 : ℝ) / p := div_pos (by positivity) hp_pos
+  have hmeas : Measurable fun t : ℝ ↦
+      t ^ (-((2 * n + 2 : ℝ) * (1 - 1 / p))) * erratum2Weight n t :=
+    (measurable_id.pow_const _).mul (measurable_erratum2Weight n)
+  refine (integrableOn_const (hs := measure_Ioo_lt_top.ne) (C := (1 : ℝ))).mono'
+    hmeas.aestronglyMeasurable ?_
+  rw [ae_restrict_iff' measurableSet_Ioo]
+  refine ae_of_all _ fun t ht ↦ ?_
+  have ht_pos : 0 < t := ht.1
+  have hnot : ¬ t ≤ 0 := not_le.mpr ht_pos
+  simp only [erratum2Weight_def, hnot, ↓reduceIte]
+  rw [← Real.rpow_add ht_pos]
+  have hexp : -((2 * (n : ℝ) + 2) * (1 - 1 / p)) + (2 * (n : ℝ) + 2) =
+      (2 * (n : ℝ) + 2) / p := by ring
+  rw [hexp, Real.norm_eq_abs, abs_of_nonneg (Real.rpow_nonneg ht_pos.le _)]
+  exact Real.rpow_le_one ht_pos.le ht.2.le hexp_pos.le
+
+private lemma integral_erratum2Weight_pos (n : ℕ) :
+    0 < ∫ t in Set.Ioo (0 : ℝ) 1, erratum2Weight n t := by
+  have heq : Set.EqOn (erratum2Weight n) (fun t : ℝ ↦ t ^ (2 * n + 2 : ℝ))
+      (Set.Ioo (0 : ℝ) 1) := fun t ht ↦ by
+    simp only [erratum2Weight_def, not_le.mpr ht.1, ↓reduceIte]
+  have hexp : (-1 : ℝ) < 2 * (n : ℝ) + 2 := by
+    have hn0 : (0 : ℝ) ≤ n := Nat.cast_nonneg n
+    linarith
+  rw [setIntegral_congr_fun measurableSet_Ioo heq, integral_rpow_Ioo hexp zero_le_one]
+  positivity
+
+private lemma integral_mul_erratum2Weight_pos (n : ℕ) :
+    0 < ∫ t in Set.Ioo (0 : ℝ) 1, t * erratum2Weight n t := by
+  have heq : Set.EqOn (fun t : ℝ ↦ t * erratum2Weight n t)
+      (fun t : ℝ ↦ t ^ (2 * n + 3 : ℝ)) (Set.Ioo (0 : ℝ) 1) := fun t ht ↦ by
+    dsimp only
+    simp only [erratum2Weight_def, not_le.mpr ht.1, ↓reduceIte]
+    calc t * t ^ (2 * (n : ℝ) + 2)
+        = t ^ (1 : ℝ) * t ^ (2 * (n : ℝ) + 2) := by rw [Real.rpow_one]
+      _ = t ^ ((1 : ℝ) + (2 * (n : ℝ) + 2)) := (Real.rpow_add ht.1 _ _).symm
+      _ = t ^ (2 * (n : ℝ) + 3) := by congr 1; ring
+  have hexp : (-1 : ℝ) < 2 * (n : ℝ) + 3 := by
+    have hn0 : (0 : ℝ) ≤ n := Nat.cast_nonneg n
+    linarith
+  rw [setIntegral_congr_fun measurableSet_Ioo heq, integral_rpow_Ioo hexp zero_le_one]
+  positivity
+
+/-- **Weight-general counterexample to Theorem 3 (`main.tex:288`) for $\bar p_2 > \bar p_1$**:
+for every $n \ge 1$, every nonnegative weight $w$ on $(0, 1)$ with $\int_0^1 w(t)\,dt > 0$,
+$1 < p < \infty$, and $1 \le \bar p_1 < \bar p_2 < \infty$, there exists
+$f \in L^p_{|x|_h} L^{\bar p_1}_\theta(\mathbf{H}_n)$ such that
 $\mathcal{H}_{hw} f \notin L^p_{|x|_h} L^{\bar p_2}_\theta(\mathbf{H}_n)$. -/
-theorem erratum2_weightedHardyOp_unbounded_of_lt {n : ℕ} (hn : 1 ≤ n)
+theorem erratum2_weightedHardyOp_unbounded_of_weight {n : ℕ} (hn : 1 ≤ n)
+    {w : ℝ → ℝ} (hw_nonneg : ∀ t ∈ Set.Ioo (0 : ℝ) 1, 0 ≤ w t)
+    (hw_int_pos : 0 < ∫ t in Set.Ioo (0 : ℝ) 1, w t)
     {p pBar₁ pBar₂ : ℝ} (hp : 1 < p) (hpBar₁ : 1 ≤ pBar₁) (hlt : pBar₁ < pBar₂) :
-    ∃ f : HeisenbergGroupN n → ℝ,
+    ∃ f : HeisenbergGroupN n → ℂ,
       MemKoranyiMixedLp f (ENNReal.ofReal p) (ENNReal.ofReal pBar₁) ∧
-      ¬ MemKoranyiMixedLp (weightedHardyOp n (fun _ ↦ 1) f)
+      ¬ MemKoranyiMixedLp (weightedHardyOp n w f)
         (ENNReal.ofReal p) (ENNReal.ofReal pBar₂) := by
   have hp_pos : 0 < p := zero_lt_one.trans hp
   have hpBar₁_pos : 0 < pBar₁ := zero_lt_one.trans_le hpBar₁
@@ -393,52 +524,92 @@ theorem erratum2_weightedHardyOp_unbounded_of_lt {n : ℕ} (hn : 1 ≤ n)
       rw [hsub, Measure.volumeIoiPow_apply_Iio]
       exact ENNReal.ofReal_pos.mpr (by positivity)
     exact hvol_pos.ne' hvol0
-  let f : HeisenbergGroupN n → ℝ := koranyiPolarTensor u v
-  have hf_meas : Measurable f :=
+  let fℝ : HeisenbergGroupN n → ℝ := koranyiPolarTensor u v
+  let f : HeisenbergGroupN n → ℂ := fun η ↦ (fℝ η : ℂ)
+  have hfℝ_meas : Measurable fℝ :=
     (hv_meas.comp measurable_koranyiNorm).mul (hu_meas.comp measurable_koranyiDirection)
-  have hf_nonneg : ∀ η, 0 ≤ f η := fun η ↦
+  have hf_nonneg : ∀ η, 0 ≤ fℝ η := fun η ↦
     mul_nonneg (Set.indicator_nonneg (fun _ _ ↦ zero_le_one) _) (hu_nonneg _)
-  have hpt : ∀ η : HeisenbergGroupN n, ‖f η‖ ≤ ‖weightedHardyOp n (fun _ ↦ 1) f η‖ := by
+  let c : ℝ := ∫ t in Set.Ioo (0 : ℝ) 1, w t
+  have hpt : ∀ η : HeisenbergGroupN n,
+      ‖(c • fℝ) η‖ ≤ ‖weightedHardyOp n w f η‖ := by
     intro η
-    have hH_nonneg : 0 ≤ weightedHardyOp n (fun _ ↦ 1) f η := by
+    let Hℝ : ℝ := ∫ t in Set.Ioo (0 : ℝ) 1, fℝ (dilation t η) * w t
+    have hH_val : weightedHardyOp n w f η = (Hℝ : ℂ) := by
       rw [weightedHardyOp_def]
-      exact setIntegral_nonneg measurableSet_Ioo fun t _ ↦ mul_nonneg (hf_nonneg _) zero_le_one
-    rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (hf_nonneg η), abs_of_nonneg hH_nonneg]
+      have hcongr : ∀ t : ℝ,
+          w t • f (dilation t η) = ((fℝ (dilation t η) * w t : ℝ) : ℂ) :=
+        fun t ↦ by simp [f, Complex.real_smul, mul_comm]
+      simp_rw [hcongr]
+      exact integral_ofReal
+    have hH_nonneg : 0 ≤ Hℝ :=
+      setIntegral_nonneg measurableSet_Ioo fun t ht ↦ mul_nonneg (hf_nonneg _) (hw_nonneg t ht)
+    have hc_nonneg : 0 ≤ c * fℝ η := mul_nonneg hw_int_pos.le (hf_nonneg η)
+    rw [hH_val, Complex.norm_real, Pi.smul_apply, smul_eq_mul, Real.norm_eq_abs, Real.norm_eq_abs,
+      abs_of_nonneg hc_nonneg, abs_of_nonneg hH_nonneg]
     by_cases hr : koranyiNorm η ∈ Set.Ioo (0 : ℝ) 1
-    · rw [weightedHardyOp_def]
-      have heq : Set.EqOn (fun t : ℝ ↦ f (dilation t η) * 1) (fun _ ↦ f η)
-          (Set.Ioo (0 : ℝ) 1) := fun t ht ↦ by
-        dsimp only [f]
-        rw [koranyiPolarTensor_dilation u v ht.1 η, koranyiPolarTensor_apply, mul_one]
+    · have heq : Set.EqOn (fun t : ℝ ↦ fℝ (dilation t η) * w t)
+          (fun t : ℝ ↦ fℝ η * w t) (Set.Ioo (0 : ℝ) 1) := fun t ht ↦ by
+        dsimp only [fℝ]
+        rw [koranyiPolarTensor_dilation u v ht.1 η, koranyiPolarTensor_apply]
         congr 1
         have htr : t * koranyiNorm η ∈ Set.Ioo (0 : ℝ) 1 :=
           ⟨mul_pos ht.1 hr.1, by nlinarith [ht.1, ht.2, hr.1, hr.2]⟩
         dsimp only [v]
         rw [Set.indicator_of_mem htr, Set.indicator_of_mem hr]
-      rw [setIntegral_congr_fun measurableSet_Ioo heq, setIntegral_const, Measure.real,
-        Real.volume_Ioo, sub_zero, ENNReal.toReal_ofReal zero_le_one, one_smul]
-    · have hf0 : f η = 0 := by
-        dsimp only [f, v]
+      dsimp only [Hℝ, c]
+      rw [setIntegral_congr_fun measurableSet_Ioo heq, integral_const_mul, mul_comm]
+    · have hf0 : fℝ η = 0 := by
+        dsimp only [fℝ, v]
         rw [koranyiPolarTensor_apply, Set.indicator_of_notMem hr, smul_eq_mul, zero_mul]
-      rw [hf0]
+      rw [hf0, mul_zero]
       exact hH_nonneg
-  refine ⟨f, memKoranyiMixedLp_koranyiPolarTensor hu_L1 hv_mem, fun h2 ↦ ?_⟩
-  have hle_top : eKoranyiMixedLpNorm f (ENNReal.ofReal p) (ENNReal.ofReal pBar₂) < ∞ :=
-    (eKoranyiMixedLpNorm_mono_ae hf_meas.aestronglyMeasurable (ae_of_all _ hpt)
-      (ENNReal.ofReal p) (ENNReal.ofReal pBar₂)).trans_lt h2.eKoranyiMixedLpNorm_lt_top
-  rw [eKoranyiMixedLpNorm_koranyiPolarTensor hv_sub_meas.aestronglyMeasurable
-    (ENNReal.ofReal p) (ENNReal.ofReal pBar₂), hu_not_L2, ENNReal.top_mul hv_pos] at hle_top
+  refine ⟨f, (memKoranyiMixedLp_ofReal_iff fℝ _ _).mpr
+    (memKoranyiMixedLp_koranyiPolarTensor hu_L1 hv_mem), fun h2 ↦ ?_⟩
+  have hle_top :
+      eKoranyiMixedLpNorm (c • fℝ) (ENNReal.ofReal p) (ENNReal.ofReal pBar₂) < ∞ :=
+    (eKoranyiMixedLpNorm_mono_ae ((measurable_const.mul hfℝ_meas).aestronglyMeasurable)
+      (ae_of_all _ hpt) (ENNReal.ofReal p) (ENNReal.ofReal pBar₂)).trans_lt
+      h2.eKoranyiMixedLpNorm_lt_top
+  rw [eKoranyiMixedLpNorm_const_smul c hfℝ_meas.aestronglyMeasurable
+      (ENNReal.ofReal p) (ENNReal.ofReal pBar₂),
+    eKoranyiMixedLpNorm_koranyiPolarTensor hv_sub_meas.aestronglyMeasurable
+      (ENNReal.ofReal p) (ENNReal.ofReal pBar₂),
+    hu_not_L2, ENNReal.top_mul hv_pos,
+    ENNReal.mul_top (eNorm_ne_zero.mpr hw_int_pos.ne')] at hle_top
   exact (lt_self_iff_false ∞).mp hle_top
 
-/-- **Counterexample to Theorem 4 (`main.tex:295`) for $\bar p_2 > \bar p_1$**: for every
-$n \ge 1$, $1 < p < \infty$, $1 \le \bar p_1 < \bar p_2 < \infty$, and constant weight
-$w(t) = 1 > 0$, there exists $f \in L^p_{|x|_h} L^{\bar p_1}_\theta(\mathbf{H}_n)$ such that
-$\mathcal{H}^*_{hw} f \notin L^p_{|x|_h} L^{\bar p_2}_\theta(\mathbf{H}_n)$. -/
-theorem erratum2_weightedCesaroOp_unbounded_of_lt {n : ℕ} (hn : 1 ≤ n)
+/-- **Counterexample to Theorem 3 (`main.tex:288`) for $\bar p_2 > \bar p_1$**: for every
+$n \ge 1$, $1 < p < \infty$, and $1 \le \bar p_1 < \bar p_2 < \infty$, there exist a measurable
+weight $w$ strictly positive on $[0, 1]$ satisfying Theorem 3's weight-integrability qualifier
+$\int_0^1 t^{-Q/p} w(t)\,dt < \infty$ and $f \in L^p_{|x|_h} L^{\bar p_1}_\theta(\mathbf{H}_n)$
+such that $\mathcal{H}_{hw} f \notin L^p_{|x|_h} L^{\bar p_2}_\theta(\mathbf{H}_n)$. -/
+theorem erratum2_weightedHardyOp_unbounded_of_lt {n : ℕ} (hn : 1 ≤ n)
     {p pBar₁ pBar₂ : ℝ} (hp : 1 < p) (hpBar₁ : 1 ≤ pBar₁) (hlt : pBar₁ < pBar₂) :
-    ∃ f : HeisenbergGroupN n → ℝ,
+    ∃ w : ℝ → ℝ, Measurable w ∧ (∀ t ∈ Set.Icc (0 : ℝ) 1, 0 < w t) ∧
+      IntegrableOn (fun t : ℝ ↦ t ^ (-((2 * n + 2 : ℝ) / p)) * w t)
+        (Set.Ioo (0 : ℝ) 1) volume ∧
+      ∃ f : HeisenbergGroupN n → ℂ,
+        MemKoranyiMixedLp f (ENNReal.ofReal p) (ENNReal.ofReal pBar₁) ∧
+        ¬ MemKoranyiMixedLp (weightedHardyOp n w f)
+          (ENNReal.ofReal p) (ENNReal.ofReal pBar₂) :=
+  ⟨erratum2Weight n, measurable_erratum2Weight n, fun t _ ↦ erratum2Weight_pos n t,
+    integrableOn_erratum2Weight_hardy hp,
+    erratum2_weightedHardyOp_unbounded_of_weight hn (fun t _ ↦ (erratum2Weight_pos n t).le)
+      (integral_erratum2Weight_pos n) hp hpBar₁ hlt⟩
+
+/-- **Weight-general counterexample to Theorem 4 (`main.tex:295`) for $\bar p_2 > \bar p_1$**:
+for every $n \ge 1$, every nonnegative weight $w$ on $(0, 1)$ with $\int_0^1 t\,w(t)\,dt > 0$,
+$1 < p < \infty$, and $1 \le \bar p_1 < \bar p_2 < \infty$, there exists
+$f \in L^p_{|x|_h} L^{\bar p_1}_\theta(\mathbf{H}_n)$ such that
+$\mathcal{H}^*_{hw} f \notin L^p_{|x|_h} L^{\bar p_2}_\theta(\mathbf{H}_n)$. -/
+theorem erratum2_weightedCesaroOp_unbounded_of_weight {n : ℕ} (hn : 1 ≤ n)
+    {w : ℝ → ℝ} (hw_nonneg : ∀ t ∈ Set.Ioo (0 : ℝ) 1, 0 ≤ w t)
+    (hw_int_pos : 0 < ∫ t in Set.Ioo (0 : ℝ) 1, t * w t)
+    {p pBar₁ pBar₂ : ℝ} (hp : 1 < p) (hpBar₁ : 1 ≤ pBar₁) (hlt : pBar₁ < pBar₂) :
+    ∃ f : HeisenbergGroupN n → ℂ,
       MemKoranyiMixedLp f (ENNReal.ofReal p) (ENNReal.ofReal pBar₁) ∧
-      ¬ MemKoranyiMixedLp (weightedCesaroOp n (fun _ ↦ 1) f)
+      ¬ MemKoranyiMixedLp (weightedCesaroOp n w f)
         (ENNReal.ofReal p) (ENNReal.ofReal pBar₂) := by
   have hp_pos : 0 < p := zero_lt_one.trans hp
   have hpBar₁_pos : 0 < pBar₁ := zero_lt_one.trans_le hpBar₁
@@ -517,72 +688,101 @@ theorem erratum2_weightedCesaroOp_unbounded_of_lt {n : ℕ} (hn : 1 ≤ n)
       have h12 : (0 : ℝ≥0∞) < ∫⁻ _ in Set.Ioo (1 : ℝ) 2, (1 : ℝ≥0∞) := by simp [Real.volume_Ioo]
       exact h12.trans_le hge
     exact hvol_pos.ne' hvol0
-  let f : HeisenbergGroupN n → ℝ := koranyiPolarTensor u v
-  have hf_meas : Measurable f :=
+  let fℝ : HeisenbergGroupN n → ℝ := koranyiPolarTensor u v
+  let f : HeisenbergGroupN n → ℂ := fun η ↦ (fℝ η : ℂ)
+  have hfℝ_meas : Measurable fℝ :=
     (hv_meas.comp measurable_koranyiNorm).mul (hu_meas.comp measurable_koranyiDirection)
-  have hf_nonneg : ∀ η, 0 ≤ f η := fun η ↦
+  have hf_nonneg : ∀ η, 0 ≤ fℝ η := fun η ↦
     mul_nonneg (Set.indicator_nonneg (fun r _ ↦ Real.rpow_nonneg (koranyiNorm_nonneg η) _) _)
       (hu_nonneg _)
+  let c : ℝ := ∫ t in Set.Ioo (0 : ℝ) 1, t * w t
   have hpt : ∀ η : HeisenbergGroupN n,
-      ‖(1 / 2 : ℝ) * f η‖ ≤ ‖weightedCesaroOp n (fun _ ↦ 1) f η‖ := by
+      ‖(c • fℝ) η‖ ≤ ‖weightedCesaroOp n w f η‖ := by
     intro η
-    have hH_nonneg : 0 ≤ weightedCesaroOp n (fun _ ↦ 1) f η := by
+    let Hℝ : ℝ :=
+      ∫ t in Set.Ioo (0 : ℝ) 1, t ^ (-(2 * n + 2 : ℝ)) * fℝ (dilation t⁻¹ η) * w t
+    have hH_val : weightedCesaroOp n w f η = (Hℝ : ℂ) := by
       rw [weightedCesaroOp_def]
-      exact setIntegral_nonneg measurableSet_Ioo fun t ht ↦
-        mul_nonneg (mul_nonneg (Real.rpow_nonneg ht.1.le _) (hf_nonneg _)) zero_le_one
-    have h0_le : 0 ≤ (1 / 2 : ℝ) * f η := mul_nonneg (by norm_num) (hf_nonneg η)
-    rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg h0_le, abs_of_nonneg hH_nonneg]
+      have hcongr : ∀ t : ℝ,
+          (t ^ (-(2 * n + 2 : ℝ)) * w t) • f (dilation t⁻¹ η) =
+            ((t ^ (-(2 * n + 2 : ℝ)) * fℝ (dilation t⁻¹ η) * w t : ℝ) : ℂ) :=
+        fun t ↦ by
+          simp only [f, Complex.real_smul, Complex.ofReal_mul]
+          ring
+      simp_rw [hcongr]
+      exact integral_ofReal
+    have hH_nonneg : 0 ≤ Hℝ :=
+      setIntegral_nonneg measurableSet_Ioo fun t ht ↦
+        mul_nonneg (mul_nonneg (Real.rpow_nonneg ht.1.le _) (hf_nonneg _)) (hw_nonneg t ht)
+    have h0_le : 0 ≤ c * fℝ η := mul_nonneg hw_int_pos.le (hf_nonneg η)
+    rw [hH_val, Complex.norm_real, Pi.smul_apply, smul_eq_mul, Real.norm_eq_abs, Real.norm_eq_abs,
+      abs_of_nonneg h0_le, abs_of_nonneg hH_nonneg]
     by_cases hr : 1 < koranyiNorm η
-    · rw [weightedCesaroOp_def]
-      have hr_mem : koranyiNorm η ∈ Set.Ioi (1 : ℝ) := hr
+    · have hr_mem : koranyiNorm η ∈ Set.Ioi (1 : ℝ) := hr
       have hr_pos : 0 < koranyiNorm η := zero_lt_one.trans hr
       have heq : Set.EqOn
-          (fun t : ℝ ↦ t ^ (-(2 * n + 2 : ℝ)) * f (dilation t⁻¹ η) * 1)
-          (fun t : ℝ ↦ t * f η) (Set.Ioo (0 : ℝ) 1) := fun t ht ↦ by
+          (fun t : ℝ ↦ t ^ (-(2 * n + 2 : ℝ)) * fℝ (dilation t⁻¹ η) * w t)
+          (fun t : ℝ ↦ (t * w t) * fℝ η) (Set.Ioo (0 : ℝ) 1) := fun t ht ↦ by
         have htinv_pos : 0 < t⁻¹ := inv_pos.mpr ht.1
         have htr : t⁻¹ * koranyiNorm η ∈ Set.Ioi (1 : ℝ) :=
           one_lt_mul_of_lt_of_le ((one_lt_inv₀ ht.1).mpr ht.2) hr.le
-        dsimp only [f]
-        rw [koranyiPolarTensor_dilation u v htinv_pos η, koranyiPolarTensor_apply, mul_one]
+        dsimp only [fℝ]
+        rw [koranyiPolarTensor_dilation u v htinv_pos η, koranyiPolarTensor_apply]
         dsimp only [v]
         rw [Set.indicator_of_mem htr, Set.indicator_of_mem hr_mem, smul_eq_mul, smul_eq_mul,
           Real.mul_rpow htinv_pos.le hr_pos.le, Real.inv_rpow ht.1.le,
           ← Real.rpow_neg ht.1.le, neg_neg]
         calc t ^ (-(2 * n + 2 : ℝ)) *
               (t ^ (2 * n + 3 : ℝ) * koranyiNorm η ^ (-(2 * n + 3 : ℝ)) *
-                u (koranyiDirection η))
-            = (t ^ (-(2 * n + 2 : ℝ)) * t ^ (2 * n + 3 : ℝ)) *
+                u (koranyiDirection η)) * w t
+            = (t ^ (-(2 * n + 2 : ℝ)) * t ^ (2 * n + 3 : ℝ)) * w t *
                 (koranyiNorm η ^ (-(2 * n + 3 : ℝ)) * u (koranyiDirection η)) := by ring
-          _ = t * (koranyiNorm η ^ (-(2 * n + 3 : ℝ)) * u (koranyiDirection η)) := by
+          _ = (t * w t) * (koranyiNorm η ^ (-(2 * n + 3 : ℝ)) * u (koranyiDirection η)) := by
               rw [← Real.rpow_add ht.1]
-              congr 1
+              congr 2
               have hexp1 : -(2 * (n : ℝ) + 2) + (2 * (n : ℝ) + 3) = 1 := by ring
               rw [hexp1, Real.rpow_one]
-      have hint_t : ∫ t in Set.Ioo (0 : ℝ) 1, t = 1 / 2 := by
-        have h1 : ∫ t in Set.Ioo (0 : ℝ) 1, t ^ (1 : ℝ) = (1 : ℝ) ^ ((1 : ℝ) + 1) / ((1 : ℝ) + 1) :=
-          integral_rpow_Ioo (by norm_num) zero_le_one
-        simp_rw [Real.rpow_one] at h1
-        norm_num at h1
-        exact h1
-      rw [setIntegral_congr_fun measurableSet_Ioo heq, integral_mul_const, hint_t]
-    · have hf0 : f η = 0 := by
-        dsimp only [f, v]
+      dsimp only [Hℝ, c]
+      rw [setIntegral_congr_fun measurableSet_Ioo heq, integral_mul_const]
+    · have hf0 : fℝ η = 0 := by
+        dsimp only [fℝ, v]
         rw [koranyiPolarTensor_apply, Set.indicator_of_notMem hr, smul_eq_mul, zero_mul]
       rw [hf0, mul_zero]
       exact hH_nonneg
-  refine ⟨f, memKoranyiMixedLp_koranyiPolarTensor hu_L1 hv_mem, fun h2 ↦ ?_⟩
+  refine ⟨f, (memKoranyiMixedLp_ofReal_iff fℝ _ _).mpr
+    (memKoranyiMixedLp_koranyiPolarTensor hu_L1 hv_mem), fun h2 ↦ ?_⟩
   have hle_top :
-      eKoranyiMixedLpNorm ((1 / 2 : ℝ) • f) (ENNReal.ofReal p) (ENNReal.ofReal pBar₂) < ∞ :=
-    (eKoranyiMixedLpNorm_mono_ae ((measurable_const.mul hf_meas).aestronglyMeasurable)
+      eKoranyiMixedLpNorm (c • fℝ) (ENNReal.ofReal p) (ENNReal.ofReal pBar₂) < ∞ :=
+    (eKoranyiMixedLpNorm_mono_ae ((measurable_const.mul hfℝ_meas).aestronglyMeasurable)
       (ae_of_all _ hpt) (ENNReal.ofReal p) (ENNReal.ofReal pBar₂)).trans_lt
       h2.eKoranyiMixedLpNorm_lt_top
-  rw [eKoranyiMixedLpNorm_const_smul (1 / 2 : ℝ) hf_meas.aestronglyMeasurable
+  rw [eKoranyiMixedLpNorm_const_smul c hfℝ_meas.aestronglyMeasurable
       (ENNReal.ofReal p) (ENNReal.ofReal pBar₂),
     eKoranyiMixedLpNorm_koranyiPolarTensor hv_sub_meas.aestronglyMeasurable
       (ENNReal.ofReal p) (ENNReal.ofReal pBar₂),
     hu_not_L2, ENNReal.top_mul hv_pos,
-    ENNReal.mul_top (by norm_num : ‖(1 / 2 : ℝ)‖ₑ ≠ 0)] at hle_top
+    ENNReal.mul_top (eNorm_ne_zero.mpr hw_int_pos.ne')] at hle_top
   exact (lt_self_iff_false ∞).mp hle_top
+
+/-- **Counterexample to Theorem 4 (`main.tex:295`) for $\bar p_2 > \bar p_1$**: for every
+$n \ge 1$, $1 < p < \infty$, and $1 \le \bar p_1 < \bar p_2 < \infty$, there exist a measurable
+weight $w$ strictly positive on $[0, 1]$ satisfying Theorem 4's weight-integrability qualifier
+$\int_0^1 t^{-Q(1 - 1/p)} w(t)\,dt < \infty$ and
+$f \in L^p_{|x|_h} L^{\bar p_1}_\theta(\mathbf{H}_n)$ such that
+$\mathcal{H}^*_{hw} f \notin L^p_{|x|_h} L^{\bar p_2}_\theta(\mathbf{H}_n)$. -/
+theorem erratum2_weightedCesaroOp_unbounded_of_lt {n : ℕ} (hn : 1 ≤ n)
+    {p pBar₁ pBar₂ : ℝ} (hp : 1 < p) (hpBar₁ : 1 ≤ pBar₁) (hlt : pBar₁ < pBar₂) :
+    ∃ w : ℝ → ℝ, Measurable w ∧ (∀ t ∈ Set.Icc (0 : ℝ) 1, 0 < w t) ∧
+      IntegrableOn (fun t : ℝ ↦ t ^ (-((2 * n + 2 : ℝ) * (1 - 1 / p))) * w t)
+        (Set.Ioo (0 : ℝ) 1) volume ∧
+      ∃ f : HeisenbergGroupN n → ℂ,
+        MemKoranyiMixedLp f (ENNReal.ofReal p) (ENNReal.ofReal pBar₁) ∧
+        ¬ MemKoranyiMixedLp (weightedCesaroOp n w f)
+          (ENNReal.ofReal p) (ENNReal.ofReal pBar₂) :=
+  ⟨erratum2Weight n, measurable_erratum2Weight n, fun t _ ↦ erratum2Weight_pos n t,
+    integrableOn_erratum2Weight_cesaro hp,
+    erratum2_weightedCesaroOp_unbounded_of_weight hn (fun t _ ↦ (erratum2Weight_pos n t).le)
+      (integral_mul_erratum2Weight_pos n) hp hpBar₁ hlt⟩
 
 end ErratumTwo
 

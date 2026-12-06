@@ -12,7 +12,7 @@ module
 
 public import Papers.arxiv_2309_03593.GraphOps
 public import Papers.arxiv_2309_03593.BouchetBound
-public import Papers.arxiv_2309_03593.BinaryEncoding
+import Papers.arxiv_2309_03593.BinaryEncoding
 public import Papers.arxiv_2309_03593.SatEncoding
 public import CslibFrontier.Logics.Propositional.CNF
 public import CslibFrontier.Computability.Complexity.Problems.SAT
@@ -56,7 +56,7 @@ namespace Papers.arxiv_2309_03593
 
 open Cslib.Logic.PL
 
-/-! ### Bounded Model Checking CNF formula (`\label{eq:gs-bmc}`, `main.tex:734-740`) -/
+/-! ### Bounded Model Checking CNF formula (Equation (8), `main.tex:734-740`) -/
 
 /-- Variable type for `d`-step bounded model checking (`d + 1` graph states `x_0, …, x_d` and
 `d` transition selector tuples `(y_t, z_t)`). -/
@@ -69,7 +69,7 @@ inductive BMCVar (n m d : ℕ) : Type
     stepKind (t : Fin d) (j : Fin 2)
   deriving DecidableEq
 
-/-- **Repaired Equation (8) (`\label{eq:gs-bmc}`, `main.tex:736`)**: bounded model checking CNF
+/-- **Repaired Equation (8) (`main.tex:736`)**: bounded model checking CNF
 formula for at most `d` synthesis steps (`d + 1` states `x_0, …, x_d` and `d` transitions). -/
 def bmcCNF {n : ℕ} (D : List (EdgePair n)) (d : ℕ)
     (Gs Gt : SimpleGraph (Fin n)) [DecidableRel Gs.Adj] [DecidableRel Gt.Adj] :

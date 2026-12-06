@@ -389,11 +389,11 @@ def holoCalcSubalgebra (a : ℝ → ℝ) (ha : IsAdmissibleScale a)
 /-- Coercion of `holoCalcSubalgebra` to `L²(ℝ) →L[ℂ] L²(ℝ)` is
 `ContinuousLinearMap.holoCalc`. -/
 @[simp]
-theorem coe_holoCalcSubalgebra (a : ℝ → ℝ) (ha : IsAdmissibleScale a)
-    (T : hausdorffSubalgebra a ha) {N : Set ℂ} (hN : IsOpen N)
+theorem coe_holoCalcSubalgebra (a : ℝ → ℝ) (_ha : IsAdmissibleScale a)
+    (T : hausdorffSubalgebra a _ha) {N : Set ℂ} (hN : IsOpen N)
     (hTN : spectrum ℂ (T : Lp ℂ 2 (volume : Measure ℝ) →L[ℂ] Lp ℂ 2 (volume : Measure ℝ)) ⊆ N)
     {F : ℂ → ℂ} (hF : DifferentiableOn ℂ F N) (hF0 : F 0 = 0) :
-    (holoCalcSubalgebra a ha T hN hTN hF hF0 :
+    (holoCalcSubalgebra a _ha T hN hTN hF hF0 :
         Lp ℂ 2 (volume : Measure ℝ) →L[ℂ] Lp ℂ 2 (volume : Measure ℝ)) =
       ContinuousLinearMap.holoCalc N F
         (T : Lp ℂ 2 (volume : Measure ℝ) →L[ℂ] Lp ℂ 2 (volume : Measure ℝ)) := by

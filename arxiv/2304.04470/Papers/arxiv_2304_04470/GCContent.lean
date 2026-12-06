@@ -20,39 +20,54 @@ Formalizes the GC-content preservation theorems (Section 5, line 245) and minimu
 distance `d = 2` (Section 3.1) for the kernel-based DNA codes of NallappaBhavithran and
 Selvakumar (`arXiv:2304.04470v1`):
 
-1. **GC-Content under Literal Eq. (3) & Erratum Repair** (Section 5, line 218 vs. line 245):
+1. **GC-Content under Literal Eq. (3) & Middle-Check Repair** (Section 5, line 218 vs. line 245):
    - Under literal Eq. (3) (`h_{n/2}(g) = g_1 + g_{n/2+1} + g_{n+1}` for even `n`), every
-     codeword of even length `n ≥ 2` has GC-weight `(n / 2) - 1` or `(n / 2) + 1`, disproving the
-     50% GC-content claim at `n = 6, l = 5` (`even_gcContent_half_counterexample`).
+     codeword of even length `n ≥ 2` has GC-weight `(n / 2) - 1` or `(n / 2) + 1`, refuting the
+     50% GC-content claim at `n = 6, l = 5` (`even_gcContent_half_counterexample`,
+     `even_gcContent_half_not_satisfied`, `even_gcContent_range_counterexample`).
    - Replacing the even middle check by `g_{n/2+1} + g_{n+1}` (`repairedRedundancyBit`, which
      matches Examples 5.2, 5.3, and Figure 1 `DNACode.jpg`) restores exact GC-weight `n / 2`
-     (50% GC-content) for every even-length codeword (`repaired_gcContent_even_range`).
+     (50% GC-content) for every even-length codeword (`repaired_gcContent_even_range`) and agrees
+     with `redundancyBit` for odd `n` (`repaired_gcContent_odd_range`).
    - For every odd codeword length `n ≥ 1`, literal Eq. (3) has GC-weight in
      `{(n - 1) / 2, (n + 1) / 2}`, yielding GC-content in `[2 / 5, 3 / 5]` (40%–60%) for all
-     odd `n ≥ 5` (`gcContent_odd_range`).
+     odd `n ≥ 5` (`gcContent_odd_range`), while failing at `n = 1` and `n = 3`
+     (`odd_gcContent_range_counterexample_one`, `odd_gcContent_range_counterexample_three`).
 2. **Minimum Hamming Distance `d = 2`** (Section 3.1): `hammingDist_ge_two_of_mem_generatedDNACode`,
-   `generatedDNACode_satisfiesHammingConstraint`, and `generatedDNACode_hammingMinDist`.
+   `generatedDNACode_satisfiesHammingConstraint`, `two_le_generatedDNACode_hammingMinDist`,
+   `hammingDist_ge_two_of_mem_repairedGeneratedDNACode`,
+   `repairedGeneratedDNACode_satisfiesHammingConstraint`, and
+   `two_le_repairedGeneratedDNACode_hammingMinDist`.
 
 ## Main declarations
 
 - `gcWeight_binaryToDNA_outerConcatMap`, `gcWeight_even_literal_eq3`,
-  `even_gcContent_half_counterexample`
+  `even_gcContent_half_counterexample`, `even_gcContent_half_not_satisfied`,
+  `even_gcContent_range_counterexample`
 - `repairedRedundancyBit`, `repairedOuterConcatMap`, `repairedDNAEncode`,
   `repairedGeneratedDNACode`, `dnaDecode_repairedDNAEncode`, `repairedDNAEncode_injective`,
-  `repairedGeneratedDNACode_card`, `repaired_gcWeight_even`, `repaired_gcContent_even_range`
-- `gcWeight_odd_of_mem_generatedDNACode`, `gcContent_odd_bounds`, `gcContent_odd_range`
+  `repairedGeneratedDNACode_card`, `repaired_gcWeight_even`, `repaired_gcContent_even_range`,
+  `repaired_example5_2`, `repaired_example5_3`, `repairedGeneratedDNACode_eq_of_odd`,
+  `repaired_gcContent_odd_range`
+- `gcWeight_odd_of_mem_generatedDNACode`, `gcContent_odd_bounds`, `gcContent_odd_range`,
+  `odd_gcContent_range_counterexample_three`, `odd_gcContent_range_counterexample_one`
 - `hammingDist_ge_two_of_mem_generatedDNACode`, `generatedDNACode_satisfiesHammingConstraint`,
-  `generatedDNACode_hammingMinDist`
+  `two_le_generatedDNACode_hammingMinDist`,
+  `hammingDist_ge_two_of_mem_repairedGeneratedDNACode`,
+  `repairedGeneratedDNACode_satisfiesHammingConstraint`,
+  `two_le_repairedGeneratedDNACode_hammingMinDist`
 
 ## Source correspondence
 
 - `bhavithran_DNA_Paper.tex`:
   - Section 3.1 (line 115): `hammingDist_ge_two_of_mem_generatedDNACode`,
-    `generatedDNACode_satisfiesHammingConstraint`, `generatedDNACode_hammingMinDist`.
+    `generatedDNACode_satisfiesHammingConstraint`, `two_le_generatedDNACode_hammingMinDist`,
+    `repairedGeneratedDNACode_satisfiesHammingConstraint`.
   - Section 5 (line 245): `gcWeight_binaryToDNA_outerConcatMap`, `gcWeight_even_literal_eq3`,
     `even_gcContent_half_counterexample`, `repairedRedundancyBit`, `repaired_gcWeight_even`,
-    `repaired_gcContent_even_range`, `gcWeight_odd_of_mem_generatedDNACode`,
-    `gcContent_odd_bounds`, `gcContent_odd_range`.
+    `repaired_gcContent_even_range`, `repaired_gcContent_odd_range`,
+    `gcWeight_odd_of_mem_generatedDNACode`, `gcContent_odd_bounds`, `gcContent_odd_range`,
+    `odd_gcContent_range_counterexample_three`, `odd_gcContent_range_counterexample_one`.
 -/
 
 public section
@@ -308,6 +323,29 @@ theorem even_gcContent_half_counterexample :
   refine ⟨y, (mem_generatedDNACode hl).mpr ⟨![0, 0, 0, 0, 0], rfl⟩, hw, ?_⟩
   rw [gcContent_def, hw]
   norm_num
+
+/-- Direct refutation of the Section 5 line 245 50% GC-content claim under literal Eq. (3) at
+`l = 5`, `n = 6`. -/
+theorem even_gcContent_half_not_satisfied :
+    ¬ SatisfiesGCContentRange
+        (generatedDNACode (by omega : 5 + 1 ≤ 6) : Set (DNACodeword 6)) (1 / 2) (1 / 2) := by
+  intro hsat
+  rw [satisfiesGCContentRange_iff] at hsat
+  obtain ⟨y, hy, _, hne⟩ := even_gcContent_half_counterexample
+  have hb := hsat y (Finset.mem_coe.mpr hy)
+  exact hne (le_antisymm hb.2 hb.1)
+
+/-- Under literal Eq. (3) at `l = 5`, `n = 6`, the `[40%, 60%]` GC-content bound claimed in
+Section 5.1 (line 296) also fails because `GC-content(GCCCAA) = 2 / 3 > 3 / 5`. -/
+theorem even_gcContent_range_counterexample :
+    ¬ SatisfiesGCContentRange
+        (generatedDNACode (by omega : 5 + 1 ≤ 6) : Set (DNACodeword 6)) (2 / 5) (3 / 5) := by
+  intro hsat
+  rw [satisfiesGCContentRange_iff] at hsat
+  obtain ⟨y, hy, hw, _⟩ := even_gcContent_half_counterexample
+  have hb := (hsat y (Finset.mem_coe.mpr hy)).2
+  rw [gcContent_def, hw] at hb
+  norm_num at hb
 
 /-! ### Repaired Even-Length Check (`g_{n/2+1} + g_{n+1}`, Matching Examples 5.2–5.3 & Fig. 1) -/
 
@@ -592,6 +630,55 @@ theorem repaired_gcContent_even_range {l n : ℕ} (hl : l + 1 ≤ n) (heven : Ev
     ring
   exact ⟨le_of_eq hc.symm, le_of_eq hc⟩
 
+/-- Under `repairedOuterConcatMap`, Example 5.2 (`n = 6`, `g = 1011010`) produces the exact
+printed string `101101001110` (line 223). -/
+theorem repaired_example5_2 :
+    repairedOuterConcatMap 6 ![1, 0, 1, 1, 0, 1, 0] = ![1, 0, 1, 1, 0, 1, 0, 0, 1, 1, 1, 0] := by
+  ext i
+  fin_cases i <;> decide
+
+/-- Under `repairedDNAEncode`, Example 5.3 (`n = 8`, `a = 1100101`) produces the exact printed
+DNA codeword `GGGCATAT` (line 243). -/
+theorem repaired_example5_3 :
+    repairedDNAEncode (by omega : 7 + 1 ≤ 8) ![1, 1, 0, 0, 1, 0, 1] =
+      ![.G, .G, .G, .C, .A, .T, .A, .T] := by
+  have hev8 : Even 8 := ⟨4, rfl⟩
+  ext i
+  fin_cases i <;>
+    · rw [repairedDNAEncode_apply, repairedOuterConcatMap_def, repairedOuterConcatMap_def]
+      simp [repairedRedundancyBit_def, kernelMap_def, hev8, Fin.sum_univ_seven,
+        CharTwo.add_self_eq_zero]
+
+/-- For odd `n`, `repairedRedundancyBit` agrees identically with `redundancyBit`. -/
+theorem repairedRedundancyBit_eq_of_odd {n : ℕ} (hodd : Odd n) :
+    repairedRedundancyBit n = redundancyBit n := by
+  ext g i
+  have hnot_even : ¬Even n := Nat.not_even_iff_odd.mpr hodd
+  simp [repairedRedundancyBit_def, redundancyBit_def, hnot_even]
+
+/-- For odd `n`, `repairedOuterConcatMap` agrees identically with `outerConcatMap`. -/
+theorem repairedOuterConcatMap_eq_of_odd {n : ℕ} (hodd : Odd n) :
+    repairedOuterConcatMap n = outerConcatMap n := by
+  apply AddMonoidHom.ext
+  intro g
+  ext i
+  rw [repairedOuterConcatMap_def, outerConcatMap_def]
+  split_ifs with hi
+  · rfl
+  · rw [repairedRedundancyBit_eq_of_odd hodd]
+
+/-- For odd `n`, `repairedDNAEncode` agrees identically with `dnaEncode`. -/
+theorem repairedDNAEncode_eq_of_odd {l n : ℕ} (hl : l + 1 ≤ n) (hodd : Odd n) :
+    repairedDNAEncode hl = dnaEncode hl := by
+  ext a i
+  simp only [repairedDNAEncode_def, dnaEncode_def, encodedBinaryWord_def,
+    repairedOuterConcatMap_eq_of_odd hodd]
+
+/-- For odd `n`, `repairedGeneratedDNACode` equals `generatedDNACode`. -/
+theorem repairedGeneratedDNACode_eq_of_odd {l n : ℕ} (hl : l + 1 ≤ n) (hodd : Odd n) :
+    repairedGeneratedDNACode hl = generatedDNACode hl := by
+  simp [repairedGeneratedDNACode_def, generatedDNACode_def, repairedDNAEncode_eq_of_odd hl hodd]
+
 /-! ### Odd-Length GC-Content Preservation (Section 5, Line 245) -/
 
 /-- For every odd codeword length `n` and every `y ∈ generatedDNACode hl`,
@@ -646,6 +733,81 @@ theorem gcContent_odd_range {l n : ℕ} (hl : l + 1 ≤ n) (hodd : Odd n) (hn5 :
   intro y hy
   rw [Finset.mem_coe] at hy
   exact gcContent_odd_bounds hl hodd hn5 hy
+
+/-- Odd-length GC-content constraint for `repairedGeneratedDNACode hl` (which coincides with
+`generatedDNACode hl` for odd `n`): for odd `n ≥ 5`, GC-content lies in `[2 / 5, 3 / 5]`. -/
+theorem repaired_gcContent_odd_range {l n : ℕ} (hl : l + 1 ≤ n) (hodd : Odd n) (hn5 : 5 ≤ n) :
+    SatisfiesGCContentRange
+      (repairedGeneratedDNACode hl : Set (DNACodeword n)) (2 / 5) (3 / 5) := by
+  rw [repairedGeneratedDNACode_eq_of_odd hl hodd]
+  exact gcContent_odd_range hl hodd hn5
+
+/-- Counterexample showing why `5 ≤ n` is sharp in `gcContent_odd_range` at `n = 3` (`l = 2`):
+`a = 00` produces `GCA` with `GC-content = 2 / 3 > 3 / 5`, while `a = 01` produces `TCT` with
+`GC-content = 1 / 3 < 2 / 5`, refuting the unguarded odd-`n` `[40%, 60%]` claim (Section 5,
+line 245; Table 1, lines 289, 296). -/
+theorem odd_gcContent_range_counterexample_three :
+    (∃ y ∈ generatedDNACode (by omega : 2 + 1 ≤ 3),
+      gcWeight y = 2 ∧ (3 / 5 : ℚ) < gcContent y) ∧
+    (∃ y' ∈ generatedDNACode (by omega : 2 + 1 ≤ 3),
+      gcWeight y' = 1 ∧ gcContent y' < (2 / 5 : ℚ)) ∧
+    ¬ SatisfiesGCContentRange
+        (generatedDNACode (by omega : 2 + 1 ≤ 3) : Set (DNACodeword 3)) (2 / 5) (3 / 5) := by
+  let hl : 2 + 1 ≤ 3 := by omega
+  let y := dnaEncode hl ![0, 0]
+  let y' := dnaEncode hl ![0, 1]
+  have hnot3 : ¬ Even 3 := by decide
+  have hy_eq : y = ![.G, .C, .A] := by
+    ext i
+    fin_cases i <;>
+      simp [y, dnaEncode_apply, redundancyBit_def, kernelMap_def, hnot3,
+        Fin.sum_univ_two, CharTwo.add_self_eq_zero]
+  have hy'_eq : y' = ![.T, .C, .T] := by
+    ext i
+    fin_cases i <;>
+      simp [y', dnaEncode_apply, redundancyBit_def, kernelMap_def, hnot3,
+        Fin.sum_univ_two, CharTwo.add_self_eq_zero]
+  have hwy : gcWeight y = 2 := by
+    rw [hy_eq, gcWeight_def, Fin.univ_succ]
+    simp [Finset.filter_insert, Nucleotide.isGC_G, Nucleotide.isGC_C,
+      Nucleotide.isGC_A, Fin.univ_succ]
+  have hwy' : gcWeight y' = 1 := by
+    rw [hy'_eq, gcWeight_def, Fin.univ_succ]
+    simp [Finset.filter_insert, Nucleotide.isGC_T, Nucleotide.isGC_C, Fin.univ_succ]
+  have hcy : (3 / 5 : ℚ) < gcContent y := by
+    rw [gcContent_def, hwy]; norm_num
+  have hcy' : gcContent y' < (2 / 5 : ℚ) := by
+    rw [gcContent_def, hwy']; norm_num
+  refine ⟨⟨y, (mem_generatedDNACode hl).mpr ⟨![0, 0], rfl⟩, hwy, hcy⟩,
+    ⟨y', (mem_generatedDNACode hl).mpr ⟨![0, 1], rfl⟩, hwy', hcy'⟩, ?_⟩
+  intro hsat
+  rw [satisfiesGCContentRange_iff] at hsat
+  have hb := (hsat y (Finset.mem_coe.mpr ((mem_generatedDNACode hl).mpr ⟨![0, 0], rfl⟩))).2
+  linarith
+
+/-- Counterexample showing the odd-`n` `[40%, 60%]` GC-content bound also fails at `n = 1`
+(`l = 0`): the unique codeword `G` has `GC-content = 1 > 3 / 5` (Section 5, line 245). -/
+theorem odd_gcContent_range_counterexample_one :
+    (∃ y ∈ generatedDNACode (by omega : 0 + 1 ≤ 1),
+      gcWeight y = 1 ∧ (3 / 5 : ℚ) < gcContent y) ∧
+    ¬ SatisfiesGCContentRange
+        (generatedDNACode (by omega : 0 + 1 ≤ 1) : Set (DNACodeword 1)) (2 / 5) (3 / 5) := by
+  let hl : 0 + 1 ≤ 1 := by omega
+  let y := dnaEncode hl Fin.elim0
+  have hy_eq : y = ![.G] := by
+    ext i
+    fin_cases i
+    simp [y, dnaEncode_apply, kernelMap_def]
+  have hwy : gcWeight y = 1 := by
+    rw [hy_eq, gcWeight_def, Fin.univ_succ]
+    simp [Nucleotide.isGC_G]
+  have hcy : (3 / 5 : ℚ) < gcContent y := by
+    rw [gcContent_def, hwy]; norm_num
+  refine ⟨⟨y, (mem_generatedDNACode hl).mpr ⟨Fin.elim0, rfl⟩, hwy, hcy⟩, ?_⟩
+  intro hsat
+  rw [satisfiesGCContentRange_iff] at hsat
+  have hb := (hsat y (Finset.mem_coe.mpr ((mem_generatedDNACode hl).mpr ⟨Fin.elim0, rfl⟩))).2
+  linarith
 
 /-! ### Minimum Hamming Distance of the Generated DNA Code (`d = 2`) -/
 
@@ -764,5 +926,123 @@ theorem two_le_generatedDNACode_hammingMinDist {l n : ℕ} (hl1 : 1 ≤ l) (hl :
   intro y hy y' hy' hne
   rw [Finset.mem_coe] at hy hy'
   exact hammingDist_ge_two_of_mem_generatedDNACode hl hy hy' hne
+
+/-- Distinct codewords in `repairedGeneratedDNACode hl` also have Hamming distance at least `2`. -/
+theorem hammingDist_ge_two_of_mem_repairedGeneratedDNACode {l n : ℕ} (hl : l + 1 ≤ n)
+    {y y' : DNACodeword n} (hy : y ∈ repairedGeneratedDNACode hl)
+    (hy' : y' ∈ repairedGeneratedDNACode hl) (hne : y ≠ y') : 2 ≤ hammingDist y y' := by
+  rw [mem_repairedGeneratedDNACode] at hy hy'
+  obtain ⟨a, rfl⟩ := hy
+  obtain ⟨a', rfl⟩ := hy'
+  have ha : a ≠ a' := fun h => hne (congrArg (repairedDNAEncode hl) h)
+  have hsum : ∃ j : Fin l, a j ≠ a' j := by
+    by_contra h
+    push Not at h
+    exact ha (funext h)
+  obtain ⟨j, hj⟩ := hsum
+  let idxMsg : Fin n := ⟨n - l + j.1, by have := j.2; omega⟩
+  have hne_msg : repairedDNAEncode hl a idxMsg ≠ repairedDNAEncode hl a' idxMsg := by
+    intro hEq
+    have hbit := congrArg nucleotideToBit hEq
+    simp only [repairedDNAEncode_apply, nucleotideToBit_bitsToNucleotide] at hbit
+    rw [repairedOuterConcatMap_apply_lt n _ _ (by dsimp [idxMsg]; omega),
+      repairedOuterConcatMap_apply_lt n _ _ (by dsimp [idxMsg]; omega),
+      kernelMap_msg_add hl a j, kernelMap_msg_add hl a' j] at hbit
+    exact hj hbit
+  by_cases hsum_eq : ∑ t : Fin l, a t = ∑ t : Fin l, a' t
+  · have hother : ∃ j₂ : Fin l, j₂ ≠ j ∧ a j₂ ≠ a' j₂ := by
+      by_contra hnone
+      push Not at hnone
+      have hs₁ : ∑ t : Fin l, a t = a j + ∑ t ∈ Finset.univ.erase j, a' t := by
+        rw [← Finset.add_sum_erase Finset.univ a (Finset.mem_univ j)]
+        congr 1
+        refine Finset.sum_congr rfl fun t ht => ?_
+        exact hnone t (Finset.mem_erase.mp ht).1
+      have hs₂ : ∑ t : Fin l, a' t = a' j + ∑ t ∈ Finset.univ.erase j, a' t :=
+        (Finset.add_sum_erase Finset.univ a' (Finset.mem_univ j)).symm
+      rw [hs₁, hs₂] at hsum_eq
+      exact hj (add_right_cancel hsum_eq)
+    obtain ⟨j₂, hj₂ne, hj₂⟩ := hother
+    let idxMsg₂ : Fin n := ⟨n - l + j₂.1, by have := j₂.2; omega⟩
+    have hne_msg₂ : repairedDNAEncode hl a idxMsg₂ ≠ repairedDNAEncode hl a' idxMsg₂ := by
+      intro hEq
+      have hbit := congrArg nucleotideToBit hEq
+      simp only [repairedDNAEncode_apply, nucleotideToBit_bitsToNucleotide] at hbit
+      rw [repairedOuterConcatMap_apply_lt n _ _ (by dsimp [idxMsg₂]; omega),
+        repairedOuterConcatMap_apply_lt n _ _ (by dsimp [idxMsg₂]; omega),
+        kernelMap_msg_add hl a j₂, kernelMap_msg_add hl a' j₂] at hbit
+      exact hj₂ hbit
+    have hidx_ne : idxMsg ≠ idxMsg₂ := by
+      intro hEq
+      have hv := congrArg Fin.val hEq
+      dsimp [idxMsg, idxMsg₂] at hv
+      exact hj₂ne (Fin.ext (by omega))
+    have hsub : ({idxMsg, idxMsg₂} : Finset (Fin n)) ⊆
+        Finset.univ.filter fun i : Fin n =>
+          repairedDNAEncode hl a i ≠ repairedDNAEncode hl a' i := by
+      intro i hi
+      simp only [Finset.mem_insert, Finset.mem_singleton] at hi
+      rw [Finset.mem_filter]
+      refine ⟨Finset.mem_univ _, ?_⟩
+      rcases hi with rfl | rfl
+      · exact hne_msg
+      · exact hne_msg₂
+    rw [hammingDist, ← Finset.card_pair hidx_ne]
+    exact Finset.card_le_card hsub
+  · let idx0 : Fin n := ⟨0, by omega⟩
+    have hne_zero : repairedDNAEncode hl a idx0 ≠ repairedDNAEncode hl a' idx0 := by
+      simp only [repairedDNAEncode_apply, ne_eq, bitsToNucleotide_inj, not_and]
+      intro _
+      rw [repairedOuterConcatMap_apply_lt n _ _ (by dsimp [idx0]; omega),
+        repairedOuterConcatMap_apply_lt n _ _ (by dsimp [idx0]; omega)]
+      have hlast : (⟨n + idx0.1, by dsimp [idx0]; omega⟩ : Fin (n + 1)) =
+          ⟨n, Nat.lt_succ_self n⟩ := Fin.ext rfl
+      rw [hlast, kernelMap_last, kernelMap_last]
+      intro hEq
+      exact hsum_eq (add_left_cancel hEq)
+    have hidx_ne : idx0 ≠ idxMsg := by
+      intro hEq
+      have hv := congrArg Fin.val hEq
+      dsimp [idx0, idxMsg] at hv
+      omega
+    have hsub : ({idx0, idxMsg} : Finset (Fin n)) ⊆
+        Finset.univ.filter fun i : Fin n =>
+          repairedDNAEncode hl a i ≠ repairedDNAEncode hl a' i := by
+      intro i hi
+      simp only [Finset.mem_insert, Finset.mem_singleton] at hi
+      rw [Finset.mem_filter]
+      refine ⟨Finset.mem_univ _, ?_⟩
+      rcases hi with rfl | rfl
+      · exact hne_zero
+      · exact hne_msg
+    rw [hammingDist, ← Finset.card_pair hidx_ne]
+    exact Finset.card_le_card hsub
+
+/-- `repairedGeneratedDNACode hl` satisfies the minimum Hamming distance constraint with
+`d = 2`. -/
+theorem repairedGeneratedDNACode_satisfiesHammingConstraint {l n : ℕ} (hl : l + 1 ≤ n) :
+    SatisfiesHammingConstraint (repairedGeneratedDNACode hl : Set (DNACodeword n)) 2 := by
+  rw [satisfiesHammingConstraint_iff]
+  intro y hy y' hy' hne
+  rw [Finset.mem_coe] at hy hy'
+  exact hammingDist_ge_two_of_mem_repairedGeneratedDNACode hl hy hy' hne
+
+/-- For any `1 ≤ l` and `l + 1 ≤ n`, the minimum Hamming distance `Set.hammingMinDist` of
+`repairedGeneratedDNACode hl` is at least `2` (Section 3.1). -/
+theorem two_le_repairedGeneratedDNACode_hammingMinDist {l n : ℕ} (hl1 : 1 ≤ l) (hl : l + 1 ≤ n) :
+    2 ≤ Set.hammingMinDist (repairedGeneratedDNACode hl : Set (DNACodeword n)) := by
+  have hnt : (repairedGeneratedDNACode hl : Set (DNACodeword n)).Nontrivial := by
+    refine ⟨repairedDNAEncode hl 0,
+      Finset.mem_coe.mpr ((mem_repairedGeneratedDNACode hl).mpr ⟨0, rfl⟩),
+      repairedDNAEncode hl (fun _ => 1),
+      Finset.mem_coe.mpr ((mem_repairedGeneratedDNACode hl).mpr ⟨fun _ => 1, rfl⟩), ?_⟩
+    intro hEq
+    have ha := repairedDNAEncode_injective hl hEq
+    have h0 := congrFun ha ⟨0, hl1⟩
+    simp at h0
+  rw [Set.le_hammingMinDist_iff hnt]
+  intro y hy y' hy' hne
+  rw [Finset.mem_coe] at hy hy'
+  exact hammingDist_ge_two_of_mem_repairedGeneratedDNACode hl hy hy' hne
 
 end Papers.arxiv_2304_04470

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Talat Nazir, Sergei Silvestrov, "Unique
    common fixed point results for four weakly commuting maps in $G$-metric spaces",
-   arXiv:2307.11265, https://arxiv.org/abs/2307.11265. Original paper copyright (c) 2023 the
+   arXiv:2307.11265v1, https://arxiv.org/abs/2307.11265. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,41 +17,40 @@ import Mathlib.Tactic
 /-!
 # Common Fixed Point Theorems for Max-Type Contractions
 
-This module formalizes Theorem 2.1, Corollaries 1.7, 2.3, 2.3b, 2.4, 2.5
-(`\label{CorolNaSeG:1.7}`–`\label{CorolNaSeG:2.5}`), and Example 2.6
-from Section 2 of Talat Nazir and Sergei Silvestrov, *"Unique common fixed point results for four
-weakly commuting maps in $G$-metric spaces"* (`arXiv:2307.11265`), together with a non-symmetric
-intended-domain instantiation on `(Bool, GMetric.asymMustafaSims)`.
+This module formalizes Theorem 1 (`main.tex:374-390`), Corollaries 1–5 (`main.tex:581-659`),
+and Example 6 (`main.tex:661-685`) from Section 2 of Talat Nazir and Sergei Silvestrov,
+*"Unique common fixed point results for four weakly commuting maps in $G$-metric spaces"*
+(`arXiv:2307.11265v1`), together with a non-symmetric intended-domain instantiation on
+`(Bool, GMetric.asymMustafaSims)`.
 
 ## Main declarations
 
 - `Papers.arxiv_2307_11265.theorem_2_1`: unique common fixed point for four mappings
-  $A, B, S, T : X \to X$ satisfying the max-type $G$-contractions (`\eqref{tGeq2.1}`,
-  `\eqref{tGeq2.2}`) with $h \in [0, 1)$ in an arbitrary (possibly non-symmetric) complete
+  $A, B, S, T : X \to X$ satisfying the max-type $G$-contractions (equations (1)–(2),
+  `main.tex:379-380`) with $h \in [0, 1)$ in an arbitrary (possibly non-symmetric) complete
   $G$-metric space.
 - `Papers.arxiv_2307_11265.corollary_1_7_repaired`,
   `Papers.arxiv_2307_11265.corollary_2_3`,
   `Papers.arxiv_2307_11265.corollary_2_3b`,
   `Papers.arxiv_2307_11265.corollary_2_4`,
-  `Papers.arxiv_2307_11265.corollary_2_5`: the five specializations of Theorem 2.1.
-- `Papers.arxiv_2307_11265.ex26_unique_common_fixed_point`: Example 2.6 on $[0, 1]$ with
+  `Papers.arxiv_2307_11265.corollary_2_5`: the five specializations of Theorem 1.
+- `Papers.arxiv_2307_11265.ex26_unique_common_fixed_point`: Example 6 on $[0, 1]$ with
   repaired contraction factor $h = 3/4 \in [0, 1)$.
 - `Papers.arxiv_2307_11265.asym_max_unique_common_fixed_point`: non-symmetric complete
-  $G$-metric instantiation of Theorem 2.1 on `(Bool, GMetric.asymMustafaSims)`.
+  $G$-metric instantiation of Theorem 1 on `(Bool, GMetric.asymMustafaSims)`.
 
 ## Formalization Notes
 
-- In Corollary 1.7 (`\label{CorolNaSeG:1.7}`, `main.tex:592`), the paper prints
-  $SX \subseteq AX \cup BX$ instead of $SX \subseteq AX \cap BX$; `corollary_1_7_repaired`
-  states the sound intersection hypothesis (and `ErrataCounterexamples.lean` refutes the union
-  statement).
-- In Example 2.6 (`\label{ExampleNaSeG:2.6}`, `main.tex:673-681`), the paper writes
-  $G(Sx, Ty, Ty) = \frac{1}{36}|x - y|$ (actual value $\frac{1}{36}|4x - 3y|$) and $h = 1/3$
-  (which fails at $x = 0, y = 1$); `ex26_contraction_one` and `ex26_contraction_two` prove the
-  contractions on $[0, 1]$ with $h = 3/4 \in [0, 1)$.
+- In Corollary 1 (`main.tex:592`), the paper prints $SX \subseteq AX \cup BX$ instead of
+  $SX \subseteq AX \cap BX$; `corollary_1_7_repaired` states the sound intersection hypothesis
+  (and `ErrataCounterexamples.lean` refutes the union statement).
+- In Example 6 (`main.tex:673-681`), the paper writes $G(Sx, Ty, Ty) = \frac{1}{36}|x - y|$
+  (actual value $\frac{1}{36}|4x - 3y|$), $G(Ax, By, By) = \frac{1}{6}|x - y|$ (actual value
+  $\frac{1}{6}|2x - y|$), and $h = 1/3$ (which fails at $x = 0, y = 1$); `ex26_contraction_one`
+  and `ex26_contraction_two` prove the contractions on $[0, 1]$ with $h = 3/4 \in [0, 1)$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2307_11265
 
@@ -64,8 +63,8 @@ section MetricBoundsAndContinuity
 
 variable {X : Type*}
 
-/-- Induced-metric bound in Theorem 2.1 (`main.tex:402-415`): for general (possibly non-symmetric)
-$G$, summing `\eqref{tGeq2.1}` and `\eqref{tGeq2.2}` yields only a bound with factor $8h/3$ on
+/-- Induced-metric bound in Theorem 1 (`main.tex:402-415`): for general (possibly non-symmetric)
+$G$, summing equations (1) and (2) (`main.tex:379-380`) yields only a bound with factor $8h/3$ on
 $d_G$, which need not be $< 1$ for $h \in [3/8, 1)$. -/
 theorem theorem_2_1_general_metric_bound {G : X → X → X → ℝ}
     (hG : IsMustafaSimsGMetric G) {A B S T : X → X} {h : ℝ} (hh0 : 0 ≤ h)
@@ -199,7 +198,7 @@ theorem tendsto_gMetric_pair {G : X → X → X → ℝ} (hG : IsMustafaSimsGMet
 
 end MetricBoundsAndContinuity
 
-/-! ### Theorem 2.1 and Corollaries 1.7, 2.3, 2.3b, 2.4, 2.5 -/
+/-! ### Theorem 1 and Corollaries 1–5 -/
 
 section TheoremTwoOneAndCorollaries
 
@@ -226,8 +225,8 @@ private lemma le_mul_of_self_max {u A h : ℝ} (hh0 : 0 ≤ h) (hh1 : h < 1)
     u ≤ h * A :=
   le_trans (le_max_left u u) (max_le_mul_of_coupled hh0 hh1 hA0 hu hu)
 
-/-- **Theorem 2.1**: let $(X, G)$ be a complete $G$-metric space and
-$A, B, S, T : X \to X$ satisfy `\eqref{tGeq2.1}` and `\eqref{tGeq2.2}` with $h \in [0, 1)$,
+/-- **Theorem 1** (`main.tex:374-390`): let $(X, G)$ be a complete $G$-metric space and
+$A, B, S, T : X \to X$ satisfy equations (1) and (2) (`main.tex:379-380`) with $h \in [0, 1)$,
 $TX \subseteq AX$ and $SX \subseteq BX$, $A$ and $B$ sequentially continuous, and $\{A, S\}$
 and $\{B, T\}$ weakly commuting. Then $A, B, S, T$ have a unique common fixed point. -/
 theorem theorem_2_1 [Nonempty X] {G : X → X → X → ℝ}
@@ -555,7 +554,7 @@ theorem theorem_2_1 [Nonempty X] {G : X → X → X → ℝ}
     exact hG.pos_of_ne hwz
   nlinarith
 
-/-- **Corollary 1.7 (repaired)**: setting $T = S$ in Theorem 2.1
+/-- **Corollary 1 (repaired)** (`main.tex:581-597`): setting $T = S$ in Theorem 1
 under the repaired range condition $SX \subseteq AX \cap BX$ (the source text prints
 $SX \subseteq AX \cup BX$, which is refuted in `ErrataCounterexamples.lean`). -/
 theorem corollary_1_7_repaired [Nonempty X] {G : X → X → X → ℝ}
@@ -577,7 +576,7 @@ theorem corollary_1_7_repaired [Nonempty X] {G : X → X → X → ℝ}
       hAcont hBcont hAS hBS
   exact ⟨z, ⟨hAz, hBz, hSz⟩, fun w ⟨hAw, hBw, hSw⟩ ↦ huniq w ⟨hAw, hBw, hSw, hSw⟩⟩
 
-/-- **Corollary 2.3**: setting $B = A$ in Theorem 2.1 yields a unique
+/-- **Corollary 2** (`main.tex:598-615`): setting $B = A$ in Theorem 1 yields a unique
 common fixed point for $A, S, T : X \to X$. -/
 theorem corollary_2_3 [Nonempty X] {G : X → X → X → ℝ}
     (hG : IsMustafaSimsGMetric G) (hcomp : IsMustafaSimsComplete G)
@@ -597,7 +596,7 @@ theorem corollary_2_3 [Nonempty X] {G : X → X → X → ℝ}
       hAcont hAcont hAS hAT
   exact ⟨z, ⟨hAz, hSz, hTz⟩, fun w ⟨hAw, hSw, hTw⟩ ↦ huniq w ⟨hAw, hAw, hSw, hTw⟩⟩
 
-/-- **Corollary 2.3b**: setting $B = A$ and $T = S$ in Theorem 2.1
+/-- **Corollary 3** (`main.tex:619-636`): setting $B = A$ and $T = S$ in Theorem 1
 yields a unique common fixed point for $A, S : X \to X$. -/
 theorem corollary_2_3b [Nonempty X] {G : X → X → X → ℝ}
     (hG : IsMustafaSimsGMetric G) (hcomp : IsMustafaSimsComplete G)
@@ -615,8 +614,8 @@ theorem corollary_2_3b [Nonempty X] {G : X → X → X → ℝ}
       (Set.union_subset hSA hSA) hAcont hAS hAS
   exact ⟨z, ⟨hAz, hSz⟩, fun w ⟨hAw, hSw⟩ ↦ huniq w ⟨hAw, hSw, hSw⟩⟩
 
-/-- **Corollary 2.4**: setting $A = \mathrm{id}$ and $B = \mathrm{id}$
-in Theorem 2.1 yields a unique common fixed point for $S, T : X \to X$. -/
+/-- **Corollary 4** (`main.tex:638-648`): setting $A = \mathrm{id}$ and $B = \mathrm{id}$
+in Theorem 1 yields a unique common fixed point for $S, T : X \to X$. -/
 theorem corollary_2_4 [Nonempty X] {G : X → X → X → ℝ}
     (hG : IsMustafaSimsGMetric G) (hcomp : IsMustafaSimsComplete G)
     {S T : X → X} {h : ℝ} (hh0 : 0 ≤ h) (hh1 : h < 1)
@@ -633,8 +632,8 @@ theorem corollary_2_4 [Nonempty X] {G : X → X → X → ℝ}
       (fun x ↦ by simpa [hG.self] using hG.nonneg x (T x) (T x))
   exact ⟨z, ⟨hSz, hTz⟩, fun w ⟨hSw, hTw⟩ ↦ huniq w ⟨rfl, rfl, hSw, hTw⟩⟩
 
-/-- **Corollary 2.5**: setting $A = \mathrm{id}$, $B = \mathrm{id}$,
-and $T = S$ in Theorem 2.1 yields a unique fixed point for $S : X \to X$. -/
+/-- **Corollary 5** (`main.tex:649-659`): setting $A = \mathrm{id}$, $B = \mathrm{id}$,
+and $T = S$ in Theorem 1 yields a unique fixed point for $S : X \to X$. -/
 theorem corollary_2_5 [Nonempty X] {G : X → X → X → ℝ}
     (hG : IsMustafaSimsGMetric G) (hcomp : IsMustafaSimsComplete G)
     {S : X → X} {h : ℝ} (hh0 : 0 ≤ h) (hh1 : h < 1)
@@ -649,15 +648,15 @@ theorem corollary_2_5 [Nonempty X] {G : X → X → X → ℝ}
 
 end TheoremTwoOneAndCorollaries
 
-/-! ### Example 2.6 and Asymmetric Intended-Domain Witness -/
+/-! ### Example 6 (`main.tex:661-685`) and Asymmetric Intended-Domain Witness -/
 
 section ExamplesAndWitnesses
 
-/-- Carrier $X = [0, 1] \subset \mathbb{R}$ for Example 2.6. -/
+/-- Carrier $X = [0, 1] \subset \mathbb{R}$ for Example 6 (`main.tex:661-685`). -/
 abbrev IccZeroOne : Type := Set.Icc (0 : ℝ) 1
 
 /-- $G$-metric $G(x, y, z) = \max\{|x - y|, |x - z|, |y - z|\}$ on $X = [0, 1]$. -/
-def ex26G (x y z : IccZeroOne) : ℝ :=
+@[expose] def ex26G (x y z : IccZeroOne) : ℝ :=
   metricMaxGMetric x y z
 
 /-- Evaluation of `ex26G`. -/
@@ -698,7 +697,7 @@ theorem isMustafaSimsComplete_ex26G : IsMustafaSimsComplete ex26G := by
   · apply max_lt <;> linarith
 
 /-- Mapping $Ax = x/3$ on $[0, 1]$. -/
-noncomputable def ex26A (x : IccZeroOne) : IccZeroOne :=
+@[expose] noncomputable def ex26A (x : IccZeroOne) : IccZeroOne :=
   ⟨(x : ℝ) / 3, by linarith [x.2.1], by linarith [x.2.2]⟩
 
 /-- Coercion value of `ex26A`. -/
@@ -706,7 +705,7 @@ noncomputable def ex26A (x : IccZeroOne) : IccZeroOne :=
 lemma ex26A_apply (x : IccZeroOne) : (ex26A x : ℝ) = (x : ℝ) / 3 := rfl
 
 /-- Mapping $Bx = x/6$ on $[0, 1]$. -/
-noncomputable def ex26B (x : IccZeroOne) : IccZeroOne :=
+@[expose] noncomputable def ex26B (x : IccZeroOne) : IccZeroOne :=
   ⟨(x : ℝ) / 6, by linarith [x.2.1], by linarith [x.2.2]⟩
 
 /-- Coercion value of `ex26B`. -/
@@ -714,7 +713,7 @@ noncomputable def ex26B (x : IccZeroOne) : IccZeroOne :=
 lemma ex26B_apply (x : IccZeroOne) : (ex26B x : ℝ) = (x : ℝ) / 6 := rfl
 
 /-- Mapping $Sx = x/9$ on $[0, 1]$. -/
-noncomputable def ex26S (x : IccZeroOne) : IccZeroOne :=
+@[expose] noncomputable def ex26S (x : IccZeroOne) : IccZeroOne :=
   ⟨(x : ℝ) / 9, by linarith [x.2.1], by linarith [x.2.2]⟩
 
 /-- Coercion value of `ex26S`. -/
@@ -722,7 +721,7 @@ noncomputable def ex26S (x : IccZeroOne) : IccZeroOne :=
 lemma ex26S_apply (x : IccZeroOne) : (ex26S x : ℝ) = (x : ℝ) / 9 := rfl
 
 /-- Mapping $Tx = x/12$ on $[0, 1]$. -/
-noncomputable def ex26T (x : IccZeroOne) : IccZeroOne :=
+@[expose] noncomputable def ex26T (x : IccZeroOne) : IccZeroOne :=
   ⟨(x : ℝ) / 12, by linarith [x.2.1], by linarith [x.2.2]⟩
 
 /-- Coercion value of `ex26T`. -/
@@ -814,7 +813,7 @@ private lemma ex26_abs_bound (x y : ℝ) :
   have hm2 : |x / 9 - x / 3| ≤ M := le_trans (le_max_left _ _) (le_max_right _ _)
   linarith
 
-/-- First contraction `\eqref{tGeq2.1}` holds on $[0, 1]$ with $h = 3/4 \in [0, 1)$. -/
+/-- First contraction (equation (1), `main.tex:379`) holds on $[0, 1]$ with $h = 3/4 \in [0, 1)$. -/
 theorem ex26_contraction_one (x y : IccZeroOne) :
     ex26G (ex26S x) (ex26T y) (ex26T y) ≤
       (3 / 4 : ℝ) * max (ex26G (ex26A x) (ex26B y) (ex26B y))
@@ -822,7 +821,8 @@ theorem ex26_contraction_one (x y : IccZeroOne) :
   simp only [ex26G_pair, ex26A, ex26B, ex26S, ex26T]
   exact ex26_abs_bound (x : ℝ) (y : ℝ)
 
-/-- Second contraction `\eqref{tGeq2.2}` holds on $[0, 1]$ with $h = 3/4 \in [0, 1)$. -/
+/-- Second contraction (equation (2), `main.tex:380`) holds on $[0, 1]$ with
+$h = 3/4 \in [0, 1)$. -/
 theorem ex26_contraction_two (x y : IccZeroOne) :
     ex26G (ex26S x) (ex26S x) (ex26T y) ≤
       (3 / 4 : ℝ) * max (ex26G (ex26A x) (ex26A x) (ex26B y))
@@ -830,7 +830,7 @@ theorem ex26_contraction_two (x y : IccZeroOne) :
   simp only [ex26G_self_pair, ex26A, ex26B, ex26S, ex26T]
   exact ex26_abs_bound (x : ℝ) (y : ℝ)
 
-/-- **Example 2.6**: $0 \in [0, 1]$ is the unique common fixed point
+/-- **Example 6** (`main.tex:661-685`): $0 \in [0, 1]$ is the unique common fixed point
 of $A, B, S, T$ on $([0, 1], \mathrm{ex26G})$. -/
 theorem ex26_unique_common_fixed_point :
     ∃! z : IccZeroOne, ex26A z = z ∧ ex26B z = z ∧ ex26S z = z ∧ ex26T z = z :=

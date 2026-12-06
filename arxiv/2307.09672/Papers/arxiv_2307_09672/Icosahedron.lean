@@ -44,8 +44,8 @@ Balazs (`arXiv:2307.09672v1`), proved under standard Lean axioms.
 ## Source correspondence
 
 Corresponds to `camera_ready.tex` (`arXiv:2307.09672v1`,
-Section 4.1, Example 1(b) at `camera_ready.tex:596–617`, Figure `\ref{fig:regular}`, and
-Figure `\ref{fig:pbe}`).
+Section 4.1, Example 1(b) at `camera_ready.tex:596–617`, Figure 1, and
+Figure 2).
 
 ## Formalization Notes
 
@@ -107,6 +107,7 @@ private lemma eq_of_isFacet_of_mem_facetCone {E ι : Type*} [NormedAddCommGroup 
 
 /-- The 3D Icosahedron frame built from the 12 normalized cyclic golden-rectangle vertices
 `(1 / √(1 + φ²)) • (0, ±1, ±φ), (±1, ±φ, 0), (±φ, 0, ±1)`. -/
+@[nolint defsWithUnderscore]
 def icosahedronFrame : Fin 12 → EuclideanSpace ℝ (Fin 3) :=
   let s : ℝ := 1 / Real.sqrt (1 + Real.goldenRatio ^ 2)
   let φ : ℝ := Real.goldenRatio

@@ -24,6 +24,22 @@ import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
 Genuine-carrier counterexamples for every compiled-source discrepancy in
 `main.tex` (`arXiv:2308.04165v1`, `2023-08-08`), inside the
 paper's standing hypotheses. See `Papers/arxiv-2308.04165/README.md#formalization-notes`.
+
+## Main declarations
+
+* `exists_isLambdaUpperStarlikePos_not_isSchlicht`, `exists_isNonnegativeTaylor_not_isSchlicht`,
+  `exists_isUpperStarlikeOfOrder_not_isSchlicht`, `exists_isLambdaUpperConvex_not_isSchlicht`.
+* `murugu_starlike_missing_cond_counterexample`, `murugu_convex_missing_cond_counterexample`.
+* `dixitPal_eq_param_denominator_zero_and_norm_eq_one`, `padmanabhan_remark_lt_one_counterexample`.
+* `driverJohnston_nonterminating_diverges`, `driverJohnston_nonterminating_partial_sums_diverge`,
+  `lem3eqn1_parts1_to_3_divergent`, `lem3eqn1_part4_pole_and_prefactor`.
+* `nonreal_zSeriesFourThree_not_isNonnegativeTaylor`, `thm2_missing_conv_bound_counterexample`,
+  `thm4_pole_at_one_and_two`.
+* `coffeyJohnston_missing_hyp_counterexample`, `coffeyJohnston_boundary_neg_one_diverges`,
+  `coffeyJohnston_strip_zero_conditionally_convergent`,
+  `chp5lem3eqn1_divergent_at_unconvergent_shift`, `chp5lem3eqn1_part4_pole_and_prefactor`,
+  `nonreal_zSeriesFiveFour_not_isNonnegativeTaylor`, `chp5thm2_missing_conv_bound_counterexample`,
+  `chp5thm3_wrong_prefactor_mismatch`, `chp5thm4_pole_at_one_and_three`.
 -/
 
 public section
@@ -203,16 +219,11 @@ private lemma one_le_tsum_poch_div_succ {k : ℕ} {a b c : ℝ} (hs : Summable (
     (mul_nonneg (Nat.cast_nonneg _)
       (ascPochhammer_eval_pos_of_pos (k * n) hc).le)) (by positivity)
 
-private lemma dj_ns (A B D : ℕ) (hABD : 1 ≤ A ∧ 1 ≤ B ∧ 1 ≤ D) :
-    ¬ Summable (fun n : ℕ ↦ driverJohnstonTerm (A : ℂ) (B : ℂ) ((A + D : ℕ) : ℂ) n) := by
+private lemma dj_term_lb (A B D : ℕ) (hABD : 1 ≤ A ∧ 1 ≤ B ∧ 1 ≤ D) {n : ℕ} (hn : 1 ≤ n) :
+    (1 / (D + 2 : ℝ) ^ (2 * (D - 1))) * ((2 : ℝ) ^ n / (n : ℝ) ^ (2 * (D - 1))) ≤
+      ‖driverJohnstonTerm (A : ℂ) (B : ℂ) ((A + D : ℕ) : ℂ) n‖ := by
   let d : ℕ := D - 1
   have hDd : (D : ℝ) = 1 + (d : ℝ) := by exact_mod_cast (show D = 1 + d by omega)
-  intro hsum
-  refine absurd (le_of_tendsto_of_tendsto tendsto_const_nhds (by
-    simpa only [norm_zero, mul_zero] using hsum.tendsto_atTop_zero.norm.mul
-      (tendsto_pow_const_mul_const_pow_of_abs_lt_one (2 * d) (by norm_num : |(1 / 2 : ℝ)| < 1)))
-    ((eventually_ge_atTop (1 : ℕ)).mono fun n hn ↦ ?_))
-    (not_le_of_gt (by positivity : (0 : ℝ) < 1 / (D + 2 : ℝ) ^ (2 * d)))
   let g : ℕ → ℝ := fun k ↦ (n.choose k : ℝ) *
     ((ascPochhammer ℝ k).eval (B + n : ℝ) / (ascPochhammer ℝ k).eval (D + n : ℝ))
   let p : ℝ := ((ascPochhammer ℝ n).eval (A : ℝ) * (ascPochhammer ℝ n).eval (B : ℝ)) /
@@ -254,18 +265,60 @@ private lemma dj_ns (A B D : ℕ) (hABD : 1 ≤ A ∧ 1 ≤ B ∧ 1 ≤ D) :
     rw [show 2 * d = d + d by omega, pow_add]
     exact mul_le_mul (pow_le_pow_left₀ (by positivity) (by nlinarith) d)
       (pow_le_pow_left₀ (by positivity) (by nlinarith) d) (by positivity) (by positivity)
-  refine le_trans (by rw [mul_pow]; field_simp; rw [← mul_pow]; norm_num)
-    (mul_le_mul_of_nonneg_right ((div_le_div_of_nonneg_left (a := (2 : ℝ) ^ n) (by positivity)
-      (by positivity) hden).trans ?_) (by positivity))
-  rw [driverJohnstonTerm_eq, show ((A + D : ℕ) : ℂ) - A = D by push_cast; ring, hhyper_eq,
-    show (ascPochhammer ℂ n).eval (A : ℂ) * (-1 : ℂ) ^ n * (ascPochhammer ℂ n).eval (B : ℂ) /
-        ((n ! : ℂ) * (ascPochhammer ℂ n).eval (D : ℂ)) = (-1 : ℂ) ^ n * (p : ℂ) by
-      dsimp [p]; simp only [natCast_poch]; push_cast; ring]
-  simp only [norm_mul, norm_pow, norm_neg, norm_one, one_pow, one_mul, Complex.norm_real,
-    Real.norm_of_nonneg (le_trans (by positivity) hpre_lb),
-    Real.norm_of_nonneg (le_trans (by positivity) hhyper_lb)]
-  exact (mul_le_mul hpre_lb hhyper_lb (by positivity)
-    (le_trans (by positivity) hpre_lb)).trans_eq' (by rw [div_mul_div_comm, one_mul])
+  have hn0 : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+  have hnd : (1 / (D + 2 : ℝ) ^ (2 * d)) ≤
+      (1 / ((n : ℝ) + D) ^ d * ((2 : ℝ) ^ n / (2 * n + D) ^ d)) *
+        ((n : ℝ) ^ (2 * d) * (1 / 2 : ℝ) ^ n) := by
+    have h2n : (2 : ℝ) ^ n * (1 / 2 : ℝ) ^ n = 1 := by rw [← mul_pow]; norm_num
+    have hnd0 : (n : ℝ) ^ (2 * d) ≠ 0 := pow_ne_zero _ hn0
+    calc (1 / (D + 2 : ℝ) ^ (2 * d))
+        = (1 / (D + 2 : ℝ) ^ (2 * d)) * ((2 : ℝ) ^ n * (1 / 2 : ℝ) ^ n) := by rw [h2n, mul_one]
+      _ = ((2 : ℝ) ^ n / ((D + 2 : ℝ) * n) ^ (2 * d)) *
+            ((n : ℝ) ^ (2 * d) * (1 / 2 : ℝ) ^ n) := by
+          rw [mul_pow]; field_simp [hnd0]
+      _ ≤ (1 / ((n : ℝ) + D) ^ d * ((2 : ℝ) ^ n / (2 * n + D) ^ d)) *
+            ((n : ℝ) ^ (2 * d) * (1 / 2 : ℝ) ^ n) := by
+          refine mul_le_mul_of_nonneg_right ?_ (by positivity)
+          rw [div_mul_div_comm, one_mul]
+          exact div_le_div_of_nonneg_left (by positivity) (by positivity) hden
+  have hnorm : ‖driverJohnstonTerm (A : ℂ) (B : ℂ) ((A + D : ℕ) : ℂ) n‖ =
+      p * ∑ k ∈ Finset.range (n + 1), g k := by
+    rw [driverJohnstonTerm_eq, show ((A + D : ℕ) : ℂ) - A = D by push_cast; ring, hhyper_eq,
+      show (ascPochhammer ℂ n).eval (A : ℂ) * (-1 : ℂ) ^ n * (ascPochhammer ℂ n).eval (B : ℂ) /
+          ((n ! : ℂ) * (ascPochhammer ℂ n).eval (D : ℂ)) = (-1 : ℂ) ^ n * (p : ℂ) by
+        dsimp [p]; simp only [natCast_poch]; push_cast; ring]
+    simp only [norm_mul, norm_pow, norm_neg, norm_one, one_pow, one_mul, Complex.norm_real,
+      Real.norm_of_nonneg (le_trans (by positivity) hpre_lb),
+      Real.norm_of_nonneg (le_trans (by positivity) hhyper_lb)]
+  have hmul := mul_le_mul_of_nonneg_right
+    (hnd.trans (mul_le_mul_of_nonneg_right (mul_le_mul hpre_lb hhyper_lb (by positivity)
+      (le_trans (by positivity) hpre_lb)) (by positivity)))
+    (by positivity : (0 : ℝ) ≤ (2 : ℝ) ^ n / (n : ℝ) ^ (2 * d))
+  rw [hnorm]
+  refine hmul.trans_eq ?_
+  have h2n : (1 / 2 : ℝ) ^ n * (2 : ℝ) ^ n = 1 := by rw [← mul_pow]; norm_num
+  have hnd0 : (n : ℝ) ^ (2 * d) ≠ 0 := pow_ne_zero _ hn0
+  rw [mul_assoc, show ((n : ℝ) ^ (2 * d) * (1 / 2 : ℝ) ^ n) * ((2 : ℝ) ^ n / (n : ℝ) ^ (2 * d)) = 1
+    by field_simp [hnd0]; rw [h2n], mul_one]
+
+private lemma dj_ns (A B D : ℕ) (hABD : 1 ≤ A ∧ 1 ≤ B ∧ 1 ≤ D) :
+    ¬ Summable (fun n : ℕ ↦ driverJohnstonTerm (A : ℂ) (B : ℂ) ((A + D : ℕ) : ℂ) n) := by
+  intro hsum
+  refine absurd (le_of_tendsto_of_tendsto tendsto_const_nhds (by
+    simpa only [norm_zero, mul_zero] using hsum.tendsto_atTop_zero.norm.mul
+      (tendsto_pow_const_mul_const_pow_of_abs_lt_one (2 * (D - 1))
+        (by norm_num : |(1 / 2 : ℝ)| < 1)))
+    ((eventually_ge_atTop (1 : ℕ)).mono fun n hn ↦ ?_))
+    (not_le_of_gt (by positivity : (0 : ℝ) < 1 / (D + 2 : ℝ) ^ (2 * (D - 1))))
+  have hlb := mul_le_mul_of_nonneg_right (dj_term_lb A B D hABD hn)
+    (by positivity : (0 : ℝ) ≤ (n : ℝ) ^ (2 * (D - 1)) * (1 / 2 : ℝ) ^ n)
+  refine le_trans (le_of_eq ?_) hlb
+  have hn0 : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+  have h2n : (2 : ℝ) ^ n * (1 / 2 : ℝ) ^ n = 1 := by rw [← mul_pow]; norm_num
+  have hnd0 : (n : ℝ) ^ (2 * (D - 1)) ≠ 0 := pow_ne_zero _ hn0
+  dsimp only
+  rw [mul_assoc, show ((2 : ℝ) ^ n / (n : ℝ) ^ (2 * (D - 1))) *
+    ((n : ℝ) ^ (2 * (D - 1)) * (1 / 2 : ℝ) ^ n) = 1 by field_simp [hnd0]; rw [h2n], mul_one]
 
 /-- At `a = 1, b = 1, c = 3`, the non-terminating Driver–Johnston series diverges (`tsum = 0`
 while `1 ≤ (seriesFourThree 1 1 3 1).re`). -/
@@ -280,6 +333,40 @@ theorem driverJohnston_nonterminating_diverges :
   have h1 := one_le_seriesFourThree_one_re (a := 1) (b := 1) (c := 3)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num)
   simp only [ofReal_one, ofReal_ofNat] at h1; rw [heq, zero_re] at h1; linarith
+
+/-- At `a = 1, b = 1, c = 3`, even the ordered partial sums of `driverJohnstonTerm 1 1 3`
+fail to converge to any limit in `ℂ`. -/
+theorem driverJohnston_nonterminating_partial_sums_diverge :
+    (0 < (1 : ℂ).re ∧ (1 : ℂ).re < (3 : ℂ).re ∧ 0 < ((3 : ℂ) - 1 - 1).re) ∧
+      ¬ ∃ S : ℂ,
+        Tendsto (fun N : ℕ ↦ ∑ n ∈ Finset.range N, driverJohnstonTerm 1 1 3 n)
+          atTop (𝓝 S) := by
+  refine ⟨⟨by simp, by norm_num, by norm_num⟩, ?_⟩
+  rintro ⟨S, hS⟩
+  have hzero : Tendsto (fun n : ℕ ↦ driverJohnstonTerm 1 1 3 n) atTop (𝓝 0) := by
+    have hdiff := ((tendsto_add_atTop_iff_nat 1).mpr hS).sub hS
+    rw [sub_self] at hdiff
+    refine hdiff.congr fun n ↦ ?_
+    rw [Finset.sum_range_succ, add_sub_cancel_left]
+  have hpow_le : ∀ n : ℕ, 4 ≤ n → n ^ 2 ≤ 2 ^ n := by
+    intro n hn
+    induction n, hn using Nat.le_induction with
+    | base => norm_num
+    | succ k hk ih =>
+      have h2k : 2 * k + 1 ≤ k ^ 2 := by nlinarith
+      calc (k + 1) ^ 2 = k ^ 2 + (2 * k + 1) := by ring
+        _ ≤ k ^ 2 + k ^ 2 := by linarith
+        _ ≤ 2 ^ k + 2 ^ k := by linarith
+        _ = 2 ^ (k + 1) := by ring
+  have hlb : ∀ᶠ n : ℕ in atTop, (1 / 16 : ℝ) ≤ ‖driverJohnstonTerm 1 1 3 n‖ := by
+    filter_upwards [eventually_ge_atTop 4] with n hn
+    have h := dj_term_lb 1 1 2 (by omega) (le_trans (by norm_num) hn)
+    have h1 : (1 : ℝ) ≤ (2 : ℝ) ^ n / (n : ℝ) ^ 2 :=
+      (one_le_div (by positivity)).mpr (by exact_mod_cast hpow_le n hn)
+    norm_num at h ⊢
+    exact (by linarith : (1 / 16 : ℝ) ≤ 1 / 16 * ((2 : ℝ) ^ n / (n : ℝ) ^ 2)).trans h
+  exact not_le_of_gt (by norm_num : (0 : ℝ) < 1 / 16)
+    (le_of_tendsto_of_tendsto tendsto_const_nhds (by simpa using hzero.norm) hlb)
 
 /-- At `a = 1, b = 1, c = 6` (`c > a + b + 3`), all four Driver–Johnston series in `lem3eqn1`
 parts `(1)–(3)` diverge and have `tsum = 0`. -/
@@ -512,6 +599,156 @@ theorem coffeyJohnston_missing_hyp_counterexample :
   have h1 := one_le_seriesFiveFour_one_re (a := 3) (b := 1) (c := 5)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num)
   simp only [ofReal_one, ofReal_ofNat] at h1; rw [heq, zero_re] at h1; linarith
+
+private lemma ringChoose_neg_one (n : ℕ) : Ring.choose (-1 : ℂ) n = (-1 : ℂ) ^ n := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    have hc : ((n + 1 : ℕ) : ℂ) * Ring.choose (-1 : ℂ) (n + 1) =
+        Ring.choose (-1 : ℂ) n * (-1 - n) := by
+      simpa only [Nat.choose_succ_self_right, Nat.add_sub_cancel_left, Ring.choose_one_right,
+        nsmul_eq_mul] using Ring.choose_smul_choose (-1 : ℂ) (Nat.le_add_right n 1)
+    have hn : ((n + 1 : ℕ) : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.succ_ne_zero n)
+    rw [ih, show (-1 - (n : ℂ)) = -((n + 1 : ℕ) : ℂ) by push_cast; ring] at hc
+    calc Ring.choose (-1 : ℂ) (n + 1)
+        = (((n + 1 : ℕ) : ℂ) * Ring.choose (-1 : ℂ) (n + 1)) / ((n + 1 : ℕ) : ℂ) :=
+          (mul_div_cancel_left₀ _ hn).symm
+      _ = ((-1 : ℂ) ^ n * -((n + 1 : ℕ) : ℂ)) / ((n + 1 : ℕ) : ℂ) := by rw [hc]
+      _ = (-1 : ℂ) ^ (n + 1) := by rw [pow_succ]; field_simp [hn]
+
+private lemma ringChoose_neg_two (n : ℕ) :
+    Ring.choose (-2 : ℂ) n = (-1 : ℂ) ^ n * ((n : ℂ) + 1) := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    have hc : ((n + 1 : ℕ) : ℂ) * Ring.choose (-2 : ℂ) (n + 1) =
+        Ring.choose (-2 : ℂ) n * (-2 - n) := by
+      simpa only [Nat.choose_succ_self_right, Nat.add_sub_cancel_left, Ring.choose_one_right,
+        nsmul_eq_mul] using Ring.choose_smul_choose (-2 : ℂ) (Nat.le_add_right n 1)
+    have hn : ((n + 1 : ℕ) : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.succ_ne_zero n)
+    rw [ih, show (-2 - (n : ℂ)) = -(((n + 1 : ℕ) : ℂ) + 1) by push_cast; ring,
+      show (n : ℂ) + 1 = ((n + 1 : ℕ) : ℂ) by push_cast; rfl] at hc
+    calc Ring.choose (-2 : ℂ) (n + 1)
+        = (((n + 1 : ℕ) : ℂ) * Ring.choose (-2 : ℂ) (n + 1)) / ((n + 1 : ℕ) : ℂ) :=
+          (mul_div_cancel_left₀ _ hn).symm
+      _ = ((-1 : ℂ) ^ n * ((n + 1 : ℕ) : ℂ) * -(((n + 1 : ℕ) : ℂ) + 1)) /
+            ((n + 1 : ℕ) : ℂ) := by rw [hc]
+      _ = (-1 : ℂ) ^ (n + 1) * (((n + 1 : ℕ) : ℂ) + 1) := by
+          rw [pow_succ]; field_simp [hn]
+
+private lemma coffeyJohnstonTermCut_one_add_eq {a : ℝ} (ha : 0 ≤ a) (n : ℕ) :
+    ∃ I : ℝ, (2 : ℝ) ^ (-a) / (2 * (n : ℝ) + 1) ≤ I ∧
+      coffeyJohnstonTermCut (a : ℂ) 1 ((a + 2 : ℝ) : ℂ) n =
+        Ring.choose (-(a : ℂ)) n * (I : ℂ) := by
+  have hcab : (0 : ℝ) < (((a + 2 : ℝ) : ℂ) - (a : ℂ) - 1).re := by simp
+  rw [coffeyJohnstonTermCut_eq_integral (by simp) hcab n]
+  have hdiff : ((a + 2 : ℝ) : ℂ) - (a : ℂ) - 1 = 1 := by push_cast; ring
+  have hint_real :
+      (∫ t in Set.Ioo (0 : ℝ) 1,
+        (t : ℂ) ^ ((1 : ℂ) + 2 * (n : ℂ) - 1) *
+          ((1 - t : ℝ) : ℂ) ^ (((a + 2 : ℝ) : ℂ) - (a : ℂ) - 1 - 1) *
+          (1 + (t : ℂ)) ^ (-(a : ℂ))) =
+        ((∫ t in Set.Ioo (0 : ℝ) 1, t ^ (2 * n) * (1 + t) ^ (-a) : ℝ) : ℂ) := by
+    trans ∫ t in Set.Ioo (0 : ℝ) 1, ((t ^ (2 * n) * (1 + t) ^ (-a) : ℝ) : ℂ)
+    · refine MeasureTheory.setIntegral_congr_fun measurableSet_Ioo fun t ht ↦ ?_
+      rw [hdiff, sub_self, cpow_zero, mul_one,
+        show (1 : ℂ) + 2 * (n : ℂ) - 1 = ((2 * n : ℕ) : ℂ) by push_cast; ring,
+        cpow_natCast, ofReal_mul, ofReal_pow,
+        ofReal_cpow (by linarith [ht.1] : (0 : ℝ) ≤ 1 + t)]
+      push_cast; rfl
+    · exact integral_complex_ofReal
+  have hint_const : (∫ t in Set.Ioo (0 : ℝ) 1, (2 : ℝ) ^ (-a) * t ^ (2 * n)) =
+      (2 : ℝ) ^ (-a) / (2 * (n : ℝ) + 1) := by
+    rw [MeasureTheory.integral_const_mul, ← MeasureTheory.integral_Ioc_eq_integral_Ioo,
+      ← intervalIntegral.integral_of_le zero_le_one, integral_pow, zero_pow (by positivity),
+      sub_zero, one_pow]
+    push_cast; ring
+  have hint_le : (∫ t in Set.Ioo (0 : ℝ) 1, (2 : ℝ) ^ (-a) * t ^ (2 * n)) ≤
+      ∫ t in Set.Ioo (0 : ℝ) 1, t ^ (2 * n) * (1 + t) ^ (-a) := by
+    refine MeasureTheory.setIntegral_mono_on ?_ ?_ measurableSet_Ioo fun t ht ↦ ?_
+    · exact (Continuous.continuousOn (by fun_prop)).integrableOn_Icc.mono_set
+        Set.Ioo_subset_Icc_self
+    · refine (ContinuousOn.integrableOn_Icc ?_).mono_set Set.Ioo_subset_Icc_self
+      refine (Continuous.continuousOn (by fun_prop)).mul ?_
+      refine ContinuousOn.rpow (by fun_prop) continuousOn_const fun r hr ↦ ?_
+      exact Or.inl (by linarith [hr.1] : 1 + r ≠ 0)
+    · have hpow : (2 : ℝ) ^ (-a) ≤ (1 + t) ^ (-a) :=
+        Real.rpow_le_rpow_of_nonpos (by linarith [ht.1]) (by linarith [ht.2]) (by linarith)
+      calc (2 : ℝ) ^ (-a) * t ^ (2 * n) = t ^ (2 * n) * (2 : ℝ) ^ (-a) := mul_comm _ _
+        _ ≤ t ^ (2 * n) * (1 + t) ^ (-a) :=
+          mul_le_mul_of_nonneg_left hpow (pow_nonneg ht.1.le _)
+  refine ⟨∫ t in Set.Ioo (0 : ℝ) 1, t ^ (2 * n) * (1 + t) ^ (-a), hint_const ▸ hint_le, ?_⟩
+  rw [hint_real, hdiff, Gamma_one, div_one]
+
+/-- Sharpness of `-1 < (c - 2 * a - b).re`: at `a = 2, b = 1, c = 4`, `(c - 2 * a - b).re = -1`
+and `‖coffeyJohnstonTermCut 2 1 4 n‖ ≥ 1 / 8` for all `n`, so the partial sums diverge. -/
+theorem coffeyJohnston_boundary_neg_one_diverges :
+    (0 < (1 : ℂ).re ∧ (1 : ℂ).re < (4 : ℂ).re ∧ 0 < ((4 : ℂ) - 2 - 1).re ∧
+        ((4 : ℂ) - 2 * 2 - 1).re = -1) ∧
+      (∀ n : ℕ, (1 / 8 : ℝ) ≤ ‖coffeyJohnstonTermCut 2 1 4 n‖) ∧
+      ¬ ∃ S : ℂ,
+        Tendsto (fun N : ℕ ↦ ∑ n ∈ Finset.range N, coffeyJohnstonTermCut 2 1 4 n)
+          atTop (𝓝 S) := by
+  have hlb : ∀ n : ℕ, (1 / 8 : ℝ) ≤ ‖coffeyJohnstonTermCut 2 1 4 n‖ := by
+    intro n
+    obtain ⟨I, hI_ge, hI_eq⟩ := coffeyJohnstonTermCut_one_add_eq (a := 2) (by norm_num) n
+    rw [show ((2 + 2 : ℝ) : ℂ) = 4 by norm_num] at hI_eq
+    simp only [ofReal_ofNat] at hI_eq
+    norm_num at hI_ge
+    have hI_nn : 0 ≤ I := le_trans (by positivity) hI_ge
+    rw [hI_eq, ringChoose_neg_two n, norm_mul, norm_mul, norm_pow, norm_neg, norm_one, one_pow,
+      one_mul, show ((n : ℂ) + 1) = ((n + 1 : ℝ) : ℂ) by push_cast; rfl, Complex.norm_real,
+      Complex.norm_real, Real.norm_of_nonneg (by positivity), Real.norm_of_nonneg hI_nn]
+    have hfrac : (1 / 8 : ℝ) ≤ ((n : ℝ) + 1) * (1 / 4 / (2 * (n : ℝ) + 1)) := by
+      rw [mul_div_assoc', le_div_iff₀ (by positivity)]
+      linarith
+    exact hfrac.trans (mul_le_mul_of_nonneg_left hI_ge (by positivity))
+  refine ⟨⟨by simp, by norm_num, by norm_num, by norm_num⟩, hlb, ?_⟩
+  rintro ⟨S, hS⟩
+  have hzero : Tendsto (fun n : ℕ ↦ coffeyJohnstonTermCut 2 1 4 n) atTop (𝓝 0) := by
+    have hdiff := ((tendsto_add_atTop_iff_nat 1).mpr hS).sub hS
+    rw [sub_self] at hdiff
+    refine hdiff.congr fun n ↦ ?_
+    rw [Finset.sum_range_succ, add_sub_cancel_left]
+  exact not_le_of_gt (by norm_num : (0 : ℝ) < 1 / 8)
+    (le_of_tendsto_of_tendsto tendsto_const_nhds (by simpa using hzero.norm)
+      (Eventually.of_forall hlb))
+
+/-- Conditional convergence witness in the strip `(-1, 0]`: at `a = 1, b = 1, c = 3`
+(`c - 2 * a - b = 0`), `coffeyJohnstonTermCut 1 1 3` is not unconditionally summable yet its
+Coffey–Johnston partial sums converge to `seriesFiveFour 1 1 3 1`. -/
+theorem coffeyJohnston_strip_zero_conditionally_convergent :
+    (0 < (1 : ℂ).re ∧ (1 : ℂ).re < (3 : ℂ).re ∧ 0 < ((3 : ℂ) - 1 - 1).re ∧
+        ((3 : ℂ) - 2 * 1 - 1).re = 0) ∧
+      ¬ Summable (fun n : ℕ ↦ coffeyJohnstonTermCut 1 1 3 n) ∧
+      Tendsto
+        (fun N : ℕ ↦
+          ∑ n ∈ Finset.range N, coffeyJohnstonPrefactor 1 1 3 * coffeyJohnstonTermCut 1 1 3 n)
+        atTop (𝓝 (seriesFiveFour 1 1 3 1)) := by
+  refine ⟨⟨by simp, by norm_num, by norm_num, by norm_num⟩, ?_, ?_⟩
+  · intro hsum
+    have h2n_sum : Summable (fun n : ℕ ↦ (coffeyJohnstonTermCut 1 1 3 (2 * n)).re) :=
+      Complex.reCLM.summable (hsum.comp_injective (fun _ _ h ↦ by omega))
+    have hharm : Summable (fun n : ℕ ↦ (1 : ℝ) / ((n : ℝ) + 1)) := by
+      refine Summable.of_nonneg_of_le (fun _ ↦ by positivity) (fun n ↦ ?_)
+        (h2n_sum.mul_left (10 : ℝ))
+      obtain ⟨I, hI_ge, hI_eq⟩ := coffeyJohnstonTermCut_one_add_eq (a := 1) (by norm_num) (2 * n)
+      rw [show ((1 + 2 : ℝ) : ℂ) = 3 by norm_num] at hI_eq
+      simp only [ofReal_one] at hI_eq
+      push_cast at hI_ge
+      norm_num at hI_ge
+      rw [hI_eq, ringChoose_neg_one (2 * n), pow_mul, neg_one_sq, one_pow, one_mul, ofReal_re]
+      have hcmp :
+          (1 : ℝ) / ((n : ℝ) + 1) ≤ 10 * (1 / 2 / (2 * (2 * (n : ℝ)) + 1)) := by
+        rw [div_le_iff₀ (by positivity),
+          show (10 : ℝ) * (1 / 2 / (2 * (2 * (n : ℝ)) + 1)) * ((n : ℝ) + 1) =
+            5 * ((n : ℝ) + 1) / (4 * (n : ℝ) + 1) by ring,
+          le_div_iff₀ (by positivity)]
+        linarith
+      exact hcmp.trans (mul_le_mul_of_nonneg_left hI_ge (by positivity))
+    exact Real.not_summable_natCast_inv ((summable_nat_add_iff 1).mp (by
+      simpa only [Nat.cast_add, Nat.cast_one, one_div] using hharm))
+  · exact tendsto_sum_coffeyJohnstonTermCut (by simp) (by norm_num) (by norm_num) (by norm_num)
 
 /-- Counterexample for `chp5lem3eqn1` parts `(1)–(3)`: at `(3, 1, 6)` and `(3, 1, 8)`, all
 unconvergent shifted `coffeyJohnstonTerm` values vanish identically. -/

@@ -588,6 +588,7 @@ theorem energeticCostFrom_can_increase_with_init :
 
 /-- The augmented graph `G'` on `Option V` adding a fresh source `none` (`s'`) and a
 single arc `none → some s` of cost `B - b` (`main.tex:196`). -/
+@[nolint defsWithUnderscore]
 def addInitSource {V : Type u} (G : WeightedDigraph V) (B b : ℝ) (s : V) :
     WeightedDigraph (Option V) where
   toDigraph := ⟨fun u v ↦
@@ -602,6 +603,7 @@ def addInitSource {V : Type u} (G : WeightedDigraph V) (B b : ℝ) (s : V) :
     | _, none => 0
 
 /-- Lift a walk in `G` to a walk in `addInitSource G B b s` on `some` vertices. -/
+@[nolint defsWithUnderscore]
 def liftWalkToInitSource {V : Type u} (G : WeightedDigraph V) (B b : ℝ) (s : V)
     {u : V} : ∀ {v : V}, G.Walk u v → (addInitSource G B b s).Walk (some u) (some v)
   | _, .nil => Walk.nil
@@ -730,6 +732,7 @@ theorem energeticCostFrom_eq_addInitSource {V : Type u} (G : WeightedDigraph V)
 
 /-- The clamped graph replacing costs `< -B` by `-B` and deleting arcs with cost `> B`
 (`main.tex:152`). -/
+@[nolint defsWithUnderscore]
 noncomputable def clampGraph {V : Type u} (G : WeightedDigraph V) (B : ℝ) :
     WeightedDigraph V where
   toDigraph := ⟨fun u v ↦ G.Adj u v ∧ G.cost u v ≤ B⟩
@@ -827,6 +830,7 @@ theorem energeticCostFrom_clampGraph {V : Type u} (G : WeightedDigraph V) {B b :
 /-! ### Comparison with standard shortest paths (`main.tex:160`) -/
 
 /-- Standard shortest-path distance `δ(s, t)` in `G` (as an infimum in `WithTop ℝ`). -/
+@[nolint defsWithUnderscore]
 noncomputable def stdDist {V : Type u} (G : WeightedDigraph V) (s t : V) : WithTop ℝ :=
   sInf (Set.range fun p : G.Walk s t ↦ (G.walkWeight p : WithTop ℝ))
 
@@ -858,6 +862,7 @@ theorem stdDist_le_energeticCostFrom {V : Type u} (G : WeightedDigraph V) {B b :
   exact hle.trans (walkWeight_le_pathEnergeticCostFrom G hb0 hbB p)
 
 /-- Every prefix of a walk `p` has weight in `[lo, hi]` (`main.tex:160`). -/
+@[nolint defsWithUnderscore]
 def Walk.PrefixWeightsIn {V : Type u} (G : WeightedDigraph V) (lo hi : ℝ) {u v : V}
     (p : G.Walk u v) : Prop :=
   ∀ (w : V) (p₁ : G.Walk u w) (p₂ : G.Walk w v),
@@ -1138,9 +1143,10 @@ theorem energeticCostFrom_eq_stdDist_iff {V : Type u} [Finite V] {G : WeightedDi
 
 /-! ### Non-existence of single-target minimum energetic path trees (Figure 1) -/
 
-/-- The 5-vertex DAG from Figure 1 (`\label{F-example}`, `main.tex:242-250`) with vertices
+/-- The 5-vertex DAG from Figure 1 (`main.tex:242-250`) with vertices
 `0 = s`, `1 = a`, `2 = b`, `3 = c`, `4 = t` and arc costs `c(s,a)=1`, `c(s,b)=1`,
 `c(a,b)=2`, `c(b,c)=-2`, `c(c,t)=3`, `c(b,t)=2`. -/
+@[nolint defsWithUnderscore]
 def figureOneGraph : WeightedDigraph (Fin 5) where
   toDigraph := ⟨fun u v ↦
     (u = 0 ∧ v = 1) ∨ (u = 0 ∧ v = 2) ∨ (u = 1 ∧ v = 2) ∨
@@ -1176,7 +1182,7 @@ theorem figureOneGraph_hasNoNegativeCycles : HasNoNegativeCycles figureOneGraph 
     have := hstep e.down
     omega
 
-/-- **Figure 1 (`\label{F-example}`, `main.tex:164, 240, 247`)**: for every `B ≥ 3`,
+/-- **Figure 1 (`main.tex:164, 240, 247`)**: for every `B ≥ 3`,
 there is no spanning in-arborescence `T ≤ figureOneGraph.toDigraph` rooted at `t = 4`
 such that the unique path in `T` from every vertex to `t` is a minimum energetic path. -/
 theorem no_single_target_min_energetic_tree {B : ℝ} (hB : 3 ≤ B) :

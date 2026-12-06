@@ -20,83 +20,92 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 /-!
 # Causal Entropy, Causal Information Gain, and Total Causal Effect
 
-Formalization of Sections 4 (`\label{sec:causal-entr}`), 5 (`\label{sec:causal-inf-gain}`),
-6 (`\label{sec:related-work}`), and Appendix B
-(`\label{appendix:proof_no_total_effect_implies_hc_eq_h}`) of
+Formalization of Sections 4, 5, 6, and Appendix B of
 Francisco Nunes Ferreira Quialheiro Simoes, Mehdi Dastani, and Thijs van Ommen,
 *Causal Entropy and Information Gain for Measuring Causal Control* (`arXiv:2309.07703v1`).
 
 ## Main declarations
 
-- **Causal entropy (`\label{sec:causal-entr}`)**:
-  - `InformationTheory.StructuralCausalModel.postInterventionEntropy`: pointwise interventional
-    entropy $H(Y \mid \mathrm{do}(X = x)) := H_{Y \sim p^{\mathrm{do}(X = x)}_Y}(Y)$.
-  - `InformationTheory.StructuralCausalModel.causalEntropy`: causal entropy
+- **Causal entropy (Section 4)**:
+  - `StructuralCausalModel.postInterventionEntropy`: pointwise interventional entropy
+    $H(Y \mid \mathrm{do}(X = x)) := H_{Y \sim p^{\mathrm{do}(X = x)}_Y}(Y)$.
+  - `StructuralCausalModel.causalEntropy`: causal entropy
     $H_c(Y \mid \mathrm{do}(X \sim X')) :=
       \mathbb{E}_{x \sim p_{X'}}[H(Y \mid \mathrm{do}(X = x))]$.
   - `StructuralCausalModel.causalEntropy_eq_varEntropy_of_not_hasTotalCausalEffect`,
     `StructuralCausalModel.hasTotalCausalEffect_of_causalEntropy_ne_varEntropy`:
     if $X$ has no total causal effect on $Y$, then $H_c(Y \mid \mathrm{do}(X \sim X')) = H(Y)$ for
     every intervention protocol $X'$.
-  - `InformationTheory.StructuralCausalModel.causalEntropy_swap_eq_varEntropy_of_ne`:
-    if $H_c(Y \mid \mathrm{do}(X \sim X')) \ne H(Y)$ for some protocol $X'$ and $X \ne Y$, then
-    $H_c(X \mid \mathrm{do}(Y \sim Y')) = H(X)$ for every protocol $Y'$.
-- **Causal information gain and specificity
-  (`\label{sec:causal-inf-gain}`, `\label{sec:related-work}`)**:
-  - `InformationTheory.StructuralCausalModel.causalInfoGain`: causal information gain
+  - `StructuralCausalModel.causalEntropy_swap_eq_varEntropy_of_ne`,
+    `StructuralCausalModel.causalEntropy_swap_eq_varEntropy_of_ne_or_varEntropy_eq_zero`:
+    if $H_c(Y \mid \mathrm{do}(X \sim X')) \ne H(Y)$ for some protocol $X'$ and $X \ne Y$ (or
+    $H(X) = 0$), then $H_c(X \mid \mathrm{do}(Y \sim Y')) = H(X)$ for every protocol $Y'$.
+- **Causal information gain and specificity (Section 5, Section 6)**:
+  - `StructuralCausalModel.causalInfoGain`: causal information gain
     $I_c(Y \mid \mathrm{do}(X \sim X')) := H(Y) - H_c(Y \mid \mathrm{do}(X \sim X'))$.
-  - `InformationTheory.StructuralCausalModel.hasTotalCausalEffect_of_causalInfoGain_ne_zero`:
+  - `StructuralCausalModel.hasTotalCausalEffect_of_causalInfoGain_ne_zero`:
     non-zero causal information gain implies a total causal effect $X \to Y$.
-  - `InformationTheory.StructuralCausalModel.causalInfoGain_eq_zero_or_swap_eq_zero`:
-    for distinct endogenous variables $X \ne Y$, at least one of
+  - `StructuralCausalModel.causalInfoGain_eq_zero_or_swap_eq_zero`,
+    `StructuralCausalModel.causalInfoGain_eq_zero_or_swap_eq_zero_of_ne_or_varEntropy_eq_zero`:
+    for distinct endogenous variables $X \ne Y$ (or $H(X) = 0$), at least one of
     $I_c(Y \mid \mathrm{do}(X \sim X'))$ or $I_c(X \mid \mathrm{do}(Y \sim Y'))$ vanishes.
-  - `InformationTheory.StructuralCausalModel.uniformCausalEntropy`,
-    `InformationTheory.StructuralCausalModel.causalSpecificity`: uniform-protocol causal entropy
-    and causal mutual information / specificity.
-- **Three-variable binary SCM counterexample
-  (`\label{appendix:proof_no_total_effect_implies_hc_eq_h}`)**:
-  - `InformationTheory.bernoulliFin2`, `InformationTheory.AppendixBVar`,
-    `InformationTheory.appendixBSCM`: the three-variable binary SCM on $(M, X, Y)$ with noise
+  - `StructuralCausalModel.uniformCausalEntropy`,
+    `StructuralCausalModel.causalSpecificity`: uniform-protocol causal
+    entropy and causal mutual information / specificity.
+- **Three-variable binary SCM counterexample (Appendix B)**:
+  - `Papers.arxiv_2309_07703.bernoulliFin2`, `Papers.arxiv_2309_07703.AppendixBVar`,
+    `Papers.arxiv_2309_07703.appendixBSCM`: the three-variable binary SCM on $(M, X, Y)$ with noise
     parameter $q \in [0, 1]$.
-  - `InformationTheory.hasTotalCausalEffect_appendixBSCM`,
-    `InformationTheory.causalEntropy_appendixBSCM_eq_varEntropy`,
-    `InformationTheory.causalInfoGain_appendixBSCM_eq_zero`,
-    `InformationTheory.exists_hasTotalCausalEffect_and_forall_causalEntropy_eq_varEntropy`,
-    `InformationTheory.exists_hasTotalCausalEffect_and_forall_causalInfoGain_eq_zero`:
+  - `Papers.arxiv_2309_07703.hasTotalCausalEffect_appendixBSCM`,
+    `Papers.arxiv_2309_07703.not_hasTotalCausalEffect_appendixBSCM_half`,
+    `Papers.arxiv_2309_07703.hasTotalCausalEffect_appendixBSCM_iff`,
+    `Papers.arxiv_2309_07703.causalEntropy_appendixBSCM_eq_varEntropy`,
+    `Papers.arxiv_2309_07703.causalInfoGain_appendixBSCM_eq_zero`,
+    `Papers.arxiv_2309_07703.exists_hasTotalCausalEffect_and_forall_causalEntropy_eq_varEntropy`,
+    `Papers.arxiv_2309_07703.exists_hasTotalCausalEffect_and_forall_causalInfoGain_eq_zero`,
+    `Papers.arxiv_2309_07703.exists_forall_not_causalEntropy_swap_eq_varEntropy`,
+    `Papers.arxiv_2309_07703.exists_forall_causalInfoGain_ne_zero_and_swap_ne_zero`:
     proof that the converses of the total-effect implications for causal entropy and causal
     information gain (including uniform-protocol specificity) fail for every
-    $q \in [0, 1] \setminus \{1/2\}$.
+    $q \in [0, 1] \setminus \{1/2\}$ (and fail to have a total causal effect at $q = 1/2$),
+    together with counterexamples showing that Corollaries 1 and 2 fail when $X = Y$ and
+    $H(X) > 0$.
 
 ## Source correspondence
 
-- Definition 7, `\label{eq:caus-cond-entr}` (`ecai23_article.tex:357-367`):
-  `InformationTheory.StructuralCausalModel.postInterventionEntropy`,
-  `InformationTheory.StructuralCausalModel.causalEntropy`
-- `\label{prop:no-total-effect-implies-hc-eq-h}` (`ecai23_article.tex:374-378`,
-  `\label{appendix:proof_no_total_effect_implies_hc_eq_h}`, `ecai23_article.tex:583-619`):
-  `InformationTheory.StructuralCausalModel.causalEntropy_eq_varEntropy_of_not_hasTotalCausalEffect`,
-  `InformationTheory.StructuralCausalModel.hasTotalCausalEffect_of_causalEntropy_ne_varEntropy`,
-  `InformationTheory.appendixBSCM`,
-  `InformationTheory.hasTotalCausalEffect_appendixBSCM`,
-  `InformationTheory.causalEntropy_appendixBSCM_eq_varEntropy`,
-  `InformationTheory.exists_hasTotalCausalEffect_and_forall_causalEntropy_eq_varEntropy`
-- `\label{cor:hc-invariant-if-other-is-not}` (`ecai23_article.tex:387-396`):
-  `InformationTheory.StructuralCausalModel.causalEntropy_swap_eq_varEntropy_of_ne`
-- `\label{def:Ic}` (`ecai23_article.tex:410-419`):
-  `InformationTheory.StructuralCausalModel.causalInfoGain`
-- `\label{cor:non-zero-Ic-means-causal-effect}` (`ecai23_article.tex:427-435`):
-  `InformationTheory.StructuralCausalModel.hasTotalCausalEffect_of_causalInfoGain_ne_zero`,
-  `InformationTheory.causalInfoGain_appendixBSCM_eq_zero`,
-  `InformationTheory.exists_hasTotalCausalEffect_and_forall_causalInfoGain_eq_zero`
-- `\label{cor:one-Ic-is-zero}` (`ecai23_article.tex:437-445`):
-  `InformationTheory.StructuralCausalModel.causalInfoGain_eq_zero_or_swap_eq_zero`
+- Definition 7, Eq. (5) (`ecai23_article.tex:357-367`):
+  `StructuralCausalModel.postInterventionEntropy`,
+  `StructuralCausalModel.causalEntropy`
+- Proposition 1, Appendix B (`ecai23_article.tex:374-378, 583-619`):
+  `StructuralCausalModel.causalEntropy_eq_varEntropy_of_not_hasTotalCausalEffect`,
+  `StructuralCausalModel.hasTotalCausalEffect_of_causalEntropy_ne_varEntropy`,
+  `Papers.arxiv_2309_07703.appendixBSCM`,
+  `Papers.arxiv_2309_07703.hasTotalCausalEffect_appendixBSCM`,
+  `Papers.arxiv_2309_07703.not_hasTotalCausalEffect_appendixBSCM_half`,
+  `Papers.arxiv_2309_07703.hasTotalCausalEffect_appendixBSCM_iff`,
+  `Papers.arxiv_2309_07703.causalEntropy_appendixBSCM_eq_varEntropy`,
+  `Papers.arxiv_2309_07703.exists_hasTotalCausalEffect_and_forall_causalEntropy_eq_varEntropy`
+- Corollary 1 (`ecai23_article.tex:387-396`):
+  `StructuralCausalModel.causalEntropy_swap_eq_varEntropy_of_ne`,
+  `StructuralCausalModel.causalEntropy_swap_eq_varEntropy_of_ne_or_varEntropy_eq_zero`,
+  `Papers.arxiv_2309_07703.exists_forall_not_causalEntropy_swap_eq_varEntropy`
+- Definition 8, Eq. (6) (`ecai23_article.tex:410-419`):
+  `StructuralCausalModel.causalInfoGain`
+- Proposition 2 (`ecai23_article.tex:427-435`):
+  `StructuralCausalModel.hasTotalCausalEffect_of_causalInfoGain_ne_zero`,
+  `Papers.arxiv_2309_07703.causalInfoGain_appendixBSCM_eq_zero`,
+  `Papers.arxiv_2309_07703.exists_hasTotalCausalEffect_and_forall_causalInfoGain_eq_zero`
+- Corollary 2 (`ecai23_article.tex:437-445`):
+  `StructuralCausalModel.causalInfoGain_eq_zero_or_swap_eq_zero`,
+  `StructuralCausalModel.causalInfoGain_eq_zero_or_swap_eq_zero_of_ne_or_varEntropy_eq_zero`,
+  `Papers.arxiv_2309_07703.exists_forall_causalInfoGain_ne_zero_and_swap_ne_zero`
 - Uniform intervention protocols and causal specificity (`ecai23_article.tex:447-449, 504-518`):
-  `InformationTheory.StructuralCausalModel.uniformCausalEntropy`,
-  `InformationTheory.StructuralCausalModel.causalSpecificity`,
-  `InformationTheory.causalSpecificity_appendixBSCM_eq_zero`
+  `StructuralCausalModel.uniformCausalEntropy`,
+  `StructuralCausalModel.causalSpecificity`,
+  `Papers.arxiv_2309_07703.causalSpecificity_appendixBSCM_eq_zero`
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -118,7 +127,7 @@ variable {V : Type u} [Fintype V] [DecidableEq V] {R : V → Type u} [∀ i, Fin
 /-- Pointwise post-intervention base-$2$ entropy
 $H(Y \mid \mathrm{do}(X = x)) := H_{Y \sim p^{\mathrm{do}(X = x)}_Y}(Y)$ of endogenous variable $Y$
 under the atomic intervention $\mathrm{do}(X = x)$. -/
-def postInterventionEntropy (C : StructuralCausalModel V R) (Y X : V) (x : R X) : ℝ :=
+@[expose] def postInterventionEntropy (C : StructuralCausalModel V R) (Y X : V) (x : R X) : ℝ :=
   shannonEntropyBits (C.postInterventionMarginal X x Y)
 
 /-- Definitional unfolding of `StructuralCausalModel.postInterventionEntropy`. -/
@@ -150,7 +159,7 @@ theorem postInterventionEntropy_eq_varEntropy_of_not_reflTransGen
 $H_c(Y \mid \mathrm{do}(X \sim X')) := \mathbb{E}_{x \sim p_{X'}}[H(Y \mid \mathrm{do}(X = x))]$
 of endogenous variable $Y$ given an intervention protocol $p_{X'} : \mathrm{PMF}(R_X)$ over atomic
 interventions on $X$. -/
-def causalEntropy (C : StructuralCausalModel V R) (Y X : V) (protocol : PMF (R X)) : ℝ :=
+@[expose] def causalEntropy (C : StructuralCausalModel V R) (Y X : V) (protocol : PMF (R X)) : ℝ :=
   ∑ x : R X, (protocol x).toReal * C.postInterventionEntropy Y X x
 
 /-- Definitional unfolding of `StructuralCausalModel.causalEntropy`. -/
@@ -188,7 +197,7 @@ $X'$. -/
 theorem causalEntropy_eq_const_of_forall (C : StructuralCausalModel V R) (Y X : V)
     (protocol : PMF (R X)) {c : ℝ} (h : ∀ x : R X, C.postInterventionEntropy Y X x = c) :
     C.causalEntropy Y X protocol = c := by
-  rw [causalEntropy_def]
+  rw [C.causalEntropy_def]
   simp_rw [h, ← Finset.sum_mul, protocol.sum_toReal_eq_one, one_mul]
 
 /-- If there is no total causal effect of $X$ on $Y$ in $\mathcal{C}$, then
@@ -219,12 +228,28 @@ theorem causalEntropy_swap_eq_varEntropy_of_ne
   C.causalEntropy_eq_varEntropy_of_not_hasTotalCausalEffect
     ((C.hasTotalCausalEffect_of_causalEntropy_ne_varEntropy h).not_symm hXY) protocolY
 
+/-- Sharp form of Corollary 1: if $X \ne Y$ or $H(X) = 0$, and
+$H_c(Y \mid \mathrm{do}(X \sim X')) \ne H(Y)$ for some intervention protocol $X'$ for $X$, then
+$H_c(X \mid \mathrm{do}(Y \sim Y')) = H(X)$ for every intervention protocol $Y'$ for $Y$. -/
+theorem causalEntropy_swap_eq_varEntropy_of_ne_or_varEntropy_eq_zero
+    (C : StructuralCausalModel V R) {X Y : V} (h : X ≠ Y ∨ C.varEntropy X = 0)
+    {protocolX : PMF (R X)} (hH : C.causalEntropy Y X protocolX ≠ C.varEntropy Y)
+    (protocolY : PMF (R Y)) :
+    C.causalEntropy X Y protocolY = C.varEntropy X := by
+  rcases eq_or_ne X Y with rfl | hXY
+  · rcases h with hne | h0
+    · exact False.elim (hne rfl)
+    · exfalso
+      apply hH
+      rw [C.causalEntropy_self, h0]
+  · exact C.causalEntropy_swap_eq_varEntropy_of_ne hXY hH protocolY
+
 /-! ### Causal Information Gain and Specificity -/
 
 /-- Causal information gain
 $I_c(Y \mid \mathrm{do}(X \sim X')) := H(Y) - H_c(Y \mid \mathrm{do}(X \sim X'))$ of $Y$ for $X$
 given an intervention protocol $p_{X'} : \mathrm{PMF}(R_X)$. -/
-def causalInfoGain (C : StructuralCausalModel V R) (Y X : V) (protocol : PMF (R X)) : ℝ :=
+@[expose] def causalInfoGain (C : StructuralCausalModel V R) (Y X : V) (protocol : PMF (R X)) : ℝ :=
   C.varEntropy Y - C.causalEntropy Y X protocol
 
 /-- Definitional unfolding of `StructuralCausalModel.causalInfoGain`. -/
@@ -248,7 +273,7 @@ $I_c(Y \mid \mathrm{do}(X \sim X')) = 0 \iff H_c(Y \mid \mathrm{do}(X \sim X')) 
 theorem causalInfoGain_eq_zero_iff (C : StructuralCausalModel V R) (Y X : V)
     (protocol : PMF (R X)) :
     C.causalInfoGain Y X protocol = 0 ↔ C.causalEntropy Y X protocol = C.varEntropy Y := by
-  rw [causalInfoGain_def, sub_eq_zero, eq_comm]
+  rw [C.causalInfoGain_def, sub_eq_zero, eq_comm]
 
 /-- Causal information gain is non-zero if and only if causal entropy differs from prior entropy:
 $I_c(Y \mid \mathrm{do}(X \sim X')) \ne 0 \iff H_c(Y \mid \mathrm{do}(X \sim X')) \ne H(Y)$. -/
@@ -288,9 +313,22 @@ theorem causalInfoGain_eq_zero_or_swap_eq_zero
     exact C.causalEntropy_swap_eq_varEntropy_of_ne hXY
       ((C.causalInfoGain_ne_zero_iff Y X protocolX).mp h) protocolY
 
+/-- Sharp form of Corollary 2: if $X \ne Y$ or $H(X) = 0$, then for any intervention protocols
+$X'$ and $Y'$, at least one of $I_c(Y \mid \mathrm{do}(X \sim X'))$ or
+$I_c(X \mid \mathrm{do}(Y \sim Y'))$ is zero. -/
+theorem causalInfoGain_eq_zero_or_swap_eq_zero_of_ne_or_varEntropy_eq_zero
+    (C : StructuralCausalModel V R) {X Y : V} (h : X ≠ Y ∨ C.varEntropy X = 0)
+    (protocolX : PMF (R X)) (protocolY : PMF (R Y)) :
+    C.causalInfoGain Y X protocolX = 0 ∨ C.causalInfoGain X Y protocolY = 0 := by
+  by_cases h0 : C.causalInfoGain Y X protocolX = 0
+  · exact Or.inl h0
+  · refine Or.inr ((C.causalInfoGain_eq_zero_iff X Y protocolY).mpr ?_)
+    exact C.causalEntropy_swap_eq_varEntropy_of_ne_or_varEntropy_eq_zero h
+      ((C.causalInfoGain_ne_zero_iff Y X protocolX).mp h0) protocolY
+
 /-- Causal entropy under the uniform intervention protocol `PMF.uniformFintype (R X)` on a
 nonempty finite range $R_X$. -/
-def uniformCausalEntropy (C : StructuralCausalModel V R) (Y X : V) [Nonempty (R X)] : ℝ :=
+@[expose] def uniformCausalEntropy (C : StructuralCausalModel V R) (Y X : V) [Nonempty (R X)] : ℝ :=
   C.causalEntropy Y X (PMF.uniformFintype (R X))
 
 /-- Definitional unfolding of `StructuralCausalModel.uniformCausalEntropy`. -/
@@ -299,7 +337,7 @@ lemma uniformCausalEntropy_def (C : StructuralCausalModel V R) (Y X : V) [Nonemp
 
 /-- Causal information gain under the uniform intervention protocol `PMF.uniformFintype (R X)`
 (corresponding to Griffiths et al.'s causal mutual information / specificity). -/
-def causalSpecificity (C : StructuralCausalModel V R) (Y X : V) [Nonempty (R X)] : ℝ :=
+@[expose] def causalSpecificity (C : StructuralCausalModel V R) (Y X : V) [Nonempty (R X)] : ℝ :=
   C.causalInfoGain Y X (PMF.uniformFintype (R X))
 
 /-- Definitional unfolding of `StructuralCausalModel.causalSpecificity`. -/
@@ -388,7 +426,7 @@ theorem isAcyclic_of_rank {V : Type*} {D : Digraph V} (f : V → ℕ)
 
 /-- Bernoulli distribution $\mathrm{Bern}(q)$ on `Fin 2` ($0$ with probability $1 - q$, $1$ with
 probability $q$) for $q \in [0, 1]$. -/
-def bernoulliFin2 (q : ℝ) (hq0 : 0 ≤ q) (hq1 : q ≤ 1) : PMF (Fin 2) :=
+@[expose] def bernoulliFin2 (q : ℝ) (hq0 : 0 ≤ q) (hq1 : q ≤ 1) : PMF (Fin 2) :=
   PMF.ofFintype
     (fun i : Fin 2 ↦ if i = 1 then ENNReal.ofReal q else ENNReal.ofReal (1 - q))
     (by
@@ -466,12 +504,12 @@ inductive AppendixBVar : Type
   | Y : AppendixBVar
   deriving DecidableEq
 
-instance : Fintype AppendixBVar where
+instance instFintypeAppendixBVar : Fintype AppendixBVar where
   elems := {.M, .X, .Y}
   complete v := by cases v <;> simp
 
 /-- Topological index `AppendixBVar ≃ Fin 3` mapping `M ↦ 0`, `X ↦ 1`, `Y ↦ 2`. -/
-def appendixBVarEquivFin3 : AppendixBVar ≃ Fin 3 where
+@[expose] def appendixBVarEquivFin3 : AppendixBVar ≃ Fin 3 where
   toFun
     | .M => 0
     | .X => 1
@@ -485,7 +523,7 @@ def appendixBVarEquivFin3 : AppendixBVar ≃ Fin 3 where
 
 /-- Causal graph $G^{\mathcal{C}}$ of the Appendix B SCM on $\{M, X, Y\}$ with directed edges
 $M \to X$, $M \to Y$, and $X \to Y$. -/
-def appendixBGraph : Digraph AppendixBVar where
+@[expose] def appendixBGraph : Digraph AppendixBVar where
   Adj u v :=
     match u, v with
     | .M, .X => True
@@ -504,7 +542,7 @@ theorem isAcyclic_appendixBGraph : appendixBGraph.IsAcyclic := by
 - $f_X(M, N_X) = (N_X + 1) \bmod 2$ if $M = 1$ and $N_X$ if $M = 0$,
 - $f_Y(M, X) = X$ if $M = 1$ and $(X + 1) \bmod 2$ if $M = 0$,
 - $N_M, N_X \sim \mathrm{Bern}(q)$ (and $N_Y \sim \delta_0$). -/
-def appendixBSCM (q : ℝ) (hq0 : 0 ≤ q) (hq1 : q ≤ 1) :
+@[expose] def appendixBSCM (q : ℝ) (hq0 : 0 ≤ q) (hq1 : q ≤ 1) :
     StructuralCausalModel AppendixBVar (fun _ ↦ Fin 2) where
   NoiseRange _ := Fin 2
   graph := appendixBGraph
@@ -656,6 +694,30 @@ theorem hasTotalCausalEffect_appendixBSCM {q : ℝ} (hq0 : 0 ≤ q) (hq1 : q ≤
   intro h
   exact hq_half (by linarith)
 
+/-- At $q = 1 / 2$, $\mathrm{Bern}(1 - q) = \mathrm{Bern}(q) = \mathrm{Bern}(1 / 2)$, so $X$ has
+no total causal effect on $Y$ in `appendixBSCM (1 / 2)`. -/
+theorem not_hasTotalCausalEffect_appendixBSCM_half :
+    ¬ (appendixBSCM (1 / 2) (by norm_num) (by norm_num)).HasTotalCausalEffect .X .Y := by
+  rw [StructuralCausalModel.not_hasTotalCausalEffect_iff]
+  intro x
+  fin_cases x
+  · change (appendixBSCM (1 / 2) (by norm_num) (by norm_num)).postInterventionMarginal .X 0 .Y = _
+    rw [postInterventionMarginal_appendixBSCM_X_zero_Y, entailedMarginal_appendixBSCM_Y]
+  · change (appendixBSCM (1 / 2) (by norm_num) (by norm_num)).postInterventionMarginal .X 1 .Y = _
+    rw [postInterventionMarginal_appendixBSCM_X_one_Y, entailedMarginal_appendixBSCM_Y,
+      bernoulliFin2_eq_iff]
+    norm_num
+
+/-- Sharp characterization of total causal effect in `appendixBSCM q`: $X \to Y$ holds if and
+only if $q \ne 1 / 2$. -/
+theorem hasTotalCausalEffect_appendixBSCM_iff {q : ℝ} (hq0 : 0 ≤ q) (hq1 : q ≤ 1) :
+    (appendixBSCM q hq0 hq1).HasTotalCausalEffect .X .Y ↔ q ≠ 1 / 2 := by
+  constructor
+  · intro h hhalf
+    subst hhalf
+    exact not_hasTotalCausalEffect_appendixBSCM_half h
+  · exact hasTotalCausalEffect_appendixBSCM hq0 hq1
+
 /-- For every $q \in [0, 1]$ and every $x \in \mathrm{Fin}\ 2$, the pointwise post-intervention
 entropy $H(Y \mid \mathrm{do}(X = x))$ in `appendixBSCM q hq0 hq1` equals the prior entropy
 $H(Y)$. -/
@@ -721,5 +783,62 @@ theorem exists_hasTotalCausalEffect_and_forall_causalInfoGain_eq_zero :
     hasTotalCausalEffect_appendixBSCM (by norm_num) (by norm_num) (by norm_num),
     causalInfoGain_appendixBSCM_eq_zero (1 / 4) (by norm_num) (by norm_num),
     causalSpecificity_appendixBSCM_eq_zero (1 / 4) (by norm_num) (by norm_num)⟩
+
+/-- At $q = 1 / 2$, $Y \sim \mathrm{Bern}(1 / 2)$ in `appendixBSCM (1 / 2)`, so $H(Y) = 1$. -/
+theorem varEntropy_appendixBSCM_half_Y :
+    (appendixBSCM (1 / 2) (by norm_num) (by norm_num)).varEntropy .Y = 1 := by
+  rw [StructuralCausalModel.varEntropy_def, entailedMarginal_appendixBSCM_Y,
+    shannonEntropyBits_eq_neg_sum_logb, Fin.sum_univ_two]
+  have h0 :
+      ((bernoulliFin2 (1 - 1 / 2 : ℝ) (by norm_num) (by norm_num) 0).toReal) = 1 / 2 := by
+    rw [toReal_bernoulliFin2_zero]
+    norm_num
+  have h1 :
+      ((bernoulliFin2 (1 - 1 / 2 : ℝ) (by norm_num) (by norm_num) 1).toReal) = 1 / 2 := by
+    rw [toReal_bernoulliFin2_one]
+    norm_num
+  rw [h0, h1]
+  have hlog : Real.logb 2 (1 / 2 : ℝ) = -1 := by
+    rw [Real.logb, one_div, Real.log_inv, neg_div,
+      div_self (Real.log_ne_zero_of_pos_of_ne_one (by norm_num) (by norm_num))]
+  rw [hlog]
+  norm_num
+
+/-- Counterexample showing that Corollary 1 fails without $X \ne Y$ (or $H(X) = 0$): taking
+$X = Y$ with $H(X) > 0$ gives $H_c(X \mid \mathrm{do}(X \sim X')) = 0 \ne H(X)$ for every
+intervention protocol $X'$. -/
+theorem exists_forall_not_causalEntropy_swap_eq_varEntropy :
+    ∃ (C : StructuralCausalModel AppendixBVar (fun _ ↦ Fin 2)) (v₁ v₂ : AppendixBVar),
+      ∀ (protocolX protocolY : PMF (Fin 2)),
+        C.causalEntropy v₂ v₁ protocolX ≠ C.varEntropy v₂ ∧
+          C.causalEntropy v₁ v₂ protocolY ≠ C.varEntropy v₁ := by
+  refine ⟨appendixBSCM (1 / 2) (by norm_num) (by norm_num), .Y, .Y, fun pX pY ↦ ?_⟩
+  simp only [StructuralCausalModel.causalEntropy_self, varEntropy_appendixBSCM_half_Y]
+  norm_num
+
+/-- Counterexample showing that Corollary 2 fails without $X \ne Y$ (or $H(X) = 0$): taking
+$X = Y$ with $H(X) > 0$ gives $I_c(X \mid \mathrm{do}(X \sim X')) = H(X) \ne 0$ for every
+intervention protocol $X'$. -/
+theorem exists_forall_causalInfoGain_ne_zero_and_swap_ne_zero :
+    ∃ (C : StructuralCausalModel AppendixBVar (fun _ ↦ Fin 2)) (v₁ v₂ : AppendixBVar),
+      ∀ (protocolX protocolY : PMF (Fin 2)),
+        C.causalInfoGain v₂ v₁ protocolX ≠ 0 ∧
+          C.causalInfoGain v₁ v₂ protocolY ≠ 0 := by
+  refine ⟨appendixBSCM (1 / 2) (by norm_num) (by norm_num), .Y, .Y, fun pX pY ↦ ?_⟩
+  simp only [StructuralCausalModel.causalInfoGain_self, varEntropy_appendixBSCM_half_Y]
+  norm_num
+
+attribute [nolint defsWithUnderscore]
+  StructuralCausalModel.postInterventionEntropy
+  StructuralCausalModel.causalEntropy
+  StructuralCausalModel.causalInfoGain
+  StructuralCausalModel.uniformCausalEntropy
+  StructuralCausalModel.causalSpecificity
+  bernoulliFin2
+  instDecidableEqAppendixBVar
+  instFintypeAppendixBVar
+  appendixBVarEquivFin3
+  appendixBGraph
+  appendixBSCM
 
 end Papers.«arxiv_2309_07703»

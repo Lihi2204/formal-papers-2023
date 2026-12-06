@@ -14,10 +14,10 @@ import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Ring
 
 /-!
-# Erratum Refutation and Two-Sided Shift Repairs for `\label{lem:free-with-coeff-SN}`
+# Erratum Refutation and Two-Sided Shift Repairs for Lemma 2.21
 
 Standard-Lean-axioms refutation of the scalar circularity claim in Lemma
-`\label{lem:free-with-coeff-SN}` (`\eqref{ConditionLinearComb2}`) when the conjugate right-shift
+Lemma 2.21 (Eq. (2.14)) when the conjugate right-shift
 vanishing condition is omitted, together with sharp two-sided shift repairs for both arbitrary
 families and pairs of linear combinations.
 
@@ -28,20 +28,20 @@ families and pairs of linear combinations.
 - `noncircular_of_moments_two_twelve`: fourth-moment obstruction showing that $\phi(s^* s) =
   \phi(s s^*) = 2$ and $\phi((s^* s)^2) = 12 \ne 8$ forbid scalar circularity.
 - `not_lem_free_with_coeff_SN_without_right_shift`: standard-Lean-axioms disproof of
-  `\label{lem:free-with-coeff-SN}` item 2 without right-shift vanishing.
+  Lemma 2.21 item 2 without right-shift vanishing.
 - `isStarFreelyIndependent_linearComb_of_right_shift`,
   `isStarFreelyIndependent_pair_linearComb_of_right_shift`: sharp two-sided shift repairs yielding
   scalar semicircular systems, $*$-freeness, and convergence in $*$-distribution.
 
 ## Source correspondence
 
-Formalizes the scalar circularity and $*$-freeness part of Lemma `\label{lem:free-with-coeff-SN}`
-(`\eqref{ConditionLinearComb2}`) in `arXiv:2307.11439v1`.
+Formalizes the scalar circularity and $*$-freeness part of Lemma 2.21
+(Eq. (2.14)) in `arXiv:2307.11439v1`.
 
 ## Formalization Notes
 
-In `arXiv:2307.11439v1` (`tensor-hyper.tex:482-511`), Lemma `\label{lem:free-with-coeff-SN}`
-requires only the left-shift vanishing condition `\eqref{ConditionLinearComb2}` for
+In `arXiv:2307.11439v1` (`tensor-hyper.tex:482-511`), Lemma 2.21
+requires only the left-shift vanishing condition Eq. (2.14) for
 $\mathcal{E}(s s^*)$, omitting the conjugate right-shift condition $\sum_{\mu_1, \mu_2}
 a(\mu_1, \eta \mu_2) \overline{a(\mu_1, \mu_2)} = 0$ ($\eta \ne 1$) needed for $\mathcal{E}(s^* s)$
 to be scalar.
@@ -401,23 +401,23 @@ theorem witness_k2_erratum_moments
   have hφ4 : S.canonicalState ((star s * s) ^ 2) = 12 := by
     have hpow : (star s * s) ^ 2 = star s * s * star s * s := by rw [sq]; simp only [mul_assoc]
     have h4 := condExp_prod_four_of_isSkCircular
-      (isSkCentered_limitLinearComb (by decide : 1 ≤ 2) hM (fun _ : Unit ↦ 1) (fun _ ↦ a))
-      (isSkCircular_limitLinearComb (by decide : 1 ≤ 2) hM (fun _ : Unit ↦ 1) (fun _ ↦ a))
-      ![((), true), ((), false), ((), true), ((), false)]
-    have hw0 : StarPolynomial.withStar (fun _ : Unit ↦ limitLinearComb 2 1 a)
-        (![((), true), ((), false), ((), true), ((), false)] 0) = star s := by
+      (isSkCentered_limitLinearComb (by decide : 1 ≤ 2) hM (fun _ : Fin 1 ↦ 1) (fun _ ↦ a))
+      (isSkCircular_limitLinearComb (by decide : 1 ≤ 2) hM (fun _ : Fin 1 ↦ 1) (fun _ ↦ a))
+      ![(0, true), (0, false), (0, true), (0, false)]
+    have hw0 : StarPolynomial.withStar (fun _ : Fin 1 ↦ limitLinearComb 2 1 a)
+        (![(0, true), (0, false), (0, true), (0, false)] 0) = star s := by
       rw [Matrix.cons_val_zero, StarPolynomial.withStar_mk_true]
-    have hw1 : StarPolynomial.withStar (fun _ : Unit ↦ limitLinearComb 2 1 a)
-        (![((), true), ((), false), ((), true), ((), false)] 1) = s := by
-      change StarPolynomial.withStar (fun _ : Unit ↦ limitLinearComb 2 1 a) ((), false) = s
+    have hw1 : StarPolynomial.withStar (fun _ : Fin 1 ↦ limitLinearComb 2 1 a)
+        (![(0, true), (0, false), (0, true), (0, false)] 1) = s := by
+      change StarPolynomial.withStar (fun _ : Fin 1 ↦ limitLinearComb 2 1 a) (0, false) = s
       rw [StarPolynomial.withStar_mk_false]
-    have hw2 : StarPolynomial.withStar (fun _ : Unit ↦ limitLinearComb 2 1 a)
-        (![((), true), ((), false), ((), true), ((), false)] 2) = star s := by
-      change StarPolynomial.withStar (fun _ : Unit ↦ limitLinearComb 2 1 a) ((), true) = star s
+    have hw2 : StarPolynomial.withStar (fun _ : Fin 1 ↦ limitLinearComb 2 1 a)
+        (![(0, true), (0, false), (0, true), (0, false)] 2) = star s := by
+      change StarPolynomial.withStar (fun _ : Fin 1 ↦ limitLinearComb 2 1 a) (0, true) = star s
       rw [StarPolynomial.withStar_mk_true]
-    have hw3 : StarPolynomial.withStar (fun _ : Unit ↦ limitLinearComb 2 1 a)
-        (![((), true), ((), false), ((), true), ((), false)] 3) = s := by
-      change StarPolynomial.withStar (fun _ : Unit ↦ limitLinearComb 2 1 a) ((), false) = s
+    have hw3 : StarPolynomial.withStar (fun _ : Fin 1 ↦ limitLinearComb 2 1 a)
+        (![(0, true), (0, false), (0, true), (0, false)] 3) = s := by
+      change StarPolynomial.withStar (fun _ : Fin 1 ↦ limitLinearComb 2 1 a) (0, false) = s
       rw [StarPolynomial.withStar_mk_false]
     dsimp only at h4
     rw [hw0, hw1, hw2, hw3] at h4
@@ -490,10 +490,10 @@ theorem noncircular_of_moments_two_twelve {A ι : Type*} [Ring A] [Algebra ℂ A
     rw [hx] at hm4
     norm_num at hm4
 
-/-- Source erratum disproof for `\label{lem:free-with-coeff-SN}` (standard Lean axioms only):
+/-- Source erratum disproof for Lemma 2.21 (standard Lean axioms only):
 when $k = 2$, $\sigma = 1$, $(c, c') = (1, 0)$, choosing $a(\eta_1, \eta_2) = \delta_{\eta_1, 1}$
 and $a'(\eta_1, \eta_2) = \delta_{\eta_1, 1} (-1)^{\mathbf{1}_{\eta_2 \ne 1}}$ satisfies both
-`\eqref{ConditionLinearComb}` and `\eqref{ConditionLinearComb2}` and gives
+Eq. (2.13) and Eq. (2.14) and gives
 $\mathfrak{S}_2$-free limits `s, s'`, yet $\mathcal{E}(s^* s)$ is non-scalar,
 $\phi((s^* s)^2) = 12 \ne 8 = 2\phi(s^* s)^2$, and neither `(s, s')` nor any scalar multiple
 `q • s` is scalar circular. -/
@@ -621,7 +621,7 @@ private lemma condExp_withStar_limitLinearComb_of_two_sided_shift
     simpa using condExp_limitLinearComb_off_diag_eq_zero hk hM hc' σ
       (a i) (a j) (hoff hij) ε₁ ε₂ 1
 
-/-- Sharp repair of `\label{lem:free-with-coeff-SN}` (general $I$-indexed family): adding both
+/-- Sharp repair of Lemma 2.21 (general $I$-indexed family): adding both
 left-shift and right-shift diagonal vanishing yields a scalar semicircular system, $*$-freeness, and
 convergence in $*$-distribution. -/
 theorem isStarFreelyIndependent_linearComb_of_right_shift
@@ -665,7 +665,7 @@ theorem isStarFreelyIndependent_linearComb_of_right_shift
         ite_eq_right_iff.mpr fun h ↦ absurd h.1 hj,
       zero_smul, map_zero]
 
-/-- Sharp pair repair of `\label{lem:free-with-coeff-SN}`: adding the conjugate right-shift
+/-- Sharp pair repair of Lemma 2.21: adding the conjugate right-shift
 vanishing condition on `a` and `a'` gives scalar semicircular covariance, $*$-freeness, and
 convergence in $*$-distribution. -/
 theorem isStarFreelyIndependent_pair_linearComb_of_right_shift

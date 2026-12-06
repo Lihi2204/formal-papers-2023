@@ -35,19 +35,19 @@ type and any Chevalley-system sign choice under standard Lean axioms.
 
 ## Main declarations
 
-* `Papers.«arxiv-2312.03439».posRootsSubtype`, `negRootsSubtype`, `posToNegSubtype`,
+* `Papers.arxiv_2312_03439.posRootsSubtype`, `negRootsSubtype`, `posToNegSubtype`,
   `posRootDigraph`, `negRootDigraph`, `posAdjMatrix`, `negAdjMatrix`, `posWeightMatrix`, and
   `negWeightMatrix`: the directed graphs $G(\Phi^\pm, \Delta)$ and matrices $T_\pm(\Delta)$ and
   $N_\pm(\Delta)$.
-* `Papers.«arxiv-2312.03439».card_properRootDecompositions_pos_eq_pow_posAdjMatrix`,
+* `Papers.arxiv_2312_03439.card_properRootDecompositions_pos_eq_pow_posAdjMatrix`,
   `card_properRootDecompositions_neg_eq_pow_negAdjMatrix`,
   `card_rootDecompositions_pos_eq_pow_posAdjMatrix`, and
   `card_rootDecompositions_neg_eq_pow_negAdjMatrix`: Theorem 3 matrix-power formulas for the number
   of $s$-decompositions via $(T_\pm(\Delta))^k$.
-* `Papers.«arxiv-2312.03439».numberK_pos_eq_pow_posWeightMatrix` and
+* `Papers.arxiv_2312_03439.numberK_pos_eq_pow_posWeightMatrix` and
   `numberK_neg_eq_pow_negWeightMatrix`: Theorem 4 matrix-power formulas for $K_{r,s}^\Delta$ via
   $(N_\pm(\Delta))^k$.
-* `Papers.«arxiv-2312.03439».numberK_mul_length_eq`, `numberK_pos_eq_neg_swap_of_length`,
+* `Papers.arxiv_2312_03439.numberK_mul_length_eq`, `numberK_pos_eq_neg_swap_of_length`,
   `numberK_pos_eq_neg_swap_invariantForm`, and `numberK_pos_eq_neg_swap`: Theorem 5 root-length
   duality
   $K_{r,s}^\Delta = (-1)^{\mathrm{ht}(r) - \mathrm{ht}(s)} \frac{(r,r)}{(s,s)} K_{-s,-r}^\Delta$.
@@ -58,6 +58,14 @@ type and any Chevalley-system sign choice under standard Lean axioms.
   $N_\pm(\Delta)$, and Theorems 3 and 4.
 * §3.2 (lines 5845–5851): Theorem 5 relating $K_{r,s}^\Delta$ for $r, s \in \Phi^+$ to
   $K_{-s,-r}^\Delta$.
+
+## Formalization Notes
+
+* In §3.1 Theorems 3 and 4 (lines 5619–5626), the natural-number matrix-power formulations
+  (`^ ((scBase t ht).height r.1 - (scBase t ht).height s.1).toNat`) make the implicitly required
+  ordering `(scBase t ht).height s.1 ≤ (scBase t ht).height r.1` explicit; the sum-of-powers
+  versions (`card_properRootDecompositions_neg_eq_sum_pow`, `numberK_pos_eq_sum_pow`,
+  `numberK_neg_eq_sum_pow`) require no height-ordering hypothesis.
 -/
 
 public section

@@ -1,9 +1,9 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Nicolas L. Guidotti, Juan Acebrón, José
+   Adapted (AI-generated Lean 4 formalization) from: Nicolas L. Guidotti, Juan A. Acebrón, José
    Monteiro, "A Stochastic Method for Solving Time-Fractional Differential Equations",
-   arXiv:2303.15458, https://arxiv.org/abs/2303.15458, DOI:
+   arXiv:2303.15458v6, https://arxiv.org/abs/2303.15458, DOI:
    https://doi.org/10.1016/j.camwa.2024.02.020. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,7 +25,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Foundations and Matrix Decomposition for Time-Fractional Differential Equations
 
 Formalizes the mathematical setup of Sections 1, 2, and 3.1 of Guidotti, Acebrón, and Monteiro,
-*A Stochastic Method for Solving Time-Fractional Differential Equations* (`arXiv:2303.15458`):
+*A Stochastic Method for Solving Time-Fractional Differential Equations* (`arXiv:2303.15458v6`):
 
 1. **Linear time-fractional rate systems and Mittag-Leffler matrix action**: the vector action
    $\vec{y}(t) = E_\alpha(\mat{A} t^\alpha)\vec{y}_0$ and two-parameter action
@@ -44,7 +44,7 @@ Formalizes the mathematical setup of Sections 1, 2, and 3.1 of Guidotti, Acebró
    $\mat{M} = \mat{D} \mat{R} (\mat{G} * \mat{Q})$ and
    $\mat{R} (\mat{G} * \mat{Q}) = \mat{D}^{-1} \mat{M}$.
 3. **Mittag-Leffler waiting-time density, survival probability, and Laplace transforms**
-   (`sections/method.tex:48-55, 102-104`): the sojourn-time density
+   (`sections/method.tex:48-55, 115-118`): the sojourn-time density
    $f_i(s) = -d_i s^{\alpha - 1} E_{\alpha,\alpha}(d_i s^\alpha)$, survival function
    $\mathbb{P}(t_i > t) = E_\alpha(d_i t^\alpha)$, fundamental-theorem-of-calculus integral
    identities $\int_0^t f_i(s)\,ds = 1 - E_\alpha(d_i t^\alpha)$ and
@@ -94,14 +94,14 @@ Formalizes the mathematical setup of Sections 1, 2, and 3.1 of Guidotti, Acebró
   `posWeightMatrix`, `sum_transitionMatrix_row`,
   `offDiagPart_eq_diagPart_mul_literalWeight_mul_hadamard`,
   `literalWeight_mul_hadamard_eq_inv_diagPart_mul_offDiagPart`.
-- `sections/method.tex:48-55, 102-104`: `mlDensity`, `mlSurvival`,
+- `sections/method.tex:48-55, 115-118`: `mlDensity`, `mlSurvival`,
   `hasDerivAt_mlSurvival`, `integral_mlDensity_Ioc`, `integral_mlDensity_Ioi`,
   `tendsto_integral_mlDensity_Ioi_zero`, `realLaplaceTransform_rpow_mittagLeffler_inv`,
   `realLaplaceTransform_mlSurvival`, `realLaplaceTransform_mlDensity`.
 
 ## Formalization Notes
 
-- Display equation (2) (`\label{caputo_def}`, `sections/background.tex:12`) writes the Caputo
+- Eq. (2) (`sections/background.tex:12`) writes the Caputo
   fractional derivative as $\int_0^t f^{(n)}(\tau) / (t - \tau)^{\alpha + 1 - n} \, d\tau$, omitting
   the normalization factor $1 / \Gamma(n - \alpha)$ required for the Mittag-Leffler function in
   equations (3)–(5) to solve $^C D_t^\alpha y(t) = -\lambda y(t)$. We formalize both the standard
@@ -127,7 +127,7 @@ section MatrixAction
 variable [Fintype n] [DecidableEq n]
 
 /-- Solution vector $\vec{y}(t) = E_\alpha(\mat{A} t^\alpha) \vec{y}_0$ to the $n$-dimensional
-linear fractional rate system (`\label{eq:n-dim-sol}`, `sections/introduction.tex:12`). -/
+linear fractional rate system (Eq. (1), `sections/introduction.tex:12-14`). -/
 noncomputable def fractionalRateSolution (α : ℝ) (A : Matrix n n ℝ) (y₀ : n → ℝ) (t : ℝ) :
     n → ℝ :=
   (NormedSpace.mittagLefflerOne α (t ^ α • A)).mulVec y₀
@@ -223,23 +223,6 @@ theorem caputoDeriv_scalarRateSolution {α lam y₀ t : ℝ} (hα0 : 0 < α) (h�
       fun s : ℝ ↦ y₀ * Real.mittagLefflerOne α (-lam * s ^ α) :=
     funext fun s ↦ scalarRateSolution_def α lam y₀ s
   rw [hfun, MeasureTheory.caputoDeriv_def, MeasureTheory.riemannLiouvilleIntegral_def]
-  have hderiv : ∀ τ : ℝ, deriv (fun s : ℝ ↦ y₀ * Real.mittagLefflerOne α (-lam * s ^ α)) τ =
-      y₀ * deriv (fun s : ℝ ↦ Real.mittagLefflerOne α (-lam * s ^ α)) τ := by
-    intro τ
-    by_cases hdiff : DifferentiableAt ℝ (fun s : ℝ ↦ Real.mittagLefflerOne α (-lam * s ^ α)) τ
-    · exact deriv_const_mul y₀ hdiff
-    · by_cases hy : y₀ = 0
-      · subst hy; simp
-      · have hnd : ¬DifferentiableAt ℝ
-            (fun s : ℝ ↦ y₀ * Real.mittagLefflerOne α (-lam * s ^ α)) τ := by
-          intro h
-          apply hdiff
-          have hinv := h.const_mul y₀⁻¹
-          convert hinv using 1
-          ext s
-          simp [hy]
-        rw [deriv_zero_of_not_differentiableAt hnd, deriv_zero_of_not_differentiableAt hdiff,
-          mul_zero]
   have hint :
       (∫ τ in Ioo 0 t,
         ((t - τ) ^ (1 - α - 1) / Real.Gamma (1 - α)) •
@@ -248,8 +231,14 @@ theorem caputoDeriv_scalarRateSolution {α lam y₀ t : ℝ} (hα0 : 0 < α) (h�
         (fun s : ℝ ↦ Real.mittagLefflerOne α (-lam * s ^ α)) t := by
     rw [MeasureTheory.caputoDeriv_def, MeasureTheory.riemannLiouvilleIntegral_def,
       ← MeasureTheory.integral_const_mul]
-    refine MeasureTheory.integral_congr_ae (ae_of_all _ fun τ ↦ ?_)
-    simp only [smul_eq_mul, hderiv]
+    refine MeasureTheory.setIntegral_congr_fun measurableSet_Ioo fun τ hτ ↦ ?_
+    have hdiff_pow : DifferentiableAt ℝ (fun s : ℝ ↦ -lam * s ^ α) τ :=
+      (Real.differentiableAt_rpow_const_of_ne α (mem_Ioo.mp hτ).1.ne').const_mul (-lam)
+    have hdiff_ml : DifferentiableAt ℝ (Real.mittagLefflerOne α) (-lam * τ ^ α) :=
+      (Real.hasDerivAt_mittagLeffler hα0 1 (-lam * τ ^ α)).differentiableAt
+    have hdiff : DifferentiableAt ℝ (fun s : ℝ ↦ Real.mittagLefflerOne α (-lam * s ^ α)) τ :=
+      hdiff_ml.comp τ hdiff_pow
+    simp only [smul_eq_mul, deriv_const_mul _ hdiff]
     ring
   rw [hint, MeasureTheory.caputoDeriv_mittagLefflerOne_mul_rpow hα0 hα1 (-lam) ht,
     sub_self, Real.rpow_zero, mul_one, add_sub_cancel_left, ← Real.mittagLefflerOne_def]
@@ -258,7 +247,7 @@ theorem caputoDeriv_scalarRateSolution {α lam y₀ t : ℝ} (hα0 : 0 < α) (h�
 /-- Laplace transform of the scalar fractional rate solution $y(t) = y_0 E_\alpha(-\lambda
 t^\alpha)$, yielding $\hat{y}(s) = y_0 \frac{s^{\alpha - 1}}{s^\alpha + \lambda}$ and satisfying the
 Caputo fractional rate relation $s^\alpha \hat{y}(s) - s^{\alpha - 1} y_0 = -\lambda \hat{y}(s)$
-(`sections/background.tex:19-28`, `sections/method.tex:103`). -/
+(`sections/background.tex:19-28`, Eq. (28) at `sections/method.tex:116-118`). -/
 theorem realLaplaceTransform_scalarRateSolution {α lam y₀ s : ℝ} (hα : 0 < α) (hs : 0 < s)
     (hlam : |lam| < s ^ α) :
     realLaplaceTransform (scalarRateSolution α lam y₀) s =
@@ -275,7 +264,7 @@ theorem realLaplaceTransform_scalarRateSolution {α lam y₀ s : ℝ} (hα : 0 <
   rw [hdef, hL, sub_neg_eq_add]
 
 /-- The unnormalized integral $\int_0^t \frac{f^{(n)}(\tau)}{(t - \tau)^{\alpha + 1 - n}} \, d\tau$
-written in display equation (2) (`\label{caputo_def}`, `sections/background.tex:12`), which omits
+written in Eq. (2) (`sections/background.tex:12`), which omits
 the standard factor $1 / \Gamma(n - \alpha)$. -/
 noncomputable def unnormalizedCaputoIntegral (m : ℕ) (α : ℝ) (f : ℝ → ℝ) (t : ℝ) : ℝ :=
   ∫ τ in Ioo 0 t, (t - τ) ^ ((m : ℝ) - α - 1) * iteratedDeriv m f τ
@@ -300,10 +289,9 @@ theorem unnormalizedCaputoIntegral_eq_gamma_mul_caputoDerivOrder (m : ℕ) {α :
   simp only [smul_eq_mul]
   rw [← mul_assoc, mul_div_cancel₀ _ hG]
 
-/-- Discrepancy witness for display equation (2) (`\label{caputo_def}`,
-`sections/background.tex:12`): for $n = 1$, $\alpha = 1/2$, $f(t) = t$, and $t = 1$, the
-unnormalized integral in (2) equals $2$, whereas the standard Caputo derivative equals
-$2 / \sqrt{\pi} \ne 2$. -/
+/-- Discrepancy witness for Eq. (2) (`sections/background.tex:12`): for $n = 1$, $\alpha = 1/2$,
+$f(t) = t$, and $t = 1$, the unnormalized integral in Eq. (2) equals $2$, whereas the standard
+Caputo derivative equals $2 / \sqrt{\pi} \ne 2$. -/
 theorem unnormalizedCaputoIntegral_ne_caputoDerivOrder_half :
     unnormalizedCaputoIntegral 1 (1 / 2) (id : ℝ → ℝ) 1 ≠
       MeasureTheory.caputoDerivOrder 1 (1 / 2) 0 (id : ℝ → ℝ) 1 := by
@@ -461,7 +449,7 @@ lemma hasNonzeroOffDiag_iff (A : Matrix n n ℝ) :
   rfl
 
 /-- Embedded Markov chain transition matrix $\mat{Q}$ with entries $q_{ii} = 0$ and
-$q_{ij} = |m_{ij}| / \sum_{k=1}^n |m_{ik}|$ for $i \ne j$ (`\label{def.Q}`,
+$q_{ij} = |m_{ij}| / \sum_{k=1}^n |m_{ik}|$ for $i \ne j$ (Eq. (7),
 `sections/method.tex:11-17`). -/
 noncomputable def transitionMatrix (A : Matrix n n ℝ) : Matrix n n ℝ :=
   Matrix.of fun i j ↦ if i = j then 0 else |offDiagPart A i j| / offDiagRowSum A i
@@ -506,8 +494,8 @@ theorem sum_transitionMatrix_row {A : Matrix n n ℝ} (hM : HasNonzeroOffDiag A)
   simp_rw [transitionMatrix_eq_abs_offDiagPart_div, ← Finset.sum_div]
   exact div_self (hM i).ne'
 
-/-- Literal diagonal weight vector $r_i = (\sum_{j=1}^n |m_{ij}|) / d_i$ from display equation (8)
-(`\label{def.R}`, `sections/method.tex:20-25`). Note that when $d_i < 0$ and
+/-- Literal diagonal weight vector $r_i = (\sum_{j=1}^n |m_{ij}|) / d_i$ from Eq. (8)
+(`sections/method.tex:19-24`). Note that when $d_i < 0$ and
 $\sum_j |m_{ij}| > 0$, we have $r_i < 0$. -/
 noncomputable def literalWeightVec (A : Matrix n n ℝ) (i : n) : ℝ :=
   offDiagRowSum A i / A i i
@@ -521,8 +509,8 @@ lemma literalWeightVec_apply (A : Matrix n n ℝ) (i : n) :
     literalWeightVec A i = offDiagRowSum A i / A i i := by
   rfl
 
-/-- Literal diagonal weight matrix $\mat{R} = \mathrm{diag}(r_1, \dots, r_n)$ from display
-equation (8) (`\label{def.R}`, `sections/method.tex:20-25`). -/
+/-- Literal diagonal weight matrix $\mat{R} = \mathrm{diag}(r_1, \dots, r_n)$ from Eq. (8)
+(`sections/method.tex:19-24`). -/
 noncomputable def literalWeightMatrix (A : Matrix n n ℝ) : Matrix n n ℝ :=
   Matrix.diagonal (literalWeightVec A)
 
@@ -533,7 +521,7 @@ lemma literalWeightMatrix_def (A : Matrix n n ℝ) :
 /-- Positive-rate weight vector $r_i^+ = (\sum_{j=1}^n |m_{ij}|) / |d_i| = -r_i$ (for $d_i < 0$),
 which repairs the sign of $d_i$ in equation (8) so that the jump weight cancels
 the positive waiting-time density $f_i(s) = |d_i| s^{\alpha - 1} E_{\alpha,\alpha}(d_i s^\alpha)$
-(`sections/method.tex:22, 48, 79`, `sections/results.tex:97`). -/
+(`sections/method.tex:22, 48, 79`, `sections/results.tex:99`). -/
 noncomputable def posWeightVec (A : Matrix n n ℝ) (i : n) : ℝ :=
   offDiagRowSum A i / |A i i|
 
@@ -745,7 +733,7 @@ theorem tendsto_integral_mlDensity_Ioi_zero {α d : ℝ} (hα : 0 < α)
   exact (integral_mlDensity_Ioi hα ht hnonneg htend).symm
 
 /-- Laplace transform formula $\mathscr{L}\{t^{\beta - 1} E_{\alpha,\beta}(c t^\alpha)\}(s) =
-s^{-\beta} (1 - c s^{-\alpha})^{-1}$ (`\label{Laplace_MLF}`, `sections/method.tex:103`). -/
+s^{-\beta} (1 - c s^{-\alpha})^{-1}$ (Eq. (28), `sections/method.tex:116-118`). -/
 theorem realLaplaceTransform_rpow_mittagLeffler_inv {α β c s : ℝ} (hα : 0 < α) (hβ : 0 < β)
     (hs : 0 < s) (hc : |c| < s ^ α) :
     realLaplaceTransform (fun t ↦ t ^ (β - 1) * Real.mittagLeffler α β (c * t ^ α)) s =
@@ -758,7 +746,7 @@ theorem realLaplaceTransform_rpow_mittagLeffler_inv {α β c s : ℝ} (hα : 0 <
 
 /-- Laplace transform of the Mittag-Leffler survival function $\mathscr{L}\{E_\alpha(d
 t^\alpha)\}(s) = \frac{s^{-1}}{1 - d s^{-\alpha}} = \frac{s^{\alpha - 1}}{s^\alpha - d}$
-(`sections/method.tex:103-107`). -/
+(`sections/method.tex:116-122`). -/
 theorem realLaplaceTransform_mlSurvival {α d s : ℝ} (hα : 0 < α) (hs : 0 < s)
     (hd : |d| < s ^ α) :
     realLaplaceTransform (mlSurvival α d) s = s⁻¹ / (1 - d * s ^ (-α)) := by
@@ -772,7 +760,7 @@ theorem realLaplaceTransform_mlSurvival {α d s : ℝ} (hα : 0 < α) (hs : 0 < 
 
 /-- Laplace transform of the Mittag-Leffler waiting-time density $\mathscr{L}\{f_i\}(s) =
 \frac{-d s^{-\alpha}}{1 - d s^{-\alpha}} = \frac{-d}{s^\alpha - d}$
-(`sections/method.tex:48, 103-107`). -/
+(`sections/method.tex:48, 116-122`). -/
 theorem realLaplaceTransform_mlDensity {α d s : ℝ} (hα : 0 < α) (hs : 0 < s)
     (hd : |d| < s ^ α) :
     realLaplaceTransform (mlDensity α d) s = (-d * s ^ (-α)) / (1 - d * s ^ (-α)) := by

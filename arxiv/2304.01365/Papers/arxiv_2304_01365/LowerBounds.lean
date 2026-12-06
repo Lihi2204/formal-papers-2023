@@ -67,7 +67,7 @@ Semiquantitative Group Testing"* (`arXiv:2304.01365v1`), under standard Lean axi
   `theorem_LB_variable`, `minMeasBounded_ge_max`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2304_01365
 
@@ -188,7 +188,7 @@ def fixedWindowMatrix (n w : ℕ) : Fin n → Fin n → ℕ :=
 
 @[simp]
 theorem fixedWindowMatrix_apply (n w : ℕ) (r k : Fin n) :
-    fixedWindowMatrix n w r k = if r.1 ≤ k.1 ∧ k.1 < r.1 + w then 1 else 0 :=
+    fixedWindowMatrix n w r k = if r.1 ≤ k.1 ∧ k.1 < r.1 + w then 1 else 0 := by
   rfl
 
 theorem isBinaryMatrix_fixedWindowMatrix (n w : ℕ) :
@@ -297,7 +297,7 @@ def idMatrix (n : ℕ) : Fin n → Fin n → ℕ :=
 
 @[simp]
 theorem idMatrix_apply (n : ℕ) (r k : Fin n) :
-    idMatrix n r k = if r = k then 1 else 0 :=
+    idMatrix n r k = if r = k then 1 else 0 := by
   rfl
 
 theorem isBinaryMatrix_idMatrix (n : ℕ) : IsBinaryMatrix (idMatrix n) := by
@@ -792,7 +792,7 @@ def benchmarkThresholds16 : Thresholds 3 16 where
 
 @[simp]
 theorem benchmarkThresholds16_η (i : Fin 3) :
-    benchmarkThresholds16.η i = if i.1 = 0 then 1 else if i.1 = 1 then 2 else 4 :=
+    benchmarkThresholds16.η i = if i.1 = 0 then 1 else if i.1 = 1 then 2 else 4 := by
   rfl
 
 /-- Concrete non-vacuity verification of the fixed-length and bounded-length lower bounds on
@@ -827,5 +827,7 @@ theorem benchmark_lowerBounds_16_6 :
     simp only [benchmarkThresholds16_η]
     decide
   omega
+
+attribute [nolint defsWithUnderscore] fixedWindowMatrix idMatrix benchmarkThresholds16
 
 end Papers.arxiv_2304_01365

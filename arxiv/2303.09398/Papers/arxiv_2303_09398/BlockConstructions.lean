@@ -84,7 +84,8 @@ theorem isCycleMatrix_unionAut {k₁ k₂ : ℕ} (M₁ : CycleMatrix k₁) (M₂
 
 /-- Coupled $2 \times 2$ block union $X_1 \cup_{\alpha_1, \alpha_2} X_2$ of two cycle matrices
 `M₁` and `M₂` along automorphisms `α₁` and `α₂`. -/
-@[expose] def unionAut {k₁ k₂ : ℕ} (M₁ : CycleMatrix k₁) (M₂ : CycleMatrix k₂)
+@[expose, nolint defsWithUnderscore]
+def unionAut {k₁ k₂ : ℕ} (M₁ : CycleMatrix k₁) (M₂ : CycleMatrix k₂)
     (α₁ : Equiv.Perm (Fin k₁)) (α₂ : Equiv.Perm (Fin k₂))
     (hα₁ : M₁.IsAutPerm α₁) (hα₂ : M₂.IsAutPerm α₂) : CycleMatrix (k₁ + k₂) where
   toMatrix := blockMatrix2x2 M₁.toMatrix M₂.toMatrix (fun _ ↦ α₁) (fun _ ↦ α₂)
@@ -139,14 +140,15 @@ theorem isAutPerm_unionAut_sumComm {k : ℕ} (M : CycleMatrix k)
     rw [Equiv.permCongr_apply, finSumFinEquiv_symm_apply_natAdd]; simp
   refine Fin.addCases (fun i₁ ↦ ?_) (fun i₂ ↦ ?_) i <;>
     refine Fin.addCases (fun j₁ ↦ ?_) (fun j₂ ↦ ?_) j
-  · rw [unionAut_castAdd_castAdd, hcast, hcast, hcast, unionAut_natAdd_natAdd]
+  · rw [unionAut_castAdd_castAdd M M α α hα hα, hcast, hcast, hcast, unionAut_natAdd_natAdd]
   · rw [unionAut_castAdd_natAdd, hnat, hcast, hnat, unionAut_natAdd_castAdd]
   · rw [unionAut_natAdd_castAdd, hcast, hnat, hcast, unionAut_castAdd_natAdd]
   · rw [unionAut_natAdd_natAdd, hnat, hnat, hnat, unionAut_castAdd_castAdd]
 
 /-- Concrete $5 \times 5$ coupled union built from trivial cycle matrices of sizes $2$ and $3$
 with automorphisms $\alpha_1 = (0\,1)$ and $\alpha_2 = (0\,1\,2)$. -/
-@[expose] def exampleFiveUnionAut : CycleMatrix 5 :=
+@[expose, nolint defsWithUnderscore]
+def exampleFiveUnionAut : CycleMatrix 5 :=
   (trivial 2).unionAut (trivial 3) (Equiv.swap 0 1) (Equiv.addRight (1 : Fin 3))
     (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
 
@@ -178,7 +180,8 @@ inductive TelescopedUnion : ∀ {l : ℕ} (k : Fin (l + 1) → ℕ),
         (prevMat.unionAut (M (Fin.last (l + 1))) prevAut stepAut hprev hstep)
 
 /-- Canonical partial sum `∑ i, k i` associated to an inductive `TelescopedUnion`. -/
-@[expose] def TelescopedUnion.totalSize : ∀ {l : ℕ}, (Fin (l + 1) → ℕ) → ℕ
+@[expose, nolint defsWithUnderscore]
+def TelescopedUnion.totalSize : ∀ {l : ℕ}, (Fin (l + 1) → ℕ) → ℕ
   | 0, k => k 0
   | l + 1, k => TelescopedUnion.totalSize (fun i : Fin (l + 1) ↦ k i.castSucc) +
       k (Fin.last (l + 1))
@@ -199,14 +202,16 @@ theorem TelescopedUnion.size_eq_totalSize :
       congrArg (· + _) (TelescopedUnion.size_eq_totalSize prev)
 
 /-- Every `TelescopedUnion` yields a cycle matrix on `Fin (TelescopedUnion.totalSize k)`. -/
-@[expose] def TelescopedUnion.toCycleMatrix
+@[expose, nolint defsWithUnderscore]
+def TelescopedUnion.toCycleMatrix
     {l : ℕ} {k : Fin (l + 1) → ℕ} {M : ∀ i, CycleMatrix (k i)}
     {n : ℕ} {res : CycleMatrix n} (t : TelescopedUnion k M n res) :
     CycleMatrix (TelescopedUnion.totalSize k) := (TelescopedUnion.size_eq_totalSize t) ▸ res
 
 /-- Nontrivial $3$-step ($l = 2$, $2 + 2 + 2 = 6$) instantiation of `TelescopedUnion` built from
 trivial $2 \times 2$ cycle matrices with non-identity automorphisms at every step. -/
-@[expose] def exampleTelescopedUnionThree :
+@[expose, nolint defsWithUnderscore]
+def exampleTelescopedUnionThree :
     Σ n : ℕ, Σ res : CycleMatrix n,
       TelescopedUnion (fun _ : Fin 3 ↦ 2) (fun _ ↦ trivial 2) n res :=
   let t0 : TelescopedUnion (fun _ : Fin 1 ↦ 2) (fun _ ↦ trivial 2) 2 (trivial 2) :=
@@ -227,7 +232,8 @@ end UnionAutAndTelescope
 section ThetaBlockConstructions
 
 /-- Canonical equivalence `(Σ μ : Fin k, Fin (m μ)) ≃ Fin (∑ μ, m μ)`. -/
-@[expose] def sigmaFinEquivSum :
+@[expose, nolint defsWithUnderscore]
+def sigmaFinEquivSum :
     ∀ {k : ℕ} (m : Fin k → ℕ), (Σ μ : Fin k, Fin (m μ)) ≃ Fin (∑ μ, m μ) :=
   fun _ ↦ finSigmaFinEquiv
 
@@ -243,7 +249,8 @@ lemma sigmaFinEquivSum_def {k : ℕ} (m : Fin k → ℕ) :
 /-- Sigma-carrier operation coupling `k` cycle matrices `M μ : CycleMatrix (m μ)` along a map
 `Θ : Fin k → Fin k` and automorphisms `α μ` of `M μ`: on diagonal block `(μ, μ)` it applies
 `M μ`; on off-diagonal block `(μ, ν)` it applies `α ν` if `Θ μ = ν` and `id` otherwise. -/
-@[expose] def thetaSigmaOp {k : ℕ} {m : Fin k → ℕ} (M : ∀ μ : Fin k, CycleMatrix (m μ))
+@[expose, nolint defsWithUnderscore]
+def thetaSigmaOp {k : ℕ} {m : Fin k → ℕ} (M : ∀ μ : Fin k, CycleMatrix (m μ))
     (α : ∀ μ : Fin k, Equiv.Perm (Fin (m μ))) (Θ : Fin k → Fin k)
     (x y : Σ μ : Fin k, Fin (m μ)) : Σ μ : Fin k, Fin (m μ) :=
   ⟨y.1, if h : x.1 = y.1 then M y.1 (h ▸ x.2) y.2 else if Θ x.1 = y.1 then α y.1 y.2 else y.2⟩
@@ -333,7 +340,8 @@ theorem isNondegenerateCycleSetMul_thetaSigmaOp {k : ℕ} {m : Fin k → ℕ}
 
 /-- General $k \times k$ $\Theta$-coupled block cycle matrix on `Fin (∑ μ, m μ)` constructed from
 cycle matrices `M μ : CycleMatrix (m μ)`, automorphisms `α μ`, and `Θ : Fin k → Fin k`. -/
-@[expose] def thetaBlockCycleMatrix {k : ℕ} {m : Fin k → ℕ} (M : ∀ μ : Fin k, CycleMatrix (m μ))
+@[expose, nolint defsWithUnderscore]
+def thetaBlockCycleMatrix {k : ℕ} {m : Fin k → ℕ} (M : ∀ μ : Fin k, CycleMatrix (m μ))
     (α : ∀ μ : Fin k, Equiv.Perm (Fin (m μ))) (hα : ∀ μ : Fin k, (M μ).IsAutPerm (α μ))
     (Θ : Fin k → Fin k) : CycleMatrix (∑ μ, m μ) where
   toMatrix := Matrix.of fun i j ↦
@@ -384,7 +392,8 @@ theorem thetaBlockCycleMatrix_offDiagBlock {k : ℕ} {m : Fin k → ℕ}
 
 /-- General $k \times k$ $\Theta$-coupled block cycle matrix on `Fin (∑ μ, m μ)` for a permutation
 `Θ : Equiv.Perm (Fin k)`. -/
-@[expose] def thetaPermBlockCycleMatrix {k : ℕ} {m : Fin k → ℕ}
+@[expose, nolint defsWithUnderscore]
+def thetaPermBlockCycleMatrix {k : ℕ} {m : Fin k → ℕ}
     (M : ∀ μ : Fin k, CycleMatrix (m μ)) (α : ∀ μ : Fin k, Equiv.Perm (Fin (m μ)))
     (hα : ∀ μ : Fin k, (M μ).IsAutPerm (α μ)) (Θ : Equiv.Perm (Fin k)) :
     CycleMatrix (∑ μ, m μ) :=
@@ -417,16 +426,19 @@ theorem thetaPermBlockCycleMatrix_offDiagBlock {k : ℕ} {m : Fin k → ℕ}
   thetaBlockCycleMatrix_offDiagBlock M α hα Θ hne i j
 
 /-- Block sizes `![k₁, k₂, k₃]` for $3 \times 3$ block constructions. -/
-@[expose] def threeBlockSizes (k₁ k₂ k₃ : ℕ) : Fin 3 → ℕ := ![k₁, k₂, k₃]
+@[expose, nolint defsWithUnderscore]
+def threeBlockSizes (k₁ k₂ k₃ : ℕ) : Fin 3 → ℕ := ![k₁, k₂, k₃]
 lemma threeBlockSizes_def (k₁ k₂ k₃ : ℕ) : threeBlockSizes k₁ k₂ k₃ = ![k₁, k₂, k₃] := rfl
 
 /-- Family of three cycle matrices indexed by `Fin 3`. -/
-@[expose] def threeBlockMatrices {k₁ k₂ k₃ : ℕ} (M₁ : CycleMatrix k₁) (M₂ : CycleMatrix k₂)
+@[expose, nolint defsWithUnderscore]
+def threeBlockMatrices {k₁ k₂ k₃ : ℕ} (M₁ : CycleMatrix k₁) (M₂ : CycleMatrix k₂)
     (M₃ : CycleMatrix k₃) : ∀ μ : Fin 3, CycleMatrix (threeBlockSizes k₁ k₂ k₃ μ)
   | ⟨0, _⟩ => M₁ | ⟨1, _⟩ => M₂ | ⟨2, _⟩ => M₃
 
 /-- Family of three block permutations indexed by `Fin 3`. -/
-@[expose] def threeBlockPerms {k₁ k₂ k₃ : ℕ} (α₁ : Equiv.Perm (Fin k₁)) (α₂ : Equiv.Perm (Fin k₂))
+@[expose, nolint defsWithUnderscore]
+def threeBlockPerms {k₁ k₂ k₃ : ℕ} (α₁ : Equiv.Perm (Fin k₁)) (α₂ : Equiv.Perm (Fin k₂))
     (α₃ : Equiv.Perm (Fin k₃)) : ∀ μ : Fin 3, Equiv.Perm (Fin (threeBlockSizes k₁ k₂ k₃ μ))
   | ⟨0, _⟩ => α₁ | ⟨1, _⟩ => α₂ | ⟨2, _⟩ => α₃
 
@@ -445,7 +457,8 @@ lemma threeBlockSizes_sum (k₁ k₂ k₃ : ℕ) :
 
 /-- Canonical block-index equivalence `(Σ μ : Fin 3, Fin (threeBlockSizes k₁ k₂ k₃ μ)) ≃
 Fin (k₁ + k₂ + k₃)`. -/
-@[expose] def threeBlockIndex (k₁ k₂ k₃ : ℕ) :
+@[expose, nolint defsWithUnderscore]
+def threeBlockIndex (k₁ k₂ k₃ : ℕ) :
     (Σ μ : Fin 3, Fin (threeBlockSizes k₁ k₂ k₃ μ)) ≃ Fin (k₁ + k₂ + k₃) :=
   (sigmaFinEquivSum (threeBlockSizes k₁ k₂ k₃)).trans (finCongr (threeBlockSizes_sum k₁ k₂ k₃))
 lemma threeBlockIndex_def (k₁ k₂ k₃ : ℕ) :
@@ -489,7 +502,8 @@ private lemma cast_threeBlock_apply {k₁ k₂ k₃ : ℕ}
 
 /-- Cyclic $3 \times 3$ block cycle matrix with diagonal blocks `M₁, M₂, M₃` and off-diagonal
 couplings $\alpha_1$ in $(1,0)$, $\alpha_2$ in $(2,1)$, $\alpha_3$ in $(0,2)$. -/
-@[expose] def block3x3CyclicCycleMatrix {k₁ k₂ k₃ : ℕ}
+@[expose, nolint defsWithUnderscore]
+def block3x3CyclicCycleMatrix {k₁ k₂ k₃ : ℕ}
     (M₁ : CycleMatrix k₁) (M₂ : CycleMatrix k₂) (M₃ : CycleMatrix k₃)
     (α₁ : Equiv.Perm (Fin k₁)) (α₂ : Equiv.Perm (Fin k₂)) (α₃ : Equiv.Perm (Fin k₃))
     (hα₁ : M₁.IsAutPerm α₁) (hα₂ : M₂.IsAutPerm α₂) (hα₃ : M₃.IsAutPerm α₃) :
@@ -511,7 +525,8 @@ lemma block3x3CyclicCycleMatrix_def {k₁ k₂ k₃ : ℕ}
 
 /-- Rule-consistent $3 \times 3$ transposition block cycle matrix for $\Theta = (0\,1)$ in `Fin 3`
 ($\alpha_2$ in block $(0,1)$, $\alpha_1$ in block $(1,0)$, identity elsewhere). -/
-@[expose] def block3x3SwapCycleMatrix {k₁ k₂ k₃ : ℕ}
+@[expose, nolint defsWithUnderscore]
+def block3x3SwapCycleMatrix {k₁ k₂ k₃ : ℕ}
     (M₁ : CycleMatrix k₁) (M₂ : CycleMatrix k₂) (M₃ : CycleMatrix k₃)
     (α₁ : Equiv.Perm (Fin k₁)) (α₂ : Equiv.Perm (Fin k₂)) (α₃ : Equiv.Perm (Fin k₃))
     (hα₁ : M₁.IsAutPerm α₁) (hα₂ : M₂.IsAutPerm α₂) (hα₃ : M₃.IsAutPerm α₃) :
@@ -530,7 +545,8 @@ lemma block3x3SwapCycleMatrix_def {k₁ k₂ k₃ : ℕ}
 
 /-- Second $3 \times 3$ block cycle matrix placement ($\alpha_2$ in block $(0,1)$, $\alpha_1$ in
 block $(2,0)$, identity elsewhere), built via `Θ : 0 ↦ 1, 1 ↦ 1, 2 ↦ 0`. -/
-@[expose] def block3x3PrintedSecondCycleMatrix {k₁ k₂ k₃ : ℕ}
+@[expose, nolint defsWithUnderscore]
+def block3x3PrintedSecondCycleMatrix {k₁ k₂ k₃ : ℕ}
     (M₁ : CycleMatrix k₁) (M₂ : CycleMatrix k₂) (M₃ : CycleMatrix k₃)
     (α₁ : Equiv.Perm (Fin k₁)) (α₂ : Equiv.Perm (Fin k₂)) (α₃ : Equiv.Perm (Fin k₃))
     (hα₁ : M₁.IsAutPerm α₁) (hα₂ : M₂.IsAutPerm α₂) (hα₃ : M₃.IsAutPerm α₃) :
@@ -601,7 +617,8 @@ end Block3x3Evaluation
 
 /-- First $9 \times 9$ cycle matrix $A$ with trivial blocks of sizes $4, 3, 2$ and couplings
 $\alpha_1 = (0\,1)(2\,3)$, $\alpha_2 = (0\,1\,2)$, $\alpha_3 = (0\,1)$. -/
-@[expose] def exampleNineA : CycleMatrix 9 where
+@[expose, nolint defsWithUnderscore]
+def exampleNineA : CycleMatrix 9 where
   toMatrix := Matrix.of
     ![![0, 1, 2, 3, 5, 6, 4, 7, 8], ![0, 1, 2, 3, 5, 6, 4, 7, 8], ![0, 1, 2, 3, 5, 6, 4, 7, 8],
       ![0, 1, 2, 3, 5, 6, 4, 7, 8], ![0, 1, 2, 3, 4, 5, 6, 8, 7], ![0, 1, 2, 3, 4, 5, 6, 8, 7],
@@ -610,7 +627,8 @@ $\alpha_1 = (0\,1)(2\,3)$, $\alpha_2 = (0\,1\,2)$, $\alpha_3 = (0\,1)$. -/
 
 /-- Second $9 \times 9$ cycle matrix $B$ with trivial blocks of sizes $4, 3, 2$, the same
 automorphisms $\alpha_1, \alpha_2, \alpha_3$, and the inverse $3$-cycle $\Theta^{-1}$. -/
-@[expose] def exampleNineB : CycleMatrix 9 where
+@[expose, nolint defsWithUnderscore]
+def exampleNineB : CycleMatrix 9 where
   toMatrix := Matrix.of
     ![![0, 1, 2, 3, 4, 5, 6, 8, 7], ![0, 1, 2, 3, 4, 5, 6, 8, 7], ![0, 1, 2, 3, 4, 5, 6, 8, 7],
       ![0, 1, 2, 3, 4, 5, 6, 8, 7], ![1, 0, 3, 2, 4, 5, 6, 7, 8], ![1, 0, 3, 2, 4, 5, 6, 7, 8],

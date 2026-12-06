@@ -15,6 +15,7 @@ public import Papers.arxiv_2305_17568.AlgorithmProcess
 
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Tactic.Linter.Style
 import TauCeti.Analysis.Calculus.Gradient
 
 /-!
@@ -41,7 +42,7 @@ for Safe Multi-Agent RL with General Utilities* (`arXiv:2305.17568v1`).
 ## Source correspondence
 
 Corresponds to `arXiv:2305.17568v1`, Section 4 (`file/4_convergence.tex`, lines 64–73) and
-Appendix D (`app/appendix4.tex`, lines 294–355).
+Appendix G (`app/appendix4.tex`, lines 294–355).
 
 ## Formalization Notes
 
@@ -723,7 +724,7 @@ theorem thm_sample_complexity (mdp : MultiAgentCMDP n S A) (prob : SafeMARLProbl
   linarith
 
 /-- **Unconditional $0$-hop Theorem 4.6**: under Assumptions
-3.1 (`HasTransitionDecay`), 3.2 at $\kappa = 0$ (`IsKHopParamPolicy mdp 0 π`), 4.1–4.3, and 4.5
+3.2 (`HasTransitionDecay`), 3.3 at $\kappa = 0$ (`IsKHopParamPolicy mdp 0 π`), 4.1–4.3, and 4.5
 (with no external `HasShadowQDecay` premise), Algorithm 1 reaches an
 $(C_1 \epsilon + C_2 (2\gamma\chi M_r / (2 - \gamma\chi))^2)$-FOSP with probability at least
 $1 - \delta$ using $\widetilde{\mathcal{O}}(\epsilon^{-3.5})$ samples. -/
@@ -792,5 +793,7 @@ theorem thm_sample_complexity_zero_hop (mdp : MultiAgentCMDP n S A) (prob : Safe
   exact hmain eps δ q0 θ₀ μ₀ heps₀ heps₁ hδ₀ hδ₁ hq0_nn le_rfl hθ₀ hdec0
 
 end Theorem4_6
+
+attribute [nolint defsWithUnderscore] alg1PrimalStep alg1BatchSize alg1EpisodeHorizon
 
 end Papers.arxiv_2305_17568

@@ -60,12 +60,12 @@ Sinkhorn divergence* (`arXiv:2305.15196v1`), Section 3.1 and Appendices A and B.
 ## Source correspondence
 
 From `iclr2024_final.tex` (`arXiv:2305.15196v1`):
-* `\label{rem:scale}` (lines 190–196): `lipschitzWith_tanhVec`, `lipschitzWith_tanhNormalizer`,
+* Remark 3.2 (lines 190–196): `lipschitzWith_tanhVec`, `lipschitzWith_tanhNormalizer`,
   `lipschitzWith_softmaxVec`, `lipschitzWith_softmaxNormalizer`.
-* `\label{apen:margin_measure}` (lines 498–501): `lipschitzWith_reluVec`,
+* Appendix A (lines 498–501): `lipschitzWith_reluVec`,
   `matrixEuclideanOpNorm`, `lipschitzWith_toEuclideanLin`, `lipschitzWith_fcLayer`,
   `annChainLipBound`, `lipschitzWith_annChainReluEval`, `lipschitzWith_basisLinearOp`.
-* `\label{lem:lipschitz}`, `\label{eq:lipschitz_coeff}` (lines 208–215 and 514–539):
+* Lemma 3.4 and Appendix B, Eq. (B.1) (lines 208–215 and 514–539):
   `lipschitzWith_residualOp`, `lipschitzWith_iterate_residualOp`, `lipschitzWith_stackInput`,
   `stackFeatureLipConst`, `stackFeatureLipConst_zero`, `stackFeatureLipConst_pos`,
   `lipschitzWith_stackFeatureMap`, `lipschitzWith_normalizedStackFeature`,
@@ -74,7 +74,10 @@ From `iclr2024_final.tex` (`arXiv:2305.15196v1`):
 
 ## Formalization notes
 
-None.
+* Lipschitz constants `Cσ`, `Cm`, and `CmUp` are typed as `ℝ≥0` (allowing `0`), strictly
+  generalizing the `> 0` convention in Lemma 3.4 (`iclr2024_final.tex:209`).
+* `lipschitzWith_softmaxVec` holds for all `γ : ℕ`, while `lipschitzWith_softmaxNormalizer` into
+  `(0, 1)^γ` assumes `2 ≤ γ` (see `Papers.arxiv_2305_15196.softmaxVec_one_not_mem_openUnitBox`).
 -/
 
 public section
@@ -276,6 +279,7 @@ theorem lipschitzWith_reluVec {d : ℕ} : LipschitzWith 1 (reluVec (d := d)) :=
     simpa [max_eq_left (abs_nonneg (x i - y i))] using h
 
 /-- Euclidean operator norm `‖A‖_{2 → 2}` of a real `m × n` matrix acting from `ℝ^n` to `ℝ^m`. -/
+@[nolint defsWithUnderscore]
 noncomputable def matrixEuclideanOpNorm {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) : ℝ≥0 :=
   ‖(Matrix.toEuclideanLin A).toContinuousLinearMap‖₊
 
@@ -311,6 +315,7 @@ theorem lipschitzWith_fcLayer {dIn dOut : ℕ} (L : NeuralNetwork.AffineLayer dI
 
 /-- Product of layer Euclidean operator norms bounding the Lipschitz constant of a multilayer
 fully connected ReLU network `NeuralNetwork.ANNChain`. -/
+@[nolint defsWithUnderscore]
 noncomputable def annChainLipBound : {dIn dOut : ℕ} → NeuralNetwork.ANNChain dIn dOut → ℝ≥0
   | _, _, .single L => matrixEuclideanOpNorm L.weight
   | _, _, .cons head tail => matrixEuclideanOpNorm head.weight * annChainLipBound tail
@@ -439,6 +444,7 @@ theorem lipschitzWith_stackInput {α γ M : ℕ} (L : ℕ)
 /-- Accumulated Lipschitz constant
 `C_{σ ∘ g^m} = C_σ C_m (1 + C_m C_{m,↑})^{L - 1} ∏_{n < m} (1 + C_n C_{n,↑})^L`
 of the normalized stack feature map `σ ∘ g^m` at stack `m`. -/
+@[nolint defsWithUnderscore]
 def stackFeatureLipConst {M : ℕ} (L : ℕ) (Cσ : ℝ≥0) (Cm CmUp : Fin M → ℝ≥0)
     (m : Fin M) : ℝ≥0 :=
   Cσ * Cm m * (1 + Cm m * CmUp m) ^ (L - 1) *

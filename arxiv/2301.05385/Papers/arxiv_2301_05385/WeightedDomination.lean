@@ -19,17 +19,17 @@ import Mathlib.Probability.Independence.Integration
 /-!
 # Weighted Domination: Prefix Identity, Mutual Independence, and Variance
 
-This module formalizes the main theorems of Section 2 (`\section{Weighted Domination}`,
-`\label{sec_misc}`) of Ghurumuruhan Ganesan, *Weighted Domination and Colouring in Random Graphs*
-(`arXiv:2301.05385v1`), under standard Lean axioms:
+This module formalizes the main theorems of Section 2 ("Weighted Domination") of
+Ghurumuruhan Ganesan, *Weighted Domination and Colouring in Random Graphs* (`arXiv:2301.05385v1`),
+under standard Lean axioms:
 
-- `measureReal_weightedDomPrefix_lt` (`\label{homo_b}`): inductive prefix identity
+- `measureReal_weightedDomPrefix_lt` (Eq. (2.4)): inductive prefix identity
   $\mathbb{P}((\bigcap_{j \le r} A_{v_j}) \cap \{S_{v_r} < x\}) = F(x)^{c(v_r)} /
   \prod_{j \le r} c(v_j)$ under weak nestedness (`IsWeaklyNestedDom`).
-- `weightedDomSetEvent_measureReal_eq_and_le` (`\label{prop1}`, `\label{mut_ind}`):
+- `weightedDomSetEvent_measureReal_eq_and_le` (Theorem 1, Eq. (2.2)):
   $\mathbb{P}(E_{\mathrm{dom}}) = \prod_{l=1}^k c(v_l)^{-1} \le p_{\mathrm{dom}}$ under weak
   nestedness.
-- `iIndepSet_weightedDomVertexEvent_iff` (`\label{prop1}`, `\label{mut_ind}`): under weak
+- `iIndepSet_weightedDomVertexEvent_iff` (Theorem 1, Eq. (2.2)): under weak
   nestedness, $\{A_{v_l}\}_{l=1}^k$ are mutually independent iff
   $\mathcal{D}(v_l) \subsetneq \mathcal{D}(v_{l+1})$ for all $1 \le l \le k - 1$.
 - `integral_weightedDomCount_eq`, `variance_weightedDomCount_le_of_pairwiseWeaklyNested`, and
@@ -48,8 +48,8 @@ This module formalizes the main theorems of Section 2 (`\section{Weighted Domina
 
 ## Source correspondence
 
-Corresponds to Theorem 1 (`\label{prop1}`, `\label{mut_ind}`) and its inductive prefix identity
-(`\label{homo_b}`, lines 230–342) of `main.tex`.
+Corresponds to Theorem 1 (Eq. (2.2)) and its inductive prefix identity (Eq. (2.4), lines 230–342)
+of `main.tex`.
 -/
 
 namespace Papers.arxiv_2301_05385
@@ -59,7 +59,7 @@ open MeasureTheory ProbabilityTheory Set Finset
 
 public section
 
-/-! ### 1. Inductive Prefix Probability (`\label{homo_b}`) -/
+/-! ### 1. Inductive Prefix Probability (Eq. (2.4)) -/
 
 private def prefixFinset {k : ℕ} (r : ℕ) (hr : r < k) : Finset (Fin k) :=
   Finset.univ.filter (· ≤ ⟨r, hr⟩)
@@ -301,7 +301,7 @@ private lemma measureReal_prefixDomEvent_lt_of_meas {V Ω : Type*} [DecidableEq 
       (measureReal_prefixDomEvent_lt_of_meas hν0 hS_indep hS_meas hS_dist hv m
         (Nat.lt_of_succ_lt hm1)) hx
 
-/-- Inductive prefix identity (`\label{homo_b}`): under weak nestedness, for any `r < k` and
+/-- Inductive prefix identity (Eq. (2.4)): under weak nestedness, for any `r < k` and
 `x > 0`, `P ((⋂_{j ≤ r} A_{v_j}) ∩ {S_{v_r} < x}) = F(x)^{c(v_r)} / ∏_{j ≤ r} c(v_j)`. -/
 theorem measureReal_weightedDomPrefix_lt {V Ω : Type*} [DecidableEq V]
     {mΩ : MeasurableSpace Ω} {P : Measure Ω} {ν : Measure ℝ} [IsProbabilityMeasure ν]
@@ -348,7 +348,7 @@ private lemma isWeaklyNestedDom_pair {V : Type*} [DecidableEq V] {D : V → Fins
     rw [cumulDomNeighborhood_zero D ![u, w] (by decide)]
     simpa using huw
 
-/-- Theorem 1 (`\label{prop1}`, `\label{mut_ind}`), part 1: under weak nestedness,
+/-- Theorem 1 (Eq. (2.2)), part 1: under weak nestedness,
 `P(E_dom) = ∏_{l=1}^k c(v_l)^{-1} ≤ p_dom`. -/
 theorem weightedDomSetEvent_measureReal_eq_and_le {V Ω : Type*} [DecidableEq V]
     {mΩ : MeasurableSpace Ω} {P : Measure Ω} {ν : Measure ℝ} [IsProbabilityMeasure ν]
@@ -599,7 +599,7 @@ private lemma iIndepSet_of_measureReal_biInter {ι Ω : Type*}
         ENNReal.toReal_sub_of_le prob_le_one (by simp), ENNReal.toReal_one, ← Measure.real]
     rw [hprod_f, hcompl, sub_mul, one_mul]; linarith
 
-/-- Theorem 1 (`\label{prop1}`, `\label{mut_ind}`), part 2: under weak nestedness, the vertex
+/-- Theorem 1 (Eq. (2.2)), part 2: under weak nestedness, the vertex
 domination events `{A_{v_l}}_{l=1}^k` are mutually independent if and only if the domination
 neighborhoods are strictly nested (`D(v_l) ⊂ D(v_{l+1})` for all `1 ≤ l ≤ k - 1`). -/
 theorem iIndepSet_weightedDomVertexEvent_iff {V Ω : Type*} [DecidableEq V]
@@ -841,7 +841,7 @@ private lemma covariance_indicator_one_eq {Ω : Type*} {mΩ : MeasurableSpace Ω
   rw [hmul, integral_indicator_one (hE.inter hF), integral_indicator_one hE,
     integral_indicator_one hF]
 
-/-- Corrected variance inequality for Theorem 1 (`\label{prop1}`): under pairwise weak
+/-- Corrected variance inequality for Theorem 1: under pairwise weak
 nestedness `v_i ∈ D(v_j) \ D(v_i)` for `i < j`, `Var(R_tot) ≤ E[R_tot]`. -/
 theorem variance_weightedDomCount_le_of_pairwiseWeaklyNested {V Ω : Type*} [DecidableEq V]
     {mΩ : MeasurableSpace Ω} {P : Measure Ω} {ν : Measure ℝ} [IsProbabilityMeasure ν]

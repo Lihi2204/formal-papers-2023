@@ -27,19 +27,19 @@ import TauCeti.Probability.Independence.InfinitePi
 /-!
 # Consistency and Asymptotic Normality of Half-Vectorized Regression Estimators
 
-Formalization of Appendix C (Theorem 4 `thm:consist`, Theorem 5 `thm:asymnorm`, `Remark 2`) of
+Formalization of Appendix C (Theorem 4, Theorem 5, Remark 2, `draft_arXiv.tex:1445-1560`) of
 `arXiv:2307.06137v1` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
 
-- **Population Gram & Hessian (`Remark 2`)**: `popDesignGram`, `popHessian`, `popHessian_posDef`,
+- **Population Gram & Hessian (Remark 2)**: `popDesignGram`, `popHessian`, `popHessian_posDef`,
   `popHessian_zero_one_eq_blockDiagonal`, `popHessian_zero_one_posDef_iff`,
   `popHessian_zero_one_isUnit_det_iff`, and the genuine-domain Gaussian log-map counterexample
   `errata_remark2_hessian_blocks_counterexample`.
-- **Consistency (Theorem 4, `thm:consist`)**: `errata_thm3_consist_counterexample` refuting the
+- **Consistency (Theorem 4)**: `errata_thm3_consist_counterexample` refuting the
   literal unidentifiable statement, together with sharp repairs `thm_consist_ae` and
   `thm_consist_inProb`.
-- **Asymptotic normality (Theorem 5, `thm:asymnorm`)**: `covMatrix_mCriterionGrad_eq`,
+- **Asymptotic normality (Theorem 5)**: `covMatrix_mCriterionGrad_eq`,
   `thm_asymnorm`, and `thm_asymnorm_secondMoment`.
 - **Joint non-vacuity**: `exists_joint_consist_and_asymnorm_witness`.
 -/
@@ -177,6 +177,7 @@ private lemma toEuclideanCLM_opNorm_le {ι : Type*} [Fintype ι] [DecidableEq ι
 section PopulationHessian
 
 /-- Population design Gram matrix $\mathbb{E}[\mathrm{vech}^*(X_0)\mathrm{vech}^*(X_0)^\top]$. -/
+@[nolint defsWithUnderscore]
 def popDesignGram {d₁ : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     (zX : ℕ → Ω → EuclideanSpace ℝ (freeAugIdx d₁)) (μ : Measure Ω) :
     Matrix (freeAugIdx d₁) (freeAugIdx d₁) ℝ :=
@@ -201,6 +202,7 @@ theorem popDesignGram_isSymm {d₁ : ℕ} {Ω : Type*} [MeasurableSpace Ω]
 
 /-- Population Hessian $V_{\theta_0} = 2 (G_X \otimes M_{2*})$ of the expected M-estimation
 criterion. -/
+@[nolint defsWithUnderscore]
 def popHessian {d₁ d₂ : ℕ} (m₂Star : EuclideanSpace ℝ (Fin d₂))
     (S₂Star : Matrix (Fin d₂) (Fin d₂) ℝ) (G_X : Matrix (freeAugIdx d₁) (freeAugIdx d₁) ℝ) :
     Matrix (freeAugIdx d₁ × freeAugIdx d₂) (freeAugIdx d₁ × freeAugIdx d₂) ℝ :=
@@ -440,7 +442,7 @@ private lemma popDesignGram_logCounterVec_posDef :
     fun i _ ↦ by split_ifs <;> positivity
   exact lt_of_lt_of_le hterm_pos (Finset.single_le_sum hnn (Finset.mem_univ i₀))
 
-/-- Genuine-domain Remark 2 erratum counterexample: on an i.i.d. bounded sequence supported on
+/-- Genuine-domain Remark 2 discrepancy counterexample: on an i.i.d. bounded sequence supported on
 `gaussianLogMap 0 1 m S` with `S.PosDef`, `(popDesignGram zX μ).PosDef` holds yet
 `popHessian 0 1 G_X ≠ blockDiagonal (fun _ ↦ G_X)` at both `d₂ = 1` (factor `2`) and `d₂ = 2`
 (subdiagonal block `⟨(1, 1), _⟩` equals `4 • G_X`). -/
@@ -504,7 +506,7 @@ theorem errata_remark2_hessian_blocks_counterexample :
 
 end PopulationHessian
 
-/-! ### 2. Theorem 4 (`thm:consist`) Counterexample and Sharp Repairs -/
+/-! ### 2. Theorem 4 Counterexample and Sharp Repairs -/
 
 section Consistency
 
@@ -958,7 +960,7 @@ theorem thm_consist_inProb {d₁ d₂ : ℕ} {Ω : Type*} [MeasurableSpace Ω] {
 
 end Consistency
 
-/-! ### 3. Theorem 5 (`thm:asymnorm`) Asymptotic Normality -/
+/-! ### 3. Theorem 5 Asymptotic Normality -/
 
 section AsymptoticNormality
 
@@ -1093,8 +1095,8 @@ theorem covMatrix_mCriterionGrad_eq {d₁ d₂ : ℕ} {Ω : Type*} [MeasurableSp
   rw [covMatrix_map_apply hg₀_Lp a b, ProbabilityTheory.covariance_eq_sub ha_Lp hb_Lp]
   simp only [ha0, hb0, mul_zero, sub_zero, Matrix.of_apply]; rfl
 
-/-- **Theorem 5 (`thm:asymnorm`, Huber sandwich asymptotic normality)**: under positive definite
-`S₂Star` and `popDesignGram zX μ`, compact `Θ₀` with `θ₀ ∈ interior Θ₀`, i.i.d. bounded
+/-- **Theorem 5 (Huber sandwich asymptotic normality, `draft_arXiv.tex:1521-1528`)**: under positive
+definite `S₂Star` and `popDesignGram zX μ`, compact `Θ₀` with `θ₀ ∈ interior Θ₀`, i.i.d. bounded
 observations, population orthogonality at `θ₀`, and a.e. measurable empirical minimizers
 `θ_hat n`, `√n (θ_hat n - θ₀)` converges in distribution to `N(0, V⁻¹ S V⁻¹ᵀ)` where
 `V = popHessian m₂Star S₂Star (popDesignGram zX μ)` and `S = TauCeti.covMatrix (μ.map g₀)`. -/
@@ -1323,7 +1325,7 @@ theorem thm_asymnorm {d₁ d₂ : ℕ} {Ω Ω'' : Type*} [MeasurableSpace Ω] {�
   exact tendstoInDistribution_huber_sandwich_multivariateGaussian
     hV_unit hS_psd hr hΨ0 hΨ_deriv hθ_meas hθ_cons hZ_approx hequicont hCLT HasLaw.id hW
 
-/-- Second-moment matrix formulation of Theorem 5 (`thm:asymnorm`), matching
+/-- Second-moment matrix formulation of Theorem 5 (`draft_arXiv.tex:1521-1528`), matching
 $\mathbb{E}[\nabla_\theta m_{\theta_0} \nabla_\theta m_{\theta_0}^\top]$ directly. -/
 theorem thm_asymnorm_secondMoment {d₁ d₂ : ℕ} {Ω Ω'' : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     [IsProbabilityMeasure μ] [MeasurableSpace Ω''] {P'' : Measure Ω''} [IsProbabilityMeasure P'']

@@ -50,24 +50,31 @@ namespace Papers.arxiv_2305_01570
 section BracedPGraph
 
 /-- Spine vertex $A_n$ of the countably infinite braced P-framework on `ℕ × Fin 6`. -/
+@[nolint defsWithUnderscore]
 abbrev bpA (n : ℕ) : ℕ × Fin 6 := (n, 0)
 
 /-- Parallel spine vertex $F_n$ of the countably infinite braced P-framework. -/
+@[nolint defsWithUnderscore]
 abbrev bpF (n : ℕ) : ℕ × Fin 6 := (n, 1)
 
 /-- Parallelogram vertex $B_n$ of the countably infinite braced P-framework. -/
+@[nolint defsWithUnderscore]
 abbrev bpB (n : ℕ) : ℕ × Fin 6 := (n, 2)
 
 /-- Parallelogram vertex $C_n$ of the countably infinite braced P-framework. -/
+@[nolint defsWithUnderscore]
 abbrev bpC (n : ℕ) : ℕ × Fin 6 := (n, 3)
 
 /-- Degree-2 vertex $G_n$ completing the parallelogram $(A_{n+1}, B_n, G_n, F_{n+1})$. -/
+@[nolint defsWithUnderscore]
 abbrev bpG (n : ℕ) : ℕ × Fin 6 := (n, 4)
 
 /-- Degree-2 vertex $H_n$ completing the parallelogram $(A_{n+1}, A_n, H_n, C_{n+1})$. -/
+@[nolint defsWithUnderscore]
 abbrev bpH (n : ℕ) : ℕ × Fin 6 := (n, 5)
 
 /-- Canonical inclusion of `ℕ × Fin 4` into `ℕ × Fin 6`. -/
+@[nolint defsWithUnderscore]
 def embed4 (v : ℕ × Fin 4) : ℕ × Fin 6 :=
   (v.1, ⟨v.2.val, by omega⟩)
 
@@ -103,6 +110,7 @@ private theorem bpUnbracedDir_irrefl (u : ℕ × Fin 6) : ¬bpUnbracedDir u u :=
     (have h := h1.symm.trans h2; simp [bpA, bpF, bpB, bpC, bpG, bpH] at h)
 
 /-- The unbraced countably infinite P-framework graph on `ℕ × Fin 6`. -/
+@[nolint defsWithUnderscore]
 def bpUnbracedGraph : SimpleGraph (ℕ × Fin 6) where
   Adj u v := bpUnbracedDir u v ∨ bpUnbracedDir v u
   symm := ⟨fun _ _ h ↦ h.symm⟩
@@ -151,6 +159,7 @@ private theorem bpBraceDir_irrefl (u : ℕ × Fin 6) : ¬bpBraceDir u u := by
 
 /-- The braced countably infinite P-framework graph obtained from `bpUnbracedGraph` by adjoining
 the brace diagonals `B_n F_{n+1}` and `A_n C_{n+1}`. -/
+@[nolint defsWithUnderscore]
 def bpBracedGraph : SimpleGraph (ℕ × Fin 6) where
   Adj u v := bpUnbracedGraph.Adj u v ∨ bpBraceDir u v ∨ bpBraceDir v u
   symm := ⟨fun _ _ h ↦ h.elim (fun h' ↦ Or.inl h'.symm) (fun h' ↦ Or.inr h'.symm)⟩
@@ -802,6 +811,7 @@ section BracedPPlacement
 /-- Explicit continuous 1-parameter family of placements
 $\rho_t : \mathbb{N} \times \mathrm{Fin}\,6 \to \mathbb{R}^2$ extending `infCounterPath` to the
 parallelogram completion vertices `G_n` and `H_n`. -/
+@[nolint defsWithUnderscore]
 noncomputable def bpPath (t : ℝ) : ℕ × Fin 6 → EuclideanSpace ℝ (Fin 2)
   | (n, ⟨0, _⟩) => infCounterPath t (vA n)
   | (n, ⟨1, _⟩) => infCounterPath t (vF n)
@@ -813,6 +823,7 @@ noncomputable def bpPath (t : ℝ) : ℕ × Fin 6 → EuclideanSpace ℝ (Fin 2)
       infCounterPath t (vA (n + 1))
 
 /-- The initial placement $\rho = \rho_0$ of the countably infinite braced P-framework. -/
+@[nolint defsWithUnderscore]
 noncomputable def bpPlacement : ℕ × Fin 6 → EuclideanSpace ℝ (Fin 2) :=
   bpPath 0
 

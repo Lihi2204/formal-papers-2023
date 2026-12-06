@@ -13,12 +13,14 @@ module
 public import Mathlib.NumberTheory.FLT.Basic
 public import Mathlib.NumberTheory.FLT.Four
 public import Mathlib.NumberTheory.FLT.Three
-public import Papers.arxiv_2305_08955.CaseIFactors
+public import Papers.arxiv_2305_08955.Units
+import Papers.arxiv_2305_08955.CaseIFactors
+import Papers.arxiv_2305_08955.Cyclotomic
 
 /-!
 # Case I of Fermat's Last Theorem for Regular Primes
 
-This module formalizes Section 1 (Theorem 2 `\label{thm:case_one}`, reduction of Fermat's Last
+This module formalizes Section 1 (Theorem 2, reduction of Fermat's Last
 Theorem to odd prime exponents, and the $p = 3$ case) and Section 3 (Listing 6 `caseI`) of Best,
 Birkbeck, Brasca, and Rodriguez Boidi, *Fermat's Last Theorem for regular primes (short paper)*
 (`arXiv:2305.08955v1`).
@@ -42,7 +44,7 @@ Citing `main.tex` (`arXiv:2305.08955v1`):
 
 - Section 1, Introduction prose (line 107) and $p = 3$ remark (lines 79, 210):
   `fermatLastTheoremThree`, `fermatLastTheoremThree_int`, `fermatLastTheorem_iff_odd_primes`.
-- Section 1, Theorem 2 (`\label{thm:case_one}`, lines 118–120):
+- Section 1, Theorem 2 (lines 118–120):
   `case_one`.
 - Section 3, Listing 6 (`caseI`, lines 205–209):
   `exists_real_unit_mul_zeta_pow_mul_pow_of_caseI`,

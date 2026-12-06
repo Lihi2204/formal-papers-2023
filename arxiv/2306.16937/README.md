@@ -17,7 +17,7 @@ All observations below apply strictly to the compiled text of
   line 202 (*"the White equations are valid when $N = 2$ or $3$"*). Because $U_t(s) = e(V_t(s))$
   already consists of Pareto-efficient elements, $e(U_t(s)) = U_t(s)$, which differs from $V_t(s)$
   whenever $V_t(s)$ contains at least one Pareto-dominated return.
-- **Counterexample (`Sufficiency.lean`)**: `ProbabilityTheory.VectorMDP.corollary1MDP` is a
+- **Counterexample (`Sufficiency.lean`)**: `Papers.arxiv_2306_16937.VectorMDP.corollary1MDP` is a
   one-state, two-action, horizon-`2`, scalar (`m = 1`) MDP satisfying all standing assumptions,
   with action rewards `![0]` and `![1]` and terminal reward `![0]`. In
   `corollary1_literal_counterexample`, `![0] ∈ corollary1MDP.markovReturnSet 0 ()` while
@@ -67,9 +67,9 @@ All observations below apply strictly to the compiled text of
   `IsDeterministic.relWhiteSet_eq_relMaximalElements_of_c1_repaired` proves the result once
   antisymmetry is added alongside `(C1)` clauses (1)–(4).
 
-### 4. Formalization Note on One-Decimal Displays in Sections 2 and 6 (`main.tex`, Eqs. (6)–(7), (29)–(30), line 135)
+### 4. Formalization Note on One-Decimal Displays in Sections 2 and 6 (`main.tex`, Eqs. (7)–(8), (30)–(31), line 135)
 
-- **Observation**: The numerical lists in Eqs. (6)–(7), (29)–(30), and line 135 print values to one
+- **Observation**: The numerical lists in Eqs. (7)–(8), (30)–(31), and line 135 print values to one
   decimal place with mixed rounding/truncation (e.g., `(28.7, -2.0)` for exact `(115/4, -2) = (28.75, -2.0)`,
   `(30.0, -7.8)` for exact `(1921/64, -497/64) = (30.015625, -7.765625)`, `(27.3, 1.6)` for exact
   `(875/32, 53/32) = (27.34375, 1.65625)`, and `(25.8, 6.6)` for exact
@@ -94,9 +94,8 @@ All observations below apply strictly to the compiled text of
   [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: The source work is provided without warranties under Section 5 of
   the CC BY 4.0 license; this formalization is likewise provided as-is without warranties.
-- **Modifications / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv_2306_16937/`, the
-  umbrella module `Papers/arxiv_2306_16937.lean`, this `README.md` are an
-  AI-generated formalization adapted from the source preprint.
+- **Modifications / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv_2306_16937/` and this
+  `README.md` are an AI-generated formalization adapted from the source preprint.
 - **Non-Endorsement**: No endorsement of this adaptation by the original author is implied.
 
 ## Scope
@@ -123,7 +122,7 @@ one-decimal rounded displays in Sections 2 and 6.
 
 ## Key Formalized Declarations
 
-- **Core model (`ProbabilityTheory.VectorMDP`)**: finite nonempty state space `S`, topological
+- **Core model (`Papers.arxiv_2306_16937.VectorMDP`)**: finite nonempty state space `S`, topological
   action space `A` with compact nonempty `avail s`, horizon `N ≥ 2`, continuous vector rewards and
   transition probabilities, trajectory law `historyTrajPMF` with Bochner integral identity
   `historyExpectedReward_eq_integral`, and uniqueness theorems `IsWhiteSolution.eq_whiteSet` and

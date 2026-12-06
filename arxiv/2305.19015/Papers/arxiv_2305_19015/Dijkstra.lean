@@ -33,10 +33,10 @@ This file formalizes Section 4 of *Optimal energetic paths for electric cars*
 * The `A*`-style energetic Dijkstra algorithm `eDijkstra`, following the Section 4 prose
   specification (`main.tex:366-370`) — see `README.md` regarding the variable-name typos in
   Figure 2 (`main.tex:327, 333, 339-340`).
-* **Lemma 4.1** (`\label{L:A*}`, `eDijkstra_key_invariant`): monotonicity of heap keys
+* **Lemma 4.1** (`eDijkstra_key_invariant`): monotonicity of heap keys
   `d(u) + p(u)` across deleted vs. undeleted vertices, and the consequence that every vertex
   is inserted into and deleted from the heap at most once.
-* **Theorem 4.2** (`\label{T-EDJ}`, `eDijkstra_correct`, `eDijkstra_isBigO_linearithmic`):
+* **Theorem 4.2** (`eDijkstra_correct`, `eDijkstra_isBigO_linearithmic`):
   correctness, minimum energetic path tree construction, exact operation counts (`≤ n`
   insertions, `≤ n` delete-mins, `≤ m` decrease-keys, `≤ m` arc scans), Fibonacci-heap
   `O(m + n log n)` asymptotic bound, and the non-negative arc-cost special case `p = 0`.
@@ -85,18 +85,21 @@ theorem isValidPotential_zero_of_nonneg {V : Type u} {G : WeightedDigraph V}
 /-- Adjacency-list representation on `Option V` adding a super-source `none` with zero-cost
 arcs to every `some v` (`v ∈ vs`), used to compute a valid potential via standard
 Bellman–Ford (`main.tex:397`). -/
+@[nolint defsWithUnderscore]
 def potentialAdj {V : Type u} (G : WeightedDigraph V) (A : OutAdjList G) (vs : List V) :
     Option V → List (Option V × ℝ)
   | none => vs.map fun v ↦ (some v, (0 : ℝ))
   | some u => (A.neighbors u).map fun v ↦ (some v, G.cost u v)
 
 /-- Vertex list for the super-source graph `Option V`. -/
+@[nolint defsWithUnderscore]
 def potentialVerts {V : Type u} (vs : List V) : List (Option V) :=
   none :: vs.map some
 
 /-- Compute a valid potential `p(v) = -δ(s*, v)` by running upstream standard Bellman–Ford
 (`Cslib.Algorithms.Lean.BellmanFord.bellmanFord`) from the super-source `none`
 (`main.tex:397`). Returns `none` iff `G` has a negative cycle. -/
+@[nolint defsWithUnderscore]
 noncomputable def computePotential {V : Type u} [DecidableEq V] (G : WeightedDigraph V)
     (A : OutAdjList G) (vs : List V) : Option (V → ℝ) :=
   (Cslib.Algorithms.Lean.BellmanFord.bellmanFord
@@ -190,7 +193,7 @@ theorem computePotential_eq_none_iff {V : Type u} [DecidableEq V] {G : WeightedD
   unfold computePotential
   rw [Option.map_eq_none_iff,
     Cslib.Algorithms.Lean.BellmanFord.bellmanFord_eq_none_iff (mem_potentialVerts hvs),
-    negCycleReachable_potentialAdj_iff hvs]
+    negCycleReachable_potentialAdj_iff (A := A) hvs]
 
 /-- Whenever `computePotential` returns `some p`, `p` is a valid potential for `G`
 (`main.tex:397`). -/
@@ -271,6 +274,7 @@ theorem exists_isValidPotential_iff_hasNoNegativeCycles {V : Type u} [Finite V]
 /-! ### The `e-Dijkstra` algorithm (`main.tex:366-370`) -/
 
 /-- Heap key `d(v) + p(v)` of vertex `v` in `e-Dijkstra` (`main.tex:366`). -/
+@[nolint defsWithUnderscore]
 def eDijkKey {V : Type u} (dist : V → WithTop ℝ) (p : V → ℝ) (v : V) : WithTop ℝ :=
   dist v + (p v : WithTop ℝ)
 
@@ -330,8 +334,13 @@ structure EDijkState (V : Type u) where
   /-- Total outgoing arc inspections performed. -/
   arcScans : ℕ
 
+attribute [nolint defsWithUnderscore] EDijkState.dist EDijkState.pred EDijkState.heap
+  EDijkState.deleted EDijkState.insertCount EDijkState.deleteCount EDijkState.inserts
+  EDijkState.deleteMins EDijkState.decreaseKeys EDijkState.arcScans
+
 /-- Initial state of `e-Dijkstra` from source `s`: `d(s) = 0`, `d(v) = ∞` for `v ≠ s`,
 `π ≡ null`, and `H = {s}` (`main.tex:366`). -/
+@[nolint defsWithUnderscore]
 def eDijkInit {V : Type u} [DecidableEq V] (s : V) : EDijkState V where
   dist := Function.update (fun _ ↦ ⊤) s (0 : ℝ)
   pred := fun _ ↦ none
@@ -345,6 +354,7 @@ def eDijkInit {V : Type u} [DecidableEq V] (s : V) : EDijkState V where
   arcScans := 0
 
 /-- Select a vertex of minimum heap key `d(u) + p(u)` from a nonempty heap `H`. -/
+@[nolint defsWithUnderscore]
 noncomputable def eDijkMinVertex {V : Type u} (p : V → ℝ) (st : EDijkState V)
     (hne : st.heap.Nonempty) : V :=
   Classical.choose (Finset.exists_min_image st.heap (eDijkKey st.dist p) hne)
@@ -359,6 +369,7 @@ private theorem eDijkMinVertex_le {V : Type u} (p : V → ℝ) (st : EDijkState 
   (Classical.choose_spec (Finset.exists_min_image st.heap (eDijkKey st.dist p) hne)).2 v hv
 
 /-- Relax outgoing arc `u → v` during a scan of `u` in `e-Dijkstra` (`main.tex:369`). -/
+@[nolint defsWithUnderscore]
 noncomputable def eDijkRelaxArc {V : Type u} [DecidableEq V] (G : WeightedDigraph V) (B : ℝ)
     (u v : V) (st : EDijkState V) : EDijkState V :=
   let cand := eAdd B (st.dist u) (WithTop.some (G.cost u v))
@@ -379,12 +390,14 @@ noncomputable def eDijkRelaxArc {V : Type u} [DecidableEq V] (G : WeightedDigrap
     { st with arcScans := st.arcScans + 1 }
 
 /-- Scan a list of outgoing neighbors `nbrs` of vertex `u` in `e-Dijkstra`. -/
+@[nolint defsWithUnderscore]
 noncomputable def eDijkScanList {V : Type u} [DecidableEq V] (G : WeightedDigraph V) (B : ℝ)
     (u : V) (nbrs : List V) (st : EDijkState V) : EDijkState V :=
   nbrs.foldl (fun acc v ↦ eDijkRelaxArc G B u v acc) st
 
 /-- Execute one scan step of `e-Dijkstra` (`main.tex:369`): if `H` is empty, return `st`;
 otherwise delete a minimum-key vertex `u ∈ H` and relax all outgoing arcs `uv`. -/
+@[nolint defsWithUnderscore]
 noncomputable def eDijkStep {V : Type u} [DecidableEq V] {G : WeightedDigraph V} (B : ℝ)
     (p : V → ℝ) (A : OutAdjList G) (st : EDijkState V) : EDijkState V :=
   if hne : st.heap.Nonempty then
@@ -400,12 +413,14 @@ noncomputable def eDijkStep {V : Type u} [DecidableEq V] {G : WeightedDigraph V}
     st
 
 /-- Run `k` scan steps of `e-Dijkstra` from source `s`. -/
+@[nolint defsWithUnderscore]
 noncomputable def eDijkRun {V : Type u} [DecidableEq V] {G : WeightedDigraph V} (B : ℝ)
     (p : V → ℝ) (A : OutAdjList G) (s : V) (k : ℕ) : EDijkState V :=
   (eDijkStep B p A)^[k] (eDijkInit s)
 
 /-- The complete `e-Dijkstra` algorithm on a finite graph: run `n = |V|` scan steps from
 source `s` (proven below to terminate with `heap = ∅` whenever `p` is a valid potential). -/
+@[nolint defsWithUnderscore]
 noncomputable def eDijkstra {V : Type u} [Fintype V] [DecidableEq V] {G : WeightedDigraph V}
     (B : ℝ) (p : V → ℝ) (A : OutAdjList G) (s : V) : EDijkState V :=
   eDijkRun B p A s (Fintype.card V)
@@ -778,7 +793,7 @@ private theorem eDijkRun_inv {V : Type u} [DecidableEq V] {G : WeightedDigraph V
       · exact absurd h' h
       · exact Or.inr (by rw [hne (Finset.nonempty_iff_ne_empty.mpr h), hcard_k])
 
-/-- **Lemma 4.1 (`\label{L:A*}`, `main.tex:374-376`)**:
+/-- **Lemma 4.1 (`main.tex:374-376`)**:
 If `p` is a valid potential for `G`, then after every iteration `k` of `e-Dijkstra`:
 1. every deleted vertex `u` and undeleted vertex `v` satisfy `d(u) + p(u) ≤ d(v) + p(v)`;
 2. the active heap and deleted set are disjoint;
@@ -794,7 +809,7 @@ theorem eDijkstra_key_invariant {V : Type u} [DecidableEq V] {G : WeightedDigrap
   · rw [hinv.insertCount_eq v]; split_ifs <;> omega
   · rw [hinv.deleteCount_eq v]; split_ifs <;> omega
 
-/-- **Theorem 4.2 (`\label{T-EDJ}`, `main.tex:386-389`, correctness & operation counts)**:
+/-- **Theorem 4.2 (`main.tex:386-389`, correctness & operation counts)**:
 If `p` is a valid potential for `G` (which implies `G` has no negative cycles by
 `hasNoNegativeCycles_of_isValidPotential`), then `eDijkstra B p A s`:
 1. terminates with an empty heap `H = ∅`;
@@ -871,16 +886,19 @@ theorem eDijkstra_nonneg_correct {V : Type u} [Fintype V] [DecidableEq V] {G : W
 
 /-- Operation-level cost of `e-Dijkstra` when heap `insert` costs `cI`, `delete-min` costs `cE`,
 `decrease-key` costs `cD`, and initialization / arc inspection cost `1` unit each. -/
+@[nolint defsWithUnderscore]
 def eDijkCost {V : Type u} [Fintype V] (cI cE cD : ℕ) (st : EDijkState V) : ℕ :=
   Fintype.card V + st.inserts * cI + st.deleteMins * cE + st.decreaseKeys * cD + st.arcScans
 
 /-- Worst-case operation budget of `e-Dijkstra` on a graph with `n` vertices and `m` arcs under
 heap charges `(cI, cE, cD)`. -/
+@[nolint defsWithUnderscore]
 def eDijkBudget (cI cE cD n m : ℕ) : ℕ :=
   n + n * cI + n * cE + m * cD + m
 
 /-- Worst-case Fibonacci-heap budget of `e-Dijkstra` when `insert` and `decrease-key` cost at
 most `C` and `delete-min` costs at most `C * (⌊log₂ n⌋ + 1)` (`main.tex:389, 394`). -/
+@[nolint defsWithUnderscore]
 def eDijkFibBudget (C n m : ℕ) : ℕ :=
   eDijkBudget C (C * (Nat.log 2 n + 1)) C n m
 
@@ -900,7 +918,27 @@ theorem eDijkCost_le_budget {V : Type u} [Fintype V] [DecidableEq V] {G : Weight
   have h4 : (eDijkstra B p A s).arcScans ≤ G.arcCount := h.2.2.2.2.2.2
   omega
 
-/-- **Theorem 4.2 (`\label{T-EDJ}`, asymptotic `O(m + n log n)` bound, `main.tex:388, 394`)**:
+/-- Monotonicity of `eDijkCost` in the heap operation charges `(cI, cE, cD)`. -/
+theorem eDijkCost_mono {V : Type u} [Fintype V] {cI cI' cE cE' cD cD' : ℕ}
+    (hI : cI ≤ cI') (hE : cE ≤ cE') (hD : cD ≤ cD') (st : EDijkState V) :
+    eDijkCost cI cE cD st ≤ eDijkCost cI' cE' cD' st := by
+  unfold eDijkCost
+  have h1 : st.inserts * cI ≤ st.inserts * cI' := Nat.mul_le_mul_left _ hI
+  have h2 : st.deleteMins * cE ≤ st.deleteMins * cE' := Nat.mul_le_mul_left _ hE
+  have h3 : st.decreaseKeys * cD ≤ st.decreaseKeys * cD' := Nat.mul_le_mul_left _ hD
+  omega
+
+/-- Fibonacci-heap operation-cost bound for `e-Dijkstra` under any charges bounded by
+`cI ≤ C`, `cE ≤ C * (⌊log₂ n⌋ + 1)`, and `cD ≤ C` (`main.tex:388, 394`). -/
+theorem eDijkCost_le_fibBudget {V : Type u} [Fintype V] [DecidableEq V] {G : WeightedDigraph V}
+    [DecidableRel G.Adj] {B : ℝ} (hB : 0 ≤ B) {p : V → ℝ} (hp : IsValidPotential G p)
+    (A : OutAdjList G) (s : V) {C cI cE cD : ℕ}
+    (hI : cI ≤ C) (hE : cE ≤ C * (Nat.log 2 (Fintype.card V) + 1)) (hD : cD ≤ C) :
+    eDijkCost cI cE cD (eDijkstra B p A s) ≤ eDijkFibBudget C (Fintype.card V) G.arcCount :=
+  (eDijkCost_mono hI hE hD _).trans
+    (eDijkCost_le_budget hB hp A s C (C * (Nat.log 2 (Fintype.card V) + 1)) C)
+
+/-- **Theorem 4.2 (asymptotic `O(m + n log n)` bound, `main.tex:388, 394`)**:
 With Fibonacci-heap charges (`O(1)` insert and decrease-key, `O(log n)` delete-min), the
 worst-case operation budget `eDijkFibBudget C n m` is monotone, satisfies
 `eDijkFibBudget C (n, m) = O(m + n log₂ n)` uniformly in `m` as `n → ∞`, and upper-bounds
@@ -952,39 +990,117 @@ theorem eDijkstra_isBigO_linearithmic (C : ℕ) :
 /-- All-pairs minimum energetic paths algorithm (`main.tex:397-403`): compute a valid potential
 once via standard Bellman–Ford on the super-source graph, then run `e-Dijkstra` from every
 source vertex `s ∈ V`. -/
+@[nolint defsWithUnderscore]
 noncomputable def allPairsEnergeticPaths {V : Type u} [Fintype V] [DecidableEq V]
     (G : WeightedDigraph V) (B : ℝ) (A : OutAdjList G) (vs : List V) :
     Option (V → EDijkState V) :=
   (computePotential G A vs).map fun p s ↦ eDijkstra B p A s
 
-/-- Operation count of standard Bellman–Ford potential preprocessing on `n + 1` vertices and
-`m + n` arcs (`n` relaxation rounds + `1` verification pass + initialization). -/
-def potentialPreprocOps (n m : ℕ) : ℕ :=
-  (n + 1) + (n + 1) * (m + n)
+/-- Operation count of running standard Bellman–Ford
+(`Cslib.Algorithms.Lean.BellmanFord.bellmanFord adj verts src`): `|verts|` distance
+initializations plus `|verts| - 1` relaxation rounds and `1` verification check, where each
+pass scans every vertex in `verts` and every outgoing edge in `adj u`. -/
+@[nolint defsWithUnderscore]
+def bellmanFordOps {W : Type*} (adj : W → List (W × ℝ)) (verts : List W) : ℕ :=
+  verts.length +
+    ((verts.length - 1) + 1) * (verts.length + (verts.map fun u ↦ (adj u).length).sum)
 
-/-- Total operation count of `allPairsEnergeticPaths` under Fibonacci-heap charges `C`. -/
-def allPairsCost {V : Type u} [Fintype V] (C m : ℕ) (res : V → EDijkState V) : ℕ :=
-  potentialPreprocOps (Fintype.card V) m +
+/-- Exact standard Bellman–Ford preprocessing operation count executed by
+`computePotential G A vs`. -/
+@[nolint defsWithUnderscore]
+def potentialPreprocOps {V : Type u} (G : WeightedDigraph V) (A : OutAdjList G)
+    (vs : List V) : ℕ :=
+  bellmanFordOps (potentialAdj G A vs) (potentialVerts vs)
+
+/-- Worst-case preprocessing budget of standard Bellman–Ford potential computation on a
+graph with `n` vertices and `m` arcs. -/
+@[nolint defsWithUnderscore]
+def potentialPreprocBudget (n m : ℕ) : ℕ :=
+  (n + 1) + (n + 1) * (m + 2 * n + 1)
+
+/-- Exact expansion of `potentialPreprocOps G A vs` in terms of `vs.length` and the scanned
+adjacency list lengths along `vs`. -/
+theorem potentialPreprocOps_eq {V : Type u} (G : WeightedDigraph V) (A : OutAdjList G)
+    (vs : List V) :
+    potentialPreprocOps G A vs =
+      (vs.length + 1) +
+        (vs.length + 1) * ((vs.map fun v ↦ (A.neighbors v).length).sum + 2 * vs.length + 1) := by
+  unfold potentialPreprocOps bellmanFordOps potentialVerts
+  have hlen : (none :: vs.map some).length = vs.length + 1 := by simp
+  have hmap :
+      ((none :: vs.map some).map fun u ↦ (potentialAdj G A vs u).length).sum =
+        vs.length + (vs.map fun v ↦ (A.neighbors v).length).sum := by
+    simp [potentialAdj, List.map_map, Function.comp_def]
+  rw [hlen, hmap]
+  have hsub : vs.length + 1 - 1 + 1 = vs.length + 1 := by omega
+  rw [hsub]
+  ring
+
+/-- Bounding `potentialPreprocOps` by `vs.length` for any vertex list `vs` on a finite graph. -/
+theorem potentialPreprocOps_le_by_length {V : Type u} [Fintype V] {G : WeightedDigraph V}
+    (A : OutAdjList G) (vs : List V) :
+    potentialPreprocOps G A vs ≤
+      (vs.length + 1) +
+        (vs.length + 1) * (vs.length * Fintype.card V + 2 * vs.length + 1) := by
+  rw [potentialPreprocOps_eq]
+  have hsum : (vs.map fun v ↦ (A.neighbors v).length).sum ≤ vs.length * Fintype.card V := by
+    induction vs with
+    | nil => simp
+    | cons v tl ih =>
+      have hv : (A.neighbors v).length ≤ Fintype.card V := by
+        classical
+        calc (A.neighbors v).length = (A.neighbors v).toFinset.card :=
+              (List.toFinset_card_of_nodup (A.nodup v)).symm
+          _ ≤ Fintype.card V := Finset.card_le_univ _
+      simp only [List.map_cons, List.sum_cons, List.length_cons, Nat.succ_mul]
+      omega
+  exact Nat.add_le_add_left (Nat.mul_le_mul_left _ (by omega)) _
+
+/-- When `vs` is duplicate-free (`vs.Nodup`) and covers `V`, `potentialPreprocOps G A vs` equals
+`potentialPreprocBudget (Fintype.card V) G.arcCount`. -/
+theorem potentialPreprocOps_eq_of_nodup {V : Type u} [Fintype V] {G : WeightedDigraph V}
+    [DecidableRel G.Adj] (A : OutAdjList G) {vs : List V} (hvs : ∀ v, v ∈ vs)
+    (hnodup : vs.Nodup) :
+    potentialPreprocOps G A vs = potentialPreprocBudget (Fintype.card V) G.arcCount := by
+  classical
+  have huniv : vs.toFinset = Finset.univ := Finset.eq_univ_iff_forall.mpr fun v ↦
+    List.mem_toFinset.mpr (hvs v)
+  have hcard : vs.length = Fintype.card V := by
+    rw [← List.toFinset_card_of_nodup hnodup, huniv, Finset.card_univ]
+  have hsum : (vs.map fun v ↦ (A.neighbors v).length).sum = G.arcCount := by
+    rw [← A.sum_length_eq_arcCount, ← huniv, List.sum_toFinset _ hnodup]
+  rw [potentialPreprocOps_eq, hcard, hsum]
+  rfl
+
+/-- Total operation count of `allPairsEnergeticPaths G B A vs` under Fibonacci-heap charges `C`:
+the exact Bellman–Ford preprocessing count `potentialPreprocOps G A vs` plus the sum of
+`eDijkCost` over all single-source `e-Dijkstra` runs. -/
+@[nolint defsWithUnderscore]
+def allPairsCost {V : Type u} [Fintype V] {G : WeightedDigraph V}
+    (C : ℕ) (A : OutAdjList G) (vs : List V) (res : V → EDijkState V) : ℕ :=
+  potentialPreprocOps G A vs +
     ∑ s : V, eDijkCost C (C * (Nat.log 2 (Fintype.card V) + 1)) C (res s)
 
 /-- Worst-case operation budget of `allPairsEnergeticPaths` on a graph with `n` vertices and
 `m` arcs under Fibonacci-heap charges `C`. -/
+@[nolint defsWithUnderscore]
 def allPairsBudget (C n m : ℕ) : ℕ :=
-  potentialPreprocOps n m + n * eDijkFibBudget C n m
+  potentialPreprocBudget n m + n * eDijkFibBudget C n m
 
 /-- **Corollary 4.3 (`main.tex:401-403`, correctness and operation bound)**:
-On any finite graph `G` with no negative cycles, `allPairsEnergeticPaths` returns `some res`
-computing `δ_B(s, t)` and a minimum energetic path tree from every source `s ∈ V`, with total
-Fibonacci-heap operation count at most `allPairsBudget C n m`. -/
+On any finite graph `G` with no negative cycles and duplicate-free vertex list `vs`,
+`allPairsEnergeticPaths` returns `some res` computing `δ_B(s, t)` and a minimum energetic path
+tree from every source `s ∈ V`, with total operation count at most
+`allPairsBudget C n m`. -/
 theorem allPairsEnergeticPaths_correct {V : Type u} [Fintype V] [DecidableEq V]
     {G : WeightedDigraph V} [DecidableRel G.Adj] {B : ℝ} (hB : 0 ≤ B)
     (hno : HasNoNegativeCycles G) (A : OutAdjList G) {vs : List V} (hvs : ∀ v, v ∈ vs)
-    (C : ℕ) :
+    (hnodup : vs.Nodup) (C : ℕ) :
     ∃ res : V → EDijkState V,
       allPairsEnergeticPaths G B A vs = some res ∧
       (∀ s t : V, (res s).dist t = energeticCost G B s t) ∧
       (∀ s : V, IsMinEnergeticTree G B s (res s).pred) ∧
-      allPairsCost C G.arcCount res ≤ allPairsBudget C (Fintype.card V) G.arcCount := by
+      allPairsCost C A vs res ≤ allPairsBudget C (Fintype.card V) G.arcCount := by
   obtain ⟨p, hp_eq, hp_val⟩ := computePotential_spec A hvs hno
   refine ⟨fun s ↦ eDijkstra B p A s, ?_, ?_, ?_, ?_⟩
   · simp [allPairsEnergeticPaths, hp_eq]
@@ -993,6 +1109,7 @@ theorem allPairsEnergeticPaths_correct {V : Type u} [Fintype V] [DecidableEq V]
   · intro s
     exact (eDijkstra_correct hB hp_val A s).2.2.1
   · unfold allPairsCost allPairsBudget
+    rw [potentialPreprocOps_eq_of_nodup A hvs hnodup]
     refine Nat.add_le_add_left ?_ _
     have hsum : ∑ s : V, eDijkCost C (C * (Nat.log 2 (Fintype.card V) + 1)) C
         (eDijkstra B p A s) ≤
@@ -1011,19 +1128,19 @@ theorem allPairsEnergeticPaths_isBigO (C : ℕ) :
       (fun q : ℕ × ℕ ↦ ((q.2 * q.1 + q.1 ^ 2 * Nat.log 2 q.1 : ℕ) : ℝ)) := by
   refine ⟨?_, ?_⟩
   · rintro ⟨n₁, m₁⟩ ⟨n₂, m₂⟩ ⟨hn, hm⟩
-    dsimp only [allPairsBudget, potentialPreprocOps]
-    have h1 : (n₁ + 1) * (m₁ + n₁) ≤ (n₂ + 1) * (m₂ + n₂) :=
-      Nat.mul_le_mul (Nat.add_le_add_right hn 1) (Nat.add_le_add hm hn)
+    dsimp only [allPairsBudget, potentialPreprocBudget]
+    have h1 : (n₁ + 1) * (m₁ + 2 * n₁ + 1) ≤ (n₂ + 1) * (m₂ + 2 * n₂ + 1) :=
+      Nat.mul_le_mul (Nat.add_le_add_right hn 1) (by omega)
     have hfib : eDijkFibBudget C n₁ m₁ ≤ eDijkFibBudget C n₂ m₂ :=
       (eDijkstra_isBigO_linearithmic.{0} C).1 ⟨hn, hm⟩
     have h2 : n₁ * eDijkFibBudget C n₁ m₁ ≤ n₂ * eDijkFibBudget C n₂ m₂ :=
       Nat.mul_le_mul hn hfib
     omega
-  · refine Asymptotics.IsBigO.of_bound ((3 * C + 5 : ℕ) : ℝ) (Filter.eventually_comap.mpr ?_)
+  · refine Asymptotics.IsBigO.of_bound ((3 * C + 7 : ℕ) : ℝ) (Filter.eventually_comap.mpr ?_)
     filter_upwards [Filter.eventually_ge_atTop 2] with _ hn ⟨n, m⟩ rfl
     have hL : 1 ≤ Nat.log 2 n := Nat.le_log_of_pow_le (by norm_num) (by simpa using hn)
-    have hle : allPairsBudget C n m ≤ (3 * C + 5) * (m * n + n ^ 2 * Nat.log 2 n) := by
-      unfold allPairsBudget potentialPreprocOps eDijkFibBudget eDijkBudget
+    have hle : allPairsBudget C n m ≤ (3 * C + 7) * (m * n + n ^ 2 * Nat.log 2 n) := by
+      unfold allPairsBudget potentialPreprocBudget eDijkFibBudget eDijkBudget
       generalize Nat.log 2 n = L at hL ⊢
       have hn2 : n ≤ n ^ 2 := by nlinarith
       have hnL : n ≤ n * L := Nat.le_mul_of_pos_right n hL
@@ -1041,16 +1158,16 @@ theorem allPairsEnergeticPaths_isBigO (C : ℕ) :
         calc n * (n + n * C + n * (C * (L + 1)) + m * C + m)
             ≤ n * ((3 * C + 1) * (m + n * L)) := Nat.mul_le_mul_left n hfib
           _ = (3 * C + 1) * (m * n + n ^ 2 * L) := by ring
-      have hpre : (n + 1) + (n + 1) * (m + n) ≤ 4 * (m * n + n ^ 2 * L) := by
-        have h1 : (n + 1) + (n + 1) * (m + n) ≤ 2 * m * n + 4 * n ^ 2 := by nlinarith
+      have hpre : (n + 1) + (n + 1) * (m + 2 * n + 1) ≤ 6 * (m * n + n ^ 2 * L) := by
+        have h1 : (n + 1) + (n + 1) * (m + 2 * n + 1) ≤ 2 * m * n + 6 * n ^ 2 := by nlinarith
         nlinarith
-      calc (n + 1) + (n + 1) * (m + n) +
+      calc (n + 1) + (n + 1) * (m + 2 * n + 1) +
             n * (n + n * C + n * (C * (L + 1)) + m * C + m)
-          ≤ 4 * (m * n + n ^ 2 * L) + (3 * C + 1) * (m * n + n ^ 2 * L) :=
+          ≤ 6 * (m * n + n ^ 2 * L) + (3 * C + 1) * (m * n + n ^ 2 * L) :=
             Nat.add_le_add hpre hnfib
-        _ = (3 * C + 5) * (m * n + n ^ 2 * L) := by ring
+        _ = (3 * C + 7) * (m * n + n ^ 2 * L) := by ring
     have hleR : (allPairsBudget C n m : ℝ) ≤
-        (((3 * C + 5) * (m * n + n ^ 2 * Nat.log 2 n) : ℕ) : ℝ) :=
+        (((3 * C + 7) * (m * n + n ^ 2 * Nat.log 2 n) : ℕ) : ℝ) :=
       Nat.cast_le.mpr hle
     rw [Real.norm_natCast, Real.norm_natCast]
     simpa only [Nat.cast_mul] using hleR

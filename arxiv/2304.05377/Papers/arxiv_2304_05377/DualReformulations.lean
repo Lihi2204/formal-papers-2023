@@ -21,7 +21,7 @@ import Mathlib.Topology.Sion
 # Dual Reformulations and DRO-over-Time Iterative Framework
 
 This module formalizes Section 2.3 ("Solving DRO via Reformulation"), Section 2.4 ("DRO over
-Time", `Alg:DRO_over_time_draft`), and the positive-definite spectral lower bound for kernel balls
+Time", Algorithm 1), and the positive-definite spectral lower bound for kernel balls
 from Aigner et al. (*Data-driven Distributionally Robust Optimization over Time*,
 `arXiv:2304.05377v1`):
 
@@ -47,37 +47,37 @@ from Aigner et al. (*Data-driven Distributionally Robust Optimization over Time*
 
 ## Main declarations
 
-- `Papers.«arxiv-2304.05377».minEigenvalue_mul_l2Norm_sq_le_kernelNormSq`,
-  `Papers.«arxiv-2304.05377».sqrt_minEigenvalue_mul_l2Norm_le_kernelNorm`,
-  `Papers.«arxiv-2304.05377».minEigenvalue_smul_one`,
-  `Papers.«arxiv-2304.05377».isCompact_kernelBall`
-- `Papers.«arxiv-2304.05377».boxDualInnerFeasible`, `Papers.«arxiv-2304.05377».boxDualInnerObj`,
-  `Papers.«arxiv-2304.05377».boxDualInnerVal`, `Papers.«arxiv-2304.05377».boxDualOptVal`,
-  `Papers.«arxiv-2304.05377».boxDual_weak_duality`,
-  `Papers.«arxiv-2304.05377».droInnerVal_boxAmbiguitySet_eq_dual`,
-  `Papers.«arxiv-2304.05377».droOptVal_boxAmbiguitySet_eq_dual`,
-  `Papers.«arxiv-2304.05377».droOptVal_ciAmbiguitySet_eq_dual`
-- `Papers.«arxiv-2304.05377».kernelDualInnerObj`, `Papers.«arxiv-2304.05377».kernelDualFeasible`,
-  `Papers.«arxiv-2304.05377».kernelDualInnerVal`, `Papers.«arxiv-2304.05377».kernelDualOptVal`,
-  `Papers.«arxiv-2304.05377».l2DualInnerObj`, `Papers.«arxiv-2304.05377».l2DualInnerVal`,
-  `Papers.«arxiv-2304.05377».l2DualOptVal`, `Papers.«arxiv-2304.05377».kernelDual_weak_duality`,
-  `Papers.«arxiv-2304.05377».droInnerVal_kernelAmbiguitySet_eq_dual`,
-  `Papers.«arxiv-2304.05377».droOptVal_kernelAmbiguitySet_eq_dual`,
-  `Papers.«arxiv-2304.05377».droInnerVal_l2AmbiguitySet_eq_dual`,
-  `Papers.«arxiv-2304.05377».droOptVal_l2AmbiguitySet_eq_dual`
-- `Papers.«arxiv-2304.05377».IsDroOverTimeSeq`
+- `Papers.arxiv_2304_05377.minEigenvalue_mul_l2Norm_sq_le_kernelNormSq`,
+  `Papers.arxiv_2304_05377.sqrt_minEigenvalue_mul_l2Norm_le_kernelNorm`,
+  `Papers.arxiv_2304_05377.minEigenvalue_smul_one`,
+  `Papers.arxiv_2304_05377.isCompact_kernelBall`
+- `Papers.arxiv_2304_05377.boxDualInnerFeasible`, `Papers.arxiv_2304_05377.boxDualInnerObj`,
+  `Papers.arxiv_2304_05377.boxDualInnerVal`, `Papers.arxiv_2304_05377.boxDualOptVal`,
+  `Papers.arxiv_2304_05377.boxDual_weak_duality`,
+  `Papers.arxiv_2304_05377.droInnerVal_boxAmbiguitySet_eq_dual`,
+  `Papers.arxiv_2304_05377.droOptVal_boxAmbiguitySet_eq_dual`,
+  `Papers.arxiv_2304_05377.droOptVal_ciAmbiguitySet_eq_dual`
+- `Papers.arxiv_2304_05377.kernelDualInnerObj`, `Papers.arxiv_2304_05377.kernelDualFeasible`,
+  `Papers.arxiv_2304_05377.kernelDualInnerVal`, `Papers.arxiv_2304_05377.kernelDualOptVal`,
+  `Papers.arxiv_2304_05377.l2DualInnerObj`, `Papers.arxiv_2304_05377.l2DualInnerVal`,
+  `Papers.arxiv_2304_05377.l2DualOptVal`, `Papers.arxiv_2304_05377.kernelDual_weak_duality`,
+  `Papers.arxiv_2304_05377.droInnerVal_kernelAmbiguitySet_eq_dual`,
+  `Papers.arxiv_2304_05377.droOptVal_kernelAmbiguitySet_eq_dual`,
+  `Papers.arxiv_2304_05377.droInnerVal_l2AmbiguitySet_eq_dual`,
+  `Papers.arxiv_2304_05377.droOptVal_l2AmbiguitySet_eq_dual`
+- `Papers.arxiv_2304_05377.IsDroOverTimeSeq`
 
 ## Source correspondence
 
-- `data_driven_dro_v2.tex`, Section 2.3 (`\eqref{Eq:DRO_ref}`): `boxDualInnerFeasible`,
+- `data_driven_dro_v2.tex`, Section 2.3 (Eq. (2)): `boxDualInnerFeasible`,
   `boxDualInnerObj`, `boxDualInnerVal`, `boxDualOptVal`, `droOptVal_boxAmbiguitySet_eq_dual`,
   `droOptVal_ciAmbiguitySet_eq_dual`.
-- `data_driven_dro_v2.tex`, Section 2.3 (`\eqref{eq:DRON_l2}`): `kernelDualInnerObj`,
+- `data_driven_dro_v2.tex`, Section 2.3 (Eq. (3)): `kernelDualInnerObj`,
   `kernelDualFeasible`, `kernelDualInnerVal`, `kernelDualOptVal`, `l2DualInnerObj`,
   `l2DualInnerVal`, `l2DualOptVal`, `droOptVal_kernelAmbiguitySet_eq_dual`,
   `droOptVal_l2AmbiguitySet_eq_dual`.
-- `data_driven_dro_v2.tex`, Section 2.4 (`Alg:DRO_over_time_draft`): `IsDroOverTimeSeq`.
-- `extension.tex`, Proof of `lemma:kernel_shrinking_difference`:
+- `data_driven_dro_v2.tex`, Section 2.4 (Algorithm 1): `IsDroOverTimeSeq`.
+- `extension.tex`, Proof of Lemma 6.9:
   `Matrix.IsHermitian.minEigenvalue`, `sqrt_minEigenvalue_mul_l2Norm_le_kernelNorm`.
 -/
 

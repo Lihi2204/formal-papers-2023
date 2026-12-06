@@ -34,7 +34,7 @@ This module formalizes local and column moisture mass conservation (Property 5),
 (Requirement 2), the positivity limiter $\Lambda$ with cellwise positivity factor $\lambda$,
 shared multi-species correlation preservation under limiting (Property 8), and the fine- and
 coarse-mesh moisture physical parametrisation steps (Properties 2 and 7) from Section 3 and
-Section 4.5 (, Figure `\ref{fig:moisture_mapping}`) of Brown, Bendall,
+Section 4.5 (`main.tex:660-814`, Figure 4) of Brown, Bendall,
 Boutle, Melvin, and Shipway (`arXiv:2310.01255`), using standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
 
@@ -48,9 +48,8 @@ Boutle, Melvin, and Shipway (`arXiv:2310.01255`), using standard Lean axioms (`p
   Shifted-mesh local moisture mass conservation (Property 5) and column-total mass identities.
 - `Papers.arxiv_2310_01255.positivityFactor`,
   `Papers.arxiv_2310_01255.positivityBlend`,
-  `Papers.arxiv_2310_01255.sharedPositivityFactor`: Positivity factor Eq.
-  (`\ref{eqn:positivity factor}`), blending operator $\Lambda$ Eq. (`\ref{eqn:Lambda}`), and
-  shared multi-species cellwise maximum factor.
+  `Papers.arxiv_2310_01255.sharedPositivityFactor`: Positivity factor Eq. (51),
+  blending operator $\Lambda$ Eq. (49), and shared multi-species cellwise maximum factor.
 - `Papers.arxiv_2310_01255.moistureProlongationLimited`,
   `Papers.arxiv_2310_01255.moistureProlongationShared`: Limited fine moisture prolongation and
   multi-species correlation-preserving limited prolongation.
@@ -61,12 +60,11 @@ Boutle, Melvin, and Shipway (`arXiv:2310.01255`), using standard Lean axioms (`p
 
 ## Source correspondence
 
-- Section 2.3 (, Eq. `\ref{eqn:moist mass}`).
+- Section 2.3 (Eq. (6), `main.tex:255-256`).
 - Section 3: Properties 2, 5, 6, 7, and 8.
-- Section 4: Requirement 2 (`\ref{req:zero preservation}`).
-- Section 4.5 (, lines 709, 741–742) and Section 4.5.3
-  (, Eqs. `\ref{eqn:Lambda}`, `\ref{eqn:positivity factor}`, lines
-  749–814, Figure `\ref{fig:moisture_mapping}`).
+- Section 4: Requirement 2 (`main.tex:415-420`).
+- Section 4.5 (`main.tex:709, 741-742`) and Section 4.5.3
+  (Eq. (49), Eq. (51), `main.tex:749-814`, Figure 4).
 -/
 
 public section
@@ -77,21 +75,21 @@ section LocalAndColumnMoistureMassConservation
 
 variable {ι : Type*}
 
-/-- Requirement 2 (`\ref{req:zero preservation}`): `moistureRestriction` maps zero to zero. -/
+/-- Requirement 2 (Section 4, `main.tex:415-420`): `moistureRestriction` maps zero to zero. -/
 theorem moistureRestriction_zero {N_j N_k : ℕ}
     (Vc : ι → Fin N_k → ℝ) (VcTilde : ι → Fin (N_k + 1) → ℝ)
     (Vf : ι → Fin N_k → Fin N_j → ℝ) (VfTilde : ι → Fin (N_k + 1) → Fin N_j → ℝ)
     (rhoHat : ι → Fin N_k → Fin N_j → ℝ) :
     moistureRestriction Vc VcTilde Vf VfTilde rhoHat 0 = 0 := map_zero _
 
-/-- Requirement 2 (`\ref{req:zero preservation}`): `moistureIdentification` maps zero to zero. -/
+/-- Requirement 2 (Section 4, `main.tex:415-420`): `moistureIdentification` maps zero to zero. -/
 theorem moistureIdentification_zero (N_j : ℕ) {N_k : ℕ}
     (Vc : ι → Fin N_k → ℝ) (VcTilde : ι → Fin (N_k + 1) → ℝ)
     (Vf : ι → Fin N_k → Fin N_j → ℝ) (VfTilde : ι → Fin (N_k + 1) → Fin N_j → ℝ)
     (rho_d : ι → Fin N_k → ℝ) (rhoHat_d : ι → Fin N_k → Fin N_j → ℝ) :
     moistureIdentification N_j Vc VcTilde Vf VfTilde rho_d rhoHat_d 0 = 0 := map_zero _
 
-/-- Requirement 2 (`\ref{req:zero preservation}`): `moistureProlongationRaw` maps zero to zero. -/
+/-- Requirement 2 (Section 4, `main.tex:415-420`): `moistureProlongationRaw` maps zero to zero. -/
 theorem moistureProlongationRaw_zero (N_j : ℕ) {N_k : ℕ}
     (Vc : ι → Fin N_k → ℝ) (VcTilde : ι → Fin (N_k + 1) → ℝ)
     (Vf : ι → Fin N_k → Fin N_j → ℝ) (VfTilde : ι → Fin (N_k + 1) → Fin N_j → ℝ)
@@ -99,7 +97,7 @@ theorem moistureProlongationRaw_zero (N_j : ℕ) {N_k : ℕ}
     (R_theta : (ι → Fin (N_k + 1) → ℝ) →ₗ[ℝ] (ι → Fin (N_k + 1) → Fin N_j → ℝ)) :
     moistureProlongationRaw N_j Vc VcTilde Vf VfTilde rho_d rhoHat_d R_theta 0 = 0 := map_zero _
 
-/-- Requirement 2 (`\ref{req:zero preservation}`): `moistureProlongation` maps zero to zero. -/
+/-- Requirement 2 (Section 4, `main.tex:415-420`): `moistureProlongation` maps zero to zero. -/
 theorem moistureProlongation_zero (N_j : ℕ) {N_k : ℕ}
     (Vc : ι → Fin N_k → ℝ) (VcTilde : ι → Fin (N_k + 1) → ℝ)
     (Vf : ι → Fin N_k → Fin N_j → ℝ) (VfTilde : ι → Fin (N_k + 1) → Fin N_j → ℝ)
@@ -108,8 +106,8 @@ theorem moistureProlongation_zero (N_j : ℕ) {N_k : ℕ}
     (lam : ι → Fin (N_k + 1) → ℝ) :
     moistureProlongation N_j Vc VcTilde Vf VfTilde rho_d rhoHat_d R_theta lam 0 = 0 := map_zero _
 
-/-- Local moisture mass conservation for $\mathcal{A}_m$ (Property 5, `\ref{prop:moisture
-conservation}`, Section 4.5 line 709): shifted coarse moisture mass equals the sum of shifted fine
+/-- Local moisture mass conservation for $\mathcal{A}_m$ (Property 5,
+Section 4.5 `main.tex:709`): shifted coarse moisture mass equals the sum of shifted fine
 moisture masses in coarse cell `(i, k)`. -/
 theorem moistureRestriction_local_mass_conservation {N_j N_k : ℕ} (hNk : 2 ≤ N_k)
     {Vc : ι → Fin N_k → ℝ} {VcTilde : ι → Fin (N_k + 1) → ℝ}
@@ -133,7 +131,7 @@ theorem moistureRestriction_local_mass_conservation {N_j N_k : ℕ} (hNk : 2 ≤
   rw [← hcons]
   field_simp [hQrho]
 
-/-- Total column moisture mass conservation for $\mathcal{A}_m$ (Eq. `\ref{eqn:moist mass}`). -/
+/-- Total column moisture mass conservation for $\mathcal{A}_m$ (Eq. (6), `main.tex:255-256`). -/
 theorem moistureRestriction_column_mass_conservation {N_j N_k : ℕ} (hNk : 2 ≤ N_k)
     {Vc : ι → Fin N_k → ℝ} {VcTilde : ι → Fin (N_k + 1) → ℝ}
     {Vf : ι → Fin N_k → Fin N_j → ℝ} (VfTilde : ι → Fin (N_k + 1) → Fin N_j → ℝ)
@@ -148,8 +146,8 @@ theorem moistureRestriction_column_mass_conservation {N_j N_k : ℕ} (hNk : 2 �
   refine Finset.sum_congr rfl (fun k _ => ?_)
   exact moistureRestriction_local_mass_conservation hNk VfTilde rhoHat_d mHat (hVcT k) (hQrho k)
 
-/-- Local moisture mass conservation for $\mathcal{I}_m$ (Property 5, `\ref{prop:moisture
-conservation}`, Section 4.5 line 709). -/
+/-- Local moisture mass conservation for $\mathcal{I}_m$ (Property 5,
+Section 4.5 `main.tex:709`). -/
 theorem moistureIdentification_local_mass_conservation {N_j N_k : ℕ} (hNk : 2 ≤ N_k) (hNj : 0 < N_j)
     (Vc : ι → Fin N_k → ℝ) (VcTilde : ι → Fin (N_k + 1) → ℝ)
     (Vf : ι → Fin N_k → Fin N_j → ℝ) {VfTilde : ι → Fin (N_k + 1) → Fin N_j → ℝ}
@@ -191,7 +189,7 @@ theorem moistureIdentification_local_mass_conservation {N_j N_k : ℕ} (hNk : 2 
   exact densityIdentification_local_mass_conservation hNj VcTilde
     (coarseMoistDensity Vc VcTilde rho_d m) hVfT
 
-/-- Total column moisture mass conservation for $\mathcal{I}_m$ (Eq. `\ref{eqn:moist mass}`). -/
+/-- Total column moisture mass conservation for $\mathcal{I}_m$ (Eq. (6), `main.tex:255-256`). -/
 theorem moistureIdentification_column_mass_conservation {N_j N_k : ℕ} (hNk : 2 ≤ N_k)
     (hNj : 0 < N_j) (Vc : ι → Fin N_k → ℝ) (VcTilde : ι → Fin (N_k + 1) → ℝ)
     (Vf : ι → Fin N_k → Fin N_j → ℝ) {VfTilde : ι → Fin (N_k + 1) → Fin N_j → ℝ}
@@ -227,8 +225,7 @@ private lemma fineMoistDensity_add_sub_cancel {N_j N_k : ℕ}
   simp only [Pi.add_apply, Pi.sub_apply]
   ring
 
-/-- Local moisture mass conservation for $\mathcal{B}_m^\dagger$ (Property 5, `\ref{prop:moisture
-conservation}`). -/
+/-- Local moisture mass conservation for $\mathcal{B}_m^\dagger$ (Property 5, Section 3). -/
 theorem moistureProlongationRaw_local_mass_conservation {N_j N_k : ℕ} (hNk : 2 ≤ N_k)
     (hNj : 0 < N_j)
     {Vc : ι → Fin N_k → ℝ} {VcTilde : ι → Fin (N_k + 1) → ℝ}
@@ -282,7 +279,7 @@ theorem moistureProlongationRaw_local_mass_conservation {N_j N_k : ℕ} (hNk : 2
   rw [hrest, sub_self, zero_add]
 
 /-- Total column moisture mass conservation for $\mathcal{B}_m^\dagger$
-(Eq. `\ref{eqn:moist mass}`). -/
+(Eq. (6), `main.tex:255-256`). -/
 theorem moistureProlongationRaw_column_mass_conservation {N_j N_k : ℕ} (hNk : 2 ≤ N_k)
     (hNj : 0 < N_j) {Vc : ι → Fin N_k → ℝ} {VcTilde : ι → Fin (N_k + 1) → ℝ}
     {Vf : ι → Fin N_k → Fin N_j → ℝ} {VfTilde : ι → Fin (N_k + 1) → Fin N_j → ℝ}
@@ -435,7 +432,7 @@ theorem moistureProlongation_local_mass_conservation_of_col_const {N_j N_k : ℕ
   ring
 
 /-- Total column moisture mass conservation for $\mathcal{B}_m$ under boundary-coupled
-$\lambda$ (Eq. `\ref{eqn:moist mass}`). -/
+$\lambda$ (Eq. (6), `main.tex:255-256`). -/
 theorem moistureProlongation_column_mass_conservation_of_col_const {N_j N_k : ℕ}
     (hNk : 2 ≤ N_k) (hNj : 0 < N_j)
     {Vc : ι → Fin N_k → ℝ} {VcTilde : ι → Fin (N_k + 1) → ℝ}
@@ -468,8 +465,8 @@ section PositivityLimiterAndPhysicsSteps
 
 variable {ι κ : Type*}
 
-/-- Cellwise positivity factor $\lambda|_i^k$ (, Eq.
-`\ref{eqn:positivity factor}`, lines 773–778): `0` when all `mMinus i k j ≥ 0`, and otherwise the
+/-- Cellwise positivity factor $\lambda|_i^k$ (Section 4.5.3, Eq. (51) at
+`main.tex:772-778`): `0` when all `mMinus i k j ≥ 0`, and otherwise the
 maximum of `-mMinus i k l / (mPlus i k l - mMinus i k l)` over indices `l` where `mMinus i k l < 0`.
 -/
 noncomputable def positivityFactor {N_j : ℕ} (mMinus mPlus : ι → κ → Fin N_j → ℝ)
@@ -554,8 +551,8 @@ theorem positivityFactor_mem_Icc {N_j : ℕ} {mMinus mPlus : ι → κ → Fin N
       linarith [hmPlus l]
   · exact ⟨le_rfl, zero_le_one⟩
 
-/-- Positivity blending operator $\Lambda[m^-, m^+]$ (, Eq.
-`\ref{eqn:Lambda}`, line 761): $(1 - \lambda) m^- + \lambda m^+$. -/
+/-- Positivity blending operator $\Lambda[m^-, m^+]$ (Section 4.5.3, Eq. (49) at
+`main.tex:760-762`): $(1 - \lambda) m^- + \lambda m^+$. -/
 def positivityBlend {N_j : ℕ} (lam : ι → κ → ℝ) (mMinus mPlus : ι → κ → Fin N_j → ℝ)
     (i : ι) (k : κ) (j : Fin N_j) : ℝ :=
   (1 - lam i k) * mMinus i k j + lam i k * mPlus i k j
@@ -571,7 +568,7 @@ theorem positivityBlend_apply {N_j : ℕ} (lam : ι → κ → ℝ) (mMinus mPlu
       (1 - lam i k) * mMinus i k j + lam i k * mPlus i k j := by rfl
 
 /-- Any limiter $\lambda \in [\lambda_*, 1]$ above `positivityFactor` yields nonnegative blended
-values when $m^+ \ge 0$ (supporting shared multi-species $\lambda$, line 786). -/
+values when $m^+ \ge 0$ (supporting shared multi-species $\lambda$, `main.tex:786`). -/
 theorem positivityBlend_nonneg_of_ge {N_j : ℕ} {lam : ι → κ → ℝ}
     {mMinus mPlus : ι → κ → Fin N_j → ℝ} {i : ι} {k : κ}
     (hge : positivityFactor mMinus mPlus i k ≤ lam i k) (hle : lam i k ≤ 1)
@@ -588,8 +585,8 @@ theorem positivityBlend_nonneg_of_ge {N_j : ℕ} {lam : ι → κ → ℝ}
     rw [div_le_iff₀ hden] at hsup
     linarith
 
-/-- Property 7 (`\ref{prop:moisture positivity}`, Eq. `\ref{eqn:Lambda}`): $\Lambda[m^-, m^+] \ge 0$
-with the positivity factor Eq. (`\ref{eqn:positivity factor}`) whenever $m^+ \ge 0$. -/
+/-- Property 7 (Section 3, Eq. (49) at `main.tex:760`): $\Lambda[m^-, m^+] \ge 0$
+with the positivity factor Eq. (51) whenever $m^+ \ge 0$. -/
 theorem positivityBlend_nonneg {N_j : ℕ} {mMinus mPlus : ι → κ → Fin N_j → ℝ} {i : ι} {k : κ}
     (hmPlus : ∀ j : Fin N_j, 0 ≤ mPlus i k j) (j : Fin N_j) :
     0 ≤ positivityBlend (positivityFactor mMinus mPlus) mMinus mPlus i k j :=
@@ -602,7 +599,7 @@ theorem positivityBlend_eq_fst_of_nonneg {N_j : ℕ} (mMinus mPlus : ι → κ �
     positivityBlend (positivityFactor mMinus mPlus) mMinus mPlus i k j = mMinus i k j := by
   simp [positivityBlend_apply, positivityFactor_eq_zero_of_nonneg hmMinus]
 
-/-- Shared multi-species positivity factor (Section 4.5.3, line 786): the maximum of the
+/-- Shared multi-species positivity factor (Section 4.5.3, `main.tex:786`): the maximum of the
 individual species positivity factors in cell `(i, k)`, used across all moisture species to preserve
 linear correlations. -/
 noncomputable def sharedPositivityFactor {N_r N_j : ℕ}
@@ -651,7 +648,7 @@ theorem sharedPositivityFactor_mem_Icc {N_r N_j : ℕ}
   · exact ⟨le_rfl, zero_le_one⟩
 
 /-- Blending with `sharedPositivityFactor` ensures nonnegativity for every species `r` (Property 7
-+ line 786). -/
++ `main.tex:786`). -/
 theorem positivityBlend_shared_nonneg {N_r N_j : ℕ}
     {mMinus mPlus : Fin N_r → ι → κ → Fin N_j → ℝ} {i : ι} {k : κ}
     (hmPlus : ∀ (r : Fin N_r) (j : Fin N_j), 0 ≤ mPlus r i k j)
@@ -661,7 +658,7 @@ theorem positivityBlend_shared_nonneg {N_r N_j : ℕ}
     (sharedPositivityFactor_mem_Icc hmPlus).2 (hmPlus r) j
 
 /-- Blending with any shared limiter `lam` preserves affine linear correlations (Property 8,
-line 786). -/
+`main.tex:786`). -/
 theorem positivityBlend_shared_linear_corr {N_j : ℕ} (lam : ι → κ → ℝ)
     {mMinus₁ mMinus₂ mPlus₁ mPlus₂ : ι → κ → Fin N_j → ℝ} {α β : ℝ}
     (hMinus : mMinus₁ = fun i k j => α * mMinus₂ i k j + β)
@@ -673,7 +670,7 @@ theorem positivityBlend_shared_linear_corr {N_j : ℕ} (lam : ι → κ → ℝ)
   ring
 
 /-- Limited moisture prolongation $\mathcal{B}_m$ using the cellwise positivity factor
-(Eqs. `\ref{eqn:positivity factor}` and line 782). -/
+(Eq. (51) at `main.tex:772-778` and Eq. (52) at `main.tex:782`). -/
 noncomputable def moistureProlongationLimited (N_j : ℕ) {N_k : ℕ}
     (Vc : ι → Fin N_k → ℝ) (VcTilde : ι → Fin (N_k + 1) → ℝ)
     (Vf : ι → Fin N_k → Fin N_j → ℝ) (VfTilde : ι → Fin (N_k + 1) → Fin N_j → ℝ)
@@ -827,7 +824,7 @@ theorem moistureProlongationShared_linear_corr {N_r N_j N_k : ℕ} (hNj : 0 < N_
         (densityIdentification N_j Vc Vf rho_d) R_theta mSpecies r₂ i k j + β :=
   moistureProlongation_linear_corr hNj hVc hVf hVcT hVfT rho_d hQrhoC R_theta _ hR hcorr
 
-/-- Fine-mesh physical parametrisation moisture update (Figure `\ref{fig:moisture_mapping}`, upper
+/-- Fine-mesh physical parametrisation moisture update (Figure 4 at `main.tex:806-814`, upper
 branch): $m_r^{n+1} = m_r^n + \mathcal{A}_m[\Delta\widehat{\mathcal{P}}[\mathcal{B}_m^{\mathrm{lim}}
 [m_r^n]]]$. -/
 noncomputable def fineMoisturePhysicsStep (N_j : ℕ) {N_k : ℕ}
@@ -865,8 +862,7 @@ theorem fineMoisturePhysicsStep_apply (N_j : ℕ) {N_k : ℕ}
           (moistureProlongationLimited N_j Vc VcTilde Vf VfTilde rho_d rhoHat_d R_theta m_n))
         i k := by rfl
 
-/-- Steady-state preservation (Property 2, `\ref{prop:steady-state}`) for
-`fineMoisturePhysicsStep`. -/
+/-- Steady-state preservation (Property 2, Section 3) for `fineMoisturePhysicsStep`. -/
 theorem fineMoisturePhysicsStep_steady_state (N_j : ℕ) {N_k : ℕ}
     (Vc : ι → Fin N_k → ℝ) (VcTilde : ι → Fin (N_k + 1) → ℝ)
     (Vf : ι → Fin N_k → Fin N_j → ℝ) (VfTilde : ι → Fin (N_k + 1) → Fin N_j → ℝ)
@@ -881,8 +877,8 @@ theorem fineMoisturePhysicsStep_steady_state (N_j : ℕ) {N_k : ℕ}
   dsimp only
   rw [paramIncrement_eq_zero_of_fixed hPf, map_zero, add_zero]
 
-/-- Coarse-mesh physical parametrisation moisture update (, Eqs. at lines
-791, 796, and 801; Figure `\ref{fig:moisture_mapping}`, lower branch): blends
+/-- Coarse-mesh physical parametrisation moisture update (Eqs. (53)–(55) at `main.tex:790-802`;
+Figure 4 at `main.tex:806-814`, lower branch): blends
 $m_r^\dagger = m_r^n + \mathcal{B}_m^\dagger[\Delta\overline{\mathcal{P}}[\mathcal{A}_m[m_r^n]]]$
 with $m_r^I = \mathcal{I}_m[\mathcal{A}_m[m_r^n] + \Delta\overline{\mathcal{P}}
 [\mathcal{A}_m[m_r^n]]]$ via $\Lambda$. -/
@@ -950,7 +946,7 @@ theorem coarseMoisturePhysicsStep_nonneg (N_j : ℕ) {N_k : ℕ}
   rw [coarseMoisturePhysicsStep_apply]
   exact positivityBlend_nonneg hmI j
 
-/-- Steady-state preservation (Property 2, `\ref{prop:steady-state}`) for
+/-- Steady-state preservation (Property 2, Section 3) for
 `coarseMoisturePhysicsStep` on nonnegative `m_n`. -/
 theorem coarseMoisturePhysicsStep_steady_state (N_j : ℕ) {N_k : ℕ}
     (Vc : ι → Fin N_k → ℝ) (VcTilde : ι → Fin (N_k + 1) → ℝ)

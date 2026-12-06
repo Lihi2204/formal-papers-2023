@@ -50,21 +50,21 @@ uncertain polynomial obstacles from Han, Jasour, and Williams (`arXiv:2303.01631
 ## Source correspondence
 
 In `arXiv:2303.01631v2`:
-- Section 3.2 (`sec/method/method_2_tube_verification.tex`), `\eqref{tube}`, `\eqref{SOS_t_Cond1}`,
-  and Theorem 2 (citing Theorem 3 of Jasour, Wang, and Williams 2021): `quadForm`, `ellipsoidTube`,
-  `polyToTubeVar`, `tubeSubstHom`, `eval_tubeSubstHom`, `timeIntervalPoly`, `ellipsoidGenPoly`,
-  `IsSOSTubeCertificate`, `IsBoundedDegreeSOSTubeCertificate`,
+- Section 3.2 (`sec/method/method_2_tube_verification.tex`), Eq. (7) (line 4), Eqs. (8)--(9)
+  (lines 13--20), and Theorem 2 (citing Theorem 3 of Jasour, Wang, and Williams 2021): `quadForm`,
+  `ellipsoidTube`, `polyToTubeVar`, `tubeSubstHom`, `eval_tubeSubstHom`, `timeIntervalPoly`,
+  `ellipsoidGenPoly`, `IsSOSTubeCertificate`, `IsBoundedDegreeSOSTubeCertificate`,
   `ellipsoidTube_subset_innerRiskContour_of_sos`, `ellipsoidTube_subset_riskContour_of_sos`,
   `IsJointSOSTubeCertificate`, `ellipsoidTube_subset_jointInnerRiskContour_of_sos`,
   `ellipsoidTube_subset_jointRiskContour_of_sos`.
-- Section 4.2 (`sec/experiments.tex`, line 122, `fig:outer_approx_car`):
+- Section 4.2 (`sec/experiments.tex`, line 122, Figure 5):
   `ellipsoidTube_subset_innerRiskContour_of_outerQuad`,
   `ellipsoidTube_subset_riskContour_of_outerQuad`.
 
 ## Formalization notes
 
 - In `sec/method/method_2_tube_verification.tex`
-  (`arXiv:2303.01631v2`), the second equation of `\eqref{SOS_t_Cond1}` writes
+  (`arXiv:2303.01631v2`), the second equation (Eq. (9), lines 17--20) of Theorem 2 writes
   $$P_{2i}(\mathcal{P}(t)+\hat{\mathbf{x}}_0,t) = \sigma_{3i}(t,\hat{\mathbf{x}}_0) +
     \sigma_{4i}(t,\hat{\mathbf{x}}_0)(t-t_0)(t_f-t) +
     \sigma_{5i}(t,\hat{\mathbf{x}}_0)(1-\hat{\mathbf{x}}_0^T Q \hat{\mathbf{x}}_0),$$
@@ -72,12 +72,12 @@ In `arXiv:2303.01631v2`:
   certify nonnegativity on $[t_0, t_f] \times \{\hat{\mathbf{x}}_0 : \hat{\mathbf{x}}_0^T Q
   \hat{\mathbf{x}}_0 \leq 1\}$, the unnegated equation implies $P_{2i} = E[g_i] \geq 0$ (placing
   the tube inside the mean obstacle) rather than the risk-contour condition $P_{2i} = E[g_i] \leq
-  0$ of `\eqref{risk_contour}`. Replacing $P_{2i}$ by $-P_{2i}$ on the left-hand side (as in
+  0$ of Eq. (5). Replacing $P_{2i}$ by $-P_{2i}$ on the left-hand side (as in
   `IsSOSTubeCertificate`) restores soundness; `erratum_unsigned_sos_tube_counterexample` exhibits a
   2D disc tube satisfying the unnegated equations whose collision probability is $1 > \Delta$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2303_01631
 
@@ -89,12 +89,13 @@ open scoped BigOperators Matrix MatrixOrder
 section EllipsoidalTubes
 
 /-- Real quadratic form `v ↦ vᵀ Q v` on `EuclideanSpace ℝ (Fin n)`. -/
+@[nolint defsWithUnderscore]
 def quadForm {n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ) (v : EuclideanSpace ℝ (Fin n)) : ℝ :=
   dotProduct v.ofLp (Q *ᵥ v.ofLp)
 
 /-- Definitional characterization of `quadForm`. -/
 theorem quadForm_def {n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ) (v : EuclideanSpace ℝ (Fin n)) :
-    quadForm Q v = dotProduct v.ofLp (Q *ᵥ v.ofLp) := rfl
+    quadForm Q v = dotProduct v.ofLp (Q *ᵥ v.ofLp) := by rfl
 
 /-- Double-sum coordinate expansion of `quadForm Q v`. -/
 theorem quadForm_eq_sum {n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ) (v : EuclideanSpace ℝ (Fin n)) :
@@ -169,6 +170,7 @@ theorem continuous_quadForm {n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ) : Continu
 
 /-- Ellipsoidal tube cross-section `{x | quadForm Q (x - evalPolyTraj traj t) ≤ 1}` centered
 at the nominal trajectory `traj` at time `t` with shape matrix `Q`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ellipsoidTube {n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ)
     (traj : PolyTrajectory n) (t : ℝ) : Set (EuclideanSpace ℝ (Fin n)) :=
   {x | quadForm Q (x - evalPolyTraj traj t) ≤ 1}
@@ -176,12 +178,12 @@ noncomputable def ellipsoidTube {n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ)
 /-- Definitional characterization of `ellipsoidTube`. -/
 theorem ellipsoidTube_def {n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ)
     (traj : PolyTrajectory n) (t : ℝ) :
-    ellipsoidTube Q traj t = {x | quadForm Q (x - evalPolyTraj traj t) ≤ 1} := rfl
+    ellipsoidTube Q traj t = {x | quadForm Q (x - evalPolyTraj traj t) ≤ 1} := by rfl
 
 /-- Membership characterization for `ellipsoidTube`. -/
 @[simp, grind =] lemma mem_ellipsoidTube_iff {n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ)
     (traj : PolyTrajectory n) (t : ℝ) (x : EuclideanSpace ℝ (Fin n)) :
-    x ∈ ellipsoidTube Q traj t ↔ quadForm Q (x - evalPolyTraj traj t) ≤ 1 := Iff.rfl
+    x ∈ ellipsoidTube Q traj t ↔ quadForm Q (x - evalPolyTraj traj t) ≤ 1 := by rfl
 
 /-- The nominal trajectory point `evalPolyTraj traj t` always belongs to `ellipsoidTube`. -/
 theorem evalPolyTraj_mem_ellipsoidTube {n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ)
@@ -234,14 +236,20 @@ end EllipsoidalTubes
 
 section TubeSubstitution
 
+/-- Polynomial ring `ℝ[t, x₀]` for semialgebraic SOS certificate multipliers in scalar time
+(`Unit`) and tube deviation state (`Fin n`). -/
+@[nolint defsWithUnderscore]
+abbrev TubeSOSPoly (n : ℕ) : Type := MvPolynomial (Unit ⊕ Fin n) ℝ
+
 /-- Embeds a univariate time polynomial `q : Polynomial ℝ` into `MvPolynomial (Unit ⊕ Fin n) ℝ`
 as a polynomial in the time variable `Sum.inl ()`. -/
+@[nolint defsWithUnderscore]
 noncomputable def polyToTubeVar {n : ℕ} (q : Polynomial ℝ) : MvPolynomial (Unit ⊕ Fin n) ℝ :=
   Polynomial.aeval (MvPolynomial.X (Sum.inl ())) q
 
 /-- Definitional characterization of `polyToTubeVar`. -/
 theorem polyToTubeVar_def {n : ℕ} (q : Polynomial ℝ) :
-    polyToTubeVar (n := n) q = Polynomial.aeval (MvPolynomial.X (Sum.inl ())) q := rfl
+    polyToTubeVar (n := n) q = Polynomial.aeval (MvPolynomial.X (Sum.inl ())) q := by rfl
 
 /-- Evaluating `polyToTubeVar q` at `(f, x₀)` equals `q.eval (f ())`. -/
 @[simp, grind =] lemma eval_polyToTubeVar_fn {n : ℕ} (q : Polynomial ℝ) (f : Unit → ℝ)
@@ -260,6 +268,7 @@ lemma eval_polyToTubeVar {n : ℕ} (q : Polynomial ℝ) (t : ℝ)
 
 /-- `ℝ`-algebra homomorphism substituting `(x, t) ↦ (evalPolyTraj traj t + x₀, t)` into a
 state-time polynomial `P : MvPolynomial (Fin n ⊕ Unit) ℝ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def tubeSubstHom {n : ℕ} (traj : PolyTrajectory n) :
     MvPolynomial (Fin n ⊕ Unit) ℝ →ₐ[ℝ] MvPolynomial (Unit ⊕ Fin n) ℝ :=
   MvPolynomial.aeval (Sum.elim
@@ -270,7 +279,7 @@ noncomputable def tubeSubstHom {n : ℕ} (traj : PolyTrajectory n) :
 theorem tubeSubstHom_def {n : ℕ} (traj : PolyTrajectory n) :
     tubeSubstHom traj = MvPolynomial.aeval (Sum.elim
       (fun i : Fin n ↦ polyToTubeVar (traj i) + MvPolynomial.X (Sum.inr i))
-      (fun _ : Unit ↦ MvPolynomial.X (Sum.inl ()))) := rfl
+      (fun _ : Unit ↦ MvPolynomial.X (Sum.inl ()))) := by rfl
 
 /-- Image of a constant polynomial under `tubeSubstHom`. -/
 @[grind =] lemma tubeSubstHom_C {n : ℕ} (traj : PolyTrajectory n) (r : ℝ) :
@@ -309,6 +318,7 @@ section GeneratorPolynomials
 
 /-- Semialgebraic time-interval generator `(t - t₀) * (tf - t)` in
 `MvPolynomial (Unit ⊕ Fin n) ℝ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def timeIntervalPoly {n : ℕ} (t₀ tf : ℝ) : MvPolynomial (Unit ⊕ Fin n) ℝ :=
   (MvPolynomial.X (Sum.inl ()) - MvPolynomial.C t₀) *
     (MvPolynomial.C tf - MvPolynomial.X (Sum.inl ()))
@@ -316,7 +326,7 @@ noncomputable def timeIntervalPoly {n : ℕ} (t₀ tf : ℝ) : MvPolynomial (Uni
 /-- Definitional characterization of `timeIntervalPoly`. -/
 theorem timeIntervalPoly_def {n : ℕ} (t₀ tf : ℝ) :
     timeIntervalPoly (n := n) t₀ tf = (MvPolynomial.X (Sum.inl ()) - MvPolynomial.C t₀) *
-      (MvPolynomial.C tf - MvPolynomial.X (Sum.inl ())) := rfl
+      (MvPolynomial.C tf - MvPolynomial.X (Sum.inl ())) := by rfl
 
 /-- Pointwise evaluation of `timeIntervalPoly t₀ tf` at `(f, x₀)`. -/
 @[simp, grind =] lemma eval_timeIntervalPoly_fn {n : ℕ} (t₀ tf : ℝ) (f : Unit → ℝ)
@@ -336,6 +346,7 @@ theorem eval_timeIntervalPoly_nonneg {n : ℕ} {t₀ tf t : ℝ} (ht : t ∈ Set
   rw [eval_timeIntervalPoly]; exact mul_nonneg (sub_nonneg.mpr ht.1) (sub_nonneg.mpr ht.2)
 
 /-- Semialgebraic ellipsoid generator `1 - x₀ᵀ Q x₀` in `MvPolynomial (Unit ⊕ Fin n) ℝ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ellipsoidGenPoly {n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ) :
     MvPolynomial (Unit ⊕ Fin n) ℝ :=
   1 - ∑ i : Fin n, ∑ j : Fin n,
@@ -344,7 +355,7 @@ noncomputable def ellipsoidGenPoly {n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ) :
 /-- Definitional characterization of `ellipsoidGenPoly`. -/
 theorem ellipsoidGenPoly_def {n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ) :
     ellipsoidGenPoly Q = 1 - ∑ i : Fin n, ∑ j : Fin n,
-      MvPolynomial.C (Q i j) * MvPolynomial.X (Sum.inr i) * MvPolynomial.X (Sum.inr j) := rfl
+      MvPolynomial.C (Q i j) * MvPolynomial.X (Sum.inr i) * MvPolynomial.X (Sum.inr j) := by rfl
 
 /-- Pointwise evaluation of `ellipsoidGenPoly Q` at `(f, x₀)`. -/
 @[simp, grind =] lemma eval_ellipsoidGenPoly_fn {n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ)
@@ -384,6 +395,7 @@ section SOSTubeVerification
 /-- Sum-of-squares (SOS) tube verification certificate for state-time moment polynomials
 `(P₁, P₂)` along nominal trajectory `traj`, shape matrix `Q`, risk bound `Δ`, and time interval
 `[t₀, tf]`. -/
+@[nolint defsWithUnderscore]
 def IsSOSTubeCertificate {n : ℕ} (P₁ P₂ : MvPolynomial (Fin n ⊕ Unit) ℝ)
     (Q : Matrix (Fin n) (Fin n) ℝ) (traj : PolyTrajectory n) (Δ t₀ tf : ℝ) : Prop :=
   ∃ σ₀ σ₁ σ₂ σ₃ σ₄ σ₅ : MvPolynomial (Unit ⊕ Fin n) ℝ,
@@ -401,7 +413,7 @@ theorem isSOSTubeCertificate_def {n : ℕ} (P₁ P₂ : MvPolynomial (Fin n ⊕ 
         tubeSubstHom traj P₂ ^ 2 - MvPolynomial.C (1 - Δ) * tubeSubstHom traj P₁ =
           σ₀ + σ₁ * timeIntervalPoly t₀ tf + σ₂ * ellipsoidGenPoly Q ∧
         -tubeSubstHom traj P₂ =
-          σ₃ + σ₄ * timeIntervalPoly t₀ tf + σ₅ * ellipsoidGenPoly Q) := rfl
+          σ₃ + σ₄ * timeIntervalPoly t₀ tf + σ₅ * ellipsoidGenPoly Q) := by rfl
 
 /-- Equivalence characterization of `IsSOSTubeCertificate`. -/
 @[simp, grind =] lemma isSOSTubeCertificate_iff {n : ℕ} (P₁ P₂ : MvPolynomial (Fin n ⊕ Unit) ℝ)
@@ -412,9 +424,10 @@ theorem isSOSTubeCertificate_def {n : ℕ} (P₁ P₂ : MvPolynomial (Fin n ⊕ 
         tubeSubstHom traj P₂ ^ 2 - MvPolynomial.C (1 - Δ) * tubeSubstHom traj P₁ =
           σ₀ + σ₁ * timeIntervalPoly t₀ tf + σ₂ * ellipsoidGenPoly Q ∧
         -tubeSubstHom traj P₂ =
-          σ₃ + σ₄ * timeIntervalPoly t₀ tf + σ₅ * ellipsoidGenPoly Q := Iff.rfl
+          σ₃ + σ₄ * timeIntervalPoly t₀ tf + σ₅ * ellipsoidGenPoly Q := by rfl
 
 /-- Bounded-degree SOS tube verification certificate of half-degree at most `d`. -/
+@[nolint defsWithUnderscore]
 def IsBoundedDegreeSOSTubeCertificate (d : ℕ) {n : ℕ}
     (P₁ P₂ : MvPolynomial (Fin n ⊕ Unit) ℝ) (Q : Matrix (Fin n) (Fin n) ℝ)
     (traj : PolyTrajectory n) (Δ t₀ tf : ℝ) : Prop :=
@@ -444,7 +457,7 @@ theorem isBoundedDegreeSOSTubeCertificate_def (d : ℕ) {n : ℕ}
         tubeSubstHom traj P₂ ^ 2 - MvPolynomial.C (1 - Δ) * tubeSubstHom traj P₁ =
           σ₀ + σ₁ * timeIntervalPoly t₀ tf + σ₂ * ellipsoidGenPoly Q ∧
         -tubeSubstHom traj P₂ =
-          σ₃ + σ₄ * timeIntervalPoly t₀ tf + σ₅ * ellipsoidGenPoly Q) := rfl
+          σ₃ + σ₄ * timeIntervalPoly t₀ tf + σ₅ * ellipsoidGenPoly Q) := by rfl
 
 /-- Equivalence characterization of `IsBoundedDegreeSOSTubeCertificate`. -/
 @[simp, grind =] lemma isBoundedDegreeSOSTubeCertificate_iff (d : ℕ) {n : ℕ}
@@ -461,7 +474,7 @@ theorem isBoundedDegreeSOSTubeCertificate_def (d : ℕ) {n : ℕ}
         tubeSubstHom traj P₂ ^ 2 - MvPolynomial.C (1 - Δ) * tubeSubstHom traj P₁ =
           σ₀ + σ₁ * timeIntervalPoly t₀ tf + σ₂ * ellipsoidGenPoly Q ∧
         -tubeSubstHom traj P₂ =
-          σ₃ + σ₄ * timeIntervalPoly t₀ tf + σ₅ * ellipsoidGenPoly Q := Iff.rfl
+          σ₃ + σ₄ * timeIntervalPoly t₀ tf + σ₅ * ellipsoidGenPoly Q := by rfl
 
 /-- Every bounded-degree SOS tube certificate induces an `IsSOSTubeCertificate`. -/
 theorem IsBoundedDegreeSOSTubeCertificate.isSOSTubeCertificate {d n : ℕ}
@@ -699,6 +712,7 @@ end SOSTubeVerification
 section JointSOSTubeVerification
 
 /-- Joint SOS tube verification certificate across `M` uncertain obstacles. -/
+@[nolint defsWithUnderscore]
 def IsJointSOSTubeCertificate {M n : ℕ} (P₁ P₂ : Fin M → MvPolynomial (Fin n ⊕ Unit) ℝ)
     (Q : Matrix (Fin n) (Fin n) ℝ) (traj : PolyTrajectory n) (Δ t₀ tf : ℝ) : Prop :=
   ∀ i : Fin M, IsSOSTubeCertificate (P₁ i) (P₂ i) Q traj Δ t₀ tf
@@ -707,16 +721,17 @@ def IsJointSOSTubeCertificate {M n : ℕ} (P₁ P₂ : Fin M → MvPolynomial (F
 theorem isJointSOSTubeCertificate_def {M n : ℕ} (P₁ P₂ : Fin M → MvPolynomial (Fin n ⊕ Unit) ℝ)
     (Q : Matrix (Fin n) (Fin n) ℝ) (traj : PolyTrajectory n) (Δ t₀ tf : ℝ) :
     IsJointSOSTubeCertificate P₁ P₂ Q traj Δ t₀ tf =
-      (∀ i : Fin M, IsSOSTubeCertificate (P₁ i) (P₂ i) Q traj Δ t₀ tf) := rfl
+      (∀ i : Fin M, IsSOSTubeCertificate (P₁ i) (P₂ i) Q traj Δ t₀ tf) := by rfl
 
 /-- Equivalence characterization of `IsJointSOSTubeCertificate`. -/
 @[simp, grind =] lemma isJointSOSTubeCertificate_iff {M n : ℕ}
     (P₁ P₂ : Fin M → MvPolynomial (Fin n ⊕ Unit) ℝ)
     (Q : Matrix (Fin n) (Fin n) ℝ) (traj : PolyTrajectory n) (Δ t₀ tf : ℝ) :
     IsJointSOSTubeCertificate P₁ P₂ Q traj Δ t₀ tf ↔
-      ∀ i : Fin M, IsSOSTubeCertificate (P₁ i) (P₂ i) Q traj Δ t₀ tf := Iff.rfl
+      ∀ i : Fin M, IsSOSTubeCertificate (P₁ i) (P₂ i) Q traj Δ t₀ tf := by rfl
 
 /-- Bounded-degree joint SOS tube verification certificate across `M` uncertain obstacles. -/
+@[nolint defsWithUnderscore]
 def IsBoundedDegreeJointSOSTubeCertificate (deg : ℕ) {M n : ℕ}
     (P₁ P₂ : Fin M → MvPolynomial (Fin n ⊕ Unit) ℝ)
     (Q : Matrix (Fin n) (Fin n) ℝ) (traj : PolyTrajectory n) (Δ t₀ tf : ℝ) : Prop :=
@@ -727,14 +742,14 @@ theorem isBoundedDegreeJointSOSTubeCertificate_def (deg : ℕ) {M n : ℕ}
     (P₁ P₂ : Fin M → MvPolynomial (Fin n ⊕ Unit) ℝ)
     (Q : Matrix (Fin n) (Fin n) ℝ) (traj : PolyTrajectory n) (Δ t₀ tf : ℝ) :
     IsBoundedDegreeJointSOSTubeCertificate deg P₁ P₂ Q traj Δ t₀ tf =
-      (∀ i : Fin M, IsBoundedDegreeSOSTubeCertificate deg (P₁ i) (P₂ i) Q traj Δ t₀ tf) := rfl
+      (∀ i : Fin M, IsBoundedDegreeSOSTubeCertificate deg (P₁ i) (P₂ i) Q traj Δ t₀ tf) := by rfl
 
 /-- Equivalence characterization of `IsBoundedDegreeJointSOSTubeCertificate`. -/
 @[simp, grind =] lemma isBoundedDegreeJointSOSTubeCertificate_iff (deg : ℕ) {M n : ℕ}
     (P₁ P₂ : Fin M → MvPolynomial (Fin n ⊕ Unit) ℝ)
     (Q : Matrix (Fin n) (Fin n) ℝ) (traj : PolyTrajectory n) (Δ t₀ tf : ℝ) :
     IsBoundedDegreeJointSOSTubeCertificate deg P₁ P₂ Q traj Δ t₀ tf ↔
-      ∀ i : Fin M, IsBoundedDegreeSOSTubeCertificate deg (P₁ i) (P₂ i) Q traj Δ t₀ tf := Iff.rfl
+      ∀ i : Fin M, IsBoundedDegreeSOSTubeCertificate deg (P₁ i) (P₂ i) Q traj Δ t₀ tf := by rfl
 
 /-- Every bounded-degree joint SOS tube certificate induces an `IsJointSOSTubeCertificate`. -/
 theorem IsBoundedDegreeJointSOSTubeCertificate.isJointSOSTubeCertificate {deg M n : ℕ}
@@ -1068,7 +1083,7 @@ moment polynomials `(secondMomentPoly μ w p, firstMomentPoly μ w p)` admit an 
 theorem nonvacuous_sosTubeCertificate_moving_disc :
     let μ := TauCeti.Probability.rademacherMeasure
     let w : ℝ → Fin 1 → ℝ := fun ω _ ↦ (7 + ω) / 20
-    let p : MvPolynomial (Fin 2 ⊕ Fin 1 ⊕ Unit) ℝ :=
+    let p : ObstaclePoly 2 1 :=
       MvPolynomial.X (Sum.inl 0) ^ 2 + MvPolynomial.X (Sum.inl 1) ^ 2 -
         MvPolynomial.X (Sum.inr (Sum.inl 0)) ^ 2
     let traj : PolyTrajectory 2 := ![Polynomial.X + Polynomial.C 2, 0]
@@ -1100,10 +1115,10 @@ theorem nonvacuous_sosTubeCertificate_moving_disc :
   obtain ⟨hmom, hP2_eq, hP1_eq⟩ := rademacher_disc_moments
   obtain ⟨hr2_eq, hs_eq⟩ := moving_disc_tube_radius_sq_ge
   have hQ_posDef : Q.PosDef := Matrix.PosDef.one.smul (by norm_num)
-  let w0 : MvPolynomial (Unit ⊕ Fin 2) ℝ := MvPolynomial.C 3 * discS + discS ^ 2 + discY1 ^ 2
-  let σ₃ : MvPolynomial (Unit ⊕ Fin 2) ℝ :=
+  let w0 : TubeSOSPoly 2 := MvPolynomial.C 3 * discS + discS ^ 2 + discY1 ^ 2
+  let σ₃ : TubeSOSPoly 2 :=
     MvPolynomial.C ((17 : ℝ) / 8) + MvPolynomial.C 3 * discSBase + discS ^ 2 + discY1 ^ 2
-  let σ₀ : MvPolynomial (Unit ⊕ Fin 2) ℝ :=
+  let σ₀ : TubeSOSPoly 2 :=
     MvPolynomial.C ((22523 : ℝ) / 50000) +
       MvPolynomial.C ((17 : ℝ) / 40) * (MvPolynomial.C 3 * discSBase + discY1 ^ 2) +
       MvPolynomial.C ((17 : ℝ) / 40) * discS ^ 2 + MvPolynomial.C ((1 : ℝ) / 10) * w0 ^ 2
@@ -1134,7 +1149,7 @@ theorem nonvacuous_sosTubeCertificate_moving_disc :
       apply MvPolynomial.funext; intro v
       dsimp [w0]; rw [hs_eq]; simp [discT, discY0, discY1]; ring
     rw [hw0_eq]
-    have h2 : (2 : MvPolynomial (Unit ⊕ Fin 2) ℝ).totalDegree ≤ 1 := by
+    have h2 : (2 : TubeSOSPoly 2).totalDegree ≤ 1 := by
       rw [← map_ofNat MvPolynomial.C 2, MvPolynomial.totalDegree_C]; exact Nat.zero_le _
     have hd : (discT + discY0 + 2).totalDegree ≤ 1 :=
       totalDegree_add_le (totalDegree_add_le hdeg_T hdeg_Y0) h2
@@ -1204,7 +1219,7 @@ x ^ 2 + y ^ 2 - w ^ 2` (`w ∈ {3 / 10, 4 / 10}`),
 theorem nonvacuous_outerQuad_moving_disc :
     let μ := TauCeti.Probability.rademacherMeasure
     let w : ℝ → Fin 1 → ℝ := fun ω _ ↦ (7 + ω) / 20
-    let p : MvPolynomial (Fin 2 ⊕ Fin 1 ⊕ Unit) ℝ :=
+    let p : ObstaclePoly 2 1 :=
       MvPolynomial.X (Sum.inl 0) ^ 2 + MvPolynomial.X (Sum.inl 1) ^ 2 -
         MvPolynomial.X (Sum.inr (Sum.inl 0)) ^ 2
     let traj : PolyTrajectory 2 := ![Polynomial.X + Polynomial.C 2, 0]
@@ -1215,7 +1230,7 @@ theorem nonvacuous_outerQuad_moving_disc :
   change ∀ t ∈ Set.Icc (0 : ℝ) 1,
     ellipsoidTube Q traj t ⊆
       innerRiskContour TauCeti.Probability.rademacherMeasure discRadNoise discRadObstacle (1 / 10) t
-  let q : MvPolynomial (Fin 2 ⊕ Unit) ℝ :=
+  let q : StateTimePoly 2 :=
     MvPolynomial.C ((1 : ℝ) / 4) -
       (MvPolynomial.X (Sum.inl 0) ^ 2 + MvPolynomial.X (Sum.inl 1) ^ 2)
   obtain ⟨hmom, hP2_eq, hP1_eq⟩ := rademacher_disc_moments
@@ -1236,7 +1251,7 @@ theorem nonvacuous_outerQuad_moving_disc :
         evalStateTimePoly_C, evalStateTimePoly_mul, evalStateTimePoly_pow,
         evalStateTimePoly_X_state]
       set r2 : ℝ := x 0 ^ 2 + x 1 ^ 2; nlinarith [sq_nonneg (r2 - 1 / 4)]
-  let σ₀ : MvPolynomial (Unit ⊕ Fin 2) ℝ :=
+  let σ₀ : TubeSOSPoly 2 :=
     MvPolynomial.C 2 + MvPolynomial.C 3 * discSBase + discS ^ 2 + discY1 ^ 2
   have hσ₀ : IsSumSq σ₀ :=
     (((isSumSq_C (by norm_num)).add ((isSumSq_C (by norm_num)).mul

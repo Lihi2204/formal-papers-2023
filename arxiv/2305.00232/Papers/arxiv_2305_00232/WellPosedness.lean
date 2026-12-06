@@ -77,10 +77,11 @@ asymptotics of regularized solutions in Banach spaces with a separable predual.
 ## Source correspondence
 
 Formalizes material from `arXiv:2305.00232v1`:
-- Section 2.3, Assumption `\label{th:main_assump}` and Remark `\label{rem:rem1}`.
-- Section 2.4, Propositions on existence (well-posedness) and stability of regularized solutions.
-- Section 4, Proposition `\label{th:misfit-behavior}` (monotonicity and $\alpha \to \infty$ limits).
-- Section 5 (`\label{sec:example}`, citing `[Gatica18, Lemma 2.5]`): norm convergence of compact
+- Section 2.3, Assumption 1 (`HKP_arxiv.tex:254-306`) and Remark 2 (`HKP_arxiv.tex:316-321`).
+- Section 2.4, Propositions 3 and 4 on existence (well-posedness) and stability of regularized
+  solutions (`HKP_arxiv.tex:327-336`).
+- Section 4, Proposition 7 (`HKP_arxiv.tex:465-477`, monotonicity and $\alpha \to \infty$ limits).
+- Section 5 (`HKP_arxiv.tex:572-732`, citing `[Gatica18, Lemma 2.5]`): norm convergence of compact
   operators with pre-adjoints on weak\*-convergent sequences.
 
 ## Formalization Notes

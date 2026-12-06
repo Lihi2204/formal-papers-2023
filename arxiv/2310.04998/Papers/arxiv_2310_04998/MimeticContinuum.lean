@@ -64,7 +64,7 @@ Systems* (`arXiv:2310.04998v1`), under standard Lean axioms.
   (`exactBoundaryMatrix`, `boundaryMatrix_dim_ne`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2310_04998
 
@@ -172,7 +172,7 @@ theorem integral_deriv_unitInterval_eq_sub {v v' : ℝ → ℝ}
 /-- Uniform spatial step size $h = 1 / N$ on the unit interval $[0, 1]$ divided into $N$ cells. -/
 noncomputable def gridStep (N : ℕ) : ℝ := 1 / (N : ℝ)
 
-theorem gridStep_def (N : ℕ) : gridStep N = 1 / (N : ℝ) := rfl
+theorem gridStep_def (N : ℕ) : gridStep N = 1 / (N : ℝ) := by rfl
 
 @[simp, grind =]
 theorem gridStep_eq_inv (N : ℕ) : gridStep N = (N : ℝ)⁻¹ := one_div (N : ℝ)
@@ -195,7 +195,7 @@ noncomputable def cellCenter (N : ℕ) (i : Fin N) : ℝ :=
   ((i.1 : ℝ) + 1 / 2) * gridStep N
 
 theorem cellCenter_def (N : ℕ) (i : Fin N) :
-    cellCenter N i = ((i.1 : ℝ) + 1 / 2) * gridStep N := rfl
+    cellCenter N i = ((i.1 : ℝ) + 1 / 2) * gridStep N := by rfl
 
 @[simp, grind =]
 theorem cellCenter_apply (N : ℕ) (i : Fin N) :
@@ -214,7 +214,7 @@ noncomputable def gridNode (N : ℕ) (j : Fin (N + 1)) : ℝ :=
   (j.1 : ℝ) * gridStep N
 
 theorem gridNode_def (N : ℕ) (j : Fin (N + 1)) :
-    gridNode N j = (j.1 : ℝ) * gridStep N := rfl
+    gridNode N j = (j.1 : ℝ) * gridStep N := by rfl
 
 @[simp]
 theorem gridNode_zero (N : ℕ) : gridNode N 0 = 0 := by
@@ -242,7 +242,7 @@ theorem extCellNode_def (N : ℕ) (k : Fin (N + 2)) :
     extCellNode N k =
       if k.1 = 0 then 0
       else if k.1 = N + 1 then 1
-      else (((k.1 - 1 : ℕ) : ℝ) + 1 / 2) * gridStep N := rfl
+      else (((k.1 - 1 : ℕ) : ℝ) + 1 / 2) * gridStep N := by rfl
 
 @[simp, grind =]
 theorem extCellNode_zero (N : ℕ) : extCellNode N 0 = 0 := by
@@ -308,7 +308,7 @@ def extendCellScalar {N : ℕ} (f₀ : ℝ) (f : Fin N → ℝ) (fN : ℝ) : Fin
   Fin.cons f₀ (Fin.snoc f fN)
 
 theorem extendCellScalar_def {N : ℕ} (f₀ : ℝ) (f : Fin N → ℝ) (fN : ℝ) :
-    extendCellScalar f₀ f fN = Fin.cons f₀ (Fin.snoc f fN) := rfl
+    extendCellScalar f₀ f fN = Fin.cons f₀ (Fin.snoc f fN) := by rfl
 
 @[simp, grind =]
 theorem extendCellScalar_zero {N : ℕ} (f₀ : ℝ) (f : Fin N → ℝ) (fN : ℝ) :
@@ -318,7 +318,7 @@ theorem extendCellScalar_zero {N : ℕ} (f₀ : ℝ) (f : Fin N → ℝ) (fN : �
 @[simp, grind =]
 theorem extendCellScalar_last {N : ℕ} (f₀ : ℝ) (f : Fin N → ℝ) (fN : ℝ) :
     extendCellScalar f₀ f fN (Fin.last (N + 1)) = fN := by
-  have hlast : (Fin.last (N + 1) : Fin (N + 2)) = (Fin.last N).succ := rfl
+  have hlast : (Fin.last (N + 1) : Fin (N + 2)) = (Fin.last N).succ := by rfl
   rw [extendCellScalar_def, hlast, Fin.cons_succ, Fin.snoc_last]
 
 @[simp, grind =]
@@ -332,7 +332,7 @@ def dirichletExtend {N : ℕ} (f : Fin N → ℝ) : Fin (N + 2) → ℝ :=
   extendCellScalar 0 f 0
 
 theorem dirichletExtend_def {N : ℕ} (f : Fin N → ℝ) :
-    dirichletExtend f = extendCellScalar 0 f 0 := rfl
+    dirichletExtend f = extendCellScalar 0 f 0 := by rfl
 
 @[simp, grind =]
 theorem dirichletExtend_zero {N : ℕ} (f : Fin N → ℝ) : dirichletExtend f 0 = 0 := by
@@ -354,18 +354,19 @@ def interiorExtract {N : ℕ} (u : Fin (N + 2) → ℝ) : Fin N → ℝ :=
   fun i ↦ u i.castSucc.succ
 
 theorem interiorExtract_def {N : ℕ} (u : Fin (N + 2) → ℝ) :
-    interiorExtract u = fun i ↦ u i.castSucc.succ := rfl
+    interiorExtract u = fun i ↦ u i.castSucc.succ := by rfl
 
 @[simp, grind =]
 theorem interiorExtract_apply {N : ℕ} (u : Fin (N + 2) → ℝ) (i : Fin N) :
-    interiorExtract u i = u i.castSucc.succ := rfl
+    interiorExtract u i = u i.castSucc.succ := by rfl
 
 /-- Homogeneous Dirichlet boundary predicate on extended cell vectors `u : Fin (N + 2) → ℝ`. -/
+@[expose]
 def IsDirichletVec {N : ℕ} (u : Fin (N + 2) → ℝ) : Prop :=
   u 0 = 0 ∧ u (Fin.last (N + 1)) = 0
 
 theorem isDirichletVec_def {N : ℕ} (u : Fin (N + 2) → ℝ) :
-    IsDirichletVec u = (u 0 = 0 ∧ u (Fin.last (N + 1)) = 0) := rfl
+    IsDirichletVec u = (u 0 = 0 ∧ u (Fin.last (N + 1)) = 0) := by rfl
 
 @[simp, grind =]
 theorem isDirichletVec_iff {N : ℕ} (u : Fin (N + 2) → ℝ) :
@@ -423,11 +424,11 @@ theorem dirichletExtend_zero_vec (N : ℕ) :
 
 @[simp]
 theorem interiorExtract_add {N : ℕ} (u v : Fin (N + 2) → ℝ) :
-    interiorExtract (u + v) = interiorExtract u + interiorExtract v := rfl
+    interiorExtract (u + v) = interiorExtract u + interiorExtract v := by rfl
 
 @[simp]
 theorem interiorExtract_smul {N : ℕ} (c : ℝ) (u : Fin (N + 2) → ℝ) :
-    interiorExtract (c • u) = c • interiorExtract u := rfl
+    interiorExtract (c • u) = c • interiorExtract u := by rfl
 
 /-- Augmented divergence operator $\hat{\mathbf{D}} \in \mathbb{R}^{(N+2) \times (N+1)}$ obtained
 by padding zero rows at the top (`0`) and bottom (`Fin.last (N + 1)`) of `D`. -/
@@ -436,7 +437,7 @@ def augmentDiv {N : ℕ} (D : Matrix (Fin N) (Fin (N + 1)) ℝ) :
   Matrix.of fun k j ↦ dirichletExtend (fun i ↦ D i j) k
 
 theorem augmentDiv_def {N : ℕ} (D : Matrix (Fin N) (Fin (N + 1)) ℝ) :
-    augmentDiv D = Matrix.of fun k j ↦ dirichletExtend (fun i ↦ D i j) k := rfl
+    augmentDiv D = Matrix.of fun k j ↦ dirichletExtend (fun i ↦ D i j) k := by rfl
 
 @[simp, grind =]
 theorem augmentDiv_zero_row {N : ℕ} (D : Matrix (Fin N) (Fin (N + 1)) ℝ) (j : Fin (N + 1)) :
@@ -493,11 +494,11 @@ def quadInner {ι : Type*} [Fintype ι] (w : ι → ℝ) (u v : ι → ℝ) : �
   ∑ i : ι, u i * w i * v i
 
 theorem quadInner_def {ι : Type*} [Fintype ι] (w : ι → ℝ) (u v : ι → ℝ) :
-    quadInner w u v = ∑ i : ι, u i * w i * v i := rfl
+    quadInner w u v = ∑ i : ι, u i * w i * v i := by rfl
 
 @[simp, grind =]
 theorem quadInner_apply {ι : Type*} [Fintype ι] (w : ι → ℝ) (u v : ι → ℝ) :
-    quadInner w u v = ∑ i : ι, u i * w i * v i := rfl
+    quadInner w u v = ∑ i : ι, u i * w i * v i := by rfl
 
 theorem quadInner_eq_dotProduct_diagonal {ι : Type*} [Fintype ι] [DecidableEq ι]
     (w : ι → ℝ) (u v : ι → ℝ) :
@@ -672,14 +673,14 @@ theorem exactBoundaryMatrix_def (N : ℕ) :
     exactBoundaryMatrix N = Matrix.of fun k j ↦
       if k = 0 ∧ j = 0 then -1
       else if k = Fin.last (N + 1) ∧ j = Fin.last N then 1
-      else 0 := rfl
+      else 0 := by rfl
 
 @[simp, grind =]
 theorem exactBoundaryMatrix_apply (N : ℕ) (k : Fin (N + 2)) (j : Fin (N + 1)) :
     exactBoundaryMatrix N k j =
       if k = 0 ∧ j = 0 then -1
       else if k = Fin.last (N + 1) ∧ j = Fin.last N then 1
-      else 0 := rfl
+      else 0 := by rfl
 
 /-- Witness for the typographic dimension discrepancy $N + 2 \ne N + 1$ for $\mathbf{B}$ in
 Section 2, line 131 (see `README.md`, `## Formalization Notes`). -/
@@ -756,7 +757,7 @@ def mimeticBoundaryOp {N : ℕ} (q : Fin (N + 2) → ℝ) (p : Fin (N + 1) → �
 theorem mimeticBoundaryOp_def {N : ℕ} (q : Fin (N + 2) → ℝ) (p : Fin (N + 1) → ℝ)
     (D : Matrix (Fin N) (Fin (N + 1)) ℝ) (G : Matrix (Fin (N + 1)) (Fin (N + 2)) ℝ) :
     mimeticBoundaryOp q p D G =
-      Matrix.diagonal q * augmentDiv D + Gᵀ * Matrix.diagonal p := rfl
+      Matrix.diagonal q * augmentDiv D + Gᵀ * Matrix.diagonal p := by rfl
 
 @[simp, grind =]
 theorem mimeticBoundaryOp_apply {N : ℕ} (q : Fin (N + 2) → ℝ) (p : Fin (N + 1) → ℝ)
@@ -815,6 +816,7 @@ theorem discrete_gauss_divergence_of_exact_boundary {N : ℕ}
 
 /-- Interior duality predicate stating that all interior rows `i.castSucc.succ` (`i : Fin N`) of
 the mimetic boundary operator $\hat{\mathbf{B}} = Q \hat{\mathbf{D}} + \mathbf{G}^T P$ vanish. -/
+@[expose]
 def HasInteriorDuality {N : ℕ} (q : Fin (N + 2) → ℝ) (p : Fin (N + 1) → ℝ)
     (D : Matrix (Fin N) (Fin (N + 1)) ℝ) (G : Matrix (Fin (N + 1)) (Fin (N + 2)) ℝ) : Prop :=
   ∀ (i : Fin N) (j : Fin (N + 1)), mimeticBoundaryOp q p D G i.castSucc.succ j = 0
@@ -822,7 +824,7 @@ def HasInteriorDuality {N : ℕ} (q : Fin (N + 2) → ℝ) (p : Fin (N + 1) → 
 theorem hasInteriorDuality_def {N : ℕ} (q : Fin (N + 2) → ℝ) (p : Fin (N + 1) → ℝ)
     (D : Matrix (Fin N) (Fin (N + 1)) ℝ) (G : Matrix (Fin (N + 1)) (Fin (N + 2)) ℝ) :
     HasInteriorDuality q p D G =
-      (∀ (i : Fin N) (j : Fin (N + 1)), mimeticBoundaryOp q p D G i.castSucc.succ j = 0) := rfl
+      (∀ (i : Fin N) (j : Fin (N + 1)), mimeticBoundaryOp q p D G i.castSucc.succ j = 0) := by rfl
 
 @[simp, grind =]
 theorem hasInteriorDuality_iff {N : ℕ} (q : Fin (N + 2) → ℝ) (p : Fin (N + 1) → ℝ)
@@ -895,13 +897,13 @@ def staggeredDiv2 (N : ℕ) : Matrix (Fin N) (Fin (N + 1)) ℝ :=
 theorem staggeredDiv2_def (N : ℕ) :
     staggeredDiv2 N = Matrix.of fun i j ↦
       (N : ℝ) * ((if j = i.succ then (1 : ℝ) else 0) -
-        (if j = i.castSucc then (1 : ℝ) else 0)) := rfl
+        (if j = i.castSucc then (1 : ℝ) else 0)) := by rfl
 
 @[simp, grind =]
 theorem staggeredDiv2_apply (N : ℕ) (i : Fin N) (j : Fin (N + 1)) :
     staggeredDiv2 N i j =
       (N : ℝ) * ((if j = i.succ then (1 : ℝ) else 0) -
-        (if j = i.castSucc then (1 : ℝ) else 0)) := rfl
+        (if j = i.castSucc then (1 : ℝ) else 0)) := by rfl
 
 @[simp]
 theorem staggeredDiv2_mulVec_apply (N : ℕ) (v : Fin (N + 1) → ℝ) (i : Fin N) :
@@ -938,13 +940,13 @@ theorem staggeredGrad2_def (N : ℕ) :
     staggeredGrad2 N = Matrix.of fun j k ↦
       let scale : ℝ := if j.1 = 0 ∨ j.1 = N then 2 * (N : ℝ) else (N : ℝ)
       scale * ((if k.1 = j.1 + 1 then (1 : ℝ) else 0) -
-        (if k.1 = j.1 then (1 : ℝ) else 0)) := rfl
+        (if k.1 = j.1 then (1 : ℝ) else 0)) := by rfl
 
 @[simp, grind =]
 theorem staggeredGrad2_apply (N : ℕ) (j : Fin (N + 1)) (k : Fin (N + 2)) :
     staggeredGrad2 N j k =
       (if j.1 = 0 ∨ j.1 = N then 2 * (N : ℝ) else (N : ℝ)) *
-        ((if k.1 = j.1 + 1 then (1 : ℝ) else 0) - (if k.1 = j.1 then (1 : ℝ) else 0)) := rfl
+        ((if k.1 = j.1 + 1 then (1 : ℝ) else 0) - (if k.1 = j.1 then (1 : ℝ) else 0)) := by rfl
 
 @[simp]
 theorem staggeredGrad2_mulVec_apply (N : ℕ) (fHat : Fin (N + 2) → ℝ) (j : Fin (N + 1)) :
@@ -975,11 +977,11 @@ $h$. -/
 noncomputable def staggeredQuadQ2 (N : ℕ) : Fin (N + 2) → ℝ :=
   fun _ ↦ gridStep N
 
-theorem staggeredQuadQ2_def (N : ℕ) : staggeredQuadQ2 N = fun _ ↦ gridStep N := rfl
+theorem staggeredQuadQ2_def (N : ℕ) : staggeredQuadQ2 N = fun _ ↦ gridStep N := by rfl
 
 @[simp, grind =]
 theorem staggeredQuadQ2_apply (N : ℕ) (k : Fin (N + 2)) :
-    staggeredQuadQ2 N k = gridStep N := rfl
+    staggeredQuadQ2 N k = gridStep N := by rfl
 
 theorem staggeredQuadQ2_pos {N : ℕ} (hN : 0 < N) (k : Fin (N + 2)) :
     0 < staggeredQuadQ2 N k :=
@@ -992,12 +994,12 @@ noncomputable def staggeredQuadP2 (N : ℕ) : Fin (N + 1) → ℝ :=
 
 theorem staggeredQuadP2_def (N : ℕ) :
     staggeredQuadP2 N =
-      fun j ↦ if j.1 = 0 ∨ j.1 = N then gridStep N / 2 else gridStep N := rfl
+      fun j ↦ if j.1 = 0 ∨ j.1 = N then gridStep N / 2 else gridStep N := by rfl
 
 @[simp, grind =]
 theorem staggeredQuadP2_apply (N : ℕ) (j : Fin (N + 1)) :
     staggeredQuadP2 N j =
-      if j.1 = 0 ∨ j.1 = N then gridStep N / 2 else gridStep N := rfl
+      if j.1 = 0 ∨ j.1 = N then gridStep N / 2 else gridStep N := by rfl
 
 theorem staggeredQuadP2_pos {N : ℕ} (hN : 0 < N) (j : Fin (N + 1)) :
     0 < staggeredQuadP2 N j := by
@@ -1137,7 +1139,7 @@ theorem staggeredGrad2_mulVec_affine {N : ℕ} (hN : 0 < N) (a b : ℝ) (j : Fin
     let i0 : Fin N := ⟨0, hN⟩
     have hsucc : (0 : Fin (N + 1)).succ = i0.castSucc.succ := by
       ext; simp [i0]
-    have hcast : (0 : Fin (N + 1)).castSucc = 0 := rfl
+    have hcast : (0 : Fin (N + 1)).castSucc = 0 := by rfl
     rw [hsucc, hcast, extCellNode_castSucc_succ, extCellNode_zero, cellCenter_def]
     simp only [Fin.val_zero, true_or, ↓reduceIte, i0, Nat.cast_zero, zero_add]
     calc 2 * (N : ℝ) * (a + b * (1 / 2 * gridStep N) - (a + b * 0))
@@ -1147,7 +1149,7 @@ theorem staggeredGrad2_mulVec_affine {N : ℕ} (hN : 0 < N) (a b : ℝ) (j : Fin
     · have hj_eq : j = Fin.last N := Fin.ext hjN
       subst hj_eq
       let iL : Fin N := ⟨N - 1, by omega⟩
-      have hsucc : (Fin.last N).succ = Fin.last (N + 1) := rfl
+      have hsucc : (Fin.last N).succ = Fin.last (N + 1) := by rfl
       have hcast : (Fin.last N).castSucc = iL.castSucc.succ := by
         ext; simp only [Fin.val_castSucc, Fin.val_last, Fin.val_succ, iL]; omega
       have hiL : ((iL.1 : ℝ) + 1 / 2) * gridStep N = 1 - (1 / 2) * gridStep N := by
@@ -1181,5 +1183,9 @@ theorem staggeredGrad2_mulVec_affine {N : ℕ} (hN : 0 < N) (a b : ℝ) (j : Fin
             (a + b * (((i2.1 : ℝ) + 1 / 2) * gridStep N)))
         _ = b * ((i1.1 : ℝ) - (i2.1 : ℝ)) * ((N : ℝ) * gridStep N) := by ring
         _ = b := by rw [hdiff, hmul]; ring
+
+attribute [nolint defsWithUnderscore] gridStep cellCenter gridNode extCellNode extendCellScalar
+  dirichletExtend interiorExtract IsDirichletVec augmentDiv quadInner exactBoundaryMatrix
+  mimeticBoundaryOp HasInteriorDuality staggeredDiv2 staggeredGrad2 staggeredQuadQ2 staggeredQuadP2
 
 end Papers.arxiv_2310_04998

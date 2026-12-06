@@ -480,7 +480,7 @@ def embedLiaNonnegAtom (i : Fin 2) : MSAtom (liaSig.addInternal LiaInternal) lia
 /-- Concrete solver snapshot on `liaSig.addInternal LiaInternal` where variable `0` is an
 internal Skolem atom (filtered out) and variables `1, 2` are the original arithmetic atoms
 `0 ≤ x₀` and `0 ≤ x₁`. -/
-def liaWitnessSnapshot (t : ℕ) : SolverSnapshot liaSig LiaInternal liaVar where
+def liaWitnessSnapshot (t : NNReal) : SolverSnapshot liaSig LiaInternal liaVar where
   atomOfVar := fun
     | 0 => liaInternalAtom
     | 1 => embedLiaNonnegAtom 0
@@ -536,7 +536,7 @@ theorem algorithm1_cube_witness :
           lastPartTick := some 1
           done := true }, true) := by
     simpa only [cfg, hcol, PartitionState.init_checks, PartitionState.init_lastPartTick,
-      currentTick_check] using
+      currentTick_check, Nat.cast_one, zero_add] using
       algorithm1Step_emit_cube (cfg := cfg) (st := PartitionState.init)
         (snap := liaWitnessSnapshot 10) PartitionState.init_done rfl
         (by simp [cfg]) (by simp [cfg, hcol])
@@ -592,7 +592,10 @@ theorem algorithm1_scatter_witness :
     simp
   have hstep2 := algorithm1Step_emit_scatter_done (cfg := cfg) (st := st1)
     (snap := liaWitnessSnapshot 20) hst1_done rfl
-    (by simp [cfg, hst1_checks, hst1_tick]) (by simp [cfg, hcol])
+    (by
+      simp only [cfg, hst1_checks, hst1_tick, isTimeToPartition_some_eq_true, currentTick_check]
+      norm_cast)
+    (by simp [cfg, hcol])
     (by simp [cfg, hst1_used])
   have hst2_done : st2.done = true := by
     have hst2_eq : st2 = (algorithm1Step cfg st1 (liaWitnessSnapshot 20)).1 := by
@@ -603,6 +606,61 @@ theorem algorithm1_scatter_witness :
       [liaWitnessSnapshot 10, liaWitnessSnapshot 20] hst2_done
   · exact algorithm1_done_isExactPartition liaTheory (by decide)
       [liaWitnessSnapshot 10, liaWitnessSnapshot 20] hst2_done
+
+/-- **Algorithm 1 fractional-second `TIME` witness (`main.tex:632`, `731-733`)**:
+exercising nonnegative real timing parameters (`t1 = 0`, `t2 = 0.1` seconds) with `tHeur = .time`
+for `SCATTER` (`N = 3`), completing after two snapshots at `t = 0` and `t = 0.1` seconds. -/
+theorem algorithm1_scatter_fractional_time_witness :
+    let cfg : PartitionConfig :=
+      { numPartitions := 3, cubeSize := 1, atomSource := .decision, atomSelHeur := .spec,
+        ptype := .scatter, t1 := 0, t2 := (0.1 : NNReal), tHeur := .time }
+    let st := algorithm1Run cfg [liaWitnessSnapshot 0, liaWitnessSnapshot (0.1 : NNReal)]
+    st.done = true ∧
+    st.emitted.length = 3 ∧
+    IsExactPartition liaTheory st.emitted := by
+  intro cfg st
+  have hcol : ∀ t, collectAtoms .decision .spec (liaWitnessSnapshot t) =
+      [(liaNonnegAtom 0, true), (liaNonnegAtom 1, true)] := by
+    intro t
+    have hvars : collectVars .decision .spec (liaWitnessSnapshot t) = [0, 1, 2] := by
+      rw [collectVars_decision_spec, decisionSpecVars_eq_reverse_decisionVars]
+      simp only [liaWitnessSnapshot, decisionVars_cons_decision, decisionVars_nil]
+      rfl
+    rw [collectAtoms_eq_of_vars hvars]
+    simp only [List.filterMap_cons, List.filterMap_nil, liaWitnessSnapshot,
+      tryRestrictAtom_liaInternalAtom, tryRestrictAtom_embedLiaNonnegAtom, Option.map_none,
+      Option.map_some]
+  have hstep1 := algorithm1Step_emit_scatter_cont (cfg := cfg) (st := PartitionState.init)
+    (snap := liaWitnessSnapshot 0) PartitionState.init_done rfl (by simp [cfg])
+    (by simp [cfg, hcol]) (by simp [cfg])
+  let st1 := (algorithm1Step cfg PartitionState.init (liaWitnessSnapshot 0)).1
+  have hst1_done : st1.done = false := by
+    dsimp only [st1]
+    rw [hstep1]
+  have hst1_tick : st1.lastPartTick = some 0 := by
+    dsimp only [st1]
+    rw [hstep1]
+    simp [cfg, liaWitnessSnapshot]
+  have hst1_used : st1.usedCubes.length = 1 := by
+    dsimp only [st1]
+    rw [hstep1]
+    simp
+  have hstep2 := algorithm1Step_emit_scatter_done (cfg := cfg) (st := st1)
+    (snap := liaWitnessSnapshot (0.1 : NNReal)) hst1_done rfl
+    (by
+      simp only [cfg, hst1_tick, isTimeToPartition_some_eq_true, currentTick_time,
+        liaWitnessSnapshot, zero_add, le_refl])
+    (by simp [cfg, hcol])
+    (by simp [cfg, hst1_used])
+  have hdone : st.done = true := by
+    have hst_eq : st = (algorithm1Step cfg st1 (liaWitnessSnapshot (0.1 : NNReal))).1 := by
+      simp only [st, st1, algorithm1Run_cons, algorithm1RunFrom_cons, algorithm1RunFrom_nil]
+    rw [hst_eq, hstep2]
+  refine ⟨hdone, ?_, ?_⟩
+  · exact algorithm1_done_scatter_count (by decide) rfl
+      [liaWitnessSnapshot 0, liaWitnessSnapshot (0.1 : NNReal)] hdone
+  · exact algorithm1_done_isExactPartition liaTheory (by decide)
+      [liaWitnessSnapshot 0, liaWitnessSnapshot (0.1 : NNReal)] hdone
 
 /-- **CDCL(`T`) conflict-clause and decision-trail joint non-vacuity witness (`main.tex:484`,
 `664`)**: on `liaTheory` with mutually entailing variables `0 ≠ 1` (both mapped to `0 ≤ x₀`),

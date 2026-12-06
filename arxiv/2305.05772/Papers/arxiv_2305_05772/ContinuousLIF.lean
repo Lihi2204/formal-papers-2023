@@ -26,7 +26,7 @@ import TauCeti.Order.Interval.Finite
 
 Formalizes the continuous-time leaky integrate-and-fire (LIF) operator `continuousLif` defined via
 recursive first-hitting times and proves Theorem 1
-(, `AlexSNN.tex:476-506`) for compactly supported piecewise continuous
+(Eq. (13), `AlexSNN.tex:476-506`) for compactly supported piecewise continuous
 functions. Companion sharpness counterexamples, multi-spike witnesses, and mean-value grid
 discretizations live in `Papers/arxiv_2305_05772/MeanValueGrid.lean`.
 
@@ -65,7 +65,8 @@ private lemma finsupp_finset_sum_apply {ι β M : Type*} [AddCommMonoid M]
 /-! ### Damped Integral Primitive from `t₀` to `t` -/
 
 /-- Causal exponentially damped integral primitive `∫ s in t₀..t, dampedKernel α (t - s) * f s`. -/
-@[expose] noncomputable def dampedIntegralFrom (α : ℝ≥0∞) (f : ℝ → ℝ) (t₀ t : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def dampedIntegralFrom (α : ℝ≥0∞) (f : ℝ → ℝ) (t₀ t : ℝ) : ℝ :=
   ∫ s in t₀..t, dampedKernel α (t - s) * f s
 
 /-- Definitional unfolding of `dampedIntegralFrom`. -/
@@ -211,7 +212,8 @@ theorem exists_lipschitz_bound_dampedIntegralFrom (α : ℝ≥0∞) {f : ℝ →
 /-! ### Genuine Continuous-Time First-Hitting-Time LIF Operator -/
 
 /-- Next firing time `inf {t ∈ [t₀, T] : |dampedIntegralFrom α f t₀ t| ≥ ϑ}`. -/
-@[expose] noncomputable def nextSpikeTime (ϑ : ℝ) (α : ℝ≥0∞) (f : ℝ → ℝ) (T t₀ : ℝ) : Option ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def nextSpikeTime (ϑ : ℝ) (α : ℝ≥0∞) (f : ℝ → ℝ) (T t₀ : ℝ) : Option ℝ :=
   let _ := Classical.propDecidable
     ({t ∈ Set.Icc t₀ T | ϑ ≤ |dampedIntegralFrom α f t₀ t|}).Nonempty
   if ({t ∈ Set.Icc t₀ T | ϑ ≤ |dampedIntegralFrom α f t₀ t|}).Nonempty then
@@ -228,7 +230,8 @@ theorem nextSpikeTime_def (ϑ : ℝ) (α : ℝ≥0∞) (f : ℝ → ℝ) (T t₀
         none := rfl
 
 /-- Recursive sequence of continuous-time LIF firing timestamps. -/
-@[expose] noncomputable def continuousLifTime (ϑ : ℝ) (α : ℝ≥0∞) (f : ℝ → ℝ) (T : ℝ) :
+@[expose, nolint defsWithUnderscore]
+noncomputable def continuousLifTime (ϑ : ℝ) (α : ℝ≥0∞) (f : ℝ → ℝ) (T : ℝ) :
     ℕ → Option ℝ
   | 0 => some 0
   | k + 1 =>
@@ -247,7 +250,8 @@ theorem continuousLifTime_succ (ϑ : ℝ) (α : ℝ≥0∞) (f : ℝ → ℝ) (T
       | some t₀ => nextSpikeTime ϑ α f T t₀ := rfl
 
 /-- Single output spike emitted at the `(k + 1)`-th continuous-time LIF firing event. -/
-@[expose] noncomputable def continuousLifSpike (ϑ : ℝ) (α : ℝ≥0∞) (f : ℝ → ℝ) (T : ℝ) (k : ℕ) :
+@[expose, nolint defsWithUnderscore]
+noncomputable def continuousLifSpike (ϑ : ℝ) (α : ℝ≥0∞) (f : ℝ → ℝ) (T : ℝ) (k : ℕ) :
     ℝ →₀ ℝ :=
   match continuousLifTime ϑ α f T k, continuousLifTime ϑ α f T (k + 1) with
   | some t₀, some t₁ => Finsupp.single t₁ (dampedIntegralFrom α f t₀ t₁)
@@ -261,7 +265,8 @@ theorem continuousLifSpike_def (ϑ : ℝ) (α : ℝ≥0∞) (f : ℝ → ℝ) (T
       | _, _ => 0 := rfl
 
 /-- Genuine continuous-time LIF output spike train. -/
-@[expose] noncomputable def continuousLif (ϑ : ℝ) (α : ℝ≥0∞) (f : ℝ → ℝ) (T : ℝ) : ℝ →₀ ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def continuousLif (ϑ : ℝ) (α : ℝ≥0∞) (f : ℝ → ℝ) (T : ℝ) : ℝ →₀ ℝ :=
   let _ := Classical.propDecidable (∃ N : ℕ, continuousLifTime ϑ α f T N = none)
   if h : ∃ N : ℕ, continuousLifTime ϑ α f T N = none then
     ∑ k ∈ Finset.range (Nat.find h), continuousLifSpike ϑ α f T k
@@ -606,9 +611,9 @@ theorem continuousLif_pointwise_lt {ϑ : ℝ} (hϑ : 0 < ϑ) (α : ℝ≥0∞) {
           _ = |dampedPartialSum α η T - dampedIntegral α f T| := one_mul _
           _ < ϑ := hT_lt
 
-/-- Repaired Theorem 1 (, `AlexSNN.tex:476-480`): for any `ϑ > 0`,
-`α ∈ [0, ∞]`, and compactly supported piecewise continuous `f` on `[0, T]`, the continuous-time
-LIF output satisfies `integralAlexiewiczDiscrepancy α (continuousLif ϑ α f T) f ≤ ϑ`. -/
+/-- Repaired Theorem 1 (Eq. (13), `AlexSNN.tex:476-480`): for any `ϑ > 0`, `α ∈ [0, ∞]`, and
+compactly supported piecewise continuous `f` on `[0, T]`, the continuous-time LIF output satisfies
+`integralAlexiewiczDiscrepancy α (continuousLif ϑ α f T) f ≤ ϑ`. -/
 theorem continuousLif_quantization {ϑ : ℝ} (hϑ : 0 < ϑ) (α : ℝ≥0∞) {f : ℝ → ℝ} {T : ℝ}
     (hT : 0 ≤ T) (hf : IsPiecewiseContDiffOn 0 f 0 T)
     (hvan : ∀ s ∉ Set.Icc 0 T, f s = 0) :
@@ -616,5 +621,99 @@ theorem continuousLif_quantization {ϑ : ℝ} (hϑ : 0 < ϑ) (α : ℝ≥0∞) {
   rw [integralAlexiewiczDiscrepancy_le_iff
     (bddAbove_integralAlexiewiczDiscrepancy α (continuousLif ϑ α f T) hT hf hvan) hϑ.le]
   exact fun t ht ↦ (continuousLif_pointwise_lt hϑ α hT hf hvan t ht).le
+
+/-- Horizon invariance: if `f` vanishes outside `[0, T]` (`0 ≤ T ≤ T'`), then `continuousLif` on
+`[0, T']` coincides with `continuousLif` on `[0, T]`. -/
+theorem continuousLif_eq_of_vanish_le {ϑ : ℝ} (hϑ : 0 < ϑ) (α : ℝ≥0∞) {f : ℝ → ℝ}
+    {T T' : ℝ} (hT : 0 ≤ T) (hTT' : T ≤ T') (hf : IsPiecewiseContDiffOn 0 f 0 T')
+    (hvan : ∀ s ∉ Set.Icc 0 T, f s = 0) :
+    continuousLif ϑ α f T' = continuousLif ϑ α f T := by
+  have hT' : 0 ≤ T' := hT.trans hTT'
+  have hfT : IsPiecewiseContDiffOn 0 f 0 T := hf.mono le_rfl hTT'
+  have htime : ∀ k : ℕ, continuousLifTime ϑ α f T' k = continuousLifTime ϑ α f T k := by
+    intro k
+    induction k with
+    | zero => rfl
+    | succ k ih =>
+      rw [continuousLifTime_succ, continuousLifTime_succ, ih]
+      cases hk : continuousLifTime ϑ α f T k with
+      | none => rfl
+      | some t₀ =>
+        dsimp only
+        have ht₀_bounds : 0 ≤ t₀ ∧ t₀ ≤ T := by
+          cases k with
+          | zero =>
+            rw [continuousLifTime_zero] at hk
+            rcases Option.some.inj hk with rfl
+            exact ⟨le_rfl, hT⟩
+          | succ k' =>
+            have hm := continuousLifTime_strictMono hϑ α hfT (Nat.succ_pos k')
+              (continuousLifTime_zero ϑ α f T) hk
+            exact ⟨hm.2.1.le, hm.2.2⟩
+        cases hnext : nextSpikeTime ϑ α f T t₀ with
+        | none =>
+          have hlt := nextSpikeTime_none_spec α hnext
+          have hemp : ¬({t ∈ Set.Icc t₀ T' | ϑ ≤ |dampedIntegralFrom α f t₀ t|}).Nonempty := by
+            rintro ⟨t, ⟨ht₀t, htT'⟩, hle⟩
+            rcases le_or_gt t T with htT | hTt
+            · exact absurd (hlt t ⟨ht₀t, htT⟩) (not_lt_of_ge hle)
+            · have hT_lt : |dampedIntegralFrom α f t₀ T| < ϑ := hlt T ⟨ht₀_bounds.2, le_rfl⟩
+              rw [dampedIntegralFrom_eq_mul_of_vanish α ht₀_bounds.1 ht₀_bounds.2 hTt.le hfT hvan,
+                abs_mul, abs_of_nonneg (dampedKernel_nonneg α (t - T))] at hle
+              have hle' : dampedKernel α (t - T) * |dampedIntegralFrom α f t₀ T| ≤
+                  1 * |dampedIntegralFrom α f t₀ T| :=
+                mul_le_mul_of_nonneg_right (dampedKernel_le_one (sub_nonneg.mpr hTt.le))
+                  (abs_nonneg _)
+              linarith
+          rw [nextSpikeTime_def, ite_eq_right hemp]
+        | some t₁ =>
+          obtain ⟨ht₀t₁, ht₁T, heq, hsub_lt⟩ :=
+            nextSpikeTime_some_spec hϑ ht₀_bounds.1 ht₀_bounds.2 hfT hnext
+          let E' : Set ℝ := {t ∈ Set.Icc t₀ T' | ϑ ≤ |dampedIntegralFrom α f t₀ t|}
+          have ht₁_mem : t₁ ∈ E' := ⟨⟨ht₀t₁.le, ht₁T.trans hTT'⟩, heq.ge⟩
+          have hne : E'.Nonempty := ⟨t₁, ht₁_mem⟩
+          have hbdd : BddBelow E' := ⟨t₀, fun _ ht ↦ ht.1.1⟩
+          have hsInf : sInf E' = t₁ := by
+            refine le_antisymm (csInf_le hbdd ht₁_mem) (le_csInf hne fun t ht ↦ ?_)
+            by_contra hlt
+            push Not at hlt
+            exact absurd (hsub_lt t ⟨ht.1.1, hlt⟩) (not_lt_of_ge ht.2)
+          rw [nextSpikeTime_def, ite_eq_left hne, hsInf]
+  have hfind : Nat.find (continuousLifTime_terminates hϑ α hT' hf) =
+      Nat.find (continuousLifTime_terminates hϑ α hT hfT) := by
+    refine le_antisymm ?_ ?_
+    · refine Nat.find_min' _ ?_
+      rw [htime]
+      exact Nat.find_spec (continuousLifTime_terminates hϑ α hT hfT)
+    · refine Nat.find_min' _ ?_
+      rw [← htime]
+      exact Nat.find_spec (continuousLifTime_terminates hϑ α hT' hf)
+  rw [continuousLif_eq_sum_spikes hϑ α hT' hf, continuousLif_eq_sum_spikes hϑ α hT hfT, hfind]
+  refine Finset.sum_congr rfl fun k _ ↦ ?_
+  rw [continuousLifSpike_def, continuousLifSpike_def, htime k, htime (k + 1)]
+
+/-- Compact-support formulation of Theorem 1 (Eq. (13), `AlexSNN.tex:476-480`): any piecewise
+continuous function on `[0, ∞)` with compact support admits a cutoff `T ≥ 0` beyond which `f`
+vanishes and `continuousLif ϑ α f T'` stabilizes for all `T' ≥ T` with discrepancy `≤ ϑ`. -/
+theorem continuousLif_compactSupport_quantization {ϑ : ℝ} (hϑ : 0 < ϑ) (α : ℝ≥0∞)
+    {f : ℝ → ℝ} (hsupp : HasCompactSupport f) (hf0 : ∀ s < 0, f s = 0)
+    (hf : ∀ T : ℝ, 0 ≤ T → IsPiecewiseContDiffOn 0 f 0 T) :
+    ∃ T : ℝ, 0 ≤ T ∧ (∀ s ∉ Set.Icc 0 T, f s = 0) ∧
+      (∀ T' : ℝ, T ≤ T' → continuousLif ϑ α f T' = continuousLif ϑ α f T) ∧
+      integralAlexiewiczDiscrepancy α (continuousLif ϑ α f T) f ≤ ϑ := by
+  obtain ⟨b, hb⟩ := hsupp.isCompact.bddAbove
+  let T : ℝ := max 0 b
+  have hT : 0 ≤ T := le_max_left 0 b
+  have hvan : ∀ s ∉ Set.Icc 0 T, f s = 0 := by
+    intro s hs
+    by_cases hs0 : s < 0
+    · exact hf0 s hs0
+    · have hs_gt : T < s := lt_of_not_ge fun hsT ↦ hs ⟨le_of_not_gt hs0, hsT⟩
+      by_contra hfs
+      have hmem : s ∈ tsupport f := subset_tsupport f hfs
+      exact absurd (hb hmem) (not_le_of_gt (lt_of_le_of_lt (le_max_right 0 b) hs_gt))
+  refine ⟨T, hT, hvan, fun T' hTT' ↦
+    continuousLif_eq_of_vanish_le hϑ α hT hTT' (hf T' (hT.trans hTT')) hvan,
+    continuousLif_quantization hϑ α hT (hf T hT) hvan⟩
 
 end Papers.arxiv_2305_05772

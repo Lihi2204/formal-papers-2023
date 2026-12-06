@@ -1,0 +1,52 @@
+  """Serializes `data` into canonical deterministic UTF-8 `formalization.yaml`."""
+  if not isinstance(data, Mapping):
+    raise FormalizationYamlError("formalization.yaml root must be a mapping.")
+  if validate and (
+      errs := validate_formalization_yaml(data, require_landed_clean=require_landed_clean)
+  ):
+    raise FormalizationYamlError(
+        "Refusing to emit invalid formalization.yaml:\n  - " + "\n  - ".join(errs)
+    )
+  lines = [f"# yaml-language-server: $schema={UPSTREAM_DISPATCHER_SCHEMA_URL}", ""]
+  _emit_yaml(data, 0, (), lines)
+  return "\n".join(lines) + "\n"
+
+
+# ---------------------------------------------------------------------------
+# Official `v0.4.schema.json` Draft-07 validator
+# ---------------------------------------------------------------------------
+
+
+@functools.lru_cache(maxsize=1)
+def load_official_v04_schema() -> dict[str, Any]:
+  """Loads the vendored `mathlib-initiative/formalization.yaml` `v0.4` schema."""
+  schema = json.loads(VENDORED_SCHEMA_PATH.read_text(encoding="utf-8"))
+  if not isinstance(schema, dict):
+    raise RuntimeError(f"Invalid schema JSON at {VENDORED_SCHEMA_PATH}")
+  return schema
+
+
+def _json_type_matches(val: Any, expected: str) -> bool:
+  return (
+      (expected == "object" and isinstance(val, Mapping))
+      or (expected == "array" and isinstance(val, list))
+      or (expected == "string" and isinstance(val, str))
+      or (expected == "integer" and _is_strict_int(val))
+      or (expected == "number" and _is_strict_number(val))
+      or (expected == "boolean" and isinstance(val, bool))
+      or (expected == "null" and val is None)
+  )
+
+
+def _json_equal(a: Any, b: Any) -> bool:
+  if isinstance(a, bool) or isinstance(b, bool):
+    return type(a) is type(b) and a == b
+  return bool(a == b)
+
+
+def _eval_draft7_schema(instance: Any, schema: Mapping[str, Any], path: str) -> list[str]:
+  """Evaluates JSON Schema Draft-07 keywords used by `formalization.v0.4.schema.json`."""
+  if "type" in schema:
+    t_spec = schema["type"]
+    allowed = [t_spec] if isinstance(t_spec, str) else list(t_spec)
+---

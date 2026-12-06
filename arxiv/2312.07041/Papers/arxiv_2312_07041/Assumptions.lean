@@ -28,11 +28,11 @@ standard Lean axioms:
   depth `svbSymDepth` in `ℕ∞`, together with exact symmetric SVB tree size formulas
   (`svbSize_symm_of_pos`, `iInf_svbSize_symm_eq_of_iInf_svbSymDepth_eq`).
 - **Assumptions A0, A1, and A2**:
-  - `AssumptionA0`: minimum MVB tree size equals the minimum SVB tree size (`\textbf{A0}`).
+  - `AssumptionA0`: minimum MVB tree size equals the minimum SVB tree size (`A0`).
   - `AssumptionA1`: SVB tree size of `(l j, r j)` equals that of symmetric geometric mean gain
-    `(g j, g j)` with `g j = √(l j * r j)` (`\textbf{A1}`).
+    `(g j, g j)` with `g j = √(l j * r j)` (`A1`).
   - `AssumptionA2`: the geometric mean dual gain of every variable follows a common distribution
-    `μ` under `P` (`\textbf{A2}`).
+    `μ` under `P` (`A2`).
 - **Symmetric characterization & witnesses**: symmetric dual gains unconditionally satisfy A0
   when `S.Nonempty ∨ 0 < G` (`assumptionA0_symm_iff`) and A1 when nonnegative
   (`assumptionA1_symm`), while concrete strictly asymmetric witnesses establish joint

@@ -43,16 +43,14 @@ Sparsification"* (`arXiv:2306.12639v1`), under standard Lean axioms:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2306.12639v1`): Sections ,
-  –, , –,
-  and Appendix .
+- `main.tex` (`arXiv:2306.12639v1`): Sections 1, 2.1–2.3, 3, 4.1–4.2, and Appendix A.1.
 
 ## Source notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2306_12639
 
@@ -133,7 +131,7 @@ section PricesReturnsAndCovariance
 noncomputable def jointMean : Fin 4 → ℝ :=
   ![9 / 40, 23 / 100, 1 / 20, 1 / 20]
 
-lemma jointMean_def : jointMean = ![9 / 40, 23 / 100, 1 / 20, 1 / 20] := rfl
+lemma jointMean_def : jointMean = ![9 / 40, 23 / 100, 1 / 20, 1 / 20] := by rfl
 
 /-- Centered `5 × 4` return deviation matrix `A` (with zero column sums) for the joint pipeline
 witness. -/
@@ -151,13 +149,11 @@ noncomputable def jointReturnsMatrix : Matrix (Fin 5) (Fin 4) ℝ :=
   Matrix.of fun t j ↦ jointMean j + jointDeviationSpec t j
 
 lemma jointReturnsMatrix_def :
-    jointReturnsMatrix = Matrix.of fun t j ↦ jointMean j + jointDeviationSpec t j :=
-  rfl
+    jointReturnsMatrix = Matrix.of fun t j ↦ jointMean j + jointDeviationSpec t j := by rfl
 
 @[simp, grind =]
 lemma jointReturnsMatrix_apply (t : Fin 5) (j : Fin 4) :
-    jointReturnsMatrix t j = jointMean j + jointDeviationSpec t j :=
-  rfl
+    jointReturnsMatrix t j = jointMean j + jointDeviationSpec t j := by rfl
 
 /-- Recursive closing-price sequence step generating `jointPriceMatrix`. -/
 noncomputable def jointPriceStep : ℕ → Fin 4 → ℝ
@@ -174,8 +170,7 @@ noncomputable def jointPriceMatrix : Matrix (Fin 6) (Fin 4) ℝ :=
   Matrix.of fun t j ↦ jointPriceStep t.1 j
 
 lemma jointPriceMatrix_def :
-    jointPriceMatrix = Matrix.of fun t j ↦ jointPriceStep t.1 j :=
-  rfl
+    jointPriceMatrix = Matrix.of fun t j ↦ jointPriceStep t.1 j := by rfl
 
 private lemma one_add_jointReturnsMatrix_pos (t : Fin 5) (j : Fin 4) :
     0 < 1 + jointReturnsMatrix t j := by
@@ -193,8 +188,8 @@ private lemma jointPriceStep_pos (n : ℕ) (j : Fin 4) : 0 < jointPriceStep n j 
     · exact ih
 
 /-- Every entry of `jointPriceMatrix` is strictly positive. -/
-theorem jointPriceMatrix_pos (t : Fin 6) (j : Fin 4) : 0 < jointPriceMatrix t j :=
-  jointPriceStep_pos t.1 j
+theorem jointPriceMatrix_pos (t : Fin 6) (j : Fin 4) : 0 < jointPriceMatrix t j := by
+  exact jointPriceStep_pos t.1 j
 
 /-- `returnsMatrix jointPriceMatrix` recovers `jointReturnsMatrix` exactly. -/
 theorem returnsMatrix_jointPriceMatrix : returnsMatrix jointPriceMatrix = jointReturnsMatrix := by
@@ -283,7 +278,7 @@ section MarkowitzOptimality
 noncomputable def jointOptWeights : Fin 4 → ℝ :=
   ![1 / 2, 1 / 2, 0, 0]
 
-lemma jointOptWeights_def : jointOptWeights = ![1 / 2, 1 / 2, 0, 0] := rfl
+lemma jointOptWeights_def : jointOptWeights = ![1 / 2, 1 / 2, 0, 0] := by rfl
 
 private lemma expectedReturn_jointMean (w : Fin 4 → ℝ) :
     expectedReturn jointMean w =
@@ -291,9 +286,9 @@ private lemma expectedReturn_jointMean (w : Fin 4 → ℝ) :
   rw [expectedReturn_apply, Fin.sum_univ_four]
   rfl
 
-/-- `jointOptWeights` belongs to `Optimization.piStdSimplex (Fin 4)`. -/
-theorem jointOptWeights_mem_stdSimplex : jointOptWeights ∈ Optimization.piStdSimplex (Fin 4) := by
-  rw [Optimization.mem_piStdSimplex_iff, ProbabilityTheory.isProbDist_iff]
+/-- `jointOptWeights` belongs to `piStdSimplex (Fin 4)`. -/
+theorem jointOptWeights_mem_stdSimplex : jointOptWeights ∈ piStdSimplex (Fin 4) := by
+  rw [mem_piStdSimplex_iff, isProbDist_iff]
   refine ⟨fun i ↦ ?_, ?_⟩
   · fin_cases i <;> norm_num [jointOptWeights]
   · simp [Fin.sum_univ_four, jointOptWeights]
@@ -316,8 +311,9 @@ theorem markowitzObj_jointOptWeights_sub (w : Fin 4 → ℝ) (hsum : w 0 + w 1 +
 /-- `jointOptWeights` is the unique Markowitz-optimal portfolio for `(jointMean, jointCov, 1)`. -/
 theorem isMarkowitzOptimal_jointOptWeights :
     IsMarkowitzOptimal jointMean jointCov 1 jointOptWeights := by
+  rw [isMarkowitzOptimal_iff]
   refine ⟨jointOptWeights_mem_stdSimplex, fun w hw ↦ ?_⟩
-  have hprob := Optimization.mem_piStdSimplex_iff.mp hw
+  have hprob := mem_piStdSimplex_iff.mp hw
   have hsum : w 0 + w 1 + w 2 + w 3 = 1 := by
     simpa only [Fin.sum_univ_four] using hprob.sum_eq_one
   have hdiff := markowitzObj_jointOptWeights_sub w hsum
@@ -328,8 +324,8 @@ theorem isMarkowitzOptimal_jointOptWeights :
 
 /-- Uniqueness characterization of Markowitz optimality at `(jointMean, jointCov, 1)`. -/
 theorem isMarkowitzOptimal_joint_unique (w : Fin 4 → ℝ) :
-    IsMarkowitzOptimal jointMean jointCov 1 w ↔ w = jointOptWeights :=
-  ⟨fun hw ↦ eq_of_isMarkowitzOptimal posDef_jointCov zero_lt_one hw
+    IsMarkowitzOptimal jointMean jointCov 1 w ↔ w = jointOptWeights := by
+  exact ⟨fun hw ↦ eq_of_isMarkowitzOptimal posDef_jointCov zero_lt_one hw
       isMarkowitzOptimal_jointOptWeights,
     fun heq ↦ heq ▸ isMarkowitzOptimal_jointOptWeights⟩
 
@@ -337,6 +333,7 @@ theorem isMarkowitzOptimal_joint_unique (w : Fin 4 → ℝ) :
 `(jointMean, jointCov)`. -/
 theorem isFrontierAsset_joint_0_1 :
     IsFrontierAsset jointMean jointCov 0 ∧ IsFrontierAsset jointMean jointCov 1 := by
+  rw [isFrontierAsset_iff, isFrontierAsset_iff]
   refine ⟨⟨1, zero_le_one, jointOptWeights, isMarkowitzOptimal_jointOptWeights, ?_⟩,
     ⟨1, zero_le_one, jointOptWeights, isMarkowitzOptimal_jointOptWeights, ?_⟩⟩
   · norm_num [jointOptWeights]
@@ -389,10 +386,12 @@ private lemma lpMadObj_joint_upper (gamma : ℝ) (w : Fin 4 → ℝ) :
 `Pi.single 0 1`). -/
 theorem isLPFrontierAsset_joint_0 :
     IsLPFrontierAsset jointMean (deviationMatrix jointReturnsMatrix) (1 / 5) 0 := by
-  refine ⟨1, zero_le_one, Pi.single 0 1, ⟨Optimization.single_mem_piStdSimplex 0, fun w hw ↦ ?_⟩,
-    by simp⟩
+  rw [isLPFrontierAsset_iff]
+  refine ⟨1, zero_le_one, Pi.single 0 1, ?_, by simp⟩
+  rw [isLPMadOptimal_iff]
+  refine ⟨single_mem_piStdSimplex 0, fun w hw ↦ ?_⟩
   have hup := lpMadObj_joint_upper 1 w
-  have hprob := Optimization.mem_piStdSimplex_iff.mp hw
+  have hprob := mem_piStdSimplex_iff.mp hw
   have hsum : w 0 + w 1 + w 2 + w 3 = 1 := by
     simpa only [Fin.sum_univ_four] using hprob.sum_eq_one
   have hval0 :
@@ -410,10 +409,12 @@ theorem isLPFrontierAsset_joint_0 :
 `Pi.single 1 1`). -/
 theorem isLPFrontierAsset_joint_1 :
     IsLPFrontierAsset jointMean (deviationMatrix jointReturnsMatrix) (1 / 5) 1 := by
-  refine ⟨10, by norm_num, Pi.single 1 1,
-    ⟨Optimization.single_mem_piStdSimplex 1, fun w hw ↦ ?_⟩, by simp⟩
+  rw [isLPFrontierAsset_iff]
+  refine ⟨10, by norm_num, Pi.single 1 1, ?_, by simp⟩
+  rw [isLPMadOptimal_iff]
+  refine ⟨single_mem_piStdSimplex 1, fun w hw ↦ ?_⟩
   have hup := lpMadObj_joint_upper 10 w
-  have hprob := Optimization.mem_piStdSimplex_iff.mp hw
+  have hprob := mem_piStdSimplex_iff.mp hw
   have hsum : w 0 + w 1 + w 2 + w 3 = 1 := by
     simpa only [Fin.sum_univ_four] using hprob.sum_eq_one
   have hval1 :
@@ -434,16 +435,17 @@ theorem joint_lp_omits_asset2_of_pos :
       ∀ w, IsLPMadOptimal jointMean (deviationMatrix jointReturnsMatrix) gamma (1 / 5) w →
         w 2 = 0 := by
   intro gamma hgamma w hw
+  rw [isLPMadOptimal_iff] at hw
   by_contra hw2_ne
-  have hprob := Optimization.mem_piStdSimplex_iff.mp hw.1
+  have hprob := mem_piStdSimplex_iff.mp hw.1
   have hw0 : 0 ≤ w 0 := hprob.nonneg 0
   have hw1 : 0 ≤ w 1 := hprob.nonneg 1
   have hw2 : 0 ≤ w 2 := hprob.nonneg 2
   have hw3 : 0 ≤ w 3 := hprob.nonneg 3
   have hw2_pos : 0 < w 2 := lt_of_le_of_ne hw2 (Ne.symm hw2_ne)
   let w' : Fin 4 → ℝ := ![w 0 + w 2, w 1, 0, w 3]
-  have hw' : w' ∈ Optimization.piStdSimplex (Fin 4) := by
-    rw [Optimization.mem_piStdSimplex_iff, ProbabilityTheory.isProbDist_iff]
+  have hw' : w' ∈ piStdSimplex (Fin 4) := by
+    rw [mem_piStdSimplex_iff, isProbDist_iff]
     refine ⟨fun i ↦ ?_, ?_⟩
     · fin_cases i
       · exact add_nonneg hw0 hw2
@@ -525,8 +527,7 @@ noncomputable def jointLstmTrainInput (j : Fin 4) : Fin 2 → Fin 1 → ℝ :=
   fun r _ ↦ trainReturns jointReturnsMatrix 2 (by decide) r j
 
 lemma jointLstmTrainInput_def (j : Fin 4) :
-    jointLstmTrainInput j = fun r _ ↦ trainReturns jointReturnsMatrix 2 (by decide) r j :=
-  rfl
+    jointLstmTrainInput j = fun r _ ↦ trainReturns jointReturnsMatrix 2 (by decide) r j := by rfl
 
 /-- Evaluating `sampleLstmClassifier2` on each stock's `trainReturns` sequence yields strictly
 positive class probabilities summing to `1` and nonnegative weighted cross-entropy loss against
@@ -647,7 +648,7 @@ section DimensionReductionWitness
 /-- Binary prediction vector `![1, 1, 0, 0]` retaining assets `{0, 1}`. -/
 def jointPredYHat : Fin 4 → ℝ := ![1, 1, 0, 0]
 
-lemma jointPredYHat_def : jointPredYHat = ![1, 1, 0, 0] := rfl
+lemma jointPredYHat_def : jointPredYHat = ![1, 1, 0, 0] := by rfl
 
 /-- `predictedSupport jointPredYHat` equals `{0, 1}`. -/
 theorem predictedSupport_jointPredYHat : predictedSupport jointPredYHat = {0, 1} := by
@@ -757,20 +758,24 @@ theorem joint_sparsification_and_completion :
 
 /-- Standalone negative semidefiniteness result for `corrThresholdMatrix jointCov (7 / 10)`. -/
 theorem not_posSemidef_jointThresh70 :
-    ¬ (corrThresholdMatrix jointCov (7 / 10)).PosSemidef :=
-  joint_sparsification_and_completion.2.1
+    ¬ (corrThresholdMatrix jointCov (7 / 10)).PosSemidef := by
+      exact joint_sparsification_and_completion.2.1
 
 /-- Standalone positive definiteness result for `corrPartialCompleteMatrix jointCov (7 / 10)`. -/
 theorem posDef_jointPartial70 :
-    (corrPartialCompleteMatrix jointCov (7 / 10)).PosDef :=
-  joint_sparsification_and_completion.2.2.2.1
+    (corrPartialCompleteMatrix jointCov (7 / 10)).PosDef := by
+      exact joint_sparsification_and_completion.2.2.2.1
 
 /-- Standalone existence and uniqueness of the Markowitz-optimal portfolio under partial matrix
 completion of `jointCov` at threshold `7 / 10`. -/
 theorem existsUnique_isMarkowitzOptimal_jointPartial70 :
-    ∃! w, IsMarkowitzOptimal jointMean (corrPartialCompleteMatrix jointCov (7 / 10)) 1 w :=
-  joint_sparsification_and_completion.2.2.2.2
+    ∃! w, IsMarkowitzOptimal jointMean (corrPartialCompleteMatrix jointCov (7 / 10)) 1 w := by
+      exact joint_sparsification_and_completion.2.2.2.2
 
 end SparsificationAndCompletionWitness
+
+attribute [nolint defsWithUnderscore]
+  jointMean jointDeviationSpec jointReturnsMatrix jointPriceStep jointPriceMatrix
+  jointCov jointOptWeights jointLstmTrainInput jointPredYHat
 
 end Papers.arxiv_2306_12639

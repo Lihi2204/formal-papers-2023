@@ -371,7 +371,7 @@ instance instDecidableRelC4ChainGraph (k : ℕ) : DecidableRel (c4ChainGraph k).
     rw [c4ChainGraph_adj]
     cases u <;> cases v <;> dsimp <;> infer_instance
 
-/-- **Appendix B.2 (`\label{app:case}`, L538–L542) statistics for `c4ChainGraph k`**:
+/-- **Appendix B.2 (L538–L542) statistics for `c4ChainGraph k`**:
 1. `|V| = 3k + 4`.
 2. `|E| = 4(k + 1)` and average degree `8(k + 1) / (3k + 4) = 2 + 2k / (3k + 4)`.
 3. For `1 ≤ k`, `maxDegree = 4`.

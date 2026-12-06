@@ -48,18 +48,18 @@ damped Euler--Bernoulli beam model of Baysal, Hasanov, and Kawano (`arXiv:2307.0
 ## Source correspondence
 
 * `Bound-control_paper_F_2_.tex`:
-  * `\label{14}`, `\label{20a}`: `beamBetaZero_pos`,
+  * Eqs. `(14)`, `(20a)` (`ll. 238-244, 386-395`): `beamBetaZero_pos`,
     `beamBetaZero_le_beamBetaOne`, `beamBetaOne_pos`,
     `beamBetaZero_le_beamBetaOneCantilever`, `beamBetaOneCantilever_pos`,
     `beamBetaOneCantilever_le_beamBetaOne`.
-  * `\label{15}`: `abs_integral_rho_mul_value_mul_le`.
-  * `\label{16}`: `half_integral_mu_mul_sq_le`,
+  * Eq. `(15)` (`ll. 259-262`): `abs_integral_rho_mul_value_mul_le`.
+  * Eq. `(16)` (`ll. 265-273`): `half_integral_mu_mul_sq_le`,
     `half_ka_mul_sq_beamRightDerivL_le`, `half_kv_mul_sq_beamRightValueL_le`.
-  * `\label{Proposition-3}`, `\label{18}`:
+  * `Proposition 3`, eqs. `(13)`–`(18)` (`ll. 232-300`):
     `neg_beamBetaZero_mul_beamStateEnergy_le_beamAuxState`,
     `beamAuxState_le_beamBetaOne_mul_beamStateEnergy`, `beamAuxFunctional_bounds`,
     `beamAuxFunctional_bounds_of_isRegularWeakSolution`.
-  * `\label{20a}`, `\label{1a1}`:
+  * Eqs. `(20a)`, `(1a1)` (`ll. 386-418`):
     `beamAuxState_le_beamBetaOneCantilever_mul_beamStateEnergy`,
     `beamAuxFunctional_bounds_cantilever`,
     `beamAuxFunctional_bounds_cantilever_of_isRegularWeakSolution`.

@@ -55,21 +55,20 @@ principal congruence subgroups* (`arXiv:2306.12615`, `main.tex`).
 
 ## Formalization Notes
 
-* Statement discrepancy in Theorem 3.3 Cases 1–4, Eqs. (3.4)–(3.7)
-  (`\label{equation: Case 1}`–`\label{equation: Case 4}`, lines 1446, 1460, 1474, 1488): all four
-  blocks print $p_2 s_2 - q_2 s_2 = 1$ instead of $p_2 s_2 - q_2 r_2 = 1$ (line 1584), forcing
-  $C_1 = 1$ (`erratum_case_one_to_four_forces_C₁_eq_one`, refuted for $C_1 \ne 1$ by
-  `erratum_case_one_no_literal_y2_params`..`erratum_case_four_no_literal_y2_params`) and failing
-  $\det(X) = 1 \wedge \mathrm{Inv}(X) = S$ even at $C_1 = 1$
+* Statement discrepancy in Theorem 3.3 Cases 1–4, Eqs. (3.4)–(3.7) (lines 1446, 1460, 1474,
+  1488): all four blocks print $p_2 s_2 - q_2 s_2 = 1$ instead of $p_2 s_2 - q_2 r_2 = 1$ (line
+  1584), forcing $C_1 = 1$ (`erratum_case_one_to_four_forces_C₁_eq_one`, refuted for $C_1 \ne 1$
+  by `erratum_case_one_no_literal_y2_params`..`erratum_case_four_no_literal_y2_params`) and
+  failing $\det(X) = 1 \wedge \mathrm{Inv}(X) = S$ even at $C_1 = 1$
   (`erratum_case_four_literal_conclusion_false`).
-* Displayed-entry discrepancy in Example 3.2, Eq. (3.21) (`\label{equation: X Decomp Example}`,
-  lines 1777–1809): line 1781 prints $2 + \omega$ for $(V)_{1,2}$ whereas $((W^{-1})_3)_{1,2} =
-  1 + 2\omega$ (`example32Matrix_eq_factorization` vs `erratum_example32_printed_V_ne`), and $y_1$
-  uses $2 + 3\omega$ of complex argument $> \pi / 3$ outside `IsSectorRep`
+* Displayed-entry discrepancy in Example 3.2, Eq. (3.21) (lines 1777–1809): line 1781 prints
+  $2 + \omega$ for $(V)_{1,2}$ whereas $((W^{-1})_3)_{1,2} = 1 + 2\omega$
+  (`example32Matrix_eq_factorization` vs `erratum_example32_printed_V_ne`), and $y_1$ uses
+  $2 + 3\omega$ of complex argument $> \pi / 3$ outside `IsSectorRep`
   (`not_isSectorRep_two_add_three_omega` vs `isSectorRep_three_add_omega`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2306_12615
 
@@ -103,7 +102,7 @@ private lemma isOrbitInvariant_mk_helper
 
 /-- The 6-tuple of invariants $(-3 + 6\omega, -3, -2 - 3\omega, -6 + 3\omega, 3 - 6\omega,
 4 + 3\omega)$ from Example 3.2. -/
-def example32Invariants :
+@[expose, nolint defsWithUnderscore] def example32Invariants :
     EisensteinInt × EisensteinInt × EisensteinInt ×
       EisensteinInt × EisensteinInt × EisensteinInt :=
   (-3 + 6 * QuadraticAlgebra.omega, -3, -2 - 3 * QuadraticAlgebra.omega,
@@ -138,8 +137,11 @@ theorem erratum_case_one_no_literal_y2_params :
     example32Invariants.2.2.2.1, example32Invariants.2.2.2.2.1, example32Invariants.2.2.2.2.2,
     isOrbitInvariant_example32Invariants, by decide, by decide, ?_⟩
   rintro ⟨p₂, q₂, s₂, α, hs₂, hlit⟩
+  have hC₁ : (3 : EisensteinInt) ∣ example32Invariants.2.2.1 - 1 :=
+    ((EisensteinInt.isOrbitInvariant_mk_iff _ _ _ _ _ _).mp
+      isOrbitInvariant_example32Invariants).2.1.1
   exact (by decide : example32Invariants.2.2.1 ≠ 1)
-    (erratum_case_one_to_four_forces_C₁_eq_one isOrbitInvariant_example32Invariants.2.1.1 hs₂ hlit)
+    (erratum_case_one_to_four_forces_C₁_eq_one hC₁ hs₂ hlit)
 
 /-- **Second-case existence refutation of $p_2 s_2 - q_2 s_2 = 1$.** -/
 theorem erratum_case_two_no_literal_y2_params :
@@ -154,8 +156,10 @@ theorem erratum_case_two_no_literal_y2_params :
       (by decide) (by decide) (by decide)
   refine ⟨9, 3, 4, 0, 3, 1, hInv, by decide, rfl, ?_⟩
   rintro ⟨p₂, q₂, s₂, α, hs₂, hlit⟩
+  have hC₁ : (3 : EisensteinInt) ∣ (4 : EisensteinInt) - 1 :=
+    ((EisensteinInt.isOrbitInvariant_mk_iff _ _ _ _ _ _).mp hInv).2.1.1
   exact (by decide : (4 : EisensteinInt) ≠ 1)
-    (erratum_case_one_to_four_forces_C₁_eq_one hInv.2.1.1 hs₂ hlit)
+    (erratum_case_one_to_four_forces_C₁_eq_one hC₁ hs₂ hlit)
 
 /-- **Third-case existence refutation of $p_2 s_2 - q_2 s_2 = 1$.** -/
 theorem erratum_case_three_no_literal_y2_params :
@@ -170,8 +174,10 @@ theorem erratum_case_three_no_literal_y2_params :
       (by decide) (by decide) (by decide)
   refine ⟨0, 3, 4, 9, 12, 1, hInv, rfl, by decide, by decide, ?_⟩
   rintro ⟨p₂, q₂, s₂, α, hs₂, hlit⟩
+  have hC₁ : (3 : EisensteinInt) ∣ (4 : EisensteinInt) - 1 :=
+    ((EisensteinInt.isOrbitInvariant_mk_iff _ _ _ _ _ _).mp hInv).2.1.1
   exact (by decide : (4 : EisensteinInt) ≠ 1)
-    (erratum_case_one_to_four_forces_C₁_eq_one hInv.2.1.1 hs₂ hlit)
+    (erratum_case_one_to_four_forces_C₁_eq_one hC₁ hs₂ hlit)
 
 /-- **Fourth-case existence refutation of $p_2 s_2 - q_2 s_2 = 1$.** -/
 theorem erratum_case_four_no_literal_y2_params :
@@ -186,8 +192,10 @@ theorem erratum_case_four_no_literal_y2_params :
       (by decide) (by decide) (by decide)
   refine ⟨0, 3, 4, 0, 0, 1, hInv, rfl, rfl, by decide, ?_⟩
   rintro ⟨p₂, q₂, s₂, β, hs₂, hlit⟩
+  have hC₁ : (3 : EisensteinInt) ∣ (4 : EisensteinInt) - 1 :=
+    ((EisensteinInt.isOrbitInvariant_mk_iff _ _ _ _ _ _).mp hInv).2.1.1
   exact (by decide : (4 : EisensteinInt) ≠ 1)
-    (erratum_case_one_to_four_forces_C₁_eq_one hInv.2.1.1 hs₂ hlit)
+    (erratum_case_one_to_four_forces_C₁_eq_one hC₁ hs₂ hlit)
 
 private def erratumCase4WM : Matrix (Fin 3) (Fin 3) EisensteinInt :=
   Matrix.diagonal ![1, 1, 1] * Matrix.phiOne 1 *
@@ -241,7 +249,8 @@ theorem erratum_case_four_literal_conclusion_false :
 /-! ### Example 3.2 and non-degenerate non-real witnesses across all five cases -/
 
 /-- The concrete representative matrix $X \in \mathrm{SL}_3(\mathbb{Z}[\omega])$ of Example 3.2. -/
-def example32Matrix : SpecialLinearGroup (Fin 3) EisensteinInt :=
+@[expose,
+  nolint defsWithUnderscore] def example32Matrix : SpecialLinearGroup (Fin 3) EisensteinInt :=
   ⟨Matrix.of
     ![![-11 - 3 * QuadraticAlgebra.omega, -3 - 3 * QuadraticAlgebra.omega,
         -3 * QuadraticAlgebra.omega],
@@ -272,7 +281,7 @@ theorem orbitInvariants_example32Matrix :
 
 /-- Actual mod-$3\mathfrak{o}$ upper-triangular unipotent factor $V = ((W^{-1})_3) =
 u(0, 2\omega, 1 + 2\omega)$ for Example 3.2. -/
-def example32V : SpecialLinearGroup (Fin 3) EisensteinInt :=
+@[expose, nolint defsWithUnderscore] def example32V : SpecialLinearGroup (Fin 3) EisensteinInt :=
   mkUpperUnipotent 0 (2 * QuadraticAlgebra.omega) (1 + 2 * QuadraticAlgebra.omega)
 
 /-- `example32V` belongs to `unipotentModThree`. -/
@@ -284,7 +293,7 @@ theorem example32V_mem_unipotentModThree : example32V ∈ unipotentModThree := b
     rw [EisensteinInt.isModThreeRep_iff] <;> decide
 
 /-- Diagonal torus factor $d = \mathrm{diag}(-1 - \omega, 1 + \omega, 1 + \omega) \in D(3)$. -/
-def example32D : SpecialLinearGroup (Fin 3) EisensteinInt :=
+@[expose, nolint defsWithUnderscore] def example32D : SpecialLinearGroup (Fin 3) EisensteinInt :=
   mkDiagonalThree (-1 - QuadraticAlgebra.omega) (1 + QuadraticAlgebra.omega)
     (1 + QuadraticAlgebra.omega) (by decide)
 
@@ -293,18 +302,18 @@ theorem example32D_mem_diagonalThree : example32D ∈ diagonalThree :=
   mkDiagonalThree_mem_diagonalThree _ _ _ _
 
 /-- Factor $y_1 = \begin{pmatrix} 1 + 2\omega & \omega \\ 2 + 3\omega & \omega \end{pmatrix}$. -/
-def example32Y1 : SpecialLinearGroup (Fin 2) EisensteinInt :=
+@[expose, nolint defsWithUnderscore] def example32Y1 : SpecialLinearGroup (Fin 2) EisensteinInt :=
   mkSL2 (1 + 2 * QuadraticAlgebra.omega) QuadraticAlgebra.omega
     (2 + 3 * QuadraticAlgebra.omega) QuadraticAlgebra.omega (by decide)
 
 /-- Factor $y_2 = \begin{pmatrix} 1 + \omega & -1 - \omega \\ 3 & -3 - \omega \end{pmatrix}$. -/
-def example32Y2 : SpecialLinearGroup (Fin 2) EisensteinInt :=
+@[expose, nolint defsWithUnderscore] def example32Y2 : SpecialLinearGroup (Fin 2) EisensteinInt :=
   mkSL2 (1 + QuadraticAlgebra.omega) (-1 - QuadraticAlgebra.omega)
     3 (-3 - QuadraticAlgebra.omega) (by decide)
 
 /-- Factor $y_3 = \begin{pmatrix} 2 + 2\omega & 1 + 6\omega \\ 3 + 2\omega & 4 + 8\omega
 \end{pmatrix}$. -/
-def example32Y3 : SpecialLinearGroup (Fin 2) EisensteinInt :=
+@[expose, nolint defsWithUnderscore] def example32Y3 : SpecialLinearGroup (Fin 2) EisensteinInt :=
   mkSL2 (2 + 2 * QuadraticAlgebra.omega) (1 + 6 * QuadraticAlgebra.omega)
     (3 + 2 * QuadraticAlgebra.omega) (4 + 8 * QuadraticAlgebra.omega) (by decide)
 

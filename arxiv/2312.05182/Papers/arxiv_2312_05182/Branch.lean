@@ -66,13 +66,12 @@ convergence in probability (Eq. (3.1) and Lemma 3.4) are developed in
 
 ## Source correspondence
 
-* Section 3, Definitions `\label{def:branch1}`, and
-  Lemma `\label{lem:projections}` of
+* Section 3, Definitions 3.1–3.2 (lines 242–256), and Lemma 3.3 (lines 269–277) of
   `random_tree_mprf_revised.tex`.
 
 ## Formalization notes
 
-1. Definition 3.1 (`\label{def:branch1}`, lines 245–247): the literal index set
+1. Definition 3.1 (lines 245–247): the literal index set
    `{j ≥ 0 : ∑_{i=0}^j t_i ≤ t < ∑_{i=0}^{j+1} t_i}` is empty whenever `t < t_0` (which occurs with
    positive probability `exp (-lam * t)`), because `j = 0` requires `t_0 ≤ t`. Using the standard
    renewal jump count `N_B(t) = #{n ≥ 1 : ∑_{i < n} t_i ≤ t}` resolves this; witnessed by
@@ -84,7 +83,7 @@ convergence in probability (Eq. (3.1) and Lemma 3.4) are developed in
    and `Papers.arxiv_2312_05182.erratum_lem_projections_not_martingale_printedFiltration`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -109,7 +108,7 @@ abbrev BranchSampleSpace (D : ℕ) : Type :=
 
 /-- Canonical probability law on `BranchSampleSpace D` for intensity `lam : ℝ`: the infinite product
 of `(expMeasure lam).prod (TauCeti.Probability.uniformSphereMeasure _)`. -/
-def branchMeasure (D : ℕ) (lam : ℝ) : Measure (BranchSampleSpace D) :=
+@[expose] def branchMeasure (D : ℕ) (lam : ℝ) : Measure (BranchSampleSpace D) :=
   Measure.infinitePi (fun _ : ℕ ↦
     (expMeasure lam).prod (TauCeti.Probability.uniformSphereMeasure (EuclideanSpace ℝ (Fin D))))
 
@@ -185,7 +184,7 @@ variable {D : ℕ}
 /-- The renewal jump count `N_B(t)` for a branch with step lengths `tSeq`: the number of
 completed steps in `[0, t]`, computed via `TauCeti.Probability.renewalCountNat` on
 `fun i ↦ Real.toNNReal (tSeq i)`. -/
-def branchJumpCount (tSeq : ℕ → ℝ) (t : ℝ) : ℕ :=
+@[expose] def branchJumpCount (tSeq : ℕ → ℝ) (t : ℝ) : ℕ :=
   TauCeti.Probability.renewalCountNat (fun i (_ : Unit) ↦ Real.toNNReal (tSeq i))
     (Real.toNNReal t) ()
 
@@ -300,6 +299,7 @@ theorem hasLaw_branchJumpCount_branchMeasure (D : ℕ) [NeZero D] {lam : ℝ} (h
 directions `νSeq` (Definition 3.1). With `n = branchJumpCount tSeq t`, it sums the completed
 steps `max 0 (tSeq i) • νSeq i` for `i < n` plus the residual increment
 `(max 0 t - ∑ i < n, max 0 (tSeq i)) • νSeq n`. -/
+@[expose]
 def branchProcess (tSeq : ℕ → ℝ) (νSeq : ℕ → Metric.sphere (0 : EuclideanSpace ℝ (Fin D)) 1)
     (t : ℝ) : EuclideanSpace ℝ (Fin D) :=
   let n := branchJumpCount tSeq t
@@ -471,7 +471,7 @@ theorem branchProcess_sum_range_succ {tSeq : ℕ → ℝ}
   simp_rw [hmax, max_eq_right hsum_nonneg, sub_self, zero_smul, add_zero]
 
 /-- Set of points traced by a branch over the time interval `[s₁, s₂]`. -/
-def branchRange (tSeq : ℕ → ℝ)
+@[expose] def branchRange (tSeq : ℕ → ℝ)
     (νSeq : ℕ → Metric.sphere (0 : EuclideanSpace ℝ (Fin D)) 1)
     (s₁ s₂ : ℝ) : Set (EuclideanSpace ℝ (Fin D)) :=
   branchProcess tSeq νSeq '' Set.Icc s₁ s₂
@@ -484,7 +484,7 @@ lemma branchRange_def (tSeq : ℕ → ℝ)
 /-- Conditional residual step lengths of Definition 3.2: given `n` completed jumps in `[0, t]`,
 `branchStepAt tSeq t n i` is `max 0 (tSeq i)` for `i < n` and `max 0 t - ∑ j < n, max 0 (tSeq j)`
 for `i = n`. -/
-def branchStepAt (tSeq : ℕ → ℝ) (t : ℝ) (n i : ℕ) : ℝ :=
+@[expose] def branchStepAt (tSeq : ℕ → ℝ) (t : ℝ) (n i : ℕ) : ℝ :=
   if i < n then max 0 (tSeq i) else max 0 t - ∑ j ∈ Finset.range n, max 0 (tSeq j)
 
 lemma branchStepAt_def (tSeq : ℕ → ℝ) (t : ℝ) (n i : ℕ) :
@@ -506,7 +506,7 @@ theorem branchProcess_eq_sum_branchStepAt (tSeq : ℕ → ℝ)
     simp [branchStepAt_def, Finset.mem_range.1 hi]
   · simp [branchStepAt_def]
 
-/-- **Erratum witness for Definition 3.1 (`\label{def:branch1}`, line 247)**:
+/-- **Erratum witness for Definition 3.1 (line 247)**:
 under `branchMeasure D lam` (`0 < lam`, `0 < t`), almost surely every step time `(ω i).1` is
 positive, and the event `{ω | t < (ω 0).1}` has positive probability `exp (-lam * t)` and lies
 (a.s.) inside the event where the literal `0`-indexed set
@@ -559,7 +559,7 @@ end BranchProcess
 section ApproximateProjections
 
 /-- Approximate branch vector `X_k = ∑_{i=0}^k t_i ν_i` in `ℝ^D`. -/
-def approxBranchVec {Ω : Type*} {D : ℕ} (tSeq : ℕ → Ω → ℝ)
+@[expose] def approxBranchVec {Ω : Type*} {D : ℕ} (tSeq : ℕ → Ω → ℝ)
     (νSeq : ℕ → Ω → Metric.sphere (0 : EuclideanSpace ℝ (Fin D)) 1)
     (k : ℕ) (ω : Ω) : EuclideanSpace ℝ (Fin D) :=
   ∑ i ∈ Finset.range (k + 1), tSeq i ω • (νSeq i ω : EuclideanSpace ℝ (Fin D))
@@ -571,7 +571,7 @@ lemma approxBranchVec_def {Ω : Type*} {D : ℕ} (tSeq : ℕ → Ω → ℝ)
   rfl
 
 /-- Approximate `n`-th coordinate projection `X_k^n = (X_k)_n = ∑_{i=0}^k t_i ν_i^n`. -/
-def approxBranchProj {Ω : Type*} {D : ℕ} (tSeq : ℕ → Ω → ℝ)
+@[expose] def approxBranchProj {Ω : Type*} {D : ℕ} (tSeq : ℕ → Ω → ℝ)
     (νSeq : ℕ → Ω → Metric.sphere (0 : EuclideanSpace ℝ (Fin D)) 1)
     (n : Fin D) (k : ℕ) (ω : Ω) : ℝ :=
   (approxBranchVec tSeq νSeq k ω) n
@@ -591,7 +591,7 @@ lemma approxBranchProj_eq_sum {Ω : Type*} {D : ℕ} (tSeq : ℕ → Ω → ℝ)
 
 /-- Natural filtration `ℱ_k = σ(t_j, ν_j : 0 ≤ j ≤ k)` generated by the first `k + 1` branch
 steps. -/
-def branchFiltration {Ω : Type*} [mΩ : MeasurableSpace Ω] {D : ℕ}
+@[expose] def branchFiltration {Ω : Type*} [mΩ : MeasurableSpace Ω] {D : ℕ}
     (tSeq : ℕ → Ω → ℝ) (νSeq : ℕ → Ω → Metric.sphere (0 : EuclideanSpace ℝ (Fin D)) 1)
     (ht : ∀ i, Measurable (tSeq i)) (hν : ∀ i, Measurable (νSeq i)) :
     Filtration ℕ mΩ where
@@ -608,7 +608,7 @@ lemma branchFiltration_apply {Ω : Type*} [mΩ : MeasurableSpace Ω] {D : ℕ}
 
 /-- Printed `1 ≤ j ≤ k` filtration `⨆ j ∈ Set.Icc 1 k, σ(t_j, ν_j)` from line 268 of the source,
 omitting the `j = 0` step `(t_0, ν_0)`. -/
-def printedBranchFiltration {Ω : Type*} [mΩ : MeasurableSpace Ω] {D : ℕ}
+@[expose] def printedBranchFiltration {Ω : Type*} [mΩ : MeasurableSpace Ω] {D : ℕ}
     (tSeq : ℕ → Ω → ℝ) (νSeq : ℕ → Ω → Metric.sphere (0 : EuclideanSpace ℝ (Fin D)) 1)
     (ht : ∀ i, Measurable (tSeq i)) (hν : ∀ i, Measurable (νSeq i)) :
     Filtration ℕ mΩ where
@@ -625,7 +625,7 @@ lemma printedBranchFiltration_apply {Ω : Type*} [mΩ : MeasurableSpace Ω] {D :
 
 /-- One-indexed printed filtration `k ↦ ℱ_{k + 1} = σ(t_j, ν_j : 1 ≤ j ≤ k + 1)` representing
 `(ℱ_k)_{k ≥ 1}` from line 268 of the source, omitting `(t_0, ν_0)` at every index `k ≥ 1`. -/
-def printedBranchFiltrationFromOne {Ω : Type*} [mΩ : MeasurableSpace Ω] {D : ℕ}
+@[expose] def printedBranchFiltrationFromOne {Ω : Type*} [mΩ : MeasurableSpace Ω] {D : ℕ}
     (tSeq : ℕ → Ω → ℝ) (νSeq : ℕ → Ω → Metric.sphere (0 : EuclideanSpace ℝ (Fin D)) 1)
     (ht : ∀ i, Measurable (tSeq i)) (hν : ∀ i, Measurable (νSeq i)) :
     Filtration ℕ mΩ where

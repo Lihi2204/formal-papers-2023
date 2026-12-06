@@ -36,31 +36,31 @@ Formalization of the deterministic results in Section 4.1 and Supplementary Mate
 
 ## Main declarations
 
-* `quadObj_le_sharp`, `quadObj_le_paper`: sharp and stated upper bounds for Lemma 1
-  (`\label{lemma_aux1}`, `main.tex:734-748`).
+* `quadObj_le_sharp`, `quadObj_le_paper`: sharp and stated upper bounds for Lemma 7.1
+  (`main.tex:734-748`).
 * `exists_feasible_quadObj_eq_sharp`, `exists_feasible_quadObj_eq_sharp_euclidean`,
   `exists_feasible_quadObj_eq_paper_iff`, `exists_feasible_quadObj_eq_paper_of_le`: attainment in
   dimension `d ≥ 2` and characterization of `lemma1PaperBound`.
-* `kiwiel_lemma6`: Kiwiel (2001) Lemma 6 (`\label{lemma_aux2}`, `main.tex:759-764`).
-* `det_step_norm_sq_sub_le`, `theorem1`: deterministic one-step descent and Theorem 1
-  (`\label{theorem1}`, `main.tex:399-410`).
-* `gammaBound_not_mono_eta_witness`: non-monotonicity witness after Theorem 1 (`main.tex:412`).
+* `kiwiel_lemma6`: Kiwiel (2001) Lemma 6 (Lemma 7.2, `main.tex:759-764`).
+* `det_step_norm_sq_sub_le`, `theorem1`: deterministic one-step descent and Theorem 4.1
+  (`main.tex:399-410`).
+* `gammaBound_not_mono_eta_witness`: non-monotonicity witness after Theorem 4.1 (`main.tex:412`).
 * `gammaBound_min_mem_three_points`, `corollary1_sharp`, `corollary1_le_S`, `corollary1_R_zero`:
-  repaired Corollary 1 (`\label{corollary1}`, `main.tex:414-421`).
-* `theorem2_sharp`, `theorem2_sharp_finset`: repaired Theorem 2 (`\label{theorem2}`,
-  `main.tex:440-447`, `1104-1118`).
+  repaired Corollary 1 (`main.tex:414-421`).
+* `theorem2_sharp`, `theorem2_sharp_finset`: repaired Theorem 4.2 (`main.tex:440-447`,
+  `1104-1118`).
 * `fpSgdStep_theorem1`, `fpSgdStep_theorem2_sharp`: deterministic low-precision SGD convergence
   corollaries combining `fpSgdStep_eq_absError` and `norm_hadamardMul_le_of_coord_le` with
   `theorem1` and `theorem2_sharp`.
 
 ## Formalization Notes
 
-* `\label{coroptprob}` (`main.tex:749-757`): `lemma1PaperBound` is attained iff
+* Corollary 3 (`main.tex:749-757`): `lemma1PaperBound` is attained iff
   `η * (R ^ 2 - 1) ≤ lemma1SharpBound η R C B` (e.g., `B ≤ η`), failing when `B > η` makes the
   second branch larger (`exists_feasible_quadObj_eq_paper_iff`).
-* `\label{corollary1}` (`main.tex:414-421`, `1082-1093`): the minimizing step size on the right
+* Corollary 1 (`main.tex:414-421`, `1082-1093`): the minimizing step size on the right
   branch is `stepSize2Sharp` (`√(S (2c - S) / (1 - R²))`) rather than `stepSize2Paper`.
-* `\label{theorem2}` (`main.tex:440-447`, `1104-1118`): the finite-iteration term is
+* Theorem 4.2 (`main.tex:440-447`, `1104-1118`): the finite-iteration term is
   `c₀ ^ 2 / (2 * η * K)` rather than `c₀ / (2 * η * K)` (`theorem2_sharp`).
 -/
 
@@ -90,8 +90,8 @@ private lemma norm_smul_sub_sq_eq (η : ℝ) {g : H} (hg : ‖g‖ = 1) (w : H) 
     real_inner_smul_left]
   ring
 
-/-- Sharp upper bound for the auxiliary quadratic optimization problem of Lemma 1
-(`\label{lemma_aux1}`, `main.tex:734-748`). -/
+/-- Sharp upper bound for the auxiliary quadratic optimization problem of Lemma 7.1
+(`main.tex:734-748`). -/
 theorem quadObj_le_sharp {η R C B : ℝ} {g w r : H} (hη : 0 ≤ η) (hR : 0 ≤ R)
     (hg : ‖g‖ = 1) (hfeas : IsQuadObjFeasible g R C B w r) :
     quadObj η g w r ≤ lemma1SharpBound η R C B := by
@@ -113,7 +113,7 @@ theorem quadObj_le_sharp {η R C B : ℝ} {g w r : H} (hη : 0 ≤ η) (hR : 0 �
   rw [quadObj_eq_expanded η hg w r, lemma1SharpBound_def]
   linarith
 
-/-- Stated upper bound for Lemma 1 (`\label{lemma_aux1}`, `main.tex:746`). -/
+/-- Stated upper bound for Lemma 7.1 (`main.tex:746`). -/
 theorem quadObj_le_paper {η R C B : ℝ} {g w r : H} (hη : 0 ≤ η) (hR : 0 ≤ R)
     (hg : ‖g‖ = 1) (hfeas : IsQuadObjFeasible g R C B w r) :
     quadObj η g w r ≤ lemma1PaperBound η R C B := by
@@ -134,8 +134,8 @@ private lemma exists_unit_orthogonal_of_two_le_finrank (hdim : 2 ≤ Module.finr
   · rw [real_inner_smul_right, (Submodule.mem_orthogonal_singleton_iff_inner_right).mp v.2,
       mul_zero]
 
-/-- Sharp attainment of Lemma 1 in any real inner product space of dimension at least `2`
-(`\label{coroptprob}`, `main.tex:749-757`, repaired to `lemma1SharpBound`). -/
+/-- Sharp attainment of Lemma 7.1 in any real inner product space of dimension at least `2`
+(Corollary 3, `main.tex:749-757`, repaired to `lemma1SharpBound`). -/
 theorem exists_feasible_quadObj_eq_sharp (hdim : 2 ≤ Module.finrank ℝ H)
     {η R C B : ℝ} {g : H} (hg : ‖g‖ = 1) (hR : 0 ≤ R) (hB : 0 ≤ B) (hBC : B ≤ C) :
     ∃ w r : H, IsQuadObjFeasible g R C B w r ∧
@@ -229,7 +229,7 @@ section DeterministicDescent
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 
-/-- **Kiwiel (2001), Lemma 6** (`\label{lemma_aux2}`, `main.tex:759-764`): if `closedBall w^* M`
+/-- **Kiwiel (2001), Lemma 6** (Lemma 7.2, `main.tex:759-764`): if `closedBall w^* M`
 (`0 ≤ M`) lies in `{w' | f w' < f w}` and `g ∈ Optimization.quasiSubdiff f w` is nonzero, then
 `M ≤ ⟪w - w^*, ‖g‖⁻¹ • g⟫_ℝ`. -/
 theorem kiwiel_lemma6 {f : H → ℝ} {w wStar g : H} {M : ℝ} (hM : 0 ≤ M)
@@ -316,11 +316,11 @@ theorem det_step_norm_sq_sub_le {f : H → ℝ} {Ω : Set H} {p L η R S c δ : 
 
 end DeterministicDescent
 
-/-! ### Theorem 1: asymptotic convergence in frequent, `EReal`, and real `liminf` forms -/
+/-! ### Theorem 4.1: asymptotic convergence in frequent, `EReal`, and real `liminf` forms -/
 
 section Theorem1
 
-/-- **Theorem 1** (`\label{theorem1}`, `main.tex:399-410`): projected perturbed normalized
+/-- **Theorem 4.1** (`main.tex:399-410`): projected perturbed normalized
 quasi-subgradient descent visits values arbitrarily close to
 `sInf (f '' Ω) + L * (gammaBound R S η c) ^ p` infinitely often, and satisfies the corresponding
 `EReal` and bounded real `liminf` bounds (`c := Metric.diam Ω`). -/
@@ -531,7 +531,7 @@ private lemma gammaBound_eq_rightBranch_of_le {R S η c : ℝ}
   rw [stepSize3_def, le_div_iff₀ hR] at hle
   exact mul_nonpos_of_nonneg_of_nonpos (by positivity) (by linarith)
 
-/-- Repaired Corollary 1 (`\label{corollary1}`, `main.tex:414-421`): for `0 < R < 1` and
+/-- Repaired Corollary 1 (`main.tex:414-421`): for `0 < R < 1` and
 `0 < S < c`, `gammaBound R S η c` is minimized over `η > 0` at one of the three points
 `{stepSize1 R S, stepSize2Sharp R S c, stepSize3 R S c}`. -/
 theorem gammaBound_min_mem_three_points {R S c : ℝ}
@@ -584,7 +584,7 @@ theorem gammaBound_min_mem_three_points {R S c : ℝ}
             (mul_nonneg (sub_nonneg.mpr hη3.le) (sub_nonneg.mpr hmul.le))
         linarith
 
-/-- Objective-bound form of repaired Corollary 1 (`\label{corollary1}`, `main.tex:414-421`). -/
+/-- Objective-bound form of repaired Corollary 1 (`main.tex:414-421`). -/
 theorem corollary1_sharp {R S c fStar L p : ℝ}
     (hR0 : 0 < R) (hR1 : R < 1) (hS : 0 < S) (hSc : S < c) (hL : 0 < L) (hp : 0 < p) :
     ∃ ηStar ∈ ({stepSize1 R S, stepSize2Sharp R S c, stepSize3 R S c} : Set ℝ),
@@ -638,13 +638,13 @@ theorem corollary1_R_zero {S c : ℝ} (hS : 0 < S) (hSc : S < c) :
 
 end Corollary1
 
-/-! ### Repaired Theorem 2: finite-horizon bound -/
+/-! ### Repaired Theorem 4.2: finite-horizon bound -/
 
 section Theorem2
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 
-/-- Repaired Theorem 2 (`\label{theorem2}`, `main.tex:440-447`, `1104-1118`): over `K ≥ 1`
+/-- Repaired Theorem 4.2 (`main.tex:440-447`, `1104-1118`): over `K ≥ 1`
 unprojected steps from `w 0`, at least one iterate `k < K` achieves
 `f (w k) ≤ sInf (f '' Set.univ) + L * (gammaBound R S η c₀ + c₀ ^ 2 / (2 * η * K)) ^ p`. -/
 theorem theorem2_sharp {f : H → ℝ} {p L : ℝ}

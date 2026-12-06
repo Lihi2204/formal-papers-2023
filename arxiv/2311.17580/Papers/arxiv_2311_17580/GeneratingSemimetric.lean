@@ -54,7 +54,7 @@ the asymptotic dominance preorder $\precsim$ and equivalence relation $\asymp$ w
 ## Source correspondence
 
 Coverage of `main.tex` (`arXiv:2311.17580v1`):
-- Section 1.1 (`\label{section_scaling_entropy}`, lines 212–227):
+- Section 1.1 (lines 212–227):
   - Group averages, translations, generating semimetrics, and $\Phi_\rho(n, \varepsilon)$
     (lines 212–221): `MeasureTheory.translateSemimetric`, `MeasureTheory.groupAvgSemimetric`,
     `MeasureTheory.IsGeneratingSemimetric`, `MeasureTheory.scalingEntropyFun`.
@@ -67,7 +67,7 @@ Coverage of `main.tex` (`arXiv:2311.17580v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 open Set Filter Function MeasureTheory
 open scoped ENNReal Pointwise Topology symmDiff
@@ -541,7 +541,7 @@ theorem scalingEquiv.trans {Φ Ψ Θ : ℕ → ℝ → ℝ}
   ⟨h₁.1.trans h₂.1, h₂.2.trans h₁.2⟩
 
 /-- The setoid on `ℕ → ℝ → ℝ` induced by `scalingEquiv`. -/
-def scalingSetoid : Setoid (ℕ → ℝ → ℝ) where
+@[expose] def scalingSetoid : Setoid (ℕ → ℝ → ℝ) where
   r := scalingEquiv
   iseqv := ⟨scalingEquiv_refl, scalingEquiv.symm, scalingEquiv.trans⟩
 

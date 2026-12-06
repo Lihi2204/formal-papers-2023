@@ -113,7 +113,7 @@ private theorem computableInPolyTime_unitCoeffs (c : ℤ) :
     replicate id' (const (0 : ℤ))
   exact (listAppend encIntBin).comp (h1.prod (const [c]))
 
-private theorem computableInPolyTime_twoVarCoeffs (ci cj : ℤ) :
+theorem computableInPolyTime_twoVarCoeffs (ci cj : ℤ) :
     ComputableInPolyTime (fun p : ℕ × ℕ => twoVarCoeffs p.1 p.2 ci cj)
       (encPair encUnary encUnary) (encList encIntBin) := by
   have hmax : ComputableInPolyTime (fun p : ℕ × ℕ => max p.1 p.2 + 1)
@@ -143,7 +143,7 @@ private theorem computableInPolyTime_twoVarCoeffs (ci cj : ℤ) :
     exact intBin_add.comp ((heq1.ite (const ci) (const 0)).prod (heq2.ite (const cj) (const 0)))
   exact mapWithInput hrng hbody
 
-private theorem computableInPolyTime_varEqConstQFLIA (c : ℤ) :
+theorem computableInPolyTime_varEqConstQFLIA (c : ℤ) :
     ComputableInPolyTime (fun i : ℕ => varEqConstQFLIA i c) encUnary encQFLIA := by
   have h1 : ComputableInPolyTime (fun i : ℕ => QFLIAToken.atom ⟨unitCoeffs i (-1), -c⟩)
       encUnary encQFLIAToken :=
@@ -155,7 +155,7 @@ private theorem computableInPolyTime_varEqConstQFLIA (c : ℤ) :
   let hl := (cons encQFLIAToken).comp (h1.prod ((cons encQFLIAToken).comp (h2.prod (const [.and]))))
   exact (polyOfEq hl fun i => (varEqConstQFLIA_toRPN i c).symm).of_enc_eq fun _ => rfl
 
-private theorem computableInPolyTime_eqVarsQFLIA :
+theorem computableInPolyTime_eqVarsQFLIA :
     ComputableInPolyTime (fun p : ℕ × ℕ => eqVarsQFLIA p.1 p.2)
       (encPair encUnary encUnary) encQFLIA := by
   have h1 : ComputableInPolyTime (fun p : ℕ × ℕ =>
@@ -255,7 +255,7 @@ private theorem computableInPolyTime_shiftLinearIneq :
       rw [shiftLinearIneq_eq]; by_cases h : p.2.coeffs.length ≤ p.1.1 <;> simp [h]
   exact (hnewcs.prod hrhs).of_enc_eq fun _ => rfl
 
-private theorem computableInPolyTime_shiftQFLIA :
+theorem computableInPolyTime_shiftQFLIA :
     ComputableInPolyTime (fun p : (ℕ × ℕ) × QFLIAFormula => shiftQFLIA p.1.1 p.1.2 p.2)
       (encPair (encPair encUnary encUnary) encQFLIA) encQFLIA := by
   have hrpn : ComputableInPolyTime (fun p : (ℕ × ℕ) × QFLIAFormula => p.2.toRPN)

@@ -55,6 +55,7 @@ section PFrameworkDefs
 variable {V : Type*}
 
 /-- The reflexive-transitive closure of `ParRel G` on `G.edgeSet`. -/
+@[nolint defsWithUnderscore]
 def RibbonRel (G : SimpleGraph V) : G.edgeSet → G.edgeSet → Prop :=
   Relation.ReflTransGen (ParRel G)
 theorem ribbonRel_def (G : SimpleGraph V) :
@@ -78,14 +79,17 @@ theorem RibbonRel.le_apRel {G : SimpleGraph V} {e₁ e₂ : G.edgeSet} (h : Ribb
   | tail _ hstep ih => exact ih.trans (APRel.of_par hstep)
 
 /-- The setoid on `G.edgeSet` induced by `RibbonRel G`. -/
+@[nolint defsWithUnderscore]
 def ribbonSetoid (G : SimpleGraph V) : Setoid G.edgeSet where
   r := RibbonRel G
   iseqv := ⟨RibbonRel.refl G, RibbonRel.symm, RibbonRel.trans⟩
 
 /-- The type of ribbons of `G` (equivalence classes of `RibbonRel G` on `G.edgeSet`). -/
+@[nolint defsWithUnderscore]
 def Ribbon (G : SimpleGraph V) : Type _ := Quotient (ribbonSetoid G)
 
 /-- The ribbon containing edge `e ∈ G.edgeSet`. -/
+@[nolint defsWithUnderscore]
 def ribbonOf (G : SimpleGraph V) (e : G.edgeSet) : Ribbon G := Quotient.mk (ribbonSetoid G) e
 theorem ribbonOf_eq_iff {G : SimpleGraph V} {e₁ e₂ : G.edgeSet} :
     ribbonOf G e₁ = ribbonOf G e₂ ↔ RibbonRel G e₁ e₂ := Quotient.eq
@@ -93,6 +97,7 @@ theorem ribbonOf_surjective (G : SimpleGraph V) : Function.Surjective (ribbonOf 
   Quotient.mk_surjective
 
 /-- The ribbon of an adjacent pair `(u, v)`. -/
+@[nolint defsWithUnderscore]
 def ribbonOfAdj (G : SimpleGraph V) {u v : V} (h : G.Adj u v) : Ribbon G :=
   ribbonOf G ⟨s(u, v), G.mem_edgeSet.mpr h⟩
 theorem ribbonOfAdj_def (G : SimpleGraph V) {u v : V} (h : G.Adj u v) :
@@ -107,6 +112,7 @@ theorem ribbonOfAdj_symm (G : SimpleGraph V) {u v : V} (h : G.Adj u v) :
   simp only [ribbonOfAdj_def]; congr 1; exact Subtype.ext Sym2.eq_swap
 
 /-- The set of edges of `G` belonging to ribbon `rib`. -/
+@[nolint defsWithUnderscore]
 def ribbonEdges (G : SimpleGraph V) (rib : Ribbon G) : Set (Sym2 V) :=
   {e | ∃ h : e ∈ G.edgeSet, ribbonOf G ⟨e, h⟩ = rib}
 theorem ribbonEdges_def (G : SimpleGraph V) (rib : Ribbon G) :
@@ -118,6 +124,7 @@ theorem mem_ribbonEdges_iff {G : SimpleGraph V} {rib : Ribbon G} {u v : V} :
   simp only [SimpleGraph.mem_edgeSet, ribbonOfAdj_def]
 
 /-- An edge set `F` of `G` is a bipartition edge cut $E(A, V \setminus A)$. -/
+@[nolint defsWithUnderscore]
 def IsBipartitionEdgeCut (G : SimpleGraph V) (F : Set (Sym2 V)) : Prop :=
   ∃ A : Set V, A.Nonempty ∧ Aᶜ.Nonempty ∧
     ∀ u v, G.Adj u v → (s(u, v) ∈ F ↔ (u ∈ A ∧ v ∉ A) ∨ (v ∈ A ∧ u ∉ A))
@@ -128,6 +135,7 @@ theorem isBipartitionEdgeCut_def (G : SimpleGraph V) (F : Set (Sym2 V)) :
 
 /-- A framework `(G, ρ)` is a P-framework: connected, with a parallelogram placement and every
 ribbon forming a bipartition edge cut. -/
+@[nolint defsWithUnderscore]
 def IsPFramework (G : SimpleGraph V) (ρ : V → EuclideanSpace ℝ (Fin 2)) : Prop :=
   G.Connected ∧ IsParallelogramPlacement G ρ ∧
     ∀ rib : Ribbon G, IsBipartitionEdgeCut G (ribbonEdges G rib)
@@ -138,6 +146,7 @@ theorem isPFramework_def (G : SimpleGraph V) (ρ : V → EuclideanSpace ℝ (Fin
 
 /-- A framework `(G, ρ)` is a braced P-framework with unbraced P-framework subgraph `G'` and
 nonempty disjoint brace set whose edges are diagonals of 4-cycles in `G'`. -/
+@[nolint defsWithUnderscore]
 def IsBracedPFramework (G G' : SimpleGraph V) (ρ : V → EuclideanSpace ℝ (Fin 2)) : Prop :=
   IsPFramework G' ρ ∧ G' ≤ G ∧ (G.edgeSet \ G'.edgeSet).Nonempty ∧ G'.edgeSet.Nonempty ∧
     ∀ u v, G.Adj u v → ¬G'.Adj u v → ∃ x z, IsFourCycle G' u x v z
@@ -349,6 +358,7 @@ theorem isPFramework_ribbon_vector {G' : SimpleGraph V} {ρ : V → EuclideanSpa
     rw [show ρ v - ρ u = -(ρ u - ρ v) by abel, hvu]
 
 /-- Directed edge-vector sum of a walk `W` restricted to a single ribbon `rib`. -/
+@[nolint defsWithUnderscore]
 noncomputable def walkRibbonSum (G : SimpleGraph V) (ρ : V → EuclideanSpace ℝ (Fin 2))
     (rib : Ribbon G) : ∀ {u v : V}, G.Walk u v → EuclideanSpace ℝ (Fin 2)
   | _, _, .nil => 0

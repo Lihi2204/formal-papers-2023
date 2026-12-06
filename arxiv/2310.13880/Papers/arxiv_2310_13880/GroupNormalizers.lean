@@ -32,7 +32,7 @@ This module formalizes the group-theoretic normalizer computations and their app
 root cluster sizes from M. Krithika and P. Vanchinathan, *An Elementary Problem in Galois Theory
 about the Roots of Irreducible Polynomials* (`arXiv:2310.13880`):
 
-1. **Proposition 1 (`\label{maximal}`, lines 233–237)**: for `4 ≤ n`, any subgroup `H` of index
+1. **Proposition 1 (`lines 233–237`)**: for `4 ≤ n`, any subgroup `H` of index
    `n` in `alternatingGroup α` (with `Nat.card α = n`) is maximal (`IsCoatom H`), isomorphic to
    `alternatingGroup (Fin (n - 1))`, and self-normalizing (`Subgroup.normalizer H = H`).
 2. **Alternating cluster size (`lines 423–432`)**: irreducible separable polynomials of degree
@@ -40,7 +40,7 @@ about the Roots of Irreducible Polynomials* (`arXiv:2310.13880`):
    `X ^ 3 - 3 * X - 1 : ℚ[X]` exhibits `polyClusterSize = 3 ≠ 1` at `n = 3`.
 3. **Dihedral Remark (`lines 453–471`)**: any irreducible separable polynomial of degree `n` with
    Galois group `DihedralGroup n` has `polyClusterSize K f = if Odd n then 1 else 2`.
-4. **Subsection 3.3 Lemma (`lines 486–494`) and Theorem 3 (`\label{fixkroots}`, lines 163–169)**:
+4. **Subsection 3.3 Lemma (`lines 486–494`) and Theorem 3 (`lines 163–169`)**:
    sharp boundary repairs (`2 ≤ A.ncard` for the permutation normalizer lemma, and
    `k = 0 ∨ k + 2 ≤ n` for Theorem 3) together with genuine-carrier counterexamples at `|A| = 1`
    (`Ω = Fin 3`, `A = {0}`) and `k = n - 1` (`K = ℚ`, `n = 3`, `k = 2`, `f = X ^ 3 - 2`).
@@ -67,9 +67,9 @@ about the Roots of Irreducible Polynomials* (`arXiv:2310.13880`):
 ## Source correspondence
 
 - `main.tex`:
-  - Proposition 1 (`\label{maximal}`, `lines 233–237`), Proposition 2 (`lines 423–432`).
+  - Proposition 1 (`lines 233–237`), Proposition 2 (`lines 423–432`).
   - Dihedral Remark (`lines 453–471`).
-  - Subsection 3.3 Lemma (`lines 486–494`) and Theorem 3 (`\label{fixkroots}`, `lines 163–169`).
+  - Subsection 3.3 Lemma (`lines 486–494`) and Theorem 3 (`lines 163–169`).
 
 ## Formalization notes
 
@@ -889,6 +889,7 @@ theorem normalizer_fixingSubgroup_compl {Ω : Type*} {A : Set Ω} (hA : 2 ≤ A.
 
 /-- The setwise stabilizer `MulAction.stabilizer (Equiv.Perm Ω) A` is isomorphic to
 `Equiv.Perm A × Equiv.Perm (Aᶜ : Set Ω)`. -/
+@[nolint defsWithUnderscore]
 def stabilizerPermMulEquivProd {Ω : Type*} (A : Set Ω) :
     MulAction.stabilizer (Equiv.Perm Ω) A ≃* Equiv.Perm A × Equiv.Perm (Aᶜ : Set Ω) := by
   classical
@@ -927,6 +928,7 @@ def stabilizerPermMulEquivProd {Ω : Type*} (A : Set Ω) :
       simp [f, π, hx]
 
 /-- The pointwise fixer `fixingSubgroup (Equiv.Perm Ω) Aᶜ` is isomorphic to `Equiv.Perm A`. -/
+@[nolint defsWithUnderscore]
 def fixingSubgroupComplMulEquiv {Ω : Type*} (A : Set Ω) :
     fixingSubgroup (Equiv.Perm Ω) Aᶜ ≃* Equiv.Perm A := by
   classical

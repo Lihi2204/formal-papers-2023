@@ -27,8 +27,6 @@ Both bounded (`k : ℕ`) and unbounded (`k = ⊤`) speculation windows are treat
 
 ### Modules
 
-- [`Papers/arxiv_2305_10092.lean`](Papers/arxiv_2305_10092/): umbrella module re-exporting the
-  formalization.
 - [`TransitionSystem.lean`](Papers/arxiv_2305_10092/TransitionSystem.lean): transition systems over `Cslib.LTS`, finite and
   infinite executions, safety/unsafety, inductive invariants, and the rule-based SPACER/PDR
   procedure (Algorithm 1, `alg:spacer`) with full invariant preservation and soundness.
@@ -73,8 +71,8 @@ Both bounded (`k : ℕ`) and unbounded (`k = ⊤`) speculation windows are treat
 ## Formalization Notes
 
 During formalization of `arXiv:2305.10092`, two small discrepancies in the symbolic formulas of
-`main.tex` and two implicit hypotheses required explicit clarification so that the main theorems
-hold verbatim, together with two standard notation/typography clarifications:
+`main.tex` and several implicit domain and semantic hypotheses were made explicit so that all
+main theorems hold verbatim, together with standard LTS/PDR formalization choices:
 
 1. **Fence guard on the auxiliary assertion transition `τ̂_{a_i}` (`main.tex:773` vs. Figure 1(c),
    `main.tex:279-280`, and Theorem 1, `main.tex:981-990`):**
@@ -117,19 +115,34 @@ hold verbatim, together with two standard notation/typography clarifications:
      inductiveness) are preserved verbatim across `AddFence`, and any resulting invariant lifts
      directly back to `specTS` via `liftSafeInductiveInvariant`.
 
-3. **Non-speculative safety hypothesis `hsafeM` in Lemma 2, Theorem 1, and Section 4.2 heuristics
-   (`main.tex:799-809, 981-990, 1026-1055`):**
+3. **Non-speculative safety hypothesis `hsafeM` and SPACER termination assumption `hSpacerTerm`
+   (`main.tex:799-809, 981-990, 1026-1055, 1297`):**
    Because bad states in both `M` and `M̂` are defined by `pc = ⊥`, if the original program `M`
    already violates an assertion under standard (non-speculative) execution, then `M̂` can reach
    `pc = ⊥` with `spec = 0`. In that case, Lemma 2's conclusion that every counterexample ends
    with `spec > 0` fails, and no fence insertion (which only blocks transitions when `spec > 0`)
    can eliminate the non-speculative counterexample. The formalization therefore makes the
    non-speculative safety hypothesis `hsafeM : P.toTransitionSystem.IsSafe Program.bad` explicit
-   in Lemma 2 (`lemma_gspec`), Theorem 1 (`thm_correctness`, `thm_correctness_restricted`,
-   `thm_correctness_security`), and the Section 4.2 heuristics (`thm_correctness_afterBranch`,
-   `thm_correctness_beforeMemory`, and their supporting lemmas).
+   in Lemma 2 (`lemma_gspec`), Theorem 1 (`thm_correctness`, `thm_correctness_security`), and the
+   Section 4.2 heuristics (`thm_correctness_afterBranch`, `thm_correctness_beforeMemory`, and their
+   supporting lemmas), while `thm_correctness_restricted` abstracts `hsafeM` into `hProgress`.
+   Theorem 1 (`thm_correctness`) and its variants also take `hSpacerTerm` explicitly, matching the
+   paper's proof (`main.tex:1297`) that relies on Algorithm 1 terminating on each intermediate
+   safety problem.
 
-4. **Absence of original `assert` instructions `hnoAssert` in the before-memory heuristic
+4. **Positive speculation bound `0 < k` (`main.tex:748-759, 792-797, 811-818, 994-999, 1036`):**
+   When `k = 0`, every initial state (`spec = 0`) immediately satisfies `spec ≥ k`, triggering the
+   global stalling rule `Tr_{≥ k}` (`main.tex:758`) and blocking all instruction transitions in `M̂`
+   (breaking `M ≤_sim M̂` whenever `M` can step). Thus `hk : 0 < k` is strictly necessary for
+   Lemma 1 (`lemma_simulation`, `lemma_simulation_strong_of_empty`) and for the first conjunct
+   `M ≤_sim M̂_i` of Lemma 5 (`lemma_refinement`). Matching the physical Reorder Buffer setting
+   where at least one speculative step is permitted (`0 < k`, including `k = ⊤`), `hk : 0 < k` is
+   also carried as a standing assumption in Lemma 3 (`lemma_soundness`),
+   `thm_correctness_security`, and the Section 4.2 *after-branch* heuristic
+   (`exists_afterBranch_inSpecSuffix`, `specTS_safe_of_afterBranch_fenced`,
+   `thm_correctness_afterBranch`), where the `k = 0` case also holds (since `spec` stays `0`).
+
+5. **Absence of original `assert` instructions `hnoAssert` in the before-memory heuristic
    (`main.tex:1026-1055`):**
    The Section 4.2 *before-memory* heuristic restricts candidate fence positions to instructions in
    `VInst`. If the original program `P` contains an `assert` instruction outside `VInst` that holds
@@ -140,7 +153,18 @@ hold verbatim, together with two standard notation/typography clarifications:
    `specTS_safe_of_beforeMemory_fenced`, and `thm_correctness_beforeMemory` explicitly include the
    hypothesis `hnoAssert : ∀ i, ¬ (P.instr i).isAssert`.
 
-5. **Weak simulation for Lemmas 1 and 5 (`main.tex:792-797, 994-999`):**
+6. **Scoping control-flow `pc`-equality in `IsSpecConstantTimeSecure` (`main.tex:651-658, 715-718, 762-768, 811-818`):**
+   In `main.tex:715-718`, once speculation is active (`spec > 0`), both branches of a conditional
+   instruction set `spec' = spec + 1` nondeterministically regardless of `cond(X)`, so two
+   executions agreeing on all low-security variables and `spec` can legitimately follow different
+   control-flow branches (`pc`) after `spec > 0`. Reflecting `main.tex:765-768` (comparing
+   speculative executions with matching control flow and restricting speculative attacker
+   observations to `VInst`), `IsSpecConstantTimeSecure` asserts `SpecMemIndistinguishable` at
+   *every* step (`spec = 0` and `spec > 0`) and asserts `pc`-equality on all non-speculative steps
+   (`spec = 0`), while `lemma_soundness` establishes both properties without needing an extra
+   control-flow-equality hypothesis at `spec > 0`.
+
+7. **Weak simulation for Lemmas 1 and 5 (`main.tex:792-797, 994-999`):**
    Because `M̂` introduces an auxiliary assertion check `a_i` before each `i ∈ VInst` and active
    fences introduce stuttering self-loops at `spec > 0`, a single transition of `M` corresponds to
    one or two transitions of `M̂` (step + assertion check), and a transition of `M̂_i` corresponds
@@ -150,12 +174,17 @@ hold verbatim, together with two standard notation/typography clarifications:
    `lemma_simulation_strong_of_empty` (when `VInst = ∅`) and step-bounded reachability inclusion
    `lemma_refinement_reachability`.
 
-6. **Index typography in Algorithm 1 `MaxIndSubset` (`main.tex:520-522`):**
-   Lines 520–522 of `main.tex` contain minor index typos (`j > N`, `F_∞ ← F_i`, and
-   `∀ k ≥ j · F_j ← F_∞`) for the standard PDR invariant-detection rule. `SpacerStep.maxIndSubset`
-   formalizes the intended rule (`j < N`, `F_{j+1} → F_j`, setting `F_∞ := F_j` and
-   `F_k := F_j` for all `k ≥ j`), under which `SpacerInvariant.step` and `SpacerInvariant.safe_sound`
-   hold.
+8. **Algorithm 1 semantic representation and `MaxIndSubset` index typography (`main.tex:472-536`):**
+   Rather than fixing a syntactic SMT formula AST, `SpacerState` and `SpacerStep` in
+   `TransitionSystem.lean` formulate Algorithm 1 uniformly over arbitrary state types `State` using
+   `Set State` for frames/`F_∞`/`Reach` and `State → Prop` for queued cubes `m`, while enforcing
+   the algorithm's side-conditions semantically: satisfiability `∃ s, m s` in `candidate`,
+   `(∀ s, s ∈ F_j → φ s ∨ ψ s) ∧ ¬(∀ s, s ∈ F_{j+1} → φ s ∨ ψ s)` (`(φ ∨ ψ) ∈ F_j \ F_{j+1}`) in
+   `push`, and `j < N` in `maxIndSubset` (correcting the minor index typos `j > N`, `F_∞ ← F_i`,
+   and `∀ k ≥ j · F_j ← F_∞` at `main.tex:520-522`). Under these tightened rules,
+   `SpacerInvariant.step`, `SpacerInvariant.safe_sound`, and the auxiliary completeness theorems
+   `spacer_terminates_on_safe` and `spacer_terminates_from_init` all hold without shortcuts.
+
 
 ## Building
 

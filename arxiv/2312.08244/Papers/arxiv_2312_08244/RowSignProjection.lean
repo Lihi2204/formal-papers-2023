@@ -36,8 +36,8 @@ axioms.
 ## Source correspondence
 
 * `nncapsph2lay.tex` (`arXiv:2312.08244v1`):
-  `\label{eq:ta19}`–`\label{eq:ta27}`, `\label{eq:ta31}`–`\label{eq:ta33}`,
-  `\label{eq:supp18}`–`\label{eq:supp27}`.
+  Eqs. (29)–(37), Eqs. (41)–(43),
+  Eqs. (48)–(57).
 -/
 public section
 namespace Papers.arxiv_2312_08244

@@ -26,7 +26,7 @@ This module formalizes Section 3.2 of Ban, Hu, and Lai (`arXiv:2303.13011v1`):
 * Topological entropy formula `multiplicativeShiftEntropy p Ω` and uniform $O(\log_p N)$ linear-term
   remainder estimate for $\log |\mathcal{P}(\mathbb{Z}_N, X_\Omega^p)| - N h(X_\Omega^p)$.
 * **Theorem 3.3** (`theorem_3_3_part1` and `theorem_3_3_part2`, `banaxialextension.tex`
-  , lines 531--541): asymptotic expansion of
+  lines 531--541): asymptotic expansion of
   $\log |\mathcal{P}(\mathbb{Z}_{x_n}, X_\Omega^p)| - x_n h$ with remainder $o(a_n x_n)$ and
   $O(n)$ surface-entropy bound for $x_n = p^n \pm k$ ($1 \le k \le p$).
 * **Theorem 3.4** (`theorem_3_4_part1`, `theorem_3_4_part2`, and `theorem_3_4_part2_d2`,
@@ -50,6 +50,7 @@ namespace Papers.arxiv_2303_13011
 $\{i, i p, \dots, i p^{j-1}\} \subseteq \{1, \dots, N\}$
 (with $1 \le i \le N$ and $p \nmid i$) of exact length $j \ge 1$
 (`banaxialextension.tex` lines 519--536). -/
+@[nolint defsWithUnderscore]
 def multChainCount (p N j : ℕ) : ℕ :=
   (N / p ^ (j - 1) - N / p ^ j) - (N / p ^ j - N / p ^ (j + 1))
 
@@ -327,6 +328,7 @@ theorem projCard_natBox1D_multiplicativeShift {A : Type*} (p : ℕ) (hp : 2 ≤ 
 $h(X_\Omega^p) = \left(1 - \frac{1}{p}\right)^2 \sum_{i=1}^\infty \frac{\log |\Omega_i|}{p^{i-1}}$
 of the $1$-dimensional $p$-multiplicative shift $X_\Omega^p$
 (`banaxialextension.tex` lines 532--536). -/
+@[nolint defsWithUnderscore]
 def multiplicativeShiftEntropy {A : Type*} (p : ℕ) (Ω : Set (ℕ → A)) : ℝ :=
   (1 - 1 / (p : ℝ)) ^ 2 * ∑' i : ℕ, Real.log (wordComplexity Ω (i + 1)) / ((p : ℝ) ^ i)
 
@@ -699,7 +701,7 @@ theorem tendsto_log_projCard_multiplicativeShift_div {A : Type*} [Finite A]
   exact div_le_div_of_nonneg_right
     (abs_log_projCard_multiplicativeShift_sub_le_explicit p hp Ω hΩ (N + 1)) (le_of_lt hNpos)
 
-/-- **Theorem 3.3(1)** (`banaxialextension.tex` , lines 532--536):
+/-- **Theorem 3.3(1)** (`banaxialextension.tex` lines 532--536):
 For any $p \ge 2$, any nonempty shift $\Omega \subseteq A^{\mathbb{N}}$ over a finite alphabet $A$,
 any sequence $x : \mathbb{N} \to \mathbb{N}$ with $x_n \ge 1$, and any sequence
 $a : \mathbb{N} \to \mathbb{R}$ with $\lim_{n \to \infty} a_n = \infty$, setting
@@ -775,7 +777,7 @@ theorem theorem_3_3_part1 {A : Type*} [Finite A]
       ≤ (2 * C) * (x n : ℝ) := hbound n
     _ = (2 * C) / a n * (a n * (x n : ℝ)) := by field_simp [ne_of_gt han]
 
-/-- **Theorem 3.3(2)** (`banaxialextension.tex` , lines 537--540):
+/-- **Theorem 3.3(2)** (`banaxialextension.tex` lines 537--540):
 If $x_n = p^n + k$ or $x_n = p^n - k$ with $1 \le k \le p$, then
 $\log |\mathcal{P}(\mathbb{Z}_{x_n}, X_\Omega^p)| - x_n h(X_\Omega^p) = O(n)$. -/
 theorem theorem_3_3_part2 {A : Type*} [Finite A]

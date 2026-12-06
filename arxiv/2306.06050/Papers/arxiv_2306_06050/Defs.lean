@@ -14,7 +14,6 @@ preprint; the source authors do not endorse this adaptation (no endorsement).
 -/
 
 public import PaperLib.Optimization.GomoryCut.Disjunction
-public import PaperLib.Optimization.GomoryCut.Hierarchy
 public import PaperLib.Optimization.GomoryCut.Inequality
 public import PaperLib.Optimization.GomoryCut.SimplexTableau
 
@@ -25,7 +24,7 @@ Paper-specific structures, definitions, and `@[simp]` / `_def` interface lemmas 
 `arXiv:2306.06050v2`, all placed strictly inside `namespace Papers.arxiv_2306_06050`.
 -/
 
-@[expose] public section
+public section
 namespace Papers.arxiv_2306_06050
 
 /-- Per-variable GMI efficacy history state maintained across separation rounds. -/
@@ -215,13 +214,14 @@ theorem updateGMIHistoryRound_def {n : Type*} (ε : ℝ) (st : GMIHistoryState n
       normalizedCutEfficacy (obs.rawEff i) obs.roundMaxEff else st.lastNormEff i,
       st.initialized ∪ obs.qualifiesSet ε⟩ := by
   unfold updateGMIHistoryRound; ext i
-  · dsimp; split_ifs <;> rfl
+  · dsimp [GMIHistoryState.lastNormEff, SeparationRoundObs.rawEff]; split_ifs <;> rfl
   · rfl
 @[simp, grind =]
 theorem initialized_updateGMIHistoryRound {n : Type*} (ε : ℝ) (st : GMIHistoryState n)
     (obs : SeparationRoundObs n) :
     (updateGMIHistoryRound ε st obs).initialized = st.initialized ∪ obs.qualifiesSet ε := by
-  unfold updateGMIHistoryRound; dsimp
+  unfold updateGMIHistoryRound
+  exact (rfl : st.initialized ∪ obs.qualifiesSet ε = st.initialized ∪ obs.qualifiesSet ε)
 /-- Cumulative GMI history state folded from `GMIHistoryState.empty n` across `rounds`. -/
 noncomputable def foldGMIHistory {n : Type*} (ε : ℝ) (rounds : List (SeparationRoundObs n)) :
     GMIHistoryState n :=

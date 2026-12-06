@@ -33,7 +33,10 @@ in $\mathbb{R}^2$ from Section 2.1 of `arXiv:2312.05182` under standard Lean axi
   `Papers.arxiv_2312_05182.integrable_exp_mul_yuleTotalLength`,
   `Papers.arxiv_2312_05182.mgf_yuleTotalLength`: Lemma 2.3 exact MGF
   $\mathbb{E}[e^{x \mathcal{L}_\lambda(t)}] = (x - \lambda) / (x e^{(\lambda - x) t} - \lambda)$
-  and mean $\mathbb{E}[\mathcal{L}_\lambda(t)] = (e^{\lambda t} - 1) / \lambda$.
+  on its full non-singularity finiteness domain (covering both $x < \lambda$ and
+  $(\lambda, x_*)$ when $\lambda t < 1$; see `LengthAreaNotes.lean` for $x = \lambda$ and the
+  full integrability characterization) and mean
+  $\mathbb{E}[\mathcal{L}_\lambda(t)] = (e^{\lambda t} - 1) / \lambda$.
 - `Papers.arxiv_2312_05182.yuleTubeArea`, `Papers.arxiv_2312_05182.pi_mul_sq_le_yuleTubeArea`,
   `Papers.arxiv_2312_05182.yuleTubeArea_le_of_finite`,
   `Papers.arxiv_2312_05182.ae_yuleTubeArea_le`: planar $r$-neighborhood area
@@ -41,7 +44,7 @@ in $\mathbb{R}^2$ from Section 2.1 of `arXiv:2312.05182` under standard Lean axi
   2 r \mathcal{L}_\lambda(t) + \frac{\pi r^2}{2} (\mathcal{N}_\lambda(t) + 1)$.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open Filter Function MeasureTheory Metric ProbabilityTheory Set TopologicalSpace
@@ -53,7 +56,7 @@ namespace Papers.arxiv_2312_05182
 section TotalLength
 
 /-- Total length $\mathcal{L}(t)$ of all segments in the Yule tree up to time `t`. -/
-def yuleTotalLength (D : ℕ) (t : ℝ) (ω : YuleSampleSpace D) : ℝ :=
+@[expose] def yuleTotalLength (D : ℕ) (t : ℝ) (ω : YuleSampleSpace D) : ℝ :=
   ∑' u : List Bool, yuleSegLen t u ω
 
 theorem yuleTotalLength_def (D : ℕ) (t : ℝ) (ω : YuleSampleSpace D) :
@@ -306,10 +309,8 @@ private lemma yuleTruncLength_mono_nat (D : ℕ) (n : ℕ) (t : ℝ) (ω : YuleS
   induction n generalizing t ω with
   | zero => exact yuleTruncLength_nonneg D 1 t ω
   | succ n ih =>
-    rw [yuleTruncLength, yuleTruncLength]; split_ifs
-    · exact le_rfl
-    · exact le_rfl
-    · gcongr <;> exact ih _ _
+    rw [yuleTruncLength, yuleTruncLength]
+    split_ifs <;> first | exact le_rfl | (gcongr <;> exact ih _ _)
 
 private lemma exists_yuleTruncLength_eq_of_finite (D : ℕ) {t : ℝ} (ht : 0 ≤ t)
     {ω : YuleSampleSpace D}
@@ -492,51 +493,70 @@ private lemma integrable_of_monotone_ae_tendsto {α : Type*} [MeasurableSpace α
 private def mgfFormula (lam x u : ℝ) : ℝ :=
   (x - lam) / (x * Real.exp ((lam - x) * u) - lam)
 
-private lemma mgfFormula_denom_neg {lam t x u : ℝ} (hlam : 0 < lam) (hx : x < lam)
-    (hdom : x * Real.exp ((lam - x) * t) < lam) (hu : u ∈ Icc 0 t) :
-    x * Real.exp ((lam - x) * u) - lam < 0 := by
-  by_cases hx0 : x ≤ 0
-  · have := mul_nonpos_of_nonpos_of_nonneg hx0 (Real.exp_nonneg ((lam - x) * u)); linarith
-  · push Not at hx0
-    have hexp_le : Real.exp ((lam - x) * u) ≤ Real.exp ((lam - x) * t) :=
-      Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left hu.2 (by linarith))
-    nlinarith
+private lemma mgfFormula_sign {lam t x u : ℝ} (hlam : 0 < lam)
+    (hdom : 0 < (x - lam) * (x * Real.exp ((lam - x) * t) - lam)) (hu : u ∈ Icc 0 t) :
+    0 < (x - lam) * (x * Real.exp ((lam - x) * u) - lam) := by
+  rcases mul_pos_iff.mp hdom with ⟨hx, hd⟩ | ⟨hx, hd⟩
+  · have hexp : Real.exp ((lam - x) * t) ≤ Real.exp ((lam - x) * u) :=
+      Real.exp_le_exp.mpr (mul_le_mul_of_nonpos_left hu.2 (by linarith))
+    exact mul_pos hx (by nlinarith)
+  · refine mul_pos_of_neg_of_neg hx ?_
+    by_cases hx0 : x ≤ 0
+    · have := mul_nonpos_of_nonpos_of_nonneg hx0 (Real.exp_nonneg ((lam - x) * u)); linarith
+    · push Not at hx0
+      have hexp : Real.exp ((lam - x) * u) ≤ Real.exp ((lam - x) * t) :=
+        Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left hu.2 (by linarith))
+      nlinarith
 
-private lemma mgfFormula_pos {lam t x u : ℝ} (hlam : 0 < lam) (hx : x < lam)
-    (hdom : x * Real.exp ((lam - x) * t) < lam) (hu : u ∈ Icc 0 t) :
-    0 < mgfFormula lam x u :=
-  div_pos_of_neg_of_neg (by linarith) (mgfFormula_denom_neg hlam hx hdom hu)
+private lemma mgfFormula_pos {lam t x u : ℝ} (hlam : 0 < lam)
+    (hdom : 0 < (x - lam) * (x * Real.exp ((lam - x) * t) - lam)) (hu : u ∈ Icc 0 t) :
+    0 < mgfFormula lam x u := by
+  rcases mul_pos_iff.mp (mgfFormula_sign hlam hdom hu) with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;>
+    [exact div_pos h1 h2; exact div_pos_of_neg_of_neg h1 h2]
 
-private lemma mgfFormula_le_max {lam t x u : ℝ} (hlam : 0 < lam) (ht : 0 ≤ t) (hx : x < lam)
-    (hdom : x * Real.exp ((lam - x) * t) < lam) (hu : u ∈ Icc 0 t) :
+private lemma mgfFormula_le_max {lam t x u : ℝ} (hlam : 0 < lam) (ht : 0 ≤ t)
+    (hdom : 0 < (x - lam) * (x * Real.exp ((lam - x) * t) - lam)) (hu : u ∈ Icc 0 t) :
     mgfFormula lam x u ≤ max (mgfFormula lam x t) 1 := by
-  have hd_u := mgfFormula_denom_neg hlam hx hdom hu
-  by_cases hx0 : 0 ≤ x
-  · have hd_t := mgfFormula_denom_neg hlam hx hdom ⟨ht, le_rfl⟩
-    have hexp_le : Real.exp ((lam - x) * u) ≤ Real.exp ((lam - x) * t) :=
-      Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left hu.2 (by linarith))
-    have hle_t : mgfFormula lam x u ≤ mgfFormula lam x t := by
+  have hsu := mgfFormula_sign hlam hdom hu
+  have hst := mgfFormula_sign hlam hdom ⟨ht, le_rfl⟩
+  by_cases hxl : x < lam
+  · have hd_u : x * Real.exp ((lam - x) * u) - lam < 0 :=
+      (mul_pos_iff.mp hsu).elim (fun ⟨h1, _⟩ ↦ absurd hxl (by linarith)) And.right
+    by_cases hx0 : 0 ≤ x
+    · have hd_t : x * Real.exp ((lam - x) * t) - lam < 0 :=
+        (mul_pos_iff.mp hst).elim (fun ⟨h1, _⟩ ↦ absurd hxl (by linarith)) And.right
+      have hexp_le : Real.exp ((lam - x) * u) ≤ Real.exp ((lam - x) * t) :=
+        Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left hu.2 (by linarith))
+      refine le_trans ?_ (le_max_left _ _)
       dsimp only [mgfFormula]
       rw [div_le_iff_of_neg hd_u, div_mul_eq_mul_div, div_le_iff_of_neg hd_t]
       exact mul_le_mul_of_nonpos_left (by nlinarith) (by linarith)
-    exact hle_t.trans (le_max_left _ _)
-  · push Not at hx0
-    have hexp_ge : 1 ≤ Real.exp ((lam - x) * u) :=
-      Real.one_le_exp (mul_nonneg (by linarith) hu.1)
-    have hle_one : mgfFormula lam x u ≤ 1 := by
+    · push Not at hx0
+      have hexp_ge : 1 ≤ Real.exp ((lam - x) * u) :=
+        Real.one_le_exp (mul_nonneg (by linarith) hu.1)
+      refine le_trans ?_ (le_max_right _ _)
       dsimp only [mgfFormula]; rw [div_le_one_of_neg hd_u]; nlinarith
-    exact hle_one.trans (le_max_right _ _)
+  · have hx_gt : lam < x := lt_of_le_of_ne (not_lt.mp hxl) (by
+      intro h; subst h; simp at hdom)
+    have hd_u : 0 < x * Real.exp ((lam - x) * u) - lam :=
+      (mul_pos_iff.mp hsu).elim And.right fun ⟨h1, _⟩ ↦ absurd hx_gt (by linarith)
+    have hd_t : 0 < x * Real.exp ((lam - x) * t) - lam :=
+      (mul_pos_iff.mp hst).elim And.right fun ⟨h1, _⟩ ↦ absurd hx_gt (by linarith)
+    have hexp_le : Real.exp ((lam - x) * t) ≤ Real.exp ((lam - x) * u) :=
+      Real.exp_le_exp.mpr (mul_le_mul_of_nonpos_left hu.2 (by linarith))
+    refine le_trans ?_ (le_max_left _ _)
+    exact div_le_div_of_nonneg_left (by linarith) hd_t (by nlinarith)
 
-private lemma mgfFormula_int_eq {lam t x u : ℝ} (hlam : 0 < lam) (hx : x < lam)
-    (hdom : x * Real.exp ((lam - x) * t) < lam) (hu : u ∈ Icc 0 t) :
+private lemma mgfFormula_int_eq {lam t x u : ℝ} (hlam : 0 < lam)
+    (hdom : 0 < (x - lam) * (x * Real.exp ((lam - x) * t) - lam)) (hu : u ∈ Icc 0 t) :
     mgfFormula lam x u = Real.exp ((x - lam) * u) +
       ∫ s in (0 : ℝ)..u, lam * Real.exp ((x - lam) * s) * (mgfFormula lam x (u - s)) ^ 2 := by
   let F : ℝ → ℝ := fun s ↦
     (-Real.exp ((x - lam) * s) * (x - lam)) / (x * Real.exp ((lam - x) * (u - s)) - lam)
   have hd_ne : ∀ s ∈ uIcc (0 : ℝ) u, x * Real.exp ((lam - x) * (u - s)) - lam ≠ 0 := fun s hs ↦ by
     rw [uIcc_of_le hu.1] at hs
-    exact (mgfFormula_denom_neg hlam hx hdom
-      ⟨sub_nonneg.mpr hs.2, (sub_le_self u hs.1).trans hu.2⟩).ne
+    exact right_ne_zero_of_mul (mgfFormula_sign hlam hdom
+      ⟨sub_nonneg.mpr hs.2, (sub_le_self u hs.1).trans hu.2⟩).ne'
   have hderiv : ∀ s ∈ uIcc (0 : ℝ) u,
       HasDerivAt F (lam * Real.exp ((x - lam) * s) * (mgfFormula lam x (u - s)) ^ 2) s := by
     intro s hs
@@ -558,9 +578,11 @@ private lemma mgfFormula_int_eq {lam t x u : ℝ} (hlam : 0 < lam) (hx : x < lam
     exact ContinuousOn.mul (Continuous.continuousOn (by fun_prop))
       ((ContinuousOn.div continuousOn_const (Continuous.continuousOn (by fun_prop)) hd_ne).pow 2)
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hcont_int.intervalIntegrable]
-  have hxlam : x - lam ≠ 0 := by linarith
+  have hxlam : x - lam ≠ 0 := left_ne_zero_of_mul hdom.ne'
+  have hd_u : x * Real.exp ((lam - x) * u) - lam ≠ 0 :=
+    right_ne_zero_of_mul (mgfFormula_sign hlam hdom hu).ne'
   dsimp only [F, mgfFormula]; simp only [sub_self, mul_zero, Real.exp_zero, mul_one, sub_zero]
-  field_simp [hxlam, (mgfFormula_denom_neg hlam hx hdom hu).ne]; ring
+  field_simp [hxlam, hd_u]; ring
 
 private lemma mgf_yuleTruncLength_rec (D : ℕ) [NeZero D] {lam t x : ℝ}
     (hlam : 0 < lam) (ht : 0 ≤ t) (n : ℕ) :
@@ -654,8 +676,9 @@ private lemma mgf_yuleTruncLength_rec (D : ℕ) [NeZero D] {lam t x : ℝ}
     show -lam * s + x * s = (x - lam) * s by ring]
 
 private lemma mgf_yuleTruncLength_le (D : ℕ) [NeZero D] {lam t x : ℝ}
-    (hlam : 0 < lam) (ht : 0 ≤ t) (hx : x < lam)
-    (hdom : x * Real.exp ((lam - x) * t) < lam) (n : ℕ) {u : ℝ} (hu : u ∈ Icc 0 t) :
+    (hlam : 0 < lam) (ht : 0 ≤ t)
+    (hdom : 0 < (x - lam) * (x * Real.exp ((lam - x) * t) - lam)) (n : ℕ) {u : ℝ}
+    (hu : u ∈ Icc 0 t) :
     ∫ ω, Real.exp (x * yuleTruncLength D n u ω) ∂(yuleMeasure D lam) ≤
       max (mgfFormula lam x t) 1 := by
   let P := yuleMeasure D lam
@@ -664,78 +687,68 @@ private lemma mgf_yuleTruncLength_le (D : ℕ) [NeZero D] {lam t x : ℝ}
   by_cases hx0 : 0 ≤ x
   · suffices h : ∀ m : ℕ, ∀ v ∈ Icc 0 t,
         ∫ ω, Real.exp (x * yuleTruncLength D m v ω) ∂P ≤ mgfFormula lam x v from
-      (h n u hu).trans (mgfFormula_le_max hlam ht hx hdom hu)
+      (h n u hu).trans (mgfFormula_le_max hlam ht hdom hu)
     intro m; induction m with
     | zero =>
       intro v hv
-      have hexp_ge : 1 ≤ Real.exp ((lam - x) * v) := Real.one_le_exp (mul_nonneg (by linarith) hv.1)
-      have hd_v := mgfFormula_denom_neg hlam hx hdom hv
       have h1_le : 1 ≤ mgfFormula lam x v := by
-        dsimp only [mgfFormula]; rw [le_div_iff_of_neg hd_v, one_mul]; nlinarith
+        dsimp only [mgfFormula]
+        rcases mul_pos_iff.mp (mgfFormula_sign hlam hdom hv) with ⟨hx, hd⟩ | ⟨hx, hd⟩
+        · have hexp_le : Real.exp ((lam - x) * v) ≤ 1 :=
+            Real.exp_le_one_iff.mpr (mul_nonpos_of_nonpos_of_nonneg (by linarith) hv.1)
+          rw [le_div_iff₀ hd, one_mul]; nlinarith
+        · have hexp_ge : 1 ≤ Real.exp ((lam - x) * v) :=
+            Real.one_le_exp (mul_nonneg (by linarith) hv.1)
+          rw [le_div_iff_of_neg hd, one_mul]; nlinarith
       simpa [yuleTruncLength, probReal_univ] using h1_le
     | succ m ih =>
       intro v hv
       have hm_meas : Measurable (fun s : ℝ ↦
-          (∫ ω, Real.exp (x * yuleTruncLength D m (v - s) ω) ∂(yuleMeasure D lam)) ^ 2) :=
+          (∫ ω, Real.exp (x * yuleTruncLength D m (v - s) ω) ∂P) ^ 2) :=
         ((measurable_integral_exp_yuleTruncLength D lam x m).comp
           (measurable_const.sub measurable_id)).pow_const 2
       have hf_meas : Measurable (fun s : ℝ ↦ (mgfFormula lam x (v - s)) ^ 2) := by
-        unfold mgfFormula
-        exact ((measurable_const.div ((measurable_const.mul (Real.measurable_exp.comp
-          (measurable_const.mul (measurable_const.sub measurable_id)))).sub
-          measurable_const)).pow_const 2)
+        unfold mgfFormula; fun_prop
+      have hvs_mem : ∀ {s : ℝ}, s ∈ Icc 0 v → v - s ∈ Icc 0 t := fun {s} hs ↦
+        ⟨sub_nonneg.mpr hs.2, (sub_le_self v hs.1).trans hv.2⟩
       have h_int_le :
           ∫ s in (0 : ℝ)..v, lam * Real.exp ((x - lam) * s) *
-            (∫ ω, Real.exp (x * yuleTruncLength D m (v - s) ω) ∂(yuleMeasure D lam)) ^ 2 ≤
-          ∫ s in (0 : ℝ)..v, lam * Real.exp ((x - lam) * s) * (mgfFormula lam x (v - s)) ^ 2 := by
-        refine intervalIntegral.integral_mono_on hv.1
+            (∫ ω, Real.exp (x * yuleTruncLength D m (v - s) ω) ∂P) ^ 2 ≤
+          ∫ s in (0 : ℝ)..v, lam * Real.exp ((x - lam) * s) * (mgfFormula lam x (v - s)) ^ 2 :=
+        intervalIntegral.integral_mono_on hv.1
           (intervalIntegrable_exp_mul_of_bdd hv.1 hlam.le hm_meas (M := Mmax ^ 2) fun s hs ↦ by
-            have hvs : v - s ∈ Icc 0 t := ⟨sub_nonneg.mpr hs.2, (sub_le_self v hs.1.le).trans hv.2⟩
             have hm_nn : 0 ≤ ∫ ω, Real.exp (x * yuleTruncLength D m (v - s) ω) ∂P :=
               integral_nonneg fun ω ↦ Real.exp_nonneg _
-            have hm_le : ∫ ω, Real.exp (x * yuleTruncLength D m (v - s) ω) ∂P ≤ Mmax :=
-              (ih (v - s) hvs).trans (mgfFormula_le_max hlam ht hx hdom hvs)
+            have := (ih _ (hvs_mem ⟨hs.1.le, hs.2⟩)).trans
+              (mgfFormula_le_max hlam ht hdom (hvs_mem ⟨hs.1.le, hs.2⟩))
             rw [abs_of_nonneg (sq_nonneg _)]; nlinarith)
           (intervalIntegrable_exp_mul_of_bdd hv.1 hlam.le hf_meas (M := Mmax ^ 2) fun s hs ↦ by
-            have hvs : v - s ∈ Icc 0 t := ⟨sub_nonneg.mpr hs.2, (sub_le_self v hs.1.le).trans hv.2⟩
-            have hf_pos := mgfFormula_pos hlam hx hdom hvs
-            have hf_le := mgfFormula_le_max hlam ht hx hdom hvs
+            have := mgfFormula_pos hlam hdom (hvs_mem ⟨hs.1.le, hs.2⟩)
+            have := mgfFormula_le_max hlam ht hdom (hvs_mem ⟨hs.1.le, hs.2⟩)
             rw [abs_of_nonneg (sq_nonneg _)]; nlinarith)
-          fun s hs ↦ ?_
-        have hvs : v - s ∈ Icc 0 t := ⟨sub_nonneg.mpr hs.2, (sub_le_self v hs.1).trans hv.2⟩
-        have hm_nn : 0 ≤ ∫ ω, Real.exp (x * yuleTruncLength D m (v - s) ω) ∂P :=
-          integral_nonneg fun ω ↦ Real.exp_nonneg _
-        have hm_le := ih (v - s) hvs
-        exact mul_le_mul_of_nonneg_left (by nlinarith) (by positivity)
-      calc ∫ ω, Real.exp (x * yuleTruncLength D (m + 1) v ω) ∂P
-          = Real.exp ((x - lam) * v) +
-              ∫ s in (0 : ℝ)..v, lam * Real.exp ((x - lam) * s) *
-                (∫ ω, Real.exp (x * yuleTruncLength D m (v - s) ω) ∂(yuleMeasure D lam)) ^ 2 :=
-            mgf_yuleTruncLength_rec D hlam hv.1 m
-        _ ≤ Real.exp ((x - lam) * v) +
-              ∫ s in (0 : ℝ)..v, lam * Real.exp ((x - lam) * s) *
-                (mgfFormula lam x (v - s)) ^ 2 := by gcongr
-        _ = mgfFormula lam x v := (mgfFormula_int_eq hlam hx hdom hv).symm
+          fun s hs ↦ by
+            have : 0 ≤ ∫ ω, Real.exp (x * yuleTruncLength D m (v - s) ω) ∂P :=
+              integral_nonneg fun ω ↦ Real.exp_nonneg _
+            have := ih (v - s) (hvs_mem hs)
+            exact mul_le_mul_of_nonneg_left (by nlinarith) (by positivity)
+      rw [mgf_yuleTruncLength_rec D hlam hv.1 m, mgfFormula_int_eq hlam hdom hv]
+      exact add_le_add_right h_int_le _
   · push Not at hx0
-    calc ∫ ω, Real.exp (x * yuleTruncLength D n u ω) ∂P
-        ≤ ∫ _, (1 : ℝ) ∂P := integral_mono
-          (Integrable.of_bound (Real.measurable_exp.comp
-            (measurable_const.mul (measurable_yuleTruncLength D n u))).aestronglyMeasurable 1
-            (ae_of_all _ fun ω ↦ by
-              rw [Real.norm_of_nonneg (Real.exp_nonneg _)]
-              exact Real.exp_le_one_iff.mpr (mul_nonpos_of_nonpos_of_nonneg hx0.le
-                (yuleTruncLength_nonneg D n u ω))))
-          (integrable_const _) fun ω ↦ Real.exp_le_one_iff.mpr
-            (mul_nonpos_of_nonpos_of_nonneg hx0.le (yuleTruncLength_nonneg D n u ω))
-      _ = 1 := by simp [probReal_univ]
-      _ ≤ Mmax := le_max_right _ _
+    have hint : Integrable (fun ω ↦ Real.exp (x * yuleTruncLength D n u ω)) P :=
+      Integrable.of_bound (Real.measurable_exp.comp
+        (measurable_const.mul (measurable_yuleTruncLength D n u))).aestronglyMeasurable 1
+        (ae_of_all _ fun ω ↦ by
+          rw [Real.norm_of_nonneg (Real.exp_nonneg _)]
+          exact Real.exp_le_one_iff.mpr
+            (mul_nonpos_of_nonpos_of_nonneg hx0.le (yuleTruncLength_nonneg D n u ω)))
+    have hle := integral_mono hint (integrable_const (1 : ℝ)) fun ω ↦ Real.exp_le_one_iff.mpr
+      (mul_nonpos_of_nonpos_of_nonneg hx0.le (yuleTruncLength_nonneg D n u ω))
+    simp only [integral_const, probReal_univ, smul_eq_mul, mul_one] at hle
+    exact hle.trans (le_max_right _ _)
 
-/-- **Lemma 2.3 (integrability of exponential moment)**: `ω ↦ Real.exp (x * yuleTotalLength D t ω)`
-is integrable under `yuleMeasure D lam` whenever `D ≥ 1`, `0 < lam`, `0 ≤ t`, `x < lam`, and
-`x * Real.exp ((lam - x) * t) < lam`. -/
-theorem integrable_exp_mul_yuleTotalLength (D : ℕ) [NeZero D] {lam t x : ℝ}
-    (hlam : 0 < lam) (ht : 0 ≤ t) (hx : x < lam)
-    (hdom : x * Real.exp ((lam - x) * t) < lam) :
+private lemma integrable_exp_mul_yuleTotalLength_of_dom (D : ℕ) [NeZero D] {lam t x : ℝ}
+    (hlam : 0 < lam) (ht : 0 ≤ t)
+    (hdom : 0 < (x - lam) * (x * Real.exp ((lam - x) * t) - lam)) :
     Integrable (fun ω ↦ Real.exp (x * yuleTotalLength D t ω)) (yuleMeasure D lam) := by
   have hmeas : Measurable (fun ω : YuleSampleSpace D ↦ Real.exp (x * yuleTotalLength D t ω)) :=
     Real.measurable_exp.comp (measurable_const.mul (measurable_yuleTotalLength D t))
@@ -756,26 +769,63 @@ theorem integrable_exp_mul_yuleTotalLength (D : ℕ) [NeZero D] {lam t x : ℝ}
           rw [Real.norm_of_nonneg (Real.exp_nonneg _)]
           exact Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left
             (yuleTruncLength_le_of_nonneg D n ht ω) hx0)))
-      (fun n ↦ mgf_yuleTruncLength_le D hlam ht hx hdom n ⟨ht, le_rfl⟩)
+      (fun n ↦ mgf_yuleTruncLength_le D hlam ht hdom n ⟨ht, le_rfl⟩)
   · push Not at hx0
     exact Integrable.of_bound hmeas.aestronglyMeasurable 1 (ae_of_all _ fun ω ↦ by
       rw [Real.norm_of_nonneg (Real.exp_nonneg _)]
       exact Real.exp_le_one_iff.mpr (mul_nonpos_of_nonpos_of_nonneg hx0.le
         (yuleTotalLength_nonneg D t ω)))
 
-/-- **Lemma 2.3 (moment generating function)**: for `D ≥ 1`, `0 < lam`,
-`0 ≤ t`, `x < lam`, and `x * Real.exp ((lam - x) * t) < lam`,
+/-- **Lemma 2.3 (integrability of exponential moment)**: `ω ↦ Real.exp (x * yuleTotalLength D t ω)`
+is integrable under `yuleMeasure D lam` whenever `D ≥ 1`, `0 < lam`, `0 ≤ t`, and either
+`0 < (x - lam) * (x * Real.exp ((lam - x) * t) - lam)` or `x = lam ∧ lam * t < 1`. -/
+theorem integrable_exp_mul_yuleTotalLength (D : ℕ) [NeZero D] {lam t x : ℝ}
+    (hlam : 0 < lam) (ht : 0 ≤ t)
+    (hdom : 0 < (x - lam) * (x * Real.exp ((lam - x) * t) - lam) ∨
+      (x = lam ∧ lam * t < 1)) :
+    Integrable (fun ω ↦ Real.exp (x * yuleTotalLength D t ω)) (yuleMeasure D lam) := by
+  rcases hdom with hdom | ⟨hxlam, hlt⟩
+  · exact integrable_exp_mul_yuleTotalLength_of_dom D hlam ht hdom
+  · have hexists : ∃ x₁ > lam, 0 < (x₁ - lam) * (x₁ * Real.exp ((lam - x₁) * t) - lam) := by
+      rcases eq_or_lt_of_le ht with rfl | ht_pos
+      · exact ⟨lam + 1, by linarith, by norm_num⟩
+      · let δ := (1 - lam * t) / (2 * t)
+        have hδ : 0 < δ := div_pos (sub_pos.mpr hlt) (by positivity)
+        have hexp : 1 - δ * t ≤ Real.exp ((lam - (lam + δ)) * t) := by
+          rw [show (lam - (lam + δ)) * t = -(δ * t) by ring]
+          linarith [Real.add_one_le_exp (-(δ * t))]
+        have hdt : δ * t = (1 - lam * t) / 2 := by dsimp [δ]; field_simp [ht_pos.ne']
+        exact ⟨lam + δ, by linarith, mul_pos (by linarith) (by nlinarith)⟩
+    obtain ⟨x₁, hx₁, hdom₁⟩ := hexists
+    refine (integrable_exp_mul_yuleTotalLength_of_dom D hlam ht hdom₁).mono'
+      (Real.measurable_exp.comp
+        (measurable_const.mul (measurable_yuleTotalLength D t))).aestronglyMeasurable
+      (ae_of_all _ fun ω ↦ ?_)
+    rw [Real.norm_of_nonneg (Real.exp_nonneg _), hxlam]
+    exact Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_right hx₁.le (yuleTotalLength_nonneg D t ω))
+
+/-- **Lemma 2.3 (moment generating function)**: for `D ≥ 1`, `0 < lam`, `0 ≤ t`, and
+`0 < (x - lam) * (x * Real.exp ((lam - x) * t) - lam)` (covering both `(-∞, lam)` and `(lam, x_*)`
+when `lam * t < 1`),
 $\mathbb{E}[e^{x \mathcal{L}_\lambda(t)}] = (x - \lambda) / (x e^{(\lambda - x) t} - \lambda)$. -/
 theorem mgf_yuleTotalLength (D : ℕ) [NeZero D] {lam t x : ℝ}
-    (hlam : 0 < lam) (ht : 0 ≤ t) (hx : x < lam)
-    (hdom : x * Real.exp ((lam - x) * t) < lam) :
+    (hlam : 0 < lam) (ht : 0 ≤ t)
+    (hdom : 0 < (x - lam) * (x * Real.exp ((lam - x) * t) - lam)) :
     ∫ ω, Real.exp (x * yuleTotalLength D t ω) ∂(yuleMeasure D lam) =
       (x - lam) / (x * Real.exp ((lam - x) * t) - lam) := by
   let ψ : ℝ → ℝ := mgfFormula lam x
   let Mmax : ℝ := max (ψ t) 1
+  let E : ℝ := max 1 (Real.exp ((x - lam) * t))
   have hMmax_pos : 0 < Mmax := lt_of_lt_of_le zero_lt_one (le_max_right _ _)
-  have hdom_u : ∀ u ∈ Icc 0 t, x * Real.exp ((lam - x) * u) < lam := fun u hu ↦ by
-    have := mgfFormula_denom_neg hlam hx hdom hu; linarith
+  have hE_pos : 0 < E := lt_of_lt_of_le zero_lt_one (le_max_left _ _)
+  have hexpE : ∀ s ∈ Icc 0 t, Real.exp ((x - lam) * s) ≤ E := fun s hs ↦ by
+    by_cases hx : x ≤ lam
+    · exact (Real.exp_le_one_iff.mpr (mul_nonpos_of_nonpos_of_nonneg (by linarith) hs.1)).trans
+        (le_max_left _ _)
+    · exact (Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left hs.2 (by linarith))).trans
+        (le_max_right _ _)
+  have hdom_u : ∀ u ∈ Icc 0 t, 0 < (x - lam) * (x * Real.exp ((lam - x) * u) - lam) :=
+    fun u hu ↦ mgfFormula_sign hlam hdom hu
   let fn : ℕ → ℝ → ℝ := fun n u ↦ ∫ ω, Real.exp (x * yuleTruncLength D n u ω) ∂(yuleMeasure D lam)
   let M : ℝ → ℝ := fun u ↦ ∫ ω, Real.exp (x * yuleTotalLength D u ω) ∂(yuleMeasure D lam)
   let M' : ℝ → ℝ := fun u ↦ if u ∈ Icc 0 t then M u else 0
@@ -785,7 +835,7 @@ theorem mgf_yuleTotalLength (D : ℕ) [NeZero D] {lam t x : ℝ}
         (fun ω ↦ Real.exp (x * yuleTotalLength D u ω))
         (fun n ↦ (Real.measurable_exp.comp
           (measurable_const.mul (measurable_yuleTruncLength D n u))).aestronglyMeasurable)
-        (integrable_exp_mul_yuleTotalLength D hlam hu.1 hx (hdom_u u hu)) (fun n ↦ ?_) (by
+        (integrable_exp_mul_yuleTotalLength D hlam hu.1 (Or.inl (hdom_u u hu))) (fun n ↦ ?_) (by
           filter_upwards [tendsto_yuleTruncLength_ae D hlam.le hu.1] with ω hω
           exact (Real.continuous_exp.tendsto _).comp (tendsto_const_nhds.mul hω))
       filter_upwards [ae_finite_yuleBirthTime_le D hlam.le u] with ω hfin
@@ -814,11 +864,8 @@ theorem mgf_yuleTotalLength (D : ℕ) [NeZero D] {lam t x : ℝ}
   have hM'_bdd : ∀ u ∈ Icc 0 t, 0 ≤ M' u ∧ M' u ≤ Mmax := fun u hu ↦ by
     simp only [M', ite_eq_left hu]
     exact ⟨integral_nonneg fun ω ↦ Real.exp_nonneg _,
-      le_of_tendsto' (hfn_tend u hu) fun n ↦ mgf_yuleTruncLength_le D hlam ht hx hdom n hu⟩
-  have hψ_meas : Measurable ψ := by
-    dsimp only [ψ, mgfFormula]
-    exact measurable_const.div ((measurable_const.mul (Real.measurable_exp.comp
-      (measurable_const.mul measurable_id))).sub measurable_const)
+      le_of_tendsto' (hfn_tend u hu) fun n ↦ mgf_yuleTruncLength_le D hlam ht hdom n hu⟩
+  have hψ_meas : Measurable ψ := by unfold ψ mgfFormula; fun_prop
   have hM'_rec : ∀ u ∈ Icc 0 t, M' u = Real.exp ((x - lam) * u) +
       ∫ s in (0 : ℝ)..u, lam * Real.exp ((x - lam) * s) * (M' (u - s)) ^ 2 := by
     intro u hu
@@ -828,24 +875,22 @@ theorem mgf_yuleTotalLength (D : ℕ) [NeZero D] {lam t x : ℝ}
         (fn n (u - s)) ^ 2) atTop
         (𝓝 (∫ s in (0 : ℝ)..u, lam * Real.exp ((x - lam) * s) * (M' (u - s)) ^ 2)) := by
       refine intervalIntegral.tendsto_integral_filter_of_dominated_convergence
-        (fun _ ↦ lam * Mmax ^ 2) ?_ ?_ intervalIntegrable_const ?_
-      · exact Eventually.of_forall fun n ↦
-          ((measurable_const.mul
-            (Real.measurable_exp.comp (measurable_const.mul measurable_id))).mul
+        (fun _ ↦ lam * E * Mmax ^ 2) ?_ ?_ intervalIntegrable_const ?_
+      · refine Eventually.of_forall fun n ↦
+          ((measurable_const.mul (Real.measurable_exp.comp
+            (measurable_const.mul measurable_id))).mul
             (((measurable_integral_exp_yuleTruncLength D lam x n).comp
               (measurable_const.sub measurable_id)).pow_const 2)).aestronglyMeasurable
       · refine Eventually.of_forall fun n ↦ ae_of_all _ fun s hs ↦ ?_
         rw [uIoc_of_le hu.1] at hs
         have hvs : u - s ∈ Icc 0 t := ⟨sub_nonneg.mpr hs.2, (sub_le_self u hs.1.le).trans hu.2⟩
-        have hexp1 : Real.exp ((x - lam) * s) ≤ 1 :=
-          Real.exp_le_one_iff.mpr (mul_nonpos_of_nonpos_of_nonneg (by linarith) hs.1.le)
+        have hEs := hexpE s ⟨hs.1.le, hs.2.trans hu.2⟩
         have hfn_nn : 0 ≤ fn n (u - s) := integral_nonneg fun ω ↦ Real.exp_nonneg _
-        have hfn_le : fn n (u - s) ≤ Mmax := mgf_yuleTruncLength_le D hlam ht hx hdom n hvs
+        have hfn_le := mgf_yuleTruncLength_le D hlam ht hdom n hvs
         rw [norm_mul, Real.norm_of_nonneg (mul_nonneg hlam.le (Real.exp_nonneg _)),
           Real.norm_of_nonneg (sq_nonneg _)]
-        calc lam * Real.exp ((x - lam) * s) * fn n (u - s) ^ 2
-            ≤ lam * 1 * Mmax ^ 2 := by gcongr
-          _ = lam * Mmax ^ 2 := by ring
+        change lam * Real.exp ((x - lam) * s) * fn n (u - s) ^ 2 ≤ lam * E * Mmax ^ 2
+        gcongr
       · refine ae_of_all _ fun s hs ↦ ?_; rw [uIoc_of_le hu.1] at hs
         have hvs : u - s ∈ Icc 0 t := ⟨sub_nonneg.mpr hs.2, (sub_le_self u hs.1.le).trans hu.2⟩
         have ht_s : Tendsto (fun n ↦ fn n (u - s)) atTop (𝓝 (M' (u - s))) := by
@@ -856,14 +901,13 @@ theorem mgf_yuleTotalLength (D : ℕ) [NeZero D] {lam t x : ℝ}
         funext fun n ↦ mgf_yuleTruncLength_rec D hlam hu.1 n] at hlim_lhs
     exact tendsto_nhds_unique hlim_lhs (tendsto_const_nhds.add hlim_int)
   have hdiff_bdd : ∀ u ∈ Icc 0 t, |M' u - ψ u| ≤ Mmax := fun u hu ↦ by
-    rw [abs_le]; exact ⟨by linarith [(hM'_bdd u hu).1, mgfFormula_le_max hlam ht hx hdom hu],
-      by linarith [(hM'_bdd u hu).2, (mgfFormula_pos hlam hx hdom hu).le]⟩
+    rw [abs_le]; exact ⟨by linarith [(hM'_bdd u hu).1, mgfFormula_le_max hlam ht hdom hu],
+      by linarith [(hM'_bdd u hu).2, (mgfFormula_pos hlam hdom hu).le]⟩
   have hdiff_int : ∀ u ∈ Icc 0 t, IntervalIntegrable (fun s ↦ M' s - ψ s) volume 0 u :=
-    fun u hu ↦ by
-    rw [intervalIntegrable_iff_integrableOn_Ioc_of_le hu.1]
-    refine Integrable.of_bound ((hM'_meas.sub hψ_meas).aestronglyMeasurable) Mmax ?_
-    rw [ae_restrict_iff' measurableSet_Ioc]; refine ae_of_all _ fun s hs ↦ ?_
-    rw [Real.norm_eq_abs]; exact hdiff_bdd s ⟨hs.1.le, hs.2.trans hu.2⟩
+    fun u hu ↦ (intervalIntegrable_iff_integrableOn_Ioc_of_le hu.1).mpr <|
+      Integrable.of_bound (hM'_meas.sub hψ_meas).aestronglyMeasurable Mmax <|
+        (ae_restrict_iff' measurableSet_Ioc).mpr <| ae_of_all _ fun s hs ↦ by
+          rw [Real.norm_eq_abs]; exact hdiff_bdd s ⟨hs.1.le, hs.2.trans hu.2⟩
   have h_int_sq : ∀ (F : ℝ → ℝ) (hFm : Measurable F) (hFb : ∀ v ∈ Icc 0 t, 0 ≤ F v ∧ F v ≤ Mmax)
       (u : ℝ) (hu : u ∈ Icc 0 t),
       IntervalIntegrable (fun s ↦ lam * Real.exp ((x - lam) * s) * (F (u - s)) ^ 2) volume 0 u :=
@@ -871,54 +915,47 @@ theorem mgf_yuleTotalLength (D : ℕ) [NeZero D] {lam t x : ℝ}
       ((hFm.comp (measurable_const.sub measurable_id)).pow_const 2) (M := Mmax ^ 2) fun s hs ↦ by
         have hvs : u - s ∈ Icc 0 t := ⟨sub_nonneg.mpr hs.2, (sub_le_self u hs.1.le).trans hu.2⟩
         rw [abs_of_nonneg (sq_nonneg _)]; nlinarith [(hFb _ hvs).1, (hFb _ hvs).2]
-  have hzero := eq_of_le_const_mul_integral (by positivity : 0 ≤ lam * (2 * Mmax))
+  have hzero := eq_of_le_const_mul_integral (by positivity : 0 ≤ lam * E * (2 * Mmax))
     hdiff_int hdiff_bdd (fun u hu ↦ by
       have hψ_bdd : ∀ v ∈ Icc 0 t, 0 ≤ ψ v ∧ ψ v ≤ Mmax := fun v hv ↦
-        ⟨(mgfFormula_pos hlam hx hdom hv).le, mgfFormula_le_max hlam ht hx hdom hv⟩
+        ⟨(mgfFormula_pos hlam hdom hv).le, mgfFormula_le_max hlam ht hdom hv⟩
       have hsub_eq : M' u - ψ u = ∫ s in (0 : ℝ)..u,
           (lam * Real.exp ((x - lam) * s) * (M' (u - s)) ^ 2 -
            lam * Real.exp ((x - lam) * s) * (ψ (u - s)) ^ 2) := by
-        rw [hM'_rec u hu, show ψ u = Real.exp ((x - lam) * u) +
-            ∫ s in (0 : ℝ)..u, lam * Real.exp ((x - lam) * s) * (ψ (u - s)) ^ 2 from
-              mgfFormula_int_eq hlam hx hdom hu,
+        rw [hM'_rec u hu, show ψ u = mgfFormula lam x u from rfl, mgfFormula_int_eq hlam hdom hu,
           add_sub_add_left_eq_sub,
           ← intervalIntegral.integral_sub (h_int_sq M' hM'_meas hM'_bdd u hu)
             (h_int_sq ψ hψ_meas hψ_bdd u hu)]
-      rw [hsub_eq]
       have h_rhs_int : IntervalIntegrable
-          (fun s ↦ (lam * (2 * Mmax)) * |M' (u - s) - ψ (u - s)|) volume 0 u := by
-        have h1 := ((hdiff_int u hu).comp_sub_left u).abs.const_mul (lam * (2 * Mmax))
+          (fun s ↦ (lam * E * (2 * Mmax)) * |M' (u - s) - ψ (u - s)|) volume 0 u := by
+        have h1 := ((hdiff_int u hu).comp_sub_left u).abs.const_mul (lam * E * (2 * Mmax))
         rw [sub_self, sub_zero] at h1; exact h1.symm
+      rw [hsub_eq]
       calc |∫ s in (0 : ℝ)..u, (lam * Real.exp ((x - lam) * s) * (M' (u - s)) ^ 2 -
               lam * Real.exp ((x - lam) * s) * (ψ (u - s)) ^ 2)|
           ≤ ∫ s in (0 : ℝ)..u, |lam * Real.exp ((x - lam) * s) * (M' (u - s)) ^ 2 -
               lam * Real.exp ((x - lam) * s) * (ψ (u - s)) ^ 2| :=
             intervalIntegral.abs_integral_le_integral_abs hu.1
-        _ ≤ ∫ s in (0 : ℝ)..u, (lam * (2 * Mmax)) * |M' (u - s) - ψ (u - s)| := by
+        _ ≤ ∫ s in (0 : ℝ)..u, (lam * E * (2 * Mmax)) * |M' (u - s) - ψ (u - s)| := by
             refine intervalIntegral.integral_mono_on hu.1
               ((h_int_sq M' hM'_meas hM'_bdd u hu).sub
                 (h_int_sq ψ hψ_meas hψ_bdd u hu)).abs h_rhs_int fun s hs ↦ ?_
             have hvs : u - s ∈ Icc 0 t := ⟨sub_nonneg.mpr hs.2, (sub_le_self u hs.1).trans hu.2⟩
-            have hexp1 : Real.exp ((x - lam) * s) ≤ 1 :=
-              Real.exp_le_one_iff.mpr (mul_nonpos_of_nonpos_of_nonneg (by linarith) hs.1)
+            have hEs := hexpE s ⟨hs.1, hs.2.trans hu.2⟩
             have hMv := hM'_bdd (u - s) hvs; have hψv := hψ_bdd (u - s) hvs
             rw [show lam * Real.exp ((x - lam) * s) * (M' (u - s)) ^ 2 -
                   lam * Real.exp ((x - lam) * s) * (ψ (u - s)) ^ 2 =
                 lam * Real.exp ((x - lam) * s) *
                   ((M' (u - s) + ψ (u - s)) * (M' (u - s) - ψ (u - s))) by ring,
               abs_mul, abs_mul, abs_mul, abs_of_nonneg hlam.le, abs_of_nonneg (Real.exp_nonneg _),
-              abs_of_nonneg (by linarith [hMv.1, hψv.1])]
-            calc lam * Real.exp ((x - lam) * s) *
-                  ((M' (u - s) + ψ (u - s)) * |M' (u - s) - ψ (u - s)|)
-                = (lam * Real.exp ((x - lam) * s) * (M' (u - s) + ψ (u - s))) *
-                    |M' (u - s) - ψ (u - s)| := by ring
-              _ ≤ (lam * 1 * (Mmax + Mmax)) * |M' (u - s) - ψ (u - s)| := by
-                    gcongr
-                    · linarith [hMv.1, hψv.1]
-                    · exact hMv.2
-                    · exact hψv.2
-              _ = lam * (2 * Mmax) * |M' (u - s) - ψ (u - s)| := by ring
-        _ = (lam * (2 * Mmax)) * ∫ s in (0 : ℝ)..u, |M' s - ψ s| := by
+              abs_of_nonneg (by linarith [hMv.1, hψv.1]), ← mul_assoc]
+            have hm₁ : lam * Real.exp ((x - lam) * s) ≤ lam * E :=
+              mul_le_mul_of_nonneg_left hEs hlam.le
+            have hm₂ : M' (u - s) + ψ (u - s) ≤ 2 * Mmax := by linarith [hMv.2, hψv.2]
+            exact mul_le_mul_of_nonneg_right
+              (mul_le_mul hm₁ hm₂ (by linarith [hMv.1, hψv.1]) (by positivity))
+              (abs_nonneg _)
+        _ = (lam * E * (2 * Mmax)) * ∫ s in (0 : ℝ)..u, |M' s - ψ s| := by
             rw [intervalIntegral.integral_const_mul,
               intervalIntegral.integral_comp_sub_left (fun r ↦ |M' r - ψ r|) u,
               sub_self, sub_zero]) t ⟨ht, le_rfl⟩
@@ -961,13 +998,13 @@ theorem integrable_yuleTotalLength (D : ℕ) [NeZero D] {lam t : ℝ} (hlam : 0 
   have hx₀_lt : x₀ < lam := by
     rw [div_lt_iff₀ (by positivity)]; nlinarith [Real.one_le_exp (mul_nonneg hlam.le ht)]
   have hdom₀ : x₀ * Real.exp ((lam - x₀) * t) < lam := by
-    have hexp_le : Real.exp ((lam - x₀) * t) ≤ Real.exp (lam * t) :=
-      Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_right (by linarith) ht)
+    have := Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_right (by linarith : lam - x₀ ≤ lam) ht)
     have hmul : x₀ * Real.exp (lam * t) < lam := by
       dsimp only [x₀]; rw [div_mul_eq_mul_div, div_lt_iff₀ (by positivity)]
       nlinarith [Real.exp_nonneg (lam * t)]
     nlinarith
-  refine ((integrable_exp_mul_yuleTotalLength D hlam ht hx₀_lt hdom₀).div_const x₀).mono'
+  refine ((integrable_exp_mul_yuleTotalLength D hlam ht (Or.inl
+    (mul_pos_of_neg_of_neg (sub_neg.mpr hx₀_lt) (sub_neg.mpr hdom₀)))).div_const x₀).mono'
     (measurable_yuleTotalLength D t).aestronglyMeasurable (ae_of_all _ fun ω ↦ ?_)
   rw [Real.norm_of_nonneg (yuleTotalLength_nonneg D t ω), le_div_iff₀ hx₀]
   linarith [Real.add_one_le_exp (x₀ * yuleTotalLength D t ω),
@@ -984,24 +1021,18 @@ theorem integral_yuleTotalLength (D : ℕ) [NeZero D] {lam t : ℝ} (hlam : 0 < 
   have hseq_pos : ∀ n, 0 < seq n := fun n ↦ by dsimp only [seq]; positivity
   have hseq_le : ∀ n, seq n ≤ x₀ := fun n ↦
     div_le_self hx₀.le (by linarith [Nat.cast_nonneg (α := ℝ) n])
-  have h2x₀_lt : 2 * x₀ < lam := by
-    dsimp only [x₀]; rw [mul_div_assoc', div_lt_iff₀ (by positivity)]
-    nlinarith [Real.one_le_exp (mul_nonneg hlam.le ht)]
-  have hdom_2x₀ : (2 * x₀) * Real.exp ((lam - 2 * x₀) * t) < lam := by
-    have hexp_le : Real.exp ((lam - 2 * x₀) * t) ≤ Real.exp (lam * t) :=
-      Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_right (by linarith) ht)
+  have hdom_of_le : ∀ {y : ℝ}, 0 < y → y ≤ 2 * x₀ →
+      y * Real.exp ((lam - y) * t) < lam ∧
+        0 < (y - lam) * (y * Real.exp ((lam - y) * t) - lam) := fun {y} hy0 hyle ↦ by
+    have h2x₀_lt : 2 * x₀ < lam := by
+      dsimp only [x₀]; rw [mul_div_assoc', div_lt_iff₀ (by positivity)]
+      nlinarith [Real.one_le_exp (mul_nonneg hlam.le ht)]
+    have := Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_right (by linarith : lam - y ≤ lam) ht)
     have hmul : (2 * x₀) * Real.exp (lam * t) < lam := by
       dsimp only [x₀]; rw [mul_div_assoc', div_mul_eq_mul_div, div_lt_iff₀ (by positivity)]
       nlinarith [Real.exp_nonneg (lam * t)]
-    nlinarith
-  have hdom_seq : ∀ n, seq n * Real.exp ((lam - seq n) * t) < lam := fun n ↦ by
-    have hsn_lt : seq n < 2 * x₀ := by linarith [hseq_le n]
-    have hexp_le : Real.exp ((lam - seq n) * t) ≤ Real.exp (lam * t) :=
-      Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_right (by linarith [hseq_pos n]) ht)
-    have hmul : (2 * x₀) * Real.exp (lam * t) < lam := by
-      dsimp only [x₀]; rw [mul_div_assoc', div_mul_eq_mul_div, div_lt_iff₀ (by positivity)]
-      nlinarith [Real.exp_nonneg (lam * t)]
-    nlinarith [Real.exp_pos ((lam - seq n) * t)]
+    have hdm : y * Real.exp ((lam - y) * t) < lam := by nlinarith [Real.exp_nonneg ((lam - y) * t)]
+    exact ⟨hdm, mul_pos_of_neg_of_neg (sub_neg.mpr (hyle.trans_lt h2x₀_lt)) (sub_neg.mpr hdm)⟩
   have hseq_tend : Tendsto seq atTop (𝓝 0) :=
     tendsto_const_nhds.div_atTop (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds)
   have h_dom_conv : Tendsto (fun n : ℕ ↦ ∫ ω,
@@ -1011,7 +1042,8 @@ theorem integral_yuleTotalLength (D : ℕ) [NeZero D] {lam t : ℝ} (hlam : 0 < 
       (fun ω ↦ Real.exp (2 * x₀ * yuleTotalLength D t ω) / x₀)
       (fun n ↦ (((Real.measurable_exp.comp (measurable_const.mul
         (measurable_yuleTotalLength D t))).sub measurable_const).div_const _).aestronglyMeasurable)
-      ((integrable_exp_mul_yuleTotalLength D hlam ht h2x₀_lt hdom_2x₀).div_const x₀)
+      ((integrable_exp_mul_yuleTotalLength D hlam ht
+        (Or.inl (hdom_of_le (by positivity) le_rfl).2)).div_const x₀)
       (fun n ↦ ae_of_all _ fun ω ↦ ?_) (ae_of_all _ fun ω ↦ ?_)
     · have hb := exp_sub_one_div_le_exp_two hx₀ (hseq_pos n) (hseq_le n)
         (yuleTotalLength_nonneg D t ω)
@@ -1027,28 +1059,22 @@ theorem integral_yuleTotalLength (D : ℕ) [NeZero D] {lam t : ℝ} (hlam : 0 < 
       fun n : ℕ ↦
         (1 - Real.exp ((lam - seq n) * t)) / (seq n * Real.exp ((lam - seq n) * t) - lam) := by
     ext n
-    have hint_n := integrable_exp_mul_yuleTotalLength D hlam ht
-      ((hseq_le n).trans_lt (by linarith)) (hdom_seq n)
+    obtain ⟨hdm_n, hdom_n⟩ := hdom_of_le (hseq_pos n) (by linarith [hseq_le n])
+    have hint_n := integrable_exp_mul_yuleTotalLength D hlam ht (Or.inl hdom_n)
     rw [integral_div, integral_sub hint_n (integrable_const _), integral_const, probReal_univ,
-      smul_eq_mul, mul_one, mgf_yuleTotalLength D hlam ht
-        ((hseq_le n).trans_lt (by linarith)) (hdom_seq n)]
-    have hd_ne : seq n * Real.exp ((lam - seq n) * t) - lam ≠ 0 := (sub_neg.mpr (hdom_seq n)).ne
-    field_simp [(hseq_pos n).ne', hd_ne]; ring
+      smul_eq_mul, mul_one, mgf_yuleTotalLength D hlam ht hdom_n]
+    field_simp [(hseq_pos n).ne', (sub_neg.mpr hdm_n).ne]; ring
   have h_lim_formula : Tendsto (fun n : ℕ ↦
       (1 - Real.exp ((lam - seq n) * t)) / (seq n * Real.exp ((lam - seq n) * t) - lam)) atTop
       (𝓝 ((Real.exp (lam * t) - 1) / lam)) := by
-    have h_sub_tend : Tendsto (fun n : ℕ ↦ (lam - seq n) * t) atTop (𝓝 (lam * t)) := by
-      simpa using ((tendsto_const_nhds (x := lam)).sub hseq_tend).mul_const t
-    have h_exp_tend : Tendsto (fun n : ℕ ↦ Real.exp ((lam - seq n) * t)) atTop
-        (𝓝 (Real.exp (lam * t))) := (Real.continuous_exp.tendsto _).comp h_sub_tend
-    have h_den_tend : Tendsto (fun n : ℕ ↦ seq n * Real.exp ((lam - seq n) * t) - lam) atTop
-        (𝓝 (-lam)) := by
-      simpa using (hseq_tend.mul h_exp_tend).sub (tendsto_const_nhds (x := lam))
-    have h_quot := ((tendsto_const_nhds (x := (1 : ℝ))).sub h_exp_tend).div
-      h_den_tend (neg_ne_zero.mpr hlam.ne')
-    have h_eq_lim : (Real.exp (lam * t) - 1) / lam = (1 - Real.exp (lam * t)) / (-lam) := by
-      rw [div_neg, ← neg_div, neg_sub]
-    rwa [h_eq_lim]
+    have h_exp : Tendsto (fun n : ℕ ↦ Real.exp ((lam - seq n) * t)) atTop
+        (𝓝 (Real.exp (lam * t))) := (Real.continuous_exp.tendsto _).comp
+      (by simpa using ((tendsto_const_nhds (x := lam)).sub hseq_tend).mul_const t)
+    have h_den : Tendsto (fun n : ℕ ↦ seq n * Real.exp ((lam - seq n) * t) - lam) atTop
+        (𝓝 (-lam)) := by simpa using (hseq_tend.mul h_exp).sub (tendsto_const_nhds (x := lam))
+    rw [show (Real.exp (lam * t) - 1) / lam = (1 - Real.exp (lam * t)) / (-lam) by
+      rw [div_neg, ← neg_div, neg_sub]]
+    exact ((tendsto_const_nhds (x := (1 : ℝ))).sub h_exp).div h_den (neg_ne_zero.mpr hlam.ne')
   rw [h_eval_seq] at h_dom_conv
   exact tendsto_nhds_unique h_dom_conv h_lim_formula
 
@@ -1060,7 +1086,7 @@ section TubeArea
 
 /-- Area $\mathcal{A}_r(t)$ of the closed $r$-neighborhood of `yuleTreeSet 0 t ω` in
 $\mathbb{R}^2$. -/
-def yuleTubeArea (r t : ℝ) (ω : YuleSampleSpace 2) : ℝ :=
+@[expose] def yuleTubeArea (r t : ℝ) (ω : YuleSampleSpace 2) : ℝ :=
   volume.real {y : EuclideanSpace ℝ (Fin 2) | infDist y (yuleTreeSet 0 t ω) ≤ r}
 
 theorem yuleTubeArea_def (r t : ℝ) (ω : YuleSampleSpace 2) :
@@ -1116,17 +1142,13 @@ private def orthoFinTwo (a c sgn : ℝ) (h : a ^ 2 + c ^ 2 = 1) (hsgn : sgn ^ 2 
   map_add' z w := by ext i; fin_cases i <;> dsimp <;> ring
   map_smul' r z := by ext i; fin_cases i <;> dsimp <;> ring
   left_inv z := by
-    ext i; fin_cases i
-    · change a * (a * z 0 - sgn * c * z 1) + c * (c * z 0 + sgn * a * z 1) = z 0
-      linear_combination (z 0) * h
-    · change -sgn * c * (a * z 0 - sgn * c * z 1) + sgn * a * (c * z 0 + sgn * a * z 1) = z 1
-      linear_combination (sgn ^ 2 * z 1) * h + (z 1) * hsgn
+    ext i; fin_cases i <;> dsimp
+    · linear_combination (z 0) * h
+    · linear_combination (sgn ^ 2 * z 1) * h + (z 1) * hsgn
   right_inv w := by
-    ext i; fin_cases i
-    · change a * (a * w 0 + c * w 1) - sgn * c * (-sgn * c * w 0 + sgn * a * w 1) = w 0
-      linear_combination (w 0) * h + (c ^ 2 * w 0 - a * c * w 1) * hsgn
-    · change c * (a * w 0 + c * w 1) + sgn * a * (-sgn * c * w 0 + sgn * a * w 1) = w 1
-      linear_combination (w 1) * h + (a ^ 2 * w 1 - c * a * w 0) * hsgn
+    ext i; fin_cases i <;> dsimp
+    · linear_combination (w 0) * h + (c ^ 2 * w 0 - a * c * w 1) * hsgn
+    · linear_combination (w 1) * h + (a ^ 2 * w 1 - c * a * w 0) * hsgn
   norm_map' z := by
     refine (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp ?_
     rw [euclidean_fin_two_norm_sq, euclidean_fin_two_norm_sq]
@@ -1192,21 +1214,21 @@ private lemma volume_real_rect_fin_two {ℓ r : ℝ} (hℓ : 0 ≤ ℓ) (hr : 0 
     Measure.prod_prod, Real.volume_Icc, Real.volume_Icc, ENNReal.toReal_mul,
     ENNReal.toReal_ofReal (by linarith), ENNReal.toReal_ofReal (by linarith)]; ring
 
+private lemma bddBelow_dist {α : Type*} [PseudoMetricSpace α] (x : α) (s : Set α) :
+    BddBelow (range fun y : ↥s ↦ dist x ↑y) := ⟨0, Set.forall_mem_range.mpr fun _ ↦ dist_nonneg⟩
+
 private lemma isometry_infDist_image {α β : Type*} [PseudoMetricSpace α] [PseudoMetricSpace β]
     {f : α → β} (hf : Isometry f) (x : α) (s : Set α) :
     infDist (f x) (f '' s) = infDist x s := by
   by_cases hs : s.Nonempty
   · have : Nonempty s := hs.to_subtype; have : Nonempty (f '' s) := (hs.image f).to_subtype
-    have hb1 : BddBelow (range fun x_1 : ↥(f '' s) ↦ dist (f x) ↑x_1) := by
-      refine ⟨0, ?_⟩; rintro _ ⟨_, rfl⟩; exact dist_nonneg
-    have hb2 : BddBelow (range fun x_1 : ↥s ↦ dist x ↑x_1) := by
-      refine ⟨0, ?_⟩; rintro _ ⟨_, rfl⟩; exact dist_nonneg
     rw [infDist_eq_iInf, infDist_eq_iInf]
-    refine le_antisymm
-      (le_ciInf fun y ↦ (ciInf_le hb1 ⟨f y.1, ⟨y.1, y.2, rfl⟩⟩).trans_eq (hf.dist_eq x y.1))
-      (le_ciInf fun z ↦ ?_)
-    rcases z.2 with ⟨y, hy, hyz⟩
-    exact (ciInf_le hb2 ⟨y, hy⟩).trans_eq (by rw [← hyz, hf.dist_eq])
+    exact le_antisymm
+      (le_ciInf fun y ↦
+        (ciInf_le (bddBelow_dist (f x) (f '' s)) ⟨f y.1, ⟨y.1, y.2, rfl⟩⟩).trans_eq
+          (hf.dist_eq x y.1))
+      (le_ciInf fun ⟨_, y, hy, rfl⟩ ↦
+        (ciInf_le (bddBelow_dist x s) ⟨y, hy⟩).trans_eq (hf.dist_eq x y).symm)
   · rw [not_nonempty_iff_eq_empty.mp hs, image_empty, infDist_empty, infDist_empty]
 
 private lemma infDist_union {α : Type*} [PseudoMetricSpace α] (y : α) (A B : Set α)
@@ -1214,20 +1236,14 @@ private lemma infDist_union {α : Type*} [PseudoMetricSpace α] (y : α) (A B : 
     infDist y (A ∪ B) = min (infDist y A) (infDist y B) := by
   have : Nonempty A := hA.to_subtype; have : Nonempty B := hB.to_subtype
   have : Nonempty (A ∪ B : Set α) := ⟨⟨hA.choose, Or.inl hA.choose_spec⟩⟩
-  have hbAB : BddBelow (range fun x : ↥(A ∪ B) ↦ dist y ↑x) := by
-    refine ⟨0, ?_⟩; rintro _ ⟨_, rfl⟩; exact dist_nonneg
-  have hbA : BddBelow (range fun x : ↥A ↦ dist y ↑x) := by
-    refine ⟨0, ?_⟩; rintro _ ⟨_, rfl⟩; exact dist_nonneg
-  have hbB : BddBelow (range fun x : ↥B ↦ dist y ↑x) := by
-    refine ⟨0, ?_⟩; rintro _ ⟨_, rfl⟩; exact dist_nonneg
   rw [infDist_eq_iInf, infDist_eq_iInf, infDist_eq_iInf]
-  refine le_antisymm (le_min
-    (le_ciInf fun a ↦ ciInf_le hbAB ⟨a.1, Or.inl a.2⟩)
-    (le_ciInf fun b ↦ ciInf_le hbAB ⟨b.1, Or.inr b.2⟩))
+  refine le_antisymm
+    (le_min (le_ciInf fun a ↦ ciInf_le (bddBelow_dist y (A ∪ B)) ⟨a.1, Or.inl a.2⟩)
+      (le_ciInf fun b ↦ ciInf_le (bddBelow_dist y (A ∪ B)) ⟨b.1, Or.inr b.2⟩))
     (le_ciInf fun x ↦ ?_)
   rcases x.2 with hx | hx
-  · exact (min_le_left _ _).trans (ciInf_le hbA ⟨x.1, hx⟩)
-  · exact (min_le_right _ _).trans (ciInf_le hbB ⟨x.1, hx⟩)
+  · exact (min_le_left _ _).trans (ciInf_le (bddBelow_dist y A) ⟨x.1, hx⟩)
+  · exact (min_le_right _ _).trans (ciInf_le (bddBelow_dist y B) ⟨x.1, hx⟩)
 
 private lemma volume_real_tube_seg_le (a : EuclideanSpace ℝ (Fin 2))
     (v : Metric.sphere (0 : EuclideanSpace ℝ (Fin 2)) 1) {ℓ r : ℝ} (hℓ : 0 ≤ ℓ) (hr : 0 ≤ r) :
@@ -1300,25 +1316,21 @@ private lemma volume_real_tube_seg_le (a : EuclideanSpace ℝ (Fin 2))
       ← measureReal_def, (volume_real_half_closedBall_fin_two hr).2]
   have hH₁_ne : volume H₁ ≠ ⊤ :=
     ((measure_mono inter_subset_left).trans_lt measure_closedBall_lt_top).ne
-  have hRect_sub : Rect ⊆ closedBall (0 : EuclideanSpace ℝ (Fin 2)) (ℓ + r) := by
-    intro z hz; rw [mem_closedBall, dist_zero_right]
+  have hRect_ne : volume Rect ≠ ⊤ := by
+    refine ((measure_mono (t := closedBall (0 : EuclideanSpace ℝ (Fin 2)) (ℓ + r))
+      fun z hz ↦ ?_).trans_lt measure_closedBall_lt_top).ne
+    rw [mem_closedBall, dist_zero_right]
     refine le_of_sq_le_sq ?_ (by positivity); rw [euclidean_fin_two_norm_sq]
     nlinarith [hz.1.1, hz.1.2, hz.2.1, hz.2.2]
-  have hRect_ne : volume Rect ≠ ⊤ :=
-    ((measure_mono hRect_sub).trans_lt measure_closedBall_lt_top).ne
-  have hH₂'_sub : H₂' ⊆ closedBall (ℓ • e₀) r := by
-    rintro _ ⟨w, hw, rfl⟩; simpa [mem_closedBall, dist_eq_norm] using hw.1
   have hH₂'_ne : volume H₂' ≠ ⊤ :=
-    ((measure_mono hH₂'_sub).trans_lt measure_closedBall_lt_top).ne
-  calc volume.real {z : EuclideanSpace ℝ (Fin 2) | infDist z S₀ ≤ r}
-      ≤ volume.real (H₁ ∪ Rect ∪ H₂') :=
-        measureReal_mono hcov (measure_union_ne_top (measure_union_ne_top hH₁_ne hRect_ne) hH₂'_ne)
-    _ ≤ volume.real (H₁ ∪ Rect) + volume.real H₂' := measureReal_union_le _ _
-    _ ≤ volume.real H₁ + volume.real Rect + volume.real H₂' := by
-        gcongr; exact measureReal_union_le _ _
-    _ = 2 * r * ℓ + Real.pi * r ^ 2 := by
-        rw [(volume_real_half_closedBall_fin_two hr).1, volume_real_rect_fin_two hℓ hr, hH₂'_vol]
-        ring
+    ((measure_mono (show H₂' ⊆ closedBall (ℓ • e₀) r from by
+      rintro _ ⟨w, hw, rfl⟩; simpa [mem_closedBall, dist_eq_norm] using hw.1)).trans_lt
+      measure_closedBall_lt_top).ne
+  have hle_u := (measureReal_mono hcov
+    (measure_union_ne_top (measure_union_ne_top hH₁_ne hRect_ne) hH₂'_ne)).trans
+    ((measureReal_union_le _ _).trans (add_le_add (measureReal_union_le _ _) le_rfl))
+  rw [(volume_real_half_closedBall_fin_two hr).1, volume_real_rect_fin_two hℓ hr, hH₂'_vol] at hle_u
+  linarith
 
 private lemma volume_tubeSet_translate_ne_top (p : EuclideanSpace ℝ (Fin 2)) (r t : ℝ)
     (ω : YuleSampleSpace 2) :
@@ -1409,12 +1421,10 @@ theorem yuleTubeArea_le_of_finite {r t : ℝ} (hr : 0 ≤ r) (ht : 0 ≤ t) {ω 
           min_le_iff, min_le_iff] at hy
         rcases hy with (h0 | hL) | hR
         · exact Or.inl (Or.inl h0)
-        · by_cases hbp : y ∈ closedBall p r
-          · exact Or.inl (Or.inl (hball_seg₀ hbp))
-          · exact Or.inl (Or.inr ⟨hL, hbp⟩)
-        · by_cases hbp : y ∈ closedBall p r
-          · exact Or.inl (Or.inl (hball_seg₀ hbp))
-          · exact Or.inr ⟨hR, hbp⟩
+        · exact (em (y ∈ closedBall p r)).elim (fun hbp ↦ Or.inl (Or.inl (hball_seg₀ hbp)))
+            fun hbp ↦ Or.inl (Or.inr ⟨hL, hbp⟩)
+        · exact (em (y ∈ closedBall p r)).elim (fun hbp ↦ Or.inl (Or.inl (hball_seg₀ hbp)))
+            fun hbp ↦ Or.inr ⟨hR, hbp⟩
       have h_sdiff_vol : ∀ b : Bool,
           volume.real ({y : EuclideanSpace ℝ (Fin 2) |
               infDist y (yuleTreeSet p t'' (yuleShift [b] ω')) ≤ r} \ closedBall p r) =
@@ -1424,28 +1434,22 @@ theorem yuleTubeArea_le_of_finite {r t : ℝ} (hr : 0 ≤ r) (ht : 0 ≤ t) {ω 
             (volume_tubeSet_translate_ne_top p r t'' (yuleShift [b] ω')),
           volume_real_tubeSet_translate, volume_real_closedBall_fin_two p hr]
       have hne_seg₀ : volume {y : EuclideanSpace ℝ (Fin 2) | infDist y seg₀ ≤ r} ≠ ⊤ := by
-        have hsub_s : {y : EuclideanSpace ℝ (Fin 2) | infDist y seg₀ ≤ r} ⊆
-            closedBall (0 : EuclideanSpace ℝ (Fin 2)) (s + r) := by
-          intro y hy; simp only [Set.mem_ofPred_eq] at hy
-          have hseg₀_comp : IsCompact seg₀ :=
-            isCompact_Icc.image (continuous_const.add (continuous_id.smul continuous_const))
-          obtain ⟨z, hz, hdist⟩ := hseg₀_comp.exists_infDist_eq_dist ⟨p, hp_seg₀⟩ y
-          rw [hdist] at hy; rcases hz with ⟨u, hu, rfl⟩; rw [mem_closedBall, dist_zero_right]
-          have htri := norm_le_insert' y ((0 : EuclideanSpace ℝ (Fin 2)) + u • (v₀ : _))
-          have hnorm_u : ‖(0 : EuclideanSpace ℝ (Fin 2)) + u • (v₀ : _)‖ ≤ s := by
-            rw [zero_add, norm_smul, Real.norm_of_nonneg hu.1,
-              norm_eq_of_mem_sphere v₀, mul_one]; exact hu.2
-          have hdist_u : ‖y - ((0 : EuclideanSpace ℝ (Fin 2)) + u • (v₀ : _))‖ ≤ r := by
-            rwa [← dist_eq_norm]
-          linarith
-        exact ((measure_mono hsub_s).trans_lt measure_closedBall_lt_top).ne
-      have hne_L :
-          volume ({y : EuclideanSpace ℝ (Fin 2) | infDist y T_L ≤ r} \ closedBall p r) ≠ ⊤ :=
-        ((measure_mono Set.sdiff_subset).trans_lt
-          (lt_top_iff_ne_top.mpr (volume_tubeSet_translate_ne_top p r t'' _))).ne
-      have hne_R :
-          volume ({y : EuclideanSpace ℝ (Fin 2) | infDist y T_R ≤ r} \ closedBall p r) ≠ ⊤ :=
-        ((measure_mono Set.sdiff_subset).trans_lt
+        refine ((measure_mono (t := closedBall (0 : EuclideanSpace ℝ (Fin 2)) (s + r))
+          fun y hy ↦ ?_).trans_lt measure_closedBall_lt_top).ne
+        have hcomp : IsCompact seg₀ :=
+          isCompact_Icc.image (continuous_const.add (continuous_id.smul continuous_const))
+        obtain ⟨z, ⟨u, hu, rfl⟩, hdist⟩ := hcomp.exists_infDist_eq_dist ⟨p, hp_seg₀⟩ y
+        rw [mem_closedBall, dist_zero_right]
+        have h1 : ‖y - ((0 : EuclideanSpace ℝ (Fin 2)) + u • (v₀ : _))‖ ≤ r := by
+          rw [← dist_eq_norm, ← hdist]; exact hy
+        have h2 : ‖(0 : EuclideanSpace ℝ (Fin 2)) + u • (v₀ : _)‖ ≤ s := by
+          rw [zero_add, norm_smul, Real.norm_of_nonneg hu.1, norm_eq_of_mem_sphere v₀, mul_one]
+          exact hu.2
+        linarith [norm_le_insert' y ((0 : EuclideanSpace ℝ (Fin 2)) + u • (v₀ : _))]
+      have hne_c : ∀ b : Bool,
+          volume ({y : EuclideanSpace ℝ (Fin 2) |
+            infDist y (yuleTreeSet p t'' (yuleShift [b] ω')) ≤ r} \ closedBall p r) ≠ ⊤ :=
+        fun b ↦ ((measure_mono Set.sdiff_subset).trans_lt
           (lt_top_iff_ne_top.mpr (volume_tubeSet_translate_ne_top p r t'' _))).ne
       have hleaf_add : yuleLeafCount 2 t' ω' = yuleLeafCount 2 t'' (yuleShift [false] ω') +
           yuleLeafCount 2 t'' (yuleShift [true] ω') := by
@@ -1461,29 +1465,24 @@ theorem yuleTubeArea_le_of_finite {r t : ℝ} (hr : 0 ≤ r) (ht : 0 ≤ t) {ω 
       have hih_R := ih t'' ht'' (yuleShift [true] ω') (hfin_child true) (hcard_child true)
       have hseg_b := volume_real_tube_seg_le (0 : EuclideanSpace ℝ (Fin 2)) v₀ hs_nn hr
       calc yuleTubeArea r t' ω'
-          ≤ volume.real ({y | infDist y seg₀ ≤ r} ∪ ({y | infDist y T_L ≤ r} \ closedBall p r) ∪
-              ({y | infDist y T_R ≤ r} \ closedBall p r)) :=
-            measureReal_mono hcov (measure_union_ne_top (measure_union_ne_top hne_seg₀ hne_L) hne_R)
-        _ ≤ volume.real ({y | infDist y seg₀ ≤ r} ∪ ({y | infDist y T_L ≤ r} \ closedBall p r)) +
-            volume.real ({y | infDist y T_R ≤ r} \ closedBall p r) := measureReal_union_le _ _
-        _ ≤ volume.real {y | infDist y seg₀ ≤ r} +
-            volume.real ({y | infDist y T_L ≤ r} \ closedBall p r) +
-            volume.real ({y | infDist y T_R ≤ r} \ closedBall p r) := by
-            gcongr; exact measureReal_union_le _ _
+          ≤ volume.real {y | infDist y seg₀ ≤ r} +
+              volume.real ({y | infDist y T_L ≤ r} \ closedBall p r) +
+              volume.real ({y | infDist y T_R ≤ r} \ closedBall p r) :=
+            (measureReal_mono hcov
+              (measure_union_ne_top (measure_union_ne_top hne_seg₀ (hne_c false))
+                (hne_c true))).trans
+              ((measureReal_union_le _ _).trans (add_le_add (measureReal_union_le _ _) le_rfl))
         _ ≤ (2 * r * s + Real.pi * r ^ 2) +
-            (2 * r * yuleTotalLength 2 t'' (yuleShift [false] ω') +
-              (Real.pi * r ^ 2 / 2) * ((yuleLeafCount 2 t'' (yuleShift [false] ω') : ℝ) + 1) -
-              Real.pi * r ^ 2) +
-            (2 * r * yuleTotalLength 2 t'' (yuleShift [true] ω') +
-              (Real.pi * r ^ 2 / 2) * ((yuleLeafCount 2 t'' (yuleShift [true] ω') : ℝ) + 1) -
-              Real.pi * r ^ 2) := by rw [h_sdiff_vol false, h_sdiff_vol true]; linarith
-        _ = 2 * r * yuleTotalLength 2 t' ω' +
-            (Real.pi * r ^ 2 / 2) * (yuleLeafCount 2 t' ω' : ℝ) := by
-            rw [hlen_add, hleaf_add, Nat.cast_add]; ring
+              (2 * r * yuleTotalLength 2 t'' (yuleShift [false] ω') +
+                Real.pi * r ^ 2 / 2 * ((yuleLeafCount 2 t'' (yuleShift [false] ω') : ℝ) + 1) -
+                Real.pi * r ^ 2) +
+              (2 * r * yuleTotalLength 2 t'' (yuleShift [true] ω') +
+                Real.pi * r ^ 2 / 2 * ((yuleLeafCount 2 t'' (yuleShift [true] ω') : ℝ) + 1) -
+                Real.pi * r ^ 2) := by rw [h_sdiff_vol false, h_sdiff_vol true]; linarith
         _ ≤ 2 * r * yuleTotalLength 2 t' ω' +
-            (Real.pi * r ^ 2 / 2) * ((yuleLeafCount 2 t' ω' : ℝ) + 1) := by
-            have hpi_nn : 0 ≤ Real.pi * r ^ 2 / 2 := by positivity
-            nlinarith
+              Real.pi * r ^ 2 / 2 * ((yuleLeafCount 2 t' ω' : ℝ) + 1) := by
+            rw [hlen_add, hleaf_add, Nat.cast_add]; dsimp only [s, t'']; ring_nf
+            linarith [show 0 ≤ r ^ 2 * Real.pi * (1 / 2) by positivity]
 
 /-- Almost sure planar $r$-neighborhood area upper bound under `yuleMeasure 2 lam` (`0 ≤ lam`,
 `0 ≤ r`, `0 ≤ t`). -/

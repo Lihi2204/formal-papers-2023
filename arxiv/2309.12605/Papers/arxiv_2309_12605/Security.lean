@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wen-Jie Liu, Yong Xu, James C. N. Yang,
    Wen-Bin Yu, Lian-Hua Chi, "Privacy-Preserving Quantum Two-Party Geometric Intersection",
-   arXiv:2309.12605, https://arxiv.org/abs/2309.12605, DOI:
+   arXiv:2309.12605v1, https://arxiv.org/abs/2309.12605, DOI:
    https://doi.org/10.32604/cmc.2019.03551. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,10 +20,10 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Security Analysis, Holevo Bounds, and Privacy Refutations (`arXiv:2309.12605`)
+# Security Analysis, Holevo Bounds, and Privacy Refutations (`arXiv:2309.12605v1`)
 
 This module formalizes Section 3.2 of Wen-Jie Liu, Yong Xu, James C. N. Yang, Wen-Bin Yu, and
-Lian-Hua Chi, *Privacy-Preserving Quantum Two-Party Geometric Intersection* (`arXiv:2309.12605`,
+Lian-Hua Chi, *Privacy-Preserving Quantum Two-Party Geometric Intersection* (`arXiv:2309.12605v1`,
 `paper.md:191-225`), covering:
 
 1. **Holevo's bound analysis (Section 3.2.1, Eqs. (10)–(14), `paper.md:197-220`)**: verifies
@@ -31,13 +31,14 @@ Lian-Hua Chi, *Privacy-Preserving Quantum Two-Party Geometric Intersection* (`ar
    `H(B:A) ≤ log₂(M R)` (Eq. (14)), and the general `(m + r)`-qubit Holevo bound over any prior
    on Alice's secret grid set; also proves that the ensemble average entropy equals `log₂ M`
    (refuting the equality `S(ρ) = log₂(M R)` in Eq. (13) whenever `R > 1`).
-2. **Case-2 refutation of Alice's privacy / Bob's cheating detection (Section 3.2.1,
+2. **Refutation of Alice's privacy / Bob's cheating detection (Section 3.2.1,
    `paper.md:59, 222`)**: proves that when Bob measures `|ψ_A'⟩` in the computational basis to
    obtain `(τ, a_τ)` and forwards `O_f(|τ⟩|a_τ⟩ ⊗ |ψ_B'⟩)`, Alice's Step 3 check `O_A ⊗ I`
    uncomputes `|τ⟩|a_τ⟩ ↦ |τ⟩|0⟩`, so her `D_a`-measurement returns `|0⟩^{⊗ r}` with probability
    `1` (zero detection probability). The same holds for any Step 3 operator satisfying Eq. (4) and
-   for Bob's coherent CNOT-copy attack.
-3. **Case-2 refutation of Bob's privacy (Section 3.2.2, `paper.md:60, 223-225`)**: proves that
+   for Bob's coherent CNOT-copy attack built explicitly via `cnotCopyOp` and
+   `xorOracleWithAncilla`.
+3. **Refutation of Bob's privacy (Section 3.2.2, `paper.md:60, 223-225`)**: proves that
    from `|ψ_AB⟩` (and even after Step 3 from `|ψ_AB'⟩`), Alice deterministically recovers Bob's
    secret element `b_j` with probability `1` via computational-basis measurement (`da ⊕ db = b_j`),
    and by applying the public involutive XOR oracle `O_f` recovers Bob's exact unmasked state
@@ -46,8 +47,9 @@ Lian-Hua Chi, *Privacy-Preserving Quantum Two-Party Geometric Intersection* (`ar
 ## Main definitions
 
 * `aliceEnsemblePMF`, `aliceBasisDensity`, `aliceEnsembleAvg`: the Section 3.2.1 ensemble.
-* `bobAttackJointState`, `bobCnotCopyPreCheck`, `checkOpWithAncilla`, `bobCnotCopyPostCheck`:
-  Bob's measurement and coherent CNOT-copy attack states and Alice's extended Step 3 check.
+* `bobAttackJointState`, `cnotCopyOp`, `xorOracleWithAncilla`, `bobCnotCopyPreCheck`,
+  `checkOpWithAncilla`, `bobCnotCopyPostCheck`: Bob's measurement and unitary CNOT-copy attack
+  operators and states, together with Alice's extended Step 3 check.
 * `aliceRecoveredBobElem`, `aliceRecoverySuccessSet`, `aliceRecoveredAfterStep3`: Alice's
   deterministic recovery functions against Bob's privacy.
 
@@ -58,9 +60,9 @@ Lian-Hua Chi, *Privacy-Preserving Quantum Two-Party Geometric Intersection* (`ar
 * `eq12_holevo_bound_aliceEnsemble`, `eq14_mutualInfo_le_logb_mul`,
   `holevo_bound_arbitrary_secret_prior`: verified Holevo bounds (`paper.md:207, 219`).
 * `refute_alice_privacy_cheating_detection`, `refute_alice_privacy_any_step3_operator`,
-  `refute_alice_privacy_cnot_copy_attack`: Case-2 disproofs of §3.2.1 (`paper.md:59, 222`).
+  `refute_alice_privacy_cnot_copy_attack`: disproofs of §3.2.1 (`paper.md:59, 222`).
 * `refute_bob_privacy_measurement_attack`, `refute_bob_privacy_after_step3`,
-  `refute_bob_privacy_unitary_unmasking`: Case-2 disproofs of §3.2.2 (`paper.md:60, 223-225`).
+  `refute_bob_privacy_unitary_unmasking`: disproofs of §3.2.2 (`paper.md:60, 223-225`).
 * `pqgi_standing_hypotheses_nonvacuous`: non-degenerate witness showing all standing hypotheses
   are jointly inhabited.
 -/
@@ -244,7 +246,7 @@ theorem holevo_bound_arbitrary_secret_prior {M r : ℕ} {Y : Type*} [Fintype Y]
     Real.logb_self_eq_one (by norm_num),
     mul_one, Nat.cast_add]
 
-/-! ### Section 3.2.1 (Part 2): Case-2 Refutation of Alice's Privacy / Bob's Cheating Detection -/
+/-! ### Section 3.2.1 (Part 2): Refutation of Alice's Privacy / Bob's Cheating Detection -/
 
 /-- When Bob measures `|ψ_A'⟩` in the computational basis, each secret pair `(τ, a_τ)` is
 obtained with probability `1 / M`. -/
@@ -338,7 +340,7 @@ theorem norm_bobAttackJointState {M N r : ℕ} (hN : 0 < N)
   rw [bobAttackJointState, LinearIsometryEquiv.norm_map, norm_prodState, norm_ket,
     norm_encodedState hN, one_mul]
 
-/-- **Case-2 Refutation of §3.2.1 Alice's Privacy / Bob's Cheating Detection
+/-- **Refutation of §3.2.1 Alice's Privacy / Bob's Cheating Detection
 (`paper.md:59, 222`)**: after Bob collapses `|ψ_A'⟩` to `|τ⟩|a_τ⟩` (learning Alice's secret
 element `a_τ`) and forwards `bobAttackJointState a b τ`, Alice's Step 3 operation `O_A ⊗ I`
 uncomputes `|τ⟩|a_τ⟩` to `|τ⟩|0⟩`. Consequently:
@@ -427,16 +429,94 @@ theorem refute_alice_privacy_any_step3_operator {M r : ℕ}
     U (ket (indexBits τ, a τ)) = ket (indexBits τ, (0 : BitString r)) :=
   hEq4 τ
 
-/-- Bob's coherent CNOT-copy attack state *before* Alice's Step 3 check: Bob copies `(A_a, D_a)`
-into a private ancilla register `(E, F) : PartyReg M r` and applies `O_f` on `(D_a, D_b)`,
-returning `JointReg M N r` to Alice while retaining the ancilla copy `(i, a_i)`. -/
+/-- Basis involution for Bob's coherent CNOT-copy gate copying `(A_a, D_a)` into a private
+ancilla register `PartyReg M r`: `((ia, da), pb), (ea, ed) ↦ ((ia, da), pb), (ea ⊕ ia, ed ⊕ da)`.
+-/
+def cnotCopyPerm (M N r : ℕ) : Equiv.Perm (JointReg M N r × PartyReg M r) where
+  toFun p := (p.1, (p.2.1 + p.1.1.1, p.2.2 + p.1.1.2))
+  invFun p := (p.1, (p.2.1 + p.1.1.1, p.2.2 + p.1.1.2))
+  left_inv p := by simp
+  right_inv p := by simp
+
+theorem cnotCopyPerm_apply (M N r : ℕ) (p : JointReg M N r × PartyReg M r) :
+    cnotCopyPerm M N r p = (p.1, (p.2.1 + p.1.1.1, p.2.2 + p.1.1.2)) := by
+  rfl
+
+/-- Bob's unitary coherent CNOT-copy operator copying `(A_a, D_a)` into his private ancilla
+register `PartyReg M r`. -/
+noncomputable def cnotCopyOp (M N r : ℕ) :
+    EuclideanSpace ℂ (JointReg M N r × PartyReg M r) ≃ₗᵢ[ℂ]
+      EuclideanSpace ℂ (JointReg M N r × PartyReg M r) :=
+  let _ : DecidableEq (JointReg M N r × PartyReg M r) := instDecidableEqProd
+  unitaryEquiv (permUnitary (cnotCopyPerm M N r))
+
+theorem cnotCopyOp_ket (M N r : ℕ) (p : JointReg M N r × PartyReg M r) :
+    let _ : DecidableEq (JointReg M N r × PartyReg M r) := instDecidableEqProd
+    cnotCopyOp M N r (ket p) = ket (cnotCopyPerm M N r p) := by
+  let _ : DecidableEq (JointReg M N r × PartyReg M r) := instDecidableEqProd
+  exact unitaryEquiv_permUnitary_ket (cnotCopyPerm M N r) p
+
+/-- The Step 2 XOR oracle `O_f ⊗ I_anc` extended identically to Bob's private ancilla register. -/
+noncomputable def xorOracleWithAncilla (M N r : ℕ) :
+    EuclideanSpace ℂ (JointReg M N r × PartyReg M r) ≃ₗᵢ[ℂ]
+      EuclideanSpace ℂ (JointReg M N r × PartyReg M r) :=
+  let _ : DecidableEq (JointReg M N r × PartyReg M r) := instDecidableEqProd
+  unitaryEquiv (permUnitary
+    { toFun := fun p => (xorOraclePerm M N r p.1, p.2)
+      invFun := fun p => (xorOraclePerm M N r p.1, p.2)
+      left_inv := fun p => Prod.ext (xorOraclePerm_involutive M N r p.1) rfl
+      right_inv := fun p => Prod.ext (xorOraclePerm_involutive M N r p.1) rfl })
+
+theorem xorOracleWithAncilla_ket (M N r : ℕ) (p : JointReg M N r × PartyReg M r) :
+    let _ : DecidableEq (JointReg M N r × PartyReg M r) := instDecidableEqProd
+    xorOracleWithAncilla M N r (ket p) = ket (xorOraclePerm M N r p.1, p.2) := by
+  let _ : DecidableEq (JointReg M N r × PartyReg M r) := instDecidableEqProd
+  exact unitaryEquiv_permUnitary_ket _ p
+
+/-- Bob's coherent CNOT-copy attack state *before* Alice's Step 3 check: starting from
+`|ψ_A'⟩ ⊗ |ψ_B'⟩ ⊗ |0⟩_anc`, Bob applies the unitary CNOT-copy gate `cnotCopyOp` to copy
+`(A_a, D_a)` into his private ancilla register and applies `O_f ⊗ I_anc`
+(`xorOracleWithAncilla`), returning `JointReg M N r` to Alice while retaining the ancilla. -/
 noncomputable def bobCnotCopyPreCheck {M N r : ℕ}
     (a : Fin M → BitString r) (b : Fin N → BitString r) :
     EuclideanSpace ℂ (JointReg M N r × PartyReg M r) :=
   let _ : DecidableEq (JointReg M N r × PartyReg M r) := instDecidableEqProd
-  (((Real.sqrt (M * N))⁻¹ : ℝ) : ℂ) •
-    ∑ i : Fin M, ∑ j : Fin N,
-      ket (((indexBits i, a i), (indexBits j, a i + b j)), (indexBits i, a i))
+  xorOracleWithAncilla M N r
+    (cnotCopyOp M N r
+      (prodState (prodState (encodedState a) (encodedState b))
+        (ket ((0 : BitString (Nat.clog 2 M)), (0 : BitString r)))))
+
+/-- Explicit superposition expansion of `bobCnotCopyPreCheck a b`. -/
+theorem bobCnotCopyPreCheck_eq_sum {M N r : ℕ}
+    (a : Fin M → BitString r) (b : Fin N → BitString r) :
+    bobCnotCopyPreCheck a b =
+      let _ : DecidableEq (JointReg M N r × PartyReg M r) := instDecidableEqProd
+      (((Real.sqrt (M * N))⁻¹ : ℝ) : ℂ) •
+        ∑ i : Fin M, ∑ j : Fin N,
+          ket (((indexBits i, a i), (indexBits j, a i + b j)), (indexBits i, a i)) := by
+  let _ : DecidableEq (JointReg M N r × PartyReg M r) := instDecidableEqProd
+  have hinit :
+      prodState (prodState (encodedState a) (encodedState b))
+          (ket ((0 : BitString (Nat.clog 2 M)), (0 : BitString r))) =
+        (((Real.sqrt (M * N))⁻¹ : ℝ) : ℂ) •
+          ∑ i : Fin M, ∑ j : Fin N,
+            ket (((indexBits i, a i), (indexBits j, b j)),
+              ((0 : BitString (Nat.clog 2 M)), (0 : BitString r))) := by
+    rw [step2_prodState_eq_sum]
+    ext ⟨p₁, p₂⟩
+    simp only [prodState_apply, PiLp.smul_apply, WithLp.ofLp_sum, Finset.sum_apply, smul_eq_mul,
+      ket_apply, Prod.mk.injEq]
+    by_cases hp2 : p₂ = (0, 0)
+    · simp only [hp2, ↓reduceIte, mul_one, and_true]
+    · simp [hp2]
+  rw [bobCnotCopyPreCheck, hinit, map_smul, map_smul, map_sum, map_sum]
+  congr 1
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [map_sum, map_sum]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [cnotCopyOp, unitaryEquiv_permUnitary_ket, xorOracleWithAncilla,
+    unitaryEquiv_permUnitary_ket]
+  simp [cnotCopyPerm, xorOraclePerm_apply]
 
 /-- Alice's Step 3 unitary `O_A ⊗ I_B ⊗ I_anc` extended identically to Bob's private ancilla. -/
 noncomputable def checkOpWithAncilla {M r : ℕ} (a : Fin M → BitString r) (N : ℕ) :
@@ -464,7 +544,7 @@ theorem checkOpWithAncilla_bobCnotCopyPreCheck {M N r : ℕ}
     (a : Fin M → BitString r) (b : Fin N → BitString r) :
     checkOpWithAncilla a N (bobCnotCopyPreCheck a b) = bobCnotCopyPostCheck a b := by
   let _ : DecidableEq (JointReg M N r × PartyReg M r) := instDecidableEqProd
-  rw [bobCnotCopyPreCheck, bobCnotCopyPostCheck, map_smul, map_sum]
+  rw [bobCnotCopyPreCheck_eq_sum, bobCnotCopyPostCheck, map_smul, map_sum]
   congr 1
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [map_sum]
@@ -598,7 +678,7 @@ theorem refute_alice_privacy_cnot_copy_attack {M N r : ℕ} (hM : 0 < M) (hN : 0
     linarith
   exact ⟨hnorm, hcheck, hbob⟩
 
-/-! ### Section 3.2.2: Case-2 Refutation of Bob's Privacy -/
+/-! ### Section 3.2.2: Refutation of Bob's Privacy -/
 
 /-- Alice's classical recovery function applied to a computational-basis measurement outcome
 `p = ((ia, da), (ib, db))` of `|ψ_AB⟩`: she computes `da ⊕ db = a_i ⊕ (a_i ⊕ b_j) = b_j`. -/
@@ -618,7 +698,7 @@ def aliceRecoveredAfterStep3 {M N r : ℕ} (a : Fin M → BitString r) (p : Join
     BitString r :=
   addrLookup a p.1.1 + p.2.2
 
-/-- **Case-2 Refutation of §3.2.2 Bob's Privacy — Measurement Attack on `|ψ_AB⟩`
+/-- **Refutation of §3.2.2 Bob's Privacy — Measurement Attack on `|ψ_AB⟩`
 (`paper.md:60, 223-225`)**: by measuring `|ψ_AB⟩` in the computational basis and XORing registers
 `D_a` and `D_b` (`da ⊕ db`), Alice deterministically recovers an exact secret grid element
 `(j, b_j)` of Bob's graph with **probability `1`**, and recovers each specific `(j, b_j)` with
@@ -687,7 +767,7 @@ theorem refute_bob_privacy_measurement_attack {M N r : ℕ} (hM : 0 < M) (hN : 0
     rw [psiAB_apply]
     simp only [hzero, ↓reduceIte, norm_zero, zero_pow two_ne_zero]
 
-/-- **Case-2 Refutation of §3.2.2 Bob's Privacy — Even After Step 3 on `|ψ_AB'⟩`
+/-- **Refutation of §3.2.2 Bob's Privacy — Even After Step 3 on `|ψ_AB'⟩`
 (`paper.md:60, 225`)**: measuring `|ψ_AB'⟩` in the computational basis and XORing Alice's own
 `a[ia]` with `db` still recovers an exact secret element `(j, b_j)` of Bob's graph with
 probability `1`. -/
@@ -713,7 +793,7 @@ theorem refute_bob_privacy_after_step3 {M N r : ℕ} (hM : 0 < M) (hN : 0 < N)
   rw [hcompl, norm_psiAB' hM hN, one_pow] at hc
   linarith
 
-/-- **Case-2 Refutation of §3.2.2 Bob's Privacy — Exact Unitary Unmasking via `O_f`
+/-- **Refutation of §3.2.2 Bob's Privacy — Exact Unitary Unmasking via `O_f`
 (`paper.md:60, 223-225`)**: because the XOR oracle `O_f` is public, input-independent, and
 involutive (`O_f² = I`), Alice can apply `O_f` directly to `|ψ_AB⟩` to recover the exact product
 state `|ψ_A'⟩ ⊗ |ψ_B'⟩`, and tracing out Alice's register yields Bob's exact unmasked secret pure
@@ -742,7 +822,7 @@ theorem refute_bob_privacy_unitary_unmasking {M N r : ℕ} (hM : 0 < M)
 /-- **Non-degenerate intended-domain joint-hypothesis witness**: the paper's Section 3.1 instance
 (`M = 4, N = 4, R = 16, r = 4`, `S_A = (1, 2, 5, 6)`, `S_B = (6, 7, 10, 11)`) jointly satisfies
 all standing protocol hypotheses (`M ≥ 2`, `N ≥ 2`, `R ≥ 2`, distinct nonzero grid serial numbers
-in `[1, R]`), and simultaneously exhibits both Case-2 privacy attacks (zero cheating-detection
+in `[1, R]`), and simultaneously exhibits both privacy attacks (zero cheating-detection
 probability against Bob and unit secret-recovery probability for Alice). -/
 theorem pqgi_standing_hypotheses_nonvacuous :
     ∃ (M N R r : ℕ) (a : Fin M → BitString r) (b : Fin N → BitString r),

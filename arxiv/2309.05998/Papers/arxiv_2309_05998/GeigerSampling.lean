@@ -20,8 +20,8 @@ import TauCeti.Probability.Independence.InfinitePi
 /-!
 # Geiger's Leftmost Surviving Ancestral Lineage Sampling for Bellman–Harris Trees
 
-Formalizes Section 6 (`\label{SecGeiger}`, Theorem 6.1 `\label{th:2-general}` /
-`\eqref{fullformula2}`) of Jan Lukas Igelbrink and Jasper Ischebeck, *Ancestral reproductive bias
+Formalizes Section 6 (Theorem 6.1, Equation (6.1)) of Jan Lukas Igelbrink and Jasper
+Ischebeck, *Ancestral reproductive bias
 in continuous-time branching trees under various sampling schemes* (`arXiv:2309.05998`,
 `II.tex:336-355`), building on the ancestral marker selection
 definitions and `cons` decompositions in `Papers/arxiv_2309_05998/GeigerLineage.lean`.
@@ -31,21 +31,20 @@ definitions and `cons` decompositions in `Papers/arxiv_2309_05998/GeigerLineage.
 - `Papers.arxiv_2309_05998.measure_bhGeiger_lineage_eq`,
   `Papers.arxiv_2309_05998.measure_bhGeiger_lineage_eq_of_offspringMean`,
   `Papers.arxiv_2309_05998.measure_bhGeiger_lineage_eq_of_one_le`: joint law of `(J, T_1, ...,
-  T_J, L_1, ..., L_J, K_1, ..., K_J)` (`\label{th:2-general}`, `\eqref{fullformula2}`).
+  T_J, L_1, ..., L_J, K_1, ..., K_J)` (Theorem 6.1, Equation (6.1)).
 - `Papers.arxiv_2309_05998.exists_bhGeiger_witness`: concrete non-vacuity witness showing
   positive joint mass both at `k = ![1, 0]` and at `k = ![0, 0]`.
 
 ## Source correspondence
 
-- `II.tex`: Section 6 (`\label{SecGeiger}`, Theorem 6.1
-  `\label{th:2-general}`, `II.tex:336-355`).
+- `II.tex`: Section 6 (Theorem 6.1, `II.tex:336-355`).
 
 ## Formalization Notes
 
 - `II.tex:345` writes `k_i \in \{1, \ldots, \ell_i - 1\}`, omitting `k_i = 0` (which occurs with
   positive probability whenever the surviving sibling has the minimal marker, as in `Figure 3` /
   `geiger.tikz` and `Lemma 6.2` `k < \ell`). `measure_bhGeiger_lineage_eq` proves
-  `\eqref{fullformula2}` for all `k i < ℓ i`, and `measure_bhGeiger_lineage_eq_of_one_le`
+  Equation (6.1) for all `k i < ℓ i`, and `measure_bhGeiger_lineage_eq_of_one_le`
   specializes to `1 ≤ k i ∧ k i ≤ ℓ i - 1`.
 - `II.tex:348` writes `\tau_{j+1} \ge T`; we use the strict renewal slice `bhRenewalSlice T j`
   (`\tau_j \le T < \tau_{j+1}`) matching `B_u \le T < D_u`.
@@ -654,20 +653,42 @@ private lemma measure_bhGeiger_rootStep (ν : Measure ℕ) (μ : Measure ℝ≥0
           · rw [hcons', bhLineageOffspringLen_cons_eq_iff'] at hoff; exact hoff.2
           · ext i; have hi := (congrFun hsib_all i.succ).symm; simpa [hL0, k', c₀] using hi
         rw [← bhEraseRootMarker_preimage_bhGeigerEvent] at hsub_ev
-        refine ⟨⟨⟨⟨hL0, ht⟩, hsum⟩, ?_⟩, c₀, rfl, hsub_ev⟩
-        have hk0_l := (congrFun hsib_all 0).symm; rw [hL0] at hk0_l; exact hk0_l
+        refine ⟨⟨⟨⟨hL0, ht⟩, hsum⟩, ?_⟩, c₀, ?_, hsub_ev⟩
+        · have hk0_l := (congrFun hsib_all 0).symm
+          rw [hL0] at hk0_l
+          have hk0_id : geigerLeftCount ℓ₀ geigerRootU (geigerRootN T)
+              (ω.1 [], fun c ↦ bhEraseRootMarker (bhUnifShift [c] ω), fun c ↦ ω.2 [c]) =
+              geigerLeftCount ℓ₀ (fun c ω' ↦ ω'.2 [c])
+                (bhRootChildPop (T - (ω.1 []).2)) ω :=
+            geigerLeftCount_congr (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+          exact hk0_id.trans hk0_l
+        · have hc0_id : geigerArgmin ℓ₀ geigerRootU (geigerRootN T)
+              (ω.1 [], fun c ↦ bhEraseRootMarker (bhUnifShift [c] ω), fun c ↦ ω.2 [c]) =
+              c₀ :=
+            geigerArgmin_congr (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+          exact hc0_id
       · rintro ⟨⟨⟨⟨hL0, ht⟩, hsum⟩, hk0_eq⟩, c₀, hc₀_eq, hsub⟩
         have hsub' : bhUnifShift [c₀] ω ∈ bhEraseRootMarker ⁻¹'
             bhGeigerEvent (T - (ω.1 []).2) j {x | geigerLineageCons j (ω.1 []).2 x ∈ A}
               (fun i ↦ ℓ i.succ) (fun i ↦ k i.succ) := hsub
         rw [bhEraseRootMarker_preimage_bhGeigerEvent] at hsub'
         rcases hsub' with ⟨hpos_sub, hlen_sub, htimes_sub, hoff_sub, hsib_sub⟩
+        have hc₀_id : geigerArgmin (ℓ 0) (fun c ω' ↦ ω'.2 [c])
+              (bhRootChildPop (T - (ω.1 []).2)) ω =
+            geigerArgmin (ℓ 0) geigerRootU (geigerRootN T)
+              (ω.1 [], fun c ↦ bhEraseRootMarker (bhUnifShift [c] ω), fun c ↦ ω.2 [c]) :=
+          geigerArgmin_congr (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
         have hc₀' : geigerArgmin (ℓ 0) (fun c ω' ↦ ω'.2 [c])
             (bhRootChildPop (T - (ω.1 []).2)) ω = c₀ :=
-          (geigerArgmin_congr (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)).trans hc₀_eq
+          hc₀_id.trans hc₀_eq
+        have hk0_id : geigerLeftCount (ℓ 0) (fun c ω' ↦ ω'.2 [c])
+              (bhRootChildPop (T - (ω.1 []).2)) ω =
+            geigerLeftCount (ℓ 0) geigerRootU (geigerRootN T)
+              (ω.1 [], fun c ↦ bhEraseRootMarker (bhUnifShift [c] ω), fun c ↦ ω.2 [c]) :=
+          geigerLeftCount_congr (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
         have hk0' : geigerLeftCount (ℓ 0) (fun c ω' ↦ ω'.2 [c])
             (bhRootChildPop (T - (ω.1 []).2)) ω = k₀ :=
-          (geigerLeftCount_congr (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)).trans hk0_eq
+          hk0_id.trans hk0_eq
         have hpop : 0 < ∑ c ∈ Finset.range ℓ₀, bhPopSize (bhShift [c] ω.1) (T - (ω.1 []).2) := by
           refine lt_of_lt_of_le hpos_sub
             (Finset.single_le_sum (f := fun c ↦ bhPopSize (bhShift [c] ω.1) (T - (ω.1 []).2))
@@ -847,8 +868,8 @@ private lemma measure_bhGeiger_rootStep (ν : Measure ℕ) (μ : Measure ℝ≥0
   rw [lintegral_congr hinner_k, lintegral_indicator (measurableSet_singleton ℓ₀),
     setLIntegral_const, mul_comm]
 
-/-- **Geiger's leftmost surviving ancestral lineage law** (`\label{th:2-general}`,
-`\eqref{fullformula2}`, `II.tex:344-352`). -/
+/-- **Geiger's leftmost surviving ancestral lineage law** (Theorem 6.1,
+Equation (6.1), `II.tex:344-352`). -/
 theorem measure_bhGeiger_lineage_eq (ν : Measure ℕ) (μ : Measure ℝ≥0)
     [IsProbabilityMeasure ν] [IsProbabilityMeasure μ] (T : ℝ≥0)
     (hfin : ∀ᵐ ω₁ ∂bhTreeMeasure ν μ, bhBornCount ω₁ T < ⊤) (j : ℕ)
@@ -1063,7 +1084,7 @@ theorem measure_bhGeiger_lineage_eq_of_offspringMean (ν : Measure ℕ) (μ : Me
     ((ae_forall_bhBornCount_lt_top ν μ h0).mono fun _ h ↦ h T) j hA ℓ k hk
 
 /-- Specialization of `Papers.arxiv_2309_05998.measure_bhGeiger_lineage_eq` to
-`1 ≤ k i ∧ k i ≤ ℓ i - 1` (`II.tex:345`, `\eqref{fullformula2}`). -/
+`1 ≤ k i ∧ k i ≤ ℓ i - 1` (`II.tex:345`, Equation (6.1)). -/
 theorem measure_bhGeiger_lineage_eq_of_one_le (ν : Measure ℕ) (μ : Measure ℝ≥0)
     [IsProbabilityMeasure ν] [IsProbabilityMeasure μ] (T : ℝ≥0)
     (hfin : ∀ᵐ ω₁ ∂bhTreeMeasure ν μ, bhBornCount ω₁ T < ⊤) (j : ℕ)

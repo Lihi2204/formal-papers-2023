@@ -27,33 +27,33 @@ corresponding printed statement and strictly refutes the printed inequality.
 ## Main declarations
 
 * `Papers.«arxiv-2307.11135».counterexample_lemma_in_prod`: refutes the printed inner-product
-  bound `\label{in-prod}` (`MOHD-1.tex:228-233`), which omits a `‖η‖ ^ 2` factor on `‖⟪ξ, ζ⟫‖`.
-* `Papers.«arxiv-2307.11135».counterexample_thmA1_transposed_order`: refutes `\label{thmA1}`
+  bound in Lemma 2.1 (`MOHD-1.tex:228-233`), which omits a `‖η‖ ^ 2` factor on `‖⟪ξ, ζ⟫‖`.
+* `Papers.«arxiv-2307.11135».counterexample_thmA1_transposed_order`: refutes Theorem 2.2
   (`MOHD-1.tex:235-242`), where `C ∘L D† ∘L A† ∘L B` appears in place of `D ∘L C† ∘L A† ∘L B`.
-* `Papers.«arxiv-2307.11135».counterexample_thm_Prof1_nonzero_at_zero`: refutes `\label{Prof1}`
+* `Papers.«arxiv-2307.11135».counterexample_thm_Prof1_nonzero_at_zero`: refutes Theorem 2.12
   (`MOHD-1.tex:378-388`) when `ψ 0 ≠ 0`.
-* `Papers.«arxiv-2307.11135».counterexample_cor_Prof1_nonzero_at_zero`: refutes `\label{S1}`
+* `Papers.«arxiv-2307.11135».counterexample_cor_Prof1_nonzero_at_zero`: refutes Corollary 2.13
   (`MOHD-1.tex:417-427`) when `ψ 0 ≠ 0`.
 * `Papers.«arxiv-2307.11135».counterexample_thm_Boshra22_outer_sandwich`: refutes the printed
-  outer-sandwich hypothesis of `\label{Boshra22}` (`MOHD-1.tex:457-465`) even for `ψ = id`.
+  outer-sandwich hypothesis of Theorem 2.16 (`MOHD-1.tex:457-465`) even for `ψ = id`.
 * `Papers.«arxiv-2307.11135».counterexample_thm_Boshra22_nonzero_at_zero`: refutes the
-  separated form of `\label{Boshra22}` (`MOHD-1.tex:457-465`) when `ψ 0 ≠ 0`.
+  separated form of Theorem 2.16 (`MOHD-1.tex:457-465`) when `ψ 0 ≠ 0`.
 * `Papers.«arxiv-2307.11135».counterexample_cor_Boshra33_swapped_arithMean`: refutes
-  `\label{Boshra33}` (`MOHD-1.tex:453-456, 468-474`) under the paper's `ν • T + (1 - ν) • S`
+  Corollary 2.17 (`MOHD-1.tex:453-456, 468-474`) under the paper's `ν • T + (1 - ν) • S`
   convention.
 * `Papers.«arxiv-2307.11135».counterexample_cor_Boshra33_swapped_ratios`: refutes both the
-  lower-bound `M / m` ratio and the upper-bound `M' / m'` ratio in `\label{Boshra33}`
+  lower-bound `M / m` ratio and the upper-bound `M' / m'` ratio in Corollary 2.17
   (`MOHD-1.tex:472-473`) at the symmetric weight `ν = 1 / 2`.
-* `Papers.«arxiv-2307.11135».counterexample_cor_maka3_unbound_S`: refutes `\label{maka3}`
+* `Papers.«arxiv-2307.11135».counterexample_cor_maka3_unbound_S`: refutes Corollary 2.21
   (`MOHD-1.tex:578-585`) via the unbound operator parameter `S`.
-* `Papers.«arxiv-2307.11135».counterexample_thm_supqad_opNorm`: refutes `\label{supqad}`
+* `Papers.«arxiv-2307.11135».counterexample_thm_supqad_opNorm`: refutes Theorem 2.22
   (`MOHD-1.tex:607-612`), where the unit-vector argument was dropped inside the infimum norm.
 * `Papers.«arxiv-2307.11135».counterexample_cor_supqad_rpow_opNorm`: refutes both printed
-  power-law formulas in the corollary to `\label{supqad}` (`MOHD-1.tex:635-640`).
+  power-law formulas in Corollary 2.23 (`MOHD-1.tex:635-640`).
 * `Papers.«arxiv-2307.11135».counterexample_thm_3_8_half_prefactor`: refutes the `1 / (2 * m)`
-  prefactor of `MOHD-1.tex:736-744`.
+  prefactor of Theorem 3.8 (`MOHD-1.tex:736-744`).
 * `Papers.«arxiv-2307.11135».counterexample_thm_N1_missing_n_and_sq`: refutes both the missing
-  `n` prefactor and the missing modulus square in `\label{N1}` (`MOHD-1.tex:766-776`).
+  `n` prefactor and the missing modulus square in Theorem 3.9 (`MOHD-1.tex:766-776`).
 -/
 
 public section

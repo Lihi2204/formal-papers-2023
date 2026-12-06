@@ -16,10 +16,11 @@ public import Mathlib.MeasureTheory.Measure.Prod
 public import Mathlib.Probability.Moments.Variance
 public import Papers.arxiv_2303_01631.MotionPrimitives
 public import Papers.arxiv_2303_01631.RiskContour
-public import Papers.arxiv_2303_01631.RiskBounds
 public import Papers.arxiv_2303_01631.TubeVerification
 public import Papers.arxiv_2303_01631.TubeConstruction
 public import Papers.arxiv_2303_01631.OnlinePlanning
+
+import Papers.arxiv_2303_01631.RiskBounds
 
 /-!
 # End-to-End Offline-to-Online Pipeline Composition for Algorithm 1
@@ -32,22 +33,22 @@ closed-loop safety guarantees for Algorithm 1 of Han, Jasour, and Williams (`arX
 
 ## Main declarations
 
-- `Papers.«arxiv-2303.01631».algorithm1_offlineToOnline_soundness_of_valid`: full `N`-cycle
+- `Papers.arxiv_2303_01631.algorithm1_offlineToOnline_soundness_of_valid`: full `N`-cycle
   `K`-obstacle collision probability bound `≤ Δ` from horizon-wide validated tubes
   `IsTubeContainmentValid` and online minimum-cost SOS primitive selection.
-- `Papers.«arxiv-2303.01631».algorithm1_offlineToOnline_soundness`: end-to-end composition from
+- `Papers.arxiv_2303_01631.algorithm1_offlineToOnline_soundness`: end-to-end composition from
   analytical Cantelli moment inequalities (`isTubeContainmentValid_of_cantelli_sq_le`) through
   online SOS primitive selection.
-- `Papers.«arxiv-2303.01631».algorithm1_offlineDiscToOnline_soundness`: specialization to 2D
+- `Papers.arxiv_2303_01631.algorithm1_offlineDiscToOnline_soundness`: specialization to 2D
   isotropic disc tubes constructed via closed-form 2nd/4th positional error moments under total risk
   budget `(M : ℝ) * (K : ℝ) * Δ_o + (M : ℝ) * Δ_tube ≤ Δ`.
-- `Papers.«arxiv-2303.01631».algorithm1_offlineDiscToOnline_soundness_of_div`: per-obstacle
+- `Papers.arxiv_2303_01631.algorithm1_offlineDiscToOnline_soundness_of_div`: per-obstacle
   threshold `Δ_o / K` variant under `(M : ℝ) * Δ_o + (M : ℝ) * Δ_tube ≤ Δ`.
 
 ## Source correspondence
 
-In `arXiv:2303.01631v2`, Section 3.6 (`sec/method/method_6_summary.tex`, Algorithm 1 `\label{algo}`
-and `\eqref{eq:risk_allocation}`):
+In `arXiv:2303.01631v2`, Section 3.6 (`sec/method/method_6_summary.tex`, Algorithm 1, lines 58--72,
+and Eq. (24), line 38):
 - Offline tube verification + online SOS primitive selection across `N ≤ M` cycles:
   `algorithm1_offlineToOnline_soundness_of_valid`, `algorithm1_offlineToOnline_soundness`,
   `algorithm1_offlineDiscToOnline_soundness`, `algorithm1_offlineDiscToOnline_soundness_of_div`.
@@ -58,7 +59,7 @@ The multi-cycle `N` and multi-obstacle `K` scaling factors from `RiskBounds.lean
 `RiskContour.lean` are explicitly enforced in `hAlloc` and `Δ_o / K`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2303_01631
 

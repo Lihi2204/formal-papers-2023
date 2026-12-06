@@ -26,7 +26,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 Formalization of the unconditional $0$-hop shadow-Q spatial correlation decay theorem (via
 finite maximal coupling and hybrid coordinate oscillation, yielding Lemma 3.5 for $\kappa = 0$)
 and the explicit $3$-agent $\kappa = 1$ decoupled-transition counterexample refuting Lemma 3.5
-for $\kappa \ge 1$ under Assumptions 3.1 and 3.2 alone, for
+for $\kappa \ge 1$ under Assumptions 3.2 and 3.3 alone, for
 Donghao Ying, Yunkai Zhang, Yuhao Ding, Alec Koppel, and Javad Lavaei, *Scalable Primal-Dual
 Actor-Critic Method for Safe Multi-Agent RL with General Utilities* (`arXiv:2305.17568v1`).
 
@@ -41,20 +41,20 @@ Actor-Critic Method for Safe Multi-Agent RL with General Utilities* (`arXiv:2305
   policy-gradient truncation error bound without an external decay hypothesis.
 * `Papers.arxiv_2305_17568.lemma_truncated_grad_kappa_one_erratum_counterexample`: explicit
   $3$-agent binary CMDP on `lineGraph 3` with decoupled transitions (`M_{ij} = 0` for `i ≠ j`)
-  satisfying Assumptions 3.1 and 3.2 for $\kappa = 1$ while violating the claimed Lemma 3.5
+  satisfying Assumptions 3.2 and 3.3 for $\kappa = 1$ while violating the claimed Lemma 3.5
   bound at $\theta = 0$.
 
 ## Source correspondence
 
 Corresponds to `arXiv:2305.17568v1`:
-- Section 3.2 and Appendix B.2
+- Section 3.2 and Appendix E.2
   (`app/appendix2.tex` lines 291-301): the $\kappa = 0$ case holds unconditionally under
-  Assumptions 3.1 and 3.2.
+  Assumptions 3.2 and 3.3.
 
 ## Formalization Notes
 
 - In `file/3_algorithm.tex` and `app/appendix2.tex` (lines
-  291-301), Lemma 3.5 claims that Assumptions 3.1 and 3.2 alone imply exponential decay of
+  291-301), Lemma 3.5 claims that Assumptions 3.2 and 3.3 alone imply exponential decay of
   shadow Q-functions and the truncation bound for all $\kappa \ge 0$.
   `lemma_truncated_grad_kappa_one_erratum_counterexample` refutes this claim for $\kappa = 1$
   on `lineGraph 3` with decoupled transitions ($M_{ij} = 0$ for $i \ne j$).
@@ -1270,7 +1270,7 @@ private lemma ce_action_diff_le_of_two_eq_one (s : CEState) (hs2 : s 2 = 1) :
     norm_num
 
 /-- Explicit $3$-agent $\kappa = 1$ decoupled-transition counterexample refuting Lemma 3.5 under
-Assumptions 3.1 and 3.2
+Assumptions 3.2 and 3.3
 alone: even when $M_{ij} = 0$ for all $i \ne j$, a $1$-hop policy couples agents across distance
 $2$, violating the claimed $\mathcal{O}(e^{-\omega \kappa})$ bound at $\kappa = 1$. -/
 theorem lemma_truncated_grad_kappa_one_erratum_counterexample :

@@ -1,15 +1,5 @@
 module
 
-/- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Hui Ouyang, "Alternating Subgradient
-   Methods for Convex-Concave Saddle-Point Problems", arXiv:2305.15653,
-   https://arxiv.org/abs/2305.15653. Original paper copyright (c) 2023 the author(s), licensed
-   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-   statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
--/
-
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Hui Ouyang,
@@ -24,8 +14,8 @@ endorsement by the original author is implied. See README.md.
 
 public import PaperLib.Optimization.Minimax.SaddleSubdiff
 public import Papers.arxiv_2305_15653.AlternatingSubgradient
-public import Papers.arxiv_2305_15653.Preliminaries
 
+import Papers.arxiv_2305_15653.Preliminaries
 import Mathlib.Analysis.RCLike.Basic
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.LinearAlgebra.Matrix.PosDef
@@ -43,11 +33,11 @@ Subgradient Methods for Convex-Concave Saddle-Point Problems*
    (`ccspp_subgradient.tex:1198-1215`): `t_k = 1 / (K + 1 - k)` for `1 ≤ k ≤ K` (extended by
    `t_0 = 1 / (K + 1)` and `t_k = 1 / k` for `k > K`) satisfies `t_i ≥ 0`, `t_0 > 0`,
    `∑_{j=0}^∞ t_j = ∞`, and `∑_{j=0}^∞ t_j^2 < ∞`.
-2. **Matrix game saddle-point problem** (`\label{subsection:matrixgame}`,
+2. **Matrix game saddle-point problem** (Subsection 4.4,
    `ccspp_subgradient.tex:1455-1485`): bilinear payoff kernel `f(x, y) = xᵀ C y` on convex sets
    `X × Y`, and exact saddle-point verification `(x*, y*) = ((2/3, 1/3), (1/3, 2/3))` with saddle
    value `5 / 3` for the `2 × 2` payoff matrix `C = [[1, 2], [3, 1]]` over probability simplices.
-3. **Robust Markowitz portfolio construction problem** (`\label{subsection:rmpcp}`,
+3. **Robust Markowitz portfolio construction problem** (Subsection 4.5,
    `ccspp_subgradient.tex:1519-1556`): box-perturbed return set `𝓜`, positive-semidefinite
    box-perturbed covariance set `𝓢`, convexity of `𝓜` and `𝓢`, and convexity-concavity of
    `f((μ, Σ), w) = μᵀ w - γ wᵀ Σ w` on `(𝓜 × 𝓢) × 𝓦` for `γ > 0`.
@@ -92,10 +82,19 @@ Anchored to `ccspp_subgradient.tex` (`arXiv:2305.15653v1`):
 
 ## Formalization Notes
 
-None in the sections covered by this module.
+- **Incomplete specification of the Section 4 step-size schedule** (`arXiv:2305.15653v1`,
+  `ccspp_subgradient.tex`, lines 1198–1215): Section 4 defines `t_k = 1 / (K + 1 - k)` only for
+  `1 ≤ k ≤ K` while asserting infinite-series properties over `ℕ` (`t_0 > 0`, `t_i ≥ 0` for
+  `i ≥ 1`, `∑_{j=0}^∞ t_j = ∞`, and `∑_{j=0}^∞ t_j^2 < ∞`). `descendingPrefixStepSize` agrees
+  with `1 / (K + 1 - k)` on `1 ≤ k ≤ K` and extends the sequence canonically to `ℕ` via
+  `t_0 = 1 / (K + 1)` and `t_k = 1 / k` for `k > K`.
+- **Dimension-swap typo in Subsection 4.4** (`arXiv:2305.15653v1`, `ccspp_subgradient.tex`,
+  lines 1459–1469): Subsection 4.4 writes `C ∈ ℝ^{m×n}`, `X ⊆ ℝ^n`, `Y ⊆ ℝ^m`, and
+  `f(x, y) = xᵀ C y`, which is ill-typed when `m ≠ n`. `matrixGameKernel` assigns `x ∈ ℝ^m` and
+  `y ∈ ℝ^n` so `xᵀ C y` is well-typed.
 -/
 
-@[expose] public section
+public section
 
 open Set BigOperators Filter Optimization
 open scoped InnerProductSpace Matrix Topology
@@ -106,8 +105,10 @@ namespace Papers.arxiv_2305_15653
 
 section DescendingPrefixStepSize
 
-/-- Descending-prefix step-size sequence (`ccspp_subgradient.tex:1198-1215`):
-`t_0 = 1 / (K + 1)`, `t_k = 1 / (K + 1 - k)` for `1 ≤ k ≤ K`, and `t_k = 1 / k` for `k > K`. -/
+/-- Descending-prefix step-size sequence (`ccspp_subgradient.tex:1198-1215`, extending the
+finite-horizon formula `t_k = 1 / (K + 1 - k)` for `1 ≤ k ≤ K` to `ℕ` via `t_0 = 1 / (K + 1)`
+and `t_k = 1 / k` for `k > K`). -/
+@[nolint defsWithUnderscore]
 noncomputable def descendingPrefixStepSize (K k : ℕ) : ℝ :=
   if k = 0 then 1 / ((K : ℝ) + 1)
   else if k ≤ K then 1 / ((K + 1 - k : ℕ) : ℝ)
@@ -118,7 +119,7 @@ theorem descendingPrefixStepSize_def (K k : ℕ) :
     descendingPrefixStepSize K k =
       if k = 0 then 1 / ((K : ℝ) + 1)
       else if k ≤ K then 1 / ((K + 1 - k : ℕ) : ℝ)
-      else 1 / (k : ℝ) := rfl
+      else 1 / (k : ℝ) := by rfl
 
 /-- On `1 ≤ k ≤ K`, `descendingPrefixStepSize K k = 1 / ((K + 1 - k : ℕ) : ℝ)`. -/
 theorem descendingPrefixStepSize_eq_of_mem_Icc {K k : ℕ} (hk1 : 1 ≤ k) (hkK : k ≤ K) :
@@ -256,18 +257,21 @@ end DescendingPrefixStepSize
 
 section MatrixGame
 
-/-- Bilinear matrix-game payoff kernel `matrixGameKernel C x y = x ⬝ᵥ (C *ᵥ y)`. -/
+/-- Bilinear matrix-game payoff kernel `matrixGameKernel C x y = x ⬝ᵥ (C *ᵥ y)`
+(`ccspp_subgradient.tex:1459-1469`, with domain dimensions repaired to `x ∈ ℝ^m`, `y ∈ ℝ^n` so
+`xᵀ C y` is well-typed for `C ∈ ℝ^{m×n}`). -/
+@[nolint defsWithUnderscore]
 def matrixGameKernel {m n : ℕ} (C : Matrix (Fin m) (Fin n) ℝ)
     (x : EuclideanSpace ℝ (Fin m)) (y : EuclideanSpace ℝ (Fin n)) : ℝ :=
   x.ofLp ⬝ᵥ (C *ᵥ y.ofLp)
 
 /-- Definitional unfolding of `matrixGameKernel`. -/
 theorem matrixGameKernel_def {m n : ℕ} (C : Matrix (Fin m) (Fin n) ℝ) :
-    matrixGameKernel C = fun x y ↦ x.ofLp ⬝ᵥ (C *ᵥ y.ofLp) := rfl
+    matrixGameKernel C = fun x y ↦ x.ofLp ⬝ᵥ (C *ᵥ y.ofLp) := by rfl
 
 @[simp, grind =] theorem matrixGameKernel_apply {m n : ℕ} (C : Matrix (Fin m) (Fin n) ℝ)
     (x : EuclideanSpace ℝ (Fin m)) (y : EuclideanSpace ℝ (Fin n)) :
-    matrixGameKernel C x y = x.ofLp ⬝ᵥ (C *ᵥ y.ofLp) := rfl
+    matrixGameKernel C x y = x.ofLp ⬝ᵥ (C *ᵥ y.ofLp) := by rfl
 
 /-- For any convex `X` and `y`, `x ↦ matrixGameKernel C x y` is convex on `X`. -/
 theorem convexOn_matrixGameKernel_left {m n : ℕ} (C : Matrix (Fin m) (Fin n) ℝ)
@@ -290,16 +294,18 @@ theorem concaveOn_matrixGameKernel_right {m n : ℕ} (C : Matrix (Fin m) (Fin n)
   rw [hb']
 
 /-- Standard 2-dimensional probability simplex `{x ∈ ℝ^2 | 0 ≤ x 0 ∧ 0 ≤ x 1 ∧ x 0 + x 1 = 1}`. -/
+@[nolint defsWithUnderscore]
 def probSimplex2 : Set (EuclideanSpace ℝ (Fin 2)) :=
   {x | (∀ i : Fin 2, 0 ≤ x i) ∧ ∑ i : Fin 2, x i = 1}
 
 /-- Definitional unfolding of `probSimplex2`. -/
 theorem probSimplex2_def :
-    probSimplex2 = {x : EuclideanSpace ℝ (Fin 2) | (∀ i : Fin 2, 0 ≤ x i) ∧ ∑ i : Fin 2, x i = 1} :=
+    probSimplex2 =
+      {x : EuclideanSpace ℝ (Fin 2) | (∀ i : Fin 2, 0 ≤ x i) ∧ ∑ i : Fin 2, x i = 1} := by
   rfl
 
-@[simp, grind =] theorem mem_probSimplex2_iff {x : EuclideanSpace ℝ (Fin 2)} :
-    x ∈ probSimplex2 ↔ (∀ i : Fin 2, 0 ≤ x i) ∧ ∑ i : Fin 2, x i = 1 := Iff.rfl
+@[grind =] theorem mem_probSimplex2_iff {x : EuclideanSpace ℝ (Fin 2)} :
+    x ∈ probSimplex2 ↔ (∀ i : Fin 2, 0 ≤ x i) ∧ ∑ i : Fin 2, x i = 1 := by exact Iff.rfl
 
 /-- Convexity of `probSimplex2`. -/
 theorem convex_probSimplex2 : Convex ℝ probSimplex2 := by
@@ -313,6 +319,7 @@ theorem convex_probSimplex2 : Convex ℝ probSimplex2 := by
     _ = 1 := by linarith
 
 /-- `2 × 2` payoff matrix `C = [[1, 2], [3, 1]]` from Subsection 4.4. -/
+@[nolint defsWithUnderscore]
 def twoByTwoGameMatrix : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦ match i, j with
     | 0, 0 => 1
@@ -320,10 +327,18 @@ def twoByTwoGameMatrix : Matrix (Fin 2) (Fin 2) ℝ :=
     | 1, 0 => 3
     | 1, 1 => 1
 
+/-- Definitional unfolding of `twoByTwoGameMatrix`. -/
+theorem twoByTwoGameMatrix_def :
+    twoByTwoGameMatrix = Matrix.of (fun i j : Fin 2 ↦ match i, j with
+      | 0, 0 => (1 : ℝ)
+      | 0, 1 => 2
+      | 1, 0 => 3
+      | 1, 1 => 1) := by rfl
+
 private lemma twoByTwoGameMatrix_kernel_eq (x y : EuclideanSpace ℝ (Fin 2)) :
     matrixGameKernel twoByTwoGameMatrix x y =
       x 0 * (y 0 + 2 * y 1) + x 1 * (3 * y 0 + y 1) := by
-  rw [twoByTwoGameMatrix]
+  rw [twoByTwoGameMatrix_def]
   simp only [matrixGameKernel_apply, dotProduct, Matrix.mulVec, Fin.sum_univ_two, Matrix.of_apply]
   ring
 
@@ -371,17 +386,19 @@ end MatrixGame
 section RobustMarkowitz
 
 /-- Mean return uncertainty box `𝓜 = {μBar + δ | ∀ i, |δ i| ≤ rho i}`. -/
+@[nolint defsWithUnderscore]
 def markowitzMeanUncertaintySet {n : ℕ} (muBar rho : EuclideanSpace ℝ (Fin n)) :
     Set (EuclideanSpace ℝ (Fin n)) :=
   {mu | ∀ i : Fin n, |mu i - muBar i| ≤ rho i}
 
 /-- Definitional unfolding of `markowitzMeanUncertaintySet`. -/
 theorem markowitzMeanUncertaintySet_def {n : ℕ} (muBar rho : EuclideanSpace ℝ (Fin n)) :
-    markowitzMeanUncertaintySet muBar rho = {mu | ∀ i : Fin n, |mu i - muBar i| ≤ rho i} := rfl
+    markowitzMeanUncertaintySet muBar rho = {mu | ∀ i : Fin n, |mu i - muBar i| ≤ rho i} := by rfl
 
-@[simp, grind =] theorem mem_markowitzMeanUncertaintySet_iff {n : ℕ}
+@[grind =] theorem mem_markowitzMeanUncertaintySet_iff {n : ℕ}
     {muBar rho mu : EuclideanSpace ℝ (Fin n)} :
-    mu ∈ markowitzMeanUncertaintySet muBar rho ↔ ∀ i : Fin n, |mu i - muBar i| ≤ rho i := Iff.rfl
+    mu ∈ markowitzMeanUncertaintySet muBar rho ↔ ∀ i : Fin n, |mu i - muBar i| ≤ rho i := by
+  exact Iff.rfl
 
 /-- Convexity of `markowitzMeanUncertaintySet muBar rho`. -/
 theorem convex_markowitzMeanUncertaintySet {n : ℕ} (muBar rho : EuclideanSpace ℝ (Fin n)) :
@@ -402,6 +419,7 @@ theorem convex_markowitzMeanUncertaintySet {n : ℕ} (muBar rho : EuclideanSpace
 
 /-- Covariance matrix uncertainty set
 `𝓢 = {Σ | Σ.PosSemidef ∧ ∀ i j, |Σ i j - sigmaBar i j| ≤ eta * √(sigmaBar i i * sigmaBar j j)}`. -/
+@[nolint defsWithUnderscore]
 def markowitzCovUncertaintySet {n : ℕ} (sigmaBar : Matrix (Fin n) (Fin n) ℝ) (eta : ℝ) :
     Set (Matrix (Fin n) (Fin n) ℝ) :=
   {sigma | sigma.PosSemidef ∧
@@ -412,15 +430,16 @@ theorem markowitzCovUncertaintySet_def {n : ℕ} (sigmaBar : Matrix (Fin n) (Fin
     markowitzCovUncertaintySet sigmaBar eta =
       {sigma | sigma.PosSemidef ∧
         ∀ i j : Fin n,
-          |sigma i j - sigmaBar i j| ≤ eta * Real.sqrt (sigmaBar i i * sigmaBar j j)} :=
+          |sigma i j - sigmaBar i j| ≤ eta * Real.sqrt (sigmaBar i i * sigmaBar j j)} := by
   rfl
 
-@[simp, grind =] theorem mem_markowitzCovUncertaintySet_iff {n : ℕ}
+@[grind =] theorem mem_markowitzCovUncertaintySet_iff {n : ℕ}
     {sigmaBar sigma : Matrix (Fin n) (Fin n) ℝ} {eta : ℝ} :
     sigma ∈ markowitzCovUncertaintySet sigmaBar eta ↔
       sigma.PosSemidef ∧
-        ∀ i j : Fin n, |sigma i j - sigmaBar i j| ≤ eta * Real.sqrt (sigmaBar i i * sigmaBar j j) :=
-  Iff.rfl
+        ∀ i j : Fin n,
+          |sigma i j - sigmaBar i j| ≤ eta * Real.sqrt (sigmaBar i i * sigmaBar j j) := by
+  exact Iff.rfl
 
 /-- Convexity of `markowitzCovUncertaintySet sigmaBar eta`. -/
 theorem convex_markowitzCovUncertaintySet {n : ℕ} (sigmaBar : Matrix (Fin n) (Fin n) ℝ)
@@ -474,6 +493,7 @@ theorem convex_markowitzCovUncertaintySet {n : ℕ} (sigmaBar : Matrix (Fin n) (
       _ = eta * Real.sqrt (sigmaBar i i * sigmaBar j j) := by rw [← add_mul, hab, one_mul]
 
 /-- Robust Markowitz saddle kernel `f((μ, Σ), w) = μ ⬝ᵥ w - gamma * (w ⬝ᵥ (Σ *ᵥ w))`. -/
+@[nolint defsWithUnderscore]
 def robustMarkowitzKernel {n : ℕ} (gamma : ℝ)
     (muSigma : EuclideanSpace ℝ (Fin n) × Matrix (Fin n) (Fin n) ℝ)
     (w : EuclideanSpace ℝ (Fin n)) : ℝ :=
@@ -482,13 +502,13 @@ def robustMarkowitzKernel {n : ℕ} (gamma : ℝ)
 /-- Definitional unfolding of `robustMarkowitzKernel`. -/
 theorem robustMarkowitzKernel_def {n : ℕ} (gamma : ℝ) :
     robustMarkowitzKernel (n := n) gamma =
-      fun muSigma w ↦ muSigma.1.ofLp ⬝ᵥ w.ofLp - gamma * (w.ofLp ⬝ᵥ (muSigma.2 *ᵥ w.ofLp)) := rfl
+      fun muSigma w ↦ muSigma.1.ofLp ⬝ᵥ w.ofLp - gamma * (w.ofLp ⬝ᵥ (muSigma.2 *ᵥ w.ofLp)) := by rfl
 
 @[simp, grind =] theorem robustMarkowitzKernel_apply {n : ℕ} (gamma : ℝ)
     (muSigma : EuclideanSpace ℝ (Fin n) × Matrix (Fin n) (Fin n) ℝ)
     (w : EuclideanSpace ℝ (Fin n)) :
     robustMarkowitzKernel gamma muSigma w =
-      muSigma.1.ofLp ⬝ᵥ w.ofLp - gamma * (w.ofLp ⬝ᵥ (muSigma.2 *ᵥ w.ofLp)) := rfl
+      muSigma.1.ofLp ⬝ᵥ w.ofLp - gamma * (w.ofLp ⬝ᵥ (muSigma.2 *ᵥ w.ofLp)) := by rfl
 
 /-- For fixed `w`, `(μ, Σ) ↦ robustMarkowitzKernel gamma (μ, Σ) w` is convex on `𝓜 ×ˢ 𝓢`. -/
 theorem convexOn_robustMarkowitzKernel_left {n : ℕ} (gamma : ℝ)

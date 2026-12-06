@@ -1300,7 +1300,7 @@ theorem integrableOn_Ioi_zero_termwiseIntegrand {n : ℕ} {u rhoHat : ℝ}
       (MeasureTheory.integrableOn_singleton (hx := by simp))).union
       (integrableOn_Ioi_split_termwiseIntegrand hu h3nu hrho X hre)
 
-/-- **Combined improper integral bound for `E_1`** (Eq. (32) / `\label{TermwiseError}`):
+/-- **Combined improper integral bound for `E_1`** (Section 3.3, Eq. (35)):
 `(4 / π) * ∫ t in Set.Ioi 0, e_{n, X, Λ}(t) ≤
   c_{n, X, Λ} * (4 * √2 / π + ‖Λ‖_F ^ 3 * ∑ j, (‖λ_j‖ ^ 2 * |Re λ_j|)⁻¹)`. -/
 theorem two_div_pi_mul_integral_Ioi_termwiseBound_le {n : ℕ} {u rhoHat : ℝ}

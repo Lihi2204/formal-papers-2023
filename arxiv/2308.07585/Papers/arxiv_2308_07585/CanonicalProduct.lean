@@ -5,6 +5,15 @@ Authors: The Formal Papers contributors
 -/
 module
 
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Sergii Favorov, "Generalized Fourier
+   quasicrystals and almost periodic sets", arXiv:2308.07585v1,
+   https://arxiv.org/abs/2308.07585. Public domain dedication under CC0 1.0
+   (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
+   https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
+   Lean 4; no endorsement by the original authors is implied. See README.md.
+-/
+
 public import Mathlib.Analysis.Analytic.Order
 public import Papers.arxiv_2308_07585.Structure
 
@@ -25,7 +34,7 @@ $$f(z) = \left(1 - \frac{z}{a_0}\right)\prod_{n \ge 1} \left(1 - \frac{z}{a_n}\r
   \left(1 - \frac{z}{a_{-n}}\right)$$
 associated to a monotone Krein–Levin almost periodic multiset `A = {a_n}_{n ∈ ℤ} ⊂ ℝ` (`0 ∉ A`)
 from Section 3 (Equations (9), (10), (11)) of S. Yu. Favorov,
-*"Generalized Fourier quasicrystals and almost periodic sets"* (`arXiv:2308.07585`):
+*"Generalized Fourier quasicrystals and almost periodic sets"* (`arXiv:2308.07585v1`):
 
 1. **Pointwise multipliability (`multipliable_canonicalProductTerm`)**:
    using `a_n = n / d + φ(n)` (`theorem1_bounded_perturbation`), the paired factors satisfy
@@ -57,8 +66,9 @@ from Section 3 (Equations (9), (10), (11)) of S. Yu. Favorov,
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2308.07585`, Section 3, Equations (9), (10), (11)): entireness, exponential
-  type, zero-set multiplicities, and logarithmic derivative expansion of `f(z)`.
+* `main.tex` (`arXiv:2308.07585v1`, Section 3, Equations (9)–(11), `main.tex:345,369,373`):
+  entireness, exponential type, zero-set multiplicities, and logarithmic derivative expansion of
+  `f(z)`.
 -/
 
 open Filter MeasureTheory Metric Set

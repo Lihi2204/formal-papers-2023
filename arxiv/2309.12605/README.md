@@ -1,27 +1,27 @@
-# Privacy-Preserving Quantum Two-Party Geometric Intersection (`arXiv:2309.12605`)
+# Privacy-Preserving Quantum Two-Party Geometric Intersection (`arXiv:2309.12605v1`)
 
 Lean 4 (`v4.36.0`) formalization of Wen-Jie Liu, Yong Xu, James C. N. Yang, Wen-Bin Yu, and
-Lian-Hua Chi, *Privacy-Preserving Quantum Two-Party Geometric Intersection* (`arXiv:2309.12605`).
+Lian-Hua Chi, *Privacy-Preserving Quantum Two-Party Geometric Intersection* (`arXiv:2309.12605v1`).
 
 ## Source & Attribution
 
 - **Title**: *Privacy-Preserving Quantum Two-Party Geometric Intersection*
 - **Author(s)**: Wen-Jie Liu, Yong Xu, James C. N. Yang, Wen-Bin Yu, Lian-Hua Chi
 - **Copyright**: Copyright © 2023 Wen-Jie Liu, Yong Xu, James C. N. Yang, Wen-Bin Yu, Lian-Hua Chi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2309.12605 (`arXiv:2309.12605`); DOI: https://doi.org/10.32604/cmc.2019.03551
+- **Source**: https://arxiv.org/abs/2309.12605 (`arXiv:2309.12605v1`); DOI: https://doi.org/10.32604/cmc.2019.03551
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Summary
 
-This formalization covers all mathematical definitions, quantum state evolutions (Steps 1–4,
-Eqs. (1)–(4)), quantum-counting angle and Grover marked-probability identities, the Section 3.1
-worked example (Eqs. (5)–(9)), the Section 3.2.1 Holevo information bounds (Eqs. (10)–(14)), and
-the Section 3.3 / Table 1 communication-complexity analysis from the source paper
-(`arXiv:2309.12605`), proved under standard Lean axioms (`propext`, `Classical.choice`,
-`Quot.sound`) using canonical quantum-information and bitstring carriers from `Mathlib` and
-`CslibFrontier`.
+This formalization covers the mathematical definitions, quantum state evolutions (Steps 1–4,
+Eqs. (1)–(4)), direct Step 4 Grover iteration and Quantum Phase Estimation (QPE) quantum-counting
+circuit on `|ψ_AB'⟩`, the Section 3.1 worked example (Eqs. (5)–(9)), the Section 3.2.1 Holevo
+information bounds (Eqs. (10)–(14)), and the Section 3.3 / Table 1 communication-complexity
+analysis from the source paper (`arXiv:2309.12605v1`), proved under standard Lean axioms
+(`propext`, `Classical.choice`, `Quot.sound`) using canonical quantum-information, quantum-query,
+and bitstring carriers from `Mathlib`, `CslibFrontier`, and `PaperLib`.
 
 During formal verification, the two privacy guarantees claimed in Section 3.2 (Alice's privacy
 via Step 3 cheating detection in Section 3.2.1, and Bob's privacy in Section 3.2.2) were found
@@ -39,7 +39,7 @@ All standing protocol hypotheses (`M, N, R ≥ 2`, distinct nonzero grid serial 
 `r = ⌈log₂ R⌉`) are jointly inhabited by the non-degenerate intended-domain witness
 `Papers.arxiv_2309_12605.pqgi_standing_hypotheses_nonvacuous`.
 
-- **Section 3.2.1 Alice's Privacy — Bob's Cheating Detection** (`paper.md:59, 222`, `arXiv:2309.12605`):
+- **Section 3.2.1 Alice's Privacy — Bob's Cheating Detection** (`paper.md:59, 222`, `arXiv:2309.12605v1`):
   refuted by `Papers.arxiv_2309_12605.refute_alice_privacy_cheating_detection`,
   `Papers.arxiv_2309_12605.refute_alice_privacy_any_bob_state`,
   `Papers.arxiv_2309_12605.refute_alice_privacy_any_step3_operator`, and
@@ -47,7 +47,7 @@ All standing protocol hypotheses (`M, N, R ≥ 2`, distinct nonzero grid serial 
   Downstream results not formalized (depend on refuted Section 3.2.1 Alice's Privacy):
   Definition 1's Alice's-privacy guarantee (`paper.md:59`) and the higher-security claim in
   Section 4 (`paper.md:246-247`).
-- **Section 3.2.2 Bob's Privacy** (`paper.md:60, 223-225`, `arXiv:2309.12605`):
+- **Section 3.2.2 Bob's Privacy** (`paper.md:60, 223-225`, `arXiv:2309.12605v1`):
   refuted by `Papers.arxiv_2309_12605.refute_bob_privacy_measurement_attack`,
   `Papers.arxiv_2309_12605.refute_bob_privacy_after_step3`, and
   `Papers.arxiv_2309_12605.refute_bob_privacy_unitary_unmasking`.
@@ -57,7 +57,7 @@ All standing protocol hypotheses (`M, N, R ≥ 2`, distinct nonzero grid serial 
 
 ### Detailed Notes
 
-1. **Section 3.2.1 Alice's privacy / Bob's cheating detection (`paper.md:59, 222`, `arXiv:2309.12605`)**:
+1. **Section 3.2.1 Alice's privacy / Bob's cheating detection (`paper.md:59, 222`, `arXiv:2309.12605v1`)**:
    The text states that if Bob measures `|ψ_A'⟩ = M^{-1/2} ∑_i |i⟩|a_i⟩` in the computational
    basis (collapsing it to `|τ⟩|a_τ⟩` and learning Alice's secret grid label `a_τ`) and forwards
    `O_f(|τ⟩|a_τ⟩ ⊗ |ψ_B'⟩)`, then Alice's Step 3 application of `O_A` followed by measuring `D_a`
@@ -68,13 +68,14 @@ All standing protocol hypotheses (`M, N, R ≥ 2`, distinct nonzero grid serial 
    `Papers.arxiv_2309_12605.refute_alice_privacy_any_bob_state`. In fact, any linear operator
    satisfying Eq. (4)'s componentwise uncomputation `|i⟩|a_i⟩ ↦ |i⟩|0⟩` behaves identically on
    `|τ⟩|a_τ⟩` (`Papers.arxiv_2309_12605.refute_alice_privacy_any_step3_operator`), and a
-   coherent CNOT-copy attack similarly yields detection probability `0` while giving Bob a valid
-   secret pair `(τ, a_τ)` with probability `1`
-   (`Papers.arxiv_2309_12605.refute_alice_privacy_cnot_copy_attack`). What Step 3 genuinely
-   detects is out-of-subspace corruption of `D_a` (`da ≠ a_i`), which is proved in
+   coherent CNOT-copy attack—explicitly constructed from `|ψ_A'⟩ ⊗ |ψ_B'⟩ ⊗ |0⟩_anc` via the
+   unitary CNOT-copy gate `cnotCopyOp` and `xorOracleWithAncilla` (`O_f ⊗ I_anc`)—similarly
+   yields detection probability `0` while giving Bob a valid secret pair `(τ, a_τ)` with
+   probability `1` (`Papers.arxiv_2309_12605.refute_alice_privacy_cnot_copy_attack`). What Step 3
+   genuinely detects is out-of-subspace corruption of `D_a` (`da ≠ a_i`), which is proved in
    `Papers.arxiv_2309_12605.step3_tampered_dataA_detected`.
 
-2. **Section 3.2.2 Bob's privacy (`paper.md:60, 223-225`, `arXiv:2309.12605`)**:
+2. **Section 3.2.2 Bob's privacy (`paper.md:60, 223-225`, `arXiv:2309.12605v1`)**:
    The text argues that Alice cannot determine which basis to measure on `|ψ_AB⟩` or which `a_i`
    masks `b_j` in `|a_i ⊕ b_j⟩`. However, `|ψ_AB⟩ = (MN)^{-1/2} ∑_{i,j} |i⟩|a_i⟩|j⟩|a_i ⊕ b_j⟩`
    carries both `a_i` (in register `D_a`) and `i` (in register `A_a`) alongside `a_i ⊕ b_j`
@@ -89,7 +90,7 @@ All standing protocol hypotheses (`M, N, R ≥ 2`, distinct nonzero grid serial 
    `|ψ_B'⟩⟨ψ_B'|` (`Papers.arxiv_2309_12605.refute_bob_privacy_unitary_unmasking`). Because
    Alice returns no quantum register to Bob after Step 2, Bob has no detection mechanism.
 
-3. **Section 3.2.1 Eq. (13) ensemble von Neumann entropy (`paper.md:213`, `arXiv:2309.12605`)**:
+3. **Section 3.2.1 Eq. (13) ensemble von Neumann entropy (`paper.md:213`, `arXiv:2309.12605v1`)**:
    For the uniform ensemble `ε = {1 / M, |i⟩|a_i⟩⟨i|⟨a_i|}`, the `M` basis states `|i⟩|a_i⟩` are
    mutually orthogonal, so the exact von Neumann entropy of the ensemble average
    `ρ̄ = (1 / M) ∑_{i=0}^{M-1} |i⟩|a_i⟩⟨i|⟨a_i|` is `S(ρ̄) = log₂ M`
@@ -106,14 +107,14 @@ All standing protocol hypotheses (`M, N, R ≥ 2`, distinct nonzero grid serial 
    (`Papers.arxiv_2309_12605.holevo_bound_arbitrary_secret_prior`), which equals `log₂(M R)`
    when `M = 2^m` and `R = 2^r`.
 
-4. **Section 3.1 Eqs. (8)–(9) worked-example XOR entry (`paper.md:175, 185`, `arXiv:2309.12605`)**:
+4. **Section 3.1 Eqs. (8)–(9) worked-example XOR entry (`paper.md:175, 185`, `arXiv:2309.12605v1`)**:
    In the worked example `S_A = (1, 2, 5, 6)`, `S_B = (6, 7, 10, 11)`, the entry for `(i, j) = (3, 2)`
    has `a_3 ⊕ b_2 = 6 ⊕ 10 = 12` (whereas Eqs. (8) and (9) print `|3⟩|6⟩|2⟩|13⟩` and
    `|3⟩|0⟩|2⟩|13⟩`). All 16 XOR entries are verified in `Papers.arxiv_2309_12605.example_xor_table`
    and `Papers.arxiv_2309_12605.example_eq8_xor_6_10_ne_13`; the intersection count remains
    `t = 1` (`Papers.arxiv_2309_12605.example_count_eq_one`).
 
-5. **Section 3.3 and Table 1 total transmitted qubits (`paper.md:230, 239`, `arXiv:2309.12605`)**:
+5. **Section 3.3 and Table 1 total transmitted qubits (`paper.md:230, 239`, `arXiv:2309.12605v1`)**:
    Adding the `(m + r)` qubits sent in Step 1 and the `(m + n + 2r)` qubits sent in Step 2 gives
    `2⌈log₂ M⌉ + ⌈log₂ N⌉ + 3⌈log₂ R⌉` (`Papers.arxiv_2309_12605.pqgiTotalQubits_eq`), rather
    than the printed `2⌈log₂ M⌉ + ⌈log₂ N⌉ + 4⌈log₂ R⌉`, which exceeds the true sum by `⌈log₂ R⌉`
@@ -135,17 +136,18 @@ All standing protocol hypotheses (`M, N, R ≥ 2`, distinct nonzero grid serial 
   register types (`PartyReg`, `JointReg`), unitary oracles (`O_A`, `O_B`, `O_f`, `O_A ⊗ I`), and
   protocol states (`|ψ_A⟩`, `|ψ_A'⟩`, `|ψ_AB⟩`, `|ψ_AB'⟩`).
 - [`Papers/arxiv_2309_12605/Protocol.lean`](Papers/arxiv_2309_12605/Protocol.lean): Steps 1–4 state evolution
-  (Eqs. (1)–(4)), positive Step 3 tampering detection, Step 4 counting probability and
-  Brassard–Høyer–Tapp quantum-counting angle/Grover rotation via `Cslib.Quantum.grover`, and the
-  Section 3.1 worked example (Eqs. (5)–(9)).
+  (Eqs. (1)–(4)), positive Step 3 tampering detection, Step 4 counting probability, direct Grover
+  iteration (`step4GroverOp`) and Quantum Phase Estimation (`step4QpeState`) on `|ψ_AB'⟩` via
+  `PaperLib.Computability.QuantumQuery.PhaseEstimation`, Grover rotation via
+  `Cslib.Quantum.grover`, and the Section 3.1 worked example (Eqs. (5)–(9)).
 - [`Papers/arxiv_2309_12605/Security.lean`](Papers/arxiv_2309_12605/Security.lean): Section 3.2.1 Holevo bounds
   (Eqs. (10)–(14)) via `Cslib.Quantum.mutualInfo_measureDensity_le_holevoInformation`, formal
-  refutations of Section 3.2.1 Alice's privacy and Section 3.2.2 Bob's privacy, and the
+  refutations of Section 3.2.1 Alice's privacy (including explicit unitary `cnotCopyOp` +
+  `xorOracleWithAncilla` construction) and Section 3.2.2 Bob's privacy, and the
   standing-hypothesis non-vacuity witness.
 - [`Papers/arxiv_2309_12605/Efficiency.lean`](Papers/arxiv_2309_12605/Efficiency.lean): Section 3.3 and Table 1 exact
   communication costs, non-asymptotic logarithmic bound, and `O(log(M N R))` / `o((M² + N²) R)`
   asymptotic bounds.
-- [`Papers/arxiv_2309_12605.lean`](Papers/arxiv_2309_12605/): Top-level re-export umbrella.
 
 ## Source-to-Lean Correspondence
 
@@ -155,9 +157,9 @@ All standing protocol hypotheses (`M, N, R ≥ 2`, distinct nonzero grid serial 
 | §3 Step 1, Eqs. (1)–(2) (`paper.md:73-85`) | `initialState`, `encodedState`, `oracleOp`, `step1_oracle_initialState`, `norm_encodedState` | Formalized |
 | §3 Step 2, Eq. (3) (`paper.md:99-105`) | `xorOracleOp`, `psiAB`, `step2_psiAB_eq_sum`, `norm_psiAB` | Formalized |
 | §3 Step 3, Eq. (4) (`paper.md:112-120`) | `checkOp`, `checkMatrix_eq_kronecker`, `psiAB'`, `step3_psiAB'_eq_sum`, `step3_honest_check_prob_eq_one`, `step3_tampered_dataA_detected` | Formalized |
-| §3 Step 4 (`paper.md:128-129`) | `gridIntersectionCount`, `gridIntersectionCount_pos_iff`, `gridIntersectionCount_eq_card_inter`, `step4_measureProb_dataB_zero`, `sin_sq_searchAngle_inter`, `gridIntersectionCount_eq_mul_sin_sq`, `step4_grover_marked_prob` | Formalized |
+| §3 Step 4 (`paper.md:128-129`) | `gridIntersectionCount`, `gridIntersectionCount_pos_iff`, `gridIntersectionCount_eq_card_inter`, `step4_measureProb_dataB_zero`, `step4GroverOp`, `step4GroverOp_pow_measureProb`, `step4QpeState`, `step4_qpe_counting_prob_ge`, `step4_qpe_intersection_decision`, `sin_sq_searchAngle_inter`, `gridIntersectionCount_eq_mul_sin_sq`, `step4_grover_marked_prob` | Formalized |
 | §3.1 Worked Example, Eqs. (5)–(9) (`paper.md:136-189`) | `exampleA`, `exampleB`, `example_qubit_counts`, `example_xor_table`, `example_eq8_xor_6_10_ne_13`, `example_count_eq_one`, `example_psiAB'_matching_amplitude`, `example_step4_prob_and_intersection` | Formalized (with `6 ⊕ 10 = 12` repair) |
 | §3.2.1 Holevo Bound, Eqs. (10)–(14) (`paper.md:197-220`) | `vonNeumannEntropy_aliceBasisDensity_eq_zero`, `vonNeumannEntropy_aliceEnsembleAvg`, `eq13_ensemble_entropy_lt_logb_mul`, `eq10_pureState_entropy_eq_zero`, `eq12_holevo_bound_aliceEnsemble`, `eq14_mutualInfo_le_logb_mul`, `holevo_bound_arbitrary_secret_prior` | Formalized (with `S(ρ̄) = log₂ M` repair) |
-| §3.2.1 Alice's Privacy — Cheating Detection (`paper.md:59, 222`) | `refute_alice_privacy_cheating_detection`, `refute_alice_privacy_any_bob_state`, `refute_alice_privacy_any_step3_operator`, `refute_alice_privacy_cnot_copy_attack` | Refuted |
+| §3.2.1 Alice's Privacy — Cheating Detection (`paper.md:59, 222`) | `refute_alice_privacy_cheating_detection`, `refute_alice_privacy_any_bob_state`, `refute_alice_privacy_any_step3_operator`, `cnotCopyOp`, `bobCnotCopyPreCheck_eq_sum`, `refute_alice_privacy_cnot_copy_attack` | Refuted |
 | §3.2.2 Bob's Privacy (`paper.md:60, 223-225`) | `refute_bob_privacy_measurement_attack`, `refute_bob_privacy_after_step3`, `refute_bob_privacy_unitary_unmasking` | Refuted |
 | §3.3 & Table 1 Efficiency (`paper.md:226-242`) | `atallahDuCost_isBigO`, `qinEtAlCost_isBigO`, `pqgiTotalQubits_eq`, `pqgiTotalQubits_lt_paperClaimed`, `pqgiTotalQubits_le_logb`, `pqgiTotalQubits_isBigO_log`, `pqgiTotalQubits_isLittleO_qinEtAl` | Formalized (with `2m + n + 3r` repair) |

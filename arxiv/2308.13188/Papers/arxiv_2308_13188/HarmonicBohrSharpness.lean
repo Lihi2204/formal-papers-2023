@@ -10,10 +10,13 @@ module
    authors is implied. See README.md.
 -/
 
+public import Papers.arxiv_2308_13188.Defs
+public import Papers.arxiv_2308_13188.HarmonicBohr
 public import Papers.arxiv_2308_13188.HarmonicSeriesBohr
 public import Mathlib.Analysis.Complex.Basic
 
 import Mathlib.Topology.Order.IntermediateValue
+import Papers.arxiv_2308_13188.HarmonicBounds
 
 /-!
 # Sharpness and Non-Sharpness Analysis for Harmonic Bohr Inequalities
@@ -25,9 +28,8 @@ Ahamed, *Generalized Bohr inequalities for certain classes of functions and thei
 
 ## Source correspondence
 
-- `main.tex`: Section 3 (Theorem 3.5 `\label{B-thm-3.1}`,
-  Corollaries 3.1–3.3, Theorem 3.6 `\label{Th-3.6}`, and Corollaries 3.4–3.5, lines
-  596–715, 735–805).
+- `main.tex`: Section 3 (Theorem 3.5, Corollaries 3.1–3.3, Theorem 3.6, and Corollaries 3.4–3.5,
+  lines 596–715, 735–805).
 -/
 
 public section
@@ -415,7 +417,7 @@ private lemma continuousAt_harmonicGenEq {μ lam β : ℝ} {m N : ℕ} {r : ℝ}
   rw [heq]; fun_prop (disch := assumption)
 
 /-- **Extended generalized harmonic Bohr–Rogosinski inequality when $n = 1$ is inactive**
-(`\label{B-thm-3.1}`, `main.tex:596–601`) for all $0 < \beta < 1$. -/
+(Theorem 3.5, `main.tex:596–601`) for all $0 < \beta < 1$. -/
 theorem harmonic_general_bohr_ineq_of_n1_inactive {μ lam β : ℝ} (hμ : 0 ≤ μ) (hlam : 0 ≤ lam)
     (hβ0 : 0 < β) (hβ1 : β < 1) {m N : ℕ} (hm : 1 ≤ m) (hN : 2 ≤ N)
     (hμ_or : μ = 0 ∨ N ≤ 2) (hlam_or : lam = 0 ∨ 3 ≤ N)
@@ -509,7 +511,7 @@ theorem harmonic_general_bohr_not_sharp_n1_active {μ lam β : ℝ} (hμ : 0 ≤
   obtain ⟨R', hFR', hR'_mem⟩ := (hev.and (Ioo_mem_nhdsGT hR_mem.2)).exists
   refine ⟨R', hR'_mem, fun h g hf hnc r hr z hzr ↦ ?_⟩
   rcases le_or_gt r R₀ with hr_le | hr_gt
-  · exact harmonic_general_bohr_ineq hμ hlam hβ0 hβ_half.le hm hN hf hnc hzr hr.1 hr_le
+  · exact harmonic_general_bohr_ineq lam hμ hlam hβ0 hβ_half.le hm hN hf hnc hzr hr.1 hr_le
   · have hr1 : r < 1 := lt_of_le_of_lt hr.2 hR'_mem.2
     have hS := harmonicBohrS_le_harmonicGenEq_sub_n1Slack_add_beta hμ hlam hβ0.le hβ1 m hN
       (Or.inr hβ_half.le) hf hzr hr.1 hr1
@@ -607,7 +609,7 @@ theorem harmonic_cor_3_8_second_not_sharp_lt_half {β : ℝ} (hβ0 : 0 < β) (h�
     (n1_active_one_one hN)
 
 /-- **Sharpness of Corollary 3.3, first part** at $\beta = 1/2$ (`main.tex:639`). -/
-theorem harmonic_cor_3_9_first_sharp {r : ℝ}
+theorem harmonic_cor_3_9_first_sharp (r : ℝ)
     (hr_gt : harmonicGenRadius 0 1 (1 / 2) 1 1 < r) (hr1 : r < 1) :
     let h := extremalHarmonicH (1 / 2)
     InClassGtilde0 (1 / 2) h 0 ∧ (harmEval h 0 '' ball (0 : ℂ) 1)ᶜ.Nonempty ∧
@@ -618,7 +620,7 @@ theorem harmonic_cor_3_9_first_sharp {r : ℝ}
     (le_refl 1) (le_refl 1) (Or.inr rfl) hr_gt hr1
 
 /-- **Sharpness of Corollary 3.3, second part** at $\beta = 1/2$ (`main.tex:647`). -/
-theorem harmonic_cor_3_9_second_sharp {r : ℝ}
+theorem harmonic_cor_3_9_second_sharp (r : ℝ)
     (hr_gt : harmonicGenRadius 0 1 (1 / 2) 2 1 < r) (hr1 : r < 1) :
     let h := extremalHarmonicH (1 / 2)
     InClassGtilde0 (1 / 2) h 0 ∧ (harmEval h 0 '' ball (0 : ℂ) 1)ᶜ.Nonempty ∧
@@ -634,7 +636,7 @@ end Corollaries37To39
 
 section SeriesBohrNonSharpness
 
-/-- **Uniform Koebe non-sharpness in `\label{Th-3.6}` for $0 < \beta < 1/3$**:
+/-- **Uniform Koebe non-sharpness in Theorem 3.6 for $0 < \beta < 1/3$**:
 every non-surjective $f \in \tilde{G}^0_{\mathcal{H}}(\beta)$ satisfies
 $d(f(0), \partial f(\mathbb{D})) \ge \rho(\beta) > \beta$, so $R_\beta$ improves strictly. -/
 theorem harmonic_seq_bohr_not_sharp_lt_third {φ : ℕ → ℝ → ℝ} {β R : ℝ}

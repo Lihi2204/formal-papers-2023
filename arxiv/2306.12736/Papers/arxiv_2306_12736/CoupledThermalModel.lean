@@ -101,24 +101,23 @@ Naumann, and Martin Stoll):
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2306.12736v1`, Section 2):
-* `\label{sec:the_thermo_elastic_problem}`, `\label{eq:WLG:ACW}`, `\label{eq:WLG:ACW:volume}`,
-  `\label{eq:WLG:ACW:exchange}`, `\label{eq:WLG:ACW:environment}`, `\label{eq:WLG:ACW:source}`:
+* Section 2 (*Coupled Thermal Models*), eqs. `(2.1)` (`(2.1a)`–`(2.1d)`):
   `interfaceHeatFlux`, `robinEnvHeatFlux`, `rodContactPoint`, `coupledRodBilinear`,
   `coupledRodForcing`, `weak_heat_component_1d`, `coupled_heat_strong_to_weak_1d`,
   `nonneg_coupledRodBilinear_self`, `coupledThreePartModel`,
   `coupledForm_coupledThreePartModel_eq_coupledRodBilinear`.
-* `\label{eq:mass_matrix}`: `mInner_massMatrix_eq_sum_inner`,
+* Eq. `(2.4)`: `mInner_massMatrix_eq_sum_inner`,
   `mInner_physMassMatrix_eq_sum_inner`, `comp_massMatrix_eq_integral_coupledThreePartModel`,
   `comp_massMatrix_diag_coupledThreePartModel`, `comp_massMatrix_offDiag_coupledThreePartModel`,
   `posDef_massMatrix_coupledThreePartModel`, `posDef_physMassMatrix_coupledThreePartModel`.
-* `\label{eq:DGL}`, `\label{eq:DGL1}`, `\label{eq:DGL2}`, `\label{eq:DGL3}`:
+* Eqs. `(2.5)` (`(2.5a)`–`(2.5c)`):
   `galerkin_variational_iff_ode`, `posDef_stiffnessMatrix_coupledThreePartModel`,
   `hasDerivAt_forwardTrajectory`, `differentiable_forwardTrajectory`,
   `mulVec_deriv_forwardTrajectory`, `eq_forwardTrajectory_of_ivp`,
   `existsUnique_semidiscrete_ivp`, `existsUnique_galerkin_ivp`.
-* `\label{eq:parameter_to_observables:continous}`: `forcedObsOffset_zero_input`,
+* Eq. `(2.6)`: `forcedObsOffset_zero_input`,
   `paramToObsMap_zero_input`, `paramToObsMap_eq_sum_single_mul`.
-* `\label{eq:adjoint_of_linearized_parameter-to-observable_map}`: `hilbertAdjointParamToObs`,
+* Eq. `(2.7)`: `hilbertAdjointParamToObs`,
   `mInner_hilbertAdjointParamToObs`, `mInner_hilbertAdjointParamToObs_of_posDef`,
   `eq_hilbertAdjointParamToObs_of_forall_mInner`, `eq_hilbertAdjointParamToObs_of_posDef`.
 -/
@@ -501,7 +500,7 @@ theorem mInner_massMatrix_self_eq_sum_norm_sq (g : ThermalGalerkin) (c : g.Dof �
     mInner g.massMatrix c c =
       ∑ i : Fin g.nComp,
         ‖(g.comp i).ιL2 (∑ k : Fin (g.comp i).dof, c ⟨i, k⟩ • (g.comp i).Φ k)‖ ^ 2 := by
-  rw [mInner_massMatrix_eq_sum_inner]
+  rw [mInner_massMatrix_eq_sum_inner g c c]
   exact Finset.sum_congr rfl fun i _ ↦ real_inner_self_eq_norm_sq _
 
 /-- The block-diagonal physical heat-capacity mass inner product `mInner g.physMassMatrix c d`

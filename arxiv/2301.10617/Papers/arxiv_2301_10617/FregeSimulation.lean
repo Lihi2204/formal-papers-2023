@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jan Krajíček, "Extended Nullstellensatz
-   proof systems", arXiv:2301.10617v1, https://arxiv.org/abs/2301.10617, DOI:
+   proof systems", arXiv:2301.10617v3, https://arxiv.org/abs/2301.10617, DOI:
    https://doi.org/10.1090/proc/16709. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,6 +11,7 @@ module
 -/
 
 public import PaperLib.Logic.ProofComplexity.FregePigeonhole
+public import Papers.arxiv_2301_10617.FregeBasisSimulation
 public import Papers.arxiv_2301_10617.FregeConnectiveFlattening
 public import Papers.arxiv_2301_10617.Pigeonhole
 public import Papers.arxiv_2301_10617.PseudoSolutionApplications
@@ -28,12 +29,14 @@ import Mathlib.Tactic.Ring
 # Section 5 (Part 4b): $F_\ell(\mathrm{MOD}_p)$ Simulation and Pigeonhole Equivalence
 
 This module completes the formalization of Section 5 of Jan Krajíček,
-*"Extended Nullstellensatz proof systems"* (`arXiv:2301.10617v1`):
+*"Extended Nullstellensatz proof systems"* (`arXiv:2301.10617v3`):
 
-- **Lemma `\label{easy}` & depth `4` vs `7` analysis**: `php_frege_equivalence` (at depth `7`
-  over `demorganFrege` on `negPHPSystem`), `errata_modp_biconditional_depth_ge_six`, and
-  `errata_php_frege_depth_four_impossible`.
-- **Theorem `\label{2.2}` (`frege_modp_to_ens_simulation`, Eq. `\label{e5}`) & polylogarithmic
+- **Lemma 5.1 & depth `4` vs `7` analysis**: `php_frege_equivalence` (at depth `7`
+  over `demorganFrege` on `negPHPSystem`), `php_frege_equivalence_of_complete` (extending
+  mutual derivability via `FregeBasisSimulation` to every implicationally complete
+  `F_calc : FregeCalculus` at constant depth `ℓ ≥ 7` and polynomial size `O(p^4 n^16)`),
+  `errata_modp_biconditional_depth_ge_six`, and `errata_php_frege_depth_four_impossible`.
+- **Theorem 5.2 (`frege_modp_to_ens_simulation`, Eq. (9)) & polylogarithmic
   corollaries (`frege_modp_to_ens_polylog`, `no_poly_frege_modp_of_pseudoSolution`)**: simulation
   of bounded-depth $F_\ell(\mathrm{MOD}_p)$-refutations by Stratified Extended Nullstellensatz
   (`ENS`) with extension count $|\mathcal{E}| \le 2 (\mathrm{size}(\pi) + 1)^2$, stratification
@@ -44,6 +47,7 @@ This module completes the formalization of Section 5 of Jan Krajíček,
 ## Main declarations
 
 - `Papers.arxiv_2301_10617.php_frege_equivalence`,
+  `Papers.arxiv_2301_10617.php_frege_equivalence_of_complete`,
   `Papers.arxiv_2301_10617.errata_php_frege_depth_four_impossible`,
   `Papers.arxiv_2301_10617.errata_modp_biconditional_depth_ge_six`.
 - `Papers.arxiv_2301_10617.frege_modp_to_ens_simulation`,
@@ -53,20 +57,21 @@ This module completes the formalization of Section 5 of Jan Krajíček,
 
 ## Source correspondence
 
-- `main.tex` (Section 5, lines 785–825): `php_frege_equivalence`
-  (Lemma `\label{easy}`) and `MOD_p` depth threshold.
-- `main.tex` (Section 5, Theorem `\label{2.2}`, Eq. `\label{e5}`,
-  lines 831–860): `frege_modp_to_ens_simulation`, `frege_modp_to_ens_polylog`, and
+- `main.tex` (Section 5, lines 805–846): `php_frege_equivalence`,
+  `php_frege_equivalence_of_complete` (Lemma 5.1), and `MOD_p` depth threshold.
+- `main.tex` (Section 5, Theorem 5.2, Eq. (9),
+  lines 852–885): `frege_modp_to_ens_simulation`, `frege_modp_to_ens_polylog`, and
   `no_poly_frege_modp_of_pseudoSolution`.
 
 ## Formalization Notes
 
-- **Biconditional $\mathrm{MOD}_p$-axiom depth (`lines 799–800, 821–825`)**: the literal
+- **Biconditional $\mathrm{MOD}_p$-axiom depth (`main.tex:819–826, 842–846`)**: the literal
   biconditional schema `(c)` has `ModPFormula.depth ≥ 6 > 4`
   (`errata_modp_biconditional_depth_ge_six`), so `negPHPFormula` is unprovable from
-  `negPHPPolyFormulaSet` at depth `4` (`errata_php_frege_depth_four_impossible`) and Lemma
-  `\label{easy}` holds at depth `7` (`php_frege_equivalence`).
-- **Steps vs. syntactic size in Theorem `\label{2.2}` (`lines 837, 841, 853`)**: tree-like/list
+  `negPHPPolyFormulaSet` at depth `4` (`errata_php_frege_depth_four_impossible`) and Lemma 5.1
+  holds at depth `7` in `demorganFrege` (`php_frege_equivalence`) and at constant depth `ℓ ≥ 7`
+  in every implicationally complete `F_calc` (`php_frege_equivalence_of_complete`).
+- **Steps vs. syntactic size in Theorem 5.2 (`main.tex:858, 862, 876`)**: tree-like/list
   Frege step count $\pi.\mathrm{steps}$ and syntactic formula size $\pi.\mathrm{size}$ are
   mutually unbounded (`errata_frege_steps_vs_size_unbounded`); simulation uses $\pi.\mathrm{size}$.
 -/
@@ -1020,11 +1025,11 @@ private lemma minimal_accuracy_two_sq_le_clog {p : ℕ} [Fact p.Prime] {S h : �
     have hrw : m * p = 2 * p * Nat.clog 2 S + p := by dsimp only [m]; ring
     omega
 
-/-- Theorem `\label{2.2}` (`[BIKPRS, Thm. 6.7(1)]`, Section 5, lines 831–850 & Eq. `\label{e5}`):
+/-- Theorem 5.2 (`[BIKPRS, Thm. 6.7(1)]`, Section 5, `main.tex:852–885` & Eq. (9)):
 let $\ell \ge 2$, let $\mathcal{F}$ be a finite polynomial system over $\mathbb{F}_p$ containing
 $x^2 - x$ for every variable occurring in $\mathcal{F}$, and suppose $\mathcal{F}$ admits an
 $F_\ell(\mathrm{MOD}_p)$-refutation $\pi$ of syntactic size $k = \mathrm{size}(\pi)$. (In
-`main.tex:837, 841, 853`, the source states the size parameter $k$ as the step count
+`main.tex:858, 862, 876`, the source states the size parameter $k$ as the step count
 $\pi.\mathrm{steps}$; since list-based schematic proofs can grow exponentially in syntactic size
 relative to step count — see `errata_frege_steps_vs_size_unbounded` — the formalization bounds by
 syntactic size $\pi.\mathrm{size}$, matching the DAG/formula-size formulation of
@@ -1060,7 +1065,7 @@ theorem frege_modp_to_ens_simulation (F_calc : FregeCalculus) (p ℓ h : ℕ) [F
     (Classical.decEq (ModPFormula p σ)) F hF_bool π href
     _ rfl _ rfl hSub_len _ rfl _ rfl
 
-/-- Polylogarithmic-degree corollary of Theorem `\label{2.2}` (Section 5, lines 852–860):
+/-- Polylogarithmic-degree corollary of Theorem 5.2 (Section 5, `main.tex:875–885`):
 choosing the minimal integer accuracy $h \ge 1$ such that $e^{h/p} \ge 2 S_{\mathrm{ub}}^2$ for
 $S_{\mathrm{ub}} = 2 (\mathrm{size}(\pi) + 1)^2$ yields an `ENS`-refutation of $\mathcal{F}$ with
 $2 |\mathcal{E}|^2 \le e^{h/p}$, $h \le 2 p \lceil \log_2 (2 (\mathrm{size}(\pi) + 1)^2) \rceil +
@@ -1164,7 +1169,7 @@ end MainSimulation
 
 section PHPEquivalenceAndErrata
 
-/-- Lemma `\label{easy}` (repaired depth, `arXiv:2301.10617v1`, Section 5, lines 821–825):
+/-- Lemma 5.1 (repaired depth, `arXiv:2301.10617v3`, Section 5, `main.tex:842–846`):
 for any prime `p` and `n : ℕ`, the propositional pigeonhole contradiction `negPHPFormula p n`
 and the formula encoding of `negPHPSystem p n` are mutually derivable in `demorganFrege` at
 alternating depth `7` by proofs of polynomial size `O(p^2 n^8)` (specifically `≤ 100 (p + 2)^2
@@ -1185,10 +1190,56 @@ theorem php_frege_equivalence (p n : ℕ) [Fact p.Prime] :
   exact ⟨exists_proof_negPHPFormula_of_poly p n,
     fun φ hφ ↦ exists_proof_poly_of_negPHPFormula p n hφ⟩
 
-/-- Depth-`4` impossibility witness for Lemma `\label{easy}` (`arXiv:2301.10617v1`, lines 799–800 &
-821–825): under any Frege calculus `F_calc` using only the canonical $\mathrm{MOD}_p$-axioms
-(`IsModPAxiom`), no depth-`4` `F_4(MOD_p)` derivation from the polynomial encoding of
-`negPHPSystem p n` can prove `negPHPFormula p n`. -/
+/-- Lemma 5.1 for an arbitrary implicationally complete DeMorgan Frege calculus `F_calc`
+(`arXiv:2301.10617v3`, Section 5, `main.tex:805, 842–846`): by compiling `demorganFrege` rules
+into fixed-depth `F_calc`-derivations (`simulate_demorganFrege_of_complete`), there exist
+constants `ℓ ≥ 7` and `C` depending only on `F_calc` such that `negPHPFormula p n` and the
+formula encoding of `negPHPSystem p n` are mutually derivable in `F_calc` at alternating depth
+`ℓ` with polynomial size `≤ C * (p + 2)^4 * (n + 2)^12` and `≤ C * (p + 2)^4 * (n + 2)^16`.
+Together with `demorganFrege_isImplicationallyComplete`, this covers every standard complete
+DeMorgan Frege basis `F` in `F(MOD_p)`. -/
+theorem php_frege_equivalence_of_complete (F_calc : FregeCalculus)
+    (hcomp : IsImplicationallyComplete F_calc) :
+    ∃ ℓ C : ℕ, 7 ≤ ℓ ∧
+      ∀ (p n : ℕ) [Fact p.Prime],
+        (∃ π₁ : ModPFregeProof F_calc p
+            (@Finset.image _ _ (Classical.decEq _) (polyToModPFormula p) (negPHPSystem p n)) ℓ,
+          π₁.Proves (negPHPFormula p n) ∧ π₁.size ≤ C * (p + 2) ^ 4 * (n + 2) ^ 12) ∧
+        (∀ φ ∈ (@Finset.image _ _ (Classical.decEq _) (polyToModPFormula p) (negPHPSystem p n)),
+          ∃ π₂ : ModPFregeProof F_calc p {negPHPFormula p n} ℓ,
+            π₂.Proves φ ∧ π₂.size ≤ C * (p + 2) ^ 4 * (n + 2) ^ 16) := by
+  obtain ⟨D_max, C₀, hsim⟩ := simulate_demorganFrege_of_complete F_calc hcomp
+  refine ⟨7 + D_max, C₀ * 101 ^ 2, Nat.le_add_right 7 D_max, ?_⟩
+  intro p n hp
+  obtain ⟨⟨π₁, hπ₁_proves, hπ₁_size⟩, hrev⟩ := php_frege_equivalence p n
+  refine ⟨?_, ?_⟩
+  · obtain ⟨π₁', hmem₁, hsz₁⟩ := hsim p 7 π₁
+    refine ⟨π₁', hmem₁ _ hπ₁_proves, ?_⟩
+    have hp2 : 1 ≤ (p + 2) ^ 2 * (n + 2) ^ 6 := Nat.mul_pos (by positivity) (by positivity)
+    have hadd : 100 * (p + 2) ^ 2 * (n + 2) ^ 6 + (p + 2) ^ 2 * (n + 2) ^ 6 =
+        101 * (p + 2) ^ 2 * (n + 2) ^ 6 := by ring
+    have h1 : π₁.size + 1 ≤ 101 * (p + 2) ^ 2 * (n + 2) ^ 6 := by omega
+    calc π₁'.size ≤ C₀ * (π₁.size + 1) ^ 2 := hsz₁
+      _ ≤ C₀ * (101 * (p + 2) ^ 2 * (n + 2) ^ 6) ^ 2 :=
+          Nat.mul_le_mul_left C₀ (Nat.pow_le_pow_left h1 2)
+      _ = C₀ * 101 ^ 2 * (p + 2) ^ 4 * (n + 2) ^ 12 := by ring
+  · intro φ hφ
+    obtain ⟨π₂, hπ₂_proves, hπ₂_size⟩ := hrev φ hφ
+    obtain ⟨π₂', hmem₂, hsz₂⟩ := hsim p 7 π₂
+    refine ⟨π₂', hmem₂ _ hπ₂_proves, ?_⟩
+    have hp2 : 1 ≤ (p + 2) ^ 2 * (n + 2) ^ 8 := Nat.mul_pos (by positivity) (by positivity)
+    have hadd : 100 * (p + 2) ^ 2 * (n + 2) ^ 8 + (p + 2) ^ 2 * (n + 2) ^ 8 =
+        101 * (p + 2) ^ 2 * (n + 2) ^ 8 := by ring
+    have h2 : π₂.size + 1 ≤ 101 * (p + 2) ^ 2 * (n + 2) ^ 8 := by omega
+    calc π₂'.size ≤ C₀ * (π₂.size + 1) ^ 2 := hsz₂
+      _ ≤ C₀ * (101 * (p + 2) ^ 2 * (n + 2) ^ 8) ^ 2 :=
+          Nat.mul_le_mul_left C₀ (Nat.pow_le_pow_left h2 2)
+      _ = C₀ * 101 ^ 2 * (p + 2) ^ 4 * (n + 2) ^ 16 := by ring
+
+/-- Depth-`4` impossibility witness for Lemma 5.1 (`arXiv:2301.10617v3`,
+`main.tex:819–826, 842–846`): under any Frege calculus `F_calc` using only the canonical
+$\mathrm{MOD}_p$-axioms (`IsModPAxiom`), no depth-`4` `F_4(MOD_p)` derivation from the
+polynomial encoding of `negPHPSystem p n` can prove `negPHPFormula p n`. -/
 theorem errata_php_frege_depth_four_impossible (F_calc : FregeCalculus) (p n : ℕ)
     [Fact p.Prime] :
     ¬ ∃ π : ModPFregeProof F_calc p
@@ -1201,8 +1252,8 @@ theorem errata_php_frege_depth_four_impossible (F_calc : FregeCalculus) (p n : �
   rw [hset]
   exact not_exists_proof_negPHPFormula_of_poly_depth_le_five F_calc p n 4 (by decide)
 
-/-- Errata witness for the inductive $\mathrm{MOD}_p$-axiom depth (`arXiv:2301.10617v1`, Section 5,
-lines 799–800): the literal biconditional formula
+/-- Witness for the inductive $\mathrm{MOD}_p$-axiom depth (`arXiv:2301.10617v3`, Section 5,
+`main.tex:819–826`): the literal biconditional formula
 $\mathrm{MOD}_{p,i}(\Gamma, \psi) \equiv ((\mathrm{MOD}_{p,i}(\Gamma) \wedge \neg\psi) \vee
 (\mathrm{MOD}_{p,i-1}(\Gamma) \wedge \psi))$ always has `ModPFormula.depth ≥ 6 > 4`, even when
 $\Gamma = \emptyset$ and $\psi$ is an atom. -/
@@ -1237,7 +1288,7 @@ private lemma pow_le_dupVar0_size (p n : ℕ) : 2 ^ n ≤ (dupVar0 p n).size := 
     omega
 
 /-- Witness separating proof step count `π.steps` from syntactic proof size `π.size` and
-subformula count (`arXiv:2301.10617v1`, Theorem `\label{2.2}`, lines 837, 841, 853):
+subformula count (`arXiv:2301.10617v3`, Theorem 5.2, `main.tex:858, 862, 876`):
 1. For every `k : ℕ`, there is a depth-`1` `demorganFrege` proof with `k + 1` steps and syntactic
    size at least `2 ^ k` (via repeated conjunction `A ↦ A ∧ A`).
 2. For every `M : ℕ`, there is a depth-`3` `1`-step `demorganFrege` proof from empty hypotheses

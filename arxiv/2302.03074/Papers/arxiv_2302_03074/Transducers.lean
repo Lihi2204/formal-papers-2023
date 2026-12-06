@@ -24,7 +24,7 @@ import Mathlib.Tactic.Linarith
 # Subsequential Transducers, Rational Functions, and the Elgot–Mezei Theorem
 
 This module defines finite-state string transducers instantiating `Cslib.Automata.Transducer`
-and proves the Elgot–Mezei decomposition theorem (`thm:em`, Section 7 of `arXiv:2302.03074`)
+and proves the Elgot–Mezei decomposition theorem (Theorem 5, Section 7 of `arXiv:2302.03074`)
 unconditionally under standard Lean axioms:
 
 - `LeftSubsequentialTransducer` and `IsLeftSubsequential` (one-way left-to-right deterministic
@@ -34,7 +34,7 @@ unconditionally under standard Lean axioms:
   (`isRightSubsequential_iff_reverse`).
 - `NondetTransducer` and `IsRationalFunction` (one-way nondeterministic finite-state
   transducers with optional `ε`-input transitions computing total functions).
-- `elgot_mezei` (`thm:em`): every rational function `f : List β → List α` factors as
+- `elgot_mezei` (Theorem 5): every rational function `f : List β → List α` factors as
   `f = g ∘ h` with `g` left-subsequential, `h` right-subsequential, `h [] = []`, and
   `g [] = f []`.
 -/
@@ -405,7 +405,7 @@ theorem isRationalFunction_of_finite {Q β α : Type*} [Finite Q]
   obtain ⟨n, ⟨e⟩⟩ := Finite.exists_equiv_fin Q
   exact ⟨n, T.reindex e, (T.computes_reindex_iff e).mpr hf⟩
 
-/-! ## Elgot–Mezei Theorem (`thm:em`, Section 7) -/
+/-! ## Elgot–Mezei Theorem (Theorem 5, Section 7) -/
 
 /-- Bounded-length `ε`-run relation `q₁ --(ε^k / w)--> q₂` in `T`. -/
 private inductive EpsRunK {Q β α : Type*} (T : NondetTransducer Q β α) :
@@ -603,7 +603,7 @@ private theorem coAcc_iff_exists_run {n : ℕ} {β α : Type*} {T : NondetTransd
         exact ⟨w₁' ++ w₂, q₂', ⟨k', q₂, w₁', w₂, hlt, rfl, hk', hstep⟩,
           (ih q₂').mpr ⟨w₃, qf, hacc, hrest⟩⟩
 
-/-- Elgot–Mezei Theorem (`thm:em`, Section 7): every rational function `f : List β → List α`
+/-- Elgot–Mezei Theorem (Theorem 5, Section 7): every rational function `f : List β → List α`
 decomposes as `f = g ∘ h` where `g` is left-subsequential and `h` is right-subsequential,
 over the concrete intermediate alphabet `β × (Fin n → Bool)`, with `h [] = []` and
 `g [] = f []`. -/

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Félix del Teso, María Medina, Pablo Ochoa,
    "Higher-order asymptotic expansions and finite difference schemes for the fractional
-   p-Laplacian", arXiv:2303.02502, https://arxiv.org/abs/2303.02502, DOI:
+   p-Laplacian", arXiv:2303.02502v1, https://arxiv.org/abs/2303.02502, DOI:
    https://doi.org/10.1007/s00208-023-02748-x. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -41,14 +41,13 @@ Lean axioms.
 ## Source correspondence
 
 * `2023-03-04-OrdersMVP.tex` (`arXiv:2303.02502v1`):
-  Proof of Theorem `\ref{DiscretOrder}` (lines 1296–1308) and Subsection `\ref{subsec:orders}`
-  (lines 1310–1350).
+  Proof of Theorem 2.6 (lines 1296–1308) and Subsection 4.1 (lines 1310–1350).
 
 ## Formalization notes
 
-* `\label{estT1}` and `\label{estT2}` omit the global Lipschitz hypothesis needed for quantitative
+* Lemma 4.2 and Lemma 4.3 omit the global Lipschitz hypothesis needed for quantitative
   `O(h)` / `O(h^{p-1})` tail quadrature bounds when `p ≥ 2 / (1 - s)`
-  (`not_estT1_without_global_lipschitz`), and `\label{lem:ballorig}` / `\label{estT1}` require
+  (`not_estT1_without_global_lipschitz`), and Lemma 4.1 / Lemma 4.2 require
   non-vanishing gradient in the subquadratic range `1 < p < 2`
   (`not_symmBallIntegral_sub_tilingBallIntegral_without_noncrit`,
   `not_tailIntegral_sub_tilingTailIntegral_without_noncrit`). All quantitative `discErrRate`
@@ -71,7 +70,7 @@ open PDE TauCeti TauCeti.PDE
 section UnifiedErrorRate
 
 /-- Unified `(r, h)` discretization error scale for `discreteFracPLap{Int,Mid}` matching
-Cases (i)–(iii) of `\label{subsec:orders}`. -/
+Cases (i)–(iii) of Subsection 4.1 (`2023-03-04-OrdersMVP.tex:1310-1350`). -/
 def discErrRate (p s γ r h : ℝ) : ℝ :=
   if 3 < p then
     r ^ (p * (1 - s) - 3) * h ^ 2 + r ^ min 0 (p * (1 - s) - 2) * h + r ^ (γ + p * (1 - s))

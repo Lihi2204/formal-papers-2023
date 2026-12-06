@@ -60,6 +60,7 @@ namespace Papers.arxiv_2307_03429
 
 /-- Coordinatewise root-type sample transformation
 `(X_1, …, X_n) ↦ (a X_1^{1/b}, …, a X_n^{1/b})`. -/
+@[nolint defsWithUnderscore]
 noncomputable def sampleRootTransform {n : ℕ} (a b : ℝ) (x : Fin n → ℝ) : Fin n → ℝ :=
   fun j ↦ rootTransform a b (x j)
 
@@ -70,6 +71,7 @@ theorem sampleRootTransform_apply {n : ℕ} (a b : ℝ) (x : Fin n → ℝ) (j :
 
 /-- Coordinatewise inverse root-type sample transformation
 `(Y_1, …, Y_n) ↦ ((Y_1 / a)^b, …, (Y_n / a)^b)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def sampleInvRootTransform {n : ℕ} (a b : ℝ) (y : Fin n → ℝ) : Fin n → ℝ :=
   fun j ↦ invRootTransform a b (y j)
 
@@ -101,6 +103,7 @@ theorem sampleRootTransform_sampleInvRootTransform {n : ℕ} {a b : ℝ} {y : Fi
 /-- The scale–shape likelihood function (Eq. (2.3)):
 `\mathcal{L}(X_1, …, X_n; c, \kappa) =
 (\kappa^n / \prod_j X_j) \prod_j (X_j / c)^\kappa f_0((X_j / c)^\kappa)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def scaleShapeLikelihood {n : ℕ} (f₀ : ℝ → ℝ) (x : Fin n → ℝ) (c κ : ℝ) : ℝ :=
   (κ ^ n / ∏ j, x j) * ∏ j, ((x j / c) ^ κ * f₀ ((x j / c) ^ κ))
 
@@ -137,6 +140,7 @@ theorem scaleShapeLikelihood_eq_prod_pdf {n : ℕ} (f₀ : ℝ → ℝ) {x : Fin
 
 /-- The Jacobian factor `J(X; a, b) = \prod_{j=1}^n (b X_j^{1 - 1/b} / a)` connecting the
 likelihood of `Y_j = a X_j^{1/b}` to that of `X_j`. -/
+@[nolint defsWithUnderscore]
 noncomputable def likelihoodJacobian {n : ℕ} (a b : ℝ) (x : Fin n → ℝ) : ℝ :=
   ∏ j, (b * (x j) ^ (1 - b⁻¹) / a)
 
@@ -223,6 +227,7 @@ theorem scaleShapeLikelihood_sampleRootTransform_inv {n : ℕ} (f₀ : ℝ → �
 
 /-- `IsScaleShapeMLE f₀ x θ` asserts that `θ = (c, κ) ∈ (0, ∞) × (0, ∞)` maximizes
 `scaleShapeLikelihood f₀ x` over `(0, ∞) × (0, ∞)`. -/
+@[nolint defsWithUnderscore]
 def IsScaleShapeMLE {n : ℕ} (f₀ : ℝ → ℝ) (x : Fin n → ℝ) (θ : ℝ × ℝ) : Prop :=
   0 < θ.1 ∧ 0 < θ.2 ∧
     ∀ c κ : ℝ, 0 < c → 0 < κ → scaleShapeLikelihood f₀ x c κ ≤ scaleShapeLikelihood f₀ x θ.1 θ.2
@@ -236,6 +241,7 @@ theorem isScaleShapeMLE_iff {n : ℕ} (f₀ : ℝ → ℝ) (x : Fin n → ℝ) (
 
 /-- `IsUniqueScaleShapeMLE f₀ x θ` asserts that `θ` is the unique global maximizer of
 `scaleShapeLikelihood f₀ x` on `(0, ∞) × (0, ∞)`. -/
+@[nolint defsWithUnderscore]
 def IsUniqueScaleShapeMLE {n : ℕ} (f₀ : ℝ → ℝ) (x : Fin n → ℝ) (θ : ℝ × ℝ) : Prop :=
   IsScaleShapeMLE f₀ x θ ∧ ∀ θ' : ℝ × ℝ, IsScaleShapeMLE f₀ x θ' → θ' = θ
 

@@ -42,7 +42,7 @@ Helper bounds on the canonical `[0, 1]`-normalized total variation distance
 Read against `arXiv:2310.05792v1`:
 
 * `introduction.tex`, line 129 (`\tv{\mu}{\nu}`): `probTvDist_eq_iSup_sub`.
-* `appendix.tex`, `\label{lem:tv_summation_bound}` (one-step kernel TV building blocks):
+* `appendix.tex`, Lemma F.4 (lines 695–707, one-step kernel TV building blocks):
   `probTvDist_comp_le`, `probTvDist_comp_le_add_integral_of_le`, `probTvDist_comp_le_add_integral`,
   `probTvDist_comp_le_add_of_forall_le`.
 

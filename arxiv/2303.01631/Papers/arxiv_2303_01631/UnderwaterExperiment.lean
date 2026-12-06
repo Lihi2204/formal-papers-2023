@@ -11,18 +11,18 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Optimization.SumOfSquares.GramMatrix
 public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Mathlib.Probability.Distributions.Uniform
 public import Papers.arxiv_2303_01631.MotionPrimitives
 public import Papers.arxiv_2303_01631.RiskContour
-public import Papers.arxiv_2303_01631.RiskBounds
 public import Papers.arxiv_2303_01631.TubeVerification
-public import Papers.arxiv_2303_01631.TubeConstruction
 public import Papers.arxiv_2303_01631.OnlinePlanning
 
 import Mathlib.Algebra.MvPolynomial.Funext
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import Mathlib.Probability.Distributions.Uniform
+import PaperLib.Optimization.SumOfSquares.GramMatrix
+import Papers.arxiv_2303_01631.RiskBounds
+import Papers.arxiv_2303_01631.TubeConstruction
 import TauCeti.Probability.Distributions.Rademacher.Basic
 
 /-!
@@ -37,41 +37,40 @@ motion-planning experiment in a clustered uncertain environment from Han, Jasour
 ## Main declarations
 
 - **Continuous uniform distribution `Uniform[3/10, 4/10]` moments**:
-  `Papers.«arxiv-2303.01631».uniform34Measure`,
-  `Papers.«arxiv-2303.01631».uniform34Measure_def`,
-  `Papers.«arxiv-2303.01631».isProbabilityMeasure_uniform34Measure`,
-  `Papers.«arxiv-2303.01631».integrable_uniform34_pow`,
-  `Papers.«arxiv-2303.01631».integral_uniform34_pow`,
-  `Papers.«arxiv-2303.01631».integral_uniform34_sq`,
-  `Papers.«arxiv-2303.01631».integral_uniform34_pow_four`,
-  `Papers.«arxiv-2303.01631».variance_uniform34_sq`.
+  `Papers.arxiv_2303_01631.uniform34Measure`,
+  `Papers.arxiv_2303_01631.uniform34Measure_def`,
+  `Papers.arxiv_2303_01631.isProbabilityMeasure_uniform34Measure`,
+  `Papers.arxiv_2303_01631.integrable_uniform34_pow`,
+  `Papers.arxiv_2303_01631.integral_uniform34_pow`,
+  `Papers.arxiv_2303_01631.integral_uniform34_sq`,
+  `Papers.arxiv_2303_01631.integral_uniform34_pow_four`,
+  `Papers.arxiv_2303_01631.variance_uniform34_sq`.
 - **Section 4.1 — Underwater robot in clustered environment**:
-  `Papers.«arxiv-2303.01631».underwaterClusterObstacle`,
-  `Papers.«arxiv-2303.01631».underwaterClusterObstacle_def`,
-  `Papers.«arxiv-2303.01631».evalObstaclePoly_underwaterClusterObstacle`,
-  `Papers.«arxiv-2303.01631».mem_obstacleSet_underwaterClusterObstacle_iff`,
-  `Papers.«arxiv-2303.01631».underwaterClusterObstacle_eq_ballObstaclePoly`,
-  `Papers.«arxiv-2303.01631».underwaterGoalRegion`,
-  `Papers.«arxiv-2303.01631».underwaterGoalRegion_def`,
-  `Papers.«arxiv-2303.01631».mem_underwaterGoalRegion_iff`,
-  `Papers.«arxiv-2303.01631».isClosed_underwaterGoalRegion`,
-  `Papers.«arxiv-2303.01631».measurableSet_underwaterGoalRegion`,
-  `Papers.«arxiv-2303.01631».piecewiseLinearPoint`,
-  `Papers.«arxiv-2303.01631».piecewiseLinearPoint_def`,
-  `Papers.«arxiv-2303.01631».piecewiseLinearPoint_node`,
-  `Papers.«arxiv-2303.01631».pathTrackingCost`,
-  `Papers.«arxiv-2303.01631».pathTrackingCost_def`,
-  `Papers.«arxiv-2303.01631».pathTrackingCost_nonneg`,
-  `Papers.«arxiv-2303.01631».pathTrackingCost_eq_zero_iff`,
-  `Papers.«arxiv-2303.01631».underwaterClusterObstacle_innerRiskContour_of_dist_sq_ge`,
-  `Papers.«arxiv-2303.01631».underwaterClusterObstacle_riskContour_of_dist_sq_ge`,
-  `Papers.«arxiv-2303.01631».exp1_risk_numbers`,
-  `Papers.«arxiv-2303.01631».exp1_underwater_endToEnd_witness`.
+  `Papers.arxiv_2303_01631.underwaterClusterObstacle`,
+  `Papers.arxiv_2303_01631.underwaterClusterObstacle_def`,
+  `Papers.arxiv_2303_01631.evalObstaclePoly_underwaterClusterObstacle`,
+  `Papers.arxiv_2303_01631.mem_obstacleSet_underwaterClusterObstacle_iff`,
+  `Papers.arxiv_2303_01631.underwaterClusterObstacle_eq_ballObstaclePoly`,
+  `Papers.arxiv_2303_01631.underwaterGoalRegion`,
+  `Papers.arxiv_2303_01631.underwaterGoalRegion_def`,
+  `Papers.arxiv_2303_01631.mem_underwaterGoalRegion_iff`,
+  `Papers.arxiv_2303_01631.isClosed_underwaterGoalRegion`,
+  `Papers.arxiv_2303_01631.measurableSet_underwaterGoalRegion`,
+  `Papers.arxiv_2303_01631.piecewiseLinearPoint`,
+  `Papers.arxiv_2303_01631.piecewiseLinearPoint_def`,
+  `Papers.arxiv_2303_01631.piecewiseLinearPoint_node`,
+  `Papers.arxiv_2303_01631.pathTrackingCost`,
+  `Papers.arxiv_2303_01631.pathTrackingCost_def`,
+  `Papers.arxiv_2303_01631.pathTrackingCost_nonneg`,
+  `Papers.arxiv_2303_01631.pathTrackingCost_eq_zero_iff`,
+  `Papers.arxiv_2303_01631.underwaterClusterObstacle_innerRiskContour_of_dist_sq_ge`,
+  `Papers.arxiv_2303_01631.underwaterClusterObstacle_riskContour_of_dist_sq_ge`,
+  `Papers.arxiv_2303_01631.exp1_risk_numbers`,
+  `Papers.arxiv_2303_01631.exp1_underwater_endToEnd_witness`.
 
 ## Source correspondence
 
-In `arXiv:2303.01631v1`, Section 4.1 (`sec/experiments.tex`, lines 16--45, `\label{fig:exp1}`,
-`\label{fig:exp1_hist}`):
+In `arXiv:2303.01631v2`, Section 4.1 (`sec/experiments.tex`, lines 16--45, Figure 3, Figure 4):
 - Uncertain disc obstacle `(x - x_i)^2 + (y - y_i)^2 ≤ w^2` with `w ~ Uniform[0.3, 0.4]`:
   `uniform34Measure`, `underwaterClusterObstacle`,
   `underwaterClusterObstacle_innerRiskContour_of_dist_sq_ge`.
@@ -86,7 +85,7 @@ In `arXiv:2303.01631v1`, Section 4.1 (`sec/experiments.tex`, lines 16--45, `\lab
 None in this module.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2303_01631
 
@@ -98,12 +97,13 @@ open scoped BigOperators Matrix
 section Uniform34Moments
 
 /-- Continuous uniform probability measure on `Set.Icc (3 / 10 : ℝ) (4 / 10)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def uniform34Measure : Measure ℝ :=
   ProbabilityTheory.cond volume (Set.Icc (3 / 10 : ℝ) (4 / 10))
 
 /-- Definitional unfolding of `uniform34Measure`. -/
 theorem uniform34Measure_def :
-    uniform34Measure = ProbabilityTheory.cond volume (Set.Icc (3 / 10 : ℝ) (4 / 10)) := rfl
+    uniform34Measure = ProbabilityTheory.cond volume (Set.Icc (3 / 10 : ℝ) (4 / 10)) := by rfl
 
 /-- `uniform34Measure` is a probability measure on `ℝ`. -/
 instance isProbabilityMeasure_uniform34Measure : IsProbabilityMeasure uniform34Measure := by
@@ -301,6 +301,7 @@ section Experiment1Underwater
 
 /-- Uncertain 2D disc obstacle polynomial `(x - cx) ^ 2 + (y - cy) ^ 2 - w ^ 2` centered at
 `(cx, cy)` with uncertain radius `w`. -/
+@[nolint defsWithUnderscore]
 noncomputable def underwaterClusterObstacle (cx cy : ℝ) :
     MvPolynomial (Fin 2 ⊕ Fin 1 ⊕ Unit) ℝ :=
   (MvPolynomial.X (Sum.inl 0) - MvPolynomial.C cx) ^ 2 +
@@ -312,7 +313,7 @@ theorem underwaterClusterObstacle_def (cx cy : ℝ) :
     underwaterClusterObstacle cx cy =
       (MvPolynomial.X (Sum.inl 0) - MvPolynomial.C cx) ^ 2 +
         (MvPolynomial.X (Sum.inl 1) - MvPolynomial.C cy) ^ 2 -
-        MvPolynomial.X (Sum.inr (Sum.inl 0)) ^ 2 := rfl
+        MvPolynomial.X (Sum.inr (Sum.inl 0)) ^ 2 := by rfl
 
 /-- Pointwise evaluation of `underwaterClusterObstacle cx cy`. -/
 @[simp, grind =]
@@ -338,6 +339,7 @@ theorem underwaterClusterObstacle_eq_ballObstaclePoly (cx cy : ℝ) :
   simp
 
 /-- Terminal goal region `{(x, y) | (x - 11/2) ^ 2 + (y - 2) ^ 2 ≤ (9/100) ^ 2}`. -/
+@[nolint defsWithUnderscore]
 def underwaterGoalRegion : Set (EuclideanSpace ℝ (Fin 2)) :=
   {x | (x 0 - 11 / 2) ^ 2 + (x 1 - 2) ^ 2 ≤ (9 / 100) ^ 2}
 
@@ -345,13 +347,13 @@ def underwaterGoalRegion : Set (EuclideanSpace ℝ (Fin 2)) :=
 theorem underwaterGoalRegion_def :
     underwaterGoalRegion =
       {x : EuclideanSpace ℝ (Fin 2) | (x 0 - 11 / 2) ^ 2 + (x 1 - 2) ^ 2 ≤ (9 / 100) ^ 2} :=
-  rfl
+  by rfl
 
 /-- Membership characterization for `underwaterGoalRegion`. -/
 @[simp, grind =]
 theorem mem_underwaterGoalRegion_iff (x : EuclideanSpace ℝ (Fin 2)) :
     x ∈ underwaterGoalRegion ↔ (x 0 - 11 / 2) ^ 2 + (x 1 - 2) ^ 2 ≤ (9 / 100) ^ 2 :=
-  Iff.rfl
+  by rfl
 
 /-- `underwaterGoalRegion` is closed in `EuclideanSpace ℝ (Fin 2)`. -/
 theorem isClosed_underwaterGoalRegion : IsClosed underwaterGoalRegion := by
@@ -368,6 +370,7 @@ theorem measurableSet_underwaterGoalRegion : MeasurableSet underwaterGoalRegion 
 
 /-- Piecewise-linear interpolation along `M + 1` reference waypoints `waypoints : Fin (M + 1) →
 EuclideanSpace ℝ (Fin n)` parameterized by `s ∈ [0, 1]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def piecewiseLinearPoint {n M : ℕ}
     (waypoints : Fin (M + 1) → EuclideanSpace ℝ (Fin n)) (s : ℝ) :
     EuclideanSpace ℝ (Fin n) :=
@@ -391,7 +394,7 @@ theorem piecewiseLinearPoint_def {n M : ℕ}
         have hidx : idx < m + 1 := Nat.lt_succ_of_le (min_le_left m _)
         let j : Fin (m + 1) := ⟨idx, hidx⟩
         let τ := max 0 (min 1 (s * ((m + 1 : ℕ) : ℝ) - (idx : ℝ)))
-        (1 - τ) • waypoints j.castSucc + τ • waypoints j.succ := rfl
+        (1 - τ) • waypoints j.castSucc + τ • waypoints j.succ := by rfl
 
 /-- At normalized breakpoint `s = j / M` (`0 < M`), `piecewiseLinearPoint waypoints (j / M)`
 evaluates to `waypoints j`. -/
@@ -423,6 +426,7 @@ theorem piecewiseLinearPoint_node {n M : ℕ} (hM : 0 < M)
 
 /-- Sum of squared distances between expected rolled-out states and the piecewise-linear reference
 path at normalized horizon steps `(k + 1) / T`. -/
+@[nolint defsWithUnderscore]
 noncomputable def pathTrackingCost {Ω Ω_w : Type*} [MeasurableSpace Ω] {n m T M : ℕ}
     (μ : Measure Ω)
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m) → Ω_w → EuclideanSpace ℝ (Fin n))
@@ -441,7 +445,7 @@ theorem pathTrackingCost_def {Ω Ω_w : Type*} [MeasurableSpace Ω] {n m T M : �
     pathTrackingCost μ f x₀ mp w waypoints =
       ∑ k : Fin T,
         ‖(∫ ω, stochasticRollout f (x₀ ω) mp (w ω) k.succ ∂μ) -
-          piecewiseLinearPoint waypoints ((k.1 + 1 : ℝ) / T)‖ ^ 2 := rfl
+          piecewiseLinearPoint waypoints ((k.1 + 1 : ℝ) / T)‖ ^ 2 := by rfl
 
 /-- Nonnegativity of `pathTrackingCost`. -/
 theorem pathTrackingCost_nonneg {Ω Ω_w : Type*} [MeasurableSpace Ω] {n m T M : ℕ}
@@ -667,6 +671,7 @@ private lemma exp1_degree4_sos_certificate :
     exact hbU_sos.smul (by norm_num)
   have hb₃ : Optimization.SumOfSquares.IsBoundedDegreeSOS 2 σ₃ :=
     (Optimization.SumOfSquares.isBoundedDegreeSOS_C 2 (by norm_num)).add hbU_sos
+  rw [isBoundedDegreeSOSTubeCertificate_iff]
   exact ⟨σ₀, MvPolynomial.C (19 / 750 : ℝ), MvPolynomial.C (19 / 3000 : ℝ),
     σ₃, MvPolynomial.C 1, MvPolynomial.C (1 / 4 : ℝ), hb₀,
     Optimization.SumOfSquares.isBoundedDegreeSOS_C 2 (by norm_num),
@@ -690,7 +695,7 @@ theorem exp1_underwater_endToEnd_witness :
         shapeMatrices := fun _ ↦ Q
         cost := fun k ↦ if k = 0 then 1 else 5 }
     let w : ℕ → Fin 1 → ℝ → Fin 1 → ℝ := fun _ _ ω_w _ ↦ ω_w
-    let p : ℕ → Fin 1 → MvPolynomial (Fin 2 ⊕ Fin 1 ⊕ Unit) ℝ :=
+    let p : ℕ → Fin 1 → ObstaclePoly 2 1 :=
       fun _ _ ↦ underwaterClusterObstacle (-1) 0
     let feasible : ℕ → Fin 2 → Prop := fun c k ↦
       IsJointSOSTubeCertificate (fun i ↦ secondMomentPoly P_w (w c i) (p c i))
@@ -710,9 +715,10 @@ theorem exp1_underwater_endToEnd_witness :
   classical
   intro P_x P_w Q lib w p feasible X
   obtain ⟨hmom0, hP1_eq, _⟩ := uniform34_cluster_moments (-1) 0
-  have h1 : ∀ c, feasible c 1 := fun c i ↦ by
-    fin_cases i
-    exact exp1_degree4_sos_certificate.isSOSTubeCertificate
+  have h1 : ∀ c, feasible c 1 := fun c ↦
+    (isJointSOSTubeCertificate_iff _ _ _ _ _ _ _).mpr fun i ↦ by
+      fin_cases i
+      exact exp1_degree4_sos_certificate.isSOSTubeCertificate
   have hpos1 : ∀ c : ℕ, ∀ i : Fin 1, ∀ s ∈ Set.Icc (0 : ℝ) 1,
       ∀ x ∈ ellipsoidTube (lib.shapeMatrices 1) (lib.trajectories 1) s,
         0 < evalStateTimePoly (secondMomentPoly P_w (w c i) (p c i)) x s := by
@@ -720,7 +726,8 @@ theorem exp1_underwater_endToEnd_witness :
     fin_cases i
     have hsos1 : IsSOSTubeCertificate (secondMomentPoly P_w (w c 0) (p c 0))
         (firstMomentPoly P_w (w c 0) (p c 0))
-        (lib.shapeMatrices 1) (lib.trajectories 1) (1 / 10) 0 1 := h1 c 0
+        (lib.shapeMatrices 1) (lib.trajectories 1) (1 / 10) 0 1 :=
+      (isJointSOSTubeCertificate_iff _ _ _ _ _ _ _).mp (h1 c) 0
     have hNeg : evalStateTimePoly (firstMomentPoly P_w (w c 0) (p c 0)) x s < 0 := by
       have hSub : x ∈ ellipsoidTube Q (quadNominalTraj 1 0) s := hx
       rw [mem_ellipsoidTube_smul_one_iff] at hSub
@@ -746,7 +753,8 @@ theorem exp1_underwater_endToEnd_witness :
       hmom0 hNeg ?_
     · exact (mem_innerRiskContour_iff_momentPoly P_w (w c 0) (p c 0) (1 / 10) s x
         hmom0).mp hrc |>.2.1
-    · obtain ⟨σ₀, σ₁, σ₂, σ₃, σ₄, σ₅, hσ₀, hσ₁, hσ₂, _, _, _, eq₁, _⟩ := hsos1
+    · rw [isSOSTubeCertificate_iff] at hsos1
+      obtain ⟨σ₀, σ₁, σ₂, σ₃, σ₄, σ₅, hσ₀, hσ₁, hσ₂, _, _, _, eq₁, _⟩ := hsos1
       have hnonneg := evalStateTimePoly_nonneg_on_ellipsoidTube_of_sos
         (firstMomentPoly P_w (w c 0) (p c 0) ^ 2 -
           MvPolynomial.C (1 - (1 : ℝ) / 10) * secondMomentPoly P_w (w c 0) (p c 0))

@@ -1450,6 +1450,9 @@ theorem nonvacuity_witness :
   have htf := theorem_feasibility nonvacuityInstance hfeas
   exact ⟨hfeas, htf.1, htf.2.1, theorem_approximation nonvacuityInstance hfeas⟩
 
+attribute [nolint defsWithUnderscore]
+  nonvacuityInstance
+
 end Papers.arxiv_2307_00949
 
 end

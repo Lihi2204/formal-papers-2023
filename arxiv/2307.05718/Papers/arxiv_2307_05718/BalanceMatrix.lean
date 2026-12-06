@@ -37,11 +37,11 @@ This module formalizes Section 4 of Shahul Hameed K, Ramakrishnan K O, and Biju 
    `eigenvalues`. Also constructs a concrete counterexample on `K₂` witnessing the proof-step
    conjugate-transpose order discrepancy (`S * D * Sᴴ` vs `Sᴴ * D * S`) at line 237.
 3. **Associated complete csg `K_n^{φ'}` and background results** (`Theorems 4.3, 4.4`, `Lemma 4.5`,
-   `Theorem 4.6` / `\label{reduced1}`):
+   `Theorem 4.6`):
    constructs `Papers.arxiv_2307_05718.assocCompleteGain`, proves
    `(⊤ : SimpleGraph V).hermitianAdjMatrix (assocCompleteGain G φ) = csgDistMatrix G φ`, records
    Theorems 4.3, 4.4 (characteristic polynomial, Hermitian eigenvalues, and real spectrum forms),
-   and Lemma 4.5, disproves the literal modulus-only formulation of `\label{reduced1}` on
+   and Lemma 4.5, disproves the literal modulus-only formulation of `Theorem 4.6` on
    `cycleGraph 4` (`witnessModNotArgCycle4`), and proves the repaired equivalence assuming
    `IsDistCompat G φ` and `G.Connected`.
 4. **Distance-matrix spectral characterization of balance** (`Theorem 4.7`):
@@ -122,13 +122,13 @@ This module formalizes Section 4 of Shahul Hameed K, Ramakrishnan K O, and Biju 
 * Line 237 (proof of Theorem 4.2): writes `D(G^{φ^ζ}) = S D(G^φ) S^*` for `S = diag(ζ)`, whereas
   `φ^ζ(uv) = star (ζ u) * φ(uv) * ζ v` yields `S^* D(G^φ) S`
   (`Papers.arxiv_2307_05718.csgDistMatrix_conjSkewSwitch_ne_left_conj_right_conjTranspose`).
-* Lines 260–262 (Theorem 4.6 / `\label{reduced1}`): assumes only modulus-wise distance
+* Lines 260–262 (Theorem 4.6): assumes only modulus-wise distance
   compatibility, under which `K_n^{φ'}` fails to be defined (`D^{max} ≠ D^{min}`) and fails
   Hermitian conjugate symmetry (`Papers.arxiv_2307_05718.witnessModNotArgCycle4`); holds once full
   distance compatibility (`IsDistCompat`) and connectedness are assumed.
 -/
 
-@[expose] public section
+public section
 
 open Matrix Polynomial SimpleGraph
 open scoped Finset
@@ -450,7 +450,7 @@ variable {V : Type*}
 
 /-- Canonical spanning-subgraph homomorphism embedding `G : SimpleGraph V` into
 `(⊤ : SimpleGraph V)`. -/
-def toTopHom (G : SimpleGraph V) : G →g (⊤ : SimpleGraph V) where
+@[expose] def toTopHom (G : SimpleGraph V) : G →g (⊤ : SimpleGraph V) where
   toFun := id
   map_rel' h := h.ne
 
@@ -474,7 +474,7 @@ theorem IsConjSkewGain.isDistCompat_conjSkewAbs_of_isModDistCompat
 
 /-- The associated complete-graph gain `φ' : (⊤ : SimpleGraph V).Dart → ℂ` defined on `K_n` by
 `φ' (u, v) = φ^{max}_{(u, v)} * d(u, v)`. -/
-noncomputable def assocCompleteGain [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+@[expose] noncomputable def assocCompleteGain [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     (φ : G.Dart → ℂ) : (⊤ : SimpleGraph V).Dart → ℂ :=
   fun d ↦ maxShortestWalkGain G φ d.fst d.snd * (G.dist d.fst d.snd : ℂ)
 
@@ -574,7 +574,7 @@ theorem csg_balanced_iff_hermitianAdjMatrix_cospectral_abs {G : SimpleGraph V} {
         (G.hermitianAdjMatrix (SimpleGraph.conjSkewAbs φ)).charpoly :=
   hφ.charpoly_hermitianAdjMatrix_eq_abs_iff.symm
 
-/-- **Theorem 4.4 (`\label{switchshk1}`, eigenvalues form)**: a finite conjugate skew gain graph
+/-- **Theorem 4.4 (eigenvalues form)**: a finite conjugate skew gain graph
 `(G, φ)` is balanced if and only if `H(G, φ)` and `H(G, conjSkewAbs φ)` have identical Hermitian
 eigenvalue functions. -/
 theorem csg_balanced_iff_eigenvalues_hermitianAdjMatrix_eq_abs {G : SimpleGraph V}
@@ -622,7 +622,7 @@ private lemma hermitianAdjMatrix_neg_conjSkewAbs {W : Type*} (G : SimpleGraph W)
   · simp [h]
   · simp [h]
 
-/-- **Theorem 4.4 (`\label{switchshk1}`, real spectrum form on connected graphs)**: a finite
+/-- **Theorem 4.4 (real spectrum form on connected graphs)**: a finite
 connected conjugate skew gain graph `(G, φ)` is balanced if and only if `H(G, φ)` and
 `H(G, conjSkewAbs φ)` have the same real spectrum `spectrum ℝ`. -/
 theorem csg_balanced_iff_spectrum_real_hermitianAdjMatrix_eq_abs {G : SimpleGraph V}
@@ -1013,7 +1013,7 @@ private lemma maxShortestWalkGain_witnessModNotArgCycle4_20 :
     simp [Prod.Lex.toLex_le_toLex] at hle_I
     norm_num at hle_I
 
-/-- Counterexample to the literal modulus-only hypothesis of `\label{reduced1}`: for
+/-- Counterexample to the literal modulus-only hypothesis of Theorem 4.6 (`main.tex:260`): for
 `witnessModNotArgCycle4`, `assocCompleteGain` fails Hermitian symmetry on `K₄` (`φ'(0, 2) = 2i`
 while `φ'(2, 0) = 2i ≠ -2i`), so `K_4^{φ'}` is not a conjugate skew gain graph. -/
 theorem not_isConjSkewGain_assocCompleteGain_witnessModNotArgCycle4 :

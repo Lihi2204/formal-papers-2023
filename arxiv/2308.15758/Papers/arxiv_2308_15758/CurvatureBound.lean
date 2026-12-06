@@ -78,6 +78,7 @@ namespace Papers.arxiv_2308_15758
 variable {α : Type*}
 
 /-- The set `X^G_i = {a : [a] ∈ X, ρ_a(∅) > 0, a feasible at G.take i}` (`main.tex:338`). -/
+@[nolint defsWithUnderscore]
 def feasiblePosActions (X : Set (List α)) (f : List α → ℝ) (G : List α) (i : ℕ) : Set α :=
   {a : α | [a] ∈ X ∧ (0 : ℝ) < discreteDeriv f [] a ∧ IsFeasible X (G.take i) a}
 
@@ -116,6 +117,7 @@ theorem feasiblePosActions_stringMatroidOfMatroid {M : Matroid α} {K : ℕ} (hK
 
 /-- Definition 4 (`main.tex:342-344`): stagewise curvature factor
 `α_i := inf_{a ∈ X^G_i} (ρ_a(G.take i) / ρ_a(∅))`, defaulting to `1` when `X^G_i` is empty. -/
+@[nolint defsWithUnderscore]
 noncomputable def stageAlpha (X : Set (List α)) (f : List α → ℝ) (G : List α) (i : ℕ) : ℝ := by
   classical
   exact if (feasiblePosActions X f G i).Nonempty then
@@ -242,6 +244,7 @@ theorem stageAlpha_mul_le {X : Set (List α)} {f : List α → ℝ}
     exact (le_div_iff₀ hpos).mp hle
 
 /-- Minimum stagewise factor `α := min_{1 ≤ i ≤ K} α_i` (Remark 8, `main.tex:347`). -/
+@[nolint defsWithUnderscore]
 noncomputable def minAlpha (X : Set (List α)) (f : List α → ℝ) (G : List α) (K : ℕ) : ℝ :=
   if h : 0 < K then
     Finset.inf' Finset.univ (Finset.univ_nonempty_iff.mpr ⟨⟨0, h⟩⟩)
@@ -249,6 +252,7 @@ noncomputable def minAlpha (X : Set (List α)) (f : List α → ℝ) (G : List �
   else 1
 
 /-- Greedy curvature `α_G := 1 - α` of Conforti and Cornuéjols (`main.tex:303-307`). -/
+@[nolint defsWithUnderscore]
 noncomputable def greedyCurvature (X : Set (List α)) (f : List α → ℝ) (G : List α) (K : ℕ) : ℝ :=
   1 - minAlpha X f G K
 
@@ -294,6 +298,7 @@ theorem greedyCurvatureBound_eq (X : Set (List α)) (f : List α → ℝ) (G : L
   ring
 
 /-- The finite sum `∑_{i=1}^K (1 / α_i) ρ_{g_i}(G_{i-1})` used in Definition 5 (`main.tex:352`). -/
+@[nolint defsWithUnderscore]
 noncomputable def curvatureSumS (X : Set (List α)) (f : List α → ℝ) (G : List α) (K : ℕ) : ℝ :=
   ∑ i : Fin K,
     if h : i.1 < G.length then
@@ -313,12 +318,18 @@ theorem curvatureSumS_eq (X : Set (List α)) (f : List α → ℝ) {G : List α}
 
 /-- Definition 5 (`main.tex:349-356`): the curvature-based upper bound `S(G_K, α) : WithTop ℝ`,
 equal to `∑_{i=1}^K (1 / α_i) ρ_{g_i}(G_{i-1})` when `α > 0` and `⊤` (`+∞`) when `α ≤ 0`. -/
+@[nolint defsWithUnderscore]
 noncomputable def curvatureUpperBoundS (X : Set (List α)) (f : List α → ℝ) (G : List α) (K : ℕ) :
     WithTop ℝ :=
   if (0 : ℝ) < minAlpha X f G K then
     (curvatureSumS X f G K : ℝ)
   else
     ⊤
+
+/-- When `α ≤ 0`, `S(G_K, α) = ⊤`. -/
+theorem curvatureUpperBoundS_of_minAlpha_le_zero {X : Set (List α)} {f : List α → ℝ} {G : List α}
+    {K : ℕ} (hα : minAlpha X f G K ≤ 0) : curvatureUpperBoundS X f G K = ⊤ := by
+  simp [curvatureUpperBoundS, not_lt.mpr hα]
 
 /-- Lemma 4 (finite case, `main.tex:361-367`): when `α > 0` and `(G, O)` satisfies Remark 2,
 `f(O_K) ≤ ∑_{i=1}^K (1 / α_i) ρ_{g_i}(G_{i-1})`. -/
@@ -417,6 +428,7 @@ structure IsTopSingletons (X : Set (List α)) (f : List α → ℝ) (G r : List 
       discreteDeriv f [] a ≤ discreteDeriv f [] (r[i.1]'(length_eq.symm ▸ i.2))
 
 /-- Definition 6 (`main.tex:376`): the top-`K` singleton upper bound `R := ∑_{i=1}^K ρ_{r_i}(∅)`. -/
+@[nolint defsWithUnderscore]
 def singletonUpperBoundR (f : List α → ℝ) (r : List α) : ℝ :=
   (r.map (fun a ↦ discreteDeriv f [] a)).sum
 
@@ -690,6 +702,7 @@ theorem singletonUpperBoundR_le_mul_first {X : Set (List α)} {f : List α → �
 
 /-- Definition 7 (`main.tex:383-389`): the combined upper bound `B = min(S(G_K, α), R)` combining
 the curvature sum `S(G_K, α)` and the singleton sum `R` (`main.tex:338`, `main.tex:381`). -/
+@[nolint defsWithUnderscore]
 noncomputable def combinedUpperBoundB (X : Set (List α)) (f : List α → ℝ)
     (G r : List α) (K : ℕ) : ℝ :=
   if (0 : ℝ) < minAlpha X f G K then
@@ -746,6 +759,7 @@ theorem combinedUpperBoundB_le_mul_first {X : Set (List α)} {f : List α → �
 
 /-- Definition 7 (`main.tex:384-388`): the stagewise coefficient `β_i`, equal to `α_i` when
 `R ≥ S(G_K, α)` and `ρ_{g_i}(G_{i-1}) / f([r_i])` when `R < S(G_K, α)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def stageBeta (X : Set (List α)) (f : List α → ℝ)
     (G r : List α) (K : ℕ) (i : Fin K) : ℝ :=
   if curvatureUpperBoundS X f G K ≤ (singletonUpperBoundR f r : WithTop ℝ) then
@@ -756,7 +770,15 @@ noncomputable def stageBeta (X : Set (List α)) (f : List α → ℝ)
     else 0
   else 0
 
+/-- When `R < S(G_K, α)`, `β_i = ρ_{g_i}(G_{i-1}) / f([r_i])`. -/
+theorem stageBeta_of_lt {X : Set (List α)} {f : List α → ℝ} {G r : List α} {K : ℕ} (i : Fin K)
+    (hlt : (singletonUpperBoundR f r : WithTop ℝ) < curvatureUpperBoundS X f G K)
+    (hG : i.1 < G.length) (hr : i.1 < r.length) :
+    stageBeta X f G r K i = discreteDeriv f (G.take i.1) (G[i.1]'hG) / f [r[i.1]'hr] := by
+  simp [stageBeta, not_le_of_gt hlt, hG, hr]
+
 /-- Remark 9 (`main.tex:391`): `β := min_{1 ≤ i ≤ K} β_i`. -/
+@[nolint defsWithUnderscore]
 noncomputable def minBeta (X : Set (List α)) (f : List α → ℝ)
     (G r : List α) (K : ℕ) : ℝ :=
   if h : 0 < K then
@@ -805,6 +827,78 @@ theorem combinedUpperBoundB_eq_sum_inv_stageBeta {X : Set (List α)} {f : List �
     have hir : i.1 < r.length := hrlen.symm ▸ i.2
     simp only [stageBeta, hle, ↓reduceIte, hiG, ↓reduceDIte, hir]
     rw [inv_div, div_mul_cancel₀ _ (hnz i), discreteDeriv_nil hf0]
+
+/-- On any finite-rank set matroid `M`, if the `i`-th greedy increment `ρ_{g_i}(G_{i-1})` is
+nonzero, then `f̃([r_i]) > 0` (so `β_i` in Definition 7 never divides by zero unless `0 / 0` occurs
+from `ρ_{g_i}(G_{i-1}) = 0`). -/
+theorem setMatroid_topSingleton_pos_of_greedy_deriv_ne_zero {M : Matroid α} {K : ℕ}
+    (hK : M.eRank = K) {f : Set α → ℝ} (hf : IsSetSubmodularOn f M) (hf0 : f ∅ = 0)
+    {G r : List α}
+    (hG : IsGreedyString (stringMatroidOfMatroid M) (stringExtension f) G K)
+    (hr : IsTopSingletons (stringMatroidOfMatroid M) (stringExtension f) G r K) (i : Fin K)
+    (hne : discreteDeriv (stringExtension f) (G.take i.1)
+      (G[i.1]'(hG.length_eq.symm ▸ i.2)) ≠ 0) :
+    (0 : ℝ) < stringExtension f [r[i.1]'(hr.length_eq.symm ▸ i.2)] := by
+  classical
+  have hX := isFiniteRankStringMatroid_ofMatroid M hK
+  have hsub := isStringSubmodularOn_stringExtension hf
+  have hGtake : G.take i.1 ∈ stringMatroidOfMatroid M := hX.take_mem hG.mem i.1
+  have hGfeas : IsFeasible (stringMatroidOfMatroid M) (G.take i.1)
+      (G[i.1]'(hG.length_eq.symm ▸ i.2)) := by
+    rw [isFeasible_iff, ← List.take_succ_eq_append_getElem]; exact hX.take_mem hG.mem (i.1 + 1)
+  have hgi_pos : (0 : ℝ) < discreteDeriv (stringExtension f) (G.take i.1)
+      (G[i.1]'(hG.length_eq.symm ▸ i.2)) :=
+    lt_of_le_of_ne (hsub.forwardMonotone.discreteDeriv_nonneg hGtake hGfeas) hne.symm
+  by_contra hnot
+  have hr_deriv_le :
+      discreteDeriv (stringExtension f) [] (r[i.1]'(hr.length_eq.symm ▸ i.2)) ≤ 0 := by
+    rw [discreteDeriv_nil (stringExtension_nil hf0)]; exact not_lt.mp hnot
+  have hGnd : G.Nodup := ((mem_stringMatroidOfMatroid_iff M G).mp hG.mem).1
+  have hindG : M.Indep (stringToSet G) := ((mem_stringMatroidOfMatroid_iff M G).mp hG.mem).2
+  have hpref_len : (G.take (i.1 + 1)).length = i.1 + 1 := by
+    rw [List.length_take, hG.length_eq]; omega
+  have hcard_lt : (r.take i.1).toFinset.card < (G.take (i.1 + 1)).toFinset.card := by
+    rw [List.toFinset_card_of_nodup hGnd.take, hpref_len]
+    exact lt_of_le_of_lt (List.toFinset_card_le _) (by rw [List.length_take, hr.length_eq]; omega)
+  obtain ⟨a, haG_fin, hartake_fin⟩ := Finset.not_subset.mp fun hsub_fin ↦
+    (not_le_of_gt hcard_lt) (Finset.card_le_card hsub_fin)
+  obtain ⟨j, hj_lt, rfl⟩ := List.mem_iff_getElem.mp (List.mem_toFinset.mp haG_fin)
+  have hj_le : j ≤ i.1 := by rw [hpref_len] at hj_lt; omega
+  have hjK : j < K := lt_of_le_of_lt hj_le i.2
+  have hget : (G.take (i.1 + 1))[j]'hj_lt = G[j]'(hG.length_eq.symm ▸ hjK) := List.getElem_take
+  have hsing_a : [G[j]'(hG.length_eq.symm ▸ hjK)] ∈ stringMatroidOfMatroid M := by
+    refine (mem_stringMatroidOfMatroid_iff M _).mpr ⟨List.nodup_singleton _, hindG.subset ?_⟩
+    intro x hx; have : x = G[j]'(hG.length_eq.symm ▸ hjK) := by simpa [mem_stringToSet_iff] using hx
+    exact (mem_stringToSet_iff G x).mpr (this ▸ List.getElem_mem _)
+  have hgj_nil_le : discreteDeriv (stringExtension f) [] (G[j]'(hG.length_eq.symm ▸ hjK)) ≤ 0 := by
+    have harg := hr.argmax_step i _ (by rwa [hget]) fun h ↦ hartake_fin (List.mem_toFinset.mpr h)
+    rw [hget] at harg; exact harg.trans hr_deriv_le
+  rcases eq_or_lt_of_le hj_le with hji | hji
+  · subst hji; linarith [hsub.discreteDeriv_le_empty hX.nil_mem hGtake hsing_a hGfeas]
+  · have hGj_take : G.take j ∈ stringMatroidOfMatroid M := hX.take_mem hG.mem j
+    have hgi_not_mem : G[i.1]'(hG.length_eq.symm ▸ i.2) ∉ G.take j := by
+      intro hmem; obtain ⟨k, hk, heq⟩ := List.mem_iff_getElem.mp hmem
+      have hk_len : k < j := lt_of_lt_of_le hk (List.length_take_le _ _)
+      rw [show (G.take j)[k]'hk = G[k]'(hG.length_eq.symm ▸ lt_trans hk_len hjK) from
+        List.getElem_take] at heq
+      have hidx := (List.nodup_iff_injective_getElem.mp hGnd)
+        (a₁ := ⟨k, hG.length_eq.symm ▸ lt_trans hk_len hjK⟩)
+        (a₂ := ⟨i.1, hG.length_eq.symm ▸ i.2⟩) heq
+      simp only [Fin.ext_iff] at hidx; omega
+    have hgi_feas_j : IsFeasible (stringMatroidOfMatroid M) (G.take j)
+        (G[i.1]'(hG.length_eq.symm ▸ i.2)) := by
+      refine (isFeasible_stringMatroidOfMatroid_iff hGj_take _).mpr ⟨hgi_not_mem, hindG.subset ?_⟩
+      intro x hx; rcases Set.mem_insert_iff.mp hx with rfl | hx_take
+      · exact (mem_stringToSet_iff G _).mpr (List.getElem_mem _)
+      · exact stringToSet_subset_of_prefix (List.take_prefix j G) hx_take
+    have hGj_feas : IsFeasible (stringMatroidOfMatroid M) (G.take j)
+        (G[j]'(hG.length_eq.symm ▸ hjK)) := by
+      rw [isFeasible_iff, ← List.take_succ_eq_append_getElem]; exact hX.take_mem hG.mem (j + 1)
+    have h1 := (hasDiminishingReturnsOn_iff _ _).mp hsub.diminishingReturns hGj_take hGtake
+      (List.take_prefix_take_left hji.le) _ hgi_feas_j hGfeas
+    have h2 := hG.discreteDeriv_le ⟨j, hjK⟩ hgi_feas_j
+    have h3 := hsub.discreteDeriv_le_empty hX.nil_mem hGj_take hsing_a hGj_feas
+    linarith
 
 /-- Algebraic rewriting identity from the proof of Theorem 2 (`main.tex:411`):
 `f(G_K) / B = β + (1 / B) ∑_{i=1}^K (1 - β / β_i) ρ_{g_i}(G_{i-1})` whenever `B` equals
@@ -1062,6 +1156,7 @@ theorem theorem2_uniform_nodup [Nonempty α] {K : ℕ} (hKpos : 0 < K)
 /-- With-replacement singleton upper bound `R_unif := K · ρ_{g_1}(∅)` for uniform string matroids
 where actions may repeat arbitrarily (`main.tex:249`, `main.tex:322`, sharp repair of Definition 6
 for uniform string matroids). -/
+@[nolint defsWithUnderscore]
 def uniformSingletonUpperBoundR (f : List α → ℝ) (G : List α) (K : ℕ) : ℝ :=
   if h : 0 < G.length then (K : ℝ) * discreteDeriv f [] (G[0]'h) else 0
 
@@ -1072,6 +1167,7 @@ theorem uniformSingletonUpperBoundR_eq (f : List α → ℝ) {G : List α} (hG :
 
 /-- Combined upper bound `B_unif := min(S(G_K, α), K · ρ_{g_1}(∅))` for uniform string matroids
 allowing repeated actions. -/
+@[nolint defsWithUnderscore]
 noncomputable def uniformCombinedUpperBoundB (f : List α → ℝ) (G : List α) (K : ℕ) : ℝ :=
   if (0 : ℝ) < minAlpha (uniformStringMatroid α K) f G K then
     min (curvatureSumS (uniformStringMatroid α K) f G K) (uniformSingletonUpperBoundR f G K)
@@ -1093,6 +1189,56 @@ theorem uniformCombinedUpperBoundB_of_minAlpha_le_zero {f : List α → ℝ} {G 
   have hnot : ¬ (0 : ℝ) < minAlpha (uniformStringMatroid α K) f G K := not_lt.mpr hα
   simp [uniformCombinedUpperBoundB, hnot]
 
+/-- Remark 9 / Definition 6 with-replacement upper bound (`main.tex:249`, `main.tex:379`,
+`main.tex:392`) for ALL uniform string matroids `𝒜*_K`: `f(O) ≤ R_unif = K · ρ_{g_1}(∅)`. -/
+theorem eval_le_uniformSingletonUpperBoundR [Nonempty α] {K : ℕ} (hKpos : 0 < K)
+    {f : List α → ℝ} (hf : IsStringSubmodularOn f (uniformStringMatroid α K)) (hf0 : f [] = 0)
+    {G O : List α} (hG : IsGreedyString (uniformStringMatroid α K) f G K)
+    (hO : O ∈ uniformStringMatroid α K) :
+    f O ≤ uniformSingletonUpperBoundR f G K := by
+  have hX := isFiniteRankStringMatroid_uniform (α := α) K
+  rw [uniformSingletonUpperBoundR_eq f (hG.length_eq.symm ▸ hKpos) K,
+    eval_eq_sum_discreteDeriv hf0 O]
+  calc
+    ∑ i : Fin O.length, discreteDeriv f (O.take i.1) (O[i.1]'i.2)
+        ≤ ∑ _i : Fin O.length, discreteDeriv f [] (G[0]'(hG.length_eq.symm ▸ hKpos)) := by
+          refine Finset.sum_le_sum fun i _ ↦ hf.discreteDeriv_le_first_greedy hX.nil_mem hKpos hG
+            (hX.take_mem hO i.1)
+            (by rw [mem_uniformStringMatroid_iff]; simpa using Nat.succ_le_of_lt hKpos) ?_
+          rw [isFeasible_iff, ← List.take_succ_eq_append_getElem]; exact hX.take_mem hO (i.1 + 1)
+    _ = (O.length : ℝ) * discreteDeriv f [] (G[0]'(hG.length_eq.symm ▸ hKpos)) := by simp
+    _ ≤ (K : ℝ) * discreteDeriv f [] (G[0]'(hG.length_eq.symm ▸ hKpos)) :=
+          mul_le_mul_of_nonneg_right (Nat.cast_le.mpr (hX.length_le hO))
+            (hf.forwardMonotone.discreteDeriv_nonneg hX.nil_mem
+              (by rw [isFeasible_nil_iff, mem_uniformStringMatroid_iff]
+                  simpa using Nat.succ_le_of_lt hKpos))
+
+/-- Remark 9 (`main.tex:392`) for ALL uniform string matroids `𝒜*_K` (allowing repeated actions):
+`f(O) ≤ B_unif ≤ K · ρ_{g_1}(∅)`. -/
+theorem eval_le_uniformCombinedUpperBoundB [Nonempty α] {K : ℕ} (hKpos : 0 < K)
+    {f : List α → ℝ} (hf : IsStringSubmodularOn f (uniformStringMatroid α K)) (hf0 : f [] = 0)
+    {G O : List α} (hG : IsGreedyString (uniformStringMatroid α K) f G K)
+    (hO : O ∈ uniformStringMatroid α K) :
+    f O ≤ uniformCombinedUpperBoundB f G K ∧
+      uniformCombinedUpperBoundB f G K ≤
+        (K : ℝ) * discreteDeriv f [] (G[0]'(hG.length_eq.symm ▸ hKpos)) := by
+  have hBcoe : (uniformCombinedUpperBoundB f G K : WithTop ℝ) =
+      min (curvatureUpperBoundS (uniformStringMatroid α K) f G K)
+        (uniformSingletonUpperBoundR f G K : WithTop ℝ) := by
+    unfold uniformCombinedUpperBoundB curvatureUpperBoundS
+    split_ifs
+    · exact (WithTop.coe_min _ _).symm
+    · simp
+  have hOB : f O ≤ uniformCombinedUpperBoundB f G K := by
+    rw [← WithTop.coe_le_coe, hBcoe]
+    exact le_min (eval_le_curvatureUpperBoundS_uniform hf hf0 hG hO)
+      (WithTop.coe_le_coe.mpr (eval_le_uniformSingletonUpperBoundR hKpos hf hf0 hG hO))
+  have hBK : uniformCombinedUpperBoundB f G K ≤
+      (K : ℝ) * discreteDeriv f [] (G[0]'(hG.length_eq.symm ▸ hKpos)) := by
+    rw [← uniformSingletonUpperBoundR_eq f (hG.length_eq.symm ▸ hKpos) K]
+    unfold uniformCombinedUpperBoundB; split_ifs <;> [exact min_le_right _ _; exact le_rfl]
+  exact ⟨hOB, hBK⟩
+
 /-- Sharp repaired Theorem 2 (`main.tex:397-419`) for ALL uniform string matroids `𝒜*_K` (allowing
 arbitrary repeated actions in `O`), using `B_unif = min(S(G_K, α), K · ρ_{g_1}(∅))`. -/
 theorem theorem2_uniform [Nonempty α] {K : ℕ} (hKpos : 0 < K)
@@ -1104,58 +1250,13 @@ theorem theorem2_uniform [Nonempty α] {K : ℕ} (hKpos : 0 < K)
         1 / (K : ℝ) + minAlpha (uniformStringMatroid α K) f G K * ((K : ℝ) - 1) / (K : ℝ) ∧
       1 / (K : ℝ) + minAlpha (uniformStringMatroid α K) f G K * ((K : ℝ) - 1) / (K : ℝ) =
         1 - greedyCurvature (uniformStringMatroid α K) f G K * ((K : ℝ) - 1) / (K : ℝ) := by
-  have hX := isFiniteRankStringMatroid_uniform (α := α) K
-  have hG0 : 0 < G.length := hG.length_eq.symm ▸ hKpos
-  have hR_eq :
-      uniformSingletonUpperBoundR f G K =
-        (K : ℝ) * discreteDeriv f [] (G[0]'(hG.length_eq.symm ▸ hKpos)) := by
-    simp [uniformSingletonUpperBoundR, hG0]
-  have hO_le_R : f O ≤ uniformSingletonUpperBoundR f G K := by
-    rw [hR_eq, eval_eq_sum_discreteDeriv hf0 O]
-    calc
-      ∑ i : Fin O.length, discreteDeriv f (O.take i.1) (O[i.1]'i.2)
-          ≤ ∑ _i : Fin O.length, discreteDeriv f [] (G[0]'(hG.length_eq.symm ▸ hKpos)) := by
-            refine Finset.sum_le_sum fun i _ ↦ ?_
-            have htake : O.take i.1 ∈ uniformStringMatroid α K := hX.take_mem hO i.1
-            have hsing : [O[i.1]'i.2] ∈ uniformStringMatroid α K := by
-              rw [mem_uniformStringMatroid_iff]; simpa using Nat.succ_le_of_lt hKpos
-            have hfeas : IsFeasible (uniformStringMatroid α K) (O.take i.1) (O[i.1]'i.2) := by
-              rw [isFeasible_iff, ← List.take_succ_eq_append_getElem]
-              exact hX.take_mem hO (i.1 + 1)
-            exact hf.discreteDeriv_le_first_greedy hX.nil_mem hKpos hG htake hsing hfeas
-      _ = (O.length : ℝ) * discreteDeriv f [] (G[0]'(hG.length_eq.symm ▸ hKpos)) := by simp
-      _ ≤ (K : ℝ) * discreteDeriv f [] (G[0]'(hG.length_eq.symm ▸ hKpos)) := by
-            have hlen : (O.length : ℝ) ≤ (K : ℝ) := Nat.cast_le.mpr (hX.length_le hO)
-            have hg1_nn : (0 : ℝ) ≤ discreteDeriv f [] (G[0]'(hG.length_eq.symm ▸ hKpos)) := by
-              refine hf.forwardMonotone.discreteDeriv_nonneg hX.nil_mem ?_
-              rw [isFeasible_nil_iff, mem_uniformStringMatroid_iff]
-              simpa using Nat.succ_le_of_lt hKpos
-            exact mul_le_mul_of_nonneg_right hlen hg1_nn
-  have hBcoe :
-      (uniformCombinedUpperBoundB f G K : WithTop ℝ) =
-        min (curvatureUpperBoundS (uniformStringMatroid α K) f G K)
-          (uniformSingletonUpperBoundR f G K : WithTop ℝ) := by
+  obtain ⟨hOB, hBK⟩ := eval_le_uniformCombinedUpperBoundB hKpos hf hf0 hG hO
+  have hBS : (uniformCombinedUpperBoundB f G K : WithTop ℝ) ≤
+      curvatureUpperBoundS (uniformStringMatroid α K) f G K := by
     unfold uniformCombinedUpperBoundB curvatureUpperBoundS
-    split_ifs
-    · exact (WithTop.coe_min _ _).symm
-    · simp
-  have hOB : f O ≤ uniformCombinedUpperBoundB f G K := by
-    rw [← WithTop.coe_le_coe, hBcoe]
-    exact le_min (eval_le_curvatureUpperBoundS_uniform hf hf0 hG hO)
-      (WithTop.coe_le_coe.mpr hO_le_R)
-  have hBS :
-      (uniformCombinedUpperBoundB f G K : WithTop ℝ) ≤
-        curvatureUpperBoundS (uniformStringMatroid α K) f G K := by
-    rw [hBcoe]; exact min_le_left _ _
-  have hBK :
-      uniformCombinedUpperBoundB f G K ≤
-        (K : ℝ) * discreteDeriv f [] (G[0]'(hG.length_eq.symm ▸ hKpos)) := by
-    rw [← hR_eq]
-    unfold uniformCombinedUpperBoundB
-    split_ifs
-    · exact min_le_right _ _
-    · exact le_rfl
-  exact greedy_ratio_ge_curvatureBound_of_upperBound hX hf hf0 hKpos hG hOpos hOB hBS hBK
+    split_ifs <;> [exact WithTop.coe_le_coe.mpr (min_le_left _ _); exact le_top]
+  exact greedy_ratio_ge_curvatureBound_of_upperBound (isFiniteRankStringMatroid_uniform K)
+    hf hf0 hKpos hG hOpos hOB hBS hBK
 
 /-- Theorem 1 (`main.tex:311-316`, Conforti–Cornuéjols 1984) on any finite-rank set matroid `M`:
 `f̃(G_K) / f̃(O) ≥ 1 - α_G (K - 1) / K`. Note that no finiteness assumption on `M.E` is needed
@@ -1333,77 +1434,51 @@ theorem exists_uniform_counterexample_R_lt_opt :
         List.getElem_cons_zero, uniformCounterexampleObj_append_singleton, ↓reduceIte]
       split_ifs <;> norm_num
   have hr : IsTopSingletons X f G r 2 := by
-    refine ⟨rfl, by decide, ?_, ?_, ?_⟩
-    · intro a _
-      rw [mem_uniformStringMatroid_iff]
-      simp
-    · intro _ _
-      rfl
-    · intro i a _ hatake
-      fin_cases i
-      · simp only [r, f, uniformCounterexampleObj_discreteDeriv, List.getElem_cons_zero, ↓reduceIte]
-        split_ifs <;> norm_num
-      · have hne0 : a ≠ 0 := by
-          intro h0
-          apply hatake
-          simp [r, h0]
-        have ha1 : a = 1 := by omega
-        rw [ha1]
-        simp [f, r, uniformCounterexampleObj_discreteDeriv]
+    refine ⟨rfl, by decide, fun a _ ↦ by rw [mem_uniformStringMatroid_iff]; simp,
+      fun _ _ ↦ rfl, fun i a _ hatake ↦ ?_⟩
+    fin_cases i
+    · simp only [r, f, uniformCounterexampleObj_discreteDeriv, List.getElem_cons_zero, ↓reduceIte]
+      split_ifs <;> norm_num
+    · have ha1 : a = 1 := by
+        have hne0 : a ≠ 0 := fun h0 ↦ hatake (by simp [r, h0])
+        omega
+      rw [ha1]; simp [f, r, uniformCounterexampleObj_discreteDeriv]
   have hα_stage : ∀ i : Fin 2, stageAlpha X f G i.1 = 1 := by
     intro i
     have hne : (feasiblePosActions X f G i.1).Nonempty := by
-      refine ⟨0, ?_, ?_, ?_⟩
-      · rw [mem_uniformStringMatroid_iff]; decide
-      · rw [uniformCounterexampleObj_discreteDeriv]; norm_num
-      · rw [isFeasible_uniformStringMatroid_iff]
-        have := i.2
-        simp [G]
-        omega
+      refine ⟨0, by rw [mem_uniformStringMatroid_iff]; decide,
+        by rw [uniformCounterexampleObj_discreteDeriv]; norm_num, ?_⟩
+      rw [isFeasible_uniformStringMatroid_iff]; have := i.2; simp [G]; omega
     rw [stageAlpha_eq_sInf hne]
-    have himg :
-        (fun a ↦ discreteDeriv f (G.take i.1) a / discreteDeriv f [] a) ''
-          feasiblePosActions X f G i.1 = {1} := by
-      ext y
-      constructor
+    have himg : (fun a ↦ discreteDeriv f (G.take i.1) a / discreteDeriv f [] a) ''
+        feasiblePosActions X f G i.1 = {1} := by
+      ext y; constructor
       · rintro ⟨a, ⟨_, hpos, _⟩, rfl⟩
-        simp only [f, uniformCounterexampleObj_discreteDeriv] at hpos ⊢
-        simp [div_self hpos.ne']
-      · intro hy
-        rcases hne with ⟨a, ha⟩
-        refine ⟨a, ha, ?_⟩
-        simp only [Set.mem_singleton_iff] at hy
-        rw [hy]
-        have hpos := ha.2.1
-        simp only [f, uniformCounterexampleObj_discreteDeriv] at hpos ⊢
+        simp only [f, uniformCounterexampleObj_discreteDeriv] at hpos ⊢; simp [div_self hpos.ne']
+      · intro hy; rcases hne with ⟨a, ha⟩; refine ⟨a, ha, ?_⟩
+        simp only [Set.mem_singleton_iff] at hy; rw [hy]
+        have hpos := ha.2.1; simp only [f, uniformCounterexampleObj_discreteDeriv] at hpos ⊢
         exact div_self hpos.ne'
     rw [himg, csInf_singleton]
-  have hα_eq : minAlpha X f G 2 = 1 := by
-    apply le_antisymm (minAlpha_le_one X f G 2)
-    exact le_minAlpha (by omega) fun i ↦ by rw [hα_stage i]
+  have hα_eq : minAlpha X f G 2 = 1 :=
+    le_antisymm (minAlpha_le_one X f G 2) (le_minAlpha (by omega) fun i ↦ by rw [hα_stage i])
   have hR_eq : singletonUpperBoundR f r = 11 := by
     rw [singletonUpperBoundR_eq_sum f (r := r) (K := 2) rfl, Fin.sum_univ_two]
     simp only [r, Fin.val_zero, Fin.val_one, List.getElem_cons_zero, List.getElem_cons_succ, f,
-      uniformCounterexampleObj_discreteDeriv]
-    norm_num
+      uniformCounterexampleObj_discreteDeriv]; norm_num
   have hS_eq : curvatureSumS X f G 2 = 20 := by
     rw [curvatureSumS_eq X f hGreedy.length_eq, Fin.sum_univ_two]
     have hα0 : stageAlpha X f G 0 = 1 := hα_stage 0
     have hα1 : stageAlpha X f G 1 = 1 := hα_stage 1
-    simp only [Fin.val_zero, Fin.val_one, hα0, hα1, inv_one, one_mul, G, List.getElem_cons_zero,
-      List.getElem_cons_succ, f, uniformCounterexampleObj_discreteDeriv]
+    simp only [Fin.val_zero, Fin.val_one, hα0, hα1, inv_one, one_mul, G,
+      List.getElem_cons_zero, List.getElem_cons_succ, f, uniformCounterexampleObj_discreteDeriv]
     norm_num
   have hB_eq : combinedUpperBoundB X f G r 2 = 11 := by
     have hαpos : (0 : ℝ) < minAlpha X f G 2 := by linarith [hα_eq]
-    simp only [combinedUpperBoundB, hαpos, ↓reduceIte, hS_eq, hR_eq]
-    norm_num
-  refine ⟨f, G, O, r, hX, hf, hf0, hOpt, hGreedy, hr, ?_, ?_, ?_, ?_, ?_⟩
-  · linarith
-  · linarith
-  · linarith
-  · linarith
-  · rw [show f G = 20 from hOeval, hB_eq]
-    norm_num
+    simp only [combinedUpperBoundB, hαpos, ↓reduceIte, hS_eq, hR_eq]; norm_num
+  refine ⟨f, G, O, r, hX, hf, hf0, hOpt, hGreedy, hr,
+    by linarith, by linarith, by linarith, by linarith, ?_⟩
+  rw [show f G = 20 from hOeval, hB_eq]; norm_num
 
 end UniformCounterexample
 

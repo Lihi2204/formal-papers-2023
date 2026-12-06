@@ -20,9 +20,9 @@ public import PaperLib.Optimization.MonotoneOperator.Yosida
 
 Core definitions and worst-case regret guarantees for the Generalized Implicit
 Follow-The-Regularized-Leader (FTRL) framework on a real inner product space `E`, formalizing
-Section 1 and Section 3 (`\label{thm:main}`) of Keyi Chen and Francesco Orabona,
+Section 1 and Section 3 (Theorem 3.1) of Keyi Chen and Francesco Orabona,
 *Generalized Implicit Follow-The-Regularized-Leader* (`arXiv:2306.00201v1`). Proximal update
-equivalences from Subsection 3.1 (`\label{sec:prox}`) live in
+equivalences from Subsection 3.1 (`mainresult.tex:137-206`) live in
 `Papers.«arxiv-2306.00201».ProximalEquivalence`.
 
 Rounds are 0-indexed (`t = 0, ..., T - 1`), corresponding to rounds `1, ..., T` in the paper, with
@@ -66,15 +66,15 @@ initial dual accumulator `giftrlTheta z 0 = 0` and update
 ## Source correspondence
 
 Read against `arXiv:2306.00201v1`:
-- `intro.tex` (`\label{sec:intro}`): `onlineRegret`, `onlineRegret_eq_sum_sub`,
+- `intro.tex` (Section 1): `onlineRegret`, `onlineRegret_eq_sum_sub`,
   `onlineRegret_add_const` (additive-constant invariance also noted in `aprox.tex`).
-- `mainresult.tex` (`\label{sec:mainres}`):
-  - `\label{eq:subgradient_ineq}`: `subgradient_loss_sub_le`, `fenchel_young_loss_sub_le`,
+- `mainresult.tex` (Section 3):
+  - Eq. `(1)` (`mainresult.tex:7-10`): `subgradient_loss_sub_le`, `fenchel_young_loss_sub_le`,
     `fenchel_young_loss_sub_eq_subgradient`.
-  - `\label{eq:h}`, `\label{eq:hprime}`, `\label{alg:giftrl}`: `restrictToSet`, `restrictedConj`,
+  - Eqs. `(2)`–`(3)` and Algorithm 1 (`mainresult.tex:22-54`): `restrictToSet`, `restrictedConj`,
     `lossConj`, `giftrlTheta`, `giftrlObj`, `giftrlHEReal`, `giftrlHPrimeEReal`, `giftrlH`,
     `giftrlHPrime`, `giftrlDelta`, `giftrlDeltaPrime`.
-  - `\label{thm:main}`: `giftrl_linear_loss_equality`, `giftrl_step_diff_eq_H`,
+  - Theorem 3.1 (`mainresult.tex:61-83`): `giftrl_linear_loss_equality`, `giftrl_step_diff_eq_H`,
     `giftrl_step_diff_le_HPrime`, `giftrl_regret_le_of_H`, `giftrl_regret_le_of_H_feasible`,
     `giftrl_regret_le_of_HPrime`, `giftrl_regret_le_of_HPrime_feasible`,
     `giftrl_main_concrete_witness`.
@@ -83,16 +83,18 @@ Read against `arXiv:2306.00201v1`:
 
 In `arXiv:2306.00201v1` (`arXiv:2306.00201`, see `Papers/arxiv-2306.00201/README.md`
 `## Formalization Notes`):
-- `mainresult.tex`, Eq. `(3)` (`\label{eq:hprime}`): the definition of $H'_t(\bz)$ writes
+- `mainresult.tex`, Eq. `(3)` (`mainresult.tex:28-31`): the definition of $H'_t(\bz)$ writes
   $\psi^\star_{t,V}(\btheta_t - \bz_t)$ instead of $\psi^\star_{t,V}(\btheta_t - \bz)$ (which is
   the intended function of $\bz$ used in the proof and in Subsection 3.1).
-- `mainresult.tex`, second bullet of Theorem 3.1 (`\label{thm:main}`): the displayed sum writes
+- `mainresult.tex`, second bullet of Theorem 3.1 (`mainresult.tex:74-82`): the displayed sum writes
   $-\delta_t$ instead of $-\delta'_t = H'_t(\bz_t) - H'_t(\bg_t)$, and the quantifier
   "for any $\bu \in \R^d$" is omitted from the second bullet.
-- `mainresult.tex`, Theorem 3.1 (`\label{thm:main}`): both bullets quantify over all
+- `mainresult.tex`, Theorem 3.1 (`mainresult.tex:61-83`): both bullets quantify over all
   $\bz_t \in \R^d$, whereas evaluating real-valued conjugates $\ell_t^\star(\bz_t)$ and
   $\psi_{t,V}^\star(\btheta_t - \bz_t)$ requires those conjugate values not to be $+\infty$ (made
-  explicit here via `≠ ⊤` hypotheses on the extended-real conjugates).
+  explicit here via `≠ ⊤` hypotheses on the extended-real conjugates; necessity witnessed by
+  `counterexample_thm31_H_unbounded_lossConj` and
+  `counterexample_thm31_HPrime_unbounded_psiConj`).
 - Minor typographical slips in `mainresult.tex`: `intro.tex` Table 1 omits negation signs on
   $\sum \bz_j$ in $\psi^\star_{i+1,V}$; `mainresult.tex` line 19 omits `\partial` in
   $\bz_t \in \ell_t(\bx_{t+1})$; line 34 omits subscript $t$ on $H$ and $H'$; and lines 90–91
@@ -115,7 +117,8 @@ variable {E : Type*}
 
 /-- Cumulative online regret over `T` rounds (`0` through `T - 1`) for loss sequence `ℓ`,
 algorithm iterates `x`, and comparator `u`. -/
-@[expose] def onlineRegret (T : ℕ) (ℓ : ℕ → E → ℝ) (x : ℕ → E) (u : E) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+def onlineRegret (T : ℕ) (ℓ : ℕ → E → ℝ) (x : ℕ → E) (u : E) : ℝ :=
   ∑ t ∈ Finset.range T, ℓ t (x t) - ∑ t ∈ Finset.range T, ℓ t u
 
 /-- Defining formula of `Papers.«arxiv-2306.00201».onlineRegret`. -/
@@ -153,7 +156,8 @@ theorem onlineRegret_add_const (T : ℕ) (ℓ : ℕ → E → ℝ) (c : ℕ → 
 
 /-- Extended-real restriction `ψ + i_V` of a real-valued regularizer `ψ` to `V`, defined via
 `MonotoneOperator.indicatorEReal V`. -/
-@[expose] def restrictToSet (ψ : E → ℝ) (V : Set E) (x : E) : EReal :=
+@[expose, nolint defsWithUnderscore]
+def restrictToSet (ψ : E → ℝ) (V : Set E) (x : E) : EReal :=
   (ψ x : EReal) + MonotoneOperator.indicatorEReal V x
 
 /-- Function-level unfolding of `Papers.«arxiv-2306.00201».restrictToSet` in terms of
@@ -198,7 +202,8 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 /-- Real representative `(ψ_V^\star θ).toReal` of the Fenchel conjugate of `ψ` restricted to `V`
 with respect to the inner product pairing on `E`. -/
-@[expose] def restrictedConj (ψ : E → ℝ) (V : Set E) (θ : E) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+def restrictedConj (ψ : E → ℝ) (V : Set E) (θ : E) : ℝ :=
   (TauCeti.fenchelConjugate (innerₗ E) (restrictToSet ψ V) θ).toReal
 
 /-- Defining formula of `Papers.«arxiv-2306.00201».restrictedConj`. -/
@@ -289,7 +294,8 @@ theorem restrictedConj_anti_on {ψ₁ ψ₂ : E → ℝ} {V : Set E} {θ : E}
 
 /-- Real representative `(ℓ^\star z).toReal` of the Fenchel conjugate of a real-valued loss
 `ℓ : E → ℝ`. -/
-@[expose] def lossConj (ℓ : E → ℝ) (z : E) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+def lossConj (ℓ : E → ℝ) (z : E) : ℝ :=
   (TauCeti.fenchelConjugate (innerₗ E) (fun x ↦ (ℓ x : EReal)) z).toReal
 
 /-- Defining formula of `Papers.«arxiv-2306.00201».lossConj`. -/
@@ -362,7 +368,8 @@ variable {E : Type*} [AddCommGroup E]
 
 /-- Dual accumulator `θ_t = -∑_{i < t} z_i` in Generalized Implicit FTRL, with `θ_0 = 0` and
 `θ_{t+1} = θ_t - z_t`. -/
-@[expose] def giftrlTheta (z : ℕ → E) (t : ℕ) : E :=
+@[expose, nolint defsWithUnderscore]
+def giftrlTheta (z : ℕ → E) (t : ℕ) : E :=
   -∑ i ∈ Finset.range t, z i
 
 /-- Defining formula of `Papers.«arxiv-2306.00201».giftrlTheta`. -/
@@ -388,7 +395,8 @@ section MainTheorem
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 /-- Cumulative FTRL objective `F_t(x) = ψ_t(x) + ∑_{i < t} ⟪z_i, x⟫_ℝ` at round `t`. -/
-@[expose] def giftrlObj (ψ : ℕ → E → ℝ) (z : ℕ → E) (t : ℕ) (x : E) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+def giftrlObj (ψ : ℕ → E → ℝ) (z : ℕ → E) (t : ℕ) (x : E) : ℝ :=
   ψ t x + ∑ i ∈ Finset.range t, ⟪z i, x⟫_ℝ
 
 /-- Defining formula of `Papers.«arxiv-2306.00201».giftrlObj`. -/
@@ -439,8 +447,9 @@ theorem restrictedConj_giftrlTheta_eq_neg_giftrlObj {ψ : ℕ → E → ℝ} {V 
   rw [restrictedConj_def, fenchelConjugate_restrictToSet_giftrlTheta_eq hx hmin, EReal.toReal_coe]
 
 /-- Extended-real surrogate dual objective
-`H_t(z) = ψ_{t+1,V}^\star(θ_t - z) + ℓ_t^\star(z)` (`\label{eq:h}`). -/
-@[expose] def giftrlHEReal (ψ : ℕ → E → ℝ) (V : Set E) (ℓ : ℕ → E → ℝ) (zSeq : ℕ → E) (t : ℕ)
+`H_t(z) = ψ_{t+1,V}^\star(θ_t - z) + ℓ_t^\star(z)` (Eq. `(2)`). -/
+@[expose, nolint defsWithUnderscore]
+def giftrlHEReal (ψ : ℕ → E → ℝ) (V : Set E) (ℓ : ℕ → E → ℝ) (zSeq : ℕ → E) (t : ℕ)
     (z : E) : EReal :=
   TauCeti.fenchelConjugate (innerₗ E) (restrictToSet (ψ (t + 1)) V) (giftrlTheta zSeq t - z) +
     TauCeti.fenchelConjugate (innerₗ E) (fun w ↦ (ℓ t w : EReal)) z
@@ -463,8 +472,9 @@ theorem giftrlHEReal_apply (ψ : ℕ → E → ℝ) (V : Set E) (ℓ : ℕ → E
   rfl
 
 /-- Extended-real surrogate dual objective
-`H'_t(z) = ψ_{t,V}^\star(θ_t - z) + ℓ_t^\star(z)` (`\label{eq:hprime}`). -/
-@[expose] def giftrlHPrimeEReal (ψ : ℕ → E → ℝ) (V : Set E) (ℓ : ℕ → E → ℝ) (zSeq : ℕ → E) (t : ℕ)
+`H'_t(z) = ψ_{t,V}^\star(θ_t - z) + ℓ_t^\star(z)` (Eq. `(3)`). -/
+@[expose, nolint defsWithUnderscore]
+def giftrlHPrimeEReal (ψ : ℕ → E → ℝ) (V : Set E) (ℓ : ℕ → E → ℝ) (zSeq : ℕ → E) (t : ℕ)
     (z : E) : EReal :=
   TauCeti.fenchelConjugate (innerₗ E) (restrictToSet (ψ t) V) (giftrlTheta zSeq t - z) +
     TauCeti.fenchelConjugate (innerₗ E) (fun w ↦ (ℓ t w : EReal)) z
@@ -488,7 +498,8 @@ theorem giftrlHPrimeEReal_apply (ψ : ℕ → E → ℝ) (V : Set E) (ℓ : ℕ 
 
 /-- Real representative of the surrogate dual objective
 `H_t(z) = ψ_{t+1,V}^\star(θ_t - z) + ℓ_t^\star(z)`. -/
-@[expose] def giftrlH (ψ : ℕ → E → ℝ) (V : Set E) (ℓ : ℕ → E → ℝ) (zSeq : ℕ → E) (t : ℕ) (z : E) :
+@[expose, nolint defsWithUnderscore]
+def giftrlH (ψ : ℕ → E → ℝ) (V : Set E) (ℓ : ℕ → E → ℝ) (zSeq : ℕ → E) (t : ℕ) (z : E) :
     ℝ :=
   restrictedConj (ψ (t + 1)) V (giftrlTheta zSeq t - z) + lossConj (ℓ t) z
 
@@ -509,7 +520,8 @@ theorem giftrlH_apply (ψ : ℕ → E → ℝ) (V : Set E) (ℓ : ℕ → E → 
 
 /-- Real representative of the surrogate dual objective
 `H'_t(z) = ψ_{t,V}^\star(θ_t - z) + ℓ_t^\star(z)`. -/
-@[expose] def giftrlHPrime (ψ : ℕ → E → ℝ) (V : Set E) (ℓ : ℕ → E → ℝ) (zSeq : ℕ → E) (t : ℕ)
+@[expose, nolint defsWithUnderscore]
+def giftrlHPrime (ψ : ℕ → E → ℝ) (V : Set E) (ℓ : ℕ → E → ℝ) (zSeq : ℕ → E) (t : ℕ)
     (z : E) : ℝ :=
   restrictedConj (ψ t) V (giftrlTheta zSeq t - z) + lossConj (ℓ t) z
 
@@ -569,7 +581,8 @@ theorem giftrlHPrimeEReal_eq_coe_giftrlHPrime {ψ : ℕ → E → ℝ} {V : Set 
     EReal.coe_toReal hψ_fin hψ_bot, EReal.coe_toReal hℓ_fin hℓ_bot]
 
 /-- Single-round surrogate improvement `δ_t = H_t(g_t) - H_t(z_t)`. -/
-@[expose] def giftrlDelta (ψ : ℕ → E → ℝ) (V : Set E) (ℓ : ℕ → E → ℝ) (zSeq gSeq : ℕ → E)
+@[expose, nolint defsWithUnderscore]
+def giftrlDelta (ψ : ℕ → E → ℝ) (V : Set E) (ℓ : ℕ → E → ℝ) (zSeq gSeq : ℕ → E)
     (t : ℕ) : ℝ :=
   giftrlH ψ V ℓ zSeq t (gSeq t) - giftrlH ψ V ℓ zSeq t (zSeq t)
 
@@ -588,7 +601,8 @@ theorem giftrlDelta_eq_zero_of_eq (ψ : ℕ → E → ℝ) (V : Set E) (ℓ : �
   simp [giftrlDelta_def, h]
 
 /-- Single-round surrogate improvement `δ'_t = H'_t(g_t) - H'_t(z_t)`. -/
-@[expose] def giftrlDeltaPrime (ψ : ℕ → E → ℝ) (V : Set E) (ℓ : ℕ → E → ℝ) (zSeq gSeq : ℕ → E)
+@[expose, nolint defsWithUnderscore]
+def giftrlDeltaPrime (ψ : ℕ → E → ℝ) (V : Set E) (ℓ : ℕ → E → ℝ) (zSeq gSeq : ℕ → E)
     (t : ℕ) : ℝ :=
   giftrlHPrime ψ V ℓ zSeq t (gSeq t) - giftrlHPrime ψ V ℓ zSeq t (zSeq t)
 
@@ -986,6 +1000,206 @@ theorem giftrl_main_concrete_witness :
   exact ⟨hu, hx_mem, hx_min, hg_mem, hz_fin, hψ_mono, hψ_fin, hdelta,
     giftrl_regret_le_of_H_feasible hu hx_mem hx_min hg_mem hz_fin,
     giftrl_regret_le_of_HPrime_feasible hu hx_mem hx_min hg_mem hz_fin hψ_mono hψ_fin⟩
+
+/-- Counterexample witnessing necessity of the conjugate-finiteness hypothesis `ℓ_t^\star(z_t) ≠ ⊤`
+in the real-valued Theorem 3.1 (`giftrl_regret_le_of_H`, `mainresult.tex:67-73`): on `E = ℝ`,
+`V = Set.univ`, `T = 1`, `ψ t w = (1 / 2) w^2`, `ℓ 0 w = 0`, `x 0 = 0`, `x 1 = -1`, `g 0 = 0`,
+`z 0 = 1`, and `u = 100`, all other hypotheses hold while `ℓ_0^\star(1) = ⊤` (so
+`lossConj (ℓ 0) 1 = 0`), giving `onlineRegret = 0 > -100 = RHS`. -/
+theorem counterexample_thm31_H_unbounded_lossConj :
+    let V : Set ℝ := Set.univ
+    let ψ : ℕ → ℝ → ℝ := fun _ w ↦ (1 / 2 : ℝ) * w ^ 2
+    let ℓ : ℕ → ℝ → ℝ := fun _ _ ↦ 0
+    let x : ℕ → ℝ := fun t ↦ if t = 0 then 0 else -1
+    let z : ℕ → ℝ := fun _ ↦ 1
+    let g : ℕ → ℝ := fun _ ↦ 0
+    let T : ℕ := 1
+    let u : ℝ := 100
+    (∀ t ≤ T, x t ∈ V) ∧
+      (∀ t ≤ T, IsMinOn (giftrlObj ψ z t) V (x t)) ∧
+      (∀ t < T, g t ∈ TauCeti.subdifferential (innerₗ ℝ) (fun w ↦ (ℓ t w : EReal)) (x t)) ∧
+      TauCeti.fenchelConjugate (innerₗ ℝ) (fun w ↦ (ℓ 0 w : EReal)) (z 0) = ⊤ ∧
+      ψ T u - ψ 0 (x 0) +
+          (∑ t ∈ Finset.range T,
+            (restrictedConj (ψ (t + 1)) V (giftrlTheta z t - g t) -
+              restrictedConj (ψ t) V (giftrlTheta z t) + ⟪x t, g t⟫_ℝ -
+              giftrlDelta ψ V ℓ z g t)) +
+          giftrlObj ψ z T (x T) - giftrlObj ψ z T u <
+        onlineRegret T ℓ x u := by
+  intro V ψ ℓ x z g T u
+  have hx_mem : ∀ t ≤ T, x t ∈ V := fun _ _ ↦ Set.mem_univ _
+  have hθ1 : giftrlTheta z 1 = -1 := by norm_num [giftrlTheta_succ, z]
+  have hx_min : ∀ t ≤ T, IsMinOn (giftrlObj ψ z t) V (x t) := by
+    intro t ht
+    interval_cases t
+    · intro w _
+      rw [Set.mem_ofPred_eq, giftrlObj_zero, giftrlObj_zero]
+      dsimp only [ψ, x]
+      simp only [↓reduceIte]
+      nlinarith [sq_nonneg w]
+    · intro w _
+      rw [Set.mem_ofPred_eq, giftrlObj_eq_sub_inner_giftrlTheta,
+        giftrlObj_eq_sub_inner_giftrlTheta]
+      simp only [ψ, x, one_ne_zero, ↓reduceIte, hθ1, RCLike.inner_apply, conj_trivial]
+      nlinarith [sq_nonneg (w + 1)]
+  have hg_mem :
+      ∀ t < T, g t ∈ TauCeti.subdifferential (innerₗ ℝ) (fun w ↦ (ℓ t w : EReal)) (x t) := by
+    intro t ht
+    interval_cases t
+    rw [TauCeti.mem_subdifferential_coe_iff]
+    intro w
+    simp [ℓ, g, innerₗ_apply_apply]
+  have hl_top :
+      TauCeti.fenchelConjugate (innerₗ ℝ) (fun w ↦ (ℓ 0 w : EReal)) (z 0) = ⊤ := by
+    by_contra hne
+    have hsub : ∀ r : ℝ, (r : EReal) ≤
+        TauCeti.fenchelConjugate (innerₗ ℝ) (fun w ↦ (ℓ 0 w : EReal)) (z 0) := fun r ↦ by
+      simpa [ℓ, z, innerₗ_apply_apply] using
+        TauCeti.sub_le_fenchelConjugate (innerₗ ℝ) (fun w ↦ (ℓ 0 w : EReal)) r (z 0)
+    cases hfc : TauCeti.fenchelConjugate (innerₗ ℝ) (fun w ↦ (ℓ 0 w : EReal)) (z 0) with
+    | bot => have := hsub 0; rw [hfc] at this; exact absurd this (by decide)
+    | top => exact hne hfc
+    | coe c =>
+      have := hsub (c + 1)
+      rw [hfc] at this
+      exact absurd (EReal.coe_le_coe_iff.mp this) (by linarith)
+  have hl_z : lossConj (ℓ 0) (z 0) = 0 := by rw [lossConj_def, hl_top]; rfl
+  have hl_g : lossConj (ℓ 0) (g 0) = 0 := by
+    rw [lossConj_eq_inner_sub_of_mem_subdifferential (hg_mem 0 Nat.one_pos)]
+    simp [ℓ, g, x]
+  have hr_g : restrictedConj (ψ 1) V (giftrlTheta z 0 - g 0) = 0 := by
+    have hm : IsMinOn (fun w : ℝ ↦ ψ 1 w - ⟪giftrlTheta z 0 - g 0, w⟫_ℝ) V 0 := by
+      intro w _
+      simp only [Set.mem_ofPred_eq, ψ, g, giftrlTheta_zero, RCLike.inner_apply, conj_trivial]
+      nlinarith [sq_nonneg w]
+    rw [restrictedConj_eq_of_isMinOn (Set.mem_univ 0) hm]
+    simp [ψ, g, giftrlTheta_zero]
+  have hr_0 : restrictedConj (ψ 0) V (giftrlTheta z 0) = 0 := by
+    rw [restrictedConj_giftrlTheta_eq_neg_giftrlObj (hx_mem 0 (by omega)) (hx_min 0 (by omega))]
+    simp [ψ, x]
+  have hr_z : restrictedConj (ψ 1) V (giftrlTheta z 0 - z 0) = 1 / 2 := by
+    rw [← giftrlTheta_succ,
+      restrictedConj_giftrlTheta_eq_neg_giftrlObj (hx_mem 1 le_rfl) (hx_min 1 le_rfl),
+      giftrlObj_eq_sub_inner_giftrlTheta]
+    simp only [ψ, x, one_ne_zero, ↓reduceIte, hθ1, RCLike.inner_apply, conj_trivial]
+    norm_num
+  have hviol :
+      ψ T u - ψ 0 (x 0) +
+          (∑ t ∈ Finset.range T,
+            (restrictedConj (ψ (t + 1)) V (giftrlTheta z t - g t) -
+              restrictedConj (ψ t) V (giftrlTheta z t) + ⟪x t, g t⟫_ℝ -
+              giftrlDelta ψ V ℓ z g t)) +
+          giftrlObj ψ z T (x T) - giftrlObj ψ z T u <
+        onlineRegret T ℓ x u := by
+    dsimp only [T]
+    rw [Finset.sum_range_one, giftrlDelta_def, giftrlH_def, giftrlH_def, hr_g, hr_0, hr_z, hl_g,
+      hl_z]
+    simp only [onlineRegret_def, giftrlObj_def, Finset.sum_range_one, ℓ, x, g, z, ψ, u,
+      one_ne_zero, ↓reduceIte, RCLike.inner_apply, conj_trivial]
+    norm_num
+  exact ⟨hx_mem, hx_min, hg_mem, hl_top, hviol⟩
+
+/-- Counterexample witnessing necessity of the regularizer conjugate-finiteness hypothesis
+`ψ_{t,V}^\star(θ_t - z_t) ≠ ⊤` in real-valued Theorem 3.1 (`giftrl_regret_le_of_HPrime`,
+`mainresult.tex:74-82`): on `E = ℝ`, `V = Set.univ`, `T = 1`, `ψ 0 w = 0`, `ψ 1 w = (1 / 2) w^2`
+(`ψ_0 ≤ ψ_1`), `ℓ 0 w = w`, `x 0 = 0`, `x 1 = -1`, `g 0 = z 0 = 1`, and `u = -10`, all other
+hypotheses hold while `ψ_{0,V}^\star(-1) = ⊤` (so `restrictedConj (ψ 0) V (-1) = 0`), giving
+`onlineRegret = 10 > 19 / 2 = RHS`. -/
+theorem counterexample_thm31_HPrime_unbounded_psiConj :
+    let V : Set ℝ := Set.univ
+    let ψ : ℕ → ℝ → ℝ := fun t w ↦ if t = 0 then 0 else (1 / 2 : ℝ) * w ^ 2
+    let ℓ : ℕ → ℝ → ℝ := fun _ w ↦ w
+    let x : ℕ → ℝ := fun t ↦ if t = 0 then 0 else -1
+    let z : ℕ → ℝ := fun _ ↦ 1
+    let g : ℕ → ℝ := fun _ ↦ 1
+    let T : ℕ := 1
+    let u : ℝ := -10
+    (∀ t ≤ T, x t ∈ V) ∧
+      (∀ t ≤ T, IsMinOn (giftrlObj ψ z t) V (x t)) ∧
+      (∀ t < T, g t ∈ TauCeti.subdifferential (innerₗ ℝ) (fun w ↦ (ℓ t w : EReal)) (x t)) ∧
+      (∀ t < T, TauCeti.fenchelConjugate (innerₗ ℝ) (fun w ↦ (ℓ t w : EReal)) (z t) ≠ ⊤) ∧
+      (∀ t < T, ∀ w ∈ V, ψ t w ≤ ψ (t + 1) w) ∧
+      TauCeti.fenchelConjugate (innerₗ ℝ) (restrictToSet (ψ 0) V) (giftrlTheta z 0 - z 0) = ⊤ ∧
+      ψ T u - ψ 0 (x 0) +
+          (∑ t ∈ Finset.range T,
+            (restrictedConj (ψ t) V (giftrlTheta z t - g t) -
+              restrictedConj (ψ t) V (giftrlTheta z t) + ⟪x t, g t⟫_ℝ -
+              giftrlDeltaPrime ψ V ℓ z g t)) +
+          giftrlObj ψ z T (x T) - giftrlObj ψ z T u <
+        onlineRegret T ℓ x u := by
+  intro V ψ ℓ x z g T u
+  have hx_mem : ∀ t ≤ T, x t ∈ V := fun _ _ ↦ Set.mem_univ _
+  have hθ1 : giftrlTheta z 1 = -1 := by norm_num [giftrlTheta_succ, z]
+  have hx_min : ∀ t ≤ T, IsMinOn (giftrlObj ψ z t) V (x t) := by
+    intro t ht
+    interval_cases t
+    · intro w _
+      simp [ψ, x]
+    · intro w _
+      rw [Set.mem_ofPred_eq, giftrlObj_eq_sub_inner_giftrlTheta,
+        giftrlObj_eq_sub_inner_giftrlTheta]
+      simp only [ψ, x, one_ne_zero, ↓reduceIte, hθ1, RCLike.inner_apply, conj_trivial]
+      nlinarith [sq_nonneg (w + 1)]
+  have hg_mem :
+      ∀ t < T, g t ∈ TauCeti.subdifferential (innerₗ ℝ) (fun w ↦ (ℓ t w : EReal)) (x t) := by
+    intro t ht
+    interval_cases t
+    rw [TauCeti.mem_subdifferential_coe_iff]
+    intro w
+    simp [ℓ, g, innerₗ_apply_apply]
+  have hz_fin :
+      ∀ t < T, TauCeti.fenchelConjugate (innerₗ ℝ) (fun w ↦ (ℓ t w : EReal)) (z t) ≠ ⊤ := by
+    intro t ht
+    interval_cases t
+    exact fenchelConjugate_loss_ne_top_of_mem_subdifferential (hg_mem 0 Nat.one_pos)
+  have hψ_mono : ∀ t < T, ∀ w ∈ V, ψ t w ≤ ψ (t + 1) w := by
+    intro t ht w _
+    interval_cases t
+    dsimp only [ψ]
+    simp only [↓reduceIte]
+    positivity
+  have hψ_top :
+      TauCeti.fenchelConjugate (innerₗ ℝ) (restrictToSet (ψ 0) V)
+        (giftrlTheta z 0 - z 0) = ⊤ := by
+    by_contra hne
+    have hsub : ∀ r : ℝ, (r : EReal) ≤
+        TauCeti.fenchelConjugate (innerₗ ℝ) (restrictToSet (ψ 0) V)
+          (giftrlTheta z 0 - z 0) := fun r ↦ by
+      have h0 := TauCeti.sub_le_fenchelConjugate (innerₗ ℝ) (restrictToSet (ψ 0) V) (-r)
+        (giftrlTheta z 0 - z 0)
+      rw [restrictToSet_of_mem _ (Set.mem_univ (-r))] at h0
+      simpa [ψ, z, giftrlTheta_zero, innerₗ_apply_apply] using h0
+    cases hfc :
+        TauCeti.fenchelConjugate (innerₗ ℝ) (restrictToSet (ψ 0) V)
+          (giftrlTheta z 0 - z 0) with
+    | bot => have := hsub 0; rw [hfc] at this; exact absurd this (by decide)
+    | top => exact hne hfc
+    | coe c =>
+      have := hsub (c + 1)
+      rw [hfc] at this
+      exact absurd (EReal.coe_le_coe_iff.mp this) (by linarith)
+  have hr_0 : restrictedConj (ψ 0) V (giftrlTheta z 0) = 0 := by
+    rw [restrictedConj_giftrlTheta_eq_neg_giftrlObj (hx_mem 0 (by omega)) (hx_min 0 (by omega))]
+    simp [ψ, x]
+  have hr_top : restrictedConj (ψ 0) V (giftrlTheta z 0 - g 0) = 0 := by
+    rw [restrictedConj_def, show g 0 = z 0 from rfl, hψ_top]
+    rfl
+  have hdelta_zero : giftrlDeltaPrime ψ V ℓ z g 0 = 0 :=
+    giftrlDeltaPrime_eq_zero_of_eq ψ V ℓ z g rfl
+  have hviol :
+      ψ T u - ψ 0 (x 0) +
+          (∑ t ∈ Finset.range T,
+            (restrictedConj (ψ t) V (giftrlTheta z t - g t) -
+              restrictedConj (ψ t) V (giftrlTheta z t) + ⟪x t, g t⟫_ℝ -
+              giftrlDeltaPrime ψ V ℓ z g t)) +
+          giftrlObj ψ z T (x T) - giftrlObj ψ z T u <
+        onlineRegret T ℓ x u := by
+    dsimp only [T]
+    rw [Finset.sum_range_one, hr_top, hr_0, hdelta_zero]
+    simp only [onlineRegret_def, giftrlObj_def, Finset.sum_range_one, ℓ, x, g, z, ψ, u,
+      one_ne_zero, ↓reduceIte, RCLike.inner_apply, conj_trivial]
+    norm_num
+  exact ⟨hx_mem, hx_min, hg_mem, hz_fin, hψ_mono, hψ_top, hviol⟩
 
 end ConcreteWitness
 

@@ -79,7 +79,7 @@ and 3 of Todd Bichoupan, *"Minimal Posets with Prescribed Maximal Chain Cardinal
   `maxChainCardMultiset`, `IsMinCardPosetFor`, `IsMinCardPosetFor.card_le`.
 -/
 
-@[expose] public section
+public section
 
 open Finset Function
 
@@ -91,6 +91,7 @@ section MaximalChains
 
 /-- The finite set of all maximal chains (represented as finite subsets) of a finite carrier `P`
 equipped with a relation `≤`. -/
+@[nolint defsWithUnderscore]
 noncomputable def maximalChains (P : Type*) [LE P] [Fintype P] : Finset (Finset P) :=
   @Finset.filter (Finset P) (fun C : Finset P ↦ IsMaxChain (· ≤ ·) (C : Set P))
     (Classical.decPred _) Finset.univ
@@ -99,7 +100,7 @@ noncomputable def maximalChains (P : Type*) [LE P] [Fintype P] : Finset (Finset 
 lemma maximalChains_def (P : Type*) [LE P] [Fintype P] :
     maximalChains P =
       @Finset.filter (Finset P) (fun C : Finset P ↦ IsMaxChain (· ≤ ·) (C : Set P))
-        (Classical.decPred _) Finset.univ :=
+        (Classical.decPred _) Finset.univ := by
   rfl
 
 /-- A finite subset `C : Finset P` belongs to `maximalChains P` if and only if `(C : Set P)` is a
@@ -121,6 +122,7 @@ theorem isChain_of_mem_maximalChains {P : Type*} [LE P] [Fintype P] {C : Finset 
   (mem_maximalChains_iff.mp hC).isChain
 
 /-- Canonical bijection between `maximalChains P` and Mathlib's `Flag P` on a finite type `P`. -/
+@[nolint defsWithUnderscore]
 noncomputable def maximalChainsEquivFlag (P : Type*) [LE P] [Fintype P] :
     maximalChains P ≃ Flag P where
   toFun C := Flag.ofIsMaxChain (C.1 : Set P) (mem_maximalChains_iff.mp C.2)
@@ -142,7 +144,7 @@ noncomputable def maximalChainsEquivFlag (P : Type*) [LE P] [Fintype P] :
 
 @[simp]
 theorem coe_maximalChainsEquivFlag_apply {P : Type*} [LE P] [Fintype P] (C : maximalChains P) :
-    ((maximalChainsEquivFlag P C : Flag P) : Set P) = (C.1 : Set P) :=
+    ((maximalChainsEquivFlag P C : Flag P) : Set P) = (C.1 : Set P) := by
   rfl
 
 @[simp]
@@ -214,6 +216,7 @@ theorem maximalChains_eq_singleton_univ {L : Type*} [LinearOrder L] [Fintype L] 
 
 /-- An order isomorphism `e : P ≃o Q` between finite carriers induces a canonical cardinality-
 preserving bijection `maximalChains P ≃ maximalChains Q`. -/
+@[nolint defsWithUnderscore]
 def orderIsoMaximalChainsEquiv {P Q : Type*} [LE P] [Fintype P] [LE Q] [Fintype Q]
     (e : P ≃o Q) : maximalChains P ≃ maximalChains Q where
   toFun C :=
@@ -234,13 +237,13 @@ def orderIsoMaximalChainsEquiv {P Q : Type*} [LE P] [Fintype P] [LE Q] [Fintype 
 @[simp]
 theorem coe_orderIsoMaximalChainsEquiv_apply {P Q : Type*} [LE P] [Fintype P] [LE Q] [Fintype Q]
     (e : P ≃o Q) (C : maximalChains P) :
-    (orderIsoMaximalChainsEquiv e C : Finset Q) = C.1.map e.toEquiv.toEmbedding :=
+    (orderIsoMaximalChainsEquiv e C : Finset Q) = C.1.map e.toEquiv.toEmbedding := by
   rfl
 
 @[simp]
 theorem orderIsoMaximalChainsEquiv_symm {P Q : Type*} [LE P] [Fintype P] [LE Q] [Fintype Q]
     (e : P ≃o Q) :
-    (orderIsoMaximalChainsEquiv e).symm = orderIsoMaximalChainsEquiv e.symm :=
+    (orderIsoMaximalChainsEquiv e).symm = orderIsoMaximalChainsEquiv e.symm := by
   rfl
 
 /-- Applying `orderIsoMaximalChainsEquiv e` preserves chain cardinality. -/
@@ -276,12 +279,13 @@ section CardMultiset
 
 /-- The multiset of cardinalities of all maximal chains of a finite carrier `P` equipped with `≤`.
 -/
+@[nolint defsWithUnderscore]
 noncomputable def maxChainCardMultiset (P : Type*) [LE P] [Fintype P] : Multiset ℕ :=
   (maximalChains P).val.map Finset.card
 
 /-- Definitional unfolding of `maxChainCardMultiset`. -/
 lemma maxChainCardMultiset_def (P : Type*) [LE P] [Fintype P] :
-    maxChainCardMultiset P = (maximalChains P).val.map Finset.card :=
+    maxChainCardMultiset P = (maximalChains P).val.map Finset.card := by
   rfl
 
 /-- The cardinality (counting multiplicities) of `maxChainCardMultiset P` equals the number of
@@ -380,6 +384,7 @@ section MinCardPoset
 /-- A finite partial order `P` is a minimal-cardinality poset realizing a multiset `S : Multiset ℕ`
 if `maxChainCardMultiset P = S` and every finite partial order `Q` realizing `S` has cardinality
 at least `Fintype.card P`. -/
+@[nolint defsWithUnderscore, expose]
 def IsMinCardPosetFor (P : Type*) [PartialOrder P] [Fintype P] (S : Multiset ℕ) : Prop :=
   maxChainCardMultiset P = S ∧
     ∀ (Q : Type) [PartialOrder Q] [Fintype Q], maxChainCardMultiset Q = S →
@@ -390,7 +395,7 @@ lemma isMinCardPosetFor_def (P : Type*) [PartialOrder P] [Fintype P] (S : Multis
     IsMinCardPosetFor P S =
       (maxChainCardMultiset P = S ∧
         ∀ (Q : Type) [PartialOrder Q] [Fintype Q], maxChainCardMultiset Q = S →
-          Fintype.card P ≤ Fintype.card Q) :=
+          Fintype.card P ≤ Fintype.card Q) := by
   rfl
 
 /-- Characterization of `IsMinCardPosetFor`. -/
@@ -399,13 +404,13 @@ theorem isMinCardPosetFor_iff {P : Type*} [PartialOrder P] [Fintype P] {S : Mult
     IsMinCardPosetFor P S ↔
       maxChainCardMultiset P = S ∧
         ∀ (Q : Type) [PartialOrder Q] [Fintype Q], maxChainCardMultiset Q = S →
-          Fintype.card P ≤ Fintype.card Q :=
-  .rfl
+          Fintype.card P ≤ Fintype.card Q := by
+  rfl
 
 /-- A minimal-cardinality poset realizing `S` has `maxChainCardMultiset P = S`. -/
 theorem IsMinCardPosetFor.maxChainCardMultiset_eq {P : Type*} [PartialOrder P] [Fintype P]
-    {S : Multiset ℕ} (h : IsMinCardPosetFor P S) : maxChainCardMultiset P = S :=
-  h.1
+    {S : Multiset ℕ} (h : IsMinCardPosetFor P S) : maxChainCardMultiset P = S := by
+  exact h.1
 
 /-- **Universe-polymorphic optimality of `IsMinCardPosetFor`**: if `P` is a minimal-cardinality
 poset realizing `S`, then for *any* finite partial order `Q : Type*` in any universe with

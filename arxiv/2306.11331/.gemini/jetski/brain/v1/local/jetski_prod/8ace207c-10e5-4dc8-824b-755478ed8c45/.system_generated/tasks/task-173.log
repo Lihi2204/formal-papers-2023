@@ -1,0 +1,126 @@
+✔ [9682/9714] Built TauCeti.Algebra.Polynomial.Normalize (1.6s)
+✔ [9684/9714] Built TauCeti.RingTheory.Polynomial.Primitive (1.7s)
+✔ [9686/9714] Built TauCeti.RingTheory.Algebraic.Denominator (1.8s)
+✔ [9688/9714] Built TauCeti.FieldTheory.IntermediateField.Adjoin.Inv (1.9s)
+✔ [9690/9714] Built TauCeti.NumberTheory.NumberField.InfinitePlace.Roots (2.4s)
+✖ [9692/9714] Building Papers.arxiv_2306_11331.Defs (4.7s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2306_11331/Defs.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2306_11331/Defs.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2306_11331/Defs.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2306_11331/Defs.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2306_11331/Defs.setup.json --json
+error: Papers/arxiv_2306_11331/Defs.lean:239:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+error: Papers/arxiv_2306_11331/Defs.lean:240:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+error: Papers/arxiv_2306_11331/Defs.lean:241:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+error: Papers/arxiv_2306_11331/Defs.lean:242:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+error: Papers/arxiv_2306_11331/Defs.lean:244:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+error: Papers/arxiv_2306_11331/Defs.lean:387:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+error: Papers/arxiv_2306_11331/Defs.lean:404:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+✔ [9694/9714] Built TauCeti.FieldTheory.Minpoly.Primitive (2.3s)
+✔ [9696/9714] Built TauCeti.NumberTheory.Height.MahlerMeasure (2.7s)
+✔ [9698/9714] Built TauCeti.NumberTheory.Height.Absolute (3.0s)
+✔ [9700/9714] Built PaperLib.NumberTheory.NumberField.SimplestCubic.Height (2.0s)
+✖ [9702/9714] Building Papers.arxiv_2306_11331.SimplestCubicUnits (21s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2306_11331/SimplestCubicUnits.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2306_11331/SimplestCubicUnits.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2306_11331/SimplestCubicUnits.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2306_11331/SimplestCubicUnits.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2306_11331/SimplestCubicUnits.setup.json --json
+error: Papers/arxiv_2306_11331/SimplestCubicUnits.lean:205:8: unsolved goals
+case refine_1.refine_1
+n : ℤ
+hn : 2 ≤ n
+a₁ b₁ c₁ a₂ b₂ c₂ : ℤ
+h :
+  ↑a₁ + ↑b₁ * simplestCubicRoot₀ n + ↑c₁ * simplestCubicRoot₀ n ^ 2 =
+    ↑a₂ + ↑b₂ * simplestCubicRoot₀ n + ↑c₂ * simplestCubicRoot₀ n ^ 2
+p : ℚ[X] := C ↑(a₁ - a₂) + C ↑(b₁ - b₂) * X + C ↑(c₁ - c₂) * X ^ 2
+hp_eval : (aeval (simplestCubicRoot₀ n)) p = 0
+hdvd : minpoly ℚ (simplestCubicRoot₀ n) ∣ p
+hdeg_min : (minpoly ℚ (simplestCubicRoot₀ n)).natDegree = 3
+hp_ne : ¬p = 0
+hle : (minpoly ℚ (simplestCubicRoot₀ n)).natDegree ≤ p.natDegree
+⊢ (↑a₁ - ↑a₂).natDegree ≤ 2
+error: Papers/arxiv_2306_11331/SimplestCubicUnits.lean:205:16: This simp argument is unused:
+  Polynomial.natDegree_C
+
+Hint: Omit it from the simp argument list.
+  [apply] simp
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2306_11331/SimplestCubicUnits.lean:660:60: linarith failed to find a contradiction
+case h1
+n : ℤ
+hn : 2 ≤ n
+a b : ℤ
+h : ↑a * Real.log (simplestCubicRoot₀ n) + ↑b * Real.log |simplestCubicRoot₂ n| = 0
+hr0_pos : 0 < simplestCubicRoot₀ n
+hr2_abs_pos : 0 < |simplestCubicRoot₂ n|
+hr1_abs_pos : 0 < |simplestCubicRoot₁ n|
+u : (↥(simplestCubicOrder n))ˣ := simplestCubicUnit₀ n hn ^ a * simplestCubicUnit₂ n hn ^ b
+hu_val : ↑↑u = simplestCubicRoot₀ n ^ a * simplestCubicRoot₂ n ^ b
+hu_abs : |↑↑u| = 1
+hu_pm : ↑u = 1 ∨ ↑u = -1
+hconj1_abs : |(simplestCubicConj₁ hn) ↑u| = 1
+hconj1_eq : (simplestCubicConj₁ hn) ↑u = simplestCubicRoot₁ n ^ a * simplestCubicRoot₀ n ^ b
+hlin2 : ↑a * Real.log |simplestCubicRoot₁ n| + ↑b * Real.log (simplestCubicRoot₀ n) = 0
+hsum : Real.log (simplestCubicRoot₀ n) + Real.log |simplestCubicRoot₁ n| + Real.log |simplestCubicRoot₂ n| = 0
+hlog0_pos : 0 < Real.log (simplestCubicRoot₀ n)
+a✝ : (↑b - ↑a) * Real.log (simplestCubicRoot₀ n) - ↑a * Real.log |simplestCubicRoot₂ n| < 0
+⊢ False
+failed
+error: Papers/arxiv_2306_11331/SimplestCubicUnits.lean:805:40: Application type mismatch: The argument
+  hP0
+has type
+  b ^ 3 - (n + 2) * b * 0 ^ 2 = 0
+but is expected to have type
+  b ^ ?m.1133 = 0
+in the application
+  eq_zero_of_pow_eq_zero hP0
+error: Papers/arxiv_2306_11331/SimplestCubicUnits.lean:1120:71: Variable name `hy` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hy
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+error: Papers/arxiv_2306_11331/SimplestCubicUnits.lean:1192:37: No goals to be solved
+error: Papers/arxiv_2306_11331/SimplestCubicUnits.lean:1199:71: unsolved goals
+n : ℤ
+hn : 2 ≤ n
+A : ℝ := Real.log (simplestCubicRoot₀ n)
+B : ℝ := Real.log |simplestCubicRoot₂ n|
+D : ℝ := ↑n ^ 2 + ↑n + 7
+hn2 : 2 ≤ ↑n
+hr0_pos : 0 < simplestCubicRoot₀ n
+hr2_lt : simplestCubicRoot₂ n < -1
+hr2_abs_eq : |simplestCubicRoot₂ n| = (simplestCubicRoot₀ n + 1) / simplestCubicRoot₀ n
+hr2_abs_pos : 0 < |simplestCubicRoot₂ n|
+hr0_gt_five_half : 5 / 2 < simplestCubicRoot₀ n
+hr0_lt_add : simplestCubicRoot₀ n < ↑n + 1
+hr2_abs_gt1 : 1 < |simplestCubicRoot₂ n|
+hr2_abs_lt : |simplestCubicRoot₂ n| < 7 / 5
+hD_ge13 : 13 ≤ D
+hD_pos : 0 < D
+hD23_pos : 0 < D ^ (2 / 3)
+hD23_gt5 : 5 < D ^ (2 / 3)
+hexp_eq : ∀ {x : ℝ}, 0 < x → ∀ (e : ℝ), Real.exp (e * Real.log x) = x ^ e
+h1_lt : 3 < 5 / 4 * D ^ (2 / 3)
+ht1_eq : Real.exp (2 * (2 / 3 * A - -1 / 3 * B)) = (simplestCubicRoot₀ n ^ 2 * |simplestCubicRoot₂ n|) ^ (2 / 3)
+heq : simplestCubicRoot₀ n ^ 2 * |simplestCubicRoot₂ n| = simplestCubicRoot₀ n ^ 2 + simplestCubicRoot₀ n
+hlt0 : simplestCubicRoot₀ n < ↑n + 2 / ↑n
+h2n : 2 / ↑n ≤ 1
+h4n2 : 4 / ↑n ^ 2 ≤ 1
+⊢ (↑n ^ 2 + 2) * (↑n ^ 2 + 2 + ↑n) = ↑n * (↑n * (↑n * (↑n + 1) + 4) + 2) + 4
+error: Papers/arxiv_2306_11331/SimplestCubicUnits.lean:1323:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+Some required targets logged failures:
+- Papers.arxiv_2306_11331.Defs
+- Papers.arxiv_2306_11331.SimplestCubicUnits
+error: build failed

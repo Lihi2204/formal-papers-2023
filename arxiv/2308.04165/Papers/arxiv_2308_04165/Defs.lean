@@ -10,6 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
+public import PaperLib.Analysis.SpecialFunctions.Ferrers.CutHypergeometric
 public import PaperLib.Analysis.SpecialFunctions.Hypergeometric.Multiplication
 public import PaperLib.Analysis.UnivalentFunctions.DixitPal
 public import PaperLib.Analysis.UnivalentFunctions.UpperStarlike
@@ -32,7 +33,7 @@ Dixit–Pal preliminary lemmas.
 * `seriesFourThree`, `seriesFiveFour`, `zSeriesFourThree`, `zSeriesFiveFour`.
 * `generalizedConvOp`, `convOpFourThree`, `convOpFiveFour`.
 * `eulerIntegral4F3`, `eulerIntegral5F4`, `driverJohnstonPrefactor`, `driverJohnstonTerm`,
-  `coffeyJohnstonPrefactor`, `coffeyJohnstonTerm`.
+  `coffeyJohnstonPrefactor`, `coffeyJohnstonTerm`, `coffeyJohnstonTermCut`.
 * `hasFPowerSeriesOnBall_seriesFourThree`, `hasFPowerSeriesOnBall_seriesFiveFour`,
   `isNormalizedAnalytic_zSeriesFourThree`, `isNormalizedAnalytic_zSeriesFiveFour`,
   `isNormalizedAnalytic_convOpFourThree`, `isNormalizedAnalytic_convOpFiveFour`.
@@ -43,13 +44,12 @@ Dixit–Pal preliminary lemmas.
 ## Source correspondence
 
 * `main.tex` (`arXiv:2308.04165v1`, `2023-08-08`):
-  - Section 1 (`L73-L177`, `L102-L164`, `\label{dp01}`, `\label{chp1eqn1}`),
-  - Section 2.1 (`L256-L326`, `\label{inteq5}`, `\label{inteq7}`),
-  - Section 3.1 (`L739-L814`, `\label{chp5dp01}`, `\label{chp5eqn1}`, `\label{chp5inteq5}`,
-    `\label{chp5inteq7}`),
-  - Preliminaries (`\label{chp1lem1eqn1}`, `\label{chp1lem2eqn1}`, `\label{lem1eqn1}`,
-    `\label{lem2eqn1}`, `\label{lem4eqn1}`, `\label{chp5lem1eqn1}`, `\label{chp5lem2eqn1}`,
-    `\label{chp5lem4eqn1}`).
+  - Section 1 (`L73-L177`, `L102-L164`, Definition 1.3 `dp01`, Definition 1.4 Eq. (7) `chp1eqn1`),
+  - Section 2.1 (`L256-L326`, Definition 2.6 `inteq5`, `inteq7`),
+  - Section 3.1 (`L739-L814`, Definition 3.5 `chp5dp01`, Definition 3.6 Eq. (16) `chp5eqn1`,
+    Definition 3.7 `chp5inteq5`, `chp5inteq7`),
+  - Preliminaries (`chp1lem1eqn1`, `chp1lem2eqn1`, `lem1eqn1`, `lem2eqn1`, `lem4eqn1`,
+    `chp5lem1eqn1`, `chp5lem2eqn1`, `chp5lem4eqn1`).
 
 ## Formalization notes
 
@@ -290,6 +290,22 @@ theorem coffeyJohnstonTerm_eq (a b c : ℂ) (n : ℕ) :
     coffeyJohnstonTerm a b c n =
       Ring.choose (-a) n * (Gamma (b + 2 * (n : ℂ)) / Gamma (c - a + 2 * (n : ℂ))) *
         ordinaryHypergeometric a (b + 2 * (n : ℂ)) (c - a + 2 * (n : ℂ)) (-1) := by rfl
+
+/-- Analytic-continuation `n`-th Coffey–Johnston summation term using
+`PaperLib.Complex.ordinaryHypergeometricCut`, which coincides with `coffeyJohnstonTerm` for
+`0 < (c - 2 * a - b).re` and equals the conditional partial-sum limit of `₂F₁(..., -1)` on the
+strip `-1 < (c - 2 * a - b).re ≤ 0`. -/
+def coffeyJohnstonTermCut (a b c : ℂ) (n : ℕ) : ℂ :=
+  Ring.choose (-a) n * (Gamma (b + 2 * (n : ℂ)) / Gamma (c - a + 2 * (n : ℂ))) *
+    PaperLib.Complex.ordinaryHypergeometricCut a
+      (b + 2 * (n : ℂ)) (c - a + 2 * (n : ℂ)) (-1)
+
+/-- Evaluation formula for `coffeyJohnstonTermCut`. -/
+theorem coffeyJohnstonTermCut_eq (a b c : ℂ) (n : ℕ) :
+    coffeyJohnstonTermCut a b c n =
+      Ring.choose (-a) n * (Gamma (b + 2 * (n : ℂ)) / Gamma (c - a + 2 * (n : ℂ))) *
+        PaperLib.Complex.ordinaryHypergeometricCut a
+          (b + 2 * (n : ℂ)) (c - a + 2 * (n : ℂ)) (-1) := by rfl
 
 end SummationTerms
 

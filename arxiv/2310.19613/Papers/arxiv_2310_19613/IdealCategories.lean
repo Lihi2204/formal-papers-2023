@@ -87,7 +87,7 @@ This module formalizes Lemma 2.1(5) and the remaining results of Section 3 of Ro
     `rightIdeal_normal_factorization`
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2310_19613
 
@@ -149,6 +149,7 @@ section SubspaceRestrict
 variable {𝕜 H : Type*} [RCLike 𝕜] [NormedAddCommGroup H] [InnerProductSpace 𝕜 H]
 
 /-- Restriction $T|_M : M \to N$ of an operator $T \in \mathcal{S}$ with $R(T) \subseteq N$. -/
+@[expose, nolint defsWithUnderscore]
 def restrictToSubspace (M N : Submodule 𝕜 H) {T : FiniteRankOp 𝕜 H}
     (hrng : T.range ≤ N) : M →ₗ[𝕜] N :=
   ((T.toOp : H →ₗ[𝕜] H).domRestrict M).codRestrict N fun m ↦ hrng ⟨m.1, rfl⟩
@@ -167,6 +168,7 @@ variable {𝕜 H : Type*} [RCLike 𝕜] [NormedAddCommGroup H] [InnerProductSpac
 
 /-- The principal left ideal object $\mathcal{S} P_M \in \mathbf{v}\mathscr{L}(\mathcal{S})$
 associated to a finite-dimensional subspace $M \le H$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def leftIdealObj (M : Submodule 𝕜 H) [FiniteDimensional 𝕜 M] :
     LeftIdealCat (FiniteRankOp 𝕜 H) :=
   LeftIdealCat.mkObj (isIdempotentElem_projOp M)
@@ -180,6 +182,7 @@ theorem leftIdealObj_carrier (M : Submodule 𝕜 H) [FiniteDimensional 𝕜 M] :
 
 /-- The principal right ideal object $P_M \mathcal{S} \in \mathbf{v}\mathscr{R}(\mathcal{S})$
 associated to a finite-dimensional subspace $M \le H$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def rightIdealObj (M : Submodule 𝕜 H) [FiniteDimensional 𝕜 M] :
     RightIdealCat (FiniteRankOp 𝕜 H) :=
   RightIdealCat.mkObj (isIdempotentElem_projOp M)
@@ -219,6 +222,7 @@ theorem mem_rightIdealObj_iff (M : Submodule 𝕜 H) [FiniteDimensional 𝕜 M]
 /-- The subspace $P_M \mathcal{S} P_N = \{T \in \mathcal{S} : M^\perp \subseteq Z(T) \land
 R(T) \subseteq N\}$ of operators representing morphisms $\mathcal{S} P_M \to \mathcal{S} P_N$
 (and $P_N \mathcal{S} \to P_M \mathcal{S}$). -/
+@[expose, nolint defsWithUnderscore]
 def SubspaceHomOp (M N : Submodule 𝕜 H) : Submodule 𝕜 (FiniteRankOp 𝕜 H) where
   carrier := {T : FiniteRankOp 𝕜 H | Mᗮ ≤ T.ker ∧ T.range ≤ N}
   zero_mem' := ⟨fun _ _ ↦ rfl, by rintro _ ⟨_, rfl⟩; exact N.zero_mem⟩
@@ -257,6 +261,7 @@ theorem SubspaceHomOp.projOp_mul_mul_projOp {M N : Submodule 𝕜 H}
 /-- **Lemma 3.2(3)**: Canonical bijection
 $P_M \mathcal{S} P_N \simeq \mathscr{L}(\mathcal{S})(\mathcal{S} P_M, \mathcal{S} P_N)$ sending
 $T \mapsto \rho(P_M, T, P_N)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def leftIdealHomEquiv (M N : Submodule 𝕜 H)
     [FiniteDimensional 𝕜 M] [FiniteDimensional 𝕜 N] :
     SubspaceHomOp M N ≃ (leftIdealObj M ⟶ leftIdealObj N) where
@@ -293,6 +298,7 @@ theorem leftIdealHomEquiv_symm_apply_coe {M N : Submodule 𝕜 H}
 /-- **Lemma 3.3(3)**: Canonical bijection
 $P_N \mathcal{S} P_M \simeq \mathscr{R}(\mathcal{S})(P_M \mathcal{S}, P_N \mathcal{S})$ sending
 $T \mapsto \lambda(P_M, T, P_N)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def rightIdealHomEquiv (M N : Submodule 𝕜 H)
     [FiniteDimensional 𝕜 M] [FiniteDimensional 𝕜 N] :
     SubspaceHomOp N M ≃ (rightIdealObj M ⟶ rightIdealObj N) where
@@ -339,27 +345,20 @@ variable {M N : Submodule 𝕜 H} [FiniteDimensional 𝕜 M] [FiniteDimensional 
 
 noncomputable instance instZeroLeftIdealHom : Zero (leftIdealObj M ⟶ leftIdealObj N) where
   zero := leftIdealHomEquiv M N 0
-
 noncomputable instance instAddLeftIdealHom : Add (leftIdealObj M ⟶ leftIdealObj N) where
   add φ₁ φ₂ := leftIdealHomEquiv M N ((leftIdealHomEquiv M N).symm φ₁ +
     (leftIdealHomEquiv M N).symm φ₂)
-
 noncomputable instance instNegLeftIdealHom : Neg (leftIdealObj M ⟶ leftIdealObj N) where
   neg φ := leftIdealHomEquiv M N (-((leftIdealHomEquiv M N).symm φ))
-
 noncomputable instance instSubLeftIdealHom : Sub (leftIdealObj M ⟶ leftIdealObj N) where
   sub φ₁ φ₂ := leftIdealHomEquiv M N ((leftIdealHomEquiv M N).symm φ₁ -
     (leftIdealHomEquiv M N).symm φ₂)
-
 noncomputable instance instNSMulLeftIdealHom : SMul ℕ (leftIdealObj M ⟶ leftIdealObj N) where
   smul n φ := leftIdealHomEquiv M N (n • (leftIdealHomEquiv M N).symm φ)
-
 noncomputable instance instZSMulLeftIdealHom : SMul ℤ (leftIdealObj M ⟶ leftIdealObj N) where
   smul n φ := leftIdealHomEquiv M N (n • (leftIdealHomEquiv M N).symm φ)
-
 noncomputable instance instSMulLeftIdealHom : SMul 𝕜 (leftIdealObj M ⟶ leftIdealObj N) where
   smul c φ := leftIdealHomEquiv M N (c • (leftIdealHomEquiv M N).symm φ)
-
 noncomputable instance instNormLeftIdealHom : Norm (leftIdealObj M ⟶ leftIdealObj N) where
   norm φ := ‖((leftIdealHomEquiv M N).symm φ : FiniteRankOp 𝕜 H)‖
 
@@ -411,7 +410,7 @@ noncomputable instance instModuleLeftIdealHom :
 /-- The $\mathbf{K}$-linear equivalence between morphisms $\mathcal{S} P_M \to \mathcal{S} P_N$
 in $\mathscr{L}(\mathcal{S})$ and finite-rank operators $U \in \mathcal{S}$ with
 $\ker(U) \supseteq M^\perp$ and $\mathrm{ran}(U) \subseteq N$. -/
-noncomputable def leftIdealHomLinearEquiv :
+@[expose, nolint defsWithUnderscore] noncomputable def leftIdealHomLinearEquiv :
     (leftIdealObj M ⟶ leftIdealObj N) ≃ₗ[𝕜] SubspaceHomOp M N where
   toEquiv := (leftIdealHomEquiv M N).symm
   map_add' _φ₁ _φ₂ := (leftIdealHomEquiv M N).symm_apply_apply _
@@ -455,7 +454,8 @@ noncomputable instance instNormedAddCommGroupLeftIdealHom :
       add_le' := fun φ₁ φ₂ ↦ by rw [map_add]; exact norm_add_le _ _
       neg' := fun φ ↦ by rw [map_neg]; exact norm_neg _
       eq_zero_of_map_eq_zero' := fun φ h ↦
-        leftIdealHomLinearEquiv.injective (Subtype.ext (norm_eq_zero.mp h)) }
+        leftIdealHomLinearEquiv.injective
+          (by rw [map_zero]; exact Subtype.ext (norm_eq_zero.mp h)) }
 
 noncomputable instance instNormedSpaceLeftIdealHom :
     NormedSpace 𝕜 (leftIdealObj M ⟶ leftIdealObj N) where
@@ -474,6 +474,11 @@ noncomputable def leftIdealHomLinearIsometryEquiv :
     change ‖(leftIdealHomLinearEquiv (leftIdealHomLinearEquiv.symm T) : FiniteRankOp 𝕜 H)‖ = ‖T‖
     rw [LinearEquiv.apply_symm_apply]
     rfl
+
+attribute [nolint defsWithUnderscore] instZeroLeftIdealHom instAddLeftIdealHom
+  instNegLeftIdealHom instSubLeftIdealHom instNSMulLeftIdealHom instZSMulLeftIdealHom
+  instSMulLeftIdealHom instNormLeftIdealHom instAddCommGroupLeftIdealHom instModuleLeftIdealHom
+  instNormedAddCommGroupLeftIdealHom instNormedSpaceLeftIdealHom leftIdealHomLinearIsometryEquiv
 
 omit [CompleteSpace H] in
 /-- The norm $\lVert \rho(P_M, T, P_N) \rVert = \lVert T \rVert$ coincides with the operator norm
@@ -517,27 +522,20 @@ variable {M N : Submodule 𝕜 H} [FiniteDimensional 𝕜 M] [FiniteDimensional 
 
 noncomputable instance instZeroRightIdealHom : Zero (rightIdealObj M ⟶ rightIdealObj N) where
   zero := rightIdealHomEquiv M N 0
-
 noncomputable instance instAddRightIdealHom : Add (rightIdealObj M ⟶ rightIdealObj N) where
   add ψ₁ ψ₂ := rightIdealHomEquiv M N ((rightIdealHomEquiv M N).symm ψ₁ +
     (rightIdealHomEquiv M N).symm ψ₂)
-
 noncomputable instance instNegRightIdealHom : Neg (rightIdealObj M ⟶ rightIdealObj N) where
   neg ψ := rightIdealHomEquiv M N (-((rightIdealHomEquiv M N).symm ψ))
-
 noncomputable instance instSubRightIdealHom : Sub (rightIdealObj M ⟶ rightIdealObj N) where
   sub ψ₁ ψ₂ := rightIdealHomEquiv M N ((rightIdealHomEquiv M N).symm ψ₁ -
     (rightIdealHomEquiv M N).symm ψ₂)
-
 noncomputable instance instNSMulRightIdealHom : SMul ℕ (rightIdealObj M ⟶ rightIdealObj N) where
   smul n ψ := rightIdealHomEquiv M N (n • (rightIdealHomEquiv M N).symm ψ)
-
 noncomputable instance instZSMulRightIdealHom : SMul ℤ (rightIdealObj M ⟶ rightIdealObj N) where
   smul n ψ := rightIdealHomEquiv M N (n • (rightIdealHomEquiv M N).symm ψ)
-
 noncomputable instance instSMulRightIdealHom : SMul 𝕜 (rightIdealObj M ⟶ rightIdealObj N) where
   smul c ψ := rightIdealHomEquiv M N (c • (rightIdealHomEquiv M N).symm ψ)
-
 noncomputable instance instNormRightIdealHom : Norm (rightIdealObj M ⟶ rightIdealObj N) where
   norm ψ := ‖((rightIdealHomEquiv M N).symm ψ : FiniteRankOp 𝕜 H)‖
 
@@ -589,7 +587,7 @@ noncomputable instance instModuleRightIdealHom :
 /-- The $\mathbf{K}$-linear equivalence between morphisms $P_M \mathcal{S} \to P_N \mathcal{S}$
 in $\mathscr{R}(\mathcal{S})$ and finite-rank operators $V \in \mathcal{S}$ with
 $\ker(V) \supseteq N^\perp$ and $\mathrm{ran}(V) \subseteq M$. -/
-noncomputable def rightIdealHomLinearEquiv :
+@[expose, nolint defsWithUnderscore] noncomputable def rightIdealHomLinearEquiv :
     (rightIdealObj M ⟶ rightIdealObj N) ≃ₗ[𝕜] SubspaceHomOp N M where
   toEquiv := (rightIdealHomEquiv M N).symm
   map_add' _ψ₁ _ψ₂ := (rightIdealHomEquiv M N).symm_apply_apply _
@@ -654,6 +652,12 @@ noncomputable def rightIdealHomLinearIsometryEquiv :
     rw [LinearEquiv.apply_symm_apply]
     rfl
 
+attribute [nolint defsWithUnderscore] instZeroRightIdealHom instAddRightIdealHom
+  instNegRightIdealHom instSubRightIdealHom instNSMulRightIdealHom instZSMulRightIdealHom
+  instSMulRightIdealHom instNormRightIdealHom instAddCommGroupRightIdealHom
+  instModuleRightIdealHom instNormedAddCommGroupRightIdealHom instNormedSpaceRightIdealHom
+  rightIdealHomLinearIsometryEquiv
+
 omit [CompleteSpace H] in
 /-- The norm $\lVert \lambda(P_M, T, P_N) \rVert = \lVert T \rVert$ coincides with the operator norm
 of $\lambda(P_M, T, P_N) : P_M \mathcal{S} \to P_N \mathcal{S}$. -/
@@ -717,7 +721,7 @@ theorem rightIdeal_subLE_iff {M N : Submodule 𝕜 H}
 
 /-- Canonical retraction $\rho(P_N, P_M, P_M) : \mathcal{S} P_N \to \mathcal{S} P_M$ for
 $M \le N$. -/
-noncomputable def leftIdealRetraction {M N : Submodule 𝕜 H}
+@[expose, nolint defsWithUnderscore] noncomputable def leftIdealRetraction {M N : Submodule 𝕜 H}
     [FiniteDimensional 𝕜 M] [FiniteDimensional 𝕜 N] (hMN : M ≤ N) :
     leftIdealObj N ⟶ leftIdealObj M :=
   leftIdealHomEquiv N M
@@ -725,7 +729,7 @@ noncomputable def leftIdealRetraction {M N : Submodule 𝕜 H}
 
 /-- Canonical retraction $\lambda(P_N, P_M, P_M) : P_N \mathcal{S} \to P_M \mathcal{S}$ for
 $M \le N$. -/
-noncomputable def rightIdealRetraction {M N : Submodule 𝕜 H}
+@[expose, nolint defsWithUnderscore] noncomputable def rightIdealRetraction {M N : Submodule 𝕜 H}
     [FiniteDimensional 𝕜 M] [FiniteDimensional 𝕜 N] (hMN : M ≤ N) :
     rightIdealObj N ⟶ rightIdealObj M :=
   rightIdealHomEquiv N M
@@ -1138,6 +1142,38 @@ theorem rightIdeal_isIso_iff {M N : Submodule 𝕜 H}
     greenL_iff_leftPrincipalIdeal_eq, leftPrincipalIdeal_eq_iff, projOp_range] at hL
   exact hL
 
+theorem leftIdeal_incl_eq {M N : Submodule 𝕜 H}
+    [FiniteDimensional 𝕜 M] [FiniteDimensional 𝕜 N] (hMN : M ≤ N) :
+    incl (leftIdeal_subLE_iff.mpr hMN) =
+      leftIdealHomEquiv M N ⟨projOp M, by rw [projOp_ker], by rw [projOp_range]; exact hMN⟩ := by
+  apply LeftIdealCat.Hom.ext_val
+  intro x
+  rw [LeftIdealCat.incl_toFun_coe, leftIdealHomEquiv_apply_toFun_coe]
+  exact ((mul_projOp_eq_self_iff x.1).mpr ((mem_leftIdealObj_iff M x.1).mp x.2)).symm
+
+theorem rightIdeal_incl_eq {M N : Submodule 𝕜 H}
+    [FiniteDimensional 𝕜 M] [FiniteDimensional 𝕜 N] (hMN : M ≤ N) :
+    incl (rightIdeal_subLE_iff.mpr hMN) = rightIdealHomEquiv M N
+        ⟨projOp M, by rw [projOp_ker]; exact Submodule.orthogonal_le hMN,
+          by rw [projOp_range]⟩ := by
+  apply RightIdealCat.Hom.ext_val
+  intro x
+  rw [RightIdealCat.incl_toFun_coe, rightIdealHomEquiv_apply_toFun_coe]
+  exact ((projOp_mul_eq_self_iff x.1).mpr ((mem_rightIdealObj_iff M x.1).mp x.2)).symm
+
+omit [CompleteSpace H] in
+theorem SubspaceHomOp.ker_orthogonal_le {M N : Submodule 𝕜 H}
+    [FiniteDimensional 𝕜 M] (T : SubspaceHomOp M N) :
+    T.1.kerᗮ ≤ M := by
+  have h1 : T.1.kerᗮ ≤ Mᗮᗮ := Submodule.orthogonal_le T.2.1
+  rwa [Submodule.orthogonal_orthogonal] at h1
+
+theorem SubspaceHomOp.mem_ker_orthogonal_range (T : FiniteRankOp 𝕜 H) :
+    T ∈ SubspaceHomOp T.kerᗮ T.range := by
+  have hker_closed : IsClosed (T.ker : Set H) := T.toOp.isClosed_ker
+  have : CompleteSpace T.ker := hker_closed.completeSpace_coe
+  exact ⟨by rw [Submodule.orthogonal_orthogonal], le_rfl⟩
+
 /-- **Proposition 3.4 (normal factorization)**: Every morphism $\rho(P_M, T, P_N)$ in
 $\mathscr{L}(\mathcal{S})$ factors as
 $\rho(P_M, P_U, P_U) \gg \rho(P_U, T, P_V) \gg \rho(P_V, P_V, P_N)$ where $U = Z(T)^\perp \le M$
@@ -1146,29 +1182,24 @@ the third factor an inclusion. -/
 theorem leftIdeal_normal_factorization {M N : Submodule 𝕜 H}
     [FiniteDimensional 𝕜 M] [FiniteDimensional 𝕜 N]
     (T : SubspaceHomOp M N) :
-    ∃ (U V : Submodule 𝕜 H) (_ : FiniteDimensional 𝕜 U) (_ : FiniteDimensional 𝕜 V)
-      (_ : U ≤ M) (_ : V ≤ N)
-      (q : leftIdealObj M ⟶ leftIdealObj U)
-      (u : leftIdealObj U ⟶ leftIdealObj V)
-      (j : leftIdealObj V ⟶ leftIdealObj N),
-      U = T.1.kerᗮ ∧ V = T.1.range ∧
-        IsRetraction q ∧ IsIso u ∧ IsInclusion j ∧
-        leftIdealHomEquiv M N T = q ≫ u ≫ j := by
-  have hker_closed : IsClosed (T.1.ker : Set H) := T.1.toOp.isClosed_ker
-  have : CompleteSpace T.1.ker := hker_closed.completeSpace_coe
-  have : T.1.ker.HasOrthogonalProjection := inferInstance
-  let U : Submodule 𝕜 H := T.1.kerᗮ
-  let V : Submodule 𝕜 H := T.1.range
-  have hUM : U ≤ M := by
-    have h1 : T.1.kerᗮ ≤ Mᗮᗮ := Submodule.orthogonal_le T.2.1
-    rwa [Submodule.orthogonal_orthogonal] at h1
-  have hVN : V ≤ N := T.2.2
-  have hU : FiniteDimensional 𝕜 U := Submodule.finiteDimensional_of_le hUM
-  have hV : FiniteDimensional 𝕜 V := inferInstance
-  let TU : SubspaceHomOp U V := ⟨T.1, by simp [U], le_rfl⟩
-  let q : leftIdealObj M ⟶ leftIdealObj U := leftIdealRetraction hUM
-  let u : leftIdealObj U ⟶ leftIdealObj V := leftIdealHomEquiv U V TU
-  let j : leftIdealObj V ⟶ leftIdealObj N := incl (leftIdeal_subLE_iff.mpr hVN)
+    let U : Submodule 𝕜 H := T.1.kerᗮ
+    let V : Submodule 𝕜 H := T.1.range
+    have hUM : U ≤ M := SubspaceHomOp.ker_orthogonal_le T
+    have hVN : V ≤ N := T.2.2
+    have _ : FiniteDimensional 𝕜 U := Submodule.finiteDimensional_of_le hUM
+    let q : leftIdealObj M ⟶ leftIdealObj U := leftIdealRetraction hUM
+    let u : leftIdealObj U ⟶ leftIdealObj V :=
+      leftIdealHomEquiv U V ⟨T.1, SubspaceHomOp.mem_ker_orthogonal_range T.1⟩
+    let j : leftIdealObj V ⟶ leftIdealObj N := incl (leftIdeal_subLE_iff.mpr hVN)
+    q = leftIdealHomEquiv M U
+        ⟨projOp U, by rw [projOp_ker]; exact Submodule.orthogonal_le hUM, by rw [projOp_range]⟩ ∧
+      j = leftIdealHomEquiv V N
+        ⟨projOp V, by rw [projOp_ker], by rw [projOp_range]; exact hVN⟩ ∧
+      IsRetraction q ∧ IsIso u ∧ IsInclusion j ∧
+      leftIdealHomEquiv M N T = q ≫ u ≫ j := by
+  intro U V hUM hVN hU q u j
+  have : CompleteSpace T.1.ker := T.1.toOp.isClosed_ker.completeSpace_coe
+  let TU : SubspaceHomOp U V := ⟨T.1, SubspaceHomOp.mem_ker_orthogonal_range T.1⟩
   have hq_ret : IsRetraction q :=
     ⟨leftIdeal_subLE_iff.mpr hUM, (leftIdeal_unique_retraction_norm_le_one hUM).1.1⟩
   have hu_iso : IsIso u := by
@@ -1181,13 +1212,11 @@ theorem leftIdeal_normal_factorization {M N : Submodule 𝕜 H}
     · rintro ⟨_, x, rfl⟩
       have hx_orth : x - U.starProjection x ∈ T.1.ker := by
         have h1 : x - U.starProjection x ∈ Uᗮ := by
-          rw [← Submodule.starProjection_orthogonal_val]
-          exact Uᗮ.starProjection_apply_mem x
+          rw [← Submodule.starProjection_orthogonal_val]; exact Uᗮ.starProjection_apply_mem x
         rwa [Submodule.orthogonal_orthogonal] at h1
       refine ⟨⟨U.starProjection x, U.starProjection_apply_mem x⟩, Subtype.ext ?_⟩
       change T.1.toOp (U.starProjection x) = T.1.toOp x
       exact (sub_eq_zero.mp (by rw [← map_sub]; exact hx_orth)).symm
-  have hj_incl : IsInclusion j := isInclusion_incl _
   have hfac : leftIdealHomEquiv M N T = q ≫ u ≫ j := by
     apply LeftIdealCat.Hom.ext_val
     intro x
@@ -1195,10 +1224,8 @@ theorem leftIdeal_normal_factorization {M N : Submodule 𝕜 H}
       leftIdealHomEquiv_apply_toFun_coe, leftIdealHomEquiv_apply_toFun_coe]
     have hq_val : ((q.toFun x).1) = x.1 * projOp U :=
       leftIdealHomEquiv_apply_toFun_coe ⟨projOp U, _⟩ x
-    rw [hq_val]
-    have hPU_T : projOp U * T.1 = T.1 := (projOp_mul_eq_self_iff T.1).mpr (by simp [U])
-    rw [mul_assoc, hPU_T]
-  exact ⟨U, V, hU, hV, hUM, hVN, q, u, j, rfl, rfl, hq_ret, hu_iso, hj_incl, hfac⟩
+    rw [hq_val, mul_assoc, (projOp_mul_eq_self_iff T.1).mpr (by simp [U])]
+  exact ⟨rfl, leftIdeal_incl_eq hVN, hq_ret, hu_iso, isInclusion_incl _, hfac⟩
 
 /-- **Proposition 3.5(4) (normal factorization)**: Every morphism $\lambda(P_M, T, P_N)$ in
 $\mathscr{R}(\mathcal{S})$ factors as
@@ -1208,29 +1235,24 @@ and the third factor an inclusion. -/
 theorem rightIdeal_normal_factorization {M N : Submodule 𝕜 H}
     [FiniteDimensional 𝕜 M] [FiniteDimensional 𝕜 N]
     (T : SubspaceHomOp N M) :
-    ∃ (U V : Submodule 𝕜 H) (_ : FiniteDimensional 𝕜 U) (_ : FiniteDimensional 𝕜 V)
-      (_ : U ≤ N) (_ : V ≤ M)
-      (q : rightIdealObj M ⟶ rightIdealObj V)
-      (u : rightIdealObj V ⟶ rightIdealObj U)
-      (j : rightIdealObj U ⟶ rightIdealObj N),
-      U = T.1.kerᗮ ∧ V = T.1.range ∧
-        IsRetraction q ∧ IsIso u ∧ IsInclusion j ∧
-        rightIdealHomEquiv M N T = q ≫ u ≫ j := by
-  have hker_closed : IsClosed (T.1.ker : Set H) := T.1.toOp.isClosed_ker
-  have : CompleteSpace T.1.ker := hker_closed.completeSpace_coe
-  have : T.1.ker.HasOrthogonalProjection := inferInstance
-  let U : Submodule 𝕜 H := T.1.kerᗮ
-  let V : Submodule 𝕜 H := T.1.range
-  have hUN : U ≤ N := by
-    have h1 : T.1.kerᗮ ≤ Nᗮᗮ := Submodule.orthogonal_le T.2.1
-    rwa [Submodule.orthogonal_orthogonal] at h1
-  have hVM : V ≤ M := T.2.2
-  have hU : FiniteDimensional 𝕜 U := Submodule.finiteDimensional_of_le hUN
-  have hV : FiniteDimensional 𝕜 V := inferInstance
-  let TU : SubspaceHomOp U V := ⟨T.1, by simp [U], le_rfl⟩
-  let q : rightIdealObj M ⟶ rightIdealObj V := rightIdealRetraction hVM
-  let u : rightIdealObj V ⟶ rightIdealObj U := rightIdealHomEquiv V U TU
-  let j : rightIdealObj U ⟶ rightIdealObj N := incl (rightIdeal_subLE_iff.mpr hUN)
+    let U : Submodule 𝕜 H := T.1.kerᗮ
+    let V : Submodule 𝕜 H := T.1.range
+    have hUN : U ≤ N := SubspaceHomOp.ker_orthogonal_le T
+    have hVM : V ≤ M := T.2.2
+    have _ : FiniteDimensional 𝕜 U := Submodule.finiteDimensional_of_le hUN
+    let q : rightIdealObj M ⟶ rightIdealObj V := rightIdealRetraction hVM
+    let u : rightIdealObj V ⟶ rightIdealObj U :=
+      rightIdealHomEquiv V U ⟨T.1, SubspaceHomOp.mem_ker_orthogonal_range T.1⟩
+    let j : rightIdealObj U ⟶ rightIdealObj N := incl (rightIdeal_subLE_iff.mpr hUN)
+    q = rightIdealHomEquiv M V
+        ⟨projOp V, by rw [projOp_ker], by rw [projOp_range]; exact hVM⟩ ∧
+      j = rightIdealHomEquiv U N
+        ⟨projOp U, by rw [projOp_ker]; exact Submodule.orthogonal_le hUN, by rw [projOp_range]⟩ ∧
+      IsRetraction q ∧ IsIso u ∧ IsInclusion j ∧
+      rightIdealHomEquiv M N T = q ≫ u ≫ j := by
+  intro U V hUN hVM hU q u j
+  have : CompleteSpace T.1.ker := T.1.toOp.isClosed_ker.completeSpace_coe
+  let TU : SubspaceHomOp U V := ⟨T.1, SubspaceHomOp.mem_ker_orthogonal_range T.1⟩
   have hq_ret : IsRetraction q :=
     ⟨rightIdeal_subLE_iff.mpr hVM, (rightIdeal_unique_retraction_norm_le_one hVM).1.1⟩
   have hu_iso : IsIso u := by
@@ -1243,13 +1265,11 @@ theorem rightIdeal_normal_factorization {M N : Submodule 𝕜 H}
     · rintro ⟨_, x, rfl⟩
       have hx_orth : x - U.starProjection x ∈ T.1.ker := by
         have h1 : x - U.starProjection x ∈ Uᗮ := by
-          rw [← Submodule.starProjection_orthogonal_val]
-          exact Uᗮ.starProjection_apply_mem x
+          rw [← Submodule.starProjection_orthogonal_val]; exact Uᗮ.starProjection_apply_mem x
         rwa [Submodule.orthogonal_orthogonal] at h1
       refine ⟨⟨U.starProjection x, U.starProjection_apply_mem x⟩, Subtype.ext ?_⟩
       change T.1.toOp (U.starProjection x) = T.1.toOp x
       exact (sub_eq_zero.mp (by rw [← map_sub]; exact hx_orth)).symm
-  have hj_incl : IsInclusion j := isInclusion_incl _
   have hfac : rightIdealHomEquiv M N T = q ≫ u ≫ j := by
     apply RightIdealCat.Hom.ext_val
     intro x
@@ -1257,10 +1277,8 @@ theorem rightIdeal_normal_factorization {M N : Submodule 𝕜 H}
       rightIdealHomEquiv_apply_toFun_coe, rightIdealHomEquiv_apply_toFun_coe]
     have hq_val : ((q.toFun x).1) = projOp V * x.1 :=
       rightIdealHomEquiv_apply_toFun_coe ⟨projOp V, _⟩ x
-    rw [hq_val]
-    have hT_PV : T.1 * projOp V = T.1 := (mul_projOp_eq_self_iff T.1).mpr le_rfl
-    rw [← mul_assoc, hT_PV]
-  exact ⟨U, V, hU, hV, hUN, hVM, q, u, j, rfl, rfl, hq_ret, hu_iso, hj_incl, hfac⟩
+    rw [hq_val, ← mul_assoc, (mul_projOp_eq_self_iff T.1).mpr le_rfl]
+  exact ⟨rfl, rightIdeal_incl_eq hUN, hq_ret, hu_iso, isInclusion_incl _, hfac⟩
 
 end RetractionsAndFactorizations
 

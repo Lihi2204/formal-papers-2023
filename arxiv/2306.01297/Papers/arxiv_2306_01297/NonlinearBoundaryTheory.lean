@@ -42,7 +42,7 @@ energy bounds, and viscous second-derivative block diagonalization with rank-def
   and Eq. (4.16) (`Gen_BC_form_expanded`), and Subsection 4.3 (`nonlinear_BC_visc`).
 -/
 
-@[expose] public section
+public section
 noncomputable section
 namespace Papers.arxiv_2306_01297
 
@@ -55,7 +55,7 @@ section RotatedVariables
 variable {n mPos mNeg : ℕ}
 
 /-- Entrywise square-root diagonal matrix `diag(√(d_i))`. -/
-def sqrtDiagMat {m : ℕ} (d : Fin m → ℝ) : Matrix (Fin m) (Fin m) ℝ :=
+@[expose] def sqrtDiagMat {m : ℕ} (d : Fin m → ℝ) : Matrix (Fin m) (Fin m) ℝ :=
   Matrix.diagonal (fun i ↦ Real.sqrt (d i))
 theorem sqrtDiagMat_def {m : ℕ} (d : Fin m → ℝ) :
     sqrtDiagMat d = Matrix.diagonal (fun i ↦ Real.sqrt (d i)) := rfl
@@ -225,17 +225,18 @@ section GeneralNonlinearBC
 variable {mPos mNeg p : ℕ}
 
 /-- Weak homogeneous boundary matrix condition `I - Rᵀ R ≥ 0`. -/
-def WeakRCondition (R : Matrix (Fin mNeg) (Fin mPos) ℝ) : Prop := (1 - Rᵀ * R).PosSemidef
+@[expose] def WeakRCondition (R : Matrix (Fin mNeg) (Fin mPos) ℝ) : Prop := (1 - Rᵀ * R).PosSemidef
 @[simp, grind =] theorem weakRCondition_iff (R : Matrix (Fin mNeg) (Fin mPos) ℝ) :
     WeakRCondition R ↔ (1 - Rᵀ * R).PosSemidef := Iff.rfl
 /-- Strict inhomogeneous boundary matrix condition `I - Rᵀ R > 0`. -/
-def StrongRCondition (R : Matrix (Fin mNeg) (Fin mPos) ℝ) : Prop := (1 - Rᵀ * R).PosDef
+@[expose] def StrongRCondition (R : Matrix (Fin mNeg) (Fin mPos) ℝ) : Prop := (1 - Rᵀ * R).PosDef
 @[simp, grind =] theorem strongRCondition_iff (R : Matrix (Fin mNeg) (Fin mPos) ℝ) :
     StrongRCondition R ↔ (1 - Rᵀ * R).PosDef := Iff.rfl
 /-- Positive definiteness of `I - Rᵀ R` implies positive semidefiniteness. -/
 theorem StrongRCondition.weak {R : Matrix (Fin mNeg) (Fin mPos) ℝ} (hR : StrongRCondition R) :
     WeakRCondition R := hR.posSemidef
 /-- Inhomogeneous scaling condition `I - Sᵀ S - (Rᵀ S)ᵀ (∑_{k=0}^∞ (Rᵀ R)^k) (Rᵀ S) ≥ 0`. -/
+@[expose]
 def SCondition (R : Matrix (Fin mNeg) (Fin mPos) ℝ) (S : Matrix (Fin mNeg) (Fin p) ℝ) : Prop :=
   (1 - Sᵀ * S - (Rᵀ * S)ᵀ * (∑' k : ℕ, (Rᵀ * R) ^ k) * (Rᵀ * S)).PosSemidef
 theorem sCondition_iff (R : Matrix (Fin mNeg) (Fin mPos) ℝ) (S : Matrix (Fin mNeg) (Fin p) ℝ) :
@@ -438,7 +439,7 @@ variable {k n mPos mNeg p : ℕ}
 
 /-- Weakly-enforced inviscid skew-form IBVP:
 `P U_t + (A_i(V) U)_{x_i} + B_i(V) U_{x_i} + C(V) U + L_C = 0` on `Ω`, `U(0, ·) = F`. -/
-def SolvesWeakLiftedSkewFormIBVP (Ω : Set (EuclideanSpace ℝ (Fin k)))
+@[expose] def SolvesWeakLiftedSkewFormIBVP (Ω : Set (EuclideanSpace ℝ (Fin k)))
     (P : Matrix (Fin n) (Fin n) ℝ) (A B : Fin k → (Fin n → ℝ) → Matrix (Fin n) (Fin n) ℝ)
     (C : (Fin n → ℝ) → Matrix (Fin n) (Fin n) ℝ)
     (L_C V U : ℝ → EuclideanSpace ℝ (Fin k) → (Fin n → ℝ))
@@ -461,7 +462,7 @@ theorem solvesWeakLiftedSkewFormIBVP_iff (Ω : Set (EuclideanSpace ℝ (Fin k)))
           C (V t x) *ᵥ U t x + L_C t x = 0 := Iff.rfl
 
 /-- Weak boundary penalty integrand `2 (w⁻)ᵀ √|Λ⁻| (√|Λ⁻| w⁻ - R √Λ⁺ w⁺ - S g)`. -/
-def weakBCPenalty (lamPos : Fin mPos → ℝ) (lamNeg : Fin mNeg → ℝ)
+@[expose] def weakBCPenalty (lamPos : Fin mPos → ℝ) (lamNeg : Fin mNeg → ℝ)
     (R : Matrix (Fin mNeg) (Fin mPos) ℝ) (S : Matrix (Fin mNeg) (Fin p) ℝ)
     (wPos : Fin mPos → ℝ) (wNeg : Fin mNeg → ℝ) (g : Fin p → ℝ) : ℝ :=
   2 * (wNeg ⬝ᵥ (sqrtDiagMat (-lamNeg) *ᵥ

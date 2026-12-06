@@ -76,24 +76,31 @@ amended theorem used for all downstream results.
   - `Papers.arxiv_2303_13171.not_exists_littleO_admissibleTruncations_logDecay`
     (`Papers/arxiv_2303_13171/OptimalAlgorithms.lean`)
 - **Sharp amended theorems**:
-  - Under the moderate upper-scaling condition `IsScalingDecaySeq δ` (`∀ η > 0, ∃ C ≥ 1, ∀ᶠ k,
-    δ(C k) ≤ η δ(k)`, satisfied by all power decays $(k + 1)^{-q}$ with $q > 0$,
-    `isScalingDecaySeq_rpow`), every sequence $M$ with $\delta^{-1}(n^{-1/2}) = o(M_n)$ admits
-    $M^* \in \mathcal{G}_\delta$ with $M_n^* = o(M_n)$ such that `adaptiveEulerMethod` and
-    `equidistantEulerMethod` satisfy Equations (50) and (51):
+  - **Scaling-decay sufficient condition**: under the moderate upper-scaling condition
+    `IsScalingDecaySeq δ` (`∀ η > 0, ∃ C ≥ 1, ∀ᶠ k, δ(C k) ≤ η δ(k)`, satisfied by all power
+    decays $(k + 1)^{-q}$ with $q > 0$, `isScalingDecaySeq_rpow`), every sequence $M$ with
+    $\delta^{-1}(n^{-1/2}) = o(M_n)$ admits $M^* \in \mathcal{G}_\delta$ with $M_n^* = o(M_n)$
+    such that `adaptiveEulerMethod` and `equidistantEulerMethod` satisfy Equations (50) and (51):
     `Papers.arxiv_2303_13171.exists_admissibleTruncation_littleO` and
     `Papers.arxiv_2303_13171.th_AC_final_almost_optimal`
+    (`Papers/arxiv_2303_13171/OptimalAlgorithms.lean`).
+  - **Exact unconstrained necessary-and-sufficient condition**: for **every** decay sequence
+    `IsDecaySeq δ` (without any scaling assumption, including logarithmic decays), an admissible
+    refinement $M^* \in \mathcal{G}_\delta$ with $M_n^* = o(M_n)$ exists if and only if
+    $\forall c > 0,\ \sqrt{n}\,\delta(\lfloor c M_n \rfloor) \to 0$
+    (`Papers.arxiv_2303_13171.exists_admissibleTruncation_littleO_iff`), under which Equations (50)
+    and (51) hold unconditionally in `Papers.arxiv_2303_13171.th_AC_final_almost_optimal_of_tendsto`
     (`Papers/arxiv_2303_13171/OptimalAlgorithms.lean`).
 
 ---
 
-### 3. Section 5.2 Exponential Integral vs. Incomplete Gamma Identification (Equations (56)–(57))
+### 3. Section 5.2 Exponential Integral vs. Incomplete Gamma Identification (Equations (55)–(56))
 
 - **Source statement (`arXiv:2303.13171v1`, Section 5.2)**: After deriving the upper bound
   $$\|\sigma(t) - P_l(\sigma(t))\|_{\ell^2}^2 \le (e^{2T} + 2)^2
     \int_{(2p - 1)\log(l + 1)}^{+\infty} e^{-v} v^{-1}\,\mathrm{d}v$$
-  (Equation (56)), Section 5.2 identifies the integral on the right-hand side with the
-  upper incomplete gamma function $\Gamma(1, (2p - 1)\log(l + 1))$ and applies Equation (57)
+  (Equation (55)), Section 5.2 identifies the integral on the right-hand side with the
+  upper incomplete gamma function $\Gamma(1, (2p - 1)\log(l + 1))$ and applies Equation (56)
   ($\Gamma(1, x) = e^{-x}$) to conclude $\|\sigma(t) - P_l(\sigma(t))\|_{\ell^2} \le
   (e^{2T} + 2)(l + 1)^{1/2 - p}$ for all $p > 1 / 2$ and $l > 1$.
 - **Note**: Because $\Gamma(s, x) = \int_x^\infty v^{s - 1} e^{-v}\,\mathrm{d}v$, the
@@ -105,7 +112,7 @@ amended theorem used for all downstream results.
   - `Papers.arxiv_2303_13171.exists_exp_integral_gt_incompleteGamma_one`
     (`Papers/arxiv_2303_13171/SimulationModel.lean`)
 - **Sharp amended theorems**:
-  - Equation (56) and Equation (57) (for integer $s \ge 1$) hold as stated:
+  - Equation (55) and Equation (56) (for integer $s \ge 1$) hold as stated:
     `Papers.arxiv_2303_13171.simDiffusion_norm_sub_projL2_sq_le_integral` and
     `Papers.arxiv_2303_13171.incompleteGamma_nat_eq`.
   - Whenever $(2p - 1)\log(M + 1) \ge 1$, $v^{-1} \le 1$ on $(x_M, \infty)$ yields the unit-prefactor
@@ -132,12 +139,14 @@ amended theorem used for all downstream results.
   asymptotic constants, and the Appendix (Fact 2, Lemma 2, and the proof of Proposition 2). Section 5.1
   consists of an illustrative Python/Numba CUDA kernel listing and Table 1 in Section 5.2 reports
   empirical Monte Carlo simulation ratios; all mathematical formulas, hypotheses, tail estimates,
-  and closed-form constants in Section 5.2 are formalized in `SimulationModel.lean`.
+  and closed-form constants in Section 5.2 are formalized in `SimulationModel.lean`. Lemma 1
+  is formalized both verbatim (`p = 2`, `lemma_sol`) and in the full `[PPMSLS]` generality
+  `p ∈ [2, ∞)` (`lemma_sol_lp`, `integral_rpow_truncSol_sub_le`, `integral_rpow_sol_sub_le`).
 - **Standing non-degeneracy convention**: When $\sigma \equiv 0$ on $[0, T]$, both the
-  informational cost (`methodCost`) and the constants $\mathcal{C}_{noneq}, \mathcal{C}_{eq}$ equal
-  $0$ (`constNoneq_pos_iff`, `constEq_pos_iff`), and the deterministic ODE solution is recovered
-  with zero cost (`exists_zero_cost_exact_method`); asymptotic ratio relations `AsympLe` and
-  `AsympEq` are stated under the non-degeneracy condition $\exists t \in [0, T], \sigma(t) \ne 0$.
+  informational cost (`methodCost_of_forall_eq_zero`) and the constants $\mathcal{C}_{noneq},
+  \mathcal{C}_{eq}$ equal $0$ (`constNoneq_pos_iff`, `constEq_pos_iff`); asymptotic ratio
+  relations `AsympLe` and `AsympEq` are stated under the non-degeneracy condition
+  $\exists t \in [0, T], \sigma(t) \ne 0$.
 - **Source refinements**: Three boundary/quantifier refinements in Theorem 2, Theorem 3, and
   Section 5.2 are documented with compiling counterexamples and sharp amended statements in
   `## Formalization Notes`.
@@ -146,23 +155,23 @@ amended theorem used for all downstream results.
 
 | Module | Contents & Source Correspondence (`arXiv:2303.13171v1`) |
 |:--- |:--- |
-| `Papers/arxiv_2303_13171.lean` | Root umbrella exporting all modules in `Papers.arxiv_2303_13171`. |
 | `Papers/arxiv_2303_13171/Basic.lean` | Section 2 (preliminaries, Equation (4), Remark 2 derivative bounds in Equation (11) and truncation-class properties) and Appendix Fact 2 (deterministic Riemann-sum convergence): $\ell^2(\mathbb{R})$ (`SeqL2`), coordinate projections `projL2`, asymptotic relations (`AsympLe`, `AsympEq`, `LittleO`, `BigOmega`), decay sequences `IsDecaySeq`, generalized inverse `decayInv`, truncation class `admissibleTruncations` ($\mathcal{G}_\delta$), `DriftHypotheses`, `DiffusionHypotheses`, constants `constNoneq` ($\mathcal{C}_{noneq}$) and `constEq` ($\mathcal{C}_{eq}$), `constNoneq_le_constEq`, and Fact 2 Riemann-sum bounds `norm_sum_projL2_sub_integral_le` and `norm_sq_sum_projL2_sub_integral_le`. |
-| `Papers/arxiv_2303_13171/TimePartition.lean` | Deterministic partitions `TimePartition T`, `equidistantPartition`, and sorted merge partition `unionPartition` (`unionPartition_steps_le`). |
+| `Papers/arxiv_2303_13171/TimePartition.lean` | Deterministic partitions `TimePartition T`, `TimePartition.meshSize`, `TimePartition.subintervalIdx`, and uniform meshes `equidistantPartition` (`equidistantPartition_meshSize`). |
 | `Papers/arxiv_2303_13171/ProcessL2Norm.lean` | Global $L^2(\Omega \times [0, T])$ process seminorm `l2ProcessNorm` (`l2ProcessNormSq`), triangle inequality, and Fubini slice identities. |
-| `Papers/arxiv_2303_13171/WienerIntegral.lean` | Finite-rank and Hilbert–Schmidt deterministic Wiener integrals `wienerInt` and `wienerIntInf`, Itô isometry, Gaussian increment laws, and BDG $L^p$ bounds. |
-| `Papers/arxiv_2303_13171/TruncatedSDE.lean` | Section 2 Lemma 1 (Equations (1), (5), (6)) and Proposition 1 (Equation (7)): unique strong solutions `sol` ($X$) and `truncSol` ($X^M$), uniform $L^2$ and $L^p$ bounds, $1/2$-Hölder increment regularity, and global truncation rate `prop_infdim` / `l2ProcessNorm_sol_sub_truncSol_le` (`‖X - X^M‖₂ ≤ √T K₁ δ(M)`). |
-| `Papers/arxiv_2303_13171/GridEulerBridge.lean` | Section 3 conditional grid Euler diffusion `gridCondEulerDiff`, piecewise Brownian bridge decomposition, and `norm_gridCondEulerDiff_sub_interp_le`. |
-| `Papers/arxiv_2303_13171/BridgeIndependence.lean` | Gaussian covariance vanishing and joint independence between discrete Wiener evaluations `gridWienerVec` and subinterval Brownian bridges (`indepFun_bridgeProcessVec_gridWienerVec`). |
-| `Papers/arxiv_2303_13171/BrownianBridgeProjection.lean` | Section 3 (Equations (16)–(17)): exact Brownian bridge variance `(s - a)(b - s)/(b - a)` (`integral_gridEulerDiff_sub_cond_sq`) and conditional expectation $L^2$ orthogonality lower bound (`l2ProcessNormSq_gridEulerDiff_sub_cond`). |
-| `Papers/arxiv_2303_13171/TruncatedRegularity.lean` | Appendix fourth-moment and increment regularity bounds for `truncSol` and `eulerProcess`. |
+| `Papers/arxiv_2303_13171/WienerIntegral.lean` | Finite-rank and Hilbert–Schmidt deterministic Wiener integrals `wienerInt` and `wienerIntInf`, Doob $L^2$ maximal bounds, and $L^2$ increment bounds. |
+| `Papers/arxiv_2303_13171/WienerLpBounds.lean` | General `L^p` (`1 < p`) centered-Gaussian increment moment bounds and Doob $L^p$ maximal inequalities `integral_rpow_sSup_wienerInt_le` and `integral_rpow_sSup_wienerIntInf_le` for `wienerInt` and `wienerIntInf`. |
+| `Papers/arxiv_2303_13171/TruncatedSDE.lean` | Section 2 Lemma 1 (Equations (1), (5), (6)) and Proposition 1 (Equation (7)): unique strong solutions `sol` ($X$) and `truncSol` ($X^M$), uniform $L^2$ bounds and $1/2$-Hölder regularity (`lemma_sol`), arbitrary `p ∈ [2, ∞)` $L^p$ running-supremum and $1/2$-Hölder bounds (`lemma_sol_bound_trunc_lp`, `lemma_sol_bound_inf_lp`, `lemma_sol_regularity_trunc_lp`, `lemma_sol_regularity_inf_lp`, `lemma_sol_lp`), and global truncation rate `prop_infdim` (`sup_{0 ≤ t ≤ T} ‖X(t) - X^M(t)‖_{L^2} ≤ K₁ δ(M)`). |
+| `Papers/arxiv_2303_13171/GridEulerBridge.lean` | Section 3 conditional grid Euler diffusion `gridCondEulerDiff` and piecewise Brownian bridge decomposition `gridEulerDiff_sub_gridCondEulerDiff_eq_bridge`. |
+| `Papers/arxiv_2303_13171/BridgeIndependence.lean` | Gaussian covariance vanishing and joint independence between discrete Wiener evaluations `gridWienerVec` and subinterval Brownian bridges (`indepFun_bridge_eval_gridWienerVec`). |
+| `Papers/arxiv_2303_13171/BrownianBridgeProjection.lean` | Section 3 (Equations (16)–(17)): exact conditional projection error (`l2ProcessNormSq_gridEulerDiff_sub_cond`) and $L^2$ orthogonality minimization (`l2ProcessNormSq_gridEulerDiff_sub_measurable_ge`). |
+| `Papers/arxiv_2303_13171/TruncatedRegularity.lean` | Appendix fourth-moment and arbitrary `2 ≤ p` increment regularity bounds (`integral_pow_four_truncSol_sub_le`, `integral_rpow_truncSol_sub_le`, `integral_rpow_sol_sub_le`) for `truncSol` and `sol`. |
 | `Papers/arxiv_2303_13171/DriftDiscretization.lean` | Appendix proof of Proposition 2: three-term drift discretization $A_{n,1}, A_{n,2}, A_{n,3}$, Taylor remainder with martingales, and Gronwall closure. |
 | `Papers/arxiv_2303_13171/EulerUpperBound.lean` | Section 2 Proposition 2 (Equation (10)), Theorem 1, and Appendix Lemma 2: continuous-time truncated Euler process `eulerProcess` ($\widetilde{X}_{M,n}^E$, Equation (9)), piecewise-linear Euler interpolant `eulerInterp`, uniform second-moment bound `lemma_scheme_bound`, finite-dimensional error bound `prop_findim` / `l2ProcessNorm_truncSol_sub_eulerProcess_le`, and combined upper bound `upper_bound` / `l2ProcessNorm_sol_sub_eulerProcess_le`. |
-| `Papers/arxiv_2303_13171/AdmissibleMethods.lean` | Section 3 (Equations (12)–(15)): non-degeneracy characterizations `constNoneq_pos_iff` and `constEq_pos_iff`, admissible classes `AdmissibleMethod` ($\chi_{noneq}$) and `AdmissibleMethod.IsEquidistant` ($\chi_{eq}$), `methodCost`, zero-cost deterministic ODE case ($\sigma \equiv 0$, `exists_zero_cost_exact_method`), and mesh-refinement lifting `refineWienerVec`. |
+| `Papers/arxiv_2303_13171/AdmissibleMethods.lean` | Section 3 (Equations (12)–(15)): non-degeneracy characterizations `constNoneq_pos_iff` and `constEq_pos_iff`, admissible classes `AdmissibleMethod` ($\chi_{noneq}$) and `AdmissibleMethod.IsEquidistant` ($\chi_{eq}$), `methodCost`, zero-cost deterministic case ($\sigma \equiv 0$, `methodCost_of_forall_eq_zero`), augmented partition `unionPartition` (`unionPartition_steps_le`), and mesh-refinement lifting `refineWienerVec`. |
 | `Papers/arxiv_2303_13171/LowerBounds.lean` | Section 3 (Equations (18)–(24)) and Theorem 2: error lower-bound estimate `err_lower_est_1` (Equation (18)), individual-method lower bounds `proof_lower_bound_noneq` (Equation (20)) and `proof_lower_bound_eq` (Equation (22)), and uniform step-window infimum bounds `th_AC_noneq_uniform_inf` and `th_AC_eq_uniform_inf` (Equations (23)–(24)). |
 | `Papers/arxiv_2303_13171/PointwiseInfCounterexample.lean` | Counterexamples `not_asympLe_pointwise_inf_noneq` and `not_asympLe_pointwise_inf_eq` showing why unrestricted pointwise-in-$n$ infima in Equations (23)–(24) fail without uniform step-window thresholds. |
 | `Papers/arxiv_2303_13171/EquidistantEuler.lean` | Section 4.1: `equidistantEulerMethod` ($X_{M_n^*, n}^{Eq*} \in \chi_{eq}$, Equations (25)–(26)), Equations (27)–(29) (`equiv_optimal_1`, `equiv_optimal_2`, `eq_limit_final`), and asymptotic optimality `equidistantEulerMethod_asympEq` (Equation (30)). |
 | `Papers/arxiv_2303_13171/AdaptiveStepSize.lean` | Section 4.2: `IsStepControlSeq` (Equation (31)), adaptive mesh `adaptiveRawGrid` (Equation (32)), `adaptiveSteps`, `adaptivePartition`, `adaptiveEulerMethod` ($X_{M_n^*, k_n^*}^* \in \chi_{noneq}$), Fact 1 (`fact_stepsize`), Equations (41), (45), (46), (48) (`step_sum1_integral`, `step_limit_square`, `step_limit_change`, `step_cnoneq_limit_1`), and `adaptiveEulerMethod_asympEq`. |
-| `Papers/arxiv_2303_13171/OptimalAlgorithms.lean` | Section 4.3: Theorem 3 lower bounds `th_final_AC_noneq_lower` and `th_final_AC_eq_lower` (Equation (49)), logarithmic-decay counterexample `not_exists_littleO_admissibleTruncations_logDecay`, `IsScalingDecaySeq`, `th_AC_final_almost_optimal` (Equations (50)–(51)), Remark 7 (`remark_asymptotic_benefit`), and `logDivTruncation_mem_admissibleTruncations` (Equation (52)). |
+| `Papers/arxiv_2303_13171/OptimalAlgorithms.lean` | Section 4.3: Theorem 3 lower bounds `th_final_AC_noneq_lower` and `th_final_AC_eq_lower` (Equation (49)), logarithmic-decay counterexample `not_exists_littleO_admissibleTruncations_logDecay`, `IsScalingDecaySeq`, `th_AC_final_almost_optimal`, unconstrained necessary-and-sufficient characterization `exists_admissibleTruncation_littleO_iff` and `th_AC_final_almost_optimal_of_tendsto` (Equations (50)–(51)), Remark 7 (`remark_asymptotic_benefit`), and `logDivTruncation_mem_admissibleTruncations` (Equation (52)). |
 | `Papers/arxiv_2303_13171/SimulationModel.lean` | Section 5.2 (Equations (53)–(57)): benchmark coefficients `simDrift` and `simDiffusion`, `incompleteGamma_nat_eq`, `exists_exp_integral_gt_incompleteGamma_one`, closed-form constants `constNoneq_simDiffusion` and `constEq_simDiffusion`, strict inequality `constNoneq_lt_constEq_simDiffusion`, `simTruncation_mem_admissible`, end-to-end instantiation `simModel_adaptive_and_equidistant_asympEq`, and nonlinear oscillatory model (`dampedSinDrift`, `oscillatoryDiffusion`). |
-| `PaperLib/Probability/CountableAdditiveSDE/PathwiseFlow.lean` | Reusable pathwise contraction, Carathéodory measurability, Gronwall stability, and $L^p$ moment theory for scalar ODEs perturbed by continuous additive paths. |
+| `PaperLib/Probability/SDE/PathwiseFlow.lean` | Reusable pathwise contraction, Carathéodory measurability, Gronwall stability, and $L^p$ moment theory for scalar ODEs perturbed by continuous additive paths. |

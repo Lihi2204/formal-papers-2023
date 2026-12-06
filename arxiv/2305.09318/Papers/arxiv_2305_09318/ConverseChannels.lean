@@ -19,9 +19,9 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 Construction of the time-mixed single-letter reconstruction channel $W_{Y_T \mid X_T, Z_T}$ and
 auxiliary encoder/decoder channels $W_{U \mid X_T, Z_T}$, $W_{Y_T \mid U, Z_T}$ with
 $U = (T, M, K, Z^n)$, distortion and perception preservation under time mixing, and the Section V
-multi-letter mutual-information chains Equation (9) (`\label{eq:converse1}`,
-$n I(X_T; U \mid Z_T) \le \log_2 M$) and Equation (10) (`\label{eq:converse2}`,
-$n I(Y_T; U \mid Z_T) \le \log_2(M M_0)$ under i.i.d. $(Y^n, Z^n)$) from Niu–Gündüz–Bai–Han
+multi-letter mutual-information chains Equation (5)
+($n I(X_T; U \mid Z_T) \le \log_2 M$) and Equation (6)
+($n I(Y_T; U \mid Z_T) \le \log_2(M M_0)$ under i.i.d. $(Y^n, Z^n)$) from Niu–Gündüz–Bai–Han
 (`arXiv:2305.09318v1`, Section V, lines 538–604).
 
 ## Main declarations
@@ -54,10 +54,10 @@ In `main.tex` (Section V, lines 538–604):
   `singleLetterDistortion_codeTimeMixedChannel`,
   `pmfTVDist_singleLetterOutputPMF_codeTimeMixedChannel_le_empirical`,
   `pmfTVDist_singleLetterOutputPMF_codeTimeMixedChannel_le_strong`.
-- Equation (9) (`\label{eq:converse1}`, lines 557–568):
+- Equation (5) (lines 557–568):
   `mul_singleLetterCondMutualInfo_codeAuxEncoderChannel_le_logb`,
   `mul_singleLetterCondMutualInfo_codeTimeMixedChannel_le_logb`.
-- Equation (10) (`\label{eq:converse2}`, lines 570–580):
+- Equation (6) (lines 570–580):
   `mul_auxOutputCondMutualInfo_codeAux_le_logb_of_iid`.
 
 ## Formalization Notes
@@ -68,7 +68,7 @@ makes the single-letter Markov chain $X_T \perp Y_T \mid (U, Z_T)$ exact in
 `auxInducedChannel_codeAux`).
 -/
 
-@[expose] public section
+public section
 noncomputable section
 open scoped BigOperators ENNReal NNReal Topology
 open Filter InformationTheory MeasureTheory ProbabilityTheory Set
@@ -82,6 +82,7 @@ variable {X Z α : Type*}
 
 /-- Block distribution on `Fin n → X × Z` fixing coordinate `t` to `xz₀` and drawing all
 coordinates `j ≠ t` independently from `P_XZ`. -/
+@[nolint defsWithUnderscore]
 def insertCoordPMF {n : ℕ} (P_XZ : PMF (X × Z)) (t : Fin n) (xz₀ : X × Z) :
     PMF (Fin n → X × Z) :=
   (PMF.pi fun _ : {j : Fin n // j ≠ t} ↦ P_XZ).map
@@ -91,7 +92,7 @@ def insertCoordPMF {n : ℕ} (P_XZ : PMF (X × Z)) (t : Fin n) (xz₀ : X × Z) 
 lemma insertCoordPMF_def {n : ℕ} (P_XZ : PMF (X × Z)) (t : Fin n) (xz₀ : X × Z) :
     insertCoordPMF P_XZ t xz₀ =
       (PMF.pi fun _ : {j : Fin n // j ≠ t} ↦ P_XZ).map
-        (fun rest ↦ (Equiv.piSplitAt t (fun _ : Fin n ↦ X × Z)).symm (xz₀, rest)) := rfl
+        (fun rest ↦ (Equiv.piSplitAt t (fun _ : Fin n ↦ X × Z)).symm (xz₀, rest)) := by rfl
 
 /-- Drawing `xz₀ ~ P_XZ` and then `xz ~ insertCoordPMF P_XZ t xz₀` recovers the $n$-fold i.i.d.
 product distribution `PMF.pi (fun _ : Fin n ↦ P_XZ)`. -/
@@ -149,6 +150,7 @@ theorem channelJointPMF_bind_insertCoordPMF {n : ℕ} (P_XZ : PMF (X × Z)) (t :
 
 /-- Time-mixed single-letter reconstruction channel $W_{Y_T \mid X_T, Z_T}$ induced by a block code
 `C : CondRDPCode X Z n M M₀` (Section V, lines 550–554). -/
+@[nolint defsWithUnderscore]
 def codeTimeMixedChannel {n M M₀ : ℕ} [NeZero n] [NeZero M₀]
     (P_XZ : PMF (X × Z)) (C : CondRDPCode X Z n M M₀) : X × Z → PMF X :=
   fun xz₀ ↦ (PMF.uniformFintype (Fin n)).bind fun t ↦
@@ -165,9 +167,10 @@ lemma codeTimeMixedChannel_def {n M M₀ : ℕ} [NeZero n] [NeZero M₀]
         (insertCoordPMF P_XZ t xz₀).bind fun xz ↦
           (PMF.uniformFintype (Fin M₀)).bind fun k ↦
             (C.enc (fun i ↦ (xz i).1) (fun i ↦ (xz i).2) k).bind fun m ↦
-              (C.dec m (fun i ↦ (xz i).2) k).map fun y ↦ y t := rfl
+              (C.dec m (fun i ↦ (xz i).2) k).map fun y ↦ y t := by rfl
 
 /-- Fixed-coordinate auxiliary encoder channel at time `t : Fin n` outputting `(M, K, Z^n)`. -/
+@[nolint defsWithUnderscore]
 def codeCoordAuxChannel {n M M₀ : ℕ} [NeZero M₀]
     (P_XZ : PMF (X × Z)) (C : CondRDPCode X Z n M M₀) (t : Fin n) :
     X × Z → PMF (Fin M × Fin M₀ × (Fin n → Z)) :=
@@ -182,10 +185,11 @@ lemma codeCoordAuxChannel_def {n M M₀ : ℕ} [NeZero M₀]
       fun xz₀ ↦ (insertCoordPMF P_XZ t xz₀).bind fun xz ↦
         (PMF.uniformFintype (Fin M₀)).bind fun k ↦
           (C.enc (fun i ↦ (xz i).1) (fun i ↦ (xz i).2) k).map
-            fun m ↦ (m, k, fun i ↦ (xz i).2) := rfl
+            fun m ↦ (m, k, fun i ↦ (xz i).2) := by rfl
 
 /-- Time-mixed auxiliary encoder channel $W_{U \mid X_T, Z_T}$ with auxiliary variable
 $U = (T, M, K, Z^n)$ (Section V, lines 554–568). -/
+@[nolint defsWithUnderscore]
 def codeAuxEncoderChannel {n M M₀ : ℕ} [NeZero n] [NeZero M₀]
     (P_XZ : PMF (X × Z)) (C : CondRDPCode X Z n M M₀) :
     X × Z → PMF (Fin n × Fin M × Fin M₀ × (Fin n → Z)) :=
@@ -197,10 +201,11 @@ lemma codeAuxEncoderChannel_def {n M M₀ : ℕ} [NeZero n] [NeZero M₀]
     (P_XZ : PMF (X × Z)) (C : CondRDPCode X Z n M M₀) :
     codeAuxEncoderChannel P_XZ C =
       fun xz₀ ↦ (PMF.uniformFintype (Fin n)).bind fun t ↦
-        (codeCoordAuxChannel P_XZ C t xz₀).map fun v ↦ (t, v) := rfl
+        (codeCoordAuxChannel P_XZ C t xz₀).map fun v ↦ (t, v) := by rfl
 
 /-- Auxiliary decoder channel $W_{Y_T \mid U, Z_T}$ generating $Y_T$ from $U = (T, M, K, Z^n)$
 via the block decoder `C.dec` (Section V, line 552). -/
+@[nolint defsWithUnderscore]
 def codeAuxDecoderChannel {n M M₀ : ℕ} (C : CondRDPCode X Z n M M₀) :
     (Fin n × Fin M × Fin M₀ × (Fin n → Z)) × Z → PMF X :=
   fun uz ↦ (C.dec uz.1.2.1 uz.1.2.2.2 uz.1.2.2.1).map (fun y ↦ y uz.1.1)
@@ -208,7 +213,7 @@ def codeAuxDecoderChannel {n M M₀ : ℕ} (C : CondRDPCode X Z n M M₀) :
 /-- Definitional unfolding of `codeAuxDecoderChannel`. -/
 lemma codeAuxDecoderChannel_def {n M M₀ : ℕ} (C : CondRDPCode X Z n M M₀) :
     codeAuxDecoderChannel C =
-      fun uz ↦ (C.dec uz.1.2.1 uz.1.2.2.2 uz.1.2.2.1).map (fun y ↦ y uz.1.1) := rfl
+      fun uz ↦ (C.dec uz.1.2.1 uz.1.2.2.2 uz.1.2.2.1).map (fun y ↦ y uz.1.1) := by rfl
 
 /-- The induced channel of `(codeAuxEncoderChannel P_XZ C, codeAuxDecoderChannel C)` equals
 `codeTimeMixedChannel P_XZ C`, witnessing the Markov chain $X_T \perp Y_T \mid (U, Z_T)$. -/
@@ -218,8 +223,8 @@ theorem auxInducedChannel_codeAux {n M M₀ : ℕ} [NeZero n] [NeZero M₀]
     auxInducedChannel (codeAuxEncoderChannel P_XZ C) (codeAuxDecoderChannel C) =
       codeTimeMixedChannel P_XZ C := by
   funext xz₀
-  rw [auxInducedChannel_def, codeAuxEncoderChannel_def, codeAuxDecoderChannel_def,
-    codeTimeMixedChannel_def]
+  rw [auxInducedChannel_def, codeAuxEncoderChannel_def P_XZ C,
+    codeAuxDecoderChannel_def C, codeTimeMixedChannel_def P_XZ C]
   dsimp only; rw [PMF.bind_bind]; congr 1; funext t
   rw [codeCoordAuxChannel_def]; dsimp only; rw [PMF.bind_map, PMF.bind_bind]; congr 1; funext xz
   rw [PMF.bind_bind]; congr 1; funext k; rw [PMF.bind_map]; rfl
@@ -252,8 +257,9 @@ theorem singleLetterOutputPMF_codeTimeMixedChannel {n M M₀ : ℕ} [NeZero n] [
     (P_XZ : PMF (X × Z)) (C : CondRDPCode X Z n M M₀) :
     singleLetterOutputPMF P_XZ (codeTimeMixedChannel P_XZ C) =
       timeMixedMarginal (codeOutputPMF P_XZ C) := by
-  rw [singleLetterOutputPMF_def, ← map_snd_channelJointPMF, channelJointPMF_codeTimeMixedChannel,
-    timeMixedMarginal_def, codeOutputPMF_def, PMF.map_bind]
+  rw [singleLetterOutputPMF_def, ← map_snd_channelJointPMF,
+    channelJointPMF_codeTimeMixedChannel P_XZ C,
+    timeMixedMarginal_def, codeOutputPMF_def P_XZ C, PMF.map_bind]
   congr 1; funext t; rw [PMF.map_comp, PMF.map_comp]; rfl
 
 private lemma sum_toReal_mul_comp {α β : Type*} [Fintype α] [Fintype β] (q : PMF α) (f : α → β)
@@ -370,7 +376,7 @@ private lemma pmfShannonEntropyReal_ssa {α β γ : Type*} [Fintype α] [Fintype
   simp only [shannonEntropyRVReal_def, PMF.toMeasure_map _ _ Measurable.of_discrete,
     shannonEntropyReal_toMeasure, Prod.mk.eta] at hssa
   have hid : R.map (fun ω ↦ ω) = R := R.map_id
-  have hsnd : R.map (fun ω ↦ ω.2) = R.map Prod.snd := rfl
+  have hsnd : R.map (fun ω ↦ ω.2) = R.map Prod.snd := by rfl
   rw [hid, hsnd] at hssa; linarith
 
 /-- Single-letter conditional mutual information of `codeTimeMixedChannel P_XZ C` is bounded above
@@ -599,7 +605,7 @@ theorem singleLetterCondMutualInfo_codeAuxEncoderChannel_eq_sum
     Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
   have := hn; field_simp; ring
 
-/-- **Section V Converse Chain Eq. (9) (`\label{eq:converse1}`, lines 557–568)**:
+/-- **Section V Converse Chain Eq. (5) (lines 557–568)**:
 $n I(X_T; U \mid Z_T) \le \log_2 M$. -/
 theorem mul_singleLetterCondMutualInfo_codeAuxEncoderChannel_le_logb
     [Fintype X] [Fintype Z] {n M M₀ : ℕ} [NeZero n] [NeZero M₀]
@@ -619,7 +625,7 @@ theorem mul_singleLetterCondMutualInfo_codeAuxEncoderChannel_le_logb
     rw [channelJointPMF_codeCoordAuxChannel, PMF.map_comp]
     have heq : ((fun xzv : (X × Z) × (Fin M × Fin M₀ × (Fin n → Z)) ↦ (xzv.2, xzv.1.2)) ∘
         fun w ↦ ((w.1 t, w.2.1 t), uAux w)) =
-        (fun v : Fin M × Fin M₀ × (Fin n → Z) ↦ (v, v.2.2 t)) ∘ uAux := rfl
+        (fun v : Fin M × Fin M₀ × (Fin n → Z) ↦ (v, v.2.2 t)) ∘ uAux := by rfl
     rw [heq, ← PMF.map_comp]
     exact pmfShannonEntropyReal_map_of_injective _ (fun _ _ h ↦ (Prod.mk.injEq _ _ _ _).mp h |>.1)
   have hGt_all : ∀ t : Fin n,
@@ -628,7 +634,7 @@ theorem mul_singleLetterCondMutualInfo_codeAuxEncoderChannel_le_logb
     rw [channelJointPMF_codeCoordAuxChannel]
     have heq : (fun w ↦ ((w.1 t, w.2.1 t), uAux w)) =
       (fun xv : X × (Fin M × Fin M₀ × (Fin n → Z)) ↦ ((xv.1, xv.2.2.2 t), xv.2)) ∘
-        (fun w ↦ (fX w t, uAux w)) := rfl
+        (fun w ↦ (fX w t, uAux w)) := by rfl
     rw [heq, ← PMF.map_comp]; refine pmfShannonEntropyReal_map_of_injective _ ?_
     rintro ⟨x₁, v₁⟩ ⟨x₂, v₂⟩ h; simp only [Prod.mk.injEq] at h; exact Prod.ext h.1.1 h.2
   have hXKZ_map : J.map (fun w ↦ (fX w, fKZ w)) =
@@ -728,7 +734,7 @@ private lemma map_eval_pi_const'' {n : ℕ} {β : Type*} (P : PMF β) (i : Fin n
       [simp only [hab, ↓reduceIte, ENNReal.tsum_mul_left, PMF.tsum_coe, mul_one]; simp [hab]]
   simp_rw [hrow]; rw [tsum_eq_single a] <;> [simp; (intro b hb; simp [hb.symm])]
 
-/-- **Section V Converse Chain Eq. (10) (`\label{eq:converse2}`, lines 570–580)**:
+/-- **Section V Converse Chain Eq. (6) (lines 570–580)**:
 when $(Y^n, Z^n)$ is i.i.d. under `C`,
 $n I(Y_T; U \mid Z_T) \le \log_2 (M M_0)$. -/
 theorem mul_auxOutputCondMutualInfo_codeAux_le_logb_of_iid
@@ -847,7 +853,8 @@ theorem mul_auxOutputCondMutualInfo_codeAux_le_logb_of_iid
         (fun zy : Fin n → Z × X ↦ (fun i ↦ (zy i).2, fun i ↦ (zy i).1)) := by
       intro zy₁ zy₂ h; simp only [Prod.mk.injEq] at h
       exact funext fun i ↦ Prod.ext (congrFun h.2 i) (congrFun h.1 i)
-    change pmfShannonEntropyReal (codeOutputSideInfoPMF P_XZ C) = _
+    rw [show J.map (fun w ↦ (fY w, fZ w)) = codeOutputSideInfoPMF P_XZ C from
+      (codeOutputSideInfoPMF_def P_XZ C).symm]
     rw [h_iid, pmfShannonEntropyReal_map_of_injective _ hinj, pmfShannonEntropyReal_pi_const,
       hQUZY_YZ, pmfShannonEntropyReal_map_of_injective _ Prod.swap_injective]
   have hZ_ent : pmfShannonEntropyReal (J.map fZ) =

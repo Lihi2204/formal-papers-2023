@@ -31,7 +31,21 @@ Two typographical omissions appear in condition (2) as printed on line 178:
 
 #### Amended statement and downstream impact
 
-In `Papers/arxiv_2308_13167/LocalGlobalOdd.lean`, `containsQthPowerModAlmostAllPrimes_iff_forall_weights_exists_ratioPow` and `containsQthPowerModAlmostAllPrimes_iff_forall_weights_ratioPow` prove the sharp equivalence with $\prod_{a \in A_1} a^{c(a)} = g^q \prod_{b \in A_2} b^{c(b)}$ for $g \in \mathbb{Q} \setminus \{0\}$ under standard Lean axioms, and `exists_disjoint_ratioPow_of_containsQthPowerModAlmostAllPrimes` specializes to $c \equiv 1$ for Section 4. Because rational $q$-th power factors do not change the $q$-free radical $\mathrm{rad}_q(|b|)$ (`radQ_erase_eq_of_prod_eq_pow_mul_prod` in `Papers/arxiv_2308_13167/Counting.lean`), the Section 4 counting argument and Theorem 1.1 hold in full without modification.
+In `Papers/arxiv_2308_13167/LocalGlobalOdd.lean`, `containsQthPowerModAlmostAllPrimes_iff_forall_weights_exists_ratioPow` and `containsQthPowerModAlmostAllPrimes_iff_forall_weights_ratioPow` prove the sharp equivalence with $\prod_{a \in A_1} a^{c(a)} = g^q \prod_{b \in A_2} b^{c(b)}$ for $g \in \mathbb{Q} \setminus \{0\}$ under standard Lean axioms (`erratum_prop2_2_weighted_integer_ratio` in `Papers/arxiv_2308_13167/HyperplaneObstruction.lean` confirms that $g \in \mathbb{Z} \setminus \{0\}$ still fails on `{686, 6655, 21970, 98260}` even with weights $c_j$ restored), and `exists_disjoint_ratioPow_of_containsQthPowerModAlmostAllPrimes` specializes to $c \equiv 1$ for Section 4. Because rational $q$-th power factors do not change the $q$-free radical $\mathrm{rad}_q(|b|)$ (`radQ_erase_eq_of_prod_eq_pow_mul_prod` in `Papers/arxiv_2308_13167/Counting.lean`), the Section 4 counting argument and Theorem 1.1 hold in full without modification.
+
+### 2. Positive-integer convention $1 \le N$ in Theorem 1.1(1) and Lemma 2.4 (`Mishra_Density.tex`, lines 149 and 195)
+
+In `Mishra_Density.tex`, $N \in \mathbb{N}$ follows the positive-integer convention $\mathbb{N} = \{1, 2, \ldots\}$ (matching $\{-N, -N+1, \ldots, N\}$ in Section 1.1). In Lean 4 (`N : ℕ`), `0 ∈ ℕ`, and at `k = 1, N = 0` the singleton `{0} ⊆ symmInterval 0 = {0}` contains the perfect $q$-th power `0 = 0^q` (and thus contains a $q$-th power modulo every prime), giving count `1` while the right-hand side evaluates to $a \cdot 0^{1 - (1 - 1/q)} = a \cdot 0^{1/q} = 0$. The formalization therefore carries the explicit guard `1 ≤ N` in `exists_pos_card_powersetCard_symmInterval_isPerfectPow_le` (`Papers/arxiv_2308_13167/Counting.lean`), `exists_pos_card_qthPowerAlmostAllSubsets_symmInterval_le`, and `qthPowerAlmostAllSubsets_density_zero_and_bounds` (`Papers/arxiv_2308_13167/MainTheorem.lean`), with the `N = 0, k = 1` boundary witnessed by `exists_powersetCard_symmInterval_isPerfectPow_zero_one_lt` and `qthPowerAlmostAllSubsets_symmInterval_zero_one_lt`.
+
+### 3. Section 4 intermediate display sums (`Mishra_Density.tex`, lines 303 and 321)
+
+In the Section 4 counting bounds for odd primes $q$ (equations `(4.1)` and `(4.2)` of `Mishra_Density.tex`, formalized as `card_qthPowerAlmostAllSubsets_symmInterval_odd_noPerfectPow_le_sum` and `card_qthPowerAlmostAllSubsets_mulBox_odd_noPerfectPow_le_sum` in `Papers/arxiv_2308_13167/MainTheorem.lean`), three minor proof-level adjustments are made relative to the printed displays:
+
+1. **Allowing `r = 0`**: After ensuring $A_2 \neq \emptyset$ (swapping $(A_1, A_2)$ if necessary via `exists_nonempty_second_not_modEq_of_ratioPow`), `r = |A_1|` can be `0` (`r ∈ [0, k]`, `s ∈ [1, k]` with `r + s ≤ k` and `r ≢ s (mod q)`), whereas the printed sum index writes `r = s = 1`.
+2. **Splitting the binomial factor**: The factor $\binom{M}{r+s-1}$ is split into $\binom{M}{r}\binom{M}{s-1}$ (for $M = 2N + 1$ and $M = 2(N + 1)^N$), because fixing the unordered union $A_1 \cup (A_2 \setminus \{x\})$ does not determine the $q$-free radical of $x$ without distinguishing the $r$ elements of $A_1$ from the $s - 1$ elements of $A_2 \setminus \{x\}$.
+3. **Restoring the sign factor `2` in `(4.2)`**: In `[N]^×` (`mulBox N`), each $q$-free radical class admits both signs $\pm 1$, giving at most $2(\lfloor N/q \rfloor + 1)^N$ choices for the last element (matching Lemma 2.5 on line 217, where the factor `2` is present).
+
+Because these adjustments introduce only factors depending on $k$ (and $2$), all asymptotic bounds and density conclusions in Theorem 1.1 are unaffected.
 
 ## Source & Attribution
 
@@ -47,7 +61,7 @@ In `Papers/arxiv_2308_13167/LocalGlobalOdd.lean`, `containsQthPowerModAlmostAllP
 
 Every definition, worked example, lemma, proposition, corollary, remark, and theorem in the compiled source `Mishra_Density.tex` (`arXiv:2308.13167v1`) is formalized in `namespace Papers.arxiv_2308_13167` and proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms, external megatheorems, or open-conjecture hypotheses.
 
-See `## Formalization Notes` for a documented statement repair in Proposition 2.2(2) (`Mishra_Density.tex`, line 178) together with machine-checked counterexamples on integer subsets.
+See `## Formalization Notes` for documented statement repairs in Proposition 2.2(2) (`Mishra_Density.tex`, line 178) together with machine-checked counterexamples on integer subsets, the positive-integer convention `1 ≤ N` in Theorem 1.1(1) and Lemma 2.4, and the Section 4 intermediate display sums.
 
 ## Module Map
 
@@ -57,9 +71,8 @@ See `## Formalization Notes` for a documented statement repair in Proposition 2.
 | `Papers/arxiv_2308_13167/Counting.lean` | Perfect $q$-th power element and $k$-subset upper bounds in `symmInterval N` and `mulBox N` (Section 1.2; Section 2.1, Lemmas 2.4 and 2.5), subset-density zero squeeze lemmas, and combinatorial radical-determination bounds for Section 3 ($q = 2$) and Section 4 (odd $q$). |
 | `Papers/arxiv_2308_13167/LocalGlobal.lean` | Single-integer local-global criterion via Capelli's criterion and Kronecker's polynomial density bound (`containsQthPowerModAlmostAllPrimes_singleton_iff`), Galois root-stabilizer conjugate-union characterizations (`containsQthPowerModAlmostAllPrimes_iff_factors_conjUnion_stabilizer`), and Proposition 2.1 (`containsQthPowerModAlmostAllPrimes_two_iff`). |
 | `Papers/arxiv_2308_13167/LocalGlobalOdd.lean` | Fourier zero-sum theorem for $\mathbb{F}_q$-hyperplane coverings (`exists_disjoint_sum_eq_card_not_modEq_of_forall_dot_eq_zero`) and Proposition 2.2 equivalences between modular $q$-th power solvability, hyperplane coverings, all-prime solvability, and Skałba's weighted $q$-th power product criterion over $\mathbb{Q}^\times$. |
-| `Papers/arxiv_2308_13167/HyperplaneObstruction.lean` | Corollary 2.3 small-cardinality obstruction (`k ≤ q`, `forall_prime_containsQthPowerMod_iff_exists_isPerfectPow_of_card_le`), Remark 1 explicit $(q+1)$-element family `remarkExampleSet` and infinitude of power-free sets in $\mathcal{S}_{q,k}$ for $k \ge q + 1$, and Proposition 2.2(2) counterexamples (`erratum_prop2_2_two_four`, `erratum_prop2_2_integer_ratio`). |
+| `Papers/arxiv_2308_13167/HyperplaneObstruction.lean` | Corollary 2.3 small-cardinality obstruction (`k ≤ q`, `forall_prime_containsQthPowerMod_iff_exists_isPerfectPow_of_card_le`), Remark 1 explicit $(q+1)$-element family `remarkExampleSet` and infinitude of power-free sets in $\mathcal{S}_{q,k}$ for $k \ge q + 1$, and Proposition 2.2(2) counterexamples (`erratum_prop2_2_two_four`, `erratum_prop2_2_integer_ratio`, `erratum_prop2_2_weighted_integer_ratio`). |
 | `Papers/arxiv_2308_13167/MainTheorem.lean` | Section 3 ($q = 2$) and Section 4 (odd $q$) explicit sum and asymptotic counting bounds, unified Theorem 1.1 (`qthPowerAlmostAllSubsets_density_zero_and_bounds`), and Section 1.2 single-element and exceptional-polynomial density-zero corollaries (`IsExceptionalPoly`, `tendsto_card_isExceptionalPoly_image_symmInterval_div_zero`, `tendsto_card_isExceptionalPoly_image_mulBox_div_zero`). |
-| `Papers/arxiv_2308_13167.lean` | Public umbrella module re-exporting all six submodules. |
 
 ## Main Results
 

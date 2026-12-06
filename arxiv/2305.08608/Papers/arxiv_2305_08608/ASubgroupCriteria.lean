@@ -10,11 +10,12 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import PaperLib.Algebra.SchurRing.Abelian
-public import PaperLib.Algebra.SchurRing.Stabilizer
+public import PaperLib.Algebra.SchurRing.Defs
 public import Mathlib.Order.Bounds.Defs
 public import Papers.arxiv_2305_08608.InfiniteDihedral
 
+import PaperLib.Algebra.SchurRing.Abelian
+import PaperLib.Algebra.SchurRing.Stabilizer
 import Mathlib.Algebra.CharP.Lemmas
 import Mathlib.Data.Nat.Prime.Infinite
 
@@ -35,20 +36,32 @@ group `DihedralGroup 0` to be an `A`-subgroup of a Schur ring `A : Algebra.Schur
 * `Papers.arxiv_2305_08608.oddSquareSet`: the set of elements with odd coefficient in
   `(simpleQuantity ℤ C) ^ 2`.
 * `Papers.arxiv_2305_08608.prop_1_1_iii_basicSetOf`: if the reflection-exponent difference in
-  `C := A.basicSet rotGen` has an odd maximum and minimum gap `> 2`, then `rotSubgroup` is an
-  `A`-subgroup (via `oddSquareSet C`).
+  `C := A.basicSet rotGen` has an odd maximum and minimum distinct-pair gap `> 2`, then
+  `rotSubgroup` is an `A`-subgroup (via `oddSquareSet C`).
+* `Papers.arxiv_2305_08608.false_of_prop_1_1_iii_basicSetOf_hyps`: shows that the hypotheses of
+  `prop_1_1_iii_basicSetOf` are uninhabited in characteristic zero.
+* `Papers.arxiv_2305_08608.false_of_odd_global_max_refl_diff`: shows that no Schur ring over
+  `DihedralGroup 0` in characteristic zero admits an odd global maximum reflection-exponent
+  difference `l`.
+* `Papers.arxiv_2305_08608.global_min_refl_diff_without_ne_eq_zero`: shows that without `i ≠ j`,
+  the global minimum of `|i - j|` over same-basic-set reflections is always `0`.
 * `Papers.arxiv_2305_08608.prop_1_1_iii`: global criterion over all basic sets `D ∈ A.basicSets`
-  when the maximum reflection-exponent difference `l` is odd.
+  matching Proposition 1.1(iii) (`l`, `t` with `i ≠ j`, `Odd l`, `2 < t`).
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2305.08608`):
-  - Section 1 (`Introduction`), Proposition `\label{1136a}` (lines 254–272).
-  - Section 3 (`Proof of the main Results`), Proof of Proposition `\label{1136a}` (lines 436–504).
+* `main.tex` (`arXiv:2305.08608v1`):
+  - Section 1 (`Introduction`), Proposition 1.1 (lines 254–272).
+  - Section 3 (`Proof of the main Results`), Proof of Proposition 1.1 (lines 436–504).
 
 ## Formalization Notes
 
-None.
+In `main.tex:260-272`, Proposition 1.1(iii) defines `l` and `t` globally over `D ∈ A.basicSets`
+without writing `i ≠ j` in `t` (without `i ≠ j`, `t = 0` always, as proved in
+`global_min_refl_diff_without_ne_eq_zero`), while `main.tex:470-504` argues locally on
+`C := A.basicSet rotGen`. Both the global hypotheses (`prop_1_1_iii`) and the `C`-local
+hypotheses (`prop_1_1_iii_basicSetOf`) are uninhabited in characteristic zero (proved in
+`false_of_odd_global_max_refl_diff` and `false_of_prop_1_1_iii_basicSetOf_hyps`).
 -/
 
 public section
@@ -578,6 +591,23 @@ theorem prop_1_1_iii_basicSetOf {F : Type*} [Field F] [CharZero F]
       · exact Subgroup.subset_closure hl_in
   exact hcl_eq ▸ A.isASubgroup_closure_of_isASet (isASet_oddSquareSet A hCmem)
 
+/-- In characteristic zero, the `C`-local hypotheses of `prop_1_1_iii_basicSetOf` are uninhabited:
+they imply `A.IsASubgroup rotSubgroup`, forcing `A.basicSet rotGen ⊆ rotSubgroup`, which
+contradicts the reflection membership witnessed by `hl_C.1`. -/
+theorem false_of_prop_1_1_iii_basicSetOf_hyps {F : Type*} [Field F] [CharZero F]
+    (A : Algebra.SchurRing F (DihedralGroup 0))
+    {l_C t_C : ℤ}
+    (hl_C : IsGreatest {d : ℤ | ∃ i j : ℤ, rotGen ^ i * reflGen ∈ A.basicSet rotGen ∧
+      rotGen ^ j * reflGen ∈ A.basicSet rotGen ∧ d = i - j} l_C)
+    (hl_odd : Odd l_C)
+    (ht_C : IsLeast {d : ℤ | ∃ i j : ℤ, i ≠ j ∧ rotGen ^ i * reflGen ∈ A.basicSet rotGen ∧
+      rotGen ^ j * reflGen ∈ A.basicSet rotGen ∧ d = |i - j|} t_C)
+    (ht_gt : 2 < t_C) :
+    False := by
+  have hZ : A.IsASubgroup rotSubgroup := prop_1_1_iii_basicSetOf A hl_C hl_odd ht_C ht_gt
+  obtain ⟨i₀, _, hi₀, _, _⟩ := hl_C.1
+  exact refl_notMem_rotSubgroup i₀ (hZ rotGen rotGen_mem_rotSubgroup hi₀)
+
 private lemma exists_nat_gen_of_subgroup_rotSubgroup {H : Subgroup (DihedralGroup 0)}
     (hH_le : H ≤ rotSubgroup) {l : ℤ} (hl_pos : 0 < l) (hl_mem : rotGen ^ l ∈ H) :
     ∃ d : ℕ, 0 < d ∧ (d : ℤ) ∣ l ∧ H = Subgroup.zpowers (rotGen ^ (d : ℤ)) := by
@@ -607,17 +637,16 @@ private lemma exists_nat_gen_of_subgroup_rotSubgroup {H : Subgroup (DihedralGrou
   refine Subgroup.mem_zpowers_iff.mpr ⟨q, ?_⟩
   rw [← zpow_mul, mul_comm]
 
-/-- If the global maximum reflection-exponent difference `l` over all basic sets `D ∈ A.basicSets`
-is odd, then `rotSubgroup` is an `A`-subgroup (in fact, this hypothesis is impossible). -/
-theorem prop_1_1_iii {F : Type*} [Field F] [CharZero F]
+/-- No Schur ring `A` over `DihedralGroup 0` in characteristic zero can admit an odd global
+maximum reflection-exponent difference `l` over all basic sets `D ∈ A.basicSets`. -/
+theorem false_of_odd_global_max_refl_diff {F : Type*} [Field F] [CharZero F]
     (A : Algebra.SchurRing F (DihedralGroup 0))
     {l : ℤ}
     (hl : IsGreatest {d : ℤ | ∃ D ∈ A.basicSets, ∃ i j : ℤ,
       rotGen ^ i * reflGen ∈ D ∧ rotGen ^ j * reflGen ∈ D ∧ d = i - j} l)
     (hl_odd : Odd l) :
-    A.IsASubgroup rotSubgroup := by
+    False := by
   classical
-  exfalso
   obtain ⟨D₀, hD₀, i₀, j₀, hi₀, hj₀, hl_eq⟩ := hl.1
   have hl_nonneg : 0 ≤ l := hl.2 ⟨D₀, hD₀, j₀, j₀, hj₀, hj₀, (sub_self j₀).symm⟩
   have hl_ne : l ≠ 0 := by rintro rfl; exact absurd hl_odd (by decide)
@@ -770,6 +799,35 @@ theorem prop_1_1_iii {F : Type*} [Field F] [CharZero F]
       exact hDm_eq ▸ hi_m
     have hle_contra : (i₀ + l) - j₀ ≤ l := hl.2 ⟨D₀, hD₀, i₀ + l, j₀, hi_m', hj₀, rfl⟩
     omega
+
+/-- Without the implicit `i ≠ j` condition, the global minimum `{|i - j| : z^i s, z^j s ∈ D}`
+in `main.tex:269` is always `0` (so `2 < t` cannot hold for any Schur ring `A`). -/
+theorem global_min_refl_diff_without_ne_eq_zero {F : Type*} [Field F]
+    (A : Algebra.SchurRing F (DihedralGroup 0)) :
+    IsLeast {d : ℤ | ∃ D ∈ A.basicSets, ∃ i j : ℤ,
+      rotGen ^ i * reflGen ∈ D ∧ rotGen ^ j * reflGen ∈ D ∧ d = |i - j|} 0 := by
+  refine ⟨⟨A.basicSet reflGen, A.basicSet_mem reflGen, 0, 0,
+    by simpa using A.mem_basicSet_self reflGen,
+    by simpa using A.mem_basicSet_self reflGen, by simp⟩, ?_⟩
+  rintro d ⟨_, _, i, j, _, _, rfl⟩
+  exact abs_nonneg _
+
+/-- **Proposition 1.1(iii)** (`main.tex:260-272`): for the global maximum `l` and minimum
+distinct-pair gap `t` of reflection-exponent differences over all basic sets `D ∈ A.basicSets`,
+if `Odd l` and `2 < t`, then `rotSubgroup` is an `A`-subgroup.
+(By `false_of_odd_global_max_refl_diff`, the hypothesis `Odd l` is already impossible in
+characteristic zero.) -/
+theorem prop_1_1_iii {F : Type*} [Field F] [CharZero F]
+    (A : Algebra.SchurRing F (DihedralGroup 0))
+    {l t : ℤ}
+    (hl : IsGreatest {d : ℤ | ∃ D ∈ A.basicSets, ∃ i j : ℤ,
+      rotGen ^ i * reflGen ∈ D ∧ rotGen ^ j * reflGen ∈ D ∧ d = i - j} l)
+    (hl_odd : Odd l)
+    (_ht : IsLeast {d : ℤ | ∃ D ∈ A.basicSets, ∃ i j : ℤ, i ≠ j ∧
+      rotGen ^ i * reflGen ∈ D ∧ rotGen ^ j * reflGen ∈ D ∧ d = |i - j|} t)
+    (_ht_gt : 2 < t) :
+    A.IsASubgroup rotSubgroup :=
+  False.elim (false_of_odd_global_max_refl_diff A hl hl_odd)
 
 end PartThree
 

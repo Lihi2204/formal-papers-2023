@@ -44,24 +44,24 @@ the augmented state-history policy space `M.HistoryPolicy` (`P`):
 
 ## Main declarations
 
-- `ProbabilityTheory.VectorMDP.glueHistoryPolicy`,
-  `ProbabilityTheory.VectorMDP.historyExpectedReward_eq_of_glue`,
-  `ProbabilityTheory.VectorMDP.historyExpectedReward_glueHistoryPolicy`.
-- `ProbabilityTheory.VectorMDP.white1977_compact_kernel_repaired`,
-  `ProbabilityTheory.VectorMDP.theorem2_missing_refl_counterexample`,
-  `ProbabilityTheory.VectorMDP.theorem2_missing_trans_counterexample`,
-  `ProbabilityTheory.VectorMDP.theorem2_missing_antisymm_counterexample`.
-- `ProbabilityTheory.VectorMDP.exists_strictMono_tendsto_weighted_sum`.
-- `ProbabilityTheory.VectorMDP.continuous_historyExpectedReward`,
-  `ProbabilityTheory.VectorMDP.historyReturnSet_isCompact`,
-  `ProbabilityTheory.VectorMDP.exists_le_mem_maximalElements_historyReturnSet`.
-- `ProbabilityTheory.VectorMDP.hasPropertyP'_all`,
-- `ProbabilityTheory.VectorMDP.historyWhiteSet_eq_maximalElements_historyReturnSet_of_hasPropertyP'`
-- `ProbabilityTheory.VectorMDP.historyWhiteSet_eq_maximalElements_historyReturnSet`,
-  `ProbabilityTheory.VectorMDP.isHistoryWhiteSolution_maximalElements_historyReturnSet`,
-  `ProbabilityTheory.VectorMDP.historyWhiteSet_eq_whiteSet`,
-  `ProbabilityTheory.VectorMDP.whiteSet_eq_maximalElements_historyReturnSet`,
-  `ProbabilityTheory.VectorMDP.IsDeterministic.maximalElements_markovReturnSet_eq_historyReturnSet`.
+In `namespace Papers.arxiv_2306_16937`:
+
+- `VectorMDP.glueHistoryPolicy`, `VectorMDP.historyExpectedReward_eq_of_glue`,
+  `VectorMDP.historyExpectedReward_glueHistoryPolicy`.
+- `VectorMDP.white1977_compact_kernel_repaired`,
+  `VectorMDP.theorem2_missing_refl_counterexample`,
+  `VectorMDP.theorem2_missing_trans_counterexample`,
+  `VectorMDP.theorem2_missing_antisymm_counterexample`.
+- `VectorMDP.exists_strictMono_tendsto_weighted_sum`.
+- `VectorMDP.continuous_historyExpectedReward`, `VectorMDP.historyReturnSet_isCompact`,
+  `VectorMDP.exists_le_mem_maximalElements_historyReturnSet`.
+- `VectorMDP.hasPropertyP'_all`,
+  `VectorMDP.historyWhiteSet_eq_maximalElements_historyReturnSet_of_hasPropertyP'`.
+- `VectorMDP.historyWhiteSet_eq_maximalElements_historyReturnSet`,
+  `VectorMDP.isHistoryWhiteSolution_maximalElements_historyReturnSet`,
+  `VectorMDP.historyWhiteSet_eq_whiteSet`,
+  `VectorMDP.whiteSet_eq_maximalElements_historyReturnSet`,
+  `VectorMDP.IsDeterministic.maximalElements_markovReturnSet_eq_historyReturnSet`.
 
 ## Source correspondence
 
@@ -97,13 +97,13 @@ the augmented state-history policy space `M.HistoryPolicy` (`P`):
   each omitted condition is independently necessary.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
 open scoped BigOperators Topology
 
-namespace ProbabilityTheory
+namespace Papers.arxiv_2306_16937
 
 namespace VectorMDP
 
@@ -113,7 +113,7 @@ variable {S A : Type*} {m N : ℕ} [Fintype S] [TopologicalSpace A]
 variable (M : VectorMDP S A m N)
 
 /-- Ambient action underlying the glued state-history policy `glueHistoryPolicy`. -/
-def glueHistoryPolicyVal (t : Fin (N - 1)) (h : StateHistory S t.val)
+@[expose] def glueHistoryPolicyVal (t : Fin (N - 1)) (h : StateHistory S t.val)
     (πs : S → M.HistoryPolicy) (a : M.availAction (h (Fin.last t.val)))
     (k : Fin (N - 1)) (hk_hist : StateHistory S k.val) : A := by
   classical exact
@@ -158,7 +158,7 @@ lemma glueHistoryPolicyVal_mem (t : Fin (N - 1)) (h : StateHistory S t.val)
 
 /-- Glued state-history policy selecting `a` at `(t, h)` and following `πs j` from epoch `t + 1`
 onward whenever the observed state at epoch `t + 1` is `j`. -/
-def glueHistoryPolicy (t : Fin (N - 1)) (h : StateHistory S t.val)
+@[expose] def glueHistoryPolicy (t : Fin (N - 1)) (h : StateHistory S t.val)
     (πs : S → M.HistoryPolicy) (a : M.availAction (h (Fin.last t.val))) : M.HistoryPolicy :=
   fun k hk_hist ↦
     ⟨M.glueHistoryPolicyVal t h πs a k hk_hist, M.glueHistoryPolicyVal_mem t h πs a k hk_hist⟩
@@ -616,4 +616,4 @@ end HistoryWhiteEquations
 
 end VectorMDP
 
-end ProbabilityTheory
+end Papers.arxiv_2306_16937

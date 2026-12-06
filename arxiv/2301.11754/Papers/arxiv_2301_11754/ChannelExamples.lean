@@ -91,6 +91,7 @@ variable {X Y U : Type*}
 section NonStrictConcavityWitness
 
 /-- Joint distribution on `Bool × Bool` with $X = Y$ uniformly distributed on `Bool`. -/
+@[nolint defsWithUnderscore]
 def idBoolJoint : PMF (Bool × Bool) :=
   pmfOfReal (fun z : Bool × Bool ↦ if z.1 = z.2 then 2⁻¹ else 0)
     (fun ⟨a, b⟩ ↦ by cases a <;> cases b <;> norm_num)
@@ -169,6 +170,7 @@ private def bacWeight (p α β : ℝ) : Fin 2 × Fin 2 → ℝ
 /-- Joint distribution of a binary asymmetric channel $\mathrm{BAC}(\alpha, \beta)$ with input
 prior $p_X(0) = p$ and crossover probabilities $\alpha = p(y_2 \mid x_1)$ and
 $\beta = p(y_1 \mid x_2)$. -/
+@[nolint defsWithUnderscore]
 def bacJoint (p α β : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
     (hα0 : 0 ≤ α) (hα1 : α ≤ 1) (hβ0 : 0 ≤ β) (hβ1 : β ≤ 1) : PMF (Fin 2 × Fin 2) :=
   pmfOfReal (bacWeight p α β)
@@ -273,6 +275,7 @@ channel $\mathrm{BAC}(\alpha, \beta)$:
 $$p^* = \frac{\beta}{\alpha + \beta} \mathbf{1}_{\{0 < \alpha + \beta < 1\}} +
 \frac{1 - \beta}{(1 - \alpha) + (1 - \beta)} \mathbf{1}_{\{1 < \alpha + \beta < 2\}} +
 \frac{1}{2} \mathbf{1}_{\{\alpha + \beta \in \{0, 1, 2\}\}}.$$ -/
+@[nolint defsWithUnderscore]
 def bacMinPrior (α β : ℝ) : ℝ :=
   if 0 < α + β ∧ α + β < 1 then β / (α + β)
   else if 1 < α + β ∧ α + β < 2 then (1 - β) / ((1 - α) + (1 - β))
@@ -427,6 +430,7 @@ private def becWeight (p e : ℝ) : Fin 2 × Fin 3 → ℝ
 
 /-- Joint distribution of a binary erasure channel $\mathrm{BEC}(e)$ with input prior
 $p_X(0) = p$ and erasure symbol $0 \in \mathrm{Fin}\, 3$. -/
+@[nolint defsWithUnderscore]
 def becJoint (p e : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (he0 : 0 ≤ e) (he1 : e ≤ 1) :
     PMF (Fin 2 × Fin 3) :=
   pmfOfReal (becWeight p e)
@@ -679,6 +683,7 @@ section MaryErasureChannel
 
 /-- Transition kernel $p_{Y \mid X}$ of an $M$-ary erasure channel on finite alphabet `X` with
 erasure output `none : Option X` and erasure probability $e \in [0, 1]$. -/
+@[nolint defsWithUnderscore]
 def mecKernel [Fintype X] [DecidableEq X] {e : ℝ} (he0 : 0 ≤ e) (he1 : e ≤ 1) (x : X) :
     PMF (Option X) :=
   pmfOfReal (fun y : Option X ↦ match y with
@@ -688,12 +693,14 @@ def mecKernel [Fintype X] [DecidableEq X] {e : ℝ} (he0 : 0 ≤ e) (he1 : e ≤
 
 /-- Joint distribution $p_X \cdot p_{Y \mid X}$ on `X × Option X` of an $M$-ary erasure channel
 with input prior `pX` and erasure probability $e \in [0, 1]$. -/
+@[nolint defsWithUnderscore]
 def mecJoint [Fintype X] [DecidableEq X] (pX : PMF X) {e : ℝ} (he0 : 0 ≤ e) (he1 : e ≤ 1) :
     PMF (X × Option X) :=
   channelJoint pX (mecKernel he0 he1)
 
 /-- Posterior distribution $(1 - e) p_X + e \delta_x$ on `X` induced by the optimal reversed
 erasure-channel mechanism upon releasing symbol $x \in \mathcal{X}$. -/
+@[nolint defsWithUnderscore]
 def mecPosterior [Fintype X] [DecidableEq X] (pX : PMF X) {e : ℝ} (he0 : 0 ≤ e) (he1 : e ≤ 1)
     (x : X) : PMF X :=
   pmfOfReal (fun x' : X ↦ (1 - e) * pmfReal pX x' + if x' = x then e else 0)
@@ -713,6 +720,7 @@ def mecPosterior [Fintype X] [DecidableEq X] (pX : PMF X) {e : ℝ} (he0 : 0 ≤
 /-- Optimal zero-leakage full-observation mechanism $U = X \cdot \mathbf{1}_{\{Y = \mathrm{none}\}}
 + \tilde{X} \cdot \mathbf{1}_{\{Y \ne \mathrm{none}\}}$ ($\tilde{X} \sim p_X$) for the reversed
 $M$-ary erasure channel `(Y, X)`. -/
+@[nolint defsWithUnderscore]
 def mecRevChannel (pX : PMF X) : Option X × X → PMF X
   | (none, x) => PMF.pure x
   | (some _, _) => pX

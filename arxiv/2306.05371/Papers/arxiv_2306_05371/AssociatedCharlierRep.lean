@@ -9,9 +9,9 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2306_05371.BivariateHypergeom
 public import Papers.arxiv_2306_05371.RecurrencePolys
 
+import Papers.arxiv_2306_05371.BivariateHypergeom
 import PaperLib.Analysis.SpecialFunctions.Hypergeometric.Balanced
 import PaperLib.Analysis.SpecialFunctions.Hypergeometric.ComplexTransform
 import PaperLib.Analysis.SpecialFunctions.Hypergeometric.Gauss
@@ -51,7 +51,7 @@ polynomials* (`arXiv:2306.05371v1`):
 ## Source correspondence
 
 Source file: `main.tex` (`arXiv:2306.05371v1`):
-* Section 3 (`\eqref{LR_CM}`, `\eqref{ACP_exp}`, `\eqref{ACP_exp2}`, lines 369–410).
+* Section 3 (`(3.2)`, `(3.4)`, `(3.6)`, lines 369–410).
 
 -/
 
@@ -158,7 +158,7 @@ private lemma tendsto_linear_div_atTop (p q r : ℝ) :
 
 end RepHelpers
 
-/-! ### Section 3.1: Scaling Limit from Meixner to Associated Charlier (`\eqref{LR_CM}`) -/
+/-! ### Section 3.1: Scaling Limit from Meixner to Associated Charlier (`(3.2)`) -/
 
 /-- Scaling limit from the associated Meixner polynomials to the associated Charlier polynomials:
 for $a \ne 0$ and arbitrary $\gamma, x \in \mathbb{R}$,
@@ -249,10 +249,11 @@ theorem tendsto_assocMeixnerPoly_assocCharlierPoly {a : ℝ} (ha : a ≠ 0) (γ 
     field_simp [ha, haβ, hpm, hstep0, hstep1]
     ring
 
-/-! ### Section 3.2: Explicit `${}_3F_2(1)` Formulas (`\eqref{ACP_exp}` & `\eqref{ACP_exp2}`) -/
+/-! ### Section 3.2: Explicit `${}_3F_2(1)` Formulas (`(3.4)` & `(3.6)`) -/
 
 /-- Pole-free bivariate hypergeometric summand for the associated Charlier polynomial
 $\mathscr{C}_n(x; a, \gamma)$, supported on $k + j \le n$. -/
+@[nolint defsWithUnderscore]
 noncomputable def acpTerm (K : Type*) [Field K] (x γ : K) (n k j : ℕ) : K :=
   if k + j ≤ n then
     (-1 : K) ^ j / (((n - k - j)! : K) * (j ! : K)) *

@@ -96,6 +96,7 @@ theorem Matroid.isFiniteRankSetMatroid_of_eRank_eq (M : Matroid α) {K : ℕ} (h
 
 /-- Every finite rank `K` set matroid in the sense of Definition 1 induces a canonical Mathlib
 `Matroid α` with the same ground set, independent sets, and `eRank = K`. -/
+@[nolint defsWithUnderscore]
 noncomputable def IsFiniteRankSetMatroid.toMatroid {N : Set α} {X : Set (Set α)} {K : ℕ}
     (hX : IsFiniteRankSetMatroid N X K) : Matroid α :=
   (IndepMatroid.ofBddAugment N (fun S ↦ S ∈ X)
@@ -124,8 +125,8 @@ noncomputable def IsFiniteRankSetMatroid.toMatroid {N : Set α} {X : Set (Set α
 /-- The induced Mathlib matroid has the exact same independent sets as `X`. -/
 theorem IsFiniteRankSetMatroid.toMatroid_indep_iff {N : Set α} {X : Set (Set α)} {K : ℕ}
     (hX : IsFiniteRankSetMatroid N X K) (S : Set α) :
-    hX.toMatroid.Indep S ↔ S ∈ X := by
-  simp [IsFiniteRankSetMatroid.toMatroid]
+    hX.toMatroid.Indep S ↔ S ∈ X :=
+  (by simp [IsFiniteRankSetMatroid.toMatroid] : hX.toMatroid.Indep S ↔ S ∈ X)
 
 /-- The induced Mathlib matroid has `eRank = K`. -/
 theorem IsFiniteRankSetMatroid.toMatroid_eRank_eq {N : Set α} {X : Set (Set α)} {K : ℕ}
@@ -178,6 +179,7 @@ theorem isSetSubmodularOn_of_tauCeti {M : Matroid α} {f : Set α → ℝ}
 
 /-- Lift a finite-set function `f : Finset α → ℝ` to `Set α → ℝ` (returning `0` on infinite
 sets). -/
+@[nolint defsWithUnderscore]
 noncomputable def liftFinsetFun (f : Finset α → ℝ) (S : Set α) : ℝ := by
   classical
   exact if h : S.Finite then f h.toFinset else 0
@@ -218,11 +220,13 @@ theorem isSetSubmodularOn_liftFinsetFun [DecidableEq α] {M : Matroid α} [M.Ran
 
 /-- The projection map `ψ : 𝒜* → Set α` sending a string to the set of its elements
 (`main.tex:204`). -/
+@[nolint defsWithUnderscore]
 def stringToSet (A : List α) : Set α :=
   {x : α | x ∈ A}
 
 /-- The string permutation set `StrP(S) = φ(S)` of all duplicate-free strings whose elements are
 precisely `S` (`main.tex:202`). -/
+@[nolint defsWithUnderscore]
 def strPermSet (S : Set α) : Set (List α) :=
   {A : List α | A.Nodup ∧ stringToSet A = S}
 
@@ -264,6 +268,7 @@ theorem exists_strPermSet_of_finite {S : Set α} (hS : S.Finite) :
 
 /-- The string matroid `𝒜*_K(N, X) = ⋃_{S ∈ X} φ(S)` arising from a set matroid `M`
 (`main.tex:202`). -/
+@[nolint defsWithUnderscore]
 def stringMatroidOfMatroid (M : Matroid α) : Set (List α) :=
   ⋃ (S : Set α) (_ : M.Indep S), strPermSet S
 
@@ -297,6 +302,7 @@ theorem isFeasible_stringMatroidOfMatroid_iff {M : Matroid α} {A : List α}
 
 /-- Definition 3 (`main.tex:215-217`): the string extension `f̃(A) := f(ψ(A))` of a set function
 `f : Set α → ℝ`. -/
+@[nolint defsWithUnderscore]
 def stringExtension (f : Set α → ℝ) (A : List α) : ℝ :=
   f (stringToSet A)
 

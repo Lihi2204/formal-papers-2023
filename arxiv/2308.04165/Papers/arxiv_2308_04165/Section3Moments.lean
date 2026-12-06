@@ -19,7 +19,8 @@ import PaperLib.Analysis.SpecialFunctions.Hypergeometric.Balanced
 
 Repaired Section 3 moment lemma (`chp5lem3eqn1`, parts `(1)–(4)`) for the quartic `₅F₄(1)`
 hypergeometric coefficients, formulated using convergent `seriesFiveFour` shifts, Coffey–Johnston
-infinite series, and real-parameter Pochhammer specializations.
+infinite series (both unconditional `tsum` and conditional `Filter.limUnder` partial sums on the
+full half-plane `-1 < Re(c - 2a - b - 2k)`), and real-parameter Pochhammer specializations.
 
 ## Main declarations
 
@@ -29,20 +30,29 @@ infinite series, and real-parameter Pochhammer specializations.
   `tsum_falling_two_mul_coeff_five_four_eq_series`,
   `tsum_falling_three_mul_coeff_five_four_eq_series`.
 * `tsum_succ_mul_coeff_five_four_eq_series`, `tsum_succ_mul_coeff_five_four`,
-  `tsum_succ_mul_coeff_five_four_real`, `tsum_succ_mul_pochhammer_five_four_real`.
+  `tsum_succ_mul_coeff_five_four_real`, `tsum_succ_mul_pochhammer_five_four_real`,
+  `tsum_succ_mul_coeff_five_four_lim`, `tsum_succ_mul_coeff_five_four_real_lim`,
+  `tsum_succ_mul_pochhammer_five_four_real_lim`.
 * `tsum_succ_sq_mul_coeff_five_four_eq_series`, `tsum_succ_sq_mul_coeff_five_four`,
-  `tsum_succ_sq_mul_coeff_five_four_real`, `tsum_succ_sq_mul_pochhammer_five_four_real`.
+  `tsum_succ_sq_mul_coeff_five_four_real`, `tsum_succ_sq_mul_pochhammer_five_four_real`,
+  `tsum_succ_sq_mul_coeff_five_four_lim`, `tsum_succ_sq_mul_coeff_five_four_real_lim`,
+  `tsum_succ_sq_mul_pochhammer_five_four_real_lim`.
 * `tsum_succ_cube_mul_coeff_five_four_eq_series`, `tsum_succ_cube_mul_coeff_five_four`,
-  `tsum_succ_cube_mul_coeff_five_four_real`, `tsum_succ_cube_mul_pochhammer_five_four_real`.
+  `tsum_succ_cube_mul_coeff_five_four_real`, `tsum_succ_cube_mul_pochhammer_five_four_real`,
+  `tsum_succ_cube_mul_coeff_five_four_lim`, `tsum_succ_cube_mul_coeff_five_four_real_lim`,
+  `tsum_succ_cube_mul_pochhammer_five_four_real_lim`.
 * `tsum_coeff_five_four_div_succ_eq_series`, `tsum_coeff_five_four_div_succ`,
-  `tsum_coeff_five_four_div_succ_real`, `tsum_pochhammer_five_four_div_succ_real`.
+  `tsum_coeff_five_four_div_succ_real`, `tsum_pochhammer_five_four_div_succ_real`,
+  `tsum_coeff_five_four_div_succ_lim`, `tsum_coeff_five_four_div_succ_real_lim`,
+  `tsum_pochhammer_five_four_div_succ_real_lim`.
 
 ## Source correspondence
 
 * `main.tex` (`arXiv:2308.04165v1`, `2023-08-08`), Section 3.2
-  (`L856-L906`, `\label{chp5lem3eqn1}`): parts `(1)–(4)` with explicit convergence hypotheses
-  `c - 2a - b > 2k`, `c > 4`, `b > 4`, and the unfactored `-(c - 4)_4 / ((a - 1)(b - 4)_4)`
-  boundary term in part `(4)`.
+  (`L856-L906`, `chp5lem3eqn1`): parts `(1)–(4)` with explicit convergence hypotheses
+  `c - 2a - b > 2k - 1` (conditional partial sums) / `c - 2a - b > 2k` (unconditional `tsum`),
+  `c > 4`, `b > 4`, and the unfactored `-(c - 4)_4 / ((a - 1)(b - 4)_4)` boundary term in part
+  `(4)`.
 
 ## Formalization notes
 
@@ -723,6 +733,454 @@ theorem tsum_pochhammer_five_four_div_succ_real {a b c : ℝ} (ha : a ≠ 1) (hb
           ((a - 1) * ((b - 4) * (b - 3) * (b - 2) * (b - 1))) := by
   simpa only [Hypergeometric.generalizedCoeff_five_four_mul_four, one_pow, mul_one] using
     tsum_coeff_five_four_div_succ_real ha hb hcb hcab hc2ab
+
+private lemma seriesFiveFour_one_shift_eq_coffeyJohnston_lim {a b c : ℂ} (k : ℕ)
+    (hb : 0 < b.re) (hcb : 0 < (c - b).re) (hcab : (k : ℝ) < (c - a - b).re)
+    (hc2ab : (2 * k - 1 : ℝ) < (c - 2 * a - b).re) :
+    seriesFiveFour (a + (k : ℂ)) (b + 4 * (k : ℂ)) (c + 4 * (k : ℂ)) 1 =
+      coffeyJohnstonPrefactor (a + (k : ℂ)) (b + 4 * (k : ℂ)) (c + 4 * (k : ℂ)) *
+        Filter.limUnder atTop
+          (fun N : ℕ ↦
+            ∑ n ∈ Finset.range N,
+              coffeyJohnstonTermCut (a + (k : ℂ)) (b + 4 * (k : ℂ)) (c + 4 * (k : ℂ)) n) :=
+  seriesFiveFour_one_eq_coffeyJohnston_lim
+    (by simp only [add_re, mul_re, re_ofNat, im_ofNat, natCast_re, natCast_im, mul_zero,
+          sub_zero]; linarith [Nat.cast_nonneg (α := ℝ) k])
+    (by rw [add_sub_add_right_eq_sub]; exact hcb)
+    (by rw [show (c + 4 * (k : ℂ)) - (a + (k : ℂ)) - (b + 4 * (k : ℂ)) =
+          c - a - b - (k : ℂ) by ring]
+        simp only [sub_re, natCast_re] at hcab ⊢; linarith)
+    (by rw [show (c + 4 * (k : ℂ)) - 2 * (a + (k : ℂ)) - (b + 4 * (k : ℂ)) =
+          c - 2 * a - b - 2 * (k : ℂ) by ring]
+        simp only [sub_re, mul_re, re_ofNat, im_ofNat, natCast_re, natCast_im, mul_zero,
+          sub_zero] at hc2ab ⊢; linarith)
+
+private lemma seriesFiveFour_one_shift1_lim (a b c : ℂ) (hb : 0 < b.re) (hcb : 0 < (c - b).re)
+    (hcab : 1 < (c - a - b).re) (hc2ab : 1 < (c - 2 * a - b).re) :
+    seriesFiveFour (a + 1) (b + 4) (c + 4) 1 =
+      coffeyJohnstonPrefactor (a + 1) (b + 4) (c + 4) *
+        Filter.limUnder atTop
+          (fun N : ℕ ↦ ∑ n ∈ Finset.range N, coffeyJohnstonTermCut (a + 1) (b + 4) (c + 4) n) := by
+  have h := seriesFiveFour_one_shift_eq_coffeyJohnston_lim (a := a) (b := b) (c := c) 1 hb hcb
+    (by norm_num at hcab ⊢; linarith) (by norm_num at hc2ab ⊢; linarith)
+  norm_num at h; exact h
+
+private lemma seriesFiveFour_one_shift2_lim (a b c : ℂ) (hb : 0 < b.re) (hcb : 0 < (c - b).re)
+    (hcab : 2 < (c - a - b).re) (hc2ab : 3 < (c - 2 * a - b).re) :
+    seriesFiveFour (a + 2) (b + 8) (c + 8) 1 =
+      coffeyJohnstonPrefactor (a + 2) (b + 8) (c + 8) *
+        Filter.limUnder atTop
+          (fun N : ℕ ↦ ∑ n ∈ Finset.range N, coffeyJohnstonTermCut (a + 2) (b + 8) (c + 8) n) := by
+  have h := seriesFiveFour_one_shift_eq_coffeyJohnston_lim (a := a) (b := b) (c := c) 2 hb hcb
+    (by norm_num at hcab ⊢; linarith) (by norm_num at hc2ab ⊢; linarith)
+  norm_num at h; exact h
+
+private lemma seriesFiveFour_one_shift3_lim (a b c : ℂ) (hb : 0 < b.re) (hcb : 0 < (c - b).re)
+    (hcab : 3 < (c - a - b).re) (hc2ab : 5 < (c - 2 * a - b).re) :
+    seriesFiveFour (a + 3) (b + 12) (c + 12) 1 =
+      coffeyJohnstonPrefactor (a + 3) (b + 12) (c + 12) *
+        Filter.limUnder atTop
+          (fun N : ℕ ↦
+            ∑ n ∈ Finset.range N, coffeyJohnstonTermCut (a + 3) (b + 12) (c + 12) n) := by
+  have h := seriesFiveFour_one_shift_eq_coffeyJohnston_lim (a := a) (b := b) (c := c) 3 hb hcb
+    (by norm_num at hcab ⊢; linarith) (by norm_num at hc2ab ⊢; linarith)
+  norm_num at h; exact h
+
+/-- Conditional Section 3 moment identity `(1)` in `coffeyJohnstonTermCut` partial-sum form
+on the full convergence half-plane `1 < (c - 2 * a - b).re` (covering the strip `(1, 2]`). -/
+theorem tsum_succ_mul_coeff_five_four_lim {a b c : ℂ} (hb : 0 < b.re) (hcb : 0 < (c - b).re)
+    (hcab : 1 < (c - a - b).re) (hc2ab : 1 < (c - 2 * a - b).re) :
+    (∑' n : ℕ, ((n : ℂ) + 1) *
+        Hypergeometric.generalizedCoeff ![a, b / 4, (b + 1) / 4, (b + 2) / 4, (b + 3) / 4]
+          ![c / 4, (c + 1) / 4, (c + 2) / 4, (c + 3) / 4] 1 n) =
+      coffeyJohnstonPrefactor a b c *
+        ((a / (c - a - b - 1)) *
+          Filter.limUnder atTop
+            (fun N : ℕ ↦ ∑ n ∈ Finset.range N, coffeyJohnstonTermCut (a + 1) (b + 4) (c + 4) n) +
+          Filter.limUnder atTop
+            (fun N : ℕ ↦ ∑ n ∈ Finset.range N, coffeyJohnstonTermCut a b c n)) := by
+  have hc_re : 0 < c.re := by linarith [sub_re c b]
+  have hs0 := seriesFiveFour_one_eq_coffeyJohnston_lim (a := a) (b := b) (c := c) hb hcb
+    (by linarith) (by linarith)
+  have hs1 := seriesFiveFour_one_shift1_lim a b c hb hcb hcab hc2ab
+  rw [tsum_succ_mul_coeff_five_four_eq_series (add_natCast_ne_zero_of_re_pos hc_re) hcab,
+    hs0, hs1, ← mul_assoc, coffeyJohnstonPrefactor_shift_one hb hcb hcab]
+  ring
+
+private lemma cj_lim_re {a b c : ℝ} (da db dc : ℝ)
+    (hb : 0 < b + db) (hcb : 0 < c + dc - (b + db)) (hcab : 0 < c + dc - (a + da) - (b + db))
+    (hc2ab : -1 < c + dc - 2 * (a + da) - (b + db)) :
+    (Filter.limUnder atTop (fun N : ℕ ↦ ∑ n ∈ Finset.range N,
+      coffeyJohnstonTermCut ((a : ℂ) + (da : ℂ)) ((b : ℂ) + (db : ℂ))
+        ((c : ℂ) + (dc : ℂ)) n)).re =
+      Filter.limUnder atTop (fun N : ℕ ↦ ∑ n ∈ Finset.range N,
+        (coffeyJohnstonTermCut ((a : ℂ) + (da : ℂ)) ((b : ℂ) + (db : ℂ))
+          ((c : ℂ) + (dc : ℂ)) n).re) :=
+  coffeyJohnston_lim_offset_re_eq hb hcb hcab hc2ab
+
+/-- Real-parameter conditional Section 3 moment identity `(1)` on `1 < c - 2 * a - b`. -/
+theorem tsum_succ_mul_coeff_five_four_real_lim {a b c : ℝ} (hb : 0 < b) (hcb : 0 < c - b)
+    (hcab : 1 < c - a - b) (hc2ab : 1 < c - 2 * a - b) :
+    (∑' n : ℕ, ((n : ℝ) + 1) *
+        Hypergeometric.generalizedCoeff ![a, b / 4, (b + 1) / 4, (b + 2) / 4, (b + 3) / 4]
+          ![c / 4, (c + 1) / 4, (c + 2) / 4, (c + 3) / 4] (1 : ℝ) n) =
+      (coffeyJohnstonPrefactor (a : ℂ) (b : ℂ) (c : ℂ)).re *
+        ((a / (c - a - b - 1)) *
+          Filter.limUnder atTop
+            (fun N : ℕ ↦
+              ∑ n ∈ Finset.range N,
+                (coffeyJohnstonTermCut ((a : ℂ) + 1) ((b : ℂ) + 4) ((c : ℂ) + 4) n).re) +
+          Filter.limUnder atTop
+            (fun N : ℕ ↦
+              ∑ n ∈ Finset.range N, (coffeyJohnstonTermCut (a : ℂ) (b : ℂ) (c : ℂ) n).re)) := by
+  have hsum : Summable (fun n : ℕ ↦
+      ((((n : ℝ) + 1) *
+        Hypergeometric.generalizedCoeff ![a, b / 4, (b + 1) / 4, (b + 2) / 4, (b + 3) / 4]
+          ![c / 4, (c + 1) / 4, (c + 2) / 4, (c + 3) / 4] (1 : ℝ) n : ℝ) : ℂ)) :=
+    Complex.ofRealCLM.summable (summable_succ_mul_coeff_five_four_real (by linarith) hcab)
+  have heq := tsum_succ_mul_coeff_five_four_lim (a := (a : ℂ)) (b := (b : ℂ)) (c := (c : ℂ))
+    (by simpa using hb) (by simpa [sub_re] using hcb) (by simpa [sub_re] using hcab)
+    (re_sub_two_mul_ofReal hc2ab)
+  have hre0 := coffeyJohnston_lim_re_eq hb hcb (by linarith) (by linarith)
+  have hre1 := cj_lim_re (a := a) (b := b) (c := c) 1 4 4
+    (by linarith) (by linarith) (by linarith) (by linarith)
+  simp only [ofReal_one, ofReal_ofNat] at hre1
+  rw [real_tsum_of_complex hsum (by
+      simpa only [ofReal_mul, ofReal_add, ofReal_natCast, ofReal_one,
+        ofReal_generalizedCoeff_five_four] using heq),
+    mul_re, coffeyJohnstonPrefactor_im_eq_zero, zero_mul,
+    sub_zero, add_re,
+    show ((a : ℂ) / ((c : ℂ) - (a : ℂ) - (b : ℂ) - 1)) =
+      ((a / (c - a - b - 1) : ℝ) : ℂ) by push_cast; rfl,
+    Complex.re_ofReal_mul, hre0, hre1]
+
+/-- Real Pochhammer-ratio specialization of `tsum_succ_mul_coeff_five_four_real_lim`. -/
+theorem tsum_succ_mul_pochhammer_five_four_real_lim {a b c : ℝ} (hb : 0 < b) (hcb : 0 < c - b)
+    (hcab : 1 < c - a - b) (hc2ab : 1 < c - 2 * a - b) :
+    (∑' n : ℕ, ((n : ℝ) + 1) *
+        (((ascPochhammer ℝ n).eval a * (ascPochhammer ℝ (4 * n)).eval b) /
+          ((n ! : ℝ) * (ascPochhammer ℝ (4 * n)).eval c))) =
+      (coffeyJohnstonPrefactor (a : ℂ) (b : ℂ) (c : ℂ)).re *
+        ((a / (c - a - b - 1)) *
+          Filter.limUnder atTop
+            (fun N : ℕ ↦
+              ∑ n ∈ Finset.range N,
+                (coffeyJohnstonTermCut ((a : ℂ) + 1) ((b : ℂ) + 4) ((c : ℂ) + 4) n).re) +
+          Filter.limUnder atTop
+            (fun N : ℕ ↦
+              ∑ n ∈ Finset.range N, (coffeyJohnstonTermCut (a : ℂ) (b : ℂ) (c : ℂ) n).re)) := by
+  simpa only [Hypergeometric.generalizedCoeff_five_four_mul_four, one_pow, mul_one] using
+    tsum_succ_mul_coeff_five_four_real_lim hb hcb hcab hc2ab
+
+/-- Conditional Section 3 moment identity `(2)` in `coffeyJohnstonTermCut` partial-sum form
+on `3 < (c - 2 * a - b).re` (covering the strip `(3, 4]`). -/
+theorem tsum_succ_sq_mul_coeff_five_four_lim {a b c : ℂ} (hb : 0 < b.re) (hcb : 0 < (c - b).re)
+    (hcab : 2 < (c - a - b).re) (hc2ab : 3 < (c - 2 * a - b).re) :
+    (∑' n : ℕ, ((n : ℂ) + 1) ^ 2 *
+        Hypergeometric.generalizedCoeff ![a, b / 4, (b + 1) / 4, (b + 2) / 4, (b + 3) / 4]
+          ![c / 4, (c + 1) / 4, (c + 2) / 4, (c + 3) / 4] 1 n) =
+      coffeyJohnstonPrefactor a b c *
+        ((a * (a + 1) / ((c - a - b - 2) * (c - a - b - 1))) *
+          Filter.limUnder atTop
+            (fun N : ℕ ↦ ∑ n ∈ Finset.range N, coffeyJohnstonTermCut (a + 2) (b + 8) (c + 8) n) +
+          3 * (a / (c - a - b - 1)) *
+            Filter.limUnder atTop
+              (fun N : ℕ ↦
+                ∑ n ∈ Finset.range N, coffeyJohnstonTermCut (a + 1) (b + 4) (c + 4) n) +
+          Filter.limUnder atTop
+            (fun N : ℕ ↦ ∑ n ∈ Finset.range N, coffeyJohnstonTermCut a b c n)) := by
+  have hc_re : 0 < c.re := by linarith [sub_re c b]
+  have hs0 := seriesFiveFour_one_eq_coffeyJohnston_lim (a := a) (b := b) (c := c) hb hcb
+    (by linarith) (by linarith)
+  have hs1 := seriesFiveFour_one_shift1_lim a b c hb hcb (by linarith) (by linarith)
+  have hs2 := seriesFiveFour_one_shift2_lim a b c hb hcb hcab hc2ab
+  rw [tsum_succ_sq_mul_coeff_five_four_eq_series (add_natCast_ne_zero_of_re_pos hc_re) hcab,
+    hs0, hs1, hs2, ← mul_assoc, coffeyJohnstonPrefactor_shift_two hb hcb hcab,
+    mul_assoc 3, ← mul_assoc _ (coffeyJohnstonPrefactor _ _ _),
+    coffeyJohnstonPrefactor_shift_one hb hcb (by linarith)]
+  ring
+
+/-- Real-parameter conditional Section 3 moment identity `(2)` on `3 < c - 2 * a - b`. -/
+theorem tsum_succ_sq_mul_coeff_five_four_real_lim {a b c : ℝ} (hb : 0 < b) (hcb : 0 < c - b)
+    (hcab : 2 < c - a - b) (hc2ab : 3 < c - 2 * a - b) :
+    (∑' n : ℕ, ((n : ℝ) + 1) ^ 2 *
+        Hypergeometric.generalizedCoeff ![a, b / 4, (b + 1) / 4, (b + 2) / 4, (b + 3) / 4]
+          ![c / 4, (c + 1) / 4, (c + 2) / 4, (c + 3) / 4] (1 : ℝ) n) =
+      (coffeyJohnstonPrefactor (a : ℂ) (b : ℂ) (c : ℂ)).re *
+        ((a * (a + 1) / ((c - a - b - 2) * (c - a - b - 1))) *
+          Filter.limUnder atTop
+            (fun N : ℕ ↦
+              ∑ n ∈ Finset.range N,
+                (coffeyJohnstonTermCut ((a : ℂ) + 2) ((b : ℂ) + 8) ((c : ℂ) + 8) n).re) +
+          3 * (a / (c - a - b - 1)) *
+            Filter.limUnder atTop
+              (fun N : ℕ ↦
+                ∑ n ∈ Finset.range N,
+                  (coffeyJohnstonTermCut ((a : ℂ) + 1) ((b : ℂ) + 4) ((c : ℂ) + 4) n).re) +
+          Filter.limUnder atTop
+            (fun N : ℕ ↦
+              ∑ n ∈ Finset.range N, (coffeyJohnstonTermCut (a : ℂ) (b : ℂ) (c : ℂ) n).re)) := by
+  have hsum : Summable (fun n : ℕ ↦
+      ((((n : ℝ) + 1) ^ 2 *
+        Hypergeometric.generalizedCoeff ![a, b / 4, (b + 1) / 4, (b + 2) / 4, (b + 3) / 4]
+          ![c / 4, (c + 1) / 4, (c + 2) / 4, (c + 3) / 4] (1 : ℝ) n : ℝ) : ℂ)) :=
+    Complex.ofRealCLM.summable (summable_succ_sq_mul_coeff_five_four_real (by linarith) hcab)
+  have hre0 := coffeyJohnston_lim_re_eq hb hcb (by linarith) (by linarith)
+  have hre1 := cj_lim_re (a := a) (b := b) (c := c) 1 4 4
+    (by linarith) (by linarith) (by linarith) (by linarith)
+  have hre2 := cj_lim_re (a := a) (b := b) (c := c) 2 8 8
+    (by linarith) (by linarith) (by linarith) (by linarith)
+  simp only [ofReal_one, ofReal_ofNat] at hre1 hre2
+  have heq := tsum_succ_sq_mul_coeff_five_four_lim (a := (a : ℂ)) (b := (b : ℂ)) (c := (c : ℂ))
+    (by simpa using hb) (by simpa [sub_re] using hcb) (by simpa [sub_re] using hcab)
+    (re_sub_two_mul_ofReal hc2ab)
+  rw [real_tsum_of_complex hsum (by
+      simpa only [ofReal_mul, ofReal_pow, ofReal_add, ofReal_natCast, ofReal_one,
+        ofReal_generalizedCoeff_five_four] using heq),
+    mul_re, coffeyJohnstonPrefactor_im_eq_zero, zero_mul,
+    sub_zero, add_re, add_re,
+    show ((a : ℂ) * ((a : ℂ) + 1) /
+        (((c : ℂ) - (a : ℂ) - (b : ℂ) - 2) * ((c : ℂ) - (a : ℂ) - (b : ℂ) - 1))) =
+      ((a * (a + 1) / ((c - a - b - 2) * (c - a - b - 1)) : ℝ) : ℂ) by push_cast; rfl,
+    show 3 * ((a : ℂ) / ((c : ℂ) - (a : ℂ) - (b : ℂ) - 1)) =
+      ((3 * (a / (c - a - b - 1)) : ℝ) : ℂ) by push_cast; rfl,
+    Complex.re_ofReal_mul, Complex.re_ofReal_mul, hre0, hre1, hre2]
+
+/-- Real Pochhammer-ratio specialization of `tsum_succ_sq_mul_coeff_five_four_real_lim`. -/
+theorem tsum_succ_sq_mul_pochhammer_five_four_real_lim {a b c : ℝ} (hb : 0 < b) (hcb : 0 < c - b)
+    (hcab : 2 < c - a - b) (hc2ab : 3 < c - 2 * a - b) :
+    (∑' n : ℕ, ((n : ℝ) + 1) ^ 2 *
+        (((ascPochhammer ℝ n).eval a * (ascPochhammer ℝ (4 * n)).eval b) /
+          ((n ! : ℝ) * (ascPochhammer ℝ (4 * n)).eval c))) =
+      (coffeyJohnstonPrefactor (a : ℂ) (b : ℂ) (c : ℂ)).re *
+        ((a * (a + 1) / ((c - a - b - 2) * (c - a - b - 1))) *
+          Filter.limUnder atTop
+            (fun N : ℕ ↦
+              ∑ n ∈ Finset.range N,
+                (coffeyJohnstonTermCut ((a : ℂ) + 2) ((b : ℂ) + 8) ((c : ℂ) + 8) n).re) +
+          3 * (a / (c - a - b - 1)) *
+            Filter.limUnder atTop
+              (fun N : ℕ ↦
+                ∑ n ∈ Finset.range N,
+                  (coffeyJohnstonTermCut ((a : ℂ) + 1) ((b : ℂ) + 4) ((c : ℂ) + 4) n).re) +
+          Filter.limUnder atTop
+            (fun N : ℕ ↦
+              ∑ n ∈ Finset.range N, (coffeyJohnstonTermCut (a : ℂ) (b : ℂ) (c : ℂ) n).re)) := by
+  simpa only [Hypergeometric.generalizedCoeff_five_four_mul_four, one_pow, mul_one] using
+    tsum_succ_sq_mul_coeff_five_four_real_lim hb hcb hcab hc2ab
+
+/-- Conditional Section 3 moment identity `(3)` in `coffeyJohnstonTermCut` partial-sum form
+on `5 < (c - 2 * a - b).re` (covering the strip `(5, 6]`). -/
+theorem tsum_succ_cube_mul_coeff_five_four_lim {a b c : ℂ} (hb : 0 < b.re) (hcb : 0 < (c - b).re)
+    (hcab : 3 < (c - a - b).re) (hc2ab : 5 < (c - 2 * a - b).re) :
+    (∑' n : ℕ, ((n : ℂ) + 1) ^ 3 *
+        Hypergeometric.generalizedCoeff ![a, b / 4, (b + 1) / 4, (b + 2) / 4, (b + 3) / 4]
+          ![c / 4, (c + 1) / 4, (c + 2) / 4, (c + 3) / 4] 1 n) =
+      coffeyJohnstonPrefactor a b c *
+        (((ascPochhammer ℂ 3).eval a / (ascPochhammer ℂ 3).eval (c - a - b - 3)) *
+          Filter.limUnder atTop
+            (fun N : ℕ ↦
+              ∑ n ∈ Finset.range N, coffeyJohnstonTermCut (a + 3) (b + 12) (c + 12) n) +
+          6 * (a * (a + 1) / ((c - a - b - 2) * (c - a - b - 1))) *
+            Filter.limUnder atTop
+              (fun N : ℕ ↦
+                ∑ n ∈ Finset.range N, coffeyJohnstonTermCut (a + 2) (b + 8) (c + 8) n) +
+          7 * (a / (c - a - b - 1)) *
+            Filter.limUnder atTop
+              (fun N : ℕ ↦
+                ∑ n ∈ Finset.range N, coffeyJohnstonTermCut (a + 1) (b + 4) (c + 4) n) +
+          Filter.limUnder atTop
+            (fun N : ℕ ↦ ∑ n ∈ Finset.range N, coffeyJohnstonTermCut a b c n)) := by
+  have hc_re : 0 < c.re := by linarith [sub_re c b]
+  have hs0 := seriesFiveFour_one_eq_coffeyJohnston_lim (a := a) (b := b) (c := c) hb hcb
+    (by linarith) (by linarith)
+  have hs1 := seriesFiveFour_one_shift1_lim a b c hb hcb (by linarith) (by linarith)
+  have hs2 := seriesFiveFour_one_shift2_lim a b c hb hcb (by linarith) (by linarith)
+  have hs3 := seriesFiveFour_one_shift3_lim a b c hb hcb hcab hc2ab
+  rw [tsum_succ_cube_mul_coeff_five_four_eq_series (add_natCast_ne_zero_of_re_pos hc_re) hcab,
+    hs0, hs1, hs2, hs3, ← mul_assoc, coffeyJohnstonPrefactor_shift_three hb hcb hcab,
+    mul_assoc 6, ← mul_assoc _ (coffeyJohnstonPrefactor _ _ _),
+    coffeyJohnstonPrefactor_shift_two hb hcb (by linarith),
+    mul_assoc 7, ← mul_assoc _ (coffeyJohnstonPrefactor _ _ _),
+    coffeyJohnstonPrefactor_shift_one hb hcb (by linarith)]
+  ring
+
+/-- Real-parameter conditional Section 3 moment identity `(3)` on `5 < c - 2 * a - b`. -/
+theorem tsum_succ_cube_mul_coeff_five_four_real_lim {a b c : ℝ} (hb : 0 < b) (hcb : 0 < c - b)
+    (hcab : 3 < c - a - b) (hc2ab : 5 < c - 2 * a - b) :
+    (∑' n : ℕ, ((n : ℝ) + 1) ^ 3 *
+        Hypergeometric.generalizedCoeff ![a, b / 4, (b + 1) / 4, (b + 2) / 4, (b + 3) / 4]
+          ![c / 4, (c + 1) / 4, (c + 2) / 4, (c + 3) / 4] (1 : ℝ) n) =
+      (coffeyJohnstonPrefactor (a : ℂ) (b : ℂ) (c : ℂ)).re *
+        (((ascPochhammer ℝ 3).eval a / (ascPochhammer ℝ 3).eval (c - a - b - 3)) *
+          Filter.limUnder atTop
+            (fun N : ℕ ↦
+              ∑ n ∈ Finset.range N,
+                (coffeyJohnstonTermCut ((a : ℂ) + 3) ((b : ℂ) + 12) ((c : ℂ) + 12) n).re) +
+          6 * (a * (a + 1) / ((c - a - b - 2) * (c - a - b - 1))) *
+            Filter.limUnder atTop
+              (fun N : ℕ ↦
+                ∑ n ∈ Finset.range N,
+                  (coffeyJohnstonTermCut ((a : ℂ) + 2) ((b : ℂ) + 8) ((c : ℂ) + 8) n).re) +
+          7 * (a / (c - a - b - 1)) *
+            Filter.limUnder atTop
+              (fun N : ℕ ↦
+                ∑ n ∈ Finset.range N,
+                  (coffeyJohnstonTermCut ((a : ℂ) + 1) ((b : ℂ) + 4) ((c : ℂ) + 4) n).re) +
+          Filter.limUnder atTop
+            (fun N : ℕ ↦
+              ∑ n ∈ Finset.range N, (coffeyJohnstonTermCut (a : ℂ) (b : ℂ) (c : ℂ) n).re)) := by
+  have hsum : Summable (fun n : ℕ ↦
+      ((((n : ℝ) + 1) ^ 3 *
+        Hypergeometric.generalizedCoeff ![a, b / 4, (b + 1) / 4, (b + 2) / 4, (b + 3) / 4]
+          ![c / 4, (c + 1) / 4, (c + 2) / 4, (c + 3) / 4] (1 : ℝ) n : ℝ) : ℂ)) :=
+    Complex.ofRealCLM.summable (summable_succ_cube_mul_coeff_five_four_real (by linarith) hcab)
+  have hre0 := coffeyJohnston_lim_re_eq hb hcb (by linarith) (by linarith)
+  have hre1 := cj_lim_re (a := a) (b := b) (c := c) 1 4 4
+    (by linarith) (by linarith) (by linarith) (by linarith)
+  have hre2 := cj_lim_re (a := a) (b := b) (c := c) 2 8 8
+    (by linarith) (by linarith) (by linarith) (by linarith)
+  have hre3 := cj_lim_re (a := a) (b := b) (c := c) 3 12 12
+    (by linarith) (by linarith) (by linarith) (by linarith)
+  simp only [ofReal_one, ofReal_ofNat] at hre1 hre2 hre3
+  have heq := tsum_succ_cube_mul_coeff_five_four_lim (a := (a : ℂ)) (b := (b : ℂ)) (c := (c : ℂ))
+    (by simpa using hb) (by simpa [sub_re] using hcb) (by simpa [sub_re] using hcab)
+    (re_sub_two_mul_ofReal hc2ab)
+  rw [real_tsum_of_complex hsum (by
+      simpa only [ofReal_mul, ofReal_pow, ofReal_add, ofReal_natCast, ofReal_one,
+        ofReal_generalizedCoeff_five_four] using heq),
+    mul_re, coffeyJohnstonPrefactor_im_eq_zero, zero_mul,
+    sub_zero, add_re, add_re, add_re,
+    show ((ascPochhammer ℂ 3).eval (a : ℂ) /
+        (ascPochhammer ℂ 3).eval ((c : ℂ) - (a : ℂ) - (b : ℂ) - 3)) =
+      (((ascPochhammer ℝ 3).eval a / (ascPochhammer ℝ 3).eval (c - a - b - 3) : ℝ) : ℂ) by
+        rw [show ((c : ℂ) - (a : ℂ) - (b : ℂ) - 3) = ((c - a - b - 3 : ℝ) : ℂ) by push_cast; rfl,
+          ← ofReal_ascPochhammer_eval, ← ofReal_ascPochhammer_eval]; push_cast; rfl,
+    show 6 * ((a : ℂ) * ((a : ℂ) + 1) /
+        (((c : ℂ) - (a : ℂ) - (b : ℂ) - 2) * ((c : ℂ) - (a : ℂ) - (b : ℂ) - 1))) =
+      ((6 * (a * (a + 1) / ((c - a - b - 2) * (c - a - b - 1))) : ℝ) : ℂ) by push_cast; rfl,
+    show 7 * ((a : ℂ) / ((c : ℂ) - (a : ℂ) - (b : ℂ) - 1)) =
+      ((7 * (a / (c - a - b - 1)) : ℝ) : ℂ) by push_cast; rfl,
+    Complex.re_ofReal_mul, Complex.re_ofReal_mul, Complex.re_ofReal_mul,
+    hre0, hre1, hre2, hre3]
+
+/-- Real Pochhammer-ratio specialization of `tsum_succ_cube_mul_coeff_five_four_real_lim`. -/
+theorem tsum_succ_cube_mul_pochhammer_five_four_real_lim {a b c : ℝ} (hb : 0 < b) (hcb : 0 < c - b)
+    (hcab : 3 < c - a - b) (hc2ab : 5 < c - 2 * a - b) :
+    (∑' n : ℕ, ((n : ℝ) + 1) ^ 3 *
+        (((ascPochhammer ℝ n).eval a * (ascPochhammer ℝ (4 * n)).eval b) /
+          ((n ! : ℝ) * (ascPochhammer ℝ (4 * n)).eval c))) =
+      (coffeyJohnstonPrefactor (a : ℂ) (b : ℂ) (c : ℂ)).re *
+        (((ascPochhammer ℝ 3).eval a / (ascPochhammer ℝ 3).eval (c - a - b - 3)) *
+          Filter.limUnder atTop
+            (fun N : ℕ ↦
+              ∑ n ∈ Finset.range N,
+                (coffeyJohnstonTermCut ((a : ℂ) + 3) ((b : ℂ) + 12) ((c : ℂ) + 12) n).re) +
+          6 * (a * (a + 1) / ((c - a - b - 2) * (c - a - b - 1))) *
+            Filter.limUnder atTop
+              (fun N : ℕ ↦
+                ∑ n ∈ Finset.range N,
+                  (coffeyJohnstonTermCut ((a : ℂ) + 2) ((b : ℂ) + 8) ((c : ℂ) + 8) n).re) +
+          7 * (a / (c - a - b - 1)) *
+            Filter.limUnder atTop
+              (fun N : ℕ ↦
+                ∑ n ∈ Finset.range N,
+                  (coffeyJohnstonTermCut ((a : ℂ) + 1) ((b : ℂ) + 4) ((c : ℂ) + 4) n).re) +
+          Filter.limUnder atTop
+            (fun N : ℕ ↦
+              ∑ n ∈ Finset.range N, (coffeyJohnstonTermCut (a : ℂ) (b : ℂ) (c : ℂ) n).re)) := by
+  simpa only [Hypergeometric.generalizedCoeff_five_four_mul_four, one_pow, mul_one] using
+    tsum_succ_cube_mul_coeff_five_four_real_lim hb hcb hcab hc2ab
+
+/-- Conditional Section 3 moment identity `(4)` in `coffeyJohnstonTermCut` partial-sum form
+on `-3 < (c - 2 * a - b).re` (covering the strip `(-3, -2]`). -/
+theorem tsum_coeff_five_four_div_succ_lim {a b c : ℂ} (ha : a ≠ 1) (hb : 4 < b.re)
+    (hcb : 0 < (c - b).re) (hcab : 0 < (c - a - b).re) (hc2ab : -3 < (c - 2 * a - b).re) :
+    (∑' n : ℕ, Hypergeometric.generalizedCoeff ![a, b / 4, (b + 1) / 4, (b + 2) / 4, (b + 3) / 4]
+        ![c / 4, (c + 1) / 4, (c + 2) / 4, (c + 3) / 4] 1 n / ((n : ℂ) + 1)) =
+      coffeyJohnstonPrefactor a b c * ((c - a - b) / (a - 1)) *
+        Filter.limUnder atTop
+          (fun N : ℕ ↦ ∑ n ∈ Finset.range N, coffeyJohnstonTermCut (a - 1) (b - 4) (c - 4) n) -
+        ((c - 4) * (c - 3) * (c - 2) * (c - 1)) /
+          ((a - 1) * ((b - 4) * (b - 3) * (b - 2) * (b - 1))) := by
+  have hb4 : 0 < (b - 4).re := by simp only [sub_re, re_ofNat]; linarith
+  have hc4 : 4 < c.re := by linarith [sub_re c b]
+  have hcab1 : 0 < (c - a - b + 1).re := by simp only [add_re, one_re]; linarith
+  have hseries := tsum_coeff_five_four_div_succ_eq_series ha
+    (ascPochhammer_eval_ne_zero_of_re_pos hb4 4)
+    (fun m ↦ by simpa using sub_natCast_add_natCast_ne_zero (k := 4) (by simpa using hc4) m) hcab1
+  have hcj := seriesFiveFour_one_eq_coffeyJohnston_lim (a := a - 1) (b := b - 4) (c := c - 4)
+    hb4 (by rw [show (c - 4) - (b - 4) = c - b by ring]; exact hcb)
+    (by rw [show (c - 4) - (a - 1) - (b - 4) = c - a - b + 1 by ring]; exact hcab1)
+    (by rw [show (c - 4) - 2 * (a - 1) - (b - 4) = c - 2 * a - b + 2 by ring]
+        simp only [add_re, sub_re, mul_re, re_ofNat, im_ofNat] at hc2ab ⊢
+        linarith)
+  rw [hseries, hcj, mul_sub, mul_one, ← mul_assoc,
+    coffeyJohnstonPrefactor_shift_neg_one ha hb hcb hcab]
+
+/-- Real-parameter conditional Section 3 moment identity `(4)` on `-3 < c - 2 * a - b`. -/
+theorem tsum_coeff_five_four_div_succ_real_lim {a b c : ℝ} (ha : a ≠ 1) (hb : 4 < b)
+    (hcb : 0 < c - b) (hcab : 0 < c - a - b) (hc2ab : -3 < c - 2 * a - b) :
+    (∑' n : ℕ, Hypergeometric.generalizedCoeff ![a, b / 4, (b + 1) / 4, (b + 2) / 4, (b + 3) / 4]
+        ![c / 4, (c + 1) / 4, (c + 2) / 4, (c + 3) / 4] (1 : ℝ) n / ((n : ℝ) + 1)) =
+      (coffeyJohnstonPrefactor (a : ℂ) (b : ℂ) (c : ℂ)).re * ((c - a - b) / (a - 1)) *
+        Filter.limUnder atTop
+          (fun N : ℕ ↦
+            ∑ n ∈ Finset.range N,
+              (coffeyJohnstonTermCut ((a : ℂ) - 1) ((b : ℂ) - 4) ((c : ℂ) - 4) n).re) -
+        ((c - 4) * (c - 3) * (c - 2) * (c - 1)) /
+          ((a - 1) * ((b - 4) * (b - 3) * (b - 2) * (b - 1))) := by
+  have hsum : Summable (fun n : ℕ ↦
+      ((Hypergeometric.generalizedCoeff ![a, b / 4, (b + 1) / 4, (b + 2) / 4, (b + 3) / 4]
+        ![c / 4, (c + 1) / 4, (c + 2) / 4, (c + 3) / 4] (1 : ℝ) n / ((n : ℝ) + 1) : ℝ) : ℂ)) :=
+    Complex.ofRealCLM.summable (summable_coeff_five_four_div_succ_real (by linarith) (by linarith))
+  have heq' : (∑' n : ℕ,
+      ((Hypergeometric.generalizedCoeff ![a, b / 4, (b + 1) / 4, (b + 2) / 4, (b + 3) / 4]
+        ![c / 4, (c + 1) / 4, (c + 2) / 4, (c + 3) / 4] (1 : ℝ) n / ((n : ℝ) + 1) : ℝ) : ℂ)) =
+      coffeyJohnstonPrefactor (a : ℂ) (b : ℂ) (c : ℂ) *
+        (((c : ℂ) - (a : ℂ) - (b : ℂ)) / ((a : ℂ) - 1)) *
+        Filter.limUnder atTop
+          (fun N : ℕ ↦
+            ∑ n ∈ Finset.range N, coffeyJohnstonTermCut ((a : ℂ) - 1) ((b : ℂ) - 4)
+              ((c : ℂ) - 4) n) -
+        (((c : ℂ) - 4) * ((c : ℂ) - 3) * ((c : ℂ) - 2) * ((c : ℂ) - 1)) /
+          (((a : ℂ) - 1) * (((b : ℂ) - 4) * ((b : ℂ) - 3) * ((b : ℂ) - 2) * ((b : ℂ) - 1))) := by
+    simp_rw [ofReal_div, ofReal_add, ofReal_natCast, ofReal_one, ofReal_generalizedCoeff_five_four]
+    exact tsum_coeff_five_four_div_succ_lim (by exact_mod_cast ha) (by simpa using hb)
+      (by simpa [sub_re] using hcb) (by simpa [sub_re] using hcab)
+      (re_sub_two_mul_ofReal hc2ab)
+  have hre_s := coffeyJohnston_lim_offset_re_eq (a := a) (b := b) (c := c) (da := -1) (db := -4)
+    (dc := -4) (by linarith) (by linarith) (by linarith) (by linarith)
+  simp only [ofReal_neg, ofReal_one, ofReal_ofNat, ← sub_eq_add_neg] at hre_s
+  rw [real_tsum_of_complex hsum heq', sub_re, mul_re,
+    show (((c : ℂ) - (a : ℂ) - (b : ℂ)) / ((a : ℂ) - 1)) =
+      (((c - a - b) / (a - 1) : ℝ) : ℂ) by push_cast; rfl]
+  have him : ((coffeyJohnstonPrefactor (a : ℂ) (b : ℂ) (c : ℂ) *
+      (((c - a - b) / (a - 1) : ℝ) : ℂ))).im = 0 := by
+    rw [mul_comm, Complex.im_ofReal_mul, coffeyJohnstonPrefactor_im_eq_zero, mul_zero]
+  rw [him, zero_mul, sub_zero, mul_re, coffeyJohnstonPrefactor_im_eq_zero, ofReal_im, mul_zero,
+    sub_zero, ofReal_re, hre_s,
+    show (((c : ℂ) - 4) * ((c : ℂ) - 3) * ((c : ℂ) - 2) * ((c : ℂ) - 1)) /
+        (((a : ℂ) - 1) * (((b : ℂ) - 4) * ((b : ℂ) - 3) * ((b : ℂ) - 2) * ((b : ℂ) - 1))) =
+      (((c - 4) * (c - 3) * (c - 2) * (c - 1) /
+        ((a - 1) * ((b - 4) * (b - 3) * (b - 2) * (b - 1))) : ℝ) : ℂ) by push_cast; rfl,
+    ofReal_re]
+
+/-- Real Pochhammer-ratio specialization of `tsum_coeff_five_four_div_succ_real_lim`. -/
+theorem tsum_pochhammer_five_four_div_succ_real_lim {a b c : ℝ} (ha : a ≠ 1) (hb : 4 < b)
+    (hcb : 0 < c - b) (hcab : 0 < c - a - b) (hc2ab : -3 < c - 2 * a - b) :
+    (∑' n : ℕ,
+        (((ascPochhammer ℝ n).eval a * (ascPochhammer ℝ (4 * n)).eval b) /
+          ((n ! : ℝ) * (ascPochhammer ℝ (4 * n)).eval c)) / ((n : ℝ) + 1)) =
+      (coffeyJohnstonPrefactor (a : ℂ) (b : ℂ) (c : ℂ)).re * ((c - a - b) / (a - 1)) *
+        Filter.limUnder atTop
+          (fun N : ℕ ↦
+            ∑ n ∈ Finset.range N,
+              (coffeyJohnstonTermCut ((a : ℂ) - 1) ((b : ℂ) - 4) ((c : ℂ) - 4) n).re) -
+        ((c - 4) * (c - 3) * (c - 2) * (c - 1)) /
+          ((a - 1) * ((b - 4) * (b - 3) * (b - 2) * (b - 1))) := by
+  simpa only [Hypergeometric.generalizedCoeff_five_four_mul_four, one_pow, mul_one] using
+    tsum_coeff_five_four_div_succ_real_lim ha hb hcb hcab hc2ab
 
 end Papers.arxiv_2308_04165
 

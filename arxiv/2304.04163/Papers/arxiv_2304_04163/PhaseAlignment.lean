@@ -78,13 +78,13 @@ via a Near-Space Information Network* (`arXiv:2304.04163v1`), covering:
   `Papers.arxiv_2304_04163.hasEigenvector_conjTranspose_mul_cascadedChannelMat_mrtPrecoder`,
   `Papers.arxiv_2304_04163.rayleighQuotient_cascadedChannelMat_bsHapChannel_le_mrtPrecoder`,
   `Papers.arxiv_2304_04163.uavSnr_le_uavSnr_mrtPrecoder`.
-* Section III.E, Eqs. (23)–(24) (`\label{eq_expand_SNRu}`,
-  lines 797–830): `Papers.arxiv_2304_04163.uavSnr_mrtPrecoder_eq_double_sum`,
+* Section III.E, Eqs. (23)–(24) (lines 797–830):
+  `Papers.arxiv_2304_04163.uavSnr_mrtPrecoder_eq_double_sum`,
   `Papers.arxiv_2304_04163.uavSnr_mrtPrecoder_eq_sum_pathArraySum`,
   `Papers.arxiv_2304_04163.uavSnr_le_coherent_bound`,
   `Papers.arxiv_2304_04163.eq23_verbatim_rhs_ne_uavSnr`,
   `Papers.arxiv_2304_04163.eq24_verbatim_rhs_ne_uavSnr`.
-* Section III.E, Eqs. (25)–(28) (`\label{eq_new_refl_path}`, lines 832–850) and Eq. (11d)
+* Section III.E, Eqs. (25)–(28) (lines 832–850) and Eq. (11d)
   (`\phi_n \in [0, 2\pi)`, line 551):
   `Papers.arxiv_2304_04163.alignedPhaseShift`,
   `Papers.arxiv_2304_04163.feasibleAlignedPhaseShift`,
@@ -96,7 +96,7 @@ via a Near-Space Information Network* (`arXiv:2304.04163v1`), covering:
   `Papers.arxiv_2304_04163.uavSnr_mrtPrecoder_feasibleAligned_le`,
   `Papers.arxiv_2304_04163.hasDerivAt_deltaPsi`,
   `Papers.arxiv_2304_04163.abs_deltaPsi_le_abs_sub`.
-* Section III.E, Eq. (29) (`\label{eq:optimize_RIS}`, lines 851–862):
+* Section III.E, Eq. (29) (lines 851–862):
   `Papers.arxiv_2304_04163.risLpObjective`, `Papers.arxiv_2304_04163.IsRisLpFeasible`,
   `Papers.arxiv_2304_04163.risWeightedL1Obj`,
   `Papers.arxiv_2304_04163.risWeightedL1Obj_le_risLpObjective`,
@@ -104,18 +104,18 @@ via a Near-Space Information Network* (`arXiv:2304.04163v1`), covering:
 
 ## Formalization Notes
 
-* In Section III.E, Eq. (23) (`\label{eq_expand_SNRu}`, lines 800–801), the middle term omits the
+* In Section III.E, Eq. (23) (lines 800–801), the middle term omits the
   exponent $2$ on $|\bm{h}^{\mathrm{H}}\bm{\Theta}\bm{H}\bm{v}|$, and the right-hand side writes
   $\frac{\alpha P_b G}{\sigma_0^2}$ and $\beta_l$ instead of $\frac{M |\alpha|^2 P_b G}{\sigma_0^2}$
   and $\beta_l^*$.
-* In Section III.E, Eq. (24) (`\label{eq_rearranged_SNRu}`, lines 828–830), the outer sum
+* In Section III.E, Eq. (24) (lines 828–830), the outer sum
   $\left|\sum_{l=1}^L \beta_l r_l\right|^2$ places the squared-modulus array gain $r_l$ inside the
   modulus squared and retains the same $\alpha$ / $\beta_l$ factors from Eq. (23).
 * In Section III.E, Eq. (24) (line 830) and Eq. (27) (line 843), the normalized RIS inter-element
   spacing is printed as $d_{\mathrm{RIS}}$ without bar, whereas Eq. (25) (line 835) and Section
   II.B print $\bar{d}_{\mathrm{RIS}}$ (ratio to wavelength); our definitions take `dBarRis`
   uniformly.
-* In Section III.E, Eq. (25) (`\label{eq_new_refl_path}`, line 835), $\psi_n^*(l_0)$ is not
+* In Section III.E, Eq. (25) (line 835), $\psi_n^*(l_0)$ is not
   explicitly reduced modulo $2\pi$ into the constraint interval $[0, 2\pi)$ of Eq. (11d);
   wrapping via `wrapPhaseTwoPi` preserves the RIS matrix `risPhaseMatrix` identically while
   satisfying `IsFeasibleRisPhase`.
@@ -134,6 +134,7 @@ namespace Papers.arxiv_2304_04163
 $\bm{v} = \bm{a}_{\mathrm{BS}}(\upsilon_{\mathrm{BS}}) /
 \|\bm{a}_{\mathrm{BS}}(\upsilon_{\mathrm{BS}})\|_2 =
 M^{-1/2} \bm{a}_{\mathrm{BS}}(\upsilon_{\mathrm{BS}})$. -/
+@[nolint defsWithUnderscore]
 noncomputable def mrtPrecoder (M : ℕ) (dBarBs υBs : ℝ) : Fin M → ℂ :=
   fun m ↦ (Real.sqrt (M : ℝ) : ℂ)⁻¹ * ulaSteeringVec M dBarBs υBs m
 
@@ -192,6 +193,7 @@ in the Appendix C rank-one Gram decomposition
 $\bm{\Lambda}^{\mathrm{H}}\bm{\Lambda} =
 D \bm{a}_{\mathrm{BS}}(\upsilon_{\mathrm{BS}})
 \bm{a}_{\mathrm{BS}}^{\mathrm{H}}(\upsilon_{\mathrm{BS}})$. -/
+@[nolint defsWithUnderscore]
 noncomputable def cascadedRankOneScale {N : ℕ} (h : Fin N → ℂ) (Θ : Matrix (Fin N) (Fin N) ℂ)
     (α : ℂ) (dBarRis υRis : ℝ) : ℝ :=
   ‖α‖ ^ 2 * ‖dotProduct (star h) (Θ.mulVec (ulaSteeringVec N dBarRis υRis))‖ ^ 2
@@ -212,6 +214,7 @@ theorem cascadedRankOneScale_nonneg {N : ℕ} (h : Fin N → ℂ) (Θ : Matrix (
 
 /-- Effective cascaded channel row matrix $\bm{\Lambda} = \bm{h}^{\mathrm{H}} \bm{\Theta} \bm{H} \in
 \mathbb{C}^{1 \times M}$ of Appendix C. -/
+@[nolint defsWithUnderscore]
 def cascadedChannelMat {N M : ℕ} (h : Fin N → ℂ) (Θ : Matrix (Fin N) (Fin N) ℂ)
     (H : Matrix (Fin N) (Fin M) ℂ) : Matrix (Fin 1) (Fin M) ℂ :=
   Matrix.of fun _ m ↦ dotProduct (star h) (Θ.mulVec (H.col m))
@@ -659,6 +662,7 @@ theorem eq23_verbatim_rhs_ne_uavSnr :
 
 /-- Wrap any real phase angle into the half-open interval $[0, 2\pi)$ while preserving
 `Complex.exp (Complex.I * ·)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def wrapPhaseTwoPi (x : ℝ) : ℝ :=
   Int.fract (x / (2 * Real.pi)) * (2 * Real.pi)
 
@@ -708,6 +712,7 @@ theorem exp_I_wrapPhaseTwoPi (x : ℝ) :
 $\psi_n^*(l_0) =
 \theta_0 - 2\pi n \bar{d}_{\mathrm{RIS}}(\sin \omega_{l_0} - \sin \upsilon_{\mathrm{AoA}})$
 for the `n`-th RIS element aligned with path $l_0$. -/
+@[nolint defsWithUnderscore]
 noncomputable def alignedPhaseShift (θ0 dBarRis ωl0 υAoA : ℝ) (n : ℕ) : ℝ :=
   θ0 - 2 * Real.pi * (n : ℝ) * dBarRis * (Real.sin ωl0 - Real.sin υAoA)
 
@@ -719,6 +724,7 @@ theorem alignedPhaseShift_def (θ0 dBarRis ωl0 υAoA : ℝ) (n : ℕ) :
 
 /-- Wrapped coherent RIS phase shift $\psi_n^*(l_0) \bmod 2\pi \in [0, 2\pi)$, satisfying the
 feasible phase shift constraint of Eq. (11d). -/
+@[nolint defsWithUnderscore]
 noncomputable def feasibleAlignedPhaseShift (θ0 dBarRis ωl0 υAoA : ℝ) (n : ℕ) : ℝ :=
   wrapPhaseTwoPi (alignedPhaseShift θ0 dBarRis ωl0 υAoA n)
 
@@ -747,6 +753,7 @@ theorem risPhaseMatrix_feasibleAlignedPhaseShift (N : ℕ) (θ0 dBarRis ωl0 υA
   exact exp_I_wrapPhaseTwoPi _
 
 /-- Angular sine difference $\Delta\psi_l(l_0) = \sin \omega_l - \sin \omega_{l_0}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def deltaPsi (ωl ωl0 : ℝ) : ℝ :=
   Real.sin ωl - Real.sin ωl0
 
@@ -763,6 +770,7 @@ lemma deltaPsi_self (ωl : ℝ) : deltaPsi ωl ωl = 0 :=
 /-- Per-path complex RIS array factor
 $\sum_{n=0}^{N-1}
 \exp(j(\theta_n + 2\pi n \bar{d}_{\mathrm{RIS}}(\sin \omega_l - \sin \upsilon_{\mathrm{AoA}})))$. -/
+@[nolint defsWithUnderscore]
 noncomputable def pathArraySum {N : ℕ} (θ : Fin N → ℝ) (dBarRis ωl υAoA : ℝ) : ℂ :=
   ∑ n : Fin N, Complex.exp (Complex.I * ((θ n : ℂ) +
     2 * Real.pi * (n : ℝ) * dBarRis * (Real.sin ωl - Real.sin υAoA)))
@@ -892,6 +900,7 @@ theorem norm_sq_pathArraySum_aligned_self (N : ℕ) (θ0 dBarRis ωl0 υAoA : �
 /-- Closed-form Dirichlet kernel power gain
 $g(\Delta\psi) = \left(\frac{\sin(\pi N \bar{d}_{\mathrm{RIS}} \Delta\psi)}
 {\sin(\pi \bar{d}_{\mathrm{RIS}} \Delta\psi)}\right)^2$ of an `N`-element RIS. -/
+@[nolint defsWithUnderscore]
 noncomputable def dirichletGain (N : ℕ) (dBarRis Δψ : ℝ) : ℝ :=
   (Real.sin (Real.pi * (N : ℝ) * dBarRis * Δψ) / Real.sin (Real.pi * dBarRis * Δψ)) ^ 2
 
@@ -1044,6 +1053,7 @@ theorem abs_deltaPsi_le_abs_sub (ωl ωl0 : ℝ) :
 
 /-- Linear programming objective $\sum_{l=1}^L |\beta_l \cos(\omega_l)| \zeta_l$ for the
 linearized RIS phase alignment problem (Eq. (29a)). -/
+@[nolint defsWithUnderscore]
 noncomputable def risLpObjective {L : ℕ} (β : Fin L → ℂ) (ω : Fin L → ℝ) (ζ : Fin L → ℝ) : ℝ :=
   ∑ l : Fin L, ‖β l * (Real.cos (ω l) : ℂ)‖ * ζ l
 
@@ -1055,6 +1065,7 @@ theorem risLpObjective_def {L : ℕ} (β : Fin L → ℂ) (ω : Fin L → ℝ) (
 /-- Feasibility predicate for the auxiliary slack vector $\bm{\zeta}$ and alignment angle
 $\omega_{l_0}$ in Eq. (29b)–(29c):
 $\omega_{l_0} - \zeta_l \le \omega_l \le \omega_{l_0} + \zeta_l$ for all $l \in \mathcal{L}$. -/
+@[nolint defsWithUnderscore]
 def IsRisLpFeasible {L : ℕ} (ω : Fin L → ℝ) (ωl0 : ℝ) (ζ : Fin L → ℝ) : Prop :=
   ∀ l : Fin L, ωl0 - ζ l ≤ ω l ∧ ω l ≤ ωl0 + ζ l
 
@@ -1079,6 +1090,7 @@ theorem isRisLpFeasible_iff {L : ℕ} (ω : Fin L → ℝ) (ωl0 : ℝ) (ζ : Fi
 /-- Exact weighted-$L^1$ RIS alignment objective
 $\sum_{l=1}^L |\beta_l|\,|\cos(\omega_l)|\,|\omega_l - \omega_{l_0}|$ resulting from eliminating the
 tight slack variables $\zeta_l = |\omega_l - \omega_{l_0}|$. -/
+@[nolint defsWithUnderscore]
 noncomputable def risWeightedL1Obj {L : ℕ} (β : Fin L → ℂ) (ω : Fin L → ℝ) (ωl0 : ℝ) : ℝ :=
   ∑ l : Fin L, ‖β l‖ * |Real.cos (ω l)| * |ω l - ωl0|
 

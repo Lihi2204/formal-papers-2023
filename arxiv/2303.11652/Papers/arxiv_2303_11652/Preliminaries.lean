@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Salman Ashraf, "Boundedness of $p$-adic
-   Hardy-Hilbert type integral operator on Block spaces", arXiv:2303.11652,
+   Hardy-Hilbert type integral operator on Block spaces", arXiv:2303.11652 (v1),
    https://arxiv.org/abs/2303.11652. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Topology.Algebra.Support
 # $p$-Adic Field Preliminaries, Haar Measure, and Schwartz--Bruhat Space
 
 This module formalizes the Section 2.1 $p$-adic field preliminaries, normalized Haar measure,
-and Schwartz--Bruhat space properties of `arXiv:2303.11652` under standard Lean axioms.
+and Schwartz--Bruhat space properties of `arXiv:2303.11652v1` under standard Lean axioms.
 
 ## Main declarations
 
@@ -44,7 +44,7 @@ and Schwartz--Bruhat space properties of `arXiv:2303.11652` under standard Lean 
 ## Source correspondence
 
 * `main.tex` (Section 2.1, lines 156--220):
-  - Ultrametric properties (a)--(b) and `\label{s1}`: `padic_norm_mul`,
+  - Ultrametric properties (a)--(b) and Eq. (2.1): `padic_norm_mul`,
     `padic_norm_add_le_max`, `padic_norm_add_eq_max_of_ne`,
     `existsUnique_canonical_padic_series`.
   - Balls, spheres, and properties (i)--(iii): `padicBall`, `padicSphere`, `centralBall`,
@@ -63,7 +63,7 @@ and Schwartz--Bruhat space properties of `arXiv:2303.11652` under standard Lean 
 None for Section 2.1 (see `Papers/arxiv_2303_11652/MorreySpaces.lean` for Section 2.3).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Measure Set Topology ValuativeRel
 open scoped ENNReal NNReal Pointwise
@@ -87,7 +87,8 @@ private lemma one_lt_prime_real : (1 : ℝ) < p := Nat.one_lt_cast.mpr (Fact.out
 
 /-- Closed $p$-adic ball $B^k(a) = \{x \in \mathbb{Q}_p : \|x - a\|_p \le p^k\}$ of radius $p^k$
 centered at $a \in \mathbb{Q}_p$. -/
-def padicBall (k : ℤ) (a : ℚ_[p]) : Set ℚ_[p] := {x : ℚ_[p] | ‖x - a‖ ≤ (p : ℝ) ^ k}
+@[expose] def padicBall (k : ℤ) (a : ℚ_[p]) : Set ℚ_[p] :=
+  {x : ℚ_[p] | ‖x - a‖ ≤ (p : ℝ) ^ k}
 
 theorem padicBall_def (k : ℤ) (a : ℚ_[p]) :
     padicBall p k a = {x : ℚ_[p] | ‖x - a‖ ≤ (p : ℝ) ^ k} := rfl
@@ -98,7 +99,8 @@ theorem mem_padicBall_iff {k : ℤ} {a x : ℚ_[p]} :
 
 /-- $p$-adic sphere $S^k(a) = \{x \in \mathbb{Q}_p : \|x - a\|_p = p^k\}$ of radius $p^k$ centered
 at $a \in \mathbb{Q}_p$. -/
-def padicSphere (k : ℤ) (a : ℚ_[p]) : Set ℚ_[p] := {x : ℚ_[p] | ‖x - a‖ = (p : ℝ) ^ k}
+@[expose] def padicSphere (k : ℤ) (a : ℚ_[p]) : Set ℚ_[p] :=
+  {x : ℚ_[p] | ‖x - a‖ = (p : ℝ) ^ k}
 
 theorem padicSphere_def (k : ℤ) (a : ℚ_[p]) :
     padicSphere p k a = {x : ℚ_[p] | ‖x - a‖ = (p : ℝ) ^ k} := rfl
@@ -108,7 +110,7 @@ theorem mem_padicSphere_iff {k : ℤ} {a x : ℚ_[p]} :
     x ∈ padicSphere p k a ↔ ‖x - a‖ = (p : ℝ) ^ k := Iff.rfl
 
 /-- Central $p$-adic ball $B^k = B^k(0) = \{x \in \mathbb{Q}_p : \|x\|_p \le p^k\}$. -/
-noncomputable def centralBall (k : ℤ) : Set ℚ_[p] := padicBall p k 0
+@[expose] noncomputable def centralBall (k : ℤ) : Set ℚ_[p] := padicBall p k 0
 
 theorem centralBall_def (k : ℤ) : centralBall p k = padicBall p k 0 := rfl
 
@@ -117,7 +119,7 @@ theorem mem_centralBall_iff {k : ℤ} {x : ℚ_[p]} :
     x ∈ centralBall p k ↔ ‖x‖ ≤ (p : ℝ) ^ k := by simp [centralBall]
 
 /-- Central $p$-adic sphere $S^k = S^k(0) = \{x \in \mathbb{Q}_p : \|x\|_p = p^k\}$. -/
-noncomputable def centralSphere (k : ℤ) : Set ℚ_[p] := padicSphere p k 0
+@[expose] noncomputable def centralSphere (k : ℤ) : Set ℚ_[p] := padicSphere p k 0
 
 theorem centralSphere_def (k : ℤ) : centralSphere p k = padicSphere p k 0 := rfl
 
@@ -127,7 +129,7 @@ theorem mem_centralSphere_iff {k : ℤ} {x : ℚ_[p]} :
 
 /-- The punctured $p$-adic field $\mathbb{Q}_p^* = \mathbb{Q}_p \setminus \{0\}$ as a subset of
 $\mathbb{Q}_p$. -/
-noncomputable def puncturedPadic : Set ℚ_[p] := ({0} : Set ℚ_[p])ᶜ
+@[expose] noncomputable def puncturedPadic : Set ℚ_[p] := ({0} : Set ℚ_[p])ᶜ
 
 theorem puncturedPadic_def : puncturedPadic p = ({0} : Set ℚ_[p])ᶜ := rfl
 
@@ -534,7 +536,7 @@ theorem exists_centralBall_annulus_of_isCompact_subset_puncturedPadic
       (by have := s.min'_le k hks; omega)).not_ge hle
 
 /-- Normalized additive Haar measure $dx$ on $\mathbb{Q}_p$ satisfying $|B^0| = 1$. -/
-noncomputable def padicHaar : Measure ℚ_[p] := TauCeti.localAddHaar ℚ_[p]
+@[expose] noncomputable def padicHaar : Measure ℚ_[p] := TauCeti.localAddHaar ℚ_[p]
 
 theorem padicHaar_def : padicHaar p = TauCeti.localAddHaar ℚ_[p] := rfl
 
@@ -594,7 +596,7 @@ theorem padicHaar_padicSphere (k : ℤ) (a : ℚ_[p]) :
   rw [padicSphere_eq_vadd, measure_vadd, padicHaar_centralSphere]
 
 /-- Restriction of `padicHaar p` to the punctured space $\mathbb{Q}_p^*$. -/
-noncomputable def puncturedHaar : Measure (PuncturedPadic p) :=
+@[expose] noncomputable def puncturedHaar : Measure (PuncturedPadic p) :=
   (padicHaar p).comap (Subtype.val : PuncturedPadic p → ℚ_[p])
 
 theorem puncturedHaar_def :

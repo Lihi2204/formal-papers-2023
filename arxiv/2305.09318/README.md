@@ -29,7 +29,9 @@ counterexamples and verified repairs under the paper's standing assumptions.
   $$d_{\mathrm{TV}}(P_{X_T}, P_{Y_T}) \le \mathbb{E}[d_{\mathrm{TV}}(\hat{P}_{X^n}, \hat{P}_{Y^n})]$$
   (`pmfTVDist_timeMixedMarginal_codeOutputPMF_le_codeEmpiricalPerception`), alongside
   $d_{\mathrm{TV}}(P_{X_T}, P_{Y_T}) \le \max_i d_{\mathrm{TV}}(P_{X_i}, P_{Y_i}) \le d_{\mathrm{TV}}(P_{X^n}, P_{Y^n})$
-  (`pmfTVDist_timeMixedMarginal_codeOutputPMF_le_codeStrongPerception`).
+  (`pmfTVDist_timeMixedMarginal_codeOutputPMF_le_sup`,
+  `pmfTVDist_coord_codeOutputPMF_le_codeStrongPerception`, and
+  `pmfTVDist_timeMixedMarginal_codeOutputPMF_le_codeStrongPerception`).
 
 ### 2. Relaxed Strong-Perception Branch $\mathcal{R}_\gamma^{(s)+}$ for $\Pi < 1$ (Section II & Section IV)
 
@@ -83,6 +85,18 @@ counterexamples and verified repairs under the paper's standing assumptions.
   and `Converse.lean`, defining $U := (T, M, K, Z^n)$ makes the single-letter Markov chain
   $X_T \perp Y_T \mid (U, Z_T)$ exact and agrees with Equations (5) and (6).
 
+### Note on Theorem 2.4 Constraint-Set Nonemptiness Guards (`Real.sInf ∅ = 0`)
+
+- In Section II (Theorem 2.4, `main.tex:329-335`), the infimum is over $\mathbb{R}_{\ge 0} \cup \{+\infty\}$,
+  where $\inf \emptyset = +\infty$ renders the upper bound $R_{\mathrm{op}}^{(s)}(\Delta, \Pi) \le R^{(s)}(\Delta, \Pi)$
+  vacuously true when the informational constraint set is empty. Because Lean's `Real.sInf` maps $\emptyset$
+  to $0$ (while non-i.i.d. mixtures can achieve $(\Delta, \Pi)$ with strictly positive operational rate
+  when $\Pi < 1$ even if no single-letter channel with $P_Y = P_X$ achieves distortion $\Delta$),
+  `operationalStrongRDP_le_infoStrongRDP` and `operationalStrongRDP_le_operationalStrongIIDRDP` in
+  `Converse.lean` carry explicit constraint-set nonemptiness hypotheses `hne`. By contrast,
+  `infoStrongRDP_le_operationalStrongIIDRDP` and `operationalEmpiricalRDP_eq_infoEmpiricalRDP`
+  hold unconditionally for all $\Delta, \Pi \in \mathbb{R}$.
+
 ## Source & Attribution
 
 - **Title**: *Conditional Rate-Distortion-Perception Trade-Off*
@@ -106,7 +120,9 @@ counterexamples and verified repairs under the paper's standing assumptions.
   $n$-dependent single-letter law $P_{Y_1, Z_1}^{(n)}$ (`IsAchievableStrongIID`,
   `operationalStrongIIDRDP`), handled via Carathéodory support reduction and simplex compactness
   (`SupportReduction.lean`). Without that i.i.d. restriction, the upper bound
-  `operationalStrongRDP_le_infoStrongRDP` holds unconditionally at $R_0 = \infty$.
+  `operationalStrongRDP_le_infoStrongRDP` holds at $R_0 = \infty$ whenever the informational
+  constraint set is nonempty (guarding Lean's `Real.sInf ∅ = 0` convention), while
+  `infoStrongRDP_le_operationalStrongIIDRDP` holds unconditionally.
 - **Achievability of $\mathcal{R}_\gamma^{(s)+}$ (Theorem 2.1)**: As documented in `## Formalization Notes`,
   the unsplit strong-perception region $\mathcal{R}_\gamma^{(s),\mathrm{full}}$
   (`strongFullRegionGamma`) and the active branch $\mathcal{R}_\gamma^{(s)-}$ are achievable as
@@ -119,7 +135,6 @@ counterexamples and verified repairs under the paper's standing assumptions.
 
 | File | Contents |
 |:--- |:--- |
-| [`Papers/arxiv_2305_09318.lean`](Papers/arxiv_2305_09318/) | Top-level module re-exporting all 12 components |
 | [`TotalVariation.lean`](Papers/arxiv_2305_09318/TotalVariation.lean) | `pmfTVDist` (Definition 3), Properties 1–4, Yassaee et al. Lemma 5, `empiricalPMF`, `timeMixedMarginal` bounds |
 | [`Defs.lean`](Papers/arxiv_2305_09318/Defs.lean) | Bounded distortion, `CondRDPCode` (Definition 1 & Figure 1), regions, achievability, RDP functions, finite-$n$ TV inequality counterexample |
 | [`ChannelSynthesisDefs.lean`](Papers/arxiv_2305_09318/ChannelSynthesisDefs.lean) | Conditioned local synthesis distributions and information-density quantities |
@@ -130,7 +145,7 @@ counterexamples and verified repairs under the paper's standing assumptions.
 | [`Achievability.lean`](Papers/arxiv_2305_09318/Achievability.lean) | Codebook variance concentration, derandomization, Theorem 2.1 |
 | [`ConverseChannels.lean`](Papers/arxiv_2305_09318/ConverseChannels.lean) | Time-mixed single-letter channels (`U = (T, M, K, Z^n)`) and Equations (5)–(6) converse chains |
 | [`SupportReduction.lean`](Papers/arxiv_2305_09318/SupportReduction.lean) | Carathéodory auxiliary-alphabet support reduction (`exists_auxChannels_card_le`) and fixed-alphabet channel-pair compactness (`exists_limit_auxChannels_of_seq`) |
-| [`Converse.lean`](Papers/arxiv_2305_09318/Converse.lean) | Theorem 2.2, Theorems 2.3–2.4, Section VI reductions, strict trade-off witness |
+| [`Converse.lean`](Papers/arxiv_2305_09318/Converse.lean) | Theorem 2.2, Theorems 2.3–2.4, Section VI reductions, strict trade-off & non-vacuity witnesses |
 | [`StrongPlusCounterexample.lean`](Papers/arxiv_2305_09318/StrongPlusCounterexample.lean) | Counterexamples `exists_mem_strongPlusRegionGamma_not_isAchievableStrong` and `exists_mem_strongRegionGamma_not_isAchievableStrong` to unconstrained $\mathcal{R}_\gamma^{(s)+}$ achievability for $\Pi < 1$ |
 
 ## Main Declarations
@@ -139,7 +154,9 @@ counterexamples and verified repairs under the paper's standing assumptions.
   - `pmfTVDist_eq_iSup_abs_sub` (Definition 3), `pmfTVDist_channelJointPMF` (Property 1),
     `pmfTVDist_map_le` / `pmfTVDist_fst_le` / `pmfTVDist_snd_le` (Property 2),
     `pmfTVDist_triangle` (Property 3), `pmfTVDist_bind_le` (Property 4),
-    `abs_expect_sub_le_mul_pmfTVDist` (Yassaee–Aref–Gohari Lemma 5)
+    `abs_expect_sub_le_mul_pmfTVDist` (Yassaee–Aref–Gohari Lemma 5),
+    `pmfTVDist_timeMixedMarginal_codeOutputPMF_le_sup`,
+    `pmfTVDist_coord_codeOutputPMF_le_codeStrongPerception`
   - `tendsto_localSynthesisExpectedTV_zero` & `tendsto_localSynthesisExpectedTV_floor_zero`
     (Lemma 2)
   - `strongRegion_subset_empiricalRegion` (Lemma 1)
@@ -162,7 +179,9 @@ counterexamples and verified repairs under the paper's standing assumptions.
     `infoStrongRDP_eq_condRateDistortion_of_perceptionThreshold_le`,
     `condRateDistortion_eq_zero_of_unconstrained_distortion`,
     `infoEmpiricalRDP_eq_zero_of_unconstrained_distortion`,
-    `infoStrongRDP_eq_zero_of_unconstrained_distortion` (Section VI)
+    `infoStrongRDP_eq_zero_of_unconstrained_distortion`,
+    `exists_bool_infoRDP_strict_tradeoff`, `exists_bool_mem_strongMinusRegionGamma`,
+    `exists_bool_isAchievableStrongIID` (Section VI & witnesses)
 - **Counterexamples**:
   - `exists_empirical_tv_gt_block_tv`,
     `exists_mem_strongPlusRegionGamma_not_isAchievableStrong`,

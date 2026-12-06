@@ -15,7 +15,7 @@ public import Papers.arxiv_2303_13171.LowerBounds
 /-!
 # Asymptotically Optimal Algorithm in the Equidistant Class $\chi_{eq}^{\bar{M}}$ (Section 4.1)
 
-This module formalizes Section 4.1 (`\label{sec:equidistant}`, equations `(22)`–`(26)`) of
+This module formalizes Section 4.1 (equations `(25)`–`(30)`) of
 Łukasz Stępień, *Adaptive step-size control for global approximation of SDEs driven by countably
 dimensional Wiener process* (`arXiv:2303.13171v1`, submitted 2023-03-23) under standard Lean
 axioms:
@@ -24,13 +24,13 @@ axioms:
    sequence `M ∈ admissibleTruncations δ`, constructs the implementable algorithm
    $X_{M_n^*, n}^{Eq*} \in \chi_{eq}$ on the equidistant partition `equidistantMesh` via
    `eulerInterpMap`, and proves `isEquidistant_equidistantEulerMethod`.
-2. **Sharp asymptotic error analysis**: proves equations `\label{eq:equiv_optimal_1}`
-   (`equiv_optimal_1`), `\label{eq:equiv_optimal_2}` (`equiv_optimal_2`), and
-   `\label{eq:eq_limit_final}` (`eq_limit_final`), establishing
+2. **Sharp asymptotic error analysis**: proves Equations (27)
+   (`equiv_optimal_1`), (28) (`equiv_optimal_2`), and
+   (29) (`eq_limit_final`), establishing
    $\lim_{n \to \infty} n^{1/2} \|X - X_{M_n^*, n}^{Eq*}\|_2 = \mathcal{C}_{eq}$.
 3. **Asymptotic optimality in $\chi_{eq}^{\bar{M}}$**: proves `equidistantEulerMethod_asympEq`
-   (`main.tex:535`), showing that $X_{M_n^*, n}^{Eq*}$ attains the asymptotic constant
-   $(M_n^*)^{1/2} \mathcal{C}_{eq}$ whenever $\sigma \not\equiv 0$ on $[0, T]$.
+   (`main.tex:535`, Equation (30)), showing that $X_{M_n^*, n}^{Eq*}$ attains the asymptotic
+   constant $(M_n^*)^{1/2} \mathcal{C}_{eq}$ whenever $\sigma \not\equiv 0$ on $[0, T]$.
 
 ## Main declarations
 
@@ -47,10 +47,10 @@ axioms:
 ## Source correspondence
 
 * `main.tex` (`arXiv:2303.13171v1`, lines 491–538):
-  * `\label{euler_eq_scheme}`: `equidistantMesh`, `equidistantEulerMethod`.
-  * `\label{eq:equiv_optimal_1}`: `equiv_optimal_1`.
-  * `\label{eq:equiv_optimal_2}`: `equiv_optimal_2`.
-  * `\label{eq:eq_limit_final}`: `eq_limit_final`, `equidistantEulerMethod_asympEq`.
+  * Eq. (25): `equidistantMesh`, `equidistantEulerMethod`.
+  * Eq. (27): `equiv_optimal_1`.
+  * Eq. (28): `equiv_optimal_2`.
+  * Eq. (29)–(30): `eq_limit_final`, `equidistantEulerMethod_asympEq`.
 
 ## Formalization Notes
 
@@ -182,7 +182,7 @@ theorem isEquidistant_equidistantEulerMethod {Ω : Type*} {mΩ : MeasurableSpace
   rw [AdmissibleMethod.isEquidistant_iff]
   exact ⟨0, fun n _ j _ ↦ by simp [equidistantEulerMethod]⟩
 
-/-- Equation `(23)` (`\label{eq:equiv_optimal_1}`, `main.tex:511-513`): reverse triangle inequality
+/-- Equation `(27)` (`main.tex:511-513`): reverse triangle inequality
 comparing `‖X - X^{Eq*}‖₂` with `‖X̃^{E, eq} - X^{Eq*}‖₂`. -/
 theorem equiv_optimal_1 {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {ℱ : Filtration ℝ≥0 mΩ} {W : ℕ → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
@@ -217,7 +217,7 @@ theorem equiv_optimal_1 {Ω : Type*} {mΩ : MeasurableSpace Ω}
   exact mul_le_mul_of_nonneg_left (abs_l2ProcessNorm_sub_sub_le hσ.pos_T.le hX hE hI)
     (Real.sqrt_nonneg _)
 
-/-- Equation `(24)` (`\label{eq:equiv_optimal_2}`, `main.tex:515-520`): quantitative $O(n^{-1/2} +
+/-- Equation `(28)` (`main.tex:515-520`): quantitative $O(n^{-1/2} +
 n^{1/2} \delta(M_n^*))$ bound on the scaled norm discrepancy. -/
 theorem equiv_optimal_2 {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {ℱ : Filtration ℝ≥0 mΩ} {W : ℕ → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
@@ -255,7 +255,7 @@ theorem equiv_optimal_2 {Ω : Type*} {mΩ : MeasurableSpace Ω}
   rw [hmesh] at h2
   exact h1.trans (halg_id ▸ h2)
 
-/-- Equation `(25)` (`\label{eq:eq_limit_final}`, `main.tex:526-532`): exact asymptotic limit
+/-- Equation `(29)` (`main.tex:526-532`): exact asymptotic limit
 $\lim_{n \to \infty} n^{1/2} \|X - X_{M_n^*, n}^{Eq*}\|_2 = \mathcal{C}_{eq}$. -/
 theorem eq_limit_final {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {ℱ : Filtration ℝ≥0 mΩ} {W : ℕ → ℝ≥0 → Ω → ℝ} {P : Measure Ω}

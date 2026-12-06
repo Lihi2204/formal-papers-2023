@@ -17,7 +17,7 @@ public import Papers.arxiv_2308_02825.Defs
 
 Formalizes the exact level-cardinality formulas, exact burning numbers, and Burning Number
 Conjecture corollaries for perfect binary trees and complete binary trees from Sections 3 and 4
-(`\label{sec:Perfect Binary Tree}`, `\label{sec:Complete Binary Tree}`) of Sandip Das, Sk Samim
+(`main.tex:248-311`) of Sandip Das, Sk Samim
 Islam, Ritam M Mitra, and Sanchita Paul, *Burning a binary tree and its generalization*
 (`arXiv:2308.02825v1`), under standard Lean axioms.
 
@@ -29,15 +29,15 @@ Islam, Ritam M Mitra, and Sanchita Paul, *Burning a binary tree and its generali
 - `Papers.«arxiv-2308.02825».card_eq_two_pow_height_add_one_sub_one_of_isPerfectBinaryTree`: a
   perfect binary tree of height `h` has `2 ^ (h + 1) - 1` vertices.
 - `Papers.«arxiv-2308.02825».burningNumber_eq_height_add_one_of_isPerfectBinaryTree` (Theorem 1,
-  `\label{perfect}`): a perfect binary tree of height `h` has burning number `h + 1`.
+  `main.tex:156-158, 252-270`): a perfect binary tree of height `h` has burning number `h + 1`.
 - `Papers.«arxiv-2308.02825».isWellBurnable_of_isPerfectBinaryTree`: the Burning Number Conjecture
   holds for every perfect binary tree.
 - `Papers.«arxiv-2308.02825».burningNumber_eq_height_add_one_of_needsOneLeafToBePerfect` (Theorem 2,
-  `\label{pft}`): a binary tree of height `h` missing exactly `1` leaf to be perfect has burning
-  number `h + 1`, order `2 ^ (h + 1) - 2`, and satisfies the Burning Number Conjecture.
+  `main.tex:167-169, 281-288`): a binary tree of height `h` missing exactly `1` leaf to be perfect
+  has burning number `h + 1`, order `2 ^ (h + 1) - 2`, and satisfies the Burning Number Conjecture.
 - `Papers.«arxiv-2308.02825».burningNumber_eq_height_of_isCompleteBinaryTreeMissingTwoLeaves`
-  (Theorem 3, `\label{cbtt}`): a complete binary tree of height `h` missing at least `2` leaves at
-  its last level has burning number `h` and order at least `2 ^ h`.
+  (Theorem 3, `main.tex:172-174, 290-297`): a complete binary tree of height `h` missing at least
+  `2` leaves at its last level has burning number `h` and order at least `2 ^ h`.
 - `Papers.«arxiv-2308.02825».isWellBurnable_of_isCompleteBinaryTree`: the Burning Number Conjecture
   holds for every complete binary tree.
 - Concrete non-vacuity witnesses for Theorems 1, 2, and 3 on `pathGraph 3`, `pathGraph 2`, and
@@ -211,7 +211,7 @@ theorem card_eq_two_pow_height_add_one_sub_one_of_isPerfectBinaryTree [Fintype V
     exact card_levelFinset_of_isPerfectBinaryTree hT hperf (by omega)
   rw [Finset.sum_congr rfl hterm, sum_two_pow_range]
 
-/-! ### 2. Perfect Binary Trees (Theorem 1, `\label{perfect}`) -/
+/-! ### 2. Perfect Binary Trees (Theorem 1, `main.tex:156-158, 252-270`) -/
 
 private lemma card_burnedFinset_inter_levelFinset_le [Fintype V] [DecidableEq V] (hT : T.IsTree)
     {o : V} (hbin : IsBinaryTree hT o) (m : ℕ) (x : Fin m → V) (d : ℕ) :
@@ -232,7 +232,7 @@ private lemma card_burnedFinset_inter_levelFinset_le [Fintype V] [DecidableEq V]
       _ = 2 ^ (b + 1) - 1 := by
           simpa [Nat.add_sub_cancel] using sum_two_pow_fin (b + 1)
 
-/-- **Theorem 1 (`\label{perfect}`, `main.tex:156-158, 252-270`)**: If `(T, o)` is a perfect binary
+/-- **Theorem 1 (`main.tex:156-158, 252-270`)**: If `(T, o)` is a perfect binary
 tree of height `h`, then its burning number is `b(T) = h + 1`. -/
 theorem burningNumber_eq_height_add_one_of_isPerfectBinaryTree [Fintype V] (hT : T.IsTree) {o : V}
     (hperf : IsPerfectBinaryTree hT o) :
@@ -262,7 +262,7 @@ theorem isWellBurnable_of_isPerfectBinaryTree [Fintype V] (hT : T.IsTree) {o : V
   simp only [Nat.add_sub_cancel]
   omega
 
-/-! ### 3. Complete Binary Trees Missing One Leaf (Theorem 2, `\label{pft}`) -/
+/-! ### 3. Complete Binary Trees Missing One Leaf (Theorem 2, `main.tex:167-169, 281-288`) -/
 
 /-- A binary tree of height `h` needing exactly `1` more leaf to be perfect has order
 `2 ^ (h + 1) - 2` (`main.tex:311`). -/
@@ -284,7 +284,7 @@ theorem card_eq_two_pow_height_add_one_sub_two_of_needsOneLeafToBePerfect [Finty
   have hpow : 2 ^ (hT.height o + 1) = 2 ^ hT.height o + 2 ^ hT.height o := by ring
   omega
 
-/-- **Theorem 2 (`\label{pft}`, `main.tex:167-169, 281-288`)**: If `(T, o)` is a binary tree of
+/-- **Theorem 2 (`main.tex:167-169, 281-288`)**: If `(T, o)` is a binary tree of
 height `h` needing exactly `1` more leaf to be perfect, then `b(T) = h + 1`. -/
 theorem burningNumber_eq_height_add_one_of_needsOneLeafToBePerfect [Fintype V] (hT : T.IsTree)
     {o : V} (hpft : NeedsOneLeafToBePerfect hT o) :
@@ -381,7 +381,7 @@ theorem isWellBurnable_of_needsOneLeafToBePerfect [Fintype V] (hT : T.IsTree) {o
   simp only [Nat.add_sub_cancel]
   omega
 
-/-! ### 4. Complete Binary Trees Missing at Least Two Leaves (Theorem 3, `\label{cbtt}`) -/
+/-! ### 4. Complete Binary Trees Missing at Least Two Leaves (Theorem 3, `main.tex:172-174`) -/
 
 /-- Any complete binary tree missing at least `2` leaves at its last level has height `≥ 2`. -/
 theorem two_le_height_of_isCompleteBinaryTreeMissingTwoLeaves [Finite V] (hT : T.IsTree) {o : V}
@@ -406,12 +406,13 @@ theorem two_pow_height_le_card_of_isCompleteBinaryTreeMissingTwoLeaves [Fintype 
     {o : V} (hcbt : IsCompleteBinaryTreeMissingTwoLeaves hT o) :
     2 ^ hT.height o ≤ Fintype.card V := by
   have hh : 2 ≤ hT.height o := two_le_height_of_isCompleteBinaryTreeMissingTwoLeaves hT hcbt
-  rw [isCompleteBinaryTreeMissingTwoLeaves_iff, isCompleteBinaryTree_iff] at hcbt
+  rw [isCompleteBinaryTreeMissingTwoLeaves_iff] at hcbt
   rw [card_univ_eq_sum_levelFinset hT o, Finset.sum_range_succ]
   have hterm : ∀ d ∈ Finset.range (hT.height o), (levelFinset T o d).card = 2 ^ d := by
     intro d hd
     rw [Finset.mem_range] at hd
-    exact card_levelFinset_eq_two_pow hT fun v hv ↦ hcbt.1.2.1 v (by omega)
+    exact card_levelFinset_eq_two_pow hT fun v hv ↦
+      hcbt.1.ncard_children_eq_two_of_dist_add_one_lt (by omega)
   rw [Finset.sum_congr rfl hterm, sum_two_pow_range]
   obtain ⟨v, hv⟩ := hT.exists_vertexLength_eq_height o
   have hv_mem : v ∈ levelFinset T o (hT.height o) := by
@@ -454,8 +455,12 @@ private lemma exists_leaf_at_pred_height_of_isCompleteBinaryTreeMissingTwoLeaves
     ∃ u ∈ levelFinset T o (hT.height o - 1), hT.IsLeaf o u := by
   classical
   have hh : 2 ≤ hT.height o := two_le_height_of_isCompleteBinaryTreeMissingTwoLeaves hT hcbt
-  rw [isCompleteBinaryTreeMissingTwoLeaves_iff, isCompleteBinaryTree_iff] at hcbt
-  rcases hcbt with ⟨⟨hbin, hfull, hone⟩, hlast⟩
+  rw [isCompleteBinaryTreeMissingTwoLeaves_iff] at hcbt
+  have hbin := hcbt.1.isBinaryTree
+  have hfull : ∀ v : V, T.dist o v + 1 < hT.height o → (hT.children o v).ncard = 2 :=
+    fun v hv ↦ hcbt.1.ncard_children_eq_two_of_dist_add_one_lt hv
+  have hone := hcbt.1.ncard_one_child_le_one
+  have hlast := hcbt.2
   set h := hT.height o
   set b := h - 1
   have hhb : b + 1 = h := by omega
@@ -516,7 +521,7 @@ private lemma exists_leaf_at_pred_height_of_isCompleteBinaryTreeMissingTwoLeaves
     rw [Finset.sum_congr rfl h2, Finset.sum_const, smul_eq_mul, hprev, ← hhb, pow_succ]
   omega
 
-/-- **Theorem 3 (`\label{cbtt}`, `main.tex:172-174, 290-297`)**: If `(T, o)` is a complete binary
+/-- **Theorem 3 (`main.tex:172-174, 290-297`)**: If `(T, o)` is a complete binary
 tree of height `h` missing at least `2` leaves at its last level, then `b(T) = h`. -/
 theorem burningNumber_eq_height_of_isCompleteBinaryTreeMissingTwoLeaves [Fintype V] (hT : T.IsTree)
     {o : V} (hcbt : IsCompleteBinaryTreeMissingTwoLeaves hT o) :
@@ -525,8 +530,9 @@ theorem burningNumber_eq_height_of_isCompleteBinaryTreeMissingTwoLeaves [Fintype
   have : Nonempty V := ⟨o⟩
   have hh : 2 ≤ hT.height o := two_le_height_of_isCompleteBinaryTreeMissingTwoLeaves hT hcbt
   have hcbt' := (isCompleteBinaryTreeMissingTwoLeaves_iff hT).mp hcbt
-  have hcbt1 := (isCompleteBinaryTree_iff hT).mp hcbt'.1
-  rcases hcbt1 with ⟨hbin, hfull, _⟩
+  have hbin := hcbt'.1.isBinaryTree
+  have hfull : ∀ v : V, T.dist o v + 1 < hT.height o → (hT.children o v).ncard = 2 :=
+    fun v hv ↦ hcbt'.1.ncard_children_eq_two_of_dist_add_one_lt hv
   set h := hT.height o
   apply le_antisymm
   · obtain ⟨uLeaf, huLeaf_mem, huLeaf⟩ :=
@@ -665,8 +671,9 @@ theorem isWellBurnable_of_isCompleteBinaryTree [Fintype V] (hT : T.IsTree) {o : 
     (hcbt : IsCompleteBinaryTree hT o) :
     T.IsWellBurnable := by
   classical
-  have hcbt' := (isCompleteBinaryTree_iff hT).mp hcbt
-  rcases hcbt' with ⟨hbin, hfull, _⟩
+  have hbin := hcbt.isBinaryTree
+  have hfull : ∀ v : V, T.dist o v + 1 < hT.height o → (hT.children o v).ncard = 2 :=
+    fun v hv ↦ hcbt.ncard_children_eq_two_of_dist_add_one_lt hv
   by_cases h0 : hT.height o = 0
   · have hperf : IsPerfectBinaryTree hT o := by
       rw [isPerfectBinaryTree_iff, isFullBinaryTree_iff_ncard]
@@ -829,17 +836,6 @@ theorem witness_needsOneLeafToBePerfect_pathGraph_two :
   exact ⟨hpft, hht, by
     rw [burningNumber_eq_height_add_one_of_needsOneLeafToBePerfect _ hpft, hht]⟩
 
-private lemma children_pathGraph_four_one (v : Fin 4) :
-    (isTree_pathGraph_add_one 3).children (1 : Fin 4) v =
-      if v = 1 then ({0, 2} : Set (Fin 4))
-      else if v = 2 then ({3} : Set (Fin 4))
-      else ∅ := by
-  ext w
-  rw [(isTree_pathGraph_add_one 3).mem_children_iff,
-    (isTree_pathGraph_add_one 3).isChild_iff_adj_and_dist_eq, pathGraph_adj, dist_pathGraph,
-    dist_pathGraph]
-  fin_cases v <;> fin_cases w <;> simp
-
 /-- Concrete non-vacuity witness for Theorem 3: `pathGraph 4` rooted at `1` is a complete binary
 tree of height `2` missing `3 ≥ 2` leaves at its last level, with burning number `2`. -/
 theorem witness_isCompleteBinaryTreeMissingTwoLeaves_pathGraph_four :
@@ -856,35 +852,14 @@ theorem witness_isCompleteBinaryTreeMissingTwoLeaves_pathGraph_four :
       rw [vertexLength_def, dist_pathGraph] at hle
       exact hle
   have hcbt : IsCompleteBinaryTreeMissingTwoLeaves (isTree_pathGraph_add_one 3) (1 : Fin 4) := by
-    rw [isCompleteBinaryTreeMissingTwoLeaves_iff, isCompleteBinaryTree_iff, isBinaryTree_iff_ncard]
-    refine ⟨⟨fun v ↦ ?_, fun v hv ↦ ?_, ?_⟩, ?_⟩
-    · rw [children_pathGraph_four_one v]
-      fin_cases v
-      · simp
-      · change ({(0 : Fin 4), 2} : Set (Fin 4)).ncard ≤ 2
-        rw [Set.ncard_pair (by decide)]
-      · simp
-      · simp
-    · rw [hht, dist_pathGraph] at hv
-      have hv1 : v = 1 := by
-        fin_cases v <;> simp_all
-      subst hv1
-      rw [children_pathGraph_four_one]
-      change ({(0 : Fin 4), 2} : Set (Fin 4)).ncard = 2
-      rw [Set.ncard_pair (by decide)]
-    · have hset :
-          {v : Fin 4 |
-            (pathGraph 4).dist 1 v + 1 = (isTree_pathGraph_add_one 3).height 1 ∧
-              ((isTree_pathGraph_add_one 3).children 1 v).ncard = 1} = {2} := by
-        ext v
-        rw [Set.mem_ofPred_eq, Set.mem_singleton_iff, hht, dist_pathGraph,
-          children_pathGraph_four_one v]
-        fin_cases v
-        · simp
-        · simp [Set.ncard_pair (by decide : (0 : Fin 4) ≠ 2)]
-        · simp
-        · simp
-      rw [hset, Set.ncard_singleton]
+    rw [isCompleteBinaryTreeMissingTwoLeaves_iff, isCompleteBinaryTree_iff]
+    refine ⟨⟨4, by decide, ?_⟩, ?_⟩
+    · refine ⟨⟨![2, 0, 1, 3], ![1, 2, 0, 3], ?_, ?_⟩, rfl, ?_⟩
+      · intro x; fin_cases x <;> rfl
+      · intro x; fin_cases x <;> rfl
+      · intro u v
+        rw [pathGraph_adj, completeBinaryHeapGraph_adj]
+        fin_cases u <;> fin_cases v <;> decide
     · rw [hht]
       have hset : levelSet (pathGraph 4) (1 : Fin 4) 2 = {3} := by
         ext w

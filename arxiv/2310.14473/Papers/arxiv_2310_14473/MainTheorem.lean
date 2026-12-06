@@ -47,8 +47,8 @@ two-period American options under martingale optimal transport model uncertainty
 
 ## Source correspondence
 
-* Section 1 (`arXiv:2310.14473v2`, Theorem 1.1 `\label{main}` and Jensen remark at line 541) and
-  Section 3 (`\label{proofs}`, Proof of Theorem 1.1, `\eqref{dualineq}`–`\eqref{c1c2equal}`):
+* Section 1 (`arXiv:2310.14473v2`, Theorem 1.1 at `main.tex:538` and Jensen remark at
+  `main.tex:541`) and Section 3 (Proof of Theorem 1.1, Eqs. (3.15)–(3.22), `main.tex:734–793`):
   `Papers.arxiv_2310_14473.americanOptimizer_mutuallySingular_of_isIrreducibleConvexOrder`,
   `Papers.arxiv_2310_14473.americanOptimizer_mutuallySingular`,
   `Papers.arxiv_2310_14473.americanOptimizer_unique_of_coupling`,
@@ -379,7 +379,7 @@ private lemma dirac_of_ae_eq {m : Measure ℝ} [IsProbabilityMeasure m] {y₀ : 
 
 /-! ### Theorem 1.1 (Irreducible case) -/
 
-/-- **Theorem 1.1 (`\label{main}`, irreducible case)**: under `[A]`, `IsIrreducibleConvexOrder μ ν`,
+/-- **Theorem 1.1 (`main.tex:538`, irreducible case)**: under `[A]`, `IsIrreducibleConvexOrder μ ν`,
 `\nu \ll \mathrm{Leb}`, strict convexity of `y \mapsto c_2(x, y)` and `c_1(x) \neq c_2(x, x)` for
 `\mu`-a.e. `x`, and `P_c = \overline{P}_c`, every American primal optimizer `(\pi, \mu_1)`
 satisfies `\mu_1 \perp \mu - \mu_1`. -/
@@ -573,7 +573,7 @@ theorem americanOptimizer_mutuallySingular_of_isIrreducibleConvexOrder
 
 /-! ### Component-wise reduction and Theorem 1.1 (General case) -/
 
-/-- **Theorem 1.1 (`\label{main}`, purity)**: under `[A]`, `ConvexOrder μ ν`,
+/-- **Theorem 1.1 (`main.tex:538`, purity)**: under `[A]`, `ConvexOrder μ ν`,
 `\nu \ll \mathrm{Leb}`, strict convexity of `y \mapsto c_2(x, y)` and `c_1(x) \neq c_2(x, x)`
 for `\mu`-a.e. `x`, and `P_c = \overline{P}_c`, every American primal optimizer `(\pi, \mu_1)`
 satisfies `\mu_1 \perp \mu - \mu_1`. -/
@@ -1036,7 +1036,7 @@ theorem americanOptimizer_mutuallySingular
 
 /-! ### Uniqueness of optimal exercise given an optimal coupling (Theorem 1.1) -/
 
-/-- **Theorem 1.1 (`\label{main}`, conditional uniqueness)**: under the hypotheses of
+/-- **Theorem 1.1 (`main.tex:538`, conditional uniqueness)**: under the hypotheses of
 `americanOptimizer_mutuallySingular`, if both `(\pi, \mu_1)` and `(\pi, \mu_1')` are American
 primal optimizers with the same martingale coupling `\pi`, then `\mu_1 = \mu_1'`. -/
 theorem americanOptimizer_unique_of_coupling
@@ -1184,9 +1184,10 @@ theorem americanOptimizer_unique_of_coupling
 
 /-! ### Section 1 Jensen remark: continuation dominates early exercise when `c_1(x) ≤ c_2(x, x)` -/
 
-/-- **Section 1 Jensen remark (`arXiv:2310.14473v2`, line 541)**: if `y \mapsto c_2(x, y)` is convex
-and `c_1(x) \le c_2(x, x)` for `\mu`-a.e. `x`, then for any `\pi \in \mathcal{M}(\mu, \nu)` and
-`\mu_1 \le \mu`, pure continuation (`\mu_1 = 0`) achieves at least the payoff of `(\pi, \mu_1)`. -/
+/-- **Section 1 Jensen remark (`arXiv:2310.14473v2`, `main.tex:541`)**: if `y \mapsto c_2(x, y)`
+is convex and `c_1(x) \le c_2(x, x)` for `\mu`-a.e. `x`, then for any
+`\pi \in \mathcal{M}(\mu, \nu)` and `\mu_1 \le \mu`, pure continuation (`\mu_1 = 0`) achieves at
+least the payoff of `(\pi, \mu_1)`. -/
 theorem americanPrimalPayoff_le_zero_of_le_convex
     {c₁ : ℝ → ℝ} {c₂ : ℝ × ℝ → ℝ} {μ ν : Measure ℝ}
     (hc₁ : Continuous c₁) (hc₂ : Continuous c₂)

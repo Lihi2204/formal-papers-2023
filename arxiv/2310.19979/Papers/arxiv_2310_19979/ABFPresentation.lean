@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anthony Christiana, Huizheng Guo, Jozef H.
    Przytycki, "Using Fibonacci Numbers and Chebyshev Polynomials to Express Fox Coloring Groups
-   and Alexander-Burau-Fox Modules of Diagrams of Wheel Graphs", arXiv:2310.19979,
+   and Alexander-Burau-Fox Modules of Diagrams of Wheel Graphs", arXiv:2310.19979v2,
    https://arxiv.org/abs/2310.19979. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ Constructs the explicit `ℤ[T;T⁻¹]`-linear isomorphism `reducedAbfWheelEquiv
 `abfMatrix (T 1) (T (-1)) n` (Section 3, line 654).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -55,7 +55,8 @@ def wheelAbfZ (n : ℕ) (k : Fin n) : ABFModule (wheelDiagram n) :=
     (.inl (crossingSlotEquiv _ (⟨2 * k.1 + 1, by rw [length_wheelBraidWord]; omega⟩, 0)))
 
 theorem wheelAbfY_zero_eq_base {n : ℕ} (hn : 1 ≤ n) :
-    wheelAbfY n ⟨0, hn⟩ = (wheelDiagram n).alexanderGenerator (wheelBaseGen hn) :=
+    wheelAbfY n ⟨0, hn⟩ = (wheelDiagram n).alexanderGenerator (wheelBaseGen hn) := by
+  rw [wheelAbfY, wheelBaseGen_def]
   rfl
 
 theorem wheelDiagram_alexanderWeight_even_zero {n k : ℕ} (hk : k < n) :

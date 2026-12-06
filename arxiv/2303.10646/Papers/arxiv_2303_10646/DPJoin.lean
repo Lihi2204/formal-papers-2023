@@ -346,28 +346,28 @@ section JoinDP
 variable {V : Type*} [DecidableEq V]
 
 /-- Transport an `EMDData K₁` along a bag equality `h : K₁ = K₂`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def castEMDData {K₁ K₂ : Finset V} (h : K₁ = K₂) (I : EMDData K₁) : EMDData K₂ where
-  S_I := I.S_I
-  D_int := I.D_int.image (castVec h)
-  D_ext := I.D_ext.image (castVec h)
-  D_pair := I.D_pair.image fun pq ↦ (castVec h pq.1, castVec h pq.2)
+  sI := I.sI
+  dInt := I.dInt.image (castVec h)
+  dExt := I.dExt.image (castVec h)
+  dPair := I.dPair.image fun pq ↦ (castVec h pq.1, castVec h pq.2)
 
 /-- Coerce a `Fin 5` distance vector to `Fin 4` by clamping at `3` (exact when `min ≤ 2` on a
 clique). -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def fin5ToFin4 {K : Finset V} (p : K → Fin 5) : K → Fin 4 :=
   fun u ↦ ⟨min (p u).1 3, by omega⟩
 
 /-- Exact computable set of `Fin 4` distance vectors of vertices in `t.subtreeVerts` at distance
 `≤ 2` from `t.bag` (`D_≤2(X_i)`). -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def insideDist2 (t : NiceCliqueTree V) : Finset (t.bag → Fin 4) :=
   ((insideDist3 t).filter fun p ↦ vecMin (toNat5 p) ≤ 2).image fin5ToFin4
 
 /-- Exact computable set of `Fin 4` distance vectors of vertices strictly outside `t.bag` in
 `t.subtreeVerts \ t.bag` at distance `1` or `2` from `t.bag`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def insideDist2Strict (t : NiceCliqueTree V) : Finset (t.bag → Fin 4) :=
   (insideDist2 t).filter fun p ↦ 1 ≤ vecMin (toNat4 p)
 
@@ -430,25 +430,26 @@ theorem mem_insideDist2Strict_iff {G : SimpleGraph V} (hG : G.Connected) {t : Ni
 decidable compatibility of child instances `(I₁, I₂)` at `(l, r)` with parent instance `I` at
 `NiceCliqueTree.join l r` (where `hbag : l.bag = r.bag`).
 Condition `(J5)` is restricted to `insideDist2Strict` (vertices strictly outside `X_i`). -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def JoinCompat (l r : NiceCliqueTree V) (hbag : l.bag = r.bag)
     (I : EMDData l.bag) (I₁ : EMDData l.bag) (I₂ : EMDData r.bag) : Prop :=
   let I₂' := castEMDData hbag.symm I₂
-  I₁.S_I = I.S_I ∧ I₂'.S_I = I.S_I ∧
-  I₁.D_ext ⊆ I.D_ext ∪ I₂'.D_int ∧
-  I₂'.D_ext ⊆ I.D_ext ∪ I₁.D_int ∧
-  I.D_int ⊆ I₁.D_int ∪ I₂'.D_int ∧
-  (∀ pq ∈ I.D_pair,
-    (pq.1 ∉ insideDist2 l ∨ pq ∈ I₁.D_pair ∨
-      SetResolvesVec I₂'.D_int (toNat4 pq.1) (toNat5 pq.2)) ∧
-    (castVec hbag pq.1 ∉ insideDist2 r ∨ pq ∈ I₂'.D_pair ∨
-      SetResolvesVec I₁.D_int (toNat4 pq.1) (toNat5 pq.2))) ∧
+  I₁.sI = I.sI ∧ I₂'.sI = I.sI ∧
+  I₁.dExt ⊆ I.dExt ∪ I₂'.dInt ∧
+  I₂'.dExt ⊆ I.dExt ∪ I₁.dInt ∧
+  I.dInt ⊆ I₁.dInt ∪ I₂'.dInt ∧
+  (∀ pq ∈ I.dPair,
+    (pq.1 ∉ insideDist2 l ∨ pq ∈ I₁.dPair ∨
+      SetResolvesVec I₂'.dInt (toNat4 pq.1) (toNat5 pq.2)) ∧
+    (castVec hbag pq.1 ∉ insideDist2 r ∨ pq ∈ I₂'.dPair ∨
+      SetResolvesVec I₁.dInt (toNat4 pq.1) (toNat5 pq.2))) ∧
   (∀ p₁ ∈ insideDist2Strict l, ∀ p₂ ∈ insideDist2Strict r,
-    (p₁, fin4ToFin5 (castVec hbag.symm p₂)) ∈ I₁.D_pair ∨
-    (castVec hbag.symm p₂, fin4ToFin5 p₁) ∈ I₂'.D_pair ∨
-    SetResolvesVec I.D_ext (toNat4 p₁) (toNat4 (castVec hbag.symm p₂)))
+    (p₁, fin4ToFin5 (castVec hbag.symm p₂)) ∈ I₁.dPair ∨
+    (castVec hbag.symm p₂, fin4ToFin5 p₁) ∈ I₂'.dPair ∨
+    SetResolvesVec I.dExt (toNat4 p₁) (toNat4 (castVec hbag.symm p₂)))
 
-instance decidable_joinCompat (l r : NiceCliqueTree V) (hbag : l.bag = r.bag)
+@[nolint defsWithUnderscore]
+instance instDecidableJoinCompat (l r : NiceCliqueTree V) (hbag : l.bag = r.bag)
     (I : EMDData l.bag) (I₁ : EMDData l.bag) (I₂ : EMDData r.bag) :
     Decidable (JoinCompat l r hbag I I₁ I₂) := by
   dsimp only [JoinCompat]
@@ -457,9 +458,9 @@ instance decidable_joinCompat (l r : NiceCliqueTree V) (hbag : l.bag = r.bag)
       (@instDecidableAnd _ _ inferInstance (@instDecidableAnd _ _ inferInstance ?_)))))
   let _ : ∀ p₁ ∈ insideDist2Strict l,
       Decidable (∀ p₂ ∈ insideDist2Strict r,
-        (p₁, fin4ToFin5 (castVec hbag.symm p₂)) ∈ I₁.D_pair ∨
-        (castVec hbag.symm p₂, fin4ToFin5 p₁) ∈ (castEMDData hbag.symm I₂).D_pair ∨
-        SetResolvesVec I.D_ext (toNat4 p₁) (toNat4 (castVec hbag.symm p₂))) :=
+        (p₁, fin4ToFin5 (castVec hbag.symm p₂)) ∈ I₁.dPair ∨
+        (castVec hbag.symm p₂, fin4ToFin5 p₁) ∈ (castEMDData hbag.symm I₂).dPair ∨
+        SetResolvesVec I.dExt (toNat4 p₁) (toNat4 (castVec hbag.symm p₂))) :=
     fun _ _ ↦ Finset.decidableDforallFinset
   exact Finset.decidableDforallFinset
 
@@ -481,7 +482,7 @@ private lemma resolvesVec_castVec {K₁ K₂ : Finset V} (h : K₁ = K₂)
 
 /-- **Lemma `calcul_pair_ineq1`, solution part (`arXiv:2303.10646`, `main.tex:463-486`)**:
 if `(I₁, I₂)` is join-compatible with `I`, `S₁` solves `I₁`, and `S₂` solves `I₂`, then
-`S₁ ∪ S₂` solves `I` and `(S₁ ∪ S₂).card + I.S_I.card = S₁.card + S₂.card`. -/
+`S₁ ∪ S₂` solves `I` and `(S₁ ∪ S₂).card + I.sI.card = S₁.card + S₂.card`. -/
 theorem isEMDSolution_join_of_compat {G : SimpleGraph V} (hG : G.Connected)
     {l r : NiceCliqueTree V} (hSpec : SubtreeSpec G (.join l r))
     {I : EMDData (NiceCliqueTree.join l r).bag} (hI : IsValidEMDInstance G (.join l r) I)
@@ -489,7 +490,7 @@ theorem isEMDSolution_join_of_compat {G : SimpleGraph V} (hG : G.Connected)
     (hcompat : JoinCompat l r hSpec.1.1 I I₁ I₂)
     {S₁ S₂ : Finset V} (hS₁ : IsEMDSolution G l I₁ S₁) (hS₂ : IsEMDSolution G r I₂ S₂) :
     IsEMDSolution G (.join l r) I (S₁ ∪ S₂) ∧
-      (S₁ ∪ S₂).card + I.S_I.card = S₁.card + S₂.card := by
+      (S₁ ∪ S₂).card + I.sI.card = S₁.card + S₂.card := by
   have hbag : l.bag = r.bag := hSpec.1.1
   have hdisj : Disjoint (l.subtreeVerts \ l.bag) r.subtreeVerts := hSpec.1.2.1
   have hSpec_l := hSpec.join_left
@@ -499,13 +500,13 @@ theorem isEMDSolution_join_of_compat {G : SimpleGraph V} (hG : G.Connected)
   have hKcl : G.IsClique (l.bag : Set V) := hSpec.1.bag_isClique
   obtain ⟨hSI₁, hSI₂, hDext₁, hDext₂, hDint, hJ4, hJ5⟩ := hcompat
   let I₂' := castEMDData hbag.symm I₂
-  -- Helper: traces in `I₂'.D_int` come from `S₂`, and traces in `I₁.D_int` come from `S₁`.
-  have htrace₂ : ∀ u ∈ I₂'.D_int, ∃ s ∈ S₂, traceVec G l.bag s = u := by
+  -- Helper: traces in `I₂'.dInt` come from `S₂`, and traces in `I₁.dInt` come from `S₁`.
+  have htrace₂ : ∀ u ∈ I₂'.dInt, ∃ s ∈ S₂, traceVec G l.bag s = u := by
     intro u hu
     rcases Finset.mem_image.mp hu with ⟨u', hu', rfl⟩
     obtain ⟨s, hs, htr⟩ := hS₂.2.2.1 u' hu'
     exact ⟨s, hs, by rw [← htr, traceVec_castVec]⟩
-  have hpair₂ : ∀ pq ∈ I₂'.D_pair, ∀ x ∈ r.subtreeVerts, distVec G l.bag x = toNat4 pq.1 →
+  have hpair₂ : ∀ pq ∈ I₂'.dPair, ∀ x ∈ r.subtreeVerts, distVec G l.bag x = toNat4 pq.1 →
       ∀ y ∉ r.subtreeVerts, distVec G l.bag y = toNat5 pq.2 → SetResolves G (S₂ : Set V) x y := by
     intro pq hpq x hx hxp y hy hyq
     rcases Finset.mem_image.mp hpq with ⟨pq', hpq', hEq⟩
@@ -522,8 +523,8 @@ theorem isEMDSolution_join_of_compat {G : SimpleGraph V} (hG : G.Connected)
       SetResolves G ((S₁ ∪ S₂ : Finset V) : Set V) x y :=
     fun ⟨s, hs, hne⟩ ↦
       ⟨s, Finset.mem_coe.mpr (Finset.mem_union_right _ (Finset.mem_coe.mp hs)), hne⟩
-  -- (S4) and intersection `S₁ ∩ S₂ = I.S_I`.
-  have hinter_S₁S₂ : S₁ ∩ S₂ = I.S_I := by
+  -- (S4) and intersection `S₁ ∩ S₂ = I.sI`.
+  have hinter_S₁S₂ : S₁ ∩ S₂ = I.sI := by
     ext v
     simp only [Finset.mem_inter]
     constructor
@@ -539,17 +540,17 @@ theorem isEMDSolution_join_of_compat {G : SimpleGraph V} (hG : G.Connected)
       have hv₁ : v ∈ S₁ ∩ l.bag := by rw [hS₁.2.2.2.2, hSI₁]; exact hv
       have hv₂ : v ∈ S₂ ∩ r.bag := by rw [hS₂.2.2.2.2]; exact hSI₂.symm ▸ hv
       exact ⟨(Finset.mem_inter.mp hv₁).1, (Finset.mem_inter.mp hv₂).1⟩
-  have hS4 : (S₁ ∪ S₂) ∩ (NiceCliqueTree.join l r).bag = I.S_I := by
-    change (S₁ ∪ S₂) ∩ l.bag = I.S_I
+  have hS4 : (S₁ ∪ S₂) ∩ (NiceCliqueTree.join l r).bag = I.sI := by
+    change (S₁ ∪ S₂) ∩ l.bag = I.sI
     rw [Finset.union_inter_distrib_right, hS₁.2.2.2.2, hSI₁]
-    have h2 : S₂ ∩ l.bag = I.S_I := by rw [hbag, hS₂.2.2.2.2]; exact hSI₂
+    have h2 : S₂ ∩ l.bag = I.sI := by rw [hbag, hS₂.2.2.2.2]; exact hSI₂
     rw [h2, Finset.union_idempotent]
-  have hcard_eq : (S₁ ∪ S₂).card + I.S_I.card = S₁.card + S₂.card := by
+  have hcard_eq : (S₁ ∪ S₂).card + I.sI.card = S₁.card + S₂.card := by
     rw [← hinter_S₁S₂]; exact Finset.card_union_add_card_inter S₁ S₂
-  -- Helper: pairs inside `l.subtreeVerts` are resolved by `S₁ ∪ S₂` or `I.D_ext`.
+  -- Helper: pairs inside `l.subtreeVerts` are resolved by `S₁ ∪ S₂` or `I.dExt`.
   have hres_left : ∀ x ∈ l.subtreeVerts, ∀ y ∈ l.subtreeVerts, x ≠ y →
       SetResolves G ((S₁ ∪ S₂ : Finset V) : Set V) x y ∨
-        SetResolvesVec I.D_ext (distVec G l.bag x) (distVec G l.bag y) := by
+        SetResolvesVec I.dExt (distVec G l.bag x) (distVec G l.bag y) := by
     intro x hx y hy hne
     rcases hS₁.2.1 x hx y hy hne with hres | ⟨u, hu_ext, hu_res⟩
     · exact Or.inl (hres_mono₁ hres)
@@ -566,11 +567,11 @@ theorem isEMDSolution_join_of_compat {G : SimpleGraph V} (hG : G.Connected)
         exact Or.inl ⟨s, Finset.mem_coe.mpr (Finset.mem_union_right _ hs₂), hs_res⟩
   have hres_right : ∀ x ∈ r.subtreeVerts, ∀ y ∈ r.subtreeVerts, x ≠ y →
       SetResolves G ((S₁ ∪ S₂ : Finset V) : Set V) x y ∨
-        SetResolvesVec I.D_ext (distVec G l.bag x) (distVec G l.bag y) := by
+        SetResolvesVec I.dExt (distVec G l.bag x) (distVec G l.bag y) := by
     intro x hx y hy hne
     rcases hS₂.2.1 x hx y hy hne with hres | ⟨u, hu_ext, hu_res⟩
     · exact Or.inl (hres_mono₂ hres)
-    · have hu'_mem : castVec hbag.symm u ∈ I₂'.D_ext := Finset.mem_image_of_mem _ hu_ext
+    · have hu'_mem : castVec hbag.symm u ∈ I₂'.dExt := Finset.mem_image_of_mem _ hu_ext
       have hu'_res : ResolvesVec (castVec hbag.symm u)
           (distVec G l.bag x) (distVec G l.bag y) := by
         have h := (resolvesVec_castVec hbag.symm u
@@ -588,12 +589,12 @@ theorem isEMDSolution_join_of_compat {G : SimpleGraph V} (hG : G.Connected)
   -- Helper: pairs `(x, y) ∈ l.subtreeVerts × r.subtreeVerts` with `x ≠ y`.
   have hres_cross : ∀ x ∈ l.subtreeVerts, ∀ y ∈ r.subtreeVerts, x ≠ y →
       SetResolves G ((S₁ ∪ S₂ : Finset V) : Set V) x y ∨
-        SetResolvesVec I.D_ext (distVec G l.bag x) (distVec G l.bag y) := by
+        SetResolvesVec I.dExt (distVec G l.bag x) (distVec G l.bag y) := by
     -- First handle all pairs with `u ≠ v`, `d(x, K) ≤ 2`, and `d(y, K) ≤ 2`.
     have hbase : ∀ u v, u ∈ l.subtreeVerts → v ∈ r.subtreeVerts → u ≠ v →
         distToSet G u (l.bag : Set V) ≤ 2 → distToSet G v (l.bag : Set V) ≤ 2 →
         SetResolves G ((S₁ ∪ S₂ : Finset V) : Set V) u v ∨
-          SetResolvesVec I.D_ext (distVec G l.bag u) (distVec G l.bag v) := by
+          SetResolvesVec I.dExt (distVec G l.bag u) (distVec G l.bag v) := by
       intro u v hu hv huv hdu2 hdv2
       by_cases huK : u ∈ l.bag
       · have hu_r : u ∈ r.subtreeVerts := r.bag_subset_subtreeVerts (hbag ▸ huK)
@@ -654,7 +655,7 @@ theorem isEMDSolution_join_of_compat {G : SimpleGraph V} (hG : G.Connected)
         exact Finset.union_subset (hS₁.1.trans Finset.subset_union_left)
           (hS₂.1.trans Finset.subset_union_right)
       exact resolve_dec_join hG hSpec hS_sub
-        (R := fun u v ↦ SetResolvesVec I.D_ext (distVec G l.bag u) (distVec G l.bag v))
+        (R := fun u v ↦ SetResolvesVec I.dExt (distVec G l.bag u) (distVec G l.bag v))
         (fun a b a' b' hsh ⟨u, hu_ext, hu_res⟩ ↦
           ⟨u, hu_ext, resolvesVec_shift_add_one hl_ne u
             (fun w ↦ (hsh w.1 (Finset.mem_coe.mpr w.2)).1)
@@ -729,7 +730,7 @@ theorem emdDim_join_le {G : SimpleGraph V} (hG : G.Connected)
       ⨅ (I₁ : EMDData l.bag) (I₂ : EMDData r.bag)
         (_ : IsValidEMDInstance G l I₁ ∧ IsValidEMDInstance G r I₂ ∧
           JoinCompat l r hSpec.1.1 I I₁ I₂),
-        (emdDim G l I₁ + emdDim G r I₂ - (I.S_I.card : ℕ∞)) := by
+        (emdDim G l I₁ + emdDim G r I₂ - (I.sI.card : ℕ∞)) := by
   refine le_iInf₂ fun I₁ I₂ ↦ le_iInf fun ⟨_, _, hcompat⟩ ↦ ?_
   by_cases h1 : emdDim G l I₁ = ⊤
   · simp [h1]
@@ -739,16 +740,16 @@ theorem emdDim_join_le {G : SimpleGraph V} (hG : G.Connected)
       obtain ⟨S₂, hS₂, hcard₂⟩ := exists_isEMDSolution_card_eq_emdDim h2
       obtain ⟨hsol, hcard⟩ := isEMDSolution_join_of_compat hG hSpec hI hcompat hS₁ hS₂
       rw [← hcard₁, ← hcard₂]
-      have hle : (S₁ ∪ S₂).card ≤ S₁.card + S₂.card - I.S_I.card := by omega
+      have hle : (S₁ ∪ S₂).card ≤ S₁.card + S₂.card - I.sI.card := by omega
       calc emdDim G (.join l r) I ≤ ((S₁ ∪ S₂).card : ℕ∞) := emdDim_le_of_isEMDSolution hsol
-        _ ≤ ((S₁.card + S₂.card - I.S_I.card : ℕ) : ℕ∞) := Nat.cast_le.mpr hle
-        _ = (S₁.card : ℕ∞) + (S₂.card : ℕ∞) - (I.S_I.card : ℕ∞) := by
+        _ ≤ ((S₁.card + S₂.card - I.sI.card : ℕ) : ℕ∞) := Nat.cast_le.mpr hle
+        _ = (S₁.card : ℕ∞) + (S₂.card : ℕ∞) - (I.sI.card : ℕ∞) := by
           rw [← Nat.cast_add, ENat.natCast_sub]
 
 /-- **Lemma `calcul_pair_ineq2`, construction part (`arXiv:2303.10646`, `main.tex:487-532`)**:
 any solution `S` of a valid instance `I` at `NiceCliqueTree.join l r` splits into solutions
 `S₁ = S ∩ l.subtreeVerts` and `S₂ = S ∩ r.subtreeVerts` of valid join-compatible instances
-`(I₁, I₂)` with `S₁.card + S₂.card = S.card + I.S_I.card`. -/
+`(I₁, I₂)` with `S₁.card + S₂.card = S.card + I.sI.card`. -/
 theorem exists_joinCompat_of_isEMDSolution {G : SimpleGraph V} (hG : G.Connected)
     {l r : NiceCliqueTree V} (hSpec : SubtreeSpec G (.join l r))
     {I : EMDData (NiceCliqueTree.join l r).bag} (hI : IsValidEMDInstance G (.join l r) I)
@@ -758,7 +759,7 @@ theorem exists_joinCompat_of_isEMDSolution {G : SimpleGraph V} (hG : G.Connected
       JoinCompat l r hSpec.1.1 I I₁ I₂ ∧
       IsEMDSolution G l I₁ (S ∩ l.subtreeVerts) ∧
       IsEMDSolution G r I₂ (S ∩ r.subtreeVerts) ∧
-      (S ∩ l.subtreeVerts).card + (S ∩ r.subtreeVerts).card = S.card + I.S_I.card := by
+      (S ∩ l.subtreeVerts).card + (S ∩ r.subtreeVerts).card = S.card + I.sI.card := by
   classical
   have hbag : l.bag = r.bag := hSpec.1.1
   have hdisj : Disjoint (l.subtreeVerts \ l.bag) r.subtreeVerts := hSpec.1.2.1
@@ -788,9 +789,9 @@ theorem exists_joinCompat_of_isEMDSolution {G : SimpleGraph V} (hG : G.Connected
       (∀ x ∈ r.subtreeVerts, distVec G r.bag x = toNat4 pq.1 →
         ∀ y ∉ r.subtreeVerts, distVec G r.bag y = toNat5 pq.2 → SetResolves G (S₂ : Set V) x y)
   let I₁ : EMDData l.bag :=
-    ⟨I.S_I, traceSet G l.bag S₁, I.D_ext ∪ traceSet G l.bag S₂, D_pair₁⟩
+    ⟨I.sI, traceSet G l.bag S₁, I.dExt ∪ traceSet G l.bag S₂, D_pair₁⟩
   let I₂ : EMDData r.bag :=
-    ⟨I.S_I, traceSet G r.bag S₂, (I.D_ext.image (castVec hbag)) ∪ traceSet G r.bag S₁, D_pair₂⟩
+    ⟨I.sI, traceSet G r.bag S₂, (I.dExt.image (castVec hbag)) ∪ traceSet G r.bag S₁, D_pair₂⟩
   -- Basic set identities on `S₁`, `S₂`.
   have hS_eq : S₁ ∪ S₂ = S := by
     ext v
@@ -803,7 +804,7 @@ theorem exists_joinCompat_of_isEMDSolution {G : SimpleGraph V} (hG : G.Connected
       rcases hmem with hl | hr
       · exact Or.inl ⟨hv, hl⟩
       · exact Or.inr ⟨hv, hr⟩
-  have hS_inter : S₁ ∩ S₂ = I.S_I := by
+  have hS_inter : S₁ ∩ S₂ = I.sI := by
     ext v
     simp only [S₁, S₂, Finset.mem_inter]
     constructor
@@ -818,7 +819,7 @@ theorem exists_joinCompat_of_isEMDSolution {G : SimpleGraph V} (hG : G.Connected
       obtain ⟨hvS, hv_bag⟩ := Finset.mem_inter.mp hv_in
       exact ⟨⟨hvS, l.bag_subset_subtreeVerts hv_bag⟩,
         ⟨hvS, r.bag_subset_subtreeVerts (hbag ▸ hv_bag)⟩⟩
-  have hcard_eq : S₁.card + S₂.card = S.card + I.S_I.card := by
+  have hcard_eq : S₁.card + S₂.card = S.card + I.sI.card := by
     rw [← hS_eq, ← hS_inter]; exact (Finset.card_union_add_card_inter S₁ S₂).symm
   -- Validity of `I₁` and `I₂`.
   have hval₁ : IsValidEMDInstance G l I₁ := by
@@ -838,7 +839,7 @@ theorem exists_joinCompat_of_isEMDSolution {G : SimpleGraph V} (hG : G.Connected
       have hf := (Finset.mem_filter.mp hpq).2
       exact ⟨hf.1, hf.2.1⟩
   have hval₂ : IsValidEMDInstance G r I₂ := by
-    have hI1_r : I.S_I ⊆ r.bag := by rw [← hbag]; exact hI.1
+    have hI1_r : I.sI ⊆ r.bag := by rw [← hbag]; exact hI.1
     refine ⟨hI1_r, ?_, ?_, ?_, ?_⟩
     · intro u hu
       rcases Finset.mem_image.mp hu with ⟨s, -, rfl⟩
@@ -913,8 +914,8 @@ theorem exists_joinCompat_of_isEMDSolution {G : SimpleGraph V} (hG : G.Connected
       simp only [S₂, Finset.mem_inter]
       rw [← hS.2.2.2.2, NiceCliqueTree.bag_join, hbag, Finset.mem_inter]
       exact ⟨fun ⟨⟨h1, _⟩, h3⟩ ↦ ⟨h1, h3⟩, fun ⟨h1, h3⟩ ↦ ⟨⟨h1, r.bag_subset_subtreeVerts h3⟩, h3⟩⟩
-  -- Helper: `(castEMDData hbag.symm I₂).D_int = traceSet G l.bag S₂`.
-  have hcast_Dint : (castEMDData hbag.symm I₂).D_int = traceSet G l.bag S₂ := by
+  -- Helper: `(castEMDData hbag.symm I₂).dInt = traceSet G l.bag S₂`.
+  have hcast_Dint : (castEMDData hbag.symm I₂).dInt = traceSet G l.bag S₂ := by
     ext u
     simp only [castEMDData, I₂, traceSet_eq_image, Finset.mem_image]
     constructor
@@ -1034,7 +1035,7 @@ theorem exists_joinCompat_of_isEMDSolution {G : SimpleGraph V} (hG : G.Connected
     · -- (J5)
       intro p₁ hp₁ p₂ hp₂
       let p₂' : l.bag → Fin 4 := castVec hbag.symm p₂
-      by_cases hext : SetResolvesVec I.D_ext (toNat4 p₁) (toNat4 p₂')
+      by_cases hext : SetResolvesVec I.dExt (toNat4 p₁) (toNat4 p₂')
       · exact Or.inr (Or.inr hext)
       · obtain ⟨x₀, hx₀, hdx₀, hx₀p⟩ := (mem_insideDist2Strict_iff hG hSpec_l p₁).mp hp₁
         obtain ⟨y₀, hy₀, hdy₀, hy₀p⟩ := (mem_insideDist2Strict_iff hG hSpec_r p₂).mp hp₂
@@ -1138,7 +1139,7 @@ theorem emdDim_join_ge {G : SimpleGraph V} (hG : G.Connected)
     ⨅ (I₁ : EMDData l.bag) (I₂ : EMDData r.bag)
       (_ : IsValidEMDInstance G l I₁ ∧ IsValidEMDInstance G r I₂ ∧
         JoinCompat l r hSpec.1.1 I I₁ I₂),
-      (emdDim G l I₁ + emdDim G r I₂ - (I.S_I.card : ℕ∞)) ≤ emdDim G (.join l r) I := by
+      (emdDim G l I₁ + emdDim G r I₂ - (I.sI.card : ℕ∞)) ≤ emdDim G (.join l r) I := by
   by_cases htop : emdDim G (.join l r) I = ⊤
   · rw [htop]; exact le_top
   · obtain ⟨S, hS, hcard⟩ := exists_isEMDSolution_card_eq_emdDim htop
@@ -1152,8 +1153,8 @@ theorem emdDim_join_ge {G : SimpleGraph V} (hG : G.Connected)
       add_le_add hle₁ hle₂
     rw [← Nat.cast_add, hcard_eq, Nat.cast_add] at hsum
     rw [← hcard]
-    calc emdDim G l I₁ + emdDim G r I₂ - (I.S_I.card : ℕ∞)
-        ≤ ((S.card : ℕ∞) + (I.S_I.card : ℕ∞)) - (I.S_I.card : ℕ∞) := tsub_le_tsub_right hsum _
+    calc emdDim G l I₁ + emdDim G r I₂ - (I.sI.card : ℕ∞)
+        ≤ ((S.card : ℕ∞) + (I.sI.card : ℕ∞)) - (I.sI.card : ℕ∞) := tsub_le_tsub_right hsum _
       _ = (S.card : ℕ∞) := by rw [← Nat.cast_add, ← ENat.natCast_sub, Nat.add_sub_cancel]
 
 /-- **Lemma `node_pair_main` (`arXiv:2303.10646`, `main.tex:457-460`)**: exact join-node
@@ -1165,7 +1166,7 @@ theorem emdDim_join_eq {G : SimpleGraph V} (hG : G.Connected)
       ⨅ (I₁ : EMDData l.bag) (I₂ : EMDData r.bag)
         (_ : IsValidEMDInstance G l I₁ ∧ IsValidEMDInstance G r I₂ ∧
           JoinCompat l r hSpec.1.1 I I₁ I₂),
-        (emdDim G l I₁ + emdDim G r I₂ - (I.S_I.card : ℕ∞)) :=
+        (emdDim G l I₁ + emdDim G r I₂ - (I.sI.card : ℕ∞)) :=
   le_antisymm (emdDim_join_le hG hSpec hI) (emdDim_join_ge hG hSpec hI)
 
 end JoinDP

@@ -55,7 +55,8 @@ Every item below is accompanied by a public counterexample theorem under standar
   $\varphi_0(r) < \frac{2}{p} \sum_{k=1}^\infty \varphi_k(r)$, matching Corollary 2.1 via
   `Papers.arxiv_2308_13188.generalized_bohr_ineq_A_sharp`) and
   `Papers.arxiv_2308_13188.generalized_bohr_deriv_sufficient` (which formalizes the valid
-  sufficiency direction of Theorem 2.1's smooth derivative criterion).
+  sufficiency direction of Theorem 2.1's smooth derivative criterion; the reverse implication does
+  not hold at higher-order tangency points where $\varphi'_0(R) = \frac{2}{p} S'(R)$).
 
 ---
 
@@ -274,8 +275,7 @@ rational equations, and their Bohr inequalities and sharpness properties are for
 | `Papers.arxiv_2308_13188.BohrRogosinski` | Extremal Möbius automorphisms `Complex.bohrExtremal` and Schwarz–Pick bound `Complex.IsUnitDiscSelfMap.norm_apply_le` (from `PaperLib`), Bohr–Rogosinski radii $R_N, R'_N$ (Theorem 3.1), Lemma 3.1, refined Bohr–Rogosinski inequalities (Theorem 3.2), individual refined radii $r_{a_0}, r'_{a_0}$ (Theorem 3.3) | 507–552 |
 | `Papers.arxiv_2308_13188.AnalyticBohr` | Classical Bohr $1/3$ theorem, generalized weighted Bohr inequalities Theorem 2.1 and Corollary 2.1 over $p \in (0, 2]$, Remark 2.1, Section 2.1(I)(i)–(iv) refined and lacunary Bohr applications with sharpness | 249–389, 443–491 |
 | `Papers.arxiv_2308_13188.ImprovedBohr` | Section 2.1(II)(i)(a)–(b), (ii), and (iii)(a)–(b) improved area-weighted and squared-term Bohr inequalities and sharpness of constants and radii | 390–442 |
-| `Papers.arxiv_2308_13188.HarmonicBounds` | Carathéodory reductions, sharp harmonic coefficient bound $|a_n| + |b_n| \le 2(1 - \beta)$ ($n \ge 2$), two-sided growth bounds (3.8), Koebe disc coverage $B(0, \beta) \subseteq f(\mathbb{D})$ and $d(f(0), \partial f(\mathbb{D})) \ge \beta$ | 570–585, 762–770 |
+| `Papers.arxiv_2308_13188.HarmonicBounds` | Carathéodory reductions, sharp harmonic coefficient bound $|a_n| + |b_n| \le 2(1 - \beta)$ ($n \ge 2$), two-sided growth bounds Eq. (3.11), Koebe disc coverage $B(0, \beta) \subseteq f(\mathbb{D})$ and $d(f(0), \partial f(\mathbb{D})) \ge \beta$ | 570–585, 762–770 |
 | `Papers.arxiv_2308_13188.HarmonicBohr` | Extremal mapping `extremalHarmonicH`, $d(f_\beta(0), \partial f_\beta(\mathbb{D})) = \beta$ on $[1/3, 1)$, uniform Koebe improvement $d(f(0), \partial f(\mathbb{D})) \ge \rho(\beta) > \beta$ on $[0, 1/3)$, Allu–Halder's theorem (Theorem 3.4), generalized harmonic Bohr–Rogosinski theorem (Theorem 3.5) and Corollaries 3.1–3.3 with sharpness and non-sharpness coverage | 574–648, 735–785 |
 | `Papers.arxiv_2308_13188.HarmonicSeriesBohr` | Basis-sequence harmonic Bohr theorem (Theorem 3.6), Remark 3.1, exact power-series identities for $\sum_{n=2}^\infty (n+1)r^n$ and $\sum_{n=2}^\infty n^\alpha r^n$ ($\alpha = 1, 2, 3$), Corollaries 3.4 and 3.5(i)–(iii) | 650–734, 786–805 |
 | `Papers.arxiv_2308_13188.HarmonicBohrSharpness` | Full sharpness/non-sharpness classification for Theorem 3.5 (inactive-$n = 1$ extension, sharpness on $[1/3, 1)$ or at $\beta = 1/2$, Koebe and $n = 1$ non-sharpness) and Corollaries 3.1–3.3, plus Koebe non-sharpness on $(0, 1/3)$ for Theorem 3.6 and Corollaries 3.4–3.5 | 596–715, 735–805 |
-| `Papers.arxiv_2308_13188` | Top-level barrel module re-exporting all submodules | — |

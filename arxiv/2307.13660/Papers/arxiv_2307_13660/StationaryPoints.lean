@@ -75,7 +75,8 @@ variable {X : Type*} {Y : Type*}
 /-- Predicate identifying the non-zero block columns `j : Y ⊕ X` available in row `h : X ⊕ Y`
 for matrices in the bi-mapping polytope $\mathcal{S}$: $(x, y)$ in the upper-left $X \times Y$
 block and $(y, x)$ in the lower-right $Y \times X$ block. -/
-@[expose] def ActiveCol {X Y : Type*} (h : X ⊕ Y) (j : Y ⊕ X) : Prop :=
+@[nolint defsWithUnderscore, expose]
+def ActiveCol {X Y : Type*} (h : X ⊕ Y) (j : Y ⊕ X) : Prop :=
   (∃ x, h = Sum.inl x ∧ ∃ y, j = Sum.inl y) ∨
     (∃ y, h = Sum.inr y ∧ ∃ x, j = Sum.inr x)
 
@@ -233,7 +234,8 @@ theorem subsingleton_linearMinimizers_of_strictRowMin [Fintype X] [Fintype Y]
 
 /-- Block distance matrix $\mathbf{V}(d_X) = \mathrm{diag}(d_X, \mathbf{Y})$ parameterized by an
 explicit pairwise distance matrix $d_X \in \mathbb{R}^{X \times X}$. -/
-@[expose] def blockVOfDist (dX : Matrix X X ℝ) (Y : Type*) [PseudoMetricSpace Y] :
+@[nolint defsWithUnderscore, expose]
+def blockVOfDist (dX : Matrix X X ℝ) (Y : Type*) [PseudoMetricSpace Y] :
     Matrix (X ⊕ Y) (X ⊕ Y) ℝ :=
   Matrix.fromBlocks dX 0 0 (distMatrix Y)
 
@@ -244,7 +246,8 @@ theorem blockVOfDist_def (dX : Matrix X X ℝ) (Y : Type*) [PseudoMetricSpace Y]
 
 /-- Block distance matrix $\mathbf{U}(d_X) = \mathrm{diag}(\mathbf{Y}, d_X)$ parameterized by an
 explicit pairwise distance matrix $d_X \in \mathbb{R}^{X \times X}$. -/
-@[expose] def blockUOfDist (dX : Matrix X X ℝ) (Y : Type*) [PseudoMetricSpace Y] :
+@[nolint defsWithUnderscore, expose]
+def blockUOfDist (dX : Matrix X X ℝ) (Y : Type*) [PseudoMetricSpace Y] :
     Matrix (Y ⊕ X) (Y ⊕ X) ℝ :=
   Matrix.fromBlocks (distMatrix Y) 0 0 dX
 
@@ -255,7 +258,8 @@ theorem blockUOfDist_def (dX : Matrix X X ℝ) (Y : Type*) [PseudoMetricSpace Y]
 
 /-- Off-diagonal block distance matrix $\mathbf{W}(d_X)$ parameterized by an explicit pairwise
 distance matrix $d_X \in \mathbb{R}^{X \times X}$. -/
-@[expose] def blockWOfDist (dX : Matrix X X ℝ) (Y : Type*) [PseudoMetricSpace Y] :
+@[nolint defsWithUnderscore, expose]
+def blockWOfDist (dX : Matrix X X ℝ) (Y : Type*) [PseudoMetricSpace Y] :
     Matrix (Y ⊕ X) (X ⊕ Y) ℝ :=
   Matrix.fromBlocks 0 (distMatrix Y) dX 0
 
@@ -266,7 +270,8 @@ theorem blockWOfDist_def (dX : Matrix X X ℝ) (Y : Type*) [PseudoMetricSpace Y]
 
 /-- Gradient $\nabla\sigma_c(\mathbf{S})$ evaluated with an arbitrary pairwise distance matrix
 $d_X \in \mathbb{R}^{X \times X}$ on $X$. -/
-@[expose] noncomputable def gradRelaxObjOfDist (dX : Matrix X X ℝ) (Y : Type*)
+@[nolint defsWithUnderscore, expose]
+noncomputable def gradRelaxObjOfDist (dX : Matrix X X ℝ) (Y : Type*)
     [Fintype X] [Fintype Y] [PseudoMetricSpace Y] (c : ℝ)
     (S : Matrix (X ⊕ Y) (Y ⊕ X) ℝ) : Matrix (X ⊕ Y) (Y ⊕ X) ℝ :=
   (2 : ℝ) •
@@ -296,7 +301,8 @@ theorem gradRelaxObjOfDist_distMatrix [Fintype X] [Fintype Y]
 
 /-- Symmetric hollow matrix reconstructed from upper-triangular entries indexed by
 $\{(x_1, x_2) \in X \times X : x_1 < x_2\}$. -/
-@[expose] def symmHollowOfUpper {X : Type*} [LinearOrder X]
+@[nolint defsWithUnderscore, expose]
+def symmHollowOfUpper {X : Type*} [LinearOrder X]
     (v : {p : X × X // p.1 < p.2} → ℝ) : Matrix X X ℝ :=
   Matrix.of fun x₁ x₂ ↦
     if h₁ : x₁ < x₂ then v ⟨(x₁, x₂), h₁⟩
@@ -350,7 +356,8 @@ to have a unique solution for almost every generic distance matrix $d_X$: for ev
 every pair of distinct active columns $k \neq l$, the gradient difference
 $\nabla\sigma_c(\mathbf{S})_{hk} - \nabla\sigma_c(\mathbf{S})_{hl}$ does not vanish identically
 across all symmetric hollow matrices $d_X$. -/
-@[expose] def NonDegenerateGradDiff (X Y : Type*) [Fintype X] [Fintype Y] [PseudoMetricSpace Y]
+@[nolint defsWithUnderscore, expose]
+def NonDegenerateGradDiff (X Y : Type*) [Fintype X] [Fintype Y] [PseudoMetricSpace Y]
     (c : ℝ) (S : Matrix (X ⊕ Y) (Y ⊕ X) ℝ) : Prop :=
   ∀ (h : X ⊕ Y) (k l : Y ⊕ X), ActiveCol h k → ActiveCol h l → k ≠ l →
     ∃ dX : Matrix X X ℝ, dXᵀ = dX ∧ (∀ x, dX x x = 0) ∧

@@ -684,6 +684,7 @@ theorem setLIntegral_sub_setAverage_closedBall_rpow_le_of_memBMO {n : ℕ}
 
 /-- Explicit `q`-th moment constant arising from Calderón–Zygmund decomposition combined with the
 sharp Grafakos John–Nirenberg inequality. -/
+@[nolint defsWithUnderscore]
 noncomputable def czBMOMomentConst (p q : ℝ) (n : ℕ) : ℝ :=
   q / (q - p) + (2 : ℝ) ^ ((n : ℝ) * q / p) +
     (2 : ℝ) ^ ((n : ℝ) * q) * Real.Gamma (q + 1) *

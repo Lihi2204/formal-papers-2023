@@ -35,8 +35,8 @@ i.i.d. sequences.
 
 ## Source correspondence
 
-Supports the realization-independent formulation of `\eqref{eq:ult_time}`, `\eqref{eq:fin_time}`,
-and `\eqref{syst:adjustment}` in `sn-article.tex`.
+Supports the realization-independent formulation of Eqs. `(2)`, `(3)`, and `(7)` in
+`sn-article.tex`.
 
 ## Formalization Notes
 

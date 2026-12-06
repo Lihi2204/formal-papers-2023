@@ -10,18 +10,21 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.Basic
+public import Mathlib.Probability.Density
 public import Papers.arxiv_2310_17039.TransformedDensity
 
-import PaperLib.Probability.Distributions.Scheffe
 import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 import Mathlib.Topology.Algebra.Polynomial
+import PaperLib.Probability.Distributions.Scheffe
+import Papers.arxiv_2310_17039.Preliminaries
 import TauCeti.Analysis.SpecialFunctions.Trigonometric.Chebyshev.Measure
 import TauCeti.Probability.Density
 
 /-!
 # Probability Law and Density of `T_k(X)`
 
-This module completes the proof of Lemma (`\label{lemma}`) from Section 3 and the Appendix
+This module completes the proof of Lemma 3.2 from Section 3 and the Appendix
 (Section 7) of Javier Chico Vázquez and Andrew J. Horning, *The limiting distribution of a random
 variable transformed by Chebyshev Polynomials* (`arXiv:2310.17039`), establishing that for any
 $k \ge 1$ and any random variable $X$ supported on $[-1, 1]$ with density $f_X$, the transformed
@@ -32,15 +35,14 @@ $$
 
 ## Main declarations
 
-- `Papers.«arxiv-2310.17039».hasLaw_chebyshevT_of_hasLaw_withDensity`: explicit probability law of
-  $T_k(X)$ for any $k \ge 1$ (`\label{lemma}`).
-- `Papers.«arxiv-2310.17039».hasPDF_chebyshevT_of_hasLaw_withDensity`: `HasPDF` witness for
-  $T_k(X)$ with respect to Lebesgue measure (`\label{lemma}`).
+- `Papers.arxiv_2310_17039.hasLaw_chebyshevT_of_hasLaw_withDensity`: explicit probability law of
+  $T_k(X)$ for any $k \ge 1$ (Lemma 3.2).
+- `Papers.arxiv_2310_17039.hasPDF_chebyshevT_of_hasLaw_withDensity`: `HasPDF` witness for
+  $T_k(X)$ with respect to Lebesgue measure (Lemma 3.2).
 
 ## Source correspondence
 
-- `main.tex`, Lemma (`\label{lemma}`, lines 101–120) and Section 7
-  Appendix (lines 306–333).
+- `main.tex`, Lemma 3.2 (lines 101–120) and Section 7 Appendix (lines 306–333).
 -/
 
 namespace Papers.arxiv_2310_17039
@@ -415,7 +417,7 @@ private lemma cos_le_iff_mem_half_period {m : ℕ} {ψ z : ℝ}
     rwa [Real.cos_arccos hz1 hz2] at this
 
 /-- Probability law of `T_k(X)` for `1 ≤ k` when `X` has density `f_X` on `[-1, 1]`
-(`\label{lemma}`). -/
+(Lemma 3.2). -/
 theorem hasLaw_chebyshevT_of_hasLaw_withDensity {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] {X : Ω → ℝ} {fX : ℝ → ℝ}
     (hf_meas : Measurable fX) (hf_nn : ∀ x, 0 ≤ fX x)
@@ -819,7 +821,7 @@ theorem hasLaw_chebyshevT_of_hasLaw_withDensity {Ω : Type*} [MeasurableSpace Ω
       rw [hzero2, add_zero]
 
 /-- `T_k(X)` admits a probability density with respect to Lebesgue measure for `1 ≤ k`,
-equal Lebesgue-a.e. to `chebyshevTransformedPDF fX k` (`\label{lemma}`). -/
+equal Lebesgue-a.e. to `chebyshevTransformedPDF fX k` (Lemma 3.2). -/
 theorem hasPDF_chebyshevT_of_hasLaw_withDensity {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] {X : Ω → ℝ} {fX : ℝ → ℝ}
     (hf_meas : Measurable fX) (hf_nn : ∀ x, 0 ≤ fX x)

@@ -34,25 +34,24 @@ asymptotic outage expressions from `Main.tex`
 ## Main declarations
 
 * `Papers.arxiv_2309_08441.fasGain`, `Papers.arxiv_2309_08441.fasSNR`: non-diversity FAS
-  channel gain and received SNR (`\eqref{eq1}`, `\eqref{eq2}`).
+  channel gain and received SNR (Eq. (1), Eq. (2)).
 * `Papers.arxiv_2309_08441.mgcBranchGain`, `Papers.arxiv_2309_08441.mgcFasGain`,
   `Papers.arxiv_2309_08441.mgcFasSNR`: $M$-order MGC-FAS branch gain, combined channel gain,
-  and received SNR (`\eqref{eq3}`, `\eqref{eq4}`).
+  and received SNR (Eq. (3), Eq. (4)).
 * `Papers.arxiv_2309_08441.spatialCorrelationSq`,
   `Papers.arxiv_2309_08441.spatialCorrelationSq_le_one`,
   `Papers.arxiv_2309_08441.spatialCorrelationSq_lt_one`: Clarke-type uniform spatial correlation
-  coefficient `μ²` (`\eqref{eq6}`) with bounds `0 ≤ μ² ≤ 1` and `μ² < 1` for `2 ≤ L` and `W ≠ 0`.
+  coefficient `μ²` (Eq. (6)) with bounds `0 ≤ μ² ≤ 1` and `μ² < 1` for `2 ≤ L` and `W ≠ 0`.
 * `Papers.arxiv_2309_08441.branchFASCDF`, `Papers.arxiv_2309_08441.nonDiversityFASOP`:
-  exact branch CDF (`\eqref{eq7}`/`\eqref{Apeq1}`) and non-diversity outage probability
-  (`\eqref{eq5}`).
+  exact branch CDF (Eq. (7)/Eq. (12)) and non-diversity outage probability (Eq. (5)).
 * `Papers.arxiv_2309_08441.a0Branch`, `Papers.arxiv_2309_08441.a0Branch_natCast`,
   `Papers.arxiv_2309_08441.alphaBranch`, `Papers.arxiv_2309_08441.betaBranch`,
   `Papers.arxiv_2309_08441.alphaMGC`, `Papers.arxiv_2309_08441.betaMGC`: two-stage
-  asymptotic-matching parameters (`\eqref{eq10a}`–`\eqref{eq10c}`).
+  asymptotic-matching parameters (Eqs. (10a)–(10c)).
 * `Papers.arxiv_2309_08441.mgcApproxCDF`, `Papers.arxiv_2309_08441.mgcApproxPDF`,
   `Papers.arxiv_2309_08441.mgcApproxOP`, `Papers.arxiv_2309_08441.mgcAsymptoticOP`,
-  `Papers.arxiv_2309_08441.mgcArrayGain`: closed-form approximate PDF/CDF/OP (`\eqref{eqs9}`,
-  `\eqref{Apeq4}`) and asymptotic OP / array gain (`\eqref{eqs11}`).
+  `Papers.arxiv_2309_08441.mgcArrayGain`: closed-form approximate PDF/CDF/OP (Eq. (9),
+  Eq. (15)) and asymptotic OP / array gain (Eq. (11)).
 * `Papers.arxiv_2309_08441.literalPaperBranchIntegral`,
   `Papers.arxiv_2309_08441.literalApeq5Coeff`: literal unsimplified expressions used in
   `README.md#formalization-notes` counterexamples.
@@ -60,19 +59,19 @@ asymptotic outage expressions from `Main.tex`
 ## Source correspondence
 
 * `Main.tex` (`arXiv:2309.08441v1`):
-  - `\eqref{eq1}`–`\eqref{eq4}`: `fasGain`, `fasSNR`, `mgcBranchGain`, `mgcFasGain`, `mgcFasSNR`.
-  - `\eqref{eq5}`–`\eqref{eq7}`: `nonDiversityFASOP`, `spatialCorrelationSq`, `branchFASCDF`,
+  - Eqs. (1)–(4): `fasGain`, `fasSNR`, `mgcBranchGain`, `mgcFasGain`, `mgcFasSNR`.
+  - Eqs. (5)–(7): `nonDiversityFASOP`, `spatialCorrelationSq`, `branchFASCDF`,
     `nonDiversityFASOP_eq_branchFASCDF`.
-  - `\eqref{eqs9}`–`\eqref{eqs11}`, `\eqref{Apeq4}`: `mgcApproxOP`, `alphaMGC`, `betaMGC`,
+  - Eqs. (9)–(11), Eq. (15): `mgcApproxOP`, `alphaMGC`, `betaMGC`,
     `alphaBranch`, `betaBranch`, `a0Branch`, `a0Branch_natCast`, `mgcApproxPDF`, `mgcApproxCDF`,
     `mgcAsymptoticOP`, `mgcArrayGain`.
 
 ## Formalization Notes
 
-* `\eqref{eq5}` and `\eqref{eq7}` in `Main.tex` print `(2^m * m) / (Γ(m) * Ω_1^{2m}) * r_1^{2m}`
-  instead of `(2 * m^m) / (Γ(m) * Ω_1^{2m}) * r_1^{2m - 1}` (corrected in `\eqref{Apeq1}`).
-* `\eqref{Apeq5}` retains uncancelled `Γ(α_j^{FAS})` factors in the numerator product, whereas
-  `\eqref{eq10a}` uses the correctly cancelled independent-branch formula.
+* Eq. (5) and Eq. (7) in `Main.tex` print `(2^m * m) / (Γ(m) * Ω_1^{2m}) * r_1^{2m}`
+  instead of `(2 * m^m) / (Γ(m) * Ω_1^{2m}) * r_1^{2m - 1}` (corrected in Eq. (12)).
+* Eq. (16) retains uncancelled `Γ(α_j^{FAS})` factors in the numerator product, whereas
+  Eq. (10a) uses the correctly cancelled independent-branch formula.
 -/
 
 public section
@@ -86,8 +85,9 @@ namespace Papers.arxiv_2309_08441
 
 /-! ### System and channel gains -/
 
-/-- Non-diversity FAS channel gain `g_FAS = max(|g_1|, ..., |g_L|)` (`\eqref{eq1}`), totalized to
+/-- Non-diversity FAS channel gain `g_FAS = max(|g_1|, ..., |g_L|)` (Eq. (1)), totalized to
 `0` when `L = 0`. -/
+@[nolint defsWithUnderscore]
 def fasGain {L : ℕ} (g : Fin L → ℝ) : ℝ :=
   if h : 0 < L then
     have : Nonempty (Fin L) := ⟨⟨0, h⟩⟩
@@ -139,7 +139,8 @@ theorem measurable_fasGain {L : ℕ} {Ω₀ : Type*} [MeasurableSpace Ω₀]
     rw [heq]
     exact measurable_const
 
-/-- Received SNR `γ = γ̄ * |g_FAS|` for a non-diversity FAS receiver (`\eqref{eq2}`). -/
+/-- Received SNR `γ = γ̄ * |g_FAS|` for a non-diversity FAS receiver (Eq. (2)). -/
+@[nolint defsWithUnderscore]
 def fasSNR (γBar gFAS : ℝ) : ℝ := γBar * |gFAS|
 
 /-- Definitional unfolding of `fasSNR`. -/
@@ -152,7 +153,8 @@ theorem fasSNR_of_nonneg (γBar : ℝ) {gFAS : ℝ} (hg : 0 ≤ gFAS) :
   rw [fasSNR_def, abs_of_nonneg hg]
 
 /-- Sub-FAS branch channel gain `g_j^FAS = max_k |g_{j,k}|` for branch `j : Fin M`
-(`\eqref{eq3}`). -/
+(Eq. (3)). -/
+@[nolint defsWithUnderscore]
 def mgcBranchGain {M K : ℕ} (g : Fin M → Fin K → ℝ) (j : Fin M) : ℝ := fasGain (g j)
 
 /-- Definitional unfolding of `mgcBranchGain`. -/
@@ -164,7 +166,8 @@ theorem mgcBranchGain_nonneg {M K : ℕ} (g : Fin M → Fin K → ℝ) (j : Fin 
     0 ≤ mgcBranchGain g j :=
   fasGain_nonneg (g j)
 
-/-- Combined MGC-FAS channel gain `g_FAS^MGC = ∑_{j=1}^M g_j^FAS` (`\eqref{eq3}`). -/
+/-- Combined MGC-FAS channel gain `g_FAS^MGC = ∑_{j=1}^M g_j^FAS` (Eq. (3)). -/
+@[nolint defsWithUnderscore]
 def mgcFasGain {M K : ℕ} (g : Fin M → Fin K → ℝ) : ℝ := ∑ j : Fin M, mgcBranchGain g j
 
 /-- Definitional unfolding of `mgcFasGain`. -/
@@ -181,7 +184,8 @@ theorem mgcFasGain_one {K : ℕ} (g : Fin 1 → Fin K → ℝ) :
     mgcFasGain g = fasGain (g 0) := by
   simp [mgcFasGain_def, mgcBranchGain_def]
 
-/-- Received SNR `γ^MGC = γ̄ * |g_FAS^MGC|` for an MGC-FAS receiver (`\eqref{eq4}`). -/
+/-- Received SNR `γ^MGC = γ̄ * |g_FAS^MGC|` for an MGC-FAS receiver (Eq. (4)). -/
+@[nolint defsWithUnderscore]
 def mgcFasSNR (γBar gMGC : ℝ) : ℝ := γBar * |gMGC|
 
 /-- Definitional unfolding of `mgcFasSNR`. -/
@@ -195,7 +199,8 @@ theorem mgcFasSNR_le_iff {γBar gMGC γTh : ℝ} (hγ : 0 < γBar) (hg : 0 ≤ g
 /-! ### Spatial correlation coefficient -/
 
 /-- Spatial correlation coefficient squared `μ²` for `L` ports over dimension `W λ`
-(`\eqref{eq6}`), totalized to `0` for `L ≤ 1`. -/
+(Eq. (6)), totalized to `0` for `L ≤ 1`. -/
+@[nolint defsWithUnderscore]
 def spatialCorrelationSq (L : ℕ) (W : ℝ) : ℝ :=
   if L ≤ 1 then 0
   else |2 / ((L : ℝ) * ((L : ℝ) - 1)) *
@@ -464,9 +469,10 @@ theorem spatialCorrelationSq_lt_one {L : ℕ} (hL : 2 ≤ L) {W : ℝ} (hW : W �
 
 /-! ### Exact branch CDF and non-diversity outage probability -/
 
-/-- Exact sub-FAS branch CDF `F_{g_j^{FAS}}(x)` (`\eqref{eq7}` with Nakagami-`m` envelope
-prefactor `2 * m^m / (Γ(m) * Ω_0^{2m}) * r^{2m - 1}` as in `\eqref{Apeq1}`, `K = L / M` ports,
+/-- Exact sub-FAS branch CDF `F_{g_j^{FAS}}(x)` (Eq. (7) with Nakagami-`m` envelope
+prefactor `2 * m^m / (Γ(m) * Ω_0^{2m}) * r^{2m - 1}` as in Eq. (12), `K = L / M` ports,
 port RMS powers `Ω k`, and squared correlations `μSq k`), clamped to `0` for `x ≤ 0` or `K = 0`. -/
+@[nolint defsWithUnderscore]
 def branchFASCDF (K : ℕ) (m : ℝ) (Ω μSq : Fin K → ℝ) (x : ℝ) : ℝ :=
   if hK : 0 < K then
     if x ≤ 0 then 0
@@ -505,8 +511,9 @@ theorem branchFASCDF_of_nonpos {K : ℕ} (m : ℝ) (Ω μSq : Fin K → ℝ) {x 
   rw [branchFASCDF_def]
   split_ifs <;> rfl
 
-/-- Exact non-diversity FAS outage probability `P_out(γ_th)` (`\eqref{eq5}` with the Nakagami-`m`
-envelope prefactor of `\eqref{Apeq1}`). -/
+/-- Exact non-diversity FAS outage probability `P_out(γ_th)` (Eq. (5) with the Nakagami-`m`
+envelope prefactor of Eq. (12)). -/
+@[nolint defsWithUnderscore]
 def nonDiversityFASOP (L : ℕ) (m : ℝ) (Ω μSq : Fin L → ℝ) (γBar γTh : ℝ) : ℝ :=
   if 0 < γBar then branchFASCDF L m Ω μSq (γTh / γBar) else 0
 
@@ -530,9 +537,10 @@ theorem nonDiversityFASOP_eq_branchFASCDF (L : ℕ) (m : ℝ) (Ω μSq : Fin L �
 
 /-! ### Two-stage asymptotic-matching parameters and closed-form OP expressions -/
 
-/-- Stage-1 branch asymptotic linear coefficient `a_{0,j}` (`\eqref{eq10c}` and `\eqref{Apeq2}`)
+/-- Stage-1 branch asymptotic linear coefficient `a_{0,j}` (Eq. (10c) and Eq. (13))
 for general real fading severity `0 < m` (writing `Γ(m + 1)` in place of `m!`, and agreeing with
 `m!` for positive integers via `a0Branch_natCast`). -/
+@[nolint defsWithUnderscore]
 def a0Branch (K : ℕ) (m : ℝ) (Ω μSq : Fin K → ℝ) : ℝ :=
   if hK : 0 < K then
     let i₀ : Fin K := ⟨0, hK⟩
@@ -552,7 +560,7 @@ theorem a0Branch_def (K : ℕ) (m : ℝ) (Ω μSq : Fin K → ℝ) :
       else 0 := by
   rfl
 
-/-- For integer fading severity `m : ℕ`, `a0Branch` matches `\eqref{eq10c}` verbatim with
+/-- For integer fading severity `m : ℕ`, `a0Branch` matches Eq. (10c) verbatim with
 `(m.factorial : ℝ) ^ (K - 1)`. -/
 theorem a0Branch_natCast {K : ℕ} (hK : 0 < K) (m : ℕ) (Ω μSq : Fin K → ℝ) :
     a0Branch K (m : ℝ) Ω μSq =
@@ -576,7 +584,8 @@ theorem a0Branch_pos {K : ℕ} (hK : 0 < K) {m : ℝ} (hm : 0 < m)
   exact div_pos hm (mul_pos (sq_pos_of_pos (hΩ k)) (sub_pos.mpr (hμ k)))
 
 /-- Stage-1 matched Gamma shape parameter `α_j^{FAS} = K * m_j` where `K = L / M`
-(`\eqref{eq10b}`). -/
+(Eq. (10b)). -/
+@[nolint defsWithUnderscore]
 def alphaBranch (K : ℕ) (m : ℝ) : ℝ := (K : ℝ) * m
 
 /-- Definitional unfolding of `alphaBranch`. -/
@@ -590,7 +599,8 @@ theorem alphaBranch_pos {K : ℕ} (hK : 0 < K) {m : ℝ} (hm : 0 < m) :
   exact mul_pos hK' hm
 
 /-- Stage-1 matched Gamma scale parameter
-`β_j^{FAS} = (1 / (Γ(α_j^{FAS}) * a_{0,j} * α_j^{FAS})) ^ (1 / α_j^{FAS})` (`\eqref{eq10b}`). -/
+`β_j^{FAS} = (1 / (Γ(α_j^{FAS}) * a_{0,j} * α_j^{FAS})) ^ (1 / α_j^{FAS})` (Eq. (10b)). -/
+@[nolint defsWithUnderscore]
 def betaBranch (K : ℕ) (m : ℝ) (Ω μSq : Fin K → ℝ) : ℝ :=
   let α := alphaBranch K m
   (1 / (Real.Gamma α * a0Branch K m Ω μSq * α)) ^ (1 / α)
@@ -613,7 +623,8 @@ theorem betaBranch_pos {K : ℕ} (hK : 0 < K) {m : ℝ} (hm : 0 < m)
     (div_pos one_pos (mul_pos (mul_pos (Real.Gamma_pos_of_pos hα) ha0) hα)) _
 
 /-- Stage-2 matched MGC-FAS Gamma shape parameter `α_{MGC} = K * ∑_{j=1}^M m_j` where `K = L / M`
-(`\eqref{eq10a}`). -/
+(Eq. (10a)). -/
+@[nolint defsWithUnderscore]
 def alphaMGC {M : ℕ} (K : ℕ) (m : Fin M → ℝ) : ℝ := (K : ℝ) * ∑ j : Fin M, m j
 
 /-- Definitional unfolding of `alphaMGC`. -/
@@ -633,7 +644,8 @@ theorem alphaMGC_pos {M K : ℕ} (hM : 0 < M) (hK : 0 < K) {m : Fin M → ℝ}
     ⟨⟨0, hM⟩, Finset.mem_univ _⟩
 
 /-- Stage-2 matched MGC-FAS Gamma scale parameter
-`β_{MGC} = (1 / ∏_j (1 / (β_j^{FAS})^{α_j^{FAS}})) ^ (1 / α_{MGC})` (`\eqref{eq10a}`). -/
+`β_{MGC} = (1 / ∏_j (1 / (β_j^{FAS})^{α_j^{FAS}})) ^ (1 / α_{MGC})` (Eq. (10a)). -/
+@[nolint defsWithUnderscore]
 def betaMGC {M : ℕ} (K : ℕ) (m : Fin M → ℝ) (Ω μSq : Fin M → Fin K → ℝ) : ℝ :=
   (1 / ∏ j : Fin M, (1 / (betaBranch K (m j) (Ω j) (μSq j)) ^ (alphaBranch K (m j)))) ^
     (1 / alphaMGC K m)
@@ -662,7 +674,8 @@ theorem betaMGC_pos {M K : ℕ} (hK : 0 < K) {m : Fin M → ℝ} (hm : ∀ j, 0 
   refine Real.rpow_pos_of_pos (Finset.prod_pos fun j _ ↦ ?_) _
   exact Real.rpow_pos_of_pos (betaBranch_pos hK (hm j) (hΩ j) (hμ j)) _
 
-/-- Stage-2 approximate MGC-FAS PDF `\widetilde{f}_{g_{FAS}^{MGC}}(x)` (`\eqref{Apeq4a}`). -/
+/-- Stage-2 approximate MGC-FAS PDF `\widetilde{f}_{g_{FAS}^{MGC}}(x)` (Eq. (15a)). -/
+@[nolint defsWithUnderscore]
 def mgcApproxPDF {M : ℕ} (K : ℕ) (m : Fin M → ℝ) (Ω μSq : Fin M → Fin K → ℝ) (x : ℝ) : ℝ :=
   if x ≤ 0 then 0
   else
@@ -681,7 +694,8 @@ theorem mgcApproxPDF_def {M : ℕ} (K : ℕ) (m : Fin M → ℝ) (Ω μSq : Fin 
   rfl
 
 /-- Stage-2 approximate MGC-FAS CDF `\widetilde{F}_{g_{FAS}^{MGC}}(x) = γ(α_{MGC}, x / β_{MGC}) /
-Γ(α_{MGC})` (`\eqref{Apeq4b}`). -/
+Γ(α_{MGC})` (Eq. (15b)). -/
+@[nolint defsWithUnderscore]
 def mgcApproxCDF {M : ℕ} (K : ℕ) (m : Fin M → ℝ) (Ω μSq : Fin M → Fin K → ℝ) (x : ℝ) : ℝ :=
   TauCeti.lowerIncompleteGamma (alphaMGC K m) (x / betaMGC K m Ω μSq) /
     Real.Gamma (alphaMGC K m)
@@ -695,7 +709,8 @@ theorem mgcApproxCDF_def {M : ℕ} (K : ℕ) (m : Fin M → ℝ) (Ω μSq : Fin 
 
 /-- Proposed closed-form MGC-FAS outage probability approximation
 `P_{out}^{MGC}(γ_{th}) ≈ γ(α_{MGC}, γ_{th} / (β_{MGC} * γ̄)) / Γ(α_{MGC})`
-(`Proposition 1`, `\eqref{eqs9}`). -/
+(`Proposition 1`, Eq. (9)). -/
+@[nolint defsWithUnderscore]
 def mgcApproxOP {M : ℕ} (K : ℕ) (m : Fin M → ℝ) (Ω μSq : Fin M → Fin K → ℝ)
     (γBar γTh : ℝ) : ℝ :=
   TauCeti.lowerIncompleteGamma (alphaMGC K m) (γTh / (betaMGC K m Ω μSq * γBar)) /
@@ -717,7 +732,8 @@ theorem mgcApproxOP_eq_mgcApproxCDF {M : ℕ} (K : ℕ) (m : Fin M → ℝ)
 
 /-- Proposed closed-form asymptotic MGC-FAS outage probability
 `P_{out}^{MGC,∞}(γ_{th}) = (γ_{th} / (β_{MGC} * γ̄))^{α_{MGC}} / (α_{MGC} * Γ(α_{MGC}))`
-(`Proposition 2`, `\eqref{eqs11}`). -/
+(`Proposition 2`, Eq. (11)). -/
+@[nolint defsWithUnderscore]
 def mgcAsymptoticOP {M : ℕ} (K : ℕ) (m : Fin M → ℝ) (Ω μSq : Fin M → Fin K → ℝ)
     (γBar γTh : ℝ) : ℝ :=
   let α := alphaMGC K m
@@ -733,7 +749,8 @@ theorem mgcAsymptoticOP_def {M : ℕ} (K : ℕ) (m : Fin M → ℝ) (Ω μSq : F
   rfl
 
 /-- Array gain parameter `G_c` in the high-SNR parameterization `OP^∞ = G_c * γ̄^{-G_d}`
-(`Main.tex:285`, `\eqref{eqs11}`). -/
+(`Main.tex:285`, Eq. (11)). -/
+@[nolint defsWithUnderscore]
 def mgcArrayGain {M : ℕ} (K : ℕ) (m : Fin M → ℝ) (Ω μSq : Fin M → Fin K → ℝ) (γTh : ℝ) : ℝ :=
   let α := alphaMGC K m
   let β := betaMGC K m Ω μSq
@@ -748,9 +765,10 @@ theorem mgcArrayGain_def {M : ℕ} (K : ℕ) (m : Fin M → ℝ) (Ω μSq : Fin 
 
 /-! ### Literal formula definitions for `README.md#formalization-notes` counterexamples -/
 
-/-- Literal printed prefactor/exponent integral from `\eqref{eq5}`/`\eqref{eq7}`
+/-- Literal printed prefactor/exponent integral from Eq. (5)/Eq. (7)
 (`Main.tex:225,238`) with `(2^m * m) / (Γ(m) * Ω_1^{2m}) * r_1^{2m}` instead of
 `(2 * m^m) / (Γ(m) * Ω_1^{2m}) * r_1^{2m - 1}`. -/
+@[nolint defsWithUnderscore]
 def literalPaperBranchIntegral (K : ℕ) (m : ℝ) (Ω μSq : Fin K → ℝ) (x : ℝ) : ℝ :=
   if hK : 0 < K then
     if x ≤ 0 then 0
@@ -782,10 +800,11 @@ theorem literalPaperBranchIntegral_def (K : ℕ) (m : ℝ) (Ω μSq : Fin K → 
       else 0 := by
   rfl
 
-/-- Literal printed linear coefficient `c_0` in `\eqref{Apeq5}` (`Main.tex:422`),
+/-- Literal printed linear coefficient `c_0` in Eq. (16) (`Main.tex:422`),
 `c_0 = (∏_j 1 / (Γ(α_j) * β_j^{α_j})) / Γ(∑_j α_j)`, which retains uncancelled `Γ(α_j)` factors in
 the product denominator relative to `\widetilde{c}_0^{-1} = 1 / (Γ(α_{MGC}) * β_{MGC}^{α_{MGC}})`
-in `\eqref{Apeq4a}` and `\eqref{eq10a}`. -/
+in Eq. (15a) and Eq. (10a). -/
+@[nolint defsWithUnderscore]
 def literalApeq5Coeff {M : ℕ} (α β : Fin M → ℝ) : ℝ :=
   (∏ j : Fin M, (1 / (Real.Gamma (α j) * (β j) ^ (α j)))) /
     Real.Gamma (∑ j : Fin M, α j)

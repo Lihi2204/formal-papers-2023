@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Salman Ashraf, "Boundedness of $p$-adic
-   Hardy-Hilbert type integral operator on Block spaces", arXiv:2303.11652,
+   Hardy-Hilbert type integral operator on Block spaces", arXiv:2303.11652 (v1),
    https://arxiv.org/abs/2303.11652. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 /-!
 # Minkowski's Integral Inequality on $p$-Adic Central Block Spaces
 
-This module formalizes Theorem 2.5 of `arXiv:2303.11652` under
+This module formalizes Theorem 2.4 of `arXiv:2303.11652v1` under
 standard Lean axioms, establishing Minkowski's integral inequality on both
 $\mathfrak{B}_{r,\alpha}(\mathbb{Q}_p)$ and $\mathfrak{B}_{r,\alpha}(\mathbb{Q}_p^*)$:
 
@@ -27,7 +27,7 @@ $\mathfrak{B}_{r,\alpha}(\mathbb{Q}_p)$ and $\mathfrak{B}_{r,\alpha}(\mathbb{Q}_
 * Banach-space Bochner integral norm bounds `norm_integral_centralBlockSpace_le` and
   `norm_integral_puncturedCentralBlockSpace_le`, together with a.e. pointwise identification
   `integral_centralBlockSpace_coeFn_ae` and `integral_puncturedCentralBlockSpace_coeFn_ae`;
-* scalar Theorem 2.5 (`minkowski_integral_centralBlock`, `\label{Min}` / `\label{kow}`) for
+* scalar Theorem 2.4 (`minkowski_integral_centralBlock`, Eq. (2.3)) for
   jointly measurable functions $F : \mathbb{Q}_p \times \mathbb{Q}_p \to \mathbb{C}$, together
   with the origin pointwise non-integrability witness `not_integrable_originSingular_product` when
   $\alpha > 1 - 1/r$.
@@ -46,17 +46,17 @@ $\mathfrak{B}_{r,\alpha}(\mathbb{Q}_p)$ and $\mathfrak{B}_{r,\alpha}(\mathbb{Q}_
   $\mathfrak{B}_{r,\alpha}(\mathbb{Q}_p)$ and $\mathfrak{B}_{r,\alpha}(\mathbb{Q}_p^*)$.
 * `Papers.arxiv_2303_11652.minkowski_integral_centralBlock`,
   `Papers.arxiv_2303_11652.not_integrable_originSingular_product`:
-  Theorem 2.5 and its origin pointwise caveat.
+  Theorem 2.4 and its origin pointwise caveat.
 
 ## Source correspondence
 
-* `main.tex` (Section 2.3, Theorem 2.5,
+* `main.tex` (Section 2.3, Theorem 2.4,
   lines 307--326): `minkowski_integral_centralBlock`, `norm_integral_centralBlockSpace_le`,
   `norm_integral_puncturedCentralBlockSpace_le`.
 
 ## Formalization Notes
 
-* Section 2.3, Theorem 2.5 (lines 307--316): when $\alpha > 1 - 1/r$, an element
+* Section 2.3, Theorem 2.4 (lines 307--316): when $\alpha > 1 - 1/r$, an element
   $f \in \mathfrak{B}_{r,\alpha}(\mathbb{Q}_p)$ can fail $L^1_{\mathrm{loc}}(\mathbb{Q}_p)$ near
   $0 \in \mathbb{Q}_p$ (`not_memLp_originSingularBlockSeries_centralBall_zero`), so for a product
   function $F(x, y)$ with $\|F(\cdot, y)\|_{\mathfrak{B}_{r,\alpha}} \in L^1(\mathbb{Q}_p)$, the
@@ -563,7 +563,7 @@ theorem integral_puncturedCentralBlockSpace_coeFn_ae {Ω : Type*} [MeasurableSpa
     exact norm_integral_puncturedCentralBlockSpace_le p μ Ψ
   exact ⟨hint_p, heq_p, hmem_p, hnorm_p⟩
 
-/-- **Theorem 2.5 (`\label{Min}`, Minkowski's integral inequality on
+/-- **Theorem 2.4 (Minkowski's integral inequality on
 $\mathfrak{B}_{r,\alpha}(\mathbb{Q}_p)$):** for $1 \le r < \infty$, $\alpha \ge 0$, and any
 jointly measurable function $F : \mathbb{Q}_p \times \mathbb{Q}_p \to \mathbb{C}$ with
 $y \mapsto \|F(\cdot, y)\|_{\mathfrak{B}_{r,\alpha}(\mathbb{Q}_p)} \in L^1(\mathbb{Q}_p)$, the
@@ -603,7 +603,7 @@ theorem minkowski_integral_centralBlock {F : ℚ_[p] → ℚ_[p] → ℂ}
     integral_centralBlockSpace_coeFn_ae p hΦ_int hF_meas hF_ae
   refine ⟨hint_x, hG_mem, hG_norm.trans_eq (integral_congr_ae hΦ_norm_ae)⟩
 
-/-- Origin pointwise caveat for Theorem 2.5: taking
+/-- Origin pointwise caveat for Theorem 2.4: taking
 $F(x, y) = \mathbf{1}_{B^0}(y) f_{\mathrm{sing}}(x)$ with $\alpha > 1 - 1/r$ gives
 $y \mapsto \|F(\cdot, y)\|_{\mathfrak{B}_{r,\alpha}} \in L^1(\mathbb{Q}_p)$ and pointwise
 $y$-integrability for every $x \ne 0$, yet $x \mapsto \int_{\mathbb{Q}_p} F(x, y)\, dy$ fails

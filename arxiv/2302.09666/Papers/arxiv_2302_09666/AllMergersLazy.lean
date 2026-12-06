@@ -15,8 +15,9 @@ public import Papers.arxiv_2302_09666.AllMergersExtend
 /-!
 # Lazy Linear-Time Four-Pass All-Mergers Algorithm
 
-Formalization of the lazy flag-based linear-time refinement of Algorithm 7 (`\label{alg:xxx}`,
-Section 6, lines 2019–2038) from `arXiv:2302.09666v1`, proved under standard Lean axioms.
+Formalization of the lazy flag-based linear-time refinement of Algorithm 7
+(`synchronizing-v2.tex`, Section 6, lines 2019–2038) from `arXiv:2302.09666v1`, proved under
+standard Lean axioms.
 
 ## Main declarations
 
@@ -28,7 +29,7 @@ Section 6, lines 2019–2038) from `arXiv:2302.09666v1`, proved under standard L
 
 ## Source correspondence
 
-* `\label{alg:xxx}` (Section 6, lines 2019–2038): `LazyState`, `realizeLazy`, `upChase`,
+* Section 6 (lines 2019–2038): `LazyState`, `realizeLazy`, `upChase`,
   `flushDown1`, `flushDown3`, `LazyPass1Step`–`LazyPass4Step`, `LazyAllMergers`,
   `lazyAllMergers_iff_algAllMergers`, `lazyAllMergers_upChaseSteps_le`,
   `lazyAllMergers_flags_card_le`.
@@ -43,7 +44,7 @@ namespace Papers.arxiv_2302_09666
 
 /-! ### Lazy Linear-Time Four-Pass All-Mergers Algorithm (Section 6, lines 2019–2038) -/
 
-/-- State of the lazy four-pass Algorithm 7 (`\label{alg:xxx}`, lines 2019–2038), tracking
+/-- State of the lazy four-pass Algorithm 7 (Section 6, lines 2019–2038), tracking
 surviving commands together with upward and delayed downward deletion flags. -/
 @[ext] structure LazyState (N C : Type*) where
   /-- Surviving commands not yet eagerly deleted. -/
@@ -90,7 +91,8 @@ termination_by match cand with | none => 0 | some p => depth p + 1
 decreasing_by exact upMap_decreasing
 
 @[simp] theorem upChase_none {N C : Type*} [ForestNamespace N] [DecidableEq N] [DecidableEq C]
-    (U : Finset (Cmd N C)) (st : LazyState N C) : upChase U none st = (st, 0) := by rw [upChase]
+    (U : Finset (Cmd N C)) (st : LazyState N C) : upChase U none st = (st, 0) := by
+  cases st; rw [upChase]
 
 theorem upChase_some {N C : Type*} [ForestNamespace N] [DecidableEq N] [DecidableEq C]
     (U : Finset (Cmd N C)) (p : N) (st : LazyState N C) :
@@ -485,7 +487,7 @@ theorem lazyPass4Step_iff {N C : Type*} [ForestNamespace N] [DecidableEq N] [Dec
         (st', k) = upChase U (if w.output ≠ .empty then upMap U n else none) st₁) ∨
       ((¬ ∃ σ ∈ st.cmds, σ.node = n ∧ σ.input = .dir) ∧ st' = st ∧ k = 0) := Iff.rfl
 
-/-- Full execution of the lazy four-pass Algorithm 7 (`\label{alg:xxx}`, lines 2019–2038) over
+/-- Full execution of the lazy four-pass Algorithm 7 (Section 6, lines 2019–2038) over
 `sortedNodes (⋃ᵢ Aᵢ)`, recording final state `st₄` and total `upChase` step count. -/
 def LazyAllMergersRun {ι N C : Type*} [ForestNamespace N] [LinearOrder N] [DecidableEq C]
     [Fintype ι] (A : ι → Finset (Cmd N C)) (st₄ : LazyState N C) (totalUpSteps : ℕ) : Prop :=

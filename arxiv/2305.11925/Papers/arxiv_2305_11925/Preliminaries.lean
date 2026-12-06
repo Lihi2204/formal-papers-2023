@@ -10,7 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2305_11925.RectangularBMetric
+public import PaperLib.Topology.MetricSpace.RectangularBMetricSpace.Basic
 public import PaperLib.Topology.MetricSpace.RectangularBMetricSpace.ControlFunction
 
 import Mathlib.Tactic
@@ -69,12 +69,12 @@ All declarations live in `namespace Papers.arxiv_2305_11925` (`main.tex`, lines 
   `isAlteringDistanceFun_psi1`, `isAlteringDistanceFun_psi2`, `isAlteringDistanceFun_psi3`.
 - Lines 247–281 (Definition 2.9 & Theorem 2.10): `choMaxTerm`, `choRightTerm`,
   `IsChoWeakContraction`, `existsUnique_fixedPt_of_isChoWeakContraction`.
-- Lines 286–348 (Definition 2.11 `\label{C-class}` & Example 2.12 `\label{C-class examp}`):
+- Lines 286–348 (Definition 2.11 & Example 2.12):
   `IsCClassFunction`, `isCClassFunction_ex212_1`–`16`, and counterexamples/repairs (4), (5), (15).
-- Lines 350–390 (Definitions 2.13–2.14 `\label{3.1 +}` & Theorem 2.15 `\label{thm3.2+}`):
+- Lines 350–390 (Definitions 2.13–2.14 & Theorem 2.15):
   `IsAnsariControlFun`, `weakContractionMax`, `IsGeneralizedWeakContraction`,
   `existsUnique_fixedPt_of_isGeneralizedWeakContraction`.
-- Lines 392–419 (Definition 2.16 & Theorem 2.17 `\label{thm3.35++}`):
+- Lines 392–419 (Definition 2.16 & Theorem 2.17):
   `IsGeneralizedPsiPhiContraction`, `upperSemicontinuousOn_Ici_zero_iff_seq_limsup`,
   `existsUnique_fixedPt_of_isGeneralizedPsiPhiContraction`.
 
@@ -100,14 +100,15 @@ All declarations live in `namespace Papers.arxiv_2305_11925` (`main.tex`, lines 
      $\log\bigl(\frac{t + a^s}{1 + t}\bigr)$ ($0 < a \le e$) lie in $\mathcal{C}$.
    - Item (5): $\ln(1 + a^s)/2$ fails at $(0, 0)$ (`not_isCClassFunction_ex212_5_unparen`), and
      $\ln\bigl(\frac{1 + a^s}{2}\bigr)$ fails for $a > e$
-     (`not_isCClassFunction_ex212_5_gt_exp_one`), lying in $\mathcal{C}$ iff $0 < a \le e$
-     (`isCClassFunction_ex212_5_repaired`).
+     (`not_isCClassFunction_ex212_5_gt_exp_one`); for $a > 0$, it lies in $\mathcal{C}$ iff
+     $a \le e$ (`isCClassFunction_ex212_5_repaired`,
+     `PaperLib.isCClassFunction_log_one_add_rpow_div_two_inside_iff`).
    - Item (15): Upper semicontinuity of $\phi$ with $\phi(0) = 0$ and $\phi(t) < t$ ($t > 0$) does
      not make $(s, t) \mapsto \phi(s)$ continuous (`not_isCClassFunction_ex212_15_usc`);
      `ContinuousOn ϕ (Ici 0)` is necessary and sufficient (`isCClassFunction_ex212_15_repaired`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Set PaperLib
 open scoped Topology
@@ -121,7 +122,7 @@ section HarmonicIntervalSpace
 /-- Underlying carrier subset
 $\{1/2, 1/3, 1/4, 1/5, 1/6, 1/7\} \cup [1, 2] \subseteq \mathbb{R}$ of the harmonic-interval
 rectangular $b$-metric space. -/
-noncomputable def harmonicIntervalSet : Set ℝ :=
+@[expose] noncomputable def harmonicIntervalSet : Set ℝ :=
   ({1 / 2, 1 / 3, 1 / 4, 1 / 5, 1 / 6, 1 / 7} : Set ℝ) ∪ Set.Icc 1 2
 
 /-- Unfolding identity for `harmonicIntervalSet`. -/
@@ -154,7 +155,7 @@ theorem infinite_harmonicIntervalSpace : Infinite HarmonicIntervalSpace := by
 
 /-- Symmetric distance function on `HarmonicIntervalSpace` with explicit values on the $15$
 unordered pairs in $\{1/2, \dots, 1/7\}$ and squared Euclidean distance $(x - y)^2$ otherwise. -/
-noncomputable def harmonicIntervalDist (x y : HarmonicIntervalSpace) : ℝ :=
+@[expose] noncomputable def harmonicIntervalDist (x y : HarmonicIntervalSpace) : ℝ :=
   let a := min (x : ℝ) (y : ℝ)
   let b := max (x : ℝ) (y : ℝ)
   if (a = 1 / 3 ∧ b = 1 / 2) ∨ (a = 1 / 5 ∧ b = 1 / 4) ∨ (a = 1 / 7 ∧ b = 1 / 6) then 1 / 20
@@ -167,38 +168,28 @@ noncomputable def harmonicIntervalDist (x y : HarmonicIntervalSpace) : ℝ :=
 /-- Definitional unfolding of `harmonicIntervalDist`. -/
 lemma harmonicIntervalDist_def :
     harmonicIntervalDist = fun x y : HarmonicIntervalSpace ↦
-      let a := min (x : ℝ) (y : ℝ)
-      let b := max (x : ℝ) (y : ℝ)
-      if (a = 1 / 3 ∧ b = 1 / 2) ∨ (a = 1 / 5 ∧ b = 1 / 4) ∨ (a = 1 / 7 ∧ b = 1 / 6) then
-        1 / 20
-      else if (a = 1 / 4 ∧ b = 1 / 2) ∨ (a = 1 / 7 ∧ b = 1 / 3) ∨ (a = 1 / 6 ∧ b = 1 / 5) then
-        2 / 25
-      else if (a = 1 / 6 ∧ b = 1 / 2) ∨ (a = 1 / 4 ∧ b = 1 / 3) ∨ (a = 1 / 7 ∧ b = 1 / 5) then
-        2 / 5
-      else if (a = 1 / 5 ∧ b = 1 / 2) ∨ (a = 1 / 6 ∧ b = 1 / 3) ∨ (a = 1 / 7 ∧ b = 1 / 4) then
-        6 / 25
-      else if (a = 1 / 7 ∧ b = 1 / 2) ∨ (a = 1 / 5 ∧ b = 1 / 3) ∨ (a = 1 / 6 ∧ b = 1 / 4) then
-        3 / 20
-      else ((x : ℝ) - (y : ℝ)) ^ 2 :=
+    let a := min (x : ℝ) (y : ℝ)
+    let b := max (x : ℝ) (y : ℝ)
+    if (a = 1 / 3 ∧ b = 1 / 2) ∨ (a = 1 / 5 ∧ b = 1 / 4) ∨ (a = 1 / 7 ∧ b = 1 / 6) then 1 / 20
+    else if (a = 1 / 4 ∧ b = 1 / 2) ∨ (a = 1 / 7 ∧ b = 1 / 3) ∨ (a = 1 / 6 ∧ b = 1 / 5) then 2 / 25
+    else if (a = 1 / 6 ∧ b = 1 / 2) ∨ (a = 1 / 4 ∧ b = 1 / 3) ∨ (a = 1 / 7 ∧ b = 1 / 5) then 2 / 5
+    else if (a = 1 / 5 ∧ b = 1 / 2) ∨ (a = 1 / 6 ∧ b = 1 / 3) ∨ (a = 1 / 7 ∧ b = 1 / 4) then 6 / 25
+    else if (a = 1 / 7 ∧ b = 1 / 2) ∨ (a = 1 / 5 ∧ b = 1 / 3) ∨ (a = 1 / 6 ∧ b = 1 / 4) then 3 / 20
+    else ((x : ℝ) - (y : ℝ)) ^ 2 :=
   rfl
 
 /-- Evaluation formula for `harmonicIntervalDist x y`. -/
 @[simp, grind =]
 lemma harmonicIntervalDist_apply (x y : HarmonicIntervalSpace) :
     harmonicIntervalDist x y =
-      let a := min (x : ℝ) (y : ℝ)
-      let b := max (x : ℝ) (y : ℝ)
-      if (a = 1 / 3 ∧ b = 1 / 2) ∨ (a = 1 / 5 ∧ b = 1 / 4) ∨ (a = 1 / 7 ∧ b = 1 / 6) then
-        1 / 20
-      else if (a = 1 / 4 ∧ b = 1 / 2) ∨ (a = 1 / 7 ∧ b = 1 / 3) ∨ (a = 1 / 6 ∧ b = 1 / 5) then
-        2 / 25
-      else if (a = 1 / 6 ∧ b = 1 / 2) ∨ (a = 1 / 4 ∧ b = 1 / 3) ∨ (a = 1 / 7 ∧ b = 1 / 5) then
-        2 / 5
-      else if (a = 1 / 5 ∧ b = 1 / 2) ∨ (a = 1 / 6 ∧ b = 1 / 3) ∨ (a = 1 / 7 ∧ b = 1 / 4) then
-        6 / 25
-      else if (a = 1 / 7 ∧ b = 1 / 2) ∨ (a = 1 / 5 ∧ b = 1 / 3) ∨ (a = 1 / 6 ∧ b = 1 / 4) then
-        3 / 20
-      else ((x : ℝ) - (y : ℝ)) ^ 2 :=
+    let a := min (x : ℝ) (y : ℝ)
+    let b := max (x : ℝ) (y : ℝ)
+    if (a = 1 / 3 ∧ b = 1 / 2) ∨ (a = 1 / 5 ∧ b = 1 / 4) ∨ (a = 1 / 7 ∧ b = 1 / 6) then 1 / 20
+    else if (a = 1 / 4 ∧ b = 1 / 2) ∨ (a = 1 / 7 ∧ b = 1 / 3) ∨ (a = 1 / 6 ∧ b = 1 / 5) then 2 / 25
+    else if (a = 1 / 6 ∧ b = 1 / 2) ∨ (a = 1 / 4 ∧ b = 1 / 3) ∨ (a = 1 / 7 ∧ b = 1 / 5) then 2 / 5
+    else if (a = 1 / 5 ∧ b = 1 / 2) ∨ (a = 1 / 6 ∧ b = 1 / 3) ∨ (a = 1 / 7 ∧ b = 1 / 4) then 6 / 25
+    else if (a = 1 / 7 ∧ b = 1 / 2) ∨ (a = 1 / 5 ∧ b = 1 / 3) ∨ (a = 1 / 6 ∧ b = 1 / 4) then 3 / 20
+    else ((x : ℝ) - (y : ℝ)) ^ 2 :=
   rfl
 
 /-- Symmetry of `harmonicIntervalDist`. -/
@@ -212,12 +203,9 @@ theorem harmonicIntervalDist_self (x : HarmonicIntervalSpace) :
     harmonicIntervalDist x x = 0 := by
   simp only [harmonicIntervalDist_apply, min_self, max_self]
   split_ifs with h1 h2 h3 h4 h5
-  · rcases h1 with ⟨h, h'⟩ | ⟨h, h'⟩ | ⟨h, h'⟩ <;> linarith
-  · rcases h2 with ⟨h, h'⟩ | ⟨h, h'⟩ | ⟨h, h'⟩ <;> linarith
-  · rcases h3 with ⟨h, h'⟩ | ⟨h, h'⟩ | ⟨h, h'⟩ <;> linarith
-  · rcases h4 with ⟨h, h'⟩ | ⟨h, h'⟩ | ⟨h, h'⟩ <;> linarith
-  · rcases h5 with ⟨h, h'⟩ | ⟨h, h'⟩ | ⟨h, h'⟩ <;> linarith
-  · ring
+  rotate_right 1; · ring
+  all_goals rcases (by assumption : (_ ∧ _) ∨ (_ ∧ _) ∨ (_ ∧ _)) with
+    ⟨h, h'⟩ | ⟨h, h'⟩ | ⟨h, h'⟩ <;> linarith
 
 private lemma sq_sub_eq_min_sub_max_sq (r s : ℝ) : (r - s) ^ 2 = (min r s - max r s) ^ 2 := by
   rcases le_total r s with h | h
@@ -229,12 +217,9 @@ private lemma sq_le_harmonicIntervalDist (x y : HarmonicIntervalSpace) :
   rw [sq_sub_eq_min_sub_max_sq]
   simp only [harmonicIntervalDist_apply]
   split_ifs with h1 h2 h3 h4 h5
-  · rcases h1 with ⟨ha, hb⟩ | ⟨ha, hb⟩ | ⟨ha, hb⟩ <;> rw [ha, hb] <;> norm_num
-  · rcases h2 with ⟨ha, hb⟩ | ⟨ha, hb⟩ | ⟨ha, hb⟩ <;> rw [ha, hb] <;> norm_num
-  · rcases h3 with ⟨ha, hb⟩ | ⟨ha, hb⟩ | ⟨ha, hb⟩ <;> rw [ha, hb] <;> norm_num
-  · rcases h4 with ⟨ha, hb⟩ | ⟨ha, hb⟩ | ⟨ha, hb⟩ <;> rw [ha, hb] <;> norm_num
-  · rcases h5 with ⟨ha, hb⟩ | ⟨ha, hb⟩ | ⟨ha, hb⟩ <;> rw [ha, hb] <;> norm_num
-  · rw [← sq_sub_eq_min_sub_max_sq]
+  rotate_right 1; · rw [← sq_sub_eq_min_sub_max_sq]
+  all_goals rcases (by assumption : (_ ∧ _) ∨ (_ ∧ _) ∨ (_ ∧ _)) with
+    ⟨ha, hb⟩ | ⟨ha, hb⟩ | ⟨ha, hb⟩ <;> rw [ha, hb] <;> norm_num
 
 private lemma harmonicIntervalDist_nonneg (x y : HarmonicIntervalSpace) :
     0 ≤ harmonicIntervalDist x y :=
@@ -258,12 +243,9 @@ private lemma harmonicIntervalDist_eq_sq_of_mem_Icc {x y : HarmonicIntervalSpace
     h.elim (fun hx ↦ hx.1.trans (le_max_left _ _)) (fun hy ↦ hy.1.trans (le_max_right _ _))
   simp only [harmonicIntervalDist_apply]
   split_ifs with h1 h2 h3 h4 h5
-  · rcases h1 with ⟨_, hb⟩ | ⟨_, hb⟩ | ⟨_, hb⟩ <;> linarith
-  · rcases h2 with ⟨_, hb⟩ | ⟨_, hb⟩ | ⟨_, hb⟩ <;> linarith
-  · rcases h3 with ⟨_, hb⟩ | ⟨_, hb⟩ | ⟨_, hb⟩ <;> linarith
-  · rcases h4 with ⟨_, hb⟩ | ⟨_, hb⟩ | ⟨_, hb⟩ <;> linarith
-  · rcases h5 with ⟨_, hb⟩ | ⟨_, hb⟩ | ⟨_, hb⟩ <;> linarith
-  · rfl
+  rotate_right 1; · rfl
+  all_goals rcases (by assumption : (_ ∧ _) ∨ (_ ∧ _) ∨ (_ ∧ _)) with
+    ⟨_, hb⟩ | ⟨_, hb⟩ | ⟨_, hb⟩ <;> linarith
 
 private lemma quarter_le_harmonicIntervalDist_of_discrete_Icc {x y : HarmonicIntervalSpace}
     (hx : (x : ℝ) ∈ ({1 / 2, 1 / 3, 1 / 4, 1 / 5, 1 / 6, 1 / 7} : Set ℝ))
@@ -291,10 +273,7 @@ private lemma harmonicIntervalDist_discrete_trichotomy {x y : HarmonicIntervalSp
   simp only [harmonicIntervalDist_apply]
   split_ifs with h1 h2 h3 h4 h5
   · exact Or.inl ⟨h1, rfl⟩
-  · exact Or.inr (by norm_num)
-  · exact Or.inr (by norm_num)
-  · exact Or.inr (by norm_num)
-  · exact Or.inr (by norm_num)
+  iterate 4 exact Or.inr (by norm_num)
   · exfalso
     have ha_mem :
         min (x : ℝ) (y : ℝ) ∈ ({1 / 2, 1 / 3, 1 / 4, 1 / 5, 1 / 6, 1 / 7} : Set ℝ) := by
@@ -659,7 +638,8 @@ section ChoTheorem
 
 /-- Auxiliary maximum term $m(x, y, \mathrm{dist}, T, \varphi)$ in Cho's generalized weak
 contraction condition on a metric space. -/
-noncomputable def choMaxTerm {X : Type*} [Dist X] (T : X → X) (φ : X → ℝ) (x y : X) : ℝ :=
+@[expose] noncomputable def choMaxTerm {X : Type*} [Dist X]
+    (T : X → X) (φ : X → ℝ) (x y : X) : ℝ :=
   max (dist x y + φ x + φ y)
     (max (dist x (T x) + φ x + φ (T x))
       (max (dist y (T y) + φ y + φ (T y))
@@ -686,7 +666,7 @@ lemma choMaxTerm_apply {X : Type*} [Dist X] (T : X → X) (φ : X → ℝ) (x y 
 
 /-- Auxiliary two-term maximum $l(x, y, \mathrm{dist}, T, \varphi)$ in Cho's generalized weak
 contraction condition on a metric space. -/
-def choRightTerm {X : Type*} [Dist X] (T : X → X) (φ : X → ℝ) (x y : X) : ℝ :=
+@[expose] def choRightTerm {X : Type*} [Dist X] (T : X → X) (φ : X → ℝ) (x y : X) : ℝ :=
   max (dist x y + φ x + φ y) (dist y (T y) + φ y + φ (T y))
 
 /-- Definitional unfolding of `choRightTerm`. -/
@@ -705,7 +685,7 @@ $\varphi \ge 0$ is lower semicontinuous, $\psi : [0, \infty) \to [0, \infty)$ is
 vanishes only at $0$ (without assuming monotonicity), $\phi : [0, \infty) \to [0, \infty)$ is
 lower semicontinuous and vanishes only at $0$, and
 $\psi(d(Tx, Ty) + \varphi(Tx) + \varphi(Ty)) \le \psi(m(x, y)) - \phi(l(x, y))$. -/
-def IsChoWeakContraction {X : Type*} [MetricSpace X] (T : X → X) (φ : X → ℝ)
+@[expose] def IsChoWeakContraction {X : Type*} [MetricSpace X] (T : X → X) (φ : X → ℝ)
     (ψ ϕ : ℝ → ℝ) : Prop :=
   LowerSemicontinuous φ ∧ (∀ x, 0 ≤ φ x) ∧ MapsTo ψ (Ici 0) (Ici 0) ∧
     ContinuousOn ψ (Ici 0) ∧ (∀ t ≥ 0, ψ t = 0 ↔ t = 0) ∧
@@ -799,13 +779,21 @@ private lemma cho_orbit_tendsto_zero {X : Type*} [MetricSpace X] {T : X → X} {
   simpa only [b, x, hr0] using hr
 
 /-- **Cho's fixed-point theorem**: on a nonempty complete metric space, every Cho generalized
-weakly contractive mapping $T$ admits a unique fixed point $z \in X$ with $\varphi(z) = 0$. -/
+weakly contractive mapping $T$ admits a unique fixed point $z \in X$, and every fixed point
+satisfies $\varphi(z) = 0$. -/
 theorem existsUnique_fixedPt_of_isChoWeakContraction {X : Type*} [MetricSpace X] [CompleteSpace X]
     [Nonempty X] {T : X → X} {φ : X → ℝ} {ψ ϕ : ℝ → ℝ}
     (h : IsChoWeakContraction T φ ψ ϕ) :
-    ∃! z : X, T z = z ∧ φ z = 0 := by
+    (∃! z : X, T z = z) ∧ ∀ z : X, T z = z → φ z = 0 := by
   have horbit_zero := fun y₀ : X ↦ cho_orbit_tendsto_zero h y₀
   rcases h with ⟨hφ_lsc, hφ_nn, _, hψ_cont, _, hϕ_maps, hϕ_lsc, hϕ_zero, hcontr⟩
+  have hφ_of_fixed : ∀ u : X, T u = u → φ u = 0 := fun u huT ↦ by
+    have h2nn : 0 ≤ 2 * φ u := by linarith [hφ_nn u]
+    have hineq := hcontr u u
+    simp only [choMaxTerm_apply, choRightTerm_apply, huT, dist_self, zero_add,
+      show φ u + φ u = 2 * φ u by ring,
+      show (1 / 2 : ℝ) * (2 * φ u + 0 + φ u + φ u) = 2 * φ u by ring, max_self] at hineq
+    linarith [(hϕ_zero (2 * φ u) h2nn).mp (le_antisymm (by linarith) (hϕ_maps h2nn))]
   have h_uniq : ∀ {z u : X}, T z = z → φ z = 0 → T u = u → φ u = 0 → z = u := by
     intro z u hzT hzφ huT huφ
     have hineq := hcontr z u
@@ -916,10 +904,10 @@ theorem existsUnique_fixedPt_of_isChoWeakContraction {X : Type*} [MetricSpace X]
       fun n ↦ by simpa only [lhs, M, L, hTx] using hcontr (x n) z
     have hTz : T z = z :=
       (dist_eq_zero.mp (by linarith [dist_nonneg (x := z) (y := T z), hφ_nn (T z)])).symm
-    exact ⟨z, ⟨hTz, hφz⟩, fun u ⟨huT, huφ⟩ ↦ (h_uniq hTz hφz huT huφ).symm⟩
+    exact ⟨⟨z, hTz, fun u huT ↦ (h_uniq hTz hφz huT (hφ_of_fixed u huT)).symm⟩, hφ_of_fixed⟩
   · rcases periodic_fixedPt_of_tendsto_orbit_sum (fun _ _ ↦ dist_nonneg)
         (fun _ _ ↦ dist_eq_zero.mp) hφ_nn horbit_zero hinj with ⟨z, hzT, hzφ⟩
-    exact ⟨z, ⟨hzT, hzφ⟩, fun u ⟨huT, huφ⟩ ↦ (h_uniq hzT hzφ huT huφ).symm⟩
+    exact ⟨⟨z, hzT, fun u huT ↦ (h_uniq hzT hzφ huT (hφ_of_fixed u huT)).symm⟩, hφ_of_fixed⟩
 
 end ChoTheorem
 
@@ -1074,7 +1062,8 @@ section RossafiKariTheorems
 /-- Shared three-term maximum $M(x, y, d, T, \varphi)$ used in generalized weak contractions,
 $(\psi, \varphi, \phi)$-contractions, and $C$-class $F$-generalized weak contractions on a
 rectangular $b$-metric space $(X, d)$. -/
-def weakContractionMax {X : Type*} (d : X → X → ℝ) (T : X → X) (φ : X → ℝ) (x y : X) : ℝ :=
+@[expose] def weakContractionMax {X : Type*} (d : X → X → ℝ) (T : X → X)
+    (φ : X → ℝ) (x y : X) : ℝ :=
   max (d x y + φ x + φ y) (max (d x (T x) + φ x + φ (T x)) (d y (T y) + φ y + φ (T y)))
 
 /-- Definitional unfolding of `weakContractionMax`. -/
@@ -1108,7 +1097,7 @@ $\varphi : X \to [0, \infty)$ is sequentially lower semicontinuous, $\psi \in \P
 distance function, $\phi : [0, \infty) \to [0, \infty)$ is lower semicontinuous and vanishes
 exclusively at $0$, and
 $\psi(s^2 d(Tx, Ty) + \varphi(Tx) + \varphi(Ty)) \le \psi(M(x, y)) - \phi(M(x, y))$. -/
-def IsGeneralizedWeakContraction {X : Type*} (s : ℝ) (d : X → X → ℝ) (T : X → X)
+@[expose] def IsGeneralizedWeakContraction {X : Type*} (s : ℝ) (d : X → X → ℝ) (T : X → X)
     (φ : X → ℝ) (ψ ϕ : ℝ → ℝ) : Prop :=
   BRectangularMetric.IsSeqLowerSemicontinuous d φ ∧ IsAlteringDistanceFun ψ ∧
     MapsTo ϕ (Ici 0) (Ici 0) ∧ LowerSemicontinuousOn ϕ (Ici 0) ∧
@@ -1188,7 +1177,7 @@ $\psi \in \Phi$ is an altering distance function, $\phi : [0, \infty) \to [0, \i
 upper semicontinuous on $[0, \infty)$ satisfying $\phi(t) < \psi(t)$ for $t > 0$ and
 $\phi(t) = 0 \iff t = 0$, and
 $\psi(s^2 d(Tx, Ty) + \varphi(Tx) + \varphi(Ty)) \le \phi(M(x, y))$. -/
-def IsGeneralizedPsiPhiContraction {X : Type*} (s : ℝ) (d : X → X → ℝ) (T : X → X)
+@[expose] def IsGeneralizedPsiPhiContraction {X : Type*} (s : ℝ) (d : X → X → ℝ) (T : X → X)
     (φ : X → ℝ) (ψ ϕ : ℝ → ℝ) : Prop :=
   BRectangularMetric.IsSeqLowerSemicontinuous d φ ∧ IsAlteringDistanceFun ψ ∧
     (∀ t ≥ 0, 0 ≤ ϕ t) ∧ UpperSemicontinuousOn ϕ (Ici 0) ∧
@@ -1236,13 +1225,14 @@ private lemma existsUnique_fixedPt_of_contraction_engine {X : Type*} [Nonempty X
     {d : X → X → ℝ} (hd : BRectangularMetric.IsRectangularBMetric s d)
     (hcomp : BRectangularMetric.IsComplete d) {T : X → X} {φ : X → ℝ}
     (hφ : BRectangularMetric.IsSeqLowerSemicontinuous d φ)
+    (hφ_fixed : ∀ u : X, T u = u → φ u = 0)
     (h_step_le : ∀ {a b : ℝ} {x y : X}, 0 ≤ a → 0 ≤ b →
       a ≤ s ^ 2 * d (T x) (T y) + φ (T x) + φ (T y) → b = weakContractionMax d T φ x y → a ≤ b)
     (h_elim : ∀ {u v : ℕ → ℝ} {A B : ℝ}, (∀ k, 0 ≤ u k) → (∀ k, 0 ≤ v k) →
       0 < B → B ≤ A → Tendsto u atTop (nhds A) → Tendsto v atTop (nhds B) →
       (∀ k, ∃ x y : X, u k ≤ s ^ 2 * d (T x) (T y) + φ (T x) + φ (T y) ∧
         v k = weakContractionMax d T φ x y) → False) :
-    ∃! z : X, T z = z ∧ φ z = 0 := by
+    (∃! z : X, T z = z) ∧ ∀ z : X, T z = z → φ z = 0 := by
   have hs1 : 1 ≤ s := hd.one_le
   have hs2 : 1 ≤ s ^ 2 := by nlinarith
   have hle_step : ∀ u v : X,
@@ -1370,12 +1360,6 @@ private lemma existsUnique_fixedPt_of_contraction_engine {X : Type*} [Nonempty X
       rcases hd.exists_subseq_tendsto_dist_of_isCauchySeq_of_injective (hcauchy.shift 1)
           (fun _ _ h ↦ by have := hinj h; omega) (hz.shift 1) (Ne.symm hne) with
         ⟨L, σ, hσ, htL, hL_lo, _⟩
-      have hφ1 : Tendsto (fun k ↦ φ (x (σ k + 1))) atTop (nhds 0) :=
-        hφ_tend.comp ((tendsto_add_atTop_nat 1).comp hσ.tendsto_atTop)
-      have hφ0 : Tendsto (fun k ↦ φ (x (σ k))) atTop (nhds 0) := hφ_tend.comp hσ.tendsto_atTop
-      have hbσ : Tendsto (fun k ↦ b (σ k)) atTop (nhds 0) := hb_tend.comp hσ.tendsto_atTop
-      have hdxz : Tendsto (fun k ↦ d (x (σ k)) z) atTop (nhds 0) :=
-        (hz.subseq_strictMono hσ : BRectangularMetric.ConvergesTo d (fun k ↦ x (σ k)) z)
       let u : ℕ → ℝ := fun k ↦ s ^ 2 * d (x (σ k + 1)) (T z) + φ (x (σ k + 1)) + φ (T z)
       let v : ℕ → ℝ := fun k ↦ weakContractionMax d T φ (x (σ k)) z
       let B : ℝ := d z (T z) + φ (T z)
@@ -1385,106 +1369,124 @@ private lemma existsUnique_fixedPt_of_contraction_engine {X : Type*} [Nonempty X
         have heq : s ^ 2 * (d z (T z) / s) = s * d z (T z) := by field_simp [hd.pos.ne']
         have hsd : d z (T z) ≤ s * d z (T z) := le_mul_of_one_le_left (hd.nonneg _ _) hs1
         linarith
+      have hφσ1 : Tendsto (fun k ↦ φ (x (σ k + 1))) atTop (nhds 0) :=
+        hφ_tend.comp ((tendsto_add_atTop_nat 1).comp hσ.tendsto_atTop)
       exact h_elim (u := u) (v := v)
         (fun _ ↦ add_nonneg (add_nonneg (mul_nonneg (sq_nonneg s) (hd.nonneg _ _))
           (hφ.nonneg _)) (hφ.nonneg _))
         (fun _ ↦ weakContractionMax_nonneg (hd.nonneg _ _) (hφ.nonneg _) (hφ.nonneg _))
         hB_pos hB_le
-        (by simpa only [u, add_zero] using
-          ((htL.const_mul (s ^ 2)).add hφ1).add (tendsto_const_nhds (x := φ (T z))))
         (by
+          simpa only [u, add_zero] using
+            ((htL.const_mul (s ^ 2)).add hφσ1).add (tendsto_const_nhds (x := φ (T z))))
+        (by
+          have hφσ : Tendsto (fun k ↦ φ (x (σ k))) atTop (nhds 0) := hφ_tend.comp hσ.tendsto_atTop
+          have hbσ : Tendsto (fun k ↦ b (σ k)) atTop (nhds 0) := hb_tend.comp hσ.tendsto_atTop
           have h1 : Tendsto (fun k ↦ d (x (σ k)) z + φ (x (σ k)) + φ z) atTop (nhds 0) := by
-            simpa only [hφz, add_zero] using hdxz.add hφ0
+            simpa only [hφz, add_zero] using
+              (hz.subseq_strictMono hσ :
+                BRectangularMetric.ConvergesTo d (fun k ↦ x (σ k)) z).add hφσ
           have h2 : Tendsto (fun k ↦ max (b (σ k)) B) atTop (nhds B) := by
             simpa only [max_eq_right hB_pos.le] using hbσ.max (tendsto_const_nhds (x := B))
           simpa only [v, weakContractionMax_apply, b, hTx, hφz, add_zero, B,
             max_eq_right hB_pos.le] using h1.max h2)
         fun k ↦ ⟨x (σ k), z, by simp only [u, hTx, le_rfl], rfl⟩
-    exact ⟨z, ⟨hzT, hφz⟩, fun u ⟨huT, huφ⟩ ↦ (huniq hzT hφz huT huφ).symm⟩
+    exact ⟨⟨z, hzT, fun u huT ↦ (huniq hzT hφz huT (hφ_fixed u huT)).symm⟩, hφ_fixed⟩
   · rcases periodic_fixedPt_of_tendsto_orbit_sum hd.nonneg (fun _ _ h ↦ hd.eq_zero_iff.mp h)
         (fun a ↦ hφ.nonneg a) (fun y₀ ↦ (h_orbit_steps y₀).1) hinj with ⟨z, hzT, hzφ⟩
-    exact ⟨z, ⟨hzT, hzφ⟩, fun u ⟨huT, huφ⟩ ↦ (huniq hzT hzφ huT huφ).symm⟩
+    exact ⟨⟨z, hzT, fun u huT ↦ (huniq hzT hzφ huT (hφ_fixed u huT)).symm⟩, hφ_fixed⟩
 
 /-- **Rossafi–Kari fixed-point theorem for generalized weak contractions**: on a nonempty
 complete rectangular $b$-metric space $(X, d)$ with coefficient $s \ge 1$, every generalized
-weakly contractive mapping $T$ has a unique fixed point $z \in X$ with $\varphi(z) = 0$. -/
+weakly contractive mapping $T$ has a unique fixed point $z \in X$, and every fixed point
+satisfies $\varphi(z) = 0$. -/
 theorem existsUnique_fixedPt_of_isGeneralizedWeakContraction {X : Type*} [Nonempty X] {s : ℝ}
     {d : X → X → ℝ} {T : X → X} {φ : X → ℝ} {ψ ϕ : ℝ → ℝ}
     (hd : BRectangularMetric.IsRectangularBMetric s d)
     (hcomp : BRectangularMetric.IsComplete d)
     (hT : IsGeneralizedWeakContraction s d T φ ψ ϕ) :
-    ∃! z : X, T z = z ∧ φ z = 0 := by
+    (∃! z : X, T z = z) ∧ ∀ z : X, T z = z → φ z = 0 := by
   rcases hT with ⟨hφ, hψ, hϕ_maps, hϕ_lsc, hϕ_zero, hcontr⟩
-  refine existsUnique_fixedPt_of_contraction_engine hd hcomp hφ (fun {a b x y} ha hb hau hbv ↦ ?_)
-    (fun {u v A B} hu_nn hv_nn hB_pos hBA hu_tend hv_tend hxy ↦ ?_)
-  · by_contra! hlt
-    have hineq := (hψ.monotoneOn ha (add_nonneg (add_nonneg (mul_nonneg (sq_nonneg s)
-      (hd.nonneg _ _)) (hφ.nonneg _)) (hφ.nonneg _)) hau).trans (hcontr x y)
-    rw [← hbv] at hineq
-    have hψb : ψ b ≤ ψ a := hψ.monotoneOn hb ha hlt.le
-    have hϕ0 : ϕ b = 0 := le_antisymm (by linarith) (hϕ_maps hb)
-    have hb0 : b = 0 := (hϕ_zero b hb).mp hϕ0
-    have ha0 : a = 0 := (hψ.map_eq_zero_iff ha).mp (le_antisymm
-      (by rw [hb0, hψ.map_zero] at hineq; rw [hb0] at hϕ0; linarith) (hψ.map_nonneg ha))
-    linarith
-  · have hA_nn : 0 ≤ A := hB_pos.le.trans hBA
-    have hψu : Tendsto (fun k ↦ ψ (u k)) atTop (nhds (ψ A)) :=
-      (hψ.continuousOn A hA_nn).tendsto.comp
-        (tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ hu_tend
-          (Eventually.of_forall hu_nn))
-    have hψv : Tendsto (fun k ↦ ψ (v k)) atTop (nhds (ψ B)) :=
-      (hψ.continuousOn B hB_pos.le).tendsto.comp
-        (tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ hv_tend
-          (Eventually.of_forall hv_nn))
-    have hle_diff : ∀ k, ϕ (v k) ≤ ψ (v k) - ψ (u k) := fun k ↦ by
-      rcases hxy k with ⟨x, y, hux, hvy⟩
-      have hineq := (hψ.monotoneOn (hu_nn k) (add_nonneg (add_nonneg (mul_nonneg (sq_nonneg s)
-        (hd.nonneg _ _)) (hφ.nonneg _)) (hφ.nonneg _)) hux).trans (hcontr x y)
-      rw [← hvy] at hineq
-      linarith
-    have hψBA : ψ B ≤ ψ A := hψ.monotoneOn hB_pos.le hA_nn hBA
-    have hdiff0 : Tendsto (fun k ↦ ψ (v k) - ψ (u k) - (ψ B - ψ A)) atTop (nhds 0) := by
-      simpa only [sub_self] using (hψv.sub hψu).sub (tendsto_const_nhds (x := ψ B - ψ A))
-    have hϕB : ϕ B ≤ 0 := le_zero_of_lowerSemicontinuousOn_of_tendsto hϕ_lsc hv_nn hB_pos.le
-      hv_tend hdiff0 fun k ↦ by linarith [hle_diff k]
-    exact hB_pos.ne' ((hϕ_zero B hB_pos.le).mp (le_antisymm hϕB (hϕ_maps hB_pos.le)))
+  refine existsUnique_fixedPt_of_contraction_engine hd hcomp hφ (fun u huT ↦ by
+      have h2nn : 0 ≤ 2 * φ u := by linarith [hφ.nonneg u]
+      have hineq := hcontr u u
+      simp only [huT, hd.self, mul_zero, zero_add, weakContractionMax_apply, max_self] at hineq
+      rw [show φ u + φ u = 2 * φ u by ring] at hineq
+      linarith [(hϕ_zero (2 * φ u) h2nn).mp (le_antisymm (by linarith) (hϕ_maps h2nn))])
+    (fun {a b x y} ha hb hau hbv ↦ by
+      by_contra! hlt
+      have hineq := (hψ.monotoneOn ha (add_nonneg (add_nonneg (mul_nonneg (sq_nonneg s)
+        (hd.nonneg _ _)) (hφ.nonneg _)) (hφ.nonneg _)) hau).trans (hcontr x y)
+      rw [← hbv] at hineq
+      have hψb : ψ b ≤ ψ a := hψ.monotoneOn hb ha hlt.le
+      have hϕ0 : ϕ b = 0 := le_antisymm (by linarith) (hϕ_maps hb)
+      have hb0 : b = 0 := (hϕ_zero b hb).mp hϕ0
+      have ha0 : a = 0 := (hψ.map_eq_zero_iff ha).mp (le_antisymm
+        (by rw [hb0, hψ.map_zero] at hineq; rw [hb0] at hϕ0; linarith) (hψ.map_nonneg ha))
+      linarith)
+    (fun {u v A B} hu_nn hv_nn hB_pos hBA hu_tend hv_tend hxy ↦ by
+      have hA_nn : 0 ≤ A := hB_pos.le.trans hBA
+      have hψu : Tendsto (fun k ↦ ψ (u k)) atTop (nhds (ψ A)) :=
+        (hψ.continuousOn A hA_nn).tendsto.comp
+          (tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ hu_tend
+            (Eventually.of_forall hu_nn))
+      have hψv : Tendsto (fun k ↦ ψ (v k)) atTop (nhds (ψ B)) :=
+        (hψ.continuousOn B hB_pos.le).tendsto.comp
+          (tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ hv_tend
+            (Eventually.of_forall hv_nn))
+      have hle_diff : ∀ k, ϕ (v k) ≤ ψ (v k) - ψ (u k) := fun k ↦ by
+        rcases hxy k with ⟨x, y, hux, hvy⟩
+        have hineq := (hψ.monotoneOn (hu_nn k) (add_nonneg (add_nonneg (mul_nonneg (sq_nonneg s)
+          (hd.nonneg _ _)) (hφ.nonneg _)) (hφ.nonneg _)) hux).trans (hcontr x y)
+        rw [← hvy] at hineq; linarith
+      have hψBA : ψ B ≤ ψ A := hψ.monotoneOn hB_pos.le hA_nn hBA
+      have hdiff0 : Tendsto (fun k ↦ ψ (v k) - ψ (u k) - (ψ B - ψ A)) atTop (nhds 0) := by
+        simpa only [sub_self] using (hψv.sub hψu).sub (tendsto_const_nhds (x := ψ B - ψ A))
+      have hϕB := le_zero_of_lowerSemicontinuousOn_of_tendsto hϕ_lsc hv_nn hB_pos.le hv_tend
+        hdiff0 fun k ↦ by linarith [hle_diff k]
+      exact hB_pos.ne' ((hϕ_zero B hB_pos.le).mp (le_antisymm hϕB (hϕ_maps hB_pos.le))))
 
 /-- **Rossafi–Kari fixed-point theorem for generalized $(\psi, \varphi, \phi)$-contractions**:
 on a nonempty complete rectangular $b$-metric space $(X, d)$ with coefficient $s \ge 1$, every
-generalized $(\psi, \varphi, \phi)$-contractive mapping $T$ has a unique fixed point $z \in X$
-with $\varphi(z) = 0$. -/
+generalized $(\psi, \varphi, \phi)$-contractive mapping $T$ has a unique fixed point $z \in X$,
+and every fixed point satisfies $\varphi(z) = 0$. -/
 theorem existsUnique_fixedPt_of_isGeneralizedPsiPhiContraction {X : Type*} [Nonempty X] {s : ℝ}
     {d : X → X → ℝ} {T : X → X} {φ : X → ℝ} {ψ ϕ : ℝ → ℝ}
     (hd : BRectangularMetric.IsRectangularBMetric s d)
     (hcomp : BRectangularMetric.IsComplete d)
     (hT : IsGeneralizedPsiPhiContraction s d T φ ψ ϕ) :
-    ∃! z : X, T z = z ∧ φ z = 0 := by
+    (∃! z : X, T z = z) ∧ ∀ z : X, T z = z → φ z = 0 := by
   rcases hT with ⟨hφ, hψ, _, hϕ_usc, hϕ_lt, hϕ_zero, hcontr⟩
-  refine existsUnique_fixedPt_of_contraction_engine hd hcomp hφ (fun {a b x y} ha hb hau hbv ↦ ?_)
-    (fun {u v A B} hu_nn hv_nn hB_pos hBA hu_tend hv_tend hxy ↦ ?_)
-  · by_contra! hlt
-    have hineq := (hψ.monotoneOn ha (add_nonneg (add_nonneg (mul_nonneg (sq_nonneg s)
-      (hd.nonneg _ _)) (hφ.nonneg _)) (hφ.nonneg _)) hau).trans (hcontr x y)
-    rw [← hbv] at hineq
-    rcases eq_or_lt_of_le hb with rfl | hb_pos
-    · rw [(hϕ_zero 0 le_rfl).mpr rfl] at hineq
-      exact not_lt_of_ge hineq (hψ.map_pos (hb.trans_lt hlt))
-    · have hψb : ψ b ≤ ψ a := hψ.monotoneOn hb ha hlt.le
-      linarith [hϕ_lt b hb_pos]
-  · have hA_nn : 0 ≤ A := hB_pos.le.trans hBA
-    have hψu : Tendsto (fun k ↦ ψ (u k)) atTop (nhds (ψ A)) :=
-      (hψ.continuousOn A hA_nn).tendsto.comp
-        (tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ hu_tend
-          (Eventually.of_forall hu_nn))
-    have hle_ϕ : ∀ k, ψ (u k) ≤ ϕ (v k) := fun k ↦ by
-      rcases hxy k with ⟨x, y, hux, hvy⟩
-      have hineq := (hψ.monotoneOn (hu_nn k) (add_nonneg (add_nonneg (mul_nonneg (sq_nonneg s)
-        (hd.nonneg _ _)) (hφ.nonneg _)) (hφ.nonneg _)) hux).trans (hcontr x y)
-      rwa [← hvy] at hineq
-    have hψA_le_ϕB : ψ A ≤ ϕ B :=
-      le_of_upperSemicontinuousOn_of_tendsto hϕ_usc hv_nn hB_pos.le hv_tend hψu hle_ϕ
-    have hψB_le_ψA : ψ B ≤ ψ A := hψ.monotoneOn hB_pos.le hA_nn hBA
-    linarith [hϕ_lt B hB_pos]
+  refine existsUnique_fixedPt_of_contraction_engine hd hcomp hφ (fun u huT ↦ by
+      by_contra! hne
+      have hpos : 0 < φ u := lt_of_le_of_ne (hφ.nonneg u) (Ne.symm hne)
+      have hineq := hcontr u u
+      simp only [huT, hd.self, mul_zero, zero_add, weakContractionMax_apply, max_self] at hineq
+      linarith [hϕ_lt (φ u + φ u) (by linarith)])
+    (fun {a b x y} ha hb hau hbv ↦ by
+      by_contra! hlt
+      have hineq := (hψ.monotoneOn ha (add_nonneg (add_nonneg (mul_nonneg (sq_nonneg s)
+        (hd.nonneg _ _)) (hφ.nonneg _)) (hφ.nonneg _)) hau).trans (hcontr x y)
+      rw [← hbv] at hineq
+      rcases eq_or_lt_of_le hb with rfl | hb_pos
+      · rw [(hϕ_zero 0 le_rfl).mpr rfl] at hineq
+        exact not_lt_of_ge hineq (hψ.map_pos (hb.trans_lt hlt))
+      · have hψb : ψ b ≤ ψ a := hψ.monotoneOn hb ha hlt.le; linarith [hϕ_lt b hb_pos])
+    (fun {u v A B} hu_nn hv_nn hB_pos hBA hu_tend hv_tend hxy ↦ by
+      have hA_nn : 0 ≤ A := hB_pos.le.trans hBA
+      have hψu : Tendsto (fun k ↦ ψ (u k)) atTop (nhds (ψ A)) :=
+        (hψ.continuousOn A hA_nn).tendsto.comp
+          (tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ hu_tend
+            (Eventually.of_forall hu_nn))
+      have hle_ϕ : ∀ k, ψ (u k) ≤ ϕ (v k) := fun k ↦ by
+        rcases hxy k with ⟨x, y, hux, hvy⟩
+        have hineq := (hψ.monotoneOn (hu_nn k) (add_nonneg (add_nonneg (mul_nonneg (sq_nonneg s)
+          (hd.nonneg _ _)) (hφ.nonneg _)) (hφ.nonneg _)) hux).trans (hcontr x y)
+        rwa [← hvy] at hineq
+      have hψA_le_ϕB := le_of_upperSemicontinuousOn_of_tendsto
+        hϕ_usc hv_nn hB_pos.le hv_tend hψu hle_ϕ
+      have hψB_le_ψA : ψ B ≤ ψ A := hψ.monotoneOn hB_pos.le hA_nn hBA
+      linarith [hϕ_lt B hB_pos])
 
 end RossafiKariTheorems
 

@@ -15,10 +15,10 @@ import PaperLib.Probability.Combinatorics.BinomialRandomGraph.Correlation
 import PaperLib.Probability.Combinatorics.SetBernoulli.SecondMoment
 
 /-!
-# Sparse Random Graph Maximum-Degree Concentration (`\eqref{DV}`)
+# Sparse Random Graph Maximum-Degree Concentration (Equation (1))
 
 This module establishes the Frieze–Karoński high-probability bounds on the maximum degree
-$\Delta(G_{n, c/n})$ of a sparse binomial random graph, the derived power bounds `\eqref{DV}`
+$\Delta(G_{n, c/n})$ of a sparse binomial random graph, the derived power bounds in Equation (1)
 ($n^{1 - \theta} \le \Delta^\Delta \le n^{1 + \theta}$), and the asymptotic equivalence
 $\Delta(G_{n, c/n}) \sim \log n / \log \log n$ in Lean with standard axioms.
 
@@ -30,14 +30,14 @@ $\Delta(G_{n, c/n}) \sim \log n / \log \log n$ in Lean with standard axioms.
 - `holdsWhp_lower_le_maxDeg`: exact two-vertex degree correlation and Chebyshev second-moment lower
   tail `friezeKaronskiLower n ≤ maxDeg G` w.h.p.
 - `holdsWhp_friezeKaronski_maxDeg`: combined Frieze–Karoński maximum-degree concentration.
-- `holdsWhp_dv_pow_bounds`: `\eqref{DV}` bounds
+- `holdsWhp_dv_pow_bounds`: Equation (1) bounds
   `n ^ (1 - thetaParam n) ≤ (maxDeg G) ^ (maxDeg G) ≤ n ^ (1 + thetaParam n)` w.h.p.
 - `holdsWhp_maxDeg_asymp`, `holdsWhp_one_le_maxDeg`: asymptotic equivalence
   $\Delta(G_{n,c/n}) \sim \log n / \log \log n$ and eventual positivity $\Delta \ge 1$ w.h.p.
 
 ## Source correspondence
 
-Corresponds to `main.tex`, Section 2 (`\eqref{DV}`, lines 327–339),
+Corresponds to `main.tex`, Section 2 (Equation (1), lines 327–339),
 quoting Theorem 3.4 of Frieze and Karoński (2015).
 -/
 
@@ -1310,7 +1310,7 @@ theorem holdsWhp_lower_le_maxDeg {c : ℝ} (hc : 0 < c) :
   exact squeeze_zero' (Eventually.of_forall fun _ ↦ measureReal_nonneg) hbound
     (by simpa using (hterm1_lim.add hterm2_lim).add hterm3_lim)
 
-/-! ### 5. Combined Bounds, `\eqref{DV}` Power Bounds, and Asymptotics -/
+/-! ### 5. Combined Bounds, Equation (1) Power Bounds, and Asymptotics -/
 
 /-- **Combined Frieze–Karoński Maximum-Degree Concentration**: w.h.p.
 `friezeKaronskiLower n ≤ maxDeg G ≤ friezeKaronskiUpper n`. -/
@@ -1327,7 +1327,7 @@ private lemma rpow_self_mono {x y : ℝ} (hx : 1 ≤ x) (hxy : x ≤ y) :
   exact Real.exp_le_exp.mpr
     (mul_le_mul (Real.log_le_log hx_pos hxy) hxy (by linarith) (Real.log_nonneg (hx.trans hxy)))
 
-/-- **Equation `\eqref{DV}`**: w.h.p. $n^{1 - \theta(n)} \le \Delta(G)^{\Delta(G)} \le
+/-- **Equation (1)**: w.h.p. $n^{1 - \theta(n)} \le \Delta(G)^{\Delta(G)} \le
 n^{1 + \theta(n)}$ where $\theta(n) = \frac{4 \log\log\log n}{\log\log n}$. -/
 theorem holdsWhp_dv_pow_bounds {c : ℝ} (hc : 0 < c) :
     HoldsWhp c (fun n G ↦

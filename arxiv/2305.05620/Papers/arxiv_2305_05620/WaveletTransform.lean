@@ -56,19 +56,27 @@ under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 * Unitary Fourier transform (`logist_norm_gr.tex:118-120`): `unitaryFourier`,
   `unitaryFourier_eq_fourierIntegral`, `continuous_unitaryFourier`, `unitaryFourier_zero`,
   `norm_unitaryFourier_sub_zero_le`.
-* Admissibility condition `\label{3a}` and necessity/sufficiency (`logist_norm_gr.tex:114-121`):
+* Admissibility condition Eq. (6) and necessity/sufficiency (`logist_norm_gr.tex:114-122`):
   `admissibilityConst`, `IsAdmissibleWavelet`, `integral_eq_zero_of_isAdmissibleWavelet`,
   `isAdmissibleWavelet_of_weighted_integrable`.
 * Dilation-translation wavelet family (`logist_norm_gr.tex:123-126`): `waveletChild`,
   `waveletChild_one_zero`, `integrable_sq_waveletChild`, `integral_sq_waveletChild`,
   `integral_sq_waveletChild_eq_one`.
-* Continuous Wavelet Transform `\label{3bb}` (`logist_norm_gr.tex:127-129`):
+* Continuous Wavelet Transform Eq. (7) (`logist_norm_gr.tex:127-129`):
   `continuousWaveletTransform`, `continuousWaveletTransform_add`,
   `continuousWaveletTransform_sub`, `continuousWaveletTransform_smul`.
 
 ## Formalization Notes
 
-None.
+* `isAdmissibleWavelet_of_weighted_integrable` explicitly includes the square-integrability
+  hypothesis `MemLp ψ 2 volume`. In `logist_norm_gr.tex:121`, the prose sentence summarizing
+  Daubechies' sufficient admissibility criterion omits $\psi \in L^2(\mathbb{R})$ (before
+  introducing $\psi \in L^2(\mathbb{R})$ in the immediately following sentence,
+  `logist_norm_gr.tex:121-122`). Mathematically, zero mean and weighted $L^1$ integrability
+  only control the admissibility integrand near $\xi = 0$, while square-integrability (or
+  comparable high-frequency regularity) is required for integrability on $|\xi| \ge 1$
+  (consistent with Daubechies [D, p. 24], where mother wavelets belong to
+  $L^1(\mathbb{R}) \cap L^2(\mathbb{R})$).
 -/
 
 public section

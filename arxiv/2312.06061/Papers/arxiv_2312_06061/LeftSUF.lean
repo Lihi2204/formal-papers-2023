@@ -15,17 +15,17 @@ public import PaperLib.Algebra.Loop.Variety
 /-!
 # Foundations and Semi-Universal Flexibility (Sections 2 and 3)
 
-Section 2 definitions (`sec:intro`) and Section 3 results (`sec:leftSUF`) from
+Section 2 definitions and Section 3 results from
 *Loops with universal and semi-universal flexibility* (`arXiv:2312.06061v1`), built directly on
 `PaperLib.Algebra.Loop.Variety` and `PaperLib.Algebra.Loop.Isotope`:
 - Section 2: universally flexible (`Loop.IsUniversallyFlexible`), left/right semi-universally
   flexible (`Loop.IsLeftSUF`, `Loop.IsRightSUF`, `Loop.IsSUF`), and equational / commutator
-  characterizations `\eqref{eq:uflex}`--`\eqref{eq:hflex-t2}`.
-- Section 3: alternative left-SUF equation `\eqref{eq:leftSUF3}`, associativity transfer
-  `Lemma~\ref{lem:assoc}`, power-commutation `Lemma~\ref{lem:xyx}`, power-associativity of left
-  SUF loops (`Theorem~\ref{thm:pa}`), the fivefold SUF associativity equivalence `\eqref{eqn:abc}`,
-  generalized power flexibility `Theorem~\ref{thm:xyx}`, and the 6-element left-SUF, non-right-SUF
-  example (`Table~\ref{table:lsuf}`) with all structural properties (simplicity, trivial nuclei,
+  characterizations `(1)`--`(7)`.
+- Section 3: alternative left-SUF equation `(8)`, associativity transfer
+  `Lemma 3.1`, power-commutation `Lemma 3.2`, power-associativity of left
+  SUF loops (`Theorem 3.3`), the fivefold SUF associativity equivalence `(10)`,
+  generalized power flexibility `Theorem 3.4`, and the 6-element left-SUF, non-right-SUF
+  example (`Table 1` / `Example 3.5`) with all structural properties (simplicity, trivial nuclei,
   two-element proper subloops, `LIP`, `LALT`, and automorphisms `R(x) L(x)⁻¹`).
 
 ## Main declarations
@@ -50,14 +50,14 @@ Section 2 definitions (`sec:intro`) and Section 3 results (`sec:leftSUF`) from
   `Papers.arxiv_2312_06061.LeftSUFLoop6.hasLeftInverseProperty`,
   `Papers.arxiv_2312_06061.LeftSUFLoop6.isLeftAlternative`,
   `Papers.arxiv_2312_06061.LeftSUFLoop6.rightMulCompLeftMulInvAut`: the 6-element
-  counterexample (`table:lsuf`).
+  counterexample (`Table 1` / `Example 3.5`).
 
 ## Source correspondence
 
 - `main.tex`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2312_06061
 
@@ -68,7 +68,7 @@ open Loop
 section LeftSUFTheory
 variable {L : Type*} [Loop L]
 
-/-- Equation `\eqref{eq:leftSUF3}`: in a left SUF loop,
+/-- Equation `(8)`: in a left SUF loop,
 `(x * (y * u)) / u = (x * (y * (x * u))) / (x * u)` for all `u, x, y : L`. -/
 theorem leftSUF_rdiv_eq (h : IsLeftSUF L) (u x y : L) :
     Quasigroup.rdiv (x * (y * u)) u =
@@ -78,7 +78,7 @@ theorem leftSUF_rdiv_eq (h : IsLeftSUF L) (u x y : L) :
   exact Quasigroup.mul_right_cancel (x := x * u) <| by
     rw [Quasigroup.rdiv_mul_cancel, ← heq]
 
-/-- Equivalence `(i) ↔ (ii)` of `Lemma~\ref{lem:assoc}`: in a left SUF loop `L`,
+/-- Equivalence `(i) ↔ (ii)` of `Lemma 3.1`: in a left SUF loop `L`,
 `a * (b * c) = (a * b) * c ↔ (a * b) * (a * c) = a * (b * (a * c))`. -/
 theorem leftSUF_assoc_iff_assoc_mul_left (h : IsLeftSUF L) (a b c : L) :
     a * (b * c) = (a * b) * c ↔ (a * b) * (a * c) = a * (b * (a * c)) := by
@@ -94,7 +94,7 @@ theorem leftSUF_assoc_iff_assoc_mul_left (h : IsLeftSUF L) (a b c : L) :
       rw [h1, ← hmul, Quasigroup.mul_rdiv_cancel]
     exact (Quasigroup.rdiv_eq_iff.mp h2).symm
 
-/-- Equivalence `(i) ↔ (iii)` of `Lemma~\ref{lem:assoc}`: in a left SUF loop `L`,
+/-- Equivalence `(i) ↔ (iii)` of `Lemma 3.1`: in a left SUF loop `L`,
 `a * (b * c) = (a * b) * c ↔ (a * b) * Quasigroup.ldiv a c = a * (b * Quasigroup.ldiv a c)`. -/
 theorem leftSUF_assoc_iff_assoc_ldiv_right (h : IsLeftSUF L) (a b c : L) :
     a * (b * c) = (a * b) * c ↔
@@ -103,7 +103,7 @@ theorem leftSUF_assoc_iff_assoc_ldiv_right (h : IsLeftSUF L) (a b c : L) :
   rw [Quasigroup.mul_ldiv_cancel] at h1
   exact eq_comm.trans (h1.symm.trans eq_comm)
 
-/-- Helper step for `Lemma~\ref{lem:xyx}`: shifting the exponent by `+1` or `-1`. -/
+/-- Helper step for `Lemma 3.2`: shifting the exponent by `+1` or `-1`. -/
 private theorem leftSUF_mul_zpow_assoc_step (h : IsLeftSUF L) (x y : L) (n : ℤ) :
     (x * (y * zpow x n) = (x * y) * zpow x n) ↔
       (x * (y * zpow x (n + 1)) = (x * y) * zpow x (n + 1)) := by
@@ -111,7 +111,7 @@ private theorem leftSUF_mul_zpow_assoc_step (h : IsLeftSUF L) (x y : L) (n : ℤ
   rw [← Loop.zpow_add_one x n] at h1
   exact h1.trans eq_comm
 
-/-- `Lemma~\ref{lem:xyx}`: in a left SUF loop `L`, `x * (y * zpow x n) = (x * y) * zpow x n`
+/-- `Lemma 3.2`: in a left SUF loop `L`, `x * (y * zpow x n) = (x * y) * zpow x n`
 for all `x, y : L` and `n : ℤ`. -/
 theorem leftSUF_mul_zpow_assoc (h : IsLeftSUF L) (x y : L) (n : ℤ) :
     x * (y * zpow x n) = (x * y) * zpow x n := by
@@ -123,7 +123,7 @@ theorem leftSUF_mul_zpow_assoc (h : IsLeftSUF L) (x y : L) (n : ℤ) :
     rw [show (-(k : ℤ) - 1 + 1 : ℤ) = -(k : ℤ) by omega] at hstep
     exact hstep.mpr ih
 
-/-- `Theorem~\ref{thm:pa}`: every left SUF loop is power-associative. -/
+/-- `Theorem 3.3`: every left SUF loop is power-associative. -/
 theorem leftSUF_isPowerAssociative (h : IsLeftSUF L) : IsPowerAssociative L := by
   rw [isPowerAssociative_iff_zpow_add]
   intro x m n
@@ -147,7 +147,7 @@ end LeftSUFTheory
 section SUFTheory
 variable {L : Type*} [Loop L]
 
-/-- Right-SUF dual of `Lemma~\ref{lem:assoc}`: obtained by duality on `MulOpposite L`. -/
+/-- Right-SUF dual of `Lemma 3.1`: obtained by duality on `MulOpposite L`. -/
 private theorem rightSUF_assoc_iff_mul_right_assoc (h : IsRightSUF L) (a b c : L) :
     (a * b) * c = a * (b * c) ↔
       ((a * c) * b) * c = (a * c) * (b * c) := by
@@ -164,7 +164,7 @@ private theorem rightSUF_assoc_iff_mul_right_assoc (h : IsRightSUF L) (a b c : L
     simp only [← MulOpposite.op_mul, MulOpposite.op_inj, eq_comm]
   exact hl.symm.trans (h1.trans hr)
 
-/-- Right-SUF dual `(i) ↔ (v)` of `\eqref{eqn:abc}` via `MulOpposite L`. -/
+/-- Right-SUF dual `(i) ↔ (v)` of `(10)` via `MulOpposite L`. -/
 private theorem rightSUF_assoc_iff_rdiv_left_assoc (h : IsRightSUF L) (a b c : L) :
     (a * b) * c = a * (b * c) ↔
       (Quasigroup.rdiv a c * b) * c = Quasigroup.rdiv a c * (b * c) := by
@@ -183,7 +183,7 @@ private theorem rightSUF_assoc_iff_rdiv_left_assoc (h : IsRightSUF L) (a b c : L
     simp only [MulOpposite.op_ldiv, ← MulOpposite.op_mul, MulOpposite.op_inj, eq_comm]
   exact hl.symm.trans (h1.trans hr)
 
-/-- Equation `\eqref{eqn:abc}`: fivefold equivalence for associativity in an SUF loop `L`. -/
+/-- Equation `(10)`: fivefold equivalence for associativity in an SUF loop `L`. -/
 theorem suf_assoc_fivefold (h : IsSUF L) (a b c : L) :
     ((a * b) * c = a * (b * c) ↔ (a * b) * (a * c) = a * (b * (a * c))) ∧
     ((a * b) * c = a * (b * c) ↔ ((a * c) * b) * c = (a * c) * (b * c)) ∧
@@ -224,7 +224,7 @@ private theorem suf_assoc_pos_pos (h : IsSUF L) (x y : L) (hpa : IsPowerAssociat
         subst heq
         exact h.isFlexible (zpow x ((m' + 1 : ℕ) : ℤ)) y
 
-/-- `Theorem~\ref{thm:xyx}`: in an SUF loop `L`, `(x^m * y) * x^n = x^m * (y * x^n)` for all
+/-- `Theorem 3.4`: in an SUF loop `L`, `(x^m * y) * x^n = x^m * (y * x^n)` for all
 `x, y : L` and all `m, n : ℤ`. Equivalently, `leftMulPerm (zpow x m)` and
 `rightMulPerm (zpow x n)` commute. -/
 theorem suf_zpow_mul_zpow_assoc (h : IsSUF L) (x y : L) (m n : ℤ) :
@@ -294,7 +294,7 @@ theorem suf_zpow_mul_zpow_assoc (h : IsSUF L) (x y : L) (m n : ℤ) :
   lift (i * m + n) to ℕ using le_of_lt hi with b hb
   exact suf_assoc_pos_pos h x y hpa a b
 
-/-- Permutation commutator form of `Theorem~\ref{thm:xyx}`: in an SUF loop `L`,
+/-- Permutation commutator form of `Theorem 3.4`: in an SUF loop `L`,
 `leftMulPerm (zpow x m)` commutes with `rightMulPerm (zpow x n)`. -/
 theorem suf_commute_leftMulPerm_rightMulPerm_zpow (h : IsSUF L) (x : L) (m n : ℤ) :
     Commute (Quasigroup.leftMulPerm (zpow x m)) (Quasigroup.rightMulPerm (zpow x n)) :=
@@ -302,9 +302,9 @@ theorem suf_commute_leftMulPerm_rightMulPerm_zpow (h : IsSUF L) (x : L) (m n : �
 
 end SUFTheory
 
-/-! ### Section 3 Example (`Table~\ref{table:lsuf}`) -/
+/-! ### Section 3 Example (`Table 1` / `Example 3.5`) -/
 
-/-- The 6-element loop of `Table~\ref{table:lsuf}`: left semi-universally flexible, not right
+/-- The 6-element loop of `Table 1`: left semi-universally flexible, not right
 semi-universally flexible, simple, with trivial nuclei, only 2-element proper subloops, `LIP`,
 `LALT`, and every `R(x) * L(x)⁻¹` an automorphism. -/
 @[ext] structure LeftSUFLoop6 where
@@ -314,7 +314,7 @@ semi-universally flexible, simple, with trivial nuclei, only 2-element proper su
 
 namespace LeftSUFLoop6
 
-/-- Multiplication table of `Table~\ref{table:lsuf}`. -/
+/-- Multiplication table of `Table 1`. -/
 def mulVal (x y : Fin 6) : Fin 6 :=
   match x.val, y.val with
   | 0, _ => y
@@ -325,10 +325,10 @@ def mulVal (x y : Fin 6) : Fin 6 :=
   | 5, 0 => 5 | 5, 1 => 3 | 5, 2 => 4 | 5, 3 => 1 | 5, 4 => 2 | 5, 5 => 0
   | _, _ => y
 
-/-- Left division table of `Table~\ref{table:lsuf}` (`x \ y = x * y`). -/
+/-- Left division table of `Table 1` (`x \ y = x * y`). -/
 def ldivVal (x y : Fin 6) : Fin 6 := mulVal x y
 
-/-- Right division table of `Table~\ref{table:lsuf}`. -/
+/-- Right division table of `Table 1`. -/
 def rdivVal (x y : Fin 6) : Fin 6 :=
   match x.val, y.val with
   | _, 0 => x

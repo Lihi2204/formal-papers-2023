@@ -10,8 +10,9 @@ module
 -/
 
 public import Papers.arxiv_2304_07799.MixtureSplitting
-public import Mathlib.Analysis.Calculus.FDeriv.Mul
+public import Mathlib.Analysis.Calculus.FDeriv.Basic
 import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Analysis.Calculus.FDeriv.Mul
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -38,9 +39,11 @@ entropy dissipation inequality in Chao Zhang and Lifeng Wang,
   heat flux $\mathbf{q}_k = -\alpha_k \lambda_k \nabla T_k$.
 - `Papers.arxiv_2304_07799.entropyProduction_identity`: exact decomposition of total entropy
   production into pressure relaxation, thermal relaxation, viscous dissipation, and heat
-  conduction (`apssamp.tex`, eqs. `871`–`873`).
+  conduction (`apssamp.tex`, lines 870–874).
 - `Papers.arxiv_2304_07799.secondLaw_entropy_dissipation`: non-negativity of total entropy
-  production in spatial dimension $d \le 3$ (`apssamp.tex`, eq. `eq:entropy_ineq`).
+  production in spatial dimension $d \le 3$ (`apssamp.tex`, Eq. (17) / `eq:entropy_ineq`).
+- `Papers.arxiv_2304_07799.secondLaw_entropy_dissipation_witness`: non-degenerate 3D
+  instantiation verifying joint satisfiability and strict entropy production.
 
 ## Source correspondence
 
@@ -53,10 +56,13 @@ entropy dissipation inequality in Chao Zhang and Lifeng Wang,
 
 ## Formalization Notes
 
-None.
+- Spatial dimension guard in `secondLaw_entropy_dissipation` (`apssamp.tex`, Appendix, line 875):
+  non-negativity of viscous dissipation $\mathcal{S}_k \ge 0$ with the 3D Stokes $-2/3$ trace
+  coefficient requires $d \le 3$ (see `viscousDissipation_four_dim_counterexample` in
+  `MixtureSplitting.lean`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2304_07799
 
@@ -68,27 +74,30 @@ open scoped InnerProductSpace
 
 /-- Inter-phase velocity relaxation $\mathcal{M}_k = \vartheta (\mathbf{u}_{k^*} - \mathbf{u}_k)$.
 -/
+@[nolint defsWithUnderscore]
 def velocityRelaxation {d : ℕ} (ϑ : ℝ) (u : Fin 2 → EuclideanSpace ℝ (Fin d))
     (k : Fin 2) : EuclideanSpace ℝ (Fin d) :=
   ϑ • (u (otherIdx k) - u k)
 
 theorem velocityRelaxation_def {d : ℕ} (ϑ : ℝ) (u : Fin 2 → EuclideanSpace ℝ (Fin d))
     (k : Fin 2) :
-    velocityRelaxation ϑ u k = ϑ • (u (otherIdx k) - u k) := rfl
+    velocityRelaxation ϑ u k = ϑ • (u (otherIdx k) - u k) := by rfl
 
 /-- Inter-phase pressure relaxation $\mathcal{F}_k = \varsigma (p_k - p_{k^*})$. -/
+@[nolint defsWithUnderscore]
 def pressureRelaxation (ς : ℝ) (p : Fin 2 → ℝ) (k : Fin 2) : ℝ :=
   ς * (p k - p (otherIdx k))
 
 theorem pressureRelaxation_def (ς : ℝ) (p : Fin 2 → ℝ) (k : Fin 2) :
-    pressureRelaxation ς p k = ς * (p k - p (otherIdx k)) := rfl
+    pressureRelaxation ς p k = ς * (p k - p (otherIdx k)) := by rfl
 
 /-- Inter-phase thermal relaxation $\mathcal{Q}_k = \eta (T_{k^*} - T_k)$. -/
+@[nolint defsWithUnderscore]
 def thermalRelaxation (η : ℝ) (T : Fin 2 → ℝ) (k : Fin 2) : ℝ :=
   η * (T (otherIdx k) - T k)
 
 theorem thermalRelaxation_def (η : ℝ) (T : Fin 2 → ℝ) (k : Fin 2) :
-    thermalRelaxation η T k = η * (T (otherIdx k) - T k) := rfl
+    thermalRelaxation η T k = η * (T (otherIdx k) - T k) := by rfl
 
 /-- Action-reaction symmetry $\mathcal{Q}_0 + \mathcal{Q}_1 = 0$. -/
 theorem thermalRelaxation_zero_add_one (η : ℝ) (T : Fin 2 → ℝ) :
@@ -104,19 +113,21 @@ theorem pressureRelaxation_zero_add_one (ς : ℝ) (p : Fin 2 → ℝ) :
 
 /-- Total internal energy source $\mathcal{G}_k = q_k + \mathcal{I}_k + \mathcal{S}_k +
 \mathcal{Q}_k$. -/
+@[nolint defsWithUnderscore]
 def internalEnergySource (q extSrc viscDiss thermRelax : ℝ) : ℝ :=
   q + extSrc + viscDiss + thermRelax
 
 theorem internalEnergySource_def (q extSrc viscDiss thermRelax : ℝ) :
-    internalEnergySource q extSrc viscDiss thermRelax = q + extSrc + viscDiss + thermRelax := rfl
+    internalEnergySource q extSrc viscDiss thermRelax = q + extSrc + viscDiss + thermRelax := by rfl
 
 /-- Reduced entropy generation rate $\bigl((p_k - p_I)\mathcal{F}_k + \mathcal{G}_k\bigr) / T_k$.
 -/
+@[nolint defsWithUnderscore]
 def reducedEntropyGeneration (p pI F G T : ℝ) : ℝ :=
   ((p - pI) * F + G) / T
 
 theorem reducedEntropyGeneration_def (p pI F G T : ℝ) :
-    reducedEntropyGeneration p pI F G T = ((p - pI) * F + G) / T := rfl
+    reducedEntropyGeneration p pI F G T = ((p - pI) * F + G) / T := by rfl
 
 /-- Exact interfacial pressure-relaxation entropy production identity:
 $\sum_{k=0}^1 \frac{(p_k - p_I)\mathcal{F}_k}{T_k} =
@@ -144,6 +155,7 @@ theorem thermalRelaxation_entropy_sum {T : Fin 2 → ℝ} (η : ℝ)
 
 /-- Divergence $\nabla \cdot \mathbf{v} = \sum_{i=0}^{d-1} \langle e_i, D\mathbf{v}(e_i)\rangle$
 of a Fréchet derivative $D\mathbf{v} : \mathbb{R}^d \toL[\mathbb{R}] \mathbb{R}^d$. -/
+@[nolint defsWithUnderscore]
 def euclidDiv {d : ℕ}
     (D : EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d)) : ℝ :=
   ∑ i : Fin d,
@@ -153,29 +165,31 @@ theorem euclidDiv_def {d : ℕ}
     (D : EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d)) :
     euclidDiv D =
       ∑ i : Fin d,
-        inner ℝ (EuclideanSpace.single i (1 : ℝ)) (D (EuclideanSpace.single i (1 : ℝ))) :=
+        inner ℝ (EuclideanSpace.single i (1 : ℝ)) (D (EuclideanSpace.single i (1 : ℝ))) := by
   rfl
 
 /-- Gradient vector $\nabla f = \sum_{i=0}^{d-1} Df(e_i) e_i$ of a Fréchet derivative
 $Df : \mathbb{R}^d \toL[\mathbb{R}] \mathbb{R}$. -/
+@[nolint defsWithUnderscore]
 def euclidGrad {d : ℕ} (L : EuclideanSpace ℝ (Fin d) →L[ℝ] ℝ) :
     EuclideanSpace ℝ (Fin d) :=
   WithLp.toLp 2 (fun i : Fin d ↦ L (EuclideanSpace.single i (1 : ℝ)))
 
 theorem euclidGrad_def {d : ℕ} (L : EuclideanSpace ℝ (Fin d) →L[ℝ] ℝ) :
-    euclidGrad L = WithLp.toLp 2 (fun i : Fin d ↦ L (EuclideanSpace.single i (1 : ℝ))) := rfl
+    euclidGrad L = WithLp.toLp 2 (fun i : Fin d ↦ L (EuclideanSpace.single i (1 : ℝ))) := by rfl
 
 @[simp]
 theorem euclidGrad_apply {d : ℕ} (L : EuclideanSpace ℝ (Fin d) →L[ℝ] ℝ) (i : Fin d) :
-    (euclidGrad L).ofLp i = L (EuclideanSpace.single i (1 : ℝ)) := rfl
+    (euclidGrad L).ofLp i = L (EuclideanSpace.single i (1 : ℝ)) := by rfl
 
 /-- Fourier heat conduction flux $\mathbf{q}_k = -\alpha_k \lambda_k \nabla T_k$. -/
+@[nolint defsWithUnderscore]
 def fourierHeatFlux {d : ℕ} (α lam : ℝ) (gradT : EuclideanSpace ℝ (Fin d)) :
     EuclideanSpace ℝ (Fin d) :=
   (-(α * lam)) • gradT
 
 theorem fourierHeatFlux_def {d : ℕ} (α lam : ℝ) (gradT : EuclideanSpace ℝ (Fin d)) :
-    fourierHeatFlux α lam gradT = (-(α * lam)) • gradT := rfl
+    fourierHeatFlux α lam gradT = (-(α * lam)) • gradT := by rfl
 
 private lemma euclidDiv_eq_sum {d : ℕ}
     (D : EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d)) :
@@ -242,8 +256,9 @@ theorem fourier_grad_inv_inner_eq {d : ℕ}
 
 /-! ### 3. Exact Entropy Production Identity and Second-Law Inequality -/
 
-/-- Exact Appendix entropy production decomposition (`apssamp.tex`, eqs. `871`–`873`):
-$$\sum_{k=0}^1 \alpha_k \rho_k \frac{\mathrm{D}_k s_k}{\mathrm{D}t} +
+/-- Exact entropy production decomposition into pressure relaxation, thermal relaxation,
+viscous dissipation, and Fourier heat conduction:
+$$\sum_{k=0}^1 \mathrm{DsDt}_k +
 \sum_{k=0}^1 \nabla \cdot \left(\frac{\mathbf{q}_k}{T_k}\right) -
 \sum_{k=0}^1 \frac{\mathcal{I}_k}{T_k} =
 \frac{\alpha_1 \varsigma (p_0 - p_1)^2}{T_0} +
@@ -303,11 +318,11 @@ theorem entropyProduction_identity {d : ℕ}
   rw [hsplit0, hsplit1]
   linarith
 
-/-- Second-Law Entropy Dissipation Inequality (`apssamp.tex`, eq. `eq:entropy_ineq`):
-in spatial dimension $d \le 3$, under $\alpha_0 + \alpha_1 = 1$, $\alpha_k \ge 0$, $T_k > 0$,
-$\varsigma \ge 0$, $\eta \ge 0$, Newtonian viscous stresses ($\mu_k \ge 0, \mu_{b,k} \ge 0$),
-and Fourier heat conduction ($\lambda_k \ge 0$), total entropy production is non-negative:
-$$0 \le \sum_{k=0}^1 \alpha_k \rho_k \frac{\mathrm{D}_k s_k}{\mathrm{D}t} +
+/-- Second-Law Entropy Dissipation Inequality: in spatial dimension $d \le 3$, under
+$\alpha_0 + \alpha_1 = 1$, $\alpha_k \ge 0$, $T_k > 0$, $\varsigma \ge 0$, $\eta \ge 0$,
+Newtonian viscous stresses ($\mu_k \ge 0, \mu_{b,k} \ge 0$), and Fourier heat conduction
+($\lambda_k \ge 0$), total reduced entropy production is non-negative:
+$$0 \le \sum_{k=0}^1 \mathrm{DsDt}_k +
 \sum_{k=0}^1 \nabla \cdot \left(\frac{\mathbf{q}_k}{T_k}\right) -
 \sum_{k=0}^1 \frac{\mathcal{I}_k}{T_k}.$$ -/
 theorem secondLaw_entropy_dissipation {d : ℕ} (hd : d ≤ 3)
@@ -353,6 +368,134 @@ theorem secondLaw_entropy_dissipation {d : ℕ} (hd : d ≤ 3)
     rw [hfourier 1, fourier_grad_inv_inner_eq (hT 1) (hT_pos 1).ne' (hinvT 1)]
     have := hα 1; have := hlam 1; have := hT_pos 1; positivity
   linarith
+
+/-- Non-degenerate 3D witness showing that all hypotheses of `secondLaw_entropy_dissipation`
+are jointly satisfiable with non-zero pressure/temperature disequilibrium, viscous shear, and
+heat conduction, yielding strictly positive entropy production. -/
+theorem secondLaw_entropy_dissipation_witness :
+    ∃ (α p μ μb lam I_src DsDt : Fin 2 → ℝ) (ς η : ℝ)
+      (gradU : Fin 2 → Matrix (Fin 3) (Fin 3) ℝ)
+      (qField : Fin 2 → EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3))
+      (TField : Fin 2 → EuclideanSpace ℝ (Fin 3) → ℝ)
+      (Dq D_qT : Fin 2 → EuclideanSpace ℝ (Fin 3) →L[ℝ] EuclideanSpace ℝ (Fin 3))
+      (DT D_invT : Fin 2 → EuclideanSpace ℝ (Fin 3) →L[ℝ] ℝ)
+      (x : EuclideanSpace ℝ (Fin 3)),
+      α 0 + α 1 = 1 ∧ (∀ k, 0 ≤ α k) ∧ (∀ k, 0 < TField k x) ∧
+      0 ≤ ς ∧ 0 ≤ η ∧ (∀ k, 0 ≤ μ k) ∧ (∀ k, 0 ≤ μb k) ∧ (∀ k, 0 ≤ lam k) ∧
+      (∀ k, HasFDerivAt (qField k) (Dq k) x) ∧ (∀ k, HasFDerivAt (TField k) (DT k) x) ∧
+      (∀ k, HasFDerivAt (fun y ↦ (TField k y)⁻¹ • qField k y) (D_qT k) x) ∧
+      (∀ k, HasFDerivAt (fun y ↦ (TField k y)⁻¹) (D_invT k) x) ∧
+      (∀ k, qField k x = fourierHeatFlux (α k) (lam k) (euclidGrad (DT k))) ∧
+      (∀ k, DsDt k = reducedEntropyGeneration (p k) (interfacialPressure α p)
+        (pressureRelaxation ς p k)
+        (internalEnergySource (-euclidDiv (Dq k)) (I_src k)
+          (viscousDissipation (α k) (μ k) (μb k) (gradU k))
+          (thermalRelaxation η (fun j ↦ TField j x) k))
+        (TField k x)) ∧
+      0 < (DsDt 0 + DsDt 1) + (euclidDiv (D_qT 0) + euclidDiv (D_qT 1)) -
+        (I_src 0 / TField 0 x + I_src 1 / TField 1 x) := by
+  let α : Fin 2 → ℝ := fun _ ↦ 1 / 2
+  let p : Fin 2 → ℝ := ![2, 1]
+  let μ : Fin 2 → ℝ := fun _ ↦ 1
+  let μb : Fin 2 → ℝ := fun _ ↦ 0
+  let lam : Fin 2 → ℝ := fun _ ↦ 1
+  let I_src : Fin 2 → ℝ := fun _ ↦ 0
+  let ς : ℝ := 1
+  let η : ℝ := 1
+  let gradU : Fin 2 → Matrix (Fin 3) (Fin 3) ℝ :=
+    ![Matrix.of (fun i j ↦ if i = 0 ∧ j = 1 then (1 : ℝ) else 0), 0]
+  let e0 : EuclideanSpace ℝ (Fin 3) := EuclideanSpace.single 0 (1 : ℝ)
+  let x : EuclideanSpace ℝ (Fin 3) := 0
+  let DT0 : EuclideanSpace ℝ (Fin 3) →L[ℝ] ℝ := innerSL ℝ e0
+  let DT : Fin 2 → EuclideanSpace ℝ (Fin 3) →L[ℝ] ℝ := ![DT0, 0]
+  let TField : Fin 2 → EuclideanSpace ℝ (Fin 3) → ℝ :=
+    ![fun y ↦ 1 + DT0 y, fun _ ↦ 2]
+  let q0 : EuclideanSpace ℝ (Fin 3) := fourierHeatFlux (α 0) (lam 0) (euclidGrad DT0)
+  let qField : Fin 2 → EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3) :=
+    ![fun _ ↦ q0, fun _ ↦ 0]
+  let Dq : Fin 2 → EuclideanSpace ℝ (Fin 3) →L[ℝ] EuclideanSpace ℝ (Fin 3) := 0
+  let D_invT0 : EuclideanSpace ℝ (Fin 3) →L[ℝ] ℝ := (-(1 : ℝ)) • DT0
+  let D_invT : Fin 2 → EuclideanSpace ℝ (Fin 3) →L[ℝ] ℝ := ![D_invT0, 0]
+  let D_qT : Fin 2 → EuclideanSpace ℝ (Fin 3) →L[ℝ] EuclideanSpace ℝ (Fin 3) :=
+    ![D_invT0.smulRight q0, 0]
+  let DsDt : Fin 2 → ℝ := fun k ↦
+    reducedEntropyGeneration (p k) (interfacialPressure α p) (pressureRelaxation ς p k)
+      (internalEnergySource (-euclidDiv (Dq k)) (I_src k)
+        (viscousDissipation (α k) (μ k) (μb k) (gradU k))
+        (thermalRelaxation η (fun j ↦ TField j x) k))
+      (TField k x)
+  have hT0_val : TField 0 x = 1 := by simp [TField, x, DT0]
+  have hT1_val : TField 1 x = 2 := rfl
+  have hα_sum : α 0 + α 1 = 1 := by norm_num [α]
+  have hα : ∀ k, 0 ≤ α k := fun _ ↦ by norm_num [α]
+  have hT_pos : ∀ k, 0 < TField k x := fun k ↦ by
+    fin_cases k <;> simp [hT0_val, hT1_val]
+  have hς : 0 ≤ ς := zero_le_one
+  have hη : 0 ≤ η := zero_le_one
+  have hμ : ∀ k, 0 ≤ μ k := fun _ ↦ zero_le_one
+  have hμb : ∀ k, 0 ≤ μb k := fun _ ↦ le_rfl
+  have hlam : ∀ k, 0 ≤ lam k := fun _ ↦ zero_le_one
+  have hq : ∀ k, HasFDerivAt (qField k) (Dq k) x := fun k ↦ by
+    fin_cases k <;> exact hasFDerivAt_const _ x
+  have hT : ∀ k, HasFDerivAt (TField k) (DT k) x := fun k ↦ by
+    fin_cases k
+    · exact DT0.hasFDerivAt.const_add 1
+    · exact hasFDerivAt_const _ x
+  have hinvT : ∀ k, HasFDerivAt (fun y ↦ (TField k y)⁻¹) (D_invT k) x := fun k ↦ by
+    fin_cases k
+    · have h1 := ((hasDerivAt_inv (by simp [hT0_val] : TField 0 x ≠ 0)).hasFDerivAt).comp x
+        (hT 0)
+      refine h1.congr_fderiv ?_
+      ext v
+      simp [D_invT, D_invT0, hT0_val, DT]
+    · simpa [TField, D_invT] using hasFDerivAt_const (2 : ℝ)⁻¹ x
+  have hqT : ∀ k, HasFDerivAt (fun y ↦ (TField k y)⁻¹ • qField k y) (D_qT k) x := fun k ↦ by
+    fin_cases k
+    · refine ((hinvT 0).smul (hq 0)).congr_fderiv ?_
+      ext v
+      simp [Dq, D_qT, qField, D_invT]
+    · simpa [qField, D_qT] using hasFDerivAt_const (0 : EuclideanSpace ℝ (Fin 3)) x
+  have hfourier : ∀ k, qField k x = fourierHeatFlux (α k) (lam k) (euclidGrad (DT k)) := by
+    intro k
+    fin_cases k
+    · rfl
+    · rw [fourierHeatFlux_def, euclidGrad_def]
+      ext i
+      simp [qField, DT]
+  have hEnt : ∀ k, DsDt k = reducedEntropyGeneration (p k) (interfacialPressure α p)
+      (pressureRelaxation ς p k)
+      (internalEnergySource (-euclidDiv (Dq k)) (I_src k)
+        (viscousDissipation (α k) (μ k) (μb k) (gradU k))
+        (thermalRelaxation η (fun j ↦ TField j x) k))
+      (TField k x) := fun _ ↦ rfl
+  have hid := entropyProduction_identity ς η hα_sum hq hT (fun k ↦ (hT_pos k).ne') hqT hinvT hEnt
+  have hnonneg := secondLaw_entropy_dissipation (by decide : 3 ≤ 3) ς η hα_sum hα hT_pos hς hη
+    hμ hμb hlam hq hT hqT hinvT hfourier hEnt
+  have hne : (DsDt 0 + DsDt 1) + (euclidDiv (D_qT 0) + euclidDiv (D_qT 1)) -
+      (I_src 0 / TField 0 x + I_src 1 / TField 1 x) ≠ 0 := by
+    rw [hid]
+    have hp0 : 0 < α 1 * ς * (p 0 - p 1) ^ 2 / TField 0 x := by
+      simp [α, ς, p, hT0_val]
+    have hp1 : 0 ≤ α 0 * ς * (p 1 - p 0) ^ 2 / TField 1 x := by
+      have := hα 0; have := hT_pos 1; positivity
+    have hth : 0 ≤ η * (TField 1 x - TField 0 x) ^ 2 / (TField 0 x * TField 1 x) := by
+      have := hT_pos 0; have := hT_pos 1; positivity
+    have hs0 : 0 ≤ viscousDissipation (α 0) (μ 0) (μb 0) (gradU 0) / TField 0 x :=
+      div_nonneg (viscousDissipation_nonneg (by decide) (hα 0) (hμ 0) (hμb 0) (gradU 0))
+        (hT_pos 0).le
+    have hs1 : 0 ≤ viscousDissipation (α 1) (μ 1) (μb 1) (gradU 1) / TField 1 x :=
+      div_nonneg (viscousDissipation_nonneg (by decide) (hα 1) (hμ 1) (hμb 1) (gradU 1))
+        (hT_pos 1).le
+    have hq0 : 0 ≤ inner ℝ (qField 0 x) (euclidGrad (D_invT 0)) := by
+      rw [hfourier 0, fourier_grad_inv_inner_eq (hT 0) (hT_pos 0).ne' (hinvT 0)]
+      have := hα 0; have := hlam 0; have := hT_pos 0; positivity
+    have hq1 : 0 ≤ inner ℝ (qField 1 x) (euclidGrad (D_invT 1)) := by
+      rw [hfourier 1, fourier_grad_inv_inner_eq (hT 1) (hT_pos 1).ne' (hinvT 1)]
+      have := hα 1; have := hlam 1; have := hT_pos 1; positivity
+    linarith
+  exact ⟨α, p, μ, μb, lam, I_src, DsDt, ς, η, gradU, qField, TField, Dq, D_qT, DT, D_invT, x,
+    hα_sum, hα, hT_pos, hς, hη, hμ, hμb, hlam, hq, hT, hqT, hinvT, hfourier, hEnt,
+    lt_of_le_of_ne hnonneg hne.symm⟩
 
 end
 

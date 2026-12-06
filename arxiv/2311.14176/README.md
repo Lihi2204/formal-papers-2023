@@ -14,7 +14,7 @@ Lean 4 formalization of Federico Sau, *"Concentration and local smoothness of th
 
 ## Mathematical Scope
 
-This directory formalizes Sections 1–7 of `main.tex` (`arXiv:2311.14176v1`) in `namespace Papers.arxiv_2311_14176`, exported through the umbrella module `Papers/arxiv-2311.14176.lean`. Every declaration in `Papers.arxiv_2311_14176` and its supporting `PaperLib` modules is proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+This directory formalizes Sections 1–7 of `main.tex` (`arXiv:2311.14176v1`) in `namespace Papers.arxiv_2311_14176` under `Papers/arxiv_2311_14176/` (Lake library `Papers_arxiv_2311_14176`). Every declaration in `Papers.arxiv_2311_14176` and its supporting `PaperLib` modules is proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 Key mathematical components formalized:
 
@@ -23,13 +23,13 @@ Key mathematical components formalized:
 2. **Coupled random walks, difference walk, and renewal analysis (Sections 3–4)**:
    second-moment duality with $\mathrm{CRW}(\mathbb{T}^d_N)$, intertwining with the defect-perturbed difference walk $Z_t = X_t - Y_t$ (`diffKernel`) and defect-free double-rate walk $Z_t^0$ (`diffFreeKernel`), Duhamel integration-by-parts renewal equation $u = g + u * f$, Neumann resolvent representation, 1D cosine-mode spectral decomposition, positivity and antitonicity of $f$ and $g$, uniform short-time exponential lower bound, and subcritical multi-scale upper bound on $u(t)$.
 3. **Local smoothness, gradient bounds, concentration, and hydrodynamic limit (Sections 2, 5, 6)**:
-   two-sided expected Dirichlet-form bounds comparing $\mathrm{Avg}(\mathbb{T}^d_N)$ to $\mathrm{RW}(\mathbb{T}^d_N)$ (Theorem 2.1), pointwise discrete gradient estimates via Chapman–Kolmogorov and independent increments (Proposition 2.2), global $L^2(\pi)$ mixing bound (Corollary 2.3), two-sided multi-scale concentration of $\eta_t(0, \cdot)$ around $\pi_t(0, \cdot)$ and supercritical early concentration for $t_N \gg N^{2d/(d+2)}$ (Lemma 5.1 and Theorem 2.4), diffusive continuum $L^p$ limit profile against the periodic heat kernel on $\mathbb{T}^d$ (Proposition 2.5), and quantitative Lipschitz hydrodynamic limit to $\partial_t \rho = \frac{1}{2}\Delta \rho$ on $\mathbb{T}^d$ (Corollary 2.6).
+   two-sided expected Dirichlet-form bounds comparing $\mathrm{Avg}(\mathbb{T}^d_N)$ to $\mathrm{RW}(\mathbb{T}^d_N)$ (Theorem 2.1), pointwise discrete gradient estimates via Chapman–Kolmogorov and independent increments (Proposition 2.2), global $L^2(\pi)$ mixing bound (Corollary 2.3), two-sided multi-scale concentration of $\eta_t(0, \cdot)$ around $\pi_t(0, \cdot)$ and supercritical early concentration for $t_N \gg N^{2d/(d+2)}$ (Lemma 5.1 and Theorem 2.4), diffusive continuum $L^p$ limit profile against the periodic heat kernel on $\mathbb{T}^d$ (Proposition 2.5), quantitative Lipschitz hydrodynamic limit to $\partial_t \rho = \frac{1}{2}\Delta \rho$ on $\mathbb{T}^d$, and qualitative $o(1)$ hydrodynamic limit for arbitrary continuous profiles $g, \Psi \in \mathcal{C}(\mathbb{T}^d)$ (Corollary 2.6).
 4. **Total-variation cutoff for the dual binomial splitting particle system (Section 7)**:
    $k$-particle configuration space `BinSplitConfig d N k`, reversibility with respect to $\mu_{k, \pi} = \mathrm{Multinomial}(k, \pi)$, multinomial intertwining $\mu_{k, \xi} P_t^k = \mathbb{E}[\mu_{k, \eta_t^\xi}]$, $L^2(\pi)$ product comparison bound, and total-variation cutoff around $\frac{1}{2} t_{\mathrm{rel}}^N \log k_N$ with window $w_k = \max(1, \frac{\log k}{N^d})$ whenever $k_N \to \infty$ and $\log k_N = o(N^d \log N)$ (Proposition 7.1).
 
 ## Module Architecture
 
-### Paper Modules (`Papers/arxiv-2311.14176/`)
+### Paper Modules (`Papers/arxiv_2311_14176/`)
 
 | Module | Contents |
 | :--- | :--- |
@@ -42,6 +42,7 @@ Key mathematical components formalized:
 | `LocalSmoothness.lean` | Random-walk Dirichlet scaling, Theorem 2.1 (`exists_local_smoothness_bounds`), diffusive smoothness, Proposition 2.2 (`exists_pointwise_grad_sq_le`), Corollary 2.3 (`exists_avgLpMoment_two_pi_single_zero_le`) |
 | `Concentration.lean` | Lemma 5.1 (`avgFluctuationL2Sq_pi_single_zero_eq_integral_dirichletForm`, `avgFluctuationL2Sq_pi_single_zero_eq_integral_diffKernel_sub`), $N = 2$ counterexample, Theorem 2.4 (`exists_concentration_bounds`), supercritical concentration |
 | `HydrodynamicLimit.lean` | Proposition 2.5 (`exists_limit_profile_sup_le`, `csup_limit_profile_le`), continuum heat flow `torusHalfLaplacianFlow`, Corollary 2.6 counterexamples and repaired Lipschitz hydrodynamic limits (`exists_hydrodynamic_limit_lipschitz_le`, `csup_hydrodynamic_limit_lipschitz_le`, `exists_hydrodynamic_limit_of_lipschitz`) |
+| `HydrodynamicLimitContinuous.lean` | Fixed-`(g, Ψ)` continuous counterexample (`counterexample_hdl_fixed_continuous`) and qualitative $o(1)$ hydrodynamic limit for arbitrary continuous $g, \Psi \in \mathcal{C}(\mathbb{T}^d)$ (`exists_hydrodynamic_limit_continuous`, `csup_hydrodynamic_limit_continuous_le`, `tendsto_csup_hydrodynamic_limit_continuous`) |
 | `BinomialSplitting.lean` | `BinSplitConfig`, `projBinSplit`, `multinomialDist`, `binSplitTransition`, reversibility, intertwining (`vecMul_multinomialDist_binSplitTransition`), `binSplitTvDist` $L^2(\pi)$ upper bound |
 | `BinomialSplittingCutoff.lean` | `binSplitCutoffWindow`, `binSplitCutoffTime`, Proposition 7.1 (`tendsto_liminf_binSplitTvDist_cutoff_lb`, `tendsto_limsup_binSplitTvDist_cutoff_ub`, `binSplit_cutoff`) |
 
@@ -70,7 +71,7 @@ Key mathematical components formalized:
 | **Corollary 2.3** (`cor:l2-bound`, lines 358–364) | `exists_avgLpMoment_two_pi_single_zero_le`, `exists_avgLpMoment_two_le` |
 | **Theorem 2.4** (`th:concentration`, `eq:concentration`, lines 374–381) | `exists_concentration_bounds` |
 | **Proposition 2.5** (`pr:limit-profile`, lines 385–392) | `exists_limit_profile_sup_le`, `csup_limit_profile_le` |
-| **Corollary 2.6** (`cor:HDL`, lines 396–404) | `torusHalfLaplacianFlow`, `hasDerivAt_torusHalfLaplacianFlow`, `exists_hydrodynamic_limit_lipschitz_le`, `csup_hydrodynamic_limit_lipschitz_le`, `exists_hydrodynamic_limit_of_lipschitz` (with `counterexample_hdl_div_pi`, `counterexample_hdl_oscillatory_continuous`; see `## Formalization Notes`) |
+| **Corollary 2.6** (`cor:HDL`, lines 396–404) | `torusHalfLaplacianFlow`, `hasDerivAt_torusHalfLaplacianFlow`, `exists_hydrodynamic_limit_lipschitz_le`, `csup_hydrodynamic_limit_lipschitz_le`, `exists_hydrodynamic_limit_of_lipschitz`, `exists_hydrodynamic_limit_continuous`, `csup_hydrodynamic_limit_continuous_le`, `tendsto_csup_hydrodynamic_limit_continuous` (with `counterexample_hdl_div_pi`, `counterexample_hdl_oscillatory_continuous`, `counterexample_hdl_fixed_continuous`; see `## Formalization Notes`) |
 | **Proposition 3.1** (`pr:dir-form-CRW`, lines 427–432) | `dirichletForm_avg_div_eq_crw_diff` (with `counterexample_dir_form_crw_two` at $N = 2$; see `## Formalization Notes`) |
 | **Proposition 3.2** (display `eq:dir-form-S`, lines 481–486) | `dirichletForm_avg_div_eq_diffKernel_sub`, `dirichletForm_rw_div_eq_diffFreeKernel_sub`, `diffFreeKernel_sub_le_diffKernel_sub` (with `counterexample_dir_form_diffKernel_two` at $N = 2$; see `## Formalization Notes`) |
 | **Lemma 4.1** (`lemma:f-g-positive`, lines 577–585) | `exp_le_renewalSourceG`, `exp_le_renewalKernelF`, `antitoneOn_renewalSourceG`, `antitoneOn_renewalKernelF`, `renewalKernelF_le_mul_renewalSourceG` |
@@ -108,13 +109,15 @@ Two minor boundary and display-level clarifications were needed to formalize `ma
 - **Mathematical clarifications**:
   1. **Test-function domain (`main.tex:400`)**: $\Psi \in \mathcal{C}(\mathbb{T}^d_N)$ is a typographical slip for $\Psi \in \mathcal{C}(\mathbb{T}^d)$, since $\Psi(u)$ is integrated over the continuum torus $\mathbb{T}^d$ on `main.tex:402` and sampled at $x/N$.
   2. **Initial-density normalization (`main.tex:402`)**: because $g : \mathbb{T}^d \to \mathbb{R}$ is already a macroscopic density relative to uniform measure (e.g., $g \equiv 1$ corresponds to $\xi = \pi$ with $h_t^1 \equiv 1$), the discrete $L^1(\pi)$ discrepancy is $\|\xi/\pi - g(\cdot/N)\|_{L^1(\pi)} = \sum_x \pi(x)\,|\xi(x)/\pi(x) - g(x/N)|$. Writing $g(\cdot/N)/\pi$ divides $g$ by $\pi \equiv N^{-d}$ a second time: for $d = 1$, $t = 1$, $\xi = \pi$, $g \equiv N^{-1}$, and $\Psi \equiv 1$, the literal initial term vanishes while the left-hand side equals $1 - N^{-1} \to 1$.
-  3. **Lipschitz regularity for uniform $O(1/N)$ quadrature**: even with the corrected initial term $\|\xi/\pi - g(\cdot/N)\|_{L^1(\pi)}$ and fixed $g \equiv 1$, no constant $C = C(a, b, d)$ independent of $\Psi$ can hold over all continuous $\Psi \in \mathcal{C}(\mathbb{T}^d)$: at $d = 1$, $t = 1$, $\xi = \pi$, $g \equiv 1$, the oscillatory mode $\Psi_N(u) = \mathrm{Re}(e^{2\pi i N u_0})$ satisfies $\|\Psi_N\|_\infty \le 1$, $\Psi_N(x/N) = 1$ on the grid, and $\int_{\mathbb{T}^1} \Psi_N(u)\,\mathrm{d}u = 0$, giving left-hand side $1$ versus right-hand side $C/N < 1$ for $N > C$. Imposing Lipschitz continuity on $g$ and $\Psi$ restores the uniform $O(1/N)$ Riemann-sum error rate.
-- **Counterexamples (`HydrodynamicLimit.lean`)**:
+  3. **Lipschitz regularity for uniform $O(1/N)$ quadrature vs. general continuous $o(1)$ convergence**: even with the corrected initial term $\|\xi/\pi - g(\cdot/N)\|_{L^1(\pi)}$ and fixed $g \equiv 1$, no constant $C = C(a, b, d)$ independent of $\Psi$ can hold over all continuous $\Psi \in \mathcal{C}(\mathbb{T}^d)$ (`counterexample_hdl_oscillatory_continuous`), and even allowing $C$ to depend on $(g, \Psi)$, the $O(1/N)$ rate fails for the fixed continuous lacunary series $\Psi(u) = \sum_{k=0}^\infty ((k+1)(k+2))^{-1} \mathrm{Re}(e^{2\pi i \cdot 2^k u})$ at $N = 2^m$ (`counterexample_hdl_fixed_continuous`). Imposing Lipschitz continuity on $g$ and $\Psi$ restores the uniform $O(1/N)$ Riemann-sum error rate (`HydrodynamicLimit.lean`), while for arbitrary continuous $g, \Psi \in \mathcal{C}(\mathbb{T}^d)$ a qualitative $o(1)$ hydrodynamic limit holds uniformly over $t \in [a, b]$ and $\xi \in \mathcal{P}(\mathbb{T}^d_N)$ (`HydrodynamicLimitContinuous.lean`).
+- **Counterexamples (`HydrodynamicLimit.lean`, `HydrodynamicLimitContinuous.lean`)**:
   - `Papers.arxiv_2311_14176.counterexample_hdl_div_pi`
   - `Papers.arxiv_2311_14176.counterexample_hdl_oscillatory_continuous` (for fixed $g \equiv 1$)
-- **Sharp repaired theorems (`HydrodynamicLimit.lean`)**:
+  - `Papers.arxiv_2311_14176.counterexample_hdl_fixed_continuous` (for fixed $g \equiv 1$ and fixed continuous $\Psi$)
+- **Sharp repaired and qualitative continuous theorems (`HydrodynamicLimit.lean`, `HydrodynamicLimitContinuous.lean`)**:
   - `Papers.arxiv_2311_14176.exists_hydrodynamic_limit_lipschitz_le` and `Papers.arxiv_2311_14176.csup_hydrodynamic_limit_lipschitz_le` (uniform $O(1/N)$ bound with explicit dependence on $\|g\|_\infty$, $\|\Psi\|_\infty$, and Lipschitz constants $L_g, L_\Psi$)
   - `Papers.arxiv_2311_14176.exists_hydrodynamic_limit_of_lipschitz` (fixed-pair corollary giving $C'/N + \|\Psi\|_\infty \|\xi/\pi - g(\cdot/N)\|_{L^1(\pi)}$ uniformly over $t \in [a, b]$ and $\xi \in \mathcal{P}(\mathbb{T}^d_N)$)
+  - `Papers.arxiv_2311_14176.exists_hydrodynamic_limit_continuous`, `Papers.arxiv_2311_14176.csup_hydrodynamic_limit_continuous_le`, and `Papers.arxiv_2311_14176.tendsto_csup_hydrodynamic_limit_continuous` (qualitative $o(1)$ hydrodynamic limit for arbitrary continuous $g, \Psi \in \mathcal{C}(\mathbb{T}^d)$)
 
 ### 3. Implicit $N \ge 3$ Convention in Lemma 4.1
 

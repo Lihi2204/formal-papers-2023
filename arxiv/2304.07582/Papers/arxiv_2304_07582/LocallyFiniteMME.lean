@@ -26,7 +26,7 @@ This module formalizes Section 4.2.4 (lines 1057--1109) of Raymond's *Shifts of 
 Locally Finite Groups* (`main.tex`, `arXiv:2304.07582`) under
 standard Lean axioms on `SymbolicDynamics.FullShift.MulSubshift A G`:
 
-1. **Exhausting finite-subgroup cylinder basis (`\label{LFG:sft_top_basis}`)**: every `G`-SFT `X` on
+1. **Exhausting finite-subgroup cylinder basis (Lemma 4.19)**: every `G`-SFT `X` on
    a countable locally finite group `G` admits a monotone exhausting chain of finite subgroups
    `H n ≤ G` and `H n`-SFTs `Y n` with `X = freeExtension (Y n)` whose subgroup cylinders form a
    topological basis on `X`.
@@ -34,38 +34,42 @@ standard Lean axioms on `SymbolicDynamics.FullShift.MulSubshift A G`:
    product of the uniform measure on `Y` indexed by `G ⧸ H` along `freeExtensionMeasurableEquivPi`
    defines a shift-invariant probability measure `freeExtensionUniformMeasure Y hY` attaining
    entropy `Y.topEntropy`.
-3. **Existence and uniqueness of MMEs (`[\ref{thmII}\ref{II:lf} \implies
-   \ref{thmII}\ref{II:mme}]`)**: uniqueness holds on every `G`-SFT
-   (`eq_of_isMeasureOfMaximalEntropy_of_isLocallyFinite`), existence-and-uniqueness holds on every
-   nonempty `G`-SFT (`existsUnique_isMeasureOfMaximalEntropy_of_isLocallyFinite`), and
-   `(⊥ : MulSubshift Bool G)` shows nonemptiness is necessary
+3. **Existence and uniqueness of MMEs (Lemma 4.20, Theorem II(a) => II(e))**: uniqueness holds on
+   every `G`-SFT (`eq_of_isMeasureOfMaximalEntropy_of_isLocallyFinite`), existence-and-uniqueness
+   holds on every nonempty `G`-SFT (`existsUnique_isMeasureOfMaximalEntropy_of_isLocallyFinite`),
+   and `(⊥ : MulSubshift Bool G)` shows nonemptiness is necessary
    (`not_exists_isMeasureOfMaximalEntropy_bot`).
 
 ## Main declarations
 
-* `Papers.«arxiv-2304.07582».exists_monotone_finite_subgroup_exhaustion`,
-  `iUnion_coe_eq_univ_of_monotone_iSup_eq_top`, `cylinder_eq_biUnion_subgroup_cylinders`,
-  `isTopologicalBasis_subgroupCylinders`, `exists_exhausting_finite_subgroups_freeExtension`.
-* `Papers.«arxiv-2304.07582».freeExtensionEquivPi`, `freeExtensionMeasurableEquivPi`,
-  `freeExtensionUniformMeasure`, `isProbabilityMeasure_freeExtensionUniformMeasure`,
-  `isMulShiftInvariantMeasure_freeExtensionUniformMeasure`,
-  `measureEntropy_freeExtensionUniformMeasure`.
-* `Papers.«arxiv-2304.07582».eq_of_isMeasureOfMaximalEntropy_of_isLocallyFinite`,
-  `existsUnique_isMeasureOfMaximalEntropy_of_isLocallyFinite`,
-  `not_exists_isMeasureOfMaximalEntropy_bot`.
-* `Papers.«arxiv-2304.07582».not_cylinder_eq_biInter_subgroup_cylinders_bool_zmod_two`,
-  `existsUnique_mme_top_bool_zmod_two`, `existsUnique_mme_top_bool_finsupp_zmod_two`,
-  `existsUnique_mme_proper_sft_finsupp_zmod_two`.
+* `Papers.arxiv_2304_07582.exists_monotone_finite_subgroup_exhaustion`,
+  `Papers.arxiv_2304_07582.iUnion_coe_eq_univ_of_monotone_iSup_eq_top`,
+  `Papers.arxiv_2304_07582.cylinder_eq_biUnion_subgroup_cylinders`,
+  `Papers.arxiv_2304_07582.isTopologicalBasis_subgroupCylinders`,
+  `Papers.arxiv_2304_07582.exists_exhausting_finite_subgroups_freeExtension`.
+* `Papers.arxiv_2304_07582.freeExtensionEquivPi`,
+  `Papers.arxiv_2304_07582.freeExtensionMeasurableEquivPi`,
+  `Papers.arxiv_2304_07582.freeExtensionUniformMeasure`,
+  `Papers.arxiv_2304_07582.isProbabilityMeasure_freeExtensionUniformMeasure`,
+  `Papers.arxiv_2304_07582.isMulShiftInvariantMeasure_freeExtensionUniformMeasure`,
+  `Papers.arxiv_2304_07582.measureEntropy_freeExtensionUniformMeasure`.
+* `Papers.arxiv_2304_07582.eq_of_isMeasureOfMaximalEntropy_of_isLocallyFinite`,
+  `Papers.arxiv_2304_07582.existsUnique_isMeasureOfMaximalEntropy_of_isLocallyFinite`,
+  `Papers.arxiv_2304_07582.not_exists_isMeasureOfMaximalEntropy_bot`.
+* `Papers.arxiv_2304_07582.not_cylinder_eq_biInter_subgroup_cylinders_bool_zmod_two`,
+  `Papers.arxiv_2304_07582.existsUnique_mme_top_bool_zmod_two`,
+  `Papers.arxiv_2304_07582.existsUnique_mme_top_bool_finsupp_zmod_two`,
+  `Papers.arxiv_2304_07582.existsUnique_mme_proper_sft_finsupp_zmod_two`.
 
 ## Source correspondence
 
 * `main.tex` (`arXiv:2304.07582`):
-  - Section 4.2.4, `\label{LFG:sft_top_basis}` (lines 1061--1082):
+  - Section 4.2.4, Lemma 4.19 (lines 1061--1082):
     `exists_monotone_finite_subgroup_exhaustion`, `iUnion_coe_eq_univ_of_monotone_iSup_eq_top`,
     `cylinder_eq_biUnion_subgroup_cylinders`, `isTopologicalBasis_subgroupCylinders`,
     `exists_exhausting_finite_subgroups_freeExtension`.
-  - Section 4.2.4, Lemma `[\ref{thmII}\ref{II:lf} \implies \ref{thmII}\ref{II:mme}]` (lines
-    1084--1106): `eq_of_isMeasureOfMaximalEntropy_of_isLocallyFinite`,
+  - Section 4.2.4, Lemma 4.20 (Theorem II(a) => II(e), lines 1084--1106):
+    `eq_of_isMeasureOfMaximalEntropy_of_isLocallyFinite`,
     `existsUnique_isMeasureOfMaximalEntropy_of_isLocallyFinite`,
     `not_exists_isMeasureOfMaximalEntropy_bot`.
   - Section 4.2.4, coset-product uniform measure construction (lines 1108--1109):
@@ -194,9 +198,9 @@ theorem isTopologicalBasis_subgroupCylinders [TopologicalSpace A] [DiscreteTopol
     refine ⟨{x : X | ∀ h : H N, x.1 h.1 = y₀.1 h}, ⟨N, y₀, rfl⟩, fun _ ↦ rfl, fun x hx ↦ ?_⟩
     rw [← hU₀eq]; exact hIsub fun g hg ↦ (hsub_cyl hx g hg).symm ▸ (hu g hg).2
 
-/-- **Lemma `\label{LFG:sft_top_basis}` (exhausting finite-subgroup presentation and cylinder basis
-of SFTs on countable locally finite groups)**: for every `G`-SFT `X` on a countable locally finite
-group `G`, there exist a monotone exhausting sequence of finite subgroups `H n ≤ G` and `H n`-SFTs
+/-- **Lemma 4.19 (exhausting finite-subgroup presentation and cylinder basis of SFTs on countable
+locally finite groups)**: for every `G`-SFT `X` on a countable locally finite group `G`, there
+exist a monotone exhausting sequence of finite subgroups `H n ≤ G` and `H n`-SFTs
 `Y n : MulSubshift A (H n)` such that `X = freeExtension (Y n)` for all `n`, and the subgroup
 cylinders `{S : Set X | ∃ (n : ℕ) (y : Y n), S = {x : X | ∀ h : H n, x.1 h.1 = y.1 h}}` form a
 topological basis for the subspace topology on `X`. -/
@@ -683,9 +687,9 @@ theorem eq_of_isMeasureOfMaximalEntropy_of_isLocallyFinite {X : MulSubshift A G}
   · simp
   · exact hsubCyl_eq n y
 
-/-- **Lemma `[\ref{thmII}\ref{II:lf} \implies \ref{thmII}\ref{II:mme}]` (existence and uniqueness of
-the measure of maximal entropy, `main.tex` lines 1084--1106)**: every nonempty `G`-SFT `X` on a
-countable locally finite group `G` admits a unique measure of maximal entropy. -/
+/-- **Lemma 4.20 (Theorem II(a) => II(e), existence and uniqueness of the measure of maximal
+entropy, `main.tex` lines 1084--1106)**: every nonempty `G`-SFT `X` on a countable locally finite
+group `G` admits a unique measure of maximal entropy. -/
 theorem existsUnique_isMeasureOfMaximalEntropy_of_isLocallyFinite
     {X : MulSubshift A G} (hXsft : X.IsOfFiniteType) (hXne : (X : Set (G → A)).Nonempty) :
     ∃! μ : Measure X, X.IsMeasureOfMaximalEntropy μ := by

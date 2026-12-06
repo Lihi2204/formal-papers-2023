@@ -14,16 +14,17 @@ module
 public import Papers.arxiv_2305_17568.ParameterizedPolicy
 
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.Tactic.Linter.Style
 import TauCeti.Probability.ProbabilityMassFunction.Finite
 
 /-!
 # Spatial Correlation Decay, $\kappa$-Hop Policies, and Truncated Policy Gradients
 
-Formalization of Section 3.1, Section 3.2, and Appendix B of Donghao Ying, Yunkai Zhang, Yuhao
+Formalization of Section 3.1, Section 3.2, and Appendix E of Donghao Ying, Yunkai Zhang, Yuhao
 Ding, Alec Koppel, and Javad Lavaei, *Scalable Primal-Dual Actor-Critic Method for Safe Multi-Agent
 RL with General Utilities* (`arXiv:2305.17568v1`):
 
-* **Assumptions 3.1 and 3.2**: transition spatial correlation decay `HasTransitionDecay`,
+* **Assumptions 3.2 and 3.3**: transition spatial correlation decay `HasTransitionDecay`,
   guarding disconnected pairs via `G.Reachable`, and
   $\kappa$-hop policies `IsKHopPolicy`, `IsKHopParamPolicy`, and `inducedKHopPolicy`.
 * **Proposition 3.4**: occupancy approximation bound `prop_khop_policy`.
@@ -50,17 +51,17 @@ RL with General Utilities* (`arXiv:2305.17568v1`):
 ## Source correspondence
 
 Corresponds to `arXiv:2305.17568v1`:
-- Section 3.1 and Appendix B.1.
-- Section 3.2 and Appendix B.2.
+- Section 3.1 and Appendix E.1.
+- Section 3.2 and Appendix E.2.
 
 ## Formalization Notes
 
 - In `file/3_algorithm.tex`, the bound is written with $\phi^k$ as
   a typographical slip for $\phi^\kappa$ (consistent with `app/appendix2.tex`).
-- In `file/3_algorithm.tex`, Assumptions 3.1 and 3.2 alone are
+- In `file/3_algorithm.tex`, Assumptions 3.2 and 3.3 alone are
   claimed to yield exponential shadow-Q decay and the $O(\phi_0^\kappa)$ policy-gradient bound for
   general $\kappa$. When $\kappa \ge 1$, decoupled transitions ($M_{ij} = 0$ for $i \ne j$) satisfy
-  Assumption 3.1 for all $\omega > 0$, yet $\kappa$-hop policy coupling causes $Q$-functions to
+  Assumption 3.2 for all $\omega > 0$, yet $\kappa$-hop policy coupling causes $Q$-functions to
   depend on states outside $\mathcal{N}_i^\kappa$. `norm_truncatedPolicyGrad_sub_le_of_decay`
   proves the repaired bound under explicit `HasShadowQDecay`; the $0$-hop unconditional case and
   the $\kappa = 1$ counterexample are formalized in `ZeroHopDecayAndErratum.lean`.
@@ -76,7 +77,7 @@ section AssumptionsAndKHopPolicy
 
 variable {n : ℕ} {S A : Fin n → Type*}
 
-/-- Influence entry $M_{ij}$ from Assumption 3.1:
+/-- Influence entry $M_{ij}$ from Assumption 3.2:
 supremum of $\|\mathbb{P}_i(\cdot \mid s, a) - \mathbb{P}_i(\cdot \mid s', a')\|_1$ over pairs
 $(s, a)$ and $(s', a')$ agreeing on all coordinates $k \neq j$. -/
 def transitionInfluenceEntry [∀ i, Fintype (S i)] [∀ i, Fintype (A i)]
@@ -93,7 +94,7 @@ theorem transitionInfluenceEntry_def [∀ i, Fintype (S i)] [∀ i, Fintype (A i
       sSup { v : ℝ | ∃ (s s' : GlobalState S) (a a' : GlobalAction A),
         (∀ k, k ≠ j → s k = s' k) ∧ (∀ k, k ≠ j → a k = a' k) ∧
         v = ∑ si : S i, |(mdp.localTransition i s a si).toReal -
-          (mdp.localTransition i s' a' si).toReal| } := (rfl)
+          (mdp.localTransition i s' a' si).toReal| } := by rfl
 
 private theorem sum_abs_pmf_sub_le_two {X : Type*} [Fintype X] (p q : PMF X) :
     ∑ x : X, |(p x).toReal - (q x).toReal| ≤ 2 := by
@@ -153,7 +154,7 @@ theorem sum_abs_localTransition_sub_le_entry [∀ i, Fintype (S i)] [∀ i, Fint
       transitionInfluenceEntry mdp i j :=
   le_csSup (bddAbove_transitionInfluenceSet mdp i j) ⟨s, s', a, a', hs, ha, rfl⟩
 
-/-- Assumption 3.1: spatial correlation decay of local
+/-- Assumption 3.2: spatial correlation decay of local
 transition probabilities across the graph `mdp.graph` with rate $\omega > 0$ and bound
 $\gamma \chi < 2$ (equivalently $\chi < 2 / \gamma$ when $\gamma > 0$), guarding disconnected
 agent pairs (`¬ mdp.graph.Reachable i j → M_{ij} = 0`). -/
@@ -176,7 +177,7 @@ theorem hasTransitionDecay_def [∀ i, Fintype (S i)] [∀ i, Fintype (A i)]
           ∑ j ∈ @Finset.filter (Fin n) (fun j ↦ mdp.graph.Reachable i j)
               (fun _ ↦ Classical.propDecidable _) Finset.univ,
             Real.exp (ω * (mdp.graph.dist i j : ℝ)) * transitionInfluenceEntry mdp i j ≤ χ) :=
-  (rfl)
+  by rfl
 
 /-- Equivalence between `HasTransitionDecay`'s guard `mdp.discount * χ < 2` and `χ < 2 / γ`
 whenever `0 < mdp.discount`. -/
@@ -207,7 +208,7 @@ theorem sum_transitionInfluenceEntry_le_of_decay [∀ i, Fintype (S i)] [∀ i, 
   refine le_mul_of_one_le_left (transitionInfluenceEntry_nonneg mdp i j) ?_
   exact Real.one_le_exp (mul_nonneg hdec.1.le (Nat.cast_nonneg _))
 
-/-- Assumption 3.2: each agent $i$'s local policy $\pi^i(\cdot
+/-- Assumption 3.3: each agent $i$'s local policy $\pi^i(\cdot
 \mid s)$ depends only on the $\kappa$-hop neighborhood state $s_{\mathcal{N}_i^\kappa}$. -/
 def IsKHopPolicy [∀ i, Fintype (S i)] [∀ i, Fintype (A i)] (mdp : MultiAgentCMDP n S A)
     (κ : ℕ) (π : FactorizedPolicy S A) : Prop :=
@@ -221,7 +222,7 @@ theorem isKHopPolicy_def [∀ i, Fintype (S i)] [∀ i, Fintype (A i)] (mdp : Mu
     IsKHopPolicy mdp κ π =
       (∀ (i : Fin n) (s s' : GlobalState S),
         projState (kHopNeighbors mdp.graph κ i) s =
-          projState (kHopNeighbors mdp.graph κ i) s' → π i s = π i s') := (rfl)
+          projState (kHopNeighbors mdp.graph κ i) s' → π i s = π i s') := by rfl
 
 /-- Membership characterization of `IsKHopPolicy`. -/
 @[simp]
@@ -230,7 +231,8 @@ theorem isKHopPolicy_iff [∀ i, Fintype (S i)] [∀ i, Fintype (A i)] (mdp : Mu
     IsKHopPolicy mdp κ π ↔
       ∀ (i : Fin n) (s s' : GlobalState S),
         projState (kHopNeighbors mdp.graph κ i) s =
-          projState (kHopNeighbors mdp.graph κ i) s' → π i s = π i s' := Iff.rfl
+          projState (kHopNeighbors mdp.graph κ i) s' → π i s = π i s' := by
+  rw [isKHopPolicy_def mdp]
 
 /-- Parameterized $\kappa$-hop policy condition: `evalParamPolicy π θ` is a $\kappa$-hop policy
 for every global parameter $\theta \in \Theta$. -/
@@ -242,7 +244,7 @@ def IsKHopParamPolicy {Θ : Fin n → Type*} [∀ i, Fintype (S i)] [∀ i, Fint
 theorem isKHopParamPolicy_def {Θ : Fin n → Type*} [∀ i, Fintype (S i)] [∀ i, Fintype (A i)]
     (mdp : MultiAgentCMDP n S A) (κ : ℕ) (π : ParamFactorizedPolicy Θ S A) :
     IsKHopParamPolicy mdp κ π =
-      ∀ θ : GlobalParam Θ, IsKHopPolicy mdp κ (evalParamPolicy π θ) := (rfl)
+      ∀ θ : GlobalParam Θ, IsKHopPolicy mdp κ (evalParamPolicy π θ) := by rfl
 
 /-- Induced $\kappa$-hop policy $\hat{\pi}(\cdot \mid s_{\mathcal{N}_i^\kappa})$ obtained by
 fixing the complement coordinates $s_{\mathcal{N}_{-i}^\kappa}$ to a reference global state
@@ -257,7 +259,7 @@ theorem inducedKHopPolicy_def [∀ i, Fintype (S i)] [∀ i, Fintype (A i)]
     (mdp : MultiAgentCMDP n S A) (κ : ℕ) (sBar : GlobalState S) (π : FactorizedPolicy S A) :
     inducedKHopPolicy mdp κ sBar π =
       fun i s ↦ π i (spliceState (kHopNeighbors mdp.graph κ i)
-        (projState (kHopNeighbors mdp.graph κ i) s) (fun j ↦ sBar j.1)) := (rfl)
+        (projState (kHopNeighbors mdp.graph κ i) s) (fun j ↦ sBar j.1)) := by rfl
 
 /-- Pointwise evaluation of `inducedKHopPolicy`. -/
 @[simp]
@@ -266,14 +268,14 @@ theorem inducedKHopPolicy_apply [∀ i, Fintype (S i)] [∀ i, Fintype (A i)]
     (i : Fin n) (s : GlobalState S) :
     inducedKHopPolicy mdp κ sBar π i s =
       π i (spliceState (kHopNeighbors mdp.graph κ i)
-        (projState (kHopNeighbors mdp.graph κ i) s) (fun j ↦ sBar j.1)) := (rfl)
+        (projState (kHopNeighbors mdp.graph κ i) s) (fun j ↦ sBar j.1)) := by rfl
 
 /-- `inducedKHopPolicy mdp κ sBar π` satisfies `IsKHopPolicy mdp κ`. -/
 theorem isKHopPolicy_inducedKHopPolicy [∀ i, Fintype (S i)] [∀ i, Fintype (A i)]
     (mdp : MultiAgentCMDP n S A) (κ : ℕ) (sBar : GlobalState S) (π : FactorizedPolicy S A) :
     IsKHopPolicy mdp κ (inducedKHopPolicy mdp κ sBar π) := by
   intro i s s' hproj
-  simp only [inducedKHopPolicy_apply, hproj]
+  simp only [inducedKHopPolicy_apply mdp, hproj]
 
 /-- A parameterized $\kappa$-hop policy's local score depends only on $s_{\mathcal{N}_i^\kappa}$.
 -/
@@ -289,7 +291,7 @@ theorem localScore_eq_of_projState_eq {Θ : Fin n → Type*} [∀ i, Fintype (S 
   have heq : (fun θi' : Θ i ↦ Real.log (π i θi' s ai).toReal) =
       fun θi' : Θ i ↦ Real.log (π i θi' s' ai).toReal := by
     ext θi'
-    have hpi := hkhop (paramSingle i θi') i s s' hs
+    have hpi := (isKHopParamPolicy_def mdp κ π).mp hkhop (paramSingle i θi') i s s' hs
     simp only [evalParamPolicy_apply, paramSingle_self] at hpi
     rw [hpi]
   rw [localScore_def, localScore_def, heq]
@@ -458,7 +460,7 @@ theorem truncatedLocalRewardQValue_def (mdp : MultiAgentCMDP n S A) (π : Factor
     truncatedLocalRewardQValue mdp π i κ r sBar aBar sκ aκ =
       localRewardQValue mdp π i r
         (spliceState (kHopNeighbors mdp.graph κ i) sκ (fun j ↦ sBar j.1))
-        (spliceAction (kHopNeighbors mdp.graph κ i) aκ (fun j ↦ aBar j.1)) := (rfl)
+        (spliceAction (kHopNeighbors mdp.graph κ i) aκ (fun j ↦ aBar j.1)) := by rfl
 
 /-- Uniform bound on `truncatedLocalRewardQValue`. -/
 theorem abs_truncatedLocalRewardQValue_le (mdp : MultiAgentCMDP n S A) (π : FactorizedPolicy S A)
@@ -487,7 +489,7 @@ theorem truncatedShadowQValue_def (i : Fin n) (u : (S i × A i → ℝ) → ℝ)
       shadowQValue i u mdp π
         (spliceState (kHopNeighbors mdp.graph κ i) sκ (fun j ↦ sBar j.1))
         (spliceAction (kHopNeighbors mdp.graph κ i) aκ (fun j ↦ aBar j.1)) := by
-  rw [truncatedShadowQValue, truncatedLocalRewardQValue_def, shadowQValue_def]
+  rw [truncatedShadowQValue, truncatedLocalRewardQValue_def mdp, shadowQValue_def]
 
 /-- Uniform bound on `truncatedShadowQValue` when the shadow reward is bounded by $M_r$. -/
 theorem abs_truncatedShadowQValue_le (i : Fin n) (u : (S i × A i → ℝ) → ℝ)
@@ -540,7 +542,7 @@ theorem truncatedPolicyGrad_def (mdp : MultiAgentCMDP n S A) (prob : SafeMARLPro
               μ j * truncatedShadowQValue j (prob.g j) mdp κ (evalParamPolicy π θ) sBar aBar
                 (projState (kHopNeighbors mdp.graph κ j) s)
                 (projAction (kHopNeighbors mdp.graph κ j) a))) •
-              localScore π i (θ i) s (a i)) := (rfl)
+              localScore π i (θ i) s (a i)) := by rfl
 
 /-- Infinite discounted trajectory series representation
 for `truncatedPolicyGrad`:
@@ -851,7 +853,7 @@ theorem hasShadowQDecay_def (mdp : MultiAgentCMDP n S A) (κ : ℕ) (π : Factor
       (∀ (s s' : GlobalState S) (a a' : GlobalAction A),
         projState (kHopNeighbors mdp.graph κ j) s = projState (kHopNeighbors mdp.graph κ j) s' →
         projAction (kHopNeighbors mdp.graph κ j) a = projAction (kHopNeighbors mdp.graph κ j) a' →
-        |shadowQValue j u mdp π s a - shadowQValue j u mdp π s' a'| ≤ qErr) := (rfl)
+        |shadowQValue j u mdp π s a - shadowQValue j u mdp π s' a'| ≤ qErr) := by rfl
 
 /-- Every `HasShadowQDecay` bound immediately yields the truncation error bound
 $|\widehat{Q}_{u_j}^\pi(s_{\mathcal{N}_j^\kappa}, a_{\mathcal{N}_j^\kappa}) - Q_{u_j}^\pi(s, a)|
@@ -1089,5 +1091,9 @@ theorem norm_truncatedPolicyGrad_sub_le_of_decay (mdp : MultiAgentCMDP n S A)
 end PolicyGradientEstimator
 
 end TruncatedPG
+
+attribute [nolint defsWithUnderscore] HasShadowQDecay HasTransitionDecay IsKHopParamPolicy
+  IsKHopPolicy inducedKHopPolicy transitionInfluenceEntry truncatedLocalRewardQValue
+  truncatedPolicyGrad truncatedShadowQValue
 
 end Papers.arxiv_2305_17568

@@ -147,7 +147,7 @@ the active-vertex restriction $\mathbf{Y}^*$ has $|V^*|$ rows indexed by $i \in 
 relative-frequency display at lines 352–354 writes $i \in \mathcal{V}$ in the numerator while
 normalizing by $|V^*|$, which is formalized with the repaired $i \in V^*$ restriction and
 documented with a counterexample in `TimeSeriesEquivalence.lean` and
-`Papers/arxiv_2303_18079/README.md` (`## Formalization Notes`). The extremal `0`/`1`
+`README.md` (`## Formalization Notes`). The extremal `0`/`1`
 characterizations make explicit the standing domain hypotheses `1 ≤ m` and `2 ≤ c`
 (`0 < Real.log (c ^ m)`), and connected-graph consistency carries `[Nontrivial V]` so no singleton
 vertex is isolated.

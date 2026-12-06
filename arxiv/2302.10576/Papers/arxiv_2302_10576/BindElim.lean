@@ -35,9 +35,12 @@ This module establishes the core semantic metatheory of Section 3.2 of Michael F
   definitions of `reduce`/`foreach` (`main.tex:641-645`) and their syntactic unrollings
   (`main.tex:650-658`).
 - `bind_elim_headCtx`: the main Lemma (`main.tex:666-685`), proving `φ(f) ≡ f as $x | φ($x)` for
-  all nine leading-summation contexts `φ : HeadFilterCtx` whenever `x ∉ φ.freeVars`, together
-  with all nine individual corollaries and `bind_elim_capture_counterexample` showing sharpness of
-  the freshness side-condition.
+  all nine leading-summation contexts `φ : HeadFilterCtx` whenever `ClosedEnv env` and
+  `x ∉ φ.freeVars`, together with all nine individual corollaries,
+  `bind_elim_capture_counterexample` (sharpness of `x ∉ φ.freeVars`),
+  `bind_elim_nonclosed_counterexample` (necessity of `ClosedEnv env`),
+  `bind_elim_tryOpt_err_witness` (error-binding witness for `Ctx := VarName → ValResult`), and
+  `foreach_err_unroll_witness` (reconciliation of `foreach` error strictness with unrolling).
 -/
 
 public section
@@ -1243,5 +1246,55 @@ public theorem bind_elim_headCtx_witness :
       LazyStream.ofList [.ok (.int 10), .ok (.int 20)] := by
   refine ⟨closedEnv_empty, by simp, ?_⟩
   simp [← LazyStream.ofList_singleton]
+
+/-- Sharpness of `ClosedEnv env` in `bind_elim_headCtx`: if a defined filter body contains free
+`$`-variables (contrary to `main.tex:480-481`), then `0 | h()` and `0 as $x | ($x | h())` can
+diverge even when `"x" ∉ φ.freeVars`. -/
+public theorem bind_elim_nonclosed_counterexample :
+    ∃ (env : DefEnv) (φ : HeadFilterCtx) (f : Filter) (x : VarName),
+      x ∉ φ.freeVars ∧
+      ¬ FilterEquiv env (Cslib.HasHContext.fill (α := Filter) (β := Filter) φ f)
+          (.bind f x (Cslib.HasHContext.fill (α := Filter) (β := Filter) φ (Filter.var x))) := by
+  let env : DefEnv := fun name ↦ if name = "h" then some ⟨[], .var "x"⟩ else none
+  let φ : HeadFilterCtx := .pipe (.call "h" [])
+  refine ⟨env, φ, .int 0, "x", by change "x" ∉ (∅ : Finset VarName); simp, fun h ↦ ?_⟩
+  have h0 := h (Function.update emptyCtx "x" (.ok (.int 1))) (.ok (.int 0))
+  have hcall : ∀ c u, evalDenot env (.call "h" []) c (.ok u) = LazyStream.singleton (c "x") := by
+    intro c u
+    have hc := evalDenot_call env "h" [] ⟨[], .var "x"⟩ (by simp [env]) rfl c u
+    have hsub : (Filter.var "x").substParams [] [] = .var "x" := rfl
+    rw [hc, hsub, evalDenot_var]
+  simp only [HeadFilterCtx.hasHContext_fill, HeadFilterCtx.fill_pipe, evalDenot_pipe,
+    evalDenot_bind, evalDenot_int, evalDenot_var, LazyStream.bind_singleton, hcall,
+    Function.update_self, φ] at h0
+  have hget := congrArg (fun s ↦ s.get? 0) h0
+  rw [← LazyStream.ofList_singleton, ← LazyStream.ofList_singleton] at hget
+  simp at hget
+
+/-- Error-binding witness for `Ctx := VarName → ValResult` (`main.tex:507-508`, `612`, `614`,
+`673`): `(1 / 0)?` and `(1 / 0) as $x | $x?` both suppress the error output `⊥` to `⟨⟩` because `$x`
+can bind `.err`. -/
+public theorem bind_elim_tryOpt_err_witness :
+    let f : Filter := .cart .div (.int 1) (.int 0)
+    evalDenot emptyDefEnv (.tryOpt f) emptyCtx (.ok (.int 0)) = LazyStream.nil ∧
+    evalDenot emptyDefEnv (.bind f "x" (.tryOpt (.var "x"))) emptyCtx (.ok (.int 0)) =
+      LazyStream.nil := by
+  refine ⟨?_, ?_⟩ <;> simp
+
+/-- Fold error-strictness witness (`main.tex:516`, `641-645`, `650-658`): when `init` yields `.err`
+(`1 / 0`), recursive `foreach (1, 2) as $x (1 / 0; . + $x)` and its syntactic unrolling both
+produce a single `⟨⊥⟩` (`LazyStream.singleton .err`). -/
+public theorem foreach_err_unroll_witness :
+    let xs : Filter := .comma (.int 1) (.int 2)
+    let init : Filter := .cart .div (.int 1) (.int 0)
+    let body : Filter := .cart .add .id (.var "x")
+    evalDenot emptyDefEnv (.fold .foreach xs "x" init body) emptyCtx (.ok (.int 0)) =
+        LazyStream.singleton .err ∧
+      evalDenot emptyDefEnv (unrollForeach "x" init body [.int 1, .int 2]) emptyCtx
+          (.ok (.int 0)) =
+        LazyStream.singleton .err := by
+  refine ⟨?_, ?_⟩
+  · simp [← LazyStream.ofList_singleton]
+  · simp [unrollForeach, unrollForeachStep]
 
 end Papers.arxiv_2302_10576

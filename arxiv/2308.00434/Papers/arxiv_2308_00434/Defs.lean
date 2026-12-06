@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Roberto Cominetti, Valerio Dose, Marco
-   Scarsini, "Monotonicity of Equilibria in Nonatomic Congestion Games", arXiv:2308.00434 (v1),
+   Scarsini, "Monotonicity of Equilibria in Nonatomic Congestion Games", arXiv:2308.00434 (v2),
    https://arxiv.org/abs/2308.00434, DOI: https://doi.org/10.1016/j.ejor.2024.01.050. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -28,8 +28,8 @@ import Mathlib.Topology.Constructions
 
 This module formalizes the foundational definitions and preliminary results of
 Roberto Cominetti, Valerio Dose, and Marco Scarsini,
-*"Monotonicity of Equilibria in Nonatomic Congestion Games"* (`arXiv:2308.00434v1`),
-covering Section 2 and Lemma 12 in Appendix A.
+*"Monotonicity of Equilibria in Nonatomic Congestion Games"* (`arXiv:2308.00434v2`),
+covering Section 2 and Lemma 31 in Appendix A.
 
 ## Main declarations
 
@@ -81,8 +81,8 @@ covering Section 2 and Lemma 12 in Appendix A.
   `isEquilibriumLoad_iff_beckmannPotential_le`, `exists_isWardropEquilibrium`,
   `exists_isEquilibriumLoad`, `eqLoad`, `eqResourceCost`, `eqCost`, `activeStrategies`,
   `activeResources`, `activeRegime`, `socialCost`.
-- Definition 2: `IsMES`, `HasMES`, `isMES_iff_coordwise`.
-- Equation `\label{eq:comonotonic}` & Lemma 12:
+- Definition 5: `IsMES`, `HasMES`, `isMES_iff_coordwise`.
+- Eq. (2.7) & Lemma 31:
   `IsComonotonic`, `isComonotonic_iff_exists_monotone_sum`.
 -/
 
@@ -98,7 +98,7 @@ attribute [local instance] Classical.propDecidable
 
 /-- A nonatomic congestion game structure `G = (R, c, S)` on a resource type `R` and commodity
 type `H`, with continuous nondecreasing nonnegative resource cost functions on `[0, ∞)` and
-nonempty finite strategy families for each commodity. -/
+nonempty finite strategy families of nonempty resource subsets for each commodity. -/
 structure CongestionGame (R H : Type*) where
   /-- Cost function `c_r : ℝ → ℝ` of resource `r ∈ R`. -/
   cost : R → ℝ → ℝ
@@ -108,10 +108,12 @@ structure CongestionGame (R H : Type*) where
   cost_monotoneOn : ∀ r, MonotoneOn (cost r) (Set.Ici 0)
   /-- Each resource cost function is nonnegative on `[0, ∞)`. -/
   cost_nonneg : ∀ r ⦃x : ℝ⦄, 0 ≤ x → 0 ≤ cost r x
-  /-- Finite family of feasible strategies `S^h ⊆ 2^R` for each commodity `h ∈ H`. -/
+  /-- Finite family of feasible strategies `S^h ⊆ 2^R \ {∅}` for each commodity `h ∈ H`. -/
   strategies : H → Finset (Finset R)
   /-- Every commodity has at least one feasible strategy. -/
   strategies_nonempty : ∀ h, (strategies h).Nonempty
+  /-- Every feasible strategy is a nonempty subset of resources. -/
+  strategy_nonempty : ∀ h, ∀ s ∈ strategies h, s.Nonempty
 
 /-! ### Demands -/
 
@@ -182,7 +184,7 @@ theorem isFeasibleFlow_def (G : CongestionGame R H) (μ : H → ℝ) (f : H → 
     G.IsFeasibleFlow μ f ↔
       (∀ h s, 0 ≤ f h s) ∧
         (∀ h s, s ∉ G.strategies h → f h s = 0) ∧
-        ∀ h, ∑ s ∈ G.strategies h, f h s = μ h := Iff.rfl
+        ∀ h, ∑ s ∈ G.strategies h, f h s = μ h := by rfl
 
 theorem IsFeasibleFlow.nonneg {G : CongestionGame R H} {μ : H → ℝ} {f : H → Finset R → ℝ}
     (hf : G.IsFeasibleFlow μ f) (h : H) (s : Finset R) : 0 ≤ f h s := hf.1 h s
@@ -253,6 +255,7 @@ theorem flowLoad_def [Fintype H] [DecidableEq R] (G : CongestionGame R H)
 
 theorem flowLoad_nonneg [Fintype H] [DecidableEq R] (G : CongestionGame R H)
     {f : H → Finset R → ℝ} (hf : ∀ h s, 0 ≤ f h s) (r : R) : 0 ≤ G.flowLoad f r := by
+  rw [G.flowLoad_def]
   refine Finset.sum_nonneg fun h _ ↦ Finset.sum_nonneg fun s _ ↦ ?_
   split_ifs
   · exact hf h s
@@ -269,8 +272,7 @@ theorem sum_load_mul [Fintype R] [Fintype H] [DecidableEq R] (G : CongestionGame
     (f : H → Finset R → ℝ) (w : R → ℝ) :
     ∑ r : R, G.flowLoad f r * w r =
       ∑ h : H, ∑ s ∈ G.strategies h, f h s * (∑ r ∈ s, w r) := by
-  unfold flowLoad
-  simp_rw [Finset.sum_mul]
+  simp_rw [G.flowLoad_def, Finset.sum_mul]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun h _ ↦ ?_
   rw [Finset.sum_comm]
@@ -290,7 +292,7 @@ def IsFeasibleLoad [Fintype H] [DecidableEq R] (G : CongestionGame R H)
 
 theorem isFeasibleLoad_def [Fintype H] [DecidableEq R] (G : CongestionGame R H)
     (μ : H → ℝ) (x : R → ℝ) :
-    G.IsFeasibleLoad μ x ↔ ∃ f, G.IsFeasibleFlow μ f ∧ G.flowLoad f = x := Iff.rfl
+    G.IsFeasibleLoad μ x ↔ ∃ f, G.IsFeasibleFlow μ f ∧ G.flowLoad f = x := by rfl
 
 theorem IsFeasibleLoad.nonneg [Fintype H] [DecidableEq R] {G : CongestionGame R H}
     {μ : H → ℝ} {x : R → ℝ} (hx : G.IsFeasibleLoad μ x) (r : R) : 0 ≤ x r := by
@@ -371,7 +373,7 @@ theorem isWardropEquilibriumWith_def [Fintype H] [DecidableEq R] (G : Congestion
       G.IsFeasibleFlow μ f ∧
         (∀ h, 0 ≤ lam h) ∧
         (∀ h, ∀ s ∈ G.strategies h, 0 < f h s → G.strategyCost f s = lam h) ∧
-        ∀ h, ∀ s ∈ G.strategies h, f h s = 0 → lam h ≤ G.strategyCost f s := Iff.rfl
+        ∀ h, ∀ s ∈ G.strategies h, f h s = 0 → lam h ≤ G.strategyCost f s := by rfl
 
 theorem IsWardropEquilibriumWith.isFeasibleFlow [Fintype H] [DecidableEq R]
     {G : CongestionGame R H} {μ : H → ℝ} {f : H → Finset R → ℝ} {lam : H → ℝ}
@@ -423,7 +425,7 @@ theorem isWardropEquilibrium_def [Fintype H] [DecidableEq R] (G : CongestionGame
     G.IsWardropEquilibrium μ f ↔
       G.IsFeasibleFlow μ f ∧
         ∀ h, ∀ s ∈ G.strategies h, 0 < f h s →
-          ∀ s' ∈ G.strategies h, G.strategyCost f s ≤ G.strategyCost f s' := Iff.rfl
+          ∀ s' ∈ G.strategies h, G.strategyCost f s ≤ G.strategyCost f s' := by rfl
 
 theorem IsWardropEquilibrium.isFeasibleFlow [Fintype H] [DecidableEq R]
     {G : CongestionGame R H} {μ : H → ℝ} {f : H → Finset R → ℝ}
@@ -501,7 +503,7 @@ def IsEquilibriumLoad [Fintype H] [DecidableEq R] (G : CongestionGame R H)
 
 theorem isEquilibriumLoad_def [Fintype H] [DecidableEq R] (G : CongestionGame R H)
     (μ : H → ℝ) (x : R → ℝ) :
-    G.IsEquilibriumLoad μ x ↔ ∃ f, G.IsWardropEquilibrium μ f ∧ G.flowLoad f = x := Iff.rfl
+    G.IsEquilibriumLoad μ x ↔ ∃ f, G.IsWardropEquilibrium μ f ∧ G.flowLoad f = x := by rfl
 
 theorem IsEquilibriumLoad.isFeasibleLoad [Fintype H] [DecidableEq R]
     {G : CongestionGame R H} {μ : H → ℝ} {x : R → ℝ}
@@ -690,8 +692,9 @@ theorem resourcePotential_def (G : CongestionGame R H) (r : R) (x : ℝ) :
 
 @[simp]
 theorem resourcePotential_zero (G : CongestionGame R H) (r : R) :
-    G.resourcePotential r 0 = 0 :=
-  intervalIntegral.integral_same
+    G.resourcePotential r 0 = 0 := by
+  rw [G.resourcePotential_def]
+  exact intervalIntegral.integral_same
 
 /-- The total Beckmann potential `∑_{r ∈ R} C_r(x_r) = ∑_{r ∈ R} ∫_0^{x_r} c_r(z) dz`. -/
 noncomputable def beckmannPotential [Fintype R] (G : CongestionGame R H) (x : R → ℝ) : ℝ :=
@@ -1000,7 +1003,7 @@ theorem isEquilibriumLoad_eqLoad [Finite R] [Fintype H] [DecidableEq R]
 
 theorem eqLoad_nonneg [Fintype H] [DecidableEq R]
     (G : CongestionGame R H) (μ : H → ℝ) (r : R) : 0 ≤ G.eqLoad μ r := by
-  unfold eqLoad
+  rw [G.eqLoad_def]
   split_ifs with hex
   · exact (Classical.choose_spec hex).nonneg r
   · exact le_rfl
@@ -1050,8 +1053,8 @@ noncomputable def eqCost [Fintype H] [DecidableEq R]
 theorem eqCost_def [Fintype H] [DecidableEq R]
     (G : CongestionGame R H) (μ : H → ℝ) (h : H) :
     G.eqCost μ h =
-      (G.strategies h).inf' (G.strategies_nonempty h) (fun s ↦ ∑ r ∈ s, G.eqResourceCost μ r) := by
-  rfl
+      (G.strategies h).inf' (G.strategies_nonempty h)
+        (fun s ↦ ∑ r ∈ s, G.eqResourceCost μ r) := by rfl
 
 theorem eqCost_nonneg [Fintype H] [DecidableEq R]
     (G : CongestionGame R H) (μ : H → ℝ) (h : H) : 0 ≤ G.eqCost μ h := by
@@ -1062,7 +1065,9 @@ theorem eqCost_nonneg [Fintype H] [DecidableEq R]
 
 theorem eqCost_le_sum_eqResourceCost [Fintype H] [DecidableEq R]
     (G : CongestionGame R H) (μ : H → ℝ) {h : H} {s : Finset R} (hs : s ∈ G.strategies h) :
-    G.eqCost μ h ≤ ∑ r ∈ s, G.eqResourceCost μ r := Finset.inf'_le _ hs
+    G.eqCost μ h ≤ ∑ r ∈ s, G.eqResourceCost μ r := by
+  rw [G.eqCost_def]
+  exact Finset.inf'_le _ hs
 
 theorem exists_mem_strategies_sum_eqResourceCost_eq_eqCost [Fintype H] [DecidableEq R]
     (G : CongestionGame R H) (μ : H → ℝ) (h : H) :
@@ -1125,11 +1130,15 @@ theorem activeStrategies_def [Fintype H] [DecidableEq R]
 theorem mem_activeStrategies_iff [Fintype H] [DecidableEq R]
     (G : CongestionGame R H) (μ : H → ℝ) (h : H) (s : Finset R) :
     s ∈ G.activeStrategies μ h ↔
-      s ∈ G.strategies h ∧ (∑ r ∈ s, G.eqResourceCost μ r) = G.eqCost μ h := Finset.mem_filter
+      s ∈ G.strategies h ∧ (∑ r ∈ s, G.eqResourceCost μ r) = G.eqCost μ h := by
+  rw [G.activeStrategies_def]
+  exact Finset.mem_filter
 
 theorem activeStrategies_subset_strategies [Fintype H] [DecidableEq R]
     (G : CongestionGame R H) (μ : H → ℝ) (h : H) :
-    G.activeStrategies μ h ⊆ G.strategies h := Finset.filter_subset _ _
+    G.activeStrategies μ h ⊆ G.strategies h := by
+  rw [G.activeStrategies_def]
+  exact Finset.filter_subset _ _
 
 theorem activeStrategies_nonempty [Fintype H] [DecidableEq R]
     (G : CongestionGame R H) (μ : H → ℝ) (h : H) : (G.activeStrategies μ h).Nonempty := by
@@ -1156,7 +1165,8 @@ theorem activeResources_def [Fintype H] [DecidableEq R]
 @[simp]
 theorem mem_activeResources_iff [Fintype H] [DecidableEq R]
     (G : CongestionGame R H) (μ : H → ℝ) (h : H) (r : R) :
-    r ∈ G.activeResources μ h ↔ ∃ s ∈ G.activeStrategies μ h, r ∈ s := by simp [activeResources]
+    r ∈ G.activeResources μ h ↔ ∃ s ∈ G.activeStrategies μ h, r ∈ s := by
+  simp [G.activeResources_def]
 
 /-- The active regime `R̂(μ) = (R̂^h(μ))_{h ∈ H}` at demand `μ`. -/
 noncomputable def activeRegime [Fintype H] [DecidableEq R]
@@ -1210,7 +1220,7 @@ theorem isMES_def [Fintype H] [DecidableEq R] (G : CongestionGame R H)
     (x : (H → ℝ) → R → ℝ) :
     G.IsMES x ↔
       (∀ μ, IsDemand μ → G.IsEquilibriumLoad μ (x μ)) ∧
-        ∀ ⦃μ₁ μ₂⦄, IsDemand μ₁ → IsDemand μ₂ → μ₁ ≤ μ₂ → ∀ r, x μ₁ r ≤ x μ₂ r := Iff.rfl
+        ∀ ⦃μ₁ μ₂⦄, IsDemand μ₁ → IsDemand μ₂ → μ₁ ≤ μ₂ → ∀ r, x μ₁ r ≤ x μ₂ r := by rfl
 
 theorem IsMES.isEquilibriumLoad [Fintype H] [DecidableEq R]
     {G : CongestionGame R H} {x : (H → ℝ) → R → ℝ} (hx : G.IsMES x)
@@ -1226,7 +1236,7 @@ selection `x : (H → ℝ) → R → ℝ` satisfying `G.IsMES x`. -/
 def HasMES [Fintype H] [DecidableEq R] (G : CongestionGame R H) : Prop := ∃ x, G.IsMES x
 
 theorem hasMES_def [Fintype H] [DecidableEq R] (G : CongestionGame R H) :
-    G.HasMES ↔ ∃ x, G.IsMES x := Iff.rfl
+    G.HasMES ↔ ∃ x, G.IsMES x := by rfl
 
 /-- Order-monotonicity in `IsMES` is equivalent to coordinatewise monotonicity with respect to
 increases in each single commodity's demand. -/
@@ -1283,7 +1293,7 @@ def IsSingletonGame (G : CongestionGame R H) : Prop :=
   ∀ h, ∀ s ∈ G.strategies h, s.card = 1
 
 theorem isSingletonGame_def (G : CongestionGame R H) :
-    G.IsSingletonGame ↔ ∀ h, ∀ s ∈ G.strategies h, s.card = 1 := Iff.rfl
+    G.IsSingletonGame ↔ ∀ h, ∀ s ∈ G.strategies h, s.card = 1 := by rfl
 
 /-- In a singleton congestion game, `G.singletonResources h = ⋃_{s ∈ S^h} s` is the set of
 resources `R^h ⊆ R` available as singleton strategies to commodity `h`. -/
@@ -1329,6 +1339,10 @@ theorem IsSingletonGame.singletonResources_nonempty [DecidableEq R] {G : Congest
   obtain ⟨s, hs⟩ := G.strategies_nonempty h
   obtain ⟨r, hr, _⟩ := (hG.mem_strategies_iff h s).mp hs
   exact ⟨r, hr⟩
+attribute [nolint defsWithUnderscore] cost strategies IsFeasibleFlow flowLoad IsFeasibleLoad
+  loadStrategyCost strategyCost IsWardropEquilibriumWith IsWardropEquilibrium IsEquilibriumLoad
+  resourcePotential beckmannPotential eqLoad eqResourceCost eqCost activeStrategies
+  activeResources activeRegime socialCost IsMES HasMES IsSingletonGame singletonResources
 
 end CongestionGame
 
@@ -1480,4 +1494,5 @@ theorem isComonotonic_iff_exists_monotone_sum {Ω A : Type*} [Fintype A] (ψ : A
     · exact mul_nonneg_of_nonpos_of_nonpos
         (sub_nonpos.mpr (hF i hle)) (sub_nonpos.mpr (hF j hle))
 
+attribute [nolint defsWithUnderscore] IsDemand IsComonotonic
 end Papers.arxiv_2308_00434

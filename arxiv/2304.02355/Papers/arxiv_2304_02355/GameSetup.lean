@@ -66,18 +66,16 @@ Section III Assumption 4, and Section IV Assumption 5).
 
 Anchored to `ECC2024_Arxiv.tex` (`arXiv:2304.02355v2`):
 
-- Section II: Definition 1 (`\label{def:NE}`, lines 250–253, via
-  `GameTheory.IsCostNashEquilibriumOn`), Assumptions 1–2 (`\label{assum:convex}`, lines
-  256–263), Nash existence, Definition 2 (`\label{def:pg}`,
-  lines 266–275, via `GameTheory.costPseudoGradient`), Definition 3 (`\label{def:VS}`,
-  lines 280–283), Assumption 3 (`\label{assum:CG_grad}`, lines 286–288), and Remark 1
-  (lines 302–304, restricted strongly monotone pseudo-gradients).
-- Section III: Assumption 4 (`\label{assum:infty}`, lines 355–357).
-- Section IV: Assumption 5 (`\label{assum:Lipschitz}`, lines 455–458).
+- Section II: Definition 1 (lines 250–253, via `GameTheory.IsCostNashEquilibriumOn`),
+  Assumptions 1–2 (lines 256–263), Nash existence, Definition 2 (lines 266–275, via
+  `GameTheory.costPseudoGradient`), Definition 3 (lines 280–283), Assumption 3 (lines 286–288),
+  and Remark 1 (lines 302–304, restricted strongly monotone pseudo-gradients).
+- Section III: Assumption 4 (lines 355–357).
+- Section IV: Assumption 5 (lines 455–458).
 
 ## Formalization notes
 
-- Assumption 5 (`\label{assum:Lipschitz}`, `ECC2024_Arxiv.tex:455-458`) assumes twice
+- Assumption 5 (`ECC2024_Arxiv.tex:455-458`) assumes twice
   differentiability of the pseudo-gradient over $\mathbb{R}^{Nd}$ and remarks that this implies
   Lipschitz continuity of its Jacobian. Over $\mathbb{R}^{Nd}$, $C^2$ regularity
   (`HasC2PseudoGrad`) implies local Lipschitz continuity of the Fréchet derivative
@@ -87,7 +85,7 @@ Anchored to `ECC2024_Arxiv.tex` (`arXiv:2304.02355v2`):
   estimate on closed balls under `HasLocallyLipschitzGradPseudoGrad`.
 -/
 
-@[expose] public section
+public section
 
 open Bornology Filter Metric Set GameTheory
 open scoped Topology
@@ -114,7 +112,7 @@ noncomputable def jointActionEquivEuclideanSpace (N d : ℕ) :
 theorem jointActionEquivEuclideanSpace_def (N d : ℕ) :
     jointActionEquivEuclideanSpace N d =
       (LinearIsometryEquiv.piLpCurry ℝ 2 (fun (_ : Fin N) (_ : Fin d) ↦ ℝ)).symm.trans
-        (LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ (Equiv.sigmaEquivProd (Fin N) (Fin d))) :=
+        (LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ (Equiv.sigmaEquivProd (Fin N) (Fin d))) := by
   rfl
 
 @[simp, grind =]
@@ -182,14 +180,16 @@ theorem isConvexGame_def (A : Fin N → Set (EuclideanSpace ℝ (Fin d)))
     IsConvexGame A J = ((∀ i, (A i).Nonempty ∧ Convex ℝ (A i) ∧ IsClosed (A i)) ∧
       (∀ i, ContDiff ℝ 1 (fun x : JointAction N d ↦ J i (WithLp.ofLp x))) ∧
       (∀ i (x : JointAction N d), ConvexOn ℝ Set.univ
-        (fun y : EuclideanSpace ℝ (Fin d) ↦ J i (Function.update (WithLp.ofLp x) i y)))) := rfl
+        (fun y : EuclideanSpace ℝ (Fin d) ↦ J i (Function.update (WithLp.ofLp x) i y)))) := by
+  rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isConvexGame_iff :
     IsConvexGame A J ↔ (∀ i, (A i).Nonempty ∧ Convex ℝ (A i) ∧ IsClosed (A i)) ∧
       (∀ i, ContDiff ℝ 1 (fun x : JointAction N d ↦ J i (WithLp.ofLp x))) ∧
       (∀ i (x : JointAction N d), ConvexOn ℝ Set.univ
-        (fun y : EuclideanSpace ℝ (Fin d) ↦ J i (Function.update (WithLp.ofLp x) i y))) := Iff.rfl
+        (fun y : EuclideanSpace ℝ (Fin d) ↦ J i (Function.update (WithLp.ofLp x) i y))) := by
+  exact Iff.rfl
 
 /-- Every action set `A i` in a convex game is nonempty. -/
 theorem IsConvexGame.nonempty (h : IsConvexGame A J) (i : Fin N) : (A i).Nonempty := (h.1 i).1
@@ -303,13 +303,13 @@ def IsCompactConvexGame (A : Fin N → Set (EuclideanSpace ℝ (Fin d)))
 /-- Definitional equality for `Papers.arxiv_2304_02355.IsCompactConvexGame`. -/
 theorem isCompactConvexGame_def (A : Fin N → Set (EuclideanSpace ℝ (Fin d)))
     (J : Fin N → (Fin N → EuclideanSpace ℝ (Fin d)) → ℝ) :
-    IsCompactConvexGame A J = (IsConvexGame A J ∧ ∀ i, IsCompact (A i)) :=
+    IsCompactConvexGame A J = (IsConvexGame A J ∧ ∀ i, IsCompact (A i)) := by
   rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isCompactConvexGame_iff :
-    IsCompactConvexGame A J ↔ IsConvexGame A J ∧ ∀ i, IsCompact (A i) :=
-  Iff.rfl
+    IsCompactConvexGame A J ↔ IsConvexGame A J ∧ ∀ i, IsCompact (A i) := by
+  exact Iff.rfl
 
 /-- A compact convex game is a convex game. -/
 theorem IsCompactConvexGame.isConvexGame (h : IsCompactConvexGame A J) : IsConvexGame A J := h.1
@@ -510,13 +510,14 @@ theorem isStronglyVariationallyStableOn_def (A : Fin N → Set (EuclideanSpace �
     (J : Fin N → (Fin N → EuclideanSpace ℝ (Fin d)) → ℝ) (ν : ℝ) (aStar : JointAction N d) :
     IsStronglyVariationallyStableOn A J ν aStar =
       (0 < ν ∧ IsCostNashEquilibriumOn A J (WithLp.ofLp aStar) ∧ ∀ a ∈ piLpStrategySet A,
-        ν * ‖a - aStar‖ ^ 2 ≤ inner ℝ (costPseudoGradient J a) (a - aStar)) := rfl
+        ν * ‖a - aStar‖ ^ 2 ≤ inner ℝ (costPseudoGradient J a) (a - aStar)) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isStronglyVariationallyStableOn_iff {ν : ℝ} {aStar : JointAction N d} :
     IsStronglyVariationallyStableOn A J ν aStar ↔
       0 < ν ∧ IsCostNashEquilibriumOn A J (WithLp.ofLp aStar) ∧ ∀ a ∈ piLpStrategySet A,
-        ν * ‖a - aStar‖ ^ 2 ≤ inner ℝ (costPseudoGradient J a) (a - aStar) := Iff.rfl
+        ν * ‖a - aStar‖ ^ 2 ≤ inner ℝ (costPseudoGradient J a) (a - aStar) := by
+  exact Iff.rfl
 
 /-- The strong variational stability modulus `ν` is strictly positive. -/
 theorem IsStronglyVariationallyStableOn.pos {ν : ℝ} {aStar : JointAction N d}
@@ -549,12 +550,13 @@ def IsVariationallyStableOn (A : Fin N → Set (EuclideanSpace ℝ (Fin d)))
 theorem isVariationallyStableOn_def (A : Fin N → Set (EuclideanSpace ℝ (Fin d)))
     (J : Fin N → (Fin N → EuclideanSpace ℝ (Fin d)) → ℝ) (aStar : JointAction N d) :
     IsVariationallyStableOn A J aStar = (IsCostNashEquilibriumOn A J (WithLp.ofLp aStar) ∧
-      ∀ a ∈ piLpStrategySet A, 0 ≤ inner ℝ (costPseudoGradient J a) (a - aStar)) := rfl
+      ∀ a ∈ piLpStrategySet A, 0 ≤ inner ℝ (costPseudoGradient J a) (a - aStar)) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isVariationallyStableOn_iff {aStar : JointAction N d} :
     IsVariationallyStableOn A J aStar ↔ IsCostNashEquilibriumOn A J (WithLp.ofLp aStar) ∧
-      ∀ a ∈ piLpStrategySet A, 0 ≤ inner ℝ (costPseudoGradient J a) (a - aStar) := Iff.rfl
+      ∀ a ∈ piLpStrategySet A, 0 ≤ inner ℝ (costPseudoGradient J a) (a - aStar) := by
+  exact Iff.rfl
 
 /-- Every strongly variationally stable equilibrium is merely variationally stable. -/
 theorem IsStronglyVariationallyStableOn.isVariationallyStableOn {ν : ℝ} {aStar : JointAction N d}
@@ -577,13 +579,14 @@ theorem isLocallySVSOn_def (A : Fin N → Set (EuclideanSpace ℝ (Fin d)))
     (J : Fin N → (Fin N → EuclideanSpace ℝ (Fin d)) → ℝ) (ν : ℝ) (aStar : JointAction N d) :
     IsLocallySVSOn A J ν aStar = (0 < ν ∧ IsCostNashEquilibriumOn A J (WithLp.ofLp aStar) ∧
       ∃ D ⊆ piLpStrategySet A, D ∈ 𝓝[piLpStrategySet A] aStar ∧
-        ∀ a ∈ D, ν * ‖a - aStar‖ ^ 2 ≤ inner ℝ (costPseudoGradient J a) (a - aStar)) := rfl
+        ∀ a ∈ D, ν * ‖a - aStar‖ ^ 2 ≤ inner ℝ (costPseudoGradient J a) (a - aStar)) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isLocallySVSOn_iff {ν : ℝ} {aStar : JointAction N d} :
     IsLocallySVSOn A J ν aStar ↔ 0 < ν ∧ IsCostNashEquilibriumOn A J (WithLp.ofLp aStar) ∧
       ∃ D ⊆ piLpStrategySet A, D ∈ 𝓝[piLpStrategySet A] aStar ∧
-        ∀ a ∈ D, ν * ‖a - aStar‖ ^ 2 ≤ inner ℝ (costPseudoGradient J a) (a - aStar) := Iff.rfl
+        ∀ a ∈ D, ν * ‖a - aStar‖ ^ 2 ≤ inner ℝ (costPseudoGradient J a) (a - aStar) := by
+  exact Iff.rfl
 
 /-- Every globally strongly variationally stable equilibrium is locally strongly variationally
 stable. -/
@@ -656,14 +659,16 @@ theorem isRestrictedStronglyMonotoneOn_def (A : Fin N → Set (EuclideanSpace �
     IsRestrictedStronglyMonotoneOn A J ν aStar =
       (0 < ν ∧ IsCostNashEquilibriumOn A J (WithLp.ofLp aStar) ∧ ∀ a ∈ piLpStrategySet A,
         ν * ‖a - aStar‖ ^ 2 ≤
-          inner ℝ (costPseudoGradient J a - costPseudoGradient J aStar) (a - aStar)) := rfl
+          inner ℝ (costPseudoGradient J a - costPseudoGradient J aStar) (a - aStar)) := by
+  rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isRestrictedStronglyMonotoneOn_iff {ν : ℝ} {aStar : JointAction N d} :
     IsRestrictedStronglyMonotoneOn A J ν aStar ↔
       0 < ν ∧ IsCostNashEquilibriumOn A J (WithLp.ofLp aStar) ∧ ∀ a ∈ piLpStrategySet A,
         ν * ‖a - aStar‖ ^ 2 ≤
-          inner ℝ (costPseudoGradient J a - costPseudoGradient J aStar) (a - aStar) := Iff.rfl
+          inner ℝ (costPseudoGradient J a - costPseudoGradient J aStar) (a - aStar) := by
+  exact Iff.rfl
 
 /-- The restricted strong monotonicity modulus `ν` is strictly positive. -/
 theorem IsRestrictedStronglyMonotoneOn.pos {ν : ℝ} {aStar : JointAction N d}
@@ -817,14 +822,14 @@ def HasSubGaussianExpGrowth {E : Type*} [NormedAddCommGroup E] (f : E → ℝ) :
 /-- Definitional equality for `Papers.arxiv_2304_02355.HasSubGaussianExpGrowth`. -/
 theorem hasSubGaussianExpGrowth_def {E : Type*} [NormedAddCommGroup E] (f : E → ℝ) :
     HasSubGaussianExpGrowth f =
-      (∃ α : ℝ, α < 2 ∧ f =O[Bornology.cobounded E] (fun x ↦ Real.exp (‖x‖ ^ α))) :=
+      (∃ α : ℝ, α < 2 ∧ f =O[Bornology.cobounded E] (fun x ↦ Real.exp (‖x‖ ^ α))) := by
   rfl
 
-@[simp, grind =]
+@[grind =]
 theorem hasSubGaussianExpGrowth_iff {E : Type*} [NormedAddCommGroup E] {f : E → ℝ} :
     HasSubGaussianExpGrowth f ↔
-      ∃ α : ℝ, α < 2 ∧ f =O[Bornology.cobounded E] (fun x ↦ Real.exp (‖x‖ ^ α)) :=
-  Iff.rfl
+      ∃ α : ℝ, α < 2 ∧ f =O[Bornology.cobounded E] (fun x ↦ Real.exp (‖x‖ ^ α)) := by
+  exact Iff.rfl
 
 /-- Extraction of a global exponential bound `|f x| ≤ C * Real.exp (‖x‖ ^ α')` with `0 ≤ α' < 2`
 and `0 < C` for any continuous function `f` with sub-Gaussian exponential growth on a proper normed
@@ -886,12 +891,12 @@ def HasTwiceDiffPseudoGrad (J : Fin N → (Fin N → EuclideanSpace ℝ (Fin d))
 /-- Definitional equality for `Papers.arxiv_2304_02355.HasTwiceDiffPseudoGrad`. -/
 theorem hasTwiceDiffPseudoGrad_def (J : Fin N → (Fin N → EuclideanSpace ℝ (Fin d)) → ℝ) :
     HasTwiceDiffPseudoGrad J = (Differentiable ℝ (costPseudoGradient J) ∧
-      Differentiable ℝ (fderiv ℝ (costPseudoGradient J))) := rfl
+      Differentiable ℝ (fderiv ℝ (costPseudoGradient J))) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem hasTwiceDiffPseudoGrad_iff : HasTwiceDiffPseudoGrad J ↔
     Differentiable ℝ (costPseudoGradient J) ∧
-      Differentiable ℝ (fderiv ℝ (costPseudoGradient J)) := Iff.rfl
+      Differentiable ℝ (fderiv ℝ (costPseudoGradient J)) := by exact Iff.rfl
 
 /-- Repaired gradient-Lipschitz condition: `costPseudoGradient J` is everywhere Fréchet
 differentiable and `fderiv ℝ (costPseudoGradient J)` is locally Lipschitz on `JointAction N d`. -/
@@ -903,12 +908,12 @@ def HasLocallyLipschitzGradPseudoGrad (J : Fin N → (Fin N → EuclideanSpace �
 theorem hasLocallyLipschitzGradPseudoGrad_def
     (J : Fin N → (Fin N → EuclideanSpace ℝ (Fin d)) → ℝ) :
     HasLocallyLipschitzGradPseudoGrad J = (Differentiable ℝ (costPseudoGradient J) ∧
-      LocallyLipschitz (fderiv ℝ (costPseudoGradient J))) := rfl
+      LocallyLipschitz (fderiv ℝ (costPseudoGradient J))) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem hasLocallyLipschitzGradPseudoGrad_iff : HasLocallyLipschitzGradPseudoGrad J ↔
     Differentiable ℝ (costPseudoGradient J) ∧
-      LocallyLipschitz (fderiv ℝ (costPseudoGradient J)) := Iff.rfl
+      LocallyLipschitz (fderiv ℝ (costPseudoGradient J)) := by exact Iff.rfl
 
 /-- `C²` regularity of `costPseudoGradient J` on `JointAction N d`. -/
 def HasC2PseudoGrad (J : Fin N → (Fin N → EuclideanSpace ℝ (Fin d)) → ℝ) : Prop :=
@@ -916,10 +921,11 @@ def HasC2PseudoGrad (J : Fin N → (Fin N → EuclideanSpace ℝ (Fin d)) → �
 
 /-- Definitional equality for `Papers.arxiv_2304_02355.HasC2PseudoGrad`. -/
 theorem hasC2PseudoGrad_def (J : Fin N → (Fin N → EuclideanSpace ℝ (Fin d)) → ℝ) :
-    HasC2PseudoGrad J = ContDiff ℝ 2 (costPseudoGradient J) := rfl
+    HasC2PseudoGrad J = ContDiff ℝ 2 (costPseudoGradient J) := by rfl
 
 @[simp, grind =]
-theorem hasC2PseudoGrad_iff : HasC2PseudoGrad J ↔ ContDiff ℝ 2 (costPseudoGradient J) := Iff.rfl
+theorem hasC2PseudoGrad_iff :
+    HasC2PseudoGrad J ↔ ContDiff ℝ 2 (costPseudoGradient J) := by exact Iff.rfl
 
 /-- Every `C²` pseudo-gradient has a locally Lipschitz Fréchet derivative. -/
 theorem HasC2PseudoGrad.hasLocallyLipschitzGradPseudoGrad (h : HasC2PseudoGrad J) :

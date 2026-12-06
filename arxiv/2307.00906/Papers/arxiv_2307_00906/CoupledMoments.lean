@@ -28,19 +28,18 @@ Appl. Math.* 36 (2025), 264–290), proved under standard Lean axioms.
 
 ## Main results
 
-* `Papers.«arxiv-2307.00906».contactIncrement`, `opinionIncrement`: microscopic contact and opinion
+* `Papers.arxiv_2307_00906.contactIncrement`, `opinionIncrement`: microscopic contact and opinion
   increments under quasi-invariant scaling $\alpha \mapsto \epsilon \alpha$.
-* `Papers.«arxiv-2307.00906».integral_contactIncrement` through
+* `Papers.arxiv_2307_00906.integral_contactIncrement` through
   `integral_contactIncrement_mul_opinionIncrement_sq`: all nine first-, second-, and third-order
   coupled increment moment identities under `ProbabilityTheory.IndepFun`.
-* `Papers.«arxiv-2307.00906».bivariateSecondOrderTaylor`, `expectedTaylorMain`,
+* `Papers.arxiv_2307_00906.bivariateSecondOrderTaylor`, `expectedTaylorMain`,
   `literalTaylorMain`, `taylorRemainder`, `taylorExpansion_mixed_coeff_discrepancy`: repaired vs.
   literal second-order bivariate Taylor expansion and the $\varphi(v, c) = v c$ counterexample.
 
 ## Source correspondence
 
-* Section 3.2 (`\label{FPdes}`): `\label{eq:scaling}`, `\label{eq:valuenew}`, `\label{var1}`,
-  `\label{var2}`, `\label{var3}`, `\label{eq:Tayex}`, `\label{eq:remind}`.
+* Section 3.2 (`arxiv_v2.tex:418-535`): Eqs. (3.27)–(3.37).
 -/
 
 public section

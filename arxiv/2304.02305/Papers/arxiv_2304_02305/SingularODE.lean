@@ -50,11 +50,11 @@ continuous `h, Q` on `[σ₁, σ₂]` (`Q > 0` on `(σ₁, σ₂)`, `Q(σ₂) = 
 
 ## Source correspondence
 
-- `BCM5-arxiv-april2023.tex` (`arXiv:2304.02305`):
-  - `\label{e:problem0101}`: `IsSingularSubSol`.
-  - `\label{lem:0101}` (a): `singularSubSol`, `isSingularSubSol_singularSubSol`,
+- `BCM5-arxiv-april2023.tex` (`arXiv:2304.02305v1`):
+  - Eq. (3.14): `IsSingularSubSol`.
+  - Lemma 3.1(a): `singularSubSol`, `isSingularSubSol_singularSubSol`,
     `singularSubSol_right`, `eqOn_singularSubSol`.
-  - `\label{lem:0101}` (b) regularity & uniqueness: `singularSubSolRight`,
+  - Lemma 3.1(b) regularity & uniqueness: `singularSubSolRight`,
     `isSingularSubSol_singularSubSolRight`, `singularSubSolRight_right`,
     `eqOn_singularSubSolRight`, `IsSingularSubSol.hasDerivWithinAt_right_of_neg`.
 
@@ -169,6 +169,7 @@ private lemma hasDerivAt_sqrt_sub_const {σ φ : ℝ} (hφ : σ < φ) :
 /-- A function `z : ℝ → ℝ` is a solution of the singular ODE
 `z'(φ) = h(φ) - c - Q(φ) / z(φ)` on `(σ₁, σ₂)` if `z` is continuous on `[σ₁, σ₂]` and
 strictly negative with the prescribed derivative at every interior point `φ ∈ (σ₁, σ₂)`. -/
+@[nolint defsWithUnderscore]
 def IsSingularSubSol (σ₁ σ₂ : ℝ) (h Q : ℝ → ℝ) (c : ℝ) (z : ℝ → ℝ) : Prop :=
   ContinuousOn z (Icc σ₁ σ₂) ∧
     ∀ φ ∈ Ioo σ₁ σ₂, z φ < 0 ∧ HasDerivAt z (h φ - c - Q φ / z φ) φ
@@ -737,6 +738,7 @@ theorem existsUnique_singularSubSol_right {σ₁ σ₂ c s : ℝ} {h Q : ℝ →
 
 /-- Canonical solution of the singular ODE attaining a negative value `s < 0` at `σ₂`.
 Outside the standing hypotheses, defaults to `0`. -/
+@[nolint defsWithUnderscore]
 def singularSubSolRight (σ₁ σ₂ : ℝ) (h Q : ℝ → ℝ) (c s : ℝ) : ℝ → ℝ :=
   @dite _ (σ₁ < σ₂ ∧ ContinuousOn h (Icc σ₁ σ₂) ∧ ContinuousOn Q (Icc σ₁ σ₂) ∧
       (∀ φ ∈ Ioo σ₁ σ₂, 0 < Q φ) ∧ Q σ₂ = 0 ∧ s < 0) (Classical.propDecidable _)
@@ -954,6 +956,7 @@ theorem existsUnique_singularSubSol_zero {σ₁ σ₂ c : ℝ} {h Q : ℝ → �
 
 /-- Canonical solution `ζ_c` of the singular ODE vanishing at `σ₂`. Outside the standing
 hypotheses, defaults to `0`. -/
+@[nolint defsWithUnderscore]
 def singularSubSol (σ₁ σ₂ : ℝ) (h Q : ℝ → ℝ) (c : ℝ) : ℝ → ℝ :=
   @dite _ (σ₁ < σ₂ ∧ ContinuousOn h (Icc σ₁ σ₂) ∧ ContinuousOn Q (Icc σ₁ σ₂) ∧
       (∀ φ ∈ Ioo σ₁ σ₂, 0 < Q φ) ∧ Q σ₂ = 0) (Classical.propDecidable _)

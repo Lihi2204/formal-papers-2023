@@ -13,7 +13,7 @@ module
 public import PaperLib.Analysis.PositiveDefinite.KernelMeanEmbedding
 public import PaperLib.MeasureTheory.OptimalTransport.IntegralProbabilityMetric.Basic
 public import Mathlib.InformationTheory.KullbackLeibler.Basic
-public import Papers.arxiv_2305_15196.Defs
+import Papers.arxiv_2305_15196.Defs
 
 /-!
 # Forecasting Evaluation Metrics and Distribution Discrepancy Measures
@@ -43,14 +43,20 @@ Sinkhorn divergence* (`arXiv:2305.15196v1`), Section 4, Appendix D, and Appendix
 ## Source correspondence
 
 From `iclr2024_final.tex` (`arXiv:2305.15196v1`):
-* Section 4 (line 347) and Appendix D (`\label{apen:exp_details}`, lines 654–659): `smapeMetric`,
-  `smapeLoss`, `maseMetric`.
-* Appendix E (`\label{apen:exp_results}`, lines 719–732): `klDiscrepancy`,
+* Section 4 (line 347) and Appendix D (lines 654–659): `smapeMetric`, `smapeLoss`, `maseMetric`.
+* Appendix E (lines 719–732): `klDiscrepancy`,
   `mmdDiscrepancy`, `mmdDiscrepancy_eq_ipmDist_of_symmetric`, `mmdDiscrepancy_rkhsUnitBall_eq_mmd`.
 
 ## Formalization notes
 
-None.
+* `maseMetric` uses real division, which totalizes to `0` on constant series;
+  `maseMetric_pos_of_nonconst` requires a strictly non-constant series.
+* `klDiscrepancy μ ν := (InformationTheory.klDiv μ ν).toReal` maps infinite KL divergence `⊤` to
+  `0 : ℝ`; `klDiscrepancy_eq_zero_iff` guards with `InformationTheory.klDiv μ ν ≠ ∞`, while
+  `klDiscrepancy_eq_integral_llr` matches Mathlib's `InformationTheory.toReal_klDiv_of_measure_eq`.
+* `mmdDiscrepancy` takes `Real.sSup` of Bochner integral differences; downstream bridges
+  `mmdDiscrepancy_eq_ipmDist_of_symmetric` and `mmdDiscrepancy_rkhsUnitBall_eq_mmd` guard with
+  `MeasureTheory.ipmEDist Fclass μ ν ≠ ⊤` and `Integrable (RKHS.featureMap H)`.
 -/
 
 public section
@@ -64,6 +70,7 @@ open scoped ENNReal
 
 /-- Symmetric mean absolute percentage error (`sMAPE`) on `H`-step real vectors `y, yhat`:
 `(2 / H) ∑_{i=1}^H |y_i - yhat_i| / (|y_i| + |yhat_i|)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def smapeMetric {H : ℕ} (y yhat : Fin H → ℝ) : ℝ :=
   (2 / (H : ℝ)) * ∑ i : Fin H, |y i - yhat i| / (|y i| + |yhat i|)
 
@@ -125,6 +132,7 @@ theorem smapeMetric_pos_of_ne {H : ℕ} {y yhat : Fin H → ℝ} (hne : y ≠ yh
 
 /-- Training and evaluation `sMAPE` loss on `EuclideanSpace ℝ (Fin β)`, taking `(yhat, y)` in
 the loss convention `l(𝔉(x), y)` of `forecastingRisk`. -/
+@[nolint defsWithUnderscore]
 noncomputable def smapeLoss {β : ℕ} (yhat y : EuclideanSpace ℝ (Fin β)) : ℝ :=
   smapeMetric y.ofLp yhat.ofLp
 
@@ -147,6 +155,7 @@ theorem smapeLoss_pos_of_ne {β : ℕ} {yhat y : EuclideanSpace ℝ (Fin β)} (h
 
 /-- Mean absolute scaled error (`MASE`) on `H`-step real vectors `y, yhat` with `2 ≤ H`:
 `((1 / H) ∑_{i=1}^H |y_i - yhat_i|) / ((1 / (H - 1)) ∑_{i=1}^{H-1} |y_{i+1} - y_i|)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def maseMetric {H : ℕ} (_hH : 2 ≤ H) (y yhat : Fin H → ℝ) : ℝ :=
   ((1 / (H : ℝ)) * ∑ i : Fin H, |y i - yhat i|) /
     ((1 / ((H - 1 : ℕ) : ℝ)) *
@@ -192,6 +201,7 @@ theorem maseMetric_pos_of_nonconst {H : ℕ} (hH : 2 ≤ H) {y yhat : Fin H → 
 /-! ### Kullback–Leibler divergence -/
 
 /-- Real-valued Kullback–Leibler divergence `(InformationTheory.klDiv μ ν).toReal`. -/
+@[nolint defsWithUnderscore]
 noncomputable def klDiscrepancy {E : Type*} [MeasurableSpace E] (μ ν : Measure E) : ℝ :=
   (InformationTheory.klDiv μ ν).toReal
 
@@ -222,6 +232,7 @@ theorem klDiscrepancy_eq_integral_llr {E : Type*} [MeasurableSpace E] {μ ν : M
 
 /-- Maximum mean discrepancy `sup_{f ∈ Fclass} (𝔼_μ[f] - 𝔼_ν[f])` over a class of real-valued
 functions `Fclass : Set (E → ℝ)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def mmdDiscrepancy {E : Type*} [MeasurableSpace E]
     (Fclass : Set (E → ℝ)) (μ ν : Measure E) : ℝ :=
   sSup ((fun f : E → ℝ ↦ ∫ x, f x ∂μ - ∫ y, f y ∂ν) '' Fclass)

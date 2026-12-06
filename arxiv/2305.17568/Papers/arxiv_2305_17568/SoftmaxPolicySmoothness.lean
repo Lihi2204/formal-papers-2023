@@ -19,13 +19,14 @@ import Mathlib.Analysis.Calculus.FDeriv.Mul
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Mathlib.Tactic.Linter.Style
 import TauCeti.Analysis.Calculus.Gradient
 import TauCeti.Probability.ProbabilityMassFunction.Finite
 
 /-!
-# Soft-Max Policy Smoothness (`Proposition C.2`, `Assumption 4.2`)
+# Soft-Max Policy Smoothness (`Proposition F.2`, `Assumption 4.2`)
 
-Formalization of Appendix C.1 (`Proposition C.2`) and the
+Formalization of Appendix F.1 (`Proposition F.2`) and the
 multi-agent factorized softmax specialization verifying `Assumption 4.2`
 (`HasBoundedScoreAndSmoothUtilities`) of Donghao Ying, Yunkai Zhang, Yuhao Ding, Alec Koppel, and
 Javad Lavaei, *Scalable Primal-Dual Actor-Critic Method for Safe Multi-Agent RL with General
@@ -37,7 +38,7 @@ Utilities* (`arXiv:2305.17568v1`).
   `Papers.arxiv_2305_17568.prop_F_theta_smooth_part1`,
   `Papers.arxiv_2305_17568.prop_F_theta_smooth_part2`,
   `Papers.arxiv_2305_17568.prop_F_theta_smooth_part3`: general soft-max policy parameterization
-  and all three smoothness parts of Proposition C.2.
+  and all three smoothness parts of Proposition F.2.
 * `Papers.arxiv_2305_17568.factorizedSoftmaxPolicy`,
   `Papers.arxiv_2305_17568.softmax_hasBoundedScoreAndSmoothUtilities_of_shadowBound`,
   `Papers.arxiv_2305_17568.softmax_hasBoundedScoreAndSmoothUtilities`: multi-agent factorized
@@ -45,7 +46,7 @@ Utilities* (`arXiv:2305.17568v1`).
 
 ## Source correspondence
 
-Corresponds to `arXiv:2305.17568v1`, Appendix C.1 (`app/appendix3.tex`, lines 49–72).
+Corresponds to `arXiv:2305.17568v1`, Appendix F.1 (`app/appendix3.tex`, lines 37–70).
 -/
 
 public section
@@ -434,7 +435,7 @@ private theorem hasGradientAt_comp_policyOccupancyFlow {S : Type*} [Fintype S]
   rw [ProbabilityTheory.policyOccupancyFlow_apply, smul_smul, smul_smul, smul_smul]
   dsimp only [flow]; congr 1; field_simp [h1γ.ne']
 
-/-- **Proposition C.2, Part I**: under bounded first and second
+/-- **Proposition F.2, Part I**: under bounded first and second
 derivatives of $\psi$, the softmax policy has bounded score $\|\nabla_\theta \log \pi_\theta\|
 \le 2\ell_{\psi,1}$, bounded score Hessian $\|\nabla_\theta^2 \log \pi_\theta\| \le
 2(\ell_{\psi,2} + \ell_{\psi,1}^2)$ (with Lipschitz score gradient), and bounded objective
@@ -500,7 +501,7 @@ theorem prop_F_theta_smooth_part1 {S : Type*} [Fintype S]
     (fun sa ↦ hscore θ sa.1 sa.2) (div_nonneg hℓf₁ h1γ.le) (by positivity)).trans_eq
     (by field_simp [h1γ.ne'])
 
-/-- **Proposition C.2, Part II**: $\ell_1$-Lipschitzness of the
+/-- **Proposition F.2, Part II**: $\ell_1$-Lipschitzness of the
 occupancy measure $\theta \mapsto \lambda^{\pi_\theta}$ with constant
 $2\ell_{\psi,1} / (1 - \gamma)^2$. -/
 theorem prop_F_theta_smooth_part2 {S : Type*} [Fintype S]
@@ -617,7 +618,7 @@ private theorem prop_F_theta_smooth_part3_l1 {S : Type*} [Fintype S]
     (add_le_add le_rfl (norm_add_le _ _))))).trans
       ((add_le_add hT₁ (add_le_add hT₂ (add_le_add hT₃ hT₄))).trans_eq (by ring))
 
-/-- **Proposition C.2, Part III**: gradient Lipschitz smoothness
+/-- **Proposition F.2, Part III**: gradient Lipschitz smoothness
 of $\theta \mapsto f(\lambda^{\pi_\theta})$ with respect to $\theta \in E$ with explicit constant
 $4\ell_{f,2}\ell_{\psi,1}^2/(1-\gamma)^4 + 8\ell_{\psi,1}^2\ell_{f,1}/(1-\gamma)^3 +
 2\ell_{f,1}(\ell_{\psi,2} + \ell_{\psi,1}^2)/(1-\gamma)^2$. -/
@@ -1030,5 +1031,7 @@ theorem softmax_hasBoundedScoreAndSmoothUtilities
     hℓψ₁ hℓψ₂ hdiff_ψ hgrad_diff hψ₁ hψ₂⟩
 
 end MultiAgentSoftmax
+
+attribute [nolint defsWithUnderscore] factorizedSoftmaxPolicy softmaxPolicy
 
 end Papers.arxiv_2305_17568

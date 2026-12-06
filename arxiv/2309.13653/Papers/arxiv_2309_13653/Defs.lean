@@ -20,8 +20,8 @@ public import PaperLib.Statistics.Nonparametric.NearestNeighbors
 
 Shared core definitions and evaluation APIs for Ghurumuruhan Ganesan,
 *"Probabilistic Bounds for Data Storage with Feature Selection and Undersampling"*
-(`arXiv:2309.13653v1`), covering Section 2 (`\label{sec_dep_code}`) and Section 3
-(`\label{sec_neigh}`) on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers.
+(`arXiv:2309.13653v1`), covering Section 2 (`msast_prob_bds_str.tex:181`) and Section 3
+(`msast_prob_bds_str.tex:347`) on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers.
 
 ## Main declarations
 
@@ -210,8 +210,9 @@ section EncodingAndEntropy
 variable {α X Y : Type*}
 
 /-- An $n$-length, $Y$-dependent encoder based on a binary code
-$\mathcal{C} \subseteq \{0, 1\}^n$ (`\label{def_one}`), consisting of maps
-$f_y : \{0, 1\}^n \to X^n$ for $y \in Y^n$ whose restrictions to $\mathcal{C}$ are injective. -/
+$\mathcal{C} \subseteq \{0, 1\}^n$ (Definition 1, `msast_prob_bds_str.tex:185`), consisting of
+maps $f_y : \{0, 1\}^n \to X^n$ for $y \in Y^n$ whose restrictions to $\mathcal{C}$ are
+injective. -/
 structure DependentEncoder (X Y : Type*) (n : ℕ) (C : Finset (Fin n → Bool)) where
   /-- The family of side-information dependent encoding maps $f_y : \{0, 1\}^n \to X^n$. -/
   encode : (Fin n → Y) → (Fin n → Bool) → (Fin n → X)
@@ -219,7 +220,8 @@ structure DependentEncoder (X Y : Type*) (n : ℕ) (C : Finset (Fin n → Bool))
   injOn : ∀ y : Fin n → Y, Set.InjOn (encode y) (C : Set (Fin n → Bool))
 
 /-- Probability of encoding error $q(f, \mathcal{C}) = \mathbb{P}(U \notin f_V(\mathcal{C}))$
-(`\label{dec_err2}`) for an $n$-length $Y$-dependent encoder $f$ based on $\mathcal{C}$. -/
+(`msast_prob_bds_str.tex:186`) for an $n$-length $Y$-dependent encoder $f$ based on
+$\mathcal{C}$. -/
 noncomputable def encodingErrorProb [Fintype X] [Fintype Y]
     (p : ℕ → PMF (X × Y)) {n : ℕ} {C : Finset (Fin n → Bool)}
     (f : DependentEncoder X Y n C) : ℝ :=
@@ -236,8 +238,8 @@ theorem encodingErrorProb_def [Fintype X] [Fintype Y]
         Set.indicator {u | u ∉ f.encode v '' (C : Set (Fin n → Bool))}
           (fun u ↦ jointTupleProb p n u v) u := by rfl
 
-/-- Base-$2$ joint Shannon entropy $H(X_i, Y_i)$ (`\label{ent_def}`), defined via canonical
-`InformationTheory.pmfEntropyBase 2`. -/
+/-- Base-$2$ joint Shannon entropy $H(X_i, Y_i)$ (`msast_prob_bds_str.tex:201`), defined via
+canonical `InformationTheory.pmfEntropyBase 2`. -/
 noncomputable def jointEntropyBase2 [Fintype X] [Fintype Y] (q : PMF (X × Y)) : ℝ :=
   InformationTheory.pmfEntropyBase 2 q
 
@@ -254,8 +256,8 @@ noncomputable def firstMarginalEntropyBase2 [Fintype X] (q : PMF (X × Y)) : ℝ
 theorem firstMarginalEntropyBase2_def [Fintype X] (q : PMF (X × Y)) :
     firstMarginalEntropyBase2 q = InformationTheory.pmfEntropyBase 2 (firstMarginalPMF q) := by rfl
 
-/-- Base-$2$ second-marginal Shannon entropy $H(Y_i)$ (`\label{ent_def}`), defined via canonical
-`InformationTheory.pmfEntropyBase 2`. -/
+/-- Base-$2$ second-marginal Shannon entropy $H(Y_i)$ (`msast_prob_bds_str.tex:201`), defined via
+canonical `InformationTheory.pmfEntropyBase 2`. -/
 noncomputable def secondMarginalEntropyBase2 [Fintype Y] (q : PMF (X × Y)) : ℝ :=
   InformationTheory.pmfEntropyBase 2 (secondMarginalPMF q)
 
@@ -265,7 +267,8 @@ theorem secondMarginalEntropyBase2_def [Fintype Y] (q : PMF (X × Y)) :
       InformationTheory.pmfEntropyBase 2 (secondMarginalPMF q) := by rfl
 
 /-- Uniform upper and lower bounds $\epsilon_1 \le p_i(x, y) \le \epsilon_2$ and
-$\epsilon_1 \le p_{i, Y}(y) \le \epsilon_2$ across all coordinates $i$ (`\label{prob_cond}`). -/
+$\epsilon_1 \le p_{i, Y}(y) \le \epsilon_2$ across all coordinates $i$
+(`msast_prob_bds_str.tex:205`). -/
 def HasUniformProbBounds (p : ℕ → PMF (X × Y)) (ε₁ ε₂ : ℝ) : Prop :=
   (∀ i (x : X) (y : Y), ε₁ ≤ (p i (x, y)).toReal ∧ (p i (x, y)).toReal ≤ ε₂) ∧
     (∀ i (y : Y),
@@ -280,7 +283,7 @@ theorem hasUniformProbBounds_def (p : ℕ → PMF (X × Y)) (ε₁ ε₂ : ℝ) 
             (secondMarginalPMF (p i) y).toReal ≤ ε₂) := by rfl
 
 /-- Cesàro convergence of the average joint and second-marginal base-$2$ entropies
-(`\label{ent_cond}`): $\frac{1}{n} \sum_{i=0}^{n-1} H(X_i, Y_i) \to H_{XY}$ and
+(`msast_prob_bds_str.tex:209`): $\frac{1}{n} \sum_{i=0}^{n-1} H(X_i, Y_i) \to H_{XY}$ and
 $\frac{1}{n} \sum_{i=0}^{n-1} H(Y_i) \to H_Y$. -/
 def HasEntropyLimits [Fintype X] [Fintype Y]
     (p : ℕ → PMF (X × Y)) (H_XY H_Y : ℝ) : Prop :=
@@ -350,7 +353,7 @@ theorem generalTypicalSet_def (q : ℕ → PMF α) (H ε : ℝ) (n : ℕ) :
         tupleProb q n w ≤ (2 : ℝ) ^ (-(n : ℝ) * (H - ε))} := by rfl
 
 /-- Typical set $E_Y = \{y \in Y^n : 2^{-n(H_Y + \epsilon)} \le p_V(y) \le 2^{-n(H_Y - \epsilon)}\}$
-(`\label{ey_def}`). -/
+(`msast_prob_bds_str.tex:234`). -/
 def typicalSetY (p : ℕ → PMF (X × Y)) (H_Y ε : ℝ) (n : ℕ) : Set (Fin n → Y) :=
   {y | (2 : ℝ) ^ (-(n : ℝ) * (H_Y + ε)) ≤ secondTupleProb p n y ∧
     secondTupleProb p n y ≤ (2 : ℝ) ^ (-(n : ℝ) * (H_Y - ε))}
@@ -365,8 +368,8 @@ theorem typicalSetY_def (p : ℕ → PMF (X × Y)) (H_Y ε : ℝ) (n : ℕ) :
 theorem typicalSetY_eq_generalTypicalSet (p : ℕ → PMF (X × Y)) (H_Y ε : ℝ) (n : ℕ) :
     typicalSetY p H_Y ε n = generalTypicalSet (fun i ↦ secondMarginalPMF (p i)) H_Y ε n := by rfl
 
-/-- Joint typical set $E_{XY}$ (`\label{exy_def}`) of pairs $(x, y) \in X^n \times Y^n$ with
-$2^{-n(H_{XY} + \epsilon)} \le p_{UV}(x, y) \le 2^{-n(H_{XY} - \epsilon)}$. -/
+/-- Joint typical set $E_{XY}$ (`msast_prob_bds_str.tex:253`) of pairs $(x, y) \in X^n \times Y^n$
+with $2^{-n(H_{XY} + \epsilon)} \le p_{UV}(x, y) \le 2^{-n(H_{XY} - \epsilon)}$. -/
 def typicalSetXY (p : ℕ → PMF (X × Y)) (H_XY ε : ℝ) (n : ℕ) :
     Set ((Fin n → X) × (Fin n → Y)) :=
   {xy | (2 : ℝ) ^ (-(n : ℝ) * (H_XY + ε)) ≤ jointTupleProb p n xy.1 xy.2 ∧
@@ -378,7 +381,7 @@ theorem typicalSetXY_def (p : ℕ → PMF (X × Y)) (H_XY ε : ℝ) (n : ℕ) :
       {xy | (2 : ℝ) ^ (-(n : ℝ) * (H_XY + ε)) ≤ jointTupleProb p n xy.1 xy.2 ∧
         jointTupleProb p n xy.1 xy.2 ≤ (2 : ℝ) ^ (-(n : ℝ) * (H_XY - ε))} := by rfl
 
-/-- Slice $A_y = \{x \in X^n : (x, y) \in E_{XY}\}$ (`\label{ay_def}`). -/
+/-- Slice $A_y = \{x \in X^n : (x, y) \in E_{XY}\}$ (`msast_prob_bds_str.tex:277`). -/
 def typicalSlice (p : ℕ → PMF (X × Y)) (H_XY ε : ℝ) (n : ℕ) (y : Fin n → Y) : Set (Fin n → X) :=
   {x | (x, y) ∈ typicalSetXY p H_XY ε n}
 
@@ -414,7 +417,7 @@ theorem condTupleProb_def (p : ℕ → PMF (X × Y)) (n : ℕ)
     condTupleProb p n x y = jointTupleProb p n x y / secondTupleProb p n y := by rfl
 
 /-- Conditional probability $\mathbb{P}_y(S) = \sum_{x \in S} p_{U \mid V}(x \mid y)$
-(`\label{py_def}`). -/
+(`msast_prob_bds_str.tex:298`). -/
 noncomputable def condTupleSetProb [Fintype X] (p : ℕ → PMF (X × Y)) (n : ℕ)
     (y : Fin n → Y) (S : Set (Fin n → X)) : ℝ :=
   ∑ x : Fin n → X, S.indicator (fun x ↦ condTupleProb p n x y) x

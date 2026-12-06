@@ -37,7 +37,7 @@ client-drift bound `roundLocalRollout_expected_drift_le` on `roundNoiseMeasure m
   over `roundNoiseMeasure`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2308_00522
 
@@ -54,14 +54,14 @@ theorem norm_roundLocalRollout_sub_x_le {d m : ℕ} {Ω : Type*} (cfg : FedLADAP
     (st : FedLADAGlobalState d)
     (gradF_loc : Fin m → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (g_est : Fin m → EuclideanSpace ℝ (Fin d) → Ω → EuclideanSpace ℝ (Fin d))
-    {G_g G_ϑ : ℝ} (hε : 0 < cfg.ε_v) (hεG : cfg.ε_v ≤ G_g) (hGϑ : 1 / cfg.ε_v ≤ G_ϑ)
-    (hv_low : ∀ j : Fin d, cfg.ε_v ^ 2 ≤ st.v j)
+    {G_g G_ϑ : ℝ} (hε : 0 < cfg.εv) (hεG : cfg.εv ≤ G_g) (hGϑ : 1 / cfg.εv ≤ G_ϑ)
+    (hv_low : ∀ j : Fin d, cfg.εv ^ 2 ≤ st.v j)
     (hv_high : ∀ j : Fin d, st.v j ≤ G_g ^ 2)
     (hβ₂0 : 0 ≤ cfg.β₂) (hβ₂1 : cfg.β₂ ≤ 1)
     (h2 : AssumptionBoundedStochGrad2 gradF_loc g_est G_g)
     (ξ : RoundNoise m cfg.K Ω) (i : Fin m) (k : ℕ) :
     ‖(roundLocalRollout cfg st gradF_loc g_est ξ i k).x - st.x‖ ≤
-      (k : ℝ) * |cfg.η_l| * (|cfg.α| * (√(d : ℝ) * G_g * G_ϑ) + |1 - cfg.α| * ‖st.g_a‖) := by
+      (k : ℝ) * |cfg.ηl| * (|cfg.α| * (√(d : ℝ) * G_g * G_ϑ) + |1 - cfg.α| * ‖st.ga‖) := by
   have hG_nn : 0 ≤ G_g := h2.G_g_nonneg
   have hGϑ_nn : 0 ≤ G_ϑ := le_trans (by positivity) hGϑ
   induction k with
@@ -72,16 +72,16 @@ theorem norm_roundLocalRollout_sub_x_le {d m : ℕ} {Ω : Type*} (cfg : FedLADAP
     have hm_linf : linfNorm loc'.m ≤ G_g := by
       change linfNorm (roundLocalRollout cfg st gradF_loc g_est ξ i (n + 1)).m ≤ G_g
       rw [roundLocalRollout_eq_fedLADALocalRollout]
-      exact (linfNorm_fedLADALocalRollout_m_le cfg hβ₁0 hβ₁1 st.x st.v st.g_a _
+      exact (linfNorm_fedLADALocalRollout_m_le cfg hβ₁0 hβ₁1 st.x st.v st.ga _
         (hε.le.trans hεG) (n + 1) fun s _ ↦ linfNorm_roundClientOracle_le cfg h2 ξ i s _).2
-    have hlow : ∀ j : Fin d, cfg.ε_v ^ 2 ≤ loc'.vHat j := fun j ↦ by
-      change cfg.ε_v ^ 2 ≤ (roundLocalRollout cfg st gradF_loc g_est ξ i (n + 1)).vHat j
+    have hlow : ∀ j : Fin d, cfg.εv ^ 2 ≤ loc'.vHat j := fun j ↦ by
+      change cfg.εv ^ 2 ≤ (roundLocalRollout cfg st gradF_loc g_est ξ i (n + 1)).vHat j
       rw [roundLocalRollout_eq_fedLADALocalRollout]
-      exact fedLADALocalRollout_vHat_ge_of_init cfg st.x st.v st.g_a _ _ (hv_low j) (n + 1)
+      exact fedLADALocalRollout_vHat_ge_of_init cfg st.x st.v st.ga _ _ (hv_low j) (n + 1)
     have hhigh : ∀ j : Fin d, loc'.vHat j ≤ G_g ^ 2 := fun j ↦ by
       change (roundLocalRollout cfg st gradF_loc g_est ξ i (n + 1)).vHat j ≤ G_g ^ 2
       rw [roundLocalRollout_eq_fedLADALocalRollout]
-      exact (fedLADALocalRollout_vHat_le_of_init cfg hβ₂0 hβ₂1 st.x st.v st.g_a _
+      exact (fedLADALocalRollout_vHat_le_of_init cfg hβ₂0 hβ₂1 st.x st.v st.ga _
         (hv_high j) (n + 1) fun s _ ↦ (sq_apply_le_linfNorm_sq _ j).trans
           (pow_le_pow_left₀ (linfNorm_nonneg _) (linfNorm_roundClientOracle_le cfg h2 ξ i s _)
             2)).2
@@ -106,15 +106,15 @@ theorem norm_roundLocalRollout_sub_x_le {d m : ℕ} {Ω : Type*} (cfg : FedLADAP
         _ ≤ √((√(d : ℝ) * G_g * G_ϑ) ^ 2) := Real.sqrt_le_sqrt hsq
         _ = √(d : ℝ) * G_g * G_ϑ := Real.sqrt_sq (by positivity)
     have hstep_norm : ‖loc'.x - loc.x‖ ≤
-        |cfg.η_l| * (|cfg.α| * (√(d : ℝ) * G_g * G_ϑ) + |1 - cfg.α| * ‖st.g_a‖) := by
+        |cfg.ηl| * (|cfg.α| * (√(d : ℝ) * G_g * G_ϑ) + |1 - cfg.α| * ‖st.ga‖) := by
       have hsub : loc'.x - loc.x =
-          -(cfg.η_l • (cfg.α • hadamard loc'.m loc'.vartheta + (1 - cfg.α) • st.g_a)) := by
+          -(cfg.ηl • (cfg.α • hadamard loc'.m loc'.vartheta + (1 - cfg.α) • st.ga)) := by
         change (roundLocalRollout cfg st gradF_loc g_est ξ i (n + 1)).x - loc.x = _
         rw [roundLocalRollout_succ, fedLADALocalStep_x]
         abel
       rw [hsub, norm_neg, norm_smul, Real.norm_eq_abs]
       refine mul_le_mul_of_nonneg_left ?_ (abs_nonneg _)
-      have htri1 := norm_add_le (cfg.α • hadamard loc'.m loc'.vartheta) ((1 - cfg.α) • st.g_a)
+      have htri1 := norm_add_le (cfg.α • hadamard loc'.m loc'.vartheta) ((1 - cfg.α) • st.ga)
       rw [norm_smul, norm_smul, Real.norm_eq_abs, Real.norm_eq_abs] at htri1
       have hm_mul := mul_le_mul_of_nonneg_left hmϑ_norm (abs_nonneg cfg.α)
       linarith
@@ -129,8 +129,8 @@ theorem roundLocalRollout_hadamard_sq_le {d m : ℕ} {Ω : Type*} (cfg : FedLADA
     (st : FedLADAGlobalState d)
     (gradF_loc : Fin m → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (g_est : Fin m → EuclideanSpace ℝ (Fin d) → Ω → EuclideanSpace ℝ (Fin d))
-    {G_g G_ϑ : ℝ} (hε : 0 < cfg.ε_v) (hεG : cfg.ε_v ≤ G_g) (hGϑ : 1 / cfg.ε_v ≤ G_ϑ)
-    (hv_low : ∀ j : Fin d, cfg.ε_v ^ 2 ≤ st.v j)
+    {G_g G_ϑ : ℝ} (hε : 0 < cfg.εv) (hεG : cfg.εv ≤ G_g) (hGϑ : 1 / cfg.εv ≤ G_ϑ)
+    (hv_low : ∀ j : Fin d, cfg.εv ^ 2 ≤ st.v j)
     (hv_high : ∀ j : Fin d, st.v j ≤ G_g ^ 2)
     (hβ₂0 : 0 ≤ cfg.β₂) (hβ₂1 : cfg.β₂ ≤ 1)
     (h2 : AssumptionBoundedStochGrad2 gradF_loc g_est G_g)
@@ -140,16 +140,16 @@ theorem roundLocalRollout_hadamard_sq_le {d m : ℕ} {Ω : Type*} (cfg : FedLADA
       (d : ℝ) * G_g ^ 2 * G_ϑ ^ 2 := by
   have hm_linf : linfNorm (roundLocalRollout cfg st gradF_loc g_est ξ i τ).m ≤ G_g := by
     rw [roundLocalRollout_eq_fedLADALocalRollout]
-    exact (linfNorm_fedLADALocalRollout_m_le cfg hβ₁0 hβ₁1 st.x st.v st.g_a _
+    exact (linfNorm_fedLADALocalRollout_m_le cfg hβ₁0 hβ₁1 st.x st.v st.ga _
       (hε.le.trans hεG) τ fun s _ ↦ linfNorm_roundClientOracle_le cfg h2 ξ i s _).2
   have hlow : ∀ j : Fin d,
-      cfg.ε_v ^ 2 ≤ (roundLocalRollout cfg st gradF_loc g_est ξ i τ).vHat j := fun j ↦ by
+      cfg.εv ^ 2 ≤ (roundLocalRollout cfg st gradF_loc g_est ξ i τ).vHat j := fun j ↦ by
     rw [roundLocalRollout_eq_fedLADALocalRollout]
-    exact fedLADALocalRollout_vHat_ge_of_init cfg st.x st.v st.g_a _ _ (hv_low j) τ
+    exact fedLADALocalRollout_vHat_ge_of_init cfg st.x st.v st.ga _ _ (hv_low j) τ
   have hhigh : ∀ j : Fin d,
       (roundLocalRollout cfg st gradF_loc g_est ξ i τ).vHat j ≤ G_g ^ 2 := fun j ↦ by
     rw [roundLocalRollout_eq_fedLADALocalRollout]
-    exact (fedLADALocalRollout_vHat_le_of_init cfg hβ₂0 hβ₂1 st.x st.v st.g_a _
+    exact (fedLADALocalRollout_vHat_le_of_init cfg hβ₂0 hβ₂1 st.x st.v st.ga _
       (hv_high j) τ fun s _ ↦ (sq_apply_le_linfNorm_sq _ j).trans
         (pow_le_pow_left₀ (linfNorm_nonneg _) (linfNorm_roundClientOracle_le cfg h2 ξ i s _) 2)).2
   have hϑ_linf :
@@ -289,11 +289,11 @@ theorem roundLocalRollout_expected_drift_le {d m : ℕ} {Ω : Type*} [Measurable
     (hβ₂0 : 0 ≤ cfg.β₂) (hβ₂1 : cfg.β₂ ≤ 1)
     (hα0 : 0 ≤ cfg.α) (hα1 : cfg.α ≤ 1)
     {G_g G_ϑ L σ_l σ_g σ_u a γ : ℝ}
-    (hε : 0 < cfg.ε_v) (hεG : cfg.ε_v ≤ G_g)
-    (hGϑ : 1 / cfg.ε_v ≤ G_ϑ)
+    (hε : 0 < cfg.εv) (hεG : cfg.εv ≤ G_g)
+    (hGϑ : 1 / cfg.εv ≤ G_ϑ)
     (ha : 0 < a) (hγ : 0 ≤ γ)
     (st : FedLADAGlobalState d)
-    (hv_low : ∀ j : Fin d, cfg.ε_v ^ 2 ≤ st.v j)
+    (hv_low : ∀ j : Fin d, cfg.εv ^ 2 ≤ st.v j)
     (hv_high : ∀ j : Fin d, st.v j ≤ G_g ^ 2)
     (gradF_loc : Fin m → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (g_est : Fin m → EuclideanSpace ℝ (Fin d) → Ω → EuclideanSpace ℝ (Fin d))
@@ -306,14 +306,14 @@ theorem roundLocalRollout_expected_drift_le {d m : ℕ} {Ω : Type*} [Measurable
     (hden : 1 / 2 ≤ 1 - 4 * γ * (1 - cfg.β₁) * G_ϑ ^ 2 * L ^ 2)
     (hp : (1 + a) / (1 - 4 * γ * (1 - cfg.β₁) * G_ϑ ^ 2 * L ^ 2) ≤
       1 + 1 / ((cfg.K : ℝ) - 1))
-    (hcond : conditionEquation cfg.β₁ G_ϑ L a cfg.α cfg.η_l γ)
+    (hcond : conditionEquation cfg.β₁ G_ϑ L a cfg.α cfg.ηl γ)
     {k : ℕ} (hk : k ≤ cfg.K) :
     ∫ ξ, (∑ i : Fin m, ∑ n ∈ Finset.range k,
         ‖(roundLocalRollout cfg st gradF_loc g_est ξ i (n + 1)).x - st.x‖ ^ 2)
         ∂roundNoiseMeasure m cfg.K μ ≤
       (m : ℝ) * (cfg.K : ℝ) *
-        (constC2_repaired cfg.α a cfg.K * cfg.η_l ^ 2 * ‖st.g_a‖ ^ 2 +
-          constC3 cfg.α cfg.β₁ a cfg.K G_ϑ * cfg.η_l ^ 2 * constSigmaSq σ_l σ_g σ_u) := by
+        (constC2Repaired cfg.α a cfg.K * cfg.ηl ^ 2 * ‖st.ga‖ ^ 2 +
+          constC3 cfg.α cfg.β₁ a cfg.K G_ϑ * cfg.ηl ^ 2 * constSigmaSq σ_l σ_g σ_u) := by
   let ν := roundNoiseMeasure m cfg.K μ
   have hν_prob : IsProbabilityMeasure ν := isProbabilityMeasure_roundNoiseMeasure m cfg.K μ
   let loc := fun ξ i τ ↦ roundLocalRollout cfg st gradF_loc g_est ξ i τ
@@ -324,7 +324,7 @@ theorem roundLocalRollout_expected_drift_le {d m : ℕ} {Ω : Type*} [Measurable
   have hlocX_int : ∀ i s, Integrable (locXSq i s) ν := fun i s ↦ by
     have hmeas := (measurable_roundLocalRollout cfg gradF_loc g_est hGrad_meas h1.meas
       (fun _ ↦ st) measurable_const measurable_const measurable_const id measurable_id i s).1
-    let C_x := (s : ℝ) * |cfg.η_l| * (|cfg.α| * (√(d : ℝ) * G_g * G_ϑ) + |1 - cfg.α| * ‖st.g_a‖)
+    let C_x := (s : ℝ) * |cfg.ηl| * (|cfg.α| * (√(d : ℝ) * G_g * G_ϑ) + |1 - cfg.α| * ‖st.ga‖)
     have hG_nn : 0 ≤ G_g := h2.G_g_nonneg
     have hGϑ_nn : 0 ≤ G_ϑ := le_trans (by positivity) hGϑ
     refine Integrable.of_bound ((hmeas.sub measurable_const).norm.pow_const 2).aestronglyMeasurable
@@ -396,32 +396,32 @@ theorem roundLocalRollout_expected_drift_le {d m : ℕ} {Ω : Type*} [Measurable
     refine Finset.sum_le_sum fun i _ ↦ ?_
     rw [Finset.sum_range_succ]
     linarith [integral_nonneg (μ := ν) fun ξ ↦ sq_nonneg ‖(loc ξ i (n + 1)).x - st.x‖]
-  let D₁ := (1 - cfg.α) * (1 + 1 / a) * cfg.η_l ^ 2 * ‖st.g_a‖ ^ 2
+  let D₁ := (1 - cfg.α) * (1 + 1 / a) * cfg.ηl ^ 2 * ‖st.ga‖ ^ 2
   let D₂ := 4 * (1 - cfg.β₁) * G_ϑ ^ 2 * constSigmaSq σ_l σ_g σ_u
   have hstep_ε : ∀ τ : ℕ, τ < k →
-      ε (τ + 1) ≤ (1 + a) * ε τ + cfg.α * (1 + 1 / a) * cfg.η_l ^ 2 * S_mom (τ + 1) +
+      ε (τ + 1) ≤ (1 + a) * ε τ + cfg.α * (1 + 1 / a) * cfg.ηl ^ 2 * S_mom (τ + 1) +
         ((m : ℝ) * ((τ + 1 : ℕ) : ℝ)) * D₁ := by
     intro τ _
     have hpt_int : ∀ (i : Fin m) (s : ℕ),
         ∫ ξ, locXSq i (s + 1) ξ ∂ν ≤
           (1 + a) * (∫ ξ, locXSq i s ξ ∂ν) +
-            cfg.α * (1 + 1 / a) * cfg.η_l ^ 2 * (∫ ξ, locMV i (s + 1) ξ ∂ν) + D₁ := by
+            cfg.α * (1 + 1 / a) * cfg.ηl ^ 2 * (∫ ξ, locMV i (s + 1) ξ ∂ν) + D₁ := by
       intro i s
       have hpt : ∀ ξ, locXSq i (s + 1) ξ ≤
           (1 + a) * locXSq i s ξ +
-            cfg.α * (1 + 1 / a) * cfg.η_l ^ 2 * locMV i (s + 1) ξ + D₁ := fun ξ ↦
-        eps_k_step_le cfg ha hα0 hα1 st.x st.g_a
+            cfg.α * (1 + 1 / a) * cfg.ηl ^ 2 * locMV i (s + 1) ξ + D₁ := fun ξ ↦
+        eps_k_step_le cfg ha hα0 hα1 st.x st.ga
           (roundClientOracle cfg gradF_loc g_est ξ i (s + 1) (loc ξ i s).x) (loc ξ i s)
       let rhsFun : RoundNoise m cfg.K Ω → ℝ := fun ξ ↦
-        (1 + a) * locXSq i s ξ + cfg.α * (1 + 1 / a) * cfg.η_l ^ 2 * locMV i (s + 1) ξ + D₁
+        (1 + a) * locXSq i s ξ + cfg.α * (1 + 1 / a) * cfg.ηl ^ 2 * locMV i (s + 1) ξ + D₁
       have hInt_1 : Integrable (fun ξ ↦ (1 + a) * locXSq i s ξ) ν :=
         (hlocX_int i s).const_mul _
       have hInt_2 : Integrable
-          (fun ξ ↦ cfg.α * (1 + 1 / a) * cfg.η_l ^ 2 * locMV i (s + 1) ξ) ν :=
+          (fun ξ ↦ cfg.α * (1 + 1 / a) * cfg.ηl ^ 2 * locMV i (s + 1) ξ) ν :=
         (hlocMV_int i (s + 1)).const_mul _
       have hInt_12 : Integrable (fun ξ ↦
           (1 + a) * locXSq i s ξ +
-            cfg.α * (1 + 1 / a) * cfg.η_l ^ 2 * locMV i (s + 1) ξ) ν := hInt_1.add hInt_2
+            cfg.α * (1 + 1 / a) * cfg.ηl ^ 2 * locMV i (s + 1) ξ) ν := hInt_1.add hInt_2
       have hInt_rhs : Integrable rhsFun ν := hInt_12.add (integrable_const D₁)
       refine (integral_mono (hlocX_int i (s + 1)) hInt_rhs hpt).trans_eq ?_
       dsimp only [rhsFun]
@@ -432,9 +432,9 @@ theorem roundLocalRollout_expected_drift_le {d m : ℕ} {Ω : Type*} [Measurable
       ∑ i : Fin m, ∑ s ∈ Finset.range (τ + 1), ∫ ξ, locXSq i (s + 1) ξ ∂ν
         ≤ ∑ i : Fin m, ∑ s ∈ Finset.range (τ + 1),
             ((1 + a) * (∫ ξ, locXSq i s ξ ∂ν) +
-              cfg.α * (1 + 1 / a) * cfg.η_l ^ 2 * (∫ ξ, locMV i (s + 1) ξ ∂ν) + D₁) :=
+              cfg.α * (1 + 1 / a) * cfg.ηl ^ 2 * (∫ ξ, locMV i (s + 1) ξ ∂ν) + D₁) :=
           Finset.sum_le_sum fun i _ ↦ Finset.sum_le_sum fun s _ ↦ hpt_int i s
-      _ = (1 + a) * ε τ + cfg.α * (1 + 1 / a) * cfg.η_l ^ 2 *
+      _ = (1 + a) * ε τ + cfg.α * (1 + 1 / a) * cfg.ηl ^ 2 *
             (∑ i : Fin m, ∑ s ∈ Finset.range (τ + 1), ∫ ξ, locMV i (s + 1) ξ ∂ν) +
             ((m : ℝ) * ((τ + 1 : ℕ) : ℝ)) * D₁ := by
           simp only [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_const,
@@ -475,34 +475,34 @@ theorem roundLocalRollout_expected_drift_le {d m : ℕ} {Ω : Type*} [Measurable
               σ_g ^ 2 + σ_u ^ 2) := fun ξ ↦ by
         have hv_pos : ∀ j : Fin d, 0 < (loc ξ i s).vHat j := fun j ↦ by
           refine (sq_pos_of_pos hε).trans_le ?_
-          change cfg.ε_v ^ 2 ≤ (roundLocalRollout cfg st gradF_loc g_est ξ i s).vHat j
+          change cfg.εv ^ 2 ≤ (roundLocalRollout cfg st gradF_loc g_est ξ i s).vHat j
           rw [roundLocalRollout_eq_fedLADALocalRollout]
-          exact fedLADALocalRollout_vHat_ge_of_init cfg st.x st.v st.g_a _ _ (hv_low j) s
-        have hlow_s : ∀ j : Fin d, cfg.ε_v ^ 2 ≤ (loc ξ i (s + 1)).vHat j := fun j ↦ by
-          change cfg.ε_v ^ 2 ≤ (roundLocalRollout cfg st gradF_loc g_est ξ i (s + 1)).vHat j
+          exact fedLADALocalRollout_vHat_ge_of_init cfg st.x st.v st.ga _ _ (hv_low j) s
+        have hlow_s : ∀ j : Fin d, cfg.εv ^ 2 ≤ (loc ξ i (s + 1)).vHat j := fun j ↦ by
+          change cfg.εv ^ 2 ≤ (roundLocalRollout cfg st gradF_loc g_est ξ i (s + 1)).vHat j
           rw [roundLocalRollout_eq_fedLADALocalRollout]
-          exact fedLADALocalRollout_vHat_ge_of_init cfg st.x st.v st.g_a _ _ (hv_low j) (s + 1)
+          exact fedLADALocalRollout_vHat_ge_of_init cfg st.x st.v st.ga _ _ (hv_low j) (s + 1)
         have hhigh_s : ∀ j : Fin d, (loc ξ i (s + 1)).vHat j ≤ G_g ^ 2 := fun j ↦ by
           change (roundLocalRollout cfg st gradF_loc g_est ξ i (s + 1)).vHat j ≤ G_g ^ 2
           rw [roundLocalRollout_eq_fedLADALocalRollout]
-          exact (fedLADALocalRollout_vHat_le_of_init cfg hβ₂0 hβ₂1 st.x st.v st.g_a _
+          exact (fedLADALocalRollout_vHat_le_of_init cfg hβ₂0 hβ₂1 st.x st.v st.ga _
             (hv_high j) (s + 1) fun r _ ↦ (sq_apply_le_linfNorm_sq _ j).trans
               (pow_le_pow_left₀ (linfNorm_nonneg _)
                 (linfNorm_roundClientOracle_le cfg h2 ξ i r _) 2)).2
-        have hϑ_succ : linfNorm (fedLADALocalStep cfg st.g_a (loc ξ i s)
+        have hϑ_succ : linfNorm (fedLADALocalStep cfg st.ga (loc ξ i s)
             (roundLocalGrad cfg st gradF_loc g_est ξ i (s + 1))).vartheta ≤ G_ϑ := by
-          have hstep_eq : fedLADALocalStep cfg st.g_a (loc ξ i s)
+          have hstep_eq : fedLADALocalStep cfg st.ga (loc ξ i s)
               (roundLocalGrad cfg st gradF_loc g_est ξ i (s + 1)) = loc ξ i (s + 1) := by
             dsimp only [loc]
             rw [roundLocalRollout_succ, roundLocalGrad_def, Nat.add_sub_cancel]
           rw [hstep_eq]
           exact (fedLADALocalRollout_vartheta_bounds hε hεG hlow_s hhigh_s).2.trans hGϑ
-        have hs1 := s_k_step_le cfg hβ₁0 hβ₁1 st.g_a
+        have hs1 := s_k_step_le cfg hβ₁0 hβ₁1 st.ga
           (roundLocalGrad cfg st gradF_loc g_est ξ i (s + 1))
           (gradF_loc i (loc ξ i s).x) (gradF_loc i st.x) (globalGrad gradF_loc st.x)
           (loc ξ i s).x st.x (loc ξ i s) hv_pos hϑ_succ
           (hLip i (loc ξ i s).x st.x) (hHet.heterogeneity_le i st.x) (hGlob st.x)
-        have hstep_eq : fedLADALocalStep cfg st.g_a (loc ξ i s)
+        have hstep_eq : fedLADALocalStep cfg st.ga (loc ξ i s)
             (roundLocalGrad cfg st gradF_loc g_est ξ i (s + 1)) = loc ξ i (s + 1) := by
           dsimp only [loc]
           rw [roundLocalRollout_succ, roundLocalGrad_def, Nat.add_sub_cancel]

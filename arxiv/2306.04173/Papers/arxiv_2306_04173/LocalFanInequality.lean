@@ -362,7 +362,7 @@ theorem safeColors_inter_eq_empty_of_isMultiFan [G.Loopless] [Finite E(G)] {k : 
 
 /-- The finite set $\Gamma := \{\phi(e_1), \dots, \phi(e_{p-1})\}$ of colours appearing on the
 positive-index edges of a multi-fan `F`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def multiFanEdgeColors (ϕ : E(G) → Option ℕ+) (F : List (E(G) × α)) : Finset ℕ :=
   (Finset.univ.filter (fun i : Fin F.length ↦ 1 ≤ i.1)).biUnion fun i ↦
     match ϕ (F[i.1]'i.2).1 with

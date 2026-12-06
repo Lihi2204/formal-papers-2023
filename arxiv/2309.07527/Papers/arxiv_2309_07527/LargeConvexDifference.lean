@@ -69,7 +69,7 @@ Corresponds to Theorem 1.1 and Section 2 of K. Bhowmick, B. Lund, and O. Roche-N
   `Papers.arxiv_2309_07527.exists_addConvex_maxAddConvexCard_sub_ge`
 -/
 
-@[expose] public section
+public section
 
 open scoped Pointwise
 
@@ -83,6 +83,7 @@ section Construction
 
 /-- The `i`-th element `a_i = i + (75 / n^2) i^2 + (1 / n^5) i^3` of the cubic convex sequence
 with scale parameter `n`. -/
+@[expose]
 noncomputable def cubicConvexElem (n i : ℕ) : ℝ :=
   (i : ℝ) + (75 / (n : ℝ) ^ 2) * (i : ℝ) ^ 2 + (1 / (n : ℝ) ^ 5) * (i : ℝ) ^ 3
 
@@ -106,6 +107,7 @@ theorem cubicConvexElem_strictMono (n : ℕ) : StrictMono (cubicConvexElem n) :=
 
 /-- The finite segment `{a_1, ..., a_m} ⊆ ℝ` of the cubic convex sequence with scale parameter
 `n`. -/
+@[expose]
 noncomputable def cubicConvexSet (n m : ℕ) : Finset ℝ :=
   (Finset.Icc 1 m).image (cubicConvexElem n)
 
@@ -154,6 +156,7 @@ theorem isAddConvex_cubicConvexSet {n m : ℕ} (hn : 0 < n) :
 
 /-- The `i`-th element `d_i^{(k)} = a_{i+k} - a_i` of the `k`-th difference block associated with
 scale parameter `n`. -/
+@[expose]
 noncomputable def cubicConvexDiff (n k i : ℕ) : ℝ :=
   cubicConvexElem n (i + k) - cubicConvexElem n i
 
@@ -199,6 +202,7 @@ theorem cubicConvexDiff_strictMono_k (n i : ℕ) : StrictMono (fun k ↦ cubicCo
   exact sub_lt_sub_right (cubicConvexElem_strictMono n (Nat.add_lt_add_left hk i)) _
 
 /-- The `k`-th difference block `D_k = {a_{i+k} - a_i : 1 ≤ i ≤ 99 (n / 100)}`. -/
+@[expose]
 noncomputable def cubicConvexDiffBlock (n k : ℕ) : Finset ℝ :=
   (Finset.Icc 1 (99 * (n / 100))).image (cubicConvexDiff n k)
 

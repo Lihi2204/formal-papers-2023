@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kirpa Garg, Sartaj Ul Hasan, Pantelimon
    Stanica, "The differential properties of certain permutation polynomials over finite fields",
-   arXiv:2310.20205 (v1), https://arxiv.org/abs/2310.20205, DOI:
+   arXiv:2310.20205 (v2), https://arxiv.org/abs/2310.20205, DOI:
    https://doi.org/10.1142/S012905412550008X. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -103,21 +103,21 @@ fields* (`arXiv:2310.20205`), verified under standard Lean axioms:
 
 ## Source correspondence
 
-* Lemma 2.1 (`\label{L01}`, `main.tex`, lines 152–158):
+* Lemma 2.1 (`main.tex`, lines 152–158):
   `nodup_roots_cubic_add_X_add_C`, `card_roots_cubic_eq_one_iff`,
   `card_roots_cubic_eq_three_iff`, `card_roots_cubic_eq_zero_iff` (using
   `Polynomial.williamsPoly`).
-* Equation (2.1) (`\label{ddtw}`, `main.tex`, lines 290–299):
+* Equation (2.1) (`main.tex`, lines 290–299):
   `cDDTEntry_eq_inv_card_mul_sum_stdAddChar`, `card_eq_inv_card_mul_sum_zmod_charTwo`,
   `two_pow_mul_cDDTEntry_eq_sum_zmod`, `card_fiber_eq_inv_card_mul_sum`.
-* Lemma 2.9 (`\label{owalsh}`, `main.tex`, lines 244–253):
+* Lemma 2.9 (`main.tex`, lines 244–253):
   `normSq_walshTransform_quadTrace_oddPrime`.
-* Lemma 2.10 (`\label{walsh}`, `main.tex`, lines 258–288):
+* Lemma 2.10 (`main.tex`, lines 258–288):
   `sq_walshTransform_quadTrace`.
-* Lemma 2.7 (`\label{L010}`, `main.tex`, lines 215–224):
+* Lemma 2.7 (`main.tex`, lines 215–224):
   `walshTransform_goldBinom_case1_one`, `walshTransform_goldBinom_L010_case1_two`, and
   `walshTransform_goldBinom_L010_case2`.
-* Lemma 2.8 (`\label{L011}`, `main.tex`, lines 228–241):
+* Lemma 2.8 (`main.tex`, lines 228–241):
   Case 1 ($u \neq 0$) via `walshTransform_goldBinom_L011_case1`; Case 2 and $u = 0$ repaired via
   `walshTransform_goldBinom_L011_case2_repaired`,
   `walshTransform_goldBinom_L011_case2_repaired_root`, and `walshTransform_goldBinom_zero`;
@@ -129,7 +129,7 @@ fields* (`arXiv:2310.20205`), verified under standard Lean axioms:
 
 ## Formalization notes
 
-Lemma 2.8 (`\label{L011}`, `main.tex`, lines 228–241) has three
+Lemma 2.8 (`main.tex`, lines 228–241) has three
 issues in its literal statement:
 1. Case 1 omits $u \neq 0$: when $u = 0$, the only $\beta \in \mathbb{F}_{2^{d_1}}$ with
    $\beta^{2^a + 1} = 0$ is $\beta = 0$, leaving $\alpha / \beta$ undefined (and failing even under
@@ -292,7 +292,7 @@ theorem two_pow_mul_cDDTEntry_eq_sum_zmod {K : Type*} [Field K] [Fintype K]
   rw [← hK]
   exact card_eq_inv_card_mul_sum_zmod_charTwo F c a b
 
-/-- General multivariable **Equation (2.1)** (`\label{ddtw}`, `main.tex` lines 294–299):
+/-- General multivariable **Equation (2.1)** (`main.tex`, lines 294–299):
 for any $F : K^\iota \to K$ and $b \in K$, the number of solutions $x \in K^\iota$ of
 $F(x) = b$ equals $\frac{1}{|K|} \sum_{x \in K^\iota} \sum_{\beta \in K}
 \chi_1(\beta(F(x) - b))$. -/
@@ -403,8 +403,9 @@ theorem walshTransform_goldBinom_L010_case2 {K : Type*} [Field K] [Finite K] [Al
     walshTransform (goldBinomTraceForm a b 1) α = 0 :=
   FiniteField.walshTransform_goldBinom_case2 hcard hk hab hsub hadd hα
 
-/-- **Lemma 2.8, Case 1** (`\label{L011}`, nonzero multiplier $u \neq 0$): over $K$ of cardinality
-$2^k$ ($k > 0$) with $a < b$ and $d_1 = \gcd(b - a, k)$, if $u \in \mathbb{F}_{2^{d_1}}^\times$
+/-- **Lemma 2.8, Case 1** (`main.tex`, lines 228–241, nonzero multiplier $u \neq 0$): over $K$ of
+cardinality $2^k$ ($k > 0$) with $a < b$ and $d_1 = \gcd(b - a, k)$, if
+$u \in \mathbb{F}_{2^{d_1}}^\times$
 and $a \neq 0$ with $v_2(a) = v_2(b) < v_2(k)$ does not hold (guarding `padicValNat 2 0 = 0` at
 $a = 0$ and the omitted $u \neq 0$ hypothesis), then there exists
 $\beta \in \mathbb{F}_{2^{d_1}}^\times$ with $\beta^{2^a + 1} = u$ and
@@ -657,7 +658,7 @@ private lemma charTwo_kernel_trace_vanish_two_eight {K : Type*} [Field K] [CharP
   linear_combination
     (t * z ^ 2 + t * z ^ 8 + t + t ^ 2 * z ^ 4 + t ^ 2 * z + t ^ 3 + t ^ 2) * h2K
 
-/-- **Counterexample 1 to literal Lemma 2.8 (`\label{L011}`, Case 1 at $u = 0$)**:
+/-- **Counterexample 1 to literal Lemma 2.8** (`main.tex`, lines 228–241, Case 1 at $u = 0$):
 over $K = \mathrm{GaloisField}\,2\,2 \cong \mathbb{F}_4$ with $a = 0$, $b = 1$, $u = 0$, and
 $\alpha = 0$, Case 1 applies ($v_2(0) \neq v_2(1)$), yet $\beta = 0$ is the unique root of
 $\beta^{2^0 + 1} = 0$, and $\mathcal{W}_{f_0}(0) = 4 \neq 0 = \mathcal{W}_f(0 / 0)$. -/
@@ -768,7 +769,7 @@ private lemma counterexample_L011_case2_1_aux {K : Type*} [Field K] [Finite K]
     rw [h0, zero_pow two_ne_zero] at hsq
     exact (pow_ne_zero _ (by norm_num : (2 : ℂ) ≠ 0)) hsq.symm
 
-/-- **Counterexample 2 to literal Lemma 2.8 (`\label{L011}`, Case 2(1))**:
+/-- **Counterexample 2 to literal Lemma 2.8** (`main.tex`, lines 228–241, Case 2(1)):
 over $K = \mathrm{GaloisField}\,2\,4 \cong \mathbb{F}_{16}$ with $a = 1$, $b = 3$,
 $d_1 = \gcd(2, 4) = 2$, $d_2 = \gcd(4, 4) = 4$, any $u \in \mathbb{F}_4 \setminus \mathbb{F}_2$,
 and $\alpha = 1$, every hypothesis of literal Lemma 2.8 Case 2(1) holds ($v_2(1) = v_2(3) = 0 < 2
@@ -927,7 +928,7 @@ private lemma counterexample_L011_case2_2_aux {K : Type*} [Field K] [Finite K]
     rw [h0, zero_pow two_ne_zero] at hsq
     exact (pow_ne_zero _ (by norm_num : (2 : ℂ) ≠ 0)) hsq.symm
 
-/-- **Counterexample 3 to literal Lemma 2.8 (`\label{L011}`, Case 2(2))**:
+/-- **Counterexample 3 to literal Lemma 2.8** (`main.tex`, lines 228–241, Case 2(2)):
 over $K = \mathrm{GaloisField}\,2\,8 \cong \mathbb{F}_{256}$ with $a = 1$, $b = 5$,
 $d_1 = \gcd(4, 8) = 4$, $d_2 = \gcd(6, 8) = 2$, $u = \beta^3$, and $\alpha = \beta$ where
 $\beta \in \mathbb{F}_{16} \subseteq K$ satisfies $\beta^4 + \beta + 1 = 0$, every hypothesis of

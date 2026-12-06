@@ -26,13 +26,13 @@ $\mathcal{K}_\xi$.
 - `condExp_listProd_eq_sum_opValCumulant`, `opValCumulant_unique`: moment-cumulant formula and
   uniqueness.
 - `opValCumulant_one`, `opValCumulant_two`, `opValCumulant_two_star`: low-order formulas and
-  `\eqref{Eq:DefSigmaCov}`.
+  Eq. (2.7).
 - `opValCumulant_update_add`, `opValCumulant_update_smul`, `opValCumulant_mul_middle`,
   `opValCumulant_mul_outer`, and `ncExtension_opValCumulant_*`: bimodule multilinearity laws.
 
 ## Source correspondence
 
-Formalizes Definition-Proposition `\label{Def:Cumulants}` and formula `\eqref{Eq:DefSigmaCov}`
+Formalizes Definition-Proposition 2.11 and formula Eq. (2.7)
 in Section 2.1 of `arXiv:2307.11439v1`.
 
 ## Formalization Notes
@@ -142,8 +142,7 @@ noncomputable def opValCumulant (S : SkProbSpace k A) : ∀ n : ℕ, (Fin n → 
 termination_by n => n
 
 @[simp] theorem opValCumulant_zero (S : SkProbSpace k A) (a : Fin 0 → A) :
-    opValCumulant S 0 a = 0 := by
-  rw [opValCumulant]
+    opValCumulant S 0 a = 0 := opValCumulant.eq_1 S a
 
 /-- Operator-valued moment-cumulant formula:
 $\mathcal{E}(a_1 \cdots a_n) = \sum_{\xi \in \mathrm{NC}(n)} \mathcal{K}_\xi(a_1, \dots, a_n)$. -/

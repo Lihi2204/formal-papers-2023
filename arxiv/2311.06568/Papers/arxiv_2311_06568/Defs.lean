@@ -88,12 +88,12 @@ from Gödel's introduction* (`arXiv:2311.06568v1`):
 ## Source correspondence
 
 - Specification file: `main.tex`
-- , : scheme `(1)-(2)-(3)`, `(α)`, `(β)`, and `SaysAboutSelf`.
-- : direct self-reference `(1'')`, `SaysAboutSelfDirectly`,
+- Sections 1–2: scheme `(1)-(2)-(3)`, `(α)`, `(β)`, and `SaysAboutSelf`.
+- Subsection 4.4: direct self-reference `(1'')`, `SaysAboutSelfDirectly`,
   `encodeSentenceWithConst`, `kripkeVisserName`, `exists_saysAboutSelfDirectly_withConstants`, and
   `realize_of_saysAboutSelfDirectly`.
-- : `IsGodelianSentence`.
-- : `IsSelfFulfilling` and `IsSelfFalsifying`.
+- Subsection 5.2.1 (Definition 1): `IsGodelianSentence`.
+- Appendix A: `IsSelfFulfilling` and `IsSelfFalsifying`.
 
 ## Formalization Notes
 
@@ -113,6 +113,7 @@ open FirstOrder.Language.Structure FirstOrder.Language.BoundedFormula
 /-- Relative to a syntactic naming map `name : L.Sentence → L.Term Empty` in a first-order language
 `L`, a sentence `A` *directly says about itself* that it has property `F` (`F : BoundedFormula
 Empty 1`) when `A` is syntactically equal to `F.substBound ![Term.relabel Empty.elim (name A)]`. -/
+@[nolint defsWithUnderscore]
 def SaysAboutSelfDirectly {L : Language} (name : L.Sentence → L.Term Empty)
     (A : L.Sentence) (F : L.BoundedFormula Empty 1) : Prop :=
   A = F.substBound ![Term.relabel Empty.elim (name A)]
@@ -154,6 +155,7 @@ theorem realize_subst_of_saysAboutSelfDirectly {L : Language} {M : Type*} [L.Str
 /-- A sentence `A` in `Language.arithmetic` *says about itself* in theory `T` that it has property
 `F` (`F : BoundedFormula Empty 1`) if `T` entails the biconditional
 `A ⇔ substNumeral F (encodeSentence A)`. -/
+@[nolint defsWithUnderscore]
 def SaysAboutSelf (T : Language.arithmetic.Theory) (A : Language.arithmetic.Sentence)
     (F : Language.arithmetic.BoundedFormula Empty 1) : Prop :=
   T ⊨ᵇ (A ⇔ substNumeral F (encodeSentence A))
@@ -203,6 +205,7 @@ theorem realize_substNumeral_of_saysAboutSelf_sound {T : Language.arithmetic.The
 /-- Explicit Cantor-pairing Gödel numbering of terms in `Language.arithmetic[[Unit]]` with `k`
 bound variables and no free variables, extending `FirstOrder.Arithmetic.encodeTerm` by assigning
 tag `5` (`Nat.pair 5 0`) to the self-referential constant symbol `Language.arithmetic.con ()`. -/
+@[nolint defsWithUnderscore]
 def encodeTermWithConst {k : ℕ} : (Language.arithmetic[[Unit]]).Term (Empty ⊕ Fin k) → ℕ
   | .var (.inl e) => e.elim
   | .var (.inr i) => Nat.pair 0 i.val
@@ -374,6 +377,7 @@ theorem encodeTermWithConst_injective {k : ℕ} :
 /-- Explicit Cantor-pairing Gödel numbering of bounded formulas in `Language.arithmetic[[Unit]]`
 with `k` bound variables and no free variables, extending
 `FirstOrder.Arithmetic.encodeBoundedFormula`. -/
+@[nolint defsWithUnderscore]
 def encodeBoundedFormulaWithConst :
     ∀ {k : ℕ}, (Language.arithmetic[[Unit]]).BoundedFormula Empty k → ℕ
   | _, .falsum => Nat.pair 0 0
@@ -491,6 +495,7 @@ theorem encodeBoundedFormulaWithConst_injective {k : ℕ} :
       · exact r₂.elim
 
 /-- Explicit Gödel numbering of sentences in `Language.arithmetic[[Unit]]`. -/
+@[nolint defsWithUnderscore]
 def encodeSentenceWithConst : (Language.arithmetic[[Unit]]).Sentence → ℕ :=
   encodeBoundedFormulaWithConst
 
@@ -561,6 +566,7 @@ theorem encodeSentenceWithConst_onSentence (σ : Language.arithmetic.Sentence) :
   encodeBoundedFormulaWithConst_onBoundedFormula σ
 
 /-- Closed numeral term in `Language.arithmetic[[Unit]]` lifted from `Language.arithmetic`. -/
+@[nolint defsWithUnderscore]
 def liftedNumeral (n : ℕ) : (Language.arithmetic[[Unit]]).Term Empty :=
   (Language.lhomWithConstants Language.arithmetic Unit).onTerm (n : Language.arithmetic.Term Empty)
 
@@ -610,6 +616,7 @@ private lemma liftedNumeral_ne_con (n : ℕ) :
 `Language.arithmetic[[Unit]]`, assigns the self-referential constant symbol
 `Constants.term (Language.arithmetic.con ())` to `A` itself and the standard numeral
 `liftedNumeral (encodeSentenceWithConst σ)` to every sentence `σ ≠ A`. -/
+@[nolint defsWithUnderscore]
 noncomputable def kripkeVisserName (A : (Language.arithmetic[[Unit]]).Sentence)
     (σ : (Language.arithmetic[[Unit]]).Sentence) : (Language.arithmetic[[Unit]]).Term Empty := by
   classical
@@ -687,6 +694,7 @@ theorem exists_saysAboutSelfDirectly_withConstants
 /-- A sentence `G` is a *Gödelian sentence* of an arithmetically presented theory `P`
 (`IsGodelianSentence P G`) if `P.theory` entails
 `G ⇔ ∼(substNumeral P.provSigma1Formula (encodeSentence G))`. -/
+@[nolint defsWithUnderscore]
 def IsGodelianSentence (P : ArithTheoryPresentation) (G : Language.arithmetic.Sentence) : Prop :=
   P.theory ⊨ᵇ (G ⇔ ∼(substNumeral P.provSigma1Formula (encodeSentence G)))
 
@@ -753,6 +761,7 @@ theorem exists_godelianSentence_isArithPi_one (P : ArithTheoryPresentation)
 
 /-- A unary formula `Δ` is *self-fulfilling* with respect to a theory `T` (`IsSelfFulfilling T Δ`)
 if every sentence `ψ` saying in `T` about itself that it is `Δ` indeed satisfies `Δ` in `ℕ`. -/
+@[nolint defsWithUnderscore]
 def IsSelfFulfilling (T : Language.arithmetic.Theory)
     (Δ : Language.arithmetic.BoundedFormula Empty 1) : Prop :=
   ∀ ψ : Language.arithmetic.Sentence,
@@ -775,6 +784,7 @@ theorem isSelfFulfilling_iff {T : Language.arithmetic.Theory}
 
 /-- A unary formula `Θ` is *self-falsifying* with respect to a theory `T` (`IsSelfFalsifying T Θ`)
 if every sentence `ψ` saying in `T` about itself that it is `Θ` indeed fails `Θ` in `ℕ`. -/
+@[nolint defsWithUnderscore]
 def IsSelfFalsifying (T : Language.arithmetic.Theory)
     (Θ : Language.arithmetic.BoundedFormula Empty 1) : Prop :=
   ∀ ψ : Language.arithmetic.Sentence,

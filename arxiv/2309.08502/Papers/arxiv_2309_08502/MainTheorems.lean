@@ -64,13 +64,12 @@ Sections 1 and 2 of Jitender Singh and Sanjeev Kumar, *Irreducibility via locati
 * `JSSK2023v4.tex`, Section 2, root-location steps (lines 204–208, 220–224, 240–249):
   `norm_lt_of_perron_dom`, `norm_lt_or_lt_norm_of_annulus_dom`, and
   `norm_lt_or_lt_norm_of_scaled_annulus_dom`.
-* `JSSK2023v4.tex`, Section 1, Theorem 1 (`\label{th:3}`), Theorem 2 (`\label{th:4}`), Theorem 3
-  (`\label{th:5}`), and Section 2 proofs (lines 192–250): `irreducible_of_perron_prime_pow`,
-  `irreducible_of_annulus_prime_pow`, and `irreducible_of_scaled_annulus_prime_pow`.
+* `JSSK2023v4.tex`, Section 1, Theorem 1, Theorem 2, Theorem 3, and Section 2 proofs
+  (lines 192–250): `irreducible_of_perron_prime_pow`, `irreducible_of_annulus_prime_pow`, and
+  `irreducible_of_scaled_annulus_prime_pow`.
 * `JSSK2023v4.tex`, Section 1, Remark (lines 161–163): `scaled_annulus_dom_at_natDegree_iff`.
-* `JSSK2023v4.tex`, Section 1, Corollary 4 (`\label{th:1}`), Corollary 5 (`\label{th:2}`), and
-  Corollary 6 (`\label{th:2b}`): `irreducible_of_perron_prime_or_primePow`,
-  `irreducible_of_annulus_prime_or_primePow`, and
+* `JSSK2023v4.tex`, Section 1, Corollary 4, Corollary 5, and Corollary 6:
+  `irreducible_of_perron_prime_or_primePow`, `irreducible_of_annulus_prime_or_primePow`, and
   `irreducible_of_scaled_annulus_prime_or_primePow`.
 * Non-vacuity and strict hypothesis separation in the `(k, ℓ) = (3, 2)` regime:
   `irreducible_witness_perron_prime_pow`, `irreducible_witness_annulus_prime_pow`, and

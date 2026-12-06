@@ -14,9 +14,11 @@ public import CslibFrontier.Computability.Automata.Weighted.Rep
 public import Mathlib.Data.Matrix.Basic
 public import Mathlib.Data.ZMod.Basic
 public import Papers.arxiv_2301_04077.Defs
+public import Papers.arxiv_2301_04077.DenseLinearAlgebra
 public import Papers.arxiv_2301_04077.M2MA
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.Field.ZMod
+import Mathlib.Data.Fin.Tuple.Basic
 import Mathlib.Data.Nat.Prime.Basic
 import Mathlib.LinearAlgebra.Dimension.Finrank
 import Mathlib.LinearAlgebra.Dimension.StrongRankCondition
@@ -31,38 +33,22 @@ import Mathlib.LinearAlgebra.Quotient.Basic
 import Mathlib.Tactic.FinCases
 
 /-!
-# M2MA Minimization, Observation-Table Equivalence, and Learning Bounds
+# M2MA Minimization, Observation-Table Equivalence, and Learning Algorithms
 
-This module formalizes the mathematical foundations of the minimization and exact-learning
-algorithms in Sections 1, 3.2, 4.2, and 4.3 (`main.tex:42,48,124,221-231`) of Nevin George,
-*ALMA: Automata Learner using Modulo 2 Multiplicity Automata* (`arXiv:2301.04077`):
+This module formalizes the mathematical foundations and executable algorithms for minimization
+and exact learning in Sections 1, 3.2, 4.2, and 4.3 (`main.tex:42,48,124,221-231`) of Nevin
+George, *ALMA: Automata Learner using Modulo 2 Multiplicity Automata* (`arXiv:2301.04077`):
 
 * Fliess/Hankel rank lower bound on the dimension of any multiplicity automaton realizing a series;
-* Sakarovitch minimization (`exists_minimal_multiplicityAutomaton`, `exists_minimal_m2ma`),
-  producing a minimal equivalent automaton together with a full-rank observation table;
+* Sakarovitch minimization — structural quotient existence
+  (`exists_minimal_multiplicityAutomaton`, `exists_minimal_m2ma`; executable minimization is in
+  `Papers.arxiv_2301_04077.ExecutableMinimization`);
 * Exact equivalence via a complete observation table and one-letter extensions
   (`equiv_of_observationTable`, `m2ma_equiv_of_observationTable`, Section 4.3 `main.tex:230`);
-* Beimel et al. iteration bound (`learning_iterations_lt_minimal_dim`, Section 1 `main.tex:42`);
-* Minimality of the 3-dimensional Figure 1 example `exampleM2MA` (`exampleM2MA_minimal`).
-
-## Main definitions
-
-* `hankelMatrix`, `hankelStepMatrix`: finite Hankel submatrices `(f(P_i ++ S_j))` and
-  one-letter shift matrices `(f(P_i ++ a :: S_j))`.
-* `reachMatrix`, `obsMatrix`: reachability and observability factor matrices of a
-  multiplicity automaton.
-
-## Main results
-
-* `dim_ge_of_isUnit_hankelMatrix`: invertible `r × r` Hankel submatrix implies dimension `≥ r`.
-* `equiv_of_observationTable`, `equiv_of_observationTable_of_nil_mem`,
-  `m2ma_equiv_of_observationTable`: agreement on a complete observation table and all one-letter
-  extensions implies full series/language equivalence.
-* `exists_minimal_multiplicityAutomaton`, `exists_minimal_m2ma`: existence of a minimal
-  equivalent automaton accompanied by a full-rank observation table.
-* `learning_iterations_lt_minimal_dim`: strictly increasing invertible Hankel submatrix ranks
-  starting at dimension `≥ 1` terminate within `d` equivalence queries.
-* `exampleM2MA_minimal`: the Figure 1 M2MA `exampleM2MA` has minimal dimension `3`.
+* Beimel et al. hypothesis construction, counterexample refinement, and exact learning algorithm
+  (`beimelHypothesis`, `beimelRefine`, `beimelLearn`, `beimelLearnFromInit`, `beimelLearn_correct`,
+  and `learning_iterations_lt_minimal_dim`, Section 1 `main.tex:42`);
+* Minimality of `exampleM2MA` (`exampleM2MA_minimal`) and non-degenerate witnesses.
 -/
 
 public section
@@ -310,6 +296,33 @@ theorem m2ma_equiv_of_observationTable {d dH : ℕ} (A : M2MA Sym d) (H : M2MA S
   exact ⟨hdeq, (m2maLanguage_eq_iff_series_eq H A).mpr hser⟩
 
 end ObservationTableEquivalence
+
+private theorem isUnit_of_mulVecLin_ker_eq_bot {K : Type*} [Field K] {r : ℕ}
+    {M : Matrix (Fin r) (Fin r) K} (hker : LinearMap.ker M.mulVecLin = ⊥) :
+    IsUnit M := by
+  have hinj : Function.Injective M.mulVecLin := LinearMap.ker_eq_bot.mp hker
+  have hsurj : Function.Surjective M.mulVecLin := LinearMap.injective_iff_surjective.mp hinj
+  let eLin : (Fin r → K) ≃ₗ[K] (Fin r → K) := LinearEquiv.ofBijective M.mulVecLin ⟨hinj, hsurj⟩
+  let HN : Matrix (Fin r) (Fin r) K := LinearMap.toMatrix' eLin.symm.toLinearMap
+  have hMN : M * HN = 1 := by
+    apply Matrix.toLin'.injective
+    apply LinearMap.ext
+    intro v
+    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, ← Matrix.mulVec_mulVec, Matrix.one_mulVec]
+    have hHN : HN *ᵥ v = eLin.symm v :=
+      congrFun (congrArg DFunLike.coe (Matrix.toLin'_toMatrix' eLin.symm.toLinearMap)) v
+    rw [hHN]
+    exact LinearEquiv.apply_symm_apply eLin v
+  have hNM : HN * M = 1 := by
+    apply Matrix.toLin'.injective
+    apply LinearMap.ext
+    intro v
+    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, ← Matrix.mulVec_mulVec, Matrix.one_mulVec]
+    have hHN : HN *ᵥ (M *ᵥ v) = eLin.symm (eLin v) :=
+      congrFun (congrArg DFunLike.coe (Matrix.toLin'_toMatrix' eLin.symm.toLinearMap)) (eLin v)
+    rw [hHN]
+    exact LinearEquiv.symm_apply_apply eLin v
+  exact ⟨⟨M, HN, hMN, hNM⟩, rfl⟩
 
 /-! ### Sakarovitch Minimization Theorem (Sections 1, 3.2, 4.2, `main.tex:48,124,221`) -/
 
@@ -599,7 +612,7 @@ theorem exists_minimal_multiplicityAutomaton (A : Rep K Sym Q) :
         exact h
       rw [hHN]
       exact LinearEquiv.symm_apply_apply eLin v
-    exact ⟨⟨HM, HN, hMN, hNM⟩, rfl⟩
+    exact isUnit_of_mulVecLin_ker_eq_bot hker
   refine ⟨r, M, P, S, hr_le, hseries, hHunit, ?_⟩
   intro Q' _ B hB
   rw [← hB] at hseries
@@ -612,7 +625,7 @@ theorem exists_minimal_m2ma (A : Rep (ZMod 2) Sym Q) :
       r ≤ Fintype.card Q ∧
       m2maLanguage M = m2maLanguage A ∧
       IsUnit (hankelMatrix M.series P S) ∧
-      ∀ {Q' : Type*} [Fintype Q'] (B : Rep (ZMod 2) Sym Q'),
+      ∀ {Q' : Type*} [Fintype Q'], ∀ (B : Rep (ZMod 2) Sym Q'),
         m2maLanguage B = m2maLanguage A → r ≤ Fintype.card Q' := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨r, M, P, S, hr, hser, hunit, hmin⟩ := exists_minimal_multiplicityAutomaton A
@@ -622,7 +635,241 @@ theorem exists_minimal_m2ma (A : Rep (ZMod 2) Sym Q) :
 
 end Minimization
 
-/-! ### Beimel et al. Learning Iteration Bound and Figure 1 Minimality -/
+/-! ### Beimel et al. Hypothesis Construction and Counterexample Refinement -/
+
+section BeimelHypothesisAndRefinement
+
+variable {K Sym : Type*} [Field K]
+
+/-- **Beimel et al. hypothesis automaton** (`main.tex:42`): given series `f`, prefix/suffix lists
+`P S : Fin r → List Sym`, and inverse Hankel submatrix `Hinv`, construct the `r`-dimensional
+multiplicity automaton with `lam = f(S ·) ᵥ* Hinv`, `mu a = hankelStepMatrix f P S a * Hinv`,
+and `gam = f(P ·)`. -/
+def beimelHypothesis (f : List Sym → K) {r : ℕ} (P S : Fin r → List Sym)
+    (Hinv : Matrix (Fin r) (Fin r) K) : MultiplicityAutomaton K Sym r where
+  lam := (fun j => f (S j)) ᵥ* Hinv
+  mu a := hankelStepMatrix f P S a * Hinv
+  gam := fun i => f (P i)
+
+/-- Initial row vector of `beimelHypothesis f P S Hinv`. -/
+theorem beimelHypothesis_lam (f : List Sym → K) {r : ℕ} (P S : Fin r → List Sym)
+    (Hinv : Matrix (Fin r) (Fin r) K) :
+    (beimelHypothesis f P S Hinv).lam = (fun j => f (S j)) ᵥ* Hinv := by
+  rfl
+
+/-- Transition matrix `mu a` of `beimelHypothesis f P S Hinv`. -/
+theorem beimelHypothesis_mu (f : List Sym → K) {r : ℕ} (P S : Fin r → List Sym)
+    (Hinv : Matrix (Fin r) (Fin r) K) (a : Sym) :
+    (beimelHypothesis f P S Hinv).mu a = hankelStepMatrix f P S a * Hinv := by
+  rfl
+
+/-- Final column vector of `beimelHypothesis f P S Hinv`. -/
+theorem beimelHypothesis_gam (f : List Sym → K) {r : ℕ} (P S : Fin r → List Sym)
+    (Hinv : Matrix (Fin r) (Fin r) K) :
+    (beimelHypothesis f P S Hinv).gam = fun i => f (P i) := by
+  rfl
+
+private def findDiscrepancy [DecidableEq K] (f : List Sym → K) {r : ℕ}
+    (P S : Fin r → List Sym) (Hinv : Matrix (Fin r) (Fin r) K) (z : List Sym) :
+    Option (List Sym × List Sym) :=
+  (List.finRange z.length).findSome? fun k : Fin z.length =>
+    let a := z[k.1]'k.2
+    let v := z.drop ((k : ℕ) + 1)
+    let rhs := (hankelStepMatrix f P S a * Hinv) *ᵥ (fun i' => f (P i' ++ v))
+    (List.finRange r).findSome? fun i : Fin r =>
+      if f (P i ++ a :: v) ≠ rhs i then some (P i ++ [a], v) else none
+
+/-- **Beimel et al. counterexample refinement** (`main.tex:42`): given a counterexample `z`
+for `beimelHypothesis f P S Hinv`, return `(p', s')` extending `(P, S)` to a strictly larger
+invertible `(r + 1) × (r + 1)` Hankel submatrix. -/
+def beimelRefine [DecidableEq K] (f : List Sym → K) {r : ℕ}
+    (P S : Fin r → List Sym) (Hinv : Matrix (Fin r) (Fin r) K) (z : List Sym) :
+    List Sym × List Sym :=
+  (findDiscrepancy f P S Hinv z).getD ([], [])
+
+private theorem list_findSome?_eq_some {α β : Type*} {l : List α} {g : α → Option β} {b : β}
+    (h : l.findSome? g = some b) : ∃ a ∈ l, g a = some b := by
+  induction l with
+  | nil => simp at h
+  | cons x xs ih =>
+    simp only [List.findSome?_cons] at h
+    cases hx : g x with
+    | none =>
+      rw [hx] at h
+      obtain ⟨a, ha, hga⟩ := ih h
+      exact ⟨a, by simp [ha], hga⟩
+    | some b' =>
+      rw [hx] at h
+      injection h with hbb
+      exact ⟨x, by simp, by rw [hx, hbb]⟩
+
+private theorem list_findSome?_eq_none {α β : Type*} {l : List α} {g : α → Option β}
+    (h : l.findSome? g = none) : ∀ a ∈ l, g a = none := by
+  induction l with
+  | nil => intro a ha; simp at ha
+  | cons x xs ih =>
+    simp only [List.findSome?_cons] at h
+    cases hx : g x with
+    | none =>
+      rw [hx] at h
+      intro a ha
+      rcases List.mem_cons.mp ha with rfl | ha'
+      · exact hx
+      · exact ih h a ha'
+    | some b =>
+      rw [hx] at h
+      simp at h
+
+private theorem snoc_sum {M : Type*} [AddCommMonoid M] {r : ℕ} (f : Fin (r + 1) → M) :
+    ∑ i : Fin (r + 1), f i = (∑ i : Fin r, f i.castSucc) + f (Fin.last r) :=
+  Fin.sum_univ_castSucc f
+
+/-- **Correctness of Beimel et al. counterexample refinement** (`main.tex:42`): whenever `P`
+contains `[]`, `Hinv` is the two-sided inverse of `hankelMatrix f P S`, and `z` is a
+counterexample (`H.series z ≠ f z`), `beimelRefine` produces `(p', s')` whose extended
+`(r + 1) × (r + 1)` Hankel submatrix `(Fin.snoc P p', Fin.snoc S s')` is invertible and still
+contains `[]` in its prefix basis. -/
+theorem beimelRefine_spec [DecidableEq K] (f : List Sym → K) {r : ℕ}
+    (P S : Fin r → List Sym) (Hinv : Matrix (Fin r) (Fin r) K) (z : List Sym)
+    (hP0 : ∃ i₀ : Fin r, P i₀ = [])
+    (hL : Hinv * hankelMatrix f P S = 1)
+    (hR : hankelMatrix f P S * Hinv = 1)
+    (hdiff : (beimelHypothesis f P S Hinv).series z ≠ f z) :
+    let ps := beimelRefine f P S Hinv z
+    IsUnit (hankelMatrix f (Fin.snoc P ps.1) (Fin.snoc S ps.2)) ∧
+      ∃ i₀ : Fin (r + 1), (Fin.snoc P ps.1 : Fin (r + 1) → List Sym) i₀ = [] := by
+  let H := beimelHypothesis f P S Hinv
+  have hfound : (findDiscrepancy f P S Hinv z).isSome := by
+    by_contra hnot
+    have hnone : findDiscrepancy f P S Hinv z = none := by
+      cases hopt : findDiscrepancy f P S Hinv z with
+      | none => rfl
+      | some _ => simp [hopt] at hnot
+    have hall : ∀ (k : Fin z.length) (i : Fin r),
+        f (P i ++ z[k.1]'k.2 :: z.drop ((k : ℕ) + 1)) =
+          ((hankelStepMatrix f P S (z[k.1]'k.2) * Hinv) *ᵥ
+            (fun i' => f (P i' ++ z.drop ((k : ℕ) + 1)))) i := by
+      intro k i
+      have hk := list_findSome?_eq_none hnone k (List.mem_finRange k)
+      have hi := list_findSome?_eq_none hk i (List.mem_finRange i)
+      by_contra hne
+      simp only [ite_eq_right_iff, Option.some_ne_none, imp_false, ne_eq, not_not] at hi
+      exact hne hi
+    let g : ℕ → K := fun m => stateVec H (z.take m) ⬝ᵥ (fun i => f (P i ++ z.drop m))
+    have hstep : ∀ k : Fin z.length, g (k + 1) = g k := by
+      intro k
+      have htake : z.take ((k : ℕ) + 1) = z.take k ++ [z[k.1]'k.2] := by
+        rw [List.take_add_one, List.getElem?_eq_getElem k.2]
+        rfl
+      have hdrop : z.drop k = (z[k.1]'k.2) :: z.drop ((k : ℕ) + 1) :=
+        (List.cons_getElem_drop_succ (l := z) (n := k.1)).symm
+      calc
+        g ((k : ℕ) + 1)
+          = (stateVec H (z.take k) ᵥ* H.mu (z[k.1]'k.2)) ⬝ᵥ
+              (fun i => f (P i ++ z.drop ((k : ℕ) + 1))) := by
+              simp only [g, htake, stateVec_append_singleton]
+        _ = stateVec H (z.take k) ⬝ᵥ
+              (H.mu (z[k.1]'k.2) *ᵥ (fun i => f (P i ++ z.drop ((k : ℕ) + 1)))) :=
+            (Matrix.dotProduct_mulVec _ _ _).symm
+        _ = stateVec H (z.take k) ⬝ᵥ
+              (fun i => f (P i ++ (z[k.1]'k.2) :: z.drop ((k : ℕ) + 1))) := by
+            congr 1
+            ext i
+            exact (hall k i).symm
+        _ = g k := by simp only [g, hdrop]
+    have hconst : ∀ m ≤ z.length, g m = g 0 := by
+      intro m hm
+      induction m with
+      | zero => rfl
+      | succ m ih => exact (hstep ⟨m, hm⟩).trans (ih (Nat.le_of_lt hm))
+    have hge : g z.length = g 0 := hconst z.length le_rfl
+    have hg0 : g 0 = f z := by
+      obtain ⟨i₀, hi₀⟩ := hP0
+      have hlam : H.lam = Pi.single (M := fun _ => K) i₀ 1 := by
+        ext j
+        have hrow : ((fun k => f (S k)) ᵥ* Hinv) j =
+            ∑ k : Fin r, hankelMatrix f P S i₀ k * Hinv k j := by
+          simp only [Matrix.vecMul, dotProduct, hankelMatrix, Matrix.of_apply, hi₀,
+            List.nil_append]
+        change ((fun k => f (S k)) ᵥ* Hinv) j = Pi.single (M := fun _ => K) i₀ (1 : K) j
+        rw [hrow, ← Matrix.mul_apply, hR, Matrix.one_apply, Pi.single_apply]
+        by_cases hij : i₀ = j <;> simp [hij, eq_comm]
+      simp only [g, List.take_zero, List.drop_zero, stateVec_nil, hlam]
+      simp [dotProduct, Pi.single_apply, hi₀]
+    have hgl : g z.length = H.series z := by
+      simp only [g, List.take_length, List.drop_length, List.append_nil]
+      exact (series_eq_stateVec_dotProduct H z).symm
+    exact hdiff (hgl.symm.trans (hge.trans hg0))
+  obtain ⟨ps, hps⟩ := Option.isSome_iff_exists.mp hfound
+  have href : beimelRefine f P S Hinv z = ps := by simp [beimelRefine, hps]
+  obtain ⟨k, _, hk⟩ := list_findSome?_eq_some hps
+  obtain ⟨i, _, hi⟩ := list_findSome?_eq_some hk
+  split_ifs at hi with hdisc
+  injection hi with hps_eq
+  subst hps_eq
+  have hunit : IsUnit (hankelMatrix f (Fin.snoc P (P i ++ [z[k.1]'k.2]))
+      (Fin.snoc S (z.drop ((k : ℕ) + 1)))) := by
+    apply isUnit_of_mulVecLin_ker_eq_bot
+    rw [Submodule.eq_bot_iff]
+    intro x hx
+    rw [LinearMap.mem_ker, Matrix.mulVecLin_apply] at hx
+    let x₀ : Fin r → K := fun j => x j.castSucc
+    let c : K := x (Fin.last r)
+    let vcol : Fin r → K := fun i' => f (P i' ++ z.drop ((k : ℕ) + 1))
+    have htop : hankelMatrix f P S *ᵥ x₀ = (-c) • vcol := by
+      ext i'
+      have hi' := congrFun hx i'.castSucc
+      simp only [Matrix.mulVec, dotProduct, snoc_sum, Fin.snoc_castSucc, Fin.snoc_last,
+        hankelMatrix, Matrix.of_apply, Pi.zero_apply] at hi'
+      simp only [Matrix.mulVec, dotProduct, Pi.smul_apply, smul_eq_mul, hankelMatrix,
+        Matrix.of_apply, neg_mul]
+      rw [mul_comm (f (P i' ++ z.drop ((k : ℕ) + 1)))] at hi'
+      exact eq_neg_of_add_eq_zero_left hi'
+    have hx₀ : x₀ = (-c) • (Hinv *ᵥ vcol) := by
+      have hmul := congrArg (fun u => Hinv *ᵥ u) htop
+      rw [Matrix.mulVec_mulVec, hL, Matrix.one_mulVec, Matrix.mulVec_smul] at hmul
+      exact hmul
+    have hbot : (f (P i ++ (z[k.1]'k.2) :: z.drop ((k : ℕ) + 1)) -
+        ((hankelStepMatrix f P S (z[k.1]'k.2) * Hinv) *ᵥ vcol) i) * c = 0 := by
+      have hlast := congrFun hx (Fin.last r)
+      simp only [Matrix.mulVec, dotProduct, snoc_sum, Fin.snoc_castSucc, Fin.snoc_last,
+        hankelMatrix, Matrix.of_apply, Pi.zero_apply, List.append_assoc,
+        List.singleton_append] at hlast
+      have hrow : ∑ j : Fin r, f (P i ++ (z[k.1]'k.2) :: S j) * x₀ j =
+          (-c) * ((hankelStepMatrix f P S (z[k.1]'k.2) * Hinv) *ᵥ vcol) i := by
+        calc
+          ∑ j : Fin r, f (P i ++ (z[k.1]'k.2) :: S j) * x₀ j
+            = ∑ j : Fin r,
+                (-c) * (hankelStepMatrix f P S (z[k.1]'k.2) i j * (Hinv *ᵥ vcol) j) := by
+                refine Finset.sum_congr rfl fun j _ => ?_
+                simp only [hx₀, Pi.smul_apply, smul_eq_mul, hankelStepMatrix, Matrix.of_apply]
+                ring
+          _ = (-c) * ∑ j : Fin r, hankelStepMatrix f P S (z[k.1]'k.2) i j * (Hinv *ᵥ vcol) j := by
+                rw [← Finset.mul_sum]
+          _ = (-c) * ((hankelStepMatrix f P S (z[k.1]'k.2) * Hinv) *ᵥ vcol) i := by
+                rw [← Matrix.mulVec_mulVec]
+                rfl
+      rw [hrow] at hlast
+      calc
+        (f (P i ++ (z[k.1]'k.2) :: z.drop ((k : ℕ) + 1)) -
+            ((hankelStepMatrix f P S (z[k.1]'k.2) * Hinv) *ᵥ vcol) i) * c
+          = (-c) * ((hankelStepMatrix f P S (z[k.1]'k.2) * Hinv) *ᵥ vcol) i +
+              f (P i ++ (z[k.1]'k.2) :: z.drop ((k : ℕ) + 1)) * c := by ring
+        _ = 0 := hlast
+    have hc0 : c = 0 := (mul_eq_zero.mp hbot).resolve_left (sub_ne_zero.mpr hdisc)
+    have hx₀0 : x₀ = 0 := by simp [hx₀, hc0]
+    ext a
+    cases a using Fin.lastCases with
+    | last => exact hc0
+    | cast j => exact congrFun hx₀0 j
+  obtain ⟨i₀, hi₀⟩ := hP0
+  refine ⟨?_, ⟨i₀.castSucc, ?_⟩⟩
+  · simpa [href] using hunit
+  · simp [href, hi₀]
+
+end BeimelHypothesisAndRefinement
+
+/-! ### Beimel et al. Exact Learning Algorithm, Bound, and Concrete Witnesses -/
 
 section LearningBoundAndWitness
 
@@ -653,6 +900,226 @@ theorem learning_iterations_lt_minimal_dim {d k : ℕ} (A : MultiplicityAutomato
   have hlast := hgrow (Fin.last k)
   simp only [Fin.val_last] at hlast
   omega
+
+/-- Trivial 1-dimensional zero hypothesis automaton used to initialize Beimel et al.'s
+learning algorithm (`main.tex:42`). -/
+def trivialZeroAutomaton : MultiplicityAutomaton K Sym 1 where
+  lam := 0
+  mu _ := 0
+  gam := 0
+
+private theorem trivialZeroAutomaton_series :
+    (trivialZeroAutomaton : MultiplicityAutomaton K Sym 1).series = 0 := by
+  funext w
+  rw [series_eq_stateVec_dotProduct]
+  simp [trivialZeroAutomaton]
+
+/-- Output of the executable Beimel et al. learning algorithm: learned dimension `dim`,
+hypothesis automaton `automaton`, and equivalence queries `queries` consumed. -/
+structure LearnedAutomaton (K Sym : Type*) where
+  /-- Learned dimension of the hypothesis multiplicity automaton. -/
+  dim : ℕ
+  /-- Learned hypothesis multiplicity automaton of dimension `dim`. -/
+  automaton : MultiplicityAutomaton K Sym dim
+  /-- Number of equivalence queries consumed by the learning run. -/
+  queries : ℕ
+
+/-- Inner refinement loop of Beimel et al.'s learning algorithm (`main.tex:42`), maintaining an
+invertible `r × r` Hankel table `(P, S)` with `[] ∈ range P` and inverse `Hinv`. -/
+def beimelLearnLoop [DecidableEq K] (f : List Sym → K)
+    (oracle : ∀ r : ℕ, MultiplicityAutomaton K Sym r → Option (List Sym)) :
+    (fuel r : ℕ) → (Fin r → List Sym) → (Fin r → List Sym) →
+    Matrix (Fin r) (Fin r) K → ℕ → LearnedAutomaton K Sym
+  | 0, r, P, S, Hinv, q =>
+    { dim := r, automaton := beimelHypothesis f P S Hinv, queries := q }
+  | fuel + 1, r, P, S, Hinv, q =>
+    let H := beimelHypothesis f P S Hinv
+    match oracle r H with
+    | none => { dim := r, automaton := H, queries := q + 1 }
+    | some z =>
+      let ps := beimelRefine f P S Hinv z
+      let P' := Fin.snoc P ps.1
+      let S' := Fin.snoc S ps.2
+      let Hinv' := gaussJordanInv (hankelMatrix f P' S')
+      beimelLearnLoop f oracle fuel (r + 1) P' S' Hinv' (q + 1)
+
+/-- **Counterexample step equation for `beimelLearnLoop`** (`main.tex:42`): on a counterexample
+`z`, `beimelLearnLoop` extends `(P, S)` via `beimelRefine` and recomputes the Hankel table
+inverse via `gaussJordanInv`. -/
+theorem beimelLearnLoop_step [DecidableEq K] (f : List Sym → K)
+    (oracle : ∀ r : ℕ, MultiplicityAutomaton K Sym r → Option (List Sym))
+    (fuel r : ℕ) (P S : Fin r → List Sym) (Hinv : Matrix (Fin r) (Fin r) K) (q : ℕ)
+    (z : List Sym) (hz : oracle r (beimelHypothesis f P S Hinv) = some z) :
+    beimelLearnLoop f oracle (fuel + 1) r P S Hinv q =
+      beimelLearnLoop f oracle fuel (r + 1)
+        (Fin.snoc P (beimelRefine f P S Hinv z).1)
+        (Fin.snoc S (beimelRefine f P S Hinv z).2)
+        (gaussJordanInv (hankelMatrix f
+          (Fin.snoc P (beimelRefine f P S Hinv z).1)
+          (Fin.snoc S (beimelRefine f P S Hinv z).2)))
+        (q + 1) := by
+  simp [beimelLearnLoop, hz]
+
+/-- Beimel et al. learning initialized at a 1×1 invertible table `(![[]], ![w₀])` with
+`f w₀ ≠ 0`, terminating in at most `d` equivalence queries (`main.tex:42`). -/
+def beimelLearnFromInit [DecidableEq K] (f : List Sym → K)
+    (oracle : ∀ r : ℕ, MultiplicityAutomaton K Sym r → Option (List Sym))
+    (w₀ : List Sym) (maxDim : ℕ) : LearnedAutomaton K Sym :=
+  let P₀ : Fin 1 → List Sym := ![[]]
+  let S₀ : Fin 1 → List Sym := ![w₀]
+  let Hinv₀ : Matrix (Fin 1) (Fin 1) K := Matrix.of fun _ _ => (f w₀)⁻¹
+  beimelLearnLoop f oracle maxDim 1 P₀ S₀ Hinv₀ 0
+
+/-- Full Beimel et al. exact learning algorithm (`main.tex:42`), starting from the trivial
+1-dimensional hypothesis `trivialZeroAutomaton` and refining via `beimelRefine` up to `maxDim`
+equivalence queries. -/
+def beimelLearn [DecidableEq K] (f : List Sym → K)
+    (oracle : ∀ r : ℕ, MultiplicityAutomaton K Sym r → Option (List Sym))
+    (maxDim : ℕ) : LearnedAutomaton K Sym :=
+  match oracle 1 trivialZeroAutomaton with
+  | none => { dim := 1, automaton := trivialZeroAutomaton, queries := 1 }
+  | some z₁ =>
+    let P₀ : Fin 1 → List Sym := ![[]]
+    let S₀ : Fin 1 → List Sym := ![z₁]
+    let Hinv₀ : Matrix (Fin 1) (Fin 1) K := Matrix.of fun _ _ => (f z₁)⁻¹
+    beimelLearnLoop f oracle maxDim 1 P₀ S₀ Hinv₀ 1
+
+private theorem beimelLearnLoop_correct [DecidableEq K] {d : ℕ}
+    (A : MultiplicityAutomaton K Sym d)
+    (oracle : ∀ r : ℕ, MultiplicityAutomaton K Sym r → Option (List Sym))
+    (horacle : ∀ r (H : MultiplicityAutomaton K Sym r),
+      (oracle r H = none → H.series = A.series) ∧
+      (∀ z, oracle r H = some z → H.series z ≠ A.series z)) :
+    ∀ (fuel r : ℕ) (P S : Fin r → List Sym) (Hinv : Matrix (Fin r) (Fin r) K) (q : ℕ),
+      (∃ i₀ : Fin r, P i₀ = []) →
+      Hinv * hankelMatrix A.series P S = 1 →
+      hankelMatrix A.series P S * Hinv = 1 →
+      r ≤ d → d < r + fuel →
+      let res := beimelLearnLoop A.series oracle fuel r P S Hinv q
+      res.automaton.series = A.series ∧ res.dim ≤ d ∧ res.queries ≤ q + (d - r + 1) := by
+  intro fuel
+  induction fuel with
+  | zero =>
+    intro r _ _ _ _ _ _ _ hrd hlt
+    omega
+  | succ fuel ih =>
+    intro r P S Hinv q hP0 hL hR hrd hlt
+    dsimp only
+    cases hres : oracle r (beimelHypothesis A.series P S Hinv) with
+    | none =>
+      have hloop :
+          beimelLearnLoop A.series oracle (fuel + 1) r P S Hinv q =
+            { dim := r, automaton := beimelHypothesis A.series P S Hinv, queries := q + 1 } := by
+        simp only [beimelLearnLoop, hres]
+      rw [hloop]
+      dsimp only
+      exact ⟨(horacle r _).1 hres, hrd, by omega⟩
+    | some z =>
+      have hdiff := (horacle r _).2 z hres
+      have href := beimelRefine_spec A.series P S Hinv z hP0 hL hR hdiff
+      set ps := beimelRefine A.series P S Hinv z
+      set P' : Fin (r + 1) → List Sym := Fin.snoc P ps.1
+      set S' : Fin (r + 1) → List Sym := Fin.snoc S ps.2
+      have hunit' : IsUnit (hankelMatrix A.series P' S') := href.1
+      have hrd' : r + 1 ≤ d := by
+        simpa using dim_ge_of_isUnit_hankelMatrix A P' S' hunit'
+      have hloop :
+          beimelLearnLoop A.series oracle (fuel + 1) r P S Hinv q =
+            beimelLearnLoop A.series oracle fuel (r + 1) P' S'
+              (gaussJordanInv (hankelMatrix A.series P' S')) (q + 1) := by
+        simp only [beimelLearnLoop, hres]
+        rfl
+      rw [hloop]
+      have hih := ih (r + 1) P' S' (gaussJordanInv (hankelMatrix A.series P' S')) (q + 1)
+        href.2 (gaussJordanInv_mul hunit') (mul_gaussJordanInv hunit') hrd' (by omega)
+      refine ⟨hih.1, hih.2.1, ?_⟩
+      have : (q + 1) + (d - (r + 1) + 1) = q + (d - r + 1) := by omega
+      omega
+
+/-- **Correctness and `≤ d` iteration bound from a nonzero initial table** (`main.tex:42`):
+given any target automaton `A` of dimension `d ≤ maxDim` and `w₀` with `A.series w₀ ≠ 0`,
+`beimelLearnFromInit` outputs an exact equivalent automaton of dimension `≤ d` within at most
+`d` equivalence queries. -/
+theorem beimelLearnFromInit_correct [DecidableEq K] {d : ℕ}
+    (A : MultiplicityAutomaton K Sym d)
+    (oracle : ∀ r : ℕ, MultiplicityAutomaton K Sym r → Option (List Sym))
+    (horacle : ∀ r (H : MultiplicityAutomaton K Sym r),
+      (oracle r H = none → H.series = A.series) ∧
+      (∀ z, oracle r H = some z → H.series z ≠ A.series z))
+    (w₀ : List Sym) (hw₀ : A.series w₀ ≠ 0) (maxDim : ℕ) (hd : d ≤ maxDim) :
+    let res := beimelLearnFromInit A.series oracle w₀ maxDim
+    res.automaton.series = A.series ∧ res.dim ≤ d ∧ res.queries ≤ d := by
+  let P₀ : Fin 1 → List Sym := ![[]]
+  let S₀ : Fin 1 → List Sym := ![w₀]
+  let Hinv₀ : Matrix (Fin 1) (Fin 1) K := Matrix.of fun _ _ => (A.series w₀)⁻¹
+  have hL : Hinv₀ * hankelMatrix A.series P₀ S₀ = 1 := by
+    ext i j
+    fin_cases i; fin_cases j
+    simp [Hinv₀, hankelMatrix, P₀, S₀, Matrix.mul_apply, inv_mul_cancel₀ hw₀]
+  have hR : hankelMatrix A.series P₀ S₀ * Hinv₀ = 1 := by
+    ext i j
+    fin_cases i; fin_cases j
+    simp [Hinv₀, hankelMatrix, P₀, S₀, Matrix.mul_apply, mul_inv_cancel₀ hw₀]
+  have hunit : IsUnit (hankelMatrix A.series P₀ S₀) := ⟨⟨_, Hinv₀, hR, hL⟩, rfl⟩
+  have h1d : 1 ≤ d := by
+    simpa using dim_ge_of_isUnit_hankelMatrix A P₀ S₀ hunit
+  have hloop := beimelLearnLoop_correct A oracle horacle maxDim 1 P₀ S₀ Hinv₀ 0
+    ⟨0, rfl⟩ hL hR h1d (by omega)
+  change (beimelLearnLoop A.series oracle maxDim 1 P₀ S₀ Hinv₀ 0).automaton.series = A.series ∧
+    (beimelLearnLoop A.series oracle maxDim 1 P₀ S₀ Hinv₀ 0).dim ≤ d ∧
+    (beimelLearnLoop A.series oracle maxDim 1 P₀ S₀ Hinv₀ 0).queries ≤ d
+  refine ⟨hloop.1, hloop.2.1, ?_⟩
+  omega
+
+/-- **Exactness and termination of Beimel et al.'s learning algorithm** (`main.tex:42`): starting
+from `trivialZeroAutomaton` (without prior knowledge of a nonzero word), for any target `A` of
+dimension `d ≤ maxDim`, `beimelLearn A.series oracle maxDim` outputs an exact equivalent
+automaton in at most `d + 1` equivalence queries (taking `1` query when `d = 0`). -/
+theorem beimelLearn_correct [DecidableEq K] {d : ℕ}
+    (A : MultiplicityAutomaton K Sym d)
+    (oracle : ∀ r : ℕ, MultiplicityAutomaton K Sym r → Option (List Sym))
+    (horacle : ∀ r (H : MultiplicityAutomaton K Sym r),
+      (oracle r H = none → H.series = A.series) ∧
+      (∀ z, oracle r H = some z → H.series z ≠ A.series z))
+    (maxDim : ℕ) (hd : d ≤ maxDim) :
+    let res := beimelLearn A.series oracle maxDim
+    res.automaton.series = A.series ∧ res.dim ≤ max d 1 ∧ res.queries ≤ d + 1 := by
+  dsimp only
+  cases h0 : oracle 1 trivialZeroAutomaton with
+  | none =>
+    have hlearn :
+        beimelLearn A.series oracle maxDim =
+          { dim := 1, automaton := trivialZeroAutomaton, queries := 1 } := by
+      simp only [beimelLearn, h0]
+    rw [hlearn]
+    dsimp only
+    exact ⟨(horacle 1 trivialZeroAutomaton).1 h0, le_max_right d 1, by omega⟩
+  | some z₁ =>
+    have hz₁ : A.series z₁ ≠ 0 := by
+      have hne := (horacle 1 trivialZeroAutomaton).2 z₁ h0
+      simpa [trivialZeroAutomaton_series, Ne, eq_comm] using hne
+    let P₀ : Fin 1 → List Sym := ![[]]
+    let S₀ : Fin 1 → List Sym := ![z₁]
+    let Hinv₀ : Matrix (Fin 1) (Fin 1) K := Matrix.of fun _ _ => (A.series z₁)⁻¹
+    have hL : Hinv₀ * hankelMatrix A.series P₀ S₀ = 1 := by
+      ext i j; fin_cases i; fin_cases j
+      simp [Hinv₀, hankelMatrix, P₀, S₀, Matrix.mul_apply, inv_mul_cancel₀ hz₁]
+    have hR : hankelMatrix A.series P₀ S₀ * Hinv₀ = 1 := by
+      ext i j; fin_cases i; fin_cases j
+      simp [Hinv₀, hankelMatrix, P₀, S₀, Matrix.mul_apply, mul_inv_cancel₀ hz₁]
+    have hunit : IsUnit (hankelMatrix A.series P₀ S₀) := ⟨⟨_, Hinv₀, hR, hL⟩, rfl⟩
+    have h1d : 1 ≤ d := by
+      simpa using dim_ge_of_isUnit_hankelMatrix A P₀ S₀ hunit
+    have hlearn :
+        beimelLearn A.series oracle maxDim =
+          beimelLearnLoop A.series oracle maxDim 1 P₀ S₀ Hinv₀ 1 := by
+      simp only [beimelLearn, h0]
+      rfl
+    rw [hlearn]
+    have hloop := beimelLearnLoop_correct A oracle horacle maxDim 1 P₀ S₀ Hinv₀ 1
+      ⟨0, rfl⟩ hL hR h1d (by omega)
+    refine ⟨hloop.1, hloop.2.1.trans (le_max_left d 1), ?_⟩
+    omega
 
 /-- Concrete prefix basis `P = [[], [a], [b]]` for `exampleM2MA` (Figure 1). -/
 def examplePrefixes : Fin 3 → List ExampleSym :=
@@ -697,5 +1164,11 @@ theorem exampleM2MA_observationTable_witness :
   ⟨exampleM2MA_hankel_isUnit, ⟨0, rfl⟩, ⟨0, rfl⟩⟩
 
 end LearningBoundAndWitness
+
+attribute [nolint defsWithUnderscore]
+  reachMatrix obsMatrix hankelMatrix hankelStepMatrix
+  beimelHypothesis beimelRefine trivialZeroAutomaton
+  LearnedAutomaton.dim LearnedAutomaton.automaton LearnedAutomaton.queries
+  beimelLearnLoop beimelLearnFromInit beimelLearn examplePrefixes exampleSuffixes
 
 end Papers.arxiv_2301_04077

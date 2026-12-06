@@ -21,12 +21,12 @@ import Mathlib.Topology.Algebra.Module.FiniteDimension
 import TauCeti.Analysis.Matrix.FunctionalCalculus
 
 /-!
-# Tangent Space Embedding, Basic Model Prediction Rate, and Quartic-Norm Erratum
+# Tangent Space Embedding, Basic Model Prediction Rate, and Quartic-Norm Discrepancy
 
 Formalization of the isometric tangent-space embedding `xiEmbed`, Theorem 1
-(`\label{thm:conv_rate_basic}`, `draft_arXiv.tex:823-832, 1227-1264`), and the counterexample
-refuting the norm-like property of `‖·‖'''` in Appendix A.2 (`draft_arXiv.tex:1273-1294`) of
-`arXiv:2307.06137v1` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+(`draft_arXiv.tex:823-832, 1227-1264`), and the counterexample refuting the norm-like property
+of `‖·‖'''` in Appendix A (`draft_arXiv.tex:1273-1294`) of `arXiv:2307.06137v1` under standard
+Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
 
@@ -37,17 +37,17 @@ refuting the norm-like property of `‖·‖'''` in Appendix A.2 (`draft_arXiv.t
   `gammaLin_add_tensor`, `gammaLin_sub_tensor`, `gammaLin_smul_tensor`, `IsBasicTensor.zero`,
   `IsBasicTensor.add`, `IsBasicTensor.sub`, `IsBasicTensor.smul`, `hilbertLsqRisk_xiEmbed_eq`,
   `inSampleWassersteinRisk_le_hilbertEmpNorm`.
-- **Theorem 1 (`\label{thm:conv_rate_basic}`)**: `thm_conv_rate_basic_moment_le`,
+- **Theorem 1 (`draft_arXiv.tex:823-832`)**: `thm_conv_rate_basic_moment_le`,
   `thm_conv_rate_basic_tail_le`, `thm_conv_rate_basic_uniform`, `thm_conv_rate_basic`.
-- **Erratum counterexample for `‖·‖'''`**: `normTriplePrime`, `normTriplePrime_def`,
+- **Counterexample for `‖·‖'''`**: `normTriplePrime`, `normTriplePrime_def`,
   `errata_thm2_quartic_norm_counterexample`.
 
 ## Source correspondence
 
-- Section 5 & Appendix A.2 (`\label{thm:conv_rate_basic}`, `draft_arXiv.tex:823-832, 1227-1264`):
+- Section 5 & Appendix A (Theorem 1, `draft_arXiv.tex:823-832, 1227-1264`):
   `thm_conv_rate_basic_moment_le`, `thm_conv_rate_basic_tail_le`, `thm_conv_rate_basic_uniform`,
   `thm_conv_rate_basic`.
-- Appendix A.2 (`draft_arXiv.tex:1273-1294`): `normTriplePrime`,
+- Appendix A (`draft_arXiv.tex:1273-1294`): `normTriplePrime`,
   `errata_thm2_quartic_norm_counterexample`.
 -/
 
@@ -66,7 +66,8 @@ section XiEmbed
 
 /-- Linear isometric embedding of `(XiSpace d, xiInner mStar SStar)` into
 `EuclideanSpace ℝ (Fin d ⊕ (Fin d × Fin d))` sending `(a, V)` to `(a + V mStar, V √SStar)`. -/
-@[expose] def xiEmbed {d : ℕ} (mStar : EuclideanSpace ℝ (Fin d))
+@[expose, nolint defsWithUnderscore]
+def xiEmbed {d : ℕ} (mStar : EuclideanSpace ℝ (Fin d))
     (SStar : Matrix (Fin d) (Fin d) ℝ) :
     XiSpace d →ₗ[ℝ] EuclideanSpace ℝ (Fin d ⊕ (Fin d × Fin d)) where
   toFun x :=
@@ -220,7 +221,7 @@ theorem integral_inner_xiEmbed_eq_zero {d : ℕ} {Ω : Type*} [MeasurableSpace �
 theorem gammaLin_congr_tensor {d₁ d₂ : ℕ} {B₁ B₂ : Tensor4 d₁ d₂} (h : B₁ = B₂)
     (h₁ : IsBasicTensor B₁) (h₂ : IsBasicTensor B₂) (X : XiSpace d₁) :
     gammaLin B₁ h₁ X = gammaLin B₂ h₂ X := by
-  subst h; rfl
+  subst h; exact Eq.refl (gammaLin B₁ h₁ X)
 
 /-- Additivity of `gammaLin` in the basic tensor argument. -/
 theorem gammaLin_add_tensor {d₁ d₂ : ℕ} {B₁ B₂ : Tensor4 d₁ d₂} (h₁ : IsBasicTensor B₁)
@@ -637,9 +638,13 @@ private lemma basic_risk_domination {d₁ d₂ n : ℕ} {Ω : Type*} [Measurable
     (Nat.cast_nonneg n))⟩
   have hrisk := inSampleWassersteinRisk_le_hilbertEmpNorm m₁Star S₁Star m₂Star hS₂
     (Btilde ω) (hBtilde ω) B₀ hB₀ ms Ss X hX (hlog_tilde ω) hlog₀
-  exact ⟨(pow_le_pow_left₀ (Real.sqrt_nonneg _) hrisk 2).trans (hpt ω).1, (hpt ω).2⟩
+  have hnonneg : 0 ≤ inSampleWassersteinRisk m₁Star S₁Star m₂Star S₂Star
+      (Btilde ω) (hBtilde ω) B₀ hB₀ ms Ss := by
+    rw [inSampleWassersteinRisk_def]
+    exact Real.sqrt_nonneg _
+  exact ⟨(pow_le_pow_left₀ hnonneg hrisk 2).trans (hpt ω).1, (hpt ω).2⟩
 
-/-- **Theorem 1, Second-Moment Bound** (`\label{thm:conv_rate_basic}`): under independent
+/-- **Theorem 1, Second-Moment Bound** (`draft_arXiv.tex:823-832`): under independent
 mean-zero error matrices with trace bound $\mathbb{E}[\|E_i\|^2] \le 1$, any measurable empirical
 least-squares estimator $\tilde{\mathbb{B}} \in \mathcal{B}$ with predictions in
 $\varphi_{\nu_{2\oplus}}\mathcal{G}(\mathbb{R}^{d_2})$ satisfies
@@ -679,7 +684,7 @@ theorem thm_conv_rate_basic_moment_le {d₁ d₂ n : ℕ} {Ω : Type*} [Measurab
       rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]; exact (hpt ω).1)
   exact (integral_mono hR_int hZ_int fun ω ↦ (hpt ω).1).trans hZ_bd
 
-/-- **Theorem 1, Non-Asymptotic Tail Bound** (`\label{thm:conv_rate_basic}`): without requiring
+/-- **Theorem 1, Non-Asymptotic Tail Bound** (`draft_arXiv.tex:823-832`): without requiring
 measurability of the empirical minimizer `Btilde`, for every `M > 0`,
 `μ.real {ω | M * ((d₁ * d₂ : ℝ) / √(n : ℝ)) < R_n ω} ≤ 16 / M ^ 2`. -/
 theorem thm_conv_rate_basic_tail_le {d₁ d₂ n : ℕ} {Ω : Type*} [MeasurableSpace Ω]
@@ -738,7 +743,7 @@ theorem thm_conv_rate_basic_tail_le {d₁ d₂ n : ℕ} {Ω : Type*} [Measurable
     exact le_of_mul_le_mul_right hmul' hd12
   exact (measureReal_mono hsub (measure_ne_top μ _)).trans hmeas_le
 
-/-- **Theorem 1, Uniform Rate** (`\label{thm:conv_rate_basic}`): uniformly over any parameter
+/-- **Theorem 1, Uniform Rate** (`draft_arXiv.tex:823-832`): uniformly over any parameter
 family `ι`, `inSampleWassersteinRisk` is `O_P(d₁ * d₂ / √n)` without measurability assumptions
 on `Btilde` and without Gaussianity on `E`. -/
 theorem thm_conv_rate_basic_uniform {ι : Type*} {Ω : ι → Type*}
@@ -839,7 +844,7 @@ theorem thm_conv_rate_basic_uniform {ι : Type*} {Ω : ι → Type*}
     (hS₂ k) (Btilde k ω) (hBtilde k ω) (B₀ k) (hB₀ k) (ms k) (Ss k) (X k)
     (hX k) (hlog_tilde k ω) (hlog₀ k))
 
-/-- **Theorem 1, Asymptotic Rate** (`\label{thm:conv_rate_basic}`): at fixed dimensions
+/-- **Theorem 1, Asymptotic Rate** (`draft_arXiv.tex:823-832`): at fixed dimensions
 `d₁, d₂ ≥ 1`, as sample size `n k` grows, `inSampleWassersteinRisk` is `O_P(d₁ * d₂ / √(n k))`. -/
 theorem thm_conv_rate_basic {d₁ d₂ : ℕ} (hd₁ : 1 ≤ d₁) (hd₂ : 1 ≤ d₂) (n : ℕ → ℕ)
     (hn : ∀ k, 1 ≤ n k) {Ω : ℕ → Type*} [∀ k, MeasurableSpace (Ω k)]
@@ -875,14 +880,15 @@ theorem thm_conv_rate_basic {d₁ d₂ : ℕ} (hd₁ : 1 ≤ d₁) (hd₂ : 1 �
 
 end BasicModelRate
 
-/-! ### 3. Low-Rank `‖·‖'''` Quartic-Homogeneity Erratum Counterexample -/
+/-! ### 3. Low-Rank `‖·‖'''` Quartic-Homogeneity Discrepancy Counterexample -/
 
-section QuarticNormErratum
+section QuarticNormDiscrepancy
 
 /-- The factor-space functional `‖(vec(A₁), vec(A₂), vec(A₃), vec(A₄))‖''' :=
-‖Γ_{(A + A*)/2}‖_n` introduced in the Appendix A.2 proof of Theorem 2
+‖Γ_{(A + A*)/2}‖_n` introduced in the Appendix A proof of Theorem 2
 (`draft_arXiv.tex:1281-1286`). -/
-@[expose] def normTriplePrime {d₁ d₂ n K : ℕ} (m₂Star : EuclideanSpace ℝ (Fin d₂))
+@[expose, nolint defsWithUnderscore]
+def normTriplePrime {d₁ d₂ n K : ℕ} (m₂Star : EuclideanSpace ℝ (Fin d₂))
     (S₂Star : Matrix (Fin d₂) (Fin d₂) ℝ) (X : Fin n → XiSpace d₁)
     (A₁ : Matrix (Fin d₁) (Fin K) ℝ) (A₂ : Matrix (Fin (d₁ + 1)) (Fin K) ℝ)
     (A₃ : Matrix (Fin d₂) (Fin K) ℝ) (A₄ : Matrix (Fin (d₂ + 1)) (Fin K) ℝ) : ℝ :=
@@ -925,7 +931,7 @@ private lemma normTriplePrime_smul_blocks {d₁ d₂ n K : ℕ} (m₂Star : Eucl
     simp [hgam]
   rw [hfun, hilbertEmpNorm_smul]
 
-/-- **Erratum counterexample for `‖·‖'''` (`draft_arXiv.tex:1273-1294`)**: at
+/-- **Counterexample for `‖·‖'''` (`draft_arXiv.tex:1273-1294`)**: at
 `d₁ = d₂ = K = n = 1`, `‖·‖'''` is quartically homogeneous (`‖2 • θ‖''' = 16 ≠ 2 = 2 * ‖θ‖'''`),
 violates the triangle inequality (`‖θ + θ‖''' = 16 > 2 = ‖θ‖''' + ‖θ‖'''`), has an unbounded
 unit ball (`‖(t • A₁, t⁻¹ • A₂, A₃, A₄)‖''' = 1` for every `t > 0`), and has a non-convex unit
@@ -1010,7 +1016,7 @@ theorem errata_thm2_quartic_norm_counterexample :
       have h := normTriplePrime_smul_blocks m₂Star S₂Star X (5 / 4) (5 / 4) 1 1 A₁ A₂ A₃ A₄
       rw [one_smul, one_smul, hnorm1] at h; rw [h]; norm_num
 
-end QuarticNormErratum
+end QuarticNormDiscrepancy
 
 end Papers.arxiv_2307_06137
 

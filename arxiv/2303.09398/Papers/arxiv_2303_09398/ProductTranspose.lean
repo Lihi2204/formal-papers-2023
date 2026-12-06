@@ -32,12 +32,13 @@ Yang-Baxter Equations* (`arXiv:2303.09398v1`), building on `YangBaxter.CycleMatr
 - **Column reachability and product indecomposability**: the column-traversal criterion for
   indecomposability (`CycleMatrix.isIndecomposable_iff_column_reachable`), factor indecomposability
   of an indecomposable product (`CycleMatrix.IsIndecomposable.of_product`), and the $3 \times 3$
-  cyclic-shift counterexample (`exampleThreeShift₁`, `exampleThreeShift₂`,
-  `orbit_product_exampleThreeShift_zero`, `isDecomposable_product_exampleThreeShift`,
-  `exampleThreeShift_counterexample`).
+  cyclic-shift counterexample (`exampleThreeShift₁`, `exampleThreeShift₁_def`, `exampleThreeShift₂`,
+  `exampleThreeShift₂_def`, `orbit_product_exampleThreeShift_zero`,
+  `isDecomposable_product_exampleThreeShift`, `exampleThreeShift_counterexample`).
 - **Transpose cycle matrices and infinite product towers**: the entrywise characterization
   `CycleMatrix.isTranspose_iff_bijective_col_and_right_cycle`, non-isomorphic non-square-free
-  $4 \times 4$ witnesses (`exampleFourTranspose₁`, `exampleFourTranspose₂`), product closure
+  $4 \times 4$ witnesses (`exampleFourTranspose₁`, `exampleFourTranspose₁_def`,
+  `exampleFourTranspose₂`, `exampleFourTranspose₂_def`), product closure
   (`CycleMatrix.IsTranspose.product`, `CycleMatrix.IsSquareFree.product`), column permutations
   and irretractability (`CycleMatrix.colPerm`,
   `CycleMatrix.IsTranspose.isIrretractable_and_bijective_col`), and the infinite
@@ -65,7 +66,8 @@ theorem prod_nondegenerateCycleSet {X Y : Type*} [CycleSet X] [CycleSet Y]
 /-- Row-major equivalence $\mathrm{Fin}\,m \times \mathrm{Fin}\,n \simeq \mathrm{Fin}\,(m \cdot n)$
 mapping $(i, j) \mapsto i \cdot n + j$ (corresponding in $1$-indexed coordinates on
 $U_m \times U_n \to U_{mn}$ to $\varphi(i, j) = (i - 1)n + j$). -/
-@[expose] def rowMajorProdEquiv (m n : ℕ) : Fin m × Fin n ≃ Fin (m * n) where
+@[expose, nolint defsWithUnderscore]
+def rowMajorProdEquiv (m n : ℕ) : Fin m × Fin n ≃ Fin (m * n) where
   toFun p :=
     ⟨p.1.val * n + p.2.val,
       calc
@@ -103,7 +105,8 @@ namespace CycleMatrix
 /-- Product cycle matrix `A.product B : CycleMatrix (m * n)` of `A : CycleMatrix m` and
 `B : CycleMatrix n`, transporting the direct product cycle set `A.toCycleSet × B.toCycleSet` along
 the row-major bijection `rowMajorProdEquiv m n`. -/
-@[expose] def product {m n : ℕ} (A : CycleMatrix m) (B : CycleMatrix n) : CycleMatrix (m * n) where
+@[expose, nolint defsWithUnderscore]
+def product {m n : ℕ} (A : CycleMatrix m) (B : CycleMatrix n) : CycleMatrix (m * n) where
   toMatrix := Matrix.of fun x y ↦
     rowMajorProdEquiv m n
       (A ((rowMajorProdEquiv m n).symm x).1 ((rowMajorProdEquiv m n).symm y).1,
@@ -159,10 +162,16 @@ theorem toCycleSet_product {m n : ℕ} (A : CycleMatrix m) (B : CycleMatrix n) :
       @CycleSet.mapEquiv (Fin m × Fin n) (Fin (m * n))
         (@CycleSet.instCycleSetProd (Fin m) (Fin n) A.toCycleSet B.toCycleSet)
         (rowMajorProdEquiv m n) :=
-  CycleSet.ext fun _ _ ↦ rfl
+  CycleSet.ext fun x y ↦ by
+    change (A.product B) x y =
+      rowMajorProdEquiv m n
+        (A ((rowMajorProdEquiv m n).symm x).1 ((rowMajorProdEquiv m n).symm y).1,
+         B ((rowMajorProdEquiv m n).symm x).2 ((rowMajorProdEquiv m n).symm y).2)
+    rfl
 
 /-- Canonical cycle set isomorphism between `(A.product B).toCycleSet` on `Fin (m * n)` and the
 direct product cycle set `A.toCycleSet × B.toCycleSet` on `Fin m × Fin n`. -/
+@[nolint defsWithUnderscore]
 noncomputable def productCycleSetEquiv {m n : ℕ} (A : CycleMatrix m) (B : CycleMatrix n) :
     @CycleSetEquiv (Fin (m * n)) (Fin m × Fin n)
       (A.product B).toCycleSet
@@ -199,7 +208,8 @@ end CycleMatrix
 /-- Standard multiplicative Kronecker product $A^{\mathbb{Z}} \otimes B^{\mathbb{Z}}$ of the
 $1$-indexed integer matrices of `A : CycleMatrix m` and `B : CycleMatrix n`, reindexed along
 `rowMajorProdEquiv m n`. -/
-@[expose] def kroneckerIntMatrix {m n : ℕ} (A : CycleMatrix m) (B : CycleMatrix n) :
+@[expose, nolint defsWithUnderscore]
+def kroneckerIntMatrix {m n : ℕ} (A : CycleMatrix m) (B : CycleMatrix n) :
     Matrix (Fin (m * n)) (Fin (m * n)) ℤ :=
   Matrix.reindex (rowMajorProdEquiv m n) (rowMajorProdEquiv m n)
     (Matrix.kroneckerMap (· * ·) A.intMatrix B.intMatrix)
@@ -320,7 +330,8 @@ end CycleMatrix
 
 /-- First $3 \times 3$ cyclic-shift cycle matrix with constant rows $[2, 3, 1]$ ($0$-indexed
 `![1, 2, 0]`). -/
-@[expose] def exampleThreeShift₁ : CycleMatrix 3 where
+@[expose, nolint defsWithUnderscore]
+def exampleThreeShift₁ : CycleMatrix 3 where
   toMatrix := Matrix.of ![![1, 2, 0], ![1, 2, 0], ![1, 2, 0]]
   isCycleMatrix' := by decide
 
@@ -329,7 +340,8 @@ lemma exampleThreeShift₁_def :
 
 /-- Second $3 \times 3$ cyclic-shift cycle matrix with constant rows $[3, 1, 2]$ ($0$-indexed
 `![2, 0, 1]`). -/
-@[expose] def exampleThreeShift₂ : CycleMatrix 3 where
+@[expose, nolint defsWithUnderscore]
+def exampleThreeShift₂ : CycleMatrix 3 where
   toMatrix := Matrix.of ![![2, 0, 1], ![2, 0, 1], ![2, 0, 1]]
   isCycleMatrix' := by decide
 
@@ -427,7 +439,8 @@ section TransposeCycleMatrices
 
 /-- First $4 \times 4$ transpose cycle matrix with $1$-indexed rows
 `[[1, 4, 3, 2], [2, 3, 4, 1], [4, 1, 2, 3], [3, 2, 1, 4]]`. -/
-@[expose] def exampleFourTranspose₁ : CycleMatrix 4 where
+@[expose, nolint defsWithUnderscore]
+def exampleFourTranspose₁ : CycleMatrix 4 where
   toMatrix := Matrix.of ![![0, 3, 2, 1], ![1, 2, 3, 0], ![3, 0, 1, 2], ![2, 1, 0, 3]]
   isCycleMatrix' := by decide
 
@@ -442,7 +455,8 @@ theorem exampleFourTranspose₁_intMatrix_eq :
 
 /-- Second $4 \times 4$ transpose cycle matrix with $1$-indexed rows
 `[[4, 2, 3, 1], [3, 1, 4, 2], [1, 3, 2, 4], [2, 4, 1, 3]]`. -/
-@[expose] def exampleFourTranspose₂ : CycleMatrix 4 where
+@[expose, nolint defsWithUnderscore]
+def exampleFourTranspose₂ : CycleMatrix 4 where
   toMatrix := Matrix.of ![![3, 1, 2, 0], ![2, 0, 3, 1], ![0, 2, 1, 3], ![1, 3, 0, 2]]
   isCycleMatrix' := by decide
 
@@ -531,6 +545,7 @@ theorem IsTranspose.bijective_col {n : ℕ} {M : CycleMatrix n} (hM : M.IsTransp
 
 /-- The $j$-th column of a transpose cycle matrix `M : CycleMatrix n` packaged as a permutation of
 `Fin n`. -/
+@[nolint defsWithUnderscore]
 noncomputable def colPerm {n : ℕ} (M : CycleMatrix n) (hM : M.IsTranspose) (j : Fin n) :
     Equiv.Perm (Fin n) :=
   Equiv.ofBijective (fun i ↦ M i j) (hM.bijective_col j)
@@ -552,7 +567,8 @@ end CycleMatrix
 
 /-- Explicit infinite tower of $4^{k+1} \times 4^{k+1}$ transpose cycle matrices defined inductively
 by iterated `CycleMatrix.product` powers of `exampleFourTranspose₁`. -/
-@[expose] def transposeTower : (k : ℕ) → CycleMatrix (4 ^ (k + 1))
+@[expose, nolint defsWithUnderscore]
+def transposeTower : (k : ℕ) → CycleMatrix (4 ^ (k + 1))
   | 0 => exampleFourTranspose₁
   | k + 1 => (transposeTower k).product exampleFourTranspose₁
 

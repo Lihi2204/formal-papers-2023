@@ -21,14 +21,14 @@ import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 # Discrete-Time Leaky Integrate-and-Fire Neuron Models
 
 Formalizes the discrete-time leaky integrate-and-fire (LIF) model from Section 2
-(, , `AlexSNN.tex:291-321`) of Moser & Lunglmayr
+(Algorithm 1, Eq. (8), `AlexSNN.tex:291-321`) of Moser & Lunglmayr
 (`arXiv:2305.05772v1`), contrasting the literal Step 1–3 recurrence of Algorithm 1 with the
 post-reset exponential decay recurrence.
 
 ## Main declarations
 
 * `Papers.arxiv_2305_05772.discreteLifPaperDischarge`: literal threshold-gated discharge rule of
-  Eq. `(\ref{eq:DisReset})` (`AlexSNN.tex:309-318`).
+  Algorithm 1, Eq. (8) (`AlexSNN.tex:308-318`).
 * `Papers.arxiv_2305_05772.discreteLifPaperStep`, `Papers.arxiv_2305_05772.discreteLifPaper`:
   literal Step 0–3 recurrence `u_{n+1} = β * u_n + a n - b_n` of Algorithm 1.
 * `Papers.arxiv_2305_05772.discreteLifPaper_quantization_counterexample`: exact witness
@@ -37,24 +37,27 @@ post-reset exponential decay recurrence.
   `‖b - a‖_{A, 9/10} > 1` and the 1-step-shifted discrepancy `‖b_shifted - a‖_{A, 9/10} > 1`.
 * `Papers.arxiv_2305_05772.discreteLifStep`, `Papers.arxiv_2305_05772.discreteLif`,
   `Papers.arxiv_2305_05772.discreteLif_resetToMod_quantization`,
-  `Papers.arxiv_2305_05772.discreteLif_nonvacuity_witness`: repaired discrete-time LIF
-  recurrence `u_{n+1} = β * (u_n - b_n) + a (n + 1)`, its strict quantization bound `< ϑ`, and a
-  multi-step non-vacuity witness.
+  `Papers.arxiv_2305_05772.discreteLif_nonvacuity_witness`,
+  `Papers.arxiv_2305_05772.discreteLif_resetBySubtraction_delayed_witness`: repaired discrete-time
+  LIF recurrence `u_{n+1} = β * Δ_n + a (n + 1)` across all three reset modes (preserving delayed
+  discharges outside `a.support` under `resetBySubtraction`), its strict quantization bound `< ϑ`,
+  and concrete multi-step witnesses.
 
 ## Source correspondence
 
-* `AlexSNN.tex` (, ,
-  lines 291–321; Section 3.2, line 470): `discreteLifPaperDischarge`, `discreteLifPaperStep`,
-  `discreteLifPaper`, `discreteLifPaper_quantization_counterexample`, `discreteLifStep`,
-  `discreteLif`, `discreteLif_resetToMod_quantization`, `discreteLif_nonvacuity_witness`.
+* `AlexSNN.tex` (Section 2, Algorithm 1, Eq. (8), lines 291–321; Section 3.2, line 470):
+  `discreteLifPaperDischarge`, `discreteLifPaperStep`, `discreteLifPaper`,
+  `discreteLifPaper_quantization_counterexample`, `discreteLifStep`, `discreteLif`,
+  `discreteLif_resetToMod_quantization`, `discreteLif_nonvacuity_witness`,
+  `discreteLif_resetBySubtraction_delayed_witness`.
 
 ## Formalization notes
 
-* In  (`AlexSNN.tex:291-321`), Step 1 updates
-  `u_{n+1} := β u_n + a_n - b_n` (subtracting `b_n` after decaying `u_n` by `β`), which violates
-  the quantization bound of  claimed at line 470 even under 1-step
-  output alignment (`discreteLifPaper_quantization_counterexample`). Under the post-reset decay
-  recurrence `u_{n+1} := β (u_n - b_n) + a_{n+1}` (`discreteLif`),
+* In Algorithm 1 (`AlexSNN.tex:291-321`), Step 1 updates `u_{n+1} := β u_n + a_n - b_n`
+  (subtracting `b_n` after decaying `u_n` by `β`), which violates the quantization bound of
+  Theorem 5 claimed at line 470 even under 1-step output alignment
+  (`discreteLifPaper_quantization_counterexample`). Under the post-reset decay recurrence
+  `u_{n+1} := β (u_n - b_n) + a_{n+1}` (`discreteLif`),
   `alexiewiczSeqNorm β (discreteLif .resetToMod ϑ β a - a) < ϑ` holds for all `ϑ > 0`, `β ∈ [0, 1]`,
   and finitely supported `a` (`discreteLif_resetToMod_quantization`).
 -/
@@ -83,10 +86,10 @@ private lemma dampedSeqPartialSum_zero_index (β : ℝ) (u : ℕ →₀ ℝ) :
 
 /-! ### Literal Algorithm 1 Discrete-Time LIF -/
 
-/-- Literal discharge rule from Step 2–3 and Eq. `(\ref{eq:DisReset})` of Algorithm 1
-(, `AlexSNN.tex:302-318`): returns `0` when `|u| < ϑ`, and otherwise
-`u` (`resetToZero`), `sgn(u) ϑ` (`resetBySubtraction`), or `truncZero (u / ϑ) * ϑ`
-(`resetToMod`). -/
+/-- Literal discharge rule from Step 2–3 and Eq. (8) of Algorithm 1 (`AlexSNN.tex:302-318`):
+returns `0` when `|u| < ϑ`, and otherwise `u` (`resetToZero`), `sgn(u) ϑ` (`resetBySubtraction`), or
+`truncZero (u / ϑ) * ϑ` (`resetToMod`). -/
+@[nolint defsWithUnderscore]
 noncomputable def discreteLifPaperDischarge (mode : ResetMode) (ϑ u : ℝ) : ℝ :=
   if |u| < ϑ then 0
   else
@@ -120,9 +123,10 @@ theorem discreteLifPaperDischarge_resetToMod_eq {ϑ : ℝ} (hϑ : 0 < ϑ) (u : �
     simp [htr]
   · rfl
 
-/-- Literal Step 0–3 state recurrence from Algorithm 1 (,
-`AlexSNN.tex:291-321`): `u_0 = 0`, `b_0 = 0`, `u_{n+1} = β * u_n + a n - b_n`, and
+/-- Literal Step 0–3 state recurrence from Algorithm 1 (`AlexSNN.tex:291-321`): `u_0 = 0`,
+`b_0 = 0`, `u_{n+1} = β * u_n + a n - b_n`, and
 `b_{n+1} = discreteLifPaperDischarge mode ϑ u_{n+1}`, returning `(u_n, b_n)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def discreteLifPaperStep (mode : ResetMode) (ϑ β : ℝ) (a : ℕ →₀ ℝ) : ℕ → ℝ × ℝ
   | 0 => (0, 0)
   | n + 1 =>
@@ -144,6 +148,7 @@ theorem discreteLifPaperStep_succ (mode : ResetMode) (ϑ β : ℝ) (a : ℕ →�
   rfl
 
 /-- Output spike sequence `(b_n)_{n ∈ ℕ}` of the literal Algorithm 1 recurrence. -/
+@[nolint defsWithUnderscore]
 noncomputable def discreteLifPaper (mode : ResetMode) (ϑ β : ℝ) (a : ℕ →₀ ℝ) (n : ℕ) : ℝ :=
   (discreteLifPaperStep mode ϑ β a n).2
 
@@ -262,6 +267,7 @@ theorem discreteLifPaper_quantization_counterexample :
 
 /-- Repaired discrete-time LIF state recurrence with post-reset exponential decay:
 `u_0 = a 0`, `(b_n, Δ_n) = fireSpike mode ϑ u_n`, and `u_{n+1} = β * Δ_n + a (n + 1)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def discreteLifStep (mode : ResetMode) (ϑ β : ℝ) (a : ℕ →₀ ℝ) : ℕ → ℝ × ℝ
   | 0 => fireSpike mode ϑ (a 0)
   | n + 1 => fireSpike mode ϑ (β * (discreteLifStep mode ϑ β a n).2 + a (n + 1))
@@ -277,41 +283,270 @@ theorem discreteLifStep_succ (mode : ResetMode) (ϑ β : ℝ) (a : ℕ →₀ �
       fireSpike mode ϑ (β * (discreteLifStep mode ϑ β a n).2 + a (n + 1)) := by
   rfl
 
-/-- Discrete-time LIF operator `ℕ →₀ ℝ → ℕ →₀ ℝ` with post-reset exponential decay. -/
+private lemma abs_fireSpike_resetToZero_snd_lt {ϑ : ℝ} (hϑ : 0 < ϑ) (u : ℝ) :
+    |(fireSpike .resetToZero ϑ u).2| < ϑ := by
+  by_cases hlt : |u| < ϑ
+  · rw [fireSpike_def, ite_eq_left hlt]
+    exact hlt
+  · rw [fireSpike_def, ite_eq_right hlt]
+    dsimp only
+    simpa using hϑ
+
+private lemma abs_fireSpike_resetBySubtraction_snd_of_ge {ϑ u : ℝ} (hu : ¬|u| < ϑ) :
+    |(fireSpike .resetBySubtraction ϑ u).2| = |u| - ϑ := by
+  rw [fireSpike_def, ite_eq_right hu]
+  dsimp only
+  have hle : ϑ ≤ |u| := le_of_not_gt hu
+  split_ifs with h0
+  · rw [abs_of_nonneg h0] at hle ⊢
+    exact abs_of_nonneg (sub_nonneg.mpr hle)
+  · have hneg : u < 0 := lt_of_not_ge h0
+    rw [abs_of_neg hneg] at hle ⊢
+    rw [sub_neg_eq_add, abs_of_nonpos (by linarith)]
+    ring
+
+/-- For every reset mode, `0 < ϑ`, and `0 ≤ β ≤ 1`, the repaired discrete-time LIF recurrence
+`discreteLifStep mode ϑ β a` emits only finitely many nonzero spikes. -/
+theorem discreteLifStep_finite_support (mode : ResetMode) {ϑ β : ℝ} (hϑ : 0 < ϑ)
+    (hβ0 : 0 ≤ β) (hβ1 : β ≤ 1) (a : ℕ →₀ ℝ) :
+    (Function.support fun n ↦ (discreteLifStep mode ϑ β a n).1).Finite := by
+  let N : ℕ := if h : a.support.Nonempty then a.support.max' h + 1 else 0
+  have ha_van : ∀ n, N ≤ n → a n = 0 := by
+    intro n hn
+    by_contra hne
+    have hmem : n ∈ a.support := Finsupp.mem_support_iff.mpr hne
+    have hne_supp : a.support.Nonempty := ⟨n, hmem⟩
+    have hmax : n ≤ a.support.max' hne_supp := Finset.le_max' a.support n hmem
+    have hN : N = a.support.max' hne_supp + 1 := dite_eq_left hne_supp
+    omega
+  cases mode with
+  | resetToZero =>
+    have hres_lt : ∀ n, |(discreteLifStep .resetToZero ϑ β a n).2| < ϑ := by
+      intro n
+      cases n <;> exact abs_fireSpike_resetToZero_snd_lt hϑ _
+    refine (Finset.range N).finite_toSet.subset ?_
+    intro n hn
+    rw [Function.mem_support] at hn
+    rw [Finset.mem_coe, Finset.mem_range]
+    by_contra hge
+    have hNn : N ≤ n := Nat.le_of_not_lt hge
+    cases n with
+    | zero =>
+      have ha0 : a 0 = 0 := ha_van 0 hNn
+      rw [discreteLifStep_zero, ha0, fireSpike_zero_potential _ hϑ] at hn
+      exact hn rfl
+    | succ k =>
+      have hak : a (k + 1) = 0 := ha_van (k + 1) hNn
+      have hmul_lt : |β * (discreteLifStep .resetToZero ϑ β a k).2 + a (k + 1)| < ϑ := by
+        rw [hak, add_zero, abs_mul, abs_of_nonneg hβ0]
+        calc
+          β * |(discreteLifStep .resetToZero ϑ β a k).2|
+            ≤ 1 * |(discreteLifStep .resetToZero ϑ β a k).2| :=
+              mul_le_mul_of_nonneg_right hβ1 (abs_nonneg _)
+          _ = |(discreteLifStep .resetToZero ϑ β a k).2| := one_mul _
+          _ < ϑ := hres_lt k
+      rw [discreteLifStep_succ, fireSpike_def, ite_eq_left hmul_lt] at hn
+      exact hn rfl
+  | resetToMod =>
+    have hres_lt : ∀ n, |(discreteLifStep .resetToMod ϑ β a n).2| < ϑ := by
+      intro n
+      cases n <;> exact abs_fireSpike_resetToMod_snd_lt hϑ _
+    refine (Finset.range N).finite_toSet.subset ?_
+    intro n hn
+    rw [Function.mem_support] at hn
+    rw [Finset.mem_coe, Finset.mem_range]
+    by_contra hge
+    have hNn : N ≤ n := Nat.le_of_not_lt hge
+    cases n with
+    | zero =>
+      have ha0 : a 0 = 0 := ha_van 0 hNn
+      rw [discreteLifStep_zero, ha0, fireSpike_zero_potential _ hϑ] at hn
+      exact hn rfl
+    | succ k =>
+      have hak : a (k + 1) = 0 := ha_van (k + 1) hNn
+      have hmul_lt : |β * (discreteLifStep .resetToMod ϑ β a k).2 + a (k + 1)| < ϑ := by
+        rw [hak, add_zero, abs_mul, abs_of_nonneg hβ0]
+        calc
+          β * |(discreteLifStep .resetToMod ϑ β a k).2|
+            ≤ 1 * |(discreteLifStep .resetToMod ϑ β a k).2| :=
+              mul_le_mul_of_nonneg_right hβ1 (abs_nonneg _)
+          _ = |(discreteLifStep .resetToMod ϑ β a k).2| := one_mul _
+          _ < ϑ := hres_lt k
+      rw [discreteLifStep_succ, fireSpike_def, ite_eq_left hmul_lt] at hn
+      exact hn rfl
+  | resetBySubtraction =>
+    let r : ℕ → ℝ := fun k ↦ |(discreteLifStep .resetBySubtraction ϑ β a (N + k)).2|
+    have hr_bound : ∀ k : ℕ, r k < ϑ ∨ r k ≤ r 0 - (k : ℝ) * ϑ := by
+      intro k
+      induction k with
+      | zero =>
+        refine Or.inr ?_
+        simp
+      | succ k ih =>
+        have ha_succ : a (N + k + 1) = 0 := ha_van (N + k + 1) (by omega)
+        let u : ℝ := β * (discreteLifStep .resetBySubtraction ϑ β a (N + k)).2 + a (N + k + 1)
+        have hu_le : |u| ≤ r k := by
+          dsimp only [u, r]
+          rw [ha_succ, add_zero, abs_mul, abs_of_nonneg hβ0]
+          calc
+            β * |(discreteLifStep .resetBySubtraction ϑ β a (N + k)).2|
+              ≤ 1 * |(discreteLifStep .resetBySubtraction ϑ β a (N + k)).2| :=
+                mul_le_mul_of_nonneg_right hβ1 (abs_nonneg _)
+            _ = |(discreteLifStep .resetBySubtraction ϑ β a (N + k)).2| := one_mul _
+        by_cases hlt : |u| < ϑ
+        · left
+          dsimp only [r]
+          rw [show N + (k + 1) = (N + k) + 1 by omega, discreteLifStep_succ]
+          change |(fireSpike .resetBySubtraction ϑ u).2| < ϑ
+          rw [fireSpike_def, ite_eq_left hlt]
+          exact hlt
+        · right
+          have hrk_ge : ϑ ≤ r k := (le_of_not_gt hlt).trans hu_le
+          rcases ih with hlt_k | hle_k
+          · exact False.elim (not_lt_of_ge hrk_ge hlt_k)
+          · have hr_succ : r (k + 1) = |u| - ϑ := by
+              dsimp only [r]
+              rw [show N + (k + 1) = (N + k) + 1 by omega, discreteLifStep_succ]
+              exact abs_fireSpike_resetBySubtraction_snd_of_ge hlt
+            rw [hr_succ, Nat.cast_succ]
+            linarith
+    obtain ⟨M, hM⟩ := exists_nat_gt (r 0 / ϑ)
+    have hM_lt : r 0 - (M : ℝ) * ϑ < 0 := by
+      have hM' : r 0 < (M : ℝ) * ϑ := (div_lt_iff₀ hϑ).mp hM
+      linarith
+    have hrM_lt : r M < ϑ := by
+      rcases hr_bound M with hlt | hle
+      · exact hlt
+      · have hrM_nonneg : 0 ≤ r M := abs_nonneg _
+        linarith
+    have htail_zero : ∀ j : ℕ,
+        r (M + j) < ϑ ∧ (discreteLifStep .resetBySubtraction ϑ β a (N + M + j + 1)).1 = 0 := by
+      intro j
+      induction j with
+      | zero =>
+        have ha_succ : a (N + M + 0 + 1) = 0 := ha_van (N + M + 0 + 1) (by omega)
+        have hu_lt : |β * (discreteLifStep .resetBySubtraction ϑ β a (N + M)).2 +
+            a (N + M + 0 + 1)| < ϑ := by
+          rw [ha_succ, add_zero, abs_mul, abs_of_nonneg hβ0]
+          have h1 : β * |(discreteLifStep .resetBySubtraction ϑ β a (N + M)).2| ≤
+              1 * |(discreteLifStep .resetBySubtraction ϑ β a (N + M)).2| :=
+            mul_le_mul_of_nonneg_right hβ1 (abs_nonneg _)
+          rw [one_mul] at h1
+          exact h1.trans_lt (by simpa [r] using hrM_lt)
+        refine ⟨by simpa using hrM_lt, ?_⟩
+        rw [show N + M + 0 + 1 = (N + M) + 1 by omega, discreteLifStep_succ,
+          fireSpike_def, ite_eq_left hu_lt]
+      | succ j ih =>
+        have ha_j1 : a (N + M + j + 1) = 0 := ha_van (N + M + j + 1) (by omega)
+        have hu1_lt : |β * (discreteLifStep .resetBySubtraction ϑ β a (N + M + j)).2 +
+            a (N + M + j + 1)| < ϑ := by
+          rw [ha_j1, add_zero, abs_mul, abs_of_nonneg hβ0]
+          have h1 : β * |(discreteLifStep .resetBySubtraction ϑ β a (N + M + j)).2| ≤
+              1 * |(discreteLifStep .resetBySubtraction ϑ β a (N + M + j)).2| :=
+            mul_le_mul_of_nonneg_right hβ1 (abs_nonneg _)
+          rw [one_mul] at h1
+          exact h1.trans_lt (by
+            have h := ih.1; dsimp only [r] at h; rwa [← Nat.add_assoc] at h)
+        have hr_next : r (M + (j + 1)) < ϑ := by
+          dsimp only [r]
+          rw [show N + (M + (j + 1)) = (N + M + j) + 1 by omega, discreteLifStep_succ,
+            fireSpike_def, ite_eq_left hu1_lt]
+          exact hu1_lt
+        have ha_j2 : a (N + M + (j + 1) + 1) = 0 := ha_van (N + M + (j + 1) + 1) (by omega)
+        have hu2_lt : |β * (discreteLifStep .resetBySubtraction ϑ β a (N + M + (j + 1))).2 +
+            a (N + M + (j + 1) + 1)| < ϑ := by
+          rw [ha_j2, add_zero, abs_mul, abs_of_nonneg hβ0]
+          have h1 : β * |(discreteLifStep .resetBySubtraction ϑ β a (N + M + (j + 1))).2| ≤
+              1 * |(discreteLifStep .resetBySubtraction ϑ β a (N + M + (j + 1))).2| :=
+            mul_le_mul_of_nonneg_right hβ1 (abs_nonneg _)
+          rw [one_mul] at h1
+          exact h1.trans_lt (by
+            have h := hr_next; dsimp only [r] at h; rwa [← Nat.add_assoc] at h)
+        refine ⟨hr_next, ?_⟩
+        rw [show N + M + (j + 1) + 1 = (N + M + (j + 1)) + 1 by omega, discreteLifStep_succ,
+          fireSpike_def, ite_eq_left hu2_lt]
+    refine (Finset.range (N + M + 1)).finite_toSet.subset ?_
+    intro n hn
+    rw [Function.mem_support] at hn
+    rw [Finset.mem_coe, Finset.mem_range]
+    by_contra hge
+    have hge' : N + M + 1 ≤ n := Nat.le_of_not_lt hge
+    obtain ⟨j, rfl⟩ : ∃ j, n = N + M + j + 1 := ⟨n - (N + M + 1), by omega⟩
+    exact hn (htail_zero j).2
+
+/-- Discrete-time LIF operator `(ℕ →₀ ℝ) → (ℕ →₀ ℝ)` with post-reset exponential decay. -/
+@[nolint defsWithUnderscore]
 noncomputable def discreteLif (mode : ResetMode) (ϑ β : ℝ) (a : ℕ →₀ ℝ) : ℕ →₀ ℝ :=
-  ∑ n ∈ a.support, Finsupp.single n ((discreteLifStep mode ϑ β a n).1)
+  let _ := Classical.propDecidable
+    (Function.support fun n ↦ (discreteLifStep mode ϑ β a n).1).Finite
+  if hfin : (Function.support fun n ↦ (discreteLifStep mode ϑ β a n).1).Finite then
+    Finsupp.ofSupportFinite (fun n ↦ (discreteLifStep mode ϑ β a n).1) hfin
+  else 0
 
 theorem discreteLif_def (mode : ResetMode) (ϑ β : ℝ) (a : ℕ →₀ ℝ) :
     discreteLif mode ϑ β a =
-      ∑ n ∈ a.support, Finsupp.single n ((discreteLifStep mode ϑ β a n).1) := by
+      @dite (ℕ →₀ ℝ)
+        (Function.support fun n ↦ (discreteLifStep mode ϑ β a n).1).Finite
+        (Classical.propDecidable _)
+        (fun hfin ↦ Finsupp.ofSupportFinite (fun n ↦ (discreteLifStep mode ϑ β a n).1) hfin)
+        (fun _ ↦ 0) := by
   rfl
 
-/-- Output spikes of `discreteLif mode ϑ β a` occur only at support indices of `a`. -/
-theorem discreteLif_support_subset (mode : ResetMode) (ϑ β : ℝ) (a : ℕ →₀ ℝ) :
-    (discreteLif mode ϑ β a).support ⊆ a.support := by
-  intro n hn
-  rw [discreteLif_def, Finsupp.mem_support_iff, finsupp_finset_sum_apply] at hn
-  obtain ⟨k, hk, hkn⟩ := Finset.exists_ne_zero_of_sum_ne_zero hn
-  by_cases h : k = n
-  · exact h ▸ hk
-  · exact False.elim (hkn (Finsupp.single_eq_of_ne fun heq ↦ h heq.symm))
-
-/-- Evaluation of `discreteLif mode ϑ β a` at a support index `n ∈ a.support`. -/
+/-- Exact pointwise evaluation of `discreteLif mode ϑ β a` at every step `n : ℕ` for all reset
+modes when `0 < ϑ` and `0 ≤ β ≤ 1`. -/
 @[simp]
-theorem discreteLif_apply_of_mem_support (mode : ResetMode) (ϑ β : ℝ) (a : ℕ →₀ ℝ)
-    {n : ℕ} (hn : n ∈ a.support) :
+theorem discreteLif_apply (mode : ResetMode) {ϑ β : ℝ} (hϑ : 0 < ϑ) (hβ0 : 0 ≤ β)
+    (hβ1 : β ≤ 1) (a : ℕ →₀ ℝ) (n : ℕ) :
     discreteLif mode ϑ β a n = (discreteLifStep mode ϑ β a n).1 := by
-  rw [discreteLif_def, finsupp_finset_sum_apply]
-  refine (Finset.sum_eq_single n ?_ ?_).trans (Finsupp.single_eq_same)
-  · intro k _ hkn
-    exact Finsupp.single_eq_of_ne hkn.symm
-  · intro h
-    exact absurd hn h
+  rw [discreteLif_def, dite_eq_left (discreteLifStep_finite_support mode hϑ hβ0 hβ1 a)]
+  rfl
 
-/-- Evaluation of `discreteLif mode ϑ β a` at an index outside `a.support`. -/
-theorem discreteLif_apply_of_notMem_support (mode : ResetMode) (ϑ β : ℝ) (a : ℕ →₀ ℝ)
-    {n : ℕ} (hn : n ∉ a.support) : discreteLif mode ϑ β a n = 0 :=
-  Finsupp.notMem_support_iff.mp fun hm ↦ hn (discreteLif_support_subset mode ϑ β a hm)
+/-- Output spikes of `discreteLif mode ϑ β a` under `resetToMod` or `resetToZero` (`0 < ϑ`,
+`0 ≤ β ≤ 1`) occur only at support indices of `a`. -/
+theorem discreteLif_support_subset {mode : ResetMode}
+    (hmode : mode = .resetToMod ∨ mode = .resetToZero) {ϑ β : ℝ} (hϑ : 0 < ϑ)
+    (hβ0 : 0 ≤ β) (hβ1 : β ≤ 1) (a : ℕ →₀ ℝ) :
+    (discreteLif mode ϑ β a).support ⊆ a.support := by
+  have hres_lt : ∀ m, |(discreteLifStep mode ϑ β a m).2| < ϑ := by
+    intro m
+    rcases hmode with rfl | rfl
+    · cases m <;> exact abs_fireSpike_resetToMod_snd_lt hϑ _
+    · cases m <;> exact abs_fireSpike_resetToZero_snd_lt hϑ _
+  intro n hn
+  rw [Finsupp.mem_support_iff, discreteLif_apply mode hϑ hβ0 hβ1] at hn
+  by_contra hnot
+  have han : a n = 0 := Finsupp.notMem_support_iff.mp hnot
+  cases n with
+  | zero =>
+    rw [discreteLifStep_zero, han, fireSpike_zero_potential _ hϑ] at hn
+    exact hn rfl
+  | succ k =>
+    have hmul_lt : |β * (discreteLifStep mode ϑ β a k).2 + a (k + 1)| < ϑ := by
+      rw [han, add_zero, abs_mul, abs_of_nonneg hβ0]
+      calc
+        β * |(discreteLifStep mode ϑ β a k).2|
+          ≤ 1 * |(discreteLifStep mode ϑ β a k).2| :=
+            mul_le_mul_of_nonneg_right hβ1 (abs_nonneg _)
+        _ = |(discreteLifStep mode ϑ β a k).2| := one_mul _
+        _ < ϑ := hres_lt k
+    rw [discreteLifStep_succ, fireSpike_def, ite_eq_left hmul_lt] at hn
+    exact hn rfl
+
+/-- Evaluation of `discreteLif mode ϑ β a` at a support index `n ∈ a.support` (`0 < ϑ`,
+`0 ≤ β ≤ 1`). -/
+theorem discreteLif_apply_of_mem_support (mode : ResetMode) {ϑ β : ℝ} (hϑ : 0 < ϑ)
+    (hβ0 : 0 ≤ β) (hβ1 : β ≤ 1) (a : ℕ →₀ ℝ) {n : ℕ} (_hn : n ∈ a.support) :
+    discreteLif mode ϑ β a n = (discreteLifStep mode ϑ β a n).1 :=
+  discreteLif_apply mode hϑ hβ0 hβ1 a n
+
+/-- Evaluation of `discreteLif mode ϑ β a` at an index outside `a.support` under `resetToMod` or
+`resetToZero` (`0 < ϑ`, `0 ≤ β ≤ 1`). -/
+theorem discreteLif_apply_of_notMem_support {mode : ResetMode}
+    (hmode : mode = .resetToMod ∨ mode = .resetToZero) {ϑ β : ℝ} (hϑ : 0 < ϑ)
+    (hβ0 : 0 ≤ β) (hβ1 : β ≤ 1) (a : ℕ →₀ ℝ) {n : ℕ} (hn : n ∉ a.support) :
+    discreteLif mode ϑ β a n = 0 :=
+  Finsupp.notMem_support_iff.mp fun hm ↦
+    hn (discreteLif_support_subset hmode hϑ hβ0 hβ1 a hm)
 
 /-- Under `resetToMod` with `0 < ϑ` and `0 ≤ β ≤ 1`, the repaired discrete-time LIF operator
 satisfies the strict quantization bound `‖discreteLif .resetToMod ϑ β a - a‖_{A, β} < ϑ`. -/
@@ -324,41 +559,14 @@ theorem discreteLif_resetToMod_quantization {ϑ β : ℝ} (hϑ : 0 < ϑ) (hβ0 :
     intro n
     induction n with
     | zero =>
-      rw [dampedSeqPartialSum_zero_index, Finsupp.sub_apply]
-      by_cases h0 : 0 ∈ a.support
-      · rw [discreteLif_apply_of_mem_support _ _ _ _ h0, discreteLifStep_zero,
-          fireSpike_resetToMod_eq hϑ]
-      · have ha0 : a 0 = 0 := Finsupp.notMem_support_iff.mp h0
-        rw [discreteLif_apply_of_notMem_support _ _ _ _ h0, discreteLifStep_zero, ha0, sub_zero,
-          fireSpike_zero_potential _ hϑ]
+      rw [dampedSeqPartialSum_zero_index, Finsupp.sub_apply,
+        discreteLif_apply .resetToMod hϑ hβ0 hβ1, discreteLifStep_zero,
+        fireSpike_resetToMod_eq hϑ]
     | succ n ih =>
-      rw [dampedSeqPartialSum_step, ih, Finsupp.sub_apply]
-      by_cases hn : n + 1 ∈ a.support
-      · rw [discreteLif_apply_of_mem_support _ _ _ _ hn, discreteLifStep_succ,
-          fireSpike_resetToMod_eq hϑ]
-        ring
-      · have han : a (n + 1) = 0 := Finsupp.notMem_support_iff.mp hn
-        rw [discreteLif_apply_of_notMem_support _ _ _ _ hn, discreteLifStep_succ, han, sub_zero,
-          fireSpike_resetToMod_eq hϑ]
-        have hres_lt : |(discreteLifStep .resetToMod ϑ β a n).2| < ϑ := by
-          cases n <;> exact abs_fireSpike_resetToMod_snd_lt hϑ _
-        have hmul_lt : |β * (discreteLifStep .resetToMod ϑ β a n).2 + 0| < ϑ := by
-          rw [add_zero, abs_mul, abs_of_nonneg hβ0]
-          calc
-            β * |(discreteLifStep .resetToMod ϑ β a n).2|
-              ≤ 1 * |(discreteLifStep .resetToMod ϑ β a n).2| :=
-                mul_le_mul_of_nonneg_right hβ1 (abs_nonneg _)
-            _ = |(discreteLifStep .resetToMod ϑ β a n).2| := one_mul _
-            _ < ϑ := hres_lt
-        have htr : Real.truncZero ((β * (discreteLifStep .resetToMod ϑ β a n).2 + 0) / ϑ) = 0 := by
-          rw [Real.truncZero_eq_sign_mul_floor_abs]
-          have hfl0 : ⌊|(β * (discreteLifStep .resetToMod ϑ β a n).2 + 0) / ϑ|⌋ = 0 :=
-            Int.floor_eq_zero_iff.mpr ⟨abs_nonneg _, by
-              rwa [abs_div, abs_of_pos hϑ, div_lt_one hϑ]⟩
-          rw [hfl0]
-          simp
-        rw [htr]
-        ring
+      rw [dampedSeqPartialSum_step, ih, Finsupp.sub_apply,
+        discreteLif_apply .resetToMod hϑ hβ0 hβ1, discreteLifStep_succ,
+        fireSpike_resetToMod_eq hϑ]
+      ring
   rw [← alexiewiczSeqNorm_neg, neg_sub]
   refine (alexiewiczSeqNorm_lt_iff hβ0 hβ1).mpr fun n ↦ ?_
   rw [hstep_eq n]
@@ -378,13 +586,6 @@ theorem discreteLif_nonvacuity_witness :
   intro a b
   have ha0 : a 0 = 5 / 2 := by simp [a]
   have ha1 : a 1 = 1 := by simp [a]
-  have hsupp : a.support = {0, 1} := by
-    ext n
-    simp only [Finsupp.mem_support_iff, Finset.mem_insert, Finset.mem_singleton]
-    rcases n with _ | _ | n
-    · simp [ha0]
-    · simp [ha1]
-    · simp [a]
   have hstep0 : discreteLifStep .resetToMod 1 (1 / 2) a 0 = (2, 1 / 2) := by
     rw [discreteLifStep_zero, ha0, fireSpike_resetToMod_eq zero_lt_one]
     have htr : Real.truncZero ((5 / 2 : ℝ) / 1) = 2 := by
@@ -399,7 +600,16 @@ theorem discreteLif_nonvacuity_witness :
       exact Int.floor_eq_iff.mpr ⟨by norm_num, by norm_num⟩
     rw [htr]; ext <;> norm_num
   have hlif : discreteLif .resetToMod 1 (1 / 2) a = b := by
-    rw [discreteLif_def, hsupp, Finset.sum_pair (by decide : (0 : ℕ) ≠ 1), hstep0, hstep1]
+    ext n
+    rcases n with _ | _ | n
+    · rw [discreteLif_apply .resetToMod zero_lt_one (by norm_num) (by norm_num), hstep0]
+      simp [b]
+    · rw [discreteLif_apply .resetToMod zero_lt_one (by norm_num) (by norm_num), hstep1]
+      simp [b]
+    · have hnot : n + 2 ∉ a.support := by simp [a]
+      rw [discreteLif_apply_of_notMem_support (Or.inl rfl) zero_lt_one (by norm_num)
+        (by norm_num) a hnot]
+      simp [b]
   have hsub : b - a = Finsupp.single 0 (-(1 / 2) : ℝ) := by
     ext n
     rcases n with _ | _ | n
@@ -409,5 +619,56 @@ theorem discreteLif_nonvacuity_witness :
   have hnorm : alexiewiczSeqNorm (1 / 2) (discreteLif .resetToMod 1 (1 / 2) a - a) = 1 / 2 := by
     rw [hlif, hsub, alexiewiczSeqNorm_single]; norm_num
   exact ⟨hlif, by rw [hstep1], hnorm, by rw [hnorm]; norm_num⟩
+
+/-- Delayed-discharge witness for `discreteLif` under `resetBySubtraction`: for `ϑ = 1`, `β = 1`,
+and `a = 3 δ_0`, `discreteLif .resetBySubtraction 1 1 a = δ_0 + δ_1 + δ_2`, capturing the delayed
+unit discharges at indices `1, 2 ∉ a.support`. -/
+theorem discreteLif_resetBySubtraction_delayed_witness :
+    let a : ℕ →₀ ℝ := Finsupp.single 0 (3 : ℝ)
+    let b : ℕ →₀ ℝ := Finsupp.single 0 1 + Finsupp.single 1 1 + Finsupp.single 2 1
+    discreteLif .resetBySubtraction 1 1 a = b := by
+  intro a b
+  have h0 : discreteLifStep .resetBySubtraction 1 1 a 0 = (1, 2) := by
+    rw [discreteLifStep_zero, fireSpike_def]
+    have ha0 : a 0 = 3 := by simp [a]
+    rw [ha0, ite_eq_right (by norm_num)]
+    dsimp only
+    rw [ite_eq_left (by norm_num)]
+    norm_num
+  have h1 : discreteLifStep .resetBySubtraction 1 1 a 1 = (1, 1) := by
+    rw [discreteLifStep_succ, h0, fireSpike_def]
+    have ha1 : a 1 = 0 := Finsupp.single_eq_of_ne (by decide : (1 : ℕ) ≠ 0)
+    rw [ha1, ite_eq_right (by norm_num)]
+    dsimp only
+    rw [ite_eq_left (by norm_num)]
+    norm_num
+  have h2 : discreteLifStep .resetBySubtraction 1 1 a 2 = (1, 0) := by
+    rw [discreteLifStep_succ, h1, fireSpike_def]
+    have ha2 : a 2 = 0 := Finsupp.single_eq_of_ne (by decide : (2 : ℕ) ≠ 0)
+    rw [ha2, ite_eq_right (by norm_num)]
+    dsimp only
+    rw [ite_eq_left (by norm_num)]
+    norm_num
+  have htail : ∀ k : ℕ, discreteLifStep .resetBySubtraction 1 1 a (k + 3) = (0, 0) := by
+    intro k
+    induction k with
+    | zero =>
+      rw [zero_add, discreteLifStep_succ, h2]
+      have ha3 : a 3 = 0 := Finsupp.single_eq_of_ne (by decide : (3 : ℕ) ≠ 0)
+      rw [ha3, mul_zero, add_zero, fireSpike_zero_potential _ zero_lt_one]
+    | succ k ih =>
+      rw [show k + 1 + 3 = (k + 3) + 1 by omega, discreteLifStep_succ, ih]
+      have hak : a (k + 3 + 1) = 0 := Finsupp.single_eq_of_ne (by omega : k + 3 + 1 ≠ 0)
+      rw [hak, mul_zero, add_zero, fireSpike_zero_potential _ zero_lt_one]
+  ext n
+  rw [discreteLif_apply .resetBySubtraction zero_lt_one zero_le_one le_rfl]
+  rcases n with _ | _ | _ | k
+  · rw [h0]; simp [b]
+  · rw [h1]; simp [b]
+  · rw [h2]; simp [b]
+  · rw [htail k]
+    simp [b, Finsupp.single_eq_of_ne (by omega : k + 3 ≠ 0),
+      Finsupp.single_eq_of_ne (by omega : k + 3 ≠ 1),
+      Finsupp.single_eq_of_ne (by omega : k + 3 ≠ 2)]
 
 end Papers.arxiv_2305_05772

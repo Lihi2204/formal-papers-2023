@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: MirSaleh Bahavarnia, Ahmad F. Taha, "Quick
    Updates for the Perturbed Static Output Feedback Control Problem in Linear Systems with
-   Applications to Power Systems", arXiv:2307.16178 (v1), https://arxiv.org/abs/2307.16178.
+   Applications to Power Systems", arXiv:2307.16178 (v5), https://arxiv.org/abs/2307.16178.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import PaperLib.NumericalAnalysis.LinearAlgebra.LeastSquares
 This module formalizes the least-squares gain-update design and SVD perturbation parameterization
 from MirSaleh Bahavarnia and Ahmad F. Taha, *"Quick Updates for the Perturbed Static Output
 Feedback Control Problem in Linear Systems with Applications to Power Systems"*
-(`arXiv:2307.16178v1`), inside `namespace Papers.arxiv_2307_16178` under standard Lean axioms.
+(`arXiv:2307.16178v5`), inside `namespace Papers.arxiv_2307_16178` under standard Lean axioms.
 
 ## Main declarations
 
@@ -56,32 +56,29 @@ Feedback Control Problem in Linear Systems with Applications to Power Systems"*
 
 ## Source correspondence
 
-- `root.tex` (`arXiv:2307.16178v1`), Sections `\label{sec:Main}`, and `\label{ApndxB}`:
-  - Equations `\label{OP}` `(9)`, `\label{EOP}` `(10)`, Assumption `\label{Asmp1}`, Equations
-    `\label{goptsol}` `(11)`, `\label{Osol}` `(12)`, `\label{OpVal}` `(13)`, and `\label{ROV}`
-    `(14)` (`root.tex` lines 157–184): `sofUpdateObjective`, `vecLeastSquaresObjective`,
-    `sofUpdateObjective_eq_vecLeastSquaresObjective`, `pinv_kronecker`, `gOpt`, `gainUpdateOpt`,
-    `vec_gainUpdateOpt_eq_gOpt`, `gainUpdateOpt_eq_vecLinearEquiv_symm_gOpt`,
-    `isMinOn_sofUpdateObjective_gainUpdateOpt`, `eq_gainUpdateOpt_of_isMinOn`,
-    `residualProjector`, `optUpdateCost`, `residualProjector_transpose_mul_self`,
-    `optUpdateCost_eq_dotProduct`.
-  - Lemma `\label{Lem1}` (Equation `\label{Pform}` `(15)`, `root.tex` lines 191–200) and Appendix
-    `\label{ApndxA}` (`root.tex` lines 460–480): `blockZeroId`, `kroneckerLeftSVDFactor`,
-    `kroneckerRightSVDFactor`, `lemma1_residualProjector_svd`, `lemma1_kronecker_isUnitaryFullSVD`.
-  - Proposition `\label{Prop1}` (Equations `\label{MR}` `(16)` and `\label{JMR}` `(17)`,
-    `root.tex` lines 204–217) and Appendix `\label{ApndxB}` (`root.tex` lines 482–509):
-    `stackCosSin`, `svdPerturbation`, `proposition1_perturbation_param`,
+- `root.tex` (`arXiv:2307.16178v5`), Section 3.2 (`root.tex:158-189`), Section 4
+  (`root.tex:190-235`), Appendix A (`root.tex:672-693`), and Appendix B (`root.tex:694-721`):
+  - Equations `(10)`–`(15)` and Assumption 1 (`root.tex:161-188`): `sofUpdateObjective`,
+    `vecLeastSquaresObjective`, `sofUpdateObjective_eq_vecLeastSquaresObjective`,
+    `pinv_kronecker`, `gOpt`, `gainUpdateOpt`, `vec_gainUpdateOpt_eq_gOpt`,
+    `gainUpdateOpt_eq_vecLinearEquiv_symm_gOpt`, `isMinOn_sofUpdateObjective_gainUpdateOpt`,
+    `eq_gainUpdateOpt_of_isMinOn`, `residualProjector`, `optUpdateCost`,
+    `residualProjector_transpose_mul_self`, `optUpdateCost_eq_dotProduct`.
+  - Lemma 1 (Equation `(16)`, `root.tex:196-205`) and Appendix A (`root.tex:672-693`):
+    `blockZeroId`, `kroneckerLeftSVDFactor`, `kroneckerRightSVDFactor`,
+    `lemma1_residualProjector_svd`, `lemma1_kronecker_isUnitaryFullSVD`.
+  - Proposition 1 (Equations `(17)` and `(18)`, `root.tex:209-222`) and Appendix B
+    (`root.tex:694-721`): `stackCosSin`, `svdPerturbation`, `proposition1_perturbation_param`,
     `proposition1_perturbation_param_general`, `optUpdateCost_of_perturbation_param`,
     `errata2_square_counterexample`.
-  - Unlabeled Corollary (`root.tex` lines 219–229): `svdLeftInverseMatrix`,
-    `corollary1_gainUpdateOpt_svd`.
+  - Corollary 1 (`root.tex:224-234`): `svdLeftInverseMatrix`, `corollary1_gainUpdateOpt_svd`.
 
 ## Formalization Notes
 
-- In `arXiv:2307.16178v1`, Proposition 1 (`\label{Prop1}`, Equations `(16)`–`(17)`) states that
+- In `arXiv:2307.16178v5`, Proposition 1 (`root.tex:209-218`, Equations `(17)`–`(18)`) states that
   under Assumption 1 (`B` full column rank, `C` full row rank), any norm-bounded perturbation
   `Δ ∈ ℝ^{n × n}` with `0 < ‖Δ‖_F ≤ ρ` admits unit vectors `φ_c ∈ ℝ^{m p}` and
-  `φ_s ∈ ℝ^{n^2 - m p}` realizing `(16)`. When `p * m = n * n` (for example `n = m = p = 2`,
+  `φ_s ∈ ℝ^{n^2 - m p}` realizing `(17)`. When `p * m = n * n` (for example `n = m = p = 2`,
   `A = 0`, `B = I_2`, `C = I_2`, `F = -I_2`, `ρ = 1`, `Δ = (1 / 2) • I_2`, which satisfies both
   Hurwitz stability of `A + B F C` and Assumption 1), `n * n - p * m = 0`, so no unit vector
   `φ_s` exists (`errata2_square_counterexample`). Both the repaired theorem under
@@ -90,7 +87,7 @@ Feedback Control Problem in Linear Systems with Applications to Power Systems"*
   on boundary cases `θ ∈ {0, 1}`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2307_16178
 
@@ -118,6 +115,7 @@ theorem kronecker_mulVec_vec_eq {n m p : Type*} [Fintype m] [Fintype p]
 
 /-- The squared Frobenius-norm objective `‖B * G * C + Δ‖ ^ 2` for updating a static output
 feedback gain by `G` under plant perturbation `Δ`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def sofUpdateObjective {n m p : ℕ} (B : Matrix (Fin n) (Fin m) ℝ)
     (C : Matrix (Fin p) (Fin n) ℝ) (Δ : Matrix (Fin n) (Fin n) ℝ)
     (G : Matrix (Fin m) (Fin p) ℝ) : ℝ :=
@@ -137,6 +135,7 @@ theorem sofUpdateObjective_zero_gain {n m p : ℕ} (B : Matrix (Fin n) (Fin m) �
   simp [sofUpdateObjective_def]
 
 /-- The vectorized Euclidean least-squares objective `dotProduct (H *ᵥ g + δ) (H *ᵥ g + δ)`. -/
+@[expose, nolint defsWithUnderscore]
 def vecLeastSquaresObjective {ι κ : Type*} [Fintype ι] [Fintype κ]
     (H : Matrix ι κ ℝ) (δ : ι → ℝ) (g : κ → ℝ) : ℝ :=
   dotProduct (H *ᵥ g + δ) (H *ᵥ g + δ)
@@ -181,6 +180,7 @@ theorem pinv_kronecker {R l m p q : Type*} [Field R] [PartialOrder R] [StarRing 
     exact (Matrix.isHermitian_pinv_mul A).kronecker (Matrix.isHermitian_pinv_mul D)
 
 /-- Closed-form optimal vectorized gain update `-((Cᵀ.pinv ⊗ₖ B.pinv) *ᵥ Δ.vec)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def gOpt {n m p : ℕ} (B : Matrix (Fin n) (Fin m) ℝ)
     (C : Matrix (Fin p) (Fin n) ℝ) (Δ : Matrix (Fin n) (Fin n) ℝ) :
     Fin p × Fin m → ℝ :=
@@ -199,6 +199,7 @@ theorem gOpt_zero {n m p : ℕ} (B : Matrix (Fin n) (Fin m) ℝ)
   simp [gOpt_def]
 
 /-- Closed-form optimal static output feedback gain update `-B.pinv * Δ * (Cᵀ.pinv)ᵀ`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def gainUpdateOpt {n m p : ℕ} (B : Matrix (Fin n) (Fin m) ℝ)
     (C : Matrix (Fin p) (Fin n) ℝ) (Δ : Matrix (Fin n) (Fin n) ℝ) :
     Matrix (Fin m) (Fin p) ℝ :=
@@ -302,6 +303,7 @@ theorem eq_gainUpdateOpt_of_isMinOn {n m p : ℕ} {B : Matrix (Fin n) (Fin m) �
 
 /-- The orthogonal projector `1 - H * H.pinv` onto the orthogonal complement of the column space
 of `H`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def residualProjector {ι κ : Type*} [Fintype ι] [Fintype κ] [DecidableEq ι]
     (H : Matrix ι κ ℝ) : Matrix ι ι ℝ :=
   1 - H * H.pinv
@@ -319,6 +321,7 @@ theorem residualProjector_zero {ι κ : Type*} [Fintype ι] [Fintype κ] [Decida
 
 /-- The minimum squared Frobenius-norm update cost `sofUpdateObjective B C Δ (gainUpdateOpt B C Δ)`.
 -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def optUpdateCost {n m p : ℕ} (B : Matrix (Fin n) (Fin m) ℝ)
     (C : Matrix (Fin p) (Fin n) ℝ) (Δ : Matrix (Fin n) (Fin n) ℝ) : ℝ :=
   sofUpdateObjective B C Δ (gainUpdateOpt B C Δ)
@@ -384,6 +387,7 @@ theorem optUpdateCost_eq_dotProduct {n m p : ℕ} (B : Matrix (Fin n) (Fin m) �
 
 /-- The `N × N` diagonal projection matrix with `0` on the first `k` diagonal entries and `1` on
 the remaining `N - k` diagonal entries. -/
+@[expose, nolint defsWithUnderscore]
 def blockZeroId (k N : ℕ) : Matrix (Fin N) (Fin N) ℝ :=
   Matrix.diagonal fun i : Fin N ↦ if (i : ℕ) < k then 0 else 1
 
@@ -405,6 +409,7 @@ theorem blockZeroId_zero (N : ℕ) : blockZeroId 0 N = 1 := by
 
 /-- The `k × N` left-pseudoinverse singular-value matrix placing `(σ i)⁻¹` on the leading `k`
 diagonal entries (`k ≤ N`) and `0` elsewhere. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def svdLeftInverseMatrix {k N : ℕ} (hkN : k ≤ N) (σ : Fin (min N k) → ℝ) :
     Matrix (Fin k) (Fin N) ℝ :=
   Matrix.of fun (i : Fin k) (j : Fin N) ↦
@@ -643,6 +648,7 @@ theorem mul_rank_le_sq {n m p : ℕ} {B : Matrix (Fin n) (Fin m) ℝ}
 
 /-- Left singular-vector factor `U_H = reindex (V_C ⊗ₖ U_B) * U_Ω` of the reindexed Kronecker
 design matrix `Cᵀ ⊗ₖ B`. -/
+@[expose, nolint defsWithUnderscore]
 def kroneckerLeftSVDFactor {n : ℕ}
     (U_B V_C : Matrix.unitaryGroup (Fin n) ℝ)
     (U_Ω : Matrix.unitaryGroup (Fin (n * n)) ℝ) :
@@ -668,6 +674,7 @@ theorem kroneckerLeftSVDFactor_one {n : ℕ} :
 
 /-- Right singular-vector factor `V_H = reindex (U_C ⊗ₖ V_B) * V_Ω` of the reindexed Kronecker
 design matrix `Cᵀ ⊗ₖ B`. -/
+@[expose, nolint defsWithUnderscore]
 def kroneckerRightSVDFactor {m p : ℕ}
     (V_B : Matrix.unitaryGroup (Fin m) ℝ) (U_C : Matrix.unitaryGroup (Fin p) ℝ)
     (V_Ω : Matrix.unitaryGroup (Fin (p * m)) ℝ) :
@@ -844,6 +851,7 @@ theorem lemma1_kronecker_isUnitaryFullSVD {n m p : ℕ}
 
 /-- Stacks scaled cosine and sine components `cos (π * θ / 2) • φ_c` (length `k`) and
 `sin (π * θ / 2) • φ_s` (length `N - k`) into a vector in `Fin N → ℝ`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def stackCosSin (k N : ℕ) (φ_c : Fin k → ℝ) (φ_s : Fin (N - k) → ℝ)
     (θ : ℝ) : Fin N → ℝ :=
   fun (i : Fin N) ↦
@@ -1114,6 +1122,7 @@ private lemma vecLinearEquiv_symm_kronecker_mulVec {n : ℕ}
 
 /-- Norm-bounded plant perturbation matrix parameterized in SVD angular coordinates `(τ, θ)` and
 block unit vectors `(φ_c, φ_s)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def svdPerturbation {n m p : ℕ} (ρ τ θ : ℝ)
     (U_B V_C : Matrix.unitaryGroup (Fin n) ℝ)
     (U_Ω : Matrix.unitaryGroup (Fin (n * n)) ℝ)

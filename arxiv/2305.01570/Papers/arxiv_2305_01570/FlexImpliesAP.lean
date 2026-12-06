@@ -257,6 +257,7 @@ variable {V : Type*}
 
 /-- Symmetric squared inner product of two undirected edges under $\sigma : V \to \mathbb{R}^2$.
 Well-defined on `Sym2 V` because negating either difference preserves the square. -/
+@[nolint defsWithUnderscore]
 noncomputable def edgeInnerSq (σ : V → EuclideanSpace ℝ (Fin 2)) (e₁ e₂ : Sym2 V) : ℝ :=
   Sym2.lift₂
     ⟨fun u v w z ↦ ⟪σ u - σ v, σ w - σ z⟫_ℝ ^ 2,
@@ -278,6 +279,7 @@ continuous flex $f$ of $(G, \rho)$ if there is $\varepsilon' \in (0, f.\varepsil
 the unoriented angle between the lines of $e_1$ and $e_2$ is constant on $[0, \varepsilon')$.
 Because edge lengths are constant and nonzero along $f$, constancy of the unoriented angle is
 equivalent to constancy of the squared inner product of the edge direction vectors. -/
+@[nolint defsWithUnderscore]
 def ConstAngleRel (G : SimpleGraph V) (ρ : V → EuclideanSpace ℝ (Fin 2))
     (f : ContinuousFlex G ρ) (e₁ e₂ : G.edgeSet) : Prop :=
   ∃ ε' ∈ Set.Ioo 0 f.ε, ∀ t ∈ Set.Ico 0 ε',
@@ -871,6 +873,7 @@ private theorem infConstAngleVec_neg_right {v₁ v₂ w₁ w₂ : EuclideanSpace
 to $(G, \rho)$ and $\varphi$ if their infinitesimal angle change is zero (either their edge vectors
 are linearly independent and share a common angular velocity $\alpha$, or they are nonzero scalar
 multiples with matching displacement ratio $\beta \neq 0$). -/
+@[nolint defsWithUnderscore]
 def InfConstAngleRel (G : SimpleGraph V) (ρ φ : V → EuclideanSpace ℝ (Fin 2))
     (e₁ e₂ : G.edgeSet) : Prop :=
   Sym2.lift₂

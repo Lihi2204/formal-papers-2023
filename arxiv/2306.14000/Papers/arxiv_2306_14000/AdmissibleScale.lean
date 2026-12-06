@@ -305,13 +305,13 @@ def scaleInv (a : ℝ → ℝ) (_ha : IsAdmissibleScale a) : ℝ → ℝ :=
   scaleInvCore a
 
 /-- Definitional unfolding of `scaleInv`. -/
-theorem scaleInv_def (a : ℝ → ℝ) (ha : IsAdmissibleScale a) :
-    scaleInv a ha = Set.indicator (Set.Ioi (0 : ℝ)) (Function.invFunOn a (Set.Ioi (0 : ℝ))) :=
+theorem scaleInv_def (a : ℝ → ℝ) (_ha : IsAdmissibleScale a) :
+    scaleInv a _ha = Set.indicator (Set.Ioi (0 : ℝ)) (Function.invFunOn a (Set.Ioi (0 : ℝ))) :=
   (rfl)
 
-/-- `scaleInv a ha` vanishes on `(-∞, 0]`. -/
-theorem scaleInv_of_nonpos (a : ℝ → ℝ) (ha : IsAdmissibleScale a) {y : ℝ} (hy : y ≤ 0) :
-    scaleInv a ha y = 0 :=
+/-- `scaleInv a _ha` vanishes on `(-∞, 0]`. -/
+theorem scaleInv_of_nonpos (a : ℝ → ℝ) (_ha : IsAdmissibleScale a) {y : ℝ} (hy : y ≤ 0) :
+    scaleInv a _ha y = 0 :=
   scaleInvCore_of_nonpos a hy
 
 /-- `scaleInv a ha` maps `(0, ∞)` into `(0, ∞)`. -/
@@ -518,8 +518,8 @@ def expScaleInv (a : ℝ → ℝ) (ha : IsAdmissibleScale a) (t : ℝ) : ℝ :=
   scaleInv a ha (Real.exp t)
 
 /-- Definitional unfolding of `expScaleInv`. -/
-theorem expScaleInv_def (a : ℝ → ℝ) (ha : IsAdmissibleScale a) (t : ℝ) :
-    expScaleInv a ha t = scaleInv a ha (Real.exp t) :=
+theorem expScaleInv_def (a : ℝ → ℝ) (_ha : IsAdmissibleScale a) (t : ℝ) :
+    expScaleInv a _ha t = scaleInv a _ha (Real.exp t) :=
   (rfl)
 
 /-- `expScaleInv a ha` takes strictly positive values everywhere on `ℝ`. -/
@@ -765,19 +765,19 @@ def pushforwardKernelNeg (a : ℝ → ℝ) (ha : IsAdmissibleScale a) (K : ℝ �
   pushforwardKernelPos a ha (fun u ↦ K (-u)) (hK.comp measurable_neg) (hK_int.comp_neg ha)
 
 /-- Almost-everywhere representative of `pushforwardKernelPos a ha K hK hK_int`. -/
-theorem coeFn_pushforwardKernelPos (a : ℝ → ℝ) (ha : IsAdmissibleScale a) (K : ℝ → ℂ)
+theorem coeFn_pushforwardKernelPos (a : ℝ → ℝ) (_ha : IsAdmissibleScale a) (K : ℝ → ℂ)
     (hK : Measurable K) (hK_int : HasHausdorffWeight K a) :
-    ((pushforwardKernelPos a ha K hK hK_int).ofConv : ℝ → ℂ) =ᵐ[volume]
+    ((pushforwardKernelPos a _ha K hK hK_int).ofConv : ℝ → ℂ) =ᵐ[volume]
       fun t : ℝ ↦ ((logScaleMeasure a).rnDeriv volume t).toReal •
-        (K (expScaleInv a ha t) / ((Real.sqrt (Real.exp t) : ℝ) : ℂ)) :=
+        (K (expScaleInv a _ha t) / ((Real.sqrt (Real.exp t) : ℝ) : ℂ)) :=
   L1ConvStarAlgebra.coeFn_ofIntegrable _ _
 
-/-- Almost-everywhere representative of `pushforwardKernelNeg a ha K hK hK_int`. -/
-theorem coeFn_pushforwardKernelNeg (a : ℝ → ℝ) (ha : IsAdmissibleScale a) (K : ℝ → ℂ)
+/-- Almost-everywhere representative of `pushforwardKernelNeg a _ha K hK hK_int`. -/
+theorem coeFn_pushforwardKernelNeg (a : ℝ → ℝ) (_ha : IsAdmissibleScale a) (K : ℝ → ℂ)
     (hK : Measurable K) (hK_int : HasHausdorffWeight K a) :
-    ((pushforwardKernelNeg a ha K hK hK_int).ofConv : ℝ → ℂ) =ᵐ[volume]
+    ((pushforwardKernelNeg a _ha K hK hK_int).ofConv : ℝ → ℂ) =ᵐ[volume]
       fun t : ℝ ↦ ((logScaleMeasure a).rnDeriv volume t).toReal •
-        (K (-expScaleInv a ha t) / ((Real.sqrt (Real.exp t) : ℝ) : ℂ)) :=
+        (K (-expScaleInv a _ha t) / ((Real.sqrt (Real.exp t) : ℝ) : ℂ)) :=
   L1ConvStarAlgebra.coeFn_ofIntegrable _ _
 
 private theorem exp_neg_mul_I_logScaleMap {a : ℝ → ℝ} (ha : IsAdmissibleScale a)
@@ -966,47 +966,47 @@ private lemma ofIntegrable_sub_eq {f₁ f₂ : ℝ → ℂ} (hf₁ : Integrable 
 
 /-- The zero kernel pushes forward to `0` under `pushforwardKernelPos`. -/
 @[simp]
-theorem pushforwardKernelPos_zero (a : ℝ → ℝ) (ha : IsAdmissibleScale a) :
-    pushforwardKernelPos a ha (0 : ℝ → ℂ) measurable_zero (HasHausdorffWeight.zero a) = 0 := by
+theorem pushforwardKernelPos_zero (a : ℝ → ℝ) (_ha : IsAdmissibleScale a) :
+    pushforwardKernelPos a _ha (0 : ℝ → ℂ) measurable_zero (HasHausdorffWeight.zero a) = 0 := by
   rw [pushforwardKernelPos, ← ofIntegrable_zero_eq]
   refine L1ConvStarAlgebra.ofIntegrable_congr_ae _ _ (.of_forall fun t ↦ ?_)
   simp [pushforwardFunPos]
 
 /-- Additivity of `pushforwardKernelPos` in the kernel `K`. -/
-theorem pushforwardKernelPos_add {a : ℝ → ℝ} (ha : IsAdmissibleScale a) {K₁ K₂ : ℝ → ℂ}
+theorem pushforwardKernelPos_add {a : ℝ → ℝ} (_ha : IsAdmissibleScale a) {K₁ K₂ : ℝ → ℂ}
     (hK₁ : Measurable K₁) (hK₂ : Measurable K₂)
     (h₁ : HasHausdorffWeight K₁ a) (h₂ : HasHausdorffWeight K₂ a) :
-    pushforwardKernelPos a ha (K₁ + K₂) (hK₁.add hK₂) (h₁.add h₂) =
-      pushforwardKernelPos a ha K₁ hK₁ h₁ + pushforwardKernelPos a ha K₂ hK₂ h₂ := by
+    pushforwardKernelPos a _ha (K₁ + K₂) (hK₁.add hK₂) (h₁.add h₂) =
+      pushforwardKernelPos a _ha K₁ hK₁ h₁ + pushforwardKernelPos a _ha K₂ hK₂ h₂ := by
   rw [pushforwardKernelPos, pushforwardKernelPos, pushforwardKernelPos, ← ofIntegrable_add_eq]
   refine L1ConvStarAlgebra.ofIntegrable_congr_ae _ _ (.of_forall fun t ↦ ?_)
   simp only [pushforwardFunPos, Pi.add_apply, add_div, smul_add]
 
 /-- Complex homogeneity of `pushforwardKernelPos` in the kernel `K`. -/
-theorem pushforwardKernelPos_smul {a : ℝ → ℝ} (ha : IsAdmissibleScale a) (c : ℂ) {K : ℝ → ℂ}
+theorem pushforwardKernelPos_smul {a : ℝ → ℝ} (_ha : IsAdmissibleScale a) (c : ℂ) {K : ℝ → ℂ}
     (hK : Measurable K) (hK_int : HasHausdorffWeight K a) :
-    pushforwardKernelPos a ha (c • K) (hK.const_smul c) (hK_int.smul c) =
-      c • pushforwardKernelPos a ha K hK hK_int := by
+    pushforwardKernelPos a _ha (c • K) (hK.const_smul c) (hK_int.smul c) =
+      c • pushforwardKernelPos a _ha K hK hK_int := by
   rw [pushforwardKernelPos, pushforwardKernelPos, ← ofIntegrable_smul_eq]
   refine L1ConvStarAlgebra.ofIntegrable_congr_ae _ _ (.of_forall fun t ↦ ?_)
   simp only [pushforwardFunPos, Pi.smul_apply, smul_eq_mul, mul_div_assoc]
   rw [← smul_eq_mul, smul_comm, smul_eq_mul]
 
 /-- Negation of `pushforwardKernelPos` in the kernel `K`. -/
-theorem pushforwardKernelPos_neg {a : ℝ → ℝ} (ha : IsAdmissibleScale a) {K : ℝ → ℂ}
+theorem pushforwardKernelPos_neg {a : ℝ → ℝ} (_ha : IsAdmissibleScale a) {K : ℝ → ℂ}
     (hK : Measurable K) (hK_int : HasHausdorffWeight K a) :
-    pushforwardKernelPos a ha (-K) hK.neg hK_int.neg =
-      -pushforwardKernelPos a ha K hK hK_int := by
+    pushforwardKernelPos a _ha (-K) hK.neg hK_int.neg =
+      -pushforwardKernelPos a _ha K hK hK_int := by
   rw [pushforwardKernelPos, pushforwardKernelPos, ← ofIntegrable_neg_eq]
   refine L1ConvStarAlgebra.ofIntegrable_congr_ae _ _ (.of_forall fun t ↦ ?_)
   simp only [pushforwardFunPos, Pi.neg_apply, neg_div, smul_neg]
 
 /-- Subtraction of `pushforwardKernelPos` in the kernel `K`. -/
-theorem pushforwardKernelPos_sub {a : ℝ → ℝ} (ha : IsAdmissibleScale a) {K₁ K₂ : ℝ → ℂ}
+theorem pushforwardKernelPos_sub {a : ℝ → ℝ} (_ha : IsAdmissibleScale a) {K₁ K₂ : ℝ → ℂ}
     (hK₁ : Measurable K₁) (hK₂ : Measurable K₂)
     (h₁ : HasHausdorffWeight K₁ a) (h₂ : HasHausdorffWeight K₂ a) :
-    pushforwardKernelPos a ha (K₁ - K₂) (hK₁.sub hK₂) (h₁.sub h₂) =
-      pushforwardKernelPos a ha K₁ hK₁ h₁ - pushforwardKernelPos a ha K₂ hK₂ h₂ := by
+    pushforwardKernelPos a _ha (K₁ - K₂) (hK₁.sub hK₂) (h₁.sub h₂) =
+      pushforwardKernelPos a _ha K₁ hK₁ h₁ - pushforwardKernelPos a _ha K₂ hK₂ h₂ := by
   rw [pushforwardKernelPos, pushforwardKernelPos, pushforwardKernelPos, ← ofIntegrable_sub_eq]
   refine L1ConvStarAlgebra.ofIntegrable_congr_ae _ _ (.of_forall fun t ↦ ?_)
   simp only [pushforwardFunPos, Pi.sub_apply, sub_div, smul_sub]
@@ -1098,8 +1098,8 @@ def pullbackKernel (a : ℝ → ℝ) (_ha : IsAdmissibleScale a)
 
 /-- Evaluation of `pullbackKernel a ha kPos kNeg` at `u = 0`. -/
 @[simp]
-theorem pullbackKernel_apply_zero (a : ℝ → ℝ) (ha : IsAdmissibleScale a)
-    (kPos kNeg : L1ConvStarAlgebra ℝ) : pullbackKernel a ha kPos kNeg 0 = 0 := by
+theorem pullbackKernel_apply_zero (a : ℝ → ℝ) (_ha : IsAdmissibleScale a)
+    (kPos kNeg : L1ConvStarAlgebra ℝ) : pullbackKernel a _ha kPos kNeg 0 = 0 := by
   simp [pullbackKernel]
 
 private theorem pullbackKernel_apply_pos (a : ℝ → ℝ) (ha : IsAdmissibleScale a)

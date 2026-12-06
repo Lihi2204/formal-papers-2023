@@ -24,7 +24,7 @@ import TauCeti.Analysis.Convex.EffectiveDomain
 # Regularization of Polyhedral Tropical Location Problems (`arXiv:2307.04465v1`)
 
 Formalization of Subsection 5.2 and Appendix A
-(`Convex analysis on \mathbb{T}^n`, and `\label{rmk:quantLambda}`)
+(Convex analysis on `ℝⁿ / ℝ1`, and Remark 38)
 of Andrei Comăneci, *Tropical convexity in location problems* (`arXiv:2307.04465v1`,
 `main.tex`), proved under standard Lean axioms:
 
@@ -64,17 +64,17 @@ of Andrei Comăneci, *Tropical convexity in location problems* (`arXiv:2307.0446
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2307.04465v1`):
-* Subsection 5.2 (`\label{prop:exactRegSol}`, lines 1060–1069):
+* Subsection 5.2 (Proposition 28, lines 1060–1069):
   `Papers.arxiv_2307_04465.HasGaugeLinearGrowth`,
   `Papers.arxiv_2307_04465.hasGaugeLinearGrowth_iff_exists_lipschitzWith`,
   `Papers.arxiv_2307_04465.exists_pos_forall_isMinOn_of_hasGaugeLinearGrowth`,
   `Papers.arxiv_2307_04465.exists_pos_forall_isMinOn_of_isPolyhedralAffineMax_growth`.
-* Appendix A (`\label{prop:minimaRegLips}`, lines 1410–1479):
+* Appendix A (Proposition 37, lines 1410–1479):
   `Papers.arxiv_2307_04465.IsPolyhedralConvexFun`,
   `Papers.arxiv_2307_04465.isMinOn_univ_iff_zero_mem_subdifferential`,
   `Papers.arxiv_2307_04465.norm_le_of_mem_subdifferential_of_lipschitzWith`,
   `Papers.arxiv_2307_04465.exists_pos_forall_isMinOn_of_isMinOn_add_smul`;
-  (`\label{rmk:quantLambda}`, lines 1480–1490): `Papers.arxiv_2307_04465.dualGauge`,
+  (Remark 38, lines 1480–1490): `Papers.arxiv_2307_04465.dualGauge`,
   `Papers.arxiv_2307_04465.dualGauge_le_of_mem_subdifferential`,
   `Papers.arxiv_2307_04465.isMinOn_of_lt_dualGauge_sInf`.
 
@@ -579,7 +579,7 @@ theorem dualGauge_le_of_mem_subdifferential {f γ : X → ℝ} (hγ0 : γ 0 ≤ 
   have hlip := hf_lip x (x + z); rw [add_sub_cancel_left] at hlip
   have hz' : γ z ≤ 1 := hz; linarith [mul_le_mul_of_nonneg_left hz' hr]
 
-/-- **Quantitative regularization threshold** (`Remark 35` of `arXiv:2307.04465v1`):
+/-- **Quantitative regularization threshold** (`Remark 38` of `arXiv:2307.04465v1`):
 for a polyhedral convex function `h`, a gauge `γ` with bounded unit sublevel set, and a convex
 regularizer `f` satisfying `f y - f x ≤ r * γ (y - x)` (`r > 0`), letting `P_set` be the nonempty
 collection of nonzero-avoiding subdifferentials `∂h(x)` (`0 ∉ ∂h(x)`), the threshold

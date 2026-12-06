@@ -39,17 +39,16 @@ redistribution, together with an active positive-tail witness.
 ## Source correspondence
 
 All references are to `sn-article.tex`:
-- Truncation `\eqref{syst:adjustment}` and mean-preserving claim modification (lines 156–178,
-  845–859): `truncPmf`, `intFinSurvProb_trunc_le`, `intSurvProb_trunc_le`,
-  `intSurvProb_truncPmf_le`, `adjustedClaimPmf`, `integral_adjustedClaimPmf_sub_truncPmf`,
-  `adjustedClaimPmf_positive_tail_witness`.
+- Truncation Eq. `(7)` and mean-preserving claim modification (lines 156–178, 845–859): `truncPmf`,
+  `intFinSurvProb_trunc_le`, `intSurvProb_trunc_le`, `intSurvProb_truncPmf_le`, `adjustedClaimPmf`,
+  `integral_adjustedClaimPmf_sub_truncPmf`, `adjustedClaimPmf_positive_tail_witness`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -64,6 +63,7 @@ open scoped ENNReal MeasureTheory
 section TruncationAndAdjustment
 
 /-- Truncated distribution replacing `ν` on `[m, ∞)` by a point mass at `m`. -/
+@[expose, nolint defsWithUnderscore]
 def truncPmf (ν : PMF ℕ) (m : ℕ) : PMF ℕ := ν.map (min · m)
 
 /-- Definitional expansion of `truncPmf`. -/
@@ -265,6 +265,7 @@ theorem adjustedClaimPmf_hasSum (νX νY : PMF ℕ) (m l : ℕ) (hl : l ≠ 0)
 
 /-- Mean-preserving modified claim distribution shifting mass `(1/l) ∑_{i=1}^∞ i * νY (m + i)`
 from `l ≠ 0` to `0` so the difference of means matches the untruncated distributions. -/
+@[expose, nolint defsWithUnderscore]
 def adjustedClaimPmf (νX νY : PMF ℕ) (m l : ℕ) (hl : l ≠ 0)
     (htail : (∑' i : ℕ, ((i + 1 : ℕ) : ℝ≥0∞) * νY (m + i + 1)) ≤ (l : ℝ≥0∞) * νX l) :
     PMF ℕ :=

@@ -67,15 +67,15 @@ standard Lean axioms, scoped inside `Papers.arxiv_2303_09398`:
 
 ## Source correspondence
 
--  (`sec_multiperm.tex`,
+- Arbitrary-level existence (`sec_multiperm.tex`,
   lines 1--2): `Papers.arxiv_2303_09398.isMultipermutationOfLevel_dyadicMultipermMatrix`,
   `Papers.arxiv_2303_09398.exists_cycleMatrix_isMultipermutationOfLevel`,
   `Papers.arxiv_2303_09398.exists_involutiveNondegenerateYBESolution_isMultipermutationOfLevel`.
--  (`sec_multiperm.tex`, lines 3--16):
+- Level-$2$ base case (`sec_multiperm.tex`, lines 3--16):
   `Papers.arxiv_2303_09398.dyadicMultipermMatrix_two_eq_trivialCycleMatrix`,
   `Papers.arxiv_2303_09398.proposition_multiperm_two`,
   `Papers.arxiv_2303_09398.multipermLevel_dyadicMultipermMatrix_two`.
--  (`sec_multiperm.tex`, lines 17--58):
+- Recursive dyadic tower and exact level $m + 1$ (`sec_multiperm.tex`, lines 17--58):
   `Papers.arxiv_2303_09398.divTwoMap`,
   `Papers.arxiv_2303_09398.rowPerm_multipermTower_succ_eq_iff`,
   `Papers.arxiv_2303_09398.divTwoHom`,
@@ -88,7 +88,9 @@ standard Lean axioms, scoped inside `Papers.arxiv_2303_09398`:
 
 ## Formalization Notes
 
-None.
+- The exact-level theorems require `1 ≤ m` / `1 ≤ r`
+  (`not_isMultipermutationOfLevel_dyadicMultipermMatrix_zero` confirms that
+  `dyadicMultipermMatrix 0` on `Fin 1` is irretractable and has no positive exact level).
 -/
 
 public section
@@ -150,7 +152,8 @@ section RetractionIsomorphism
 
 /-- Pair-quotient projection `Fin (2 ^ (k + 2)) → Fin (2 ^ (k + 1))` sending `i` to `⌊i / 2⌋`,
 collapsing each adjacent pair `{2t, 2t + 1}` to `t`. -/
-@[expose] def divTwoMap (k : ℕ) (i : Fin (2 ^ (k + 2))) : Fin (2 ^ (k + 1)) :=
+@[expose, nolint defsWithUnderscore]
+def divTwoMap (k : ℕ) (i : Fin (2 ^ (k + 2))) : Fin (2 ^ (k + 1)) :=
   ⟨i.val / 2, Nat.div_lt_of_lt_mul (by rw [mul_comm]; exact i.isLt.trans_eq (pow_succ 2 (k + 1)))⟩
 lemma divTwoMap_def (k : ℕ) (i : Fin (2 ^ (k + 2))) :
     divTwoMap k i = ⟨i.val / 2, Nat.div_lt_of_lt_mul
@@ -363,7 +366,8 @@ theorem divTwoMap_multipermTower_succ (k : ℕ) (i j : Fin (2 ^ (k + 2))) :
 
 /-- Surjective cycle set homomorphism `(multipermTower (k + 1)).toCycleSet →
 (multipermTower k).toCycleSet` given by `divTwoMap k`. -/
-@[expose] noncomputable def divTwoHom (k : ℕ) :
+@[expose, nolint defsWithUnderscore]
+noncomputable def divTwoHom (k : ℕ) :
     @CycleSetHom (Fin (2 ^ (k + 2))) (Fin (2 ^ (k + 1)))
       (multipermTower (k + 1)).toCycleSet (multipermTower k).toCycleSet :=
   let _ : CycleSet (Fin (2 ^ (k + 2))) := (multipermTower (k + 1)).toCycleSet
@@ -379,7 +383,8 @@ lemma divTwoHom_def (k : ℕ) :
 
 /-- Canonical cycle set isomorphism $\mathrm{Ret}(\mathrm{multipermTower}(k + 1)) \simeq
 \mathrm{multipermTower}(k)$ induced by `divTwoHom k` via `CycleSet.retEquivOfSurjective`. -/
-@[expose] noncomputable def retMultipermTowerEquiv (k : ℕ) :
+@[expose, nolint defsWithUnderscore]
+noncomputable def retMultipermTowerEquiv (k : ℕ) :
     @CycleSetEquiv (@CycleSet.Ret (Fin (2 ^ (k + 2))) (multipermTower (k + 1)).toCycleSet)
       (Fin (2 ^ (k + 1))) (@CycleSet.instCycleSetRet (Fin (2 ^ (k + 2)))
         (multipermTower (k + 1)).toCycleSet inferInstance) (multipermTower k).toCycleSet :=
@@ -400,7 +405,8 @@ lemma retMultipermTowerEquiv_def (k : ℕ) :
 
 /-- Canonical cycle set isomorphism $\mathrm{Ret}(X_{2^{m+1}}) \simeq X_{2^m}$ for every
 $m \ge 1$. -/
-@[expose] noncomputable def retDyadicMultipermEquiv :
+@[expose, nolint defsWithUnderscore]
+noncomputable def retDyadicMultipermEquiv :
     ∀ {m : ℕ}, 1 ≤ m → @CycleSetEquiv
       (@CycleSet.Ret (Fin (2 ^ (m + 1))) (dyadicMultipermMatrix (m + 1)).toCycleSet) (Fin (2 ^ m))
       (@CycleSet.instCycleSetRet (Fin (2 ^ (m + 1)))
@@ -521,7 +527,8 @@ theorem exists_cycleMatrix_isMultipermutationOfLevel {r : ℕ} (hr : 1 ≤ r) :
 
 /-- The bundled involutive non-degenerate set-theoretic Yang--Baxter solution on `Fin (2 ^ r)`
 associated to `dyadicMultipermMatrix r`. -/
-@[expose] noncomputable def dyadicMultipermYBESolution (r : ℕ) :
+@[expose, nolint defsWithUnderscore]
+noncomputable def dyadicMultipermYBESolution (r : ℕ) :
     InvolutiveNondegenerateYBESolution (Fin (2 ^ r)) := (dyadicMultipermMatrix r).toYBESolution
 lemma dyadicMultipermYBESolution_def (r : ℕ) :
     dyadicMultipermYBESolution r = (dyadicMultipermMatrix r).toYBESolution := rfl

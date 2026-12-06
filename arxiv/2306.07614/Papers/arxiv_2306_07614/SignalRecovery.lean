@@ -41,6 +41,7 @@ open Filter Matrix MvPolynomial Set Topology
 open scoped ContDiff ENNReal InnerProductSpace NNReal
 /-! ### Part 1: $L_0$ recovery problem, $L_{1/2}$ penalty, and quasi-norm (lines 886–893) -/
 /-- Linear measurement constraint set `{x ∈ ℝ^m | A x = b}` of noiseless sparse recovery. -/
+@[nolint defsWithUnderscore]
 def lZeroConstraintSet {n m : ℕ} (A : Matrix (Fin n) (Fin m) ℝ) (b : EuclideanSpace ℝ (Fin n)) :
     Set (EuclideanSpace ℝ (Fin m)) := {x | WithLp.toLp 2 (A *ᵥ x.ofLp) = b}
 theorem lZeroConstraintSet_def {n m : ℕ} (A : Matrix (Fin n) (Fin m) ℝ)
@@ -58,6 +59,7 @@ theorem isClosed_lZeroConstraintSet {n m : ℕ} (A : Matrix (Fin n) (Fin m) ℝ)
       map_smul' := fun c u ↦ by ext i; simp [Matrix.mulVec_smul] }
   exact isClosed_singleton.preimage (LinearMap.toContinuousLinearMap T).continuous
 /-- Extended-real objective `‖x‖₀ + ι_{Ax = b}(x)` of the `L₀` signal-recovery problem. -/
+@[nolint defsWithUnderscore]
 def l0RecoveryObj {n m : ℕ} (A : Matrix (Fin n) (Fin m) ℝ) (b : EuclideanSpace ℝ (Fin n))
     (x : EuclideanSpace ℝ (Fin m)) : EReal :=
   ((EuclideanSpace.l0Norm x : ℝ) : EReal) +
@@ -103,6 +105,7 @@ theorem exists_isMinOn_l0Norm_of_nonempty {n m : ℕ} {A : Matrix (Fin n) (Fin m
   refine ⟨xStar, hxStar, fun z hz ↦ Nat.cast_le.2 ?_⟩
   rw [hk]; exact Nat.find_min' hne_nat ⟨z, hz, rfl⟩
 /-- The $L_{1/2}$ regularizer `‖y‖_{1/2}^{1/2} := ∑ᵢ |yᵢ|^{1/2}` on `EuclideanSpace ℝ (Fin m)`. -/
+@[nolint defsWithUnderscore]
 def lHalfPenalty {m : ℕ} (y : EuclideanSpace ℝ (Fin m)) : ℝ := ∑ i : Fin m, |y i| ^ (1 / 2 : ℝ)
 theorem lHalfPenalty_def {m : ℕ} : lHalfPenalty (m := m) = fun y ↦ ∑ i, |y i| ^ (1 / 2 : ℝ) := by
   rfl
@@ -159,6 +162,7 @@ theorem rpow_half_norm_le_lHalfPenalty {m : ℕ} (y : EuclideanSpace ℝ (Fin m)
   rw [← Real.sqrt_eq_rpow]
   exact (Real.sqrt_le_sqrt (hl1.trans hlhalf)).trans_eq (Real.sqrt_sq (lHalfPenalty_nonneg y))
 /-- The $L_{1/2}$ quasi-norm `‖y‖_{1/2} := (∑ᵢ |yᵢ|^{1/2})^2` on `EuclideanSpace ℝ (Fin m)`. -/
+@[nolint defsWithUnderscore]
 def lHalfQuasiNorm {m : ℕ} (y : EuclideanSpace ℝ (Fin m)) : ℝ := lHalfPenalty y ^ 2
 theorem lHalfQuasiNorm_def {m : ℕ} : lHalfQuasiNorm (m := m) = fun y ↦ lHalfPenalty y ^ 2 := by rfl
 @[simp, grind =] theorem lHalfQuasiNorm_zero {m : ℕ} :
@@ -303,6 +307,7 @@ theorem isKLFunction_const_mul_lHalfPenalty {m : ℕ} (c : ℝ) :
   ).2 (isSubdiffKLFun_const_mul_lHalfPenalty c)
 /-! ### Part 3: Models `(4.2)`–`(4.3)`, splitting equivalence, and coercivity (lines 891–900) -/
 /-- Least-squares data-fidelity functional `(1 / 2) * ‖A x - b‖₂^2`. -/
+@[nolint defsWithUnderscore]
 def signalDataFit {n m : ℕ} (A : Matrix (Fin n) (Fin m) ℝ) (b : EuclideanSpace ℝ (Fin n))
     (x : EuclideanSpace ℝ (Fin m)) : ℝ := (1 / 2) * ‖WithLp.toLp 2 (A *ᵥ x.ofLp) - b‖ ^ 2
 theorem signalDataFit_def {n m : ℕ} (A : Matrix (Fin n) (Fin m) ℝ) (b : EuclideanSpace ℝ (Fin n)) :
@@ -355,6 +360,7 @@ theorem contDiff_signalDataFit {n m : ℕ} (A : Matrix (Fin n) (Fin m) ℝ)
     (ContDiff.sum fun j _ ↦ ContDiff.mul contDiff_const (contDiff_coord_eucl j))
     contDiff_const) 2)
 /-- Unsplit $L_{1/2}$-regularized objective `(1 / 2) ‖A x - b‖₂^2 + η ‖x‖_{1/2}^{1/2}`. -/
+@[nolint defsWithUnderscore]
 def signalRecoveryObj42 {n m : ℕ} (A : Matrix (Fin n) (Fin m) ℝ) (b : EuclideanSpace ℝ (Fin n))
     (η : ℝ) (x : EuclideanSpace ℝ (Fin m)) : ℝ := signalDataFit A b x + η * lHalfPenalty x
 theorem signalRecoveryObj42_def {n m : ℕ} (A : Matrix (Fin n) (Fin m) ℝ)
@@ -364,6 +370,7 @@ theorem signalRecoveryObj42_def {n m : ℕ} (A : Matrix (Fin n) (Fin m) ℝ)
     (b : EuclideanSpace ℝ (Fin n)) (η : ℝ) (x : EuclideanSpace ℝ (Fin m)) :
     signalRecoveryObj42 A b η x = signalDataFit A b x + η * lHalfPenalty x := by rfl
 /-- Real-valued quadratic-penalty split signal-recovery objective. -/
+@[nolint defsWithUnderscore]
 def signalRecoverySplitReal {n m : ℕ} (A : Matrix (Fin n) (Fin m) ℝ)
     (b : EuclideanSpace ℝ (Fin n)) (η γ : ℝ) (x y : EuclideanSpace ℝ (Fin m)) : ℝ :=
   signalDataFit A b x + (γ / 2) * ‖x - y‖ ^ 2 + η * lHalfPenalty y
@@ -375,6 +382,7 @@ theorem signalRecoverySplitReal_def {n m : ℕ} (A : Matrix (Fin n) (Fin m) ℝ)
     signalRecoverySplitReal A b η γ x y =
       signalDataFit A b x + (γ / 2) * ‖x - y‖ ^ 2 + η * lHalfPenalty y := by rfl
 /-- Extended-real joint split signal-recovery objective on the `ℓ₂` product space. -/
+@[nolint defsWithUnderscore]
 def signalRecoverySplitObj43 {n m : ℕ} (A : Matrix (Fin n) (Fin m) ℝ)
     (b : EuclideanSpace ℝ (Fin n)) (η γ : ℝ)
     (z : WithLp 2 (EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin m))) : EReal :=
@@ -485,6 +493,7 @@ theorem isKLFunction_signalRecoverySplitObj43 {n m : ℕ} (A : Matrix (Fin n) (F
     (isSemialgebraicEReal_const_mul_lHalfPenalty_comp_linearMap η projY)
 /-! ### Part 4: Anisotropic quadratic Bregman generator and `x`-subproblem (lines 900–925) -/
 /-- Anisotropic quadratic Bregman generator `(1 / 2) * (μ * ‖x‖₂^2 - ‖A x‖₂^2)`. -/
+@[nolint defsWithUnderscore]
 def anisotropicQuadGen {n m : ℕ} (μ : ℝ) (A : Matrix (Fin n) (Fin m) ℝ)
     (x : EuclideanSpace ℝ (Fin m)) : ℝ :=
   (1 / 2) * (μ * ‖x‖ ^ 2 - ‖WithLp.toLp 2 (A *ᵥ x.ofLp)‖ ^ 2)
@@ -496,6 +505,7 @@ theorem anisotropicQuadGen_def {n m : ℕ} (μ : ℝ) (A : Matrix (Fin n) (Fin m
     anisotropicQuadGen μ A x =
       (1 / 2) * (μ * ‖x‖ ^ 2 - ‖WithLp.toLp 2 (A *ᵥ x.ofLp)‖ ^ 2) := by rfl
 /-- Unhalved quadratic form `⟪x, (μ I - Aᵀ A) x⟫ = μ ‖x‖₂^2 - ‖A x‖₂^2`. -/
+@[nolint defsWithUnderscore]
 def unhalvedAnisotropicQuadGen {n m : ℕ} (μ : ℝ) (A : Matrix (Fin n) (Fin m) ℝ)
     (x : EuclideanSpace ℝ (Fin m)) : ℝ := 2 * anisotropicQuadGen μ A x
 theorem unhalvedAnisotropicQuadGen_def {n m : ℕ} (μ : ℝ) (A : Matrix (Fin n) (Fin m) ℝ) :
@@ -571,6 +581,7 @@ theorem strongConvexOn_anisotropicQuadGen {n m : ℕ} (μ s : ℝ) (A : Matrix (
   rw [bregmanDivergence_anisotropicQuadGen, anisotropicQuadGen_apply] at hbreg
   linarith [hA (x - y)]
 /-- Objective of the two-step inertial Bregman `x`-subproblem for sparse signal recovery. -/
+@[nolint defsWithUnderscore]
 def signalXSubproblemObj {n m : ℕ} (A : Matrix (Fin n) (Fin m) ℝ) (b : EuclideanSpace ℝ (Fin n))
     (μ γ α₁k α₂k : ℝ) (xk xPrev xPrev2 yk x : EuclideanSpace ℝ (Fin m)) : ℝ :=
   signalDataFit A b x + ⟪x, γ • (xk - yk)⟫_ℝ + bregmanDivergence (anisotropicQuadGen μ A) x xk +
@@ -582,6 +593,7 @@ theorem signalXSubproblemObj_def {n m : ℕ} (A : Matrix (Fin n) (Fin m) ℝ)
       signalDataFit A b x + ⟪x, γ • (xk - yk)⟫_ℝ + bregmanDivergence (anisotropicQuadGen μ A) x xk +
         α₁k * ⟪x, xPrev - xk⟫_ℝ + α₂k * ⟪x, xPrev2 - xPrev⟫_ℝ := by rfl
 /-- Explicit closed-form `x`-update for sparse signal recovery. -/
+@[nolint defsWithUnderscore]
 def signalXUpdate {n m : ℕ} (A : Matrix (Fin n) (Fin m) ℝ) (b : EuclideanSpace ℝ (Fin n))
     (μ γ α₁k α₂k : ℝ) (xk xPrev xPrev2 yk : EuclideanSpace ℝ (Fin m)) :
     EuclideanSpace ℝ (Fin m) :=
@@ -642,6 +654,7 @@ theorem isMinOn_signalXSubproblemObj_iff {n m : ℕ} (A : Matrix (Fin n) (Fin m)
     linarith [signalXSubproblemObj_sub_eq_norm_sq A b hμ.ne' γ α₁k α₂k xk xPrev xPrev2 yk x,
       show 0 ≤ (μ / 2) * ‖x - u‖ ^ 2 by positivity]
 /-- Objective of the `x`-subproblem with `unhalvedAnisotropicQuadGen` as Bregman generator. -/
+@[nolint defsWithUnderscore]
 def unhalvedSignalXSubproblemObj {n m : ℕ} (A : Matrix (Fin n) (Fin m) ℝ)
     (b : EuclideanSpace ℝ (Fin n)) (μ γ α₁k α₂k : ℝ)
     (xk xPrev xPrev2 yk x : EuclideanSpace ℝ (Fin m)) : ℝ :=
@@ -685,10 +698,12 @@ theorem not_isMinOn_unhalved_signalXSubproblem_counterexample :
   rw [hu, hval (1 / 2), hval (1 / 3)] at hle; norm_num at hle
 /-! ### Part 5: Half-shrinkage operator and closed-form `y`-subproblem (lines 926–945) -/
 /-- Phase angle `arccos ((κ / 8) * (|a| / 3)^{-3/2})` of the $L_{1/2}$ half-shrinkage operator. -/
+@[nolint defsWithUnderscore]
 def halfShrinkageAngle (κ a : ℝ) : ℝ := Real.arccos ((κ / 8) * (|a| / 3) ^ (-(3 / 2 : ℝ)))
 theorem halfShrinkageAngle_def (κ a : ℝ) :
     halfShrinkageAngle κ a = Real.arccos ((κ / 8) * (|a| / 3) ^ (-(3 / 2 : ℝ))) := by rfl
 /-- Scalar half-shrinkage formula written with the threshold `(3 / 4) * κ^{2/3}`. -/
+@[nolint defsWithUnderscore]
 def paperHalfShrinkageScalar (κ a : ℝ) : ℝ := if (3 / 4) * κ ^ (2 / 3 : ℝ) < |a| then
     (2 * a / 3) * (1 + Real.cos (2 * Real.pi / 3 - (2 / 3) * halfShrinkageAngle κ a)) else 0
 theorem paperHalfShrinkageScalar_def (κ a : ℝ) : paperHalfShrinkageScalar κ a =
@@ -696,6 +711,7 @@ theorem paperHalfShrinkageScalar_def (κ a : ℝ) : paperHalfShrinkageScalar κ 
       (2 * a / 3) * (1 + Real.cos (2 * Real.pi / 3 - (2 / 3) * halfShrinkageAngle κ a)) else 0 := by
   rfl
 /-- Coordinatewise vector half-shrinkage operator with threshold `(3 / 4) * κ^{2/3}`. -/
+@[nolint defsWithUnderscore]
 def paperHalfShrinkage {m : ℕ} (κ : ℝ) (a : EuclideanSpace ℝ (Fin m)) :
     EuclideanSpace ℝ (Fin m) := WithLp.toLp 2 fun i ↦ paperHalfShrinkageScalar κ (a i)
 theorem paperHalfShrinkage_def {m : ℕ} (κ : ℝ) : paperHalfShrinkage (m := m) κ =
@@ -704,10 +720,12 @@ theorem paperHalfShrinkage_def {m : ℕ} (κ : ℝ) : paperHalfShrinkage (m := m
     (a : EuclideanSpace ℝ (Fin m)) (i : Fin m) :
     paperHalfShrinkage κ a i = paperHalfShrinkageScalar κ (a i) := by rfl
 /-- Exact jump threshold `(3 / 2^{5/3}) * κ^{2/3}` of the $L_{1/2}$ proximal operator. -/
+@[nolint defsWithUnderscore]
 def exactHalfShrinkageThreshold (κ : ℝ) : ℝ := (3 / (2 : ℝ) ^ (5 / 3 : ℝ)) * κ ^ (2 / 3 : ℝ)
 theorem exactHalfShrinkageThreshold_def (κ : ℝ) :
     exactHalfShrinkageThreshold κ = (3 / (2 : ℝ) ^ (5 / 3 : ℝ)) * κ ^ (2 / 3 : ℝ) := by rfl
 /-- Exact scalar $L_{1/2}$ half-shrinkage operator at `exactHalfShrinkageThreshold κ`. -/
+@[nolint defsWithUnderscore]
 def exactHalfShrinkageScalar (κ a : ℝ) : ℝ := if exactHalfShrinkageThreshold κ < |a| then
     (2 * a / 3) * (1 + Real.cos (2 * Real.pi / 3 - (2 / 3) * halfShrinkageAngle κ a)) else 0
 theorem exactHalfShrinkageScalar_def (κ a : ℝ) : exactHalfShrinkageScalar κ a =
@@ -719,6 +737,7 @@ theorem exactHalfShrinkageScalar_def (κ a : ℝ) : exactHalfShrinkageScalar κ 
   rw [exactHalfShrinkageScalar_def, abs_zero, ite_eq_right_iff]
   exact fun h ↦ absurd h (not_lt.2 (by rw [exactHalfShrinkageThreshold_def]; positivity))
 /-- Exact coordinatewise vector $L_{1/2}$ half-shrinkage operator. -/
+@[nolint defsWithUnderscore]
 def exactHalfShrinkage {m : ℕ} (κ : ℝ) (a : EuclideanSpace ℝ (Fin m)) :
     EuclideanSpace ℝ (Fin m) := WithLp.toLp 2 fun i ↦ exactHalfShrinkageScalar κ (a i)
 theorem exactHalfShrinkage_def {m : ℕ} (κ : ℝ) : exactHalfShrinkage (m := m) κ =
@@ -727,6 +746,7 @@ theorem exactHalfShrinkage_def {m : ℕ} (κ : ℝ) : exactHalfShrinkage (m := m
     (a : EuclideanSpace ℝ (Fin m)) (i : Fin m) :
     exactHalfShrinkage κ a i = exactHalfShrinkageScalar κ (a i) := by rfl
 /-- Scalar $L_{1/2}$ proximal objective `(1 / 2) * (t - a)^2 + (κ / 2) * |t|^{1/2}`. -/
+@[nolint defsWithUnderscore]
 def scalarHalfObj (κ a t : ℝ) : ℝ := (1 / 2) * (t - a) ^ 2 + (κ / 2) * |t| ^ (1 / 2 : ℝ)
 theorem scalarHalfObj_def (κ a : ℝ) :
     scalarHalfObj κ a = fun t ↦ (1 / 2) * (t - a) ^ 2 + (κ / 2) * |t| ^ (1 / 2 : ℝ) := by rfl
@@ -855,6 +875,7 @@ theorem isMinOn_scalarHalfObj_exactHalfShrinkageScalar {κ : ℝ} (hκ : 0 < κ)
         mul_nonneg (show 0 ≤ 3 / 2 * c ^ 2 - |a| by linarith) (sq_nonneg u)]
     nlinarith [sq_abs a, sq_sub_abs_le_sq_sub t a]
 /-- Proximal center of the two-step inertial `y`-subproblem for sparse signal recovery. -/
+@[nolint defsWithUnderscore]
 def signalYCenter {m : ℕ} (γ lam β₁k β₂k : ℝ)
     (xNext yk yPrev yPrev2 : EuclideanSpace ℝ (Fin m)) : EuclideanSpace ℝ (Fin m) :=
   yk + (1 / lam) • (γ • (xNext - yk) + β₁k • (yk - yPrev) + β₂k • (yPrev - yPrev2))
@@ -863,6 +884,7 @@ theorem signalYCenter_def {m : ℕ} (γ lam β₁k β₂k : ℝ)
     signalYCenter γ lam β₁k β₂k xNext yk yPrev yPrev2 =
       yk + (1 / lam) • (γ • (xNext - yk) + β₁k • (yk - yPrev) + β₂k • (yPrev - yPrev2)) := by rfl
 /-- Objective of the two-step inertial `y`-subproblem for sparse signal recovery. -/
+@[nolint defsWithUnderscore]
 def signalYSubproblemObj {m : ℕ} (η γ lam β₁k β₂k : ℝ)
     (xNext yk yPrev yPrev2 y : EuclideanSpace ℝ (Fin m)) : ℝ :=
   η * lHalfPenalty y + ⟪y, γ • (yk - xNext)⟫_ℝ + (lam / 2) * ‖y - yk‖ ^ 2 +

@@ -23,6 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
@@ -66,7 +67,7 @@ formalized under standard Lean axioms.
   `erfcHalf`, `erfcInvGen`, `sInf_and_tendsto_erfcInvGen_ratio`, `scaledErfcGen`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function MeasureTheory Set
 open scoped ContDiff Interval Topology
@@ -78,7 +79,7 @@ namespace Papers.arxiv_2309_11666
 /-- A deformed logarithmic derivative generator on $(0, 1]$: continuous on $(0, 1]$, continuously
 differentiable on $(0, 1)$ with $L' > 0$ on $(0, 1)$, diverging to $-\infty$ as $t \downarrow 0$,
 and such that $t \mapsto t L'(t)$ is non-decreasing on $(0, 1)$. -/
-def IsDeformedLogGen (L : ℝ → ℝ) : Prop :=
+@[expose] def IsDeformedLogGen (L : ℝ → ℝ) : Prop :=
   ContinuousOn L (Ioc 0 1) ∧ ContDiffOn ℝ 1 L (Ioo 0 1) ∧
     (∀ t ∈ Ioo 0 1, 0 < deriv L t) ∧ Tendsto L (𝓝[>] 0) atBot ∧
     MonotoneOn (fun t ↦ t * deriv L t) (Ioo 0 1)
@@ -90,7 +91,7 @@ theorem isDeformedLogGen_def (L : ℝ → ℝ) :
       MonotoneOn (fun t ↦ t * deriv L t) (Ioo 0 1)) := rfl
 
 /-- Logical characterization of `IsDeformedLogGen`. -/
-@[simp, grind =] theorem isDeformedLogGen_iff {L : ℝ → ℝ} :
+@[grind =] theorem isDeformedLogGen_iff {L : ℝ → ℝ} :
     IsDeformedLogGen L ↔ ContinuousOn L (Ioc 0 1) ∧ ContDiffOn ℝ 1 L (Ioo 0 1) ∧
       (∀ t ∈ Ioo 0 1, 0 < deriv L t) ∧ Tendsto L (𝓝[>] 0) atBot ∧
       MonotoneOn (fun t ↦ t * deriv L t) (Ioo 0 1) := Iff.rfl
@@ -192,7 +193,7 @@ theorem integrableOn_of_isDeformedLogGen {L : ℝ → ℝ} (hL : IsDeformedLogGe
   rwa [Ioc_union_Ioc_eq_Ioc (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num : (1 / 2 : ℝ) ≤ 1)]
 
 /-- Primitive generator $U_L(r) := \int_{(0, r]} L(t)\,\mathrm{d}t$ of $L$. -/
-noncomputable def integralGen (L : ℝ → ℝ) (r : ℝ) : ℝ := ∫ t in Ioc 0 r, L t
+@[expose] noncomputable def integralGen (L : ℝ → ℝ) (r : ℝ) : ℝ := ∫ t in Ioc 0 r, L t
 
 /-- Unfolding equation for `integralGen`. -/
 theorem integralGen_def (L : ℝ → ℝ) (r : ℝ) : integralGen L r = ∫ t in Ioc 0 r, L t := rfl
@@ -303,19 +304,60 @@ theorem scalarBregmanReal_integralGen {L : ℝ → ℝ} (hL : IsDeformedLogGen L
     intervalIntegral.integral_sub hint_rr₀ intervalIntegrable_const,
     intervalIntegral.integral_const, smul_eq_mul]
 
+private lemma intervalIntegral_deriv_eq_sub_of_isDeformedLogGen {L : ℝ → ℝ}
+    (hL : IsDeformedLogGen L) {x y : ℝ} (hx : x ∈ Ioc 0 1) (hy : y ∈ Ioc 0 1) :
+    ∫ s in x..y, deriv L s = L y - L x := by
+  have hint_ioc : ∀ a ∈ Ioc (0 : ℝ) 1, IntegrableOn (deriv L) (Ioc a 1) := by
+    intro a ha; rcases eq_or_lt_of_le ha.2 with rfl | ha1; · simp
+    let b : ℕ → ℝ := fun n ↦ 1 - (1 - a) / ((n : ℝ) + 2)
+    have hb_mem : ∀ n : ℕ, b n ∈ Ioo a 1 := fun n ↦
+      ⟨by dsimp [b]; linarith [div_lt_self (sub_pos.mpr ha1) (by linarith : (1 : ℝ) < n + 2)],
+       by dsimp [b]; linarith [div_pos (sub_pos.mpr ha1) (by linarith : (0 : ℝ) < n + 2)]⟩
+    have hb_lim : Tendsto b atTop (𝓝 1) := by
+      have h0 : Tendsto (fun n : ℕ ↦ (1 - a) / ((n : ℝ) + 2)) atTop (𝓝 0) :=
+        tendsto_const_nhds.div_atTop
+          (tendsto_natCast_atTop_atTop.atTop_add (tendsto_const_nhds (x := (2 : ℝ))))
+      simpa [b] using tendsto_const_nhds.sub h0
+    refine MeasureTheory.integrableOn_Ioc_of_intervalIntegral_norm_bounded_right
+      (I := L 1 - L a) (fun n ↦ ?_) hb_lim (Eventually.of_forall fun n ↦ ?_)
+    · have hsub : Icc a (b n) ⊆ Ioo 0 1 := fun s hs ↦
+        ⟨lt_of_lt_of_le ha.1 hs.1, lt_of_le_of_lt hs.2 (hb_mem n).2⟩
+      exact (hL.continuousOn_deriv.mono hsub).integrableOn_Icc.mono_set Ioc_subset_Icc_self
+    · have hsub : Icc a (b n) ⊆ Ioo 0 1 := fun s hs ↦
+        ⟨lt_of_lt_of_le ha.1 hs.1, lt_of_le_of_lt hs.2 (hb_mem n).2⟩
+      have hcongr : EqOn (fun s ↦ ‖deriv L s‖) (deriv L) (Ioc a (b n)) := fun s hs ↦ by
+        dsimp only; rw [Real.norm_of_nonneg (hL.2.2.1 s (hsub (Ioc_subset_Icc_self hs))).le]
+      rw [setIntegral_congr_fun measurableSet_Ioc hcongr,
+        ← intervalIntegral.integral_of_le (hb_mem n).1.le,
+        intervalIntegral.integral_eq_sub_of_hasDerivAt
+          (fun s hs ↦ hL.hasDerivAt_of_mem_Ioo (hsub (by rwa [uIcc_of_le (hb_mem n).1.le] at hs)))
+          (hL.continuousOn_deriv.mono (by rwa [uIcc_of_le (hb_mem n).1.le])).intervalIntegrable]
+      exact sub_le_sub_right (hL.strictMonoOn.monotoneOn
+        ⟨(hb_mem n).1.trans' ha.1, (hb_mem n).2.le⟩ ⟨zero_lt_one, le_rfl⟩ (hb_mem n).2.le) _
+  have hint : ∀ {u v : ℝ}, u ∈ Ioc 0 1 → v ∈ Ioc 0 1 → u ≤ v →
+      ∫ s in u..v, deriv L s = L v - L u := fun hu hv huv ↦
+    intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le huv
+      (hL.1.mono fun s hs ↦ ⟨lt_of_lt_of_le hu.1 hs.1, hs.2.trans hv.2⟩)
+      (fun s hs ↦ hL.hasDerivAt_of_mem_Ioo ⟨lt_of_lt_of_le hu.1 hs.1.le, lt_of_lt_of_le hs.2 hv.2⟩)
+      ((intervalIntegrable_iff_integrableOn_Ioc_of_le huv).mpr
+        ((hint_ioc _ hu).mono_set (Ioc_subset_Ioc_right hv.2)))
+  rcases le_or_gt x y with hxy | hyx
+  · exact hint hx hy hxy
+  · rw [intervalIntegral.integral_symm, hint hy hx hyx.le, neg_sub]
+
 /-- Double-integral formula $d_{U_L}(r, r_0) = \int_{r_0}^r \int_{r_0}^t L'(s)\,\mathrm{d}s\,
-\mathrm{d}t$ for $r, r_0 \in (0, 1)$. -/
+\mathrm{d}t$ for $r \in [0, 1]$ and $r_0 \in (0, 1]$. -/
 theorem scalarBregmanReal_integralGen_eq_double_integral {L : ℝ → ℝ} (hL : IsDeformedLogGen L)
-    {r r₀ : ℝ} (hr : r ∈ Ioo 0 1) (hr₀ : r₀ ∈ Ioo 0 1) :
+    {r r₀ : ℝ} (hr : r ∈ Icc 0 1) (hr₀ : r₀ ∈ Ioc 0 1) :
     scalarBregmanReal (integralGen L) r r₀ = ∫ t in r₀..r, ∫ s in r₀..t, deriv L s := by
-  rw [scalarBregmanReal_integralGen hL (Ioo_subset_Icc_self hr) (Ioo_subset_Ioc_self hr₀)]
-  refine intervalIntegral.integral_congr fun t ht ↦ ?_
-  have hsub : uIcc r₀ t ⊆ Ioo 0 1 := fun s hs ↦
-    (convex_Ioo 0 1).ordConnected.uIcc_subset hr₀
-      ((convex_Ioo 0 1).ordConnected.uIcc_subset hr₀ hr ht) hs
-  exact (intervalIntegral.integral_eq_sub_of_hasDerivAt
-    (fun s hs ↦ hL.hasDerivAt_of_mem_Ioo (hsub hs))
-    (hL.continuousOn_deriv.mono hsub).intervalIntegrable).symm
+  rw [scalarBregmanReal_integralGen hL hr hr₀]
+  refine intervalIntegral.integral_congr_ae (Eventually.of_forall fun t ht ↦ ?_)
+  have ht_Ioc : t ∈ Ioc 0 1 := by
+    rcases le_or_gt r₀ r with hle | hlt
+    · rw [uIoc_of_le hle] at ht; exact ⟨lt_of_lt_of_le hr₀.1 ht.1.le, ht.2.trans hr.2⟩
+    · rw [uIoc_comm, uIoc_of_le hlt.le] at ht
+      exact ⟨lt_of_le_of_lt hr.1 ht.1, ht.2.trans hr₀.2⟩
+  exact (intervalIntegral_deriv_eq_sub_of_isDeformedLogGen hL hr₀ ht_Ioc).symm
 
 /-- Converse correspondence: if $U$ is a regular scalar Bregman generator on $[0, 1]$, then
 `unitDeriv U` is a deformed logarithmic derivative generator on $(0, 1]$. -/
@@ -361,7 +403,7 @@ theorem integralGen_unitDeriv {U : ℝ → ℝ} (hU : IsRegularBregmanGen U) {r 
 
 /-- Normalized deformed logarithmic derivative
 $\ell(t) := (L(1) - \int_0^1 L(s)\,\mathrm{d}s)^{-1} (L(t) - \int_0^1 L(s)\,\mathrm{d}s)$. -/
-noncomputable def normalizedDeformedLog (L : ℝ → ℝ) (t : ℝ) : ℝ :=
+@[expose] noncomputable def normalizedDeformedLog (L : ℝ → ℝ) (t : ℝ) : ℝ :=
   (L 1 - ∫ s in Ioc 0 1, L s)⁻¹ * (L t - ∫ s in Ioc 0 1, L s)
 
 /-- Unfolding equation for `normalizedDeformedLog`. -/
@@ -461,7 +503,7 @@ theorem mul_integral_Ioc_inv_mul_eq_integralGen (L : ℝ → ℝ) {a : ℝ} (ha 
 
 /-- Model Kullback–Leibler scalar generator $U_o(r) = r \log r$ for $r > 0$, extended by $0$ for
 $r \le 0$. -/
-noncomputable def klUnitGen (r : ℝ) : ℝ := if 0 < r then r * Real.log r else 0
+@[expose] noncomputable def klUnitGen (r : ℝ) : ℝ := if 0 < r then r * Real.log r else 0
 
 /-- Unfolding equation for `klUnitGen`. -/
 theorem klUnitGen_def (r : ℝ) : klUnitGen r = if 0 < r then r * Real.log r else 0 := rfl
@@ -583,7 +625,7 @@ theorem scalarBregmanReal_klUnitGen_zero_left {r₀ : ℝ} (hr₀ : r₀ ∈ Ioc
   rw [scalarBregmanReal_def, klUnitGen_zero, klUnitGen_of_pos hr₀.1, unitDeriv_klUnitGen hr₀]; ring
 
 /-- Symmetric Fermi–Dirac generator $U_{\mathrm{s}}(r) := U_o(r) + U_o(1 - r)$. -/
-noncomputable def fermiDiracGen (r : ℝ) : ℝ := klUnitGen r + klUnitGen (1 - r)
+@[expose] noncomputable def fermiDiracGen (r : ℝ) : ℝ := klUnitGen r + klUnitGen (1 - r)
 
 /-- Unfolding equation for `fermiDiracGen`. -/
 theorem fermiDiracGen_def (r : ℝ) : fermiDiracGen r = klUnitGen r + klUnitGen (1 - r) := rfl
@@ -671,7 +713,7 @@ theorem not_contDiffOn_one_fermiDiracGen_Ioc : ¬ ContDiffOn ℝ 1 fermiDiracGen
   exact not_tendsto_nhds_of_tendsto_atTop hlim_top _ hlim_fin
 
 /-- Domain-scaled Fermi–Dirac generator $(U_{\mathrm{s}})_1^a(r) := a U_{\mathrm{s}}(a^{-1} r)$. -/
-noncomputable def scaledFermiDiracGen (a r : ℝ) : ℝ := a * fermiDiracGen (a⁻¹ * r)
+@[expose] noncomputable def scaledFermiDiracGen (a r : ℝ) : ℝ := a * fermiDiracGen (a⁻¹ * r)
 
 /-- Unfolding equation for `scaledFermiDiracGen`. -/
 theorem scaledFermiDiracGen_def (a r : ℝ) : scaledFermiDiracGen a r = a * fermiDiracGen (a⁻¹ * r) :=
@@ -711,7 +753,7 @@ theorem isRegularBregmanGen_scaledFermiDiracGen {a : ℝ} (ha : 1 < a) :
 
 /-- The $q$-logarithmic function $\ln_q(t)$, equal to $\log t$ when $q = 1$ (and $t > 0$, guarded
 by $0$ for $t \le 0$) and $(t^{1 - q} - 1)/(1 - q)$ when $q \ne 1$. -/
-noncomputable def qLogReal (q t : ℝ) : ℝ :=
+@[expose] noncomputable def qLogReal (q t : ℝ) : ℝ :=
   if q = 1 then (if 0 < t then Real.log t else 0) else (t ^ (1 - q) - 1) / (1 - q)
 
 /-- Unfolding equation for `qLogReal`. -/
@@ -824,7 +866,7 @@ theorem integralGen_qLogReal_one_eq_affineGen_klUnitGen :
 
 /-- Deformed power-logarithmic function $L_\alpha(t) := -\ln_{1 - \alpha}(-\log t)$ on $(0, 1)$,
 extended to $t = 1$ by $\alpha^{-1}$ when $\alpha > 0$ and by $0$ elsewhere. -/
-noncomputable def powerLogGen (α t : ℝ) : ℝ :=
+@[expose] noncomputable def powerLogGen (α t : ℝ) : ℝ :=
   if 0 < t ∧ t < 1 then -qLogReal (1 - α) (-Real.log t) else if t = 1 ∧ 0 < α then α⁻¹ else 0
 
 /-- Unfolding equation for `powerLogGen`. -/
@@ -1045,7 +1087,7 @@ theorem integral_powerLogGen_Ioc_zero_one {α : ℝ} (hα : α ∈ Ioc 0 1) :
 
 /-- Normalized power-logarithm generator $\ell_\alpha(t) := -(-\log t)^\alpha / \Gamma(\alpha + 1)
 + 1$ for $t \in (0, 1)$, extended by $1$ outside $(0, 1)$. -/
-noncomputable def normPowerLogGen (α t : ℝ) : ℝ :=
+@[expose] noncomputable def normPowerLogGen (α t : ℝ) : ℝ :=
   if 0 < t ∧ t < 1 then -((-Real.log t) ^ α) / Real.Gamma (α + 1) + 1 else 1
 
 /-- Unfolding equation for `normPowerLogGen`. -/
@@ -1075,7 +1117,7 @@ theorem isDeformedLogGen_normPowerLogGen {α : ℝ} (hα : α ∈ Ioc 0 1) :
 /-- Upper-incomplete-gamma Bregman generator
 $U_\alpha(r) := -\Gamma(\alpha + 1)^{-1} \Gamma(\alpha + 1, -\log r) + r$ on $(0, 1]$, extended by
 $0$ outside $(0, 1]$. -/
-noncomputable def incompleteGammaGen (α r : ℝ) : ℝ :=
+@[expose] noncomputable def incompleteGammaGen (α r : ℝ) : ℝ :=
   if 0 < r ∧ r ≤ 1 then
     -(Real.Gamma (α + 1))⁻¹ * Real.upperIncompleteGamma (α + 1) (-Real.log r) + r else 0
 
@@ -1176,7 +1218,7 @@ theorem derivInv_incompleteGammaGen {α : ℝ} (hα : α ∈ Ioc 0 1) {τ : ℝ}
 /-! ### 5. Complementary Error Function Generator $(H, W_1^a)$ -/
 
 /-- Rescaled complementary error function $\tau \mapsto \frac{1}{2} \mathrm{erfc}(-\tau / 2)$. -/
-noncomputable def erfcHalf (τ : ℝ) : ℝ := TauCeti.Real.erfc (-τ / 2) / 2
+@[expose] noncomputable def erfcHalf (τ : ℝ) : ℝ := TauCeti.Real.erfc (-τ / 2) / 2
 
 /-- Unfolding equation for `erfcHalf`. -/
 theorem erfcHalf_def (τ : ℝ) : erfcHalf τ = TauCeti.Real.erfc (-τ / 2) / 2 := rfl
@@ -1226,7 +1268,7 @@ theorem deriv_erfcHalf (τ : ℝ) :
 
 /-- Inverse complementary error function generator $H(t) := 2\,\mathrm{erfInv}(2t - 1)$ on
 $(0, 1)$, inverse to `erfcHalf`. -/
-noncomputable def erfcInvGen (t : ℝ) : ℝ := 2 * Real.erfInv (2 * t - 1)
+@[expose] noncomputable def erfcInvGen (t : ℝ) : ℝ := 2 * Real.erfInv (2 * t - 1)
 
 /-- Unfolding equation for `erfcInvGen`. -/
 theorem erfcInvGen_def (t : ℝ) : erfcInvGen t = 2 * Real.erfInv (2 * t - 1) := rfl
@@ -1430,7 +1472,8 @@ theorem monotoneOn_mul_deriv_erfcInvGen :
 
 /-- Domain-scaled complementary-error-function Bregman generator
 $W_1^a(r) := \int_{(0, r]} H(a^{-1} t)\,\mathrm{d}t$. -/
-noncomputable def scaledErfcGen (a r : ℝ) : ℝ := integralGen (fun t ↦ erfcInvGen (a⁻¹ * t)) r
+@[expose] noncomputable def scaledErfcGen (a r : ℝ) : ℝ :=
+  integralGen (fun t ↦ erfcInvGen (a⁻¹ * t)) r
 
 /-- Unfolding equation for `scaledErfcGen`. -/
 theorem scaledErfcGen_def (a r : ℝ) :

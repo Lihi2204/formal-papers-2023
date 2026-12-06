@@ -32,16 +32,21 @@ under standard Lean axioms:
    `kResidualMatrix`, `kUpsetLoss`, `kAngularBox`, `rawConfidenceMatrix`, `normConfidenceMatrix`,
    `reweightedAdj`, `reweightedSkewAdj`, `edgeGroupAssign`, `groupReweightedAdj`, `groupTriangles`,
    `triangleAngleSum`, `groupCycleLoss`, `cycleLoss`, `unweightedSkewAdj`, `fixedGroupAdj`,
-   `fixedGroupCycleLoss`, `fixedCycleLoss`, and `kAngularMSE`.
+   `fixedGroupCycleLoss`, `fixedCycleLoss`, `unweightedGroupAdj`, `unweightedGroupCycleLoss`,
+   `unweightedCycleLoss`, `reweightedFixedGroupAdj`, `reweightedFixedGroupCycleLoss`,
+   `reweightedFixedCycleLoss`, `IsStrictEdgeGroupAssign`, and `kAngularMSE`.
 
 ## Main declarations
 
-- `Papers.«arxiv-2310.05842».modTwoPi`, `Papers.«arxiv-2310.05842».circleDist`,
-  `Papers.«arxiv-2310.05842».IsOffsetAdjacency`.
-- `Papers.«arxiv-2310.05842».upsetLoss`, `Papers.«arxiv-2310.05842».angularMSE`.
-- `Papers.«arxiv-2310.05842».kUpsetLoss`, `Papers.«arxiv-2310.05842».edgeGroupAssign`,
-  `Papers.«arxiv-2310.05842».cycleLoss`, `Papers.«arxiv-2310.05842».fixedCycleLoss`,
-  `Papers.«arxiv-2310.05842».kAngularMSE`.
+- `Papers.arxiv_2310_05842.modTwoPi`, `Papers.arxiv_2310_05842.circleDist`,
+  `Papers.arxiv_2310_05842.IsOffsetAdjacency`.
+- `Papers.arxiv_2310_05842.upsetLoss`, `Papers.arxiv_2310_05842.angularMSE`.
+- `Papers.arxiv_2310_05842.kUpsetLoss`, `Papers.arxiv_2310_05842.edgeGroupAssign`,
+  `Papers.arxiv_2310_05842.cycleLoss`, `Papers.arxiv_2310_05842.fixedCycleLoss`,
+  `Papers.arxiv_2310_05842.unweightedCycleLoss`,
+  `Papers.arxiv_2310_05842.reweightedFixedCycleLoss`,
+  `Papers.arxiv_2310_05842.IsStrictEdgeGroupAssign`,
+  `Papers.arxiv_2310_05842.kAngularMSE`.
 
 ## Source correspondence
 
@@ -51,17 +56,16 @@ Anchored to `ICLR2024.tex` (`arXiv:2310.05842v1`):
   `modTwoPi_nonneg`, `modTwoPi_lt_two_pi`, `noiselessOffset`, `noiselessOffset_def`,
   `IsOneSidedAdjacency`, `isOneSidedAdjacency_def`, `isOneSidedAdjacency_iff`,
   `IsOffsetAdjacency`, `isOffsetAdjacency_def`, `isOffsetAdjacency_iff`.
-- Section 4.1 (`\label{eq:loss_upset}`, `\label{eq:mse}`, `ICLR2024.tex:205-237, 478`):
+- Section 4.1 (Eqs. (1) and (2), `ICLR2024.tex:205-237, 478`):
   `circleDist`, `circleDist_def`, `estDiffMatrix`, `estDiffMatrix_def`, `estDiffMatrix_apply`,
   `residualMatrix`, `residualMatrix_def`, `residualMatrix_apply`, `residualMatrix_of_eq_zero`,
   `residualMatrix_of_ne_zero`, `nonzeroCount`, `nonzeroCount_def`, `nonzeroCount_pos_iff`,
   `upsetLoss`, `upsetLoss_def`, `angularBox`, `angularBox_def`, `mem_angularBox_iff`,
   `angularMSE`, `angularMSE_def`.
-- Section 4.2 (`\label{sec:cycle_consistency}`, `ICLR2024.tex:240-256`):
+- Section 4.2 (`ICLR2024.tex:240-256`):
   `activeTriangles`, `mem_activeTriangles_iff`, `cycleInconsistencyLevel`,
   `cycleInconsistencyLevel_def`.
-- Section 4.3 and Appendix A.1 (`\label{eq:graph_assignment}`, `\label{eq:cycle}`,
-  `ICLR2024.tex:258-303, 487-492`):
+- Section 4.3 and Appendix A.1 (Eqs. (4) and (5), `ICLR2024.tex:258-303, 487-495`):
   `kEstDiffMatrix`, `kEstDiffMatrix_apply`, `kGroupResidualMatrix`, `kGroupResidualMatrix_apply`,
   `kResidualMatrix`, `kResidualMatrix_apply`, `kUpsetLoss`, `kUpsetLoss_def`, `kAngularBox`,
   `mem_kAngularBox_iff`, `rawConfidenceMatrix`, `rawConfidenceMatrix_apply`,
@@ -72,7 +76,12 @@ Anchored to `ICLR2024.tex` (`arXiv:2310.05842v1`):
   `triangleAngleSum`, `triangleAngleSum_apply`, `groupCycleLoss`, `groupCycleLoss_def`,
   `cycleLoss`, `cycleLoss_def`, `unweightedSkewAdj`, `unweightedSkewAdj_apply`, `fixedGroupAdj`,
   `fixedGroupAdj_apply`, `fixedGroupCycleLoss`, `fixedGroupCycleLoss_def`, `fixedCycleLoss`,
-  `fixedCycleLoss_def`, `kAngularMSE`, `kAngularMSE_def`.
+  `fixedCycleLoss_def`, `unweightedGroupAdj`, `unweightedGroupAdj_apply`,
+  `unweightedGroupCycleLoss`, `unweightedGroupCycleLoss_def`, `unweightedCycleLoss`,
+  `unweightedCycleLoss_def`, `reweightedFixedGroupAdj`, `reweightedFixedGroupAdj_apply`,
+  `reweightedFixedGroupCycleLoss`, `reweightedFixedGroupCycleLoss_def`,
+  `reweightedFixedCycleLoss`, `reweightedFixedCycleLoss_def`, `IsStrictEdgeGroupAssign`,
+  `isStrictEdgeGroupAssign_def`, `isStrictEdgeGroupAssign_iff`, `kAngularMSE`, `kAngularMSE_def`.
 -/
 
 public section
@@ -128,7 +137,6 @@ theorem isOneSidedAdjacency_def {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) :
       (∀ i : Fin n, A i i = 0) ∧ ∀ i j : Fin n, A i j = 0 ∨ A j i = 0 := by rfl
 
 /-- Simplification equivalence for `IsOneSidedAdjacency`. -/
-@[simp, grind =]
 theorem isOneSidedAdjacency_iff {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ} :
     IsOneSidedAdjacency A ↔
       (∀ i : Fin n, A i i = 0) ∧ ∀ i j : Fin n, A i j = 0 ∨ A j i = 0 := by rfl
@@ -143,7 +151,6 @@ theorem isOffsetAdjacency_def {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) :
       IsOneSidedAdjacency A ∧ ∀ i j : Fin n, A i j ∈ Set.Ico (0 : ℝ) (2 * Real.pi) := by rfl
 
 /-- Simplification equivalence for `IsOffsetAdjacency`. -/
-@[simp, grind =]
 theorem isOffsetAdjacency_iff {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ} :
     IsOffsetAdjacency A ↔
       IsOneSidedAdjacency A ∧ ∀ i j : Fin n, A i j ∈ Set.Ico (0 : ℝ) (2 * Real.pi) := by rfl
@@ -460,6 +467,29 @@ theorem edgeGroupAssign_score_le {n k : ℕ} [NeZero k] (A : Matrix (Fin n) (Fin
   rw [heq]
   exact Finset.inf'_le (edgeGroupScore A r i j) (Finset.mem_univ l)
 
+/-- If `l₀` attains the minimum symmetrized residual and every strictly smaller index `l < l₀`
+has strictly larger symmetrized residual, then `edgeGroupAssign A r i j = l₀`. -/
+theorem edgeGroupAssign_eq_of_le {n k : ℕ} [NeZero k] (A : Matrix (Fin n) (Fin n) ℝ)
+    (r : Matrix (Fin n) (Fin k) ℝ) (i j : Fin n) {l₀ : Fin k}
+    (hle : ∀ l : Fin k, kGroupResidualMatrix A r l₀ i j + kGroupResidualMatrix A r l₀ j i ≤
+      kGroupResidualMatrix A r l i j + kGroupResidualMatrix A r l j i)
+    (hlt : ∀ l : Fin k, l < l₀ →
+      kGroupResidualMatrix A r l₀ i j + kGroupResidualMatrix A r l₀ j i <
+        kGroupResidualMatrix A r l i j + kGroupResidualMatrix A r l j i) :
+    edgeGroupAssign A r i j = l₀ := by
+  classical
+  unfold edgeGroupAssign
+  set m : ℝ := Finset.univ.inf' Finset.univ_nonempty (edgeGroupScore A r i j)
+  have hm : m = edgeGroupScore A r i j l₀ :=
+    le_antisymm (Finset.inf'_le _ (Finset.mem_univ l₀)) (Finset.le_inf' _ _ fun l _ ↦ hle l)
+  have hne : (Finset.univ.filter fun l : Fin k ↦ edgeGroupScore A r i j l = m).Nonempty :=
+    ⟨l₀, Finset.mem_filter.mpr ⟨Finset.mem_univ l₀, hm.symm⟩⟩
+  refine le_antisymm (Finset.min'_le _ l₀ (Finset.mem_filter.mpr ⟨Finset.mem_univ l₀, hm.symm⟩)) ?_
+  have hmem := Finset.min'_mem (Finset.univ.filter fun l : Fin k ↦ edgeGroupScore A r i j l = m) hne
+  have heq := (Finset.mem_filter.mp hmem).2
+  by_contra! hlt_min
+  exact (hlt _ hlt_min).ne' (heq.trans hm)
+
 /-- Group-`l` estimated denoised adjacency matrix `Ã^{(l)}_{i,j} = 1(g(i, j) = l) · Ã_{i,j}`. -/
 noncomputable def groupReweightedAdj {n k : ℕ} [NeZero k] (A : Matrix (Fin n) (Fin n) ℝ)
     (r : Matrix (Fin n) (Fin k) ℝ) (l : Fin k) : Matrix (Fin n) (Fin n) ℝ :=
@@ -570,6 +600,123 @@ noncomputable def fixedCycleLoss {n k : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
 theorem fixedCycleLoss_def {n k : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (g : Fin n → Fin n → Fin k) :
     fixedCycleLoss A g = (∑ l : Fin k, fixedGroupCycleLoss A g l) / (k : ℝ) := by rfl
+
+/-- `r`-dependent unweighted group-`l` adjacency matrix omitting confidence reweighting `C̃` while
+retaining the `r`-dependent edge-to-group assignment `edgeGroupAssign A r`. -/
+noncomputable def unweightedGroupAdj {n k : ℕ} [NeZero k] (A : Matrix (Fin n) (Fin n) ℝ)
+    (r : Matrix (Fin n) (Fin k) ℝ) (l : Fin k) : Matrix (Fin n) (Fin n) ℝ :=
+  fixedGroupAdj A (edgeGroupAssign A r) l
+
+/-- Entrywise evaluation of `unweightedGroupAdj`. -/
+@[simp]
+theorem unweightedGroupAdj_apply {n k : ℕ} [NeZero k] (A : Matrix (Fin n) (Fin n) ℝ)
+    (r : Matrix (Fin n) (Fin k) ℝ) (l : Fin k) (i j : Fin n) :
+    unweightedGroupAdj A r l i j =
+      if edgeGroupAssign A r i j = l then unweightedSkewAdj A i j else 0 := by rfl
+
+/-- `r`-dependent group-`l` cycle inconsistency loss omitting confidence reweighting `C̃` while
+retaining `r`-dependent `edgeGroupAssign A r`. -/
+noncomputable def unweightedGroupCycleLoss {n k : ℕ} [NeZero k] (A : Matrix (Fin n) (Fin n) ℝ)
+    (r : Matrix (Fin n) (Fin k) ℝ) (l : Fin k) : ℝ :=
+  fixedGroupCycleLoss A (edgeGroupAssign A r) l
+
+/-- Definitional unfolding of `unweightedGroupCycleLoss`. -/
+theorem unweightedGroupCycleLoss_def {n k : ℕ} [NeZero k] (A : Matrix (Fin n) (Fin n) ℝ)
+    (r : Matrix (Fin n) (Fin k) ℝ) (l : Fin k) :
+    unweightedGroupCycleLoss A r l = fixedGroupCycleLoss A (edgeGroupAssign A r) l := by rfl
+
+/-- Total `r`-dependent unweighted cycle inconsistency loss
+`(1 / k) ∑_{l=1}^k unweightedGroupCycleLoss A r l`. -/
+noncomputable def unweightedCycleLoss {n k : ℕ} [NeZero k] (A : Matrix (Fin n) (Fin n) ℝ)
+    (r : Matrix (Fin n) (Fin k) ℝ) : ℝ :=
+  fixedCycleLoss A (edgeGroupAssign A r)
+
+/-- Definitional unfolding of `unweightedCycleLoss`. -/
+theorem unweightedCycleLoss_def {n k : ℕ} [NeZero k] (A : Matrix (Fin n) (Fin n) ℝ)
+    (r : Matrix (Fin n) (Fin k) ℝ) :
+    unweightedCycleLoss A r = fixedCycleLoss A (edgeGroupAssign A r) := by rfl
+
+/-- Confidence-reweighted group-`l` adjacency matrix under a fixed edge-to-group assignment
+`g : Fin n → Fin n → Fin k` and `r`-dependent `reweightedSkewAdj A r`. -/
+noncomputable def reweightedFixedGroupAdj {n k : ℕ} [NeZero k] (A : Matrix (Fin n) (Fin n) ℝ)
+    (g : Fin n → Fin n → Fin k) (r : Matrix (Fin n) (Fin k) ℝ) (l : Fin k) :
+    Matrix (Fin n) (Fin n) ℝ :=
+  Matrix.of fun i j ↦ if g i j = l then reweightedSkewAdj A r i j else 0
+
+/-- Entrywise evaluation of `reweightedFixedGroupAdj`. -/
+@[simp]
+theorem reweightedFixedGroupAdj_apply {n k : ℕ} [NeZero k] (A : Matrix (Fin n) (Fin n) ℝ)
+    (g : Fin n → Fin n → Fin k) (r : Matrix (Fin n) (Fin k) ℝ) (l : Fin k) (i j : Fin n) :
+    reweightedFixedGroupAdj A g r l i j =
+      if g i j = l then reweightedSkewAdj A r i j else 0 := by rfl
+
+/-- Confidence-reweighted group-`l` cycle inconsistency loss under a fixed edge-to-group
+assignment `g` and `r`-dependent `reweightedSkewAdj A r`. -/
+noncomputable def reweightedFixedGroupCycleLoss {n k : ℕ} [NeZero k]
+    (A : Matrix (Fin n) (Fin n) ℝ) (g : Fin n → Fin n → Fin k) (r : Matrix (Fin n) (Fin k) ℝ)
+    (l : Fin k) : ℝ :=
+  let A_l := reweightedFixedGroupAdj A g r l
+  (∑ t ∈ activeTriangles A_l, circleDist (A_l t.1 t.2.1 + A_l t.2.1 t.2.2 + A_l t.2.2 t.1)) /
+    ((activeTriangles A_l).card : ℝ)
+
+/-- Definitional unfolding of `reweightedFixedGroupCycleLoss`. -/
+theorem reweightedFixedGroupCycleLoss_def {n k : ℕ} [NeZero k] (A : Matrix (Fin n) (Fin n) ℝ)
+    (g : Fin n → Fin n → Fin k) (r : Matrix (Fin n) (Fin k) ℝ) (l : Fin k) :
+    reweightedFixedGroupCycleLoss A g r l =
+      (∑ t ∈ activeTriangles (reweightedFixedGroupAdj A g r l),
+        circleDist (reweightedFixedGroupAdj A g r l t.1 t.2.1 +
+          reweightedFixedGroupAdj A g r l t.2.1 t.2.2 +
+          reweightedFixedGroupAdj A g r l t.2.2 t.1)) /
+        ((activeTriangles (reweightedFixedGroupAdj A g r l)).card : ℝ) := by rfl
+
+/-- Total confidence-reweighted cycle inconsistency loss under a fixed edge-to-group assignment `g`
+and `r`-dependent confidence reweighting `normConfidenceMatrix A r`. -/
+noncomputable def reweightedFixedCycleLoss {n k : ℕ} [NeZero k] (A : Matrix (Fin n) (Fin n) ℝ)
+    (g : Fin n → Fin n → Fin k) (r : Matrix (Fin n) (Fin k) ℝ) : ℝ :=
+  (∑ l : Fin k, reweightedFixedGroupCycleLoss A g r l) / (k : ℝ)
+
+/-- Definitional unfolding of `reweightedFixedCycleLoss`. -/
+theorem reweightedFixedCycleLoss_def {n k : ℕ} [NeZero k] (A : Matrix (Fin n) (Fin n) ℝ)
+    (g : Fin n → Fin n → Fin k) (r : Matrix (Fin n) (Fin k) ℝ) :
+    reweightedFixedCycleLoss A g r =
+      (∑ l : Fin k, reweightedFixedGroupCycleLoss A g r l) / (k : ℝ) := by rfl
+
+/-- Strict tie-free edge-to-group assignment predicate at `r`: on every active undirected pair
+`(i, j)` with `A i j ≠ 0 ∨ A j i ≠ 0`, `edgeGroupAssign A r i j` strictly minimizes the
+symmetrized residual `M^{(l)}_{i,j} + M^{(l)}_{j,i}` across `l : Fin k`. -/
+def IsStrictEdgeGroupAssign {n k : ℕ} [NeZero k] (A : Matrix (Fin n) (Fin n) ℝ)
+    (r : Matrix (Fin n) (Fin k) ℝ) : Prop :=
+  ∀ i j : Fin n, A i j ≠ 0 ∨ A j i ≠ 0 →
+    ∀ l : Fin k, l ≠ edgeGroupAssign A r i j →
+      kGroupResidualMatrix A r (edgeGroupAssign A r i j) i j +
+          kGroupResidualMatrix A r (edgeGroupAssign A r i j) j i <
+        kGroupResidualMatrix A r l i j + kGroupResidualMatrix A r l j i
+
+/-- Definitional unfolding of `IsStrictEdgeGroupAssign`. -/
+theorem isStrictEdgeGroupAssign_def {n k : ℕ} [NeZero k] (A : Matrix (Fin n) (Fin n) ℝ)
+    (r : Matrix (Fin n) (Fin k) ℝ) :
+    IsStrictEdgeGroupAssign A r ↔
+      ∀ i j : Fin n, A i j ≠ 0 ∨ A j i ≠ 0 →
+        ∀ l : Fin k, l ≠ edgeGroupAssign A r i j →
+          kGroupResidualMatrix A r (edgeGroupAssign A r i j) i j +
+              kGroupResidualMatrix A r (edgeGroupAssign A r i j) j i <
+            kGroupResidualMatrix A r l i j + kGroupResidualMatrix A r l j i := by rfl
+
+/-- Simplification equivalence for `IsStrictEdgeGroupAssign`. -/
+theorem isStrictEdgeGroupAssign_iff {n k : ℕ} [NeZero k] {A : Matrix (Fin n) (Fin n) ℝ}
+    {r : Matrix (Fin n) (Fin k) ℝ} :
+    IsStrictEdgeGroupAssign A r ↔
+      ∀ i j : Fin n, A i j ≠ 0 ∨ A j i ≠ 0 →
+        ∀ l : Fin k, l ≠ edgeGroupAssign A r i j →
+          kGroupResidualMatrix A r (edgeGroupAssign A r i j) i j +
+              kGroupResidualMatrix A r (edgeGroupAssign A r i j) j i <
+            kGroupResidualMatrix A r l i j + kGroupResidualMatrix A r l j i := by rfl
+
+/-- For `k = 1`, `IsStrictEdgeGroupAssign A r` holds unconditionally. -/
+theorem isStrictEdgeGroupAssign_fin1 {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
+    (r : Matrix (Fin n) (Fin 1) ℝ) :
+    IsStrictEdgeGroupAssign A r := fun _ _ _ l hl ↦
+  False.elim (hl (Subsingleton.elim l _))
 
 /-- Permutation-invariant `k`-synchronization evaluation averaging the minimum column-permuted sum
 of `angularMSE` over `Equiv.Perm (Fin k)`. -/

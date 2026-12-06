@@ -19,9 +19,9 @@ import Mathlib.MeasureTheory.Constructions.Pi
 # Pareto Edge-Weight and Inhomogeneous Random Graph Witnesses
 
 This module constructs concrete, non-degenerate edge-weight probability measures and inhomogeneous
-edge-probability laws witnessing that the hypotheses of Theorem 2 (`\label{thm_col}`) and
-Theorem 3(a)–(b) (`\label{thm_grl}`) of Ghurumuruhan Ganesan, *Weighted Domination and Colouring
-in Random Graphs* (`arXiv:2301.05385v1`), are jointly satisfiable:
+edge-probability laws witnessing that the hypotheses of Theorem 2 and Theorem 3(a)–(b) of
+Ghurumuruhan Ganesan, *Weighted Domination and Colouring in Random Graphs* (`arXiv:2301.05385v1`),
+are jointly satisfiable:
 
 1. **Pareto(r) edge-weight probability measure on `[1, ∞)`**:
    - `paretoWeightDensity` and `paretoWeightMeasure` defining the density
@@ -55,8 +55,8 @@ in Random Graphs* (`arXiv:2301.05385v1`), are jointly satisfiable:
 
 ## Source correspondence
 
-Witnesses joint satisfiability of the hypotheses of Section 3 (`\label{sec_col}`, Theorem 2
-`\label{thm_col}` and Theorem 3 `\label{thm_grl}`) of `main.tex`.
+Witnesses joint satisfiability of the hypotheses of Section 3 (Theorem 2 and Theorem 3) of
+`main.tex`.
 -/
 
 public section
@@ -71,10 +71,12 @@ open scoped ENNReal Finset _root_.ProbabilityTheory unitInterval
 section ParetoWeights
 
 /-- Pareto(r) edge-weight probability density `f(x) = r * x ^ (-r - 1)` supported on `(1, ∞)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def paretoWeightDensity (r x : ℝ) : ℝ :=
   Set.Ioi (1 : ℝ) |>.indicator (fun t ↦ r * t ^ (-r - 1)) x
 
 /-- Pareto(r) edge-weight probability measure on `ℝ`, supported on `[1, ∞)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def paretoWeightMeasure (r : ℝ) : Measure ℝ :=
   volume.withDensity (fun x ↦ ENNReal.ofReal (paretoWeightDensity r x))
 
@@ -206,6 +208,7 @@ private lemma parityEdgeProbAux_symm (n : ℕ) (u v : Fin n) :
 
 /-- Inhomogeneous edge-probability law on `Fin n` (`n ≥ 3`): assigns `(2 √n)⁻¹` to pairs of
 vertices of the same parity and `(√n)⁻¹` to pairs of opposite parity. -/
+@[nolint defsWithUnderscore]
 noncomputable def inhomogeneousParityEdgeProb (n : ℕ) (e : Sym2 (Fin n)) : unitInterval :=
   Sym2.lift ⟨parityEdgeProbAux n, parityEdgeProbAux_symm n⟩ e
 
@@ -320,7 +323,7 @@ end ParityEdgeProb
 
 section NonVacuity
 
-/-- Joint non-vacuity of Theorem 2 (`\label{thm_col}`): instantiating
+/-- Joint non-vacuity of Theorem 2: instantiating
 `inhomogeneous_chromaticNumber_bounds` with `α = 1/2`, `β_up = 1/2`, `β_low = 1/2`, `C₁ = 1/2`,
 `C₂ = 1` on `p = inhomogeneousParityEdgeProb n` yields positive constants `D₂, D₃, D₄` and an
 explicit threshold `N₀ ≥ 3` above which both chromatic-number concentration bounds hold. -/
@@ -354,7 +357,7 @@ theorem nonvacuity_theorem2 :
     exact_mod_cast hle
   exact subsetAvgEdgeProb_inhomogeneousParityEdgeProb hn3 hU_card
 
-/-- Joint non-vacuity of Theorem 3(a) (`\label{thm_grl}`(a)): instantiating
+/-- Joint non-vacuity of Theorem 3(a): instantiating
 `randomWeightedColoringNumber_local_bound_pi` with `ν = paretoWeightMeasure 7`, `s = 3`, `β = 1/2`,
 `C₁ = 1/2`, `C₂ = 1` on `p = inhomogeneousParityEdgeProb n` yields `C > 0` and `N₀ ≥ 3` above
 which the stretched-exponential probability bound holds. -/
@@ -380,7 +383,7 @@ theorem nonvacuity_theorem3a :
   obtain ⟨hmain, hn3⟩ := hN₀ n hn
   exact hmain (inhomogeneousParityEdgeProb n) (vertexAvgEdgeProb_inhomogeneousParityEdgeProb hn3)
 
-/-- Joint non-vacuity of Theorem 3(b) (`\label{thm_grl}`(b)): instantiating
+/-- Joint non-vacuity of Theorem 3(b): instantiating
 `randomWeightedColoringNumber_global_bound_pi` with `ν = paretoWeightMeasure 11`, `s = 5`,
 `β = 1/2`, `γ = 1/40`, `C₁ = 1/2`, `C₂ = 1` on `p = inhomogeneousParityEdgeProb n` yields `D > 0`
 and `N₀ ≥ 3` above which the stretched-exponential probability bound holds. -/

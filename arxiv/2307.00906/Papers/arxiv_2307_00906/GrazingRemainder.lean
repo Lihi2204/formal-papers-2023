@@ -35,19 +35,18 @@ Lean axioms.
 
 ## Main results
 
-* `Papers.«arxiv-2307.00906».abs_taylorRemainder_le`: rigorous $O(\epsilon^{3/2})$ third-order
+* `Papers.arxiv_2307_00906.abs_taylorRemainder_le`: rigorous $O(\epsilon^{3/2})$ third-order
   bivariate Taylor remainder bound for $\varphi \in C^3(\mathbb{R}^2)$ with bounded third
   derivative.
-* `Papers.«arxiv-2307.00906».tendsto_taylorRemainder_div_eps`: proof that $R_\epsilon / \epsilon
+* `Papers.arxiv_2307_00906.tendsto_taylorRemainder_div_eps`: proof that $R_\epsilon / \epsilon
   \to 0$ as $\epsilon \to 0^+$.
-* `Papers.«arxiv-2307.00906».tendsto_expected_increment_div_eps`: grazing-collision limit of
-  $\frac{1}{\epsilon}\mathbb{E}[\varphi(v', c') - \varphi(v, c)]$ to the coupled Fokker–Planck
+* `Papers.arxiv_2307_00906.tendsto_expected_increment_div_eps`: pointwise grazing-collision limit
+  of $\frac{1}{\epsilon}\mathbb{E}[\varphi(v', c') - \varphi(v, c)]$ to the coupled Fokker–Planck
   generator integrand.
 
 ## Source correspondence
 
-* Section 3.2 (`\label{FPdes}`): `\label{eq:Tayex}`, `\label{eq:Tayrem}`, `\label{eq:weakfp}`,
-  `\label{eq:remind}`, `\label{eq:phi}`.
+* Section 3.2 (`arxiv_v2.tex:418-564`): Eqs. (3.34)–(3.39).
 -/
 
 public section
@@ -277,7 +276,7 @@ private lemma expectation_bivariateSecondOrderTaylor {Ω : Type*} [MeasurableSpa
   rw [hm1, hm2, hm3, hm4, hm5, expectedTaylorMain_def]
   dsimp only [c1, c2, c3, c4, c5]; field_simp [hε]; ring
 
-private lemma abs_contactLossFun_le {ε μ δ cBar c : ℝ} (hε0 : 0 < ε) (hε1 : ε ≤ 1)
+theorem abs_contactLossFun_le {ε μ δ cBar c : ℝ} (hε0 : 0 < ε) (hε1 : ε ≤ 1)
     (hμ0 : 0 ≤ μ) (hμ1 : μ ≤ 1) :
     let a : ℝ := ((c / cBar) ^ (-δ) - 1) / δ
     |contactLossFun ε μ δ cBar c| ≤
@@ -541,7 +540,7 @@ theorem tendsto_taylorRemainder_div_eps {Ω : Type*} [MeasurableSpace Ω] (Pprob
     rw [mul_assoc K (ε ^ (1 / 2 : ℝ)) ε, ← Real.rpow_add_one hε.1.ne',
       show (1 / 2 : ℝ) + 1 = 3 / 2 by norm_num]
 
-private lemma tendsto_contactLossFun_div_eps {μ δ cBar c : ℝ} (hδ : δ ≠ 0) :
+theorem tendsto_contactLossFun_div_eps {μ δ cBar c : ℝ} (hδ : δ ≠ 0) :
     Tendsto (fun ε ↦ μ * (contactLossFun ε μ δ cBar c / ε)) (𝓝[>] 0)
       (𝓝 (asymptoticContactDrift μ δ cBar c)) := by
   rw [asymptoticContactDrift_of_ne_zero hδ]

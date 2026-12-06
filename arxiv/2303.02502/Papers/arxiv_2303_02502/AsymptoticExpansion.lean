@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Félix del Teso, María Medina, Pablo Ochoa,
    "Higher-order asymptotic expansions and finite difference schemes for the fractional
-   p-Laplacian", arXiv:2303.02502, https://arxiv.org/abs/2303.02502, DOI:
+   p-Laplacian", arXiv:2303.02502v1, https://arxiv.org/abs/2303.02502, DOI:
    https://doi.org/10.1007/s00208-023-02748-x. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -20,7 +20,7 @@ import TauCeti.MeasureTheory.Integral.NormRpow
 # Quadratic Case, Exterior Bridges, One-Dimensional Quadratic Order, and Main Theorems
 
 Completion of the asymptotic mean-value expansion theory of del Teso, Medina, and Ochoa
-(`arXiv:2303.02502`):
+(`arXiv:2303.02502v1`):
 1. Exact `O(r^2)` / `O(r^{2 + 2(1-s)})` convergence in the linear `p = 2` case without `R < 1` or
    gradient non-vanishing hypotheses.
 2. Exterior integrability of `(B_r)^c` for bounded measurable functions when `0 < s < 1` and
@@ -29,8 +29,8 @@ Completion of the asymptotic mean-value expansion theory of del Teso, Medina, an
 3. One-dimensional non-critical radius `noncritRadius1D`, 1D identity for `classicalPLaplacian`,
    and quadratic `O(r^2)` / `O(r^{2 + p(1-s)})` convergence in dimension `1` for every `1 < p`
    away from critical points.
-4. Main uniform theorem (`\label{asympExpUnif}` with exponent `unifConvOrder p`) and main
-   non-critical theorem (`\label{asympExp}` with exponent predicate `IsNoncritConvOrder p γ`),
+4. Main uniform theorem (Theorem 2.1 with exponent `unifConvOrder p`) and main
+   non-critical theorem (Theorem 2.3 with exponent predicate `IsNoncritConvOrder p γ`),
    followed by `[Nontrivial]` positive and negative witnesses on `EuclideanSpace ℝ (Fin 2)`.
 
 ## Main declarations
@@ -52,11 +52,11 @@ Completion of the asymptotic mean-value expansion theory of del Teso, Medina, an
   `asympExp_one_dim_convergence`: complete 1D quadratic theory for all `1 < p`.
 * `unifConvOrder`, `exists_asympExpPLap_sub_classicalPLaplacian_unif`,
   `exists_negFracPLaplacianPV_sub_asympExpFracPLap_unif`,
-  `asympExp_uniform_convergence`: Theorem `\ref{asympExpUnif}`.
+  `asympExp_uniform_convergence`: Theorem 2.1.
 * `IsNoncritConvOrder`,
   `exists_asympExpPLap_sub_classicalPLaplacian_noncrit`,
   `exists_negFracPLaplacianPV_sub_asympExpFracPLap_noncrit`,
-  `asympExp_noncrit_convergence`: Theorem `\ref{asympExp}`.
+  `asympExp_noncrit_convergence`: Theorem 2.3.
 * `isBoundedContDiffOn_of_contDiff_of_isBounded`,
   `witness_isNoncritConvOrder_subquadratic`,
   `witness_not_isNoncritConvOrder`,
@@ -66,16 +66,16 @@ Completion of the asymptotic mean-value expansion theory of del Teso, Medina, an
 ## Source correspondence
 
 * `2023-03-04-OrdersMVP.tex` (`arXiv:2303.02502v1`):
-  * `\label{asympExpUnif}`:
+  * Theorem 2.1, Eqs. (2.3)–(2.5) (lines 379–396):
     `unifConvOrder`, `exists_asympExpPLap_sub_classicalPLaplacian_unif`,
     `exists_negFracPLaplacianPV_sub_asympExpFracPLap_unif`,
     `asympExp_uniform_convergence`.
-  * `\label{asympExp}`:
+  * Theorem 2.3, Eqs. (2.6)–(2.9) (lines 416–437):
     `IsNoncritConvOrder`,
     `exists_asympExpPLap_sub_classicalPLaplacian_noncrit`,
     `exists_negFracPLaplacianPV_sub_asympExpFracPLap_noncrit`,
     `asympExp_noncrit_convergence`.
-  * `\label{thm:1Dresult}`, `\label{eq:asexp1D}`:
+  * Theorem 2.5, Eq. (2.10), Lemma 3.13 (lines 464–477, 1123–1148):
     `noncritRadius1D`,
     `exists_abs_symmSecondDiffPLap_sub_classicalPLaplacian_le_of_finrank_eq_one`,
     `exists_abs_symmSecondDiffPLap_sub_real_le`,
@@ -86,7 +86,7 @@ Completion of the asymptotic mean-value expansion theory of del Teso, Medina, an
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -332,7 +332,7 @@ theorem noncritRadius1D_def {E : Type*} [NormedAddCommGroup E] [InnerProductSpac
     noncritRadius1D x R φ =
       if iteratedFDerivSupNorm 2 (Metric.ball x R) φ = 0 then R / 2
       else min (gradInfNorm (Metric.ball x R) φ / iteratedFDerivSupNorm 2 (Metric.ball x R) φ)
-        (R / 2) := rfl
+        (R / 2) := by rfl
 
 /-- Positivity of `noncritRadius1D` when `0 < R` and `0 < gradInfNorm (ball x R) φ`. -/
 theorem noncritRadius1D_pos {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
@@ -615,8 +615,8 @@ theorem exists_abs_symmSecondDiffPLap_sub_classicalPLaplacian_le_of_finrank_eq_o
     exact (div_le_div_of_nonneg_right hnum (Real.rpow_nonneg hy_pos.le _)).trans_eq
       (by rw [mul_div_assoc, ← Real.rpow_sub hy_pos, show p + 2 - p = 2 by ring, Real.rpow_two])
 
-/-- Real-line specialization (`\label{1d}` and `\label{eq:asexp1D}`) of the 1D quadratic Taylor
-approximation for all `1 < p`. -/
+/-- Real-line specialization (Lemma 3.13 and Eq. (2.10), `2023-03-04-OrdersMVP.tex:464,1123-1148`)
+of the 1D quadratic Taylor approximation for all `1 < p`. -/
 theorem exists_abs_symmSecondDiffPLap_sub_real_le {p : ℝ} (hp : 1 < p) {x₀ R : ℝ} (hR : R < 1)
     {φ : ℝ → ℝ} (hφ : IsBoundedContDiffOn 4 (Metric.ball x₀ R) φ)
     (hgrad : 0 < gradInfNorm (Metric.ball x₀ R) φ) :
@@ -679,8 +679,9 @@ private lemma exists_pv_integral_ball_sub_classicalPLaplacian_le_of_finrank_eq_o
     Real.rpow_two]
   exact hB₀ hx hy.2 ((by simpa [mem_ball_zero_iff] using hy.1 : ‖y‖ < r).trans hr_nc)
 
-/-- One-dimensional local quadratic expansion (`\label{thm:1Dresult}`, local part) for all `1 < p`
-away from critical points (`0 < r < noncritRadius1D x₀ R φ`). -/
+/-- One-dimensional local quadratic expansion (Theorem 2.5, local part, Eq. (2.11),
+`2023-03-04-OrdersMVP.tex:468-477`) for all `1 < p` away from critical points
+(`0 < r < noncritRadius1D x₀ R φ`). -/
 theorem exists_asympExpPLap_sub_classicalPLaplacian_le_of_finrank_eq_one
     (hd1 : Module.finrank ℝ E = 1) {p : ℝ} (hp : 1 < p)
     {x₀ : E} {R : ℝ} (hR : R < 1) {φ : E → ℝ}
@@ -714,8 +715,9 @@ theorem exists_asympExpPLap_sub_classicalPLaplacian_le_of_finrank_eq_one
   exact ⟨hsph.trans (mul_le_mul_of_nonneg_right (le_max_left _ _) (sq_nonneg r)),
     hball.trans (mul_le_mul_of_nonneg_right (le_max_right _ _) (sq_nonneg r))⟩
 
-/-- One-dimensional nonlocal fractional expansion (`\label{thm:1Dresult}`, nonlocal part) of order
-`O(r ^ (2 + p * (1 - s)))` for all `1 < p` and `0 < s < 1` away from critical points. -/
+/-- One-dimensional nonlocal fractional expansion (Theorem 2.5, nonlocal part,
+`2023-03-04-OrdersMVP.tex:468-477`) of order `O(r ^ (2 + p * (1 - s)))` for all `1 < p` and
+`0 < s < 1` away from critical points. -/
 theorem exists_negFracPLaplacianPV_sub_asympExpFracPLap_le_of_finrank_eq_one
     (hd1 : Module.finrank ℝ E = 1) {s p : ℝ} (hs₀ : 0 < s) (hs₁ : s < 1) (hp : 1 < p)
     {x₀ : E} {R : ℝ} (hR : R < 1) {φ : E → ℝ}
@@ -734,9 +736,9 @@ theorem exists_negFracPLaplacianPV_sub_asympExpFracPLap_le_of_finrank_eq_one
       fun C ⟨hC_pos, hC⟩ ↦ ⟨hC_pos, fun {_} hr0 hr_nc {_} hx ↦ by
         rw [Real.rpow_two]; exact hC hr0 hr_nc hx⟩)
 
-/-- Full Theorem `\ref{thm:1Dresult}` in dimension `1`: quadratic convergence of both local and
-nonlocal asymptotic expansions for every `1 < p` and `0 < s < 1` when `∇ φ` is non-vanishing on
-`closure (ball x₀ R)`. -/
+/-- Full Theorem 2.5 (`2023-03-04-OrdersMVP.tex:468-477`) in dimension `1`: quadratic convergence
+of both local and nonlocal asymptotic expansions uniformly on `ball x₀ (R / 2)` for every `1 < p`
+and `0 < s < 1` when `∇ φ` is non-vanishing on `closure (ball x₀ R)`. -/
 theorem asympExp_one_dim_convergence (hd1 : Module.finrank ℝ E = 1)
     {s p : ℝ} (hs₀ : 0 < s) (hs₁ : s < 1) (hp : 1 < p)
     {x₀ : E} {R : ℝ} (hR0 : 0 < R) (hR1 : R < 1) {φ : E → ℝ}
@@ -747,7 +749,7 @@ theorem asympExp_one_dim_convergence (hd1 : Module.finrank ℝ E = 1)
     (hne : ∀ z ∈ closure (Metric.ball x₀ R), ∇ φ z ≠ 0) :
     0 < noncritRadius1D x₀ R φ ∧
       ∃ C > 0, ∀ {r : ℝ}, 0 < r → r < noncritRadius1D x₀ R φ →
-        ∀ {x : E}, x ∈ Metric.ball x₀ (noncritRadius1D x₀ R φ / 2) →
+        ∀ {x : E}, x ∈ Metric.ball x₀ (R / 2) →
           |asympExpPLapSphere p φ r x - classicalPLaplacian p φ x| ≤ C * r ^ 2 ∧
             |asympExpPLapBall p φ r x - classicalPLaplacian p φ x| ≤ C * r ^ 2 ∧
             |negFracPLaplacianPV s p φ x - asympExpFracPLap s p φ r x| ≤
@@ -762,12 +764,10 @@ theorem asympExp_one_dim_convergence (hd1 : Module.finrank ℝ E = 1)
     exists_negFracPLaplacianPV_sub_asympExpFracPLap_le_of_finrank_eq_one
       hd1 hs₀ hs₁ hp hR1 hφ hφ_meas hbdd hgrad
   refine ⟨hR_nc, max C₁ C₂, lt_max_of_lt_left hC₁_pos, fun {r} hr0 hr_nc {x} hx ↦ ?_⟩
-  have hxR2 : x ∈ Metric.ball x₀ (R / 2) :=
-    Metric.ball_subset_ball (by linarith [noncritRadius1D_le_half x₀ R φ]) hx
-  obtain ⟨hsph, hball⟩ := hloc hr0 hr_nc hxR2
+  obtain ⟨hsph, hball⟩ := hloc hr0 hr_nc hx
   exact ⟨hsph.trans (mul_le_mul_of_nonneg_right (le_max_left _ _) (sq_nonneg r)),
     hball.trans (mul_le_mul_of_nonneg_right (le_max_left _ _) (sq_nonneg r)),
-    (hnl hr0 hr_nc hxR2).trans
+    (hnl hr0 hr_nc hx).trans
       (mul_le_mul_of_nonneg_right (le_max_right _ _) (Real.rpow_nonneg hr0.le _))⟩
 
 end OneDimOperators
@@ -777,13 +777,13 @@ end OneDimTheory
 
 section MainTheorems
 
-/-- Uniform convergence order `\nu(p)` from `\eqref{def:nu}`: equals `2` when `p = 2` or `4 ≤ p`,
-and `p - 2` when `2 < p < 4`. -/
+/-- Uniform convergence order `\nu(p)` from Eq. (2.3) (`2023-03-04-OrdersMVP.tex:379-385`): equals
+`2` when `p = 2` or `4 ≤ p`, and `p - 2` when `2 < p < 4`. -/
 def unifConvOrder (p : ℝ) : ℝ := if p = 2 ∨ 4 ≤ p then 2 else p - 2
 
 /-- Unfolding lemma for `unifConvOrder`. -/
 theorem unifConvOrder_def (p : ℝ) :
-    unifConvOrder p = if p = 2 ∨ 4 ≤ p then 2 else p - 2 := rfl
+    unifConvOrder p = if p = 2 ∨ 4 ≤ p then 2 else p - 2 := by rfl
 
 /-- Evaluation of `unifConvOrder` at `p = 2`. -/
 @[simp, grind =]
@@ -808,9 +808,9 @@ theorem unifConvOrder_pos {p : ℝ} (hp : 2 ≤ p) : 0 < unifConvOrder p := by
   · exact two_pos
   · push Not at h; have := lt_of_le_of_ne hp h.1.symm; linarith
 
-/-- Non-critical convergence exponent predicate `\gamma` from `\eqref{def:gamma}`:
-`\gamma = 2` when `p = 2` or `3 \le p`, `\gamma \in (1, p - 1)` when `2 < p < 3`, and
-`\gamma \in (0, p - 1)` when `1 < p < 2`. -/
+/-- Non-critical convergence exponent predicate `\gamma` from Eq. (2.6)
+(`2023-03-04-OrdersMVP.tex:416-422`): `\gamma = 2` when `p = 2` or `3 \le p`,
+`\gamma \in (1, p - 1)` when `2 < p < 3`, and `\gamma \in (0, p - 1)` when `1 < p < 2`. -/
 def IsNoncritConvOrder (p γ : ℝ) : Prop :=
   ((p = 2 ∨ 3 ≤ p) ∧ γ = 2) ∨
     (2 < p ∧ p < 3 ∧ 1 < γ ∧ γ < p - 1) ∨
@@ -821,15 +821,15 @@ theorem isNoncritConvOrder_def (p γ : ℝ) :
     IsNoncritConvOrder p γ =
       (((p = 2 ∨ 3 ≤ p) ∧ γ = 2) ∨
         (2 < p ∧ p < 3 ∧ 1 < γ ∧ γ < p - 1) ∨
-        (1 < p ∧ p < 2 ∧ 0 < γ ∧ γ < p - 1)) := rfl
+        (1 < p ∧ p < 2 ∧ 0 < γ ∧ γ < p - 1)) := by rfl
 
 /-- Characterization equivalence for `IsNoncritConvOrder`. -/
-@[simp, grind =]
+@[grind =]
 theorem isNoncritConvOrder_iff {p γ : ℝ} :
     IsNoncritConvOrder p γ ↔
       ((p = 2 ∨ 3 ≤ p) ∧ γ = 2) ∨
         (2 < p ∧ p < 3 ∧ 1 < γ ∧ γ < p - 1) ∨
-        (1 < p ∧ p < 2 ∧ 0 < γ ∧ γ < p - 1) := Iff.rfl
+        (1 < p ∧ p < 2 ∧ 0 < γ ∧ γ < p - 1) := by rfl
 
 /-- Every `(p, γ)` satisfying `IsNoncritConvOrder p γ` has `1 < p` and `0 < γ`. -/
 theorem IsNoncritConvOrder.one_lt_and_pos {p γ : ℝ} (h : IsNoncritConvOrder p γ) :
@@ -917,8 +917,8 @@ private lemma exists_pv_unif (hd : 1 ≤ Module.finrank ℝ E) {s p : ℝ} (hs�
           hd hs₁ hp2.le hp3 hR hφ
       · exact exists_pv_unif_three_le_four hd hs₁ hp3.le hp4.le hR hφ
 
-/-- Uniform local sphere and ball asymptotic expansion (`\label{asympExpUnif}`, `\eqref{LocalUnif}`)
-for all `2 ≤ p` without gradient non-vanishing hypotheses. -/
+/-- Uniform local sphere and ball asymptotic expansion (Theorem 2.1, Eq. (2.4),
+`2023-03-04-OrdersMVP.tex:387-391`) for all `2 ≤ p` without gradient non-vanishing hypotheses. -/
 theorem exists_asympExpPLap_sub_classicalPLaplacian_unif (hd : 1 ≤ Module.finrank ℝ E)
     {p : ℝ} (hp : 2 ≤ p) {x₀ : E} {R : ℝ} (hR : R < 1) {φ : E → ℝ}
     (hφ : IsBoundedContDiffOn 4 (Metric.ball x₀ R) φ) :
@@ -939,8 +939,8 @@ theorem exists_asympExpPLap_sub_classicalPLaplacian_unif (hd : 1 ≤ Module.finr
       · exact exists_asympExpPLap_sub_classicalPLaplacian_le_of_two_le_three hd hp2.le hp3 hR hφ
       · exact exists_local_unif_three_le_four hd hp3.le hp4.le hR hφ
 
-/-- Uniform nonlocal fractional asymptotic expansion (`\label{asympExpUnif}`,
-`\eqref{NonLocalUnif}`) for all `2 ≤ p` and `0 < s < 1` without gradient non-vanishing
+/-- Uniform nonlocal fractional asymptotic expansion (Theorem 2.1, Eq. (2.5),
+`2023-03-04-OrdersMVP.tex:387-396`) for all `2 ≤ p` and `0 < s < 1` without gradient non-vanishing
 hypotheses. -/
 theorem exists_negFracPLaplacianPV_sub_asympExpFracPLap_unif (hd : 1 ≤ Module.finrank ℝ E)
     {s p : ℝ} (hs₀ : 0 < s) (hs₁ : s < 1) (hp : 2 ≤ p)
@@ -955,8 +955,8 @@ theorem exists_negFracPLaplacianPV_sub_asympExpFracPLap_unif (hd : 1 ≤ Module.
     (hφ.of_le (by norm_num)) hφ_meas hbdd (exists_pv_unif hd hs₁ hp hR hφ)
     (exists_asympExpPLap_sub_classicalPLaplacian_unif hd hp hR hφ)
 
-/-- Combined Theorem `\ref{asympExpUnif}` packaging uniform local (`\eqref{LocalUnif}`) and
-nonlocal (`\eqref{NonLocalUnif}`) convergence for all `2 ≤ p` and `0 < s < 1`. -/
+/-- Combined Theorem 2.1 (`2023-03-04-OrdersMVP.tex:387-396`) packaging uniform local (Eq. (2.4))
+and nonlocal (Eq. (2.5)) convergence for all `2 ≤ p` and `0 < s < 1`. -/
 theorem asympExp_uniform_convergence (hd : 1 ≤ Module.finrank ℝ E)
     {s p : ℝ} (hs₀ : 0 < s) (hs₁ : s < 1) (hp : 2 ≤ p)
     {x₀ : E} {R : ℝ} (hR : R < 1) {φ : E → ℝ}
@@ -1015,8 +1015,8 @@ private lemma exists_pv_noncrit (hd : 1 ≤ Module.finrank ℝ E) {s p γ : ℝ}
       (β := γ) hd hs₁ hp1 hp2 hγ0 hγp hR hφ hgrad
     exact ⟨C, hC_pos, fun {_} hr0 hr_nc {_} hx ↦ hC hr0 (hr_nc.trans_le hhalf) hx⟩
 
-/-- Non-critical local sphere and ball asymptotic expansion (`\label{asympExp}`,
-`\eqref{LocalGrad}`) for all `(p, γ)` satisfying `IsNoncritConvOrder p γ`. -/
+/-- Non-critical local sphere and ball asymptotic expansion (Theorem 2.3, Eq. (2.8),
+`2023-03-04-OrdersMVP.tex:424-432`) for all `(p, γ)` satisfying `IsNoncritConvOrder p γ`. -/
 theorem exists_asympExpPLap_sub_classicalPLaplacian_noncrit (hd : 1 ≤ Module.finrank ℝ E)
     {p γ : ℝ} (hγ : IsNoncritConvOrder p γ) {x₀ : E} {R : ℝ} (hR : R < 1) {φ : E → ℝ}
     (hφ : IsBoundedContDiffOn 4 (Metric.ball x₀ R) φ)
@@ -1046,8 +1046,9 @@ theorem exists_asympExpPLap_sub_classicalPLaplacian_noncrit (hd : 1 ≤ Module.f
       (β := γ) hd hp1 hp2 hγ0 hγp hR hφ hgrad
     exact ⟨C, hC_pos, fun {_} hr0 hr_nc {_} hx ↦ hC hr0 (hr_nc.trans_le hhalf) hx⟩
 
-/-- Non-critical nonlocal fractional asymptotic expansion (`\label{asympExp}`,
-`\eqref{NonLocalGrad}`) for all `(p, γ)` satisfying `IsNoncritConvOrder p γ` and `0 < s < 1`. -/
+/-- Non-critical nonlocal fractional asymptotic expansion (Theorem 2.3, Eq. (2.9),
+`2023-03-04-OrdersMVP.tex:424-437`) for all `(p, γ)` satisfying `IsNoncritConvOrder p γ` and
+`0 < s < 1`. -/
 theorem exists_negFracPLaplacianPV_sub_asympExpFracPLap_noncrit (hd : 1 ≤ Module.finrank ℝ E)
     {s p γ : ℝ} (hs₀ : 0 < s) (hs₁ : s < 1) (hγ : IsNoncritConvOrder p γ)
     {x₀ : E} {R : ℝ} (hR : R < 1) {φ : E → ℝ}
@@ -1064,9 +1065,9 @@ theorem exists_negFracPLaplacianPV_sub_asympExpFracPLap_noncrit (hd : 1 ≤ Modu
     (exists_pv_noncrit hd hs₁ hγ hR hφ hgrad)
     (exists_asympExpPLap_sub_classicalPLaplacian_noncrit hd hγ hR hφ hgrad)
 
-/-- Full Theorem `\ref{asympExp}` away from critical points (`2 ≤ dim E`, `∇ φ ≠ 0` on
-`closure (ball x₀ R)`): proves `0 < noncritRadius x₀ R φ` and establishes both `\eqref{LocalGrad}`
-and `\eqref{NonLocalGrad}` on `ball x₀ (noncritRadius x₀ R φ / 2)` for every
+/-- Full Theorem 2.3 (`2023-03-04-OrdersMVP.tex:424-437`) away from critical points (`2 ≤ dim E`,
+`∇ φ ≠ 0` on `closure (ball x₀ R)`): proves `0 < noncritRadius x₀ R φ` and establishes both
+Eq. (2.8) and Eq. (2.9) on `ball x₀ (noncritRadius x₀ R φ / 2)` for every
 `0 < r < noncritRadius x₀ R φ`. -/
 theorem asympExp_noncrit_convergence (hd : 2 ≤ Module.finrank ℝ E)
     {s p γ : ℝ} (hs₀ : 0 < s) (hs₁ : s < 1) (hγ : IsNoncritConvOrder p γ)
@@ -1114,7 +1115,7 @@ theorem isBoundedContDiffOn_of_contDiff_of_isBounded {E : Type*} [NormedAddCommG
     [NormedSpace ℝ E] [FiniteDimensional ℝ E] {k : ℕ} {Ω : Set E}
     (hΩ : Bornology.IsBounded Ω) {φ : E → ℝ} (hφ : ContDiff ℝ k φ) :
     IsBoundedContDiffOn k Ω φ := by
-  refine ⟨hφ.contDiffOn, fun j hj ↦ ?_⟩
+  refine isBoundedContDiffOn_iff.mpr ⟨hφ.contDiffOn, fun j hj ↦ ?_⟩
   obtain ⟨R, hR⟩ := (Metric.isBounded_iff_subset_closedBall (0 : E)).mp hΩ
   exact ((isCompact_closedBall (0 : E) R).bddAbove_image
     ((hφ.continuous_iteratedFDeriv (Nat.cast_le.mpr hj)).norm.continuousOn)).mono

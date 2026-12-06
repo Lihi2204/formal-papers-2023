@@ -23,8 +23,7 @@ $L^2(\Omega)$ data satisfying the source's standing assumptions.
 ### 1. Example 3.3: Differentiability Corner at $t = \pi/2$
 
 - **Source location**: Section 3, Example 3.3 (`main.tex`,
-  `arXiv:2304.08035v1`, lines 350–356), citing Assumption 3.1 (`\label{assumption_main}`,
-  lines 339–345).
+  `arXiv:2304.08035v1`, lines 350–356), citing Assumption 3.1 (lines 339–345).
 - **Note**: Example 3.3 defines $\psi \colon [0, \pi] \to \mathbb{R}$ piecewise by
   $\psi(t) = \frac{1}{48\sqrt{2}} \cos t$ for $t \in [0, \pi/2]$ and $\psi(t) = \cos t$ for
   $t \in [\pi/2, \pi]$. Although $\psi$ is continuous at $\pi/2$ (both pieces vanish there), its
@@ -54,8 +53,7 @@ $L^2(\Omega)$ data satisfying the source's standing assumptions.
 
 ### 2. Lemma 4.6(ii) and (iii): Limit Codomain and Zero-Data Degeneracy
 
-- **Source location**: Subsection 4.2, Lemma 4.6 (`\label{apost_zeta}`,
-  `main.tex`, `arXiv:2304.08035v1`, lines 640–647).
+- **Source location**: Subsection 4.2, Lemma 4.6 (`main.tex`, `arXiv:2304.08035v1`, lines 640–647).
 - **Discrepancies**:
   1. **Lemma 4.6(ii)**: The limit as $\alpha \to +\infty$ is printed as
      $\lim_{\alpha \to +\infty} \zeta(\alpha) = h^\delta$, mixing the scalar value $\zeta(\alpha)
@@ -77,8 +75,8 @@ $L^2(\Omega)$ data satisfying the source's standing assumptions.
 
 ### 3. Theorem 4.7(i)–(ii): Strict Upper Threshold and Missing $\delta \le 1$ Hypothesis
 
-- **Source location**: Subsection 4.2, Theorem 4.7 (`\label{qrm_err_est_apost}`,
-  `main.tex`, `arXiv:2304.08035v1`, lines 650–662, 689, 773, 789).
+- **Source location**: Subsection 4.2, Theorem 4.7 (`main.tex`, `arXiv:2304.08035v1`,
+  lines 650–662, 689, 773, 789).
 - **Discrepancies**:
   1. **Non-strict upper threshold $\xi \delta^\sigma \le \|h^\delta\|_{L^2(\Omega)}$**: Because
      $\zeta(\alpha) < \|h^\delta\|_{L^2(\Omega)}$ for every $\alpha \ge 0$ when $h^\delta \ne 0$,
@@ -123,8 +121,8 @@ $L^2(\Omega)$ data satisfying the source's standing assumptions.
 
 ### 4. Theorem 5.1(i)–(ii): Factor of $2^{\frac{2}{p+2}}$ for the Two-Point Modulus
 
-- **Source location**: Section 5, Theorem 5.1 (`\label{minmax_bounds_mod_cont}`,
-  `main.tex`, `arXiv:2304.08035v1`, lines 877, 900–947).
+- **Source location**: Section 5, Theorem 5.1 (`main.tex`, `arXiv:2304.08035v1`,
+  lines 877, 900–947).
 - **Note**: On line 877, the paper defines the two-point modulus of continuity
   \[
     \omega(\delta, \mathcal{M}) = \sup\bigl\{\|\tilde{f}_1 - \tilde{f}_2\|_{L^2(\Omega)}:
@@ -175,15 +173,15 @@ $L^2(\Omega)$ data satisfying the source's standing assumptions.
 - **Copyright**: Copyright © 2023 Subhankar Mondal, M. Thamban Nair (retained under the terms of
   CC BY 4.0)
 - **Source Preprint**: [https://arxiv.org/abs/2304.08035](https://arxiv.org/abs/2304.08035)
-  (`arXiv:2304.08035v1`, `2023-04-17`; arXiv `math.AP` (2023)main.tex` and `SOURCE_LICENSE.txt`)
+  (`arXiv:2304.08035v1`, `2023-04-17`; arXiv `math.AP` (2023), `main.tex` and `SOURCE_LICENSE.txt`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) —
   https://creativecommons.org/licenses/by/4.0/ (legal code:
   https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties or representations of any kind
   (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: All Lean 4 modules in `Papers/arxiv_2304_08035/` and
-  `Papers/arxiv_2304_08035.lean`, as well as this `README.md`, are an
-  AI-generated mathematical formalization adapted from the source preprint.
+- **Modifications / Adaptation Notice**: All Lean 4 modules in `Papers/arxiv_2304_08035/`, as well
+  as this `README.md`, are an AI-generated mathematical formalization adapted from the source
+  preprint.
 - **Non-Endorsement Notice**: No endorsement by or affiliation with the original authors
   (Subhankar Mondal and M. Thamban Nair), copyright holders, or Creative Commons is implied.
 
@@ -192,15 +190,14 @@ $L^2(\Omega)$ data satisfying the source's standing assumptions.
 - **Compiled-source coverage**: Every formalizable mathematical definition, assumption, lemma,
   theorem, example, and remark in compiled Sections 1–5 of `main.tex`
   (lines 1–1,093, strictly before `\end{document}`, excluding `%`-commented draft fragments) is
-  formalized inside `namespace Papers.arxiv_2304_08035` and re-exported by
-  `Papers/arxiv_2304_08035.lean`. Section 6 (`conclusion`) is prose summary with no formal
-  statements.
+  formalized inside `namespace Papers.arxiv_2304_08035`. Section 6 (`conclusion`) is prose summary
+  with no formal statements.
 - **Spatial PDE & mild-solution framework**: The spatial Dirichlet Laplacian eigensystem
   (`IsDirichletLaplacianEigensystem`) is constructed on genuine weak $H^1_0(\Omega)$ Sobolev
   spaces (`W1p0 volume Ω 2`, `energyFormH1`, `IsDirichletEigenvalue`) with non-asymptotic
   variational Courant–Hilbert Weyl bounds for any nonempty bounded open domain
   $\Omega \subseteq \mathbb{R}^d$ ($d \ge 1$). In accordance with the paper's Definition 4.2 and
-  equations `\eqref{sol_rep_exact_biparabolic}`–`\eqref{sol_qrm_smooth}`, the forward and QRM
+  equations (2.3) and (4.3) (`main.tex`, lines 279–281, 493–494), the forward and QRM
   bi-parabolic equations are formulated via their $C([0, \tau]; L^2(\Omega))$ mild modal series
   (`forwardMildSolution`, `qrmMildSolution`, `IsQrmMildSolution`), forward/regularized operators
   (`forwardOp`, `qrmForwardOp`, `qrmRegularizer`, `qrmDiscrepancyOp`), and Hilbert scales

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Roberto Cominetti, Valerio Dose, Marco
-   Scarsini, "Monotonicity of Equilibria in Nonatomic Congestion Games", arXiv:2308.00434 (v1),
+   Scarsini, "Monotonicity of Equilibria in Nonatomic Congestion Games", arXiv:2308.00434 (v2),
    https://arxiv.org/abs/2308.00434, DOI: https://doi.org/10.1016/j.ejor.2024.01.050. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -16,49 +16,48 @@ public import Papers.arxiv_2308_00434.Regimes
 /-!
 # Examples for Comonotonicity and Active Regimes in Singleton Congestion Games
 
-This module formalizes the concrete Section 4 examples and counterexamples from Roberto Cominetti,
-Valerio Dose, and Marco Scarsini, *"Monotonicity of Equilibria in Nonatomic Congestion Games"*
-(`arXiv:2308.00434v1`), complementing `Papers.arxiv_2308_00434.Regimes`.
+This module formalizes the concrete Section 4 and Appendix A examples and counterexamples from
+Roberto Cominetti, Valerio Dose, and Marco Scarsini, *"Monotonicity of Equilibria in Nonatomic
+Congestion Games"* (`arXiv:2308.00434v2`), complementing `Papers.arxiv_2308_00434.Regimes`.
 
 ## Main declarations
 
 - `Papers.arxiv_2308_00434.allEquivRel`, `Papers.arxiv_2308_00434.greenRel`,
   `Papers.arxiv_2308_00434.orangeRel`: indifference and strict weak orders on `Fin 2`.
 - `Papers.arxiv_2308_00434.remark6Game`,
-  `Papers.arxiv_2308_00434.not_isComonotonic_remark6Game`: Remark 6 counterexample to
+  `Papers.arxiv_2308_00434.not_isComonotonic_remark6Game`: Remark 16 counterexample to
   comonotonicity under non-unique single-commodity equilibria.
 - `Papers.arxiv_2308_00434.thm6CounterexampleGame`,
   `Papers.arxiv_2308_00434.not_isSubregionBoundaryPoint_thm6CounterexampleGame`,
-  `Papers.arxiv_2308_00434.isSingleBreakPoint_thm6CounterexampleGame`: Theorem 6 counterexample
+  `Papers.arxiv_2308_00434.isSingleBreakPoint_thm6CounterexampleGame`: Theorem 12(c) counterexample
   showing a break-point hyperplane point need not be a relative boundary point inside `Γ^≾`.
 - `Papers.arxiv_2308_00434.example1Game`, `Papers.arxiv_2308_00434.example1SingleGame`,
   `Papers.arxiv_2308_00434.mem_costOrderRegion_greenRel_example1Game_iff`,
   `Papers.arxiv_2308_00434.mem_costOrderRegion_orangeRel_example1Game_iff`,
   `Papers.arxiv_2308_00434.mem_costOrderRegion_allEquivRel_example1Game_iff`,
   `Papers.arxiv_2308_00434.remark4_erratum_counterexample`,
-  `Papers.arxiv_2308_00434.remark5_cross_class_counterexample`: Example 1 (affine costs, break
-  points at `1` and `3`, purple/green/orange regions, and Remark 4–5 counterexamples).
+  `Papers.arxiv_2308_00434.remark5_cross_class_counterexample`: Example 11 (affine costs, break
+  points at `1` and `3`, purple/green/orange regions, and Remarks 14–15 counterexamples).
 - `Papers.arxiv_2308_00434.example2Game`, `Papers.arxiv_2308_00434.example2SingleGame`,
   `Papers.arxiv_2308_00434.activeResources_example2SingleGame_of_Ico`,
   `Papers.arxiv_2308_00434.activeResources_example2SingleGame_of_le`,
-  `Papers.arxiv_2308_00434.mem_costOrderRegion_greenRel_example2Game_iff`: Example 2 (quadratic
+  `Papers.arxiv_2308_00434.mem_costOrderRegion_greenRel_example2Game_iff`: Example 13 (quadratic
   costs, break points at `1` and `1 + √2`, and purple/green region decompositions).
 - `Papers.arxiv_2308_00434.example3Game`,
   `Papers.arxiv_2308_00434.prod_singletonResources_example3Game`,
-  `Papers.arxiv_2308_00434.ncard_range_activeRegime_example3Game`: Example 3 realizing all
-  `2^(m + 1) - 1` nonempty active regimes (Remark 7 bound attainment).
+  `Papers.arxiv_2308_00434.ncard_range_activeRegime_example3Game`: Example 32 realizing all
+  `2^(m + 1) - 1` nonempty active regimes (Remark 17 bound attainment).
 
 ## Source correspondence
 
-- Section 4: Remarks 4–7,
-  Theorem 6, Example 1, Example 2, and Example 3.
+- Section 4 & Appendix A: Remarks 14–17, Theorem 12(c), Example 11, Example 13, and Example 32.
 
 ## Formalization Notes
 
-- In Theorem 6, the reverse inclusion requires local variation
+- In Theorem 12(c), the reverse inclusion requires local variation
   of `∑_{h ∈ C} μ'^h` inside `Γ^≾`; `thm6CounterexampleGame` provides an explicit strictly
   increasing counterexample when that condition fails.
-- In Remark 4, strict monotonicity of
+- In Remark 14, strict monotonicity of
   costs yields strict increase of equilibrium loads only on active resources
   (`remark4_erratum_counterexample`).
 -/
@@ -364,9 +363,9 @@ private theorem twoComm3Res_green_res_pair (G : CongestionGame (Fin 3) (Fin 2))
   ext r; rw [hG.mem_activeResources_iff, hc1, hres r, twoComm3Res_singletonResources_one G hG hs1]
   fin_cases r <;> simp [h12]
 
-/-! ### Remark 6: Failure of Comonotonicity under Non-Unique Single-Commodity Equilibria -/
+/-! ### Remark 16: Failure of Comonotonicity under Non-Unique Single-Commodity Equilibria -/
 
-/-- The congestion game of Remark 6 with 3 resources (`c_0(x) = 1`, `c_1(x) = x`, `c_2(x) = 1`)
+/-- The congestion game of Remark 16 with 3 resources (`c_0(x) = 1`, `c_1(x) = x`, `c_2(x) = 1`)
 and 2 commodities (`R^0 = {0, 1}`, `R^1 = {1, 2}`). -/
 def remark6Game : CongestionGame (Fin 3) (Fin 2) where
   cost r x := match r with | 0 => 1 | 1 => x | 2 => 1
@@ -376,6 +375,7 @@ def remark6Game : CongestionGame (Fin 3) (Fin 2) where
   cost_nonneg r _ hx := by fin_cases r <;> dsimp <;> [norm_num; exact hx; norm_num]
   strategies h := match h with | 0 => {{0}, {1}} | 1 => {{1}, {2}}
   strategies_nonempty h := by fin_cases h <;> exact Finset.insert_nonempty _ _
+  strategy_nonempty h s hs := by fin_cases h <;> (dsimp at hs; fin_cases hs <;> simp)
 
 @[simp] theorem remark6Game_cost (r : Fin 3) (x : ℝ) :
     remark6Game.cost r x = match r with | 0 => 1 | 1 => x | 2 => 1 := by rfl
@@ -458,7 +458,7 @@ theorem eqLoad_remark6Game_zero_two : remark6Game.eqLoad ![0, 2] = ![0, 1, 1] :=
   have h0 := hx0 rfl
   ext r; fin_cases r <;> [ exact h0; exact hx1; (dsimp at hsum h0 hx1 ⊢; linarith) ]
 
-/-- Remark 6: In `remark6Game`, the equilibrium loads on `costClassResources` are not comonotonic
+/-- Remark 16: In `remark6Game`, the equilibrium loads on `costClassResources` are not comonotonic
 on `remark6Game.costOrderRegion allEquivRel`, because between `μ = ![2, 0]` and `μ' = ![0, 2]` the
 load on resource `0` decreases from `1` to `0` while the load on resource `2` increases from `0` to
 `1`. -/
@@ -472,11 +472,11 @@ theorem not_isComonotonic_remark6Game :
   dsimp at hprod; rw [eqLoad_remark6Game_two_zero, eqLoad_remark6Game_zero_two] at hprod
   norm_num at hprod
 
-/-! ### Theorem 6 Counterexample to the Unguarded Reverse Inclusion -/
+/-! ### Theorem 12(c) Counterexample to the Unguarded Reverse Inclusion -/
 
-/-- Counterexample game for the unguarded reverse inclusion of Theorem 6: 2 resources with strictly
-increasing costs `c_0(x) = x + 1`, `c_1(x) = x + 2` and 2 commodities with `S^0 = {{0}, {1}}`,
-`S^1 = {{1}}`. -/
+/-- Counterexample game for the unguarded reverse inclusion of Theorem 12(c): 2 resources with
+strictly increasing costs `c_0(x) = x + 1`, `c_1(x) = x + 2` and 2 commodities with
+`S^0 = {{0}, {1}}`, `S^1 = {{1}}`. -/
 def thm6CounterexampleGame : CongestionGame (Fin 2) (Fin 2) where
   cost r x := match r with | 0 => x + 1 | 1 => x + 2
   cost_continuousOn r := by fin_cases r <;> dsimp <;> fun_prop
@@ -485,6 +485,7 @@ def thm6CounterexampleGame : CongestionGame (Fin 2) (Fin 2) where
   strategies h := match h with | 0 => {{0}, {1}} | 1 => {{1}}
   strategies_nonempty h := by
     fin_cases h <;> [exact Finset.insert_nonempty _ _; exact Finset.singleton_nonempty _]
+  strategy_nonempty h s hs := by fin_cases h <;> (dsimp at hs; fin_cases hs <;> simp)
 
 @[simp] theorem thm6CounterexampleGame_cost (r : Fin 2) (x : ℝ) :
     thm6CounterexampleGame.cost r x = match r with | 0 => x + 1 | 1 => x + 2 := by rfl
@@ -614,9 +615,9 @@ theorem isSingleBreakPoint_thm6CounterexampleGame :
       (by simp [r₀, hm_pos])]; simp [r₀, r₁]; linarith
   exact fun heq ↦ h1_not_mem (heq ▸ h1_mem)
 
-/-! ### Example 1: Affine Singleton Congestion Game and Break Points -/
+/-! ### Example 11: Affine Singleton Congestion Game and Break Points -/
 
-/-- Example 1: Singleton congestion game with 3 resources (`c_0(x) = x + 1`, `c_1(x) = x`,
+/-- Example 11: Singleton congestion game with 3 resources (`c_0(x) = x + 1`, `c_1(x) = x`,
 `c_2(x) = x + 2`) and 2 commodities (`R^0 = {0, 1}`, `R^1 = {1, 2}`). -/
 def example1Game : CongestionGame (Fin 3) (Fin 2) where
   cost r x := match r with | 0 => x + 1 | 1 => x | 2 => x + 2
@@ -625,14 +626,16 @@ def example1Game : CongestionGame (Fin 3) (Fin 2) where
   cost_nonneg r _ hx := by fin_cases r <;> (dsimp; linarith)
   strategies h := match h with | 0 => {{0}, {1}} | 1 => {{1}, {2}}
   strategies_nonempty h := by fin_cases h <;> exact Finset.insert_nonempty _ _
+  strategy_nonempty h s hs := by fin_cases h <;> (dsimp at hs; fin_cases hs <;> simp)
 
-/-- The single-commodity full-singleton game of Example 1 on `{0, 1, 2}` corresponding to the
+/-- The single-commodity full-singleton game of Example 11 on `{0, 1, 2}` corresponding to the
 cost class `C = {0, 1}`. -/
 def example1SingleGame : CongestionGame (Fin 3) Unit :=
   { cost := example1Game.cost, cost_continuousOn := example1Game.cost_continuousOn,
     cost_monotoneOn := example1Game.cost_monotoneOn, cost_nonneg := example1Game.cost_nonneg,
     strategies := fun _ ↦ Finset.univ.image (fun r ↦ {r}),
-    strategies_nonempty := fun _ ↦ ⟨{0}, by simp⟩ }
+    strategies_nonempty := fun _ ↦ ⟨{0}, by simp⟩,
+    strategy_nonempty := fun _ _ hs ↦ let ⟨_, _, h⟩ := Finset.mem_image.mp hs; h ▸ by simp }
 
 @[simp] theorem example1SingleGame_cost (r : Fin 3) (x : ℝ) :
     example1SingleGame.cost r x = match r with | 0 => x + 1 | 1 => x | 2 => x + 2 := by rfl
@@ -815,7 +818,7 @@ private theorem example1Game_green_two_le_res {μ : Fin 2 → ℝ} (hdem : IsDem
   twoComm3Res_green_res_pair example1Game isSingletonGame_example1Game rfl rfl
     (example1Game_isEquilibriumLoad_green_two_le hdem h2 hlt) (by simp; linarith) (by simp; ring)
 
-/-- Explicit characterization of the green region `eqCost μ 0 < eqCost μ 1` in Example 1. -/
+/-- Explicit characterization of the green region `eqCost μ 0 < eqCost μ 1` in Example 11. -/
 theorem mem_costOrderRegion_greenRel_example1Game_iff (μ : Fin 2 → ℝ) :
     μ ∈ example1Game.costOrderRegion greenRel ↔
       IsDemand μ ∧ ((μ 0 + 1 < μ 1 ∧ μ 1 < 2) ∨ (2 ≤ μ 1 ∧ 2 * μ 0 < μ 1)) := by
@@ -842,7 +845,7 @@ theorem mem_costOrderRegion_greenRel_example1Game_iff (μ : Fin 2 → ℝ) :
     · obtain ⟨hc0, hc1, _⟩ := example1Game_green_lt_two_res hdem h2 hlt; exact ⟨hdem, by linarith⟩
     · obtain ⟨hc0, hc1, _⟩ := example1Game_green_two_le_res hdem h2 hlt; exact ⟨hdem, by linarith⟩
 
-/-- Explicit characterization of the orange region `eqCost μ 1 < eqCost μ 0` in Example 1. -/
+/-- Explicit characterization of the orange region `eqCost μ 1 < eqCost μ 0` in Example 11. -/
 theorem mem_costOrderRegion_orangeRel_example1Game_iff (μ : Fin 2 → ℝ) :
     μ ∈ example1Game.costOrderRegion orangeRel ↔ IsDemand μ ∧ 3 < μ 0 ∧ 2 * μ 1 < μ 0 - 3 := by
   rw [mem_costOrderRegion_orangeRel_fin2_iff]; constructor
@@ -894,7 +897,7 @@ theorem mem_costOrderRegion_orangeRel_example1Game_iff (μ : Fin 2 → ℝ) :
     rw [show (μ 0 - 1) / 2 + 1 = (μ 0 + 1) / 2 by ring, min_self, min_eq_right (by linarith)]
     linarith
 
-/-- Explicit characterization of the purple region `eqCost μ 0 = eqCost μ 1` in Example 1. -/
+/-- Explicit characterization of the purple region `eqCost μ 0 = eqCost μ 1` in Example 11. -/
 theorem mem_costOrderRegion_allEquivRel_example1Game_iff (μ : Fin 2 → ℝ) :
     μ ∈ example1Game.costOrderRegion allEquivRel ↔
       IsDemand μ ∧ (μ 1 ≤ if μ 1 < 2 then μ 0 + 1 else 2 * μ 0) ∧ μ 0 ≤ 2 * μ 1 + 3 := by
@@ -977,7 +980,7 @@ theorem activeResources_example1Game_green_one_two_le {μ : Fin 2 → ℝ}
   · exact False.elim (by linarith)
   · obtain ⟨_, hc1, _, ha1⟩ := example1Game_green_two_le_res hdem h2 hlt; exact ⟨ha1, hc1⟩
 
-/-- Remark 4 erratum counterexample on `example1Game`: even with strictly increasing costs and
+/-- Remark 14 counterexample on `example1Game`: even with strictly increasing costs and
 `μ₁, μ₂ ∈ example1Game.costOrderRegion allEquivRel` satisfying `∑ h, μ₁ h < ∑ h, μ₂ h`, the load on
 inactive resource `0 ∈ R_C` stays identically `0` rather than strictly increasing. -/
 theorem remark4_erratum_counterexample :
@@ -1004,7 +1007,7 @@ theorem remark4_erratum_counterexample :
     by rw [Fin.sum_univ_two]; norm_num [μ₁, μ₂], example1Game_cost_strictMonoOn,
     heq0 μ₁ hdem₁ (by norm_num [μ₁]), heq0 μ₂ hdem₂ (by norm_num [μ₂])⟩
 
-/-- Remark 5 cross-class counterexample on `example1Game`: inside `costOrderRegion greenRel`, when
+/-- Remark 15 cross-class counterexample on `example1Game`: inside `costOrderRegion greenRel`, when
 the demand of `C₀ = {0}` increases (`0.5 → 1`) while `C₁ = {1}` decreases (`4 → 3`), the loads on
 `0 ∈ R_{C₀}` and `1 ∈ R_{C₁}` move in opposite directions. -/
 theorem remark5_cross_class_counterexample :
@@ -1030,9 +1033,9 @@ theorem remark5_cross_class_counterexample :
     (mem_costOrderRegion_greenRel_example1Game_iff μ₂).mpr
       ⟨hdem₂, Or.inr ⟨by norm_num [μ₂], by norm_num [μ₂]⟩⟩, by rw [hl₁, hl₂]; norm_num⟩
 
-/-! ### Example 2: Quadratic Singleton Congestion Game and Break Points -/
+/-! ### Example 13: Quadratic Singleton Congestion Game and Break Points -/
 
-/-- Example 2: Singleton congestion game with quadratic costs `c_0(x) = x^2 + 1`, `c_1(x) = x^2`,
+/-- Example 13: Singleton congestion game with quadratic costs `c_0(x) = x^2 + 1`, `c_1(x) = x^2`,
 `c_2(x) = x^2 + 2` and 2 commodities (`R^0 = {0, 1}`, `R^1 = {1, 2}`). -/
 def example2Game : CongestionGame (Fin 3) (Fin 2) where
   cost r x := match r with | 0 => x ^ 2 + 1 | 1 => x ^ 2 | 2 => x ^ 2 + 2
@@ -1042,14 +1045,16 @@ def example2Game : CongestionGame (Fin 3) (Fin 2) where
   cost_nonneg r _ _ := by fin_cases r <;> (dsimp; positivity)
   strategies h := match h with | 0 => {{0}, {1}} | 1 => {{1}, {2}}
   strategies_nonempty h := by fin_cases h <;> exact Finset.insert_nonempty _ _
+  strategy_nonempty h s hs := by fin_cases h <;> (dsimp at hs; fin_cases hs <;> simp)
 
-/-- The single-commodity full-singleton game of Example 2 on `{0, 1, 2}` corresponding to the
+/-- The single-commodity full-singleton game of Example 13 on `{0, 1, 2}` corresponding to the
 cost class `C = {0, 1}`. -/
 def example2SingleGame : CongestionGame (Fin 3) Unit :=
   { cost := example2Game.cost, cost_continuousOn := example2Game.cost_continuousOn,
     cost_monotoneOn := example2Game.cost_monotoneOn, cost_nonneg := example2Game.cost_nonneg,
     strategies := fun _ ↦ Finset.univ.image (fun r ↦ {r}),
-    strategies_nonempty := fun _ ↦ ⟨{0}, by simp⟩ }
+    strategies_nonempty := fun _ ↦ ⟨{0}, by simp⟩,
+    strategy_nonempty := fun _ _ hs ↦ let ⟨_, _, h⟩ := Finset.mem_image.mp hs; h ▸ by simp }
 
 @[simp] theorem example2SingleGame_cost (r : Fin 3) (x : ℝ) : example2SingleGame.cost r x =
     match r with | 0 => x ^ 2 + 1 | 1 => x ^ 2 | 2 => x ^ 2 + 2 := by rfl
@@ -1240,7 +1245,7 @@ private theorem example2Game_green_sqrt_two_le_res {μ : Fin 2 → ℝ} (hdem : 
       (fun _ ↦ by simpa using heq12.le) (fun _ ↦ by simpa using heq12.symm.le))
     (by simp only [example2Game_cost]; exact h0_lt) (by simp only [example2Game_cost]; exact heq12)
 
-/-- Explicit characterization of the green region `eqCost μ 0 < eqCost μ 1` in Example 2. -/
+/-- Explicit characterization of the green region `eqCost μ 0 < eqCost μ 1` in Example 13. -/
 theorem mem_costOrderRegion_greenRel_example2Game_iff (μ : Fin 2 → ℝ) :
     μ ∈ example2Game.costOrderRegion greenRel ↔
       IsDemand μ ∧ ((μ 0 ^ 2 + 1 < μ 1 ^ 2 ∧ μ 1 < Real.sqrt 2) ∨
@@ -1303,9 +1308,9 @@ theorem activeResources_example2Game_green_one_sqrt_two_le {μ : Fin 2 → ℝ}
   · exact False.elim (by linarith)
   · obtain ⟨_, hc1, _, ha1⟩ := example2Game_green_sqrt_two_le_res hdem h2 hlt; exact ⟨ha1, hc1⟩
 
-/-! ### Example 3: Attainment of All `2^(m + 1) - 1` Nonempty Active Regimes -/
+/-! ### Example 32: Attainment of All `2^(m + 1) - 1` Nonempty Active Regimes -/
 
-/-- Example 3: Multi-commodity parallel routing game with `m + 1` resources
+/-- Example 32: Multi-commodity parallel routing game with `m + 1` resources
 (`c_i(x) = x + (i + 1)`) and `m + 2` commodities where commodity `i < m + 1` uses only `{i}` and
 commodity `m + 1` can use all resources. -/
 def example3Game (m : ℕ) : CongestionGame (Fin (m + 1)) (Fin (m + 2)) where
@@ -1316,6 +1321,9 @@ def example3Game (m : ℕ) : CongestionGame (Fin (m + 1)) (Fin (m + 2)) where
   strategies := Fin.lastCases (Finset.univ.image (fun i : Fin (m + 1) ↦ {i})) (fun i ↦ {{i}})
   strategies_nonempty := Fin.lastCases (by rw [Fin.lastCases_last]; exact ⟨{0}, by simp⟩)
     (fun i ↦ by rw [Fin.lastCases_castSucc]; exact Finset.singleton_nonempty _)
+  strategy_nonempty := Fin.lastCases
+    (by rw [Fin.lastCases_last]; intro _ hs; obtain ⟨_, _, rfl⟩ := Finset.mem_image.mp hs; simp)
+    (fun i s hs ↦ by rw [Fin.lastCases_castSucc, Finset.mem_singleton] at hs; exact hs ▸ by simp)
 
 @[simp] theorem example3Game_cost (m : ℕ) (i : Fin (m + 1)) (x : ℝ) :
     (example3Game m).cost i x = x + (i.1 + 1 : ℝ) := by rfl
@@ -1335,16 +1343,16 @@ theorem isSingletonGame_example3Game (m : ℕ) : (example3Game m).IsSingletonGam
   · intro i s hs; rw [example3Game_strategies_castSucc, Finset.mem_singleton] at hs
     rw [hs]; exact Finset.card_singleton i
 
-/-- Target equilibrium cost `i_max + 1` for nonempty `ρ ⊆ Fin (m + 1)` in Example 3. -/
+/-- Target equilibrium cost `i_max + 1` for nonempty `ρ ⊆ Fin (m + 1)` in Example 32. -/
 def example3MaxCost (m : ℕ) (ρ : Finset (Fin (m + 1))) (hρ : ρ.Nonempty) : ℝ :=
   ((ρ.max' hρ).1 + 1 : ℝ)
 
-/-- Demand profile `μ` realizing active regime `ρ` for the last commodity in Example 3. -/
+/-- Demand profile `μ` realizing active regime `ρ` for the last commodity in Example 32. -/
 def example3Demand (m : ℕ) (ρ : Finset (Fin (m + 1))) (hρ : ρ.Nonempty) : Fin (m + 2) → ℝ :=
   Fin.lastCases (∑ i ∈ ρ, (example3MaxCost m ρ hρ - (i.1 + 1 : ℝ)))
     (fun i ↦ if i ∈ ρ then 0 else example3MaxCost m ρ hρ)
 
-/-- The equilibrium load profile `x` for `example3Demand m ρ hρ` in Example 3. -/
+/-- The equilibrium load profile `x` for `example3Demand m ρ hρ` in Example 32. -/
 def example3Load (m : ℕ) (ρ : Finset (Fin (m + 1))) (hρ : ρ.Nonempty) (i : Fin (m + 1)) : ℝ :=
   if i ∈ ρ then example3MaxCost m ρ hρ - (i.1 + 1 : ℝ) else example3MaxCost m ρ hρ
 
@@ -1394,7 +1402,7 @@ theorem isEquilibriumLoad_example3Game (m : ℕ) (ρ : Finset (Fin (m + 1))) (h�
       rw [example3Game_strategies_castSucc, Finset.mem_singleton, Finset.singleton_inj] at hi'
       rw [hij, hi']
 
-/-- In Example 3, for every nonempty `ρ ⊆ Fin (m + 1)` and every commodity `i < m + 1`, the set of
+/-- In Example 32, for every nonempty `ρ ⊆ Fin (m + 1)` and every commodity `i < m + 1`, the set of
 active resources of `Fin.castSucc i` at `example3Demand m ρ hρ` is `{i}`. -/
 theorem activeResources_example3Game_castSucc (m : ℕ) (ρ : Finset (Fin (m + 1))) (hρ : ρ.Nonempty)
     (i : Fin (m + 1)) :
@@ -1407,7 +1415,7 @@ theorem activeResources_example3Game_castSucc (m : ℕ) (ρ : Finset (Fin (m + 1
   ext r; exact ⟨fun hr ↦ Finset.mem_singleton.mpr ((hR r).mp
     ((hsing.mem_activeResources_iff _ _ r).mp hr).1), fun hr ↦ by rwa [Finset.mem_singleton.mp hr]⟩
 
-/-- In Example 3, for every nonempty subset `ρ ⊆ Fin (m + 1)`, the set of active resources of the
+/-- In Example 32, for every nonempty subset `ρ ⊆ Fin (m + 1)`, the set of active resources of the
 last commodity `Fin.last (m + 1)` at `example3Demand m ρ hρ` is `ρ`. -/
 theorem activeResources_example3Game_last (m : ℕ) (ρ : Finset (Fin (m + 1))) (hρ : ρ.Nonempty) :
     (example3Game m).activeResources (example3Demand m ρ hρ) (Fin.last (m + 1)) = ρ := by
@@ -1434,7 +1442,7 @@ theorem activeResources_example3Game_last (m : ℕ) (ρ : Finset (Fin (m + 1))) 
   by_contra hni; rw [ite_eq_right_iff.mpr fun hi ↦ False.elim (hni hi)] at h
   linarith [show (0 : ℝ) < i.1 + 1 by positivity]
 
-/-- In Example 3, the Remark 7 product bound evaluates to `2 ^ (m + 1) - 1`. -/
+/-- Example 32: the Remark 17 product bound evaluates to `2 ^ (m + 1) - 1`. -/
 theorem prod_singletonResources_example3Game (m : ℕ) :
     ∏ h : Fin (m + 2), (2 ^ ((example3Game m).singletonResources h).card - 1) =
       2 ^ (m + 1) - 1 := by
@@ -1445,8 +1453,8 @@ theorem prod_singletonResources_example3Game (m : ℕ) :
     ext r; rw [← hsing.singleton_mem_strategies_iff, example3Game_strategies_last]; simp
   rw [Fin.prod_univ_castSucc, hl, Finset.card_univ, Fintype.card_fin]; simp [hc]
 
-/-- In Example 3, all `2 ^ (m + 1) - 1` nonempty active regimes are realized over nonnegative
-demands, attaining the Remark 7 upper bound. -/
+/-- In Example 32, all `2 ^ (m + 1) - 1` nonempty active regimes are realized over nonnegative
+demands, attaining the Remark 17 upper bound. -/
 theorem ncard_range_activeRegime_on_demand_example3Game (m : ℕ) :
     Nat.card (Set.range (fun μ : {d : Fin (m + 2) → ℝ // IsDemand d} ↦
       (example3Game m).activeRegime μ.1)) = 2 ^ (m + 1) - 1 := by
@@ -1466,7 +1474,7 @@ theorem ncard_range_activeRegime_on_demand_example3Game (m : ℕ) :
       Finset.card_powerset, Finset.card_univ, Fintype.card_fin])).symm.trans_le
     (Nat.card_le_card_of_injective ι hι)
 
-/-- Example 3 (Remark 7 attainment): `Nat.card (Set.range (example3Game m).activeRegime)` equals
+/-- Example 32 (Remark 17 attainment): `Nat.card (Set.range (example3Game m).activeRegime)` equals
 `2 ^ (m + 1) - 1`. -/
 theorem ncard_range_activeRegime_example3Game (m : ℕ) :
     Nat.card (Set.range (example3Game m).activeRegime) = 2 ^ (m + 1) - 1 := by
@@ -1478,5 +1486,10 @@ theorem ncard_range_activeRegime_example3Game (m : ℕ) :
   exact (ncard_range_activeRegime_on_demand_example3Game m).symm.trans_le
     (Nat.card_le_card_of_injective ι fun ⟨_, _⟩ ⟨_, _⟩ h ↦
       Subtype.ext (by simpa [ι] using congrArg Subtype.val h))
+
+attribute [nolint defsWithUnderscore] allEquivRel instDecidableRelAllEquivRel greenRel
+  instDecidableRelGreenRel orangeRel instDecidableRelOrangeRel remark6Game thm6CounterexampleGame
+  example1Game example1SingleGame example2Game example2SingleGame example3Game example3MaxCost
+  example3Demand example3Load
 
 end Papers.arxiv_2308_00434

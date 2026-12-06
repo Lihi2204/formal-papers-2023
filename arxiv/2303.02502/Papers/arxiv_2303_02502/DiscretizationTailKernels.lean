@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Félix del Teso, María Medina, Pablo Ochoa,
    "Higher-order asymptotic expansions and finite difference schemes for the fractional
-   p-Laplacian", arXiv:2303.02502, https://arxiv.org/abs/2303.02502, DOI:
+   p-Laplacian", arXiv:2303.02502v1, https://arxiv.org/abs/2303.02502, DOI:
    https://doi.org/10.1007/s00208-023-02748-x. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -38,7 +38,7 @@ fractional kernel differences `|‖y_α + z‖^{-q} - ‖y_α‖^{-q}|` and `|W_
 ## Source correspondence
 
 * `2023-03-04-OrdersMVP.tex` (`arXiv:2303.02502v1`):
-  `\label{estT1}` (lines 1231–1256) and `\label{estT2}` (lines 1268–1293).
+  Lemma 4.2 (lines 1231–1256) and Lemma 4.3 (lines 1268–1293).
 -/
 
 public section
@@ -310,8 +310,8 @@ theorem discreteTailSumInt_sub_discreteTailSumMid_eq (hd : 1 ≤ d) {s p h r : �
 private theorem smul_mem_gridCube_zero {h : ℝ} {z : EuclideanSpace ℝ (Fin d)}
     (hz : z ∈ gridCube h 0) {t : ℝ} (ht0 : 0 ≤ t) (ht1 : t ≤ 1) :
     t • z ∈ gridCube h 0 := by
-  intro i
-  have hi := hz i
+  rw [mem_gridCube_iff]; intro i
+  have hi := mem_gridCube_iff.mp hz i
   simp only [Pi.zero_apply, Int.cast_zero, mul_zero, zero_sub, zero_add] at hi ⊢
   rw [PiLp.smul_apply, smul_eq_mul]
   rcases le_total 0 (z i) with hz0 | hz0
@@ -328,8 +328,8 @@ private theorem norm_add_smul_ge_half_of_mem_gridCube {h : ℝ} (hh : 0 ≤ h)
     {α : Fin d → ℤ} {z : EuclideanSpace ℝ (Fin d)} (hz : z ∈ gridCube h 0)
     {t : ℝ} (ht0 : 0 ≤ t) (ht1 : t ≤ 1) :
     ‖gridPoint h α‖ / 2 ≤ ‖gridPoint h α + t • z‖ := by
-  refine norm_gridPoint_div_two_le_norm_of_mem_gridCube hh (fun i ↦ ?_)
-  have htz := smul_mem_gridCube_zero hz ht0 ht1 i
+  refine norm_gridPoint_div_two_le_norm_of_mem_gridCube hh (mem_gridCube_iff.mpr fun i ↦ ?_)
+  have htz := mem_gridCube_iff.mp (smul_mem_gridCube_zero hz ht0 ht1) i
   simp only [Pi.zero_apply, Int.cast_zero, mul_zero, zero_sub, zero_add] at htz
   rw [PiLp.add_apply, gridPoint_apply]
   exact ⟨by linarith [htz.1], by linarith [htz.2]⟩

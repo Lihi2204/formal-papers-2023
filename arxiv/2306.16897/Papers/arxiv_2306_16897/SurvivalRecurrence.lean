@@ -30,10 +30,9 @@ renewal risk model.
 ## Source correspondence
 
 All references are to `sn-article.tex`:
-- Lemma `\ref{lem:reccurence}`, `\eqref{eq:main_rec}`, `\eqref{eq:ult_rec}`,
-  `\eqref{eq:reccurence}` (lines 188–209, 401–403, 416–429): `summable_intSurvProb_mul_stepPmf`,
-  `intSurvProb_eq_tsum_stepPmf`, `intSurvProb_zero_eq_tsum`, `intSurvProb_eq_sum_stepPmf`,
-  `intSurvProb_recurrence_eq`.
+- Lemma 1 and Eqs. `(9)`, `(12)`, `(23)` (lines 188–209, 401–403, 416–429):
+  `summable_intSurvProb_mul_stepPmf`, `intSurvProb_eq_tsum_stepPmf`, `intSurvProb_zero_eq_tsum`,
+  `intSurvProb_eq_sum_stepPmf`, `intSurvProb_recurrence_eq`.
 
 ## Formalization Notes
 

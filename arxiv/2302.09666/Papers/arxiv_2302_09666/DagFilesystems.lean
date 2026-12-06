@@ -32,13 +32,13 @@ commands from `arXiv:2302.09666v1`, proved under standard Lean axioms.
 
 ## Formalization Notes
 
-* Section 8.2 (`synchronizing-v2.tex`, lines 2869–2870, Case 1 repairable discrepancy): the paper
-  states that if every vertex in the DAG has finite indegree, then the equivalence classes are
-  finite. On infinite DAGs this fails without ruling out infinite backwards walks:
-  `infClassesDigraph` is an acyclic, source-reachable digraph on `ℕ ⊕ ℕ` with every indegree `≤ 2`
-  and an infinite `endEquiv` class at `.inr 0`. The sharp repair
-  `finite_endEquiv_class_of_wellFounded` assumes `WellFounded D.Adj` and finite in-neighborhoods
-  (yielding `finite_endEquiv_class_of_finite_isAcyclic` for every finite acyclic digraph).
+* Section 8.2 (`synchronizing-v2.tex`, lines 2869–2870): the paper states that if every vertex in
+  the DAG has finite indegree, then the equivalence classes are finite. On infinite DAGs this
+  fails without ruling out infinite backwards walks: `infClassesDigraph` is an acyclic,
+  source-reachable digraph on `ℕ ⊕ ℕ` with every indegree `≤ 2` and an infinite `endEquiv` class at
+  `.inr 0`. The sharp repair `finite_endEquiv_class_of_wellFounded` assumes `WellFounded D.Adj` and
+  finite in-neighborhoods (yielding `finite_endEquiv_class_of_finite_isAcyclic` for every finite
+  acyclic digraph).
 -/
 
 public section
@@ -77,10 +77,12 @@ def DagPath.snoc {V : Type*} {D : Digraph V} (p : DagPath D) {v : V} (h : D.Adj 
   walk := p.walk.cons ⟨h⟩
 
 @[simp] theorem DagPath.snoc_source {V : Type*} {D : Digraph V} (p : DagPath D) {v : V}
-    (h : D.Adj p.target v) : (p.snoc h).source = p.source := by unfold DagPath.snoc; rfl
+    (h : D.Adj p.target v) : (p.snoc h).source = p.source := by
+  cases p; unfold DagPath.snoc; rfl
 
 @[simp] theorem DagPath.snoc_target {V : Type*} {D : Digraph V} (p : DagPath D) {v : V}
-    (h : D.Adj p.target v) : (p.snoc h).target = v := by unfold DagPath.snoc; rfl
+    (h : D.Adj p.target v) : (p.snoc h).target = v := by
+  cases p; unfold DagPath.snoc; rfl
 
 /-- Decidable equality on `DagPath D` inherited from `[DecidableEq V]` via vertex lists. -/
 instance instDecidableEqDagPath {V : Type*} (D : Digraph V) [DecidableEq V] :
@@ -101,7 +103,7 @@ theorem DagPath.parent_def {V : Type*} {D : Digraph V} (p : DagPath D) :
     p.parent = match p with
       | ⟨_, _, _, @Quiver.Path.nil _ ⟨D.AdjHom⟩ _⟩ => none
       | ⟨s, _, hs, @Quiver.Path.cons _ ⟨D.AdjHom⟩ _ u _ q _⟩ => some ⟨s, u, hs, q⟩ := by
-  unfold DagPath.parent; rfl
+  rcases p with ⟨s, t, hs, w⟩; cases w <;> unfold DagPath.parent <;> rfl
 
 @[simp] theorem DagPath.parent_nil {V : Type*} {D : Digraph V} (s : V) (hs : D.IsSource s) :
     (⟨s, s, hs, @Quiver.Path.nil _ ⟨D.AdjHom⟩ s⟩ : DagPath D).parent = none := by
@@ -172,7 +174,7 @@ theorem endEquiv_iff {V : Type*} {D : Digraph V} {p₁ p₂ : DagPath D} :
     endEquiv p₁ p₂ ↔ p₁.target = p₂.target := Iff.rfl
 
 @[simp] theorem endEquiv_refl {V : Type*} {D : Digraph V} (p : DagPath D) : endEquiv p p := by
-  unfold endEquiv; rfl
+  cases p; unfold endEquiv; rfl
 theorem endEquiv_symm {V : Type*} {D : Digraph V} {p₁ p₂ : DagPath D}
     (h : endEquiv p₁ p₂) : endEquiv p₂ p₁ := h.symm
 theorem endEquiv_trans {V : Type*} {D : Digraph V} {p₁ p₂ p₃ : DagPath D}
@@ -235,7 +237,7 @@ noncomputable def quotientEndEquiv {V : Type*} (D : Digraph V)
 @[simp] theorem quotientEndEquiv_mk {V : Type*} (D : Digraph V)
     (hreach : ∀ v : V, ∃ r, D.IsSource r ∧ Relation.ReflTransGen D.Adj r v) (p : DagPath D) :
     quotientEndEquiv D hreach (Quotient.mk (endEquivSetoid D) p) = p.target := by
-  unfold quotientEndEquiv; rfl
+  cases p; unfold quotientEndEquiv; rfl
 
 /-- Digraph induced on `Quotient (endEquivSetoid D)` by parent-child arcs of `DagPath D`. -/
 def quotientParentDigraph {V : Type*} (D : Digraph V) :
@@ -480,7 +482,7 @@ noncomputable def dagFilesystemEquiv {V : Type*} (D : Digraph V) (C : Type*)
     (hreach : ∀ v : V, ∃ r, D.IsSource r ∧ Relation.ReflTransGen D.Adj r v)
     (ψ : DagFilesystem D C) (p : DagPath D) :
     ((dagFilesystemEquiv D C hreach ψ).1 p) = ψ p.target := by
-  unfold dagFilesystemEquiv; rfl
+  cases p; unfold dagFilesystemEquiv; rfl
 
 @[simp] theorem dagFilesystemEquiv_symm_apply {V C : Type*} (D : Digraph V)
     (hreach : ∀ v : V, ∃ r, D.IsSource r ∧ Relation.ReflTransGen D.Adj r v)
@@ -1064,13 +1066,13 @@ structure DagCmd (V C : Type*) where
 def DagCmd.inv {V C : Type*} (c : DagCmd V C) : DagCmd V C := ⟨c.vertex, c.output, c.input⟩
 
 @[simp] theorem DagCmd.inv_vertex {V C : Type*} (c : DagCmd V C) : c.inv.vertex = c.vertex := by
-  unfold DagCmd.inv; rfl
+  cases c; unfold DagCmd.inv; rfl
 @[simp] theorem DagCmd.inv_input {V C : Type*} (c : DagCmd V C) : c.inv.input = c.output := by
-  unfold DagCmd.inv; rfl
+  cases c; unfold DagCmd.inv; rfl
 @[simp] theorem DagCmd.inv_output {V C : Type*} (c : DagCmd V C) : c.inv.output = c.input := by
-  unfold DagCmd.inv; rfl
+  cases c; unfold DagCmd.inv; rfl
 @[simp] theorem DagCmd.inv_inv {V C : Type*} (c : DagCmd V C) : c.inv.inv = c := by
-  unfold DagCmd.inv; rfl
+  cases c; unfold DagCmd.inv; rfl
 
 /-- Lift a finite set of DAG commands to a `≃`-invariant `Finset (Cmd (DagPath D) C)` when each
 `endEquiv` class is finite. -/
@@ -1215,6 +1217,61 @@ theorem execSet_liftDagCmds_spec {V C : Type*} {D : Digraph V} [DecidableEq (Dag
     have h2 : (dagFilesystemEquiv D C hreach ψ).1 (dagPathToVertex hreach v) = ψ.val v := by
       rw [dagFilesystemEquiv_apply, dagPathToVertex_target]
     exact h1.trans (hval.trans h2)
+
+private def diamondDag : Digraph (Fin 4) where
+  Adj u v := (u = 0 ∧ (v = 1 ∨ v = 2)) ∨ ((u = 1 ∨ u = 2) ∧ v = 3)
+
+private lemma diamondDag_isAcyclic : diamondDag.IsAcyclic := by
+  have hstep : ∀ {u v : Fin 4}, diamondDag.Adj u v → u < v := by
+    rintro u v (⟨rfl, rfl | rfl⟩ | ⟨rfl | rfl, rfl⟩) <;> decide
+  have hlt : ∀ {u v : Fin 4}, Relation.TransGen diamondDag.Adj u v → u < v := by
+    intro u v h
+    induction h with
+    | single hadj => exact hstep hadj
+    | tail _ hadj ih => exact lt_trans ih (hstep hadj)
+  exact fun _ hv ↦ lt_irrefl _ (hlt hv)
+
+private theorem diamondDag_nonvac_witness :
+    ∃ (p₁ p₂ : DagPath diamondDag), p₁ ≠ p₂ ∧ endEquiv p₁ p₂ ∧
+      ∃ A : Finset (Cmd (DagPath diamondDag) String),
+        A.Nonempty ∧ IsCanonicalSet A ∧ IsEquivInvariantCmdFinset diamondDag A ∧
+          IsDagMerger (fun _ : Fin 1 ↦ A) A := by
+  have hs0 : diamondDag.IsSource 0 := by
+    rw [Digraph.isSource_iff]; rintro u (⟨_, h | h⟩ | ⟨_, h⟩) <;> cases h
+  let p₁ : DagPath diamondDag :=
+    ⟨0, 3, hs0, ((TauCeti.ArrowWalk.nil 0).cons ⟨Or.inl ⟨rfl, Or.inl rfl⟩⟩).cons
+      ⟨Or.inr ⟨Or.inl rfl, rfl⟩⟩⟩
+  let p₂ : DagPath diamondDag :=
+    ⟨0, 3, hs0, ((TauCeti.ArrowWalk.nil 0).cons ⟨Or.inl ⟨rfl, Or.inr rfl⟩⟩).cons
+      ⟨Or.inr ⟨Or.inr rfl, rfl⟩⟩⟩
+  have hpne : p₁ ≠ p₂ := by
+    intro h; have hv := congrArg (fun p ↦ p.walk.vertices) h; simp [p₁, p₂] at hv
+  have hwf := wellFounded_adj_of_finite_isAcyclic diamondDag_isAcyclic
+  have hreach := forall_source_reachable_of_wellFounded hwf
+  have hcls := finite_endEquiv_class_of_finite_isAcyclic diamondDag_isAcyclic
+  let ψ₀ : DagFilesystem diamondDag String :=
+    ⟨fun _ ↦ .empty, hasDagTreeProperty_iff.mpr fun _ _ _ h ↦ absurd rfl h⟩
+  let ψ₁ : DagFilesystem diamondDag String :=
+    ⟨fun v ↦ if v = 3 then .file "a" else .dir,
+      hasDagTreeProperty_iff.mpr fun u v hadj _ ↦ by
+        rcases hadj with ⟨rfl, _⟩ | ⟨rfl | rfl, _⟩ <;> simp⟩
+  let Φ₀ := (dagFilesystemEquiv diamondDag String hreach ψ₀).1
+  let Φ₁ := (dagFilesystemEquiv diamondDag String hreach ψ₁).1
+  have hfin : {p : DagPath diamondDag | Φ₀ p ≠ Φ₁ p}.Finite :=
+    (Set.finite_iUnion fun v : Fin 4 ↦ hcls v).subset fun p _ ↦ Set.mem_iUnion.mpr ⟨p.target, rfl⟩
+  let A := updateDetector Φ₀ Φ₁ hfin
+  refine ⟨p₁, p₂, hpne, rfl, A, ⟨⟨p₁, .empty, .file "a"⟩, mem_updateDetector_iff.mpr
+    ⟨rfl, rfl, by simp [Φ₀, Φ₁, ψ₀, ψ₁, p₁]⟩⟩, isCanonicalSet_updateDetector Φ₀ Φ₁ hfin,
+    isEquivInvariantCmdFinset_updateDetector
+      (dagFilesystemEquiv diamondDag String hreach ψ₀).2
+      (dagFilesystemEquiv diamondDag String hreach ψ₁).2 hfin, ?_⟩
+  refine isDagMerger_iff.mpr ⟨fun σ hσ ↦ Finset.mem_biUnion.mpr ⟨0, Finset.mem_univ _, hσ⟩,
+    isCanonicalSet_updateDetector Φ₀ Φ₁ hfin,
+    isEquivInvariantCmdFinset_updateDetector
+      (dagFilesystemEquiv diamondDag String hreach ψ₀).2
+      (dagFilesystemEquiv diamondDag String hreach ψ₁).2 hfin,
+    fun M' hM' _ _ hsub ↦ Finset.Subset.antisymm (fun σ hσ ↦ ?_) hsub⟩
+  rcases Finset.mem_biUnion.mp (hM' hσ) with ⟨_, _, hmem⟩; exact hmem
 
 end DagFilesystemsAndMergers
 

@@ -57,7 +57,7 @@ Reference: `variance.tex` (`arXiv:2311.12413`, Section 2).
   `mem_measureConvexHull_range_iff`, `integral_simplexMixture`, `variance_simplexMixture`.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory Set Filter Finset
 open scoped ENNReal NNReal Topology Pointwise
@@ -71,13 +71,14 @@ variable {Ω : Type*} [MeasurableSpace Ω]
 /-- Uniform finite upper second moment `𝔼^𝒫[X^2] < ∞` over a family `Pset` of measures: every
 `P ∈ Pset` makes `X` square-integrable (`MemLp X 2 P`) and `{E_P[X^2] | P ∈ Pset}` is bounded
 above. -/
+@[expose, nolint defsWithUnderscore]
 def HasFiniteUpperSecondMoment (Pset : Set (Measure Ω)) (X : Ω → ℝ) : Prop :=
   (∀ P ∈ Pset, MemLp X 2 P) ∧ BddAbove ((fun P ↦ ∫ ω, X ω ^ 2 ∂P) '' Pset)
 
 /-- Definitional unfolding of `HasFiniteUpperSecondMoment`. -/
 theorem hasFiniteUpperSecondMoment_def (Pset : Set (Measure Ω)) (X : Ω → ℝ) :
     HasFiniteUpperSecondMoment Pset X =
-      ((∀ P ∈ Pset, MemLp X 2 P) ∧ BddAbove ((fun P ↦ ∫ ω, X ω ^ 2 ∂P) '' Pset)) := rfl
+      ((∀ P ∈ Pset, MemLp X 2 P) ∧ BddAbove ((fun P ↦ ∫ ω, X ω ^ 2 ∂P) '' Pset)) := by rfl
 
 /-- Characterization of `HasFiniteUpperSecondMoment`. -/
 @[simp] theorem hasFiniteUpperSecondMoment_iff {Pset : Set (Measure Ω)} {X : Ω → ℝ} :
@@ -176,28 +177,30 @@ theorem hasFiniteUpperSecondMoment_range_iff {K : ℕ} (P : Fin K → Measure Ω
 
 /-- The upper expectation `𝔼^𝒫[X] = sup_{P ∈ 𝒫} E_P[X]` induced by a set `Pset` of probability
 measures (`variance.tex:157`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def upperExpectation (Pset : Set (Measure Ω)) (X : Ω → ℝ) : ℝ :=
   sSup ((fun P ↦ ∫ ω, X ω ∂P) '' Pset)
 
 /-- Definitional unfolding of `upperExpectation`. -/
 theorem upperExpectation_def (Pset : Set (Measure Ω)) (X : Ω → ℝ) :
-    upperExpectation Pset X = sSup ((fun P ↦ ∫ ω, X ω ∂P) '' Pset) := rfl
+    upperExpectation Pset X = sSup ((fun P ↦ ∫ ω, X ω ∂P) '' Pset) := by rfl
 
 /-- Evaluation formula for `upperExpectation`. -/
 theorem upperExpectation_apply (Pset : Set (Measure Ω)) (X : Ω → ℝ) :
-    upperExpectation Pset X = sSup ((fun P ↦ ∫ ω, X ω ∂P) '' Pset) := rfl
+    upperExpectation Pset X = sSup ((fun P ↦ ∫ ω, X ω ∂P) '' Pset) := by rfl
 
 /-- The conjugate lower expectation `𝔼̲^𝒫[X] = -𝔼^𝒫[-X]` (`variance.tex:169`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def lowerExpectation (Pset : Set (Measure Ω)) (X : Ω → ℝ) : ℝ :=
   -upperExpectation Pset (fun ω ↦ -X ω)
 
 /-- Definitional unfolding of `lowerExpectation`. -/
 theorem lowerExpectation_def (Pset : Set (Measure Ω)) (X : Ω → ℝ) :
-    lowerExpectation Pset X = -upperExpectation Pset (fun ω ↦ -X ω) := rfl
+    lowerExpectation Pset X = -upperExpectation Pset (fun ω ↦ -X ω) := by rfl
 
 /-- Evaluation formula for `lowerExpectation`. -/
 theorem lowerExpectation_apply (Pset : Set (Measure Ω)) (X : Ω → ℝ) :
-    lowerExpectation Pset X = -upperExpectation Pset (fun ω ↦ -X ω) := rfl
+    lowerExpectation Pset X = -upperExpectation Pset (fun ω ↦ -X ω) := by rfl
 
 theorem integral_le_upperExpectation {Pset : Set (Measure Ω)} {X : Ω → ℝ}
     (hbdd : BddAbove ((fun P ↦ ∫ ω, X ω ∂P) '' Pset)) {P : Measure Ω} (hP : P ∈ Pset) :
@@ -295,6 +298,7 @@ variable {Ω : Type*} [MeasurableSpace Ω]
 
 /-- The convex hull `co(𝒫)` of a set `Pset` of measures, consisting of all finite convex
 combinations `∑ i : Fin n, w i • P i` with `∑ i, w i = 1` and `P i ∈ Pset` (`variance.tex:167`). -/
+@[expose, nolint defsWithUnderscore]
 def measureConvexHull (Pset : Set (Measure Ω)) : Set (Measure Ω) :=
   {Q | ∃ (n : ℕ) (w : Fin n → ℝ≥0) (P : Fin n → Measure Ω),
     (∑ i, w i = 1) ∧ (∀ i, P i ∈ Pset) ∧ Q = ∑ i, w i • P i}
@@ -462,6 +466,7 @@ theorem upperExpectation_measureConvexHull {Pset : Set (Measure Ω)} (hPset : Ps
           rw [hw, one_mul]
 
 /-- The finite convex mixture `P_λ = ∑ i : Fin K, λ_i P_i` (`variance.tex:244`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def simplexMixture {K : ℕ} (P : Fin K → Measure Ω)
     (w : Convexity.StdSimplex ℝ (Fin K)) : Measure Ω :=
   ∑ i : Fin K, ENNReal.ofReal (w.weights i) • P i
@@ -469,7 +474,7 @@ noncomputable def simplexMixture {K : ℕ} (P : Fin K → Measure Ω)
 /-- Definitional unfolding of `simplexMixture`. -/
 theorem simplexMixture_def {K : ℕ} (P : Fin K → Measure Ω)
     (w : Convexity.StdSimplex ℝ (Fin K)) :
-    simplexMixture P w = ∑ i : Fin K, ENNReal.ofReal (w.weights i) • P i := rfl
+    simplexMixture P w = ∑ i : Fin K, ENNReal.ofReal (w.weights i) • P i := by rfl
 
 theorem simplexMixture_eq_nnreal_sum {K : ℕ} (P : Fin K → Measure Ω)
     (w : Convexity.StdSimplex ℝ (Fin K)) :
@@ -551,25 +556,28 @@ theorem integral_simplexMixture {K : ℕ} {P : Fin K → Measure Ω} {X : Ω →
   rw [Real.coe_toNNReal _ (stdSimplex_weights_nonneg w i)]
 
 /-- Upper mean `μ̄_X = 𝔼^𝒫[X]` (`variance.tex:169`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def upperMean (Pset : Set (Measure Ω)) (X : Ω → ℝ) : ℝ :=
   upperExpectation Pset X
 
 /-- Lower mean `μ̲_X = -𝔼^𝒫[-X]` (`variance.tex:169`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def lowerMean (Pset : Set (Measure Ω)) (X : Ω → ℝ) : ℝ :=
   lowerExpectation Pset X
 
 /-- Mean-uncertainty interval `M_X = [μ̲_X, μ̄_X]` (`variance.tex:170`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def meanInterval (Pset : Set (Measure Ω)) (X : Ω → ℝ) : Set ℝ :=
   Set.Icc (lowerMean Pset X) (upperMean Pset X)
 
 theorem upperMean_def (Pset : Set (Measure Ω)) (X : Ω → ℝ) :
-    upperMean Pset X = upperExpectation Pset X := rfl
+    upperMean Pset X = upperExpectation Pset X := by rfl
 
 theorem lowerMean_def (Pset : Set (Measure Ω)) (X : Ω → ℝ) :
-    lowerMean Pset X = lowerExpectation Pset X := rfl
+    lowerMean Pset X = lowerExpectation Pset X := by rfl
 
 theorem meanInterval_def (Pset : Set (Measure Ω)) (X : Ω → ℝ) :
-    meanInterval Pset X = Set.Icc (lowerMean Pset X) (upperMean Pset X) := rfl
+    meanInterval Pset X = Set.Icc (lowerMean Pset X) (upperMean Pset X) := by rfl
 
 @[simp] theorem mem_meanInterval_iff {Pset : Set (Measure Ω)} {X : Ω → ℝ} {μ : ℝ} :
     μ ∈ meanInterval Pset X ↔ lowerMean Pset X ≤ μ ∧ μ ≤ upperMean Pset X := Iff.rfl
@@ -705,20 +713,24 @@ theorem variance_eq_sInf_integral_sub_sq {P : Measure Ω} [IsProbabilityMeasure 
       ring
 
 /-- Upper variance `V̄(X) = min_{μ ∈ M_X} 𝔼^𝒫[(X - μ)^2]` (`variance.tex:187`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def upperVariance (Pset : Set (Measure Ω)) (X : Ω → ℝ) : ℝ :=
   sInf ((fun μ ↦ upperExpectation Pset (fun ω ↦ (X ω - μ) ^ 2)) '' meanInterval Pset X)
 
 /-- Lower variance `V̲(X) = min_{μ ∈ M_X} (-𝔼^𝒫[-(X - μ)^2])` (`variance.tex:190`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def lowerVariance (Pset : Set (Measure Ω)) (X : Ω → ℝ) : ℝ :=
   sInf ((fun μ ↦ lowerExpectation Pset (fun ω ↦ (X ω - μ) ^ 2)) '' meanInterval Pset X)
 
 theorem upperVariance_def (Pset : Set (Measure Ω)) (X : Ω → ℝ) :
     upperVariance Pset X =
-      sInf ((fun μ ↦ upperExpectation Pset (fun ω ↦ (X ω - μ) ^ 2)) '' meanInterval Pset X) := rfl
+      sInf ((fun μ ↦ upperExpectation Pset (fun ω ↦ (X ω - μ) ^ 2)) '' meanInterval Pset X) := by
+  rfl
 
 theorem lowerVariance_def (Pset : Set (Measure Ω)) (X : Ω → ℝ) :
     lowerVariance Pset X =
-      sInf ((fun μ ↦ lowerExpectation Pset (fun ω ↦ (X ω - μ) ^ 2)) '' meanInterval Pset X) := rfl
+      sInf ((fun μ ↦ lowerExpectation Pset (fun ω ↦ (X ω - μ) ^ 2)) '' meanInterval Pset X) := by
+  rfl
 
 theorem upperExpectation_sub_sq_nonneg {Pset : Set (Measure Ω)} (hPset : Pset.Nonempty)
     (hprob : ∀ P ∈ Pset, IsProbabilityMeasure P) {X : Ω → ℝ}

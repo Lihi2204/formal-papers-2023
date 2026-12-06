@@ -1,0 +1,34 @@
+ℹ [8076/8162] Replayed PaperLib.NumberTheory.ModularForms.MordellIntegral
+info: PaperLib/NumberTheory/ModularForms/MordellIntegral.lean:232:55: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: PaperLib/NumberTheory/ModularForms/MordellIntegral.lean:796:85: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: PaperLib/NumberTheory/ModularForms/MordellIntegral.lean:892:8: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: PaperLib/NumberTheory/ModularForms/MordellIntegral.lean:1379:48: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+Build completed successfully (8162 jobs).
+duplicate-declarations: checked 11 local modules and 6485 dependency modules; no duplicate declarations.
+axioms: audited 628 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 2 valid PaperLib megatheorem(s).
+axioms-used: ["propext","Classical.choice","Quot.sound","PaperLib.Algebra.Lie.AffineA11.kac_roan_wakimoto_minimal_qhr","PaperLib.Algebra.Lie.AffineA11.kac_wakimoto_a11_admissible_character"]
+[«arxiv-2301-04028»/Papers_arxiv_2301_04028:default] Axiom audit: 7619 declarations checked; axioms used: [Quot.sound, _private.PaperLib.Algebra.Lie.AffineA11.MinimalQHR.0.PaperLib.Algebra.Lie.AffineA11.kac_roan_wakimoto_minimal_qhr.megatheoremAx, Classical.choice, _private.PaperLib.Algebra.Lie.AffineA11.AffineA11Characters.0.PaperLib.Algebra.Lie.AffineA11.kac_wakimoto_a11_admissible_character.megatheoremAx, propext]
+-- Linting passed for «arxiv-2301-04028»/Papers_arxiv_2301_04028:default.
+OK   /work/paper/formalization.yaml
+eligible for public
+{"paper_id": "formal-papers-2023/arxiv/2301.04028", "status": "fixed_ready", "resolved_issues": ["minor-drift", "polish-lean-code"], "summary": "Updated all 11 Lean modules to PaperLib@9207e598ef4a paths and namespaces (PaperLib.Algebra.Lie.AffineA11.* and PaperLib.Algebra.Vertex.SmallN4), fixed ddotHCharExt in ModularSpan.lean to explicitly pattern-match (σ, tp) and return 0 on {.II, .IV}, confirmed IsIntegrableAt enforces bilinearForm α α ≠ 0 in PaperLib, and removed Case-1 jargon and stale paths/namespaces across Counterexamples.lean, README.md, and formalization.yaml. Verified clean lake build --no-ansi, axioms, and runLinter passes, stamped canonical status.axioms in formalization.yaml, and updated google-status.yaml with use: [public]."}

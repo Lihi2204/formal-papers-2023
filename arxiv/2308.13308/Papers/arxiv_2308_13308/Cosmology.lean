@@ -12,13 +12,14 @@ module
 -/
 
 public import Papers.arxiv_2308_13308.Defs
-public import Papers.arxiv_2308_13308.AdaptedCalculus
-public import Papers.arxiv_2308_13308.Curvature
 public import Papers.arxiv_2308_13308.RicciCurvature
 public import Papers.arxiv_2308_13308.FieldEquations
 public import Papers.arxiv_2308_13308.FLRWBase
-public import Papers.arxiv_2308_13308.FLRWRicci
-public import Papers.arxiv_2308_13308.FLRWConformalRicci
+
+import Papers.arxiv_2308_13308.AdaptedCalculus
+import Papers.arxiv_2308_13308.Curvature
+import Papers.arxiv_2308_13308.FLRWRicci
+import Papers.arxiv_2308_13308.FLRWConformalRicci
 
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.Deriv.Inv
@@ -38,8 +39,8 @@ and linear cosmological model are in `CosmologyPaperEqs` and `CosmologyLinear`.
 
 * FLRW fluid stress–energy and traces: `flrwFluidStress`, `horizStressTrace_flrwFluid`,
   `vertStressTrace_flrwFluid`, `bundleStressTrace_flrwFluid`.
-* True effective dark energy and generalized horizontal Friedmann equations: `rhoDE_true`,
-  `pDE_true`, `horizFriedmann1_true`, `horizFriedmann_spatial_true`,
+* True effective dark energy and generalized horizontal Friedmann equations: `rhoDETrue`,
+  `pDETrue`, `horizFriedmann1_true`, `horizFriedmann_spatial_true`,
   `horizFriedmann_spatial_raychaudhuri_true`, `horizFriedmann2_true`, `horizFriedmannHubble1_true`,
   `horizFriedmannHubble2_true`, `horizFriedmann_grLimit_true`.
 * True isotropic vertical `f(x, y⁰)` equations: `vertEq00_flrw_true`,
@@ -107,6 +108,7 @@ variable (a : ℝ → ℝ) (κ : ℝ)
   (p : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4)) (rho pr : ℝ)
 
 /-- FLRW fluid stress–energy matrix `diag(ρ, g_{11} p, g_{22} p, g_{33} p)` (Eqs. (504)-(511)). -/
+@[nolint defsWithUnderscore]
 def flrwFluidStress : Fin 4 → Fin 4 → ℝ :=
   Matrix.diagonal ![rho, conformalMetricMatrix (flrwBaseMetric a κ) f p 1 1 * pr,
     conformalMetricMatrix (flrwBaseMetric a κ) f p 2 2 * pr,
@@ -282,24 +284,26 @@ variable (γ : EuclideanSpace ℝ (Fin 4) →
 
 /-- True effective geometric dark energy density `ρ_DE` from the horizontal bundle Einstein
 field equations. -/
-def rhoDE_true : ℝ := horizLaplacianF γ N f p + horizCovDerivF γ N f p 0 0 -
+@[nolint defsWithUnderscore]
+def rhoDETrue : ℝ := horizLaplacianF γ N f p + horizCovDerivF γ N f p 0 0 -
   2⁻¹ * adaptedDeriv N f 0 p ^ 2 + 4⁻¹ * horizGradSqF γ N f p +
   (3 / 2 : ℝ) * vertLaplacianF γ f p + (3 / 4 : ℝ) * vertGradSqF γ f p
 
-/-- Definitional formula for `rhoDE_true`. -/
-theorem rhoDE_true_def : rhoDE_true γ N f p = horizLaplacianF γ N f p +
+/-- Definitional formula for `rhoDETrue`. -/
+theorem rhoDE_true_def : rhoDETrue γ N f p = horizLaplacianF γ N f p +
     horizCovDerivF γ N f p 0 0 - 2⁻¹ * adaptedDeriv N f 0 p ^ 2 +
     4⁻¹ * horizGradSqF γ N f p + (3 / 2 : ℝ) * vertLaplacianF γ f p +
     (3 / 4 : ℝ) * vertGradSqF γ f p := by rfl
 
 /-- True effective geometric dark energy pressure `p_DE` from the horizontal bundle Einstein
 field equations. -/
-def pDE_true : ℝ := -(2 / 3 : ℝ) * horizLaplacianF γ N f p + 3⁻¹ * horizCovDerivF γ N f p 0 0 -
+@[nolint defsWithUnderscore]
+def pDETrue : ℝ := -(2 / 3 : ℝ) * horizLaplacianF γ N f p + 3⁻¹ * horizCovDerivF γ N f p 0 0 -
   6⁻¹ * adaptedDeriv N f 0 p ^ 2 - (5 / 12 : ℝ) * horizGradSqF γ N f p -
   (3 / 2 : ℝ) * vertLaplacianF γ f p - (3 / 4 : ℝ) * vertGradSqF γ f p
 
-/-- Definitional formula for `pDE_true`. -/
-theorem pDE_true_def : pDE_true γ N f p = -(2 / 3 : ℝ) * horizLaplacianF γ N f p +
+/-- Definitional formula for `pDETrue`. -/
+theorem pDE_true_def : pDETrue γ N f p = -(2 / 3 : ℝ) * horizLaplacianF γ N f p +
     3⁻¹ * horizCovDerivF γ N f p 0 0 - 6⁻¹ * adaptedDeriv N f 0 p ^ 2 -
     (5 / 12 : ℝ) * horizGradSqF γ N f p - (3 / 2 : ℝ) * vertLaplacianF γ f p -
     (3 / 4 : ℝ) * vertGradSqF γ f p := by rfl
@@ -388,7 +392,7 @@ theorem horizFriedmann2_true :
 /-- First true Hubble-form Friedmann equation `3 H² + 3 κ / a² = ρ + ρ_DE`. -/
 theorem horizFriedmannHubble1_true :
     3 * (deriv a (p.1 0) / a (p.1 0)) ^ 2 + 3 * κ / a (p.1 0) ^ 2 =
-      rho + rhoDE_true (flrwBaseMetric a κ) N f p := by
+      rho + rhoDETrue (flrwBaseMetric a κ) N f p := by
   rw [rhoDE_true_def, mul_div_assoc 3 κ _]
   linarith [horizFriedmann1_true N ha2 ha hk hr hsin hf hN hfeH]
 
@@ -396,7 +400,7 @@ theorem horizFriedmannHubble1_true :
 theorem horizFriedmannHubble2_true :
     2 * deriv (fun t ↦ deriv a t / a t) (p.1 0) +
         3 * (deriv a (p.1 0) / a (p.1 0)) ^ 2 + κ / a (p.1 0) ^ 2 =
-      -(Real.exp (f p) * pr + pDE_true (flrwBaseMetric a κ) N f p) := by
+      -(Real.exp (f p) * pr + pDETrue (flrwBaseMetric a κ) N f p) := by
   rw [pDE_true_def, deriv_div_self ha2 ha]
   linarith [horizFriedmann1_true N ha2 ha hk hr hsin hf hN hfeH,
     horizFriedmann2_true N ha2 ha hk hr hsin hf hN hfeH]

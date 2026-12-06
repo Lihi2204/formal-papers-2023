@@ -29,10 +29,8 @@ Continuation of Section 4 of
 Shih-Yu Chang, *Tail bounds for Multivariate Random Tensor Means* (`arXiv:2308.06478v1`):
 - `HermUINorm`: the finite-dimensional real normed space obtained by equipping
   `selfAdjoint (Matrix n n ℂ)` with an arbitrary definite unitarily invariant norm `uiNorm ρ`.
-- Concrete Lemma 3, concrete Lemma 4 (`\label{lma:Thm 3}`, Eqs.
-  `\label{eq:10-1}`–`\label{eq:10-2}`), and concrete Theorem 2
-  (`\label{thm4:Continuity and Differentiability of Karcher Means}`, Eqs.
-  `\label{eq2:Thm4 19}`) in both operator norm and
+- Concrete Lemma 3, concrete Lemma 4 (Eqs. 46–47), and concrete Theorem 2
+  (Eqs. 70–72) in both operator norm and
   any definite unitarily invariant norm `uiNorm ρ`.
 - Global $C^\infty$ and real-analytic regularity, RTT continuity (`TendstoInRTT`), and a
   non-commuting $2 \times 2$
@@ -71,12 +69,15 @@ structure HermUINorm
   /-- Underlying Hermitian matrix in `selfAdjoint (Matrix n n ℂ)`. -/
   val : selfAdjoint (Matrix n n ℂ)
 
+attribute [nolint defsWithUnderscore] HermUINorm.val
+
 section HermUINormInstances
 
 variable [DecidableEq n]
   {ρ : UnitarilyInvariantSeminorm ℂ (EuclideanSpace ℂ n) (EuclideanSpace ℂ n)}
 
 /-- `NormedAddCommGroup` structure on `HermUINorm ρ` for any definite unitarily invariant norm. -/
+@[nolint defsWithUnderscore]
 instance instNormedAddCommGroupHermUINorm [IsDefiniteUINorm ρ] :
     NormedAddCommGroup (HermUINorm ρ) where
   zero := ⟨0⟩
@@ -129,6 +130,7 @@ instance instNormedAddCommGroupHermUINorm [IsDefiniteUINorm ρ] :
     ‖x‖ = uiNorm ρ (x.val : Matrix n n ℂ) := by rfl
 
 /-- `NormedSpace ℝ` structure on `HermUINorm ρ`. -/
+@[nolint defsWithUnderscore]
 instance instNormedSpaceRealHermUINorm [IsDefiniteUINorm ρ] :
     NormedSpace ℝ (HermUINorm ρ) where
   smul r x := ⟨r • x.val⟩
@@ -150,6 +152,7 @@ instance instNormedSpaceRealHermUINorm [IsDefiniteUINorm ρ] :
 
 /-- Canonical continuous linear equivalence identifying `selfAdjoint (Matrix n n ℂ)` (with the
 Euclidean operator norm) and `HermUINorm ρ` (with `uiNorm ρ`). -/
+@[nolint defsWithUnderscore]
 def hermUINormEquiv
     (ρ : UnitarilyInvariantSeminorm ℂ (EuclideanSpace ℂ n) (EuclideanSpace ℂ n))
     [IsDefiniteUINorm ρ] :
@@ -199,6 +202,7 @@ instance instCompleteSpaceHermUINorm [IsDefiniteUINorm ρ] :
 \mathfrak{G}_{\bm{w}}(\hat{\mathcal{A}}))$ conjugated to the `uiNorm ρ`-normed Hermitian space
 `HermUINorm ρ`. Its `surjectivityMeasure` is the exact $\rho$-norm surjectivity measure
 $\gamma_\rho(D_2 F_{\bm{w}})$. -/
+@[nolint defsWithUnderscore]
 def fderiv_karcherMapHerm_uiNorm
     (ρ : UnitarilyInvariantSeminorm ℂ (EuclideanSpace ℂ n) (EuclideanSpace ℂ n))
     [IsDefiniteUINorm ρ] {k : ℕ} (w : Fin k → ℝ)
@@ -207,6 +211,14 @@ def fderiv_karcherMapHerm_uiNorm
   (hermUINormEquiv ρ).toContinuousLinearMap ∘L
     fderiv ℝ (karcherMapHerm w Ahat) (karcherMeanHerm w Ahat) ∘L
     (hermUINormEquiv ρ).symm.toContinuousLinearMap
+
+lemma fderiv_karcherMapHerm_uiNorm_apply
+    (ρ : UnitarilyInvariantSeminorm ℂ (EuclideanSpace ℂ n) (EuclideanSpace ℂ n))
+    [IsDefiniteUINorm ρ] {k : ℕ} (w : Fin k → ℝ)
+    (Ahat : Fin k → selfAdjoint (Matrix n n ℂ)) (X : HermUINorm ρ) :
+    fderiv_karcherMapHerm_uiNorm ρ w Ahat X =
+      hermUINormEquiv ρ (fderiv ℝ (karcherMapHerm w Ahat) (karcherMeanHerm w Ahat)
+        ((hermUINormEquiv ρ).symm X)) := by rfl
 
 /-- For nonempty index type `n` and any definite unitarily invariant norm `ρ`, the $\rho$-norm
 surjectivity measure $\gamma_\rho(D_2 F_{\bm{w}})$ at
@@ -327,14 +339,16 @@ theorem karcherMap_strictPrederiv_uiNorm
               Matrix n n ℂ) +
               (ε * uiNorm ρ ((X' : Matrix n n ℂ) - (X'' : Matrix n n ℂ))) • (B : Matrix n n ℂ) := by
   obtain ⟨c₁, c₂, hc₁, hc₂, hbounds⟩ := IsDefiniteUINorm.exists_pos_norm_bounds (n := n) ρ
+  have hpred_karcher := hasStrictPrederivAt_karcherMapHerm hw hAhat
+  rw [hasStrictPrederivAt_def] at hpred_karcher
   obtain ⟨W, hW_open, hW_mem, hW_sub, hW_pred⟩ :=
-    hasStrictPrederivAt_karcherMapHerm hw hAhat (ε * (c₁ / c₂)) (by positivity)
+    hpred_karcher (ε * (c₁ / c₂)) (by positivity)
   refine ⟨W, hW_open, hW_mem, hW_sub, fun A X' X'' hx' hx'' ↦ ?_⟩
   obtain ⟨L, hL_mem, B₀, hB₀_norm, hpred⟩ := hW_pred A X' X'' hx' hx''
   rw [mem_singleton_iff] at hL_mem; subst hL_mem
   exact uiNorm_prederiv_rescale (n := n) ρ hc₁ hc₂ hε hbounds hB₀_norm hpred
 
-/-- **Concrete Lemma 4 (`\label{lma:Thm 3}`, Eqs. `\label{eq:10-1}`)**:
+/-- **Concrete Lemma 4 (Eqs. 46–47)**:
 for every $0 < \tau_1 < \tau_2 < \gamma(D_2 F_{\bm{w}}(\hat{\mathcal{A}},
 \mathfrak{G}_{\bm{w}}(\hat{\mathcal{A}})))$, there exist an open neighborhood $U$ of
 $(\hat{\mathcal{A}}, \mathfrak{G}_{\bm{w}}(\hat{\mathcal{A}}), 0)$ and $\varphi : U \to
@@ -364,7 +378,7 @@ theorem exists_implicit_sol_karcherMapHerm {w : Fin k → ℝ}
     (hasStrictPrederivAt_karcherMapHerm hw hAhat) (by simpa using hτ₁) hτ (by simpa using hγ)
   rw [karcherMapHerm_karcherMeanHerm_eq_zero hw hAhat] at hU_mem; exact ⟨U, hU_open, hU_mem, φ, hφ⟩
 
-/-- **Concrete Lemma 4 (`\label{lma:Thm 3}`, Eqs. `\label{eq:10-1}`) in any
+/-- **Concrete Lemma 4 (Eqs. 46–47) in any
 definite unitarily invariant norm $\|\cdot\|_\rho$**: for every
 $0 < \tau_1 < \tau_2 < \gamma_\rho(D_2 F_{\bm{w}}(\hat{\mathcal{A}},
 \mathfrak{G}_{\bm{w}}(\hat{\mathcal{A}})))$, there exist an open neighborhood $U$ of
@@ -455,8 +469,7 @@ theorem exists_implicit_sol_karcherMapHerm_uiNorm
       simpa [lift, fUI] using this
     · simpa [lift, fUI, norm_hermUINorm, e] using hineq
 
-/-- **Concrete Theorem 2 (`\label{thm4:Continuity and Differentiability of Karcher Means}`,
-Eqs. `\label{eq2:Thm4 19}`)**:
+/-- **Concrete Theorem 2 (Eqs. 70–72)**:
 there exist open neighborhoods $V$ of $(\hat{\mathcal{A}}, 0)$ and $W_0$ of
 $(\hat{\mathcal{A}}, \mathfrak{G}_{\bm{w}}(\hat{\mathcal{A}}))$ and a unique local implicit
 function $\psi$ solving $F_{\bm{w}}(\underline{\mathcal{A}}, \psi(\underline{\mathcal{A}},
@@ -527,8 +540,7 @@ theorem exists_unique_implicit_karcherMapHerm {w : Fin k → ℝ}
       (he_mem.trans (coe_fderivEquiv_karcherMapHerm hw hAhat).symm)
     subst he_eq; exact ⟨B, hB_le, hpred⟩
 
-/-- **Concrete Theorem 2 (`\label{thm4:Continuity and Differentiability of Karcher Means}`,
-Eqs. `\label{eq2:Thm4 19}`) in any definite
+/-- **Concrete Theorem 2 (Eqs. 70–72) in any definite
 unitarily invariant norm $\|\cdot\|_\rho$**: local existence, uniqueness inside $W_0$, continuity
 in $\underline{\mathcal{A}}$ at $\hat{\mathcal{A}}$, agreement with $\mathfrak{G}_{\bm{w}}$ at
 $\mathcal{Y} = 0$, and the inverse prederivative bound with respect to `uiNorm ρ`. -/

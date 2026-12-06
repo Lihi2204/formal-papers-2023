@@ -20,8 +20,8 @@ import Mathlib.Probability.Independence.InfinitePi
 # Block-Maximum Density Laws and Winning-Block Symmetry
 
 This module formalizes the winning-block symmetry decomposition and the block-maximum density
-laws for deterministic and random block counts (`\label{Lemma1}`, `\eqref{gen1}`,
-`\eqref{gen2}` in Section 3, and Section 4) of Jan Lukas Igelbrink and
+laws for deterministic and random block counts (Lemma 3.1, Equations (3.2) and (3.4) in
+Section 3, and Section 4) of Jan Lukas Igelbrink and
 Jasper Ischebeck, *Ancestral reproductive bias in continuous-time branching trees under various
 sampling schemes* (`arXiv:2309.05998`, `II.tex`).
 
@@ -33,11 +33,11 @@ sampling schemes* (`arXiv:2309.05998`, `II.tex`).
 - `Papers.arxiv_2309_05998.map_blockMaxSup_toReal_eq_withDensity`,
   `Papers.arxiv_2309_05998.map_blockMaxSup_eq_withDensity`: real-valued and `EReal` measure
   forms of the
-  fixed-count block-maximum density law (`\label{Lemma1}`, `\eqref{gen1}`) for all `ℓ : ℕ`.
+  fixed-count block-maximum density law (Lemma 3.1, Equation (3.2)) for all `ℓ : ℕ`.
 - `Papers.arxiv_2309_05998.map_blockMaxSup_toReal_restrict_eq_eq_withDensity`,
   `Papers.arxiv_2309_05998.map_blockMaxSup_restrict_eq_eq_withDensity`: real-valued and `EReal`
   measure
-  forms of the random-count block-maximum density law (`\label{coro2}`, `\eqref{gen2}`) for all
+  forms of the random-count block-maximum density law (Corollary 3.2, Equation (3.4)) for all
   `ℓ : ℕ`.
 - `Papers.arxiv_2309_05998.exists_maxMarkers_witness`: concrete non-vacuity witness constructed
   from
@@ -47,10 +47,10 @@ sampling schemes* (`arXiv:2309.05998`, `II.tex`).
 ## Source correspondence
 
 - `II.tex`:
-  - Section 3 (`\label{maxmarkers}`, `\eqref{gen1}`, `II.tex:204-224`):
+  - Section 3 (Lemma 3.1, Equation (3.2), `II.tex:204-224`):
     `Papers.arxiv_2309_05998.map_blockMaxSup_toReal_eq_withDensity`,
     `Papers.arxiv_2309_05998.map_blockMaxSup_eq_withDensity`.
-  - Section 3 (`\label{coro2}`, `\eqref{gen2}`, `II.tex:225-236`):
+  - Section 3 (Corollary 3.2, Equation (3.4), `II.tex:225-236`):
     `Papers.arxiv_2309_05998.map_blockMaxSup_toReal_restrict_eq_eq_withDensity`,
     `Papers.arxiv_2309_05998.map_blockMaxSup_restrict_eq_eq_withDensity`,
     `Papers.arxiv_2309_05998.exists_maxMarkers_witness`.
@@ -62,7 +62,7 @@ sampling schemes* (`arXiv:2309.05998`, `II.tex`).
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

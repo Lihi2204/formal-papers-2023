@@ -814,7 +814,7 @@ theorem not_hasDistinguishingIndex_k2 (hM : M.IsZFModel) :
 isolated vertex has a distinguishing index in `M`. -/
 theorem wellOrderable_hasDistinguishingIndex (hM : M.IsZFModel) (hVM : V ∈ M) (hEM : E ∈ M)
     (hG : IsZFGraph V E) (hwo : IsZFWellOrderable M V)
-    (hnoIsoEdge : ¬ (zfSimpleGraph V E).HasIsolatedEdge)
+    (hnoIsoEdge : ¬ HasIsolatedEdge (zfSimpleGraph V E))
     (hsubIso : Subsingleton {v : ↥V // (zfSimpleGraph V E).neighborSet v = ∅}) :
     HasDistinguishingIndex M V E := by
   have hwoE := isZFWellOrderable_edges hM hVM hEM hG hwo
@@ -866,7 +866,7 @@ theorem wellOrderable_hasDistinguishingIndex (hM : M.IsZFModel) (hVM : V ∈ M) 
             have hny : G.neighborSet y = {x} := Set.ext fun w ↦
               ⟨fun hw ↦ Set.mem_singleton_iff.mpr (hall w hw),
                 fun hw ↦ Set.mem_singleton_iff.mp hw ▸ hy.symm⟩
-            exact hnoIsoEdge (SimpleGraph.hasIsolatedEdge_iff.mpr ⟨x, y, hy, hnx, hny⟩)
+            exact hnoIsoEdge (hasIsolatedEdge_iff.mpr ⟨x, y, hy, hnx, hny⟩)
           obtain ⟨w, hw, hwx⟩ := hex_y
           exact (hfixEdge hy).elim (·.1.symm) fun ⟨hxy, _⟩ ↦
             (hy.ne (hxy.trans (hfix2 hw hy.symm hwx))).elim
@@ -889,15 +889,15 @@ theorem wellOrderable_infinite_connected_hasDistinguishingIndex (hM : M.IsZFMode
     (hinf : IsZFInfinite V) (hconn : IsZFConnected V E) : HasDistinguishingIndex M V E := by
   have : Infinite ↥V := isZFInfinite_iff.mp hinf
   have hc : (zfSimpleGraph V E).Connected := isZFConnected_iff.mp hconn
-  have hnoIsoV : (zfSimpleGraph V E).HasNoIsolatedVertices :=
-    SimpleGraph.hasNoIsolatedVertices_of_connected_nontrivial hc
+  have hnoIsoV : HasNoIsolatedVertices (zfSimpleGraph V E) :=
+    hasNoIsolatedVertices_of_connected_nontrivial hc
   have hsubIso : Subsingleton {v : ↥V // (zfSimpleGraph V E).neighborSet v = ∅} :=
     ⟨fun ⟨v, hv⟩ _ ↦ by
       obtain ⟨w, hw⟩ :=
-        (SimpleGraph.hasNoIsolatedVertices_iff_neighborSet_nonempty.mp hnoIsoV) v
+        (hasNoIsolatedVertices_iff_neighborSet_nonempty.mp hnoIsoV) v
       exact (Set.notMem_empty w (hv ▸ hw)).elim⟩
-  have hnoIsoEdge : ¬ (zfSimpleGraph V E).HasIsolatedEdge := by
-    rw [SimpleGraph.hasIsolatedEdge_iff]
+  have hnoIsoEdge : ¬ HasIsolatedEdge (zfSimpleGraph V E) := by
+    rw [hasIsolatedEdge_iff]
     rintro ⟨u, v, _, hnu, hnv⟩
     have hclosed : ∀ {a b : ↥V}, (zfSimpleGraph V E).Walk a b →
         a ∈ ({u, v} : Set ↥V) → b ∈ ({u, v} : Set ↥V) := by
@@ -1102,7 +1102,7 @@ theorem IsZFMaximalIndepSet.isZFMinimalDominatingSet (hM : M.IsZFModel) (hVM : V
     by_contra hnot; push Not at hnot
     exact hind (Set.notMem_compl_iff.mp hnot.1) (Set.notMem_compl_iff.mp hnot.2) hadj.ne hadj
   exact (isZFMinimalDominatingSet_iff_isMinimalDominatingSet htr hrud).mpr
-    ⟨hDM, hDV, hvc_compl.isMinimalDominatingSet_compl hdom⟩
+    ⟨hDM, hDV, IsVertexCover.isMinimalDominatingSet_compl hvc_compl hdom⟩
 
 /-- Every graph in `M` on a well-orderable vertex set has a minimal dominating set in `M`. -/
 theorem wellOrderable_hasMinimalDominatingSet (hM : M.IsZFModel) (hVM : V ∈ M) (hEM : E ∈ M)
@@ -1197,7 +1197,7 @@ theorem wellOrderable_hasMaximalMatching (hM : M.IsZFModel) (hVM : V ∈ M) (hEM
 edge cover in `M`. -/
 theorem wellOrderable_hasMinimalEdgeCover (hM : M.IsZFModel) (hVM : V ∈ M) (hEM : E ∈ M)
     (hG : IsZFGraph V E) (hwo : IsZFWellOrderable M V)
-    (hnoIso : (zfSimpleGraph V E).HasNoIsolatedVertices) : HasMinimalEdgeCover M V E := by
+    (hnoIso : HasNoIsolatedVertices (zfSimpleGraph V E)) : HasMinimalEdgeCover M V E := by
   let htr := hM.isTransitiveClass; let hrud := hM.isRudimentaryClosed
   obtain ⟨η, hηM, heqE⟩ := isZFWellOrderable_iff.mp (isZFWellOrderable_edges hM hVM hEM hG hwo)
   obtain ⟨wE, hwEM, hwE⟩ := equipotent_iff.mp heqE
@@ -1240,7 +1240,7 @@ theorem wellOrderable_hasMinimalEdgeCover (hM : M.IsZFModel) (hVM : V ∈ M) (hE
           hmin ⟨b, htr.mem_of_mem a.2 hb⟩ hb ⟨e', htr.mem_of_mem hEM he'⟩ he'⟩⟩).sep_mem
     htr hM.satisfiesComprehension hEM
   have hex_F : ∀ w ∈ W, ∃! e, e ∈ E ∧ isLeastInc w e := fun w hwW ↦ by
-    obtain ⟨y, hadj⟩ := (SimpleGraph.hasNoIsolatedVertices_iff_neighborSet_nonempty.mp hnoIso)
+    obtain ⟨y, hadj⟩ := (hasNoIsolatedVertices_iff_neighborSet_nonempty.mp hnoIso)
       ⟨w, ZFSet.sep_subset hwW⟩
     have he₀E : ({w, y.1} : ZFSet.{u}) ∈ E := (zfSimpleGraph_adj.mp hadj).2
     obtain ⟨a₀, ha₀, hwe₀⟩ := hwE.2.2 _ he₀E
@@ -1310,8 +1310,8 @@ theorem wellOrderable_hasMinimalEdgeCover (hM : M.IsZFModel) (hVM : V ∈ M) (hE
             (mt sym2_eq_iff_upair_eq.mp (Ne.symm hne_e)))
           ((mem_sym2_iff_mem_upair (x := (⟨u, huV⟩ : ↥V))).mpr hue)
           ((mem_sym2_iff_mem_upair (x := (⟨u, huV⟩ : ↥V))).mpr hue')
-  have hec : (zfSimpleGraph V E).IsEdgeCover (toEdgeSym2Set V C) := by
-    rw [SimpleGraph.isEdgeCover_iff]
+  have hec : IsEdgeCover (zfSimpleGraph V E) (toEdgeSym2Set V C) := by
+    rw [isEdgeCover_iff]
     refine ⟨fun s hs ↦ ?_, fun v ↦ ?_⟩
     · obtain ⟨x, y, hne, rfl, hxy⟩ := mem_toEdgeSym2Set.mp hs
       exact zfSimpleGraph_adj.mpr ⟨hne, hCE hxy⟩
@@ -1332,8 +1332,10 @@ theorem wellOrderable_hasMinimalEdgeCover (hM : M.IsZFModel) (hVM : V ∈ M) (hE
       fun C' hC' hsub ↦ ZFSet.ext fun e ↦ ⟨fun he ↦ hsub he, fun heC ↦ ?_⟩⟩⟩
   obtain ⟨u, huV, _, huniq⟩ := hpriv e heC
   obtain ⟨s, hsC', hus⟩ :=
-    (SimpleGraph.isEdgeCover_iff _ _).mp (isZFEdgeCover_iff.mp hC').2.2 |>.2 ⟨u, huV⟩
+    (isEdgeCover_iff _ _).mp (isZFEdgeCover_iff.mp hC').2.2 |>.2 ⟨u, huV⟩
   obtain ⟨a, b, _, rfl, habC'⟩ := mem_toEdgeSym2Set.mp hsC'
   exact huniq _ (hsub habC') (mem_sym2_iff_mem_upair.mp hus) ▸ habC'
+
+attribute [nolint defsWithUnderscore] k2Verts k2Edges
 
 end Papers.arxiv_2309_06116

@@ -18,7 +18,7 @@ import Mathlib.Tactic.Linarith
 
 Contraction of an adjacent matched pair `{i, i + 1}` in a cyclic strip $^*$-test hypergraph,
 preservation of the contributing-partition condition under contraction, and proof that the induced
-edge partition of every contributing partition is a noncrossing pairing (`\label{LoomLemma}`,
+edge partition of every contributing partition is a noncrossing pairing (Lemma 5.12,
 part 1).
 
 ## Main declarations
@@ -34,8 +34,8 @@ part 1).
 
 ## Source correspondence
 
-Formalizes the inductive contraction step and noncrossingness part of Lemma `\label{LoomLemma}`
-(Figure `\ref{fig_4_Conclu}`) in Section 5.4 of `arXiv:2307.11439v1`.
+Formalizes the inductive contraction step and noncrossingness part of Lemma 5.12
+(Figure 3) in Section 5.4 of `arXiv:2307.11439v1`.
 
 ## Formalization Notes
 
@@ -74,7 +74,7 @@ theorem exists_skipPairEmb_eq {m : ℕ} (i : ℕ) (hi : i + 1 < m + 2) {u : Fin 
       Fin.ext (by rw [skipPairEmb_val]; simp [show ¬ (u.val - 2 < i) by omega]; omega)⟩
 
 /-- Permutation sequence after contracting `{i, i + 1}` with twist $\eta \in \mathfrak{S}_k$
-(`\label{LoomLemma}`, Figure `\ref{fig_4_Conclu}`). -/
+(Lemma 5.12, Figure 3). -/
 def contractPerm {k m : ℕ} (σ : Fin (m + 2) → Equiv.Perm (Fin (2 * k)))
     (ε : Fin (m + 2) → Bool) (i : ℕ) (η : Equiv.Perm (Fin k)) :
     Fin m → Equiv.Perm (Fin (2 * k)) := fun x ↦
@@ -400,7 +400,7 @@ theorem firstBacktrack_col_props {k m : ℕ} (hk : 1 ≤ k)
       (fun h ↦ hc (by simpa [hb_eq] using congrArg Fin.val h)) r ?_
     rw [mem_edgeSupport_strip_iff]; exact Or.inl ⟨s, by rw [hb_eq]; exact heq.symm⟩
 
-/-- Noncrossingness of the induced edge partition (`\label{LoomLemma}`, part 1): for $k \ge 1$
+/-- Noncrossingness of the induced edge partition (Lemma 5.12, part 1): for $k \ge 1$
 and any contributing partition $\pi$ of `stripHypergraph k L σ ε`, the induced dependence-class
 partition is a noncrossing pair partition of `Fin L`. -/
 theorem isNoncrossing_inducedEdgePartition {k L : ℕ} [NeZero L] (hk : 1 ≤ k)

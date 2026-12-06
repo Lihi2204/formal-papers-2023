@@ -48,18 +48,17 @@ results* (`arXiv:2304.08035v1`).
 
 Corresponds to compiled `main.tex` (`arXiv:2304.08035v1`),
 Sections 1–2 (lines 174–335):
-- `\eqref{eigen_value_Laplacian}`: `IsDirichletLaplacianEigensystem`,
+- Equations (2.1): `IsDirichletLaplacianEigensystem`,
   `exists_isDirichletLaplacianEigensystem`, `exists_unitSquareDomain_eigensystem`.
 - Spectral Sobolev scale $\mathbb{H}_p$: `HilbertBasis.MemHilbertScale`,
   `HilbertBasis.hilbertScaleNorm`, `memHilbertScale_zero`, `hilbertScaleNorm_zero`,
   `hilbertScaleSubmodule_zero`.
-- `\eqref{sol_rep_exact_biparabolic}`, `\eqref{ev-t}`, `\eqref{ev}`, `\eqref{op-eq}`,
-  `\eqref{cpt-op}`, `\eqref{bound_for_int_e_psi}`: `psiSupNorm`, `modalKernel`,
+- Equations (2.3)–(2.9): `psiSupNorm`, `modalKernel`,
   `modalEigenvalue`, `integral_exp_neg_mul_sub`, `abs_modalKernel_le`, `abs_modalEigenvalue_le`,
   `tendsto_modalEigenvalue_zero`, `forwardMildSolution`, `continuousOn_forwardMildSolution`,
   `forwardOp`, `isCompactOperator_forwardOp`, `isSelfAdjoint_forwardOp`,
   `hasEigenvalue_forwardOp_iff`.
-- `\eqref{rep_f_intermsof_h}`: `injective_forwardOp`, `repr_eq_div_of_forwardOp_eq`,
+- Equation (2.10): `injective_forwardOp`, `repr_eq_div_of_forwardOp_eq`,
   `mem_range_forwardOp_iff`, `existsUnique_forwardOp_eq_of_summable`.
 - Lemma 2.1: `strictAntiOn_oneAddMulExpNeg`, `oneAddMulExpNeg_le`,
   `etaAlphaBP`, `etaAlphaBP_le`, `isMaxOn_etaAlphaBP`.
@@ -69,7 +68,7 @@ Sections 1–2 (lines 174–335):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2304_08035
 
@@ -244,8 +243,8 @@ noncomputable def psiSupNorm (ψ : ℝ → ℝ) (τ : ℝ) : ℝ :=
 
 /-- Definitional expansion of `psiSupNorm`. -/
 theorem psiSupNorm_def (ψ : ℝ → ℝ) (τ : ℝ) :
-    psiSupNorm ψ τ = sSup ((fun s ↦ |ψ s|) '' Set.Icc 0 τ) :=
-  rfl
+    psiSupNorm ψ τ = sSup ((fun s ↦ |ψ s|) '' Set.Icc 0 τ) := by
+  rw [psiSupNorm]
 
 /-- `psiSupNorm ψ τ` is always nonnegative. -/
 theorem psiSupNorm_nonneg (ψ : ℝ → ℝ) (τ : ℝ) : 0 ≤ psiSupNorm ψ τ := by
@@ -274,8 +273,8 @@ noncomputable def modalKernel (κ : ℕ → ℝ) (ψ : ℝ → ℝ) (n : ℕ) (t
 /-- Definitional expansion of `modalKernel`. -/
 theorem modalKernel_def (κ : ℕ → ℝ) (ψ : ℝ → ℝ) (n : ℕ) (t : ℝ) :
     modalKernel κ ψ n t =
-      ∫ s in (0 : ℝ)..t, Real.exp (-(κ n * (t - s))) * (t - s) * ψ s :=
-  rfl
+      ∫ s in (0 : ℝ)..t, Real.exp (-(κ n * (t - s))) * (t - s) * ψ s := by
+  rw [modalKernel]
 
 /-- The time derivative of the $n$-th modal kernel:
 $\mu_n'(t) = \int_0^t e^{-\kappa_n (t - s)} (1 - \kappa_n (t - s)) \psi(s)\,ds$. -/
@@ -285,8 +284,8 @@ noncomputable def modalKernelDeriv (κ : ℕ → ℝ) (ψ : ℝ → ℝ) (n : �
 /-- Definitional expansion of `modalKernelDeriv`. -/
 theorem modalKernelDeriv_def (κ : ℕ → ℝ) (ψ : ℝ → ℝ) (n : ℕ) (t : ℝ) :
     modalKernelDeriv κ ψ n t =
-      ∫ s in (0 : ℝ)..t, Real.exp (-(κ n * (t - s))) * (1 - κ n * (t - s)) * ψ s :=
-  rfl
+      ∫ s in (0 : ℝ)..t, Real.exp (-(κ n * (t - s))) * (1 - κ n * (t - s)) * ψ s := by
+  rw [modalKernelDeriv]
 
 /-- The $n$-th eigenvalue of the bi-parabolic forward operator $\mathbb{T}$ at final time $\tau$:
 $\mu_n = \mu_n(\tau)$. -/
@@ -295,8 +294,8 @@ noncomputable def modalEigenvalue (κ : ℕ → ℝ) (ψ : ℝ → ℝ) (τ : �
 
 /-- Definitional expansion of `modalEigenvalue`. -/
 theorem modalEigenvalue_def (κ : ℕ → ℝ) (ψ : ℝ → ℝ) (τ : ℝ) (n : ℕ) :
-    modalEigenvalue κ ψ τ n = modalKernel κ ψ n τ :=
-  rfl
+    modalEigenvalue κ ψ τ n = modalKernel κ ψ n τ := by
+  rw [modalEigenvalue]
 
 /-- Exact kernel integral identity: for `0 < lam` and any `t : ℝ`,
 $\int_0^t e^{-\lambda (t - s)} (t - s)\,ds = \frac{1 - (1 + t \lambda) e^{-\lambda t}}{\lambda^2}$.
@@ -804,8 +803,8 @@ noncomputable def forwardOp
 theorem forwardOp_def
     (basis : HilbertBasis ℕ ℝ (L2Space Ω)) (κ : ℕ → ℝ) (ψ : ℝ → ℝ) (τ : ℝ)
     (hbdd : BddAbove (Set.range fun n ↦ |modalEigenvalue κ ψ τ n|)) :
-    forwardOp basis κ ψ τ hbdd = basis.diagonalCLM (modalEigenvalue κ ψ τ) hbdd :=
-  rfl
+    forwardOp basis κ ψ τ hbdd = basis.diagonalCLM (modalEigenvalue κ ψ τ) hbdd := by
+  rw [forwardOp]
 
 /-- Modal coordinate formula for `forwardOp`:
 $\langle \varphi_n, \mathbb{T} f \rangle = \mu_n \langle \varphi_n, f \rangle$. -/
@@ -992,8 +991,8 @@ noncomputable def etaAlphaBP (α b p s : ℝ) : ℝ :=
 
 /-- Definitional expansion of `etaAlphaBP`. -/
 theorem etaAlphaBP_def (α b p s : ℝ) :
-    etaAlphaBP α b p s = α * s ^ (b - p) / (1 + α * s ^ b) :=
-  rfl
+    etaAlphaBP α b p s = α * s ^ (b - p) / (1 + α * s ^ b) := by
+  rw [etaAlphaBP]
 
 /-- Nonnegativity of `etaAlphaBP α b p s` for `0 ≤ α` and `0 ≤ s`. -/
 theorem etaAlphaBP_nonneg {α b p s : ℝ} (hα : 0 ≤ α) (hs : 0 ≤ s) :

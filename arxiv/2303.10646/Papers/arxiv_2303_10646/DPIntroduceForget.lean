@@ -23,7 +23,7 @@ Bousquet–Deschamps–Parreau (`arXiv:2303.10646`), with the sharp repairs docu
 - **Introduce nodes**: `projTrace`, **Lemma `resolved_outside`** (`resolvesVec_introduce_iff`),
   repaired decidable `IntroCompat1` / `IntroCompat2`, **Lemmas `join_node1`–`join_node5`**, and
   **Lemma `node_introduce_main`** (`emdDim_introduce_eq`).
-- **Forget nodes**: `fMinus`, `fEq`, `fPlus`, **Lemma `resolved_outside2`**
+- **Forget nodes**: `forgetExtendOuter`, **Lemma `resolved_outside2`**
   (`resolvesVec_forget_iff`, for valid traces), repaired decidable `ForgetCompat`, **Lemmas
   `calcul_forget1`–`calcul_forget2`**, and **Lemma `node_forget_main`** (`emdDim_forget_eq`).
 -/
@@ -68,7 +68,7 @@ variable {V : Type*} [DecidableEq V]
 /-- Projection of a trace vector `r` on `insert v c.bag` to a valid trace vector on `c.bag`:
 if `r` has a `false` coordinate inside `c.bag`, restrict `r` to `c.bag`; otherwise (when
 `r = (1,…,1,0)`), project to the all-zeros trace `fun _ ↦ false`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def projTrace (v : V) (c : NiceCliqueTree V)
     (r : ↥(insert v c.bag) → Bool) : c.bag → Bool :=
   if ∃ u : c.bag, r ⟨u.1, Finset.mem_insert_of_mem u.2⟩ = false then
@@ -258,32 +258,32 @@ theorem resolvesVec_introduce_iff {G : SimpleGraph V} (hG : G.Connected) {v : V}
     omega
 
 /-- **Repaired Definition `compatible_introduce`, Type 1 (`arXiv:2303.10646`, `main.tex:543-553`)**:
-decidable compatibility for an introduce node `NiceCliqueTree.introduce v c` when `v ∉ I.S_I`. -/
-@[expose]
+decidable compatibility for an introduce node `NiceCliqueTree.introduce v c` when `v ∉ I.sI`. -/
+@[expose, nolint defsWithUnderscore]
 def IntroCompat1 (v : V) (c : NiceCliqueTree V)
     (I : EMDData (insert v c.bag)) (I₁ : EMDData c.bag) : Prop :=
-  v ∉ I.S_I ∧
-  I₁.S_I = I.S_I ∧
-  I₁.D_ext ⊆ I.D_ext.image (projTrace v c) ∧
-  I.D_int ⊆ I₁.D_int.image (fun r ↦ extendVec r v true) ∧
-  (∀ pq ∈ I.D_pair,
+  v ∉ I.sI ∧
+  I₁.sI = I.sI ∧
+  I₁.dExt ⊆ I.dExt.image (projTrace v c) ∧
+  I.dInt ⊆ I₁.dInt.image (fun r ↦ extendVec r v true) ∧
+  (∀ pq ∈ I.dPair,
     if (pq.1 ⟨v, Finset.mem_insert_self v c.bag⟩).1 = 0 then
-      SetResolvesVec I₁.D_int (fun _ ↦ 1)
+      SetResolvesVec I₁.dInt (fun _ ↦ 1)
         (restrictVec (Finset.subset_insert v c.bag) (toNat5 pq.2))
     else
       if vecMin (toNat5 (restrictVec (Finset.subset_insert v c.bag) pq.2)) ≤
           vecMin (toNat4 (restrictVec (Finset.subset_insert v c.bag) pq.1)) + 1 then
         (restrictVec (Finset.subset_insert v c.bag) pq.1,
-          restrictVec (Finset.subset_insert v c.bag) pq.2) ∈ I₁.D_pair
+          restrictVec (Finset.subset_insert v c.bag) pq.2) ∈ I₁.dPair
       else
-        I₁.D_int.Nonempty) ∧
+        I₁.dInt.Nonempty) ∧
   (∀ p ∈ insideDist2 c,
-    (p, fun _ ↦ ⟨1, by omega⟩) ∈ I₁.D_pair ∨
-    SetResolvesVec I.D_ext
+    (p, fun _ ↦ ⟨1, by omega⟩) ∈ I₁.dPair ∨
+    SetResolvesVec I.dExt
       (extendVec (fun _ ↦ 1) v 0)
       (extendVec (toNat4 p) v (vecMin (toNat4 p) + 1)))
 
-instance decidable_introCompat1 (v : V) (c : NiceCliqueTree V)
+@[nolint defsWithUnderscore] instance instDecidableIntroCompat1 (v : V) (c : NiceCliqueTree V)
     (I : EMDData (insert v c.bag)) (I₁ : EMDData c.bag) :
     Decidable (IntroCompat1 v c I I₁) := by
   dsimp only [IntroCompat1]
@@ -294,24 +294,24 @@ instance decidable_introCompat1 (v : V) (c : NiceCliqueTree V)
   · exact Finset.decidableDforallFinset
 
 /-- **Repaired Definition `compatible_introduce`, Type 2 (`arXiv:2303.10646`, `main.tex:543-553`)**:
-decidable compatibility for an introduce node `NiceCliqueTree.introduce v c` when `v ∈ I.S_I`. -/
-@[expose]
+decidable compatibility for an introduce node `NiceCliqueTree.introduce v c` when `v ∈ I.sI`. -/
+@[expose, nolint defsWithUnderscore]
 def IntroCompat2 (v : V) (c : NiceCliqueTree V)
     (I : EMDData (insert v c.bag)) (I₂ : EMDData c.bag) : Prop :=
-  v ∈ I.S_I ∧
-  I₂.S_I = I.S_I.erase v ∧
-  I₂.D_ext ⊆ insert (fun _ ↦ false) (I.D_ext.image (projTrace v c)) ∧
-  I.D_int.erase (extendVec (fun _ ↦ true) v false) ⊆ I₂.D_int.image (fun r ↦ extendVec r v true) ∧
-  (∀ pq ∈ I.D_pair,
+  v ∈ I.sI ∧
+  I₂.sI = I.sI.erase v ∧
+  I₂.dExt ⊆ insert (fun _ ↦ false) (I.dExt.image (projTrace v c)) ∧
+  I.dInt.erase (extendVec (fun _ ↦ true) v false) ⊆ I₂.dInt.image (fun r ↦ extendVec r v true) ∧
+  (∀ pq ∈ I.dPair,
     (pq.1 ⟨v, Finset.mem_insert_self v c.bag⟩).1 = (pq.2 ⟨v, Finset.mem_insert_self v c.bag⟩).1 →
       if vecMin (toNat5 (restrictVec (Finset.subset_insert v c.bag) pq.2)) ≤
           vecMin (toNat4 (restrictVec (Finset.subset_insert v c.bag) pq.1)) + 1 then
         (restrictVec (Finset.subset_insert v c.bag) pq.1,
-          restrictVec (Finset.subset_insert v c.bag) pq.2) ∈ I₂.D_pair
+          restrictVec (Finset.subset_insert v c.bag) pq.2) ∈ I₂.dPair
       else
-        I₂.D_int.Nonempty)
+        I₂.dInt.Nonempty)
 
-instance decidable_introCompat2 (v : V) (c : NiceCliqueTree V)
+@[nolint defsWithUnderscore] instance instDecidableIntroCompat2 (v : V) (c : NiceCliqueTree V)
     (I : EMDData (insert v c.bag)) (I₂ : EMDData c.bag) :
     Decidable (IntroCompat2 v c I I₂) := by
   dsimp only [IntroCompat2]
@@ -338,8 +338,8 @@ theorem isEMDSolution_introduce_of_compat1 {G : SimpleGraph V} (hG : G.Connected
   obtain ⟨hv_not_SI, hSI, hDext, hDint, hI4, hI5⟩ := hcompat
   have hS_sub : S ⊆ (NiceCliqueTree.introduce v c).subtreeVerts :=
     hS.1.trans (Finset.subset_insert v _)
-  have hS4 : S ∩ (NiceCliqueTree.introduce v c).bag = I.S_I := by
-    change S ∩ insert v c.bag = I.S_I
+  have hS4 : S ∩ (NiceCliqueTree.introduce v c).bag = I.sI := by
+    change S ∩ insert v c.bag = I.sI
     have hv_not_S : v ∉ S := fun hvS ↦ hv_not (hS.1 hvS)
     have heq : S ∩ insert v c.bag = S ∩ c.bag := by
       ext u; simp only [Finset.mem_inter, Finset.mem_insert]
@@ -349,7 +349,7 @@ theorem isEMDSolution_introduce_of_compat1 {G : SimpleGraph V} (hG : G.Connected
   -- Helper: `(v, x)` is resolved for every `x ∈ c.subtreeVerts`.
   have hres_vx : ∀ x ∈ c.subtreeVerts,
       SetResolves G (S : Set V) v x ∨
-        SetResolvesVec I.D_ext
+        SetResolvesVec I.dExt
           (distVec G (insert v c.bag) v) (distVec G (insert v c.bag) x) := by
     intro x hx
     by_cases hdx2 : distToSet G x (c.bag : Set V) ≤ 2
@@ -378,7 +378,7 @@ theorem isEMDSolution_introduce_of_compat1 {G : SimpleGraph V} (hG : G.Connected
             subst huv
             simp [distVec_apply, extendVec_apply, hv_not_bag, hdv, hmin]
         rwa [hv_eq, hx_eq]
-    · -- `d(x, c.bag) ≥ 3`: use `I.D_ext.Nonempty ∨ I.S_I.Nonempty`!
+    · -- `d(x, c.bag) ≥ 3`: use `I.dExt.Nonempty ∨ I.sI.Nonempty`!
       rcases hI.2.2.2.1 with ⟨r, hr_ext⟩ | ⟨s, hs_SI⟩
       · dsimp only [NiceCliqueTree.bag_introduce] at r hr_ext
         right
@@ -512,8 +512,8 @@ theorem isEMDSolution_introduce_of_compat2 {G : SimpleGraph V} (hG : G.Connected
   obtain ⟨hv_SI, hSI, hDext, hDint, hI4⟩ := hcompat
   have hS_sub : insert v S ⊆ (NiceCliqueTree.introduce v c).subtreeVerts :=
     Finset.insert_subset_insert v hS.1
-  have hS4 : insert v S ∩ (NiceCliqueTree.introduce v c).bag = I.S_I := by
-    change insert v S ∩ insert v c.bag = I.S_I
+  have hS4 : insert v S ∩ (NiceCliqueTree.introduce v c).bag = I.sI := by
+    change insert v S ∩ insert v c.bag = I.sI
     ext u
     simp only [Finset.mem_inter, Finset.mem_insert]
     constructor
@@ -528,7 +528,7 @@ theorem isEMDSolution_introduce_of_compat2 {G : SimpleGraph V} (hG : G.Connected
     · intro hu
       by_cases huv : u = v
       · subst huv; exact ⟨Or.inl rfl, Or.inl rfl⟩
-      · have hu_er : u ∈ I₂.S_I := by rw [hSI]; exact Finset.mem_erase.mpr ⟨huv, hu⟩
+      · have hu_er : u ∈ I₂.sI := by rw [hSI]; exact Finset.mem_erase.mpr ⟨huv, hu⟩
         rw [← hS.2.2.2.2] at hu_er
         obtain ⟨huS, huK⟩ := Finset.mem_inter.mp hu_er
         exact ⟨Or.inr huS, Or.inr huK⟩
@@ -567,7 +567,7 @@ theorem isEMDSolution_introduce_of_compat2 {G : SimpleGraph V} (hG : G.Connected
     · refine ⟨v, Finset.mem_insert_self v S, ?_⟩
       change traceVec G (insert v c.bag) v = r
       rw [introduce_self_traceVec hG hSpec, hr_self]
-    · have hr_er : r ∈ I.D_int.erase (extendVec (fun _ ↦ true) v false) :=
+    · have hr_er : r ∈ I.dInt.erase (extendVec (fun _ ↦ true) v false) :=
         Finset.mem_erase.mpr ⟨hr_self, hr⟩
       rcases Finset.mem_image.mp (hDint hr_er) with ⟨r', hr', rfl⟩
       obtain ⟨s, hs, htr⟩ := hS.2.2.1 r' hr'
@@ -670,14 +670,14 @@ theorem exists_introCompat1_of_isEMDSolution {G : SimpleGraph V} (hG : G.Connect
     have hm := hS.1 hs
     rw [NiceCliqueTree.subtreeVerts_introduce, Finset.mem_insert] at hm
     exact hm.resolve_left (fun h ↦ hv (h ▸ hs))
-  have hv_not_SI : v ∉ I.S_I := fun h ↦ hv (Finset.mem_inter.mp (hS.2.2.2.2.symm ▸ h)).1
-  have hSI_sub : I.S_I ⊆ c.bag := by
+  have hv_not_SI : v ∉ I.sI := fun h ↦ hv (Finset.mem_inter.mp (hS.2.2.2.2.symm ▸ h)).1
+  have hSI_sub : I.sI ⊆ c.bag := by
     intro u hu
     have hm := hI.1 hu
     rw [NiceCliqueTree.bag_introduce, Finset.mem_insert] at hm
     exact hm.resolve_left (fun h ↦ hv_not_SI (h ▸ hu))
   let I₁ : EMDData c.bag :=
-    ⟨I.S_I, traceSet G c.bag S, I.D_ext.image (projTrace v c), childResolvedPairs G c S⟩
+    ⟨I.sI, traceSet G c.bag S, I.dExt.image (projTrace v c), childResolvedPairs G c S⟩
   have hval : IsValidEMDInstance G c I₁ := by
     refine ⟨hSI_sub, ?_, ?_, ?_, ?_⟩
     · intro r hr; rcases Finset.mem_image.mp hr with ⟨s, -, rfl⟩
@@ -775,7 +775,7 @@ theorem exists_introCompat1_of_isEMDSolution {G : SimpleGraph V} (hG : G.Connect
         exact ⟨traceVec G c.bag s, Finset.mem_image_of_mem _ (Finset.mem_coe.mp hs)⟩
     · -- (I5)
       intro p hp
-      by_cases hext : SetResolvesVec I.D_ext
+      by_cases hext : SetResolvesVec I.dExt
           (extendVec (fun _ ↦ 1) v 0)
           (extendVec (toNat4 p) v (vecMin (toNat4 p) + 1))
       · exact Or.inr hext
@@ -838,17 +838,17 @@ theorem exists_introCompat2_of_isEMDSolution {G : SimpleGraph V} (hG : G.Connect
     have hm := hS.1 hsS
     rw [NiceCliqueTree.subtreeVerts_introduce, Finset.mem_insert] at hm
     exact hm.resolve_left hne
-  have hv_SI : v ∈ I.S_I := by
+  have hv_SI : v ∈ I.sI := by
     rw [← hS.2.2.2.2, NiceCliqueTree.bag_introduce]
     exact Finset.mem_inter.mpr ⟨hv, Finset.mem_insert_self v _⟩
-  have hSI_sub : I.S_I.erase v ⊆ c.bag := by
+  have hSI_sub : I.sI.erase v ⊆ c.bag := by
     intro u hu
     obtain ⟨hne, huSI⟩ := Finset.mem_erase.mp hu
     have hm := hI.1 huSI
     rw [NiceCliqueTree.bag_introduce, Finset.mem_insert] at hm
     exact hm.resolve_left hne
   let I₂ : EMDData c.bag :=
-    ⟨I.S_I.erase v, traceSet G c.bag S₂, insert (fun _ ↦ false) (I.D_ext.image (projTrace v c)),
+    ⟨I.sI.erase v, traceSet G c.bag S₂, insert (fun _ ↦ false) (I.dExt.image (projTrace v c)),
       childResolvedPairs G c S₂⟩
   have hval : IsValidEMDInstance G c I₂ := by
     refine ⟨hSI_sub, ?_, ?_, Or.inl ⟨fun _ ↦ false, Finset.mem_insert_self _ _⟩, ?_⟩
@@ -884,7 +884,7 @@ theorem exists_introCompat2_of_isEMDSolution {G : SimpleGraph V} (hG : G.Connect
     · intro r hr; rcases Finset.mem_image.mp hr with ⟨s, hs, rfl⟩; exact ⟨s, hs, rfl⟩
     · intro pq hpq; exact (mem_childResolvedPairs_iff.mp hpq).2.2
     · ext u
-      change u ∈ S₂ ∩ c.bag ↔ u ∈ I.S_I.erase v
+      change u ∈ S₂ ∩ c.bag ↔ u ∈ I.sI.erase v
       rw [← hS.2.2.2.2, NiceCliqueTree.bag_introduce]
       simp only [S₂, Finset.mem_inter, Finset.mem_erase, Finset.mem_insert]
       exact ⟨fun ⟨⟨h1, h2⟩, h3⟩ ↦ ⟨h1, h2, Or.inr h3⟩,
@@ -1006,7 +1006,7 @@ variable {V : Type*} [DecidableEq V]
 
 /-- Extension of an outer `Fin 5` distance vector across a forget node (`f⁺(q)` in `main.tex:683`):
 assigns `min(q) + 1` at the forgotten vertex `v`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def forgetExtendOuter (v : V) (c : NiceCliqueTree V)
     (q : ↥(c.bag.erase v) → Fin 5) : c.bag → Fin 5 :=
   extendErase v q (toFin5 (vecMin (toNat5 q) + 1))
@@ -1102,40 +1102,40 @@ theorem resolvesVec_forget_iff {G : SimpleGraph V} (hG : G.Connected) {v : V}
 /-- **Repaired Definition `compatible_forget` (`arXiv:2303.10646`, `main.tex:689-699`)**:
 decidable compatibility of child instance `I₁` at `c` with parent instance `I` at
 `NiceCliqueTree.forget v c`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def ForgetCompat (v : V) (c : NiceCliqueTree V)
     (I : EMDData (c.bag.erase v)) (I₁ : EMDData c.bag) : Prop :=
-  (I₁.S_I = I.S_I ∨ I₁.S_I = insert v I.S_I) ∧
-  I₁.D_ext ⊆ I.D_ext.image (fun r ↦ extendErase v r true) ∧
-  (∀ r ∈ I.D_int,
-    extendErase v r false ∈ I₁.D_int ∨
-    extendErase v r true ∈ I₁.D_int ∨
-    (r = (fun _ ↦ false) ∧ extendErase v (fun _ ↦ true) false ∈ I₁.D_int)) ∧
-  (∀ pq ∈ I.D_pair, ∀ p' ∈ insideDist2 c,
+  (I₁.sI = I.sI ∨ I₁.sI = insert v I.sI) ∧
+  I₁.dExt ⊆ I.dExt.image (fun r ↦ extendErase v r true) ∧
+  (∀ r ∈ I.dInt,
+    extendErase v r false ∈ I₁.dInt ∨
+    extendErase v r true ∈ I₁.dInt ∨
+    (r = (fun _ ↦ false) ∧ extendErase v (fun _ ↦ true) false ∈ I₁.dInt)) ∧
+  (∀ pq ∈ I.dPair, ∀ p' ∈ insideDist2 c,
     restrictVec (Finset.erase_subset v c.bag) p' = pq.1 →
       if vecMin (toNat5 (forgetExtendOuter v c pq.2)) ≤ vecMin (toNat4 p') + 1 then
-        (p', forgetExtendOuter v c pq.2) ∈ I₁.D_pair
+        (p', forgetExtendOuter v c pq.2) ∈ I₁.dPair
       else
-        I₁.D_int.Nonempty)
+        I₁.dInt.Nonempty)
 
-instance decidable_forgetCompat (v : V) (c : NiceCliqueTree V)
+@[nolint defsWithUnderscore] instance instDecidableForgetCompat (v : V) (c : NiceCliqueTree V)
     (I : EMDData (c.bag.erase v)) (I₁ : EMDData c.bag) :
     Decidable (ForgetCompat v c I I₁) := by
   dsimp only [ForgetCompat]
-  have _ : ∀ pq ∈ I.D_pair,
+  have _ : ∀ pq ∈ I.dPair,
       Decidable (∀ p' ∈ insideDist2 c,
         restrictVec (Finset.erase_subset v c.bag) p' = pq.1 →
           if vecMin (toNat5 (forgetExtendOuter v c pq.2)) ≤ vecMin (toNat4 p') + 1 then
-            (p', forgetExtendOuter v c pq.2) ∈ I₁.D_pair
+            (p', forgetExtendOuter v c pq.2) ∈ I₁.dPair
           else
-            I₁.D_int.Nonempty) :=
+            I₁.dInt.Nonempty) :=
     fun _ _ ↦ Finset.decidableDforallFinset
-  have _ : Decidable (∀ pq ∈ I.D_pair, ∀ p' ∈ insideDist2 c,
+  have _ : Decidable (∀ pq ∈ I.dPair, ∀ p' ∈ insideDist2 c,
         restrictVec (Finset.erase_subset v c.bag) p' = pq.1 →
           if vecMin (toNat5 (forgetExtendOuter v c pq.2)) ≤ vecMin (toNat4 p') + 1 then
-            (p', forgetExtendOuter v c pq.2) ∈ I₁.D_pair
+            (p', forgetExtendOuter v c pq.2) ∈ I₁.dPair
           else
-            I₁.D_int.Nonempty) :=
+            I₁.dInt.Nonempty) :=
     Finset.decidableDforallFinset
   infer_instance
 
@@ -1153,7 +1153,7 @@ theorem isEMDSolution_forget_of_compat {G : SimpleGraph V} (hG : G.Connected) {v
   have hc_ne : c.bag.Nonempty := hSpec_c.1.bag_nonempty
   have hKcl_c : G.IsClique (c.bag : Set V) := hSpec_c.1.bag_isClique
   obtain ⟨hF1, hF2, hF3, hF4⟩ := hcompat
-  have hv_not_SI : v ∉ I.S_I := fun h ↦ (Finset.mem_erase.mp (hI.1 h)).1 rfl
+  have hv_not_SI : v ∉ I.sI := fun h ↦ (Finset.mem_erase.mp (hI.1 h)).1 rfl
   refine ⟨hS.1, ?_, ?_, ?_, ?_⟩
   · intro x hx y hy hne
     rcases hS.2.1 x hx y hy hne with hres | ⟨r', hr', hres⟩
@@ -1162,7 +1162,7 @@ theorem isEMDSolution_forget_of_compat {G : SimpleGraph V} (hG : G.Connected) {v
       exact Or.inr ⟨r, hr, (resolvesVec_forget_iff hG hSpec (hI.2.2.1 r hr) x y).mp hres⟩
   · intro r hr
     dsimp only [NiceCliqueTree.bag_forget] at r hr
-    have htr_ext : ∀ b : Bool, extendErase v r b ∈ I₁.D_int →
+    have htr_ext : ∀ b : Bool, extendErase v r b ∈ I₁.dInt →
         ∃ s ∈ S, traceVec G (c.bag.erase v) s = r := by
       intro b hb
       obtain ⟨s, hs, htr⟩ := hS.2.2.1 _ hb
@@ -1267,10 +1267,10 @@ theorem isEMDSolution_forget_of_compat {G : SimpleGraph V} (hG : G.Connected) {v
       have hlt := resolve_far_of_separates hG hKcl_c (Finset.coe_nonempty.mpr hc_ne)
         (x₁ := x) hsep_ys (by omega)
       exact ⟨s, Finset.mem_coe.mpr hs, ne_of_lt hlt⟩
-  · change S ∩ c.bag.erase v = I.S_I
+  · change S ∩ c.bag.erase v = I.sI
     ext u
     simp only [Finset.mem_inter, Finset.mem_erase]
-    have hS4_c : S ∩ c.bag = I₁.S_I := hS.2.2.2.2
+    have hS4_c : S ∩ c.bag = I₁.sI := hS.2.2.2.2
     rcases hF1 with h1 | h1
     · constructor
       · rintro ⟨huS, -, huK⟩
@@ -1306,9 +1306,9 @@ theorem exists_forgetCompat_of_isEMDSolution {G : SimpleGraph V} (hG : G.Connect
   have hv_bag : v ∈ c.bag := hSpec.1.1
   have hKcl_c : G.IsClique (c.bag : Set V) := hSpec_c.1.bag_isClique
   let I₁ : EMDData c.bag :=
-    ⟨S ∩ c.bag, traceSet G c.bag S, I.D_ext.image (fun r ↦ extendErase v r true),
+    ⟨S ∩ c.bag, traceSet G c.bag S, I.dExt.image (fun r ↦ extendErase v r true),
       childResolvedPairs G c S⟩
-  have hSI_sub : I.S_I ⊆ S ∩ c.bag := by
+  have hSI_sub : I.sI ⊆ S ∩ c.bag := by
     rw [← hS.2.2.2.2, NiceCliqueTree.bag_forget]
     exact Finset.inter_subset_inter_left (Finset.erase_subset v c.bag)
   have hval : IsValidEMDInstance G c I₁ := by

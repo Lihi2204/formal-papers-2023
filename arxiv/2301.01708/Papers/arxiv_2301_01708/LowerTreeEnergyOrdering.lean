@@ -9,9 +9,11 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2301_01708.PathEnergyAndCoulson
 public import Papers.arxiv_2301_01708.SpectralRadius
+public import PaperLib.Combinatorics.MatchingEnumeration.Basic
+public import PaperLib.Combinatorics.MatchingEnumeration.MatchingEnergy
 
+import Papers.arxiv_2301_01708.PathEnergyAndCoulson
 import PaperLib.Combinatorics.SimpleGraph.TreeSplitting
 
 /-!
@@ -69,13 +71,13 @@ M. Rajesh Kannan, *Extremal problems for the eccentricity matrices of complement
 
 ## Source correspondence
 
-- Section 2, Lemma 2.2 (`\label{energy-ordering}`, `24-12-22.tex` lines 216–219):
+- Section 2, Lemma 2.2 (`24-12-22.tex`, lines 216–219):
   `energy_reference_chain_five`, `energy_reference_chain_six`,
   `energy_endStarTree_four_le_of_not_iso_four_smallest`,
   `energy_endStarTree_four_eq_iff_of_not_iso_four_smallest`,
   `energy_endStarTree_four_lt_of_ne_eight`, `lower_tree_energy_ordering_chain_of_ne_eight`.
-- Section 5, Lemma 5.1 (`\label{comple-energy-411}`, lines 548–598) and the diameter-$\ge 4$ step
-  of Theorem 5.2 (`\label{complement-min-energy}`, lines 609–611):
+- Section 5, Lemma 5.1 (`24-12-22.tex`, lines 548–598) and the diameter-$\ge 4$ step of
+  Theorem 5.2 (`24-12-22.tex`, lines 609–611):
   `charpoly_adjMatrix_endStarTree_four_zero`, `energy_endStarTree_four_zero_sub_five`,
   `energy_endStarTree_four_le_of_four_le_diam`, `energy_endStarTree_four_lt_of_four_le_diam`.
 -/

@@ -25,7 +25,7 @@ import TauCeti.MeasureTheory.Integral.Bind
 Averaged empirical spectral measures of random Hermitian matrices and weak convergence of the
 bosonic ($S_{1,N} S_{1,N}^*$), antisymmetric ($S_{2,N} S_{2,N}^*$), and repaired symmetric
 ($S_{3,N}'$) random quantum-state flattenings to `dilutedMPMeasure k` and `dilutedSCMeasure k`
-(Corollary `\label{MainAppl}`).
+(Corollary 1.5).
 
 ## Main declarations
 
@@ -35,11 +35,11 @@ bosonic ($S_{1,N} S_{1,N}^*$), antisymmetric ($S_{2,N} S_{2,N}^*$), and repaired
   `integral_pow_avgSpectralMeasure_evalTensor`: measurability, trace integrability, and spectral
   moments for `evalTensor`.
 - `tendsto_avgSpectralMeasure_sym1`, `tendsto_avgSpectralMeasure_alt2`,
-  `tendsto_avgSpectralMeasure_hermSym3`: Corollary `\label{MainAppl}` items 1 and 2.
+  `tendsto_avgSpectralMeasure_hermSym3`: Corollary 1.5 items 1 and 2.
 
 ## Source correspondence
 
-Formalizes Corollary `\label{MainAppl}` of `arXiv:2307.11439v1`.
+Formalizes Corollary 1.5 of `arXiv:2307.11439v1`.
 
 ## Formalization Notes
 
@@ -345,7 +345,7 @@ private lemma tendsto_avgSpectralMeasure_of_dilutedMP {Ω : ℕ → Type*} [∀ 
       rw [avgSpectralMeasure_congr _ hAB _ _ _ hA_meas]
       exact hcongr.symm
 
-/-- Corollary `\label{MainAppl}`, item 1 (bosonic case): the averaged empirical spectral measure
+/-- Corollary 1.5, item 1 (bosonic case): the averaged empirical spectral measure
 of $S_{1,N+1} S_{1,N+1}^*$ converges weakly to `dilutedMPMeasure k`. -/
 theorem tendsto_avgSpectralMeasure_sym1 {Ω : ℕ → Type*} [∀ N, MeasurableSpace (Ω N)]
     {μ : ∀ N, Measure (Ω N)} {k : ℕ} (hk : 1 ≤ k)
@@ -373,7 +373,7 @@ theorem tendsto_avgSpectralMeasure_sym1 {Ω : ℕ → Type*} [∀ N, MeasurableS
       simp only [map_mul, map_star, limitMk_symFreeWord]
       exact canonicalState_limitSym1_mul_star_pow hk hM hm)
 
-/-- Corollary `\label{MainAppl}`, item 1 (antisymmetric case): the averaged empirical spectral
+/-- Corollary 1.5, item 1 (antisymmetric case): the averaged empirical spectral
 measure of $S_{2,N+1} S_{2,N+1}^*$ converges weakly to `dilutedMPMeasure k`. -/
 theorem tendsto_avgSpectralMeasure_alt2 {Ω : ℕ → Type*} [∀ N, MeasurableSpace (Ω N)]
     {μ : ∀ N, Measure (Ω N)} {k : ℕ} (hk : 1 ≤ k)
@@ -401,7 +401,7 @@ theorem tendsto_avgSpectralMeasure_alt2 {Ω : ℕ → Type*} [∀ N, MeasurableS
       simp only [map_mul, map_star, limitMk_altFreeWord]
       exact canonicalState_limitAlt2_mul_star_pow hk hM hm)
 
-/-- Repaired Corollary `\label{MainAppl}`, item 2: for $0 < c + \Re c'$, the averaged empirical
+/-- Repaired Corollary 1.5, item 2: for $0 < c + \Re c'$, the averaged empirical
 spectral measure of $S_{3,N+1}'$ (`hermSymTensorMat`) converges weakly to `dilutedSCMeasure k`. -/
 theorem tendsto_avgSpectralMeasure_hermSym3 {Ω : ℕ → Type*} [∀ N, MeasurableSpace (Ω N)]
     {μ : ∀ N, Measure (Ω N)} {k : ℕ} (hk : 1 ≤ k)

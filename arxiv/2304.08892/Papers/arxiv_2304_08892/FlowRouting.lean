@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bernhard Haeupler, D Ellis Hershkowitz,
-   Zihan Tan, "Parallel Greedy Spanners", arXiv:2304.08892, https://arxiv.org/abs/2304.08892.
+   Zihan Tan, "Parallel Greedy Spanners", arXiv:2304.08892v1, https://arxiv.org/abs/2304.08892.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,22 +22,22 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Routing Characterization of Length-Constrained Expanders (`thm:flow character`)
+# Routing Characterization of Length-Constrained Expanders (`arXiv:2304.08892v1`, Theorem 2)
 
-This module proves both directions of Theorem 2 (`\label{thm:flow character}`, `main.tex:363-369`,
+This module proves both directions of Theorem 2 (`main.tex:363-369`,
 citing Lemma 3.16 of Haeupler–Hershkowitz–Saranurak 2022) under standard Lean axioms:
 
 ## Main results
 
-* `Papers.«arxiv-2304.08892».flowRoutingConst`: explicit universal constant `100`.
-* `Papers.«arxiv-2304.08892».isRoutable_of_isLengthExpander`: if `G` is an `(h, s)`-length
+* `Papers.arxiv_2304_08892.flowRoutingConst`: explicit universal constant `100`.
+* `Papers.arxiv_2304_08892.isRoutable_of_isLengthExpander`: if `G` is an `(h, s)`-length
   `φ`-expander (`h ≥ 1`, `s ≥ 1`, `0 < φ < 1`), every `h`-length unit demand is routable with
   congestion at most `flowRoutingConst * log n / φ` and dilation at most `h * s`.
-* `Papers.«arxiv-2304.08892».exists_not_isRoutable_of_not_isLengthExpander`: if `G` is not an
+* `Papers.arxiv_2304_08892.exists_not_isRoutable_of_not_isLengthExpander`: if `G` is not an
   `(h, s)`-length `φ`-expander, some `h`-length unit demand cannot be routed with congestion at
   most `1 / (2 * φ)` and dilation at most `(s / 2) * h`.
-* `Papers.«arxiv-2304.08892».routing_characterization`: combined statement matching
-  `\label{thm:flow character}` (`main.tex:363-369`).
+* `Papers.arxiv_2304_08892.routing_characterization`: combined statement matching
+  Theorem 2 (`main.tex:363-369`).
 -/
 
 public section
@@ -49,7 +49,8 @@ namespace Papers.arxiv_2304_08892
 variable {V : Type*}
 
 /-- Explicit universal constant `Θ` for the routing characterization of length-constrained
-expanders (`\label{thm:flow character}`, `main.tex:364`). -/
+expanders (Theorem 2, `main.tex:364`). -/
+@[nolint defsWithUnderscore]
 def flowRoutingConst : ℝ := 100
 
 /-- Positive lower bound on `flowRoutingConst`. -/
@@ -73,7 +74,7 @@ private lemma sum_edges_eq_sum_edgeFinset_ite [Fintype V] {G : SimpleGraph V}
     exact ⟨fun h ↦ h.2, fun h ↦ ⟨SimpleGraph.Walk.edges_subset_edgeSet p.1 h, h⟩⟩
   rw [hfilt, List.sum_toFinset f hnodup]
 
-/-- Second part of `\label{thm:flow character}` (`main.tex:367`): if `(G, len)` (with positive
+/-- Second part of Theorem 2 (`main.tex:367`): if `(G, len)` (with positive
 edge lengths) is not a `cap`-bounded `(h, s)`-length `φ`-expander, then some `h`-length
 `cap`-bounded demand cannot be routed with congestion `1 / (2 * φ)` and dilation `(s / 2) * h`. -/
 theorem exists_not_isRoutable_of_not_isCapLengthExpander [Fintype V]
@@ -824,7 +825,7 @@ private lemma dual_sum_le_of_expander [Fintype V]
     mul_le_mul_of_nonneg_right hcoeff_le hX_nn
   linarith
 
-/-- First part of `\label{thm:flow character}` (`main.tex:366`): if `(G, len)` (with edge lengths
+/-- First part of Theorem 2 (`main.tex:366`): if `(G, len)` (with edge lengths
 `≥ 1`) is an `(h, s)`-length `φ`-expander (`h ≥ 1`, `s ≥ 1`, `0 < φ < 1`), then every `h`-length
 unit demand `D` is routable with congestion at most `flowRoutingConst * log n / φ` and dilation
 at most `h * s`. -/
@@ -1059,7 +1060,7 @@ theorem isRoutable_of_isLengthExpander [Fintype V]
       xe y hxe_nn hdual_feas
     linarith
 
-/-- **Routing Characterization of Length-Constrained Expanders** (`\label{thm:flow character}`,
+/-- **Routing Characterization of Length-Constrained Expanders** (Theorem 2,
 `main.tex:363-369`): combines both directions of Theorem 2 with universal constant
 `flowRoutingConst = 100`. -/
 theorem routing_characterization [Fintype V]

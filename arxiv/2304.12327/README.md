@@ -24,8 +24,8 @@ approximations—are verified under standard Lean axioms with zero megatheorem a
 
 ## Module Overview
 
-All declarations live in `namespace Papers.arxiv_2304_12327` and are re-exported by
-`Papers/arxiv_2304_12327.lean`:
+All declarations live in `namespace Papers.arxiv_2304_12327` across the modules under
+`Papers/arxiv_2304_12327/`:
 
 - **`ProhorovFramework.lean`** (Section 2): Lévy–Prokhorov metric $\rho$ on $\mathcal{P}(Q)$,
   metrization of weak convergence (`tendsto_prohorovDist_iff_tendsto`), multivariate CDF
@@ -39,17 +39,18 @@ All declarations live in `namespace Papers.arxiv_2304_12327` and are re-exported
 - **`MixedEffectsModel.lean`** (Sections 3, 4, 5): Discrete-time mixed-effects trajectories,
   observation densities $f_i$, subject and joint likelihoods $\mathcal{L}_i$,
   $\mathcal{L}_{\mathbf{n}, m}$, approximating likelihoods $\mathcal{L}_{\mathbf{n}, m}^N$, the
-  `logsumexp` identity (`log_approxJointLikelihood_eq_logsumexp`, `\ref{eq.logsumexp}`), Section 4
+  `logsumexp` identity (`log_approxJointLikelihood_eq_logsumexp`, Eq. (15)), Section 4
   Theorem 1 (`exists_measurable_mle`), Section 5 assumptions **A1–A3**
   (`ApproxLikelihoodAssumptions`), Section 5 Theorem 3 (`exists_approx_mle`,
   `exists_subseq_tendsto_mle`), and a joint non-vacuity witness on
   `ParamBox`.
-- **`EstimationConsistency.lean`** (Section 4): Constructive proof of Section 4 Theorem 2
+- **`EstimationConsistency.lean`** (Section 4): Direct proof of Section 4 Theorem 2
   (`kiefer_wolfowitz_mle_consistency`, `kiefer_wolfowitz_measurable_mle_consistency`) establishing
   strong consistency ($\rho(P_{\mathbf{n}, m}, P_0) \to 0$ almost surely) and convergence in
-  probability of the nonparametric MLE under i.i.d. subject observations, multivariate CDF
-  identifiability, and the Kiefer–Wolfowitz local integrability condition, together with a
-  non-degenerate joint-hypothesis witness (`witness_kiefer_wolfowitz_consistency`).
+  probability of the nonparametric MLE for general nonnegative continuous-in-parameter kernels
+  ($f \ge 0$) under i.i.d. subject observations, multivariate CDF identifiability, and the
+  Kiefer–Wolfowitz local integrability condition, together with a non-degenerate joint-hypothesis
+  witness (`witness_kiefer_wolfowitz_consistency`).
 - **`ParabolicForm.lean`** (Section 6): Gelfand triple $V \hookrightarrow H \hookrightarrow V^*$,
   bounded/coercive/Lipschitz sesquilinear form family **B1–B3** (`ParabolicFormFamily`), uniform
   subspace Lax–Milgram resolvents, and sectorial part operators.
@@ -72,8 +73,10 @@ All declarations live in `namespace Papers.arxiv_2304_12327` and are re-exported
   (`parabolic_exists_measurable_mle`, `parabolic_exists_approx_mle_and_convergence`).
 - **`TransdermalSystem.lean`** (Section 7): Weak formulation of the 1D transdermal alcohol
   diffusion PDE on $H = L^2(0, 1; \mathbb{C})$ and $V = H^1(0, 1; \mathbb{C})$, verification of
-  **B1–B3** (`transdermalFormFamily`, `transdermalParamBoxFamily`), joint non-vacuity on
-  `ParamBox` (`transdermal_joint_nonvacuity`), and Section 7 discrepancy/sample statistics.
+  **B1–B3** (`transdermalFormFamily`, `transdermalParamBoxFamily`) on compact subsets
+  $Q \subseteq (0, \infty) \times (0, \infty)$ under any $L^p$ metric ($1 \le p \le \infty$),
+  joint non-vacuity on `ParamBoxLp` (`transdermal_joint_nonvacuity`), and Section 7
+  discrepancy/sample statistics.
 - **`TransdermalSplines.lean`** (Section 7): Uniform-mesh linear spline subspaces
   $V^N \le H^1(0, 1; \mathbb{C})$ and verification of approximation property **C1**
   (`exists_tendsto_transdermalSpline`).
@@ -81,7 +84,7 @@ All declarations live in `namespace Papers.arxiv_2304_12327` and are re-exported
   end-to-end verification of uniform spline-Galerkin convergence
   (`transdermal_galerkin_convergence`), **A1–A3** (`transdermal_approxLikelihoodAssumptions`),
   Theorems 1 and 3 (`transdermal_exists_measurable_mle`,
-  `transdermal_exists_approx_mle_and_convergence`), and an unconditional witness on `ParamBox`
+  `transdermal_exists_approx_mle_and_convergence`), and an unconditional witness on `ParamBoxLp`
   (`transdermal_paramBox_end_to_end_witness`).
 
 ## Formalization Notes
@@ -131,7 +134,7 @@ and all downstream results are proved under the repaired formulations:
      rational mixtures `prefixRationalDiracMixtures` for the approximation argument in
      `Papers.arxiv_2304_12327.exists_subseq_tendsto_mle`.
 
-4. **Section 5, Proof of Theorem 3 (`main.tex`, `\ref{eq.inequality}` line 414 and line 420)**:
+4. **Section 5, Proof of Theorem 3 (`main.tex`, Eq. (14), line 414 and line 420)**:
    The proof writes $\mathcal{L}_{\mathbf{n}, m}^N(\hat{P}_{\mathbf{n}, m, M}^N; \hat{\mathbf{y}}) \le \mathcal{L}_{\mathbf{n}, m}^N(P_M; \hat{\mathbf{y}})$
    and passes to the limit $\mathcal{L}_{\mathbf{n}, m}(\hat{P}_{\mathbf{n}, m}; \hat{\mathbf{y}}) \le \mathcal{L}_{\mathbf{n}, m}(P; \hat{\mathbf{y}})$
    for a *maximizer*, reversing the required $\ge$ inequalities (a carryover from the

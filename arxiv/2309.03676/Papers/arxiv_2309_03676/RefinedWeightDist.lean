@@ -49,14 +49,14 @@ for $|\mathcal{C}(S, T)|$.
 
 ## Source correspondence
 
-* `GJR.tex`, Section 3 (`\label{sec:finerweight}`, lines 423–508):
-  * Lemma 3.1 (`\label{local/sup}`, lines 433–435): `hasLocality_iff_exists_dual_support`.
-  * Definition 3.2 (`\label{def:wis}`, lines 441–448): `refinedWeightFinset`, `refinedWeightDist`,
+* `GJR.tex`, Section 3 (lines 423–508):
+  * Lemma 3.1 (lines 433–435): `hasLocality_iff_exists_dual_support`.
+  * Definition 3.2 (lines 441–448): `refinedWeightFinset`, `refinedWeightDist`,
     `refinedWeightDist_empty_eq_weightDistribution`.
-  * Lemma 3.3 (`\label{lem:countS}`, lines 452–468): `choose_mul_refinedWeightDist_eq_sum`,
+  * Lemma 3.3 (lines 452–468): `choose_mul_refinedWeightDist_eq_sum`,
     `refinedWeightDist_eq_inv_choose_mul_sum`.
-  * Definition 3.4 (`\label{def:cst}`, lines 472–480): `shortenedSubcode`, `supportBoundedSet`.
-  * Proposition 3.5 (`\label{prop:cst}`, lines 485–508): `card_shortenedSubcode_eq_dual`,
+  * Definition 3.4 (lines 472–480): `shortenedSubcode`, `supportBoundedSet`.
+  * Proposition 3.5 (lines 485–508): `card_shortenedSubcode_eq_dual`,
     `card_supportBoundedSet_eq_sum_shortenedSubcode`, `card_supportBoundedSet_eq`.
 -/
 
@@ -209,7 +209,7 @@ theorem card_powersetCard_filter_subset [DecidableEq ι] {A U : Finset ι} {t : 
 
 variable [DecidableEq ι]
 
-/-- **Lemma 3.3 (`\label{lem:countS}`, multiplicative form)**: for any linear code
+/-- **Lemma 3.3 (multiplicative form)**: for any linear code
 $\mathcal{C} \le \mathbb{F}_q^n$, $A \subseteq [n]$, and $|A| \le t$,
 $$\binom{i - |A|}{t - |A|} W_i^A(\mathcal{C}) =
   \sum_{\substack{A \subseteq S \subseteq [n] \\ |S| = t}} W_i^S(\mathcal{C}).$$ -/

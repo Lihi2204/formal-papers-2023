@@ -24,51 +24,62 @@ Lean axioms:
 1. Beamforming transmission range multiplier `beamformingRangeGain M α = M^(2 / α)` from the
    `M^2` antenna power gain, preservation of received power threshold at `M^(2 / α) * r₀`, and
    expected hop-count reduction `E[H_{j,l}^{(BF)}] = M_l^(-2 / α_l) * E[H_{j,l}^{(SM)}]`
-   (Eq. `\ref{equ:E_H_j,l^BF}`).
+   (Eq. (29)).
 2. Beamforming relay load scaling `l^k * M_l^(-2 / α_l) = M₁^(-2 / α_l) * l^(k - 2 * υ / α_l)`,
-   asymptotic upper bound `Z_l^{(U, BF)} = Θ(l^(k - 2 * υ / α))` (Eq. `\ref{equ:Z_l_U^BF}`),
-   and domination `Z_l^{(U, BF)} ≤ Z_l^{(U, SM)}` for `M₁ ≥ 1`, `υ ≥ 0`, `α_l > 0`.
+   asymptotic upper bound `Z_l^{(U, BF)} = Θ(l^(k - 2 * υ / α_l))` (Eq. (30)), and domination
+   `Z_l^{(U, BF)} ≤ Z_l^{(U, SM)}` for `M₁ ≥ 1`, `υ ≥ 0`, `α_l > 0`.
 3. High-SNR beamforming SINR evaluation `C_l * M_l^2 * P_l * d_l^(-α_l) = M₁^2 * l^(2 * υ) * P_l^0`
    at the tier minimum transmit power, logarithmic link rate scaling
-   `R_l^{(L, BF)} = Θ(υ * l^ψ * log l)` (Eq. `\ref{R_l^BF}`), and tier-$l$ end-to-end rate
-   scaling `R_l^{(BF)}(n) = Θ(υ * l^(ψ + 2 * υ / α - k) * log l)` under `O(1)` interfering cells
-   (Eqs. `\ref{equ:Delta_c_l^BF}`, `\ref{equ:R_l(n)^BF}`).
-4. Multi-tier per-node throughput under beamforming (Theorem 3, `\ref{thm:R(n)_BF}`):
-   - `thm_multiTier_beamforming_throughput_exact`: exact tier-wise throughput across `1 ≤ l ≤ L`
-     using the un-approximated logarithmic link rate `W₁ * l^ψ * log(M₁^2 * l^(2 * υ) * P_l^0)`,
-     which remains strictly positive at `l = 1` whenever `M₁^2 * P_1^0 > 1` (avoiding the
-     `log 1 = 0` vanishing of the asymptotic proxy at `l = 1`) and scales as
-     `Θ(υ * l^(ψ + 2 * υ / α_l - k) * log l)` for `l ≥ 2`.
-   - `thm_multiTier_beamforming_throughput_ge_two`: uniform two-sided bounds and `=Θ[atTop]`
-     equivalence over tiers `2 ≤ l ≤ L(n)`.
+   `R_l^{(L, BF)} = Θ(υ * l^ψ * log l)` (Eq. (32)), and tier-`l` end-to-end rate scaling
+   `R_l^{(BF)}(n) = Θ(υ * l^(ψ + 2 * υ / α_l - k) * log l)` under `O(1)` interfering cells
+   (Eqs. (31), (33)).
+4. Multi-tier per-node throughput under beamforming (Theorem 3, Eq. (34)):
+   - `thm_multiTier_beamforming_throughput_exact` and
+     `thm_multiTier_beamforming_throughput_exact_of_isTheta`: exact tier-wise throughput across
+     `1 ≤ l ≤ L(n)` using the un-approximated logarithmic link rate
+     `W₁ * l^ψ * log(M₁^2 * l^(2 * υ) * P_l^0)`, which remains strictly positive at `l = 1`
+     whenever `M₁^2 * P_1^0 > 1` (avoiding the `log 1 = 0` vanishing of the asymptotic proxy at
+     `l = 1`) and scales as `Θ(υ * l^(ψ + 2 * υ / α_l - k) * log l)` for `l ≥ 2`.
+   - `thm_multiTier_beamforming_throughput_ge_two`,
+     `thm_multiTier_beamforming_throughput_ge_two_tier_of_isTheta`, and
+     `thm_multiTier_beamforming_throughput_ge_two_of_isTheta`: uniform two-sided bounds and
+     `=Θ[atTop]` equivalences over tiers `2 ≤ l ≤ L(n)` (both for tier-dependent `α_l, P_l^0`
+     and constant `α, P₀`).
 
 ## Main declarations
 
 * `beamformingRangeGain_pos`, `beamformingRangeGain_nonneg`, `beamformingRangeGain_one`,
   `receivedPower_beamforming_range`, `maxCommDistance_beamforming`, `beamformingExpectedHops_eq`.
-* `tierRelayLoadBF_scaling`, `tierRelayLoadBF_isTheta`, `tierRelayLoadBF_le_SM`.
+* `tierRelayLoadBF_scaling`, `tierRelayLoadBF_isTheta`, `tierRelayLoadBF_tier_isTheta`,
+  `tierRelayLoadBF_le_SM`.
 * `beamformingSINR_at_minPower`, `beamformingReceivedPower_at_minPower`,
   `beamformingLinkRate_exact_log`, `beamformingLinkRate_one`, `beamformingLinkRate_isTheta`,
-  `beamformingLinkRate_tierPower_isTheta`, `tierEndToEndRate_BF_isTheta`.
+  `beamformingLinkRate_tierPower_isTheta`, `tierEndToEndRate_BF_tier_isTheta`,
+  `tierEndToEndRate_BF_isTheta`.
 * `multiTierThroughput_eq_min_one_ge_two`, `multiTierThroughput_BF_ge_two_bounds`,
   `thm_multiTier_beamforming_throughput_ge_two`,
+  `thm_multiTier_beamforming_throughput_ge_two_tier_of_isTheta`,
   `thm_multiTier_beamforming_throughput_ge_two_of_isTheta`,
-  `thm_multiTier_beamforming_throughput_exact`.
+  `thm_multiTier_beamforming_throughput_exact`,
+  `thm_multiTier_beamforming_throughput_exact_of_isTheta`.
 
 ## Source correspondence
 
 * `main.tex` (`arXiv:2310.20227v1`):
-  * Section IV.C (`Achievable Per-Node Throughput`, Theorem 3 `\label{thm:R(n)_BF}`):
+  * Section IV.C (`Achievable Per-Node Throughput`, Theorem 3):
     `multiTierThroughput_eq_min_one_ge_two`, `multiTierThroughput_BF_ge_two_bounds`,
     `thm_multiTier_beamforming_throughput_ge_two`,
+    `thm_multiTier_beamforming_throughput_ge_two_tier_of_isTheta`,
     `thm_multiTier_beamforming_throughput_ge_two_of_isTheta`,
-    `thm_multiTier_beamforming_throughput_exact`.
-  * Section IV.C.2 (`Beamforming`, `\ref{equ:E_H_j,l^BF}`, `\ref{equ:Z_l_U^BF}`,
-    `\ref{equ:Delta_c_l^BF}`, `\ref{R_l^BF}`, `\ref{equ:R_l(n)^BF}`, `\ref{equ:R^BF(n)}`):
+    `thm_multiTier_beamforming_throughput_exact`,
+    `thm_multiTier_beamforming_throughput_exact_of_isTheta`.
+  * Section IV.C.2 (`Beamforming`, Eqs. (29)–(34)):
     `beamformingRangeGain_pos`, `receivedPower_beamforming_range`, `maxCommDistance_beamforming`,
     `beamformingExpectedHops_eq`, `tierRelayLoadBF_scaling`, `tierRelayLoadBF_isTheta`,
-    `tierRelayLoadBF_le_SM`, `beamformingSINR_at_minPower`, `beamformingLinkRate_exact_log`,
-    `beamformingLinkRate_isTheta`, `tierEndToEndRate_BF_isTheta`.
+    `tierRelayLoadBF_tier_isTheta`, `tierRelayLoadBF_le_SM`, `beamformingSINR_at_minPower`,
+    `beamformingLinkRate_exact_log`, `beamformingLinkRate_isTheta`,
+    `beamformingLinkRate_tierPower_isTheta`, `tierEndToEndRate_BF_tier_isTheta`,
+    `tierEndToEndRate_BF_isTheta`.
 -/
 
 public section
@@ -197,6 +208,56 @@ theorem tierRelayLoadBF_isTheta {M₁ υ k α : ℝ} {Z_U : ℕ → ℝ}
   · refine Eventually.of_forall fun l ↦ ?_
     rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_mul, abs_of_pos hc_pos,
       inv_mul_cancel_left₀ hc_pos.ne']
+
+/-- Asymptotic relay-load scaling `Z_l^{(U, BF)} = Θ(l^(k - 2 * υ / α_l))` for tier-dependent
+path-loss exponents `0 < α_min ≤ α_tier l` (Eq. (30)). -/
+theorem tierRelayLoadBF_tier_isTheta {M₁ υ k α_min : ℝ} {α_tier Z_U : ℕ → ℝ}
+    (hM : 0 < M₁) (hα_min : 0 < α_min) (hα : ∀ l, 1 ≤ l → α_min ≤ α_tier l)
+    (hZ : Z_U =Θ[atTop] fun l : ℕ ↦ (l : ℝ) ^ k * (tierAntennaCount M₁ υ l) ^ (-2 / α_tier l)) :
+    Z_U =Θ[atTop] fun l : ℕ ↦ (l : ℝ) ^ (k - 2 * υ / α_tier l) := by
+  let c_lo : ℝ := min 1 (M₁ ^ (-2 / α_min))
+  let c_hi : ℝ := max 1 (M₁ ^ (-2 / α_min))
+  have hm_pos : 0 < M₁ ^ (-2 / α_min) := Real.rpow_pos_of_pos hM _
+  have hc_lo_pos : 0 < c_lo := lt_min zero_lt_one hm_pos
+  have hZ' : Z_U =Θ[atTop] fun l : ℕ ↦ M₁ ^ (-2 / α_tier l) * (l : ℝ) ^ (k - 2 * υ / α_tier l) := by
+    refine hZ.trans_eventuallyEq ?_
+    filter_upwards [eventually_ge_atTop 1] with l hl
+    have hαl : 0 < α_tier l := lt_of_lt_of_le hα_min (hα l hl)
+    exact tierRelayLoadBF_scaling hl hM hαl.ne'
+  have hbounds : ∀ l, 1 ≤ l → c_lo ≤ M₁ ^ (-2 / α_tier l) ∧ M₁ ^ (-2 / α_tier l) ≤ c_hi := by
+    intro l hl
+    have hαl : 0 < α_tier l := lt_of_lt_of_le hα_min (hα l hl)
+    have hdiv : 2 / α_tier l ≤ 2 / α_min :=
+      div_le_div_of_nonneg_left (by norm_num) hα_min (hα l hl)
+    have hexp_lo : -2 / α_min ≤ -2 / α_tier l := by
+      simpa [neg_div] using neg_le_neg hdiv
+    have hexp_hi : -2 / α_tier l ≤ 0 :=
+      div_nonpos_of_nonpos_of_nonneg (by norm_num) hαl.le
+    rcases le_or_gt 1 M₁ with hM1 | hM1
+    · have h1 := Real.rpow_le_rpow_of_exponent_le hM1 hexp_lo
+      have h2 := Real.rpow_le_rpow_of_exponent_le hM1 hexp_hi
+      rw [Real.rpow_zero] at h2
+      exact ⟨le_trans (min_le_right _ _) h1, le_trans h2 (le_max_left _ _)⟩
+    · have h1 := Real.rpow_le_rpow_of_exponent_ge hM hM1.le hexp_hi
+      have h2 := Real.rpow_le_rpow_of_exponent_ge hM hM1.le hexp_lo
+      rw [Real.rpow_zero] at h1
+      exact ⟨le_trans (min_le_left _ _) h1, le_trans h2 (le_max_right _ _)⟩
+  refine hZ'.trans ⟨IsBigO.of_bound c_hi ?_, IsBigO.of_bound c_lo⁻¹ ?_⟩
+  · filter_upwards [eventually_ge_atTop 1] with l hl
+    have hcoef_pos : 0 < M₁ ^ (-2 / α_tier l) := Real.rpow_pos_of_pos hM _
+    rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_mul, abs_of_pos hcoef_pos]
+    exact mul_le_mul_of_nonneg_right (hbounds l hl).2 (abs_nonneg _)
+  · filter_upwards [eventually_ge_atTop 1] with l hl
+    have hcoef_pos : 0 < M₁ ^ (-2 / α_tier l) := Real.rpow_pos_of_pos hM _
+    rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_mul, abs_of_pos hcoef_pos]
+    calc
+      |(l : ℝ) ^ (k - 2 * υ / α_tier l)|
+          = c_lo⁻¹ * (c_lo * |(l : ℝ) ^ (k - 2 * υ / α_tier l)|) := by
+            rw [inv_mul_cancel_left₀ hc_lo_pos.ne']
+      _ ≤ c_lo⁻¹ * (M₁ ^ (-2 / α_tier l) * |(l : ℝ) ^ (k - 2 * υ / α_tier l)|) :=
+            mul_le_mul_of_nonneg_left
+              (mul_le_mul_of_nonneg_right (hbounds l hl).1 (abs_nonneg _))
+              (inv_nonneg.mpr hc_lo_pos.le)
 
 /-- For `l ≥ 1`, `M₁ ≥ 1`, `υ ≥ 0`, and `α_l > 0`, the beamforming relay-load scaling factor is
 bounded above by the spatial-multiplexing scaling `l^k`. -/
@@ -420,16 +481,18 @@ theorem beamformingLinkRate_tierPower_isTheta {W₁ ψ M₁ υ P_min P_max : ℝ
     rw [Real.norm_of_nonneg hmid_nonneg]
     exact le_trans hbound (mul_le_mul_of_nonneg_left hlo hC_pos.le)
 
-/-- Tier-`l` end-to-end throughput scaling `R_l^{(BF)}(n) = Θ(υ * l^(ψ + 2 * υ / α - k) * log l)`
-under `O(1)` interfering cells and `Θ(l^(k - 2 * υ / α))` relay load. -/
-theorem tierEndToEndRate_BF_isTheta {W₁ ψ υ k α : ℝ} {c_max : ℕ}
-    {R_L Z_U : ℕ → ℝ} {Δc : ℕ → ℕ}
-    (_hW : 0 < W₁) (_hυ : 0 < υ) (_hα : 0 < α)
+/-- Tier-`l` end-to-end throughput scaling
+`R_l^{(BF)}(n) = Θ(υ * l^(ψ + 2 * υ / α_tier l - k) * log l)` under `O(1)` interfering cells
+and `Θ(l^(k - 2 * υ / α_tier l))` relay load for tier-dependent path-loss exponents
+`α_tier` (Eq. (33)). -/
+theorem tierEndToEndRate_BF_tier_isTheta {W₁ ψ υ k : ℝ} {c_max : ℕ}
+    {α_tier R_L Z_U : ℕ → ℝ} {Δc : ℕ → ℕ}
+    (_hW : 0 < W₁) (_hυ : 0 < υ)
     (hR : R_L =Θ[atTop] fun l : ℕ ↦ υ * (l : ℝ) ^ ψ * Real.log (l : ℝ))
     (hΔc : ∀ l, 1 ≤ l → Δc l ≤ c_max)
-    (hZ : Z_U =Θ[atTop] fun l : ℕ ↦ (l : ℝ) ^ (k - 2 * υ / α)) :
+    (hZ : Z_U =Θ[atTop] fun l : ℕ ↦ (l : ℝ) ^ (k - 2 * υ / α_tier l)) :
     (fun l : ℕ ↦ tierEndToEndRate (R_L l) (Δc l) (Z_U l)) =Θ[atTop]
-      fun l : ℕ ↦ υ * (l : ℝ) ^ (ψ + 2 * υ / α - k) * Real.log (l : ℝ) := by
+      fun l : ℕ ↦ υ * (l : ℝ) ^ (ψ + 2 * υ / α_tier l - k) * Real.log (l : ℝ) := by
   have hc_pos : (0 : ℝ) < 1 + (c_max : ℝ) := by positivity
   have hΔc_theta : (fun l : ℕ ↦ 1 + (Δc l : ℝ)) =Θ[atTop] fun _ : ℕ ↦ (1 : ℝ) := by
     refine ⟨IsBigO.of_bound (1 + (c_max : ℝ)) ?_, IsBigO.of_bound 1 ?_⟩
@@ -447,7 +510,7 @@ theorem tierEndToEndRate_BF_isTheta {W₁ ψ υ k α : ℝ} {c_max : ℕ}
       exact hge
   have hden :
       (fun l : ℕ ↦ (1 + (Δc l : ℝ)) * Z_U l) =Θ[atTop]
-        fun l : ℕ ↦ (l : ℝ) ^ (k - 2 * υ / α) := by
+        fun l : ℕ ↦ (l : ℝ) ^ (k - 2 * υ / α_tier l) := by
     simpa [one_mul] using hΔc_theta.mul hZ
   have hdiv := hR.div hden
   have heq_rate : (fun l : ℕ ↦ tierEndToEndRate (R_L l) (Δc l) (Z_U l)) =
@@ -459,13 +522,25 @@ theorem tierEndToEndRate_BF_isTheta {W₁ ψ υ k α : ℝ} {c_max : ℕ}
   filter_upwards [eventually_ge_atTop 1] with l hl
   have hl' : (0 : ℝ) < (l : ℝ) := Nat.cast_pos.mpr (by omega)
   calc
-    (υ * (l : ℝ) ^ ψ * Real.log (l : ℝ)) / (l : ℝ) ^ (k - 2 * υ / α)
-        = υ * ((l : ℝ) ^ ψ / (l : ℝ) ^ (k - 2 * υ / α)) * Real.log (l : ℝ) := by
+    (υ * (l : ℝ) ^ ψ * Real.log (l : ℝ)) / (l : ℝ) ^ (k - 2 * υ / α_tier l)
+        = υ * ((l : ℝ) ^ ψ / (l : ℝ) ^ (k - 2 * υ / α_tier l)) * Real.log (l : ℝ) := by
           ring
-    _ = υ * (l : ℝ) ^ (ψ - (k - 2 * υ / α)) * Real.log (l : ℝ) := by
+    _ = υ * (l : ℝ) ^ (ψ - (k - 2 * υ / α_tier l)) * Real.log (l : ℝ) := by
           rw [← Real.rpow_sub hl']
-    _ = υ * (l : ℝ) ^ (ψ + 2 * υ / α - k) * Real.log (l : ℝ) := by
+    _ = υ * (l : ℝ) ^ (ψ + 2 * υ / α_tier l - k) * Real.log (l : ℝ) := by
           rw [sub_sub_eq_add_sub]
+
+/-- Tier-`l` end-to-end throughput scaling `R_l^{(BF)}(n) = Θ(υ * l^(ψ + 2 * υ / α - k) * log l)`
+under `O(1)` interfering cells and `Θ(l^(k - 2 * υ / α))` relay load (Eq. (33)). -/
+theorem tierEndToEndRate_BF_isTheta {W₁ ψ υ k α : ℝ} {c_max : ℕ}
+    {R_L Z_U : ℕ → ℝ} {Δc : ℕ → ℕ}
+    (hW : 0 < W₁) (hυ : 0 < υ) (_hα : 0 < α)
+    (hR : R_L =Θ[atTop] fun l : ℕ ↦ υ * (l : ℝ) ^ ψ * Real.log (l : ℝ))
+    (hΔc : ∀ l, 1 ≤ l → Δc l ≤ c_max)
+    (hZ : Z_U =Θ[atTop] fun l : ℕ ↦ (l : ℝ) ^ (k - 2 * υ / α)) :
+    (fun l : ℕ ↦ tierEndToEndRate (R_L l) (Δc l) (Z_U l)) =Θ[atTop]
+      fun l : ℕ ↦ υ * (l : ℝ) ^ (ψ + 2 * υ / α - k) * Real.log (l : ℝ) :=
+  tierEndToEndRate_BF_tier_isTheta (α_tier := fun _ ↦ α) hW hυ hR hΔc hZ
 
 /-! ### 4. Multi-Tier Beamforming Per-Node Throughput (Theorem 3) -/
 
@@ -518,7 +593,7 @@ theorem multiTierThroughput_BF_ge_two_bounds {ψ υ k c₁ c₂ : ℝ}
       _ ≤ c₂ * g l₀ := (hbound l₀ hl₀2).2
       _ = c₂ * (Finset.Icc 2 L).inf' hs g := by rw [← hmin]
 
-/-- **Theorem 3 (`thm:R(n)_BF`, Beamforming, tiers `2 ≤ l ≤ L(n)`)**: Under uniform
+/-- **Theorem 3 (Beamforming, tiers `2 ≤ l ≤ L(n)`)**: Under uniform
 `Θ(υ * l^(ψ + 2 * υ / α_l - k) * log l)` per-tier end-to-end rate bounds for `l ≥ 2`, the
 minimum beamforming throughput across tiers `2 ≤ l ≤ L(n)` scales as
 `Θ(min_{2 ≤ l ≤ L(n)} υ * l^(ψ + 2 * υ / α_l - k) * log l)` for any tier-count schedule
@@ -576,12 +651,106 @@ theorem thm_multiTier_beamforming_throughput_ge_two {ψ υ k c₁ c₂ : ℝ}
             (fun l ↦ tierEndToEndRate (R_L l) (Δc l) (Z_U l)) :=
           mul_le_mul_of_nonneg_left hlo (inv_nonneg.mpr hc₁.le)
 
-/-- End-to-end derivation of Theorem 3 over tiers `2 ≤ l ≤ L(n)` from the beamforming link-rate,
-interfering-cell, and relay-load scaling laws. -/
+/-- Private helper: promotes an asymptotic `=Θ[atTop]` equivalence between positive functions
+`f` and `g` on `2 ≤ l` to uniform two-sided constant bounds for all `2 ≤ l`. -/
+private lemma uniform_bounds_ge_two_of_isTheta {f g : ℕ → ℝ}
+    (hf_pos : ∀ l, 2 ≤ l → 0 < f l) (hg_pos : ∀ l, 2 ≤ l → 0 < g l)
+    (hΘ : f =Θ[atTop] g) :
+    ∃ c₁ c₂ : ℝ, 0 < c₁ ∧ c₁ ≤ c₂ ∧ ∀ l, 2 ≤ l → c₁ * g l ≤ f l ∧ f l ≤ c₂ * g l := by
+  obtain ⟨c₂', hc₂'_pos, hc₂'_ev⟩ := hΘ.isBigO.exists_pos
+  obtain ⟨c₁_inv, hc₁_inv_pos, hc₁_inv_ev⟩ := hΘ.isBigO_symm.exists_pos
+  obtain ⟨N₁, hN₁⟩ := eventually_atTop.mp hc₂'_ev.bound
+  obtain ⟨N₂, hN₂⟩ := eventually_atTop.mp hc₁_inv_ev.bound
+  let N₀ := max 2 (max N₁ N₂)
+  let s := Finset.Icc 2 N₀
+  have hs : s.Nonempty := Finset.nonempty_Icc.mpr (le_max_left 2 _)
+  let ratio : ℕ → ℝ := fun l ↦ f l / g l
+  have hratio_pos : ∀ l ∈ s, 0 < ratio l := by
+    intro l hl
+    have hl2 : 2 ≤ l := (Finset.mem_Icc.mp hl).1
+    exact div_pos (hf_pos l hl2) (hg_pos l hl2)
+  let c₁ := min c₁_inv⁻¹ (s.inf' hs ratio)
+  let c₂ := max c₂' (s.sup' hs ratio)
+  have hc₁_pos : 0 < c₁ :=
+    lt_min (inv_pos.mpr hc₁_inv_pos) ((Finset.lt_inf'_iff hs).mpr hratio_pos)
+  have hc₁_le_c₂ : c₁ ≤ c₂ := by
+    have h2_mem : 2 ∈ s := Finset.mem_Icc.mpr ⟨le_rfl, le_max_left 2 _⟩
+    exact le_trans (le_trans (min_le_right _ _) (Finset.inf'_le ratio h2_mem))
+      (le_trans (Finset.le_sup' ratio h2_mem) (le_max_right _ _))
+  refine ⟨c₁, c₂, hc₁_pos, hc₁_le_c₂, fun l hl ↦ ?_⟩
+  have hg_l : 0 < g l := hg_pos l hl
+  by_cases hlN : l ≤ N₀
+  · have hmem : l ∈ s := Finset.mem_Icc.mpr ⟨hl, hlN⟩
+    have hlo_r : c₁ ≤ ratio l := le_trans (min_le_right _ _) (Finset.inf'_le ratio hmem)
+    have hhi_r : ratio l ≤ c₂ := le_trans (Finset.le_sup' ratio hmem) (le_max_right _ _)
+    exact ⟨(le_div_iff₀ hg_l).mp hlo_r, (div_le_iff₀ hg_l).mp hhi_r⟩
+  · push Not at hlN
+    have hl1 : N₁ ≤ l := le_trans (le_trans (le_max_left N₁ N₂) (le_max_right 2 _)) hlN.le
+    have hl2 : N₂ ≤ l := le_trans (le_trans (le_max_right N₁ N₂) (le_max_right 2 _)) hlN.le
+    have hhi_norm := hN₁ l hl1
+    have hlo_norm := hN₂ l hl2
+    rw [Real.norm_of_nonneg (hf_pos l hl).le, Real.norm_of_nonneg hg_l.le] at hhi_norm hlo_norm
+    constructor
+    · have h1 : c₁_inv⁻¹ * g l ≤ f l := by
+        calc
+          c₁_inv⁻¹ * g l ≤ c₁_inv⁻¹ * (c₁_inv * f l) :=
+            mul_le_mul_of_nonneg_left hlo_norm (inv_nonneg.mpr hc₁_inv_pos.le)
+          _ = f l := inv_mul_cancel_left₀ hc₁_inv_pos.ne' _
+      exact le_trans (mul_le_mul_of_nonneg_right (min_le_left _ _) hg_l.le) h1
+    · exact le_trans hhi_norm (mul_le_mul_of_nonneg_right (le_max_left _ _) hg_l.le)
+
+/-- End-to-end derivation of Theorem 3 over tiers `2 ≤ l ≤ L(n)` with tier-dependent path-loss
+exponents `α_tier` and received power thresholds `P₀` (Eqs. (32)–(34)). -/
+theorem thm_multiTier_beamforming_throughput_ge_two_tier_of_isTheta
+    {W₁ ψ M₁ υ k P_min P_max : ℝ} {c_max : ℕ}
+    {P₀ α_tier R_L Z_U : ℕ → ℝ} {Δc : ℕ → ℕ}
+    (hW : 0 < W₁) (hυ : 0 < υ) (hM : 0 < M₁) (hP_min : 0 < P_min)
+    (hP_lo : ∀ l, 1 ≤ l → P_min ≤ P₀ l) (hP_hi : ∀ l, 1 ≤ l → P₀ l ≤ P_max)
+    (hR_pos : ∀ l, 2 ≤ l → 0 < R_L l)
+    (hR : R_L =Θ[atTop]
+      fun l : ℕ ↦ tierBandwidth W₁ ψ l * Real.log (M₁ ^ 2 * (l : ℝ) ^ (2 * υ) * P₀ l))
+    (hΔc : ∀ l, 2 ≤ l → Δc l ≤ c_max)
+    (hZ_pos : ∀ l, 2 ≤ l → 0 < Z_U l)
+    (hZ : Z_U =Θ[atTop] fun l : ℕ ↦ (l : ℝ) ^ (k - 2 * υ / α_tier l))
+    {L : ℕ → ℕ} (hL : ∀ n, 2 ≤ L n) :
+    (fun n : ℕ ↦ (Finset.Icc 2 (L n)).inf' (Finset.nonempty_Icc.mpr (hL n))
+        (fun l ↦ tierEndToEndRate (R_L l) (Δc l) (Z_U l))) =Θ[atTop]
+      fun n : ℕ ↦ (Finset.Icc 2 (L n)).inf' (Finset.nonempty_Icc.mpr (hL n))
+        (fun l ↦ υ * (l : ℝ) ^ (ψ + 2 * υ / α_tier l - k) * Real.log (l : ℝ)) := by
+  have hlink : R_L =Θ[atTop] fun l : ℕ ↦ υ * (l : ℝ) ^ ψ * Real.log (l : ℝ) :=
+    hR.trans (beamformingLinkRate_tierPower_isTheta hW hυ hM hP_min hP_lo hP_hi)
+  have hΔc' : ∀ l, 1 ≤ l → (if 2 ≤ l then Δc l else 0) ≤ c_max := by
+    intro l _
+    split_ifs with hl2
+    · exact hΔc l hl2
+    · exact Nat.zero_le c_max
+  have htier_aux := tierEndToEndRate_BF_tier_isTheta (k := k) hW hυ hlink hΔc' hZ
+  have htier :
+      (fun l : ℕ ↦ tierEndToEndRate (R_L l) (Δc l) (Z_U l)) =Θ[atTop]
+        fun l : ℕ ↦ υ * (l : ℝ) ^ (ψ + 2 * υ / α_tier l - k) * Real.log (l : ℝ) := by
+    refine (htier_aux.symm.trans_eventuallyEq ?_).symm
+    filter_upwards [eventually_ge_atTop 2] with l hl
+    simp [hl]
+  have hrate_pos : ∀ l, 2 ≤ l → 0 < tierEndToEndRate (R_L l) (Δc l) (Z_U l) := by
+    intro l hl
+    rw [tierEndToEndRate_def]
+    exact div_pos (hR_pos l hl) (mul_pos (by positivity) (hZ_pos l hl))
+  have htarget_pos : ∀ l : ℕ, 2 ≤ l →
+      0 < υ * (l : ℝ) ^ (ψ + 2 * υ / α_tier l - k) * Real.log (l : ℝ) := by
+    intro l hl
+    have hl_gt_one : (1 : ℝ) < (l : ℝ) := Nat.one_lt_cast.mpr (by omega)
+    exact mul_pos (mul_pos hυ (Real.rpow_pos_of_pos (zero_lt_one.trans hl_gt_one) _))
+      (Real.log_pos hl_gt_one)
+  obtain ⟨c₁, c₂, hc₁_pos, hc₁_le_c₂, hbound⟩ :=
+    uniform_bounds_ge_two_of_isTheta hrate_pos htarget_pos htier
+  exact thm_multiTier_beamforming_throughput_ge_two hυ hc₁_pos hc₁_le_c₂ hbound hL
+
+/-- End-to-end derivation of Theorem 3 over tiers `2 ≤ l ≤ L(n)` for constant path-loss exponent
+`α` and received power threshold `P₀` (matching Section V.B). -/
 theorem thm_multiTier_beamforming_throughput_ge_two_of_isTheta
     {W₁ ψ M₁ υ k α P₀ : ℝ} {c_max : ℕ}
     {R_L Z_U : ℕ → ℝ} {Δc : ℕ → ℕ}
-    (hW : 0 < W₁) (hυ : 0 < υ) (hM : 0 < M₁) (hP₀ : 0 < P₀) (hα : 0 < α)
+    (hW : 0 < W₁) (hυ : 0 < υ) (hM : 0 < M₁) (hP₀ : 0 < P₀) (_hα : 0 < α)
     (hR_pos : ∀ l, 2 ≤ l → 0 < R_L l)
     (hR : R_L =Θ[atTop]
       fun l : ℕ ↦ tierBandwidth W₁ ψ l * Real.log (M₁ ^ 2 * (l : ℝ) ^ (2 * υ) * P₀))
@@ -592,78 +761,12 @@ theorem thm_multiTier_beamforming_throughput_ge_two_of_isTheta
     (fun n : ℕ ↦ (Finset.Icc 2 (L n)).inf' (Finset.nonempty_Icc.mpr (hL n))
         (fun l ↦ tierEndToEndRate (R_L l) (Δc l) (Z_U l))) =Θ[atTop]
       fun n : ℕ ↦ (Finset.Icc 2 (L n)).inf' (Finset.nonempty_Icc.mpr (hL n))
-        (fun l ↦ υ * (l : ℝ) ^ (ψ + 2 * υ / α - k) * Real.log (l : ℝ)) := by
-  have hlink : R_L =Θ[atTop] fun l : ℕ ↦ υ * (l : ℝ) ^ ψ * Real.log (l : ℝ) :=
-    hR.trans (beamformingLinkRate_isTheta hW hυ hM hP₀)
-  have hΔc' : ∀ l, 1 ≤ l → (if 2 ≤ l then Δc l else 0) ≤ c_max := by
-    intro l _
-    split_ifs with hl2
-    · exact hΔc l hl2
-    · exact Nat.zero_le c_max
-  have htier_aux := tierEndToEndRate_BF_isTheta (k := k) hW hυ hα hlink hΔc' hZ
-  have htier :
-      (fun l : ℕ ↦ tierEndToEndRate (R_L l) (Δc l) (Z_U l)) =Θ[atTop]
-        fun l : ℕ ↦ υ * (l : ℝ) ^ (ψ + 2 * υ / α - k) * Real.log (l : ℝ) := by
-    refine (htier_aux.symm.trans_eventuallyEq ?_).symm
-    filter_upwards [eventually_ge_atTop 2] with l hl
-    simp [hl]
-  have hrate_pos : ∀ l, 2 ≤ l → 0 < tierEndToEndRate (R_L l) (Δc l) (Z_U l) := by
-    intro l hl
-    rw [tierEndToEndRate_def]
-    exact div_pos (hR_pos l hl) (mul_pos (by positivity) (hZ_pos l hl))
-  obtain ⟨c₂', hc₂'_pos, hc₂'_ev⟩ := htier.isBigO.exists_pos
-  obtain ⟨c₁_inv, hc₁_inv_pos, hc₁_inv_ev⟩ := htier.isBigO_symm.exists_pos
-  obtain ⟨N₁, hN₁⟩ := eventually_atTop.mp hc₂'_ev.bound
-  obtain ⟨N₂, hN₂⟩ := eventually_atTop.mp hc₁_inv_ev.bound
-  let N₀ := max 2 (max N₁ N₂)
-  let s := Finset.Icc 2 N₀
-  have hs : s.Nonempty := Finset.nonempty_Icc.mpr (le_max_left 2 _)
-  let target : ℕ → ℝ := fun l ↦ υ * (l : ℝ) ^ (ψ + 2 * υ / α - k) * Real.log (l : ℝ)
-  let ratio : ℕ → ℝ := fun l ↦ tierEndToEndRate (R_L l) (Δc l) (Z_U l) / target l
-  have htarget_pos : ∀ l, 2 ≤ l → 0 < target l := by
-    intro l hl
-    have hl_gt_one : (1 : ℝ) < (l : ℝ) := Nat.one_lt_cast.mpr (by omega)
-    exact mul_pos (mul_pos hυ (Real.rpow_pos_of_pos (zero_lt_one.trans hl_gt_one) _))
-      (Real.log_pos hl_gt_one)
-  have hratio_pos : ∀ l ∈ s, 0 < ratio l := by
-    intro l hl
-    have hl2 : 2 ≤ l := (Finset.mem_Icc.mp hl).1
-    exact div_pos (hrate_pos l hl2) (htarget_pos l hl2)
-  let c₁ := min c₁_inv⁻¹ (s.inf' hs ratio)
-  let c₂ := max c₂' (s.sup' hs ratio)
-  have hc₁_pos : 0 < c₁ :=
-    lt_min (inv_pos.mpr hc₁_inv_pos) ((Finset.lt_inf'_iff hs).mpr hratio_pos)
-  have hc₁_le_c₂ : c₁ ≤ c₂ := by
-    have h2_mem : 2 ∈ s := Finset.mem_Icc.mpr ⟨le_rfl, le_max_left 2 _⟩
-    have h1 : c₁ ≤ ratio 2 := le_trans (min_le_right _ _) (Finset.inf'_le ratio h2_mem)
-    have h2 : ratio 2 ≤ c₂ := le_trans (Finset.le_sup' ratio h2_mem) (le_max_right _ _)
-    exact le_trans h1 h2
-  refine thm_multiTier_beamforming_throughput_ge_two hυ hc₁_pos hc₁_le_c₂ (fun l hl ↦ ?_) hL
-  have ht_pos : 0 < target l := htarget_pos l hl
-  by_cases hlN : l ≤ N₀
-  · have hmem : l ∈ s := Finset.mem_Icc.mpr ⟨hl, hlN⟩
-    have hlo_r : c₁ ≤ ratio l := le_trans (min_le_right _ _) (Finset.inf'_le ratio hmem)
-    have hhi_r : ratio l ≤ c₂ := le_trans (Finset.le_sup' ratio hmem) (le_max_right _ _)
-    exact ⟨(le_div_iff₀ ht_pos).mp hlo_r, (div_le_iff₀ ht_pos).mp hhi_r⟩
-  · push Not at hlN
-    have hl1 : N₁ ≤ l := le_trans (le_trans (le_max_left N₁ N₂) (le_max_right 2 _)) hlN.le
-    have hl2 : N₂ ≤ l := le_trans (le_trans (le_max_right N₁ N₂) (le_max_right 2 _)) hlN.le
-    have hhi_norm := hN₁ l hl1
-    have hlo_norm := hN₂ l hl2
-    rw [Real.norm_of_nonneg (hrate_pos l hl).le,
-      Real.norm_of_nonneg ht_pos.le] at hhi_norm hlo_norm
-    constructor
-    · have h1 : c₁_inv⁻¹ * target l ≤ tierEndToEndRate (R_L l) (Δc l) (Z_U l) := by
-        calc
-          c₁_inv⁻¹ * target l
-              ≤ c₁_inv⁻¹ * (c₁_inv * tierEndToEndRate (R_L l) (Δc l) (Z_U l)) :=
-                mul_le_mul_of_nonneg_left hlo_norm (inv_nonneg.mpr hc₁_inv_pos.le)
-          _ = tierEndToEndRate (R_L l) (Δc l) (Z_U l) :=
-                inv_mul_cancel_left₀ hc₁_inv_pos.ne' _
-      exact le_trans (mul_le_mul_of_nonneg_right (min_le_left _ _) ht_pos.le) h1
-    · exact le_trans hhi_norm (mul_le_mul_of_nonneg_right (le_max_left _ _) ht_pos.le)
+        (fun l ↦ υ * (l : ℝ) ^ (ψ + 2 * υ / α - k) * Real.log (l : ℝ)) :=
+  thm_multiTier_beamforming_throughput_ge_two_tier_of_isTheta
+    (P₀ := fun _ ↦ P₀) (α_tier := fun _ ↦ α) hW hυ hM hP₀
+    (fun _ _ ↦ le_rfl) (fun _ _ ↦ le_rfl) hR_pos hR hΔc hZ_pos hZ hL
 
-/-- **Theorem 3 (`thm:R(n)_BF`, Beamforming, full tier range `1 ≤ l ≤ L`)**: Using the
+/-- **Theorem 3 (Beamforming, full tier range `1 ≤ l ≤ L`)**: Using the
 un-approximated logarithmic link rate
 `R_exact l = tierBandwidth W₁ ψ l * Real.log (M₁^2 * l^(2 * υ) * P_l^0 l)` across all tiers
 `1 ≤ l ≤ L`:
@@ -728,5 +831,108 @@ theorem thm_multiTier_beamforming_throughput_exact {W₁ ψ M₁ υ k c₁ c₂ 
     rw [multiTierThroughput_eq_min_one_ge_two hL1 hL2]
     obtain ⟨hlo, hhi⟩ := multiTierThroughput_BF_ge_two_bounds hc₁ hc hbound hL2
     exact ⟨min_le_min_left (R_tier 1) hlo, min_le_min_left (R_tier 1) hhi⟩
+
+/-- **Theorem 3 (Beamforming, full tier range `1 ≤ l ≤ L(n)`, end-to-end `=Θ[atTop]`)**:
+Combining `beamformingLinkRate_tierPower_isTheta`, `tierEndToEndRate_BF_tier_isTheta`, and
+`thm_multiTier_beamforming_throughput_exact` for tier-dependent `α_tier` and `P₀`, the exact
+multi-tier beamforming throughput over `1 ≤ l ≤ L(n)` is strictly positive for all `n` and
+scales as `Θ(min (R_1) (inf'_{2 ≤ l ≤ L(n)} υ * l^(ψ + 2 * υ / α_l - k) * log l))`. -/
+theorem thm_multiTier_beamforming_throughput_exact_of_isTheta
+    {W₁ ψ M₁ υ k P_min P_max : ℝ} {c_max : ℕ}
+    {P₀ α_tier Z_U : ℕ → ℝ} {Δc : ℕ → ℕ}
+    (hW : 0 < W₁) (hυ : 0 < υ) (hM : 0 < M₁) (hP_min : 0 < P_min)
+    (hP_lo : ∀ l, 1 ≤ l → P_min ≤ P₀ l) (hP_hi : ∀ l, 1 ≤ l → P₀ l ≤ P_max)
+    (hMP_gt : ∀ l : ℕ, 1 ≤ l → 1 < M₁ ^ 2 * (l : ℝ) ^ (2 * υ) * P₀ l)
+    (hΔc : ∀ l, 1 ≤ l → Δc l ≤ c_max)
+    (hZ_pos : ∀ l, 1 ≤ l → 0 < Z_U l)
+    (hZ : Z_U =Θ[atTop] fun l : ℕ ↦ (l : ℝ) ^ (k - 2 * υ / α_tier l))
+    {L : ℕ → ℕ} (hL : ∀ n, 2 ≤ L n) :
+    let R_tier : ℕ → ℝ := fun l ↦
+      tierEndToEndRate
+        (tierBandwidth W₁ ψ l * Real.log (M₁ ^ 2 * (l : ℝ) ^ (2 * υ) * P₀ l))
+        (Δc l) (Z_U l)
+    R_tier 1 = W₁ * Real.log (M₁ ^ 2 * P₀ 1) / ((1 + (Δc 1 : ℝ)) * Z_U 1) ∧
+      0 < R_tier 1 ∧
+      (∀ n, 0 < multiTierThroughput (Nat.le_of_succ_le (hL n)) R_tier) ∧
+      (fun n : ℕ ↦ multiTierThroughput (Nat.le_of_succ_le (hL n)) R_tier) =Θ[atTop]
+        fun n : ℕ ↦ min (R_tier 1)
+          ((Finset.Icc 2 (L n)).inf' (Finset.nonempty_Icc.mpr (hL n))
+            (fun l ↦ υ * (l : ℝ) ^ (ψ + 2 * υ / α_tier l - k) * Real.log (l : ℝ))) := by
+  intro R_tier
+  have hMP₁ : 1 < M₁ ^ 2 * P₀ 1 := by simpa using hMP_gt 1 le_rfl
+  let R_L : ℕ → ℝ := fun l ↦
+    tierBandwidth W₁ ψ l * Real.log (M₁ ^ 2 * (l : ℝ) ^ (2 * υ) * P₀ l)
+  have hR_pos : ∀ l, 2 ≤ l → 0 < R_L l := by
+    intro l hl
+    have hl_pos : (0 : ℝ) < (l : ℝ) := Nat.cast_pos.mpr (by omega)
+    dsimp only [R_L]
+    rw [tierBandwidth_def]
+    exact mul_pos (mul_pos hW (Real.rpow_pos_of_pos hl_pos _))
+      (Real.log_pos (hMP_gt l (by omega)))
+  have hlink : R_L =Θ[atTop] fun l : ℕ ↦ υ * (l : ℝ) ^ ψ * Real.log (l : ℝ) :=
+    beamformingLinkRate_tierPower_isTheta hW hυ hM hP_min hP_lo hP_hi
+  have htier :
+      R_tier =Θ[atTop]
+        fun l : ℕ ↦ υ * (l : ℝ) ^ (ψ + 2 * υ / α_tier l - k) * Real.log (l : ℝ) :=
+    tierEndToEndRate_BF_tier_isTheta (k := k) hW hυ hlink hΔc hZ
+  have hrate_pos : ∀ l, 2 ≤ l → 0 < R_tier l := by
+    intro l hl
+    dsimp only [R_tier]
+    rw [tierEndToEndRate_def]
+    exact div_pos (hR_pos l hl) (mul_pos (by positivity) (hZ_pos l (by omega)))
+  have htarget_pos : ∀ l : ℕ, 2 ≤ l →
+      0 < υ * (l : ℝ) ^ (ψ + 2 * υ / α_tier l - k) * Real.log (l : ℝ) := by
+    intro l hl
+    have hl_gt_one : (1 : ℝ) < (l : ℝ) := Nat.one_lt_cast.mpr (by omega)
+    exact mul_pos (mul_pos hυ (Real.rpow_pos_of_pos (zero_lt_one.trans hl_gt_one) _))
+      (Real.log_pos hl_gt_one)
+  obtain ⟨c₁, c₂, hc₁_pos, hc₁_le_c₂, hbound⟩ :=
+    uniform_bounds_ge_two_of_isTheta hrate_pos htarget_pos htier
+  obtain ⟨hr1_eq, hr1_pos, hpos_all, hsand⟩ :=
+    thm_multiTier_beamforming_throughput_exact hW hυ hMP₁ (hZ_pos 1 le_rfl)
+      hc₁_pos hc₁_le_c₂ hbound
+  refine ⟨hr1_eq, hr1_pos, fun n ↦ hpos_all (Nat.le_of_succ_le (hL n)), ?_⟩
+  let c₁' : ℝ := min c₁ 1
+  let c₂' : ℝ := max c₂ 1
+  have hc₁'_pos : 0 < c₁' := lt_min hc₁_pos zero_lt_one
+  have hc₁'_le_one : c₁' ≤ 1 := min_le_right _ _
+  have hc₁'_le_c₁ : c₁' ≤ c₁ := min_le_left _ _
+  have hone_le_c₂' : 1 ≤ c₂' := le_max_right _ _
+  have hc₂_le_c₂' : c₂ ≤ c₂' := le_max_left _ _
+  refine ⟨IsBigO.of_bound c₂' ?_, IsBigO.of_bound c₁'⁻¹ ?_⟩
+  · refine Eventually.of_forall fun n ↦ ?_
+    have hL1 : 1 ≤ L n := Nat.le_of_succ_le (hL n)
+    let B := (Finset.Icc 2 (L n)).inf' (Finset.nonempty_Icc.mpr (hL n))
+      (fun l ↦ υ * (l : ℝ) ^ (ψ + 2 * υ / α_tier l - k) * Real.log (l : ℝ))
+    have hB_pos : 0 < B := (Finset.lt_inf'_iff _).mpr fun l hl ↦
+      htarget_pos l (Finset.mem_Icc.mp hl).1
+    have hmin_pos : 0 < min (R_tier 1) B := lt_min hr1_pos hB_pos
+    have hA_pos : 0 < multiTierThroughput hL1 R_tier := hpos_all hL1
+    rw [Real.norm_of_nonneg hA_pos.le, Real.norm_of_nonneg hmin_pos.le]
+    have hhi := (hsand hL1 (hL n)).2
+    have hmul : min (R_tier 1) (c₂ * B) ≤ c₂' * min (R_tier 1) B := by
+      rw [mul_min_of_nonneg _ _ (by positivity)]
+      exact le_min (le_trans (min_le_left _ _) (le_mul_of_one_le_left hr1_pos.le hone_le_c₂'))
+        (le_trans (min_le_right _ _) (mul_le_mul_of_nonneg_right hc₂_le_c₂' hB_pos.le))
+    exact le_trans hhi hmul
+  · refine Eventually.of_forall fun n ↦ ?_
+    have hL1 : 1 ≤ L n := Nat.le_of_succ_le (hL n)
+    let B := (Finset.Icc 2 (L n)).inf' (Finset.nonempty_Icc.mpr (hL n))
+      (fun l ↦ υ * (l : ℝ) ^ (ψ + 2 * υ / α_tier l - k) * Real.log (l : ℝ))
+    have hB_pos : 0 < B := (Finset.lt_inf'_iff _).mpr fun l hl ↦
+      htarget_pos l (Finset.mem_Icc.mp hl).1
+    have hmin_pos : 0 < min (R_tier 1) B := lt_min hr1_pos hB_pos
+    have hA_pos : 0 < multiTierThroughput hL1 R_tier := hpos_all hL1
+    rw [Real.norm_of_nonneg hmin_pos.le, Real.norm_of_nonneg hA_pos.le]
+    have hlo := (hsand hL1 (hL n)).1
+    have hmul : c₁' * min (R_tier 1) B ≤ min (R_tier 1) (c₁ * B) := by
+      rw [mul_min_of_nonneg _ _ hc₁'_pos.le]
+      exact min_le_min (mul_le_of_le_one_left hr1_pos.le hc₁'_le_one)
+        (mul_le_mul_of_nonneg_right hc₁'_le_c₁ hB_pos.le)
+    calc
+      min (R_tier 1) B = c₁'⁻¹ * (c₁' * min (R_tier 1) B) := by
+        rw [inv_mul_cancel_left₀ hc₁'_pos.ne']
+      _ ≤ c₁'⁻¹ * multiTierThroughput hL1 R_tier :=
+        mul_le_mul_of_nonneg_left (le_trans hmul hlo) (inv_nonneg.mpr hc₁'_pos.le)
 
 end Papers.arxiv_2310_20227

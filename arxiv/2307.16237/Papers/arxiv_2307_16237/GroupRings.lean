@@ -60,28 +60,37 @@ finite group rings.
 
 Corresponds to Section 4 of `main.tex` (`arXiv:2307.16237v1`,
 `lines 549–628`):
-* Lemma 4.1 (`\label{4-01}`, `lines 559–563`): `Ring.IsCUNCRing.isNilpotent_two`,
+* Lemma 4.1 (`lines 559–563`): `Ring.IsCUNCRing.isNilpotent_two`,
   `Ring.IsCUNCRing.quotient_of_isNil`, `Ring.IsCUNCRing.isNilpotent_two_and_quotient_of_isNil`.
-* Lemma 4.2 (`\label{4-05}`, `lines 575–577`):
+* Lemma 4.2 (`lines 575–577`):
   `MonoidAlgebra.isCUNCRing_and_subsingleton_or_isPGroup_two_of_isCUNCRing`,
   `MonoidAlgebra.isCUNCRing_and_isPGroup_two_of_isCUNCRing`,
   `MonoidAlgebra.isCUNCRing_punit_multiplicative_zmod_three_and_not_isPGroup_two`.
 * Augmentation ideal properties (`lines 592–597`): `MonoidAlgebra.augmentation_surjective`,
   `MonoidAlgebra.ker_augmentation_eq_span_one_sub`.
-* Lemma 4.3 (`\label{4-06}`, `lines 603–605`):
+* Lemma 4.3 (`lines 603–605`):
   `MonoidAlgebra.eq_single_one_augmentation_of_isIdempotentElem`,
   `MonoidAlgebra.isIdempotentCentral_of_isCUNCRing_of_isLocallyFinite_of_isPGroup_two`,
   `MonoidAlgebra.isCUNCRing_of_isCUNCRing_of_isLocallyFinite_of_isPGroup_two`.
-* Theorem 4.4 (`\label{4-8}`, `lines 623–625`):
+* Theorem 4.4 (`lines 623–625`):
   `MonoidAlgebra.isCUNCRing_iff_of_isLocallyFinite`,
   `MonoidAlgebra.isCUNCRing_iff_of_isLocallyFinite_unconditional`.
 
 ## Formalization Notes
 
-None.
+* **Tacit `1 ≠ 0` (`[Nontrivial R]`, `main.tex` lines 174, 575–577, 623–625)**: Over the zero ring
+  `R = {0}` (`Subsingleton R`), `MonoidAlgebra R G` is a zero ring and hence CUNC for every group
+  `G` (witnessed by
+  `MonoidAlgebra.isCUNCRing_punit_multiplicative_zmod_three_and_not_isPGroup_two`).
+  Accordingly, Lemma 4.2 and Theorem 4.4 are formalized both with explicit `[Nontrivial R]`
+  (`MonoidAlgebra.isCUNCRing_and_isPGroup_two_of_isCUNCRing`,
+  `MonoidAlgebra.isCUNCRing_iff_of_isLocallyFinite`) and unconditionally with
+  `Subsingleton R ∨ IsPGroup 2 G`
+  (`MonoidAlgebra.isCUNCRing_and_subsingleton_or_isPGroup_two_of_isCUNCRing`,
+  `MonoidAlgebra.isCUNCRing_iff_of_isLocallyFinite_unconditional`).
 -/
 
-@[expose] public section
+public section
 
 open PaperLib MonoidAlgebra
 open scoped Polynomial
@@ -98,15 +107,15 @@ variable {R : Type*} [Ring R]
 
 /-- In every CUNC-ring `R`, `2` is nilpotent. -/
 theorem IsCUNCRing.isNilpotent_two [Ring.IsCUNCRing R] : IsNilpotent (2 : R) :=
-  @Ring.IsUURing.isNilpotent_two R _ inferInstance
+  @PaperLib.Ring.IsUURing.isNilpotent_two R _ inferInstance
 
 /-- If `R` is a CUNC-ring and `I` is a nil two-sided ideal of `R`, then `R ⧸ I` is a CUNC-ring. -/
 theorem IsCUNCRing.quotient_of_isNil [Ring.IsCUNCRing R] (I : Ideal R) [I.IsTwoSided]
     (hI : ∀ x ∈ I, IsNilpotent x) : Ring.IsCUNCRing (R ⧸ I) := by
   have hab : Ring.IsIdempotentCentral (R ⧸ I) :=
     ((Ring.isIdempotentCentral_iff_quotient_and_existsUnique_lift_of_isNil I hI).mp inferInstance).1
-  have huu : Ring.IsUURing (R ⧸ I) :=
-    (Ring.isUURing_quotient_iff_of_isNil I hI).mpr inferInstance
+  have huu : PaperLib.Ring.IsUURing (R ⧸ I) :=
+    (PaperLib.Ring.isUURing_quotient_iff_of_isNil I hI).mpr inferInstance
   exact Ring.isCUNCRing_of_isIdempotentCentral_of_isUURing
 
 /-- Combined statement of Lemma 4.1: in a CUNC-ring `R`, `2` is nilpotent and `R ⧸ I` is a
@@ -150,7 +159,7 @@ private lemma isPGroup_two_of_isCUNCRing_of_two_eq_zero {S G : Type*} [Ring S] [
     ⟨⟨u, single g⁻¹ (1 : S),
       by simp [u, single_mul_single, ← _root_.MonoidAlgebra.one_def],
       by simp [u, single_mul_single, ← _root_.MonoidAlgebra.one_def]⟩, rfl⟩
-  obtain ⟨k, hk⟩ := @Ring.IsUURing.isNilpotent_sub_one_of_isUnit _ _ hc.toIsUURing u hu
+  obtain ⟨k, hk⟩ := @PaperLib.Ring.IsUURing.isNilpotent_sub_one_of_isUnit _ _ hc.toIsUURing u hu
   have hk_pow : (u - 1) ^ (2 ^ k) = 0 :=
     pow_eq_zero_of_le Nat.lt_two_pow_self.le hk
   rw [sub_one_pow_two_pow_of_two_eq_zero h2A u k, sub_eq_zero] at hk_pow
@@ -477,7 +486,7 @@ theorem eq_single_one_augmentation_of_isIdempotentElem {R G : Type*} [Ring R]
   let J : Ideal R := Ring.jacobson R
   obtain ⟨hJ, _, _⟩ := Ring.isCUNCRing_iff_jacobson_isNil_and_quotient.mp ‹Ring.IsCUNCRing R›
   have h2nil : IsNilpotent (2 : R) := Ring.IsCUNCRing.isNilpotent_two
-  have h2J : (2 : R) ∈ J := @Ring.IsUURing.two_mem_jacobson R _ inferInstance
+  have h2J : (2 : R) ∈ J := @PaperLib.Ring.IsUURing.two_mem_jacobson R _ inferInstance
   have h2_quot : (2 : R ⧸ J) = 0 := by
     rw [← Nat.cast_two, ← map_natCast (Ideal.Quotient.mk J) 2, Ideal.Quotient.eq_zero_iff_mem]
     exact h2J
@@ -515,9 +524,10 @@ theorem eq_single_one_augmentation_of_isIdempotentElem {R G : Type*} [Ring R]
   have hdiff_nil : IsNilpotent (e0bar - ebar) :=
     PaperLib.MonoidAlgebra.isNilpotent_mem_ker_augmentation_of_isLocallyFinite_of_isPGroup
       h2_quot_nil hG hdiff_ker
-  have he0bar_unc : Ring.IsUniquelyNilCleanElement e0bar :=
-    he0bar_idem.isUniquelyNilCleanElement_iff_mem_center.mpr he0bar_cent
-  obtain ⟨u0, _, huniq_bar⟩ := Ring.isUniquelyNilCleanElement_iff.mp he0bar_unc
+  have he0bar_unc : PaperLib.Ring.IsUniquelyNilCleanElement e0bar :=
+    (PaperLib.IsIdempotentElem.isUniquelyNilCleanElement_iff_mem_center he0bar_idem).mpr
+      he0bar_cent
+  obtain ⟨u0, _, huniq_bar⟩ := PaperLib.Ring.isUniquelyNilCleanElement_iff.mp he0bar_unc
   have he0bar_u0 : e0bar = u0 :=
     huniq_bar e0bar ⟨he0bar_idem, by rw [sub_self]; exact IsNilpotent.zero⟩
   have hebar_u0 : ebar = u0 := huniq_bar ebar ⟨hebar_idem, hdiff_nil⟩
@@ -548,9 +558,9 @@ theorem eq_single_one_augmentation_of_isIdempotentElem {R G : Type*} [Ring R]
   have he0_cent : e0 ∈ Subring.center (_root_.MonoidAlgebra R G) :=
     single_one_mem_center_of_mem_center
       (@Ring.IsIdempotentCentral.mem_subring_center R _ inferInstance _ ha_idem)
-  have he0_unc : Ring.IsUniquelyNilCleanElement e0 :=
-    he0_idem.isUniquelyNilCleanElement_iff_mem_center.mpr he0_cent
-  obtain ⟨v0, _, huniq⟩ := Ring.isUniquelyNilCleanElement_iff.mp he0_unc
+  have he0_unc : PaperLib.Ring.IsUniquelyNilCleanElement e0 :=
+    (PaperLib.IsIdempotentElem.isUniquelyNilCleanElement_iff_mem_center he0_idem).mpr he0_cent
+  obtain ⟨v0, _, huniq⟩ := PaperLib.Ring.isUniquelyNilCleanElement_iff.mp he0_unc
   have he0_v0 : e0 = v0 := huniq e0 ⟨he0_idem, by rw [sub_self]; exact IsNilpotent.zero⟩
   have he_v0 : e = v0 := huniq e ⟨he, by simpa only [neg_sub] using hd_nil.neg⟩
   exact he_v0.trans he0_v0.symm
@@ -573,7 +583,7 @@ theorem isCUNCRing_of_isCUNCRing_of_isLocallyFinite_of_isPGroup_two
     (hG : IsPGroup 2 G) : Ring.IsCUNCRing (_root_.MonoidAlgebra R G) := by
   have hab : Ring.IsIdempotentCentral (_root_.MonoidAlgebra R G) :=
     isIdempotentCentral_of_isCUNCRing_of_isLocallyFinite_of_isPGroup_two hG
-  have huu : Ring.IsUURing (_root_.MonoidAlgebra R G) :=
+  have huu : PaperLib.Ring.IsUURing (_root_.MonoidAlgebra R G) :=
     PaperLib.MonoidAlgebra.isUURing_of_isLocallyFinite_of_isPGroup_two hG
   exact Ring.isCUNCRing_of_isIdempotentCentral_of_isUURing
 

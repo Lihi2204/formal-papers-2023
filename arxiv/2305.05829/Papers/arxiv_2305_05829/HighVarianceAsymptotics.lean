@@ -999,4 +999,7 @@ theorem hvScaleWitness_satisfies_prop_tightUB :
 
 end AsymptoticTightness
 
+attribute [nolint defsWithUnderscore]
+  openProb hvOpenLoopPolicy hvScaleWitness
+
 end Papers.arxiv_2305_05829

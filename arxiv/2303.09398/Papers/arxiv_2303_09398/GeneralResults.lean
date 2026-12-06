@@ -50,19 +50,19 @@ solutions of Quantum Yang-Baxter Equations* (`arXiv:2303.09398v1`), scoped insid
 
 ## Source correspondence
 
--  (`sec_gen_results.tex`,
+- Existence of cycle matrices with prescribed diagonal (`sec_gen_results.tex`,
   lines 25--39): `CycleMatrix.exists_diagPerm_eq` (in `Basic.lean`), `instNonemptyCycleMatrix`,
   `cycleMatrix_nonempty`.
--  (`sec_gen_results.tex`, lines 40--51):
+- Off-diagonal asymmetry and non-symmetry (`sec_gen_results.tex`, lines 40--51):
   `CycleMatrix.entry_ne_of_ne`, `CycleMatrix.intMatrix_entry_ne_of_ne`,
   `CycleMatrix.not_isSymm_toMatrix`, `CycleMatrix.not_isSymm_intMatrix`,
   `CycleMatrix.isSymm_toMatrix_of_le_one`, `CycleMatrix.isSymm_intMatrix_of_le_one`,
   `CycleMatrix.isSymm_toMatrix_iff`, `CycleMatrix.isSymm_intMatrix_iff`.
--  (`sec_gen_results.tex`,
+- Intransitive polynomial determinant vanishing (`sec_gen_results.tex`,
   lines 52--57): `det_mvPolynomial_eq_zero_of_not_isPretransitive`,
   `exists_intransitive_subgroup_det_zero`,
   `CycleMatrix.det_mvPolynomial_eq_zero_of_not_isIndecomposable`.
--  (`sec_gen_results.tex`,
+- Determinant criterion for indecomposability and $8 \times 8$ benchmarks (`sec_gen_results.tex`,
   lines 58--89): `CycleMatrix.det_intMatrix_eq_zero_of_not_isIndecomposable`,
   `CycleMatrix.det_intMatrix_eq_zero_of_isDecomposable`,
   `CycleMatrix.isIndecomposable_of_det_ne_zero`,
@@ -74,7 +74,11 @@ solutions of Quantum Yang-Baxter Equations* (`arXiv:2303.09398v1`), scoped insid
 
 ## Formalization Notes
 
-None.
+- Sharp size guards are explicit: non-symmetry (`CycleMatrix.not_isSymm_toMatrix`,
+  `CycleMatrix.not_isSymm_intMatrix`) holds iff $2 \le n$ (`CycleMatrix.isSymm_toMatrix_iff`), and
+  the nonzero-determinant indecomposability criterion
+  (`CycleMatrix.isIndecomposable_of_det_ne_zero`) requires $0 < n$ (since the empty $0 \times 0$
+  matrix has $\det = 1 \neq 0$ while indecomposability requires nonemptiness).
 -/
 
 public section
@@ -144,13 +148,19 @@ theorem not_isSymm_intMatrix {n : ℕ} (hn : 2 ≤ n) (M : CycleMatrix n) :
 `M : CycleMatrix n` has symmetric `M.toMatrix`. -/
 theorem isSymm_toMatrix_of_le_one {n : ℕ} (hn : n ≤ 1) (M : CycleMatrix n) :
     M.toMatrix.IsSymm :=
-  Matrix.ext fun i j ↦ by rw [show i = j from Fin.ext (by omega)]; rfl
+  Matrix.ext fun i j ↦ by
+    calc
+      M.toMatrix.transpose i j = M.toMatrix j i := rfl
+      _ = M.toMatrix i j := by rw [show i = j from Fin.ext (by omega)]
 
 /-- Sharpness of $2 \le n$ in `CycleMatrix.not_isSymm_intMatrix`: for $n \le 1$, every cycle matrix
 `M : CycleMatrix n` has symmetric `M.intMatrix`. -/
 theorem isSymm_intMatrix_of_le_one {n : ℕ} (hn : n ≤ 1) (M : CycleMatrix n) :
     M.intMatrix.IsSymm :=
-  Matrix.ext fun i j ↦ by rw [show i = j from Fin.ext (by omega)]; rfl
+  Matrix.ext fun i j ↦ by
+    calc
+      M.intMatrix.transpose i j = M.intMatrix j i := rfl
+      _ = M.intMatrix i j := by rw [show i = j from Fin.ext (by omega)]
 
 /-- Exact characterization of symmetry for `M.toMatrix`: a cycle matrix `M : CycleMatrix n` has
 symmetric underlying matrix if and only if $n \le 1$. -/
@@ -382,7 +392,8 @@ private lemma isCycleMatrix_eight_of_checks (A : Matrix (Fin 8) (Fin 8) (Fin 8))
 /-- Concrete $8 \times 8$ indecomposable cycle matrix whose $1$-indexed integer matrix is singular
 ($\det = 0$), demonstrating that the converse of `CycleMatrix.isIndecomposable_of_det_ne_zero` does
 not hold. -/
-@[expose] def exampleEightDetZero : CycleMatrix 8 where
+@[expose, nolint defsWithUnderscore]
+def exampleEightDetZero : CycleMatrix 8 where
   toMatrix := Matrix.of
     ![![3, 6, 1, 0, 5, 4, 7, 2], ![7, 0, 3, 2, 1, 6, 5, 4],
       ![3, 2, 1, 4, 5, 0, 7, 6], ![1, 0, 5, 2, 7, 6, 3, 4],
@@ -456,7 +467,8 @@ theorem exists_isIndecomposable_and_det_eq_zero :
 
 /-- Concrete $8 \times 8$ cycle matrix whose $1$-indexed integer matrix has determinant $-147456$,
 illustrating `CycleMatrix.isIndecomposable_of_det_ne_zero`. -/
-@[expose] def exampleEightDetNonzero : CycleMatrix 8 where
+@[expose, nolint defsWithUnderscore]
+def exampleEightDetNonzero : CycleMatrix 8 where
   toMatrix := Matrix.of
     ![![3, 7, 6, 0, 4, 5, 2, 1], ![6, 0, 3, 7, 2, 1, 4, 5],
       ![4, 2, 1, 5, 0, 3, 6, 7], ![1, 5, 4, 2, 6, 7, 0, 3],

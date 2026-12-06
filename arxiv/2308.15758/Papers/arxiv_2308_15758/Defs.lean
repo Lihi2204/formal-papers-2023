@@ -71,11 +71,13 @@ variable {α : Type*}
 
 /-- The discrete derivative `ρ_a(A) = f(A · a) - f(A)` of a string function `f` at string `A`
 and action `a` (Remark 1, `main.tex:131-134`). -/
+@[nolint defsWithUnderscore]
 def discreteDeriv (f : List α → ℝ) (A : List α) (a : α) : ℝ :=
   f (A ++ [a]) - f A
 
 /-- Action `a` is feasible at string `A` in domain `X` if `A · a ∈ X`
 (Remark 1, `main.tex:131-134`). -/
+@[nolint defsWithUnderscore]
 def IsFeasible (X : Set (List α)) (A : List α) (a : α) : Prop :=
   A ++ [a] ∈ X
 
@@ -149,6 +151,7 @@ theorem eval_eq_sum_discreteDeriv_of_length {f : List α → ℝ} (hf0 : f [] = 
 
 /-- Forward monotonicity of `f` on a string domain `X`: `A ≼ B → f(A) ≤ f(B)`
 (`main.tex:126`, Assumption 1, `main.tex:255-256`). -/
+@[nolint defsWithUnderscore]
 def IsForwardMonotoneOn (f : List α → ℝ) (X : Set (List α)) : Prop :=
   ∀ ⦃A B : List α⦄, A ∈ X → B ∈ X → A <+: B → f A ≤ f B
 
@@ -159,6 +162,7 @@ theorem isForwardMonotoneOn_iff (f : List α → ℝ) (X : Set (List α)) :
 
 /-- Diminishing returns of `f` on a string domain `X`: for `A ≼ B` in `X` and any action `a`
 feasible at both `A` and `B`, `ρ_a(B) ≤ ρ_a(A)` (`main.tex:127`). -/
+@[nolint defsWithUnderscore]
 def HasDiminishingReturnsOn (f : List α → ℝ) (X : Set (List α)) : Prop :=
   ∀ ⦃A B : List α⦄, A ∈ X → B ∈ X → A <+: B →
     ∀ a : α, IsFeasible X A a → IsFeasible X B a →
@@ -294,6 +298,7 @@ theorem IsFiniteRankStringMatroid.length_eq_of_maximal {X : Set (List α)} {K : 
 
 /-- The uniform string matroid `𝒜*_K = {A ∈ 𝒜* : |A| ≤ K}` of rank `K`
 (`main.tex:115`, Remark 4, `main.tex:197-198`). -/
+@[nolint defsWithUnderscore]
 def uniformStringMatroid (α : Type*) (K : ℕ) : Set (List α) :=
   {A : List α | A.length ≤ K}
 

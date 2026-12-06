@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted from: Clinton T. Conley, Jan Grebík, and Oleg Pikhurko,
-   "Local version of Vizing's theorem for multi-graphs", arXiv:2306.04173v1,
+   "Local version of Vizing's theorem for multi-graphs", arXiv:2306.04173v2,
    https://arxiv.org/abs/2306.04173 (J. Graph Theory, https://doi.org/10.1002/jgt.23155).
    Copyright (c) 2023-2024 Clinton T. Conley, Jan Grebík, and Oleg Pikhurko,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/,
@@ -19,7 +19,7 @@ public import Mathlib.Topology.Algebra.InfiniteSum.Defs
 
 Shared definitions and definitional characterizations for Sections 1–2 of Clinton T. Conley,
 Jan Grebík, and Oleg Pikhurko, *"Local version of Vizing's theorem for multi-graphs"*
-(`arXiv:2306.04173v1`), strictly isolated in `namespace Papers.arxiv_2306_04173` on
+(`arXiv:2306.04173v2`), strictly isolated in `namespace Papers.arxiv_2306_04173` on
 Mathlib's multigraph carrier `Graph α β` and `TauCeti`'s `Graph.EdgeColoring`.
 
 ## Main declarations
@@ -42,15 +42,15 @@ Mathlib's multigraph carrier `Graph α β` and `TauCeti`'s `Graph.EdgeColoring`.
 
 ## Source correspondence
 
-- Sec. 1, lines 186–190 (`eq:main`): `IsLocalEdgeColoring`.
-- Sec. 2, lines 217–244 (`eq:Locality`): `maxMultiplicityAt`, `IsProperPartialColoring`,
+- Sec. 1, lines 105–108 (`eq:main`): `IsLocalEdgeColoring`.
+- Sec. 2, lines 136–157 (`eq:Locality`): `maxMultiplicityAt`, `IsProperPartialColoring`,
   `IsColorMissing`, `IsLocalPartialColoring`, `IsProperLocalKColoring`, `IsPhiChain`,
   `stepShift`, `chainShift`, `IsSafeTwoChain`, `IsSafeChain`, `kempeSimpleGraph`.
-- Sec. 2, lines 256–270 & Sec. 3, line 298: `missingColors`, `safeColors`, `potential`,
+- Sec. 2, lines 168–180 & Sec. 3, line 220: `missingColors`, `safeColors`, `potential`,
   `coloredDegree`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2306_04173
 
@@ -63,6 +63,7 @@ variable {α β : Type*} {G : Graph α β}
 
 /-- Maximum edge multiplicity $\pi(x) := \sup_{y \in V(G) \setminus \{x\}} \pi(x, y)$ at `x`
 (`0` if `V(G) \setminus \{x\}` is empty or multiplicities at `x` are unbounded above). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def maxMultiplicityAt (G : Graph α β) (x : α) : ℕ :=
   sSup ((G.edgeMultiplicity x) '' (V(G) \ {x}))
 
@@ -71,6 +72,7 @@ theorem maxMultiplicityAt_def (G : Graph α β) (x : α) :
 
 /-- A proper edge colouring `ϕ : G.EdgeColoring ℕ+` is **local** if for every `G.IsLink e.1 x y`,
 `(ϕ e : ℕ) ≤ max (G.degree x + maxMultiplicityAt G x) (G.degree y + maxMultiplicityAt G y)`. -/
+@[expose, nolint defsWithUnderscore]
 def IsLocalEdgeColoring (G : Graph α β) (ϕ : G.EdgeColoring ℕ+) : Prop :=
   ∀ ⦃e : E(G)⦄ ⦃x y : α⦄, G.IsLink e.1 x y →
     (ϕ e : ℕ) ≤ max (G.degree x + maxMultiplicityAt G x) (G.degree y + maxMultiplicityAt G y)
@@ -86,6 +88,7 @@ theorem isLocalEdgeColoring_iff {G : Graph α β} {ϕ : G.EdgeColoring ℕ+} :
 
 /-- A partial edge colouring `ϕ : E(G) → Option ℕ+` is **proper** if no two distinct incident
 edges receive the same colour. -/
+@[expose, nolint defsWithUnderscore]
 def IsProperPartialColoring (G : Graph α β) (ϕ : E(G) → Option ℕ+) : Prop :=
   ∀ ⦃e₁ e₂ : E(G)⦄ ⦃x : α⦄ ⦃c : ℕ+⦄,
     G.Inc e₁.1 x → G.Inc e₂.1 x → ϕ e₁ = some c → ϕ e₂ = some c → e₁ = e₂
@@ -101,6 +104,7 @@ theorem isProperPartialColoring_iff {G : Graph α β} {ϕ : E(G) → Option ℕ+
 
 /-- A colour `c : ℕ+` is **missing** at `x` under `ϕ` if no edge incident to `x` has colour `c`.
 -/
+@[expose, nolint defsWithUnderscore]
 def IsColorMissing (G : Graph α β) (ϕ : E(G) → Option ℕ+) (x : α) (c : ℕ+) : Prop :=
   ∀ ⦃e : E(G)⦄, G.Inc e.1 x → ϕ e ≠ some c
 
@@ -113,6 +117,7 @@ theorem isColorMissing_iff {G : Graph α β} {ϕ : E(G) → Option ℕ+} {x : α
 
 /-- A partial colouring `ϕ : E(G) → Option ℕ+` is **local** if every coloured edge `ϕ e = some c`
 has an incident vertex `x` with `(c : ℕ) ≤ G.degree x + maxMultiplicityAt G x`. -/
+@[expose, nolint defsWithUnderscore]
 def IsLocalPartialColoring (G : Graph α β) (ϕ : E(G) → Option ℕ+) : Prop :=
   ∀ ⦃e : E(G)⦄ ⦃c : ℕ+⦄, ϕ e = some c →
     ∃ x : α, G.Inc e.1 x ∧ (c : ℕ) ≤ G.degree x + maxMultiplicityAt G x
@@ -128,6 +133,7 @@ theorem isLocalPartialColoring_iff {G : Graph α β} {ϕ : E(G) → Option ℕ+}
 
 /-- A `[k]`-valued **proper local partial edge colouring**: proper, local, and every assigned
 colour `c` satisfies `(c : ℕ) ≤ k`. -/
+@[expose, nolint defsWithUnderscore]
 def IsProperLocalKColoring (G : Graph α β) (k : ℕ) (ϕ : E(G) → Option ℕ+) : Prop :=
   IsProperPartialColoring G ϕ ∧ IsLocalPartialColoring G ϕ ∧
     ∀ ⦃e : E(G)⦄ ⦃c : ℕ+⦄, ϕ e = some c → (c : ℕ) ≤ k
@@ -142,6 +148,7 @@ theorem isProperLocalKColoring_iff {G : Graph α β} {k : ℕ} {ϕ : E(G) → Op
       ∀ ⦃e : E(G)⦄ ⦃c : ℕ+⦄, ϕ e = some c → (c : ℕ) ≤ k := Iff.rfl
 
 /-- Coloured vertex degree $d_\phi(z) := |\{e \in \mathrm{dom}(\phi) : e \ni z\}|$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def coloredDegree (G : Graph α β) (ϕ : E(G) → Option ℕ+) (z : α) : ℕ :=
   {e : E(G) | (ϕ e).isSome ∧ G.Inc e.1 z}.ncard
 
@@ -150,6 +157,7 @@ theorem coloredDegree_def (G : Graph α β) (ϕ : E(G) → Option ℕ+) (z : α)
 
 /-- The finite set $\overline{\phi}(x) := [1, k] \setminus \{\phi(e) : e \ni x\}$ of missing
 colours in `Finset.Icc 1 k` at vertex `x`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def missingColors (G : Graph α β) (k : ℕ) (ϕ : E(G) → Option ℕ+) (x : α) :
     Finset ℕ := by
   classical
@@ -166,6 +174,7 @@ theorem mem_missingColors_iff {G : Graph α β} {k : ℕ} {ϕ : E(G) → Option 
 
 /-- The finite set $\widetilde{\phi}(x) := \overline{\phi}(x) \cap [1, d(x) + \pi(x)]$ of safe
 colours at `x` under `ϕ`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def safeColors (G : Graph α β) (k : ℕ) (ϕ : E(G) → Option ℕ+) (x : α) : Finset ℕ :=
   missingColors G k ϕ x ∩ Finset.Icc 1 (G.degree x + maxMultiplicityAt G x)
 
@@ -182,6 +191,7 @@ theorem mem_safeColors_iff {G : Graph α β} {k : ℕ} {ϕ : E(G) → Option ℕ
   tauto
 
 /-- Potential function $\Phi(\phi) := \sum_{x \in V(G)} |\widetilde{\phi}(x)|$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def potential (G : Graph α β) (k : ℕ) (ϕ : E(G) → Option ℕ+) : ℕ :=
   ∑' x : V(G), (safeColors G k ϕ x.1).card
 
@@ -191,6 +201,7 @@ theorem potential_def (G : Graph α β) (k : ℕ) (ϕ : E(G) → Option ℕ+) :
 /-- A **$\phi$-chain** in `G` is a nonempty list `C : List E(G)` of distinct edges with `C[0]`
 uncoloured, `C[i]` coloured for `0 < i < C.length`, and consecutive edges sharing a unique vertex.
 -/
+@[expose, nolint defsWithUnderscore]
 def IsPhiChain (G : Graph α β) (ϕ : E(G) → Option ℕ+) (C : List E(G)) : Prop :=
   C ≠ [] ∧ C.Nodup ∧ (∀ hne : C ≠ [], ϕ (C[0]'(List.length_pos_of_ne_nil hne)) = none) ∧
     (∀ (i : ℕ) (hi : i < C.length), 0 < i → (ϕ (C[i]'hi)).isSome) ∧
@@ -213,6 +224,7 @@ theorem isPhiChain_iff {G : Graph α β} {ϕ : E(G) → Option ℕ+} {C : List E
         ∃! x : α, G.Inc (C[i]'(Nat.lt_of_succ_lt hi)).1 x ∧ G.Inc (C[i + 1]'hi).1 x := Iff.rfl
 
 /-- One-step shift `stepShift ϕ e₁ e₂` moving the colour of `e₂` to `e₁` and uncolouring `e₂`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def stepShift (ϕ : E(G) → Option ℕ+) (e₁ e₂ : E(G)) : E(G) → Option ℕ+ := by
   classical
   exact fun f ↦ if f = e₂ then none else if f = e₁ then ϕ e₂ else ϕ f
@@ -240,6 +252,7 @@ theorem stepShift_apply_of_ne (ϕ : E(G) → Option ℕ+) {e₁ e₂ f : E(G)}
 
 /-- Shift of `ϕ` along `C : List E(G)`, moving colours one step towards the head and uncolouring
 the last edge. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def chainShift (ϕ : E(G) → Option ℕ+) : List E(G) → (E(G) → Option ℕ+)
   | [] => ϕ
   | [e] => by classical exact fun f ↦ if f = e then none else ϕ f
@@ -267,6 +280,7 @@ theorem chainShift_cons_cons (ϕ : E(G) → Option ℕ+) (e₁ e₂ : E(G)) (res
 /-- A 2-edge $\phi$-chain `[e, e']` is **$\phi$-safe** if `e = xy`, `e' = xz`, `y ≠ z`,
 `ϕ e = none`, `ϕ e' = some c`, `(c : ℕ) ≤ G.degree y + maxMultiplicityAt G y`, and `c` is missing
 at `y` under `ϕ`. -/
+@[expose, nolint defsWithUnderscore]
 def IsSafeTwoChain (G : Graph α β) (ϕ : E(G) → Option ℕ+) (e e' : E(G)) : Prop :=
   ∃ (x y z : α) (c : ℕ+), G.IsLink e.1 x y ∧ G.IsLink e'.1 x z ∧ y ≠ z ∧
     ϕ e = none ∧ ϕ e' = some c ∧ (c : ℕ) ≤ G.degree y + maxMultiplicityAt G y ∧
@@ -285,6 +299,7 @@ theorem isSafeTwoChain_iff {G : Graph α β} {ϕ : E(G) → Option ℕ+} {e e' :
 
 /-- A $\phi$-chain `C` is **$\phi$-safe** if every 1-edge step `(C[i], C[i + 1])` is safe with
 respect to `chainShift ϕ (C.take (i + 1))`. -/
+@[expose, nolint defsWithUnderscore]
 def IsSafeChain (G : Graph α β) (ϕ : E(G) → Option ℕ+) (C : List E(G)) : Prop :=
   IsPhiChain G ϕ C ∧ ∀ (i : ℕ) (hi : i + 1 < C.length),
     IsSafeTwoChain G (chainShift ϕ (C.take (i + 1)))
@@ -302,6 +317,7 @@ theorem isSafeChain_iff {G : Graph α β} {ϕ : E(G) → Option ℕ+} {C : List 
         (C[i]'(Nat.lt_of_succ_lt hi)) (C[i + 1]'hi) := Iff.rfl
 
 /-- The `{α₀, β₀}`-Kempe simple graph on `α` induced by `ϕ`. -/
+@[expose, nolint defsWithUnderscore]
 def kempeSimpleGraph (G : Graph α β) (ϕ : E(G) → Option ℕ+) (α₀ β₀ : ℕ+) : SimpleGraph α where
   Adj u v := u ≠ v ∧ ∃ e : E(G), G.IsLink e.1 u v ∧ (ϕ e = some α₀ ∨ ϕ e = some β₀)
   symm := ⟨fun _ _ ⟨hne, e, he, hcol⟩ ↦ ⟨hne.symm, e, he.symm, hcol⟩⟩

@@ -33,7 +33,7 @@ three-replica four-merger concrete example, and asynchronous / offline synchroni
 
 ## Source correspondence
 
-* `\label{subsec:operational}` (Section 3.5, lines 1069–1122):
+* Section 3.5 (lines 1069–1122):
   `isCanonicalSet_inter_merger`, `isCanonicalSet_sdiff_merger`,
   `isCanonicalSet_image_inv_sdiff_merger`, `isCanonicalSet_merger_sdiff`,
   `execSet_eq_bind_inter_sdiff`, `execSet_rollback_eq_inter`, `execSet_rollback_forward`,
@@ -41,7 +41,7 @@ three-replica four-merger concrete example, and asynchronous / offline synchroni
 * Section 3.2 & Section 3.5 (lines 1013–1042, 1097–1110): `ex3A`, `ex3M₁`, `ex3M₂`, `ex3M₃`,
   `ex3M₄`, `ex3InitFs`, `areJointlyRefluent_ex3A`, `isMerger_ex3A_iff`,
   `ex3M_pairwise_distinct`, `execSet_ex3M₃_traces`.
-* `\label{subsec:async-sync}` (Section 3.7, lines 1185–1229): `pairFamily`,
+* Section 3.7 (lines 1185–1229): `pairFamily`,
   `areJointlyRefluent_pairFamily`, `exists_isMerger_superset_pairFamily`,
   `isInitialSegment_of_isMerger_pair`, `asyncSync_commutes`.
 

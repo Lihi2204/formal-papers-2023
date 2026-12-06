@@ -10,11 +10,12 @@ module
 -/
 
 public import Mathlib.Data.Matrix.ColumnRowPartitioned
+public import Papers.arxiv_2310_19920.ConsistencyDefs
 public import Papers.arxiv_2310_19920.Defs
-public import Papers.arxiv_2310_19920.RLTLiftProject
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2310_19920.RLTLiftProject
 
 /-!
 # Consistency Cut CGLPs, Clausal Separation, and Inequality Reformulation
@@ -53,14 +54,14 @@ on Computing, 2023).
 - `CGLP.tex` lines 667--678:
   `notMem_clausalValidCut_of_mem_partialAssignSlice`, `mem_clausalValidCut_of_isBinaryVec_of_ne`,
   `remark_consistency_clausal`, `remark_pruning_global_validity`.
-- `CGLP.tex` lines 683--745 and 932 (`\label{prop:new_CGLP}` and conic CGLP bridge):
+- `CGLP.tex` lines 683--745 and 932 (Proposition 7 and conic CGLP bridge):
   `rltBarLinearSet`, `rltBarLinearSet_eq_rltLinearSet`, `prop_new_cglp`,
   `ineqConsistencyConstraintFamily`, `ineqConsistencyCglp_iff_cglpProperCone`.
 
 ## Formalization Notes
 
-None. Note that in `\label{prop:CGLP}` (`CGLP.tex` lines 651--652), the dual equality constraints
-act via the transposes `A_Jᵀ x = 0` and `Bᵀ x = 0` (matching `\label{prop:new_CGLP}`, `CGLP.tex`
+None. Note that in Proposition 6 (`CGLP.tex` lines 651--652), the dual equality constraints
+act via the transposes `A_Jᵀ x = 0` and `Bᵀ x = 0` (matching Proposition 7, `CGLP.tex`
 lines 692--693), as formalized in `ConsistencyDefs.consistencyCglpCone`.
 -/
 

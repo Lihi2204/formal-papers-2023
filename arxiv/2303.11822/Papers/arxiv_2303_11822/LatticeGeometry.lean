@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matilde Lalin, Anwesh Ray, "On the
-   distribution of eigenvalues in families of Cayley graphs", arXiv:2303.11822,
+   distribution of eigenvalues in families of Cayley graphs", arXiv:2303.11822v2,
    https://arxiv.org/abs/2303.11822, DOI: https://doi.org/10.1007/s40879-024-00763-z. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -54,7 +54,7 @@ Corresponds to `main.tex` Section 4:
 None for the definitions here (Section 4 counting discrepancies are treated in `SliceCounting`).
 -/
 
-@[expose] public section
+public section
 
 open Finset Function
 open scoped BigOperators
@@ -66,7 +66,7 @@ namespace Papers.arxiv_2303_11822
 section LatticeSets
 
 /-- Integral lattice tuples `b : Fin k → ℕ` in the half-open range `2 * b i < n`. -/
-def latticeNatTuples (n k : ℕ) : Finset (Fin k → ℕ) :=
+@[expose, nolint defsWithUnderscore] def latticeNatTuples (n k : ℕ) : Finset (Fin k → ℕ) :=
   Fintype.piFinset fun _ : Fin k ↦ (Finset.range n).filter fun b ↦ 2 * b < n
 
 /-- Definitional unfolding of `latticeNatTuples`. -/
@@ -111,6 +111,7 @@ theorem card_latticeNatTuples_le (n k : ℕ) : (latticeNatTuples n k).card ≤ n
     _ = n ^ k := by simp [Fintype.card_piFinset]
 
 /-- Coordinatewise scaling `b ↦ (b i / n : ℝ)` embedding `ℕ^k` into `ℝ^k`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def latticeScale (n k : ℕ) (b : Fin k → ℕ) : Fin k → ℝ :=
   fun i ↦ (b i : ℝ) / (n : ℝ)
 
@@ -130,7 +131,7 @@ theorem latticeScale_injective {n : ℕ} (hn : 1 ≤ n) (k : ℕ) :
   exact Nat.cast_injective hcast
 
 /-- The lattice intersection `Ω_n = B_k ∩ L_n` inside `Fin k → ℝ`. -/
-noncomputable def omegaSet (n k : ℕ) : Finset (Fin k → ℝ) :=
+@[expose, nolint defsWithUnderscore] noncomputable def omegaSet (n k : ℕ) : Finset (Fin k → ℝ) :=
   (latticeNatTuples n k).image (latticeScale n k)
 
 /-- Definitional unfolding of `omegaSet`. -/
@@ -214,6 +215,7 @@ theorem card_omegaSet_le (n k : ℕ) : (omegaSet n k).card ≤ n ^ k :=
   (Finset.card_image_le).trans (card_latticeNatTuples_le n k)
 
 /-- The cosine-sum lattice subset `Ω_n(I) = B_k(I) ∩ L_n`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def omegaSetInterval (n k : ℕ) (I : Set ℝ) : Finset (Fin k → ℝ) :=
   let _ := Classical.decPred (· ∈ I)
   (omegaSet n k).filter fun x ↦ (∑ i : Fin k, Real.cos (2 * Real.pi * x i)) ∈ I
@@ -243,6 +245,7 @@ theorem coe_omegaSetInterval_eq (n k : ℕ) (I : Set ℝ) :
     fun ⟨⟨_, hsum⟩, hx⟩ ↦ ⟨hx, hsum⟩⟩
 
 /-- Distinct-coordinate lattice subset `Ω_n' = B_k ∩ L_n'`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def omegaDistinctSet (n k : ℕ) : Finset (Fin k → ℝ) :=
   let _ := Classical.decPred (Function.Injective : (Fin k → ℝ) → Prop)
   (omegaSet n k).filter Function.Injective
@@ -261,6 +264,7 @@ theorem mem_omegaDistinctSet_iff (n k : ℕ) (x : Fin k → ℝ) :
   simp [omegaDistinctSet_def]
 
 /-- Distinct-coordinate cosine-sum subset `Ω_n'(I) = B_k(I) ∩ L_n'`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def omegaDistinctIntervalSet (n k : ℕ) (I : Set ℝ) : Finset (Fin k → ℝ) :=
   let _ := Classical.decPred (· ∈ I)
   (omegaDistinctSet n k).filter fun x ↦ (∑ i : Fin k, Real.cos (2 * Real.pi * x i)) ∈ I
@@ -280,6 +284,7 @@ theorem mem_omegaDistinctIntervalSet_iff (n k : ℕ) (I : Set ℝ) (x : Fin k �
   simp [omegaDistinctIntervalSet_def]
 
 /-- Positive distinct-coordinate lattice subset `Ω_n'^+ = {x ∈ Ω_n' | ∀ i, 0 < x i}`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def omegaPosDistinctSet (n k : ℕ) : Finset (Fin k → ℝ) :=
   let _ := Classical.decPred (fun x : Fin k → ℝ ↦ ∀ i, 0 < x i)
   (omegaDistinctSet n k).filter fun x ↦ ∀ i : Fin k, 0 < x i
@@ -298,6 +303,7 @@ theorem mem_omegaPosDistinctSet_iff (n k : ℕ) (x : Fin k → ℝ) :
   simp [omegaPosDistinctSet_def]
 
 /-- Positive distinct-coordinate cosine-sum subset `Ω_n'^+(I)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def omegaPosDistinctIntervalSet (n k : ℕ) (I : Set ℝ) : Finset (Fin k → ℝ) :=
   let _ := Classical.decPred (· ∈ I)
   (omegaPosDistinctSet n k).filter fun x ↦ (∑ i : Fin k, Real.cos (2 * Real.pi * x i)) ∈ I
@@ -539,7 +545,7 @@ theorem odd_div_gcd {n : ℕ} (hodd : Odd n) (m : ℕ) : Odd (n / Nat.gcd m n) :
   hodd.of_dvd_nat (Nat.div_dvd_of_dvd (Nat.gcd_dvd_right m n))
 
 /-- Symmetric distance to the nearest integer `κ(x) = min({x}, 1 - {x}) ∈ [0, 1 / 2]`. -/
-noncomputable def kappa (x : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def kappa (x : ℝ) : ℝ :=
   if Int.fract x ≤ 1 / 2 then Int.fract x else 1 - Int.fract x
 
 /-- Definitional unfolding of `kappa`. -/
@@ -581,7 +587,7 @@ theorem cos_two_pi_kappa (x : ℝ) :
       Real.cos_two_pi_sub, hfract_cos]
 
 /-- Discrete integer representative `min (a % n) (n - a % n)` of `a : ℕ` modulo `n`. -/
-def kappaInt (n a : ℕ) : ℕ :=
+@[expose, nolint defsWithUnderscore] def kappaInt (n a : ℕ) : ℕ :=
   min (a % n) (n - a % n)
 
 /-- Definitional unfolding of `kappaInt`. -/
@@ -709,6 +715,7 @@ theorem kappa_div_eq_zero_iff {n : ℕ} (hn : 1 ≤ n) (a : ℕ) :
   omega
 
 /-- The geometric point `P(a, σ, m, n)_i = κ(m * a_{σ(i)} / n)` in `ℝ^k`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def geomPoint (n k m : ℕ) (a : Fin k → ℕ) (σ : Equiv.Perm (Fin k)) : Fin k → ℝ :=
   fun i ↦ kappa ((m : ℝ) * (a (σ i) : ℝ) / (n : ℝ))
 
@@ -751,7 +758,7 @@ theorem geomPoint_mem_omegaSet {n k m : ℕ} (hodd : Odd n) (a : Fin k → ℕ)
 
 /-- The good slice `S'(n, k, m)`: tuples in `A_k(n)` with `m ≠ 0` and pairwise incongruent
 coordinates `±a_i mod n₁` (`n₁ = n / gcd m n`). -/
-def sliceGood (n k m : ℕ) : Finset (Fin k → ℕ) :=
+@[expose, nolint defsWithUnderscore] def sliceGood (n k m : ℕ) : Finset (Fin k → ℕ) :=
   if m = 0 then ∅
   else (orderedTuples n k).filter fun a ↦
     let n₁ := n / Nat.gcd m n
@@ -826,7 +833,7 @@ theorem sliceGood_eq_orderedTuples_of_coprime {n₁ k m₁ : ℕ} (hodd : Odd n�
     exact ⟨h1, h2⟩
 
 /-- The bad slice `S''(n, k, m) = A_k(n) \ S'(n, k, m)`. -/
-def sliceBad (n k m : ℕ) : Finset (Fin k → ℕ) :=
+@[expose, nolint defsWithUnderscore] def sliceBad (n k m : ℕ) : Finset (Fin k → ℕ) :=
   orderedTuples n k \ sliceGood n k m
 
 /-- Definitional unfolding of `sliceBad`. -/
@@ -854,6 +861,7 @@ theorem card_sliceGood_add_card_sliceBad (n k m : ℕ) :
     Nat.sub_add_cancel (Finset.card_le_card hsub), sliceSet_def]
 
 /-- The good slice restricted to `I`: `S_I'(n, k, m)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def sliceGoodInterval (n k m : ℕ) (I : Set ℝ) : Finset (Fin k → ℕ) :=
   let _ := Classical.decPred (· ∈ I)
   (sliceGood n k m).filter fun a ↦ tauSum n k m a ∈ I
@@ -872,6 +880,7 @@ theorem mem_sliceGoodInterval_iff (n k m : ℕ) (I : Set ℝ) (a : Fin k → ℕ
   simp [sliceGoodInterval_def]
 
 /-- The bad slice restricted to `I`: `S_I''(n, k, m)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def sliceBadInterval (n k m : ℕ) (I : Set ℝ) : Finset (Fin k → ℕ) :=
   let _ := Classical.decPred (· ∈ I)
   (sliceBad n k m).filter fun a ↦ tauSum n k m a ∈ I
@@ -907,7 +916,7 @@ theorem card_sliceGoodInterval_add_card_sliceBadInterval (n k m : ℕ) (I : Set 
     Nat.sub_add_cancel (Finset.card_le_card hsub)]
 
 /-- Disjoint union `S'(n, k)` of all good slices over `0 ≤ m < n`. -/
-def allSlicesGood (n k : ℕ) : Finset ((Fin k → ℕ) × ℕ) :=
+@[expose, nolint defsWithUnderscore] def allSlicesGood (n k : ℕ) : Finset ((Fin k → ℕ) × ℕ) :=
   (allSlices n k).filter fun p ↦ p.1 ∈ sliceGood n k p.2
 
 /-- Definitional unfolding of `allSlicesGood`. -/
@@ -942,7 +951,7 @@ theorem card_allSlicesGood_eq_sum (n k : ℕ) :
       ⟨(mem_allSlicesGood_iff n k (a, m)).mpr ⟨ha, Finset.mem_range.mp hm⟩, rfl⟩, rfl⟩
 
 /-- Disjoint union `S''(n, k)` of all bad slices over `0 ≤ m < n`. -/
-def allSlicesBad (n k : ℕ) : Finset ((Fin k → ℕ) × ℕ) :=
+@[expose, nolint defsWithUnderscore] def allSlicesBad (n k : ℕ) : Finset ((Fin k → ℕ) × ℕ) :=
   allSlices n k \ allSlicesGood n k
 
 /-- Definitional unfolding of `allSlicesBad`. -/
@@ -983,6 +992,7 @@ theorem card_allSlicesGood_add_card_allSlicesBad (n k : ℕ) :
     Nat.sub_add_cancel (Finset.card_le_card hsub)]
 
 /-- Disjoint union `S_I'(n, k)` over `0 ≤ m < n`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def allSlicesGoodInterval (n k : ℕ) (I : Set ℝ) : Finset ((Fin k → ℕ) × ℕ) :=
   let _ := Classical.decPred (· ∈ I)
   (allSlicesGood n k).filter fun p ↦ tauSum n k p.2 p.1 ∈ I
@@ -1025,6 +1035,7 @@ theorem card_allSlicesGoodInterval_eq_sum (n k : ℕ) (I : Set ℝ) :
         ⟨ha.1, Finset.mem_range.mp hm, ha.2⟩, rfl⟩, rfl⟩
 
 /-- Disjoint union `S_I''(n, k)` over `0 ≤ m < n`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def allSlicesBadInterval (n k : ℕ) (I : Set ℝ) : Finset ((Fin k → ℕ) × ℕ) :=
   let _ := Classical.decPred (· ∈ I)
   (allSlicesBad n k).filter fun p ↦ tauSum n k p.2 p.1 ∈ I
@@ -1069,7 +1080,7 @@ theorem card_allSlicesGoodInterval_add_card_allSlicesBadInterval (n k : ℕ) (I 
 
 /-- Positive-residue good slice `S'^+(n, k, m)`: tuples in `S'(n, k, m)` with no coordinate
 divisible by `n₁ = n / gcd m n`. -/
-def slicePosGood (n k m : ℕ) : Finset (Fin k → ℕ) :=
+@[expose, nolint defsWithUnderscore] def slicePosGood (n k m : ℕ) : Finset (Fin k → ℕ) :=
   (sliceGood n k m).filter fun a ↦ ∀ i : Fin k, ¬ (n / Nat.gcd m n) ∣ a i
 
 /-- Definitional unfolding of `slicePosGood`. -/
@@ -1086,7 +1097,7 @@ theorem mem_slicePosGood_iff (n k m : ℕ) (a : Fin k → ℕ) :
 
 /-- Zero-residue good slice `S'^0(n, k, m)`: tuples in `S'(n, k, m)` having a coordinate
 divisible by `n₁`. -/
-def sliceZeroGood (n k m : ℕ) : Finset (Fin k → ℕ) :=
+@[expose, nolint defsWithUnderscore] def sliceZeroGood (n k m : ℕ) : Finset (Fin k → ℕ) :=
   sliceGood n k m \ slicePosGood n k m
 
 /-- Definitional unfolding of `sliceZeroGood`. -/
@@ -1110,6 +1121,7 @@ theorem card_slicePosGood_add_card_sliceZeroGood (n k m : ℕ) :
     Nat.sub_add_cancel (Finset.card_le_card hsub)]
 
 /-- Positive-residue good slice restricted to `I`: `S_I'^+(n, k, m)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def slicePosGoodInterval (n k m : ℕ) (I : Set ℝ) : Finset (Fin k → ℕ) :=
   let _ := Classical.decPred (· ∈ I)
   (slicePosGood n k m).filter fun a ↦ tauSum n k m a ∈ I
@@ -1128,6 +1140,7 @@ theorem mem_slicePosGoodInterval_iff (n k m : ℕ) (I : Set ℝ) (a : Fin k → 
   simp [slicePosGoodInterval_def]
 
 /-- Zero-residue good slice restricted to `I`: `S_I'^0(n, k, m)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def sliceZeroGoodInterval (n k m : ℕ) (I : Set ℝ) : Finset (Fin k → ℕ) :=
   let _ := Classical.decPred (· ∈ I)
   (sliceZeroGood n k m).filter fun a ↦ tauSum n k m a ∈ I

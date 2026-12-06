@@ -32,15 +32,14 @@ Kamgarpour (`arXiv:2304.02355v2`).
 
 ## Source correspondence
 
-- `ECC2024_Arxiv.tex` (`arXiv:2304.02355v2`), Section III, supporting Lemma 1
-  (`\label{lem:sample_grad}`, lines 427–432).
+- `ECC2024_Arxiv.tex` (`arXiv:2304.02355v2`), Section III, supporting Lemma 1 (lines 427–432).
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Metric ProbabilityTheory Set
 open scoped BigOperators ENNReal NNReal RealInnerProductSpace Topology

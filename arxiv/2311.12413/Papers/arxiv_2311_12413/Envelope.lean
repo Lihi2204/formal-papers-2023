@@ -29,18 +29,19 @@ two-Gaussian mixture separation example) from Section 2 of Li, Yu, and Zheng (`a
 * `Papers.«arxiv-2311.12413».bullGaussian`, `Papers.«arxiv-2311.12413».bearGaussian`,
   `Papers.«arxiv-2311.12413».midpointGaussianMixture`,
   `Papers.«arxiv-2311.12413».variance_id_midpointGaussianMixture`,
-  `Papers.«arxiv-2311.12413».gaussianExample_upper_and_lower_variance`: Example 2.5 (`\label{em1}`),
-  showing `V̄(X) = V_{P*}(X) = 0.41 > 0.4 = max {V_{P₁}(X), V_{P₂}(X)}` and `V̲(X) = 0.4` for
-  `X ~ N(0.1, 0.4)` under `P₁` and `X ~ N(-0.1, 0.4)` under `P₂` with `P* = (P₁ + P₂)/2`.
+* `Papers.«arxiv-2311.12413».gaussianExample_upper_and_lower_variance`: Example 2.5
+  (`variance.tex:235`), showing `V̄(X) = V_{P*}(X) = 0.41 > 0.4 = max {V_{P₁}(X), V_{P₂}(X)}` and
+  `V̲(X) = 0.4` for `X ~ N(0.1, 0.4)` under `P₁` and `X ~ N(-0.1, 0.4)` under `P₂` with
+  `P* = (P₁ + P₂)/2`.
 
 ## Source correspondence
 
 Reference: `variance.tex` (`arXiv:2311.12413`, Section 2).
 
-* Theorem (`\label{vpt}`, `variance.tex:202-226`):
+* Theorem 2.3 (`variance.tex:202-226`):
   `upperVariance_eq_sSup_measureConvexHull`, `lowerVariance_eq_sInf_measureConvexHull`,
   `lowerVariance_eq_sInf`.
-* Example (`\label{em1}`, `variance.tex:235-240`): `bullGaussian`, `bearGaussian`,
+* Example 2.5 (`variance.tex:235-240`): `bullGaussian`, `bearGaussian`,
   `midpointGaussianMixture`, `variance_id_midpointGaussianMixture`,
   `gaussianExample_upper_and_lower_variance`.
 -/
@@ -325,8 +326,8 @@ private theorem not_gt_sSup_variance_of_right_le {Pset : Set (Measure Ω)} (hPse
   have hδr_pos : 0 < δ * r / 2 := by positivity
   linarith
 
-/-- **Theorem 2.3 (i) (Variance Envelope Theorem — Upper Variance)** (`\label{vpt}`,
-`variance.tex:206`): for a random variable `X` on `(Ω, ℱ, 𝔼^𝒫)` with `𝔼^𝒫[X^2] < ∞`,
+/-- **Theorem 2.3 (i) (Variance Envelope Theorem — Upper Variance)** (`variance.tex:206`):
+for a random variable `X` on `(Ω, ℱ, 𝔼^𝒫)` with `𝔼^𝒫[X^2] < ∞`,
 `V̄(X) = sup_{P ∈ co(𝒫)} V_P(X)`. -/
 theorem upperVariance_eq_sSup_measureConvexHull {Pset : Set (Measure Ω)} (hPset : Pset.Nonempty)
     (hprob : ∀ P ∈ Pset, IsProbabilityMeasure P) {X : Ω → ℝ}
@@ -371,7 +372,7 @@ theorem upperVariance_eq_sSup_measureConvexHull {Pset : Set (Measure Ω)} (hPset
           upperExpectation_measureConvexHull hPset hint_sub hsub.bddAbove_sq
 
 /-- **Theorem 2.3 (ii), Part 1 (Variance Envelope Theorem — Lower Variance over `co(𝒫)`)**
-(`\label{vpt}`, `variance.tex:207`): `V̲(X) = inf_{P ∈ co(𝒫)} V_P(X)`. -/
+(`variance.tex:207`): `V̲(X) = inf_{P ∈ co(𝒫)} V_P(X)`. -/
 theorem lowerVariance_eq_sInf_measureConvexHull {Pset : Set (Measure Ω)} (hPset : Pset.Nonempty)
     (hprob : ∀ P ∈ Pset, IsProbabilityMeasure P) {X : Ω → ℝ}
     (hX : HasFiniteUpperSecondMoment Pset X) :
@@ -432,7 +433,7 @@ theorem lowerVariance_eq_sInf_measureConvexHull {Pset : Set (Measure Ω)} (hPset
       (variance_le_integral_sub_sq (hX.memLp hP) μ)
 
 /-- **Theorem 2.3 (ii), Part 2 (Variance Envelope Theorem — Lower Variance over `𝒫`)**
-(`\label{vpt}`, `variance.tex:207`): `V̲(X) = inf_{P ∈ 𝒫} V_P(X)`. -/
+(`variance.tex:207`): `V̲(X) = inf_{P ∈ 𝒫} V_P(X)`. -/
 theorem lowerVariance_eq_sInf {Pset : Set (Measure Ω)} (hPset : Pset.Nonempty)
     (hprob : ∀ P ∈ Pset, IsProbabilityMeasure P) {X : Ω → ℝ}
     (hX : HasFiniteUpperSecondMoment Pset X) :
@@ -487,16 +488,16 @@ end VarianceEnvelopeTheorem
 
 section GaussianMixtureWitness
 
-/-- Bull-market Gaussian distribution `N(0.1, 0.4)` from Example 2.5 (`\label{em1}`,
-`variance.tex:236`). -/
+/-- Bull-market Gaussian distribution `N(0.1, 0.4)` from Example 2.5 (`variance.tex:236`). -/
+@[nolint defsWithUnderscore]
 noncomputable def bullGaussian : Measure ℝ := gaussianReal (1 / 10) (2 / 5)
 
-/-- Bear-market Gaussian distribution `N(-0.1, 0.4)` from Example 2.5 (`\label{em1}`,
-`variance.tex:236`). -/
+/-- Bear-market Gaussian distribution `N(-0.1, 0.4)` from Example 2.5 (`variance.tex:236`). -/
+@[nolint defsWithUnderscore]
 noncomputable def bearGaussian : Measure ℝ := gaussianReal (-1 / 10) (2 / 5)
 
-/-- Equal-weight mixture `P* = (1/2) P₁ + (1/2) P₂` from Example 2.5 (`\label{em1}`,
-`variance.tex:238`). -/
+/-- Equal-weight mixture `P* = (1/2) P₁ + (1/2) P₂` from Example 2.5 (`variance.tex:238`). -/
+@[nolint defsWithUnderscore]
 noncomputable def midpointGaussianMixture : Measure ℝ :=
   (1 / 2 : ℝ≥0) • bullGaussian + (1 / 2 : ℝ≥0) • bearGaussian
 
@@ -563,8 +564,8 @@ theorem variance_id_midpointGaussianMixture :
   rw [hm_star, hk_star] at h0
   linarith
 
-/-- **Example 2.5 — Upper and lower variances of two Gaussians** (`\label{em1}`,
-`variance.tex:235-240`): for `X ~ N(0.1, 0.4)` under `P₁` and `X ~ N(-0.1, 0.4)` under `P₂`,
+/-- **Example 2.5 — Upper and lower variances of two Gaussians** (`variance.tex:235-240`):
+for `X ~ N(0.1, 0.4)` under `P₁` and `X ~ N(-0.1, 0.4)` under `P₂`,
 `V̄(X) = 0.41 > 0.4 = max {V_{P₁}(X), V_{P₂}(X)}` and `V̲(X) = 0.4 = V_{P₁}(X) = V_{P₂}(X)`. -/
 theorem gaussianExample_upper_and_lower_variance :
     let Pset : Set (Measure ℝ) := {bullGaussian, bearGaussian}

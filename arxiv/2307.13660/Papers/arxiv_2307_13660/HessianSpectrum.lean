@@ -78,7 +78,8 @@ variable {X : Type*} {Y : Type*}
 /-- Constant Hessian matrix $\mathbf{H} = \nabla^2\sigma_c(\cdot) \in
 \mathbb{R}^{((X \oplus Y) \times (Y \oplus X)) \times ((X \oplus Y) \times (Y \oplus X))}$ of the
 quadratic relaxation objective $\sigma_c$. -/
-@[expose] noncomputable def relaxHessian (X Y : Type*) [PseudoMetricSpace X] [PseudoMetricSpace Y]
+@[nolint defsWithUnderscore, expose]
+noncomputable def relaxHessian (X Y : Type*) [PseudoMetricSpace X] [PseudoMetricSpace Y]
     (c : ℝ) : Matrix ((X ⊕ Y) × (Y ⊕ X)) ((X ⊕ Y) × (Y ⊕ X)) ℝ :=
   Matrix.of fun p q ↦
     2 * (c ^ blockV X Y p.1 q.1 * c ^ (-blockU X Y p.2 q.2) +
@@ -219,7 +220,8 @@ section EigenvaluesAndNconv
 variable {X : Type*} {Y : Type*}
 
 /-- Sum of positive eigenvalues $\lambda^+ = \sum_i \max(\lambda_i, 0)$ of $\mathbf{H}$. -/
-@[expose] noncomputable def posEigSum (X Y : Type*) [Fintype X] [Fintype Y]
+@[nolint defsWithUnderscore, expose]
+noncomputable def posEigSum (X Y : Type*) [Fintype X] [Fintype Y]
     [DecidableEq X] [DecidableEq Y] [PseudoMetricSpace X] [PseudoMetricSpace Y] (c : ℝ) : ℝ :=
   ∑ r, max ((isHermitian_relaxHessian X Y c).eigenvalues r) 0
 
@@ -237,7 +239,8 @@ theorem posEigSum_nonneg (X Y : Type*) [Fintype X] [Fintype Y]
 
 /-- Sum of negative eigenvalue magnitudes $\lambda^- = \sum_i \max(-\lambda_i, 0)$ of
 $\mathbf{H}$. -/
-@[expose] noncomputable def negEigSum (X Y : Type*) [Fintype X] [Fintype Y]
+@[nolint defsWithUnderscore, expose]
+noncomputable def negEigSum (X Y : Type*) [Fintype X] [Fintype Y]
     [DecidableEq X] [DecidableEq Y] [PseudoMetricSpace X] [PseudoMetricSpace Y] (c : ℝ) : ℝ :=
   ∑ r, max (-((isHermitian_relaxHessian X Y c).eigenvalues r)) 0
 
@@ -255,7 +258,8 @@ theorem negEigSum_nonneg (X Y : Type*) [Fintype X] [Fintype Y]
 
 /-- Normalized non-convexity measure $\mathrm{nconv}(\sigma_c) = \frac{\lambda^-}{\lambda^+ +
 \lambda^-}$. -/
-@[expose] noncomputable def nconv (X Y : Type*) [Fintype X] [Fintype Y]
+@[nolint defsWithUnderscore, expose]
+noncomputable def nconv (X Y : Type*) [Fintype X] [Fintype Y]
     [DecidableEq X] [DecidableEq Y] [PseudoMetricSpace X] [PseudoMetricSpace Y] (c : ℝ) : ℝ :=
   negEigSum X Y c / (posEigSum X Y c + negEigSum X Y c)
 

@@ -34,17 +34,17 @@ Formalization of Theorems 4.1, 4.2, and 4.3 from Section 4
    `Papers.«arxiv-2309.06427».symStairSplit_eq_sq`,
    `Papers.«arxiv-2309.06427».inv_blockDiagPart_mul_stairLeftSplit_add_stairRightSplit`, and
    `Papers.«arxiv-2309.06427».one_sub_addStairPrecondInv_mul`.
-2. **Theorem 4.1 (`\label{thm4.1}`)**: zero-eigenvalue lift from type-2 null vectors
+2. **Theorem 4.1**: zero-eigenvalue lift from type-2 null vectors
    `Papers.«arxiv-2309.06427».IsEigenpair.symStairPrecondInv_mul_of_stairLeftIter_zero` and
    `Papers.«arxiv-2309.06427».IsEigenpair.symStairPrecondInv_mul_of_stairRightIter_zero`.
-3. **Repaired Theorem 4.2 (`\label{thm4.2}`, requiring `\lambda \neq 0`)**:
+3. **Repaired Theorem 4.2 (requiring `\lambda \neq 0`)**:
    nonzero eigenpair doubling
    `Papers.«arxiv-2309.06427».IsEigenpair.symStairPrecondInv_mul_even_of_stairLeftIter`,
    `Papers.«arxiv-2309.06427».IsEigenpair.symStairPrecondInv_mul_odd_of_stairLeftIter`,
    `Papers.«arxiv-2309.06427».IsEigenpair.symStairSplit_even_of_stairLeftIter`,
    `Papers.«arxiv-2309.06427».IsEigenpair.symStairSplit_odd_of_stairLeftIter`, and converse
    `Papers.«arxiv-2309.06427».IsEigenpair.stairLeftIter_of_symStairSplit`.
-4. **Theorem 4.3 (`\label{thm4.3}`)**: for symmetric positive-definite block-tridiagonal `S`,
+4. **Theorem 4.3**: for symmetric positive-definite block-tridiagonal `S`,
    `\Phi_{sym}^{-1} S` has real eigenvalues in `(0, 1]`, `\Phi_{sym}^{-1} P` has nonnegative real
    eigenvalues and spectral radius `< 1` (so the splitting converges), `\Phi_{sym}^{-1}` and
    `S^{1/2} \Phi_{sym}^{-1} S^{1/2}` are positive definite (PCG admissibility), and
@@ -77,13 +77,12 @@ Formalization of Theorems 4.1, 4.2, and 4.3 from Section 4
 
 ## Source correspondence
 
-- `tex/5_symstair.tex`: `\label{thm4.1}`, `\label{thm4.2}`,
-  `\label{thm4.3}`. Theorem 4.2 (`tex/5_symstair.tex`, lines 58–61) omits `\lambda \neq 0`; the
-  repaired theorems require `\lambda \neq 0` (see `Papers/arxiv-2309.06427/Errata.lean` and
-  `README.md#formalization-notes`).
+- `tex/5_symstair.tex`: Section 4, Theorems 4.1, 4.2, and 4.3. Theorem 4.2 (`tex/5_symstair.tex`,
+  lines 58–61) omits `\lambda \neq 0`; the repaired theorems require `\lambda \neq 0` (see
+  `Papers/arxiv_2309_06427/Errata.lean` and `README.md#formalization-notes`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2309_06427
 
@@ -104,7 +103,7 @@ noncomputable def blockJacobiIter [CommRing R]
 
 /-- Definitional unfolding of `Papers.«arxiv-2309.06427».blockJacobiIter`. -/
 theorem blockJacobiIter_def [CommRing R] (S : Matrix (Fin n × Fin m) (Fin n × Fin m) R) :
-    blockJacobiIter S = 1 - (blockDiagPart S)⁻¹ * S := rfl
+    blockJacobiIter S = 1 - (blockDiagPart S)⁻¹ * S := by rfl
 
 private lemma inv_stairLeftMatrix_sub_inv_blockDiagPart_eq [CommRing R]
     {S : Matrix (Fin n × Fin m) (Fin n × Fin m) R}

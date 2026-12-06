@@ -64,10 +64,10 @@ theorems* (`arXiv:2302.04779v1`).
 
 Sorin G. Gal and Constantin P. Niculescu, *Quantitative estimates of convergence in nonlinear
 operator extensions of Korovkin's theorems* (`arXiv:2302.04779v1`), Section 4:
-- `\label{comb1}`: `Papers.arxiv_2302_04779.sum_choose_mul_pow_one_sub_pow`.
-- `\label{comb2}`: `Papers.arxiv_2302_04779.sum_mul_choose_mul_pow_one_sub_pow`.
-- `\label{comb3}`: `Papers.arxiv_2302_04779.sum_sq_mul_choose_mul_pow_one_sub_pow`.
-- `\label{ex1}`: `Papers.arxiv_2302_04779.compOp`,
+- Eq. (4.1): `Papers.arxiv_2302_04779.sum_choose_mul_pow_one_sub_pow`.
+- Eq. (4.2): `Papers.arxiv_2302_04779.sum_mul_choose_mul_pow_one_sub_pow`.
+- Eq. (4.3): `Papers.arxiv_2302_04779.sum_sq_mul_choose_mul_pow_one_sub_pow`.
+- Example 1: `Papers.arxiv_2302_04779.compOp`,
   `Papers.arxiv_2302_04779.compBernsteinOp`, `Papers.arxiv_2302_04779.maxBernsteinOp`,
   `Papers.arxiv_2302_04779.maxBernsteinOp_quadExpr_apply`,
   `Papers.arxiv_2302_04779.norm_maxBernsteinOp_quadExpr_le`.
@@ -86,6 +86,7 @@ open scoped unitInterval
 /-! ### Univariate monomials on the unit interval -/
 
 /-- The univariate monomial $e_k(x) = x^k$ as a continuous real-valued function on $I = [0, 1]$. -/
+@[nolint defsWithUnderscore]
 def unitIntervalMonomial (k : ℕ) : C(I, ℝ) :=
   ⟨fun x : I ↦ (x : ℝ) ^ k, by fun_prop⟩
 
@@ -503,5 +504,7 @@ theorem norm_maxBernsteinOp_quadExpr_le {n : ℕ} (hn : 1 ≤ n) :
   nlinarith
 
 end CompositionAndBernstein
+
+attribute [nolint defsWithUnderscore] compOp compBernsteinOp maxBernsteinOp
 
 end Papers.arxiv_2302_04779

@@ -10,6 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
+public import Cslib.Algorithms.Lean.TimeM
 public import CslibFrontier.Computability.Circuit.Arithmetic
 public import CslibFrontier.Computability.Circuit.Arithmetic.MatrixMultiplication.Exponent
 public import Mathlib.Combinatorics.SimpleGraph.Clique
@@ -117,30 +118,191 @@ private lemma card_cliqueFinset_induce_eq_filter {V : Type*} [Fintype V] [Decida
       exact hT'.1 haT hbT (fun h ↦ hab (Subtype.ext h))
     · rw [← Finset.card_map (Function.Embedding.subtype _), hSmap, hT'.2]
 
+/-- Neighbors of `u` strictly following `u` under a vertex ordering `e : V ≃ Fin (Fintype.card V)`
+or belonging to the high-degree set `H`. -/
+def kkmAfterNeighbors {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+    [DecidableRel G.Adj] (H : Finset V) (e : V ≃ Fin (Fintype.card V)) (u : V) : Finset V :=
+  (G.neighborFinset u).filter fun w ↦ w ∈ H ∨ e u < e w
+
+/-- Low-degree triangle scan step at `u ∈ Hᶜ`: filters `N(u)` to `N = kkmAfterNeighbors G H e u`
+(charging `G.degree u` ticks) and tests all pairs `(v, w) ∈ N ×ˢ N` with `e v < e w` for
+`G.Adj v w` (charging `N.card ^ 2` ticks). -/
+def ayzLowDegStepM {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+    [DecidableRel G.Adj] (H : Finset V) (e : V ≃ Fin (Fintype.card V)) (u : V) :
+    Cslib.Algorithms.Lean.TimeM ℕ ℕ :=
+  let N := kkmAfterNeighbors G H e u
+  let pairs := (N ×ˢ N).filter fun p ↦ e p.1 < e p.2 ∧ G.Adj p.1 p.2
+  ⟨pairs.card, G.degree u + N.card ^ 2⟩
+
+/-- Full low-degree triangle-counting pass of Alon–Yuster–Zwick (`AYZ97`) over `Hᶜ` in
+`TimeM ℕ ℕ`. -/
+def ayzLowDegCountM {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+    [DecidableRel G.Adj] (H : Finset V) (e : V ≃ Fin (Fintype.card V)) :
+    Cslib.Algorithms.Lean.TimeM ℕ ℕ :=
+  ⟨∑ u ∈ Hᶜ, (ayzLowDegStepM G H e u).ret, ∑ u ∈ Hᶜ, (ayzLowDegStepM G H e u).time⟩
+
+/-- Exact correctness of `ayzLowDegCountM`: outputs the exact number of triangles in `G` having
+at least one vertex in `Hᶜ`. -/
+theorem ayzLowDegCountM_ret {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+    [DecidableRel G.Adj] (H : Finset V) (e : V ≃ Fin (Fintype.card V)) :
+    (ayzLowDegCountM G H e).ret = #((G.cliqueFinset 3).filter fun T ↦ ∃ u ∈ T, u ∉ H) := by
+  classical
+  change ∑ u ∈ Hᶜ, ((kkmAfterNeighbors G H e u ×ˢ kkmAfterNeighbors G H e u).filter
+    fun p ↦ e p.1 < e p.2 ∧ G.Adj p.1 p.2).card = _
+  rw [← Finset.card_sigma]
+  refine Finset.card_bij (fun p _ ↦ ({p.1, p.2.1, p.2.2} : Finset V)) ?_ ?_ ?_
+  · rintro ⟨u, v, w⟩ hp
+    obtain ⟨hu, hp'⟩ := Finset.mem_sigma.mp hp
+    obtain ⟨hvw, hevw, hadj_vw⟩ := Finset.mem_filter.mp hp'
+    obtain ⟨hvN, hwN⟩ := Finset.mem_product.mp hvw
+    have huv : G.Adj u v := (G.mem_neighborFinset u v).mp (Finset.mem_filter.mp hvN).1
+    have huw : G.Adj u w := (G.mem_neighborFinset u w).mp (Finset.mem_filter.mp hwN).1
+    refine Finset.mem_filter.mpr ⟨SimpleGraph.mem_cliqueFinset_iff.mpr
+      ⟨?_, ?_⟩, ⟨u, Finset.mem_insert_self _ _, Finset.mem_compl.mp hu⟩⟩
+    · intro x hx y hy hxy
+      simp only [Finset.mem_coe, Finset.mem_insert, Finset.mem_singleton] at hx hy
+      rcases hx with rfl | rfl | rfl <;> rcases hy with rfl | rfl | rfl
+      · exact (hxy rfl).elim
+      · exact huv
+      · exact huw
+      · exact huv.symm
+      · exact (hxy rfl).elim
+      · exact hadj_vw
+      · exact huw.symm
+      · exact hadj_vw.symm
+      · exact (hxy rfl).elim
+    · have h1 : u ∉ ({v, w} : Finset V) := by
+        simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
+        exact ⟨huv.ne, huw.ne⟩
+      have h2 : v ∉ ({w} : Finset V) := by simp [hadj_vw.ne]
+      rw [Finset.card_insert_of_notMem h1, Finset.card_insert_of_notMem h2, Finset.card_singleton]
+  · rintro ⟨u₁, v₁, w₁⟩ hp₁ ⟨u₂, v₂, w₂⟩ hp₂ heq
+    obtain ⟨hu₁, hp₁'⟩ := Finset.mem_sigma.mp hp₁
+    obtain ⟨hu₂, hp₂'⟩ := Finset.mem_sigma.mp hp₂
+    obtain ⟨hvw₁, hevw₁, _⟩ := Finset.mem_filter.mp hp₁'
+    obtain ⟨hvw₂, hevw₂, _⟩ := Finset.mem_filter.mp hp₂'
+    obtain ⟨hv₁N, hw₁N⟩ := Finset.mem_product.mp hvw₁
+    obtain ⟨hv₂N, hw₂N⟩ := Finset.mem_product.mp hvw₂
+    have hu₁H : u₁ ∉ H := Finset.mem_compl.mp hu₁
+    have hu₂H : u₂ ∉ H := Finset.mem_compl.mp hu₂
+    have hu12 : u₁ = u₂ := by
+      by_contra hne
+      have hu2_in : u₂ ∈ ({u₁, v₁, w₁} : Finset V) := heq ▸ Finset.mem_insert_self _ _
+      have hu1_in : u₁ ∈ ({u₂, v₂, w₂} : Finset V) := heq.symm ▸ Finset.mem_insert_self _ _
+      have hlt1 : e u₁ < e u₂ := by
+        simp only [Finset.mem_insert, Finset.mem_singleton] at hu2_in
+        rcases hu2_in with h | rfl | rfl
+        · exact (hne h.symm).elim
+        · exact ((Finset.mem_filter.mp hv₁N).2).resolve_left hu₂H
+        · exact ((Finset.mem_filter.mp hw₁N).2).resolve_left hu₂H
+      have hlt2 : e u₂ < e u₁ := by
+        simp only [Finset.mem_insert, Finset.mem_singleton] at hu1_in
+        rcases hu1_in with h | rfl | rfl
+        · exact (hne h).elim
+        · exact ((Finset.mem_filter.mp hv₂N).2).resolve_left hu₁H
+        · exact ((Finset.mem_filter.mp hw₂N).2).resolve_left hu₁H
+      exact lt_asymm hlt1 hlt2
+    subst hu12
+    have hmem : ∀ x, x ∈ ({v₁, w₁} : Finset V) ↔ x ∈ ({v₂, w₂} : Finset V) := fun x ↦ by
+      have huv₁ : u₁ ≠ v₁ := ((G.mem_neighborFinset u₁ v₁).mp (Finset.mem_filter.mp hv₁N).1).ne
+      have huw₁ : u₁ ≠ w₁ := ((G.mem_neighborFinset u₁ w₁).mp (Finset.mem_filter.mp hw₁N).1).ne
+      have huv₂ : u₁ ≠ v₂ := ((G.mem_neighborFinset u₁ v₂).mp (Finset.mem_filter.mp hv₂N).1).ne
+      have huw₂ : u₁ ≠ w₂ := ((G.mem_neighborFinset u₁ w₂).mp (Finset.mem_filter.mp hw₂N).1).ne
+      by_cases hxu : x = u₁
+      · subst hxu; simp [huv₁, huw₁, huv₂, huw₂]
+      · have hx := Finset.ext_iff.mp (congrArg (fun S : Finset V ↦ S.erase u₁) heq) x
+        simpa [Finset.mem_erase, hxu] using hx
+    have hv1_mem := (hmem v₁).mp (by simp)
+    have hw1_mem := (hmem w₁).mp (by simp)
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hv1_mem hw1_mem
+    have hvw_eq : (v₁, w₁) = (v₂, w₂) := by
+      rcases hv1_mem with rfl | rfl
+      · rcases hw1_mem with h | rfl
+        · exact (hevw₁.ne (congrArg e h.symm)).elim
+        · rfl
+      · rcases hw1_mem with rfl | h
+        · exact (lt_asymm hevw₁ hevw₂).elim
+        · exact (hevw₁.ne (congrArg e h.symm)).elim
+    cases hvw_eq; rfl
+  · intro T hT
+    obtain ⟨hTclq, hlow⟩ := Finset.mem_filter.mp hT
+    have hT' := SimpleGraph.mem_cliqueFinset_iff.mp hTclq
+    let Tlow : Finset V := T.filter (· ∉ H)
+    have hTlow_ne : Tlow.Nonempty := by
+      obtain ⟨u, huT, huH⟩ := hlow
+      exact ⟨u, Finset.mem_filter.mpr ⟨huT, huH⟩⟩
+    let u : V := e.symm ((Tlow.image e).min' (hTlow_ne.image e))
+    have hu_mem_low : u ∈ Tlow := by
+      obtain ⟨w, hw, hwe⟩ :=
+        Finset.mem_image.mp (Finset.min'_mem (Tlow.image e) (hTlow_ne.image e))
+      have : u = w := by simp [u, ← hwe]
+      rwa [this]
+    have huT : u ∈ T := (Finset.mem_filter.mp hu_mem_low).1
+    have huH : u ∉ H := (Finset.mem_filter.mp hu_mem_low).2
+    have hcard2 : (T.erase u).card = 2 := by rw [Finset.card_erase_of_mem huT, hT'.2]
+    obtain ⟨a, b, hab, hTeq⟩ := Finset.card_eq_two.mp hcard2
+    have hsub_after : ∀ x ∈ T.erase u, x ∈ kkmAfterNeighbors G H e u := fun x hx ↦ by
+      obtain ⟨hxne, hxT⟩ := Finset.mem_erase.mp hx
+      refine Finset.mem_filter.mpr ⟨(G.mem_neighborFinset u x).mpr (hT'.1 huT hxT hxne.symm), ?_⟩
+      by_cases hxH : x ∈ H
+      · exact Or.inl hxH
+      · refine Or.inr (lt_of_le_of_ne ?_ (e.injective.ne hxne.symm))
+        have hle := Finset.min'_le (Tlow.image e) (e x)
+          (Finset.mem_image_of_mem e (Finset.mem_filter.mpr ⟨hxT, hxH⟩))
+        simpa [u] using hle
+    have ha_mem : a ∈ T.erase u := hTeq ▸ by simp
+    have hb_mem : b ∈ T.erase u := hTeq ▸ by simp
+    have ha_adj : G.Adj a b :=
+      hT'.1 (Finset.mem_of_mem_erase ha_mem) (Finset.mem_of_mem_erase hb_mem) hab
+    rcases lt_or_gt_of_ne (e.injective.ne hab) with hlt | hgt
+    · refine ⟨⟨u, (a, b)⟩, Finset.mem_sigma.mpr ⟨Finset.mem_compl.mpr huH,
+        Finset.mem_filter.mpr ⟨Finset.mem_product.mpr
+          ⟨hsub_after a ha_mem, hsub_after b hb_mem⟩, hlt, ha_adj⟩⟩, ?_⟩
+      rw [← Finset.insert_erase huT, hTeq]
+    · refine ⟨⟨u, (b, a)⟩, Finset.mem_sigma.mpr ⟨Finset.mem_compl.mpr huH,
+        Finset.mem_filter.mpr ⟨Finset.mem_product.mpr
+          ⟨hsub_after b hb_mem, hsub_after a ha_mem⟩, hgt, ha_adj.symm⟩⟩, ?_⟩
+      rw [← Finset.insert_erase huT, hTeq, Finset.pair_comm]
+
+/-- Time bound for `ayzLowDegCountM`: at most `2 * ∑ u ∈ Hᶜ, deg(u)^2` operations. -/
+theorem ayzLowDegCountM_time_le {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+    [DecidableRel G.Adj] (H : Finset V) (e : V ≃ Fin (Fintype.card V)) :
+    (ayzLowDegCountM G H e).time ≤ 2 * ∑ u ∈ Hᶜ, G.degree u ^ 2 := by
+  change ∑ u ∈ Hᶜ, (G.degree u + #(kkmAfterNeighbors G H e u) ^ 2) ≤ _
+  rw [Finset.mul_sum]
+  refine Finset.sum_le_sum fun u _ ↦ ?_
+  have hN : #(kkmAfterNeighbors G H e u) ≤ G.degree u :=
+    (Finset.card_le_card (Finset.filter_subset _ _)).trans_eq
+      (SimpleGraph.card_neighborFinset_eq_degree G u)
+  have hdeg : G.degree u ≤ G.degree u ^ 2 := by
+    rw [sq]; exact Nat.le_mul_self _
+  have hsq : #(kkmAfterNeighbors G H e u) ^ 2 ≤ G.degree u ^ 2 :=
+    Nat.pow_le_pow_left hN 2
+  omega
+
 /-- **Alon–Yuster–Zwick `O(m^{2τ/(τ+1)})` triangle counting (`main.tex:845–847, 943`)**:
 for every `τ > omega ℝ`, there exists a uniform constant `C > 0` such that every finite simple
-graph `G` with `m = #G.edgeFinset ≥ 1` admits a heavy/light vertex partition `H ∪ Hᶜ` and a
-verified `#H × #H` matrix-multiplication circuit `circ` (`ComputesMatMul ℝ circ`) recovering the
-exact triangle count `#(G.cliqueFinset 3)` with total circuit + trace + low-degree pair-scan work
-at most `C * m ^ (2 * τ / (τ + 1))`. -/
+graph `G` with `m = #G.edgeFinset ≥ 1` admits a heavy/light vertex partition `H ∪ Hᶜ`, vertex
+ordering `e`, and verified `#H × #H` matrix-multiplication circuit `circ` (`ComputesMatMul ℝ circ`)
+such that `inH / 6 + (ayzLowDegCountM G H e).ret` equals `#(G.cliqueFinset 3)` with total
+circuit + trace + `ayzLowDegCountM` work at most `C * m ^ (2 * τ / (τ + 1))`. -/
 theorem ayz_triangle_count_complexity.{u} {τ : ℝ} (hτ : omega ℝ < τ) :
     ∃ C : ℝ, 0 < C ∧ ∀ {V : Type u} [Fintype V] [DecidableEq V]
       (G : SimpleGraph V) [DecidableRel G.Adj], 1 ≤ #G.edgeFinset →
-      ∃ (H : Finset V) (eH : Fin #H ≃ (H : Set V))
+      ∃ (H : Finset V) (e : V ≃ Fin (Fintype.card V)) (eH : Fin #H ≃ (H : Set V))
         (circ : Circuit (arithSignature ℝ) (#H * #H + #H * #H) (#H * #H)),
         ComputesMatMul ℝ circ ∧
         let AH : Matrix (Fin #H) (Fin #H) ℝ := adjMatReal ((G.induce (H : Set V)).comap eH)
         let inH : ℝ := ∑ i : Fin #H, ∑ j : Fin #H,
           circ.eval (arithInterpretation ℝ) (matrixInputs ℝ AH AH)
             (finProdFinEquiv (i, j)) * AH j i
-        (#(G.cliqueFinset 3) : ℝ) =
-          inH / 6 + (#((G.cliqueFinset 3).filter fun T ↦ ∃ u ∈ T, u ∉ H) : ℝ) ∧
-        ((circ.size + #H ^ 2 + ∑ u ∈ Hᶜ, G.degree u ^ 2 : ℕ) : ℝ) ≤
+        (#(G.cliqueFinset 3) : ℝ) = inH / 6 + ((ayzLowDegCountM G H e).ret : ℝ) ∧
+        ((circ.size + #H ^ 2 + (ayzLowDegCountM G H e).time : ℕ) : ℝ) ≤
           C * (#G.edgeFinset : ℝ) ^ (2 * τ / (τ + 1)) := by
   classical
   have hτ2 : 2 < τ := (two_le_omega ℝ).trans_lt hτ
   obtain ⟨c₀, hc₀_pos, hcirc⟩ := exists_squareCircuit_of_omega_lt hτ
-  refine ⟨(c₀ + 1) * (2 : ℝ) ^ τ + 4, by positivity, ?_⟩
+  refine ⟨(c₀ + 1) * (2 : ℝ) ^ τ + 8, by positivity, ?_⟩
   intro V _ _ G _ hm
   set mR : ℝ := (#G.edgeFinset : ℝ) with hmR_def
   have hm1 : (1 : ℝ) ≤ mR := by rw [hmR_def]; exact_mod_cast hm
@@ -155,11 +317,12 @@ theorem ayz_triangle_count_complexity.{u} {τ : ℝ} (hτ : omega ℝ < τ) :
     have hlt : (Δ : ℝ) < mR ^ ((τ - 1) / (τ + 1)) + 1 := Nat.ceil_lt_add_one (by positivity)
     linarith
   let H : Finset V := Finset.univ.filter fun v ↦ Δ < G.degree v
+  let e : V ≃ Fin (Fintype.card V) := Fintype.equivFin V
   have eH : Fin #H ≃ (H : Set V) := (Fintype.equivFinOfCardEq (by simp)).symm
   obtain ⟨circ, hCm, hsz⟩ := hcirc #H
-  refine ⟨H, eH, circ, hCm, ?_, ?_⟩
-  · -- Exact triangle count decomposition: `inH / 6 + #(triangles meeting Hᶜ) = #K_3`.
-    rw [squareCircuit_triangle_count_spec (G.induce (H : Set V)) eH hCm]
+  refine ⟨H, e, eH, circ, hCm, ?_, ?_⟩
+  · -- Exact triangle count decomposition: `inH / 6 + (ayzLowDegCountM G H e).ret = #K_3`.
+    rw [ayzLowDegCountM_ret, squareCircuit_triangle_count_spec (G.induce (H : Set V)) eH hCm]
     have hdiv : 6 * (#((G.induce (H : Set V)).cliqueFinset 3) : ℝ) / 6 =
         (#((G.induce (H : Set V)).cliqueFinset 3) : ℝ) := by ring
     rw [hdiv, card_cliqueFinset_induce_eq_filter]
@@ -170,7 +333,7 @@ theorem ayz_triangle_count_complexity.{u} {τ : ℝ} (hτ : omega ℝ < τ) :
       ext T; simp
     rw [hnot] at hsplit
     exact_mod_cast hsplit.symm
-  · -- Upper bound on `circ.size + #H^2 + ∑ u ∈ Hᶜ, (deg u)^2`.
+  · -- Upper bound on `circ.size + #H^2 + (ayzLowDegCountM G H e).time`.
     have hsum_deg : ∑ v : V, G.degree v = 2 * #G.edgeFinset :=
       SimpleGraph.sum_degrees_eq_twice_card_edges G
     have hH_mul : #H * Δ ≤ 2 * #G.edgeFinset := by
@@ -217,7 +380,7 @@ theorem ayz_triangle_count_complexity.{u} {τ : ℝ} (hτ : omega ℝ < τ) :
         _ ≤ (c₀ + 1) * ((2 : ℝ) ^ τ * mR ^ (2 * τ / (τ + 1))) :=
             mul_le_mul_of_nonneg_left hpow_bound (by positivity)
         _ = (c₀ + 1) * (2 : ℝ) ^ τ * mR ^ (2 * τ / (τ + 1)) := by ring
-    have hL_part : ((∑ u ∈ Hᶜ, G.degree u ^ 2 : ℕ) : ℝ) ≤ 4 * mR ^ (2 * τ / (τ + 1)) := by
+    have hL_part : ((ayzLowDegCountM G H e).time : ℝ) ≤ 8 * mR ^ (2 * τ / (τ + 1)) := by
       have hnat : ∑ u ∈ Hᶜ, G.degree u ^ 2 ≤ Δ * (2 * #G.edgeFinset) := by
         calc ∑ u ∈ Hᶜ, G.degree u ^ 2
             ≤ ∑ u ∈ Hᶜ, Δ * G.degree u := by
@@ -232,29 +395,25 @@ theorem ayz_triangle_count_complexity.{u} {τ : ℝ} (hτ : omega ℝ < τ) :
           _ ≤ Δ * ∑ v : V, G.degree v :=
               Nat.mul_le_mul_left _ (Finset.sum_le_univ_sum_of_nonneg fun _ ↦ Nat.zero_le _)
           _ = Δ * (2 * #G.edgeFinset) := by rw [hsum_deg]
-      have hR : ((∑ u ∈ Hᶜ, G.degree u ^ 2 : ℕ) : ℝ) ≤ (Δ : ℝ) * (2 * mR) := by
-        rw [hmR_def]; exact_mod_cast hnat
-      calc ((∑ u ∈ Hᶜ, G.degree u ^ 2 : ℕ) : ℝ)
-          ≤ (Δ : ℝ) * (2 * mR) := hR
-        _ ≤ (2 * mR ^ ((τ - 1) / (τ + 1))) * (2 * mR) :=
-            mul_le_mul_of_nonneg_right hΔ_le (by positivity)
-        _ = 4 * (mR ^ ((τ - 1) / (τ + 1)) * mR ^ (1 : ℝ)) := by rw [Real.rpow_one]; ring
-        _ = 4 * mR ^ (2 * τ / (τ + 1)) := by
+      have htime_nat : (ayzLowDegCountM G H e).time ≤ 2 * (Δ * (2 * #G.edgeFinset)) :=
+        (ayzLowDegCountM_time_le G H e).trans (Nat.mul_le_mul_left 2 hnat)
+      have hR : ((ayzLowDegCountM G H e).time : ℝ) ≤ 2 * ((Δ : ℝ) * (2 * mR)) := by
+        rw [hmR_def]; exact_mod_cast htime_nat
+      calc ((ayzLowDegCountM G H e).time : ℝ)
+          ≤ 2 * ((Δ : ℝ) * (2 * mR)) := hR
+        _ ≤ 2 * ((2 * mR ^ ((τ - 1) / (τ + 1))) * (2 * mR)) := by
+            gcongr
+        _ = 8 * (mR ^ ((τ - 1) / (τ + 1)) * mR ^ (1 : ℝ)) := by rw [Real.rpow_one]; ring
+        _ = 8 * mR ^ (2 * τ / (τ + 1)) := by
             rw [← Real.rpow_add hm0]
             congr 2
             field_simp [show (τ + 1 : ℝ) ≠ 0 by linarith]
             ring
-    have hcast : ((circ.size + #H ^ 2 + ∑ u ∈ Hᶜ, G.degree u ^ 2 : ℕ) : ℝ) =
-        ((circ.size + #H ^ 2 : ℕ) : ℝ) + ((∑ u ∈ Hᶜ, G.degree u ^ 2 : ℕ) : ℝ) := by
+    have hcast : ((circ.size + #H ^ 2 + (ayzLowDegCountM G H e).time : ℕ) : ℝ) =
+        ((circ.size + #H ^ 2 : ℕ) : ℝ) + ((ayzLowDegCountM G H e).time : ℝ) := by
       push_cast; ring
     rw [hcast]
     linarith
-
-/-- Neighbors of `u` strictly following `u` when low-degree vertices (`Hᶜ`) precede `H` under
-a vertex ordering `e : V ≃ Fin (Fintype.card V)`. -/
-def kkmAfterNeighbors {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
-    [DecidableRel G.Adj] (H : Finset V) (e : V ≃ Fin (Fintype.card V)) (u : V) : Finset V :=
-  (G.neighborFinset u).filter fun w ↦ w ∈ H ∨ e u < e w
 
 private lemma card_cliqueFinset_eq_of_equiv {α β : Type*} [Fintype α] [Fintype β]
     [DecidableEq α] [DecidableEq β] (G₁ : SimpleGraph α) (G₂ : SimpleGraph β)

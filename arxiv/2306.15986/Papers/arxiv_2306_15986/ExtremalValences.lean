@@ -58,15 +58,15 @@ All declarations live in `namespace Papers.arxiv_2306_15986`:
 Corresponds to Section 1 (lines 118–131, 211–226) and Section 2 (lines 228–338, 348–420) of
 `valence_6_28_2023-arxiv.tex` (`arXiv:2306.15986v1`; the infinite
 girth-$5$ family on lines 342–344 is formalized in `Papers/arxiv_2306_15986/GirthFiveFamily.lean`):
-- `\label{trivial}` (lines 118–131): consecutive induced edge-sum characterization and unique
+- Lemma 1.1 (lines 118–131): consecutive induced edge-sum characterization and unique
   extension to a super edge-magic labeling with valence $|V(G)| + |E(G)| + s$ and minimum sum
   $s = \gamma(G)$.
 - Enomoto--Lladó--Nakamigawa--Ringel edge bound (lines 211–217) and Ichishima--Muntaner-Batle--
   Rius-Font extremal triangle theorem (lines 221–226).
-- `\label{q=2p-3}` (lines 232–252): $|\sigma_G| = 1$ when $|E(G)| = 2|V(G)| - 3$ and $g(G) = 3$.
+- Theorem 2.1 (lines 232–252): $|\sigma_G| = 1$ when $|E(G)| = 2|V(G)| - 3$ and $g(G) = 3$.
 - Concrete $4$-vertex paw graph with $|E(G)| = 2|V(G)| - 4$ and complementary super edge-magic
   labelings $f, \overline{f}$ of valences $11$ and $12$ (lines 267–296, Figures 1–2).
-- `\label{q=2p-4}` (lines 300–338): $|\sigma_G| = 2$ when $|E(G)| = 2|V(G)| - 4$.
+- Theorem 2.2 (lines 300–338): $|\sigma_G| = 2$ when $|E(G)| = 2|V(G)| - 4$.
 - Uniqueness of super edge-magic valence ($|\sigma_G| = 1$) when $|E(G)| = 2|V(G)| - 5$ and
   $g(G) \ge 5$ (lines 348–379, Figure 3).
 - Non-realizability of valence $3 + |E(G)| + |V(G)|$ when $|E(G)| \ge |V(G)|$ and $g(G) \ge 4$
@@ -300,6 +300,7 @@ theorem superEdgeMagicValences_ncard_eq_one_of_size_two_mul_sub_three_egirth
 
 /-- The four-vertex paw graph on `Fin 4` obtained by adjoining the pendant edge `{1, 3}` to the
 triangle on `{0, 1, 2}`. -/
+@[nolint defsWithUnderscore]
 def pawGraph : SimpleGraph (Fin 4) where
   Adj u v :=
     (u.val = 0 ∧ v.val = 1) ∨ (u.val = 1 ∧ v.val = 0) ∨

@@ -19,20 +19,21 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 This module complements `Papers.arxiv_2312_05182.Connection` with a concrete witness showing
 why the unclipped upper radial limit $s_0(\alpha) = d \cos\alpha - \sqrt{r^2 - d^2 \sin^2\alpha}$
-in Equation (4.1) (`\eqref{eq:connection_equation}`) strictly exceeds the true planar avoidance
-probability $q_r^\lambda(t, x)$ in the regime $d - r < t < \sqrt{d^2 - r^2}$, and hence why the
-clipped upper limit $\min(t, s_0(\alpha))$ in `yuleAvoidProb_two_functional_eq` is necessary.
+in the planar renewal equation (Section 4.2, Eq. (4.6), line 457) strictly exceeds the true
+planar avoidance probability $q_r^\lambda(t, x)$ in the regime $d - r < t < \sqrt{d^2 - r^2}$, and
+hence why the clipped upper limit $\min(t, s_0(\alpha))$ in `yuleAvoidProb_two_functional_eq` is
+necessary.
 
 ## Main declaration
 
 - `Papers.arxiv_2312_05182.erratum_eq_connection_equation_unclipped_gt`:
   for $d = 5$, $r = 3$, $t = 3$, $\lambda = 1$, and $\|x\| = 5$, the unclipped right-hand side of
-  `\eqref{eq:connection_equation}` is strictly greater than `yuleAvoidProb 2 1 3 3 x`.
+  Section 4.2 Eq. (4.6) (line 457) is strictly greater than `yuleAvoidProb 2 1 3 3 x`.
 
 ## Source correspondence
 
 - `random_tree_mprf_revised.tex` (`arXiv:2312.05182`, revised
-  2024-06-24): Section 4.2, Equation (4.1) (`\label{eq:connection_equation}`, line 457).
+  2024-06-24): Section 4.2, Eq. (4.6) (lines 456–459).
 -/
 
 open MeasureTheory Set Filter
@@ -231,7 +232,7 @@ private lemma intervalIntegrable_inner_slice {F : ℝ → ℝ → ℝ}
   · have hs' : s ∉ Ioc (0 : ℝ) (b α) := fun h ↦ hs ⟨h.1, h.2.trans hb.2⟩
     simp [hs, hs']
 
-/-- Witness for Equation (4.1) (`\eqref{eq:connection_equation}`, line 457): for
+/-- Witness for the planar renewal equation (Section 4.2, Eq. (4.6), lines 456–459): for
 `d = 5`, `r = 3`, `t = 3`, `lam = 1` (so `d - r = 2 < t < 4 = √(d^2 - r^2)`), the unclipped
 inner integral up to `s_0(α) = d cos α - √(r^2 - d^2 sin^2 α)` strictly exceeds the true
 avoidance probability `yuleAvoidProb 2 1 3 3 x` for `‖x‖ = 5`, because `s_0(α) > t` on a

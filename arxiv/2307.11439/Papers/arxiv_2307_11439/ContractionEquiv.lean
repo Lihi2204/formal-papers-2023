@@ -18,7 +18,7 @@ import TauCeti.Order.Partition.Finpartition
 
 Vertex-partition expansion inverse to pair contraction, injectivity of every column in a
 contributing vertex partition, and the exact contraction equivalence
-`contributingPartition_pairingEquiv` classifying contributing partitions of `stripHypergraph`
+`contributingPartitionPairingEquiv` classifying contributing partitions of `stripHypergraph`
 that induce a fixed noncrossing pairing $\xi$.
 
 ## Main declarations
@@ -30,13 +30,13 @@ that induce a fixed noncrossing pairing $\xi$.
   pairwise distinct quotient vertices.
 - `expand_isContributingPartition`: expansion preserves the contributing-partition property and
   realizes $\xi$.
-- `contributingPartition_pairingEquiv`: bijection between contributing partitions realizing $\xi$
-  and pairs `(η, π')` (`\label{LoomLemma}`, combinatorial core).
+- `contributingPartitionPairingEquiv`: bijection between contributing partitions realizing $\xi$
+  and pairs `(η, π')` (Lemma 5.12, combinatorial core).
 
 ## Source correspondence
 
-Formalizes the contraction bijection in the proof of Lemma `\label{LoomLemma}` (Section 5.4,
-Figure `\ref{fig_4_Conclu}`) of `arXiv:2307.11439v1`.
+Formalizes the contraction bijection in the proof of Lemma 5.12 (Section 5.4,
+Figure 3) of `arXiv:2307.11439v1`.
 
 ## Formalization Notes
 
@@ -384,12 +384,12 @@ theorem expand_isContributingPartition {k m : ℕ} [NeZero m] (hk : 1 ≤ k)
     exact_mod_cast hdep_card
   nlinarith
 
-/-- Fixed-noncrossing-pairing contraction bijection (`\label{LoomLemma}`, combinatorial core):
+/-- Fixed-noncrossing-pairing contraction bijection (Lemma 5.12, combinatorial core):
 for $k \ge 1$, $m \ge 1$, and a partition $\xi$ of $\mathrm{Fin}\,(m + 2)$ whose first adjacent
 pair block is $B = \{i, i + 1\}$, contributing partitions $\pi$ realizing $\xi$ biject with pairs
 $(\eta, \pi')$ of a matching twist $\eta \in \mathfrak{S}_k$ and a contributing partition $\pi'$
 of the contracted strip realizing `contractEdgePartition ξ i`. -/
-noncomputable def contributingPartition_pairingEquiv {k m : ℕ} [NeZero m] (hk : 1 ≤ k)
+noncomputable def contributingPartitionPairingEquiv {k m : ℕ} [NeZero m] (hk : 1 ≤ k)
     (σ : Fin (m + 2) → Equiv.Perm (Fin (2 * k))) (ε : Fin (m + 2) → Bool)
     (ξ : Finpartition (Finset.univ : Finset (Fin (m + 2))))
     (i : ℕ) (hi : i + 1 < m + 2)

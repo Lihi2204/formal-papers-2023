@@ -12,10 +12,10 @@ module
 
 public import PaperLib.Optimization.NonsmoothOptimization.VectorBallSmoothing
 public import PaperLib.Optimization.Performative.Sensitivity
+public import PaperLib.Probability.StatisticalMechanics.LocalSpecification
 public import Mathlib.Probability.Kernel.Invariance
-public import Papers.arxiv_2310_05792.ProbTVBounds
-
 import PaperLib.Optimization.NonsmoothOptimization.SetSmoothness
+import Papers.arxiv_2310_05792.ProbTVBounds
 
 /-!
 # Problem Setup and Standing Assumptions for Two-Timescale Performative DFO
@@ -54,19 +54,19 @@ distances use the canonical `[0, 1]`-normalized `ProbabilityTheory.probTvDist`.
 
 Read against `arXiv:2310.05792v1`:
 
-* `introduction.tex`, `\eqref{perf}`: `perfRisk`, `decoupledPerfRisk`.
-* `problem_setup.tex`, `\eqref{eq:stationary}`, `\eqref{eq:grd}`, and line 63 (`{\cal L}_\delta`):
+* `introduction.tex`, performative risk objective: `perfRisk`, `decoupledPerfRisk`.
+* `problem_setup.tex`, stationary condition (line 6), Eq. (1) (line 57), and line 63:
   `IsEpsStationary`, `onePointGradEst`, `smoothedPerfRisk`.
-* `main_results.tex`, `\label{assu:Lip}` (Assumption 3.1): `IsSmoothPerfRisk`,
+* `main_results.tex`, Assumption 3.1 (lines 4–9): `IsSmoothPerfRisk`,
   `IsSmoothPerfRisk.perfRisk_sub_le`, `IsSmoothPerfRisk.abs_perfRisk_sub_perfRisk_sub_inner_le`.
-* `main_results.tex`, `\label{assu:BoundLoss}` (Assumption 3.2): `HasBoundedLoss`,
+* `main_results.tex`, Assumption 3.2 (lines 11–15): `HasBoundedLoss`,
   `HasBoundedLoss.of_continuous`, `HasBoundedLoss.integrable`, `HasBoundedLoss.abs_perfRisk_le`.
-* `main_results.tex`, `\label{assu:smooth_dist}` (Assumption 3.3): `HasLipschitzDistMap`.
-* `main_results.tex`, `\label{assu:FastMixing}` (Assumption 3.4): `HasGeometricMixing`.
-* `main_results.tex`, `\label{assu:smooth_kernel}` (Assumption 3.5): `HasSmoothKernel`,
+* `main_results.tex`, Assumption 3.3 (lines 16–20): `HasLipschitzDistMap`.
+* `main_results.tex`, Assumption 3.4 (lines 25–30): `HasGeometricMixing`.
+* `main_results.tex`, Assumption 3.5 (lines 32–38): `HasSmoothKernel`,
   `HasSmoothKernel.controlledKernel`.
-* `appendix.tex`, `\label{assu:lip_ell}` (Assumption E.1): `HasLipschitzLoss`.
-* `appendix.tex`, `\label{assu:alternative}` (Assumption F.6): `HasWassersteinSensitivity`.
+* `appendix.tex`, Assumption E.1 (lines 400–405): `HasLipschitzLoss`.
+* `appendix.tex`, Assumption F.1 (lines 750–756): `HasWassersteinSensitivity`.
 
 ## Formalization Notes
 
@@ -142,23 +142,23 @@ theorem smoothedPerfRisk_zero (ℓ : EuclideanSpace ℝ (Fin d) → Z → ℝ)
   rw [smoothedPerfRisk_def, ballSmoothedFun_zero_radius]
 
 omit [MeasurableSpace Z] in
-/-- Approximate `ε`-stationarity predicate `‖∇ f(θ)‖ ^ 2 ≤ ε` on `EuclideanSpace ℝ (Fin d)`. -/
+/-- Approximate `ε`-stationarity predicate: `f` is differentiable at `θ` and
+`‖∇ f(θ)‖ ^ 2 ≤ ε` on `EuclideanSpace ℝ (Fin d)`. -/
 def IsEpsStationary (f : EuclideanSpace ℝ (Fin d) → ℝ) (ε : ℝ)
     (θ : EuclideanSpace ℝ (Fin d)) : Prop :=
-  ‖gradient f θ‖ ^ 2 ≤ ε
+  DifferentiableAt ℝ f θ ∧ ‖gradient f θ‖ ^ 2 ≤ ε
 
 omit [MeasurableSpace Z] in
 /-- Definitional unfolding of `IsEpsStationary`. -/
 theorem isEpsStationary_def (f : EuclideanSpace ℝ (Fin d) → ℝ) (ε : ℝ)
     (θ : EuclideanSpace ℝ (Fin d)) :
-    IsEpsStationary f ε θ = (‖gradient f θ‖ ^ 2 ≤ ε) := by rfl
+    IsEpsStationary f ε θ = (DifferentiableAt ℝ f θ ∧ ‖gradient f θ‖ ^ 2 ≤ ε) := by rfl
 
 omit [MeasurableSpace Z] in
 /-- Equivalence characterization of `IsEpsStationary`. -/
-@[simp, grind =]
 theorem isEpsStationary_iff {f : EuclideanSpace ℝ (Fin d) → ℝ} {ε : ℝ}
     {θ : EuclideanSpace ℝ (Fin d)} :
-    IsEpsStationary f ε θ ↔ ‖gradient f θ‖ ^ 2 ≤ ε := by rfl
+    IsEpsStationary f ε θ ↔ DifferentiableAt ℝ f θ ∧ ‖gradient f θ‖ ^ 2 ≤ ε := by rfl
 
 omit [MeasurableSpace Z] in
 /-- One-point zeroth-order performative gradient estimator
@@ -243,7 +243,6 @@ theorem isSmoothPerfRisk_def (ℓ : EuclideanSpace ℝ (Fin d) → Z → ℝ)
         ∀ θ θ', ‖gradient (perfRisk ℓ D) θ - gradient (perfRisk ℓ D) θ'‖ ≤ L * ‖θ - θ'‖) := by rfl
 
 /-- Equivalence characterization of `IsSmoothPerfRisk`. -/
-@[simp, grind =]
 theorem isSmoothPerfRisk_iff :
     IsSmoothPerfRisk ℓ D L ↔
       0 < L ∧ Differentiable ℝ (perfRisk ℓ D) ∧
@@ -313,7 +312,6 @@ theorem hasBoundedLoss_def (ℓ : EuclideanSpace ℝ (Fin d) → Z → ℝ) (G :
     HasBoundedLoss ℓ G = (0 < G ∧ Measurable (Function.uncurry ℓ) ∧ ∀ θ z, |ℓ θ z| ≤ G) := by rfl
 
 /-- Equivalence characterization of `HasBoundedLoss`. -/
-@[simp, grind =]
 theorem hasBoundedLoss_iff :
     HasBoundedLoss ℓ G ↔ 0 < G ∧ Measurable (Function.uncurry ℓ) ∧ ∀ θ z, |ℓ θ z| ≤ G := by rfl
 
@@ -399,7 +397,6 @@ theorem hasLipschitzDistMap_def (D : EuclideanSpace ℝ (Fin d) → Measure Z) (
       (0 < L₁ ∧ ∀ θ₁ θ₂, probTvDist (D θ₁) (D θ₂) ≤ L₁ * ‖θ₁ - θ₂‖) := by rfl
 
 /-- Equivalence characterization of `HasLipschitzDistMap`. -/
-@[simp, grind =]
 theorem hasLipschitzDistMap_iff {D : EuclideanSpace ℝ (Fin d) → Measure Z} {L₁ : ℝ} :
     HasLipschitzDistMap D L₁ ↔
       0 < L₁ ∧ ∀ θ₁ θ₂, probTvDist (D θ₁) (D θ₂) ≤ L₁ * ‖θ₁ - θ₂‖ := by rfl
@@ -433,7 +430,6 @@ theorem hasGeometricMixing_def (T : EuclideanSpace ℝ (Fin d) → Kernel Z Z)
         ∀ θ (k : ℕ) z, probTvDist ((T θ ^ k) z) (D θ) ≤ M * ρ ^ k) := by rfl
 
 /-- Equivalence characterization of `HasGeometricMixing`. -/
-@[simp, grind =]
 theorem hasGeometricMixing_iff {T : EuclideanSpace ℝ (Fin d) → Kernel Z Z}
     {D : EuclideanSpace ℝ (Fin d) → Measure Z} {ρ M : ℝ} :
     HasGeometricMixing T D ρ M ↔
@@ -477,7 +473,6 @@ theorem hasSmoothKernel_def (T : EuclideanSpace ℝ (Fin d) → Kernel Z Z) (L�
       (0 ≤ L₂ ∧ ∀ θ₁ θ₂ z, probTvDist (T θ₁ z) (T θ₂ z) ≤ L₂ * ‖θ₁ - θ₂‖) := by rfl
 
 /-- Equivalence characterization of `HasSmoothKernel`. -/
-@[simp, grind =]
 theorem hasSmoothKernel_iff {T : EuclideanSpace ℝ (Fin d) → Kernel Z Z} {L₂ : ℝ} :
     HasSmoothKernel T L₂ ↔
       0 ≤ L₂ ∧ ∀ θ₁ θ₂ z, probTvDist (T θ₁ z) (T θ₂ z) ≤ L₂ * ‖θ₁ - θ₂‖ := by rfl
@@ -544,7 +539,6 @@ theorem hasLipschitzLoss_def (ℓ : EuclideanSpace ℝ (Fin d) → Z → ℝ) (L
     HasLipschitzLoss ℓ L₀ = (0 < L₀ ∧ ∀ θ₁ θ₂ z, |ℓ θ₁ z - ℓ θ₂ z| ≤ L₀ * ‖θ₁ - θ₂‖) := by rfl
 
 /-- Equivalence characterization of `HasLipschitzLoss`. -/
-@[simp, grind =]
 theorem hasLipschitzLoss_iff {ℓ : EuclideanSpace ℝ (Fin d) → Z → ℝ} {L₀ : ℝ} :
     HasLipschitzLoss ℓ L₀ ↔ 0 < L₀ ∧ ∀ θ₁ θ₂ z, |ℓ θ₁ z - ℓ θ₂ z| ≤ L₀ * ‖θ₁ - θ₂‖ := by rfl
 
@@ -590,7 +584,6 @@ theorem hasWassersteinSensitivity_def (ℓ : EuclideanSpace ℝ (Fin d) → Z �
       ((0 ≤ L₀ ∧ ∀ θ z z', |ℓ θ z - ℓ θ z'| ≤ L₀ * dist z z') ∧ IsEpsilonSensitive D L₁) := by rfl
 
 /-- Equivalence characterization of `HasWassersteinSensitivity`. -/
-@[simp, grind =]
 theorem hasWassersteinSensitivity_iff {ℓ : EuclideanSpace ℝ (Fin d) → Z → ℝ}
     {D : EuclideanSpace ℝ (Fin d) → Measure Z} {L₀ L₁ : ℝ} :
     HasWassersteinSensitivity ℓ D L₀ L₁ ↔

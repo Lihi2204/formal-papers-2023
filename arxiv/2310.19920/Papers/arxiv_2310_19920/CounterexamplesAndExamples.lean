@@ -9,10 +9,11 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2310_19920.ClassOneGeneration
 public import Papers.arxiv_2310_19920.ConsistencyCuts
 public import Papers.arxiv_2310_19920.ProjectionClassification
 
+import Papers.arxiv_2310_19920.ClassOneGeneration
+import Papers.arxiv_2310_19920.RLTLiftProject
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -55,13 +56,13 @@ Computing, 2023), proved under standard Lean axioms.
 ## Formalization Notes
 
 - `errata_prop3_zero_cone_counterexample` and `errata_prop3_step_length_zero_comb_counterexample`
-  witness the cone non-triviality condition `C ≠ {0}` in `\label{prop:class-0 vicinity}`
+  witness the cone non-triviality condition `C ≠ {0}` in Proposition 3
   (`CGLP.tex:392-403`) and the nonzero combination condition `∑ᵢ wᵢ aⁱ ≠ 0` in the step-length
   equality (`CGLP.tex:407`).
 - `errata_cor3_zero_row_counterexample` witnesses the nonzero constraint-row condition
-  `∀ i, a i ≠ 0` in `\label{cor:class1_special_2}` (`CGLP.tex:524-527`).
+  `∀ i, a i ≠ 0` in Corollary 3 (`CGLP.tex:524-527`).
 - `errata_cor5_degenerate_face_counterexample` witnesses the nonzero active-face condition
-  `coneFace a {jStar} ≠ {0}` in `\label{cor:class1_special_4}` (`CGLP.tex:553-561`).
+  `coneFace a {jStar} ≠ {0}` in Corollary 5 (`CGLP.tex:553-561`).
 -/
 
 public section

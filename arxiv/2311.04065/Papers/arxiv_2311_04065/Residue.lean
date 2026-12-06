@@ -75,7 +75,7 @@ regime `t ∈ (0, 2/3)`.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2311_04065
 
@@ -87,7 +87,7 @@ open Set Filter Topology
 `R(y, q, C, ε) = (1 - q²(1+ε)²/4)·5y⁴ + 7(1-ε)Cy^{5/2} - 2(4ε-1-ε²)C²y
 - ε(1-ε)C³y^{-1/2} - ε²C⁴y^{-2} + 5q²(1+ε)²/4` associated with the deformed boundary value
 problem. -/
-noncomputable def residueFunc (y q C ε : ℝ) : ℝ :=
+@[expose] noncomputable def residueFunc (y q C ε : ℝ) : ℝ :=
   (1 - q ^ 2 * (1 + ε) ^ 2 / 4) * 5 * y ^ 4
     + 7 * (1 - ε) * C * y ^ ((5 : ℝ) / 2)
     - 2 * (4 * ε - 1 - ε ^ 2) * C ^ 2 * y
@@ -180,22 +180,22 @@ theorem residueFunc_sq {u : ℝ} (hu : 0 < u) (q C ε : ℝ) :
 /-! ### Auxiliary parameter curves `ε̃_-(s)` and `ε̃_+(s)` and exact polynomial bounds -/
 
 /-- Lower deformation polynomial `ε̃_-(s) = 1 - (4/5)s³ + (3/5)s⁴`. -/
-noncomputable def epsTildeMinus (s : ℝ) : ℝ :=
+@[expose] noncomputable def epsTildeMinus (s : ℝ) : ℝ :=
   1 - (4 / 5) * s ^ 3 + 3 / 5 * s ^ 4
 
 /-- Upper deformation polynomial `ε̃_+(s) = 1 - (4/5)s³ + ((8 - 3s)/5)s⁴`. -/
-noncomputable def epsTildePlus (s : ℝ) : ℝ :=
+@[expose] noncomputable def epsTildePlus (s : ℝ) : ℝ :=
   1 - (4 / 5) * s ^ 3 + (8 - 3 * s) / 5 * s ^ 4
 
 /-- Exact degree-20 polynomial `P_-(u)` satisfying `R(s⁻¹, 1, 1, ε̃_-(s)) = P_-(√s)` for `s > 0`. -/
-noncomputable def resMinusPoly (u : ℝ) : ℝ :=
+@[expose] noncomputable def resMinusPoly (u : ℝ) : ℝ :=
   2 + 28 / 5 * u - (21 / 5) * u ^ 3 + 7 / 5 * u ^ 4 - (26 / 5) * u ^ 6
     - (4 / 5) * u ^ 7 + 51 / 20 * u ^ 8 + 3 / 5 * u ^ 9 + 72 / 25 * u ^ 10
     - (58 / 25) * u ^ 12 + 16 / 25 * u ^ 13 - (12 / 25) * u ^ 14 - (24 / 25) * u ^ 15
     - (19 / 100) * u ^ 16 + 9 / 25 * u ^ 17 + 24 / 25 * u ^ 18 - (9 / 25) * u ^ 20
 
 /-- Exact degree-24 polynomial `P_+(u)` satisfying `R(s⁻¹, 1, 1, ε̃_+(s)) = P_+(√s)` for `s > 0`. -/
-noncomputable def resPlusPoly (u : ℝ) : ℝ :=
+@[expose] noncomputable def resPlusPoly (u : ℝ) : ℝ :=
   -3 + 28 / 5 * u + 3 * u ^ 2 - (56 / 5) * u ^ 3 + 7 / 5 * u ^ 4 + 21 / 5 * u ^ 5
     - (36 / 5) * u ^ 6 - (4 / 5) * u ^ 7 + 6 * u ^ 8 + 8 / 5 * u ^ 9 + 57 / 25 * u ^ 10
     - (3 / 5) * u ^ 11 - (797 / 100) * u ^ 12 + 16 / 25 * u ^ 13 + 126 / 25 * u ^ 14
@@ -657,7 +657,7 @@ theorem existsUnique_epsPartialPlus {t C : ℝ} (ht : t ∈ Ioo 0 (2 / 3))
 
 /-- The unique deformation parameter `ε_+(t, C)` in `(1 + (2/5)t³, 1 + (13/20)t³)` at which
 `R(t⁻¹, 1 - (3/5)t³, C, ε) = 0`. -/
-noncomputable def epsPartialPlus (t C : ℝ) : ℝ :=
+@[expose] noncomputable def epsPartialPlus (t C : ℝ) : ℝ :=
   sInf {ε ∈ Ioo (1 + 2 / 5 * t ^ 3) (1 + 13 / 20 * t ^ 3) |
     residueFunc t⁻¹ (1 - (3 / 5) * t ^ 3) C ε = 0}
 

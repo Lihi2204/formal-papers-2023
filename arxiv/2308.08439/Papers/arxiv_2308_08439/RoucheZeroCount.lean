@@ -39,7 +39,7 @@ and uniform Riemann–Lebesgue remainder bounds on horizontal strips and large s
 
 ## Source correspondence
 
-* Section 2 (`\label{th1}`, lines 288–301 of `DiracTwoDelays.tex`).
+* Section 2 (Theorem 2.1, lines 288–301 of `DiracTwoDelays.tex`).
 -/
 
 public section

@@ -27,18 +27,22 @@ import Mathlib.Tactic.Positivity
 /-!
 # Core Definitions for the One-Way Partition Bound
 
-This module defines the objects of Section 2 of `arXiv:2302.10431` (`main.tex:184-218`):
+This module defines the objects of Section 2 of `arXiv:2302.10431v1` (`main.tex:184-218`), together
+with their generalization to arbitrary multi-output relations `R : X → Y → Z → Prop`:
 
-* Partial two-party functions `f : X → Y → Option Z` on finite input/output alphabets.
+* Partial two-party functions `f : X → Y → Option Z` and general relations
+  `R : X → Y → Z → Prop` (`R ⊆ X × Y × Z`) on finite input/output alphabets.
 * One-way deterministic and public-coin randomized communication protocols (both with arbitrary
   finite message alphabets `Fin M` of logarithmic cost `log₂ M` and with fixed-length bitstrings
   `Cslib.BitString c` of integer bit cost `c`), together with their worst-case error and
-  communication complexities `oneWayCommComplexity` and `oneWayBitComplexity`.
+  communication complexities (`oneWayCommComplexity`, `oneWayBitComplexity`, and their `*Rel`
+  counterparts).
 * One-way zero-communication protocols with abort (`DetZeroCommProtocol`), uniform non-abort
-  efficiency `HasUniformEfficiency`, conditional error `condErrorProb`, and optimal efficiency
-  `oneWayEfficiency`.
+  efficiency `HasUniformEfficiency`, conditional error (`condErrorProb`, `condErrorProbRel`), and
+  optimal efficiency (`oneWayEfficiency`, `oneWayEfficiencyRel`).
 * The primal and dual linear programs (`PrimalSolution`, `DualSolution`) defining the one-way
-  `ε`-partition bound `oneWayPartitionBound` and its dual optimum `oneWayPartitionDual`.
+  `ε`-partition bound (`oneWayPartitionBound`, `oneWayPartitionBoundRel`) and its dual optimum
+  (`oneWayPartitionDual`, `oneWayPartitionDualRel`).
 -/
 
 public section
@@ -165,10 +169,12 @@ noncomputable def equivMsg (X Y Z : Type*) (c : ℕ) :
 
 @[simp] theorem run_equivMsg (p : DetOneWayBitProtocol X Y Z c) (x : X) (y : Y) :
     (equivMsg X Y Z c p).run x y = p.run x y := by
+  cases p
   simp [equivMsg, DetOneWayProtocol.run, DetOneWayBitProtocol.run]
 
 @[simp] theorem run_equivMsg_symm (p : DetOneWayProtocol X Y Z (2 ^ c)) (x : X) (y : Y) :
     ((equivMsg X Y Z c).symm p).run x y = p.run x y := by
+  cases p
   simp [equivMsg, DetOneWayProtocol.run, DetOneWayBitProtocol.run]
 
 instance instFinite [Finite X] [Finite Y] [Finite Z] : Finite (DetOneWayBitProtocol X Y Z c) :=
@@ -647,5 +653,572 @@ theorem oneWayPartitionDual_eq_sSup {X Y Z : Type*} [Fintype X] [Fintype Y]
     (ε : ℝ) (f : X → Y → Option Z) :
     oneWayPartitionDual ε f =
       sSup ((fun d : DualSolution X Y Z => d.obj ε f) '' {d | d.IsFeasible f}) := by rfl
+
+/-! ### General multi-output relation formulation -/
+
+section Relations
+
+/-- The error probability `Pr[(x, y, P(x, y)) ∉ R]` of a public-coin one-way protocol `μ` on
+`(x, y)` against relation `R : X → Y → Z → Prop`. -/
+noncomputable def oneWayRelErrorProb {X Y Z : Type*} {M : ℕ} (μ : PublicCoinOneWay X Y Z M)
+    (R : X → Y → Z → Prop) (x : X) (y : Y) : ℝ :=
+  (μ.toOuterMeasure {p | ¬ R x y (p.run x y)}).toReal
+
+/-- Formula for `oneWayRelErrorProb` in terms of `PMF.toOuterMeasure`. -/
+theorem oneWayRelErrorProb_eq {X Y Z : Type*} {M : ℕ} (μ : PublicCoinOneWay X Y Z M)
+    (R : X → Y → Z → Prop) (x : X) (y : Y) :
+    oneWayRelErrorProb μ R x y = (μ.toOuterMeasure {p | ¬ R x y (p.run x y)}).toReal := by rfl
+
+theorem oneWayRelErrorProb_opt {X Y Z : Type*} {M : ℕ} (μ : PublicCoinOneWay X Y Z M)
+    {f : X → Y → Option Z} {x : X} {y : Y} {z : Z} (h : f x y = some z) :
+    oneWayRelErrorProb μ (fun x y z => f x y = some z) x y = oneWayErrorProb μ x y z := by
+  simp only [oneWayRelErrorProb, oneWayErrorProb, h, Option.some.injEq]
+  congr 2
+  ext p
+  exact not_congr eq_comm
+
+/-- A public-coin one-way protocol `μ` solves relation `R : X → Y → Z → Prop` with worst-case
+error at most `ε` on the domain `R⁻¹ = {(x, y) | ∃ z, R x y z}`. -/
+def OneWaySolvesRel {X Y Z : Type*} {M : ℕ} (μ : PublicCoinOneWay X Y Z M) (ε : ℝ)
+    (R : X → Y → Z → Prop) : Prop :=
+  ∀ x y, (∃ z : Z, R x y z) → oneWayRelErrorProb μ R x y ≤ ε
+
+/-- Characterization of `OneWaySolvesRel`. -/
+theorem oneWaySolvesRel_iff {X Y Z : Type*} {M : ℕ} {μ : PublicCoinOneWay X Y Z M} {ε : ℝ}
+    {R : X → Y → Z → Prop} :
+    OneWaySolvesRel μ ε R ↔ ∀ x y, (∃ z : Z, R x y z) → oneWayRelErrorProb μ R x y ≤ ε := by rfl
+
+theorem oneWaySolves_iff_rel {X Y Z : Type*} {M : ℕ} {μ : PublicCoinOneWay X Y Z M} {ε : ℝ}
+    {f : X → Y → Option Z} :
+    OneWaySolves μ ε f ↔ OneWaySolvesRel μ ε (fun x y z => f x y = some z) := by
+  constructor
+  · rintro h x y ⟨z, hz⟩
+    rw [oneWayRelErrorProb_opt μ hz]
+    exact h x y z hz
+  · intro h x y z hz
+    rw [← oneWayRelErrorProb_opt μ hz]
+    exact h x y ⟨z, hz⟩
+
+/-- The minimum positive message-alphabet size `M` of a public-coin one-way protocol solving
+relation `R` with worst-case error at most `ε`. -/
+noncomputable def oneWayMinMessagesRel {X Y Z : Type*} (ε : ℝ) (R : X → Y → Z → Prop) : ℕ :=
+  sInf {M : ℕ | 0 < M ∧ ∃ μ : PublicCoinOneWay X Y Z M, OneWaySolvesRel μ ε R}
+
+theorem oneWayMinMessages_eq_rel {X Y Z : Type*} (ε : ℝ) (f : X → Y → Option Z) :
+    oneWayMinMessages ε f = oneWayMinMessagesRel ε (fun x y z => f x y = some z) := by
+  simp only [oneWayMinMessages, oneWayMinMessagesRel, oneWaySolves_iff_rel]
+
+/-- The one-way public-coin randomized communication complexity `R^1_ε(R)`, measured as `log₂ M`
+for the minimum message-alphabet size `M` achieving worst-case error at most `ε`. -/
+noncomputable def oneWayCommComplexityRel {X Y Z : Type*} (ε : ℝ)
+    (R : X → Y → Z → Prop) : ℝ :=
+  Real.logb 2 (oneWayMinMessagesRel ε R : ℝ)
+
+/-- Formula for `oneWayCommComplexityRel` as `log₂` of `oneWayMinMessagesRel`. -/
+theorem oneWayCommComplexityRel_eq_logb {X Y Z : Type*} (ε : ℝ) (R : X → Y → Z → Prop) :
+    oneWayCommComplexityRel ε R = Real.logb 2 (oneWayMinMessagesRel ε R : ℝ) := by rfl
+
+theorem oneWayCommComplexity_eq_rel {X Y Z : Type*} (ε : ℝ) (f : X → Y → Option Z) :
+    oneWayCommComplexity ε f = oneWayCommComplexityRel ε (fun x y z => f x y = some z) := by
+  rw [oneWayCommComplexity_eq_logb, oneWayCommComplexityRel_eq_logb, oneWayMinMessages_eq_rel]
+
+/-- The error probability `Pr[(x, y, P(x, y)) ∉ R]` of a `c`-bit public-coin one-way protocol. -/
+noncomputable def oneWayBitRelErrorProb {X Y Z : Type*} {c : ℕ}
+    (μ : PublicCoinOneWayBit X Y Z c) (R : X → Y → Z → Prop) (x : X) (y : Y) : ℝ :=
+  (μ.toOuterMeasure {p | ¬ R x y (p.run x y)}).toReal
+
+theorem oneWayBitRelErrorProb_opt {X Y Z : Type*} {c : ℕ} (μ : PublicCoinOneWayBit X Y Z c)
+    {f : X → Y → Option Z} {x : X} {y : Y} {z : Z} (h : f x y = some z) :
+    oneWayBitRelErrorProb μ (fun x y z => f x y = some z) x y =
+      oneWayBitErrorProb μ x y z := by
+  simp only [oneWayBitRelErrorProb, oneWayBitErrorProb, h, Option.some.injEq]
+  congr 2
+  ext p
+  exact not_congr eq_comm
+
+/-- A `c`-bit public-coin one-way protocol solves relation `R` with worst-case error `≤ ε`. -/
+def OneWayBitSolvesRel {X Y Z : Type*} {c : ℕ} (μ : PublicCoinOneWayBit X Y Z c) (ε : ℝ)
+    (R : X → Y → Z → Prop) : Prop :=
+  ∀ x y, (∃ z : Z, R x y z) → oneWayBitRelErrorProb μ R x y ≤ ε
+
+theorem oneWayBitSolves_iff_rel {X Y Z : Type*} {c : ℕ} {μ : PublicCoinOneWayBit X Y Z c}
+    {ε : ℝ} {f : X → Y → Option Z} :
+    OneWayBitSolves μ ε f ↔ OneWayBitSolvesRel μ ε (fun x y z => f x y = some z) := by
+  constructor
+  · rintro h x y ⟨z, hz⟩
+    rw [oneWayBitRelErrorProb_opt μ hz]
+    exact h x y z hz
+  · intro h x y z hz
+    rw [← oneWayBitRelErrorProb_opt μ hz]
+    exact h x y ⟨z, hz⟩
+
+/-- The integer bit-length one-way public-coin communication complexity for relation `R`. -/
+noncomputable def oneWayBitComplexityRel {X Y Z : Type*} (ε : ℝ) (R : X → Y → Z → Prop) : ℕ :=
+  sInf {c : ℕ | ∃ μ : PublicCoinOneWayBit X Y Z c, OneWayBitSolvesRel μ ε R}
+
+theorem oneWayBitComplexity_eq_rel {X Y Z : Type*} (ε : ℝ) (f : X → Y → Option Z) :
+    oneWayBitComplexity ε f = oneWayBitComplexityRel ε (fun x y z => f x y = some z) := by
+  simp only [oneWayBitComplexity, oneWayBitComplexityRel, oneWayBitSolves_iff_rel]
+
+section OneWayRelBasic
+
+variable {X Y Z : Type*}
+
+/-- Embedding a `Fin M` protocol into a larger message alphabet `Fin N` (`M ≤ N`) preserves
+the worst-case error bound for relations. -/
+theorem exists_oneWaySolvesRel_of_le {M N : ℕ} (hMN : M ≤ N) {ε : ℝ}
+    {R : X → Y → Z → Prop} (hM : 0 < M) (μ : PublicCoinOneWay X Y Z M)
+    (hμ : OneWaySolvesRel μ ε R) :
+    ∃ ν : PublicCoinOneWay X Y Z N, OneWaySolvesRel ν ε R := by
+  let embed : DetOneWayProtocol X Y Z M → DetOneWayProtocol X Y Z N := fun p =>
+    { send := fun x => Fin.castLE hMN (p.send x)
+      output := fun m y =>
+        if h : m.val < M then p.output ⟨m.val, h⟩ y else p.output ⟨0, hM⟩ y }
+  refine ⟨μ.map embed, fun x y hxy => ?_⟩
+  have hrun : ∀ p : DetOneWayProtocol X Y Z M, (embed p).run x y = p.run x y := fun p => by
+    simp [embed, DetOneWayProtocol.run, (p.send x).isLt]
+  have hpre : embed ⁻¹' {q | ¬ R x y (q.run x y)} = {p | ¬ R x y (p.run x y)} := by
+    ext p
+    simp [hrun p]
+  have herr : oneWayRelErrorProb (μ.map embed) R x y = oneWayRelErrorProb μ R x y := by
+    rw [oneWayRelErrorProb, oneWayRelErrorProb, PMF.toOuterMeasure_map_apply, hpre]
+  rw [herr]
+  exact hμ x y hxy
+
+/-- Existence of a `c`-bit protocol solving `R` with error `ε` is equivalent to existence of a
+`2 ^ c`-message protocol solving `R` with error `ε`. -/
+theorem exists_oneWayBitSolvesRel_iff {c : ℕ} {ε : ℝ} {R : X → Y → Z → Prop} :
+    (∃ μ : PublicCoinOneWayBit X Y Z c, OneWayBitSolvesRel μ ε R) ↔
+      ∃ ν : PublicCoinOneWay X Y Z (2 ^ c), OneWaySolvesRel ν ε R := by
+  constructor
+  · rintro ⟨μ, hμ⟩
+    refine ⟨μ.map (DetOneWayBitProtocol.equivMsg X Y Z c), fun x y hxy => ?_⟩
+    rw [oneWayRelErrorProb, PMF.toOuterMeasure_map_apply]
+    have hpre : (DetOneWayBitProtocol.equivMsg X Y Z c) ⁻¹' {q | ¬ R x y (q.run x y)} =
+        {p | ¬ R x y (p.run x y)} := by
+      ext p
+      simp
+    rw [hpre]
+    exact hμ x y hxy
+  · rintro ⟨ν, hν⟩
+    refine ⟨ν.map (DetOneWayBitProtocol.equivMsg X Y Z c).symm, fun x y hxy => ?_⟩
+    rw [oneWayBitRelErrorProb, PMF.toOuterMeasure_map_apply]
+    have hpre :
+        (DetOneWayBitProtocol.equivMsg X Y Z c).symm ⁻¹' {q | ¬ R x y (q.run x y)} =
+          {p | ¬ R x y (p.run x y)} := by
+      ext p
+      simp
+    rw [hpre]
+    exact hν x y hxy
+
+/-- On finite input/output types with nonempty `Z`, the trivial protocol where Alice sends her
+entire input solves `R` with zero error using `|X|` messages. -/
+theorem exists_oneWaySolvesRel_card [Fintype X] [Nonempty Z]
+    {ε : ℝ} (hε : 0 ≤ ε) (R : X → Y → Z → Prop) :
+    ∃ μ : PublicCoinOneWay X Y Z (Fintype.card X), OneWaySolvesRel μ ε R := by
+  classical
+  let e : X ≃ Fin (Fintype.card X) := Fintype.equivFin X
+  let z₀ : Z := Classical.arbitrary Z
+  let p : DetOneWayProtocol X Y Z (Fintype.card X) :=
+    { send := fun x => e x
+      output := fun m y =>
+        let x := e.symm m
+        if hex : ∃ z : Z, R x y z then Classical.choose hex else z₀ }
+  refine ⟨PMF.pure p, fun x y hex => ?_⟩
+  have hrun : R x y (p.run x y) := by
+    have h : p.run x y = Classical.choose hex := by
+      simp [p, DetOneWayProtocol.run, hex]
+    rw [h]
+    exact Classical.choose_spec hex
+  have h0 : oneWayRelErrorProb (PMF.pure p) R x y = 0 := by
+    rw [oneWayRelErrorProb, PMF.toOuterMeasure_pure_apply]
+    simp [hrun]
+  linarith
+
+/-- On finite nonempty types with `0 ≤ ε`, `oneWayMinMessagesRel ε R` is positive and
+attained. -/
+theorem oneWayMinMessagesRel_spec [Finite X] [Nonempty X] [Nonempty Z]
+    {ε : ℝ} (hε : 0 ≤ ε) (R : X → Y → Z → Prop) :
+    0 < oneWayMinMessagesRel ε R ∧
+      ∃ μ : PublicCoinOneWay X Y Z (oneWayMinMessagesRel ε R), OneWaySolvesRel μ ε R := by
+  let := Fintype.ofFinite X
+  have hne :
+      {M : ℕ | 0 < M ∧ ∃ μ : PublicCoinOneWay X Y Z M, OneWaySolvesRel μ ε R}.Nonempty :=
+    ⟨Fintype.card X, Fintype.card_pos, exists_oneWaySolvesRel_card hε R⟩
+  exact Nat.sInf_mem hne
+
+/-- Any feasible positive message count upper-bounds `oneWayMinMessagesRel ε R`. -/
+theorem oneWayMinMessagesRel_le {M : ℕ} (hM : 0 < M) {ε : ℝ} {R : X → Y → Z → Prop}
+    (μ : PublicCoinOneWay X Y Z M) (hμ : OneWaySolvesRel μ ε R) :
+    oneWayMinMessagesRel ε R ≤ M :=
+  Nat.sInf_le ⟨hM, μ, hμ⟩
+
+/-- Exact relationship between bit-length complexity and message-count complexity for relations:
+`oneWayBitComplexityRel ε R = Nat.clog 2 (oneWayMinMessagesRel ε R)`. -/
+theorem oneWayBitComplexityRel_eq_clog [Finite X] [Nonempty X] [Nonempty Z]
+    {ε : ℝ} (hε : 0 ≤ ε) (R : X → Y → Z → Prop) :
+    oneWayBitComplexityRel ε R = Nat.clog 2 (oneWayMinMessagesRel ε R) := by
+  obtain ⟨hpos, μ₀, hμ₀⟩ := oneWayMinMessagesRel_spec hε R
+  apply le_antisymm
+  · apply Nat.sInf_le
+    rw [Set.mem_ofPred_eq, exists_oneWayBitSolvesRel_iff]
+    exact exists_oneWaySolvesRel_of_le (Nat.le_pow_clog (by decide) _) hpos μ₀ hμ₀
+  · have hne :
+        {c : ℕ | ∃ μ : PublicCoinOneWayBit X Y Z c, OneWayBitSolvesRel μ ε R}.Nonempty := by
+      refine ⟨Nat.clog 2 (oneWayMinMessagesRel ε R), ?_⟩
+      rw [Set.mem_ofPred_eq, exists_oneWayBitSolvesRel_iff]
+      exact exists_oneWaySolvesRel_of_le (Nat.le_pow_clog (by decide) _) hpos μ₀ hμ₀
+    obtain ⟨μ, hμ⟩ := Nat.sInf_mem hne
+    obtain ⟨ν, hν⟩ := exists_oneWayBitSolvesRel_iff.mp ⟨μ, hμ⟩
+    have hle : oneWayMinMessagesRel ε R ≤ 2 ^ oneWayBitComplexityRel ε R :=
+      oneWayMinMessagesRel_le (by positivity) ν hν
+    exact (Nat.clog_le_iff_le_pow (by decide)).mpr hle
+
+/-- Real-valued ceiling identity linking `oneWayBitComplexityRel` and
+`oneWayCommComplexityRel`: `oneWayBitComplexityRel ε R = ⌈oneWayCommComplexityRel ε R⌉`. -/
+theorem oneWayBitComplexityRel_eq_ceil_comm [Finite X] [Nonempty X] [Nonempty Z]
+    {ε : ℝ} (hε : 0 ≤ ε) (R : X → Y → Z → Prop) :
+    (oneWayBitComplexityRel ε R : ℤ) = ⌈oneWayCommComplexityRel ε R⌉ := by
+  rw [oneWayBitComplexityRel_eq_clog hε R, oneWayCommComplexityRel]
+  set M := oneWayMinMessagesRel ε R
+  have hMpos : 0 < M := (oneWayMinMessagesRel_spec hε R).1
+  have hMreal : (0 : ℝ) < (M : ℝ) := Nat.cast_pos.mpr hMpos
+  have h2pos : (1 : ℝ) < 2 := by norm_num
+  have hle : Real.logb 2 (M : ℝ) ≤ (Nat.clog 2 M : ℤ) := by
+    rw [Real.logb_le_iff_le_rpow h2pos hMreal]
+    norm_cast
+    exact Nat.le_pow_clog (by decide) M
+  symm
+  rw [Int.ceil_eq_iff]
+  refine ⟨?_, hle⟩
+  by_cases h0 : Nat.clog 2 M = 0
+  · rw [h0]
+    have hM1 : M ≤ 1 := by
+      have := (Nat.clog_le_iff_le_pow (b := 2) (by decide) (x := M) (y := 0)).mp (by omega)
+      simpa using this
+    have hMeq : M = 1 := by omega
+    simp [hMeq]
+  · have h1 : 1 ≤ Nat.clog 2 M := Nat.one_le_iff_ne_zero.mpr h0
+    have hlt : 2 ^ (Nat.clog 2 M - 1) < M := by
+      by_contra hge
+      push Not at hge
+      have := (Nat.clog_le_iff_le_pow (b := 2) (by decide)).mpr hge
+      omega
+    have hsub : ((Nat.clog 2 M : ℤ) - 1 : ℝ) = ((Nat.clog 2 M - 1 : ℕ) : ℝ) := by
+      rw [Int.cast_natCast, Nat.cast_sub h1, Nat.cast_one]
+    rw [hsub, Real.lt_logb_iff_rpow_lt h2pos hMreal]
+    exact_mod_cast hlt
+
+end OneWayRelBasic
+
+/-- The conditional error probability `Pr[(x, y, P^⊥(x, y)) ∉ R | P^⊥(x, y) ≠ ⊥]` of a
+zero-communication protocol `μ` on `(x, y)` against relation `R`. -/
+noncomputable def condErrorProbRel {X Y Z : Type*} (μ : PublicCoinZeroComm X Y Z)
+    (R : X → Y → Z → Prop) (x : X) (y : Y) : ℝ :=
+  (μ.toOuterMeasure {p | p.accept x = true ∧ ¬ R x y (p.output y)}).toReal / nonAbortProb μ x
+
+/-- Formula for `condErrorProbRel` as conditional outer measure ratio. -/
+theorem condErrorProbRel_eq {X Y Z : Type*} (μ : PublicCoinZeroComm X Y Z)
+    (R : X → Y → Z → Prop) (x : X) (y : Y) :
+    condErrorProbRel μ R x y =
+      (μ.toOuterMeasure {p | p.accept x = true ∧ ¬ R x y (p.output y)}).toReal /
+        nonAbortProb μ x := by rfl
+
+theorem condErrorProbRel_opt {X Y Z : Type*} (μ : PublicCoinZeroComm X Y Z)
+    {f : X → Y → Option Z} {x : X} {y : Y} {z : Z} (h : f x y = some z) :
+    condErrorProbRel μ (fun x y z => f x y = some z) x y = condErrorProb μ x y z := by
+  simp only [condErrorProbRel, condErrorProb, h, Option.some.injEq]
+  congr 3
+  ext p
+  exact and_congr_right fun _ => not_congr eq_comm
+
+/-- A public-coin zero-communication protocol solves relation `R` with conditional worst-case
+error at most `ε` on `R⁻¹ = {(x, y) | ∃ z, R x y z}`. -/
+def ZeroCommSolvesRel {X Y Z : Type*} (μ : PublicCoinZeroComm X Y Z) (ε : ℝ)
+    (R : X → Y → Z → Prop) : Prop :=
+  ∀ x y, (∃ z : Z, R x y z) → condErrorProbRel μ R x y ≤ ε
+
+/-- Characterization of `ZeroCommSolvesRel`. -/
+theorem zeroCommSolvesRel_iff {X Y Z : Type*} {μ : PublicCoinZeroComm X Y Z} {ε : ℝ}
+    {R : X → Y → Z → Prop} :
+    ZeroCommSolvesRel μ ε R ↔
+      ∀ x y, (∃ z : Z, R x y z) → condErrorProbRel μ R x y ≤ ε := by rfl
+
+theorem zeroCommSolves_iff_rel {X Y Z : Type*} {μ : PublicCoinZeroComm X Y Z} {ε : ℝ}
+    {f : X → Y → Option Z} :
+    ZeroCommSolves μ ε f ↔ ZeroCommSolvesRel μ ε (fun x y z => f x y = some z) := by
+  constructor
+  · rintro h x y ⟨z, hz⟩
+    rw [condErrorProbRel_opt μ hz]
+    exact h x y z hz
+  · intro h x y z hz
+    rw [← condErrorProbRel_opt μ hz]
+    exact h x y ⟨z, hz⟩
+
+/-- The one-way zero-communication efficiency `eff^1_ε(R)` for relation `R`. -/
+noncomputable def oneWayEfficiencyRel {X Y Z : Type*} (ε : ℝ)
+    (R : X → Y → Z → Prop) : ℝ :=
+  sSup {η : ℝ | ∃ μ : PublicCoinZeroComm X Y Z,
+    HasUniformEfficiency μ η ∧ ZeroCommSolvesRel μ ε R}
+
+/-- Formula for `oneWayEfficiencyRel` as a supremum. -/
+theorem oneWayEfficiencyRel_eq_sSup {X Y Z : Type*} (ε : ℝ) (R : X → Y → Z → Prop) :
+    oneWayEfficiencyRel ε R =
+      sSup {η : ℝ | ∃ μ : PublicCoinZeroComm X Y Z,
+        HasUniformEfficiency μ η ∧ ZeroCommSolvesRel μ ε R} := by rfl
+
+theorem oneWayEfficiency_eq_rel {X Y Z : Type*} (ε : ℝ) (f : X → Y → Option Z) :
+    oneWayEfficiency ε f = oneWayEfficiencyRel ε (fun x y z => f x y = some z) := by
+  simp only [oneWayEfficiency, oneWayEfficiencyRel, zeroCommSolves_iff_rel]
+
+namespace PrimalSolution
+
+variable {X Y Z : Type*}
+
+/-- Primal feasibility constraints for a general relation `R : X → Y → Z → Prop`:
+1. `∑_{A : x ∈ A} w_A = 1` for all `x ∈ X`,
+2. `∑_{z ∈ Z} w_{A, y, z} = w_A` for all `A ⊆ X`, `y ∈ Y`,
+3. `∑_{A : x ∈ A} ∑_{z : R x y z} w_{A, y, z} ≥ 1 - ε` for all `(x, y) ∈ R⁻¹`,
+4. `w_A ≥ 0` and `w_{A, y, z} ≥ 0`. -/
+structure IsFeasibleRel [Fintype X] [Fintype Z] (s : PrimalSolution X Y Z) (ε : ℝ)
+    (R : X → Y → Z → Prop) : Prop where
+  /-- Every `x ∈ X` has total covering weight `1`. -/
+  cover : ∀ x : X, (let := Classical.decEq X; ∑ A : Finset X with x ∈ A, s.wSet A) = 1
+  /-- For every `A ⊆ X` and `y ∈ Y`, the output weights sum to `w_A`. -/
+  marginal : ∀ (A : Finset X) (y : Y), ∑ z : Z, s.wOut A y z = s.wSet A
+  /-- For every `(x, y) ∈ R⁻¹`, the total weight on valid outputs is at least `1 - ε`. -/
+  correct : ∀ (x : X) (y : Y), (∃ z : Z, R x y z) →
+    1 - ε ≤
+      (let := Classical.decEq X
+       let := Classical.decPred (R x y)
+       ∑ A : Finset X with x ∈ A, ∑ z : Z with R x y z, s.wOut A y z)
+  /-- Subset weights are nonnegative. -/
+  wSet_nonneg : ∀ A : Finset X, 0 ≤ s.wSet A
+  /-- Output weights are nonnegative. -/
+  wOut_nonneg : ∀ (A : Finset X) (y : Y) (z : Z), 0 ≤ s.wOut A y z
+
+theorem isFeasible_iff_rel [Fintype X] [Fintype Z] {s : PrimalSolution X Y Z} {ε : ℝ}
+    {f : X → Y → Option Z} :
+    s.IsFeasible ε f ↔ s.IsFeasibleRel ε (fun x y z => f x y = some z) := by
+  classical
+  constructor
+  · rintro ⟨h1, h2, h3, h4, h5⟩
+    refine ⟨h1, h2, ?_, h4, h5⟩
+    rintro x y ⟨z, hz⟩
+    refine (h3 x y z hz).trans_eq ?_
+    dsimp only
+    refine Finset.sum_congr (by ext A; simp) fun A _ => ?_
+    rw [Finset.sum_eq_single z]
+    · intro z' hz' hne
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and, hz, Option.some.injEq] at hz'
+      exact absurd hz'.symm hne
+    · intro hnot
+      simp [hz] at hnot
+  · rintro ⟨h1, h2, h3, h4, h5⟩
+    refine ⟨h1, h2, ?_, h4, h5⟩
+    intro x y z hz
+    refine (h3 x y ⟨z, hz⟩).trans_eq ?_
+    dsimp only
+    refine Finset.sum_congr (by ext A; simp) fun A _ => ?_
+    rw [Finset.sum_eq_single z]
+    · intro z' hz' hne
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and, hz, Option.some.injEq] at hz'
+      exact absurd hz'.symm hne
+    · intro hnot
+      simp [hz] at hnot
+
+/-- Every primal solution feasible for `R` has objective at least `1` when `X` is nonempty. -/
+theorem one_le_obj_rel [Fintype X] [Fintype Z] [Nonempty X] {s : PrimalSolution X Y Z} {ε : ℝ}
+    {R : X → Y → Z → Prop} (hs : s.IsFeasibleRel ε R) : 1 ≤ s.obj := by
+  classical
+  obtain ⟨x₀⟩ := ‹Nonempty X›
+  have h1 : ∑ A : Finset X with x₀ ∈ A, s.wSet A = 1 := by
+    convert hs.cover x₀
+  calc (1 : ℝ) = ∑ A : Finset X with x₀ ∈ A, s.wSet A := h1.symm
+    _ ≤ ∑ A : Finset X, s.wSet A := Finset.sum_le_univ_sum_of_nonneg hs.wSet_nonneg
+    _ = s.obj := rfl
+
+/-- The singleton primal solution for a general relation `R`, assigning weight `1` to every
+singleton `{x}` (and outputting a valid `z` with `R x y z` when one exists). -/
+noncomputable def singletonRel [Nonempty Z] (R : X → Y → Z → Prop) : PrimalSolution X Y Z :=
+  let := Classical.decEq X
+  let := Classical.decEq Z
+  let := Classical.propDecidable
+  let z₀ : Z := Classical.arbitrary Z
+  { wSet := fun A => if A.card = 1 then 1 else 0
+    wOut := fun A y z =>
+      if h : A.card = 1 then
+        let x := (Finset.card_eq_one.mp h).choose
+        let zOut := if hex : ∃ z' : Z, R x y z' then Classical.choose hex else z₀
+        if z = zOut then 1 else 0
+      else 0 }
+
+theorem singletonRel_isFeasibleRel [Fintype X] [Fintype Z] [Nonempty Z]
+    {ε : ℝ} (hε : 0 ≤ ε) (R : X → Y → Z → Prop) :
+    (singletonRel R).IsFeasibleRel ε R := by
+  classical
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · intro x
+    have hsum : (∑ A : Finset X with x ∈ A, (singletonRel R).wSet A) =
+        (singletonRel R).wSet {x} := by
+      refine Finset.sum_eq_single ({x} : Finset X) ?_ ?_
+      · intro A hA hAne
+        simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hA
+        by_cases hcard : A.card = 1
+        · obtain ⟨x', rfl⟩ := Finset.card_eq_one.mp hcard
+          rw [Finset.mem_singleton] at hA
+          subst hA
+          exact absurd rfl hAne
+        · simp [singletonRel, hcard]
+      · intro hx; simp at hx
+    rw [hsum]
+    simp [singletonRel]
+  · intro A y
+    simp only [singletonRel]
+    split_ifs <;> simp
+  · intro x y hex
+    have hsum :
+        (∑ A : Finset X with x ∈ A, ∑ z : Z with R x y z, (singletonRel R).wOut A y z) =
+          ∑ z : Z with R x y z, (singletonRel R).wOut {x} y z := by
+      refine Finset.sum_eq_single ({x} : Finset X) ?_ ?_
+      · intro A hA hAne
+        simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hA
+        by_cases hcard : A.card = 1
+        · obtain ⟨x', rfl⟩ := Finset.card_eq_one.mp hcard
+          rw [Finset.mem_singleton] at hA
+          subst hA
+          exact absurd rfl hAne
+        · simp [singletonRel, hcard]
+      · intro hx; simp at hx
+    have hcard : ({x} : Finset X).card = 1 := Finset.card_singleton x
+    have hchoose : (Finset.card_eq_one.mp hcard).choose = x := by
+      have hspec := (Finset.card_eq_one.mp hcard).choose_spec
+      exact Finset.singleton_injective hspec.symm
+    let zStar : Z := Classical.choose hex
+    have hzStar : R x y zStar := Classical.choose_spec hex
+    have hval : (singletonRel R).wOut {x} y zStar = 1 := by
+      dsimp only [singletonRel]
+      rw [dite_eq_left hcard, hchoose, dite_eq_left hex, ite_eq_left rfl]
+    have hge1 : 1 ≤ ∑ z : Z with R x y z, (singletonRel R).wOut {x} y z := by
+      have hmem : zStar ∈ Finset.univ.filter (fun z : Z => R x y z) := by
+        simp [hzStar]
+      have hnonneg : ∀ z ∈ Finset.univ.filter (fun z : Z => R x y z),
+          0 ≤ (singletonRel R).wOut {x} y z := fun z _ => by
+        simp only [singletonRel]; split_ifs <;> norm_num
+      calc (1 : ℝ) = (singletonRel R).wOut {x} y zStar := hval.symm
+        _ ≤ ∑ z ∈ Finset.univ.filter (fun z : Z => R x y z), (singletonRel R).wOut {x} y z :=
+          Finset.single_le_sum hnonneg hmem
+    have hgoal : 1 - ε ≤
+        ∑ A : Finset X with x ∈ A, ∑ z : Z with R x y z, (singletonRel R).wOut A y z := by
+      rw [hsum]
+      linarith
+    convert hgoal
+  · intro A
+    simp only [singletonRel]
+    split_ifs <;> norm_num
+  · intro A y z
+    simp only [singletonRel]
+    split_ifs <;> norm_num
+
+end PrimalSolution
+
+/-- The one-way `ε`-partition bound `prt^1_ε(R)` for a general relation `R`. -/
+noncomputable def oneWayPartitionBoundRel {X Y Z : Type*} [Fintype X] [Fintype Z]
+    (ε : ℝ) (R : X → Y → Z → Prop) : ℝ :=
+  sInf (PrimalSolution.obj '' {s : PrimalSolution X Y Z | s.IsFeasibleRel ε R})
+
+/-- Formula for `oneWayPartitionBoundRel` as an infimum over feasible primal objectives. -/
+theorem oneWayPartitionBoundRel_eq_sInf {X Y Z : Type*} [Fintype X] [Fintype Z]
+    (ε : ℝ) (R : X → Y → Z → Prop) :
+    oneWayPartitionBoundRel ε R =
+      sInf (PrimalSolution.obj '' {s : PrimalSolution X Y Z | s.IsFeasibleRel ε R}) := by rfl
+
+theorem oneWayPartitionBound_eq_rel {X Y Z : Type*} [Fintype X] [Fintype Z]
+    (ε : ℝ) (f : X → Y → Option Z) :
+    oneWayPartitionBound ε f = oneWayPartitionBoundRel ε (fun x y z => f x y = some z) := by
+  simp only [oneWayPartitionBound, oneWayPartitionBoundRel, PrimalSolution.isFeasible_iff_rel]
+
+namespace DualSolution
+
+variable {X Y Z : Type*}
+
+/-- Dual objective `∑_{(x, y) ∈ R⁻¹} (1 - ε) μ_{x, y} - ∑_{x ∈ X} λ_x` for relation `R`. -/
+noncomputable def objRel [Fintype X] [Fintype Y] (d : DualSolution X Y Z) (ε : ℝ)
+    (R : X → Y → Z → Prop) : ℝ :=
+  let := Classical.decPred (fun p : X × Y => ∃ z : Z, R p.1 p.2 z)
+  (∑ p : X × Y with ∃ z : Z, R p.1 p.2 z, (1 - ε) * d.mu p.1 p.2) - ∑ x : X, d.lamX x
+
+/-- Formula for `DualSolution.objRel`. -/
+theorem objRel_eq [Fintype X] [Fintype Y] (d : DualSolution X Y Z) (ε : ℝ)
+    (R : X → Y → Z → Prop) :
+    d.objRel ε R =
+      (let := Classical.decPred (fun p : X × Y => ∃ z : Z, R p.1 p.2 z)
+       ∑ p : X × Y with ∃ z : Z, R p.1 p.2 z, (1 - ε) * d.mu p.1 p.2) -
+        ∑ x : X, d.lamX x := by rfl
+
+theorem obj_eq_rel [Fintype X] [Fintype Y] (d : DualSolution X Y Z) (ε : ℝ)
+    (f : X → Y → Option Z) :
+    d.obj ε f = d.objRel ε (fun x y z => f x y = some z) := by
+  classical
+  rw [d.obj_eq, d.objRel_eq]
+  congr 1
+  refine Finset.sum_congr ?_ fun _ _ => rfl
+  ext p
+  simp [Option.isSome_iff_exists]
+
+/-- Dual feasibility constraints for a general relation `R : X → Y → Z → Prop`:
+1. `∑_{x ∈ A : R x y z} μ_{x, y} ≤ λ_{A, y}` for all `A ⊆ X`, `(y, z) ∈ Y × Z`,
+2. `∑_{y ∈ Y} λ_{A, y} ≤ 1 + ∑_{x ∈ A} λ_x` for all `A ⊆ X`,
+3. `μ_{x, y} ≥ 0` and `λ_{A, y} ≥ 0`. -/
+structure IsFeasibleRel [Fintype Y] (d : DualSolution X Y Z) (R : X → Y → Z → Prop) : Prop where
+  /-- Fiber constraint `∑_{x ∈ A : R x y z} μ_{x, y} ≤ λ_{A, y}`. -/
+  fiber_le : ∀ (A : Finset X) (y : Y) (z : Z),
+    (let := Classical.decPred (fun x : X => R x y z)
+     ∑ x ∈ A with R x y z, d.mu x y) ≤ d.lamSet A y
+  /-- Subset constraint `∑_{y ∈ Y} λ_{A, y} ≤ 1 + ∑_{x ∈ A} λ_x`. -/
+  sum_lamSet_le : ∀ A : Finset X, (∑ y : Y, d.lamSet A y) ≤ 1 + ∑ x ∈ A, d.lamX x
+  /-- Nonnegativity of `μ_{x, y}`. -/
+  mu_nonneg : ∀ (x : X) (y : Y), 0 ≤ d.mu x y
+  /-- Nonnegativity of `λ_{A, y}`. -/
+  lamSet_nonneg : ∀ (A : Finset X) (y : Y), 0 ≤ d.lamSet A y
+
+theorem isFeasible_iff_rel [Fintype Y] {d : DualSolution X Y Z} {f : X → Y → Option Z} :
+    d.IsFeasible f ↔ d.IsFeasibleRel (fun x y z => f x y = some z) := by
+  classical
+  constructor
+  · rintro ⟨h1, h2, h3, h4⟩
+    refine ⟨fun A y z => ?_, h2, h3, h4⟩
+    refine le_trans (le_of_eq ?_) (h1 A y z)
+    refine Finset.sum_congr (by ext x; simp) fun _ _ => rfl
+  · rintro ⟨h1, h2, h3, h4⟩
+    refine ⟨fun A y z => ?_, h2, h3, h4⟩
+    refine le_trans (le_of_eq ?_) (h1 A y z)
+    refine Finset.sum_congr (by ext x; simp) fun _ _ => rfl
+
+theorem zero_isFeasibleRel [Fintype Y] (R : X → Y → Z → Prop) :
+    (zero (X := X) (Y := Y) (Z := Z)).IsFeasibleRel R := by
+  classical
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> simp [zero]
+
+end DualSolution
+
+/-- The optimal value of the dual linear program for the one-way `ε`-partition bound of `R`. -/
+noncomputable def oneWayPartitionDualRel {X Y Z : Type*} [Fintype X] [Fintype Y]
+    (ε : ℝ) (R : X → Y → Z → Prop) : ℝ :=
+  sSup ((fun d : DualSolution X Y Z => d.objRel ε R) '' {d | d.IsFeasibleRel R})
+
+/-- Formula for `oneWayPartitionDualRel` as a supremum over feasible dual objectives. -/
+theorem oneWayPartitionDualRel_eq_sSup {X Y Z : Type*} [Fintype X] [Fintype Y]
+    (ε : ℝ) (R : X → Y → Z → Prop) :
+    oneWayPartitionDualRel ε R =
+      sSup ((fun d : DualSolution X Y Z => d.objRel ε R) '' {d | d.IsFeasibleRel R}) := by rfl
+
+theorem oneWayPartitionDual_eq_rel {X Y Z : Type*} [Fintype X] [Fintype Y]
+    (ε : ℝ) (f : X → Y → Option Z) :
+    oneWayPartitionDual ε f = oneWayPartitionDualRel ε (fun x y z => f x y = some z) := by
+  simp only [oneWayPartitionDual, oneWayPartitionDualRel, DualSolution.isFeasible_iff_rel,
+    DualSolution.obj_eq_rel]
+
+end Relations
 
 end Papers.arxiv_2302_10431

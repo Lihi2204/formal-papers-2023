@@ -93,23 +93,23 @@ feedback-linearizing tracking control) from Han, Jasour, and Williams (`arXiv:23
 ## Source correspondence
 
 In `arXiv:2303.01631v2`:
-- Section 2 (`sec/problem_definition.tex`), discrete-time stochastic dynamics (`\label{eq:sysdyn}`),
-  polynomial obstacles (`\label{eq:obs}`), and Risk Bounded Motion Planning Problem:
-  `stochasticRollout`, `planningObjective`, `IsRiskBoundedPlan`.
+- Section 2 (`sec/problem_definition.tex`), discrete-time stochastic dynamics (Eq. (1), line 3),
+  polynomial obstacles (Eq. (2), line 9), and Risk Bounded Motion Planning Problem (Eq. (3),
+  lines 21--29): `stochasticRollout`, `planningObjective`, `IsRiskBoundedPlan`.
 - Section 3.3 (`sec/method/method_3_motion_prim.tex`), motion primitives and least-squares
   polynomial trajectory fitting: `MotionPrimitive`, `openLoopPrimitive`, `trajectoryFitLoss`,
   `linearParamTraj`, `trajEvalLinearMap`, `exists_minimizer_trajectoryFitLoss`.
-- Section 3.4, Example 1 (`sec/method/method_4_tube_construction.tex`, `\label{eq:dyn1}`,
-  `\label{tube_traj_quad}`): `underwaterStep`, `quadNominalTraj`, `integral_underwaterStep_zero`,
+- Section 3.4, Example 1 (`sec/method/method_4_tube_construction.tex`, Eq. (15), lines 45--50,
+  and Eq. (16), lines 53--59): `underwaterStep`, `quadNominalTraj`, `integral_underwaterStep_zero`,
   `integral_underwaterStep_one`, `integral_underwaterStep_uniform`.
-- Section 3.4, Example 2 (`sec/method/method_4_tube_construction.tex`, `\label{eq:dyn2}`):
+- Section 3.4, Example 2 (`sec/method/method_4_tube_construction.tex`, Eq. (17), lines 67--74):
   `groundVehicleStep`, `groundVehicleTrackingControl`, `groundVehicleTrackingPrimitive`,
   `groundVehicleStep_tracking_closedLoop`, `integral_groundVehicleStep_tracking_closedLoop`,
   `stochasticRollout_groundVehicle_tracking`, `integral_stochasticRollout_groundVehicle_pos`,
   `integral_groundVehicleStep_tracking_example2`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2303_01631
 
@@ -122,22 +122,24 @@ section PolyTrajectories
 
 /-- An `n`-dimensional polynomial nominal trajectory `t ↦ (p₀(t), ..., p_{n-1}(t))` represented
 by `n` univariate real polynomials. -/
+@[nolint defsWithUnderscore]
 abbrev PolyTrajectory (n : ℕ) : Type := Fin n → Polynomial ℝ
 
 /-- Evaluate an `n`-dimensional polynomial nominal trajectory `traj : PolyTrajectory n` at time
 `t : ℝ`, producing a point in `EuclideanSpace ℝ (Fin n)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def evalPolyTraj {n : ℕ} (traj : PolyTrajectory n) (t : ℝ) :
     EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 fun i ↦ (traj i).eval t
 
 /-- Definitional characterization of `evalPolyTraj`. -/
 theorem evalPolyTraj_def {n : ℕ} (traj : PolyTrajectory n) (t : ℝ) :
-    evalPolyTraj traj t = WithLp.toLp 2 fun i ↦ (traj i).eval t := rfl
+    evalPolyTraj traj t = WithLp.toLp 2 fun i ↦ (traj i).eval t := by rfl
 
 /-- Coordinate evaluation of `evalPolyTraj`. -/
 @[simp, grind =]
 lemma evalPolyTraj_apply {n : ℕ} (traj : PolyTrajectory n) (t : ℝ) (i : Fin n) :
-    evalPolyTraj traj t i = (traj i).eval t := rfl
+    evalPolyTraj traj t i = (traj i).eval t := by rfl
 
 /-- Evaluation of the zero polynomial trajectory vanishes identically. -/
 @[simp, grind =]
@@ -176,29 +178,32 @@ section StochasticDynamics
 /-- Discrete-time closed-loop motion primitive of horizon `T` with state dimension `n` and control
 dimension `m`: at each time step `k : Fin T`, maps the current state
 `x : EuclideanSpace ℝ (Fin n)` to a control input `mp k x : EuclideanSpace ℝ (Fin m)`. -/
+@[nolint defsWithUnderscore]
 abbrev MotionPrimitive (n m T : ℕ) : Type :=
   Fin T → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)
 
 /-- Open-loop (state-independent) motion primitive determined by a pre-computed control sequence
 `u : Fin T → EuclideanSpace ℝ (Fin m)`. -/
+@[nolint defsWithUnderscore]
 def openLoopPrimitive {n m T : ℕ} (u : Fin T → EuclideanSpace ℝ (Fin m)) :
     MotionPrimitive n m T :=
   fun k _ ↦ u k
 
 /-- Definitional characterization of `openLoopPrimitive`. -/
 theorem openLoopPrimitive_def {n m T : ℕ} (u : Fin T → EuclideanSpace ℝ (Fin m)) :
-    (openLoopPrimitive u : MotionPrimitive n m T) = fun k _ ↦ u k := rfl
+    (openLoopPrimitive u : MotionPrimitive n m T) = fun k _ ↦ u k := by rfl
 
 /-- Pointwise evaluation of `openLoopPrimitive`. -/
 @[simp, grind =]
 lemma openLoopPrimitive_apply {n m T : ℕ} (u : Fin T → EuclideanSpace ℝ (Fin m))
     (k : Fin T) (x : EuclideanSpace ℝ (Fin n)) :
-    openLoopPrimitive u k x = u k := rfl
+    openLoopPrimitive u k x = u k := by rfl
 
 /-- Finite-horizon trajectory `k ↦ stochasticRollout f x₀ mp w k` of the discrete-time stochastic
 nonlinear system
 $$\mathbf{x}_{t+1} = f(\mathbf{x}_t, \mathbf{u}_t(\mathbf{x}_t), \omega_t)$$
 starting from initial state `x₀` under motion primitive `mp` and noise realization `w`. -/
+@[nolint defsWithUnderscore]
 def stochasticRollout {n m T : ℕ} {Ω_w : Type*}
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m) → Ω_w → EuclideanSpace ℝ (Fin n))
     (x₀ : EuclideanSpace ℝ (Fin n)) (mp : MotionPrimitive n m T) (w : Fin T → Ω_w) :
@@ -213,14 +218,14 @@ theorem stochasticRollout_def {n m T : ℕ} {Ω_w : Type*}
     (x₀ : EuclideanSpace ℝ (Fin n)) (mp : MotionPrimitive n m T) (w : Fin T → Ω_w) :
     stochasticRollout f x₀ mp w = fun k ↦ Dynamics.stateRollout
       (fun j x _ ↦ if hj : j < T then f x (mp ⟨j, hj⟩ x) (w ⟨j, hj⟩) else x)
-      x₀ (fun _ ↦ ()) k.1 := rfl
+      x₀ (fun _ ↦ ()) k.1 := by rfl
 
 /-- At initial step `0`, `stochasticRollout f x₀ mp w 0` equals `x₀`. -/
 @[simp, grind =]
 lemma stochasticRollout_zero {n m T : ℕ} {Ω_w : Type*}
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m) → Ω_w → EuclideanSpace ℝ (Fin n))
     (x₀ : EuclideanSpace ℝ (Fin n)) (mp : MotionPrimitive n m T) (w : Fin T → Ω_w) :
-    stochasticRollout f x₀ mp w 0 = x₀ := rfl
+    stochasticRollout f x₀ mp w 0 = x₀ := by rfl
 
 /-- One-step stochastic transition equation for `stochasticRollout`: for `k : Fin T`,
 `stochasticRollout f x₀ mp w k.succ = f x_k (mp k x_k) (w k)` where `x_k` is the state at
@@ -315,6 +320,7 @@ $\mathbb{E}[\mathbf{x}_k]$ and a polynomial nominal trajectory $\bar{\mathbf{x}}
 normalized time nodes $t_k = k / T$ for $k = 1, \ldots, T$:
 $$\mathcal{L}(\bar{\mathbf{x}}) = \sum_{k=1}^{T}
   \left\|\mathbb{E}[\mathbf{x}_k] - \bar{\mathbf{x}}(k / T)\right\|^2.$$ -/
+@[nolint defsWithUnderscore]
 noncomputable def trajectoryFitLoss {Ω Ω_w : Type*} [MeasurableSpace Ω] {n m T : ℕ}
     (μ : Measure Ω)
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m) → Ω_w → EuclideanSpace ℝ (Fin n))
@@ -333,7 +339,7 @@ theorem trajectoryFitLoss_def {Ω Ω_w : Type*} [MeasurableSpace Ω] {n m T : �
     trajectoryFitLoss μ f x₀ mp w traj =
       ∑ k : Fin T,
         ‖(∫ ω, stochasticRollout f (x₀ ω) mp (w ω) k.succ ∂μ) -
-          evalPolyTraj traj ((k.1 + 1 : ℝ) / T)‖ ^ 2 := rfl
+          evalPolyTraj traj ((k.1 + 1 : ℝ) / T)‖ ^ 2 := by rfl
 
 /-- Nonnegativity of `trajectoryFitLoss`. -/
 theorem trajectoryFitLoss_nonneg {Ω Ω_w : Type*} [MeasurableSpace Ω] {n m T : ℕ}
@@ -367,6 +373,7 @@ theorem trajectoryFitLoss_eq_zero_iff {Ω Ω_w : Type*} [MeasurableSpace Ω] {n 
 $$\bar{\mathbf{x}}_\theta(t) = \sum_{j=0}^{p-1} \theta_j \, \phi_j(t)$$
 spanned by `p` basis polynomial trajectories `basis : Fin p → PolyTrajectory n` with parameter
 vector `θ : EuclideanSpace ℝ (Fin p)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def linearParamTraj {n p : ℕ} (basis : Fin p → PolyTrajectory n)
     (θ : EuclideanSpace ℝ (Fin p)) : PolyTrajectory n :=
   ∑ j : Fin p, θ j • basis j
@@ -374,7 +381,7 @@ noncomputable def linearParamTraj {n p : ℕ} (basis : Fin p → PolyTrajectory 
 /-- Definitional characterization of `linearParamTraj`. -/
 theorem linearParamTraj_def {n p : ℕ} (basis : Fin p → PolyTrajectory n)
     (θ : EuclideanSpace ℝ (Fin p)) :
-    linearParamTraj basis θ = ∑ j : Fin p, θ j • basis j := rfl
+    linearParamTraj basis θ = ∑ j : Fin p, θ j • basis j := by rfl
 
 /-- Coordinate polynomial of `linearParamTraj`. -/
 @[simp, grind =]
@@ -418,6 +425,7 @@ theorem evalPolyTraj_linearParamTraj {n p : ℕ} (basis : Fin p → PolyTrajecto
 /-- Linear evaluation operator mapping a parameter vector `θ : EuclideanSpace ℝ (Fin p)` to
 the stacked trajectory values `(evalPolyTraj (linearParamTraj basis θ) ((k + 1) / T))_{k, i}`
 in `EuclideanSpace ℝ (Fin T × Fin n)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def trajEvalLinearMap {n p T : ℕ} (basis : Fin p → PolyTrajectory n) :
     EuclideanSpace ℝ (Fin p) →ₗ[ℝ] EuclideanSpace ℝ (Fin T × Fin n) where
   toFun θ := WithLp.toLp 2 fun kn : Fin T × Fin n ↦
@@ -433,14 +441,14 @@ noncomputable def trajEvalLinearMap {n p T : ℕ} (basis : Fin p → PolyTraject
 theorem trajEvalLinearMap_def {n p T : ℕ} (basis : Fin p → PolyTrajectory n)
     (θ : EuclideanSpace ℝ (Fin p)) :
     trajEvalLinearMap (T := T) basis θ = WithLp.toLp 2 fun kn : Fin T × Fin n ↦
-      evalPolyTraj (linearParamTraj basis θ) ((kn.1.1 + 1 : ℝ) / T) kn.2 := rfl
+      evalPolyTraj (linearParamTraj basis θ) ((kn.1.1 + 1 : ℝ) / T) kn.2 := by rfl
 
 /-- Coordinate evaluation of `trajEvalLinearMap`. -/
 @[simp, grind =]
 lemma trajEvalLinearMap_apply {n p T : ℕ} (basis : Fin p → PolyTrajectory n)
     (θ : EuclideanSpace ℝ (Fin p)) (kn : Fin T × Fin n) :
     trajEvalLinearMap (T := T) basis θ kn =
-      evalPolyTraj (linearParamTraj basis θ) ((kn.1.1 + 1 : ℝ) / T) kn.2 := rfl
+      evalPolyTraj (linearParamTraj basis θ) ((kn.1.1 + 1 : ℝ) / T) kn.2 := by rfl
 
 private lemma euclideanSpace_norm_sq {ι : Type*} [Fintype ι] (v : EuclideanSpace ℝ ι) :
     ‖v‖ ^ 2 = ∑ i : ι, (v i) ^ 2 := by
@@ -508,6 +516,7 @@ theorem exists_minimizer_trajectoryFitLoss {Ω Ω_w : Type*} [MeasurableSpace Ω
 Problem:
 $$J(\mathbf{u}) = \mathbb{E}\left[l_f(\mathbf{x}_T) +
   \sum_{t=0}^{T-1} l(\mathbf{x}_t, \mathbf{u}_t(\mathbf{x}_t), \omega_t)\right].$$ -/
+@[nolint defsWithUnderscore]
 noncomputable def planningObjective {Ω Ω_w : Type*} [MeasurableSpace Ω] {n m T : ℕ}
     (μ : Measure Ω)
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m) → Ω_w → EuclideanSpace ℝ (Fin n))
@@ -536,7 +545,7 @@ theorem planningObjective_def {Ω Ω_w : Type*} [MeasurableSpace Ω] {n m T : �
           ∑ t : Fin T,
             l (stochasticRollout f (x₀ ω) mp (w ω) t.castSucc)
               (mp t (stochasticRollout f (x₀ ω) mp (w ω) t.castSucc))
-              (w ω t) ∂μ := rfl
+              (w ω t) ∂μ := by rfl
 
 /-- Specialization of `planningObjective` to an open-loop control sequence
 `u : Fin T → EuclideanSpace ℝ (Fin m)`. -/
@@ -584,6 +593,7 @@ theorem planningObjective_eq_add {Ω Ω_w : Type*} [MeasurableSpace Ω] {n m T :
 at every step `t : Fin T` and for every uncertain obstacle `i : Fin M` defined by
 `obs i (wObs ω t i) t x ≤ 0`, the collision probability is at most `deltaObs`, and the terminal
 goal-violation probability `x_T ∉ goal` is at most `deltaGoal`. -/
+@[nolint defsWithUnderscore]
 def IsRiskBoundedPlan {Ω Ω_w Ω_o : Type*} [MeasurableSpace Ω] {n m M T : ℕ}
     (μ : Measure Ω)
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m) → Ω_w → EuclideanSpace ℝ (Fin n))
@@ -612,7 +622,7 @@ theorem isRiskBoundedPlan_def {Ω Ω_w Ω_o : Type*} [MeasurableSpace Ω] {n m M
       ((∀ (t : Fin T) (i : Fin M),
         μ.real {ω | obs i (wObs ω t i) t
           (stochasticRollout f (x₀ ω) mp (w ω) t.castSucc) ≤ 0} ≤ deltaObs) ∧
-      μ.real {ω | stochasticRollout f (x₀ ω) mp (w ω) (Fin.last T) ∉ goal} ≤ deltaGoal) := rfl
+      μ.real {ω | stochasticRollout f (x₀ ω) mp (w ω) (Fin.last T) ∉ goal} ≤ deltaGoal) := by rfl
 
 /-- Equivalence characterization of `IsRiskBoundedPlan`. -/
 @[simp, grind =]
@@ -630,7 +640,7 @@ lemma isRiskBoundedPlan_iff {Ω Ω_w Ω_o : Type*} [MeasurableSpace Ω] {n m M T
         μ.real {ω | obs i (wObs ω t i) t
           (stochasticRollout f (x₀ ω) mp (w ω) t.castSucc) ≤ 0} ≤ deltaObs) ∧
       μ.real {ω | stochasticRollout f (x₀ ω) mp (w ω) (Fin.last T) ∉ goal} ≤ deltaGoal :=
-  Iff.rfl
+  by rfl
 
 end TrajectoryFittingAndObjective
 
@@ -679,7 +689,8 @@ private lemma integral_add_affine_trig_of_indepFun {Ω : Type*} [MeasurableSpace
 $$x_{t+1} = x_t + \Delta T (v_t + \omega_{v,t}) \cos(\theta_t + \omega_{\theta,t}), \qquad
   y_{t+1} = y_t + \Delta T (v_t + \omega_{v,t}) \sin(\theta_t + \omega_{\theta,t}),$$
 where `(x 0, x 1) = (x_t, y_t)` is the 2D position, `(u 0, u 1) = (v_t, θ_t)` is the velocity
-and heading command, and `(w 0, w 1) = (ω_{v,t}, ω_{θ,t})` is the velocity and angle noise. -/
+and heading command, and `(w 0, w 1) = (ω_{v,t}, ω_{\theta,t})` is the velocity and angle noise. -/
+@[nolint defsWithUnderscore]
 noncomputable def underwaterStep (dt : ℝ) (x : EuclideanSpace ℝ (Fin 2))
     (u : EuclideanSpace ℝ (Fin 2)) (w : EuclideanSpace ℝ (Fin 2)) :
     EuclideanSpace ℝ (Fin 2) :=
@@ -694,22 +705,23 @@ theorem underwaterStep_def (dt : ℝ) (x : EuclideanSpace ℝ (Fin 2))
     underwaterStep dt x u w = WithLp.toLp 2 ![
       x 0 + dt * (u 0 + w 0) * Real.cos (u 1 + w 1),
       x 1 + dt * (u 0 + w 0) * Real.sin (u 1 + w 1)
-    ] := rfl
+    ] := by rfl
 
 /-- First coordinate (`x`) update of `underwaterStep`. -/
 @[simp, grind =]
 lemma underwaterStep_zero (dt : ℝ) (x : EuclideanSpace ℝ (Fin 2))
     (u : EuclideanSpace ℝ (Fin 2)) (w : EuclideanSpace ℝ (Fin 2)) :
-    underwaterStep dt x u w 0 = x 0 + dt * (u 0 + w 0) * Real.cos (u 1 + w 1) := rfl
+    underwaterStep dt x u w 0 = x 0 + dt * (u 0 + w 0) * Real.cos (u 1 + w 1) := by rfl
 
 /-- Second coordinate (`y`) update of `underwaterStep`. -/
 @[simp, grind =]
 lemma underwaterStep_one (dt : ℝ) (x : EuclideanSpace ℝ (Fin 2))
     (u : EuclideanSpace ℝ (Fin 2)) (w : EuclideanSpace ℝ (Fin 2)) :
-    underwaterStep dt x u w 1 = x 1 + dt * (u 0 + w 0) * Real.sin (u 1 + w 1) := rfl
+    underwaterStep dt x u w 1 = x 1 + dt * (u 0 + w 0) * Real.sin (u 1 + w 1) := by rfl
 
 /-- Quadratic nominal trajectory family in 2D:
 $$x(t) = \theta_1 t, \qquad y(t) = \theta_2 x(t)^2 = \theta_2 (\theta_1 t)^2.$$ -/
+@[nolint defsWithUnderscore]
 noncomputable def quadNominalTraj (θ₁ θ₂ : ℝ) : PolyTrajectory 2 :=
   ![Polynomial.C θ₁ * Polynomial.X, Polynomial.C θ₂ * (Polynomial.C θ₁ * Polynomial.X) ^ 2]
 
@@ -717,17 +729,17 @@ noncomputable def quadNominalTraj (θ₁ θ₂ : ℝ) : PolyTrajectory 2 :=
 theorem quadNominalTraj_def (θ₁ θ₂ : ℝ) :
     quadNominalTraj θ₁ θ₂ =
       ![Polynomial.C θ₁ * Polynomial.X, Polynomial.C θ₂ * (Polynomial.C θ₁ * Polynomial.X) ^ 2] :=
-  rfl
+  by rfl
 
 /-- First coordinate polynomial of `quadNominalTraj`. -/
 @[simp, grind =]
 lemma quadNominalTraj_zero (θ₁ θ₂ : ℝ) :
-    quadNominalTraj θ₁ θ₂ 0 = Polynomial.C θ₁ * Polynomial.X := rfl
+    quadNominalTraj θ₁ θ₂ 0 = Polynomial.C θ₁ * Polynomial.X := by rfl
 
 /-- Second coordinate polynomial of `quadNominalTraj`. -/
 @[simp, grind =]
 lemma quadNominalTraj_one (θ₁ θ₂ : ℝ) :
-    quadNominalTraj θ₁ θ₂ 1 = Polynomial.C θ₂ * (Polynomial.C θ₁ * Polynomial.X) ^ 2 := rfl
+    quadNominalTraj θ₁ θ₂ 1 = Polynomial.C θ₂ * (Polynomial.C θ₁ * Polynomial.X) ^ 2 := by rfl
 
 /-- First coordinate evaluation `x(t) = θ₁ * t` of `quadNominalTraj`. -/
 theorem evalPolyTraj_quadNominalTraj_zero (θ₁ θ₂ t : ℝ) :
@@ -747,7 +759,7 @@ theorem quadNominalTraj_eq_linearParamTraj (θ₁ θ₂ : ℝ) :
   funext i
   fin_cases i <;> dsimp
   · simp [Fin.sum_univ_two, Polynomial.smul_eq_C_mul]
-  · simp only [linearParamTraj_apply, Fin.sum_univ_two, Fin.isValue,
+  · simp only [quadNominalTraj_one, linearParamTraj_apply, Fin.sum_univ_two, Fin.isValue,
       Matrix.cons_val_zero, Matrix.cons_val_one, Polynomial.smul_eq_C_mul, map_mul, map_pow]
     ring
 
@@ -877,6 +889,7 @@ $$\begin{aligned}
 where `(x 0, x 1, x 2, x 3) = (x_t, y_t, v_t, θ_t)` is the 4D state, `(u 0, u 1) = (a_t, u_t)` is
 the acceleration and steering-rate command, and `(w 0, w 1) = (ω_{v,t}, ω_{\theta,t})` is the
 velocity and heading noise. -/
+@[nolint defsWithUnderscore]
 noncomputable def groundVehicleStep (dt : ℝ) (x : EuclideanSpace ℝ (Fin 4))
     (u : EuclideanSpace ℝ (Fin 2)) (w : EuclideanSpace ℝ (Fin 2)) :
     EuclideanSpace ℝ (Fin 4) :=
@@ -895,35 +908,36 @@ theorem groundVehicleStep_def (dt : ℝ) (x : EuclideanSpace ℝ (Fin 4))
       x 1 + dt * x 2 * Real.sin (x 3),
       x 2 + dt * (u 0 + w 0),
       x 3 + dt * (u 1 + w 1)
-    ] := rfl
+    ] := by rfl
 
 /-- First coordinate (`x`) update of `groundVehicleStep`. -/
 @[simp, grind =]
 lemma groundVehicleStep_zero (dt : ℝ) (x : EuclideanSpace ℝ (Fin 4))
     (u : EuclideanSpace ℝ (Fin 2)) (w : EuclideanSpace ℝ (Fin 2)) :
-    groundVehicleStep dt x u w 0 = x 0 + dt * x 2 * Real.cos (x 3) := rfl
+    groundVehicleStep dt x u w 0 = x 0 + dt * x 2 * Real.cos (x 3) := by rfl
 
 /-- Second coordinate (`y`) update of `groundVehicleStep`. -/
 @[simp, grind =]
 lemma groundVehicleStep_one (dt : ℝ) (x : EuclideanSpace ℝ (Fin 4))
     (u : EuclideanSpace ℝ (Fin 2)) (w : EuclideanSpace ℝ (Fin 2)) :
-    groundVehicleStep dt x u w 1 = x 1 + dt * x 2 * Real.sin (x 3) := rfl
+    groundVehicleStep dt x u w 1 = x 1 + dt * x 2 * Real.sin (x 3) := by rfl
 
 /-- Third coordinate (`v`) update of `groundVehicleStep`. -/
 @[simp, grind =]
 lemma groundVehicleStep_two (dt : ℝ) (x : EuclideanSpace ℝ (Fin 4))
     (u : EuclideanSpace ℝ (Fin 2)) (w : EuclideanSpace ℝ (Fin 2)) :
-    groundVehicleStep dt x u w 2 = x 2 + dt * (u 0 + w 0) := rfl
+    groundVehicleStep dt x u w 2 = x 2 + dt * (u 0 + w 0) := by rfl
 
 /-- Fourth coordinate (`θ`) update of `groundVehicleStep`. -/
 @[simp, grind =]
 lemma groundVehicleStep_three (dt : ℝ) (x : EuclideanSpace ℝ (Fin 4))
     (u : EuclideanSpace ℝ (Fin 2)) (w : EuclideanSpace ℝ (Fin 2)) :
-    groundVehicleStep dt x u w 3 = x 3 + dt * (u 1 + w 1) := rfl
+    groundVehicleStep dt x u w 3 = x 3 + dt * (u 1 + w 1) := by rfl
 
 /-- State-dependent feedback-linearizing tracking controller for the ground vehicle model:
 $$a_t = \frac{\bar{v} - v_t}{\Delta T}, \qquad u_t = \frac{\bar{\theta} - \theta_t}{\Delta T},$$
 tracking target nominal velocity `vNom` and target nominal heading `θNom` over step `dt`. -/
+@[nolint defsWithUnderscore]
 noncomputable def groundVehicleTrackingControl (dt vNom θNom : ℝ)
     (x : EuclideanSpace ℝ (Fin 4)) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![(vNom - x 2) / dt, (θNom - x 3) / dt]
@@ -932,22 +946,23 @@ noncomputable def groundVehicleTrackingControl (dt vNom θNom : ℝ)
 theorem groundVehicleTrackingControl_def (dt vNom θNom : ℝ)
     (x : EuclideanSpace ℝ (Fin 4)) :
     groundVehicleTrackingControl dt vNom θNom x =
-      WithLp.toLp 2 ![(vNom - x 2) / dt, (θNom - x 3) / dt] := rfl
+      WithLp.toLp 2 ![(vNom - x 2) / dt, (θNom - x 3) / dt] := by rfl
 
 /-- First coordinate (`a`) of `groundVehicleTrackingControl`. -/
 @[simp, grind =]
 lemma groundVehicleTrackingControl_zero (dt vNom θNom : ℝ)
     (x : EuclideanSpace ℝ (Fin 4)) :
-    groundVehicleTrackingControl dt vNom θNom x 0 = (vNom - x 2) / dt := rfl
+    groundVehicleTrackingControl dt vNom θNom x 0 = (vNom - x 2) / dt := by rfl
 
 /-- Second coordinate (`u`) of `groundVehicleTrackingControl`. -/
 @[simp, grind =]
 lemma groundVehicleTrackingControl_one (dt vNom θNom : ℝ)
     (x : EuclideanSpace ℝ (Fin 4)) :
-    groundVehicleTrackingControl dt vNom θNom x 1 = (θNom - x 3) / dt := rfl
+    groundVehicleTrackingControl dt vNom θNom x 1 = (θNom - x 3) / dt := by rfl
 
 /-- Closed-loop motion primitive on `EuclideanSpace ℝ (Fin 4)` tracking nominal velocity and
 heading sequences `vNom θNom : Fin T → ℝ` over step size `dt`. -/
+@[nolint defsWithUnderscore]
 noncomputable def groundVehicleTrackingPrimitive {T : ℕ} (dt : ℝ)
     (vNom θNom : Fin T → ℝ) : MotionPrimitive 4 2 T :=
   fun k x ↦ groundVehicleTrackingControl dt (vNom k) (θNom k) x
@@ -955,14 +970,14 @@ noncomputable def groundVehicleTrackingPrimitive {T : ℕ} (dt : ℝ)
 /-- Definitional characterization of `groundVehicleTrackingPrimitive`. -/
 theorem groundVehicleTrackingPrimitive_def {T : ℕ} (dt : ℝ) (vNom θNom : Fin T → ℝ) :
     groundVehicleTrackingPrimitive dt vNom θNom =
-      fun k x ↦ groundVehicleTrackingControl dt (vNom k) (θNom k) x := rfl
+      fun k x ↦ groundVehicleTrackingControl dt (vNom k) (θNom k) x := by rfl
 
 /-- Pointwise evaluation of `groundVehicleTrackingPrimitive`. -/
 @[simp, grind =]
 lemma groundVehicleTrackingPrimitive_apply {T : ℕ} (dt : ℝ) (vNom θNom : Fin T → ℝ)
     (k : Fin T) (x : EuclideanSpace ℝ (Fin 4)) :
     groundVehicleTrackingPrimitive dt vNom θNom k x =
-      groundVehicleTrackingControl dt (vNom k) (θNom k) x := rfl
+      groundVehicleTrackingControl dt (vNom k) (θNom k) x := by rfl
 
 /-- **Closed-loop tracking reduction** for the ground vehicle model: when `dt ≠ 0`, applying
 `groundVehicleTrackingControl dt vNom θNom x` cancels `x 2` (`v_t`) and `x 3` (`θ_t`),

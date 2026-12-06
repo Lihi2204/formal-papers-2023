@@ -11,7 +11,6 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2305_01532.Defs
 public import PaperLib.Analysis.Sobolev.DirichletPoincare
 public import PaperLib.Analysis.Fourier.FejerStability
 
@@ -19,12 +18,14 @@ import Mathlib.Analysis.Calculus.Deriv.Basic
 import Mathlib.Data.Int.Interval
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
+import Papers.arxiv_2305_01532.Defs
 
 /-!
 # Trigonometric Polynomial Midpoint Bounds via Modified Poincaré
 
-Formalization of Section 6.2 of Faulhuber and Steinerberger,
-*Maximal polarization for periodic configurations on the real line* (IMRN 2024, `arXiv:2305.01532`):
+Formalization of Section 5.6 (Part 2) of Faulhuber and Steinerberger,
+*Maximal polarization for periodic configurations on the real line* (IMRN 2024,
+`arXiv:2305.01532v2`):
 
 1. **Modified Poincaré inequality** (`modified_poincare_inequality`): boundary-bounded `H¹`
    estimate on `[a, b]`, re-exported from `Sobolev.modified_poincare_inequality`.
@@ -50,13 +51,12 @@ All results are proved unconditionally under standard Lean axioms.
 
 ## Source correspondence
 
-* `polarization_final_arxiv.tex`, Section 6.2
-  (, lines 651–781):
-  * Proposition (Modified Poincaré Inequality, lines 664–670): `modified_poincare_inequality`.
-  * Lemma `\ref{lem:small}` (lines 654–657): `trigPoly_midpoint_min_le`,
-    `trigPoly_midpoint_sInf_le`.
+* `polarization_final_arxiv.tex`, Section 5.6 (`polarization_final_arxiv.tex:651-781`):
+  * Proposition 5.6.2 (Modified Poincaré Inequality, lines 664–670):
+    `modified_poincare_inequality`.
+  * Lemma 5.6.1 (lines 654–657): `trigPoly_midpoint_min_le`, `trigPoly_midpoint_sInf_le`.
   * Even-`n` tightness remark (lines 658–661): `trigPoly_midpoint_even_tightness`.
-  * Unlabelled Lemma (lines 766–769): `trigPoly_min_le_neg_div_three_sqrt`.
+  * Lemma 5.6.3 (lines 766–769): `trigPoly_min_le_neg_div_three_sqrt`.
 
 ## Formalization Notes
 
@@ -390,7 +390,7 @@ private lemma sum_exp_midpoint_eq_zero {n : ℕ} (hn : 0 < n) {j : ℤ}
     (mul_eq_zero.mp hgeom).resolve_left (sub_ne_zero.mpr hz_ne)
   rw [hsum0, mul_zero]
 
-/-! ### Lemma \ref{lem:small}: Equispaced midpoint negativity -/
+/-! ### Lemma 5.6.1: Equispaced midpoint negativity -/
 
 /-- **Equispaced midpoint bound for trigonometric polynomials**: a real-valued trigonometric
 polynomial `f` of degree at most `(n - 1) / 2` with zero constant term satisfies

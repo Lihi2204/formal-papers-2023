@@ -15,7 +15,7 @@ formalizing the compiled source `root.tex` (lines 9–900 before
 Note that `%`-commented draft blocks (`Nomenclature` at lines 84–150 and `Appendix C` at lines
 853–887) are excluded; because `Nomenclature` is commented out, compiled Roman section numbers
 shift by one relative to the prose outline in Section I. All references below therefore include exact
-compiled section titles, equation `\label`s, and line numbers in `root.tex`.
+compiled section titles, equation labels, and line numbers in `root.tex`.
 
 Every discrepancy is accompanied by a compiling Lean 4 counterexample on genuine well-posed market
 specifications (`IsWellPosedMarket`) and canonical Euclidean/measure-theoretic carriers in
@@ -54,7 +54,7 @@ specifications (`IsWellPosedMarket`) and canonical Euclidean/measure-theoretic c
 
 ### 2. Bonferroni Summation Indexing and Exploration Upper Bound (`range`, Remark 1)
 
-- **Source location**: `root.tex`, lines 311–318 (`\label{range}` and `Remark 1`),
+- **Source location**: `root.tex`, lines 311–318 (`range` and `Remark 1`),
   compiled Section III-B.
 - **Discrepancies**:
   1. `Remark 1` states Bonferroni's inequality indexed from `i = 0` to `N_{MG}`
@@ -82,8 +82,8 @@ specifications (`IsWellPosedMarket`) and canonical Euclidean/measure-theoretic c
 
 ### 3. Lower-Level `(M2)` Objective Sum and Free Shift Variable `η_i^l` (`objective2`, `lower_0`–`lower_4`)
 
-- **Source location**: `root.tex`, lines 353–388 (`\label{objective2}` and
-  `\label{lower_0}`–`\label{lower_4}`), compiled Section III-C ("Data-driven bidding strategy
+- **Source location**: `root.tex`, lines 353–388 (`objective2` and
+  `lower_0`–`lower_4`), compiled Section III-C ("Data-driven bidding strategy
   considering the worst-case reserve performance").
 - **Discrepancies**:
   1. Equation `objective2` (line 357) omits the time summation `∑_{t ∈ T}` inside the worst-case
@@ -122,7 +122,7 @@ specifications (`IsWellPosedMarket`) and canonical Euclidean/measure-theoretic c
      - `ps` (line 420) writes `2 Δt m^s P^s` rather than `2 (Δt)^2 m^s P^s` (the derivative of
        `m^s (Δt P^s)^2` with respect to `P^s`).
      - `pex` (line 424) writes `π^e + μ^{pb} = 0` rather than `Δt π^e + μ^{pb} = 0` (matching the
-       objective term `Δt π^e P^{ex}`; note also that lines 424 and 434 share duplicate `\label{pex}`).
+       objective term `Δt π^e P^{ex}`; note also that lines 424 and 434 share duplicate label `pex`).
      - `csc7` (line 473) and `csc8` (line 477) write `μ^{dnpl}` and `μ^{uppl}` instead of the
        reserve duals `μ^{dnrl}` and `μ^{uprl}`.
   2. **Big-$M$ complementarity (`bigm`, line 484)**: omits the binary integrality condition
@@ -147,8 +147,8 @@ specifications (`IsWellPosedMarket`) and canonical Euclidean/measure-theoretic c
 
 ### 5. Out-of-Sample Index Count (`empirical_violation`) and Expected Improvement (`out_of_sample`)
 
-- **Source location**: `root.tex`, lines 557–571 (`\label{empirical_violation}` and
-  `\label{out_of_sample}`), compiled Section IV-B and IV-C (referenced as Section V-B/C in prose).
+- **Source location**: `root.tex`, lines 557–571 (`empirical_violation` and
+  `out_of_sample`), compiled Section IV-B and IV-C (referenced as Section V-B/C in prose).
 - **Discrepancies**:
   1. Equation `empirical_violation` (line 557) sums from `s = 0` to `N_{OS}` (`N_{OS} + 1` terms)
      while dividing by `N_{OS}`, which produces `(N_{OS} + 1) / N_{OS} > 1` (`151/150` when
@@ -173,7 +173,7 @@ specifications (`IsWellPosedMarket`) and canonical Euclidean/measure-theoretic c
 
 - **Source location**: `root.tex`, lines 776–848 (compiled Section VIII,
   "Appendix A: Proofs for the existence and uniqueness of game solution",
-  unlabeled Jacobian display eq. `(50)` at lines 812–829, and `\label{objective3}` / eq. `(51)` at
+  unlabeled Jacobian display eq. `(50)` at lines 812–829, and `objective3` / eq. `(51)` at
   lines 834–842).
 - **Discrepancies**:
   1. **Jacobian indefiniteness**: Equation `(50)` (`appAAsWrittenJacobian`) omits one factor of
@@ -228,7 +228,7 @@ specifications (`IsWellPosedMarket`) and canonical Euclidean/measure-theoretic c
   section (lines 84–150) and `Appendix C` (lines 853–887) are `%`-commented out in `root.tex`, they
   are excluded, and compiled Roman section numbers shift by one relative to the outline at the end
   of Section I (`Model formulation` is compiled Section III and referenced as Section IV in prose).
-  Citations below specify compiled section titles and exact `root.tex` `\label{...}` identifiers.
+  Citations below specify compiled section titles and exact `root.tex` equation identifiers.
 - **Included theory**: All analytical definitions and mathematical claims covering the empirical
   1-Wasserstein ambiguity ball, upper-level ISO dispatch `(M1)`, DRJCC/DRCC reserve compliance,
   Bonferroni bounds, dual-norm CVaR equivalence, lower-level microgrid two-stage DRO `(M2)`, exact
@@ -237,8 +237,8 @@ specifications (`IsWellPosedMarket`) and canonical Euclidean/measure-theoretic c
   violation rate, evaluation loss, Gaussian process surrogate conditioning and hyperparameter
   posterior, Expected Improvement acquisition calculus and optimizer existence, finite-step
   incumbent monotonicity, and discrete grid-search spacing), variational-inequality and
-  Monderer–Shapley potential-game analysis, non-degenerate 3-bus market witnesses, and formal
-  counterexamples/repairs for compiled statement discrepancies.
+  coupled-constraint generalized Nash / potential-game analysis, non-degenerate 3-bus market
+  witnesses, and formal counterexamples/repairs for compiled statement discrepancies.
 - **Outside formalization scope**: The Python (`CVXPY`/`scikit-optimize`) empirical experiments,
   historical CAISO solar forecast error / UK Power Networks / IEEE 30-bus numerical datasets
   (`Table I`, `Table II`, numerical runtime benchmarks in compiled Sections V–VI), and external
@@ -251,14 +251,13 @@ specifications (`IsWellPosedMarket`) and canonical Euclidean/measure-theoretic c
 
 | Module | Compiled source coverage (`root.tex`) | Principal formal contents |
 |:--- |:--- |:--- |
-| [`Papers/arxiv_2306_12644.lean`](Papers/arxiv_2306_12644/) | All active compiled sections | Umbrella re-export module |
 | [`Defs.lean`](Papers/arxiv_2306_12644/Defs.lean) | Section III (`Model formulation`, A–D) & Section IV (`evaluated_function`, `empirical_violation`) | `MarketSpec`, `IsWellPosedMarket`, `ambiguitySet`, `(M1)`–`(M3)` predicates, as-written & repaired KKT/CVaR/Big-$M$/objective definitions |
 | [`RiskChance.lean`](Papers/arxiv_2306_12644/RiskChance.lean) | Section III-A–C (`ambiguity set_2`, `DRJCC`, `DRCC`, `range`, Remark 1, `convex_constraint_1`–`4`, `objective2`, `lower_0`–`4`) | Wasserstein ball properties, Bonferroni bounds, exact dual-norm CVaR equivalence (`isDRCVaR_iff_isCVaRRepaired`), exact linear-DRO penalty duality (`mgDROPenalty_eq_lin_dual`, `isLeast_mgLinearDROObj`) |
 | [`BilevelKKT.lean`](Papers/arxiv_2306_12644/BilevelKKT.lean) | Section III-C–D (`lower_0`–`4`, `ps`–`csc8`, `bigm`, `objective3`) | Collapse of free-`η_i^l` DRO formulation, `StrongConvexOn` in `P^s`, QP & `ParamProgram` strong duality, `IsMPECLinearDROKKT` characterization, `bigMExact` equivalence, exact MPEC objective linearization |
 | [`BayesianOpt.lean`](Papers/arxiv_2306_12644/BayesianOpt.lean) | Section IV (Algorithm 1, `gpr`, `evaluated_function`, `empirical_violation`, `out_of_sample`, `new_sample_point`) & Section VI-B/D | `empiricalJointViolationRate` (`≤ 1`), `boEvalFun`, GP predictive mean/covariance/variance and hyperparameter posterior, `boExpectedImprovement` integral & monotonicity, `exists_gpSurrogate_boAcquisitionMaximizer`, `boRecordSample` monotonicity, `boGridPoint` spacing |
-| [`VariationalGame.lean`](Papers/arxiv_2306_12644/VariationalGame.lean) | Section III (`M1`–`M3`), Section IV (`Remark 2`), Section VIII / Appendix A (`upper`, `discrete_points`, `game_map`, eq. `(50)`) | `DispatchVar`/`CoupledGameVar` Euclidean carriers, closed convex & compact boxes, skew-symmetric `dispatchGameMatrix`, coupled-game operator monotonicity, Hartman–Stampacchia VI existence, `appAAsWrittenJacobian` indefiniteness |
-| [`PotentialGame.lean`](Papers/arxiv_2306_12644/PotentialGame.lean) | Section III (`M1`–`M3`), Section IV (`Remark 2`), Section VIII / Appendix A (eq. `(51)` / `objective3`) | Physical dispatch strong monotonicity and VI/QP uniqueness (`existsUnique_isVariationalInequalitySol_dispatchQuad`), exact potential game Nash equilibrium (`exists_isNashEquilibriumOn_dispatch_of_compact`), line-integral identities (`coupledGameIntegral_eq_thetaRepaired`), reserve non-uniqueness (`exists_nonunique_coupledGame_and_thetaRepaired_witness`) |
-| [`CaseWitnesses.lean`](Papers/arxiv_2306_12644/CaseWitnesses.lean) | Section III–VI joint model verification | Concrete non-degenerate 3-bus, 2-microgrid market `threeBusMarket` jointly certifying `(M1)`, repaired `(M2)` & `(M3)`, `ParamProgram` strong duality, Big-$M$, VI/QP/potential equilibria, and `threeBusBOState` Bayesian optimization steps |
+| [`VariationalGame.lean`](Papers/arxiv_2306_12644/VariationalGame.lean) | Section III (`M1`–`M3`), Section IV (`Remark 2`), Section VIII / Appendix A (`upper`, `discrete_points`, `game_map`, eq. `(50)`) | `DispatchVar`/`CoupledGameVar` Euclidean carriers, closed convex & compact boxes (both without and with `IsCVaRRepaired`: `dispatchCVaRFeasibleSet`, `coupledGameCVaRBoxFeasibleSet`), skew-symmetric `dispatchGameMatrix`, coupled-game operator monotonicity, Hartman–Stampacchia VI existence, `appAAsWrittenJacobian` indefiniteness |
+| [`PotentialGame.lean`](Papers/arxiv_2306_12644/PotentialGame.lean) | Section III (`M1`–`M3`), Section IV (`Remark 2`), Section VIII / Appendix A (eq. `(51)` / `objective3`) | Physical dispatch strong monotonicity and VI/QP uniqueness (`existsUnique_isVariationalInequalitySol_dispatchQuad`), exact potential game Nash equilibrium, coupled-constraint Generalized Nash Equilibria (`IsGeneralizedNashEquilibriumOn`, `coupledGamePayoff`, `coupledDispatchPayoff`), line-integral identities (`coupledGameIntegral_eq_thetaRepaired`), reserve non-uniqueness (`exists_nonunique_coupledGame_and_thetaRepaired_witness`) |
+| [`CaseWitnesses.lean`](Papers/arxiv_2306_12644/CaseWitnesses.lean) | Section III–VI joint model verification | Concrete non-degenerate 3-bus, 2-microgrid market `threeBusMarket` jointly certifying `(M1)`, repaired `(M2)` & `(M3)`, `ParamProgram` strong duality, Big-$M$, VI/QP/GNE/potential equilibria (including CVaR-constrained boxes `cvarBox_and_coupledGNE_threeBus`), and `threeBusBOState` Bayesian optimization steps |
 | [`Errata.lean`](Papers/arxiv_2306_12644/Errata.lean) | Discrepancies across Sections III, IV, VIII (Appendix A) | Lean counterexamples on well-posed `MarketSpec` and Euclidean spaces paired with sharp amended theorems (documented in `## Formalization Notes`) |
 
 ## Key Formal Results
@@ -266,5 +265,5 @@ specifications (`IsWellPosedMarket`) and canonical Euclidean/measure-theoretic c
 - **Chance constraints & Wasserstein DRO duality (`RiskChance.lean`)**: Under `0 < M.nS` and `0 ≤ M.nu`, the repaired `ℓ∞` dual-norm CVaR system `IsCVaRRepaired` is equivalent to `ChanceConstrained.IsDRCVaRFeasible` (`isDRCVaR_iff_isCVaRRepaired`) and implies both marginal DRCC compliance (`isDRCCCompliant_of_isCVaRRepaired`) and, under Bonferroni summation, joint compliance `IsDRJCCCompliant` (`isDRJCCCompliant_of_isCVaRRepaired_bonferroni`). For the lower level `(M2)`, strong 1-Wasserstein duality yields `mgDROPenalty_eq_lin_dual` and attains the minimum linear-DRO objective (`isLeast_mgLinearDROObj`).
 - **Bilevel strong duality & MPEC linearization (`BilevelKKT.lean`)**: `mgLinearDROObj` is strictly and strongly convex in `P^s` with modulus `2 * M.mgCostquad i * M.dt ^ 2` (`strongConvexOn_mgLinearDRO_eliminated_Ps`), KKT feasibility `IsMPECLinearDROKKT` characterizes global `(M2)` optimality (`isLinearDROPrimalOpt_iff_exists_isMPECLinearDROKKT`) and all five `ParamProgram` strong-duality projections (`isStrongDual_mgLinearDROParamProgram_of_isMPECLinearDROKKT`), `bigMExact` characterizes `IsCompPair` (`isCompPair_iff_exists_bigMExact`), and `isoObjective` equals both `mpecLinearDROObjective` and `mpecObjectiveRepaired` on feasible MPEC points.
 - **Bayesian optimization (`BayesianOpt.lean`)**: Establishes `empiricalJointViolationRate ≤ 1`, closed-form Gaussian process posterior conditioning (`boPredMean_obs_eq`, `boPredVar_obs_eq_zero`, `boPredVar_pos_of_posDef`), Expected Improvement monotonicity and positivity for `0 < std` (`boExpectedImprovement_pos_of_pos`), global acquisition maximizer existence on the compact box `boExplorationBox` (`exists_gpSurrogate_boAcquisitionMaximizer`), one-step incumbent loss monotonicity (`boRecordSample_bestLoss_le`), and strict monotonicity/endpoint containment of `boGridPoint`.
-- **Variational inequality & potential game (`VariationalGame.lean`, `PotentialGame.lean`)**: Proves `symmPart_dispatchGameMatrix`, positive semidefinite monotonicity of `coupledGameMap` (`isMonotoneOperatorOn_coupledGameMap`), Hartman–Stampacchia equilibrium existence on compact boxes (`exists_isVariationalInequalitySol_coupledGameBox`), unique physical dispatch `(P^g, P^s)` (`existsUnique_isVariationalInequalitySol_dispatchQuad`), exact Monderer–Shapley potential game Nash existence (`exists_isNashEquilibriumOn_dispatch_of_compact`), and exact line-integral equivalence `coupledGameIntegral_eq_thetaRepaired`.
-- **Discrepancy witnesses & non-degeneracy (`Errata.lean`, `CaseWitnesses.lean`)**: Documents six groups of algebraic/formulation discrepancies in compiled equations and Appendix A, pairing each with a compiling counterexample on genuine well-posed market specifications and a sharp amended theorem, while jointly witnessing the entire repaired framework on `threeBusMarket`.
+- **Variational inequality, coupled-constraint GNE, & potential game (`VariationalGame.lean`, `PotentialGame.lean`)**: Proves `symmPart_dispatchGameMatrix`, positive semidefinite monotonicity of `coupledGameMap` (`isMonotoneOperatorOn_coupledGameMap`), Hartman–Stampacchia equilibrium existence on compact CVaR-constrained boxes (`exists_isVariationalInequalitySol_coupledGameCVaRBox`, whose points satisfy `IsISOFeasible` and `IsDRJCCCompliant`), unique physical dispatch `(P^g, P^s)` (`existsUnique_isVariationalInequalitySol_dispatchQuad`), coupled-constraint Generalized Nash Equilibrium existence for both the full Stackelberg/GNEP game (`exists_isGeneralizedNashEquilibriumOn_coupledGameCVaRBox`) and the primal potential game (`exists_isGeneralizedNashEquilibriumOn_coupledDispatchCVaRBox`), and exact line-integral equivalence `coupledGameIntegral_eq_thetaRepaired`.
+- **Discrepancy witnesses & non-degeneracy (`Errata.lean`, `CaseWitnesses.lean`)**: Documents six groups of algebraic/formulation discrepancies in compiled equations and Appendix A, pairing each with a compiling counterexample on genuine well-posed market specifications and a sharp amended theorem, while jointly witnessing the entire repaired framework (including `cvarBox_and_coupledGNE_threeBus`) on `threeBusMarket`.

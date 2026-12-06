@@ -22,12 +22,13 @@ axioms by providing:
 
 ## Main declarations
 
-* `Papers.arxiv_2310_04283.powerLaw_correctedGrowthConst_le` and
-  `Papers.arxiv_2310_04283.correctedGrowthMax_powerLaw_le`: Remark 7 comparison for the
-  corrected per-step growth constant `𝒢'_k = 1 + c₀ λ_k* / (λ_k* - λ_{k+1}*)` against `𝒢_k` under
-  power-law decay `λ_k* = (k + 1)^{-γ}` (`γ ≥ 1`), showing `𝒢'_k ≤ 1 + c₀ (k + 2)^γ`, exact
-  equality `1 + c₀ (k + 2)` at `γ = 1`, strict separation `1 + c₀ < 𝒢'_k` for `0 < c₀`, and the
-  uniform bound `𝒢' ≤ (1 + c₀) (K + 1)^γ`.
+* `Papers.arxiv_2310_04283.powerIterGrowthMax_powerLaw_le`,
+  `Papers.arxiv_2310_04283.powerLaw_correctedGrowthConst_le`, and
+  `Papers.arxiv_2310_04283.correctedGrowthMax_powerLaw_le`: Remark 7 power-law bound
+  `𝒢 ≤ 1 + c₀` for the paper's `powerIterGrowthMax` (`λ_k* = (k + 1)^{-γ}`, `γ ≥ 1`), alongside
+  the comparison for the corrected per-step growth constant `𝒢'_k = 1 + c₀ λ_k* / (λ_k* - λ_{k+1}*)`
+  (`𝒢'_k ≤ 1 + c₀ (k + 2)^γ`, exact equality `1 + c₀ (k + 2)` at `γ = 1`, strict separation
+  `1 + c₀ < 𝒢'_k` for `0 < c₀`, and `𝒢' ≤ (1 + c₀) (K + 1)^γ`).
 * `Papers.arxiv_2310_04283.counterexample_cor_power_iteration2_unaligned_sign`: explicit
   3-dimensional counterexample on `exampleSpectrumSetupFinThree` (`K = 2`, `c₀ = 2`, `ε = 1 / 10`,
   `t = 400`) showing that all hypotheses of Corollary 4.2 without sign alignment `0 ≤ ⟪x₀ k, u_k⟫`
@@ -40,8 +41,8 @@ axioms by providing:
 
 ## Source correspondence
 
-* Remark 7 (`example_paper.tex:474-475`): `powerLaw_correctedGrowthConst_le`,
-  `correctedGrowthMax_powerLaw_le`.
+* Remark 7 (`example_paper.tex:474-475`): `powerIterGrowthMax_powerLaw_le`,
+  `powerLaw_correctedGrowthConst_le`, `correctedGrowthMax_powerLaw_le`.
 * Corollary 4.2:
   `counterexample_cor_power_iteration2_unaligned_sign`.
 * Theorem 4.1, Remark 5, Corollary 4.2, Remark 6 non-vacuity:
@@ -49,10 +50,11 @@ axioms by providing:
 
 ## Formalization Notes
 
-* In Remark 7 (`example_paper.tex:474-475`), the bound `𝒢 ≤ c₀ + 1` holds for `powerIterGrowthMax`
-  (`powerLaw_growth_constant_le`), whereas the corrected growth constant `correctedGrowthMax` (`𝒢'`)
-  appearing in the proof of Lemma 4.8 and Theorem 4.1 grows as `1 + c₀ (k + 2)^γ` and strictly
-  exceeds `1 + c₀` for `c₀ > 0` (`powerLaw_correctedGrowthConst_le`).
+* In Remark 7 (`example_paper.tex:474-475`), the bound `𝒢 ≤ c₀ + 1` holds literally for
+  `powerIterGrowthMax` (`powerLaw_growth_constant_le`, `powerIterGrowthMax_powerLaw_le`), which
+  is retained in Theorem 4.1, Remark 5, Corollary 4.2, and Remark 6; the auxiliary growth constant
+  `correctedGrowthConst` (`𝒢'_k`) appearing internally in Lemma 4.8 grows as `1 + c₀ (k + 2)^γ`
+  and strictly exceeds `1 + c₀` for `c₀ > 0` (`powerLaw_correctedGrowthConst_le`).
 * In Corollary 4.2, obtaining `‖v_k - u_k‖₂ ≤ ε` literally (rather
   than up to a sign flip `alignedUnitVec (v_k) u_k`) requires the consistent sign initialization
   `0 ≤ ⟪x₀ k, u_k⟫` (`counterexample_cor_power_iteration2_unaligned_sign`).
@@ -65,7 +67,27 @@ namespace Papers.arxiv_2310_04283
 open Matrix
 open scoped RealInnerProductSpace BigOperators
 
-/-! ### Remark 7: Power-Law Comparison for the Corrected Growth Constant -/
+/-! ### Remark 7: Power-Law Bounds for `𝒢` and Comparison with `𝒢'` -/
+
+/-- Power-law specialization of Remark 7 (`example_paper.tex:474-475`) for a `SpectrumSetup d`
+whose eigenvalues satisfy `S.lamStar j = ((j.1 + 1 : ℝ) ^ γ)⁻¹` (`1 ≤ γ`): for any `K ≤ d` and
+`0 ≤ c₀`, `powerIterGrowthMax S c₀ K ≤ 1 + c₀`. -/
+theorem powerIterGrowthMax_powerLaw_le {d K : ℕ} (S : SpectrumSetup d) {c₀ γ : ℝ}
+    (hc₀ : 0 ≤ c₀) (hγ : 1 ≤ γ) (hK : K ≤ d)
+    (hpow : ∀ j : Fin d, S.lamStar j = ((j.1 + 1 : ℝ) ^ γ)⁻¹) :
+    powerIterGrowthMax S c₀ K ≤ 1 + c₀ := by
+  rcases Nat.eq_zero_or_pos K with rfl | hKpos
+  · rw [powerIterGrowthMax_zero]; linarith
+  · rw [powerIterGrowthMax_le_iff S c₀ hKpos]
+    intro k hk
+    by_cases hk1 : k + 1 < d
+    · have hkd : k < d := Nat.lt_of_succ_lt hk1
+      rw [powerIterGrowthConst_of_lt S c₀ hk1, hpow ⟨k, hkd⟩, hpow ⟨k + 1, hk1⟩]
+      have hcast : ((⟨k + 1, hk1⟩ : Fin d).1 + 1 : ℝ) = (k + 2 : ℝ) := by push_cast; ring
+      simp only [hcast]
+      exact (powerLaw_growth_constant_le hc₀ hγ k).2
+    · rw [powerIterGrowthConst_of_le S c₀ (not_lt.mp hk1)]
+      linarith
 
 /-- **Remark 7 (`example_paper.tex:474-475`) for the Corrected Growth Constant**: under power-law
 eigenvalue decay `lam_k = ((k + 1) ^ γ)⁻¹` (`γ ≥ 1`, `0 ≤ c₀`), the corrected per-step growth
@@ -192,24 +214,21 @@ private theorem exampleFinThree_lamStar_vals :
   rw [SpectrumSetup.eigengap_eq_sub_lamStarExt, S.lamStarExt_of_le (by decide), sub_zero] at hg2
   exact ⟨h0, h1, hg2⟩
 
-private theorem exampleFinThree_correctedGrowthMax :
-    correctedGrowthMax exampleSpectrumSetupFinThree 2 2 = 5 := by
+private theorem exampleFinThree_powerIterGrowthMax :
+    powerIterGrowthMax exampleSpectrumSetupFinThree 2 2 = 3 := by
   let S := exampleSpectrumSetupFinThree
-  have heig := exampleSpectrumSetupFinThree_eigengap_values
-  have h0 : correctedGrowthConst S 2 0 = 5 := by
-    rw [correctedGrowthConst_of_lt S 2 (by decide : 0 < 3), S.lamStar_zero (by decide)]
-    have hg0 : S.eigengap ⟨0, by decide⟩ = 1 / 2 := heig.1
-    rw [hg0]; norm_num
-  have h1 : correctedGrowthConst S 2 1 = 5 := by
-    rw [correctedGrowthConst_of_lt S 2 (by decide : 1 < 3)]
-    have hl1 : S.lamStar ⟨1, by decide⟩ = 1 / 2 := exampleFinThree_lamStar_vals.2.1
-    have hg1 : S.eigengap ⟨1, by decide⟩ = 1 / 4 := heig.2.1
-    rw [hl1, hg1]; norm_num
-  refine le_antisymm ((correctedGrowthMax_le_iff S 2 (by decide)).mpr fun k hk ↦ ?_)
-    (h0 ▸ correctedGrowthConst_le_correctedGrowthMax S 2 (by decide : 0 < 2))
+  have hv := exampleFinThree_lamStar_vals
+  have h0 : powerIterGrowthConst S 2 0 = 3 := by
+    rw [powerIterGrowthConst_of_lt S 2 (by decide : 0 + 1 < 3), hv.1, hv.2.1]
+    norm_num
+  have h1 : powerIterGrowthConst S 2 1 = 2 := by
+    rw [powerIterGrowthConst_of_lt S 2 (by decide : 1 + 1 < 3), hv.2.1, hv.2.2]
+    norm_num
+  refine le_antisymm ((powerIterGrowthMax_le_iff S 2 (by decide)).mpr fun k hk ↦ ?_)
+    (h0 ▸ powerIterGrowthConst_le_powerIterGrowthMax S 2 (by decide : 0 < 2))
   rcases k with _ | _ | _
   · exact h0.le
-  · exact h1.le
+  · linarith
   · omega
 
 private theorem exampleFinThree_spectralLogGap {k : ℕ} (hk : k < 2) :
@@ -251,7 +270,7 @@ private theorem exampleFinThree_tailLogGap {j : ℕ} (hj : j + 1 < 3) :
 
 private theorem exampleFinThree_ht_bounds :
     (∀ k (hk : k < 2),
-      max (Real.log (2 * correctedGrowthMax exampleSpectrumSetupFinThree 2 2))
+      max (Real.log (2 * powerIterGrowthMax exampleSpectrumSetupFinThree 2 2))
           (((2 - 1 - k : ℕ) : ℝ) * 3 +
             Real.log (140 * 2 * (2 : ℝ) / exampleSpectrumSetupFinThree.minEigengap 2 ^ 2)) /
         (Real.log (7 * exampleSpectrumSetupFinThree.lamStar ⟨k, by omega⟩ +
@@ -260,7 +279,7 @@ private theorem exampleFinThree_ht_bounds :
             exampleSpectrumSetupFinThree.lamStar ⟨k, by omega⟩)) ≤
         (400 : ℝ)) ∧
     (∀ k (hk : k < 2),
-      11 * max (Real.log (correctedGrowthMax exampleSpectrumSetupFinThree 2 2))
+      11 * max (Real.log (powerIterGrowthMax exampleSpectrumSetupFinThree 2 2))
           (((2 - 1 - k : ℕ) : ℝ) +
             Real.log (2 * (2 : ℝ) /
               (min (1 / 10 : ℝ) 1 * exampleSpectrumSetupFinThree.minEigengap 2))) /
@@ -275,7 +294,7 @@ private theorem exampleFinThree_ht_bounds :
         Real.log (7 * exampleSpectrumSetupFinThree.lamStarExt (k + 1) +
           exampleSpectrumSetupFinThree.lamStar ⟨k, by omega⟩)) ∧
     ((11 / (2 / 5 : ℝ)) *
-        (max (Real.log (correctedGrowthMax exampleSpectrumSetupFinThree 2 2))
+        (max (Real.log (powerIterGrowthMax exampleSpectrumSetupFinThree 2 2))
             (Real.log (2 / exampleSpectrumSetupFinThree.minEigengap 2)) +
           ((2 : ℝ) + Real.log ((2 : ℝ) / min (1 / 10 : ℝ) 1))) ≤
         (400 : ℝ)) ∧
@@ -284,11 +303,11 @@ private theorem exampleFinThree_ht_bounds :
         Real.log (exampleSpectrumSetupFinThree.lamStar ⟨j + 1, hj⟩))⁻¹ ≤ (400 : ℝ)) := by
   have hmin : exampleSpectrumSetupFinThree.minEigengap 2 = 1 / 4 :=
     exampleSpectrumSetupFinThree_eigengap_values.2.2.2
-  have hG : correctedGrowthMax exampleSpectrumSetupFinThree 2 2 = 5 :=
-    exampleFinThree_correctedGrowthMax
-  have hlog5 : Real.log 5 ≤ 2 := real_log_le_of_le_pow (by norm_num) (by norm_num)
+  have hG : powerIterGrowthMax exampleSpectrumSetupFinThree 2 2 = 3 :=
+    exampleFinThree_powerIterGrowthMax
+  have hlog3 : Real.log 3 ≤ 2 := real_log_le_of_le_pow (by norm_num) (by norm_num)
+  have hlog6 : Real.log 6 ≤ 2 := real_log_le_of_le_pow (by norm_num) (by norm_num)
   have hlog8 : Real.log 8 ≤ 3 := real_log_le_of_le_pow (by norm_num) (by norm_num)
-  have hlog10 : Real.log 10 ≤ 3 := real_log_le_of_le_pow (by norm_num) (by norm_num)
   have hlog20 : Real.log 20 ≤ 4 := real_log_le_of_le_pow (by norm_num) (by norm_num)
   have hlog160 : Real.log 160 ≤ 6 := real_log_le_of_le_pow (by norm_num) (by norm_num)
   have hlog8960 : Real.log 8960 ≤ 10 := real_log_le_of_le_pow (by norm_num) (by norm_num)
@@ -296,7 +315,7 @@ private theorem exampleFinThree_ht_bounds :
   have hgap25 : (2 / 5 : ℝ) ≤ Real.log (5 / 3) := by linarith
   have hgap_pos : (0 : ℝ) < Real.log (5 / 3) := by linarith
   have hrem5 : ∀ k (hk : k < 2),
-      max (Real.log (2 * correctedGrowthMax exampleSpectrumSetupFinThree 2 2))
+      max (Real.log (2 * powerIterGrowthMax exampleSpectrumSetupFinThree 2 2))
           (((2 - 1 - k : ℕ) : ℝ) * 3 +
             Real.log (140 * 2 * (2 : ℝ) / exampleSpectrumSetupFinThree.minEigengap 2 ^ 2)) /
         (Real.log (7 * exampleSpectrumSetupFinThree.lamStar ⟨k, by omega⟩ +
@@ -306,16 +325,16 @@ private theorem exampleFinThree_ht_bounds :
         (400 : ℝ) := by
     intro k hk
     rw [exampleFinThree_spectralLogGap hk, hG, hmin]
-    have hnum_eval : (2 : ℝ) * 5 = 10 := by norm_num
+    have hnum_eval : (2 : ℝ) * 3 = 6 := by norm_num
     have hbig_eval : 140 * 2 * (2 : ℝ) / (1 / 4 : ℝ) ^ 2 = 8960 := by norm_num
     have hk_le : ((2 - 1 - k : ℕ) : ℝ) ≤ 1 := by exact_mod_cast (by omega : 2 - 1 - k ≤ 1)
-    have hnum_le : max (Real.log 10) (((2 - 1 - k : ℕ) : ℝ) * 3 + Real.log 8960) ≤ 13 :=
+    have hnum_le : max (Real.log 6) (((2 - 1 - k : ℕ) : ℝ) * 3 + Real.log 8960) ≤ 13 :=
       max_le (by linarith) (by linarith)
     rw [hnum_eval, hbig_eval]
     have hdiv := div_le_div₀ (by positivity) hnum_le (by norm_num : (0 : ℝ) < 1 / 2) hgap53
     linarith
   have hcor42 : ∀ k (hk : k < 2),
-      11 * max (Real.log (correctedGrowthMax exampleSpectrumSetupFinThree 2 2))
+      11 * max (Real.log (powerIterGrowthMax exampleSpectrumSetupFinThree 2 2))
           (((2 - 1 - k : ℕ) : ℝ) +
             Real.log (2 * (2 : ℝ) /
               (min (1 / 10 : ℝ) 1 * exampleSpectrumSetupFinThree.minEigengap 2))) /
@@ -329,8 +348,8 @@ private theorem exampleFinThree_ht_bounds :
     have hbig_eval :
         2 * (2 : ℝ) / (min (1 / 10 : ℝ) 1 * (1 / 4 : ℝ)) = 160 := by norm_num
     have hk_le : ((2 - 1 - k : ℕ) : ℝ) ≤ 1 := by exact_mod_cast (by omega : 2 - 1 - k ≤ 1)
-    have hnum_le : 11 * max (Real.log 5) (((2 - 1 - k : ℕ) : ℝ) + Real.log 160) ≤ 77 := by
-      have hm : max (Real.log 5) (((2 - 1 - k : ℕ) : ℝ) + Real.log 160) ≤ 7 :=
+    have hnum_le : 11 * max (Real.log 3) (((2 - 1 - k : ℕ) : ℝ) + Real.log 160) ≤ 77 := by
+      have hm : max (Real.log 3) (((2 - 1 - k : ℕ) : ℝ) + Real.log 160) ≤ 7 :=
         max_le (by linarith) (by linarith)
       linarith
     rw [hbig_eval]
@@ -344,7 +363,7 @@ private theorem exampleFinThree_ht_bounds :
     intro k hk; rw [exampleFinThree_spectralLogGap hk]; exact hgap25
   have hrem6 :
       (11 / (2 / 5 : ℝ)) *
-          (max (Real.log (correctedGrowthMax exampleSpectrumSetupFinThree 2 2))
+          (max (Real.log (powerIterGrowthMax exampleSpectrumSetupFinThree 2 2))
               (Real.log (2 / exampleSpectrumSetupFinThree.minEigengap 2)) +
             ((2 : ℝ) + Real.log ((2 : ℝ) / min (1 / 10 : ℝ) 1))) ≤
         (400 : ℝ) := by
@@ -352,7 +371,7 @@ private theorem exampleFinThree_ht_bounds :
     have hev1 : (2 : ℝ) / (1 / 4 : ℝ) = 8 := by norm_num
     have hev2 : (2 : ℝ) / min (1 / 10 : ℝ) 1 = 20 := by norm_num
     rw [hev1, hev2]
-    have hm : max (Real.log 5) (Real.log 8) ≤ 3 := max_le (by linarith) hlog8
+    have hm : max (Real.log 3) (Real.log 8) ≤ 3 := max_le (by linarith) hlog8
     linarith
   have htail : ∀ j : ℕ, ∀ hj : j + 1 < 3,
       (Real.log (exampleSpectrumSetupFinThree.lamStar ⟨j, Nat.lt_of_succ_lt hj⟩) -
@@ -420,7 +439,7 @@ theorem counterexample_cor_power_iteration2_unaligned_sign :
     (∀ k < K, ‖x₀ k‖ = 1) ∧
     (∀ k < K, c₀⁻¹ ≤ |⟪x₀ k, empiricalTopEigenvector S v k⟫|) ∧
     (∀ k (hk : k < K),
-      11 * max (Real.log (correctedGrowthMax S c₀ K))
+      11 * max (Real.log (powerIterGrowthMax S c₀ K))
           (((K - 1 - k : ℕ) : ℝ) +
             Real.log (c₀ * (K : ℝ) / (min ε 1 * S.minEigengap K))) /
         (Real.log (7 * S.lamStar ⟨k, lt_of_lt_of_le hk (by decide)⟩ + S.lamStarExt (k + 1)) -
@@ -532,7 +551,7 @@ theorem exampleSpectrumSetupFinThree_powerIter_witness :
       (∀ k < K, c₀⁻¹ ≤ |⟪x₀ k, empiricalTopEigenvector S v k⟫|) ∧
       (∀ k < K, 0 ≤ ⟪x₀ k, empiricalTopEigenvector S v k⟫) ∧
       (∀ k (hk : k < K),
-        max (Real.log (2 * correctedGrowthMax S c₀ K))
+        max (Real.log (2 * powerIterGrowthMax S c₀ K))
             (((K - 1 - k : ℕ) : ℝ) * 3 +
               Real.log (140 * c₀ * (K : ℝ) / S.minEigengap K ^ 2)) /
           (Real.log (7 * S.lamStar ⟨k, lt_of_lt_of_le hk (by decide)⟩ + S.lamStarExt (k + 1)) -
@@ -540,7 +559,7 @@ theorem exampleSpectrumSetupFinThree_powerIter_witness :
               S.lamStar ⟨k, lt_of_lt_of_le hk (by decide)⟩)) ≤
           (t : ℝ)) ∧
       (∀ k (hk : k < K),
-        11 * max (Real.log (correctedGrowthMax S c₀ K))
+        11 * max (Real.log (powerIterGrowthMax S c₀ K))
             (((K - 1 - k : ℕ) : ℝ) +
               Real.log (c₀ * (K : ℝ) / (min ε 1 * S.minEigengap K))) /
           (Real.log (7 * S.lamStar ⟨k, lt_of_lt_of_le hk (by decide)⟩ + S.lamStarExt (k + 1)) -
@@ -552,7 +571,7 @@ theorem exampleSpectrumSetupFinThree_powerIter_witness :
           Real.log (7 * S.lamStarExt (k + 1) +
             S.lamStar ⟨k, lt_of_lt_of_le hk (by decide)⟩)) ∧
       ((11 / L) *
-          (max (Real.log (correctedGrowthMax S c₀ K)) (Real.log (c₀ / S.minEigengap K)) +
+          (max (Real.log (powerIterGrowthMax S c₀ K)) (Real.log (c₀ / S.minEigengap K)) +
             ((K : ℝ) + Real.log ((K : ℝ) / min ε 1))) ≤
           (t : ℝ)) ∧
       (∀ j : ℕ, ∀ hj : j + 1 < 3,

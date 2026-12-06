@@ -39,20 +39,20 @@ Castellani chain reduction, Dirac extended Hamiltonian gauge-away contrast `H_E 
 Maskawa–Nakajima gauge fixing `y - a(x) = 0`, and global gauge-fixed solution under standard Lean
 axioms.
 
-## Source correspondence & errata (`main.tex`, lines 206–296)
+## Source correspondence & discrepancy notes (`main.tex`, lines 206–296)
 
-* `\eqref{L1}`–`\eqref{pxpy}`: `expLagrangian`, `expEulerLagrange_iff`,
+* Eqs. (11)–(13) (`main.tex:210–222`): `expLagrangian`, `expEulerLagrange_iff`,
   `expCotangentEquiv_linearLegendreMap`, `canonicalEnergy_eq_expCanonicalHamiltonian`.
-* `\eqref{Heqc1}`–`\eqref{Heqc1b}`: `isTotalHamiltonianTraj_exp_iff`,
+* Eqs. (15)–(17) (`main.tex:230–240`): `isTotalHamiltonianTraj_exp_iff`,
   `diracSecondaryConstraint_exp_one`, `exp_totalTraj_reduced`, `isIneffectiveOn_expSecondary`,
   `exp_castellani_reduces`, `isTotalHamiltonianTraj_exp_gaugeShift`.
 * Extended Hamiltonian contrast (`main.tex`, lines 129, 296): `expExtendedHamiltonian`,
   `expExtendedHamiltonian_def`, `expExtendedHamiltonian_apply`,
   `hamiltonianVectorField_expExtendedHamiltonian`, `exp_extendedHamiltonian_gauges_away_x`.
-* `\eqref{gf}`–`\eqref{Heq1}`: `det_constraintMatrix_expGaugeConstraints`,
+* Eqs. (19)–(23) (`main.tex:258–282`): `det_constraintMatrix_expGaugeConstraints`,
   `exp_gaugeFixed_multiplier_eq_zero`, `diracBracket_expGaugeConstraints_eq`,
   `hasDerivAt_expGaugeFixed_iff`, `exp_gaugeFixed_global_solution`.
-* Case 1 errata (`README.md#formalization-notes`): `exp_secondary_sign_discrepancy`
+* Source discrepancies (`README.md#formalization-notes`): `exp_secondary_sign_discrepancy`
   (`main.tex:235`) and `exp_gaugeFixed_literal_eom_false` (`main.tex:285`).
 -/
 
@@ -87,6 +87,7 @@ private lemma std_vf_snd (w : ℝ × ℝ) :
 section PhaseSpaceAndLagrangian
 
 /-- Canonical symplectic form on `(ℝ × ℝ) × (ℝ × ℝ)` in coordinates `((x, p_x), (y, p_y))`. -/
+@[nolint defsWithUnderscore]
 def expSymp : SymplecticForm ((ℝ × ℝ) × (ℝ × ℝ)) :=
   (stdSymplecticForm (V := ℝ)).prod (stdSymplecticForm (V := ℝ))
 
@@ -99,6 +100,7 @@ theorem expSymp_apply (u w : (ℝ × ℝ) × (ℝ × ℝ)) :
   simp [expSymp_def, SymplecticForm.prod_apply, stdSymplecticForm_apply]; ring
 
 /-- Linear-cotangent identification `((x, y), p) ↦ ((x, p(1, 0)), (y, p(0, 1)))`. -/
+@[nolint defsWithUnderscore]
 def expCotangentEquiv : ((ℝ × ℝ) × StrongDual ℝ (ℝ × ℝ)) ≃L[ℝ] ((ℝ × ℝ) × (ℝ × ℝ)) :=
   LinearEquiv.toContinuousLinearEquiv
     { toFun := fun z ↦ ((z.1.1, z.2 (1, 0)), (z.1.2, z.2 (0, 1)))
@@ -130,6 +132,7 @@ theorem isSymplectomorphism_expCotangentEquiv :
   (SymplecticForm.isSymplectomorphism_iff).2 expSymp_expCotangentEquiv
 
 /-- The exponential counterexample Lagrangian `L((x, y), (vx, vy)) = (1/2) e^y vx^2`. -/
+@[nolint defsWithUnderscore]
 def expLagrangian (qv : (ℝ × ℝ) × (ℝ × ℝ)) : ℝ :=
   (1 / 2 : ℝ) * Real.exp qv.1.2 * qv.2.1 ^ 2
 
@@ -167,14 +170,15 @@ theorem expEulerLagrange_deriv_eq {x y : ℝ → ℝ} (hx : ContDiff ℝ 2 x) (h
   ((((hy.differentiable one_ne_zero) t).hasDerivAt.exp).mul
     (((hx.deriv' (n := 1)).differentiable one_ne_zero) t).hasDerivAt).congr_deriv (by ring)
 
-/-- Canonical `fderiv` Euler–Lagrange equations for `expLagrangian` along `(x, y)` hold iff
-`e^y (x')^2 = 0` and `e^y (y' x' + x'') = 0` hold everywhere. -/
-theorem expEulerLagrange_canonical_iff (x y : ℝ → ℝ) :
+/-- Canonical `fderiv` Euler–Lagrange equations for `expLagrangian` along `C²` `x` and `y` hold
+iff `e^y (x')^2 = 0` and `e^y (y' x' + x'') = 0` hold everywhere. -/
+theorem expEulerLagrange_canonical_iff {x : ℝ → ℝ} (hx : ContDiff ℝ 2 x) (y : ℝ → ℝ) :
     (∀ t, HasDerivAt
         (fun s ↦ fderiv ℝ (fun u ↦ expLagrangian ((x s, y s), u)) (deriv x s, deriv y s))
         (fderiv ℝ (fun q ↦ expLagrangian (q, (deriv x t, deriv y t))) (x t, y t)) t) ↔
       (∀ t, Real.exp (y t) * deriv x t ^ 2 = 0 ∧
         Real.exp (y t) * (deriv y t * deriv x t + deriv (deriv x) t) = 0) := by
+  have hx2 : Differentiable ℝ (deriv x) := (hx.iterate_deriv' 1 1).differentiable one_ne_zero
   have hv : ∀ s, fderiv ℝ (fun u ↦ expLagrangian ((x s, y s), u)) (deriv x s, deriv y s) =
       (Real.exp (y s) * deriv x s) • fst ℝ ℝ ℝ := fun s ↦
     (hasFDerivAt_expLagrangian_vel (x s, y s) (deriv x s, deriv y s)).fderiv
@@ -190,8 +194,10 @@ theorem expEulerLagrange_canonical_iff (x y : ℝ → ℝ) :
         funext r; rw [hv r]; simp
       rw [hfn, hq s] at h01
       simpa using (hasDerivAt_const s (0 : ℝ)).unique h01
-    have hfn : deriv x = fun _ ↦ (0 : ℝ) := funext hdx
-    simp [hdx t, hfn]
+    have hddx : deriv (deriv x) t = 0 :=
+      ((hx2 t).hasDerivAt.congr_of_eventuallyEq
+        (Filter.Eventually.of_forall fun s ↦ (hdx s).symm)).unique (hasDerivAt_const t (0 : ℝ))
+    simp [hdx t, hddx]
   · intro h t
     have hdx : ∀ s, deriv x s = 0 := fun s ↦ by simpa using (h s).1
     have hfn : (fun s ↦ fderiv ℝ (fun u ↦ expLagrangian ((x s, y s), u))
@@ -199,7 +205,7 @@ theorem expEulerLagrange_canonical_iff (x y : ℝ → ℝ) :
       funext s; rw [hv s, hdx s, mul_zero, zero_smul]
     rw [hfn, hq t, hdx t]; simp [hasDerivAt_const]
 
-/-- Euler–Lagrange reduction (`\eqref{ELce1}`): for `C²` `x` and arbitrary `y`, the Euler–Lagrange
+/-- Euler–Lagrange reduction (Eq. (12)): for `C²` `x` and arbitrary `y`, the Euler–Lagrange
 equations hold everywhere iff `x` is constant (`x t = x 0`). -/
 theorem expEulerLagrange_iff {x : ℝ → ℝ} (hx : ContDiff ℝ 2 x) (y : ℝ → ℝ) :
     (∀ t, Real.exp (y t) * deriv x t ^ 2 = 0 ∧
@@ -223,6 +229,7 @@ theorem expEulerLagrange_deriv_iff {x : ℝ → ℝ} (hx : ContDiff ℝ 2 x) (y 
   exact ⟨by rw [hdx], by rw [hdx]; simp⟩
 
 /-- Primary constraint `c₀(x, p_x, y, p_y) = p_y`. -/
+@[nolint defsWithUnderscore]
 def expPrimaryConstraint : Fin 1 → (ℝ × ℝ) × (ℝ × ℝ) → ℝ := fun _ z ↦ z.2.2
 
 theorem expPrimaryConstraint_def :
@@ -233,6 +240,7 @@ theorem expPrimaryConstraint_apply (i : Fin 1) (z : (ℝ × ℝ) × (ℝ × ℝ)
     expPrimaryConstraint i z = z.2.2 := (rfl)
 
 /-- Canonical Hamiltonian `H_C((x, p_x), (y, p_y)) = (1/2) e^{-y} p_x^2`. -/
+@[nolint defsWithUnderscore]
 def expCanonicalHamiltonian (z : (ℝ × ℝ) × (ℝ × ℝ)) : ℝ :=
   (1 / 2 : ℝ) * Real.exp (-z.2.1) * z.1.2 ^ 2
 
@@ -244,6 +252,7 @@ theorem expCanonicalHamiltonian_apply (z : (ℝ × ℝ) × (ℝ × ℝ)) :
     expCanonicalHamiltonian z = (1 / 2 : ℝ) * Real.exp (-z.2.1) * z.1.2 ^ 2 := (rfl)
 
 /-- Velocity recovery map `w((x, y), p) = (e^{-y} p(1, 0), 0)`. -/
+@[nolint defsWithUnderscore]
 def expVelocityMap (zp : (ℝ × ℝ) × StrongDual ℝ (ℝ × ℝ)) : ℝ × ℝ :=
   (Real.exp (-zp.1.2) * zp.2 (1, 0), 0)
 
@@ -301,6 +310,7 @@ end PhaseSpaceAndLagrangian
 section TotalDynamicsAndIneffectiveness
 
 /-- Total Hamiltonian `H_T(z) = (1/2) e^{-y} p_x^2 + μ 0 * p_y`. -/
+@[nolint defsWithUnderscore]
 def expTotalHamiltonian (μ : Fin 1 → ℝ) : (ℝ × ℝ) × (ℝ × ℝ) → ℝ :=
   totalHamiltonian expCanonicalHamiltonian expPrimaryConstraint μ
 
@@ -357,7 +367,7 @@ private lemma hamiltonianVectorField_expPrimaryConstraint (z : (ℝ × ℝ) × (
     SymplecticForm.hamiltonianVectorField_const,
     show (fun w ↦ expPrimaryConstraint 0 (z.1, w)) = Prod.snd from rfl, std_vf_snd z.2]; rfl
 
-/-- Explicit Hamiltonian vector field of `expTotalHamiltonian μ` (`\eqref{Heqc1}`). -/
+/-- Explicit Hamiltonian vector field of `expTotalHamiltonian μ` (Eq. (15)). -/
 theorem hamiltonianVectorField_expTotalHamiltonian (μ : Fin 1 → ℝ) (z : (ℝ × ℝ) × (ℝ × ℝ)) :
     expSymp.hamiltonianVectorField (expTotalHamiltonian μ) z =
       ((Real.exp (-z.2.1) * z.1.2, 0), (μ 0, (1 / 2 : ℝ) * Real.exp (-z.2.1) * z.1.2 ^ 2)) := by
@@ -369,7 +379,7 @@ theorem hamiltonianVectorField_expTotalHamiltonian (μ : Fin 1 → ℝ) (z : (�
   rw [hamiltonianVectorField_expCanonicalHamiltonian, hamiltonianVectorField_expPrimaryConstraint]
   ext <;> simp
 
-/-- Characterization of `IsTotalHamiltonianTraj` for the exponential system (`\eqref{Heqc1}`). -/
+/-- Characterization of `IsTotalHamiltonianTraj` for the exponential system (Eq. (15)). -/
 theorem isTotalHamiltonianTraj_exp_iff (μ : ℝ → Fin 1 → ℝ) (γ : ℝ → (ℝ × ℝ) × (ℝ × ℝ)) :
     IsTotalHamiltonianTraj expSymp expCanonicalHamiltonian expPrimaryConstraint μ γ ↔
       ∀ t,
@@ -403,7 +413,7 @@ theorem timeDerivConstraint_exp_zero (μ : Fin 1 → ℝ) (z : (ℝ × ℝ) × (
   rw [timeDerivConstraint_eq_neg_diracSecondaryConstraint, diracSecondaryConstraint_exp_one,
     neg_neg]
 
-/-- **Case 1 Erratum Disproof (`main.tex:235`)**: `c_{(1)} = {H_T, p_y}` has opposite sign to
+/-- **Sign-Discrepancy Disproof (`main.tex:235`)**: `c_{(1)} = {H_T, p_y}` has opposite sign to
 `ṗ_y = (1/2) e^{-y} p_x^2` wherever `p_x ≠ 0`. -/
 theorem exp_secondary_sign_discrepancy (μ : Fin 1 → ℝ) {z : (ℝ × ℝ) × (ℝ × ℝ)}
     (hz : z.1.2 ≠ 0) :
@@ -436,7 +446,7 @@ theorem exp_totalTraj_px_const {μ : ℝ → Fin 1 → ℝ} {γ : ℝ → (ℝ �
   simp only [diracSecondaryConstraint_exp_one_eq_zero_iff]
   exact ⟨fun h ↦ h 0, fun h0 t ↦ by rw [hc t, h0]⟩
 
-/-- Reduced equations (`\eqref{Heqc1b}`): every `IsTotalHamiltonianTraj` satisfies `p_x = 0`,
+/-- Reduced equations (Eq. (17)): every `IsTotalHamiltonianTraj` satisfies `p_x = 0`,
 `p_y = 0`, `x' = 0`, `p_x' = 0`, `p_y' = 0`, `y' = μ`, and `x(t) = x(0)`. -/
 theorem exp_totalTraj_reduced {μ : ℝ → Fin 1 → ℝ} {γ : ℝ → (ℝ × ℝ) × (ℝ × ℝ)}
     (hγ : IsTotalHamiltonianTraj expSymp expCanonicalHamiltonian expPrimaryConstraint μ γ)
@@ -579,6 +589,7 @@ theorem isTotalHamiltonianTraj_exp_gaugeShift {μ : ℝ → Fin 1 → ℝ} {γ :
 
 /-- Dirac extended Hamiltonian `H_E(z) = H_T(z) + μ_x p_x = (1/2) e^{-y} p_x^2 + μ p_y + μ_x p_x`
 promoting the secondary constraint root `p_x` to a gauge generator (`main.tex` lines 129, 296). -/
+@[nolint defsWithUnderscore]
 def expExtendedHamiltonian (μ μx : ℝ) (z : (ℝ × ℝ) × (ℝ × ℝ)) : ℝ :=
   expTotalHamiltonian (fun _ ↦ μ) z + μx * z.1.2
 
@@ -637,7 +648,8 @@ end TotalDynamicsAndIneffectiveness
 
 section GaugeFixingAndReduction
 
-/-- Gauge-fixing constraints `χ₀ = y - a(x)` and `χ₁ = p_y` (`\eqref{gf}`). -/
+/-- Gauge-fixing constraints `χ₀ = y - a(x)` and `χ₁ = p_y` (Eq. (19)). -/
+@[nolint defsWithUnderscore]
 def expGaugeConstraints (a : ℝ → ℝ) : Fin 2 → (ℝ × ℝ) × (ℝ × ℝ) → ℝ :=
   ![fun z ↦ z.2.1 - a z.1.1, fun z ↦ z.2.2]
 
@@ -687,7 +699,7 @@ theorem isUnit_det_constraintMatrix_expGaugeConstraints (a : ℝ → ℝ) {z : (
     IsUnit (expSymp.constraintMatrix (expGaugeConstraints a) z).det := by
   rw [det_constraintMatrix_expGaugeConstraints a ha]; exact isUnit_one
 
-/-- Consistency of `y = a(x)` forces `μ = x' a'(x) = 0` (`\eqref{mu}`) and fixes `γ`. -/
+/-- Consistency of `y = a(x)` forces `μ = x' a'(x) = 0` (Eq. (20)) and fixes `γ`. -/
 theorem exp_gaugeFixed_multiplier_eq_zero {a : ℝ → ℝ} {μ : ℝ → Fin 1 → ℝ}
     {γ : ℝ → (ℝ × ℝ) × (ℝ × ℝ)}
     (hγ : IsTotalHamiltonianTraj expSymp expCanonicalHamiltonian expPrimaryConstraint μ γ)
@@ -701,7 +713,7 @@ theorem exp_gaugeFixed_multiplier_eq_zero {a : ℝ → ℝ} {μ : ℝ → Fin 1 
   have hμ0 : μ t 0 = 0 := by simpa using hy.unique hcomp
   refine ⟨by rw [hμ0, hx.deriv, zero_mul], hμ0, ?_⟩; ext <;> simp [hx0, hpx, hgf t, hpy]
 
-/-- **Maskawa–Nakajima Dirac bracket reduction (`\eqref{D1}`)** for `(x, p_x)` observables. -/
+/-- **Maskawa–Nakajima Dirac bracket reduction (Eq. (21))** for `(x, p_x)` observables. -/
 theorem diracBracket_expGaugeConstraints_eq (a : ℝ → ℝ) {x px y py : ℝ}
     (ha : DifferentiableAt ℝ a x) {f g : ℝ × ℝ → ℝ}
     (hf : DifferentiableAt ℝ f (x, px)) (hg : DifferentiableAt ℝ g (x, px)) :
@@ -712,7 +724,7 @@ theorem diracBracket_expGaugeConstraints_eq (a : ℝ → ℝ) {x px y py : ℝ}
   exact (stdSymplecticForm (V := ℝ)).diracBracket_prod_real_graph_gauge_eq
     (fun qp : ℝ × ℝ ↦ a qp.1) (ha.comp (x, px) differentiableAt_fst) y py hf hg
 
-/-- Coordinate form of `\eqref{D1}`: `{f, g}_D = ∂_x f ∂_{p_x} g - ∂_{p_x} f ∂_x g`. -/
+/-- Coordinate form of Eq. (21): `{f, g}_D = ∂_x f ∂_{p_x} g - ∂_{p_x} f ∂_x g`. -/
 theorem diracBracket_expGaugeConstraints_coords (a : ℝ → ℝ) {x px y py : ℝ}
     (ha : DifferentiableAt ℝ a x) {f g : ℝ × ℝ → ℝ}
     (hf : DifferentiableAt ℝ f (x, px)) (hg : DifferentiableAt ℝ g (x, px)) :
@@ -741,6 +753,7 @@ theorem diracVectorField_expGaugeConstraints_eq (a : ℝ → ℝ) {x px y py : �
   simp [smul_eq_mul]
 
 /-- Gauge-fixed Hamiltonian `H_f(x, p_x) = (1/2) e^{-a(x)} p_x^2` (`main.tex:276`). -/
+@[nolint defsWithUnderscore]
 def expGaugeFixedHamiltonian (a : ℝ → ℝ) (z : ℝ × ℝ) : ℝ :=
   (1 / 2 : ℝ) * Real.exp (-a z.1) * z.2 ^ 2
 
@@ -807,9 +820,9 @@ theorem hasDerivAt_expGaugeFixed_iff {a : ℝ → ℝ} {γ : ℝ → (ℝ × ℝ
   exact ⟨fun h ↦ ⟨h.fst.fst, h.fst.snd, h.snd.fst, h.snd.snd⟩,
     fun ⟨hx, hpx, hy, hpy⟩ ↦ (hx.prodMk hpx).prodMk (hy.prodMk hpy)⟩
 
-/-- **Case 1 Erratum Disproof (`main.tex:285`)**: literal `\dot x = p_x`, `\dot p_x = 0` omits
-`e^{-a(x)}` and `(1/2) a'(x) e^{-a(x)} p_x^2`; for `a = id` at `(0, 1)`, the vector field is
-`(1, 1/2) ≠ (1, 0)`. -/
+/-- **Equation-of-Motion Discrepancy Disproof (`main.tex:285`)**: literal `\dot x = p_x`,
+`\dot p_x = 0` omits `e^{-a(x)}` and `(1/2) a'(x) e^{-a(x)} p_x^2`; for `a = id` at `(0, 1)`, the
+vector field is `(1, 1/2) ≠ (1, 0)`. -/
 theorem exp_gaugeFixed_literal_eom_false :
     (stdSymplecticForm (V := ℝ)).hamiltonianVectorField (expGaugeFixedHamiltonian id) (0, 1) ≠
       (1, 0) := by
@@ -817,7 +830,7 @@ theorem exp_gaugeFixed_literal_eom_false :
   simp only [id_eq, neg_zero, Real.exp_zero, mul_one, one_pow, ne_eq, Prod.mk.injEq, not_and]
   intro _; norm_num
 
-/-- **Sharp Repair and Global Solution (`\eqref{Heq1}`):** Under `Differentiable ℝ a`, any Dirac
+/-- **Sharp Repair and Global Solution (Eq. (23)):** Under `Differentiable ℝ a`, any Dirac
 integral curve of `H_f` with `p_x(0) = 0` conserves `H_f = 0`, hence has `p_x(t) = 0` and
 `x(t) = x(0)` globally, and on the gauge slice solves the un-gauge-fixed system with `μ = 0`. -/
 theorem exp_gaugeFixed_global_solution {a : ℝ → ℝ} (ha : Differentiable ℝ a)
@@ -880,7 +893,7 @@ theorem exp_gaugeFixed_const_solves {a : ℝ → ℝ} (ha : Differentiable ℝ a
 
 /-- Concrete non-vacuous witness jointly inhabiting the un-gauge-fixed total Hamiltonian system
 (`γ_ugf t = ((1, 0), (t, 0))`, `μ = 1`), ineffective/first-class constraints, and the gauge-fixed
-Dirac trajectory (`a(x) = x^2`, `x₀ = 1`) solving `\eqref{Heq1}` and `\eqref{Heqc1b}`. -/
+Dirac trajectory (`a(x) = x^2`, `x₀ = 1`) solving Eqs. (23) and (17). -/
 theorem nonvacuous_expCounterexample_witness :
     let a : ℝ → ℝ := fun x ↦ x ^ 2
     let μ : ℝ → Fin 1 → ℝ := fun _ _ ↦ 1

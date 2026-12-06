@@ -18,7 +18,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 # Benchmark Evaluation and Ternary Optimality of Public Water-Filling
 
 Exact evaluation and LP optimality of the binary water-filling mechanism on the 4-state
-public-observation benchmark (`Example 4`, `Eq. (33)`) and exact optimality
+public-observation benchmark (`Example 4`, `Eq. (67)`) and exact optimality
 together with the $|\mathcal{B}| = 1$ closed-form utility formula for ternary public alphabets
 $|\mathcal{Y}| = 3$ (`Theorem 5`) in `arXiv:2301.11754v1`.
 
@@ -28,7 +28,7 @@ $|\mathcal{Y}| = 3$ (`Theorem 5`) in `arXiv:2301.11754v1`.
   `Papers.arxiv_2301_11754.ex4_alg3Channel_eq`, `Papers.arxiv_2301_11754.ex4_privacy`,
   `Papers.arxiv_2301_11754.ex4_utility_eq`, `Papers.arxiv_2301_11754.ex4_utility_bounds`,
   `Papers.arxiv_2301_11754.publicTradeoff_zero_ex4Joint_eq`: 4-state public-observation
-  benchmark (`Example 4`, `Eq. (33)`), step-by-step coincidence of `alg3Channel` with
+  benchmark (`Example 4`, `Eq. (67)`), step-by-step coincidence of `alg3Channel` with
   `ex4Channel`, exact symbolic utility, decimal enclosure, and LP optimality
   $g_0(X, Y) = I(Y; U)$.
 - `Papers.arxiv_2301_11754.alg3_optimal_of_card_three`,
@@ -38,19 +38,24 @@ $|\mathcal{Y}| = 3$ (`Theorem 5`) in `arXiv:2301.11754v1`.
 
 ## Source correspondence
 
-- Section IV (`Example 4`, `Eq. (33)`): `ex4Joint`, `ex4Channel`,
+- Section IV (`Example 4`, `Eq. (67)`, `main.tex:1338-1360`): `ex4Joint`, `ex4Channel`,
   `ex4_jointSnd_ne_zero`, `ex4_mutualInfo2_ne_zero`, `ex4_alg3Channel_eq`, `ex4_privacy`,
   `ex4_utility_eq`, `ex4_utility_bounds`, `publicTradeoff_zero_ex4Joint_eq`.
-- Section IV (`Theorem 5`): `alg3_optimal_of_card_three`,
+- Section IV (`Theorem 5`, `main.tex:1506-1526`): `alg3_optimal_of_card_three`,
   `publicTradeoff_zero_eq_binEntropy2_of_card_three_eq_one`.
 
 ## Formalization Notes
 
-- In `Section IV, Example 4` (`arXiv:2301.11754v1`, p. 8), for `Eq. (33)`, Algorithm 3 yields
+- In `Section IV, Example 4` (`arXiv:2301.11754v1`, `main.tex:1346-1360`), for `Eq. (67)`,
+  Algorithm 3 yields
   $I(Y; U) = g_0(X, Y) = \frac{7}{4} - \frac{2}{13} H_b(\frac{3}{16}) -
   \frac{245}{351} H_b(\frac{27}{40}) - \frac{4}{27} H_b(\frac{27}{32}) \approx 0.915258$ bits
   (`ex4_alg3Channel_eq`, `ex4_utility_eq`, `ex4_utility_bounds`,
   `publicTradeoff_zero_ex4Joint_eq`) rather than the printed decimal $0.9063$.
+- `alg3_optimal_of_card_three` and `publicTradeoff_zero_eq_binEntropy2_of_card_three_eq_one` state
+  explicitly the section's non-independence hypothesis `hI : mutualInfo2 pXY ≠ 0`
+  (`main.tex:1294, 1510`) and full-support hypothesis `hY : ∀ y : Y, jointSnd pXY y ≠ 0` needed
+  for `alg3Channel` and $p(x_0 \mid y)$.
 -/
 
 public section
@@ -62,7 +67,7 @@ open InformationTheory MeasureTheory ProbabilityTheory Set
 
 namespace Papers.arxiv_2301_11754
 
-/-! ### Example 4 (`\label{ex.3}`, `Eq. (33)`) -/
+/-! ### Example 4 (`main.tex:1338-1360`, `Eq. (67)`) -/
 
 section Example4
 
@@ -75,6 +80,7 @@ private def ex4Tbl : Fin 2 → Fin 4 → ℝ
 /-- Benchmark joint distribution $p_{X, Y}$ on `Fin 2 × Fin 4` with marginal
 $p_Y = (1/2, 1/4, 1/8, 1/8)$ and conditional column probabilities
 $p_{X \mid Y}(0 \mid \cdot) = (3/10, 4/5, 1/2, 2/5)$. -/
+@[nolint defsWithUnderscore]
 def ex4Joint : PMF (Fin 2 × Fin 4) :=
   PMF.ofFintype (fun p ↦ ENNReal.ofReal (ex4Tbl p.1 p.2)) (by
     rw [← ENNReal.ofReal_sum_of_nonneg (fun ⟨x, y⟩ _ ↦ by
@@ -90,6 +96,7 @@ private def ex4ChanTbl : Fin 4 → Fin 3 → ℝ
 
 /-- Three-output water-filling channel $p_{U \mid Y} : \mathrm{Fin}\,4 \to \Delta(\mathrm{Fin}\,3)$
 associated with `ex4Joint`. -/
+@[nolint defsWithUnderscore]
 def ex4Channel : Fin 4 → PMF (Fin 3) := fun y ↦
   PMF.ofFintype (fun u ↦ ENNReal.ofReal (ex4ChanTbl y u)) (by
     rw [← ENNReal.ofReal_sum_of_nonneg (fun u _ ↦ by

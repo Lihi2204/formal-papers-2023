@@ -102,11 +102,11 @@ Mathlib simple graphs, shortest-path walks, and lexicographically ordered comple
   `IsDistCompat`, `maxShortestWalkGain`, `minShortestWalkGain`, `csgMaxDistMatrix`,
   `csgMinDistMatrix`, `csgDistMatrix`,
   `IsConjSkewGain.csgMaxDistMatrix_eq_csgMinDistMatrix`.
-* `arXiv:2307.05718v1`, Section 3, Theorem `\label{bimdist}` (Theorem 3.1):
+* `arXiv:2307.05718v1`, Section 3, Theorem 3.1 (`main.tex:164`):
   `IsConjSkewGain.isArgDistCompat_of_isConjSkewBalanced`.
-* `arXiv:2307.05718v1`, Section 3, Figure `\label{fig4}` (first Figure 1, 4-vertex diamond):
+* `arXiv:2307.05718v1`, Section 3, Figure 1 (4-vertex diamond, `main.tex:173–191`):
   `witnessArgCompatNotBalanced`.
-* `arXiv:2307.05718v1`, Section 3, Figure `\label{fig5}` (Figure 2, weighted 4-cycle):
+* `arXiv:2307.05718v1`, Section 3, Figure 2 (weighted 4-cycle, `main.tex:192–211`):
   `witnessBalancedArgNotModCompat`.
 * `arXiv:2307.05718v1`, Section 3, Theorem 3.2 (bipartite characterization):
   `IsConjSkewGain.isConjSkewBalanced_iff_isArgDistCompat_of_isBipartite`.
@@ -116,7 +116,7 @@ Mathlib simple graphs, shortest-path walks, and lexicographically ordered comple
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2307_05718
 
@@ -130,7 +130,7 @@ variable {V : Type*}
 
 /-- A walk `p : G.Walk u v` is a *shortest path* if it is a path and its length equals
 `G.dist u v`. -/
-def IsShortestPath (G : SimpleGraph V) {u v : V} (p : G.Walk u v) : Prop :=
+@[expose] def IsShortestPath (G : SimpleGraph V) {u v : V} (p : G.Walk u v) : Prop :=
   p.IsPath ∧ p.length = G.dist u v
 
 /-- Definitional unfolding of `IsShortestPath`. -/
@@ -147,7 +147,7 @@ theorem isShortestPath_iff {G : SimpleGraph V} {u v : V} {p : G.Walk u v} :
 /-- Two vertices `u, v` are *argument-wise distance compatible* for `(G, φ)` if for any two
 shortest paths `p, q : G.Walk u v`, `(walkGain φ p).arg - (walkGain φ q).arg` is an integer
 multiple of `2 * Real.pi`. -/
-def AreArgDistCompat (G : SimpleGraph V) (φ : G.Dart → ℂ) (u v : V) : Prop :=
+@[expose] def AreArgDistCompat (G : SimpleGraph V) (φ : G.Dart → ℂ) (u v : V) : Prop :=
   ∀ p q : G.Walk u v, IsShortestPath G p → IsShortestPath G q →
     ∃ k : ℤ, (walkGain φ p).arg - (walkGain φ q).arg = 2 * Real.pi * k
 
@@ -161,7 +161,7 @@ theorem areArgDistCompat_def (G : SimpleGraph V) (φ : G.Dart → ℂ) (u v : V)
 /-- A conjugate skew gain graph `(G, φ)` is *argument-wise distance compatible* if every pair of
 distinct vertices is argument-wise distance compatible (equivalently every pair of vertices, as
 `u = v` has unique shortest path `Walk.nil`). -/
-def IsArgDistCompat (G : SimpleGraph V) (φ : G.Dart → ℂ) : Prop :=
+@[expose] def IsArgDistCompat (G : SimpleGraph V) (φ : G.Dart → ℂ) : Prop :=
   ∀ u v : V, u ≠ v → AreArgDistCompat G φ u v
 
 /-- Definitional unfolding of `IsArgDistCompat`. -/
@@ -171,7 +171,7 @@ theorem isArgDistCompat_def (G : SimpleGraph V) (φ : G.Dart → ℂ) :
 
 /-- Two vertices `u, v` are *modulus-wise distance compatible* for `(G, φ)` if for any two
 shortest paths `p, q : G.Walk u v`, `‖walkGain φ p‖ = ‖walkGain φ q‖`. -/
-def AreModDistCompat (G : SimpleGraph V) (φ : G.Dart → ℂ) (u v : V) : Prop :=
+@[expose] def AreModDistCompat (G : SimpleGraph V) (φ : G.Dart → ℂ) (u v : V) : Prop :=
   ∀ p q : G.Walk u v, IsShortestPath G p → IsShortestPath G q →
     ‖walkGain φ p‖ = ‖walkGain φ q‖
 
@@ -184,7 +184,7 @@ theorem areModDistCompat_def (G : SimpleGraph V) (φ : G.Dart → ℂ) (u v : V)
 
 /-- A conjugate skew gain graph `(G, φ)` is *modulus-wise distance compatible* if every pair of
 distinct vertices is modulus-wise distance compatible. -/
-def IsModDistCompat (G : SimpleGraph V) (φ : G.Dart → ℂ) : Prop :=
+@[expose] def IsModDistCompat (G : SimpleGraph V) (φ : G.Dart → ℂ) : Prop :=
   ∀ u v : V, u ≠ v → AreModDistCompat G φ u v
 
 /-- Definitional unfolding of `IsModDistCompat`. -/
@@ -194,7 +194,7 @@ theorem isModDistCompat_def (G : SimpleGraph V) (φ : G.Dart → ℂ) :
 
 /-- Two vertices `u, v` are *distance compatible* for `(G, φ)` if they are both argument-wise and
 modulus-wise distance compatible. -/
-def AreDistCompat (G : SimpleGraph V) (φ : G.Dart → ℂ) (u v : V) : Prop :=
+@[expose] def AreDistCompat (G : SimpleGraph V) (φ : G.Dart → ℂ) (u v : V) : Prop :=
   AreArgDistCompat G φ u v ∧ AreModDistCompat G φ u v
 
 /-- Definitional unfolding of `AreDistCompat`. -/
@@ -204,7 +204,7 @@ theorem areDistCompat_def (G : SimpleGraph V) (φ : G.Dart → ℂ) (u v : V) :
 
 /-- A conjugate skew gain graph `(G, φ)` is *distance compatible* if every pair of distinct
 vertices is distance compatible. -/
-def IsDistCompat (G : SimpleGraph V) (φ : G.Dart → ℂ) : Prop :=
+@[expose] def IsDistCompat (G : SimpleGraph V) (φ : G.Dart → ℂ) : Prop :=
   ∀ u v : V, u ≠ v → AreDistCompat G φ u v
 
 /-- Definitional unfolding of `IsDistCompat`. -/
@@ -439,14 +439,14 @@ end Compatibility
 section DistanceMatrices
 
 /-- Order-embedding of `ℂ` into `ℝ ×ₗ ℝ` identifying `a + b i` with `toLex (a, b)`. -/
-def complexToLex (z : ℂ) : ℝ ×ₗ ℝ := toLex (z.re, z.im)
+@[expose] def complexToLex (z : ℂ) : ℝ ×ₗ ℝ := toLex (z.re, z.im)
 
 /-- Definitional unfolding of `SimpleGraph.complexToLex`. -/
 theorem complexToLex_def (z : ℂ) : complexToLex z = toLex (z.re, z.im) :=
   rfl
 
 /-- `SimpleGraph.complexToLex` is bijective, forming an equivalence `ℂ ≃ ℝ ×ₗ ℝ`. -/
-def complexToLexEquiv : ℂ ≃ ℝ ×ₗ ℝ where
+@[expose] def complexToLexEquiv : ℂ ≃ ℝ ×ₗ ℝ where
   toFun z := toLex (z.re, z.im)
   invFun p := ⟨(ofLex p).1, (ofLex p).2⟩
   left_inv z := Complex.ext rfl rfl
@@ -464,7 +464,7 @@ theorem complexToLexEquiv_symm_apply (p : ℝ ×ₗ ℝ) :
   rfl
 
 /-- Lexicographic comparison `z ≤ₗ w` on `ℂ`: `z.re < w.re ∨ z.re = w.re ∧ z.im ≤ w.im`. -/
-def complexLexLe (z w : ℂ) : Prop :=
+@[expose] def complexLexLe (z w : ℂ) : Prop :=
   z.re < w.re ∨ z.re = w.re ∧ z.im ≤ w.im
 
 /-- `complexLexLe z w` agrees with the canonical lexicographic order on `ℝ ×ₗ ℝ` under
@@ -487,7 +487,7 @@ theorem complexLexLe_trans {a b c : ℂ} (hab : complexLexLe a b) (hbc : complex
 
 /-- Finite nonempty image of `walkGain φ` over all shortest walks from `u` to `v` (in a finite
 graph with `G.Reachable u v`). -/
-noncomputable def shortestWalkGains {V : Type*} [Fintype V] [DecidableEq V]
+@[expose] noncomputable def shortestWalkGains {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) (φ : G.Dart → ℂ) (u v : V) : Finset ℂ := by
   classical
   exact (G.finsetWalkLength (G.dist u v) u v).image (walkGain φ)
@@ -512,7 +512,7 @@ theorem shortestWalkGains_nonempty {V : Type*} [Fintype V] [DecidableEq V]
 
 /-- The lexicographic maximum `φ^{max}_{(u, v)}` of walk gains over shortest `u`-`v` paths
 (returning `0` if `u` and `v` are unreachable). -/
-noncomputable def maxShortestWalkGain {V : Type*} [Fintype V] [DecidableEq V]
+@[expose] noncomputable def maxShortestWalkGain {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) (φ : G.Dart → ℂ) (u v : V) : ℂ :=
   if h : (shortestWalkGains G φ u v).Nonempty then
     complexToLexEquiv.symm
@@ -521,7 +521,7 @@ noncomputable def maxShortestWalkGain {V : Type*} [Fintype V] [DecidableEq V]
 
 /-- The lexicographic minimum `φ^{min}_{(u, v)}` of walk gains over shortest `u`-`v` paths
 (returning `0` if `u` and `v` are unreachable). -/
-noncomputable def minShortestWalkGain {V : Type*} [Fintype V] [DecidableEq V]
+@[expose] noncomputable def minShortestWalkGain {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) (φ : G.Dart → ℂ) (u v : V) : ℂ :=
   if h : (shortestWalkGains G φ u v).Nonempty then
     complexToLexEquiv.symm
@@ -636,22 +636,22 @@ theorem IsConjSkewGain.maxShortestWalkGain_symm {V : Type*} [Fintype V] [Decidab
 
 /-- The maximum complex distance `d^{max}(u, v) = φ^{max}_{(u, v)} * d(u, v)` (returning `0` on
 `u = v` or unreachable pairs). -/
-noncomputable def csgMaxDist {V : Type*} [Fintype V] [DecidableEq V]
+@[expose] noncomputable def csgMaxDist {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) (φ : G.Dart → ℂ) (u v : V) : ℂ :=
   maxShortestWalkGain G φ u v * (G.dist u v : ℂ)
 
 /-- The minimum complex distance `d^{min}(u, v) = φ^{min}_{(u, v)} * d(u, v)`. -/
-noncomputable def csgMinDist {V : Type*} [Fintype V] [DecidableEq V]
+@[expose] noncomputable def csgMinDist {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) (φ : G.Dart → ℂ) (u v : V) : ℂ :=
   minShortestWalkGain G φ u v * (G.dist u v : ℂ)
 
 /-- The maximum complex distance matrix `D^{max}(G^φ)` of a finite conjugate skew gain graph. -/
-noncomputable def csgMaxDistMatrix {V : Type*} [Fintype V] [DecidableEq V]
+@[expose] noncomputable def csgMaxDistMatrix {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) (φ : G.Dart → ℂ) : Matrix V V ℂ :=
   Matrix.of fun u v ↦ csgMaxDist G φ u v
 
 /-- The minimum complex distance matrix `D^{min}(G^φ)` of a finite conjugate skew gain graph. -/
-noncomputable def csgMinDistMatrix {V : Type*} [Fintype V] [DecidableEq V]
+@[expose] noncomputable def csgMinDistMatrix {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) (φ : G.Dart → ℂ) : Matrix V V ℂ :=
   Matrix.of fun u v ↦ csgMinDist G φ u v
 
@@ -724,7 +724,7 @@ theorem IsConjSkewGain.csgMaxDistMatrix_eq_csgMinDistMatrix_iff {V : Type*} [Fin
 
 /-- The common complex distance matrix `D(G^φ)` defined on a connected distance-compatible csg
 (coinciding with both `D^{max}(G^φ)` and `D^{min}(G^φ)`). -/
-noncomputable def csgDistMatrix {V : Type*} [Fintype V] [DecidableEq V]
+@[expose] noncomputable def csgDistMatrix {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) (φ : G.Dart → ℂ) : Matrix V V ℂ :=
   csgMaxDistMatrix G φ
 
@@ -997,7 +997,7 @@ section Witnesses
 
 /-- Underlying 4-vertex diamond graph (`C₄` with diagonal `0`--`2`) from Figure 1.
 Vertex indices `0, 1, 2, 3` correspond to `v₁, v₂, v₃, v₄`. -/
-def diamondGraph : SimpleGraph (Fin 4) where
+@[expose] def diamondGraph : SimpleGraph (Fin 4) where
   Adj u v := u ≠ v ∧ ¬((u = 1 ∧ v = 3) ∨ (u = 3 ∧ v = 1))
   symm := ⟨fun _ _ ⟨hne, h⟩ ↦ ⟨hne.symm, by tauto⟩⟩
   loopless := ⟨fun _ h ↦ h.1 rfl⟩
@@ -1018,7 +1018,7 @@ theorem connected_diamondGraph : diamondGraph.Connected := by
 /-- Conjugate skew gain on `diamondGraph` from Figure 1:
 `0 → 1 : 1`, `1 → 2 : 1 + i`, `2 → 3 : 1`, `3 → 0 : 1 - i`, `0 → 2 : 1` (and conjugates on
 reverse darts). -/
-def witnessArgCompatNotBalanced : diamondGraph.Dart → ℂ := fun d ↦
+@[expose] def witnessArgCompatNotBalanced : diamondGraph.Dart → ℂ := fun d ↦
   match d.fst, d.snd with
   | 1, 2 => 1 + Complex.I
   | 2, 1 => 1 - Complex.I
@@ -1095,7 +1095,7 @@ theorem isDistCompat_witnessArgCompatNotBalanced :
       have hd_ab : diamondGraph.dist u v = 2 := by
         rcases hpair with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
         · exact hd_one_three
-        · rw [dist_comm, hd_one_three]
+        · rw [SimpleGraph.dist_comm, hd_one_three]
       rw [walk_len_two_gain hpair p (hp.2.trans hd_ab),
         walk_len_two_gain hpair q (hq.2.trans hd_ab)]
 

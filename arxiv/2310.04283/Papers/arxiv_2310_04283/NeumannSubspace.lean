@@ -55,7 +55,7 @@ inexact Hotelling's deflation under standard Lean axioms.
 
 ## Source correspondence
 
-* Directional deflation-residue bound (`\label{lem:matrix_diff_align}`, `arXiv:2310.04283v1`):
+* Directional deflation-residue bound (Lemma 4.5, `arXiv:2310.04283v1`):
   `toEuclideanLin_idealDeflation_sub_empiricalDeflation_uStar`,
   `norm_idealDeflation_sub_empiricalDeflation_uStar_le_spectralNorm`,
   `norm_empiricalDeflation_sub_idealDeflation_uStar_le_spectralNorm`,
@@ -65,22 +65,22 @@ inexact Hotelling's deflation under standard Lean axioms.
   `norm_empiricalDeflation_sub_idealDeflation_uStar_le_of_frobNorm_le`,
   `counterexample_matrix_diff_align_indefinite`.
 * Eigenvector-perturbation inner-product identity and directional bound
-  (`\label{lem:eigen_inner_equal}`, `arXiv:2310.04283v1`):
+  (Lemma 4.6, `arXiv:2310.04283v1`):
   `abs_inner_eigenvector_le_div_of_ne`, `inner_eigenvector_uStar_eq_div`,
   `abs_inner_eigenvector_uStar_le_div`.
-* Neumann eigenvector expansion and subspace approximation (`\label{lem:neumann_expansion}`,
+* Neumann eigenvector expansion and subspace approximation (Lemma B.1,
   `arXiv:2310.04283v1`): `neumann_partial_sum_eq`,
   `neumann_expansion_eigenvector`, `counterexample_neumann_expansion_at_boundary`,
   `neumann_subspace_approx_le`.
 * Top-eigenvector inner-product lower bound from subspace approximation
-  (`\label{lem:inner_ub_to_inner_lb}`, `arXiv:2310.04283v1`):
+  (Lemma 4.7, `arXiv:2310.04283v1`):
   `inner_sq_uStar_ge_sharp_of_spectralNorm_le`, `inner_sq_uStar_ge_of_spectralNorm_le`,
   `inner_sq_uStar_ge_of_frobNorm_le`, `norm_sub_uStar_sq_le_of_spectralNorm_le`,
   `norm_sub_uStar_sq_le_of_spectralNorm_le_eigengap`.
 
 ## Formalization Notes
 
-* In `arXiv:2310.04283v1`, `\label{lem:matrix_diff_align}` bounds `‖(Σ_k* - Σ_k) u_j*‖₂` by
+* In `arXiv:2310.04283v1`, Lemma 4.5 bounds `‖(Σ_k* - Σ_k) u_j*‖₂` by
   `∑_{k' < k} λ_{k'} |v_{k'}ᵀ u_j*|` without a perturbation hypothesis keeping `Σ_{k'}` positive
   dominant; because `|v_{k'}ᵀ Σ_{k'} v_{k'}|` enters the triangle inequality and Hotelling
   deflation along inexact unit power iterates can introduce negative eigenvalues of magnitude
@@ -88,7 +88,7 @@ inexact Hotelling's deflation under standard Lean axioms.
   (`counterexample_matrix_diff_align_indefinite`), and holds whenever
   `spectralNorm (Σ_{k'} - Σ_{k'}*) ≤ (1/2) λ_{k'}*`
   (`norm_idealDeflation_sub_empiricalDeflation_uStar_le`).
-* In `arXiv:2310.04283v1`, `\label{lem:neumann_expansion}` states the non-strict hypothesis
+* In `arXiv:2310.04283v1`, Lemma B.1 states the non-strict hypothesis
   `‖H‖₂ ≤ |σ_i|` rather than `‖H‖₂ < |σ_i|`; at the boundary `‖H‖₂ = |σ_i|`, `I - σ_i⁻¹ H` can
   have a nontrivial kernel orthogonal to the column space of `M*` even when every series term
   converges (`counterexample_neumann_expansion_at_boundary`), and the expansion holds under strict
@@ -803,6 +803,7 @@ theorem counterexample_neumann_expansion_at_boundary :
       Orthonormal ℝ aStar ∧ 0 < σStar 0 ∧
       MStar = ∑ j : Fin 1, σStar j • rankOne (aStar j) (aStar j) ∧
       ‖a‖ = 1 ∧ M.toEuclideanLin a = σ • a ∧
+      σ ≠ 0 ∧ σ = 1 ∧
       spectralNorm H = |σ| ∧
       (∀ j : Fin 1, Summable (fun s : ℕ ↦ (σ⁻¹ ^ s) • (H ^ s).toEuclideanLin (aStar j))) ∧
       a ≠ ∑ j : Fin 1, (σStar j / σ * ⟪a, aStar j⟫) •
@@ -837,7 +838,8 @@ theorem counterexample_neumann_expansion_at_boundary :
   refine ⟨M, MStar, H, aStar, σStar, e 1, 1,
     (isHermitian_rankOne_self (e 0)).add (isHermitian_rankOne_self (e 1)),
     isHermitian_rankOne_self (e 0), isHermitian_rankOne_self (e 1), rfl,
-    haStar_orth, zero_lt_one, by simp [MStar, aStar, σStar], he1, hMa, by simp [hH_norm], ?_, ?_⟩
+    haStar_orth, zero_lt_one, by simp [MStar, aStar, σStar], he1, hMa,
+    one_ne_zero, rfl, by simp [hH_norm], ?_, ?_⟩
   · intro j; fin_cases j
     refine summable_of_ne_finset_zero (s := {0}) fun s hs ↦ ?_
     have hs0 : s ≠ 0 := by simpa using hs

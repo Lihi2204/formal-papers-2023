@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kirpa Garg, Sartaj Ul Hasan, Pantelimon
    Stanica, "The differential properties of certain permutation polynomials over finite fields",
-   arXiv:2310.20205 (v1), https://arxiv.org/abs/2310.20205, DOI:
+   arXiv:2310.20205 (v2), https://arxiv.org/abs/2310.20205, DOI:
    https://doi.org/10.1142/S012905412550008X. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -64,9 +64,9 @@ finite fields* (`arXiv:2310.20205`), verified under standard Lean axioms:
 
 ## Source correspondence
 
-* Lemma 2.5 (`\label{L03}`, `main.tex`, lines 195–202):
+* Lemma 2.5 (`main.tex`, lines 195–202):
   `Papers.arxiv_2310_20205.isPermutation_permPolyT5`.
-* Theorem 3.7 (`\label{T5}`, `main.tex`, lines 766–881):
+* Theorem 3.7 (`main.tex`, lines 766–881):
   `Papers.arxiv_2310_20205.isPcN_permPolyT5`.
 * Example 3.8 (`main.tex`, lines 884–886):
   `Papers.arxiv_2310_20205.example_3_8_galoisField_two_nine`.

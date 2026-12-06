@@ -27,43 +27,39 @@ This directory contains a complete, `sorry`-free Lean 4 (`v4.36.0`, `module` sys
 | Section 3 — Gilbert–Varshamov Bounds for Self-Dual & $h$-Hull Codes | Section 3 (Theorems 3.5–3.6) | `Papers.arxiv_2306_00285.GilbertVarshamov` | `theorem35_asymptotic_selfDual_gilbertVarshamov`, `theorem35_asymptotic_selfDual_gilbertVarshamov_odd_card`, `theorem36_asymptotic_hullDim_eq_gilbertVarshamov`, `theorem36_long_pos_hullDim_gilbertVarshamov`, `exists_isLCD_varshamov_gilbert` |
 | Section 4 — Pure LCD Codes, Example 4.3, Theorem 4.4, & Lemma 4.6 | Section 4 (lines 299–355; Definition 4.1; Remark 4.2; Example 4.3; Theorem 4.4; Lemma 4.6) | `Papers.arxiv_2306_00285.PureLCD` | `isPureLCD_iff_isLCD_of_card_le_three`, `isPureLCD_example43Code`, `theorem44_not_isPureLCD_and_exists_hullDim_eq_one`, `theorem44_of_isSquare`, `lemma46_not_isPureLCD_of_det_add_diagonal_eq_zero` |
 | Section 4 — Even-Char Pure LCD Criteria, Conjecture 4.1, & Infinite Family | Section 4 (lines 359–420; Theorem 4.7; Remark 4.8; Conjecture 4.1; Theorem 4.9) | `Papers.arxiv_2306_00285.PureLCDCriteria` | `theorem47_unguarded_counterexample`, `theorem47_not_isPureLCD_and_exists_hullDim_eq_one`, `conjecture41_and_remark48_unguarded_counterexample`, `EvenCharNoPureLCDConjecture`, `evenCharNoPureLCDConjectureFor_one`, `theorem49_infinite_family_isPureLCD` |
-| Umbrella Export | All sections | `Papers.arxiv_2306_00285` | Re-exports all modules above |
 
 ## Formalization Notes
 
 - **Theorem 4.7, second condition (`main.tex:362`, `arXiv:2306.00285v1`)**: The compiled statement asks for a subset $J \subseteq \{1, \dots, n\}$ with $\det(M_J) \neq 0$ and $\det(M_I) = 0$ for all subsets $I \subseteq J$ with $1 \le |I| < |J|$. When $|J| = 1$, the subcondition $1 \le |I| < 1$ holds vacuously, and over $\mathbb{F}_4$ (`GaloisField 2 2`) the $[2, 1]$ padded code $G = [1 \mid 0]$ with $J = \{0\}$ satisfies $M = I_1$, $\det(M_{\{0\}}) = 1 \neq 0$, and is pure LCD (`Papers.arxiv_2306_00285.theorem47_unguarded_counterexample`). The proof in `main.tex:374–382` chooses distinct elements $j_1, j_2 \in J$, so the repaired statement (`theorem47_not_isPureLCD_and_exists_hullDim_eq_one`) adds the missing hypothesis $2 \le |J|$ (with `J : Finset κ` matching the indices of $M = G G^T$).
 - **Remark 4.8 & Conjecture 4.1 (`main.tex:388–395`, `arXiv:2306.00285v1`)**: The compiled statements omit the non-degeneracy conditions $d \ge 2$ (no zero columns) and $1 \le k < n$ (proper nonzero subspace). Over $\mathbb{F}_4$, both $G_1 = [1 \mid 0]$ ($[2, 1, 1]$) and $G_2 = I_2$ ($[2, 2, 1]$) satisfy $G G^T = I_k$ and are pure LCD (`Papers.arxiv_2306_00285.conjecture41_and_remark48_unguarded_counterexample`). Accordingly, `EvenCharNoPureLCDConjecture` and `EvenCharNoPureLCDConjectureFor` require $1 \le k < n$ and $d \ge 2$.
-- **Minor notation clarifications**:
+- **Minor notation and well-posedness clarifications**:
   - Theorem 2.1 (`main.tex:131`): `Hull(\Co)=h` means $\dim(\mathrm{Hull}(\mathcal{C})) = h$.
   - Proposition 2.4 (`main.tex:157`): `rank(GG)` is a typographical omission for $\mathrm{rank}(G G^T)$.
   - Lemma 2.6 (`main.tex:190`): the right-hand side prints $\det(M_I)$ for $\det(M_J)$.
-  - Lemma 3.2 (`main.tex:236`), Theorem 3.6 (`main.tex:267–271`), and Corollary 3.8 (`main.tex:283`): the natural-number decrement requires $h \ge 1$ for strict decrement (`exists_unitDiagScale_hullDim_eq_sub_one`; at $h = 0$ truncated subtraction gives $0$), Theorem 3.6 inherits $q > 3$ from Corollary 3.4 (while Theorem 3.5 in `PlessPierceBound` holds for every finite field, odd or even characteristic), and Corollary 3.8 also holds at $l = 0$ (`exists_eaqecc_of_le_hullDim`).
+  - Lemma 3.2 (`main.tex:236`), Theorem 3.6 (`main.tex:267–271`), and Corollary 3.8 (`main.tex:283`): genuine decrement requires $h \ge 1$ (`exists_unitDiagScale_hullDim_eq_sub_one`; at $h = 0$ truncated natural-number subtraction gives $0 - 1 = 0$ in `exists_unitDiagScale_hullDim_eq_sub_one_nat`), Theorem 3.6 inherits $q > 3$ from Corollary 3.4 (while Theorem 3.5 in `PlessPierceBound` holds for every finite field, odd or even characteristic), and Corollary 3.8 also holds at $l = 0$ (`exists_eaqecc_of_le_hullDim`).
   - Theorem 3.3 (`main.tex:250`): prints $\dim(\mathrm{Hull}(\mathcal{C}_j)) = h$ instead of $= j$.
-  - Theorem 4.4 (`main.tex:328`) and Lemma 4.6 (`main.tex:349`): Theorem 4.4 implicitly requires $\det(M_{\{i\}}) \neq 0$, and in Lemma 4.6 the perturbation vector $\mathbf{u}$ has length $k$ ($\mathbf{u} \in \mathbb{F}_q^k$), matching the $k \times k$ matrix $M = G G^T$.
+  - Theorem 4.4 (`main.tex:328`) and Lemma 4.6 (`main.tex:349`): Theorem 4.4 implicitly requires $\det(M_{\{i\}}) \neq 0$ (guarding division in $-\det(M)/\det(M_{\{i\}}) + 1$), and in Lemma 4.6 the perturbation vector $\mathbf{u}$ has length $k$ ($\mathbf{u} \in \mathbb{F}_q^k$), matching the $k \times k$ matrix $M = G G^T$.
 
 ## Verification Commands
 
 ```bash
-lake build --no-ansi -q \
-  PaperLib.InformationTheory.Coding.Hull \
-  PaperLib.InformationTheory.Coding.HyperbolicSubspaceCounting \
-  PaperLib.InformationTheory.Coding.PlessPierceBound \
-  'Papers.arxiv_2306_00285'
+lake build --no-ansi -q Papers_arxiv_2306_00285
 lake exe runLinter --no-build \
-  PaperLib.InformationTheory.Coding.HyperbolicSubspaceCounting \
-  PaperLib.InformationTheory.Coding.PlessPierceBound \
   'Papers.arxiv_2306_00285.MatrixMinors' \
   'Papers.arxiv_2306_00285.Preliminaries' \
   'Papers.arxiv_2306_00285.GramRankAndLCD' \
   'Papers.arxiv_2306_00285.ArbitraryHull' \
   'Papers.arxiv_2306_00285.GilbertVarshamov' \
   'Papers.arxiv_2306_00285.PureLCD' \
-  'Papers.arxiv_2306_00285.PureLCDCriteria' \
-  'Papers.arxiv_2306_00285'
-lake env .lake/build/bin/module-system \
-  PaperLib.InformationTheory.Coding.HyperbolicSubspaceCounting \
-  PaperLib.InformationTheory.Coding.PlessPierceBound \
-  'Papers.arxiv_2306_00285'
+  'Papers.arxiv_2306_00285.PureLCDCriteria'
+lake exe module-system \
+  'Papers.arxiv_2306_00285.MatrixMinors' \
+  'Papers.arxiv_2306_00285.Preliminaries' \
+  'Papers.arxiv_2306_00285.GramRankAndLCD' \
+  'Papers.arxiv_2306_00285.ArbitraryHull' \
+  'Papers.arxiv_2306_00285.GilbertVarshamov' \
+  'Papers.arxiv_2306_00285.PureLCD' \
+  'Papers.arxiv_2306_00285.PureLCDCriteria'
 ```
 
 ## Source & Attribution
@@ -74,5 +70,5 @@ lake env .lake/build/bin/module-system \
 - **Copyright Notice**: Copyright © 2023 Maouche Youcef. Retained under the Creative Commons Attribution 4.0 International license.
 - **License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) ([legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: The source work and this formalization are provided "as-is" without representations or warranties of any kind (see Section 5 of the CC BY 4.0 legalcode).
-- **Modification / Adaptation Notice**: This Lean 4 formalization (`Papers/arxiv_2306_00285.lean`, `Papers/arxiv_2306_00285/*.lean`, `PaperLib/InformationTheory/Coding/{Hull,HyperbolicSubspaceCounting,PlessPierceBound}.lean`, and `README.md`) is an AI-generated work adapted from the mathematical content of `arXiv:2306.00285v1`.
+- **Modification / Adaptation Notice**: This Lean 4 formalization (`Papers/arxiv_2306_00285/*.lean`, `PaperLib/InformationTheory/Coding/{Hull,HyperbolicSubspaceCounting,PlessPierceBound}.lean`, and `README.md`) is an AI-generated work adapted from the mathematical content of `arXiv:2306.00285v1`.
 - **Non-Endorsement Notice**: Adaptation into Lean 4 does not imply endorsement by Maouche Youcef or any affiliated institution or attribution party.

@@ -36,13 +36,13 @@ rank-one SR1 specialization (`hosuExplicitVec_two_sr1`).
 
 ## Main declarations
 
-- `Papers.«arxiv-2301.11678».applyVec_hosuExplicitVec`,
-  `Papers.«arxiv-2301.11678».existsUnique_hosuLowRankTensorVec`,
-  `Papers.«arxiv-2301.11678».existsUnique_hosuLowRankTensor`.
-- `Papers.«arxiv-2301.11678».isHosuMinimizer_iff_eq_hosuUpdate`,
-  `Papers.«arxiv-2301.11678».hosuUpdate_eq_hosuRecursive`,
-  `Papers.«arxiv-2301.11678».characterization_equiv`,
-  `Papers.«arxiv-2301.11678».hosuExplicitVec_two_sr1`.
+- `Papers.arxiv_2301_11678.applyVec_hosuExplicitVec`,
+  `Papers.arxiv_2301_11678.existsUnique_hosuLowRankTensorVec`,
+  `Papers.arxiv_2301_11678.existsUnique_hosuLowRankTensor`.
+- `Papers.arxiv_2301_11678.isHosuMinimizer_iff_eq_hosuUpdate`,
+  `Papers.arxiv_2301_11678.hosuUpdate_eq_hosuRecursive`,
+  `Papers.arxiv_2301_11678.characterization_equiv`,
+  `Papers.arxiv_2301_11678.hosuExplicitVec_two_sr1`.
 
 ## Source correspondence
 

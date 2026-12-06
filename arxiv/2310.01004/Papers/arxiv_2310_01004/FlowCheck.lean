@@ -18,7 +18,7 @@ import Mathlib.Data.Fintype.Card
 
 This module defines total, purely executable algorithms operating directly on raw Recursive Arrival
 component lists `comps : List RawComponent` and fixed-width packed flow bitstrings `w : List Bool`,
-and proves their exact agreement with the semantic predicates and operators on `I.toGraph`:
+and proves their exact agreement with the semantic predicates and operators on `G.toGraph`:
 
 * `rawCheckValidFlow`, `rawValFlow`, `rawCheckAllZero` — validation of `w ∈ ℱ^N`, total flow
   `Val(X)`, and zero-flow test `X = 0`.
@@ -30,7 +30,7 @@ and proves their exact agreement with the semantic predicates and operators on `
   `rawCheckFinished`, `rawCheckFinishedWitness`, `rawCheckAcceptTarget` — exact checks for finished
   run-like flows and target-exit acceptance (`local-rec-arrival.tex:336-359`).
 * `rawAdvFlow` (`Adv`) and `rawPrevFlow` (`Prev`) — exact executable local-search successor and
-  predecessor on `{0, 1}^{flowBitWidth I}` (`local-rec-arrival.tex:374-407`).
+  predecessor on `{0, 1}^{flowBitWidth G}` (`local-rec-arrival.tex:374-407`).
 -/
 
 public section
@@ -149,7 +149,8 @@ theorem rawEdgeFlow_apply (comps : List RawComponent) (w : List Bool) (l : ℕ) 
   let boxOk := (List.range (rawBoxLabels c).length).all fun b =>
     decide (((rawBoxEdgeList comps l b).filter fun e =>
       decide (0 < rawEdgeFlow comps w l e)).length ≤ 1)
-  consOk && nodeParOk && retParOk && boxOk
+  let entryOk := !(decide (d = o)) || rawCheckCompZero comps w l
+  consOk && nodeParOk && retParOk && boxOk && entryOk
 
 theorem rawCheckCompSF_apply (comps : List RawComponent) (w : List Bool) (l : ℕ) :
     rawCheckCompSF comps w l = (
@@ -178,7 +179,8 @@ theorem rawCheckCompSF_apply (comps : List RawComponent) (w : List Bool) (l : �
     let boxOk := (List.range (rawBoxLabels c).length).all fun b =>
       decide (((rawBoxEdgeList comps l b).filter fun e =>
         decide (0 < rawEdgeFlow comps w l e)).length ≤ 1)
-    consOk && nodeParOk && retParOk && boxOk) := rfl
+    let entryOk := !(decide (d = o)) || rawCheckCompZero comps w l
+    consOk && nodeParOk && retParOk && boxOk && entryOk) := rfl
 
 /-- Check `IsRecSwitchingFlow X` (`X ∈ ℛ`). -/
 @[expose] def rawCheckRecSF (comps : List RawComponent) (w : List Bool) : Bool :=
@@ -665,13 +667,13 @@ theorem rawCheckPostOverflowing_apply (comps : List RawComponent) (w : List Bool
 /-- Check `IsFinishedRSF X` on `X ∈ 𝒳`. -/
 @[expose] def rawCheckFinished (comps : List RawComponent) (w : List Bool) : Bool :=
   rawCheckComplete comps w ||
-  (rawCheckLassoed comps w && !(rawCheckOverflowing comps w)) ||
+  rawCheckLassoed comps w ||
   rawCheckJustOverflowing comps w
 
 theorem rawCheckFinished_apply (comps : List RawComponent) (w : List Bool) :
     rawCheckFinished comps w = (
     rawCheckComplete comps w ||
-    (rawCheckLassoed comps w && !(rawCheckOverflowing comps w)) ||
+    rawCheckLassoed comps w ||
     rawCheckJustOverflowing comps w) := rfl
 
 /-- Full polynomial-time witness verifier for `SearchRecursiveArrival`: checks `w ∈ ℱ^N`,
@@ -908,39 +910,38 @@ theorem length_rawPrevFlow (comps : List RawComponent) (w : List Bool)
   · exact length_rawApplyDelta comps w _ false
   · exact hw
 
-/-! ### 3. Semantic Equivalence on Well-Formed `RecursiveArrivalInstance`s -/
+/-! ### 3. Semantic Equivalence on Well-Formed `RecArrivalGraphInstance`s -/
 
-namespace RecursiveArrivalInstance
+namespace RecArrivalGraphInstance
 
-variable (I : RecursiveArrivalInstance)
+variable (G : RecArrivalGraphInstance)
 
-theorem rawCalleeExits_eq (l : Fin I.numComps) (b : I.toGraph.Box l) :
-    rawCalleeExits I.raw.1 l.val b.val = rawExits (I.comp (I.toGraph.boxLabel l b)) := by
+theorem rawCalleeExits_eq (l : Fin G.numComps) (b : G.toGraph.Box l) :
+    rawCalleeExits G.raw l.val b.val = rawExits (G.comp (G.toGraph.boxLabel l b)) := by
   unfold rawCalleeExits
   dsimp only
-  rw [I.comp_eq_getD l]
-  have hbg : (rawBoxLabels (I.comp l)).getD b.val 0 = (I.toGraph.boxLabel l b).val := by
-    change (rawBoxLabels (I.comp l)).getD b.val 0 = (rawBoxLabels (I.comp l))[b.val]
+  rw [G.comp_eq_getD l]
+  have hbg : (rawBoxLabels (G.comp l)).getD b.val 0 = (G.toGraph.boxLabel l b).val := by
+    change (rawBoxLabels (G.comp l)).getD b.val 0 = (rawBoxLabels (G.comp l))[b.val]
     simp only [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem b.isLt, Option.getD_some]
-  rw [hbg, I.comp_eq_getD (I.toGraph.boxLabel l b)]
+  rw [hbg, G.comp_eq_getD (G.toGraph.boxLabel l b)]
 
 theorem rawCheckValidFlow_eq (w : List Bool) :
-    rawCheckValidFlow I.raw.1 w = I.isValidFlowBits w := by
+    rawCheckValidFlow G.raw w = G.isValidFlowBits w := by
   simp only [rawCheckValidFlow, isValidFlowBits_apply, flowBitWidth_apply, coordBits_apply,
-    rawMaxFlowBound,
-    I.rawMaxVerts_eq, RecArrivalGraph.maxFlowBound_eq]
+    rawMaxFlowBound, G.rawMaxVerts_eq, RecArrivalGraph.maxFlowBound_eq]
   rfl
 
-theorem rawEdgeFlow_eq_unpackFlow (w : List Bool) (l : Fin I.numComps)
-    {e : I.toGraph.Vertex l × I.toGraph.Vertex l} (he : e ∈ I.toGraph.flowEdges l) :
-    rawEdgeFlow I.raw.1 w l.val (I.edgeToRaw e) = I.unpackFlow w l e := by
+theorem rawEdgeFlow_eq_unpackFlow (w : List Bool) (l : Fin G.numComps)
+    {e : G.toGraph.Vertex l × G.toGraph.Vertex l} (he : e ∈ G.toGraph.flowEdges l) :
+    rawEdgeFlow G.raw w l.val (G.edgeToRaw e) = G.unpackFlow w l e := by
   simp only [rawEdgeFlow_eq_lookupPackedFlow, unpackFlow_apply, he, ↓reduceIte]
 
-theorem findIdx?_rawAllEdges_self (idx : ℕ) (h : idx < (rawAllEdges I.raw.1).length) :
-    (rawAllEdges I.raw.1).findIdx? (fun ge => decide (ge = (rawAllEdges I.raw.1)[idx])) =
+theorem findIdx?_rawAllEdges_self (idx : ℕ) (h : idx < (rawAllEdges G.raw).length) :
+    (rawAllEdges G.raw).findIdx? (fun ge => decide (ge = (rawAllEdges G.raw)[idx])) =
       some idx := by
   rw [List.findIdx?_eq_some_iff_findIdx_eq]
-  set fi := (rawAllEdges I.raw.1).findIdx (fun ge => decide (ge = (rawAllEdges I.raw.1)[idx]))
+  set fi := (rawAllEdges G.raw).findIdx (fun ge => decide (ge = (rawAllEdges G.raw)[idx]))
   have hle : fi ≤ idx := by
     by_contra hgt
     have hno := List.not_of_lt_findIdx (Nat.lt_of_not_ge hgt)
@@ -950,22 +951,22 @@ theorem findIdx?_rawAllEdges_self (idx : ℕ) (h : idx < (rawAllEdges I.raw.1).l
   have hlt' : fi < idx := by omega
   have htr := List.findIdx_getElem (w := hlt'.trans h)
   simp only [decide_eq_true_eq] at htr
-  have := (List.Nodup.getElem_inj_iff I.rawAllEdges_nodup).mp htr
+  have := (List.Nodup.getElem_inj_iff G.rawAllEdges_nodup).mp htr
   omega
 
-private theorem sum_rawCompEdges_eq (w : List Bool) (l : Fin I.numComps)
-    (P : I.toGraph.Vertex l × I.toGraph.Vertex l → Prop) [DecidablePred P]
+private theorem sum_rawCompEdges_eq (w : List Bool) (l : Fin G.numComps)
+    (P : G.toGraph.Vertex l × G.toGraph.Vertex l → Prop) [DecidablePred P]
     (PR : RawEdge → Bool)
-    (hP : ∀ e ∈ I.toGraph.flowEdges l, PR (I.edgeToRaw e) = decide (P e)) :
-    (((rawCompEdges I.raw.1 l.val).filter PR).map (rawEdgeFlow I.raw.1 w l.val)).sum =
-      ∑ e ∈ (I.toGraph.flowEdges l).filter P, I.unpackFlow w l e := by
-  have hnd : ((rawCompEdges I.raw.1 l.val).filter PR).Nodup :=
-    (I.rawCompEdges_spec l).1.filter PR
+    (hP : ∀ e ∈ G.toGraph.flowEdges l, PR (G.edgeToRaw e) = decide (P e)) :
+    (((rawCompEdges G.raw l.val).filter PR).map (rawEdgeFlow G.raw w l.val)).sum =
+      ∑ e ∈ (G.toGraph.flowEdges l).filter P, G.unpackFlow w l e := by
+  have hnd : ((rawCompEdges G.raw l.val).filter PR).Nodup :=
+    (G.rawCompEdges_spec l).1.filter PR
   rw [← List.sum_toFinset _ hnd]
-  have hfs : ((rawCompEdges I.raw.1 l.val).filter PR).toFinset =
-      ((I.toGraph.flowEdges l).filter P).image I.edgeToRaw := by
+  have hfs : ((rawCompEdges G.raw l.val).filter PR).toFinset =
+      ((G.toGraph.flowEdges l).filter P).image G.edgeToRaw := by
     ext re
-    simp only [List.mem_toFinset, List.mem_filter, (I.rawCompEdges_spec l).2, Finset.mem_image,
+    simp only [List.mem_toFinset, List.mem_filter, (G.rawCompEdges_spec l).2, Finset.mem_image,
       Finset.mem_filter]
     constructor
     · rintro ⟨⟨e, he, rfl⟩, hpr⟩
@@ -973,115 +974,115 @@ private theorem sum_rawCompEdges_eq (w : List Bool) (l : Fin I.numComps)
       exact ⟨e, ⟨he, hpr⟩, rfl⟩
     · rintro ⟨e, ⟨he, hpe⟩, rfl⟩
       exact ⟨⟨e, he, rfl⟩, by rw [hP e he]; exact decide_eq_true hpe⟩
-  rw [hfs, Finset.sum_image fun e₁ _ e₂ _ h => I.edgeToRaw_injective l h]
+  rw [hfs, Finset.sum_image fun e₁ _ e₂ _ h => G.edgeToRaw_injective l h]
   refine Finset.sum_congr rfl fun e he => ?_
-  exact I.rawEdgeFlow_eq_unpackFlow w l (Finset.mem_filter.mp he).1
+  exact G.rawEdgeFlow_eq_unpackFlow w l (Finset.mem_filter.mp he).1
 
-theorem rawInFlow_eq (w : List Bool) (l : Fin I.numComps) (v : I.toGraph.Vertex l) :
-    rawInFlow I.raw.1 w l.val (I.vertToRaw v) = I.toGraph.compInFlow l (I.unpackFlow w l) v :=
-  I.sum_rawCompEdges_eq w l (fun e => e.2 = v) (fun re => decide (re.2 = I.vertToRaw v))
+theorem rawInFlow_eq (w : List Bool) (l : Fin G.numComps) (v : G.toGraph.Vertex l) :
+    rawInFlow G.raw w l.val (G.vertToRaw v) = G.toGraph.compInFlow l (G.unpackFlow w l) v :=
+  G.sum_rawCompEdges_eq w l (fun e => e.2 = v) (fun re => decide (re.2 = G.vertToRaw v))
     fun _ _ =>
-      decide_eq_decide.mpr ⟨fun h => I.vertToRaw_injective l h, congrArg I.vertToRaw⟩
+      decide_eq_decide.mpr ⟨fun h => G.vertToRaw_injective l h, congrArg G.vertToRaw⟩
 
-theorem rawOutFlow_eq (w : List Bool) (l : Fin I.numComps) (v : I.toGraph.Vertex l) :
-    rawOutFlow I.raw.1 w l.val (I.vertToRaw v) = I.toGraph.compOutFlow l (I.unpackFlow w l) v :=
-  I.sum_rawCompEdges_eq w l (fun e => e.1 = v) (fun re => decide (re.1 = I.vertToRaw v))
+theorem rawOutFlow_eq (w : List Bool) (l : Fin G.numComps) (v : G.toGraph.Vertex l) :
+    rawOutFlow G.raw w l.val (G.vertToRaw v) = G.toGraph.compOutFlow l (G.unpackFlow w l) v :=
+  G.sum_rawCompEdges_eq w l (fun e => e.1 = v) (fun re => decide (re.1 = G.vertToRaw v))
     fun _ _ =>
-      decide_eq_decide.mpr ⟨fun h => I.vertToRaw_injective l h, congrArg I.vertToRaw⟩
+      decide_eq_decide.mpr ⟨fun h => G.vertToRaw_injective l h, congrArg G.vertToRaw⟩
 
-theorem rawValFlow_eq (w : List Bool) (hw : I.isValidFlowBits w = true) :
-    rawValFlow I.raw.1 w = I.toGraph.flowVal (I.unpackFlow w) := by
+theorem rawValFlow_eq (w : List Bool) (hw : G.isValidFlowBits w = true) :
+    rawValFlow G.raw w = G.toGraph.flowVal (G.unpackFlow w) := by
   have hsum_all :
-      ((List.range (rawAllEdges I.raw.1).length).map (readFlowSlice I.coordBits w)).sum =
-        ((rawAllEdges I.raw.1).map fun ge => rawEdgeFlow I.raw.1 w ge.1 ge.2).sum := by
+      ((List.range (rawAllEdges G.raw).length).map (readFlowSlice G.coordBits w)).sum =
+        ((rawAllEdges G.raw).map fun ge => rawEdgeFlow G.raw w ge.1 ge.2).sum := by
     congr 1
     apply List.ext_getElem (by simp)
     intro idx h1 h2
     simp only [List.getElem_map, List.getElem_range]
-    have hlt : idx < (rawAllEdges I.raw.1).length := by simpa using h1
+    have hlt : idx < (rawAllEdges G.raw).length := by simpa using h1
     rw [rawEdgeFlow_eq_lookupPackedFlow, lookupPackedFlow_apply, Prod.mk.eta,
-      I.findIdx?_rawAllEdges_self idx hlt]
+      G.findIdx?_rawAllEdges_self idx hlt]
     rfl
   unfold rawValFlow
-  simp only [I.rawCheckValidFlow_eq, hw, ↓reduceIte]
-  change ((List.range (rawAllEdges I.raw.1).length).map (readFlowSlice I.coordBits w)).sum = _
+  simp only [G.rawCheckValidFlow_eq, hw, ↓reduceIte]
+  change ((List.range (rawAllEdges G.raw).length).map (readFlowSlice G.coordBits w)).sum = _
   rw [hsum_all]
   simp only [rawAllEdges_apply, RecArrivalGraph.flowVal_eq_sum, RecArrivalGraph.compFlowVal_eq_sum]
   rw [List.flatMap_def, List.map_flatten, List.sum_flatten, List.map_map, List.map_map,
     Fin.sum_univ_def]
-  have hfr : List.range I.raw.1.length = (List.finRange I.numComps).map Fin.val :=
+  have hfr : List.range G.raw.length = (List.finRange G.numComps).map Fin.val :=
     List.ext_getElem (by simp; rfl) fun i _ _ => by simp
   rw [hfr, List.map_map]
   congr 1
   refine List.map_congr_left fun l _ => ?_
-  change (((rawCompEdges I.raw.1 l.val).map fun e => (l.val, e)).map
-    fun ge => rawEdgeFlow I.raw.1 w ge.1 ge.2).sum = _
+  change (((rawCompEdges G.raw l.val).map fun e => (l.val, e)).map
+    fun ge => rawEdgeFlow G.raw w ge.1 ge.2).sum = _
   rw [List.map_map]
-  change ((rawCompEdges I.raw.1 l.val).map (rawEdgeFlow I.raw.1 w l.val)).sum = _
+  change ((rawCompEdges G.raw l.val).map (rawEdgeFlow G.raw w l.val)).sum = _
   simpa only [List.filter_true, Finset.filter_true] using
-    I.sum_rawCompEdges_eq w l (fun _ => True) (fun _ => true) (fun _ _ => rfl)
+    G.sum_rawCompEdges_eq w l (fun _ => True) (fun _ => true) (fun _ _ => rfl)
 
-theorem rawValFlow_zero_of_invalid (w : List Bool) (hw : I.isValidFlowBits w = false) :
-    rawValFlow I.raw.1 w = 0 := by
-  simp only [rawValFlow, I.rawCheckValidFlow_eq, hw, Bool.false_eq_true, ↓reduceIte]
+theorem rawValFlow_zero_of_invalid (w : List Bool) (hw : G.isValidFlowBits w = false) :
+    rawValFlow G.raw w = 0 := by
+  simp only [rawValFlow, G.rawCheckValidFlow_eq, hw, Bool.false_eq_true, ↓reduceIte]
 
-theorem rawCheckCompZero_iff (w : List Bool) (l : Fin I.numComps) :
-    rawCheckCompZero I.raw.1 w l.val = true ↔ I.unpackFlow w l = I.toGraph.zeroCompFlow l := by
-  simp only [rawCheckCompZero, List.all_eq_true, (I.rawCompEdges_spec l).2, decide_eq_true_eq]
+theorem rawCheckCompZero_iff (w : List Bool) (l : Fin G.numComps) :
+    rawCheckCompZero G.raw w l.val = true ↔ G.unpackFlow w l = G.toGraph.zeroCompFlow l := by
+  simp only [rawCheckCompZero, List.all_eq_true, (G.rawCompEdges_spec l).2, decide_eq_true_eq]
   constructor
   · intro hall
     funext e
-    by_cases he : e ∈ I.toGraph.flowEdges l
-    · rw [← I.rawEdgeFlow_eq_unpackFlow w l he]; exact hall _ ⟨e, he, rfl⟩
+    by_cases he : e ∈ G.toGraph.flowEdges l
+    · rw [← G.rawEdgeFlow_eq_unpackFlow w l he]; exact hall _ ⟨e, he, rfl⟩
     · simp only [unpackFlow_apply, he, ↓reduceIte, RecArrivalGraph.zeroCompFlow_apply]
   · rintro h _ ⟨e, he, rfl⟩
-    rw [I.rawEdgeFlow_eq_unpackFlow w l he, h]; rfl
+    rw [G.rawEdgeFlow_eq_unpackFlow w l he, h]; rfl
 
-theorem rawCheckAllZero_iff (w : List Bool) (hw : I.isValidFlowBits w = true) :
-    rawCheckAllZero I.raw.1 w = true ↔ I.unpackFlow w = I.toGraph.zeroFlow := by
+theorem rawCheckAllZero_iff (w : List Bool) (hw : G.isValidFlowBits w = true) :
+    rawCheckAllZero G.raw w = true ↔ G.unpackFlow w = G.toGraph.zeroFlow := by
   simp only [rawCheckAllZero, List.all_eq_true, List.mem_range, decide_eq_true_eq]
   constructor
   · intro hall
-    have hv : I.toGraph.flowVal (I.unpackFlow w) = 0 := by
-      rw [← I.rawValFlow_eq w hw]
-      simp only [rawValFlow, I.rawCheckValidFlow_eq, hw, ↓reduceIte]
+    have hv : G.toGraph.flowVal (G.unpackFlow w) = 0 := by
+      rw [← G.rawValFlow_eq w hw]
+      simp only [rawValFlow, G.rawCheckValidFlow_eq, hw, ↓reduceIte]
       exact List.sum_eq_zero fun x hx => by
         obtain ⟨idx, hidx, rfl⟩ := List.mem_map.mp hx
         exact hall idx (List.mem_range.mp hidx)
     funext l e
-    by_cases he : e ∈ I.toGraph.flowEdges l
-    · have hl0 : I.toGraph.compFlowVal l (I.unpackFlow w l) = 0 :=
+    by_cases he : e ∈ G.toGraph.flowEdges l
+    · have hl0 : G.toGraph.compFlowVal l (G.unpackFlow w l) = 0 :=
         (Finset.sum_eq_zero_iff_of_nonneg fun _ _ => Nat.zero_le _).mp hv l (Finset.mem_univ l)
       exact (Finset.sum_eq_zero_iff_of_nonneg fun _ _ => Nat.zero_le _).mp hl0 e he
     · simp only [unpackFlow_apply, he, ↓reduceIte, RecArrivalGraph.zeroFlow_apply,
         RecArrivalGraph.zeroCompFlow_apply]
   · intro hz idx hidx
-    set ge0 := (rawAllEdges I.raw.1)[idx]
-    have hmem : ge0 ∈ rawAllEdges I.raw.1 := List.getElem_mem hidx
+    set ge0 := (rawAllEdges G.raw)[idx]
+    have hmem : ge0 ∈ rawAllEdges G.raw := List.getElem_mem hidx
     simp only [rawAllEdges_apply] at hmem
     simp only [List.mem_flatMap, List.mem_range, List.mem_map] at hmem
     obtain ⟨lv, hlv, re, hre, hge⟩ := hmem
-    obtain ⟨e, he, her⟩ := ((I.rawCompEdges_spec ⟨lv, hlv⟩).2 re).mp hre
-    have hval := I.rawEdgeFlow_eq_unpackFlow w ⟨lv, hlv⟩ he
+    obtain ⟨e, he, her⟩ := ((G.rawCompEdges_spec ⟨lv, hlv⟩).2 re).mp hre
+    have hval := G.rawEdgeFlow_eq_unpackFlow w ⟨lv, hlv⟩ he
     rw [rawEdgeFlow_eq_lookupPackedFlow, lookupPackedFlow_apply, her, hge,
-      I.findIdx?_rawAllEdges_self idx hidx, hz] at hval
+      G.findIdx?_rawAllEdges_self idx hidx, hz] at hval
     exact hval
 
-theorem mem_rawVertList_iff (l : Fin I.numComps) (rv : RawVert) :
-    rv ∈ rawVertList I.raw.1 l.val ↔ ∃ v : I.toGraph.Vertex l, I.vertToRaw v = rv := by
+theorem mem_rawVertList_iff (l : Fin G.numComps) (rv : RawVert) :
+    rv ∈ rawVertList G.raw l.val ↔ ∃ v : G.toGraph.Vertex l, G.vertToRaw v = rv := by
   simp only [rawVertList_apply]
-  rw [I.comp_eq_getD l]
+  rw [G.comp_eq_getD l]
   simp only [List.mem_append, List.mem_map, List.mem_range, List.mem_flatMap]
   constructor
   · rintro ((⟨n, hn, rfl⟩ | ⟨b, hb, rfl⟩) | ⟨b, hb, d, hd, rfl⟩)
     · exact ⟨.node ⟨n, hn⟩, rfl⟩
     · exact ⟨.callPort ⟨b, hb⟩, rfl⟩
-    · have hce := I.rawCalleeExits_eq l ⟨b, hb⟩
-      unfold rawCalleeExits at hce; rw [I.comp_eq_getD l] at hce
+    · have hce := G.rawCalleeExits_eq l ⟨b, hb⟩
+      unfold rawCalleeExits at hce; rw [G.comp_eq_getD l] at hce
       rw [hce] at hd
-      have hwf := I.comp_wf (I.toGraph.boxLabel l ⟨b, hb⟩)
+      have hwf := G.comp_wf (G.toGraph.boxLabel l ⟨b, hb⟩)
       simp only [rawCompWF_apply, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] at hwf
-      have hdl : d < rawNumNodes (I.comp (I.toGraph.boxLabel l ⟨b, hb⟩)) :=
+      have hdl : d < rawNumNodes (G.comp (G.toGraph.boxLabel l ⟨b, hb⟩)) :=
         hwf.1.1.1.1.1.1.1.2 d hd
       exact ⟨.retPort ⟨b, hb⟩ ⟨⟨d, hdl⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hd⟩⟩, rfl⟩
   · rintro ⟨v, rfl⟩
@@ -1089,208 +1090,208 @@ theorem mem_rawVertList_iff (l : Fin I.numComps) (rv : RawVert) :
     | node n => exact .inl (.inl ⟨n.val, n.isLt, rfl⟩)
     | callPort b => exact .inl (.inr ⟨b.val, b.isLt, rfl⟩)
     | retPort b d =>
-      have hce := I.rawCalleeExits_eq l b
-      unfold rawCalleeExits at hce; rw [I.comp_eq_getD l] at hce
+      have hce := G.rawCalleeExits_eq l b
+      unfold rawCalleeExits at hce; rw [G.comp_eq_getD l] at hce
       exact .inr ⟨b.val, b.isLt, d.1.val, hce.symm ▸ (Finset.mem_filter.mp d.2).2, rfl⟩
 
-theorem rawCurrVert_eq_of_isCompSF (w : List Bool) (l : Fin I.numComps)
-    (hsf : I.toGraph.IsCompSwitchingFlow l (I.unpackFlow w l)) :
-    rawCurrVert I.raw.1 w l.val = I.vertToRaw (I.toGraph.currVertex l (I.unpackFlow w l)) := by
-  set d := I.toGraph.currVertex l (I.unpackFlow w l)
-  set o := I.toGraph.entryVertex l
-  have hd : I.toGraph.IsCompSwitchingFlowTo l (I.unpackFlow w l) d := hsf.spec
-  have hro : rawEntryVert I.raw.1 l.val = I.vertToRaw o := by
-    simp only [rawEntryVert, I.comp_eq_getD l, o, RecArrivalGraph.entryVertex_eq_node,
+theorem rawCurrVert_eq_of_isCompSF (w : List Bool) (l : Fin G.numComps)
+    (hsf : G.toGraph.IsCompSwitchingFlow l (G.unpackFlow w l)) :
+    rawCurrVert G.raw w l.val = G.vertToRaw (G.toGraph.currVertex l (G.unpackFlow w l)) := by
+  set d := G.toGraph.currVertex l (G.unpackFlow w l)
+  set o := G.toGraph.entryVertex l
+  have hd : G.toGraph.IsCompSwitchingFlowTo l (G.unpackFlow w l) d := hsf.spec
+  have hro : rawEntryVert G.raw l.val = G.vertToRaw o := by
+    simp only [rawEntryVert, G.comp_eq_getD l, o, RecArrivalGraph.entryVertex_eq_node,
       vertToRaw_node]; rfl
-  have hbal : ∀ v : I.toGraph.Vertex l,
-      rawInFlow I.raw.1 w l.val (I.vertToRaw v) + (if v = o then 1 else 0) =
-        rawOutFlow I.raw.1 w l.val (I.vertToRaw v) + (if v = d then 1 else 0) := by
+  have hbal : ∀ v : G.toGraph.Vertex l,
+      rawInFlow G.raw w l.val (G.vertToRaw v) + (if v = o then 1 else 0) =
+        rawOutFlow G.raw w l.val (G.vertToRaw v) + (if v = d then 1 else 0) := by
     intro v
-    rw [I.rawInFlow_eq, I.rawOutFlow_eq]
+    rw [G.rawInFlow_eq, G.rawOutFlow_eq]
     have hc := hd.conservation v
     simp only [fc_indicator_eq] at hc
     split_ifs at hc ⊢ <;> omega
   unfold rawCurrVert
   rw [hro]
   by_cases hdo : d = o
-  · have heq : rawInFlow I.raw.1 w l.val (I.vertToRaw o) =
-        rawOutFlow I.raw.1 w l.val (I.vertToRaw o) := by
+  · have heq : rawInFlow G.raw w l.val (G.vertToRaw o) =
+        rawOutFlow G.raw w l.val (G.vertToRaw o) := by
       have := hbal o; simp only [↓reduceIte, hdo] at this; omega
     simp only [heq, decide_true, ↓reduceIte, hdo]
-  · have hne : rawInFlow I.raw.1 w l.val (I.vertToRaw o) ≠
-        rawOutFlow I.raw.1 w l.val (I.vertToRaw o) := by
+  · have hne : rawInFlow G.raw w l.val (G.vertToRaw o) ≠
+        rawOutFlow G.raw w l.val (G.vertToRaw o) := by
       have := hbal o; simp only [↓reduceIte, Ne.symm hdo] at this; omega
     simp only [decide_eq_false hne, Bool.false_eq_true, ↓reduceIte]
-    have hd_mem : I.vertToRaw d ∈ rawVertList I.raw.1 l.val :=
-      (I.mem_rawVertList_iff l _).mpr ⟨d, rfl⟩
-    have hd_sat : rawInFlow I.raw.1 w l.val (I.vertToRaw d) =
-        rawOutFlow I.raw.1 w l.val (I.vertToRaw d) + 1 := by
+    have hd_mem : G.vertToRaw d ∈ rawVertList G.raw l.val :=
+      (G.mem_rawVertList_iff l _).mpr ⟨d, rfl⟩
+    have hd_sat : rawInFlow G.raw w l.val (G.vertToRaw d) =
+        rawOutFlow G.raw w l.val (G.vertToRaw d) + 1 := by
       have := hbal d; simp only [hdo, ↓reduceIte] at this; omega
-    cases hf : (rawVertList I.raw.1 l.val).find?
-        (fun v => decide (rawInFlow I.raw.1 w l.val v = rawOutFlow I.raw.1 w l.val v + 1)) with
+    cases hf : (rawVertList G.raw l.val).find?
+        (fun v => decide (rawInFlow G.raw w l.val v = rawOutFlow G.raw w l.val v + 1)) with
     | none =>
       exact absurd (decide_eq_true hd_sat) (List.find?_eq_none.mp hf _ hd_mem)
     | some rv =>
       have hfs := List.find?_some (p := fun v =>
-        decide (rawInFlow I.raw.1 w l.val v = rawOutFlow I.raw.1 w l.val v + 1)) hf
-      obtain ⟨v, rfl⟩ := (I.mem_rawVertList_iff l rv).mp (List.mem_of_find?_eq_some hf)
-      have hv_sat : rawInFlow I.raw.1 w l.val (I.vertToRaw v) =
-          rawOutFlow I.raw.1 w l.val (I.vertToRaw v) + 1 :=
+        decide (rawInFlow G.raw w l.val v = rawOutFlow G.raw w l.val v + 1)) hf
+      obtain ⟨v, rfl⟩ := (G.mem_rawVertList_iff l rv).mp (List.mem_of_find?_eq_some hf)
+      have hv_sat : rawInFlow G.raw w l.val (G.vertToRaw v) =
+          rawOutFlow G.raw w l.val (G.vertToRaw v) + 1 :=
         of_decide_eq_true hfs
       have hb := hbal v
       have hvd : v = d := by by_contra hvd; split_ifs at hb <;> omega
       simp only [Option.getD_some, hvd]
 
-theorem rawSourceSuccs_spec (l : Fin I.numComps) (v : I.toGraph.Vertex l) :
+theorem rawSourceSuccs_spec (l : Fin G.numComps) (v : G.toGraph.Vertex l) :
     (∀ hs : v.IsSource,
-      rawSourceSuccs I.raw.1 l.val (I.vertToRaw v) =
-        some (I.vertToRaw (I.toGraph.s0 l ⟨v, hs⟩).1,
-              I.vertToRaw (I.toGraph.s1 l ⟨v, hs⟩).1)) ∧
-    (¬v.IsSource → rawSourceSuccs I.raw.1 l.val (I.vertToRaw v) = none) := by
-  have hd0 : ∀ dst (hd : rawDestWF (I.comp l) dst = true),
-      I.vertToRaw (I.destOfRaw l dst hd).1 = rawDestToVert dst := by
-    intro dst hd; exact I.vertToRaw_destOfRaw hd
+      rawSourceSuccs G.raw l.val (G.vertToRaw v) =
+        some (G.vertToRaw (G.toGraph.s0 l ⟨v, hs⟩).1,
+              G.vertToRaw (G.toGraph.s1 l ⟨v, hs⟩).1)) ∧
+    (¬v.IsSource → rawSourceSuccs G.raw l.val (G.vertToRaw v) = none) := by
+  have hd0 : ∀ dst (hd : rawDestWF (G.comp l) dst = true),
+      G.vertToRaw (G.destOfRaw l dst hd).1 = rawDestToVert dst := by
+    intro dst hd; exact G.vertToRaw_destOfRaw hd
   cases v with
   | node n =>
-    by_cases hne : n.val ∉ rawExits (I.comp l)
-    · have hs : (CompVertex.node n : I.toGraph.Vertex l).IsSource :=
+    by_cases hne : n.val ∉ rawExits (G.comp l)
+    · have hs : (CompVertex.node n : G.toGraph.Vertex l).IsSource :=
         fun hm => hne (Finset.mem_filter.mp hm).2
       refine ⟨fun hs' => ?_, fun h => (h hs).elim⟩
-      have hcond : n.val < rawNumNodes (I.comp l) ∧ n.val ∉ rawExits (I.comp l) := ⟨n.isLt, hne⟩
-      change rawSourceSuccs I.raw.1 l.val (0, (n.val, 0)) = _
-      unfold rawSourceSuccs; dsimp only; rw [I.comp_eq_getD l, ite_eq_left rfl,
+      have hcond : n.val < rawNumNodes (G.comp l) ∧ n.val ∉ rawExits (G.comp l) := ⟨n.isLt, hne⟩
+      change rawSourceSuccs G.raw l.val (0, (n.val, 0)) = _
+      unfold rawSourceSuccs; dsimp only; rw [G.comp_eq_getD l, ite_eq_left rfl,
         ite_eq_left (decide_eq_true hcond)]
       congr 1; apply Prod.ext
-      · exact (hd0 _ (lookupNodeRule_wf (I.comp_wf l) n.isLt hne).1).symm
-      · exact (hd0 _ (lookupNodeRule_wf (I.comp_wf l) n.isLt hne).2).symm
+      · exact (hd0 _ (lookupNodeRule_wf (G.comp_wf l) n.isLt hne).1).symm
+      · exact (hd0 _ (lookupNodeRule_wf (G.comp_wf l) n.isLt hne).2).symm
     · push Not at hne
-      have hns : ¬(CompVertex.node n : I.toGraph.Vertex l).IsSource :=
+      have hns : ¬(CompVertex.node n : G.toGraph.Vertex l).IsSource :=
         fun hs => hs (Finset.mem_filter.mpr ⟨Finset.mem_univ n, hne⟩)
       refine ⟨fun hs => (hns hs).elim, fun _ => ?_⟩
-      unfold rawSourceSuccs; dsimp only; rw [I.comp_eq_getD l]
+      unfold rawSourceSuccs; dsimp only; rw [G.comp_eq_getD l]
       simp [vertToRaw_node, hne]
   | callPort b =>
     exact ⟨fun hs => hs.elim, fun _ => by simp [rawSourceSuccs, vertToRaw_callPort]⟩
   | retPort b d =>
     refine ⟨fun _ => ?_, fun hns => (hns trivial).elim⟩
-    have hd_mem : d.1.val ∈ rawCalleeExits I.raw.1 l.val b.val := by
-      rw [I.rawCalleeExits_eq]; exact (Finset.mem_filter.mp d.2).2
-    have hcond : b.val < (rawBoxLabels (I.comp l)).length ∧
-        d.1.val ∈ rawCalleeExits I.raw.1 l.val b.val := ⟨b.isLt, hd_mem⟩
-    change rawSourceSuccs I.raw.1 l.val (2, (b.val, d.1.val)) = _
-    unfold rawSourceSuccs; dsimp only; rw [I.comp_eq_getD l,
+    have hd_mem : d.1.val ∈ rawCalleeExits G.raw l.val b.val := by
+      rw [G.rawCalleeExits_eq]; exact (Finset.mem_filter.mp d.2).2
+    have hcond : b.val < (rawBoxLabels (G.comp l)).length ∧
+        d.1.val ∈ rawCalleeExits G.raw l.val b.val := ⟨b.isLt, hd_mem⟩
+    change rawSourceSuccs G.raw l.val (2, (b.val, d.1.val)) = _
+    unfold rawSourceSuccs; dsimp only; rw [G.comp_eq_getD l,
       ite_eq_right (by omega : (2 : ℕ) ≠ 0), ite_eq_left rfl, ite_eq_left (decide_eq_true hcond)]
     have hd_mem' : d.1.val ∈ rawExits
-        (I.raw.1.getD ((rawBoxLabels (I.comp l)).getD b.val 0) defaultRawComp) := by
-      unfold rawCalleeExits at hd_mem; rw [I.comp_eq_getD l] at hd_mem; exact hd_mem
+        (G.raw.getD ((rawBoxLabels (G.comp l)).getD b.val 0) defaultRawComp) := by
+      unfold rawCalleeExits at hd_mem; rw [G.comp_eq_getD l] at hd_mem; exact hd_mem
     congr 1; apply Prod.ext
-    · exact (hd0 _ (lookupRetRule_wf (I.comp_wf l) b.isLt hd_mem').1).symm
-    · exact (hd0 _ (lookupRetRule_wf (I.comp_wf l) b.isLt hd_mem').2).symm
+    · exact (hd0 _ (lookupRetRule_wf (G.comp_wf l) b.isLt hd_mem').1).symm
+    · exact (hd0 _ (lookupRetRule_wf (G.comp_wf l) b.isLt hd_mem').2).symm
 
-theorem rawCheckCompSF_iff (w : List Bool) (l : Fin I.numComps) :
-    rawCheckCompSF I.raw.1 w l.val = true ↔
-      I.toGraph.IsCompSwitchingFlow l (I.unpackFlow w l) := by
-  have hro : rawEntryVert I.raw.1 l.val = I.vertToRaw (I.toGraph.entryVertex l) := by
-    simp only [rawEntryVert, I.comp_eq_getD l, RecArrivalGraph.entryVertex_eq_node,
+theorem rawCheckCompSF_iff (w : List Bool) (l : Fin G.numComps) :
+    rawCheckCompSF G.raw w l.val = true ↔
+      G.toGraph.IsCompSwitchingFlow l (G.unpackFlow w l) := by
+  have hro : rawEntryVert G.raw l.val = G.vertToRaw (G.toGraph.entryVertex l) := by
+    simp only [rawEntryVert, G.comp_eq_getD l, RecArrivalGraph.entryVertex_eq_node,
       vertToRaw_node]; rfl
   constructor
   · intro h
     simp only [rawCheckCompSF, Bool.and_eq_true] at h
-    rcases h with ⟨⟨⟨hcons, hnpar⟩, hrpar⟩, hbox⟩
-    have hd_mem : rawCurrVert I.raw.1 w l.val ∈ rawVertList I.raw.1 l.val := by
+    rcases h with ⟨⟨⟨⟨hcons, hnpar⟩, hrpar⟩, hbox⟩, hentry⟩
+    have hd_mem : rawCurrVert G.raw w l.val ∈ rawVertList G.raw l.val := by
       unfold rawCurrVert; dsimp only
       split_ifs
-      · rw [hro]; exact (I.mem_rawVertList_iff l _).mpr ⟨_, rfl⟩
-      · cases hf : (rawVertList I.raw.1 l.val).find? _ with
-        | none => rw [Option.getD_none, hro]; exact (I.mem_rawVertList_iff l _).mpr ⟨_, rfl⟩
+      · rw [hro]; exact (G.mem_rawVertList_iff l _).mpr ⟨_, rfl⟩
+      · cases hf : (rawVertList G.raw l.val).find? _ with
+        | none => rw [Option.getD_none, hro]; exact (G.mem_rawVertList_iff l _).mpr ⟨_, rfl⟩
         | some v => exact List.mem_of_find?_eq_some hf
-    obtain ⟨d, hd_eq⟩ := (I.mem_rawVertList_iff l _).mp hd_mem
+    obtain ⟨d, hd_eq⟩ := (G.mem_rawVertList_iff l _).mp hd_mem
     refine ⟨d, fun e he => by simp only [unpackFlow_apply, he, ↓reduceIte], fun v => ?_,
-      fun u hne => ?_, fun b e₁ e₂ h₁ h₂ hp₁ hp₂ => ?_⟩
+      fun u hne => ?_, fun b e₁ e₂ h₁ h₂ hp₁ hp₂ => ?_, fun hdo => ?_⟩
     · simp only [List.all_eq_true, decide_eq_true_eq] at hcons
-      have hv := hcons (I.vertToRaw v) ((I.mem_rawVertList_iff l _).mpr ⟨v, rfl⟩)
-      rw [hro, ← hd_eq, I.rawInFlow_eq, I.rawOutFlow_eq] at hv
-      have h1 : (I.vertToRaw v = I.vertToRaw (I.toGraph.entryVertex l)) ↔
-          v = I.toGraph.entryVertex l :=
-        ⟨fun h => I.vertToRaw_injective l h, congrArg I.vertToRaw⟩
-      have h2 : (I.vertToRaw v = I.vertToRaw d) ↔ v = d :=
-        ⟨fun h => I.vertToRaw_injective l h, congrArg I.vertToRaw⟩
+      have hv := hcons (G.vertToRaw v) ((G.mem_rawVertList_iff l _).mpr ⟨v, rfl⟩)
+      rw [hro, ← hd_eq, G.rawInFlow_eq, G.rawOutFlow_eq] at hv
+      have h1 : (G.vertToRaw v = G.vertToRaw (G.toGraph.entryVertex l)) ↔
+          v = G.toGraph.entryVertex l :=
+        ⟨fun h => G.vertToRaw_injective l h, congrArg G.vertToRaw⟩
+      have h2 : (G.vertToRaw v = G.vertToRaw d) ↔ v = d :=
+        ⟨fun h => G.vertToRaw_injective l h, congrArg G.vertToRaw⟩
       simp only [h1, h2] at hv
       simp only [fc_indicator_eq]
       split_ifs at hv ⊢ <;> omega
     · rcases u with ⟨uv, huv⟩
-      have hss := (I.rawSourceSuccs_spec l uv).1 huv
-      have he0 := I.rawEdgeFlow_eq_unpackFlow w l (I.toGraph.s0_mem_flowEdges l ⟨uv, huv⟩)
-      have he1 := I.rawEdgeFlow_eq_unpackFlow w l (I.toGraph.s1_mem_flowEdges l ⟨uv, huv⟩)
+      have hss := (G.rawSourceSuccs_spec l uv).1 huv
+      have he0 := G.rawEdgeFlow_eq_unpackFlow w l (G.toGraph.s0_mem_flowEdges l ⟨uv, huv⟩)
+      have he1 := G.rawEdgeFlow_eq_unpackFlow w l (G.toGraph.s1_mem_flowEdges l ⟨uv, huv⟩)
       cases uv with
       | node n =>
-        have hnx : n.val ∉ rawExits (I.comp l) :=
+        have hnx : n.val ∉ rawExits (G.comp l) :=
           fun hm => huv (Finset.mem_filter.mpr ⟨Finset.mem_univ n, hm⟩)
-        have hcond : n.val < rawNumNodes (I.comp l) ∧ n.val ∉ rawExits (I.comp l) := ⟨n.isLt, hnx⟩
-        simp only [I.comp_eq_getD l, List.all_eq_true, List.mem_filter, List.mem_range,
+        have hcond : n.val < rawNumNodes (G.comp l) ∧ n.val ∉ rawExits (G.comp l) := ⟨n.isLt, hnx⟩
+        simp only [G.comp_eq_getD l, List.all_eq_true, List.mem_filter, List.mem_range,
           Bool.or_eq_true, decide_eq_true_eq] at hnpar
         have hp := hnpar n.val hcond
-        have hss_l : rawSourceSuccs I.raw.1 l.val (I.vertToRaw (.node n)) =
-            some (rawDestToVert (lookupNodeRule (I.comp l) n.val).1,
-                  rawDestToVert (lookupNodeRule (I.comp l) n.val).2) := by
-          change rawSourceSuccs I.raw.1 l.val (0, (n.val, 0)) = _
+        have hss_l : rawSourceSuccs G.raw l.val (G.vertToRaw (.node n)) =
+            some (rawDestToVert (lookupNodeRule (G.comp l) n.val).1,
+                  rawDestToVert (lookupNodeRule (G.comp l) n.val).2) := by
+          change rawSourceSuccs G.raw l.val (0, (n.val, 0)) = _
           unfold rawSourceSuccs; dsimp only
-          rw [I.comp_eq_getD l, ite_eq_left rfl, ite_eq_left (decide_eq_true hcond)]
+          rw [G.comp_eq_getD l, ite_eq_left rfl, ite_eq_left (decide_eq_true hcond)]
         rw [hss_l, Option.some.injEq, Prod.mk.injEq] at hss
         obtain ⟨hss1, hss2⟩ := hss
-        change rawEdgeFlow I.raw.1 w l.val
-          ((0, (n.val, 0)), I.vertToRaw (I.toGraph.s0 l ⟨.node n, huv⟩).1) = _ at he0
-        change rawEdgeFlow I.raw.1 w l.val
-          ((0, (n.val, 0)), I.vertToRaw (I.toGraph.s1 l ⟨.node n, huv⟩).1) = _ at he1
+        change rawEdgeFlow G.raw w l.val
+          ((0, (n.val, 0)), G.vertToRaw (G.toGraph.s0 l ⟨.node n, huv⟩).1) = _ at he0
+        change rawEdgeFlow G.raw w l.val
+          ((0, (n.val, 0)), G.vertToRaw (G.toGraph.s1 l ⟨.node n, huv⟩).1) = _ at he1
         rw [← hss1] at he0; rw [← hss2] at he1
         rw [he0, he1] at hp
         rcases hp with (h01 | h10) | h01'
-        · exact (hne (I.vertToRaw_injective l (hss1.symm.trans (h01.trans hss2)))).elim
+        · exact (hne (G.vertToRaw_injective l (hss1.symm.trans (h01.trans hss2)))).elim
         · exact .inl h10
         · exact .inr h01'
       | callPort _ => exact huv.elim
       | retPort b dx =>
-        have hdx : dx.1.val ∈ rawCalleeExits I.raw.1 l.val b.val := by
-          rw [I.rawCalleeExits_eq]; exact (Finset.mem_filter.mp dx.2).2
-        have hcond : b.val < (rawBoxLabels (I.comp l)).length ∧
-            dx.1.val ∈ rawCalleeExits I.raw.1 l.val b.val := ⟨b.isLt, hdx⟩
-        simp only [I.comp_eq_getD l, List.all_eq_true, List.mem_range, Bool.or_eq_true,
+        have hdx : dx.1.val ∈ rawCalleeExits G.raw l.val b.val := by
+          rw [G.rawCalleeExits_eq]; exact (Finset.mem_filter.mp dx.2).2
+        have hcond : b.val < (rawBoxLabels (G.comp l)).length ∧
+            dx.1.val ∈ rawCalleeExits G.raw l.val b.val := ⟨b.isLt, hdx⟩
+        simp only [G.comp_eq_getD l, List.all_eq_true, List.mem_range, Bool.or_eq_true,
           decide_eq_true_eq] at hrpar
         have hp := hrpar b.val b.isLt dx.1.val hdx
-        have hss_l : rawSourceSuccs I.raw.1 l.val (I.vertToRaw (.retPort b dx)) =
-            some (rawDestToVert (lookupRetRule (I.comp l) b.val dx.1.val).1,
-                  rawDestToVert (lookupRetRule (I.comp l) b.val dx.1.val).2) := by
-          change rawSourceSuccs I.raw.1 l.val (2, (b.val, dx.1.val)) = _
+        have hss_l : rawSourceSuccs G.raw l.val (G.vertToRaw (.retPort b dx)) =
+            some (rawDestToVert (lookupRetRule (G.comp l) b.val dx.1.val).1,
+                  rawDestToVert (lookupRetRule (G.comp l) b.val dx.1.val).2) := by
+          change rawSourceSuccs G.raw l.val (2, (b.val, dx.1.val)) = _
           unfold rawSourceSuccs; dsimp only
-          rw [I.comp_eq_getD l, ite_eq_right (by omega : (2 : ℕ) ≠ 0), ite_eq_left rfl,
+          rw [G.comp_eq_getD l, ite_eq_right (by omega : (2 : ℕ) ≠ 0), ite_eq_left rfl,
             ite_eq_left (decide_eq_true hcond)]
         rw [hss_l, Option.some.injEq, Prod.mk.injEq] at hss
         obtain ⟨hss1, hss2⟩ := hss
-        change rawEdgeFlow I.raw.1 w l.val
-          ((2, (b.val, dx.1.val)), I.vertToRaw (I.toGraph.s0 l ⟨.retPort b dx, huv⟩).1) = _ at he0
-        change rawEdgeFlow I.raw.1 w l.val
-          ((2, (b.val, dx.1.val)), I.vertToRaw (I.toGraph.s1 l ⟨.retPort b dx, huv⟩).1) = _ at he1
+        change rawEdgeFlow G.raw w l.val
+          ((2, (b.val, dx.1.val)), G.vertToRaw (G.toGraph.s0 l ⟨.retPort b dx, huv⟩).1) = _ at he0
+        change rawEdgeFlow G.raw w l.val
+          ((2, (b.val, dx.1.val)), G.vertToRaw (G.toGraph.s1 l ⟨.retPort b dx, huv⟩).1) = _ at he1
         rw [← hss1] at he0; rw [← hss2] at he1
         rw [he0, he1] at hp
         rcases hp with (h01 | h10) | h01'
-        · exact (hne (I.vertToRaw_injective l (hss1.symm.trans (h01.trans hss2)))).elim
+        · exact (hne (G.vertToRaw_injective l (hss1.symm.trans (h01.trans hss2)))).elim
         · exact .inl h10
         · exact .inr h01'
-    · obtain ⟨d₁, rfl⟩ := I.toGraph.mem_boxEdges_iff.mp h₁
-      obtain ⟨d₂, rfl⟩ := I.toGraph.mem_boxEdges_iff.mp h₂
-      simp only [I.comp_eq_getD l, List.all_eq_true, List.mem_range, decide_eq_true_eq] at hbox
+    · obtain ⟨d₁, rfl⟩ := G.toGraph.mem_boxEdges_iff.mp h₁
+      obtain ⟨d₂, rfl⟩ := G.toGraph.mem_boxEdges_iff.mp h₂
+      simp only [G.comp_eq_getD l, List.all_eq_true, List.mem_range, decide_eq_true_eq] at hbox
       have hlen := hbox b.val b.isLt
-      set fl := (rawBoxEdgeList I.raw.1 l.val b.val).filter
-        fun e => decide (0 < rawEdgeFlow I.raw.1 w l.val e)
-      have hm : ∀ dx : I.toGraph.ExitNode (I.toGraph.boxLabel l b),
-          0 < I.unpackFlow w l (.callPort b, .retPort b dx) →
+      set fl := (rawBoxEdgeList G.raw l.val b.val).filter
+        fun e => decide (0 < rawEdgeFlow G.raw w l.val e)
+      have hm : ∀ dx : G.toGraph.ExitNode (G.toGraph.boxLabel l b),
+          0 < G.unpackFlow w l (.callPort b, .retPort b dx) →
           ((1, (b.val, 0)), (2, (b.val, dx.1.val))) ∈ fl := by
         intro dx hpx
         rw [List.mem_filter]
         refine ⟨List.mem_map.mpr ⟨dx.1.val, ?_, rfl⟩, decide_eq_true ?_⟩
-        · rw [I.rawCalleeExits_eq]; exact (Finset.mem_filter.mp dx.2).2
+        · rw [G.rawCalleeExits_eq]; exact (Finset.mem_filter.mp dx.2).2
         · simpa only [edgeToRaw_apply, vertToRaw_callPort, vertToRaw_retPort] using
-            (I.rawEdgeFlow_eq_unpackFlow w l (I.toGraph.boxEdge_mem_flowEdges l b dx)).symm ▸ hpx
+            (G.rawEdgeFlow_eq_unpackFlow w l (G.toGraph.boxEdge_mem_flowEdges l b dx)).symm ▸ hpx
       have h1m := hm d₁ hp₁
       have h2m := hm d₂ hp₂
       have heq_raw : ((1, (b.val, 0)), (2, (b.val, d₁.1.val))) =
@@ -1302,95 +1303,99 @@ theorem rawCheckCompSF_iff (w : List Bool) (l : Fin I.numComps) :
       have hd_eq' : d₁ = d₂ :=
         Subtype.ext (Fin.ext (Prod.mk.inj (Prod.mk.inj (Prod.mk.inj heq_raw).2).2).2)
       rw [hd_eq']
+    · have hrc : rawCurrVert G.raw w l.val = rawEntryVert G.raw l.val :=
+        hd_eq.symm.trans (hdo ▸ hro.symm)
+      simp only [hrc, decide_true, Bool.not_true, Bool.false_or] at hentry
+      exact (G.rawCheckCompZero_iff w l).mp hentry
   · intro hsf
     have hd := hsf.spec
-    have hcv := I.rawCurrVert_eq_of_isCompSF w l hsf
+    have hcv := G.rawCurrVert_eq_of_isCompSF w l hsf
     simp only [rawCheckCompSF, Bool.and_eq_true]
-    refine ⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩
+    refine ⟨⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩, ?_⟩
     · rw [List.all_eq_true]
       intro rv hrv
-      obtain ⟨v, rfl⟩ := (I.mem_rawVertList_iff l rv).mp hrv
-      rw [decide_eq_true_iff, hro, hcv, I.rawInFlow_eq, I.rawOutFlow_eq]
+      obtain ⟨v, rfl⟩ := (G.mem_rawVertList_iff l rv).mp hrv
+      rw [decide_eq_true_iff, hro, hcv, G.rawInFlow_eq, G.rawOutFlow_eq]
       have hc := hd.conservation v
-      have h1 : (I.vertToRaw v = I.vertToRaw (I.toGraph.entryVertex l)) ↔
-          v = I.toGraph.entryVertex l :=
-        ⟨fun h => I.vertToRaw_injective l h, congrArg I.vertToRaw⟩
-      have h2 : (I.vertToRaw v = I.vertToRaw (I.toGraph.currVertex l (I.unpackFlow w l))) ↔
-          v = I.toGraph.currVertex l (I.unpackFlow w l) :=
-        ⟨fun h => I.vertToRaw_injective l h, congrArg I.vertToRaw⟩
+      have h1 : (G.vertToRaw v = G.vertToRaw (G.toGraph.entryVertex l)) ↔
+          v = G.toGraph.entryVertex l :=
+        ⟨fun h => G.vertToRaw_injective l h, congrArg G.vertToRaw⟩
+      have h2 : (G.vertToRaw v = G.vertToRaw (G.toGraph.currVertex l (G.unpackFlow w l))) ↔
+          v = G.toGraph.currVertex l (G.unpackFlow w l) :=
+        ⟨fun h => G.vertToRaw_injective l h, congrArg G.vertToRaw⟩
       simp only [h1, h2]; simp only [fc_indicator_eq] at hc
       split_ifs at hc ⊢ <;> omega
-    · simp only [I.comp_eq_getD l, List.all_eq_true, List.mem_filter, List.mem_range,
+    · simp only [G.comp_eq_getD l, List.all_eq_true, List.mem_filter, List.mem_range,
         Bool.or_eq_true, decide_eq_true_eq]
       rintro nv ⟨hnl, hnx⟩
-      have hcond : nv < rawNumNodes (I.comp l) ∧ nv ∉ rawExits (I.comp l) := ⟨hnl, hnx⟩
-      let u : I.toGraph.Source l :=
+      have hcond : nv < rawNumNodes (G.comp l) ∧ nv ∉ rawExits (G.comp l) := ⟨hnl, hnx⟩
+      let u : G.toGraph.Source l :=
         ⟨.node ⟨nv, hnl⟩, fun hm => hnx (Finset.mem_filter.mp hm).2⟩
-      have hss := (I.rawSourceSuccs_spec l u.1).1 u.2
-      have hss_l : rawSourceSuccs I.raw.1 l.val (I.vertToRaw u.1) =
-          some (rawDestToVert (lookupNodeRule (I.comp l) nv).1,
-                rawDestToVert (lookupNodeRule (I.comp l) nv).2) := by
-        change rawSourceSuccs I.raw.1 l.val (0, (nv, 0)) = _
+      have hss := (G.rawSourceSuccs_spec l u.1).1 u.2
+      have hss_l : rawSourceSuccs G.raw l.val (G.vertToRaw u.1) =
+          some (rawDestToVert (lookupNodeRule (G.comp l) nv).1,
+                rawDestToVert (lookupNodeRule (G.comp l) nv).2) := by
+        change rawSourceSuccs G.raw l.val (0, (nv, 0)) = _
         unfold rawSourceSuccs; dsimp only
-        rw [I.comp_eq_getD l, ite_eq_left rfl, ite_eq_left (decide_eq_true hcond)]
+        rw [G.comp_eq_getD l, ite_eq_left rfl, ite_eq_left (decide_eq_true hcond)]
       rw [hss_l, Option.some.injEq, Prod.mk.injEq] at hss
       obtain ⟨hss1, hss2⟩ := hss
-      have he0 : rawEdgeFlow I.raw.1 w l.val ((0, (nv, 0)), I.vertToRaw (I.toGraph.s0 l u).1) =
-          I.unpackFlow w l (u.1, (I.toGraph.s0 l u).1) :=
-        I.rawEdgeFlow_eq_unpackFlow w l (I.toGraph.s0_mem_flowEdges l u)
-      have he1 : rawEdgeFlow I.raw.1 w l.val ((0, (nv, 0)), I.vertToRaw (I.toGraph.s1 l u).1) =
-          I.unpackFlow w l (u.1, (I.toGraph.s1 l u).1) :=
-        I.rawEdgeFlow_eq_unpackFlow w l (I.toGraph.s1_mem_flowEdges l u)
+      have he0 : rawEdgeFlow G.raw w l.val ((0, (nv, 0)), G.vertToRaw (G.toGraph.s0 l u).1) =
+          G.unpackFlow w l (u.1, (G.toGraph.s0 l u).1) :=
+        G.rawEdgeFlow_eq_unpackFlow w l (G.toGraph.s0_mem_flowEdges l u)
+      have he1 : rawEdgeFlow G.raw w l.val ((0, (nv, 0)), G.vertToRaw (G.toGraph.s1 l u).1) =
+          G.unpackFlow w l (u.1, (G.toGraph.s1 l u).1) :=
+        G.rawEdgeFlow_eq_unpackFlow w l (G.toGraph.s1_mem_flowEdges l u)
       rw [hss1, hss2, he0, he1]
-      by_cases hsame : (I.toGraph.s0 l u).1 = (I.toGraph.s1 l u).1
-      · exact .inl (.inl (congrArg I.vertToRaw hsame))
+      by_cases hsame : (G.toGraph.s0 l u).1 = (G.toGraph.s1 l u).1
+      · exact .inl (.inl (congrArg G.vertToRaw hsame))
       · exact (hd.parity u hsame).elim (.inl ∘ .inr) .inr
-    · simp only [I.comp_eq_getD l, List.all_eq_true, List.mem_range, Bool.or_eq_true,
+    · simp only [G.comp_eq_getD l, List.all_eq_true, List.mem_range, Bool.or_eq_true,
         decide_eq_true_eq]
       intro bv hbl dv hdm
-      have hcond : bv < (rawBoxLabels (I.comp l)).length ∧
-          dv ∈ rawCalleeExits I.raw.1 l.val bv := ⟨hbl, hdm⟩
-      let b : I.toGraph.Box l := ⟨bv, hbl⟩
-      have hdm' : dv ∈ rawExits (I.comp (I.toGraph.boxLabel l b)) :=
-        I.rawCalleeExits_eq l b ▸ hdm
-      have hwf := I.comp_wf (I.toGraph.boxLabel l b)
+      have hcond : bv < (rawBoxLabels (G.comp l)).length ∧
+          dv ∈ rawCalleeExits G.raw l.val bv := ⟨hbl, hdm⟩
+      let b : G.toGraph.Box l := ⟨bv, hbl⟩
+      have hdm' : dv ∈ rawExits (G.comp (G.toGraph.boxLabel l b)) :=
+        G.rawCalleeExits_eq l b ▸ hdm
+      have hwf := G.comp_wf (G.toGraph.boxLabel l b)
       simp only [rawCompWF_apply, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] at hwf
-      let dx : I.toGraph.ExitNode (I.toGraph.boxLabel l b) :=
+      let dx : G.toGraph.ExitNode (G.toGraph.boxLabel l b) :=
         ⟨⟨dv, hwf.1.1.1.1.1.1.1.2 dv hdm'⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hdm'⟩⟩
-      let u : I.toGraph.Source l := ⟨.retPort b dx, trivial⟩
-      have hss := (I.rawSourceSuccs_spec l u.1).1 u.2
-      have hss_l : rawSourceSuccs I.raw.1 l.val (I.vertToRaw u.1) =
-          some (rawDestToVert (lookupRetRule (I.comp l) bv dv).1,
-                rawDestToVert (lookupRetRule (I.comp l) bv dv).2) := by
-        change rawSourceSuccs I.raw.1 l.val (2, (bv, dv)) = _
+      let u : G.toGraph.Source l := ⟨.retPort b dx, trivial⟩
+      have hss := (G.rawSourceSuccs_spec l u.1).1 u.2
+      have hss_l : rawSourceSuccs G.raw l.val (G.vertToRaw u.1) =
+          some (rawDestToVert (lookupRetRule (G.comp l) bv dv).1,
+                rawDestToVert (lookupRetRule (G.comp l) bv dv).2) := by
+        change rawSourceSuccs G.raw l.val (2, (bv, dv)) = _
         unfold rawSourceSuccs; dsimp only
-        rw [I.comp_eq_getD l, ite_eq_right (by omega : (2 : ℕ) ≠ 0), ite_eq_left rfl,
+        rw [G.comp_eq_getD l, ite_eq_right (by omega : (2 : ℕ) ≠ 0), ite_eq_left rfl,
           ite_eq_left (decide_eq_true hcond)]
       rw [hss_l, Option.some.injEq, Prod.mk.injEq] at hss
       obtain ⟨hss1, hss2⟩ := hss
-      have he0 : rawEdgeFlow I.raw.1 w l.val ((2, (bv, dv)), I.vertToRaw (I.toGraph.s0 l u).1) =
-          I.unpackFlow w l (u.1, (I.toGraph.s0 l u).1) :=
-        I.rawEdgeFlow_eq_unpackFlow w l (I.toGraph.s0_mem_flowEdges l u)
-      have he1 : rawEdgeFlow I.raw.1 w l.val ((2, (bv, dv)), I.vertToRaw (I.toGraph.s1 l u).1) =
-          I.unpackFlow w l (u.1, (I.toGraph.s1 l u).1) :=
-        I.rawEdgeFlow_eq_unpackFlow w l (I.toGraph.s1_mem_flowEdges l u)
+      have he0 : rawEdgeFlow G.raw w l.val ((2, (bv, dv)), G.vertToRaw (G.toGraph.s0 l u).1) =
+          G.unpackFlow w l (u.1, (G.toGraph.s0 l u).1) :=
+        G.rawEdgeFlow_eq_unpackFlow w l (G.toGraph.s0_mem_flowEdges l u)
+      have he1 : rawEdgeFlow G.raw w l.val ((2, (bv, dv)), G.vertToRaw (G.toGraph.s1 l u).1) =
+          G.unpackFlow w l (u.1, (G.toGraph.s1 l u).1) :=
+        G.rawEdgeFlow_eq_unpackFlow w l (G.toGraph.s1_mem_flowEdges l u)
       rw [hss1, hss2, he0, he1]
-      by_cases hsame : (I.toGraph.s0 l u).1 = (I.toGraph.s1 l u).1
-      · exact .inl (.inl (congrArg I.vertToRaw hsame))
+      by_cases hsame : (G.toGraph.s0 l u).1 = (G.toGraph.s1 l u).1
+      · exact .inl (.inl (congrArg G.vertToRaw hsame))
       · exact (hd.parity u hsame).elim (.inl ∘ .inr) .inr
-    · simp only [I.comp_eq_getD l, List.all_eq_true, List.mem_range, decide_eq_true_eq]
+    · simp only [G.comp_eq_getD l, List.all_eq_true, List.mem_range, decide_eq_true_eq]
       intro bv hbl
-      let b : I.toGraph.Box l := ⟨bv, hbl⟩
-      have hwf := I.comp_wf (I.toGraph.boxLabel l b)
+      let b : G.toGraph.Box l := ⟨bv, hbl⟩
+      have hwf := G.comp_wf (G.toGraph.boxLabel l b)
       simp only [rawCompWF_apply, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] at hwf
-      have hnd_box : (rawBoxEdgeList I.raw.1 l.val bv).Nodup := by
+      have hnd_box : (rawBoxEdgeList G.raw l.val bv).Nodup := by
         unfold rawBoxEdgeList
-        change ((rawCalleeExits I.raw.1 l.val b.val).map _).Nodup
-        rw [I.rawCalleeExits_eq]
+        change ((rawCalleeExits G.raw l.val b.val).map _).Nodup
+        rw [G.rawCalleeExits_eq]
         exact hwf.1.1.1.1.1.1.1.1.2.map fun _ _ h =>
           (Prod.mk.inj (Prod.mk.inj (Prod.mk.inj h).2).2).2
-      set fl := (rawBoxEdgeList I.raw.1 l.val bv).filter
-        fun e => decide (0 < rawEdgeFlow I.raw.1 w l.val e)
+      set fl := (rawBoxEdgeList G.raw l.val bv).filter
+        fun e => decide (0 < rawEdgeFlow G.raw w l.val e)
       have hnd_fl : fl.Nodup := hnd_box.filter _
       have hall_eq : ∀ e₁ ∈ fl, ∀ e₂ ∈ fl, e₁ = e₂ := by
         intro e₁ h₁ e₂ h₂
@@ -1398,22 +1403,22 @@ theorem rawCheckCompSF_iff (w : List Bool) (l : Fin I.numComps) :
         obtain ⟨h2m, h2p⟩ := List.mem_filter.mp h₂
         obtain ⟨d₁, hd₁, rfl⟩ := List.mem_map.mp h1m
         obtain ⟨d₂, hd₂, rfl⟩ := List.mem_map.mp h2m
-        change d₁ ∈ rawCalleeExits I.raw.1 l.val b.val at hd₁
-        change d₂ ∈ rawCalleeExits I.raw.1 l.val b.val at hd₂
-        rw [I.rawCalleeExits_eq] at hd₁ hd₂
-        let dx₁ : I.toGraph.ExitNode (I.toGraph.boxLabel l b) :=
+        change d₁ ∈ rawCalleeExits G.raw l.val b.val at hd₁
+        change d₂ ∈ rawCalleeExits G.raw l.val b.val at hd₂
+        rw [G.rawCalleeExits_eq] at hd₁ hd₂
+        let dx₁ : G.toGraph.ExitNode (G.toGraph.boxLabel l b) :=
           ⟨⟨d₁, hwf.1.1.1.1.1.1.1.2 d₁ hd₁⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hd₁⟩⟩
-        let dx₂ : I.toGraph.ExitNode (I.toGraph.boxLabel l b) :=
+        let dx₂ : G.toGraph.ExitNode (G.toGraph.boxLabel l b) :=
           ⟨⟨d₂, hwf.1.1.1.1.1.1.1.2 d₂ hd₂⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hd₂⟩⟩
-        have hp₁ : 0 < I.unpackFlow w l (.callPort b, .retPort b dx₁) := by
-          rw [← I.rawEdgeFlow_eq_unpackFlow w l (I.toGraph.boxEdge_mem_flowEdges l b dx₁)]
+        have hp₁ : 0 < G.unpackFlow w l (.callPort b, .retPort b dx₁) := by
+          rw [← G.rawEdgeFlow_eq_unpackFlow w l (G.toGraph.boxEdge_mem_flowEdges l b dx₁)]
           exact of_decide_eq_true h1p
-        have hp₂ : 0 < I.unpackFlow w l (.callPort b, .retPort b dx₂) := by
-          rw [← I.rawEdgeFlow_eq_unpackFlow w l (I.toGraph.boxEdge_mem_flowEdges l b dx₂)]
+        have hp₂ : 0 < G.unpackFlow w l (.callPort b, .retPort b dx₂) := by
+          rw [← G.rawEdgeFlow_eq_unpackFlow w l (G.toGraph.boxEdge_mem_flowEdges l b dx₂)]
           exact of_decide_eq_true h2p
-        have heq := hd.boxUnique b (I.toGraph.boxEdge_mem_boxEdges l b dx₁)
-          (I.toGraph.boxEdge_mem_boxEdges l b dx₂) hp₁ hp₂
-        exact congrArg I.edgeToRaw heq
+        have heq := hd.boxUnique b (G.toGraph.boxEdge_mem_boxEdges l b dx₁)
+          (G.toGraph.boxEdge_mem_boxEdges l b dx₂) hp₁ hp₂
+        exact congrArg G.edgeToRaw heq
       rcases fl with _ | ⟨a, _ | ⟨c, rest⟩⟩
       · simp
       · simp
@@ -1421,56 +1426,71 @@ theorem rawCheckCompSF_iff (w : List Bool) (l : Fin I.numComps) :
         have hab : a = c :=
           hall_eq a List.mem_cons_self c (List.mem_cons_of_mem a List.mem_cons_self)
         exact (List.nodup_cons.mp hnd_fl).1 (hab ▸ List.mem_cons_self)
+    · rw [Bool.or_eq_true, hro, hcv]
+      by_cases hde : G.toGraph.currVertex l (G.unpackFlow w l) = G.toGraph.entryVertex l
+      · exact .inr ((G.rawCheckCompZero_iff w l).mpr (hd.zero_of_entry hde))
+      · exact .inl (congrArg not (decide_eq_false fun h => hde (G.vertToRaw_injective l h)))
 
 theorem rawCheckRecSF_iff (w : List Bool) :
-    rawCheckRecSF I.raw.1 w = true ↔ I.toGraph.IsRecSwitchingFlow (I.unpackFlow w) := by
+    rawCheckRecSF G.raw w = true ↔ G.toGraph.IsRecSwitchingFlow (G.unpackFlow w) := by
   simp only [rawCheckRecSF, Bool.and_eq_true, List.all_eq_true, List.mem_range, Bool.or_eq_true,
     decide_eq_true_eq]
   constructor
   · rintro ⟨hcomp, hbox⟩
-    have hsf : ∀ l : Fin I.numComps, I.toGraph.IsCompSwitchingFlow l (I.unpackFlow w l) :=
-      fun l => (I.rawCheckCompSF_iff w l).mp (hcomp l.val l.isLt)
+    have hsf : ∀ l : Fin G.numComps, G.toGraph.IsCompSwitchingFlow l (G.unpackFlow w l) :=
+      fun l => (G.rawCheckCompSF_iff w l).mp (hcomp l.val l.isLt)
     refine ⟨hsf, fun l b d hp => ?_⟩
-    have hdm : d.1.val ∈ rawCalleeExits I.raw.1 l.val b.val := by
-      rw [I.rawCalleeExits_eq]; exact (Finset.mem_filter.mp d.2).2
-    have hb := hbox l.val l.isLt b.val (by rw [I.comp_eq_getD l]; exact b.isLt) d.1.val hdm
-    have he := I.rawEdgeFlow_eq_unpackFlow w l (I.toGraph.boxEdge_mem_flowEdges l b d)
+    have hdm : d.1.val ∈ rawCalleeExits G.raw l.val b.val := by
+      rw [G.rawCalleeExits_eq]; exact (Finset.mem_filter.mp d.2).2
+    have hb := hbox l.val l.isLt b.val (by rw [G.comp_eq_getD l]; exact b.isLt) d.1.val hdm
+    have he := G.rawEdgeFlow_eq_unpackFlow w l (G.toGraph.boxEdge_mem_flowEdges l b d)
     simp only [edgeToRaw_apply, vertToRaw_callPort, vertToRaw_retPort] at he
     rw [he] at hb
-    have hcal : (rawBoxLabels (I.raw.1.getD l.val defaultRawComp)).getD b.val 0 =
-        (I.toGraph.boxLabel l b).val := by
-      rw [I.comp_eq_getD l]
+    have hcal : (rawBoxLabels (G.raw.getD l.val defaultRawComp)).getD b.val 0 =
+        (G.toGraph.boxLabel l b).val := by
+      rw [G.comp_eq_getD l]
       simp only [toGraph_boxLabel, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem b.isLt,
         Option.getD_some]
     rcases hb with h0 | hcv
     · omega
-    · rw [hcal, I.rawCurrVert_eq_of_isCompSF w _ (hsf _)] at hcv
-      exact I.vertToRaw_injective _ hcv
+    · rw [hcal, G.rawCurrVert_eq_of_isCompSF w _ (hsf _)] at hcv
+      exact G.vertToRaw_injective _ hcv
   · rintro ⟨hsf, hbox⟩
-    refine ⟨fun lv hlv => (I.rawCheckCompSF_iff w ⟨lv, hlv⟩).mpr (hsf ⟨lv, hlv⟩),
+    refine ⟨fun lv hlv => (G.rawCheckCompSF_iff w ⟨lv, hlv⟩).mpr (hsf ⟨lv, hlv⟩),
       fun lv hlv bv hbv dv hdv => ?_⟩
-    let l : Fin I.numComps := ⟨lv, hlv⟩
-    rw [I.comp_eq_getD l] at hbv ⊢
-    let b : I.toGraph.Box l := ⟨bv, hbv⟩
-    have hdm' : dv ∈ rawExits (I.comp (I.toGraph.boxLabel l b)) :=
-      I.rawCalleeExits_eq l b ▸ hdv
-    have hwf := I.comp_wf (I.toGraph.boxLabel l b)
+    let l : Fin G.numComps := ⟨lv, hlv⟩
+    rw [G.comp_eq_getD l] at hbv ⊢
+    let b : G.toGraph.Box l := ⟨bv, hbv⟩
+    have hdm' : dv ∈ rawExits (G.comp (G.toGraph.boxLabel l b)) :=
+      G.rawCalleeExits_eq l b ▸ hdv
+    have hwf := G.comp_wf (G.toGraph.boxLabel l b)
     simp only [rawCompWF_apply, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] at hwf
-    let d : I.toGraph.ExitNode (I.toGraph.boxLabel l b) :=
+    let d : G.toGraph.ExitNode (G.toGraph.boxLabel l b) :=
       ⟨⟨dv, hwf.1.1.1.1.1.1.1.2 dv hdm'⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hdm'⟩⟩
-    have he := I.rawEdgeFlow_eq_unpackFlow w l (I.toGraph.boxEdge_mem_flowEdges l b d)
+    have he := G.rawEdgeFlow_eq_unpackFlow w l (G.toGraph.boxEdge_mem_flowEdges l b d)
     simp only [edgeToRaw_apply, vertToRaw_callPort, vertToRaw_retPort] at he
     rw [he]
-    by_cases h0 : I.unpackFlow w l (.callPort b, .retPort b d) = 0
+    by_cases h0 : G.unpackFlow w l (.callPort b, .retPort b d) = 0
     · exact .inl h0
     · refine .inr ?_
-      have hcal : (rawBoxLabels (I.comp l)).getD bv 0 = (I.toGraph.boxLabel l b).val := by
+      have hcal : (rawBoxLabels (G.comp l)).getD bv 0 = (G.toGraph.boxLabel l b).val := by
         simp only [toGraph_boxLabel, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hbv,
           Option.getD_some]; rfl
-      rw [hcal, I.rawCurrVert_eq_of_isCompSF w _ (hsf _), hbox l b d (Nat.pos_of_ne_zero h0)]
+      rw [hcal, G.rawCurrVert_eq_of_isCompSF w _ (hsf _), hbox l b d (Nat.pos_of_ne_zero h0)]
       rfl
 
+end RecArrivalGraphInstance
 
-end RecursiveArrivalInstance
+attribute [nolint defsWithUnderscore] defaultRawGlobalEdge defaultRawVert rawCalleeExits
+  rawBoxEdgeList rawCompOverflowBound rawMaxFlowBound rawEdgeFlow rawCheckValidFlow
+  rawCheckCompZero rawCheckAllZero rawValFlow rawInFlow rawOutFlow rawEntryVert rawCurrVert
+  rawCheckCompSF rawCheckRecSF rawSourceSuccs rawCompLueNext rawVertIdx rawCompLueStepIdx
+  rawLueOnCycleIdx rawCheckCompLueValid rawIsCompComplete rawIsCompPending rawPendingStepIdx
+  rawPendingList rawActiveComp rawPrevPendingComp rawCheckPendingChain rawCheckCompStatus
+  rawCompletedAdj rawCallDepAdj rawReachStep rawCheckCompletedAcyclic rawCheckCallDepReachable
+  rawCheckRunLike rawCheckComplete rawCheckLassoed rawCheckOverflowing rawCheckCCZero
+  rawComputeIncEdge rawComputeDecEdge rawApplyDelta rawCheckJustOverflowing
+  rawCheckPostOverflowing rawCheckFinished rawCheckFinishedWitness rawCheckAcceptTarget
+  rawAdvFlow rawPrevFlow
 
 end Papers.arxiv_2310_01004

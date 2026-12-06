@@ -68,7 +68,8 @@ public section
 
 /-- Zero-order Hankel transform $\Phi_X(\omega) = \int_0^\infty J_0(\omega x) f_X(x)\,\mathrm{d}x$
 of a real-valued density function `f` on `(0, ∞)` (Section I, Footnote 1). -/
-@[expose] noncomputable def hankelTransform (f : ℝ → ℝ) (ω : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def hankelTransform (f : ℝ → ℝ) (ω : ℝ) : ℝ :=
   ∫ x in Ioi (0 : ℝ), Real.besselJ 0 (ω * x) * f x
 
 /-- Unfolding lemma for `hankelTransform`. -/
@@ -122,7 +123,8 @@ theorem abs_hankelTransform_le_one {f : ℝ → ℝ} (hf_nonneg : ∀ x > 0, 0 �
 
 /-- Pathloss spread parameter $\Omega_\ell = \zeta r_\ell^{-\alpha}$ where
 $\zeta = (\lambda / (4\pi))^2$ is the reference pathloss factor at $1\text{ m}$ (Section II). -/
-@[expose] noncomputable def pathLossOmega (wavelength distance alpha : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def pathLossOmega (wavelength distance alpha : ℝ) : ℝ :=
   (wavelength / (4 * Real.pi)) ^ 2 * distance ^ (-alpha)
 
 /-- Unfolding lemma for `pathLossOmega`. -/
@@ -141,7 +143,8 @@ theorem pathLossOmega_pos {wavelength distance : ℝ} (hw : 0 < wavelength) (hd 
 /-- Squared direct-link distance
 $r_{h_d}^2 = r_{h_n}^2 + r_{g_n}^2 - 2 r_{h_n} r_{g_n} \cos(\psi_n)$
 from the triangle cosine law (Section II). -/
-@[expose] noncomputable def cosineLawSqDistance (rH rG psi : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def cosineLawSqDistance (rH rG psi : ℝ) : ℝ :=
   rH ^ 2 + rG ^ 2 - 2 * rH * rG * Real.cos psi
 
 /-- Unfolding lemma for `cosineLawSqDistance`. -/
@@ -174,7 +177,8 @@ theorem cosineLawSqDistance_le_add_sq {rH rG : ℝ} (hrH : 0 ≤ rH) (hrG : 0 �
 
 /-- Baseband received signal $y = \sqrt{P} x \left(\sum_{n \in s} h_n g_n r_n + h_d\right) + v$
 at the destination node $\mathcal{D}$ (Section II, Eq. (1)). -/
-@[expose] noncomputable def receivedSignal {ι : Type*} (s : Finset ι) (P : ℝ) (x : ℂ)
+@[expose, nolint defsWithUnderscore]
+noncomputable def receivedSignal {ι : Type*} (s : Finset ι) (P : ℝ) (x : ℂ)
     (h g r : ι → ℂ) (hd v : ℂ) : ℂ :=
   (Real.sqrt P : ℂ) * x * ((∑ n ∈ s, h n * g n * r n) + hd) + v
 
@@ -225,7 +229,8 @@ $\gamma_R = \rho \left| \sum_{n \in s} |h_n| |g_n| \exp(\jmath \phi_n) +
 |h_d| \exp(\jmath \phi_d) \right|^2$
 under Random Phase Shifting (RPS), where $\rho = P / \sigma_n^2$
 (Section II, Eq. (2)). -/
-@[expose] noncomputable def rpsSNR {ι : Type*} (s : Finset ι) (ρ : ℝ) (absH absG phi : ι → ℝ)
+@[expose, nolint defsWithUnderscore]
+noncomputable def rpsSNR {ι : Type*} (s : Finset ι) (ρ : ℝ) (absH absG phi : ι → ℝ)
     (absHd phiD : ℝ) : ℝ :=
   ρ * ‖(∑ n ∈ s, ((absH n * absG n : ℝ) : ℂ) * Complex.exp (Complex.I * phi n)) +
     (absHd : ℂ) * Complex.exp (Complex.I * phiD)‖ ^ 2
@@ -240,7 +245,8 @@ theorem rpsSNR_def {ι : Type*} (s : Finset ι) (ρ : ℝ) (absH absG phi : ι �
 
 /-- End-to-end SNR $\gamma_C = \rho \left( \sum_{n \in s} |h_n| |g_n| + |h_d| \right)^2$ under
 Optimal Phase Shifting (OPS) with perfect CSI phase alignment (Section II, Eq. (3)). -/
-@[expose] def opsSNR {ι : Type*} (s : Finset ι) (ρ : ℝ) (absH absG : ι → ℝ) (absHd : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+def opsSNR {ι : Type*} (s : Finset ι) (ρ : ℝ) (absH absG : ι → ℝ) (absHd : ℝ) : ℝ :=
   ρ * ((∑ n ∈ s, absH n * absG n) + absHd) ^ 2
 
 /-- Unfolding lemma for `opsSNR`. -/

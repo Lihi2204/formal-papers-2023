@@ -4,7 +4,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2310.19979"
-  description: "Lean 4 formalization of \"Using Fibonacci Numbers and Chebyshev Polynomials to Express Fox Coloring Groups and Alexander-Burau-Fox Modules of Diagrams of Wheel Graphs\" (arXiv:2310.19979)."
+  description: "Lean 4 formalization of \"Using Fibonacci Numbers and Chebyshev Polynomials to Express Fox Coloring Groups and Alexander-Burau-Fox Modules of Diagrams of Wheel Graphs\" (arXiv:2310.19979v2)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -48,9 +48,9 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

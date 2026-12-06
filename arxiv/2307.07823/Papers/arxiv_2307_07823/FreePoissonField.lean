@@ -55,15 +55,16 @@ derivation transport along algebra equivalences:
 
 Cites `main.tex` (`arXiv:2307.07823v1`):
 
-- `\label{h6}`: `FreePoissonField`, `FreePoissonField.bracket`, `FreePoissonField.bracket_div`.
-- `\label{m1}`: `existsUnique_field_poissonDerivation_extension`.
+- Equation (6) (`main.tex:233`): `FreePoissonField`, `FreePoissonField.bracket`,
+  `FreePoissonField.bracket_div`.
+- Lemma 1 (`main.tex:281`): `existsUnique_field_poissonDerivation_extension`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2307_07823
 
@@ -175,6 +176,7 @@ variable {R A B : Type*} [CommRing R] [CommRing A] [CommRing B] [Algebra R A] [A
 
 /-- Transport of an `R`-derivation `D : Derivation R A A` along an `R`-algebra equivalence
 `e : A ≃ₐ[R] B`, sending `b` to `e (D (e.symm b))`. -/
+@[expose]
 def derivationEquivCongr (e : A ≃ₐ[R] B) (D : Derivation R A A) : Derivation R B B where
   toLinearMap := e.toLinearMap.comp (D.toLinearMap.comp e.symm.toLinearMap)
   map_one_eq_zero' := by simp

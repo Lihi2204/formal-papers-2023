@@ -1,0 +1,16 @@
+Build completed successfully (8118 jobs).
+duplicate-declarations: checked 4 local modules and 6470 dependency modules; no duplicate declarations.
+axioms: audited 207 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 1 valid PaperLib megatheorem(s).
+axioms-used: ["propext","Classical.choice","Quot.sound","PaperLib.MeasureTheory.orponen_shmerkin_wang_radialProj_twoSet"]
+[«arxiv-2311-05127»/Papers_arxiv_2311_05127:default] Axiom audit: 2090 declarations checked; axioms used: [Quot.sound, Classical.choice, _private.PaperLib.MeasureTheory.RadialProjection.OrponenShmerkinWang.0.PaperLib.MeasureTheory.orponen_shmerkin_wang_radialProj_twoSet.megatheoremAx, propext]
+-- Linting passed for «arxiv-2311-05127»/Papers_arxiv_2311_05127:default.
+ M Papers/arxiv_2311_05127/ContinuumBackground.lean
+ M Papers/arxiv_2311_05127/FiniteGeometry.lean
+ M Papers/arxiv_2311_05127/LargeSetBound.lean
+ M Papers/arxiv_2311_05127/RadialConjecture.lean
+ M README.md
+ M formalization.yaml
+ M google-status.yaml
+?? .gemini/
+?? google-audits/2026-12-06-mega-repair.yaml
+fatal: not a git repository (or any of the parent directories): .git

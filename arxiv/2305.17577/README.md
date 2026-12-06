@@ -15,20 +15,19 @@ Lean 4 formalization of J. Deride, A. Jofré, and R. T. Rockafellar, *"Reaching 
 ## Scope
 
 - **Mathematical scope**: All compiled definitions, lemmas, theorems, algorithms, and deterministic model analyses from Sections 2–5 are formalized in `namespace Papers.arxiv_2305_17577` on `EuclideanSpace ℝ (Fin (n + 1))` with numéraire money at index `0`.
-- **Errata repair (Case 1)**: The unamended bilateral utility-improvement inequality `(4.2)` of **Theorem 2** (`Trading.tex:942–954`) does not hold uniformly when seller and buyer premiums differ (`δ_{i₁ j} ≠ δ_{i₂ j}`). A genuine-carrier counterexample on admissible Cobb-Douglas utilities is proved in `Papers.arxiv_2305_17577.theorem2_unamended_counterexample`, and the sharp repaired statement (`μ δ_{i₁ j} min(δ_{i₁ j}, δ_{i₂ j})` and `μ δ_{i₂ j} min(δ_{i₁ j}, δ_{i₂ j})`, matching `(4.2)` whenever `δ_{i₁ j} = δ_{i₂ j}` and preserving all of **Theorem 3** and Algorithm 1 convergence) is proved in `Papers.arxiv_2305_17577.trading_utility_improvement_bound`. See [Formalization Notes](#formalization-notes) for full details.
+- **Theorem 2 `(4.2)` discrepancy and repair**: The unamended bilateral utility-improvement inequality `(4.2)` of **Theorem 2** (`Trading.tex:942–954`) does not hold uniformly when seller and buyer premiums differ (`δ_{i₁ j} ≠ δ_{i₂ j}`). A genuine-carrier counterexample on admissible Cobb-Douglas utilities is proved in `Papers.arxiv_2305_17577.theorem2_unamended_counterexample`, and the sharp repaired statement (`μ δ_{i₁ j} min(δ_{i₁ j}, δ_{i₂ j})` and `μ δ_{i₂ j} min(δ_{i₁ j}, δ_{i₂ j})`, matching `(4.2)` whenever `δ_{i₁ j} = δ_{i₂ j}` and preserving all of **Theorem 3** and Algorithm 1 convergence) is proved in `Papers.arxiv_2305_17577.trading_utility_improvement_bound`. See [Formalization Notes](#formalization-notes) for full details.
 - **Computational runs**: Random-order simulation outputs (Example 1 Table 2, the `n + 1 = 100` timing benchmark, Example 2 Tables 4–5 BTS runs, and the Table 7 float runs) report empirical Python simulations; the underlying model hypotheses, Walrasian linear system `(5.3)` with its exact rational solution for Example 2, and the structural boundary stagnation analysis for Example 3 are formally verified in `Papers/arxiv_2305_17577/ExamplesAndErrata.lean`.
 
 ## Module Map
 
 | File | Contents |
 | :--- | :--- |
-| [`Papers/arxiv_2305_17577.lean`](Papers/arxiv_2305_17577/) | Public root re-export (`Convergence`, `ExamplesAndErrata`). |
 | [`Defs.lean`](Papers/arxiv_2305_17577/Defs.lean) | Core definitions `(2.3)`, `(2.4)–(2.6)`, `(2.8)–(2.21)`, `(3.1)–(3.4)`, `(3.6)`, `(3.12)`, `(4.1)`, `(4.3)`, `(4.13)`, and `IsTradingTrajectory`. |
 | [`MarginalUtility.lean`](Papers/arxiv_2305_17577/MarginalUtility.lean) | Section 2: convexity of `essentialOrthant`, strict monotonicity `(2.6)`, ray compactness `(2.7)`, seller/buyer derivatives and first-order characterizations `(2.11)–(2.21)`. |
 | [`EquilibriumCharacterization.lean`](Papers/arxiv_2305_17577/EquilibriumCharacterization.lean) | Section 3: trade well-posedness, supply conservation `(3.12)`, strict Pareto step, **Theorem 1** (`(3.4)–(3.11)`), and First Welfare Theorem. |
 | [`TradingBounds.lean`](Papers/arxiv_2305_17577/TradingBounds.lean) | Section 4 (part 1): compact convex invariant sets `(4.3)`, trajectory invariants, uniform derivative/Hessian bounds `(4.4)–(4.7)`, and sharpened **Theorem 2**. |
 | [`Convergence.lean`](Papers/arxiv_2305_17577/Convergence.lean) | Section 4 (part 2) & Section 5 Algorithm 1: **Theorem 3** (`(4.10)–(4.13)`), extended zero-holding framework `(4.13)`, and `BTS` convergence & termination (`(5.1)`). |
-| [`ExamplesAndErrata.lean`](Papers/arxiv_2305_17577/ExamplesAndErrata.lean) | Section 5 & Errata: Cobb-Douglas `(5.2)`, Walras system `(5.3)`, Examples 1–2 (`Tables 1`, `3`), Theorem 2 `(4.2)` counterexample, and Example 3 (`(5.4)–(5.9)`). |
+| [`ExamplesAndErrata.lean`](Papers/arxiv_2305_17577/ExamplesAndErrata.lean) | Section 5 & Theorem 2 Counterexample: Cobb-Douglas `(5.2)`, Walras system `(5.3)`, Examples 1–2 (`Tables 1`, `3`), Theorem 2 `(4.2)` counterexample, and Example 3 (`(5.4)–(5.9)`). |
 
 ## Source-to-Lean Correspondence
 
@@ -73,9 +72,14 @@ Lean 4 formalization of J. Deride, A. Jofré, and R. T. Rockafellar, *"Reaching 
 
 Formalization notes for J. Deride, A. Jofré, and R. T. Rockafellar, *"Reaching an equilibrium of prices and holdings of goods through direct buying and selling"* (`arXiv:2305.17577v1`; compiled source `Trading.tex`, Version of 23 January 2023).
 
+### Modeling Conventions and Standing Assumptions
+
+- **Boundary $C^2$ regularity (`IsAdmissibleUtility`, `Defs.lean:103–112`; `IsExtendedUtility`, `Convergence.lean:571–585`)**: Footnote 1 (`Trading.tex:459–462`) interprets $C^2$ regularity at boundary points of $X_i = \mathrm{essentialOrthant}(J_i)$ as requiring the first and second derivatives on the interior $\mathbb{R}^{n+1}_{++}$ to extend uniquely to $X_i$. Because `partialDeriv` and the second-order conditions use unconstrained Fréchet derivatives (`fderiv`), `IsAdmissibleUtility` and `IsExtendedUtility` model this regularity via an open neighborhood `U` with `essentialOrthant J ⊆ U` and `ContDiffOn ℝ 2 u U`. Whenever all goods are essential (`J = Set.univ`, assumption `(4.1)` at `Trading.tex:925–927`, used in Theorems 2–3, Algorithm 1, and Examples 1–2), `essentialOrthant Set.univ = positiveOrthant n` is already open, so this condition coincides identically with $C^2$ regularity on $X_i$; for partial essential-goods sets such as Example 3 (`J = {0}`), the separable utility `separableQuadUtility` extends naturally to `{x | 0 < x.ofLp 0}`.
+- **Positive total supply in Theorem 1 (`theorem1_equilibrium_prices_eq`, `EquilibriumCharacterization.lean:783–791`)**: Section 2 (`Trading.tex:538–539`) adopts the standing assumption that every good has positive total supply (`0 < totalSupply x j`). In an equilibrium `(x̄, p̄)` where a good `j ≠ 0` has `totalSupply x̄ j = 0` (`x̄_{ij} = 0` for all `i`), condition `(3.11)` only constrains `p_{ij}(x̄_i) ≤ p̄_j` and does not force `p̄_j = max_i p_{ij}(x̄_i)`. Accordingly, `theorem1_equilibrium_prices_eq` proves `equilibriumPrices u x̄ j ≤ p̄_j` unconditionally and states `0 < totalSupply x̄ j` explicitly for the equality `p̄_j = equilibriumPrices u x̄ j`, while `theorem1_unblocked_is_equilibrium` and `theorem1_equilibrium_is_unblocked` remain free of supply hypotheses.
+
 ### Statement Discrepancy: Theorem 2, Eq. `(4.2)` (`Trading.tex:942–954`)
 
-### Compiled Claim
+#### Compiled Claim
 
 Under the Section 2 utility assumptions `(2.4)–(2.6)` strengthened by `(4.1)` (`X_i = ℝ^{n+1}_{++}` for all agents `i`), Theorem 2 asserts that there exists `μ > 0`, depending only on the utilities `u_i` and initial holdings `x_i^0`, such that whenever a bilateral trade in good `j` occurs between seller `i₁` (with premium `δ_{i₁ j} > 0`) and buyer `i₂` (with premium `δ_{i₂ j} > 0`), the post-trade holdings `x'_{i₁}` and `x'_{i₂}` satisfy
 $$
@@ -84,11 +88,11 @@ $$
   u_{i₂}(x'_{i₂}) \geq u_{i₂}(x_{i₂}) + \mu\,\delta_{i₂ j}^2.
 $$
 
-### Discrepancy and Mechanism
+#### Discrepancy and Mechanism
 
 The proof of Theorem 2 (`Trading.tex:956–1043`) bounds the seller's and buyer's *individual* unconstrained ray maximizations `(4.8)–(4.9)` (`ξ_j^+(x_{i₁}, π_j)` and `ξ_j^-(x_{i₂}, π_j)`), giving utility improvements `≥ μ δ_{i₁ j}^2` and `≥ μ δ_{i₂ j}^2` along the two separate optimal rays. However, the executed trade in `(3.3)` moves both agents by the smaller quantity `ξ_j = min{ξ_j^+(x_{i₁}, π_j), ξ_j^-(x_{i₂}, π_j)}`. When `δ_{i₂ j} ≪ δ_{i₁ j}`, the buyer's optimal quantity `ξ_j^-` is `O(δ_{i₂ j})`, capping the executed trade quantity `ξ_j` at `O(δ_{i₂ j})`. Consequently, the seller's actual utility gain `u_{i₁}(x'_{i₁}) - u_{i₁}(x_{i₁})` is `O(δ_{i₂ j})` and cannot satisfy a uniform `μ δ_{i₁ j}^2` lower bound as `δ_{i₂ j} → 0^+` while `δ_{i₁ j}` remains bounded away from `0`.
 
-### Formal Counterexample
+#### Formal Counterexample
 
 In `Papers/arxiv_2305_17577/ExamplesAndErrata.lean`, the theorem `Papers.arxiv_2305_17577.theorem2_unamended_counterexample` (proved strictly under standard Lean axioms `propext`, `Classical.choice`, `Quot.sound`) refutes the literal universally quantified statement of `(4.2)` using genuine admissible utilities satisfying all standing and local hypotheses of Theorem 2:
 
@@ -97,9 +101,9 @@ In `Papers/arxiv_2305_17577/ExamplesAndErrata.lean`, the theorem `Papers.arxiv_2
 - current and initial holdings `x = x^0` with `x_0^0 = (1, 1)` and `x_1^0 = (2, 1)`,
 - given any claimed `μ > 0`, premiums `δ_{0,1} = 1 - δ_2` and `δ_{1,1} = δ_2 / 2` where `δ_2 = min(1 / 4, μ / 2)`, and trade price `π = 2 - δ_2 / 2`.
 
-At these parameters, `1 + (1 - δ_2) = 2 - δ_2 / 2 = π ≤ 2 - δ_2 / 2` makes the trade available, while the buyer's optimal quantity is `ξ_1^- = δ_2 / (4 π) ≤ δ_2 / 7`. Hence the executed trade quantity satisfies `ξ ≤ δ_2 / 7`, bounding the seller's utility gain by `δ_2 / 28 ≤ μ / 56 < (9 / 16) μ ≤ μ δ_{0,1}^2`.
+At these parameters, `1 + (1 - δ_2) = 2 - δ_2 < 2 - δ_2 / 2 = π ≤ 2 - δ_2 / 2` makes the trade available, while the buyer's optimal quantity is `ξ_1^- = δ_2 / (4 π) ≤ δ_2 / 7`. Hence the executed trade quantity satisfies `ξ ≤ δ_2 / 7`, bounding the seller's utility gain by `δ_2 / 28 ≤ μ / 56 < (9 / 16) μ ≤ μ δ_{0,1}^2`.
 
-### Sharp Repair and Downstream Completeness
+#### Sharp Repair and Downstream Completeness
 
 In `Papers/arxiv_2305_17577/TradingBounds.lean`, `Papers.arxiv_2305_17577.trading_utility_improvement_bound` proves the sharp bound preserving both `(4.8)–(4.9)` and the executed-trade step:
 

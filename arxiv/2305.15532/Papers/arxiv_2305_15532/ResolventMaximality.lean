@@ -43,7 +43,7 @@ import TauCeti.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 /-!
 # Resolvent Surjectivity and Maximality for the Linearized KdV--KdV Delay Operator
 
-This module proves Claim 1 (`\label{CL1}`) of Capistrano-Filho, Chentouf, Gonzalez Martinez, and
+This module proves Claim 1 of Capistrano-Filho, Chentouf, Gonzalez Martinez, and
 Muñoz (`arXiv:2305.15532v1`) under standard Lean axioms: for every $\lambda > 0$, $0 < \tau_t$, and
 $\dot\tau_t \le d$ under `IsFeedbackGain α β d`, $\lambda I - A(t) : D(A(t)) \to H$ is surjective.
 We establish spatial cubic integration by parts, dissipativity and injectivity of
@@ -66,11 +66,11 @@ parameters, and explicit $H^1(0, 1)$ transport resolvent formulas with quadratic
 ## Source correspondence
 
 * `KdV-KdV-Boundary-time-dep-delay.tex` (`arXiv:2305.15532v1`):
-  * Claim 1 (`\label{CL1}`, `\label{eq:WP_ewz}`): `surjective_sub_kdvDelayOp`.
+  * Claim 1 (Eq. (2.6)): `surjective_sub_kdvDelayOp`.
   * Transport resolvent $z(\rho)$, $g_0(t)$, $g_h(t)$ (Section 2.1): `delayResolventGain`,
     `delayResolventForcing`, `delayResolventGain_pos`, `delayResolventGain_lt_one`,
     `exists_delayH1_resolvent`.
-  * Homogenized spatial system (`\label{eq:WP_ew1}`--`\label{eq:WP_ew2}`) and $\hat{A}$:
+  * Homogenized spatial system (Eqs. (2.7)--(2.9)) and $\hat{A}$:
     `effectiveDamping_pos`, `inner_kdvDampedOp_eq`, `surjective_sub_kdvDampedOp`.
 
 ## Formalization notes

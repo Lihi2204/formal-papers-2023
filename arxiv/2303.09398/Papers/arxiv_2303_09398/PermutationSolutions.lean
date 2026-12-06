@@ -56,6 +56,7 @@ section RowCycleTypes
 variable {n : ℕ}
 
 /-- Multiset of cycle types of the $n$ row permutations of a cycle matrix `M : CycleMatrix n`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rowCycleTypes (M : CycleMatrix n) : Multiset (Multiset ℕ) :=
   (Finset.univ : Finset (Fin n)).val.map fun i ↦ (M.rowPerm i).cycleType
 
@@ -106,7 +107,8 @@ section CounterexampleFour
 
 /-- Concrete $4 \times 4$ permutation cycle matrix $A = \mathrm{ofPerm}(\mathrm{swap}\;2\;3)$ whose
 four rows are all equal to the transposition $(2\;3)$ on `Fin 4` ($1$-indexed $(3\;4)$). -/
-@[expose] def exampleFourSameCycleA : CycleMatrix 4 :=
+@[expose, nolint defsWithUnderscore]
+def exampleFourSameCycleA : CycleMatrix 4 :=
   CycleMatrix.ofPerm (Equiv.swap 2 3)
 
 lemma exampleFourSameCycleA_def :
@@ -114,7 +116,8 @@ lemma exampleFourSameCycleA_def :
 
 /-- Concrete $4 \times 4$ cycle matrix $B$ on `Fin 4` with first two rows $(2\;3)$ and last two
 rows $(0\;1)$ ($1$-indexed $[1, 2, 4, 3]$ and $[2, 1, 3, 4]$). -/
-@[expose] def exampleFourSameCycleB : CycleMatrix 4 where
+@[expose, nolint defsWithUnderscore]
+def exampleFourSameCycleB : CycleMatrix 4 where
   toMatrix := Matrix.of ![![0, 1, 3, 2], ![0, 1, 3, 2], ![1, 0, 2, 3], ![1, 0, 2, 3]]
   isCycleMatrix' :=
     (isCycleMatrix_iff_explicit _).mpr
@@ -259,6 +262,7 @@ theorem isAutPerm_ofPerm_iff (σ α : Equiv.Perm (Fin n)) :
 /-- Canonical group isomorphism $\mathrm{Aut}(\mathrm{ofPerm}(\sigma)) \simeq
 \mathcal{Z}_{\mathrm{Sym}_n}(\sigma)$ between the automorphism group of a permutation cycle matrix
 and the centralizer of $\sigma$ in `Equiv.Perm (Fin n)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ofPermAutMulEquivCentralizer (σ : Equiv.Perm (Fin n)) :
     (CycleMatrix.ofPerm σ).Aut ≃* Subgroup.centralizer ({σ} : Set (Equiv.Perm (Fin n))) :=
   let _ : CycleSet (Fin n) := (CycleMatrix.ofPerm σ).toCycleSet
@@ -308,6 +312,7 @@ theorem orbit_ofPerm_eq_partition (σ : Equiv.Perm (Fin n)) :
   rw [← Equiv.Perm.isConj_iff_cycleType_eq, Equiv.Perm.partition_eq_of_isConj]
 
 /-- Computable `DecidablePred` instance for `CycleMatrix.IsPermutation`. -/
+@[nolint defsWithUnderscore]
 instance instDecidablePredIsPermutation : DecidablePred (@CycleMatrix.IsPermutation n) :=
   fun M ↦ decidable_of_iff (∃ σ : Equiv.Perm (Fin n), M = CycleMatrix.ofPerm σ)
     (isPermutation_iff_exists_ofPerm M).symm
@@ -320,10 +325,12 @@ section PermPartitionEnumeration
 
 /-- Subtype of $n \times n$ permutation cycle matrices (`M : CycleMatrix n` satisfying
 `M.IsPermutation`). -/
+@[nolint defsWithUnderscore]
 abbrev PermCycleMatrix (n : ℕ) : Type := {M : CycleMatrix n // M.IsPermutation}
 
 /-- Cycle matrix isomorphism equivalence relation restricted to `PermCycleMatrix n`. -/
-@[expose] def PermCycleMatrix.isoSetoid (n : ℕ) : Setoid (PermCycleMatrix n) :=
+@[expose, nolint defsWithUnderscore]
+def PermCycleMatrix.isoSetoid (n : ℕ) : Setoid (PermCycleMatrix n) :=
   Setoid.comap Subtype.val (CycleMatrix.isoSetoid n)
 
 lemma PermCycleMatrix.isoSetoid_def (n : ℕ) (M₁ M₂ : PermCycleMatrix n) :
@@ -333,12 +340,14 @@ lemma PermCycleMatrix.isoSetoid_def (n : ℕ) (M₁ M₂ : PermCycleMatrix n) :
     PermCycleMatrix.isoSetoid n M₁ M₂ ↔ M₁.1.IsIsomorphic M₂.1 := Iff.rfl
 
 /-- Computable `DecidableRel` instance for `PermCycleMatrix.isoSetoid`. -/
+@[nolint defsWithUnderscore]
 instance PermCycleMatrix.instDecidableRelIsoSetoid (n : ℕ) :
     DecidableRel (PermCycleMatrix.isoSetoid n).r :=
   fun M₁ M₂ ↦ CycleMatrix.instDecidableRelIsIsomorphic M₁.1 M₂.1
 
 /-- Canonical bijection between `Equiv.Perm (Fin n)` and `PermCycleMatrix n` sending $\sigma$ to
 `CycleMatrix.ofPerm σ` (unconditionally for every $n \in \mathbb{N}$). -/
+@[nolint defsWithUnderscore]
 noncomputable def PermCycleMatrix.equivOfPerm (n : ℕ) :
     Equiv.Perm (Fin n) ≃ PermCycleMatrix n :=
   Equiv.ofBijective
@@ -371,7 +380,8 @@ underlying cycle matrix. -/
 
 /-- Integer partition of `n` associated to a permutation $\sigma \in \mathrm{Sym}(\mathrm{Fin}\,n)$
 by reindexing `Equiv.Perm.partition σ` along `Fintype.card_fin n`. -/
-@[expose] def permFinPartition {n : ℕ} (σ : Equiv.Perm (Fin n)) : Nat.Partition n where
+@[expose, nolint defsWithUnderscore]
+def permFinPartition {n : ℕ} (σ : Equiv.Perm (Fin n)) : Nat.Partition n where
   parts := σ.partition.parts
   parts_pos := σ.partition.parts_pos
   parts_sum := σ.partition.parts_sum.trans (Fintype.card_fin n)
@@ -411,6 +421,7 @@ theorem permFinPartition_surjective (n : ℕ) : Function.Surjective (@permFinPar
 
 /-- Canonical bijection between isomorphism classes of $n \times n$ permutation cycle matrices and
 integer partitions `Nat.Partition n` (unconditionally for every $n \in \mathbb{N}$). -/
+@[nolint defsWithUnderscore]
 noncomputable def isoPermCycleMatrixEquivPartition (n : ℕ) :
     Quotient (PermCycleMatrix.isoSetoid n) ≃ Nat.Partition n :=
   have hrel : ∀ σ₁ σ₂ : Equiv.Perm (Fin n),

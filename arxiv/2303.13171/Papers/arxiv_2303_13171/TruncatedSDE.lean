@@ -13,24 +13,26 @@ module
 public import Papers.arxiv_2303_13171.WienerIntegral
 public import PaperLib.Probability.SDE.PathwiseFlow
 
+import Papers.arxiv_2303_13171.WienerLpBounds
 import PaperLib.Probability.VariationalSPDE.CylindricalBdg
 
 /-!
 # Truncated Countably Dimensional SDEs, Solution Moments, and Truncation Error
 
-This module formalizes Section 2 (`\label{findim_equation}`, Lemma 1 `\label{lemma_sol}`, and
-Proposition 1 `\label{prop:infdim}`) of Łukasz Stępień, *Adaptive step-size control for global
-approximation of SDEs driven by countably dimensional Wiener process* (`arXiv:2303.13171`,
+This module formalizes Section 2 (Eq. (5), Lemma 1, and
+Proposition 1) of Łukasz Stępień, *Adaptive step-size control for global
+approximation of SDEs driven by countably dimensional Wiener process* (`arXiv:2303.13171v1`,
 submitted 2023-03-23) under standard Lean axioms:
 
 1. **Strong solutions $X^M$ and $X = X^\infty$**: constructs
    `truncSol` ($X^M$) and `sol` ($X$) via the pathwise additive-noise flow `timeDepAdditiveFlow`,
    proving the integral equation `SolvesTimeDepAdditiveEqOn`, pathwise uniqueness,
-   $\mathcal{F}_t$-strong measurability, and $L^2(P)$ membership (`memLp_truncSol`, `memLp_sol`).
-2. **Lemma 1**: establishes uniform
-   $L^2$-supremum bounds and $1/2$-Hölder $L^2$ increment regularity on $[0, T]$ independent of $M$
-   and $\delta$ (`lemma_sol_bound_trunc`, `lemma_sol_bound_inf`, `lemma_sol_regularity_trunc`,
-   `lemma_sol_regularity_inf`).
+   $\mathcal{F}_t$-strong measurability, and $L^p(P)$ membership (`memLp_truncSol`, `memLp_sol`,
+   `memLp_truncSol_lp`, `memLp_sol_lp`).
+2. **Lemma 1 (`p = 2` and general `p ∈ [2, ∞)`)**: establishes uniform
+   $L^2$ and arbitrary-$L^p$ (`2 ≤ p`, `[PPMSLS]`) supremum bounds and $1/2$-Hölder increment
+   regularity on $[0, T]$ independent of $M$ and $\delta$ (`lemma_sol`, `lemma_sol_lp`, and their
+   individual components).
 3. **Proposition 1**: establishes the $O(\delta(M))$ strong truncation
    error estimate `sup_{0 ≤ t ≤ T} ‖X(t) - X^M(t)‖_{L^2(Ω)} ≤ K₁ * δ(M)` (`prop_infdim`).
 
@@ -43,27 +45,37 @@ submitted 2023-03-23) under standard Lean axioms:
   `Papers.arxiv_2303_13171.eqOn_sol_of_solvesTimeDepAdditiveEqOn`,
   `Papers.arxiv_2303_13171.stronglyMeasurable_truncSol`,
   `Papers.arxiv_2303_13171.stronglyMeasurable_sol`, `Papers.arxiv_2303_13171.memLp_truncSol`,
-  `Papers.arxiv_2303_13171.memLp_sol`: truncated and infinite-dimensional strong solutions.
+  `Papers.arxiv_2303_13171.memLp_sol`, `Papers.arxiv_2303_13171.memLp_truncSol_lp`,
+  `Papers.arxiv_2303_13171.memLp_sol_lp`: truncated and infinite-dimensional strong solutions.
 * `Papers.arxiv_2303_13171.lemma_sol_bound_trunc`,
   `Papers.arxiv_2303_13171.lemma_sol_bound_inf`,
   `Papers.arxiv_2303_13171.lemma_sol_regularity_trunc`,
-  `Papers.arxiv_2303_13171.lemma_sol_regularity_inf`, `Papers.arxiv_2303_13171.prop_infdim`:
-  Lemma 1 and Proposition 1.
+  `Papers.arxiv_2303_13171.lemma_sol_regularity_inf`,
+  `Papers.arxiv_2303_13171.lemma_sol`,
+  `Papers.arxiv_2303_13171.lemma_sol_bound_trunc_lp`,
+  `Papers.arxiv_2303_13171.lemma_sol_bound_inf_lp`,
+  `Papers.arxiv_2303_13171.lemma_sol_regularity_trunc_lp`,
+  `Papers.arxiv_2303_13171.lemma_sol_regularity_inf_lp`,
+  `Papers.arxiv_2303_13171.lemma_sol_lp`, `Papers.arxiv_2303_13171.prop_infdim`:
+  Lemma 1 (`p = 2` and `2 ≤ p`) and Proposition 1.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2303.13171`, submitted 2023-03-23):
-  * `\label{findim_equation}`: `truncSol`, `sol`, `solvesTimeDepAdditiveEqOn_truncSol`,
+* `main.tex` (`arXiv:2303.13171v1`, submitted 2023-03-23):
+  * Eq. (5): `truncSol`, `sol`, `solvesTimeDepAdditiveEqOn_truncSol`,
     `solvesTimeDepAdditiveEqOn_sol`, `eqOn_truncSol_of_solvesTimeDepAdditiveEqOn`,
     `eqOn_sol_of_solvesTimeDepAdditiveEqOn`.
-  * `\label{lemma_sol}`, `\label{lemma_sol_regularity}`:
-    `lemma_sol_bound_trunc`, `lemma_sol_bound_inf`, `lemma_sol_regularity_trunc`,
-    `lemma_sol_regularity_inf`.
-  * `\label{prop:infdim}`: `prop_infdim`.
+  * Lemma 1 (Eqs. (6)–(7)):
+    `lemma_sol`, `lemma_sol_lp`, `lemma_sol_bound_trunc`, `lemma_sol_bound_inf`,
+    `lemma_sol_regularity_trunc`, `lemma_sol_regularity_inf`.
+  * Proposition 1: `prop_infdim`.
 
 ## Formalization Notes
 
-None.
+`main.tex:247-259` states Lemma 1 literally for `p = 2` (and Proposition 2 in the Appendix uses
+`p = 4`), while citing `[PPMSLS]` where the result holds for arbitrary `p ∈ [2, ∞)`. Both the
+literal `p = 2` statement (`lemma_sol`) and the full `2 ≤ p` generalization (`lemma_sol_lp`) are
+provided.
 -/
 
 public section
@@ -77,15 +89,15 @@ namespace Papers.arxiv_2303_13171
 
 section StrongSolutions
 
-/-- Truncated strong solution $X^M$ (`M ∈ ℕ`) of `\label{findim_equation}` driven by the first
+/-- Truncated strong solution $X^M$ (`M ∈ ℕ`) of Eq. (5) driven by the first
 `M` Wiener coordinates. -/
 noncomputable def truncSol {Ω : Type*} {mΩ : MeasurableSpace Ω}
     (ℱ : Filtration ℝ≥0 mΩ) (W : ℕ → ℝ≥0 → Ω → ℝ) (P : Measure Ω)
     (T : ℝ) (a : ℝ → ℝ → ℝ) (σ : ℝ → SeqL2) (x₀ : ℝ) (M : ℕ) (t : ℝ) (ω : Ω) : ℝ :=
   timeDepAdditiveFlow T a (fun s ↦ wienerInt ℱ W P T σ M s.toNNReal ω) x₀ t
 
-/-- Infinite-dimensional strong solution $X = X^\infty$ of `\label{main_equation}` /
-`\label{findim_equation}` driven by the full countably dimensional Wiener process. -/
+/-- Infinite-dimensional strong solution $X = X^\infty$ of Eq. (1) / Eq. (5) driven by the
+full countably dimensional Wiener process. -/
 noncomputable def sol {Ω : Type*} {mΩ : MeasurableSpace Ω}
     (ℱ : Filtration ℝ≥0 mΩ) (W : ℕ → ℝ≥0 → Ω → ℝ) (P : Measure Ω)
     (T : ℝ) (a : ℝ → ℝ → ℝ) (σ : ℝ → SeqL2) (x₀ : ℝ) (t : ℝ) (ω : Ω) : ℝ :=
@@ -1052,6 +1064,425 @@ theorem lemma_sol {Ω : Type*} {mΩ : MeasurableSpace Ω}
     fun M ↦ (add_le_add hK₁ (hK₂ M)).trans h12,
     fun s hs t ht ↦ (hK₃ s hs t ht).trans (mul_le_mul_of_nonneg_right h3 (abs_nonneg _)),
     fun M s hs t ht ↦ (hK₄ M s hs t ht).trans (mul_le_mul_of_nonneg_right h4 (abs_nonneg _))⟩
+
+private lemma add_rpow_le_two_rpow {p : ℝ} (hp : 0 ≤ p) {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) :
+    (x + y) ^ p ≤ 2 ^ p * (x ^ p + y ^ p) := by
+  have h1 : (x + y) ^ p ≤ (2 * max x y) ^ p :=
+    Real.rpow_le_rpow (add_nonneg hx hy) (by linarith [le_max_left x y, le_max_right x y]) hp
+  have h2 : (max x y) ^ p ≤ x ^ p + y ^ p := by
+    rcases le_total x y with hxy | hyx
+    · rw [max_eq_right hxy]; linarith [Real.rpow_nonneg hx p]
+    · rw [max_eq_left hyx]; linarith [Real.rpow_nonneg hy p]
+  calc (x + y) ^ p ≤ 2 ^ p * (max x y) ^ p :=
+        h1.trans_eq (Real.mul_rpow (by norm_num) (le_max_of_le_left hx))
+    _ ≤ 2 ^ p * (x ^ p + y ^ p) := mul_le_mul_of_nonneg_left h2 (by positivity)
+
+private lemma abs_timeDepAdditiveFlow_le_affine
+    {T C₁ : ℝ} {a : ℝ → ℝ → ℝ} (ha : DriftHypotheses T C₁ a) (x₀ : ℝ)
+    {I : ℝ → ℝ} (hI_zero : I 0 = 0) (hI_cont : ContinuousOn I (Icc 0 T))
+    (S_W : ℝ) (hS_W : ∀ s ∈ Icc 0 T, |I s| ≤ S_W) {t : ℝ} (ht : t ∈ Icc 0 T) :
+    |timeDepAdditiveFlow T a I x₀ t| ≤
+      (|x₀| + C₁ * T) * Real.exp (C₁ * T) + Real.exp (C₁ * T) * S_W := by
+  have hw_bd' : ∀ s ∈ Icc 0 T, |I s - I 0| ≤ S_W := by
+    intro s hs; rw [hI_zero, sub_zero]; exact hS_W s hs
+  have hflow := abs_timeDepAdditiveFlow_le ha.pos_T.le ha.cont_uncurry ha.a2 ha.a3
+    hI_cont hw_bd' x₀ ht
+  have hexp : Real.exp (C₁ * t) ≤ Real.exp (C₁ * T) :=
+    Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left ht.2 ha.pos_C₁.le)
+  have hSW_nn : 0 ≤ S_W := (abs_nonneg _).trans (hS_W 0 ⟨le_rfl, ha.pos_T.le⟩)
+  have hnn : 0 ≤ |x₀| + C₁ * T + S_W := by positivity [ha.pos_C₁.le, ha.pos_T.le]
+  calc |timeDepAdditiveFlow T a I x₀ t|
+      ≤ (|x₀| + C₁ * T + S_W) * Real.exp (C₁ * t) := hflow
+    _ ≤ (|x₀| + C₁ * T + S_W) * Real.exp (C₁ * T) := mul_le_mul_of_nonneg_left hexp hnn
+    _ = (|x₀| + C₁ * T) * Real.exp (C₁ * T) + Real.exp (C₁ * T) * S_W := by ring
+
+private lemma rpow_sSup_timeDepAdditiveFlow_le
+    {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P]
+    {T C₁ : ℝ} {a : ℝ → ℝ → ℝ} (ha : DriftHypotheses T C₁ a) (x₀ : ℝ)
+    {I : ℝ≥0 → Ω → ℝ} (hI_zero : ∀ ω, I 0 ω = 0)
+    (hI_cont : ∀ ω, ContinuousOn (fun t : ℝ ↦ I t.toNNReal ω) (Icc 0 T))
+    {p B_W : ℝ} (hp : 1 < p) (_hB_W_nn : 0 ≤ B_W)
+    (hSW_mem : MemLp (fun ω ↦ sSup ((fun t : ℝ≥0 ↦ |I t ω|) '' Iic ⟨T, ha.pos_T.le⟩))
+      (ENNReal.ofReal p) P)
+    (hSW_int : ∫ ω, (sSup ((fun t : ℝ≥0 ↦ |I t ω|) '' Iic ⟨T, ha.pos_T.le⟩)) ^ p ∂P ≤ B_W)
+    (hSX_meas : AEStronglyMeasurable (fun ω ↦ sSup ((fun t : ℝ≥0 ↦
+      |timeDepAdditiveFlow T a (fun s ↦ I s.toNNReal ω) x₀ (t : ℝ)|) ''
+        Iic ⟨T, ha.pos_T.le⟩)) P) :
+    let S_X := fun ω ↦ sSup ((fun t : ℝ≥0 ↦
+      |timeDepAdditiveFlow T a (fun s ↦ I s.toNNReal ω) x₀ (t : ℝ)|) ''
+        Iic ⟨T, ha.pos_T.le⟩)
+    Integrable (fun ω ↦ S_X ω ^ p) P ∧
+      ∫ ω, S_X ω ^ p ∂P ≤
+        2 ^ p * (((|x₀| + C₁ * T) * Real.exp (C₁ * T)) ^ p +
+          (Real.exp (C₁ * T)) ^ p * B_W) := by
+  have hp_pos : 0 < p := by linarith
+  let A₀ : ℝ := (|x₀| + C₁ * T) * Real.exp (C₁ * T)
+  let B₀ : ℝ := Real.exp (C₁ * T)
+  let S_W (ω : Ω) : ℝ := sSup ((fun t : ℝ≥0 ↦ |I t ω|) '' Iic ⟨T, ha.pos_T.le⟩)
+  let S_X (ω : Ω) : ℝ := sSup ((fun t : ℝ≥0 ↦
+    |timeDepAdditiveFlow T a (fun s ↦ I s.toNNReal ω) x₀ (t : ℝ)|) '' Iic ⟨T, ha.pos_T.le⟩)
+  have hSW_nn (ω : Ω) : 0 ≤ S_W ω := by
+    simpa [S_W, Real.toNNReal_coe] using zero_le_sSup_abs_image_Iic ha.pos_T.le (hI_cont ω)
+  have hSW_bd (ω : Ω) {s : ℝ} (hs : s ∈ Icc 0 T) : |I s.toNNReal ω| ≤ S_W ω := by
+    simpa [S_W, Real.toNNReal_coe] using
+      sSup_abs_image_Iic_le (f := fun t : ℝ≥0 ↦ I t ω) ha.pos_T.le
+        (by simpa [Real.toNNReal_coe] using hI_cont ω) hs
+  have hSX_le (ω : Ω) : S_X ω ≤ A₀ + B₀ * S_W ω := by
+    refine csSup_le ⟨|timeDepAdditiveFlow T a (fun s ↦ I s.toNNReal ω) x₀ 0|,
+      0, NNReal.coe_nonneg _, rfl⟩ ?_
+    rintro _ ⟨t, ht, rfl⟩
+    exact abs_timeDepAdditiveFlow_le_affine ha x₀ (by simpa [Real.toNNReal_zero] using hI_zero ω)
+      (hI_cont ω) (S_W ω) (fun s hs ↦ hSW_bd ω hs)
+      ⟨NNReal.coe_nonneg t, NNReal.coe_le_coe.mpr ht⟩
+  have hSX_nn (ω : Ω) : 0 ≤ S_X ω := zero_le_sSup_abs_image_Iic ha.pos_T.le
+    ((solvesTimeDepAdditiveEqOn_timeDepAdditiveFlow ha.pos_T.le ha.cont_uncurry ha.a3
+      (hI_cont ω) x₀).continuousOn)
+  have hSX_p (ω : Ω) : S_X ω ^ p ≤ 2 ^ p * (A₀ ^ p + B₀ ^ p * S_W ω ^ p) := by
+    have h2 := add_rpow_le_two_rpow hp_pos.le (by positivity [ha.pos_C₁.le, ha.pos_T.le] : 0 ≤ A₀)
+      (mul_nonneg (Real.exp_nonneg (C₁ * T)) (hSW_nn ω))
+    rw [Real.mul_rpow (Real.exp_nonneg (C₁ * T)) (hSW_nn ω)] at h2
+    exact (Real.rpow_le_rpow (hSX_nn ω) (hSX_le ω) hp_pos.le).trans h2
+  have hSW_int_p : Integrable (fun ω ↦ S_W ω ^ p) P := by
+    have h := hSW_mem.integrable_norm_rpow (ENNReal.ofReal_pos.mpr hp_pos).ne' ENNReal.ofReal_ne_top
+    refine h.congr (Eventually.of_forall fun ω ↦ ?_)
+    dsimp only [S_W]
+    rw [ENNReal.toReal_ofReal hp_pos.le, Real.norm_of_nonneg (hSW_nn ω)]
+  have hrhs_int : Integrable (fun ω ↦ 2 ^ p * (A₀ ^ p + B₀ ^ p * S_W ω ^ p)) P :=
+    ((integrable_const _).add (hSW_int_p.const_mul _)).const_mul _
+  have hSX_int_p : Integrable (fun ω ↦ S_X ω ^ p) P :=
+    hrhs_int.mono' ((continuous_id.rpow_const fun _ ↦ Or.inr hp_pos.le).comp_aestronglyMeasurable
+      hSX_meas) (.of_forall fun ω ↦ by
+        rw [Real.norm_of_nonneg (Real.rpow_nonneg (hSX_nn ω) _)]; exact hSX_p ω)
+  refine ⟨hSX_int_p, (integral_mono hSX_int_p hrhs_int hSX_p).trans ?_⟩
+  rw [integral_const_mul, integral_add (integrable_const _) (hSW_int_p.const_mul _),
+    integral_const, integral_const_mul]
+  simp only [probReal_univ, one_smul]
+  gcongr
+
+private lemma memLp_timeDepAdditiveFlow_rpow
+    {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P]
+    {T C₁ : ℝ} {a : ℝ → ℝ → ℝ} (ha : DriftHypotheses T C₁ a) (x₀ : ℝ)
+    {I : ℝ≥0 → Ω → ℝ} (hI_zero : ∀ ω, I 0 ω = 0)
+    (hI_cont : ∀ ω, ContinuousOn (fun t : ℝ ↦ I t.toNNReal ω) (Icc 0 T))
+    {p : ℝ} (_hp : 1 < p)
+    (hSW_mem : MemLp (fun ω ↦ sSup ((fun t : ℝ≥0 ↦ |I t ω|) '' Iic ⟨T, ha.pos_T.le⟩))
+      (ENNReal.ofReal p) P)
+    {t : ℝ} (ht : t ∈ Icc 0 T)
+    (hX_meas : AEStronglyMeasurable (fun ω ↦
+      timeDepAdditiveFlow T a (fun s ↦ I s.toNNReal ω) x₀ t) P) :
+    MemLp (fun ω ↦ timeDepAdditiveFlow T a (fun s ↦ I s.toNNReal ω) x₀ t) (ENNReal.ofReal p) P := by
+  let S_W (ω : Ω) : ℝ := sSup ((fun s : ℝ≥0 ↦ |I s ω|) '' Iic ⟨T, ha.pos_T.le⟩)
+  refine ((memLp_const ((|x₀| + C₁ * T) * Real.exp (C₁ * T))).add
+    (hSW_mem.const_mul (Real.exp (C₁ * T)))).mono hX_meas (.of_forall fun ω ↦ ?_)
+  rw [Real.norm_eq_abs, Real.norm_eq_abs]
+  have hSW_bd : ∀ s ∈ Icc 0 T, |I s.toNNReal ω| ≤ S_W ω := fun s hs ↦ by
+    simpa [S_W, Real.toNNReal_coe] using
+      sSup_abs_image_Iic_le (f := fun r : ℝ≥0 ↦ I r ω) ha.pos_T.le
+        (by simpa [Real.toNNReal_coe] using hI_cont ω) hs
+  exact (abs_timeDepAdditiveFlow_le_affine ha x₀ (by simpa [Real.toNNReal_zero] using hI_zero ω)
+    (hI_cont ω) (S_W ω) hSW_bd ht).trans (le_abs_self _)
+
+private lemma rpow_regularity_timeDepAdditiveFlow_of_le
+    {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P]
+    {T C₁ : ℝ} {a : ℝ → ℝ → ℝ} (ha : DriftHypotheses T C₁ a) (x₀ : ℝ)
+    {I : ℝ≥0 → Ω → ℝ}
+    (hI_cont : ∀ ω, ContinuousOn (fun t : ℝ ↦ I t.toNNReal ω) (Icc 0 T))
+    {p B_W K_sup : ℝ} (hp : 2 ≤ p) (_hB_W_pos : 0 < B_W) (_hK_sup_pos : 0 < K_sup)
+    (hSX_int_p : Integrable (fun ω ↦ (sSup ((fun r : ℝ≥0 ↦
+      |timeDepAdditiveFlow T a (fun s ↦ I s.toNNReal ω) x₀ (r : ℝ)|) ''
+        Iic ⟨T, ha.pos_T.le⟩)) ^ p) P)
+    (hSX_bd : ∫ ω, (sSup ((fun r : ℝ≥0 ↦
+      |timeDepAdditiveFlow T a (fun s ↦ I s.toNNReal ω) x₀ (r : ℝ)|) ''
+        Iic ⟨T, ha.pos_T.le⟩)) ^ p ∂P ≤ K_sup)
+    (hI_inc : ∀ u ∈ Icc 0 T, ∀ v ∈ Icc 0 T, u ≤ v →
+      MemLp (fun ω ↦ I v.toNNReal ω - I u.toNNReal ω) (ENNReal.ofReal p) P ∧
+      ∫ ω, |I v.toNNReal ω - I u.toNNReal ω| ^ p ∂P ≤ B_W * (v - u) ^ (p / 2))
+    (hX_mem : ∀ t ∈ Icc 0 T, MemLp (fun ω ↦
+      timeDepAdditiveFlow T a (fun s ↦ I s.toNNReal ω) x₀ t) (ENNReal.ofReal p) P)
+    {s t : ℝ} (hs : s ∈ Icc 0 T) (ht : t ∈ Icc 0 T) :
+    ∫ ω, |timeDepAdditiveFlow T a (fun r ↦ I r.toNNReal ω) x₀ t -
+      timeDepAdditiveFlow T a (fun r ↦ I r.toNNReal ω) x₀ s| ^ p ∂P ≤
+      (2 ^ p * (C₁ ^ p * 2 ^ p * (1 + K_sup) * T ^ (p / 2)) + 2 ^ p * B_W) *
+        |t - s| ^ (p / 2) := by
+  have hp_pos : 0 < p := by linarith
+  let X (t : ℝ) (ω : Ω) : ℝ := timeDepAdditiveFlow T a (fun s ↦ I s.toNNReal ω) x₀ t
+  let S_X (ω : Ω) : ℝ := sSup ((fun r : ℝ≥0 ↦ |X (r : ℝ) ω|) '' Iic ⟨T, ha.pos_T.le⟩)
+  have hcont_X (ω : Ω) := (solvesTimeDepAdditiveEqOn_timeDepAdditiveFlow ha.pos_T.le
+    ha.cont_uncurry ha.a3 (hI_cont ω) x₀).continuousOn
+  have hS_X_nn (ω : Ω) : 0 ≤ S_X ω := zero_le_sSup_abs_image_Iic ha.pos_T.le (hcont_X ω)
+  have hordered {u v : ℝ} (hu : u ∈ Icc 0 T) (hv : v ∈ Icc 0 T) (huv : u ≤ v) :
+      ∫ ω, |X v ω - X u ω| ^ p ∂P ≤
+        (2 ^ p * (C₁ ^ p * 2 ^ p * (1 + K_sup) * T ^ (p / 2)) + 2 ^ p * B_W) *
+          (v - u) ^ (p / 2) := by
+    have huv_p : (v - u) ^ p ≤ T ^ (p / 2) * (v - u) ^ (p / 2) := by
+      have h1 : (v - u) ^ p = (v - u) ^ (p / 2) * (v - u) ^ (p / 2) := by
+        rw [← Real.rpow_add' (sub_nonneg.mpr huv) (by linarith : p / 2 + p / 2 ≠ 0)]; ring_nf
+      rw [h1]
+      exact mul_le_mul_of_nonneg_right
+        (Real.rpow_le_rpow (sub_nonneg.mpr huv) (by linarith [hu.1, hv.2]) (by linarith))
+        (Real.rpow_nonneg (sub_nonneg.mpr huv) _)
+    have hpt (ω : Ω) : |X v ω - X u ω| ^ p ≤
+        2 ^ p * (C₁ ^ p * 2 ^ p * (1 + S_X ω ^ p) * T ^ (p / 2) * (v - u) ^ (p / 2)) +
+          2 ^ p * |I v.toNNReal ω - I u.toNNReal ω| ^ p := by
+      have hsol := solvesTimeDepAdditiveEqOn_timeDepAdditiveFlow ha.pos_T.le ha.cont_uncurry ha.a3
+        (hI_cont ω) x₀
+      have hc_drift : ContinuousOn (fun r ↦ a r (X r ω)) (Icc 0 T) :=
+        ha.cont_uncurry.comp (continuousOn_id.prodMk hsol.1) fun _ hr ↦ ⟨hr, mem_univ _⟩
+      have hsplit : (∫ r in (0 : ℝ)..v, a r (X r ω)) - (∫ r in (0 : ℝ)..u, a r (X r ω)) =
+          ∫ r in u..v, a r (X r ω) :=
+        sub_eq_of_eq_add' (intervalIntegral.integral_add_adjacent_intervals
+          ((hc_drift.mono (by rw [uIcc_of_le hu.1]; exact Icc_subset_Icc_right hu.2)
+            ).intervalIntegrable)
+          ((hc_drift.mono (by rw [uIcc_of_le huv]; exact Icc_subset_Icc hu.1 hv.2)
+            ).intervalIntegrable)).symm
+      have hdiff_eq : X v ω - X u ω =
+          (∫ r in u..v, a r (X r ω)) + (I v.toNNReal ω - I u.toNNReal ω) := by
+        dsimp only [X]; rw [hsol.2 v hv, hsol.2 u hu]; linarith [hsplit]
+      have hint_bd : |∫ r in u..v, a r (X r ω)| ≤ C₁ * (1 + S_X ω) * (v - u) := by
+        rw [← Real.norm_eq_abs]
+        refine (intervalIntegral.norm_integral_le_of_norm_le (g := fun _ ↦ C₁ * (1 + S_X ω)) huv
+          (.of_forall fun r hr ↦ ?_) intervalIntegrable_const).trans_eq ?_
+        · have hrT : r ∈ Icc 0 T := ⟨hu.1.trans hr.1.le, hr.2.trans hv.2⟩
+          have hx_le : |X r ω| ≤ S_X ω := by
+            have hc' : ContinuousOn (fun q : ℝ ↦ X (q.toNNReal : ℝ) ω) (Icc 0 T) :=
+              (hcont_X ω).congr fun q hq ↦ by rw [Real.coe_toNNReal q hq.1]
+            simpa [Real.coe_toNNReal r hrT.1] using
+              sSup_abs_image_Iic_le (f := fun q : ℝ≥0 ↦ X q ω) ha.pos_T.le hc' hrT
+          rw [Real.norm_eq_abs]
+          exact (ha.abs_le hrT _).trans
+            (mul_le_mul_of_nonneg_left (add_le_add_right hx_le 1) ha.pos_C₁.le)
+        · rw [intervalIntegral.integral_const, smul_eq_mul, mul_comm]
+      have htri : |X v ω - X u ω| ≤
+          C₁ * (1 + S_X ω) * (v - u) + |I v.toNNReal ω - I u.toNNReal ω| := by
+        rw [hdiff_eq]
+        exact (abs_add_le _ _).trans (add_le_add hint_bd le_rfl)
+      have hrpow_tri := (Real.rpow_le_rpow (abs_nonneg _) htri hp_pos.le).trans
+        (add_rpow_le_two_rpow hp_pos.le
+          (by positivity [ha.pos_C₁.le, hS_X_nn ω, sub_nonneg.mpr huv]) (abs_nonneg _))
+      have h2 : (1 + S_X ω) ^ p ≤ 2 ^ p * (1 + S_X ω ^ p) := by
+        simpa using add_rpow_le_two_rpow hp_pos.le zero_le_one (hS_X_nn ω)
+      have hdrift_p : (C₁ * (1 + S_X ω) * (v - u)) ^ p ≤
+          C₁ ^ p * 2 ^ p * (1 + S_X ω ^ p) * T ^ (p / 2) * (v - u) ^ (p / 2) := by
+        rw [Real.mul_rpow (by positivity [ha.pos_C₁.le, hS_X_nn ω]) (sub_nonneg.mpr huv),
+          Real.mul_rpow ha.pos_C₁.le (by positivity [hS_X_nn ω])]
+        calc C₁ ^ p * (1 + S_X ω) ^ p * (v - u) ^ p
+            ≤ C₁ ^ p * (2 ^ p * (1 + S_X ω ^ p)) * (T ^ (p / 2) * (v - u) ^ (p / 2)) := by
+              gcongr <;> positivity [ha.pos_C₁.le, ha.pos_T.le, hS_X_nn ω, sub_nonneg.mpr huv]
+          _ = _ := by ring
+      calc |X v ω - X u ω| ^ p
+          ≤ 2 ^ p * ((C₁ * (1 + S_X ω) * (v - u)) ^ p + |I v.toNNReal ω - I u.toNNReal ω| ^ p) :=
+            hrpow_tri
+        _ ≤ _ := by rw [mul_add]; gcongr
+    obtain ⟨hΔI_mem, hΔI_bd⟩ := hI_inc u hu v hv huv
+    have hΔI_int : Integrable (fun ω ↦ |I v.toNNReal ω - I u.toNNReal ω| ^ p) P := by
+      simpa [Real.norm_eq_abs, ENNReal.toReal_ofReal hp_pos.le] using
+        hΔI_mem.integrable_norm_rpow (ENNReal.ofReal_pos.mpr hp_pos).ne' ENNReal.ofReal_ne_top
+    have hlhs_int : Integrable (fun ω ↦ |X v ω - X u ω| ^ p) P := by
+      simpa [Real.norm_eq_abs, ENNReal.toReal_ofReal hp_pos.le] using
+        ((hX_mem v hv).sub (hX_mem u hu)).integrable_norm_rpow
+          (ENNReal.ofReal_pos.mpr hp_pos).ne' ENNReal.ofReal_ne_top
+    have hrhs1 : Integrable (fun ω ↦
+        2 ^ p * (C₁ ^ p * 2 ^ p * (1 + S_X ω ^ p) * T ^ (p / 2) * (v - u) ^ (p / 2))) P :=
+      (((((integrable_const 1).add hSX_int_p).const_mul (C₁ ^ p * 2 ^ p)).mul_const _).mul_const _
+        ).const_mul _
+    have hrhs2 : Integrable (fun ω ↦ 2 ^ p * |I v.toNNReal ω - I u.toNNReal ω| ^ p) P :=
+      hΔI_int.const_mul _
+    calc ∫ ω, |X v ω - X u ω| ^ p ∂P
+        ≤ ∫ ω, (2 ^ p * (C₁ ^ p * 2 ^ p * (1 + S_X ω ^ p) * T ^ (p / 2) * (v - u) ^ (p / 2)) +
+            2 ^ p * |I v.toNNReal ω - I u.toNNReal ω| ^ p) ∂P :=
+          integral_mono hlhs_int (hrhs1.add hrhs2) hpt
+      _ = 2 ^ p * (C₁ ^ p * 2 ^ p * (1 + ∫ ω, S_X ω ^ p ∂P) * T ^ (p / 2) * (v - u) ^ (p / 2)) +
+            2 ^ p * ∫ ω, |I v.toNNReal ω - I u.toNNReal ω| ^ p ∂P := by
+          rw [integral_add hrhs1 hrhs2, integral_const_mul, integral_mul_const, integral_mul_const,
+            integral_const_mul, integral_add (integrable_const _) hSX_int_p, integral_const,
+            integral_const_mul]
+          simp only [probReal_univ, one_smul]; ring
+      _ ≤ 2 ^ p * (C₁ ^ p * 2 ^ p * (1 + K_sup) * T ^ (p / 2) * (v - u) ^ (p / 2)) +
+            2 ^ p * (B_W * (v - u) ^ (p / 2)) := by
+          gcongr
+          · positivity [ha.pos_T.le]
+          · positivity [ha.pos_C₁.le]
+      _ = _ := by ring
+  rcases le_total s t with hst | hts
+  · rw [abs_of_nonneg (sub_nonneg.mpr hst)]; exact hordered hs ht hst
+  · rw [abs_of_nonpos (sub_nonpos.mpr hts), neg_sub]
+    have hsymm : (fun ω ↦ |X t ω - X s ω| ^ p) = fun ω ↦ |X s ω - X t ω| ^ p := by
+      ext ω; rw [abs_sub_comm]
+    simpa only [X, hsymm] using hordered ht hs hts
+
+private lemma aestronglyMeasurable_sSup_process
+    {Ω : Type*} {mΩ : MeasurableSpace Ω} {ℱ : Filtration ℝ≥0 mΩ} {P : Measure Ω} {T : ℝ}
+    (hT : 0 < T) {Y : ℝ → Ω → ℝ}
+    (hY_sm : ∀ t ∈ Icc 0 T, StronglyMeasurable[ℱ t.toNNReal] (Y t))
+    (hY_cont : ∀ ω, ContinuousOn (fun t ↦ Y t ω) (Icc 0 T)) :
+    AEStronglyMeasurable (fun ω ↦ sSup ((fun t : ℝ≥0 ↦ |Y (t : ℝ) ω|) '' Iic ⟨T, hT.le⟩)) P := by
+  refine (measurable_sSup_abs_image_Iic (T := ⟨T, hT.le⟩) (fun t ht ↦ ?_)
+    (fun ω ↦ (hY_cont ω).comp continuous_subtype_val.continuousOn
+      fun u hu ↦ ⟨NNReal.coe_nonneg u, NNReal.coe_le_coe.mpr hu⟩)).aestronglyMeasurable
+  have hsm := hY_sm ↑t ⟨NNReal.coe_nonneg t, NNReal.coe_le_coe.mpr ht⟩
+  rw [Real.toNNReal_coe] at hsm
+  exact hsm.mono (ℱ.le t)
+
+/-- Lemma 1 (arbitrary `p > 1`, in particular `p ∈ [2, ∞)`): uniform $L^p$-supremum bound on
+`[0, T]` for `truncSol`, independent of `M` and `δ`. -/
+theorem lemma_sol_bound_trunc_lp {Ω : Type*} {mΩ : MeasurableSpace Ω}
+    {ℱ : Filtration ℝ≥0 mΩ} {W : ℕ → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
+    (hW : IsNormalCylindricalBrownian ℱ W P) {T C₁ C₂ : ℝ} {δ : ℕ → ℝ}
+    {a : ℝ → ℝ → ℝ} {σ : ℝ → SeqL2} (ha : DriftHypotheses T C₁ a)
+    (hσ : DiffusionHypotheses T C₂ δ σ) (x₀ : ℝ) {p : ℝ} (hp : 1 < p) :
+    ∃ K : ℝ, 0 < K ∧ ∀ M : ℕ,
+      Integrable (fun ω ↦ (sSup ((fun t : ℝ≥0 ↦ |truncSol ℱ W P T a σ x₀ M (t : ℝ) ω|) ''
+        Iic ⟨T, hσ.pos_T.le⟩)) ^ p) P ∧
+      ∫ ω, (sSup ((fun t : ℝ≥0 ↦ |truncSol ℱ W P T a σ x₀ M (t : ℝ) ω|) ''
+        Iic ⟨T, hσ.pos_T.le⟩)) ^ p ∂P ≤ K := by
+  have := hW.isProbabilityMeasure
+  obtain ⟨B_W, hB_W_pos, hSW⟩ := integral_rpow_sSup_wienerInt_le hW hσ hp
+  let K : ℝ := 2 ^ p * (((|x₀| + C₁ * T) * Real.exp (C₁ * T)) ^ p + (Real.exp (C₁ * T)) ^ p * B_W)
+  refine ⟨K, by positivity [ha.pos_C₁.le, ha.pos_T.le], fun M ↦ ?_⟩
+  exact rpow_sSup_timeDepAdditiveFlow_le ha x₀ (wienerInt_zero ℱ W P T σ M)
+    (continuousOn_wienerInt hW hσ M) hp hB_W_pos.le (hSW M).1 (hSW M).2
+    (aestronglyMeasurable_sSup_process hσ.pos_T
+      (fun _ ht ↦ stronglyMeasurable_truncSol hW ha hσ x₀ M ht.1 ht.2)
+      (continuousOn_truncSol hW ha hσ x₀ M))
+
+/-- Lemma 1 (arbitrary `p > 1`, in particular `p ∈ [2, ∞)`): $L^p$-supremum bound on `[0, T]` for
+`sol`. -/
+theorem lemma_sol_bound_inf_lp {Ω : Type*} {mΩ : MeasurableSpace Ω}
+    {ℱ : Filtration ℝ≥0 mΩ} {W : ℕ → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
+    (hW : IsNormalCylindricalBrownian ℱ W P) {T C₁ C₂ : ℝ} {δ : ℕ → ℝ}
+    {a : ℝ → ℝ → ℝ} {σ : ℝ → SeqL2} (ha : DriftHypotheses T C₁ a)
+    (hσ : DiffusionHypotheses T C₂ δ σ) (x₀ : ℝ) {p : ℝ} (hp : 1 < p) :
+    ∃ K : ℝ, 0 < K ∧
+      Integrable (fun ω ↦ (sSup ((fun t : ℝ≥0 ↦ |sol ℱ W P T a σ x₀ (t : ℝ) ω|) ''
+        Iic ⟨T, hσ.pos_T.le⟩)) ^ p) P ∧
+      ∫ ω, (sSup ((fun t : ℝ≥0 ↦ |sol ℱ W P T a σ x₀ (t : ℝ) ω|) ''
+        Iic ⟨T, hσ.pos_T.le⟩)) ^ p ∂P ≤ K := by
+  have := hW.isProbabilityMeasure
+  obtain ⟨B_W, hB_W_pos, hSW_mem, hSW_int⟩ := integral_rpow_sSup_wienerIntInf_le hW hσ hp
+  let K : ℝ := 2 ^ p * (((|x₀| + C₁ * T) * Real.exp (C₁ * T)) ^ p + (Real.exp (C₁ * T)) ^ p * B_W)
+  refine ⟨K, by positivity [ha.pos_C₁.le, ha.pos_T.le], ?_⟩
+  exact rpow_sSup_timeDepAdditiveFlow_le ha x₀ (wienerIntInf_zero ℱ W P T σ)
+    (continuousOn_wienerIntInf hW hσ) hp hB_W_pos.le hSW_mem hSW_int
+    (aestronglyMeasurable_sSup_process hσ.pos_T
+      (fun _ ht ↦ stronglyMeasurable_sol hW ha hσ x₀ ht.1 ht.2) (continuousOn_sol hW ha hσ x₀))
+
+/-- `MemLp (truncSol ... t) (ENNReal.ofReal p) P` for every `p > 1` and `t ∈ [0, T]`. -/
+theorem memLp_truncSol_lp {Ω : Type*} {mΩ : MeasurableSpace Ω}
+    {ℱ : Filtration ℝ≥0 mΩ} {W : ℕ → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
+    (hW : IsNormalCylindricalBrownian ℱ W P) {T C₁ C₂ : ℝ} {δ : ℕ → ℝ}
+    {a : ℝ → ℝ → ℝ} {σ : ℝ → SeqL2} (ha : DriftHypotheses T C₁ a)
+    (hσ : DiffusionHypotheses T C₂ δ σ) (x₀ : ℝ) (M : ℕ) {p : ℝ} (hp : 1 < p)
+    {t : ℝ} (ht : t ∈ Icc 0 T) :
+    MemLp (truncSol ℱ W P T a σ x₀ M t) (ENNReal.ofReal p) P := by
+  have := hW.isProbabilityMeasure
+  obtain ⟨_, _, hSW⟩ := integral_rpow_sSup_wienerInt_le hW hσ hp
+  exact memLp_timeDepAdditiveFlow_rpow ha x₀ (wienerInt_zero ℱ W P T σ M)
+    (continuousOn_wienerInt hW hσ M) hp (hSW M).1 ht
+    ((stronglyMeasurable_truncSol hW ha hσ x₀ M ht.1 ht.2).mono
+      (ℱ.le t.toNNReal)).aestronglyMeasurable
+
+/-- `MemLp (sol ... t) (ENNReal.ofReal p) P` for every `p > 1` and `t ∈ [0, T]`. -/
+theorem memLp_sol_lp {Ω : Type*} {mΩ : MeasurableSpace Ω}
+    {ℱ : Filtration ℝ≥0 mΩ} {W : ℕ → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
+    (hW : IsNormalCylindricalBrownian ℱ W P) {T C₁ C₂ : ℝ} {δ : ℕ → ℝ}
+    {a : ℝ → ℝ → ℝ} {σ : ℝ → SeqL2} (ha : DriftHypotheses T C₁ a)
+    (hσ : DiffusionHypotheses T C₂ δ σ) (x₀ : ℝ) {p : ℝ} (hp : 1 < p)
+    {t : ℝ} (ht : t ∈ Icc 0 T) :
+    MemLp (sol ℱ W P T a σ x₀ t) (ENNReal.ofReal p) P := by
+  have := hW.isProbabilityMeasure
+  obtain ⟨_, _, hSW_mem, _⟩ := integral_rpow_sSup_wienerIntInf_le hW hσ hp
+  exact memLp_timeDepAdditiveFlow_rpow ha x₀ (wienerIntInf_zero ℱ W P T σ)
+    (continuousOn_wienerIntInf hW hσ) hp hSW_mem ht
+    ((stronglyMeasurable_sol hW ha hσ x₀ ht.1 ht.2).mono (ℱ.le t.toNNReal)).aestronglyMeasurable
+
+/-- Lemma 1 (`[PPMSLS]`, arbitrary `2 ≤ p`): uniform $L^p$ $1/2$-Hölder increment bound
+`𝔼[|X^M(t) - X^M(s)|^p] ≤ K * |t - s|^(p/2)` on `[0, T]` for `truncSol`, independent of `M` and
+`δ`. -/
+theorem lemma_sol_regularity_trunc_lp {Ω : Type*} {mΩ : MeasurableSpace Ω}
+    {ℱ : Filtration ℝ≥0 mΩ} {W : ℕ → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
+    (hW : IsNormalCylindricalBrownian ℱ W P) {T C₁ C₂ : ℝ} {δ : ℕ → ℝ}
+    {a : ℝ → ℝ → ℝ} {σ : ℝ → SeqL2} (ha : DriftHypotheses T C₁ a)
+    (hσ : DiffusionHypotheses T C₂ δ σ) (x₀ : ℝ) {p : ℝ} (hp : 2 ≤ p) :
+    ∃ K : ℝ, 0 < K ∧ ∀ M : ℕ, ∀ s ∈ Icc 0 T, ∀ t ∈ Icc 0 T,
+      ∫ ω, |truncSol ℱ W P T a σ x₀ M t ω - truncSol ℱ W P T a σ x₀ M s ω| ^ p ∂P ≤
+        K * |t - s| ^ (p / 2) := by
+  have := hW.isProbabilityMeasure
+  have hp1 : 1 < p := by linarith
+  obtain ⟨K_sup, hK_sup_pos, hsup⟩ := lemma_sol_bound_trunc_lp hW ha hσ x₀ hp1
+  obtain ⟨B_W, hB_W_pos, hΔW⟩ := memLp_rpow_wienerInt_sub hW hσ hp1
+  exact ⟨_, by positivity [ha.pos_C₁, ha.pos_T], fun M s hs t ht ↦
+    rpow_regularity_timeDepAdditiveFlow_of_le ha x₀ (continuousOn_wienerInt hW hσ M)
+      hp hB_W_pos hK_sup_pos (hsup M).1 (hsup M).2 (hΔW M)
+      (fun r hr ↦ memLp_truncSol_lp hW ha hσ x₀ M hp1 hr) hs ht⟩
+
+/-- Lemma 1 (`[PPMSLS]`, arbitrary `2 ≤ p`): $L^p$ $1/2$-Hölder increment bound
+`𝔼[|X(t) - X(s)|^p] ≤ K * |t - s|^(p/2)` on `[0, T]` for `sol`. -/
+theorem lemma_sol_regularity_inf_lp {Ω : Type*} {mΩ : MeasurableSpace Ω}
+    {ℱ : Filtration ℝ≥0 mΩ} {W : ℕ → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
+    (hW : IsNormalCylindricalBrownian ℱ W P) {T C₁ C₂ : ℝ} {δ : ℕ → ℝ}
+    {a : ℝ → ℝ → ℝ} {σ : ℝ → SeqL2} (ha : DriftHypotheses T C₁ a)
+    (hσ : DiffusionHypotheses T C₂ δ σ) (x₀ : ℝ) {p : ℝ} (hp : 2 ≤ p) :
+    ∃ K : ℝ, 0 < K ∧ ∀ s ∈ Icc 0 T, ∀ t ∈ Icc 0 T,
+      ∫ ω, |sol ℱ W P T a σ x₀ t ω - sol ℱ W P T a σ x₀ s ω| ^ p ∂P ≤
+        K * |t - s| ^ (p / 2) := by
+  have := hW.isProbabilityMeasure
+  have hp1 : 1 < p := by linarith
+  obtain ⟨K_sup, hK_sup_pos, hsup_int, hsup_bd⟩ := lemma_sol_bound_inf_lp hW ha hσ x₀ hp1
+  obtain ⟨B_W, hB_W_pos, hΔW⟩ := memLp_rpow_wienerIntInf_sub hW hσ hp1
+  exact ⟨_, by positivity [ha.pos_C₁, ha.pos_T], fun s hs t ht ↦
+    rpow_regularity_timeDepAdditiveFlow_of_le ha x₀ (continuousOn_wienerIntInf hW hσ)
+      hp hB_W_pos hK_sup_pos hsup_int hsup_bd hΔW (fun r hr ↦ memLp_sol_lp hW ha hσ x₀ hp1 hr)
+      hs ht⟩
+
+/-- Lemma 1 (full `[PPMSLS]` moment generality for all `p ∈ [2, ∞)`): unified uniform
+$L^p(\Omega)$ running-supremum and $1/2$-Hölder time-regularity bounds on `[0, T]` for both
+`sol` and all truncated solutions `truncSol`, extending `lemma_sol` (`p = 2` in `main.tex:247-259`)
+to arbitrary exponents `2 ≤ p`. -/
+theorem lemma_sol_lp {Ω : Type*} {mΩ : MeasurableSpace Ω}
+    {ℱ : Filtration ℝ≥0 mΩ} {W : ℕ → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
+    (hW : IsNormalCylindricalBrownian ℱ W P) {T C₁ C₂ : ℝ} {δ : ℕ → ℝ}
+    {a : ℝ → ℝ → ℝ} {σ : ℝ → SeqL2} (ha : DriftHypotheses T C₁ a)
+    (hσ : DiffusionHypotheses T C₂ δ σ) (x₀ : ℝ) {p : ℝ} (hp : 2 ≤ p) :
+    ∃ K : ℝ, 0 < K ∧
+      Integrable (fun ω ↦ (sSup ((fun t : ℝ≥0 ↦ |sol ℱ W P T a σ x₀ (t : ℝ) ω|) ''
+        Iic ⟨T, hσ.pos_T.le⟩)) ^ p) P ∧
+      (∀ M : ℕ,
+        Integrable (fun ω ↦ (sSup ((fun t : ℝ≥0 ↦ |truncSol ℱ W P T a σ x₀ M (t : ℝ) ω|) ''
+          Iic ⟨T, hσ.pos_T.le⟩)) ^ p) P ∧
+        ∫ ω, (sSup ((fun t : ℝ≥0 ↦ |sol ℱ W P T a σ x₀ (t : ℝ) ω|) ''
+          Iic ⟨T, hσ.pos_T.le⟩)) ^ p ∂P +
+        ∫ ω, (sSup ((fun t : ℝ≥0 ↦ |truncSol ℱ W P T a σ x₀ M (t : ℝ) ω|) ''
+          Iic ⟨T, hσ.pos_T.le⟩)) ^ p ∂P ≤ K) ∧
+      (∀ s ∈ Icc 0 T, ∀ t ∈ Icc 0 T,
+        Integrable (fun ω ↦ |sol ℱ W P T a σ x₀ t ω - sol ℱ W P T a σ x₀ s ω| ^ p) P ∧
+        ∫ ω, |sol ℱ W P T a σ x₀ t ω - sol ℱ W P T a σ x₀ s ω| ^ p ∂P ≤
+          K * |t - s| ^ (p / 2)) ∧
+      (∀ M : ℕ, ∀ s ∈ Icc 0 T, ∀ t ∈ Icc 0 T,
+        Integrable (fun ω ↦ |truncSol ℱ W P T a σ x₀ M t ω -
+          truncSol ℱ W P T a σ x₀ M s ω| ^ p) P ∧
+        ∫ ω, |truncSol ℱ W P T a σ x₀ M t ω - truncSol ℱ W P T a σ x₀ M s ω| ^ p ∂P ≤
+          K * |t - s| ^ (p / 2)) := by
+  have hp1 : 1 < p := by linarith
+  have hp0 : 0 < p := by linarith
+  obtain ⟨K₁, hK₁_pos, hK₁_int, hK₁⟩ := lemma_sol_bound_inf_lp hW ha hσ x₀ hp1
+  obtain ⟨K₂, hK₂_pos, hK₂⟩ := lemma_sol_bound_trunc_lp hW ha hσ x₀ hp1
+  obtain ⟨K₃, _, hK₃⟩ := lemma_sol_regularity_inf_lp hW ha hσ x₀ hp
+  obtain ⟨K₄, _, hK₄⟩ := lemma_sol_regularity_trunc_lp hW ha hσ x₀ hp
+  refine ⟨max (K₁ + K₂) (max K₃ K₄),
+    lt_of_lt_of_le (add_pos hK₁_pos hK₂_pos) (le_max_left _ _),
+    hK₁_int,
+    fun M ↦ ⟨(hK₂ M).1, (add_le_add hK₁ (hK₂ M).2).trans (le_max_left _ _)⟩,
+    fun s hs t ht ↦ ⟨?_, (hK₃ s hs t ht).trans
+      (mul_le_mul_of_nonneg_right ((le_max_left _ _).trans (le_max_right _ _)) (by positivity))⟩,
+    fun M s hs t ht ↦ ⟨?_, (hK₄ M s hs t ht).trans
+      (mul_le_mul_of_nonneg_right ((le_max_right _ _).trans (le_max_right _ _)) (by positivity))⟩⟩
+  · have hmem := (memLp_sol_lp hW ha hσ x₀ hp1 ht).sub (memLp_sol_lp hW ha hσ x₀ hp1 hs)
+    simpa [Real.norm_eq_abs, ENNReal.toReal_ofReal hp0.le] using
+      hmem.integrable_norm_rpow (ENNReal.ofReal_pos.mpr hp0).ne' ENNReal.ofReal_ne_top
+  · have hmem := (memLp_truncSol_lp hW ha hσ x₀ M hp1 ht).sub
+      (memLp_truncSol_lp hW ha hσ x₀ M hp1 hs)
+    simpa [Real.norm_eq_abs, ENNReal.toReal_ofReal hp0.le] using
+      hmem.integrable_norm_rpow (ENNReal.ofReal_pos.mpr hp0).ne' ENNReal.ofReal_ne_top
 
 end Lemma1AndProp1
 

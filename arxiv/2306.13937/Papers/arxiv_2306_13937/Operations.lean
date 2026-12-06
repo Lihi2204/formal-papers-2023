@@ -1051,6 +1051,7 @@ theorem addContactsDisk_correct {n : ℕ} {G : TemporalGraph (Fin n)}
 theorem time_canReachDisk {n τ δ : ℕ} (B : ℕ) (D : DiskTTC n τ δ)
     (u v : Fin n) (t₁ t₂ : ℕ) :
     (canReachDisk B D u v t₁ t₂).time = 1 := by
+  cases D
   simp [canReachDisk]
 
 /-- Exact functional correctness of `canReachDisk` (Section 4.2, `main.tex:512`). -/
@@ -1298,7 +1299,8 @@ private theorem reconstructLoop_correct {n : ℕ} {G : TemporalGraph (Fin n)}
       let inRow : Fin n → WithBot ℕ × Option (Fin n) := fun w ↦ (D.inTime v arr w, D.inSucc v arr w)
       let J := reconstructLoop inRow v fuel curr
       IsJourney G curr v J ∧ journeyDeparture J = t₀ ∧ journeyArrival G.latency J ≤ arr ∧
-        J.length ≤ fuel := by
+        J.length ≤ fuel ∧ (∀ c ∈ J, D.inTime v arr c.src = (c.time : WithBot ℕ)) ∧
+        (J.map Contact.src ++ [v]).Nodup := by
   intro fuel
   induction fuel with
   | zero =>
@@ -1338,7 +1340,9 @@ private theorem reconstructLoop_correct {n : ℕ} {G : TemporalGraph (Fin n)}
       rw [hnil]
       have harr_le' : t₀ + G.latency ≤ arr :=
         le_trans (hdep₀ ▸ hJ₀.departure_add_latency_le_arrival) harr₀
-      exact ⟨IsJourney.single hcontact, rfl, harr_le', by simp⟩
+      refine ⟨IsJourney.single hcontact, rfl, harr_le', by simp, ?_, ?_⟩
+      · simp [heq]
+      · simp [hne]
     · -- `w ≠ v`, so `J₀` has a nonempty tail from `w` to `v` departing at `≥ t₀ + δ`.
       have htail_reach : CanReach G w v (t₀ + G.latency) arr := by
         cases hJ₀ with
@@ -1379,18 +1383,33 @@ private theorem reconstructLoop_correct {n : ℕ} {G : TemporalGraph (Fin n)}
         have hcard₁ : S₁.card ≤ fuel := by
           have hlt := Finset.card_lt_card hss
           omega
-        obtain ⟨hJ_rec, hdep_rec, harr_rec, hlen_rec⟩ := ih w t₁' hwv hnext hcard₁
-        refine ⟨IsJourney.cons hcontact hJ_rec (hdep_rec.symm ▸ hle_next'), rfl, ?_, ?_⟩
+        obtain ⟨hJ_rec, hdep_rec, harr_rec, hlen_rec, hmem_rec, hnodup_rec⟩ :=
+          ih w t₁' hwv hnext hcard₁
+        refine ⟨IsJourney.cons hcontact hJ_rec (hdep_rec.symm ▸ hle_next'), rfl, ?_, ?_, ?_, ?_⟩
         · rwa [journeyArrival_cons_of_ne_nil G.latency _ hJ_rec.ne_nil]
         · simp only [List.length_cons]
+          omega
+        · simp only [List.mem_cons]
+          rintro c (rfl | hc)
+          · exact heq
+          · exact hmem_rec c hc
+        · simp only [List.map_cons, List.cons_append, List.nodup_cons, List.mem_append,
+            List.mem_map, List.mem_singleton, not_or, not_exists, not_and]
+          refine ⟨⟨?_, hne⟩, hnodup_rec⟩
+          intro c hc hsrc
+          have htime_eq : ((c.time : ℕ) : WithBot ℕ) = (t₀ : WithBot ℕ) := by
+            rw [← hmem_rec c hc, hsrc, heq]
+          have hc_eq : c.time = t₀ := WithBot.coe_injective htime_eq
+          have hle_c := hJ_rec.departure_le_time_of_mem hc
+          rw [hdep_rec, hc_eq] at hle_c
           omega
 
 /-- **Full functional correctness of Algorithm 2 (`alg:2-disk`, `main.tex:534-553`)**:
 for a valid `DiskTTC` of `G` with `1 ≤ G.latency`, `u ≠ v`, and `1 ≤ t₁`:
 * if `u` cannot reach `v` within `[t₁, t₂]`, `reconstructJourneyDisk` returns `[]`;
 * if `u` can reach `v` within `[t₁, t₂]`, `reconstructJourneyDisk` returns a nonempty valid
-  journey `J` from `u` to `v` in `G` with `t₁ ≤ departure J`, `arrival J ≤ t₂`, and
-  `J.length ≤ n`. -/
+  vertex-simple journey `J` from `u` to `v` in `G` with `t₁ ≤ departure J`, `arrival J ≤ t₂`,
+  `J.length ≤ n`, and `(J.map Contact.src ++ [v]).Nodup`. -/
 theorem reconstructJourneyDisk_correct {n : ℕ} {G : TemporalGraph (Fin n)}
     {D : DiskTTC n G.lifetime G.latency} (hD : IsValidDiskTTC G D)
     (hδ : 1 ≤ G.latency) (B : ℕ) {u v : Fin n} (huv : u ≠ v) {t₁ : ℕ} (ht₁ : 1 ≤ t₁) (t₂ : ℕ) :
@@ -1398,7 +1417,7 @@ theorem reconstructJourneyDisk_correct {n : ℕ} {G : TemporalGraph (Fin n)}
     (¬ CanReach G u v t₁ t₂ → J = []) ∧
     (CanReach G u v t₁ t₂ →
       IsJourney G u v J ∧ t₁ ≤ journeyDeparture J ∧ journeyArrival G.latency J ≤ t₂ ∧
-        J.length ≤ n) := by
+        J.length ≤ n ∧ (J.map Contact.src ++ [v]).Nodup) := by
   dsimp only
   unfold reconstructJourneyDisk
   simp only [TimeM.ret_bind, DiskTTC.ret_readCellOut]
@@ -1437,9 +1456,9 @@ theorem reconstructJourneyDisk_correct {n : ℕ} {G : TemporalGraph (Fin n)}
               (Finset.univ.filter _).card ≤ (Finset.univ : Finset (Fin n)).card :=
                 Finset.card_filter_le _ _
               _ = n := Fintype.card_fin n
-          obtain ⟨hJ, hdep, harrJ, hlen⟩ :=
+          obtain ⟨hJ, hdep, harrJ, hlen, _, hnodup⟩ :=
             reconstructLoop_correct hD hδ harr_le n u t₀ huv htm hcard
-          exact ⟨hJ, hdep ▸ htm_ge', le_trans harrJ hle, hlen⟩
+          exact ⟨hJ, hdep ▸ htm_ge', le_trans harrJ hle, hlen, hnodup⟩
     · simp only [hle, ↓reduceIte, TimeM.ret_pure]
       constructor
       · intro _; trivial

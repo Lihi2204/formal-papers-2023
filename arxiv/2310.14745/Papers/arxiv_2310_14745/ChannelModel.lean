@@ -40,12 +40,12 @@ steering initialization of Section III.E from `arXiv:2310.14745v1`.
 
 ## Source correspondence
 
-- `manuscript.tex` (`\label{system_model}`,
-  `\label{eq:channel_mn_t}`, `\label{eq:d_mnl}`, `\label{eq:channel_mn_t2}`,
-  `\label{eq:sampled_y}`, `\label{eq:H_def}`, `\label{eq:steering_matrix_init}`).
+- `manuscript.tex` (Section II, `manuscript.tex:94`; Eq. (1), `manuscript.tex:99`;
+  Eq. (3), `manuscript.tex:109`; Eq. (4), `manuscript.tex:113`; Eq. (7), `manuscript.tex:156`;
+  Eq. (12), `manuscript.tex:189`; Eq. (49), `manuscript.tex:481`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2310_14745
 
@@ -55,7 +55,7 @@ open Complex Matrix
 transmit antenna $n$, and propagation path $\ell$, where $\bar{\alpha}_\ell \in \mathbb{C}$ is
 the phase-shifted path gain and $c_{m,n,\ell} = e^{-j 2\pi m \theta_{\mathrm{RX},\ell}}
 e^{j 2\pi n \theta_{\mathrm{TX},\ell}}$ captures the array spatial phase response (0-indexed). -/
-noncomputable def channelCoeff {M N L_p : ℕ} (αBar : Fin L_p → ℂ)
+@[expose] noncomputable def channelCoeff {M N L_p : ℕ} (αBar : Fin L_p → ℂ)
     (θ_RX θ_TX : Fin L_p → ℝ) (m : Fin M) (n : Fin N) (ℓ : Fin L_p) : ℂ :=
   αBar ℓ *
     Complex.exp (-2 * Real.pi * Complex.I * (m : ℂ) * (θ_RX ℓ : ℂ)) *
@@ -72,7 +72,7 @@ theorem channelCoeff_apply {M N L_p : ℕ} (αBar : Fin L_p → ℂ)
 
 /-- Per-receive-antenna stacked channel vector $\mathbf{h}_m \in \mathbb{C}^{N L_p}$ collecting
 $h_{m,n,\ell}$ across all transmit antennas $n$ and propagation paths $\ell$. -/
-def channelVector {M N L_p : ℕ} (h : Fin M → Fin N → Fin L_p → ℂ)
+@[expose] def channelVector {M N L_p : ℕ} (h : Fin M → Fin N → Fin L_p → ℂ)
     (m : Fin M) : Fin N × Fin L_p → ℂ :=
   fun ⟨n, ℓ⟩ ↦ h m n ℓ
 
@@ -85,7 +85,7 @@ theorem channelVector_apply {M N L_p : ℕ} (h : Fin M → Fin N → Fin L_p →
 /-- Effective block-diagonal channel matrix
 $\mathbf{H} = \mathrm{blkdiag}(\mathbf{h}_1^{\mathrm{T}}, \ldots, \mathbf{h}_M^{\mathrm{T}}) \in
 \mathbb{C}^{M \times M N L_p}$, indexed cleanly on `Fin M × (Fin M × Fin N × Fin L_p)`. -/
-def channelMatrix {M N L_p : ℕ} (h : Fin M → Fin N → Fin L_p → ℂ) :
+@[expose] def channelMatrix {M N L_p : ℕ} (h : Fin M → Fin N → Fin L_p → ℂ) :
     Matrix (Fin M) (Fin M × Fin N × Fin L_p) ℂ :=
   Matrix.of fun m ⟨m', n, ℓ⟩ ↦ if m = m' then h m n ℓ else 0
 
@@ -110,17 +110,51 @@ theorem channelMatrix_eq_reindex_blockDiagonal {M N L_p : ℕ}
   · simp [hm]
   · simp [hm]
 
+/-- Normalized signal-processing $\mathrm{sinc}$ kernel $\mathrm{sinc}(x) = \sin(\pi x)/(\pi x)$
+with $\mathrm{sinc}(0) = 1$, matching discrete-time baseband pulse shaping
+(Eq. (1), `manuscript.tex:99`). -/
+noncomputable def normalizedSinc (x : ℝ) : ℝ :=
+  Real.sinc (Real.pi * x)
+
+theorem normalizedSinc_zero : normalizedSinc 0 = 1 := by
+  simp [normalizedSinc]
+
+theorem normalizedSinc_int_ne_zero {k : ℤ} (hk : k ≠ 0) :
+    normalizedSinc (k : ℝ) = 0 := by
+  unfold normalizedSinc
+  rw [Real.sinc_of_ne_zero (mul_ne_zero Real.pi_ne_zero (Int.cast_ne_zero.mpr hk)),
+    mul_comm, Real.sin_int_mul_pi, zero_div]
+
 /-- Continuous-time discrete-tap baseband channel impulse response $h_{m,n}(t)$ before integer
-delay quantization, given by the Saleh-Valenzuela multipath sum with $\mathrm{sinc}$ pulse
-shaping (`\label{eq:channel_mn_t2}`). -/
+delay quantization, given by the Saleh-Valenzuela multipath sum with normalized $\mathrm{sinc}$
+pulse shaping (Eq. (4), `manuscript.tex:113`). -/
 noncomputable def continuousChannelResponse {M N L_p : ℕ} (h : Fin M → Fin N → Fin L_p → ℂ)
     (τ : Fin M → Fin N → Fin L_p → ℝ) (m : Fin M) (n : Fin N) (t : ℝ) : ℂ :=
-  ∑ ℓ : Fin L_p, h m n ℓ * (Real.sinc (t - τ m n ℓ) : ℂ)
+  ∑ ℓ : Fin L_p, h m n ℓ * (normalizedSinc (t - τ m n ℓ) : ℂ)
+
+/-- At integer-quantized delays $\tau_{m,n,\ell} = \kappa_{m,n,\ell}$, evaluating
+`continuousChannelResponse` at integer tap time $t = k$ selects precisely the paths with
+$\kappa_{m,n,\ell} = k$. -/
+theorem continuousChannelResponse_int_of_intDelay {M N L_p : ℕ}
+    (h : Fin M → Fin N → Fin L_p → ℂ) (κ : Fin M → Fin N → Fin L_p → ℤ)
+    (m : Fin M) (n : Fin N) (k : ℤ) :
+    continuousChannelResponse h (fun m' n' ℓ ↦ (κ m' n' ℓ : ℝ)) m n (k : ℝ) =
+      ∑ ℓ : Fin L_p, if κ m n ℓ = k then h m n ℓ else 0 := by
+  unfold continuousChannelResponse
+  refine Finset.sum_congr rfl fun ℓ _ ↦ ?_
+  by_cases hκ : κ m n ℓ = k
+  · simp [hκ, normalizedSinc_zero]
+  · have hsub : k - κ m n ℓ ≠ 0 := sub_ne_zero.mpr (Ne.symm hκ)
+    have hcast : (k : ℝ) - (κ m n ℓ : ℝ) = ((k - κ m n ℓ : ℤ) : ℝ) := by
+      push_cast
+      ring
+    rw [hcast, normalizedSinc_int_ne_zero hsub]
+    simp [hκ]
 
 /-- Noiseless received baseband signal $\hat{y}_m(t)$ at receive antenna $m$ and training slot $t$
 over $L_t$ filter taps and $L_p$ multipath components with quantized integer delay shifts
 $\kappa_{m,n,i,\ell} \in \{0, \ldots, K - 1\}$. -/
-def noiselessReceived {M N L_t L_p K T : ℕ}
+@[expose] def noiselessReceived {M N L_t L_p K T : ℕ}
     (h : Fin M → Fin N → Fin L_p → ℂ)
     (q : Fin T → Fin L_t → Fin N → Fin K → ℂ)
     (κ : Fin M → Fin N → Fin L_t → Fin L_p → Fin K)
@@ -139,7 +173,7 @@ theorem noiselessReceived_apply {M N L_t L_p K T : ℕ}
 
 /-- Received baseband training matrix $\mathbf{Y} \in \mathbb{C}^{M \times T}$ equal to the
 noiseless received signal matrix plus additive noise $\mathbf{N} \in \mathbb{C}^{M \times T}$. -/
-def receivedMatrix {M N L_t L_p K T : ℕ}
+@[expose] def receivedMatrix {M N L_t L_p K T : ℕ}
     (h : Fin M → Fin N → Fin L_p → ℂ)
     (q : Fin T → Fin L_t → Fin N → Fin K → ℂ)
     (κ : Fin M → Fin N → Fin L_t → Fin L_p → Fin K)
@@ -157,7 +191,7 @@ theorem receivedMatrix_apply {M N L_t L_p K T : ℕ}
 
 /-- Additional aperture propagation distance $d_{m,n,\ell} = m \Delta_c \cos \vartheta_{\mathrm{RX}}
 - n \Delta_c \cos \vartheta_{\mathrm{TX}}$ (0-indexed antenna coordinates $m, n$) across the RX
-and TX uniform linear arrays (`\label{eq:d_mnl}`). -/
+and TX uniform linear arrays (Eq. (3), `manuscript.tex:109`). -/
 noncomputable def apertureDistance (Δ_c ϑ_RX ϑ_TX : ℝ) (m n : ℕ) : ℝ :=
   (m : ℝ) * Δ_c * Real.cos ϑ_RX - (n : ℝ) * Δ_c * Real.cos ϑ_TX
 
@@ -227,6 +261,50 @@ theorem apertureDelay_ge_lower_bound {M N : ℕ} (hM : 1 ≤ M)
     ring
   linarith
 
+/-- Sharp upper bound on the combined TX-RX aperture propagation delay for angles in
+$[-\pi/2, \pi/2]$: $\tau_{m,n,\ell} \le \frac{M - 1}{2 f_c}$ for $0 \le m < M$. -/
+theorem apertureDelay_le_rx_upper_bound {M : ℕ} {f_c ϑ_RX ϑ_TX : ℝ} (hf : 0 < f_c)
+    (hRX : ϑ_RX ∈ Set.Icc (-Real.pi / 2) (Real.pi / 2))
+    (hTX : ϑ_TX ∈ Set.Icc (-Real.pi / 2) (Real.pi / 2))
+    {m n : ℕ} (hm : m < M) :
+    apertureDelay f_c ϑ_RX ϑ_TX m n ≤ ((M : ℝ) - 1) / (2 * f_c) := by
+  have hRX' : ϑ_RX ∈ Set.Icc (-(Real.pi / 2)) (Real.pi / 2) := by
+    convert hRX using 2
+    ring
+  have hTX' : ϑ_TX ∈ Set.Icc (-(Real.pi / 2)) (Real.pi / 2) := by
+    convert hTX using 2
+    ring
+  have hcosRX_nonneg : 0 ≤ Real.cos ϑ_RX := Real.cos_nonneg_of_mem_Icc hRX'
+  have hcosTX_nonneg : 0 ≤ Real.cos ϑ_TX := Real.cos_nonneg_of_mem_Icc hTX'
+  have hcosRX_le : Real.cos ϑ_RX ≤ 1 := Real.cos_le_one ϑ_RX
+  have hm_le : (m : ℝ) ≤ (M : ℝ) - 1 := by
+    have : (m : ℝ) + 1 ≤ (M : ℝ) := by exact_mod_cast hm
+    linarith
+  have hinv_pos : 0 < 1 / (2 * f_c) := by positivity
+  have h1 : (m : ℝ) * (1 / (2 * f_c)) * Real.cos ϑ_RX ≤ ((M : ℝ) - 1) * (1 / (2 * f_c)) := by
+    calc (m : ℝ) * (1 / (2 * f_c)) * Real.cos ϑ_RX
+        ≤ (m : ℝ) * (1 / (2 * f_c)) * 1 := by gcongr
+      _ = (m : ℝ) * (1 / (2 * f_c)) := mul_one _
+      _ ≤ ((M : ℝ) - 1) * (1 / (2 * f_c)) := by gcongr
+  have h2 : 0 ≤ (n : ℝ) * (1 / (2 * f_c)) * Real.cos ϑ_TX := by positivity
+  have h3 : ((M : ℝ) - 1) * (1 / (2 * f_c)) = ((M : ℝ) - 1) / (2 * f_c) := by
+    rw [one_div, div_eq_mul_inv]
+  unfold apertureDelay
+  linarith
+
+/-- Sharp lower bound on the combined TX-RX aperture propagation delay for angles in
+$[-\pi/2, \pi/2]$: $-\frac{N - 1}{2 f_c} \le \tau_{m,n,\ell}$ for $0 \le n < N$. -/
+theorem apertureDelay_ge_tx_lower_bound {N : ℕ} {f_c ϑ_RX ϑ_TX : ℝ} (hf : 0 < f_c)
+    (hRX : ϑ_RX ∈ Set.Icc (-Real.pi / 2) (Real.pi / 2))
+    (hTX : ϑ_TX ∈ Set.Icc (-Real.pi / 2) (Real.pi / 2))
+    {m n : ℕ} (hn : n < N) :
+    -(((N : ℝ) - 1) / (2 * f_c)) ≤ apertureDelay f_c ϑ_RX ϑ_TX m n := by
+  have hneg : apertureDelay f_c ϑ_TX ϑ_RX n m = -apertureDelay f_c ϑ_RX ϑ_TX m n := by
+    unfold apertureDelay
+    ring
+  have hub := apertureDelay_le_rx_upper_bound (n := m) hf hTX hRX hn
+  linarith
+
 /-- When the sampling period $T_s$ satisfies $T_s > \frac{M + N - 2}{2 f_c}$, every antenna pair's
 aperture delay satisfies $\tau_{m,n,\ell} < T_s$ and the total antenna count satisfies
 $M + N \le \lceil 2 f_c T_s + 2 \rceil$. -/
@@ -249,8 +327,8 @@ theorem apertureDelay_lt_samplingPeriod_and_ceil {M N : ℕ} (hN : 1 ≤ N)
 
 /-- Normalized uniform linear array steering vector $\mathbf{a}(\theta) \in \mathbb{C}^K$
 with $k$-th entry $\frac{1}{\sqrt{K}} e^{-j 2\pi k \theta}$
-(`\label{eq:steering_matrix_init}`). -/
-noncomputable def steeringVector (K : ℕ) (θ : ℝ) : Fin K → ℂ :=
+(Eqs. (47)–(49), `manuscript.tex:471–483`). -/
+@[expose] noncomputable def steeringVector (K : ℕ) (θ : ℝ) : Fin K → ℂ :=
   fun k ↦ ((1 / Real.sqrt (K : ℝ) : ℝ) : ℂ) *
     Complex.exp (-2 * Real.pi * Complex.I * (k : ℂ) * (θ : ℂ))
 
@@ -284,8 +362,8 @@ theorem sum_normSq_steeringVector {K : ℕ} (hK : 0 < K) (θ : ℝ) :
 
 /-- Rank-one line-of-sight (LoS) initial channel matrix
 $\mathbf{H}_{\mathrm{LoS}}^{(0)}(m, n) = [\mathbf{a}_{\mathrm{RX}}(\hat{\theta}_{\mathrm{RX}})]_m
-[\mathbf{a}_{\mathrm{TX}}(\hat{\theta}_{\mathrm{TX}})]_n^*$ (`\label{eq:steering_matrix_init}`). -/
-noncomputable def losInitChannel (M N : ℕ) (θ_RX θ_TX : ℝ) : Matrix (Fin M) (Fin N) ℂ :=
+[\mathbf{a}_{\mathrm{TX}}(\hat{\theta}_{\mathrm{TX}})]_n^*$ (Eq. (49), `manuscript.tex:481`). -/
+@[expose] noncomputable def losInitChannel (M N : ℕ) (θ_RX θ_TX : ℝ) : Matrix (Fin M) (Fin N) ℂ :=
   Matrix.of fun m n ↦ steeringVector M θ_RX m * star (steeringVector N θ_TX n)
 
 @[simp]

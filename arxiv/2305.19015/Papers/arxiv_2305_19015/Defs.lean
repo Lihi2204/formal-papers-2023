@@ -61,9 +61,7 @@ potentials, and minimum energetic path trees from Sections 1–2 of
   from Section 2 (`main.tex:211`).
 * `Papers.arxiv_2305_19015.pathEnergeticCost_nil`,
   `Papers.arxiv_2305_19015.pathEnergeticCost_cons`,
-  `Papers.arxiv_2305_19015.pathEnergeticCost_eq_foldl`: Lemma 2.2 (`\label{L-d}`,
-  `main.tex:213-219`).
--/
+  `Papers.arxiv_2305_19015.pathEnergeticCost_eq_foldl`: Lemma 2.2 (`main.tex:213-219`). -/
 
 public section
 
@@ -82,19 +80,23 @@ structure WeightedDigraph (V : Type u) where
   /-- The energy cost `c(uv)` of each arc `uv`. -/
   cost : V → V → ℝ
 
+attribute [nolint defsWithUnderscore] WeightedDigraph.toDigraph WeightedDigraph.cost
+
 namespace WeightedDigraph
 
 variable {V : Type u} (G : WeightedDigraph V)
 
 /-- Adjacency predicate `uv ∈ A` of a weighted directed graph. -/
+@[nolint defsWithUnderscore]
 abbrev Adj (u v : V) : Prop := G.toDigraph.Adj u v
 
 /-- The reversed weighted directed graph `G←`, obtained by reversing all arcs while
 retaining their costs (`main.tex:414`). -/
-@[expose] def reverse : WeightedDigraph V where
+@[expose, nolint defsWithUnderscore] def reverse : WeightedDigraph V where
   toDigraph := G.toDigraph.reverse
   cost u v := G.cost v u
 
+@[nolint defsWithUnderscore]
 instance instDecidableRelReverseAdj [DecidableRel G.Adj] :
     DecidableRel G.reverse.Adj :=
   fun u v ↦ inferInstanceAs (Decidable (G.Adj v u))
@@ -109,6 +111,7 @@ theorem reverse_cost (u v : V) : G.reverse.cost u v = G.cost v u := rfl
 theorem reverse_reverse : G.reverse.reverse = G := rfl
 
 /-- The finite set of directed arcs `A ⊆ V × V` of a finite weighted digraph. -/
+@[nolint defsWithUnderscore]
 def arcs [Fintype V] [DecidableRel G.Adj] : Finset (V × V) :=
   Finset.univ.filter fun e ↦ G.Adj e.1 e.2
 
@@ -117,6 +120,7 @@ theorem mem_arcs [Fintype V] [DecidableRel G.Adj] {u v : V} :
   simp [arcs]
 
 /-- The number of arcs `m = |A|` of a finite weighted digraph. -/
+@[nolint defsWithUnderscore]
 def arcCount [Fintype V] [DecidableRel G.Adj] : ℕ := G.arcs.card
 
 /-- The arc count equals the sum of out-degrees over all vertices. -/
@@ -142,55 +146,66 @@ theorem arcCount_reverse [Fintype V] [DecidableRel G.Adj] :
     exact he
 
 /-- Vertex wrapper equipping `V` with the `Quiver` instance of arcs of `G`. -/
-@[expose] def Vertex (_G : WeightedDigraph V) : Type u := V
+@[expose, nolint defsWithUnderscore] def Vertex (_G : WeightedDigraph V) : Type u := V
 
+@[nolint defsWithUnderscore]
 instance instQuiverVertex (G : WeightedDigraph V) : Quiver (Vertex G) where
   Hom u v := PLift (G.Adj u v)
 
 /-- Directed walks (called directed paths in the paper) from `u` to `v` in `G`. -/
+@[nolint defsWithUnderscore]
 abbrev Walk (u v : V) : Type u := Quiver.Path (V := Vertex G) u v
 
 /-- The empty walk at vertex `u`. -/
-@[expose] def Walk.nil {G : WeightedDigraph V} {u : V} : G.Walk u u :=
+@[expose, nolint defsWithUnderscore] def Walk.nil {G : WeightedDigraph V} {u : V} : G.Walk u u :=
   Quiver.Path.nil (V := Vertex G)
 
 /-- Extend a walk `p : G.Walk u v` by an arc `h : G.Adj v w`. -/
-@[expose] def Walk.snoc {G : WeightedDigraph V} {u v w : V} (p : G.Walk u v) (h : G.Adj v w) :
+@[expose, nolint defsWithUnderscore]
+def Walk.snoc {G : WeightedDigraph V} {u v w : V} (p : G.Walk u v) (h : G.Adj v w) :
     G.Walk u w :=
   Quiver.Path.cons (V := Vertex G) p ⟨h⟩
 
 /-- Concatenate two walks `p : G.Walk u v` and `q : G.Walk v w`. -/
-@[expose] def Walk.append {G : WeightedDigraph V} {u v w : V} (p : G.Walk u v) (q : G.Walk v w) :
+@[expose, nolint defsWithUnderscore]
+def Walk.append {G : WeightedDigraph V} {u v w : V} (p : G.Walk u v) (q : G.Walk v w) :
     G.Walk u w :=
   Quiver.Path.comp (V := Vertex G) p q
 
 /-- A single-arc walk from `u` to `v`. -/
-@[expose] def Walk.single {G : WeightedDigraph V} {u v : V} (h : G.Adj u v) : G.Walk u v :=
+@[expose, nolint defsWithUnderscore]
+def Walk.single {G : WeightedDigraph V} {u v : V} (h : G.Adj u v) : G.Walk u v :=
   Walk.snoc Walk.nil h
 
 /-- Prepend an arc `h : G.Adj u v` to a walk `p : G.Walk v w`. -/
-@[expose] def Walk.prepend {G : WeightedDigraph V} {u v w : V} (h : G.Adj u v) (p : G.Walk v w) :
+@[expose, nolint defsWithUnderscore]
+def Walk.prepend {G : WeightedDigraph V} {u v w : V} (h : G.Adj u v) (p : G.Walk v w) :
     G.Walk u w :=
   Walk.append (Walk.single h) p
 
 /-- The list of vertices visited by a walk `p` in order. -/
+@[nolint defsWithUnderscore]
 def Walk.support {G : WeightedDigraph V} {u v : V} (p : G.Walk u v) : List V :=
   Quiver.Path.vertices (V := Vertex G) p
 
 /-- A walk is simple if it visits no vertex more than once. -/
+@[nolint defsWithUnderscore]
 def Walk.IsSimple {G : WeightedDigraph V} {u v : V} (p : G.Walk u v) : Prop :=
   p.support.Nodup
 
 /-- The list of arc costs `[c₁, ..., c_k]` along a walk in traversal order. -/
+@[nolint defsWithUnderscore]
 def Walk.arcCosts {G : WeightedDigraph V} {u : V} : ∀ {v : V}, G.Walk u v → List ℝ
   | _, .nil => []
   | _, .cons (b := b) (c := c) p _ => Walk.arcCosts p ++ [G.cost b c]
 
 /-- The standard additive weight `∑ c(u_{i-1} u_i)` of a walk in `G`. -/
+@[nolint defsWithUnderscore]
 def walkWeight {G : WeightedDigraph V} {u v : V} (p : G.Walk u v) : ℝ :=
   Quiver.Path.addWeight (V := Vertex G) (fun {i j} _ ↦ G.cost i j) p
 
 /-- Reverse a walk `p : G.Walk u v` to obtain a walk `p.reverse : G.reverse.Walk v u`. -/
+@[nolint defsWithUnderscore]
 def Walk.reverse {G : WeightedDigraph V} {u : V} : ∀ {v : V}, G.Walk u v → G.reverse.Walk v u
   | _, .nil => Walk.nil
   | _, .cons p e => Walk.prepend (G := G.reverse) e.down (Walk.reverse p)
@@ -431,7 +446,7 @@ theorem walkWeight_reverse {u v : V} (p : G.Walk u v) :
     List.sum_reverse]
 
 /-- Left-extension induction principle for walks in `G`, decomposing a nonempty walk into
-its first arc and remaining suffix (matching Lemma 5.1 / `\label{L-b}`). -/
+its first arc and remaining suffix (matching Lemma 5.1, `main.tex:416-423`). -/
 theorem Walk.inductionLeft {w : V} {motive : ∀ u : V, G.Walk u w → Prop}
     (nil : motive w Walk.nil)
     (prepend : ∀ {u v : V} (h : G.Adj u v) (p : G.Walk v w), motive v p →
@@ -455,12 +470,14 @@ end WeightedDigraph
 /-- The battery clamping operator `[z]_0^B` on `WithTop ℝ` (`main.tex:205-210`):
 values `< 0` clamp to `0`, values in `[0, B]` are unchanged, and values `> B` (or `⊤`)
 become `⊤` (`∞`). -/
+@[nolint defsWithUnderscore]
 noncomputable def clamp (B : ℝ) : WithTop ℝ → WithTop ℝ
   | ⊤ => ⊤
   | (z : ℝ) => if z < 0 then (0 : ℝ) else if z ≤ B then (z : ℝ) else ⊤
 
 /-- The energetic addition operator `x ⊕_B y = [x + y]_0^B` on `WithTop ℝ`
 (`main.tex:205-211`). -/
+@[nolint defsWithUnderscore]
 noncomputable def eAdd (B : ℝ) (x y : WithTop ℝ) : WithTop ℝ :=
   clamp B (x + y)
 
@@ -636,6 +653,7 @@ theorem eAdd_not_assoc_neg_example {B : ℝ} (hB : 2 ≤ B) :
 
 /-- Operational step of traversing a single arc of cost `c` from battery charge `b` with
 capacity `B`: traversable iff `c ≤ b`, yielding charge `min (b - c) B` (`main.tex:152`). -/
+@[nolint defsWithUnderscore]
 noncomputable def stepCharge (B c : ℝ) (b : Option ℝ) : Option ℝ :=
   match b with
   | none => none
@@ -651,6 +669,7 @@ theorem stepCharge_some (B c cur : ℝ) :
 
 /-- Final battery charge after traversing a walk `p` starting at initial charge `b` with
 battery capacity `B`, or `none` if the car gets stuck (`main.tex:152, 200-203`). -/
+@[nolint defsWithUnderscore]
 noncomputable def traverseCharge {V : Type u} (G : WeightedDigraph V) (B b : ℝ) {u : V} :
     ∀ {v : V}, G.Walk u v → Option ℝ
   | _, .nil => some b
@@ -658,14 +677,12 @@ noncomputable def traverseCharge {V : Type u} (G : WeightedDigraph V) (B b : ℝ
 
 @[simp]
 theorem traverseCharge_nil {V : Type u} (G : WeightedDigraph V) (B b : ℝ) (u : V) :
-    traverseCharge G B b (WeightedDigraph.Walk.nil : G.Walk u u) = some b := by
-  rfl
+    traverseCharge G B b (WeightedDigraph.Walk.nil : G.Walk u u) = some b := by rfl
 
 @[simp]
 theorem traverseCharge_snoc {V : Type u} (G : WeightedDigraph V) (B b : ℝ) {u v w : V}
     (p : G.Walk u v) (h : G.Adj v w) :
-    traverseCharge G B b (p.snoc h) = stepCharge B (G.cost v w) (traverseCharge G B b p) := by
-  rfl
+    traverseCharge G B b (p.snoc h) = stepCharge B (G.cost v w) (traverseCharge G B b p) := by rfl
 
 /-- Composition law for battery traversal along concatenated walks. -/
 theorem traverseCharge_append {V : Type u} (G : WeightedDigraph V) (B b : ℝ) {u v w : V}
@@ -686,7 +703,7 @@ theorem traverseCharge_prepend {V : Type u} (G : WeightedDigraph V) (B b : ℝ)
     traverseCharge G B b (WeightedDigraph.Walk.prepend h p) =
       (stepCharge B (G.cost u v) (some b)).bind fun b' ↦ traverseCharge G B b' p := by
   unfold WeightedDigraph.Walk.prepend WeightedDigraph.Walk.single
-  rw [traverseCharge_append, traverseCharge_snoc, traverseCharge_nil]
+  rw [traverseCharge_append G, traverseCharge_snoc G, traverseCharge_nil G]
 
 /-- Battery charge stays within `[0, B]` along any traversable walk starting in `[0, B]`. -/
 theorem traverseCharge_mem_Icc {V : Type u} {G : WeightedDigraph V} {B b : ℝ}
@@ -709,11 +726,13 @@ theorem traverseCharge_mem_Icc {V : Type u} {G : WeightedDigraph V} {B b : ℝ}
         exact ⟨le_min (by linarith) (by linarith), min_le_right _ _⟩
 
 /-- A walk `p` is traversable from initial charge `b` if `traverseCharge G B b p` succeeds. -/
+@[nolint defsWithUnderscore]
 def IsTraversableFrom {V : Type u} (G : WeightedDigraph V) (B b : ℝ) {u v : V}
     (p : G.Walk u v) : Prop :=
   (traverseCharge G B b p).isSome
 
 /-- A walk `p` is traversable (starting with a fully charged battery of capacity `B`). -/
+@[nolint defsWithUnderscore]
 def IsTraversable {V : Type u} (G : WeightedDigraph V) (B : ℝ) {u v : V}
     (p : G.Walk u v) : Prop :=
   IsTraversableFrom G B B p
@@ -721,6 +740,7 @@ def IsTraversable {V : Type u} (G : WeightedDigraph V) (B : ℝ) {u v : V}
 /-- **Definition 2.1 (general initial charge `b`)**: the energetic cost `d_{B,b}(P)` of a
 walk `P` starting with initial charge `b` is `b - b_final` if `P` is traversable ending
 with charge `b_final`, and `⊤` (`∞`) otherwise (`main.tex:139, 155, 200-203`). -/
+@[nolint defsWithUnderscore]
 noncomputable def pathEnergeticCostFrom {V : Type u} (G : WeightedDigraph V) (B b : ℝ)
     {u v : V} (p : G.Walk u v) : WithTop ℝ :=
   match traverseCharge G B b p with
@@ -729,6 +749,7 @@ noncomputable def pathEnergeticCostFrom {V : Type u} (G : WeightedDigraph V) (B 
 
 /-- **Definition 2.1** (`main.tex:200-203`): the energetic cost `d_B(P)` of a walk `P`
 starting with a fully charged battery of capacity `B`. -/
+@[nolint defsWithUnderscore]
 noncomputable def pathEnergeticCost {V : Type u} (G : WeightedDigraph V) (B : ℝ)
     {u v : V} (p : G.Walk u v) : WithTop ℝ :=
   pathEnergeticCostFrom G B B p
@@ -788,8 +809,7 @@ theorem pathEnergeticCost_lt_top_iff {V : Type u} {G : WeightedDigraph V} {B : �
 /-- Relation between `pathEnergeticCost` and `pathEnergeticCostFrom` at full charge `B`. -/
 theorem pathEnergeticCost_eq_from {V : Type u} (G : WeightedDigraph V) (B : ℝ)
     {u v : V} (p : G.Walk u v) :
-    pathEnergeticCost G B p = pathEnergeticCostFrom G B B p := by
-  rfl
+    pathEnergeticCost G B p = pathEnergeticCostFrom G B B p := by rfl
 
 /-- Depletion `B - b_final` starting from arbitrary initial charge `b ∈ [0, B]` satisfies
 the `⊕_B` recurrence. -/
@@ -826,17 +846,17 @@ theorem depletionFrom_snoc {V : Type u} (G : WeightedDigraph V) {B b : ℝ} (hB 
     · have hgt : B < B - cur + G.cost v w := by linarith
       rw [clamp_coe_of_gt hB hgt]
 
-/-- **Lemma 2.2 (base case, `k = 0`)** (`\label{L-d}`, `main.tex:213-219`): the empty
+/-- **Lemma 2.2 (base case, `k = 0`, `main.tex:213-219`)**: the empty
 walk has energetic cost `0`. -/
 @[simp]
 theorem pathEnergeticCost_nil {V : Type u} (G : WeightedDigraph V) (B : ℝ) (u : V) :
     pathEnergeticCost G B (WeightedDigraph.Walk.nil : G.Walk u u) = (0 : ℝ) := by
   unfold pathEnergeticCost pathEnergeticCostFrom
-  rw [traverseCharge_nil]
+  rw [traverseCharge_nil G]
   dsimp only
   rw [sub_self]
 
-/-- **Lemma 2.2 (recursive step, `k > 0`)** (`\label{L-d}`, `main.tex:213-219`):
+/-- **Lemma 2.2 (recursive step, `k > 0`, `main.tex:213-219`)**:
 for `P = P' · uv`, `d_B(P) = d_B(P') ⊕_B c(uv)`. -/
 theorem pathEnergeticCost_cons {V : Type u} (G : WeightedDigraph V) {B : ℝ} (hB : 0 ≤ B)
     {u v w : V} (p : G.Walk u v) (h : G.Adj v w) :
@@ -852,7 +872,7 @@ theorem pathEnergeticCost_single {V : Type u} (G : WeightedDigraph V) {B : ℝ} 
   rw [WeightedDigraph.Walk.single_eq_snoc, pathEnergeticCost_cons G hB _ h, pathEnergeticCost_nil]
   rfl
 
-/-- **Lemma 2.2 (left-fold formula)** (`\label{L-d}`, `main.tex:217-218`):
+/-- **Lemma 2.2 (left-fold formula, `main.tex:217-218`)**:
 `d_B(P) = ((···((0 ⊕_B c₁) ⊕_B c₂)···) ⊕_B c_k)`. -/
 theorem pathEnergeticCost_eq_foldl {V : Type u} (G : WeightedDigraph V) {B : ℝ} (hB : 0 ≤ B)
     {u v : V} (p : G.Walk u v) :
@@ -962,12 +982,14 @@ theorem walkWeight_le_pathEnergeticCost {V : Type u} (G : WeightedDigraph V) {B 
 /-- The energetic cost `δ_{B,b}(s, t)` of traveling from `s` to `t` starting with initial
 charge `b` and battery capacity `B` (`main.tex:139, 155`). Equals `⊤` (`∞`) when no
 traversable `s`-`t` path exists. -/
+@[nolint defsWithUnderscore]
 noncomputable def energeticCostFrom {V : Type u} (G : WeightedDigraph V) (B b : ℝ)
     (s t : V) : WithTop ℝ :=
   sInf (Set.range fun p : G.Walk s t ↦ pathEnergeticCostFrom G B b p)
 
 /-- **Definition 2.3** (`main.tex:230-234`): the energetic cost `δ_B(s, t) = δ_{B,B}(s, t)`
 of traveling from `s` to `t` starting with a fully charged battery of capacity `B`. -/
+@[nolint defsWithUnderscore]
 noncomputable def energeticCost {V : Type u} (G : WeightedDigraph V) (B : ℝ)
     (s t : V) : WithTop ℝ :=
   energeticCostFrom G B B s t
@@ -1025,11 +1047,12 @@ theorem energeticCost_self {V : Type u} (G : WeightedDigraph V) (B : ℝ) (s : V
 
 theorem energeticCost_self_lt_top {V : Type u} (G : WeightedDigraph V) (B : ℝ) (s : V) :
     energeticCost G B s s < ⊤ := by
-  rw [energeticCost_self]
+  rw [energeticCost_self G]
   exact WithTop.coe_lt_top 0
 
 /-- A walk `p : G.Walk s t` is a *minimum energetic path* from `s` to `t` if
 `δ_B(s, t) < ∞` and `d_B(p) = δ_B(s, t)` (Definition 2.3, `main.tex:233`). -/
+@[nolint defsWithUnderscore]
 def IsMinEnergeticPath {V : Type u} (G : WeightedDigraph V) (B : ℝ) {s t : V}
     (p : G.Walk s t) : Prop :=
   energeticCost G B s t < ⊤ ∧ pathEnergeticCost G B p = energeticCost G B s t
@@ -1042,6 +1065,7 @@ theorem isMinEnergeticPath_iff {V : Type u} {G : WeightedDigraph V} {B : ℝ} {s
   rfl
 
 /-- `G` has no negative cycles: every directed closed walk has non-negative total cost. -/
+@[nolint defsWithUnderscore]
 def HasNoNegativeCycles {V : Type u} (G : WeightedDigraph V) : Prop :=
   ∀ (v : V) (c : G.Walk v v), 0 ≤ G.walkWeight c
 
@@ -1053,6 +1077,7 @@ theorem hasNoNegativeCycles_iff {V : Type u} {G : WeightedDigraph V} :
 /-- `G` has no traversable negative cycles for battery capacity `B`: every closed walk
 that is traversable with a fully charged battery of capacity `B` has non-negative total
 cost (`main.tex:236, 270`). -/
+@[nolint defsWithUnderscore]
 def HasNoTraversableNegativeCycles {V : Type u} (G : WeightedDigraph V) (B : ℝ) : Prop :=
   ∀ (v : V) (c : G.Walk v v), IsTraversable G B c → 0 ≤ G.walkWeight c
 
@@ -1070,6 +1095,7 @@ theorem HasNoNegativeCycles.hasNoTraversableNegativeCycles {V : Type u}
 
 /-- A potential function `p : V → ℝ` is valid for `G` if `c(uv) - p(u) + p(v) ≥ 0` for
 every arc `uv ∈ A` (`main.tex:172, 362`). -/
+@[nolint defsWithUnderscore]
 def IsValidPotential {V : Type u} (G : WeightedDigraph V) (p : V → ℝ) : Prop :=
   ∀ u v : V, G.Adj u v → 0 ≤ G.cost u v - p u + p v
 
@@ -1079,6 +1105,7 @@ theorem isValidPotential_iff {V : Type u} {G : WeightedDigraph V} {p : V → ℝ
   rfl
 
 /-- Every arc along a walk `p` follows the predecessor pointers `π`. -/
+@[nolint defsWithUnderscore]
 def Walk.UsesPred {V : Type u} {G : WeightedDigraph V} (π : V → Option V) {u : V} :
     ∀ {v : V}, G.Walk u v → Prop
   | _, .nil => True
@@ -1098,6 +1125,7 @@ theorem Walk.usesPred_snoc {V : Type u} {G : WeightedDigraph V} (π : V → Opti
 
 /-- The digraph induced by predecessor pointers `π : V → Option V` on the energetically
 reachable vertices from `s`, with arcs `u → v` whenever `π v = some u`. -/
+@[nolint defsWithUnderscore]
 def reachablePredDigraph {V : Type u} (G : WeightedDigraph V) (B : ℝ) (s : V)
     (π : V → Option V) : Digraph {v : V // energeticCost G B s v < ⊤} where
   Adj a b := π b.1 = some a.1
@@ -1105,8 +1133,7 @@ def reachablePredDigraph {V : Type u} (G : WeightedDigraph V) (B : ℝ) (s : V)
 /-- Adjacency characterization for `reachablePredDigraph`. -/
 theorem reachablePredDigraph_adj {V : Type u} (G : WeightedDigraph V) (B : ℝ) (s : V)
     (π : V → Option V) (a b : {v : V // energeticCost G B s v < ⊤}) :
-    (reachablePredDigraph G B s π).Adj a b ↔ π b.1 = some a.1 := by
-  rfl
+    (reachablePredDigraph G B s π).Adj a b ↔ π b.1 = some a.1 := by rfl
 
 /-- A predecessor map `π : V → Option V` defines a *tree of minimum energetic paths*
 from `s` to all energetically reachable vertices (`main.tex:240, 276, 392`):

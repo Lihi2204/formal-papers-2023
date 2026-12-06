@@ -62,8 +62,9 @@ causality / scaling invariance from Section 3.3 of Chung-Han Hsieh,
 
 ## Source correspondence
 
-- `\label{ineq: restart threshold}` and `\label{eq: time-varying restart gain}` (Section 3.3 and
-  Remark 3.3(i)): `forgettingFactor`, `strictAnti_forgettingFactor`,
+- Section 3.3, Inequality (3), Eq. (4), and Remark 3.3(i)
+  (`IFAC_drawdown_restart_submitted_ver.tex:389-403`):
+  `forgettingFactor`, `strictAnti_forgettingFactor`,
   `restartGain_mem_feasibleGainSet`, `restartState`, `restartValue`, `restartPolicy`,
   `IsRestartStage`, `restartLocalDrawdown_of_isRestartStage`,
   `restartGainCoeff_of_isRestartStage`, `restartGainCoeff_eq_mul_dmax_of_isRestartStage`,

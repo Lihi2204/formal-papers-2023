@@ -19,8 +19,8 @@ import Mathlib.Probability.Independence.Integration
 # Random Tensor Model and $\mathfrak{S}_k$-Covariance Convergence
 
 The centered i.i.d. complex random tensor assumption `IsRandomTensorModel` with parameter $(c, c')$
-(`Hypothesis \ref{TensorModel}`), scalar and $\mathfrak{S}_k$-valued covariance convergence
-(`\eqref{Formule0}`, Section `\ref{Sec:ProofCov}`), entry-product integrability, and finite
+(Hypothesis 1.2), scalar and $\mathfrak{S}_k$-valued covariance convergence
+(Eq. (2.12), Section 4), entry-product integrability, and finite
 real/complex non-vacuity witnesses.
 
 ## Main declarations
@@ -30,16 +30,16 @@ real/complex non-vacuity witnesses.
   integrability of finite entry products and asymptotic scaled mixed moments $N^k \mathbb{E}[x^m
   \overline{x}^n]$.
 - `tendsto_phiN_mul_conjTranspose`, `tendsto_phiN_mul`: scalar covariance convergence
-  (`\eqref{Formule0}`).
+  (Eq. (2.12)).
 - `tendsto_condExpCoeff_mul_conjTranspose`, `tendsto_condExpCoeff_conjTranspose_mul`,
-  `tendsto_condExpCoeff_mul`: $\mathfrak{S}_k$-covariance convergence (`\eqref{Formule1}`–
-  `\eqref{Formule3}`).
+  `tendsto_condExpCoeff_mul`: $\mathfrak{S}_k$-covariance convergence (Eqs. (2.9)–
+  (2.11)).
 - `exists_isRandomTensorModel_real`, `exists_isRandomTensorModel_complex`: non-vacuity witnesses.
 
 ## Source correspondence
 
-Formalizes Assumption `\label{TensorModel}` and Section `\label{Sec:ProofCov}` (`\eqref{Formule0}`
-and covariance limits for `\eqref{Formule1}`–`\eqref{Formule3}`) of `arXiv:2307.11439v1`.
+Formalizes Hypothesis 1.2 and Section 4 (Eq. (2.12)
+and covariance limits for Eqs. (2.9)–(2.11)) of `arXiv:2307.11439v1`.
 
 ## Formalization Notes
 

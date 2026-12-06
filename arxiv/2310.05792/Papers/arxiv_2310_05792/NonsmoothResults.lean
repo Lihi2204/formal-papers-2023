@@ -12,10 +12,11 @@ module
 
 public import Papers.arxiv_2310_05792.Setup
 public import Papers.arxiv_2310_05792.AuxiliaryLemmas
-public import Papers.arxiv_2310_05792.RateBounds
 public import Papers.arxiv_2310_05792.InnerEpoch
 public import Papers.arxiv_2310_05792.Algorithm
 public import Papers.arxiv_2310_05792.NonsmoothAnalysis
+
+import Papers.arxiv_2310_05792.RateBounds
 
 /-!
 # Non-Smooth Performative Risk Convergence Theorems (Theorem E.1 and Corollary E.1)
@@ -31,20 +32,21 @@ bounds `termI5_le`–`termI8_le` from `NonsmoothAnalysis.lean` under standard Le
 
 * `Papers.arxiv_2310_05792.nonsmooth_dfo_convergence_of_radius`: full Theorem E.1 convergence
   for arbitrary initial radius `δ₀ > 0` (`avgSmoothedGradNormSq ≤ C_g * (1 + T) ^ (-min (1 - α)
-  (α - 3 * β))` for `T ≥ t₄`, and `avgProximityGap ≤ C_p * (1 + T) ^ (-β)` for all `T`).
+  (α - 3 * β))` for `T ≥ t₄`, and both iterate and fixed-`θ` proximity gaps `≤ C_p * (1 + T) ^
+  (-β)` for all `T`).
 * `Papers.arxiv_2310_05792.nonsmooth_dfo_convergence`: Theorem E.1 specialization to `δ₀ = d`
   matching `appendix.tex`, lines 417–425.
 * `Papers.arxiv_2310_05792.nonsmooth_dfo_eps_mu_complexity`: Corollary E.1 (`appendix.tex`,
   lines 427–433), showing that with `α = 3 / 4`, `β = 1 / 6`, `avgSmoothedGradNormSq ≤ ε` and
-  `avgProximityGap ≤ μ` hold simultaneously whenever `T ≥ max (C_ε / ε ^ 4) (C_μ / μ ^ 6)`.
+  `avgProximityGap ≤ μ` hold simultaneously whenever `T ≥ max (max t₄ (C_ε / ε ^ 4)) (C_μ / μ ^ 6)`.
 
 ## Source correspondence
 
 Read against `arXiv:2310.05792v1`:
 
-* `appendix.tex`, `\label{thm:non-smooth}` (Theorem E.1, lines 412–426):
+* `appendix.tex`, Theorem E.1 (lines 412–426):
   `nonsmooth_dfo_convergence_of_radius`, `nonsmooth_dfo_convergence`.
-* `appendix.tex`, `\label{cor:non-smooth}` (Corollary E.1, lines 427–433):
+* `appendix.tex`, Corollary E.1 (lines 427–433):
   `nonsmooth_dfo_eps_mu_complexity`.
 * `appendix.tex`, Proof of Theorem E.1 (lines 570–585): quadratic inequality reduction for
   `avgSmoothedGradNormSq` and proximity-gap integral estimate.
@@ -91,16 +93,27 @@ private lemma avgProximityGap_le_of_radius
           perfRisk ℓ D (dfoTheta ℓ δ η lam τ k ω)| ∂P ≤
         Lbar * δ₀ * (1 + (k : ℝ)) ^ (-β) := by
     have hδk : 0 < δ k := mul_pos hδ₀ (Real.rpow_pos_of_pos (by positivity) _)
-    by_cases hint : Integrable (fun ω ↦
+    have hm : Measurable fun ω ↦
         |smoothedPerfRisk ℓ D (δ k) (dfoTheta ℓ δ η lam τ k ω) -
-          perfRisk ℓ D (dfoTheta ℓ δ η lam τ k ω)|) P
-    · refine (integral_mono hint (integrable_const (Lbar * δ k)) fun ω ↦ ?_).trans_eq
-        (by simp [δ, Lbar, mul_assoc])
-      exact (abs_smoothedPerfRisk_sub_perfRisk_le hLip hδk.le _).trans_eq (by
+          perfRisk ℓ D (dfoTheta ℓ δ η lam τ k ω)| :=
+      (((differentiable_smoothedPerfRisk hLip.continuous hδk).continuous.sub
+        hLip.continuous).abs).measurable.comp
+        (dfoTheta_measurable hG.measurable_uncurry δ η lam τ k)
+    have hpt (ω : Π n, OuterX d Z n) :
+        |smoothedPerfRisk ℓ D (δ k) (dfoTheta ℓ δ η lam τ k ω) -
+          perfRisk ℓ D (dfoTheta ℓ δ η lam τ k ω)| ≤ Lbar * δ k :=
+      (abs_smoothedPerfRisk_sub_perfRisk_le hLip hδk.le _).trans_eq (by
         change δ k * (L₀ + 2 * L₁ * G) = Lbar * δ k
         dsimp [Lbar]; ring)
-    · rw [integral_undef hint]
-      exact mul_nonneg (mul_nonneg hLbar_nn hδ₀.le) (Real.rpow_nonneg (by positivity) _)
+    have hint : Integrable (fun ω ↦
+        |smoothedPerfRisk ℓ D (δ k) (dfoTheta ℓ δ η lam τ k ω) -
+          perfRisk ℓ D (dfoTheta ℓ δ η lam τ k ω)|) P :=
+      Integrable.of_bound hm.aestronglyMeasurable (Lbar * δ k)
+        (Filter.Eventually.of_forall fun ω ↦ by
+          rw [Real.norm_of_nonneg (abs_nonneg _)]
+          exact hpt ω)
+    exact (integral_mono hint (integrable_const (Lbar * δ k)) hpt).trans_eq
+      (by simp [δ, Lbar, mul_assoc])
   have hsum : ∑ k ∈ Finset.range (t + 1),
       ∫ ω, |smoothedPerfRisk ℓ D (δ k) (dfoTheta ℓ δ η lam τ k ω) -
           perfRisk ℓ D (dfoTheta ℓ δ η lam τ k ω)| ∂P ≤
@@ -132,25 +145,70 @@ private lemma avgProximityGap_le_of_radius
             congr 1; ring
           rw [← mul_assoc, mul_comm (1 / (1 + (t : ℝ))) _, mul_assoc, hrpow]
 
+private lemma fixedThetaProximityGap_le_of_radius
+    {ℓ : EuclideanSpace ℝ (Fin d) → Z → ℝ} {D : EuclideanSpace ℝ (Fin d) → Measure Z}
+    {L₀ G L₁ δ₀ β : ℝ} [∀ θ, IsProbabilityMeasure (D θ)]
+    (hLipLoss : HasLipschitzLoss ℓ L₀) (hG : HasBoundedLoss ℓ G) (hD : HasLipschitzDistMap D L₁)
+    (hδ₀ : 0 < δ₀) (hβ₀ : 0 < β) (hβ₁ : β < 1) (t : ℕ) (θ : EuclideanSpace ℝ (Fin d)) :
+    let δ : ℕ → ℝ := fun k ↦ δ₀ * (1 + (k : ℝ)) ^ (-β)
+    (1 / (1 + (t : ℝ))) * ∑ k ∈ Finset.range (t + 1),
+        |smoothedPerfRisk ℓ D (δ k) θ - perfRisk ℓ D θ| ≤
+      ((L₀ + 2 * L₁ * G) * δ₀ / (1 - β)) * (1 + (t : ℝ)) ^ (-β) := by
+  intro δ
+  have hLip := lipschitzWith_perfRisk hLipLoss hG hD
+  let Lbar : ℝ := L₀ + 2 * L₁ * G
+  have hLbar_nn : 0 ≤ Lbar := by
+    have := hLipLoss.nonneg; have := hD.nonneg; have := hG.nonneg; dsimp [Lbar]; positivity
+  have hterm (k : ℕ) :
+      |smoothedPerfRisk ℓ D (δ k) θ - perfRisk ℓ D θ| ≤ Lbar * δ₀ * (1 + (k : ℝ)) ^ (-β) := by
+    have hδk : 0 < δ k := mul_pos hδ₀ (Real.rpow_pos_of_pos (by positivity) _)
+    exact (abs_smoothedPerfRisk_sub_perfRisk_le hLip hδk.le θ).trans_eq (by
+      change δ k * (L₀ + 2 * L₁ * G) = Lbar * δ₀ * (1 + (k : ℝ)) ^ (-β)
+      dsimp [δ, Lbar]; ring)
+  have hsum : ∑ k ∈ Finset.range (t + 1), |smoothedPerfRisk ℓ D (δ k) θ - perfRisk ℓ D θ| ≤
+      (Lbar * δ₀ / (1 - β)) * (1 + (t : ℝ)) ^ (1 - β) := by
+    calc
+      ∑ k ∈ Finset.range (t + 1), |smoothedPerfRisk ℓ D (δ k) θ - perfRisk ℓ D θ|
+          ≤ ∑ k ∈ Finset.range (t + 1), Lbar * δ₀ * (1 + (k : ℝ)) ^ (-β) :=
+            Finset.sum_le_sum fun k _ ↦ hterm k
+      _ = Lbar * δ₀ * ∑ k ∈ Finset.range (t + 1), (1 + (k : ℝ)) ^ (-β) :=
+            (Finset.mul_sum _ _ _).symm
+      _ ≤ Lbar * δ₀ * ((1 + (t : ℝ)) ^ (1 - β) / (1 - β)) := by
+            refine mul_le_mul_of_nonneg_left ?_ (mul_nonneg hLbar_nn hδ₀.le)
+            have hr := sum_nat_add_one_rpow_le_of_neg (p := -β) (by linarith) (by linarith) t
+            simpa [show -β + 1 = 1 - β by ring] using hr
+      _ = (Lbar * δ₀ / (1 - β)) * (1 + (t : ℝ)) ^ (1 - β) := by ring
+  have ht_pos : (0 : ℝ) < 1 + (t : ℝ) := by positivity
+  calc
+    (1 / (1 + (t : ℝ))) *
+        ∑ k ∈ Finset.range (t + 1), |smoothedPerfRisk ℓ D (δ k) θ - perfRisk ℓ D θ|
+        ≤ (1 / (1 + (t : ℝ))) * ((Lbar * δ₀ / (1 - β)) * (1 + (t : ℝ)) ^ (1 - β)) :=
+          mul_le_mul_of_nonneg_left hsum (by positivity)
+    _ = (Lbar * δ₀ / (1 - β)) * (1 + (t : ℝ)) ^ (-β) := by
+          have hrpow : (1 / (1 + (t : ℝ))) * (1 + (t : ℝ)) ^ (1 - β) = (1 + (t : ℝ)) ^ (-β) := by
+            rw [one_div, ← Real.rpow_neg_one, ← Real.rpow_add ht_pos]
+            congr 1; ring
+          rw [← mul_assoc, mul_comm (1 / (1 + (t : ℝ))) _, mul_assoc, hrpow]
+
 /-- **Theorem E.1 (Non-smooth convergence, general initial query radius `δ₀ > 0`)**: under
 `HasLipschitzLoss`, `HasBoundedLoss`, `HasLipschitzDistMap`, `HasGeometricMixing`, and
 `HasSmoothKernel`, with `η k = η₀ * (1 + k) ^ (-α)`, `δ k = δ₀ * (1 + k) ^ (-β)`, `0 < 3 * β <
-α < 1`, `0 ≤ lam < 1`, and logarithmic mixing epoch length `τ k`, there exist positive constants
+α < 1`, `0 ≤ lam < 1`, and mixing epoch-length lower bound `τ k`, there exist positive constants
 `C_g, C_p` and a threshold `t₄ : ℕ` such that for all `T ≥ t₄`, `avgSmoothedGradNormSq ... T ≤
-C_g * (1 + T) ^ (-min (1 - α) (α - 3 * β))`, and for every `T : ℕ`, `avgProximityGap ... T ≤
-C_p * (1 + T) ^ (-β)`. -/
+C_g * (1 + T) ^ (-min (1 - α) (α - 3 * β))`, and for every `T : ℕ` and `θ`, both the iterate
+proximity gap `avgProximityGap ... T` and the fixed-point proximity gap
+`(1 / (1 + T)) * ∑ k ≤ T, |L_{δ_k}(θ) - L(θ)|` are at most `C_p * (1 + T) ^ (-β)`. -/
 theorem nonsmooth_dfo_convergence_of_radius
     [NeZero d] (μ₀ : Measure (EuclideanSpace ℝ (Fin d) × Z)) [IsProbabilityMeasure μ₀]
     {T : EuclideanSpace ℝ (Fin d) → Kernel Z Z} {L₂ : ℝ} (hT : HasSmoothKernel T L₂)
     [∀ θ, IsMarkovKernel (T θ)] {ℓ : EuclideanSpace ℝ (Fin d) → Z → ℝ}
-    {D : EuclideanSpace ℝ (Fin d) → Measure Z} {L₀ G L₁ ρ M η₀ δ₀ α β lam C_τ : ℝ} {τ : ℕ → ℕ}
+    {D : EuclideanSpace ℝ (Fin d) → Measure Z} {L₀ G L₁ ρ M η₀ δ₀ α β lam : ℝ} {τ : ℕ → ℕ}
     [∀ θ, IsProbabilityMeasure (D θ)]
     (hLipLoss : HasLipschitzLoss ℓ L₀) (hG : HasBoundedLoss ℓ G) (hD : HasLipschitzDistMap D L₁)
     (hMix : HasGeometricMixing T D ρ M) (hη₀ : 0 < η₀) (hδ₀ : 0 < δ₀)
     (hβ : 0 < β) (h3β : 3 * β < α) (hα₁ : α < 1) (hlam₀ : 0 ≤ lam) (hlam₁ : lam < 1)
     (hτ : ∀ k, 1 ≤ τ k ∧
-      (0 < max ρ lam → Real.log (1 + (k : ℝ)) / Real.log (1 / max ρ lam) ≤ (τ k : ℝ)))
-    (hC_τ : 0 ≤ C_τ) (hτ_ub : ∀ k, (τ k : ℝ) ≤ C_τ * Real.log (1 + (k : ℝ)) + 1) :
+      (0 < max ρ lam → Real.log (1 + (k : ℝ)) / Real.log (1 / max ρ lam) ≤ (τ k : ℝ))) :
     let δ : ℕ → ℝ := fun k ↦ δ₀ * (1 + (k : ℝ)) ^ (-β)
     let η : ℕ → ℝ := fun k ↦ η₀ * (1 + (k : ℝ)) ^ (-α)
     let P := dfoTrajectoryMeasureOfLaw μ₀ hT ℓ hG.measurable_uncurry δ η lam τ
@@ -158,7 +216,11 @@ theorem nonsmooth_dfo_convergence_of_radius
       (∀ t ≥ t₄,
         avgSmoothedGradNormSq P ℓ D δ η lam τ t ≤
           C_g * (1 + (t : ℝ)) ^ (-min (1 - α) (α - 3 * β))) ∧
-      (∀ t : ℕ, avgProximityGap P ℓ D δ η lam τ t ≤ C_p * (1 + (t : ℝ)) ^ (-β)) := by
+      (∀ t : ℕ, avgProximityGap P ℓ D δ η lam τ t ≤ C_p * (1 + (t : ℝ)) ^ (-β)) ∧
+      (∀ (t : ℕ) (θ : EuclideanSpace ℝ (Fin d)),
+        (1 / (1 + (t : ℝ))) * ∑ k ∈ Finset.range (t + 1),
+          |smoothedPerfRisk ℓ D (δ k) θ - perfRisk ℓ D θ| ≤
+            C_p * (1 + (t : ℝ)) ^ (-β)) := by
   intro δ η P
   have h1m : 0 < 1 - lam := sub_pos.mpr hlam₁
   have hα₀ : 0 < α := by linarith
@@ -167,7 +229,7 @@ theorem nonsmooth_dfo_convergence_of_radius
   have hLbar_pos : 0 < Lbar := by
     have := hLipLoss.pos; have := hD.nonneg; have := hG.nonneg; dsimp [Lbar]; positivity
   obtain ⟨C₆, hC₆_pos, hI6⟩ := termI6_le μ₀ hT hLipLoss hG hD hMix hη₀ hδ₀ hβ h3β hα₁ hlam₀ hlam₁
-    hτ hC_τ hτ_ub
+    hτ
   let p : ℝ := max (4 * β - 2 * α) (-(1 - β))
   let q : ℝ := min (1 - α) (α - 3 * β)
   have hq_pos : 0 < q := lt_min (by linarith) (by linarith)
@@ -197,7 +259,7 @@ theorem nonsmooth_dfo_convergence_of_radius
   let C_p : ℝ := Lbar * δ₀ / (1 - β)
   have h1β : 0 < 1 - β := by linarith
   have hC_p_pos : 0 < C_p := by dsimp [C_p]; positivity
-  refine ⟨C_g, C_p, t₄, by positivity, hC_p_pos, fun t ht ↦ ?_, ?_⟩
+  refine ⟨C_g, C_p, t₄, by positivity, hC_p_pos, fun t ht ↦ ?_, ?_, ?_⟩
   · have ht_pos : (0 : ℝ) < 1 + (t : ℝ) := by positivity
     have ht_ge_one : (1 : ℝ) ≤ 1 + (t : ℝ) := by linarith [Nat.cast_nonneg (α := ℝ) t]
     have hη_pos (k : ℕ) (_ : k ≤ t) : 0 < η k :=
@@ -209,7 +271,7 @@ theorem nonsmooth_dfo_convergence_of_radius
     have h5 := termI5_le μ₀ hT hLipLoss hG hD (τ := τ) hη₀ hδ₀ hβ hβα hα₁ hlam₁ t
     have h6 := hI6 t
     have h7 := termI7_le (P := P) (T := T) (δ := δ) (η := η) (τ := τ)
-      hLipLoss hG hD hMix hlam₀ hlam₁ hα₀ hα₁ hτ t
+      hLipLoss hG hD hMix hlam₀ hlam₁ hα₀ hα₁ hτ t hδ_pos
     have h8 := termI8_le (P := P) (τ := τ) hG hLbar_pos.le hη₀ hδ₀ hβ h3β hα₁ hlam₀ hlam₁ t
     have h5' : termI5 P ℓ D δ η lam τ t / (1 + (t : ℝ)) ≤ C₅ * (1 + (t : ℝ)) ^ (-q) := by
       have hexp1 : α - 1 = -(1 - α) := by ring
@@ -336,6 +398,7 @@ theorem nonsmooth_dfo_convergence_of_radius
             congr 1
             ring
   · exact avgProximityGap_le_of_radius hLipLoss hG hD hδ₀ hβ (by linarith)
+  · exact fixedThetaProximityGap_le_of_radius hLipLoss hG hD hδ₀ hβ (by linarith)
 
 /-- **Theorem E.1 (Non-smooth convergence with radius `δ_k = d * (1 + k) ^ (-β)`)**
 (`appendix.tex`, lines 412–426). -/
@@ -343,14 +406,13 @@ theorem nonsmooth_dfo_convergence
     [NeZero d] (μ₀ : Measure (EuclideanSpace ℝ (Fin d) × Z)) [IsProbabilityMeasure μ₀]
     {T : EuclideanSpace ℝ (Fin d) → Kernel Z Z} {L₂ : ℝ} (hT : HasSmoothKernel T L₂)
     [∀ θ, IsMarkovKernel (T θ)] {ℓ : EuclideanSpace ℝ (Fin d) → Z → ℝ}
-    {D : EuclideanSpace ℝ (Fin d) → Measure Z} {L₀ G L₁ ρ M η₀ α β lam C_τ : ℝ} {τ : ℕ → ℕ}
+    {D : EuclideanSpace ℝ (Fin d) → Measure Z} {L₀ G L₁ ρ M η₀ α β lam : ℝ} {τ : ℕ → ℕ}
     [∀ θ, IsProbabilityMeasure (D θ)]
     (hLipLoss : HasLipschitzLoss ℓ L₀) (hG : HasBoundedLoss ℓ G) (hD : HasLipschitzDistMap D L₁)
     (hMix : HasGeometricMixing T D ρ M) (hη₀ : 0 < η₀)
     (hβ : 0 < β) (h3β : 3 * β < α) (hα₁ : α < 1) (hlam₀ : 0 ≤ lam) (hlam₁ : lam < 1)
     (hτ : ∀ k, 1 ≤ τ k ∧
-      (0 < max ρ lam → Real.log (1 + (k : ℝ)) / Real.log (1 / max ρ lam) ≤ (τ k : ℝ)))
-    (hC_τ : 0 ≤ C_τ) (hτ_ub : ∀ k, (τ k : ℝ) ≤ C_τ * Real.log (1 + (k : ℝ)) + 1) :
+      (0 < max ρ lam → Real.log (1 + (k : ℝ)) / Real.log (1 / max ρ lam) ≤ (τ k : ℝ))) :
     let δ : ℕ → ℝ := fun k ↦ (d : ℝ) * (1 + (k : ℝ)) ^ (-β)
     let η : ℕ → ℝ := fun k ↦ η₀ * (1 + (k : ℝ)) ^ (-α)
     let P := dfoTrajectoryMeasureOfLaw μ₀ hT ℓ hG.measurable_uncurry δ η lam τ
@@ -358,10 +420,14 @@ theorem nonsmooth_dfo_convergence
       (∀ t ≥ t₄,
         avgSmoothedGradNormSq P ℓ D δ η lam τ t ≤
           C_g * (1 + (t : ℝ)) ^ (-min (1 - α) (α - 3 * β))) ∧
-      (∀ t : ℕ, avgProximityGap P ℓ D δ η lam τ t ≤ C_p * (1 + (t : ℝ)) ^ (-β)) := by
+      (∀ t : ℕ, avgProximityGap P ℓ D δ η lam τ t ≤ C_p * (1 + (t : ℝ)) ^ (-β)) ∧
+      (∀ (t : ℕ) (θ : EuclideanSpace ℝ (Fin d)),
+        (1 / (1 + (t : ℝ))) * ∑ k ∈ Finset.range (t + 1),
+          |smoothedPerfRisk ℓ D (δ k) θ - perfRisk ℓ D θ| ≤
+            C_p * (1 + (t : ℝ)) ^ (-β)) := by
   have hd_pos : (0 : ℝ) < (d : ℝ) := Nat.cast_pos.mpr (Nat.pos_of_ne_zero (NeZero.ne d))
   exact nonsmooth_dfo_convergence_of_radius μ₀ hT hLipLoss hG hD hMix hη₀ hd_pos hβ h3β hα₁ hlam₀
-    hlam₁ hτ hC_τ hτ_ub
+    hlam₁ hτ
 
 /-- **Corollary E.1 (`ε`-stationarity and `μ`-proximity sample complexity)**
 (`appendix.tex`, lines 427–433): specializing to `α = 3 / 4` and
@@ -372,14 +438,13 @@ theorem nonsmooth_dfo_eps_mu_complexity
     [NeZero d] (μ₀ : Measure (EuclideanSpace ℝ (Fin d) × Z)) [IsProbabilityMeasure μ₀]
     {T : EuclideanSpace ℝ (Fin d) → Kernel Z Z} {L₂ : ℝ} (hT : HasSmoothKernel T L₂)
     [∀ θ, IsMarkovKernel (T θ)] {ℓ : EuclideanSpace ℝ (Fin d) → Z → ℝ}
-    {D : EuclideanSpace ℝ (Fin d) → Measure Z} {L₀ G L₁ ρ M η₀ δ₀ lam C_τ : ℝ} {τ : ℕ → ℕ}
+    {D : EuclideanSpace ℝ (Fin d) → Measure Z} {L₀ G L₁ ρ M η₀ δ₀ lam : ℝ} {τ : ℕ → ℕ}
     [∀ θ, IsProbabilityMeasure (D θ)]
     (hLipLoss : HasLipschitzLoss ℓ L₀) (hG : HasBoundedLoss ℓ G) (hD : HasLipschitzDistMap D L₁)
     (hMix : HasGeometricMixing T D ρ M) (hη₀ : 0 < η₀) (hδ₀ : 0 < δ₀)
     (hlam₀ : 0 ≤ lam) (hlam₁ : lam < 1)
     (hτ : ∀ k, 1 ≤ τ k ∧
-      (0 < max ρ lam → Real.log (1 + (k : ℝ)) / Real.log (1 / max ρ lam) ≤ (τ k : ℝ)))
-    (hC_τ : 0 ≤ C_τ) (hτ_ub : ∀ k, (τ k : ℝ) ≤ C_τ * Real.log (1 + (k : ℝ)) + 1) :
+      (0 < max ρ lam → Real.log (1 + (k : ℝ)) / Real.log (1 / max ρ lam) ≤ (τ k : ℝ))) :
     let δ : ℕ → ℝ := fun k ↦ δ₀ * (1 + (k : ℝ)) ^ (-(1 / 6 : ℝ))
     let η : ℕ → ℝ := fun k ↦ η₀ * (1 + (k : ℝ)) ^ (-(3 / 4 : ℝ))
     let P := dfoTrajectoryMeasureOfLaw μ₀ hT ℓ hG.measurable_uncurry δ η lam τ
@@ -389,10 +454,10 @@ theorem nonsmooth_dfo_eps_mu_complexity
           avgSmoothedGradNormSq P ℓ D δ η lam τ T_hor ≤ ε ∧
             avgProximityGap P ℓ D δ η lam τ T_hor ≤ μ := by
   intro δ η P
-  obtain ⟨C_g, C_p, t₄, hC_g_pos, hC_p_pos, hconv_g, hconv_p⟩ :=
+  obtain ⟨C_g, C_p, t₄, hC_g_pos, hC_p_pos, hconv_g, hconv_p, _⟩ :=
     nonsmooth_dfo_convergence_of_radius μ₀ hT hLipLoss hG hD hMix hη₀ hδ₀
       (α := 3 / 4) (β := 1 / 6) (by norm_num) (by norm_num) (by norm_num)
-      hlam₀ hlam₁ hτ hC_τ hτ_ub
+      hlam₀ hlam₁ hτ
   refine ⟨C_g ^ 4, C_p ^ 6, t₄, by positivity, by positivity, ?_⟩
   intro ε μ hε hμ T_hor hT₄ hT_eps hT_mu
   have h1T_pos : (0 : ℝ) < 1 + (T_hor : ℝ) := by positivity

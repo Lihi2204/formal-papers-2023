@@ -104,6 +104,7 @@ section Counterexample141Sec
 
 /-- Bilinear multiplication map for the 4D real associative counterexample `Counterexample141`
 (`p² = p`, `p n₁ = n₁ p = n₁`, `n₁² = n₂`, `p n₂ = n₂ p = n₂`, `p n₃ = n₃`, `n₃ p = 0`). -/
+@[nolint defsWithUnderscore]
 def mulC141 : (ℝ × ℝ × ℝ × ℝ) →ₗ[ℝ] (ℝ × ℝ × ℝ × ℝ) →ₗ[ℝ] (ℝ × ℝ × ℝ × ℝ) where
   toFun x :=
     { toFun := fun y ↦
@@ -126,31 +127,33 @@ theorem mulC141_isAssociative : LinearMap.IsAssociative mulC141 := by
 
 /-- Four-dimensional real associative algebra `ℝ p ⊕ ℝ n₁ ⊕ ℝ n₂ ⊕ ℝ n₃` realized via
 `LinearMap.BilinAlg mulC141`. -/
+@[nolint defsWithUnderscore]
 abbrev Counterexample141 := LinearMap.BilinAlg mulC141
 
 /-- Associative ring structure on `Counterexample141`. -/
+@[nolint defsWithUnderscore]
 instance instNonUnitalRingCounterexample141 : NonUnitalRing Counterexample141 :=
   LinearMap.BilinAlg.nonUnitalRing mulC141_isAssociative
 
 /-- Basis idempotent `p` in `Counterexample141`. -/
-@[expose, simps] def c141P : Counterexample141 := ⟨(1, 0, 0, 0)⟩
+@[expose, simps, nolint defsWithUnderscore] def c141P : Counterexample141 := ⟨(1, 0, 0, 0)⟩
 /-- Definitional unfolding of `c141P`. -/
 theorem c141P_def : c141P = ⟨(1, 0, 0, 0)⟩ := rfl
 /-- First nilpotent basis element `n₁` in `Counterexample141`. -/
-@[expose, simps] def c141N1 : Counterexample141 := ⟨(0, 1, 0, 0)⟩
+@[expose, simps, nolint defsWithUnderscore] def c141N1 : Counterexample141 := ⟨(0, 1, 0, 0)⟩
 /-- Definitional unfolding of `c141N1`. -/
 theorem c141N1_def : c141N1 = ⟨(0, 1, 0, 0)⟩ := rfl
 /-- Second nilpotent basis element `n₂ = n₁²` in `Counterexample141`. -/
-@[expose, simps] def c141N2 : Counterexample141 := ⟨(0, 0, 1, 0)⟩
+@[expose, simps, nolint defsWithUnderscore] def c141N2 : Counterexample141 := ⟨(0, 0, 1, 0)⟩
 /-- Definitional unfolding of `c141N2`. -/
 theorem c141N2_def : c141N2 = ⟨(0, 0, 1, 0)⟩ := rfl
 /-- Third nilpotent basis element `n₃` in `Counterexample141`. -/
-@[expose, simps] def c141N3 : Counterexample141 := ⟨(0, 0, 0, 1)⟩
+@[expose, simps, nolint defsWithUnderscore] def c141N3 : Counterexample141 := ⟨(0, 0, 0, 1)⟩
 /-- Definitional unfolding of `c141N3`. -/
 theorem c141N3_def : c141N3 = ⟨(0, 0, 0, 1)⟩ := rfl
 
 /-- Semisimple subalgebra `ℝ p` of `Counterexample141`. -/
-@[expose] def c141S : NonUnitalSubalgebra ℝ Counterexample141 where
+@[expose, nolint defsWithUnderscore] def c141S : NonUnitalSubalgebra ℝ Counterexample141 where
   carrier := {x : Counterexample141 | x.val.2.1 = 0 ∧ x.val.2.2.1 = 0 ∧ x.val.2.2.2 = 0}
   zero_mem' := ⟨rfl, rfl, rfl⟩
   add_mem' ha hb := ⟨by change _ + _ = 0; rw [ha.1, hb.1, add_zero],
@@ -172,7 +175,7 @@ theorem c141S_def :
     x ∈ c141S ↔ x.val.2.1 = 0 ∧ x.val.2.2.1 = 0 ∧ x.val.2.2.2 = 0 := Iff.rfl
 
 /-- Commutative nilpotent radical `span {n₁, n₂, n₃}` of `Counterexample141`. -/
-@[expose] def c141N : NonUnitalSubalgebra ℝ Counterexample141 where
+@[expose, nolint defsWithUnderscore] def c141N : NonUnitalSubalgebra ℝ Counterexample141 where
   carrier := {x : Counterexample141 | x.val.1 = 0}
   zero_mem' := rfl
   add_mem' ha hb := by change _ + _ = 0; rw [ha, hb, add_zero]
@@ -462,6 +465,31 @@ theorem forall_idempotent_ne_zero_not_anticomm_c141N (e : Counterexample141)
     have hn2 := congrArg (fun z : Counterexample141 ↦ z.val.2.2.1) h
     simp [hp1] at hn2⟩
 
+/-- Bundled refutation of literal Lemma 2.4 (`1.41`) and forward Theorem 2.5 (`1.4`) when
+Condition (B) is omitted: `Counterexample141` satisfies every hypothesis of those literal
+statements (`FiniteDimensional`, `IsSimpleOneDimAlg`, `IsTwoSided`, `IsCommSubalg`,
+`IsNilpotentSubalg`, `IsCompl`, `N² ≠ 0`, `N³ = 0`, `IsAlmostInnerRickart`) while failing
+`SatisfiesConditionB`, `SatisfiesExistentialConditionB`, and the anticommutation condition
+`(1.3)` for every nonzero idempotent `e`. -/
+theorem counterexample141_refutes_literal_lemma_1_41_and_thm_1_4 :
+    FiniteDimensional ℝ Counterexample141 ∧
+      IsSimpleOneDimAlg ℝ c141S ∧
+      IsTwoSided c141N ∧
+      IsCommSubalg c141N ∧
+      IsNilpotentSubalg c141N ∧
+      IsCompl c141S.toSubmodule c141N.toSubmodule ∧
+      (∃ x ∈ c141N, x * x ≠ 0) ∧
+      (∀ a ∈ c141N, a * a * a = 0) ∧
+      IsAlmostInnerRickart c141S c141N ∧
+      ¬ SatisfiesConditionB c141S c141N ∧
+      ¬ SatisfiesExistentialConditionB c141S c141N ∧
+      ∀ e : Counterexample141, IsIdempotentElem e → e ≠ 0 →
+        ∃ a ∈ c141N, ∃ b ∈ c141N, a * e * b + b * e * a ≠ 0 :=
+  ⟨finiteDimensional_counterexample141, isSimpleOneDimAlg_c141S, isTwoSided_c141N,
+    isCommSubalg_c141N, isNilpotentSubalg_c141N, isCompl_c141S_c141N, exists_sq_ne_zero_c141N,
+    cube_eq_zero_c141N, isAlmostInnerRickart_c141, not_satisfiesConditionB_c141,
+    not_satisfiesExistentialConditionB_c141, forall_idempotent_ne_zero_not_anticomm_c141N⟩
+
 end Counterexample141Sec
 
 /-! ### 3. Universal vs. Existential Condition (B) (`TableA22 F`) -/
@@ -493,7 +521,8 @@ end TableA22Separation
 section ComplexDualSec
 
 /-- Semisimple subalgebra `ℂ × {0}` of `DualNumber ℂ`. -/
-@[expose] noncomputable def complexDualS : NonUnitalSubalgebra ℝ (DualNumber ℂ) where
+@[expose, nolint defsWithUnderscore]
+noncomputable def complexDualS : NonUnitalSubalgebra ℝ (DualNumber ℂ) where
   carrier := {x : DualNumber ℂ | x.snd = 0}
   zero_mem' := rfl
   add_mem' {a b} (ha : a.snd = 0) (hb : b.snd = 0) := by
@@ -510,7 +539,8 @@ theorem complexDualS_def : (complexDualS : Set (DualNumber ℂ)) = {x | x.snd = 
     x ∈ complexDualS ↔ x.snd = 0 := Iff.rfl
 
 /-- Nilpotent radical `{0} × ℂ` of `DualNumber ℂ`. -/
-@[expose] noncomputable def complexDualN : NonUnitalSubalgebra ℝ (DualNumber ℂ) where
+@[expose, nolint defsWithUnderscore]
+noncomputable def complexDualN : NonUnitalSubalgebra ℝ (DualNumber ℂ) where
   carrier := {x : DualNumber ℂ | x.fst = 0}
   zero_mem' := rfl
   add_mem' {a b} (ha : a.fst = 0) (hb : b.fst = 0) := by
@@ -735,6 +765,35 @@ theorem indecomposable_complexDual (I J : NonUnitalSubalgebra ℝ (DualNumber �
     exact Or.inr (dualComplex_eq_bot_of_orth_idempotent J I hJ hI
       (by rw [inf_comm]; exact hdisj) he₁ ((add_comm e₂ e₁).trans hsum) he2_0)
 
+/-- Bundled refutation of literal real Theorem 2.11 (`2`) without the `S ≃ₐ[ℝ] ℂ` branch (and
+showing `N² = 0` holds): `DualNumber ℂ` is finite-dimensional over `ℝ`, indecomposable, satisfies
+Condition (A) and universal Condition (B), has two-dimensional semisimple `complexDualS` and
+nontrivial commutative nilradical `complexDualN ≠ ⊥`, yet `complexDualS` has no pair of nonzero
+orthogonal idempotents and `N * N = 0`. -/
+theorem complexDual_refutes_literal_real_thm_2 :
+    FiniteDimensional ℝ (DualNumber ℂ) ∧
+      complexDualN ≠ ⊥ ∧
+      IsSemisimpleNonUnitalRing complexDualS ∧
+      Module.finrank ℝ ↥complexDualS = 2 ∧
+      IsTwoSided complexDualN ∧
+      IsCommSubalg complexDualN ∧
+      IsNilpotentSubalg complexDualN ∧
+      IsCompl complexDualS.toSubmodule complexDualN.toSubmodule ∧
+      IsAlmostInnerRickart complexDualS complexDualN ∧
+      SatisfiesConditionB complexDualS complexDualN ∧
+      (∀ I J : NonUnitalSubalgebra ℝ (DualNumber ℂ),
+        IsTwoSided I → IsTwoSided J → IsCompl I.toSubmodule J.toSubmodule → I = ⊥ ∨ J = ⊥) ∧
+      (¬ ∃ p₁ ∈ complexDualS, ∃ p₂ ∈ complexDualS,
+        IsIdempotentElem p₁ ∧ IsIdempotentElem p₂ ∧ p₁ ≠ 0 ∧ p₂ ≠ 0 ∧ p₁ * p₂ = 0) ∧
+      (∀ x ∈ complexDualN, ∀ y ∈ complexDualN, x * y = 0) :=
+  ⟨finiteDimensional_complexDual, complexDualN_ne_bot, isSemisimpleNonUnitalRing_complexDualS,
+    finrank_complexDualS, isTwoSided_complexDualN, isCommSubalg_complexDualN,
+    isNilpotentSubalg_complexDualN, isCompl_complexDualS_complexDualN,
+    isAlmostInnerRickart_complexDual, satisfiesConditionB_complexDual,
+    indecomposable_complexDual, no_nonzero_orthogonal_idempotents_complexDualS,
+    fun _ hx _ hy ↦ TrivSqZeroExt.ext (by simp [mem_complexDualN_iff.mp hx])
+      (by simp [mem_complexDualN_iff.mp hx, mem_complexDualN_iff.mp hy])⟩
+
 end ComplexDualSec
 
 /-! ### 5. Joint Non-Vacuity Witness for Real Theorem 2.7 (`DualNumber ℝ × ℂ × ℍ[ℝ]`) -/
@@ -744,6 +803,7 @@ section Thm27WitnessSec
 /-- Canonical 8-dimensional real algebra `DualNumber ℝ × ℂ × ℍ[ℝ]` jointly witnessing all
 hypotheses of `theorem_2_7_real` with mixed `ℝ`, `ℂ`, and `ℍ[ℝ]` Wedderburn blocks and nonzero
 nilradical `thm27N`. -/
+@[nolint defsWithUnderscore]
 abbrev Thm27Witness := DualNumber ℝ × ℂ × ℍ[ℝ]
 
 private noncomputable def thm27EquivProd : Thm27Witness ≃ₗ[ℝ] (ℝ × ℂ × ℍ[ℝ] × ℝ) where
@@ -764,7 +824,8 @@ theorem finrank_thm27Witness : Module.finrank ℝ Thm27Witness = 8 := by
     Module.finrank_self, Complex.finrank_real_complex, QuaternionAlgebra.finrank_eq_four]
 
 /-- Semisimple subalgebra `S = ℝ ⊕ ℂ ⊕ ℍ[ℝ]` (`{x.1.snd = 0}`) of `DualNumber ℝ × ℂ × ℍ[ℝ]`. -/
-@[expose] noncomputable def thm27S : NonUnitalSubalgebra ℝ Thm27Witness where
+@[expose, nolint defsWithUnderscore]
+noncomputable def thm27S : NonUnitalSubalgebra ℝ Thm27Witness where
   carrier := {x : Thm27Witness | x.1.snd = 0}
   zero_mem' := rfl
   add_mem' {a b} (ha : a.1.snd = 0) (hb : b.1.snd = 0) := by
@@ -780,7 +841,8 @@ theorem thm27S_def : (thm27S : Set Thm27Witness) = {x : Thm27Witness | x.1.snd =
 @[simp, grind =] theorem mem_thm27S_iff {x : Thm27Witness} : x ∈ thm27S ↔ x.1.snd = 0 := Iff.rfl
 
 /-- Nilpotent radical `N` (`{x.1.fst = 0 ∧ x.2.1 = 0 ∧ x.2.2 = 0}`) of `DualNumber ℝ × ℂ × ℍ[ℝ]`. -/
-@[expose] noncomputable def thm27N : NonUnitalSubalgebra ℝ Thm27Witness where
+@[expose, nolint defsWithUnderscore]
+noncomputable def thm27N : NonUnitalSubalgebra ℝ Thm27Witness where
   carrier := {x : Thm27Witness | x.1.fst = 0 ∧ x.2.1 = 0 ∧ x.2.2 = 0}
   zero_mem' := ⟨rfl, rfl, rfl⟩
   add_mem' {a b} ha hb := by
@@ -980,15 +1042,15 @@ theorem satisfiesConditionB_thm27 : SatisfiesConditionB thm27S thm27N := by
   rw [satisfiesConditionB_iff]; exact fun _ _ he _ ↦ thm27_idempotent_mem_S he
 
 /-- First Wedderburn idempotent `e₁ = (1, 0, 0)` of `DualNumber ℝ × ℂ × ℍ[ℝ]`. -/
-@[expose, simps] def thm27E1 : Thm27Witness := (1, 0, 0)
+@[expose, simps, nolint defsWithUnderscore] def thm27E1 : Thm27Witness := (1, 0, 0)
 /-- Definitional unfolding of `thm27E1`. -/
 theorem thm27E1_def : thm27E1 = (1, 0, 0) := rfl
 /-- Second Wedderburn idempotent `e₂ = (0, 1, 0)` of `DualNumber ℝ × ℂ × ℍ[ℝ]`. -/
-@[expose, simps] def thm27E2 : Thm27Witness := (0, 1, 0)
+@[expose, simps, nolint defsWithUnderscore] def thm27E2 : Thm27Witness := (0, 1, 0)
 /-- Definitional unfolding of `thm27E2`. -/
 theorem thm27E2_def : thm27E2 = (0, 1, 0) := rfl
 /-- Third Wedderburn idempotent `e₃ = (0, 0, 1)` of `DualNumber ℝ × ℂ × ℍ[ℝ]`. -/
-@[expose, simps] def thm27E3 : Thm27Witness := (0, 0, 1)
+@[expose, simps, nolint defsWithUnderscore] def thm27E3 : Thm27Witness := (0, 0, 1)
 /-- Definitional unfolding of `thm27E3`. -/
 theorem thm27E3_def : thm27E3 = (0, 0, 1) := rfl
 
@@ -1013,7 +1075,8 @@ theorem thm27_idempotents_orthogonal :
   all_goals simp [thm27E1, thm27E2, thm27E3]
 
 /-- Real Peirce block `e₁ S e₁` of `DualNumber ℝ × ℂ × ℍ[ℝ]`. -/
-@[expose] noncomputable def thm27Block1 : NonUnitalSubalgebra ℝ Thm27Witness where
+@[expose, nolint defsWithUnderscore]
+noncomputable def thm27Block1 : NonUnitalSubalgebra ℝ Thm27Witness where
   carrier := {x : Thm27Witness | x.1.snd = 0 ∧ x.2.1 = 0 ∧ x.2.2 = 0}
   zero_mem' := ⟨rfl, rfl, rfl⟩
   add_mem' {a b} ha hb := ⟨by change (a.1 + b.1).snd = 0; simp [ha.1, hb.1],
@@ -1032,7 +1095,8 @@ theorem thm27Block1_def : (thm27Block1 : Set Thm27Witness) =
     x ∈ thm27Block1 ↔ x.1.snd = 0 ∧ x.2.1 = 0 ∧ x.2.2 = 0 := Iff.rfl
 
 /-- Complex Peirce block `e₂ S e₂` of `DualNumber ℝ × ℂ × ℍ[ℝ]`. -/
-@[expose] noncomputable def thm27Block2 : NonUnitalSubalgebra ℝ Thm27Witness where
+@[expose, nolint defsWithUnderscore]
+noncomputable def thm27Block2 : NonUnitalSubalgebra ℝ Thm27Witness where
   carrier := {x : Thm27Witness | x.1 = 0 ∧ x.2.2 = 0}
   zero_mem' := ⟨rfl, rfl⟩
   add_mem' {a b} ha hb := ⟨by change a.1 + b.1 = 0; simp [ha.1, hb.1],
@@ -1050,7 +1114,8 @@ theorem thm27Block2_def : (thm27Block2 : Set Thm27Witness) =
     x ∈ thm27Block2 ↔ x.1 = 0 ∧ x.2.2 = 0 := Iff.rfl
 
 /-- Quaternion Peirce block `e₃ S e₃` of `DualNumber ℝ × ℂ × ℍ[ℝ]`. -/
-@[expose] noncomputable def thm27Block3 : NonUnitalSubalgebra ℝ Thm27Witness where
+@[expose, nolint defsWithUnderscore]
+noncomputable def thm27Block3 : NonUnitalSubalgebra ℝ Thm27Witness where
   carrier := {x : Thm27Witness | x.1 = 0 ∧ x.2.1 = 0}
   zero_mem' := ⟨rfl, rfl⟩
   add_mem' {a b} ha hb := ⟨by change a.1 + b.1 = 0; simp [ha.1, hb.1],
@@ -1106,7 +1171,8 @@ theorem thm27Blocks_eq_peirceCorner_inter_S :
     · simp [hz]
 
 /-- Ring and `ℝ`-linear isomorphism from the first Peirce block `thm27Block1` to `ℝ`. -/
-@[expose] noncomputable def thm27Block1RingEquiv : thm27Block1 ≃+* ℝ where
+@[expose, nolint defsWithUnderscore]
+noncomputable def thm27Block1RingEquiv : thm27Block1 ≃+* ℝ where
   toFun x := (x : Thm27Witness).1.fst
   invFun r := ⟨(TrivSqZeroExt.inl r, 0, 0), by simp⟩
   left_inv := fun ⟨x, hx⟩ ↦ by
@@ -1124,7 +1190,8 @@ theorem thm27Block1RingEquiv_map_smul (c : ℝ) (x : thm27Block1) :
     thm27Block1RingEquiv (c • x) = c • thm27Block1RingEquiv x := by simp
 
 /-- Ring and `ℝ`-linear isomorphism from the second Peirce block `thm27Block2` to `ℂ`. -/
-@[expose] noncomputable def thm27Block2RingEquiv : thm27Block2 ≃+* ℂ where
+@[expose, nolint defsWithUnderscore]
+noncomputable def thm27Block2RingEquiv : thm27Block2 ≃+* ℂ where
   toFun x := (x : Thm27Witness).2.1
   invFun z := ⟨(0, z, 0), by simp⟩
   left_inv := fun ⟨x, hx⟩ ↦ by
@@ -1139,7 +1206,8 @@ theorem thm27Block2RingEquiv_map_smul (c : ℝ) (x : thm27Block2) :
     thm27Block2RingEquiv (c • x) = c • thm27Block2RingEquiv x := rfl
 
 /-- Ring and `ℝ`-linear isomorphism from the third Peirce block `thm27Block3` to `ℍ[ℝ]`. -/
-@[expose] noncomputable def thm27Block3RingEquiv : thm27Block3 ≃+* ℍ[ℝ] where
+@[expose, nolint defsWithUnderscore]
+noncomputable def thm27Block3RingEquiv : thm27Block3 ≃+* ℍ[ℝ] where
   toFun x := (x : Thm27Witness).2.2
   invFun q := ⟨(0, 0, q), by simp⟩
   left_inv := fun ⟨x, hx⟩ ↦ by
@@ -1153,6 +1221,66 @@ theorem thm27Block2RingEquiv_map_smul (c : ℝ) (x : thm27Block2) :
 theorem thm27Block3RingEquiv_map_smul (c : ℝ) (x : thm27Block3) :
     thm27Block3RingEquiv (c • x) = c • thm27Block3RingEquiv x := rfl
 
+private noncomputable def thm27SLinearEquiv : ↥thm27S ≃ₗ[ℝ] (ℝ × ℂ × ℍ[ℝ]) where
+  toFun x := ((x : Thm27Witness).1.fst, (x : Thm27Witness).2.1, (x : Thm27Witness).2.2)
+  invFun p := ⟨(TrivSqZeroExt.inl p.1, p.2.1, p.2.2), by simp⟩
+  left_inv := fun ⟨x, hx⟩ ↦ by
+    rw [mem_thm27S_iff] at hx
+    exact Subtype.ext (Prod.ext (TrivSqZeroExt.ext (by simp) (by simp [hx])) rfl)
+  right_inv _ := by simp
+  map_add' _ _ := rfl
+  map_smul' _ _ := by ext <;> simp
+
+/-- Joint non-vacuity witness for `theorem_2_7_real`: `DualNumber ℝ × ℂ × ℍ[ℝ]` satisfies every
+hypothesis of real Theorem 2.10 (`2.7`) with nontrivial nilradical `thm27N ≠ ⊥` and simultaneously
+realizes all three Frobenius blocks `ℝ`, `ℂ`, and `ℍ[ℝ]` as Peirce corners of `thm27S`. -/
+theorem thm27Witness_properties :
+    FiniteDimensional ℝ Thm27Witness ∧
+      thm27N ≠ ⊥ ∧
+      IsSemisimpleNonUnitalRing thm27S ∧
+      IsTwoSided thm27N ∧
+      IsNilpotentSubalg thm27N ∧
+      IsCompl thm27S.toSubmodule thm27N.toSubmodule ∧
+      IsAlmostInnerRickart thm27S thm27N ∧
+      SatisfiesConditionB thm27S thm27N ∧
+      Nonempty (thm27Block1 ≃+* ℝ) ∧
+      Nonempty (thm27Block2 ≃+* ℂ) ∧
+      Nonempty (thm27Block3 ≃+* ℍ[ℝ]) :=
+  ⟨finiteDimensional_thm27Witness, thm27N_ne_bot, isSemisimpleNonUnitalRing_thm27S,
+    isTwoSided_thm27N, isNilpotentSubalg_thm27N, isCompl_thm27S_thm27N,
+    isAlmostInnerRickart_thm27, satisfiesConditionB_thm27,
+    ⟨thm27Block1RingEquiv⟩, ⟨thm27Block2RingEquiv⟩, ⟨thm27Block3RingEquiv⟩⟩
+
+private theorem thm27S_not_comm (hcomm : ∀ a b : ↥thm27S, a * b = b * a) : False := by
+  let qi : ↥thm27S := ⟨(0, 0, ⟨0, 1, 0, 0⟩), rfl⟩
+  let qj : ↥thm27S := ⟨(0, 0, ⟨0, 0, 1, 0⟩), rfl⟩
+  have h := congrArg (fun z : ↥thm27S ↦ (z : Thm27Witness).2.2.imK) (hcomm qi qj)
+  norm_num [qi, qj] at h
+
+/-- Refutation of the homogeneous single-`𝔽` literal reading of real Theorem 2.10 (`2.7`,
+`main.tex` L558–560): `thm27S` cannot be isomorphic to `Fin m → ℝ`, `Fin m → ℂ`, or
+`Fin m → ℍ[ℝ]` for any `m : ℕ`. -/
+theorem thm27_not_homogeneous_blocks (u : ↥thm27S)
+    (hul : ∀ x : ↥thm27S, u * x = x) (hur : ∀ x : ↥thm27S, x * u = x) (m : ℕ) :
+    let _ : Ring ↥thm27S := nonUnitalRingToRing u hul hur
+    let _ : Algebra ℝ ↥thm27S := nonUnitalAlgToAlgebra u hul hur
+    ¬ Nonempty (↥thm27S ≃+* (Fin m → ℝ)) ∧
+      ¬ Nonempty (↥thm27S ≃+* (Fin m → ℂ)) ∧
+      ¬ Nonempty (↥thm27S ≃ₐ[ℝ] (Fin m → ℍ[ℝ])) := by
+  let _ : Ring ↥thm27S := nonUnitalRingToRing u hul hur
+  let _ : Algebra ℝ ↥thm27S := nonUnitalAlgToAlgebra u hul hur
+  refine ⟨fun ⟨φ⟩ ↦ thm27S_not_comm fun a b ↦ φ.injective (by rw [map_mul, map_mul, mul_comm]),
+    fun ⟨φ⟩ ↦ thm27S_not_comm fun a b ↦ φ.injective (by rw [map_mul, map_mul, mul_comm]),
+    fun ⟨φ⟩ ↦ ?_⟩
+  have hfrS : Module.finrank ℝ ↥thm27S = 7 := by
+    rw [thm27SLinearEquiv.finrank_eq, Module.finrank_prod, Module.finrank_prod,
+      Module.finrank_self, Complex.finrank_real_complex, QuaternionAlgebra.finrank_eq_four]
+  have hfr_pi := φ.toLinearEquiv.finrank_eq
+  rw [Module.finrank_pi_fintype ℝ, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
+    QuaternionAlgebra.finrank_eq_four, smul_eq_mul] at hfr_pi
+  change Module.finrank ℝ ↥thm27S = m * 4 at hfr_pi
+  omega
+
 end Thm27WitnessSec
 
 /-! ### 6. Decomposable Complex Joint Non-Vacuity Witness (`DualNumber ℂ × ℂ`) -/
@@ -1160,7 +1288,8 @@ end Thm27WitnessSec
 section ComplexThm2WitnessSec
 
 /-- Semisimple subalgebra `ℂ × ℂ` (`{x.1.snd = 0}`) of `DualNumber ℂ × ℂ`. -/
-@[expose] noncomputable def cdProdS : NonUnitalSubalgebra ℂ (DualNumber ℂ × ℂ) where
+@[expose, nolint defsWithUnderscore]
+noncomputable def cdProdS : NonUnitalSubalgebra ℂ (DualNumber ℂ × ℂ) where
   carrier := {x : DualNumber ℂ × ℂ | x.1.snd = 0}
   zero_mem' := rfl
   add_mem' {a b} (ha : a.1.snd = 0) (hb : b.1.snd = 0) := by
@@ -1175,7 +1304,8 @@ section ComplexThm2WitnessSec
     x ∈ cdProdS ↔ x.1.snd = 0 := Iff.rfl
 
 /-- Nilpotent radical `{0} × ℂ ε × {0}` (`{x.1.fst = 0 ∧ x.2 = 0}`) of `DualNumber ℂ × ℂ`. -/
-@[expose] noncomputable def cdProdN : NonUnitalSubalgebra ℂ (DualNumber ℂ × ℂ) where
+@[expose, nolint defsWithUnderscore]
+noncomputable def cdProdN : NonUnitalSubalgebra ℂ (DualNumber ℂ × ℂ) where
   carrier := {x : DualNumber ℂ × ℂ | x.1.fst = 0 ∧ x.2 = 0}
   zero_mem' := ⟨rfl, rfl⟩
   add_mem' {a b} ha hb :=

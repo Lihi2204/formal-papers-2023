@@ -48,22 +48,22 @@ non-vacuity and strict-refinement witness on `EuclideanSpace ℂ (Fin 2)`, all p
 ## Source correspondence
 
 `MOHD-1.tex`:
-- Lemma 3.12 (`\label{M-Cauchy}`, `\label{C11}`, `MOHD-1.tex:845-852`) → `lemma_M_Cauchy`.
-- Theorem 3.13 (`\label{sch1}`, `\label{C1}`, `MOHD-1.tex:856-887`) → `thm_sch1`.
-- Corollary 3.14 (`\label{okasha1}`, `MOHD-1.tex:892-901`) → `cor_okasha1`.
-- Corollary 3.15 (`\label{okasha2}`, `MOHD-1.tex:904-913`) → `cor_okasha2`.
-- Corollary 3.16 (`\label{okasha3}`, `MOHD-1.tex:917-926`) → `cor_okasha3`.
-- Theorem 3.17 (`\label{sch2}`, `\label{C2}`, `MOHD-1.tex:928-960`) → `thm_sch2`.
-- Corollary 3.18 (`\label{C2}`, `MOHD-1.tex:962-971`) → `cor_sch2_equal_exponents`.
+- Lemma 3.12, Eq. (46) (`MOHD-1.tex:845-852`) → `lemma_M_Cauchy`.
+- Theorem 3.13 (`MOHD-1.tex:856-887`) → `thm_sch1`.
+- Corollary 3.14 (`MOHD-1.tex:892-901`) → `cor_okasha1`.
+- Corollary 3.15 (`MOHD-1.tex:904-913`) → `cor_okasha2`.
+- Corollary 3.16, Eq. (50) (`MOHD-1.tex:917-926`) → `cor_okasha3`.
+- Theorem 3.17 (`MOHD-1.tex:928-960`) → `thm_sch2`.
+- Corollary 3.18 (`MOHD-1.tex:962-971`) → `cor_sch2_equal_exponents`.
 
 ## Formalization notes
 
-* In `\label{okasha1}` (`MOHD-1.tex:893`) and `\label{okasha2}` (`MOHD-1.tex:905`), the
-  prose writes `ψ and g` in place of `ψ and φ` from Lemma `\ref{M-Cauchy}`; in
-  `\label{okasha1}`–`\label{okasha3}` (`MOHD-1.tex:890-926`), the power parameter range
+* In Corollaries 3.14 (`MOHD-1.tex:893`) and 3.15 (`MOHD-1.tex:905`), the
+  prose writes `ψ and g` in place of `ψ and φ` from Lemma 3.12; in
+  Corollaries 3.14–3.16 (`MOHD-1.tex:890-926`), the power parameter range
   `λ ∈ (0, 1)` (`MOHD-1.tex:891`, omitted in `MOHD-1.tex:919`) is generalized to
   `rlam ∈ Set.Icc 0 1` in `cor_okasha1` and `cor_okasha3` since `t ^ rlam` and `t ^ (1 - rlam)`
-  remain continuous on `[0, ∞)` at the endpoints `0` and `1`. In `\label{sch2}`
+  remain continuous on `[0, ∞)` at the endpoints `0` and `1`. In Theorem 3.17
   (`MOHD-1.tex:956`), the final step of the proof writes `n^{2r-1}` in place of `n^{2k-1}`.
 -/
 

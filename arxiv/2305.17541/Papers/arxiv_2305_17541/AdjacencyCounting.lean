@@ -16,7 +16,7 @@ public import Papers.arxiv_2305_17541.CoveringDigraph
 /-!
 # Counting Chains and Maximal Chains via Covering Adjacency Matrices
 
-This module formalizes Section 2 (`\label{CMat}`, Counting Chains with Matrices) of Todd Bichoupan,
+This module formalizes Section 2 (Counting Chains with Matrices) of Todd Bichoupan,
 *"Minimal Posets with Prescribed Maximal Chain Cardinalities"* (`arXiv:2305.17541v1`):
 
 1. **Covering adjacency matrix and extremal element sets**:
@@ -52,7 +52,7 @@ This module formalizes Section 2 (`\label{CMat}`, Counting Chains with Matrices)
 
 ## Source correspondence
 
-- `arXiv:2305.17541v1`, Section 2 (`\label{CMat}`, Counting Chains with Matrices):
+- `arXiv:2305.17541v1`, Section 2 (Counting Chains with Matrices):
   - Covering adjacency matrix and chain-counting entry formula: `coveringAdjMatrix`,
     `coveringAdjMatrix_pow_apply_eq_card_coveringChainsBetween`,
     `coveringAdjMatrix_pow_apply_eq_ncard`.
@@ -63,7 +63,7 @@ This module formalizes Section 2 (`\label{CMat}`, Counting Chains with Matrices)
 
 ## Formalization notes
 
-- In Section 2 (`\label{CMat}`), entry `(i, j)` of `A ^ k` is identified with the number of chains
+- In Section 2, entry `(i, j)` of `A ^ k` is identified with the number of chains
   `C` having minimum `p_i`, maximum `p_j`, and `|C| = k + 1`. For general (non-saturated) chains
   this fails when intermediate elements are skipped: on `Fin 3`, `{0, 2}` is a chain of cardinality
   `2` with minimum `0` and maximum `2`, yet `(A ^ 1)_{0, 2} = 0`
@@ -73,7 +73,7 @@ This module formalizes Section 2 (`\label{CMat}`, Counting Chains with Matrices)
   (`sum_minimalElements_maximalElements_coveringAdjMatrix_pow`) holds unconditionally.
 -/
 
-@[expose] public section
+public section
 
 open Finset Function Relation
 open scoped Matrix
@@ -84,13 +84,14 @@ section CoveringAdjMatrix
 
 /-- The `(0, 1)`-adjacency matrix associated with the covering relation `⋖` on `P`, with entries in
 `R`. -/
+@[nolint defsWithUnderscore]
 noncomputable def coveringAdjMatrix (P : Type*) [Preorder P] (R : Type*) [Zero R] [One R] :
     Matrix P P R :=
   (coveringDigraph P).adjMatrix R
 
 /-- Definitional unfolding of `coveringAdjMatrix` in terms of `coveringDigraph`. -/
 lemma coveringAdjMatrix_def (P : Type*) [Preorder P] (R : Type*) [Zero R] [One R] :
-    coveringAdjMatrix P R = (coveringDigraph P).adjMatrix R :=
+    coveringAdjMatrix P R = (coveringDigraph P).adjMatrix R := by
   rfl
 
 @[simp]
@@ -103,21 +104,24 @@ theorem coveringAdjMatrix_apply (P : Type*) [Preorder P] (R : Type*) [Zero R] [O
 
 /-- Entry `(x, y)` of `coveringAdjMatrix P R` equals `1` when `x ⋖ y`. -/
 theorem coveringAdjMatrix_apply_of_covBy {P : Type*} [Preorder P] (R : Type*) [Zero R] [One R]
-    {x y : P} (h : x ⋖ y) : coveringAdjMatrix P R x y = 1 :=
-  (coveringDigraph P).adjMatrix_apply_of_adj h
+    {x y : P} (h : x ⋖ y) : coveringAdjMatrix P R x y = 1 := by
+  rw [coveringAdjMatrix_def]
+  exact (coveringDigraph P).adjMatrix_apply_of_adj h
 
 /-- Entry `(x, y)` of `coveringAdjMatrix P R` equals `0` when `¬ x ⋖ y`. -/
 theorem coveringAdjMatrix_apply_of_not_covBy {P : Type*} [Preorder P] (R : Type*) [Zero R] [One R]
-    {x y : P} (h : ¬ x ⋖ y) : coveringAdjMatrix P R x y = 0 :=
-  (coveringDigraph P).adjMatrix_apply_of_not_adj h
+    {x y : P} (h : ¬ x ⋖ y) : coveringAdjMatrix P R x y = 0 := by
+  rw [coveringAdjMatrix_def]
+  exact (coveringDigraph P).adjMatrix_apply_of_not_adj h
 
 /-- The finite set of minimal elements of a finite type `P` equipped with `≤`. -/
+@[nolint defsWithUnderscore]
 noncomputable def minimalElements (P : Type*) [LE P] [Fintype P] : Finset P :=
   @Finset.filter P (Minimal ⊤) (Classical.decPred _) Finset.univ
 
 /-- Definitional unfolding of `minimalElements`. -/
 lemma minimalElements_def (P : Type*) [LE P] [Fintype P] :
-    minimalElements P = @Finset.filter P (Minimal ⊤) (Classical.decPred _) Finset.univ :=
+    minimalElements P = @Finset.filter P (Minimal ⊤) (Classical.decPred _) Finset.univ := by
   rfl
 
 @[simp, grind =]
@@ -127,12 +131,13 @@ theorem mem_minimalElements_iff {P : Type*} [LE P] [Fintype P] {x : P} :
   simp [minimalElements_def]
 
 /-- The finite set of maximal elements of a finite type `P` equipped with `≤`. -/
+@[nolint defsWithUnderscore]
 noncomputable def maximalElements (P : Type*) [LE P] [Fintype P] : Finset P :=
   @Finset.filter P (Maximal ⊤) (Classical.decPred _) Finset.univ
 
 /-- Definitional unfolding of `maximalElements`. -/
 lemma maximalElements_def (P : Type*) [LE P] [Fintype P] :
-    maximalElements P = @Finset.filter P (Maximal ⊤) (Classical.decPred _) Finset.univ :=
+    maximalElements P = @Finset.filter P (Maximal ⊤) (Classical.decPred _) Finset.univ := by
   rfl
 
 @[simp, grind =]
@@ -143,6 +148,7 @@ theorem mem_maximalElements_iff {P : Type*} [LE P] [Fintype P] {x : P} :
 
 /-- The finite set of covering chains `C : Finset P` of cardinality `k + 1` with minimum `x` and
 maximum `y`. -/
+@[nolint defsWithUnderscore]
 noncomputable def coveringChainsBetween (P : Type*) [Preorder P] [Fintype P] (k : ℕ) (x y : P) :
     Finset (Finset P) :=
   @Finset.filter (Finset P)
@@ -158,7 +164,7 @@ lemma coveringChainsBetween_def (P : Type*) [Preorder P] [Fintype P] (k : ℕ) (
         (fun C : Finset P ↦
           IsCoveringChainSet P (C : Set P) ∧ IsLeast (C : Set P) x ∧
             IsGreatest (C : Set P) y ∧ C.card = k + 1)
-        (Classical.decPred _) Finset.univ :=
+        (Classical.decPred _) Finset.univ := by
   rfl
 
 @[simp, grind =]
@@ -322,6 +328,7 @@ theorem bijective_coveringWalkToChain {P : Type*} [PartialOrder P] [Fintype P] (
 
 /-- Canonical bijection between length-`k` directed walks from `x` to `y` in `coveringDigraph P`
 and covering chains of cardinality `k + 1` with minimum `x` and maximum `y`. -/
+@[nolint defsWithUnderscore]
 noncomputable def coveringWalkEquivChain (P : Type*) [PartialOrder P] [Fintype P] (k : ℕ)
     (x y : P) :
     {p : TauCeti.ArrowWalk (coveringDigraph P).AdjHom x y // p.length = k} ≃

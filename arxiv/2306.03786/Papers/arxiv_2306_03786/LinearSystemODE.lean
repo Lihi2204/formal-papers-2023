@@ -52,9 +52,13 @@ under standard Lean axioms.
   `Papers.arxiv_2306_03786.jordanSystem_solution_norm_le`: exact backward-induction solution
   formula and componentwise upper bound for Jordan-canonical linear ODE systems.
 * `Papers.arxiv_2306_03786.absMatrix`, `Papers.arxiv_2306_03786.systemComponentBound`,
+  `Papers.arxiv_2306_03786.inducedMatrixOpNorm`,
+  `Papers.arxiv_2306_03786.systemGeneralNormBound`,
   `Papers.arxiv_2306_03786.systemNormBound`, `Papers.arxiv_2306_03786.systemL2NormBound`,
   `Papers.arxiv_2306_03786.piLp_norm_ofReal`,
   `Papers.arxiv_2306_03786.system_componentwise_bound`,
+  `Papers.arxiv_2306_03786.system_norm_bound`,
+  `Papers.arxiv_2306_03786.system_norm_bound_real`,
   `Papers.arxiv_2306_03786.system_lp_norm_bound`,
   `Papers.arxiv_2306_03786.system_lp_norm_bound_real`,
   `Papers.arxiv_2306_03786.system_l2_norm_bound`,
@@ -63,7 +67,8 @@ under standard Lean axioms.
   `Papers.arxiv_2306_03786.exists_jordan_system_bounds`,
   `Papers.arxiv_2306_03786.exists_jordan_system_bounds_real`: elementwise bound
   $\pmb{\mathcal{B}}(t) = P^{|\cdot|} \pmb{\mathcal{I}}[(P^{-1})^{|\cdot|}\mathbf{r}^{|\cdot|}](t)$,
-  complex and real $\ell^p$/`EuclideanSpace` norm bounds
+  arbitrary coordinate-dominating monotone vector-norm bounds (`system_norm_bound`,
+  `system_norm_bound_real`), complex and real $\ell^p$/`EuclideanSpace` norm bounds
   $\mathcal{B}(t) = \mathrm{cond}_2(P) \|\pmb{\mathcal{I}}[\|\mathbf{r}\|\mathbf{1}](t)\|$,
   unitary condition-number specialization $\kappa_2(P) = 1$, and unconditional existence via
   Jordan canonical decomposition over $\mathbb{C}$.
@@ -78,8 +83,19 @@ under standard Lean axioms.
 
 ## Formalization Notes
 
-None in this module (see `ErrataCounterexamples.lean` and `README.md` (`## Formalization Notes`)
-for source-formula counterexamples and repairs).
+* `ms.tex:371` (`eq:system-norm-bound`) and `supplement.tex:306` state the scalar norm bound
+  $\|\boldsymbol{\eta}(t)\| \le
+  \mathrm{cond}(P)\,\|\pmb{\mathcal{I}}[\|\mathbf{r}\|\mathbf{1}](t)\|$
+  for an unspecified vector norm and its induced matrix norm. The proof in `supplement.tex:306`
+  deduces $\|\boldsymbol{\delta}\| \le \|\pmb{\mathcal{I}}[\|\mathbf{q}\|\mathbf{1}]\|$ from
+  the componentwise bound
+  $\boldsymbol{\delta}^{|\cdot|} \preceq \pmb{\mathcal{I}}\mathbf{q}^{|\cdot|}$,
+  which implicitly requires both coordinate domination ($\|x_i\| \le \|x\|$) and coordinatewise
+  monotonicity ($(\forall i,\, \|x_i\| \le \|y_i\|) \implies \|x\| \le \|y\|$). `system_norm_bound`
+  and `system_norm_bound_real` formalize the general bound for all such norms (with
+  `system_lp_norm_bound` and `system_lp_norm_bound_real` as $\ell^p$ corollaries for
+  $1 \le p \le \infty$), while `ErrataSystemNorm.lean` demonstrates that dropping either
+  property invalidates the literal inequality even when $P = I$ ($\mathrm{cond}(P) = 1$).
 -/
 
 public section
@@ -222,6 +238,7 @@ theorem system_errFun_eq_physicsResidual {n : ℕ} (A : Matrix (Fin n) (Fin n) �
 /-- $k$-fold composition $\mathcal{I}_\mu^k \psi$ of the real integrating-factor operator
 `realIntOp mu`, with $\mathcal{I}_\mu^0 \psi = \psi$ and
 $\mathcal{I}_\mu^{k+1} \psi = \mathcal{I}_\mu(\mathcal{I}_\mu^k \psi)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def iterRealIntOp : ℕ → ℝ → (ℝ → ℝ) → ℝ → ℝ
   | 0, _, psi => psi
   | k + 1, mu, psi => realIntOp mu (iterRealIntOp k mu psi)
@@ -286,6 +303,7 @@ theorem iterRealIntOp_const_mul (k : ℕ) (mu c : ℝ) (psi : ℝ → ℝ) (t : 
 /-- $k$-fold composition $\mathcal{I}_\lambda^k \psi$ of the complex integrating-factor operator
 `intOp lam`, with $\mathcal{I}_\lambda^0 \psi = \psi$ and
 $\mathcal{I}_\lambda^{k+1} \psi = \mathcal{I}_\lambda(\mathcal{I}_\lambda^k \psi)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def iterIntOp : ℕ → ℂ → (ℝ → ℂ) → ℝ → ℂ
   | 0, _, psi => psi
   | k + 1, lam, psi => intOp lam (iterIntOp k lam psi)
@@ -336,6 +354,7 @@ theorem norm_iterIntOp_le_iterRealIntOp (k : ℕ) (lam : ℂ) {psi : ℝ → ℂ
 /-- Single $m \times m$ upper-triangular Jordan operator block $\mathbf{I}_k$ (`eq:operator-block`)
 with $(i, j)$ entry $\mathcal{I}_{-\mathrm{Re}(\lambda)}^{j - i + 1}$ for $i \le j$ and $0$
 otherwise. -/
+@[nolint defsWithUnderscore]
 noncomputable def jordanBlockIntOp (m : ℕ) (lam : ℂ) (psi : Fin m → ℝ → ℝ)
     (i : Fin m) (t : ℝ) : ℝ :=
   ∑ j : Fin m,
@@ -399,6 +418,7 @@ theorem jordanBlockIntOp_const_mul (m : ℕ) (lam : ℂ) (c : ℝ) (psi : Fin m 
 /-- Block-diagonal operator matrix $\pmb{\mathcal{I}} = \mathrm{diag}(\mathbf{I}_1, \dots,
 \mathbf{I}_K)$ (`eq:operator-block`) aligned with `Matrix.jordanNormalMatrix r μ hsum` via
 `finSigmaFinEquiv.trans (finCongr hsum)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def jordanSystemIntOp {n p : ℕ} (r : Fin p → ℕ) (μ : Fin p → ℂ)
     (hsum : ∑ k, r k = n) (psi : Fin n → ℝ → ℝ) (i : Fin n) (t : ℝ) : ℝ :=
   let e := finSigmaFinEquiv.trans (finCongr hsum)
@@ -735,6 +755,7 @@ theorem jordanSystem_solution_norm_le {n p : ℕ} (r : Fin p → ℕ) (μ : Fin 
 /-! ### 4. Elementwise and Norm Error Bounds for Linear ODE Systems -/
 
 /-- Entrywise modulus matrix $M^{|\cdot|}$ with $(M^{|\cdot|})_{ij} = \|M_{ij}\|$. -/
+@[nolint defsWithUnderscore]
 noncomputable def absMatrix {m n : ℕ} (M : Matrix (Fin m) (Fin n) ℂ) :
     Matrix (Fin m) (Fin n) ℝ :=
   Matrix.of fun i j ↦ ‖M i j‖
@@ -772,6 +793,7 @@ theorem absMatrix_mulVec_mono {m n : ℕ} (M : Matrix (Fin m) (Fin n) ℂ) {w₁
 /-- Elementwise system error bound vector
 $\pmb{\mathcal{B}}(t) := P^{|\cdot|} \pmb{\mathcal{I}}[(P^{-1})^{|\cdot|}\,\mathbf{r}^{|\cdot|}](t)$
 (`eq:system-component-bound`, Algorithm 3). -/
+@[nolint defsWithUnderscore]
 noncomputable def systemComponentBound {n p : ℕ} (P : Matrix (Fin n) (Fin n) ℂ)
     (rSize : Fin p → ℕ) (eig : Fin p → ℂ) (hsum : ∑ k, rSize k = n)
     (rVec : ℝ → Fin n → ℝ) (t : ℝ) : Fin n → ℝ :=
@@ -809,9 +831,62 @@ theorem systemComponentBound_nonneg {n p : ℕ} (P : Matrix (Fin n) (Fin n) ℂ)
   rw [Matrix.mulVec, dotProduct]
   exact Finset.sum_nonneg fun j _ ↦ mul_nonneg (absMatrix_nonneg P⁻¹ b j) (abs_nonneg _)
 
+/-- Induced operator norm $\|M\| := \sup_{\|\mathbf{x}\| = 1} \|M\mathbf{x}\|$ of a complex
+matrix $M \in \mathbb{C}^{n \times n}$ with respect to an arbitrary complex vector norm on
+$V \simeq_{\mathbb{C}} \mathbb{C}^n$. -/
+@[nolint defsWithUnderscore]
+noncomputable def inducedMatrixOpNorm {n : ℕ} {V : Type*}
+    [NormedAddCommGroup V] [NormedSpace ℂ V] (φ : (Fin n → ℂ) ≃ₗ[ℂ] V)
+    (M : Matrix (Fin n) (Fin n) ℂ) : ℝ :=
+  have : FiniteDimensional ℂ V := φ.finiteDimensional
+  ‖(φ.toLinearMap.comp ((Matrix.toLin' M).comp φ.symm.toLinearMap)).toContinuousLinearMap‖
+
+/-- Defining formula for `inducedMatrixOpNorm`. -/
+theorem inducedMatrixOpNorm_def {n : ℕ} {V : Type*}
+    [NormedAddCommGroup V] [NormedSpace ℂ V] (φ : (Fin n → ℂ) ≃ₗ[ℂ] V)
+    (M : Matrix (Fin n) (Fin n) ℂ) :
+    inducedMatrixOpNorm φ M =
+      have : FiniteDimensional ℂ V := φ.finiteDimensional
+      ‖(φ.toLinearMap.comp ((Matrix.toLin' M).comp φ.symm.toLinearMap)).toContinuousLinearMap‖ := by
+  rfl
+
+/-- Scalar norm system error bound for an arbitrary complex vector norm on
+$V \simeq_{\mathbb{C}} \mathbb{C}^n$ (`eq:system-norm-bound`, Algorithm 3):
+$\mathcal{B}(t) := \|P\|\,\|P^{-1}\|\,\|\pmb{\mathcal{I}}[\|\mathbf{r}\|\,\mathbf{1}](t)\|$. -/
+@[nolint defsWithUnderscore]
+noncomputable def systemGeneralNormBound {n p : ℕ} {V : Type*}
+    [NormedAddCommGroup V] [NormedSpace ℂ V] (φ : (Fin n → ℂ) ≃ₗ[ℂ] V)
+    (P : (Matrix (Fin n) (Fin n) ℂ)ˣ) (rSize : Fin p → ℕ) (eig : Fin p → ℂ)
+    (hsum : ∑ k, rSize k = n) (rVec : ℝ → Fin n → ℝ) (t : ℝ) : ℝ :=
+  (inducedMatrixOpNorm φ P.val * inducedMatrixOpNorm φ P.inv) *
+    ‖φ (fun a ↦ (jordanSystemIntOp rSize eig hsum
+      (fun _ s ↦ ‖φ (fun j ↦ (rVec s j : ℂ))‖) a t : ℂ))‖
+
+/-- Defining formula for `systemGeneralNormBound`. -/
+theorem systemGeneralNormBound_def {n p : ℕ} {V : Type*}
+    [NormedAddCommGroup V] [NormedSpace ℂ V] (φ : (Fin n → ℂ) ≃ₗ[ℂ] V)
+    (P : (Matrix (Fin n) (Fin n) ℂ)ˣ) (rSize : Fin p → ℕ) (eig : Fin p → ℂ)
+    (hsum : ∑ k, rSize k = n) (rVec : ℝ → Fin n → ℝ) (t : ℝ) :
+    systemGeneralNormBound φ P rSize eig hsum rVec t =
+      (inducedMatrixOpNorm φ P.val * inducedMatrixOpNorm φ P.inv) *
+        ‖φ (fun a ↦ (jordanSystemIntOp rSize eig hsum
+          (fun _ s ↦ ‖φ (fun j ↦ (rVec s j : ℂ))‖) a t : ℂ))‖ := by rfl
+
+/-- Pointwise evaluation of `systemGeneralNormBound`. -/
+@[simp, grind =]
+theorem systemGeneralNormBound_apply {n p : ℕ} {V : Type*}
+    [NormedAddCommGroup V] [NormedSpace ℂ V] (φ : (Fin n → ℂ) ≃ₗ[ℂ] V)
+    (P : (Matrix (Fin n) (Fin n) ℂ)ˣ) (rSize : Fin p → ℕ) (eig : Fin p → ℂ)
+    (hsum : ∑ k, rSize k = n) (rVec : ℝ → Fin n → ℝ) (t : ℝ) :
+    systemGeneralNormBound φ P rSize eig hsum rVec t =
+      (inducedMatrixOpNorm φ P.val * inducedMatrixOpNorm φ P.inv) *
+        ‖φ (fun a ↦ (jordanSystemIntOp rSize eig hsum
+          (fun _ s ↦ ‖φ (fun j ↦ (rVec s j : ℂ))‖) a t : ℂ))‖ := by rfl
+
 /-- Scalar $\ell^p$ norm system error bound
 $\mathcal{B}(t) := \mathrm{cond}(P)\,\|\pmb{\mathcal{I}}[\|\mathbf{r}\|_p\,\mathbf{1}](t)\|_p$
 (`eq:system-norm-bound`, Algorithm 3). -/
+@[nolint defsWithUnderscore]
 noncomputable def systemNormBound {n p : ℕ} (normCond : ℝ) (lp : ℝ≥0∞)
     (rSize : Fin p → ℕ) (eig : Fin p → ℂ) (hsum : ∑ k, rSize k = n)
     (rVec : ℝ → Fin n → ℝ) (t : ℝ) : ℝ :=
@@ -844,6 +919,7 @@ theorem systemNormBound_apply {n p : ℕ} (normCond : ℝ) (lp : ℝ≥0∞)
 /-- Euclidean ($\ell^2$) scalar system error bound
 $\mathcal{B}_2(t) := \kappa_2(P)\,\|\pmb{\mathcal{I}}[\|\mathbf{r}\|_2\,\mathbf{1}](t)\|_2$
 (`eq:system-norm-bound`). -/
+@[nolint defsWithUnderscore]
 noncomputable def systemL2NormBound {n p : ℕ} (P : Matrix (Fin n) (Fin n) ℂ)
     (rSize : Fin p → ℕ) (eig : Fin p → ℂ) (hsum : ∑ k, rSize k = n)
     (rVec : ℝ → Fin n → ℝ) (t : ℝ) : ℝ :=
@@ -1012,9 +1088,149 @@ theorem system_componentwise_bound {n p : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
       (jordanSystemIntOp_mono_of_continuousOn rSize eig hsum hT hrho_cont hrhs_cont hrho_le a ht)
   exact ⟨habs_le, (le_abs_self _).trans habs_le⟩
 
+/-- **General coordinate-dominating monotone vector-norm system bound**
+(`eq:system-norm-bound`, Algorithm 3): for any complex vector norm on
+$V \simeq_{\mathbb{C}} \mathbb{C}^n$ and its induced matrix operator norm satisfying coordinate
+domination ($\|x_i\| \le \|x\|$) and coordinatewise monotonicity
+($(\forall i,\, \|x_i\| \le \|y_i\|) \implies \|x\| \le \|y\|$),
+$$\|\boldsymbol{\eta}(t)\| \le
+\mathrm{cond}(P)\,\|\pmb{\mathcal{I}}[\|\mathbf{r}\|\,\mathbf{1}](t)\|.$$ -/
+theorem system_norm_bound {n p : ℕ} {V : Type*}
+    [NormedAddCommGroup V] [NormedSpace ℂ V] (φ : (Fin n → ℂ) ≃ₗ[ℂ] V)
+    (hdom : ∀ (x : V) (i : Fin n), ‖φ.symm x i‖ ≤ ‖x‖)
+    (hmono : ∀ (x y : V), (∀ i : Fin n, ‖φ.symm x i‖ ≤ ‖φ.symm y i‖) → ‖x‖ ≤ ‖y‖)
+    (A : Matrix (Fin n) (Fin n) ℝ)
+    (P : (Matrix (Fin n) (Fin n) ℂ)ˣ) (rSize : Fin p → ℕ) (eig : Fin p → ℂ)
+    (hsum : ∑ k, rSize k = n)
+    (hJ : P.inv * A.map (algebraMap ℝ ℂ) * P.val = Matrix.jordanNormalMatrix rSize eig hsum)
+    {u v f r : ℝ → Fin n → ℝ} {T : ℝ} (hT : 0 ≤ T)
+    (hu_cont : ContinuousOn u (Icc 0 T)) (hv_cont : ContinuousOn v (Icc 0 T))
+    (hr_cont : ContinuousOn r (Icc 0 T)) (h0 : u 0 = v 0)
+    (hv_ode : ∀ t ∈ Ico 0 T, ∃ v', HasDerivWithinAt v v' (Ici t) t ∧ v' + A *ᵥ v t = f t)
+    (hu_ode : ∀ t ∈ Ico 0 T, ∃ u', HasDerivWithinAt u u' (Ici t) t ∧ u' + A *ᵥ u t = f t + r t)
+    {t : ℝ} (ht : t ∈ Icc 0 T) :
+    ‖φ (fun i ↦ (errFun u v t i : ℂ))‖ ≤
+      systemGeneralNormBound φ P rSize eig hsum r t := by
+  have : FiniteDimensional ℂ V := φ.finiteDimensional
+  let clmP :=
+    (φ.toLinearMap.comp ((Matrix.toLin' P.val).comp φ.symm.toLinearMap)).toContinuousLinearMap
+  let clmPinv :=
+    (φ.toLinearMap.comp ((Matrix.toLin' P.inv).comp φ.symm.toLinearMap)).toContinuousLinearMap
+  let etaC : Fin n → ℂ := fun j ↦ (errFun u v t j : ℂ)
+  let zt : Fin n → ℂ := P.inv *ᵥ etaC
+  have heta_eq : φ etaC = clmP (φ zt) := by
+    apply φ.symm.injective
+    simp [clmP, zt, Matrix.mulVec_mulVec]
+  have hz_bound := jordan_coord_norm_le A P rSize eig hsum hJ hT hu_cont hv_cont hr_cont h0
+    hv_ode hu_ode
+  have hrho_cont : ∀ b : Fin n,
+      ContinuousOn (fun s ↦ ‖(P.inv *ᵥ (fun j ↦ (r s j : ℂ))) b‖) (Icc 0 T) := by
+    intro b
+    simp only [Matrix.mulVec, dotProduct]
+    refine ContinuousOn.norm (continuousOn_finset_sum_sys Finset.univ fun j _ ↦ ?_)
+    exact continuousOn_const.mul
+      (Complex.continuous_ofReal.comp_continuousOn
+        ((continuous_apply j).comp_continuousOn hr_cont))
+  have hφ_cont : Continuous φ.toLinearMap := φ.toLinearMap.continuous_of_finiteDimensional
+  have hr_norm_cont : ContinuousOn
+      (fun s ↦ ‖clmPinv‖ * ‖φ (fun j ↦ (r s j : ℂ))‖) (Icc 0 T) := by
+    refine continuousOn_const.mul (ContinuousOn.norm (hφ_cont.comp_continuousOn ?_))
+    refine continuousOn_pi.mpr fun j ↦ ?_
+    exact Complex.continuous_ofReal.comp_continuousOn
+      ((continuous_apply j).comp_continuousOn hr_cont)
+  have hrho_le : ∀ (b : Fin n), ∀ s ∈ Icc 0 T,
+      ‖(P.inv *ᵥ (fun j ↦ (r s j : ℂ))) b‖ ≤ ‖clmPinv‖ * ‖φ (fun j ↦ (r s j : ℂ))‖ := by
+    intro b s _
+    have hcoord : ‖(φ.symm (clmPinv (φ (fun j ↦ (r s j : ℂ))))) b‖ ≤
+        ‖clmPinv (φ (fun j ↦ (r s j : ℂ)))‖ :=
+      hdom (clmPinv (φ (fun j ↦ (r s j : ℂ)))) b
+    have hclm : φ.symm (clmPinv (φ (fun j ↦ (r s j : ℂ)))) =
+        P.inv *ᵥ (fun j ↦ (r s j : ℂ)) := by
+      simp [clmPinv]
+    rw [hclm] at hcoord
+    exact hcoord.trans (clmPinv.le_opNorm _)
+  let baseVec : Fin n → ℝ := fun a ↦
+    jordanSystemIntOp rSize eig hsum (fun _ s ↦ ‖φ (fun j ↦ (r s j : ℂ))‖) a t
+  have hbase_nn : ∀ a : Fin n, 0 ≤ baseVec a := fun a ↦
+    jordanSystemIntOp_nonneg rSize eig hsum ht.1 (fun _ _ _ ↦ norm_nonneg _) a
+  let baseVecC : Fin n → ℂ := fun a ↦ (baseVec a : ℂ)
+  have hzt_coord : ∀ a : Fin n,
+      ‖φ.symm (φ zt) a‖ ≤ ‖φ.symm ((‖clmPinv‖ : ℂ) • φ baseVecC) a‖ := by
+    intro a
+    have h1 := (hz_bound a ht).trans
+      (jordanSystemIntOp_mono_of_continuousOn rSize eig hsum hT
+        hrho_cont (fun _ ↦ hr_norm_cont) hrho_le a ht)
+    rw [jordanSystemIntOp_const_mul] at h1
+    have hrhs : ‖φ.symm ((‖clmPinv‖ : ℂ) • φ baseVecC) a‖ = ‖clmPinv‖ * baseVec a := by
+      rw [map_smul, φ.symm_apply_apply, Pi.smul_apply, norm_smul, Complex.norm_real,
+        Real.norm_of_nonneg (norm_nonneg _), Complex.norm_real,
+        Real.norm_of_nonneg (hbase_nn a)]
+    rw [φ.symm_apply_apply, hrhs]
+    exact h1
+  have hzt_norm : ‖φ zt‖ ≤ ‖clmPinv‖ * ‖φ baseVecC‖ := by
+    have h1 := hmono (φ zt) ((‖clmPinv‖ : ℂ) • φ baseVecC) hzt_coord
+    rwa [norm_smul, Complex.norm_real, Real.norm_of_nonneg (norm_nonneg _)] at h1
+  calc
+    ‖φ etaC‖ = ‖clmP (φ zt)‖ := congrArg norm heta_eq
+    _ ≤ ‖clmP‖ * ‖φ zt‖ := clmP.le_opNorm _
+    _ ≤ ‖clmP‖ * (‖clmPinv‖ * ‖φ baseVecC‖) :=
+      mul_le_mul_of_nonneg_left hzt_norm (norm_nonneg _)
+    _ = systemGeneralNormBound φ P rSize eig hsum r t := by
+      rw [systemGeneralNormBound_apply, mul_assoc]
+      rfl
+
+/-- **General real-vector coordinate-dominating monotone norm system bound**
+(`eq:system-norm-bound`, Algorithm 3): for any real normed space
+$V_{\mathbb{R}} \simeq_{\mathbb{R}} \mathbb{R}^n$ isometric on real vectors to $(V, \varphi)$
+satisfying coordinate domination and coordinatewise monotonicity,
+$\|\boldsymbol{\eta}(t)\| \le
+\mathrm{cond}(P)\,\|\pmb{\mathcal{I}}[\|\mathbf{r}\|\,\mathbf{1}](t)\|$. -/
+theorem system_norm_bound_real {n p : ℕ} {V V_R : Type*}
+    [NormedAddCommGroup V] [NormedSpace ℂ V] (φ : (Fin n → ℂ) ≃ₗ[ℂ] V)
+    [NormedAddCommGroup V_R] [NormedSpace ℝ V_R] (φ_R : (Fin n → ℝ) ≃ₗ[ℝ] V_R)
+    (hiso : ∀ x : Fin n → ℝ, ‖φ_R x‖ = ‖φ (fun i ↦ (x i : ℂ))‖)
+    (hdom : ∀ (x : V) (i : Fin n), ‖φ.symm x i‖ ≤ ‖x‖)
+    (hmono : ∀ (x y : V), (∀ i : Fin n, ‖φ.symm x i‖ ≤ ‖φ.symm y i‖) → ‖x‖ ≤ ‖y‖)
+    (A : Matrix (Fin n) (Fin n) ℝ)
+    (P : (Matrix (Fin n) (Fin n) ℂ)ˣ) (rSize : Fin p → ℕ) (eig : Fin p → ℂ)
+    (hsum : ∑ k, rSize k = n)
+    (hJ : P.inv * A.map (algebraMap ℝ ℂ) * P.val = Matrix.jordanNormalMatrix rSize eig hsum)
+    {u v f r : ℝ → Fin n → ℝ} {T : ℝ} (hT : 0 ≤ T)
+    (hu_cont : ContinuousOn u (Icc 0 T)) (hv_cont : ContinuousOn v (Icc 0 T))
+    (hr_cont : ContinuousOn r (Icc 0 T)) (h0 : u 0 = v 0)
+    (hv_ode : ∀ t ∈ Ico 0 T, ∃ v', HasDerivWithinAt v v' (Ici t) t ∧ v' + A *ᵥ v t = f t)
+    (hu_ode : ∀ t ∈ Ico 0 T, ∃ u', HasDerivWithinAt u u' (Ici t) t ∧ u' + A *ᵥ u t = f t + r t)
+    {t : ℝ} (ht : t ∈ Icc 0 T) :
+    ‖φ_R (errFun u v t)‖ ≤ systemGeneralNormBound φ P rSize eig hsum r t := by
+  rw [hiso]
+  exact system_norm_bound φ hdom hmono A P rSize eig hsum hJ hT hu_cont hv_cont hr_cont h0
+    hv_ode hu_ode ht
+
+/-- Isometric embedding of real coordinate vectors into complex `PiLp` spaces:
+$\|(x_1, \dots, x_n)_{\mathbb{C}}\|_p = \|(x_1, \dots, x_n)\|_p$ for every $p \in [0, \infty]$. -/
+theorem piLp_norm_ofReal {n : ℕ} (lp : ℝ≥0∞) (x : Fin n → ℝ) :
+    ‖WithLp.toLp lp (fun i ↦ (x i : ℂ))‖ = ‖WithLp.toLp lp x‖ := by
+  by_cases hp0 : lp = 0
+  · subst hp0
+    simp only [Norm.norm, ↓reduceIte]
+    congr 2
+    ext i
+    simp
+  · by_cases hptop : lp = ⊤
+    · subst hptop
+      rw [PiLp.norm_eq_ciSup, PiLp.norm_eq_ciSup]
+      congr 1
+      ext i
+      simp
+    · have hp : 0 < lp.toReal := ENNReal.toReal_pos hp0 hptop
+      rw [PiLp.norm_eq_sum hp, PiLp.norm_eq_sum hp]
+      congr 1
+      refine Finset.sum_congr rfl fun i _ ↦ ?_
+      simp
+
 /-- **General $\ell^p$ system norm bound** (`1 ≤ lp`):
 $\|\boldsymbol{\eta}(t)\|_p \le \|P\|_{p \to p}\,\|P^{-1}\|_{p \to p}\,
-\|\pmb{\mathcal{I}}[\|\mathbf{r}\|_p\,\mathbf{1}](t)\|_p$. -/
+\|\pmb{\mathcal{I}}[\|\mathbf{r}\|_p\,\mathbf{1}](t)\|_p$, specialized from `system_norm_bound`. -/
 theorem system_lp_norm_bound {n p : ℕ} (lp : ℝ≥0∞) [Fact (1 ≤ lp)]
     (A : Matrix (Fin n) (Fin n) ℝ)
     (P : (Matrix (Fin n) (Fin n) ℂ)ˣ) (rSize : Fin p → ℕ) (eig : Fin p → ℂ)
@@ -1031,69 +1247,28 @@ theorem system_lp_norm_bound {n p : ℕ} (lp : ℝ≥0∞) [Fact (1 ≤ lp)]
         (‖(Matrix.toLpLin lp lp P.val).toContinuousLinearMap‖ *
           ‖(Matrix.toLpLin lp lp P.inv).toContinuousLinearMap‖)
         lp rSize eig hsum r t := by
-  let clmP := (Matrix.toLpLin lp lp P.val).toContinuousLinearMap
-  let clmPinv := (Matrix.toLpLin lp lp P.inv).toContinuousLinearMap
-  let etaC : Fin n → ℂ := fun j ↦ (errFun u v t j : ℂ)
-  let zt : Fin n → ℂ := P.inv *ᵥ etaC
-  have heta_eq : WithLp.toLp lp etaC = clmP (WithLp.toLp lp zt) := by
-    apply WithLp.ofLp_injective lp
-    simp [clmP, Matrix.toLpLin_apply, zt, Matrix.mulVec_mulVec]
-  have hz_bound := jordan_coord_norm_le A P rSize eig hsum hJ hT hu_cont hv_cont hr_cont h0
-    hv_ode hu_ode
-  have hrho_cont : ∀ b : Fin n,
-      ContinuousOn (fun s ↦ ‖(P.inv *ᵥ (fun j ↦ (r s j : ℂ))) b‖) (Icc 0 T) := by
-    intro b
-    simp only [Matrix.mulVec, dotProduct]
-    refine ContinuousOn.norm (continuousOn_finset_sum_sys Finset.univ fun j _ ↦ ?_)
-    exact continuousOn_const.mul
-      (Complex.continuous_ofReal.comp_continuousOn
-        ((continuous_apply j).comp_continuousOn hr_cont))
-  have hr_norm_cont : ContinuousOn
-      (fun s ↦ ‖clmPinv‖ * ‖WithLp.toLp lp (fun j ↦ (r s j : ℂ))‖) (Icc 0 T) := by
-    refine continuousOn_const.mul (ContinuousOn.norm ?_)
-    refine (PiLp.continuous_toLp (p := lp) (β := fun _ : Fin n ↦ ℂ)).comp_continuousOn ?_
-    refine continuousOn_pi.mpr fun j ↦ ?_
-    exact Complex.continuous_ofReal.comp_continuousOn
-      ((continuous_apply j).comp_continuousOn hr_cont)
-  have hrho_le : ∀ (b : Fin n), ∀ s ∈ Icc 0 T,
-      ‖(P.inv *ᵥ (fun j ↦ (r s j : ℂ))) b‖ ≤
-        ‖clmPinv‖ * ‖WithLp.toLp lp (fun j ↦ (r s j : ℂ))‖ := by
-    intro b s _
-    have hcoord : ‖(P.inv *ᵥ (fun j ↦ (r s j : ℂ))) b‖ ≤
-        ‖WithLp.toLp lp (P.inv *ᵥ (fun j ↦ (r s j : ℂ)))‖ :=
-      PiLp.norm_apply_le (WithLp.toLp lp (P.inv *ᵥ (fun j ↦ (r s j : ℂ)))) b
-    have hclm : WithLp.toLp lp (P.inv *ᵥ (fun j ↦ (r s j : ℂ))) =
-        clmPinv (WithLp.toLp lp (fun j ↦ (r s j : ℂ))) := by
-      apply WithLp.ofLp_injective lp
-      simp [clmPinv, Matrix.toLpLin_apply]
-    rw [hclm] at hcoord
-    exact hcoord.trans (clmPinv.le_opNorm _)
-  let baseVec : Fin n → ℝ := fun a ↦
-    jordanSystemIntOp rSize eig hsum
-      (fun _ s ↦ ‖WithLp.toLp lp (fun j ↦ (r s j : ℂ))‖) a t
-  have hbase_nn : ∀ a : Fin n, 0 ≤ baseVec a := fun a ↦
-    jordanSystemIntOp_nonneg rSize eig hsum ht.1 (fun _ _ _ ↦ norm_nonneg _) a
-  have hzt_coord : ∀ a : Fin n, ‖zt a‖ ≤ ‖‖clmPinv‖ * baseVec a‖ := by
-    intro a
-    have h1 := (hz_bound a ht).trans
-      (jordanSystemIntOp_mono_of_continuousOn rSize eig hsum hT
-        hrho_cont (fun _ ↦ hr_norm_cont) hrho_le a ht)
-    rw [jordanSystemIntOp_const_mul] at h1
-    rw [Real.norm_of_nonneg (mul_nonneg (norm_nonneg _) (hbase_nn a))]
-    exact h1
-  have hzt_norm : ‖WithLp.toLp lp zt‖ ≤ ‖clmPinv‖ * ‖WithLp.toLp lp baseVec‖ := by
-    have h1 := piLp_norm_toLp_le_of_forall_norm_le lp hzt_coord
-    have hsmul : WithLp.toLp lp (fun a ↦ ‖clmPinv‖ * baseVec a) =
-        ‖clmPinv‖ • WithLp.toLp lp baseVec := rfl
-    rw [hsmul, norm_smul, Real.norm_of_nonneg (norm_nonneg _)] at h1
-    exact h1
-  calc
-    ‖WithLp.toLp lp etaC‖ = ‖clmP (WithLp.toLp lp zt)‖ := congrArg norm heta_eq
-    _ ≤ ‖clmP‖ * ‖WithLp.toLp lp zt‖ := clmP.le_opNorm _
-    _ ≤ ‖clmP‖ * (‖clmPinv‖ * ‖WithLp.toLp lp baseVec‖) :=
-      mul_le_mul_of_nonneg_left hzt_norm (norm_nonneg _)
-    _ = systemNormBound (‖clmP‖ * ‖clmPinv‖) lp rSize eig hsum r t := by
-      rw [systemNormBound_apply, mul_assoc]
+  let φ : (Fin n → ℂ) ≃ₗ[ℂ] PiLp lp (fun _ : Fin n ↦ ℂ) :=
+    (WithLp.linearEquiv lp ℂ (Fin n → ℂ)).symm
+  have hgen := system_norm_bound φ
+    (fun x i ↦ PiLp.norm_apply_le x i)
+    (fun x y hxy ↦ piLp_norm_toLp_le_of_forall_norm_le lp hxy)
+    A P rSize eig hsum hJ hT hu_cont hv_cont hr_cont h0 hv_ode hu_ode ht
+  have hop : ∀ M : Matrix (Fin n) (Fin n) ℂ,
+      inducedMatrixOpNorm φ M = ‖(Matrix.toLpLin lp lp M).toContinuousLinearMap‖ := fun M ↦ by
+    rw [inducedMatrixOpNorm_def]
+    congr 1
+  have hbound : systemGeneralNormBound φ P rSize eig hsum r t =
+      systemNormBound
+        (‖(Matrix.toLpLin lp lp P.val).toContinuousLinearMap‖ *
+          ‖(Matrix.toLpLin lp lp P.inv).toContinuousLinearMap‖)
+        lp rSize eig hsum r t := by
+    rw [systemGeneralNormBound_apply, systemNormBound_apply, hop P.val, hop P.inv]
+    congr 1
+    change ‖WithLp.toLp lp (fun a ↦ ((jordanSystemIntOp rSize eig hsum
+      (fun _ s ↦ ‖WithLp.toLp lp (fun j ↦ (r s j : ℂ))‖) a t : ℝ) : ℂ))‖ = _
+    exact piLp_norm_ofReal lp _
+  rw [hbound] at hgen
+  exact hgen
 
 /-- **Euclidean ($\ell^2$) system norm bound** (`eq:system-norm-bound`, Algorithm 3):
 $\|\boldsymbol{\eta}(t)\|_2 \le
@@ -1153,32 +1328,11 @@ theorem exists_jordan_system_bounds {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
   · exact system_l2_norm_bound A Q⁻¹ rSize eig hsum hQ hT hu_cont hv_cont hr_cont h0
       hv_ode hu_ode ht
 
-/-- Isometric embedding of real coordinate vectors into complex `PiLp` spaces:
-$\|(x_1, \dots, x_n)_{\mathbb{C}}\|_p = \|(x_1, \dots, x_n)\|_p$ for every $p \in [0, \infty]$. -/
-theorem piLp_norm_ofReal {n : ℕ} (lp : ℝ≥0∞) (x : Fin n → ℝ) :
-    ‖WithLp.toLp lp (fun i ↦ (x i : ℂ))‖ = ‖WithLp.toLp lp x‖ := by
-  by_cases hp0 : lp = 0
-  · subst hp0
-    simp only [Norm.norm, ↓reduceIte]
-    congr 2
-    ext i
-    simp
-  · by_cases hptop : lp = ⊤
-    · subst hptop
-      rw [PiLp.norm_eq_ciSup, PiLp.norm_eq_ciSup]
-      congr 1
-      ext i
-      simp
-    · have hp : 0 < lp.toReal := ENNReal.toReal_pos hp0 hptop
-      rw [PiLp.norm_eq_sum hp, PiLp.norm_eq_sum hp]
-      congr 1
-      refine Finset.sum_congr rfl fun i _ ↦ ?_
-      simp
-
 /-- **General real-vector $\ell^p$ system norm bound** (`1 ≤ lp`, `eq:system-norm-bound`):
 for real vector states $\mathbf{u}(t), \mathbf{v}(t), \mathbf{r}(t) \in \mathbb{R}^n$,
 $\|\boldsymbol{\eta}(t)\|_p \le \|P\|_{p \to p}\,\|P^{-1}\|_{p \to p}\,
-\|\pmb{\mathcal{I}}[\|\mathbf{r}\|_p\,\mathbf{1}](t)\|_p$. -/
+\|\pmb{\mathcal{I}}[\|\mathbf{r}\|_p\,\mathbf{1}](t)\|_p$, specialized from `system_lp_norm_bound` /
+`system_norm_bound`. -/
 theorem system_lp_norm_bound_real {n p : ℕ} (lp : ℝ≥0∞) [Fact (1 ≤ lp)]
     (A : Matrix (Fin n) (Fin n) ℝ)
     (P : (Matrix (Fin n) (Fin n) ℂ)ˣ) (rSize : Fin p → ℕ) (eig : Fin p → ℂ)

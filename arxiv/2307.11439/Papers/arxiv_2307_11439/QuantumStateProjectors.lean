@@ -32,7 +32,7 @@ $\mathbb{C}[\mathfrak{S}_k]$, and the gluing signature law $\mathrm{sg}(\eta_1 \
 
 ## Source correspondence
 
-Supports Lemma `\label{InternalLemma}` and Corollary `\label{MainAppl}` of `arXiv:2307.11439v1`.
+Supports Lemma 2.24 and Corollary 1.5 of `arXiv:2307.11439v1`.
 
 ## Formalization Notes
 
@@ -79,7 +79,7 @@ theorem altTensorMat_def (N k : ℕ) (c : ℝ) (T : (Fin (2 * k) → Fin N) → 
         ∑ σ : Equiv.Perm (Fin (2 * k)), ((Equiv.Perm.sign σ : ℤ) : ℂ) • flattening T σ := by
   rw [altTensorMat]
 
-/-- Literal symmetric Hermitian matrix $S_{3,N}$ as written in Corollary `\label{MainAppl}`
+/-- Literal symmetric Hermitian matrix $S_{3,N}$ as written in Corollary 1.5
 (`tensor-hyper.tex:186` and `599`), with prefactor $(2\sqrt{(2k)!\, k!\,(c + \Re c')})^{-1}$. -/
 noncomputable def hermSymTensorMatLiteral (N k : ℕ) (c : ℝ) (c' : ℂ)
     (T : (Fin (2 * k) → Fin N) → ℂ) : Matrix (Fin k → Fin N) (Fin k → Fin N) ℂ :=

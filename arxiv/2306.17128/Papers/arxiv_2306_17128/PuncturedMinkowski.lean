@@ -534,7 +534,7 @@ private theorem mem_pastCauchyDev_open_prod_of_trap {n : ℕ}
 slice `t = t₀ < 1` is future causally complete, yet not future Cauchy (since `(e₀, 2) ∈ H⁺(S)`). -/
 theorem puncturedMinkowski_slice_isFutureCausallyComplete_not_isFutureCauchy
     {n : ℕ} (hn : 1 ≤ n) {t₀ : ℝ} (ht₀ : t₀ < 1) :
-    let E := EuclideanSpace ℝ (Fin n)
+    (let E := EuclideanSpace ℝ (Fin n)
     let g_E : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : E ↦ TangentSpace 𝓘(ℝ, E) x) :=
       (riemannianMetricVectorSpace E).ofLE le_top
     let τ_M := lorentzProdTimeOrientation g_E
@@ -542,7 +542,7 @@ theorem puncturedMinkowski_slice_isFutureCausallyComplete_not_isFutureCauchy
       ⟨({((0 : E), (1 : ℝ))} : Set (E × ℝ))ᶜ, isClosed_singleton.isOpen_compl⟩
     let S : Set U := {p : U | (p : E × ℝ).2 = t₀}
     IsFutureCausallyComplete (restrictOpenTimeOrientation τ_M U) S ∧
-      ¬ IsFutureCauchy (restrictOpenTimeOrientation τ_M U) S := by
+      ¬ IsFutureCauchy (restrictOpenTimeOrientation τ_M U) S) := by
   intro E g_E τ_M U S
   let _ : PreconnectedSpace U := preconnectedSpace_compl_singleton_euclidean hn ((0 : E), (1 : ℝ))
   let τ_U := restrictOpenTimeOrientation τ_M U
@@ -697,7 +697,7 @@ private theorem hyperboloid_timeFn_euclidean_isTimeFunction {n : ℕ} {a : ℝ} 
 future Cauchy (since `(e₀, 2) ∈ H⁺(S)`) nor past Cauchy (since `(0, 0) ∈ H⁻(S)`). -/
 theorem puncturedMinkowski_hyperboloid_isFutureCausallyComplete_neither
     {n : ℕ} (hn : 1 ≤ n) {a : ℝ} (ha : a ∈ Ioo (0 : ℝ) 1) :
-    let E := EuclideanSpace ℝ (Fin n)
+    (let E := EuclideanSpace ℝ (Fin n)
     let g_E : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : E ↦ TangentSpace 𝓘(ℝ, E) x) :=
       (riemannianMetricVectorSpace E).ofLE le_top
     let τ_M := lorentzProdTimeOrientation g_E
@@ -707,7 +707,7 @@ theorem puncturedMinkowski_hyperboloid_isFutureCausallyComplete_neither
       {p : U | (p : E × ℝ).2 = Real.sqrt (a ^ 2 + ∑ i : Fin n, (p : E × ℝ).1 i ^ 2)}
     IsFutureCausallyComplete (restrictOpenTimeOrientation τ_M U) S ∧
       ¬ IsFutureCauchy (restrictOpenTimeOrientation τ_M U) S ∧
-      ¬ IsPastCauchy (restrictOpenTimeOrientation τ_M U) S := by
+      ¬ IsPastCauchy (restrictOpenTimeOrientation τ_M U) S) := by
   intro E g_E τ_M U S
   let _ : PreconnectedSpace U := preconnectedSpace_compl_singleton_euclidean hn ((0 : E), (1 : ℝ))
   let τ_U := restrictOpenTimeOrientation τ_M U

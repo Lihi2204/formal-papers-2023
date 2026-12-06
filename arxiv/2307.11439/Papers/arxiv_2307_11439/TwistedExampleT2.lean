@@ -14,7 +14,7 @@ public import Papers.arxiv_2307_11439.HypergraphExamples
 # Twisted Section 5.3 Example $T_2$ and Source Erratum Disproof
 
 Exact finite-$N$ formula, $N \to \infty$ convergence, and twisted covariance comparison for the
-6-edge twisted test hypergraph $T_2$ (`\label{Sec:ExampleTwist}`, Figure `\ref{fig_1_Test_Graph}`),
+6-edge twisted test hypergraph $T_2$ (Section 5.3.2, Figure 1),
 together with an unconditional disproof of the inconsistent twist-inverse and extraneous-$\tau$
 dependence formulas written in `arXiv:2307.11439v1`.
 
@@ -31,12 +31,12 @@ dependence formulas written in `arXiv:2307.11439v1`.
 
 ## Source correspondence
 
-Formalizes the second half of Section 5.3 (`\label{Sec:ExampleTwist}`, Figure
-`\ref{fig_1_Test_Graph}`) of `arXiv:2307.11439v1`.
+Formalizes the second half of Section 5.3 (Section 5.3.2,
+Figure 1) of `arXiv:2307.11439v1`.
 
 ## Formalization Notes
 
-In `arXiv:2307.11439v1`, Section `\label{Sec:ExampleTwist}` (`tensor-hyper.tex:1037-1055`) mixes
+In `arXiv:2307.11439v1`, Section 5.3.2 (`tensor-hyper.tex:1037-1055`) mixes
 $\eta_i$ and $\mu_i$, inserts an extraneous factor $\tau^{\varepsilon_6}$ in the $\{1, 6\}$
 dependence relation at line 1039 (and line 1049), and writes inconsistent permutation inverses
 $(\mu_1 \sqcup \mathrm{id})$, $(\mu_2 \sqcup \mu_1^{-1})$, $(\mathrm{id} \sqcup \mu_2^{-1})$
@@ -430,7 +430,7 @@ private lemma exampleT2_card_one_of_not_match {k : ℕ} (hk : 1 ≤ k) (η₁ η
             (fun h ↦ hn05 ((entryTuple_exampleT2_pair05_iff k η₁ η₂ σ ε).1 h.symm)) (by decide)
       rw [he0, Finset.card_singleton]
 
-/-- Exact finite-$N$ formula for $\tau_N^0[T_2]$ (`\label{Sec:ExampleTwist}`,
+/-- Exact finite-$N$ formula for $\tau_N^0[T_2]$ (Section 5.3.2,
 repaired from `tensor-hyper.tex:1049-1050`). -/
 theorem tauZero_exampleT2_eq {Ω : ℕ → Type*} [∀ N, MeasurableSpace (Ω N)]
     {μ : ∀ N, Measure (Ω N)} {k : ℕ} (hk : 1 ≤ k)

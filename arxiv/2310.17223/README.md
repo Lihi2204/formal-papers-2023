@@ -6,7 +6,7 @@ All formalized theorems, amended statements, joint non-vacuity witnesses, and co
 
 ## Formalization Notes
 
-All counterexamples and repairs referenced below are formally verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in [`StatementDiscrepancies.lean`](Papers/arxiv_2310_17223/StatementDiscrepancies.lean) and the repaired proof modules. Citations refer to compiled `paper.tex` (`arXiv:2310.17223v1`).
+All counterexamples and repairs referenced below are formally verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in [`StatementDiscrepancies.lean`](Papers/arxiv_2310_17223/StatementDiscrepancies.lean), [`CrossMomentDiscrepancy.lean`](Papers/arxiv_2310_17223/CrossMomentDiscrepancy.lean), and the repaired proof modules. Citations refer to compiled `paper.tex` (`arXiv:2310.17223v1`).
 
 ### 1. Exploration-Schedule Characterization (`sampling`, `paper.tex:504-509`)
 
@@ -15,7 +15,7 @@ All counterexamples and repairs referenced below are formally verified under sta
   for a positive integer $q < w$.
 - **Note**: Equation `(sampling)` (and even an upper bound of at most $q$ elements per length-$w$ window) allows sparse or empty schedules such as $\mathcal{N} = \emptyset$, whereas the proof of Lemma 3 (`lem:cons`, `paper.tex:724-725`) requires every window $[n-w, n-1]$ to contain at least $q$ exploration times.
 - **Counterexample**: On the 2-action, 2-hypothesis Bernoulli model `Papers.arxiv_2310_17223.unidentifiableOptModel` (satisfying all standing assumptions via `Papers.arxiv_2310_17223.unidentifiableOptModel_assumptions`), `Papers.arxiv_2310_17223.counterexample_sampling_upper_only` shows that $\mathcal{N} = \emptyset$ satisfies `SamplingUpperOnly 13 12 ∅` ($12 < 13$) while at $n = 27 = 2w + 1$ the conditional MLE error probability on the initial-action cylinder $E_0 = \{\forall j \in [1, 13],\, A^*_j = 0\}$ strictly exceeds $(|\Theta| - 1)\rho^{12}$.
-- **Formalization**: Define `Papers.arxiv_2310_17223.WindowExploreSet` so every window $[k, k+w)$ ($k \ge w+1$) intersects $\mathcal{N}$ in exactly $q$ points, instantiated by `Papers.arxiv_2310_17223.periodicExploreSet` (`periodicExploreSet_isWindowExploreSet`, `periodicExploreSet_ncard_Icc_le`), and accommodate the additive slack $q$ for arbitrarily shifted prefix windows in `Papers.arxiv_2310_17223.th_appen_ii_slack` and `Papers.arxiv_2310_17223.th_appen_iii_slack`.
+- **Formalization**: Define `Papers.arxiv_2310_17223.WindowExploreSet` using the exact upper bound `(sampling)` (`paper.tex:507`) paired only with the minimal window lower bound `q ≤ (Set.Ico k (k + w) ∩ 𝒩).ncard` (`k ≥ w + 1`) required for `lem:cons` (without forcing every window to have exact cardinality `q`), instantiated by `Papers.arxiv_2310_17223.periodicExploreSet` (`periodicExploreSet_isWindowExploreSet`, `periodicExploreSet_ncard_Icc_le`), and accommodate the additive slack $q$ for arbitrarily shifted prefix windows in `Papers.arxiv_2310_17223.WindowExploreSet.ncard_Icc_le`, `Papers.arxiv_2310_17223.th_appen_ii_slack`, and `Papers.arxiv_2310_17223.th_appen_iii_slack`.
 
 ### 2. Index Range in Lemma 3 (`lem:cons`, `paper.tex:664-670`) and Lemma 4 (`lemma:LB on Exp`, `paper.tex:755-771`)
 
@@ -35,6 +35,13 @@ All counterexamples and repairs referenced below are formally verified under sta
   $$\sup_{a_1} \mathrm{E}_{1,A}^0[T_{2,A} \mid A_1 = a_1] \le 10 < 20 \le \mathcal{J}_0(A, T_{2,A}).$$
 - **Formalization**: The uniform-in-$\nu$ and uniform-in-$\mathcal{F}_{\nu-1}$ Lorden delay upper bound (`Papers.arxiv_2310_17223.wcc_lorden_delay_upper_nonasymp`, `Papers.arxiv_2310_17223.wcc_lorden_delay_upper`) is proved directly without invoking `lem:worst-case-bd`, by applying Proposition `th:appen` (`th_appen_ii_slack`) on the shifted filtration $\mathcal{G}_k = \mathcal{F}_{m_0 + k}$ in `Papers.arxiv_2310_17223.exists_const_setLIntegral_wccStoppingTime_sub_le`.
 
+### 4. Diagonal Second Moment (`ass:a1`, `paper.tex:276-282`) vs. Cross-Parameter `AssumpA1Cross`
+
+- **Compiled statement**: Assumption A1 (`ass:a1`, `paper.tex:276-282`) assumes finite uniform second moments only along the diagonal $\theta = u$, i.e., $\mathrm{E}_{\theta,a}[(\log(f_a^\theta / f_a^{\theta_0}))^2] < V$, whereas Lemma 4 (`lemma:LB on Exp`), Proposition `th:appen` (`paper.tex:1007`), and Theorem 2 (`th:aub`) require integrable cross-means $B_a(\theta, u)$ and bounded conditional second moments for adaptive increments $\Lambda_{n,A^*}^{\hat{\theta}_n}$ where the windowed MLE $\hat{\theta}_n$ may differ from $\theta$.
+- **Note**: On countable or continuous observation spaces, diagonal `AssumpA1` together with `SupportEquiv`, `AssumpA2`, and `AssumpA3` does not ensure that cross-parameter ratios $\log(f_a^u / f_a^{\theta_0})$ ($u \neq \theta$) belong to $L^1(f_a^\theta\, d\lambda)$ or $L^2(f_a^\theta\, d\lambda)$. (Strict positivity `0 < maxBhatCoeff M` depends only on `SupportEquiv`, proved directly via `Papers.arxiv_2310_17223.maxBhatCoeff_pos`.)
+- **Counterexample**: On the 2-action, 2-hypothesis countable model `Papers.arxiv_2310_17223.crossMomentCounterexModel` (`crossMomentCounterexModel_assumptions`), `Papers.arxiv_2310_17223.counterexample_assumpA1_without_cross` proves `SupportEquiv`, diagonal `AssumpA1`, `AssumpA2`, and `AssumpA3` all hold, yet `AssumpA1Cross` fails, $\log(f_0^1 / f_0^{\theta_0}) \notin L^1(f_0^0\, d\lambda)$, and for $w = 2$, $q = 1$, $\mathcal{N} = \text{periodicExploreSet } 2\, 1$, $n = 5$ ($1 + 2w \le 5$, $5 \notin \mathcal{N}$), the adaptive LLR increment $\omega \mapsto \Lambda_{5, A^*}^{\hat{\theta}_5}(\omega)$ is neither $P_{1, A^*}^0$-integrable nor in $L^2(P_{1, A^*}^0)$.
+- **Formalization**: `Papers.arxiv_2310_17223.AssumpA1Cross` makes this tacit cross-parameter uniform $L^2$ regularity explicit where needed (`lem_lb_exp_repaired_mem`, `lem_lb_exp_repaired_notMem`, `th_aub_nonasymp`, `th_aub`, `wcc_lorden_delay_upper_nonasymp`, `wcc_lorden_delay_upper`, `wcc_asymptotic_optimality`), while `th_LB_proc`, `th_LB`, `lem1`, `lem_cons_repaired`, and `maxBhatCoeff_pos` do not require it.
+
 ## Source & Attribution
 
 - **Title**: *Quickest Change Detection with Controlled Sensing*
@@ -50,16 +57,15 @@ All counterexamples and repairs referenced below are formally verified under sta
 - **Formalized scope**: All mathematical definitions, assumptions, lemmas, propositions, theorems, and corollaries in Sections 2–4 and the Appendix of `paper.tex` (`arXiv:2310.17223v1`) are formalized. Section 1 (`Introduction`) is motivational prose, Section 5 (`Simulations`, Figure 1) presents numerical Monte Carlo plots, and Section 6 (`Conclusions`) outlines open directions; none of those prose/simulation sections contain formal mathematical claims.
 - **Explicit regularity hypotheses**: The formalization surfaces three regularity conditions used implicitly in `paper.tex`:
   1. `DensityModel.SupportEquiv`: common positive support across $f_a^{\theta_0}$ and $f_a^\theta$ ($\theta \in \Theta, a \in \mathbb{A}$) so log-likelihood ratios do not evaluate $\log 0$.
-  2. `AssumpA1Cross`: a uniform bound $\int (\log (f_a^u / f_a^{\theta_0}))^2 f_a^\theta\, d\lambda < V$ across pairs $(\theta, u)$, strengthening diagonal Assumption A1 (`AssumpA1`) so adaptive increments $\Lambda_{n, A^*}^{\hat{\theta}_n}$ satisfy the conditional $L^2$ bound required by Lemma 4 and Proposition `th:appen`.
+  2. `AssumpA1Cross`: a uniform bound $\int (\log (f_a^u / f_a^{\theta_0}))^2 f_a^\theta\, d\lambda < V$ across pairs $(\theta, u)$, extending diagonal Assumption A1 (`AssumpA1`) so adaptive increments $\Lambda_{n, A^*}^{\hat{\theta}_n}$ satisfy the conditional $L^1$ and $L^2$ bounds required by Lemma 4 and Proposition `th:appen` (proved necessary on infinite observation spaces in `CrossMomentDiscrepancy.lean`).
   3. `[Nontrivial Θ]`: at least two post-change parameter hypotheses ($|\Theta| \ge 2$), tacitly assumed by $|\Theta| - 1$ and $\max_{\theta' \ne \theta}$.
-- **Statement discrepancies and repairs**: Three literal statement discrepancies in `paper.tex` (`sampling`, the index condition $n > w$ in `lem:cons` / `lemma:LB on Exp`, and `lem:worst-case-bd` for arbitrary time-varying policies) are refuted by formal counterexamples in `StatementDiscrepancies.lean` and detailed in [Formalization Notes](#formalization-notes). The sharp amended versions (`WindowExploreSet`, index range $\nu + 2w \le n$, and direct shifted-filtration bounds bypassing `lem:worst-case-bd`) are proved in full and yield the headline asymptotic optimality corollary `wcc_asymptotic_optimality`.
+- **Statement discrepancies and repairs**: Four literal statement/assumption discrepancies in `paper.tex` (`sampling`, the index condition $n > w$ in `lem:cons` / `lemma:LB on Exp`, `lem:worst-case-bd` for arbitrary time-varying policies, and diagonal `ass:a1` without cross-parameter $L^2$ regularity) are refuted by formal counterexamples in `StatementDiscrepancies.lean` and `CrossMomentDiscrepancy.lean` and detailed in [Formalization Notes](#formalization-notes). The sharp amended versions (`WindowExploreSet` using the exact `(sampling)` upper bound plus minimal window lower bound, index range $\nu + 2w \le n$, and direct shifted-filtration bounds bypassing `lem:worst-case-bd`) are proved in full and yield the headline asymptotic optimality corollary `wcc_asymptotic_optimality`.
 
 ## Module Map
 
 | Module | Contents | Source section |
 |:--- |:--- |:--- |
 | `PaperLib.Statistics.Sequential.LaiLowerBound` | Conditional Lebesgue expectations (`condLExp`), conditional Doob maximal inequalities, `lordenDelay`, `lai_lorden_delay_lower_bound` | Shared sequential change-point foundations |
-| `Papers.arxiv_2310_17223` | Root module importing all paper modules | All |
 | `Papers.arxiv_2310_17223.AppendixIdentity` | `delayedPartialSum`, `delayedHittingTime`, deterministic Lorden overshoot integral inequality | Appendix (setup) |
 | `Papers.arxiv_2310_17223.ControlledSensingBasis` | `PathSpace`, `obs`, `randVar`, `obsFiltration`, `windowSigma`, `ControlPolicy` | Section 2 (`sec:prob_form`) |
 | `Papers.arxiv_2310_17223.ControlledSensingModel` | `DensityModel`, `Pinf`, `Ppost`, transition laws, filtration agreement, Radon–Nikodym likelihood ratio | Sections 2–3 |
@@ -71,7 +77,8 @@ All counterexamples and repairs referenced below are formally verified under sta
 | `Papers.arxiv_2310_17223.WindowedConsistency` | Repaired conditional MLE error bounds `lem_cons_repaired_preRand`, `lem_cons_repaired` ($\nu + 2w \le n$) | Section 4 (`lem:cons`) |
 | `Papers.arxiv_2310_17223.WindowedDriftBounds` | Conditional moment bounds and repaired drift bounds `lem_lb_exp_repaired_mem`, `lem_lb_exp_repaired_notMem`, `lem_lb_exp_pos_of_large_q` | Section 4 (`lemma:LB on Exp`) |
 | `Papers.arxiv_2310_17223.WindowedChernoffCuSum` | `initActionEvent`, `th_aub_nonasymp`, `th_aub`, `wcc_lorden_delay_upper`, `wcc_asymptotic_optimality`, `exists_joint_wcc_asymptotic_witness` | Section 4 (`th:aub`, `Corollary`) |
-| `Papers.arxiv_2310_17223.StatementDiscrepancies` | Concrete counterexamples to literal `sampling`, `lem:cons`/`lemma:LB on Exp` at $n = w + 1$, and `lem:worst-case-bd` | `## Formalization Notes` |
+| `Papers.arxiv_2310_17223.StatementDiscrepancies` | Concrete counterexamples to literal `sampling`, `lem:cons`/`lemma:LB on Exp` at $n = w + 1$, and `lem:worst-case-bd` | `## Formalization Notes` §§1–3 |
+| `Papers.arxiv_2310_17223.CrossMomentDiscrepancy` | Countable counterexample `crossMomentCounterexModel` showing diagonal `AssumpA1` fails `AssumpA1Cross` and adaptive $L^1$/$L^2$ bounds | `## Formalization Notes` §4 |
 
 ## Key Formalized Results
 

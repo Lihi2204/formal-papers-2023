@@ -32,6 +32,9 @@ Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 ## Formalization Notes
 - Uses `cbfvGSourceRepaired` (`v_∥ / v_E`) rather than printed Eq. (3) (`v_∥ / v_⊥`).
+- `cbfvEffectiveForce_gyroAverage_eq` explicitly requires `0 < u`, `vE ≠ 0`, and `u ≠ ‖vE‖`
+  (excluding the sonic singularity `v_⊥(π) = 0`), and `initialGyroDir_eq_unitDir_sub` requires
+  `0 < Ωc`.
 -/
 
 public section
@@ -457,7 +460,7 @@ theorem initialGyroDir_eq_unitDir_sub {x₀ x₁ u₀ u₁ b : E3} {Ωc : ℝ} (
   congr 1; field_simp [hΩ.ne', norm_ne_zero_iff.mpr hne]
 
 /-- Exact algebraic expansion of `halfGyrocenter + halfGyroradius • initialGyroDir` relative
-to `halfStepVec x₀ x₁` (`Eq. (25)` / `\label{eq:gcformula}`). -/
+to `halfStepVec x₀ x₁` (Eq. (25)). -/
 theorem halfGyrocenter_add_halfGyroradius_initialGyroDir (x₀ x₁ u₀ u₁ b : E3) (Ωc : ℝ) :
     halfGyrocenter x₀ x₁ u₀ u₁ b Ωc +
         halfGyroradius u₀ u₁ Ωc • initialGyroDir (halfStepVec u₀ u₁) b =

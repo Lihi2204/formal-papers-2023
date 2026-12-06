@@ -45,14 +45,14 @@ unfolding API for the formalization of *A Distributionally Robust Random Utility
 
 Compiled source `Robust_RUM_March_2023_copy.tex`
 (`arXiv:2303.05888v1`):
-* Sec. 2 (`\label{sec:RUM_CV}`): `\label{RUM_conditions}` (`IsRumNominal`),
-  `\label{SSF}` (`rumSurplus`), choice probabilities (`choiceProb`, `choiceProbVec`).
-* Sec. 3.1: Class `\Phi` (`IsPhiDivGen`), Def. 1 (`\label{Phi_Definition}`, `phiDivergence`),
-  `\label{Assumption_phi}`, conjugate (`\label{Phi_convex_conjugate}`, `phiConj`).
-* Sec. 3.2: `\label{Uncertainty_Set}` (`uncertaintySet`), `\label{Robust_SCM}` (`droSurplus`),
-  `\label{RSCM_Duality}` (`dualObj`, `realDualObj`).
-* Sec. 3.3: Assumption 2 (`\label{phi_diffferentiable_Assumption}`, `IsSmoothDualPhiGen`).
-* Sec. 4.1 (`\label{s4:empirical_content}`): normalized utility space `\mathcal{U}`
+* Sec. 2 (The Random Utility Model): Assumption 1 (`IsRumNominal`),
+  Eq. (2) (`rumSurplus`), choice probabilities (`choiceProb`, `choiceProbVec`).
+* Sec. 3.1: Class `Φ` (`IsPhiDivGen`), Def. 1, Eq. (7) (`phiDivergence`),
+  Eq. (8) (generator axioms), Eq. (11) (conjugate `phiConj`).
+* Sec. 3.2: Eq. (12) (`uncertaintySet`), Eq. (13) (`droSurplus`),
+  Eq. (14) (`dualObj`, `realDualObj`).
+* Sec. 3.3: Assumption 2 (`IsSmoothDualPhiGen`).
+* Sec. 4.1 (Empirical content of the DRO-RUM): normalized utility space `\mathcal{U}`
   (`utilSubspace`, `embedU`), probability simplex (`fullSimplex`, `reducedSimplex`).
 
 ## Formalization notes
@@ -412,7 +412,7 @@ theorem integrable_surplusKernel_of_coords {J : ℕ}
       (fun k _ ↦ add_nonneg (abs_nonneg _) (abs_nonneg _)) (Finset.mem_univ j)
   linarith [le_abs_self (u j), le_abs_self (ε j)]
 
-/-- **Assumption 1** (`\label{RUM_conditions}`): the nominal shock law `F` on `ℝ^{J+1}` is a
+/-- **Assumption 1** (Sec. 2): the nominal shock law `F` on `ℝ^{J+1}` is a
 probability measure absolutely continuous with respect to Lebesgue measure `volume`, having finite
 coordinate expectations and full support `Set.univ`. -/
 structure IsRumNominal {J : ℕ} (F : Measure (EuclideanSpace ℝ (Fin (J + 1)))) : Prop where
@@ -603,7 +603,7 @@ theorem id_le_perspConj {φ : ℝ → EReal} (h1 : φ 1 = 0) (lam y : ℝ) :
   have h := le_perspConj φ (t := 1) (by simp [h1]) lam y
   simpa [h1] using h
 
-/-- Uncertainty set `M_φ(F) = { G prob : G ≪ F, D_φ(G ‖ F) ≤ ρ }` (`\label{Uncertainty_Set}`). -/
+/-- Uncertainty set `M_φ(F) = { G prob : G ≪ F, D_φ(G ‖ F) ≤ ρ }` (Sec. 3.2, Eq. (12)). -/
 def uncertaintySet {J : ℕ} (φ : ℝ → EReal) (F : Measure (EuclideanSpace ℝ (Fin (J + 1))))
     (ρ : ℝ) : Set (Measure (EuclideanSpace ℝ (Fin (J + 1)))) :=
   { G | IsProbabilityMeasure G ∧ G ≪ F ∧ phiDivergence φ G F ≤ ENNReal.ofReal ρ }
@@ -615,7 +615,7 @@ theorem mem_uncertaintySet_iff {J : ℕ} {φ : ℝ → EReal}
     G ∈ uncertaintySet φ F ρ ↔
       IsProbabilityMeasure G ∧ G ≪ F ∧ phiDivergence φ G F ≤ ENNReal.ofReal ρ := Iff.rfl
 
-/-- The distributionally robust social surplus `W^{DRO}(u)` (`\label{Robust_SCM}`) as an
+/-- The distributionally robust social surplus `W^{DRO}(u)` (Sec. 3.2, Eq. (13)) as an
 extended-real supremum over feasible finite-mean distributions in `uncertaintySet φ F ρ`. -/
 def droSurplus {J : ℕ} (φ : ℝ → EReal) (F : Measure (EuclideanSpace ℝ (Fin (J + 1))))
     (ρ : ℝ) (u : EuclideanSpace ℝ (Fin (J + 1))) : EReal :=
@@ -628,7 +628,7 @@ theorem droSurplus_def {J : ℕ} (φ : ℝ → EReal) (F : Measure (EuclideanSpa
       ⨆ G ∈ { G ∈ uncertaintySet φ F ρ | Integrable (surplusKernel 0) G },
         ((∫ ε, surplusKernel u ε ∂G : ℝ) : EReal) := by rfl
 
-/-- **Assumption 2** (`\label{phi_diffferentiable_Assumption}`): `φ*` is represented by a globally
+/-- **Assumption 2** (Sec. 3.3): `φ*` is represented by a globally
 finite, differentiable, strictly convex function `φStar : ℝ → ℝ` with nonnegative derivative. -/
 structure IsSmoothDualPhiGen (φ : ℝ → EReal) (φStar : ℝ → ℝ) : Prop where
   conj_eq : ∀ s : ℝ, phiConj φ s = (φStar s : EReal)
@@ -666,6 +666,11 @@ theorem realDualObj_def {J : ℕ} (φStar : ℝ → ℝ) (F : Measure (Euclidean
       lam * ρ + mu + lam * ∫ ε, φStar ((surplusKernel u ε - mu) / lam) ∂F := by rfl
 
 end PhiDivergenceAndDRO
+
+attribute [nolint defsWithUnderscore] onesVec utilSubspace embedU projU fullSimplex
+  reducedSimplex reducedToFull surplusKernel rumSurplus choiceEvent strictChoiceEvent
+  choiceProb choiceProbVec erealToENNReal phiDivergence phiConj perspConj
+  uncertaintySet droSurplus dualObj realDualObj
 
 end Papers.arxiv_2303_05888
 

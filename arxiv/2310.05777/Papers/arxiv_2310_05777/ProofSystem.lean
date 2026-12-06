@@ -36,7 +36,7 @@ developed in `Papers.arxiv_2310_05777.Theories`.
 ## Source correspondence
 
 - `Unknown_Truths_and_Unknowable_Truths.tex`
-  (`\label{sec.soundness}`, lines 618–683):
+  (Section 4, *Axiomatization and Soundness*, lines 618–683):
   - Definition 18 (lines 622–637): `AdmissibleForm`, `AdmissibleForm.apply`.
   - Definition 19 (lines 642–670): `Formula.IsTautology`, `Formula.Proves`.
   - Proposition 20 (lines 672–682): `AdmissibleForm.satisfies_apply_unknowable_of_forall_isEL`,
@@ -47,7 +47,7 @@ developed in `Papers.arxiv_2310_05777.Theories`.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2310_05777
 
@@ -69,15 +69,20 @@ inductive AdmissibleForm (P : Type u) (I : Type v) : Type (max u v)
   | announce (φ : Formula P I) (η : AdmissibleForm P I) : AdmissibleForm P I
   deriving DecidableEq
 
+attribute [nolint defsWithUnderscore]
+  instDecidableEqAdmissibleForm instDecidableEqAdmissibleForm.decEq
+
 namespace AdmissibleForm
 
 variable {S : Type w} {P : Type u} {I : Type v}
 
 /-- Default admissible form `hole`. -/
+@[nolint defsWithUnderscore]
 instance instInhabited : Inhabited (AdmissibleForm P I) := ⟨hole⟩
 
 /-- Replace the placeholder $\sharp$ in an admissible form $\eta(\sharp)$ with a formula $\chi$ to
 obtain the formula $\eta(\chi)$. -/
+@[expose, nolint defsWithUnderscore]
 def apply : AdmissibleForm P I → Formula P I → Formula P I
   | hole, χ => χ
   | imp φ η, χ => φ.imp (η.apply χ)
@@ -197,6 +202,7 @@ variable {S : Type w} {P : Type u} {I : Type v}
 /-- Truth-functional propositional evaluation of a formula $\varphi \in \mathbf{LUT}$ under a truth
 assignment `v : Formula P I → Prop` treating atomic variables and modal subformulas (`know`,
 `announce`, `unknowable`) as propositional atoms. -/
+@[expose, nolint defsWithUnderscore]
 def evalProp (v : Formula P I → Prop) : Formula P I → Prop
   | var p => v (var p)
   | neg φ => ¬ evalProp v φ
@@ -263,6 +269,7 @@ lemma evalProp_top [Inhabited P] (v : Formula P I → Prop) :
 
 /-- A formula $\varphi \in \mathbf{LUT}$ is an instance of a classical propositional tautology
 (axiom schema `PL`) if `evalProp v φ` holds under every propositional truth assignment `v`. -/
+@[expose, nolint defsWithUnderscore]
 def IsTautology (φ : Formula P I) : Prop :=
   ∀ v : Formula P I → Prop, evalProp v φ
 

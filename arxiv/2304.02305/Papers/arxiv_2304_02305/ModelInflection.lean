@@ -56,26 +56,26 @@ Formalizes the parameter characterizations and wavefront existence results for c
   `setStilde`, wavefront existence theorem, and concrete admissible parameter witness.
 - `convConc_intermediate_sign_counterexample`, `concConv_intermediate_sign_counterexample`,
   `H2_strict_counterexample`, `Htilde2_strict_counterexample`: counterexamples to literal
-  intermediate signs in `\eqref{e:infsup2}`/`\eqref{e:infsup3-1}` and strictness in
-  `\eqref{e:estH12}`/`\eqref{e:sign}`.
+  intermediate signs in (4.24)/(4.30) and strictness in
+  (4.25)/(4.31).
 
 ## Source correspondence
 
-Formalizes Section 1 (`\eqref{e:setS}`, `\eqref{e:setStilde}`) and Section 4.2
-(`\label{ssec:change-conv}`) of `BCM5-arxiv-april2023.tex` (`arXiv:2304.02305`):
-- `\label{l:convconc}`, `\eqref{e:inflection}`, `\eqref{e:rilambdag}`:
+Formalizes Section 2 ((2.25), (2.26)) and Section 4.2 of
+`BCM5-arxiv-april2023.tex` (`arXiv:2304.02305`):
+- Lemma 4.4, (4.21), (4.22):
   `modelInflectionPoint`, `modelF_convex_concave_unique_inflection`,
   `modelF_concave_convex_unique_inflection`, `lemma_convconc_part1`,
   `lemma_convconc_part1_strict`, `lemma_convconc_part2`, `lemma_convconc_part2_strict`,
   `modelInflectionPoint_eq_sd`, `modelRi_eq_of_gamma_eq_inflection`.
-- Section 4.2.1 (`\eqref{e:cd}`, `\eqref{e:infsup2}`, `\label{p:signinfsup1}`,
-  `\label{t:convconc-e}`, `\eqref{e:formula}`):
+- Section 4.2.1 ((4.23), (4.24), Proposition 4.1,
+  Theorem 4.4, (4.27)):
   `sInf_diffQuot_eq_zero_of_convexOn`, `sSup_diffQuot_eq_gamma_of_concaveOn`,
   `convConc_sd_gamma_bounds`, `convConc_diffQuot_gap_eq`, `prop_signinfsup1`, `theorem_convconc`,
   `exists_admissible_convconc_wavefronts`, `convConc_intermediate_sign_counterexample`,
   `H2_strict_counterexample`.
-- Section 4.2.2 (`\eqref{e:cd2}`, `\eqref{e:infsup3-1}`, `\label{l:signinfsup3}`,
-  `\eqref{e:formula2.2}`, final concave-convex existence theorem):
+- Section 4.2.2 ((4.29), (4.30), Proposition 4.2,
+  (4.33), Theorem 4.5):
   `sInf_diffQuot_eq_gamma_of_concaveOn`, `sSup_diffQuot_eq_one_of_convexOn`,
   `concConv_sd_gamma_bounds`, `concConv_diffQuot_gap_eq`, `prop_signinfsup3`, `theorem_concconv`,
   `exists_admissible_concconv_wavefronts`, `concConv_intermediate_sign_counterexample`,
@@ -83,19 +83,19 @@ Formalizes Section 1 (`\eqref{e:setS}`, `\eqref{e:setStilde}`) and Section 4.2
 
 ## Formalization notes
 
-- In intermediate lines of `\eqref{e:infsup2}` and `\eqref{e:infsup3-1}`, the printed sign in
+- In intermediate lines of (4.24) and (4.30), the printed sign in
   front of `C_g D_g H_1` and `C_g D_g \tilde{H}_1` is `+` instead of `-`
   (`convConc_intermediate_sign_counterexample`, `concConv_intermediate_sign_counterexample`); the
   final factored identities with `|C_g| D_g` proved in `convConc_diffQuot_gap_eq` and
   `concConv_diffQuot_gap_eq` are exact.
-- In Proposition `\ref{p:signinfsup1}` (`\eqref{e:estH12}`) and Proposition `\ref{l:signinfsup3}`
-  (`\eqref{e:sign}`), the bounds on `H_2` and `\tilde{H}_2` are non-strict (`≥` and `≤`,
+- In Proposition 4.1 ((4.25)) and Proposition 4.2
+  ((4.31)), the bounds on `H_2` and `\tilde{H}_2` are non-strict (`≥` and `≤`,
   disproved strictly in `H2_strict_counterexample` and `Htilde2_strict_counterexample`), though
   positivity of `H_1 + sd H_2` and `\tilde{H}_1 + sd \tilde{H}_2` remains strict because the
   bounds on `H_1` and `\tilde{H}_1` are strict.
-- In Theorem `\ref{t:convconc-e}` and the final concave-convex theorem, the proof uses the
+- In Theorem 4.4 and Theorem 4.5, the proof uses the
   corrected prefactor `√(D_g λ_g)` from `lemma_stimaDx` rather than the misprinted `√(D_g / λ_g)`
-  in Lemma `\ref{l:stimaDx}`; the main theorems remain valid as stated.
+  in Lemma 4.1; the main theorems remain valid as stated.
 -/
 
 public section
@@ -109,6 +109,7 @@ namespace Papers.arxiv_2304_02305
 /-! ## Section 1: Inflection Point and Convexity/Concavity Characterizations -/
 
 /-- Inflection point `u₀ = 2 / 3 + q / (3 p)` of the cubic convective flux `modelF Ci Cg Di Dg`. -/
+@[nolint defsWithUnderscore]
 def modelInflectionPoint (Ci Cg Di Dg : ℝ) : ℝ :=
   2 / 3 + modelQ Cg Dg / (3 * modelP Ci Cg Di Dg)
 
@@ -1185,7 +1186,7 @@ theorem exists_admissible_concconv_wavefronts :
 /-! ## Section 5: Counterexamples to Literal Intermediate Display Inequalities and Signs -/
 
 /-- Counterexample on an admissible convex-concave 8-tuple in `setS` showing that the literal
-intermediate expression `C_g D_g H_1(ω, γ) + C_i D_i H_2(ω, γ)` in `\eqref{e:infsup2}` has the
+intermediate expression `C_g D_g H_1(ω, γ) + C_i D_i H_2(ω, γ)` in (4.24) has the
 opposite sign on its first term and differs strictly from
 `inf_{[0, γ]} δ(f, α) - sup_{[γ, 1]} δ(f, β)`. -/
 theorem convConc_intermediate_sign_counterexample :
@@ -1234,7 +1235,7 @@ theorem convConc_intermediate_sign_counterexample :
 
 /-- Counterexample on an admissible concave-convex 8-tuple in `setStilde` showing that the literal
 intermediate expression `C_g D_g \tilde{H}_1(ω, γ) + C_i D_i \tilde{H}_2(ω, γ)` in
-`\eqref{e:infsup3-1}` has the opposite sign on its first term and differs strictly from
+(4.30) has the opposite sign on its first term and differs strictly from
 `inf_{[0, γ]} δ(f, α) - sup_{[γ, 1]} δ(f, β)`. -/
 theorem concConv_intermediate_sign_counterexample :
     ∃ Ci Cg Di Dg lamI lamG kI kG : ℝ,
@@ -1280,7 +1281,7 @@ theorem concConv_intermediate_sign_counterexample :
   linarith
 
 /-- Counterexample showing that the strict lower bound `H₂(ω, γ) > -((4 + ω) / 6)^2` printed in
-`\eqref{e:estH12}` fails for `ω ∈ (0, 1)` and `γ ∈ (1/3, 2/3)`: equality is attained at
+(4.25) fails for `ω ∈ (0, 1)` and `γ ∈ (1/3, 2/3)`: equality is attained at
 `γ = (4 - ω) / 6`. -/
 theorem H2_strict_counterexample :
     ∃ ω γ : ℝ, ω ∈ Ioo 0 1 ∧ γ ∈ Ioo (1 / 3) (2 / 3) ∧ ¬ (-((4 + ω) / 6) ^ 2 < H2 ω γ) := by
@@ -1289,7 +1290,7 @@ theorem H2_strict_counterexample :
   norm_num
 
 /-- Counterexample on an admissible concave-convex 8-tuple in `setStilde` showing that the strict
-upper bound `\tilde{H}₂(ω, γ) < ((ω + 2) / 6)^2` printed in `\eqref{e:sign}` fails even when `γ`
+upper bound `\tilde{H}₂(ω, γ) < ((ω + 2) / 6)^2` printed in (4.31) fails even when `γ`
 is coupled to the inflection point of `modelF`. -/
 theorem Htilde2_strict_counterexample :
     ∃ Ci Cg Di Dg lamI lamG kI kG : ℝ,

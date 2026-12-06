@@ -84,6 +84,7 @@ variable {P : Type*} [PartialOrder P] [OrderBot P]
 
 /-- The unsharp negation $a^0 := \mathrm{Max}\{x \in P \mid L(a, x) = \{\bot\}\}$ of an element
 $a \in P$. -/
+@[nolint defsWithUnderscore]
 def elemNeg (a : P) : Set P :=
   maxSet {x : P | lowerCone a x = {⊥}}
 
@@ -97,6 +98,7 @@ lemma mem_elemNeg_iff {a x : P} :
 
 /-- The unsharp negation $A^0 := \mathrm{Max}\{x \in P \mid \forall y \in A,\,
 L(x, y) = \{\bot\}\}$ of a subset $A \subseteq P$. -/
+@[nolint defsWithUnderscore]
 def setNeg (A : Set P) : Set P :=
   maxSet {x : P | ∀ y ∈ A, lowerCone x y = {⊥}}
 
@@ -297,6 +299,7 @@ variable {P : Type*} [PartialOrder P]
 
 /-- Canonical extension of a unary operator `neg : P → Set P` to subsets $A \subseteq P$, sending
 $A$ to $\mathrm{Max}\{x \in P \mid \forall y \in A,\, \{x\} \le_1 \mathrm{neg}(y)\}$. -/
+@[nolint defsWithUnderscore]
 def liftNeg (neg : P → Set P) (A : Set P) : Set P :=
   maxSet {x : P | ∀ y ∈ A, setLE1 ({x} : Set P) (neg y)}
 

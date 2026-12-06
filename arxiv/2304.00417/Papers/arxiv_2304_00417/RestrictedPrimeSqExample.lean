@@ -18,8 +18,7 @@ import Mathlib.Topology.Bases
 # Restricted Prime-Square Non-Splitting Example (Remark 4.5)
 
 This module constructs the locally compact totally disconnected second-countable non-discrete
-Abelian group $X$ of Remark 4.5 of `arXiv:2304.00417v1` in Lean with standard
-axioms:
+Abelian group $X$ of Remark 4.5 of `arXiv:2304.00417v1` under standard Lean axioms:
 
 * `RestrictedPrimeSqDual`: the restricted product
   $Y \le \prod_{k \ge 0} \mathbb{Z}/p_{k+2}^2\mathbb{Z}$ relative to the compact open subgroup
@@ -50,7 +49,7 @@ axioms:
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -93,6 +92,7 @@ theorem primeAt_coprime_sq {j k : ℕ} (hjk : j ≠ k) :
 
 /-- The order-$p$ subgroup $K_k = p_k (\mathbb{Z}/p_k^2\mathbb{Z}) \le \mathbb{Z}/p_k^2\mathbb{Z}$
 (`main.tex` line 710). -/
+@[expose]
 def primeSqCoreSubgroup (k : ℕ) : AddSubgroup (ZMod (primeAt k ^ 2)) :=
   AddSubgroup.zmultiples (primeAt k : ZMod (primeAt k ^ 2))
 
@@ -120,6 +120,7 @@ theorem mem_primeSqCoreSubgroup_iff {k : ℕ} {x : ZMod (primeAt k ^ 2)} :
 
 /-- The restricted-product subgroup $Y \le \prod_{k \ge 0} \mathbb{Z}/p_{k+2}^2\mathbb{Z}$
 (`main.tex` line 713). -/
+@[expose]
 def restrictedPrimeSqSubgroup : AddSubgroup (∀ k : ℕ, ZMod (primeAt k ^ 2)) where
   carrier := {y : ∀ k : ℕ, ZMod (primeAt k ^ 2) | {k : ℕ | y k ∉ primeSqCoreSubgroup k}.Finite}
   zero_mem' := by simp [(primeSqCoreSubgroup _).zero_mem]
@@ -146,6 +147,7 @@ private def restrictedSingle (k : ℕ) (a : ZMod (primeAt k ^ 2)) : RestrictedPr
       exact (primeSqCoreSubgroup j).zero_mem)⟩
 
 /-- Compact open core subgroup $F = \prod_{k \ge 0} K_k \le Y$ (`main.tex` line 717). -/
+@[expose]
 def CompactCoreSubgroup : AddSubgroup RestrictedPrimeSqDual where
   carrier := {y : RestrictedPrimeSqDual | ∀ k : ℕ, y.1 k ∈ primeSqCoreSubgroup k}
   zero_mem' k := (primeSqCoreSubgroup k).zero_mem
@@ -154,13 +156,14 @@ def CompactCoreSubgroup : AddSubgroup RestrictedPrimeSqDual where
 
 /-- Basic compact open neighborhoods $U_n = \{y \in F : y_k = 0 \text{ for all } k < n\}$ of $0$
 in `RestrictedPrimeSqDual`. -/
+@[expose]
 def coreNbhd (n : ℕ) : Set RestrictedPrimeSqDual :=
   {y : RestrictedPrimeSqDual | y ∈ CompactCoreSubgroup ∧ ∀ k < n, y.1 k = 0}
 
 private lemma coreNbhd_zero_eq : coreNbhd 0 = CompactCoreSubgroup := by ext y; simp [coreNbhd]
 
 /-- Filter basis at $0$ defining the locally compact topology on `RestrictedPrimeSqDual`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def restrictedPrimeSqFilterBasis : AddGroupFilterBasis RestrictedPrimeSqDual :=
   addGroupFilterBasisOfComm (Set.range coreNbhd) ⟨coreNbhd 0, 0, rfl⟩
     (by

@@ -89,18 +89,18 @@ balance (SCB) discretization of the normalized Boltzmann transport equation in C
 ## Source correspondence
 
 - `jmc-dya-nbte-podpg-Arxiv.tex` (`arXiv:2308.15375v1`):
-  - Section 6, `\label{eq:Wmat-rec}`:
+  - Section 6, Eq. (79):
     `phaseFinEquiv`, `scbWeightDiag`, `scbWeightMatrix`, `scbWeightDiagFlat`,
     `scbWeightMatrixFlat`, `qInner_scbWeightMatrix_eq_sum`, `rectScbWeightDiag_eq`,
     `rectScbWeightMatrix_eq`, `posDef_scbWeightMatrix`, `posDef_scbWeightMatrixFlat`.
-  - Section 6, and Algorithm 3:
+  - Section 6, Eqs. (80), (82)–(87), and Algorithm 3:
     `weightedSnapshotMatrix`, `podBasisMatrix`, `paperInvertedSnapshotMatrix`,
     `paperInvertedPodBasisMatrix`, `podRankKProj`, `podExpansion`, `podRelFrobErrorSq`,
     `minimalPodRank`, `isQOrthonormal_podBasisMatrix`, `frobenius_norm_sub_podRankKProj_sq`,
     `l2_opNorm_sub_podRankKProj_sq`, `podSnapshotResidual_eq_sum_sq_tail`,
     `podSnapshotOptimality`, `minimalPodRank_le_rank`, `podRelFrobErrorSq_minimalPodRank_le`,
     `lt_podRelFrobErrorSq_of_lt_minimalPodRank`, `minimalPodRank_anti`.
-  - Appendix A, `\label{lem:ch3:w_conv}`: `hasFDerivAt_qNormSq`, `hasFDerivAt_fderiv_qNormSq`,
+  - Appendix A, Lemma 1: `hasFDerivAt_qNormSq`, `hasFDerivAt_fderiv_qNormSq`,
     `strictConvexOn_qNormSq_of_posDef`, `convexOn_qNorm_of_posSemidef`,
     `strictConvex_closedUnitBall_qNorm_of_posDef`, `erratum2_scbWeight_qNorm_not_strictConvexOn`.
 
@@ -109,8 +109,8 @@ balance (SCB) discretization of the normalized Boltzmann transport equation in C
 Two statement discrepancies in `arXiv:2308.15375v1` are documented and resolved alongside explicit
 counterexamples satisfying all standing assumptions of the paper:
 
-1. **Weight exponents in the weighted snapshot matrix and POD basis** (`\label{hat-A}`, and
-   `\label{alg:offline_alg}` Steps 4 and 8): the source writes
+1. **Weight exponents in the weighted snapshot matrix and POD basis** (Eqs. (80) and (82), and
+   Algorithm 3 Steps 4 and 8): the source writes
    $\hat{\mathbf{A}} = \mathbf{W}^{-1/2}\mathbf{A}\mathbf{H}^{-1/2}$ and
    $\boldsymbol{u}_\ell = \mathbf{W}^{1/2}\hat{\boldsymbol{u}}_\ell$, giving
    $\mathbf{U}^\top \mathbf{W} \mathbf{U} = \hat{\mathbf{U}}^\top \mathbf{W}^2 \hat{\mathbf{U}}$
@@ -132,7 +132,7 @@ counterexamples satisfying all standing assumptions of the paper:
    of $\|\cdot\|_W$ along positive rays.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2308_15375
 
@@ -159,7 +159,7 @@ theorem phaseFinEquiv_def (G M X C : ℕ) :
         (Equiv.prodAssoc (Fin G × Fin M) (Fin X) (Fin C)).symm).trans
         (((Equiv.prodCongr (Equiv.prodCongr finProdFinEquiv (Equiv.refl (Fin X)))
           (Equiv.refl (Fin C))).trans
-          (Equiv.prodCongr finProdFinEquiv (Equiv.refl (Fin C)))).trans finProdFinEquiv) := rfl
+          (Equiv.prodCongr finProdFinEquiv (Equiv.refl (Fin C)))).trans finProdFinEquiv) := by rfl
 
 /-- Diagonal weight vector `idx ↦ w_m S_{i, α}` of the SCB discrete phase-space inner product. -/
 def scbWeightDiag (G : ℕ) {M X C : ℕ} (w : Fin M → ℝ) (S : Fin X → Fin C → ℝ) :
@@ -167,10 +167,10 @@ def scbWeightDiag (G : ℕ) {M X C : ℕ} (w : Fin M → ℝ) (S : Fin X → Fin
   fun idx ↦ w idx.2.1 * S idx.2.2.1 idx.2.2.2
 /-- Definitional expansion of `Papers.arxiv_2308_15375.scbWeightDiag`. -/
 theorem scbWeightDiag_def (G : ℕ) {M X C : ℕ} (w : Fin M → ℝ) (S : Fin X → Fin C → ℝ) :
-    scbWeightDiag G w S = fun idx ↦ w idx.2.1 * S idx.2.2.1 idx.2.2.2 := rfl
+    scbWeightDiag G w S = fun idx ↦ w idx.2.1 * S idx.2.2.1 idx.2.2.2 := by rfl
 @[simp, grind =] theorem scbWeightDiag_apply (G : ℕ) {M X C : ℕ} (w : Fin M → ℝ)
     (S : Fin X → Fin C → ℝ) (idx : Fin G × Fin M × Fin X × Fin C) :
-    scbWeightDiag G w S idx = w idx.2.1 * S idx.2.2.1 idx.2.2.2 := rfl
+    scbWeightDiag G w S idx = w idx.2.1 * S idx.2.2.1 idx.2.2.2 := by rfl
 
 /-- Diagonal SCB phase-space weight matrix $\mathbf{W} = \mathrm{diag}(w_m S_{i, \alpha})$ on
 `Fin G × Fin M × Fin X × Fin C`. -/
@@ -179,7 +179,7 @@ def scbWeightMatrix (G : ℕ) {M X C : ℕ} (w : Fin M → ℝ) (S : Fin X → F
   Matrix.diagonal (scbWeightDiag G w S)
 /-- Definitional expansion of `Papers.arxiv_2308_15375.scbWeightMatrix`. -/
 theorem scbWeightMatrix_def (G : ℕ) {M X C : ℕ} (w : Fin M → ℝ) (S : Fin X → Fin C → ℝ) :
-    scbWeightMatrix G w S = Matrix.diagonal (scbWeightDiag G w S) := rfl
+    scbWeightMatrix G w S = Matrix.diagonal (scbWeightDiag G w S) := by rfl
 @[simp, grind =] theorem scbWeightMatrix_apply_same (G : ℕ) {M X C : ℕ} (w : Fin M → ℝ)
     (S : Fin X → Fin C → ℝ) (idx : Fin G × Fin M × Fin X × Fin C) :
     scbWeightMatrix G w S idx idx = w idx.2.1 * S idx.2.2.1 idx.2.2.2 := by
@@ -195,10 +195,10 @@ def scbWeightDiagFlat (G : ℕ) {M X C : ℕ} (w : Fin M → ℝ) (S : Fin X →
   scbWeightDiag G w S ∘ (phaseFinEquiv G M X C).symm
 /-- Definitional expansion of `Papers.arxiv_2308_15375.scbWeightDiagFlat`. -/
 theorem scbWeightDiagFlat_def (G : ℕ) {M X C : ℕ} (w : Fin M → ℝ) (S : Fin X → Fin C → ℝ) :
-    scbWeightDiagFlat G w S = scbWeightDiag G w S ∘ (phaseFinEquiv G M X C).symm := rfl
+    scbWeightDiagFlat G w S = scbWeightDiag G w S ∘ (phaseFinEquiv G M X C).symm := by rfl
 @[simp, grind =] theorem scbWeightDiagFlat_apply (G : ℕ) {M X C : ℕ} (w : Fin M → ℝ)
     (S : Fin X → Fin C → ℝ) (p : Fin (G * M * X * C)) :
-    scbWeightDiagFlat G w S p = scbWeightDiag G w S ((phaseFinEquiv G M X C).symm p) := rfl
+    scbWeightDiagFlat G w S p = scbWeightDiag G w S ((phaseFinEquiv G M X C).symm p) := by rfl
 /-- Evaluating `scbWeightDiagFlat` at `phaseFinEquiv G M X C idx` recovers `scbWeightDiag`. -/
 @[grind =] theorem scbWeightDiagFlat_phaseFinEquiv (G : ℕ) {M X C : ℕ} (w : Fin M → ℝ)
     (S : Fin X → Fin C → ℝ) (idx : Fin G × Fin M × Fin X × Fin C) :
@@ -210,7 +210,7 @@ def scbWeightMatrixFlat (G : ℕ) {M X C : ℕ} (w : Fin M → ℝ) (S : Fin X �
   Matrix.diagonal (scbWeightDiagFlat G w S)
 /-- Definitional expansion of `Papers.arxiv_2308_15375.scbWeightMatrixFlat`. -/
 theorem scbWeightMatrixFlat_def (G : ℕ) {M X C : ℕ} (w : Fin M → ℝ) (S : Fin X → Fin C → ℝ) :
-    scbWeightMatrixFlat G w S = Matrix.diagonal (scbWeightDiagFlat G w S) := rfl
+    scbWeightMatrixFlat G w S = Matrix.diagonal (scbWeightDiagFlat G w S) := by rfl
 
 @[simp, grind =] theorem scbWeightMatrixFlat_submatrix_phaseFinEquiv (G : ℕ) {M X C : ℕ}
     (w : Fin M → ℝ) (S : Fin X → Fin C → ℝ) :
@@ -376,7 +376,7 @@ noncomputable def qNormSqFDeriv (W : Matrix n n ℝ) (x : n → ℝ) : (n → �
   qNormSqHessian W x
 /-- Definitional expansion of `Papers.arxiv_2308_15375.qNormSqFDeriv`. -/
 theorem qNormSqFDeriv_def (W : Matrix n n ℝ) (x : n → ℝ) :
-    qNormSqFDeriv W x = qNormSqHessian W x := rfl
+    qNormSqFDeriv W x = qNormSqHessian W x := by rfl
 @[simp, grind =] theorem qNormSqFDeriv_apply (W : Matrix n n ℝ) (x h : n → ℝ) :
     qNormSqFDeriv W x h = 2 * dotProduct x (W *ᵥ h) := qNormSqHessian_apply W x h
 
@@ -554,7 +554,7 @@ noncomputable def weightedSnapshotMatrix {d N : ℕ} (dx : Fin d → ℝ) (dt : 
 theorem weightedSnapshotMatrix_def {d N : ℕ} (dx : Fin d → ℝ) (dt : Fin N → ℝ)
     (A : Matrix (Fin d) (Fin N) ℝ) :
     weightedSnapshotMatrix dx dt A =
-      Matrix.diagonal (Real.sqrt ∘ dx) * A * Matrix.diagonal (Real.sqrt ∘ dt) := rfl
+      Matrix.diagonal (Real.sqrt ∘ dx) * A * Matrix.diagonal (Real.sqrt ∘ dt) := by rfl
 @[simp, grind =] theorem weightedSnapshotMatrix_apply {d N : ℕ} (dx : Fin d → ℝ) (dt : Fin N → ℝ)
     (A : Matrix (Fin d) (Fin N) ℝ) (i : Fin d) (n : Fin N) :
     weightedSnapshotMatrix dx dt A i n = Real.sqrt (dx i) * A i n * Real.sqrt (dt n) := by
@@ -567,7 +567,7 @@ noncomputable def podBasisMatrix {d r : ℕ} (dx : Fin d → ℝ)
   Matrix.diagonal (fun i ↦ (Real.sqrt (dx i))⁻¹) * Uhat
 /-- Definitional expansion of `Papers.arxiv_2308_15375.podBasisMatrix`. -/
 theorem podBasisMatrix_def {d r : ℕ} (dx : Fin d → ℝ) (Uhat : Matrix (Fin d) (Fin r) ℝ) :
-    podBasisMatrix dx Uhat = Matrix.diagonal (fun i ↦ (Real.sqrt (dx i))⁻¹) * Uhat := rfl
+    podBasisMatrix dx Uhat = Matrix.diagonal (fun i ↦ (Real.sqrt (dx i))⁻¹) * Uhat := by rfl
 @[simp, grind =] theorem podBasisMatrix_apply {d r : ℕ} (dx : Fin d → ℝ)
     (Uhat : Matrix (Fin d) (Fin r) ℝ) (i : Fin d) (l : Fin r) :
     podBasisMatrix dx Uhat i l = (Real.sqrt (dx i))⁻¹ * Uhat i l := by
@@ -584,7 +584,7 @@ theorem paperInvertedSnapshotMatrix_def {d N : ℕ} (dx : Fin d → ℝ) (dt : F
     (A : Matrix (Fin d) (Fin N) ℝ) :
     paperInvertedSnapshotMatrix dx dt A =
       Matrix.diagonal (fun i ↦ (Real.sqrt (dx i))⁻¹) * A *
-        Matrix.diagonal (fun j ↦ (Real.sqrt (dt j))⁻¹) := rfl
+        Matrix.diagonal (fun j ↦ (Real.sqrt (dt j))⁻¹) := by rfl
 @[simp, grind =] theorem paperInvertedSnapshotMatrix_apply {d N : ℕ} (dx : Fin d → ℝ)
     (dt : Fin N → ℝ) (A : Matrix (Fin d) (Fin N) ℝ) (i : Fin d) (n : Fin N) :
     paperInvertedSnapshotMatrix dx dt A i n =
@@ -599,7 +599,7 @@ noncomputable def paperInvertedPodBasisMatrix {d r : ℕ} (dx : Fin d → ℝ)
 /-- Definitional expansion of `Papers.arxiv_2308_15375.paperInvertedPodBasisMatrix`. -/
 theorem paperInvertedPodBasisMatrix_def {d r : ℕ} (dx : Fin d → ℝ)
     (Uhat : Matrix (Fin d) (Fin r) ℝ) :
-    paperInvertedPodBasisMatrix dx Uhat = Matrix.diagonal (Real.sqrt ∘ dx) * Uhat := rfl
+    paperInvertedPodBasisMatrix dx Uhat = Matrix.diagonal (Real.sqrt ∘ dx) * Uhat := by rfl
 @[simp, grind =] theorem paperInvertedPodBasisMatrix_apply {d r : ℕ} (dx : Fin d → ℝ)
     (Uhat : Matrix (Fin d) (Fin r) ℝ) (i : Fin d) (l : Fin r) :
     paperInvertedPodBasisMatrix dx Uhat i l = Real.sqrt (dx i) * Uhat i l := by
@@ -613,7 +613,7 @@ def podRankKProj {d N k : ℕ} (Uhat_k : Matrix (Fin d) (Fin k) ℝ)
 /-- Definitional expansion of `Papers.arxiv_2308_15375.podRankKProj`. -/
 theorem podRankKProj_def {d N k : ℕ} (Uhat_k : Matrix (Fin d) (Fin k) ℝ)
     (Ahat : Matrix (Fin d) (Fin N) ℝ) :
-    podRankKProj Uhat_k Ahat = Uhat_k * Uhat_kᵀ * Ahat := rfl
+    podRankKProj Uhat_k Ahat = Uhat_k * Uhat_kᵀ * Ahat := by rfl
 
 /-- Rank-`k` POD modal expansion $\mathbf{U}_k \boldsymbol{\lambda}$ of a normalized intensity
 state in generalized coordinates `lam : Fin k → ℝ`. -/
@@ -621,10 +621,10 @@ def podExpansion {d k : ℕ} (Uk : Matrix (Fin d) (Fin k) ℝ) (lam : Fin k → 
   Uk *ᵥ lam
 /-- Definitional expansion of `Papers.arxiv_2308_15375.podExpansion`. -/
 theorem podExpansion_def {d k : ℕ} (Uk : Matrix (Fin d) (Fin k) ℝ) (lam : Fin k → ℝ) :
-    podExpansion Uk lam = Uk *ᵥ lam := rfl
+    podExpansion Uk lam = Uk *ᵥ lam := by rfl
 @[simp, grind =] theorem podExpansion_apply {d k : ℕ} (Uk : Matrix (Fin d) (Fin k) ℝ)
     (lam : Fin k → ℝ) (i : Fin d) :
-    podExpansion Uk lam i = ∑ l : Fin k, Uk i l * lam l := rfl
+    podExpansion Uk lam i = ∑ l : Fin k, Uk i l * lam l := by rfl
 /-- Columnwise linear-combination formula $\sum_{\ell} \lambda_\ell \boldsymbol{u}_\ell$ for
 `podExpansion`. -/
 theorem podExpansion_eq_sum_smul {d k : ℕ} (Uk : Matrix (Fin d) (Fin k) ℝ) (lam : Fin k → ℝ) :
@@ -638,7 +638,7 @@ noncomputable def podRelFrobErrorSq {r : ℕ} (s : Fin r → ℝ) (k : ℕ) : �
   (∑ l : Fin r with k ≤ l.1, s l ^ 2) / (∑ l : Fin r, s l ^ 2)
 /-- Definitional expansion of `Papers.arxiv_2308_15375.podRelFrobErrorSq`. -/
 theorem podRelFrobErrorSq_def {r : ℕ} (s : Fin r → ℝ) (k : ℕ) :
-    podRelFrobErrorSq s k = (∑ l : Fin r with k ≤ l.1, s l ^ 2) / (∑ l : Fin r, s l ^ 2) := rfl
+    podRelFrobErrorSq s k = (∑ l : Fin r with k ≤ l.1, s l ^ 2) / (∑ l : Fin r, s l ^ 2) := by rfl
 
 /-- Minimal POD expansion rank $k = \min \{ j \in \mathbb{N} :
 \mathrm{podRelFrobErrorSq}(s, j) \le \xi^2 \}$ enforcing relative Frobenius error tolerance `ξ`. -/
@@ -646,7 +646,7 @@ noncomputable def minimalPodRank {r : ℕ} (s : Fin r → ℝ) (ξ : ℝ) : ℕ 
   sInf {j : ℕ | podRelFrobErrorSq s j ≤ ξ ^ 2}
 /-- Definitional expansion of `Papers.arxiv_2308_15375.minimalPodRank`. -/
 theorem minimalPodRank_def {r : ℕ} (s : Fin r → ℝ) (ξ : ℝ) :
-    minimalPodRank s ξ = sInf {j : ℕ | podRelFrobErrorSq s j ≤ ξ ^ 2} := rfl
+    minimalPodRank s ξ = sInf {j : ℕ | podRelFrobErrorSq s j ≤ ξ ^ 2} := by rfl
 
 private lemma isOrthonormalCols_submatrix_castLE {d r k : ℕ} {U : Matrix (Fin d) (Fin r) ℝ}
     (hU : U.IsOrthonormalCols) (hk : k ≤ r) :
@@ -1414,5 +1414,10 @@ theorem erratum1_inverted_pod_not_orthonormal_and_suboptimal :
     by change (9 / 4) * err1C ^ 2 < 16 * err1C ^ 2; nlinarith [sq_pos_of_pos hc_pos]⟩
 
 end Erratum1Counterexample
+
+attribute [nolint defsWithUnderscore] phaseFinEquiv scbWeightDiag scbWeightMatrix scbWeightDiagFlat
+  scbWeightMatrixFlat qNormSqHessian qNormSqFDeriv weightedSnapshotMatrix podBasisMatrix
+  paperInvertedSnapshotMatrix paperInvertedPodBasisMatrix podRankKProj podExpansion
+  podRelFrobErrorSq minimalPodRank
 
 end Papers.arxiv_2308_15375

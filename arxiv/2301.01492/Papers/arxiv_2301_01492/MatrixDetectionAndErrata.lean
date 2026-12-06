@@ -17,7 +17,6 @@ public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Papers.arxiv_2301_01492.PulseAndFourier
 public import Papers.arxiv_2301_01492.RademacherAndDPSK
-public import Papers.arxiv_2301_01492.SequenceDesigns
 
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.LinearAlgebra.Matrix.Block
@@ -25,6 +24,7 @@ import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.LinearAlgebra.Matrix.Diagonal
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import Mathlib.Tactic
+import Papers.arxiv_2301_01492.SequenceDesigns
 
 /-!
 # Vector-Matrix Fading Model, Cholesky Whitening, and ML Detection
@@ -85,21 +85,21 @@ From `main3.tex` (`arXiv:2301.01492v1`):
   `isiMatrix_isSymm`, `isiMatrix_quadForm_eq`, `isiMatrix_posDef`, `isiCholeskyFactor`,
   `isiMatrix_eq_cholesky`, `fadingVectorModel_entry`, `whitenedSignal_eq`,
   `cholesky_noise_covariance`, `whitened_noise_covariance`.
-- Section 5, `\label{eq:50}` (lines 663–669): `mlDetectorObjective`,
+- Section 5, Eq. (38) (`main3.tex:663–669`): `mlDetectorObjective`,
   `mlDetectorObjective_nonneg`, `mlDetectorObjective_eq_zero_of_noiseless`,
   `mlDetectorObjective_unique_minimizer`.
-- Section 5, spectral efficiency comparison (lines 675–677):
+- Section 5, spectral efficiency comparison (`main3.tex:675–677`):
   `spectralEfficiency_psbm_gt_nyquist`, `spectralEfficiency_psbm_ge_nyquist`.
 
 ## Source statement notes
 
-1. **Section 4, Lemma 1 / Eq. (33) (`main3.tex:338–350`)**: At `n = 5`, the quarter-symbol overlap
+1. **Section 4, Lemma 1 / Eq. (17) (`main3.tex:338–350`)**: At `n = 5`, the quarter-symbol overlap
    integral evaluates to `-8 / (105 * π) < 0`, whereas the unsigned formula
    `8 / (π * (n - 2) * n * (n + 2))` yields `+8 / (105 * π) > 0`
    (`erratum_lemma1_n5_sign_discrepancy`).
-2. **Section 4.3, Eqs. (43a) and (43b) (`main3.tex:582–598`)**: In Eq. (43a), for odd length
+2. **Section 4.3, Eqs. (34)–(35) (`main3.tex:582–598`)**: In Eq. (34), for odd length
    `N = 3`, the exact Rademacher orthogonality probability is `0`, whereas
-   `\binom{3}{\lfloor 3/2 \rfloor} 2^{-3} = 3 / 8`. In Eq. (43b), for `N = 4` and `M = 1`, the
+   `\binom{3}{\lfloor 3/2 \rfloor} 2^{-3} = 3 / 8`. In Eq. (35), for `N = 4` and `M = 1`, the
    central near-orthogonality probability is `3 / 8`, whereas summing `\binom{4}{n} 2^{-4}` over
    `-1 ≤ n ≤ 1` yields `5 / 16` (`erratum_orthogonality_prob_discrepancy`).
 3. **Section 4.2, alternating pilot-data combining (`main3.tex:508–516`)**: Summing only the first
@@ -114,7 +114,7 @@ From `main3.tex` (`arXiv:2301.01492v1`):
    (`erratum_spreading_correlator_discrepancy`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2301_01492
 
@@ -132,14 +132,14 @@ noncomputable def isiMatrix (N : ℕ) : Matrix (Fin N) (Fin N) ℝ :=
 /-- Definitional equation for `isiMatrix`. -/
 theorem isiMatrix_def (N : ℕ) :
     isiMatrix N = Matrix.of fun (i j : Fin N) ↦
-      if i = j then 1 else if (i : ℕ) + 1 = j ∨ (j : ℕ) + 1 = i then 1 / 2 else 0 :=
+      if i = j then 1 else if (i : ℕ) + 1 = j ∨ (j : ℕ) + 1 = i then 1 / 2 else 0 := by
   rfl
 
 /-- Entrywise evaluation of `isiMatrix N`. -/
 @[simp, grind =]
 theorem isiMatrix_apply (N : ℕ) (i j : Fin N) :
     isiMatrix N i j =
-      if i = j then 1 else if (i : ℕ) + 1 = j ∨ (j : ℕ) + 1 = i then 1 / 2 else 0 :=
+      if i = j then 1 else if (i : ℕ) + 1 = j ∨ (j : ℕ) + 1 = i then 1 / 2 else 0 := by
   rfl
 
 /-- Symmetry of the tridiagonal intersymbol interference matrix `isiMatrix N`. -/
@@ -373,7 +373,7 @@ theorem isiCholeskyFactor_def (N : ℕ) :
     isiCholeskyFactor N = Matrix.of fun (i j : Fin N) ↦
       if i = j then Real.sqrt (((i : ℝ) + 2) / (2 * ((i : ℝ) + 1)))
       else if (i : ℕ) = (j : ℕ) + 1 then Real.sqrt (((j : ℝ) + 1) / (2 * ((j : ℝ) + 2)))
-      else 0 :=
+      else 0 := by
   rfl
 
 /-- Entrywise evaluation of `isiCholeskyFactor N`. -/
@@ -382,7 +382,7 @@ theorem isiCholeskyFactor_apply (N : ℕ) (i j : Fin N) :
     isiCholeskyFactor N i j =
       if i = j then Real.sqrt (((i : ℝ) + 2) / (2 * ((i : ℝ) + 1)))
       else if (i : ℕ) = (j : ℕ) + 1 then Real.sqrt (((j : ℝ) + 1) / (2 * ((j : ℝ) + 2)))
-      else 0 :=
+      else 0 := by
   rfl
 
 private lemma sqrt_diag_mul_self (m : ℕ) :
@@ -578,13 +578,13 @@ noncomputable def isiMatrixC (N : ℕ) : Matrix (Fin N) (Fin N) ℂ :=
 
 /-- Definitional equation for `isiMatrixC`. -/
 theorem isiMatrixC_def (N : ℕ) :
-    isiMatrixC N = (isiMatrix N).map Complex.ofReal :=
+    isiMatrixC N = (isiMatrix N).map Complex.ofReal := by
   rfl
 
 /-- Entrywise evaluation of `isiMatrixC N`. -/
 @[simp, grind =]
 theorem isiMatrixC_apply (N : ℕ) (i j : Fin N) :
-    isiMatrixC N i j = (isiMatrix N i j : ℂ) :=
+    isiMatrixC N i j = (isiMatrix N i j : ℂ) := by
   rfl
 
 /-- Complex embedding of the lower-triangular Cholesky factor `isiCholeskyFactor N`. -/
@@ -593,13 +593,13 @@ noncomputable def isiCholeskyFactorC (N : ℕ) : Matrix (Fin N) (Fin N) ℂ :=
 
 /-- Definitional equation for `isiCholeskyFactorC`. -/
 theorem isiCholeskyFactorC_def (N : ℕ) :
-    isiCholeskyFactorC N = (isiCholeskyFactor N).map Complex.ofReal :=
+    isiCholeskyFactorC N = (isiCholeskyFactor N).map Complex.ofReal := by
   rfl
 
 /-- Entrywise evaluation of `isiCholeskyFactorC N`. -/
 @[simp, grind =]
 theorem isiCholeskyFactorC_apply (N : ℕ) (i j : Fin N) :
-    isiCholeskyFactorC N i j = (isiCholeskyFactor N i j : ℂ) :=
+    isiCholeskyFactorC N i j = (isiCholeskyFactor N i j : ℂ) := by
   rfl
 
 /-- Complex Cholesky factorization
@@ -869,7 +869,7 @@ theorem mlDetectorObjective_def (N : ℕ) (r sHat hHat : Fin N → ℂ) :
       ∑ j : Fin N,
         ‖Matrix.vecMul r ((isiCholeskyFactorC N)ᵀ)⁻¹ j -
           Matrix.vecMul sHat
-            (isiMatrixC N * Matrix.diagonal hHat * ((isiCholeskyFactorC N)ᵀ)⁻¹) j‖ ^ 2 :=
+            (isiMatrixC N * Matrix.diagonal hHat * ((isiCholeskyFactorC N)ᵀ)⁻¹) j‖ ^ 2 := by
   rfl
 
 /-- Unfolding equation for `mlDetectorObjective`. -/
@@ -879,7 +879,7 @@ theorem mlDetectorObjective_apply (N : ℕ) (r sHat hHat : Fin N → ℂ) :
       ∑ j : Fin N,
         ‖Matrix.vecMul r ((isiCholeskyFactorC N)ᵀ)⁻¹ j -
           Matrix.vecMul sHat
-            (isiMatrixC N * Matrix.diagonal hHat * ((isiCholeskyFactorC N)ᵀ)⁻¹) j‖ ^ 2 :=
+            (isiMatrixC N * Matrix.diagonal hHat * ((isiCholeskyFactorC N)ᵀ)⁻¹) j‖ ^ 2 := by
   rfl
 
 /-- Nonnegativity of the ML detector objective. -/

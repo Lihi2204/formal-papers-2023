@@ -22,10 +22,8 @@ properties, and benchmark formulations in `arXiv:2303.09881v2` are formalized an
 
 ## Module Map
 
-### Paper Formalization (`Papers/arxiv-2303.09881/`)
+### Paper Formalization (`Papers/arxiv_2303_09881/`)
 
-- [`Papers/arxiv-2303.09881.lean`](Papers/arxiv_2303_09881/Umbrella.lean): Umbrella module re-exporting all
-  declarations in `namespace Papers.arxiv_2303_09881`.
 - [`Defs.lean`](Papers/arxiv_2303_09881/Defs.lean): First-order minimality (`IsFirstOrderMinimal`), pointwise and supremum
   generalized Frank-Wolfe gap (`genFrankWolfeGapAt`, `genFrankWolfeGap`, and smooth reduction),
   subproblem optimality (`IsASFWSubproblemSol`), vanilla Frank-Wolfe (`IsVanillaFWSequence`,
@@ -41,8 +39,8 @@ properties, and benchmark formulations in `arXiv:2303.09881v2` are formalized an
   (Theorem 1.4), per-step and telescoped gap bounds (Lemma 2.4), open-loop
   $\mathcal{O}(1/\sqrt{t})$ convergence (Theorem 2.5), fixed-horizon, monotone, and short-step ASFW
   convergence (Remark 2.6(1)–(3)), $\mathcal{O}(1/t)$ objective convergence for
-  $\alpha_t = 2/(t+2)$ under star-convexity, and Lemma 3.1 / $\mathcal{O}(1/\sqrt{t})$ gap
-  convergence for one-step AASM.
+  $\alpha_t = 2/(t+2)$ under star-convexity and convex abs-linearizations, and Lemma 3.1 /
+  $\mathcal{O}(1/\sqrt{t})$ gap convergence for one-step AASM.
 - [`Subproblem.lean`](Papers/arxiv_2303_09881/Subproblem.lean): Section 3.1 polyhedrality of AASM slices
   $\overline{P}_\sigma \cap C$, affine LP representability on each signature domain, unregularized
   subproblem minimizer existence on compact sets, finite termination bound $m \le 3^s$ under
@@ -60,10 +58,11 @@ properties, and benchmark formulations in `arXiv:2303.09881v2` are formalized an
 - [`Lasso.lean`](Papers/arxiv_2303_09881/Lasso.lean): Section 4.3 constrained LASSO benchmark (`lassoFun`, `lassoForm`,
   `lassoAbsLinearize`) and non-degenerate intended-domain ASFW sequence witnesses on compact convex
   hypercubes.
-- [`ErrataCounterexamples.lean`](Papers/arxiv_2303_09881/ErrataCounterexamples.lean): Machine-checked counterexample
-  refuting the missing minus sign in Remark 2.6(3), together with a sharp lower-bound witness
-  showing that the factor of $2$ in Theorem 2.5's step-size sum bound is necessary; see
-  `## Formalization Notes`.
+- [`ErrataCounterexamples.lean`](Papers/arxiv_2303_09881/ErrataCounterexamples.lean): Machine-checked counterexamples and
+  sharpness witnesses covering the missing minus sign in Remark 2.6(3), necessity of the factor $2$
+  in Theorem 2.5's step-size sum bound, failure of Theorem 1.4 at regularity $d = 1$, and failure
+  of the Section 2.3 $\alpha_t = 2/(t+2)$ star-convexity rate without convexity of
+  $\Delta f(x_t; \cdot)$; see `## Formalization Notes`.
 
 ### Reusable Library Modules (`PaperLib/Optimization/Nonconvex/AbsSmooth/`)
 
@@ -81,13 +80,13 @@ properties, and benchmark formulations in `arXiv:2303.09881v2` are formalized an
 
 ## Formalization Notes
 
-The notes below record typographical sign slips identified while formalizing
+The notes below record minor typographical and hypothesis discrepancies identified while formalizing
 `arXiv:2303.09881v2` (*On a Frank-Wolfe Approach for Abs-smooth Functions*, by Timo Kreimeier,
-Sebastian Pokutta, Andrea Walther, and Zev Woodstock). Both items are minor typographical sign
-slips whose intended statements hold after standard repair. (In addition,
-`ErrataCounterexamples.lean` includes `theorem25_step_sum_counterexample` as a sharpness witness
-confirming that the factor of $2$ in Theorem 2.5's bound
-$\sum_{k=0}^{t-1} (1 + k)^{-1/2} \le 2\sqrt{t}$ cannot be improved to $\sqrt{t}$.)
+Sebastian Pokutta, Andrea Walther, and Zev Woodstock). Each item admits a sharp repair under which
+all downstream results hold. (In addition, `ErrataCounterexamples.lean` includes
+`theorem25_step_sum_counterexample` as a sharpness witness confirming that the factor of $2$ in
+Theorem 2.5's bound $\sum_{k=0}^{t-1} (1 + k)^{-1/2} \le 2\sqrt{t}$ cannot be improved to
+$\sqrt{t}$.)
 
 ### 1. Complementarity Reformulation Sign (Section 1.1)
 
@@ -98,7 +97,7 @@ $\sum_{k=0}^{t-1} (1 + k)^{-1/2} \le 2\sqrt{t}$ cannot be improved to $\sqrt{t}$
   $$0.5(x + y + |x - y|) = \max(x, y),$$
   whereas $\min(x, y) = 0.5(x + y - |x - y|)$. Thus $0.5(x + y + |x - y|) = 0$ holds if and only
   if $\max(x, y) = 0$, not $\min(x, y) = 0$.
-- **Formalized counterexample and repair** (`Papers/arxiv-2303.09881/Examples.lean`):
+- **Formalized counterexample and repair** (`Papers/arxiv_2303_09881/Examples.lean`):
   - `half_add_add_abs_eq_max` proves `0.5 * (x + y + |x - y|) = max x y`.
   - `not_complementarity_iff_half_add_add_abs_eq_zero` proves that `0.5 * (x + y + |x - y|) = 0`
     is equivalent to `max x y = 0` rather than `min x y = 0`.
@@ -117,14 +116,66 @@ $\sum_{k=0}^{t-1} (1 + k)^{-1/2} \le 2\sqrt{t}$ cannot be improved to $\sqrt{t}$
   $$\alpha_t = \min\left\{1,\, \frac{-\Delta f(x_t; v_t - x_t)}{2\gamma \|v_t - x_t\|_2^2}\right\}.$$
 - **Formalized counterexample and repair**:
   - `errata2_unnegated_shortStep_counterexample`
-    (`Papers/arxiv-2303.09881/ErrataCounterexamples.lean`) constructs a convex abs-smooth instance
+    (`Papers/arxiv_2303_09881/ErrataCounterexamples.lean`) constructs a convex abs-smooth instance
     ($f(x) = x_0$ on $C = [-1, 1]$ from $x_0 = 1$) where for every $\gamma > 0$ the un-negated
     formula produces $\alpha_0 = -1/(4\gamma) < 0$, steps outside $C$, and strictly increases
     $f$.
-  - `IsShortStepASFWSequence` (`Papers/arxiv-2303.09881/Defs.lean`) and
+  - `IsShortStepASFWSequence` (`Papers/arxiv_2303_09881/Defs.lean`) and
     `shortStep_asfw_convergence_explicit` / `shortStep_asfw_convergence`
-    (`Papers/arxiv-2303.09881/Convergence.lean`) formalize the negated short-step rule and prove
+    (`Papers/arxiv_2303_09881/Convergence.lean`) formalize the negated short-step rule and prove
     feasibility, monotonicity, and $\mathcal{O}(1/\sqrt{t})$ convergence.
+
+### 3. Regularity Requirement $d \ge 2$ for Theorem 1.4 and Downstream Rates (Definition 1.1, Theorem 1.4, Theorem 2.5, Remark 2.6, Section 3.2)
+
+- **Compiled statement**: Following Definition 1.1, the paper remarks that "any value of
+  $d \ge 1$ suffice[s]" for the results derived in the paper, and states Theorem 1.4 (citing
+  Griewank [Gr13, Proposition 1]) without explicitly restricting to $d \ge 2$.
+- **Mathematical issue**: Every $C^1$ function belongs to $\mathcal{C}^1_{\mathrm{abs}}(\mathbb{R}^n)$
+  (with $s = 0$ switching variables). Without Lipschitz continuous derivatives (or $C^2$
+  regularity, $d \ge 2$), the quadratic remainder bound
+  $|f(x) - f(\bar{x}) - \Delta f(\bar{x}; x - \bar{x})| \le \gamma \|x - \bar{x}\|^2$ of
+  Theorem 1.4 fails: for $f(x) = x_0 \sqrt{|x_0|} \in C^1(\mathbb{R}) \subseteq
+  \mathcal{C}^1_{\mathrm{abs}}(\mathbb{R})$, $\Delta f(0; x) = 0$ while
+  $|f(x) - f(0) - \Delta f(0; x)| = |x_0|^{3/2}$, so no $\gamma > 0$ bounds the remainder
+  quadratically on any neighborhood of $0$.
+- **Formalized counterexample and repair**:
+  - `theorem14_d_eq_1_counterexample` (`Papers/arxiv_2303_09881/ErrataCounterexamples.lean`)
+    constructs `c1CounterexampleForm : AbsSmoothForm 1 1 0` ($f(x) = x_0\sqrt{|x_0|}$) on
+    $D = (-1, 1) \subset K = [-1, 1]$ and proves that no $\gamma > 0$ satisfies Theorem 1.4.
+  - `exists_piecewiseLinear_quadratic_approx`, `exists_quadratic_approx_on_compact_convex`,
+    `openLoop_asfw_convergence`, `fixedHorizon_asfw_convergence`, `monotone_asfw_convergence`,
+    `openLoop_asfw_starConvex_rate`, and `oneStep_aasm_convergence`
+    (`Papers/arxiv_2303_09881/Convergence.lean`), as well as
+    `LocalMinSubproblemConvergenceConjecture` (`Papers/arxiv_2303_09881/Defs.lean`), require the
+    sharp regularity `2 ≤ d` matching Griewank [Gr13, Proposition 1]. Meanwhile, all `_explicit`
+    convergence theorems, Lemma 2.4 (`asfw_step_gap_bounds`, `asfw_sum_gap_bounds`), and
+    `shortStep_asfw_convergence` (which take the quadratic remainder bound `happrox` directly)
+    hold for `1 ≤ d` (or arbitrary `d`).
+
+### 4. Convexity of $\Delta f(x_t; \cdot)$ in the $\alpha_t = 2/(t+2)$ Rate under Star-Convexity (Section 2.3)
+
+- **Compiled statement**: At the end of Section 2.3, the paper remarks that for the open-loop step
+  size $\alpha_t = 2/(t+2)$, $\mathcal{O}(1/t)$ objective convergence "can be proven to hold
+  under the convexity-type inequality $\Delta f(x_t; x_* - x_t) \le f(x_*) - f(x_t)$".
+- **Mathematical issue**: At each iteration, Algorithm 2 (ASFW) minimizes the *scaled* subproblem
+  $v_t \in \arg\min_{v \in C} \Delta f(x_t; \alpha_t (v - x_t))$. Comparing $v_t$ against $x_*$
+  yields $\Delta f(x_t; \alpha_t(v_t - x_t)) \le \Delta f(x_t; \alpha_t(x_* - x_t))$. Because
+  $\Delta f(x_t; \cdot)$ is only *locally* positively homogeneous in general (Proposition 1.6), the
+  inequality $\Delta f(x_t; \alpha_t(x_* - x_t)) \le \alpha_t \Delta f(x_t; x_* - x_t)$ needed to
+  apply $\Delta f(x_t; x_* - x_t) \le f(x_*) - f(x_t)$ can fail when $\Delta f(x_t; \cdot)$ is
+  nonconvex.
+- **Formalized counterexample and repair**:
+  - `starConvex_rate_without_convex_absLinearize_counterexample`
+    (`Papers/arxiv_2303_09881/ErrataCounterexamples.lean`) constructs a $C^d$ ($d \ge 2$)
+    abs-smooth 1D polynomial `starCounterexampleForm d` on $C = [0, 1]$ with unique global
+    minimizer $x_* = 0$ and a valid ASFW sequence with $\alpha_t = 2/(t+2)$ satisfying
+    $\Delta f(x_t; x_* - x_t) \le f(x_*) - f(x_t)$ at every $t \in \mathbb{N}$, yet
+    $x_t = 1$ and $f(x_t) - f(x_*) = 1/16 > 0$ for all $t \ge 1$.
+  - `openLoop_asfw_starConvex_rate_explicit` and `openLoop_asfw_starConvex_rate`
+    (`Papers/arxiv_2303_09881/Convergence.lean`) supply the standing convexity assumption
+    `hconv : ∀ t : ℕ, ConvexOn ℝ Set.univ (R.absLinearize (x t))` (cf. Remark 2.6(3) and
+    Section 3.1) and prove $f(x_t) - f(x_*) \le 4\gamma D^2 / (t + 2) = \mathcal{O}(1/t)$.
+
 
 ## Source & Attribution
 

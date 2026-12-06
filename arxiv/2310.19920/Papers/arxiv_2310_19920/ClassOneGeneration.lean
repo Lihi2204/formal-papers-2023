@@ -57,11 +57,11 @@ under standard Lean axioms.
 
 ## Formalization Notes
 
-- In `\label{cor:class1_special_2}` (`CGLP.tex:524-527`), if a problem-specific row `a i` is the
+- In Corollary 3 (`CGLP.tex:524-527`), if a problem-specific row `a i` is the
   zero vector while `cglpProperCone a` is solid, a weight vector `w` supported solely on `i` gives
   `normComb a w = 0`, which belongs to class-0 rather than class-1; `cor_class1_special_2` makes
   the tacit nonzero-row condition `∀ i, a i ≠ 0` explicit.
-- In `\label{cor:class1_special_4}` (`CGLP.tex:553-561`), non-redundancy of constraint `jStar`
+- In Corollary 5 (`CGLP.tex:553-561`), non-redundancy of constraint `jStar`
   alone does not imply `coneFace a {jStar} ≠ {0}` in dimension `n = 1` or for lower-dimensional
   cones (for instance, `m = 0, n = 1` with `C = ℝ₊` and `ε = 1/2`); `cor_class1_special_4` states
   the active-face condition `coneFace a {jStar} ≠ {0}` directly, and

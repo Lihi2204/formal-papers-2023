@@ -48,14 +48,14 @@ Formalizes Section 4.3 of Wang and Sun (`arXiv:2302.08896v1`) under standard Lea
 ## Source correspondence
 
 - `templateArxiv.tex` (`arXiv:2302.08896v1`):
-  - Section 4.3 (`\label{theorem-graph-to-Laplacian}`, Theorem 4.5):
+  - Section 4.3, Theorem 4.5:
     `realizedWeightedDigraph`, `realizedWeightedDigraph_weightedLaplacian_eq`,
     `eigenvalue_re_nonneg_of_laplacian_conditions`,
     `not_realizedWeightedDigraph_isSymmetric_of_oriented`, `graph_realization_of_laplacian`.
-  - Section 4.3 (`\label{theoremSC-SC}`, Theorem 4.6):
+  - Section 4.3, Theorem 4.6:
     `eliminatedBlock_isNonsingularMMatrix`, `schurComplementOf_weightedLaplacian_isLaplacian`,
     `reflTransGen_realizedDigraph_schurComplement`, `stronglyConnected_schurComplement`.
-  - Section 4.3 (`\label{quais-quasi}`, Theorem 4.7):
+  - Section 4.3, Theorem 4.7:
     `quasiStronglyConnected_schurComplement`,
     `quasiStronglyConnected_schurComplement_of_sourceSet_subset`.
 -/
@@ -88,6 +88,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 /-- The finite loopless weighted directed graph realized by a weighted Laplacian candidate
 `L : Matrix V V ℝ`, with directed arcs `i → j` whenever `i ≠ j` and `L i j < 0`, carrying positive
 weight `-L i j > 0`. -/
+@[nolint defsWithUnderscore]
 noncomputable def realizedWeightedDigraph (L : Matrix V V ℝ) : FiniteWeightedDigraph V where
   digraph := { Adj := fun i j ↦ i ≠ j ∧ L i j < 0 }
   decAdj := Classical.decRel _

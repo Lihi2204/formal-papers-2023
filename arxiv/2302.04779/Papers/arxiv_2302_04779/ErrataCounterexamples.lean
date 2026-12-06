@@ -68,25 +68,25 @@ the quantitative right-hand side equals $4$.
 
 Sorin G. Gal and Constantin P. Niculescu, *Quantitative estimates of convergence in nonlinear
 operator extensions of Korovkin's theorems* (`arXiv:2302.04779v1`):
-- Section 1, `\label{thm1}` (qualitative uniform convergence on non-convex
+- Section 1, Theorem 1 (qualitative uniform convergence on non-convex
   `Papers.arxiv_2302_04779.uShapeSet`): `Papers.arxiv_2302_04779.uShapeLimitOp_korovkin_sq`,
   `Papers.arxiv_2302_04779.tendsto_uShapeSeqOp`.
-- Section 3, `\label{thm2}` and `\label{eq0}` (convexity requirement for the quantitative
+- Section 3, Theorem 2 and Eq. (3.1) (convexity requirement for the quantitative
   estimate): `Papers.arxiv_2302_04779.uShapePoly_counterexample_theorem2`,
   `Papers.arxiv_2302_04779.uShapePoly_counterexample_theorem2_unital`,
   `Papers.arxiv_2302_04779.not_forall_compact_theorem2`.
 
 ## Formalization Notes
 
-In `arXiv:2302.04779v1`, Section 3, `\label{thm2}` (`\label{eq0}` and its unital specialization on
+In `arXiv:2302.04779v1`, Section 3, Theorem 2 (Eq. (3.1) and its unital specialization on
 lines 354–357) states the quantitative estimate for an arbitrary compact subset $K$ of the
-Euclidean orthant $\mathbb{R}_+^N$ via `\label{lem2}`. There is a statement discrepancy when $K$ is
+Euclidean orthant $\mathbb{R}_+^N$ via Lemma 2. There is a statement discrepancy when $K$ is
 not convex: on the nonempty, compact, path-connected orthant subset
 `Papers.arxiv_2302_04779.uShapeSet` $\subset \mathbb{R}_+^2$ and $X = [0, 1]$, the unital weakly
 nonlinear monotone operators `Papers.arxiv_2302_04779.uShapeSeqOp` and
-`Papers.arxiv_2302_04779.uShapeLimitOp` satisfy every hypothesis of both `\label{thm1}` and
-`\label{thm2}` (including uniform convergence $T_n(g) \to A(g)$ for all $g$), yet at $n = 2$ and
-`Papers.arxiv_2302_04779.uShapePoly` the left-hand side of `\label{eq0}` is $5$ while the
+`Papers.arxiv_2302_04779.uShapeLimitOp` satisfy every hypothesis of both Theorem 1 and
+Theorem 2 (including uniform convergence $T_n(g) \to A(g)$ for all $g$), yet at $n = 2$ and
+`Papers.arxiv_2302_04779.uShapePoly` the left-hand side of Eq. (3.1) is $5$ while the
 right-hand side is $4$ (`Papers.arxiv_2302_04779.uShapePoly_counterexample_theorem2`,
 `Papers.arxiv_2302_04779.not_forall_compact_theorem2`). With `Convex ℝ K` added, the repaired
 quantitative bound holds (`Papers.arxiv_2302_04779.norm_sub_le_korovkin_quantitative`,
@@ -333,5 +333,7 @@ theorem not_forall_compact_theorem2 :
       monotone_uShapeSeqOp isWeaklyNonlinear_uShapeLimitOp monotone_uShapeLimitOp
       uShapeLimitOp_one_pos uShapeLimitOp_korovkin_sq uShapeSeqOp_one uShapeLimitOp_one
       tendsto_uShapeSeqOp uShapePoly 2)
+
+attribute [nolint defsWithUnderscore] uShapeLimitOp uShapeSeqOp
 
 end Papers.arxiv_2302_04779

@@ -420,12 +420,13 @@ theorem completedCallCount_pos_iff {X : G.RecFlow} {l : Fin k} :
 /-! ### 2. Component Switching Flows and Current Vertex -/
 
 /-- A **component switching flow** `x ∈ ℱ_l` on `G^l` with current vertex `d ∈ V_l`
-(`local-rec-arrival.tex:153-183`), satisfying:
+(`local-rec-arrival.tex:150-182`), satisfying:
 1. zero support outside `E_l ∪ F_l`;
 2. integer flow conservation `(inFlow v : ℤ) - outFlow v = 𝕀{v = d} - 𝕀{v = o_l}`;
 3. switching parity `x(u, s⁰(u)) - x(u, s¹(u)) ∈ {0, 1}` whenever `s⁰(u) ≠ s¹(u)`;
 4. the *Box Condition*: at most one potential summary edge `f ∈ F_{b, l}` has positive flow for
-   every box `b ∈ B_l`. -/
+   every box `b ∈ B_l`;
+5. `d = o_l → x = 0^l` (non-zero component switching flows have `d ∈ V_l \ {o_l}`). -/
 structure IsCompSwitchingFlowTo (l : Fin k) (x : G.CompFlow l) (d : G.Vertex l) : Prop where
   /-- Zero coordinates outside `E_l ∪ F_l`. -/
   supported : ∀ e, e ∉ G.flowEdges l → x e = 0
@@ -437,10 +438,12 @@ structure IsCompSwitchingFlowTo (l : Fin k) (x : G.CompFlow l) (d : G.Vertex l) 
   parity : ∀ u : G.Source l, (G.s0 l u).1 ≠ (G.s1 l u).1 →
     x (u.1, (G.s1 l u).1) = x (u.1, (G.s0 l u).1) ∨
       x (u.1, (G.s0 l u).1) = x (u.1, (G.s1 l u).1) + 1
-  /-- Box Condition (`local-rec-arrival.tex:165, 183`): at most one potential edge in `F_{b, l}` is
+  /-- Box Condition (`local-rec-arrival.tex:165, 182`): at most one potential edge in `F_{b, l}` is
   used with positive multiplicity. -/
   boxUnique : ∀ (b : G.Box l) {e₁ e₂ : G.Vertex l × G.Vertex l},
     e₁ ∈ G.boxEdges l b → e₂ ∈ G.boxEdges l b → 0 < x e₁ → 0 < x e₂ → e₁ = e₂
+  /-- Non-zero flows have current vertex `d ∈ V_l \ {o_l}` (`local-rec-arrival.tex:150-156`). -/
+  zero_of_entry : d = G.entryVertex l → x = G.zeroCompFlow l
 
 /-- A vector `x ∈ ℱ_l` is a *component switching flow* if it is a component switching flow to some
 current vertex `d ∈ V_l`. -/
@@ -547,6 +550,7 @@ theorem zeroCompFlow_isCompSwitchingFlowTo (l : Fin k) :
       sub_self]
   parity _ _ := .inl rfl
   boxUnique _ _ _ _ _ hp := (lt_irrefl 0 hp).elim
+  zero_of_entry _ := rfl
 
 @[simp]
 theorem currVertex_zeroCompFlow (l : Fin k) :
@@ -640,10 +644,10 @@ def compLueEdges (l : Fin k) (x : G.CompFlow l) : Set (G.Vertex l × G.Vertex l)
       x (u.1, (G.s0 l u).1) = x (u.1, (G.s1 l u).1) ∧ 0 < x (u.1, (G.s0 l u).1)} ∪
   {f | f ∈ G.potentialEdges l ∧ 0 < x f}
 
-/-- Exact equivalence between `compLueEdges` and `FuncDigraph.Step (compLueNext l x)` for any
-component switching flow `x` (using the Box Condition to ensure out-degree `≤ 1` at call ports). -/
-theorem IsCompSwitchingFlowTo.mem_compLueEdges_iff_step {G : RecArrivalGraph.{u} k} {l : Fin k}
-    {x : G.CompFlow l} {d : G.Vertex l} (hx : G.IsCompSwitchingFlowTo l x d)
+private theorem mem_compLueEdges_iff_step_aux {G : RecArrivalGraph.{u} k} {l : Fin k}
+    {x : G.CompFlow l}
+    (hbox : ∀ (b : G.Box l) {e₁ e₂ : G.Vertex l × G.Vertex l},
+      e₁ ∈ G.boxEdges l b → e₂ ∈ G.boxEdges l b → 0 < x e₁ → 0 < x e₂ → e₁ = e₂)
     {u w : G.Vertex l} :
     (u, w) ∈ G.compLueEdges l x ↔ G.compLueNext l x u = some w := by
   by_cases hs : u.IsSource
@@ -698,7 +702,7 @@ theorem IsCompSwitchingFlowTo.mem_compLueEdges_iff_step {G : RecArrivalGraph.{u}
         have hS : S = {f₀} := by
           ext f
           simp only [S, Finset.mem_filter, Finset.mem_singleton]
-          exact ⟨fun ⟨hf, hp⟩ => hx.boxUnique b hf hf₀ hp hp₀, fun h => h ▸ ⟨hf₀, hp₀⟩⟩
+          exact ⟨fun ⟨hf, hp⟩ => hbox b hf hf₀ hp hp₀, fun h => h ▸ ⟨hf₀, hp₀⟩⟩
         obtain ⟨d₀, rfl⟩ := G.mem_boxEdges_iff.mp hf₀
         rw [hS, Finset.toList_singleton]
         simp only [Option.some.injEq]
@@ -706,7 +710,7 @@ theorem IsCompSwitchingFlowTo.mem_compLueEdges_iff_step {G : RecArrivalGraph.{u}
         · rintro ⟨hp, hpw⟩
           have hwb : (CompVertex.callPort b, w) ∈ G.boxEdges l b :=
             G.mem_boxEdges_of_fst_eq_callPort (Finset.mem_union_right _ hp) rfl
-          exact (Prod.mk.inj (hx.boxUnique b hwb hf₀ hpw hp₀)).2.symm
+          exact (Prod.mk.inj (hbox b hwb hf₀ hpw hp₀)).2.symm
         · rintro rfl
           exact ⟨G.mem_potentialEdges_iff.mpr ⟨b, d₀, rfl⟩, hp₀⟩
       · have hS : S = ∅ := by
@@ -717,6 +721,14 @@ theorem IsCompSwitchingFlowTo.mem_compLueEdges_iff_step {G : RecArrivalGraph.{u}
         simp only [reduceCtorEq, iff_false]
         rintro ⟨hp, hpw⟩
         exact hpos ⟨_, G.mem_boxEdges_of_fst_eq_callPort (Finset.mem_union_right _ hp) rfl, hpw⟩
+
+/-- Exact equivalence between `compLueEdges` and `FuncDigraph.Step (compLueNext l x)` for any
+component switching flow `x` (using the Box Condition to ensure out-degree `≤ 1` at call ports). -/
+theorem IsCompSwitchingFlowTo.mem_compLueEdges_iff_step {G : RecArrivalGraph.{u} k} {l : Fin k}
+    {x : G.CompFlow l} {d : G.Vertex l} (hx : G.IsCompSwitchingFlowTo l x d)
+    {u w : G.Vertex l} :
+    (u, w) ∈ G.compLueEdges l x ↔ G.compLueNext l x u = some w :=
+  mem_compLueEdges_iff_step_aux hx.boxUnique
 
 @[simp]
 theorem compLueNext_zeroCompFlow (l : Fin k) :
@@ -732,34 +744,54 @@ theorem compLueNext_zeroCompFlow (l : Fin k) :
       simp only [compLueNext, hs, ↓reduceDIte, zeroCompFlow, lt_self_iff_false,
         Finset.filter_false, Finset.toList_empty]
 
-theorem IsCompSwitchingFlowTo.pos_and_mem_of_lueStep {G : RecArrivalGraph.{u} k} {l : Fin k}
-    {x : G.CompFlow l} {d u w : G.Vertex l} (hx : G.IsCompSwitchingFlowTo l x d)
-    (h : G.compLueNext l x u = some w) :
+private theorem pos_and_mem_of_lueStep_aux {G : RecArrivalGraph.{u} k} {l : Fin k}
+    {x : G.CompFlow l}
+    (hpar : ∀ u : G.Source l, (G.s0 l u).1 ≠ (G.s1 l u).1 →
+      x (u.1, (G.s1 l u).1) = x (u.1, (G.s0 l u).1) ∨
+        x (u.1, (G.s0 l u).1) = x (u.1, (G.s1 l u).1) + 1)
+    (hbox : ∀ (b : G.Box l) {e₁ e₂ : G.Vertex l × G.Vertex l},
+      e₁ ∈ G.boxEdges l b → e₂ ∈ G.boxEdges l b → 0 < x e₁ → 0 < x e₂ → e₁ = e₂)
+    {u w : G.Vertex l} (h : G.compLueNext l x u = some w) :
     (u, w) ∈ G.flowEdges l ∧ 0 < x (u, w) := by
-  have hmem := (hx.mem_compLueEdges_iff_step).mpr h
+  have hmem := (mem_compLueEdges_iff_step_aux hbox).mpr h
   rcases hmem with (⟨u', heq, hne⟩ | ⟨u', heq, heq_x, hpos⟩) | ⟨hp, hpos⟩
   · cases heq
     refine ⟨G.s0_mem_flowEdges l u', ?_⟩
     have hs : (G.s0 l u').1 ≠ (G.s1 l u').1 := fun h => hne (by rw [h])
-    rcases hx.parity u' hs with h1 | h2 <;> omega
+    rcases hpar u' hs with h1 | h2 <;> omega
   · cases heq
     exact ⟨G.s1_mem_flowEdges l u', heq_x ▸ hpos⟩
   · exact ⟨Finset.mem_union_right _ hp, hpos⟩
 
-theorem IsCompSwitchingFlowTo.lueNext_isSome_iff_outFlow_pos {G : RecArrivalGraph.{u} k}
-    {l : Fin k} {x : G.CompFlow l} {d v : G.Vertex l} (hx : G.IsCompSwitchingFlowTo l x d) :
+theorem IsCompSwitchingFlowTo.pos_and_mem_of_lueStep {G : RecArrivalGraph.{u} k} {l : Fin k}
+    {x : G.CompFlow l} {d u w : G.Vertex l} (hx : G.IsCompSwitchingFlowTo l x d)
+    (h : G.compLueNext l x u = some w) :
+    (u, w) ∈ G.flowEdges l ∧ 0 < x (u, w) :=
+  pos_and_mem_of_lueStep_aux hx.parity hx.boxUnique h
+
+private theorem lueNext_isSome_iff_outFlow_pos_aux {G : RecArrivalGraph.{u} k} {l : Fin k}
+    {x : G.CompFlow l}
+    (hpar : ∀ u : G.Source l, (G.s0 l u).1 ≠ (G.s1 l u).1 →
+      x (u.1, (G.s1 l u).1) = x (u.1, (G.s0 l u).1) ∨
+        x (u.1, (G.s0 l u).1) = x (u.1, (G.s1 l u).1) + 1)
+    (hbox : ∀ (b : G.Box l) {e₁ e₂ : G.Vertex l × G.Vertex l},
+      e₁ ∈ G.boxEdges l b → e₂ ∈ G.boxEdges l b → 0 < x e₁ → 0 < x e₂ → e₁ = e₂)
+    {v : G.Vertex l} :
     (G.compLueNext l x v).isSome = true ↔ 0 < G.compOutFlow l x v := by
   constructor
   · intro h
     obtain ⟨w, hw⟩ := Option.isSome_iff_exists.mp h
-    obtain ⟨hmem, hpos⟩ := hx.pos_and_mem_of_lueStep hw
+    obtain ⟨hmem, hpos⟩ := pos_and_mem_of_lueStep_aux hpar hbox hw
     exact lt_of_lt_of_le hpos (Finset.single_le_sum (fun _ _ => Nat.zero_le _)
       (Finset.mem_filter.mpr ⟨hmem, rfl⟩))
   · intro hpos
     rcases CompVertex.trichotomy v with hs | hc | he
     · let u : G.Source l := ⟨v, hs⟩
       have hout := G.compOutFlow_source l x u
-      have hle := hx.s1_le_s0 u
+      have hle : x (u.1, (G.s1 l u).1) ≤ x (u.1, (G.s0 l u).1) := by
+        by_cases h : (G.s0 l u).1 = (G.s1 l u).1
+        · rw [h]
+        · rcases hpar u h with heq | heq <;> omega
       have hx0 : 0 < x (v, (G.s0 l u).1) := by
         have hpos' : 0 < G.compOutFlow l x u.1 := hpos
         rw [hout] at hpos'
@@ -790,33 +822,38 @@ theorem IsCompSwitchingFlowTo.lueNext_isSome_iff_outFlow_pos {G : RecArrivalGrap
     · rw [G.compOutFlow_of_isExit l x he] at hpos
       omega
 
-/-- Under LUE validity, a component switching flow is all-zero iff its current vertex is `o_l`. -/
-theorem IsCompSwitchingFlowTo.eq_zeroCompFlow_iff_curr_eq_entry {G : RecArrivalGraph.{u} k}
-    {l : Fin k} {x : G.CompFlow l} {d : G.Vertex l} (hx : G.IsCompSwitchingFlowTo l x d)
-    (hlue : FuncDigraph.IsLueValid (G.compLueNext l x) d) :
-    x = G.zeroCompFlow l ↔ d = G.entryVertex l := by
-  constructor
-  · rintro rfl
-    exact hx.currentVertex_unique (G.zeroCompFlow_isCompSwitchingFlowTo l)
-  · rintro rfl
-    have hcons : ∀ v, G.compInFlow l x v = G.compOutFlow l x v := by
-      intro v; have hc := hx.conservation v; rw [sub_self] at hc; omega
-    have hout0 : G.compOutFlow l x (G.entryVertex l) = 0 := by
-      rw [← hcons, G.compInFlow_entryVertex]
-    have hnone : G.compLueNext l x (G.entryVertex l) = none := by
-      cases hz : G.compLueNext l x (G.entryVertex l) with
-      | none => rfl
-      | some w =>
-        have hpos := hx.lueNext_isSome_iff_outFlow_pos.mp (by rw [hz]; rfl)
-        omega
-    have hac : FuncDigraph.IsAcyclic (G.compLueNext l x) := by
-      rcases hlue with hac | ⟨hco, -⟩
-      · exact hac
-      · obtain ⟨k, hk1, hko⟩ := FuncDigraph.transGen_iff_exists_iter.mp hco
-        obtain ⟨m, rfl⟩ : ∃ m, k = m + 1 := ⟨k - 1, by omega⟩
-        rw [FuncDigraph.iter_succ', hnone, Option.bind_none] at hko
-        cases hko
-    rw [hx.eq_zeroCompFlow_iff_compFlowVal_eq_zero]
+theorem IsCompSwitchingFlowTo.lueNext_isSome_iff_outFlow_pos {G : RecArrivalGraph.{u} k}
+    {l : Fin k} {x : G.CompFlow l} {d v : G.Vertex l} (hx : G.IsCompSwitchingFlowTo l x d) :
+    (G.compLueNext l x v).isSome = true ↔ 0 < G.compOutFlow l x v :=
+  lueNext_isSome_iff_outFlow_pos_aux hx.parity hx.boxUnique
+
+private theorem zeroCompFlow_of_entry_of_lue {G : RecArrivalGraph.{u} k} {l : Fin k}
+    {x : G.CompFlow l}
+    (hsupp : ∀ e, e ∉ G.flowEdges l → x e = 0)
+    (hcons : ∀ v : G.Vertex l, G.compInFlow l x v = G.compOutFlow l x v)
+    (hpar : ∀ u : G.Source l, (G.s0 l u).1 ≠ (G.s1 l u).1 →
+      x (u.1, (G.s1 l u).1) = x (u.1, (G.s0 l u).1) ∨
+        x (u.1, (G.s0 l u).1) = x (u.1, (G.s1 l u).1) + 1)
+    (hbox : ∀ (b : G.Box l) {e₁ e₂ : G.Vertex l × G.Vertex l},
+      e₁ ∈ G.boxEdges l b → e₂ ∈ G.boxEdges l b → 0 < x e₁ → 0 < x e₂ → e₁ = e₂)
+    (hlue : FuncDigraph.IsLueValid (G.compLueNext l x) (G.entryVertex l)) :
+    x = G.zeroCompFlow l := by
+  have hout0 : G.compOutFlow l x (G.entryVertex l) = 0 := by
+    rw [← hcons, G.compInFlow_entryVertex]
+  have hnone : G.compLueNext l x (G.entryVertex l) = none := by
+    cases hz : G.compLueNext l x (G.entryVertex l) with
+    | none => rfl
+    | some w =>
+      have hpos := (lueNext_isSome_iff_outFlow_pos_aux hpar hbox).mp (by rw [hz]; rfl)
+      omega
+  have hac : FuncDigraph.IsAcyclic (G.compLueNext l x) := by
+    rcases hlue with hac | ⟨hco, -⟩
+    · exact hac
+    · obtain ⟨k, hk1, hko⟩ := FuncDigraph.transGen_iff_exists_iter.mp hco
+      obtain ⟨m, rfl⟩ : ∃ m, k = m + 1 := ⟨k - 1, by omega⟩
+      rw [FuncDigraph.iter_succ', hnone, Option.bind_none] at hko
+      cases hko
+  have hval0 : G.compFlowVal l x = 0 := by
     by_contra hnz
     obtain ⟨e, he, hep⟩ := Finset.exists_ne_zero_of_sum_ne_zero hnz
     have hu0 : 0 < G.compOutFlow l x e.1 := lt_of_lt_of_le (Nat.pos_of_ne_zero hep)
@@ -824,16 +861,29 @@ theorem IsCompSwitchingFlowTo.eq_zeroCompFlow_iff_curr_eq_entry {G : RecArrivalG
     have hclosed : ∀ w, Relation.ReflTransGen (FuncDigraph.Step (G.compLueNext l x)) e.1 w →
         (G.compLueNext l x w).isSome = true := by
       intro w hw
-      rw [hx.lueNext_isSome_iff_outFlow_pos]
+      rw [lueNext_isSome_iff_outFlow_pos_aux hpar hbox]
       cases hw with
       | refl => exact hu0
       | @tail a b _ hab =>
-        obtain ⟨hmem, hpos⟩ := hx.pos_and_mem_of_lueStep hab
+        obtain ⟨hmem, hpos⟩ := pos_and_mem_of_lueStep_aux hpar hbox hab
         rw [← hcons]
         exact lt_of_lt_of_le hpos (Finset.single_le_sum (fun _ _ => Nat.zero_le _)
           (Finset.mem_filter.mpr ⟨hmem, rfl⟩))
     obtain ⟨c, -, hcc⟩ := FuncDigraph.exists_onCycle_of_closed hclosed
     exact hac c hcc
+  have hall := Finset.sum_eq_zero_iff.mp hval0
+  funext e
+  by_cases he : e ∈ G.flowEdges l
+  · exact hall e he
+  · exact hsupp e he
+
+/-- Under LUE validity, a component switching flow is all-zero iff its current vertex is `o_l`. -/
+theorem IsCompSwitchingFlowTo.eq_zeroCompFlow_iff_curr_eq_entry {G : RecArrivalGraph.{u} k}
+    {l : Fin k} {x : G.CompFlow l} {d : G.Vertex l} (hx : G.IsCompSwitchingFlowTo l x d)
+    (_hlue : FuncDigraph.IsLueValid (G.compLueNext l x) d) :
+    x = G.zeroCompFlow l ↔ d = G.entryVertex l :=
+  ⟨fun h => (h ▸ hx).currentVertex_unique (G.zeroCompFlow_isCompSwitchingFlowTo l),
+   fun h => hx.zero_of_entry h⟩
 
 /-- Next destination selected by switching parity from a source vertex `u ∈ Sor_l` under component
 flow `x`. -/
@@ -862,7 +912,7 @@ theorem IsCompSwitchingFlowTo.inc_source {G : RecArrivalGraph.{u} k} {l : Fin k}
   intro w x'
   have hmem : (u.1, w) ∈ G.flowEdges l := G.nextSwitchEdge_mem_flowEdges l x u
   have hsf' : G.IsCompSwitchingFlowTo l x' w := by
-    refine ⟨fun e he => ?_, fun v => ?_, fun u' hne => ?_, fun b e₁ e₂ h₁ h₂ hp₁ hp₂ => ?_⟩
+    refine ⟨fun e he => ?_, fun v => ?_, fun u' hne => ?_, fun b e₁ e₂ h₁ h₂ hp₁ hp₂ => ?_, ?_⟩
     · have hne : e ≠ (u.1, w) := fun h => he (h ▸ hmem)
       simp only [x', addCompFlow, unitCompFlow, hx.supported e he, hne, ↓reduceIte, add_zero]
     · rw [G.compInFlow_add_unit x hmem v, G.compOutFlow_add_unit x hmem v]
@@ -901,6 +951,17 @@ theorem IsCompSwitchingFlowTo.inc_source {G : RecArrivalGraph.{u} k} {l : Fin k}
         have hu2 := u.2; rw [← (Prod.mk.inj h).1, (Prod.mk.inj heq).1] at hu2; exact hu2
       simp only [x', addCompFlow, unitCompFlow, hn1, hn2, ↓reduceIte, add_zero] at hp₁ hp₂
       exact hx.boxUnique b h₁ h₂ hp₁ hp₂
+    · intro hw_eq
+      have hne_dest : ∀ v : G.Dest l, v.1 ≠ G.entryVertex l := by
+        rintro ⟨v, hv⟩ h
+        cases v with
+        | node n => exact hv (CompVertex.node.inj h)
+        | callPort _ => cases h
+        | retPort _ _ => exact hv.elim
+      dsimp only [w, nextSwitchDest] at hw_eq
+      split_ifs at hw_eq
+      · exact (hne_dest (G.s0 l u) hw_eq).elim
+      · exact (hne_dest (G.s1 l u) hw_eq).elim
   have hupd : G.compLueNext l x' = Function.update (G.compLueNext l x) u.1 (some w) := by
     funext v
     by_cases hv : v = u.1
@@ -970,7 +1031,8 @@ theorem IsCompSwitchingFlowTo.inc_box {G : RecArrivalGraph.{u} k} {l : Fin k} {x
     · simp only [x', addCompFlow, unitCompFlow, hfe, ↓reduceIte, add_zero] at hp
       exact hother f hf hp
   have hsf' : G.IsCompSwitchingFlowTo l x' (.retPort b d) := by
-    refine ⟨fun e' he' => ?_, fun v => ?_, fun u hne => ?_, fun b' e₁ e₂ h₁ h₂ hp₁ hp₂ => ?_⟩
+    refine ⟨fun e' he' => ?_, fun v => ?_, fun u hne => ?_, fun b' e₁ e₂ h₁ h₂ hp₁ hp₂ => ?_,
+      fun h => by cases h⟩
     · have hne : e' ≠ e := fun h => he' (h ▸ hmem)
       simp only [x', addCompFlow, unitCompFlow, hx.supported e' he', hne, ↓reduceIte, add_zero]
     · rw [G.compInFlow_add_unit x hmem v, G.compOutFlow_add_unit x hmem v]
@@ -1279,45 +1341,53 @@ theorem IsCompSwitchingFlowTo.dec_lastUsedPred {G : RecArrivalGraph.{u} k} {l : 
     split_ifs with he
     · subst he; omega
     · omega
-  have hsf' : G.IsCompSwitchingFlowTo l x' u := by
-    refine ⟨fun e he => ?_, fun v => ?_, fun u' hne => ?_, fun b e₁ e₂ h₁ h₂ hp₁ hp₂ => ?_⟩
-    · simp only [x', subCompFlow, hx.supported e he, Nat.zero_sub]
-    · have hc := hx.conservation v
-      rw [← hadd, G.compInFlow_add_unit x' hmem v, G.compOutFlow_add_unit x' hmem v] at hc
-      simp only [switchIndicator_eq, Nat.cast_add, Nat.cast_ite, Nat.cast_one,
-        Nat.cast_zero] at hc ⊢
-      have h1 : (d = v) ↔ (v = d) := eq_comm
-      have h2 : (u = v) ↔ (v = u) := eq_comm
-      simp only [h1, h2] at hc
-      split_ifs at hc ⊢ <;> omega
-    · by_cases hu' : u'.1 = u
-      · have hus : u.IsSource := hu' ▸ u'.2
-        have hsub : u' = ⟨u, hus⟩ := Subtype.ext hu'
-        subst hsub
-        have hstep := hpred.1
-        simp only [compLueNext, hus, ↓reduceDIte] at hstep
-        split_ifs at hstep with hdiff hp0
-        · simp only [Option.some.injEq] at hstep; subst hstep
-          have hpar : x (u, (G.s0 l ⟨u, hus⟩).1) = x (u, (G.s1 l ⟨u, hus⟩).1) + 1 := by
-            have hp := hx.parity ⟨u, hus⟩ hne
-            dsimp only at hp; omega
-          have hn1 : (u, (G.s1 l ⟨u, hus⟩).1) ≠ (u, (G.s0 l ⟨u, hus⟩).1) :=
-            fun h => hne (Prod.mk.inj h).2.symm
-          left
-          simp only [x', subCompFlow, unitCompFlow, hn1, ↓reduceIte, Nat.sub_zero, hpar,
-            Nat.add_sub_cancel]
-        · push Not at hdiff
-          simp only [Option.some.injEq] at hstep; subst hstep
-          have hn0 : (u, (G.s0 l ⟨u, hus⟩).1) ≠ (u, (G.s1 l ⟨u, hus⟩).1) :=
-            fun h => hne (Prod.mk.inj h).2
-          right
-          simp only [x', subCompFlow, unitCompFlow, hn0, ↓reduceIte, Nat.sub_zero, hdiff]
-          omega
-      · have h0 : (u'.1, (G.s0 l u').1) ≠ (u, d) := fun h => hu' (Prod.mk.inj h).1
-        have h1 : (u'.1, (G.s1 l u').1) ≠ (u, d) := fun h => hu' (Prod.mk.inj h).1
-        simpa only [x', subCompFlow, unitCompFlow, h0, h1, ↓reduceIte, Nat.sub_zero]
-          using hx.parity u' hne
-    · have hle : ∀ e, x' e ≤ x e := fun e => Nat.sub_le _ _
+  have hsupp : ∀ e, e ∉ G.flowEdges l → x' e = 0 := fun e he => by
+    simp only [x', subCompFlow, hx.supported e he, Nat.zero_sub]
+  have hcons : ∀ v : G.Vertex l,
+      (G.compInFlow l x' v : ℤ) - G.compOutFlow l x' v =
+        SwitchGraph.indicator v u - SwitchGraph.indicator v (G.entryVertex l) := fun v => by
+    have hc := hx.conservation v
+    rw [← hadd, G.compInFlow_add_unit x' hmem v, G.compOutFlow_add_unit x' hmem v] at hc
+    simp only [switchIndicator_eq, Nat.cast_add, Nat.cast_ite, Nat.cast_one,
+      Nat.cast_zero] at hc ⊢
+    have h1 : (d = v) ↔ (v = d) := eq_comm
+    have h2 : (u = v) ↔ (v = u) := eq_comm
+    simp only [h1, h2] at hc
+    split_ifs at hc ⊢ <;> omega
+  have hpar : ∀ u' : G.Source l, (G.s0 l u').1 ≠ (G.s1 l u').1 →
+      x' (u'.1, (G.s1 l u').1) = x' (u'.1, (G.s0 l u').1) ∨
+        x' (u'.1, (G.s0 l u').1) = x' (u'.1, (G.s1 l u').1) + 1 := fun u' hne => by
+    by_cases hu' : u'.1 = u
+    · have hus : u.IsSource := hu' ▸ u'.2
+      have hsub : u' = ⟨u, hus⟩ := Subtype.ext hu'
+      subst hsub
+      have hstep := hpred.1
+      simp only [compLueNext, hus, ↓reduceDIte] at hstep
+      split_ifs at hstep with hdiff hp0
+      · simp only [Option.some.injEq] at hstep; subst hstep
+        have hpar0 : x (u, (G.s0 l ⟨u, hus⟩).1) = x (u, (G.s1 l ⟨u, hus⟩).1) + 1 := by
+          have hp := hx.parity ⟨u, hus⟩ hne
+          dsimp only at hp; omega
+        have hn1 : (u, (G.s1 l ⟨u, hus⟩).1) ≠ (u, (G.s0 l ⟨u, hus⟩).1) :=
+          fun h => hne (Prod.mk.inj h).2.symm
+        left
+        simp only [x', subCompFlow, unitCompFlow, hn1, ↓reduceIte, Nat.sub_zero, hpar0,
+          Nat.add_sub_cancel]
+      · push Not at hdiff
+        simp only [Option.some.injEq] at hstep; subst hstep
+        have hn0 : (u, (G.s0 l ⟨u, hus⟩).1) ≠ (u, (G.s1 l ⟨u, hus⟩).1) :=
+          fun h => hne (Prod.mk.inj h).2
+        right
+        simp only [x', subCompFlow, unitCompFlow, hn0, ↓reduceIte, Nat.sub_zero, hdiff]
+        omega
+    · have h0 : (u'.1, (G.s0 l u').1) ≠ (u, d) := fun h => hu' (Prod.mk.inj h).1
+      have h1 : (u'.1, (G.s1 l u').1) ≠ (u, d) := fun h => hu' (Prod.mk.inj h).1
+      simpa only [x', subCompFlow, unitCompFlow, h0, h1, ↓reduceIte, Nat.sub_zero]
+        using hx.parity u' hne
+  have hbox : ∀ (b : G.Box l) {e₁ e₂ : G.Vertex l × G.Vertex l},
+      e₁ ∈ G.boxEdges l b → e₂ ∈ G.boxEdges l b → 0 < x' e₁ → 0 < x' e₂ → e₁ = e₂ :=
+    fun b e₁ e₂ h₁ h₂ hp₁ hp₂ => by
+      have hle : ∀ e, x' e ≤ x e := fun e => Nat.sub_le _ _
       exact hx.boxUnique b h₁ h₂ (lt_of_lt_of_le hp₁ (hle e₁)) (lt_of_lt_of_le hp₂ (hle e₂))
   have hupd : G.compLueNext l x' =
       Function.update (G.compLueNext l x) u (G.compLueNext l x' u) := by
@@ -1341,8 +1411,13 @@ theorem IsCompSwitchingFlowTo.dec_lastUsedPred {G : RecArrivalGraph.{u} k} {l : 
             obtain ⟨_, rfl⟩ := G.mem_boxEdges_iff.mp hf
             rw [hsame_val]
           simp only [compLueNext, hs, ↓reduceDIte, hfilt]
-  exact ⟨hmem, hpos, hsf',
-    hupd ▸ FuncDigraph.isLueValid_update_pred hlue hpred.2 (G.compLueNext l x' u)⟩
+  have hlue' : FuncDigraph.IsLueValid (G.compLueNext l x') u :=
+    hupd ▸ FuncDigraph.isLueValid_update_pred hlue hpred.2 (G.compLueNext l x' u)
+  have hsf' : G.IsCompSwitchingFlowTo l x' u :=
+    ⟨hsupp, hcons, hpar, hbox, fun hu_eq => zeroCompFlow_of_entry_of_lue hsupp
+      (fun v => by have := hcons v; rw [hu_eq] at this; omega)
+      hpar hbox (hu_eq ▸ hlue')⟩
+  exact ⟨hmem, hpos, hsf', hlue'⟩
 
 /-- Any increment `x = x' + u^l_{(u, d)}` between LUE-valid component switching flows forces `u` to
 satisfy `IsCompLastUsedPred l x d u`. -/
@@ -1387,6 +1462,12 @@ theorem IsCompSwitchingFlowTo.isCompLastUsedPred_of_inc {G : RecArrivalGraph.{u}
 
 
 end Flows
+
+attribute [nolint defsWithUnderscore] internalEdgesOf internalEdges boxEdges potentialEdges
+  flowEdges CompFlow RecFlow zeroCompFlow zeroFlow unitCompFlow unitFlow addCompFlow addFlow
+  subCompFlow subUnitFlow compInFlow compOutFlow compFlowVal flowVal completedCallCount
+  IsBoundedFlow IsCompSwitchingFlow compNetFlow currVertex IsCompComplete compLueNext
+  compLueEdges nextSwitchDest IsCompLastUsedPred
 
 end RecArrivalGraph
 

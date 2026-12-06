@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2309.07204"
+  description: "Lean 4 formalization of \"Bounds for moments of $\\ell$-torsion in class groups\" (arXiv:2309.07204)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Bounds for moments of $\\ell$-torsion in class groups"
+    authors:
+      - "Peter Koymans"
+      - "Jesse Thorner"
+    id: "https://arxiv.org/abs/2309.07204"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2309.07204"
+    source_category: "arxiv"
+    arxiv: "2309.07204"
+    submitted_date: "2023-09-13"
+    doi: "10.1007/s00208-024-02839-3"
+    venue: "Math. Ann. 390 (2024), no. 2, 3221-3237"
+
+classification:
+  arxiv:
+    - "math.NT"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+    - NumberField.lemkeOliverThornerZaman_primeCount
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

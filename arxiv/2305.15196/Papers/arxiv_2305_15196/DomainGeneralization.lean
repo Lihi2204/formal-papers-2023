@@ -58,10 +58,10 @@ discrepancy from Section 2 of Joonhun Lee, Myeongho Jeon, Myungjoo Kang, and Kyu
 ## Source correspondence
 
 From `iclr2024_final.tex` (`arXiv:2305.15196v1`):
-* `\label{sec:background}` (lines 148–153): `tildeHypothesisSet`, `indicatorHypothesisSet`,
+* Section 2 (lines 148–153): `tildeHypothesisSet`, `indicatorHypothesisSet`,
   `hDivergence`, `tildeHDivergence`, `hDivergence_eq_two_mul_ipmDist`,
   `tildeHDivergence_eq_two_mul_ipmDist`, `domainRisk`, `domainRisk_eq_joint_integral`.
-* `\label{pro:error_analy}` (lines 154–161): `mixtureMarginal`, `sourceMarginalHull`,
+* Proposition 2.1 (lines 154–161): `mixtureMarginal`, `sourceMarginalHull`,
   `exists_isMinOn_hDivergence_stdSimplex`, `exists_isMinOn_tildeHDivergence_stdSimplex`,
   `exists_isMinOn_hDivergence_sourceMarginalHull`,
   `exists_isMinOn_tildeHDivergence_sourceMarginalHull`, `lambdaDiscrepancy`, `offDiagSourcePairs`.
@@ -70,7 +70,7 @@ From `iclr2024_final.tex` (`arXiv:2305.15196v1`):
 
 None for the definitions and optimal-weight existence theorems in this file; see
 `Papers.arxiv_2305_15196.DomainRiskBound` and `Papers.arxiv_2305_15196.DomainCounterexamples`
-for the repaired multi-source risk bound and counterexamples for `\label{pro:error_analy}`.
+for the repaired multi-source risk bound and counterexamples for Proposition 2.1.
 -/
 
 public section
@@ -84,6 +84,7 @@ open MeasureTheory BigOperators Convexity
 /-- Thresholded pairwise-difference hypothesis set
 `{x ↦ sign(|h(x) - h'(x)| - t) | h, h' ∈ H, t ∈ [0, 1]}` associated with a hypothesis class `H` on
 `ℝ^α`. -/
+@[nolint defsWithUnderscore]
 def tildeHypothesisSet {α : ℕ} (H : Set (EuclideanSpace ℝ (Fin α) → ℝ)) :
     Set (EuclideanSpace ℝ (Fin α) → ℝ) :=
   {g | ∃ h ∈ H, ∃ h' ∈ H, ∃ t ∈ Set.Icc (0 : ℝ) 1,
@@ -121,6 +122,7 @@ theorem measurable_of_mem_tildeHypothesisSet {α : ℕ} {H : Set (EuclideanSpace
 /-- Hypothesis-class divergence
 `d_H(μ, ν) = 2 sup_{h ∈ H} |∫ 1_{h(x)=1} dμ(x) - ∫ 1_{h(x)=1} dν(x)|` between two measures `μ`
 and `ν` on `ℝ^α`. -/
+@[nolint defsWithUnderscore]
 noncomputable def hDivergence {α : ℕ} (H : Set (EuclideanSpace ℝ (Fin α) → ℝ))
     (μ ν : Measure (EuclideanSpace ℝ (Fin α))) : ℝ :=
   2 * sSup ((fun h ↦
@@ -140,6 +142,7 @@ theorem hDivergence_def {α : ℕ} (H : Set (EuclideanSpace ℝ (Fin α) → ℝ
 
 /-- Thresholded pairwise-difference divergence `d_{H̃}(μ, ν) = d_{tildeHypothesisSet H}(μ, ν)`
 between two measures `μ` and `ν` on `ℝ^α`. -/
+@[nolint defsWithUnderscore]
 noncomputable def tildeHDivergence {α : ℕ} (H : Set (EuclideanSpace ℝ (Fin α) → ℝ))
     (μ ν : Measure (EuclideanSpace ℝ (Fin α))) : ℝ :=
   hDivergence (tildeHypothesisSet H) μ ν
@@ -149,6 +152,7 @@ theorem tildeHDivergence_def {α : ℕ} (H : Set (EuclideanSpace ℝ (Fin α) �
     tildeHDivergence H μ ν = hDivergence (tildeHypothesisSet H) μ ν := by rfl
 
 /-- Indicator hypothesis class `{x ↦ 1_{h(x)=1} | h ∈ H}` on `ℝ^α` associated with `H`. -/
+@[nolint defsWithUnderscore]
 noncomputable def indicatorHypothesisSet {α : ℕ} (H : Set (EuclideanSpace ℝ (Fin α) → ℝ)) :
     Set (EuclideanSpace ℝ (Fin α) → ℝ) :=
   (fun h : EuclideanSpace ℝ (Fin α) → ℝ ↦
@@ -345,6 +349,7 @@ theorem hDivergence_triangle {α : ℕ} (H : Set (EuclideanSpace ℝ (Fin α) �
 
 /-- Expected `L¹` risk `∫ |h(x) - f(x)| dμ(x)` of a hypothesis `h` relative to a labeling function
 `f` under a marginal measure `μ` on `ℝ^α`. -/
+@[nolint defsWithUnderscore]
 noncomputable def domainRisk {α : ℕ} (μ : Measure (EuclideanSpace ℝ (Fin α)))
     (f h : EuclideanSpace ℝ (Fin α) → ℝ) : ℝ :=
   ∫ x, |h x - f x| ∂μ
@@ -370,6 +375,7 @@ theorem domainRisk_eq_joint_integral {α β : ℕ}
 
 /-- Convex-combination marginal measure `∑_{k=1}^K π_k ℙ^k_𝒳` on `ℝ^α` induced by `K` source joint
 measures `P` and weight vector `π : Fin K → ℝ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def mixtureMarginal {α β K : ℕ}
     (P : Fin K → Measure (EuclideanSpace ℝ (Fin α) × EuclideanSpace ℝ (Fin β)))
     (π : Fin K → ℝ) : Measure (EuclideanSpace ℝ (Fin α)) :=
@@ -383,6 +389,7 @@ theorem mixtureMarginal_def {α β K : ℕ}
 
 /-- Convex hull `Λ = {∑_{k=1}^K π_k ℙ^k_𝒳 | π ∈ Δ_K}` of the `K` source marginal distributions on
 `ℝ^α` indexed over the standard simplex. -/
+@[nolint defsWithUnderscore]
 noncomputable def sourceMarginalHull {α β K : ℕ}
     (P : Fin K → Measure (EuclideanSpace ℝ (Fin α) × EuclideanSpace ℝ (Fin β))) :
     Set (Measure (EuclideanSpace ℝ (Fin α))) :=
@@ -564,6 +571,7 @@ theorem exists_isMinOn_tildeHDivergence_sourceMarginalHull {α β K : ℕ} (hK :
 
 /-- Covariate-conditional labeling discrepancy
 `λ_{(μT, μStar)} = min(∫ |∑_k π_k f^k(x) - f^T(x)| dμT, ∫ |∑_k π_k f^k(x) - f^T(x)| dμStar)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def lambdaDiscrepancy {α K : ℕ}
     (μT μStar : Measure (EuclideanSpace ℝ (Fin α))) (π : Fin K → ℝ)
     (f : Fin K → EuclideanSpace ℝ (Fin α) → ℝ) (fT : EuclideanSpace ℝ (Fin α) → ℝ) : ℝ :=
@@ -579,6 +587,7 @@ theorem lambdaDiscrepancy_def {α K : ℕ}
   rfl
 
 /-- Off-diagonal index pairs `{(i, j) ∈ Fin K × Fin K | i ≠ j}` across `K` source domains. -/
+@[nolint defsWithUnderscore]
 def offDiagSourcePairs (K : ℕ) : Finset (Fin K × Fin K) :=
   Finset.univ.filter fun p ↦ p.1 ≠ p.2
 

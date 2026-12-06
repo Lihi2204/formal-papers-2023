@@ -43,10 +43,8 @@ Formalization of Subsection 3.1 (*Operators between Hilbert direct sums*) of
 
 ## Source correspondence
 
-Corresponds to Subsection 3.1 (`\ref{Operators between Hilbert direct sums}`), Lemmas
-`\ref{complete2}`, `\ref{complete3}`, `\ref{ONBHDS}`, Propositions `\ref{LemmaBounded2}`,
-`\ref{LemmaBounded}`, Example `\ref{matrixDC}`, Lemmas `\ref{blockdiagonalbounded}`,
-`\ref{blockdiagonallem}`, and the adjoint remark in `Main.tex`
+Corresponds to Subsection 3.1 (`Operators between Hilbert direct sums`), Lemmas 5, 6, 7,
+Propositions 2, 3, Example 1, Lemmas 8, 9, and the adjoint remark in `Main.tex`
 (`arXiv:2303.01202v1`).
 
 ## Formalization Notes

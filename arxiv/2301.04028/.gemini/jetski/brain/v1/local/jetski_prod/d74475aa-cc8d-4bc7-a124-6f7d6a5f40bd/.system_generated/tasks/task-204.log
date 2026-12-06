@@ -1,0 +1,31 @@
+ℹ [8076/8162] Replayed PaperLib.NumberTheory.ModularForms.MordellIntegral
+info: PaperLib/NumberTheory/ModularForms/MordellIntegral.lean:232:55: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: PaperLib/NumberTheory/ModularForms/MordellIntegral.lean:796:85: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: PaperLib/NumberTheory/ModularForms/MordellIntegral.lean:892:8: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: PaperLib/NumberTheory/ModularForms/MordellIntegral.lean:1379:48: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+Build completed successfully (8162 jobs).
+duplicate-declarations: checked 11 local modules and 6485 dependency modules; no duplicate declarations.
+axioms: audited 628 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 2 valid PaperLib megatheorem(s).
+axioms-used: ["propext","Classical.choice","Quot.sound","PaperLib.Algebra.Lie.AffineA11.kac_roan_wakimoto_minimal_qhr","PaperLib.Algebra.Lie.AffineA11.kac_wakimoto_a11_admissible_character"]
+[«arxiv-2301-04028»/Papers_arxiv_2301_04028:default] Axiom audit: 7619 declarations checked; axioms used: [Quot.sound, _private.PaperLib.Algebra.Lie.AffineA11.MinimalQHR.0.PaperLib.Algebra.Lie.AffineA11.kac_roan_wakimoto_minimal_qhr.megatheoremAx, Classical.choice, _private.PaperLib.Algebra.Lie.AffineA11.AffineA11Characters.0.PaperLib.Algebra.Lie.AffineA11.kac_wakimoto_a11_admissible_character.megatheoremAx, propext]
+-- Linting passed for «arxiv-2301-04028»/Papers_arxiv_2301_04028:default.

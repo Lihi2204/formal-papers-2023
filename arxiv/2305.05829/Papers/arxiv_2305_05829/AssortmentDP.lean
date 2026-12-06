@@ -84,13 +84,13 @@ structure AssortInstance (S : Type*) where
   /-- Null product `0` consumes no resources. -/
   ha0 : ∀ i, a 0 i = false
   /-- Collection `ℱ` of feasible assortments. -/
-  feasible : Finset (Fin (n + 1)) → Prop
+  feasible : Set (Finset (Fin (n + 1)))
   /-- The singleton null assortment `{0}` is feasible. -/
-  feasible_null : feasible {0}
+  feasible_null : {0} ∈ feasible
   /-- Every feasible assortment contains the null product `0`. -/
-  mem_null_of_feasible : ∀ A, feasible A → (0 : Fin (n + 1)) ∈ A
+  mem_null_of_feasible : ∀ A ∈ feasible, (0 : Fin (n + 1)) ∈ A
   /-- Downward closure (`assump:assort`): subsets containing `0` of feasible sets are feasible. -/
-  feasible_subset : ∀ {A B}, feasible A → (0 : Fin (n + 1)) ∈ B → B ⊆ A → feasible B
+  feasible_subset : ∀ {A B}, A ∈ feasible → (0 : Fin (n + 1)) ∈ B → B ⊆ A → B ∈ feasible
   /-- Choice probability `φ_j(A, s)` of purchasing `j` given assortment `A` and state `s`. -/
   phi : Finset (Fin (n + 1)) → S → Fin (n + 1) → ℝ
   /-- Nonnegativity of choice probabilities. -/
@@ -98,9 +98,9 @@ structure AssortInstance (S : Type*) where
   /-- Products outside `A` have zero choice probability. -/
   phi_eq_zero_of_not_mem : ∀ A s j, j ∉ A → phi A s j = 0
   /-- Choice probabilities over a feasible assortment sum to `1`. -/
-  phi_sum_one : ∀ A s, feasible A → ∑ j ∈ A, phi A s j = 1
+  phi_sum_one : ∀ A s, A ∈ feasible → ∑ j ∈ A, phi A s j = 1
   /-- Substitutability (`assump:assort`): adding `j'` does not increase `φ_j(A, s)` for `j ∈ A`. -/
-  phi_substitutable : ∀ A s j j', feasible A → feasible (insert j' A) →
+  phi_substitutable : ∀ A s j j', A ∈ feasible → insert j' A ∈ feasible →
     j ∈ A → j' ∉ A → phi (insert j' A) s j ≤ phi A s j
   /-- Initial state distribution `p_1` over `S`. -/
   initDist : PMF S
@@ -252,14 +252,14 @@ lemma assortRemCap_snoc {t : ℕ} (d : Fin t → Fin (inst.n + 1)) (j : Fin (ins
 /-- Capacity-constrained assortment family `ℱ(c) ⊆ ℱ` (`eqn:Assortbackward`): assortments in `ℱ`
 whose products all satisfy remaining capacity constraints `c ≥ a_j`. -/
 def assortFeasibleCap (c : Fin inst.m → ℝ) (A : Finset (Fin (inst.n + 1))) : Prop :=
-  inst.feasible A ∧ ∀ j ∈ A, assortCanServe inst c j
+  A ∈ inst.feasible ∧ ∀ j ∈ A, assortCanServe inst c j
 
 lemma assortFeasibleCap_def (c : Fin inst.m → ℝ) (A : Finset (Fin (inst.n + 1))) :
-    assortFeasibleCap inst c A = (inst.feasible A ∧ ∀ j ∈ A, assortCanServe inst c j) := by rfl
+    assortFeasibleCap inst c A = (A ∈ inst.feasible ∧ ∀ j ∈ A, assortCanServe inst c j) := by rfl
 
 @[simp, grind =] lemma assortFeasibleCap_iff {c : Fin inst.m → ℝ}
     {A : Finset (Fin (inst.n + 1))} :
-    assortFeasibleCap inst c A ↔ inst.feasible A ∧ ∀ j ∈ A, assortCanServe inst c j := by rfl
+    assortFeasibleCap inst c A ↔ A ∈ inst.feasible ∧ ∀ j ∈ A, assortCanServe inst c j := by rfl
 
 lemma assortFeasibleCap_null {c : Fin inst.m → ℝ} (hc : ∀ i, 0 ≤ c i) :
     assortFeasibleCap inst c {0} := by
@@ -267,7 +267,7 @@ lemma assortFeasibleCap_null {c : Fin inst.m → ℝ} (hc : ∀ i, 0 ≤ c i) :
   rw [Finset.mem_singleton.mp hj, assortCanServe_zero]; exact hc
 
 lemma assortFeasibleCap_feasible {c : Fin inst.m → ℝ} {A : Finset (Fin (inst.n + 1))}
-    (h : assortFeasibleCap inst c A) : inst.feasible A := (assortFeasibleCap_iff inst).mp h |>.1
+    (h : assortFeasibleCap inst c A) : A ∈ inst.feasible := (assortFeasibleCap_iff inst).mp h |>.1
 
 lemma assortFeasibleCap_canServe {c : Fin inst.m → ℝ} {A : Finset (Fin (inst.n + 1))}
     (h : assortFeasibleCap inst c A) {j : Fin (inst.n + 1)} (hj : j ∈ A) :
@@ -294,7 +294,7 @@ lemma assortFeasSets_nonempty {c : Fin inst.m → ℝ} (hc : ∀ i, 0 ≤ c i) :
 /-- General substitutability (`assump:assort`): if `B ∈ ℱ`, `0 ∈ A`, and `A ⊆ B`, then
 `φ_j(B, s) ≤ φ_j(A, s)` for every `j ∈ A`. -/
 theorem phi_antitone_subset {A B : Finset (Fin (inst.n + 1))} {s : S} {j : Fin (inst.n + 1)}
-    (hB : inst.feasible B) (h0A : (0 : Fin (inst.n + 1)) ∈ A) (hAB : A ⊆ B) (hjA : j ∈ A) :
+    (hB : B ∈ inst.feasible) (h0A : (0 : Fin (inst.n + 1)) ∈ A) (hAB : A ⊆ B) (hjA : j ∈ A) :
     inst.phi B s j ≤ inst.phi A s j := by
   induction hk : (B \ A).card generalizing A with
   | zero =>
@@ -315,8 +315,8 @@ theorem phi_antitone_subset {A B : Finset (Fin (inst.n + 1))} {s : S} {j : Fin (
     have hcard : (B \ A').card = k := by
       rw [hdiff, Finset.card_erase_of_mem hj', hk]
       omega
-    have hA : inst.feasible A := inst.feasible_subset hB h0A hAB
-    have hA' : inst.feasible A' := inst.feasible_subset hB h0A' hA'B
+    have hA : A ∈ inst.feasible := inst.feasible_subset hB h0A hAB
+    have hA' : A' ∈ inst.feasible := inst.feasible_subset hB h0A' hA'B
     exact (ih h0A' hA'B hjA' hcard).trans (inst.phi_substitutable A s j j' hA hA' hjA hj'A)
 
 end AssortHelpers
@@ -329,7 +329,7 @@ variable {S : Type*} (inst : AssortInstance S)
 
 /-- Customer choice distribution `j ~ φ_·(A, s)` on `Fin (inst.n + 1)` given a feasible
 assortment `A` and state `s`. -/
-noncomputable def choicePMF (A : Finset (Fin (inst.n + 1))) (hA : inst.feasible A) (s : S) :
+noncomputable def choicePMF (A : Finset (Fin (inst.n + 1))) (hA : A ∈ inst.feasible) (s : S) :
     PMF (Fin (inst.n + 1)) :=
   PMF.ofFintype (fun j ↦ ENNReal.ofReal (inst.phi A s j)) <| by
     have hsub :
@@ -342,12 +342,12 @@ noncomputable def choicePMF (A : Finset (Fin (inst.n + 1))) (hA : inst.feasible 
       inst.phi_sum_one A s hA, ENNReal.ofReal_one]
 
 @[simp, grind =]
-lemma choicePMF_apply (A : Finset (Fin (inst.n + 1))) (hA : inst.feasible A) (s : S)
+lemma choicePMF_apply (A : Finset (Fin (inst.n + 1))) (hA : A ∈ inst.feasible) (s : S)
     (j : Fin (inst.n + 1)) :
     (choicePMF inst A hA s j).toReal = inst.phi A s j := by
   rw [choicePMF, PMF.ofFintype_apply, ENNReal.toReal_ofReal (inst.phi_nonneg A s j)]
 
-lemma mem_of_mem_support_choicePMF {A : Finset (Fin (inst.n + 1))} {hA : inst.feasible A}
+lemma mem_of_mem_support_choicePMF {A : Finset (Fin (inst.n + 1))} {hA : A ∈ inst.feasible}
     {s : S} {j : Fin (inst.n + 1)} (hj : j ∈ (choicePMF inst A hA s).support) : j ∈ A := by
   by_contra hjA
   have h0 : choicePMF inst A hA s j = 0 := by
@@ -514,7 +514,7 @@ lemma assortExpectedReward_def [Fintype S] (π : AssortOnlinePolicy inst) :
         (assortPolicyJointPMF inst π p).toReal * assortPathReward inst p.2 := by
   rfl
 
-private lemma sum_choicePMF_mul {A : Finset (Fin (inst.n + 1))} (hA : inst.feasible A) (s : S)
+private lemma sum_choicePMF_mul {A : Finset (Fin (inst.n + 1))} (hA : A ∈ inst.feasible) (s : S)
     (f : Fin (inst.n + 1) → ℝ) :
     ∑ j : Fin (inst.n + 1), (choicePMF inst A hA s j).toReal * f j =
       ∑ j ∈ A, inst.phi A s j * f j := by
@@ -1195,7 +1195,7 @@ def IsAssortADPFeasible (θ : Fin inst.T → S → ℝ)
     (β : Fin inst.T → Fin inst.m → S → ℝ) : Prop :=
   (∀ t s, 0 ≤ θ t s) ∧
   (∀ t i s, 0 ≤ β t i s) ∧
-  (∀ (t : Fin inst.T) (s : S) (A : Finset (Fin (inst.n + 1))), inst.feasible A →
+  (∀ (t : Fin inst.T) (s : S) (A : Finset (Fin (inst.n + 1))), A ∈ inst.feasible →
     (∑ j ∈ A, inst.phi A s j * posPart (inst.r j -
         ∑ s' : S, (inst.trans t s s').toReal *
           ∑ i : Fin inst.m, assortReqVal inst j i * assortNextBeta inst β t i s')) +
@@ -1209,7 +1209,7 @@ lemma isAssortADPFeasible_def (θ : Fin inst.T → S → ℝ)
     IsAssortADPFeasible inst θ β =
       ((∀ t s, 0 ≤ θ t s) ∧
       (∀ t i s, 0 ≤ β t i s) ∧
-      (∀ (t : Fin inst.T) (s : S) (A : Finset (Fin (inst.n + 1))), inst.feasible A →
+      (∀ (t : Fin inst.T) (s : S) (A : Finset (Fin (inst.n + 1))), A ∈ inst.feasible →
         (∑ j ∈ A, inst.phi A s j * posPart (inst.r j -
             ∑ s' : S, (inst.trans t s s').toReal *
               ∑ i : Fin inst.m, assortReqVal inst j i * assortNextBeta inst β t i s')) +
@@ -1408,5 +1408,16 @@ theorem assortExpectedReward_le_adpLPVal (π : AssortOnlinePolicy inst) :
   (assortExpectedReward_le_optReward inst π).trans (assortOptReward_le_adpLPVal inst)
 
 end AssortLP
+
+attribute [nolint defsWithUnderscore]
+  AssortInstance.T AssortInstance.m AssortInstance.n AssortInstance.C AssortInstance.r
+  AssortInstance.a AssortInstance.feasible AssortInstance.phi AssortInstance.initDist
+  AssortInstance.trans toNRMInstance assortReqVal assortReqSet assortProdSet
+  assortMaxResources assortCanServe assortConsumeCap assortInCapRange assortConsumedCap
+  assortRemCap assortFeasibleCap assortFeasSets choicePMF AssortOnlinePolicy.assort
+  assortPolicyChoicePMF assortPrefixPolicyJointPMF assortPolicyJointPMF assortPathReward
+  assortExpectedReward assortPolicyValFrom assortDpVal assortDpGreedyPolicy assortOptReward
+  assortLinApproxVal assortNextTheta assortNextBeta IsAssortDPFeasible assortDpObj
+  assortDpLPVal IsAssortADPFeasible assortAdpObj assortAdpLPVal
 
 end Papers.arxiv_2305_05829

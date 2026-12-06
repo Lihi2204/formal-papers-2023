@@ -75,17 +75,18 @@ Corresponds to `main.tex`:
 ## Formalization Notes
 
 In the proof of the hereditary edge-density list-coloring corollary in Section 2 of
-`arXiv:2312.03563`, a set $S$ of size $t + 1$ with at most $r(t + 1)$ edges has degree sum
+`arXiv:2312.03563v1`, a set $S$ of size $t + 1$ with at most $r(t + 1)$ edges has degree sum
 $2 e(S) \le 2 r (t + 1)$, guaranteeing a vertex of degree at most $\lfloor 2r \rfloor$ rather than
 $\lfloor r \rfloor$ (for $K_3$ with $r = 1$, every $S \subseteq V(K_3)$ satisfies $e(S) \le |S|$,
 yet $\chi_\ell(K_3) = 3 > 2$; see `hereditary_edge_bound_completeGraph_fin3` and
-`not_isChoosable_two_completeGraph_fin3`). Replacing $r + 1$ by $\lfloor 2r \rfloor + 1$ in
-`isChoosable_of_hereditary_edge_bound` yields $(12 + 4c)\varepsilon \Delta + 1 =
-o(\theta^{1/3}\Delta)$ extra colors in Step 3, preserving $q = (1 + 3\theta^{1/3})\Delta$ and
-the main theorem unchanged.
+`not_isChoosable_two_completeGraph_fin3`). While `isChoosable_of_hereditary_edge_bound`
+establishes the sharp general bound $\lfloor 2r \rfloor + 1$, Corollary 9 itself still holds
+verbatim with $(\lfloor (6 + 2c)\varepsilon \Delta \rfloor + 1)$-choosability in
+`LowDegreeColoring.lean` by tightening the induced $G^2$-edge bound on subsets disjoint from
+$W_\varepsilon(G)$ to $3 \varepsilon \Delta |S|$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2312_03563
 
@@ -100,7 +101,7 @@ noncomputable def sparseProb (c : ℝ) (n : ℕ) : unitInterval :=
 
 /-- Definitional expansion of `sparseProb`. -/
 theorem sparseProb_def (c : ℝ) (n : ℕ) :
-    sparseProb c n = Set.projIcc (0 : ℝ) 1 zero_le_one (c / (n : ℝ)) := rfl
+    sparseProb c n = Set.projIcc (0 : ℝ) 1 zero_le_one (c / (n : ℝ)) := by rfl
 
 /-- When $0 \le c \le n$, `(sparseProb c n : ℝ)` equals $c / n$ without clamping. -/
 @[simp, grind =]
@@ -127,7 +128,7 @@ noncomputable def sparseGnp (c : ℝ) (n : ℕ) : Measure (SimpleGraph (Fin n)) 
 
 /-- Definitional expansion of `sparseGnp`. -/
 theorem sparseGnp_def (c : ℝ) (n : ℕ) :
-    sparseGnp c n = SimpleGraph.binomialRandom (Fin n) (sparseProb c n) := rfl
+    sparseGnp c n = SimpleGraph.binomialRandom (Fin n) (sparseProb c n) := by rfl
 
 /-- `sparseGnp c n` is a probability measure for every $c \in \mathbb{R}$ and $n \in \mathbb{N}$. -/
 instance instIsProbabilityMeasureSparseGnp (c : ℝ) (n : ℕ) :
@@ -144,7 +145,7 @@ def HoldsWhp (c : ℝ) (P : ∀ n : ℕ, SimpleGraph (Fin n) → Prop) : Prop :=
 theorem holdsWhp_def (c : ℝ) (P : ∀ n : ℕ, SimpleGraph (Fin n) → Prop) :
     HoldsWhp c P =
       Tendsto (fun n : ℕ ↦ (sparseGnp c n).real {G : SimpleGraph (Fin n) | P n G})
-        atTop (nhds 1) := rfl
+        atTop (nhds 1) := by rfl
 
 /-- Logical characterization of `HoldsWhp`. -/
 @[simp, grind =]
@@ -221,7 +222,7 @@ def graphSquare {V : Type*} (G : SimpleGraph V) : SimpleGraph V :=
 
 /-- Definitional expansion of `graphSquare`. -/
 theorem graphSquare_def {V : Type*} (G : SimpleGraph V) :
-    graphSquare G = G.graphPower 2 := rfl
+    graphSquare G = G.graphPower 2 := by rfl
 
 private lemma edist_le_two_iff {V : Type*} {G : SimpleGraph V} {u v : V} :
     G.edist u v ≤ 2 ↔ u = v ∨ G.Adj u v ∨ ∃ w : V, G.Adj u w ∧ G.Adj w v := by
@@ -374,7 +375,7 @@ noncomputable def squareNbrCountIn {V : Type*}
 /-- Definitional expansion of `squareNbrCountIn`. -/
 theorem squareNbrCountIn_def {V : Type*}
     (G : SimpleGraph V) (U : Finset V) (v : V) :
-    squareNbrCountIn G U v = degIn (graphSquare G) U v := rfl
+    squareNbrCountIn G U v = degIn (graphSquare G) U v := by rfl
 
 /-- Filter-cardinality characterization of `squareNbrCountIn`. -/
 theorem squareNbrCountIn_eq_card_filter {V : Type*}
@@ -472,21 +473,21 @@ theorem two_mul_inducedEdgeCount_eq_sum_degIn {V : Type*}
 
 /-! ### 3. Asymptotic Parameters and High-Degree Vertex Sets -/
 
-/-- Asymptotic parameter $\theta(n) = \frac{4 \log\log\log n}{\log\log n}$ (`\eqref{DV}`). -/
+/-- Asymptotic parameter $\theta(n) = \frac{4 \log\log\log n}{\log\log n}$ (Equation (1)). -/
 noncomputable def thetaParam (n : ℕ) : ℝ :=
   4 * Real.log (Real.log (Real.log (n : ℝ))) / Real.log (Real.log (n : ℝ))
 
 /-- Definitional expansion of `thetaParam`. -/
 theorem thetaParam_def (n : ℕ) :
     thetaParam n =
-      4 * Real.log (Real.log (Real.log (n : ℝ))) / Real.log (Real.log (n : ℝ)) := rfl
+      4 * Real.log (Real.log (Real.log (n : ℝ))) / Real.log (Real.log (n : ℝ)) := by rfl
 
 /-- Asymptotic high-degree threshold $\varepsilon(n) = \sqrt{\theta(n)}$. -/
 noncomputable def epsParam (n : ℕ) : ℝ :=
   Real.sqrt (thetaParam n)
 
 /-- Definitional expansion of `epsParam`. -/
-theorem epsParam_def (n : ℕ) : epsParam n = Real.sqrt (thetaParam n) := rfl
+theorem epsParam_def (n : ℕ) : epsParam n = Real.sqrt (thetaParam n) := by rfl
 
 /-- Fractional-power representation $\varepsilon(n) = \theta(n)^{1/2}$. -/
 theorem epsParam_eq_rpow (n : ℕ) : epsParam n = (thetaParam n) ^ ((1 : ℝ) / 2) :=
@@ -553,7 +554,7 @@ noncomputable def deltaOneBound (n : ℕ) (G : SimpleGraph (Fin n)) : ℝ :=
 
 /-- Definitional expansion of `deltaOneBound`. -/
 theorem deltaOneBound_def (n : ℕ) (G : SimpleGraph (Fin n)) :
-    deltaOneBound n G = (1 + 2 * (thetaParam n) ^ ((1 : ℝ) / 3)) * (maxDeg G : ℝ) := rfl
+    deltaOneBound n G = (1 + 2 * (thetaParam n) ^ ((1 : ℝ) / 3)) * (maxDeg G : ℝ) := by rfl
 
 /-- Target list-size scale $q(n, G) = (1 + 3\theta(n)^{1/3}) \Delta(G)$. -/
 noncomputable def targetListSize (n : ℕ) (G : SimpleGraph (Fin n)) : ℝ :=
@@ -561,14 +562,14 @@ noncomputable def targetListSize (n : ℕ) (G : SimpleGraph (Fin n)) : ℝ :=
 
 /-- Definitional expansion of `targetListSize`. -/
 theorem targetListSize_def (n : ℕ) (G : SimpleGraph (Fin n)) :
-    targetListSize n G = (1 + 3 * (thetaParam n) ^ ((1 : ℝ) / 3)) * (maxDeg G : ℝ) := rfl
+    targetListSize n G = (1 + 3 * (thetaParam n) ^ ((1 : ℝ) / 3)) * (maxDeg G : ℝ) := by rfl
 
 /-- Threshold parameter $k_0(n) = 2 / \varepsilon(n)^2$. -/
 noncomputable def kZeroParam (n : ℕ) : ℝ :=
   2 / (epsParam n) ^ 2
 
 /-- Definitional expansion of `kZeroParam`. -/
-theorem kZeroParam_def (n : ℕ) : kZeroParam n = 2 / (epsParam n) ^ 2 := rfl
+theorem kZeroParam_def (n : ℕ) : kZeroParam n = 2 / (epsParam n) ^ 2 := by rfl
 
 /-- Small-set cardinality threshold $s_0(c, n) = n / (10 c k_0(n))$. -/
 noncomputable def sZeroThreshold (c : ℝ) (n : ℕ) : ℝ :=
@@ -576,7 +577,7 @@ noncomputable def sZeroThreshold (c : ℝ) (n : ℕ) : ℝ :=
 
 /-- Definitional expansion of `sZeroThreshold`. -/
 theorem sZeroThreshold_def (c : ℝ) (n : ℕ) :
-    sZeroThreshold c n = (n : ℝ) / (10 * c * kZeroParam n) := rfl
+    sZeroThreshold c n = (n : ℝ) / (10 * c * kZeroParam n) := by rfl
 
 /-- Algebraic simplification $s_0(c, n) = n \varepsilon(n)^2 / (20 c)$ whenever
 $\varepsilon(n) \ne 0$. -/
@@ -618,7 +619,7 @@ noncomputable def vEpsSet {n : ℕ} (G : SimpleGraph (Fin n)) : Finset (Fin n) :
 
 /-- Definitional expansion of `vEpsSet`. -/
 theorem vEpsSet_def {n : ℕ} (G : SimpleGraph (Fin n)) :
-    vEpsSet G = highDegSet G (epsParam n) := rfl
+    vEpsSet G = highDegSet G (epsParam n) := by rfl
 
 /-- Membership characterization of `vEpsSet`. -/
 @[simp, grind =]
@@ -647,7 +648,7 @@ noncomputable def wEpsSet {n : ℕ} (G : SimpleGraph (Fin n)) : Finset (Fin n) :
 
 /-- Definitional expansion of `wEpsSet`. -/
 theorem wEpsSet_def {n : ℕ} (G : SimpleGraph (Fin n)) :
-    wEpsSet G = closedHighDegSet G (epsParam n) := rfl
+    wEpsSet G = closedHighDegSet G (epsParam n) := by rfl
 
 /-- Membership characterization of `wEpsSet`. -/
 @[simp, grind =]
@@ -677,7 +678,7 @@ def IsGoodDegreeTuple {n m : ℕ} (G : SimpleGraph (Fin n)) (ℓ : Fin m → ℕ
 theorem isGoodDegreeTuple_def {n m : ℕ} (G : SimpleGraph (Fin n)) (ℓ : Fin m → ℕ) :
     IsGoodDegreeTuple G ℓ =
       ((∀ i : Fin m, epsParam n * (maxDeg G : ℝ) ≤ (ℓ i : ℝ) ∧ ℓ i ≤ maxDeg G) ∧
-        (1 + (thetaParam n) ^ ((1 : ℝ) / 3)) * (maxDeg G : ℝ) ≤ ∑ i : Fin m, (ℓ i : ℝ)) := rfl
+        (1 + (thetaParam n) ^ ((1 : ℝ) / 3)) * (maxDeg G : ℝ) ≤ ∑ i : Fin m, (ℓ i : ℝ)) := by rfl
 
 /-- Logical characterization of `IsGoodDegreeTuple`. -/
 @[simp, grind =]
@@ -698,7 +699,7 @@ noncomputable def maxSquareEdgesOfCard {n : ℕ} (G : SimpleGraph (Fin n)) (s : 
 theorem maxSquareEdgesOfCard_def {n : ℕ} (G : SimpleGraph (Fin n)) (s : ℕ) :
     maxSquareEdgesOfCard G s =
       (Finset.powersetCard s (Finset.univ : Finset (Fin n))).sup
-        (inducedEdgeCount (graphSquare G)) := rfl
+        (inducedEdgeCount (graphSquare G)) := by rfl
 
 /-- Every subset $S \subseteq \mathrm{Fin}\,n$ has induced `graphSquare G`-edge count at most
 `maxSquareEdgesOfCard G S.card`. -/
@@ -782,7 +783,7 @@ noncomputable def typeOneSum {n : ℕ} (G : SimpleGraph (Fin n)) (S : Finset (Fi
 /-- Definitional expansion of `typeOneSum`. -/
 theorem typeOneSum_def {n : ℕ} (G : SimpleGraph (Fin n)) (S : Finset (Fin n)) :
     typeOneSum G S =
-      ∑ k ∈ Finset.Icc 2 ⌊epsParam n * (maxDeg G : ℝ)⌋₊, extCommonNbrCount G S k * k ^ 2 := rfl
+      ∑ k ∈ Finset.Icc 2 ⌊epsParam n * (maxDeg G : ℝ)⌋₊, extCommonNbrCount G S k * k ^ 2 := by rfl
 
 /-- Inclusion `2 ≤ k` holds on every summand of `typeOneSum` (and `k = 1` creates zero edges). -/
 theorem typeOneSum_le_sum_Icc_one {n : ℕ} (G : SimpleGraph (Fin n)) (S : Finset (Fin n)) :
@@ -793,6 +794,25 @@ theorem typeOneSum_le_sum_Icc_one {n : ℕ} (G : SimpleGraph (Fin n)) (S : Finse
   rw [Finset.mem_Icc] at hk ⊢
   omega
 
+/-- Exact Type-1 unordered-pair upper-bound sum
+$\sum_{2 \le k \le \lfloor \varepsilon \Delta \rfloor} a_{k, S} \binom{k}{2}$. -/
+noncomputable def typeOnePairSum {n : ℕ} (G : SimpleGraph (Fin n)) (S : Finset (Fin n)) : ℕ :=
+  ∑ k ∈ Finset.Icc 2 ⌊epsParam n * (maxDeg G : ℝ)⌋₊, extCommonNbrCount G S k * k.choose 2
+
+/-- Definitional expansion of `typeOnePairSum`. -/
+theorem typeOnePairSum_def {n : ℕ} (G : SimpleGraph (Fin n)) (S : Finset (Fin n)) :
+    typeOnePairSum G S =
+      ∑ k ∈ Finset.Icc 2 ⌊epsParam n * (maxDeg G : ℝ)⌋₊,
+        extCommonNbrCount G S k * k.choose 2 := by rfl
+
+/-- `typeOnePairSum G S ≤ typeOneSum G S`. -/
+theorem typeOnePairSum_le_typeOneSum {n : ℕ} (G : SimpleGraph (Fin n)) (S : Finset (Fin n)) :
+    typeOnePairSum G S ≤ typeOneSum G S := by
+  rw [typeOnePairSum_def, typeOneSum_def]
+  refine Finset.sum_le_sum fun k _ ↦ Nat.mul_le_mul_left _ ?_
+  rw [Nat.choose_two_right]
+  exact (Nat.div_le_self _ 2).trans (by rw [sq]; exact Nat.mul_le_mul_left _ (Nat.sub_le _ _))
+
 /-- Number of unordered length-$2$ paths inside $S$: $\sum_{v \in S} \binom{d_S(v)}{2}$. -/
 noncomputable def typeTwoPathCount {V : Type*}
     (G : SimpleGraph V) (S : Finset V) : ℕ :=
@@ -800,7 +820,7 @@ noncomputable def typeTwoPathCount {V : Type*}
 
 /-- Definitional expansion of `typeTwoPathCount`. -/
 theorem typeTwoPathCount_def {V : Type*} (G : SimpleGraph V) (S : Finset V) :
-    typeTwoPathCount G S = ∑ v ∈ S, (degIn G S v).choose 2 := rfl
+    typeTwoPathCount G S = ∑ v ∈ S, (degIn G S v).choose 2 := by rfl
 
 /-- Paper's Type-2 quadratic weight $A_2(S) = \sum_{v \in S} d_S(v)(d_S(v) + 1) / 2$. -/
 noncomputable def typeTwoWeight {V : Type*}
@@ -809,7 +829,7 @@ noncomputable def typeTwoWeight {V : Type*}
 
 /-- Definitional expansion of `typeTwoWeight`. -/
 theorem typeTwoWeight_def {V : Type*} (G : SimpleGraph V) (S : Finset V) :
-    typeTwoWeight G S = ∑ v ∈ S, degIn G S v * (degIn G S v + 1) / 2 := rfl
+    typeTwoWeight G S = ∑ v ∈ S, degIn G S v * (degIn G S v + 1) / 2 := by rfl
 
 /-- Exact algebraic relation
 `typeTwoWeight G S = typeTwoPathCount G S + 2 * inducedEdgeCount G S`. -/
@@ -844,7 +864,7 @@ theorem typeTwoPathCount_le_typeTwoWeight {V : Type*}
   rw [typeTwoWeight_eq_typeTwoPathCount_add_two_mul_inducedEdgeCount]
   exact Nat.le_add_right _ _
 
-/-- Quadratic Type-2 bound from the paper (`\eqref{eq3}`): if every $v \in S$ satisfies
+/-- Quadratic Type-2 bound from the paper (Equation (9)): if every $v \in S$ satisfies
 $d_S(v) \le B$, then $A_2(S) \le B (e_G(S) + |S| / 2)$. -/
 theorem typeTwoWeight_le_of_forall_degIn_le {V : Type*}
     (G : SimpleGraph V) (S : Finset V) {B : ℝ}
@@ -910,16 +930,14 @@ private lemma card_unorderedPairs_le_choose_two {V : Type*} [DecidableEq V] (A :
   rw [card_offDiag_le_choose_two] at h2
   omega
 
-/-- **Figure 3 Square-Edge Decomposition**: for any vertex subset $S \subseteq \mathrm{Fin}\,n$
-disjoint from $W_\varepsilon(G)$ (with $\varepsilon(n) \ge 0$), every induced edge of
-`graphSquare G` on $S$ is either an induced edge of $G$ on $S$, a Type-1 wedge through a vertex
-$v \notin S$ (which necessarily lies outside $V_\varepsilon(G)$ and thus has at most
-$\lfloor \varepsilon \Delta \rfloor$ neighbors in $S$), or a Type-2 path inside $S$; hence
-$e_{G^2}(S) \le e_G(S) + A_1(S) + \sum_{v \in S} \binom{d_S(v)}{2}$. -/
-theorem inducedEdgeCount_graphSquare_le_add_typeOne_typeTwoPathCount {n : ℕ}
+/-- **Tight Figure 3 Square-Edge Decomposition**: for any subset $S \subseteq \mathrm{Fin}\,n$
+disjoint from $W_\varepsilon(G)$, every induced edge of `graphSquare G` on $S$ is either an
+induced edge of $G$ on $S$, a Type-1 pair counted in `typeOnePairSum G S`, or a Type-2 path
+counted in `typeTwoPathCount G S`. -/
+theorem inducedEdgeCount_graphSquare_le_add_typeOnePair_typeTwoPathCount {n : ℕ}
     (G : SimpleGraph (Fin n)) {S : Finset (Fin n)} (hdisj : Disjoint S (wEpsSet G)) :
     inducedEdgeCount (graphSquare G) S ≤
-      inducedEdgeCount G S + typeOneSum G S + typeTwoPathCount G S := by
+      inducedEdgeCount G S + typeOnePairSum G S + typeTwoPathCount G S := by
   classical
   let mapSub : Sym2 (S : Set (Fin n)) → Sym2 (Fin n) := Sym2.map Subtype.val
   have hmap_inj : Function.Injective mapSub := Sym2.map.injective Subtype.val_injective
@@ -975,7 +993,7 @@ theorem inducedEdgeCount_graphSquare_le_add_typeOne_typeTwoPathCount {n : ℕ}
     dsimp only [pairsOf]
     unfold degIn
     convert card_unorderedPairs_le_choose_two (S.filter fun u ↦ G.Adj v u)
-  have hext_bound : (extVerts.biUnion pairsOf).card ≤ typeOneSum G S := by
+  have hext_bound : (extVerts.biUnion pairsOf).card ≤ typeOnePairSum G S := by
     have hdeg_ub : ∀ v ∈ extVerts, degIn G S v ≤ ⌊epsParam n * (maxDeg G : ℝ)⌋₊ := by
       intro v hv
       obtain ⟨hvS, hpos⟩ := Finset.mem_filter.mp hv
@@ -992,19 +1010,15 @@ theorem inducedEdgeCount_graphSquare_le_add_typeOne_typeTwoPathCount {n : ℕ}
       exact Nat.le_floor (hle_deg.trans hlt.le)
     calc (extVerts.biUnion pairsOf).card
         ≤ ∑ v ∈ extVerts, (pairsOf v).card := Finset.card_biUnion_le
-      _ ≤ ∑ v ∈ extVerts, (degIn G S v) ^ 2 := Finset.sum_le_sum fun v _ ↦ by
-          refine (hpairs_le v).trans ?_
-          rw [Nat.choose_two_right]
-          exact (Nat.div_le_self _ 2).trans
-            (by rw [sq]; exact Nat.mul_le_mul_left _ (Nat.sub_le _ _))
+      _ ≤ ∑ v ∈ extVerts, (degIn G S v).choose 2 := Finset.sum_le_sum fun v _ ↦ hpairs_le v
       _ = ∑ k ∈ Finset.Icc 2 ⌊epsParam n * (maxDeg G : ℝ)⌋₊,
-            ∑ v ∈ extVerts.filter (fun v ↦ degIn G S v = k), (degIn G S v) ^ 2 := by
+            ∑ v ∈ extVerts.filter (fun v ↦ degIn G S v = k), (degIn G S v).choose 2 := by
           symm
           exact Finset.sum_fiberwise_of_maps_to
             (fun v hv ↦ Finset.mem_Icc.mpr ⟨(Finset.mem_filter.mp hv).2, hdeg_ub v hv⟩)
-            (fun v ↦ (degIn G S v) ^ 2)
-      _ = typeOneSum G S := by
-          rw [typeOneSum_def]
+            (fun v ↦ (degIn G S v).choose 2)
+      _ = typeOnePairSum G S := by
+          rw [typeOnePairSum_def]
           refine Finset.sum_congr rfl fun k hk ↦ ?_
           have hk2 : 2 ≤ k := (Finset.mem_Icc.mp hk).1
           have hfilt_eq : extVerts.filter (fun v ↦ degIn G S v = k) =
@@ -1025,8 +1039,21 @@ theorem inducedEdgeCount_graphSquare_le_add_typeOne_typeTwoPathCount {n : ℕ}
     _ ≤ (E1 ∪ extVerts.biUnion pairsOf).card + (S.biUnion pairsOf).card := Finset.card_union_le _ _
     _ ≤ E1.card + (extVerts.biUnion pairsOf).card + (S.biUnion pairsOf).card :=
         Nat.add_le_add_right (Finset.card_union_le _ _) _
-    _ ≤ E1.card + typeOneSum G S + typeTwoPathCount G S :=
+    _ ≤ E1.card + typeOnePairSum G S + typeTwoPathCount G S :=
         Nat.add_le_add (Nat.add_le_add_left hext_bound _) hint_bound
+
+/-- **Figure 3 Square-Edge Decomposition**: for any vertex subset $S \subseteq \mathrm{Fin}\,n$
+disjoint from $W_\varepsilon(G)$ (with $\varepsilon(n) \ge 0$), every induced edge of
+`graphSquare G` on $S$ is either an induced edge of $G$ on $S$, a Type-1 wedge through a vertex
+$v \notin S$ (which necessarily lies outside $V_\varepsilon(G)$ and thus has at most
+$\lfloor \varepsilon \Delta \rfloor$ neighbors in $S$), or a Type-2 path inside $S$; hence
+$e_{G^2}(S) \le e_G(S) + A_1(S) + \sum_{v \in S} \binom{d_S(v)}{2}$. -/
+theorem inducedEdgeCount_graphSquare_le_add_typeOne_typeTwoPathCount {n : ℕ}
+    (G : SimpleGraph (Fin n)) {S : Finset (Fin n)} (hdisj : Disjoint S (wEpsSet G)) :
+    inducedEdgeCount (graphSquare G) S ≤
+      inducedEdgeCount G S + typeOneSum G S + typeTwoPathCount G S :=
+  (inducedEdgeCount_graphSquare_le_add_typeOnePair_typeTwoPathCount G hdisj).trans
+    (Nat.add_le_add_right (Nat.add_le_add_left (typeOnePairSum_le_typeOneSum G S) _) _)
 
 /-- Figure 3 Square-Edge Decomposition in terms of the paper's `typeTwoWeight` $A_2(S)$:
 for $S \cap W_\varepsilon(G) = \emptyset$, $e_{G^2}(S) \le e_G(S) + A_1(S) + A_2(S)$. -/

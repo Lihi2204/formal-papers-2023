@@ -16,7 +16,7 @@ import PaperLib.Combinatorics.SimpleGraph.TreeSplitting
 /-!
 # Minimum $\mathcal{E}$-Energy of Trees (Theorem 2.8)
 
-This module formalizes Theorem 2.8 (Section 2, `\label{min-energy}`) of Iswar Mahato and
+This module formalizes Theorem 2.8 (Section 2, `24-12-22.tex`, lines 237–241) of Iswar Mahato and
 M. Rajesh Kannan, *Extremal problems for the eccentricity matrices of complements of trees*
 (`arXiv:2301.01708v1`), under standard Lean axioms (and publicly re-exports Theorem 2.7 from
 `TreeEccentricitySecondEigenvalue`):
@@ -45,7 +45,7 @@ M. Rajesh Kannan, *Extremal problems for the eccentricity matrices of complement
 
 ## Source correspondence
 
-- Section 2 (`\label{min-energy}`, lines 237–241): `eccEnergy_ge_treeT3_zero`,
+- Section 2, Theorem 2.8 (`24-12-22.tex`, lines 237–241): `eccEnergy_ge_treeT3_zero`,
   `eccEnergy_eq_treeT3_zero_iff`.
 
 ## Formalization notes
@@ -53,7 +53,7 @@ M. Rajesh Kannan, *Extremal problems for the eccentricity matrices of complement
 None in the scope of this module.
 -/
 
-@[expose] public section
+public section
 
 open SimpleGraph
 open scoped Finset Matrix

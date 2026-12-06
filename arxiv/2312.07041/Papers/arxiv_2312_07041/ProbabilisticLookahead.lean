@@ -325,7 +325,7 @@ theorem integral_sInf_nodesUsed_insert_of_hasLaw {V Ω : Type*} [MeasurableSpace
   rw [integral_congr_ae hae]
   exact integral_nodesUsedFormula_nextMinDepth_of_hasLaw hLawNew hG hd i
 
-/-- Minimum MVB expected node count after revealing `jNew` (`\label{eq:sb}`, conditional on
+/-- Minimum MVB expected node count after revealing `jNew` (Eq. (1), conditional on
 `d*_i = dStar`): on an ambient probability space `P` satisfying `AssumptionA2 L R P μ` where the
 gain of `jNew` is independent of `d*_i = minKnownDepthNat ... G S`, if `E = {ω | d*_i(ω) = dStar}`
 (`dStar ≥ 1`) is null-measurable with `P E ≠ 0`, then the conditional expectation on `P[| E]`

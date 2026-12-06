@@ -16,7 +16,7 @@ public import Papers.arxiv_2309_13653.TypicalSets
 # Slepian–Wolf Dependent Encoding Bounds (Theorem 1) and Unit-Alphabet Counterexample
 
 Formalization of the main achievability and converse encoding theorems of Section 2
-(`\label{sec_dep_code}`) of Ghurumuruhan Ganesan,
+(`msast_prob_bds_str.tex:181-332`) of Ghurumuruhan Ganesan,
 *"Probabilistic Bounds for Data Storage with Feature Selection and Undersampling"*
 (`arXiv:2309.13653v1`), building on `Papers.«arxiv-2309.13653».Defs` and
 `Papers.«arxiv-2309.13653».TypicalSets`.
@@ -44,8 +44,8 @@ Formalization of the main achievability and converse encoding theorems of Sectio
 - `Papers.«arxiv-2309.13653».eventually_exists_dependentEncoder_errorProb_le`,
   `Papers.«arxiv-2309.13653».eventually_forall_dependentEncoder_errorProb_ge`,
   `Papers.«arxiv-2309.13653».theorem1a_false_unit_alphabet`:
-  Theorem 1(a) (`\label{main_thm}`, `\label{err_up}`, with the sharp `[Nontrivial X]` repair),
-  Theorem 1(b) (`\label{main_thm}`, `\label{err_low}`), and the `Unit`-alphabet counterexample
+  Theorem 1(a) (`msast_prob_bds_str.tex:204-216`, with the sharp `[Nontrivial X]` repair),
+  Theorem 1(b) (`msast_prob_bds_str.tex:217-221`), and the `Unit`-alphabet counterexample
   refuting Theorem 1(a) when `|X| = 1`.
 -/
 
@@ -707,11 +707,11 @@ private lemma eventually_rpow_neg_mul_le {c ε : ℝ} (hc : 0 < c) (hε : 0 < ε
   have h4 := (Real.rpow_le_rpow_left_iff one_lt_two).mpr h3
   rwa [Real.rpow_logb zero_lt_two (ne_of_gt one_lt_two) hε] at h4
 
-/-- Achievable-rate upper bound on encoding error probability (Theorem 1(a), `\label{main_thm}`,
-`\label{err_up}`, repaired with `[Nontrivial X]`): if `X` is nontrivial and the rate `R > 0`
-satisfies `R > H_{XY} - H_Y + 5 * ε` and the binary codes `C n ⊆ {0, 1}^n` have size exceeding
-`2^(n * R) - 1`, then for all sufficiently large `n` there exists a `Y`-dependent encoder `f₀` on
-`C n` whose error probability satisfies `encodingErrorProb p f₀ ≤ 4 * ε`. -/
+/-- Achievable-rate upper bound on encoding error probability (Theorem 1(a),
+`msast_prob_bds_str.tex:204-216`, repaired with `[Nontrivial X]`): if `X` is nontrivial and the
+rate `R > 0` satisfies `R > H_{XY} - H_Y + 5 * ε` and the binary codes `C n ⊆ {0, 1}^n` have
+size exceeding `2^(n * R) - 1`, then for all sufficiently large `n` there exists a `Y`-dependent
+encoder `f₀` on `C n` whose error probability satisfies `encodingErrorProb p f₀ ≤ 4 * ε`. -/
 theorem eventually_exists_dependentEncoder_errorProb_le
     [Fintype X] [Fintype Y] [Nontrivial X]
     (p : ℕ → PMF (X × Y)) {ε₁ ε₂ H_XY H_Y ε R : ℝ}
@@ -763,10 +763,11 @@ theorem eventually_exists_dependentEncoder_errorProb_le
     congr 1; ring
   linarith
 
-/-- Converse lower bound on encoding error probability (Theorem 1(b), `\label{main_thm}`,
-`\label{err_low}`): if the rate `R > 0` satisfies `R < H_{XY} - H_Y - 3 * ε` and the binary
-codes `C n ⊆ {0, 1}^n` have size at most `2^(n * R) + 1`, then for all sufficiently large `n` every
-`Y`-dependent encoder `f` on `C n` has error probability `encodingErrorProb p f ≥ 1 - 4 * ε`. -/
+/-- Converse lower bound on encoding error probability (Theorem 1(b),
+`msast_prob_bds_str.tex:217-221`): if the rate `R > 0` satisfies `R < H_{XY} - H_Y - 3 * ε` and the
+binary codes `C n ⊆ {0, 1}^n` have size at most `2^(n * R) + 1`, then for all sufficiently large
+`n` every `Y`-dependent encoder `f` on `C n` has error probability
+`encodingErrorProb p f ≥ 1 - 4 * ε`. -/
 theorem eventually_forall_dependentEncoder_errorProb_ge
     [Fintype X] [Fintype Y]
     (p : ℕ → PMF (X × Y)) {ε₁ ε₂ H_XY H_Y ε R : ℝ}
@@ -813,10 +814,10 @@ private lemma tendsto_cesaro_const (c : ℝ) :
   have hn_ne : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (ne_of_gt hn)
   simp [Finset.sum_const, nsmul_eq_mul, mul_div_cancel_left₀ c hn_ne]
 
-/-- Counterexample refuting the literal statement of Theorem 1(a) (`\label{main_thm}`,
-`\label{err_up}` in `msast_prob_bds_str.tex:204`) when `X` has cardinality `1`: on
-`X = Unit, Y = Bool` with uniform marginals (`ε₁ = ε₂ = 1/2 > 0`), `H_XY = H_Y = 1 > 0`,
-`ε = 1/16 > 0`, and `0 < R = 1/2 < 1`, all standing and local hypotheses of Theorem 1(a) hold
+/-- Counterexample refuting the literal statement of Theorem 1(a)
+(`msast_prob_bds_str.tex:204-216`) when `X` has cardinality `1`: on `X = Unit, Y = Bool` with
+uniform marginals (`ε₁ = ε₂ = 1/2 > 0`), `H_XY = H_Y = 1 > 0`, `ε = 1/16 > 0`, and
+`0 < R = 1/2 < 1`, all standing and local hypotheses of Theorem 1(a) hold
 (`H_XY - H_Y + 5 * ε = 5/16 < 1/2 = R`), yet for every even `n ≥ 2` and every code `C` of size
 `2^(n * R) ≥ 2` no `Y`-dependent injective encoder `C → (Fin n → Unit)` can exist. -/
 theorem theorem1a_false_unit_alphabet :

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jan Krajíček, "Extended Nullstellensatz
-   proof systems", arXiv:2301.10617v1, https://arxiv.org/abs/2301.10617, DOI:
+   proof systems", arXiv:2301.10617v3, https://arxiv.org/abs/2301.10617, DOI:
    https://doi.org/10.1090/proc/16709. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,11 +25,11 @@ import Mathlib.Tactic.Ring
 # Section 5 (Part 2a): Formula Polynomial Encoding and Stratified Extension Hierarchy
 
 This module formalizes the polynomial translation of bounded-depth $F_\ell(\mathrm{MOD}_p)$
-formulas into the stratified extension-variable hierarchy of Theorem `\label{2.2}`
+formulas into the stratified extension-variable hierarchy of Theorem 5.2
 (`(BIKPRS, Thm. 6.7(1))`) from Section 5 of Jan Krajíček,
-*"Extended Nullstellensatz proof systems"* (`arXiv:2301.10617v1`). Connective-flattening lemmas
+*"Extended Nullstellensatz proof systems"* (`arXiv:2301.10617v3`). Connective-flattening lemmas
 (`inNSIdeal_formulaPoly_or_sub`, `inNSIdeal_formulaPoly_and_sub`) live in
-`FregeConnectiveFlattening.lean`, and Lemma `\label{easy}` (`php_frege_equivalence`) lives in
+`FregeConnectiveFlattening.lean`, and Lemma 5.1 (`php_frege_equivalence`) lives in
 `FregeSimulation.lean`.
 
 ## Main declarations
@@ -47,7 +47,7 @@ formulas into the stratified extension-variable hierarchy of Theorem `\label{2.2
 
 ## Source correspondence
 
-- `main.tex` (Section 5, Theorem `\label{2.2}`, lines 831–850):
+- `main.tex` (Section 5, Theorem 5.2, lines 852–885):
   stratified extension hierarchy and inductive polynomial translation of $\mathrm{MOD}_p$ formulas.
 
 ## Formalization Notes
@@ -55,7 +55,7 @@ formulas into the stratified extension-variable hierarchy of Theorem `\label{2.2
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2301_10617
 
@@ -200,7 +200,8 @@ private lemma size_mem_andArgs_le_left {p : ℕ} {σ : Type*} {a χ : ModPFormul
 
 /-- Inductive polynomial encoding of a $\mathrm{MOD}_p$-formula using stratified companion
 disjunction gadgets (`disjPoly`) for flattened $\bigvee$ and $\bigwedge$ gates. -/
-@[simp] noncomputable def formulaPoly {p h N : ℕ} {σ : Type*} [DecidableEq σ]
+@[expose, simp, nolint defsWithUnderscore]
+noncomputable def formulaPoly {p h N : ℕ} {σ : Type*} [DecidableEq σ]
     (F_vars : Finset σ) (idxOf : ModPFormula p σ → Fin N) :
     ModPFormula p σ → MvPolynomial (σ ⊕ (Fin N × Fin h × Fin N)) (ZMod p)
   | .const false => 0
@@ -259,6 +260,7 @@ lemma formulaPoly_and_eq {p h N : ℕ} {σ : Type*} [DecidableEq σ]
 
 /-- Companion extension block attached to a subformula $\varphi$ of alternation depth $t$
 when $\varphi$ is an $\vee$- or $\wedge$-formula with strictly fewer than $N$ flattened children. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def blockOf {p h N : ℕ} {σ : Type*} [DecidableEq σ]
     (F_vars : Finset σ) (idxOf : ModPFormula p σ → Fin N) (φ : ModPFormula p σ) :
     Option (ExtensionBlock p σ (Fin N × Fin h × Fin N) h) :=
@@ -291,6 +293,7 @@ noncomputable def blockOf {p h N : ℕ} {σ : Type*} [DecidableEq σ]
 
 /-- The $(\ell + 1)$-level list of companion extension blocks constructed from a deduplicated
 subformula list `SubList`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def levelsOfSubList {p ℓ h N : ℕ} {σ : Type*} [DecidableEq σ]
     (F_vars : Finset σ) (SubList : List (ModPFormula p σ)) (idxOf : ModPFormula p σ → Fin N) :
     List (List (ExtensionBlock p σ (Fin N × Fin h × Fin N) h)) :=
@@ -686,7 +689,7 @@ lemma levelsOfSubList_extCard_le {p ℓ h N : ℕ} {σ : Type*} [DecidableEq σ]
 
 /-- Inductive degree bound $((p + 1)(h + 1))^t$ for translating alternation-depth-$t$
 $\mathrm{MOD}_p$-formulas into Stratified Extended Nullstellensatz. -/
-def transDegBound (p h t : ℕ) : ℕ :=
+@[expose, nolint defsWithUnderscore] def transDegBound (p h t : ℕ) : ℕ :=
   ((p + 1) * (h + 1)) ^ t
 
 /-- Inductive recurrence for `transDegBound` at `t + 1`. -/

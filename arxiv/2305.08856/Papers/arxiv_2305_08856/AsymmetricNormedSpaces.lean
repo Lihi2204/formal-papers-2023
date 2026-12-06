@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: L. Benítez-Babilonia, R. Felipe, L. Rubio,
    "Some results of fixed point of non-expansive mappings on asymmetric spaces",
-   arXiv:2305.08856, https://arxiv.org/abs/2305.08856. Public domain dedication under CC0 1.0
+   arXiv:2305.08856v1, https://arxiv.org/abs/2305.08856. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -16,32 +16,31 @@ public import Mathlib.Analysis.Convex.Basic
 /-!
 # Section 3 (Part 1): Asymmetric Normed Spaces, $f$-Banach Spaces, and Lipschitz Mapping Classes
 
-This module formalizes the first part of Section 3 (`\label{Sec3}`, `main.tex:288–357`) of
+This module formalizes the first part of Section 3 (`main.tex:288–357`) of
 L. Benítez-Babilonia, R. Felipe, and L. Rubio, *Some results of fixed point of non-expansive
 mappings on asymmetric spaces* (`arXiv:2305.08856v1`) on top of the canonical shared carrier
 `Metric.AsymmetricNorm` from `PaperLib.Topology.QuasiMetric.Basic`.
 
 ## Main definitions and results
 
-- `IsAsymmetricNorm` (`\label{NA}`, `main.tex:292–301`): Asymmetric norm axioms AN1–AN4 on a real
-  vector space and bridge to `Metric.AsymmetricNorm`.
-- `examplePlanarAsymmetricNorm`, `exampleUpperAsymmetricNorm` (`\label{NAE!}`,
-  `main.tex:302–312`): Example 3.2 ($\|(x, y)| = \max\{0, y - x, y + x\}$ on $\mathbb{R}^2$) and
-  Example 3.3 ($\|x|_u = x \vee 0 = \max\{x, 0\}$ on $\mathbb{R}$, identified with
+- `IsAsymmetricNorm` (**Definition 5**, `main.tex:292–301`): Asymmetric norm axioms AN1–AN4 on a
+  real vector space and bridge to `Metric.AsymmetricNorm`.
+- `examplePlanarAsymmetricNorm`, `exampleUpperAsymmetricNorm` (**Examples 2–3**,
+  `main.tex:302–312`): Example 2 ($\|(x, y)| = \max\{0, y - x, y + x\}$ on $\mathbb{R}^2$) and
+  Example 3 ($\|x|_u = x \vee 0 = \max\{x, 0\}$ on $\mathbb{R}$, identified with
   `Metric.upperAsymmetricNorm`).
-- `forwardNormDist`, `backwardNormDist`, `IsForwardBanach`, `IsBackwardBanach` (`\label{BAsim}`,
+- `forwardNormDist`, `backwardNormDist`, `IsForwardBanach`, `IsBackwardBanach` (**Definition 6**,
   `main.tex:313–316`): Induced asymmetric distances $d(x, y) = \|y - x|$ (`p.quasiMetric`) and
   $\hat{d}(x, y) = \|x - y|$, $f$-Banach and $b$-Banach spaces, convexity of $f$-closures, and
   multiplicative characterization of `ForwardImpBackwardConvergence p.quasiMetric`.
 - `IsForwardLipschitzWith`, `IsForwardLipschitz`, `forwardLipschitzConst`,
   `IsBackwardLipschitzWith`, `IsBackwardLipschitz`, `backwardLipschitzConst`,
   `IsForwardNonexpansive`, `IsBackwardNonexpansive`, `IsForwardContraction`,
-  `IsBackwardContraction`, `IsForwardShrinkage`, `IsBackwardShrinkage` (`\label{df2}`,
-  `main.tex:319–344`): Definition 3.5 mapping classes and their Lipschitz-constant
-  characterizations.
+  `IsBackwardContraction`, `IsForwardShrinkage`, `IsBackwardShrinkage` (**Definition 7**,
+  `main.tex:319–344`): Definition 7 mapping classes and their Lipschitz-constant characterizations.
 - `exampleDistD1`, `exampleAsymmetricNormD1`, `exampleMapHalf`,
-  `isForwardContraction_exampleMapHalf`, `not_isBackwardContraction_exampleMapHalf` (`\label{daa1}`,
-  `main.tex:346–355`): Example 3.6 and its underlying strictly asymmetric $f$-Banach norm on
+  `isForwardContraction_exampleMapHalf`, `not_isBackwardContraction_exampleMapHalf` (**Example 4**,
+  `main.tex:346–355`): Example 4 and its underlying strictly asymmetric $f$-Banach norm on
   $\mathbb{R}$.
 -/
 
@@ -55,13 +54,13 @@ namespace Papers.arxiv_2305_08856
 
 variable {X : Type*}
 
-/-! ### Section 3.0: Asymmetric normed spaces, Examples 3.2 & 3.3, and $f$- and $b$-Banach spaces -/
+/-! ### Section 3.0: Asymmetric normed spaces, Examples 2 & 3, and $f$- and $b$-Banach spaces -/
 
 section AsymmetricNorms
 
 variable [AddCommGroup X] [Module ℝ X]
 
-/-- **Definition 3.1** (`\label{NA}`, `main.tex:292–301`): A function $p : X \to \mathbb{R}$ on a
+/-- **Definition 5** (`main.tex:292–301`): A function $p : X \to \mathbb{R}$ on a
 real vector space $X$ is an *asymmetric norm* if it satisfies:
 - AN1: $p(x) \ge 0$ for all $x \in X$;
 - AN2: $p(x) = 0 \wedge p(-x) = 0 \iff x = 0$ for all $x \in X$;
@@ -128,7 +127,7 @@ theorem backwardNormDist_def (p : Metric.AsymmetricNorm X) :
 theorem backwardNormDist_apply (p : Metric.AsymmetricNorm X) (x y : X) :
     backwardNormDist p x y = p (x - y) := by rfl
 
-/-- **Definition 3.4** (`\label{BAsim}`, `main.tex:314–316`): The asymmetric normed space
+/-- **Definition 6** (`main.tex:314–316`): The asymmetric normed space
 $(X, \|\cdot|)$ is *$f$-Banach* if it is $f$-complete in $d(x, y) = \|y - x|$. -/
 def IsForwardBanach (p : Metric.AsymmetricNorm X) : Prop :=
   IsForwardComplete p.quasiMetric
@@ -140,7 +139,7 @@ theorem isForwardBanach_def (p : Metric.AsymmetricNorm X) :
 theorem isForwardBanach_iff {p : Metric.AsymmetricNorm X} :
     IsForwardBanach p ↔ IsForwardComplete p.quasiMetric := by exact Iff.rfl
 
-/-- **Definition 3.4** (`\label{BAsim}`, `main.tex:314–316`): The asymmetric normed space
+/-- **Definition 6** (`main.tex:314–316`): The asymmetric normed space
 $(X, \|\cdot|)$ is *$b$-Banach* if it is $b$-complete in $\hat{d}(x, y) = \|x - y|$. -/
 def IsBackwardBanach (p : Metric.AsymmetricNorm X) : Prop :=
   IsBackwardComplete (backwardNormDist p)
@@ -254,9 +253,9 @@ theorem forwardImpBackwardConvergence_iff_exists_neg_le_mul (p : Metric.Asymmetr
 
 end AsymmetricNorms
 
-/-! ### Examples 3.2 and 3.3 -/
+/-! ### Examples 2 and 3 -/
 
-/-- **Example 3.2** (`\label{NAE!}`, `main.tex:302–304`): The asymmetric norm
+/-- **Example 2** (`main.tex:302–304`): The asymmetric norm
 $\|(x, y)| = \max\{0, y - x, y + x\}$ on $\mathbb{R} \times \mathbb{R}$. -/
 def examplePlanarAsymmetricNorm : Metric.AsymmetricNorm (ℝ × ℝ) where
   toFun v := max 0 (max (v.2 - v.1) (v.2 + v.1))
@@ -297,7 +296,7 @@ theorem isAsymmetricNorm_examplePlanarAsymmetricNorm :
     IsAsymmetricNorm (examplePlanarAsymmetricNorm : ℝ × ℝ → ℝ) :=
   isAsymmetricNorm_coe examplePlanarAsymmetricNorm
 
-/-- **Example 3.3** (`\label{upper}`, `main.tex:306–312`): The asymmetric norm
+/-- **Example 3** (`main.tex:306–312`): The asymmetric norm
 $\|x|_u = x \vee 0 = \max\{x, 0\}$ on $\mathbb{R}$, backed by `Metric.upperAsymmetricNorm`. -/
 def exampleUpperAsymmetricNorm : Metric.AsymmetricNorm ℝ :=
   Metric.upperAsymmetricNorm
@@ -313,9 +312,9 @@ theorem isAsymmetricNorm_exampleUpperAsymmetricNorm :
     IsAsymmetricNorm (exampleUpperAsymmetricNorm : ℝ → ℝ) :=
   isAsymmetricNorm_coe exampleUpperAsymmetricNorm
 
-/-! ### Definition 3.5: Lipschitz, non-expansive, contraction, and shrinkage maps -/
+/-! ### Definition 7: Lipschitz, non-expansive, contraction, and shrinkage maps -/
 
-/-- **Definition 3.5** (`\label{df2}`, `main.tex:319–325`): $T : X \to X$ is
+/-- **Definition 7** (`main.tex:319–325`): $T : X \to X$ is
 *$f$-Lipschitz with constant $k$* if $0 \le k$ and $d(Tx, Ty) \le k \, d(x, y)$ for all
 $x, y \in X$. -/
 def IsForwardLipschitzWith (d : X → X → ℝ) (k : ℝ) (T : X → X) : Prop :=
@@ -329,7 +328,7 @@ theorem isForwardLipschitzWith_iff {d : X → X → ℝ} {k : ℝ} {T : X → X}
     IsForwardLipschitzWith d k T ↔ 0 ≤ k ∧ ∀ x y : X, d (T x) (T y) ≤ k * d x y := by
   exact Iff.rfl
 
-/-- **Definition 3.5** (`\label{df2}`, `main.tex:319–325`): $T : X \to X$ is *$f$-Lipschitz* if
+/-- **Definition 7** (`main.tex:319–325`): $T : X \to X$ is *$f$-Lipschitz* if
 there exists $k \ge 0$ such that `IsForwardLipschitzWith d k T`. -/
 def IsForwardLipschitz (d : X → X → ℝ) (T : X → X) : Prop :=
   ∃ k : ℝ, IsForwardLipschitzWith d k T
@@ -338,7 +337,7 @@ theorem isForwardLipschitz_def (d : X → X → ℝ) (T : X → X) :
     IsForwardLipschitz d T = ∃ k : ℝ, IsForwardLipschitzWith d k T := by rfl
 
 /-- The *Lipschitz $f$-constant* $k_f$ of $T$ (`main.tex:324`): the smallest $k \ge 0$ satisfying
-(\ref{Lip1}). -/
+Eq. (6) (`main.tex:321`). -/
 def forwardLipschitzConst (d : X → X → ℝ) (T : X → X) : ℝ :=
   sInf {k : ℝ | IsForwardLipschitzWith d k T}
 
@@ -366,7 +365,7 @@ theorem forwardLipschitzConst_le {d : X → X → ℝ} {k : ℝ} {T : X → X}
     (hk : IsForwardLipschitzWith d k T) : forwardLipschitzConst d T ≤ k :=
   csInf_le ⟨0, fun _ h ↦ h.1⟩ hk
 
-/-- **Definition 3.5** (`\label{df2}`, `main.tex:326–331`): $T : X \to X$ is
+/-- **Definition 7** (`main.tex:326–331`): $T : X \to X$ is
 *$b$-Lipschitz with constant $l$* if $0 \le l$ and $d(Tx, Ty) \le l \, d(y, x)$ for all
 $x, y \in X$. -/
 def IsBackwardLipschitzWith (d : X → X → ℝ) (l : ℝ) (T : X → X) : Prop :=
@@ -380,7 +379,7 @@ theorem isBackwardLipschitzWith_iff {d : X → X → ℝ} {l : ℝ} {T : X → X
     IsBackwardLipschitzWith d l T ↔ 0 ≤ l ∧ ∀ x y : X, d (T x) (T y) ≤ l * d y x := by
   exact Iff.rfl
 
-/-- **Definition 3.5** (`\label{df2}`, `main.tex:326–331`): $T : X \to X$ is *$b$-Lipschitz* if
+/-- **Definition 7** (`main.tex:326–331`): $T : X \to X$ is *$b$-Lipschitz* if
 there exists $l \ge 0$ such that `IsBackwardLipschitzWith d l T`. -/
 def IsBackwardLipschitz (d : X → X → ℝ) (T : X → X) : Prop :=
   ∃ l : ℝ, IsBackwardLipschitzWith d l T
@@ -389,7 +388,7 @@ theorem isBackwardLipschitz_def (d : X → X → ℝ) (T : X → X) :
     IsBackwardLipschitz d T = ∃ l : ℝ, IsBackwardLipschitzWith d l T := by rfl
 
 /-- The *Lipschitz $b$-constant* $l_b$ of $T$ (`main.tex:330`): the smallest $l \ge 0$ satisfying
-(\ref{Lip2}). -/
+Eq. (7) (`main.tex:327`). -/
 def backwardLipschitzConst (d : X → X → ℝ) (T : X → X) : ℝ :=
   sInf {l : ℝ | IsBackwardLipschitzWith d l T}
 
@@ -415,7 +414,7 @@ theorem backwardLipschitzConst_le {d : X → X → ℝ} {l : ℝ} {T : X → X}
     (hl : IsBackwardLipschitzWith d l T) : backwardLipschitzConst d T ≤ l :=
   csInf_le ⟨0, fun _ h ↦ h.1⟩ hl
 
-/-- **Definition 3.5** (`main.tex:334`): $T : X \to X$ is *$f$-non-expansive* if $T$ is
+/-- **Definition 7** (`main.tex:334`): $T : X \to X$ is *$f$-non-expansive* if $T$ is
 $f$-Lipschitz with $0 \le k_f \le 1$ (equivalently $d(Tx, Ty) \le d(x, y)$ for all $x, y \in X$,
 coinciding with `Metric.IsQuasiNonexpansive d d T`). -/
 def IsForwardNonexpansive (d : X → X → ℝ) (T : X → X) : Prop :=
@@ -449,7 +448,7 @@ theorem isForwardNonexpansiveOn_def (d : X → X → ℝ) (K : Set X) (T : X →
 theorem isForwardNonexpansiveOn_iff {d : X → X → ℝ} {K : Set X} {T : X → X} :
     IsForwardNonexpansiveOn d K T ↔ ∀ x ∈ K, ∀ y ∈ K, d (T x) (T y) ≤ d x y := by exact Iff.rfl
 
-/-- **Definition 3.5** (`main.tex:334`): $T : X \to X$ is *$b$-non-expansive* if $T$ is
+/-- **Definition 7** (`main.tex:334`): $T : X \to X$ is *$b$-non-expansive* if $T$ is
 $b$-Lipschitz with $0 \le l_b \le 1$ (equivalently $d(Tx, Ty) \le d(y, x)$ for all $x, y \in X$). -/
 def IsBackwardNonexpansive (d : X → X → ℝ) (T : X → X) : Prop :=
   ∀ x y : X, d (T x) (T y) ≤ d y x
@@ -471,7 +470,7 @@ theorem isBackwardNonexpansive_iff_const_le_one {d : X → X → ℝ} [Metric.Is
   · exact (hLip.isBackwardLipschitzWith_const.2 x y).trans
       (mul_le_of_le_one_left (Metric.IsT0QuasiMetric.nonneg d y x) hle)
 
-/-- **Definition 3.5** (`main.tex:335`): $T : X \to X$ is an *$f$-contraction* if $T$ is
+/-- **Definition 7** (`main.tex:335`): $T : X \to X$ is an *$f$-contraction* if $T$ is
 $f$-Lipschitz with $0 \le k_f < 1$ (equivalently, there exists $k \in [0, 1)$ such that
 $d(Tx, Ty) \le k \, d(x, y)$ for all $x, y \in X$). -/
 def IsForwardContraction (d : X → X → ℝ) (T : X → X) : Prop :=
@@ -496,7 +495,7 @@ theorem isForwardContraction_iff_const_lt_one {d : X → X → ℝ} [Metric.IsT0
       ⟨forwardLipschitzConst d T, forwardLipschitzConst_nonneg d T, hlt,
         hLip.isForwardLipschitzWith_const.2⟩⟩
 
-/-- **Definition 3.5** (`main.tex:335`): $T : X \to X$ is a *$b$-contraction* if $T$ is
+/-- **Definition 7** (`main.tex:335`): $T : X \to X$ is a *$b$-contraction* if $T$ is
 $b$-Lipschitz with $0 \le l_b < 1$ (equivalently, there exists $l \in [0, 1)$ such that
 $d(Tx, Ty) \le l \, d(y, x)$ for all $x, y \in X$). -/
 def IsBackwardContraction (d : X → X → ℝ) (T : X → X) : Prop :=
@@ -521,7 +520,7 @@ theorem isBackwardContraction_iff_const_lt_one {d : X → X → ℝ} [Metric.IsT
       ⟨backwardLipschitzConst d T, backwardLipschitzConst_nonneg d T, hlt,
         hLip.isBackwardLipschitzWith_const.2⟩⟩
 
-/-- **Definition 3.5** (`\label{fct}`, `main.tex:337–340`): $T : X \to X$ is *$f$-shrinkage* if
+/-- **Definition 7** (`main.tex:337–340`, Eq. (8)): $T : X \to X$ is *$f$-shrinkage* if
 $d(Tx, Ty) < d(x, y)$ for all $x, y \in X$ with $x \ne y$. -/
 def IsForwardShrinkage (d : X → X → ℝ) (T : X → X) : Prop :=
   ∀ x y : X, x ≠ y → d (T x) (T y) < d x y
@@ -542,7 +541,7 @@ theorem IsForwardShrinkage.isForwardNonexpansive {d : X → X → ℝ} [Metric.I
     simp [Metric.IsT0QuasiMetric.self d]
   · exact (hT x y hxy).le
 
-/-- **Definition 3.5** (`\label{bct}`, `main.tex:341–344`): $T : X \to X$ is *$b$-shrinkage* if
+/-- **Definition 7** (`main.tex:341–344`, Eq. (9)): $T : X \to X$ is *$b$-shrinkage* if
 $d(Tx, Ty) < d(y, x)$ for all $x, y \in X$ with $x \ne y$. -/
 def IsBackwardShrinkage (d : X → X → ℝ) (T : X → X) : Prop :=
   ∀ x y : X, x ≠ y → d (T x) (T y) < d y x
@@ -554,9 +553,9 @@ theorem isBackwardShrinkage_def (d : X → X → ℝ) (T : X → X) :
 theorem isBackwardShrinkage_iff {d : X → X → ℝ} {T : X → X} :
     IsBackwardShrinkage d T ↔ ∀ x y : X, x ≠ y → d (T x) (T y) < d y x := by exact Iff.rfl
 
-/-! ### Example 3.6 -/
+/-! ### Example 4 -/
 
-/-- **Example 3.6** (`\label{daa1}`, `main.tex:346–355`): The function
+/-- **Example 4** (`main.tex:346–355`): The function
 $d_1 : \mathbb{R} \to \mathbb{R} \to \mathbb{R}$ defined by $d_1(x, y) = y - x$ if $y \ge x$ and
 $\frac{1}{4}(x - y)$ if $x > y$. -/
 def exampleDistD1 (x y : ℝ) : ℝ :=
@@ -606,17 +605,15 @@ theorem exampleAsymmetricNormD1_quasiMetric :
   congr 1
   ring
 
-/-- **Example 3.6** (`\label{daa1}`, `main.tex:346–355`): $(\mathbb{R}, d_1)$ is an asymmetric
-space. -/
-instance instIsT0QuasiMetricExampleDistD1 : Metric.IsT0QuasiMetric exampleDistD1 := by
+/-- **Example 4** (`main.tex:346–355`): $(\mathbb{R}, d_1)$ is an asymmetric space. -/
+scoped instance instIsT0QuasiMetricExampleDistD1 : Metric.IsT0QuasiMetric exampleDistD1 := by
   rw [← exampleAsymmetricNormD1_quasiMetric]
   infer_instance
 
 theorem isAsymmetricDistance_exampleDistD1 : IsAsymmetricDistance exampleDistD1 :=
   isAsymmetricDistance_iff_isT0QuasiMetric.mpr inferInstance
 
-/-- The halving map $Tx = \frac{1}{2}x$ on $\mathbb{R}$ from **Example 3.6** (`\label{daa1}`,
-`main.tex:354`). -/
+/-- The halving map $Tx = \frac{1}{2}x$ on $\mathbb{R}$ from **Example 4** (`main.tex:354`). -/
 def exampleMapHalf (x : ℝ) : ℝ := (1 / 2 : ℝ) * x
 
 theorem exampleMapHalf_def : exampleMapHalf = fun x : ℝ ↦ (1 / 2 : ℝ) * x := by rfl
@@ -624,7 +621,7 @@ theorem exampleMapHalf_def : exampleMapHalf = fun x : ℝ ↦ (1 / 2 : ℝ) * x 
 @[simp]
 theorem exampleMapHalf_apply (x : ℝ) : exampleMapHalf x = (1 / 2 : ℝ) * x := by rfl
 
-/-- **Example 3.6** (`\label{daa1}`, `main.tex:346–355`): For $(\mathbb{R}, d_1)$, the mapping
+/-- **Example 4** (`main.tex:346–355`): For $(\mathbb{R}, d_1)$, the mapping
 $Tx = \frac{1}{2}x$ is an $f$-contraction (with $k = 1/2$) but *not* a $b$-contraction. -/
 theorem isForwardContraction_exampleMapHalf :
     IsForwardContraction exampleDistD1 exampleMapHalf := by

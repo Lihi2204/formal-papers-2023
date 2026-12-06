@@ -181,6 +181,7 @@ theorem isAlmostInnerRickart_of_innerRJ {F A : Type*} [CommRing F] [Invertible (
     fun ⟨hp, hy⟩ ↦ ⟨hzero.mp (hy_iff.mpr (hrange.mpr hp)), hy⟩⟩
 
 /-- Canonical `F`-linear equivalence `A ≃ₗ[F] Aˢʸᵐ` sending `a ↦ SymAlg.sym a` for unital `A`. -/
+@[nolint defsWithUnderscore]
 def symLinearEquiv (F A : Type*) [Semiring F] [AddCommMonoid A] [Module F A] : A ≃ₗ[F] Aˢʸᵐ :=
   { toFun := SymAlg.sym, invFun := SymAlg.unsym, left_inv := SymAlg.unsym_sym,
     right_inv := SymAlg.sym_unsym, map_add' := SymAlg.sym_add, map_smul' := SymAlg.sym_smul }
@@ -345,6 +346,7 @@ section Example2
 
 /-- The elementary matrix unit `e_{2i, 2i+1}` (corresponding to `e_{2i-1, 2i}` in 1-based
 indexing) in `M_{2k}(ℝ)`. -/
+@[nolint defsWithUnderscore]
 def example2aUnit (k : ℕ) (i : Fin k) : Matrix (Fin (2 * k)) (Fin (2 * k)) ℝ :=
   Matrix.single ⟨2 * i.val, by omega⟩ ⟨2 * i.val + 1, by omega⟩ 1
 
@@ -355,6 +357,7 @@ theorem example2aUnit_def (k : ℕ) (i : Fin k) :
 
 /-- The elementary matrix unit `e_{2i+1, 2i}` (corresponding to `e_{2i, 2i-1}` in 1-based
 indexing) in `M_{2k}(ℝ)`. -/
+@[nolint defsWithUnderscore]
 def example2bUnit (k : ℕ) (i : Fin k) : Matrix (Fin (2 * k)) (Fin (2 * k)) ℝ :=
   Matrix.single ⟨2 * i.val + 1, by omega⟩ ⟨2 * i.val, by omega⟩ 1
 
@@ -384,10 +387,12 @@ theorem example2bUnit_def (k : ℕ) (i : Fin k) :
   apply Matrix.single_mul_single_of_ne; intro h; have hv := congrArg Fin.val h; dsimp at hv; omega
 
 /-- Submodule of `M_{2k}(ℝ)` spanned by `{e_{2i, 2i+1} | i : Fin k}`. -/
+@[nolint defsWithUnderscore]
 def example2aNilSubmodule (k : ℕ) : Submodule ℝ (Matrix (Fin (2 * k)) (Fin (2 * k)) ℝ) :=
   Submodule.span ℝ (Set.range (example2aUnit k))
 
 /-- Submodule of `M_{2k}(ℝ)` spanned by `{e_{2i+1, 2i} | i : Fin k}`. -/
+@[nolint defsWithUnderscore]
 def example2bNilSubmodule (k : ℕ) : Submodule ℝ (Matrix (Fin (2 * k)) (Fin (2 * k)) ℝ) :=
   Submodule.span ℝ (Set.range (example2bUnit k))
 
@@ -472,24 +477,28 @@ private def unitalSpanOneSup {M : Type*} [Ring M] [Algebra ℝ M] (P : Submodule
 
 /-- **Example 2(a)**: The associative subalgebra `ℝ • 1 + ∑_{i=1}^k ℝ e_{2i-1, 2i}`
 of `M_{2k}(ℝ)`. -/
+@[nolint defsWithUnderscore]
 def example2aSubalg (k : ℕ) : NonUnitalSubalgebra ℝ (Matrix (Fin (2 * k)) (Fin (2 * k)) ℝ) :=
   unitalSpanOneSup (example2aNilSubmodule k)
     (fun _ hx _ hy ↦ example2aNilSubmodule_mul_eq_zero hx hy)
 
 /-- **Example 2(b)**: The associative subalgebra `ℝ • 1 + ∑_{i=1}^k ℝ e_{2i, 2i-1}`
 of `M_{2k}(ℝ)`. -/
+@[nolint defsWithUnderscore]
 def example2bSubalg (k : ℕ) : NonUnitalSubalgebra ℝ (Matrix (Fin (2 * k)) (Fin (2 * k)) ℝ) :=
   unitalSpanOneSup (example2bNilSubmodule k)
     (fun _ hx _ hy ↦ example2bNilSubmodule_mul_eq_zero hx hy)
 
 /-- **Example 2(c)**: The strictly nilpotent associative subalgebra `∑_{i=1}^k ℝ e_{2i-1, 2i}`
 of `M_{2k}(ℝ)`. -/
+@[nolint defsWithUnderscore]
 def example2cSubalg (k : ℕ) : NonUnitalSubalgebra ℝ (Matrix (Fin (2 * k)) (Fin (2 * k)) ℝ) :=
   (example2aNilSubmodule k).toNonUnitalSubalgebra
     (fun _ _ hx hy ↦ by rw [example2aNilSubmodule_mul_eq_zero hx hy]; exact zero_mem _)
 
 /-- **Example 2(d)**: The strictly nilpotent associative subalgebra `∑_{i=1}^k ℝ e_{2i, 2i-1}`
 of `M_{2k}(ℝ)`. -/
+@[nolint defsWithUnderscore]
 def example2dSubalg (k : ℕ) : NonUnitalSubalgebra ℝ (Matrix (Fin (2 * k)) (Fin (2 * k)) ℝ) :=
   (example2bNilSubmodule k).toNonUnitalSubalgebra
     (fun _ _ hx hy ↦ by rw [example2bNilSubmodule_mul_eq_zero hx hy]; exact zero_mem _)
@@ -535,19 +544,23 @@ private def idealInSubalg {M : Type*} [Ring M] [Algebra ℝ M] (P : Submodule �
     rw [NonUnitalSubsemiring.coe_mul, hP x hx y hy]; exact zero_mem P)
 
 /-- The one-dimensional semisimple subalgebra `ℝ • 1` inside `example2aSubalg k`. -/
+@[nolint defsWithUnderscore]
 def example2aCenter (k : ℕ) : NonUnitalSubalgebra ℝ (example2aSubalg k) :=
   spanOneInSubalg (example2aSubalg k) (mem_example2aSubalg_iff.mpr ⟨1, 0, zero_mem _, by simp⟩)
 
 /-- The nilpotent two-sided ideal `∑_{i=1}^k ℝ e_{2i-1, 2i}` inside `example2aSubalg k`. -/
+@[nolint defsWithUnderscore]
 def example2aNil (k : ℕ) : NonUnitalSubalgebra ℝ (example2aSubalg k) :=
   idealInSubalg (example2aNilSubmodule k)
     (fun _ hx _ hy ↦ example2aNilSubmodule_mul_eq_zero hx hy) (example2aSubalg k)
 
 /-- The one-dimensional semisimple subalgebra `ℝ • 1` inside `example2bSubalg k`. -/
+@[nolint defsWithUnderscore]
 def example2bCenter (k : ℕ) : NonUnitalSubalgebra ℝ (example2bSubalg k) :=
   spanOneInSubalg (example2bSubalg k) (mem_example2bSubalg_iff.mpr ⟨1, 0, zero_mem _, by simp⟩)
 
 /-- The nilpotent two-sided ideal `∑_{i=1}^k ℝ e_{2i, 2i-1}` inside `example2bSubalg k`. -/
+@[nolint defsWithUnderscore]
 def example2bNil (k : ℕ) : NonUnitalSubalgebra ℝ (example2bSubalg k) :=
   idealInSubalg (example2bNilSubmodule k)
     (fun _ hx _ hy ↦ example2bNilSubmodule_mul_eq_zero hx hy) (example2bSubalg k)
@@ -809,6 +822,7 @@ theorem finrank_example3 (F : Type*) [Field F] (n : ℕ) :
     Module.finrank_pi, Fintype.card_fin, add_comm]
 
 /-- The idempotent basis element `e` of `TrivSqZeroExt F (Fin n → F)`. -/
+@[nolint defsWithUnderscore]
 def example3Idem (F : Type*) [CommRing F] (n : ℕ) : TrivSqZeroExt F (Fin n → F) :=
   TrivSqZeroExt.inl 1
 
@@ -817,6 +831,7 @@ theorem example3Idem_def (F : Type*) [CommRing F] (n : ℕ) :
     example3Idem F n = TrivSqZeroExt.inl 1 := by rfl
 
 /-- The `i`-th nilpotent basis element `e_i` of `TrivSqZeroExt F (Fin n → F)`. -/
+@[nolint defsWithUnderscore]
 def example3NilGen (F : Type*) [CommRing F] (n : ℕ) (i : Fin n) :
     TrivSqZeroExt F (Fin n → F) :=
   TrivSqZeroExt.inr (Pi.single i 1)
@@ -835,6 +850,7 @@ theorem example3_basis_mul (F : Type*) [CommRing F] (n : ℕ) (i j : Fin n) :
   refine ⟨?_, ?_, ?_, ?_⟩ <;> simp [example3Idem, example3NilGen]
 
 /-- The one-dimensional semisimple subalgebra `F e` of `TrivSqZeroExt F (Fin n → F)`. -/
+@[nolint defsWithUnderscore]
 def example3Semisimple (F : Type*) [CommRing F] (n : ℕ) :
     NonUnitalSubalgebra F (TrivSqZeroExt F (Fin n → F)) where
   carrier := {x | x.snd = 0}
@@ -851,6 +867,7 @@ def example3Semisimple (F : Type*) [CommRing F] (n : ℕ) :
 
 /-- The `n`-dimensional commutative nilpotent ideal `⨁_{i : Fin n} F e_i` of
 `TrivSqZeroExt F (Fin n → F)`. -/
+@[nolint defsWithUnderscore]
 def example3Nil (F : Type*) [CommRing F] (n : ℕ) :
     NonUnitalSubalgebra F (TrivSqZeroExt F (Fin n → F)) where
   carrier := {x | x.fst = 0}
@@ -979,6 +996,7 @@ section Example4
 
 /-- The non-unital opposite subalgebra `Sᵐᵒᵖ ≤ Aᵐᵒᵖ` corresponding to `S ≤ A`, without requiring
 a multiplicative identity on `A`. -/
+@[nolint defsWithUnderscore]
 def nonUnitalOpSubalgebra {F A : Type*} [CommSemiring F] [NonUnitalRing A] [Module F A]
     (S : NonUnitalSubalgebra F A) : NonUnitalSubalgebra F Aᵐᵒᵖ where
   carrier := MulOpposite.unop ⁻¹' (S : Set A)
@@ -1002,6 +1020,7 @@ theorem mem_nonUnitalOpSubalgebra_iff {F A : Type*} [CommSemiring F] [NonUnitalR
 /-- **Example 4 (Jordan isomorphism with opposite algebra)**: For any non-unital associative
 `F`-algebra `A` over a commutative ring `F` with `2` invertible, the symmetrized Jordan algebras
 `NormSymAlg F A` and `NormSymAlg F Aᵐᵒᵖ` are isomorphic as non-unital `F`-algebras. -/
+@[nolint defsWithUnderscore]
 def normSymMulOppositeEquiv (F A : Type*) [CommRing F] [Invertible (2 : F)] [NonUnitalRing A]
     [Module F A] : NormSymAlg F A ≃ₙₐ[F] NormSymAlg F Aᵐᵒᵖ where
   toFun x := NormSymAlg.toNormSym F (MulOpposite.op (NormSymAlg.ofNormSym x))
@@ -1038,6 +1057,7 @@ theorem normSymMulOppositeEquiv_symm_apply (F A : Type*) [CommRing F] [Invertibl
   rw [NormSymAlg.ofNormSym_toNormSym]
 
 /-- Unital `SymAlg` specialization of `normSymMulOppositeEquiv`. -/
+@[nolint defsWithUnderscore]
 def symAlgMulOppositeEquiv (F A : Type*) [CommRing F] [Ring A] [Algebra F A]
     [Invertible (2 : A)] [Invertible (2 : Aᵐᵒᵖ)] :
     Aˢʸᵐ ≃ₙₐ[F] (Aᵐᵒᵖ)ˢʸᵐ where

@@ -64,7 +64,7 @@ stability results.
   - **Section 1 (lines 81–88)**: `IsSBPOperator`, `sbpDiffMatrix`, `mul_sbpDiffMatrix`,
     `mulVec_sbpDiffMatrix`, `IsSBPOperator.two_mul_dotProduct_mulVec`, `IsDiagSBPOperator`,
     `IsConsistentSBPOperator`.
-  - **Section 2 (`\label{eq:advection}`, lines 99–105)**: `IsAdvectionSolution`,
+  - **Section 2 (Eq. (1), lines 99–105)**: `IsAdvectionSolution`,
     `isAdvectionSolution_sub`, `periodic_sub_of_periodic`.
   - **Section 2 (lines 109–120)**: `prevBlock`, `nextBlock`,
     `nextBlockEquiv`, `sbpSatRHS`, `sbpSatRHS_one`, `totalDiscreteMassSBP`,
@@ -72,7 +72,7 @@ stability results.
     `hasDerivAt_totalDiscreteMassSBP_sbpSat`, `sum_two_mul_dotProduct_sbpSatRHS`,
     `hasDerivAt_totalDiscreteEnergy_sbpSat`, `deriv_totalDiscreteEnergy_sbpSat_nonpos`,
     `totalDiscreteEnergy_le_of_sbpSat`.
-  - **Section 2 (`\label{eq:transmission}`, lines 121–127)**: `pNormSq_le_iff_posSemidef_sub`,
+  - **Section 2 (Eq. (3), lines 121–127)**: `pNormSq_le_iff_posSemidef_sub`,
     `totalDiscreteEnergy_le_iff_posSemidef_sub`, `totalDiscreteEnergy_le_of_sbpSat_shift`.
   - **Section 2 (Proposition 1, lines 130–145)**:
     `IsConsistentSBPOperator.one_dotProduct_mulVec_one`,
@@ -93,7 +93,7 @@ stability results.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2307_14034
 
@@ -127,11 +127,12 @@ section GeneralSBP
 
 /-- Predicate asserting that `(P, Q)` is a summation-by-parts (SBP) operator on `N + 1` nodes
 (`1 ≤ N`, `P` symmetric positive-definite, and `Q + Qᵀ = Rᵀ B R`). -/
+@[expose, nolint defsWithUnderscore]
 def IsSBPOperator {N : ℕ} (P Q : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ) : Prop :=
   1 ≤ N ∧ P.PosDef ∧ Q + Qᵀ = sbpBoundaryOp (N + 1)
 
 theorem isSBPOperator_def {N : ℕ} (P Q : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ) :
-    IsSBPOperator P Q = (1 ≤ N ∧ P.PosDef ∧ Q + Qᵀ = sbpBoundaryOp (N + 1)) := rfl
+    IsSBPOperator P Q = (1 ≤ N ∧ P.PosDef ∧ Q + Qᵀ = sbpBoundaryOp (N + 1)) := by rfl
 
 @[simp, grind =]
 theorem isSBPOperator_iff {N : ℕ} (P Q : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ) :
@@ -162,12 +163,13 @@ theorem sbp_eq (h : IsSBPOperator P Q) : Q + Qᵀ = sbpBoundaryOp (N + 1) := h.2
 end IsSBPOperator
 
 /-- Differentiation matrix `D = P⁻¹ Q` associated with norm matrix `P` and stiffness matrix `Q`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def sbpDiffMatrix {N : ℕ}
     (P Q : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ) : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ :=
   P⁻¹ * Q
 
 theorem sbpDiffMatrix_def {N : ℕ} (P Q : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ) :
-    sbpDiffMatrix P Q = P⁻¹ * Q := rfl
+    sbpDiffMatrix P Q = P⁻¹ * Q := by rfl
 
 /-- When `P` is positive definite, multiplying `sbpDiffMatrix P Q` on the left by `P` recovers `Q`.
 -/
@@ -201,11 +203,12 @@ theorem IsSBPOperator.two_mul_dotProduct_mulVec {N : ℕ}
   linarith
 
 /-- Squared discrete `P`-norm `‖v‖_P^2 = vᵀ P v`. -/
+@[nolint defsWithUnderscore]
 def pNormSq {N : ℕ} (P : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ) (v : Fin (N + 1) → ℝ) : ℝ :=
   v ⬝ᵥ (P *ᵥ v)
 
 theorem pNormSq_def {N : ℕ} (P : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ) (v : Fin (N + 1) → ℝ) :
-    pNormSq P v = v ⬝ᵥ (P *ᵥ v) := rfl
+    pNormSq P v = v ⬝ᵥ (P *ᵥ v) := by rfl
 
 @[simp, grind =]
 theorem pNormSq_zero {N : ℕ} (P : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ) : pNormSq P 0 = 0 := by
@@ -291,13 +294,14 @@ theorem pNormSq_diagonal_eq_weightedNormSq {N : ℕ} (p v : Fin (N + 1) → ℝ)
   rw [pNormSq_def, ← weightedInner_eq_dotProduct, weightedNormSq_def]
 
 /-- Predicate asserting that `(p, Q)` is a diagonal-norm SBP operator on `N + 1` nodes. -/
+@[expose, nolint defsWithUnderscore]
 def IsDiagSBPOperator {N : ℕ} (p : Fin (N + 1) → ℝ)
     (Q : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ) : Prop :=
   IsSBPOperator (Matrix.diagonal p) Q
 
 theorem isDiagSBPOperator_def {N : ℕ} (p : Fin (N + 1) → ℝ)
     (Q : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ) :
-    IsDiagSBPOperator p Q = IsSBPOperator (Matrix.diagonal p) Q := rfl
+    IsDiagSBPOperator p Q = IsSBPOperator (Matrix.diagonal p) Q := by rfl
 
 @[simp, grind =]
 theorem isDiagSBPOperator_iff {N : ℕ} (p : Fin (N + 1) → ℝ)
@@ -340,6 +344,7 @@ theorem isDiagSBPOperator_iff_isFSBPOperator_bot {N : ℕ} (hN : 1 ≤ N) (x p :
 
 /-- Predicate asserting that `(P, Q)` is a consistent SBP operator on grid `x`, i.e., it is an SBP
 operator satisfying `D 1 = 0` and `D x = 1` where `D = P⁻¹ Q`. -/
+@[expose, nolint defsWithUnderscore]
 def IsConsistentSBPOperator {N : ℕ} (x : Fin (N + 1) → ℝ)
     (P Q : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ) : Prop :=
   IsSBPOperator P Q ∧ sbpDiffMatrix P Q *ᵥ 1 = 0 ∧ sbpDiffMatrix P Q *ᵥ x = 1
@@ -347,7 +352,7 @@ def IsConsistentSBPOperator {N : ℕ} (x : Fin (N + 1) → ℝ)
 theorem isConsistentSBPOperator_def {N : ℕ} (x : Fin (N + 1) → ℝ)
     (P Q : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ) :
     IsConsistentSBPOperator x P Q =
-      (IsSBPOperator P Q ∧ sbpDiffMatrix P Q *ᵥ 1 = 0 ∧ sbpDiffMatrix P Q *ᵥ x = 1) := rfl
+      (IsSBPOperator P Q ∧ sbpDiffMatrix P Q *ᵥ 1 = 0 ∧ sbpDiffMatrix P Q *ᵥ x = 1) := by rfl
 
 @[simp, grind =]
 theorem isConsistentSBPOperator_iff {N : ℕ} (x : Fin (N + 1) → ℝ)
@@ -456,6 +461,7 @@ section LinearAdvection
 
 /-- Classical solution predicate for the 1D linear advection equation `u_t + u_x = 0` on
 `Ω × (0, T]` with initial condition `u(x, 0) = u₀(x)` on `Ω`. -/
+@[expose, nolint defsWithUnderscore]
 def IsAdvectionSolution (u : ℝ → ℝ → ℝ) (u₀ : ℝ → ℝ) (Ω : Set ℝ) (T : ℝ) : Prop :=
   (∀ x ∈ Ω, ∀ t ∈ Set.Ioc 0 T,
     DifferentiableAt ℝ (fun τ ↦ u x τ) t ∧
@@ -469,7 +475,7 @@ theorem isAdvectionSolution_def (u : ℝ → ℝ → ℝ) (u₀ : ℝ → ℝ) (
         DifferentiableAt ℝ (fun τ ↦ u x τ) t ∧
         DifferentiableAt ℝ (fun ξ ↦ u ξ t) x ∧
         deriv (fun τ ↦ u x τ) t + deriv (fun ξ ↦ u ξ t) x = 0) ∧
-      (∀ x ∈ Ω, u x 0 = u₀ x)) := rfl
+      (∀ x ∈ Ω, u x 0 = u₀ x)) := by rfl
 
 @[simp, grind =]
 theorem isAdvectionSolution_iff (u : ℝ → ℝ → ℝ) (u₀ : ℝ → ℝ) (Ω : Set ℝ) (T : ℝ) :
@@ -506,22 +512,24 @@ theorem periodic_sub_of_periodic {u₀ : ℝ → ℝ} {L : ℝ} (hper : Function
   exact hper (x - t)
 
 /-- Smooth `1`-periodic test initial profile `u₀(x) = sin(2πx) + cos(4πx) / 2`. -/
+@[nolint defsWithUnderscore]
 noncomputable def advectionTestProfile (x : ℝ) : ℝ :=
   Real.sin (2 * Real.pi * x) + Real.cos (4 * Real.pi * x) / 2
 
 theorem advectionTestProfile_def (x : ℝ) :
-    advectionTestProfile x = Real.sin (2 * Real.pi * x) + Real.cos (4 * Real.pi * x) / 2 := rfl
+    advectionTestProfile x = Real.sin (2 * Real.pi * x) + Real.cos (4 * Real.pi * x) / 2 := by rfl
 
 /-- Exact traveling-wave test solution `u(x, t) = advectionTestProfile (x - t)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def advectionTestSol (x t : ℝ) : ℝ :=
   advectionTestProfile (x - t)
 
 theorem advectionTestSol_def (x t : ℝ) :
-    advectionTestSol x t = advectionTestProfile (x - t) := rfl
+    advectionTestSol x t = advectionTestProfile (x - t) := by rfl
 
 @[simp, grind =]
 theorem advectionTestSol_apply (x t : ℝ) :
-    advectionTestSol x t = advectionTestProfile (x - t) := rfl
+    advectionTestSol x t = advectionTestProfile (x - t) := by rfl
 
 /-- The test profile `advectionTestProfile` is `1`-periodic. -/
 theorem periodic_advectionTestProfile : Function.Periodic advectionTestProfile 1 := by
@@ -560,6 +568,7 @@ end LinearAdvection
 section PeriodicSBPSAT
 
 /-- Cyclic predecessor block index `(k - 1) mod K` on `Fin K` (`[NeZero K]`). -/
+@[nolint defsWithUnderscore]
 def prevBlock {K : ℕ} [NeZero K] (k : Fin K) : Fin K :=
   ⟨if k.1 = 0 then K - 1 else k.1 - 1, by
     have hK : 0 < K := NeZero.pos K
@@ -568,9 +577,10 @@ def prevBlock {K : ℕ} [NeZero K] (k : Fin K) : Fin K :=
 theorem prevBlock_def {K : ℕ} [NeZero K] (k : Fin K) :
     prevBlock k = ⟨if k.1 = 0 then K - 1 else k.1 - 1, by
       have hK : 0 < K := NeZero.pos K
-      split_ifs <;> omega⟩ := rfl
+      split_ifs <;> omega⟩ := by rfl
 
 /-- Cyclic successor block index `(k + 1) mod K` on `Fin K` (`[NeZero K]`). -/
+@[nolint defsWithUnderscore]
 def nextBlock {K : ℕ} [NeZero K] (k : Fin K) : Fin K :=
   ⟨if k.1 + 1 = K then 0 else k.1 + 1, by
     have hK : 0 < K := NeZero.pos K
@@ -579,7 +589,7 @@ def nextBlock {K : ℕ} [NeZero K] (k : Fin K) : Fin K :=
 theorem nextBlock_def {K : ℕ} [NeZero K] (k : Fin K) :
     nextBlock k = ⟨if k.1 + 1 = K then 0 else k.1 + 1, by
       have hK : 0 < K := NeZero.pos K
-      split_ifs <;> omega⟩ := rfl
+      split_ifs <;> omega⟩ := by rfl
 
 @[simp, grind =]
 theorem nextBlock_prevBlock {K : ℕ} [NeZero K] (k : Fin K) : nextBlock (prevBlock k) = k := by
@@ -598,6 +608,7 @@ theorem prevBlock_nextBlock {K : ℕ} [NeZero K] (k : Fin K) : prevBlock (nextBl
   by_cases hlast : k.1 + 1 = K <;> simp [prevBlock_def, nextBlock_def, hlast]; omega
 
 /-- Cyclic shift permutation `k ↦ nextBlock k` on `Fin K` with inverse `prevBlock`. -/
+@[nolint defsWithUnderscore]
 def nextBlockEquiv (K : ℕ) [NeZero K] : Fin K ≃ Fin K where
   toFun := nextBlock
   invFun := prevBlock
@@ -606,11 +617,11 @@ def nextBlockEquiv (K : ℕ) [NeZero K] : Fin K ≃ Fin K where
 
 @[simp, grind =]
 theorem nextBlockEquiv_apply {K : ℕ} [NeZero K] (k : Fin K) :
-    nextBlockEquiv K k = nextBlock k := rfl
+    nextBlockEquiv K k = nextBlock k := by rfl
 
 @[simp, grind =]
 theorem nextBlockEquiv_symm_apply {K : ℕ} [NeZero K] (k : Fin K) :
-    (nextBlockEquiv K).symm k = prevBlock k := rfl
+    (nextBlockEquiv K).symm k = prevBlock k := by rfl
 
 /-- Cyclic reindexing of sums by `nextBlock`. -/
 theorem sum_nextBlock {K : ℕ} [NeZero K] (f : Fin K → ℝ) :
@@ -626,6 +637,7 @@ theorem sum_prevBlock {K : ℕ} [NeZero K] (f : Fin K → ℝ) :
 advection equation with interface parameter `θ`:
 `-D_k u^(k) - ((1 + θ)/2) P_k⁻¹ (u_0^(k) - u_N^(k-1)) e_0 +
   ((1 - θ)/2) P_k⁻¹ (u_N^(k) - u_0^(k+1)) e_N`. -/
+@[nolint defsWithUnderscore]
 noncomputable def sbpSatRHS {K N : ℕ} [NeZero K]
     (P Q : Fin K → Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ) (θ : ℝ)
     (u : Fin K → Fin (N + 1) → ℝ) (k : Fin K) : Fin (N + 1) → ℝ :=
@@ -640,7 +652,7 @@ theorem sbpSatRHS_def {K N : ℕ} [NeZero K]
       -(sbpDiffMatrix (P k) (Q k) *ᵥ u k) -
         ((1 + θ) / 2) • ((P k)⁻¹ *ᵥ ((u k 0 - u (prevBlock k) (Fin.last N)) • Pi.single 0 1)) +
         ((1 - θ) / 2) • ((P k)⁻¹ *ᵥ
-          ((u k (Fin.last N) - u (nextBlock k) 0) • Pi.single (Fin.last N) 1)) := rfl
+          ((u k (Fin.last N) - u (nextBlock k) 0) • Pi.single (Fin.last N) 1)) := by rfl
 
 /-- Upwind simplification of `sbpSatRHS` at `θ = 1`. -/
 theorem sbpSatRHS_one {K N : ℕ} [NeZero K]
@@ -656,22 +668,24 @@ theorem sbpSatRHS_one {K N : ℕ} [NeZero K]
 
 /-- Total discrete mass `∑ k, 1ᵀ P_k u^(k)` across all `K` blocks for general norm matrices `P_k`.
 -/
+@[nolint defsWithUnderscore]
 def totalDiscreteMassSBP {K N : ℕ} (P : Fin K → Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ)
     (u : Fin K → Fin (N + 1) → ℝ) : ℝ :=
   ∑ k : Fin K, (1 : Fin (N + 1) → ℝ) ⬝ᵥ (P k *ᵥ u k)
 
 theorem totalDiscreteMassSBP_def {K N : ℕ} (P : Fin K → Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ)
     (u : Fin K → Fin (N + 1) → ℝ) :
-    totalDiscreteMassSBP P u = ∑ k : Fin K, (1 : Fin (N + 1) → ℝ) ⬝ᵥ (P k *ᵥ u k) := rfl
+    totalDiscreteMassSBP P u = ∑ k : Fin K, (1 : Fin (N + 1) → ℝ) ⬝ᵥ (P k *ᵥ u k) := by rfl
 
 /-- Total discrete energy `∑ k, ‖u^(k)‖_{P_k}^2` across all `K` blocks. -/
+@[nolint defsWithUnderscore]
 def totalDiscreteEnergy {K N : ℕ} (P : Fin K → Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ)
     (u : Fin K → Fin (N + 1) → ℝ) : ℝ :=
   ∑ k : Fin K, pNormSq (P k) (u k)
 
 theorem totalDiscreteEnergy_def {K N : ℕ} (P : Fin K → Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ)
     (u : Fin K → Fin (N + 1) → ℝ) :
-    totalDiscreteEnergy P u = ∑ k : Fin K, pNormSq (P k) (u k) := rfl
+    totalDiscreteEnergy P u = ∑ k : Fin K, pNormSq (P k) (u k) := by rfl
 
 /-- Non-negativity of `totalDiscreteEnergy` when each `P_k` is positive definite. -/
 theorem totalDiscreteEnergy_nonneg {K N : ℕ} {P : Fin K → Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ}
@@ -1040,30 +1054,34 @@ theorem consistent_diag_totalDiscreteEnergy_retained_iff_eq {K N : ℕ}
   exact forall_congr' fun k ↦ consistent_diag_posSemidef_sub_iff_eq (h k) (hStar k)
 
 /-- Two-node grid `![0, 1]` on `[0, 1]` for the non-diagonal sharpness witness. -/
+@[nolint defsWithUnderscore]
 def sharpnessGrid : Fin 2 → ℝ := ![0, 1]
 
-theorem sharpnessGrid_def : sharpnessGrid = ![0, 1] := rfl
+theorem sharpnessGrid_def : sharpnessGrid = ![0, 1] := by rfl
 
 /-- Two-node stiffness matrix `Q = [[-1/2, 1/2], [-1/2, 1/2]]` on `[0, 1]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def sharpnessQ : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of ![![-(2⁻¹ : ℝ), 2⁻¹], ![-(2⁻¹ : ℝ), 2⁻¹]]
 
 theorem sharpnessQ_def :
-    sharpnessQ = Matrix.of ![![-(2⁻¹ : ℝ), 2⁻¹], ![-(2⁻¹ : ℝ), 2⁻¹]] := rfl
+    sharpnessQ = Matrix.of ![![-(2⁻¹ : ℝ), 2⁻¹], ![-(2⁻¹ : ℝ), 2⁻¹]] := by rfl
 
 /-- First non-diagonal SPD norm matrix `P = [[1, -1/2], [-1/2, 1]]` on `[0, 1]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def sharpnessP : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of ![![(1 : ℝ), -(2⁻¹ : ℝ)], ![-(2⁻¹ : ℝ), 1]]
 
 theorem sharpnessP_def :
-    sharpnessP = Matrix.of ![![(1 : ℝ), -(2⁻¹ : ℝ)], ![-(2⁻¹ : ℝ), 1]] := rfl
+    sharpnessP = Matrix.of ![![(1 : ℝ), -(2⁻¹ : ℝ)], ![-(2⁻¹ : ℝ), 1]] := by rfl
 
 /-- Second non-diagonal SPD norm matrix `PStar = [[3/4, -1/4], [-1/4, 3/4]]` on `[0, 1]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def sharpnessPStar : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of ![![(3 / 4 : ℝ), -(4⁻¹ : ℝ)], ![-(4⁻¹ : ℝ), 3 / 4]]
 
 theorem sharpnessPStar_def :
-    sharpnessPStar = Matrix.of ![![(3 / 4 : ℝ), -(4⁻¹ : ℝ)], ![-(4⁻¹ : ℝ), 3 / 4]] := rfl
+    sharpnessPStar = Matrix.of ![![(3 / 4 : ℝ), -(4⁻¹ : ℝ)], ![-(4⁻¹ : ℝ), 3 / 4]] := by rfl
 
 private lemma posDef_symm2x2 {a b : ℝ} (hsum : 0 < a + b) (hdiff : 0 < a - b) :
     (Matrix.of ![![a, b], ![b, a]]).PosDef := by
@@ -1248,6 +1266,7 @@ theorem totalDiscreteEnergy_le_of_piecewise_sbpSat {K N : ℕ} [NeZero K]
 
 /-- Lundquist–Nordström transmission map `2 (I + P⁻¹ PStar)⁻¹ u` across a norm change
 `P ↦ PStar`. -/
+@[nolint defsWithUnderscore]
 noncomputable def lundquistTransmission {N : ℕ}
     (P PStar : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ) (u : Fin (N + 1) → ℝ) :
     Fin (N + 1) → ℝ :=
@@ -1255,7 +1274,7 @@ noncomputable def lundquistTransmission {N : ℕ}
 
 theorem lundquistTransmission_def {N : ℕ}
     (P PStar : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ) (u : Fin (N + 1) → ℝ) :
-    lundquistTransmission P PStar u = (2 : ℝ) • ((1 + P⁻¹ * PStar)⁻¹ *ᵥ u) := rfl
+    lundquistTransmission P PStar u = (2 : ℝ) • ((1 + P⁻¹ * PStar)⁻¹ *ᵥ u) := by rfl
 
 private lemma inv_diagonal_of_ne_zero {N : ℕ} {d : Fin (N + 1) → ℝ} (hd : ∀ i, d i ≠ 0) :
     (Matrix.diagonal d)⁻¹ = Matrix.diagonal (fun i ↦ (d i)⁻¹) := by

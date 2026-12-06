@@ -86,6 +86,7 @@ variable {Ω α G : Type*} [MeasurableSpace Ω]
 /-- **Demographic Parity (DP)** (Definition 2): a binary classifier `c : α → ℝ` satisfies
 demographic parity if its group-conditional positive prediction rate is invariant across all pairs
 of distinct sensitive groups: $\pi(1 \mid Z = i) = \pi(1 \mid Z = j)$ for all $i \neq j$. -/
+@[nolint defsWithUnderscore]
 def HasDemographicParity (μ : Measure Ω) (X : Ω → α) (Z : Ω → G) (c : α → ℝ) : Prop :=
   ∀ i j : G, i ≠ j → condPosRate μ X Z c i = condPosRate μ X Z c j
 
@@ -120,6 +121,7 @@ theorem hasDemographicParity_const (μ : Measure Ω) (X : Ω → α) (Z : Ω →
 
 /-- Pairwise demographic parity gap $|\pi(1 \mid Z = i) - \pi(1 \mid Z = j)|$ between sensitive
 groups `i` and `j`. -/
+@[nolint defsWithUnderscore]
 noncomputable def pairwiseDP (μ : Measure Ω) (X : Ω → α) (Z : Ω → G) (c : α → ℝ)
     (i j : G) : ℝ :=
   |condPosRate μ X Z c i - condPosRate μ X Z c j|
@@ -189,6 +191,7 @@ theorem pairwiseDP_sum_le {ι : Type*} (s : Finset ι) (μ : Measure Ω) (X : Ω
 ): sum of pairwise conditional positive-prediction probability differences
 $\sum_{i \neq j} |\pi(1 \mid Z = i) - \pi(1 \mid Z = j)|$ over all ordered pairs of distinct
 sensitive groups in a finite group set `G`. -/
+@[nolint defsWithUnderscore]
 noncomputable def deltaDP [Fintype G] (μ : Measure Ω) (X : Ω → α) (Z : Ω → G) (c : α → ℝ) : ℝ :=
   ∑ i : G, ∑ j ∈ @Finset.filter G (· ≠ i) (Classical.decPred _) Finset.univ,
     |condPosRate μ X Z c i - condPosRate μ X Z c j|
@@ -374,6 +377,7 @@ theorem deltaDP_eq_sum_half_tvDist [Fintype G] (μ : Measure Ω) (X : Ω → α)
 distributions `p : G → YHat → ℝ` ($\pi(\hat{Y} = \hat{y} \mid Z = i)$) satisfies multi-class
 demographic parity if $\pi(\hat{Y} = \hat{y} \mid Z = i) = \pi(\hat{Y} = \hat{y} \mid Z = j)$ for
 every predicted class $\hat{y}$ and all $i \neq j$. -/
+@[nolint defsWithUnderscore]
 def HasDemographicParityMulti {YHat : Type*} (p : G → YHat → ℝ) : Prop :=
   ∀ (y : YHat) (i j : G), i ≠ j → p i y = p j y
 
@@ -391,6 +395,7 @@ theorem hasDemographicParityMulti_iff {YHat : Type*} {p : G → YHat → ℝ} :
 /-- **Multi-class Demographic Parity gap** (`main.tex:128`):
 $\sum_{\hat{y}} \sum_{i \neq j}
   |\pi(\hat{Y} = \hat{y} \mid Z = i) - \pi(\hat{Y} = \hat{y} \mid Z = j)|$. -/
+@[nolint defsWithUnderscore]
 noncomputable def deltaDPMulti {YHat : Type*} [Fintype G] [Fintype YHat]
     (p : G → YHat → ℝ) : ℝ :=
   ∑ y : YHat, ∑ i : G, ∑ j ∈ @Finset.filter G (· ≠ i) (Classical.decPred _) Finset.univ,
@@ -456,6 +461,7 @@ variable {Ω α G : Type*} [MeasurableSpace Ω]
 if its group-and-label-conditional positive prediction rate is invariant across all pairs of
 distinct sensitive groups for each true label $y \in \{0, 1\}$:
 $\pi(1 \mid Z = i, Y = y) = \pi(1 \mid Z = j, Y = y)$ for all $i \neq j$ and $y \in \{0, 1\}$. -/
+@[nolint defsWithUnderscore]
 def HasEqualizedOdds (μ : Measure Ω) (X : Ω → α) (Y : Ω → Bool) (Z : Ω → G)
     (c : α → ℝ) : Prop :=
   ∀ (y : Bool) (i j : G), i ≠ j →
@@ -500,6 +506,7 @@ theorem hasEqualizedOdds_const (μ : Measure Ω) (X : Ω → α) (Y : Ω → Boo
 
 /-- Groupwise true positive rate $\mathrm{TPR}_i(\pi) = \pi(1 \mid Z = i, Y = 1)$ for sensitive
 group `i : G` (`main.tex:523`). -/
+@[nolint defsWithUnderscore]
 noncomputable def groupTPR (μ : Measure Ω) (X : Ω → α) (Y : Ω → Bool) (Z : Ω → G)
     (c : α → ℝ) (i : G) : ℝ :=
   condLabelPosRate μ X Y Z c i true
@@ -511,6 +518,7 @@ theorem groupTPR_def (μ : Measure Ω) (X : Ω → α) (Y : Ω → Bool) (Z : Ω
 
 /-- Groupwise false positive rate $\mathrm{FPR}_i(\pi) = \pi(1 \mid Z = i, Y = 0)$ for sensitive
 group `i : G` (`main.tex:523`). -/
+@[nolint defsWithUnderscore]
 noncomputable def groupFPR (μ : Measure Ω) (X : Ω → α) (Y : Ω → Bool) (Z : Ω → G)
     (c : α → ℝ) (i : G) : ℝ :=
   condLabelPosRate μ X Y Z c i false
@@ -535,6 +543,7 @@ theorem hasEqualizedOdds_iff_tpr_fpr {μ : Measure Ω} {X : Ω → α} {Y : Ω �
 
 /-- Pairwise equalized odds gap $|\pi(1 \mid Z = i, Y = y) - \pi(1 \mid Z = j, Y = y)|$ between
 sensitive groups `i` and `j` conditioned on ground-truth label `y : Bool`. -/
+@[nolint defsWithUnderscore]
 noncomputable def pairwiseEO (μ : Measure Ω) (X : Ω → α) (Y : Ω → Bool) (Z : Ω → G)
     (c : α → ℝ) (i j : G) (y : Bool) : ℝ :=
   |condLabelPosRate μ X Y Z c i y - condLabelPosRate μ X Y Z c j y|
@@ -617,6 +626,7 @@ theorem pairwiseEO_sum_le {ι : Type*} (s : Finset ι) (μ : Measure Ω) (X : Ω
 
 /-- **Standard Equalized Odds gap $\Delta_{\mathrm{EO}}$** (Equation (3), ):
 $\sum_{y \in \{0, 1\}} \sum_{i \neq j} |\pi(1 \mid Z = i, Y = y) - \pi(1 \mid Z = j, Y = y)|$. -/
+@[nolint defsWithUnderscore]
 noncomputable def deltaEO [Fintype G] (μ : Measure Ω) (X : Ω → α) (Y : Ω → Bool) (Z : Ω → G)
     (c : α → ℝ) : ℝ :=
   ∑ y : Bool, ∑ i : G, ∑ j ∈ @Finset.filter G (· ≠ i) (Classical.decPred _) Finset.univ,

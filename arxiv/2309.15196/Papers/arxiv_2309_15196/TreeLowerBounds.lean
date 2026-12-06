@@ -31,32 +31,41 @@ Henning, Klavžar, and Yero (`arXiv:2309.15196v1`) under standard Lean axioms:
 
 * `Papers.arxiv_2309_15196.sierpinskiMetricDim_pathGraph_one_one`,
   `Papers.arxiv_2309_15196.sierpinskiMetricDim_pathGraph`,
-  `Papers.arxiv_2309_15196.sierpinskiMetricDim_of_iso_pathGraph`.
+  `Papers.arxiv_2309_15196.sierpinskiMetricDim_of_iso_pathGraph`,
+  `Papers.arxiv_2309_15196.nonemptySierpinskiMetricDim_pathGraph`,
+  `Papers.arxiv_2309_15196.nonemptySierpinskiMetricDim_of_iso_pathGraph`,
+  `Papers.arxiv_2309_15196.nonemptySierpinskiMetricDim_pathGraph_one_one`,
+  `Papers.arxiv_2309_15196.nonemptySierpinskiMetricDim_pathGraph_two_three`.
 * `Papers.arxiv_2309_15196.sum_max_metricDim_sub_degree_le_metricDim_sierpinskiProd`,
   `Papers.arxiv_2309_15196.sum_max_metricDim_sub_degree_le_sierpinskiMetricDim`.
 
 ## Source correspondence
 
 * Section 2:
-  * Proposition 2.4: `sierpinskiMetricDim_pathGraph`,
-    `sierpinskiMetricDim_of_iso_pathGraph`, `sierpinskiMetricDim_pathGraph_one_one`.
-  * Lemma 2.5:
+  * Proposition 2.4 (`main.tex:292-295`): `nonemptySierpinskiMetricDim_pathGraph`,
+    `nonemptySierpinskiMetricDim_of_iso_pathGraph` (Slater nonempty-resolving-set convention), and
+    `sierpinskiMetricDim_pathGraph`, `sierpinskiMetricDim_of_iso_pathGraph`,
+    `sierpinskiMetricDim_pathGraph_one_one` (unrestricted `SimpleGraph.metricDim`).
+  * Lemma 2.5 (`main.tex:312-318`):
     `sum_max_metricDim_sub_degree_le_metricDim_sierpinskiProd`,
     `sum_max_metricDim_sub_degree_le_sierpinskiMetricDim`.
 
 ## Formalization Notes
 
-* In `\label{t:thm-mdim-paths}`, the source treats every path $P_n$ as having metric dimension
-  $1$, stating $\dim_{\mathrm{S}}(P_n, P_m) = 1$ for $n = 1$ or $m = 1$; under the standard
-  convention where the empty set vacuously resolves a $1$-vertex graph,
+* In Proposition 2.4 (`main.tex:292-295`), the source treats every path $P_n$ ($n \ge 1$) as
+  having metric dimension $1$, stating $\dim_{\mathrm{S}}(P_n, P_m) = 1$ for $n = 1$ or $m = 1$.
+  Under Slater's nonempty-resolving-set convention (`nonemptySierpinskiMetricDim`),
+  `nonemptySierpinskiMetricDim_pathGraph` and `nonemptySierpinskiMetricDim_of_iso_pathGraph` hold
+  for all $n, m \ge 1$ including $(P_1, P_1)$ with no `2 ≤ n * m` or `[Nontrivial (V₁ × V₂)]`
+  guard. Under `SimpleGraph.metricDim` (allowing $S = \emptyset$),
   `sierpinskiMetricDim_pathGraph_one_one` gives `0` when $n = m = 1$, while
   `sierpinskiMetricDim_pathGraph` gives `1` for all $n, m \ge 1$ with $nm \ge 2$. See
   `README.md#formalization-notes`.
-* Lemma 2.5 is proved in strictly greater generality for all finite trees $T_1, T_2$, without
-  requiring $T_2$ to be non-path.
+* Lemma 2.5 (`main.tex:312-318`) is proved in strictly greater generality for all finite trees
+  $T_1, T_2$, without requiring $T_2$ to be non-path.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2309_15196
 
@@ -186,6 +195,52 @@ theorem sierpinskiMetricDim_of_iso_pathGraph {V₁ V₂ : Type*} [Fintype V₁] 
     rw [← Fintype.card_prod]
     exact Fintype.one_lt_card_iff_nontrivial.mpr ‹_›
   exact (sierpinskiMetricDim_eq_of_iso e₁ e₂).trans (sierpinskiMetricDim_pathGraph hn hm hnm)
+
+/-- Proposition 2.4 (Slater nonempty-resolving-set convention): for all `1 ≤ n` and `1 ≤ m`
+(including `n = m = 1`), `nonemptySierpinskiMetricDim (pathGraph n) (pathGraph m) = 1`. -/
+theorem nonemptySierpinskiMetricDim_pathGraph {n m : ℕ} (hn : 1 ≤ n) (hm : 1 ≤ m) :
+    nonemptySierpinskiMetricDim (pathGraph n) (pathGraph m) = 1 := by
+  have : Nonempty (Fin n) := ⟨⟨0, hn⟩⟩
+  have : Nonempty (Fin m) := ⟨⟨0, hm⟩⟩
+  by_cases hnm : 2 ≤ n * m
+  · have hnt : Nontrivial (Fin n × Fin m) :=
+      Fintype.one_lt_card_iff_nontrivial.mp (by
+        rw [Fintype.card_prod, Fintype.card_fin, Fintype.card_fin]
+        omega)
+    rw [nonemptySierpinskiMetricDim_eq]
+    exact sierpinskiMetricDim_pathGraph hn hm hnm
+  · have hsub : Subsingleton (Fin n × Fin m) := by
+      rw [← Fintype.card_le_one_iff_subsingleton, Fintype.card_prod, Fintype.card_fin,
+        Fintype.card_fin]
+      omega
+    exact nonemptySierpinskiMetricDim_eq_one_of_subsingleton (pathGraph n) (pathGraph m)
+
+/-- Proposition 2.4 (isomorphism-invariant tree form, Slater nonempty-resolving-set convention):
+if `T₁` and `T₂` are finite path trees (including `(P_1, P_1)`), then
+`nonemptySierpinskiMetricDim T₁ T₂ = 1`. -/
+theorem nonemptySierpinskiMetricDim_of_iso_pathGraph {V₁ V₂ : Type*} [Fintype V₁] [Fintype V₂]
+    {T₁ : SimpleGraph V₁} {T₂ : SimpleGraph V₂} (hT₁ : T₁.IsTree) (hT₂ : T₂.IsTree)
+    (hp₁ : Nonempty (T₁ ≃g pathGraph (Fintype.card V₁)))
+    (hp₂ : Nonempty (T₂ ≃g pathGraph (Fintype.card V₂))) :
+    nonemptySierpinskiMetricDim T₁ T₂ = 1 := by
+  obtain ⟨e₁⟩ := hp₁
+  obtain ⟨e₂⟩ := hp₂
+  have hn : 1 ≤ Fintype.card V₁ := Fintype.card_pos_iff.mpr hT₁.connected.nonempty
+  have hm : 1 ≤ Fintype.card V₂ := Fintype.card_pos_iff.mpr hT₂.connected.nonempty
+  exact (nonemptySierpinskiMetricDim_eq_of_iso e₁ e₂).trans
+    (nonemptySierpinskiMetricDim_pathGraph hn hm)
+
+/-- Concrete evaluation on `(pathGraph 1, pathGraph 1)` under the nonempty-resolving-set
+convention: `nonemptySierpinskiMetricDim (pathGraph 1) (pathGraph 1) = 1`. -/
+theorem nonemptySierpinskiMetricDim_pathGraph_one_one :
+    nonemptySierpinskiMetricDim (pathGraph 1) (pathGraph 1) = 1 :=
+  nonemptySierpinskiMetricDim_pathGraph (by decide) (by decide)
+
+/-- Concrete evaluation on `(pathGraph 2, pathGraph 3)` under the nonempty-resolving-set
+convention: `nonemptySierpinskiMetricDim (pathGraph 2) (pathGraph 3) = 1`. -/
+theorem nonemptySierpinskiMetricDim_pathGraph_two_three :
+    nonemptySierpinskiMetricDim (pathGraph 2) (pathGraph 3) = 1 :=
+  nonemptySierpinskiMetricDim_pathGraph (by decide) (by decide)
 
 end PathProducts
 

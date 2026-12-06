@@ -10,22 +10,24 @@ module
 -/
 
 public import Papers.arxiv_2310_20220.SpectralMain
+import Mathlib.LinearAlgebra.Dimension.Finrank
 
 /-!
 # Intended-Domain Non-Vacuity Witnesses and Formalization Counterexamples
 
-This module provides:
+This module provides (`arXiv:2310.20220v1`):
 1. Concrete spatially inhomogeneous `CRWPath` instances in both the `ν_2 > 0` (`nonHomogPosNu2Path`
    on `P_3`) and `ν_2 < 0` (`nonHomogNegNu2Path` on `P_2`) regimes, proving that all hypotheses
    of `Theorem 4.4` (`IsIsospectralCoin` and `SatisfiesDiscBounds`) are jointly satisfiable on
    genuine non-homogeneous correlated random walks.
 2. Compiling counterexamples on genuine carriers for the source discrepancies documented in
    `README.md#formalization-notes`:
-   - `reducibleBoundaryWalk`: a 2-vertex walk with `p_{0,L} = 1, p_{0,R} = 1/2, p_{1,L} = 1/2,
-     p_{1,R} = 0` satisfying `0 ≤ p_{x,J} ≤ 1` and `0 < |p_{x,L} - p_{x,R}| < 1` (`main.tex`
-     line 97) where `U` has two distinct stationary probability distributions (`|0, L⟩` and
-     `|1, R⟩`), refuting simplicity of eigenvalue `1` (`main.tex` line 494) and initial-state
-     independence of the limiting distribution (`Corollary 4.5`, `main.tex` lines 535–541).
+   - `reducibleBoundary_two_stationary_dists`: a 2-vertex walk with `p_{0,L} = 1, p_{0,R} = 1/2,
+     p_{1,L} = 1/2, p_{1,R} = 0` satisfying `0 ≤ p_{x,J} ≤ 1` and `0 < |p_{x,L} - p_{x,R}| < 1`
+     (`main.tex` line 97) where `U` has two distinct stationary probability distributions (`|0, L⟩`
+     and `|1, R⟩`), refuting simplicity of eigenvalue `1` (`main.tex` line 494) and
+     initial-state independence of the limiting distribution (`Corollary 4.5`, `main.tex` lines
+     535–541).
    - `inner_leftEig2_evolOp_rightEig2_ne_pos`: explicit disproof of the `+ν_{2,0} (B)_{0,0}` sign
      printed in `main.tex` line 157.
    - `modeVecA_modeVecB_linearIndependent_zero`: explicit counterexample showing `a_0` and `b_0`
@@ -74,10 +76,17 @@ def nonHomogPosNu2Path : CRWPath 2 where
   abs_diff_pos x := by fin_cases x <;> norm_num
   abs_diff_lt_one x := by fin_cases x <;> norm_num
 
+/-- Definitional values of `nonHomogPosNu2Path.pL` and `nonHomogPosNu2Path.pR`. -/
+theorem nonHomogPosNu2Path_def :
+    nonHomogPosNu2Path.pL = ![1 / 2, 3 / 4, 1 / 2] ∧
+      nonHomogPosNu2Path.pR = ![1 / 4, 1 / 2, 1 / 4] :=
+  ⟨rfl, rfl⟩
+
 theorem nonHomogPosNu2Path_joint_hypotheses :
     nonHomogPosNu2Path.IsIsospectralCoin ∧
       nonHomogPosNu2Path.SatisfiesDiscBounds ∧
       nonHomogPosNu2Path.pL 0 ≠ nonHomogPosNu2Path.pL 1 := by
+  rw [CRWPath.isIsospectralCoin_def, CRWPath.satisfiesDiscBounds_def]
   refine ⟨fun x ↦ ?_, Or.inl ?_, ?_⟩
   · fin_cases x
     · simp [nonHomogPosNu2Path, CRWPath.nu2_def]
@@ -100,6 +109,12 @@ def nonHomogNegNu2Path : CRWPath 1 where
   pR_le_one x := by fin_cases x <;> norm_num
   abs_diff_pos x := by fin_cases x <;> norm_num
   abs_diff_lt_one x := by fin_cases x <;> norm_num
+
+/-- Definitional values of `nonHomogNegNu2Path.pL` and `nonHomogNegNu2Path.pR`. -/
+theorem nonHomogNegNu2Path_def :
+    nonHomogNegNu2Path.pL = ![1 / 10, 8 / 10] ∧
+      nonHomogNegNu2Path.pR = ![2 / 10, 9 / 10] :=
+  ⟨rfl, rfl⟩
 
 private lemma exists_jacobiEigVal_of_hasEigenvalue_fin2 (w : CRWPath 1) (μ : ℝ)
     (v : Fin 2 → ℝ) (hv0 : v ≠ 0) (hv : w.jacobiMat *ᵥ v = μ • v) :
@@ -177,6 +192,7 @@ theorem nonHomogNegNu2Path_joint_hypotheses :
       nonHomogNegNu2Path.SatisfiesDiscBounds ∧
       nonHomogNegNu2Path.pL 0 ≠ nonHomogNegNu2Path.pL 1 := by
   have hiso : nonHomogNegNu2Path.IsIsospectralCoin := by
+    rw [CRWPath.isIsospectralCoin_def]
     intro x
     fin_cases x <;> simp [nonHomogNegNu2Path, CRWPath.nu2_def]; norm_num
   have hnu : nonHomogNegNu2Path.nu2Const = -(1 / 10 : ℝ) := by
@@ -214,9 +230,10 @@ theorem nonHomogNegNu2Path_joint_hypotheses :
         nonHomogNegNu2Path.jacobiEigVal_last_eq_neg_one
       linarith
     · omega
+  rw [CRWPath.satisfiesDiscBounds_def]
   refine ⟨hiso, Or.inr ⟨by linarith, fun m ↦ ?_⟩, ?_⟩
   · rcases m with ⟨_ | _ | m, hlt⟩
-    · have hm0 : (⟨0, hlt⟩ : Fin 2) = 0 := rfl
+    · have hm0 : (⟨0, hlt⟩ : Fin 2) = 0 := by rfl
       rw [hm0, hlam0, hnu]
       refine ⟨?_, by norm_num⟩
       have hsq :
@@ -256,7 +273,18 @@ def rawEvolOp {n : ℕ} (pL pR : Fin (n + 1) → ℝ) :
       | .R, .R => 1 - pR s.1
     else 0
 
-/-- **Erratum 1 counterexample (`main.tex` lines 97, 468, 494, 535–541)**:
+/-- Definitional expansion of `rawEvolOp`. -/
+theorem rawEvolOp_def {n : ℕ} (pL pR : Fin (n + 1) → ℝ) :
+    rawEvolOp pL pR = shiftOp n * Matrix.of fun s t ↦
+      if s.1 = t.1 then
+        match s.2, t.2 with
+        | .L, .L => pL s.1
+        | .L, .R => pR s.1
+        | .R, .L => 1 - pL s.1
+        | .R, .R => 1 - pR s.1
+      else 0 := by rfl
+
+/-- **Note 1 counterexample (`main.tex` lines 97, 468, 494, 535–541)**:
 On `P_2` (`n = 1`), the coin parameters `(p_{0,L}, p_{0,R}) = (1, 1/2)` and
 `(p_{1,L}, p_{1,R}) = (1/2, 0)` satisfy `0 ≤ p_{x,J} ≤ 1`, `0 < |p_{x,L} - p_{x,R}| = 1/2 < 1`,
 and isospectrality `p_{x,L} - p_{x,R} = 1/2 > 0`, yet `U` is reducible: both `|0, L⟩` and
@@ -286,6 +314,7 @@ theorem reducibleBoundary_two_stationary_dists :
       simp [U, rawEvolOp, basisState_def, shiftOp_def, shiftStep_def, Matrix.mulVec,
         Matrix.mul_apply, dotProduct, Fintype.sum_prod_type, Fin.sum_univ_two, sum_coinDir,
         pL, pR]
+  simp only [isProbDist_def]
   refine ⟨fun x ↦ ?_, ?_, ?_, fun t ↦ ?_, fun t ↦ ?_, ?_⟩
   · fin_cases x <;> simp [pL, pR] <;> norm_num
   · refine ⟨fun s ↦ ?_, ?_⟩
@@ -304,7 +333,7 @@ theorem reducibleBoundary_two_stationary_dists :
     | succ t ih => rw [pow_succ', ← Matrix.mulVec_mulVec, ih, hstepR]
   · simp [posProb_def, basisState_def]
 
-/-- **Erratum 2 counterexample (`main.tex` lines 155–158)**:
+/-- **Note 2 counterexample (`main.tex` lines 155–158)**:
 On `nonHomogPosNu2Path`, `(⟨q_{2,0}| ⊗ ⟨0|) U (|0⟩ ⊗ |w_{2,0}⟩) ≠ ν_{2,0} (B)_{0,0}` (the true
 value is `-ν_{2,0} (B)_{0,0}`). -/
 theorem inner_leftEig2_evolOp_rightEig2_ne_pos :
@@ -325,7 +354,7 @@ theorem inner_leftEig2_evolOp_rightEig2_ne_pos :
   · exact hnu h1
   · exact hqL h2
 
-/-- **Erratum 3 counterexample (`main.tex` line 233, `Lemma 4.2`)**:
+/-- **Note 3 counterexample (`main.tex` line 233, `Lemma 4.2`)**:
 On `nonHomogPosNu2Path`, the minimum eigenvalue `λ_2 = -1` holds unconditionally, while for
 `m = 0` (`λ_0 > -1`) the vectors `a_0` and `b_0` are linearly independent. -/
 theorem modeVecA_modeVecB_linearIndependent_zero :

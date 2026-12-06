@@ -57,7 +57,7 @@ hypercube carrier `(Fin n → Bool) → Bool` and bridged to `Monotone`,
 - Section 2 (`main.tex:247-272`): `wt`, `bitString`, `negFun`, `revInput`,
   `bitString_revInput`, `concatFun`, `bitString_concatFun_castAdd`, `bitString_concatFun_natAdd`,
   `xorShift`, `BoolProperty`, `propCount`, `ndPropCount`.
-- `\label{rem-n=0}` (`main.tex:286-289`): `card_boolFun_zero`, `isNonDegenerate_zero`,
+- Remark 1 (`main.tex:286-289`): `card_boolFun_zero`, `isNonDegenerate_zero`,
   `monotone_zero`, `isUnate_zero`, `not_isBalanced_zero`, `countM_zero`, `countU_zero`,
   `ndCountM_zero`, `ndCountU_zero`, `countBM_zero`, `ndCountBM_zero`, `countBU_zero`,
   `ndCountBU_zero`.
@@ -94,7 +94,7 @@ lemma isMonoIncAt_def {n : ℕ} (f : (Fin n → Bool) → Bool) (i : Fin n) :
       ∀ x : Fin n → Bool, f (Function.update x i false) ≤ f (Function.update x i true) := by
   rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isMonoIncAt_iff {n : ℕ} {f : (Fin n → Bool) → Bool} {i : Fin n} :
     IsMonoIncAt f i ↔
       ∀ x : Fin n → Bool, f (Function.update x i false) ≤ f (Function.update x i true) := by
@@ -110,7 +110,7 @@ lemma isMonoDecAt_def {n : ℕ} (f : (Fin n → Bool) → Bool) (i : Fin n) :
       ∀ x : Fin n → Bool, f (Function.update x i true) ≤ f (Function.update x i false) := by
   rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isMonoDecAt_iff {n : ℕ} {f : (Fin n → Bool) → Bool} {i : Fin n} :
     IsMonoDecAt f i ↔
       ∀ x : Fin n → Bool, f (Function.update x i true) ≤ f (Function.update x i false) := by
@@ -125,7 +125,7 @@ lemma isUnate_def {n : ℕ} (f : (Fin n → Bool) → Bool) :
     IsUnate f = ∀ i : Fin n, IsMonoIncAt f i ∨ IsMonoDecAt f i := by
   rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isUnate_iff {n : ℕ} {f : (Fin n → Bool) → Bool} :
     IsUnate f ↔ ∀ i : Fin n, IsMonoIncAt f i ∨ IsMonoDecAt f i := by
   rfl
@@ -798,7 +798,6 @@ lemma mem_propMonotone_iff {n : ℕ} {f : (Fin n → Bool) → Bool} :
 /-- Property of balanced monotone Boolean functions ($\mathsf{BM}$). -/
 def propBalancedMonotone : BoolProperty := fun _ ↦ {f | IsBalanced f ∧ Monotone f}
 
-@[simp]
 lemma mem_propBalancedMonotone_iff {n : ℕ} {f : (Fin n → Bool) → Bool} :
     f ∈ propBalancedMonotone n ↔ IsBalanced f ∧ Monotone f := by
   rfl
@@ -814,7 +813,6 @@ lemma mem_propUnate_iff {n : ℕ} {f : (Fin n → Bool) → Bool} :
 /-- Property of balanced unate Boolean functions ($\mathsf{BU}$). -/
 def propBalancedUnate : BoolProperty := fun _ ↦ {f | IsBalanced f ∧ IsUnate f}
 
-@[simp]
 lemma mem_propBalancedUnate_iff {n : ℕ} {f : (Fin n → Bool) → Bool} :
     f ∈ propBalancedUnate n ↔ IsBalanced f ∧ IsUnate f := by
   rfl

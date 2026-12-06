@@ -9,9 +9,12 @@ https://creativecommons.org/licenses/by/4.0/legalcode), provided without warrant
 Modifications: mathematical statements and proofs translated and formalized in Lean 4;
 the original authors have not reviewed this adaptation (no endorsement implied). -/
 
-public import Papers.arxiv_2306_09779.BlockMatrix
+public import PaperLib.RingTheory.CoreInverse.EP
+public import Mathlib.Data.Matrix.Block
 public import Mathlib.Basic.Complex.Basic
 
+import Papers.arxiv_2306_09779.BlockMatrix
+import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NoncommRing
 
@@ -40,13 +43,17 @@ unamended Section 4 claims, and non-degenerate positive witnesses for every Sect
   - `Papers.arxiv_2306_09779.not_unamended_corollary_4_4` and
     `Papers.arxiv_2306_09779.not_unamended_corollary_4_4_sq`: falsity of the unamended
     invertible-product corollary in general and even for equal block sizes `m = n`.
+  - `Papers.arxiv_2306_09779.theorem_4_3_mul_eq_zero_collapses`: proof that assuming
+    `A * B = 0` (or `A * A^# * B = 0`) under the hypotheses of `Theorem 4.3` algebraically forces
+    `A = 0` and `D = 0`.
 - **Non-degenerate positive witnesses**:
   - `Papers.arxiv_2306_09779.witnessBlockLower_spec`,
     `Papers.arxiv_2306_09779.witnessScaledEP_spec`,
     `Papers.arxiv_2306_09779.witnessBlockEP_spec`,
     `Papers.arxiv_2306_09779.witnessBlockUnit_spec`, and
     `Papers.arxiv_2306_09779.witnessBlockMulZero_spec`: non-degenerate positive witnesses
-    inhabiting every positive theorem and specialization in `Papers.arxiv_2306_09779.BlockMatrix`.
+    inhabiting every positive theorem and companion criterion in
+    `Papers.arxiv_2306_09779.BlockMatrix`.
 
 ## Source correspondence
 
@@ -55,7 +62,8 @@ Anchored to `main.tex` (`arXiv:2306.09779v1`), Section 4:
 - `Theorem 4.3` (`main.tex:541`, proof `main.tex:599, 616–676`): refuted as stated by
   `Papers.arxiv_2306_09779.not_unamended_theorem_4_3`,
   `Papers.arxiv_2306_09779.not_unamended_theorem_4_3_sq`, and
-  `Papers.arxiv_2306_09779.not_unamended_theorem_4_3_isEP_CB`.
+  `Papers.arxiv_2306_09779.not_unamended_theorem_4_3_isEP_CB`; collapse under `A * B = 0` proved
+  in `Papers.arxiv_2306_09779.theorem_4_3_mul_eq_zero_collapses`.
 - `Corollary 4.4` (`main.tex:679–681`): refuted as stated by
   `Papers.arxiv_2306_09779.not_unamended_corollary_4_4` and
   `Papers.arxiv_2306_09779.not_unamended_corollary_4_4_sq`.
@@ -417,6 +425,51 @@ theorem not_unamended_corollary_4_4_sq :
     errataCounterexampleOne_spec
   exact hnot_core (h _ _ _ _ (-1 : ℂ) hA hD hBCu hl hAB hDC)
 
+/-- Under the hypotheses of `Theorem 4.3` over any field `K`, assuming `A * B = 0` (equivalently
+`A * A^# * B = 0` since `A` is EP) algebraically forces `A = 0` and `D = 0`, collapsing
+`fromBlocks A B C D` to `fromBlocks 0 B C 0`. Thus the omitted `(1, 2)` block `A * A^# * B` in
+`main.tex:628–633` cannot be vanished to recover the `Lemma 4.1` reduction without forcing both
+diagonal blocks to vanish. -/
+theorem theorem_4_3_mul_eq_zero_collapses {K : Type*} [Field K] [StarRing K]
+    {m n : Type*} [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n]
+    {A : Matrix m m K} {B : Matrix m n K} {C : Matrix n m K} {D : Matrix n n K} {l : K}
+    (hA : IsEP A)
+    (hBCA : drazinSpectralIdempotent (B * C) * A = 0)
+    (hCBD : drazinSpectralIdempotent (C * B) * D = 0)
+    (hl : l ≠ 0) (hAB : A * B = l • (B * D))
+    (hAB_zero : A * B = 0) :
+    A = 0 ∧ D = 0 := by
+  have hA_eq : B * C * drazinInverse (B * C) * A = A := by
+    rw [drazinSpectralIdempotent_def, sub_mul, one_mul, sub_eq_zero] at hBCA
+    exact hBCA.symm
+  have hA_sq : A * A = 0 := by
+    calc A * A = A * (B * C * drazinInverse (B * C) * A) := by
+          conv_lhs => rhs; rw [← hA_eq]
+      _ = (A * B) * (C * drazinInverse (B * C) * A) := by
+          simp only [Matrix.mul_assoc]
+      _ = 0 := by rw [hAB_zero, Matrix.zero_mul]
+  have hA_zero : A = 0 := by
+    have h1 : A * drazinInverse A * A = A := by
+      simpa only [pow_one] using hA.isDrazinInverseOf_drazinInverse.pow_mul_self
+    calc A = A * drazinInverse A * A := h1.symm
+      _ = drazinInverse A * A * A := by rw [(commute_drazinInverse A).eq]
+      _ = drazinInverse A * (A * A) := Matrix.mul_assoc _ _ _
+      _ = 0 := by rw [hA_sq, Matrix.mul_zero]
+  have hBD_zero : B * D = 0 := by
+    calc B * D = (l⁻¹ * l) • (B * D) := by rw [inv_mul_cancel₀ hl, one_smul]
+      _ = l⁻¹ • (l • (B * D)) := mul_smul _ _ _
+      _ = l⁻¹ • (A * B) := by rw [← hAB]
+      _ = 0 := by rw [hAB_zero, smul_zero]
+  have hD_eq : C * B * drazinInverse (C * B) * D = D := by
+    rw [drazinSpectralIdempotent_def, sub_mul, one_mul, sub_eq_zero] at hCBD
+    exact hCBD.symm
+  have hD_zero : D = 0 := by
+    calc D = C * B * drazinInverse (C * B) * D := hD_eq.symm
+      _ = drazinInverse (C * B) * (C * B) * D := by rw [(commute_drazinInverse (C * B)).eq]
+      _ = drazinInverse (C * B) * C * (B * D) := by simp only [Matrix.mul_assoc]
+      _ = 0 := by rw [hBD_zero, Matrix.mul_zero]
+  exact ⟨hA_zero, hD_zero⟩
+
 end Counterexamples
 
 section PositiveWitnesses
@@ -739,18 +792,53 @@ theorem witnessBlockUnit_spec :
     not_isUnit_of_col_zero 1 (fun i ↦ by fin_cases i <;> simp [D]),
     by simpa only [B, C, Matrix.mul_one] using isUnit_one, hres⟩
 
-/-- Non-trivial witness for
-`Papers.arxiv_2306_09779.isCoreInvertible_fromBlocks_of_ep_of_mul_eq_zero`: with `A = 0`,
-`D = 0`, and `B = C = diag(1, 0) ≠ 0`, `A * B = 0` and `fromBlocks A B C D ≠ 0` is core
-invertible. -/
+/-- Non-degenerate singular non-Hermitian witness for
+`Papers.arxiv_2306_09779.isCoreInvertible_fromBlocks_of_ep_of_mul_eq_zero`: `4 × 4` singular
+non-Hermitian EP matrices `A, D` (`A ≠ 0`, `D ≠ 0`), singular EP off-diagonal blocks `B, C`
+(`B ≠ 0`, `C ≠ 0`), `A * B = 0`, `λ = -1`, and singular core-invertible `fromBlocks A B C D`. -/
 theorem witnessBlockMulZero_spec :
-    let A : Matrix (Fin 2) (Fin 2) ℂ := 0
-    let D : Matrix (Fin 2) (Fin 2) ℂ := 0
-    let B : Matrix (Fin 2) (Fin 2) ℂ := Matrix.of fun i j ↦ if i = 0 ∧ j = 0 then 1 else 0
-    let C : Matrix (Fin 2) (Fin 2) ℂ := Matrix.of fun i j ↦ if i = 0 ∧ j = 0 then 1 else 0
-    B ≠ 0 ∧ C ≠ 0 ∧ A * B = 0 ∧ fromBlocks A B C D ≠ 0 ∧
-      IsCoreInvertible (fromBlocks A B C D) := by
+    let A : Matrix (Fin 4) (Fin 4) ℂ := Matrix.of fun i j ↦
+      if (i = 0 ∧ j = 0) ∨ (i = 0 ∧ j = 1) ∨ (i = 1 ∧ j = 1) then 1 else 0
+    let D : Matrix (Fin 4) (Fin 4) ℂ := -A
+    let B : Matrix (Fin 4) (Fin 4) ℂ := Matrix.of fun i j ↦ if i = 2 ∧ j = 2 then 1 else 0
+    let C : Matrix (Fin 4) (Fin 4) ℂ := Matrix.of fun i j ↦ if i = 2 ∧ j = 2 then 1 else 0
+    A ≠ 0 ∧ D ≠ 0 ∧ ¬ IsUnit A ∧ ¬ IsUnit D ∧
+      B ≠ 0 ∧ C ≠ 0 ∧ A * B = 0 ∧ fromBlocks A B C D ≠ 0 ∧
+      ¬ IsUnit (fromBlocks A B C D) ∧ IsCoreInvertible (fromBlocks A B C D) := by
   intro A D B C
+  let AInv : Matrix (Fin 4) (Fin 4) ℂ := Matrix.of fun i j ↦
+    if (i = 0 ∧ j = 0) ∨ (i = 1 ∧ j = 1) then 1 else if i = 0 ∧ j = 1 then -1 else 0
+  let DInv : Matrix (Fin 4) (Fin 4) ℂ := -AInv
+  let E2 : Matrix (Fin 4) (Fin 4) ℂ := Matrix.of fun i j ↦
+    if (i = 0 ∧ j = 0) ∨ (i = 1 ∧ j = 1) then 1 else 0
+  have hA_dr : IsDrazinInverseOf A AInv 1 := by
+    rw [isDrazinInverseOf_iff, pow_one]
+    refine ⟨?_, ?_, ?_⟩ <;> [rw [Commute, SemiconjBy]; skip; skip] <;>
+      ext i j <;> fin_cases i <;> fin_cases j <;>
+      simp [A, AInv, Matrix.mul_apply, Fin.sum_univ_four]
+  have hD_dr : IsDrazinInverseOf D DInv 1 := by
+    rw [isDrazinInverseOf_iff, pow_one]
+    refine ⟨?_, ?_, ?_⟩
+    · rw [Commute, SemiconjBy]
+      simp only [D, DInv, neg_mul, mul_neg, neg_neg, hA_dr.commute.eq]
+    · simp only [D, DInv, neg_mul, mul_neg, neg_neg]
+      exact congrArg Neg.neg hA_dr.mul_self
+    · simp only [D, DInv, neg_mul, mul_neg, neg_neg]
+      exact congrArg Neg.neg (by simpa only [pow_one] using hA_dr.pow_mul_self)
+  have hAE2 : A * AInv = E2 := by
+    ext i j; fin_cases i <;> fin_cases j <;>
+      simp [A, AInv, E2, Matrix.mul_apply, Fin.sum_univ_four]
+  have hA_ep : IsEP A := by
+    rw [isEP_iff_isGroupInvertible_and_isSelfAdjoint]
+    refine ⟨⟨_, hA_dr⟩, ?_⟩
+    rw [← hA_dr.eq_drazinInverse, hAE2, isSelfAdjoint_iff]
+    ext i j; fin_cases i <;> fin_cases j <;> simp [E2]
+  have hD_ep : IsEP D := by
+    rw [isEP_iff_isGroupInvertible_and_isSelfAdjoint]
+    refine ⟨⟨_, hD_dr⟩, ?_⟩
+    rw [← hD_dr.eq_drazinInverse]
+    simp only [D, DInv, neg_mul_neg, hAE2, isSelfAdjoint_iff]
+    ext i j; fin_cases i <;> fin_cases j <;> simp [E2]
   have hP : IsStarProjection B := by
     refine ⟨?_, ?_⟩ <;> ext i j <;> fin_cases i <;> fin_cases j <;> simp [B, Matrix.mul_apply]
   have hBC_eq : B * C = B := by
@@ -758,22 +846,35 @@ theorem witnessBlockMulZero_spec :
   have hCB_eq : C * B = B := by
     ext i j; fin_cases i <;> fin_cases j <;> simp [B, C, Matrix.mul_apply]
   have hpi' : B * drazinSpectralIdempotent B = 0 := hP.isEP.mul_drazinSpectralIdempotent
-  have hB_ne : B ≠ 0 := fun h0 ↦ by have := congrFun (congrFun h0 0) 0; simp [B] at this
+  have hAB_zero : A * B = 0 := by
+    ext i j; fin_cases i <;> fin_cases j <;> simp [A, B, Matrix.mul_apply]
+  have hBA_zero : B * A = 0 := by
+    ext i j; fin_cases i <;> fin_cases j <;> simp [A, B, Matrix.mul_apply, Fin.sum_univ_four]
+  have hDC_zero : D * C = 0 := by
+    dsimp only [D]
+    rw [Matrix.neg_mul, show A * C = 0 from hAB_zero, neg_zero]
+  have hCA_zero : C * A = 0 := hBA_zero
+  have hAB : A * B = (-1 : ℂ) • (B * D) := by
+    dsimp only [D]
+    rw [hAB_zero, Matrix.mul_neg, hBA_zero, neg_zero, smul_zero]
+  have hDC : D * C = (-1 : ℂ) • (C * A) := by
+    rw [hDC_zero, hCA_zero, smul_zero]
+  have hA_ne : A ≠ 0 := fun h0 ↦ by have := congrFun (congrFun h0 0) 0; simp [A] at this
+  have hD_ne : D ≠ 0 := fun h0 ↦ by have := congrFun (congrFun h0 0) 0; simp [D, A] at this
+  have hB_ne : B ≠ 0 := fun h0 ↦ by have := congrFun (congrFun h0 2) 2; simp [B] at this
   have hM_ne : fromBlocks A B C D ≠ 0 := fun h0 ↦ by
-    have := congrFun (congrFun h0 (Sum.inl 0)) (Sum.inr 0); simp [B] at this
-  have hA_ep : IsEP A := isEP_zero
-  have hD_ep : IsEP D := isEP_zero
+    have := congrFun (congrFun h0 (Sum.inl 0)) (Sum.inl 0); simp [A] at this
   have hcore := isCoreInvertible_fromBlocks_of_ep_of_mul_eq_zero hA_ep hD_ep
     (by rw [hBC_eq]; exact hP.isEP) (by rw [hCB_eq]; exact hP.isEP)
-    (by dsimp only [A]; exact Matrix.mul_zero _)
-    (by rw [hBC_eq]; exact hpi')
-    (by dsimp only [D]; exact Matrix.mul_zero _)
-    (by rw [hCB_eq]; exact hpi')
-    one_ne_zero
-    (by dsimp only [A, D]; simp only [Matrix.zero_mul, Matrix.mul_zero, smul_zero])
-    (by dsimp only [A, D]; simp only [Matrix.zero_mul, Matrix.mul_zero, smul_zero])
-    (by dsimp only [A]; exact Matrix.zero_mul B)
-  exact ⟨hB_ne, hB_ne, by simp [A], hM_ne, hcore⟩
+    (by rw [hBC_eq]; exact hpi') (by rw [hCB_eq]; exact hpi')
+    (by norm_num) hAB hDC hAB_zero
+  exact ⟨hA_ne, hD_ne,
+    not_isUnit_of_col_zero 3 (fun i ↦ by fin_cases i <;> simp [A]),
+    not_isUnit_of_col_zero 3 (fun i ↦ by fin_cases i <;> simp [D, A]),
+    hB_ne, hB_ne, hAB_zero, hM_ne,
+    not_isUnit_of_col_zero (Sum.inl 3) (fun x ↦ by
+      rcases x with i | i <;> fin_cases i <;> simp [A, B, C, D]),
+    hcore⟩
 
 end PositiveWitnesses
 

@@ -138,7 +138,7 @@ lemma PrefixCountState.counts_sum_le {T n : ℕ} (s : PrefixCountState T n) :
     (hc : ∑ j, c j ≤ T) : (PrefixCountState.mk arr c hc).counts = c := by rfl
 
 /-- Local finiteness of bounded count vectors `{c : Fin n → ℕ // ∑ j, c j ≤ T}`. -/
-noncomputable local instance instFintypeBoundedCountSub (T n : ℕ) :
+@[nolint defsWithUnderscore] noncomputable local instance instFintypeBoundedCountSub (T n : ℕ) :
     Fintype {c : Fin n → ℕ // ∑ j, c j ≤ T} := by
   classical
   exact Fintype.ofEquiv {c : Fin n → Fin (T + 1) // ∑ j, (c j).1 ≤ T}
@@ -1485,5 +1485,13 @@ theorem hv_arrivalCount_map_eq_D (hv : HVModel) (hsupp : ∀ d ∈ hv.D.support,
     exact (not_not.mp fun hn ↦ hgt (hsupp d ((hv.D.mem_support_iff d).mpr hn))).symm
 
 end HighVarianceCountModel
+
+attribute [nolint defsWithUnderscore] indepNRMInstance PrefixCountState PrefixCountState.mk
+  PrefixCountState.arr PrefixCountState.counts instFintypePrefixCountState unitCount countVec
+  boundedCountFinset prefixSeqWeight randomOrderInitDist randomOrderTrans randomOrderNRMInstance
+  arrivalPrefixState trajArrivalCount indepJointCount multinomialPMF correlJointCount HistoryState
+  HistoryState.empty HistoryState.hist instFintypeHistoryState lastState lastPathState
+  prefixRestrict jointPrefixPMF jointPrefixProb historyLift exogInitDist exogTrans
+  exogNRMInstance hvArrivalCount
 
 end Papers.arxiv_2305_05829

@@ -110,7 +110,7 @@ theorem mem_configOfWeights {Λ : Finset (EuclideanSpace ℝ (Fin n))} {y : Λ �
 theorem configOfWeights_mem_multisetConfig {Λ : Finset (EuclideanSpace ℝ (Fin n))} {y : Λ → ℕ}
     {N : ℕ} (hy : ∑ c : Λ, y c = N) :
     configOfWeights Λ y ∈ multisetConfig (Λ : Set (EuclideanSpace ℝ (Fin n))) N := by
-  refine ⟨by rw [card_configOfWeights, hy], fun x hx ↦ ?_⟩
+  refine mem_multisetConfig.2 ⟨by rw [card_configOfWeights, hy], fun x hx ↦ ?_⟩
   obtain ⟨c, _, rfl⟩ := mem_configOfWeights.1 hx
   exact c.2
 
@@ -175,6 +175,7 @@ theorem exists_weights_of_mem_multisetConfig {Λ : Finset (EuclideanSpace ℝ (F
     (hC : C ∈ multisetConfig (Λ : Set (EuclideanSpace ℝ (Fin n))) N) :
     ∃ y : Λ → ℕ, (∑ c : Λ, y c = N) ∧ configOfWeights Λ y = C := by
   classical
+  obtain ⟨hCcard, hCmem⟩ := mem_multisetConfig.1 hC
   let y : Λ → ℕ := fun c ↦ Multiset.count c.1 C
   have hcfg : configOfWeights Λ y = C := by
     ext x
@@ -182,8 +183,8 @@ theorem exists_weights_of_mem_multisetConfig {Λ : Finset (EuclideanSpace ℝ (F
     by_cases hx : x ∈ Λ
     · exact sum_ite_val_eq Λ y hx
     · rw [Finset.sum_eq_zero fun c _ ↦ by simp [show c.1 ≠ x from fun h ↦ hx (h ▸ c.2)]]
-      exact (Multiset.count_eq_zero.2 fun hxC ↦ hx (hC.2 x hxC)).symm
-  exact ⟨y, by rw [← card_configOfWeights, hcfg, hC.1], hcfg⟩
+      exact (Multiset.count_eq_zero.2 fun hxC ↦ hx (hCmem x hxC)).symm
+  exact ⟨y, by rw [← card_configOfWeights, hcfg, hCcard], hcfg⟩
 
 /-- Every subset $S \subseteq \Lambda$ is represented by a binary weight vector
 $y : \Lambda \to \{0, 1\}$ summing to $|S|$. -/
@@ -478,7 +479,7 @@ theorem lemma_upper_bound {f : ℝ → ℝ} {A : Set (EuclideanSpace ℝ (Fin n)
     (hx : ∀ p ∈ Γ, x ≤ potential f p C) :
     ∃ C' ∈ multisetConfig (Λ : Set (EuclideanSpace ℝ (Fin n))) N,
       ∀ p ∈ Γ, x ≤ (C'.map fun c ↦ f (dist c p) + g c p ε).sum := by
-  rcases hC with ⟨hCcard, hCK⟩
+  obtain ⟨hCcard, hCK⟩ := mem_multisetConfig.1 hC
   subst hCcard
   obtain ⟨ω, hω⟩ := exists_multisetOfFn_eq C
   have hωK : ∀ i : Fin C.card, ω i ∈ convexHull ℝ A := fun i ↦
@@ -582,7 +583,8 @@ theorem isGreatest_mipLowerInter {f : ℝ → ℝ} (hf : IsRadialKernel f)
   simp only [mem_mipLowerInterFeasible, Set.mem_ofPred_eq]
   refine and_congr_right fun _ ↦ ⟨fun h ↦ le_polarization hAne fun p hp ↦ ?_, fun h p hp ↦ ?_⟩
   · rw [potential_configOfWeights]; exact h p hp
-  · rw [← potential_configOfWeights]; exact h.trans (polarization_le_potential hf.2.2 hp _)
+  · rw [← potential_configOfWeights]
+    exact h.trans (polarization_le_potential (fun _ ht ↦ hf.nonneg ht) hp _)
 
 /-- Attainment of the optimal value for the intermediate upper-bound program. -/
 theorem isGreatest_mipUpperInter {f : ℝ → ℝ} (hf : IsRadialKernel f)
@@ -618,7 +620,8 @@ theorem isGreatest_mipUpperInter {f : ℝ → ℝ} (hf : IsRadialKernel f)
   have hmax : IsGreatest (Prod.fst '' mipUpperInterFeasible f A Γ N) (Φ ω₀) := by
     refine ⟨⟨(Φ ω₀, C₀), ⟨hC₀_mem, fun p hp ↦ ?_⟩, rfl⟩, ?_⟩
     · exact Finset.inf'_le (f := fun q ↦ potential f q C₀) hp
-    · rintro _ ⟨⟨x, C⟩, ⟨⟨hCcard, hCK⟩, hx⟩, rfl⟩
+    · rintro _ ⟨⟨x, C⟩, ⟨hC_mem, hx⟩, rfl⟩
+      obtain ⟨hCcard, hCK⟩ := mem_multisetConfig.1 hC_mem
       subst hCcard
       obtain ⟨ω, hω⟩ := exists_multisetOfFn_eq C
       have hωS : ω ∈ S := fun i _ ↦ hCK (ω i) (hω ▸ mem_multisetOfFn.2 ⟨i, rfl⟩)
@@ -670,7 +673,8 @@ theorem isGreatest_mipLowerInterBinary {f : ℝ → ℝ} (hf : IsRadialKernel f)
   refine and_congr_right fun _ ↦ and_congr_right fun _ ↦
     ⟨fun h ↦ le_polarization hAne fun p hp ↦ ?_, fun h p hp ↦ ?_⟩
   · rw [potential_configOfWeights]; exact h p hp
-  · rw [← potential_configOfWeights]; exact h.trans (polarization_le_potential hf.2.2 hp _)
+  · rw [← potential_configOfWeights]
+    exact h.trans (polarization_le_potential (fun _ ht ↦ hf.nonneg ht) hp _)
 
 /-- Attainment of the optimal value for the binary-variable upper-bound MIP. -/
 theorem isGreatest_mipUpperBinary {f : ℝ → ℝ}
@@ -713,15 +717,16 @@ theorem mip_hierarchy {f : ℝ → ℝ} (hf : IsRadialKernel f)
   have h2 : mipLowerInterVal f A Λ N ≤ maxPolarization f A N := by
     obtain ⟨⟨x, y⟩, hxy, hx⟩ := (isGreatest_mipLowerInter hf hAne (Or.inl hΛne)).1
     rw [← hx]
-    have hmemΛ := configOfWeights_mem_multisetConfig hxy.1
-    have hfeas : (x, configOfWeights Λ y) ∈ sipFeasible f A N :=
-      ⟨⟨hmemΛ.1, fun c hc ↦ hΛ.1 (hmemΛ.2 c hc)⟩,
+    have hmemΛ := mem_multisetConfig.1 (configOfWeights_mem_multisetConfig hxy.1)
+    have hfeas : (x, configOfWeights Λ y) ∈ sipFeasible f A N := mem_sipFeasible.2
+      ⟨mem_multisetConfig.2 ⟨hmemΛ.1, fun c hc ↦ hΛ.1 (hmemΛ.2 c hc)⟩,
         fun p hp ↦ by rw [potential_configOfWeights]; exact hxy.2 p hp⟩
     exact (isGreatest_sip hf hAne hAcpt N).2 (mem_image_of_mem _ hfeas)
   have h3 : maxPolarization f A N ≤ mipUpperInterVal f A Γ N := by
     obtain ⟨⟨x, C⟩, hC, hx⟩ := (isGreatest_sip hf hAne hAcpt N).1
     rw [← hx]
-    have hfeas : (x, C) ∈ mipUpperInterFeasible f A Γ N := ⟨hC.1, fun p hp ↦ hC.2 p (hΓ.1 hp)⟩
+    have hC' := mem_sipFeasible.1 hC
+    have hfeas : (x, C) ∈ mipUpperInterFeasible f A Γ N := ⟨hC'.1, fun p hp ↦ hC'.2 p (hΓ.1 hp)⟩
     exact (isGreatest_mipUpperInter hf hAne hAcpt hΓne N).2 (mem_image_of_mem _ hfeas)
   have h4 : mipUpperInterVal f A Γ N ≤ mipUpperVal f g Λ Γ εΛ N := by
     obtain ⟨⟨x, C⟩, hC, hx⟩ := (isGreatest_mipUpperInter hf hAne hAcpt hΓne N).1
@@ -752,7 +757,7 @@ theorem IsOrderEpsNet.le_card {S : Set (EuclideanSpace ℝ (Fin n))} {ε : ℝ} 
     {Λ : Finset (EuclideanSpace ℝ (Fin n))} (hS : S.Nonempty) (hΛ : IsOrderEpsNet S ε k Λ) :
     k ≤ Λ.card := by
   obtain ⟨p, hp⟩ := hS
-  exact (hΛ.2 p hp).trans (Finset.card_filter_le _ _)
+  exact ((isOrderEpsNet_iff.1 hΛ).2 p hp).trans (Finset.card_filter_le _ _)
 
 private theorem exists_inj_near_of_isOrderEpsNet {S : Set (EuclideanSpace ℝ (Fin n))}
     {ε : ℝ} {N : ℕ} {Λ : Finset (EuclideanSpace ℝ (Fin n))} (hΛ : IsOrderEpsNet S ε N Λ)
@@ -772,7 +777,7 @@ private theorem exists_inj_near_of_isOrderEpsNet {S : Set (EuclideanSpace ℝ (F
       obtain ⟨φ, hφinj, hφprop⟩ := ih (Nat.le_of_succ_le hk)
       let used : Finset (EuclideanSpace ℝ (Fin n)) := Finset.univ.image φ
       let B : Finset (EuclideanSpace ℝ (Fin n)) := Λ.filter fun c ↦ dist c (ω ⟨k, hk⟩) < ε
-      have hBcard : N ≤ B.card := hΛ.2 (ω ⟨k, hk⟩) (hω ⟨k, hk⟩)
+      have hBcard : N ≤ B.card := (isOrderEpsNet_iff.1 hΛ).2 (ω ⟨k, hk⟩) (hω ⟨k, hk⟩)
       have hused_card : used.card ≤ k :=
         (Finset.card_image_le (s := Finset.univ) (f := φ)).trans (by simp)
       have hnot_sub : ¬ B ⊆ used := fun hsub ↦ by
@@ -817,7 +822,7 @@ theorem lemma_upper_bound_binary {f : ℝ → ℝ} {A : Set (EuclideanSpace ℝ 
     ∃ y : Λ → ℕ, (∀ c : Λ, y c ≤ 1) ∧ (∑ c : Λ, y c = N) ∧
       ∀ p ∈ Γ, x ≤ ∑ c : Λ, (y c : ℝ) * (f (dist c.1 p) + g c.1 p ε) := by
   classical
-  rcases hC with ⟨hCcard, hCK⟩
+  obtain ⟨hCcard, hCK⟩ := mem_multisetConfig.1 hC
   subst hCcard
   obtain ⟨ω, hω⟩ := exists_multisetOfFn_eq C
   have hωK : ∀ i : Fin C.card, ω i ∈ convexHull ℝ A := fun i ↦
@@ -846,7 +851,7 @@ theorem lemma_upper_bound_binary {f : ℝ → ℝ} {A : Set (EuclideanSpace ℝ 
     rfl
   rw [hsum_eq]
   refine hxp.trans (Finset.sum_le_sum fun i _ ↦ ?_)
-  have hc'K : ω' i ∈ convexHull ℝ A := hΛ.1 (hω'prop i).1
+  have hc'K : ω' i ∈ convexHull ℝ A := (isOrderEpsNet_iff.1 hΛ).1 (hω'prop i).1
   have hctrl := hg.dist_left_le hc'K (hωK i) hpA
   have hmono := (hg.monotoneOn hc'K hpA) (mem_Ici.mpr dist_nonneg) (mem_Ici.mpr hε.le)
     (hω'prop i).2.le

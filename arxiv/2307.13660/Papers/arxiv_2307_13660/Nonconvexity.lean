@@ -21,9 +21,9 @@ This module formalizes the subtraction-Kronecker product $\mathbf{B} \ominus \ma
 symmetrized exponential $\mathrm{ch}_c(a) = c^a + c^{-a}$, the Frobenius norm bound on
 $\mathbf{H} = \nabla^2\sigma_c$, and Theorem 4 from Section 3.3 and
 Appendix A of Vladyslav Oles, *Computing the Gromov--Hausdorff distance using gradient methods*
-(`arXiv:2307.13660v1`), together with existence and uniqueness of the parameter
-$\alpha \in [0, 1/2)$ for every pair of nonempty finite pseudometric spaces and every $c \in
-\mathbb{R}$.
+(`arXiv:2307.13660v1`), together with nonnegativity of the doubled radicand and existence and
+uniqueness of the parameter $\alpha \in [0, 1/2)$ for nonempty finite pseudometric spaces with
+$d_{\max} > 0$ and $c \ge 1$.
 
 ## Main declarations
 
@@ -33,10 +33,12 @@ $\alpha \in [0, 1/2)$ for every pair of nonempty finite pseudometric spaces and 
   upper bound on $\|\mathbf{H}\|_2^2$.
 - `Papers.arxiv_2307_13660.maxDiam`, `Papers.arxiv_2307_13660.nonconvCoeff`: maximum diameter
   $d_{\max} = \max\{\mathrm{diam}(X), \mathrm{diam}(Y)\}$ and coefficient $p_{\max}$.
-- `Papers.arxiv_2307_13660.nconv_le_of_eq`,
+- `Papers.arxiv_2307_13660.thm_nonconvexity_radicand_nonneg`,
+  `Papers.arxiv_2307_13660.nconv_le_of_eq`,
   `Papers.arxiv_2307_13660.exists_alpha_thm_nonconvexity`: Theorem 4,
-  bounding $\mathrm{nconv}(\sigma_c) \le \alpha$ in $O((n + m)^2)$ time and memory, together with
-  unconditional joint satisfiability of the defining equation for $\alpha \in [0, 1/2)$.
+  certifying nonnegativity of the doubled radicand, bounding $\mathrm{nconv}(\sigma_c) \le \alpha$
+  in $O((n + m)^2)$ time and memory, and establishing joint satisfiability for
+  $\alpha \in [0, 1/2)$.
 
 ## Source correspondence
 
@@ -44,7 +46,8 @@ In `sections/3_minimization.tex` and `A_proofs.tex`:
 - Section 3.3 and Appendix A: `subKronecker`, `ch`, `ch_mul_ch_eq`,
   `entrywiseOneNorm_ch_le`, `entrywiseFrobNormSq_subKronecker`,
   `frobInner_commuted_subKronecker_W_U_V_eq_zero`, `maxDiam`, `nonconvCoeff`,
-  `entrywiseFrobNormSq_relaxHessian_le`, `nconv_le_of_eq`, `exists_alpha_thm_nonconvexity`.
+  `entrywiseFrobNormSq_relaxHessian_le`, `thm_nonconvexity_radicand_nonneg`, `nconv_le_of_eq`,
+  `exists_alpha_thm_nonconvexity`.
 
 ## Formalization Notes
 
@@ -89,7 +92,8 @@ private lemma sum_mul_sum_eq_quad {α β γ δ : Type*} [Fintype α] [Fintype β
 
 /-- Subtraction-Kronecker product $\mathbf{B} \ominus \mathbf{C}$ with entries
 $(\mathbf{B} \ominus \mathbf{C})_{(i, i'), (j, j')} = B_{ij} - C_{i'j'}$. -/
-@[expose] def subKronecker {ι κ ι' κ' : Type*} (B : Matrix ι κ ℝ) (C : Matrix ι' κ' ℝ) :
+@[nolint defsWithUnderscore, expose]
+def subKronecker {ι κ ι' κ' : Type*} (B : Matrix ι κ ℝ) (C : Matrix ι' κ' ℝ) :
     Matrix (ι × ι') (κ × κ') ℝ :=
   Matrix.of fun p q ↦ B p.1 q.1 - C p.2 q.2
 
@@ -106,7 +110,8 @@ theorem subKronecker_apply {ι κ ι' κ' : Type*} (B : Matrix ι κ ℝ) (C : M
   rfl
 
 /-- Symmetrized exponential function $\mathrm{ch}_c(a) = c^a + c^{-a}$. -/
-@[expose] noncomputable def ch (c a : ℝ) : ℝ :=
+@[nolint defsWithUnderscore, expose]
+noncomputable def ch (c a : ℝ) : ℝ :=
   c ^ a + c ^ (-a)
 
 /-- Definitional formula for `ch`. -/
@@ -374,7 +379,8 @@ theorem frobInner_commuted_subKronecker_W_U_V_eq_zero {X Y : Type*} [Fintype X] 
   ring
 
 /-- Maximum diameter $d_{\max} = \max\{\mathrm{diam}(X), \mathrm{diam}(Y)\}$. -/
-@[expose] noncomputable def maxDiam (X Y : Type*) [PseudoMetricSpace X] [PseudoMetricSpace Y] :
+@[nolint defsWithUnderscore, expose]
+noncomputable def maxDiam (X Y : Type*) [PseudoMetricSpace X] [PseudoMetricSpace Y] :
     ℝ :=
   max (Metric.diam (Set.univ : Set X)) (Metric.diam (Set.univ : Set Y))
 
@@ -385,7 +391,8 @@ theorem maxDiam_def (X Y : Type*) [PseudoMetricSpace X] [PseudoMetricSpace Y] :
 
 /-- Parameter $p_{\max} = \frac{(2\sqrt{2} + 4)(n + m)^2 \sqrt{(n + m)^2 \|\mathbf{W}\|_2^2 -
 \|\mathbf{W}\|_1^2}}{d_{\max}} + 6$. -/
-@[expose] noncomputable def nonconvCoeff (X Y : Type*) [Fintype X] [Fintype Y]
+@[nolint defsWithUnderscore, expose]
+noncomputable def nonconvCoeff (X Y : Type*) [Fintype X] [Fintype Y]
     [PseudoMetricSpace X] [PseudoMetricSpace Y] : ℝ :=
   ((2 * Real.sqrt 2 + 4) * ((Fintype.card (X ⊕ Y) : ℝ) ^ 2) *
     Real.sqrt (((Fintype.card (X ⊕ Y) : ℝ) ^ 2) * entrywiseFrobNormSq (blockW X Y) -
@@ -748,25 +755,17 @@ end SubKroneckerAndCh
 
 section NonconvexityTheorem
 
-/-- **Theorem 4 (`thm:nonconvexity`)**: for nonempty finite pseudometric spaces $X, Y$ with
-$d_{\max} = \max\{\mathrm{diam}(X), \mathrm{diam}(Y)\} > 0$, $\alpha \in [0, 1/2)$, and $c \ge 1$
-satisfying
-$$\frac{2\alpha}{\frac{1}{2} - \alpha} = \frac{\sqrt{16(n + m)^4 + \left(c^{2d_{\max}} +
-c^{-2d_{\max}} - 2\right) p_{\max} - \frac{16}{(n + m)^4}\|c^{\mathbf{W}}\|_1^2
-\|c^{-\mathbf{W}}\|_1^2}}{n + m},$$
-the normalized non-convexity measure satisfies $\mathrm{nconv}(\sigma_c) \le \alpha$. -/
-theorem nconv_le_of_eq {X Y : Type*} [Fintype X] [Fintype Y] [Nonempty X] [Nonempty Y]
-    [DecidableEq X] [DecidableEq Y] [PseudoMetricSpace X] [PseudoMetricSpace Y]
-    (hdmax : 0 < maxDiam X Y) {α c : ℝ} (hα : α ∈ Set.Ico (0 : ℝ) (1 / 2)) (hc : 1 ≤ c)
-    (heq : 2 * α / (1 / 2 - α) =
-      Real.sqrt (16 * ((Fintype.card (X ⊕ Y) : ℝ) ^ 4) +
-        (c ^ (2 * maxDiam X Y) + c ^ (-(2 * maxDiam X Y)) - 2) * nonconvCoeff X Y -
-        (16 / ((Fintype.card (X ⊕ Y) : ℝ) ^ 4)) *
-          (entrywiseOneNorm (entrywisePow c (blockW X Y))) ^ 2 *
-          (entrywiseOneNorm (entrywisePow c (-blockW X Y))) ^ 2) /
-        (Fintype.card (X ⊕ Y) : ℝ)) :
-    nconv X Y c ≤ α := by
-  have hc_pos : 0 < c := zero_lt_one.trans_le hc
+private lemma negEigSum_sq_le_four_card_sq_mul_radicand {X Y : Type*} [Fintype X] [Fintype Y]
+    [Nonempty X] [Nonempty Y] [DecidableEq X] [DecidableEq Y]
+    [PseudoMetricSpace X] [PseudoMetricSpace Y]
+    (hdmax : 0 < maxDiam X Y) {c : ℝ} (hc_pos : 0 < c) :
+    (negEigSum X Y c) ^ 2 ≤
+      4 * ((Fintype.card (X ⊕ Y) : ℝ) ^ 2) *
+        (16 * ((Fintype.card (X ⊕ Y) : ℝ) ^ 4) +
+          (c ^ (2 * maxDiam X Y) + c ^ (-(2 * maxDiam X Y)) - 2) * nonconvCoeff X Y -
+          (16 / ((Fintype.card (X ⊕ Y) : ℝ) ^ 4)) *
+            (entrywiseOneNorm (entrywisePow c (blockW X Y))) ^ 2 *
+            (entrywiseOneNorm (entrywisePow c (-blockW X Y))) ^ 2) := by
   let N : ℝ := Fintype.card (X ⊕ Y)
   have hN_pos : 0 < N := Nat.cast_pos.mpr Fintype.card_pos
   have hN_one : 1 ≤ N := Nat.one_le_cast.mpr Fintype.card_pos
@@ -817,10 +816,6 @@ theorem nconv_le_of_eq {X Y : Type*} [Fintype X] [Fintype Y] [Nonempty X] [Nonem
     have htot := sum_eigenvalues_sq_eq (X := X) (Y := Y) c
     rw [← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ r₀)] at htot
     linarith
-  have htail_nonneg :
-      0 ≤ entrywiseFrobNormSq (relaxHessian X Y c) - (hH.eigenvalues r₀) ^ 2 := by
-    rw [← htail_eq]
-    exact Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
   have hfrob_le :
       entrywiseFrobNormSq (relaxHessian X Y c) ≤
         4 * ((c ^ (2 * maxDiam X Y) + c ^ (-(2 * maxDiam X Y)) - 2) * nonconvCoeff X Y +
@@ -848,20 +843,67 @@ theorem nconv_le_of_eq {X Y : Type*} [Fintype X] [Fintype Y] [Nonempty X] [Nonem
     (16 / N ^ 4) *
       (entrywiseOneNorm (entrywisePow c (blockW X Y))) ^ 2 *
       (entrywiseOneNorm (entrywisePow c (-blockW X Y))) ^ 2
+  have htail_nonneg :
+      0 ≤ entrywiseFrobNormSq (relaxHessian X Y c) - (hH.eigenvalues r₀) ^ 2 := by
+    rw [← htail_eq]
+    exact Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
   have hN2_sub_nonneg : 0 ≤ N ^ 2 - 1 := by nlinarith
-  have hneg_sq_le : (negEigSum X Y c) ^ 2 ≤ 4 * N ^ 2 * D := by
-    have h1 : (negEigSum X Y c) ^ 2 ≤
-        (N ^ 2 - 1) * (entrywiseFrobNormSq (relaxHessian X Y c) - (hH.eigenvalues r₀) ^ 2) :=
-      hcs.trans (mul_le_mul_of_nonneg_left (hterm_le.trans htail_eq.le) hN2_sub_nonneg)
-    have h2 : (N ^ 2 - 1) * (entrywiseFrobNormSq (relaxHessian X Y c) - (hH.eigenvalues r₀) ^ 2) ≤
-        N ^ 2 * (4 * D) := by
-      have hdiff4 : entrywiseFrobNormSq (relaxHessian X Y c) - (hH.eigenvalues r₀) ^ 2 ≤ 4 * D := by
-        dsimp [D]; linarith
-      nlinarith
-    linarith
-  have hD_nonneg : 0 ≤ D := by
-    have : 0 ≤ 4 * N ^ 2 * D := (sq_nonneg _).trans hneg_sq_le
-    nlinarith
+  have h1 : (negEigSum X Y c) ^ 2 ≤
+      (N ^ 2 - 1) * (entrywiseFrobNormSq (relaxHessian X Y c) - (hH.eigenvalues r₀) ^ 2) :=
+    hcs.trans (mul_le_mul_of_nonneg_left (hterm_le.trans htail_eq.le) hN2_sub_nonneg)
+  have h2 : (N ^ 2 - 1) * (entrywiseFrobNormSq (relaxHessian X Y c) - (hH.eigenvalues r₀) ^ 2) ≤
+      N ^ 2 * (4 * D) := by
+    have hdiff4 : entrywiseFrobNormSq (relaxHessian X Y c) - (hH.eigenvalues r₀) ^ 2 ≤ 4 * D := by
+      dsimp [D]; linarith
+    nlinarith [htail_nonneg]
+  dsimp [N, D] at h1 h2 ⊢
+  linarith
+
+/-- Nonnegativity of the doubled radicand in Theorem 4 (`sections/A_proofs.tex` line 195)
+whenever $d_{\max} > 0$ and $c > 0$. -/
+theorem thm_nonconvexity_radicand_nonneg {X Y : Type*} [Fintype X] [Fintype Y]
+    [Nonempty X] [Nonempty Y] [PseudoMetricSpace X] [PseudoMetricSpace Y]
+    (hdmax : 0 < maxDiam X Y) {c : ℝ} (hc : 0 < c) :
+    0 ≤ 16 * ((Fintype.card (X ⊕ Y) : ℝ) ^ 4) +
+      (c ^ (2 * maxDiam X Y) + c ^ (-(2 * maxDiam X Y)) - 2) * nonconvCoeff X Y -
+      (16 / ((Fintype.card (X ⊕ Y) : ℝ) ^ 4)) *
+        (entrywiseOneNorm (entrywisePow c (blockW X Y))) ^ 2 *
+        (entrywiseOneNorm (entrywisePow c (-blockW X Y))) ^ 2 := by
+  classical
+  have hneg_sq := negEigSum_sq_le_four_card_sq_mul_radicand (X := X) (Y := Y) hdmax hc
+  have hN_pos : (0 : ℝ) < Fintype.card (X ⊕ Y) := Nat.cast_pos.mpr Fintype.card_pos
+  have hN2_pos : 0 < 4 * ((Fintype.card (X ⊕ Y) : ℝ) ^ 2) := by positivity
+  nlinarith [sq_nonneg (negEigSum X Y c)]
+
+/-- **Theorem 4 (`thm:nonconvexity`)**: for nonempty finite pseudometric spaces $X, Y$ with
+$d_{\max} = \max\{\mathrm{diam}(X), \mathrm{diam}(Y)\} > 0$, $\alpha \in [0, 1/2)$, and $c \ge 1$
+satisfying
+$$\frac{2\alpha}{\frac{1}{2} - \alpha} = \frac{\sqrt{16(n + m)^4 + \left(c^{2d_{\max}} +
+c^{-2d_{\max}} - 2\right) p_{\max} - \frac{16}{(n + m)^4}\|c^{\mathbf{W}}\|_1^2
+\|c^{-\mathbf{W}}\|_1^2}}{n + m},$$
+the normalized non-convexity measure satisfies $\mathrm{nconv}(\sigma_c) \le \alpha$. -/
+theorem nconv_le_of_eq {X Y : Type*} [Fintype X] [Fintype Y] [Nonempty X] [Nonempty Y]
+    [DecidableEq X] [DecidableEq Y] [PseudoMetricSpace X] [PseudoMetricSpace Y]
+    (hdmax : 0 < maxDiam X Y) {α c : ℝ} (hα : α ∈ Set.Ico (0 : ℝ) (1 / 2)) (hc : 1 ≤ c)
+    (heq : 2 * α / (1 / 2 - α) =
+      Real.sqrt (16 * ((Fintype.card (X ⊕ Y) : ℝ) ^ 4) +
+        (c ^ (2 * maxDiam X Y) + c ^ (-(2 * maxDiam X Y)) - 2) * nonconvCoeff X Y -
+        (16 / ((Fintype.card (X ⊕ Y) : ℝ) ^ 4)) *
+          (entrywiseOneNorm (entrywisePow c (blockW X Y))) ^ 2 *
+          (entrywiseOneNorm (entrywisePow c (-blockW X Y))) ^ 2) /
+        (Fintype.card (X ⊕ Y) : ℝ)) :
+    nconv X Y c ≤ α := by
+  have hc_pos : 0 < c := zero_lt_one.trans_le hc
+  let N : ℝ := Fintype.card (X ⊕ Y)
+  have hN_pos : 0 < N := Nat.cast_pos.mpr Fintype.card_pos
+  let D := 16 * N ^ 4 +
+    (c ^ (2 * maxDiam X Y) + c ^ (-(2 * maxDiam X Y)) - 2) * nonconvCoeff X Y -
+    (16 / N ^ 4) *
+      (entrywiseOneNorm (entrywisePow c (blockW X Y))) ^ 2 *
+      (entrywiseOneNorm (entrywisePow c (-blockW X Y))) ^ 2
+  have hneg_sq_le : (negEigSum X Y c) ^ 2 ≤ 4 * N ^ 2 * D :=
+    negEigSum_sq_le_four_card_sq_mul_radicand (X := X) (Y := Y) hdmax hc_pos
+  have hD_nonneg : 0 ≤ D := thm_nonconvexity_radicand_nonneg (X := X) (Y := Y) hdmax hc_pos
   have hneg_le_sqrt : negEigSum X Y c ≤ 2 * N * Real.sqrt D := by
     have hsq : (negEigSum X Y c) ^ 2 ≤ (2 * N * Real.sqrt D) ^ 2 := by
       calc (negEigSum X Y c) ^ 2
@@ -896,13 +938,19 @@ theorem nconv_le_of_eq {X Y : Type*} [Fintype X] [Fintype Y] [Nonempty X] [Nonem
   dsimp [N] at hmul_half ⊢
   linarith
 
-/-- Joint satisfiability / non-vacuity of Theorem 4 (`nconv_le_of_eq`): for finite pseudometric
-spaces $X, Y$ with $Y$ nonempty and every $c \in \mathbb{R}$, there exists a unique
-$\alpha \in [0, 1/2)$ solving the Theorem 4 equation (and hence bounding $\mathrm{nconv}(\sigma_c)
-\le \alpha$ when $d_{\max} > 0$ and $c \ge 1$). -/
+/-- Joint satisfiability / non-vacuity of Theorem 4 (`nconv_le_of_eq`): for nonempty finite
+pseudometric spaces $X, Y$ with $d_{\max} > 0$ and every $c \ge 1$, the doubled radicand from
+`sections/A_proofs.tex` line 195 is nonnegative and there exists a unique $\alpha \in [0, 1/2)$
+solving the Theorem 4 equation (and hence satisfying $\mathrm{nconv}(\sigma_c) \le \alpha$). -/
 theorem exists_alpha_thm_nonconvexity {X Y : Type*} [Fintype X] [Fintype Y]
-    [Nonempty Y] [PseudoMetricSpace X] [PseudoMetricSpace Y]
-    (c : ℝ) :
+    [Nonempty X] [Nonempty Y] [DecidableEq X] [DecidableEq Y]
+    [PseudoMetricSpace X] [PseudoMetricSpace Y]
+    (hdmax : 0 < maxDiam X Y) {c : ℝ} (hc : 1 ≤ c) :
+    0 ≤ 16 * ((Fintype.card (X ⊕ Y) : ℝ) ^ 4) +
+      (c ^ (2 * maxDiam X Y) + c ^ (-(2 * maxDiam X Y)) - 2) * nonconvCoeff X Y -
+      (16 / ((Fintype.card (X ⊕ Y) : ℝ) ^ 4)) *
+        (entrywiseOneNorm (entrywisePow c (blockW X Y))) ^ 2 *
+        (entrywiseOneNorm (entrywisePow c (-blockW X Y))) ^ 2 ∧
     ∃! α : ℝ, α ∈ Set.Ico (0 : ℝ) (1 / 2) ∧
       2 * α / (1 / 2 - α) =
         Real.sqrt (16 * ((Fintype.card (X ⊕ Y) : ℝ) ^ 4) +
@@ -910,7 +958,10 @@ theorem exists_alpha_thm_nonconvexity {X Y : Type*} [Fintype X] [Fintype Y]
           (16 / ((Fintype.card (X ⊕ Y) : ℝ) ^ 4)) *
             (entrywiseOneNorm (entrywisePow c (blockW X Y))) ^ 2 *
             (entrywiseOneNorm (entrywisePow c (-blockW X Y))) ^ 2) /
-          (Fintype.card (X ⊕ Y) : ℝ) := by
+          (Fintype.card (X ⊕ Y) : ℝ) ∧
+      nconv X Y c ≤ α := by
+  have hc_pos : 0 < c := zero_lt_one.trans_le hc
+  have hD_nonneg := thm_nonconvexity_radicand_nonneg (X := X) (Y := Y) hdmax hc_pos
   let N : ℝ := Fintype.card (X ⊕ Y)
   have hN_pos : 0 < N := Nat.cast_pos.mpr Fintype.card_pos
   let R : ℝ :=
@@ -934,8 +985,9 @@ theorem exists_alpha_thm_nonconvexity {X Y : Type*} [Fintype X] [Fintype Y]
       ring
     rw [hsub]
     field_simp [hden_pos.ne']
-  refine ⟨α₀, ⟨hα₀_mem, hα₀_eq⟩, ?_⟩
-  rintro α ⟨hα_mem, hα_eq⟩
+  have hα₀_le : nconv X Y c ≤ α₀ := nconv_le_of_eq hdmax hα₀_mem hc hα₀_eq
+  refine ⟨hD_nonneg, α₀, ⟨hα₀_mem, hα₀_eq, hα₀_le⟩, ?_⟩
+  rintro α ⟨hα_mem, hα_eq, _⟩
   have hhalf_α : 0 < 1 / 2 - α := sub_pos.mpr hα_mem.2
   have h1 : 2 * α = R * (1 / 2 - α) := (div_eq_iff hhalf_α.ne').mp hα_eq
   have h2 : 2 * α₀ = R * (1 / 2 - α₀) := (div_eq_iff hhalf_pos.ne').mp hα₀_eq

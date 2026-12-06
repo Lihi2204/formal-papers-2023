@@ -45,16 +45,15 @@ are proved under standard Lean axioms.
 From `TFS-2022-0362R1.tex` (`arXiv:2301.01192v1`):
 
 - Section 4:
-  - Definition 4.1 (`\label{PFIBM-Def}`, L500–510): `pfibm`.
-  - Theorem 4.1 (`\label{PFIBM-Formula-Thm}`, eq. (11), L512–542): `pfibmInnerGen`,
-    `pfibm_formula`, `pfibm_μ_eq`, `pfibm_η_eq`, `pfibm_ν_eq`.
-  - Remark 2 (`\label{eq-T-formula}`, L637–651): `pfibm_eta_zero`, `pfibm_formula_of_eta_zero`.
-  - Theorem 4.2 (`\label{PFIBM-Monotonicity-Thm}`, L918–1109): `pfibm_mono`,
-    `pfibm_mono_of_nu_pos`, `pfibm_mono_fin_two`, `pfibm_mono_of_eta_zero`,
-    `pfibm_mono_counterexample`.
-  - Theorem 4.3 (`\label{PFIBM-Idempotency-Thm}`, L1111–1134): `pfibm_idempotent`.
-  - Theorem 4.4 (`\label{PFIBM-Boundedness-Thm}`, L1137–1208): `pfibm_bounded`.
-  - Theorem 4.5 (`\label{PFIBM-Commutativity-Thm}`, L1210–1221): `pfibm_comm`, `pfibm_symm_pq`.
+  - Definition 4.1 (L500–510): `pfibm`.
+  - Theorem 4.1 (Eq. (7), L512–542): `pfibmInnerGen`, `pfibm_formula`, `pfibm_μ_eq`,
+    `pfibm_η_eq`, `pfibm_ν_eq`.
+  - Remark 2 (Eq. (10), L637–651): `pfibm_eta_zero`, `pfibm_formula_of_eta_zero`.
+  - Theorem 4.2 (L918–1109): `pfibm_mono`, `pfibm_mono_of_nu_pos`, `pfibm_mono_fin_two`,
+    `pfibm_mono_of_eta_zero`, `pfibm_mono_counterexample`.
+  - Theorem 4.3 (L1111–1134): `pfibm_idempotent`.
+  - Theorem 4.4 (L1137–1208): `pfibm_bounded`.
+  - Theorem 4.5 (L1210–1221): `pfibm_comm`, `pfibm_symm_pq`.
   - Remark 3 (L1223–1228): `pfibm_intuitionistic_properties`.
 
 ## Formalization Notes

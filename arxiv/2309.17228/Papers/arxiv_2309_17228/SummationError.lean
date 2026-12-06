@@ -57,7 +57,9 @@ axioms.
 * `Papers.arxiv_2309_17228.frobenius_simplifiedRoundoffError_le`,
   `Papers.arxiv_2309_17228.termwiseErrorBound`,
   `Papers.arxiv_2309_17228.summationErrorBound`,
-  `Papers.arxiv_2309_17228.summationErrorBound_le_termwiseErrorBound_scaling`, and
+  `Papers.arxiv_2309_17228.summationErrorBound_le_termwiseErrorBound_scaling`,
+  `Papers.arxiv_2309_17228.tendsto_summationErrorBound_div_termwiseErrorBound_atTop_kappaX`,
+  `Papers.arxiv_2309_17228.eventually_summationErrorBound_le_termwiseErrorBound_atTop_kappaX`, and
   `Papers.arxiv_2309_17228.tendsto_summationSpectralFactor_div_termwiseSpectralFactor_nhdsGT_zero`
   (Section 3.5 total roundoff error bound and asymptotic dominance of $E_1$ over $E_2$ in
   $\kappa_2(X)$, $n$, and $|\mathrm{Re}(\lambda_j)| \to 0^+$).
@@ -755,7 +757,8 @@ theorem summationErrorBound_le_termwiseErrorBound_scaling
     (hrho : 1 ≤ rhoHat) (hkappa : 1 ≤ kappaX)
     (hnorm : 0 ≤ normFLam) (hinv : 0 ≤ invReSum)
     (hspec : FloatingPoint.gammaFactor M u * ((n : ℝ) - (2 / Real.pi) * logRatioSum) ≤
-      9 * (n : ℝ) ^ 3 * u * (4 * Real.sqrt 2 / Real.pi)) :
+      (FloatingPoint.gammaFactor n u * kappaX ^ 3 +
+        9 * (n : ℝ) ^ 3 * u * rhoHat * kappaX ^ 2) * (4 * Real.sqrt 2 / Real.pi)) :
     summationErrorBound M u kappaX n logRatioSum ≤
       termwiseErrorBound n u rhoHat kappaX normFLam invReSum := by
   have hpi : 0 < Real.pi := Real.pi_pos
@@ -774,27 +777,30 @@ theorem summationErrorBound_le_termwiseErrorBound_scaling
     have hden_le : 1 - ((3 * n : ℕ) : ℝ) * u ≤ 1 := by linarith
     exact (le_div_iff₀ hden).mpr (by nlinarith)
   have hcubic_coeff : 9 * (n : ℝ) ^ 3 * u ≤
-      3 * (n : ℝ) ^ 2 * FloatingPoint.gammaFactor (3 * n) u * rhoHat := by
+      3 * (n : ℝ) ^ 2 * FloatingPoint.gammaFactor (3 * n) u := by
     have h1 : 9 * (n : ℝ) ^ 3 * u = 3 * (n : ℝ) ^ 2 * (((3 * n : ℕ) : ℝ) * u) := by
       push_cast; ring
     have h2 : 3 * (n : ℝ) ^ 2 * (((3 * n : ℕ) : ℝ) * u) ≤
         3 * (n : ℝ) ^ 2 * FloatingPoint.gammaFactor (3 * n) u :=
       mul_le_mul_of_nonneg_left h3n_le_γ (by positivity)
-    have h3 : 3 * (n : ℝ) ^ 2 * FloatingPoint.gammaFactor (3 * n) u ≤
-        3 * (n : ℝ) ^ 2 * FloatingPoint.gammaFactor (3 * n) u * rhoHat :=
-      le_mul_of_one_le_right (by positivity) hrho
     linarith
-  have hkappa_le : kappaX ≤ kappaX ^ 3 := by
-    have hsq : 1 ≤ kappaX ^ 2 := by nlinarith
-    nlinarith
-  have hfac1 : 9 * (n : ℝ) ^ 3 * u * kappaX ≤
-      FloatingPoint.gammaFactor n u * kappaX ^ 4 +
-        3 * (n : ℝ) ^ 2 * FloatingPoint.gammaFactor (3 * n) u * rhoHat * kappaX ^ 3 := by
-    have hA : 0 ≤ FloatingPoint.gammaFactor n u * kappaX ^ 4 := by positivity
-    have hB : 9 * (n : ℝ) ^ 3 * u * kappaX ≤
-        3 * (n : ℝ) ^ 2 * FloatingPoint.gammaFactor (3 * n) u * rhoHat * kappaX ^ 3 :=
-      mul_le_mul hcubic_coeff hkappa_le (by linarith) (by positivity)
-    linarith
+  have hfac1 :
+      (FloatingPoint.gammaFactor n u * kappaX ^ 3 +
+          9 * (n : ℝ) ^ 3 * u * rhoHat * kappaX ^ 2) * kappaX ≤
+        FloatingPoint.gammaFactor n u * kappaX ^ 4 +
+          3 * (n : ℝ) ^ 2 * FloatingPoint.gammaFactor (3 * n) u * rhoHat * kappaX ^ 3 := by
+    have hpow : (FloatingPoint.gammaFactor n u * kappaX ^ 3 +
+          9 * (n : ℝ) ^ 3 * u * rhoHat * kappaX ^ 2) * kappaX =
+        FloatingPoint.gammaFactor n u * kappaX ^ 4 +
+          (9 * (n : ℝ) ^ 3 * u) * (rhoHat * kappaX ^ 3) := by ring
+    have hpow2 : FloatingPoint.gammaFactor n u * kappaX ^ 4 +
+          3 * (n : ℝ) ^ 2 * FloatingPoint.gammaFactor (3 * n) u * rhoHat * kappaX ^ 3 =
+        FloatingPoint.gammaFactor n u * kappaX ^ 4 +
+          (3 * (n : ℝ) ^ 2 * FloatingPoint.gammaFactor (3 * n) u) * (rhoHat * kappaX ^ 3) := by
+      ring
+    rw [hpow, hpow2]
+    have hrk : 0 ≤ rhoHat * kappaX ^ 3 := by positivity
+    exact add_le_add le_rfl (mul_le_mul_of_nonneg_right hcubic_coeff hrk)
   have hfac2 : 4 * Real.sqrt 2 / Real.pi ≤ 4 * Real.sqrt 2 / Real.pi + normFLam ^ 3 * invReSum := by
     have : 0 ≤ normFLam ^ 3 * invReSum := by positivity
     linarith
@@ -803,13 +809,121 @@ theorem summationErrorBound_le_termwiseErrorBound_scaling
     FloatingPoint.gammaFactor M u * kappaX * ((n : ℝ) - (2 / Real.pi) * logRatioSum)
         = (FloatingPoint.gammaFactor M u * ((n : ℝ) - (2 / Real.pi) * logRatioSum)) * kappaX := by
           ring
-    _ ≤ (9 * (n : ℝ) ^ 3 * u * (4 * Real.sqrt 2 / Real.pi)) * kappaX :=
+    _ ≤ ((FloatingPoint.gammaFactor n u * kappaX ^ 3 +
+            9 * (n : ℝ) ^ 3 * u * rhoHat * kappaX ^ 2) * (4 * Real.sqrt 2 / Real.pi)) * kappaX :=
       mul_le_mul_of_nonneg_right hspec (by linarith)
-    _ = (9 * (n : ℝ) ^ 3 * u * kappaX) * (4 * Real.sqrt 2 / Real.pi) := by ring
+    _ = ((FloatingPoint.gammaFactor n u * kappaX ^ 3 +
+            9 * (n : ℝ) ^ 3 * u * rhoHat * kappaX ^ 2) * kappaX) * (4 * Real.sqrt 2 / Real.pi) := by
+          ring
     _ ≤ (FloatingPoint.gammaFactor n u * kappaX ^ 4 +
           3 * (n : ℝ) ^ 2 * FloatingPoint.gammaFactor (3 * n) u * rhoHat * kappaX ^ 3) *
         (4 * Real.sqrt 2 / Real.pi + normFLam ^ 3 * invReSum) :=
       mul_le_mul hfac1 hfac2 (by positivity) (by positivity)
+
+/-- Unconditional asymptotic dominance of `termwiseErrorBound` over `summationErrorBound`
+as `κ_2(X) → +∞` (Section 3.5): for arbitrary fixed `M`, `1 ≤ n`, `0 < u` with `3 * n * u < 1`,
+`0 ≤ rhoHat`, `0 ≤ normFLam`, `0 ≤ invReSum`, and `logRatioSum`, the ratio
+`summationErrorBound / termwiseErrorBound` tends to `0` as `κ_2(X) → +∞`. -/
+theorem tendsto_summationErrorBound_div_termwiseErrorBound_atTop_kappaX
+    {M n : ℕ} (hn : 1 ≤ n) {u rhoHat normFLam invReSum logRatioSum : ℝ}
+    (hu : 0 < u) (h3nu : ((3 * n : ℕ) : ℝ) * u < 1)
+    (hrho : 0 ≤ rhoHat) (hnorm : 0 ≤ normFLam) (hinv : 0 ≤ invReSum) :
+    Tendsto
+      (fun kappaX : ℝ ↦
+        summationErrorBound M u kappaX n logRatioSum /
+          termwiseErrorBound n u rhoHat kappaX normFLam invReSum)
+      atTop (𝓝 0) := by
+  have hpi : 0 < Real.pi := Real.pi_pos
+  have hnu : (n : ℝ) * u < 1 := by
+    have hle : (n : ℝ) * u ≤ ((3 * n : ℕ) : ℝ) * u := by
+      push_cast; nlinarith [Nat.cast_nonneg (α := ℝ) n]
+    exact lt_of_le_of_lt hle h3nu
+  have hγn_pos : 0 < FloatingPoint.gammaFactor n u := by
+    rw [FloatingPoint.gammaFactor_def]
+    exact div_pos (mul_pos (Nat.cast_pos.mpr hn) hu) (sub_pos.mpr hnu)
+  have hγ3n_nn : 0 ≤ FloatingPoint.gammaFactor (3 * n) u :=
+    FloatingPoint.gammaFactor_nonneg hu.le h3nu
+  let c₁ : ℝ :=
+    FloatingPoint.gammaFactor n u * (4 * Real.sqrt 2 / Real.pi + normFLam ^ 3 * invReSum)
+  let c₂ : ℝ := |FloatingPoint.gammaFactor M u * ((n : ℝ) - (2 / Real.pi) * logRatioSum)|
+  have hc₁_pos : 0 < c₁ := by
+    dsimp [c₁]
+    have hspec_pos : 0 < 4 * Real.sqrt 2 / Real.pi + normFLam ^ 3 * invReSum := by positivity
+    exact mul_pos hγn_pos hspec_pos
+  have hpow3 : Tendsto (fun kappaX : ℝ ↦ (c₂ / c₁) * (kappaX ^ 3)⁻¹) atTop (𝓝 0) := by
+    have h1 : Tendsto (fun kappaX : ℝ ↦ (kappaX ^ 3)⁻¹) atTop (𝓝 0) :=
+      tendsto_inv_atTop_zero.comp (tendsto_pow_atTop (by norm_num : 3 ≠ 0))
+    simpa using h1.const_mul (c₂ / c₁)
+  refine tendsto_zero_iff_norm_tendsto_zero.mpr
+    (tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hpow3
+      (Eventually.of_forall fun _ ↦ norm_nonneg _) ?_)
+  filter_upwards [eventually_ge_atTop (1 : ℝ)] with kappaX hkappa
+  have hkappa_pos : 0 < kappaX := by linarith
+  have hden_ge : c₁ * kappaX ^ 4 ≤ termwiseErrorBound n u rhoHat kappaX normFLam invReSum := by
+    rw [termwiseErrorBound_def]
+    dsimp [c₁]
+    have hsub : FloatingPoint.gammaFactor n u * kappaX ^ 4 ≤
+        FloatingPoint.gammaFactor n u * kappaX ^ 4 +
+          3 * (n : ℝ) ^ 2 * FloatingPoint.gammaFactor (3 * n) u * rhoHat * kappaX ^ 3 :=
+      le_add_of_nonneg_right (by positivity)
+    calc
+      FloatingPoint.gammaFactor n u * (4 * Real.sqrt 2 / Real.pi + normFLam ^ 3 * invReSum) *
+          kappaX ^ 4
+          = (FloatingPoint.gammaFactor n u * kappaX ^ 4) *
+              (4 * Real.sqrt 2 / Real.pi + normFLam ^ 3 * invReSum) := by ring
+      _ ≤ (FloatingPoint.gammaFactor n u * kappaX ^ 4 +
+            3 * (n : ℝ) ^ 2 * FloatingPoint.gammaFactor (3 * n) u * rhoHat * kappaX ^ 3) *
+          (4 * Real.sqrt 2 / Real.pi + normFLam ^ 3 * invReSum) :=
+        mul_le_mul_of_nonneg_right hsub (by positivity)
+  have hden_pos : 0 < c₁ * kappaX ^ 4 := by positivity
+  rw [Real.norm_eq_abs, abs_div, abs_of_pos (lt_of_lt_of_le hden_pos hden_ge),
+    summationErrorBound_def]
+  have hnum : |FloatingPoint.gammaFactor M u * kappaX * ((n : ℝ) - (2 / Real.pi) * logRatioSum)| =
+      c₂ * kappaX := by
+    rw [show FloatingPoint.gammaFactor M u * kappaX * ((n : ℝ) - (2 / Real.pi) * logRatioSum) =
+        (FloatingPoint.gammaFactor M u * ((n : ℝ) - (2 / Real.pi) * logRatioSum)) * kappaX by
+      ring, abs_mul, abs_of_pos hkappa_pos]
+  rw [hnum]
+  calc
+    c₂ * kappaX / termwiseErrorBound n u rhoHat kappaX normFLam invReSum
+        ≤ c₂ * kappaX / (c₁ * kappaX ^ 4) :=
+      div_le_div_of_nonneg_left (by positivity) hden_pos hden_ge
+    _ = (c₂ / c₁) * (kappaX ^ 3)⁻¹ := by
+      field_simp [hc₁_pos.ne', hkappa_pos.ne']
+
+/-- Eventually as `κ_2(X) → +∞`, `summationErrorBound ≤ termwiseErrorBound` unconditionally
+for arbitrary fixed `M`, `1 ≤ n`, `0 < u` (`3 * n * u < 1`), and eigenvalues (Section 3.5). -/
+theorem eventually_summationErrorBound_le_termwiseErrorBound_atTop_kappaX
+    {M n : ℕ} (hn : 1 ≤ n) {u rhoHat normFLam invReSum logRatioSum : ℝ}
+    (hu : 0 < u) (h3nu : ((3 * n : ℕ) : ℝ) * u < 1)
+    (hrho : 0 ≤ rhoHat) (hnorm : 0 ≤ normFLam) (hinv : 0 ≤ invReSum) :
+    ∀ᶠ kappaX : ℝ in atTop,
+      summationErrorBound M u kappaX n logRatioSum ≤
+        termwiseErrorBound n u rhoHat kappaX normFLam invReSum := by
+  have hpi : 0 < Real.pi := Real.pi_pos
+  have hnu : (n : ℝ) * u < 1 := by
+    have hle : (n : ℝ) * u ≤ ((3 * n : ℕ) : ℝ) * u := by
+      push_cast; nlinarith [Nat.cast_nonneg (α := ℝ) n]
+    exact lt_of_le_of_lt hle h3nu
+  have hγn_pos : 0 < FloatingPoint.gammaFactor n u := by
+    rw [FloatingPoint.gammaFactor_def]
+    exact div_pos (mul_pos (Nat.cast_pos.mpr hn) hu) (sub_pos.mpr hnu)
+  have hγ3n_nn : 0 ≤ FloatingPoint.gammaFactor (3 * n) u :=
+    FloatingPoint.gammaFactor_nonneg hu.le h3nu
+  have hlt := (tendsto_summationErrorBound_div_termwiseErrorBound_atTop_kappaX hn hu h3nu
+    hrho hnorm hinv (M := M) (logRatioSum := logRatioSum)).eventually (gt_mem_nhds one_pos)
+  filter_upwards [eventually_ge_atTop (1 : ℝ), hlt] with kappaX hkappa hdiv
+  have hden_pos : 0 < termwiseErrorBound n u rhoHat kappaX normFLam invReSum := by
+    rw [termwiseErrorBound_def]
+    have hfac1 : 0 < FloatingPoint.gammaFactor n u * kappaX ^ 4 +
+        3 * (n : ℝ) ^ 2 * FloatingPoint.gammaFactor (3 * n) u * rhoHat * kappaX ^ 3 := by
+      have h1 : 0 < FloatingPoint.gammaFactor n u * kappaX ^ 4 := by positivity
+      have h2 : 0 ≤ 3 * (n : ℝ) ^ 2 * FloatingPoint.gammaFactor (3 * n) u * rhoHat * kappaX ^ 3 :=
+        by positivity
+      linarith
+    have hfac2 : 0 < 4 * Real.sqrt 2 / Real.pi + normFLam ^ 3 * invReSum := by positivity
+    exact mul_pos hfac1 hfac2
+  exact (div_le_one hden_pos).mp hdiv.le
 
 /-- Imaginary-axis singularity comparison (Section 3.5): as `μ = |Re(λ_j)| → 0⁺` for fixed
 `r = ‖λ_j‖ > 0`, the ratio of the `E_2` logarithmic spectral factor `1 - (2 / π) log(μ / r)` to

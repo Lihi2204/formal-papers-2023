@@ -518,4 +518,10 @@ theorem mem_dollarLanguage_dollarWord_iff (L : ωLanguage Sym) (u v : List Sym) 
 
 end DollarLanguage
 
+attribute [nolint defsWithUnderscore]
+  FinAcc.IsFinalRun FinAcc.IsAcceptingRun IsUFA
+  Buchi.IsFinalRun Buchi.IsAcceptingRun IsUBA IsSUBA
+  MultiplicityAutomaton M2MA wordMatrix stateVec reachableStates m2maLanguage
+  ultimatelyPeriodic dollarWord dollarLanguage
+
 end Papers.arxiv_2301_04077

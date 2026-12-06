@@ -10,7 +10,17 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2303_13171.Basic
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Data.Finset.Lattice.Fold
+public import Mathlib.Order.Interval.Set.Basic
+public import Mathlib.Order.Monotone.Defs
+
+import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Data.Finset.Max
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
 
 /-!
 # Temporal Partitions of `[0, T]` and Equidistant Meshes
@@ -51,7 +61,7 @@ dimensional Wiener process* (`arXiv:2303.13171v1`, submitted 2023-03-23) under s
 ## Source correspondence
 
 * `main.tex` (`arXiv:2303.13171`, submitted 2023-03-23):
-  * `\label{partition}` (`\tau_n: 0 = t_{0,n} < t_{1,n} < \dots < t_{k_n,n} = T`):
+  * Eq. (8) (`\tau_n: 0 = t_{0,n} < t_{1,n} < \dots < t_{k_n,n} = T`):
     `TimePartition`, `TimePartition.meshSize`.
   * Section 4.1 (`\Delta_n^{eq}`): `equidistantPartition`, `equidistantPartition_meshSize`.
 

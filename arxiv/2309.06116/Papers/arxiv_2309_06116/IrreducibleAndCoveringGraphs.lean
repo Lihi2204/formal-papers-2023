@@ -1484,4 +1484,8 @@ theorem g4_props (hM : M.IsZFModel) (hfamM : fam ∈ M) (hfam : ZFSet.IsFunc ZFS
     exact ⟨fun u v ↦ (hreach u).trans (hreach v).symm, ⟨t0⟩⟩
   exact ⟨g4Verts_mem hM hfamM, g4Edges_mem hM hfamM, hG, hinf, hlf, hconn⟩
 
+attribute [nolint defsWithUnderscore]
+  g2Root g2Verts g2Edges g21Verts g21Edges g3Point g3TVerts g3Verts g3Edges
+  g4TPoint g4RPoint g4TVerts g4RVerts g4Verts g4Edges
+
 end Papers.arxiv_2309_06116

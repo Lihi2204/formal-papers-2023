@@ -40,7 +40,7 @@ hypergeometric coefficients, formulated using convergent `seriesFourThree` shift
 ## Source correspondence
 
 * `main.tex` (`arXiv:2308.04165v1`, `2023-08-08`), Section 2.2
-  (`L369-L417`, `\label{lem3eqn1}`): parts `(1)–(4)` using `seriesFourThree` and
+  (`L369-L417`, `lem3eqn1`): parts `(1)–(4)` using `seriesFourThree` and
   `eulerIntegral4F3` in place of divergent non-terminating Driver–Johnston series, and explicit
   `c > 3`, `b > 3` hypotheses in part `(4)`.
 

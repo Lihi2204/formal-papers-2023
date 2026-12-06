@@ -44,7 +44,7 @@ def IsShelahSoiferDiff (d : ℝ) : Prop :=
 theorem isShelahSoiferDiff_def (d : ℝ) : IsShelahSoiferDiff d =
     ((∃ q : ℚ, d = (q : ℝ) + Real.sqrt 2) ∨ (∃ q : ℚ, d = (q : ℝ) - Real.sqrt 2)) := by rfl
 
-@[simp, grind =] theorem isShelahSoiferDiff_iff {d : ℝ} : IsShelahSoiferDiff d ↔
+@[grind =] theorem isShelahSoiferDiff_iff {d : ℝ} : IsShelahSoiferDiff d ↔
     (∃ q : ℚ, d = (q : ℝ) + Real.sqrt 2) ∨ (∃ q : ℚ, d = (q : ℝ) - Real.sqrt 2) := by rfl
 
 theorem not_isShelahSoiferDiff_zero : ¬ IsShelahSoiferDiff 0 := by
@@ -253,24 +253,24 @@ theorem shelahSoiferGraph_indepSet_not_measurableSet_or_volume_zero {S : Set ℝ
 /-- Natural number `n` embedded as a von Neumann finite ordinal `(n : Ordinal.{u}).toZFSet`. -/
 noncomputable def natZF (n : ℕ) : ZFSet.{u} := (n : Ordinal.{u}).toZFSet
 
-@[simp] private lemma natZF_zero : natZF.{u} 0 = ∅ := Ordinal.toZFSet_zero
+@[simp] lemma natZF_zero : natZF.{u} 0 = ∅ := Ordinal.toZFSet_zero
 
-private lemma natZF_succ (n : ℕ) : natZF.{u} (n + 1) = insert (natZF n) (natZF n) := by
+lemma natZF_succ (n : ℕ) : natZF.{u} (n + 1) = insert (natZF n) (natZF n) := by
   simp [natZF, Nat.cast_add, Nat.cast_one]
 
-private lemma natZF_injective : Function.Injective natZF.{u} :=
+lemma natZF_injective : Function.Injective natZF.{u} :=
   fun _ _ h ↦ Nat.cast_injective (Ordinal.toZFSet_injective h)
 
-@[simp] private lemma mem_natZF_iff {m n : ℕ} : natZF.{u} m ∈ natZF.{u} n ↔ m < n := by
+@[simp] lemma mem_natZF_iff {m n : ℕ} : natZF.{u} m ∈ natZF.{u} n ↔ m < n := by
   rw [natZF, natZF, Ordinal.toZFSet_mem_toZFSet_iff, Nat.cast_lt]
 
-private lemma mem_omega_iff_exists_natZF {x : ZFSet.{u}} :
+lemma mem_omega_iff_exists_natZF {x : ZFSet.{u}} :
     x ∈ ZFSet.omega.{u} ↔ ∃ n : ℕ, x = natZF n := by
   rw [ZFSet.omega_eq_toZFSet_omega0, Ordinal.mem_toZFSet_iff]
   refine ⟨fun ⟨β, hβ, hEq⟩ ↦ ?_, fun ⟨n, hEq⟩ ↦ ⟨n, Ordinal.lt_omega0.mpr ⟨n, rfl⟩, hEq.symm⟩⟩
   obtain ⟨n, rfl⟩ := Ordinal.lt_omega0.mp hβ; exact ⟨n, hEq.symm⟩
 
-private lemma mem_omega_sdiff_zero_iff {x : ZFSet.{u}} :
+lemma mem_omega_sdiff_zero_iff {x : ZFSet.{u}} :
     x ∈ ZFSet.omega.{u} \ {∅} ↔ ∃ c : ℕ, c ≠ 0 ∧ x = natZF c := by
   rw [ZFSet.mem_sdiff, mem_omega_iff_exists_natZF, ZFSet.mem_singleton]
   refine ⟨fun ⟨⟨c, hcEq⟩, hne⟩ ↦ ⟨c, fun hc ↦ hne (hcEq.trans (hc ▸ natZF_zero)), hcEq⟩,
@@ -299,7 +299,7 @@ theorem fracCodeSet_mem {M : ZFClass.{u}} (hrud : M.IsRudimentaryClosed) : fracC
   hrud.prod_mem (hrud.prod_mem hrud.omega_mem hrud.omega_mem)
     (hrud.sdiff_mem hrud.omega_mem (hrud.singleton_mem hrud.empty_mem))
 
-private lemma mem_fracCodeSet_iff {u : ZFSet.{u}} :
+lemma mem_fracCodeSet_iff {u : ZFSet.{u}} :
     u ∈ fracCodeSet.{u} ↔ ∃ a b c : ℕ, c ≠ 0 ∧
       u = ZFSet.pair (ZFSet.pair (natZF a) (natZF b)) (natZF c) := by
   rw [fracCodeSet_def, ZFSet.mem_prod]
@@ -324,7 +324,7 @@ noncomputable def decodeFrac (u : ZFSet.{u}) : ℚ :=
       (((a : ℚ) - (b : ℚ)) / (c : ℚ)))
     (fun _ ↦ 0)
 
-private lemma decodeFrac_mk (a b : ℕ) {c : ℕ} (hc : c ≠ 0) :
+lemma decodeFrac_mk (a b : ℕ) {c : ℕ} (hc : c ≠ 0) :
     decodeFrac (ZFSet.pair (ZFSet.pair (natZF.{u} a) (natZF b)) (natZF c)) =
       ((a : ℚ) - (b : ℚ)) / (c : ℚ) := by
   have hex : ∃ a' b' c' : ℕ, c' ≠ 0 ∧
@@ -341,13 +341,14 @@ private lemma decodeFrac_mk (a b : ℕ) {c : ℕ} (hc : c ≠ 0) :
       c := congrArg Nat.cast (natZF_injective hcq.symm)
   dsimp only; rw [h1, h2, h3]
 
-private noncomputable def encodeRat (q : ℚ) : ZFSet.{u} :=
+/-- Canonical difference-fraction code in `fracCodeSet` representing `q : ℚ`. -/
+noncomputable def encodeRat (q : ℚ) : ZFSet.{u} :=
   ZFSet.pair (ZFSet.pair (natZF q.num.toNat) (natZF (-q.num).toNat)) (natZF q.den)
 
-private lemma encodeRat_mem_fracCodeSet (q : ℚ) : encodeRat.{u} q ∈ fracCodeSet.{u} :=
+lemma encodeRat_mem_fracCodeSet (q : ℚ) : encodeRat.{u} q ∈ fracCodeSet.{u} :=
   mem_fracCodeSet_iff.mpr ⟨q.num.toNat, (-q.num).toNat, q.den, q.den_nz, rfl⟩
 
-private lemma decodeFrac_encodeRat (q : ℚ) : decodeFrac (encodeRat.{u} q) = q := by
+lemma decodeFrac_encodeRat (q : ℚ) : decodeFrac (encodeRat.{u} q) = q := by
   rw [encodeRat, decodeFrac_mk q.num.toNat (-q.num).toNat q.den_nz]
   have hnum : ((q.num.toNat : ℕ) : ℚ) - ((-q.num).toNat : ℕ) = (q.num : ℚ) := by
     have hz : ((q.num.toNat : ℕ) : ℤ) - ((-q.num).toNat : ℤ) = q.num := by omega
@@ -462,11 +463,12 @@ private lemma sep_mem_isDef {M : ZFClass.{u}} (hM : M.IsZFModel) {A : ZFSet.{u}}
     {P : ZFSet.{u} → Prop} (hP : ZFClass.IsDef M 1 (fun xs ↦ P (xs 0).1)) : A.sep P ∈ M :=
   hP.sep_mem hM.isTransitiveClass hM.satisfiesComprehension hAM
 
-private noncomputable def natAddSet : ZFSet.{u} :=
+/-- Set-theoretic graph of natural number addition on `ZFSet.omega`. -/
+noncomputable def natAddSet : ZFSet.{u} :=
   ((ZFSet.omega.prod ZFSet.omega).prod ZFSet.omega).sep fun p ↦
     ∃ a b : ℕ, p = ZFSet.pair (ZFSet.pair (natZF a) (natZF b)) (natZF (a + b))
 
-private lemma pair_mem_natAddSet_iff {a b c : ℕ} :
+lemma pair_mem_natAddSet_iff {a b c : ℕ} :
     ZFSet.pair (ZFSet.pair (natZF.{u} a) (natZF b)) (natZF c) ∈ natAddSet.{u} ↔ a + b = c := by
   rw [natAddSet, ZFSet.mem_sep]
   refine ⟨fun ⟨_, a', b', h⟩ ↦ ?_, fun h ↦ ⟨ZFSet.pair_mem_prod.mpr
@@ -476,7 +478,7 @@ private lemma pair_mem_natAddSet_iff {a b c : ℕ} :
   obtain ⟨hp, hc⟩ := ZFSet.pair_injective h; obtain ⟨ha, hb⟩ := ZFSet.pair_injective hp
   rw [natZF_injective ha, natZF_injective hb, natZF_injective hc]
 
-private lemma natAddSet_mem {M : ZFClass.{u}} (hM : M.IsZFModel) : natAddSet.{u} ∈ M := by
+lemma natAddSet_mem {M : ZFClass.{u}} (hM : M.IsZFModel) : natAddSet.{u} ∈ M := by
   let htr := hM.isTransitiveClass; let hrud := hM.isRudimentaryClosed
   let ω := ZFSet.omega.{u}; let ω2 := ω.prod ω
   have hωM : ω ∈ M := hrud.omega_mem; have hω2M : ω2 ∈ M := hrud.prod_mem hωM hωM
@@ -558,11 +560,12 @@ private lemma natAddSet_mem {M : ZFClass.{u}} (hM : M.IsZFModel) : natAddSet.{u}
     ((dtVar 3).eq (((dtVar 2).pair hM (dtVar 1)).pair hM (dtVar 0))).and
       ((ZFClass.IsDef.ex hbody).congr fun _ ↦ Iff.rfl)
 
-private noncomputable def natMulSet : ZFSet.{u} :=
+/-- Set-theoretic graph of natural number multiplication on `ZFSet.omega`. -/
+noncomputable def natMulSet : ZFSet.{u} :=
   ((ZFSet.omega.prod ZFSet.omega).prod ZFSet.omega).sep fun p ↦
     ∃ a b : ℕ, p = ZFSet.pair (ZFSet.pair (natZF a) (natZF b)) (natZF (a * b))
 
-private lemma pair_mem_natMulSet_iff {a b c : ℕ} :
+lemma pair_mem_natMulSet_iff {a b c : ℕ} :
     ZFSet.pair (ZFSet.pair (natZF.{u} a) (natZF b)) (natZF c) ∈ natMulSet.{u} ↔ a * b = c := by
   rw [natMulSet, ZFSet.mem_sep]
   refine ⟨fun ⟨_, a', b', h⟩ ↦ ?_, fun h ↦ ⟨ZFSet.pair_mem_prod.mpr
@@ -572,7 +575,7 @@ private lemma pair_mem_natMulSet_iff {a b c : ℕ} :
   obtain ⟨hp, hc⟩ := ZFSet.pair_injective h; obtain ⟨ha, hb⟩ := ZFSet.pair_injective hp
   rw [natZF_injective ha, natZF_injective hb, natZF_injective hc]
 
-private lemma natMulSet_mem {M : ZFClass.{u}} (hM : M.IsZFModel) : natMulSet.{u} ∈ M := by
+lemma natMulSet_mem {M : ZFClass.{u}} (hM : M.IsZFModel) : natMulSet.{u} ∈ M := by
   let htr := hM.isTransitiveClass; let hrud := hM.isRudimentaryClosed
   let ω := ZFSet.omega.{u}; let ω2 := ω.prod ω
   have hωM : ω ∈ M := hrud.omega_mem; have hω2M : ω2 ∈ M := hrud.prod_mem hωM hωM
@@ -688,7 +691,7 @@ theorem fracLtSet_def : fracLtSet.{u} = (fracCodeSet.prod fracCodeSet).sep fun p
     ∃ u ∈ fracCodeSet, ∃ v ∈ fracCodeSet,
       p = ZFSet.pair u v ∧ decodeFrac u < decodeFrac v := by rfl
 
-private lemma pair_mem_fracLtSet_iff {u v : ZFSet.{u}} :
+lemma pair_mem_fracLtSet_iff {u v : ZFSet.{u}} :
     ZFSet.pair u v ∈ fracLtSet.{u} ↔
       u ∈ fracCodeSet ∧ v ∈ fracCodeSet ∧ decodeFrac u < decodeFrac v := by
   rw [fracLtSet_def, ZFSet.mem_sep, ZFSet.pair_mem_prod]
@@ -696,13 +699,14 @@ private lemma pair_mem_fracLtSet_iff {u v : ZFSet.{u}} :
     fun ⟨hu, hv, hlt⟩ ↦ ⟨⟨hu, hv⟩, u, hu, v, hv, rfl, hlt⟩⟩
   obtain ⟨rfl, rfl⟩ := ZFSet.pair_injective hp; exact ⟨hu, hv, hlt⟩
 
-private noncomputable def omegaPos : ZFSet.{u} := ZFSet.omega \ {∅}
+/-- Set of nonzero von Neumann natural numbers `ZFSet.omega \ {∅}`. -/
+noncomputable def omegaPos : ZFSet.{u} := ZFSet.omega \ {∅}
 
-private lemma omegaPos_mem {M : ZFClass.{u}} (hrud : M.IsRudimentaryClosed) :
+lemma omegaPos_mem {M : ZFClass.{u}} (hrud : M.IsRudimentaryClosed) :
     omegaPos.{u} ∈ M :=
   hrud.sdiff_mem hrud.omega_mem (hrud.singleton_mem hrud.empty_mem)
 
-private lemma fracLtSet_mem {M : ZFClass.{u}} (hM : M.IsZFModel) : fracLtSet.{u} ∈ M := by
+lemma fracLtSet_mem {M : ZFClass.{u}} (hM : M.IsZFModel) : fracLtSet.{u} ∈ M := by
   let htr := hM.isTransitiveClass
   have hωM := hM.isRudimentaryClosed.omega_mem; have hposM := omegaPos_mem hM.isRudimentaryClosed
   have hfcM := fracCodeSet_mem hM.isRudimentaryClosed
@@ -897,7 +901,7 @@ theorem isZFDedekindCut_def (L : ZFSet.{u}) : IsZFDedekindCut L =
       (∀ u ∈ fracCodeSet, ∀ v ∈ L, ZFSet.pair u v ∈ fracLtSet → u ∈ L) ∧
       (∀ u ∈ L, ∃ v ∈ fracCodeSet, ZFSet.pair u v ∈ fracLtSet ∧ v ∈ L)) := by rfl
 
-@[simp, grind =] theorem isZFDedekindCut_iff {L : ZFSet.{u}} : IsZFDedekindCut L ↔
+@[grind =] theorem isZFDedekindCut_iff {L : ZFSet.{u}} : IsZFDedekindCut L ↔
     L ⊆ fracCodeSet ∧ (∃ u ∈ fracCodeSet, u ∈ L) ∧ (∃ v ∈ fracCodeSet, v ∉ L) ∧
       (∀ u ∈ fracCodeSet, ∀ v ∈ L, ZFSet.pair u v ∈ fracLtSet → u ∈ L) ∧
       (∀ u ∈ L, ∃ v ∈ fracCodeSet, ZFSet.pair u v ∈ fracLtSet ∧ v ∈ L) := by rfl
@@ -1204,14 +1208,15 @@ theorem realToZFSet_sub_mem {M : ZFClass.{u}} (hM : M.IsZFModel) {x y : ℝ}
     realToZFSet.{u} (x - y) ∈ M := by
   rw [sub_eq_add_neg]; exact realToZFSet_add_mem hM hx (realToZFSet_neg_mem hM hy)
 
-private noncomputable def realAddSet (M : ZFClass.{u}) : ZFSet.{u} :=
+/-- Set-theoretic graph of Dedekind real addition on `realsZF M`. -/
+noncomputable def realAddSet (M : ZFClass.{u}) : ZFSet.{u} :=
   (((realsZF M).prod (realsZF M)).prod (realsZF M)).sep fun p ↦
     ∃ A ∈ realsZF M, ∃ B ∈ realsZF M, ∃ C ∈ realsZF M,
       p = ZFSet.pair (ZFSet.pair A B) C ∧
       ∀ w ∈ fracCodeSet, w ∈ C ↔ ∃ u ∈ A, ∃ v ∈ B, ∃ s ∈ fracCodeSet,
         ZFSet.pair (ZFSet.pair u v) s ∈ fracSumSet ∧ ZFSet.pair w s ∈ fracLtSet
 
-private lemma pair_mem_realAddSet_iff {M : ZFClass.{u}} {x y z : ℝ}
+lemma pair_mem_realAddSet_iff {M : ZFClass.{u}} {x y z : ℝ}
     (hx : realToZFSet.{u} x ∈ M) (hy : realToZFSet.{u} y ∈ M) (hz : realToZFSet.{u} z ∈ M) :
     ZFSet.pair (ZFSet.pair (realToZFSet x) (realToZFSet y)) (realToZFSet z) ∈ realAddSet M ↔
       x + y = z := by
@@ -1229,7 +1234,7 @@ private lemma pair_mem_realAddSet_iff {M : ZFClass.{u}} {x y z : ℝ}
         (fun hm ↦ hw (mem_realToZFSet_iff.mp hm).1)
   · subst h; rw [mem_realToZFSet_add_iff]; exact ⟨fun hm ↦ hm.2, fun hm ↦ ⟨hw, hm⟩⟩
 
-private lemma realAddSet_mem {M : ZFClass.{u}} (hM : M.IsZFModel) : realAddSet M ∈ M := by
+lemma realAddSet_mem {M : ZFClass.{u}} (hM : M.IsZFModel) : realAddSet M ∈ M := by
   let htr := hM.isTransitiveClass; let hrud := hM.isRudimentaryClosed
   have hrM : realsZF M ∈ M := realsZF_mem hM
   have hfcM : fracCodeSet.{u} ∈ M := fracCodeSet_mem hrud
@@ -1254,7 +1259,7 @@ theorem shelahSoiferEdgesZF_def (M : ZFClass.{u}) : shelahSoiferEdgesZF M =
       ∃ u ∈ realsZF M, ∃ v ∈ realsZF M, e = ({u, v} : ZFSet.{u}) ∧
         ∃ x y : ℝ, u = realToZFSet x ∧ v = realToZFSet y ∧ IsShelahSoiferDiff (x - y) := by rfl
 
-@[simp, grind =] theorem mem_shelahSoiferEdgesZF_iff {M : ZFClass.{u}} {e : ZFSet.{u}} :
+@[grind =] theorem mem_shelahSoiferEdgesZF_iff {M : ZFClass.{u}} {e : ZFSet.{u}} :
     e ∈ shelahSoiferEdgesZF M ↔ e ∈ M ∧ ∃ u ∈ realsZF M, ∃ v ∈ realsZF M,
       e = ({u, v} : ZFSet.{u}) ∧
       ∃ x y : ℝ, u = realToZFSet x ∧ v = realToZFSet y ∧ IsShelahSoiferDiff (x - y) := by
@@ -1394,5 +1399,10 @@ theorem zfSimpleGraph_shelahSoifer_adj {M : ZFClass.{u}}
   rw [zfSimpleGraph_adj, upair_mem_shelahSoiferEdgesZF_iff hrud]
   exact ⟨fun h ↦ h.2,
     fun hadj ↦ ⟨fun h ↦ hadj.ne (congrArg (fun z ↦ (realsZFEquiv M z).1) h), hadj⟩⟩
+
+attribute [nolint defsWithUnderscore]
+  IsShelahSoiferDiff shelahSoiferGraph natZF fracCodeSet decodeFrac encodeRat natAddSet
+  natMulSet fracLtSet omegaPos IsZFDedekindCut realToZFSet realsZF realsZFEquiv realAddSet
+  shelahSoiferEdgesZF
 
 end Papers.arxiv_2309_06116

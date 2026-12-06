@@ -14,11 +14,12 @@ module
 public import Papers.arxiv_2305_01532.PartOneFourier
 
 /-!
-# Small-`n` Polarization and Shifting One Point (`arXiv:2305.01532`, Section 7)
+# Small-`n` Polarization and Shifting One Point (`arXiv:2305.01532`, Section 6)
 
-This module formalizes Section 7 (, small `$n$`, shifting one point, and
-unconditional `$n = 2$` maximal polarization) of Faulhuber and Steinerberger (*Maximal
-polarization for periodic configurations on the real line*, IMRN 2024, `arXiv:2305.01532`):
+This module formalizes Section 6 (`polarization_final_arxiv.tex:932-953`, small `$n$`, shifting
+one point, and unconditional `$n = 2$` maximal polarization) of Faulhuber and Steinerberger
+(*Maximal polarization for periodic configurations on the real line*, IMRN 2024,
+`arXiv:2305.01532v2`):
 
 1. **Shifting one point**: `shiftFirstPointConfig`, strict decrease of `minCircleThetaSum` for
    `$2 \le n$` and `$x_1 \in (0, 1)$` (`minCircleThetaSum_shiftFirstPointConfig_lt`), and
@@ -27,8 +28,10 @@ polarization for periodic configurations on the real line*, IMRN 2024, `arXiv:23
 2. **Unconditional `$n = 2$` maximal polarization and `$n = 1$` translation invariance**: Global
    `$n = 2$` maximal polarization (`circleThetaSum_min_maximized_fin_two`,
    `realGaussSum_min_maximized_fin_two`, `periodicConfig_min_maximized_fin_two`) and the `$n = 1$`
-   translation-invariance witness (`shiftFirstPoint_fin_one_eq`,
-   `not_shiftFirstPoint_iff_fin_one`).
+   translation-invariance witnesses (`shiftFirstPoint_fin_one_eq`,
+   `not_shiftFirstPoint_iff_fin_one`, `shiftFirstPoint_realGaussSum_fin_one_eq`,
+   `shiftFirstPoint_periodicConfig_fin_one_eq`,
+   `not_shiftFirstPoint_periodicConfig_iff_fin_one`).
 
 All declarations in this module hold unconditionally under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
@@ -45,29 +48,35 @@ All declarations in this module hold unconditionally under standard Lean axioms 
   `Papers.arxiv_2305_01532.realGaussSum_min_maximized_fin_two`,
   `Papers.arxiv_2305_01532.periodicConfig_min_maximized_fin_two`,
   `Papers.arxiv_2305_01532.shiftFirstPoint_fin_one_eq`,
-  `Papers.arxiv_2305_01532.not_shiftFirstPoint_iff_fin_one`.
+  `Papers.arxiv_2305_01532.not_shiftFirstPoint_iff_fin_one`,
+  `Papers.arxiv_2305_01532.shiftFirstPoint_realGaussSum_fin_one_eq`,
+  `Papers.arxiv_2305_01532.shiftFirstPoint_periodicConfig_fin_one_eq`,
+  `Papers.arxiv_2305_01532.not_shiftFirstPoint_periodicConfig_iff_fin_one`.
 
 ## Source correspondence
 
 * `polarization_final_arxiv.tex`:
-  * Section 1 (line 154) and Section 7 (, line 933):
-    `circleThetaSum_min_maximized_fin_two`, `realGaussSum_min_maximized_fin_two`,
-    `periodicConfig_min_maximized_fin_two`.
-  * Section 7 (, lines 934–953, Lemma): `shiftFirstPointConfig`,
+  * Section 1 (`polarization_final_arxiv.tex:154`) and Section 6
+    (`polarization_final_arxiv.tex:933`): `circleThetaSum_min_maximized_fin_two`,
+    `realGaussSum_min_maximized_fin_two`, `periodicConfig_min_maximized_fin_two`.
+  * Section 6, Lemma 6.1 (`polarization_final_arxiv.tex:934-953`): `shiftFirstPointConfig`,
     `minCircleThetaSum_shiftFirstPointConfig_lt`, `isEquispaced_shiftFirstPointConfig_iff`,
     `shiftFirstPoint_circleThetaSum_max_min_iff`, `shiftFirstPoint_realGaussSum_max_min_iff`,
     `shiftFirstPoint_periodicConfig_max_min_iff`, `shiftFirstPoint_fin_one_eq`,
-    `not_shiftFirstPoint_iff_fin_one`.
+    `not_shiftFirstPoint_iff_fin_one`, `shiftFirstPoint_realGaussSum_fin_one_eq`,
+    `shiftFirstPoint_periodicConfig_fin_one_eq`, `not_shiftFirstPoint_periodicConfig_iff_fin_one`.
 
 ## Formalization Notes
 
-* In Section 7 (, Lemma on lines 934–936), fixing `$x_k = (k - 1) / n$` for
-  `$k = 2, \ldots, n$` and varying `$x_1 \in [0, 1)$` implicitly assumes `$2 \le n$`: when
+* In Section 6 (Lemma 6.1, `polarization_final_arxiv.tex:934-936`), fixing `$x_k = (k - 1) / n$`
+  for `$k = 2, \ldots, n$` and varying `$x_1 \in [0, 1)$` implicitly assumes `$2 \le n$`: when
   `$n = 1$`, no reference points are fixed to break translation invariance, so every
   `$x_1 \in [0, 1)$` achieves the same polarization minimum as `$x_1 = 0$`
-  (`shiftFirstPoint_fin_one_eq`, `not_shiftFirstPoint_iff_fin_one`). Also, at `$n = 2$` the open
-  intervals `$(0, 1 - 1/n)$` and `$(1/n, 1)$` in lines 950–952 omit the coalesced midpoint
-  `$x_1 = 1/2$`, which is treated directly in `minCircleThetaSum_shiftFirstPointConfig_lt`.
+  (`shiftFirstPoint_fin_one_eq`, `not_shiftFirstPoint_iff_fin_one`,
+  `shiftFirstPoint_periodicConfig_fin_one_eq`, `not_shiftFirstPoint_periodicConfig_iff_fin_one`).
+  Also, at `$n = 2$` the open intervals `$(0, 1 - 1/n)$` and `$(1/n, 1)$` in lines 950–952 omit
+  the coalesced midpoint `$x_1 = 1/2$`, which is treated directly in
+  `minCircleThetaSum_shiftFirstPointConfig_lt`.
 -/
 
 public section
@@ -433,11 +442,46 @@ theorem shiftFirstPoint_fin_one_eq (α x₁ : ℝ) :
   rw [hshift, minCircleThetaSum_add_const]
 
 /-- Concrete `n = 1` witness (`x₁ = 1 / 2`) showing that the `x₁ = 0` uniqueness equivalence of
-the shifting-one-point lemma requires `2 ≤ n`. -/
+Lemma 6.1 (`polarization_final_arxiv.tex:934-936`) requires `2 ≤ n`. -/
 theorem not_shiftFirstPoint_iff_fin_one :
     (1 / 2 : ℝ) ∈ Set.Ico (0 : ℝ) 1 ∧ (1 / 2 : ℝ) ≠ 0 ∧
       minCircleThetaSum 1 (fun j ↦ (shiftFirstPointConfig 1 (1 / 2) j : UnitAddCircle)) =
         minCircleThetaSum 1 (fun j ↦ (realGrid 1 j : UnitAddCircle)) :=
   ⟨⟨by norm_num, by norm_num⟩, by norm_num, shiftFirstPoint_fin_one_eq 1 (1 / 2)⟩
+
+/-- Translation invariance at `n = 1` for unit-period Gaussian sums `minRealGaussSum 1 α`: every
+shift `x₁` preserves `minRealGaussSum 1 α`. -/
+theorem shiftFirstPoint_realGaussSum_fin_one_eq {α : ℝ} (hα : 0 < α) (x₁ : ℝ) :
+    minRealGaussSum 1 α (shiftFirstPointConfig 1 x₁) =
+      minRealGaussSum 1 α (realGrid 1) := by
+  rw [minRealGaussSum_eq_mul_minCircleThetaSum one_pos hα,
+    minRealGaussSum_eq_mul_minCircleThetaSum one_pos hα]
+  simp only [div_one, shiftFirstPoint_fin_one_eq]
+
+/-- Translation invariance at `n = 1` for `1`-periodic point-set configurations
+`periodicConfig 1`: every shift `x₁ ∈ [0, 1)` preserves the infimum of `p_α`. -/
+theorem shiftFirstPoint_periodicConfig_fin_one_eq {α : ℝ} (hα : 0 < α) {x₁ : ℝ}
+    (hx₁ : x₁ ∈ Set.Ico (0 : ℝ) 1) :
+    sInf (Set.range fun y ↦
+        ∑' γ : periodicConfig 1 (shiftFirstPointConfig 1 x₁), phiGauss α (y - γ)) =
+      sInf (Set.range fun y ↦ ∑' γ : periodicConfig 1 (realGrid 1), phiGauss α (y - γ)) := by
+  have hx_mem : ∀ j : Fin 1, shiftFirstPointConfig 1 x₁ j ∈ Set.Ico (0 : ℝ) 1 := fun j ↦ by
+    fin_cases j; simpa [shiftFirstPointConfig_apply] using hx₁
+  have hx_inj : Function.Injective (shiftFirstPointConfig 1 x₁) := fun a b _ ↦ Subsingleton.elim a b
+  rw [sInf_periodicConfig_eq_minRealGaussSum one_pos hα hx_mem hx_inj,
+    sInf_periodicConfig_eq_minRealGaussSum one_pos hα (realGrid_mem_Ico one_pos)
+      (realGrid_injective 1)]
+  simpa only [one_mul] using shiftFirstPoint_realGaussSum_fin_one_eq hα x₁
+
+/-- Concrete `n = 1` witness (`x₁ = 1 / 2`) showing that the `x₁ = 0` uniqueness equivalence of
+Lemma 6.1 (`polarization_final_arxiv.tex:934-936`) also fails for `periodicConfig 1` (`p_α`)
+without `2 ≤ n`. -/
+theorem not_shiftFirstPoint_periodicConfig_iff_fin_one :
+    (1 / 2 : ℝ) ∈ Set.Ico (0 : ℝ) 1 ∧ (1 / 2 : ℝ) ≠ 0 ∧
+      sInf (Set.range fun y ↦
+          ∑' γ : periodicConfig 1 (shiftFirstPointConfig 1 (1 / 2)), phiGauss 1 (y - γ)) =
+        sInf (Set.range fun y ↦ ∑' γ : periodicConfig 1 (realGrid 1), phiGauss 1 (y - γ)) :=
+  ⟨⟨by norm_num, by norm_num⟩, by norm_num,
+    shiftFirstPoint_periodicConfig_fin_one_eq one_pos ⟨by norm_num, by norm_num⟩⟩
 
 end Papers.arxiv_2305_01532

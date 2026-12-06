@@ -105,14 +105,14 @@ inductive CALToken : Type
 @[expose] def CALFormula.toRPN (φ : CALFormula) : List CALToken :=
   φ.toPN.reverse
 
+theorem CALFormula.toRPN_tt : CALFormula.tt.toRPN = [.tt] := rfl
+theorem CALFormula.toRPN_ff : CALFormula.ff.toRPN = [.ff] := rfl
+theorem CALFormula.toRPN_atom (a : CALAtom) : (CALFormula.atom a).toRPN = [.atom a] := rfl
 @[simp] theorem CALFormula.toRPN_not (ψ : CALFormula) :
-    (CALFormula.not ψ).toRPN = ψ.toRPN ++ [.not] := by
-  simp [CALFormula.toRPN, CALFormula.toPN]
-
+    (CALFormula.not ψ).toRPN = ψ.toRPN ++ [.not] := by simp [CALFormula.toRPN, CALFormula.toPN]
 @[simp] theorem CALFormula.toRPN_and (ψ₁ ψ₂ : CALFormula) :
     (CALFormula.and ψ₁ ψ₂).toRPN = ψ₂.toRPN ++ ψ₁.toRPN ++ [.and] := by
   simp [CALFormula.toRPN, CALFormula.toPN]
-
 @[simp] theorem CALFormula.toRPN_or (ψ₁ ψ₂ : CALFormula) :
     (CALFormula.or ψ₁ ψ₂).toRPN = ψ₂.toRPN ++ ψ₁.toRPN ++ [.or] := by
   simp [CALFormula.toRPN, CALFormula.toPN]
@@ -186,6 +186,33 @@ within their declared bounds. -/
   I.arrDefs.all (CALArrDef.wellFormed I.numArrays I.numIndices I.numElems) &&
   I.formula.toRPN.all (CALToken.wellFormed I.numArrays I.numIndices I.numElems)
 
+theorem CALArrDef.wellFormed_constArr (n m e res val : ℕ) :
+    (CALArrDef.constArr res val).wellFormed n m e = (decide (res < n) && decide (val < e)) := rfl
+theorem CALArrDef.wellFormed_writeArr (n m e res src idx val : ℕ) :
+    (CALArrDef.writeArr res src idx val).wellFormed n m e =
+      (decide (res < n) && decide (src < n) && decide (idx < m) && decide (val < e)) := rfl
+theorem CALArrDef.wellFormed_mapPointwise (n m e : ℕ) (spec : QFLIAFormula) :
+    (CALArrDef.mapPointwise spec).wellFormed n m e = true := rfl
+theorem CALAtom.wellFormed_arrEq (n m e a₁ a₂ : ℕ) :
+    (CALAtom.arrEq a₁ a₂).wellFormed n m e = (decide (a₁ < n) && decide (a₂ < n)) := rfl
+theorem CALAtom.wellFormed_idxEq (n m e p₁ p₂ : ℕ) :
+    (CALAtom.idxEq p₁ p₂).wellFormed n m e = (decide (p₁ < m) && decide (p₂ < m)) := rfl
+theorem CALAtom.wellFormed_readEq (n m e a p v : ℕ) :
+    (CALAtom.readEq a p v).wellFormed n m e =
+      (decide (a < n) && decide (p < m) && decide (v < e)) := rfl
+theorem CALAtom.wellFormed_elemIneq (n m e : ℕ) (ineq : LinearIneq) :
+    (CALAtom.elemIneq ineq).wellFormed n m e = true := rfl
+theorem CALToken.wellFormed_atom (n m e : ℕ) (a : CALAtom) :
+    (CALToken.atom a).wellFormed n m e = a.wellFormed n m e := rfl
+theorem CALToken.wellFormed_tt (n m e : ℕ) : CALToken.tt.wellFormed n m e = true := rfl
+theorem CALToken.wellFormed_ff (n m e : ℕ) : CALToken.ff.wellFormed n m e = true := rfl
+theorem CALToken.wellFormed_not (n m e : ℕ) : CALToken.not.wellFormed n m e = true := rfl
+theorem CALToken.wellFormed_and (n m e : ℕ) : CALToken.and.wellFormed n m e = true := rfl
+theorem CALToken.wellFormed_or (n m e : ℕ) : CALToken.or.wellFormed n m e = true := rfl
+theorem CALInstance.wellFormed_eq (I : CALInstance) :
+    I.wellFormed = (I.arrDefs.all (CALArrDef.wellFormed I.numArrays I.numIndices I.numElems) &&
+      I.formula.toRPN.all (CALToken.wellFormed I.numArrays I.numIndices I.numElems)) := rfl
+
 /-- Semantics of a `CALArrDef` on arrays `a`, indices `p`, and elements `v`. -/
 @[expose] def CALArrDef.Holds {n m e : ℕ} (a : Fin n → ℕ → ℕ) (p : Fin m → ℕ)
     (v : Fin e → ℕ) : CALArrDef → Prop
@@ -218,19 +245,46 @@ within their declared bounds. -/
   | .and ψ₁ ψ₂ => ψ₁.Holds a p v ∧ ψ₂.Holds a p v
   | .or ψ₁ ψ₂ => ψ₁.Holds a p v ∨ ψ₂.Holds a p v
 
+theorem CALAtom.holds_arrEq {n m e : ℕ} (a : Fin n → ℕ → ℕ) (p : Fin m → ℕ) (v : Fin e → ℕ)
+    (a₁ a₂ : ℕ) : (CALAtom.arrEq a₁ a₂).Holds a p v =
+      (∃ (h₁ : a₁ < n) (h₂ : a₂ < n), ∀ i : ℕ, a ⟨a₁, h₁⟩ i = a ⟨a₂, h₂⟩ i) := rfl
+theorem CALAtom.holds_idxEq {n m e : ℕ} (a : Fin n → ℕ → ℕ) (p : Fin m → ℕ) (v : Fin e → ℕ)
+    (p₁ p₂ : ℕ) : (CALAtom.idxEq p₁ p₂).Holds a p v =
+      (∃ (h₁ : p₁ < m) (h₂ : p₂ < m), p ⟨p₁, h₁⟩ = p ⟨p₂, h₂⟩) := rfl
+theorem CALAtom.holds_readEq {n m e : ℕ} (a : Fin n → ℕ → ℕ) (p : Fin m → ℕ) (v : Fin e → ℕ)
+    (arr idx val : ℕ) : (CALAtom.readEq arr idx val).Holds a p v =
+      (∃ (ha : arr < n) (hp : idx < m) (hv : val < e),
+        a ⟨arr, ha⟩ (p ⟨idx, hp⟩) = v ⟨val, hv⟩) := rfl
 theorem CALAtom.holds_elemIneq {n m e : ℕ} (a : Fin n → ℕ → ℕ) (p : Fin m → ℕ)
     (v : Fin e → ℕ) (ineq : LinearIneq) :
-    (CALAtom.elemIneq ineq).Holds a p v ↔ ineq.Holds v := Iff.rfl
+    (CALAtom.elemIneq ineq).Holds a p v ↔ ineq.Holds v := by cases ineq; exact Iff.rfl
 
+theorem CALFormula.holds_tt {n m e : ℕ} (a : Fin n → ℕ → ℕ) (p : Fin m → ℕ) (v : Fin e → ℕ) :
+    CALFormula.tt.Holds a p v = True := rfl
+theorem CALFormula.holds_ff {n m e : ℕ} (a : Fin n → ℕ → ℕ) (p : Fin m → ℕ) (v : Fin e → ℕ) :
+    CALFormula.ff.Holds a p v = False := rfl
 theorem CALFormula.holds_atom {n m e : ℕ} (a : Fin n → ℕ → ℕ) (p : Fin m → ℕ)
     (v : Fin e → ℕ) (at0 : CALAtom) :
     (CALFormula.atom at0).Holds a p v ↔ at0.Holds a p v := Iff.rfl
+theorem CALFormula.holds_not {n m e : ℕ} (a : Fin n → ℕ → ℕ) (p : Fin m → ℕ) (v : Fin e → ℕ)
+    (ψ : CALFormula) : (CALFormula.not ψ).Holds a p v = (¬ ψ.Holds a p v) := rfl
+theorem CALFormula.holds_and {n m e : ℕ} (a : Fin n → ℕ → ℕ) (p : Fin m → ℕ) (v : Fin e → ℕ)
+    (ψ₁ ψ₂ : CALFormula) : (CALFormula.and ψ₁ ψ₂).Holds a p v = (ψ₁.Holds a p v ∧ ψ₂.Holds a p v) :=
+  rfl
+theorem CALFormula.holds_or {n m e : ℕ} (a : Fin n → ℕ → ℕ) (p : Fin m → ℕ) (v : Fin e → ℕ)
+    (ψ₁ ψ₂ : CALFormula) : (CALFormula.or ψ₁ ψ₂).Holds a p v = (ψ₁.Holds a p v ∨ ψ₂.Holds a p v) :=
+  rfl
 
 /-- Satisfiability of a quantifier-free Combinatory Array Logic formula (`main.tex:165-167`). -/
 @[expose] def CALSat : Set CALInstance :=
   {I | I.wellFormed = true ∧
     ∃ (a : Fin I.numArrays → ℕ → ℕ) (p : Fin I.numIndices → ℕ) (v : Fin I.numElems → ℕ),
       (∀ d ∈ I.arrDefs, d.Holds a p v) ∧ I.formula.Holds a p v}
+
+theorem CALSat_mem_iff (I : CALInstance) :
+    I ∈ CALSat ↔ I.wellFormed = true ∧
+      ∃ (a : Fin I.numArrays → ℕ → ℕ) (p : Fin I.numIndices → ℕ) (v : Fin I.numElems → ℕ),
+        (∀ d ∈ I.arrDefs, d.Holds a p v) ∧ I.formula.Holds a p v := by cases I; exact Iff.rfl
 
 /-! ### 2. Canonical encodings for `CALInstance` -/
 
@@ -252,6 +306,14 @@ theorem CALFormula.holds_atom {n m e : ℕ} (a : Fin n → ℕ → ℕ) (p : Fin
       · rw [hp.2.1.1.1, hp.2.1.1.2, hp.2.1.2.1, hp.2.1.2.2]
       · exact congrArg CALArrDef.mapPointwise hp.2.2⟩
 
+theorem encCALArrDef_apply (d : CALArrDef) :
+    encCALArrDef d = encPair encUnary
+      (encPair (encPair (encPair encUnary encUnary) (encPair encUnary encUnary)) encQFLIA)
+      (match d with
+       | .constArr res val => (0, (((res, val), (0, 0)), .tt))
+       | .writeArr res src idx val => (1, (((res, src), (idx, val)), .tt))
+       | .mapPointwise spec => (2, (((0, 0), (0, 0)), spec))) := by cases d <;> rfl
+
 /-- Canonical binary encoding of `CALAtom`. -/
 @[expose] def encCALAtom : CALAtom ↪ List Bool :=
   let encBody := encPair (encPair (encPair encUnary encUnary) encUnary) encLinearIneq
@@ -271,6 +333,15 @@ theorem CALFormula.holds_atom {n m e : ℕ} (a : Fin n → ℕ → ℕ) (p : Fin
       · rw [hp.2.1.1.1, hp.2.1.1.2, hp.2.1.2]
       · exact congrArg CALAtom.elemIneq hp.2.2⟩
 
+theorem encCALAtom_apply (a : CALAtom) :
+    encCALAtom a = encPair encUnary
+      (encPair (encPair (encPair encUnary encUnary) encUnary) encLinearIneq)
+      (match a with
+       | .arrEq a₁ a₂ => (0, (((a₁, a₂), 0), ⟨[], 0⟩))
+       | .idxEq p₁ p₂ => (1, (((p₁, p₂), 0), ⟨[], 0⟩))
+       | .readEq arr idx val => (2, (((arr, idx), val), ⟨[], 0⟩))
+       | .elemIneq ineq => (3, (((0, 0), 0), ineq))) := by cases a <;> rfl
+
 /-- Canonical binary encoding of `CALToken`. -/
 @[expose] def encCALToken : CALToken ↪ List Bool :=
   ⟨fun t =>
@@ -289,10 +360,19 @@ theorem CALFormula.holds_atom {n m e : ℕ} (a : Fin n → ℕ → ℕ) (p : Fin
       all_goals try rfl
       exact congrArg CALToken.atom hp.2⟩
 
+theorem encCALToken_apply (t : CALToken) :
+    encCALToken t = encPair encUnary encCALAtom
+      (match t with
+       | .tt => (0, .arrEq 0 0) | .ff => (1, .arrEq 0 0) | .not => (2, .arrEq 0 0)
+       | .and => (3, .arrEq 0 0) | .or => (4, .arrEq 0 0) | .atom a => (5, a)) := by
+  cases t <;> rfl
+
 /-- Canonical binary encoding of `CALFormula` via its RPN token list. -/
 @[expose] def encCALFormula : CALFormula ↪ List Bool :=
   ⟨fun φ => encList encCALToken φ.toRPN,
     fun _ _ h => calToPN_injective (List.reverse_injective ((encList encCALToken).injective h))⟩
+
+theorem encCALFormula_apply (φ : CALFormula) : encCALFormula φ = encList encCALToken φ.toRPN := rfl
 
 /-- Canonical binary encoding of `CALInstance`. -/
 @[expose] def encCAL : CALInstance ↪ List Bool :=
@@ -310,6 +390,11 @@ theorem CALFormula.holds_atom {n m e : ℕ} (a : Fin n → ℕ → ℕ) (p : Fin
       have h2 := congrArg Prod.snd hp
       exact CALInstance.ext (congrArg Prod.fst h11) (congrArg Prod.snd h11)
         (congrArg Prod.snd h1) (congrArg Prod.fst h2) (congrArg Prod.snd h2)⟩
+
+theorem encCAL_apply (I : CALInstance) :
+    encCAL I = encPair (encPair (encPair encUnary encUnary) encUnary)
+      (encPair (encList encCALArrDef) encCALFormula)
+      (((I.numArrays, I.numIndices), I.numElems), (I.arrDefs, I.formula)) := rfl
 
 /-! ### 3. Polynomial-time translation `calToGenPowerCard` -/
 
@@ -364,6 +449,8 @@ theorem shiftLinearIneq_eq (n m : ℕ) (a : LinearIneq) :
   | .and ψ₁ ψ₂ => .and (shiftQFLIA n m ψ₁) (shiftQFLIA n m ψ₂)
   | .or ψ₁ ψ₂ => .or (shiftQFLIA n m ψ₁) (shiftQFLIA n m ψ₂)
 
+theorem shiftQFLIA_atom (n m : ℕ) (a : LinearIneq) :
+    shiftQFLIA n m (.atom a) = .atom (shiftLinearIneq n m a) := rfl
 theorem shiftQFLIA_not (n m : ℕ) (ψ : QFLIAFormula) :
     shiftQFLIA n m (.not ψ) = .not (shiftQFLIA n m ψ) := rfl
 theorem shiftQFLIA_and (n m : ℕ) (ψ₁ ψ₂ : QFLIAFormula) :
@@ -444,6 +531,8 @@ theorem translateCALFormula_or (incBase paramOff : ℕ) (ψ₁ ψ₂ : CALFormul
     cardExprs := []
     inclusions := []
     baFormula := .ff }
+
+theorem unsatGenPowerCard_baFormula : unsatGenPowerCard.baFormula = .ff := rfl
 
 /-- Explicit polynomial-time translation of a quantifier-free Combinatory Array Logic instance
 into a `GenPowerCardInstance` (`main.tex:165-167`). -/
@@ -784,6 +873,28 @@ private lemma setInterps_eval_eq_of_ind {n m e : ℕ}
   rw [hval]
   omega
 
+private lemma rpn_slice_bin {R pos : ℕ} {fullRPN : List CALToken} (hR : fullRPN.length = R)
+    (f : CALFormula → CALFormula → CALFormula) (tok : CALToken)
+    (hf : ∀ a b, (f a b).toRPN = b.toRPN ++ a.toRPN ++ [tok]) (ψ₁ ψ₂ : CALFormula)
+    (hslice : ∀ k (hk : k < (f ψ₁ ψ₂).toRPN.length),
+      ∃ hpos : pos + k < R, fullRPN[pos + k]'(by omega) = (f ψ₁ ψ₂).toRPN[k]) :
+    (∀ k (hk : k < ψ₂.toRPN.length),
+      ∃ hpos : pos + k < R, fullRPN[pos + k]'(by omega) = ψ₂.toRPN[k]) ∧
+    (∀ k (hk : k < ψ₁.toRPN.length),
+      ∃ hpos : pos + ψ₂.toRPN.length + k < R,
+        fullRPN[pos + ψ₂.toRPN.length + k]'(by omega) = ψ₁.toRPN[k]) := by
+  have hlen : (f ψ₁ ψ₂).toRPN.length = ψ₂.toRPN.length + ψ₁.toRPN.length + 1 := by
+    simp [hf, Nat.add_assoc]
+  refine ⟨fun k hk => ?_, fun k hk => ?_⟩
+  · obtain ⟨hpos, heq⟩ := hslice k (by omega)
+    exact ⟨hpos, heq.trans (by simp [hf, List.getElem_append_left hk])⟩
+  · obtain ⟨hpos, heq⟩ := hslice (ψ₂.toRPN.length + k) (by omega)
+    refine ⟨by omega, ?_⟩
+    have heq' : fullRPN[pos + ψ₂.toRPN.length + k]'(by omega) =
+        (f ψ₁ ψ₂).toRPN[ψ₂.toRPN.length + k]'(by omega) := by simpa [Nat.add_assoc] using heq
+    rw [heq']
+    simp [hf, List.getElem_append_left hk]
+
 /-- Helper relating `translateCALFormula` evaluation to `CALFormula.Holds` for any subformula `ψ`
 occurring as a slice of `I.formula.toRPN` starting at position `pos`. -/
 private lemma translateCALFormula_eval_iff {n m e : ℕ}
@@ -817,88 +928,20 @@ private lemma translateCALFormula_eval_iff {n m e : ℕ}
     have hslice' : ∀ k (hk : k < ψ.toRPN.length),
         ∃ hpos : pos + k < R, fullRPN[pos + k]'(by omega) = ψ.toRPN[k] := by
       intro k hk
-      have hk1 : k < (CALFormula.not ψ).toRPN.length := by
-        simp only [CALFormula.toRPN, CALFormula.toPN, List.length_reverse, List.length_cons] at hk ⊢
-        omega
-      obtain ⟨hpos, heq⟩ := hslice k hk1
-      refine ⟨hpos, ?_⟩
-      rw [heq]
-      simp only [CALFormula.toRPN, CALFormula.toPN, List.reverse_cons]
-      exact List.getElem_append_left hk
+      obtain ⟨hpos, heq⟩ := hslice k (by simp [CALFormula.toRPN_not]; omega)
+      exact ⟨hpos, heq.trans (by simp [CALFormula.toRPN_not, List.getElem_append_left hk])⟩
     simp only [translateCALFormula, QFLIAFormula.eval_not, Bool.not_eq_true',
       Bool.eq_false_iff, ne_eq, ih pos hslice' hwf', CALFormula.Holds]
   | and ψ₁ ψ₂ ih₁ ih₂ =>
     obtain ⟨hwf₁, hwf₂⟩ := calToken_wellFormed_of_formula (.and ψ₁ ψ₂) hwf
-    have hslice₂ : ∀ k (hk : k < ψ₂.toRPN.length),
-        ∃ hpos : pos + k < R, fullRPN[pos + k]'(by omega) = ψ₂.toRPN[k] := by
-      intro k hk
-      have hk1 : k < (CALFormula.and ψ₁ ψ₂).toRPN.length := by
-        simp only [CALFormula.toRPN, CALFormula.toPN, List.length_reverse, List.length_cons,
-          List.length_append] at hk ⊢
-        omega
-      obtain ⟨hpos, heq⟩ := hslice k hk1
-      refine ⟨hpos, ?_⟩
-      rw [heq]
-      simp only [CALFormula.toRPN, CALFormula.toPN, List.reverse_cons, List.reverse_append]
-      rw [List.getElem_append_left (by
-          simp only [CALFormula.toRPN, List.length_append, List.length_reverse] at hk ⊢; omega),
-        List.getElem_append_left (by simpa [CALFormula.toRPN] using hk)]
-    have hslice₁ : ∀ k (hk : k < ψ₁.toRPN.length),
-        ∃ hpos : pos + ψ₂.toRPN.length + k < R,
-          fullRPN[pos + ψ₂.toRPN.length + k]'(by omega) = ψ₁.toRPN[k] := by
-      intro k hk
-      have hk1 : ψ₂.toRPN.length + k < (CALFormula.and ψ₁ ψ₂).toRPN.length := by
-        simp only [CALFormula.toRPN, CALFormula.toPN, List.length_reverse, List.length_cons,
-          List.length_append] at hk ⊢
-        omega
-      obtain ⟨hpos, heq⟩ := hslice (ψ₂.toRPN.length + k) hk1
-      refine ⟨by omega, ?_⟩
-      have heq' : fullRPN[pos + ψ₂.toRPN.length + k]'(by omega) =
-          (CALFormula.and ψ₁ ψ₂).toRPN[ψ₂.toRPN.length + k]'hk1 := by
-        simpa [Nat.add_assoc] using heq
-      rw [heq']
-      simp only [CALFormula.toRPN, CALFormula.toPN, List.reverse_cons, List.reverse_append]
-      rw [List.getElem_append_left (by
-          simp only [CALFormula.toRPN, List.length_append, List.length_reverse] at hk ⊢; omega),
-        List.getElem_append_right (by simp only [List.length_reverse]; omega)]
-      simp only [List.length_reverse, Nat.add_sub_cancel_left]
+    obtain ⟨hslice₂, hslice₁⟩ :=
+      rpn_slice_bin hR .and .and CALFormula.toRPN_and ψ₁ ψ₂ hslice
     simp only [translateCALFormula, QFLIAFormula.eval_and, Bool.and_eq_true,
       ih₁ (pos + ψ₂.toRPN.length) hslice₁ hwf₁, ih₂ pos hslice₂ hwf₂, CALFormula.Holds]
   | or ψ₁ ψ₂ ih₁ ih₂ =>
     obtain ⟨hwf₁, hwf₂⟩ := calToken_wellFormed_of_formula (.or ψ₁ ψ₂) hwf
-    have hslice₂ : ∀ k (hk : k < ψ₂.toRPN.length),
-        ∃ hpos : pos + k < R, fullRPN[pos + k]'(by omega) = ψ₂.toRPN[k] := by
-      intro k hk
-      have hk1 : k < (CALFormula.or ψ₁ ψ₂).toRPN.length := by
-        simp only [CALFormula.toRPN, CALFormula.toPN, List.length_reverse, List.length_cons,
-          List.length_append] at hk ⊢
-        omega
-      obtain ⟨hpos, heq⟩ := hslice k hk1
-      refine ⟨hpos, ?_⟩
-      rw [heq]
-      simp only [CALFormula.toRPN, CALFormula.toPN, List.reverse_cons, List.reverse_append]
-      rw [List.getElem_append_left (by
-          simp only [CALFormula.toRPN, List.length_append, List.length_reverse] at hk ⊢; omega),
-        List.getElem_append_left (by simpa [CALFormula.toRPN] using hk)]
-    have hslice₁ : ∀ k (hk : k < ψ₁.toRPN.length),
-        ∃ hpos : pos + ψ₂.toRPN.length + k < R,
-          fullRPN[pos + ψ₂.toRPN.length + k]'(by omega) = ψ₁.toRPN[k] := by
-      intro k hk
-      have hk1 : ψ₂.toRPN.length + k < (CALFormula.or ψ₁ ψ₂).toRPN.length := by
-        simp only [CALFormula.toRPN, CALFormula.toPN, List.length_reverse, List.length_cons,
-          List.length_append] at hk ⊢
-        omega
-      obtain ⟨hpos, heq⟩ := hslice (ψ₂.toRPN.length + k) hk1
-      refine ⟨by omega, ?_⟩
-      have heq' : fullRPN[pos + ψ₂.toRPN.length + k]'(by omega) =
-          (CALFormula.or ψ₁ ψ₂).toRPN[ψ₂.toRPN.length + k]'hk1 := by
-        simpa [Nat.add_assoc] using heq
-      rw [heq']
-      simp only [CALFormula.toRPN, CALFormula.toPN, List.reverse_cons, List.reverse_append]
-      rw [List.getElem_append_left (by
-          simp only [CALFormula.toRPN, List.length_append, List.length_reverse] at hk ⊢; omega),
-        List.getElem_append_right (by simp only [List.length_reverse]; omega)]
-      simp only [List.length_reverse, Nat.add_sub_cancel_left]
+    obtain ⟨hslice₂, hslice₁⟩ :=
+      rpn_slice_bin hR .or .or CALFormula.toRPN_or ψ₁ ψ₂ hslice
     simp only [translateCALFormula, QFLIAFormula.eval_or, Bool.or_eq_true,
       ih₁ (pos + ψ₂.toRPN.length) hslice₁ hwf₁, ih₂ pos hslice₂ hwf₂, CALFormula.Holds]
   | atom at0 =>
@@ -1094,48 +1137,27 @@ theorem calToGenPowerCard_sat_iff (I : CALInstance) :
           S (m + 2 * D + t) = {i : ℕ | (calTokenSetInterp n m I.formula.toRPN[t]).Holds
             (appendFin (appendFin (fun k => a k i) (fun r => b r i)) v)}) := by
       intro a b v ab S
-      refine ⟨setInterps_eval_eq_of_ind a b v I, ?_, ?_⟩
-      · intro d hd
-        obtain ⟨h0, h1⟩ := getElem_flatMap_two (arrDefSetInterps n m)
+      have hlenS : setInterps.length = m + 2 * D + R := by
+        simp only [setInterps, List.length_append, hindLen, hdefSLen, hformSLen]
+      have hS_eq : ∀ k (hk : k < setInterps.length) φ, setInterps[k] = φ →
+          S k = {i : ℕ | φ.Holds (appendFin (fun j => ab j i) v)} := fun k hk φ hφ => by
+        ext i; simp only [S, hk, ↓reduceDIte, Set.mem_ofPred_eq, hφ]
+      refine ⟨setInterps_eval_eq_of_ind a b v I, fun d hd => ?_, fun t ht => ?_⟩
+      · obtain ⟨h0, h1⟩ := getElem_flatMap_two (arrDefSetInterps n m)
           (arrDefSetInterps_length n m) I.arrDefs d hd
-        have hlenS : setInterps.length = m + 2 * D + R := by
-          simp only [setInterps, List.length_append, hindLen, hdefSLen, hformSLen]
-        constructor
-        · ext i
-          simp only [S, show m + 2 * d < setInterps.length by omega, ↓reduceDIte, Set.mem_ofPred_eq]
-          have hget : setInterps[m + 2 * d]'(by omega) =
-              (arrDefSetInterps n m I.arrDefs[d])[0]'(by rw [arrDefSetInterps_length]; omega) := by
-            simp only [setInterps]
-            rw [List.getElem_append_left (by
-                simp only [List.length_append, hindLen, hdefSLen]; omega),
-              List.getElem_append_right (by omega)]
-            simpa [hindLen] using h0
-          rw [hget]
-        · ext i
-          simp only [S, show m + 2 * d + 1 < setInterps.length by omega, ↓reduceDIte,
-            Set.mem_ofPred_eq]
-          have hget : setInterps[m + 2 * d + 1]'(by omega) =
-              (arrDefSetInterps n m I.arrDefs[d])[1]'(by rw [arrDefSetInterps_length]; omega) := by
-            simp only [setInterps]
-            rw [List.getElem_append_left (by
-                simp only [List.length_append, hindLen, hdefSLen]; omega),
-              List.getElem_append_right (by omega)]
-            simpa [hindLen, show m + 2 * d + 1 - m = 2 * d + 1 by omega] using h1
-          rw [hget]
-      · intro t ht
-        have hlenS : setInterps.length = m + 2 * D + R := by
-          simp only [setInterps, List.length_append, hindLen, hdefSLen, hformSLen]
-        ext i
-        simp only [S, show m + 2 * D + t < setInterps.length by omega, ↓reduceDIte,
-          Set.mem_ofPred_eq]
-        have hget : setInterps[m + 2 * D + t]'(by omega) =
-            calTokenSetInterp n m I.formula.toRPN[t] := by
-          simp only [setInterps]
-          rw [List.getElem_append_right (by
-            simp only [List.length_append, hindLen, hdefSLen]; omega)]
-          simp only [List.length_append, hindLen, hdefSLen, Nat.add_sub_cancel_left,
-            formSetInterps, List.getElem_map]
-        rw [hget]
+        refine ⟨hS_eq (m + 2 * d) (by omega) _ ?_, hS_eq (m + 2 * d + 1) (by omega) _ ?_⟩
+        · simp only [setInterps]
+          rw [List.getElem_append_left (by simp [hindLen, hdefSLen]; omega),
+            List.getElem_append_right (by omega)]
+          simpa [hindLen] using h0
+        · simp only [setInterps]
+          rw [List.getElem_append_left (by simp [hindLen, hdefSLen]; omega),
+            List.getElem_append_right (by omega)]
+          simpa [hindLen, show m + 2 * d + 1 - m = 2 * d + 1 by omega] using h1
+      · refine hS_eq (m + 2 * D + t) (by omega) _ ?_
+        simp only [setInterps]
+        rw [List.getElem_append_right (by simp [hindLen, hdefSLen])]
+        simp [hindLen, hdefSLen, formSetInterps]
     constructor
     · -- Forward direction: CALSat → GenPowerCardSat
       rintro ⟨_, a, p, v, hdefs, hform⟩
@@ -1178,21 +1200,16 @@ theorem calToGenPowerCard_sat_iff (I : CALInstance) :
         · rcases hineq with hca | hda
           · simp only [cardAtoms, List.mem_flatMap, List.mem_range, List.mem_cons,
               List.not_mem_nil, or_false] at hca
-            obtain ⟨r, hr, rfl | rfl⟩ := hca
-            · rw [linearIneq_unitCoeffs_eval r 1 1 _ (by simp [hcardLen]; omega)]
-              have hcr : (cardVals ++ incVals ++ List.ofFn v)[r]'(by simp [hcardLen]; omega) =
+            obtain ⟨r, hr, hcase⟩ := hca
+            have hcr : (cardVals ++ incVals ++ List.ofFn v)[r]'(by simp [hcardLen]; omega) =
                 1 := by
-                rw [List.getElem_append_left (by simp [hcardLen]; omega),
-                  List.getElem_append_left (by omega)]
-                simp [cardVals, cardExprs, hS_ind r hr]
-              rw [hcr]; decide
-            · rw [linearIneq_unitCoeffs_eval r (-1) (-1) _ (by simp [hcardLen]; omega)]
-              have hcr : (cardVals ++ incVals ++ List.ofFn v)[r]'(by simp [hcardLen]; omega) =
-                1 := by
-                rw [List.getElem_append_left (by simp [hcardLen]; omega),
-                  List.getElem_append_left (by omega)]
-                simp [cardVals, cardExprs, hS_ind r hr]
-              rw [hcr]; decide
+              rw [List.getElem_append_left (by simp [hcardLen]; omega),
+                List.getElem_append_left (by omega)]
+              simp [cardVals, cardExprs, hS_ind r hr]
+            rcases hcase with rfl | rfl
+            · rw [linearIneq_unitCoeffs_eval r 1 1 _ (by simp [hcardLen]; omega), hcr]; decide
+            · rw [linearIneq_unitCoeffs_eval r (-1) (-1) _ (by simp [hcardLen]; omega), hcr]
+              decide
           · simp only [defAtoms, List.mem_map, List.mem_range] at hda
             obtain ⟨k, hk, rfl⟩ := hda
             rw [linearIneq_unitCoeffs_eval (m + k) (-1) (-1) _
@@ -1316,9 +1333,7 @@ theorem calToGenPowerCard_sat_iff (I : CALInstance) :
         if hr : r < setInterps.length then
           {i : ℕ | (setInterps[r]).Holds (appendFin (fun j => ab j i) v)}
         else ∅
-      obtain ⟨hS_ind_raw, hS_def, hS_form⟩ := hS_helpers a b v
-      have hS_ind_eq : ∀ r (hr : r < m), S r = {i : ℕ | b ⟨r, hr⟩ i = 1} := fun r hr => by
-        simpa only [S, hab_eq] using hS_ind_raw r hr
+      obtain ⟨_, hS_def, hS_form⟩ := hS_helpers a b v
       have hS_def_eq : ∀ d (hd : d < D),
           S (m + 2 * d) = {i : ℕ | ((arrDefSetInterps n m I.arrDefs[d])[0]'(by
             rw [arrDefSetInterps_length]; omega)).Holds
@@ -1351,25 +1366,24 @@ theorem calToGenPowerCard_sat_iff (I : CALInstance) :
       -- Extract unique index `p r` for each `r : Fin m` from `|S r| = 1`.
       have hcard_one : ∀ r : Fin m, (S r.1).ncard = 1 := by
         intro r
-        have hmem1 : LinearIneq.mk (unitCoeffs r.1 1) 1 ∈ cardAtoms ++ defAtoms := by
-          refine List.mem_append_left _ ?_
-          simp only [cardAtoms, List.mem_flatMap, List.mem_range]
-          exact ⟨r.1, r.2, by simp⟩
-        have hmem2 : LinearIneq.mk (unitCoeffs r.1 (-1)) (-1) ∈ cardAtoms ++ defAtoms := by
-          refine List.mem_append_left _ ?_
-          simp only [cardAtoms, List.mem_flatMap, List.mem_range]
-          exact ⟨r.1, r.2, by simp⟩
-        have he1 := hatoms _ hmem1
-        have he2 := hatoms _ hmem2
-        have hlt : r.1 < (cardVals ++ incVals ++ List.ofFn v).length := by
-          simp [hcardLen]; omega
-        rw [linearIneq_unitCoeffs_eval r.1 1 1 _ hlt, decide_eq_true_eq] at he1
-        rw [linearIneq_unitCoeffs_eval r.1 (-1) (-1) _ hlt, decide_eq_true_eq] at he2
-        have hget : (cardVals ++ incVals ++ List.ofFn v)[r.1]'hlt = (S r.1).ncard := by
-          rw [List.getElem_append_left (by simp [hcardLen]; omega),
-            List.getElem_append_left (by omega)]
-          simp [cardVals, cardExprs]
-        rw [hget] at he1 he2
+        have hce : ∀ (c b : ℤ), (c, b) ∈ ([(1 : ℤ), (-1 : ℤ)].zip [1, -1]) →
+            c * ((S r.1).ncard : ℤ) ≤ b := by
+          rintro c b hcb
+          have hmem : LinearIneq.mk (unitCoeffs r.1 c) b ∈ cardAtoms ++ defAtoms := by
+            refine List.mem_append_left _ (List.mem_flatMap.mpr ⟨r.1, List.mem_range.mpr r.2, ?_⟩)
+            rcases List.mem_cons.mp hcb with h | h
+            · cases h; simp
+            · cases List.mem_cons.mp h with | inl h' => cases h'; simp | inr h' => cases h'
+          have he := hatoms _ hmem
+          have hlt : r.1 < (cardVals ++ incVals ++ List.ofFn v).length := by simp [hcardLen]; omega
+          rw [linearIneq_unitCoeffs_eval r.1 c b _ hlt, decide_eq_true_eq] at he
+          have hget : (cardVals ++ incVals ++ List.ofFn v)[r.1]'hlt = (S r.1).ncard := by
+            rw [List.getElem_append_left (by simp [hcardLen]; omega),
+              List.getElem_append_left (by omega)]
+            simp [cardVals, cardExprs]
+          rwa [hget] at he
+        have h1 := hce 1 1 (by simp)
+        have h2 := hce (-1) (-1) (by simp)
         omega
       have hex_p : ∀ r : Fin m, ∃ x : ℕ, S r.1 = {x} := fun r =>
         Set.ncard_eq_one.mp (hcard_one r)
@@ -1409,35 +1423,29 @@ theorem calToGenPowerCard_sat_iff (I : CALInstance) :
         obtain ⟨hSd0, hSd1⟩ := hS_def_eq d hd
         obtain ⟨hi0, hi1⟩ := getElem_flatMap_two (arrDefInclusions m)
           (arrDefInclusions_length m) I.arrDefs.zipIdx d (by simpa [D] using hd)
-        have hzip : I.arrDefs.zipIdx[d]'(by simp; omega) = (I.arrDefs[d], d) := by simp
         have hsub0 := hdef_inc_holds (2 * d) (by omega)
         have hsub1 := hdef_inc_holds (2 * d + 1) (by omega)
-        have hd_eq0 : defInclusions[2 * d]'(by omega) =
-            (arrDefInclusions m (I.arrDefs[d], d))[0]'(by rw [arrDefInclusions_length]; omega) := by
-          simpa [defInclusions, hzip] using hi0
-        have hd_eq1 : defInclusions[2 * d + 1]'(by omega) =
-            (arrDefInclusions m (I.arrDefs[d], d))[1]'(by rw [arrDefInclusions_length]; omega) := by
-          simpa [defInclusions, hzip] using hi1
-        rw [hd_eq0] at hsub0
-        rw [hd_eq1] at hsub1
+        rw [show defInclusions[2 * d]'(by omega) =
+            (arrDefInclusions m (I.arrDefs[d], d))[0]'(by rw [arrDefInclusions_length]; omega)
+            from by simpa [defInclusions] using hi0] at hsub0
+        rw [show defInclusions[2 * d + 1]'(by omega) =
+            (arrDefInclusions m (I.arrDefs[d], d))[1]'(by rw [arrDefInclusions_length]; omega)
+            from by simpa [defInclusions] using hi1] at hsub1
         cases hcur : I.arrDefs[d] with
         | constArr res val =>
-          simp only [hcur] at hwf_d hSd0 hsub0
-          simp only [CALArrDef.wellFormed, Bool.and_eq_true, decide_eq_true_eq] at hwf_d
-          obtain ⟨hres, hval⟩ := hwf_d
-          refine ⟨hres, hval, fun i => ?_⟩
+          simp only [hcur, CALArrDef.wellFormed, Bool.and_eq_true, decide_eq_true_eq] at hwf_d
+          simp only [hcur] at hSd0 hsub0
+          refine ⟨hwf_d.1, hwf_d.2, fun i => ?_⟩
           have hi : i ∈ S (m + 2 * d) := hsub0 (by simp [arrDefInclusions])
           rw [hSd0] at hi
           simp only [arrDefSetInterps, List.getElem_cons_zero, Set.mem_ofPred_eq] at hi
           rw [eqVarsQFLIA_holds res (n + m + val) (by dsimp only [P]; omega)
-            (by dsimp only [P]; omega),
-            appendFin_of_lt _ _ _ (by simp; omega),
-            appendFin_of_lt _ _ _ (by simp; omega),
-            appendFin_of_ge _ _ _ (by simp)] at hi
+            (by dsimp only [P]; omega), appendFin_of_lt _ _ _ (by simp; omega),
+            appendFin_of_lt _ _ _ (by simp; omega), appendFin_of_ge _ _ _ (by simp)] at hi
           simpa using hi
         | writeArr res src idx val =>
-          simp only [hcur] at hwf_d hSd0 hSd1 hsub0 hsub1
-          simp only [CALArrDef.wellFormed, Bool.and_eq_true, decide_eq_true_eq] at hwf_d
+          simp only [hcur, CALArrDef.wellFormed, Bool.and_eq_true, decide_eq_true_eq] at hwf_d
+          simp only [hcur] at hSd0 hSd1 hsub0 hsub1
           obtain ⟨⟨⟨hres, hsrc⟩, hidx⟩, hval⟩ := hwf_d
           refine ⟨hres, hsrc, hidx, hval, fun i => ?_⟩
           by_cases hip : i = p ⟨idx, hidx⟩
@@ -1448,10 +1456,8 @@ theorem calToGenPowerCard_sat_iff (I : CALInstance) :
             rw [hSd0] at hi
             simp only [arrDefSetInterps, List.getElem_cons_zero, Set.mem_ofPred_eq] at hi
             rw [eqVarsQFLIA_holds res (n + m + val) (by dsimp only [P]; omega)
-              (by dsimp only [P]; omega),
-              appendFin_of_lt _ _ _ (by simp; omega),
-              appendFin_of_lt _ _ _ (by simp; omega),
-              appendFin_of_ge _ _ _ (by simp)] at hi
+              (by dsimp only [P]; omega), appendFin_of_lt _ _ _ (by simp; omega),
+              appendFin_of_lt _ _ _ (by simp; omega), appendFin_of_ge _ _ _ (by simp)] at hi
             simpa using hi
           · simp only [hip, ↓reduceIte]
             have hi : i ∈ S (m + 2 * d + 1) :=
@@ -1481,7 +1487,6 @@ theorem calToGenPowerCard_sat_iff (I : CALInstance) :
           List.getElem_zipIdx, Nat.zero_add]
   · simp only [calToGenPowerCard, Bool.eq_false_iff.mpr hwf, Bool.not_false, ↓reduceIte]
     exact ⟨fun h => absurd h.1 hwf, fun h => absurd h unsatGenPowerCard_not_mem⟩
-
 
 end
 

@@ -13,7 +13,8 @@ module
 
 public import PaperLib.Analysis.LocallyConvex.AlexiewiczNorm.Basic
 public import Papers.arxiv_2305_05772.LIF
-public import Papers.arxiv_2305_05772.Quantization
+
+import Papers.arxiv_2305_05772.Quantization
 
 /-!
 # Single-Neuron Additive Spike Errors and Lipschitz-Style Bounds
@@ -40,11 +41,10 @@ inequality from Section 3.3 and Appendix F of Moser & Lunglmayr (`arXiv:2305.057
 
 ## Source correspondence
 
-* `AlexSNN.tex` (, Appendix F):
-  - , : `lif_additive_bound_top`, `lif_additive_bound_zero`,
+* `AlexSNN.tex` (Section 3.3, lines 707–851; Appendix F, lines 1269–1315):
+  - Lemma 2, Eq. (27): `lif_additive_bound_top`, `lif_additive_bound_zero`,
     `lif_additive_bound`.
-  - , , ,
-    , : `lifLipConst`, `lifLipConst_def`,
+  - Theorem 3, Eq. (28)–(30): `lifLipConst`, `lifLipConst_def`,
     `lifLipConst_nonneg`, `lifLipConst_le_three`, `lifLipConst_eq_sSup_scaled`,
     `lif_lipschitz_bound`, `iSup_lif_lipschitz_bound`, `lifLipConst_zero`, `lifLipConst_top`.
 
@@ -62,7 +62,7 @@ namespace Papers.arxiv_2305_05772
 
 /-! ### Additive Error Bound for `α ∈ {0, ⊤}` -/
 
-/-- Lemma (, case `α = ⊤`): for `resetToMod` LIF with `ϑ > 0` and
+/-- Lemma 2 (Eq. (27), case `α = ⊤`): for `resetToMod` LIF with `ϑ > 0` and
 `‖ν‖_{A, ⊤} ≤ ϑ`, `‖LIF_{ϑ, ⊤}(η + ν) - LIF_{ϑ, ⊤}(η)‖_{A, ⊤} ≤ ϑ`. -/
 theorem lif_additive_bound_top {ϑ : ℝ} (hϑ : 0 < ϑ) (η ν : ℝ →₀ ℝ)
     (hν : alexiewiczNorm ⊤ ν ≤ ϑ) :
@@ -411,7 +411,7 @@ private theorem lif_additive_bound_zero_one (η ν : ℝ →₀ ℝ) (hν : alex
   rw [hneg_eq, dampedPartialSum_neg] at hneg_up
   linarith
 
-/-- Lemma (, case `α = 0`): for `resetToMod` LIF with `ϑ > 0` and
+/-- Lemma 2 (Eq. (27), case `α = 0`): for `resetToMod` LIF with `ϑ > 0` and
 `‖ν‖_{A, 0} ≤ ϑ`, `‖LIF_{ϑ, 0}(η + ν) - LIF_{ϑ, 0}(η)‖_{A, 0} ≤ ϑ`. -/
 theorem lif_additive_bound_zero {ϑ : ℝ} (hϑ : 0 < ϑ) (η ν : ℝ →₀ ℝ)
     (hν : alexiewiczNorm 0 ν ≤ ϑ) :
@@ -448,6 +448,7 @@ theorem lif_additive_bound {ϑ : ℝ} (hϑ : 0 < ϑ) {α : ℝ≥0∞} (hα : α
 /-! ### Lipschitz-Style Amplification Constant `γ(α)` -/
 
 /-- Optimal threshold-independent Lipschitz-style constant `γ(α)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def lifLipConst (α : ℝ≥0∞) : ℝ :=
   sSup (Set.range fun p : (ℝ →₀ ℝ) × (ℝ →₀ ℝ) ↦
     alexiewiczNorm α (lif .resetToMod 1 α (p.1 + p.2) - lif .resetToMod 1 α p.1) /
@@ -546,7 +547,7 @@ theorem lifLipConst_eq_sSup_scaled {ϑ : ℝ} (hϑ : 0 < ϑ) (α : ℝ≥0∞) :
       simp [smul_smul, inv_mul_cancel₀ hϑ.ne']
   rw [hrange, lifLipConst_def]
 
-/-- Theorem: global Lipschitz-style
+/-- Theorem 3 (`AlexSNN.tex:720-734`): global Lipschitz-style
 upper bound for a `resetToMod` LIF neuron with `ϑ > 0` and `α ∈ [0, ∞]`. -/
 theorem lif_lipschitz_bound {ϑ : ℝ} (hϑ : 0 < ϑ) (α : ℝ≥0∞) (η ν : ℝ →₀ ℝ) :
     alexiewiczNorm α (lif .resetToMod ϑ α (η + ν) - lif .resetToMod ϑ α η) ≤
@@ -567,7 +568,7 @@ theorem lif_lipschitz_bound {ϑ : ℝ} (hϑ : 0 < ϑ) (α : ℝ≥0∞) (η ν :
     have hmul := (div_le_iff₀ hden_pos).mp hle_sSup
     linarith [mul_assoc (lifLipConst α) (m : ℝ) ϑ]
 
-/-- Supremum form of Theorem:
+/-- Supremum form of Theorem 3:
 `sup_η ‖LIF_{ϑ, α}(η + ν) - LIF_{ϑ, α}(η)‖_{A, α} ≤ γ(α) ⌈‖ν‖_{A, α} / ϑ⌉ ϑ`. -/
 theorem iSup_lif_lipschitz_bound {ϑ : ℝ} (hϑ : 0 < ϑ) (α : ℝ≥0∞) (ν : ℝ →₀ ℝ) :
     (⨆ η : ℝ →₀ ℝ, alexiewiczNorm α (lif .resetToMod ϑ α (η + ν) - lif .resetToMod ϑ α η)) ≤
@@ -575,7 +576,7 @@ theorem iSup_lif_lipschitz_bound {ϑ : ℝ} (hϑ : 0 < ϑ) (α : ℝ≥0∞) (ν
   ciSup_le fun η ↦ lif_lipschitz_bound hϑ α η ν
 
 /-- Telescoping sub-additivity from unit-ball additive stability to
-arbitrary `ν` (, cases `α ∈ {0, ⊤}`). -/
+arbitrary `ν` (Lemma 2, cases `α ∈ {0, ⊤}`). -/
 private lemma lifLipConst_eq_one_of_unit_bound (α : ℝ≥0∞)
     (hunit : ∀ η ν : ℝ →₀ ℝ, alexiewiczNorm α ν ≤ 1 →
       alexiewiczNorm α (lif .resetToMod 1 α (η + ν) - lif .resetToMod 1 α η) ≤ 1) :

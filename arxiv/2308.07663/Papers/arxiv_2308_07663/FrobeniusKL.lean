@@ -39,9 +39,8 @@ standard Lean axioms:
 
 ## Source correspondence
 
-- `\label{thm:Frob_DBMR_bound}`, `\label{rem:Frob_DBMR_bound}`
-  (`bibliography.tex`, lines 1066–1224).
-- `\label{cor:relating_objectives}` (`bibliography.tex`, lines 1228–1253).
+- Theorem 17, Equation (33), Remark 18 (`bibliography.tex`, lines 1066–1224).
+- Corollary 19, Equation (34) (`bibliography.tex`, lines 1228–1253).
 - Appendix E norm-squared identity (`bibliography.tex`, line 2295).
 
 ## Formalization Notes
@@ -50,9 +49,9 @@ standard Lean axioms:
   when $\alpha_j \le 1$ for all $j$ (`kappaUnweightedTwoEReal_le_kappaPostTwoEReal`), whereas for
   $\alpha_j > 1$ multiplying by $1 - \alpha_j < 0$ reverses the sign; nonetheless
   `max_kappaUnweighted_le_kappaPost` holds unconditionally.
-- In Corollary 19 (`\label{cor:relating_objectives}`, `bibliography.tex`, lines 1228–1253), the
-  lower bound on $\mathcal{C}_r(\Lambda)$ is stated for arbitrary left stochastic $\lambda$ and
-  hard affiliation $\Gamma$, but its proof uses the Pythagorean identity requiring
+- In Corollary 19, Equation (34) (`bibliography.tex`, lines 1228–1253), the lower bound on
+  $\mathcal{C}_r(\Lambda)$ is stated for arbitrary left stochastic $\lambda$ and hard affiliation
+  $\Gamma$, but its proof uses the Pythagorean identity requiring
   $\lambda = \mathrm{dbmrLambda}\,N\,\Gamma$. It fails for `erratumCor19CountMatrix`,
   `erratumCor19Lam`, and $\Gamma = I_2$ (`counterexample_cor19_relating_objectives`), and holds
   for DBMR solutions (`degreeOfCoherence_dbmr_ge_of_kappaPost`,

@@ -16,7 +16,7 @@ public import Mathlib.Analysis.Matrix.Spectrum
 /-!
 # Jacobi Matrix Similarity and Simple Real Spectrum
 
-This module formalizes Section 3 of Ide and Narimatsu (`arXiv:2310.20220`):
+This module formalizes Section 3 of Ide and Narimatsu (`arXiv:2310.20220v1`):
 - the `(n + 1) × (n + 1)` Jacobi matrix `B` (`CRWPath.jacobiMat`) induced by the coin eigenvectors
   `q_x(L), q_x(R)` and its matrix-element inner products with `S` and `U = S * C`,
 - the stationary weights `π(x)` (`CRWPath.piWeight`), diagonal similarity `D_{π^{1/2}}`, and
@@ -40,12 +40,12 @@ This module formalizes Section 3 of Ide and Narimatsu (`arXiv:2310.20220`):
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`\label{jacobisec}`, lines 126–197):
+Corresponds to `main.tex` (Section 3, lines 126–197):
 - Lines 126–159: `CRWPath.jacobiMat` and `inner_leftEig2_evolOp_rightEig2`.
 - Lines 164–180: `CRWPath.piConst`, `CRWPath.piWeight`, `CRWPath.symJacobiMat`.
-- `\label{bjiso}` (lines 186–195): `CRWPath.jacobiMat_mulVec_iff_symJacobiMat_mulVec`,
+- `Lemma 3.2` (lines 186–195): `CRWPath.jacobiMat_mulVec_iff_symJacobiMat_mulVec`,
   `CRWPath.hasEigenvalue_jacobiMat_iff_symJacobiMat`.
-- `\label{bn1eig}` (lines 182–184, 197): `CRWPath.jacobiEigVal_strictAnti`,
+- `Proposition 3.1` (lines 182–184, 197): `CRWPath.jacobiEigVal_strictAnti`,
   `CRWPath.eq_smul_jacobiEigVec_of_mulVec_eq`.
 
 ## Formalization Notes
@@ -55,7 +55,7 @@ In lines 155–158 of `main.tex`, the inner products `(⟨q_{2,y}| ⊗ ⟨y|) U 
 paired with `⟨-q_{2,y}|`); see `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators Matrix
 
@@ -72,12 +72,12 @@ def tensorState {n : ℕ} (v : Fin (n + 1) → ℝ) (c : Fin (n + 1) → CoinDir
 
 /-- Definitional expansion of `tensorState`. -/
 theorem tensorState_def {n : ℕ} (v : Fin (n + 1) → ℝ) (c : Fin (n + 1) → CoinDir → ℝ) :
-    tensorState v c = fun s ↦ v s.1 * c s.1 s.2 := rfl
+    tensorState v c = fun s ↦ v s.1 * c s.1 s.2 := by rfl
 
 @[simp]
 theorem tensorState_apply {n : ℕ} (v : Fin (n + 1) → ℝ) (c : Fin (n + 1) → CoinDir → ℝ)
     (x : Fin (n + 1)) (j : CoinDir) :
-    tensorState v c (x, j) = v x * c x j := rfl
+    tensorState v c (x, j) = v x * c x j := by rfl
 
 namespace CRWPath
 
@@ -100,7 +100,7 @@ theorem jacobiMat_def :
       else if i.1 + 1 = j.1 then -w.qR i / Real.sqrt 2
       else if i.1 = 0 ∧ j.1 = 0 then -w.qL 0 / Real.sqrt 2
       else if i.1 = n ∧ j.1 = n then w.qR ⟨n, Nat.lt_succ_self n⟩ / Real.sqrt 2
-      else 0 := rfl
+      else 0 := by rfl
 
 theorem jacobiMat_apply_sub_one {x : Fin (n + 1)} (hx : 0 < x.1) :
     w.jacobiMat x ⟨x.1 - 1, by omega⟩ = w.qL x / Real.sqrt 2 := by
@@ -341,7 +341,7 @@ def piRatio (x : Fin (n + 1)) : ℝ :=
 
 /-- Definitional expansion of `CRWPath.piRatio`. -/
 theorem piRatio_def (x : Fin (n + 1)) :
-    w.piRatio x = ∏ k : Fin x.1, (w.qL ⟨k.1 + 1, by omega⟩ / (-w.qR ⟨k.1, by omega⟩)) := rfl
+    w.piRatio x = ∏ k : Fin x.1, (w.qL ⟨k.1 + 1, by omega⟩ / (-w.qR ⟨k.1, by omega⟩)) := by rfl
 
 @[simp]
 theorem piRatio_zero : w.piRatio 0 = 1 := by
@@ -363,6 +363,9 @@ theorem piRatio_succ {k : ℕ} (hk : k < n) :
 def piConst : ℝ :=
   (∑ x : Fin (n + 1), w.piRatio x)⁻¹
 
+/-- Definitional expansion of `CRWPath.piConst`. -/
+theorem piConst_def : w.piConst = (∑ x : Fin (n + 1), w.piRatio x)⁻¹ := by rfl
+
 theorem piConst_pos : 0 < w.piConst := by
   rw [piConst, inv_pos]
   exact Finset.sum_pos (fun x _ ↦ w.piRatio_pos x) Finset.univ_nonempty
@@ -372,7 +375,7 @@ def piWeight (x : Fin (n + 1)) : ℝ :=
   w.piRatio x * w.piConst
 
 /-- Definitional expansion of `CRWPath.piWeight`. -/
-theorem piWeight_def (x : Fin (n + 1)) : w.piWeight x = w.piRatio x * w.piConst := rfl
+theorem piWeight_def (x : Fin (n + 1)) : w.piWeight x = w.piRatio x * w.piConst := by rfl
 
 theorem piWeight_pos (x : Fin (n + 1)) : 0 < w.piWeight x :=
   mul_pos (w.piRatio_pos x) w.piConst_pos
@@ -398,9 +401,17 @@ theorem piWeight_succ_mul_neg_qR {k : ℕ} (hk : k < n) :
 def diagSqrtPi : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ :=
   Matrix.diagonal fun x ↦ Real.sqrt (w.piWeight x)
 
+/-- Definitional expansion of `CRWPath.diagSqrtPi`. -/
+theorem diagSqrtPi_def :
+    w.diagSqrtPi = Matrix.diagonal fun x ↦ Real.sqrt (w.piWeight x) := by rfl
+
 /-- Inverse diagonal similarity matrix `D_{π^{1/2}}^{-1}` (line 181 of `main.tex`). -/
 def diagSqrtPiInv : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ :=
   Matrix.diagonal fun x ↦ (Real.sqrt (w.piWeight x))⁻¹
+
+/-- Definitional expansion of `CRWPath.diagSqrtPiInv`. -/
+theorem diagSqrtPiInv_def :
+    w.diagSqrtPiInv = Matrix.diagonal fun x ↦ (Real.sqrt (w.piWeight x))⁻¹ := by rfl
 
 @[simp]
 theorem diagSqrtPiInv_mul_diagSqrtPi : w.diagSqrtPiInv * w.diagSqrtPi = 1 := by
@@ -428,7 +439,7 @@ def symJacobiMat : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ :=
 
 /-- Definitional expansion of `CRWPath.symJacobiMat`. -/
 theorem symJacobiMat_def :
-    w.symJacobiMat = w.diagSqrtPiInv * w.jacobiMat * w.diagSqrtPi := rfl
+    w.symJacobiMat = w.diagSqrtPiInv * w.jacobiMat * w.diagSqrtPi := by rfl
 
 theorem symJacobiMat_apply (i j : Fin (n + 1)) :
     w.symJacobiMat i j =
@@ -718,6 +729,10 @@ theorem symJacobiMat_eigenvalues_injective :
 def symEigFinset : Finset ℝ :=
   Finset.univ.image w.symJacobiMat_isHermitian.eigenvalues
 
+/-- Definitional expansion of `CRWPath.symEigFinset`. -/
+theorem symEigFinset_def :
+    w.symEigFinset = Finset.univ.image w.symJacobiMat_isHermitian.eigenvalues := by rfl
+
 theorem card_symEigFinset : w.symEigFinset.card = n + 1 := by
   rw [symEigFinset, Finset.card_image_of_injective _ w.symJacobiMat_eigenvalues_injective,
     Finset.card_univ, Fintype.card_fin]
@@ -730,7 +745,7 @@ def jacobiEigVal (m : Fin (n + 1)) : ℝ :=
 /-- Definitional expansion of `CRWPath.jacobiEigVal`. -/
 theorem jacobiEigVal_def (m : Fin (n + 1)) :
     w.jacobiEigVal m =
-      (w.symEigFinset.orderIsoOfFin w.card_symEigFinset ⟨n - m.1, by omega⟩ : ℝ) := rfl
+      (w.symEigFinset.orderIsoOfFin w.card_symEigFinset ⟨n - m.1, by omega⟩ : ℝ) := by rfl
 
 /-- **Proposition 3.1**: The `n + 1` real eigenvalues `jacobiEigVal m` of `B`
 are strictly decreasing (`λ_0 > λ_1 > ... > λ_n`), hence pairwise distinct. -/
@@ -750,7 +765,7 @@ theorem jacobiEigVal_mem_symEigFinset (m : Fin (n + 1)) :
   (w.symEigFinset.orderIsoOfFin w.card_symEigFinset ⟨n - m.1, by omega⟩).2
 
 /-- Index in `Fin (n + 1)` of the `m`-th ordered eigenvalue in `symJacobiMat_isHermitian`. -/
-def jacobiBasisIdx (m : Fin (n + 1)) : Fin (n + 1) :=
+private def jacobiBasisIdx (m : Fin (n + 1)) : Fin (n + 1) :=
   Classical.choose (Finset.mem_image.mp (w.jacobiEigVal_mem_symEigFinset m))
 
 private lemma eigenvalues_jacobiBasisIdx (m : Fin (n + 1)) :
@@ -758,7 +773,7 @@ private lemma eigenvalues_jacobiBasisIdx (m : Fin (n + 1)) :
   (Classical.choose_spec (Finset.mem_image.mp (w.jacobiEigVal_mem_symEigFinset m))).2
 
 /-- Unnormalized eigenvector `D_{π^{1/2}} e_m` of `B`. -/
-def unnormJacobiEigVec (m : Fin (n + 1)) : Fin (n + 1) → ℝ :=
+private def unnormJacobiEigVec (m : Fin (n + 1)) : Fin (n + 1) → ℝ :=
   w.diagSqrtPi *ᵥ (w.symJacobiMat_isHermitian.eigenvectorBasis (w.jacobiBasisIdx m) :
     Fin (n + 1) → ℝ)
 
@@ -782,8 +797,23 @@ private lemma unnormJacobiEigVec_ne_zero (m : Fin (n + 1)) :
   rw [hnorm] at h1
   exact zero_ne_one h1
 
+private lemma unnormJacobiEigVec_zero_ne_zero (m : Fin (n + 1)) :
+    w.unnormJacobiEigVec m 0 ≠ 0 := by
+  intro h0
+  let e : Fin (n + 1) → ℝ :=
+    (w.symJacobiMat_isHermitian.eigenvectorBasis (w.jacobiBasisIdx m) : Fin (n + 1) → ℝ)
+  have he_eig : w.symJacobiMat *ᵥ e = w.jacobiEigVal m • e := by
+    rw [w.symJacobiMat_isHermitian.mulVec_eigenvectorBasis, w.eigenvalues_jacobiBasisIdx]
+  have hu0 : Real.sqrt (w.piWeight 0) * e 0 = 0 := by
+    simpa [unnormJacobiEigVec, diagSqrtPi, Matrix.mulVec_diagonal] using h0
+  have he0 : e 0 = 0 :=
+    (mul_eq_zero.mp hu0).resolve_left (Real.sqrt_pos.mpr (w.piWeight_pos 0)).ne'
+  have he_zero : e = 0 := w.eq_zero_of_symJacobiMat_mulVec_eq_of_zero he_eig he0
+  apply w.unnormJacobiEigVec_ne_zero m
+  simp [unnormJacobiEigVec, e, he_zero]
+
 /-- Euclidean norm `‖D_{π^{1/2}} e_m‖₂`. -/
-def unnormJacobiEigVecNorm (m : Fin (n + 1)) : ℝ :=
+private def unnormJacobiEigVecNorm (m : Fin (n + 1)) : ℝ :=
   Real.sqrt (∑ x : Fin (n + 1), (w.unnormJacobiEigVec m x) ^ 2)
 
 private lemma unnormJacobiEigVecNorm_pos (m : Fin (n + 1)) :
@@ -799,15 +829,34 @@ private lemma unnormJacobiEigVecNorm_pos (m : Fin (n + 1)) :
   ext x
   exact sq_eq_zero_iff.mp (hall x (Finset.mem_univ x))
 
+/-- Canonical sign factor orienting `jacobiEigVec m` so that `0 < jacobiEigVec m 0`. -/
+private def jacobiEigVecSign (m : Fin (n + 1)) : ℝ :=
+  if 0 < w.unnormJacobiEigVec m 0 then 1 else -1
+
+private lemma jacobiEigVecSign_sq (m : Fin (n + 1)) : (w.jacobiEigVecSign m) ^ 2 = 1 := by
+  by_cases h : 0 < w.unnormJacobiEigVec m 0 <;> simp [jacobiEigVecSign, h]
+
 /-- Normalized eigenvector `v_m = ^T[v_m(0), ..., v_m(n)]` of `B` corresponding to
-`jacobiEigVal m` (`∑ x, (v_m x)^2 = 1`). -/
+`jacobiEigVal m` (`∑ x, (v_m x)^2 = 1`), oriented so `v_m(0) > 0`. -/
 def jacobiEigVec (m : Fin (n + 1)) (x : Fin (n + 1)) : ℝ :=
-  (w.unnormJacobiEigVecNorm m)⁻¹ * w.unnormJacobiEigVec m x
+  (w.jacobiEigVecSign m * (w.unnormJacobiEigVecNorm m)⁻¹) * w.unnormJacobiEigVec m x
+
+theorem jacobiEigVec_zero_pos (m : Fin (n + 1)) : 0 < w.jacobiEigVec m 0 := by
+  have hne : w.unnormJacobiEigVec m 0 ≠ 0 := w.unnormJacobiEigVec_zero_ne_zero m
+  have hnorm : 0 < (w.unnormJacobiEigVecNorm m)⁻¹ := inv_pos.mpr (w.unnormJacobiEigVecNorm_pos m)
+  rw [jacobiEigVec, jacobiEigVecSign]
+  by_cases h : 0 < w.unnormJacobiEigVec m 0
+  · simp only [h, ↓reduceIte, one_mul]
+    exact mul_pos hnorm h
+  · have hlt : w.unnormJacobiEigVec m 0 < 0 := lt_of_le_of_ne (not_lt.mp h) hne
+    simp only [h, ↓reduceIte, neg_mul, one_mul]
+    exact neg_pos.mpr (mul_neg_of_pos_of_neg hnorm hlt)
 
 /-- `B v_m = λ_m v_m`. -/
 theorem jacobiMat_mulVec_jacobiEigVec (m : Fin (n + 1)) :
     w.jacobiMat *ᵥ w.jacobiEigVec m = w.jacobiEigVal m • w.jacobiEigVec m := by
-  have heq : w.jacobiEigVec m = (w.unnormJacobiEigVecNorm m)⁻¹ • w.unnormJacobiEigVec m := rfl
+  have heq : w.jacobiEigVec m =
+      (w.jacobiEigVecSign m * (w.unnormJacobiEigVecNorm m)⁻¹) • w.unnormJacobiEigVec m := by rfl
   rw [heq, Matrix.mulVec_smul]
   have hun : w.jacobiMat *ᵥ w.unnormJacobiEigVec m =
       w.jacobiEigVal m • w.unnormJacobiEigVec m := by
@@ -824,8 +873,8 @@ theorem jacobiMat_mulVec_jacobiEigVec (m : Fin (n + 1)) :
 theorem sum_sq_jacobiEigVec (m : Fin (n + 1)) :
     ∑ x : Fin (n + 1), (w.jacobiEigVec m x) ^ 2 = 1 := by
   simp_rw [jacobiEigVec, mul_pow]
-  rw [← Finset.mul_sum, inv_pow, ← Real.sq_sqrt (Finset.sum_nonneg fun x _ ↦ sq_nonneg _),
-    ← unnormJacobiEigVecNorm]
+  rw [← Finset.mul_sum, w.jacobiEigVecSign_sq m, one_mul, inv_pow,
+    ← Real.sq_sqrt (Finset.sum_nonneg fun x _ ↦ sq_nonneg _), ← unnormJacobiEigVecNorm]
   exact inv_mul_cancel₀ (sq_pos_of_pos (w.unnormJacobiEigVecNorm_pos m)).ne'
 
 theorem jacobiEigVec_ne_zero (m : Fin (n + 1)) : w.jacobiEigVec m ≠ 0 := by

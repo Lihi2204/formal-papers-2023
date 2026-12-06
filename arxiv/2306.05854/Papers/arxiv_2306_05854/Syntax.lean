@@ -251,12 +251,10 @@ def litToFormula {S : MSSignature.{u, v}} {V : Option S.Sorts → Type w}
   if l.2 then l.1.formula else l.1.formula.not
 
 @[simp] theorem litToFormula_true {S : MSSignature.{u, v}} {V : Option S.Sorts → Type w}
-    (a : MSAtom S V) : litToFormula (a, true) = a.formula := by
-  rfl
+    (a : MSAtom S V) : litToFormula (a, true) = a.formula := by rfl
 
 @[simp] theorem litToFormula_false {S : MSSignature.{u, v}} {V : Option S.Sorts → Type w}
-    (a : MSAtom S V) : litToFormula (a, false) = a.formula.not := by
-  rfl
+    (a : MSAtom S V) : litToFormula (a, false) = a.formula.not := by rfl
 
 /-- Syntactic conversion of a cube (list of literals) to a conjunction formula (`main.tex:467`). -/
 def cubeToFormula {S : MSSignature.{u, v}} {V : Option S.Sorts → Type w}

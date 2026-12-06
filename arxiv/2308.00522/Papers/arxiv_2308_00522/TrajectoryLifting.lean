@@ -23,8 +23,8 @@ trajectory probability space `(TrajSample m cfg.K Ω, trajMeasure m S cfg.K μ)`
 disintegration (`traj_step_cond_le_ae`) for `arXiv:2308.00522v1`:
 
 1. `integral_roundMeasure_roundAdaptiveDirection_sq_le`: single-round expected squared direction
-   norm bound over `roundMeasure` (`≤ constGc_repaired`).
-2. `traj_g_a_norm_sq_le`: multi-round uniform bound `𝔼‖g_a^t‖^2 ≤ constGc_repaired` across every
+   norm bound over `roundMeasure` (`≤ constGcRepaired`).
+2. `traj_g_a_norm_sq_le`: multi-round uniform bound `𝔼‖g_a^t‖^2 ≤ constGcRepaired` across every
    round `t : ℕ` on `trajMeasure`.
 3. `traj_round_expected_descent_partial_le` & `traj_round_expected_descent_le`: multi-round
    expected smooth descent inequalities on `trajMeasure` for `1 ≤ S ≤ m` and `S = m`.
@@ -46,7 +46,7 @@ disintegration (`traj_step_cond_le_ae`) for `arXiv:2308.00522v1`:
   lifting of per-round conditional descent `𝔼_{K|t}[F(z^{t+1}) - F(z^t)]` across rounds `t`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2308_00522
 
@@ -77,32 +77,32 @@ private lemma ae_prefixGood {m S K t : ℕ} (hS : 0 < S) {Ω : Type*} [Measurabl
   ae_pi_roundMeasure_nonempty hS μ
 
 private lemma fedLADARoundStep_x_sub_xPrev {d m : ℕ} (cfg : FedLADAParams)
-    (hηg : cfg.η_g ≠ 0) (hηl : cfg.η_l ≠ 0) (hK : cfg.K ≠ 0)
+    (hηg : cfg.ηg ≠ 0) (hηl : cfg.ηl ≠ 0) (hK : cfg.K ≠ 0)
     (S_t : Finset (Fin m)) (st : FedLADAGlobalState d)
     (g_t : Fin m → ℕ → EuclideanSpace ℝ (Fin d)) :
     let step := fedLADARoundStep cfg S_t st g_t
-    step.x - step.xPrev = -(cfg.effLR * cfg.η_l) • step.g_a := by
-  have hprod_ne : cfg.η_g * cfg.η_l * (cfg.K : ℝ) ≠ 0 :=
+    step.x - step.xPrev = -(cfg.effLR * cfg.ηl) • step.ga := by
+  have hprod_ne : cfg.ηg * cfg.ηl * (cfg.K : ℝ) ≠ 0 :=
     mul_ne_zero (mul_ne_zero hηg hηl) (Nat.cast_ne_zero.mpr hK)
   dsimp only
   rw [fedLADARoundStep_xPrev, fedLADARoundStep_g_a, smul_smul, FedLADAParams.effLR_def]
   have h1 :
-      -((cfg.K : ℝ) * cfg.η_g * cfg.η_l) * (1 / (cfg.η_g * cfg.η_l * (cfg.K : ℝ))) = -1 := by
+      -((cfg.K : ℝ) * cfg.ηg * cfg.ηl) * (1 / (cfg.ηg * cfg.ηl * (cfg.K : ℝ))) = -1 := by
     field_simp [hprod_ne]
   rw [h1, neg_one_smul, neg_sub]
 
 private lemma z_sub_x_sq_of_x_sub_xPrev {d : ℕ} (cfg : FedLADAParams) (hα : cfg.α ≠ 0)
     (st : FedLADAGlobalState d)
-    (hprev : st.x - st.xPrev = -(cfg.effLR * cfg.η_l) • st.g_a) :
+    (hprev : st.x - st.xPrev = -(cfg.effLR * cfg.ηl) • st.ga) :
     ‖st.x - st.z cfg‖ ^ 2 =
-      ((1 - cfg.α) / cfg.α) ^ 2 * (cfg.effLR * cfg.η_l) ^ 2 * ‖st.g_a‖ ^ 2 := by
+      ((1 - cfg.α) / cfg.α) ^ 2 * (cfg.effLR * cfg.ηl) ^ 2 * ‖st.ga‖ ^ 2 := by
   have hdiff : st.x - st.z cfg = -((1 - cfg.α) / cfg.α) • (st.x - st.xPrev) := by
     rw [FedLADAGlobalState.z_def]
     ext j
     simp only [PiLp.sub_apply, PiLp.smul_apply, smul_eq_mul]
     field_simp [hα]
     ring
-  have hvec : st.x - st.z cfg = (((1 - cfg.α) / cfg.α) * (cfg.effLR * cfg.η_l)) • st.g_a := by
+  have hvec : st.x - st.z cfg = (((1 - cfg.α) / cfg.α) * (cfg.effLR * cfg.ηl)) • st.ga := by
     rw [hdiff, hprev, smul_smul]
     congr 1
     ring
@@ -111,10 +111,10 @@ private lemma z_sub_x_sq_of_x_sub_xPrev {d : ℕ} (cfg : FedLADAParams) (hα : c
 private lemma norm_roundAdaptiveDirection_sq_uniform {d m : ℕ} {Ω : Type*} (cfg : FedLADAParams)
     (hK : 0 < cfg.K) (hβ₁0 : 0 ≤ cfg.β₁) (hβ₁1 : cfg.β₁ ≤ 1)
     (hβ₂0 : 0 ≤ cfg.β₂) (hβ₂1 : cfg.β₂ ≤ 1)
-    {G_g G_ϑ : ℝ} (hε : 0 < cfg.ε_v) (hεG : cfg.ε_v ≤ G_g) (hGϑ : 1 / cfg.ε_v ≤ G_ϑ)
+    {G_g G_ϑ : ℝ} (hε : 0 < cfg.εv) (hεG : cfg.εv ≤ G_g) (hGϑ : 1 / cfg.εv ≤ G_ϑ)
     {S_t : Finset (Fin m)} (hS : S_t.Nonempty)
     (st : FedLADAGlobalState d)
-    (hv_low : ∀ j : Fin d, cfg.ε_v ^ 2 ≤ st.v j)
+    (hv_low : ∀ j : Fin d, cfg.εv ^ 2 ≤ st.v j)
     (hv_high : ∀ j : Fin d, st.v j ≤ G_g ^ 2)
     (gradF_loc : Fin m → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (g_est : Fin m → EuclideanSpace ℝ (Fin d) → Ω → EuclideanSpace ℝ (Fin d))
@@ -127,9 +127,9 @@ private lemma norm_roundAdaptiveDirection_sq_uniform {d m : ℕ} {Ω : Type*} (c
   rw [roundAdaptiveDirection_def]
   have hcard_Icc : (Finset.Icc 1 cfg.K).card = cfg.K := by simp
   let f_avg := fun i τ ↦
-    hadamard (fedLADALocalRollout cfg st.x st.v st.g_a
+    hadamard (fedLADALocalRollout cfg st.x st.v st.ga
         (roundLocalGrad cfg st gradF_loc g_est ξ i) τ).m
-      (fedLADALocalRollout cfg st.x st.v st.g_a
+      (fedLADALocalRollout cfg st.x st.v st.ga
         (roundLocalGrad cfg st gradF_loc g_est ξ i) τ).vartheta
   have hterm : ∀ i ∈ S_t, ∀ τ ∈ Finset.Icc 1 cfg.K,
       ‖f_avg i τ‖ ^ 2 ≤ (d : ℝ) * G_g ^ 2 * G_ϑ ^ 2 := fun i _ τ _ ↦ by
@@ -140,9 +140,9 @@ private lemma norm_roundAdaptiveDirection_sq_uniform {d m : ℕ} {Ω : Type*} (c
       exact (linfNorm_fedLADALocalRollout_m_le cfg hβ₁0 hβ₁1 _ _ _ _ (hε.le.trans hεG) τ
         fun s _ ↦ linfNorm_roundClientOracle_le cfg h2 ξ i s _).2
     have hlow : ∀ j : Fin d,
-        cfg.ε_v ^ 2 ≤ (roundLocalRollout cfg st gradF_loc g_est ξ i τ).vHat j := fun j ↦ by
+        cfg.εv ^ 2 ≤ (roundLocalRollout cfg st gradF_loc g_est ξ i τ).vHat j := fun j ↦ by
       rw [roundLocalRollout_eq_fedLADALocalRollout]
-      exact fedLADALocalRollout_vHat_ge_of_init cfg _ _ _ _ (cfg.ε_v ^ 2) (hv_low j) τ
+      exact fedLADALocalRollout_vHat_ge_of_init cfg _ _ _ _ (cfg.εv ^ 2) (hv_low j) τ
     have hhigh : ∀ j : Fin d,
         (roundLocalRollout cfg st gradF_loc g_est ξ i τ).vHat j ≤ G_g ^ 2 := fun j ↦ by
       rw [roundLocalRollout_eq_fedLADALocalRollout]
@@ -195,23 +195,23 @@ private lemma norm_roundAdaptiveDirection_sq_uniform {d m : ℕ} {Ω : Type*} (c
     _ = (d : ℝ) * G_g ^ 2 * G_ϑ ^ 2 := by field_simp [hpos_prod.ne']
 
 private lemma prefixRollout_invariants {d m S : ℕ} {Ω : Type*} (cfg : FedLADAParams)
-    (hK : 0 < cfg.K) (hηg : cfg.η_g ≠ 0) (hηl : cfg.η_l ≠ 0)
+    (hK : 0 < cfg.K) (hηg : cfg.ηg ≠ 0) (hηl : cfg.ηl ≠ 0)
     (hβ₁0 : 0 ≤ cfg.β₁) (hβ₁1 : cfg.β₁ ≤ 1)
     (hβ₂0 : 0 ≤ cfg.β₂) (hβ₂1 : cfg.β₂ ≤ 1)
     (hα0 : 0 < cfg.α) (hα1 : cfg.α ≤ 1)
-    {G_g G_ϑ : ℝ} (hε : 0 < cfg.ε_v) (hεG : cfg.ε_v ≤ G_g) (hGϑ : 1 / cfg.ε_v ≤ G_ϑ)
+    {G_g G_ϑ : ℝ} (hε : 0 < cfg.εv) (hεG : cfg.εv ≤ G_g) (hGϑ : 1 / cfg.εv ≤ G_ϑ)
     (gradF_loc : Fin m → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (g_est : Fin m → EuclideanSpace ℝ (Fin d) → Ω → EuclideanSpace ℝ (Fin d))
     (h2 : AssumptionBoundedStochGrad2 gradF_loc g_est G_g)
     (x₀ : EuclideanSpace ℝ (Fin d)) (t : ℕ) (hist : Fin t → RoundSample m cfg.K Ω)
     (hgood : PrefixGood m S t hist) :
     let st := prefixRollout cfg gradF_loc g_est x₀ t hist
-    (st.x - st.xPrev = -(cfg.effLR * cfg.η_l) • st.g_a) ∧
+    (st.x - st.xPrev = -(cfg.effLR * cfg.ηl) • st.ga) ∧
       (‖st.x - st.z cfg‖ ^ 2 =
-        ((1 - cfg.α) / cfg.α) ^ 2 * (cfg.effLR * cfg.η_l) ^ 2 * ‖st.g_a‖ ^ 2) ∧
-      (∀ j : Fin d, cfg.ε_v ^ 2 ≤ st.v j ∧ st.v j ≤ G_g ^ 2) ∧
-      (‖st.g_a‖ ^ 2 ≤ (d : ℝ) * G_g ^ 2 * G_ϑ ^ 2) ∧
-      (‖st.x - x₀‖ ≤ (t : ℝ) * (|cfg.effLR * cfg.η_l| * (√(d : ℝ) * G_g * G_ϑ))) := by
+        ((1 - cfg.α) / cfg.α) ^ 2 * (cfg.effLR * cfg.ηl) ^ 2 * ‖st.ga‖ ^ 2) ∧
+      (∀ j : Fin d, cfg.εv ^ 2 ≤ st.v j ∧ st.v j ≤ G_g ^ 2) ∧
+      (‖st.ga‖ ^ 2 ≤ (d : ℝ) * G_g ^ 2 * G_ϑ ^ 2) ∧
+      (‖st.x - x₀‖ ≤ (t : ℝ) * (|cfg.effLR * cfg.ηl| * (√(d : ℝ) * G_g * G_ϑ))) := by
   have hG_nn : 0 ≤ G_g := h2.G_g_nonneg
   have hGϑ_nn : 0 ≤ G_ϑ := le_trans (by positivity) hGϑ
   induction t with
@@ -230,27 +230,27 @@ private lemma prefixRollout_invariants {d m S : ℕ} {Ω : Type*} (cfg : FedLADA
     have hst_eq : prefixRollout cfg gradF_loc g_est x₀ (n + 1) hist = st := rfl
     rw [hst_eq]
     have hne : sample.1.Nonempty := (hgood (Fin.last n)).1
-    have hprev : st.x - st.xPrev = -(cfg.effLR * cfg.η_l) • st.g_a :=
+    have hprev : st.x - st.xPrev = -(cfg.effLR * cfg.ηl) • st.ga :=
       fedLADARoundStep_x_sub_xPrev cfg hηg hηl hK.ne' sample.1 prev _
     have hxz := z_sub_x_sq_of_x_sub_xPrev cfg hα0.ne' st hprev
-    have hv : ∀ j : Fin d, cfg.ε_v ^ 2 ≤ st.v j ∧ st.v j ≤ G_g ^ 2 := by
+    have hv : ∀ j : Fin d, cfg.εv ^ 2 ≤ st.v j ∧ st.v j ≤ G_g ^ 2 := by
       intro j
       dsimp only [st]
       rw [fedLADARoundStep_v, serverAverage_def, PiLp.smul_apply, smul_eq_mul, sum_apply]
       have hcard_pos : (0 : ℝ) < sample.1.card := Nat.cast_pos.mpr hne.card_pos
       refine ⟨?_, ?_⟩
       · calc
-          cfg.ε_v ^ 2 = 1 / (sample.1.card : ℝ) * ∑ _i ∈ sample.1, cfg.ε_v ^ 2 := by
+          cfg.εv ^ 2 = 1 / (sample.1.card : ℝ) * ∑ _i ∈ sample.1, cfg.εv ^ 2 := by
             simp [inv_mul_cancel_left₀ hcard_pos.ne']
           _ ≤ 1 / (sample.1.card : ℝ) * ∑ i ∈ sample.1,
-                (fedLADALocalRollout cfg prev.x prev.v prev.g_a
+                (fedLADALocalRollout cfg prev.x prev.v prev.ga
                   (roundLocalGrad cfg prev gradF_loc g_est sample.2 i) cfg.K).vHat j :=
               mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun i _ ↦
                 fedLADALocalRollout_vHat_ge_of_init cfg _ _ _ _ _ (ih_v j).1 cfg.K)
                 (by positivity)
       · calc
           1 / (sample.1.card : ℝ) * ∑ i ∈ sample.1,
-              (fedLADALocalRollout cfg prev.x prev.v prev.g_a
+              (fedLADALocalRollout cfg prev.x prev.v prev.ga
                 (roundLocalGrad cfg prev gradF_loc g_est sample.2 i) cfg.K).vHat j
             ≤ 1 / (sample.1.card : ℝ) * ∑ _i ∈ sample.1, G_g ^ 2 := by
               refine mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun i _ ↦ ?_) (by positivity)
@@ -260,31 +260,31 @@ private lemma prefixRollout_invariants {d m S : ℕ} {Ω : Type*} (cfg : FedLADA
           _ = G_g ^ 2 := by simp [inv_mul_cancel_left₀ hcard_pos.ne']
     have hdir := norm_roundAdaptiveDirection_sq_uniform cfg hK hβ₁0 hβ₁1 hβ₂0 hβ₂1
       hε hεG hGϑ hne prev (fun j ↦ (ih_v j).1) (fun j ↦ (ih_v j).2) gradF_loc g_est h2 sample.2
-    have hga : ‖st.g_a‖ ^ 2 ≤ (d : ℝ) * G_g ^ 2 * G_ϑ ^ 2 := by
+    have hga : ‖st.ga‖ ^ 2 ≤ (d : ℝ) * G_g ^ 2 * G_ϑ ^ 2 := by
       have hconv := norm_fedLADARoundStep_g_a_sq_le cfg hηg hηl hK.ne' hα0.le hα1 hne prev
         (roundLocalGrad cfg prev gradF_loc g_est sample.2)
       have h1 : cfg.α * ‖roundAdaptiveDirection cfg sample.1 prev
             (roundLocalGrad cfg prev gradF_loc g_est sample.2)‖ ^ 2 ≤
           cfg.α * ((d : ℝ) * G_g ^ 2 * G_ϑ ^ 2) :=
         mul_le_mul_of_nonneg_left hdir hα0.le
-      have h2' : (1 - cfg.α) * ‖prev.g_a‖ ^ 2 ≤ (1 - cfg.α) * ((d : ℝ) * G_g ^ 2 * G_ϑ ^ 2) :=
+      have h2' : (1 - cfg.α) * ‖prev.ga‖ ^ 2 ≤ (1 - cfg.α) * ((d : ℝ) * G_g ^ 2 * G_ϑ ^ 2) :=
         mul_le_mul_of_nonneg_left ih_ga (sub_nonneg.mpr hα1)
       calc
-        ‖st.g_a‖ ^ 2 ≤ cfg.α * _ + (1 - cfg.α) * ‖prev.g_a‖ ^ 2 := hconv
+        ‖st.ga‖ ^ 2 ≤ cfg.α * _ + (1 - cfg.α) * ‖prev.ga‖ ^ 2 := hconv
         _ ≤ cfg.α * ((d : ℝ) * G_g ^ 2 * G_ϑ ^ 2) +
               (1 - cfg.α) * ((d : ℝ) * G_g ^ 2 * G_ϑ ^ 2) := add_le_add h1 h2'
         _ = (d : ℝ) * G_g ^ 2 * G_ϑ ^ 2 := by ring
     have hx_bd : ‖st.x - x₀‖ ≤
-        ((n + 1 : ℕ) : ℝ) * (|cfg.effLR * cfg.η_l| * (√(d : ℝ) * G_g * G_ϑ)) := by
-      have hga_norm : ‖st.g_a‖ ≤ √(d : ℝ) * G_g * G_ϑ := by
-        have hsq : ‖st.g_a‖ ^ 2 ≤ (√(d : ℝ) * G_g * G_ϑ) ^ 2 := by
+        ((n + 1 : ℕ) : ℝ) * (|cfg.effLR * cfg.ηl| * (√(d : ℝ) * G_g * G_ϑ)) := by
+      have hga_norm : ‖st.ga‖ ≤ √(d : ℝ) * G_g * G_ϑ := by
+        have hsq : ‖st.ga‖ ^ 2 ≤ (√(d : ℝ) * G_g * G_ϑ) ^ 2 := by
           refine hga.trans_eq ?_
           rw [mul_pow, mul_pow, Real.sq_sqrt (Nat.cast_nonneg d)]
         calc
-          ‖st.g_a‖ = √(‖st.g_a‖ ^ 2) := (Real.sqrt_sq (norm_nonneg _)).symm
+          ‖st.ga‖ = √(‖st.ga‖ ^ 2) := (Real.sqrt_sq (norm_nonneg _)).symm
           _ ≤ √((√(d : ℝ) * G_g * G_ϑ) ^ 2) := Real.sqrt_le_sqrt hsq
           _ = √(d : ℝ) * G_g * G_ϑ := Real.sqrt_sq (by positivity)
-      have hstep_norm : ‖st.x - prev.x‖ ≤ |cfg.effLR * cfg.η_l| * (√(d : ℝ) * G_g * G_ϑ) := by
+      have hstep_norm : ‖st.x - prev.x‖ ≤ |cfg.effLR * cfg.ηl| * (√(d : ℝ) * G_g * G_ϑ) := by
         have hxP : st.xPrev = prev.x := fedLADARoundStep_xPrev _ _ _ _
         rw [← hxP, hprev, norm_smul, Real.norm_eq_abs, abs_neg]
         exact mul_le_mul_of_nonneg_left hga_norm (abs_nonneg _)
@@ -298,9 +298,9 @@ private lemma integrable_roundStep_obj {d m S : ℕ} {Ω : Type*} [MeasurableSpa
     (μ : Measure Ω) [IsProbabilityMeasure μ] (cfg : FedLADAParams)
     (hm : 0 < m) (hSm : S ≤ m) (hβ₁0 : 0 ≤ cfg.β₁) (hβ₁1 : cfg.β₁ ≤ 1)
     (hβ₂0 : 0 ≤ cfg.β₂) (hβ₂1 : cfg.β₂ ≤ 1) (hα0 : 0 < cfg.α)
-    {G_g G_ϑ L : ℝ} (hε : 0 < cfg.ε_v) (hεG : cfg.ε_v ≤ G_g) (hGϑ : 1 / cfg.ε_v ≤ G_ϑ)
+    {G_g G_ϑ L : ℝ} (hε : 0 < cfg.εv) (hεG : cfg.εv ≤ G_g) (hGϑ : 1 / cfg.εv ≤ G_ϑ)
     (st : FedLADAGlobalState d)
-    (hv_low : ∀ j : Fin d, cfg.ε_v ^ 2 ≤ st.v j)
+    (hv_low : ∀ j : Fin d, cfg.εv ^ 2 ≤ st.v j)
     (hv_high : ∀ j : Fin d, st.v j ≤ G_g ^ 2)
     (F_loc : Fin m → EuclideanSpace ℝ (Fin d) → ℝ)
     (gradF_loc : Fin m → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
@@ -331,18 +331,18 @@ private lemma integrable_roundStep_obj {d m S : ℕ} {Ω : Type*} [MeasurableSpa
       (hstep_meas.2.2.2.const_smul ((1 - cfg.α) / cfg.α))
   have hloc_x_step : ∀ (ξ : RoundNoise m cfg.K Ω) (i : Fin m),
       ‖st.x - (roundLocalRollout cfg st gradF_loc g_est ξ i cfg.K).x‖ ≤
-        (cfg.K : ℝ) * |cfg.η_l| *
-          (|cfg.α| * (√(d : ℝ) * G_g * G_ϑ) + |1 - cfg.α| * ‖st.g_a‖) := fun ξ i ↦ by
+        (cfg.K : ℝ) * |cfg.ηl| *
+          (|cfg.α| * (√(d : ℝ) * G_g * G_ϑ) + |1 - cfg.α| * ‖st.ga‖) := fun ξ i ↦ by
     rw [norm_sub_rev]
     exact norm_roundLocalRollout_sub_x_le cfg hβ₁0 hβ₁1 st gradF_loc g_est hε hεG hGϑ
       hv_low hv_high hβ₂0 hβ₂1 h2 ξ i cfg.K
-  let B_z : ℝ := |1 / cfg.α| * (|cfg.η_g| * ((cfg.K : ℝ) * |cfg.η_l| *
-    (|cfg.α| * (√(d : ℝ) * G_g * G_ϑ) + |1 - cfg.α| * ‖st.g_a‖))) + ‖st.x - st.z cfg‖
+  let B_z : ℝ := |1 / cfg.α| * (|cfg.ηg| * ((cfg.K : ℝ) * |cfg.ηl| *
+    (|cfg.α| * (√(d : ℝ) * G_g * G_ϑ) + |1 - cfg.α| * ‖st.ga‖))) + ‖st.x - st.z cfg‖
   have hz_bound : ∀ p : RoundSample m cfg.K Ω, ‖(step p).z cfg - st.z cfg‖ ≤ B_z := by
     intro p
-    have hx_bd : ‖(step p).x - st.x‖ ≤ |cfg.η_g| * ((cfg.K : ℝ) * |cfg.η_l| *
-        (|cfg.α| * (√(d : ℝ) * G_g * G_ϑ) + |1 - cfg.α| * ‖st.g_a‖)) := by
-      have hdiff_x : (step p).x - st.x = (-cfg.η_g) • serverAverage p.1 fun i ↦
+    have hx_bd : ‖(step p).x - st.x‖ ≤ |cfg.ηg| * ((cfg.K : ℝ) * |cfg.ηl| *
+        (|cfg.α| * (√(d : ℝ) * G_g * G_ϑ) + |1 - cfg.α| * ‖st.ga‖)) := by
+      have hdiff_x : (step p).x - st.x = (-cfg.ηg) • serverAverage p.1 fun i ↦
           st.x - (roundLocalRollout cfg st gradF_loc g_est p.2 i cfg.K).x := by
         dsimp only [step]
         rw [fedLADARoundStep_x]
@@ -361,8 +361,8 @@ private lemma integrable_roundStep_obj {d m S : ℕ} {Ω : Type*} [MeasurableSpa
                 ‖st.x - (roundLocalRollout cfg st gradF_loc g_est p.2 i cfg.K).x‖ :=
               mul_le_mul_of_nonneg_left (norm_sum_le _ _) (by positivity)
           _ ≤ 1 / (p.1.card : ℝ) * ∑ _i ∈ p.1,
-                ((cfg.K : ℝ) * |cfg.η_l| *
-                  (|cfg.α| * (√(d : ℝ) * G_g * G_ϑ) + |1 - cfg.α| * ‖st.g_a‖)) :=
+                ((cfg.K : ℝ) * |cfg.ηl| *
+                  (|cfg.α| * (√(d : ℝ) * G_g * G_ϑ) + |1 - cfg.α| * ‖st.ga‖)) :=
               mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun i _ ↦ hloc_x_step p.2 i)
                 (by positivity)
           _ = _ := by simp [inv_mul_cancel_left₀ hS_pos'.ne']
@@ -427,7 +427,7 @@ private lemma integrable_roundStep_v_sum {d m S : ℕ} {Ω : Type*} [MeasurableS
     (μ : Measure Ω) [IsProbabilityMeasure μ] (cfg : FedLADAParams)
     (hSm : S ≤ m) (hβ₂0 : 0 ≤ cfg.β₂) (hβ₂1 : cfg.β₂ ≤ 1) {G_g : ℝ}
     (st : FedLADAGlobalState d)
-    (hv_low : ∀ j : Fin d, cfg.ε_v ^ 2 ≤ st.v j)
+    (hv_low : ∀ j : Fin d, cfg.εv ^ 2 ≤ st.v j)
     (hv_high : ∀ j : Fin d, st.v j ≤ G_g ^ 2)
     (gradF_loc : Fin m → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (g_est : Fin m → EuclideanSpace ℝ (Fin d) → Ω → EuclideanSpace ℝ (Fin d))
@@ -451,25 +451,25 @@ private lemma integrable_roundStep_v_sum {d m S : ℕ} {Ω : Type*} [MeasurableS
     (Filter.Eventually.of_forall fun p ↦ ?_)
   have hv_bd : ∀ j : Fin d, |(step p).v j| ≤ G_g ^ 2 := fun j ↦ by
     have hv_eq : (step p).v = serverAverage p.1 fun i ↦
-        (fedLADALocalRollout cfg st.x st.v st.g_a
+        (fedLADALocalRollout cfg st.x st.v st.ga
           (roundLocalGrad cfg st gradF_loc g_est p.2 i) cfg.K).vHat := by
       dsimp only [step]; rw [fedLADARoundStep_v]
     by_cases hS_ne : p.1.Nonempty
     · have hv0 : 0 ≤ (step p).v j := by
         rw [hv_eq, serverAverage_def, PiLp.smul_apply, smul_eq_mul, sum_apply]
         exact mul_nonneg (by positivity) (Finset.sum_nonneg fun i _ ↦
-          (sq_nonneg cfg.ε_v).trans (fedLADALocalRollout_vHat_ge_of_init cfg _ _ _ _
-            (cfg.ε_v ^ 2) (hv_low j) cfg.K))
+          (sq_nonneg cfg.εv).trans (fedLADALocalRollout_vHat_ge_of_init cfg _ _ _ _
+            (cfg.εv ^ 2) (hv_low j) cfg.K))
       have hvu : (step p).v j ≤ G_g ^ 2 := by
         rw [hv_eq, serverAverage_def, PiLp.smul_apply, smul_eq_mul, sum_apply]
         have hS_pos' : (0 : ℝ) < p.1.card := Nat.cast_pos.mpr hS_ne.card_pos
         calc
           1 / (p.1.card : ℝ) * ∑ i ∈ p.1,
-              (fedLADALocalRollout cfg st.x st.v st.g_a
+              (fedLADALocalRollout cfg st.x st.v st.ga
                 (roundLocalGrad cfg st gradF_loc g_est p.2 i) cfg.K).vHat j
             ≤ 1 / (p.1.card : ℝ) * ∑ _i ∈ p.1, G_g ^ 2 := by
               refine mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun i _ ↦ ?_) (by positivity)
-              exact (fedLADALocalRollout_vHat_le_of_init cfg hβ₂0 hβ₂1 st.x st.v st.g_a _
+              exact (fedLADALocalRollout_vHat_le_of_init cfg hβ₂0 hβ₂1 st.x st.v st.ga _
                 (hv_high j) cfg.K fun s _ ↦ (sq_apply_le_linfNorm_sq _ j).trans
                   (pow_le_pow_left₀ (linfNorm_nonneg _)
                     (linfNorm_roundClientOracle_le cfg h2 p.2 i s _) 2)).2
@@ -488,12 +488,12 @@ private lemma integrable_roundStep_v_sum {d m S : ℕ} {Ω : Type*} [MeasurableS
 private lemma roundWindowBga_eq_linear (cfg : FedLADAParams)
     (L G_ϑ μ_y ga_norm σ_l σ_g σ_u : ℝ) :
     let a := 1 / (2 * (cfg.K : ℝ) - 1)
-    let η_eff := cfg.effLR * cfg.η_l
+    let η_eff := cfg.effLR * cfg.ηl
     let w_ga :=
-      cfg.η_l ^ 2 * ((1 + μ_y) * G_ϑ * L ^ 2 * constC2_repaired cfg.α a cfg.K) +
+      cfg.ηl ^ 2 * ((1 + μ_y) * G_ϑ * L ^ 2 * constC2Repaired cfg.α a cfg.K) +
         η_eff ^ 2 * ((1 + 1 / μ_y) * ((1 - cfg.α) / cfg.α) ^ 2 * G_ϑ * L ^ 2)
     let w_0 :=
-      cfg.η_l ^ 2 *
+      cfg.ηl ^ 2 *
         ((1 + μ_y) * G_ϑ * L ^ 2 *
           (constC3 cfg.α cfg.β₁ a cfg.K G_ϑ * constSigmaSq σ_l σ_g σ_u))
     roundWindowBga cfg L G_ϑ μ_y ga_norm σ_l σ_g σ_u = w_ga * ga_norm ^ 2 + w_0 := by
@@ -506,9 +506,9 @@ private lemma integrable_roundAdaptiveDirection_sq {d m S : ℕ} {Ω : Type*} [M
     (hS : 0 < S) (hSm : S ≤ m) (hK : 0 < cfg.K)
     (hβ₁0 : 0 ≤ cfg.β₁) (hβ₁1 : cfg.β₁ ≤ 1)
     (hβ₂0 : 0 ≤ cfg.β₂) (hβ₂1 : cfg.β₂ ≤ 1)
-    {G_g G_ϑ : ℝ} (hε : 0 < cfg.ε_v) (hεG : cfg.ε_v ≤ G_g) (hGϑ : 1 / cfg.ε_v ≤ G_ϑ)
+    {G_g G_ϑ : ℝ} (hε : 0 < cfg.εv) (hεG : cfg.εv ≤ G_g) (hGϑ : 1 / cfg.εv ≤ G_ϑ)
     (st : FedLADAGlobalState d)
-    (hv_low : ∀ j : Fin d, cfg.ε_v ^ 2 ≤ st.v j)
+    (hv_low : ∀ j : Fin d, cfg.εv ^ 2 ≤ st.v j)
     (hv_high : ∀ j : Fin d, st.v j ≤ G_g ^ 2)
     (gradF_loc : Fin m → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (g_est : Fin m → EuclideanSpace ℝ (Fin d) → Ω → EuclideanSpace ℝ (Fin d))
@@ -559,15 +559,15 @@ private lemma integrable_roundAdaptiveDirection_sq {d m S : ℕ} {Ω : Type*} [M
 private lemma integrable_roundStep_ga_sq {d m S : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) [IsProbabilityMeasure μ] (cfg : FedLADAParams)
     (hS : 0 < S) (hSm : S ≤ m) (hK : 0 < cfg.K)
-    (hηg : cfg.η_g ≠ 0) (hηl : cfg.η_l ≠ 0)
+    (hηg : cfg.ηg ≠ 0) (hηl : cfg.ηl ≠ 0)
     (hβ₁0 : 0 ≤ cfg.β₁) (hβ₁1 : cfg.β₁ ≤ 1)
     (hβ₂0 : 0 ≤ cfg.β₂) (hβ₂1 : cfg.β₂ ≤ 1)
     (hα0 : 0 < cfg.α) (hα1 : cfg.α ≤ 1)
-    {G_g G_ϑ : ℝ} (hε : 0 < cfg.ε_v) (hεG : cfg.ε_v ≤ G_g) (hGϑ : 1 / cfg.ε_v ≤ G_ϑ)
+    {G_g G_ϑ : ℝ} (hε : 0 < cfg.εv) (hεG : cfg.εv ≤ G_g) (hGϑ : 1 / cfg.εv ≤ G_ϑ)
     (st : FedLADAGlobalState d)
-    (hv_low : ∀ j : Fin d, cfg.ε_v ^ 2 ≤ st.v j)
+    (hv_low : ∀ j : Fin d, cfg.εv ^ 2 ≤ st.v j)
     (hv_high : ∀ j : Fin d, st.v j ≤ G_g ^ 2)
-    (hga_st : ‖st.g_a‖ ^ 2 ≤ (d : ℝ) * G_g ^ 2 * G_ϑ ^ 2)
+    (hga_st : ‖st.ga‖ ^ 2 ≤ (d : ℝ) * G_g ^ 2 * G_ϑ ^ 2)
     (gradF_loc : Fin m → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (g_est : Fin m → EuclideanSpace ℝ (Fin d) → Ω → EuclideanSpace ℝ (Fin d))
     (hGrad_meas : ∀ i, Measurable (gradF_loc i))
@@ -575,13 +575,13 @@ private lemma integrable_roundStep_ga_sq {d m S : ℕ} {Ω : Type*} [MeasurableS
     (h2 : AssumptionBoundedStochGrad2 gradF_loc g_est G_g) :
     Integrable (fun p : RoundSample m cfg.K Ω ↦
         ‖(fedLADARoundStep cfg p.1 st
-          (roundLocalGrad cfg st gradF_loc g_est p.2)).g_a‖ ^ 2)
+          (roundLocalGrad cfg st gradF_loc g_est p.2)).ga‖ ^ 2)
       (roundMeasure m S cfg.K μ) := by
   have hrm_prob := isProbabilityMeasure_roundMeasure (m := m) (S := S) (K := cfg.K) hSm μ
   have hG_nn : 0 ≤ G_g := h2.G_g_nonneg
   have hGϑ_nn : 0 ≤ G_ϑ := le_trans (by positivity) hGϑ
   have hga_step_meas : Measurable (fun p : RoundSample m cfg.K Ω ↦
-      (fedLADARoundStep cfg p.1 st (roundLocalGrad cfg st gradF_loc g_est p.2)).g_a) :=
+      (fedLADARoundStep cfg p.1 st (roundLocalGrad cfg st gradF_loc g_est p.2)).ga) :=
     (measurable_roundStep cfg gradF_loc g_est hGrad_meas hGest_meas
       (fun p : RoundSample m cfg.K Ω ↦ p.1) measurable_fst (fun _ ↦ st)
       measurable_const measurable_const measurable_const (fun p : RoundSample m cfg.K Ω ↦ p.2)
@@ -598,12 +598,12 @@ private lemma integrable_roundStep_ga_sq {d m S : ℕ} {Ω : Type*} [MeasurableS
         (roundLocalGrad cfg st gradF_loc g_est p.2)‖ ^ 2 ≤
       cfg.α * ((d : ℝ) * G_g ^ 2 * G_ϑ ^ 2) :=
     mul_le_mul_of_nonneg_left hd hα0.le
-  have h2'' : (1 - cfg.α) * ‖st.g_a‖ ^ 2 ≤ (1 - cfg.α) * ((d : ℝ) * G_g ^ 2 * G_ϑ ^ 2) :=
+  have h2'' : (1 - cfg.α) * ‖st.ga‖ ^ 2 ≤ (1 - cfg.α) * ((d : ℝ) * G_g ^ 2 * G_ϑ ^ 2) :=
     mul_le_mul_of_nonneg_left hga_st (sub_nonneg.mpr hα1)
   calc
-    ‖(fedLADARoundStep cfg p.1 st (roundLocalGrad cfg st gradF_loc g_est p.2)).g_a‖ ^ 2
+    ‖(fedLADARoundStep cfg p.1 st (roundLocalGrad cfg st gradF_loc g_est p.2)).ga‖ ^ 2
       ≤ cfg.α * ‖roundAdaptiveDirection cfg p.1 st
-          (roundLocalGrad cfg st gradF_loc g_est p.2)‖ ^ 2 + (1 - cfg.α) * ‖st.g_a‖ ^ 2 := hconv
+          (roundLocalGrad cfg st gradF_loc g_est p.2)‖ ^ 2 + (1 - cfg.α) * ‖st.ga‖ ^ 2 := hconv
     _ ≤ cfg.α * ((d : ℝ) * G_g ^ 2 * G_ϑ ^ 2) +
           (1 - cfg.α) * ((d : ℝ) * G_g ^ 2 * G_ϑ ^ 2) := add_le_add h1' h2''
     _ = (d : ℝ) * G_g ^ 2 * G_ϑ ^ 2 := by ring
@@ -679,9 +679,9 @@ theorem integral_roundMeasure_roundAdaptiveDirection_sq_le {d m S : ℕ} {Ω : T
     (hS : 0 < S) (hSm : S ≤ m) (hK : 0 < cfg.K)
     (hβ₁0 : 0 ≤ cfg.β₁) (hβ₁1 : cfg.β₁ ≤ 1)
     (hβ₂0 : 0 ≤ cfg.β₂) (hβ₂1 : cfg.β₂ ≤ 1)
-    {G_g G_ϑ σ_l σ_g σ_u : ℝ} (hε : 0 < cfg.ε_v) (hεG : cfg.ε_v ≤ G_g) (hGϑ : 1 / cfg.ε_v ≤ G_ϑ)
+    {G_g G_ϑ σ_l σ_g σ_u : ℝ} (hε : 0 < cfg.εv) (hεG : cfg.εv ≤ G_g) (hGϑ : 1 / cfg.εv ≤ G_ϑ)
     (st : FedLADAGlobalState d)
-    (hv_low : ∀ j : Fin d, cfg.ε_v ^ 2 ≤ st.v j)
+    (hv_low : ∀ j : Fin d, cfg.εv ^ 2 ≤ st.v j)
     (hv_high : ∀ j : Fin d, st.v j ≤ G_g ^ 2)
     (gradF_loc : Fin m → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (g_est : Fin m → EuclideanSpace ℝ (Fin d) → Ω → EuclideanSpace ℝ (Fin d))
@@ -693,7 +693,7 @@ theorem integral_roundMeasure_roundAdaptiveDirection_sq_le {d m S : ℕ} {Ω : T
     ∫ p : RoundSample m cfg.K Ω,
         ‖roundAdaptiveDirection cfg p.1 st (roundLocalGrad cfg st gradF_loc g_est p.2)‖ ^ 2
         ∂roundMeasure m S cfg.K μ ≤
-      constGc_repaired d S cfg.K G_g cfg.ε_v G_ϑ σ_l σ_g σ_u := by
+      constGcRepaired d S cfg.K G_g cfg.εv G_ϑ σ_l σ_g σ_u := by
   have hUS_prob := isProbabilityMeasure_uniformSubsetMeasure (m := m) (S := S) hSm
   have hν_prob := isProbabilityMeasure_roundNoiseMeasure m cfg.K μ
   have hrm_prob := isProbabilityMeasure_roundMeasure (m := m) (S := S) (K := cfg.K) hSm μ
@@ -705,7 +705,7 @@ theorem integral_roundMeasure_roundAdaptiveDirection_sq_le {d m S : ℕ} {Ω : T
   have hae : ∀ᵐ S_t ∂uniformSubsetMeasure m S,
       ∫ ξ, ‖roundAdaptiveDirection cfg S_t st (roundLocalGrad cfg st gradF_loc g_est ξ)‖ ^ 2
           ∂roundNoiseMeasure m cfg.K μ ≤
-        constGc_repaired d S cfg.K G_g cfg.ε_v G_ϑ σ_l σ_g σ_u := by
+        constGcRepaired d S cfg.K G_g cfg.εv G_ϑ σ_l σ_g σ_u := by
     filter_upwards [ae_card_uniformSubsetMeasure m S] with S_t hcard
     have hne : S_t.Nonempty := Finset.card_pos.mp (hcard ▸ hS)
     exact integral_roundNoiseMeasure_roundAdaptiveDirection_sq_le μ cfg hK hβ₁0 hβ₁1 hβ₂0 hβ₂1
@@ -716,11 +716,11 @@ theorem integral_roundMeasure_roundAdaptiveDirection_sq_le {d m S : ℕ} {Ω : T
 private lemma integrable_prefixRollout_ga_sq {d m S : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) [IsProbabilityMeasure μ] (cfg : FedLADAParams)
     (hS : 0 < S) (hSm : S ≤ m) (hK : 0 < cfg.K)
-    (hηg : cfg.η_g ≠ 0) (hηl : cfg.η_l ≠ 0)
+    (hηg : cfg.ηg ≠ 0) (hηl : cfg.ηl ≠ 0)
     (hβ₁0 : 0 ≤ cfg.β₁) (hβ₁1 : cfg.β₁ ≤ 1)
     (hβ₂0 : 0 ≤ cfg.β₂) (hβ₂1 : cfg.β₂ ≤ 1)
     (hα0 : 0 < cfg.α) (hα1 : cfg.α ≤ 1)
-    {G_g G_ϑ : ℝ} (hε : 0 < cfg.ε_v) (hεG : cfg.ε_v ≤ G_g) (hGϑ : 1 / cfg.ε_v ≤ G_ϑ)
+    {G_g G_ϑ : ℝ} (hε : 0 < cfg.εv) (hεG : cfg.εv ≤ G_g) (hGϑ : 1 / cfg.εv ≤ G_ϑ)
     (gradF_loc : Fin m → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (g_est : Fin m → EuclideanSpace ℝ (Fin d) → Ω → EuclideanSpace ℝ (Fin d))
     (hGrad_meas : ∀ i, Measurable (gradF_loc i))
@@ -728,7 +728,7 @@ private lemma integrable_prefixRollout_ga_sq {d m S : ℕ} {Ω : Type*} [Measura
     (h2 : AssumptionBoundedStochGrad2 gradF_loc g_est G_g)
     (x₀ : EuclideanSpace ℝ (Fin d)) (t : ℕ) :
     Integrable (fun hist : Fin t → RoundSample m cfg.K Ω ↦
-        ‖(prefixRollout cfg gradF_loc g_est x₀ t hist).g_a‖ ^ 2)
+        ‖(prefixRollout cfg gradF_loc g_est x₀ t hist).ga‖ ^ 2)
       (Measure.pi fun _ : Fin t ↦ roundMeasure m S cfg.K μ) := by
   have _ : ∀ _ : Fin t, IsProbabilityMeasure (roundMeasure m S cfg.K μ) :=
     fun _ ↦ isProbabilityMeasure_roundMeasure hSm μ
@@ -743,11 +743,11 @@ private lemma integrable_prefixRollout_ga_sq {d m S : ℕ} {Ω : Type*} [Measura
 private lemma integrable_prefixRollout_obj {d m S : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) [IsProbabilityMeasure μ] (cfg : FedLADAParams)
     (hm : 0 < m) (hS : 0 < S) (hSm : S ≤ m) (hK : 0 < cfg.K)
-    (hηg : cfg.η_g ≠ 0) (hηl : cfg.η_l ≠ 0)
+    (hηg : cfg.ηg ≠ 0) (hηl : cfg.ηl ≠ 0)
     (hβ₁0 : 0 ≤ cfg.β₁) (hβ₁1 : cfg.β₁ ≤ 1)
     (hβ₂0 : 0 ≤ cfg.β₂) (hβ₂1 : cfg.β₂ ≤ 1)
     (hα0 : 0 < cfg.α) (hα1 : cfg.α ≤ 1)
-    {G_g G_ϑ L : ℝ} (hε : 0 < cfg.ε_v) (hεG : cfg.ε_v ≤ G_g) (hGϑ : 1 / cfg.ε_v ≤ G_ϑ)
+    {G_g G_ϑ L : ℝ} (hε : 0 < cfg.εv) (hεG : cfg.εv ≤ G_g) (hGϑ : 1 / cfg.εv ≤ G_ϑ)
     (F_loc : Fin m → EuclideanSpace ℝ (Fin d) → ℝ)
     (gradF_loc : Fin m → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (g_est : Fin m → EuclideanSpace ℝ (Fin d) → Ω → EuclideanSpace ℝ (Fin d))
@@ -766,28 +766,28 @@ private lemma integrable_prefixRollout_obj {d m S : ℕ} {Ω : Type*} [Measurabl
   have hMeas_F := measurable_of_assumptionSmoothness hSmooth
   have hz_meas := measurable_prefixRollout_z cfg gradF_loc g_est hMeas_F.1 hGest_meas x₀ t
   let B_z : ℝ := ((t : ℝ) + |(1 - cfg.α) / cfg.α|) *
-    (|cfg.effLR * cfg.η_l| * (√(d : ℝ) * G_g * G_ϑ))
+    (|cfg.effLR * cfg.ηl| * (√(d : ℝ) * G_g * G_ϑ))
   refine Integrable.of_bound (hMeas_F.2.1.comp hz_meas).aestronglyMeasurable
     (|globalObj F_loc x₀| + √(d : ℝ) * G_g * B_z + (L / 2) * B_z ^ 2) ?_
   filter_upwards [ae_prefixGood hS μ] with hist hgood
   obtain ⟨_, hxz, _, hga, hx_bd⟩ := prefixRollout_invariants cfg hK hηg hηl hβ₁0 hβ₁1
     hβ₂0 hβ₂1 hα0 hα1 hε hεG hGϑ gradF_loc g_est h2 x₀ t hist hgood
   set st := prefixRollout cfg gradF_loc g_est x₀ t hist
-  have hga_norm : ‖st.g_a‖ ≤ √(d : ℝ) * G_g * G_ϑ := by
-    have hsq : ‖st.g_a‖ ^ 2 ≤ (√(d : ℝ) * G_g * G_ϑ) ^ 2 := by
+  have hga_norm : ‖st.ga‖ ≤ √(d : ℝ) * G_g * G_ϑ := by
+    have hsq : ‖st.ga‖ ^ 2 ≤ (√(d : ℝ) * G_g * G_ϑ) ^ 2 := by
       refine hga.trans_eq ?_
       rw [mul_pow, mul_pow, Real.sq_sqrt (Nat.cast_nonneg d)]
     calc
-      ‖st.g_a‖ = √(‖st.g_a‖ ^ 2) := (Real.sqrt_sq (norm_nonneg _)).symm
+      ‖st.ga‖ = √(‖st.ga‖ ^ 2) := (Real.sqrt_sq (norm_nonneg _)).symm
       _ ≤ √((√(d : ℝ) * G_g * G_ϑ) ^ 2) := Real.sqrt_le_sqrt hsq
       _ = √(d : ℝ) * G_g * G_ϑ := Real.sqrt_sq (by positivity)
   have hzx_bd : ‖st.x - st.z cfg‖ ≤
-      |(1 - cfg.α) / cfg.α| * (|cfg.effLR * cfg.η_l| * (√(d : ℝ) * G_g * G_ϑ)) := by
+      |(1 - cfg.α) / cfg.α| * (|cfg.effLR * cfg.ηl| * (√(d : ℝ) * G_g * G_ϑ)) := by
     have hsq : ‖st.x - st.z cfg‖ ^ 2 ≤
-        (|(1 - cfg.α) / cfg.α| * (|cfg.effLR * cfg.η_l| * (√(d : ℝ) * G_g * G_ϑ))) ^ 2 := by
+        (|(1 - cfg.α) / cfg.α| * (|cfg.effLR * cfg.ηl| * (√(d : ℝ) * G_g * G_ϑ))) ^ 2 := by
       have heq_rhs :
-          (|(1 - cfg.α) / cfg.α| * (|cfg.effLR * cfg.η_l| * (√(d : ℝ) * G_g * G_ϑ))) ^ 2 =
-            ((1 - cfg.α) / cfg.α) ^ 2 * (cfg.effLR * cfg.η_l) ^ 2 *
+          (|(1 - cfg.α) / cfg.α| * (|cfg.effLR * cfg.ηl| * (√(d : ℝ) * G_g * G_ϑ))) ^ 2 =
+            ((1 - cfg.α) / cfg.α) ^ 2 * (cfg.effLR * cfg.ηl) ^ 2 *
               ((d : ℝ) * G_g ^ 2 * G_ϑ ^ 2) := by
         rw [mul_pow, sq_abs, mul_pow, sq_abs, mul_pow, mul_pow, mul_pow,
           Real.sq_sqrt (Nat.cast_nonneg d)]
@@ -796,7 +796,7 @@ private lemma integrable_prefixRollout_obj {d m S : ℕ} {Ω : Type*} [Measurabl
       exact mul_le_mul_of_nonneg_left hga (by positivity)
     calc
       ‖st.x - st.z cfg‖ = √(‖st.x - st.z cfg‖ ^ 2) := (Real.sqrt_sq (norm_nonneg _)).symm
-      _ ≤ √((|(1 - cfg.α) / cfg.α| * (|cfg.effLR * cfg.η_l| * (√(d : ℝ) * G_g * G_ϑ))) ^ 2) :=
+      _ ≤ √((|(1 - cfg.α) / cfg.α| * (|cfg.effLR * cfg.ηl| * (√(d : ℝ) * G_g * G_ϑ))) ^ 2) :=
           Real.sqrt_le_sqrt hsq
       _ = _ := Real.sqrt_sq (by positivity)
   have hz_bd : ‖st.z cfg - x₀‖ ≤ B_z := by
@@ -843,11 +843,11 @@ private lemma integrable_prefixRollout_obj {d m S : ℕ} {Ω : Type*} [Measurabl
 private lemma integrable_prefixRollout_v_sum {d m S : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) [IsProbabilityMeasure μ] (cfg : FedLADAParams)
     (hS : 0 < S) (hSm : S ≤ m) (hK : 0 < cfg.K)
-    (hηg : cfg.η_g ≠ 0) (hηl : cfg.η_l ≠ 0)
+    (hηg : cfg.ηg ≠ 0) (hηl : cfg.ηl ≠ 0)
     (hβ₁0 : 0 ≤ cfg.β₁) (hβ₁1 : cfg.β₁ ≤ 1)
     (hβ₂0 : 0 ≤ cfg.β₂) (hβ₂1 : cfg.β₂ ≤ 1)
     (hα0 : 0 < cfg.α) (hα1 : cfg.α ≤ 1)
-    {G_g G_ϑ : ℝ} (hε : 0 < cfg.ε_v) (hεG : cfg.ε_v ≤ G_g) (hGϑ : 1 / cfg.ε_v ≤ G_ϑ)
+    {G_g G_ϑ : ℝ} (hε : 0 < cfg.εv) (hεG : cfg.εv ≤ G_g) (hGϑ : 1 / cfg.εv ≤ G_ϑ)
     (gradF_loc : Fin m → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (g_est : Fin m → EuclideanSpace ℝ (Fin d) → Ω → EuclideanSpace ℝ (Fin d))
     (hGrad_meas : ∀ i, Measurable (gradF_loc i))
@@ -874,7 +874,7 @@ private lemma integrable_prefixRollout_v_sum {d m S : ℕ} {Ω : Type*} [Measura
       ≤ ∑ j : Fin d, |(prefixRollout cfg gradF_loc g_est x₀ t hist).v j| :=
         Finset.abs_sum_le_sum_abs _ _
     _ ≤ ∑ _j : Fin d, G_g ^ 2 := Finset.sum_le_sum fun j _ ↦ by
-        rw [abs_of_nonneg ((sq_nonneg cfg.ε_v).trans (hv j).1)]
+        rw [abs_of_nonneg ((sq_nonneg cfg.εv).trans (hv j).1)]
         exact (hv j).2
     _ = (d : ℝ) * G_g ^ 2 := by simp
 
@@ -908,11 +908,11 @@ private lemma integrable_prefixRollout_grad_sq {d m S : ℕ} {Ω : Type*} [Measu
 theorem integrable_trajRollout_obj {d m S : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) [IsProbabilityMeasure μ] (cfg : FedLADAParams)
     (hm : 0 < m) (hS : 0 < S) (hSm : S ≤ m) (hK : 0 < cfg.K)
-    (hηg : cfg.η_g ≠ 0) (hηl : cfg.η_l ≠ 0)
+    (hηg : cfg.ηg ≠ 0) (hηl : cfg.ηl ≠ 0)
     (hβ₁0 : 0 ≤ cfg.β₁) (hβ₁1 : cfg.β₁ ≤ 1)
     (hβ₂0 : 0 ≤ cfg.β₂) (hβ₂1 : cfg.β₂ ≤ 1)
     (hα0 : 0 < cfg.α) (hα1 : cfg.α ≤ 1)
-    {G_g G_ϑ L : ℝ} (hε : 0 < cfg.ε_v) (hεG : cfg.ε_v ≤ G_g) (hGϑ : 1 / cfg.ε_v ≤ G_ϑ)
+    {G_g G_ϑ L : ℝ} (hε : 0 < cfg.εv) (hεG : cfg.εv ≤ G_g) (hGϑ : 1 / cfg.εv ≤ G_ϑ)
     (F_loc : Fin m → EuclideanSpace ℝ (Fin d) → ℝ)
     (gradF_loc : Fin m → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (g_est : Fin m → EuclideanSpace ℝ (Fin d) → Ω → EuclideanSpace ℝ (Fin d))
@@ -932,16 +932,16 @@ theorem integrable_trajRollout_obj {d m S : ℕ} {Ω : Type*} [MeasurableSpace �
   simpa only [Function.comp_def, ← trajRollout_eq_prefixRollout, trajMeasure_def] using hcomp
 
 /-- Uniform multi-round bound on `𝔼‖g_a^t‖^2` over `trajMeasure m S cfg.K μ`
-(`src/appendix.tex:525-532`, repaired with `constGc_repaired`). -/
+(`src/appendix.tex:525-532`, repaired with `constGcRepaired`). -/
 theorem traj_g_a_norm_sq_le {d m S : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) [IsProbabilityMeasure μ] (cfg : FedLADAParams)
     (hS : 0 < S) (hSm : S ≤ m) (hK : 0 < cfg.K)
-    (hηg : cfg.η_g ≠ 0) (hηl : cfg.η_l ≠ 0)
+    (hηg : cfg.ηg ≠ 0) (hηl : cfg.ηl ≠ 0)
     (hβ₁0 : 0 ≤ cfg.β₁) (hβ₁1 : cfg.β₁ ≤ 1)
     (hβ₂0 : 0 ≤ cfg.β₂) (hβ₂1 : cfg.β₂ ≤ 1)
     (hα0 : 0 < cfg.α) (hα1 : cfg.α ≤ 1)
     {G_g G_ϑ σ_l σ_g σ_u : ℝ}
-    (hε : 0 < cfg.ε_v) (hεG : cfg.ε_v ≤ G_g) (hGϑ : 1 / cfg.ε_v ≤ G_ϑ)
+    (hε : 0 < cfg.εv) (hεG : cfg.εv ≤ G_g) (hGϑ : 1 / cfg.εv ≤ G_ϑ)
     (gradF_loc : Fin m → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (g_est : Fin m → EuclideanSpace ℝ (Fin d) → Ω → EuclideanSpace ℝ (Fin d))
     (hGrad_meas : ∀ i, Measurable (gradF_loc i))
@@ -951,29 +951,29 @@ theorem traj_g_a_norm_sq_le {d m S : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     (hGlob : ∀ x, ‖globalGrad gradF_loc x‖ ^ 2 ≤ σ_u ^ 2)
     (x₀ : EuclideanSpace ℝ (Fin d)) (t : ℕ) :
     ∫ ω : TrajSample m cfg.K Ω,
-        ‖(trajRollout cfg gradF_loc g_est x₀ ω t).g_a‖ ^ 2 ∂trajMeasure m S cfg.K μ ≤
-      constGc_repaired d S cfg.K G_g cfg.ε_v G_ϑ σ_l σ_g σ_u := by
+        ‖(trajRollout cfg gradF_loc g_est x₀ ω t).ga‖ ^ 2 ∂trajMeasure m S cfg.K μ ≤
+      constGcRepaired d S cfg.K G_g cfg.εv G_ϑ σ_l σ_g σ_u := by
   have _ : IsProbabilityMeasure (roundMeasure m S cfg.K μ) :=
     isProbabilityMeasure_roundMeasure hSm μ
   have _ : IsProbabilityMeasure (trajMeasure m S cfg.K μ) :=
     isProbabilityMeasure_trajMeasure hSm μ
-  let Gc := constGc_repaired d S cfg.K G_g cfg.ε_v G_ϑ σ_l σ_g σ_u
+  let Gc := constGcRepaired d S cfg.K G_g cfg.εv G_ϑ σ_l σ_g σ_u
   have hGc_nn : 0 ≤ Gc := by
     dsimp only [Gc]
     rw [constGc_repaired_def]
     have hG_nn : 0 ≤ G_g := h2.G_g_nonneg
     positivity
   have hinit : ∫ ω : TrajSample m cfg.K Ω,
-      ‖(trajRollout cfg gradF_loc g_est x₀ ω 0).g_a‖ ^ 2 ∂trajMeasure m S cfg.K μ = 0 := by
+      ‖(trajRollout cfg gradF_loc g_est x₀ ω 0).ga‖ ^ 2 ∂trajMeasure m S cfg.K μ = 0 := by
     simp
   refine (ga_norm_sq_recursion_le hα1 hGc_nn
     (fun n ↦ ∫ ω : TrajSample m cfg.K Ω,
-      ‖(trajRollout cfg gradF_loc g_est x₀ ω n).g_a‖ ^ 2 ∂trajMeasure m S cfg.K μ)
+      ‖(trajRollout cfg gradF_loc g_est x₀ ω n).ga‖ ^ 2 ∂trajMeasure m S cfg.K μ)
     hinit (fun n ↦ ?_) t).2
   let Φ : (Fin (n + 1) → RoundSample m cfg.K Ω) → ℝ := fun h ↦
-    ‖(prefixRollout cfg gradF_loc g_est x₀ (n + 1) h).g_a‖ ^ 2
+    ‖(prefixRollout cfg gradF_loc g_est x₀ (n + 1) h).ga‖ ^ 2
   let Ψ : (Fin n → RoundSample m cfg.K Ω) → ℝ := fun hist ↦
-    cfg.α * Gc + (1 - cfg.α) * ‖(prefixRollout cfg gradF_loc g_est x₀ n hist).g_a‖ ^ 2
+    cfg.α * Gc + (1 - cfg.α) * ‖(prefixRollout cfg gradF_loc g_est x₀ n hist).ga‖ ^ 2
   have hΦ_int := integrable_prefixRollout_ga_sq μ cfg hS hSm hK hηg hηl hβ₁0 hβ₁1 hβ₂0 hβ₂1
     hα0 hα1 hε hεG hGϑ gradF_loc g_est hGrad_meas h1.meas h2 x₀ (n + 1)
   have hga_n_int := integrable_prefixRollout_ga_sq μ cfg hS hSm hK hηg hηl hβ₁0 hβ₁1 hβ₂0 hβ₂1
@@ -996,13 +996,13 @@ theorem traj_g_a_norm_sq_le {d m S : ℕ} {Ω : Type*} [MeasurableSpace Ω]
       hε hεG hGϑ pst (fun j ↦ (hv j).1) (fun j ↦ (hv j).2) gradF_loc g_est hGrad_meas h1.meas h2
     have hRHS_int : Integrable (fun p : RoundSample m cfg.K Ω ↦
         cfg.α * ‖roundAdaptiveDirection cfg p.1 pst
-          (roundLocalGrad cfg pst gradF_loc g_est p.2)‖ ^ 2 + (1 - cfg.α) * ‖pst.g_a‖ ^ 2)
+          (roundLocalGrad cfg pst gradF_loc g_est p.2)‖ ^ 2 + (1 - cfg.α) * ‖pst.ga‖ ^ 2)
         (roundMeasure m S cfg.K μ) :=
       (hdir_int.const_mul _).add (integrable_const _)
     have hae_pt : ∀ᵐ p ∂roundMeasure m S cfg.K μ,
         Φ (Fin.snoc hist p) ≤
           cfg.α * ‖roundAdaptiveDirection cfg p.1 pst
-            (roundLocalGrad cfg pst gradF_loc g_est p.2)‖ ^ 2 + (1 - cfg.α) * ‖pst.g_a‖ ^ 2 := by
+            (roundLocalGrad cfg pst gradF_loc g_est p.2)‖ ^ 2 + (1 - cfg.α) * ‖pst.ga‖ ^ 2 := by
       filter_upwards [ae_roundMeasure_nonempty hS μ] with p hp_ne
       dsimp only [Φ, pst]
       rw [prefixRollout_snoc]
@@ -1010,7 +1010,7 @@ theorem traj_g_a_norm_sq_le {d m S : ℕ} {Ω : Type*} [MeasurableSpace Ω]
         (roundLocalGrad cfg pst gradF_loc g_est p.2)
     have hrew_snoc : (fun p : RoundSample m cfg.K Ω ↦ Φ (Fin.snoc hist p)) =
         fun p ↦ ‖(fedLADARoundStep cfg p.1 pst
-          (roundLocalGrad cfg pst gradF_loc g_est p.2)).g_a‖ ^ 2 := by
+          (roundLocalGrad cfg pst gradF_loc g_est p.2)).ga‖ ^ 2 := by
       ext p; dsimp only [Φ, pst]; rw [prefixRollout_snoc]
     have hmono := integral_mono_ae (by rwa [hrew_snoc]) hRHS_int hae_pt
     rw [integral_add (hdir_int.const_mul _) (integrable_const _), integral_const_mul,
@@ -1019,13 +1019,13 @@ theorem traj_g_a_norm_sq_le {d m S : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     linarith [mul_le_mul_of_nonneg_left hdir hα0.le]
   have hlift := traj_step_cond_le_ae (roundMeasure m S cfg.K μ) n Φ Ψ hΦ_int hΨ_int hstep
   have htraj_ga : Integrable (fun ω : TrajSample m cfg.K Ω ↦
-      ‖(trajRollout cfg gradF_loc g_est x₀ ω n).g_a‖ ^ 2) (trajMeasure m S cfg.K μ) := by
+      ‖(trajRollout cfg gradF_loc g_est x₀ ω n).ga‖ ^ 2) (trajMeasure m S cfg.K μ) := by
     have hmp := measurePreserving_prefixRestrict (roundMeasure m S cfg.K μ) n
     have hcomp := (hmp.integrable_comp hga_n_int.aestronglyMeasurable).mpr hga_n_int
     simpa only [Function.comp_def, ← trajRollout_eq_prefixRollout, trajMeasure_def] using hcomp
   have hLHS_eq :
       ∫ ω, Φ (prefixRestrict (n + 1) ω) ∂(Measure.infinitePi fun _ ↦ roundMeasure m S cfg.K μ) =
-        ∫ ω, ‖(trajRollout cfg gradF_loc g_est x₀ ω (n + 1)).g_a‖ ^ 2
+        ∫ ω, ‖(trajRollout cfg gradF_loc g_est x₀ ω (n + 1)).ga‖ ^ 2
           ∂trajMeasure m S cfg.K μ := by
     refine integral_congr_ae (Filter.Eventually.of_forall fun ω ↦ ?_)
     dsimp only [Φ]
@@ -1033,10 +1033,10 @@ theorem traj_g_a_norm_sq_le {d m S : ℕ} {Ω : Type*} [MeasurableSpace Ω]
   have hRHS_eq :
       ∫ ω, Ψ (prefixRestrict n ω) ∂(Measure.infinitePi fun _ ↦ roundMeasure m S cfg.K μ) =
         cfg.α * Gc + (1 - cfg.α) *
-          ∫ ω, ‖(trajRollout cfg gradF_loc g_est x₀ ω n).g_a‖ ^ 2
+          ∫ ω, ‖(trajRollout cfg gradF_loc g_est x₀ ω n).ga‖ ^ 2
             ∂trajMeasure m S cfg.K μ := by
     have hrew : (fun ω ↦ Ψ (prefixRestrict n ω)) = fun ω ↦
-        cfg.α * Gc + (1 - cfg.α) * ‖(trajRollout cfg gradF_loc g_est x₀ ω n).g_a‖ ^ 2 := by
+        cfg.α * Gc + (1 - cfg.α) * ‖(trajRollout cfg gradF_loc g_est x₀ ω n).ga‖ ^ 2 := by
       ext ω
       dsimp only [Ψ]
       rw [← trajRollout_eq_prefixRollout]
@@ -1052,14 +1052,14 @@ distribution on rounds `0..t-1` via `traj_step_cond_le_ae` and eliminates `‖g_
 theorem traj_round_expected_descent_partial_le {d m S : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) [IsProbabilityMeasure μ] (cfg : FedLADAParams)
     (hm : 0 < m) (hS : 0 < S) (hSm : S ≤ m) (hK : 0 < cfg.K)
-    (hη_g : 0 < cfg.η_g) (hη_l : 0 < cfg.η_l)
+    (hη_g : 0 < cfg.ηg) (hη_l : 0 < cfg.ηl)
     (hβ₁0 : 0 ≤ cfg.β₁) (hβ₁1 : cfg.β₁ < 1)
     (hβ₂0 : 0 ≤ cfg.β₂) (hβ₂1 : cfg.β₂ ≤ 1)
     (hα0 : 0 < cfg.α) (hα1 : cfg.α ≤ 1)
     (hC : 0 < constC cfg.β₁ cfg.K)
     {G_g G_ϑ ϑ_min L σ_l σ_g σ_u μ_y : ℝ}
-    (hε : 0 < cfg.ε_v) (hεG : cfg.ε_v ≤ G_g)
-    (hGϑ : 1 / cfg.ε_v ≤ G_ϑ)
+    (hε : 0 < cfg.εv) (hεG : cfg.εv ≤ G_g)
+    (hGϑ : 1 / cfg.εv ≤ G_ϑ)
     (hϑ_min_nn : 0 ≤ ϑ_min) (hϑ_min_le : ϑ_min ≤ 1 / G_g) (hμ : 0 < μ_y)
     (F_loc : Fin m → EuclideanSpace ℝ (Fin d) → ℝ)
     (gradF_loc : Fin m → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
@@ -1069,20 +1069,20 @@ theorem traj_round_expected_descent_partial_le {d m S : ℕ} {Ω : Type*} [Measu
     (h2 : AssumptionBoundedStochGrad2 gradF_loc g_est G_g)
     (hHet : AssumptionBoundedHeterogeneity gradF_loc σ_g)
     (hGlob : ∀ x, ‖globalGrad gradF_loc x‖ ^ 2 ≤ σ_u ^ 2)
-    (hη_drift : 16 * cfg.α * (cfg.K : ℝ) ^ 2 * G_ϑ ^ 2 * L ^ 2 * cfg.η_l ^ 2 ≤ 1)
-    (hη_L : 4 * L * G_ϑ * (cfg.effLR * cfg.η_l) ≤ 1)
-    (hη_part : 36 * L * G_ϑ * (cfg.effLR * cfg.η_l) * partialRatio m S ≤ constC cfg.β₁ cfg.K)
+    (hη_drift : 16 * cfg.α * (cfg.K : ℝ) ^ 2 * G_ϑ ^ 2 * L ^ 2 * cfg.ηl ^ 2 ≤ 1)
+    (hη_L : 4 * L * G_ϑ * (cfg.effLR * cfg.ηl) ≤ 1)
+    (hη_part : 36 * L * G_ϑ * (cfg.effLR * cfg.ηl) * partialRatio m S ≤ constC cfg.β₁ cfg.K)
     (x₀ : EuclideanSpace ℝ (Fin d)) (t : ℕ) :
     let τM := trajMeasure m S cfg.K μ
     let st := trajRollout cfg gradF_loc g_est x₀
-    let η_eff := cfg.effLR * cfg.η_l
+    let η_eff := cfg.effLR * cfg.ηl
     let pRatio := partialRatio m S
-    let C_eff := constC_eff cfg.β₁ cfg.K m S
+    let C_eff := constCEff cfg.β₁ cfg.K m S
     let a := 1 / (2 * (cfg.K : ℝ) - 1)
-    let Gc := constGc_repaired d S cfg.K G_g cfg.ε_v G_ϑ σ_l σ_g σ_u
+    let Gc := constGcRepaired d S cfg.K G_g cfg.εv G_ϑ σ_l σ_g σ_u
     let B_coef :=
-      cfg.η_l ^ 2 * ((1 + μ_y) * G_ϑ * L ^ 2 *
-          (constC2_repaired cfg.α a cfg.K * Gc +
+      cfg.ηl ^ 2 * ((1 + μ_y) * G_ϑ * L ^ 2 *
+          (constC2Repaired cfg.α a cfg.K * Gc +
             constC3 cfg.α cfg.β₁ a cfg.K G_ϑ * constSigmaSq σ_l σ_g σ_u)) +
         η_eff ^ 2 * ((1 + 1 / μ_y) * ((1 - cfg.α) / cfg.α) ^ 2 * G_ϑ * L ^ 2 * Gc)
     ∫ ω, globalObj F_loc ((st ω (t + 1)).z cfg) ∂τM -
@@ -1090,8 +1090,8 @@ theorem traj_round_expected_descent_partial_le {d m S : ℕ} {Ω : Type*} [Measu
       -(η_eff * C_eff * ϑ_min) *
           ∫ ω, ‖globalGrad gradF_loc ((st ω t).z cfg)‖ ^ 2 ∂τM +
         η_eff ^ 2 * (2 * G_ϑ ^ 2 * L * σ_l ^ 2 / ((S : ℝ) * (cfg.K : ℝ))) +
-        (η_eff ^ 2 * (G_g ^ 2 * L / cfg.ε_v ^ 4) +
-          η_eff * (G_g ^ 2 / (2 * cfg.ε_v ^ 3))) *
+        (η_eff ^ 2 * (G_g ^ 2 * L / cfg.εv ^ 4) +
+          η_eff * (G_g ^ 2 / (2 * cfg.εv ^ 3))) *
           (∫ ω, ∑ j : Fin d, (st ω (t + 1)).v j ∂τM -
             ∫ ω, ∑ j : Fin d, (st ω t).v j ∂τM) +
         η_eff * (1 / 2 + 6 * L * G_ϑ * η_eff * pRatio) * B_coef +
@@ -1103,8 +1103,8 @@ theorem traj_round_expected_descent_partial_le {d m S : ℕ} {Ω : Type*} [Measu
   have hGϑ_nn : 0 ≤ G_ϑ := le_trans (by positivity) hGϑ
   have hMeas_F := measurable_of_assumptionSmoothness hSmooth
   have hGrad_meas := hMeas_F.1
-  let c_v : ℝ := η_eff ^ 2 * (G_g ^ 2 * L / cfg.ε_v ^ 4) +
-    η_eff * (G_g ^ 2 / (2 * cfg.ε_v ^ 3))
+  let c_v : ℝ := η_eff ^ 2 * (G_g ^ 2 * L / cfg.εv ^ 4) +
+    η_eff * (G_g ^ 2 / (2 * cfg.εv ^ 3))
   let Φ : (Fin (t + 1) → RoundSample m cfg.K Ω) → ℝ := fun h ↦
     globalObj F_loc ((prefixRollout cfg gradF_loc g_est x₀ (t + 1) h).z cfg) -
       c_v * ∑ j : Fin d, (prefixRollout cfg gradF_loc g_est x₀ (t + 1) h).v j
@@ -1114,7 +1114,7 @@ theorem traj_round_expected_descent_partial_le {d m S : ℕ} {Ω : Type*} [Measu
       (η_eff * C_eff * ϑ_min) * ‖globalGrad gradF_loc (pst.z cfg)‖ ^ 2 +
       η_eff ^ 2 * (2 * G_ϑ ^ 2 * L * σ_l ^ 2 / ((S : ℝ) * (cfg.K : ℝ))) +
       η_eff * (1 / 2 + 6 * L * G_ϑ * η_eff * pRatio) *
-        roundWindowBga cfg L G_ϑ μ_y ‖pst.g_a‖ σ_l σ_g σ_u +
+        roundWindowBga cfg L G_ϑ μ_y ‖pst.ga‖ σ_l σ_g σ_u +
       18 * L * G_ϑ ^ 2 * η_eff ^ 2 * pRatio * σ_g ^ 2
   have hObj_t1 := integrable_prefixRollout_obj μ cfg hm hS hSm hK hη_g.ne' hη_l.ne' hβ₁0 hβ₁1.le
     hβ₂0 hβ₂1 hα0 hα1 hε hεG hGϑ F_loc gradF_loc g_est hSmooth h1.meas h2 x₀ (t + 1)
@@ -1131,10 +1131,10 @@ theorem traj_round_expected_descent_partial_le {d m S : ℕ} {Ω : Type*} [Measu
   have hΦ_int : Integrable Φ (Measure.pi fun _ : Fin (t + 1) ↦ roundMeasure m S cfg.K μ) :=
     hObj_t1.sub (hV_t1.const_mul c_v)
   let w_ga :=
-    cfg.η_l ^ 2 * ((1 + μ_y) * G_ϑ * L ^ 2 * constC2_repaired cfg.α a cfg.K) +
+    cfg.ηl ^ 2 * ((1 + μ_y) * G_ϑ * L ^ 2 * constC2Repaired cfg.α a cfg.K) +
       η_eff ^ 2 * ((1 + 1 / μ_y) * ((1 - cfg.α) / cfg.α) ^ 2 * G_ϑ * L ^ 2)
   let w_0 :=
-    cfg.η_l ^ 2 *
+    cfg.ηl ^ 2 *
       ((1 + μ_y) * G_ϑ * L ^ 2 *
         (constC3 cfg.α cfg.β₁ a cfg.K G_ϑ * constSigmaSq σ_l σ_g σ_u))
   have hBga_lin : ∀ n, roundWindowBga cfg L G_ϑ μ_y n σ_l σ_g σ_u = w_ga * n ^ 2 + w_0 := fun n ↦
@@ -1162,7 +1162,7 @@ theorem traj_round_expected_descent_partial_le {d m S : ℕ} {Ω : Type*} [Measu
       h2_int.add (integrable_const _)
     have hBga_int : Integrable (fun hist : Fin t → RoundSample m cfg.K Ω ↦
         roundWindowBga cfg L G_ϑ μ_y
-          ‖(prefixRollout cfg gradF_loc g_est x₀ t hist).g_a‖ σ_l σ_g σ_u)
+          ‖(prefixRollout cfg gradF_loc g_est x₀ t hist).ga‖ σ_l σ_g σ_u)
         (Measure.pi fun _ : Fin t ↦ roundMeasure m S cfg.K μ) := by
       simp_rw [hBga_lin]
       exact (hGa_t.const_mul w_ga).add (integrable_const w_0)
@@ -1220,7 +1220,7 @@ theorem traj_round_expected_descent_partial_le {d m S : ℕ} {Ω : Type*} [Measu
   have hT_grad : Integrable (fun ω ↦ ‖globalGrad gradF_loc ((st ω t).z cfg)‖ ^ 2) τM := by
     have hc := (hmp_t.integrable_comp hG_t.aestronglyMeasurable).mpr hG_t
     simpa only [Function.comp_def, ← trajRollout_eq_prefixRollout, st, τM, trajMeasure_def] using hc
-  have hT_ga : Integrable (fun ω ↦ ‖(st ω t).g_a‖ ^ 2) τM := by
+  have hT_ga : Integrable (fun ω ↦ ‖(st ω t).ga‖ ^ 2) τM := by
     have hc := (hmp_t.integrable_comp hGa_t.aestronglyMeasurable).mpr hGa_t
     simpa only [Function.comp_def, ← trajRollout_eq_prefixRollout, st, τM, trajMeasure_def] using hc
   have hLHS_eq :
@@ -1238,14 +1238,14 @@ theorem traj_round_expected_descent_partial_le {d m S : ℕ} {Ω : Type*} [Measu
           (η_eff * C_eff * ϑ_min) * ∫ ω, ‖globalGrad gradF_loc ((st ω t).z cfg)‖ ^ 2 ∂τM +
           η_eff ^ 2 * (2 * G_ϑ ^ 2 * L * σ_l ^ 2 / ((S : ℝ) * (cfg.K : ℝ))) +
           η_eff * (1 / 2 + 6 * L * G_ϑ * η_eff * pRatio) *
-            (w_ga * ∫ ω, ‖(st ω t).g_a‖ ^ 2 ∂τM + w_0) +
+            (w_ga * ∫ ω, ‖(st ω t).ga‖ ^ 2 ∂τM + w_0) +
           18 * L * G_ϑ ^ 2 * η_eff ^ 2 * pRatio * σ_g ^ 2 := by
     have hrew : (fun ω ↦ Ψ (prefixRestrict t ω)) = fun ω ↦
         globalObj F_loc ((st ω t).z cfg) - c_v * ∑ j : Fin d, (st ω t).v j -
           (η_eff * C_eff * ϑ_min) * ‖globalGrad gradF_loc ((st ω t).z cfg)‖ ^ 2 +
           η_eff ^ 2 * (2 * G_ϑ ^ 2 * L * σ_l ^ 2 / ((S : ℝ) * (cfg.K : ℝ))) +
           η_eff * (1 / 2 + 6 * L * G_ϑ * η_eff * pRatio) *
-            (w_ga * ‖(st ω t).g_a‖ ^ 2 + w_0) +
+            (w_ga * ‖(st ω t).ga‖ ^ 2 + w_0) +
           18 * L * G_ϑ ^ 2 * η_eff ^ 2 * pRatio * σ_g ^ 2 := by
       ext ω; dsimp only [Ψ, st]; rw [← trajRollout_eq_prefixRollout, hBga_lin]
     have h1' : Integrable (fun ω ↦ globalObj F_loc ((st ω t).z cfg) -
@@ -1262,14 +1262,14 @@ theorem traj_round_expected_descent_partial_le {d m S : ℕ} {Ω : Type*} [Measu
       h2'.add (integrable_const _)
     have hBga_T : Integrable (fun ω ↦
         η_eff * (1 / 2 + 6 * L * G_ϑ * η_eff * pRatio) *
-          (w_ga * ‖(st ω t).g_a‖ ^ 2 + w_0)) τM :=
+          (w_ga * ‖(st ω t).ga‖ ^ 2 + w_0)) τM :=
       ((hT_ga.const_mul w_ga).add (integrable_const w_0)).const_mul _
     have h4' : Integrable (fun ω ↦ globalObj F_loc ((st ω t).z cfg) -
         c_v * ∑ j : Fin d, (st ω t).v j -
         (η_eff * C_eff * ϑ_min) * ‖globalGrad gradF_loc ((st ω t).z cfg)‖ ^ 2 +
         η_eff ^ 2 * (2 * G_ϑ ^ 2 * L * σ_l ^ 2 / ((S : ℝ) * (cfg.K : ℝ))) +
         η_eff * (1 / 2 + 6 * L * G_ϑ * η_eff * pRatio) *
-          (w_ga * ‖(st ω t).g_a‖ ^ 2 + w_0)) τM :=
+          (w_ga * ‖(st ω t).ga‖ ^ 2 + w_0)) τM :=
       h3'.add hBga_T
     rw [hrew, ← trajMeasure_def, integral_add h4' (integrable_const _),
       integral_add h3' hBga_T, integral_add h2' (integrable_const _),
@@ -1286,7 +1286,7 @@ theorem traj_round_expected_descent_partial_le {d m S : ℕ} {Ω : Type*} [Measu
     dsimp only [w_ga, a, η_eff]
     have hK1 : (1 : ℝ) ≤ cfg.K := Nat.one_le_cast.mpr hK
     have ha_pos : 0 < 1 / (2 * (cfg.K : ℝ) - 1) := div_pos one_pos (by linarith)
-    have hC2_nn : 0 ≤ constC2_repaired cfg.α (1 / (2 * (cfg.K : ℝ) - 1)) cfg.K := by
+    have hC2_nn : 0 ≤ constC2Repaired cfg.α (1 / (2 * (cfg.K : ℝ) - 1)) cfg.K := by
       rw [constC2_repaired_def]
       have : 0 ≤ 1 - cfg.α := sub_nonneg.mpr hα1
       positivity
@@ -1300,7 +1300,7 @@ theorem traj_round_expected_descent_partial_le {d m S : ℕ} {Ω : Type*} [Measu
   have hcoeff_nn : 0 ≤ η_eff * (1 / 2 + 6 * L * G_ϑ * η_eff * pRatio) := by positivity
   have hBga_le :
       η_eff * (1 / 2 + 6 * L * G_ϑ * η_eff * pRatio) *
-          (w_ga * ∫ ω, ‖(st ω t).g_a‖ ^ 2 ∂τM + w_0) ≤
+          (w_ga * ∫ ω, ‖(st ω t).ga‖ ^ 2 ∂τM + w_0) ≤
         η_eff * (1 / 2 + 6 * L * G_ϑ * η_eff * pRatio) * B_coef := by
     refine mul_le_mul_of_nonneg_left ?_ hcoeff_nn
     rw [← hB_eq]
@@ -1320,14 +1320,14 @@ at `S = m`. -/
 theorem traj_round_expected_descent_le {d m : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) [IsProbabilityMeasure μ] (cfg : FedLADAParams)
     (hm : 0 < m) (hK : 0 < cfg.K)
-    (hη_g : 0 < cfg.η_g) (hη_l : 0 < cfg.η_l)
+    (hη_g : 0 < cfg.ηg) (hη_l : 0 < cfg.ηl)
     (hβ₁0 : 0 ≤ cfg.β₁) (hβ₁1 : cfg.β₁ < 1)
     (hβ₂0 : 0 ≤ cfg.β₂) (hβ₂1 : cfg.β₂ ≤ 1)
     (hα0 : 0 < cfg.α) (hα1 : cfg.α ≤ 1)
     (hC : 0 < constC cfg.β₁ cfg.K)
     {G_g G_ϑ ϑ_min L σ_l σ_g σ_u μ_y : ℝ}
-    (hε : 0 < cfg.ε_v) (hεG : cfg.ε_v ≤ G_g)
-    (hGϑ : 1 / cfg.ε_v ≤ G_ϑ)
+    (hε : 0 < cfg.εv) (hεG : cfg.εv ≤ G_g)
+    (hGϑ : 1 / cfg.εv ≤ G_ϑ)
     (hϑ_min_nn : 0 ≤ ϑ_min) (hϑ_min_le : ϑ_min ≤ 1 / G_g) (hμ : 0 < μ_y)
     (F_loc : Fin m → EuclideanSpace ℝ (Fin d) → ℝ)
     (gradF_loc : Fin m → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
@@ -1337,17 +1337,17 @@ theorem traj_round_expected_descent_le {d m : ℕ} {Ω : Type*} [MeasurableSpace
     (h2 : AssumptionBoundedStochGrad2 gradF_loc g_est G_g)
     (hHet : AssumptionBoundedHeterogeneity gradF_loc σ_g)
     (hGlob : ∀ x, ‖globalGrad gradF_loc x‖ ^ 2 ≤ σ_u ^ 2)
-    (hη_drift : 16 * cfg.α * (cfg.K : ℝ) ^ 2 * G_ϑ ^ 2 * L ^ 2 * cfg.η_l ^ 2 ≤ 1)
-    (hη_L : 4 * L * G_ϑ * (cfg.effLR * cfg.η_l) ≤ 1)
+    (hη_drift : 16 * cfg.α * (cfg.K : ℝ) ^ 2 * G_ϑ ^ 2 * L ^ 2 * cfg.ηl ^ 2 ≤ 1)
+    (hη_L : 4 * L * G_ϑ * (cfg.effLR * cfg.ηl) ≤ 1)
     (x₀ : EuclideanSpace ℝ (Fin d)) (t : ℕ) :
     let τM := trajMeasure m m cfg.K μ
     let st := trajRollout cfg gradF_loc g_est x₀
-    let η_eff := cfg.effLR * cfg.η_l
+    let η_eff := cfg.effLR * cfg.ηl
     let a := 1 / (2 * (cfg.K : ℝ) - 1)
-    let Gc := constGc_repaired d m cfg.K G_g cfg.ε_v G_ϑ σ_l σ_g σ_u
+    let Gc := constGcRepaired d m cfg.K G_g cfg.εv G_ϑ σ_l σ_g σ_u
     let B_coef :=
-      cfg.η_l ^ 2 * ((1 + μ_y) * G_ϑ * L ^ 2 *
-          (constC2_repaired cfg.α a cfg.K * Gc +
+      cfg.ηl ^ 2 * ((1 + μ_y) * G_ϑ * L ^ 2 *
+          (constC2Repaired cfg.α a cfg.K * Gc +
             constC3 cfg.α cfg.β₁ a cfg.K G_ϑ * constSigmaSq σ_l σ_g σ_u)) +
         η_eff ^ 2 * ((1 + 1 / μ_y) * ((1 - cfg.α) / cfg.α) ^ 2 * G_ϑ * L ^ 2 * Gc)
     ∫ ω, globalObj F_loc ((st ω (t + 1)).z cfg) ∂τM -
@@ -1355,13 +1355,13 @@ theorem traj_round_expected_descent_le {d m : ℕ} {Ω : Type*} [MeasurableSpace
       -(η_eff * constC cfg.β₁ cfg.K * ϑ_min) *
           ∫ ω, ‖globalGrad gradF_loc ((st ω t).z cfg)‖ ^ 2 ∂τM +
         η_eff ^ 2 * (2 * G_ϑ ^ 2 * L * σ_l ^ 2 / ((m : ℝ) * (cfg.K : ℝ))) +
-        (η_eff ^ 2 * (G_g ^ 2 * L / cfg.ε_v ^ 4) +
-          η_eff * (G_g ^ 2 / (2 * cfg.ε_v ^ 3))) *
+        (η_eff ^ 2 * (G_g ^ 2 * L / cfg.εv ^ 4) +
+          η_eff * (G_g ^ 2 / (2 * cfg.εv ^ 3))) *
           (∫ ω, ∑ j : Fin d, (st ω (t + 1)).v j ∂τM -
             ∫ ω, ∑ j : Fin d, (st ω t).v j ∂τM) +
         (η_eff / 2) * B_coef := by
   have hpart :
-      36 * L * G_ϑ * (cfg.effLR * cfg.η_l) * partialRatio m m ≤ constC cfg.β₁ cfg.K := by
+      36 * L * G_ϑ * (cfg.effLR * cfg.ηl) * partialRatio m m ≤ constC cfg.β₁ cfg.K := by
     rw [partialRatio_self, mul_zero]
     exact hC.le
   have hdesc := traj_round_expected_descent_partial_le μ cfg hm hm le_rfl hK hη_g hη_l
@@ -1377,7 +1377,7 @@ theorem trajRollout_v_sum_sub_le {d m S : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     (hS : 0 < S) (hSm : S ≤ m) (hK : 0 < cfg.K)
     (hβ₁0 : 0 ≤ cfg.β₁) (hβ₁1 : cfg.β₁ ≤ 1)
     (hβ₂0 : 0 ≤ cfg.β₂) (hβ₂1 : cfg.β₂ ≤ 1)
-    {G_g G_ϑ σ_l : ℝ} (hε : 0 < cfg.ε_v) (hεG : cfg.ε_v ≤ G_g) (hGϑ : 1 / cfg.ε_v ≤ G_ϑ)
+    {G_g G_ϑ σ_l : ℝ} (hε : 0 < cfg.εv) (hεG : cfg.εv ≤ G_g) (hGϑ : 1 / cfg.εv ≤ G_ϑ)
     (gradF_loc : Fin m → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (g_est : Fin m → EuclideanSpace ℝ (Fin d) → Ω → EuclideanSpace ℝ (Fin d))
     (hGrad_meas : ∀ i, Measurable (gradF_loc i))
@@ -1405,7 +1405,7 @@ theorem trajRollout_v_sum_sub_le {d m S : ℕ} {Ω : Type*} [MeasurableSpace Ω]
         ≤ ∑ j : Fin d, |(trajRollout cfg gradF_loc g_est x₀ ω T).v j| :=
           Finset.abs_sum_le_sum_abs _ _
       _ ≤ ∑ _j : Fin d, G_g ^ 2 := Finset.sum_le_sum fun j _ ↦ by
-          rw [abs_of_nonneg ((sq_nonneg cfg.ε_v).trans (hv j).1)]
+          rw [abs_of_nonneg ((sq_nonneg cfg.εv).trans (hv j).1)]
           exact (hv j).2
       _ = (d : ℝ) * G_g ^ 2 := by simp
   have hT_le :

@@ -46,17 +46,16 @@ non-vacuity witness.
 ## Source correspondence
 
 - `paperdraftFLR.tex` (`arXiv:2312.00730v1`):
-  - Section 2.2: `\label{eq:discrete_continuity}`, Eq. (13).
-  - Section 3.2: `\label{eq:gk-current}` and Eq. (30) for gyro-averaged
+  - Section 2.2: Eq. (11), Eq. (13).
+  - Section 3.2: Eq. (29) and Eq. (30) for gyro-averaged
     charge and current deposition.
 
 ## Formalization Notes
 
 1. Printed Eq. (13) and Eq. (30) omit the particle charge $q_p$ in the particle and gyro-averaged
    charge densities $\rho_{i+1/2}^n$, just as printed Eq. (8) and Eq. (29) omit $q_p$ from the
-   current density. Restoring $q_p$ matches the discrete continuity identity
-   `\label{eq:discrete_continuity}`.
-2. In Section 3.2, applying `\label{eq:charge_detailed_balance}` to the
+   current density. Restoring $q_p$ matches the discrete continuity identity Eq. (11).
+2. In Section 3.2, applying Eq. (12) to the
    gyrosample endpoints $\mathbf{x}_{c,p}^n + \rho_p^n \mathbf{n}_{p,k}$ and
    $\mathbf{x}_{c,p}^{n+1} + \rho_p^{n+1} \mathbf{n}_{p,k}$ (with shared $n_g$ and
    $\mathbf{n}_{p,k}$) yields exact discrete continuity for `picFlrGyrosampleCurrentDensity`
@@ -90,8 +89,7 @@ lemma isSubstepChargeBalanced_def {ι : Type*} [Fintype ι] (ops : DiscreteDiffO
     (S STilde : E3 → ℝ) (xGrid xHalfGrid : ι → E3) (y₀ y₁ : E3) :
     IsSubstepChargeBalanced ops S STilde xGrid xHalfGrid y₀ y₁ ↔ ∀ i : ι,
       STilde (xHalfGrid i - y₁) - STilde (xHalfGrid i - y₀) +
-        ops.div (fun k ↦ S (xGrid k - halfStepVec y₀ y₁) • (y₁ - y₀)) i = 0 :=
-  Iff.rfl
+        ops.div (fun k ↦ S (xGrid k - halfStepVec y₀ y₁) • (y₁ - y₀)) i = 0 := by rfl
 
 /-- Cell-centered particle charge density (Sec 2.2 Eq. (13), repaired with particle charge `q p`)
 $\rho_{i+1/2}^n = \frac{1}{|\mathbf{h}|} \sum_p q_p \tilde{S}(\mathbf{x}_{i+1/2} -

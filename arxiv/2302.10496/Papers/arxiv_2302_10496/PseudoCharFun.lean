@@ -15,12 +15,12 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Combinatorics.SimpleGraph.Hasse
 public import Papers.arxiv_2302_10496.CharpolyDefs
 public import Papers.arxiv_2302_10496.Defs
-public import Papers.arxiv_2302_10496.SignedWalks
 public import Papers.arxiv_2302_10496.WalkDefs
 
 import Mathlib.Analysis.MeanInequalities
 import Mathlib.Combinatorics.SimpleGraph.AdjMatrix
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
+import Papers.arxiv_2302_10496.SignedWalks
 
 /-!
 # Pseudo-Characteristic Function, Signed Geometric Mean, and Matching Polynomial Bound
@@ -45,7 +45,7 @@ axioms:
    `pseudoCharFun_le_matchingPoly_of_ge_spectralRadius` with the exact equality criterion.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2302_10496
 
@@ -783,6 +783,120 @@ theorem pseudoCharFun_eq_signedGeomMean_of_ge_spectralRadius {V : Type*} [Fintyp
     finset_prod_rpow_nonneg _ _ fun π _ ↦ signedCharpoly_eval_nonneg_of_ge_adjSpectralRadius G π hx,
     signedGeomMean_apply]
 
+private lemma spectralRadius_sq_mem_signedSubgraphSqEigenvalues {V : Type*} [Fintype V]
+    [DecidableEq V] {G : SimpleGraph V} [DecidableRel G.Adj] (hconn : G.Connected)
+    (hρ_pos : 0 < G.adjSpectralRadius) :
+    G.adjSpectralRadius ^ 2 ∈ signedSubgraphSqEigenvalues G := by
+  have hroot : (signedCharpoly ℝ G (posSign G)).IsRoot G.adjSpectralRadius :=
+    (isRoot_signedCharpoly_adjSpectralRadius_iff hconn (posSign G)).mpr
+      (IsSwitchingEquiv.refl (posSign G))
+  have hmem_roots : G.adjSpectralRadius ∈ (signedCharpoly ℝ G (posSign G)).roots :=
+    (Polynomial.mem_roots (monic_signedCharpoly ℝ G (posSign G)).ne_zero).mpr hroot
+  rw [roots_signedCharpoly_real, Multiset.mem_map] at hmem_roots
+  rcases hmem_roots with ⟨k₀, -, hk₀⟩
+  rw [← hk₀]
+  exact signedAdjEigenvalues_sq_mem_signedSubgraphSqEigenvalues G (posSign G) k₀
+    (by rw [hk₀]; exact hρ_pos.ne')
+
+/-- Sharpness of the domain `x ≥ G.adjSpectralRadius` for the real fractional-power identity in
+Theorem 6.2: on `K_3 = ⊤ : SimpleGraph (Fin 3)` at `x = 0 < ρ(K_3) = 2`,
+`pseudoCharFun K_3 0 = 0 ≠ signedGeomMean K_3 0`. -/
+theorem pseudoCharFun_triangle_zero_ne_signedGeomMean :
+    let G : SimpleGraph (Fin 3) := ⊤
+    0 < G.adjSpectralRadius ∧
+      pseudoCharFun G 0 = 0 ∧
+      signedGeomMean G 0 ≠ 0 ∧
+      pseudoCharFun G 0 ≠ signedGeomMean G 0 := by
+  let G : SimpleGraph (Fin 3) := ⊤
+  have hconn : G.Connected := SimpleGraph.connected_top
+  have hρ : G.adjSpectralRadius = 2 := by
+    rw [SimpleGraph.adjSpectralRadius_top]
+    norm_num
+  have hρ_pos : 0 < G.adjSpectralRadius := by rw [hρ]; norm_num
+  have hsq_mem : (4 : ℝ) ∈ signedSubgraphSqEigenvalues G := by
+    have hmem := spectralRadius_sq_mem_signedSubgraphSqEigenvalues hconn hρ_pos
+    rw [hρ] at hmem
+    norm_num at hmem
+    exact hmem
+  have hrange : Set.range (eigSqVal G) = (signedSubgraphSqEigenvalues G : Set ℝ) := by
+    rw [eigSqVal_def]
+    exact Finset.range_orderEmbOfFin _ rfl
+  have h4_range : (4 : ℝ) ∈ Set.range (eigSqVal G) := by
+    rw [hrange]
+    exact hsq_mem
+  rcases h4_range with ⟨i₀, hi₀_val⟩
+  have hcardE : #G.edgeFinset = 3 := by
+    rw [SimpleGraph.card_edgeFinset_top_eq_card_choose_two]
+    decide
+  have hsqrt : Real.sqrt (eigSqVal G i₀) = G.adjSpectralRadius := by
+    rw [hi₀_val, hρ, show (4 : ℝ) = 2 ^ 2 by norm_num,
+      Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 2)]
+  have htot : totalSignedEigMultiplicity G i₀ = 4 := by
+    classical
+    rw [totalSignedEigMultiplicity_def]
+    simp_rw [hsqrt, rootMultiplicity_signedCharpoly_adjSpectralRadius hconn]
+    rw [Finset.sum_boole]
+    simp only [Nat.cast_id]
+    rw [← Fintype.card_subtype (fun π : EdgeSign G ↦ IsSwitchingEquiv G (posSign G) π),
+      card_balancedSign_of_connected hconn]
+    norm_num
+  have hmult : pseudoMult G i₀ = (1 : ℝ) / 2 := by
+    rw [pseudoMult_eq_avgSignedEigMultiplicity, avgSignedEigMultiplicity_def, htot, hcardE]
+    norm_num
+  have hzero : pseudoCharFun G 0 = 0 := by
+    rw [pseudoCharFun_apply]
+    refine mul_eq_zero_of_right _ (Finset.prod_eq_zero (Finset.mem_univ i₀) ?_)
+    rw [hi₀_val, hmult, zero_pow (by norm_num), zero_sub,
+      Real.rpow_def_of_neg (by norm_num : (-4 : ℝ) < 0),
+      show ((1 : ℝ) / 2) * Real.pi = Real.pi / 2 by ring, Real.cos_pi_div_two, mul_zero]
+  have hne : signedGeomMean G 0 ≠ 0 := by
+    rw [signedGeomMean_apply, Finset.prod_ne_zero_iff]
+    intro π _
+    have heval : (signedCharpoly ℝ G π).eval 0 =
+        -2 * ((signedAdjMatrix ℝ G π 0 1) * (signedAdjMatrix ℝ G π 1 2) *
+          (signedAdjMatrix ℝ G π 0 2)) := by
+      rw [signedCharpoly_def, Matrix.charpoly, Matrix.det_fin_three]
+      have hsym10 : signedAdjMatrix ℝ G π 1 0 = signedAdjMatrix ℝ G π 0 1 := by
+        simpa using ((isSymm_signedAdjMatrix ℝ G π).apply 1 0).symm
+      have hsym20 : signedAdjMatrix ℝ G π 2 0 = signedAdjMatrix ℝ G π 0 2 := by
+        simpa using ((isSymm_signedAdjMatrix ℝ G π).apply 2 0).symm
+      have hsym21 : signedAdjMatrix ℝ G π 2 1 = signedAdjMatrix ℝ G π 1 2 := by
+        simpa using ((isSymm_signedAdjMatrix ℝ G π).apply 2 1).symm
+      have hdiag0 : signedAdjMatrix ℝ G π 0 0 = 0 := signedAdjMatrix_diag ℝ G π 0
+      have hdiag1 : signedAdjMatrix ℝ G π 1 1 = 0 := signedAdjMatrix_diag ℝ G π 1
+      have hdiag2 : signedAdjMatrix ℝ G π 2 2 = 0 := signedAdjMatrix_diag ℝ G π 2
+      simp only [Polynomial.eval_add, Polynomial.eval_sub, Polynomial.eval_mul,
+        Polynomial.eval_neg, Matrix.charmatrix_apply_eq,
+        Matrix.charmatrix_apply_ne _ _ _ (by decide : (0 : Fin 3) ≠ 1),
+        Matrix.charmatrix_apply_ne _ _ _ (by decide : (0 : Fin 3) ≠ 2),
+        Matrix.charmatrix_apply_ne _ _ _ (by decide : (1 : Fin 3) ≠ 0),
+        Matrix.charmatrix_apply_ne _ _ _ (by decide : (1 : Fin 3) ≠ 2),
+        Matrix.charmatrix_apply_ne _ _ _ (by decide : (2 : Fin 3) ≠ 0),
+        Matrix.charmatrix_apply_ne _ _ _ (by decide : (2 : Fin 3) ≠ 1),
+        Polynomial.eval_X, Polynomial.eval_C, hdiag0, hdiag1, hdiag2, hsym10, hsym20, hsym21,
+        sub_zero]
+      ring
+    have hunit : ∀ u v : Fin 3, u ≠ v →
+        signedAdjMatrix ℝ G π u v = 1 ∨ signedAdjMatrix ℝ G π u v = -1 := by
+      intro u v huv
+      have hadj : G.Adj u v := huv
+      rw [signedAdjMatrix_apply_of_adj ℝ G π hadj]
+      rcases Int.units_eq_one_or (π ⟨s(u, v), G.mem_edgeSet.mpr hadj⟩) with h | h <;>
+        simp [h]
+    have hexp : ((2 : ℝ)⁻¹ ^ (3 : ℕ)) = 1 / 8 := by norm_num
+    have hpos2 : (2 : ℝ) ^ (1 / 8 : ℝ) ≠ 0 := (Real.rpow_pos_of_pos (by norm_num) _).ne'
+    have hneg2 : (-2 : ℝ) ^ (1 / 8 : ℝ) ≠ 0 := by
+      rw [Real.rpow_def_of_neg (by norm_num : (-2 : ℝ) < 0)]
+      refine mul_ne_zero (Real.exp_pos _).ne' (Real.cos_pos_of_mem_Ioo ?_).ne'
+      rw [Set.mem_Ioo]
+      constructor <;> linarith [Real.pi_pos]
+    rcases hunit 0 1 (by decide) with h01 | h01 <;>
+      rcases hunit 1 2 (by decide) with h12 | h12 <;>
+      rcases hunit 0 2 (by decide) with h02 | h02 <;>
+      simp only [heval, h01, h12, h02, hcardE, hexp] <;>
+      norm_num [hpos2, hneg2]
+  exact ⟨hρ_pos, hzero, hne, by rw [hzero]; exact hne.symm⟩
+
 /-! ### 4. Forest Characterization (Theorem 6.2) -/
 
 /-- Build a graph walk `G.Walk (f 0) (f (Fin.last d))` of length `d` from an adjacent vertex
@@ -1211,6 +1325,17 @@ theorem prop_6_1_counterexample_zero :
   refine ⟨Even.zero, Nat.zero_le _, hP0, hsum, ?_⟩
   rw [hP0, hsum]
   norm_num
+
+/-- Exact `d = 0` identity explaining the Proposition 6.1 boundary exception:
+`P_0(G) = μ_0(2) + ∑ i, 2 * μ_i(2) * (σ_i^2)^0`. -/
+theorem parityClosedWalkCount_zero_eq_pseudoZeroMult_add {V : Type*} [Fintype V]
+    [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj] :
+    (parityClosedWalkCount G 0 : ℝ) =
+      pseudoZeroMult G + ∑ i : EigSqIdx G, 2 * pseudoMult G i * (eigSqVal G i) ^ 0 := by
+  rw [parityClosedWalkCount_zero, pseudoZeroMult_eq]
+  simp only [pow_zero, mul_one]
+  rw [← Finset.mul_sum]
+  ring
 
 /-! ### 6. Corollary 6.4 (AM–GM Bound with Matching Polynomial) -/
 

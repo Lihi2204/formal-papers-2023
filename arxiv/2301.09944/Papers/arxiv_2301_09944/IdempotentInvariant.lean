@@ -51,7 +51,8 @@ Stefanelli, *Set-theoretical solutions of the pentagon equation on Clifford semi
   `threeElemInvTheta_ne_cliffordConstTheta`.
 - `IsCongruenceTransversal`, `ofRepresentativeMap`, `isSemigroupPentagon_ofRepresentativeMap`,
   `isIdempotentInvariant_ofRepresentativeMap`,
-  `ofRepresentativeMap_pentagon_and_idempotentInvariant`.
+  `ofRepresentativeMap_pentagon_and_idempotentInvariant`,
+  `ofRepresentativeMap_threeElem_witness`.
 - `IsIdempotentInvariant.theta_idempotent_eq`, `IsIdempotentInvariant.theta_mul_idempotent`,
   `IsIdempotentInvariant.theta_apply_idempotent_mem`, `IsIdempotentInvariant.theta_idempotent_comp`,
   `IsIdempotentInvariant.theta_idempotent_mul`, `IsIdempotentInvariant.star_theta_idempotent`.
@@ -72,25 +73,32 @@ Stefanelli, *Set-theoretical solutions of the pentagon equation on Clifford semi
 ## Source correspondence
 
 References `main.tex` (`arXiv:2301.09944v1`, Section 3):
-- Definition 10 (, lines 484–492): `IsIdempotentInvariant`,
+- Definition 10 (lines 484–492): `IsIdempotentInvariant`,
   `isIdempotentInvariant_cliffordConstTheta`,
   `isSemigroupPentagon_and_isIdempotentInvariant_cliffordConstTheta`.
-- Example 2 (, lines 495–497): `threeElemGamma`, `threeElemGamma_idem`,
+- Example 2 (lines 495–497): `threeElemGamma`, `threeElemGamma_idem`,
   `threeElemInvTheta`, `isSemigroupPentagon_threeElemInvTheta`,
   `isIdempotentInvariant_threeElemInvTheta`, `threeElemInvTheta_ne_cliffordConstTheta`.
-- Proposition 11 (, , lines 505–550):
+- Proposition 11 (lines 505–550):
   `IsCongruenceTransversal`, `ofRepresentativeMap`, `isSemigroupPentagon_ofRepresentativeMap`,
   `isIdempotentInvariant_ofRepresentativeMap`,
-  `ofRepresentativeMap_pentagon_and_idempotentInvariant`.
-- Lemma 12 (, lines 555–597):
+  `ofRepresentativeMap_pentagon_and_idempotentInvariant`,
+  `ofRepresentativeMap_threeElem_witness`.
+- Lemma 12 (lines 555–597):
   `IsIdempotentInvariant.theta_idempotent_eq`, `IsIdempotentInvariant.theta_mul_idempotent`,
   `IsIdempotentInvariant.theta_apply_idempotent_mem`, `IsIdempotentInvariant.theta_idempotent_comp`,
   `IsIdempotentInvariant.theta_idempotent_mul`, `IsIdempotentInvariant.star_theta_idempotent`.
-- Theorem 13 (, Howie's congruence-pair correspondence, lines 612–618):
-  `InverseSemigroup.pairOfCon`, `InverseSemigroup.conOfPair`,
-  `InverseSemigroup.conKer_conOfPair`, `InverseSemigroup.conTrace_conOfPair`,
-  `InverseSemigroup.conOfPair_pairOfCon`.
-- Lemma 14 (, lines 623–640):
+- Theorem 13 (Howie's congruence-pair correspondence, lines 612–618, formalized in
+  `PaperLib.GroupTheory.InverseSemigroup.CongruencePair`):
+  `PaperLib.InverseSemigroup.pairOfCon`, `PaperLib.InverseSemigroup.conOfPair`,
+  `PaperLib.InverseSemigroup.conKer_conOfPair`, `PaperLib.InverseSemigroup.conTrace_conOfPair`,
+  `PaperLib.InverseSemigroup.conOfPair_pairOfCon`,
+  `PaperLib.InverseSemigroup.pairOfCon_conOfPair`,
+  `PaperLib.InverseSemigroup.conOrderIsoCongruencePair`,
+  `PaperLib.Semigroup.IsCliffordSemigroup.isCongruencePair_iff`,
+  `PaperLib.InverseSemigroup.exists_nonSymmetric_rel_of_not_star_mem`,
+  `PaperLib.InverseSemigroup.not_left_mul_compat_of_not_trace_mul_star_self`.
+- Lemma 14 (lines 623–640):
   `IsIdempotentInvariant.mem_cliffordKernel_iff`,
   `IsIdempotentInvariant.isCongruencePair_cliffordKernel`,
   `IsIdempotentInvariant.cliffordCongruencePair`.
@@ -120,11 +128,11 @@ in the proof displays at line 530 ($\mu(\mu(x)^{-1} \mu(x y)) = \mu(y)$) and lin
 ($\theta_{e a}(a^{-1})$ on the right-hand side) do not affect the statements.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2301_09944
 
-open PentagonEquation
+open YangBaxter PaperLib.PentagonEquation
 
 /-! ### 1. Definition 10 and Constant Idempotent Solutions -/
 
@@ -133,6 +141,7 @@ section Definition10
 /-- A semigroup map family $\theta : S \to S \to S$ on an inverse semigroup `S` is
 *idempotent-invariant* ($E(S)$-invariant) if $\theta_a(e) = \theta_a(f)$ for all $a \in S$ and all
 idempotents $e, f \in E(S)$. -/
+@[nolint defsWithUnderscore]
 def IsIdempotentInvariant {S : Type*} [InverseSemigroup S] (θ : S → S → S) : Prop :=
   ∀ a : S, ∀ ⦃e f : S⦄,
     e ∈ InverseSemigroup.idempotents S → f ∈ InverseSemigroup.idempotents S → θ a e = θ a f
@@ -140,27 +149,29 @@ def IsIdempotentInvariant {S : Type*} [InverseSemigroup S] (θ : S → S → S) 
 lemma isIdempotentInvariant_def {S : Type*} [InverseSemigroup S] (θ : S → S → S) :
     IsIdempotentInvariant θ =
       (∀ a : S, ∀ ⦃e f : S⦄,
-        e ∈ InverseSemigroup.idempotents S → f ∈ InverseSemigroup.idempotents S → θ a e = θ a f) :=
+        e ∈ InverseSemigroup.idempotents S → f ∈ InverseSemigroup.idempotents S →
+          θ a e = θ a f) := by
   rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isIdempotentInvariant_iff {S : Type*} [InverseSemigroup S] {θ : S → S → S} :
     IsIdempotentInvariant θ ↔
       ∀ a : S, ∀ ⦃e f : S⦄,
-        e ∈ InverseSemigroup.idempotents S → f ∈ InverseSemigroup.idempotents S → θ a e = θ a f :=
-  Iff.rfl
+        e ∈ InverseSemigroup.idempotents S → f ∈ InverseSemigroup.idempotents S →
+          θ a e = θ a f := by
+  exact Iff.rfl
 
 /-- For any element $e \in S$ of an inverse semigroup, the constant family `cliffordConstTheta e`
 is idempotent-invariant. -/
 theorem isIdempotentInvariant_cliffordConstTheta {S : Type*} [InverseSemigroup S] (e : S) :
-    IsIdempotentInvariant (cliffordConstTheta e) :=
-  fun _ _ _ _ _ ↦ rfl
+    IsIdempotentInvariant (cliffordConstTheta e) := fun a _ _ _ _ ↦ by
+  simp only [cliffordConstTheta_apply]
 
 /-- For any idempotent $e \in E(S)$, `cliffordConstTheta e` ($\mathcal{E}(a, b) = (a b, e)$) is an
 idempotent-invariant semigroup pentagon solution on `S`. -/
 theorem isSemigroupPentagon_and_isIdempotentInvariant_cliffordConstTheta
     {S : Type*} [InverseSemigroup S] {e : S} (he : e ∈ InverseSemigroup.idempotents S) :
-    IsSemigroupPentagon (cliffordConstTheta e) ∧
+    IsPentagonTheta (cliffordConstTheta e) ∧
       IsIdempotentInvariant (cliffordConstTheta e) :=
   ⟨isSemigroupPentagon_cliffordConstTheta he, isIdempotentInvariant_cliffordConstTheta e⟩
 
@@ -172,6 +183,7 @@ section Example2
 
 /-- The semigroup endomorphism $\gamma$ on `ThreeElemClifford` ($\{1, a, b\}$) sending
 $1 \mapsto a$, $a \mapsto a$, and $b \mapsto b$. -/
+@[nolint defsWithUnderscore]
 def threeElemGamma : ThreeElemClifford →ₙ* ThreeElemClifford where
   toFun
     | ⟨true, _⟩ => threeA
@@ -184,13 +196,13 @@ def threeElemGamma : ThreeElemClifford →ₙ* ThreeElemClifford where
       rfl
 
 @[simp, grind =]
-lemma threeElemGamma_threeOne : threeElemGamma threeOne = threeA := rfl
+lemma threeElemGamma_threeOne : threeElemGamma threeOne = threeA := by rfl
 
 @[simp, grind =]
-lemma threeElemGamma_threeA : threeElemGamma threeA = threeA := rfl
+lemma threeElemGamma_threeA : threeElemGamma threeA = threeA := by rfl
 
 @[simp, grind =]
-lemma threeElemGamma_threeB : threeElemGamma threeB = threeB := rfl
+lemma threeElemGamma_threeB : threeElemGamma threeB = threeB := by rfl
 
 /-- On `ThreeElemClifford`, `threeElemGamma` agrees with left multiplication by `threeA`. -/
 theorem threeElemGamma_eq_threeA_mul (x : ThreeElemClifford) :
@@ -207,25 +219,27 @@ theorem threeElemGamma_idem (x : ThreeElemClifford) :
 
 /-- The semigroup map family $\theta_x(y) = \gamma(y)$ on `ThreeElemClifford` induced by
 `threeElemGamma`. -/
+@[nolint defsWithUnderscore]
 def threeElemInvTheta :
     ThreeElemClifford → ThreeElemClifford → ThreeElemClifford :=
   ofIdempotentEnd threeElemGamma
 
-lemma threeElemInvTheta_def : threeElemInvTheta = ofIdempotentEnd threeElemGamma := rfl
+lemma threeElemInvTheta_def : threeElemInvTheta = ofIdempotentEnd threeElemGamma := by rfl
 
 @[simp, grind =]
 lemma threeElemInvTheta_apply (x y : ThreeElemClifford) :
-    threeElemInvTheta x y = threeElemGamma y := rfl
+    threeElemInvTheta x y = threeElemGamma y := ofIdempotentEnd_apply threeElemGamma x y
 
 /-- `threeElemInvTheta` satisfies the semigroup pentagon axioms on `ThreeElemClifford`. -/
-theorem isSemigroupPentagon_threeElemInvTheta : IsSemigroupPentagon threeElemInvTheta :=
-  isSemigroupPentagon_ofIdempotentEnd threeElemGamma_idem
+theorem isSemigroupPentagon_threeElemInvTheta : IsPentagonTheta threeElemInvTheta :=
+  isPentagonTheta_ofIdempotentEnd threeElemGamma_idem
 
 /-- `threeElemInvTheta` is idempotent-invariant on `ThreeElemClifford`. -/
 theorem isIdempotentInvariant_threeElemInvTheta : IsIdempotentInvariant threeElemInvTheta := by
   intro x e f he hf
   rw [idempotents_threeElemClifford] at he hf
-  rcases he with rfl | rfl <;> rcases hf with rfl | rfl <;> rfl
+  rcases he with rfl | rfl <;> rcases hf with rfl | rfl <;>
+    simp only [threeElemInvTheta_apply, threeElemGamma_threeOne, threeElemGamma_threeA]
 
 /-- `threeElemInvTheta` is distinct from `cliffordConstTheta e` for every element
 `e : ThreeElemClifford`. -/
@@ -249,17 +263,18 @@ section Proposition11
 /-- A subset $R \subseteq S$ of a semigroup `S` is a *system of representatives* (congruence
 transversal) for a multiplicative congruence `ρ : Con S` if every congruence class in `ρ.Quotient`
 contains a unique element of `R`. -/
+@[nolint defsWithUnderscore]
 def IsCongruenceTransversal {S : Type*} [Semigroup S] (ρ : Con S) (R : Set S) : Prop :=
   ∀ q : ρ.Quotient, ∃! r : S, r ∈ R ∧ (r : ρ.Quotient) = q
 
 lemma isCongruenceTransversal_def {S : Type*} [Semigroup S] (ρ : Con S) (R : Set S) :
-    IsCongruenceTransversal ρ R = ∀ q : ρ.Quotient, ∃! r : S, r ∈ R ∧ (r : ρ.Quotient) = q :=
+    IsCongruenceTransversal ρ R = ∀ q : ρ.Quotient, ∃! r : S, r ∈ R ∧ (r : ρ.Quotient) = q := by
   rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isCongruenceTransversal_iff {S : Type*} [Semigroup S] {ρ : Con S} {R : Set S} :
-    IsCongruenceTransversal ρ R ↔ ∀ q : ρ.Quotient, ∃! r : S, r ∈ R ∧ (r : ρ.Quotient) = q :=
-  Iff.rfl
+    IsCongruenceTransversal ρ R ↔ ∀ q : ρ.Quotient, ∃! r : S, r ∈ R ∧ (r : ρ.Quotient) = q := by
+  exact Iff.rfl
 
 /-- Elementwise characterization of `IsCongruenceTransversal`: every $a \in S$ is `ρ`-related to a
 unique representative $r \in R$. -/
@@ -284,25 +299,26 @@ theorem IsCongruenceTransversal.eq_of_rel {S : Type*} [Semigroup S] {ρ : Con S}
 
 /-- The semigroup map family $\theta^\mu_a(b) = \mu(a)^* \mu(a b)$ induced by a map $\mu : S \to S$
 on an inverse semigroup `S`. -/
+@[nolint defsWithUnderscore]
 def ofRepresentativeMap {S : Type*} [InverseSemigroup S] (μ : S → S) (a b : S) : S :=
   star (μ a) * μ (a * b)
 
 lemma ofRepresentativeMap_def {S : Type*} [InverseSemigroup S] (μ : S → S) (a b : S) :
-    ofRepresentativeMap μ a b = star (μ a) * μ (a * b) := rfl
+    ofRepresentativeMap μ a b = star (μ a) * μ (a * b) := by rfl
 
 @[simp, grind =]
 lemma ofRepresentativeMap_apply {S : Type*} [InverseSemigroup S] (μ : S → S) (a b : S) :
-    ofRepresentativeMap μ a b = star (μ a) * μ (a * b) := rfl
+    ofRepresentativeMap μ a b = star (μ a) * μ (a * b) := by rfl
 
 /-- If `ρ` is a group congruence on an inverse semigroup `S`, `R` is a system of representatives of
 `S / ρ`, and `μ : S → S` selects `μ a ∈ R` in the `ρ`-class of `a` while satisfying
 $\mu(a b) = \mu(a) \mu(a)^* \mu(a b)$ for all $a, b \in S$, then `ofRepresentativeMap μ` satisfies
-`IsSemigroupPentagon`. -/
+`YangBaxter.IsPentagonTheta`. -/
 theorem isSemigroupPentagon_ofRepresentativeMap {S : Type*} [InverseSemigroup S]
     {ρ : Con S} (hgrp : ρ.IsGroupCongruence) {R : Set S} (hR : IsCongruenceTransversal ρ R)
     {μ : S → S} (hμ_mem : ∀ a : S, μ a ∈ R) (hμ_rel : ∀ a : S, ρ (μ a) a)
     (hμ_cond : ∀ a b : S, μ (a * b) = μ a * star (μ a) * μ (a * b)) :
-    IsSemigroupPentagon (ofRepresentativeMap μ) := by
+    IsPentagonTheta (ofRepresentativeMap μ) := by
   have hμ_inv_mul : ∀ x y : S, μ (star (μ x) * μ (x * y)) = μ y := fun x y ↦ by
     have : Nonempty S := ⟨x⟩
     have hidem := InverseSemigroup.isGroupCongruence_iff_forall_idempotent_rel.mp hgrp
@@ -359,10 +375,57 @@ theorem ofRepresentativeMap_pentagon_and_idempotentInvariant {S : Type*} [Invers
     {ρ : Con S} (hgrp : ρ.IsGroupCongruence) {R : Set S} (hR : IsCongruenceTransversal ρ R)
     {μ : S → S} (hμ_mem : ∀ a : S, μ a ∈ R) (hμ_rel : ∀ a : S, ρ (μ a) a)
     (hμ_cond : ∀ a b : S, μ (a * b) = μ a * star (μ a) * μ (a * b)) :
-    IsSemigroupPentagon (ofRepresentativeMap μ) ∧
+    IsPentagonTheta (ofRepresentativeMap μ) ∧
       IsIdempotentInvariant (ofRepresentativeMap μ) :=
   ⟨isSemigroupPentagon_ofRepresentativeMap hgrp hR hμ_mem hμ_rel hμ_cond,
     isIdempotentInvariant_ofRepresentativeMap hgrp hR hμ_mem hμ_rel⟩
+
+/-- Unconditional non-degenerate joint witness for Proposition 11 on `ThreeElemClifford` via the
+2-class group congruence induced by `threeElemGamma` with transversal `{threeA, threeB}`. -/
+theorem ofRepresentativeMap_threeElem_witness :
+    ∃ (ρ : Con ThreeElemClifford) (R : Set ThreeElemClifford)
+      (μ : ThreeElemClifford → ThreeElemClifford),
+      ρ.IsGroupCongruence ∧ IsCongruenceTransversal ρ R ∧
+        (∀ a : ThreeElemClifford, μ a ∈ R) ∧ (∀ a : ThreeElemClifford, ρ (μ a) a) ∧
+        (∀ a b : ThreeElemClifford, μ (a * b) = μ a * star (μ a) * μ (a * b)) ∧
+        IsPentagonTheta (ofRepresentativeMap μ) ∧
+        IsIdempotentInvariant (ofRepresentativeMap μ) ∧
+        Nontrivial R ∧ ∃ a b : ThreeElemClifford, ¬ ρ a b := by
+  let ρ : Con ThreeElemClifford :=
+    { r := fun x y ↦ threeElemGamma x = threeElemGamma y
+      iseqv := ⟨fun _ ↦ rfl, fun h ↦ h.symm, fun h₁ h₂ ↦ h₁.trans h₂⟩
+      mul' := fun h₁ h₂ ↦ by
+        simp only [map_mul, h₁, h₂] }
+  let R : Set ThreeElemClifford := {threeA, threeB}
+  have hgrp : ρ.IsGroupCongruence := by
+    have : Nonempty ThreeElemClifford := ⟨threeOne⟩
+    refine InverseSemigroup.isGroupCongruence_iff_forall_idempotent_rel.mpr fun e he f hf ↦ ?_
+    rw [idempotents_threeElemClifford] at he hf
+    rcases he with rfl | rfl <;> rcases hf with rfl | rfl <;> rfl
+  have hμ_mem : ∀ a : ThreeElemClifford, threeElemGamma a ∈ R := fun a ↦ by
+    rcases threeElemClifford_cases a with rfl | rfl | rfl <;> simp [R]
+  have hμ_rel : ∀ a : ThreeElemClifford, ρ (threeElemGamma a) a := threeElemGamma_idem
+  have hR : IsCongruenceTransversal ρ R := by
+    rw [isCongruenceTransversal_iff_forall_existsUnique_rel]
+    intro a
+    refine ⟨threeElemGamma a, ⟨hμ_mem a, hμ_rel a⟩, ?_⟩
+    rintro r ⟨hrR, hr⟩
+    rcases hrR with rfl | rfl
+    · exact threeElemGamma_threeA.symm.trans hr
+    · exact threeElemGamma_threeB.symm.trans hr
+  have hμ_cond : ∀ a b : ThreeElemClifford,
+      threeElemGamma (a * b) =
+        threeElemGamma a * star (threeElemGamma a) * threeElemGamma (a * b) := fun a b ↦ by
+    rcases threeElemClifford_cases a with rfl | rfl | rfl <;>
+      rcases threeElemClifford_cases b with rfl | rfl | rfl <;>
+      simp [threeElemGamma_threeOne, threeElemGamma_threeA, threeElemGamma_threeB]
+  have hsol := ofRepresentativeMap_pentagon_and_idempotentInvariant
+    hgrp hR hμ_mem hμ_rel hμ_cond
+  have hnt : Nontrivial R :=
+    ⟨⟨threeA, by simp [R]⟩, ⟨threeB, by simp [R]⟩, fun h ↦
+      threeA_ne_threeB (congrArg Subtype.val h)⟩
+  exact ⟨ρ, R, threeElemGamma, hgrp, hR, hμ_mem, hμ_rel, hμ_cond, hsol.1, hsol.2, hnt,
+    threeA, threeB, threeA_ne_threeB⟩
 
 end Proposition11
 
@@ -374,7 +437,7 @@ variable {S : Type*} [InverseSemigroup S] {θ : S → S → S}
 
 /-- For an idempotent-invariant semigroup pentagon solution `θ` on an inverse semigroup `S`,
 $\theta_e = \theta_f$ for all idempotents $e, f \in E(S)$. -/
-theorem IsIdempotentInvariant.theta_idempotent_eq (hθ : IsSemigroupPentagon θ)
+theorem IsIdempotentInvariant.theta_idempotent_eq (hθ : IsPentagonTheta θ)
     (hinv : IsIdempotentInvariant θ) {e f : S} (he : e ∈ InverseSemigroup.idempotents S)
     (hf : f ∈ InverseSemigroup.idempotents S) : θ e = θ f := by
   have hmul_eq : ∀ {u v : S}, u ∈ InverseSemigroup.idempotents S →
@@ -385,15 +448,15 @@ theorem IsIdempotentInvariant.theta_idempotent_eq (hθ : IsSemigroupPentagon θ)
       rw [← mul_assoc, InverseSemigroup.mem_idempotents_iff.mp hv]
     funext c
     calc
-      θ u c = θ (θ v u) (θ (v * u) c) := (hθ.theta_theta v u c).symm
+      θ u c = θ (θ v u) (θ (v * u) c) := (hθ.theta_theta_eq v u c).symm
       _ = θ (θ v (v * u)) (θ (v * (v * u)) c) := by rw [hinv v hu hvu, hvv_u]
-      _ = θ (v * u) c := hθ.theta_theta v (v * u) c
+      _ = θ (v * u) c := hθ.theta_theta_eq v (v * u) c
   rw [hmul_eq he hf, hmul_eq hf he, InverseSemigroup.comm_of_idempotent hf he]
 
 /-- Right-idempotent absorption in the subscript: for an idempotent-invariant semigroup pentagon
 solution `θ` on an inverse semigroup `S`, $\theta_{a e} = \theta_a$ for all $a \in S$ and
 $e \in E(S)$. -/
-theorem IsIdempotentInvariant.theta_mul_idempotent (hθ : IsSemigroupPentagon θ)
+theorem IsIdempotentInvariant.theta_mul_idempotent (hθ : IsPentagonTheta θ)
     (hinv : IsIdempotentInvariant θ) (a : S) {e : S}
     (he : e ∈ InverseSemigroup.idempotents S) : θ (a * e) = θ a := by
   have hsaa : star a * a ∈ InverseSemigroup.idempotents S :=
@@ -402,32 +465,32 @@ theorem IsIdempotentInvariant.theta_mul_idempotent (hθ : IsSemigroupPentagon θ
     InverseSemigroup.mul_mem_idempotents hsaa he
   have hθ_sae : θ (star a) (a * e) = θ (star a) a := by
     calc
-      θ (star a) (a * e) = θ (star a) a * θ (star a * a) e := (hθ.theta_mul (star a) a e).symm
+      θ (star a) (a * e) = θ (star a) a * θ (star a * a) e := (hθ.mul_theta_mul (star a) a e).symm
       _ = θ (star a) a * θ (star a * a) (star a * a) := by rw [hinv (star a * a) he hsaa]
-      _ = θ (star a) (a * (star a * a)) := hθ.theta_mul (star a) a (star a * a)
+      _ = θ (star a) (a * (star a * a)) := hθ.mul_theta_mul (star a) a (star a * a)
       _ = θ (star a) a := by rw [← mul_assoc a (star a) a, InverseSemigroup.mul_star_mul_self a]
   funext c
   calc
     θ (a * e) c = θ (θ (star a) (a * e)) (θ (star a * (a * e)) c) :=
-      (hθ.theta_theta (star a) (a * e) c).symm
+      (hθ.theta_theta_eq (star a) (a * e) c).symm
     _ = θ (θ (star a) a) (θ ((star a * a) * e) c) := by rw [hθ_sae, mul_assoc (star a) a e]
     _ = θ (θ (star a) a) (θ (star a * a) c) := by rw [hinv.theta_idempotent_eq hθ hsaae hsaa]
-    _ = θ a c := hθ.theta_theta (star a) a c
+    _ = θ a c := hθ.theta_theta_eq (star a) a c
 
 /-- Every idempotent-invariant semigroup pentagon solution `θ` maps idempotents to idempotents:
 $\theta_a(e) \in E(S)$ for all $a \in S$ and $e \in E(S)$. -/
-theorem IsIdempotentInvariant.theta_apply_idempotent_mem (hθ : IsSemigroupPentagon θ)
+theorem IsIdempotentInvariant.theta_apply_idempotent_mem (hθ : IsPentagonTheta θ)
     (hinv : IsIdempotentInvariant θ) (a : S) {e : S}
     (he : e ∈ InverseSemigroup.idempotents S) : θ a e ∈ InverseSemigroup.idempotents S := by
   rw [InverseSemigroup.mem_idempotents_iff]
   calc
     θ a e * θ a e = θ a e * θ (a * e) e := by rw [hinv.theta_mul_idempotent hθ a he]
-    _ = θ a (e * e) := hθ.theta_mul a e e
+    _ = θ a (e * e) := hθ.mul_theta_mul a e e
     _ = θ a e := by rw [InverseSemigroup.mem_idempotents_iff.mp he]
 
 /-- Left-absorption of $\theta_a$ by $\theta_e$: for an idempotent-invariant semigroup pentagon
 solution `θ`, $\theta_e \circ \theta_a = \theta_e$ for all $a \in S$ and $e \in E(S)$. -/
-theorem IsIdempotentInvariant.theta_idempotent_comp (hθ : IsSemigroupPentagon θ)
+theorem IsIdempotentInvariant.theta_idempotent_comp (hθ : IsPentagonTheta θ)
     (hinv : IsIdempotentInvariant θ) (a : S) {e : S}
     (he : e ∈ InverseSemigroup.idempotents S) : θ e ∘ θ a = θ e := by
   funext c
@@ -435,26 +498,26 @@ theorem IsIdempotentInvariant.theta_idempotent_comp (hθ : IsSemigroupPentagon �
   calc
     θ e (θ a c) = θ (θ a e) (θ (a * e) c) := by
       rw [hinv.theta_idempotent_eq hθ he hθae, hinv.theta_mul_idempotent hθ a he]
-    _ = θ e c := hθ.theta_theta a e c
+    _ = θ e c := hθ.theta_theta_eq a e c
 
 /-- Left-idempotent invariance in the argument: for an idempotent-invariant semigroup pentagon
 solution `θ`, $\theta_a(b) = \theta_a(e b)$ for all $a, b \in S$ and $e \in E(S)$. -/
-theorem IsIdempotentInvariant.theta_idempotent_mul (hθ : IsSemigroupPentagon θ)
+theorem IsIdempotentInvariant.theta_idempotent_mul (hθ : IsPentagonTheta θ)
     (hinv : IsIdempotentInvariant θ) {e : S} (he : e ∈ InverseSemigroup.idempotents S)
     (a b : S) : θ a b = θ a (e * b) := by
   have hbb : b * star b ∈ InverseSemigroup.idempotents S :=
     InverseSemigroup.mul_star_self_mem_idempotents b
   calc
     θ a b = θ a ((b * star b) * b) := by rw [InverseSemigroup.mul_star_mul_self b]
-    _ = θ a (b * star b) * θ (a * (b * star b)) b := (hθ.theta_mul a (b * star b) b).symm
+    _ = θ a (b * star b) * θ (a * (b * star b)) b := (hθ.mul_theta_mul a (b * star b) b).symm
     _ = θ a e * θ (a * e) b := by
           rw [hinv a hbb he, hinv.theta_mul_idempotent hθ a hbb,
             hinv.theta_mul_idempotent hθ a he]
-    _ = θ a (e * b) := hθ.theta_mul a e b
+    _ = θ a (e * b) := hθ.mul_theta_mul a e b
 
 /-- Involution formula at an idempotent subscript: for an idempotent-invariant semigroup pentagon
 solution `θ`, $(\theta_e(a))^* = \theta_{e a}(a^*)$ for all $e \in E(S)$ and $a \in S$. -/
-theorem IsIdempotentInvariant.star_theta_idempotent (hθ : IsSemigroupPentagon θ)
+theorem IsIdempotentInvariant.star_theta_idempotent (hθ : IsPentagonTheta θ)
     (hinv : IsIdempotentInvariant θ) {e : S} (he : e ∈ InverseSemigroup.idempotents S)
     (a : S) : star (θ e a) = θ (e * a) (star a) := by
   symm
@@ -471,16 +534,16 @@ theorem IsIdempotentInvariant.star_theta_idempotent (hθ : IsSemigroupPentagon �
   · calc
       θ e a * θ (e * a) (star a) * θ e a
           = θ e (a * star a) * θ (e * (a * star a)) a := by
-            rw [hθ.theta_mul e a (star a), hinv.theta_mul_idempotent hθ e haa]
-      _ = θ e ((a * star a) * a) := hθ.theta_mul e (a * star a) a
+            rw [hθ.mul_theta_mul e a (star a), hinv.theta_mul_idempotent hθ e haa]
+      _ = θ e ((a * star a) * a) := hθ.mul_theta_mul e (a * star a) a
       _ = θ e a := by rw [InverseSemigroup.mul_star_mul_self a]
   · calc
       θ (e * a) (star a) * θ e a * θ (e * a) (star a)
           = (θ (e * a) (star a) * θ ((e * a) * star a) a) * θ (e * a) (star a) := by
             rw [hinv.theta_idempotent_eq hθ he heaa]
       _ = θ (e * a) (star a * a) * θ ((e * a) * (star a * a)) (star a) := by
-            rw [hθ.theta_mul (e * a) (star a) a, hinv.theta_mul_idempotent hθ (e * a) hsaa]
-      _ = θ (e * a) ((star a * a) * star a) := hθ.theta_mul (e * a) (star a * a) (star a)
+            rw [hθ.mul_theta_mul (e * a) (star a) a, hinv.theta_mul_idempotent hθ (e * a) hsaa]
+      _ = θ (e * a) ((star a * a) * star a) := hθ.mul_theta_mul (e * a) (star a * a) (star a)
       _ = θ (e * a) (star a) := by rw [InverseSemigroup.star_mul_self_mul_star a]
 
 end Lemma12
@@ -493,7 +556,7 @@ variable {S : Type*} [InverseSemigroup S] {θ : S → S → S}
 
 /-- For an idempotent-invariant semigroup pentagon solution `θ`, the kernel `cliffordKernel θ`
 simplifies to $\{a \in S \mid \forall e \in E(S),\; \theta_e(a) \in E(S)\}$. -/
-theorem IsIdempotentInvariant.mem_cliffordKernel_iff (hθ : IsSemigroupPentagon θ)
+theorem IsIdempotentInvariant.mem_cliffordKernel_iff (hθ : IsPentagonTheta θ)
     (hinv : IsIdempotentInvariant θ) {a : S} :
     a ∈ cliffordKernel θ ↔
       ∀ e ∈ InverseSemigroup.idempotents S, θ e a ∈ InverseSemigroup.idempotents S := by
@@ -510,7 +573,7 @@ theorem IsIdempotentInvariant.mem_cliffordKernel_iff (hθ : IsSemigroupPentagon 
 idempotent-invariant pentagon solution, $e \in E(S)$, and $a e \in \mathrm{cliffordKernel}\,\theta$,
 then $a \in \mathrm{cliffordKernel}\,\theta$. -/
 theorem IsIdempotentInvariant.mem_cliffordKernel_of_mul_idempotent
-    (hC : Semigroup.IsCliffordSemigroup S) (hθ : IsSemigroupPentagon θ)
+    (hC : Semigroup.IsCliffordSemigroup S) (hθ : IsPentagonTheta θ)
     (hinv : IsIdempotentInvariant θ) {a e : S} (he : e ∈ InverseSemigroup.idempotents S)
     (hae : a * e ∈ cliffordKernel θ) : a ∈ cliffordKernel θ := by
   rw [hinv.mem_cliffordKernel_iff hθ] at hae ⊢
@@ -521,42 +584,47 @@ theorem IsIdempotentInvariant.mem_cliffordKernel_of_mul_idempotent
 /-- On a Clifford semigroup `S`, `(cliffordKernel θ, ⊤)` is a congruence pair for every
 idempotent-invariant semigroup pentagon solution `θ`. -/
 theorem IsIdempotentInvariant.isCongruencePair_cliffordKernel
-    (hC : Semigroup.IsCliffordSemigroup S) (hθ : IsSemigroupPentagon θ)
+    (hC : Semigroup.IsCliffordSemigroup S) (hθ : IsPentagonTheta θ)
     (hinv : IsIdempotentInvariant θ) :
-    InverseSemigroup.IsCongruencePair (cliffordKernel θ)
+    PaperLib.InverseSemigroup.IsCongruencePair (cliffordKernel θ)
       (⊤ : Con (Semigroup.IdempotentPoset S)) :=
-  InverseSemigroup.isCongruencePair_top_iff.mpr
+  PaperLib.InverseSemigroup.isCongruencePair_top_iff.mpr
     ⟨isNormalSubsemigroup_cliffordKernel hC hθ,
-      fun _ _ he hae ↦ hinv.mem_cliffordKernel_of_mul_idempotent hC hθ he hae⟩
+      fun {_ _} he hae ↦ hinv.mem_cliffordKernel_of_mul_idempotent hC hθ he hae⟩
 
 /-- Bundled congruence pair `(cliffordKernelNormal, ⊤)` associated to an idempotent-invariant
 semigroup pentagon solution `θ` on a Clifford semigroup `S`. -/
+@[nolint defsWithUnderscore]
 def IsIdempotentInvariant.cliffordCongruencePair
-    (hC : Semigroup.IsCliffordSemigroup S) (hθ : IsSemigroupPentagon θ)
-    (hinv : IsIdempotentInvariant θ) : InverseSemigroup.CongruencePair S :=
-  InverseSemigroup.CongruencePair.ofTopTrace (cliffordKernelNormal hC hθ)
-    (fun _ _ he hae ↦ hinv.mem_cliffordKernel_of_mul_idempotent hC hθ he hae)
+    (hC : Semigroup.IsCliffordSemigroup S) (hθ : IsPentagonTheta θ)
+    (hinv : IsIdempotentInvariant θ) : PaperLib.InverseSemigroup.CongruencePair S :=
+  PaperLib.InverseSemigroup.CongruencePair.ofTopTrace (cliffordKernelNormal hC hθ)
+    (fun {_ _} he hae ↦ (mem_cliffordKernelNormal_iff hC hθ).mpr
+      (hinv.mem_cliffordKernel_of_mul_idempotent hC hθ he
+        ((mem_cliffordKernelNormal_iff hC hθ).mp hae)))
 
 lemma IsIdempotentInvariant.cliffordCongruencePair_def
-    (hC : Semigroup.IsCliffordSemigroup S) (hθ : IsSemigroupPentagon θ)
+    (hC : Semigroup.IsCliffordSemigroup S) (hθ : IsPentagonTheta θ)
     (hinv : IsIdempotentInvariant θ) :
     hinv.cliffordCongruencePair hC hθ =
-      InverseSemigroup.CongruencePair.ofTopTrace (cliffordKernelNormal hC hθ)
-        (fun _ _ he hae ↦ hinv.mem_cliffordKernel_of_mul_idempotent hC hθ he hae) :=
+      PaperLib.InverseSemigroup.CongruencePair.ofTopTrace (cliffordKernelNormal hC hθ)
+        (fun {_ _} he hae ↦ (mem_cliffordKernelNormal_iff hC hθ).mpr
+          (hinv.mem_cliffordKernel_of_mul_idempotent hC hθ he
+            ((mem_cliffordKernelNormal_iff hC hθ).mp hae))) := by
   rfl
 
 @[simp, grind =]
 lemma IsIdempotentInvariant.cliffordCongruencePair_ker
-    (hC : Semigroup.IsCliffordSemigroup S) (hθ : IsSemigroupPentagon θ)
+    (hC : Semigroup.IsCliffordSemigroup S) (hθ : IsPentagonTheta θ)
     (hinv : IsIdempotentInvariant θ) :
-    (hinv.cliffordCongruencePair hC hθ).ker = cliffordKernelNormal hC hθ :=
+    (hinv.cliffordCongruencePair hC hθ).ker = cliffordKernelNormal hC hθ := by
   rfl
 
 @[simp, grind =]
 lemma IsIdempotentInvariant.cliffordCongruencePair_trace
-    (hC : Semigroup.IsCliffordSemigroup S) (hθ : IsSemigroupPentagon θ)
+    (hC : Semigroup.IsCliffordSemigroup S) (hθ : IsPentagonTheta θ)
     (hinv : IsIdempotentInvariant θ) :
-    (hinv.cliffordCongruencePair hC hθ).trace = ⊤ :=
+    (hinv.cliffordCongruencePair hC hθ).trace = ⊤ := by
   rfl
 
 end Lemma14
@@ -570,19 +638,19 @@ variable {S : Type*} [InverseSemigroup S] {θ : S → S → S}
 /-- For every idempotent-invariant semigroup pentagon solution `θ` on an inverse semigroup `S` and
 every $e \in E(S)$, the map $\theta_e$ satisfies
 $\theta_e(a b) = \theta_e(a) (\theta_e(a))^* \theta_e(a b)$ for all $a, b \in S$. -/
-theorem IsIdempotentInvariant.theta_idempotent_cond (hθ : IsSemigroupPentagon θ)
+theorem IsIdempotentInvariant.theta_idempotent_cond (hθ : IsPentagonTheta θ)
     {e : S} (a b : S) :
     θ e (a * b) = θ e a * star (θ e a) * θ e (a * b) := by
   calc
-    θ e (a * b) = θ e a * θ (e * a) b := (hθ.theta_mul e a b).symm
+    θ e (a * b) = θ e a * θ (e * a) b := (hθ.mul_theta_mul e a b).symm
     _ = (θ e a * star (θ e a) * θ e a) * θ (e * a) b := by
           rw [InverseSemigroup.mul_star_mul_self (θ e a)]
     _ = θ e a * star (θ e a) * (θ e a * θ (e * a) b) := by simp only [mul_assoc]
-    _ = θ e a * star (θ e a) * θ e (a * b) := by rw [hθ.theta_mul e a b]
+    _ = θ e a * star (θ e a) * θ e (a * b) := by rw [hθ.mul_theta_mul e a b]
 
 /-- Reconstruction identity for idempotent-invariant solutions: for every $e \in E(S)$ and
 $a, b \in S$, $\theta_a(b) = (\theta_e(a))^* \theta_e(a b)$. -/
-theorem IsIdempotentInvariant.theta_eq_star_theta_mul (hθ : IsSemigroupPentagon θ)
+theorem IsIdempotentInvariant.theta_eq_star_theta_mul (hθ : IsPentagonTheta θ)
     (hinv : IsIdempotentInvariant θ) {e : S} (he : e ∈ InverseSemigroup.idempotents S)
     (a b : S) : θ a b = star (θ e a) * θ e (a * b) := by
   have hsaa : star a * a ∈ InverseSemigroup.idempotents S :=
@@ -592,13 +660,13 @@ theorem IsIdempotentInvariant.theta_eq_star_theta_mul (hθ : IsSemigroupPentagon
   calc
     θ a b = θ a ((star a * a) * b) := hinv.theta_idempotent_mul hθ hsaa a b
     _ = θ a (star a * (a * b)) := by rw [mul_assoc]
-    _ = θ a (star a) * θ (a * star a) (a * b) := (hθ.theta_mul a (star a) (a * b)).symm
-    _ = star (θ (a * star a) a) * θ (a * star a) (a * b) := by rw [hθ.theta_star_self a]
+    _ = θ a (star a) * θ (a * star a) (a * b) := (hθ.mul_theta_mul a (star a) (a * b)).symm
+    _ = star (θ (a * star a) a) * θ (a * star a) (a * b) := by rw [theta_star_self hθ a]
     _ = star (θ e a) * θ e (a * b) := by rw [hinv.theta_idempotent_eq hθ haa he]
 
 /-- Every idempotent-invariant semigroup pentagon solution `θ` equals `ofRepresentativeMap (θ e)`
 for any idempotent $e \in E(S)$. -/
-theorem IsIdempotentInvariant.eq_ofRepresentativeMap_theta (hθ : IsSemigroupPentagon θ)
+theorem IsIdempotentInvariant.eq_ofRepresentativeMap_theta (hθ : IsPentagonTheta θ)
     (hinv : IsIdempotentInvariant θ) {e : S} (he : e ∈ InverseSemigroup.idempotents S) :
     θ = ofRepresentativeMap (θ e) :=
   funext fun a ↦ funext fun b ↦ hinv.theta_eq_star_theta_mul hθ he a b
@@ -606,18 +674,18 @@ theorem IsIdempotentInvariant.eq_ofRepresentativeMap_theta (hθ : IsSemigroupPen
 /-- On a nonempty Clifford semigroup `S`, the congruence induced by
 `hinv.cliffordCongruencePair hC hθ` is a group congruence. -/
 theorem IsIdempotentInvariant.isGroupCongruence_conOfPair_of_nonempty [Nonempty S]
-    (hC : Semigroup.IsCliffordSemigroup S) (hθ : IsSemigroupPentagon θ)
+    (hC : Semigroup.IsCliffordSemigroup S) (hθ : IsPentagonTheta θ)
     (hinv : IsIdempotentInvariant θ) :
-    (InverseSemigroup.conOfPair (hinv.cliffordCongruencePair hC hθ)).IsGroupCongruence :=
-  (InverseSemigroup.isGroupCongruence_conOfPair_iff _).mpr
+    (PaperLib.InverseSemigroup.conOfPair (hinv.cliffordCongruencePair hC hθ)).IsGroupCongruence :=
+  (PaperLib.InverseSemigroup.isGroupCongruence_conOfPair_iff _).mpr
     (hinv.cliffordCongruencePair_trace hC hθ)
 
 /-- Given any element $x \in S$ (in particular any $e \in E(S)$), the congruence induced by
 `hinv.cliffordCongruencePair hC hθ` is a group congruence. -/
 theorem IsIdempotentInvariant.isGroupCongruence_conOfPair
-    (hC : Semigroup.IsCliffordSemigroup S) (hθ : IsSemigroupPentagon θ)
+    (hC : Semigroup.IsCliffordSemigroup S) (hθ : IsPentagonTheta θ)
     (hinv : IsIdempotentInvariant θ) (x : S) :
-    (InverseSemigroup.conOfPair (hinv.cliffordCongruencePair hC hθ)).IsGroupCongruence :=
+    (PaperLib.InverseSemigroup.conOfPair (hinv.cliffordCongruencePair hC hθ)).IsGroupCongruence :=
   have : Nonempty S := ⟨x⟩
   hinv.isGroupCongruence_conOfPair_of_nonempty hC hθ
 
@@ -625,10 +693,10 @@ theorem IsIdempotentInvariant.isGroupCongruence_conOfPair
 $\theta_e(a)$ lies in the `conOfPair (hinv.cliffordCongruencePair hC hθ)`-congruence class of $a$.
 -/
 theorem IsIdempotentInvariant.rel_theta_idempotent_self
-    (hC : Semigroup.IsCliffordSemigroup S) (hθ : IsSemigroupPentagon θ)
+    (hC : Semigroup.IsCliffordSemigroup S) (hθ : IsPentagonTheta θ)
     (hinv : IsIdempotentInvariant θ) {e : S} (he : e ∈ InverseSemigroup.idempotents S)
     (a : S) :
-    InverseSemigroup.conOfPair (hinv.cliffordCongruencePair hC hθ) (θ e a) a := by
+    PaperLib.InverseSemigroup.conOfPair (hinv.cliffordCongruencePair hC hθ) (θ e a) a := by
   have haa : a * star a ∈ InverseSemigroup.idempotents S :=
     InverseSemigroup.mul_star_self_mem_idempotents a
   have hk_left : star a * θ e a ∈ cliffordKernel θ := by
@@ -640,8 +708,8 @@ theorem IsIdempotentInvariant.rel_theta_idempotent_self
     have hinner : θ a (star a * θ e a) = star (θ e a) * θ e a := by
       calc
         θ a (star a * θ e a) = θ a (star a) * θ (a * star a) (θ e a) :=
-          (hθ.theta_mul a (star a) (θ e a)).symm
-        _ = star (θ (a * star a) a) * θ (a * star a) (θ e a) := by rw [hθ.theta_star_self a]
+          (hθ.mul_theta_mul a (star a) (θ e a)).symm
+        _ = star (θ (a * star a) a) * θ (a * star a) (θ e a) := by rw [theta_star_self hθ a]
         _ = star (θ e a) * θ e (θ e a) := by rw [hinv.theta_idempotent_eq hθ haa he]
         _ = star (θ e a) * θ e a :=
           congrArg (star (θ e a) * ·) (congr_fun (hinv.theta_idempotent_comp hθ e he) a)
@@ -654,18 +722,22 @@ theorem IsIdempotentInvariant.rel_theta_idempotent_self
         a * (star a * θ e a) * star a = (a * star a) * (θ e a * star a) := by simp only [mul_assoc]
         _ = (θ e a * star a) * (a * star a) := hC (a * star a) haa (θ e a * star a)
     rwa [heq] at hc
-  refine (InverseSemigroup.conOfPair_rel _).mpr ⟨trivial, ?_⟩
-  exact hinv.mem_cliffordKernel_of_mul_idempotent hC hθ haa hk_conj
+  refine (PaperLib.InverseSemigroup.conOfPair_rel _).mpr ?_
+  rw [hinv.cliffordCongruencePair_trace hC hθ, hinv.cliffordCongruencePair_ker hC hθ,
+    mem_cliffordKernelNormal_iff]
+  exact ⟨trivial, hinv.mem_cliffordKernel_of_mul_idempotent hC hθ haa hk_conj⟩
 
 /-- Elements of a Clifford semigroup `S` related by `conOfPair (hinv.cliffordCongruencePair hC hθ)`
 have the same image under $\theta_e$ for every $e \in E(S)$. -/
 theorem IsIdempotentInvariant.theta_idempotent_eq_of_rel
-    (hC : Semigroup.IsCliffordSemigroup S) (hθ : IsSemigroupPentagon θ)
+    (hC : Semigroup.IsCliffordSemigroup S) (hθ : IsPentagonTheta θ)
     (hinv : IsIdempotentInvariant θ) {e : S} (he : e ∈ InverseSemigroup.idempotents S)
-    {a b : S} (hab : InverseSemigroup.conOfPair (hinv.cliffordCongruencePair hC hθ) a b) :
+    {a b : S}
+    (hab : PaperLib.InverseSemigroup.conOfPair (hinv.cliffordCongruencePair hC hθ) a b) :
     θ e a = θ e b := by
-  have hab_ker : a * star b ∈ cliffordKernel θ :=
-    ((InverseSemigroup.conOfPair_rel _).mp hab).2
+  have hab_ker : a * star b ∈ cliffordKernel θ := by
+    have hmem := ((PaperLib.InverseSemigroup.conOfPair_rel _).mp hab).2
+    rwa [hinv.cliffordCongruencePair_ker hC hθ, mem_cliffordKernelNormal_iff] at hmem
   have hu : θ e (a * star b) ∈ InverseSemigroup.idempotents S :=
     (hinv.mem_cliffordKernel_iff hθ).mp hab_ker e he
   have hbb : b * star b ∈ InverseSemigroup.idempotents S :=
@@ -683,17 +755,17 @@ theorem IsIdempotentInvariant.theta_idempotent_eq_of_rel
       θ (e * (a * star b)) b = θ ((a * star b) * e) b := by rw [hC e he (a * star b)]
       _ = θ (a * star b) b := by rw [hinv.theta_mul_idempotent hθ (a * star b) he]
       _ = θ (θ e (a * star b)) (θ (e * (a * star b)) b) :=
-            (hθ.theta_theta e (a * star b) b).symm
+            (hθ.theta_theta_eq e (a * star b) b).symm
       _ = θ e (θ (e * (a * star b)) b) := by rw [hinv.theta_idempotent_eq hθ hu he]
       _ = θ e b := congr_fun (hinv.theta_idempotent_comp hθ (e * (a * star b)) he) b
   symm
   calc
     θ e b = θ e ((b * star b) * b) := by rw [InverseSemigroup.mul_star_mul_self b]
-    _ = θ e (b * star b) * θ (e * (b * star b)) b := (hθ.theta_mul e (b * star b) b).symm
+    _ = θ e (b * star b) * θ (e * (b * star b)) b := (hθ.mul_theta_mul e (b * star b) b).symm
     _ = θ e (a * star b) * θ e b := by
           rw [hθe_bb, hinv.theta_idempotent_eq hθ hebb he]
     _ = θ e (a * star b) * θ (e * (a * star b)) b := by rw [hθeab_b]
-    _ = θ e ((a * star b) * b) := hθ.theta_mul e (a * star b) b
+    _ = θ e ((a * star b) * b) := hθ.mul_theta_mul e (a * star b) b
     _ = θ e (a * (star b * b)) := by rw [mul_assoc]
     _ = θ e ((star b * b) * a) := by rw [← hC (star b * b) hsbb a]
     _ = θ e a := (hinv.theta_idempotent_mul hθ hsbb e a).symm
@@ -701,11 +773,12 @@ theorem IsIdempotentInvariant.theta_idempotent_eq_of_rel
 /-- For every idempotent $e \in E(S)$ of a Clifford semigroup `S`, the image `Set.range (θ e)` is a
 system of representatives for `conOfPair (hinv.cliffordCongruencePair hC hθ)`. -/
 theorem IsIdempotentInvariant.isSystemOfRepresentatives_range_theta
-    (hC : Semigroup.IsCliffordSemigroup S) (hθ : IsSemigroupPentagon θ)
+    (hC : Semigroup.IsCliffordSemigroup S) (hθ : IsPentagonTheta θ)
     (hinv : IsIdempotentInvariant θ) {e : S} (he : e ∈ InverseSemigroup.idempotents S) :
     IsCongruenceTransversal
-      (InverseSemigroup.conOfPair (hinv.cliffordCongruencePair hC hθ)) (Set.range (θ e)) := by
-  let ρ := InverseSemigroup.conOfPair (hinv.cliffordCongruencePair hC hθ)
+      (PaperLib.InverseSemigroup.conOfPair (hinv.cliffordCongruencePair hC hθ))
+      (Set.range (θ e)) := by
+  let ρ := PaperLib.InverseSemigroup.conOfPair (hinv.cliffordCongruencePair hC hθ)
   rw [isCongruenceTransversal_iff_forall_existsUnique_rel]
   intro a
   refine ⟨θ e a, ⟨⟨a, rfl⟩, hinv.rel_theta_idempotent_self hC hθ he a⟩, ?_⟩
@@ -722,23 +795,23 @@ $\theta_a(b) = (\theta_e(a))^* \theta_e(a b)$, and there exists a congruence pai
 `Set.range (θ e)` is a system of representatives of `S / conOfPair P`, and $(\theta_e(a), a) \in
 \mathrm{conOfPair}\,P$ for all $a \in S$. -/
 theorem IsIdempotentInvariant.description_theorem
-    (hC : Semigroup.IsCliffordSemigroup S) (hθ : IsSemigroupPentagon θ)
+    (hC : Semigroup.IsCliffordSemigroup S) (hθ : IsPentagonTheta θ)
     (hinv : IsIdempotentInvariant θ) :
     (∀ e ∈ InverseSemigroup.idempotents S, ∀ a b : S,
       θ e (a * b) = θ e a * star (θ e a) * θ e (a * b)) ∧
     (∀ e ∈ InverseSemigroup.idempotents S, ∀ a b : S,
       θ a b = star (θ e a) * θ e (a * b)) ∧
-    ∃ P : InverseSemigroup.CongruencePair S,
+    ∃ P : PaperLib.InverseSemigroup.CongruencePair S,
       (P.ker : Set S) = cliffordKernel θ ∧ P.trace = ⊤ ∧
       ∀ e ∈ InverseSemigroup.idempotents S,
-        (InverseSemigroup.conOfPair P).IsGroupCongruence ∧
-        IsCongruenceTransversal (InverseSemigroup.conOfPair P) (Set.range (θ e)) ∧
-        ∀ a : S, InverseSemigroup.conOfPair P (θ e a) a :=
+        (PaperLib.InverseSemigroup.conOfPair P).IsGroupCongruence ∧
+        IsCongruenceTransversal (PaperLib.InverseSemigroup.conOfPair P) (Set.range (θ e)) ∧
+        ∀ a : S, PaperLib.InverseSemigroup.conOfPair P (θ e a) a :=
   ⟨fun _ _ a b ↦ IsIdempotentInvariant.theta_idempotent_cond hθ a b,
     fun _ he a b ↦ hinv.theta_eq_star_theta_mul hθ he a b,
     hinv.cliffordCongruencePair hC hθ,
-    rfl,
-    rfl,
+    by rw [hinv.cliffordCongruencePair_ker hC hθ, coe_cliffordKernelNormal],
+    hinv.cliffordCongruencePair_trace hC hθ,
     fun e he ↦ ⟨hinv.isGroupCongruence_conOfPair hC hθ e,
       hinv.isSystemOfRepresentatives_range_theta hC hθ he,
       hinv.rel_theta_idempotent_self hC hθ he⟩⟩
@@ -755,12 +828,12 @@ variable {S : Type*} [InverseSemigroup S]
 idempotent-invariant pentagon solutions $\theta$ and $\eta$ on `S` if and only if
 $\psi(\theta_e(a)) = \eta_e(\psi(a))$ for all $e \in E(S)$ and $a \in S$. -/
 theorem IsIdempotentInvariant.isSemigroupPentagonIso_iff {θ η : S → S → S}
-    (hθ : IsSemigroupPentagon θ) (hθ_inv : IsIdempotentInvariant θ)
-    (hη : IsSemigroupPentagon η) (hη_inv : IsIdempotentInvariant η)
+    (hθ : IsPentagonTheta θ) (hθ_inv : IsIdempotentInvariant θ)
+    (hη : IsPentagonTheta η) (hη_inv : IsIdempotentInvariant η)
     (ψ : S ≃* S) :
-    IsSemigroupPentagonIso ψ θ η ↔
+    IsPentagonThetaIso θ η ψ ↔
       ∀ e ∈ InverseSemigroup.idempotents S, ∀ a : S, ψ (θ e a) = η e (ψ a) := by
-  rw [PentagonEquation.isSemigroupPentagonIso_iff]
+  rw [YangBaxter.isPentagonThetaIso_iff]
   constructor
   · intro hψ e he a
     have hψe : ψ e ∈ InverseSemigroup.idempotents S := by
@@ -787,19 +860,20 @@ theorem IsIdempotentInvariant.isSemigroupPentagonIso_iff {θ η : S → S → S}
 semigroup `S` are isomorphic if and only if there exists an automorphism $\psi : S \simeq_* S$
 satisfying $\psi(\theta_e(a)) = \eta_e(\psi(a))$ for all $e \in E(S)$ and $a \in S$. -/
 theorem IsIdempotentInvariant.areSemigroupPentagonIsomorphic_iff {θ η : S → S → S}
-    (hθ : IsSemigroupPentagon θ) (hθ_inv : IsIdempotentInvariant θ)
-    (hη : IsSemigroupPentagon η) (hη_inv : IsIdempotentInvariant η) :
+    (hθ : IsPentagonTheta θ) (hθ_inv : IsIdempotentInvariant θ)
+    (hη : IsPentagonTheta η) (hη_inv : IsIdempotentInvariant η) :
     AreSemigroupPentagonIsomorphic θ η ↔
       ∃ ψ : S ≃* S, ∀ e ∈ InverseSemigroup.idempotents S, ∀ a : S, ψ (θ e a) = η e (ψ a) :=
-  exists_congr fun ψ ↦ hθ_inv.isSemigroupPentagonIso_iff hθ hη hη_inv ψ
+  (PaperLib.PentagonEquation.areSemigroupPentagonIsomorphic_iff θ η).trans
+    (exists_congr fun ψ ↦ hθ_inv.isSemigroupPentagonIso_iff hθ hη hη_inv ψ)
 
 /-- Any isomorphism $\psi : S \simeq_* S$ between idempotent-invariant pentagon solutions $\theta$
 and $\eta$ maps the representative set `Set.range (θ e)` onto `η e '' (ψ '' Set.univ)` (which
 equals `Set.range (η e)`). -/
 theorem IsIdempotentInvariant.image_range_theta_eq_of_isSemigroupPentagonIso
-    {θ η : S → S → S} (hθ : IsSemigroupPentagon θ) (hθ_inv : IsIdempotentInvariant θ)
-    (hη : IsSemigroupPentagon η) (hη_inv : IsIdempotentInvariant η)
-    {ψ : S ≃* S} (hψ : IsSemigroupPentagonIso ψ θ η)
+    {θ η : S → S → S} (hθ : IsPentagonTheta θ) (hθ_inv : IsIdempotentInvariant θ)
+    (hη : IsPentagonTheta η) (hη_inv : IsIdempotentInvariant η)
+    {ψ : S ≃* S} (hψ : IsPentagonThetaIso θ η ψ)
     {e : S} (he : e ∈ InverseSemigroup.idempotents S) :
     ψ '' Set.range (θ e) = η e '' (ψ '' Set.univ) ∧
       ψ '' Set.range (θ e) = Set.range (η e) := by
@@ -846,7 +920,7 @@ private def c4x2Rep2 (x : Multiplicative (ZMod 4 × ZMod 2)) :
 
 private lemma isGroupTransversal_c4x2Rep1 : IsGroupTransversal c4x2Subgroup1 c4x2Rep1 := by
   rw [isGroupTransversal_iff]
-  refine ⟨fun x ↦ ?_, fun x y ↦ ?_⟩
+  refine ⟨fun x ↦ ?_, fun {x y} ↦ ?_⟩
   · change (Multiplicative.toAdd ((c4x2Rep1 x)⁻¹ * x)).2 = 0 ∧
       ((Multiplicative.toAdd ((c4x2Rep1 x)⁻¹ * x)).1 = 0 ∨
         (Multiplicative.toAdd ((c4x2Rep1 x)⁻¹ * x)).1 = 2)
@@ -858,7 +932,7 @@ private lemma isGroupTransversal_c4x2Rep1 : IsGroupTransversal c4x2Subgroup1 c4x
 
 private lemma isGroupTransversal_c4x2Rep2 : IsGroupTransversal c4x2Subgroup2 c4x2Rep2 := by
   rw [isGroupTransversal_iff]
-  refine ⟨fun x ↦ ?_, fun x y ↦ ?_⟩
+  refine ⟨fun x ↦ ?_, fun {x y} ↦ ?_⟩
   · change (Multiplicative.toAdd ((c4x2Rep2 x)⁻¹ * x)).1 = 0
     revert x; decide
   · change (Multiplicative.toAdd (x⁻¹ * y)).1 = 0 → c4x2Rep2 x = c4x2Rep2 y
@@ -874,8 +948,8 @@ theorem not_areSemigroupPentagonIsomorphic_of_image_range_eq :
     let S := Semigroup.GroupAsInverseSemigroup (Multiplicative (ZMod 4 × ZMod 2))
     Semigroup.IsCliffordSemigroup S ∧
       ∃ θ η : S → S → S,
-        IsSemigroupPentagon θ ∧ IsIdempotentInvariant θ ∧
-        IsSemigroupPentagon η ∧ IsIdempotentInvariant η ∧
+        IsPentagonTheta θ ∧ IsIdempotentInvariant θ ∧
+        IsPentagonTheta η ∧ IsIdempotentInvariant η ∧
         (∃ ψ : S ≃* S, ∀ e ∈ InverseSemigroup.idempotents S,
           ψ '' Set.range (θ e) = η e '' (ψ '' Set.univ)) ∧
         ¬ AreSemigroupPentagonIsomorphic θ η := by
@@ -891,18 +965,18 @@ theorem not_areSemigroupPentagonIsomorphic_of_image_range_eq :
       left_inv := fun _ ↦ rfl
       right_inv := fun _ ↦ rfl
       map_mul' := fun _ _ ↦ rfl }
-  have hθ_iso : IsSemigroupPentagonIso hG_equiv θ (ofGroupTransversal c4x2Rep1) := fun x y ↦ by
-    simp only [θ, ofRepresentativeMap_apply, ofGroupTransversal_apply]
+  have hθ_iso : IsPentagonThetaIso θ (groupTheta c4x2Rep1) hG_equiv := fun x y ↦ by
+    simp only [θ, ofRepresentativeMap_apply, groupTheta_apply]
     rfl
-  have hη_iso : IsSemigroupPentagonIso hG_equiv η (ofGroupTransversal c4x2Rep2) := fun x y ↦ by
-    simp only [η, ofRepresentativeMap_apply, ofGroupTransversal_apply]
+  have hη_iso : IsPentagonThetaIso η (groupTheta c4x2Rep2) hG_equiv := fun x y ↦ by
+    simp only [η, ofRepresentativeMap_apply, groupTheta_apply]
     rfl
-  have hθ : IsSemigroupPentagon θ :=
-    hθ_iso.isSemigroupPentagon_iff.mpr
-      (isSemigroupPentagon_ofGroupTransversal isGroupTransversal_c4x2Rep1)
-  have hη : IsSemigroupPentagon η :=
-    hη_iso.isSemigroupPentagon_iff.mpr
-      (isSemigroupPentagon_ofGroupTransversal isGroupTransversal_c4x2Rep2)
+  have hθ : IsPentagonTheta θ :=
+    hθ_iso.isPentagonTheta_iff.mpr
+      (isPentagonTheta_groupTheta_of_isGroupTransversal isGroupTransversal_c4x2Rep1)
+  have hη : IsPentagonTheta η :=
+    hη_iso.isPentagonTheta_iff.mpr
+      (isPentagonTheta_groupTheta_of_isGroupTransversal isGroupTransversal_c4x2Rep2)
   have hidem_eq : ∀ {e : S}, e ∈ InverseSemigroup.idempotents S → e = 1 :=
     fun he ↦ mul_left_cancel (he.trans (mul_one _).symm)
   have hθ_inv : IsIdempotentInvariant θ := fun a e f he hf ↦ by
@@ -930,7 +1004,8 @@ theorem not_areSemigroupPentagonIsomorphic_of_image_range_eq :
     simp only [Set.mem_range, μ₁, μ₂, Semigroup.GroupAsInverseSemigroup.ext_iff]
     exact ⟨fun ⟨⟨x⟩, hx⟩ ↦ let ⟨x', hx'⟩ := (hrange y).mp ⟨x, hx⟩; ⟨⟨x'⟩, hx'⟩,
       fun ⟨⟨x⟩, hx⟩ ↦ let ⟨x', hx'⟩ := (hrange y).mpr ⟨x, hx⟩; ⟨⟨x'⟩, hx'⟩⟩
-  · rintro ⟨ψ, hψ⟩
+  · intro h
+    rcases (PaperLib.PentagonEquation.areSemigroupPentagonIsomorphic_iff θ η).mp h with ⟨ψ, hψ⟩
     have h1_idem : (1 : S) ∈ InverseSemigroup.idempotents S :=
       InverseSemigroup.mem_idempotents_iff.mpr (mul_one (1 : S))
     have heq := (hθ_inv.isSemigroupPentagonIso_iff hθ hη hη_inv ψ).mp hψ 1 h1_idem

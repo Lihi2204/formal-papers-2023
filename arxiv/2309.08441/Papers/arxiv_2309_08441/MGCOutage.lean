@@ -19,14 +19,15 @@ public import Papers.arxiv_2309_08441.BranchAsymptotics
 public import Papers.arxiv_2309_08441.ChannelModel
 
 /-!
-# Stage 2 MGC-FAS Outage Probability, Diversity Order, and Errata Witnesses (`arXiv:2309.08441v1`)
+# Stage 2 MGC-FAS Outage Probability, Diversity Order, and Notes (`arXiv:2309.08441v1`)
 
-This module proves Proposition 1 (`\label{Propos1}`, `\eqref{eqs9}`, `\eqref{eq10a}`,
-`\eqref{Apeq4}`, `\eqref{Apeq5}`), Remark 1, Proposition 2 (`\label{Propos2}`,
-`\eqref{eqs11}`), and Remark 2 of `Main.tex`
-(`arXiv:2309.08441v1`), together with the `M = 1` non-diversity specialization, the concrete
-intended-domain witness matching Figure 1 (`Main.tex:319`), and compiling counterexamples for the
-two typographical discrepancies documented in `README.md#formalization-notes`.
+This module proves Proposition 1 (Eq. (9), Eq. (10a), Eq. (15), Eq. (16)), Remark 1,
+Proposition 2 (Eq. (11)), and Remark 2 of `Main.tex` (`arXiv:2309.08441v1`), together with the
+`M = 1` non-diversity specialization, the concrete intended-domain witness matching Figure 1
+(`Main.tex:319`), and compiling counterexamples for the Eq. (5)/Eq. (7) and Eq. (16)
+discrepancies documented in `README.md#formalization-notes` (see
+`Papers/arxiv_2309_08441/CorrelatedCounterexample.lean` for the Discrepancy 3 correlated-branch
+counterexamples).
 
 ## Main declarations
 
@@ -34,57 +35,63 @@ two typographical discrepancies documented in `README.md#formalization-notes`.
   `Papers.arxiv_2309_08441.hasDerivAt_mgcApproxCDF`,
   `Papers.arxiv_2309_08441.mgcApproxOP_eq_cdf_gammaScaleMeasure`: exact shape--scale Gamma CDF
   and derivative identities for `mgcApproxCDF`, `mgcApproxPDF`, and `mgcApproxOP` (`Remark 1`,
-  `\eqref{eqs9}`, `\eqref{Apeq4a}`, `\eqref{Apeq4b}`).
+  Eq. (9), Eq. (15a), Eq. (15b)).
 * `Papers.arxiv_2309_08441.cdf_finiteGammaConv_branches_isEquivalent_mgcApproxCDF`,
   `Papers.arxiv_2309_08441.cdf_mgcFasGain_mgcPortMeasure_isEquivalent_mgcApproxCDF`,
   `Papers.arxiv_2309_08441.mgcPortMeasure_outageProb_isEquivalent_mgcApproxOP_atTop`,
   `Papers.arxiv_2309_08441.mgcIndependentTubes_outageProb_isEquivalent_mgcApproxOP_atTop`:
-  **Proposition 1** (`\label{Propos1}`, `\eqref{eqs9}`, `\eqref{eq10a}`–`\eqref{eq10c}`,
-  `\eqref{Apeq4}`, `\eqref{Apeq5}`) proving that the Stage-2 sum of independent sub-FAS branch
-  gains `mgcFasGain` has cumulative distribution asymptotically equivalent at `0⁺` to
+  **Proposition 1** (Eq. (9), Eqs. (10a)–(10c), Eq. (15), Eq. (16)) proving that the Stage-2 sum
+  of mutually independent sub-FAS branch gains `mgcFasGain` (retaining intra-branch correlation
+  `μ_{k,j}^2` within each tube) has cumulative distribution asymptotically equivalent at `0⁺` to
   `mgcApproxCDF` and exact outage probability asymptotically equivalent as `γBar → ∞` to
   `mgcApproxOP`.
 * `Papers.arxiv_2309_08441.mgcApproxOP_isEquivalent_mgcAsymptoticOP_atTop`,
   `Papers.arxiv_2309_08441.mgcPortMeasure_outageProb_isEquivalent_mgcAsymptoticOP_atTop`,
-  `Papers.arxiv_2309_08441.mgcAsymptoticOP_eq_arrayGain_mul_rpow`: **Proposition 2**
-  (`\label{Propos2}`, `\eqref{eqs11}`) proving high-SNR asymptotic equivalence between
-  `mgcApproxOP`, exact independent-branch MGC outage probability, and `mgcAsymptoticOP =
-  mgcArrayGain * γBar ^ (-alphaMGC)`.
+  `Papers.arxiv_2309_08441.mgcIndependentTubes_outageProb_isEquivalent_mgcAsymptoticOP_atTop`,
+  `Papers.arxiv_2309_08441.mgcAsymptoticOP_eq_arrayGain_mul_rpow`: **Proposition 2** (Eq. (11))
+  proving high-SNR asymptotic equivalence between `mgcApproxOP`, exact independent-branch MGC
+  outage probability, and `mgcAsymptoticOP = mgcArrayGain * γBar ^ (-alphaMGC)`.
 * `Papers.arxiv_2309_08441.tendsto_neg_log_mgcApproxOP_div_log_atTop`,
+  `Papers.arxiv_2309_08441.tendsto_neg_log_mgcPortMeasure_outageProb_div_log_atTop`,
   `Papers.arxiv_2309_08441.alphaMGC_const_eq_mul`,
-  `mgcApproxOP_one_isEquivalent_nonDiversityFASOP`: **Remark 2** proving diversity order `G_d =
-  alphaMGC` via the log-log high-SNR slope,
-  its homogeneous reduction `G_d = L * m`, and the `M = 1` specialization to `nonDiversityFASOP`.
+  `Papers.arxiv_2309_08441.mgcApproxOP_one_isEquivalent_nonDiversityFASOP`: **Remark 2** proving
+  diversity order `G_d = alphaMGC` via the log-log high-SNR slope, its homogeneous reduction
+  `G_d = L * m`, and the `M = 1` specialization to `nonDiversityFASOP`.
 * `Papers.arxiv_2309_08441.fig1IntendedDomainWitness`: concrete intended-domain joint
   non-vacuity witness (`M = 2`, `K = 5`, `L = 10`, `W = 2`, `m = 1`, `Ω = 1`, `γTh = 1`).
 * `Papers.arxiv_2309_08441.literalPaperBranchIntegral_not_isEquivalent_a0Branch`,
   `Papers.arxiv_2309_08441.literalApeq5Coeff_ne_matchedGammaCoeff`,
   `Papers.arxiv_2309_08441.literalApeq5Coeff_ne_mgcApproxPDFDenom`: compiling disproofs for
-  `README.md#formalization-notes`.
+  Discrepancies 1 and 2 in `README.md#formalization-notes`.
 
 ## Source correspondence
 
 * `Main.tex` (`arXiv:2309.08441v1`):
-  - `Proposition 1` (`\label{Propos1}`, `\eqref{eqs9}`, `\eqref{eq10a}`–`\eqref{eq10c}`,
-    `\eqref{Apeq4}`, `\eqref{Apeq5}`): `cdf_finiteGammaConv_branches_isEquivalent_mgcApproxCDF`,
+  - `Proposition 1` (Eq. (9), Eqs. (10a)–(10c), Eq. (15), Eq. (16)):
+    `cdf_finiteGammaConv_branches_isEquivalent_mgcApproxCDF`,
     `cdf_mgcFasGain_mgcPortMeasure_isEquivalent_mgcApproxCDF`,
     `mgcPortMeasure_outageProb_isEquivalent_mgcApproxOP_atTop`,
     `mgcIndependentTubes_outageProb_isEquivalent_mgcApproxOP_atTop`.
   - `Remark 1`: `mgcApproxOP_eq_cdf_gammaScaleMeasure`.
-  - `Proposition 2` (`\label{Propos2}`, `\eqref{eqs11}`):
+  - `Proposition 2` (Eq. (11)):
     `mgcApproxOP_isEquivalent_mgcAsymptoticOP_atTop`,
     `mgcPortMeasure_outageProb_isEquivalent_mgcAsymptoticOP_atTop`,
+    `mgcIndependentTubes_outageProb_isEquivalent_mgcAsymptoticOP_atTop`,
     `mgcAsymptoticOP_eq_arrayGain_mul_rpow`.
   - `Remark 2`: `tendsto_neg_log_mgcApproxOP_div_log_atTop`,
+    `tendsto_neg_log_mgcPortMeasure_outageProb_div_log_atTop`,
     `alphaMGC_const_eq_mul`.
 
 ## Formalization Notes
 
-* `\eqref{eq5}`/`\eqref{eq7}` prefactor/exponent typo (`r_1^{2m}` vs `r_1^{2m - 1}`):
+* Eq. (5)/Eq. (7) prefactor/exponent discrepancy (`r_1^{2m}` vs `r_1^{2m - 1}`):
   disproved in `literalPaperBranchIntegral_not_isEquivalent_a0Branch`.
-* `\eqref{Apeq5}` uncancelled `Γ(α_j^{FAS})` factors in `c_0`:
+* Eq. (16) uncancelled `Γ(α_j^{FAS})` factors in `c_0`:
   disproved in `literalApeq5Coeff_ne_matchedGammaCoeff` and
   `literalApeq5Coeff_ne_mgcApproxPDFDenom`.
+* Inter-branch independence between Eq. (8) (`Main.tex:247`), Proposition 1 (`Main.tex:256–277`),
+  and Appendix A (`Main.tex:419–423`, Parente Eq. (4)):
+  disproved for correlated branches in `Papers/arxiv_2309_08441/CorrelatedCounterexample.lean`.
 -/
 
 public section
@@ -96,10 +103,10 @@ open scoped Topology Interval BigOperators Asymptotics
 
 namespace Papers.arxiv_2309_08441
 
-/-! ### Stage-2 Gamma CDF/PDF identities and Remark 1 (`\eqref{eqs9}`, `\eqref{Apeq4}`) -/
+/-! ### Stage-2 Gamma CDF/PDF identities and Remark 1 (Eq. (9), Eq. (15)) -/
 
 /-- `mgcApproxCDF` equals the cumulative distribution function of the single shape--scale Gamma
-measure `gammaScaleMeasure (alphaMGC K m) (betaMGC K m Ω μSq)` (`\eqref{Apeq4b}`). -/
+measure `gammaScaleMeasure (alphaMGC K m) (betaMGC K m Ω μSq)` (Eq. (15b)). -/
 theorem mgcApproxCDF_eq_cdf_gammaScaleMeasure {M K : ℕ} (hM : 0 < M) (hK : 0 < K)
     {m : Fin M → ℝ} (hm : ∀ j, 0 < m j)
     {Ω μSq : Fin M → Fin K → ℝ} (hΩ : ∀ j k, 0 < Ω j k) (hμ1 : ∀ j k, μSq j k < 1) (x : ℝ) :
@@ -110,7 +117,7 @@ theorem mgcApproxCDF_eq_cdf_gammaScaleMeasure {M K : ℕ} (hM : 0 < M) (hK : 0 <
   rw [cdf_gammaScaleMeasure_eq_regularizedGamma hα hβ, TauCeti.regularizedGamma_eq_div,
     mgcApproxCDF_def]
 
-/-- **Remark 1 (`\label{remark1}`, `\eqref{eqs9}`)**: for `0 < γBar`, `mgcApproxOP` evaluates
+/-- **Remark 1 (Eq. (9))**: for `0 < γBar`, `mgcApproxOP` evaluates
 directly as the single-Gamma CDF `cdf (gammaScaleMeasure (alphaMGC K m) (betaMGC K m Ω μSq))
 (γTh / γBar)` without multi-fold channel integration. -/
 theorem mgcApproxOP_eq_cdf_gammaScaleMeasure {M K : ℕ} (hM : 0 < M) (hK : 0 < K)
@@ -122,7 +129,7 @@ theorem mgcApproxOP_eq_cdf_gammaScaleMeasure {M K : ℕ} (hM : 0 < M) (hK : 0 < 
   rw [mgcApproxOP_eq_mgcApproxCDF, mgcApproxCDF_eq_cdf_gammaScaleMeasure hM hK hm hΩ hμ1]
 
 /-- Fundamental derivative relation `(d/dx) \widetilde{F}_{g_{FAS}^{MGC}}(x) =
-\widetilde{f}_{g_{FAS}^{MGC}}(x)` for `0 < x` (`\eqref{Apeq4a}` and `\eqref{Apeq4b}`). -/
+\widetilde{f}_{g_{FAS}^{MGC}}(x)` for `0 < x` (Eq. (15a) and Eq. (15b)). -/
 theorem hasDerivAt_mgcApproxCDF {M K : ℕ} (hM : 0 < M) (hK : 0 < K)
     {m : Fin M → ℝ} (hm : ∀ j, 0 < m j)
     {Ω μSq : Fin M → Fin K → ℝ} (hΩ : ∀ j k, 0 < Ω j k) (hμ1 : ∀ j k, μSq j k < 1)
@@ -158,10 +165,10 @@ theorem hasDerivAt_mgcApproxCDF {M K : ℕ} (hM : 0 < M) (hK : 0 < K)
     _ = x ^ (α - 1) / (Real.Gamma α * β ^ α) * Real.exp (-(x / β)) := by
           field_simp [hG_ne, hβa_ne]
 
-/-! ### Proposition 1: Two-stage asymptotic matching (`\label{Propos1}`, `\eqref{eqs9}`) -/
+/-! ### Proposition 1: Two-stage asymptotic matching (Proposition 1, Eq. (9)) -/
 
 /-- Key calibration identity `(betaMGC K m Ω μSq) ^ (alphaMGC K m) =
-∏ j, (betaBranch K (m j) (Ω j) (μSq j)) ^ (alphaBranch K (m j))` (`\eqref{eq10a}`). -/
+∏ j, (betaBranch K (m j) (Ω j) (μSq j)) ^ (alphaBranch K (m j))` (Eq. (10a)). -/
 theorem betaMGC_rpow_alphaMGC {M K : ℕ} (hM : 0 < M) (hK : 0 < K)
     {m : Fin M → ℝ} (hm : ∀ j, 0 < m j)
     {Ω μSq : Fin M → Fin K → ℝ} (hΩ : ∀ j k, 0 < Ω j k) (hμ1 : ∀ j k, μSq j k < 1) :
@@ -175,8 +182,8 @@ theorem betaMGC_rpow_alphaMGC {M K : ℕ} (hM : 0 < M) (hK : 0 < K)
   rw [betaMGC_eq_prod_rpow, ← Real.rpow_mul hprod_pos.le, one_div_mul_cancel hα.ne',
     Real.rpow_one]
 
-/-- Stage-2 linear CDF coefficient matching (`\eqref{eq10a}`, `\eqref{Apeq4b}`, and the
-correctly cancelled sum-of-independent-branches formula behind `\eqref{Apeq5}`):
+/-- Stage-2 linear CDF coefficient matching (Eq. (10a), Eq. (15b), and the
+correctly cancelled sum-of-independent-branches formula behind Eq. (16)):
 `(∏ j, a_{0,j} * Γ(α_j + 1)) / Γ(α_{MGC} + 1) = 1 / (Γ(α_{MGC} + 1) * β_{MGC}^{α_{MGC}})`. -/
 theorem prod_a0Branch_mul_gamma_div_eq_mgcCoeff {M K : ℕ} (hM : 0 < M) (hK : 0 < K)
     {m : Fin M → ℝ} (hm : ∀ j, 0 < m j)
@@ -195,7 +202,7 @@ theorem prod_a0Branch_mul_gamma_div_eq_mgcCoeff {M K : ℕ} (hM : 0 < M) (hK : 0
   rw [Finset.prod_inv_distrib, ← betaMGC_rpow_alphaMGC hM hK hm hΩ hμ1]
   ring
 
-/-- Stage-2 PDF denominator matching (`\eqref{Apeq4a}` and cancelled `\eqref{Apeq5}`):
+/-- Stage-2 PDF denominator matching (Eq. (15a) and cancelled Eq. (16)):
 `(∏ j, (β_j^{FAS})^{-α_j^{FAS}}) / Γ(α_{MGC}) = 1 / (Γ(α_{MGC}) * β_{MGC}^{α_{MGC}})`. -/
 theorem prod_betaBranch_inv_rpow_div_gamma_eq_inv_mgcApproxPDFDenom {M K : ℕ}
     (hM : 0 < M) (hK : 0 < K) {m : Fin M → ℝ} (hm : ∀ j, 0 < m j)
@@ -211,7 +218,7 @@ theorem prod_betaBranch_inv_rpow_div_gamma_eq_inv_mgcApproxPDFDenom {M K : ℕ}
   rw [Finset.prod_inv_distrib, ← betaMGC_rpow_alphaMGC hM hK hm hΩ hμ1]
   ring
 
-/-- Small-argument asymptotic expansion of `mgcApproxCDF` (`\eqref{Apeq4b}`):
+/-- Small-argument asymptotic expansion of `mgcApproxCDF` (Eq. (15b)):
 `mgcApproxCDF K m Ω μSq ~[𝓝[>] 0]
 fun x ↦ x ^ (alphaMGC K m) / (Γ(alphaMGC K m + 1) * (betaMGC K m Ω μSq) ^ (alphaMGC K m))`. -/
 theorem mgcApproxCDF_isEquivalent_nhdsGT_zero {M K : ℕ} (hM : 0 < M) (hK : 0 < K)
@@ -227,7 +234,7 @@ theorem mgcApproxCDF_isEquivalent_nhdsGT_zero {M K : ℕ} (hM : 0 < M) (hK : 0 <
       (mgcApproxCDF_eq_cdf_gammaScaleMeasure hM hK hm hΩ hμ1 x).symm)
 
 /-- **Stage-2 finite Gamma convolution matching** (`Proposition 1`,
-`\eqref{Apeq4}`–`\eqref{Apeq5}`): extending branch Gamma parameters
+Eq. (15)–Eq. (16)): extending branch Gamma parameters
 `(alphaBranch K (m j), betaBranch K (m j) (Ω j) (μSq j))` to `ℕ → ℝ`, the `M`-fold Gamma
 convolution `finiteGammaConv M b c` is asymptotically equivalent at `0⁺` to
 `mgcApproxCDF K m Ω μSq`. -/
@@ -337,11 +344,16 @@ private theorem mgcOutageProb_isEquivalent_mgcApproxOP_atTop_aux {M K : ℕ}
     exact (mgcFasSNR_le_iff hγ hω).symm
   · exact (mgcApproxOP_eq_mgcApproxCDF K m Ω μSq γBar γTh).symm
 
-/-- **Proposition 1 — End-to-end MGC-FAS sum CDF asymptotic matching** (`\label{Propos1}`,
-`\eqref{eq3}`, `\eqref{eqs8}`, `\eqref{eqs9}`, `\eqref{eq10a}`–`\eqref{eq10c}`,
-`\eqref{Apeq1}`–`\eqref{Apeq5}`): under the canonical correlated-port / independent-tube measure
-`mgcPortMeasure K m Ω μSq`, the combined MGC channel gain `mgcFasGain` has cumulative distribution
-function asymptotically equivalent at `0⁺` to `mgcApproxCDF K m Ω μSq`. -/
+/-- **Proposition 1 — End-to-end MGC-FAS sum CDF asymptotic matching** (`Proposition 1`, Eq. (3),
+Eq. (8), Eq. (9), Eqs. (10a)–(10c), Eqs. (12)–(16)): under the canonical correlated-port /
+independent-tube measure `mgcPortMeasure K m Ω μSq`, the combined MGC channel gain `mgcFasGain`
+has cumulative distribution function asymptotically equivalent at `0⁺` to `mgcApproxCDF K m Ω μSq`.
+Note: `Main.tex:247` describes the joint branch PDF in Eq. (8) as correlated across branches and
+`Proposition 1` (`Main.tex:256–277`) omits an explicit inter-branch independence hypothesis,
+whereas Appendix A (`Main.tex:419–423`) applies the independent-summand asymptotic
+`[Parente, Eq. (4)]`; mutually independent sub-FAS tubes (retaining full intra-branch correlation
+`μ_{k,j}^2` within each tube) are required for exact asymptotic equivalence
+(see `correlatedBranches_not_isEquivalent_mgcApproxCDF`). -/
 theorem cdf_mgcFasGain_mgcPortMeasure_isEquivalent_mgcApproxCDF {M K : ℕ}
     (hM : 0 < M) (hK : 0 < K) {m : Fin M → ℝ} (hm : ∀ j, 0 < m j)
     {Ω μSq : Fin M → Fin K → ℝ} (hΩ : ∀ j k, 0 < Ω j k)
@@ -368,8 +380,10 @@ theorem cdf_mgcFasGain_mgcPortMeasure_isEquivalent_mgcApproxCDF {M K : ℕ}
       fun ω ↦ ∑ j : Fin M, mgcBranchGain ω j := funext fun ω ↦ mgcFasGain_def ω
   rwa [hfun]
 
-/-- **Proposition 1 — High-SNR MGC-FAS outage probability approximation** (`\label{Propos1}`,
-`\eqref{eq4}`, `\eqref{eqs9}`): for any fixed threshold `0 < γTh`, the exact MGC outage probability
+/-- **Proposition 1 — High-SNR MGC-FAS outage probability approximation** (`Proposition 1`,
+Eq. (4), Eq. (9)): for any fixed threshold `0 < γTh`, under `mgcPortMeasure K m Ω μSq`
+(mutually independent sub-FAS tubes with full intra-branch correlation `μ_{k,j}^2`, matching
+Appendix A `Main.tex:419–423`), the exact MGC outage probability
 `(mgcPortMeasure K m Ω μSq).real {ω | mgcFasSNR γBar (mgcFasGain ω) ≤ γTh}` is asymptotically
 equivalent as `γBar → ∞` to the closed-form incomplete-Gamma expression
 `mgcApproxOP K m Ω μSq γBar γTh`. -/
@@ -404,10 +418,12 @@ theorem mgcPortMeasure_outageProb_isEquivalent_mgcApproxOP_atTop {M K : ℕ}
   ext ω
   simp [mgcFasGain_def]
 
-/-- **Proposition 1 on arbitrary probability spaces** (`\label{Propos1}`, `\eqref{eqs9}`):
+/-- **Proposition 1 on arbitrary probability spaces** (`Proposition 1`, Eq. (9)):
 for any probability space `(Ω₀, P)` and mutually independent measurable sub-FAS tube port-gain
 vectors `g : Fin M → Ω₀ → Fin K → ℝ` distributed as `fasBranchPortMeasure K (m j) (Ω j) (μSq j)`,
-the exact MGC outage probability is asymptotically equivalent as `γBar → ∞` to `mgcApproxOP`. -/
+the exact MGC outage probability is asymptotically equivalent as `γBar → ∞` to `mgcApproxOP`
+(see `correlatedBranches_not_isEquivalent_mgcApproxOP` for why `hind : iIndepFun g P` cannot be
+dropped). -/
 theorem mgcIndependentTubes_outageProb_isEquivalent_mgcApproxOP_atTop {M K : ℕ}
     (hM : 0 < M) (hK : 0 < K) {m : Fin M → ℝ} (hm : ∀ j, 0 < m j)
     {Ω μSq : Fin M → Fin K → ℝ} (hΩ : ∀ j k, 0 < Ω j k)
@@ -443,7 +459,7 @@ theorem mgcIndependentTubes_outageProb_isEquivalent_mgcApproxOP_atTop {M K : ℕ
 
 /-! ### Proposition 2 & Remark 2: High-SNR asymptotics, diversity order, and array gain -/
 
-/-- Array-gain factorization `OP^∞ = G_c * γ̄^{-G_d}` (`Main.tex:285`, `\eqref{eqs11}`) for
+/-- Array-gain factorization `OP^∞ = G_c * γ̄^{-G_d}` (`Main.tex:285`, Eq. (11)) for
 `0 < γBar`, `0 < β_{MGC}`, and `0 ≤ γTh`. -/
 theorem mgcAsymptoticOP_eq_arrayGain_mul_rpow {M K : ℕ} (hK : 0 < K)
     {m : Fin M → ℝ} (hm : ∀ j, 0 < m j)
@@ -459,7 +475,7 @@ theorem mgcAsymptoticOP_eq_arrayGain_mul_rpow {M K : ℕ} (hK : 0 < K)
     Real.inv_rpow hγBar.le, ← Real.rpow_neg hγBar.le]
   ring
 
-/-- **Proposition 2 (`\label{Propos2}`, `\eqref{eqs11}`)**: as `γBar → ∞` for fixed `0 < γTh`,
+/-- **Proposition 2 (Eq. (11))**: as `γBar → ∞` for fixed `0 < γTh`,
 the closed-form MGC-FAS outage approximation `mgcApproxOP` is asymptotically equivalent to
 `mgcAsymptoticOP`. -/
 theorem mgcApproxOP_isEquivalent_mgcAsymptoticOP_atTop {M K : ℕ}
@@ -500,7 +516,23 @@ theorem mgcPortMeasure_outageProb_isEquivalent_mgcAsymptoticOP_atTop {M K : ℕ}
   (mgcPortMeasure_outageProb_isEquivalent_mgcApproxOP_atTop hM hK hm hΩ hμ0 hμ1 hγTh).trans
     (mgcApproxOP_isEquivalent_mgcAsymptoticOP_atTop hM hK hm hΩ hμ1 hγTh)
 
-/-- **Remark 2 — Diversity order slope (`\label{remark2}`, `\eqref{eqs11}`)**:
+/-- Corollary combining Proposition 1 and Proposition 2 on arbitrary probability spaces `(Ω₀, P)`
+with mutually independent sub-FAS tubes. -/
+theorem mgcIndependentTubes_outageProb_isEquivalent_mgcAsymptoticOP_atTop {M K : ℕ}
+    (hM : 0 < M) (hK : 0 < K) {m : Fin M → ℝ} (hm : ∀ j, 0 < m j)
+    {Ω μSq : Fin M → Fin K → ℝ} (hΩ : ∀ j k, 0 < Ω j k)
+    (hμ0 : ∀ j k, 0 ≤ μSq j k) (hμ1 : ∀ j k, μSq j k < 1)
+    {Ω₀ : Type*} [MeasurableSpace Ω₀] {P : Measure Ω₀} [IsProbabilityMeasure P]
+    {g : Fin M → Ω₀ → Fin K → ℝ} (hind : iIndepFun g P) (hg_meas : ∀ j, Measurable (g j))
+    (hmap : ∀ j, P.map (g j) = fasBranchPortMeasure K (m j) (Ω j) (μSq j))
+    {γTh : ℝ} (hγTh : 0 < γTh) :
+    (fun γBar : ℝ ↦ P.real {ω | mgcFasSNR γBar (mgcFasGain (fun j k ↦ g j ω k)) ≤ γTh}) ~[atTop]
+      (fun γBar : ℝ ↦ mgcAsymptoticOP K m Ω μSq γBar γTh) :=
+  (mgcIndependentTubes_outageProb_isEquivalent_mgcApproxOP_atTop
+      hM hK hm hΩ hμ0 hμ1 hind hg_meas hmap hγTh).trans
+    (mgcApproxOP_isEquivalent_mgcAsymptoticOP_atTop hM hK hm hΩ hμ1 hγTh)
+
+/-- **Remark 2 — Diversity order slope (`Remark 2`, Eq. (11))**:
 the asymptotic log-log outage slope `-log P_out^{MGC}(γ_th) / log γ̄` converges to
 `G_d = alphaMGC K m` as `γ̄ → ∞`. -/
 theorem tendsto_neg_log_mgcApproxOP_div_log_atTop {M K : ℕ}
@@ -575,7 +607,81 @@ theorem tendsto_neg_log_mgcApproxOP_div_log_atTop {M K : ℕ}
   field_simp [hlog_pos.ne']
   ring
 
-/-- **Remark 2 — Homogeneous fading diversity order (`\label{remark2}`, `Main.tex:297`)**:
+/-- **Remark 2 — Exact outage diversity order slope (`Remark 2`, Eq. (11))**: under
+`mgcPortMeasure K m Ω μSq`, the exact outage probability log-log slope converges to
+`G_d = alphaMGC K m` as `γ̄ → ∞`. -/
+theorem tendsto_neg_log_mgcPortMeasure_outageProb_div_log_atTop {M K : ℕ}
+    (hM : 0 < M) (hK : 0 < K) {m : Fin M → ℝ} (hm : ∀ j, 0 < m j)
+    {Ω μSq : Fin M → Fin K → ℝ} (hΩ : ∀ j k, 0 < Ω j k)
+    (hμ0 : ∀ j k, 0 ≤ μSq j k) (hμ1 : ∀ j k, μSq j k < 1)
+    {γTh : ℝ} (hγTh : 0 < γTh) :
+    Tendsto (fun γBar : ℝ ↦
+        -Real.log ((mgcPortMeasure K m Ω μSq).real
+          {ω | mgcFasSNR γBar (mgcFasGain ω) ≤ γTh}) / Real.log γBar)
+      atTop (𝓝 (alphaMGC K m)) := by
+  let α := alphaMGC K m
+  have hα : 0 < α := alphaMGC_pos hM hK hm
+  have hβ : 0 < betaMGC K m Ω μSq := betaMGC_pos hK hm hΩ hμ1
+  have heqv := mgcPortMeasure_outageProb_isEquivalent_mgcApproxOP_atTop
+    hM hK hm hΩ hμ0 hμ1 hγTh
+  have hratio_one : Tendsto
+      (fun γBar : ℝ ↦ (mgcPortMeasure K m Ω μSq).real
+          {ω | mgcFasSNR γBar (mgcFasGain ω) ≤ γTh} /
+        mgcApproxOP K m Ω μSq γBar γTh)
+      atTop (𝓝 1) := by
+    have hlim : Tendsto (fun γBar : ℝ ↦
+        ((mgcPortMeasure K m Ω μSq).real {ω | mgcFasSNR γBar (mgcFasGain ω) ≤ γTh} -
+          mgcApproxOP K m Ω μSq γBar γTh) / mgcApproxOP K m Ω μSq γBar γTh) atTop (𝓝 0) :=
+      heqv.isLittleO.tendsto_div_nhds_zero
+    have hadd := hlim.add (tendsto_const_nhds (x := (1 : ℝ)))
+    rw [zero_add] at hadd
+    refine hadd.congr' ?_
+    filter_upwards [eventually_gt_atTop (0 : ℝ)] with γBar hγ
+    have hop_pos : 0 < mgcApproxOP K m Ω μSq γBar γTh := by
+      rw [mgcApproxOP_def]
+      have harg_pos : 0 < γTh / (betaMGC K m Ω μSq * γBar) :=
+        div_pos hγTh (mul_pos hβ hγ)
+      have hlow_pos : 0 < TauCeti.lowerIncompleteGamma α (γTh / (betaMGC K m Ω μSq * γBar)) :=
+        (Real.exp_neg_mul_rpow_div_le_lowerIncompleteGamma hα harg_pos.le).trans_lt'
+          (mul_pos (Real.exp_pos _) (div_pos (Real.rpow_pos_of_pos harg_pos _) hα))
+      exact div_pos hlow_pos (Real.Gamma_pos_of_pos hα)
+    field_simp [hop_pos.ne']
+    ring
+  have hlog_ratio : Tendsto
+      (fun γBar : ℝ ↦ Real.log ((mgcPortMeasure K m Ω μSq).real
+          {ω | mgcFasSNR γBar (mgcFasGain ω) ≤ γTh} /
+        mgcApproxOP K m Ω μSq γBar γTh)) atTop (𝓝 0) := by
+    simpa [Function.comp_def] using (Real.continuousAt_log one_ne_zero).tendsto.comp hratio_one
+  have hterm1 : Tendsto
+      (fun γBar : ℝ ↦ -Real.log ((mgcPortMeasure K m Ω μSq).real
+          {ω | mgcFasSNR γBar (mgcFasGain ω) ≤ γTh} /
+        mgcApproxOP K m Ω μSq γBar γTh) / Real.log γBar) atTop (𝓝 0) := by
+    simpa using hlog_ratio.neg.div_atTop Real.tendsto_log_atTop
+  have hterm2 := tendsto_neg_log_mgcApproxOP_div_log_atTop hM hK hm hΩ hμ1 hγTh
+  have hsum_lim := hterm1.add hterm2
+  rw [zero_add] at hsum_lim
+  refine hsum_lim.congr' ?_
+  have hev_pos : ∀ᶠ γBar in atTop,
+      0 < (mgcPortMeasure K m Ω μSq).real {ω | mgcFasSNR γBar (mgcFasGain ω) ≤ γTh} /
+        mgcApproxOP K m Ω μSq γBar γTh :=
+    hratio_one.eventually (Ioi_mem_nhds zero_lt_one)
+  filter_upwards [hev_pos, eventually_gt_atTop (1 : ℝ)] with γBar hrat hγ1
+  have hγ_pos : 0 < γBar := zero_lt_one.trans hγ1
+  have hop_pos : 0 < mgcApproxOP K m Ω μSq γBar γTh := by
+    rw [mgcApproxOP_def]
+    have harg_pos : 0 < γTh / (betaMGC K m Ω μSq * γBar) :=
+      div_pos hγTh (mul_pos hβ hγ_pos)
+    have hlow_pos : 0 < TauCeti.lowerIncompleteGamma α (γTh / (betaMGC K m Ω μSq * γBar)) :=
+      (Real.exp_neg_mul_rpow_div_le_lowerIncompleteGamma hα harg_pos.le).trans_lt'
+        (mul_pos (Real.exp_pos _) (div_pos (Real.rpow_pos_of_pos harg_pos _) hα))
+    exact div_pos hlow_pos (Real.Gamma_pos_of_pos hα)
+  have hexact_pos :
+      0 < (mgcPortMeasure K m Ω μSq).real {ω | mgcFasSNR γBar (mgcFasGain ω) ≤ γTh} :=
+    (div_pos_iff_of_pos_right hop_pos).mp hrat
+  rw [Real.log_div hexact_pos.ne' hop_pos.ne']
+  ring
+
+/-- **Remark 2 — Homogeneous fading diversity order (`Remark 2`, `Main.tex:297`)**:
 when all `M` sub-FAS branches experience identical Nakagami fading parameter `m_j = m₀` and
 `L = M * K` total ports are split evenly across the `M` tubes, the diversity order reduces to
 `alphaMGC K (fun _ : Fin M ↦ m₀) = L * m₀`. -/
@@ -681,7 +787,7 @@ theorem fig1IntendedDomainWitness :
 
 /-! ### Compiling counterexamples for `README.md#formalization-notes` -/
 
-/-- **Erratum 1 counterexample (`\eqref{eq5}` and `\eqref{eq7}` vs `\eqref{Apeq1}`)**:
+/-- **Discrepancy 1 counterexample (Eq. (5) and Eq. (7) vs Eq. (12))**:
 at `K = 1`, `m = 1`, `Ω = 1`, the literal printed integral `literalPaperBranchIntegral` (with
 integrand `r_1^{2m}` instead of `r_1^{2m - 1}`) is NOT asymptotically equivalent at `0⁺` to
 `a0Branch * x ^ (K * m) = x` (since `∫_0^{√x} r^2 e^{-r^2} dr = O(x^{3/2}) = o(x)`). -/
@@ -772,11 +878,11 @@ theorem literalPaperBranchIntegral_not_isEquivalent_a0Branch :
   have h01 : (0 : ℝ) = 1 := tendsto_nhds_unique hdiv_zero hdiv_one
   norm_num at h01
 
-/-- **Erratum 2 counterexample (`\eqref{Apeq5}` vs `\eqref{eq10a}` and `\eqref{Apeq4a}`)**:
+/-- **Discrepancy 2 counterexample (Eq. (16) vs Eq. (10a) and Eq. (15a))**:
 for `M = 2` branches with `α_j = 3` and `β_j = 1` (e.g. `K = 3, m_j = 1` or `K = 1, m_j = 3`),
 `literalApeq5Coeff` retains uncancelled `Γ(3) = 2` factors in the denominator and evaluates to
 `1 / (4 * Γ(6))`, disagreeing with the true matched Gamma PDF linear coefficient
-`1 / (Γ(∑ α_j) * ∏ β_j^{α_j}) = 1 / Γ(6)` used in `\eqref{eq10a}`. -/
+`1 / (Γ(∑ α_j) * ∏ β_j^{α_j}) = 1 / Γ(6)` used in Eq. (10a). -/
 theorem literalApeq5Coeff_ne_matchedGammaCoeff :
     let α : Fin 2 → ℝ := fun _ ↦ 3
     let β : Fin 2 → ℝ := fun _ ↦ 1
@@ -802,9 +908,9 @@ theorem literalApeq5Coeff_ne_matchedGammaCoeff :
       _ = 1 := one_div_mul_cancel hG6_ne
   norm_num at this
 
-/-- **Erratum 2 companion counterexample (`c_0 = \widetilde{c}_0` in `Main.tex:434`)**:
+/-- **Discrepancy 2 companion counterexample (`c_0 = \widetilde{c}_0` in `Main.tex:434`)**:
 at `M = 2`, `α_j = 3`, `β_j = 1`, `literalApeq5Coeff α β` (`= 1 / 480`) also differs from the
-denominator `\widetilde{c}_0 = Γ(∑ α_j) * ∏ β_j^{α_j}` (`= 120`) of `\eqref{Apeq4a}`. -/
+denominator `\widetilde{c}_0 = Γ(∑ α_j) * ∏ β_j^{α_j}` (`= 120`) of Eq. (15a). -/
 theorem literalApeq5Coeff_ne_mgcApproxPDFDenom :
     let α : Fin 2 → ℝ := fun _ ↦ 3
     let β : Fin 2 → ℝ := fun _ ↦ 1

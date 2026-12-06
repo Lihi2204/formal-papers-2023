@@ -19,7 +19,7 @@ Lean 4 (`v4.36.0`) formalization of Gunther Bidlingmaier, *Greedy Minimum-Energy
 
 ## Module Structure
 
-All declarations live under `namespace Papers.arxiv_2307_00949` and are re-exported by `Papers/arxiv_2307_00949.lean`:
+All declarations live under `namespace Papers.arxiv_2307_00949`:
 
 | Module | Summary |
 | :--- | :--- |
@@ -31,7 +31,7 @@ All declarations live under `namespace Papers.arxiv_2307_00949` and are re-expor
 | `Structure.lean` | Valleys (`IsValley`, `IsValleyOf`, `IsChildValley`, `childValleys`), sections (`IsSection`, `leftValley`, `rightValley`), `valleyJobs`, and `lemma_valley`. |
 | `RealignmentDefs.lean` | Augmented pattern (`augPattern`, `lemma_augmented`), realignment state (`RealignState`, `closeSlot`, `closeValley`, `finishProc`), and invariants (`Invariant1`, `Invariant2`, `Invariant3`, `RealignInv`). |
 | `RealignmentStep.lean` | Preservation of `RealignInv` under `closeValley` and `finishProc`. |
-| `Realignment.lean` | Realignment algorithm (`fill`, `realignDown`, `realign`, `realPattern`), `lemma_invariant`, `lemma_s_real`, `lemma_phi_prop`, and `lemma_engagements`. |
+| `Realignment.lean` | Realignment algorithm (`fill`, `realignDown`, `realign`, `realPattern`), reachable-step predicate `IsRealignStep`, `lemma_invariant`, `lemma_s_real`, `lemma_phi_prop`, and `lemma_engagements`. |
 | `Counterexamples.lean` | Concrete standard-Lean-axiom witnesses for the two minor boundary omissions noted below (`counterexample_invariant_crit_one` and `counterexample_literal_alg_real_phi_prop`). |
 | `Approximation.lean` | `lemma_constellation`, `lemma_intersection`, `theorem_approximation`, and unconditional non-vacuity witness `nonvacuity_witness`. |
 | `CompressedFlow.lean` | Homogeneous interval compression (`boundChangePoints`, `splitPoints`, `intervalCount`), `CompressedVertex`, `compressedFlowNetwork` on `Cslib.Algorithms.Lean.MaxFlow.Network`, and McNaughton wrap-around extraction (`compressedFlowNetwork_feasible_iff`). |
@@ -61,7 +61,7 @@ Every compiled definition, algorithm, lemma, and theorem in `main.tex` (`arXiv:2
 | Lemma (`lemma:valley`, L445–448) | `valleyJobs`, `lemma_valley` (`Structure.lean`) |
 | Lemma (`lemma:augmented`, L496–498) | `augPattern`, `lemma_augmented` (`RealignmentDefs.lean`) |
 | Algorithm (`alg:real`, L519–559) | `fill`, `realignDown`, `realign`, `realPattern` (`Realignment.lean`); literal variant `literalFill`, `literalRealign` (`Counterexamples.lean`) |
-| Lemma (`lemma:invariant`, L562–582) | `Invariant1`, `Invariant2`, `Invariant3`, `RealignInv`, `realignInv_init`, `closeValley_preserves_inv`, `finishProc_preserves_inv`, `lemma_invariant` (`RealignmentDefs.lean`, `RealignmentStep.lean`, `Realignment.lean`) |
+| Lemma (`lemma:invariant`, L562–582) | `Invariant1`, `Invariant2`, `Invariant3`, `RealignInv`, `realignInv_init`, `closeValley_preserves_inv`, `finishProc_preserves_inv`, `IsRealignStep`, `isRealignStep_init`, `isRealignStep_realign`, `lemma_invariant` (`RealignmentDefs.lean`, `RealignmentStep.lean`, `Realignment.lean`) |
 | Lemma (`lemma:s_real`, L584–586) | `lemma_s_real` (`Realignment.lean`) |
 | Lemma (`lemma:phi_prop`, L588–590) | `lemma_phi_prop` (`Realignment.lean`) |
 | Lemma (`lemma:engagements`, L608–610) | `lemma_engagements` (`Realignment.lean`) |
@@ -77,7 +77,7 @@ During formalization of `arXiv:2307.00949` (`main.tex`), two minor boundary omis
 1. **Precondition `crit(V) ≥ 2` in `lemma:invariant` (`main.tex:573`, `arXiv:2307.00949`)**:
    - The statement of Invariants 2 and 3 in `lemma:invariant` (`main.tex:562–582`) quantifies over an arbitrary valley `V` without explicitly stating `crit(V) ≥ 2`, whereas the proof in the appendix explicitly invokes `crit(V) ≥ 2` (using `crit(V) - 1 ≥ 1` at `main.tex:859, 868`).
    - When `crit(V) = 1`, Invariant 2 fails already at the initial state `S_aug` on a 1-processor, 2-slot instance with a single unit job over `[0, 1]`. This is formally witnessed under standard Lean axioms by `Papers.arxiv_2307_00949.counterexample_invariant_crit_one` on `Papers.arxiv_2307_00949.critOneInstance` (with feasibility proved by `critOneInstance_feasible`).
-   - **Repair**: `Invariant2`, `Invariant3`, and `lemma_invariant` include the explicit hypothesis `2 ≤ C.critInterval V`, matching the proof's intended domain and sufficing for all downstream lemmas (`lemma_s_real`, `lemma_phi_prop`, `lemma_engagements`, `lemma_constellation`, `lemma_intersection`, and `theorem_approximation`).
+   - **Repair**: `Invariant1`, `Invariant2`, `Invariant3`, and `lemma_invariant` include the explicit hypothesis `2 ≤ C.critInterval V`, matching the proof's intended domain and sufficing for all downstream lemmas (`lemma_s_real`, `lemma_phi_prop`, `lemma_engagements`, `lemma_constellation`, `lemma_intersection`, and `theorem_approximation`).
 
 2. **Boundary components of `V \ C_{crit(V)}` in `alg:real` (`main.tex:543` vs. `lemma:phi_prop` at `main.tex:588`, `arXiv:2307.00949`)**:
    - In `alg:real` (`main.tex:543`), the recursive loop inside `fill(V, k)` iterates over valleys `V'` of `C_{crit(V)}` strictly contained in `V` (`IsValleyOf`, `main.tex:425–437`). Because valleys of a critical set `C_c` are defined as intervals lying strictly between two consecutive maximal intervals of `C_c`, a maximal subinterval of `V \ C_{crit(V)}` that abuts the left or right boundary of `V` is not visited by literal internal-valley recursion. As a result, a busy interval inside such a boundary component with density strictly below `k - 1` can remain unclosed, violating `lemma:phi_prop` (`main.tex:588`).

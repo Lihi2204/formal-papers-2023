@@ -63,11 +63,11 @@ $\mathrm{Fs}(y)$
 
 ## Source correspondence
 
-* Section 2.1 (`\label{prop:number_of_leaves}`, lines 200–208) and Appendix A (line 593):
+* Section 2.1 (Proposition 2.2, lines 200–208) and Appendix A (line 593):
   first-success law $\mathrm{Fs}(y)$ on $\{1, 2, \dots\}$ with expectation $1 / y$ —
   `firstSuccessMeasure`, `firstSuccessMeasure_real_singleton_of_one_le`,
   `integral_cast_firstSuccessMeasure`, `hasLaw_firstSuccessMeasure_of_pmf`.
-* Lemma A.1 (`\label{lem:asymptotics_Fs}`, lines 594–616) and Equation `(A.1)` (line 598):
+* Lemma A.1 (lines 594–616) and Equation `(A.1)` (line 598):
   distributional convergence $y N_y \to \mathrm{Exp}(1)$ as $y \to 0^+$ and lower-tail estimate
   $\mathbb{P}(N_y \le b y^{-a}) \le b \sum_{n=1}^\infty y^{n - a} / n$ —
   `firstSuccessMeasure_real_mul_le_sandwich`, `tendsto_firstSuccessMeasure_real_mul_le`,
@@ -75,7 +75,7 @@ $\mathrm{Fs}(y)$
   `tendsto_probabilityMeasure_map_mul_firstSuccessMeasure`,
   `firstSuccessMeasure_real_le_mul_tsum`, `hasLaw_firstSuccessMeasure_real_le_mul_tsum`,
   `firstSuccess_tail_series_tendsto_zero`.
-* Lemma A.2 (`\label{lem:asymptotics_exponential_maximum}`, lines 620–637): maximum concentration
+* Lemma A.2 (lines 620–637): maximum concentration
   bound $\mathbb{P}(\max_{1 \le j \le b e^{a x}} T_x^j \le c) \le C_{a,b,c,x} \exp(-b e^{(a-c)x})$
   — `expMaxConst`, `tendsto_expMaxConst_atTop`,
   `prob_forall_le_expMaxConst_mul_exp_of_indep_succ`,
@@ -98,7 +98,7 @@ $\mathrm{Fs}(y)$
   $1 - e^{-b}$ as $y \to 0^+$, leaving the statement of Lemma A.1 completely unaffected.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Real Set
 open scoped ENNReal NNReal Topology
@@ -113,7 +113,7 @@ section FirstSuccess
 pushforward along `(· + 1)` of `geometricMeasure` at the `[0, 1]`-clamped parameter
 `min (max y 0) 1`. For `y ∈ (0, 1]`, it is supported on `{1, 2, ...}` with point masses
 `y * (1 - y) ^ (k - 1)` for `1 ≤ k`. -/
-noncomputable def firstSuccessMeasure (y : ℝ) : Measure ℕ :=
+@[expose] noncomputable def firstSuccessMeasure (y : ℝ) : Measure ℕ :=
   (geometricMeasure ⟨min (max y 0) 1,
     ⟨le_min (le_max_right y 0) zero_le_one, min_le_right (max y 0) 1⟩⟩).map (· + 1)
 
@@ -672,7 +672,7 @@ section ExponentialMaximum
 `exp (-b * exp (a * x) * ∑_{n=0}^∞ exp (-(n + 2) * c * x) / (n + 2)) / (1 - exp (-c * x))`
 appearing in the upper bound for the maximum of `⌊b * exp (a * x)⌋₊` independent `Exp(x)`
 random variables. -/
-noncomputable def expMaxConst (a b c x : ℝ) : ℝ :=
+@[expose] noncomputable def expMaxConst (a b c x : ℝ) : ℝ :=
   Real.exp (-b * Real.exp (a * x) *
     ∑' n : ℕ, Real.exp (-((n + 2 : ℕ) : ℝ) * c * x) / ((n + 2 : ℕ) : ℝ)) /
     (1 - Real.exp (-c * x))

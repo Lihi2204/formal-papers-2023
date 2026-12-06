@@ -59,6 +59,7 @@ namespace Papers.arxiv_2303_17898
 
 /-- Paired normalized SNR `ρ₁(ρ₀) = (M - ρ₀) / (1 + ρ₀)` preserving `(1 + ρ₀)(1 + ρ₁) = 1 + M`
 (`eq:relationship_rho_1_rho_0`). -/
+@[nolint defsWithUnderscore]
 def twoSlotPartner (M x : ℝ) : ℝ :=
   (M - x) / (1 + x)
 
@@ -113,6 +114,7 @@ theorem twoSlotPartner_strictAntiOn {M : ℝ} (hM : -1 < M) :
   nlinarith [show 0 < M + 1 by linarith]
 
 /-- Two-slot reduced power objective `f̃(x) = x^α + ρ₁(x)^α`. -/
+@[nolint defsWithUnderscore]
 def twoSlotObj (M alpha x : ℝ) : ℝ :=
   x ^ alpha + (twoSlotPartner M x) ^ alpha
 
@@ -1000,6 +1002,7 @@ theorem uniform_active_of_optimal {N : ℕ} (hN : 0 < N) {σSq γ alpha R : ℝ}
 
 /-- Rate-normalized incremental power cost `(P_0 - P_sleep + γ σ^{2α} (2^x - 1)^α) / x` for
 active rate per active time slot `x > 0`. -/
+@[nolint defsWithUnderscore]
 def rateCostFn (p0 pSleep γ σSq alpha x : ℝ) : ℝ :=
   (p0 - pSleep + γ * σSq ^ alpha * (2 ^ x - 1) ^ alpha) / x
 
@@ -1011,6 +1014,7 @@ theorem rateCostFn_def (p0 pSleep γ σSq alpha x : ℝ) :
 
 /-- Dimensionless rate-cost profile `g(y) = (e^y - 1)^α / y` (`Appendix.tex` proof of
 `lemma:convexity`). -/
+@[nolint defsWithUnderscore]
 def expRateAux (alpha y : ℝ) : ℝ :=
   (Real.exp y - 1) ^ alpha / y
 

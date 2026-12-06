@@ -58,7 +58,7 @@ Section 4 of `Optimal-Consensus0922.tex` (`arXiv:2309.12577`v1) under standard L
 
 ## Source correspondence
 
-- `Optimal-Consensus0922.tex` (`arXiv:2309.12577`v1) Section 4 (`\label{sec:example}`, L2242–2437):
+- `Optimal-Consensus0922.tex` (`arXiv:2309.12577`v1) Section 4 (L2242–2437):
   first simulation system (L2248–2341) and second simulation
   system (L2344–2437).
 
@@ -114,6 +114,7 @@ private lemma existsUnique_posDef_dare_of_smul_one {n m : Type*} [Fintype n] [De
 section FirstSimulation
 
 /-- Two-dimensional open-loop state matrix `A` with entries `11 / 10`, `3 / 10`, `0`, `4 / 5`. -/
+@[nolint defsWithUnderscore]
 noncomputable def sim1A : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun | 0, 0 => 11 / 10 | 0, 1 => 3 / 10 | 1, 0 => 0 | 1, 1 => 4 / 5
 
@@ -127,6 +128,7 @@ theorem sim1A_def :
 @[simp] lemma sim1A_one_one : sim1A 1 1 = 4 / 5 := by rfl
 
 /-- Single-input column matrix `B = [1, 1 / 2]ᵀ` for the four-agent homogeneous system. -/
+@[nolint defsWithUnderscore]
 noncomputable def sim1B : Matrix (Fin 2) (Fin 1) ℝ :=
   Matrix.of fun | 0, _ => 1 | 1, _ => 1 / 2
 
@@ -137,6 +139,7 @@ theorem sim1B_def : sim1B = Matrix.of fun | 0, _ => 1 | 1, _ => 1 / 2 := by rfl
 @[simp] lemma sim1B_one_zero : sim1B 1 0 = 1 / 2 := by rfl
 
 /-- Identity error-block state weight `Q = I_2` for the four-agent homogeneous system. -/
+@[nolint defsWithUnderscore]
 noncomputable def sim1Q : Matrix (Fin 2) (Fin 2) ℝ := 1
 
 /-- Definitional formula for `sim1Q`. -/
@@ -146,6 +149,7 @@ theorem sim1Q_def : sim1Q = 1 := by rfl
 theorem posDef_sim1Q : sim1Q.PosDef := sim1Q_def ▸ Matrix.PosDef.one
 
 /-- Unit scalar input weights `R_i = 1` for each of the four agents. -/
+@[nolint defsWithUnderscore]
 noncomputable def sim1R : Fin 4 → Matrix (Fin 1) (Fin 1) ℝ := fun _ ↦ 1
 
 /-- Definitional formula for `sim1R`. -/
@@ -157,18 +161,22 @@ theorem sim1R_def : sim1R = fun _ ↦ (1 : Matrix (Fin 1) (Fin 1) ℝ) := by rfl
 theorem posDef_sim1R (i : Fin 4) : (sim1R i).PosDef := (sim1R_apply i).symm ▸ Matrix.PosDef.one
 
 /-- First agent neighbor-error measurement matrix `H_1 = [I_2, 0, 0]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def sim1H1 : Matrix (Fin 2) (Fin 3 × Fin 2) ℝ :=
   Matrix.of fun α p ↦ if p.1 = 0 ∧ α = p.2 then 1 else 0
 
 /-- Second agent neighbor-error measurement matrix `H_2 = [0, I_2, 0]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def sim1H2 : Matrix (Fin 2) (Fin 3 × Fin 2) ℝ :=
   Matrix.of fun α p ↦ if p.1 = 1 ∧ α = p.2 then 1 else 0
 
 /-- Third agent neighbor-error measurement matrix `H_3 = [0, 0, I_2]` selecting the third block. -/
+@[nolint defsWithUnderscore]
 noncomputable def sim1H3 : Matrix (Fin 2) (Fin 3 × Fin 2) ℝ :=
   Matrix.of fun α p ↦ if p.1 = 2 ∧ α = p.2 then 1 else 0
 
 /-- Fourth agent zero neighbor-error measurement matrix `H_4 = 0` at the spanning-tree root. -/
+@[nolint defsWithUnderscore]
 noncomputable def sim1H4 : Matrix (Fin 2) (Fin 3 × Fin 2) ℝ := 0
 
 @[simp] lemma sim1H1_apply (α : Fin 2) (p : Fin 3 × Fin 2) :
@@ -202,10 +210,12 @@ theorem isControllable_sim1A_sim1B : Matrix.IsControllable sim1A sim1B :=
 
 /-- Directed spanning-tree topology `3 → 0 → 1 → 2` on `Fin 4` with three error arcs and root `3`
 having empty in-neighborhood. -/
+@[nolint defsWithUnderscore]
 def sim1Tree : Digraph (Fin 4) where
   Adj u v := (u = 3 ∧ v = 0) ∨ (u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 2)
 
 /-- Decidability of adjacency in `sim1Tree`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelSim1TreeAdj : DecidableRel sim1Tree.Adj :=
   fun u v ↦ inferInstanceAs (Decidable ((u = 3 ∧ v = 0) ∨ (u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 2)))
 
@@ -243,6 +253,7 @@ theorem not_isStronglyConnected_sim1Tree : ¬ sim1Tree.IsStronglyConnected := fu
   absurd (eq_three_of_reflTransGen_sim1Tree (hsc.reflTransGen 0 3) rfl) (by decide)
 
 /-- Explicit bijection between `Fin 3` and the three neighbor-error edges of `sim1Tree`. -/
+@[nolint defsWithUnderscore]
 def sim1ErrorEdgeEquiv : Fin 3 ≃ ErrorEdge sim1Tree where
   toFun | 0 => ⟨(0, 3), by simp⟩ | 1 => ⟨(1, 0), by simp⟩ | 2 => ⟨(2, 1), by simp⟩
   invFun e := if e.1.1 = 0 then 0 else if e.1.1 = 1 then 1 else 2
@@ -280,10 +291,10 @@ private lemma agentTrajectory_eq_controlTrajectory_agent {V n : Type*} {m : V �
   | zero => rfl
   | succ _ ih => rw [agentTrajectory_succ, Matrix.controlTrajectory_succ, ih]
 
-/-- On the spanning tree `sim1Tree`, the lifted neighbor-error pair `(tildeA_err, barB)` is
+/-- On the spanning tree `sim1Tree`, the lifted neighbor-error pair `(tildeAErr, barB)` is
 controllable in two steps. -/
 theorem isControllable_sim1Tree_error :
-    Matrix.IsControllable (tildeA_err sim1Tree sim1A) (barB sim1Tree (fun _ ↦ sim1B)) := by
+    Matrix.IsControllable (tildeAErr sim1Tree sim1A) (barB sim1Tree (fun _ ↦ sim1B)) := by
   rw [Matrix.isControllable_iff_forall_exists_control_zero]; intro e
   let e₀ : Fin 2 → ℝ := fun α ↦ e (⟨(0, 3), by simp⟩, α)
   let e₁ : Fin 2 → ℝ := fun α ↦ e (⟨(1, 0), by simp⟩, α)
@@ -303,20 +314,20 @@ theorem isControllable_sim1Tree_error :
 
 /-- Stabilizability of the lifted neighbor-error pair on `sim1Tree`. -/
 theorem isStabilizable_sim1Tree_error :
-    Matrix.IsStabilizable (tildeA_err sim1Tree sim1A) (barB sim1Tree (fun _ ↦ sim1B)) :=
+    Matrix.IsStabilizable (tildeAErr sim1Tree sim1A) (barB sim1Tree (fun _ ↦ sim1B)) :=
   isControllable_sim1Tree_error.isStabilizable
 
 /-- On the spanning tree `sim1Tree`, the error DARE admits a unique stabilizing solution, and this
 solution is also the unique positive definite DARE solution. -/
 theorem sim1Tree_existsUnique_posDef_dare :
     (∃! Pe : Matrix (ErrorEdge sim1Tree × Fin 2) (ErrorEdge sim1Tree × Fin 2) ℝ,
-      Matrix.IsStabilizingDARE (tildeA_err sim1Tree sim1A) (barB sim1Tree (fun _ ↦ sim1B))
-        (tildeQ_err sim1Tree sim1Q) (R_diag sim1R) Pe) ∧
+      Matrix.IsStabilizingDARE (tildeAErr sim1Tree sim1A) (barB sim1Tree (fun _ ↦ sim1B))
+        (tildeQErr sim1Tree sim1Q) (rDiag sim1R) Pe) ∧
     ∃! Pe : Matrix (ErrorEdge sim1Tree × Fin 2) (ErrorEdge sim1Tree × Fin 2) ℝ,
       Pe.PosDef ∧
-        Matrix.riccatiStep (tildeA_err sim1Tree sim1A) (barB sim1Tree (fun _ ↦ sim1B))
-          (tildeQ_err sim1Tree sim1Q) (R_diag sim1R) Pe = Pe := by
-  have hQ_eq : tildeQ_err sim1Tree sim1Q = (1 : ℝ) • 1 := by
+        Matrix.riccatiStep (tildeAErr sim1Tree sim1A) (barB sim1Tree (fun _ ↦ sim1B))
+          (tildeQErr sim1Tree sim1Q) (rDiag sim1R) Pe = Pe := by
+  have hQ_eq : tildeQErr sim1Tree sim1Q = (1 : ℝ) • 1 := by
     ext ⟨e₁, α₁⟩ ⟨e₂, α₂⟩
     by_cases he : e₁ = e₂ <;> by_cases hα : α₁ = α₂ <;> simp [tildeQ_err_def, sim1Q_def, he, hα]
   rw [hQ_eq]
@@ -371,16 +382,16 @@ private lemma exists_nonzero_cycle_vec_of_isStronglyConnected (G : Digraph (Fin 
 
 /-- **Impossibility on strongly connected four-agent graphs**: for every strongly connected digraph
 `G : Digraph (Fin 4)`, no feedback gain `Ke` makes
-`tildeA_err G sim1A + barB G (fun _ ↦ sim1B) * Ke` Schur stable, and the error DARE admits no
+`tildeAErr G sim1A + barB G (fun _ ↦ sim1B) * Ke` Schur stable, and the error DARE admits no
 positive definite solution `Pe`. -/
 theorem sim1_no_posDef_dare_of_isStronglyConnected (G : Digraph (Fin 4)) [DecidableRel G.Adj]
     (hG : G.IsStronglyConnected) :
     (∀ Ke : Matrix (Σ _ : Fin 4, Fin 1) (ErrorEdge G × Fin 2) ℝ,
-      ¬ (tildeA_err G sim1A + barB G (fun _ ↦ sim1B) * Ke).IsSchurStable) ∧
+      ¬ (tildeAErr G sim1A + barB G (fun _ ↦ sim1B) * Ke).IsSchurStable) ∧
     ¬ ∃ Pe : Matrix (ErrorEdge G × Fin 2) (ErrorEdge G × Fin 2) ℝ,
       Pe.PosDef ∧
-        Matrix.riccatiStep (tildeA_err G sim1A) (barB G (fun _ ↦ sim1B))
-          (tildeQ_err G sim1Q) (R_diag sim1R) Pe = Pe := by
+        Matrix.riccatiStep (tildeAErr G sim1A) (barB G (fun _ ↦ sim1B))
+          (tildeQErr G sim1Q) (rDiag sim1R) Pe = Pe := by
   obtain ⟨c, hc_ne, hc_inc⟩ := exists_nonzero_cycle_vec_of_isStronglyConnected G hG
   let w : Fin 2 → ℝ := fun _ ↦ 1
   let u : ErrorEdge G × Fin 2 → ℝ := fun p ↦ c p.1 * w p.2
@@ -400,7 +411,7 @@ theorem sim1_no_posDef_dare_of_isStronglyConnected (G : Digraph (Fin 4)) [Decida
             (∑ x : Fin 2, sim1B x β * w x) := fun e ↦ by
       rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ ↦ by split_ifs <;> ring
     simp_rw [hfactor, ← Finset.sum_mul, hc_inc i, zero_mul]
-  have hu_At : (tildeA_err G sim1A)ᵀ *ᵥ u = (11 / 10 : ℝ) • u := by
+  have hu_At : (tildeAErr G sim1A)ᵀ *ᵥ u = (11 / 10 : ℝ) • u := by
     ext ⟨e, α⟩
     simp only [Matrix.mulVec, dotProduct, Matrix.transpose_apply, tildeA_err_def,
       Matrix.kronecker_apply, Matrix.one_apply, Fintype.sum_prod_type, u, Pi.smul_apply,
@@ -418,9 +429,9 @@ theorem sim1_no_posDef_dare_of_isStronglyConnected (G : Digraph (Fin 4)) [Decida
     · intro e' _ he'; simp [he']
     · intro he; exact absurd (Finset.mem_univ e) he
   have hno_schur : ∀ Ke : Matrix (Σ _ : Fin 4, Fin 1) (ErrorEdge G × Fin 2) ℝ,
-      ¬ (tildeA_err G sim1A + barB G (fun _ ↦ sim1B) * Ke).IsSchurStable := by
+      ¬ (tildeAErr G sim1A + barB G (fun _ ↦ sim1B) * Ke).IsSchurStable := by
     intro Ke hschur
-    let Mcl := (tildeA_err G sim1A + barB G (fun _ ↦ sim1B) * Ke)ᵀ
+    let Mcl := (tildeAErr G sim1A + barB G (fun _ ↦ sim1B) * Ke)ᵀ
     have hMu : Mcl *ᵥ u = (11 / 10 : ℝ) • u := by
       dsimp only [Mcl]
       rw [Matrix.transpose_add, Matrix.transpose_mul, Matrix.add_mulVec, ← Matrix.mulVec_mulVec,
@@ -450,10 +461,12 @@ end FirstSimulation
 section SecondSimulation
 
 /-- Directed three-cycle graph `0 → 1 → 2 → 0` on `Fin 3`. -/
+@[nolint defsWithUnderscore]
 def directedCycle3Graph : Digraph (Fin 3) where
   Adj u v := v = u + 1
 
 /-- Decidability of adjacency in `directedCycle3Graph`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelDirectedCycle3GraphAdj : DecidableRel directedCycle3Graph.Adj :=
   fun u v ↦ inferInstanceAs (Decidable (v = u + 1))
 
@@ -482,6 +495,7 @@ theorem isStronglyConnected_directedCycle3Graph : directedCycle3Graph.IsStrongly
   · exact ReflTransGen.refl
 
 /-- Scalar state matrix `A = 1` for the three-agent heterogeneous system. -/
+@[nolint defsWithUnderscore]
 noncomputable def sim2A : Matrix (Fin 1) (Fin 1) ℝ := 1
 
 /-- Definitional formula for `sim2A`. -/
@@ -489,6 +503,7 @@ theorem sim2A_def : sim2A = 1 := by rfl
 
 /-- Heterogeneous two-input row matrices `B_1 = [3/2, 1/2]`, `B_2 = [4/5, 1]`,
 `B_3 = [1, -1/5]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def sim2B : Fin 3 → Matrix (Fin 1) (Fin 2) ℝ
   | 0 => Matrix.of fun _ β ↦ match β with | 0 => 3 / 2 | 1 => 1 / 2
   | 1 => Matrix.of fun _ β ↦ match β with | 0 => 4 / 5 | 1 => 1
@@ -510,6 +525,7 @@ theorem sim2B_def :
 @[simp] lemma sim2B_two_one : sim2B 2 0 1 = -1 / 5 := by rfl
 
 /-- Unit scalar state weight `Q = 1` for the three-agent heterogeneous system. -/
+@[nolint defsWithUnderscore]
 noncomputable def sim2Q : Matrix (Fin 1) (Fin 1) ℝ := 1
 
 /-- Definitional formula for `sim2Q`. -/
@@ -519,6 +535,7 @@ theorem sim2Q_def : sim2Q = 1 := by rfl
 theorem posDef_sim2Q : sim2Q.PosDef := sim2Q_def ▸ Matrix.PosDef.one
 
 /-- Identity `2 × 2` input weights `R_i = I_2` for each of the three agents. -/
+@[nolint defsWithUnderscore]
 noncomputable def sim2R : Fin 3 → Matrix (Fin 2) (Fin 2) ℝ := fun _ ↦ 1
 
 /-- Definitional formula for `sim2R`. -/
@@ -530,6 +547,7 @@ theorem sim2R_def : sim2R = fun _ ↦ (1 : Matrix (Fin 2) (Fin 2) ℝ) := by rfl
 theorem posDef_sim2R (i : Fin 3) : (sim2R i).PosDef := (sim2R_apply i).symm ▸ Matrix.PosDef.one
 
 /-- Per-agent `2 × 3` state measurement matrices `C_1, C_2, C_3` on `directedCycle3Graph`. -/
+@[nolint defsWithUnderscore]
 noncomputable def sim2C : Fin 3 → Matrix (Fin 2) (Fin 3 × Fin 1) ℝ
   | 0 => Matrix.of fun | 0, c => if c.1 = 0 then 1 else 0 | 1, c => if c.1 = 2 then 1 else 0
   | 1 => Matrix.of fun | 0, c => if c.1 = 0 then 1 else 0 | 1, c => if c.1 = 1 then 1 else 0
@@ -537,6 +555,7 @@ noncomputable def sim2C : Fin 3 → Matrix (Fin 2) (Fin 3 × Fin 1) ℝ
 
 /-- Explicit row equivalence between `Fin 2` and the closed in-neighborhood measurement index of
 agent `i` in `directedCycle3Graph`. -/
+@[nolint defsWithUnderscore]
 def sim2MeasRowEquiv :
     ∀ i : Fin 3, Fin 2 ≃ ({ j : Fin 3 // j = i ∨ directedCycle3Graph.Adj j i } × Fin 1)
   | 0 =>
@@ -592,6 +611,7 @@ theorem unweightedGraphStateCost_directedCycle3Graph :
   fin_cases i <;> fin_cases j <;> norm_num
 
 /-- All-ones consensus state vector on `Fin 3 × Fin 1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def sim2Ones : Fin 3 × Fin 1 → ℝ := fun _ ↦ 1
 
 /-- Definitional formula for `sim2Ones`. -/
@@ -599,9 +619,9 @@ theorem sim2Ones_def : sim2Ones = fun _ ↦ (1 : ℝ) := by rfl
 
 @[simp] lemma sim2Ones_apply (p : Fin 3 × Fin 1) : sim2Ones p = 1 := by rfl
 
-/-- `sim2Ones` is a fixed point of `tildeA_state sim2A`. -/
+/-- `sim2Ones` is a fixed point of `tildeAState sim2A`. -/
 theorem tildeA_state_sim2A_mulVec_sim2Ones :
-    tildeA_state (V := Fin 3) sim2A *ᵥ sim2Ones = sim2Ones := by
+    tildeAState (V := Fin 3) sim2A *ᵥ sim2Ones = sim2Ones := by
   ext ⟨i, α⟩; fin_cases α; rw [tildeA_state_mulVec_apply]
   simp [sim2A_def, Matrix.mulVec, dotProduct]
 
@@ -619,22 +639,22 @@ definite. -/
 theorem sim2_no_posDef_dare_completeLaplacian :
     (∀ P : Matrix (Fin 3 × Fin 1) (Fin 3 × Fin 1) ℝ,
       P.PosSemidef →
-      Matrix.riccatiStep (tildeA_state sim2A) (tildeB sim2B)
-        (completeLaplacianCost (V := Fin 3) sim2Q) (R_diag sim2R) P = P →
+      Matrix.riccatiStep (tildeAState sim2A) (tildeB sim2B)
+        (completeLaplacianCost (V := Fin 3) sim2Q) (rDiag sim2R) P = P →
       P *ᵥ sim2Ones = 0 ∧ ¬ P.PosDef) ∧
     ¬ ∃ P : Matrix (Fin 3 × Fin 1) (Fin 3 × Fin 1) ℝ,
       P.PosDef ∧
-        Matrix.riccatiStep (tildeA_state sim2A) (tildeB sim2B)
-          (completeLaplacianCost (V := Fin 3) sim2Q) (R_diag sim2R) P = P := by
+        Matrix.riccatiStep (tildeAState sim2A) (tildeB sim2B)
+          (completeLaplacianCost (V := Fin 3) sim2Q) (rDiag sim2R) P = P := by
   have hmain : ∀ P : Matrix (Fin 3 × Fin 1) (Fin 3 × Fin 1) ℝ,
       P.PosSemidef →
-      Matrix.riccatiStep (tildeA_state sim2A) (tildeB sim2B)
-        (completeLaplacianCost (V := Fin 3) sim2Q) (R_diag sim2R) P = P →
+      Matrix.riccatiStep (tildeAState sim2A) (tildeB sim2B)
+        (completeLaplacianCost (V := Fin 3) sim2Q) (rDiag sim2R) P = P →
       P *ᵥ sim2Ones = 0 ∧ ¬ P.PosDef := by
     intro P hP_psd hdare
-    let A₂ := tildeA_state (V := Fin 3) sim2A
+    let A₂ := tildeAState (V := Fin 3) sim2A
     let B₂ := tildeB sim2B
-    let H := Matrix.lqrControlHessian B₂ (R_diag sim2R) P
+    let H := Matrix.lqrControlHessian B₂ (rDiag sim2R) P
     let z : Fin 3 × Fin 1 → ℝ := P *ᵥ sim2Ones
     let y : (Σ _ : Fin 3, Fin 2) → ℝ := B₂ᵀ *ᵥ z
     have hPsymm : Pᵀ = P := hP_psd.isHermitian.isSymm.eq
@@ -683,9 +703,9 @@ theorem sim2_no_posDef_dare_completeLaplacian :
     rw [hz0, dotProduct_zero] at hpos; exact lt_irrefl 0 hpos
   exact ⟨hmain, fun ⟨P, hP_pd, hdare⟩ ↦ (hmain P hP_pd.posSemidef hdare).2 hP_pd⟩
 
-/-- The stacked-state system `(tildeA_state sim2A, tildeB sim2B)` is controllable in one step. -/
+/-- The stacked-state system `(tildeAState sim2A, tildeB sim2B)` is controllable in one step. -/
 theorem isControllable_sim2 :
-    Matrix.IsControllable (tildeA_state (V := Fin 3) sim2A) (tildeB sim2B) := by
+    Matrix.IsControllable (tildeAState (V := Fin 3) sim2A) (tildeB sim2B) := by
   rw [Matrix.isControllable_iff_forall_exists_control_zero]; intro X
   let u₀ : Fin 3 → Fin 2 → ℝ := fun
     | 0, 0 => (2 / 3 : ℝ) * X (0, 0) | 0, 1 => 0
@@ -705,12 +725,12 @@ replacing the singular Laplacian cost by `(1 / 2 : ℝ) • 1` yields a unique s
 solution, which is also the unique positive definite DARE solution. -/
 theorem sim2_existsUnique_posDef_dare_half_one :
     (∃! P : Matrix (Fin 3 × Fin 1) (Fin 3 × Fin 1) ℝ,
-      Matrix.IsStabilizingDARE (tildeA_state sim2A) (tildeB sim2B)
-        ((1 / 2 : ℝ) • 1) (R_diag sim2R) P) ∧
+      Matrix.IsStabilizingDARE (tildeAState sim2A) (tildeB sim2B)
+        ((1 / 2 : ℝ) • 1) (rDiag sim2R) P) ∧
     ∃! P : Matrix (Fin 3 × Fin 1) (Fin 3 × Fin 1) ℝ,
       P.PosDef ∧
-        Matrix.riccatiStep (tildeA_state sim2A) (tildeB sim2B)
-          ((1 / 2 : ℝ) • 1) (R_diag sim2R) P = P :=
+        Matrix.riccatiStep (tildeAState sim2A) (tildeB sim2B)
+          ((1 / 2 : ℝ) • 1) (rDiag sim2R) P = P :=
   existsUnique_posDef_dare_of_smul_one (by norm_num : (0 : ℝ) < 1 / 2)
     (posDef_R_diag posDef_sim2R) isControllable_sim2.isStabilizable
 

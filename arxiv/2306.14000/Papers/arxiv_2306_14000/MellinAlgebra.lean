@@ -79,10 +79,10 @@ Hausdorff operator algebras (`main.tex`, `arXiv:2306.14000`):
 ## Source correspondence
 
 * `main.tex` (`arXiv:2306.14000`):
-  * `\label{phi+}`, `\label{phi-}`: `fourierC₀Angle`,
+  * Eqs. (6)–(7) (`main.tex:173-179`): `fourierC₀Angle`,
     `fourierC₀Angle_ofIntegrable_apply`,
     `wienerSubalgebraAngle`.
-  * `\label{thm1}` (Wiener-algebra ingredients):
+  * Theorem 2 (`main.tex:159-233`, Wiener-algebra ingredients):
     `wienerSubalgebraAngle_no_left_identity`,
     `not_isClosed_wienerSubalgebraAngle`.
   * Section 3 (unitary split Mellin transform $\mathcal{U}$ and Wiener--Lévy calculus):

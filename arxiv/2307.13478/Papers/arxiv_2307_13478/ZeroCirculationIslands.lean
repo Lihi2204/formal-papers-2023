@@ -11,11 +11,13 @@ module
 -/
 
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import PaperLib.Analysis.SpecialFunctions.HyperbolicCotangent
 public import Papers.arxiv_2307_13478.ZeroCirculation
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Papers.arxiv_2307_13478.ZeroCirculationArcQuadrature
 
 /-!
 # Stability Islands in the Zero Total Circulation Regime (`arXiv:2307.13478`, Section 2.1)
@@ -23,43 +25,45 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 This module completes the formalization of Section 2.1 of Gil M. Marques, Sílvio Gama, and
 Fernando L. Pereira, *"Analytic characterization of stability islands on two point vortex
 systems"*, `arXiv:2307.13478v1`, covering the real-axis $t \to +\infty$ asymptotics, the
-implicit separatrix curve `\label{eq:frontier_a}`, the quadrant profile $x^2(y)$, the positive
-vertical apex $\widetilde{y} > 0$, and the exact integral formulas and rigorous bounds for the
-stability island area $A d^2$ and perimeter $(2L + \sqrt{3}) d$ (Table `tb:tab1`).
+implicit separatrix curve Eq. (14), the quadrant profile $x^2(y)$, the positive vertical apex
+$\widetilde{y} > 0$, and the exact integral formulas and certified 3-decimal-place bounds for the
+stability island area $A d^2$ and perimeter $(2L + \sqrt{3}) d$ (Eqs. (16)–(17), Table 1).
 
 ## Main declarations
 
 * `zeroSumReal_asymptotics_lt_neg_stagnation`, `zeroSumReal_asymptotics_gt_pos_stagnation`, and
   `zeroSumReal_asymptotics_abs_lt_stagnation`: Monotonicity, barrier trapping, and $t \to +\infty$
-  limits of real-axis solutions of `\label{eq:real_diff}`.
+  limits of real-axis solutions of Eq. (7).
 * `zeroSumSeparatrixPred`, `zeroSumSeparatrixPred_iff_zeroSumModStream_eq_one`, and
-  `zeroSumSeparatrixPred_iff_sq_eq`: Implicit separatrix equation `\label{eq:frontier_a}`, its
+  `zeroSumSeparatrixPred_iff_sq_eq`: Implicit separatrix equation Eq. (14), its
   four-fold reflection symmetry, equivalence with $\widetilde{\psi}(x, y) = 1$, and quadrant
   representation $x^2(y) = -y^2 + y\coth(y) - \frac{1}{4}$.
 * `hasDerivAt_zeroSumIslandProfileSq`, `zeroSumIslandApex`, `zeroSumIslandApex_pos`,
-  `zeroSumIslandProfileSq_apex`, `one_lt_zeroSumIslandApex`, and
-  `zeroSumIslandApex_lt_thirteen_tenths`: Derivative of the squared profile, existence and
-  uniqueness of the positive vertical apex $\widetilde{y} \in (1, 13/10)$, and sign behavior on
-  $(0, \widetilde{y})$ and $(\widetilde{y}, \infty)$.
+  `zeroSumIslandProfileSq_apex`, `one_lt_zeroSumIslandApex`,
+  `zeroSumIslandApex_lt_thirteen_tenths`, and `zeroSumIslandApex_bounds`: Derivative of the
+  squared profile, existence and uniqueness of the positive vertical apex
+  $\widetilde{y} \in (1.04362, 1.04363)$, and sign behavior on $(0, \widetilde{y})$ and
+  $(\widetilde{y}, \infty)$.
 * `zeroSumIslandAreaCoeff`, `zeroSumIslandArea`, `zeroSumIslandArcLength`,
-  `zeroSumIslandPerimeter`, `one_lt_zeroSumIslandAreaCoeff`, and
-  `four_lt_two_mul_arcLength_add_sqrt_three`: Exact integral formulas for the dimensionless area
-  $A \approx 1.425$, island area $A d^2$, quadrant arc length $L \approx 1.506$, and island
-  perimeter $(2L + \sqrt{3}) d \approx 4.744\,d$, together with rigorous lower bounds (`1 < A` and
-  `4 < 2L + \sqrt{3}`).
+  `zeroSumIslandPerimeter`, `zeroSumIslandAreaCoeff_bounds`, `zeroSumIslandArcLength_bounds`,
+  `zeroSumIslandPerimeterCoeff_bounds`, `one_lt_zeroSumIslandAreaCoeff`, and
+  `four_lt_two_mul_arcLength_add_sqrt_three`: Exact integral formulas and certified numerical
+  enclosures for the dimensionless area $A \in (1.4245, 1.4255)$ ($A \approx 1.425$), island
+  area $A d^2$, quadrant arc length $L \in (1.5055, 1.5065)$ ($L \approx 1.506$), and island
+  perimeter coefficient $2L + \sqrt{3} \in (4.7435, 4.7445)$ (perimeter $\approx 4.744\,d$).
 
 ## Source correspondence
 
 * `RSPA_Author_tex.tex`, Section 2.1, lines 173–178 (real-axis $t \to +\infty$ asymptotics) and
-  lines 235–281 (`\label{eq:frontier_a}`, quadrant profile $x^2(y)$, apex $\widetilde{y}$, area
-  $A d^2$, perimeter $(2L + \sqrt{3}) d$, and Table `tb:tab1`).
+  lines 235–281 (Eq. (14), quadrant profile $x^2(y)$, apex $\widetilde{y}$, area
+  $A d^2$, perimeter $(2L + \sqrt{3}) d$, Eqs. (16)–(17), and Table 1).
 
 ## Formalization Notes
 
 * None in lines 173–178 or 235–281; see `README.md#formalization-notes` for line 198.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2307_13478
 
@@ -68,7 +72,7 @@ open Real Filter Topology MeasureTheory Set
 /-! ### Real-axis $t \to +\infty$ asymptotics (`RSPA_Author_tex.tex`, lines 173–178) -/
 
 /-- For $0 < k$, $d \neq 0$, and $x(0) < -\frac{\sqrt{3}}{2}$, a global real-axis solution of
-`\label{eq:real_diff}` remains strictly below $-\frac{\sqrt{3}}{2}$ for all $t \ge 0$. -/
+Eq. (7) remains strictly below $-\frac{\sqrt{3}}{2}$ for all $t \ge 0$. -/
 theorem zeroSumRealSolution_lt_neg_stagnation {k d : ℝ} (hk : 0 < k) (hd : d ≠ 0) {x : ℝ → ℝ}
     (hode : ∀ t, HasDerivAt x (zeroSumRealField k d (x t)) t)
     (hx0 : x 0 < -(√3 / 2)) {t : ℝ} (ht : 0 ≤ t) :
@@ -103,7 +107,7 @@ theorem zeroSumRealSolution_lt_neg_stagnation {k d : ℝ} (hk : 0 < k) (hd : d �
   nlinarith
 
 /-- For $0 < k$, $d \neq 0$, and $x(0) > \frac{\sqrt{3}}{2}$, a global real-axis solution of
-`\label{eq:real_diff}` remains strictly above $\frac{\sqrt{3}}{2}$ for all $t \ge 0$. -/
+Eq. (7) remains strictly above $\frac{\sqrt{3}}{2}$ for all $t \ge 0$. -/
 theorem zeroSumRealSolution_gt_pos_stagnation {k d : ℝ} (hk : 0 < k) (hd : d ≠ 0) {x : ℝ → ℝ}
     (hode : ∀ t, HasDerivAt x (zeroSumRealField k d (x t)) t)
     (hx0 : √3 / 2 < x 0) {t : ℝ} (ht : 0 ≤ t) :
@@ -191,7 +195,7 @@ theorem zeroSumRealSolution_gt_pos_stagnation {k d : ℝ} (hk : 0 < k) (hd : d �
   linarith
 
 /-- For $0 < k$, $d \neq 0$, and $\lvert x(0)\rvert < \frac{\sqrt{3}}{2}$, a global real-axis
-solution of `\label{eq:real_diff}` remains strictly inside
+solution of Eq. (7) remains strictly inside
 $(-\frac{\sqrt{3}}{2}, \frac{\sqrt{3}}{2})$ for all $t \ge 0$. -/
 theorem zeroSumRealSolution_abs_lt_stagnation {k d : ℝ} (hk : 0 < k) (hd : d ≠ 0) {x : ℝ → ℝ}
     (hode : ∀ t, HasDerivAt x (zeroSumRealField k d (x t)) t)
@@ -496,19 +500,20 @@ theorem zeroSumReal_asymptotics_abs_lt_stagnation {k d : ℝ} (hk : 0 < k) (hd :
     simpa using tendsto_const_nhds.sub hzero
   exact tendsto_of_tendsto_of_tendsto_of_le_of_le' hexp_tendsto tendsto_const_nhds hlower hupper
 
-/-! ### Implicit separatrix curve `\label{eq:frontier_a}` and quadrant profile
+/-! ### Implicit separatrix curve Eq. (14) and quadrant profile
 (`RSPA_Author_tex.tex`, lines 235–251) -/
 
-/-- Hyperbolic cotangent $\coth(y) = \cosh(y) / \sinh(y)$. -/
-noncomputable def coth (y : ℝ) : ℝ :=
-  Real.cosh y / Real.sinh y
+/-- Hyperbolic cotangent $\coth(y) = \cosh(y) / \sinh(y)$ (re-exported from `Real.coth`). -/
+protected noncomputable abbrev coth (y : ℝ) : ℝ :=
+  Real.coth y
 
-theorem coth_def (y : ℝ) : coth y = Real.cosh y / Real.sinh y :=
+theorem coth_def (y : ℝ) :
+    Papers.arxiv_2307_13478.coth y = Real.cosh y / Real.sinh y :=
   rfl
 
 lemma coth_eq_exp_div {y : ℝ} (hy : y ≠ 0) :
     coth y = (Real.exp (2 * y) + 1) / (Real.exp (2 * y) - 1) := by
-  rw [coth_def, Real.cosh_eq, Real.sinh_eq]
+  rw [Real.coth_def, Real.cosh_eq, Real.sinh_eq]
   have hne_sinh : Real.exp y - Real.exp (-y) ≠ 0 := by
     intro h
     apply hy
@@ -529,26 +534,14 @@ lemma coth_eq_exp_div {y : ℝ} (hy : y ≠ 0) :
   field_simp [hne_sinh, hne_exp, hexp_pos]
 
 lemma coth_pos {y : ℝ} (hy : 0 < y) : 0 < coth y :=
-  div_pos (Real.cosh_pos y) (Real.sinh_pos_iff.mpr hy)
+  Real.coth_pos_of_pos hy
 
-lemma one_lt_coth {y : ℝ} (hy : 0 < y) : 1 < coth y := by
-  rw [coth_def, one_lt_div (Real.sinh_pos_iff.mpr hy), Real.sinh_eq, Real.cosh_eq]
-  have hpos : 0 < Real.exp (-y) := Real.exp_pos (-y)
-  linarith
-
-lemma hasDerivAt_coth {y : ℝ} (hy : y ≠ 0) :
-    HasDerivAt coth (1 - (coth y) ^ 2) y := by
-  have hsinh_ne : Real.sinh y ≠ 0 := Real.sinh_ne_zero.mpr hy
-  have hd : HasDerivAt coth
-      ((Real.sinh y * Real.sinh y - Real.cosh y * Real.cosh y) / Real.sinh y ^ 2) y :=
-    (Real.hasDerivAt_cosh y).div (Real.hasDerivAt_sinh y) hsinh_ne
-  convert hd using 1
-  rw [coth_def]
-  field_simp [hsinh_ne]
+lemma one_lt_coth {y : ℝ} (hy : 0 < y) : 1 < coth y :=
+  Real.one_lt_coth_of_pos hy
 
 /-- Implicit separatrix curve bounding the stability islands in the
 co-moving frame: $[x^2 + (y - 1/2)^2] e^{2y} = x^2 + (y + 1/2)^2$. -/
-def zeroSumSeparatrixPred (x y : ℝ) : Prop :=
+@[expose] def zeroSumSeparatrixPred (x y : ℝ) : Prop :=
   (x ^ 2 + (y - 1 / 2) ^ 2) * Real.exp (2 * y) = x ^ 2 + (y + 1 / 2) ^ 2
 
 @[simp]
@@ -582,7 +575,7 @@ theorem zeroSumSeparatrixPred_neg_right (x y : ℝ) :
 
 /-- Squared horizontal profile $x^2(y) = -y^2 + y \coth(y) - \frac{1}{4}$ of the stability island
 separatrix for $y \neq 0$ (`RSPA_Author_tex.tex`, line 250). -/
-noncomputable def zeroSumIslandProfileSq (y : ℝ) : ℝ :=
+@[expose] noncomputable def zeroSumIslandProfileSq (y : ℝ) : ℝ :=
   -y ^ 2 + y * coth y - 1 / 4
 
 theorem zeroSumIslandProfileSq_def (y : ℝ) :
@@ -590,7 +583,7 @@ theorem zeroSumIslandProfileSq_def (y : ℝ) :
   rfl
 
 /-- Explicit quadrant profile equivalence (`RSPA_Author_tex.tex`, line 250): for $y \neq 0$,
-$(x, y)$ lies on the separatrix `\label{eq:frontier_a}` if and only if
+$(x, y)$ lies on the separatrix Eq. (14) if and only if
 $x^2 = -y^2 + y\coth(y) - \frac{1}{4}$. -/
 theorem zeroSumSeparatrixPred_iff_sq_eq {x y : ℝ} (hy : y ≠ 0) :
     zeroSumSeparatrixPred x y ↔ x ^ 2 = zeroSumIslandProfileSq y := by
@@ -625,6 +618,12 @@ theorem zeroSumSeparatrixPred_iff_sq_eq {x y : ℝ} (hy : y ≠ 0) :
     field_simp [hne] at hmul
     linarith
 
+lemma hasDerivAt_coth {y : ℝ} (hy : y ≠ 0) :
+    HasDerivAt coth (1 - (coth y) ^ 2) y := by
+  refine (Real.hasDerivAt_coth hy).congr_deriv ?_
+  rw [neg_div, ← Real.coth_sq_sub_one hy]
+  ring
+
 /-- Derivative of `zeroSumIslandProfileSq` for $y \neq 0$ (`RSPA_Author_tex.tex`, line 260):
 $$\frac{d}{dy}\left(-y^2 + y\coth y - \frac{1}{4}\right) = \coth y - y(1 + \coth^2 y).$$ -/
 theorem hasDerivAt_zeroSumIslandProfileSq {y : ℝ} (hy : y ≠ 0) :
@@ -643,28 +642,13 @@ theorem hasDerivAt_zeroSumIslandProfileSq {y : ℝ} (hy : y ≠ 0) :
 
 lemma sinh_lt_mul_cosh {u : ℝ} (hu : 0 < u) :
     Real.sinh u < u * Real.cosh u := by
-  let g : ℝ → ℝ := fun s ↦ s * Real.cosh s - Real.sinh s
-  have hg_cont : Continuous g := by fun_prop
-  have hg_deriv : ∀ s : ℝ, HasDerivAt g (s * Real.sinh s) s := by
-    intro s
-    have hd := ((hasDerivAt_id s).mul (Real.hasDerivAt_cosh s)).sub (Real.hasDerivAt_sinh s)
-    convert hd using 1
-    · ext t
-      simp [g]
-    · simp only [id_eq]
-      ring
-  obtain ⟨c, hc_mem, hc_eq⟩ := exists_hasDerivAt_eq_slope g (fun s ↦ s * Real.sinh s)
-    hu hg_cont.continuousOn (fun s _ ↦ hg_deriv s)
-  have hc_pos : 0 < c * Real.sinh c :=
-    mul_pos hc_mem.1 (Real.sinh_pos_iff.mpr hc_mem.1)
-  have hg0 : g 0 = 0 := by simp [g]
-  rw [hg0, sub_zero, sub_zero, eq_div_iff hu.ne'] at hc_eq
-  dsimp [g] at hc_eq
-  nlinarith
+  have hm := Real.one_lt_mulCoth_of_ne_zero hu.ne'
+  rw [Real.mulCoth_of_ne_zero hu.ne', Real.coth_def, mul_div_assoc',
+    one_lt_div (Real.sinh_pos_iff.mpr hu)] at hm
+  exact hm
 
 lemma mul_coth_gt_one {y : ℝ} (hy : 0 < y) : 1 < y * coth y := by
-  rw [coth_def, mul_div_assoc', one_lt_div (Real.sinh_pos_iff.mpr hy)]
-  exact sinh_lt_mul_cosh hy
+  simpa [Real.mulCoth_of_ne_zero hy.ne'] using Real.one_lt_mulCoth_of_ne_zero hy.ne'
 
 lemma mul_cosh_le_one_add_sq_mul_sinh {y : ℝ} (hy : 0 ≤ y) :
     y * Real.cosh y ≤ (1 + y ^ 2) * Real.sinh y := by
@@ -697,14 +681,19 @@ lemma mul_cosh_le_one_add_sq_mul_sinh {y : ℝ} (hy : 0 ≤ y) :
     nlinarith
 
 lemma mul_coth_le_one_add_sq {y : ℝ} (hy : 0 < y) : y * coth y ≤ 1 + y ^ 2 := by
-  rw [coth_def, mul_div_assoc', div_le_iff₀ (Real.sinh_pos_iff.mpr hy)]
+  rw [Real.coth_def, mul_div_assoc', div_le_iff₀ (Real.sinh_pos_iff.mpr hy)]
   exact mul_cosh_le_one_add_sq_mul_sinh hy.le
 
 lemma deriv_zeroSumIslandProfileSq_neg {y : ℝ} (hy : 0 < y) :
     coth y - y * (1 + (coth y) ^ 2) < 0 := by
   have hsinh_pos : 0 < Real.sinh y := Real.sinh_pos_iff.mpr hy
-  have h2y : Real.sinh (2 * y) < (2 * y) * Real.cosh (2 * y) :=
-    sinh_lt_mul_cosh (by linarith)
+  have h2y_pos : 0 < 2 * y := by linarith
+  have h2y_sinh : 0 < Real.sinh (2 * y) := Real.sinh_pos_iff.mpr h2y_pos
+  have h2y : Real.sinh (2 * y) < (2 * y) * Real.cosh (2 * y) := by
+    have hm := Real.one_lt_mulCoth_of_ne_zero h2y_pos.ne'
+    rw [Real.mulCoth_of_ne_zero h2y_pos.ne', Real.coth_def, mul_div_assoc',
+      one_lt_div h2y_sinh] at hm
+    exact hm
   have h2_sinh : Real.sinh (2 * y) = 2 * Real.sinh y * Real.cosh y := Real.sinh_two_mul y
   have h2_cosh : Real.cosh (2 * y) = Real.cosh y ^ 2 + Real.sinh y ^ 2 := by
     have h1 := Real.cosh_two_mul y
@@ -715,7 +704,7 @@ lemma deriv_zeroSumIslandProfileSq_neg {y : ℝ} (hy : 0 < y) :
     linarith
   have hdiv := div_neg_of_neg_of_pos hnum_neg (sq_pos_of_pos hsinh_pos)
   convert hdiv using 1
-  rw [coth_def]
+  rw [Real.coth_def]
   field_simp [hsinh_pos.ne']
   ring
 
@@ -843,13 +832,73 @@ theorem zeroSumIslandApex_lt_thirteen_tenths : zeroSumIslandApex < 13 / 10 := by
     rw [zeroSumIslandProfileSq_apex] at hlt_val
     linarith [zeroSumIslandProfileSq_thirteen_tenths_neg]
 
+private lemma profileSq_eval_of_exp_le {y E : ℝ} (hy : 0 < y) (hE_gt : 1 < E)
+    (hE_le : Real.exp (2 * y) ≤ E) :
+    -y ^ 2 + y * ((E + 1) / (E - 1)) - 1 / 4 ≤ zeroSumIslandProfileSq y := by
+  rw [zeroSumIslandProfileSq_def, coth_eq_exp_div hy.ne']
+  set e : ℝ := Real.exp (2 * y)
+  have he_gt : 1 < e := Real.one_lt_exp_iff.mpr (by linarith)
+  have hquot : (E + 1) / (E - 1) ≤ (e + 1) / (e - 1) := by
+    rw [div_le_div_iff₀ (sub_pos.mpr hE_gt) (sub_pos.mpr he_gt)]
+    nlinarith
+  nlinarith
+
+private lemma profileSq_eval_of_le_exp {y E : ℝ} (hy : 0 < y) (hE_gt : 1 < E)
+    (hE_le : E ≤ Real.exp (2 * y)) :
+    zeroSumIslandProfileSq y ≤ -y ^ 2 + y * ((E + 1) / (E - 1)) - 1 / 4 := by
+  rw [zeroSumIslandProfileSq_def, coth_eq_exp_div hy.ne']
+  set e : ℝ := Real.exp (2 * y)
+  have he_gt : 1 < e := Real.one_lt_exp_iff.mpr (by linarith)
+  have hquot : (e + 1) / (e - 1) ≤ (E + 1) / (E - 1) := by
+    rw [div_le_div_iff₀ (sub_pos.mpr he_gt) (sub_pos.mpr hE_gt)]
+    nlinarith
+  nlinarith
+
+private lemma zeroSumIslandProfileSq_ytLo_pos :
+    0 < zeroSumIslandProfileSq (104362 / 100000) := by
+  have hprof := profileSq_eval_of_exp_le (by norm_num) (by norm_num) exp_two_ytLo_le
+  norm_num at hprof
+  linarith
+
+private lemma zeroSumIslandProfileSq_ytHi_neg :
+    zeroSumIslandProfileSq (104363 / 100000) < 0 := by
+  have hprof := profileSq_eval_of_le_exp (by norm_num) (by norm_num) exp_two_ytHi_ge
+  norm_num at hprof
+  linarith
+
+/-- Certified vertical-apex enclosure
+$1.04362 < \widetilde{y} < 1.04363$ (`RSPA_Author_tex.tex`, line 250). -/
+theorem zeroSumIslandApex_bounds :
+    (104362 / 100000 : ℝ) < zeroSumIslandApex ∧ zeroSumIslandApex < 104363 / 100000 := by
+  constructor
+  · by_contra hle
+    push Not at hle
+    rcases eq_or_lt_of_le hle with heq | hlt
+    · have h0 : zeroSumIslandProfileSq (104362 / 100000) = 0 :=
+        heq ▸ zeroSumIslandProfileSq_apex
+      linarith [zeroSumIslandProfileSq_ytLo_pos]
+    · have hlt_val := strictAntiOn_zeroSumIslandProfileSq zeroSumIslandApex_pos
+        (by norm_num) hlt
+      rw [zeroSumIslandProfileSq_apex] at hlt_val
+      linarith [zeroSumIslandProfileSq_ytLo_pos]
+  · by_contra hle
+    push Not at hle
+    rcases eq_or_lt_of_le hle with heq | hlt
+    · have h0 : zeroSumIslandProfileSq (104363 / 100000) = 0 :=
+        heq.symm ▸ zeroSumIslandProfileSq_apex
+      linarith [zeroSumIslandProfileSq_ytHi_neg]
+    · have hlt_val := strictAntiOn_zeroSumIslandProfileSq (by norm_num)
+        zeroSumIslandApex_pos hlt
+      rw [zeroSumIslandProfileSq_apex] at hlt_val
+      linarith [zeroSumIslandProfileSq_ytHi_neg]
+
 /-! ### Area $A d^2$ and perimeter $(2L + \sqrt{3}) d$ integral formulas & bounds
-(`RSPA_Author_tex.tex`, lines 252–281, Table `tb:tab1`) -/
+(`RSPA_Author_tex.tex`, lines 252–281, Table 1) -/
 
 /-- Dimensionless area coefficient
 $A = 2 \int_0^{\widetilde{y}} \sqrt{-y^2 + y\coth(y) - \frac{1}{4}}\,dy$
 of each stability island (`RSPA_Author_tex.tex`, line 253). -/
-noncomputable def zeroSumIslandAreaCoeff : ℝ :=
+@[expose] noncomputable def zeroSumIslandAreaCoeff : ℝ :=
   2 * ∫ y in (0 : ℝ)..zeroSumIslandApex, Real.sqrt (zeroSumIslandProfileSq y)
 
 theorem zeroSumIslandAreaCoeff_def :
@@ -858,8 +907,8 @@ theorem zeroSumIslandAreaCoeff_def :
   rfl
 
 /-- Area $A d^2$ of each stability island for vortex separation $d$ (`RSPA_Author_tex.tex`,
-line 255, Table `tb:tab1`). -/
-noncomputable def zeroSumIslandArea (d : ℝ) : ℝ :=
+line 255, Table 1). -/
+@[expose] noncomputable def zeroSumIslandArea (d : ℝ) : ℝ :=
   zeroSumIslandAreaCoeff * d ^ 2
 
 theorem zeroSumIslandArea_def (d : ℝ) :
@@ -889,79 +938,232 @@ theorem intervalIntegrable_sqrt_zeroSumIslandProfileSq :
   rw [Real.norm_of_nonneg (Real.sqrt_nonneg _), Real.sqrt_le_one]
   linarith [zeroSumIslandProfileSq_le_three_fourths hy.1]
 
+private noncomputable def islandF (y : ℝ) : ℝ :=
+  Real.sqrt (zeroSumIslandProfileSq y)
+
+private noncomputable def islandF' (y : ℝ) : ℝ :=
+  (coth y - y * (1 + (coth y) ^ 2)) / (2 * Real.sqrt (zeroSumIslandProfileSq y))
+
+private lemma hasDerivAt_islandF {y : ℝ} (hy : y ∈ Set.Ioo (0 : ℝ) zeroSumIslandApex) :
+    HasDerivAt islandF (islandF' y) y := by
+  have hprof : zeroSumIslandProfileSq y ≠ 0 :=
+    (zeroSumIslandProfileSq_pos_of_lt_apex hy.1 hy.2).ne'
+  exact HasDerivAt.sqrt (hasDerivAt_zeroSumIslandProfileSq hy.1.ne') hprof
+
+private lemma islandF'_neg {y : ℝ} (hy : y ∈ Set.Ioo (0 : ℝ) zeroSumIslandApex) :
+    islandF' y < 0 := by
+  have hnum : coth y - y * (1 + (coth y) ^ 2) < 0 := deriv_zeroSumIslandProfileSq_neg hy.1
+  have hden : 0 < 2 * Real.sqrt (zeroSumIslandProfileSq y) :=
+    mul_pos two_pos (Real.sqrt_pos.mpr (zeroSumIslandProfileSq_pos_of_lt_apex hy.1 hy.2))
+  exact div_neg_of_neg_of_pos hnum hden
+
+private lemma continuousOn_islandF' :
+    ContinuousOn islandF' (Set.Ioo (0 : ℝ) zeroSumIslandApex) := by
+  intro y hy
+  have hsqrt_pos : 0 < Real.sqrt (zeroSumIslandProfileSq y) :=
+    Real.sqrt_pos.mpr (zeroSumIslandProfileSq_pos_of_lt_apex hy.1 hy.2)
+  have hcoth : ContinuousAt coth y := Real.continuousAt_coth hy.1.ne'
+  have hprof : ContinuousAt zeroSumIslandProfileSq y :=
+    (hasDerivAt_zeroSumIslandProfileSq hy.1.ne').continuousAt
+  have hnum : ContinuousAt (fun u : ℝ ↦ coth u - u * (1 + (coth u) ^ 2)) y := by fun_prop
+  have hden : ContinuousAt (fun u : ℝ ↦ 2 * Real.sqrt (zeroSumIslandProfileSq u)) y := by fun_prop
+  exact (hnum.div hden (mul_ne_zero two_ne_zero hsqrt_pos.ne')).continuousWithinAt
+
+private lemma mul_cosh_sub_sinh_lt_sinh_cube {y : ℝ} (hy : 0 < y) :
+    y * Real.cosh y - Real.sinh y < (Real.sinh y) ^ 3 := by
+  have hlt_sinh : ∀ s : ℝ, 0 < s → s < Real.sinh s := by
+    intro s hs
+    let g0 : ℝ → ℝ := fun t ↦ Real.sinh t - t
+    have hg0_cont : Continuous g0 := by fun_prop
+    have hg0_deriv : ∀ t : ℝ, HasDerivAt g0 (Real.cosh t - 1) t := fun t ↦
+      (Real.hasDerivAt_sinh t).sub (hasDerivAt_id t)
+    obtain ⟨c, hc_mem, hc_eq⟩ := exists_hasDerivAt_eq_slope g0 (fun t ↦ Real.cosh t - 1)
+      hs hg0_cont.continuousOn (fun t _ ↦ hg0_deriv t)
+    have hc_pos : 0 < Real.cosh c - 1 := sub_pos.mpr (Real.one_lt_cosh.mpr hc_mem.1.ne')
+    have h0 : g0 0 = 0 := by simp [g0]
+    rw [h0, sub_zero, sub_zero, eq_div_iff hs.ne'] at hc_eq
+    dsimp [g0] at hc_eq
+    nlinarith
+  let h : ℝ → ℝ := fun s ↦ (Real.sinh s) ^ 3 - (s * Real.cosh s - Real.sinh s)
+  let h' : ℝ → ℝ := fun s ↦ 3 * (Real.sinh s) ^ 2 * Real.cosh s - s * Real.sinh s
+  have hh_cont : Continuous h := by fun_prop
+  have hh_deriv : ∀ s : ℝ, HasDerivAt h (h' s) s := by
+    intro s
+    have hd1 : HasDerivAt (fun t : ℝ ↦ (Real.sinh t) ^ 3)
+        (3 * (Real.sinh s) ^ 2 * Real.cosh s) s :=
+      ((Real.hasDerivAt_sinh s).pow 3).congr_deriv (by ring)
+    have hd2 : HasDerivAt (fun t : ℝ ↦ t * Real.cosh t - Real.sinh t) (s * Real.sinh s) s := by
+      have hm := (hasDerivAt_id s).mul (Real.hasDerivAt_cosh s)
+      convert hm.sub (Real.hasDerivAt_sinh s) using 1
+      · ext t; simp
+      · simp only [id_eq]; ring
+    exact hd1.sub hd2
+  obtain ⟨c, hc_mem, hc_eq⟩ := exists_hasDerivAt_eq_slope h h' hy hh_cont.continuousOn
+    (fun s _ ↦ hh_deriv s)
+  have h2c : 2 * c < Real.sinh (2 * c) := hlt_sinh (2 * c) (by linarith [hc_mem.1])
+  have h2prod : Real.sinh (2 * c) = 2 * Real.sinh c * Real.cosh c := Real.sinh_two_mul c
+  have hc_sinh : 0 < Real.sinh c := Real.sinh_pos_iff.mpr hc_mem.1
+  have hcosh_ge : 1 ≤ Real.cosh c := Real.one_le_cosh c
+  have hc_pos : 0 < h' c := by
+    dsimp [h']
+    have h1 : c < Real.sinh c * Real.cosh c := by linarith
+    have h2 : c < 3 * Real.sinh c * Real.cosh c := by
+      nlinarith [mul_pos hc_sinh (Real.cosh_pos c)]
+    nlinarith
+  have hh0 : h 0 = 0 := by simp [h]
+  rw [hh0, sub_zero, sub_zero, eq_div_iff hy.ne'] at hc_eq
+  dsimp [h] at hc_eq
+  nlinarith
+
+private lemma strictAntiOn_deriv_profileSq :
+    StrictAntiOn (fun y ↦ coth y - y * (1 + (coth y) ^ 2)) (Set.Ioi 0) := by
+  let g' : ℝ → ℝ := fun y ↦ coth y - y * (1 + (coth y) ^ 2)
+  let g'' : ℝ → ℝ := fun u ↦
+    (1 - (coth u) ^ 2) - ((1 + (coth u) ^ 2) + u * (2 * coth u * (1 - (coth u) ^ 2)))
+  have hderiv : ∀ u : ℝ, u ≠ 0 → HasDerivAt g' (g'' u) u := by
+    intro u hu
+    have hdc := hasDerivAt_coth hu
+    have hd_sq : HasDerivAt (fun t : ℝ ↦ 1 + (coth t) ^ 2) (2 * coth u * (1 - (coth u) ^ 2)) u := by
+      have hp := hdc.pow 2
+      convert hp.const_add (1 : ℝ) using 1
+      ring
+    have hd_mul := (hasDerivAt_id u).mul hd_sq
+    exact (hdc.sub hd_mul).congr_deriv (by dsimp [g'']; ring)
+  have hneg : ∀ u : ℝ, 0 < u → g'' u < 0 := by
+    intro u hu
+    have hsinh_pos : 0 < Real.sinh u := Real.sinh_pos_iff.mpr hu
+    have hcube := mul_cosh_sub_sinh_lt_sinh_cube hu
+    have hid : Real.cosh u ^ 2 - Real.sinh u ^ 2 = 1 := Real.cosh_sq_sub_sinh_sq u
+    have hnum_neg : u * Real.cosh u - Real.sinh u - (Real.sinh u) ^ 3 < 0 := by linarith
+    have hdiv := div_neg_of_neg_of_pos hnum_neg (pow_pos hsinh_pos 3)
+    have h1c : 1 - (coth u) ^ 2 = -(1 / Real.sinh u ^ 2) := by
+      rw [Real.coth_def]
+      field_simp [hsinh_pos.ne']
+      linarith [hid]
+    have hrew : g'' u = 2 * ((u * Real.cosh u - Real.sinh u - (Real.sinh u) ^ 3) /
+        (Real.sinh u) ^ 3) := by
+      dsimp [g'']
+      rw [h1c, Real.coth_def]
+      field_simp [hsinh_pos.ne']
+      linear_combination -Real.sinh u * hid
+    rw [hrew]
+    linarith
+  intro a ha b hb hab
+  have hcont : ContinuousOn g' (Set.Icc a b) := by
+    intro u hu
+    have hu_pos : 0 < u := lt_of_lt_of_le ha hu.1
+    exact (hderiv u hu_pos.ne').continuousAt.continuousWithinAt
+  obtain ⟨c, hc_mem, hc_eq⟩ := exists_hasDerivAt_eq_slope g' g'' hab hcont
+    (fun u hu ↦ hderiv u (lt_trans ha hu.1).ne')
+  have hc_neg : g'' c < 0 := hneg c (lt_trans ha hc_mem.1)
+  rw [eq_div_iff (sub_ne_zero.mpr hab.ne')] at hc_eq
+  nlinarith
+
+private lemma strictAntiOn_islandF' :
+    StrictAntiOn islandF' (Set.Ioo (0 : ℝ) zeroSumIslandApex) := by
+  intro a ha b hb hab
+  have hgp_lt : coth b - b * (1 + (coth b) ^ 2) < coth a - a * (1 + (coth a) ^ 2) :=
+    strictAntiOn_deriv_profileSq ha.1 hb.1 hab
+  have hngp_a : 0 < -(coth a - a * (1 + (coth a) ^ 2)) :=
+    neg_pos.mpr (deriv_zeroSumIslandProfileSq_neg ha.1)
+  have hngp_lt : -(coth a - a * (1 + (coth a) ^ 2)) < -(coth b - b * (1 + (coth b) ^ 2)) := by
+    linarith
+  have hprof_b : 0 < zeroSumIslandProfileSq b := zeroSumIslandProfileSq_pos_of_lt_apex hb.1 hb.2
+  have hprof_lt : zeroSumIslandProfileSq b < zeroSumIslandProfileSq a :=
+    strictAntiOn_zeroSumIslandProfileSq ha.1 hb.1 hab
+  have hsqrt_b : 0 < Real.sqrt (zeroSumIslandProfileSq b) := Real.sqrt_pos.mpr hprof_b
+  have hsqrt_lt : Real.sqrt (zeroSumIslandProfileSq b) < Real.sqrt (zeroSumIslandProfileSq a) :=
+    Real.sqrt_lt_sqrt hprof_b.le hprof_lt
+  have hinv_lt : (1 : ℝ) / (2 * Real.sqrt (zeroSumIslandProfileSq a)) <
+      1 / (2 * Real.sqrt (zeroSumIslandProfileSq b)) :=
+    one_div_lt_one_div_of_lt (mul_pos two_pos hsqrt_b) (by linarith)
+  have hinv_a : 0 < (1 : ℝ) / (2 * Real.sqrt (zeroSumIslandProfileSq a)) :=
+    div_pos one_pos
+      (mul_pos two_pos (Real.sqrt_pos.mpr (zeroSumIslandProfileSq_pos_of_lt_apex ha.1 ha.2)))
+  have hprod : (-(coth a - a * (1 + (coth a) ^ 2))) *
+      (1 / (2 * Real.sqrt (zeroSumIslandProfileSq a))) <
+      (-(coth b - b * (1 + (coth b) ^ 2))) *
+      (1 / (2 * Real.sqrt (zeroSumIslandProfileSq b))) :=
+    mul_lt_mul'' hngp_lt hinv_lt hngp_a.le hinv_a.le
+  dsimp [islandF']
+  linarith [show -(coth a - a * (1 + (coth a) ^ 2)) *
+      (1 / (2 * Real.sqrt (zeroSumIslandProfileSq a))) =
+      -((coth a - a * (1 + (coth a) ^ 2)) / (2 * Real.sqrt (zeroSumIslandProfileSq a))) by ring,
+    show -(coth b - b * (1 + (coth b) ^ 2)) *
+      (1 / (2 * Real.sqrt (zeroSumIslandProfileSq b))) =
+      -((coth b - b * (1 + (coth b) ^ 2)) / (2 * Real.sqrt (zeroSumIslandProfileSq b))) by ring]
+
+private lemma islandF_node_bounds (i : Fin 49) :
+    ((qNode i).flo : ℝ) / qS ≤ islandF (((qNode i).yn : ℝ) / qY) ∧
+      islandF (((qNode i).yn : ℝ) / qY) ≤ ((qNode i).fhi : ℝ) / qS := by
+  have hqn := checkQNodes_all i
+  have hqn' := hqn
+  simp only [checkQNode_def, Bool.and_eq_true, decide_eq_true_eq] at hqn'
+  rcases hqn' with
+    ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨hyn_pos, _⟩, _⟩, _⟩, hflo_pos⟩, hflo_le⟩, _⟩, _⟩, _⟩, _⟩, _⟩, _⟩, _⟩,
+      _⟩, _⟩, _⟩, _⟩
+  have hy_pos : (0 : ℝ) < ((qNode i).yn : ℝ) / qY :=
+    div_pos (by exact_mod_cast hyn_pos) (by norm_num [qY_eq])
+  have hexp := qNode_exp_bounds i
+  have hsq := node_profileSq_bounds (qNode i) hqn rfl (coth_eq_exp_div hy_pos.ne')
+    hexp.1 hexp.2 (zeroSumIslandProfileSq_def _)
+  have hS : (0 : ℝ) < qS := by norm_num [qS_eq]
+  have hfhi_nonneg : (0 : ℝ) ≤ ((qNode i).fhi : ℝ) / qS :=
+    div_nonneg (by exact_mod_cast (hflo_pos.le.trans hflo_le)) hS.le
+  dsimp [islandF]
+  exact ⟨Real.le_sqrt_of_sq_le hsq.1, Real.sqrt_le_iff.mpr ⟨hfhi_nonneg, hsq.2⟩⟩
+
+private lemma islandF'_node_bounds (i : Fin 49) :
+    ((qNode i).slo : ℝ) / qS ≤ -islandF' (((qNode i).yn : ℝ) / qY) ∧
+      -islandF' (((qNode i).yn : ℝ) / qY) ≤ ((qNode i).shi : ℝ) / qS := by
+  have hqn := checkQNodes_all i
+  have hqn' := hqn
+  simp only [checkQNode_def, Bool.and_eq_true, decide_eq_true_eq] at hqn'
+  rcases hqn' with
+    ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨hyn_pos, _⟩, _⟩, _⟩, hflo_pos⟩, _⟩, _⟩, _⟩, _⟩, _⟩, _⟩, _⟩, _⟩,
+      _⟩, _⟩, _⟩, _⟩
+  let y : ℝ := ((qNode i).yn : ℝ) / qY
+  have hy_pos : 0 < y := div_pos (by exact_mod_cast hyn_pos) (by norm_num [qY_eq])
+  have hf_bds := islandF_node_bounds i
+  have hS : (0 : ℝ) < qS := by norm_num [qS_eq]
+  have hf_pos : 0 < islandF y :=
+    lt_of_lt_of_le (div_pos (by exact_mod_cast hflo_pos) hS) hf_bds.1
+  have hexp := qNode_exp_bounds i
+  refine node_slope_bounds (qNode i) hqn rfl (coth_eq_exp_div hy_pos.ne')
+    hexp.1 hexp.2 hf_bds.1 hf_bds.2 ?_
+  change 2 * islandF y * (-islandF' y) = -(coth y - y * (1 + (coth y) ^ 2))
+  dsimp [islandF, islandF']
+  have hf_ne : Real.sqrt (zeroSumIslandProfileSq y) ≠ 0 := hf_pos.ne'
+  field_simp [hf_ne]
+
+/-- Certified numerical enclosure $1.4245 < A < 1.4255$ ($A \approx 1.425$) on the dimensionless
+stability island area coefficient (`RSPA_Author_tex.tex`, line 253, Table 1). -/
+theorem zeroSumIslandAreaCoeff_bounds :
+    (14245 / 10000 : ℝ) < zeroSumIslandAreaCoeff ∧ zeroSumIslandAreaCoeff < 14255 / 10000 := by
+  have hb := area_bounds_from_node_bounds
+    (f := islandF) (f' := islandF') (yt := zeroSumIslandApex)
+    (by norm_num [qYtLo_eq, qYdec_eq]; linarith [zeroSumIslandApex_bounds.1])
+    (by norm_num [qYtHi_eq, qYdec_eq]; linarith [zeroSumIslandApex_bounds.2])
+    intervalIntegrable_sqrt_zeroSumIslandProfileSq
+    (fun _ hy ↦ hasDerivAt_islandF hy)
+    strictAntiOn_islandF'
+    (fun _ hy ↦ islandF'_neg hy)
+    (fun y hy ↦ by
+      dsimp [islandF]
+      have hsq : (√3 / 2 : ℝ) ^ 2 = 3 / 4 := by
+        rw [div_pow, Real.sq_sqrt (by norm_num)]; norm_num
+      exact Real.sqrt_le_iff.mpr ⟨by positivity, by
+        linarith [zeroSumIslandProfileSq_le_three_fourths hy.1, hsq]⟩)
+    (fun _ _ ↦ Real.sqrt_nonneg _)
+    islandF_node_bounds
+    islandF'_node_bounds
+  rw [zeroSumIslandAreaCoeff_def]
+  exact hb
+
 /-- Rigorous lower bound $1 < A$ on the dimensionless stability island area coefficient
 (`RSPA_Author_tex.tex`, line 253: $A \approx 1.425$). -/
 theorem one_lt_zeroSumIslandAreaCoeff : 1 < zeroSumIslandAreaCoeff := by
-  have hint_all := intervalIntegrable_sqrt_zeroSumIslandProfileSq
-  have hint_0_1 : IntervalIntegrable (fun y ↦ Real.sqrt (zeroSumIslandProfileSq y)) volume 0 1 := by
-    refine hint_all.mono_set ?_
-    rw [Set.uIcc_of_le zero_le_one, Set.uIcc_of_le zeroSumIslandApex_pos.le]
-    exact Set.Icc_subset_Icc_right one_lt_zeroSumIslandApex.le
-  have hint_1_apex : IntervalIntegrable (fun y ↦ Real.sqrt (zeroSumIslandProfileSq y)) volume
-      1 zeroSumIslandApex := by
-    refine hint_all.mono_set ?_
-    rw [Set.uIcc_of_le one_lt_zeroSumIslandApex.le, Set.uIcc_of_le zeroSumIslandApex_pos.le]
-    exact Set.Icc_subset_Icc_left zero_le_one
-  have hint_0_half : IntervalIntegrable (fun y ↦ Real.sqrt (zeroSumIslandProfileSq y)) volume
-      0 (1 / 2) :=
-    hint_0_1.mono_set (Set.uIcc_subset_uIcc_left (by constructor <;> norm_num))
-  have hint_half_1 : IntervalIntegrable (fun y ↦ Real.sqrt (zeroSumIslandProfileSq y)) volume
-      (1 / 2) 1 :=
-    hint_0_1.mono_set (Set.uIcc_subset_uIcc_right (by constructor <;> norm_num))
-  have hint_half_34 : IntervalIntegrable (fun y ↦ Real.sqrt (zeroSumIslandProfileSq y)) volume
-      (1 / 2) (3 / 4) :=
-    hint_half_1.mono_set (Set.uIcc_subset_uIcc_left (by constructor <;> norm_num))
-  have hint_34_1 : IntervalIntegrable (fun y ↦ Real.sqrt (zeroSumIslandProfileSq y)) volume
-      (3 / 4) 1 :=
-    hint_half_1.mono_set (Set.uIcc_subset_uIcc_right (by constructor <;> norm_num))
-  have h1_nonneg : 0 ≤ ∫ y in (1 : ℝ)..zeroSumIslandApex,
-      Real.sqrt (zeroSumIslandProfileSq y) :=
-    intervalIntegral.integral_nonneg one_lt_zeroSumIslandApex.le (fun _ _ ↦ Real.sqrt_nonneg _)
-  have h0_half_ge : 7 / 20 ≤ ∫ y in (0 : ℝ)..(1 / 2 : ℝ),
-      Real.sqrt (zeroSumIslandProfileSq y) := by
-    have hconst : (∫ _ in (0 : ℝ)..(1 / 2 : ℝ), (7 / 10 : ℝ)) = 7 / 20 := by
-      rw [intervalIntegral.integral_const]
-      norm_num
-    rw [← hconst]
-    refine intervalIntegral.integral_mono_on_of_le_Ioo (by norm_num)
-      intervalIntegrable_const hint_0_half fun y hy ↦ ?_
-    have hsq : (7 / 10 : ℝ) ^ 2 ≤ zeroSumIslandProfileSq y := by
-      rw [zeroSumIslandProfileSq_def]
-      have h1 := mul_coth_gt_one hy.1
-      nlinarith [hy.1, hy.2]
-    exact Real.le_sqrt_of_sq_le hsq
-  have hhalf_34_ge : 1 / 10 ≤ ∫ y in (1 / 2 : ℝ)..(3 / 4 : ℝ),
-      Real.sqrt (zeroSumIslandProfileSq y) := by
-    have hconst : (∫ _ in (1 / 2 : ℝ)..(3 / 4 : ℝ), (4 / 10 : ℝ)) = 1 / 10 := by
-      rw [intervalIntegral.integral_const]
-      norm_num
-    rw [← hconst]
-    refine intervalIntegral.integral_mono_on_of_le_Ioo (by norm_num)
-      intervalIntegrable_const hint_half_34 fun y hy ↦ ?_
-    have hsq : (4 / 10 : ℝ) ^ 2 ≤ zeroSumIslandProfileSq y := by
-      rw [zeroSumIslandProfileSq_def]
-      have h1 := mul_coth_gt_one (lt_trans (by norm_num) hy.1)
-      nlinarith [hy.1, hy.2]
-    exact Real.le_sqrt_of_sq_le hsq
-  have h34_1_ge : 1 / 16 ≤ ∫ y in (3 / 4 : ℝ)..(1 : ℝ),
-      Real.sqrt (zeroSumIslandProfileSq y) := by
-    have hconst : (∫ _ in (3 / 4 : ℝ)..(1 : ℝ), (1 / 4 : ℝ)) = 1 / 16 := by
-      rw [intervalIntegral.integral_const]
-      norm_num
-    rw [← hconst]
-    refine intervalIntegral.integral_mono_on_of_le_Ioo (by norm_num)
-      intervalIntegrable_const hint_34_1 fun y hy ↦ ?_
-    have hy_pos : 0 < y := lt_trans (by norm_num) hy.1
-    have hge1 : zeroSumIslandProfileSq 1 ≤ zeroSumIslandProfileSq y :=
-      (strictAntiOn_zeroSumIslandProfileSq hy_pos zero_lt_one hy.2).le
-    have hsq : (1 / 4 : ℝ) ^ 2 ≤ zeroSumIslandProfileSq y := by
-      linarith [zeroSumIslandProfileSq_one_gt]
-    exact Real.le_sqrt_of_sq_le hsq
-  have hsplit_all := intervalIntegral.integral_add_adjacent_intervals hint_0_1 hint_1_apex
-  have hsplit_01 := intervalIntegral.integral_add_adjacent_intervals hint_0_half hint_half_1
-  have hsplit_h1 := intervalIntegral.integral_add_adjacent_intervals hint_half_34 hint_34_1
-  rw [zeroSumIslandAreaCoeff_def, ← hsplit_all, ← hsplit_01, ← hsplit_h1]
-  linarith
+  linarith [zeroSumIslandAreaCoeff_bounds.1]
 
 theorem zeroSumIslandAreaCoeff_pos : 0 < zeroSumIslandAreaCoeff :=
   lt_trans zero_lt_one one_lt_zeroSumIslandAreaCoeff
@@ -973,7 +1175,7 @@ theorem zeroSumIslandArea_pos {d : ℝ} (hd : d ≠ 0) : 0 < zeroSumIslandArea d
 $$L = \int_0^{\widetilde{y}}
   \sqrt{1 + \frac{(\coth y - y(1 + \coth^2 y))^2}{4y(\coth y - y) - 1}}\,dy$$
 (`RSPA_Author_tex.tex`, line 260). -/
-noncomputable def zeroSumIslandArcLength : ℝ :=
+@[expose] noncomputable def zeroSumIslandArcLength : ℝ :=
   ∫ y in (0 : ℝ)..zeroSumIslandApex,
     Real.sqrt (1 + (coth y - y * (1 + (coth y) ^ 2)) ^ 2 / (4 * y * (coth y - y) - 1))
 
@@ -984,8 +1186,8 @@ theorem zeroSumIslandArcLength_def :
   rfl
 
 /-- Perimeter $(2L + \sqrt{3}) d$ of each stability island for vortex separation $d$
-(`RSPA_Author_tex.tex`, line 262, Table `tb:tab1`). -/
-noncomputable def zeroSumIslandPerimeter (d : ℝ) : ℝ :=
+(`RSPA_Author_tex.tex`, line 262, Table 1). -/
+@[expose] noncomputable def zeroSumIslandPerimeter (d : ℝ) : ℝ :=
   (2 * zeroSumIslandArcLength + √3) * d
 
 theorem zeroSumIslandPerimeter_def (d : ℝ) :
@@ -1016,7 +1218,7 @@ private lemma deriv_zeroSumIslandProfileSq_le_neg_half {y : ℝ} (hy : 1 ≤ y) 
     nlinarith [Real.cosh_pos (2 * y)]
   have hdiv := (div_le_iff₀ (sq_pos_of_pos hsinh_pos)).mpr hnum
   convert hdiv using 1
-  rw [coth_def]
+  rw [Real.coth_def]
   field_simp [hsinh_pos.ne']
   ring
 
@@ -1046,9 +1248,11 @@ private lemma abs_deriv_zeroSumIslandProfileSq_le {y : ℝ} (hy0 : 0 < y) (hy2 :
       linarith
     exact h1.trans (Real.exp_le_exp.mpr hy2)
   have hcoth_le : coth y ≤ Real.exp 2 / y := by
-    rw [coth_def]
+    rw [Real.coth_def]
     exact div_le_div₀ (Real.exp_pos 2).le hcosh_le hy0 hsinh_gt.le
-  have hyc_nonneg : 0 ≤ y * coth y - 1 := sub_nonneg.mpr (mul_coth_gt_one hy0).le
+  have hyc_gt : 1 < y * coth y := by
+    simpa [Real.mulCoth_of_ne_zero hy0.ne'] using Real.one_lt_mulCoth_of_ne_zero hy0.ne'
+  have hyc_nonneg : 0 ≤ y * coth y - 1 := sub_nonneg.mpr hyc_gt.le
   have hyc_le : y * coth y - 1 ≤ y ^ 2 := by linarith [mul_coth_le_one_add_sq hy0]
   have hprod : coth y * (y * coth y - 1) ≤ (Real.exp 2 / y) * y ^ 2 :=
     mul_le_mul hcoth_le hyc_le hyc_nonneg (by positivity)
@@ -1086,8 +1290,7 @@ theorem intervalIntegrable_zeroSumIslandArcIntegrand :
     intro y hy
     refine Real.continuous_sqrt.continuousAt.comp_continuousWithinAt ?_
     refine continuousAt_const.add ?_ |>.continuousWithinAt
-    have hd_coth : ContinuousAt coth y :=
-      (hasDerivAt_coth hy.1.ne').continuousAt
+    have hd_coth : ContinuousAt coth y := Real.continuousAt_coth hy.1.ne'
     have hnum : ContinuousAt (fun u : ℝ ↦ (coth u - u * (1 + (coth u) ^ 2)) ^ 2) y := by
       fun_prop
     have hden : ContinuousAt (fun u : ℝ ↦ 4 * u * (coth u - u) - 1) y := by
@@ -1208,175 +1411,63 @@ theorem intervalIntegrable_zeroSumIslandArcIntegrand :
           exact mul_le_mul hnum_le hinv_prof (by positivity) (by positivity)
     _ = C * g' y := by dsimp [C]; ring
 
-/-- Euclidean chord lower bound: for any $C^1$ curve $(f(y), y)$ on $[a, b]$, the arc length
-$\int_a^b \sqrt{1 + (f'(y))^2}\,dy$ is at least the Euclidean chord length
-$\sqrt{(f(b) - f(a))^2 + (b - a)^2}$. -/
-lemma chord_le_graph_arcLength {a b : ℝ} (hab : a ≤ b) {f f' : ℝ → ℝ}
-    (hf_deriv : ∀ y ∈ Set.uIcc a b, HasDerivAt f (f' y) y)
-    (hf'_cont : ContinuousOn f' (Set.uIcc a b)) :
-    Real.sqrt ((f b - f a) ^ 2 + (b - a) ^ 2) ≤
-      ∫ y in a..b, Real.sqrt (1 + (f' y) ^ 2) := by
-  set u := f b - f a
-  set v := b - a
-  set L := Real.sqrt (u ^ 2 + v ^ 2)
-  have hL_nonneg : 0 ≤ L := Real.sqrt_nonneg _
-  have hint_lin : IntervalIntegrable (fun y ↦ u * f' y + v) volume a b := by
-    have hc : ContinuousOn (fun y ↦ u * f' y + v) (Set.uIcc a b) :=
-      (continuousOn_const.mul hf'_cont).add continuousOn_const
-    exact hc.intervalIntegrable
-  have hint_arc : IntervalIntegrable (fun y ↦ Real.sqrt (1 + (f' y) ^ 2)) volume a b :=
-    ((continuousOn_const.add (hf'_cont.pow 2)).sqrt).intervalIntegrable
-  have hftc : (∫ y in a..b, (u * f' y + v)) = u ^ 2 + v ^ 2 := by
-    have hg_deriv : ∀ y ∈ Set.uIcc a b,
-        HasDerivAt (fun t ↦ u * f t + v * t) (u * f' y + v) y := by
-      intro y hy
-      have h1 := ((hf_deriv y hy).const_mul u).add ((hasDerivAt_id y).const_mul v)
-      convert h1 using 1
-      · ext t; simp
-      · ring
-    rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hg_deriv hint_lin]
-    dsimp [u, v]
-    ring
-  have hmono : (∫ y in a..b, (u * f' y + v)) ≤
-      ∫ y in a..b, L * Real.sqrt (1 + (f' y) ^ 2) := by
-    refine intervalIntegral.integral_mono_on hab hint_lin (hint_arc.const_mul L) fun y _ ↦ ?_
-    refine le_of_sq_le_sq ?_ (mul_nonneg hL_nonneg (Real.sqrt_nonneg _))
-    rw [mul_pow, Real.sq_sqrt (by positivity), Real.sq_sqrt (by positivity)]
-    nlinarith [sq_nonneg (u - v * f' y)]
-  rw [hftc, intervalIntegral.integral_const_mul] at hmono
-  rcases eq_or_lt_of_le (add_nonneg (sq_nonneg u) (sq_nonneg v)) with hzero | hpos
-  · have hL0 : L = 0 := by
-      dsimp [L]
-      rw [← hzero, Real.sqrt_zero]
-    rw [hL0]
-    exact intervalIntegral.integral_nonneg hab (fun _ _ ↦ Real.sqrt_nonneg _)
-  · have hL_pos : 0 < L := Real.sqrt_pos.mpr hpos
-    have hL_sq : L * L = u ^ 2 + v ^ 2 := Real.mul_self_sqrt hpos.le
-    rw [← hL_sq] at hmono
-    exact le_of_mul_le_mul_left hmono hL_pos
+private lemma zeroSumIslandArcLength_and_perimeter_bounds :
+    ((15055 / 10000 : ℝ) < zeroSumIslandArcLength ∧ zeroSumIslandArcLength < 15065 / 10000) ∧
+    ((47435 / 10000 : ℝ) < 2 * zeroSumIslandArcLength + √3 ∧
+      2 * zeroSumIslandArcLength + √3 < 47445 / 10000) := by
+  have htend : Tendsto islandF (𝓝[<] zeroSumIslandApex) (𝓝 0) := by
+    have hc : ContinuousAt islandF zeroSumIslandApex := by
+      unfold islandF
+      exact Real.continuous_sqrt.continuousAt.comp
+        (hasDerivAt_zeroSumIslandProfileSq zeroSumIslandApex_pos.ne').continuousAt
+    have hlim : Tendsto islandF (𝓝 zeroSumIslandApex) (𝓝 0) := by
+      simpa [islandF, zeroSumIslandProfileSq_apex] using hc.tendsto
+    exact hlim.mono_left nhdsWithin_le_nhds
+  have hb := arcLength_bounds_from_node_bounds
+    (f := islandF) (f' := islandF')
+    (g := fun y ↦
+      Real.sqrt (1 + (coth y - y * (1 + (coth y) ^ 2)) ^ 2 / (4 * y * (coth y - y) - 1)))
+    (yt := zeroSumIslandApex)
+    (by norm_num [qYtLo_eq, qYdec_eq]; linarith [zeroSumIslandApex_bounds.1])
+    (by norm_num [qYtHi_eq, qYdec_eq]; linarith [zeroSumIslandApex_bounds.2])
+    intervalIntegrable_zeroSumIslandArcIntegrand
+    (fun y hy ↦ by
+      have hprof_pos : 0 < zeroSumIslandProfileSq y :=
+        zeroSumIslandProfileSq_pos_of_lt_apex hy.1 hy.2
+      have hsq : (Real.sqrt (zeroSumIslandProfileSq y)) ^ 2 = zeroSumIslandProfileSq y :=
+        Real.sq_sqrt hprof_pos.le
+      dsimp [islandF']
+      congr 1
+      rw [div_pow, mul_pow, show (2 : ℝ) ^ 2 = 4 by norm_num, hsq, four_mul_profileSq_eq])
+    (fun _ hy ↦ hasDerivAt_islandF hy)
+    continuousOn_islandF'
+    strictAntiOn_islandF'
+    (fun _ hy ↦ islandF'_neg hy)
+    htend
+    islandF_node_bounds
+    islandF'_node_bounds
+  rw [zeroSumIslandArcLength_def]
+  exact hb
+
+/-- Certified numerical enclosure $1.5055 < L < 1.5065$ ($L \approx 1.506$) on the first-quadrant
+separatrix arc length (`RSPA_Author_tex.tex`, lines 260–262, Table 1). -/
+theorem zeroSumIslandArcLength_bounds :
+    (15055 / 10000 : ℝ) < zeroSumIslandArcLength ∧ zeroSumIslandArcLength < 15065 / 10000 :=
+  zeroSumIslandArcLength_and_perimeter_bounds.1
+
+/-- Certified numerical enclosure $4.7435 < 2L + \sqrt{3} < 4.7445$ ($\text{perimeter} \approx
+4.744\,d$) on the dimensionless stability island perimeter coefficient
+(`RSPA_Author_tex.tex`, line 262, Table 1). -/
+theorem zeroSumIslandPerimeterCoeff_bounds :
+    (47435 / 10000 : ℝ) < 2 * zeroSumIslandArcLength + √3 ∧
+      2 * zeroSumIslandArcLength + √3 < 47445 / 10000 :=
+  zeroSumIslandArcLength_and_perimeter_bounds.2
 
 /-- Rigorous lower bound $4 < 2L + \sqrt{3}$ on the dimensionless stability island perimeter
-coefficient (`RSPA_Author_tex.tex`, line 262, Table `tb:tab1`: perimeter $\approx 4.744\,d$). -/
+coefficient (`RSPA_Author_tex.tex`, line 262, Table 1: perimeter $\approx 4.744\,d$). -/
 theorem four_lt_two_mul_arcLength_add_sqrt_three :
     4 < 2 * zeroSumIslandArcLength + √3 := by
-  set g : ℝ → ℝ := fun y ↦
-    Real.sqrt (1 + (coth y - y * (1 + (coth y) ^ 2)) ^ 2 / (4 * y * (coth y - y) - 1))
-  have hint_all : IntervalIntegrable g volume 0 zeroSumIslandApex :=
-    intervalIntegrable_zeroSumIslandArcIntegrand
-  have hsub_0_1 : Set.uIcc (0 : ℝ) 1 ⊆ Set.uIcc 0 zeroSumIslandApex := by
-    rw [Set.uIcc_of_le zero_le_one, Set.uIcc_of_le zeroSumIslandApex_pos.le]
-    exact Set.Icc_subset_Icc_right one_lt_zeroSumIslandApex.le
-  have hsub_1_apex : Set.uIcc (1 : ℝ) zeroSumIslandApex ⊆ Set.uIcc 0 zeroSumIslandApex := by
-    rw [Set.uIcc_of_le one_lt_zeroSumIslandApex.le, Set.uIcc_of_le zeroSumIslandApex_pos.le]
-    exact Set.Icc_subset_Icc_left zero_le_one
-  have hint_0_1 : IntervalIntegrable g volume 0 1 := hint_all.mono_set hsub_0_1
-  have hint_1_apex : IntervalIntegrable g volume 1 zeroSumIslandApex :=
-    hint_all.mono_set hsub_1_apex
-  have hint_0_a : IntervalIntegrable g volume 0 (1 / 100) :=
-    hint_0_1.mono_set (Set.uIcc_subset_uIcc_left (by constructor <;> norm_num))
-  have hint_a_1 : IntervalIntegrable g volume (1 / 100) 1 :=
-    hint_0_1.mono_set (Set.uIcc_subset_uIcc_right (by constructor <;> norm_num))
-  have h0_a_nonneg : 0 ≤ ∫ y in (0 : ℝ)..(1 / 100 : ℝ), g y :=
-    intervalIntegral.integral_nonneg (by norm_num) (fun _ _ ↦ Real.sqrt_nonneg _)
-  have h1_apex_nonneg : 0 ≤ ∫ y in (1 : ℝ)..zeroSumIslandApex, g y :=
-    intervalIntegral.integral_nonneg one_lt_zeroSumIslandApex.le (fun _ _ ↦ Real.sqrt_nonneg _)
-  let f : ℝ → ℝ := fun y ↦ Real.sqrt (zeroSumIslandProfileSq y)
-  let f' : ℝ → ℝ := fun y ↦
-    (coth y - y * (1 + (coth y) ^ 2)) / (2 * Real.sqrt (zeroSumIslandProfileSq y))
-  have hf_deriv : ∀ y ∈ Set.uIcc (1 / 100 : ℝ) 1, HasDerivAt f (f' y) y := by
-    intro y hy
-    rw [Set.uIcc_of_le (by norm_num)] at hy
-    have hy_pos : 0 < y := lt_of_lt_of_le (by norm_num) hy.1
-    have hprof_ge : 1 / 16 ≤ zeroSumIslandProfileSq y := by
-      have hle1 : zeroSumIslandProfileSq 1 ≤ zeroSumIslandProfileSq y := by
-        rcases eq_or_lt_of_le hy.2 with rfl | hlt
-        · exact le_rfl
-        · exact (strictAntiOn_zeroSumIslandProfileSq hy_pos zero_lt_one hlt).le
-      linarith [zeroSumIslandProfileSq_one_gt]
-    have hprof_ne : zeroSumIslandProfileSq y ≠ 0 := by linarith
-    have hd := HasDerivAt.sqrt (hasDerivAt_zeroSumIslandProfileSq hy_pos.ne') hprof_ne
-    convert hd using 1
-  have hf'_cont : ContinuousOn f' (Set.uIcc (1 / 100 : ℝ) 1) := by
-    rw [Set.uIcc_of_le (by norm_num)]
-    intro y hy
-    have hy_pos : 0 < y := lt_of_lt_of_le (by norm_num) hy.1
-    have hprof_ge : 1 / 16 ≤ zeroSumIslandProfileSq y := by
-      have hle1 : zeroSumIslandProfileSq 1 ≤ zeroSumIslandProfileSq y := by
-        rcases eq_or_lt_of_le hy.2 with rfl | hlt
-        · exact le_rfl
-        · exact (strictAntiOn_zeroSumIslandProfileSq hy_pos zero_lt_one hlt).le
-      linarith [zeroSumIslandProfileSq_one_gt]
-    have hsqrt_pos : 0 < Real.sqrt (zeroSumIslandProfileSq y) :=
-      Real.sqrt_pos.mpr (by linarith)
-    have hd_coth : ContinuousAt coth y := (hasDerivAt_coth hy_pos.ne').continuousAt
-    have hd_prof : ContinuousAt zeroSumIslandProfileSq y :=
-      (hasDerivAt_zeroSumIslandProfileSq hy_pos.ne').continuousAt
-    have hnum : ContinuousAt (fun u : ℝ ↦ coth u - u * (1 + (coth u) ^ 2)) y := by
-      fun_prop
-    have hden : ContinuousAt (fun u : ℝ ↦ 2 * Real.sqrt (zeroSumIslandProfileSq u)) y := by
-      fun_prop
-    exact (hnum.div hden (mul_ne_zero two_ne_zero hsqrt_pos.ne')).continuousWithinAt
-  have hchord := chord_le_graph_arcLength (by norm_num : (1 / 100 : ℝ) ≤ 1) hf_deriv hf'_cont
-  have hgraph_eq : (∫ y in (1 / 100 : ℝ)..1, Real.sqrt (1 + (f' y) ^ 2)) =
-      ∫ y in (1 / 100 : ℝ)..1, g y := by
-    refine intervalIntegral.integral_congr fun y hy ↦ ?_
-    rw [Set.uIcc_of_le (by norm_num)] at hy
-    have hy_pos : 0 < y := lt_of_lt_of_le (by norm_num) hy.1
-    have hprof_ge : 1 / 16 ≤ zeroSumIslandProfileSq y := by
-      have hle1 : zeroSumIslandProfileSq 1 ≤ zeroSumIslandProfileSq y := by
-        rcases eq_or_lt_of_le hy.2 with rfl | hlt
-        · exact le_rfl
-        · exact (strictAntiOn_zeroSumIslandProfileSq hy_pos zero_lt_one hlt).le
-      linarith [zeroSumIslandProfileSq_one_gt]
-    dsimp [f', g]
-    congr 1
-    have hsq : (Real.sqrt (zeroSumIslandProfileSq y)) ^ 2 = zeroSumIslandProfileSq y :=
-      Real.sq_sqrt (by linarith)
-    have h1 : ((coth y - y * (1 + (coth y) ^ 2)) /
-        (2 * Real.sqrt (zeroSumIslandProfileSq y))) ^ 2 =
-        (coth y - y * (1 + (coth y) ^ 2)) ^ 2 /
-          (4 * (Real.sqrt (zeroSumIslandProfileSq y)) ^ 2) := by
-      ring
-    rw [h1, hsq, four_mul_profileSq_eq]
-  have hfa_gt : 86 / 100 ≤ f (1 / 100) := by
-    dsimp [f]
-    refine Real.le_sqrt_of_sq_le ?_
-    rw [zeroSumIslandProfileSq_def]
-    have h1 := mul_coth_gt_one (by norm_num : (0 : ℝ) < 1 / 100)
-    linarith
-  have hfb_lt : f 1 ≤ 26 / 100 := by
-    dsimp [f]
-    refine (Real.sqrt_le_iff.mpr ⟨by norm_num, ?_⟩)
-    rw [zeroSumIslandProfileSq_def, coth_eq_exp_div one_ne_zero, mul_one]
-    set E : ℝ := Real.exp 2
-    have hE_eq : E = (Real.exp 1) ^ 2 := by
-      dsimp [E]
-      rw [sq, ← Real.exp_add]
-      norm_num
-    have hE_gt : 738 / 100 < E := by
-      rw [hE_eq]
-      have h1 : 2718 / 1000 < Real.exp 1 := lt_trans (by norm_num) Real.exp_one_gt_d9
-      nlinarith
-    have hden : 0 < E - 1 := by linarith
-    have hquot : (E + 1) / (E - 1) ≤ 838 / 638 := by
-      rw [div_le_iff₀ hden]
-      linarith
-    linarith
-  have hchord_ge : 115 / 100 ≤ Real.sqrt ((f 1 - f (1 / 100)) ^ 2 + (1 - 1 / 100) ^ 2) := by
-    refine Real.le_sqrt_of_sq_le ?_
-    have hdiff : 60 / 100 ≤ f (1 / 100) - f 1 := by linarith
-    nlinarith
-  have hsplit_all := intervalIntegral.integral_add_adjacent_intervals hint_0_1 hint_1_apex
-  have hsplit_01 := intervalIntegral.integral_add_adjacent_intervals hint_0_a hint_a_1
-  have harc_ge : 115 / 100 ≤ zeroSumIslandArcLength := by
-    rw [zeroSumIslandArcLength_def]
-    change (115 / 100 : ℝ) ≤ ∫ y in (0 : ℝ)..zeroSumIslandApex, g y
-    rw [← hsplit_all, ← hsplit_01, ← hgraph_eq]
-    linarith
-  have hsqrt3_gt : 17 / 10 < √3 := by
-    refine Real.lt_sqrt_of_sq_lt ?_
-    norm_num
-  linarith
+  linarith [zeroSumIslandPerimeterCoeff_bounds.1]
 
 theorem zeroSumIslandArcLength_pos : 0 < zeroSumIslandArcLength := by
   have hsqrt3_lt : √3 < 2 := by

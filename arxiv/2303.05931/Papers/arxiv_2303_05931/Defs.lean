@@ -461,7 +461,7 @@ theorem card_fiber_sdiff_le_one_of_twin [Fintype V] [DecidableEq V] {ι : Type*}
   have hwy : w ≠ y := fun h ↦ hy.2 (h ▸ hw)
   exact edist_eq_of_adj_iff G (htwin x y (hx.1.trans hy.1.symm)) hwx hwy
 
-/-- **Remark 3.1** (`\label{isomorphisms}`): If `V(G)` is partitioned into `k` classes
+/-- **Remark 3.1** (`main.tex:408-411`): If `V(G)` is partitioned into `k` classes
 such that any two vertices in the same class have the same open neighborhood, then
 `dim_M(G) ≥ |V(G)| - k`. -/
 theorem remark_3_1_metricDim_ge_card_sub [Fintype V] {ι : Type*} [Fintype ι]

@@ -26,7 +26,7 @@ import Mathlib.Analysis.Normed.Module.Convex
 # Core Definitions for Nonsmooth Global Inversion Beyond Differentiability
 
 Core definitions and definitional APIs for Amos Uderzo, *"On some generalizations of Hadamard's
-inversion theorem beyond differentiability"* (`arXiv:2309.12277`, `Pall2.tex`):
+inversion theorem beyond differentiability"* (`arXiv:2309.12277v1`, `Pall2.tex`):
 
 - Covering, linear openness, metric regularity, and Lipschitz moduli (`coveringAt`, `covBound`,
   `isAlphaCovering`, `isLinearlyOpenAround`, `lopBound`, `isMetricallyRegularAround`, `regBound`,
@@ -43,22 +43,22 @@ inversion theorem beyond differentiability"* (`arXiv:2309.12277`, `Pall2.tex`):
 
 ## Main declarations
 
-- `Papers.«arxiv-2309.12277».coveringAt`, `covBound`, `isAlphaCovering`, `isLocallyInjective`
-- `Papers.«arxiv-2309.12277».isLinearlyOpenAround`, `lopBound`, `isMetricallyRegularAround`,
+- `Papers.arxiv_2309_12277.coveringAt`, `covBound`, `isAlphaCovering`, `isLocallyInjective`
+- `Papers.arxiv_2309_12277.isLinearlyOpenAround`, `lopBound`, `isMetricallyRegularAround`,
   `regBound`, `lipBound`
-- `Papers.«arxiv-2309.12277».isStrictMuEstimator`, `isStrictFirstOrderApprox`,
+- `Papers.arxiv_2309_12277.isStrictMuEstimator`, `isStrictFirstOrderApprox`,
   `hasLocallyClosedGraphAt`
-- `Papers.«arxiv-2309.12277».isMetricallyInjectiveAround`, `injBound`, `globalInjBound`,
+- `Papers.arxiv_2309_12277.isMetricallyInjectiveAround`, `injBound`, `globalInjBound`,
   `isStronglyRegularAround`
-- `Papers.«arxiv-2309.12277».HormanderQuotient`, `subdiffZero`, `isScalarlyQuasidiffAt`,
+- `Papers.arxiv_2309_12277.HormanderQuotient`, `subdiffZero`, `isScalarlyQuasidiffAt`,
   `sqdcoder`, `starcoder`, `satisfiesCondC`, `flatStarZero`
-- `Papers.«arxiv-2309.12277».isLocallyLinearHypomonotoneAt`,
-  `Papers.«arxiv-2309.12277».isLocallySquaredHypomonotoneAt`
+- `Papers.arxiv_2309_12277.isLocallyLinearHypomonotoneAt`,
+  `Papers.arxiv_2309_12277.isLocallySquaredHypomonotoneAt`
 
 ## Source correspondence
 
-Corresponds to Definitions 2.1, 2.2, 2.3, 2.4, 3.1, 3.2, Condition `(C)`, and Definition 4.1 of
-`Pall2.tex` (`arXiv:2309.12277`). Both `isLocallyLinearHypomonotoneAt` and
+Corresponds to Definitions 2.1, 2.3, 2.6, 2.13, 3.1, 3.2, Condition `(C)`, and Definition 4.1 of
+`Pall2.tex` (`arXiv:2309.12277v1`). Both `isLocallyLinearHypomonotoneAt` and
 `isLocallySquaredHypomonotoneAt` are formalized here and compared in `Section4.lean` (see
 `README.md ## Formalization Notes`).
 -/
@@ -94,7 +94,7 @@ section MetricBounds
 
 variable {E F : Type*} [NormedAddCommGroup E] [NormedAddCommGroup F]
 
-/-- `f : E → F` is `α`-covering at `x` (`Pall2.tex`, Definition 2.1 `\label{def:acover}`):
+/-- `f : E → F` is `α`-covering at `x` (`Pall2.tex`, Definition 2.1, `Pall2.tex:367-379`):
 `0 < α` and for every `ε > 0` there is `r ∈ (0, ε]` such that
 `closedBall (f x) (α * r) ⊆ f '' closedBall x r`. -/
 def coveringAt (α : ℝ) (f : E → F) (x : E) : Prop :=
@@ -229,8 +229,8 @@ theorem lipBound_def (f : E → F) (xBar : E) :
     lipBound f xBar = sInf {q : ℝ≥0∞ |
       ∃ ℓ : ℝ, isLocallyLipschitzWithAt ℓ f xBar ∧ q = ENNReal.ofReal ℓ} := by rfl
 
-/-- `h : E → F` is a strict `μ`-estimator of `f` at `xBar` (`Pall2.tex`, Definition 2.2
-`\label{def:mestim}`). -/
+/-- `h : E → F` is a strict `μ`-estimator of `f` at `xBar` (`Pall2.tex`, Definition 2.3,
+`Pall2.tex:491-502`). -/
 def isStrictMuEstimator (μ : ℝ) (f h : E → F) (xBar : E) : Prop :=
   0 ≤ μ ∧ h xBar = f xBar ∧ lipBound (f - h) xBar ≤ ENNReal.ofReal μ
 
@@ -243,8 +243,8 @@ theorem isStrictMuEstimator_iff {μ : ℝ} {f h : E → F} {xBar : E} :
     isStrictMuEstimator μ f h xBar ↔
       0 ≤ μ ∧ h xBar = f xBar ∧ lipBound (f - h) xBar ≤ ENNReal.ofReal μ := Iff.rfl
 
-/-- `a : E → F` is a strict first-order approximation of `f` at `xBar` (`Pall2.tex`, Example
-`\label{ex:strapprox}`, equation `\label{eq:defstrapprox}`). -/
+/-- `a : E → F` is a strict first-order approximation of `f` at `xBar` (`Pall2.tex`, Example 2.4,
+Eq. (5), `Pall2.tex:509-516`). -/
 def isStrictFirstOrderApprox (f a : E → F) (xBar : E) : Prop :=
   a xBar = f xBar ∧ lipBound (f - a) xBar = 0
 
@@ -256,7 +256,7 @@ theorem isStrictFirstOrderApprox_iff {f a : E → F} {xBar : E} :
     isStrictFirstOrderApprox f a xBar ↔ a xBar = f xBar ∧ lipBound (f - a) xBar = 0 := Iff.rfl
 
 /-- `h : E → F` has locally closed graph around `(xBar, h xBar)` (Dontchev–Rockafellar 3F.1,
-hypothesis needed in `Pall2.tex` Proposition `\label{pro:lopenest}`). -/
+hypothesis needed in `Pall2.tex` Proposition 2.5, `Pall2.tex:582-598`). -/
 def hasLocallyClosedGraphAt (h : E → F) (xBar : E) : Prop :=
   ∃ W ∈ 𝓝 (xBar, h xBar), IsClosed (SetValuedMap.graph (fun x ↦ {h x}) ∩ W)
 
@@ -294,8 +294,8 @@ theorem isMetricallyInjectiveWithAround_iff {β : ℝ} {f : E → F} {xBar : E} 
       ∀ x₁ ∈ Metric.closedBall xBar δ, ∀ x₂ ∈ Metric.closedBall xBar δ,
         β * ‖x₁ - x₂‖ ≤ ‖f x₁ - f x₂‖ := Iff.rfl
 
-/-- `f : E → F` is metrically injective around `xBar` (`Pall2.tex`, Definition 2.3
-`\label{def:minjproper}`). -/
+/-- `f : E → F` is metrically injective around `xBar` (`Pall2.tex`, Definition 2.6,
+`Pall2.tex:613-627`). -/
 def isMetricallyInjectiveAround (f : E → F) (xBar : E) : Prop :=
   ∃ β : ℝ, isMetricallyInjectiveWithAround β f xBar
 
@@ -339,7 +339,7 @@ theorem globalInjBound_def (f : E → F) :
       ∃ β : ℝ, isGloballyMetricallyInjectiveWith β f ∧ q = ENNReal.ofReal β} := by rfl
 
 /-- `f : E → F` is strongly metrically regular (strongly regular) around `xBar` (`Pall2.tex`,
-Definition 2.4 `\label{def:strreg}`). -/
+Definition 2.13, `Pall2.tex:912-929`). -/
 def isStronglyRegularAround (f : E → F) (xBar : E) : Prop :=
   isMetricallyRegularAround f xBar ∧
     ∃ U ∈ 𝓝 xBar, ∃ V ∈ 𝓝 (f xBar), ∀ y ∈ V, ∃! x ∈ U, f x = y
@@ -476,7 +476,8 @@ lemma regBound_eq_sInf_regModulus (f : E → F) (xBar : E) :
       ⟨U, hU, V, hV, rfl⟩
     exact (sInf_le hmem).trans (VariationalAnalysis.regModulus_le_ofReal hrm)
 
-/-- Equivalence `regBound f xBar = (lopBound f xBar)⁻¹` (`Pall2.tex` `\label{eq:lopregrel}`). -/
+/-- Equivalence `regBound f xBar = (lopBound f xBar)⁻¹` (`Pall2.tex`, Eq. (4), `Pall2.tex:475-477`).
+-/
 theorem regBound_eq_inv_lopBound (f : E → F) (xBar : E) :
     regBound f xBar = (lopBound f xBar)⁻¹ := by
   rw [regBound_eq_sInf_regModulus, lopBound_eq_sSup_surModulus]
@@ -489,7 +490,7 @@ theorem regBound_eq_inv_lopBound (f : E → F) (xBar : E) :
     exact le_sSup ⟨U, hU, V, hV, rfl⟩
 
 /-- Product relation $\mathrm{lop}(f; \bar x) \cdot \mathrm{reg}(f; \bar x) = 1$ with
-$0 \cdot \infty = 1$ (`Pall2.tex`, equation `\label{eq:lopregrel}`). -/
+$0 \cdot \infty = 1$ (`Pall2.tex`, Eq. (4), `Pall2.tex:475-477`). -/
 theorem lopBound_mul_regBound_eq_one (f : E → F) (xBar : E) :
     VariationalAnalysis.mulWithZeroTopOne (lopBound f xBar) (regBound f xBar) = 1 := by
   rw [regBound_eq_inv_lopBound, VariationalAnalysis.mulWithZeroTopOne_self_inv]
@@ -1054,8 +1055,8 @@ section ScalarlyQuasidiffBasic
 variable {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   [NormedAddCommGroup F] [InnerProductSpace ℝ F]
 
-/-- `g : E → F` is scalarly quasidifferentiable at `xBar` (`Pall2.tex`, Definition 3.1
-`\label{def:scalqdmap}`): for every `w : F`, `x ↦ ⟪w, g x⟫_ℝ` admits a Demyanov–Rubinov
+/-- `g : E → F` is scalarly quasidifferentiable at `xBar` (`Pall2.tex`, Definition 3.1,
+`Pall2.tex:1258-1264`): for every `w : F`, `x ↦ ⟪w, g x⟫_ℝ` admits a Demyanov–Rubinov
 directional-derivative representation `gp v - gm v` with `gp, gm` sublinear. -/
 def isScalarlyQuasidiffAt (g : E → F) (xBar : E) : Prop :=
   ∀ w : F, ∃ gp gm : E → ℝ, Subadditive.IsSublinear gp ∧ Subadditive.IsSublinear gm ∧
@@ -1115,7 +1116,7 @@ theorem sqdcoder_eq_mkHormander {g : E → F} {xBar : E} {w : F} {gp gm : E → 
 
 /-- The $\stardif$-coquasiderivative
 $\widetilde{\mathrm{D}}^{\stardif} g(\bar x) : F \rightrightarrows E$
-(`Pall2.tex`, Definition 3.2 `\label{def:starcoqdder}`). -/
+(`Pall2.tex`, Definition 3.2, `Pall2.tex:1345-1354`). -/
 noncomputable def starcoder (g : E → F) (xBar : E) (w : F) : Set E :=
   minkowskiDiffHormander (sqdcoder g xBar w)
 
@@ -1172,7 +1173,7 @@ section Hypomonotonicity
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
-/-- Literal `Pall2.tex` Definition 4.1 (`\label{def:lochypmonot}`, `Pall2.tex:1579`):
+/-- Literal `Pall2.tex` Definition 4.1 (`Pall2.tex:1573-1582`):
 uses $-\gamma \lVert x_1 - x_2 \rVert$ in place of $-\gamma \lVert x_1 - x_2 \rVert^2$. -/
 def isLocallyLinearHypomonotoneAt (F : E → Set E) (p : E × E) : Prop :=
   p ∈ SetValuedMap.graph F ∧ ∃ U ∈ 𝓝 p.1, ∃ V ∈ 𝓝 p.2, ∃ γ > (0 : ℝ),

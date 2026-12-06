@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Félix del Teso, María Medina, Pablo Ochoa,
    "Higher-order asymptotic expansions and finite difference schemes for the fractional
-   p-Laplacian", arXiv:2303.02502, https://arxiv.org/abs/2303.02502, DOI:
+   p-Laplacian", arXiv:2303.02502v1, https://arxiv.org/abs/2303.02502, DOI:
    https://doi.org/10.1007/s00208-023-02748-x. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -33,11 +33,11 @@ estimates for `|tailIntegral s p φ r x - tilingTailIntegral s p φ h r x|` on
 ## Source correspondence
 
 * `2023-03-04-OrdersMVP.tex` (`arXiv:2303.02502v1`):
-  first bound of `\label{estT1}` (lines 1214–1230).
+  first bound of Lemma 4.2 (lines 1214–1230).
 
 ## Formalization notes
 
-* In `1 < p < 2`, the `O(h r^{p - 1 - s p})` shell rate in `\label{estT1}` requires non-vanishing
+* In `1 < p < 2`, the `O(h r^{p - 1 - s p})` shell rate in Lemma 4.2 requires non-vanishing
   gradient (`not_tailIntegral_sub_tilingTailIntegral_without_noncrit`).
 -/
 

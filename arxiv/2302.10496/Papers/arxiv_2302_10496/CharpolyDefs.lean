@@ -25,7 +25,7 @@ systems relating them to the motif spectral moment formula $\mathcal{S}_{\ell k}
 parity-closed walk counts $P_{2\ell}(G)$ under standard Lean axioms.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2302_10496
 
@@ -202,7 +202,7 @@ theorem parityWalkMatrix_mulVec_powerDiagMatrix_mulVec_motifCountVec {V : Type*}
     rw [parityWalkMatrix_apply, powerDiagMatrix_def, Matrix.mulVec_diagonal, motifCountVec_apply]
     ring
   simp_rw [hterm]
-  let emb := graphMotif_mono_embed G hr
+  let emb := graphMotifMonoEmbed G hr
   have hsum :
       (∑ m : GraphMotif G ((r : ℕ) + 1),
           powerMomentWeight (motifVertCard m) (motifEdgeCard m) k *

@@ -12,11 +12,11 @@ module
 -/
 
 public import Papers.arxiv_2305_01532.PartOneFourier
-public import Papers.arxiv_2305_01532.PartTwoTrigPoincare
 public import Papers.arxiv_2305_01532.PerturbativeFourier
 
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Papers.arxiv_2305_01532.PartTwoTrigPoincare
 
 /-!
 # Discrete Fourier Plancherel, Two-Branch Midpoint Decrease, and Main Result (`arXiv:2305.01532`)
@@ -64,20 +64,20 @@ under standard Lean axioms:
 ## Source correspondence
 
 * `polarization_final_arxiv.tex`:
-  * Section 1 (, lines 130–142):
+  * Section 1 (`polarization_final_arxiv.tex:130-142`):
     `periodicConfig_one_min_maximized_eventually`, `periodicConfig_min_maximized_eventually`,
     `realGaussSum_one_min_maximized_eventually`, `realGaussSum_min_maximized_eventually`,
     `circleThetaSum_min_maximized_eventually`.
-  * Section 6.4 (, lines 837–864): `dftPert_neg`, `norm_dftPert_neg`,
+  * Section 5.8 (`polarization_final_arxiv.tex:837-864`): `dftPert_neg`, `norm_dftPert_neg`,
     `dftPert_add_nat`, `norm_dftPert_sub_nat`, `sum_range_norm_dftPert_sq`,
     `sum_norm_dftPert_sq_eq`, `exists_dftPert_ge_sqrt`.
-  * Section 6.5 (, lines 865–930): `l2_pertTrigG1_ge_of_dftPert`,
+  * Section 5.9 (`polarization_final_arxiv.tex:865-930`): `l2_pertTrigG1_ge_of_dftPert`,
     `l2_pertTrigG2_le`, `pertTrigG1_even_alternating_eq_zero`,
     `errata_even_nyquist_pertTrigG1_l2_zero`, `perturbedThetaSum_midpoint_lt_equispaced`.
 
 ## Formalization Notes
 
-* In Section 6.5 (, line 885), the uniform lower bound on
+* In Section 5.9 (`polarization_final_arxiv.tex:885`), the uniform lower bound on
   $\|g_1\|_{L^2}$ assumes the maximizing DFT mode in $1 \le k \le n - 1$ reflects into the
   frequency support $1 \le |k| \le (n - 1) / 2$ of $g_1$. When $n = 2 m$ is even, the Nyquist
   mode $k = m$ lies in $g_2$ rather than $g_1$: for the alternating perturbation

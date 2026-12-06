@@ -78,7 +78,7 @@ None for the predicates and reductions in this module.
 
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -281,13 +281,13 @@ def phenotypeGrowthRate (α ρMax : ℝ) (r : ℝ → ℝ) (y ρ : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `phenotypeGrowthRate`. -/
 theorem phenotypeGrowthRate_def (α ρMax : ℝ) (r : ℝ → ℝ) :
-    phenotypeGrowthRate α ρMax r = fun y ρ ↦ α * (r y - ρ / ρMax) :=
+    phenotypeGrowthRate α ρMax r = fun y ρ ↦ α * (r y - ρ / ρMax) := by
   rfl
 
 /-- Pointwise evaluation formula for `phenotypeGrowthRate`. -/
 @[simp, grind =]
 theorem phenotypeGrowthRate_apply (α ρMax : ℝ) (r : ℝ → ℝ) (y ρ : ℝ) :
-    phenotypeGrowthRate α ρMax r y ρ = α * (r y - ρ / ρMax) :=
+    phenotypeGrowthRate α ρMax r y ρ = α * (r y - ρ / ρMax) := by
   rfl
 
 /-- Derivative of `phenotypeGrowthRate` in the phenotype variable `y`. -/
@@ -528,13 +528,13 @@ def haptotaxisSensitivityCoeff (ν : ℝ) (μ : ℝ → ℝ) (y : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `haptotaxisSensitivityCoeff`. -/
 theorem haptotaxisSensitivityCoeff_def (ν : ℝ) (μ : ℝ → ℝ) :
-    haptotaxisSensitivityCoeff ν μ = fun y ↦ ν * μ y :=
+    haptotaxisSensitivityCoeff ν μ = fun y ↦ ν * μ y := by
   rfl
 
 /-- Pointwise evaluation formula for `haptotaxisSensitivityCoeff`. -/
 @[simp, grind =]
 theorem haptotaxisSensitivityCoeff_apply (ν : ℝ) (μ : ℝ → ℝ) (y : ℝ) :
-    haptotaxisSensitivityCoeff ν μ y = ν * μ y :=
+    haptotaxisSensitivityCoeff ν μ y = ν * μ y := by
   rfl
 
 /-- Positive scalar rescaling preserves `IsHaptotacticSensitivity`. -/

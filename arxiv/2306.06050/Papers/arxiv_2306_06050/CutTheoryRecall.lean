@@ -34,34 +34,34 @@ separation (`gmiTableauCut_separates_basicSol`), literal weak-GMI tableau formul
 `namespace Papers.arxiv_2306_06050`.
 -/
 
-@[expose] public section
+public section
 open Set Optimization
 open scoped Matrix
 namespace Papers.arxiv_2306_06050
 
 /-! ### Section 1: MILP Formulation, Relaxations, and Valid Cuts (`main.tex` L90–188) -/
 
-/-- LP relaxation feasible region `\mathcal{P}` of `\eqref{eq:mip}` (`main.tex` §1, L90–94). -/
+/-- LP relaxation feasible region `\mathcal{P}` of Eq. (1) (`main.tex` §1, L90–94). -/
 abbrev milpLPFeasibleSet {m n : Type*} [Fintype n] (A : Matrix m n ℝ) (b : m → ℝ)
     (l u : n → EReal) : Set (n → ℝ) :=
   lpRelaxSet A b l u
 
-/-- Mixed-integer feasible region of `\eqref{eq:mip}` (`main.tex` §1, L90–95). -/
+/-- Mixed-integer feasible region of Eq. (1) (`main.tex` §1, L90–95). -/
 abbrev milpFeasibleRegion {m n : Type*} [Fintype n] (A : Matrix m n ℝ) (b : m → ℝ)
     (l u : n → EReal) (J : Set n) : Set (n → ℝ) :=
   milpFeasibleSet A b l u J
 
-/-- Extended-real optimal objective value of `\eqref{eq:mip}` (`main.tex` §1, L90–95). -/
+/-- Extended-real optimal objective value of Eq. (1) (`main.tex` §1, L90–95). -/
 noncomputable abbrev milpOptimalValue {n : Type*} [Fintype n] (c : n → ℝ)
     (S : Set (n → ℝ)) : EReal :=
   milpOptValue c S
 
-/-- LP-relaxation optimal solution `\mathbf{x}^{LP}` of `\eqref{eq:mip}` (`main.tex` §1, L94–95). -/
+/-- LP-relaxation optimal solution `\mathbf{x}^{LP}` of Eq. (1) (`main.tex` §1, L94–95). -/
 abbrev IsMILPLPRelaxOptimal {m n : Type*} [Fintype n] (A : Matrix m n ℝ) (b : m → ℝ)
     (l u : n → EReal) (c xStar : n → ℝ) : Prop :=
   IsLPOptimal A b l u c xStar
 
-/-- MILP optimal solution `\mathbf{x}^*` of `\eqref{eq:mip}` (`main.tex` §1, L95). -/
+/-- MILP optimal solution `\mathbf{x}^*` of Eq. (1) (`main.tex` §1, L95). -/
 abbrev IsMILPOptimalSolution {m n : Type*} [Fintype n] (A : Matrix m n ℝ) (b : m → ℝ)
     (l u : n → EReal) (J : Set n) (c xStar : n → ℝ) : Prop :=
   IsMILPOptimal A b l u J c xStar
@@ -71,7 +71,7 @@ abbrev IsClassicalCuttingPlane {n : Type*} [Fintype n] (P : Set (n → ℝ)) (J 
     (α : n → ℝ) (β : ℝ) : Prop :=
   IsClassicalCut P J α β
 
-/-- Optimality-preserving cutting plane valid for `\eqref{eq:mip}` (`main.tex` §1, L185–187). -/
+/-- Optimality-preserving cutting plane valid for Eq. (1) (`main.tex` §1, L185–187). -/
 abbrev IsOptimalityPreservingCut {n : Type*} [Fintype n] (P : Set (n → ℝ)) (J : Set n)
     (c α : n → ℝ) (β : ℝ) : Prop :=
   IsValuePreservingCut P J c α β
@@ -92,17 +92,17 @@ abbrev IsDisjunctiveCuttingPlane {n : Type*} [Fintype n] (P : Set (n → ℝ)) (
 abbrev SplitVector {n : Type*} (J : Set n) (π : n → ℤ) : Prop :=
   IsSplitVector J π
 
-/-- Left split disjunct `\mathcal{D}_1` in `\eqref{eq:split}` (`main.tex` §3.2, L364–371). -/
+/-- Left split disjunct `\mathcal{D}_1` in Eq. (3) (`main.tex` §3.2, L364–371). -/
 abbrev splitDisjunctLeft {n : Type*} [Fintype n] (P : Set (n → ℝ)) (π : n → ℤ)
     (π₀ : ℤ) : Set (n → ℝ) :=
   splitLeft P π π₀
 
-/-- Right split disjunct `\mathcal{D}_2` in `\eqref{eq:split}` (`main.tex` §3.2, L364–372). -/
+/-- Right split disjunct `\mathcal{D}_2` in Eq. (3) (`main.tex` §3.2, L364–372). -/
 abbrev splitDisjunctRight {n : Type*} [Fintype n] (P : Set (n → ℝ)) (π : n → ℤ)
     (π₀ : ℤ) : Set (n → ℝ) :=
   splitRight P π π₀
 
-/-- Open split slab `\mathcal{S}` in `\eqref{eq:sset}` (`main.tex` §3.2, L375–378). -/
+/-- Open split slab `\mathcal{S}` in Eq. (4) (`main.tex` §3.2, L375–378). -/
 abbrev splitOpenSlab {n : Type*} [Fintype n] (π : n → ℤ) (π₀ : ℤ) : Set (n → ℝ) :=
   splitOpenSet π π₀
 
@@ -115,7 +115,7 @@ abbrev IsSplitCuttingPlane {n : Type*} [Fintype n] (P : Set (n → ℝ)) (J : Se
 abbrev elementarySplitVector {n : Type*} [DecidableEq n] (j : n) : n → ℤ :=
   elemSplitVec j
 
-/-- Standard-form equality MILP feasible region `\eqref{eq:mip_equality}`
+/-- Standard-form equality MILP feasible region Eq. (5)
 (`main.tex` §3.2, L487–492). -/
 abbrev stdFormMilpFeasibleSet {m n : Type*} [Fintype n] (A : Matrix m n ℝ) (b : m → ℝ)
     (J : Set n) : Set (n → ℝ) :=
@@ -161,23 +161,23 @@ abbrev IsPolyhedralIntersectionCuttingPlane {m n : Type*} [Fintype n] (A : Matri
     (b : m → ℝ) (J : Set n) (α : n → ℝ) (β : ℝ) : Prop :=
   IsPolyhedralIntersectionCut A b J α β
 
-/-- Individual coefficient of the GMI inequality `\eqref{eq:gomory}`
+/-- Individual coefficient of the GMI inequality Eq. (6)
 (`main.tex` §3.3, Definition 1, L723–728). -/
 noncomputable abbrev gmiCutCoeff {n : Type*} (J : Set n) (a : n → ℝ) (b : ℝ) (i : n) : ℝ :=
   gmiCoeff J a b i
 
-/-- Coefficient vector of the GMI inequality `\eqref{eq:gomory}` (`main.tex` §3.3, L723–728). -/
+/-- Coefficient vector of the GMI inequality Eq. (6) (`main.tex` §3.3, L723–728). -/
 noncomputable abbrev gmiCutVector {n : Type*} (J : Set n) (a : n → ℝ) (b : ℝ) : n → ℝ :=
   gmiCutVec J a b
 
-/-- Left-hand side linear form of the GMI inequality `\eqref{eq:gomory}`
+/-- Left-hand side linear form of the GMI inequality Eq. (6)
 (`main.tex` §3.3, L723–728). -/
 noncomputable abbrev gmiCutLinearForm {n : Type*} [Fintype n] (J : Set n) (a : n → ℝ) (b : ℝ)
     (x : n → ℝ) : ℝ :=
   gmiCutLhs J a b x
 
 /-- Cutting plane efficacy `\mathtt{eff}(\boldsymbol{\alpha}, \beta, \mathbf{x}^{LP})`
-in `\eqref{eq:efficacy}` (`main.tex` §4, L793–796). -/
+in Eq. (17) (`main.tex` §4, L793–796). -/
 noncomputable abbrev cuttingPlaneEfficacy {n : Type*} [Fintype n] (α : n → ℝ) (β : ℝ)
     (x : n → ℝ) : ℝ :=
   cutEfficacy α β x
@@ -187,17 +187,17 @@ noncomputable abbrev gmiTableauSplitVector {m n : Type*} {A : Matrix m n ℝ}
     (B : Optimization.SimplexBasis A) (J : Set n) (j : n) (b : m → ℝ) : n → ℤ :=
   B.gmiSplitVec J j b
 
-/-- Individual coefficient of the weak-GMI inequality `\eqref{eq:weak_gomory}`
+/-- Individual coefficient of the weak-GMI inequality Eq. (16)
 (`main.tex` §3.4, L781–785). -/
 noncomputable abbrev weakGmiCutCoeff {n : Type*} (a : n → ℝ) (b : ℝ) (i : n) : ℝ :=
   weakGmiCoeff a b i
 
-/-- Coefficient vector of the weak-GMI inequality `\eqref{eq:weak_gomory}`
+/-- Coefficient vector of the weak-GMI inequality Eq. (16)
 (`main.tex` §3.4, L781–785). -/
 noncomputable abbrev weakGmiCutVector {n : Type*} (a : n → ℝ) (b : ℝ) : n → ℝ :=
   weakGmiCutVec a b
 
-/-- Left-hand side linear form of the weak-GMI inequality `\eqref{eq:weak_gomory}`
+/-- Left-hand side linear form of the weak-GMI inequality Eq. (16)
 (`main.tex` §3.4, L781–785). -/
 noncomputable abbrev weakGmiCutLinearForm {n : Type*} [Fintype n] (a : n → ℝ) (b : ℝ)
     (x : n → ℝ) : ℝ :=
@@ -258,7 +258,7 @@ def stdFormOfGeneralProj {m n : Type*} (y : n ⊕ n ⊕ (m ⊕ n ⊕ n) → ℝ)
   fun j ↦ y (.inl j) - y (.inr (.inl j))
 
 /-- Tableau weak-GMI cut vector supported on nonbasic columns `i ∉ B.carrier`
-(`main.tex` §3.4, `\eqref{eq:weak_gomory}`, L781–785). -/
+(`main.tex` §3.4, Eq. (16), L781–785). -/
 noncomputable def weakGmiTableauCutVector {m n : Type*} {A : Matrix m n ℝ}
     (B : Optimization.SimplexBasis A) (j : n) (b : m → ℝ) (i : n) : ℝ := by
   classical
@@ -323,7 +323,7 @@ theorem splitDisjunction_valid_for_milp {n : Type*} [Fintype n] {J : Set n} {π 
   hπ.inter_mixedIntPoints_subset_splitLeft_union_splitRight P π₀
 
 /-- Complement representation `\mathcal{D}_1 \cup \mathcal{D}_2 = \mathcal{P} \setminus \mathcal{S}`
-(`main.tex` §3.2, `\eqref{eq:sset}`, L375–378). -/
+(`main.tex` §3.2, Eq. (4), L375–378). -/
 theorem splitDisjuncts_union_eq_diff_openSlab {n : Type*} [Fintype n] (P : Set (n → ℝ))
     (π : n → ℤ) (π₀ : ℤ) :
     splitDisjunctLeft P π π₀ ∪ splitDisjunctRight P π π₀ = P \ splitOpenSlab π π₀ :=
@@ -605,7 +605,7 @@ private lemma stdFormOfGeneralLift_isPrimalFeasible {m n : Type*} [Fintype m] [F
         have hle : x i ≤ r := EReal.coe_le_coe_iff.mp (hui ▸ (hx.2 i).2)
         simpa [stdFormOfGeneralLift, hui, hnot] using sub_nonneg.mpr hle
 
-/-- Exact equivalence between an arbitrary extended-real bounded MILP `\eqref{eq:mip}` and its
+/-- Exact equivalence between an arbitrary extended-real bounded MILP Eq. (1) and its
 explicit standard-form equality MILP reformulation for all `l, u : n → EReal`
 (`main.tex` §3.2, L489–492). -/
 theorem generalMilp_equiv_stdForm {m n : Type*} [Fintype m] [Fintype n]
@@ -939,7 +939,7 @@ theorem elementarySplitIntersectionCut_mem_hierarchy {m n : Type*} [Fintype n] [
 
 /-! ### Subsection 3.3: GMI Inequality Derivation (`main.tex` Definition 1, L723–751) -/
 
-/-- Exact four-part `Finset` sum formula of Definition 1 `\eqref{eq:gomory}`
+/-- Exact four-part `Finset` sum formula of Definition 1 (Eq. (6))
 (`main.tex` §3.3, L725–727). -/
 theorem gmiCut_fourPart_formula {n : Type*} [Fintype n] (J : Set n) [DecidablePred (· ∈ J)]
     (a : n → ℝ) (b : ℝ) (x : n → ℝ) :
@@ -952,7 +952,7 @@ theorem gmiCut_fourPart_formula {n : Type*} [Fintype n] (J : Set n) [DecidablePr
       gmiCutLinearForm J a b x :=
   sum_gmi_four_parts_eq_gmiCutLhs J a b x
 
-/-- Fractional remainder identity `\eqref{eq:frac_sum}` (`main.tex` §3.3, L730–733). -/
+/-- Fractional remainder identity Eq. (7) (`main.tex` §3.3, L730–733). -/
 theorem gmiDerivation_fractionalRemainder_sum {n : Type*} [Fintype n] {J : Set n}
     {a x : n → ℝ} {b : ℝ} (hxJ : x ∈ mixedIntPoints J) (heq : a ⬝ᵥ x = b) :
     ∃ k : ℤ, ∑ i, gmiRemainderCoeff J a b i * x i = (k : ℝ) + Int.fract b :=
@@ -964,21 +964,21 @@ theorem gmiDerivation_strengthening_strict_ineq {f₀ fᵢ : ℝ} (hf₀ : 0 < f
     (hfᵢ : fᵢ < 1) : (1 - fᵢ) / (1 - f₀) < fᵢ / f₀ :=
   gmi_strengthening_lt hf₀ hlt hfᵢ
 
-/-- Lower disjunct `\eqref{eq:gomory_disjunction_1}` for `k ≤ -1` (`main.tex` §3.3, L737–741). -/
+/-- Lower disjunct Eq. (8) for `k ≤ -1` (`main.tex` §3.3, L737–741). -/
 theorem gmiDerivation_lowerDisjunct_valid {n : Type*} [Fintype n] {J : Set n} {a x : n → ℝ}
     {b : ℝ} {k : ℤ} (hsum : ∑ i, gmiRemainderCoeff J a b i * x i = (k : ℝ) + Int.fract b)
     (hk : k ≤ -1) :
     1 ≤ (fun i ↦ -gmiRemainderCoeff J a b i / (1 - Int.fract b)) ⬝ᵥ x :=
   one_le_gmiLowerBranch_of_le_neg_one hsum hk
 
-/-- Upper disjunct `\eqref{eq:gomory_disjunction_2}` for `k ≥ 0` (`main.tex` §3.3, L742–746). -/
+/-- Upper disjunct Eq. (9) for `k ≥ 0` (`main.tex` §3.3, L742–746). -/
 theorem gmiDerivation_upperDisjunct_valid {n : Type*} [Fintype n] {J : Set n} {a x : n → ℝ}
     {b : ℝ} {k : ℤ} (hb : 0 < Int.fract b)
     (hsum : ∑ i, gmiRemainderCoeff J a b i * x i = (k : ℝ) + Int.fract b) (hk : 0 ≤ k) :
     1 ≤ (fun i ↦ gmiRemainderCoeff J a b i / Int.fract b) ⬝ᵥ x :=
   one_le_gmiUpperBranch_of_nonneg hb hsum hk
 
-/-- Componentwise maximum across the two disjunctive branches recovers `\eqref{eq:gomory}`
+/-- Componentwise maximum across the two disjunctive branches recovers Eq. (6)
 (`main.tex` §3.3, L748–750). -/
 theorem gmiDerivation_maxCoeff_disjunction {n : Type*} [Fintype n] {J : Set n} {a x : n → ℝ}
     {b : ℝ} (hb : 0 < Int.fract b) (hx : ∀ i, 0 ≤ x i) :
@@ -987,7 +987,7 @@ theorem gmiDerivation_maxCoeff_disjunction {n : Type*} [Fintype n] {J : Set n} {
           (gmiRemainderCoeff J a b i / Int.fract b) = gmiCutCoeff J a b i) :=
   ⟨fun _ _ hor ↦ one_le_dotProduct_max_of_or hx hor, max_gmiBranchCoeff_eq_gmiCoeff hb⟩
 
-/-- Global validity of the GMI inequality `\eqref{eq:gomory}` for standard-form MILP solutions
+/-- Global validity of the GMI inequality Eq. (6) for standard-form MILP solutions
 (`main.tex` §3.3, Definition 1, L723–751). -/
 theorem gmiInequality_valid_for_milp {m n : Type*} [Fintype n] {A : Matrix m n ℝ} {b : m → ℝ}
     {J : Set n} {a : n → ℝ} {rhs : ℝ}
@@ -996,7 +996,7 @@ theorem gmiInequality_valid_for_milp {m n : Type*} [Fintype n] {A : Matrix m n �
     1 ≤ gmiCutLinearForm J a rhs x :=
   one_le_gmiCutLhs_of_mem_milpStdFeasibleSet hvalid hrhs hx
 
-/-! ### Section 4: Cutting Plane Efficacy (`main.tex` `\eqref{eq:efficacy}`, L787–801) -/
+/-! ### Section 4: Cutting Plane Efficacy (`main.tex` Eq. (17), L787–801) -/
 
 /-- Efficacy equals Euclidean distance from `\mathbf{x}^{LP}` to the cut hyperplane
 (`main.tex` §4, L793–796). -/
@@ -1016,7 +1016,7 @@ theorem cuttingPlaneEfficacy_eq_halfspaceDist {n : Type*} [Fintype n] {α : n �
 
 /-! ### Subsection 3.4: GMI Cuts in Practice and Weak-GMI (`main.tex` L754–786) -/
 
-/-- Simplex tableau row equality `\eqref{eq:simplex_row}` (`main.tex` §3.4, L760–764). -/
+/-- Simplex tableau row equality Eq. (10) (`main.tex` §3.4, L760–764). -/
 theorem simplexTableauRow_identity {m n : Type*} [Fintype n] [DecidableEq n] {A : Matrix m n ℝ}
     (B : Optimization.SimplexBasis A) {b : m → ℝ} {x : n → ℝ} (hx : A *ᵥ x = b) {j : n}
     (hj : j ∈ B.carrier) :
@@ -1053,7 +1053,7 @@ theorem gmiTableauCut_hierarchy_memberships {m n : Type*} [Fintype n] {A : Matri
     fun _ ↦ hbfs.isDisjunctiveCut,
     B.isClassicalCut_neg_gmiCutVec_tableauRowVec hfeas hjB hjJ hfrac⟩
 
-/-- Two-part `Finset` sum formula of `\eqref{eq:weak_gomory}` (`main.tex` §3.4, L782–784). -/
+/-- Two-part `Finset` sum formula of Eq. (16) (`main.tex` §3.4, L782–784). -/
 theorem weakGmiCut_twoPart_formula {n : Type*} [Fintype n] (a : n → ℝ) (b : ℝ) (x : n → ℝ) :
     (∑ i ∈ Finset.univ.filter (fun i ↦ 0 ≤ a i), (a i / Int.fract b) * x i) -
       (∑ i ∈ Finset.univ.filter (fun i ↦ a i < 0), (a i / (1 - Int.fract b)) * x i) =
@@ -1077,7 +1077,7 @@ theorem weakGmiTableauCut_eq_elementarySplitIntersectionCut {m n : Type*} [Finty
         if i ∈ B.carrier then 0 else weakGmiCutCoeff (B.tableauCoeff j) (B.basicSol b j) i :=
   B.intersectionCutVec_splitClosedSlab_elemSplitVec hjB hfrac
 
-/-- Dominance of the strengthened GMI cut `\eqref{eq:gomory}` over weak-GMI `\eqref{eq:weak_gomory}`
+/-- Dominance of the strengthened GMI cut Eq. (6) over weak-GMI Eq. (16)
 (`main.tex` §3.4, L785). -/
 theorem gmiCut_dominates_weakGmiCut {n : Type*} [Fintype n] {J : Set n} {a x : n → ℝ} {b : ℝ}
     (hb : 0 < Int.fract b) (hx : ∀ i, 0 ≤ x i) :
@@ -1092,7 +1092,7 @@ theorem weakGmiTableauCutVector_def {m n : Type*} [DecidableEq n] {A : Matrix m 
       if i ∈ B.carrier then 0 else weakGmiCutCoeff (B.tableauCoeff j) (B.basicSol b j) i := by
   unfold weakGmiTableauCutVector; split_ifs <;> rfl
 
-/-- Literal two-part weak-GMI tableau formula `\eqref{eq:weak_gomory}`
+/-- Literal two-part weak-GMI tableau formula Eq. (16)
 (`main.tex` §3.4, L781–785). -/
 theorem weakGmiTableauCut_twoPart_formula {m n : Type*} [Fintype n] [DecidableEq n]
     {A : Matrix m n ℝ} (B : Optimization.SimplexBasis A) (j : n) (b : m → ℝ) (x : n → ℝ) :
@@ -1164,7 +1164,7 @@ theorem gmiTableauCut_separates_basicSol {m n : Type*} [Fintype n] {A : Matrix m
   have hnz := B.gmiCutVec_tableauRowVec_ne_zero_of_nonempty hne Subset.rfl hjB hfrac
   exact ⟨hnz, (cutEfficacy_pos_iff (neg_ne_zero.mpr hnz) _ _).mpr hneg⟩
 
-/-- Strengthened tableau GMI cut dominates the tableau weak-GMI cut `\eqref{eq:weak_gomory}`
+/-- Strengthened tableau GMI cut dominates the tableau weak-GMI cut Eq. (16)
 coordinatewise and on `x ≥ 0` (`main.tex` §3.4, L781–785). -/
 theorem gmiTableauCut_dominates_weakGmiTableauCut {m n : Type*} [Fintype n] {A : Matrix m n ℝ}
     (B : Optimization.SimplexBasis A) {J : Set n} {j : n} {b : m → ℝ}

@@ -72,29 +72,30 @@ metric-invariance from Section 4 of James Schmidt, "Open Maps Preserve Stability
 
 ## Source correspondence
 
-* `\label{fact:metrizability}`: `metrizableSpace_of_secondCountable_manifold`,
+* Fact 3.1 (`OpenMaps.tex:140-142`): `metrizableSpace_of_secondCountable_manifold`,
   `exists_compatible_metricSpace`, `exists_complete_compatible_metricSpace`.
-* `\label{lemma:inducedMetric}`, Remark 3.2: `forwardSupEDist`,
-  `continuousMapForwardPseudoEMetric`, `exists_ne_continuousMap_forwardSupEDist_eq_zero`,
-  `integralCurveEMetric`, `instEMetricSpaceIntegralCurveSpace`, `edist_solutionMap_eq_zero_iff`,
+* Lemma 3.1 (`OpenMaps.tex:153-156`) and Remark 3.2 (`OpenMaps.tex:159-161`):
+  `forwardSupEDist`, `continuousMapForwardPseudoEMetric`,
+  `exists_ne_continuousMap_forwardSupEDist_eq_zero`, `integralCurveEMetric`,
+  `instEMetricSpaceIntegralCurveSpace`, `edist_solutionMap_eq_zero_iff`,
   `expandingLinearVectorField`, `edist_solutionMap_expandingLinearVectorField_zero_one`.
-* `\label{remark:topologyOnIntegralCurves}`, `\label{eq:openBalls}`: `integralCurveOpenBall`,
+* Remark 3.3 and Eq. (1) (`OpenMaps.tex:169-170`): `integralCurveOpenBall`,
   `isOpen_integralCurveOpenBall`, `nhds_hasBasis_integralCurveOpenBall`,
   `discreteTopology_integralCurveSpace_of_forall_exists_ball_eq_singleton`.
-* `\label{def:lyapunovStabilityContinuity}`, Remark 3.4, `\label{def:stabilityContinuity}`:
-  `IsStablePoint`, `IsStableSystem`, `isStableSystem_iff_continuous`, `IsLyapunovStable`,
-  `IsStablePointWRT`, `isStablePoint_iff_edist`, `isStablePoint_iff_forall_nonneg_dist`,
-  `isLyapunovStable_iff_forall_nonneg_dist`.
-* `\label{remark:upshotsOfGeneralStability}`: `decayLinearVectorField`,
+* Definition 3.1 (`OpenMaps.tex:174-176`), Remark 3.4 (`OpenMaps.tex:180-182`), and Definition 3.2
+  (`OpenMaps.tex:184-185`): `IsStablePoint`, `IsStableSystem`, `isStableSystem_iff_continuous`,
+  `IsLyapunovStable`, `IsStablePointWRT`, `isStablePoint_iff_edist`,
+  `isStablePoint_iff_forall_nonneg_dist`, `isLyapunovStable_iff_forall_nonneg_dist`.
+* Remark 3.5 (`OpenMaps.tex:186-188`): `decayLinearVectorField`,
   `isStableSystem_decayLinearVectorField`, `isLyapunovStable_decayLinearVectorField_zero`,
   `isStableSystem_unitTimeVectorField`, `not_isBounded_forwardOrbit_unitTimeVectorField`.
-* `\label{def:boundedPoints}`, `\label{remark:total-bounded}`: `forwardOrbit`,
+* Definition 3.3 (`OpenMaps.tex:192-194`) and Remark 3.6 (`OpenMaps.tex:195`): `forwardOrbit`,
   `forwardOrbitClosure`, `IsBoundedCurve`, `IsBoundedPoint`, `IsBoundedCurveWRT`,
   `IsBoundedPointWRT`, `HasPrecompactForwardOrbit`, `HasPrecompactForwardOrbitPoint`,
   `isBoundedCurve_iff_hasPrecompactForwardOrbit`, `hasPrecompactForwardOrbit_iff_isBounded`,
   `isBoundedPoint_decayLinearVectorField_one`, `not_isBounded_range_decayLinearVectorField_one`.
-* `\label{lemma:continuousDelta}`: `exists_continuous_pos_delta`, `exists_contMDiff_pos_delta`.
-* `\label{prop:well-definedTopology}` and its proof:
+* Lemma 4.2 (`OpenMaps.tex:228-230`): `exists_continuous_pos_delta`, `exists_contMDiff_pos_delta`.
+* Proposition 3.1 (`OpenMaps.tex:201-203`) and its proof (`OpenMaps.tex:248-249`):
   `exists_integralCurveEMetric_ball_subset_of_hasPrecompactForwardOrbit`,
   `nhds_integralCurveEMetric_eq_of_hasPrecompactForwardOrbit`,
   `nhds_integralCurveEMetric_eq_of_isBoundedCurveWRT`,
@@ -103,22 +104,22 @@ metric-invariance from Section 4 of James Schmidt, "Open Maps Preserve Stability
 
 ## Formalization Notes
 
-* In `\label{remark:total-bounded}` (`OpenMaps.tex:195`) and `\label{prop:well-definedTopology}`
-  (`OpenMaps.tex:201-203`) of `arXiv:2304.07834v1`, total boundedness of the forward orbit
-  $\{\varphi_{X, x_0}(t) : t \ge 0\}$ in $(M, d_M)$ implies compactness of its closure
-  $\mathcal{L}_{\varphi_{x_0}}$ when $(M, d_M)$ is complete (or directly when the forward orbit
-  is precompact in $M$), which can fail for incomplete metrizing metrics on noncompact manifolds.
-  Accordingly, `isBoundedCurve_iff_hasPrecompactForwardOrbit` and
+* In Remark 3.6 (`OpenMaps.tex:195`) and Proposition 3.1 (`OpenMaps.tex:201-203`) of
+  `arXiv:2304.07834v1`, total boundedness of the forward orbit $\{\varphi_{X, x_0}(t) : t \ge 0\}$
+  in $(M, d_M)$ implies compactness of its closure $\mathcal{L}_{\varphi_{x_0}}$ when $(M, d_M)$
+  is complete (or directly when the forward orbit is precompact in $M$), which can fail for
+  incomplete metrizing metrics on noncompact manifolds. Accordingly,
+  `isBoundedCurve_iff_hasPrecompactForwardOrbit` and
   `nhds_integralCurveEMetric_eq_of_isBoundedCurveWRT` make `[CompleteSpace M]` explicit, while
   `nhds_integralCurveEMetric_eq_of_hasPrecompactForwardOrbit` holds unconditionally for all
   compatible metrics once precompactness of $\mathcal{L}_\gamma$ is assumed.
-* In the proof of `\label{prop:well-definedTopology}` (`OpenMaps.tex:249`), the text sets
+* In the proof of Proposition 3.1 (`OpenMaps.tex:249`), the text sets
   $x_* := \lim_{t \to \infty} \varphi_x(t) \in \mathcal{L}_\varphi$, although a precompact
   trajectory need not converge as $t \to \infty$; compactness of $\mathcal{L}_\varphi$ alone
   ensures that the positive continuous modulus attains a positive minimum on $\mathcal{L}_\varphi$.
 -/
 
-@[expose] public section
+public section
 
 open Bundle Filter Function Set TopologicalSpace
 open scoped ContDiff Manifold Topology ENNReal NNReal
@@ -180,7 +181,7 @@ variable {M : Type*} [PseudoEMetricSpace M]
 
 /-- The forward-time supremum extended distance `⨆ t ≥ 0, edist (γ t) (η t)` between two
 curves `γ, η : ℝ → M`. -/
-noncomputable def forwardSupEDist (γ η : ℝ → M) : ℝ≥0∞ :=
+@[expose] noncomputable def forwardSupEDist (γ η : ℝ → M) : ℝ≥0∞ :=
   ⨆ t : Set.Ici (0 : ℝ), edist (γ t) (η t)
 
 theorem forwardSupEDist_def (γ η : ℝ → M) :
@@ -216,7 +217,7 @@ theorem forwardSupEDist_triangle (γ η θ : ℝ → M) :
 
 /-- The forward-time supremum extended pseudometric on `C(ℝ, M)` induced by an extended
 pseudometric on `M`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 noncomputable def continuousMapForwardPseudoEMetric : PseudoEMetricSpace C(ℝ, M) :=
   PseudoEMetricSpace.ofEDist (fun f g ↦ forwardSupEDist f g)
     (fun f ↦ forwardSupEDist_self f)
@@ -246,7 +247,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 /-- The extended metric on `IntegralCurveSpace X` induced by any `MetricSpace` structure `dM` on
 `M`, defined by taking the supremum of `dM` over nonnegative times `t ≥ 0`. Uniqueness of
 integral curves at `t = 0` ensures separation. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 noncomputable def integralCurveEMetric
     {M : Type*} [tM : TopologicalSpace M] [ChartedSpace H M]
     [IsManifold I ∞ M] [BoundarylessManifold I M] [T2Space M]
@@ -326,7 +327,8 @@ theorem edist_integralCurveSpace_le_iff {γ η : IntegralCurveSpace X} {r : ℝ�
 
 /-- Open ball of radius `ε` around `γ : IntegralCurveSpace X` in the forward-supremum extended
 metric. -/
-def integralCurveOpenBall (γ : IntegralCurveSpace X) (ε : ℝ) : Set (IntegralCurveSpace X) :=
+@[expose] def integralCurveOpenBall (γ : IntegralCurveSpace X) (ε : ℝ) :
+    Set (IntegralCurveSpace X) :=
   {η : IntegralCurveSpace X | edist γ η < ENNReal.ofReal ε}
 
 theorem integralCurveOpenBall_def (γ : IntegralCurveSpace X) (ε : ℝ) :
@@ -372,7 +374,7 @@ end IntegralCurveEMetric
 section ExpandingLinear
 
 /-- The expanding linear vector field `x ↦ x` on `ℝ`, governing the ODE `x' = x`. -/
-def expandingLinearVectorField :
+@[expose] def expandingLinearVectorField :
     ContMDiffSection 𝓘(ℝ, ℝ) ℝ ∞ (TangentSpace 𝓘(ℝ, ℝ) : ℝ → Type) where
   toFun x := x
   contMDiff_toFun := by exact contMDiff_vectorSpace_iff_contDiff.mpr contDiff_id
@@ -442,13 +444,13 @@ theorem edist_solutionMap_eq_zero_iff (x y : M) :
 
 /-- A point `x₀ : M` is stable for a complete dynamical system `(M, X)` if the solution map
 `solutionMap X hX : M → 𝓜_X` is continuous at `x₀`. -/
-def IsStablePoint (x₀ : M) : Prop := ContinuousAt (solutionMap X hX) x₀
+@[expose] def IsStablePoint (x₀ : M) : Prop := ContinuousAt (solutionMap X hX) x₀
 
 theorem isStablePoint_def (x₀ : M) :
     IsStablePoint X hX x₀ ↔ ContinuousAt (solutionMap X hX) x₀ := Iff.rfl
 
 /-- A complete dynamical system `(M, X)` is stable if every point `x₀ : M` is stable. -/
-def IsStableSystem : Prop := ∀ x₀ : M, IsStablePoint X hX x₀
+@[expose] def IsStableSystem : Prop := ∀ x₀ : M, IsStablePoint X hX x₀
 
 theorem isStableSystem_def : IsStableSystem X hX ↔ ∀ x₀ : M, IsStablePoint X hX x₀ := Iff.rfl
 
@@ -458,7 +460,7 @@ theorem isStableSystem_iff_continuous : IsStableSystem X hX ↔ Continuous (solu
 
 /-- An equilibrium point `x_e : M` is Lyapunov stable if it is an equilibrium (`X x_e = 0`) and
 the solution map is continuous at `x_e`. -/
-def IsLyapunovStable (x_e : M) : Prop := IsEquilibriumPoint X x_e ∧ IsStablePoint X hX x_e
+@[expose] def IsLyapunovStable (x_e : M) : Prop := IsEquilibriumPoint X x_e ∧ IsStablePoint X hX x_e
 
 theorem isLyapunovStable_def (x_e : M) :
     IsLyapunovStable X hX x_e ↔ IsEquilibriumPoint X x_e ∧ IsStablePoint X hX x_e := Iff.rfl
@@ -521,7 +523,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E
 /-- Stability of an initial point `x₀ : M` with respect to an explicit metrizing metric `dM` on
 `M`, defined as continuity of `solutionMap X hX` from `(M, tM)` into `𝓜_X` equipped with the
 extended metric `integralCurveEMetric X dM`. -/
-def IsStablePointWRT (x₀ : M) : Prop :=
+@[expose] def IsStablePointWRT (x₀ : M) : Prop :=
   @ContinuousAt M (IntegralCurveSpace X) tM
     (integralCurveEMetric X dM).toUniformSpace.toTopologicalSpace (solutionMap X hX) x₀
 
@@ -544,7 +546,7 @@ theorem isStablePointWRT_self {E : Type*} [NormedAddCommGroup E] [NormedSpace �
 section Benchmarks
 
 /-- The contracting linear vector field `x ↦ -x` on `ℝ`, governing the ODE `x' = -x`. -/
-def decayLinearVectorField :
+@[expose] def decayLinearVectorField :
     ContMDiffSection 𝓘(ℝ, ℝ) ℝ ∞ (TangentSpace 𝓘(ℝ, ℝ) : ℝ → Type) where
   toFun x := -x
   contMDiff_toFun := by exact contMDiff_vectorSpace_iff_contDiff.mpr contDiff_id.neg
@@ -606,7 +608,8 @@ theorem isStableSystem_decayLinearVectorField :
 /-- The origin `0 : ℝ` is a Lyapunov stable equilibrium point of `(ℝ, -x)`. -/
 theorem isLyapunovStable_decayLinearVectorField_zero :
     IsLyapunovStable decayLinearVectorField isCompleteVectorField_decayLinearVectorField 0 :=
-  ⟨by change -(0 : ℝ) = (0 : ℝ); exact neg_zero, isStableSystem_decayLinearVectorField 0⟩
+  ⟨isEquilibriumPoint_iff.mpr (by rw [decayLinearVectorField_apply, neg_zero]; rfl),
+    isStableSystem_decayLinearVectorField 0⟩
 
 /-- Explicit solution formula for `(ℝ, d/dt)`: `solutionMap ... x₀ t = x₀ + t`. -/
 @[simp, grind =]
@@ -676,7 +679,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
 
 /-- The forward orbit `{γ t | t ≥ 0}` of a curve `γ : ℝ → M`. -/
-def forwardOrbit {M : Type*} (γ : ℝ → M) : Set M := γ '' Set.Ici (0 : ℝ)
+@[expose] def forwardOrbit {M : Type*} (γ : ℝ → M) : Set M := γ '' Set.Ici (0 : ℝ)
 
 theorem forwardOrbit_def {M : Type*} (γ : ℝ → M) : forwardOrbit γ = γ '' Set.Ici (0 : ℝ) := rfl
 
@@ -689,7 +692,7 @@ theorem forwardOrbit_nonempty {M : Type*} (γ : ℝ → M) : (forwardOrbit γ).N
   ⟨γ 0, 0, le_rfl, rfl⟩
 
 /-- The closure `ℒ_γ = closure (forwardOrbit γ)` of the forward orbit of `γ : ℝ → M`. -/
-def forwardOrbitClosure {M : Type*} [TopologicalSpace M] (γ : ℝ → M) : Set M :=
+@[expose] def forwardOrbitClosure {M : Type*} [TopologicalSpace M] (γ : ℝ → M) : Set M :=
   closure (forwardOrbit γ)
 
 theorem forwardOrbitClosure_def {M : Type*} [TopologicalSpace M] (γ : ℝ → M) :
@@ -706,7 +709,7 @@ variable {M : Type*} [mM : MetricSpace M] [ChartedSpace H M] [IsManifold I ∞ M
 
 /-- An integral curve `γ ∈ 𝓜_X` is bounded (in the sense of total boundedness) if its forward
 orbit `γ '' [0, ∞)` is totally bounded in `(M, dM)`. -/
-def IsBoundedCurve {X : ContMDiffSection I E ∞ (TangentSpace I : M → Type _)}
+@[expose] def IsBoundedCurve {X : ContMDiffSection I E ∞ (TangentSpace I : M → Type _)}
     (γ : IntegralCurveSpace X) : Prop := TotallyBounded (forwardOrbit γ)
 
 theorem isBoundedCurve_def {X : ContMDiffSection I E ∞ (TangentSpace I : M → Type _)}
@@ -714,7 +717,7 @@ theorem isBoundedCurve_def {X : ContMDiffSection I E ∞ (TangentSpace I : M →
 
 /-- An initial state `x₀ : M` is bounded if its forward trajectory `solutionMap X hX x₀` is
 totally bounded in `(M, dM)`. -/
-def IsBoundedPoint [CompleteSpace E] [BoundarylessManifold I M]
+@[expose] def IsBoundedPoint [CompleteSpace E] [BoundarylessManifold I M]
     (X : ContMDiffSection I E ∞ (TangentSpace I : M → Type _))
     (hX : TauCeti.IsCompleteVectorField X) (x₀ : M) : Prop :=
   IsBoundedCurve (solutionMap X hX x₀)
@@ -732,7 +735,7 @@ variable {M : Type*} [tM : TopologicalSpace M] [ChartedSpace H M] [IsManifold I 
 
 /-- Total boundedness of the forward orbit of `γ ∈ 𝓜_X` with respect to an explicit metric
 `dM` on `M`. -/
-def IsBoundedCurveWRT (dM : MetricSpace M)
+@[expose] def IsBoundedCurveWRT (dM : MetricSpace M)
     {X : ContMDiffSection I E ∞ (TangentSpace I : M → Type _)} (γ : IntegralCurveSpace X) : Prop :=
   @TotallyBounded M dM.toUniformSpace (forwardOrbit γ)
 
@@ -742,7 +745,7 @@ theorem isBoundedCurveWRT_def (dM : MetricSpace M)
 
 /-- Total boundedness of the forward trajectory through `x₀` with respect to an explicit metric
 `dM` on `M`. -/
-def IsBoundedPointWRT [CompleteSpace E] [BoundarylessManifold I M] [T2Space M]
+@[expose] def IsBoundedPointWRT [CompleteSpace E] [BoundarylessManifold I M] [T2Space M]
     (dM : MetricSpace M) (X : ContMDiffSection I E ∞ (TangentSpace I : M → Type _))
     (hX : TauCeti.IsCompleteVectorField X) (x₀ : M) : Prop :=
   IsBoundedCurveWRT dM (solutionMap X hX x₀)
@@ -754,7 +757,7 @@ theorem isBoundedPointWRT_def [CompleteSpace E] [BoundarylessManifold I M] [T2Sp
 
 /-- Topological forward precompactness of an integral curve `γ ∈ 𝓜_X`: the closure
 `ℒ_γ = closure (γ '' [0, ∞))` is compact in `M`. -/
-def HasPrecompactForwardOrbit {X : ContMDiffSection I E ∞ (TangentSpace I : M → Type _)}
+@[expose] def HasPrecompactForwardOrbit {X : ContMDiffSection I E ∞ (TangentSpace I : M → Type _)}
     (γ : IntegralCurveSpace X) : Prop := IsCompact (forwardOrbitClosure γ)
 
 theorem hasPrecompactForwardOrbit_def {X : ContMDiffSection I E ∞ (TangentSpace I : M → Type _)}
@@ -762,7 +765,8 @@ theorem hasPrecompactForwardOrbit_def {X : ContMDiffSection I E ∞ (TangentSpac
     HasPrecompactForwardOrbit γ ↔ IsCompact (forwardOrbitClosure γ) := Iff.rfl
 
 /-- Topological forward precompactness of the trajectory starting at `x₀ : M`. -/
-def HasPrecompactForwardOrbitPoint [CompleteSpace E] [BoundarylessManifold I M] [T2Space M]
+@[expose] def HasPrecompactForwardOrbitPoint [CompleteSpace E] [BoundarylessManifold I M]
+    [T2Space M]
     (X : ContMDiffSection I E ∞ (TangentSpace I : M → Type _))
     (hX : TauCeti.IsCompleteVectorField X) (x₀ : M) : Prop :=
   HasPrecompactForwardOrbit (solutionMap X hX x₀)

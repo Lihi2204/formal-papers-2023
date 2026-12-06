@@ -123,9 +123,21 @@ theorem minkowskiInner_def (x y : Spacetime) :
 /-- Bridge identifying `minkowskiInner` with `TauCeti.lorentzForm` under `spacetimeSplitCLE`. -/
 theorem minkowskiInner_eq_lorentzForm (x y : Spacetime) :
     minkowskiInner x y = TauCeti.lorentzForm (spacetimeSplitCLE x) (spacetimeSplitCLE y) := by
-  rw [TauCeti.lorentzForm_apply, spacetimeSplitCLE_apply, spacetimeSplitCLE_apply,
-    EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Fin.sum_univ_three]
-  simp [minkowskiInner_def]; ring
+  calc minkowskiInner x y
+      = -x 0 * y 0 + (x 1 * y 1 + x 2 * y 2 + x 3 * y 3) := minkowskiInner_def x y
+    _ = -(spacetimeSplitCLE x).1 * (spacetimeSplitCLE y).1 +
+          ((spatialPart x) 0 * (spatialPart y) 0 + (spatialPart x) 1 * (spatialPart y) 1 +
+            (spatialPart x) 2 * (spatialPart y) 2) := by
+        simp [spacetimeSplitCLE_apply, spatialPart_apply]
+    _ = -(spacetimeSplitCLE x).1 * (spacetimeSplitCLE y).1 +
+          @inner ℝ (EuclideanSpace ℝ (Fin 3)) _
+            (spacetimeSplitCLE x).2 (spacetimeSplitCLE y).2 := by
+        rw [spacetimeSplitCLE_apply, spacetimeSplitCLE_apply,
+          EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Fin.sum_univ_three]
+        simp [star_trivial]
+        ring
+    _ = TauCeti.lorentzForm (spacetimeSplitCLE x) (spacetimeSplitCLE y) := by
+        rw [TauCeti.lorentzForm_apply]; ring
 
 theorem minkowskiInner_add_left (x y z : Spacetime) :
     minkowskiInner (x + y) z = minkowskiInner x z + minkowskiInner y z := by

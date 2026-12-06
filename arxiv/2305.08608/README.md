@@ -1,14 +1,14 @@
-# Schur Rings over Infinite Dihedral Group (`arXiv:2305.08608`)
+# Schur Rings over Infinite Dihedral Group (`arXiv:2305.08608v1`)
 
 Lean 4 formalization of Gang Chen, Jiawei He, and Zhiman Wu, *"Schur rings over infinite dihedral
-group"* (`arXiv:2305.08608`, *Communications in Algebra*, DOI `10.1080/00927872.2024.2302085`).
+group"* (`arXiv:2305.08608v1`, *Communications in Algebra*, DOI `10.1080/00927872.2024.2302085`).
 
 ## Source & Attribution
 
 - **Title**: *Schur rings over infinite dihedral group*
 - **Author(s)**: Gang Chen, Jiawei He, Zhiman Wu
 - **Copyright**: Copyright © 2023 Gang Chen, Jiawei He, Zhiman Wu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2305.08608 (`arXiv:2305.08608`); DOI: https://doi.org/10.1080/00927872.2024.2302085; *Communications in Algebra*
+- **Source**: https://arxiv.org/abs/2305.08608 (`arXiv:2305.08608v1`); DOI: https://doi.org/10.1080/00927872.2024.2302085; *Communications in Algebra*
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -16,25 +16,35 @@ group"* (`arXiv:2305.08608`, *Communications in Algebra*, DOI `10.1080/00927872.
 ## Scope
 
 Every compiled definition, preliminary theorem, and main result in
-`main.tex` (`arXiv:2305.08608`) is formalized and machine-checked
+`main.tex` (`arXiv:2305.08608v1`) is formalized and machine-checked
 with zero `sorry`s strictly **under standard Lean axioms** (`propext`, `Classical.choice`,
 `Quot.sound`), with no external axiomatic assumptions and no open-conjecture hypotheses.
 
 ## Formalization Notes
 
-- **Proposition 1.1(iii) (`prop_1_1_iii_basicSetOf` vs. `prop_1_1_iii`)**: In `main.tex`, the
-  parameters $l := \max_{D \in \mathcal{D}} \{ i - j : z^i s, z^j s \in D \}$ and
+- **Proposition 1.1(iii) (`prop_1_1_iii_basicSetOf` vs. `prop_1_1_iii`, `main.tex:260-272`,
+  `470-504`)**: In `main.tex:264-272`, the parameters
+  $l := \max_{D \in \mathcal{D}} \{ i - j : z^i s, z^j s \in D \}$ and
   $t := \min_{D \in \mathcal{D}} \{ |i - j| : z^i s, z^j s \in D \}$ are stated globally over
   $D \in \mathcal{D}$ without explicitly writing $i \neq j$ in the definition of $t$ (without
-  $i \neq j$, taking $i = j$ would make $t = 0$), while the proof in Section 3 argues locally on
-  $C = A.\mathrm{basicSet}(z)$. To reflect both aspects faithfully:
-  - `Papers.arxiv_2305_08608.prop_1_1_iii_basicSetOf` clarifies the implicit $i \neq j$ condition
-    in $t_C$ and directly matches the paper's $C$-local proof.
-  - `Papers.arxiv_2305_08608.prop_1_1_iii` formalizes the global-$l$ statement (dropping the
-    redundant $t > 2$ hypothesis) by deriving a contradiction from the uninhabited
-    characteristic-zero hypotheses: in characteristic zero, `rotSubgroup` being an `A`-subgroup
-    forces `A.basicSet rotGen ⊆ rotSubgroup` and restricts `A` to `discrete` or
-    `flipOrbitSchurRing F k`.
+  $i \neq j$, every reflection $z^i s$ lies in some basic set $D \in \mathcal{D}$, so taking
+  $i = j$ always yields $t = 0$, as proved in
+  `Papers.arxiv_2305_08608.global_min_refl_diff_without_ne_eq_zero`), while the proof in
+  Section 3 (`main.tex:470-504`) argues locally on $C = A.\mathrm{basicSet}(z)$ with $i \neq j$
+  implicitly assumed. Over a field of characteristic $0$, the hypotheses are uninhabited under
+  **both** readings:
+  - `Papers.arxiv_2305_08608.prop_1_1_iii` matches the global `(l, t)` statement of
+    `main.tex:260-272` (including $t$ with $i \neq j$ and $t > 2$), discharged via
+    `Papers.arxiv_2305_08608.false_of_odd_global_max_refl_diff`, which shows unconditionally that
+    no Schur ring over $\mathcal{D}_\infty$ in characteristic $0$ can have an odd global maximum
+    $l$ (even without $t > 2$).
+  - `Papers.arxiv_2305_08608.prop_1_1_iii_basicSetOf` localizes $l_C$ and $t_C$ to
+    $C = A.\mathrm{basicSet}(z)$ with $i \neq j$ explicit in $t_C$ and directly translates the
+    Section 3 proof (`main.tex:470-504`) via `oddSquareSet C`. Its hypotheses are likewise
+    uninhabited in characteristic $0$, since `hl_C.1` forces a reflection
+    $z^{i_0} s \in A.\mathrm{basicSet}(z)$ whereas the conclusion `A.IsASubgroup rotSubgroup`
+    forces $A.\mathrm{basicSet}(z) \subseteq \langle z \rangle$ (proved explicitly in
+    `Papers.arxiv_2305_08608.false_of_prop_1_1_iii_basicSetOf_hyps`).
 
 ### Formalized Results
 
@@ -61,9 +71,11 @@ with zero `sorry`s strictly **under standard Lean axioms** (`propext`, `Classica
    - `Papers.arxiv_2305_08608.prop_1_1_i`
    - `Papers.arxiv_2305_08608.prop_1_1_ii`
    - `Papers.arxiv_2305_08608.prop_1_1_iii_basicSetOf` (using `l_C, t_C` on
-     `C = A.basicSet rotGen` via `oddSquareSet`, matching the paper's proof) and
-     `Papers.arxiv_2305_08608.prop_1_1_iii` (global maximum `l` over all basic sets
-     `D ∈ A.basicSets`).
+     `C = A.basicSet rotGen` via `oddSquareSet`, matching the Section 3 proof) and
+     `Papers.arxiv_2305_08608.false_of_prop_1_1_iii_basicSetOf_hyps`
+   - `Papers.arxiv_2305_08608.prop_1_1_iii` (global `l`, `t` with `i ≠ j` and `2 < t` over all
+     basic sets `D ∈ A.basicSets`), `Papers.arxiv_2305_08608.false_of_odd_global_max_refl_diff`,
+     and `Papers.arxiv_2305_08608.global_min_refl_diff_without_ne_eq_zero`
 4. **Classification when `⟨z⟩` is an `A`-Subgroup (Section 1, Theorem 1.2)**
    (`Papers/arxiv_2305_08608/ClassificationSubcaseThree.lean`,
    `Papers/arxiv_2305_08608/Classification.lean`):
@@ -83,7 +95,6 @@ with zero `sorry`s strictly **under standard Lean axioms** (`propext`, `Classica
 
 ## Module Map
 
-- [Papers/arxiv_2305_08608.lean](Papers/arxiv_2305_08608/) — Umbrella export module
 - [Papers/arxiv_2305_08608/InfiniteDihedral.lean](Papers/arxiv_2305_08608/InfiniteDihedral.lean) — Infinite dihedral group
   structure and automorphisms
 - [Papers/arxiv_2305_08608/ASubgroupCriteria.lean](Papers/arxiv_2305_08608/ASubgroupCriteria.lean) — Proposition 1.1

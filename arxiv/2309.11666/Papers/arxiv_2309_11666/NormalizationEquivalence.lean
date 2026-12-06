@@ -17,15 +17,16 @@ import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Convex.Deriv
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 /-!
 # Affine Normalization and Equivalence of Bregman Generators
 
 This module formalizes under standard Lean axioms the affine normalization of scalar Bregman
-generators, the four-way equivalence between affine equivalence, derivative affinity, second-
+generators, the five-way equivalence between affine equivalence, derivative affinity, second-
 derivative proportionality, concavity-index equality, and vector Bregman divergence proportionality
-for $K \ge 3$, together with the cost-scaling counterexample for Remark 4.3 of Morikuni, Sakakibara,
-and Takatsu (`arXiv:2309.11666`).
+for $K \ge 3$, together with the cost-scaling counterexample for Remark 4.3 of Morikuni,
+Sakakibara, and Takatsu (`arXiv:2309.11666`).
 
 ## Main declarations
 
@@ -33,22 +34,31 @@ and Takatsu (`arXiv:2309.11666`).
   normalized affine transformation $U_{l, \mu_0, \mu_1}$ with $U_{l, \mu_0, \mu_1}(0) =
   U_{l, \mu_0, \mu_1}(1) = 0$ and $U_{l, \mu_0, \mu_1}'(1) = 1$.
 * `Papers.arxiv_2309_11666.IsC2PosGen`,
-  `Papers.arxiv_2309_11666.tfae_affineGen_vecBregman`, and
-  `Papers.arxiv_2309_11666.eqOn_concavityIndex_iff_iteratedDeriv_two`: four-way equivalence
-  between `(C0)`, `(C1)`, `(C2)`, and `(D)` for $K \ge 3$, together with equivalence to
-  concavity-index equality `(C)` for $C^3$ generators.
+  `Papers.arxiv_2309_11666.tfae_affineGen_vecBregman`,
+  `Papers.arxiv_2309_11666.eqOn_concavityIndex_iff_iteratedDeriv_two`, and
+  `Papers.arxiv_2309_11666.tfae_affineGen_vecBregman_concavityIndex`: equivalence among `(C0)`,
+  `(C1)`, `(C2)`, `(D)` ($K \ge 3$), and `(C)` for $C^2$ strictly convex generators whose
+  concavity indices are finite outside a countable set (plus the $C^3$ corollary).
 * `Papers.arxiv_2309_11666.regPlan_smul_cost_inv_ne`: counterexample satisfying all standing
   assumptions showing $\Pi^U(C, x, y, \varepsilon) \neq \Pi^U(\lambda C, x, y,
   \lambda^{-1} \varepsilon)$.
 
 ## Source correspondence
 
-* Section 4, Subsection 4.1 (Normalization, `main.tex` lines 908–1014): normalization, four-way
-  equivalence `(C0)`–`(D)`, and concavity-index equivalence `(C)`.
+* Section 4, Subsection 4.1 (Normalization, `main.tex` lines 908–1014): normalization, equivalence
+  of `(C0)`–`(D)` and `(C)` (see also `ConcavityIndexCounterexample.lean` for the Subsection 4.1
+  `a.e.` finiteness counterexample).
 * Section 4, Remark 4.3 (`main.tex` lines 1091–1098): cost-scaling trade-off counterexample.
 
 ## Formalization notes
 
+* Subsection 4.1 (`arXiv:2309.11666`, `main.tex` lines 1011–1013) asserts that for
+  $U, W \in C([0, 1]) \cap C^1((0, 1]) \cap C^2((0, 1))$ with $U'', W'' > 0$ on $(0, 1)$, if
+  $q_U, q_W$ are finite almost everywhere on $(0, 1)$, then $q_U = q_W$ on $(0, 1)$ implies
+  $W'' = \lambda U''$ for some $\lambda > 0$. This `a.e.` finiteness hypothesis is insufficient
+  for $C^2$ generators (see `exists_isC2PosGen_eqOn_concavityIndex_ae_finite_not_iteratedDeriv_two`
+  in `ConcavityIndexCounterexample.lean`). When $q_U, q_W$ are finite outside a countable set on
+  $(0, 1)$, `(C)` implies `(C2)` for $C^2$ generators (`eqOn_concavityIndex_iff_iteratedDeriv_two`).
 * Section 4, Remark 4.3 (`arXiv:2309.11666`, `main.tex` lines 1091–1098) writes
   $\Pi^U(C, x, y, \varepsilon) = \Pi^U(\lambda C, x, y, \lambda^{-1} \varepsilon)$ for
   $\lambda > 0$. The actual covariance identity is
@@ -58,7 +68,7 @@ and Takatsu (`arXiv:2309.11666`).
   (`regPlan_smul_cost_inv_ne`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Function Set
 open scoped BigOperators ENNReal Pointwise Topology
@@ -108,7 +118,7 @@ theorem existsUnique_normalized_affineGen {U : ℝ → ℝ} (hU : IsBregmanGen U
 /-- A $C^2$ strictly convex generator on $[0, 1]$: continuous on $[0, 1]$, continuously
 differentiable on $(0, 1]$, twice continuously differentiable on $(0, 1)$, and strictly positive
 second derivative on $(0, 1)$. -/
-def IsC2PosGen (U : ℝ → ℝ) : Prop :=
+@[expose] def IsC2PosGen (U : ℝ → ℝ) : Prop :=
   ContinuousOn U (Icc 0 1) ∧ ContDiffOn ℝ 1 U (Ioc 0 1) ∧ ContDiffOn ℝ 2 U (Ioo 0 1) ∧
     ∀ r ∈ Ioo 0 1, 0 < iteratedDeriv 2 U r
 
@@ -119,7 +129,7 @@ theorem isC2PosGen_def (U : ℝ → ℝ) :
         ∀ r ∈ Ioo 0 1, 0 < iteratedDeriv 2 U r) := rfl
 
 /-- Logical characterization of `IsC2PosGen`. -/
-@[simp, grind =]
+@[grind =]
 theorem isC2PosGen_iff {U : ℝ → ℝ} :
     IsC2PosGen U ↔
       ContinuousOn U (Icc 0 1) ∧ ContDiffOn ℝ 1 U (Ioc 0 1) ∧ ContDiffOn ℝ 2 U (Ioo 0 1) ∧
@@ -725,42 +735,439 @@ theorem eqOn_concavityIndex_of_eqOn_iteratedDeriv_two {U W : ℝ → ℝ} {l : �
   rw [← EReal.coe_mul, show r * (l * iteratedDeriv 2 U r) * l⁻¹ = r * iteratedDeriv 2 U r by
     field_simp [hl.ne']]
 
-/-- For $C^3$ generators with strictly positive second derivative on $(0, 1)$, equality of
-concavity indices $q_U = q_W$ on $(0, 1)$ is equivalent to second-derivative proportionality
-`(C2)`. -/
+private lemma antitoneOn_Ioo_of_liminf_slope_countable {f : ℝ → ℝ}
+    (hf : ContinuousOn f (Ioo 0 1)) {E : Set ℝ} (hE : E.Countable)
+    (hslope : ∀ r ∈ Ioo 0 1 \ E, ∀ ε > 0, ∃ᶠ z in 𝓝[>] r, slope f r z < ε) :
+    AntitoneOn f (Ioo 0 1) := by
+  intro a ha b hb hab
+  rcases eq_or_lt_of_le hab with rfl | hlt
+  · exact le_rfl
+  obtain ⟨e, he⟩ : ∃ e : ℕ → ℝ, E ⊆ range e := by
+    rcases E.eq_empty_or_nonempty with rfl | hEn
+    · exact ⟨fun _ ↦ 0, by simp⟩
+    · obtain ⟨e, he⟩ := hE.exists_surjective hEn
+      exact ⟨fun n ↦ (e n).1, fun x hx ↦ let ⟨n, hn⟩ := he ⟨x, hx⟩; ⟨n, congrArg Subtype.val hn⟩⟩
+  suffices hε : ∀ ε : ℝ, 0 < ε → f b ≤ f a + ε * (b - a) + ε / 2 by
+    by_contra hgt; push Not at hgt
+    let ε : ℝ := (f b - f a) / (2 * (b - a + 1))
+    have hden_pos : 0 < 2 * (b - a + 1) := by linarith
+    have hε_pos : 0 < ε := div_pos (sub_pos.mpr hgt) hden_pos
+    have h1 := hε ε hε_pos
+    have h2 : ε * (b - a) + ε / 2 < f b - f a := by
+      have : ε * (b - a + 1) = (f b - f a) / 2 := by
+        dsimp [ε]; field_simp [hden_pos.ne']
+      linarith
+    linarith
+  intro ε hε
+  let w : ℕ → ℝ := fun n ↦ (ε / 2) * (1 / 2 : ℝ) ^ (n + 1)
+  have hw_pos : ∀ n, 0 < w n := fun n ↦ by positivity
+  have hw_sum : Summable w :=
+    ((summable_geometric_two.comp_injective Nat.succ_injective).mul_left (ε / 2)).congr
+      fun n ↦ by simp [w]
+  have hw_tsum : ∑' n : ℕ, w n = ε / 2 := by
+    have h1 : (∑' n : ℕ, (1 / 2 : ℝ) ^ (n + 1)) = 1 := by
+      calc ∑' n : ℕ, (1 / 2 : ℝ) ^ (n + 1)
+          = ∑' n : ℕ, (1 / 2 : ℝ) * (1 / 2 : ℝ) ^ n := tsum_congr fun n ↦ pow_succ' _ _
+        _ = (1 / 2 : ℝ) * ∑' n : ℕ, (1 / 2 : ℝ) ^ n := tsum_mul_left
+        _ = 1 := by rw [tsum_geometric_of_lt_one (by norm_num) (by norm_num)]; norm_num
+    calc ∑' n : ℕ, w n = (ε / 2) * ∑' n : ℕ, (1 / 2 : ℝ) ^ (n + 1) := tsum_mul_left
+      _ = ε / 2 := by rw [h1, mul_one]
+  let jump : ℝ → ℝ := fun x ↦ ∑' n : ℕ, if e n < x then w n else 0
+  have hjump_sum : ∀ x, Summable (fun n : ℕ ↦ if e n < x then w n else 0) := fun x ↦
+    hw_sum.of_nonneg_of_le (fun n ↦ by split_ifs <;> linarith [hw_pos n])
+      (fun n ↦ by split_ifs <;> linarith [hw_pos n])
+  have hjump_nn : ∀ x, 0 ≤ jump x := fun x ↦
+    tsum_nonneg fun n ↦ by split_ifs <;> linarith [hw_pos n]
+  have hjump_le : ∀ x, jump x ≤ ε / 2 := fun x ↦ by
+    rw [← hw_tsum]
+    exact (hjump_sum x).tsum_le_tsum (fun n ↦ by split_ifs <;> linarith [hw_pos n]) hw_sum
+  have hjump_mono : Monotone jump := fun x y hxy ↦
+    (hjump_sum x).tsum_le_tsum (fun n ↦ by
+      split_ifs with h1 h2
+      · exact le_rfl
+      · exact absurd (lt_of_lt_of_le h1 hxy) h2
+      · exact (hw_pos n).le
+      · exact le_rfl) (hjump_sum y)
+  have hjump_step : ∀ n {x z : ℝ}, e n = x → x < z → w n ≤ jump z - jump x := by
+    intro n x z hn hxz
+    rw [le_sub_iff_add_le, add_comm]
+    have hsum_single : Summable (fun m : ℕ ↦ if m = n then w n else 0) :=
+      summable_of_ne_finset_zero (s := {n}) fun m hm ↦ by simp [Finset.mem_singleton.not.mp hm]
+    have hle := ((hjump_sum x).add hsum_single).tsum_le_tsum (fun m ↦ by
+      by_cases hm : m = n
+      · subst hm; simp [hn, hxz]
+      · simp only [hm, ↓reduceIte, add_zero]
+        split_ifs with h1 h2
+        · exact le_rfl
+        · exact absurd (h1.trans hxz) h2
+        · exact (hw_pos m).le
+        · exact le_rfl) (hjump_sum z)
+    rwa [Summable.tsum_add (hjump_sum x) hsum_single, tsum_ite_eq] at hle
+  let s : Set ℝ := {x ∈ Icc a b | f x ≤ f a + ε * (x - a) + jump x}
+  have ha_mem : a ∈ s := ⟨⟨le_rfl, hlt.le⟩, by linarith [hjump_nn a]⟩
+  have hs_sub : s ⊆ Icc a b := fun _ hx ↦ hx.1
+  have hs_bdd : BddAbove s := bddAbove_Icc.mono hs_sub
+  let c : ℝ := sSup s
+  have hc_Icc : c ∈ Icc a b :=
+    ⟨le_csSup hs_bdd ha_mem, csSup_le ⟨a, ha_mem⟩ fun _ hx ↦ hx.1.2⟩
+  have hc_Ioo : c ∈ Ioo 0 1 := ⟨lt_of_lt_of_le ha.1 hc_Icc.1, lt_of_le_of_lt hc_Icc.2 hb.2⟩
+  have hc_mem : c ∈ s := by
+    rcases eq_or_lt_of_le hc_Icc.1 with hac | hac
+    · rwa [← hac]
+    · refine ⟨hc_Icc, ?_⟩
+      have hlim_le : ∀ δ > 0, f c ≤ f a + ε * (c - a) + jump c + δ := fun δ hδ ↦ by
+        obtain ⟨η, hη_pos, hη⟩ := Metric.continuousWithinAt_iff.mp (hf c hc_Ioo) (δ / 2)
+          (by linarith)
+        let d : ℝ := min η (δ / (2 * ε))
+        have hd_pos : 0 < d := lt_min hη_pos (div_pos hδ (by linarith))
+        obtain ⟨x, hx_s, hcx⟩ := exists_lt_of_lt_csSup ⟨a, ha_mem⟩ (by linarith : c - d < c)
+        have hxc : x ≤ c := le_csSup hs_bdd hx_s
+        have hx_Ioo : x ∈ Ioo 0 1 :=
+          ⟨lt_of_lt_of_le ha.1 hx_s.1.1, lt_of_le_of_lt hx_s.1.2 hb.2⟩
+        have hfx : f c - f x < δ / 2 := by
+          have hdist : dist x c < η := by
+            rw [Real.dist_eq, abs_of_nonpos (sub_nonpos.mpr hxc), neg_sub]
+            exact lt_of_lt_of_le (by linarith) (min_le_left _ _)
+          have hfd := hη hx_Ioo hdist
+          rw [Real.dist_eq] at hfd
+          exact lt_of_le_of_lt (le_abs_self _) (by simpa [abs_sub_comm] using hfd)
+        have hxa : ε * (x - a) ≤ ε * (c - a) := mul_le_mul_of_nonneg_left (by linarith) hε.le
+        have hj := hjump_mono hxc
+        linarith [hx_s.2]
+      by_contra hgt; push Not at hgt
+      linarith [hlim_le ((f c - (f a + ε * (c - a) + jump c)) / 2) (by linarith)]
+  have hc_eq : c = b := by
+    by_contra hcb
+    have hcb_lt : c < b := lt_of_le_of_ne hc_Icc.2 hcb
+    by_cases hcE : c ∈ E
+    · obtain ⟨n, hn⟩ := he hcE
+      obtain ⟨η, hη_pos, hη⟩ := Metric.continuousWithinAt_iff.mp (hf c hc_Ioo) (w n / 2)
+        (by linarith [hw_pos n])
+      let z : ℝ := min b (c + η / 2)
+      have hcz : c < z := lt_min hcb_lt (by linarith)
+      have hz_Ioo : z ∈ Ioo 0 1 := ⟨hc_Ioo.1.trans hcz, lt_of_le_of_lt (min_le_left _ _) hb.2⟩
+      have hdist : dist z c < η := by
+        rw [Real.dist_eq, abs_of_pos (sub_pos.mpr hcz)]
+        calc z - c ≤ (c + η / 2) - c := sub_le_sub_right (min_le_right _ _) c
+          _ = η / 2 := by ring
+          _ < η := half_lt_self hη_pos
+      have hfz := hη hz_Ioo hdist
+      rw [Real.dist_eq] at hfz
+      have hfz' : f z - f c < w n / 2 := lt_of_le_of_lt (le_abs_self _) hfz
+      have hstep := hjump_step n hn hcz
+      have hz_mem : z ∈ s := ⟨⟨hc_Icc.1.trans hcz.le, min_le_left _ _⟩, by
+        have : ε * (c - a) ≤ ε * (z - a) := mul_le_mul_of_nonneg_left (by linarith) hε.le
+        linarith [hc_mem.2, hw_pos n]⟩
+      exact absurd (le_csSup hs_bdd hz_mem) (not_le_of_gt hcz)
+    · have hfr := hslope c ⟨hc_Ioo, hcE⟩ (ε / 2) (by linarith)
+      obtain ⟨z, hzf, hz_mem⟩ := (hfr.and_eventually (Ioc_mem_nhdsGT hcb_lt)).exists
+      have hcz : c < z := hz_mem.1
+      rw [slope_def_field, div_lt_iff₀ (sub_pos.mpr hcz)] at hzf
+      have hε_half : (ε / 2) * (z - c) ≤ ε * (z - c) :=
+        mul_le_mul_of_nonneg_right (by linarith) (sub_pos.mpr hcz).le
+      have hj := hjump_mono hcz.le
+      have hz_s : z ∈ s := ⟨⟨hc_Icc.1.trans hcz.le, hz_mem.2⟩, by linarith [hc_mem.2]⟩
+      exact absurd (le_csSup hs_bdd hz_s) (not_le_of_gt hcz)
+  have hb_mem : b ∈ s := hc_eq ▸ hc_mem
+  linarith [hb_mem.2, hjump_le b]
+
+private lemma slope_neg_log_iteratedDeriv_two_bounds {U : ℝ → ℝ}
+    (hU : ContDiffOn ℝ 2 U (Ioo 0 1)) (hUpos : ∀ r ∈ Ioo 0 1, 0 < iteratedDeriv 2 U r)
+    {r : ℝ} (hr : r ∈ Ioo 0 1) {q : ℝ} (hq : concavityIndex U r = (q : EReal)) :
+    ∀ δ > 0,
+      (∀ᶠ z in 𝓝[>] r, slope (fun x ↦ -Real.log (iteratedDeriv 2 U x)) r z < q / r + δ) ∧
+      (∃ᶠ z in 𝓝[>] r, q / r - δ < slope (fun x ↦ -Real.log (iteratedDeriv 2 U x)) r z) := by
+  have hUcont : ContinuousOn (iteratedDeriv 2 U) (Ioo 0 1) :=
+    (hU.continuousOn_iteratedDerivWithin (by simp) isOpen_Ioo.uniqueDiffOn).congr fun x hx ↦
+      (iteratedDerivWithin_of_isOpen isOpen_Ioo hx).symm
+  let c : ℝ := iteratedDeriv 2 U r
+  have hc_pos : 0 < c := hUpos r hr
+  let y₀ : ℝ := 1 / c
+  have hy₀_pos : 0 < y₀ := one_div_pos.mpr hc_pos
+  have hy₀_inv : y₀⁻¹ = c := by simp [y₀]
+  let Φ : ℝ → ℝ := fun y ↦ if y = y₀ then y₀⁻¹ else (Real.log y - Real.log y₀) / (y - y₀)
+  have hΦ_cont : ContinuousAt Φ y₀ := by
+    rw [ContinuousAt, Metric.tendsto_nhds]
+    intro ε hε
+    have hlog := Metric.tendsto_nhds.mp
+      ((Real.hasDerivAt_log hy₀_pos.ne').tendsto_slope) ε hε
+    rw [eventually_nhdsWithin_iff] at hlog
+    obtain ⟨η, hη_pos, hη⟩ := Metric.eventually_nhds_iff.mp hlog
+    refine Metric.eventually_nhds_iff.mpr ⟨η, hη_pos, fun y hy ↦ ?_⟩
+    by_cases hy0 : y = y₀
+    · simp [Φ, hy0, hε]
+    · simpa [Φ, hy0, slope_def_field] using hη hy hy0
+  have hΦ_eq : ∀ y > 0, Real.log y - Real.log y₀ = Φ y * (y - y₀) := fun y _ ↦ by
+    by_cases hy0 : y = y₀
+    · simp [Φ, hy0]
+    · simp [Φ, hy0, div_mul_cancel₀ _ (sub_ne_zero.mpr hy0)]
+  have hshift : Tendsto (fun h ↦ r + h) (𝓝[>] 0) (𝓝[Ioo 0 1] r) :=
+    tendsto_nhdsWithin_iff.mpr ⟨by
+      simpa using ((tendsto_const_nhds (x := r)).add
+        (continuous_id.continuousAt (x := (0 : ℝ))).tendsto).mono_left nhdsWithin_le_nhds,
+      Eventually.mono (Ioo_mem_nhdsGT (sub_pos.mpr hr.2))
+        fun _ hh ↦ ⟨by linarith [hr.1, hh.1], by linarith [hh.2]⟩⟩
+  have hy_lim : Tendsto (fun h ↦ 1 / iteratedDeriv 2 U (r + h)) (𝓝[>] 0) (𝓝 y₀) :=
+    ((continuousOn_const.div hUcont fun x hx ↦ (hUpos x hx).ne') r hr).tendsto.comp hshift
+  have hΦ_lim : Tendsto (fun h ↦ Φ (1 / iteratedDeriv 2 U (r + h))) (𝓝[>] 0) (𝓝 c) := by
+    have hΦ_y₀ : Φ y₀ = c := by simp [Φ, hy₀_inv]
+    rw [← hΦ_y₀]
+    exact hΦ_cont.tendsto.comp hy_lim
+  let f_inv : ℝ → ℝ := fun h ↦ (1 / iteratedDeriv 2 U (r + h) - 1 / c) / h
+  let A : ℝ := q / (r * c)
+  have hL_inv : limsup (fun h ↦ (f_inv h : EReal)) (𝓝[>] 0) = (A : EReal) := by
+    have hrc_pos : 0 < r * c := mul_pos hr.1 hc_pos
+    let L := limsup (fun h ↦ (f_inv h : EReal)) (𝓝[>] 0)
+    have hmul : ((r * c : ℝ) : EReal) * L = (q : EReal) := by
+      simpa [L, concavityIndex_def, c, f_inv, EReal.coe_mul, mul_assoc] using hq
+    have hinv_cancel :
+        ∀ x : EReal, (((r * c)⁻¹ : ℝ) : EReal) * (((r * c : ℝ) : EReal) * x) = x := by
+      intro x
+      induction x with
+      | bot => rw [EReal.coe_mul_bot_of_pos hrc_pos, EReal.coe_mul_bot_of_pos (inv_pos.mpr hrc_pos)]
+      | top => rw [EReal.coe_mul_top_of_pos hrc_pos, EReal.coe_mul_top_of_pos (inv_pos.mpr hrc_pos)]
+      | coe y => rw [← EReal.coe_mul, ← EReal.coe_mul, inv_mul_cancel_left₀ hrc_pos.ne']
+    have h1 := congrArg ((((r * c)⁻¹ : ℝ) : EReal) * ·) hmul
+    rw [hinv_cancel, ← EReal.coe_mul] at h1
+    simpa [A, div_eq_inv_mul] using h1
+  have hcA : c * A = q / r := by dsimp [A]; field_simp [hr.1.ne', hc_pos.ne']
+  have hslope_eq : ∀ᶠ h in 𝓝[>] 0,
+      slope (fun x ↦ -Real.log (iteratedDeriv 2 U x)) r (r + h) =
+        Φ (1 / iteratedDeriv 2 U (r + h)) * f_inv h := by
+    filter_upwards [Ioo_mem_nhdsGT (sub_pos.mpr hr.2)] with h hh
+    have hrh : r + h ∈ Ioo 0 1 := ⟨by linarith [hr.1, hh.1], by linarith [hh.2]⟩
+    have hyh_pos : 0 < 1 / iteratedDeriv 2 U (r + h) := one_div_pos.mpr (hUpos (r + h) hrh)
+    have hlog_eq : -Real.log (iteratedDeriv 2 U (r + h)) - (-Real.log c) =
+        Real.log (1 / iteratedDeriv 2 U (r + h)) - Real.log y₀ := by
+      simp only [y₀, one_div, Real.log_inv]
+    rw [slope_def_field, add_sub_cancel_left, hlog_eq, hΦ_eq _ hyh_pos]
+    dsimp [f_inv, y₀]; ring
+  have hmap : Tendsto (fun z ↦ z - r) (𝓝[>] r) (𝓝[>] 0) :=
+    tendsto_nhdsWithin_iff.mpr ⟨by
+      simpa using ((continuous_id.continuousAt (x := r)).tendsto.sub_const r).mono_left
+        nhdsWithin_le_nhds,
+      Eventually.mono self_mem_nhdsWithin fun _ hz ↦ sub_pos.mpr hz⟩
+  have hmap_inv : Tendsto (fun h ↦ r + h) (𝓝[>] 0) (𝓝[>] r) :=
+    tendsto_nhdsWithin_iff.mpr ⟨by
+      simpa using ((tendsto_const_nhds (x := r)).add
+        (continuous_id.continuousAt (x := (0 : ℝ))).tendsto).mono_left nhdsWithin_le_nhds,
+      Eventually.mono self_mem_nhdsWithin fun h hh ↦ lt_add_of_pos_right r hh⟩
+  intro δ hδ
+  let η : ℝ := min (min (c / 2) 1) (δ / (2 * (|A| + c + 1)))
+  have hη_pos : 0 < η := lt_min (lt_min (by linarith) one_pos) (div_pos hδ (by positivity))
+  have hη_c : η < c := (min_le_left _ _).trans_lt ((min_le_left _ _).trans_lt (by linarith))
+  have hη_one : η ≤ 1 := (min_le_left _ _).trans (min_le_right _ _)
+  have hη_bound : η * (|A| + c + η) < δ := by
+    have h1 : η * (|A| + c + η) ≤ η * (|A| + c + 1) :=
+      mul_le_mul_of_nonneg_left (by linarith) hη_pos.le
+    have h2 : η ≤ δ / (2 * (|A| + c + 1)) := min_le_right _ _
+    have hden : 0 < |A| + c + 1 := by positivity
+    have h3 : η * (|A| + c + 1) ≤ δ / 2 := by
+      calc η * (|A| + c + 1) ≤ (δ / (2 * (|A| + c + 1))) * (|A| + c + 1) :=
+            mul_le_mul_of_nonneg_right h2 hden.le
+        _ = δ / 2 := by field_simp [hden.ne']
+    linarith
+  have hΦ_ev : ∀ᶠ h in 𝓝[>] 0, |Φ (1 / iteratedDeriv 2 U (r + h)) - c| < η :=
+    Metric.tendsto_nhds.mp hΦ_lim η hη_pos
+  have hf_lt : ∀ᶠ h in 𝓝[>] 0, f_inv h < A + η := by
+    have hlt := eventually_lt_of_limsup_lt
+      (hL_inv.trans_lt (EReal.coe_lt_coe_iff.mpr (by linarith : A < A + η)))
+    exact hlt.mono fun _ hh ↦ EReal.coe_lt_coe_iff.mp hh
+  have hf_gt : ∃ᶠ h in 𝓝[>] 0, A - η < f_inv h := by
+    by_contra hnot
+    rw [Filter.not_frequently] at hnot
+    have hle : limsup (fun h ↦ (f_inv h : EReal)) (𝓝[>] 0) ≤ ((A - η : ℝ) : EReal) :=
+      limsup_le_of_le ⟨⊥, fun _ _ ↦ bot_le⟩
+        (hnot.mono fun _ hh ↦ EReal.coe_le_coe_iff.mpr (not_lt.mp hh))
+    rw [hL_inv, EReal.coe_le_coe_iff] at hle
+    linarith
+  have h_prod_lt : ∀ {c' A' : ℝ}, |c' - c| < η → A' < A + η → c' * A' < q / r + δ := by
+    intro c' A' hc' hA'
+    have hc'_pos : 0 < c' := by linarith [(abs_lt.mp hc').1]
+    have h1 : c' * A' < c' * (A + η) := mul_lt_mul_of_pos_left hA' hc'_pos
+    have h2 : (c' - c) * A ≤ η * |A| :=
+      (le_abs_self _).trans (by
+        rw [abs_mul]; exact mul_le_mul_of_nonneg_right hc'.le (abs_nonneg _))
+    have h3 : (c' - c) * η ≤ η * η :=
+      mul_le_mul_of_nonneg_right (abs_lt.mp hc').2.le hη_pos.le
+    calc c' * A' < c' * (A + η) := h1
+      _ = c * A + (c' - c) * A + c * η + (c' - c) * η := by ring
+      _ ≤ c * A + η * |A| + c * η + η * η := by linarith
+      _ = q / r + η * (|A| + c + η) := by rw [hcA]; ring
+      _ < q / r + δ := by linarith
+  have h_prod_gt : ∀ {c' A' : ℝ}, |c' - c| < η → A - η < A' → q / r - δ < c' * A' := by
+    intro c' A' hc' hA'
+    have hc'_pos : 0 < c' := by linarith [(abs_lt.mp hc').1]
+    have h1 : c' * (A - η) < c' * A' := mul_lt_mul_of_pos_left hA' hc'_pos
+    have h2 : -((c' - c) * A) ≤ η * |A| :=
+      (le_abs_self _).trans (by
+        rw [abs_neg, abs_mul]; exact mul_le_mul_of_nonneg_right hc'.le (abs_nonneg _))
+    have h3 : (c' - c) * η ≤ η * η :=
+      mul_le_mul_of_nonneg_right (abs_lt.mp hc').2.le hη_pos.le
+    calc q / r - δ < c * A - η * (|A| + c + η) := by rw [hcA]; linarith
+      _ = c * A - c * η - η * |A| - η * η := by ring
+      _ ≤ c * A - c * η + (c' - c) * A - (c' - c) * η := by linarith
+      _ = c' * (A - η) := by ring
+      _ < c' * A' := h1
+  constructor
+  · have hev0 : ∀ᶠ h in 𝓝[>] 0,
+        slope (fun x ↦ -Real.log (iteratedDeriv 2 U x)) r (r + h) < q / r + δ :=
+      (hslope_eq.and (hΦ_ev.and hf_lt)).mono fun h ⟨heq, hΦ, hf⟩ ↦ by
+        rw [heq]; exact h_prod_lt hΦ hf
+    exact (hmap.eventually hev0).mono fun z hz ↦ by simpa [add_sub_cancel] using hz
+  · have hfr0 : ∃ᶠ h in 𝓝[>] 0,
+        q / r - δ < slope (fun x ↦ -Real.log (iteratedDeriv 2 U x)) r (r + h) :=
+      (hf_gt.and_eventually (hslope_eq.and hΦ_ev)).mono fun h ⟨hf, heq, hΦ⟩ ↦ by
+        rw [heq]; exact h_prod_gt hΦ hf
+    exact hmap_inv.frequently hfr0
+
+/-- For $C^2$ generators with strictly positive second derivative on $(0, 1)$, equality of
+concavity indices `(C)` together with finiteness of $q_U, q_W$ outside a countable subset of
+$(0, 1)$ implies second-derivative proportionality `(C2)`. -/
+theorem eqOn_iteratedDeriv_two_of_eqOn_concavityIndex_countable {U W : ℝ → ℝ}
+    (hU : ContDiffOn ℝ 2 U (Ioo 0 1)) (hW : ContDiffOn ℝ 2 W (Ioo 0 1))
+    (hUpos : ∀ r ∈ Ioo 0 1, 0 < iteratedDeriv 2 U r)
+    (hWpos : ∀ r ∈ Ioo 0 1, 0 < iteratedDeriv 2 W r)
+    (hUfin : ({r ∈ Ioo 0 1 | concavityIndex U r = ⊥ ∨ concavityIndex U r = ⊤}).Countable)
+    (hWfin : ({r ∈ Ioo 0 1 | concavityIndex W r = ⊥ ∨ concavityIndex W r = ⊤}).Countable)
+    (hq : EqOn (concavityIndex U) (concavityIndex W) (Ioo 0 1)) :
+    ∃ l > 0, EqOn (iteratedDeriv 2 W) (fun r ↦ l * iteratedDeriv 2 U r) (Ioo 0 1) := by
+  have hUcont : ContinuousOn (iteratedDeriv 2 U) (Ioo 0 1) :=
+    (hU.continuousOn_iteratedDerivWithin (by simp) isOpen_Ioo.uniqueDiffOn).congr fun x hx ↦
+      (iteratedDerivWithin_of_isOpen isOpen_Ioo hx).symm
+  have hWcont : ContinuousOn (iteratedDeriv 2 W) (Ioo 0 1) :=
+    (hW.continuousOn_iteratedDerivWithin (by simp) isOpen_Ioo.uniqueDiffOn).congr fun x hx ↦
+      (iteratedDerivWithin_of_isOpen isOpen_Ioo hx).symm
+  let u : ℝ → ℝ := fun r ↦ -Real.log (iteratedDeriv 2 U r)
+  let w : ℝ → ℝ := fun r ↦ -Real.log (iteratedDeriv 2 W r)
+  have hu_cont : ContinuousOn u (Ioo 0 1) :=
+    (ContinuousOn.log hUcont fun r hr ↦ (hUpos r hr).ne').neg
+  have hw_cont : ContinuousOn w (Ioo 0 1) :=
+    (ContinuousOn.log hWcont fun r hr ↦ (hWpos r hr).ne').neg
+  let E : Set ℝ :=
+    {r ∈ Ioo 0 1 | concavityIndex U r = ⊥ ∨ concavityIndex U r = ⊤} ∪
+    {r ∈ Ioo 0 1 | concavityIndex W r = ⊥ ∨ concavityIndex W r = ⊤}
+  have hE : E.Countable := hUfin.union hWfin
+  have h_anti : ∀ {A B : ℝ → ℝ},
+      ContDiffOn ℝ 2 A (Ioo 0 1) → ContDiffOn ℝ 2 B (Ioo 0 1) →
+      (∀ r ∈ Ioo 0 1, 0 < iteratedDeriv 2 A r) →
+      (∀ r ∈ Ioo 0 1, 0 < iteratedDeriv 2 B r) →
+      ContinuousOn (fun r ↦ -Real.log (iteratedDeriv 2 A r)) (Ioo 0 1) →
+      ContinuousOn (fun r ↦ -Real.log (iteratedDeriv 2 B r)) (Ioo 0 1) →
+      ({r ∈ Ioo 0 1 | concavityIndex A r = ⊥ ∨ concavityIndex A r = ⊤}).Countable →
+      ({r ∈ Ioo 0 1 | concavityIndex B r = ⊥ ∨ concavityIndex B r = ⊤}).Countable →
+      EqOn (concavityIndex A) (concavityIndex B) (Ioo 0 1) →
+      AntitoneOn (fun r ↦ -Real.log (iteratedDeriv 2 B r) - (-Real.log (iteratedDeriv 2 A r)))
+        (Ioo 0 1) := by
+    intro A B hA hB hApos hBpos hAu_cont hBu_cont hAfin hBfin hAB
+    refine antitoneOn_Ioo_of_liminf_slope_countable (hBu_cont.sub hAu_cont)
+      (hAfin.union hBfin) ?_
+    intro r ⟨hr, hrE⟩ ε hε
+    have hrA_ne : concavityIndex A r ≠ ⊥ ∧ concavityIndex A r ≠ ⊤ :=
+      ⟨fun hbot ↦ hrE (Or.inl ⟨hr, Or.inl hbot⟩),
+       fun htop ↦ hrE (Or.inl ⟨hr, Or.inr htop⟩)⟩
+    obtain ⟨q, hqA⟩ : ∃ q : ℝ, concavityIndex A r = (q : EReal) := by
+      generalize hq_val : concavityIndex A r = v at hrA_ne
+      induction v with
+      | bot => exact absurd rfl hrA_ne.1
+      | top => exact absurd rfl hrA_ne.2
+      | coe x => exact ⟨x, rfl⟩
+    have hqB : concavityIndex B r = (q : EReal) := (hAB hr).symm.trans hqA
+    have hA_b := (slope_neg_log_iteratedDeriv_two_bounds hA hApos hr hqA (ε / 2) (by linarith)).2
+    have hB_b := (slope_neg_log_iteratedDeriv_two_bounds hB hBpos hr hqB (ε / 2) (by linarith)).1
+    refine (hA_b.and_eventually (hB_b.and self_mem_nhdsWithin)).mono fun z ⟨hAz, hBz, hrz⟩ ↦ ?_
+    have h_eq : slope (fun x ↦ -Real.log (iteratedDeriv 2 B x) -
+          (-Real.log (iteratedDeriv 2 A x))) r z =
+        slope (fun x ↦ -Real.log (iteratedDeriv 2 B x)) r z -
+          slope (fun x ↦ -Real.log (iteratedDeriv 2 A x)) r z := by
+      simp only [slope_def_field]; ring
+    rw [h_eq]; linarith
+  have hwu_anti : AntitoneOn (fun r ↦ w r - u r) (Ioo 0 1) :=
+    h_anti hU hW hUpos hWpos hu_cont hw_cont hUfin hWfin hq
+  have huw_anti : AntitoneOn (fun r ↦ u r - w r) (Ioo 0 1) :=
+    h_anti hW hU hWpos hUpos hw_cont hu_cont hWfin hUfin hq.symm
+  have hhalf : (1 / 2 : ℝ) ∈ Ioo 0 1 := ⟨by norm_num, by norm_num⟩
+  let l : ℝ := iteratedDeriv 2 W (1 / 2) / iteratedDeriv 2 U (1 / 2)
+  have hl_pos : 0 < l := div_pos (hWpos _ hhalf) (hUpos _ hhalf)
+  refine ⟨l, hl_pos, fun r hr ↦ ?_⟩
+  have hwu_const : w r - u r = w (1 / 2) - u (1 / 2) := by
+    rcases le_total r (1 / 2) with hle | hge
+    · have h1 := hwu_anti hr hhalf hle
+      have h2 := huw_anti hr hhalf hle
+      dsimp only at h1 h2; linarith
+    · have h1 := hwu_anti hhalf hr hge
+      have h2 := huw_anti hhalf hr hge
+      dsimp only at h1 h2; linarith
+  have hlog_eq : Real.log (iteratedDeriv 2 W r / iteratedDeriv 2 U r) =
+      Real.log (iteratedDeriv 2 W (1 / 2) / iteratedDeriv 2 U (1 / 2)) := by
+    rw [Real.log_div (hWpos r hr).ne' (hUpos r hr).ne',
+      Real.log_div (hWpos _ hhalf).ne' (hUpos _ hhalf).ne']
+    dsimp [u, w] at hwu_const; linarith
+  have hr_eq := Real.log_injOn_pos (div_pos (hWpos r hr) (hUpos r hr)) hl_pos hlog_eq
+  exact (div_eq_iff (hUpos r hr).ne').mp hr_eq
+
+/-- For $C^2$ generators with strictly positive second derivative on $(0, 1)$ whose concavity
+indices $q_U, q_W$ are finite outside a countable subset of $(0, 1)$, equality of concavity
+indices $q_U = q_W$ on $(0, 1)$ is equivalent to second-derivative proportionality `(C2)`. -/
 theorem eqOn_concavityIndex_iff_iteratedDeriv_two {U W : ℝ → ℝ}
+    (hU : ContDiffOn ℝ 2 U (Ioo 0 1)) (hW : ContDiffOn ℝ 2 W (Ioo 0 1))
+    (hUpos : ∀ r ∈ Ioo 0 1, 0 < iteratedDeriv 2 U r)
+    (hWpos : ∀ r ∈ Ioo 0 1, 0 < iteratedDeriv 2 W r)
+    (hUfin : ({r ∈ Ioo 0 1 | concavityIndex U r = ⊥ ∨ concavityIndex U r = ⊤}).Countable)
+    (hWfin : ({r ∈ Ioo 0 1 | concavityIndex W r = ⊥ ∨ concavityIndex W r = ⊤}).Countable) :
+    EqOn (concavityIndex U) (concavityIndex W) (Ioo 0 1) ↔
+      ∃ l > 0, EqOn (iteratedDeriv 2 W) (fun r ↦ l * iteratedDeriv 2 U r) (Ioo 0 1) :=
+  ⟨eqOn_iteratedDeriv_two_of_eqOn_concavityIndex_countable hU hW hUpos hWpos hUfin hWfin,
+    fun ⟨_, hl, h⟩ ↦ eqOn_concavityIndex_of_eqOn_iteratedDeriv_two hl h⟩
+
+/-- Corollary for $C^3$ generators with strictly positive second derivative on $(0, 1)$: $q_U$
+and $q_W$ are finite everywhere on $(0, 1)$, so `(C)` is equivalent to `(C2)`. -/
+theorem eqOn_concavityIndex_iff_iteratedDeriv_two_of_contDiffOn_three {U W : ℝ → ℝ}
     (hU : ContDiffOn ℝ 3 U (Ioo 0 1)) (hW : ContDiffOn ℝ 3 W (Ioo 0 1))
     (hUpos : ∀ r ∈ Ioo 0 1, 0 < iteratedDeriv 2 U r)
     (hWpos : ∀ r ∈ Ioo 0 1, 0 < iteratedDeriv 2 W r) :
     EqOn (concavityIndex U) (concavityIndex W) (Ioo 0 1) ↔
       ∃ l > 0, EqOn (iteratedDeriv 2 W) (fun r ↦ l * iteratedDeriv 2 U r) (Ioo 0 1) := by
-  refine ⟨fun hq ↦ ?_, fun ⟨l, hl, h⟩ ↦ eqOn_concavityIndex_of_eqOn_iteratedDeriv_two hl h⟩
-  have hd_ratio : ∀ r ∈ Ioo (0 : ℝ) 1,
-      HasDerivAt (fun x ↦ iteratedDeriv 2 W x / iteratedDeriv 2 U x) 0 r := fun r hr ↦ by
-    have hq_r := hq hr
-    rw [concavityIndex_of_contDiffOn_three hU hr (hUpos r hr),
-      concavityIndex_of_contDiffOn_three hW hr (hWpos r hr), EReal.coe_eq_coe_iff] at hq_r
-    have hdiv := (hasDerivAt_iteratedDeriv_Ioo_ne hW (by omega : 2 < 3) hr).fun_div
-      (hasDerivAt_iteratedDeriv_Ioo_ne hU (by omega : 2 < 3) hr) (hUpos r hr).ne'
-    have hnum : iteratedDeriv 3 W r * iteratedDeriv 2 U r -
-        iteratedDeriv 2 W r * iteratedDeriv 3 U r = 0 := by
-      have hr_ne : r ≠ 0 := hr.1.ne'
-      have hU_ne : iteratedDeriv 2 U r ≠ 0 := (hUpos r hr).ne'
-      have hW_ne : iteratedDeriv 2 W r ≠ 0 := (hWpos r hr).ne'
-      field_simp at hq_r; linarith
-    rwa [hnum, zero_div] at hdiv
-  have hdiff : DifferentiableOn ℝ (fun x ↦ iteratedDeriv 2 W x / iteratedDeriv 2 U x) (Ioo 0 1) :=
-    fun r hr ↦ (hd_ratio r hr).differentiableAt.differentiableWithinAt
-  have hd0 : (Ioo (0 : ℝ) 1).EqOn (deriv fun x ↦ iteratedDeriv 2 W x / iteratedDeriv 2 U x) 0 :=
-    fun r hr ↦ (hd_ratio r hr).deriv
-  obtain ⟨l, hl⟩ := isOpen_Ioo.exists_is_const_of_deriv_eq_zero (convex_Ioo 0 1).isPreconnected
-    hdiff hd0
-  have hhalf : (1 / 2 : ℝ) ∈ Ioo 0 1 := ⟨by norm_num, by norm_num⟩
-  have hl_pos : 0 < l := by
-    rw [← hl _ hhalf]; exact div_pos (hWpos _ hhalf) (hUpos _ hhalf)
-  refine ⟨l, hl_pos, fun r hr ↦ ?_⟩
-  have hr_eq := hl r hr
-  rwa [div_eq_iff (hUpos r hr).ne'] at hr_eq
+  have hfin : ∀ {V : ℝ → ℝ}, ContDiffOn ℝ 3 V (Ioo 0 1) →
+      (∀ r ∈ Ioo 0 1, 0 < iteratedDeriv 2 V r) →
+      ({r ∈ Ioo 0 1 | concavityIndex V r = ⊥ ∨ concavityIndex V r = ⊤}).Countable := by
+    intro V hV hVpos
+    have hempty : {r ∈ Ioo 0 1 | concavityIndex V r = ⊥ ∨ concavityIndex V r = ⊤} = ∅ := by
+      ext r; simp only [mem_ofPred_eq, mem_empty_iff_false, iff_false, not_and]
+      intro hr hbot_top
+      rw [concavityIndex_of_contDiffOn_three hV hr (hVpos r hr)] at hbot_top
+      rcases hbot_top with h | h <;> simp at h
+    rw [hempty]; exact countable_empty
+  exact eqOn_concavityIndex_iff_iteratedDeriv_two (hU.of_le (by norm_num))
+    (hW.of_le (by norm_num)) hUpos hWpos (hfin hU hUpos) (hfin hW hWpos)
+
+/-- Five-way equivalence among `(C0)`, `(C1)`, `(C2)`, `(D)` ($K \ge 3$), and `(C)` for $C^2$
+strictly convex generators whose concavity indices are finite outside a countable set. -/
+theorem tfae_affineGen_vecBregman_concavityIndex {U W : ℝ → ℝ} (hU : IsC2PosGen U)
+    (hW : IsC2PosGen W) {K : ℕ} (hK : 3 ≤ K)
+    (hUfin : ({r ∈ Ioo 0 1 | concavityIndex U r = ⊥ ∨ concavityIndex U r = ⊤}).Countable)
+    (hWfin : ({r ∈ Ioo 0 1 | concavityIndex W r = ⊥ ∨ concavityIndex W r = ⊤}).Countable) :
+    List.TFAE
+      [ ∃ l > 0, ∃ μ₀ μ₁ : ℝ, EqOn W (affineGen U l μ₀ μ₁) (Ioo 0 1),
+        ∃ l > 0, ∃ μ₁ : ℝ, EqOn (deriv W) (fun r ↦ l * deriv U r + μ₁) (Ioo 0 1),
+        ∃ l > 0, EqOn (iteratedDeriv 2 W) (fun r ↦ l * iteratedDeriv 2 U r) (Ioo 0 1),
+        ∃ l > 0, ∀ z ∈ probSimplex K, ∀ w ∈ probSimplex K,
+          vecBregman W z w = ENNReal.ofReal l * vecBregman U z w,
+        EqOn (concavityIndex U) (concavityIndex W) (Ioo 0 1) ] := by
+  have h4 := tfae_affineGen_vecBregman hU hW hK
+  have hC2_C := eqOn_concavityIndex_iff_iteratedDeriv_two hU.2.2.1 hW.2.2.1 hU.2.2.2 hW.2.2.2
+    hUfin hWfin
+  refine List.tfae_of_forall (b :=
+      ∃ l > 0, EqOn (iteratedDeriv 2 W) (fun r ↦ l * iteratedDeriv 2 U r) (Ioo 0 1)) ?_
+  intro p hp
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
+  rcases hp with rfl | rfl | rfl | rfl | rfl
+  · exact h4.out 1 3
+  · exact h4.out 2 3
+  · exact Iff.rfl
+  · exact h4.out 4 3
+  · exact hC2_C
+
 
 /-! ### 3. Cost-Scaling Counterexample (Remark 4.3) -/
 

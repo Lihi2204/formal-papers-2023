@@ -12,7 +12,6 @@ All theorems are stated on canonical shared carriers for discrepancy, Hardy–Kr
 
 ### Paper Modules (`namespace Papers.arxiv_2305_04686`)
 
-- `Papers/arxiv_2305_04686.lean`: Root umbrella exporting all paper modules.
 - `Papers/arxiv_2305_04686/Defs.lean`: Row projections `rowVec`, prefix matrices `prefixMatrix`, uniform distribution `unitIntervalUniform`, i.i.d. uniform predicate `IsDoubleInfiniteUniform`, canonical infinite-product space `doubleInfiniteUniformMeasure`, dyadic chaining sequences (`bSeq`, `aExt`, `aStar`, `aAW`), aggregated constants (`constB`, `constAExt`, `constAStar`, `constAAW`), real Riemann zeta `realZeta` and `zetaInvTwo`, and `log2`.
 - `Papers/arxiv_2305_04686/Constants.lean`: Rational Taylor certificates for `constB_lt_178`, `constAStar_two_le_942`, `constAAW_one_le_1165`, `constAExt_one_le_2548`, strict antitonicity on $1 \le s \le 101$, uniform upper bounds (`constAStar_le_942`, `constAExt_le_2548`, `constAAW_le_1165`), and Section 3 constant comparisons (`constAStar_one_eq_constAAW_one`, `constAStar_lt_constAAW`, `constAStar_lt_constAExt`).
 - `Papers/arxiv_2305_04686/ConstantEnvelopes.lean`: Non-monotonicity counterexamples at $s = 101 \to 102$ (`constAStar_101_lt_102`, `constAExt_101_lt_102`), globally antitone envelopes `constAStarEnvelope` and `constAExtEnvelope`, and the explicit zeta bound `realZeta_173_lt_two` / `zetaInvTwo_lt_173`.
@@ -46,7 +45,7 @@ All theorems are stated on canonical shared carriers for discrepancy, Hardy–Kr
 | Section 2, Remark 3 (General set families) | `prob_discrepancy_family_bound` |
 | Section 2, Remark 2 & Section 3 constant comparisons ($\alpha = \beta = 1.73$) | `constAStar_one_eq_constAAW_one`, `constAStar_lt_constAAW`, `constAStar_lt_constAExt`, `section3_symmetric_param_valid`, `exists_doubleInfinite_extreme_discrepancy_173` |
 
-See `## Formalization Notes` for two minor discrepancies in the source preprint that were resolved with compiling counterexamples and adjusted formulations.
+See `## Formalization Notes` for two minor discrepancies in the source preprint (with compiling counterexamples and adjusted formulations) and one implicit-domain clarification.
 
 ## Formalization Notes
 
@@ -63,11 +62,15 @@ Source preprint: Jasmin Fiedler, Michael Gnewuch, Christian Weiß, *New Bounds f
 2. **Upper bound relating bracketing and covering numbers in Section 2 (`main.tex`, line 780)**
    - *Compiled statement*: Following Definition 2 (`main.tex`, lines 768–777), the text states that for any $\delta > 0$ and $\mathcal{A} \subseteq \mathcal{P}([0, 1]^s)$,
      $$N(\delta, \mathcal{A}) \le 2 N_{[]}(\delta, \mathcal{A}) \le N(\delta, \mathcal{A})(1 + N(\delta, \mathcal{A})).$$
-   - *Issue*: Definition 2 allows a $\delta$-cover $\Gamma \subseteq \mathcal{A}$ to bracket sets using endpoints $U, V \in \Gamma \cup \{\emptyset\}$, so $\emptyset$ need not be counted in $|\Gamma|$, whereas a $\delta$-bracketing cover $\Delta \subseteq \mathcal{A} \times \mathcal{A}$ must cover every $A \in \mathcal{A}$. For $\mathcal{A} = \{\emptyset, [0, 1)\} \subseteq \mathcal{C}^1$ and $\delta = 1/2$, $\Gamma = \{[0, 1)\}$ is a $(1/2)$-cover of size $N(1/2, \mathcal{A}) = 1$, while every $(1/2)$-bracketing cover requires at least $N_{[]}(1/2, \mathcal{A}) = 2$ brackets, yielding $2 N_{[]}(1/2, \mathcal{A}) = 4 > 2 = N(1/2, \mathcal{A})(1 + N(1/2, \mathcal{A}))$.
+   - *Issue*: Definition 2 allows a $\delta$-cover $\Gamma \subseteq \mathcal{A}$ to bracket sets using endpoints $U, V \in \Gamma \cup \{\emptyset\}$, so $\emptyset$ need not be counted in $|\Gamma|$ (and need not even lie in $\mathcal{A}$), whereas a $\delta$-bracketing cover $\Delta \subseteq \mathcal{A} \times \mathcal{A}$ must use endpoints in $\mathcal{A}$ and cover every $A \in \mathcal{A}$. For $\mathcal{A} = \{\emptyset, [0, 1)\} \subseteq \mathcal{C}^1$ and $\delta = 1/2$, $\Gamma = \{[0, 1)\}$ is a $(1/2)$-cover of size $N(1/2, \mathcal{A}) = 1$, while every $(1/2)$-bracketing cover requires at least $N_{[]}(1/2, \mathcal{A}) = 2$ brackets, yielding $2 N_{[]}(1/2, \mathcal{A}) = 4 > 2 = N(1/2, \mathcal{A})(1 + N(1/2, \mathcal{A}))$. (When $\emptyset \notin \mathcal{A}$, $N_{[]}(\delta, \mathcal{A})$ can even be $\infty$ while $N(\delta, \mathcal{A}) = 1$, e.g., if $\mathcal{A}$ contains an infinite antichain inside a set of measure $\le \delta$.)
    - *Formal counterexample*: `Papers.arxiv_2305_04686.covering_bracketing_counterexample` (from `NumberTheory.BracketingCover.exists_setCoveringNumber_two_mul_bracketing_gt`).
-   - *Adjusted formulation*: Whenever $\emptyset \in \mathcal{A}$, adjoining $\emptyset$ to a minimal $\delta$-cover yields at most $N(\delta, \mathcal{A}) + 1$ endpoints, giving
+   - *Adjusted formulation*: Whenever $\emptyset \in \mathcal{A}$ (which holds for $\mathcal{C}^s$ and $\mathcal{R}^s$), adjoining $\emptyset$ to a minimal $\delta$-cover yields at most $N(\delta, \mathcal{A}) + 1$ endpoints, giving
      $$2 N_{[]}(\delta, \mathcal{A}) \le (N(\delta, \mathcal{A}) + 1)(N(\delta, \mathcal{A}) + 2)$$
      (`two_mul_bracketing_le_covering_add_one_mul` / `NumberTheory.BracketingCover.two_mul_setBracketingNumber_le_setCoveringNumber_add_one_mul`). The main proofs in Section 2 use only the unaffected left inequality $N(\delta, \mathcal{A}) \le 2 N_{[]}(\delta, \mathcal{A})$ (`covering_le_two_mul_bracketing`).
+
+3. **Domain guard $s \ge 1, N \ge 2$ in Theorems 4 and 5 (`main.tex`, lines 702 and 717)**
+   - *Compiled statement*: Theorems 4 and 5 state the simultaneous bound for "all $s, N \in \mathbb{N}$" (where `main.tex`, line 140 defines $\mathbb{N} = \{1, 2, \dots\}$), whereas the expression $\ln(\log_2(N))$ is undefined in $\mathbb{R}$ at $N = 1$ ($\log_2(1) = 0$).
+   - *Formalization*: Matching Theorem 2 (`main.tex`, line 679, which explicitly states $S \in \mathbb{N}$ and $N \ge 2$) and the Section 2 dyadic proof (`main.tex`, lines 991–994, which handles dyadic blocks $M \ge 1$, i.e., $N \ge 2$), all simultaneous bounds in `MainTheorems.lean` quantify over `1 ≤ s` and `2 ≤ N`, guarding the Mathlib totalization `Real.log 0 = 0`.
 
 ## Source & Attribution
 

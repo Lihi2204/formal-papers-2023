@@ -53,7 +53,7 @@ and $\mathbb{R}^n \times K$ (`arXiv:2304.00417v1`).
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -135,6 +135,7 @@ theorem lcaCharFun_haarDist (X : Type*) [AddCommGroup X] [TopologicalSpace X]
 
 /-- The normalized **Haar distribution $m_K$ on a compact subgroup** $K \le X$ (`§1`, lines
 164–170), pushed forward to $X$ as a probability measure supported on $K$. -/
+@[expose]
 def subgroupHaar {X : Type*} [AddCommGroup X] [TopologicalSpace X] [IsTopologicalAddGroup X]
     [MeasurableSpace X] [BorelSpace X] (K : AddSubgroup X) [CompactSpace K] : Measure X :=
   (haarDist K).map K.subtype
@@ -235,6 +236,7 @@ theorem map_aut_subgroupHaar_eq_self {X : Type*} [AddCommGroup X] [TopologicalSp
 /-- A measure $\mu$ on $X$ **has a non-zero absolutely continuous component** with respect to a
 reference Haar measure $m_X$ (`§2`, line 276) if $\mu$ is not mutually singular with respect to
 $m_X$. -/
+@[expose]
 def HasNonzeroACPart {X : Type*} [MeasurableSpace X] (μ mX : Measure X) : Prop :=
   ¬ (μ ⟂ₘ mX)
 

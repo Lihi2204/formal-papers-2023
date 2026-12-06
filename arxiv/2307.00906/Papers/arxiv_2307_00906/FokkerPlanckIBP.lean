@@ -34,12 +34,17 @@ opinion dynamics with social network contacts"*, `arXiv:2307.00906v1` (*Eur. J. 
 
 ## Main results
 
-* `Papers.«arxiv-2307.00906».jointFokkerPlanckWeakMainRHS_eq_strong`: weak-to-strong integration by
+* `Papers.arxiv_2307_00906.jointFokkerPlanckWeakMainRHS_eq_strong`: weak-to-strong integration by
   parts over $[-1, 1] \times (0, \infty)$ for compactly supported $C^2$ test observables.
+* `Papers.arxiv_2307_00906.jointFokkerPlanckWeakMainRHS_eq_strong_of_zeroFlux`: general
+  weak-to-strong integration by parts over $[-1, 1] \times (0, \infty)$ for arbitrary
+  $C^2((-1, 1) \times (0, \infty))$ observables under zero-flux boundary conditions at
+  $v \to \pm 1$ and $c \to 0^+, +\infty$, witnessed on the non-compactly-supported observable
+  $\varphi(v, c) = v^2 + c^2$ in `jointFokkerPlanckWeakMainRHS_eq_strong_noncompact_witness`.
 
 ## Source correspondence
 
-* Section 3.2 (`\label{FPdes}`): `\label{eq:weakfp}`, `\label{fpeq}`.
+* Section 3.2 (`arxiv_v2.tex:418-564`): Eqs. (3.36)–(3.39) (`arxiv_v2.tex:512-562`).
 -/
 
 public section
@@ -544,5 +549,897 @@ theorem jointFokkerPlanckWeakMainRHS_eq_strong (α μ δ cBar σ ν : ℝ)
       integral_add (f := fun z ↦ φ z * (-deriv (fun w ↦ W1v (w, z.2)) z.1))
         (g := fun z ↦ φ z * deriv (fun y ↦ W1c (z.1, y)) z.2) hs1_int hs2_int]
   rw [hweak_split, hstrong_split, ht1, ht2, ht3, ht4]
+
+private lemma tendsto_intervalIntegral_atTop_Ioi' {f : ℝ → ℝ} {a : ℝ} (ha : 0 < a)
+    (hf : IntegrableOn f (Ioi 0)) :
+    Tendsto (fun b ↦ ∫ c in a..b, f c) atTop (𝓝 (∫ c in Ioi a, f c)) := by
+  have hfa : IntegrableOn f (Ioi a) := hf.mono_set (Ioi_subset_Ioi ha.le)
+  have h_eq : ∀ᶠ b in atTop, ∫ c in a..b, f c = ∫ c in Ioi a, (Ioc a b).indicator f c := by
+    filter_upwards [eventually_ge_atTop a] with b hab
+    rw [intervalIntegral.integral_of_le hab, setIntegral_indicator measurableSet_Ioc,
+      inter_eq_self_of_subset_right fun _ (h : _ ∈ Ioc a b) ↦ h.1]
+  refine (tendsto_integral_filter_of_dominated_convergence (fun c ↦ ‖f c‖) ?_ ?_ hfa.norm ?_).congr'
+    (h_eq.mono fun _ h ↦ h.symm)
+  · filter_upwards [eventually_ge_atTop a] with b _
+    exact hfa.aestronglyMeasurable.indicator measurableSet_Ioc
+  · filter_upwards [eventually_ge_atTop a] with b _
+    exact ae_of_all _ fun c ↦ norm_indicator_le_norm_self f c
+  · filter_upwards [ae_restrict_mem measurableSet_Ioi] with c hc
+    have hev : ∀ᶠ b in atTop, (Ioc a b).indicator f c = f c := by
+      filter_upwards [eventually_ge_atTop c] with b hcb
+      exact indicator_of_mem (mem_Ioc.mpr ⟨hc, hcb⟩) f
+    exact tendsto_const_nhds.congr' (hev.mono fun _ h ↦ h.symm)
+
+private lemma tendsto_setIntegral_Ioi_nhdsGT_zero' {f : ℝ → ℝ} (hf : IntegrableOn f (Ioi 0)) :
+    Tendsto (fun a ↦ ∫ c in Ioi a, f c) (𝓝[>] 0) (𝓝 (∫ c in Ioi 0, f c)) := by
+  have h_eq : ∀ᶠ a in 𝓝[>] (0 : ℝ),
+      ∫ c in Ioi a, f c = ∫ c in Ioi (0 : ℝ), (Ioi a).indicator f c := by
+    filter_upwards [self_mem_nhdsWithin] with a (ha : 0 < a)
+    rw [setIntegral_indicator measurableSet_Ioi,
+      inter_eq_self_of_subset_right (Ioi_subset_Ioi ha.le)]
+  refine (tendsto_integral_filter_of_dominated_convergence (fun c ↦ ‖f c‖) ?_ ?_ hf.norm ?_).congr'
+    (h_eq.mono fun _ h ↦ h.symm)
+  · filter_upwards [self_mem_nhdsWithin] with a _
+    exact hf.aestronglyMeasurable.indicator measurableSet_Ioi
+  · filter_upwards [self_mem_nhdsWithin] with a _
+    exact ae_of_all _ fun c ↦ norm_indicator_le_norm_self f c
+  · filter_upwards [ae_restrict_mem measurableSet_Ioi] with c (hc : 0 < c)
+    have hev : ∀ᶠ a in 𝓝[>] (0 : ℝ), (Ioi a).indicator f c = f c := by
+      filter_upwards [Ioo_mem_nhdsGT hc] with a ha
+      exact indicator_of_mem ha.2 f
+    exact tendsto_const_nhds.congr' (hev.mono fun _ h ↦ h.symm)
+
+private lemma tendsto_intervalIntegral_nhdsLT_one_Ioo {f : ℝ → ℝ}
+    (hf : IntegrableOn f (Ioo (-1 : ℝ) 1)) :
+    Tendsto (fun b ↦ ∫ v in (0 : ℝ)..b, f v) (𝓝[<] 1) (𝓝 (∫ v in Ioo (0 : ℝ) 1, f v)) := by
+  have hf01 : IntegrableOn f (Ioo (0 : ℝ) 1) :=
+    hf.mono_set (Ioo_subset_Ioo_left (by norm_num : (-1 : ℝ) ≤ 0))
+  have h_eq : ∀ᶠ b in 𝓝[<] (1 : ℝ),
+      ∫ v in (0 : ℝ)..b, f v = ∫ v in Ioo (0 : ℝ) 1, (Ioo (0 : ℝ) b).indicator f v := by
+    filter_upwards [Ioo_mem_nhdsLT (by norm_num : (0 : ℝ) < 1)] with b hb
+    rw [intervalIntegral.integral_of_le hb.1.le, setIntegral_congr_set Ioo_ae_eq_Ioc.symm,
+      setIntegral_indicator measurableSet_Ioo,
+      inter_eq_self_of_subset_right (Ioo_subset_Ioo_right hb.2.le)]
+  refine (tendsto_integral_filter_of_dominated_convergence (fun v ↦ ‖f v‖) ?_ ?_
+    hf01.norm ?_).congr' (h_eq.mono fun _ h ↦ h.symm)
+  · filter_upwards [self_mem_nhdsWithin] with b _
+    exact hf01.aestronglyMeasurable.indicator measurableSet_Ioo
+  · filter_upwards [self_mem_nhdsWithin] with b _
+    exact ae_of_all _ fun v ↦ norm_indicator_le_norm_self f v
+  · filter_upwards [ae_restrict_mem measurableSet_Ioo] with v (hv : v ∈ Ioo (0 : ℝ) 1)
+    have hev : ∀ᶠ b in 𝓝[<] (1 : ℝ), (Ioo (0 : ℝ) b).indicator f v = f v := by
+      filter_upwards [Ioo_mem_nhdsLT hv.2] with b hb
+      exact indicator_of_mem (mem_Ioo.mpr ⟨hv.1, hb.1⟩) f
+    exact tendsto_const_nhds.congr' (hev.mono fun _ h ↦ h.symm)
+
+private lemma tendsto_intervalIntegral_nhdsGT_negOne_Ioo {f : ℝ → ℝ}
+    (hf : IntegrableOn f (Ioo (-1 : ℝ) 1)) :
+    Tendsto (fun a ↦ ∫ v in a..(0 : ℝ), f v) (𝓝[>] (-1)) (𝓝 (∫ v in Ioo (-1 : ℝ) 0, f v)) := by
+  have hf10 : IntegrableOn f (Ioo (-1 : ℝ) 0) :=
+    hf.mono_set (Ioo_subset_Ioo_right (by norm_num : (0 : ℝ) ≤ 1))
+  have h_eq : ∀ᶠ a in 𝓝[>] (-1 : ℝ),
+      ∫ v in a..(0 : ℝ), f v = ∫ v in Ioo (-1 : ℝ) 0, (Ioo a (0 : ℝ)).indicator f v := by
+    filter_upwards [Ioo_mem_nhdsGT (by norm_num : (-1 : ℝ) < 0)] with a ha
+    rw [intervalIntegral.integral_of_le ha.2.le, setIntegral_congr_set Ioo_ae_eq_Ioc.symm,
+      setIntegral_indicator measurableSet_Ioo,
+      inter_eq_self_of_subset_right (Ioo_subset_Ioo_left ha.1.le)]
+  refine (tendsto_integral_filter_of_dominated_convergence (fun v ↦ ‖f v‖) ?_ ?_
+    hf10.norm ?_).congr' (h_eq.mono fun _ h ↦ h.symm)
+  · filter_upwards [self_mem_nhdsWithin] with a _
+    exact hf10.aestronglyMeasurable.indicator measurableSet_Ioo
+  · filter_upwards [self_mem_nhdsWithin] with a _
+    exact ae_of_all _ fun v ↦ norm_indicator_le_norm_self f v
+  · filter_upwards [ae_restrict_mem measurableSet_Ioo] with v (hv : v ∈ Ioo (-1 : ℝ) 0)
+    have hev : ∀ᶠ a in 𝓝[>] (-1 : ℝ), (Ioo a (0 : ℝ)).indicator f v = f v := by
+      filter_upwards [Ioo_mem_nhdsGT hv.1] with a ha
+      exact indicator_of_mem (mem_Ioo.mpr ⟨ha.2, hv.2⟩) f
+    exact tendsto_const_nhds.congr' (hev.mono fun _ h ↦ h.symm)
+
+private lemma weakToStrong_ibp_Ioi_of_zeroFlux (k₁ k₂ : ℝ) {w₁ w₂ φ : ℝ → ℝ}
+    (hw₁ : ContDiffOn ℝ 1 w₁ (Ioi 0)) (hw₂ : ContDiffOn ℝ 2 w₂ (Ioi 0))
+    (hφ : ContDiffOn ℝ 2 φ (Ioi 0))
+    (hIntW : IntegrableOn (fun c ↦ -k₁ * (deriv φ c * w₁ c) +
+      k₂ * (iteratedDeriv 2 φ c * w₂ c)) (Ioi 0))
+    (hIntS : IntegrableOn (fun c ↦ φ c * (k₁ * deriv w₁ c +
+      k₂ * iteratedDeriv 2 w₂ c)) (Ioi 0))
+    (hFlux0 : Tendsto (fun c ↦ φ c * (k₁ * w₁ c + k₂ * deriv w₂ c)) (𝓝[>] 0) (𝓝 0))
+    (hFluxTop : Tendsto (fun c ↦ φ c * (k₁ * w₁ c + k₂ * deriv w₂ c)) atTop (𝓝 0))
+    (hDiff0 : Tendsto (fun c ↦ deriv φ c * w₂ c) (𝓝[>] 0) (𝓝 0))
+    (hDiffTop : Tendsto (fun c ↦ deriv φ c * w₂ c) atTop (𝓝 0)) :
+    (∫ c in Ioi (0 : ℝ), (-k₁ * (deriv φ c * w₁ c) + k₂ * (iteratedDeriv 2 φ c * w₂ c))) =
+      ∫ c in Ioi (0 : ℝ), φ c * (k₁ * deriv w₁ c + k₂ * iteratedDeriv 2 w₂ c) := by
+  let B : ℝ → ℝ := fun c ↦ k₂ * (deriv φ c * w₂ c) - φ c * (k₁ * w₁ c + k₂ * deriv w₂ c)
+  have hB0 : Tendsto B (𝓝[>] 0) (𝓝 0) := by
+    simpa [B] using (tendsto_const_nhds.mul hDiff0).sub hFlux0
+  have hBTop : Tendsto B atTop (𝓝 0) := by
+    simpa [B] using (tendsto_const_nhds.mul hDiffTop).sub hFluxTop
+  have hφ1 : ContDiffOn ℝ 1 φ (Ioi 0) := hφ.of_le (by norm_num)
+  have hdφ : ContDiffOn ℝ 1 (deriv φ) (Ioi 0) := hφ.deriv_of_isOpen isOpen_Ioi (by norm_num)
+  have hdw₂ : ContDiffOn ℝ 1 (deriv w₂) (Ioi 0) := hw₂.deriv_of_isOpen isOpen_Ioi (by norm_num)
+  have h_ab : ∀ {a b : ℝ}, 0 < a → a ≤ b →
+      (∫ c in a..b, (-k₁ * (deriv φ c * w₁ c) + k₂ * (iteratedDeriv 2 φ c * w₂ c))) =
+        B b - B a + ∫ c in a..b, φ c * (k₁ * deriv w₁ c + k₂ * iteratedDeriv 2 w₂ c) := by
+    intro a b ha hab
+    have hsub : Set.uIcc a b ⊆ Ioi 0 := by
+      rw [Set.uIcc_of_le hab]; exact fun _ hx ↦ ha.trans_le hx.1
+    have hibp : ∀ {u g : ℝ → ℝ}, ContDiffOn ℝ 1 u (Ioi 0) → ContDiffOn ℝ 1 g (Ioi 0) →
+        ∫ c in a..b, deriv u c * g c = (u b * g b - u a * g a) - ∫ c in a..b, u c * deriv g c := by
+      intro u g hu hg
+      have hdu : ∀ c ∈ Set.uIcc a b, HasDerivAt u (deriv u c) c := fun c hc ↦
+        ((hu.contDiffAt (isOpen_Ioi.mem_nhds (hsub hc))).differentiableAt one_ne_zero).hasDerivAt
+      have hdg : ∀ c ∈ Set.uIcc a b, HasDerivAt g (deriv g c) c := fun c hc ↦
+        ((hg.contDiffAt (isOpen_Ioi.mem_nhds (hsub hc))).differentiableAt one_ne_zero).hasDerivAt
+      have hcomm1 : (fun x ↦ deriv u x * g x) = fun x ↦ g x * deriv u x := by ext x; ring
+      have hcomm2 : (fun x ↦ u x * deriv g x) = fun x ↦ deriv g x * u x := by ext x; ring
+      rw [hcomm1, hcomm2, intervalIntegral.integral_mul_deriv_eq_deriv_mul hdg hdu
+        (((hg.continuousOn_deriv_of_isOpen isOpen_Ioi le_rfl).mono hsub).intervalIntegrable)
+        (((hu.continuousOn_deriv_of_isOpen isOpen_Ioi le_rfl).mono hsub).intervalIntegrable)]
+      ring
+    have h1 := hibp hφ1 hw₁
+    have h2 := hibp hdφ (hw₂.of_le (by norm_num))
+    have h3 := hibp hφ1 hdw₂
+    have hi1 : IntervalIntegrable (fun c ↦ deriv φ c * w₁ c) volume a b :=
+      (((hφ1.continuousOn_deriv_of_isOpen isOpen_Ioi le_rfl).mul hw₁.continuousOn).mono
+        hsub).intervalIntegrable
+    have hi2 : IntervalIntegrable (fun c ↦ iteratedDeriv 2 φ c * w₂ c) volume a b := by
+      have heq : EqOn (fun c ↦ iteratedDeriv 2 φ c * w₂ c) (fun c ↦ deriv (deriv φ) c * w₂ c)
+          (Set.uIcc a b) := fun c _ ↦ by rw [iteratedDeriv_succ, iteratedDeriv_one]
+      exact ((((hdφ.continuousOn_deriv_of_isOpen isOpen_Ioi le_rfl).mul hw₂.continuousOn).mono
+        hsub).intervalIntegrable).congr (fun c hc ↦ (heq (Set.uIoc_subset_uIcc hc)).symm)
+    have hi3 : IntervalIntegrable (fun c ↦ φ c * deriv w₁ c) volume a b :=
+      ((hφ1.continuousOn.mul (hw₁.continuousOn_deriv_of_isOpen isOpen_Ioi le_rfl)).mono
+        hsub).intervalIntegrable
+    have hi4 : IntervalIntegrable (fun c ↦ φ c * iteratedDeriv 2 w₂ c) volume a b := by
+      have heq : EqOn (fun c ↦ φ c * iteratedDeriv 2 w₂ c) (fun c ↦ φ c * deriv (deriv w₂) c)
+          (Set.uIcc a b) := fun c _ ↦ by rw [iteratedDeriv_succ, iteratedDeriv_one]
+      exact ((hφ1.continuousOn.mul (hdw₂.continuousOn_deriv_of_isOpen isOpen_Ioi le_rfl)).mono
+        hsub).intervalIntegrable.congr (fun c hc ↦ (heq (Set.uIoc_subset_uIcc hc)).symm)
+    have hL_split :
+        (∫ c in a..b, (-k₁ * (deriv φ c * w₁ c) + k₂ * (iteratedDeriv 2 φ c * w₂ c))) =
+          -k₁ * (∫ c in a..b, deriv φ c * w₁ c) +
+            k₂ * (∫ c in a..b, deriv (deriv φ) c * w₂ c) := by
+      rw [intervalIntegral.integral_add (hi1.const_mul _) (hi2.const_mul _),
+        intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul]
+      congr 2; exact intervalIntegral.integral_congr fun c _ ↦ by
+        rw [iteratedDeriv_succ, iteratedDeriv_one]
+    have hR_split :
+        (∫ c in a..b, φ c * (k₁ * deriv w₁ c + k₂ * iteratedDeriv 2 w₂ c)) =
+          k₁ * (∫ c in a..b, φ c * deriv w₁ c) +
+            k₂ * (∫ c in a..b, φ c * deriv (deriv w₂) c) := by
+      have hfun : (fun c ↦ φ c * (k₁ * deriv w₁ c + k₂ * iteratedDeriv 2 w₂ c)) =
+          fun c ↦ k₁ * (φ c * deriv w₁ c) + k₂ * (φ c * iteratedDeriv 2 w₂ c) := by ext c; ring
+      rw [hfun, intervalIntegral.integral_add (hi3.const_mul _) (hi4.const_mul _),
+        intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul]
+      congr 2; exact intervalIntegral.integral_congr fun c _ ↦ by
+        rw [iteratedDeriv_succ, iteratedDeriv_one]
+    rw [hL_split, hR_split, h1, h2, h3]; dsimp only [B]; ring
+  have h_a : ∀ {a : ℝ}, 0 < a →
+      (∫ c in Ioi a, (-k₁ * (deriv φ c * w₁ c) + k₂ * (iteratedDeriv 2 φ c * w₂ c))) =
+        -B a + ∫ c in Ioi a, φ c * (k₁ * deriv w₁ c + k₂ * iteratedDeriv 2 w₂ c) := by
+    intro a ha
+    have hL := tendsto_intervalIntegral_atTop_Ioi' ha hIntW
+    have hR := (hBTop.sub (tendsto_const_nhds : Tendsto (fun _ : ℝ ↦ B a) atTop (𝓝 (B a)))).add
+      (tendsto_intervalIntegral_atTop_Ioi' ha hIntS)
+    have hR' : Tendsto (fun b ↦ B b - B a + ∫ c in a..b, φ c * (k₁ * deriv w₁ c +
+        k₂ * iteratedDeriv 2 w₂ c)) atTop
+        (𝓝 (-B a + ∫ c in Ioi a, φ c * (k₁ * deriv w₁ c + k₂ * iteratedDeriv 2 w₂ c))) := by
+      simpa using hR
+    have hEq : (fun b ↦ ∫ c in a..b, (-k₁ * (deriv φ c * w₁ c) +
+          k₂ * (iteratedDeriv 2 φ c * w₂ c))) =ᶠ[atTop]
+        fun b ↦ B b - B a + ∫ c in a..b, φ c * (k₁ * deriv w₁ c + k₂ * iteratedDeriv 2 w₂ c) := by
+      filter_upwards [eventually_ge_atTop a] with b hab
+      exact h_ab ha hab
+    exact tendsto_nhds_unique (hL.congr' hEq) hR'
+  have hL0 := tendsto_setIntegral_Ioi_nhdsGT_zero' hIntW
+  have hR0 : Tendsto (fun a ↦ -B a + ∫ c in Ioi a, φ c * (k₁ * deriv w₁ c +
+      k₂ * iteratedDeriv 2 w₂ c)) (𝓝[>] 0)
+      (𝓝 (∫ c in Ioi (0 : ℝ), φ c * (k₁ * deriv w₁ c + k₂ * iteratedDeriv 2 w₂ c))) := by
+    simpa using hB0.neg.add (tendsto_setIntegral_Ioi_nhdsGT_zero' hIntS)
+  have hEq0 : (fun a ↦ ∫ c in Ioi a, (-k₁ * (deriv φ c * w₁ c) +
+        k₂ * (iteratedDeriv 2 φ c * w₂ c))) =ᶠ[𝓝[>] 0]
+      fun a ↦ -B a + ∫ c in Ioi a, φ c * (k₁ * deriv w₁ c + k₂ * iteratedDeriv 2 w₂ c) := by
+    filter_upwards [self_mem_nhdsWithin] with a (ha : 0 < a)
+    exact h_a ha
+  exact tendsto_nhds_unique (hL0.congr' hEq0) hR0
+
+private lemma weakToStrong_ibp_Ioo_of_zeroFlux (k₂ : ℝ) {w₁ w₂ φ : ℝ → ℝ}
+    (hw₁ : ContDiffOn ℝ 1 w₁ (Ioo (-1) 1)) (hw₂ : ContDiffOn ℝ 2 w₂ (Ioo (-1) 1))
+    (hφ : ContDiffOn ℝ 2 φ (Ioo (-1) 1))
+    (hIntW : IntegrableOn (fun v ↦ deriv φ v * w₁ v +
+      k₂ * (iteratedDeriv 2 φ v * w₂ v)) (Icc (-1) 1))
+    (hIntS : IntegrableOn (fun v ↦ φ v * (-deriv w₁ v +
+      k₂ * iteratedDeriv 2 w₂ v)) (Icc (-1) 1))
+    (hFluxNeg1 : Tendsto (fun v ↦ φ v * (w₁ v - k₂ * deriv w₂ v)) (𝓝[>] (-1)) (𝓝 0))
+    (hFluxPos1 : Tendsto (fun v ↦ φ v * (w₁ v - k₂ * deriv w₂ v)) (𝓝[<] 1) (𝓝 0))
+    (hDiffNeg1 : Tendsto (fun v ↦ deriv φ v * w₂ v) (𝓝[>] (-1)) (𝓝 0))
+    (hDiffPos1 : Tendsto (fun v ↦ deriv φ v * w₂ v) (𝓝[<] 1) (𝓝 0)) :
+    (∫ v in Icc (-1 : ℝ) 1, (deriv φ v * w₁ v + k₂ * (iteratedDeriv 2 φ v * w₂ v))) =
+      ∫ v in Icc (-1 : ℝ) 1, φ v * (-deriv w₁ v + k₂ * iteratedDeriv 2 w₂ v) := by
+  let B : ℝ → ℝ := fun v ↦ φ v * (w₁ v - k₂ * deriv w₂ v) + k₂ * (deriv φ v * w₂ v)
+  have hBNeg1 : Tendsto B (𝓝[>] (-1)) (𝓝 0) := by
+    simpa [B] using hFluxNeg1.add (tendsto_const_nhds.mul hDiffNeg1)
+  have hBPos1 : Tendsto B (𝓝[<] 1) (𝓝 0) := by
+    simpa [B] using hFluxPos1.add (tendsto_const_nhds.mul hDiffPos1)
+  have hIntW_Ioo : IntegrableOn (fun v ↦ deriv φ v * w₁ v +
+      k₂ * (iteratedDeriv 2 φ v * w₂ v)) (Ioo (-1) 1) := hIntW.mono_set Ioo_subset_Icc_self
+  have hIntS_Ioo : IntegrableOn (fun v ↦ φ v * (-deriv w₁ v +
+      k₂ * iteratedDeriv 2 w₂ v)) (Ioo (-1) 1) := hIntS.mono_set Ioo_subset_Icc_self
+  have hφ1 : ContDiffOn ℝ 1 φ (Ioo (-1) 1) := hφ.of_le (by norm_num)
+  have hdφ : ContDiffOn ℝ 1 (deriv φ) (Ioo (-1) 1) := hφ.deriv_of_isOpen isOpen_Ioo (by norm_num)
+  have hdw₂ : ContDiffOn ℝ 1 (deriv w₂) (Ioo (-1) 1) := hw₂.deriv_of_isOpen isOpen_Ioo (by norm_num)
+  have h_ab : ∀ {a b : ℝ}, -1 < a → a ≤ b → b < 1 →
+      (∫ v in a..b, (deriv φ v * w₁ v + k₂ * (iteratedDeriv 2 φ v * w₂ v))) =
+        B b - B a + ∫ v in a..b, φ v * (-deriv w₁ v + k₂ * iteratedDeriv 2 w₂ v) := by
+    intro a b ha hab hb
+    have hsub : Set.uIcc a b ⊆ Ioo (-1) 1 := by
+      rw [Set.uIcc_of_le hab]; exact fun _ hx ↦ ⟨ha.trans_le hx.1, hx.2.trans_lt hb⟩
+    have hibp : ∀ {u g : ℝ → ℝ}, ContDiffOn ℝ 1 u (Ioo (-1) 1) →
+        ContDiffOn ℝ 1 g (Ioo (-1) 1) →
+        ∫ v in a..b, deriv u v * g v = (u b * g b - u a * g a) - ∫ v in a..b, u v * deriv g v := by
+      intro u g hu hg
+      have hdu : ∀ v ∈ Set.uIcc a b, HasDerivAt u (deriv u v) v := fun v hv ↦
+        ((hu.contDiffAt (isOpen_Ioo.mem_nhds (hsub hv))).differentiableAt one_ne_zero).hasDerivAt
+      have hdg : ∀ v ∈ Set.uIcc a b, HasDerivAt g (deriv g v) v := fun v hv ↦
+        ((hg.contDiffAt (isOpen_Ioo.mem_nhds (hsub hv))).differentiableAt one_ne_zero).hasDerivAt
+      have hcomm1 : (fun x ↦ deriv u x * g x) = fun x ↦ g x * deriv u x := by ext x; ring
+      have hcomm2 : (fun x ↦ u x * deriv g x) = fun x ↦ deriv g x * u x := by ext x; ring
+      rw [hcomm1, hcomm2, intervalIntegral.integral_mul_deriv_eq_deriv_mul hdg hdu
+        (((hg.continuousOn_deriv_of_isOpen isOpen_Ioo le_rfl).mono hsub).intervalIntegrable)
+        (((hu.continuousOn_deriv_of_isOpen isOpen_Ioo le_rfl).mono hsub).intervalIntegrable)]
+      ring
+    have h1 := hibp hφ1 hw₁
+    have h2 := hibp hdφ (hw₂.of_le (by norm_num))
+    have h3 := hibp hφ1 hdw₂
+    have hi1 : IntervalIntegrable (fun v ↦ deriv φ v * w₁ v) volume a b :=
+      (((hφ1.continuousOn_deriv_of_isOpen isOpen_Ioo le_rfl).mul hw₁.continuousOn).mono
+        hsub).intervalIntegrable
+    have hi2 : IntervalIntegrable (fun v ↦ iteratedDeriv 2 φ v * w₂ v) volume a b := by
+      have heq : EqOn (fun v ↦ iteratedDeriv 2 φ v * w₂ v) (fun v ↦ deriv (deriv φ) v * w₂ v)
+          (Set.uIcc a b) := fun v _ ↦ by rw [iteratedDeriv_succ, iteratedDeriv_one]
+      exact ((((hdφ.continuousOn_deriv_of_isOpen isOpen_Ioo le_rfl).mul hw₂.continuousOn).mono
+        hsub).intervalIntegrable).congr (fun v hv ↦ (heq (Set.uIoc_subset_uIcc hv)).symm)
+    have hi3 : IntervalIntegrable (fun v ↦ φ v * deriv w₁ v) volume a b :=
+      ((hφ1.continuousOn.mul (hw₁.continuousOn_deriv_of_isOpen isOpen_Ioo le_rfl)).mono
+        hsub).intervalIntegrable
+    have hi4 : IntervalIntegrable (fun v ↦ φ v * iteratedDeriv 2 w₂ v) volume a b := by
+      have heq : EqOn (fun v ↦ φ v * iteratedDeriv 2 w₂ v) (fun v ↦ φ v * deriv (deriv w₂) v)
+          (Set.uIcc a b) := fun v _ ↦ by rw [iteratedDeriv_succ, iteratedDeriv_one]
+      exact ((hφ1.continuousOn.mul (hdw₂.continuousOn_deriv_of_isOpen isOpen_Ioo le_rfl)).mono
+        hsub).intervalIntegrable.congr (fun v hv ↦ (heq (Set.uIoc_subset_uIcc hv)).symm)
+    have hL_split :
+        (∫ v in a..b, (deriv φ v * w₁ v + k₂ * (iteratedDeriv 2 φ v * w₂ v))) =
+          (∫ v in a..b, deriv φ v * w₁ v) + k₂ * (∫ v in a..b, deriv (deriv φ) v * w₂ v) := by
+      rw [intervalIntegral.integral_add hi1 (hi2.const_mul _), intervalIntegral.integral_const_mul]
+      congr 2; exact intervalIntegral.integral_congr fun v _ ↦ by
+        rw [iteratedDeriv_succ, iteratedDeriv_one]
+    have hR_split :
+        (∫ v in a..b, φ v * (-deriv w₁ v + k₂ * iteratedDeriv 2 w₂ v)) =
+          -(∫ v in a..b, φ v * deriv w₁ v) + k₂ * (∫ v in a..b, φ v * deriv (deriv w₂) v) := by
+      have hfun : (fun v ↦ φ v * (-deriv w₁ v + k₂ * iteratedDeriv 2 w₂ v)) =
+          fun v ↦ -(φ v * deriv w₁ v) + k₂ * (φ v * iteratedDeriv 2 w₂ v) := by ext v; ring
+      have hi3_neg : IntervalIntegrable (fun v ↦ -(φ v * deriv w₁ v)) volume a b := hi3.neg
+      rw [hfun, intervalIntegral.integral_add hi3_neg (hi4.const_mul _),
+        intervalIntegral.integral_neg, intervalIntegral.integral_const_mul]
+      congr 2; exact intervalIntegral.integral_congr fun v _ ↦ by
+        rw [iteratedDeriv_succ, iteratedDeriv_one]
+    rw [hL_split, hR_split, h1, h2, h3]; dsimp only [B]; ring
+  have hRight :
+      (∫ v in Ioo (0 : ℝ) 1, (deriv φ v * w₁ v + k₂ * (iteratedDeriv 2 φ v * w₂ v))) =
+        -B 0 + ∫ v in Ioo (0 : ℝ) 1, φ v * (-deriv w₁ v + k₂ * iteratedDeriv 2 w₂ v) := by
+    have hL := tendsto_intervalIntegral_nhdsLT_one_Ioo hIntW_Ioo
+    have hR := (hBPos1.sub (tendsto_const_nhds : Tendsto (fun _ : ℝ ↦ B 0) (𝓝[<] 1) (𝓝 (B 0)))).add
+      (tendsto_intervalIntegral_nhdsLT_one_Ioo hIntS_Ioo)
+    have hR' : Tendsto (fun b ↦ B b - B 0 + ∫ v in (0 : ℝ)..b, φ v * (-deriv w₁ v +
+        k₂ * iteratedDeriv 2 w₂ v)) (𝓝[<] 1)
+        (𝓝 (-B 0 + ∫ v in Ioo (0 : ℝ) 1, φ v * (-deriv w₁ v + k₂ * iteratedDeriv 2 w₂ v))) := by
+      simpa using hR
+    have hEq : (fun b ↦ ∫ v in (0 : ℝ)..b, (deriv φ v * w₁ v +
+          k₂ * (iteratedDeriv 2 φ v * w₂ v))) =ᶠ[𝓝[<] (1 : ℝ)]
+        fun b ↦ B b - B 0 + ∫ v in (0 : ℝ)..b, φ v * (-deriv w₁ v + k₂ * iteratedDeriv 2 w₂ v) := by
+      filter_upwards [Ioo_mem_nhdsLT (by norm_num : (0 : ℝ) < 1)] with b hb
+      exact h_ab (by norm_num) hb.1.le hb.2
+    exact tendsto_nhds_unique (hL.congr' hEq) hR'
+  have hLeft :
+      (∫ v in Ioo (-1 : ℝ) 0, (deriv φ v * w₁ v + k₂ * (iteratedDeriv 2 φ v * w₂ v))) =
+        B 0 + ∫ v in Ioo (-1 : ℝ) 0, φ v * (-deriv w₁ v + k₂ * iteratedDeriv 2 w₂ v) := by
+    have hL := tendsto_intervalIntegral_nhdsGT_negOne_Ioo hIntW_Ioo
+    have hR := ((tendsto_const_nhds : Tendsto (fun _ : ℝ ↦ B 0) (𝓝[>] (-1)) (𝓝 (B 0))).sub
+      hBNeg1).add (tendsto_intervalIntegral_nhdsGT_negOne_Ioo hIntS_Ioo)
+    have hR' : Tendsto (fun a ↦ B 0 - B a + ∫ v in a..(0 : ℝ), φ v * (-deriv w₁ v +
+        k₂ * iteratedDeriv 2 w₂ v)) (𝓝[>] (-1))
+        (𝓝 (B 0 + ∫ v in Ioo (-1 : ℝ) 0, φ v * (-deriv w₁ v + k₂ * iteratedDeriv 2 w₂ v))) := by
+      simpa using hR
+    have hEq : (fun a ↦ ∫ v in a..(0 : ℝ), (deriv φ v * w₁ v +
+          k₂ * (iteratedDeriv 2 φ v * w₂ v))) =ᶠ[𝓝[>] (-1 : ℝ)]
+        fun a ↦ B 0 - B a + ∫ v in a..(0 : ℝ), φ v * (-deriv w₁ v + k₂ * iteratedDeriv 2 w₂ v) := by
+      filter_upwards [Ioo_mem_nhdsGT (by norm_num : (-1 : ℝ) < 0)] with a ha
+      exact h_ab ha.1 ha.2.le (by norm_num)
+    exact tendsto_nhds_unique (hL.congr' hEq) hR'
+  have hsplit : ∀ g : ℝ → ℝ, IntegrableOn g (Ioo (-1 : ℝ) 1) →
+      ∫ v in Icc (-1 : ℝ) 1, g v =
+        (∫ v in Ioo (-1 : ℝ) 0, g v) + ∫ v in Ioo (0 : ℝ) 1, g v := fun g hg ↦ by
+    have hunion : Ioc (-1 : ℝ) 0 ∪ Ioo (0 : ℝ) 1 = Ioo (-1 : ℝ) 1 := by
+      ext x; simp only [mem_union, mem_Ioc, mem_Ioo]; constructor
+      · rintro (h | h) <;> exact ⟨by linarith [h.1], by linarith [h.2]⟩
+      · intro h; rcases le_or_gt x 0 with hx | hx
+        · exact Or.inl ⟨h.1, hx⟩
+        · exact Or.inr ⟨hx, h.2⟩
+    have hdisj : Disjoint (Ioc (-1 : ℝ) 0) (Ioo (0 : ℝ) 1) :=
+      disjoint_left.mpr fun x h1 h2 ↦ not_le.mpr h2.1 h1.2
+    rw [setIntegral_congr_set Ioo_ae_eq_Icc.symm, ← hunion,
+      setIntegral_union hdisj measurableSet_Ioo
+        (hg.mono_set (hunion ▸ subset_union_left))
+        (hg.mono_set (hunion ▸ subset_union_right)),
+      setIntegral_congr_set Ioo_ae_eq_Ioc.symm]
+  rw [hsplit _ hIntW_Ioo, hsplit _ hIntS_Ioo, hLeft, hRight]
+  ring
+
+/-- General weak-to-strong coupled 2D Fokker–Planck integration by parts on
+$[-1, 1] \times (0, \infty)$ for arbitrary $C^2((-1, 1) \times (0, \infty))$ observables $\varphi$
+(not necessarily compactly supported) under zero-flux and vanishing diffusive boundary conditions at
+$v \to \pm 1$ and $c \to 0^+, +\infty$ (`arxiv_v2.tex`, Eqs. (3.36)–(3.39), lines 512–562). -/
+theorem jointFokkerPlanckWeakMainRHS_eq_strong_of_zeroFlux (α μ δ cBar σ ν : ℝ)
+    {P : ℝ → ℝ → ℝ → ℝ → ℝ} {D : ℝ → ℝ → ℝ} {f : ℝ → ℝ → ℝ} {φ : ℝ × ℝ → ℝ}
+    (hφ : ContDiffOn ℝ 2 φ (Ioo (-1 : ℝ) 1 ×ˢ Ioi (0 : ℝ)))
+    (hW1v : ContDiffOn ℝ 1 (fun z : ℝ × ℝ ↦ nonlocalOpinionDrift α P f z.1 z.2 * f z.1 z.2)
+      (Ioo (-1 : ℝ) 1 ×ˢ Ioi (0 : ℝ)))
+    (hW1c : ContDiffOn ℝ 1 (fun z : ℝ × ℝ ↦ asymptoticContactDrift μ δ cBar z.2 * f z.1 z.2)
+      (Ioo (-1 : ℝ) 1 ×ˢ Ioi (0 : ℝ)))
+    (hW2v : ContDiffOn ℝ 2 (fun z : ℝ × ℝ ↦ D z.1 z.2 ^ 2 * f z.1 z.2)
+      (Ioo (-1 : ℝ) 1 ×ˢ Ioi (0 : ℝ)))
+    (hW2c : ContDiffOn ℝ 2 (fun z : ℝ × ℝ ↦ z.2 ^ 2 * f z.1 z.2)
+      (Ioo (-1 : ℝ) 1 ×ˢ Ioi (0 : ℝ)))
+    (hwV_int : Integrable (fun z : ℝ × ℝ ↦
+      nonlocalOpinionDrift α P f z.1 z.2 * deriv (fun w ↦ φ (w, z.2)) z.1 * f z.1 z.2 +
+        (1 / 2) * σ ^ 2 * D z.1 z.2 ^ 2 *
+          iteratedDeriv 2 (fun w ↦ φ (w, z.2)) z.1 * f z.1 z.2) stateMeasure)
+    (hwC_int : Integrable (fun z : ℝ × ℝ ↦
+      (-asymptoticContactDrift μ δ cBar z.2 * deriv (fun y ↦ φ (z.1, y)) z.2 +
+        (1 / 2) * ν ^ 2 * z.2 ^ 2 * iteratedDeriv 2 (fun y ↦ φ (z.1, y)) z.2) * f z.1 z.2)
+      stateMeasure)
+    (hsV_int : Integrable (fun z : ℝ × ℝ ↦
+      φ z * (-deriv (fun w ↦ nonlocalOpinionDrift α P f w z.2 * f w z.2) z.1 +
+        (1 / 2) * σ ^ 2 * iteratedDeriv 2 (fun w ↦ D w z.2 ^ 2 * f w z.2) z.1)) stateMeasure)
+    (hsC_int : Integrable (fun z : ℝ × ℝ ↦
+      φ z * (deriv (fun y ↦ asymptoticContactDrift μ δ cBar y * f z.1 y) z.2 +
+        (1 / 2) * ν ^ 2 * iteratedDeriv 2 (fun y ↦ y ^ 2 * f z.1 y) z.2)) stateMeasure)
+    (hFluxV_neg1 : ∀ c ∈ Ioi (0 : ℝ), Tendsto (fun v ↦
+      φ (v, c) * (nonlocalOpinionDrift α P f v c * f v c -
+        (1 / 2) * σ ^ 2 * deriv (fun w ↦ D w c ^ 2 * f w c) v)) (𝓝[>] (-1)) (𝓝 0))
+    (hFluxV_pos1 : ∀ c ∈ Ioi (0 : ℝ), Tendsto (fun v ↦
+      φ (v, c) * (nonlocalOpinionDrift α P f v c * f v c -
+        (1 / 2) * σ ^ 2 * deriv (fun w ↦ D w c ^ 2 * f w c) v)) (𝓝[<] 1) (𝓝 0))
+    (hDiffV_neg1 : ∀ c ∈ Ioi (0 : ℝ), Tendsto (fun v ↦
+      deriv (fun w ↦ φ (w, c)) v * (D v c ^ 2 * f v c)) (𝓝[>] (-1)) (𝓝 0))
+    (hDiffV_pos1 : ∀ c ∈ Ioi (0 : ℝ), Tendsto (fun v ↦
+      deriv (fun w ↦ φ (w, c)) v * (D v c ^ 2 * f v c)) (𝓝[<] 1) (𝓝 0))
+    (hFluxC_0 : ∀ v ∈ Ioo (-1 : ℝ) 1, Tendsto (fun c ↦
+      φ (v, c) * (asymptoticContactDrift μ δ cBar c * f v c +
+        (1 / 2) * ν ^ 2 * deriv (fun y ↦ y ^ 2 * f v y) c)) (𝓝[>] 0) (𝓝 0))
+    (hFluxC_top : ∀ v ∈ Ioo (-1 : ℝ) 1, Tendsto (fun c ↦
+      φ (v, c) * (asymptoticContactDrift μ δ cBar c * f v c +
+        (1 / 2) * ν ^ 2 * deriv (fun y ↦ y ^ 2 * f v y) c)) atTop (𝓝 0))
+    (hDiffC_0 : ∀ v ∈ Ioo (-1 : ℝ) 1, Tendsto (fun c ↦
+      deriv (fun y ↦ φ (v, y)) c * (c ^ 2 * f v c)) (𝓝[>] 0) (𝓝 0))
+    (hDiffC_top : ∀ v ∈ Ioo (-1 : ℝ) 1, Tendsto (fun c ↦
+      deriv (fun y ↦ φ (v, y)) c * (c ^ 2 * f v c)) atTop (𝓝 0)) :
+    jointFokkerPlanckWeakMainRHS α μ δ cBar σ ν P D f (fun v c ↦ φ (v, c)) =
+      ∫ z, φ z * jointFokkerPlanckStrongRHS α μ δ cBar σ ν P D f z.1 z.2 ∂stateMeasure := by
+  let weakV : ℝ × ℝ → ℝ := fun z ↦
+    nonlocalOpinionDrift α P f z.1 z.2 * deriv (fun w ↦ φ (w, z.2)) z.1 * f z.1 z.2 +
+      (1 / 2) * σ ^ 2 * D z.1 z.2 ^ 2 * iteratedDeriv 2 (fun w ↦ φ (w, z.2)) z.1 * f z.1 z.2
+  let weakC : ℝ × ℝ → ℝ := fun z ↦
+    (-asymptoticContactDrift μ δ cBar z.2 * deriv (fun y ↦ φ (z.1, y)) z.2 +
+      (1 / 2) * ν ^ 2 * z.2 ^ 2 * iteratedDeriv 2 (fun y ↦ φ (z.1, y)) z.2) * f z.1 z.2
+  let strongV : ℝ × ℝ → ℝ := fun z ↦
+    φ z * (-deriv (fun w ↦ nonlocalOpinionDrift α P f w z.2 * f w z.2) z.1 +
+      (1 / 2) * σ ^ 2 * iteratedDeriv 2 (fun w ↦ D w z.2 ^ 2 * f w z.2) z.1)
+  let strongC : ℝ × ℝ → ℝ := fun z ↦
+    φ z * (deriv (fun y ↦ asymptoticContactDrift μ δ cBar y * f z.1 y) z.2 +
+      (1 / 2) * ν ^ 2 * iteratedDeriv 2 (fun y ↦ y ^ 2 * f z.1 y) z.2)
+  have hw_split : jointFokkerPlanckWeakMainRHS α μ δ cBar σ ν P D f (fun v c ↦ φ (v, c)) =
+      (∫ z, weakV z ∂stateMeasure) + ∫ z, weakC z ∂stateMeasure := by
+    rw [jointFokkerPlanckWeakMainRHS_def, ← integral_add hwV_int hwC_int]
+    refine integral_congr_ae (ae_of_all _ fun z ↦ ?_)
+    dsimp only [weakV, weakC]; ring
+  have hs_split : ∫ z, φ z * jointFokkerPlanckStrongRHS α μ δ cBar σ ν P D f z.1 z.2 ∂stateMeasure =
+      (∫ z, strongV z ∂stateMeasure) + ∫ z, strongC z ∂stateMeasure := by
+    rw [← integral_add hsV_int hsC_int]
+    refine integral_congr_ae (ae_of_all _ fun z ↦ ?_)
+    dsimp only [strongV, strongC]; simp only [jointFokkerPlanckStrongRHS_def]; ring
+  have hV_eq : ∫ z, weakV z ∂stateMeasure = ∫ z, strongV z ∂stateMeasure := by
+    have hw_prod : Integrable weakV
+        ((volume.restrict (Icc (-1 : ℝ) 1)).prod (volume.restrict (Ioi (0 : ℝ)))) := by
+      rwa [← stateMeasure_def]
+    have hs_prod : Integrable strongV
+        ((volume.restrict (Icc (-1 : ℝ) 1)).prod (volume.restrict (Ioi (0 : ℝ)))) := by
+      rwa [← stateMeasure_def]
+    rw [stateMeasure_def, integral_prod_symm _ hw_prod, integral_prod_symm _ hs_prod]
+    refine integral_congr_ae ?_
+    filter_upwards [hw_prod.prod_left_ae, hs_prod.prod_left_ae,
+      ae_restrict_mem measurableSet_Ioi] with c hwc hsc (hc : c ∈ Ioi (0 : ℝ))
+    have hW1v_s := contDiffOn_slice_fst hW1v fun v hv ↦ ⟨hv, hc⟩
+    have hW2v_s := contDiffOn_slice_fst hW2v fun v hv ↦ ⟨hv, hc⟩
+    have hφ_s := contDiffOn_slice_fst hφ fun v hv ↦ ⟨hv, hc⟩
+    have hIntW_s : IntegrableOn (fun v ↦
+        deriv (fun w ↦ φ (w, c)) v * (nonlocalOpinionDrift α P f v c * f v c) +
+        ((1 / 2) * σ ^ 2) * (iteratedDeriv 2 (fun w ↦ φ (w, c)) v * (D v c ^ 2 * f v c)))
+        (Icc (-1) 1) := by
+      refine hwc.congr (ae_of_all _ fun v ↦ ?_)
+      dsimp only [weakV]; ring
+    have hIntS_s : IntegrableOn (fun v ↦ φ (v, c) *
+        (-deriv (fun w ↦ nonlocalOpinionDrift α P f w c * f w c) v +
+          ((1 / 2) * σ ^ 2) * iteratedDeriv 2 (fun w ↦ D w c ^ 2 * f w c) v)) (Icc (-1) 1) :=
+      hsc
+    have hslice := weakToStrong_ibp_Ioo_of_zeroFlux ((1 / 2) * σ ^ 2) hW1v_s hW2v_s hφ_s
+      hIntW_s hIntS_s (hFluxV_neg1 c hc) (hFluxV_pos1 c hc) (hDiffV_neg1 c hc) (hDiffV_pos1 c hc)
+    rw [show (∫ v in Icc (-1 : ℝ) 1, weakV (v, c)) = ∫ v in Icc (-1 : ℝ) 1,
+        deriv (fun w ↦ φ (w, c)) v * (nonlocalOpinionDrift α P f v c * f v c) +
+          ((1 / 2) * σ ^ 2) * (iteratedDeriv 2 (fun w ↦ φ (w, c)) v * (D v c ^ 2 * f v c))
+        from setIntegral_congr_fun measurableSet_Icc fun v _ ↦ by dsimp only [weakV]; ring]
+    exact hslice
+  have hC_eq : ∫ z, weakC z ∂stateMeasure = ∫ z, strongC z ∂stateMeasure := by
+    have hw_prod : Integrable weakC
+        ((volume.restrict (Icc (-1 : ℝ) 1)).prod (volume.restrict (Ioi (0 : ℝ)))) := by
+      rwa [← stateMeasure_def]
+    have hs_prod : Integrable strongC
+        ((volume.restrict (Icc (-1 : ℝ) 1)).prod (volume.restrict (Ioi (0 : ℝ)))) := by
+      rwa [← stateMeasure_def]
+    rw [stateMeasure_def, integral_prod _ hw_prod, integral_prod _ hs_prod]
+    have h_ae_Ioo : ∀ᵐ v ∂(volume.restrict (Icc (-1 : ℝ) 1)), v ∈ Ioo (-1 : ℝ) 1 := by
+      rw [Measure.restrict_congr_set Ioo_ae_eq_Icc.symm]
+      exact ae_restrict_mem measurableSet_Ioo
+    refine integral_congr_ae ?_
+    filter_upwards [hw_prod.prod_right_ae, hs_prod.prod_right_ae, h_ae_Ioo]
+      with v hwv hsv (hv : v ∈ Ioo (-1 : ℝ) 1)
+    have hW1c_s := contDiffOn_slice_snd hW1c fun c hc ↦ ⟨hv, hc⟩
+    have hW2c_s := contDiffOn_slice_snd hW2c fun c hc ↦ ⟨hv, hc⟩
+    have hφ_s := contDiffOn_slice_snd hφ fun c hc ↦ ⟨hv, hc⟩
+    have hIntW_s : IntegrableOn (fun c ↦
+        -1 * (deriv (fun y ↦ φ (v, y)) c * (asymptoticContactDrift μ δ cBar c * f v c)) +
+        ((1 / 2) * ν ^ 2) * (iteratedDeriv 2 (fun y ↦ φ (v, y)) c * (c ^ 2 * f v c)))
+        (Ioi 0) := by
+      refine hwv.congr (ae_of_all _ fun c ↦ ?_)
+      dsimp only [weakC]; ring
+    have hIntS_s : IntegrableOn (fun c ↦ φ (v, c) *
+        (1 * deriv (fun y ↦ asymptoticContactDrift μ δ cBar y * f v y) c +
+          ((1 / 2) * ν ^ 2) * iteratedDeriv 2 (fun y ↦ y ^ 2 * f v y) c)) (Ioi 0) := by
+      refine hsv.congr (ae_of_all _ fun c ↦ ?_)
+      dsimp only [strongC]; ring
+    have hFlux0' : Tendsto (fun c ↦ φ (v, c) *
+        (1 * (asymptoticContactDrift μ δ cBar c * f v c) +
+          ((1 / 2) * ν ^ 2) * deriv (fun y ↦ y ^ 2 * f v y) c)) (𝓝[>] 0) (𝓝 0) := by
+      simpa [one_mul] using hFluxC_0 v hv
+    have hFluxTop' : Tendsto (fun c ↦ φ (v, c) *
+        (1 * (asymptoticContactDrift μ δ cBar c * f v c) +
+          ((1 / 2) * ν ^ 2) * deriv (fun y ↦ y ^ 2 * f v y) c)) atTop (𝓝 0) := by
+      simpa [one_mul] using hFluxC_top v hv
+    have hslice := weakToStrong_ibp_Ioi_of_zeroFlux 1 ((1 / 2) * ν ^ 2) hW1c_s hW2c_s hφ_s
+      hIntW_s hIntS_s hFlux0' hFluxTop' (hDiffC_0 v hv) (hDiffC_top v hv)
+    rw [show (∫ c in Ioi (0 : ℝ), weakC (v, c)) = ∫ c in Ioi (0 : ℝ),
+        -1 * (deriv (fun y ↦ φ (v, y)) c * (asymptoticContactDrift μ δ cBar c * f v c)) +
+          ((1 / 2) * ν ^ 2) * (iteratedDeriv 2 (fun y ↦ φ (v, y)) c * (c ^ 2 * f v c))
+        from setIntegral_congr_fun measurableSet_Ioi fun c _ ↦ by dsimp only [weakC]; ring,
+      show (∫ c in Ioi (0 : ℝ), strongC (v, c)) = ∫ c in Ioi (0 : ℝ), φ (v, c) *
+        (1 * deriv (fun y ↦ asymptoticContactDrift μ δ cBar y * f v y) c +
+          ((1 / 2) * ν ^ 2) * iteratedDeriv 2 (fun y ↦ y ^ 2 * f v y) c)
+        from setIntegral_congr_fun measurableSet_Ioi fun c _ ↦ by dsimp only [strongC]; ring]
+    exact hslice
+  rw [hw_split, hs_split, hV_eq, hC_eq]
+
+private lemma integrableOn_pow_mul_exp_neg (k : ℕ) :
+    IntegrableOn (fun c : ℝ ↦ c ^ k * Real.exp (-c)) (Ioi (0 : ℝ)) := by
+  have hexp : IntegrableOn
+      (fun c : ℝ ↦ ((2 : ℝ) ^ k * (Nat.factorial k : ℝ)) * Real.exp (-(1 / 2 : ℝ) * c))
+      (Ioi (0 : ℝ)) := (integrableOn_exp_mul_Ioi (by norm_num : -(1 / 2 : ℝ) < 0) 0).const_mul _
+  have hm : AEStronglyMeasurable (fun c : ℝ ↦ c ^ k * Real.exp (-c))
+      (volume.restrict (Ioi (0 : ℝ))) :=
+    ((continuous_pow k).mul (Real.continuous_exp.comp continuous_neg)).continuousOn
+      |>.aestronglyMeasurable measurableSet_Ioi
+  refine hexp.mono' hm ?_
+  filter_upwards [ae_restrict_mem measurableSet_Ioi] with c (hc : 0 < c)
+  have hpow := Real.pow_div_factorial_le_exp (c / 2) (by linarith) k
+  have hle : c ^ k ≤ (2 : ℝ) ^ k * (Nat.factorial k : ℝ) * Real.exp (c / 2) := by
+    have hfk : (0 : ℝ) < (Nat.factorial k : ℝ) := by positivity
+    rw [div_pow, div_div, div_le_iff₀ (by positivity)] at hpow
+    calc c ^ k ≤ Real.exp (c / 2) * (2 ^ k * (Nat.factorial k : ℝ)) := hpow
+      _ = (2 : ℝ) ^ k * (Nat.factorial k : ℝ) * Real.exp (c / 2) := by ring
+  rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (pow_nonneg hc.le _) (Real.exp_pos _).le)]
+  calc c ^ k * Real.exp (-c)
+      ≤ ((2 : ℝ) ^ k * (Nat.factorial k : ℝ) * Real.exp (c / 2)) * Real.exp (-c) := by gcongr
+    _ = ((2 : ℝ) ^ k * (Nat.factorial k : ℝ)) * (Real.exp (c / 2) * Real.exp (-c)) := by ring
+    _ = ((2 : ℝ) ^ k * (Nat.factorial k : ℝ)) * Real.exp (-(1 / 2 : ℝ) * c) := by
+        rw [← Real.exp_add]; congr 2; ring
+
+private lemma integrable_stateMeasure_mul_pow_exp {Q : ℝ → ℝ} (hQ : ContinuousOn Q (Icc (-1) 1))
+    (k : ℕ) :
+    Integrable (fun z : ℝ × ℝ ↦ Q z.1 * (z.2 ^ k * Real.exp (-z.2))) stateMeasure := by
+  rw [stateMeasure_def]
+  have hQ_int : Integrable Q (volume.restrict (Icc (-1 : ℝ) 1)) := hQ.integrableOn_Icc
+  have hC_int : Integrable (fun c : ℝ ↦ c ^ k * Real.exp (-c))
+      (volume.restrict (Ioi (0 : ℝ))) := integrableOn_pow_mul_exp_neg k
+  have hm : AEStronglyMeasurable (fun z : ℝ × ℝ ↦ Q z.1 * (z.2 ^ k * Real.exp (-z.2)))
+      ((volume.restrict (Icc (-1 : ℝ) 1)).prod (volume.restrict (Ioi (0 : ℝ)))) :=
+    (hQ_int.aestronglyMeasurable.comp_quasiMeasurePreserving
+      Measure.quasiMeasurePreserving_fst).mul
+      (hC_int.aestronglyMeasurable.comp_quasiMeasurePreserving
+        Measure.quasiMeasurePreserving_snd)
+  rw [integrable_prod_iff hm]
+  refine ⟨ae_of_all _ fun v ↦ hC_int.const_mul (Q v), ?_⟩
+  have heq : (fun v ↦ ∫ c, ‖Q v * (c ^ k * Real.exp (-c))‖ ∂(volume.restrict (Ioi (0 : ℝ)))) =
+      fun v ↦ ‖Q v‖ * ∫ c, ‖c ^ k * Real.exp (-c)‖ ∂(volume.restrict (Ioi (0 : ℝ))) := by
+    ext v; simp_rw [norm_mul, integral_const_mul]
+  rw [heq]
+  exact hQ_int.norm.mul_const _
+
+private lemma tendsto_pow_mul_exp_neg_atTop (k : ℕ) :
+    Tendsto (fun c : ℝ ↦ c ^ k * Real.exp (-c)) atTop (𝓝 0) := by
+  have hlim : Tendsto
+      (fun c : ℝ ↦ (2 : ℝ) ^ k * (Nat.factorial k : ℝ) * Real.exp (-(1 / 2 : ℝ) * c))
+      atTop (𝓝 0) := by
+    have hbot : Tendsto (fun c : ℝ ↦ -(1 / 2 : ℝ) * c) atTop atBot :=
+      Tendsto.const_mul_atTop_of_neg (by norm_num) tendsto_id
+    simpa using (Real.tendsto_exp_atBot.comp hbot).const_mul ((2 : ℝ) ^ k * (Nat.factorial k : ℝ))
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hlim ?_ ?_
+  · filter_upwards [eventually_ge_atTop (0 : ℝ)] with c hc
+    exact mul_nonneg (pow_nonneg hc k) (Real.exp_pos _).le
+  · filter_upwards [eventually_ge_atTop (0 : ℝ)] with c hc
+    have hpow := Real.pow_div_factorial_le_exp (c / 2) (by linarith) k
+    have hle : c ^ k ≤ (2 : ℝ) ^ k * (Nat.factorial k : ℝ) * Real.exp (c / 2) := by
+      have hfk : (0 : ℝ) < (Nat.factorial k : ℝ) := by positivity
+      rw [div_pow, div_div, div_le_iff₀ (by positivity)] at hpow
+      calc c ^ k ≤ Real.exp (c / 2) * (2 ^ k * (Nat.factorial k : ℝ)) := hpow
+        _ = (2 : ℝ) ^ k * (Nat.factorial k : ℝ) * Real.exp (c / 2) := by ring
+    calc c ^ k * Real.exp (-c)
+        ≤ ((2 : ℝ) ^ k * (Nat.factorial k : ℝ) * Real.exp (c / 2)) * Real.exp (-c) := by gcongr
+      _ = ((2 : ℝ) ^ k * (Nat.factorial k : ℝ)) * (Real.exp (c / 2) * Real.exp (-c)) := by ring
+      _ = ((2 : ℝ) ^ k * (Nat.factorial k : ℝ)) * Real.exp (-(1 / 2 : ℝ) * c) := by
+          rw [← Real.exp_add]; congr 2; ring
+
+/-- Non-compactly-supported observable witness: applying
+`jointFokkerPlanckWeakMainRHS_eq_strong_of_zeroFlux` to the unbounded observable
+$\varphi(v, c) = v^2 + c^2$ (non-vanishing at $v = \pm 1$ and unbounded as $c \to \infty$) against
+$f(v, c) = (1 - v^2)^3 c^3 e^{-c}$ on $[-1, 1] \times (0, \infty)$. -/
+theorem jointFokkerPlanckWeakMainRHS_eq_strong_noncompact_witness :
+    let P : ℝ → ℝ → ℝ → ℝ → ℝ := fun _ _ _ _ ↦ 1
+    let D : ℝ → ℝ → ℝ := fun v _ ↦ 1 - v ^ 2
+    let f : ℝ → ℝ → ℝ := fun v c ↦ (1 - v ^ 2) ^ 3 * c ^ 3 * Real.exp (-c)
+    let φ : ℝ × ℝ → ℝ := fun p ↦ p.1 ^ 2 + p.2 ^ 2
+    jointFokkerPlanckWeakMainRHS 1 1 1 1 1 1 P D f (fun v c ↦ φ (v, c)) =
+      ∫ z, φ z * jointFokkerPlanckStrongRHS 1 1 1 1 1 1 P D f z.1 z.2 ∂stateMeasure := by
+  intro P D f φ
+  let U : Set (ℝ × ℝ) := Ioo (-1 : ℝ) 1 ×ˢ Ioi (0 : ℝ)
+  let M0 : ℝ := ∫ zStar, f zStar.1 zStar.2 ∂stateMeasure
+  let M1 : ℝ := ∫ zStar, zStar.1 * f zStar.1 zStar.2 ∂stateMeasure
+  have hf_int0 : Integrable (fun zStar : ℝ × ℝ ↦ f zStar.1 zStar.2) stateMeasure := by
+    refine (integrable_stateMeasure_mul_pow_exp (Q := fun v ↦ (1 - v ^ 2) ^ 3)
+      (by fun_prop) 3).congr (ae_of_all _ fun z ↦ ?_)
+    dsimp only [f]; ring
+  have hf_int1 : Integrable (fun zStar : ℝ × ℝ ↦ zStar.1 * f zStar.1 zStar.2) stateMeasure := by
+    refine (integrable_stateMeasure_mul_pow_exp (Q := fun v ↦ v * (1 - v ^ 2) ^ 3)
+      (by fun_prop) 3).congr (ae_of_all _ fun z ↦ ?_)
+    dsimp only [f]; ring
+  have h_drift : ∀ v c : ℝ, nonlocalOpinionDrift 1 P f v c = M1 - v * M0 := fun v c ↦ by
+    rw [nonlocalOpinionDrift_def, one_mul]
+    have hfun : (fun zStar : ℝ × ℝ ↦ opinionDriftKernel P v zStar.1 c zStar.2 * f zStar.1 zStar.2) =
+        fun zStar ↦ zStar.1 * f zStar.1 zStar.2 - v * f zStar.1 zStar.2 := by
+      ext zStar; simp [opinionDriftKernel_apply, P]; ring
+    rw [hfun, integral_sub hf_int1 (hf_int0.const_mul v), integral_const_mul]
+  have hφ_cd : ContDiffOn ℝ 2 φ U :=
+    ((contDiff_fst.pow 2).add (contDiff_snd.pow 2)).contDiffOn
+  have hW1v_cd : ContDiffOn ℝ 1 (fun z : ℝ × ℝ ↦ nonlocalOpinionDrift 1 P f z.1 z.2 * f z.1 z.2)
+      U := by
+    have heq : EqOn (fun z : ℝ × ℝ ↦ nonlocalOpinionDrift 1 P f z.1 z.2 * f z.1 z.2)
+        (fun z : ℝ × ℝ ↦ ((M1 - z.1 * M0) * (1 - z.1 ^ 2) ^ 3) * (z.2 ^ 3 * Real.exp (-z.2)))
+        U := fun z _ ↦ by dsimp only; rw [h_drift]; dsimp only [f]; ring
+    refine ContDiffOn.congr ?_ heq
+    have hc1 : ContDiff ℝ 1 (fun z : ℝ × ℝ ↦
+        ((M1 - z.1 * M0) * (1 - z.1 ^ 2) ^ 3) * (z.2 ^ 3 * Real.exp (-z.2))) := by
+      refine (((contDiff_const.sub (contDiff_fst.mul contDiff_const)).mul
+        ((contDiff_const.sub (contDiff_fst.pow 2)).pow 3))).mul
+        ((contDiff_snd.pow 3).mul contDiff_snd.neg.exp)
+    exact hc1.contDiffOn
+  have hW1c_cd : ContDiffOn ℝ 1 (fun z : ℝ × ℝ ↦ asymptoticContactDrift 1 1 1 z.2 * f z.1 z.2)
+      U := by
+    have heq : EqOn (fun z : ℝ × ℝ ↦ asymptoticContactDrift 1 1 1 z.2 * f z.1 z.2)
+        (fun z : ℝ × ℝ ↦ (1 - z.1 ^ 2) ^ 3 * ((1 / 2) * (z.2 - 1) * z.2 ^ 3 * Real.exp (-z.2)))
+        U := fun z hz ↦ by
+      have hc : 0 < z.2 := hz.2
+      dsimp only
+      rw [asymptoticContactDrift_of_ne_zero one_ne_zero, div_one, Real.rpow_neg hc.le,
+        Real.rpow_one]
+      dsimp only [f]; field_simp [hc.ne']
+    refine ContDiffOn.congr ?_ heq
+    have hc1 : ContDiff ℝ 1 (fun z : ℝ × ℝ ↦
+        (1 - z.1 ^ 2) ^ 3 * ((1 / 2) * (z.2 - 1) * z.2 ^ 3 * Real.exp (-z.2))) :=
+      ((contDiff_const.sub (contDiff_fst.pow 2)).pow 3).mul
+        (((contDiff_const.mul (contDiff_snd.sub contDiff_const)).mul (contDiff_snd.pow 3)).mul
+          contDiff_snd.neg.exp)
+    exact hc1.contDiffOn
+  have hW2v_cd : ContDiffOn ℝ 2 (fun z : ℝ × ℝ ↦ D z.1 z.2 ^ 2 * f z.1 z.2) U := by
+    have hc2 : ContDiff ℝ 2 (fun z : ℝ × ℝ ↦ (1 - z.1 ^ 2) ^ 2 *
+        ((1 - z.1 ^ 2) ^ 3 * (z.2 ^ 3 * Real.exp (-z.2)))) :=
+      ((contDiff_const.sub (contDiff_fst.pow 2)).pow 2).mul
+        (((contDiff_const.sub (contDiff_fst.pow 2)).pow 3).mul
+          ((contDiff_snd.pow 3).mul contDiff_snd.neg.exp))
+    exact hc2.contDiffOn.congr fun z _ ↦ by dsimp only [D, f]; ring
+  have hW2c_cd : ContDiffOn ℝ 2 (fun z : ℝ × ℝ ↦ z.2 ^ 2 * f z.1 z.2) U := by
+    have hc2 : ContDiff ℝ 2 (fun z : ℝ × ℝ ↦ z.2 ^ 2 *
+        ((1 - z.1 ^ 2) ^ 3 * (z.2 ^ 3 * Real.exp (-z.2)))) :=
+      (contDiff_snd.pow 2).mul
+        (((contDiff_const.sub (contDiff_fst.pow 2)).pow 3).mul
+          ((contDiff_snd.pow 3).mul contDiff_snd.neg.exp))
+    exact hc2.contDiffOn.congr fun z _ ↦ by dsimp only [f]; ring
+  have hdφv : ∀ v c : ℝ, deriv (fun w ↦ φ (w, c)) v = 2 * v := fun v c ↦ by
+    have hd : HasDerivAt (fun w : ℝ ↦ w ^ 2 + c ^ 2) (2 * v) v := by
+      simpa using ((hasDerivAt_pow 2 v).add_const (c ^ 2))
+    exact hd.deriv
+  have hd2φv : ∀ v c : ℝ, iteratedDeriv 2 (fun w ↦ φ (w, c)) v = 2 := fun v c ↦ by
+    rw [iteratedDeriv_succ, iteratedDeriv_one,
+      show (deriv (fun w ↦ φ (w, c))) = fun w ↦ 2 * w from funext fun w ↦ hdφv w c]
+    simp
+  have hdφc : ∀ v c : ℝ, deriv (fun y ↦ φ (v, y)) c = 2 * c := fun v c ↦ by
+    have hd : HasDerivAt (fun y : ℝ ↦ v ^ 2 + y ^ 2) (2 * c) c := by
+      simpa using ((hasDerivAt_pow 2 c).const_add (v ^ 2))
+    exact hd.deriv
+  have hd2φc : ∀ v c : ℝ, iteratedDeriv 2 (fun y ↦ φ (v, y)) c = 2 := fun v c ↦ by
+    rw [iteratedDeriv_succ, iteratedDeriv_one,
+      show (deriv (fun y ↦ φ (v, y))) = fun y ↦ 2 * y from funext fun y ↦ hdφc v y]
+    simp
+  let p₁ : ℝ → ℝ := fun w ↦ (M1 - w * M0) * (1 - w ^ 2) ^ 3
+  let p₁' : ℝ → ℝ := fun w ↦
+    -M0 * (1 - w ^ 2) ^ 3 + (M1 - w * M0) * (3 * (1 - w ^ 2) ^ 2 * (-2 * w))
+  have hp₁ : ∀ w : ℝ, HasDerivAt p₁ (p₁' w) w := fun w ↦ by
+    have h1 : HasDerivAt (fun u : ℝ ↦ M1 - u * M0) (-M0) w := by
+      simpa using ((hasDerivAt_id w).mul_const M0).const_sub M1
+    have h2 : HasDerivAt (fun u : ℝ ↦ (1 - u ^ 2) ^ 3)
+        (3 * (1 - w ^ 2) ^ 2 * (-2 * w)) w := by
+      have hb : HasDerivAt (fun u : ℝ ↦ 1 - u ^ 2) (-2 * w) w := by
+        simpa using (hasDerivAt_pow 2 w).const_sub 1
+      refine ((hasDerivAt_pow 3 (1 - w ^ 2)).comp w hb).congr_deriv ?_
+      norm_num
+    exact h1.mul h2
+  have hdW1v : ∀ v c : ℝ, deriv (fun w ↦ nonlocalOpinionDrift 1 P f w c * f w c) v =
+      p₁' v * (c ^ 3 * Real.exp (-c)) := fun v c ↦ by
+    have hfun : (fun w ↦ nonlocalOpinionDrift 1 P f w c * f w c) =
+        fun w ↦ p₁ w * (c ^ 3 * Real.exp (-c)) := funext fun w ↦ by
+      rw [h_drift]; dsimp only [p₁, f]; ring
+    rw [hfun]
+    exact ((hp₁ v).mul_const _).deriv
+  let p₂ : ℝ → ℝ := fun w ↦ (1 - w ^ 2) ^ 5
+  let p₂' : ℝ → ℝ := fun w ↦ -10 * w * (1 - w ^ 2) ^ 4
+  let p₂'' : ℝ → ℝ := fun w ↦ -10 * (1 - w ^ 2) ^ 4 + 80 * w ^ 2 * (1 - w ^ 2) ^ 3
+  have hp₂ : ∀ w : ℝ, HasDerivAt p₂ (p₂' w) w := fun w ↦ by
+    have hb : HasDerivAt (fun u : ℝ ↦ 1 - u ^ 2) (-2 * w) w := by
+      simpa using (hasDerivAt_pow 2 w).const_sub 1
+    refine ((hasDerivAt_pow 5 (1 - w ^ 2)).comp w hb).congr_deriv ?_
+    dsimp only [p₂']; ring
+  have hp₂' : ∀ w : ℝ, HasDerivAt p₂' (p₂'' w) w := fun w ↦ by
+    have h1 : HasDerivAt (fun u : ℝ ↦ -10 * u) (-10) w := by
+      simpa using (hasDerivAt_id w).const_mul (-10 : ℝ)
+    have h2 : HasDerivAt (fun u : ℝ ↦ (1 - u ^ 2) ^ 4)
+        (4 * (1 - w ^ 2) ^ 3 * (-2 * w)) w := by
+      have hb : HasDerivAt (fun u : ℝ ↦ 1 - u ^ 2) (-2 * w) w := by
+        simpa using (hasDerivAt_pow 2 w).const_sub 1
+      refine ((hasDerivAt_pow 4 (1 - w ^ 2)).comp w hb).congr_deriv ?_
+      norm_num
+    refine (h1.mul h2).congr_deriv ?_
+    dsimp only [p₂'']; ring
+  have hdW2v : ∀ v c : ℝ, deriv (fun w ↦ D w c ^ 2 * f w c) v =
+      p₂' v * (c ^ 3 * Real.exp (-c)) := fun v c ↦ by
+    have hfun : (fun w ↦ D w c ^ 2 * f w c) = fun w ↦ p₂ w * (c ^ 3 * Real.exp (-c)) :=
+      funext fun w ↦ by dsimp only [D, f, p₂]; ring
+    rw [hfun]; exact ((hp₂ v).mul_const _).deriv
+  have hd2W2v : ∀ v c : ℝ, iteratedDeriv 2 (fun w ↦ D w c ^ 2 * f w c) v =
+      p₂'' v * (c ^ 3 * Real.exp (-c)) := fun v c ↦ by
+    rw [iteratedDeriv_succ, iteratedDeriv_one,
+      show (deriv (fun w ↦ D w c ^ 2 * f w c)) = fun w ↦ p₂' w * (c ^ 3 * Real.exp (-c)) from
+        funext fun w ↦ hdW2v w c]
+    exact ((hp₂' v).mul_const _).deriv
+  let q₁ : ℝ → ℝ := fun y ↦ (1 / 2) * (y - 1) * y ^ 3 * Real.exp (-y)
+  let q₁' : ℝ → ℝ := fun y ↦ ((5 / 2) * y ^ 3 - (3 / 2) * y ^ 2 - (1 / 2) * y ^ 4) * Real.exp (-y)
+  have hq₁ : ∀ y : ℝ, HasDerivAt q₁ (q₁' y) y := fun y ↦ by
+    have hpoly : HasDerivAt (fun u : ℝ ↦ (1 / 2) * (u - 1) * u ^ 3)
+        ((1 / 2 : ℝ) * 1 * y ^ 3 + (1 / 2) * (y - 1) * (((3 : ℕ) : ℝ) * y ^ (3 - 1))) y := by
+      have h1 : HasDerivAt (fun u : ℝ ↦ (1 / 2 : ℝ) * (u - 1)) ((1 / 2 : ℝ) * 1) y :=
+        ((hasDerivAt_id y).sub_const 1).const_mul (1 / 2 : ℝ)
+      have h2 : HasDerivAt (fun u : ℝ ↦ u ^ 3) (((3 : ℕ) : ℝ) * y ^ (3 - 1)) y :=
+        hasDerivAt_pow 3 y
+      exact h1.mul h2
+    have hexp : HasDerivAt (fun u : ℝ ↦ Real.exp (-u)) (Real.exp (-y) * (-1)) y :=
+      (hasDerivAt_neg y).exp
+    refine (hpoly.mul hexp).congr_deriv ?_
+    dsimp only [q₁']; norm_num; ring
+  have hdW1c : ∀ v : ℝ, ∀ c ∈ Ioi (0 : ℝ),
+      deriv (fun y ↦ asymptoticContactDrift 1 1 1 y * f v y) c = (1 - v ^ 2) ^ 3 * q₁' c := by
+    intro v c hc
+    have hev : (fun y ↦ asymptoticContactDrift 1 1 1 y * f v y) =ᶠ[𝓝 c]
+        fun y ↦ (1 - v ^ 2) ^ 3 * q₁ y := by
+      filter_upwards [Ioi_mem_nhds hc] with y (hy : 0 < y)
+      rw [asymptoticContactDrift_of_ne_zero one_ne_zero, div_one, Real.rpow_neg hy.le,
+        Real.rpow_one]
+      dsimp only [f, q₁]; field_simp [hy.ne']
+    rw [hev.deriv_eq]
+    exact ((hq₁ c).const_mul _).deriv
+  let q₂ : ℝ → ℝ := fun y ↦ y ^ 5 * Real.exp (-y)
+  let q₂' : ℝ → ℝ := fun y ↦ (5 * y ^ 4 - y ^ 5) * Real.exp (-y)
+  let q₂'' : ℝ → ℝ := fun y ↦ (20 * y ^ 3 - 10 * y ^ 4 + y ^ 5) * Real.exp (-y)
+  have hq₂ : ∀ y : ℝ, HasDerivAt q₂ (q₂' y) y := fun y ↦ by
+    have h1 : HasDerivAt (fun u : ℝ ↦ u ^ 5) (5 * y ^ 4) y := by
+      simpa using hasDerivAt_pow 5 y
+    have hexp : HasDerivAt (fun u : ℝ ↦ Real.exp (-u)) (Real.exp (-y) * (-1)) y :=
+      (hasDerivAt_neg y).exp
+    refine (h1.mul hexp).congr_deriv ?_
+    dsimp only [q₂']; ring
+  have hq₂' : ∀ y : ℝ, HasDerivAt q₂' (q₂'' y) y := fun y ↦ by
+    have h1 : HasDerivAt (fun u : ℝ ↦ 5 * u ^ 4 - u ^ 5) (20 * y ^ 3 - 5 * y ^ 4) y := by
+      have ha : HasDerivAt (fun u : ℝ ↦ 5 * u ^ 4) (20 * y ^ 3) y := by
+        simpa [Nat.cast_ofNat] using ((hasDerivAt_pow 4 y).const_mul 5).congr_deriv (by ring)
+      have hb : HasDerivAt (fun u : ℝ ↦ u ^ 5) (5 * y ^ 4) y := by
+        simpa using hasDerivAt_pow 5 y
+      exact ha.sub hb
+    have hexp : HasDerivAt (fun u : ℝ ↦ Real.exp (-u)) (Real.exp (-y) * (-1)) y :=
+      (hasDerivAt_neg y).exp
+    refine (h1.mul hexp).congr_deriv ?_
+    dsimp only [q₂'']; ring
+  have hdW2c : ∀ v c : ℝ, deriv (fun y ↦ y ^ 2 * f v y) c = (1 - v ^ 2) ^ 3 * q₂' c :=
+    fun v c ↦ by
+      have hfun : (fun y ↦ y ^ 2 * f v y) = fun y ↦ (1 - v ^ 2) ^ 3 * q₂ y := funext fun y ↦ by
+        dsimp only [f, q₂]; ring
+      rw [hfun]; exact ((hq₂ c).const_mul _).deriv
+  have hd2W2c : ∀ v c : ℝ, iteratedDeriv 2 (fun y ↦ y ^ 2 * f v y) c =
+      (1 - v ^ 2) ^ 3 * q₂'' c := fun v c ↦ by
+    rw [iteratedDeriv_succ, iteratedDeriv_one,
+      show (deriv (fun y ↦ y ^ 2 * f v y)) = fun y ↦ (1 - v ^ 2) ^ 3 * q₂' y from
+        funext fun y ↦ hdW2c v y]
+    exact ((hq₂' c).const_mul _).deriv
+  have hwV_int : Integrable (fun z : ℝ × ℝ ↦
+      nonlocalOpinionDrift 1 P f z.1 z.2 * deriv (fun w ↦ φ (w, z.2)) z.1 * f z.1 z.2 +
+        (1 / 2) * (1 : ℝ) ^ 2 * D z.1 z.2 ^ 2 *
+          iteratedDeriv 2 (fun w ↦ φ (w, z.2)) z.1 * f z.1 z.2) stateMeasure := by
+    refine (integrable_stateMeasure_mul_pow_exp (Q := fun v ↦
+      (M1 - v * M0) * (2 * v) * (1 - v ^ 2) ^ 3 + (1 - v ^ 2) ^ 5) (by fun_prop) 3).congr
+      (ae_of_all _ fun z ↦ ?_)
+    dsimp only; rw [h_drift, hdφv, hd2φv]; dsimp only [D, f]; ring
+  have hwC_int : Integrable (fun z : ℝ × ℝ ↦
+      (-asymptoticContactDrift 1 1 1 z.2 * deriv (fun y ↦ φ (z.1, y)) z.2 +
+        (1 / 2) * (1 : ℝ) ^ 2 * z.2 ^ 2 * iteratedDeriv 2 (fun y ↦ φ (z.1, y)) z.2) *
+        f z.1 z.2) stateMeasure := by
+    refine (integrable_stateMeasure_mul_pow_exp (Q := fun v ↦ (1 - v ^ 2) ^ 3)
+      (by fun_prop) 4).congr ?_
+    rw [stateMeasure_def, Measure.prod_restrict]
+    filter_upwards [ae_restrict_mem (measurableSet_Icc.prod measurableSet_Ioi)] with z hz
+    have hc : 0 < z.2 := hz.2
+    rw [asymptoticContactDrift_of_ne_zero one_ne_zero, div_one, Real.rpow_neg hc.le,
+      Real.rpow_one, hdφc, hd2φc]
+    dsimp only [f]; field_simp [hc.ne']; ring
+  have hsV_int : Integrable (fun z : ℝ × ℝ ↦
+      φ z * (-deriv (fun w ↦ nonlocalOpinionDrift 1 P f w z.2 * f w z.2) z.1 +
+        (1 / 2) * (1 : ℝ) ^ 2 * iteratedDeriv 2 (fun w ↦ D w z.2 ^ 2 * f w z.2) z.1))
+      stateMeasure := by
+    have h1 := integrable_stateMeasure_mul_pow_exp
+      (Q := fun v ↦ v ^ 2 * (-p₁' v + (1 / 2) * p₂'' v)) (by fun_prop) 3
+    have h2 := integrable_stateMeasure_mul_pow_exp
+      (Q := fun v ↦ -p₁' v + (1 / 2) * p₂'' v) (by fun_prop) 5
+    refine (h1.add h2).congr (ae_of_all _ fun z ↦ ?_)
+    dsimp only [Pi.add_apply]; rw [hdW1v, hd2W2v]; dsimp only [φ]; ring
+  have hsC_int : Integrable (fun z : ℝ × ℝ ↦
+      φ z * (deriv (fun y ↦ asymptoticContactDrift 1 1 1 y * f z.1 y) z.2 +
+        (1 / 2) * (1 : ℝ) ^ 2 * iteratedDeriv 2 (fun y ↦ y ^ 2 * f z.1 y) z.2))
+      stateMeasure := by
+    have i2 := integrable_stateMeasure_mul_pow_exp
+      (Q := fun v ↦ -(3 / 2 : ℝ) * (v ^ 2 * (1 - v ^ 2) ^ 3)) (by fun_prop) 2
+    have i3 := integrable_stateMeasure_mul_pow_exp
+      (Q := fun v ↦ (25 / 2 : ℝ) * (v ^ 2 * (1 - v ^ 2) ^ 3)) (by fun_prop) 3
+    have i4 := integrable_stateMeasure_mul_pow_exp
+      (Q := fun v ↦ -(11 / 2 : ℝ) * (v ^ 2 * (1 - v ^ 2) ^ 3) -
+        (3 / 2 : ℝ) * (1 - v ^ 2) ^ 3) (by fun_prop) 4
+    have i5 := integrable_stateMeasure_mul_pow_exp
+      (Q := fun v ↦ (1 / 2 : ℝ) * (v ^ 2 * (1 - v ^ 2) ^ 3) +
+        (25 / 2 : ℝ) * (1 - v ^ 2) ^ 3) (by fun_prop) 5
+    have i6 := integrable_stateMeasure_mul_pow_exp
+      (Q := fun v ↦ -(11 / 2 : ℝ) * (1 - v ^ 2) ^ 3) (by fun_prop) 6
+    have i7 := integrable_stateMeasure_mul_pow_exp
+      (Q := fun v ↦ (1 / 2 : ℝ) * (1 - v ^ 2) ^ 3) (by fun_prop) 7
+    refine (((((i2.add i3).add i4).add i5).add i6).add i7).congr ?_
+    rw [stateMeasure_def, Measure.prod_restrict]
+    filter_upwards [ae_restrict_mem (measurableSet_Icc.prod measurableSet_Ioi)] with z hz
+    dsimp only [Pi.add_apply]
+    rw [hdW1c z.1 z.2 hz.2, hd2W2c z.1 z.2]
+    dsimp only [φ, q₁', q₂'']; ring
+  have hFluxV_neg1 : ∀ c ∈ Ioi (0 : ℝ), Tendsto (fun v ↦
+      φ (v, c) * (nonlocalOpinionDrift 1 P f v c * f v c -
+        (1 / 2) * (1 : ℝ) ^ 2 * deriv (fun w ↦ D w c ^ 2 * f w c) v)) (𝓝[>] (-1)) (𝓝 0) := by
+    intro c _
+    let G : ℝ → ℝ := fun v ↦ (v ^ 2 + c ^ 2) * (p₁ v - (1 / 2) * p₂' v) * (c ^ 3 * Real.exp (-c))
+    have hcont : Continuous G := by dsimp only [G, p₁, p₂']; fun_prop
+    have hG0 : G (-1) = 0 := by dsimp only [G, p₁, p₂']; norm_num
+    refine (hG0 ▸ hcont.continuousAt.tendsto.mono_left nhdsWithin_le_nhds).congr fun v ↦ ?_
+    rw [h_drift, hdW2v]; dsimp only [G, φ, p₁, f]; ring
+  have hFluxV_pos1 : ∀ c ∈ Ioi (0 : ℝ), Tendsto (fun v ↦
+      φ (v, c) * (nonlocalOpinionDrift 1 P f v c * f v c -
+        (1 / 2) * (1 : ℝ) ^ 2 * deriv (fun w ↦ D w c ^ 2 * f w c) v)) (𝓝[<] 1) (𝓝 0) := by
+    intro c _
+    let G : ℝ → ℝ := fun v ↦ (v ^ 2 + c ^ 2) * (p₁ v - (1 / 2) * p₂' v) * (c ^ 3 * Real.exp (-c))
+    have hcont : Continuous G := by dsimp only [G, p₁, p₂']; fun_prop
+    have hG0 : G 1 = 0 := by dsimp only [G, p₁, p₂']; norm_num
+    refine (hG0 ▸ hcont.continuousAt.tendsto.mono_left nhdsWithin_le_nhds).congr fun v ↦ ?_
+    rw [h_drift, hdW2v]; dsimp only [G, φ, p₁, f]; ring
+  have hDiffV_neg1 : ∀ c ∈ Ioi (0 : ℝ), Tendsto (fun v ↦
+      deriv (fun w ↦ φ (w, c)) v * (D v c ^ 2 * f v c)) (𝓝[>] (-1)) (𝓝 0) := by
+    intro c _
+    let G : ℝ → ℝ := fun v ↦ (2 * v) * ((1 - v ^ 2) ^ 5 * c ^ 3 * Real.exp (-c))
+    have hcont : Continuous G := by dsimp only [G]; fun_prop
+    have hG0 : G (-1) = 0 := by dsimp only [G]; norm_num
+    refine (hG0 ▸ hcont.continuousAt.tendsto.mono_left nhdsWithin_le_nhds).congr fun v ↦ ?_
+    rw [hdφv]; dsimp only [G, D, f]; ring
+  have hDiffV_pos1 : ∀ c ∈ Ioi (0 : ℝ), Tendsto (fun v ↦
+      deriv (fun w ↦ φ (w, c)) v * (D v c ^ 2 * f v c)) (𝓝[<] 1) (𝓝 0) := by
+    intro c _
+    let G : ℝ → ℝ := fun v ↦ (2 * v) * ((1 - v ^ 2) ^ 5 * c ^ 3 * Real.exp (-c))
+    have hcont : Continuous G := by dsimp only [G]; fun_prop
+    have hG0 : G 1 = 0 := by dsimp only [G]; norm_num
+    refine (hG0 ▸ hcont.continuousAt.tendsto.mono_left nhdsWithin_le_nhds).congr fun v ↦ ?_
+    rw [hdφv]; dsimp only [G, D, f]; ring
+  have hFluxC_0 : ∀ v ∈ Ioo (-1 : ℝ) 1, Tendsto (fun c ↦
+      φ (v, c) * (asymptoticContactDrift 1 1 1 c * f v c +
+        (1 / 2) * (1 : ℝ) ^ 2 * deriv (fun y ↦ y ^ 2 * f v y) c)) (𝓝[>] 0) (𝓝 0) := by
+    intro v _
+    let G : ℝ → ℝ := fun c ↦ (v ^ 2 + c ^ 2) * (1 - v ^ 2) ^ 3 * (q₁ c + (1 / 2) * q₂' c)
+    have hcont : Continuous G := by dsimp only [G, q₁, q₂']; fun_prop
+    have hG0 : G 0 = 0 := by dsimp only [G, q₁, q₂']; norm_num
+    refine (hG0 ▸ hcont.continuousAt.tendsto.mono_left nhdsWithin_le_nhds).congr' ?_
+    filter_upwards [self_mem_nhdsWithin] with c (hc : 0 < c)
+    rw [asymptoticContactDrift_of_ne_zero one_ne_zero, div_one, Real.rpow_neg hc.le,
+      Real.rpow_one, hdW2c]
+    dsimp only [G, φ, f, q₁]; field_simp [hc.ne']
+  have hFluxC_top : ∀ v ∈ Ioo (-1 : ℝ) 1, Tendsto (fun c ↦
+      φ (v, c) * (asymptoticContactDrift 1 1 1 c * f v c +
+        (1 / 2) * (1 : ℝ) ^ 2 * deriv (fun y ↦ y ^ 2 * f v y) c)) atTop (𝓝 0) := by
+    intro v _
+    let H : ℝ → ℝ := fun c ↦ (1 - v ^ 2) ^ 3 * (
+      (-1 / 2 : ℝ) * v ^ 2 * (c ^ 3 * Real.exp (-c)) +
+      (3 * v ^ 2) * (c ^ 4 * Real.exp (-c)) +
+      (-1 / 2 : ℝ) * (v ^ 2 + 1) * (c ^ 5 * Real.exp (-c)) +
+      (3 : ℝ) * (c ^ 6 * Real.exp (-c)) +
+      (-1 / 2 : ℝ) * (c ^ 7 * Real.exp (-c)))
+    have hlim : Tendsto H atTop (𝓝 0) := by
+      have h0 : Tendsto (fun c : ℝ ↦
+          (-1 / 2 : ℝ) * v ^ 2 * (c ^ 3 * Real.exp (-c)) +
+          (3 * v ^ 2) * (c ^ 4 * Real.exp (-c)) +
+          (-1 / 2 : ℝ) * (v ^ 2 + 1) * (c ^ 5 * Real.exp (-c)) +
+          (3 : ℝ) * (c ^ 6 * Real.exp (-c)) +
+          (-1 / 2 : ℝ) * (c ^ 7 * Real.exp (-c))) atTop (𝓝 0) := by
+        simpa using ((((tendsto_const_nhds.mul (tendsto_pow_mul_exp_neg_atTop 3)).add
+          (tendsto_const_nhds.mul (tendsto_pow_mul_exp_neg_atTop 4))).add
+          (tendsto_const_nhds.mul (tendsto_pow_mul_exp_neg_atTop 5))).add
+          (tendsto_const_nhds.mul (tendsto_pow_mul_exp_neg_atTop 6))).add
+          (tendsto_const_nhds.mul (tendsto_pow_mul_exp_neg_atTop 7))
+      simpa [H] using tendsto_const_nhds.mul h0
+    refine hlim.congr' ?_
+    filter_upwards [eventually_gt_atTop (0 : ℝ)] with c hc
+    rw [asymptoticContactDrift_of_ne_zero one_ne_zero, div_one, Real.rpow_neg hc.le,
+      Real.rpow_one, hdW2c]
+    dsimp only [H, φ, f, q₂']; field_simp [hc.ne']; ring
+  have hDiffC_0 : ∀ v ∈ Ioo (-1 : ℝ) 1, Tendsto (fun c ↦
+      deriv (fun y ↦ φ (v, y)) c * (c ^ 2 * f v c)) (𝓝[>] 0) (𝓝 0) := by
+    intro v _
+    let G : ℝ → ℝ := fun c ↦ 2 * (1 - v ^ 2) ^ 3 * c ^ 6 * Real.exp (-c)
+    have hcont : Continuous G := by dsimp only [G]; fun_prop
+    have hG0 : G 0 = 0 := by dsimp only [G]; norm_num
+    refine (hG0 ▸ hcont.continuousAt.tendsto.mono_left nhdsWithin_le_nhds).congr fun c ↦ ?_
+    rw [hdφc]; dsimp only [G, f]; ring
+  have hDiffC_top : ∀ v ∈ Ioo (-1 : ℝ) 1, Tendsto (fun c ↦
+      deriv (fun y ↦ φ (v, y)) c * (c ^ 2 * f v c)) atTop (𝓝 0) := by
+    intro v _
+    have hlim : Tendsto (fun c : ℝ ↦ (2 * (1 - v ^ 2) ^ 3) * (c ^ 6 * Real.exp (-c)))
+        atTop (𝓝 0) := by
+      simpa using tendsto_const_nhds.mul (tendsto_pow_mul_exp_neg_atTop 6)
+    refine hlim.congr fun c ↦ ?_
+    rw [hdφc]; dsimp only [f]; ring
+  exact jointFokkerPlanckWeakMainRHS_eq_strong_of_zeroFlux 1 1 1 1 1 1
+    hφ_cd hW1v_cd hW1c_cd hW2v_cd hW2c_cd hwV_int hwC_int hsV_int hsC_int
+    hFluxV_neg1 hFluxV_pos1 hDiffV_neg1 hDiffV_pos1
+    hFluxC_0 hFluxC_top hDiffC_0 hDiffC_top
 
 end Papers.arxiv_2307_00906

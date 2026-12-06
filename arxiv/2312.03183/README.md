@@ -21,6 +21,11 @@ Source audited: Shigeru Takata and Aoto Takahashi, *Note on the summational inva
   - `Papers.arxiv_2312_03183.farFieldCoeff_counterexample` (`Papers/arxiv_2312_03183/SourceErrata.lean`): for the positive physical parameter choice $\sigma = m = R = T = \omega = C = 1$ satisfying all standing hypotheses of Section 5, $\rho(P) / P^2 \to \frac{3}{8\pi}$ as $P \to \infty$, whereas $\frac{C \omega^2}{2 R T} = \frac{1}{2} \ne \frac{3}{8\pi}$.
   - `Papers.arxiv_2312_03183.tendsto_lambertWRadialProfile_div_sq` (`Papers/arxiv_2312_03183/FarFieldAsymptotics.lean`): proves the sharp asymptotic limit $\lim_{P \to \infty} \rho(P) / P^2 = \frac{3 m \omega^2}{8 \pi \sigma^3 R T}$ for all $\sigma, m, R, T, C > 0$ and $\omega \ne 0$.
 
+### 2. Explicit Regularity and Geometry Hypotheses (`Note20231128.tex`, Sections 3 and 4.2)
+
+- **Spatial $C^2$ regularity on an interior preconnected open subdomain (`SummationalRigidity.lean`)**: Following Remark 3.1 (`Note20231128.tex`, lines 375–384), `eq_affine_rot_of_isSummationalInvariantOn` makes explicit the assumption that $U \subseteq D$ is a nonempty preconnected open interior subdomain ($\bm{X} - \sigma\bm{\alpha} \in D$ for all $\bm{X} \in U$, $\bm{\alpha} \in S^2$) on which $\Psi(\cdot, \bm{\xi})$ is $C^2$ and $\Psi(\bm{Y}, \cdot)$ is differentiable.
+- **Boundary non-uniformity domain and continuity hypotheses (`BoundedDomain.lean`)**: For the radial-uniformity impossibility proofs at the cylindrical wall ($P = R_{\mathrm{cyl}}$, lines 775–788) and spherical wall ($r = R_{\mathrm{sph}}$, lines 916–926), `cylinder_not_radially_uniform` and `sphere_not_radially_uniform` explicitly require $0 < \sigma < 2 R_{\mathrm{cyl}}$ (resp. $0 < \sigma < 2 R_{\mathrm{sph}}$) so that an open spherical cap of inward collision directions remains inside the domain, together with continuity and strict positivity of $\rho$ and $g_2(\bm{X}, \cdot)$ on the domain.
+
 ## Source & Attribution
 
 - **Title**: *Note on the summational invariant and corresponding local Maxwellian for the Enskog equation*
@@ -39,7 +44,7 @@ In Section 5, the numerical quadrature curves plotted in Figure 1 are empirical 
 
 ## Module Map
 
-All declarations are exported through `Papers/arxiv_2312_03183.lean` under `namespace Papers.arxiv_2312_03183`:
+All declarations live in `Papers/arxiv_2312_03183/*.lean` under `namespace Papers.arxiv_2312_03183`:
 
 | Module | Paper Section(s) | Summary of Formalized Results |
 |:--- |:--- |:--- |

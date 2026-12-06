@@ -96,7 +96,7 @@ unrestricted-domain separation on $0^n$ (`Computability.natAsString n`). See
 `Papers.«arxiv-2303.13185».Curves` for Endnote 13 (`literalEnumUpperGraph` vs. `enumUpperGraph`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2303_13185
 
@@ -230,7 +230,8 @@ private lemma mem_upperGraph_shift_of_le {g : ℕ → EReal} {k k' : ℕ} {y v r
     (hr : 0 ≤ r) (hk : |(k : ℝ) - (k' : ℝ)| ≤ r)
     (hg : g k' ≤ (v : EReal)) (hv : v ≤ y + r) :
     ∃ q ∈ upperGraph g, |(k : ℝ) - (q.1 : ℝ)| ≤ r ∧ |y - q.2| ≤ r :=
-  ⟨(k', max y v), hg.trans (EReal.coe_le_coe_iff.mpr (le_max_right y v)), hk, abs_sub_max_le hr hv⟩
+  ⟨(k', max y v), mem_upperGraph_iff.mpr (hg.trans (EReal.coe_le_coe_iff.mpr (le_max_right y v))),
+    hk, abs_sub_max_le hr hv⟩
 
 end Preliminaries
 
@@ -251,7 +252,7 @@ theorem exists_resourceCurve_optCurve_equiv :
   have hr_nn : 0 ≤ r := by have := logb_two_add_two_nonneg n; dsimp only [r]; positivity
   set Δ := c₁ * Nat.log2 (n + 2) + c₀
   have hΔ_le : (Δ : ℝ) ≤ r := cast_log2_linear_le_logb le_rfl le_rfl
-  refine ⟨?_, ?_⟩
+  refine ⟨isWithinNeighborhood_iff.mpr ?_, isWithinNeighborhood_iff.mpr ?_⟩
   · rintro ⟨k, y⟩ hp
     obtain ⟨m, hm_bb, hmy⟩ := mem_upperGraph_resourceCurve_iff.mp hp
     obtain ⟨S, hxS, -, hS_comp, hS_def⟩ := (heq n x hxlen k y).2 ⟨m, hm_bb, hmy⟩
@@ -264,7 +265,7 @@ theorem exists_resourceCurve_optCurve_equiv :
     have hbb' : plainComplexityBounded (busyBeaver (k + Δ)) x ≤ (m : ℕ∞) := by
       simpa only [Nat.add_assoc, Δ] using hm_bb
     have hres : resourceCurve x (k + Δ) ≤ (((m : ℝ) - (plainComplexity x : ℝ) : ℝ) : EReal) :=
-      mem_upperGraph_resourceCurve_iff.mpr ⟨m, hbb', le_rfl⟩
+      mem_upperGraph_iff.mp (mem_upperGraph_resourceCurve_iff.mpr ⟨m, hbb', le_rfl⟩)
     exact mem_upperGraph_shift_of_le hr_nn
       (abs_natCast_sub_le_of_le_add (Nat.le_add_right k Δ) le_rfl hΔ_le)
       hres (by dsimp only [r]; linarith)
@@ -283,7 +284,7 @@ theorem exists_optCurve_stochCurve_equiv :
   refine ⟨C₁, C₀, fun n x hxlen ↦ ?_⟩
   let r : ℝ := (C₁ : ℝ) * Real.logb 2 (n + 2) + (C₀ : ℝ)
   have hr_nn : 0 ≤ r := by have := logb_two_add_two_nonneg n; dsimp only [r]; positivity
-  refine ⟨?_, ?_⟩
+  refine ⟨isWithinNeighborhood_iff.mpr ?_, isWithinNeighborhood_iff.mpr ?_⟩
   · rintro ⟨k, y⟩ hp
     obtain ⟨S, hxS, hSk, hSy⟩ := mem_upperGraph_optCurve_iff.mp hp
     have hrd := ha n x hxlen S hxS
@@ -344,7 +345,7 @@ noncomputable def rawStructureCurve (x : List Bool) (k : ℕ) : EReal :=
 
 lemma rawStructureCurve_def (x : List Bool) (k : ℕ) :
     rawStructureCurve x k =
-      (k : EReal) + structureFn x k - ((plainComplexity x : ℝ) : EReal) := rfl
+      (k : EReal) + structureFn x k - ((plainComplexity x : ℝ) : EReal) := by rfl
 
 /-- At `k = 0`, `rawStructureCurve x 0 = ⊤`. -/
 @[simp, grind =]
@@ -388,7 +389,7 @@ def restrictedUpperGraph (x : List Bool) (f : ℕ → EReal) : Set (ℕ × ℝ) 
   {p ∈ upperGraph f | p.1 ≤ plainComplexity x}
 
 lemma restrictedUpperGraph_def (x : List Bool) (f : ℕ → EReal) :
-    restrictedUpperGraph x f = {p ∈ upperGraph f | p.1 ≤ plainComplexity x} := rfl
+    restrictedUpperGraph x f = {p ∈ upperGraph f | p.1 ≤ plainComplexity x} := by rfl
 
 @[simp, grind =]
 lemma mem_restrictedUpperGraph_iff {x : List Bool} {f : ℕ → EReal} {p : ℕ × ℝ} :
@@ -535,7 +536,7 @@ theorem exists_restrictedUpperGraph_optCurve_rawStructureCurve_equiv :
   refine ⟨C₁, C₀, fun n x hxlen ↦ ?_⟩
   let r : ℝ := (C₁ : ℝ) * Real.logb 2 (n + 2) + (C₀ : ℝ)
   have hr_nn : 0 ≤ r := by have := logb_two_add_two_nonneg n; dsimp only [r]; positivity
-  refine ⟨?_, IsWithinNeighborhood.of_subset hr_nn fun p hp ↦
+  refine ⟨isWithinNeighborhood_iff.mpr ?_, IsWithinNeighborhood.of_subset hr_nn fun p hp ↦
     ⟨upperGraph_rawStructureCurve_subset x hp.1, hp.2⟩⟩
   rintro ⟨k, y⟩ hmem
   obtain ⟨hp, hk_cx⟩ := mem_restrictedUpperGraph_iff.mp hmem
@@ -704,7 +705,8 @@ theorem not_global_stochCurve_rawStructureCurve_equiv :
   obtain ⟨c, hgap⟩ := exists_natAsString_rawStructureCurve_linear_gap
   obtain ⟨n, hn_comp, hgt⟩ := exists_dyadic_witness_gt_log_bound c c₁ c₀
   obtain ⟨-, hmem_stoch, hdist⟩ := hgap n hn_comp
-  obtain ⟨q, hq_mem, hq₁, hq₂⟩ := hcov n (natAsString n) (length_natAsString n) (n, 0) hmem_stoch
+  obtain ⟨q, hq_mem, hq₁, hq₂⟩ :=
+    isWithinNeighborhood_iff.mp (hcov n (natAsString n) (length_natAsString n)) (n, 0) hmem_stoch
   linarith [hdist q hq_mem, max_le hq₁ hq₂]
 
 /-- Refutation of global $O(\log n)$-neighborhood covering of `upperGraph (resourceCurve x)` by
@@ -717,7 +719,8 @@ theorem not_global_resourceCurve_rawStructureCurve_equiv :
   obtain ⟨c, hgap⟩ := exists_natAsString_rawStructureCurve_linear_gap
   obtain ⟨n, hn_comp, hgt⟩ := exists_dyadic_witness_gt_log_bound c c₁ c₀
   obtain ⟨hmem_res, -, hdist⟩ := hgap n hn_comp
-  obtain ⟨q, hq_mem, hq₁, hq₂⟩ := hcov n (natAsString n) (length_natAsString n) (n, 0) hmem_res
+  obtain ⟨q, hq_mem, hq₁, hq₂⟩ :=
+    isWithinNeighborhood_iff.mp (hcov n (natAsString n) (length_natAsString n)) (n, 0) hmem_res
   linarith [hdist q hq_mem, max_le hq₁ hq₂]
 
 /-- Refutation of global $O(\log n)$-neighborhood covering of `upperGraph (optCurve x)` by
@@ -818,12 +821,16 @@ theorem exists_nondegenerate_bimodal_curve_word :
       have hlb := hopt_ge_α hxS hSα
       rw [show ((n / 5 : ℕ) : EReal) = (((n / 5 : ℕ) : ℝ) : EReal) by rfl, EReal.coe_le_coe_iff]
       linarith
-  · refine (le_iInf fun ⟨S, hxS, hSα⟩ ↦ ?_).trans (antitone_optCurve x hn5_le_α)
+  · refine le_trans ?_ (antitone_optCurve x hn5_le_α)
+    rw [optCurve_def]
+    refine le_iInf fun ⟨S, hxS, hSα⟩ ↦ ?_
     rw [show ((n / 5 : ℕ) : EReal) = (((n / 5 : ℕ) : ℝ) : EReal) by rfl, EReal.coe_le_coe_iff]
     have hlb := hopt_ge_α hxS hSα
     have hr_nn : 0 ≤ (r₁ : ℝ) * Real.logb 2 (n + 2) + (r₀ : ℝ) := by positivity
     linarith
-  · refine (le_iInf fun ⟨S, hxS, hSα⟩ ↦ ?_).trans (antitone_stochCurve x hn5_le_α)
+  · refine le_trans ?_ (antitone_stochCurve x hn5_le_α)
+    rw [stochCurve_def]
+    refine le_iInf fun ⟨S, hxS, hSα⟩ ↦ ?_
     rw [show ((n / 5 : ℕ) : EReal) = (((n / 5 : ℕ) : ℝ) : EReal) by rfl, EReal.coe_le_coe_iff]
     have hrd := hrd_gt_β hxS hSα
     have hn5_β : ((n / 5 : ℕ) : ℝ) ≤ (β : ℝ) := by

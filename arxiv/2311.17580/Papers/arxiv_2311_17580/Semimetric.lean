@@ -67,7 +67,7 @@ finite cover, $\rho$ is called admissible.
 ## Source correspondence
 
 Coverage of `main.tex` (`arXiv:2311.17580v1`):
-- Section 1.1 (`\label{section_scaling_entropy}`, lines 202–211):
+- Section 1.1 (lines 202–211):
   - Measurable and summable semimetrics (line 205): `MeasureTheory.IsMeasurableSemimetric`,
     `MeasureTheory.IsSummableSemimetric`.
   - $\varepsilon$-entropy and infinite fallback (lines 205–209):
@@ -79,9 +79,9 @@ Coverage of `main.tex` (`arXiv:2311.17580v1`):
     `MeasureTheory.cutSemimetric`, `MeasureTheory.isAdmissibleSemimetric_cutSemimetric`,
     `MeasureTheory.stdBorelMetric`, `MeasureTheory.isAdmissibleSemimetric_stdBorelMetric`.
 - Section 1.3 (`lines 268–286`):
-  - Lemma 6 (`\label{lm_lowerbound}`, lines 270–276):
+  - Lemma 8 (lines 270–276):
     `MeasureTheory.exists_epsEntropy_two_mul_sqrt_le_avg`.
-  - Lemma 7 (`\label{lm_upperbound}`, lines 278–285):
+  - Lemma 9 (lines 278–285):
     `MeasureTheory.epsEntropy_two_mul_sqrt_avg_le_two_mul_sum`.
 
 ## Formalization Notes
@@ -1163,7 +1163,7 @@ private lemma markov_sum_bad_cell_le {X : Type*} [MeasurableSpace X] (μ : Measu
       rwa [mul_inv_cancel_left₀ hk_pos.ne'] at hle
     _ = ENNReal.ofReal ((k : ℝ) * ε) * μ A := by simp
 
-/-- Cover-level core of Petrov–Zatitskiy Lemma 6 with an opaque cover size `N : ℕ`. -/
+/-- Cover-level core of Petrov–Zatitskiy Lemma 8 with an opaque cover size `N : ℕ`. -/
 private lemma exists_fin_isEpsEntropyCover_of_avg {X : Type*} [MeasurableSpace X]
     (μ : Measure X) [IsProbabilityMeasure μ] {k N : ℕ} (hk : 0 < k)
     (ρ : Fin k → X → X → ℝ) (hadm : ∀ i, IsAdmissibleSemimetric μ (ρ i))
@@ -1316,7 +1316,7 @@ theorem exists_epsEntropy_two_mul_sqrt_le_avg
   exact (epsEntropy_le_logb_iff (hadm m) (mul_pos zero_lt_two (Real.sqrt_pos.mpr hε0))
     (minEpsEntropyCover_pos hex)).mpr hm_cov
 
-/-- Cover-level core of Petrov–Zatitskiy Lemma 7 with opaque cover sizes `m : Fin k → ℕ`. -/
+/-- Cover-level core of Petrov–Zatitskiy Lemma 9 with opaque cover sizes `m : Fin k → ℕ`. -/
 private lemma isEpsEntropyCover_avg_option_prod {X : Type*} [MeasurableSpace X]
     (μ : Measure X) {k : ℕ} (hk : 0 < k) (ρ : Fin k → X → X → ℝ)
     {S : Set X} (hS_meas : MeasurableSet S) (hS_compl : μ Sᶜ = 0)

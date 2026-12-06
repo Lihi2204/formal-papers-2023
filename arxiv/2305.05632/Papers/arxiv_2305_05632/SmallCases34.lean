@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Benedek Kovács, Zoltán Lóránt Nagy,
-   "Avoiding intersections of given size in finite affine spaces AG(n,2)", arXiv:2305.05632,
+   "Avoiding intersections of given size in finite affine spaces AG(n,2)", arXiv:2305.05632v3,
    https://arxiv.org/abs/2305.05632, DOI: https://doi.org/10.1016/j.jcta.2024.105959. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -38,9 +38,9 @@ All proofs rely solely on standard Lean axioms.
 
 ## Source correspondence
 
-* Proposition (`main.tex`, lines 321–334):
+* Proposition 2.9 (`main.tex`, lines 326–339):
   `forcingSpectrum_three_four`.
-* Remark (`main.tex`, lines 336–338):
+* Remark 2.10 (`main.tex`, lines 341–343):
   `exists_general_position_finset`, `not_isForcing_half_flat_of_le`,
   `not_exists_const_forcing_half_flat`, `not_forall_isForcing_half_flat_of_four_le`.
 

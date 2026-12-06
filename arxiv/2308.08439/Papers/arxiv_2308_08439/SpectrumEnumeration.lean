@@ -14,7 +14,7 @@ public import Papers.arxiv_2308_08439.RoucheZeroCount
 # Eigenvalue Localization and Full Spectrum Enumeration for Two-Delay Dirac Operators
 
 This module formalizes the eigenvalue localization and global multiplicity enumeration parts of
-Theorem 2.1 (`\label{th1}`, lines 288–301 of `DiracTwoDelays.tex`) in `arXiv:2308.08439v1`
+Theorem 2.1 (lines 288–301 of `DiracTwoDelays.tex`) in `arXiv:2308.08439v1`
 (under standard Lean axioms).
 
 ## Main declarations
@@ -26,7 +26,7 @@ Theorem 2.1 (`\label{th1}`, lines 288–301 of `DiracTwoDelays.tex`) in `arXiv:2
 
 ## Source correspondence
 
-* Section 2 (`\label{th1}`, lines 288–301 of `DiracTwoDelays.tex`).
+* Section 2 (Theorem 2.1, lines 288–301 of `DiracTwoDelays.tex`).
 -/
 
 public section
@@ -35,7 +35,7 @@ noncomputable section
 
 namespace Papers.arxiv_2308_08439
 
-/-- **Theorem 2.1 (`\label{th1}`, lines 288–301, existence and localization)**:
+/-- **Theorem 2.1 (lines 288–301, existence and localization)**:
 for $\pi / 3 \le a_1 \le a_2 < \pi$ and $j \in \mathrm{Fin}\, 2$, for all sufficiently large
 $|n| \in \mathbb{Z}$, the characteristic function $\Delta_j^m(\lambda)$ has a unique zero
 $\lambda_{n,j}^m$ inside the open disk $B(n - j / 2, 1 / 4)$ (which equals $B(n + (1 - (j + 1)) / 2,
@@ -149,11 +149,15 @@ unperturbed eigenvalues inside $B(0, N + (1 - j) / 2)$. -/
 def latticeWindow (N : ℕ) (j : Fin 2) : Finset ℤ :=
   Fin.cases (Finset.Icc (-(N : ℤ)) (N : ℤ)) (fun _ ↦ Finset.Icc (-(N : ℤ) + 1) (N : ℤ)) j
 
-private lemma latticeWindow_zero (N : ℕ) :
-    latticeWindow N 0 = Finset.Icc (-(N : ℤ)) (N : ℤ) := rfl
+/-- Specialization of `latticeWindow` at `j = 0`: `Finset.Icc (-N : ℤ) N`. -/
+theorem latticeWindow_zero (N : ℕ) :
+    latticeWindow N 0 = Finset.Icc (-(N : ℤ)) (N : ℤ) := by
+  simp [latticeWindow]
 
-private lemma latticeWindow_one (N : ℕ) :
-    latticeWindow N 1 = Finset.Icc (-(N : ℤ) + 1) (N : ℤ) := rfl
+/-- Specialization of `latticeWindow` at `j = 1`: `Finset.Icc (-N + 1 : ℤ) N`. -/
+theorem latticeWindow_one (N : ℕ) :
+    latticeWindow N 1 = Finset.Icc (-(N : ℤ) + 1) (N : ℤ) := by
+  simp [latticeWindow]; rfl
 
 private lemma card_latticeWindow (N : ℕ) (j : Fin 2) :
     (latticeWindow N j).card = 2 * N + (1 - j.val) := by
@@ -282,7 +286,7 @@ private lemma finsum_unperturbed_ball (N : ℕ) (j : Fin 2) :
     analyticOrderNatAt_unperturbedCharFun_latticePoint n j
   rw [Finset.sum_congr rfl h_one, Finset.sum_const, smul_eq_mul, mul_one, card_latticeWindow]
 
-/-- **Theorem 2.1 (`\label{th1}`, lines 288–301, full spectrum enumeration with multiplicity)**:
+/-- **Theorem 2.1 (lines 288–301, full spectrum enumeration with multiplicity)**:
 for $\pi / 3 \le a_1 \le a_2 < \pi$ and $j \in \mathrm{Fin}\, 2$, there exists a sequence
 $(\lambda_{n,j}^m)_{n \in \mathbb{Z}}$ of zeros of $\Delta_j^m$ such that:
 1. for all sufficiently large $|n|$, $\lambda_{n,j}^m$ is the unique zero in

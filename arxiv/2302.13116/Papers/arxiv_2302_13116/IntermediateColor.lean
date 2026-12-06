@@ -105,7 +105,7 @@ theorem colorContext_pow {α : Type*} {V : VPAlphabet α} (c : Context V) (k : �
     colorContext (c ^ k) = colorContext c ^ k := by
   induction k with
   | zero => exact colorContext_one
-  | succ k ih => rw [pow_succ, pow_succ, colorContext_mul, ih]
+  | succ k ih => rw [pow_succ, pow_succ, colorContext_mul (c ^ k) c, ih]
 
 theorem colorContext_ofPair {α : Type*} {V : VPAlphabet α} (x y : WellMatchedWord V) :
     colorContext (Context.ofPair x y) =

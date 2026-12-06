@@ -10,7 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2308_13188.Defs
+public import PaperLib.Analysis.Complex.BohrInequality.Basic
 public import Mathlib.Analysis.Complex.Basic
 
 import PaperLib.Analysis.Complex.BohrInequality.KayumovPonnusamy
@@ -46,13 +46,12 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-- `main.tex`: `\label{B-th-33.11}` (lines 507–517),
-  `\label{Lemm-1.2}` (lines 519–525), `\label{Th-4.2}` (lines 527–537),
-  `\label{Th-4.3}` (lines 539–552).
+- `main.tex`: Theorem 3.1 (lines 507–517), Lemma 3.1 (lines 519–525),
+  Theorem 3.2 (lines 527–537), and Theorem 3.3 (lines 539–552).
 
 ## Formalization notes
 
-- In `\label{Th-4.3}` (`main.tex:548–550`), the cubic defining $r'_{a_0}$ is printed with leading
+- In Theorem 3.3 (`main.tex:548–550`), the cubic defining $r'_{a_0}$ is printed with leading
   coefficient $1 - |a_0|^3$ (and described as having a unique positive root on $(0, \infty)$)
   rather than the sharp leading coefficient $1 - |a_0|^2$ with unique root in $(0, 1)$. For
   $|a_0| = 1/2$, `refined_indiv_bohr_cubic_typo_counterexample` exhibits a point below the root of
@@ -243,7 +242,7 @@ theorem bohrRogosinskiSqRadius_one : bohrRogosinskiSqRadius 1 = 1 / 3 := by
 
 end BohrRogosinskiRadii
 
-/-! ### Analytic Bohr–Rogosinski Theorems (`B-th-33.11`, `Lemm-1.2`, `Th-4.2`) -/
+/-! ### Analytic Bohr–Rogosinski Theorems (Theorem 3.1, Lemma 3.1, Theorem 3.2) -/
 
 section AnalyticBohrRogosinski
 
@@ -260,7 +259,7 @@ private lemma bohr_rogosinski_extra_nonneg (f : ℂ → ℂ) (N : ℕ) {r : ℝ}
     mul_nonneg (add_nonneg (by positivity) (div_nonneg hr0 (by linarith)))
       (tsum_nonneg fun _ ↦ by positivity)⟩
 
-/-- **Refined squared-tail lemma** (`\label{Lemm-1.2}`, Liu–Liu–Ponnusamy) with explicit
+/-- **Refined squared-tail lemma** (Lemma 3.1, Liu–Liu–Ponnusamy) with explicit
 $\mathrm{sgn}(t)$ factor for $t = \lfloor (N - 1)/2 \rfloor$ and $N \ge 1$. -/
 theorem lemma_3_2_carlson_pvw_tail {f : ℂ → ℂ} (hf : Complex.IsUnitDiscSelfMap f)
     {N : ℕ} (hN : 1 ≤ N) {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1) :
@@ -389,7 +388,7 @@ theorem bohr_rogosinski_ineq {f : ℂ → ℂ} (hf : Complex.IsUnitDiscSelfMap f
 /-- **Sharpness of $R_N$ in the first Bohr–Rogosinski inequality**:
 for every $N \ge 1$ and $r \in (R_N, 1)$, there exist $f \in \mathcal{B}$ and $z \in \mathbb{D}$
 with $|z| = r$ such that $|f(z)| + \sum_{n=N}^\infty |a_n| r^n > 1$. -/
-theorem bohr_rogosinski_ineq_sharp {N : ℕ} (hN : 1 ≤ N) {r : ℝ}
+theorem bohr_rogosinski_ineq_sharp {N : ℕ} (hN : 1 ≤ N) (r : ℝ)
     (hr_gt : bohrRogosinskiRadius N < r) (hr1 : r < 1) :
     ∃ f : ℂ → ℂ, Complex.IsUnitDiscSelfMap f ∧ ∃ z ∈ ball (0 : ℂ) 1, ‖z‖ = r ∧
       1 < ‖f z‖ + ∑' k : ℕ, ‖Complex.taylorCoeffAtZero f (N + k)‖ * r ^ (N + k) := by
@@ -430,7 +429,7 @@ theorem bohr_rogosinski_ineq_sharp {N : ℕ} (hN : 1 ≤ N) {r : ℝ}
     linarith
 
 /-- **Sharpness of $R_N$ in the first refined Bohr–Rogosinski inequality**. -/
-theorem refined_bohr_rogosinski_ineq_sharp {N : ℕ} (hN : 1 ≤ N) {r : ℝ}
+theorem refined_bohr_rogosinski_ineq_sharp {N : ℕ} (hN : 1 ≤ N) (r : ℝ)
     (hr_gt : bohrRogosinskiRadius N < r) (hr1 : r < 1) :
     let t : ℕ := (N - 1) / 2
     ∃ f : ℂ → ℂ, Complex.IsUnitDiscSelfMap f ∧ ∃ z ∈ ball (0 : ℂ) 1, ‖z‖ = r ∧
@@ -441,7 +440,7 @@ theorem refined_bohr_rogosinski_ineq_sharp {N : ℕ} (hN : 1 ≤ N) {r : ℝ}
           (∑' k : ℕ,
             ‖Complex.taylorCoeffAtZero f (t + 1 + k)‖ ^ 2 * r ^ (2 * (t + 1 + k))) := by
   intro t
-  obtain ⟨f, hf, z, hz_ball, hzr, hgt⟩ := bohr_rogosinski_ineq_sharp hN hr_gt hr1
+  obtain ⟨f, hf, z, hz_ball, hzr, hgt⟩ := bohr_rogosinski_ineq_sharp hN r hr_gt hr1
   have hr0 : 0 ≤ r := hzr ▸ norm_nonneg z
   refine ⟨f, hf, z, hz_ball, hzr, ?_⟩
   obtain ⟨hnn1, hnn2⟩ := bohr_rogosinski_extra_nonneg f N hr0 hr1
@@ -521,7 +520,7 @@ theorem bohr_rogosinski_sq_ineq {f : ℂ → ℂ} (hf : Complex.IsUnitDiscSelfMa
   linarith
 
 /-- **Sharpness of $R'_N$ in the second Bohr–Rogosinski inequality**. -/
-theorem bohr_rogosinski_sq_ineq_sharp {N : ℕ} (hN : 1 ≤ N) {r : ℝ}
+theorem bohr_rogosinski_sq_ineq_sharp {N : ℕ} (hN : 1 ≤ N) (r : ℝ)
     (hr_gt : bohrRogosinskiSqRadius N < r) (hr1 : r < 1) :
     ∃ f : ℂ → ℂ, Complex.IsUnitDiscSelfMap f ∧ ∃ z ∈ ball (0 : ℂ) 1, ‖z‖ = r ∧
       1 < ‖f z‖ ^ 2 + ∑' k : ℕ, ‖Complex.taylorCoeffAtZero f (N + k)‖ * r ^ (N + k) := by
@@ -564,7 +563,7 @@ theorem bohr_rogosinski_sq_ineq_sharp {N : ℕ} (hN : 1 ≤ N) {r : ℝ}
     linarith
 
 /-- **Sharpness of $R'_N$ in the second refined Bohr–Rogosinski inequality**. -/
-theorem refined_bohr_rogosinski_sq_ineq_sharp {N : ℕ} (hN : 1 ≤ N) {r : ℝ}
+theorem refined_bohr_rogosinski_sq_ineq_sharp {N : ℕ} (hN : 1 ≤ N) (r : ℝ)
     (hr_gt : bohrRogosinskiSqRadius N < r) (hr1 : r < 1) :
     let t : ℕ := (N - 1) / 2
     ∃ f : ℂ → ℂ, Complex.IsUnitDiscSelfMap f ∧ ∃ z ∈ ball (0 : ℂ) 1, ‖z‖ = r ∧
@@ -575,7 +574,7 @@ theorem refined_bohr_rogosinski_sq_ineq_sharp {N : ℕ} (hN : 1 ≤ N) {r : ℝ}
           (∑' k : ℕ,
             ‖Complex.taylorCoeffAtZero f (t + 1 + k)‖ ^ 2 * r ^ (2 * (t + 1 + k))) := by
   intro t
-  obtain ⟨f, hf, z, hz_ball, hzr, hgt⟩ := bohr_rogosinski_sq_ineq_sharp hN hr_gt hr1
+  obtain ⟨f, hf, z, hz_ball, hzr, hgt⟩ := bohr_rogosinski_sq_ineq_sharp hN r hr_gt hr1
   have hr0 : 0 ≤ r := hzr ▸ norm_nonneg z
   refine ⟨f, hf, z, hz_ball, hzr, ?_⟩
   obtain ⟨hnn1, hnn2⟩ := bohr_rogosinski_extra_nonneg f N hr0 hr1
@@ -588,7 +587,7 @@ end AnalyticBohrRogosinski
 section IndividualRefinedBohrRogosinski
 
 /-- Individual refined Bohr–Rogosinski radius
-$r_{a_0} = \frac{2}{3 + a + \sqrt{5}(1 + a)}$ from `\label{Th-4.3}`. -/
+$r_{a_0} = \frac{2}{3 + a + \sqrt{5}(1 + a)}$ from Theorem 3.3. -/
 noncomputable def refinedIndivRadius (a : ℝ) : ℝ :=
   2 / (3 + a + Real.sqrt 5 * (1 + a))
 
@@ -677,7 +676,7 @@ theorem refined_indiv_bohr_ineq {f : ℂ → ℂ} (hf : Complex.IsUnitDiscSelfMa
 
 /-- **Sharpness of $r_{a_0}$ for every $a \in [0, 1)$**: for any
 $r \in (r_a, 1)$, `Complex.bohrExtremal a` satisfies $|f_a(0)| = a$ and $A(-r) > 1$. -/
-theorem refined_indiv_bohr_ineq_sharp {a r : ℝ} (ha0 : 0 ≤ a) (ha1 : a < 1)
+theorem refined_indiv_bohr_ineq_sharp {a : ℝ} (r : ℝ) (ha0 : 0 ≤ a) (ha1 : a < 1)
     (hr_gt : refinedIndivRadius a < r) (hr1 : r < 1) :
     let f := Complex.bohrExtremal a
     Complex.IsUnitDiscSelfMap f ∧ ‖Complex.taylorCoeffAtZero f 0‖ = a ∧
@@ -805,7 +804,7 @@ theorem refinedIndivSqRadius_bounds {a : ℝ} (ha0 : 0 ≤ a) (ha1 : a < 1) :
     have := hP_anti (by positivity) hr_mem.2.le hge
     linarith [show P r₀ = 0 from hr_eq]
 
-/-- **Individual refined Bohr–Rogosinski inequality, second part** (`\label{Th-4.3}`, repaired):
+/-- **Individual refined Bohr–Rogosinski inequality, second part** (Theorem 3.3, repaired):
 for $f \in \mathcal{B}$ and $|z| = r \le r'_{|a_0|}$,
 $B(z) := |f(z)|^2 + \sum_{n=1}^\infty |a_n| r^n + \left(\frac{1}{1+|a_0|} + \frac{r}{1-r}\right)
 \sum_{n=1}^\infty |a_n|^2 r^{2n} \le 1$. -/
@@ -854,7 +853,7 @@ theorem refined_indiv_bohr_sq_ineq {f : ℂ → ℂ} (hf : Complex.IsUnitDiscSel
 
 /-- **Sharpness of $r'_a$ for every $a \in [0, 1)$**: for any
 $r \in (r'_a, 1)$, `Complex.bohrExtremal a` satisfies $|f_a(0)| = a$ and $B(-r) > 1$. -/
-theorem refined_indiv_bohr_sq_ineq_sharp {a r : ℝ} (ha0 : 0 ≤ a) (ha1 : a < 1)
+theorem refined_indiv_bohr_sq_ineq_sharp {a : ℝ} (r : ℝ) (ha0 : 0 ≤ a) (ha1 : a < 1)
     (hr_gt : refinedIndivSqRadius a < r) (hr1 : r < 1) :
     let f := Complex.bohrExtremal a
     Complex.IsUnitDiscSelfMap f ∧ ‖Complex.taylorCoeffAtZero f 0‖ = a ∧
@@ -904,7 +903,7 @@ theorem refined_indiv_bohr_sq_ineq_sharp {a r : ℝ} (ha0 : 0 ≤ a) (ha1 : a < 
       div_pos (mul_pos (by nlinarith) (by linarith)) (by positivity)
     linarith
 
-/-- **Counterexample to the $1 - |a_0|^3$ cubic typo in `\label{Th-4.3}` (`main.tex:550`)**:
+/-- **Counterexample to the $1 - |a_0|^3$ cubic typo in Theorem 3.3 (`main.tex:550`)**:
 there exist $f \in \mathcal{B}$, a unique root $r_{\mathrm{lit}} \in (0, 1)$ of
 $(1 - |a_0|^3) r^3 - (1 + 2|a_0|) r^2 - 2r + 1 = 0$, and $z \in \mathbb{D}$ with
 $|z| = r < r_{\mathrm{lit}}$ for which $B(z) > 1$. -/

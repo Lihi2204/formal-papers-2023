@@ -38,7 +38,8 @@ Formalization of Section 4 of Allan Borodin and Christodoulos Karavasilis,
 - Unknown-lengths / unknown-`k` reservoir-sampling online variant (`arbReservoirAlg`,
   `arbReservoirAlg_eq_arbAlg`, `theorem_arb_reservoir_2k_competitive`, `main.tex:622`).
 - Unweighted non-revoking randomized `2k`-competitive algorithm (`greedyOnLength`,
-  `classifyGreedyAlg`, `theorem_unweighted_no_revoke_2k`, `main.tex:622`).
+  `distinctLengthsSeq`, `greedyOnLengthIndex`, `classifyGreedyAlg`,
+  `theorem_unweighted_no_revoke_2k`, `main.tex:622`).
 -/
 
 public section
@@ -162,7 +163,7 @@ public theorem fungParityRunFrom_append (L : ℝ) (b : Bool) (S : Finset Weighte
 public theorem fungParityRun_append_singleton (L : ℝ) (b : Bool) (inst : List WeightedInterval)
     (x : WeightedInterval) :
     fungParityRun L b (inst ++ [x]) = fungParityStep L b (fungParityRun L b inst) x := by
-  rw [fungParityRun, fungParityRunFrom_append]
+  rw [fungParityRun, fungParityRunFrom_append L b ∅ inst [x]]
   rfl
 
 /-- `fungParityStep` is unchanged if `x.interval.length ≠ L`. -/
@@ -1012,21 +1013,321 @@ public theorem greedyOnLength_two_competitive (L : ℝ) (inst : List HalfOpenInt
         (fun I hIO ↦ hlen I (hO.mem hIO)) (greedyOnLength_mem_length L inst hJS)
     _ = 2 * S.card := by simp [mul_comm]
 
-/-- Classify-and-randomly-select irrevocable (no-revoking) randomized algorithm for unweighted
-any-order interval selection (`main.tex:622`). -/
-public noncomputable def classifyGreedyAlg (Ls : Finset ℝ) (hne : Ls.Nonempty) :
-    PMF IrrevocableDetAlg :=
-  (Cslib.Probability.PMF.uniformOfFinset Ls hne).map greedyOnLength
-
-/-- Theorem (`main.tex:622`): `classifyGreedyAlg` is a `2k`-competitive randomized algorithm
-for unweighted any-order interval selection that never revokes accepted intervals. -/
-public theorem theorem_unweighted_no_revoke_2k {Ls : Finset ℝ} (hne : Ls.Nonempty)
-    (inst : List HalfOpenInterval) (hcov : ∀ I ∈ inst, I.length ∈ Ls) :
-    (optSize inst : ℝ) ≤
-      2 * (Ls.card : ℝ) *
-        expectedCard ((classifyGreedyAlg Ls hne).map (fun A ↦ A.toDetAlg.run inst)) := by
+private noncomputable def distinctLengthsStep (acc : List ℝ) (I : HalfOpenInterval) : List ℝ := by
   classical
+  exact if I.length ∈ acc then acc else acc ++ [I.length]
+
+/-- Ordered list of distinct interval lengths appearing in `inst`, in order of first arrival. -/
+public noncomputable def distinctLengthsSeq (inst : List HalfOpenInterval) : List ℝ :=
+  inst.foldl distinctLengthsStep []
+
+private theorem distinctLengthsStep_nodup {acc : List ℝ} (hnd : acc.Nodup)
+    (I : HalfOpenInterval) : (distinctLengthsStep acc I).Nodup := by
+  classical
+  unfold distinctLengthsStep
+  split_ifs with h
+  · exact hnd
+  · exact hnd.append (List.nodup_singleton _) (by simpa using h)
+
+private theorem foldl_distinctLengthsStep_nodup (ys : List HalfOpenInterval) {acc : List ℝ}
+    (hnd : acc.Nodup) : (ys.foldl distinctLengthsStep acc).Nodup := by
+  induction ys generalizing acc with
+  | nil => exact hnd
+  | cons y rest ih => exact ih (distinctLengthsStep_nodup hnd y)
+
+private theorem distinctLengthsSeq_nodup (inst : List HalfOpenInterval) :
+    (distinctLengthsSeq inst).Nodup :=
+  foldl_distinctLengthsStep_nodup inst List.nodup_nil
+
+private theorem mem_distinctLengthsStep_iff (acc : List ℝ) (I : HalfOpenInterval) (x : ℝ) :
+    x ∈ distinctLengthsStep acc I ↔ x ∈ acc ∨ x = I.length := by
+  classical
+  unfold distinctLengthsStep
+  split_ifs with h
+  · constructor
+    · exact Or.inl
+    · rintro (hx | rfl)
+      · exact hx
+      · exact h
+  · simp [List.mem_append]
+
+private theorem mem_foldl_distinctLengthsStep_iff (ys : List HalfOpenInterval) (acc : List ℝ)
+    (x : ℝ) :
+    x ∈ ys.foldl distinctLengthsStep acc ↔ x ∈ acc ∨ ∃ I ∈ ys, I.length = x := by
+  induction ys generalizing acc with
+  | nil => simp
+  | cons y rest ih =>
+    rw [List.foldl_cons, ih, mem_distinctLengthsStep_iff]
+    constructor
+    · rintro ((hx | rfl) | ⟨I, hI, rfl⟩)
+      · exact Or.inl hx
+      · exact Or.inr ⟨y, List.mem_cons_self, rfl⟩
+      · exact Or.inr ⟨I, List.mem_cons_of_mem y hI, rfl⟩
+    · rintro (hx | ⟨I, hI, rfl⟩)
+      · exact Or.inl (Or.inl hx)
+      · rw [List.mem_cons] at hI
+        rcases hI with rfl | hrest
+        · exact Or.inl (Or.inr rfl)
+        · exact Or.inr ⟨I, hrest, rfl⟩
+
+/-- Membership characterization for `distinctLengthsSeq`. -/
+public theorem mem_distinctLengthsSeq_iff (inst : List HalfOpenInterval) (L : ℝ) :
+    L ∈ distinctLengthsSeq inst ↔ L ∈ distinctLengths inst := by
+  unfold distinctLengthsSeq
+  rw [mem_foldl_distinctLengthsStep_iff, mem_distinctLengths_iff]
+  simp only [List.not_mem_nil, false_or]
+
+/-- The length of `distinctLengthsSeq inst` equals `numDistinctLengths inst`. -/
+public theorem distinctLengthsSeq_length (inst : List HalfOpenInterval) :
+    (distinctLengthsSeq inst).length = numDistinctLengths inst := by
+  classical
+  have hset : (distinctLengthsSeq inst).toFinset = distinctLengths inst := by
+    ext L
+    rw [List.mem_toFinset, mem_distinctLengthsSeq_iff]
+  rw [numDistinctLengths_eq, ← hset, List.toFinset_card_of_nodup (distinctLengthsSeq_nodup inst)]
+
+private theorem getElem?_distinctLengthsStep_of_some {acc : List ℝ} {j : ℕ} {L : ℝ}
+    (h : acc[j]? = some L) (I : HalfOpenInterval) :
+    (distinctLengthsStep acc I)[j]? = some L := by
+  classical
+  unfold distinctLengthsStep
+  split_ifs
+  · exact h
+  · have hj : j < acc.length := by
+      by_contra hge
+      rw [List.getElem?_eq_none (Nat.le_of_not_lt hge)] at h
+      simp at h
+    rw [List.getElem?_append_left hj, h]
+
+private theorem getElem?_foldl_distinctLengthsStep_of_some (ys : List HalfOpenInterval)
+    {acc : List ℝ} {j : ℕ} {L : ℝ} (h : acc[j]? = some L) :
+    (ys.foldl distinctLengthsStep acc)[j]? = some L := by
+  induction ys generalizing acc with
+  | nil => exact h
+  | cons y rest ih => exact ih (getElem?_distinctLengthsStep_of_some h y)
+
+private theorem distinctLengthsSeq_append (xs ys : List HalfOpenInterval) :
+    distinctLengthsSeq (xs ++ ys) = ys.foldl distinctLengthsStep (distinctLengthsSeq xs) := by
+  unfold distinctLengthsSeq
+  rw [List.foldl_append]
+
+private theorem getElem?_distinctLengthsSeq_prefix {xs ys : List HalfOpenInterval} {j : ℕ} {L : ℝ}
+    (h : (distinctLengthsSeq xs)[j]? = some L) :
+    (distinctLengthsSeq (xs ++ ys))[j]? = some L := by
+  rw [distinctLengthsSeq_append]
+  exact getElem?_foldl_distinctLengthsStep_of_some ys h
+
+/-- Irrevocable greedy algorithm tracking the `j`-th distinct length in order of first arrival:
+waits until the `(j + 1)`-th distinct length appears, locks onto it, and greedily accepts
+non-conflicting intervals of that length without ever revoking (`main.tex:622`). -/
+public noncomputable def greedyOnLengthIndex (j : ℕ) : IrrevocableDetAlg where
+  step hist S I := by
+    classical
+    exact
+      if (distinctLengthsSeq (hist ++ [I]))[j]? = some I.length ∧
+          ∀ J ∈ S, ¬ J.Conflicts I then
+        insert I S
+      else S
+  step_subset _ S I _ J hJ := by
+    classical
+    split_ifs at hJ with h
+    · rw [Finset.mem_insert] at hJ
+      exact hJ
+    · exact Or.inr hJ
+  step_feasible _ S I hS := by
+    classical
+    split_ifs with h
+    · rw [isFeasible_iff]
+      intro A hA B hB hne
+      rw [Finset.mem_insert] at hA hB
+      rcases hA with rfl | hAS <;> rcases hB with rfl | hBS
+      · exact absurd rfl hne
+      · exact fun hc ↦ h.2 B hBS hc.symm
+      · exact h.2 A hAS
+      · exact hS.not_conflicts hAS hBS hne
+    · exact hS
+  irrevocable _ S I _ := by
+    classical
+    split_ifs
+    · exact Finset.subset_insert I S
+    · exact Finset.Subset.rfl
+
+private theorem greedyOnLengthIndex_run_eq_of_getElem? (inst : List HalfOpenInterval)
+    {j : ℕ} {L : ℝ} (hj : (distinctLengthsSeq inst)[j]? = some L) :
+    (greedyOnLengthIndex j).toDetAlg.run inst = (greedyOnLength L).toDetAlg.run inst := by
+  classical
+  have hgen : ∀ (hist : List HalfOpenInterval) (S : Finset HalfOpenInterval)
+      (rest : List HalfOpenInterval),
+      (distinctLengthsSeq (hist ++ rest))[j]? = some L →
+      ((distinctLengthsSeq hist)[j]? = none → L ∉ distinctLengthsSeq hist ∧ S = ∅) →
+      (∀ L', (distinctLengthsSeq hist)[j]? = some L' → L' = L) →
+      (greedyOnLengthIndex j).toDetAlg.runFrom hist S rest =
+        (greedyOnLength L).toDetAlg.runFrom hist S rest := by
+    intro hist S rest htot hnone hsome
+    induction rest generalizing hist S with
+    | nil => simp [DetAlg.runFrom_nil]
+    | cons I tail ih =>
+      rw [DetAlg.runFrom_cons, DetAlg.runFrom_cons]
+      have htot' : (distinctLengthsSeq ((hist ++ [I]) ++ tail))[j]? = some L := by
+        simpa [List.append_assoc] using htot
+      by_cases h0 : (distinctLengthsSeq hist)[j]? = none
+      · obtain ⟨hL_not, rfl⟩ := hnone h0
+        cases h1 : (distinctLengthsSeq (hist ++ [I]))[j]? with
+        | some L'' =>
+          have hpre := getElem?_distinctLengthsSeq_prefix (xs := hist ++ [I]) (ys := tail) h1
+          rw [htot'] at hpre
+          have hL'' : L'' = L := (Option.some.inj hpre).symm
+          rw [hL''] at h1
+          have hj_ge : (distinctLengthsSeq hist).length ≤ j := by
+            by_contra hlt
+            have hs := List.getElem?_eq_getElem (Nat.lt_of_not_le hlt)
+            rw [h0] at hs
+            simp at hs
+          have hj_lt1 : j < (distinctLengthsSeq (hist ++ [I])).length := by
+            by_contra hge
+            rw [List.getElem?_eq_none (Nat.le_of_not_lt hge)] at h1
+            simp at h1
+          have hstep_eq : distinctLengthsSeq (hist ++ [I]) =
+              distinctLengthsStep (distinctLengthsSeq hist) I := by
+            rw [distinctLengthsSeq_append]
+            rfl
+          have hnot_in : I.length ∉ distinctLengthsSeq hist := by
+            intro hin
+            have heq : distinctLengthsStep (distinctLengthsSeq hist) I =
+                distinctLengthsSeq hist := by
+              unfold distinctLengthsStep; simp [hin]
+            rw [hstep_eq, heq] at hj_lt1
+            omega
+          have hlen_eq : distinctLengthsSeq (hist ++ [I]) =
+              distinctLengthsSeq hist ++ [I.length] := by
+            rw [hstep_eq]
+            unfold distinctLengthsStep
+            simp [hnot_in]
+          have hj_eq : j = (distinctLengthsSeq hist).length := by
+            rw [hlen_eq, List.length_append, List.length_singleton] at hj_lt1
+            omega
+          have hI_len : I.length = L := by
+            rw [hlen_eq, hj_eq, List.getElem?_append_right le_rfl] at h1
+            simpa using h1
+          have hs1 : (greedyOnLengthIndex j).toDetAlg.step hist ∅ I = {I} := by
+            change (if (distinctLengthsSeq (hist ++ [I]))[j]? = some I.length ∧
+                ∀ J ∈ (∅ : Finset HalfOpenInterval), ¬ J.Conflicts I then insert I ∅ else ∅) = {I}
+            rw [h1, hI_len]
+            simp
+          have hs2 : (greedyOnLength L).toDetAlg.step hist ∅ I = {I} := by
+            change (if I.length = L ∧ ∀ J ∈ (∅ : Finset HalfOpenInterval), ¬ J.Conflicts I
+              then insert I ∅ else ∅) = {I}
+            rw [hI_len]
+            simp
+          rw [hs1, hs2]
+          exact ih (hist ++ [I]) {I} htot' (fun hc ↦ by simp [h1] at hc)
+            (fun L' hL' ↦ by rw [h1] at hL'; exact (Option.some.inj hL').symm)
+        | none =>
+          have hstep_eq : distinctLengthsSeq (hist ++ [I]) =
+              distinctLengthsStep (distinctLengthsSeq hist) I := by
+            rw [distinctLengthsSeq_append]
+            rfl
+          have hI_ne : I.length ≠ L := by
+            intro heq
+            have hseq1 : distinctLengthsSeq (hist ++ [I]) = distinctLengthsSeq hist ++ [L] := by
+              rw [hstep_eq]
+              unfold distinctLengthsStep
+              rw [heq]
+              simp [hL_not]
+            let m := (distinctLengthsSeq hist).length
+            have hm_lt : m < j := by
+              have hlen_le : (distinctLengthsSeq (hist ++ [I])).length ≤ j := by
+                by_contra hlt
+                have hs := List.getElem?_eq_getElem (Nat.lt_of_not_le hlt)
+                rw [h1] at hs
+                simp at hs
+              rw [hseq1, List.length_append, List.length_singleton] at hlen_le
+              omega
+            have hm_some : (distinctLengthsSeq (hist ++ [I]))[m]? = some L := by
+              rw [hseq1, List.getElem?_append_right le_rfl]
+              simp
+            have hm_tot : (distinctLengthsSeq (hist ++ I :: tail))[m]? = some L := by
+              have := getElem?_distinctLengthsSeq_prefix (xs := hist ++ [I]) (ys := tail) hm_some
+              simpa [List.append_assoc] using this
+            have hnd := distinctLengthsSeq_nodup (hist ++ I :: tail)
+            have hm_len : m < (distinctLengthsSeq (hist ++ I :: tail)).length := by
+              by_contra hge
+              rw [List.getElem?_eq_none (Nat.le_of_not_lt hge)] at hm_tot
+              simp at hm_tot
+            have hj_len : j < (distinctLengthsSeq (hist ++ I :: tail)).length := by
+              by_contra hge
+              rw [List.getElem?_eq_none (Nat.le_of_not_lt hge)] at htot
+              simp at htot
+            have hm_get : (distinctLengthsSeq (hist ++ I :: tail))[m] = L := by
+              rw [List.getElem?_eq_getElem hm_len] at hm_tot
+              exact Option.some.inj hm_tot
+            have hj_get : (distinctLengthsSeq (hist ++ I :: tail))[j] = L := by
+              rw [List.getElem?_eq_getElem hj_len] at htot
+              exact Option.some.inj htot
+            have heq_mj : m = j := (List.Nodup.getElem_inj_iff hnd).mp (hm_get.trans hj_get.symm)
+            omega
+          have hL_not1 : L ∉ distinctLengthsSeq (hist ++ [I]) := by
+            rw [hstep_eq, mem_distinctLengthsStep_iff]
+            rintro (h | h)
+            · exact hL_not h
+            · exact hI_ne h.symm
+          have hs1 : (greedyOnLengthIndex j).toDetAlg.step hist ∅ I = ∅ := by
+            change (if (distinctLengthsSeq (hist ++ [I]))[j]? = some I.length ∧
+                ∀ J ∈ (∅ : Finset HalfOpenInterval), ¬ J.Conflicts I then insert I ∅ else ∅) = ∅
+            simp [h1]
+          have hs2 : (greedyOnLength L).toDetAlg.step hist ∅ I = ∅ := by
+            change (if I.length = L ∧ ∀ J ∈ (∅ : Finset HalfOpenInterval), ¬ J.Conflicts I
+              then insert I ∅ else ∅) = ∅
+            simp [hI_ne]
+          rw [hs1, hs2]
+          exact ih (hist ++ [I]) ∅ htot' (fun _ ↦ ⟨hL_not1, rfl⟩)
+            (fun L' hL' ↦ by simp [h1] at hL')
+      · cases h0' : (distinctLengthsSeq hist)[j]? with
+        | none => exact absurd h0' h0
+        | some L' =>
+          have hL' : L' = L := hsome L' h0'
+          subst hL'
+          have h1 : (distinctLengthsSeq (hist ++ [I]))[j]? = some L' :=
+            getElem?_distinctLengthsSeq_prefix (xs := hist) (ys := [I]) h0'
+          have hs_eq : (greedyOnLengthIndex j).toDetAlg.step hist S I =
+              (greedyOnLength L').toDetAlg.step hist S I := by
+            change (if (distinctLengthsSeq (hist ++ [I]))[j]? = some I.length ∧
+                ∀ J ∈ S, ¬ J.Conflicts I then insert I S else S) =
+              (if I.length = L' ∧ ∀ J ∈ S, ¬ J.Conflicts I then insert I S else S)
+            rw [h1]
+            have heq_cond : (some L' = some I.length) ↔ (I.length = L') := by
+              rw [Option.some.injEq, eq_comm]
+            simp only [heq_cond]
+          rw [hs_eq]
+          exact ih (hist ++ [I]) ((greedyOnLength L').toDetAlg.step hist S I) htot'
+            (fun hc ↦ by simp [h1] at hc)
+            (fun L'' hL'' ↦ by rw [h1] at hL''; exact (Option.some.inj hL'').symm)
+  rw [DetAlg.run_eq, DetAlg.run_eq]
+  exact hgen [] ∅ inst (by simpa using hj) (fun _ ↦ ⟨by simp [distinctLengthsSeq], rfl⟩)
+    (fun _ h ↦ by simp [distinctLengthsSeq] at h)
+
+/-- Classify-and-randomly-select irrevocable (no-revoking) randomized algorithm for unweighted
+any-order interval selection (`main.tex:622`): requires only `k` (not the set of interval lengths),
+picks `j ∈ Fin k` uniformly at random, and executes `greedyOnLengthIndex j`. -/
+public noncomputable def classifyGreedyAlg (k : ℕ) (hk : 0 < k) :
+    PMF IrrevocableDetAlg :=
+  have : NeZero k := ⟨hk.ne'⟩
+  (Cslib.Probability.PMF.uniformOfFintype (Fin k)).map (fun j ↦ greedyOnLengthIndex j.1)
+
+/-- Theorem (`main.tex:622`): `classifyGreedyAlg k hk` is a `2k`-competitive randomized algorithm
+for unweighted any-order interval selection with at most `k` distinct lengths that never revokes
+accepted intervals (and needs to know only `k`, not the actual lengths). -/
+public theorem theorem_unweighted_no_revoke_2k {k : ℕ} (hk : 0 < k)
+    (inst : List HalfOpenInterval) (hlen : numDistinctLengths inst ≤ k) :
+    (optSize inst : ℝ) ≤
+      2 * (k : ℝ) *
+        expectedCard ((classifyGreedyAlg k hk).map (fun A ↦ A.toDetAlg.run inst)) := by
+  classical
+  have : NeZero k := ⟨hk.ne'⟩
+  let Ls := distinctLengths inst
   obtain ⟨O, hO, hOeq⟩ := exists_opt_isFeasibleFor inst
+  have hcov : ∀ I ∈ inst, I.length ∈ Ls :=
+    fun I hI ↦ (mem_distinctLengths_iff inst I.length).mpr ⟨I, hI, rfl⟩
   have hpart : optSize inst = ∑ L ∈ Ls, (O.filter (fun I ↦ I.length = L)).card := by
     rw [← hOeq]
     have hcard := Finset.card_eq_sum_card_fiberwise
@@ -1094,60 +1395,95 @@ public theorem theorem_unweighted_no_revoke_2k {Ls : Finset ℝ} (hne : Ls.Nonem
       rw [List.mem_filter] at hI; exact of_decide_eq_true hI.2)
     rw [hgreedy_filter L] at h2
     exact le_trans h1 h2
-  have hexp : expectedCard ((classifyGreedyAlg Ls hne).map (fun A ↦ A.toDetAlg.run inst)) =
-      (∑ L ∈ Ls, (((greedyOnLength L).toDetAlg.run inst).card : ℝ)) / (Ls.card : ℝ) := by
-    have hcomp : (classifyGreedyAlg Ls hne).map (fun A ↦ A.toDetAlg.run inst) =
-        (Cslib.Probability.PMF.uniformOfFinset Ls hne).map
-          (fun L ↦ (greedyOnLength L).toDetAlg.run inst) := by
+  let seq := distinctLengthsSeq inst
+  have hseq_len : seq.length ≤ k := by
+    change (distinctLengthsSeq inst).length ≤ k
+    rw [distinctLengthsSeq_length]
+    exact hlen
+  have hsum_seq : ∑ L ∈ Ls, ((greedyOnLength L).toDetAlg.run inst).card ≤
+      ∑ j : Fin k, ((greedyOnLengthIndex j.1).toDetAlg.run inst).card := by
+    have hLs_eq : Ls = seq.toFinset := by
+      ext L; simp [Ls, seq, mem_distinctLengthsSeq_iff]
+    rw [hLs_eq, List.sum_toFinset _ (distinctLengthsSeq_nodup inst)]
+    have hmap : (seq.map (fun L ↦ ((greedyOnLength L).toDetAlg.run inst).card)).sum =
+        ∑ i : Fin seq.length, ((greedyOnLength seq[i]).toDetAlg.run inst).card := by
+      rw [← Fin.sum_univ_getElem
+        (l := seq.map (fun L ↦ ((greedyOnLength L).toDetAlg.run inst).card))]
+      exact Fintype.sum_equiv (finCongr (List.length_map _)) _ _ (fun i ↦ by simp)
+    rw [hmap]
+    let f : Fin seq.length → Fin k := fun i ↦ ⟨i.1, lt_of_lt_of_le i.2 hseq_len⟩
+    have hf_inj : Function.Injective f := fun i₁ i₂ h ↦
+      Fin.ext (congrArg (Fin.val : Fin k → ℕ) h)
+    calc
+      ∑ i : Fin seq.length, ((greedyOnLength seq[i]).toDetAlg.run inst).card
+          = ∑ i : Fin seq.length, ((greedyOnLengthIndex i.1).toDetAlg.run inst).card := by
+            apply Finset.sum_congr rfl
+            intro i _
+            have hget : seq[i.1]? = some seq[i] := List.getElem?_eq_getElem i.2
+            rw [greedyOnLengthIndex_run_eq_of_getElem? inst hget]
+      _ = ∑ j ∈ Finset.univ.image f, ((greedyOnLengthIndex j.1).toDetAlg.run inst).card := by
+            rw [Finset.sum_image (fun i₁ _ i₂ _ h ↦ hf_inj h)]
+      _ ≤ ∑ j : Fin k, ((greedyOnLengthIndex j.1).toDetAlg.run inst).card :=
+            Finset.sum_le_univ_sum_of_nonneg (fun _ ↦ Nat.zero_le _)
+  have hexp : expectedCard ((classifyGreedyAlg k hk).map (fun A ↦ A.toDetAlg.run inst)) =
+      (∑ j : Fin k, (((greedyOnLengthIndex j.1).toDetAlg.run inst).card : ℝ)) / (k : ℝ) := by
+    have hcomp : (classifyGreedyAlg k hk).map (fun A ↦ A.toDetAlg.run inst) =
+        (Cslib.Probability.PMF.uniformOfFintype (Fin k)).map
+          (fun j : Fin k ↦ (greedyOnLengthIndex j.1).toDetAlg.run inst) := by
       rw [classifyGreedyAlg, PMF.map_comp]
       rfl
     rw [hcomp, expectedCard_eq]
     have hLHS : (∑' S : Finset HalfOpenInterval,
-        (((Cslib.Probability.PMF.uniformOfFinset Ls hne).map
-          (fun L ↦ (greedyOnLength L).toDetAlg.run inst) S).toReal * (S.card : ℝ))) =
+        (((Cslib.Probability.PMF.uniformOfFintype (Fin k)).map
+          (fun j : Fin k ↦ (greedyOnLengthIndex j.1).toDetAlg.run inst) S).toReal *
+          (S.card : ℝ))) =
         (∑' S : Finset HalfOpenInterval,
-          ((Cslib.Probability.PMF.uniformOfFinset Ls hne).map
-            (fun L ↦ (greedyOnLength L).toDetAlg.run inst) S) * (S.card : ℝ≥0∞)).toReal := by
+          ((Cslib.Probability.PMF.uniformOfFintype (Fin k)).map
+            (fun j : Fin k ↦ (greedyOnLengthIndex j.1).toDetAlg.run inst) S) *
+            (S.card : ℝ≥0∞)).toReal := by
       rw [ENNReal.tsum_toReal_eq (fun S ↦
         ENNReal.mul_ne_top (PMF.apply_ne_top _ S) (ENNReal.natCast_ne_top _))]
       congr 1; funext S
       rw [ENNReal.toReal_mul, ENNReal.toReal_natCast]
-    rw [hLHS, Cslib.Probability.PMF.tsum_map_mul]
-    have htsum_eq : (∑' L : ℝ, Cslib.Probability.PMF.uniformOfFinset Ls hne L *
-        (((greedyOnLength L).toDetAlg.run inst).card : ℝ≥0∞)) =
-        ∑ L ∈ Ls, (Ls.card : ℝ≥0∞)⁻¹ * (((greedyOnLength L).toDetAlg.run inst).card : ℝ≥0∞) := by
-      rw [tsum_eq_sum (s := Ls)]
-      · apply Finset.sum_congr rfl; intro L hL
-        rw [Cslib.Probability.PMF.uniformOfFinset_apply]
-        simp [hL]
-      · intro L hL
-        rw [Cslib.Probability.PMF.uniformOfFinset_apply]
-        simp [hL]
-    rw [htsum_eq, ENNReal.toReal_sum (fun L _ ↦
-      ENNReal.mul_ne_top (ENNReal.inv_ne_top.mpr (by exact_mod_cast hne.card_pos.ne'))
+    rw [hLHS, Cslib.Probability.PMF.tsum_map_mul, tsum_fintype]
+    have huf : ∀ j : Fin k,
+        Cslib.Probability.PMF.uniformOfFintype (Fin k) j = (k : ℝ≥0∞)⁻¹ := by
+      intro j
+      rw [Cslib.Probability.PMF.uniformOfFintype_apply, Fintype.card_fin]
+    simp_rw [huf]
+    rw [ENNReal.toReal_sum (fun j _ ↦
+      ENNReal.mul_ne_top (ENNReal.inv_ne_top.mpr (by exact_mod_cast hk.ne'))
         (ENNReal.natCast_ne_top _))]
-    have hterm : ∀ L ∈ Ls,
-        ((Ls.card : ℝ≥0∞)⁻¹ * (((greedyOnLength L).toDetAlg.run inst).card : ℝ≥0∞)).toReal =
-        (((greedyOnLength L).toDetAlg.run inst).card : ℝ) / (Ls.card : ℝ) := by
-      intro L _
+    have hterm : ∀ j : Fin k,
+        ((k : ℝ≥0∞)⁻¹ * (((greedyOnLengthIndex j.1).toDetAlg.run inst).card : ℝ≥0∞)).toReal =
+        (((greedyOnLengthIndex j.1).toDetAlg.run inst).card : ℝ) / (k : ℝ) := by
+      intro j
       rw [ENNReal.toReal_mul, ENNReal.toReal_inv, ENNReal.toReal_natCast, ENNReal.toReal_natCast,
         inv_mul_eq_div]
-    rw [Finset.sum_congr rfl hterm, Finset.sum_div]
-  have hsum_nat : optSize inst ≤ 2 * ∑ L ∈ Ls, ((greedyOnLength L).toDetAlg.run inst).card := by
-    rw [hpart, Finset.mul_sum]
-    exact Finset.sum_le_sum hle_each
+    rw [Finset.sum_congr rfl (fun j _ ↦ hterm j), Finset.sum_div]
+  have hsum_nat : optSize inst ≤
+      2 * ∑ j : Fin k, ((greedyOnLengthIndex j.1).toDetAlg.run inst).card := by
+    rw [hpart]
+    calc
+      ∑ L ∈ Ls, (O.filter (fun I ↦ I.length = L)).card
+          ≤ ∑ L ∈ Ls, 2 * ((greedyOnLength L).toDetAlg.run inst).card :=
+            Finset.sum_le_sum hle_each
+      _ = 2 * ∑ L ∈ Ls, ((greedyOnLength L).toDetAlg.run inst).card :=
+            (Finset.mul_sum Ls _ 2).symm
+      _ ≤ 2 * ∑ j : Fin k, ((greedyOnLengthIndex j.1).toDetAlg.run inst).card :=
+            Nat.mul_le_mul_left 2 hsum_seq
   have hsum_real : (optSize inst : ℝ) ≤
-      2 * ∑ L ∈ Ls, (((greedyOnLength L).toDetAlg.run inst).card : ℝ) := by
-    let g : ℝ → ℕ := fun L ↦ ((greedyOnLength L).toDetAlg.run inst).card
-    have h1 : (optSize inst : ℝ) ≤ ((2 * ∑ L ∈ Ls, g L : ℕ) : ℝ) := Nat.cast_le.mpr hsum_nat
-    have h2 : ((2 * ∑ L ∈ Ls, g L : ℕ) : ℝ) = 2 * ∑ L ∈ Ls, (g L : ℝ) := by
+      2 * ∑ j : Fin k, (((greedyOnLengthIndex j.1).toDetAlg.run inst).card : ℝ) := by
+    let g : Fin k → ℕ := fun j ↦ ((greedyOnLengthIndex j.1).toDetAlg.run inst).card
+    have h1 : (optSize inst : ℝ) ≤ ((2 * ∑ j : Fin k, g j : ℕ) : ℝ) := Nat.cast_le.mpr hsum_nat
+    have h2 : ((2 * ∑ j : Fin k, g j : ℕ) : ℝ) = 2 * ∑ j : Fin k, (g j : ℝ) := by
       rw [Nat.cast_mul, Nat.cast_ofNat, Nat.cast_sum]
     linarith
   rw [hexp]
-  have hcard_pos : (0 : ℝ) < (Ls.card : ℝ) := Nat.cast_pos.mpr hne.card_pos
-  set S_sum : ℝ := ∑ L ∈ Ls, (((greedyOnLength L).toDetAlg.run inst).card : ℝ)
-  have hcancel : 2 * (Ls.card : ℝ) * (S_sum / (Ls.card : ℝ)) = 2 * S_sum := by
-    rw [mul_assoc, mul_div_cancel₀ S_sum (ne_of_gt hcard_pos)]
+  have hk_pos : (0 : ℝ) < (k : ℝ) := Nat.cast_pos.mpr hk
+  set S_sum : ℝ := ∑ j : Fin k, (((greedyOnLengthIndex j.1).toDetAlg.run inst).card : ℝ)
+  have hcancel : 2 * (k : ℝ) * (S_sum / (k : ℝ)) = 2 * S_sum := by
+    rw [mul_assoc, mul_div_cancel₀ S_sum (ne_of_gt hk_pos)]
   linarith
 
 end Papers.arxiv_2303_06127

@@ -17,13 +17,14 @@ public import PaperLib.Probability.Concentration.BoundedDifferences
 
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.Tactic.Linter.Style
 import TauCeti.Probability.ProbabilityMassFunction.Finite
 
 /-!
 # Empirical Estimator Bounds for Decentralized Primal-Dual Actor-Critic
 
 Formalization of the Algorithm 1 empirical estimators, Hilbert-space empirical mean
-concentration via McDiarmid's inequality, Proposition D.1, and Remarks D.2–D.3 from Donghao
+concentration via McDiarmid's inequality, Proposition G.1, and Remarks G.2–G.3 from Donghao
 Ying, Yunkai Zhang, Yuhao Ding, Alec Koppel, and Javad Lavaei, *Scalable Primal-Dual Actor-Critic
 Method for Safe Multi-Agent RL with General Utilities* (`arXiv:2305.17568v1`).
 
@@ -41,23 +42,22 @@ Method for Safe Multi-Agent RL with General Utilities* (`arXiv:2305.17568v1`).
   observables on finite probability spaces.
 * `Papers.arxiv_2305_17568.estimatorEps1`, `Papers.arxiv_2305_17568.estimatorEps2`,
   `Papers.arxiv_2305_17568.estimatorEps3`, `Papers.arxiv_2305_17568.estimatorEpsMu`,
-  `Papers.arxiv_2305_17568.estimatorEpsTheta`: error quantities of `\label{eq:def_epsilon}`.
+  `Papers.arxiv_2305_17568.estimatorEpsTheta`: error quantities in Proposition G.1.
 * `Papers.arxiv_2305_17568.prop_estimators_of_evalEvent`,
-  `Papers.arxiv_2305_17568.prop_estimators`: Proposition D.1 bounding all five estimators
+  `Papers.arxiv_2305_17568.prop_estimators`: Proposition G.1 bounding all five estimators
   simultaneously with probability at least $1 - 2n\delta_0$.
-* `Papers.arxiv_2305_17568.estimator_exact_setting_error`: Remark D.2 showing zero dual-gradient
+* `Papers.arxiv_2305_17568.estimator_exact_setting_error`: Remark G.2 showing zero dual-gradient
   error and policy-gradient squared error at most $n \epsilon_3$ in the exact setting.
 
 ## Source correspondence
 
 Corresponds to `arXiv:2305.17568v1`:
-- Appendix B:
+- Appendix D (`Algorithm 1` / `app/appendix2.tex`):
   `trajLocalOccupancy`, `empiricalLocalOccupancy`, `empiricalShadowReward`, `empiricalDualGrad`,
   `trajPolicyGradTerm`, `empiricalPolicyGrad`.
-- Appendix D (`\label{prop:estimators}`, `\label{eq:prop_occupancy_measure}`–
-  `\label{eq:prop_policy_gradient}`):
+- Appendix G (`Proposition G.1` / `app/appendix4.tex:6–30`):
   `estimatorEps1`–`estimatorEpsTheta`, `prop_estimators_of_evalEvent`, `prop_estimators`.
-- Appendix D (`\label{rmk:exact_setting_error}` and the subsequent truncation-error remark):
+- Appendix G (`Remarks G.2–G.3` / `app/appendix4.tex:33–43`):
   `estimator_exact_setting_error`.
 
 ## Formalization Notes
@@ -246,7 +246,7 @@ theorem trajPolicyGradTerm_def (mdp : MultiAgentCMDP n S A) (π : ParamFactorize
       ∑ k : Fin H, (mdp.discount ^ (k : ℕ)) • (((1 / (n : ℝ)) *
         ∑ j ∈ kHopNeighbors mdp.graph κ i, (Qf j (projState _ (τ k).1, projAction _ (τ k).2) +
           μ j * Qg j (projState _ (τ k).1, projAction _ (τ k).2))) •
-        localScore π i (θ i) (τ k).1 ((τ k).2 i)) := (rfl)
+        localScore π i (θ i) (τ k).1 ((τ k).2 i)) := by rfl
 
 /-- Concatenated batch empirical policy gradient estimator
 $\widetilde{\nabla}_\theta \mathcal{L}(\theta^t, \mu^{t+1})$ from Algorithm 1 Line 8. -/
@@ -265,7 +265,7 @@ theorem empiricalPolicyGrad_def (mdp : MultiAgentCMDP n S A) (π : ParamFactoriz
       SubAction A (kHopNeighbors mdp.graph κ j) → ℝ)
     {B H : ℕ} (batch : Fin B → Fin H → GlobalState S × GlobalAction A) :
     empiricalPolicyGrad mdp π κ θ μ Qf Qg batch = WithLp.toLp 2 fun i ↦
-      (B : ℝ)⁻¹ • ∑ b : Fin B, trajPolicyGradTerm mdp π κ θ μ Qf Qg i (batch b) := (rfl)
+      (B : ℝ)⁻¹ • ∑ b : Fin B, trajPolicyGradTerm mdp π κ θ μ Qf Qg i (batch b) := by rfl
 
 /-- Coordinatewise evaluation of `empiricalPolicyGrad`. -/
 @[simp] theorem empiricalPolicyGrad_apply (mdp : MultiAgentCMDP n S A)
@@ -274,7 +274,7 @@ theorem empiricalPolicyGrad_def (mdp : MultiAgentCMDP n S A) (π : ParamFactoriz
       SubAction A (kHopNeighbors mdp.graph κ j) → ℝ)
     {B H : ℕ} (batch : Fin B → Fin H → GlobalState S × GlobalAction A) (i : Fin n) :
     empiricalPolicyGrad mdp π κ θ μ Qf Qg batch i =
-      (B : ℝ)⁻¹ • ∑ b : Fin B, trajPolicyGradTerm mdp π κ θ μ Qf Qg i (batch b) := (rfl)
+      (B : ℝ)⁻¹ • ∑ b : Fin B, trajPolicyGradTerm mdp π κ θ μ Qf Qg i (batch b) := by rfl
 
 end PolicyGradEstimators
 
@@ -438,7 +438,7 @@ private theorem integral_empiricalMean_norm_le {E Ω₀ : Type*}
 Hilbert-space-valued observables on a finite probability space, proved via McDiarmid's
 bounded-differences inequality. This replaces the faulty `[kohler2017sub, Lemma 18]` tail cited in
 `app/appendix4.tex:385` while delivering the exact threshold `(2 - 8 * Real.log δ₀) * M ^ 2 / B`
-used in Proposition D.1. -/
+used in Proposition G.1. -/
 theorem prob_empiricalMean_hilbert_norm_sq_le {E Ω₀ : Type*}
     [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [Fintype Ω₀] [MeasurableSpace Ω₀] [MeasurableSingletonClass Ω₀]
@@ -510,7 +510,7 @@ theorem prob_empiricalMean_hilbert_norm_sq_le {E Ω₀ : Type*}
 
 end HilbertConcentration
 
-/-! ### 3. Proposition D.1 Error Quantities and Simultaneous Bounds -/
+/-! ### 3. Proposition G.1 Error Quantities and Simultaneous Bounds -/
 
 section PropositionD1
 
@@ -543,7 +543,7 @@ theorem estimatorEps2_def (L_lam M_r M_π μBar γ ε₀ δ₀ : ℝ) (B H : ℕ
     estimatorEps2 L_lam M_r M_π μBar γ ε₀ δ₀ B H =
       4 * ((1 + μBar) * M_r * M_π / (1 - γ) ^ 2) ^ 2 *
         (((1 - γ) * ε₀ + L_lam * estimatorEps1 γ δ₀ B H / M_r) ^ 2 +
-          (2 - 8 * Real.log δ₀) / (B : ℝ) + γ ^ (2 * H)) := (rfl)
+          (2 - 8 * Real.log δ₀) / (B : ℝ) + γ ^ (2 * H)) := by rfl
 
 /-- Policy-gradient truncation error quantity $\epsilon_3$:
 $\epsilon_3 \coloneqq 4 \left(\frac{(1 + \overline{\mu}) M_\pi \cdot \mathrm{qErr}}
@@ -553,7 +553,7 @@ def estimatorEps3 (M_π μBar γ qErr : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `estimatorEps3`. -/
 theorem estimatorEps3_def (M_π μBar γ qErr : ℝ) :
-    estimatorEps3 M_π μBar γ qErr = 4 * ((1 + μBar) * M_π * qErr / (1 - γ)) ^ 2 := (rfl)
+    estimatorEps3 M_π μBar γ qErr = 4 * ((1 + μBar) * M_π * qErr / (1 - γ)) ^ 2 := by rfl
 
 /-- Dual gradient squared-error quantity
 $\epsilon_\mu \coloneqq (M_r \epsilon_1(\delta_0))^2 / n$. -/
@@ -562,7 +562,7 @@ def estimatorEpsMu (M_r γ δ₀ : ℝ) (n B H : ℕ) : ℝ :=
 
 /-- Definitional unfolding of `estimatorEpsMu`. -/
 theorem estimatorEpsMu_def (M_r γ δ₀ : ℝ) (n B H : ℕ) :
-    estimatorEpsMu M_r γ δ₀ n B H = (M_r * estimatorEps1 γ δ₀ B H) ^ 2 / (n : ℝ) := (rfl)
+    estimatorEpsMu M_r γ δ₀ n B H = (M_r * estimatorEps1 γ δ₀ B H) ^ 2 / (n : ℝ) := by rfl
 
 /-- Policy gradient squared-error quantity
 $\epsilon_\theta \coloneqq \left(\sum_i |\mathcal{N}_i^\kappa|^2 / n^2\right)\epsilon_2(\delta_0)
@@ -579,7 +579,7 @@ theorem estimatorEpsTheta_def [∀ i, Fintype (S i)] [∀ i, Fintype (A i)]
     estimatorEpsTheta mdp κ L_lam M_r M_π μBar ε₀ δ₀ qErr B H =
       (∑ i : Fin n, ((kHopNeighbors mdp.graph κ i).card : ℝ) ^ 2 / (n : ℝ) ^ 2) *
           estimatorEps2 L_lam M_r M_π μBar mdp.discount ε₀ δ₀ B H +
-        (n : ℝ) * estimatorEps3 M_π μBar mdp.discount qErr := (rfl)
+        (n : ℝ) * estimatorEps3 M_π μBar mdp.discount qErr := by rfl
 
 section Helpers
 
@@ -928,11 +928,10 @@ variable [∀ i, MeasurableSpace (A i)] [∀ i, MeasurableSingletonClass (A i)]
 variable [∀ i, NormedAddCommGroup (Θ i)] [∀ i, InnerProductSpace ℝ (Θ i)]
 variable [∀ i, CompleteSpace (Θ i)]
 
-/-- **Proposition D.1 for a fixed Q-evaluation horizon `K_eval`**:
+/-- **Proposition G.1 for a fixed Q-evaluation horizon `K_eval`**:
 given an almost-sure `ε₀`-accurate truncated Q-function evaluator `evalQ` at horizon `K_eval`, all
-five empirical estimator bounds (`\label{eq:prop_occupancy_measure}`–
-`\label{eq:prop_policy_gradient}`) hold simultaneously with joint probability at least
-`1 - 2 * n * δ₀`. -/
+five empirical estimator bounds (`app/appendix4.tex:13–18`) hold simultaneously with joint
+probability at least `1 - 2 * n * δ₀`. -/
 theorem prop_estimators_of_evalEvent
     (mdp : MultiAgentCMDP n S A) (prob : SafeMARLProblem n S A)
     (π : ParamFactorizedPolicy Θ S A) (κ : ℕ)
@@ -1266,8 +1265,8 @@ theorem prop_estimators_of_evalEvent
       Fintype.card_fin, nsmul_eq_mul]
   exact ⟨h1, h2, h3, h4, h5⟩
 
-/-- **Proposition D.1** (`\label{prop:estimators}`, `\label{eq:prop_occupancy_measure}`–
-`\label{eq:prop_policy_gradient}`): under Assumptions 4.1, 4.2, and 4.5 (`HasUtilityLipschitzGrad`,
+/-- **Proposition G.1** (`app/appendix4.tex:6–30`): under Assumptions 4.1, 4.2, and 4.5
+(`HasUtilityLipschitzGrad`,
 `HasBoundedScoreAndSmoothUtilities`, `HasQEstimationAccuracy`) and shadow-Q spatial decay
 `HasShadowQDecay`, for every $\varepsilon_0 > 0$ and $\delta_0 \in (0, 1 / (2n))$, there exists a
 Q-evaluation horizon $K_{\mathrm{eval}} \le C_Q / \varepsilon_0^2 + 1$ such that all five empirical
@@ -1342,7 +1341,7 @@ end MainProposition
 
 end PropositionD1
 
-/-! ### 4. Exact-Setting Error Bounds (Remarks D.2 & D.3) -/
+/-! ### 4. Exact-Setting Error Bounds (Remarks G.2 & G.3) -/
 
 section ExactSettingRemarks
 
@@ -1351,7 +1350,7 @@ variable [∀ i, Fintype (S i)] [∀ i, Fintype (A i)]
 variable [∀ i, NormedAddCommGroup (Θ i)] [∀ i, InnerProductSpace ℝ (Θ i)]
 variable [∀ i, CompleteSpace (Θ i)]
 
-/-- **Remarks D.2 & D.3** (`\label{rmk:exact_setting_error}`, `app/appendix4.tex:33–43`): in the
+/-- **Remarks G.2 & G.3** (`app/appendix4.tex:33–43`): in the
 exact setting where agents know their exact local occupancy measures, shadow Q-functions, and
 truncated policy gradients, the dual gradient error vanishes ($\epsilon_\mu = 0$) and the
 concatenated truncated policy gradient differs from $\nabla_\theta \mathcal{L}(\theta, \mu)$ in
@@ -1429,5 +1428,9 @@ theorem estimator_exact_setting_error
   exact ⟨hdual, htight, htight.trans hloose⟩
 
 end ExactSettingRemarks
+
+attribute [nolint defsWithUnderscore] empiricalDualGrad empiricalLocalOccupancy
+  empiricalPolicyGrad empiricalShadowReward estimatorEps1 estimatorEps2 estimatorEps3
+  estimatorEpsMu estimatorEpsTheta trajLocalOccupancy trajPolicyGradTerm
 
 end Papers.arxiv_2305_17568

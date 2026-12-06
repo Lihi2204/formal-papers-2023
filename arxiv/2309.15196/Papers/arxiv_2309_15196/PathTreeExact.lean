@@ -46,7 +46,7 @@ evaluation on $(P_3, K_{1,3})$:
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2309_15196
 

@@ -21,9 +21,10 @@ import Mathlib.Data.Set.Card
 # Power Hypergraphs, Adjacency Tensors, Spectra, and Motif Weights
 
 This module constructs the `k`-power hypergraph `G^{(k)}` of a simple graph `G` and its spectral
-invariants on the canonical `Hypergraph` and `Hypermatrix` carriers, using standard Lean axioms
-(with Macaulay-resultant characteristic-polynomial and spectral-moment properties via
-`Hypermatrix.exists_hypermatrixDetPoly` and `Hypermatrix.spectralMoment_eq_shaoQiHuTraceSum`):
+invariants on the canonical `Hypergraph` and `Hypermatrix` carriers under standard Lean axioms
+(`propext`, `Classical.choice`, `Quot.sound`), using `Hypermatrix.exists_hypermatrixDetPoly`
+and `Hypermatrix.spectralMoment_eq_shaoQiHuTraceSum` (both proved in
+`PaperLib.LinearAlgebra.NonnegativeTensor` under standard Lean axioms):
 
 1. **Power vertices and hyperedges**: `PowerVert`, `instFintypePowerVert`, `card_powerVert`,
    `powerHyperedge`, `powerHyperedgeFinset`, `ncard_powerHyperedge`, `powerHyperedge_injective`,
@@ -37,7 +38,7 @@ invariants on the canonical `Hypergraph` and `Hypermatrix` carriers, using stand
    and the tree specialization.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2302_10496
 

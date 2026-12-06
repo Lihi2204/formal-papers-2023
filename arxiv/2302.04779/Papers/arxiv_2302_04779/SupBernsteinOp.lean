@@ -419,4 +419,6 @@ theorem norm_supBernsteinOp_quadExpr_le {n : ℕ} (hn : 1 ≤ n) :
 
 end SupBernstein
 
+attribute [nolint defsWithUnderscore] bernsteinSubinterval supBernsteinOp
+
 end Papers.arxiv_2302_04779

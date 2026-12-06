@@ -42,15 +42,15 @@ Galerkin/Dirac-mixture approximations) of Asserian, Luczak, and Rosen (`arXiv:23
 ## Source correspondence
 
 Corresponds to `main.tex`:
-- Section 3 (`\label{sec:3}`, lines 277–345): discrete-time state/output recurrence (lines
-  281–289), observation density `f_i` (`\ref{eq.f}`, line 302), subject likelihood `\mathcal{L}_i`
-  (`\ref{eq.Li}`, line 310), joint likelihood `\mathcal{L}_{\mathbf{n},m}` (`\ref{eq.Lnm}`, line
-  316), global MLE (`\ref{eq.Pnm}`/`\ref{Phatnm}`, lines 323, 330), and finite-dimensional
-  approximating MLE (`\ref{eq.PhatnmNM}`, line 341).
-- Section 4 (`\label{sec:4}`, Theorem 1, lines 355–363): `exists_measurable_mle`.
-- Section 5 (`\label{sec:5}`, Assumptions A1–A3, Theorem 3 `\label{Thm:compconv}`, and
-  `logsumexp` identity `\ref{eq.logsumexp}`, lines 391–443): `ApproxLikelihoodAssumptions`,
-  `exists_approx_mle`, `exists_subseq_tendsto_mle`, `log_approxJointLikelihood_eq_logsumexp`.
+- Section 3 (lines 277–345): discrete-time state/output recurrence (lines
+  281–289), observation density `f_i` (Eq. (8), line 302), subject likelihood `\mathcal{L}_i`
+  (Eq. (9), line 310), joint likelihood `\mathcal{L}_{\mathbf{n},m}` (Eq. (10), line
+  316), global MLE (Eqs. (11)–(12), lines 323, 330), and finite-dimensional
+  approximating MLE (Eq. (13), line 341).
+- Section 4 (Theorem 1, lines 355–363): `exists_measurable_mle`.
+- Section 5 (Assumptions A1–A3, Theorem 3, and `logsumexp` identity Eq. (15), lines 391–443):
+  `ApproxLikelihoodAssumptions`, `exists_approx_mle`, `exists_subseq_tendsto_mle`,
+  `log_approxJointLikelihood_eq_logsumexp`.
 -/
 
 public section
@@ -108,7 +108,7 @@ theorem discreteTrajectoryOutput_apply {H U Q : Type*} (g : ℕ → H → U → 
       h k (discreteTrajectoryState g φ₀ u q (k + 1)) φ₀ (u (k + 1)) q := rfl
 
 /-- Subject-level observation density `f_i(v; q_i) = ∏_{k=1}^{n_i} φ(v_k - y_{k,i}(q_i))`
-(`main.tex`, `\ref{eq.f}`, line 302). -/
+(`main.tex`, Eq. (8), line 302). -/
 @[expose] def obsDensity {n : ℕ} {Q : Type*} (φ : ℝ → ℝ) (y : Q → Fin n → ℝ)
     (v : Fin n → ℝ) (q : Q) : ℝ :=
   ∏ k : Fin n, φ (v k - y q k)
@@ -157,7 +157,7 @@ theorem measurable_obsDensity {n : ℕ} {Q : Type*} {φ : ℝ → ℝ} (hφ : Me
     hφ.comp ((measurable_pi_apply k).sub measurable_const)
 
 /-- Subject-level likelihood contribution `L_i(P; Y_i) = ∫_Q f_i(Y_i; q_i) dP(q_i)`
-(`main.tex`, `\ref{eq.Li}`, line 310). -/
+(`main.tex`, Eq. (9), line 310). -/
 @[expose] def mixedSubjectLikelihood {n : ℕ} {Q : Type*} [MeasurableSpace Q]
     (f : (Fin n → ℝ) → Q → ℝ) (P : ProbabilityMeasure Q) (v : Fin n → ℝ) : ℝ :=
   ∫ q, f v q ∂(P : Measure Q)
@@ -174,7 +174,7 @@ theorem mixedSubjectLikelihood_apply {n : ℕ} {Q : Type*} [MeasurableSpace Q]
     mixedSubjectLikelihood f P v = ∫ q, f v q ∂(P : Measure Q) := rfl
 
 /-- Joint `m`-subject likelihood `L_{n,m}(P; Y) = ∏_{i=1}^m L_i(P; Y_i)`
-(`main.tex`, `\ref{eq.Lnm}`, line 316). -/
+(`main.tex`, Eq. (10), line 316). -/
 @[expose] def mixedJointLikelihood {m : ℕ} {n : Fin m → ℕ} {Q : Type*} [MeasurableSpace Q]
     (f : ∀ i : Fin m, (Fin (n i) → ℝ) → Q → ℝ) (P : ProbabilityMeasure Q)
     (Y : ∀ i : Fin m, Fin (n i) → ℝ) : ℝ :=
@@ -193,8 +193,8 @@ theorem mixedJointLikelihood_apply {m : ℕ} {n : Fin m → ℕ} {Q : Type*} [Me
     (Y : ∀ i : Fin m, Fin (n i) → ℝ) :
     mixedJointLikelihood f P Y = ∏ i : Fin m, mixedSubjectLikelihood (f i) P (Y i) := rfl
 
-/-- Global nonparametric maximum likelihood estimator predicate (`main.tex`, `\ref{eq.Pnm}` and
-`\ref{Phatnm}`, lines 323, 330): `P_hat ∈ P(Q)` maximizes `L_{n,m}(·; Y)` over `P(Q)`. -/
+/-- Global nonparametric maximum likelihood estimator predicate (`main.tex`, Eqs. (11)–(12),
+lines 323, 330): `P_hat ∈ P(Q)` maximizes `L_{n,m}(·; Y)` over `P(Q)`. -/
 @[expose] def IsGlobalMLE {m : ℕ} {n : Fin m → ℕ} {Q : Type*} [MeasurableSpace Q]
     (f : ∀ i : Fin m, (Fin (n i) → ℝ) → Q → ℝ)
     (Y : ∀ i : Fin m, Fin (n i) → ℝ) (P_hat : ProbabilityMeasure Q) : Prop :=
@@ -218,7 +218,7 @@ theorem isGlobalMLE_iff {m : ℕ} {n : Fin m → ℕ} {Q : Type*} [MeasurableSpa
   Iff.rfl
 
 /-- Approximating subject likelihood `L_i^N(P; ŷ_i) = ∫_Q f_i^N(ŷ_i; q_i) dP(q_i)` at Galerkin
-discretization level `N` (`main.tex`, `\ref{eq.PhatnmNM}`, line 342). -/
+discretization level `N` (`main.tex`, Eq. (13), line 342). -/
 @[expose] def approxSubjectLikelihood {n : ℕ} {Q : Type*} [MeasurableSpace Q]
     (fN : ℕ → (Fin n → ℝ) → Q → ℝ) (N : ℕ) (P : ProbabilityMeasure Q) (v : Fin n → ℝ) : ℝ :=
   mixedSubjectLikelihood (fN N) P v
@@ -235,7 +235,7 @@ theorem approxSubjectLikelihood_apply {n : ℕ} {Q : Type*} [MeasurableSpace Q]
     approxSubjectLikelihood fN N P v = ∫ q, fN N v q ∂(P : Measure Q) := rfl
 
 /-- Approximating joint `m`-subject likelihood `L_{n,m}^N(P; ŷ) = ∏_{i=1}^m L_i^N(P; ŷ_i)`
-(`main.tex`, `\ref{eq.PhatnmNM}`, line 341). -/
+(`main.tex`, Eq. (13), line 341). -/
 @[expose] def approxJointLikelihood {m : ℕ} {n : Fin m → ℕ} {Q : Type*} [MeasurableSpace Q]
     (fN : ∀ i : Fin m, ℕ → (Fin (n i) → ℝ) → Q → ℝ) (N : ℕ) (P : ProbabilityMeasure Q)
     (Y : ∀ i : Fin m, Fin (n i) → ℝ) : ℝ :=
@@ -255,7 +255,7 @@ theorem approxJointLikelihood_apply {m : ℕ} {n : Fin m → ℕ} {Q : Type*} [M
     approxJointLikelihood fN N P Y = ∏ i : Fin m, approxSubjectLikelihood (fN i) N P (Y i) := rfl
 
 /-- Finite-dimensional approximating maximum likelihood estimator predicate (`main.tex`,
-`\ref{eq.PhatnmNM}`, line 341) over a compact real-simplex Dirac-mixture class `S`. -/
+Eq. (13), line 341) over a compact real-simplex Dirac-mixture class `S`. -/
 @[expose] def IsApproxMLE {m : ℕ} {n : Fin m → ℕ} {Q : Type*} [MeasurableSpace Q]
     (fN : ∀ i : Fin m, ℕ → (Fin (n i) → ℝ) → Q → ℝ) (N : ℕ)
     (S : Set (ProbabilityMeasure Q)) (Y : ∀ i : Fin m, Fin (n i) → ℝ)
@@ -272,7 +272,6 @@ theorem isApproxMLE_def {m : ℕ} {n : Fin m → ℕ} {Q : Type*} [MeasurableSpa
   rfl
 
 /-- Characterization of `IsApproxMLE`. -/
-@[simp]
 theorem isApproxMLE_iff {m : ℕ} {n : Fin m → ℕ} {Q : Type*} [MeasurableSpace Q]
     (fN : ∀ i : Fin m, ℕ → (Fin (n i) → ℝ) → Q → ℝ) (N : ℕ)
     (S : Set (ProbabilityMeasure Q)) (Y : ∀ i : Fin m, Fin (n i) → ℝ)
@@ -298,7 +297,7 @@ theorem approxJointLikelihood_diracMixture {m : ℕ} {n : Fin m → ℕ} {Q : Ty
     integral_diracMixture_of_continuous nodes p hp (hf_cont i)]
   simp only [smul_eq_mul]
 
-/-- **`logsumexp` log-likelihood equivalence (`main.tex`, `\ref{eq.logsumexp}`, lines 437–443)**:
+/-- **`logsumexp` log-likelihood equivalence (`main.tex`, Eq. (15), lines 437–443)**:
 for strictly positive simplex weights `p_j > 0` and strictly positive error densities
 `φ(ŷ_{k,i} - y_{k,i}^N(q_j)) > 0`, the log approximating likelihood at `∑_{j=1}^M p_j δ_{q_j}`
 equals `∑_{i=1}^m log ∑_{j=1}^M exp(log p_j + ∑_{k=1}^{n_i} log φ(ŷ_{k,i} - y_{k,i}^N(q_j)))`. -/
@@ -478,7 +477,7 @@ private theorem secondCountable_of_compact_metric_model {Q : Type*} [MetricSpace
     let ⟨y, hyt, hxy⟩ := mem_iUnion₂.mp (ht_cov (mem_univ x))
     ⟨y, hyt, (Metric.mem_ball.mp hxy).le⟩⟩
 
-/-- **Section 5, Theorem 3 (`\label{Thm:compconv}`, `main.tex`, lines 399–424)**: on a compact
+/-- **Section 5, Theorem 3 (`main.tex`, lines 399–424)**: on a compact
 metric Borel space `Q`, under **A1–A3** and a dense node sequence `q_seq : ℕ → Q`, any sequence
 `P_hat r ∈ prefixDiracMixtures q_seq (M_r)` of finite-dimensional maximizers along `N_r → ∞`,
 `M_r → ∞` (`M_r ≥ 1`) admits a subsequence `P_hat (φ j)` converging in the Lévy–Prokhorov

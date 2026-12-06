@@ -37,9 +37,8 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-* Section 3.3: `\label{fpeq2}`, `\label{eq:perg}`, `\label{eq:perh}`, `\label{eq:ginf}`.
-* Section 4: `\label{eq:kernel}`, `\label{eq:kernels}`, `\label{eq:hetconf}`, `\label{eq:subkern}`
-  (`\label{eq:kernel_par}`, `\label{eq:H}`, `\label{eq:delta}`, `\label{eq:K}`).
+* Section 3.3 (`arxiv_v2.tex:565-612`): Eqs. (3.40)–(3.44) (separable opinion steady state).
+* Section 4 (`arxiv_v2.tex:613-921`): social-network interaction kernels and test cases.
 -/
 
 public section

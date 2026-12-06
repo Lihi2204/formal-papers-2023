@@ -42,7 +42,7 @@ applications of simultaneous Williamson diagonalization from Rudra Kamat,
   one-parameter integral family $I(t) = \int_{-\infty}^{\infty} e^{-\alpha x^2}/(1 + (x/t)^2)\,dx$,
   differentiation under the integral sign, and integration over $(0, \infty)$.
 * **Section 4.1 (`partitionFunction_nonInteracting`,
-  `partitionFunction_interacting_of_williamson`)**: canonical partition functions of $N$
+  `partitionFunction_interacting`)**: canonical partition functions of $N$
   non-interacting and interacting quadratic systems on $\mathbb{R}^{2Nd}$ via Williamson change of
   variables and product Gaussian integration.
 * **Section 4.2 (`hormanderConstraints`, `hormanderConstraints_second_class`,
@@ -61,7 +61,7 @@ applications of simultaneous Williamson diagonalization from Rudra Kamat,
 ## Source correspondence
 
 * Section 4.1 (`main.tex` L615–641): `partitionFunction_nonInteracting`,
-  `partitionFunction_interacting_of_williamson`.
+  `partitionFunction_interacting`.
 * Section 4.2 (`main.tex` L643–781): `hormanderConstraints`, `hormanderConstraintSurface`,
   `hormanderConstraints_second_class`, `hormander_constraint_extension`, `symplecticCylinderAt`,
   `cylMatrix`, `ellMatrix`, `gromov_chained_ineq_false`, `gromov_constraint_disjunction`,
@@ -454,7 +454,7 @@ private lemma partitionFunction_interacting_of_williamson (m k : ℕ) (hm : 0 < 
     simp
 
 /-- **Section 4.1 (Interacting canonical partition function)**:
-for a system of $N \ge 1$ interacting particles in $\mathbb{R}^d$ whose positive-definite
+for a system of $N$ interacting particles in $\mathbb{R}^d$ whose positive-definite
 quadratic Hamiltonians $H_1, \dots, H_N$ pairwise Poisson-commute (`[J H_i, J H_j] = 0`),
 Corollary `simulcor` (`simultaneous_williamson_family_posDef_matrix`) provides a common
 symplectic diagonalizer $S \in \mathrm{Sp}(\mathbb{R}^{2Nd})$ and positive symplectic eigenvalues
@@ -462,7 +462,7 @@ $\lambda_{i,j} > 0$, yielding
 $\mathcal{Z}_{\mathrm{int}} = (2\pi\hbar)^{-Nd} \int_{\mathbb{R}^{2Nd}}
 e^{-\beta \sum_i z^T H_i z}\,dz = (2\hbar\beta)^{-Nd}
 \prod_{j=1}^{Nd} (\sum_{i=1}^N \lambda_{i,j})^{-1}$. -/
-theorem partitionFunction_interacting (N d : ℕ) (hN : 0 < N) {β hbar : ℝ}
+theorem partitionFunction_interacting (N d : ℕ) {β hbar : ℝ}
     (hβ : 0 < β) (hhbar : 0 < hbar)
     (H : Fin N → Matrix (Fin (N * d) ⊕ Fin (N * d)) (Fin (N * d) ⊕ Fin (N * d)) ℝ)
     (hH : ∀ i, (H i).PosDef)
@@ -483,7 +483,11 @@ theorem partitionFunction_interacting (N d : ℕ) (hN : 0 < N) {β hbar : ℝ}
       (by rintro _ ⟨i, rfl⟩ _ ⟨j, rfl⟩; exact hcomm i j)
   refine ⟨S, hS, fun i ↦ lam (H i), fun i ↦ (hdiag (H i) ⟨i, rfl⟩).1,
     fun i ↦ (hdiag (H i) ⟨i, rfl⟩).2, ?_⟩
-  exact partitionFunction_interacting_of_williamson N (N * d) (Or.inl hN) hβ hhbar H hS
+  have hNm : 0 < N ∨ N * d = 0 := by
+    cases N with
+    | zero => exact Or.inr (Nat.zero_mul d)
+    | succ n => exact Or.inl (Nat.succ_pos n)
+  exact partitionFunction_interacting_of_williamson N (N * d) hNm hβ hhbar H hS
     (fun i ↦ lam (H i)) (fun i ↦ (hdiag (H i) ⟨i, rfl⟩).1)
     (fun i ↦ (hdiag (H i) ⟨i, rfl⟩).2)
 

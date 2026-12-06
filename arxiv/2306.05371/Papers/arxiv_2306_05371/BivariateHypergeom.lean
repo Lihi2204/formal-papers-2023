@@ -73,28 +73,28 @@ associated Meixner, Charlier, Laguerre, and Krawtchouk polynomials* (`arXiv:2306
 ## Source correspondence
 
 * `main.tex` (`arXiv:2306.05371v1`):
-  - `\label{3F2_pocha}` (line 241): `terminatingGeneralized_three_two_add_one`,
+  - Eq. `(2.11)` (line 241): `terminatingGeneralized_three_two_add_one`,
     `generalized_three_two_add_one`.
   - Section 2.2 Picard integral (line 306): `appellF1PicardIntegral`,
     `appellF1_eq_appellF1PicardIntegral`, `appellF1_add_one_eq_integral`.
-  - `\label{RF}`, `\label{limit_pocha}`, `\label{3F2_trans}` (lines 337, 383, 398):
+  - Eqs. `(2.16)`, `(3.3)`, `(3.5)` (lines 337, 383, 398):
     `tsum_cauchy_diag`, `tendsto_mul_pow_div_ascPochhammer_atTop`,
     `terminatingGeneralized_three_two_transform`, `generalized_three_two_transform`.
-  - `\label{int_repr_GF_ACP}` Humbert kernel (line 451): `humbertPhi1_eq_euler_integral`,
+  - Eq. `(3.12)` Humbert kernel (line 451): `humbertPhi1_eq_euler_integral`,
     `humbertPhi1_add_one_eq_integral`.
   - Section 5 Taylor truncation `[f(t)]_N` (line 594): `taylorPartialSum`,
     `taylorPartialSum_congr_nhds`, `taylorPartialSum_eq_sum_of_hasFPowerSeriesAt`,
     `taylorPartialSum_of_hasSum_nhds_zero`, `taylorPartialSum_sum_pow`, `terminatingAppellF1`,
     `terminatingAppellF1_zero_beta1`, `appellF1_neg_natCast_eq_terminatingAppellF1`.
-  - `\label{series_trans_3}`, `\label{1/n!}`, `\label{Pocha_neg_integ}`, `\label{Pocha_alter}`
+  - Eqs. `(7.3)`, `(7.4)`, `(7.6)`, `(7.7)`
     (lines 684–697): `tsum_triple_diag`, `ascPochhammer_neg_add_mul_div_factorial`,
     `ascPochhammer_div_split`, `ascPochhammer_neg_natCast_eq`, `ascPochhammer_add_eq`,
     `ascPochhammer_add_eq_comm`, `ascPochhammer_mul_shift_comm`.
-  - `\label{Appel_F1}`, `\label{F1_trans1}` (lines 738, 754): `appellF1Coeff`, `appellF1`,
+  - Eqs. `(7.9)`, `(7.10)` (lines 738, 754): `appellF1Coeff`, `appellF1`,
     `summable_norm_appellF1Coeff`, `appellF1_eq_tsum_tsum`,
     `appellF1_eq_tsum_ordinaryHypergeometric`, `appellF1_eq_tsum_ordinaryHypergeometric_symm`,
     `appellF1_zero_beta1`, `appellF1_zero_beta2`, `appellF1_picard_transform`.
-  - `\label{Phi_1F1}` and Kummer expansion (lines 796–805, 837): `humbertPhi1Coeff`, `humbertPhi1`,
+  - Eq. `(7.16)` and Kummer expansion (lines 796–805, 837): `humbertPhi1Coeff`, `humbertPhi1`,
     `summable_norm_humbertPhi1Coeff`, `humbertPhi1_eq_tsum_tsum`, `humbertPhi1_zero_first`,
     `humbertPhi1_eq_tsum_ordinaryHypergeometric`, `humbertPhi1_eq_tsum_kummerM`.
 
@@ -799,6 +799,7 @@ section AppellF1
 
 /-- The `(m, n)`-th series term of Appell's first hypergeometric function
 `F₁[α, β₁, β₂; σ; x, y]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def appellF1Coeff {K : Type*} [Field K] (α β₁ β₂ σ x y : K) (m n : ℕ) : K :=
   ((ascPochhammer K (m + n)).eval α * (ascPochhammer K m).eval β₁ *
       (ascPochhammer K n).eval β₂) /
@@ -829,6 +830,7 @@ theorem appellF1Coeff_swap {K : Type*} [Field K] (α β₁ β₂ σ x y : K) (m 
   rw [appellF1Coeff_def, appellF1Coeff_def, Nat.add_comm m n]; ring
 
 /-- Appell's first hypergeometric function `F₁[α, β₁, β₂; σ; x, y]` over `ℝ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def appellF1 (α β₁ β₂ σ x y : ℝ) : ℝ :=
   ∑' p : ℕ × ℕ, appellF1Coeff α β₁ β₂ σ x y p.1 p.2
 
@@ -1010,6 +1012,7 @@ theorem appellF1_zero_beta2 (α β₁ σ x y : ℝ) :
   rw [appellF1_swap, appellF1_zero_beta1]
 
 /-- Picard's single Euler-type integral functional for Appell's `F₁`. -/
+@[nolint defsWithUnderscore]
 noncomputable def appellF1PicardIntegral (α β₁ β₂ σ x y : ℝ) : ℝ :=
   (Real.Gamma σ / (Real.Gamma α * Real.Gamma (σ - α))) *
     ∫ u in (0 : ℝ)..1,
@@ -1184,6 +1187,7 @@ section HumbertPhi1
 
 /-- The `(m, n)`-th series term of Humbert's confluent hypergeometric function
 `Φ₁[α₁, λ; α₂; x, y]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def humbertPhi1Coeff {K : Type*} [Field K] (α₁ lam α₂ x y : K) (m n : ℕ) : K :=
   ((ascPochhammer K (m + n)).eval α₁ * (ascPochhammer K m).eval lam) /
     ((ascPochhammer K (m + n)).eval α₂ * (m ! : K) * (n ! : K)) * x ^ m * y ^ n
@@ -1199,6 +1203,7 @@ theorem humbertPhi1Coeff_zero_zero {K : Type*} [Field K] (α₁ lam α₂ x y : 
     humbertPhi1Coeff α₁ lam α₂ x y 0 0 = 1 := by simp [humbertPhi1Coeff_def]
 
 /-- Humbert's confluent hypergeometric function `Φ₁[α₁, λ; α₂; x, y]` over `ℝ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def humbertPhi1 (α₁ lam α₂ x y : ℝ) : ℝ :=
   ∑' p : ℕ × ℕ, humbertPhi1Coeff α₁ lam α₂ x y p.1 p.2
 
@@ -1392,6 +1397,7 @@ section TaylorPartialSum
 
 /-- The degree-`M` Maclaurin partial sum `[f(t)]_M = ∑ k ∈ range (M + 1), (f^(k)(0) / k!) * t^k`
 of a real-valued function `f : ℝ → ℝ` around `0`. -/
+@[nolint defsWithUnderscore]
 noncomputable def taylorPartialSum (M : ℕ) (f : ℝ → ℝ) (t : ℝ) : ℝ :=
   ∑ k ∈ range (M + 1), iteratedDeriv k f 0 / (k ! : ℝ) * t ^ k
 

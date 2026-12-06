@@ -875,7 +875,7 @@ theorem scmQuadPencil_mulVec_eq_zero_neg_iff (w : SandwichedWaveguide) (omega : 
         (-kx) *ᵥ scmParityVec u = 0 ↔
       Matrix.quadPencilEval (scmL₂ w omega cfg N) (scmL₁ w omega cfg N) (scmL₀ w omega cfg N)
         kx *ᵥ u = 0 := by
-  rw [scmQuadPencil_mulVec_neg_kx_parity, scmParityVec_eq_zero_iff]
+  rw [scmQuadPencil_mulVec_neg_kx_parity w omega cfg kx u, scmParityVec_eq_zero_iff]
 
 /-- Exact `±k_x` pairing of nontrivial collocation eigenvectors. -/
 theorem exists_mulVec_eq_zero_scmQuadPencil_neg_iff (w : SandwichedWaveguide) (omega : ℝ)

@@ -10,6 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
+public import Papers.arxiv_2306_12615.LeftBruhat
 public import Papers.arxiv_2306_12615.OrbitWords
 
 /-!
@@ -42,25 +43,22 @@ invariant 6-tuples.
 
 ## Source correspondence
 
-* Introduction (`\label{equation: Cases}`, lines 112–125): `orbitInvariant_five_cases_exhaustive`,
+* Introduction (Eq. (Cases), lines 112–125): `orbitInvariant_five_cases_exhaustive`,
   `orbitRepresentative`, `orbitSpaceInvariants_bijective`, `orbitSpaceEquivInvariants`.
-* Subsection 3.2 (Theorem 3.3, Eqs. (3.4)–(3.7)
-  `\label{equation: Case 1}`–`\label{equation: Case 4}`, and Eq. (3.10)
-  `\label{equation: Corollary X}`, lines 1437–1754): `orbit_representative_case_one`..`five`,
-  `existsUnique_case_one_params`..`four_params`,
+* Subsection 3.2 (Theorem 3.3, Eqs. (3.4)–(3.7) and (3.10), lines 1437–1754):
+  `orbit_representative_case_one`..`five`, `existsUnique_case_one_params`..`four_params`,
   `exists_orbit_representative_case_one`..`five`.
 
 ## Formalization Notes
 
-* Statement discrepancy in Theorem 3.3 Cases 1–4, Eqs. (3.4)–(3.7)
-  (`\label{equation: Case 1}`–`\label{equation: Case 4}`,
-  `main.tex`, lines 1446, 1460, 1474, 1488): all four displayed
+* Statement discrepancy in Theorem 3.3 Cases 1–4, Eqs. (3.4)–(3.7) (`main.tex`, lines 1446,
+  1460, 1474, 1488): all four displayed
   blocks print $p_2 s_2 - q_2 s_2 = 1$ instead of $\det(y_2) = p_2 s_2 - q_2 r_2 = 1$ (used in the
   proof on line 1584); formalized with $p_2 s_2 - q_2 r_2 = 1$ here and accompanied by
   counterexamples to the literal equation in `Papers/arxiv_2306_12615/OrbitExamples.lean`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2306_12615
 
@@ -167,8 +165,10 @@ private lemma existsUnique_case_three_four_front
   have hC₁_eq : C₁ = (α : EisensteinInt) * s₂ := by
     dsimp [s₂]; rw [← mul_assoc, Units.mul_inv, one_mul]
   have hrs₂ : IsCoprime r₂ s₂ := by
-    obtain ⟨x, y, z, hbez⟩ := EisensteinInt.exists_bezout_of_gcdThree_eq_one hInv.2.2.1.1
-    exact ⟨y * (α : EisensteinInt), z * (α : EisensteinInt), by rw [← hbez, hB₁_eq, hC₁_eq]; ring⟩
+    have hgcd₁ := ((EisensteinInt.isOrbitInvariant_mk_iff _ _ _ _ _ _).mp hInv).2.2.1.1
+    obtain ⟨x, y, z, hbez⟩ := EisensteinInt.exists_bezout_of_gcdThree_eq_one hgcd₁
+    exact ⟨y * (α : EisensteinInt), z * (α : EisensteinInt),
+      by rw [← hbez, hB₁_eq, hC₁_eq]; ring⟩
   obtain ⟨⟨p₂, q₂⟩, ⟨hp₂, hpq₂⟩, hpq₂_uniq⟩ := existsUnique_top_row_of_isCoprime hr₂.ne_zero hrs₂
   dsimp only at hp₂ hpq₂
   refine ⟨(α, (p₂, q₂, r₂, s₂)), ⟨hr₂, hp₂, hB₁_eq, rfl, hpq₂⟩, ?_⟩
@@ -243,7 +243,8 @@ private lemma exists_unipotent_lift_deltaOneOne
       phiOne (mkSL2 p₃ q₃ r₃ s₃ hpq₃) * phiTwo (mkSL2 p₂ q₂ r₂ s₂ hpq₂) *
       phiOne (mkSL2 p₁ q₁ r₁ s₁ hpq₁) := by rw [one_mul]; simp only [W, mkOrbitWord_def, mul_assoc]
   exact ⟨modThreeInvSL3 W hW, coe_modThreeInvSL3 W hW, hV_mem, hVW_gamma,
-    hVW_inv.trans hInvW, hbruhat, ⟨1, gammaInftyThree.one_mem, hbruhat⟩⟩
+    hVW_inv.trans hInvW, hbruhat,
+    (mem_leftCellDeltaOneOne_iff _ _ _ _ _ _).mpr ⟨1, gammaInftyThree.one_mem, hbruhat⟩⟩
 
 private lemma exists_unipotent_lift_deltaOneZero
     {A₁ B₁ C₁ A₂ B₂ C₂ g p₁ q₁ r₁ s₁ p₂ q₂ r₂ s₂ : EisensteinInt} {α β γ : EisensteinIntˣ}
@@ -276,7 +277,8 @@ private lemma exists_unipotent_lift_deltaOneZero
       phiTwo (mkSL2 p₂ q₂ r₂ s₂ hpq₂) * phiOne (mkSL2 p₁ q₁ r₁ s₁ hpq₁) := by
     rw [one_mul]; simp only [W, mkOrbitWord_def, map_one, mul_one, mul_assoc]
   exact ⟨modThreeInvSL3 W hW, coe_modThreeInvSL3 W hW, hV_mem, hVW_gamma,
-    hVW_inv.trans hInvW, hbruhat, ⟨1, gammaInftyThree.one_mem, hbruhat⟩⟩
+    hVW_inv.trans hInvW, hbruhat,
+    (mem_leftCellDeltaOneZero_iff _ _ _ _ _).mpr ⟨1, gammaInftyThree.one_mem, hbruhat⟩⟩
 
 /-! ### Repaired five-case orbit representative construction -/
 /-- **First invariant locus ($A_1 \ne 0$, $A_2 \ne 0$): universal verification.** -/
@@ -771,6 +773,7 @@ theorem exists_gammaThree_orbitInvariants_eq
   · obtain ⟨_, X, hg, hi, _⟩ := exists_orbit_representative_case_five hS hA₁ hB₁ hA₂
     exact ⟨X, hg, hi⟩
 /-- Explicit representative $X \in \Gamma(3)$ attached to any admissible invariant 6-tuple `S`. -/
+@[nolint defsWithUnderscore]
 noncomputable def orbitRepresentative (S : {S : EisensteinInt × EisensteinInt × EisensteinInt ×
     EisensteinInt × EisensteinInt × EisensteinInt // EisensteinInt.IsOrbitInvariant S}) :
     gammaThree :=
@@ -787,8 +790,9 @@ recovers `S`. -/
 @[simp] theorem orbitSpaceInvariants_toGammaThreeOrbitSpace_orbitRepresentative (S : {S :
     EisensteinInt × EisensteinInt × EisensteinInt × EisensteinInt × EisensteinInt × EisensteinInt
     // EisensteinInt.IsOrbitInvariant S}) :
-    orbitSpaceInvariants (toGammaThreeOrbitSpace (orbitRepresentative S)) = S :=
-  Subtype.ext (orbitInvariants_orbitRepresentative S)
+    orbitSpaceInvariants (toGammaThreeOrbitSpace (orbitRepresentative S)) = S := by
+  rw [Subtype.ext_iff, coe_orbitSpaceInvariants_toGammaThreeOrbitSpace]
+  exact orbitInvariants_orbitRepresentative S
 /-- `orbitSpaceInvariants` is surjective onto admissible invariant 6-tuples. -/
 theorem orbitSpaceInvariants_surjective : Function.Surjective orbitSpaceInvariants := fun S ↦
   ⟨toGammaThreeOrbitSpace (orbitRepresentative S),
@@ -798,7 +802,7 @@ theorem orbitSpaceInvariants_bijective : Function.Bijective orbitSpaceInvariants
   ⟨orbitSpaceInvariants_injective, orbitSpaceInvariants_surjective⟩
 /-- **Canonical equivalence $\Gamma_\infty(3) \backslash \Gamma(3) \simeq \{S \in
 \mathbb{Z}[\omega]^6 \mid \mathrm{IsOrbitInvariant}(S)\}$.** -/
-noncomputable def orbitSpaceEquivInvariants :
+@[nolint defsWithUnderscore] noncomputable def orbitSpaceEquivInvariants :
     GammaThreeOrbitSpace ≃ {S : EisensteinInt × EisensteinInt × EisensteinInt ×
       EisensteinInt × EisensteinInt × EisensteinInt // EisensteinInt.IsOrbitInvariant S} where
   toFun := orbitSpaceInvariants
@@ -808,12 +812,12 @@ noncomputable def orbitSpaceEquivInvariants :
   right_inv := orbitSpaceInvariants_toGammaThreeOrbitSpace_orbitRepresentative
 /-- Evaluating `orbitSpaceEquivInvariants` agrees with `orbitSpaceInvariants`. -/
 @[simp] theorem orbitSpaceEquivInvariants_apply (x : GammaThreeOrbitSpace) :
-    orbitSpaceEquivInvariants x = orbitSpaceInvariants x := rfl
+    orbitSpaceEquivInvariants x = orbitSpaceInvariants x := by rfl
 /-- Evaluating `orbitSpaceEquivInvariants.symm` yields the coset of `orbitRepresentative`. -/
 @[simp] theorem orbitSpaceEquivInvariants_symm_apply (S : {S : EisensteinInt × EisensteinInt ×
     EisensteinInt × EisensteinInt × EisensteinInt × EisensteinInt //
     EisensteinInt.IsOrbitInvariant S}) :
-    orbitSpaceEquivInvariants.symm S = toGammaThreeOrbitSpace (orbitRepresentative S) := rfl
+    orbitSpaceEquivInvariants.symm S = toGammaThreeOrbitSpace (orbitRepresentative S) := by rfl
 end Matrix.SpecialLinearGroup
 
 end Papers.arxiv_2306_12615

@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Integral.RieszMarkovKakutani.Real
 Cost-shift invariance of the vectorial relaxed primal and dual problems under continuous `L¹`
 marginal potentials and Hahn–Banach / Riesz–Markov–Kakutani construction of asymptotically
 martingale sub-probability tuples for bounded nonnegative continuous payoffs
-(Section 2, Proposition 2.1, `\label{duality2}` of Tongseok Lim, *Optimal exercise decision of
+(Section 2, Proposition 2.1, `main.tex:576` of Tongseok Lim, *Optimal exercise decision of
 American options under model uncertainty*, `arXiv:2310.14473v2`).
 
 ## Main declarations
@@ -40,7 +40,7 @@ American options under model uncertainty*, `arXiv:2310.14473v2`).
 
 ## Source correspondence
 
-* Section 2 (`arXiv:2310.14473v2`, Proposition 2.1 `\label{duality2}`):
+* Section 2 (`arXiv:2310.14473v2`, Proposition 2.1, `main.tex:576`):
   `Papers.arxiv_2310_14473.addMarginalsCost`,
   `Papers.arxiv_2310_14473.relaxedPrimalValue_add_marginals`,
   `Papers.arxiv_2310_14473.relaxedDualValue_add_marginals`,

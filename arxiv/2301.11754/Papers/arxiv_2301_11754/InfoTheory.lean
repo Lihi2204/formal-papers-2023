@@ -61,7 +61,7 @@ convexity, and the upper concave envelope operator `upperConcaveEnvelope` (`Defi
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -77,10 +77,10 @@ private lemma log_two_pos : 0 < Real.log 2 := Real.log_pos (by norm_num)
 section RealPrimitives
 
 /-- Base-2 logarithm $\log_2 x = \ln x / \ln 2$ (totalized to $0$ for $x \le 0$). -/
-def log2 (x : ℝ) : ℝ := Real.log x / Real.log 2
+@[nolint defsWithUnderscore] def log2 (x : ℝ) : ℝ := Real.log x / Real.log 2
 
 /-- Definitional unfolding of `log2`. -/
-lemma log2_def (x : ℝ) : log2 x = Real.log x / Real.log 2 := rfl
+lemma log2_def (x : ℝ) : log2 x = Real.log x / Real.log 2 := by unfold log2; rfl
 
 /-- $\log_2 1 = 0$. -/
 @[simp, grind =] lemma log2_one : log2 1 = 0 := by simp [log2_def]
@@ -114,10 +114,10 @@ lemma log2_div {x y : ℝ} (hx : x ≠ 0) (hy : y ≠ 0) : log2 (x / y) = log2 x
   rw [log2_def, Real.log_div hx hy, sub_div, ← log2_def, ← log2_def]
 
 /-- Positive part $(x)^+ = \max\{0, x\}$. -/
-def posPart (x : ℝ) : ℝ := max 0 x
+@[nolint defsWithUnderscore] def posPart (x : ℝ) : ℝ := max 0 x
 
 /-- Definitional unfolding of `posPart`. -/
-lemma posPart_def (x : ℝ) : posPart x = max 0 x := rfl
+lemma posPart_def (x : ℝ) : posPart x = max 0 x := by unfold posPart; rfl
 
 /-- Nonnegativity of `posPart x`. -/
 @[simp] lemma posPart_nonneg (x : ℝ) : 0 ≤ posPart x := le_max_left 0 x
@@ -138,10 +138,11 @@ lemma posPart_le_posPart {x y : ℝ} (hxy : x ≤ y) : posPart x ≤ posPart y :
   max_le_max_left 0 hxy
 
 /-- Base-2 binary entropy function $H_b(p) = (-p \ln p - (1 - p) \ln(1 - p)) / \ln 2$. -/
-def binEntropy2 (p : ℝ) : ℝ := Real.binEntropy p / Real.log 2
+@[nolint defsWithUnderscore] def binEntropy2 (p : ℝ) : ℝ := Real.binEntropy p / Real.log 2
 
 /-- Definitional unfolding of `binEntropy2`. -/
-lemma binEntropy2_def (p : ℝ) : binEntropy2 p = Real.binEntropy p / Real.log 2 := rfl
+lemma binEntropy2_def (p : ℝ) : binEntropy2 p = Real.binEntropy p / Real.log 2 := by
+  unfold binEntropy2; rfl
 
 /-- $H_b(0) = 0$. -/
 @[simp, grind =] lemma binEntropy2_zero : binEntropy2 0 = 0 := by
@@ -248,10 +249,10 @@ section PMFEntropyAndMutualInfo
 variable {X Y Z U : Type*}
 
 /-- Real-valued probability mass $p(x) \in [0, 1]$ of a PMF `p` at `x`. -/
-def pmfReal (p : PMF X) (x : X) : ℝ := (p x).toReal
+@[nolint defsWithUnderscore] def pmfReal (p : PMF X) (x : X) : ℝ := (p x).toReal
 
 /-- Definitional unfolding of `pmfReal`. -/
-lemma pmfReal_def (p : PMF X) (x : X) : pmfReal p x = (p x).toReal := rfl
+lemma pmfReal_def (p : PMF X) (x : X) : pmfReal p x = (p x).toReal := by unfold pmfReal; rfl
 
 /-- Nonnegativity of `pmfReal p x`. -/
 @[simp] lemma pmfReal_nonneg (p : PMF X) (x : X) : 0 ≤ pmfReal p x := ENNReal.toReal_nonneg
@@ -327,7 +328,8 @@ def entropy2 [Fintype X] (p : PMF X) : ℝ := pmfShannonEntropyReal p / Real.log
 
 /-- Definitional unfolding of `entropy2`. -/
 lemma entropy2_def [Fintype X] (p : PMF X) :
-    entropy2 p = (∑ x : X, Real.negMulLog (pmfReal p x)) / Real.log 2 := rfl
+    entropy2 p = (∑ x : X, Real.negMulLog (pmfReal p x)) / Real.log 2 := by
+  unfold entropy2 pmfReal; rfl
 
 /-- Nonnegativity of `entropy2 p`. -/
 @[simp] lemma entropy2_nonneg [Fintype X] (p : PMF X) : 0 ≤ entropy2 p :=
@@ -412,16 +414,16 @@ lemma entropy2_le_log2_card_of_support_subset [Fintype X] (p : PMF X) (s : Finse
   simpa [Fintype.card_coe] using entropy2_le_log2_card q
 
 /-- First marginal of a joint PMF on `X × Y`. -/
-def jointFst (pXY : PMF (X × Y)) : PMF X := pXY.map Prod.fst
+@[nolint defsWithUnderscore] def jointFst (pXY : PMF (X × Y)) : PMF X := pXY.map Prod.fst
 
 /-- Second marginal of a joint PMF on `X × Y`. -/
-def jointSnd (pXY : PMF (X × Y)) : PMF Y := pXY.map Prod.snd
+@[expose] def jointSnd (pXY : PMF (X × Y)) : PMF Y := pXY.map Prod.snd
 
 /-- Definitional unfolding of `jointFst`. -/
-lemma jointFst_def (pXY : PMF (X × Y)) : jointFst pXY = pXY.map Prod.fst := rfl
+lemma jointFst_def (pXY : PMF (X × Y)) : jointFst pXY = pXY.map Prod.fst := by unfold jointFst; rfl
 
 /-- Definitional unfolding of `jointSnd`. -/
-lemma jointSnd_def (pXY : PMF (X × Y)) : jointSnd pXY = pXY.map Prod.snd := rfl
+lemma jointSnd_def (pXY : PMF (X × Y)) : jointSnd pXY = pXY.map Prod.snd := by unfold jointSnd; rfl
 
 /-- Pointwise real mass of `jointFst pXY`. -/
 @[simp, grind =] lemma pmfReal_jointFst [Fintype Y] (pXY : PMF (X × Y)) (x : X) :
@@ -463,12 +465,12 @@ private lemma condEntropy2_aux [Fintype X] [Fintype Y]
     by linarith]
 
 /-- Base-2 conditional Shannon entropy $H(X \mid Y) = H(X, Y) - H(Y)$ for a joint PMF `pXY`. -/
-def condEntropy2 [Fintype X] [Fintype Y] (pXY : PMF (X × Y)) : ℝ :=
+@[nolint defsWithUnderscore] def condEntropy2 [Fintype X] [Fintype Y] (pXY : PMF (X × Y)) : ℝ :=
   entropy2 pXY - entropy2 (jointSnd pXY)
 
 /-- Definitional unfolding of `condEntropy2`. -/
 lemma condEntropy2_def [Fintype X] [Fintype Y] (pXY : PMF (X × Y)) :
-    condEntropy2 pXY = entropy2 pXY - entropy2 (jointSnd pXY) := rfl
+    condEntropy2 pXY = entropy2 pXY - entropy2 (jointSnd pXY) := by unfold condEntropy2; rfl
 
 /-- Chain rule $H(X, Y) = H(Y) + H(X \mid Y)$. -/
 lemma entropy2_eq_add_condEntropy2 [Fintype X] [Fintype Y] (pXY : PMF (X × Y)) :
@@ -513,7 +515,7 @@ def condPMF (pXY : PMF (X × Y)) (y : Y) (hy : jointSnd pXY y ≠ 0) : PMF X :=
 
 /-- Definitional unfolding of `condPMF`. -/
 lemma condPMF_def (pXY : PMF (X × Y)) (y : Y) (hy : jointSnd pXY y ≠ 0) :
-    condPMF pXY y hy = (pXY.fiberCond Prod.snd y hy).map Prod.fst := rfl
+    condPMF pXY y hy = (pXY.fiberCond Prod.snd y hy).map Prod.fst := by unfold condPMF; rfl
 
 /-- Pointwise real mass of `condPMF pXY y hy`. -/
 @[simp, grind =] lemma pmfReal_condPMF (pXY : PMF (X × Y)) (y : Y)
@@ -664,12 +666,13 @@ lemma condEntropy2_eq_zero_iff [Fintype X] [Fintype Y] (pXY : PMF (X × Y)) :
     · rfl
 
 /-- Base-2 mutual information $I(X; Y) = H(X) + H(Y) - H(X, Y)$ for a joint PMF `pXY`. -/
-def mutualInfo2 [Fintype X] [Fintype Y] (pXY : PMF (X × Y)) : ℝ :=
+@[nolint defsWithUnderscore] def mutualInfo2 [Fintype X] [Fintype Y] (pXY : PMF (X × Y)) : ℝ :=
   entropy2 (jointFst pXY) + entropy2 (jointSnd pXY) - entropy2 pXY
 
 /-- Definitional unfolding of `mutualInfo2`. -/
 lemma mutualInfo2_def [Fintype X] [Fintype Y] (pXY : PMF (X × Y)) :
-    mutualInfo2 pXY = entropy2 (jointFst pXY) + entropy2 (jointSnd pXY) - entropy2 pXY := rfl
+    mutualInfo2 pXY = entropy2 (jointFst pXY) + entropy2 (jointSnd pXY) - entropy2 pXY := by
+  unfold mutualInfo2; rfl
 
 /-- Identity $I(X; Y) = H(X) - H(X \mid Y)$. -/
 lemma mutualInfo2_eq_entropy_sub_condEntropy [Fintype X] [Fintype Y] (pXY : PMF (X × Y)) :
@@ -785,12 +788,13 @@ lemma mutualInfo2_eq_zero_iff [Fintype X] [Fintype Y] (pXY : PMF (X × Y)) :
     exact hm
 
 /-- Joint PMF $p_X \cdot W$ formed by an input PMF `pX : PMF X` and channel `W : X → PMF Y`. -/
-def channelJoint (pX : PMF X) (W : X → PMF Y) : PMF (X × Y) :=
+@[nolint defsWithUnderscore] def channelJoint (pX : PMF X) (W : X → PMF Y) : PMF (X × Y) :=
   pX.bind fun x ↦ (W x).map fun y ↦ (x, y)
 
 /-- Definitional unfolding of `channelJoint`. -/
 lemma channelJoint_def (pX : PMF X) (W : X → PMF Y) :
-    channelJoint pX W = pX.bind fun x ↦ (W x).map fun y ↦ (x, y) := rfl
+    channelJoint pX W = pX.bind fun x ↦ (W x).map fun y ↦ (x, y) := by
+  unfold channelJoint; rfl
 
 /-- Pointwise real mass of `channelJoint pX W`. -/
 @[simp, grind =] lemma pmfReal_channelJoint (pX : PMF X) (W : X → PMF Y) (x : X) (y : Y) :
@@ -811,7 +815,7 @@ lemma channelJoint_def (pX : PMF X) (W : X → PMF Y) :
   simp only [PMF.map_const, PMF.bind_pure]
 
 /-- Convex mixture of two channels `W₁, W₂ : X → PMF Y`. -/
-def channelMix (a b : ℝ≥0) (hab : a + b = 1) (W₁ W₂ : X → PMF Y) : X → PMF Y :=
+@[expose] def channelMix (a b : ℝ≥0) (hab : a + b = 1) (W₁ W₂ : X → PMF Y) : X → PMF Y :=
   fun x ↦ (W₁ x).mix hab (W₂ x)
 
 /-- Convexity of mutual information $I(X; Y)$ in the conditional distribution $p_{Y|X}$
@@ -880,27 +884,33 @@ variable {X Y Z U : Type*}
 
 /-- Marginal `(X, Y)` of a triple joint PMF `pXYZ : PMF (X × Y × Z)`. -/
 def tripleXY (pXYZ : PMF (X × Y × Z)) : PMF (X × Y) := pXYZ.map fun t ↦ (t.1, t.2.1)
-lemma tripleXY_def (pXYZ : PMF (X × Y × Z)) : tripleXY pXYZ = pXYZ.map fun t ↦ (t.1, t.2.1) := rfl
+lemma tripleXY_def (pXYZ : PMF (X × Y × Z)) : tripleXY pXYZ = pXYZ.map fun t ↦ (t.1, t.2.1) := by
+  unfold tripleXY; rfl
 
 /-- Marginal `(X, Z)` of a triple joint PMF `pXYZ : PMF (X × Y × Z)`. -/
 def tripleXZ (pXYZ : PMF (X × Y × Z)) : PMF (X × Z) := pXYZ.map fun t ↦ (t.1, t.2.2)
-lemma tripleXZ_def (pXYZ : PMF (X × Y × Z)) : tripleXZ pXYZ = pXYZ.map fun t ↦ (t.1, t.2.2) := rfl
+lemma tripleXZ_def (pXYZ : PMF (X × Y × Z)) : tripleXZ pXYZ = pXYZ.map fun t ↦ (t.1, t.2.2) := by
+  unfold tripleXZ; rfl
 
 /-- Marginal `(Y, Z)` of a triple joint PMF `pXYZ : PMF (X × Y × Z)`. -/
 def tripleYZ (pXYZ : PMF (X × Y × Z)) : PMF (Y × Z) := pXYZ.map fun t ↦ (t.2.1, t.2.2)
-lemma tripleYZ_def (pXYZ : PMF (X × Y × Z)) : tripleYZ pXYZ = pXYZ.map fun t ↦ (t.2.1, t.2.2) := rfl
+lemma tripleYZ_def (pXYZ : PMF (X × Y × Z)) : tripleYZ pXYZ = pXYZ.map fun t ↦ (t.2.1, t.2.2) := by
+  unfold tripleYZ; rfl
 
 /-- Marginal `X` of a triple joint PMF `pXYZ : PMF (X × Y × Z)`. -/
-def tripleX (pXYZ : PMF (X × Y × Z)) : PMF X := pXYZ.map Prod.fst
-lemma tripleX_def (pXYZ : PMF (X × Y × Z)) : tripleX pXYZ = pXYZ.map Prod.fst := rfl
+@[nolint defsWithUnderscore] def tripleX (pXYZ : PMF (X × Y × Z)) : PMF X := pXYZ.map Prod.fst
+lemma tripleX_def (pXYZ : PMF (X × Y × Z)) : tripleX pXYZ = pXYZ.map Prod.fst := by
+  unfold tripleX; rfl
 
 /-- Marginal `Y` of a triple joint PMF `pXYZ : PMF (X × Y × Z)`. -/
-def tripleY (pXYZ : PMF (X × Y × Z)) : PMF Y := pXYZ.map fun t ↦ t.2.1
-lemma tripleY_def (pXYZ : PMF (X × Y × Z)) : tripleY pXYZ = pXYZ.map fun t ↦ t.2.1 := rfl
+@[nolint defsWithUnderscore] def tripleY (pXYZ : PMF (X × Y × Z)) : PMF Y := pXYZ.map fun t ↦ t.2.1
+lemma tripleY_def (pXYZ : PMF (X × Y × Z)) : tripleY pXYZ = pXYZ.map fun t ↦ t.2.1 := by
+  unfold tripleY; rfl
 
 /-- Marginal `Z` of a triple joint PMF `pXYZ : PMF (X × Y × Z)`. -/
-def tripleZ (pXYZ : PMF (X × Y × Z)) : PMF Z := pXYZ.map fun t ↦ t.2.2
-lemma tripleZ_def (pXYZ : PMF (X × Y × Z)) : tripleZ pXYZ = pXYZ.map fun t ↦ t.2.2 := rfl
+@[nolint defsWithUnderscore] def tripleZ (pXYZ : PMF (X × Y × Z)) : PMF Z := pXYZ.map fun t ↦ t.2.2
+lemma tripleZ_def (pXYZ : PMF (X × Y × Z)) : tripleZ pXYZ = pXYZ.map fun t ↦ t.2.2 := by
+  unfold tripleZ; rfl
 
 /-- Pointwise real mass of `tripleXY pXYZ`. -/
 @[simp, grind =] lemma pmfReal_tripleXY [Fintype Z] (pXYZ : PMF (X × Y × Z)) (x : X) (y : Y) :
@@ -968,8 +978,8 @@ def condMutualInfo2 [Fintype X] [Fintype Y] [Fintype Z] (pXYZ : PMF (X × Y × Z
 lemma condMutualInfo2_def [Fintype X] [Fintype Y] [Fintype Z] (pXYZ : PMF (X × Y × Z)) :
     condMutualInfo2 pXYZ =
       entropy2 (tripleXZ pXYZ) + entropy2 (tripleYZ pXYZ) - entropy2 pXYZ -
-        entropy2 (tripleZ pXYZ) :=
-  rfl
+        entropy2 (tripleZ pXYZ) := by
+  unfold condMutualInfo2; rfl
 
 /-- Strong subadditivity: $I(X; Y \mid Z) \ge 0$. -/
 @[simp] lemma condMutualInfo2_nonneg [Fintype X] [Fintype Y] [Fintype Z]
@@ -1013,14 +1023,15 @@ lemma condMutualInfo2_def [Fintype X] [Fintype Y] [Fintype Z] (pXYZ : PMF (X × 
 /-- Markov chain predicate $X - Y - Z$ on a joint PMF `pXYZ : PMF (X × Y × Z)`:
 $p(x, y, z) p(y) = p(x, y) p(y, z)$ for all $(x, y, z) \in \mathcal{X} \times \mathcal{Y} \times
 \mathcal{Z}$. -/
-def IsMarkovChain (pXYZ : PMF (X × Y × Z)) : Prop :=
+@[nolint defsWithUnderscore] def IsMarkovChain (pXYZ : PMF (X × Y × Z)) : Prop :=
   ∀ x y z, pmfReal pXYZ (x, y, z) * pmfReal (tripleY pXYZ) y =
     pmfReal (tripleXY pXYZ) (x, y) * pmfReal (tripleYZ pXYZ) (y, z)
 
 /-- Definitional unfolding of `IsMarkovChain`. -/
 lemma isMarkovChain_def (pXYZ : PMF (X × Y × Z)) :
     IsMarkovChain pXYZ ↔ ∀ x y z, pmfReal pXYZ (x, y, z) * pmfReal (tripleY pXYZ) y =
-      pmfReal (tripleXY pXYZ) (x, y) * pmfReal (tripleYZ pXYZ) (y, z) := Iff.rfl
+      pmfReal (tripleXY pXYZ) (x, y) * pmfReal (tripleYZ pXYZ) (y, z) := by
+  unfold IsMarkovChain; rfl
 
 /-- Equivalence between the Markov chain $X - Y - Z$ and vanishing conditional mutual information
 $I(X; Z \mid Y) = 0$. -/
@@ -1257,7 +1268,7 @@ $$\mathrm{uce}_{[\mathcal{P}]}(x) \triangleq \inf \{ f(x) \mid
 \mathrm{dom}(f) = [\min_i x_i, \max_i x_i],\, f \text{ concave},\,
 f(x_i) \ge y_i\ \forall (x_i, y_i) \in \mathcal{P} \}.$$
 Totalized to $0$ when $\mathcal{P} = \emptyset$. -/
-def upperConcaveEnvelope (P : Finset (ℝ × ℝ)) (x : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] def upperConcaveEnvelope (P : Finset (ℝ × ℝ)) (x : ℝ) : ℝ :=
   if hP : P.Nonempty then
     let xmin := (P.image Prod.fst).min' (hP.image Prod.fst)
     let xmax := (P.image Prod.fst).max' (hP.image Prod.fst)
@@ -1456,11 +1467,12 @@ lemma mem_convexHull_upperConcaveEnvelope {P : Finset (ℝ × ℝ)} (hP : P.None
 /-- Lower convex envelope of a finite point set $\mathcal{P} \subset \mathbb{R}^2$, defined as
 $-\mathrm{uce}_{[\mathcal{P}^-]}(x)$ where $\mathcal{P}^- = \{(x_i, -y_i) \mid (x_i, y_i) \in
 \mathcal{P}\}$. -/
-def lowerConvexEnvelope (P : Finset (ℝ × ℝ)) (x : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] def lowerConvexEnvelope (P : Finset (ℝ × ℝ)) (x : ℝ) : ℝ :=
   -upperConcaveEnvelope (P.image fun p ↦ (p.1, -p.2)) x
 
 lemma lowerConvexEnvelope_def (P : Finset (ℝ × ℝ)) (x : ℝ) :
-    lowerConvexEnvelope P x = -upperConcaveEnvelope (P.image fun p ↦ (p.1, -p.2)) x := rfl
+    lowerConvexEnvelope P x = -upperConcaveEnvelope (P.image fun p ↦ (p.1, -p.2)) x := by
+  unfold lowerConvexEnvelope; rfl
 
 /-- Every point $(x_i, y_i) \in \mathcal{P}$ lies on or above `lowerConvexEnvelope P`. -/
 lemma lowerConvexEnvelope_le_of_mem {P : Finset (ℝ × ℝ)} {p : ℝ × ℝ} (hp : p ∈ P) :
@@ -1480,7 +1492,7 @@ lemma convexOn_lowerConvexEnvelope {P : Finset (ℝ × ℝ)} (hP : P.Nonempty) :
   have h := hconc.2 (by simpa [himg] using hx) (by simpa [himg] using hy) ha hb hab
   simp only [lowerConvexEnvelope_def, smul_eq_mul] at h ⊢
   linarith
-
+attribute [nolint defsWithUnderscore]
+  entropy2 jointSnd condPMF channelMix tripleXY tripleXZ tripleYZ condMutualInfo2
 end UpperConcaveEnvelope
-
 end Papers.arxiv_2301_11754

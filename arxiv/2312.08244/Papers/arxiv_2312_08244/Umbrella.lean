@@ -12,6 +12,7 @@ module
 -/
 
 public import Papers.arxiv_2312_08244.Defs
+public import Papers.arxiv_2312_08244.ErfMoments
 public import Papers.arxiv_2312_08244.RowSignProjection
 public import Papers.arxiv_2312_08244.OrderStatistics
 public import Papers.arxiv_2312_08244.RandomDualComparison

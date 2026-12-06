@@ -138,33 +138,34 @@ public noncomputable def expectedSize (A : MemRandAlg) (inst : List HalfOpenInte
 @[simp]
 public theorem runFromPMF_nil (A : MemRandAlg) (S : Finset HalfOpenInterval) :
     A.runFromPMF S [] = PMF.pure S := by
-  rw [runFromPMF]
+  rw [show A.runFromPMF S [] = PMF.pure S by rw [runFromPMF]]
 
 /-- Equation lemma for `runFromPMF` on a cons list. -/
 @[simp]
 public theorem runFromPMF_cons (A : MemRandAlg) (S : Finset HalfOpenInterval)
     (I : HalfOpenInterval) (rest : List HalfOpenInterval) :
     A.runFromPMF S (I :: rest) = (A.stepPMF S I).bind (fun S' ↦ A.runFromPMF S' rest) := by
-  rw [runFromPMF]
+  rw [show A.runFromPMF S (I :: rest) =
+    (A.stepPMF S I).bind (fun S' ↦ A.runFromPMF S' rest) by rw [runFromPMF]]
 
 /-- Equation lemma for `runPMF`. -/
 public theorem runPMF_eq (A : MemRandAlg) (inst : List HalfOpenInterval) :
     A.runPMF inst = A.runFromPMF ∅ inst := by
-  rw [runPMF]
+  rw [show A.runPMF inst = A.runFromPMF ∅ inst by rw [runPMF]]
 
 /-- Equation lemma for `expectedSize`. -/
 public theorem expectedSize_eq (A : MemRandAlg) (inst : List HalfOpenInterval) :
     A.expectedSize inst = expectedCard (A.runPMF inst) := by
-  rw [expectedSize]
+  rw [show A.expectedSize inst = expectedCard (A.runPMF inst) by rw [expectedSize]]
 
 /-- `runFromPMF` distributes over append via `PMF.bind`. -/
 public theorem runFromPMF_append (A : MemRandAlg) (S : Finset HalfOpenInterval)
     (l₁ l₂ : List HalfOpenInterval) :
     A.runFromPMF S (l₁ ++ l₂) = (A.runFromPMF S l₁).bind (fun S' ↦ A.runFromPMF S' l₂) := by
   induction l₁ generalizing S with
-  | nil => simp [runFromPMF]
+  | nil => simp [A.runFromPMF_nil]
   | cons I tl ih =>
-    simp only [List.cons_append, runFromPMF_cons, PMF.bind_bind]
+    simp only [List.cons_append, A.runFromPMF_cons, PMF.bind_bind]
     congr 1
     funext S'
     exact ih S'
@@ -222,7 +223,8 @@ public theorem runPMF_support_isFeasibleFor (A : MemRandAlg) (inst : List HalfOp
 /-- Probability of staying in `{I}` upon arrival of an identical copy `I` is `1`. -/
 public theorem stepPMF_singleton_self (A : MemRandAlg) (I : HalfOpenInterval) :
     A.stepPMF {I} I = PMF.pure {I} := by
-  unfold stepPMF
+  change (boolPMF (A.prob I {I}) (A.prob_nonneg I {I}) (A.prob_le_one I {I})).map
+    (fun b : Bool ↦ if b then takeInterval {I} I else {I}) = PMF.pure {I}
   have hfun : (fun b : Bool ↦ if b then takeInterval {I} I else {I}) =
       Function.const Bool {I} := by
     funext b
@@ -234,7 +236,9 @@ public theorem stepPMF_eq_pure_of_prob_zero (A : MemRandAlg) (S : Finset HalfOpe
     (I : HalfOpenInterval) (h0 : A.prob I S = 0) :
     A.stepPMF S I = PMF.pure S := by
   ext T
-  unfold stepPMF boolPMF
+  change ((boolPMF (A.prob I S) (A.prob_nonneg I S) (A.prob_le_one I S)).map
+    (fun b : Bool ↦ if b then takeInterval S I else S)) T = PMF.pure S T
+  unfold boolPMF
   rw [PMF.map_apply, tsum_bool]
   simp only [Bool.false_eq_true, ↓reduceIte, PMF.ofFintype_apply, h0, sub_zero,
     ENNReal.ofReal_one, ENNReal.ofReal_zero, PMF.pure_apply]
@@ -245,7 +249,9 @@ public theorem stepPMF_apply_singleton_of_all_conflict (A : MemRandAlg)
     {S : Finset HalfOpenInterval} {I : HalfOpenInterval}
     (hconf : ∀ J ∈ S, J.Conflicts I) (hne : S ≠ {I}) :
     A.stepPMF S I {I} = ENNReal.ofReal (A.prob I S) := by
-  unfold stepPMF boolPMF
+  change ((boolPMF (A.prob I S) (A.prob_nonneg I S) (A.prob_le_one I S)).map
+    (fun b : Bool ↦ if b then takeInterval S I else S)) {I} = ENNReal.ofReal (A.prob I S)
+  unfold boolPMF
   rw [PMF.map_apply, tsum_bool]
   have htake : takeInterval S I = {I} := takeInterval_eq_singleton_of_all_conflict hconf
   simp [htake, Ne.symm hne]
@@ -256,7 +262,9 @@ public theorem stepPMF_apply_self_of_all_conflict (A : MemRandAlg)
     {S : Finset HalfOpenInterval} {I : HalfOpenInterval}
     (hconf : ∀ J ∈ S, J.Conflicts I) (hne : S ≠ {I}) :
     A.stepPMF S I S = ENNReal.ofReal (1 - A.prob I S) := by
-  unfold stepPMF boolPMF
+  change ((boolPMF (A.prob I S) (A.prob_nonneg I S) (A.prob_le_one I S)).map
+    (fun b : Bool ↦ if b then takeInterval S I else S)) S = ENNReal.ofReal (1 - A.prob I S)
+  unfold boolPMF
   rw [PMF.map_apply, tsum_bool]
   have htake : takeInterval S I = {I} := takeInterval_eq_singleton_of_all_conflict hconf
   simp [htake, hne]
@@ -266,7 +274,7 @@ probability `1`. -/
 public theorem runFromPMF_singleton_replicate (A : MemRandAlg) (I : HalfOpenInterval) (m : ℕ) :
     A.runFromPMF {I} (List.replicate m I) = PMF.pure {I} := by
   induction m with
-  | zero => simp
+  | zero => exact A.runFromPMF_nil {I}
   | succ n ih =>
     rw [List.replicate_succ, runFromPMF_cons, A.stepPMF_singleton_self, PMF.pure_bind, ih]
 
@@ -352,7 +360,7 @@ public noncomputable def expectedSize (A : BehavioralRandAlg)
 @[simp]
 public theorem runFromPMF_nil (A : BehavioralRandAlg) (hist : List HalfOpenInterval)
     (S : Finset HalfOpenInterval) : A.runFromPMF hist S [] = PMF.pure S := by
-  rw [runFromPMF]
+  rw [show A.runFromPMF hist S [] = PMF.pure S by rw [runFromPMF]]
 
 /-- Equation lemma for `runFromPMF` on a cons list. -/
 @[simp]
@@ -360,17 +368,18 @@ public theorem runFromPMF_cons (A : BehavioralRandAlg) (hist : List HalfOpenInte
     (S : Finset HalfOpenInterval) (I : HalfOpenInterval) (rest : List HalfOpenInterval) :
     A.runFromPMF hist S (I :: rest) =
       (A.stepPMF hist S I).bind (fun S' ↦ A.runFromPMF (hist ++ [I]) S' rest) := by
-  rw [runFromPMF]
+  rw [show A.runFromPMF hist S (I :: rest) =
+    (A.stepPMF hist S I).bind (fun S' ↦ A.runFromPMF (hist ++ [I]) S' rest) by rw [runFromPMF]]
 
 /-- Equation lemma for `runPMF`. -/
 public theorem runPMF_eq (A : BehavioralRandAlg) (inst : List HalfOpenInterval) :
     A.runPMF inst = A.runFromPMF [] ∅ inst := by
-  rw [runPMF]
+  rw [show A.runPMF inst = A.runFromPMF [] ∅ inst by rw [runPMF]]
 
 /-- Equation lemma for `expectedSize`. -/
 public theorem expectedSize_eq (A : BehavioralRandAlg) (inst : List HalfOpenInterval) :
     A.expectedSize inst = expectedCard (A.runPMF inst) := by
-  rw [expectedSize]
+  rw [show A.expectedSize inst = expectedCard (A.runPMF inst) by rw [expectedSize]]
 
 /-- `runFromPMF` distributes over append via `PMF.bind`. -/
 public theorem runFromPMF_append (A : BehavioralRandAlg) (hist : List HalfOpenInterval)
@@ -378,9 +387,9 @@ public theorem runFromPMF_append (A : BehavioralRandAlg) (hist : List HalfOpenIn
     A.runFromPMF hist S (l₁ ++ l₂) =
       (A.runFromPMF hist S l₁).bind (fun S' ↦ A.runFromPMF (hist ++ l₁) S' l₂) := by
   induction l₁ generalizing hist S with
-  | nil => simp
+  | nil => simp [A.runFromPMF_nil]
   | cons I tl ih =>
-    simp only [List.cons_append, runFromPMF_cons, PMF.bind_bind]
+    simp only [List.cons_append, A.runFromPMF_cons, PMF.bind_bind]
     congr 1
     funext S'
     simpa [List.append_assoc] using ih (hist ++ [I]) S'

@@ -30,7 +30,7 @@ of the operator-valued multiplicative extension `ncExtension`.
 
 ## Source correspondence
 
-Foundational interval-block extraction for Definition-Proposition `\label{NotationNC}` of
+Foundational interval-block extraction for Definition-Proposition 2.9 of
 `arXiv:2307.11439v1`.
 
 ## Formalization Notes

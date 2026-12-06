@@ -56,6 +56,21 @@ At `(r, v, u) = (4, 5, 1)`:
 - `erratum_lemmecasM2r_2v`: verifies all hypotheses at `(r, v, u) = (4, 5, 1)` and proves `collatzLength ((mGeomSum 6) ^ 2) = 3 ≠ 19`.
 - `lemmecasM2r_2v_repaired`: proves the stated formula `2 ^ u * (2 * v - 1) + 1` sharply under `2 * v ≤ 2 ^ (r - 1)` (also proved in `Families.lean` as `family3_even_collatzLength`), and proves the exact formula `2 ^ u * (2 ^ s - (2 ^ r - 2 * v) - 1) + 1` for all `1 ≤ 2 * v < 2 ^ r`, where `s ≥ 1` is the unique exponent satisfying `2 ^ (s - 1) ≤ 2 ^ r - 2 * v < 2 ^ s` (`family3_even_collatzLength_general`).
 
+---
+
+### 4. Section 3.10 Conjectures `proppartcase` and `theorempartcase` (`main.tex`, lines 504--519)
+
+#### Source Statement
+Section 3.10 considers the family `{x ^ n + x + 1 : n ≥ 2}` and defines `s` as the greatest integer such that `n - 2 ^ (s + 1) ≥ 1`. Conjecture `proppartcase` states that for every positive integer `t ≤ s - 1`, the odd sequence contains `2 ^ t` polynomials of the same degree `d_t` (in particular `deg(A_5) = deg(A_7)` and `deg(A_9) = deg(A_{11}) = deg(A_{13}) = deg(A_{15})`). Conjecture `theorempartcase` states that `ℓ_A = 2 ^ s + 1`, and the text deduces it from `proppartcase` by writing the odd prefix as `[A_1, A_3, A_5, A_7, ..., A_{2m-1}, 1]` of length `m + 1 = 1 + 1 + 2 + 2^2 + ... + 2^{s-1} + 1 = 2^s + 1`.
+
+#### Note
+1. **Boundary `n = 2` vs `n ≥ 3`**: No non-negative integer `s : ℕ` satisfies `2 - 2 ^ (s + 1) ≥ 1`, and over `ℤ` the greatest such integer is `s = -1`, which gives `2 ^ (-1) + 1 = 3 / 2 ≠ 2 = ℓ_{X^2+X+1}`. Quantifying `s : ℕ` with `2 ^ (s + 1) < n` therefore restricts `TrinomialBlockConjectureLiteral`, `TrinomialBlockConjecture`, and `TrinomialLengthConjecture` to `n ≥ 3`, while the remaining `n = 2` case `collatzLength (X ^ 2 + X + 1) = 2` is proved unconditionally in `trinomial_two_collatzLength`.
+2. **Literal `proppartcase` vs implicit partition structure**: The literal wording of Conjecture `proppartcase` (`TrinomialBlockConjectureLiteral`) is vacuous for `s ∈ {0, 1}` (`n ∈ {3, ..., 8}`) and does not alone upper-bound `ℓ_A`. The deduction at `main.tex`, lines 516--519 implicitly assumes that the odd prefix terminates at `A_{2^{s+1}+1} = 1` (`collatzOddSeq A (2 ^ s) = 1`), that `A_1 ≠ 1` and `A_3 ≠ 1` (for `s ≥ 1`), and that each `1 ≤ t ≤ s - 1` block occupies the exact index range `2 ^ t ≤ k < 2 ^ (t + 1)` with positive degree `d ≥ 1`. `TrinomialBlockConjecture` makes these implicit clauses explicit so that `trinomialLengthConjecture_of_trinomialBlockConjecture` holds, and `trinomialBlockConjectureLiteral_of_trinomialBlockConjecture` proves it implies `TrinomialBlockConjectureLiteral`.
+
+#### Counterexamples and Adjusted formulation in `Errata.lean` and `ExamplesAndConjectures.lean`
+- `erratum_theorempartcase_two`: verifies `collatzLength (X ^ 2 + X + 1) = 2`, `¬ ∃ s : ℕ, 2 ^ (s + 1) < 2`, and `(2 : ℚ) ^ (-1 : ℤ) + 1 ≠ 2` over `ℤ`.
+- `TrinomialBlockConjectureLiteral`, `TrinomialBlockConjecture`, `TrinomialLengthConjecture`, `trinomialLengthConjecture_of_trinomialBlockConjecture`, `trinomialBlockConjectureLiteral_of_trinomialBlockConjecture`, and `trinomial_two_collatzLength` in `ExamplesAndConjectures.lean`.
+
 ## Source & Attribution
 
 - **Title**: *On Collatz Conjecture for binary polynomials*
@@ -69,19 +84,18 @@ At `(r, v, u) = (4, 5, 1)`:
 ## Scope
 
 - **Exact formalized source**: main.tex (`arXiv:2308.01181v2`, submitted 2023-08-02, updated 2023-08-31).
-- **Open conjectures**: Conjecture `theofam3` (Section 3.9, `Family9Conjecture`) and Conjectures `proppartcase` and `theorempartcase` (Section 3.10, `TrinomialBlockConjecture` and `TrinomialLengthConjecture`) are open conjectures in the paper. They are defined as `Prop` predicates, proved to satisfy `TrinomialBlockConjecture → TrinomialLengthConjecture`, proved unconditionally in the base cases (`n = 2 ^ u` for Section 3.9; `n ∈ {2, 3, 4}` for Section 3.10), and verified across all tabulated values (`n ∈ {9..16}` and `n ∈ {7, 8, 14, 15, 16, 17, 18}`).
-- **Statement discrepancies**: Three boundary/hypothesis discrepancies in the compiled preprint (`Theorem collatz0` / `Corollary casell=0`, `Corollary cyclic`, and `Proposition lemmecasM2r-2v`) are documented with concrete `(ZMod 2)[X]` counterexamples and proved adjusted formulations in `## Formalization Notes` and [`Errata.lean`](Papers/arxiv_2308_01181/Errata.lean).
+- **Open conjectures**: Conjecture `theofam3` (Section 3.9, `Family9Conjecture`) and Conjectures `proppartcase` and `theorempartcase` (Section 3.10, `TrinomialBlockConjectureLiteral`, `TrinomialBlockConjecture`, and `TrinomialLengthConjecture`) are open conjectures in the paper. They are defined as `Prop` predicates (with the Section 3.10 `s : ℕ` conjectures covering `n ≥ 3`, and `TrinomialBlockConjecture` incorporating the implicit odd-prefix partition/termination clauses from `main.tex`, lines 516--519), proved to satisfy `TrinomialBlockConjecture → TrinomialLengthConjecture` and `TrinomialBlockConjecture → TrinomialBlockConjectureLiteral`, proved unconditionally in the base cases (`n = 2 ^ u` for Section 3.9; `n ∈ {2, 3, 4}` for Section 3.10), and verified across all tabulated values (`n ∈ {9..16}` and `n ∈ {7, 8, 14, 15, 16, 17, 18}`).
+- **Statement discrepancies**: Four boundary/hypothesis discrepancies in the compiled preprint (`Theorem collatz0` / `Corollary casell=0`, `Corollary cyclic`, `Proposition lemmecasM2r-2v`, and the `n = 2` boundary / implicit block-partition assumptions of Section 3.10) are documented with concrete `(ZMod 2)[X]` witnesses and proved adjusted formulations in `## Formalization Notes` and [`Errata.lean`](Papers/arxiv_2308_01181/Errata.lean).
 
 ## Module Map
 
 | Section(s) in `main.tex` | Lean Module | Mathematical Content |
 |:--- |:--- |:--- |
-| Root umbrella | [`Papers/arxiv-2308.01181.lean`](Papers/arxiv_2308_01181/) | Public re-export of the five formalization modules |
 | §§1, 2 (Lemmas `lesakbk`, `lesdkellk`), §3.11 (`shiftOne`) | [`Basic.lean`](Papers/arxiv_2308_01181/Basic.lean) | Characteristic-`2` identities, `M = X ^ 2 + X + 1`, `IsOddPoly`/`IsEvenPoly`, valuations `valX`/`valXAddOne`/`oddPart`, Collatz sequences, and `shiftOne : S ↦ S(X + 1)` equivariance |
 | §§1–2 (`oddpolyn`, `ellCV`, `stationnaire`, `samedegrees`, `cyclic`, `lesAjodd=1`, `collatz0`, `casell=0`, `collatzconject`) | [`CountingAndTermination.lean`](Papers/arxiv_2308_01181/CountingAndTermination.lean) | Degree-`d` polynomial counting (`2 ^ (d - 2)` odd polynomials for `d ≥ 2`), degree convergence and pigeonhole periodicity, invertibility of the `t × t` circulant matrix `collatzCirculantMatrix t` with determinant `M ^ t + (1 + M) ^ t`, and termination `binaryPolyCollatzConjecture_holds` |
 | §§3.1–3.8 (`lemmecas1j=0`, `lemmecasM2r`, `lemmecasM2r-2`, `lemmecasM2r-2v`, `corollM2v`, `cas2rmoinsj`, `partcase1`, `theofam2`, `theofam3`, `theofam5`) | [`Families.lean`](Papers/arxiv_2308_01181/Families.lean) | Master `(1 + M)`-chain telescoping, unified formula for `(mGeomSum n) ^ (2 ^ u)`, and explicit stopping lengths for the eight infinite families |
-| §§3.5–3.11 (degree tables, `theofam3`, `proppartcase`, `theorempartcase`, `remarques`) | [`ExamplesAndConjectures.lean`](Papers/arxiv_2308_01181/ExamplesAndConjectures.lean) | Verified degree tables for §§3.5–3.10, `Family9Conjecture`, `TrinomialBlockConjecture`, `TrinomialLengthConjecture`, `trinomialLengthConjecture_of_trinomialBlockConjecture`, unconditional cases, and reciprocal polynomial counterexample `A = X ^ 8 + X ^ 3 + 1` |
-| §§1–2, 3.3 (discrepancies and repairs) | [`Errata.lean`](Papers/arxiv_2308_01181/Errata.lean) | Concrete counterexamples and proved adjusted formulations for `Theorem collatz0`/`Corollary casell=0`, `Corollary cyclic`, and `Proposition lemmecasM2r-2v` |
+| §§3.5–3.11 (degree tables, `theofam3`, `proppartcase`, `theorempartcase`, `remarques`) | [`ExamplesAndConjectures.lean`](Papers/arxiv_2308_01181/ExamplesAndConjectures.lean) | Verified degree tables for §§3.5–3.10, `Family9Conjecture`, `TrinomialBlockConjectureLiteral`, `TrinomialBlockConjecture`, `TrinomialLengthConjecture`, `trinomialLengthConjecture_of_trinomialBlockConjecture`, unconditional cases, and reciprocal polynomial counterexample `A = X ^ 8 + X ^ 3 + 1` |
+| §§1–2, 3.3, 3.10 (discrepancies and repairs) | [`Errata.lean`](Papers/arxiv_2308_01181/Errata.lean) | Concrete counterexamples and proved adjusted formulations for `Theorem collatz0`/`Corollary casell=0`, `Corollary cyclic`, `Proposition lemmecasM2r-2v`, and Section 3.10 `n = 2` boundary |
 
 ## Main Results Highlight
 

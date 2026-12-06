@@ -35,6 +35,7 @@ namespace Papers.arxiv_2309_12649
 
 /-- Second-iterate density-ratio kernel series
 $S_N(x, t) = (x + N - 1)(t + N - 1) \sum_{i = N}^\infty (x + i + t - 1)^{-2}$ on $I^2$. -/
+@[nolint defsWithUnderscore]
 def renyiKernelSeries (N : ℕ) (x t : I) : ℝ :=
   ((x : ℝ) + (N : ℝ) - 1) * ((t : ℝ) + (N : ℝ) - 1) *
     ∑' i : ℕ, if N ≤ i then 1 / ((x : ℝ) + (i : ℝ) + (t : ℝ) - 1) ^ 2 else 0

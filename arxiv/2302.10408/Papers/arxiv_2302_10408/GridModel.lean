@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ashutosh Shukla, Erhan Kutanoglu, John J.
    Hasenbein, "Scenario-based Optimization Models for Power Grid Resilience to Extreme Flooding
-   Events", arXiv:2302.10408, https://arxiv.org/abs/2302.10408. Original paper copyright (c)
+   Events", arXiv:2302.10408v1, https://arxiv.org/abs/2302.10408. Original paper copyright (c)
    2023 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 # Grid Carriers and Two-Stage Substation-Hardening Formulations
 
 Core mathematical objects and constraint predicates for the scenario-based stochastic and robust
-substation-hardening models over a DC power flow grid (`arXiv:2302.10408`, Sections 3.1--3.5).
+substation-hardening models over a DC power flow grid (`arXiv:2302.10408v1`, Sections 3.1--3.5).
 
 ## Main declarations
 
@@ -38,7 +38,7 @@ substation-hardening models over a DC power flow grid (`arXiv:2302.10408`, Secti
   `Papers.arxiv_2302_10408.IsBaseDispatchFeasible`,
   `Papers.arxiv_2302_10408.IsBigMRecourseFeasible`,
   `Papers.arxiv_2302_10408.IsIndicatorRecourseFeasible`: second-stage DC power flow variables,
-  big-M formulation (`\label{objective}`--`\label{reference_bus}`), exact indicator semantics,
+  big-M formulation (Eqs. (3a)--(3n), `model.tex:140-183`), exact indicator semantics,
   and bridges to `ElectricalNetwork.directedIncidenceMatrix` and
   `ElectricalNetwork.lineSusceptanceMatrix`.
 - `Papers.arxiv_2302_10408.recourseBigMVal`,
@@ -51,7 +51,7 @@ Corresponds to `model.tex`.
 ## Formalization Notes
 
 See `README.md#formalization-notes` for formalization notes regarding `F_r + 2 * π * B_r` vs
-`2 * π * B_r` and fractional mean flood scenarios in `\label{ev}`.
+`2 * π * B_r` and fractional mean flood scenarios in Eq. (11) (`results.tex:54-57`).
 -/
 
 public section
@@ -587,8 +587,8 @@ noncomputable def exactBusOp {I J R : Type*} (G : SubstationGrid I J R) (δ : I 
 lemma exactBusOp_def {I J R : Type*} (G : SubstationGrid I J R) (δ : I → ℝ)
     (x : I → ℕ) (j : J) :
     exactBusOp G δ x j =
-      @ite ℝ (δ (G.substation j) ≤ (x (G.substation j) : ℝ)) (Classical.propDecidable _) 1 0 := by
-  rfl
+      @ite ℝ (δ (G.substation j) ≤ (x (G.substation j) : ℝ)) (Classical.propDecidable _) 1 0 :=
+  by rfl
 
 lemma exactBusOp_eq_one_of_le {I J R : Type*} {G : SubstationGrid I J R} {δ : I → ℝ}
     {x : I → ℕ} {j : J} (h : δ (G.substation j) ≤ (x (G.substation j) : ℝ)) :
@@ -631,8 +631,8 @@ lemma recourseBigMVal_def {I J R K : Type*} [Fintype J] [Fintype R] [DecidableEq
     (G : SubstationGrid I J R) (Δ : I → K → ℕ)
     (mLink1 mLink2 : I → ℝ) (mAngle : R → ℝ) (x : I → ℕ) (k : K) :
     recourseBigMVal G Δ mLink1 mLink2 mAngle x k =
-      sInf (totalLoadShed G '' {d | IsBigMRecourseFeasible G Δ mLink1 mLink2 mAngle x k d}) := by
-  rfl
+      sInf (totalLoadShed G '' {d | IsBigMRecourseFeasible G Δ mLink1 mLink2 mAngle x k d}) :=
+  by rfl
 
 /-- Exact indicator-based second-stage recourse value `L(x, \delta)` for a real flood profile
 `\delta : I → ℝ`. -/
@@ -673,8 +673,8 @@ theorem netOutflow_eq_neg_directedIncidenceMatrix_mulVec {I J R : Type*}
     (∑ r ∈ Finset.univ.filter (fun r ↦ G.fromBus r = j), e r) -
       (∑ r ∈ Finset.univ.filter (fun r ↦ G.toBus r = j), e r) =
         -(directedIncidenceMatrix G.fromBus G.toBus *ᵥ e) j := by
-  simp only [Matrix.mulVec, dotProduct, directedIncidenceMatrix_apply, sub_mul, ite_mul, one_mul,
-    zero_mul, Finset.sum_sub_distrib, Finset.sum_filter, neg_sub]
+  simp only [Matrix.mulVec, dotProduct, directedIncidenceMatrix_apply G.fromBus G.toBus,
+    sub_mul, ite_mul, one_mul, zero_mul, Finset.sum_sub_distrib, Finset.sum_filter, neg_sub]
   congr 1 <;> refine Finset.sum_congr rfl fun r _ ↦ by simp [eq_comm]
 
 /-- Global power conservation: under flow balance, total power generated equals total load
@@ -705,7 +705,7 @@ theorem branchFlow_eq_lineSusceptanceMatrix_mulVec {I J R : Type*}
     (hFrom : d.busOp (G.fromBus r) = 1) (hTo : d.busOp (G.toBus r) = 1) :
     d.branchFlow r =
       (lineSusceptanceMatrix G.fromBus G.toBus G.susceptance *ᵥ d.angle) r := by
-  rw [lineSusceptanceMatrix_mulVec_apply]
+  rw [lineSusceptanceMatrix_mulVec_apply G.fromBus G.toBus G.susceptance d.angle r]
   exact ((isExactDispatchFeasible_iff.mp hExact).2.2 r hFrom hTo).symm
 
 end NetworkMatrixBridges

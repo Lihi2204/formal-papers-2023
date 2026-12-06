@@ -55,9 +55,11 @@ multilayer perceptron specifications (`TauCeti.Neuromanifold.MLPSpec ℝ L`).
   layer and the obstruction to local injectivity and global bijectivity for any bottlenecked
   autoencoder.
 * `funneled16xWidths`, `funneled16xSpec`, `funneled8xWidths`, `funneled8xSpec`,
+  `funneledWithIOWidths`, `funneled16xHiddenWithIOSpec`, `funneled8xHiddenWithIOSpec`,
   `ganGeneratorSpec`, `ganDiscriminatorSpec`, `ganGenerator_tanh_not_bijective_witness`,
   `ganDiscriminator_tanh_not_bijective_witness`: exact Appendix 16x/8x funneled autoencoder
-  and Section 5 GAN generator/discriminator specifications and impossibility theorems.
+  (both full-layer and hidden-layer-with-IO conventions) and Section 5 GAN
+  generator/discriminator specifications and impossibility theorems.
 * `leakyRelu`, `continuous_leakyRelu`, `bijective_leakyRelu`, `overcompleteSpec`,
   `overcompleteParams`, `overcompleteParams_realize`, `overcompleteParams_ne_id`,
   `overcomplete242_realize`, `overcomplete242_bijective_ne_id`: non-identity continuous bijective
@@ -78,14 +80,20 @@ multilayer perceptron specifications (`TauCeti.Neuromanifold.MLPSpec ℝ L`).
   `overcompleteSpec`, `overcompleteParams`, `overcomplete242_bijective_ne_id`.
 * Section 5, lines 203 and 214: `ganGeneratorSpec`, `ganDiscriminatorSpec`.
 * Appendix, lines 226–233: `funneled16xWidths`, `funneled16xSpec`, `funneled8xWidths`,
-  `funneled8xSpec`.
+  `funneled8xSpec`, `funneled16xHiddenWithIOSpec`, `funneled8xHiddenWithIOSpec`.
 
 ## Formalization Notes
 
-None.
+Appendix A (`template.tex:226–232`) refers to `[2000, 1000, 500, 250, 166, 125, 166, 250, 500,
+1000, 2000]` (16x) and `[2000, 1000, 500, 250, 500, 1000, 2000]` (8x) as "hidden layer widths",
+consistent both with full layer lists (since `2000 / 125 = 16` and `2000 / 250 = 8`) and with
+hidden layer lists flanked by external `n`-dimensional input/output layers. Both conventions are
+formalized (`funneled16xSpec` / `funneled8xSpec` and `funneled16xHiddenWithIOSpec` /
+`funneled8xHiddenWithIOSpec`), yielding identical bottleneck obstructions whenever `125 < n`
+(resp. `250 < n`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped Topology
@@ -297,7 +305,7 @@ theorem not_bijective_comp_of_continuous_of_gt {n k m : ℕ} (hkn : k < n)
 /-- Suffix layer evaluation of an MLP specification `A` starting from a state `v` at
 intermediate layer `k : Fin (L + 1)`. At layer `k` it injects `v`, and above layer `k` it
 advances using the layers of `A`. -/
-def evalFrom {K : Type*} [NonUnitalNonAssocSemiring K] {L : ℕ} (A : MLPSpec K L)
+@[expose] def evalFrom {K : Type*} [NonUnitalNonAssocSemiring K] {L : ℕ} (A : MLPSpec K L)
     (θ : A.Parameters) (k : Fin (L + 1)) (v : Fin (A.width k) → K) :
     (i : Fin (L + 1)) → Fin (A.width i) → K :=
   Fin.induction
@@ -482,7 +490,7 @@ theorem contDiff_evalFrom {L : ℕ} (A : MLPSpec ℝ L) {n : WithTop ℕ∞}
       exact ContDiff.sum fun m _ ↦ ((contDiff_apply ℝ (fun _ ↦ ℝ) m).comp ih).const_smul _
 
 /-- Prefix encoder map of `A` from the input layer `0` to intermediate layer `k`. -/
-def encoderRealize {K : Type*} [NonUnitalNonAssocSemiring K] {L : ℕ} (A : MLPSpec K L)
+@[expose] def encoderRealize {K : Type*} [NonUnitalNonAssocSemiring K] {L : ℕ} (A : MLPSpec K L)
     (k : Fin (L + 1)) (θ : A.Parameters) (x : Fin (A.width 0) → K) :
     Fin (A.width k) → K :=
   A.evalPrefix θ x k
@@ -501,7 +509,7 @@ theorem encoderRealize_apply {K : Type*} [NonUnitalNonAssocSemiring K] {L : ℕ}
   rfl
 
 /-- Suffix decoder map of `A` from intermediate layer `k` to the output layer `Fin.last L`. -/
-def decoderRealize {K : Type*} [NonUnitalNonAssocSemiring K] {L : ℕ} (A : MLPSpec K L)
+@[expose] def decoderRealize {K : Type*} [NonUnitalNonAssocSemiring K] {L : ℕ} (A : MLPSpec K L)
     (k : Fin (L + 1)) (θ : A.Parameters) (v : Fin (A.width k) → K) :
     Fin (A.width (Fin.last L)) → K :=
   evalFrom A θ k v (Fin.last L)
@@ -585,7 +593,7 @@ section ConcreteArchitectures
 
 /-- Layer widths of the 16x funneled autoencoder:
 `[2000, 1000, 500, 250, 166, 125, 166, 250, 500, 1000, 2000]`. -/
-def funneled16xWidths : Fin 11 → ℕ :=
+@[expose] def funneled16xWidths : Fin 11 → ℕ :=
   ![2000, 1000, 500, 250, 166, 125, 166, 250, 500, 1000, 2000]
 
 /-- Definitional unfolding of `funneled16xWidths`. -/
@@ -594,7 +602,7 @@ theorem funneled16xWidths_def :
   rfl
 
 /-- Depth-10 MLP specification for the 16x funneled autoencoder with hidden activations `σ`. -/
-def funneled16xSpec (σ : Fin 9 → ℝ → ℝ) : MLPSpec ℝ 10 where
+@[expose] def funneled16xSpec (σ : Fin 9 → ℝ → ℝ) : MLPSpec ℝ 10 where
   width := funneled16xWidths
   activation := σ
 
@@ -653,7 +661,7 @@ theorem funneled16x_not_injOn_open (σ : Fin 9 → ℝ → ℝ) (hσ : ∀ j, Co
 
 /-- Layer widths of the 8x funneled autoencoder:
 `[2000, 1000, 500, 250, 500, 1000, 2000]`. -/
-def funneled8xWidths : Fin 7 → ℕ :=
+@[expose] def funneled8xWidths : Fin 7 → ℕ :=
   ![2000, 1000, 500, 250, 500, 1000, 2000]
 
 /-- Definitional unfolding of `funneled8xWidths`. -/
@@ -662,7 +670,7 @@ theorem funneled8xWidths_def :
   rfl
 
 /-- Depth-6 MLP specification for the 8x funneled autoencoder with hidden activations `σ`. -/
-def funneled8xSpec (σ : Fin 5 → ℝ → ℝ) : MLPSpec ℝ 6 where
+@[expose] def funneled8xSpec (σ : Fin 5 → ℝ → ℝ) : MLPSpec ℝ 6 where
   width := funneled8xWidths
   activation := σ
 
@@ -719,9 +727,62 @@ theorem funneled8x_not_injOn_open (σ : Fin 5 → ℝ → ℝ) (hσ : ∀ j, Con
   mlp_not_injOn_of_bottleneck (funneled8xSpec σ) hσ 3
     (funneled8x_bottleneck σ).2.2 θ hU_open hU_ne
 
+/-- Prepends and appends external input/output dimension `n` around a hidden-layer width list
+`hidden` (matching the literal "hidden layer widths" reading of `template.tex:226–232`). -/
+@[expose] def funneledWithIOWidths (n : ℕ) {k : ℕ} (hidden : Fin k → ℕ) : Fin (k + 2) → ℕ :=
+  Fin.cons n (Fin.snoc hidden n)
+
+/-- Depth-12 MLP specification placing all `11` tabulated 16x widths strictly in hidden layers
+between input and output layers of width `n`. -/
+@[expose] def funneled16xHiddenWithIOSpec (n : ℕ) (σ : Fin 11 → ℝ → ℝ) : MLPSpec ℝ 12 where
+  width := funneledWithIOWidths n funneled16xWidths
+  activation := σ
+
+/-- Under the literal hidden-layer reading (`funneled16xHiddenWithIOSpec`), no continuous 16x
+funneled autoencoder with input/output dimension `n > 125` (including `n = 784` and `n = 2000`)
+is bijective or locally injective on any nonempty open set. -/
+theorem funneled16xHiddenWithIO_not_bijective_and_not_injOn {n : ℕ} (hn : 125 < n)
+    (σ : Fin 11 → ℝ → ℝ) (hσ : ∀ j, Continuous (σ j))
+    (θ : (funneled16xHiddenWithIOSpec n σ).Parameters) :
+    ¬ Function.Bijective ((funneled16xHiddenWithIOSpec n σ).realize θ) ∧
+      ∀ {U : Set (Fin n → ℝ)}, IsOpen U → U.Nonempty →
+        ¬ Set.InjOn ((funneled16xHiddenWithIOSpec n σ).realize θ) U := by
+  have h0 : (funneled16xHiddenWithIOSpec n σ).width 0 = n := rfl
+  have h6 : (funneled16xHiddenWithIOSpec n σ).width 6 = 125 := rfl
+  have hb : (funneled16xHiddenWithIOSpec n σ).width 6 <
+      (funneled16xHiddenWithIOSpec n σ).width 0 := by
+    rw [h0, h6]
+    exact hn
+  exact ⟨mlp_not_bijective_of_bottleneck _ hσ 6 hb θ,
+    fun hU_open hU_ne ↦ mlp_not_injOn_of_bottleneck _ hσ 6 hb θ hU_open hU_ne⟩
+
+/-- Depth-8 MLP specification placing all `7` tabulated 8x widths strictly in hidden layers between
+input and output layers of width `n`. -/
+@[expose] def funneled8xHiddenWithIOSpec (n : ℕ) (σ : Fin 7 → ℝ → ℝ) : MLPSpec ℝ 8 where
+  width := funneledWithIOWidths n funneled8xWidths
+  activation := σ
+
+/-- Under the literal hidden-layer reading (`funneled8xHiddenWithIOSpec`), no continuous 8x
+funneled autoencoder with input/output dimension `n > 250` (including `n = 784` and `n = 2000`)
+is bijective or locally injective on any nonempty open set. -/
+theorem funneled8xHiddenWithIO_not_bijective_and_not_injOn {n : ℕ} (hn : 250 < n)
+    (σ : Fin 7 → ℝ → ℝ) (hσ : ∀ j, Continuous (σ j))
+    (θ : (funneled8xHiddenWithIOSpec n σ).Parameters) :
+    ¬ Function.Bijective ((funneled8xHiddenWithIOSpec n σ).realize θ) ∧
+      ∀ {U : Set (Fin n → ℝ)}, IsOpen U → U.Nonempty →
+        ¬ Set.InjOn ((funneled8xHiddenWithIOSpec n σ).realize θ) U := by
+  have h0 : (funneled8xHiddenWithIOSpec n σ).width 0 = n := rfl
+  have h4 : (funneled8xHiddenWithIOSpec n σ).width 4 = 250 := rfl
+  have hb : (funneled8xHiddenWithIOSpec n σ).width 4 <
+      (funneled8xHiddenWithIOSpec n σ).width 0 := by
+    rw [h0, h4]
+    exact hn
+  exact ⟨mlp_not_bijective_of_bottleneck _ hσ 4 hb θ,
+    fun hU_open hU_ne ↦ mlp_not_injOn_of_bottleneck _ hσ 4 hb θ hU_open hU_ne⟩
+
 /-- Fully connected GAN generator architecture of depth `L ≥ 1` mapping `ℝ¹⁰⁰ → ℝ⁷⁶⁸` with
 hidden widths `hidden` and hidden activations `σ`. -/
-def ganGeneratorSpec (L : ℕ) (hL : 1 ≤ L) (hidden : Fin (L - 1) → ℕ)
+@[expose] def ganGeneratorSpec (L : ℕ) (hL : 1 ≤ L) (hidden : Fin (L - 1) → ℕ)
     (σ : Fin (L - 1) → ℝ → ℝ) : MLPSpec ℝ L where
   width i :=
     if h0 : i = 0 then 100
@@ -799,7 +860,7 @@ theorem ganGenerator_tanh_not_bijective_witness :
 
 /-- Fully connected GAN discriminator architecture of depth `L ≥ 1` mapping `ℝ⁷⁶⁸ → ℝ¹` with
 hidden widths `hidden` and hidden activations `σ`. -/
-def ganDiscriminatorSpec (L : ℕ) (hL : 1 ≤ L) (hidden : Fin (L - 1) → ℕ)
+@[expose] def ganDiscriminatorSpec (L : ℕ) (hL : 1 ≤ L) (hidden : Fin (L - 1) → ℕ)
     (σ : Fin (L - 1) → ℝ → ℝ) : MLPSpec ℝ L where
   width i :=
     if h0 : i = 0 then 768
@@ -905,7 +966,7 @@ section OvercompleteContrast
 
 /-- Scalar leaky-ReLU activation with negative slope `α` (`t ↦ t` for `0 ≤ t` and `α * t` for
 `t < 0`). -/
-noncomputable def leakyRelu (α : ℝ) (t : ℝ) : ℝ :=
+@[expose] noncomputable def leakyRelu (α : ℝ) (t : ℝ) : ℝ :=
   if 0 ≤ t then t else α * t
 
 /-- Definitional unfolding of `leakyRelu`. -/
@@ -972,7 +1033,7 @@ theorem bijective_leakyRelu {α : ℝ} (hα : 0 < α) : Function.Bijective (leak
 
 /-- Depth-2 overcomplete autoencoder specification mapping `ℝⁿ → ℝᵐ → ℝⁿ` with leaky-ReLU
 (`α = 1 / 2`) hidden activation. -/
-noncomputable def overcompleteSpec (n m : ℕ) : MLPSpec ℝ 2 where
+@[expose] noncomputable def overcompleteSpec (n m : ℕ) : MLPSpec ℝ 2 where
   width := ![n, m, n]
   activation := fun _ ↦ leakyRelu (1 / 2)
 
@@ -995,7 +1056,7 @@ theorem overcompleteSpec_activation (n m : ℕ) (j : Fin 1) :
 
 /-- Non-identity affine parameters for `overcompleteSpec n m`: layer `0` embeds `ℝⁿ` into the
 first `n` coordinates of `ℝᵐ`, and layer `1` extracts those `n` coordinates scaled by `2`. -/
-def overcompleteParams (n m : ℕ) : (overcompleteSpec n m).Parameters
+@[expose] def overcompleteParams (n m : ℕ) : (overcompleteSpec n m).Parameters
   | 0 => (Matrix.of fun (i : Fin m) (j : Fin n) ↦ if i.1 = j.1 then (1 : ℝ) else 0, 0)
   | 1 => (Matrix.of fun (i : Fin n) (j : Fin m) ↦ if i.1 = j.1 then (2 : ℝ) else 0, 0)
 
@@ -1027,14 +1088,9 @@ private lemma overcompleteParams_mulVec_zero {n m : ℕ} (x : Fin n → ℝ) (i 
   split_ifs with hi
   · rw [Finset.sum_eq_single ⟨i.1, hi⟩]
     · simp
-    · intro j _ hj
-      have hne : i.1 ≠ j.1 := fun h ↦ hj (Fin.ext h.symm)
-      simp [hne]
-    · intro hmem
-      exact False.elim (hmem (Finset.mem_univ _))
-  · refine Finset.sum_eq_zero fun j _ ↦ ?_
-    have hne : i.1 ≠ j.1 := fun h ↦ hi (h ▸ j.isLt)
-    simp [hne]
+    · intro j _ hj; simp [show i.1 ≠ j.1 from fun h ↦ hj (Fin.ext h.symm)]
+    · intro hmem; exact False.elim (hmem (Finset.mem_univ _))
+  · exact Finset.sum_eq_zero fun j _ ↦ by simp [show i.1 ≠ j.1 from fun h ↦ hi (h ▸ j.isLt)]
 
 private lemma overcompleteParams_mulVec_one {n m : ℕ} (hnm : n ≤ m) (h : Fin m → ℝ)
     (i : Fin n) :
@@ -1043,11 +1099,8 @@ private lemma overcompleteParams_mulVec_one {n m : ℕ} (hnm : n ≤ m) (h : Fin
   change ∑ j : Fin m, (if i.1 = j.1 then (2 : ℝ) else 0) * h j = _
   rw [Finset.sum_eq_single ⟨i.1, lt_of_lt_of_le i.isLt hnm⟩]
   · simp
-  · intro j _ hj
-    have hne : i.1 ≠ j.1 := fun hEq ↦ hj (Fin.ext hEq.symm)
-    simp [hne]
-  · intro hmem
-    exact False.elim (hmem (Finset.mem_univ _))
+  · intro j _ hj; simp [show i.1 ≠ j.1 from fun hEq ↦ hj (Fin.ext hEq.symm)]
+  · intro hmem; exact False.elim (hmem (Finset.mem_univ _))
 
 /-- Exact closed-form evaluation of `overcompleteSpec n m` at `overcompleteParams n m` whenever
 `n ≤ m`: each coordinate is transformed by `t ↦ 2 * leakyRelu (1 / 2) t`. -/
@@ -1058,8 +1111,7 @@ theorem overcompleteParams_realize {n m : ℕ} (hnm : n ≤ m) (x : Fin n → �
     MLPSpec.evalPrefix_zero _ _ _
   have h1 : (overcompleteSpec n m).evalPrefix (overcompleteParams n m) x (Fin.succ 0) =
       fun j : Fin m ↦ leakyRelu (1 / 2) (if hj : j.1 < n then x ⟨j.1, hj⟩ else 0) := by
-    refine (MLPSpec.evalPrefix_succ _ _ _ 0).trans ?_
-    funext j
+    refine (MLPSpec.evalPrefix_succ _ _ _ 0).trans (funext fun j ↦ ?_)
     have hact0 : (overcompleteSpec n m).layerActivation (Fin.castSucc 0) = leakyRelu (1 / 2) :=
       MLPSpec.layerActivation_castSucc (overcompleteSpec n m) 0
     change (overcompleteSpec n m).layerActivation (Fin.castSucc 0)
@@ -1070,15 +1122,9 @@ theorem overcompleteParams_realize {n m : ℕ} (hnm : n ≤ m) (x : Fin n → �
     have hm0 : Matrix.mulVec (overcompleteParams n m 0).1 x j =
         if hj : j.1 < n then x ⟨j.1, hj⟩ else 0 :=
       overcompleteParams_mulVec_zero x j
-    rw [hm0]
     have hb0 : (overcompleteParams n m 0).2 j = 0 := rfl
-    rw [hb0, add_zero]
-  have h2 : (overcompleteSpec n m).realize (overcompleteParams n m) x =
-      Matrix.mulVec (overcompleteParams n m (Fin.last 1)).1
-        ((overcompleteSpec n m).evalPrefix (overcompleteParams n m) x (Fin.last 1).castSucc) +
-        (overcompleteParams n m (Fin.last 1)).2 :=
-    MLPSpec.realize_succ _ _ _
-  refine h2.trans ?_
+    rw [hm0, hb0, add_zero]
+  refine (MLPSpec.realize_succ _ _ _).trans ?_
   change Matrix.mulVec (overcompleteParams n m 1).1
       ((overcompleteSpec n m).evalPrefix (overcompleteParams n m) x (Fin.succ 0)) +
       (overcompleteParams n m 1).2 = _
@@ -1134,7 +1180,7 @@ theorem overcompleteParams_ne_id {n m : ℕ} (hn : 1 ≤ n) (hnm : n ≤ m) :
   norm_num at hval
 
 /-- Concrete `![2, 4, 2]` overcomplete autoencoder specification (`n = 2 < m = 4`). -/
-noncomputable def overcomplete242Spec : MLPSpec ℝ 2 :=
+@[expose] noncomputable def overcomplete242Spec : MLPSpec ℝ 2 :=
   overcompleteSpec 2 4
 
 /-- Definitional unfolding of `overcomplete242Spec`. -/
@@ -1143,7 +1189,7 @@ theorem overcomplete242Spec_def :
   rfl
 
 /-- Explicit parameters for the `![2, 4, 2]` overcomplete autoencoder. -/
-def overcomplete242Params : overcomplete242Spec.Parameters :=
+@[expose] def overcomplete242Params : overcomplete242Spec.Parameters :=
   overcompleteParams 2 4
 
 /-- Definitional unfolding of `overcomplete242Params`. -/
@@ -1323,28 +1369,22 @@ theorem witnessMLP_not_injOn_open {U : Set (Fin 3 → ℝ)} (hU_open : IsOpen U)
 
 /-- Explicit non-degenerate parameters on `witnessMLP` (`ℝ³ → ℝ²` with `Real.tanh`) used to
 instantiate `tanh_mlp_expansionRatio_tendsto` with provably nonzero directional derivative. -/
-def tanhBridgeParams : witnessMLP.Parameters
+@[expose] def tanhBridgeParams : witnessMLP.Parameters
   | 0 => (Matrix.of ![![1, 0, 0], ![0, 1, 0], ![0, 0, 1], ![1, 1, 1]], 0)
   | 1 => (Matrix.of ![![1, 0, 0, 0], ![0, 1, 0, 0]], 0)
 
 /-- Definitional unfolding of `tanhBridgeParams`. -/
-theorem tanhBridgeParams_def :
-    tanhBridgeParams = fun
-      | 0 => (Matrix.of ![![1, 0, 0], ![0, 1, 0], ![0, 0, 1], ![1, 1, 1]], 0)
-      | 1 => (Matrix.of ![![1, 0, 0, 0], ![0, 1, 0, 0]], 0) :=
-  rfl
+theorem tanhBridgeParams_def : tanhBridgeParams = fun
+    | 0 => (Matrix.of ![![1, 0, 0], ![0, 1, 0], ![0, 0, 1], ![1, 1, 1]], 0)
+    | 1 => (Matrix.of ![![1, 0, 0, 0], ![0, 1, 0, 0]], 0) := rfl
 
 /-- Layer-0 parameters of `tanhBridgeParams`. -/
-@[simp]
-theorem tanhBridgeParams_zero :
-    tanhBridgeParams 0 = (Matrix.of ![![1, 0, 0], ![0, 1, 0], ![0, 0, 1], ![1, 1, 1]], 0) :=
-  rfl
+@[simp] theorem tanhBridgeParams_zero :
+    tanhBridgeParams 0 = (Matrix.of ![![1, 0, 0], ![0, 1, 0], ![0, 0, 1], ![1, 1, 1]], 0) := rfl
 
 /-- Layer-1 parameters of `tanhBridgeParams`. -/
-@[simp]
-theorem tanhBridgeParams_one :
-    tanhBridgeParams 1 = (Matrix.of ![![1, 0, 0, 0], ![0, 1, 0, 0]], 0) :=
-  rfl
+@[simp] theorem tanhBridgeParams_one :
+    tanhBridgeParams 1 = (Matrix.of ![![1, 0, 0, 0], ![0, 1, 0, 0]], 0) := rfl
 
 /-- Joint non-vacuity witness for `tanh_mlp_expansionRatio_tendsto` on `witnessMLP`: at
 `tanhBridgeParams`, `x = 0`, and `ξ = ![1, 0, 0]`, the Fréchet directional derivative is nonzero,
@@ -1369,8 +1409,7 @@ theorem tanhBridgeParams_expansionRatio_tendsto (grad : Fin 3 → ℝ) :
       (nhdsWithin 0 (Set.Ioi 0)) atTop := by
   let w0 : Matrix (Fin 4) (Fin 3) ℝ :=
     Matrix.of ![![1, 0, 0], ![0, 1, 0], ![0, 0, 1], ![1, 1, 1]]
-  let w1 : Matrix (Fin 2) (Fin 4) ℝ :=
-    Matrix.of ![![1, 0, 0, 0], ![0, 1, 0, 0]]
+  let w1 : Matrix (Fin 2) (Fin 4) ℝ := Matrix.of ![![1, 0, 0, 0], ![0, 1, 0, 0]]
   have hreal : ∀ v : Fin 3 → ℝ,
       (witnessMLP.realize tanhBridgeParams v : Fin 2 → ℝ) =
         ![Real.tanh (v 0), Real.tanh (v 1)] := by
@@ -1381,49 +1420,31 @@ theorem tanhBridgeParams_expansionRatio_tendsto (grad : Fin 3 → ℝ) :
       (MLPSpec.layerActivation_castSucc witnessMLP 0).trans (witnessMLP_activation 0)
     have h1 : witnessMLP.evalPrefix tanhBridgeParams v (Fin.succ 0) =
         fun j : Fin 4 ↦ Real.tanh (Matrix.mulVec w0 v j) := by
-      refine (MLPSpec.evalPrefix_succ witnessMLP tanhBridgeParams v 0).trans ?_
-      funext j
+      refine (MLPSpec.evalPrefix_succ witnessMLP tanhBridgeParams v 0).trans (funext fun j ↦ ?_)
       change witnessMLP.layerActivation (Fin.castSucc 0)
-          (Matrix.mulVec (tanhBridgeParams 0).1
-            (witnessMLP.evalPrefix tanhBridgeParams v 0) j +
+          (Matrix.mulVec (tanhBridgeParams 0).1 (witnessMLP.evalPrefix tanhBridgeParams v 0) j +
             (tanhBridgeParams 0).2 j) = _
       rw [hact0, h0]
       change Real.tanh (Matrix.mulVec w0 v j + (0 : ℝ)) = Real.tanh (Matrix.mulVec w0 v j)
       rw [add_zero]
     have h2 : (witnessMLP.realize tanhBridgeParams v : Fin 2 → ℝ) =
-        Matrix.mulVec w1
-          (witnessMLP.evalPrefix tanhBridgeParams v (Fin.succ 0)) + (0 : Fin 2 → ℝ) := by
-      refine (MLPSpec.realize_succ witnessMLP tanhBridgeParams v).trans ?_
-      rfl
+        Matrix.mulVec w1 (witnessMLP.evalPrefix tanhBridgeParams v (Fin.succ 0)) +
+          (0 : Fin 2 → ℝ) := (MLPSpec.realize_succ witnessMLP tanhBridgeParams v).trans rfl
     rw [h2, h1, add_zero]
     refine funext fun (k : Fin 2) ↦ ?_
-    rcases (by fin_cases k <;> simp : k = 0 ∨ k = 1) with rfl | rfl <;>
-      simp [w0, w1, Matrix.mulVec, dotProduct, Fin.sum_univ_four, Fin.sum_univ_three]
+    fin_cases k <;> simp [w0, w1, Matrix.mulVec, dotProduct, Fin.sum_univ_four, Fin.sum_univ_three]
   let f₀ : (Fin 3 → ℝ) → (Fin 2 → ℝ) := fun v ↦ ![Real.tanh (v 0), Real.tanh (v 1)]
   let D₀ : (Fin 3 → ℝ) →L[ℝ] (Fin 2 → ℝ) :=
     ContinuousLinearMap.pi fun k : Fin 2 ↦
       ContinuousLinearMap.proj (R := ℝ) (Fin.castLE (by decide : 2 ≤ 3) k)
   have hD₀ : HasFDerivAt f₀ D₀ 0 := by
     refine hasFDerivAt_pi.mpr fun k ↦ ?_
-    rcases (by fin_cases k <;> simp : k = 0 ∨ k = 1) with rfl | rfl
-    · have ht0 : HasDerivAt Real.tanh 1 (0 : ℝ) := by
-        simpa using Real.hasDerivAt_tanh 0
-      have hp0 := (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 3 ↦ ℝ) 0).hasFDerivAt
-        (x := (0 : Fin 3 → ℝ))
-      have hc := ht0.comp_hasFDerivAt (0 : Fin 3 → ℝ) hp0
-      rw [one_smul] at hc
-      dsimp [f₀, D₀]
-      convert hc
-      rfl
-    · have ht1 : HasDerivAt Real.tanh 1 (0 : ℝ) := by
-        simpa using Real.hasDerivAt_tanh 0
-      have hp1 := (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 3 ↦ ℝ) 1).hasFDerivAt
-        (x := (0 : Fin 3 → ℝ))
-      have hc := ht1.comp_hasFDerivAt (0 : Fin 3 → ℝ) hp1
-      rw [one_smul] at hc
-      dsimp [f₀, D₀]
-      convert hc
-      rfl
+    have ht : HasDerivAt Real.tanh 1 (0 : ℝ) := by simpa using Real.hasDerivAt_tanh 0
+    have hp := (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 3 ↦ ℝ)
+      (Fin.castLE (by decide : 2 ≤ 3) k)).hasFDerivAt (x := (0 : Fin 3 → ℝ))
+    have hc := ht.comp_hasFDerivAt (0 : Fin 3 → ℝ) hp
+    rw [one_smul] at hc
+    fin_cases k <;> exact hc
   let e₁ : PiLp 1 (fun _ : Fin 3 ↦ ℝ) →L[ℝ] (Fin 3 → ℝ) :=
     (PiLp.continuousLinearEquiv 1 ℝ (fun _ : Fin 3 ↦ ℝ)).toContinuousLinearMap
   let e₂ : (Fin 2 → ℝ) →L[ℝ] PiLp 1 (fun _ : Fin 2 ↦ ℝ) :=
@@ -1439,10 +1460,7 @@ theorem tanhBridgeParams_expansionRatio_tendsto (grad : Fin 3 → ℝ) :
     change HasFDerivAt (e₂ ∘ fun z : PiLp 1 (fun _ : Fin 3 ↦ ℝ) ↦ f₀ (WithLp.ofLp z))
       (e₂.comp (D₀.comp e₁)) (WithLp.toLp 1 0)
     exact e₂.hasFDerivAt.comp (WithLp.toLp 1 0) h1
-  have hξ_ne : (![1, 0, 0] : Fin 3 → ℝ) ≠ 0 := by
-    intro h0
-    have h := congrFun h0 0
-    norm_num at h
+  have hξ_ne : (![1, 0, 0] : Fin 3 → ℝ) ≠ 0 := fun h0 ↦ one_ne_zero (congrFun h0 0)
   have hDξ_f₀ : fderiv ℝ
       (fun z : PiLp 1 (fun _ : Fin 3 ↦ ℝ) ↦ WithLp.toLp 1 (f₀ (WithLp.ofLp z)))
       (WithLp.toLp 1 0) (WithLp.toLp 1 ![1, 0, 0]) ≠ 0 := by

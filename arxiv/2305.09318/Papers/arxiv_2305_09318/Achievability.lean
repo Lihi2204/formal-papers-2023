@@ -15,11 +15,11 @@ public import Papers.arxiv_2305_09318.LikelihoodEncoder
 import TauCeti.Probability.ProbabilityMassFunction.Finite
 
 /-!
-# Section IV Direct Coding Theorem (Achievability, Theorem 1)
+# Section IV Direct Coding Theorem (Achievability, Theorem 2.1)
 
 Codebook variance concentration for $\mathbb{E}_{\mathbf{Q}_{X^n Y^n}}[F]$, expected distortion
 and empirical/strong perception bounds for `likelihoodCode`, simultaneous derandomization over
-$\mathcal{C}^{(n)}$, and Theorem 1 for $\mathcal{R}_\gamma^{(e)}$,
+$\mathcal{C}^{(n)}$, and Theorem 2.1 for $\mathcal{R}_\gamma^{(e)}$,
 $\mathcal{R}_\gamma^{(s),\mathrm{full}}$, $\mathcal{R}_\gamma^{(s)-}$, and
 $\mathcal{R}_\gamma^{(s)+}$ ($1 \le \Pi$) from Niu–Gündüz–Bai–Han (`arXiv:2305.09318v1`,
 Section IV, lines 371–535).
@@ -34,15 +34,15 @@ Section IV, lines 371–535).
 - `Papers.arxiv_2305_09318.expect_codeEmpiricalPerception_likelihoodCode_le`:
   codebook-averaged empirical perception bound for `likelihoodCode`.
 - `Papers.arxiv_2305_09318.IsBoundedDistortion.isAchievableEmpirical_of_mem_empiricalRegionGamma`:
-  Theorem 1 for empirical perception $\mathcal{R}_\gamma^{(e)}$.
+  Theorem 2.1 for empirical perception $\mathcal{R}_\gamma^{(e)}$.
 - `Papers.arxiv_2305_09318.IsBoundedDistortion.isAchievableStrong_of_mem_strongFullRegionGamma`:
-  Theorem 1 for unsplit strong perception
+  Theorem 2.1 for unsplit strong perception
   $\mathcal{R}_\gamma^{(s),\mathrm{full}}$.
 - `Papers.arxiv_2305_09318.IsBoundedDistortion.isAchievableStrong_of_mem_strongMinusRegionGamma`:
-  Theorem 1 for active strong perception $\mathcal{R}_\gamma^{(s)-}$.
+  Theorem 2.1 for active strong perception $\mathcal{R}_\gamma^{(s)-}$.
 - `Papers.arxiv_2305_09318.IsBoundedDistortion`
   `.isAchievableStrong_of_mem_strongPlusRegionGamma_of_one_le`:
-  Theorem 1 for relaxed strong perception
+  Theorem 2.1 for relaxed strong perception
   $\mathcal{R}_\gamma^{(s)+}$ when $1 \le \Pi$.
 
 ## Source correspondence
@@ -53,7 +53,7 @@ lines 371–535):
   `expect_abs_auxiliary_expect_sub_prod_le`,
   `expect_codeExpectedDistortion_likelihoodCode_le`,
   `expect_codeEmpiricalPerception_likelihoodCode_le`.
-- Theorem 1 (`\label{thm:achievable}`, lines 290–292 & 371–535):
+- Theorem 2.1 (lines 290–292 & 371–535):
   `IsBoundedDistortion.isAchievableEmpirical_of_mem_empiricalRegionGamma`,
   `IsBoundedDistortion.isAchievableStrong_of_mem_strongFullRegionGamma`,
   `IsBoundedDistortion.isAchievableStrong_of_mem_strongMinusRegionGamma`,
@@ -61,7 +61,7 @@ lines 371–535):
 
 ## Formalization Notes
 
-- For $\mathcal{R}_\gamma^{(s)+}$ (Definition 5, lines 263–266, and Theorem 1, lines 290–292), the
+- For $\mathcal{R}_\gamma^{(s)+}$ (Definition 5, lines 263–266, and Theorem 2.1, lines 290–292), the
   paper's side condition $\Pi \ge f(\Delta)$ assumes that strong perception is inactive whenever
   $\Pi \ge f(\Delta)$ (lines 303–305), which is valid when $1 \le \Pi$
   (`isAchievableStrong_of_mem_strongPlusRegionGamma_of_one_le`) but can fail when $f(\Delta) = 0$
@@ -548,7 +548,7 @@ theorem expect_abs_auxiliary_expect_sub_prod_le
 
 end VarianceConcentration
 
-/-! ### Expected distortion, empirical perception, and Theorem 1 -/
+/-! ### Expected distortion, empirical perception, and Theorem 2.1 -/
 
 section AchievabilityTheorem1
 variable {X Z U : Type*}
@@ -559,7 +559,9 @@ private lemma sum_pi_eval_mul_const' {n : ℕ} {α : Type*} [Fintype α] (P : PM
       ∑ a : α, (P a).toReal * g a :=
   sum_pi_eval_mul_dep (fun _ : Fin n ↦ P) i g
 
-private lemma prod_target_expected_distortion [Fintype X] [Fintype Z]
+/-- Expected block distortion of the target product source-output law equals the single-letter
+distortion. -/
+theorem prod_target_expected_distortion [Fintype X] [Fintype Z]
     {n : ℕ} [NeZero n] (P_XZ : PMF (X × Z)) (D : X → X → ℝ)
     (W_U : X × Z → PMF U) (W_Y : U × Z → PMF X) :
     (∑ xy : (Fin n → X) × (Fin n → X),
@@ -941,7 +943,7 @@ private lemma eventually_of_eventually_succ {P : ℕ → Prop} (h : ∀ᶠ n in 
   obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : m ≠ 0)
   exact hN n (by omega)
 
-/-- **Theorem 1 (`\label{thm:achievable}`, unsplit strong-perception region)**:
+/-- **Theorem 2.1 (lines 290–292, unsplit strong-perception region)**:
 every tuple $(R, R_0, \Delta, \Pi) \in \mathcal{R}_\gamma^{(s),\mathrm{full}}(P_{XZ}, D)$ with
 $0 < \gamma$ is operationally achievable under strong perception. -/
 theorem IsBoundedDistortion.isAchievableStrong_of_mem_strongFullRegionGamma
@@ -952,9 +954,11 @@ theorem IsBoundedDistortion.isAchievableStrong_of_mem_strongFullRegionGamma
   rcases P_XZ.support_nonempty with ⟨⟨x₀, z₀⟩, _⟩
   have _ : Nonempty X := ⟨x₀⟩
   have _ : Nonempty Z := ⟨z₀⟩
+  rw [strongFullRegionGamma_def] at ht
   rcases ht with ⟨k, W_U, W_Y, hR₀_nn, hR, hRR₀, hΔ, hPi⟩
   have hR_nn : 0 ≤ R := by linarith [singleLetterCondMutualInfo_nonneg P_XZ W_U]
   have hdMax0 : 0 ≤ dMax := (hD.nonneg x₀ x₀).trans (hD.le x₀ x₀)
+  rw [isAchievableStrong_def]
   refine ⟨hR_nn, hR₀_nn, fun ε hε ↦ eventually_of_eventually_succ ?_⟩
   let M : ℕ → ℕ := fun n ↦ Nat.floor ((2 : ℝ) ^ (((n + 1 : ℕ) : ℝ) * (R + ε)))
   let M₀ : ℕ → ℕ := fun n ↦ Nat.floor ((2 : ℝ) ^ (((n + 1 : ℕ) : ℝ) * (R₀ + ε)))
@@ -1089,7 +1093,7 @@ theorem IsBoundedDistortion.isAchievableStrong_of_mem_strongFullRegionGamma
       nlinarith
     linarith
 
-/-- **Theorem 1 (`\label{thm:achievable}`, active strong-perception region)**:
+/-- **Theorem 2.1 (lines 290–292, active strong-perception region)**:
 every tuple $(R, R_0, \Delta, \Pi) \in \mathcal{R}_\gamma^{(s)-}(P_{XZ}, D)$ with
 $0 < \gamma$ is operationally achievable under strong perception. -/
 theorem IsBoundedDistortion.isAchievableStrong_of_mem_strongMinusRegionGamma
@@ -1100,7 +1104,7 @@ theorem IsBoundedDistortion.isAchievableStrong_of_mem_strongMinusRegionGamma
   hD.isAchievableStrong_of_mem_strongFullRegionGamma hγ
     (strongMinusRegionGamma_subset_strongFullRegionGamma P_XZ D γ ht)
 
-/-- **Theorem 1 (`\label{thm:achievable}`, empirical-perception region, Section IV line 534)**:
+/-- **Theorem 2.1 (lines 290–292, empirical-perception region, Section IV line 534)**:
 every tuple $(R, R_0, \Delta, \Pi) \in \mathcal{R}_\gamma^{(e)}(P_{XZ}, D)$ with
 $0 < \gamma$ is operationally achievable under empirical perception (and without
 common randomness, $M_0 = 1$). -/
@@ -1112,12 +1116,14 @@ theorem IsBoundedDistortion.isAchievableEmpirical_of_mem_empiricalRegionGamma
   rcases P_XZ.support_nonempty with ⟨⟨x₀, z₀⟩, _⟩
   have _ : Nonempty X := ⟨x₀⟩
   have _ : Nonempty Z := ⟨z₀⟩
+  rw [empiricalRegionGamma_def] at ht
   rcases ht with ⟨W_Y, hR₀_nn, hR, hΔ, hPi⟩
   have hR_nn : 0 ≤ R := by linarith [singleLetterCondMutualInfo_nonneg P_XZ W_Y]
   have hdMax0 : 0 ≤ dMax := (hD.nonneg x₀ x₀).trans (hD.le x₀ x₀)
   let W_id : X × Z → PMF X := fun uz ↦ PMF.pure uz.1
   have hind : auxInducedChannel W_Y W_id = W_Y := by
     funext xz; rw [auxInducedChannel_def]; simp [W_id]
+  rw [isAchievableEmpirical_def]
   refine ⟨hR_nn, hR₀_nn, fun ε hε ↦ eventually_of_eventually_succ ?_⟩
   let M : ℕ → ℕ := fun n ↦ Nat.floor ((2 : ℝ) ^ (((n + 1 : ℕ) : ℝ) * (R + ε)))
   let M₀ : ℕ → ℕ := fun _ ↦ 1
@@ -1273,7 +1279,7 @@ theorem IsBoundedDistortion.isAchievableEmpirical_of_mem_empiricalRegionGamma
     rw [codeEmpiricalPerception_def]
     linarith
 
-/-- **Theorem 1 (`\label{thm:achievable}`, relaxed strong-perception region for `1 ≤ Π`)**:
+/-- **Theorem 2.1 (lines 290–292, relaxed strong-perception region for `1 ≤ Π`)**:
 every tuple $(R, R_0, \Delta, \Pi) \in \mathcal{R}_\gamma^{(s)+}(P_{XZ}, D)$ with
 $0 < \gamma$ and $1 \le \Pi$ is operationally achievable under strong perception. -/
 theorem IsBoundedDistortion.isAchievableStrong_of_mem_strongPlusRegionGamma_of_one_le
@@ -1281,8 +1287,11 @@ theorem IsBoundedDistortion.isAchievableStrong_of_mem_strongPlusRegionGamma_of_o
     (hD : IsBoundedDistortion D dMax) (hγ : 0 < γ) (hPi1 : 1 ≤ «Π»)
     (ht : (R, R₀, Δ, «Π») ∈ strongPlusRegionGamma P_XZ D γ) :
     IsAchievableStrong P_XZ D R R₀ Δ «Π» := by
-  obtain ⟨hR0, hR₀0, hcode⟩ := hD.isAchievableEmpirical_of_mem_empiricalRegionGamma hγ
+  have hach := hD.isAchievableEmpirical_of_mem_empiricalRegionGamma hγ
     (strongPlusRegionGamma_subset_empiricalRegionGamma P_XZ D γ ht)
+  rw [isAchievableEmpirical_def] at hach
+  obtain ⟨hR0, hR₀0, hcode⟩ := hach
+  rw [isAchievableStrong_def]
   refine ⟨hR0, hR₀0, fun ε hε ↦ (hcode ε hε).mono fun n ⟨hn, M, M₀, hM₀, C, hM, hM₀_le, hΔ, _⟩ ↦
     ⟨hn, M, M₀, hM₀, C, hM, hM₀_le, hΔ, ?_⟩⟩
   rw [codeStrongPerception_def]

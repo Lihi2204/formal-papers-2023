@@ -69,7 +69,7 @@ Conjecture for binary polynomials* (`arXiv:2308.01181`), under standard Lean axi
   `family3_even_collatzLength_general`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2308_01181
 
@@ -112,7 +112,7 @@ noncomputable def mGeomSum (n : ℕ) : (ZMod 2)[X] :=
   ∑ i ∈ Finset.range (n + 1), M ^ i
 
 /-- Definitional unfolding lemma for `mGeomSum`. -/
-theorem mGeomSum_def (n : ℕ) : mGeomSum n = ∑ i ∈ Finset.range (n + 1), M ^ i :=
+theorem mGeomSum_def (n : ℕ) : mGeomSum n = ∑ i ∈ Finset.range (n + 1), M ^ i := by
   rfl
 
 /-- `mGeomSum 0 = 1`. -/

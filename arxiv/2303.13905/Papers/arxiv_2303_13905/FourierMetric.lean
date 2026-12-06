@@ -50,7 +50,7 @@ Sébastien Ott, *"A note on the renormalization group approach to the Central Li
 
 ## Source correspondence
 
-* Section 1.1 (`\label{lem:Finite_metric_space_struct}`, Appendix `\label{app:Metric_structure}`):
+* Section 1.1 (Lemma 1.1, Appendix A):
   `QSpace`, `stdGaussian`, `stdGaussianQ`, `fourierEDist`, `fourierDist`,
   `fourierEDist_three_lt_top`, `fourierDist_three_eq_zero_iff`,
   `fourierDist_three_triangle`, `tendsto_of_tendsto_fourierDist_three`.
@@ -62,7 +62,7 @@ Sébastien Ott, *"A note on the renormalization group approach to the Central Li
 None in this module.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Real Set
 open scoped ComplexConjugate ENNReal NNReal Topology
@@ -149,12 +149,17 @@ def QSpace.toTwo (ν : QSpace 3) : QSpace 2 where
   integral_id := ν.integral_id
   integral_sq := ν.integral_sq
 
+@[simp]
+theorem QSpace.toProb_toTwo (ν : QSpace 3) : ν.toTwo.toProb = ν.toProb := by
+  rw [QSpace.toTwo]
+
 /-- The standard normal distribution `𝒩(0, 1)` as a `ProbabilityMeasure ℝ`. -/
 noncomputable def stdGaussian : ProbabilityMeasure ℝ :=
   ⟨gaussianReal 0 1, inferInstance⟩
 
 /-- Unfolding `stdGaussian` to `gaussianReal 0 1`. -/
-theorem stdGaussian_def : (stdGaussian : Measure ℝ) = gaussianReal 0 1 := rfl
+theorem stdGaussian_def : (stdGaussian : Measure ℝ) = gaussianReal 0 1 := by
+  rw [stdGaussian]; rfl
 
 /-- The characteristic function of the standard normal distribution `𝒩(0, 1)`. -/
 @[simp]
@@ -185,7 +190,8 @@ noncomputable def stdGaussianQ (r : ℝ) (hr : 0 ≤ r) : QSpace r where
 
 @[simp]
 theorem stdGaussianQ_toProb (r : ℝ) (hr : 0 ≤ r) :
-    (stdGaussianQ r hr).toProb = stdGaussian := rfl
+    (stdGaussianQ r hr).toProb = stdGaussian := by
+  rw [stdGaussianQ]
 
 /-! ### 2. Fourier-Based Extended Distance and Distance -/
 
@@ -197,8 +203,8 @@ noncomputable def fourierEDist (r : ℝ) (μ ν : Measure ℝ) : ℝ≥0∞ :=
 /-- Unfolding equation for `fourierEDist`. -/
 theorem fourierEDist_def (r : ℝ) (μ ν : Measure ℝ) :
     fourierEDist r μ ν =
-      ⨆ ξ : {ξ : ℝ // ξ ≠ 0}, ENNReal.ofReal (‖charFun μ ξ.1 - charFun ν ξ.1‖ / |ξ.1| ^ r) :=
-  rfl
+      ⨆ ξ : {ξ : ℝ // ξ ≠ 0}, ENNReal.ofReal (‖charFun μ ξ.1 - charFun ν ξ.1‖ / |ξ.1| ^ r) := by
+  rw [fourierEDist]
 
 /-- The real-valued Fourier-based distance `d_r(μ, ν)`. -/
 noncomputable def fourierDist (r : ℝ) (μ ν : Measure ℝ) : ℝ :=
@@ -206,7 +212,8 @@ noncomputable def fourierDist (r : ℝ) (μ ν : Measure ℝ) : ℝ :=
 
 /-- Unfolding equation for `fourierDist`. -/
 theorem fourierDist_def (r : ℝ) (μ ν : Measure ℝ) :
-    fourierDist r μ ν = (fourierEDist r μ ν).toReal := rfl
+    fourierDist r μ ν = (fourierEDist r μ ν).toReal := by
+  rw [fourierDist]
 
 @[simp]
 theorem fourierEDist_self (r : ℝ) (μ : Measure ℝ) : fourierEDist r μ μ = 0 := by
@@ -903,6 +910,7 @@ noncomputable instance instMetricSpaceQSpaceTwo : MetricSpace (QSpace 2) :=
 
 @[simp]
 theorem dist_qSpaceTwo_eq (ν μ : QSpace 2) :
-    dist ν μ = fourierDist 2 (ν.toProb : Measure ℝ) (μ.toProb : Measure ℝ) := rfl
+    dist ν μ = fourierDist 2 (ν.toProb : Measure ℝ) (μ.toProb : Measure ℝ) := by
+  unfold dist instMetricSpaceQSpaceTwo; rfl
 
 end Papers.arxiv_2303_13905

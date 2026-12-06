@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.Basic
 # Neighbourhood Domination, Concentration, and Lovász Local Lemma Bounds
 
 This module formalizes the deterministic and probabilistic graph-domination bounds of Section 3
-(`\label{sec_neigh}`) of Ghurumuruhan Ganesan,
+(`msast_prob_bds_str.tex:347-451`) of Ghurumuruhan Ganesan,
 *"Probabilistic Bounds for Data Storage with Feature Selection and Undersampling"*
 (`arXiv:2309.13653v1`), building on `Papers.«arxiv-2309.13653».Defs` under standard Lean axioms:
 
@@ -32,16 +32,16 @@ This module formalizes the deterministic and probabilistic graph-domination boun
    (`minNeighborhoodDominatingSize H θ`).
 2. **Deviation bounds for independent Bernoulli sums and the Lovász Local Lemma**:
    one-sided and two-sided $\exp(-(\gamma^2 / 4)\theta_r)$ multiplicative Chernoff bounds for
-   independent Bernoulli / $[0, 1]$-valued random variables (`0 < \mathbb{E}[S_r]` and
-   concentration `\label{lemmax}`, `\label{conc_est_f}`) and the asymmetric Lovász Local Lemma
-   product avoidance lower bound (`\label{lemmax}`).
+   independent Bernoulli / $[0, 1]$-valued random variables (`0 < \mathbb{E}[S_r]`, Lemma 1(a),
+   `msast_prob_bds_str.tex:378-382`) and the asymmetric Lovász Local Lemma product avoidance
+   lower bound (Lemma 1(b), `msast_prob_bds_str.tex:383-385`).
 3. **Deterministic and probabilistic bounds on $M_n(\theta)$**:
    the $3$-far neighborhood-disjointness lower bounds, the division-free and `0 < H.maxDegree`
    guarded deterministic degree lower bounds $\theta \delta n / \Delta^2 \le |T|$ (and sharper
    $\theta \delta n / \Delta \le |T|$), and the probabilistic upper bound establishing a
    $\theta$-neighbourhood dominating set of size at most $(\theta + 2\eta)n$ under
    $4\Delta^2 e^{-z\delta} \le 1$ and $e^{-z} + 2e^{-z\delta} < 1$ with
-   $z = \eta^2(\theta + \eta)/4$ (`\label{res_one}`, `\label{suff_cond}`).
+   $z = \eta^2(\theta + \eta)/4$ (Theorem 2(a), `msast_prob_bds_str.tex:362-367`).
 
 ## Main declarations
 
@@ -59,17 +59,19 @@ This module formalizes the deterministic and probabilistic graph-domination boun
   `Papers.«arxiv-2309.13653».measureReal_abs_sum_sub_ge_le_two_mul_exp_div_four`,
   `Papers.«arxiv-2309.13653».bernoulli_sum_concentration_bound`,
   `Papers.«arxiv-2309.13653».asymmetric_lovasz_local_lemma_avoidance`:
-  Lemma 1(a) and Lemma 1(b) (`\label{lemmax}`, `\label{conc_est_f}`).
+  Lemma 1(a) and Lemma 1(b) (`msast_prob_bds_str.tex:378-385`).
 - `Papers.«arxiv-2309.13653».sum_mul_relDegree_le_card_of_pairwiseDisjoint_neighborSet`,
   `Papers.«arxiv-2309.13653».card_ge_theta_mul_minDegree_of_pairwiseDisjoint_neighborSet`,
   `Papers.«arxiv-2309.13653».card_mul_maxDegree_ge_theta_mul_minDegree_mul_card`,
   `Papers.«arxiv-2309.13653».card_mul_maxDegree_sq_ge_theta_mul_minDegree_mul_card`,
-  `Papers.«arxiv-2309.13653».card_ge_theta_mul_minDegree_div_maxDegree`,
-  `Papers.«arxiv-2309.13653».card_ge_theta_mul_minDegree_div_maxDegree_sq`,
-  `Papers.«arxiv-2309.13653».minNeighborhoodDominatingSize_ge_theta_mul_minDegree_div_maxDegree_sq`,
-  `Papers.«arxiv-2309.13653».exists_isNeighborhoodDominatingSet_card_le`,
-  `Papers.«arxiv-2309.13653».minNeighborhoodDominatingSize_le_add_two_mul_eta`:
-  Theorem 2(a) (`\label{res_one}`, `\label{suff_cond}`).
+  `Papers.arxiv_2309_13653.card_ge_theta_mul_minDegree_div_maxDegree`,
+  `Papers.arxiv_2309_13653.card_ge_theta_mul_minDegree_div_maxDegree_sq`,
+  `minNeighborhoodDominatingSize_mul_maxDegree_ge_theta_mul_minDegree_mul_card`,
+  `minNeighborhoodDominatingSize_mul_maxDegree_sq_ge_theta_mul_minDegree_mul_card`,
+  `Papers.arxiv_2309_13653.minNeighborhoodDominatingSize_ge_theta_mul_minDegree_div_maxDegree_sq`,
+  `Papers.arxiv_2309_13653.exists_isNeighborhoodDominatingSet_card_le`,
+  `Papers.arxiv_2309_13653.minNeighborhoodDominatingSize_le_add_two_mul_eta`:
+  Theorem 2(a) (`msast_prob_bds_str.tex:362-367`).
 -/
 
 public section
@@ -455,6 +457,28 @@ theorem card_ge_theta_mul_minDegree_div_maxDegree_sq [Fintype V] (H : SimpleGrap
   have hmax_sq_pos : (0 : ℝ) < (H.maxDegree : ℝ) ^ 2 := by positivity
   rw [div_le_iff₀ hmax_sq_pos]
   exact card_mul_maxDegree_sq_ge_theta_mul_minDegree_mul_card H hθ hT
+
+/-- **Unconditional division-free deterministic lower bound on $M_n(\theta)$**: for `0 ≤ θ ≤ 1`,
+`θ * (H.minDegree : ℝ) * (Fintype.card V : ℝ) ≤
+  (minNeighborhoodDominatingSize H θ : ℝ) * (H.maxDegree : ℝ)`. -/
+theorem minNeighborhoodDominatingSize_mul_maxDegree_ge_theta_mul_minDegree_mul_card [Fintype V]
+    (H : SimpleGraph V) [DecidableRel H.Adj] {θ : ℝ} (hθ0 : 0 ≤ θ) (hθ1 : θ ≤ 1) :
+    θ * (H.minDegree : ℝ) * (Fintype.card V : ℝ) ≤
+      (minNeighborhoodDominatingSize H θ : ℝ) * (H.maxDegree : ℝ) := by
+  obtain ⟨T, hT, hcard⟩ := exists_isNeighborhoodDominatingSet_card_eq_min H hθ1
+  rw [← hcard]
+  exact card_mul_maxDegree_ge_theta_mul_minDegree_mul_card H hθ0 hT
+
+/-- **Unconditional division-free quadratic lower bound on $M_n(\theta)$**: for `0 ≤ θ ≤ 1`,
+`θ * (H.minDegree : ℝ) * (Fintype.card V : ℝ) ≤
+  (minNeighborhoodDominatingSize H θ : ℝ) * ((H.maxDegree : ℝ) ^ 2)`. -/
+theorem minNeighborhoodDominatingSize_mul_maxDegree_sq_ge_theta_mul_minDegree_mul_card [Fintype V]
+    (H : SimpleGraph V) [DecidableRel H.Adj] {θ : ℝ} (hθ0 : 0 ≤ θ) (hθ1 : θ ≤ 1) :
+    θ * (H.minDegree : ℝ) * (Fintype.card V : ℝ) ≤
+      (minNeighborhoodDominatingSize H θ : ℝ) * ((H.maxDegree : ℝ) ^ 2) := by
+  obtain ⟨T, hT, hcard⟩ := exists_isNeighborhoodDominatingSet_card_eq_min H hθ1
+  rw [← hcard]
+  exact card_mul_maxDegree_sq_ge_theta_mul_minDegree_mul_card H hθ0 hT
 
 /-- **Deterministic degree lower bound on $M_n(\theta)$**: for `0 < H.maxDegree` and
 `0 ≤ θ ≤ 1`,

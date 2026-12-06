@@ -130,7 +130,7 @@ theorem connected_induce_peoSuffix {G : SimpleGraph V} (hconn : G.Connected) {σ
 variable [Fintype V] [DecidableEq V]
 
 /-- The PEO bag at index `i : Fin n`: `σ i` together with its later neighbors `{σ j | i < j}`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def peoBag (G : SimpleGraph V) [DecidableRel G.Adj] (σ : Fin n ≃ V) (i : Fin n) : Finset V :=
   insert (σ i) (Finset.univ.filter fun u ↦ i < σ.symm u ∧ G.Adj (σ i) u)
 
@@ -167,7 +167,7 @@ theorem peoBag_card_le_cliqueNum {G : SimpleGraph V} [DecidableRel G.Adj] {σ : 
 omit [Fintype V] [DecidableEq V] in
 /-- The parent index of `i : Fin n` in the PEO clique tree: the smallest `j > i` such that
 `G.Adj (σ i) (σ j)`, or `i` itself when no such `j` exists. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def peoParent (G : SimpleGraph V) [DecidableRel G.Adj] (σ : Fin n ≃ V) (i : Fin n) : Fin n :=
   let s := Finset.univ.filter fun j : Fin n ↦ i < j ∧ G.Adj (σ i) (σ j)
   if h : s.Nonempty then s.min' h else i
@@ -216,14 +216,15 @@ theorem peoParent_spec {G : SimpleGraph V} [DecidableRel G.Adj] (hconn : G.Conne
 
 omit [Fintype V] [DecidableEq V] in
 /-- The `n`-node undirected PEO clique tree on `Fin n` induced by `peoParent`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def peoTree (G : SimpleGraph V) [DecidableRel G.Adj] (σ : Fin n ≃ V) : SimpleGraph (Fin n) where
   Adj i j := (i < j ∧ peoParent G σ i = j) ∨ (j < i ∧ peoParent G σ j = i)
   symm := ⟨fun _ _ h ↦ h.symm⟩
   loopless := ⟨fun i h ↦ by rcases h with ⟨hlt, _⟩ | ⟨hlt, _⟩ <;> exact lt_irrefl i hlt⟩
 
 omit [Fintype V] [DecidableEq V] in
-instance decidableRel_peoTree (G : SimpleGraph V) [DecidableRel G.Adj] (σ : Fin n ≃ V) :
+@[nolint defsWithUnderscore]
+instance instDecidableRelPeoTree (G : SimpleGraph V) [DecidableRel G.Adj] (σ : Fin n ≃ V) :
     DecidableRel (peoTree G σ).Adj :=
   fun _ _ ↦ inferInstanceAs (Decidable ((_ < _ ∧ _ = _) ∨ (_ < _ ∧ _ = _)))
 
@@ -357,7 +358,7 @@ section NiceConversion
 variable {V : Type*} [DecidableEq V]
 
 /-- Computable canonical listing of a `Finset V` along an enumeration `σ : Fin n ≃ V`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def finsetToList {n : ℕ} (σ : Fin n ≃ V) (s : Finset V) : List V :=
   ((List.finRange n).map σ).filter (· ∈ s)
 
@@ -380,17 +381,17 @@ theorem length_finsetToList {n : ℕ} (σ : Fin n ≃ V) (s : Finset V) :
   rw [← List.toFinset_card_of_nodup (finsetToList_nodup σ s), toFinset_finsetToList]
 
 /-- Wrap `t` in a sequence of `forget` nodes for vertices in `vs`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def forgetList (vs : List V) (t : NiceCliqueTree V) : NiceCliqueTree V :=
   vs.foldl (fun acc v ↦ .forget v acc) t
 
 /-- Wrap `t` in a sequence of `introduce` nodes for vertices in `vs`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def introduceList (vs : List V) (t : NiceCliqueTree V) : NiceCliqueTree V :=
   vs.foldl (fun acc v ↦ .introduce v acc) t
 
 /-- Combine a nonempty list of `NiceCliqueTree`s via binary `join` nodes. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def joinList (t₀ : NiceCliqueTree V) (ts : List (NiceCliqueTree V)) : NiceCliqueTree V :=
   ts.foldl .join t₀
 
@@ -601,14 +602,14 @@ theorem localValid_joinList {G : SimpleGraph V} {B : Finset V} {t₀ : NiceCliqu
 
 /-- Transition a `NiceCliqueTree` whose root bag is `src` to one whose root bag is `dst`,
 forgetting `src \ dst` and introducing `dst \ src`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def transitionBag {n : ℕ} (σ : Fin n ≃ V) (src dst : Finset V) (t : NiceCliqueTree V) :
     NiceCliqueTree V :=
   introduceList (finsetToList σ (dst \ src)) (forgetList (finsetToList σ (src \ dst)) t)
 
 /-- Computable recursive conversion of a rooted tree `(adj, bag)` on `Fin n` into a
 `NiceCliqueTree V`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def buildNiceSubtree {n : ℕ} (σ : Fin n ≃ V) (adj : Fin n → List (Fin n))
     (bag : Fin n → Finset V) : ℕ → Fin n → Option (Fin n) → NiceCliqueTree V
   | 0, u, _ => .leaf (σ u)
@@ -625,7 +626,7 @@ def buildNiceSubtree {n : ℕ} (σ : Fin n ≃ V) (adj : Fin n → List (Fin n))
       joinList (mkChild c) (rest.map mkChild)
 
 /-- Adjacency list of `peoTree G σ`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def peoAdj {n : ℕ} (G : SimpleGraph V) [DecidableRel G.Adj] (σ : Fin n ≃ V)
     (u : Fin n) : List (Fin n) :=
   (List.finRange n).filter fun w ↦ (peoTree G σ).Adj u w
@@ -636,7 +637,7 @@ theorem mem_peoAdj_iff {n : ℕ} (G : SimpleGraph V) [DecidableRel G.Adj] (σ : 
   simp [peoAdj]
 
 /-- Computable nice clique tree of `G` rooted at `{r}` built from a PEO `σ : Fin n ≃ V`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def niceCliqueTreeOfPEO [Fintype V] {n : ℕ} (G : SimpleGraph V) [DecidableRel G.Adj]
     (σ : Fin n ≃ V) (r : V) : NiceCliqueTree V :=
   let root₀ := σ.symm r

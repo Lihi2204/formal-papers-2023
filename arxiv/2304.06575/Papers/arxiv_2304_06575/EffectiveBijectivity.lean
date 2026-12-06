@@ -51,7 +51,8 @@ input.
 
 ## Source correspondence
 
-* Equation  (`d_m`, Section 2 of `arXiv:2304.06575v1`): `minPairwiseOutputDist`.
+* Equation (1) (`d_m`, Section 2, `template.tex:83–86` of `arXiv:2304.06575v1`):
+  `minPairwiseOutputDist`.
 * Effective injectivity (`d_m > 0`, Section 2, lines 88 and 109 of `arXiv:2304.06575v1`):
   `minPairwiseOutputDist_pos_iff_injective`, `injOn_range_of_minPairwiseOutputDist_pos`.
 * Effective approximate inversion on a finite dataset (Section 2, line 109 of `arXiv:2304.06575v1`):

@@ -49,28 +49,38 @@ and Yero (`arXiv:2309.15196v1`) on canonical `SimpleGraph` carriers under standa
   `Papers.arxiv_2309_15196.generalizedSierpinskiGraph`.
 * `Papers.arxiv_2309_15196.sierpinskiMetricDim`,
   `Papers.arxiv_2309_15196.upperSierpinskiMetricDim`,
+  `Papers.arxiv_2309_15196.IsNonemptyMetricGenerator`,
+  `Papers.arxiv_2309_15196.nonemptyMetricDim`,
+  `Papers.arxiv_2309_15196.nonemptySierpinskiMetricDim`,
   `Papers.arxiv_2309_15196.sierpinskiMetricDim_eq_of_iso`,
-  `Papers.arxiv_2309_15196.upperSierpinskiMetricDim_eq_of_iso`.
+  `Papers.arxiv_2309_15196.upperSierpinskiMetricDim_eq_of_iso`,
+  `Papers.arxiv_2309_15196.nonemptySierpinskiMetricDim_eq_of_iso`.
 * `Papers.arxiv_2309_15196.not_sierpinskiProd_id_le_boxProd_fin_two`.
 
 ## Source correspondence
 
-* Section 1 (Introduction): `sierpinskiProd`, `IsConnectingEdge`, `IsConnectingVertex`,
+* Section 1 (`main.tex:101-112`): `sierpinskiProd`, `IsConnectingEdge`, `IsConnectingVertex`,
   `sierpinskiLayer`, `sierpinskiProd_const_le_boxProd`, `generalizedSierpinskiGraph`.
-* Section 1.1: reuses `SimpleGraph.IsMetricGenerator` and
-  `SimpleGraph.metricDim`.
-* Section 1.2: `sierpinskiMetricDim` ($\dim_{\mathrm{S}}(G, H)$) and
-  `upperSierpinskiMetricDim` ($\mathrm{Dim}_{\mathrm{S}}(G, H)$).
+* Section 1.1 (`main.tex:115-124`): reuses `SimpleGraph.IsMetricGenerator` and
+  `SimpleGraph.metricDim`, and provides the nonempty-resolving-set convention
+  `IsNonemptyMetricGenerator` and `nonemptyMetricDim`.
+* Section 1.2 (`main.tex:132-144`): `sierpinskiMetricDim` ($\dim_{\mathrm{S}}(G, H)$),
+  `nonemptySierpinskiMetricDim`, and `upperSierpinskiMetricDim` ($\mathrm{Dim}_{\mathrm{S}}(G, H)$).
 
 ## Formalization Notes
 
-* In Section 1, the introductory remark notes that a Sierpiński product can be viewed as a
-  subgraph of the Cartesian, strong, or lexicographic product; the spanning inclusion into the
-  Cartesian product (`sierpinskiProd_const_le_boxProd`) holds when $f$ is constant and fails for
-  general $f$ (`not_sierpinskiProd_id_le_boxProd_fin_two`).
+* In Section 1 (`main.tex:110-111`), the introductory remark notes that a Sierpiński product can be
+  viewed as a subgraph of the Cartesian, strong, or lexicographic product; the spanning inclusion
+  into the Cartesian product (`sierpinskiProd_const_le_boxProd`) holds when $f$ is constant and
+  fails for general $f$ (`not_sierpinskiProd_id_le_boxProd_fin_two`).
+* Under the unrestricted subset convention (`SimpleGraph.IsMetricGenerator`, allowing
+  $S = \emptyset$), `dim(P_1) = 0`. Under Slater's nonempty-resolving-set convention
+  (`IsNonemptyMetricGenerator`), `nonemptyMetricDim` agrees with `SimpleGraph.metricDim` on all
+  nontrivial graphs (`nonemptyMetricDim_eq_metricDim`) and assigns value `1` to `1`-vertex graphs
+  (`nonemptyMetricDim_eq_one_of_subsingleton`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2309_15196
 
@@ -86,6 +96,7 @@ variable {V V' W W' : Type*}
 `G` and `H` with respect to `f : V → W`: on `V × W`, two vertices `x` and `y` are adjacent if and
 only if either `x.1 = y.1` and `H.Adj x.2 y.2` (a Type-1 edge within a copy of `H`), or
 `G.Adj x.1 y.1`, `x.2 = f y.1`, and `y.2 = f x.1` (a Type-2 connecting edge). -/
+@[expose, nolint defsWithUnderscore]
 def sierpinskiProd (G : SimpleGraph V) (H : SimpleGraph W) (f : V → W) :
     SimpleGraph (V × W) where
   Adj x y := (x.1 = y.1 ∧ H.Adj x.2 y.2) ∨ (G.Adj x.1 y.1 ∧ x.2 = f y.1 ∧ y.2 = f x.1)
@@ -127,6 +138,7 @@ theorem sierpinskiProd_adj_connecting {G : SimpleGraph V} (H : SimpleGraph W) (f
 
 /-- Adjacency in `sierpinskiProd G H f` is decidable when vertex equality on `V` and `W` and
 factor adjacencies are decidable. -/
+@[nolint defsWithUnderscore]
 scoped instance instDecidableRelSierpinskiProdAdj (G : SimpleGraph V) (H : SimpleGraph W)
     (f : V → W) [DecidableEq V] [DecidableEq W] [DecidableRel G.Adj] [DecidableRel H.Adj] :
     DecidableRel (sierpinskiProd G H f).Adj := fun x y ↦
@@ -135,6 +147,7 @@ scoped instance instDecidableRelSierpinskiProdAdj (G : SimpleGraph V) (H : Simpl
 
 /-- Congruence isomorphism `sierpinskiProd G H f ≃g sierpinskiProd G' H' f'` induced by factor
 isomorphisms `eG : G ≃g G'` and `eH : H ≃g H'` intertwining `f` and `f'`. -/
+@[expose, nolint defsWithUnderscore]
 def sierpinskiProdCongr {G : SimpleGraph V} {G' : SimpleGraph V'}
     {H : SimpleGraph W} {H' : SimpleGraph W'} (eG : G ≃g G') (eH : H ≃g H')
     {f : V → W} {f' : V' → W'} (hf : ∀ v, f' (eG v) = eH (f v)) :
@@ -158,6 +171,7 @@ def sierpinskiProdCongr {G : SimpleGraph V} {G' : SimpleGraph V'}
 /-- An unordered pair `e : Sym2 (V × W)` is a **connecting edge** (Type-2 edge) of
 `sierpinskiProd G H f` if it is an edge of `sierpinskiProd G H f` joining vertices from distinct
 copies of `H`. -/
+@[nolint defsWithUnderscore]
 def IsConnectingEdge (G : SimpleGraph V) (H : SimpleGraph W) (f : V → W)
     (e : Sym2 (V × W)) : Prop :=
   ∃ x y : V × W, (sierpinskiProd G H f).Adj x y ∧ x.1 ≠ y.1 ∧ e = s(x, y)
@@ -217,6 +231,7 @@ theorem subsingleton_connecting_edges_of_ne (G : SimpleGraph V) (H : SimpleGraph
 
 /-- A vertex `x : V × W` is a **connecting vertex** of `sierpinskiProd G H f` if it is incident
 with a connecting edge of `sierpinskiProd G H f`. -/
+@[nolint defsWithUnderscore]
 def IsConnectingVertex (G : SimpleGraph V) (H : SimpleGraph W) (f : V → W) (x : V × W) : Prop :=
   ∃ e : Sym2 (V × W), IsConnectingEdge G H f e ∧ x ∈ e
 
@@ -301,6 +316,7 @@ theorem degree_sierpinskiProd [Fintype V] [Fintype W] [DecidableEq V] [Decidable
 
 /-- Canonical induced graph embedding `h ↦ (g, h)` of the second factor `H` onto the layer `gH`
 inside `sierpinskiProd G H f`. -/
+@[expose, nolint defsWithUnderscore]
 def sierpinskiLayerEmbedding (G : SimpleGraph V) (H : SimpleGraph W) (f : V → W) (g : V) :
     H ↪g sierpinskiProd G H f where
   toFun := Prod.mk g
@@ -313,6 +329,7 @@ def sierpinskiLayerEmbedding (G : SimpleGraph V) (H : SimpleGraph W) (f : V → 
 
 /-- The **second-factor layer** `gH` of `sierpinskiProd G H f` corresponding to `g : V`, defined
 as the induced subgraph on `{x : V × W | x.1 = g}`. -/
+@[expose, nolint defsWithUnderscore]
 def sierpinskiLayer (G : SimpleGraph V) (H : SimpleGraph W) (f : V → W) (g : V) :
     (sierpinskiProd G H f).Subgraph :=
   (⊤ : (sierpinskiProd G H f).Subgraph).induce {x | x.1 = g}
@@ -346,6 +363,7 @@ theorem isInduced_sierpinskiLayer (G : SimpleGraph V) (H : SimpleGraph W) (f : V
 
 /-- Canonical graph isomorphism `(sierpinskiLayer G H f g).coe ≃g H` identifying the layer `gH`
 with `H`. -/
+@[expose, nolint defsWithUnderscore]
 def sierpinskiLayerIso (G : SimpleGraph V) (H : SimpleGraph W) (f : V → W) (g : V) :
     (sierpinskiLayer G H f g).coe ≃g H where
   toFun x := x.1.2
@@ -376,6 +394,7 @@ theorem sierpinskiProd_const_le_boxProd (G : SimpleGraph V) (H : SimpleGraph W) 
 
 /-- The (first iteration of the) **generalized Sierpiński graph** of `G`, defined as the
 Sierpiński product `sierpinskiProd G G id` ($G \otimes_{\mathrm{id}} G$). -/
+@[expose, nolint defsWithUnderscore]
 def generalizedSierpinskiGraph (G : SimpleGraph V) : SimpleGraph (V × V) :=
   sierpinskiProd G G id
 
@@ -399,6 +418,7 @@ variable {V V' W W' : Type*}
 /-- The **Sierpiński metric dimension** `sierpinskiMetricDim G H` ($\dim_{\mathrm{S}}(G, H)$) of
 graphs `G` and `H`, defined as the infimum of `(sierpinskiProd G H f).metricDim` over all
 functions `f : V → W`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def sierpinskiMetricDim (G : SimpleGraph V) (H : SimpleGraph W) : ℕ :=
   sInf (Set.range fun f : V → W ↦ (sierpinskiProd G H f).metricDim)
 
@@ -410,6 +430,7 @@ theorem sierpinskiMetricDim_def (G : SimpleGraph V) (H : SimpleGraph W) :
 /-- The **upper Sierpiński metric dimension** `upperSierpinskiMetricDim G H`
 ($\mathrm{Dim}_{\mathrm{S}}(G, H)$) of graphs `G` and `H`, defined as the supremum of
 `(sierpinskiProd G H f).metricDim` over all functions `f : V → W`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def upperSierpinskiMetricDim (G : SimpleGraph V) (H : SimpleGraph W) : ℕ :=
   sSup (Set.range fun f : V → W ↦ (sierpinskiProd G H f).metricDim)
 
@@ -508,6 +529,158 @@ theorem upperSierpinskiMetricDim_eq_of_iso {G : SimpleGraph V} {G' : SimpleGraph
     upperSierpinskiMetricDim G H = upperSierpinskiMetricDim G' H' :=
   congrArg sSup (range_metricDim_sierpinskiProd_eq eG eH)
 
+/-- A **nonempty resolving set** (Slater 1975 convention): a nonempty vertex subset `S : Set V`
+that is a `SimpleGraph.IsMetricGenerator` of `G`. -/
+@[nolint defsWithUnderscore]
+def IsNonemptyMetricGenerator (G : SimpleGraph V) (S : Set V) : Prop :=
+  S.Nonempty ∧ G.IsMetricGenerator S
+
+/-- Characterization of `IsNonemptyMetricGenerator`. -/
+theorem isNonemptyMetricGenerator_iff {G : SimpleGraph V} {S : Set V} :
+    IsNonemptyMetricGenerator G S ↔ S.Nonempty ∧ G.IsMetricGenerator S := Iff.rfl
+
+/-- Graph isomorphisms preserve `IsNonemptyMetricGenerator`. -/
+theorem isNonemptyMetricGenerator_map_iso_iff {G : SimpleGraph V} {H : SimpleGraph W}
+    (e : G ≃g H) {S : Set V} :
+    IsNonemptyMetricGenerator H (e '' S) ↔ IsNonemptyMetricGenerator G S := by
+  simp [IsNonemptyMetricGenerator, e.isMetricGenerator_iff]
+
+/-- **Nonempty-resolving-set metric dimension** `nonemptyMetricDim G` (Slater 1975 convention):
+the infimum of cardinalities of nonempty finite metric generators of `G`. Built directly on
+`SimpleGraph.IsMetricGenerator`, it coincides with `G.metricDim` whenever `[Nontrivial V]`
+(`nonemptyMetricDim_eq_metricDim`) and assigns `1` to `1`-vertex graphs such as `P_1`
+(`nonemptyMetricDim_eq_one_of_subsingleton`). -/
+@[nolint defsWithUnderscore]
+noncomputable def nonemptyMetricDim (G : SimpleGraph V) : ℕ :=
+  sInf {k : ℕ | ∃ S : Finset V, S.card = k ∧ IsNonemptyMetricGenerator G (S : Set V)}
+
+/-- Any nonempty finite metric generator `S` yields `nonemptyMetricDim G ≤ S.card`. -/
+theorem nonemptyMetricDim_le_of_isNonemptyMetricGenerator {G : SimpleGraph V} {S : Finset V}
+    (hS : IsNonemptyMetricGenerator G (S : Set V)) : nonemptyMetricDim G ≤ S.card :=
+  Nat.sInf_le ⟨S, rfl, hS⟩
+
+/-- Every nonempty finite graph has `1 ≤ nonemptyMetricDim G`. -/
+theorem one_le_nonemptyMetricDim [Finite V] [Nonempty V] (G : SimpleGraph V) :
+    1 ≤ nonemptyMetricDim G := by
+  have := Fintype.ofFinite V
+  refine le_csInf ⟨Fintype.card V, Finset.univ, rfl, Finset.univ_nonempty,
+    by simpa using isMetricGenerator_univ G⟩ ?_
+  rintro k ⟨S, rfl, hS, -⟩
+  exact Finset.card_pos.mpr (Finset.coe_nonempty.mp hS)
+
+/-- On any nontrivial graph, `nonemptyMetricDim G` coincides with `G.metricDim`. -/
+theorem nonemptyMetricDim_eq_metricDim [Nontrivial V] (G : SimpleGraph V) :
+    nonemptyMetricDim G = G.metricDim := by
+  have hset :
+      {k : ℕ | ∃ S : Finset V, S.card = k ∧ IsNonemptyMetricGenerator G (S : Set V)} =
+        {k : ℕ | ∃ S : Finset V, S.card = k ∧ G.IsMetricGenerator (S : Set V)} := by
+    ext k
+    constructor
+    · rintro ⟨S, rfl, -, hS⟩
+      exact ⟨S, rfl, hS⟩
+    · rintro ⟨S, rfl, hS⟩
+      obtain ⟨x, y, hxy⟩ := exists_pair_ne V
+      obtain ⟨v, hv, -⟩ := hS hxy
+      exact ⟨S, rfl, ⟨v, hv⟩, hS⟩
+  simp only [nonemptyMetricDim, metricDim_def, hset]
+
+/-- On any `1`-vertex (`[Nonempty V] [Subsingleton V]`) graph, `nonemptyMetricDim G = 1`. -/
+theorem nonemptyMetricDim_eq_one_of_subsingleton [Finite V] [Nonempty V] [Subsingleton V]
+    (G : SimpleGraph V) : nonemptyMetricDim G = 1 := by
+  refine le_antisymm ?_ (one_le_nonemptyMetricDim G)
+  obtain ⟨v₀⟩ := ‹Nonempty V›
+  refine nonemptyMetricDim_le_of_isNonemptyMetricGenerator (S := {v₀}) ?_
+  exact ⟨by simp, fun x y hxy ↦ (hxy (Subsingleton.elim x y)).elim⟩
+
+/-- On any nonempty finite graph, `nonemptyMetricDim G = max 1 G.metricDim`. -/
+theorem nonemptyMetricDim_eq_max_one [Finite V] [Nonempty V] (G : SimpleGraph V) :
+    nonemptyMetricDim G = max 1 G.metricDim := by
+  by_cases hnt : Nontrivial V
+  · rw [nonemptyMetricDim_eq_metricDim G, max_eq_right (one_le_metricDim_of_nontrivial G)]
+  · rw [not_nontrivial_iff_subsingleton] at hnt
+    have hzero : G.metricDim = 0 := Nat.eq_zero_of_le_zero <|
+      metricDim_le_of_isMetricGenerator (S := ∅) fun x y hxy ↦ (hxy (Subsingleton.elim x y)).elim
+    rw [nonemptyMetricDim_eq_one_of_subsingleton G, hzero]
+    rfl
+
+/-- Graph isomorphisms preserve `nonemptyMetricDim`. -/
+theorem nonemptyMetricDim_eq_of_iso {G : SimpleGraph V} {H : SimpleGraph W} (e : G ≃g H) :
+    nonemptyMetricDim G = nonemptyMetricDim H := by
+  have hset :
+      {k : ℕ | ∃ S : Finset V, S.card = k ∧ IsNonemptyMetricGenerator G (S : Set V)} =
+        {k : ℕ | ∃ S : Finset W, S.card = k ∧ IsNonemptyMetricGenerator H (S : Set W)} := by
+    ext k
+    constructor
+    · rintro ⟨S, rfl, hS⟩
+      classical
+      refine ⟨S.image e, Finset.card_image_of_injective S e.injective, ?_⟩
+      simpa [Finset.coe_image] using (isNonemptyMetricGenerator_map_iso_iff e).mpr hS
+    · rintro ⟨S, rfl, hS⟩
+      classical
+      refine ⟨S.image e.symm, Finset.card_image_of_injective S e.symm.injective, ?_⟩
+      simpa [Finset.coe_image] using (isNonemptyMetricGenerator_map_iso_iff e.symm).mpr hS
+  simp only [nonemptyMetricDim, hset]
+
+/-- The **nonempty-resolving-set Sierpiński metric dimension** `nonemptySierpinskiMetricDim G H`
+(Slater 1975 convention), defined as the infimum of `nonemptyMetricDim (sierpinskiProd G H f)`
+over all `f : V → W`. -/
+@[nolint defsWithUnderscore]
+noncomputable def nonemptySierpinskiMetricDim (G : SimpleGraph V) (H : SimpleGraph W) : ℕ :=
+  sInf (Set.range fun f : V → W ↦ nonemptyMetricDim (sierpinskiProd G H f))
+
+/-- For every `f : V → W`, `nonemptySierpinskiMetricDim G H` is at most
+`nonemptyMetricDim (sierpinskiProd G H f)`. -/
+theorem nonemptySierpinskiMetricDim_le (G : SimpleGraph V) (H : SimpleGraph W) (f : V → W) :
+    nonemptySierpinskiMetricDim G H ≤ nonemptyMetricDim (sierpinskiProd G H f) :=
+  Nat.sInf_le ⟨f, rfl⟩
+
+/-- When `V → W` is nonempty, `k ≤ nonemptySierpinskiMetricDim G H` holds iff
+`k ≤ nonemptyMetricDim (sierpinskiProd G H f)` for all `f : V → W`. -/
+theorem le_nonemptySierpinskiMetricDim_iff [Nonempty (V → W)] {G : SimpleGraph V}
+    {H : SimpleGraph W} {k : ℕ} :
+    k ≤ nonemptySierpinskiMetricDim G H ↔
+      ∀ f : V → W, k ≤ nonemptyMetricDim (sierpinskiProd G H f) :=
+  ⟨fun hk f ↦ hk.trans (nonemptySierpinskiMetricDim_le G H f),
+    fun hk ↦ le_csInf (Set.range_nonempty _) (by rintro _ ⟨f, rfl⟩; exact hk f)⟩
+
+/-- On nontrivial product vertex types `V × W`, `nonemptySierpinskiMetricDim G H` coincides with
+`sierpinskiMetricDim G H`. -/
+theorem nonemptySierpinskiMetricDim_eq [Nontrivial (V × W)] (G : SimpleGraph V)
+    (H : SimpleGraph W) :
+    nonemptySierpinskiMetricDim G H = sierpinskiMetricDim G H := by
+  simp only [nonemptySierpinskiMetricDim, sierpinskiMetricDim_def, nonemptyMetricDim_eq_metricDim]
+
+/-- On `1`-vertex products (`[Finite V] [Finite W] [Nonempty V] [Nonempty W]` and
+`[Subsingleton (V × W)]`), `nonemptySierpinskiMetricDim G H = 1`. -/
+theorem nonemptySierpinskiMetricDim_eq_one_of_subsingleton [Finite V] [Finite W]
+    [Nonempty V] [Nonempty W] [Subsingleton (V × W)] (G : SimpleGraph V) (H : SimpleGraph W) :
+    nonemptySierpinskiMetricDim G H = 1 := by
+  refine le_antisymm ?_ ?_
+  · obtain ⟨w₀⟩ := ‹Nonempty W›
+    exact (nonemptySierpinskiMetricDim_le G H (fun _ ↦ w₀)).trans_eq
+      (nonemptyMetricDim_eq_one_of_subsingleton _)
+  · exact le_nonemptySierpinskiMetricDim_iff.mpr fun f ↦
+      one_le_nonemptyMetricDim (sierpinskiProd G H f)
+
+private lemma range_nonemptyMetricDim_sierpinskiProd_eq {G : SimpleGraph V} {G' : SimpleGraph V'}
+    {H : SimpleGraph W} {H' : SimpleGraph W'} (eG : G ≃g G') (eH : H ≃g H') :
+    (Set.range fun f : V → W ↦ nonemptyMetricDim (sierpinskiProd G H f)) =
+      (Set.range fun f' : V' → W' ↦ nonemptyMetricDim (sierpinskiProd G' H' f')) := by
+  ext k
+  constructor
+  · rintro ⟨f, rfl⟩
+    refine ⟨fun v' ↦ eH (f (eG.symm v')), ?_⟩
+    exact nonemptyMetricDim_eq_of_iso (sierpinskiProdCongr eG eH (fun v ↦ by simp)).symm
+  · rintro ⟨f', rfl⟩
+    refine ⟨fun v ↦ eH.symm (f' (eG v)), ?_⟩
+    exact nonemptyMetricDim_eq_of_iso (sierpinskiProdCongr eG eH (fun v ↦ by simp))
+
+/-- Graph isomorphisms preserve `nonemptySierpinskiMetricDim`. -/
+theorem nonemptySierpinskiMetricDim_eq_of_iso {G : SimpleGraph V} {G' : SimpleGraph V'}
+    {H : SimpleGraph W} {H' : SimpleGraph W'} (eG : G ≃g G') (eH : H ≃g H') :
+    nonemptySierpinskiMetricDim G H = nonemptySierpinskiMetricDim G' H' :=
+  congrArg sInf (range_nonemptyMetricDim_sierpinskiProd_eq eG eH)
+
 end SierpinskiMetricDimensions
 
 /-! ### 3. Concrete Non-Vacuity and Sharpness Witnesses -/
@@ -527,6 +700,14 @@ theorem not_sierpinskiProd_id_le_boxProd_fin_two :
   rcases boxProd_adj.mp (hle hadj) with ⟨_, h10⟩ | ⟨hbot, _⟩
   · exact (by decide : (1 : Fin 2) ≠ 0) h10
   · exact hbot
+
+/-- On `pathGraph 1`, the unrestricted metric dimension is `0` while the nonempty-resolving-set
+metric dimension is `1`, confirming non-collapse of `nonemptyMetricDim`. -/
+theorem nonemptyMetricDim_pathGraph_one_ne_metricDim :
+    nonemptyMetricDim (pathGraph 1) = 1 ∧ (pathGraph 1).metricDim = 0 :=
+  ⟨nonemptyMetricDim_eq_one_of_subsingleton (pathGraph 1),
+    Nat.eq_zero_of_le_zero <| metricDim_le_of_isMetricGenerator (S := ∅) fun x y hxy ↦
+      (hxy (Subsingleton.elim x y)).elim⟩
 
 end Witnesses
 

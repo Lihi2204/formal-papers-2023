@@ -44,8 +44,9 @@ and domain distributions are represented on `MeasureTheory.Measure` with `Measur
 * `stackInput`, `stackFeatureMap`, `normalizedStackFeature`, `marginalFeatureMeasure`:
   accumulated stack feature extractor `g^m`, normalized feature map `σ ∘ g^m`, and pushforward
   marginal feature measures `(σ ∘ g^m)_# ℙ^k_𝒳`.
-* `openUnitBox`, `openSignedBox`, `softmaxVec`, `softmaxNormalizer`, `tanhVec`, `tanhNormalizer`:
-  Euclidean `softmax` and `tanh` normalizing functions into `(0, 1)^γ` and `(-1, 1)^γ`.
+* `openUnitBox`, `openSignedBox`, `softmaxVec`, `softmaxVec_one_not_mem_openUnitBox`,
+  `softmaxNormalizer`, `tanhVec`, `tanhNormalizer`: Euclidean `softmax` and `tanh` normalizing
+  functions into `(0, 1)^γ` and `(-1, 1)^γ`.
 * `reluVec`, `fcLayer`, `annChainReluEval`, `basisLinearOp`, `parameterizedNbeatsForecast`,
   `parameterizedStackFeatureMap`, `parameterizedNormalizedStackFeature`,
   `trendBasisMatrix`, `seasonalityBasisMatrix`: fully connected ReLU networks on
@@ -54,20 +55,18 @@ and domain distributions are represented on `MeasureTheory.Measure` with `Measur
 ## Source correspondence
 
 From `iclr2024_final.tex` (`arXiv:2305.15196v1`):
-* `\label{sec:background}`, `\label{eq:NBEATS}` (lines 118–125): `forecastingRisk`,
-  `optimalForecastingRisk`.
-* `\label{eq:branch0}`, `\label{eq:operators}` (lines 127–146):
+* Section 2, Eq. (2.1) (lines 118–125): `forecastingRisk`, `optimalForecastingRisk`.
+* Eq. (2.2)–(2.4) (lines 127–146):
   `residualOp`, `blockInput`, `stackForecast`, `blockRecurrenceInput`, `nbeatsForecast`.
-* `\label{dfn:pushforward}`, `\label{eq:induce_ft}` (lines 175–188):
+* Definition 3.1, Eq. (3.1)–(3.2) (lines 175–188):
   `residualOp`, `stackInput`, `stackFeatureMap`, `normalizedStackFeature`,
   `marginalFeatureMeasure`.
-* `\label{rem:scale}` (lines 190–196): `openUnitBox`, `openSignedBox`, `softmaxVec`,
-  `softmaxNormalizer`, `tanhVec`, `tanhNormalizer`.
-* `\label{sec:training}` (lines 266–271): `parameterizedNbeatsForecast`,
+* Remark 3.2 (lines 190–196): `openUnitBox`, `openSignedBox`, `softmaxVec`,
+  `softmaxVec_one_not_mem_openUnitBox`, `softmaxNormalizer`, `tanhVec`, `tanhNormalizer`.
+* Section 3.3 (lines 266–271): `parameterizedNbeatsForecast`,
   `parameterizedStackFeatureMap`, `parameterizedNormalizedStackFeature`.
-* `\label{apen:margin_measure}`, `\label{eq:basis}`
-  (lines 469–501): `reluVec`, `fcLayer`, `annChainReluEval`, `basisLinearOp`, `trendBasisMatrix`,
-  `seasonalityBasisMatrix`.
+* Appendix A, Eq. (A.1)–(A.4) (lines 469–501): `reluVec`, `fcLayer`, `annChainReluEval`,
+  `basisLinearOp`, `trendBasisMatrix`, `seasonalityBasisMatrix`.
 
 ## Formalization notes
 
@@ -80,9 +79,13 @@ From `iclr2024_final.tex` (`arXiv:2305.15196v1`):
   `blockRecurrenceInput`), whereas Figures 1 & 3 depict a final backcast subtraction `⊖` at
   block `L` and Eq. (3.2) / Lemma 3.4 propagate `(r^n)^{(L)}` (`stackInput L`, used in
   `nbeatsForecast` and bridged via `blockRecurrenceInput_succ_eq_stackInput`).
-* **Appendix A Eq. (A.2) basis dimensions:** `trendBasisMatrix` and `seasonalityBasisMatrix` omit
-  the paper's stray transpose on `t` inside coordinate entries and index polynomial degrees and
-  harmonics directly over `Fin deg` and `Fin (1 + 2 * harmonics)`.
+* **Remark 3.2 (`softmaxNormalizer`, `2 ≤ γ`):** At `γ = 1`, `softmax(z)_0 = 1 ∉ (0, 1)`
+  (`softmaxVec_one_not_mem_openUnitBox`). Thus `softmaxNormalizer : ℝ^γ → (0, 1)^γ` explicitly
+  requires `2 ≤ γ`, while `softmaxVec` is defined for all `γ : ℕ`.
+* **Appendix A Eq. (A.4) basis dimensions (`iclr2024_final.tex:483–496`):** `trendBasisMatrix`
+  and `seasonalityBasisMatrix` omit the stray transpose on `t` inside coordinate entries, resolve
+  the `(1, t, ..., t^{γ_↓})` vs. `ℝ^{β × γ_↓}` column-count ambiguity by indexing powers
+  `0, ..., deg - 1` over `Fin deg`, and index harmonics over `Fin (1 + 2 * harmonics)`.
 -/
 
 public section
@@ -96,6 +99,7 @@ open scoped ENNReal
 
 /-- Multi-source expected forecasting risk `(1 / K) ∑_{k=1}^K 𝔼_{(x,y) ∼ ℙ^k}[l(𝔉(x), y)]` across
 `K` source domain joint distributions on `ℝ^α × ℝ^β`. -/
+@[nolint defsWithUnderscore]
 noncomputable def forecastingRisk {α β K : ℕ}
     (P : Fin K → Measure (EuclideanSpace ℝ (Fin α) × EuclideanSpace ℝ (Fin β)))
     (l : EuclideanSpace ℝ (Fin β) → EuclideanSpace ℝ (Fin β) → ℝ)
@@ -123,6 +127,7 @@ theorem forecastingRisk_nonneg {α β K : ℕ}
 `ℝ≥0∞` across Borel-measurable predictors `𝔉 : ℝ^α → ℝ^β`. Formulating the nonnegative risk
 infimum via Lebesgue integration `∫⁻` on `ℝ≥0∞` prevents Bochner-integral totalization collapse
 on non-integrable predictors or heavy-tailed distributions. -/
+@[nolint defsWithUnderscore]
 noncomputable def optimalForecastingRisk {α β K : ℕ}
     (P : Fin K → Measure (EuclideanSpace ℝ (Fin α) × EuclideanSpace ℝ (Fin β)))
     (l : EuclideanSpace ℝ (Fin β) → EuclideanSpace ℝ (Fin β) → ℝ) : ℝ≥0∞ :=
@@ -285,6 +290,7 @@ theorem exists_pos_optimalForecastingRisk_witness :
 /-! ### Doubly residual stacking architecture -/
 
 /-- Single-block backcast residual operator `r^m(x) := x - (ξ^m_↑ ∘ ψ^m)(x)` on `ℝ^α`. -/
+@[nolint defsWithUnderscore]
 def residualOp {α γ : ℕ} (ψm : EuclideanSpace ℝ (Fin α) → EuclideanSpace ℝ (Fin γ))
     (ξmUp : EuclideanSpace ℝ (Fin γ) → EuclideanSpace ℝ (Fin α))
     (x : EuclideanSpace ℝ (Fin α)) : EuclideanSpace ℝ (Fin α) :=
@@ -301,6 +307,7 @@ theorem residualOp_def {α γ : ℕ} (ψm : EuclideanSpace ℝ (Fin α) → Eucl
 
 /-- Input `x_{m,l} := (r^m)^{[l]}(x₁)` entering block `l : Fin L` (0-indexed) of stack `m`
 from stack input `x₁`. -/
+@[nolint defsWithUnderscore]
 def blockInput {α γ L : ℕ} (ψm : EuclideanSpace ℝ (Fin α) → EuclideanSpace ℝ (Fin γ))
     (ξmUp : EuclideanSpace ℝ (Fin γ) → EuclideanSpace ℝ (Fin α))
     (l : Fin L) (x₁ : EuclideanSpace ℝ (Fin α)) : EuclideanSpace ℝ (Fin α) :=
@@ -326,6 +333,7 @@ theorem blockInput_def {α γ L : ℕ} (ψm : EuclideanSpace ℝ (Fin α) → Eu
 
 /-- Intra-stack forecast `ŷ_m := ∑_{l=1}^L (ξ^m_↓ ∘ ψ^m)(x_{m,l})` generated by `L` blocks sharing
 extractor `ψm`, forecast branch `ξmDown`, and backcast branch `ξmUp` from stack input `x₁`. -/
+@[nolint defsWithUnderscore]
 def stackForecast {α β γ : ℕ} (L : ℕ)
     (ψm : EuclideanSpace ℝ (Fin α) → EuclideanSpace ℝ (Fin γ))
     (ξmDown : EuclideanSpace ℝ (Fin γ) → EuclideanSpace ℝ (Fin β))
@@ -380,6 +388,7 @@ private def stackPrefixAux {α γ M : ℕ} (steps : ℕ)
 
 /-- Inter-stack input `((r^{m-1})^{(L)} ∘ ⋯ ∘ (r^1)^{(L)})(x)` entering stack `m` after `L`
 residual steps in each preceding stack. -/
+@[nolint defsWithUnderscore]
 def stackInput {α γ M : ℕ} (L : ℕ)
     (ψ : Fin M → EuclideanSpace ℝ (Fin α) → EuclideanSpace ℝ (Fin γ))
     (ξUp : Fin M → EuclideanSpace ℝ (Fin γ) → EuclideanSpace ℝ (Fin α))
@@ -401,6 +410,7 @@ def stackInput {α γ M : ℕ} (L : ℕ)
 
 /-- Inter-stack recurrence `x_{m,1} = x_{m-1,L}` from the literal display `x_{m,1} := x_{m-1,L}`
 with `L - 1` intra-stack transitions per preceding stack. -/
+@[nolint defsWithUnderscore]
 def blockRecurrenceInput {α γ M : ℕ} (L : ℕ)
     (ψ : Fin M → EuclideanSpace ℝ (Fin α) → EuclideanSpace ℝ (Fin γ))
     (ξUp : Fin M → EuclideanSpace ℝ (Fin γ) → EuclideanSpace ℝ (Fin α))
@@ -435,6 +445,7 @@ theorem blockRecurrenceInput_succ_eq_blockInput_last {α γ M L : ℕ} (hL : 0 <
 
 /-- Full doubly residual N-BEATS predictor `𝔉(x; Ψ, Ξ_↓, Ξ_↑) = ∑_{m=1}^M ŷ_m`, aggregating the
 forecasts across all `M` stacks with `L` blocks per stack. -/
+@[nolint defsWithUnderscore]
 def nbeatsForecast {α β γ M : ℕ} (L : ℕ)
     (ψ : Fin M → EuclideanSpace ℝ (Fin α) → EuclideanSpace ℝ (Fin γ))
     (ξDown : Fin M → EuclideanSpace ℝ (Fin γ) → EuclideanSpace ℝ (Fin β))
@@ -463,6 +474,7 @@ theorem nbeatsForecast_eq_sum_blockRecurrenceInput {α β γ M : ℕ} (L : ℕ)
 
 /-- Induced stack feature extractor
 `g^m(x) := (ψ^m ∘ (r^m)^{(L-1)} ∘ (r^{m-1})^{(L)} ∘ ⋯ ∘ (r^1)^{(L)})(x)` at the `m`-th stack. -/
+@[nolint defsWithUnderscore]
 def stackFeatureMap {α γ M : ℕ} (L : ℕ)
     (ψ : Fin M → EuclideanSpace ℝ (Fin α) → EuclideanSpace ℝ (Fin γ))
     (ξUp : Fin M → EuclideanSpace ℝ (Fin γ) → EuclideanSpace ℝ (Fin α))
@@ -510,6 +522,7 @@ theorem nbeatsForecast_one_eq_sum_stackFeatureMap {α β γ M : ℕ}
   simp [nbeatsForecast]
 
 /-- Normalized stack feature map `σ ∘ g^m : ℝ^α → Z̃` into a feature subset `Z̃ ⊆ ℝ^γ`. -/
+@[nolint defsWithUnderscore]
 def normalizedStackFeature {α γ M : ℕ} {Ztilde : Set (EuclideanSpace ℝ (Fin γ))} (L : ℕ)
     (σ : EuclideanSpace ℝ (Fin γ) → Ztilde)
     (ψ : Fin M → EuclideanSpace ℝ (Fin α) → EuclideanSpace ℝ (Fin γ))
@@ -532,6 +545,7 @@ theorem normalizedStackFeature_def {α γ M : ℕ} {Ztilde : Set (EuclideanSpace
 
 /-- Marginal feature measure `(σ ∘ g^m)_# ℙ^k_𝒳` on `Z̃` induced in stack `m` by source
 domain `k`. -/
+@[nolint defsWithUnderscore]
 noncomputable def marginalFeatureMeasure {α β γ M K : ℕ}
     {Ztilde : Set (EuclideanSpace ℝ (Fin γ))} (L : ℕ) (σ : EuclideanSpace ℝ (Fin γ) → Ztilde)
     (ψ : Fin M → EuclideanSpace ℝ (Fin α) → EuclideanSpace ℝ (Fin γ))
@@ -564,6 +578,7 @@ theorem isProbabilityMeasure_marginalFeatureMeasure {α β γ M K : ℕ}
 /-! ### Normalizing functions (`softmax` and `tanh`) -/
 
 /-- Open unit hypercube `(0, 1)^γ ⊆ ℝ^γ` equipped with the induced Euclidean metric. -/
+@[nolint defsWithUnderscore]
 def openUnitBox (γ : ℕ) : Set (EuclideanSpace ℝ (Fin γ)) :=
   {z | ∀ j : Fin γ, z j ∈ Set.Ioo (0 : ℝ) 1}
 
@@ -571,6 +586,7 @@ def openUnitBox (γ : ℕ) : Set (EuclideanSpace ℝ (Fin γ)) :=
     z ∈ openUnitBox γ ↔ ∀ j : Fin γ, 0 < z j ∧ z j < 1 := by rfl
 
 /-- Open signed hypercube `(-1, 1)^γ ⊆ ℝ^γ` equipped with the induced Euclidean metric. -/
+@[nolint defsWithUnderscore]
 def openSignedBox (γ : ℕ) : Set (EuclideanSpace ℝ (Fin γ)) :=
   {z | ∀ j : Fin γ, z j ∈ Set.Ioo (-1 : ℝ) 1}
 
@@ -578,6 +594,7 @@ def openSignedBox (γ : ℕ) : Set (EuclideanSpace ℝ (Fin γ)) :=
     z ∈ openSignedBox γ ↔ ∀ j : Fin γ, -1 < z j ∧ z j < 1 := by rfl
 
 /-- Coordinatewise `softmax` map on `ℝ^γ`, with `j`-th entry `exp (z j) / ∑ i, exp (z i)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def softmaxVec {γ : ℕ} (z : EuclideanSpace ℝ (Fin γ)) : EuclideanSpace ℝ (Fin γ) :=
   WithLp.toLp 2 (Finset.univ.softmax fun i : Fin γ ↦ z i)
 
@@ -613,7 +630,20 @@ theorem softmaxVec_mem_openUnitBox {γ : ℕ} (hγ : 2 ≤ γ) (z : EuclideanSpa
         Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _) fun i _ _ ↦ (hexp_pos i).le
   exact ⟨hpos, hlt⟩
 
+/-- For `γ = 1`, `softmaxVec z` has unique entry `1` and therefore does not lie in `(0, 1)^1`,
+certifying the necessity of `2 ≤ γ` in `softmaxNormalizer`. -/
+theorem softmaxVec_one_not_mem_openUnitBox (z : EuclideanSpace ℝ (Fin 1)) :
+    softmaxVec z ∉ openUnitBox 1 := by
+  rw [mem_openUnitBox_iff]
+  intro h
+  have h1 : softmaxVec z 0 < 1 := (h 0).2
+  have heq : softmaxVec z 0 = 1 := by
+    rw [softmaxVec_apply, Fin.sum_univ_one]
+    exact div_self (Real.exp_pos (z 0)).ne'
+  linarith
+
 /-- Subspace-valued `softmax` normalizer `ℝ^γ → (0, 1)^γ` for `γ ≥ 2`. -/
+@[nolint defsWithUnderscore]
 noncomputable def softmaxNormalizer {γ : ℕ} (hγ : 2 ≤ γ)
     (z : EuclideanSpace ℝ (Fin γ)) : openUnitBox γ :=
   ⟨softmaxVec z, softmaxVec_mem_openUnitBox hγ z⟩
@@ -623,6 +653,7 @@ theorem coe_softmaxNormalizer {γ : ℕ} (hγ : 2 ≤ γ) (z : EuclideanSpace �
     (softmaxNormalizer hγ z : EuclideanSpace ℝ (Fin γ)) = softmaxVec z := by rfl
 
 /-- Coordinatewise hyperbolic tangent map `tanh : ℝ^γ → ℝ^γ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def tanhVec {γ : ℕ} (z : EuclideanSpace ℝ (Fin γ)) : EuclideanSpace ℝ (Fin γ) :=
   WithLp.toLp 2 (fun j : Fin γ ↦ Real.tanh (z j))
 
@@ -653,6 +684,7 @@ theorem tanhVec_mem_openSignedBox {γ : ℕ} (z : EuclideanSpace ℝ (Fin γ)) :
   exact ⟨(lt_div_iff₀ hden).2 (by linarith), (div_lt_iff₀ hden).2 (by linarith)⟩
 
 /-- Subspace-valued `tanh` normalizer `ℝ^γ → (-1, 1)^γ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def tanhNormalizer {γ : ℕ} (z : EuclideanSpace ℝ (Fin γ)) : openSignedBox γ :=
   ⟨tanhVec z, tanhVec_mem_openSignedBox z⟩
 
@@ -663,6 +695,7 @@ theorem coe_tanhNormalizer {γ : ℕ} (z : EuclideanSpace ℝ (Fin γ)) :
 /-! ### Fully connected ReLU networks and basis-expansion operators -/
 
 /-- Coordinatewise rectified linear unit `ReLU(x)_i := max (x_i, 0)` on `ℝ^d`. -/
+@[nolint defsWithUnderscore]
 def reluVec {d : ℕ} (x : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
   WithLp.toLp 2 (NeuralNetwork.multidimAct NeuralNetwork.relu x.ofLp)
 
@@ -677,6 +710,7 @@ theorem reluVec_apply_eq_max {d : ℕ} (x : EuclideanSpace ℝ (Fin d)) (i : Fin
     reluVec x i = max (x i) 0 := by rfl
 
 /-- Single fully connected ReLU layer `FC(W, b)(x) := ReLU(W x + b)` on `EuclideanSpace`. -/
+@[nolint defsWithUnderscore]
 def fcLayer {dIn dOut : ℕ} (L : NeuralNetwork.AffineLayer dIn dOut)
     (x : EuclideanSpace ℝ (Fin dIn)) : EuclideanSpace ℝ (Fin dOut) :=
   WithLp.toLp 2 (NeuralNetwork.multidimAct NeuralNetwork.relu (L.eval x.ofLp))
@@ -699,6 +733,7 @@ theorem fcLayer_eq_reluVec_toEuclideanLin {dIn dOut : ℕ}
 
 /-- Forward evaluation of a multilayer fully connected ReLU network `NeuralNetwork.ANNChain` on
 Euclidean space, applying `relu` after every layer including the final output layer. -/
+@[nolint defsWithUnderscore]
 def annChainReluEval {dIn dOut : ℕ} (net : NeuralNetwork.ANNChain dIn dOut)
     (x : EuclideanSpace ℝ (Fin dIn)) : EuclideanSpace ℝ (Fin dOut) :=
   WithLp.toLp 2
@@ -723,6 +758,7 @@ theorem annChainReluEval_cons {dIn dMid dOut : ℕ}
 
 /-- Linear basis-expansion operator `z ↦ V W z` used for forecast (`ξ^m_↓`) and backcast (`ξ^m_↑`)
 branches in N-BEATS. -/
+@[nolint defsWithUnderscore]
 noncomputable def basisLinearOp {dOut dBasis γ : ℕ}
     (V : Matrix (Fin dOut) (Fin dBasis) ℝ) (W : Matrix (Fin dBasis) (Fin γ) ℝ)
     (z : EuclideanSpace ℝ (Fin γ)) : EuclideanSpace ℝ (Fin dOut) :=
@@ -747,6 +783,7 @@ theorem basisLinearOp_one {dOut γ : ℕ} (W : Matrix (Fin dOut) (Fin γ) ℝ)
 /-- Parameterized N-BEATS predictor `𝔉(x; Φ, Θ_↓, Θ_↑)` instantiating `nbeatsForecast` with
 multilayer ReLU extractors `annChainReluEval (net m)` and linear basis-expansion branches
 `basisLinearOp`, allowing stack-dependent basis dimensions `γDown m` and `γUp m`. -/
+@[nolint defsWithUnderscore]
 noncomputable def parameterizedNbeatsForecast {α β γ M : ℕ} {γDown γUp : Fin M → ℕ} (L : ℕ)
     (net : Fin M → NeuralNetwork.ANNChain α γ)
     (VDown : ∀ m : Fin M, Matrix (Fin β) (Fin (γDown m)) ℝ)
@@ -772,6 +809,7 @@ theorem parameterizedNbeatsForecast_def {α β γ M : ℕ} {γDown γUp : Fin M 
 /-- Parameterized stack feature extractor `g^m_{Φ, Θ_↑}` instantiating `stackFeatureMap` with
 multilayer ReLU extractors `annChainReluEval (net n)` and backcast branches
 `basisLinearOp (VUp n) (WUp n)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def parameterizedStackFeatureMap {α γ M : ℕ} {γUp : Fin M → ℕ} (L : ℕ)
     (net : Fin M → NeuralNetwork.ANNChain α γ)
     (VUp : ∀ m : Fin M, Matrix (Fin α) (Fin (γUp m)) ℝ)
@@ -799,6 +837,7 @@ theorem parameterizedStackFeatureMap_apply {α γ M : ℕ} {γUp : Fin M → ℕ
         (fun n ↦ basisLinearOp (VUp n) (WUp n)) m x := by rfl
 
 /-- Parameterized normalized stack feature map `σ ∘ g^m_{Φ, Θ_↑} : ℝ^α → Z̃`. -/
+@[nolint defsWithUnderscore]
 noncomputable def parameterizedNormalizedStackFeature {α γ M : ℕ} {γUp : Fin M → ℕ}
     {Ztilde : Set (EuclideanSpace ℝ (Fin γ))} (L : ℕ)
     (σ : EuclideanSpace ℝ (Fin γ) → Ztilde)
@@ -832,6 +871,7 @@ theorem parameterizedNormalizedStackFeature_apply {α γ M : ℕ} {γUp : Fin M 
 
 /-- Polynomial trend basis matrix `V_{t,p} = (t / horizon)^p` of interpretable N-BEATS
 (`N-BEATS-I`). -/
+@[nolint defsWithUnderscore]
 noncomputable def trendBasisMatrix (horizon deg : ℕ) : Matrix (Fin horizon) (Fin deg) ℝ :=
   Matrix.of fun t p ↦ ((t.val : ℝ) / (horizon : ℝ)) ^ p.val
 
@@ -842,6 +882,7 @@ theorem trendBasisMatrix_apply (horizon deg : ℕ) (t : Fin horizon) (p : Fin de
 /-- Fourier harmonic seasonality basis matrix of interpretable N-BEATS (`N-BEATS-I`) with constant
 intercept column `1` followed by `harmonics` cosine columns `cos(2π (k + 1) t / horizon)` and
 `harmonics` sine columns `sin(2π (k + 1) t / horizon)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def seasonalityBasisMatrix (horizon harmonics : ℕ) :
     Matrix (Fin horizon) (Fin (1 + 2 * harmonics)) ℝ :=
   Matrix.of fun t j ↦

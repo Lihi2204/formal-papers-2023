@@ -6,23 +6,24 @@ Lean 4 formalization of the problem formulation, information-theoretic lower bou
 
 The following notes record parameter-regime and constant-factor discrepancies between the literal statements in `arXiv:2304.01365v1` (the source archive) and the hypotheses required for them to hold in general, together with compiling Lean counterexamples in [`ErrataExamples.lean`](Papers/arxiv_2304_01365/ErrataExamples.lean) and the amended theorems.
 
-### 1. Theorem 1 (`sec_limits.tex`, lines 3–10, `\label{LB_fix}` and `\label{LB_variable}`)
+### 1. Theorem 1 (`sec_limits.tex`, lines 3–10)
 
 - **Source statement (`arXiv:2304.01365v1`, `sec_limits.tex`, lines 3–10)**: Theorem 1 states without explicit parameter bounds that
   $$m^*_{B(n, \ell, \underline{\eta})} \ge \max\left(\log_{s+1}(n - \ell + 1), \left\lceil \frac{\ell}{2\eta_s} \right\rceil\right), \qquad m^*_{B(n, \le \ell, \underline{\eta})} \ge \max\left(\log_2(n), \left\lceil \frac{\ell}{\eta_s} \right\rceil\right).$$
 - **Note**:
   1. The proof of the $\lceil \frac{\ell}{2\eta_s} \rceil$ term (`sec_limits.tex`, line 16) considers bursts $\mathbf{b}^i$ for $0 \le i \le \ell$ and restricts the matrix to its first $2\ell$ columns, which requires $2\ell \le n$. When $2\ell > n$, the bound can fail: for $n = 7, \ell = 5, s = 2, \underline{\eta} = (1, 2)$, the $1 \times 7$ matrix $[1, 1, 0, 0, 0, 0, 0]$ distinguishes all three valid bursts $\mathbf{b}^0, \mathbf{b}^1, \mathbf{b}^2$ (producing outcomes $2, 1, 0$), so $m^*_{B(7, 5, (1, 2))} \le 1 < 2 = \max(\lceil \log_3 3 \rceil, \lceil 5 / 4 \rceil)$.
-  2. For the bounded-length bound, when $n = 1, \ell = 1, s = 1, \underline{\eta} = (1)$, there is only a single valid burst $\mathbf{b} = [1]$, so $0$ measurements suffice ($m^*_{B(1, \le 1, (1))} = 0 < 1 = \max(\lceil \log_2 1 \rceil, \lceil 1 / 1 \rceil)$). Thus $2 \le n$ is needed for the $\lceil \ell / \eta_s \rceil$ term.
+  2. For the bounded-length bound, when $n = 1, \ell = 1, s = 1, \underline{\eta} = (1)$, there is only a single valid burst $\mathbf{b} = [1]$, so $0$ measurements suffice ($m^*_{B(1, \le 1, (1))} = 0 < 1 = \max(\lceil \log_2 1 \rceil, \lceil 1 / 1 \rceil)$). Thus $2 \le n$ is needed for the $\lceil \ell / \eta_s \rceil$ term (and $0 < \ell \le n$ reflects that bursts in $n$ elements have length $1 \le \ell_{\mathbf{b}} \le n$; for $\ell > n$ the ceiling term $\lceil \ell / \eta_s \rceil$ could exceed $n$).
+  3. Because `minMeasFixed` and `minMeasBounded` are formalized via `Nat.sInf` (`sInf ∅ = 0`), lower bounds on $m^*$ require problem feasibility: $\eta_1 \le \ell$ for $B(n, \ell, \underline{\eta})$ and $\eta_1 = 1$ for $B(n, \le \ell, \underline{\eta})$.
 - **Lean counterexamples & amended statements**:
   - Counterexamples: `errata_LB_fix_counterexample` and `errata_LB_variable_counterexample` in [`ErrataExamples.lean`](Papers/arxiv_2304_01365/ErrataExamples.lean).
-  - Amended theorems: `theorem_LB_fix` and `minMeasFixed_ge_max` in [`LowerBounds.lean`](Papers/arxiv_2304_01365/LowerBounds.lean) (assuming $2\ell \le n$, together with problem feasibility $\eta_1 \le \ell$), and `theorem_LB_variable` and `minMeasBounded_ge_max` in [`LowerBounds.lean`](Papers/arxiv_2304_01365/LowerBounds.lean) (assuming $2 \le n$, together with $\eta_1 = 1$ and $0 < \ell \le n$).
+  - Amended theorems: `theorem_LB_fix` and `minMeasFixed_ge_max` in [`LowerBounds.lean`](Papers/arxiv_2304_01365/LowerBounds.lean) (and `theorem_LB_fix_real` in [`OptimalScheme.lean`](Papers/arxiv_2304_01365/OptimalScheme.lean), assuming $2\ell \le n$, together with $\eta_1 \le \ell$ for `minMeasFixed`), and `theorem_LB_variable` and `minMeasBounded_ge_max` in [`LowerBounds.lean`](Papers/arxiv_2304_01365/LowerBounds.lean) (and `theorem_LB_variable_real` in [`OptimalScheme.lean`](Papers/arxiv_2304_01365/OptimalScheme.lean), assuming $2 \le n$ and $0 < \ell \le n$, together with $\eta_1 = 1$ for `minMeasBounded`).
 
 ### 2. Lemma 1, Lemma 2, and Theorem 2 (`sec_results.tex`, lines 11–13, 37–47, 72–74)
 
-- **Source statement (`arXiv:2304.01365v1`, `sec_results.tex`, lines 11–13, 37–47, 72–74)**: Lemma 1, Lemma 2 (`\label{rec_lemma}`, for $s = \ell$), and Theorem 2 state that $\mathbf{m}(c)$, $\mathbf{M}[h]^\infty$, and $\mathbf{K}$ produce $s$-ary (or $(\ell + 1)$-ary) paired Gray code outcomes and distinguish all bursts at distance $> \ell + 1$ using $\lceil \log_{s+1}(\frac{n - \ell + 1}{\ell}) \rceil$ measurements, without explicitly restricting $\eta_s \le \ell$.
+- **Source statement (`arXiv:2304.01365v1`, `sec_results.tex`, lines 11–13, 37–47, 72–74)**: Lemma 1, Lemma 2 (Section IV-A1, for $s = \ell$), and Theorem 2 state that $\mathbf{m}(c)$, $\mathbf{M}[h]^\infty$, and $\mathbf{K}$ produce $s$-ary (or $(\ell + 1)$-ary) paired Gray code outcomes and distinguish all bursts at distance $> \ell + 1$ using $\lceil \log_{s+1}(\frac{n - \ell + 1}{\ell}) \rceil$ measurements, without explicitly restricting $\eta_s \le \ell$.
 - **Note**: Every length-$\ell$ burst contains $\ell$ ones, so the dot product $\mathbf{m}\mathbf{b}^i$ with any binary row is at most $\ell$. When $\eta_s > \ell$, the top quantization level $s$ is never attained and the building blocks $\vec{B}_\ell(\eta_i) = \mathbf{0}^{\ell - \eta_i}\mathbf{1}^{\eta_i}$ (`sec_results.tex`, lines 31, 40) require $\eta_i \le \ell$:
   1. For Lemma 1, taking $n = 25, \ell = 3, s = 2, \underline{\eta} = (1, 4), c = 1$, and $i = 8$ yields quantized outcome $1$, whereas $\mathrm{pairedGrayDigit}(3, \lfloor 8 / 4 \rfloor) = 2$.
-  2. For Lemma 2 (`\label{rec_lemma}`, $s = \ell$), taking $n = 20, s = \ell = 3, \underline{\eta} = (1, 2, 4), h = 1$, and $i = 12$ yields outcome $2$ in row $0$, whereas $(\mathbf{P}_{4, 1} \otimes \mathbf{1}^4)^\infty$ has entry $3$.
+  2. For Lemma 2 (Section IV-A1, $s = \ell$), taking $n = 20, s = \ell = 3, \underline{\eta} = (1, 2, 4), h = 1$, and $i = 12$ yields outcome $2$ in row $0$, whereas $(\mathbf{P}_{4, 1} \otimes \mathbf{1}^4)^\infty$ has entry $3$.
   3. For Theorem 2, taking $n = 25, \ell = 3, s = 2, \underline{\eta} = (1, 4)$ gives height $h_{\mathbf{K}} = \lceil \log_3 \lceil 23 / 3 \rceil \rceil = 2$. Since every outcome vector lies in $\{0, 1\}^2$ ($4$ distinct values), no $2 \times 25$ binary matrix can distinguish the $5$ length-$3$ bursts at heads $0, 5, 10, 15, 20$ (pairwise head distance $\ge 5 > \ell + 1$).
 - **Lean counterexamples & amended statements**:
   - Counterexamples: `errata_repeat_lemma_counterexample`, `errata_rec_lemma_counterexample`, and `errata_General_Sketch_counterexample` in [`ErrataExamples.lean`](Papers/arxiv_2304_01365/ErrataExamples.lean).
@@ -44,7 +45,7 @@ The following notes record parameter-regime and constant-factor discrepancies be
 - **Source**: https://arxiv.org/abs/2304.01365 (`arXiv:2304.01365v1`); arXiv cs.IT (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
@@ -70,6 +71,6 @@ Standard problem-feasibility conditions left tacit in the prose (such as $0 < s$
 
 ```bash
 lake build
-lake exe runLinter --no-build
-lake exe axioms --module 'Papers.arxiv_2304_01365'
+lake exe axioms --root Papers
+lake exe module-system Papers.arxiv_2304_01365.OptimalScheme Papers.arxiv_2304_01365.ErrataExamples
 ```

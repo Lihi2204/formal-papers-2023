@@ -42,14 +42,14 @@ strong parameter continuity and uniform-in-$\mathbf{q}$ operator-norm bounds.
   `Papers.arxiv_2304_12327.ParabolicFormFamily.discreteC`,
   `Papers.arxiv_2304_12327.ParabolicFormFamily.discreteState`,
   `Papers.arxiv_2304_12327.ParabolicFormFamily.discreteOutput`: sampled-time operators and
-  discrete state/output trajectories (`\ref{eq.x_k}`–`\ref{eq.y_k}`) with strong parameter
+  discrete state/output trajectories (Eqs. (19)–(20)) with strong parameter
   continuity.
 
 ## Source correspondence
 
-* Asserian, Luczak, and Rosen (2023), Section 6 (`\label{sec:6}`, lines 491–496): sampled-time
+* Asserian, Luczak, and Rosen (2023), Section 6 (lines 491–496): sampled-time
   operators $\hat{\mathbf{A}}(\mathbf{q})$, $\hat{\mathbf{B}}(\mathbf{q})$,
-  $\hat{\mathbf{C}}(\mathbf{q})$ and discrete-time model (`\ref{eq.x_k}`–`\ref{eq.y_k}`).
+  $\hat{\mathbf{C}}(\mathbf{q})$ and discrete-time model (Eqs. (19)–(20)).
 
 ## Formalization Notes
 
@@ -155,6 +155,20 @@ def hankelContour {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     (g : ℂ → E) (γ ρ : ℝ) : E :=
   (2 * Real.pi * Complex.I : ℂ)⁻¹ •
     ((∫ r in Set.Ioi ρ, hankelRay g γ r) + ∫ φ in γ..(2 * Real.pi - γ), hankelArc g ρ φ)
+
+/-- Explicit formula for `hankelContour` exposing the ray and arc integrands. -/
+theorem hankelContour_eq {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+    (g : ℂ → E) (γ ρ : ℝ) :
+    hankelContour g γ ρ =
+      (2 * Real.pi * Complex.I : ℂ)⁻¹ •
+        ((∫ r in Set.Ioi ρ,
+            Complex.exp (-(γ : ℂ) * Complex.I) • g (Complex.sectorRay (-γ) r) -
+              Complex.exp ((γ : ℂ) * Complex.I) • g (Complex.sectorRay γ r)) +
+          ∫ φ in γ..(2 * Real.pi - γ),
+            (Complex.I * ((ρ : ℂ) * Complex.exp ((φ : ℂ) * Complex.I))) •
+              g ((ρ : ℂ) * Complex.exp ((φ : ℂ) * Complex.I))) := by
+  unfold hankelContour
+  rfl
 
 private lemma hankelContour_add {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     {g₁ g₂ : ℂ → E} {γ ρ : ℝ}
@@ -355,7 +369,11 @@ equal to `laxMilgramResolvent` outside the closed sector and `0` inside it. -/
 theorem laxMilgramResTot_of_notMem (P : ParabolicFormFamily Q V H G ν) (q : Q) {w : ℂ}
     (hw : w ∉ Complex.closedSector P.sectorAngle) :
     P.laxMilgramResTot q w = P.laxMilgramResolvent q hw := by
-  classical dsimp only [laxMilgramResTot]; exact dite_eq_left hw
+  classical
+  have h : P.laxMilgramResTot q w = P.laxMilgramResolvent q hw := by
+    dsimp only [laxMilgramResTot]
+    exact dite_eq_left hw
+  exact h
 
 private lemma cos_rayAngle_pos (P : ParabolicFormFamily Q V H G ν) :
     0 < Real.cos P.rayAngle :=
@@ -722,7 +740,14 @@ theorem dunfordSemigroupV_apply_of_pos (P : ParabolicFormFamily Q V H G ν) (q :
     P.dunfordSemigroupV q t f =
       hankelContour (fun w ↦ Complex.exp (-((t : ℂ) * w)) •
         P.laxMilgramResTot q w f) P.rayAngle 1 := by
-  classical dsimp only [dunfordSemigroupV]; rw [dite_eq_left ht]; rfl
+  classical
+  have h : P.dunfordSemigroupV q t f =
+      hankelContour (fun w ↦ Complex.exp (-((t : ℂ) * w)) •
+        P.laxMilgramResTot q w f) P.rayAngle 1 := by
+    dsimp only [dunfordSemigroupV]
+    rw [dite_eq_left ht]
+    rfl
+  exact h
 
 theorem exists_dunfordSemigroupV_bounds (P : ParabolicFormFamily Q V H G ν) :
     ∃ C_V C_HV : ℝ, 0 < C_V ∧ 0 < C_HV ∧
@@ -929,13 +954,23 @@ def dunfordSemigroupVOp (P : ParabolicFormFamily Q V H G ν) (q : Q) (t : ℝ) :
 
 theorem dunfordSemigroupVOp_zero (P : ParabolicFormFamily Q V H G ν) (q : Q) :
     P.dunfordSemigroupVOp q 0 = ContinuousLinearMap.id ℝ V := by
-  classical dsimp only [dunfordSemigroupVOp]; exact ite_eq_right (lt_irrefl 0)
+  classical
+  have h : P.dunfordSemigroupVOp q 0 = ContinuousLinearMap.id ℝ V := by
+    dsimp only [dunfordSemigroupVOp]
+    exact ite_eq_right (lt_irrefl 0)
+  exact h
 
 theorem dunfordSemigroupVOp_of_pos (P : ParabolicFormFamily Q V H G ν) (q : Q)
     {t : ℝ} (ht : 0 < t) (v : V) :
     P.dunfordSemigroupVOp q t v =
       Real.exp (P.shiftConst * t) • P.dunfordSemigroupV q t (G.pivot (G.embed v)) := by
-  classical dsimp only [dunfordSemigroupVOp]; rw [ite_eq_left ht]; rfl
+  classical
+  have h : P.dunfordSemigroupVOp q t v =
+      Real.exp (P.shiftConst * t) • P.dunfordSemigroupV q t (G.pivot (G.embed v)) := by
+    dsimp only [dunfordSemigroupVOp]
+    rw [ite_eq_left ht]
+    rfl
+  exact h
 
 theorem continuous_dunfordSemigroupVOp_apply_of_pos (P : ParabolicFormFamily Q V H G ν)
     {t : ℝ} (ht : 0 < t) (v : V) :
@@ -1109,9 +1144,11 @@ theorem integralSemigroupVOp_apply_of_pos (P : ParabolicFormFamily Q V H G ν) (
     {τ : ℝ} (hτ : 0 < τ) (v : V) :
     P.integralSemigroupVOp q τ v = ∫ s in (0 : ℝ)..τ, P.dunfordSemigroupVOp q s v := by
   classical
-  dsimp only [integralSemigroupVOp]
-  rw [dite_eq_left hτ]
-  rfl
+  have h : P.integralSemigroupVOp q τ v = ∫ s in (0 : ℝ)..τ, P.dunfordSemigroupVOp q s v := by
+    dsimp only [integralSemigroupVOp]
+    rw [dite_eq_left hτ]
+    rfl
+  exact h
 
 /-- Sampled-time input operator $\hat{\mathbf{B}}(\mathbf{q}) : \mathbb{R}^\nu \to V$ defined via
 Duhamel integration by parts on $w = R_0(\mathbf{q})(\mathbf{B}(\mathbf{q}) u)$:
@@ -1279,7 +1316,7 @@ theorem discreteC_def (P : ParabolicFormFamily Q V H G ν) (q : Q) :
 theorem discreteC_apply (P : ParabolicFormFamily Q V H G ν) (q : Q) (v : V) :
     P.discreteC q v = P.outputOp q v := rfl
 
-/-- Sampled-time discrete state trajectory $x_k(\mathbf{q}) \in V$ (`\ref{eq.x_k}`):
+/-- Sampled-time discrete state trajectory $x_k(\mathbf{q}) \in V$ (Eq. (19)):
 $x_0(\mathbf{q}) = x_0$ and
 $x_{k+1}(\mathbf{q}) =
   \hat{\mathbf{A}}(\mathbf{q}) x_k(\mathbf{q}) + \hat{\mathbf{B}}(\mathbf{q}) u_k$. -/
@@ -1312,7 +1349,7 @@ theorem continuous_discreteState (P : ParabolicFormFamily Q V H G ν)
       (P.continuous_discreteB_apply hτ (u k))
 
 /-- Sampled-time discrete output $y_k(\mathbf{q}) = \hat{\mathbf{C}}(\mathbf{q}) x_k(\mathbf{q})
-\in \mathbb{R}$ (`\ref{eq.y_k}`). -/
+\in \mathbb{R}$ (Eq. (20)). -/
 @[expose] def discreteOutput (P : ParabolicFormFamily Q V H G ν) (q : Q) (τ : ℝ)
     (x₀ : V) (u : ℕ → Fin ν → ℝ) (k : ℕ) : ℝ :=
   P.discreteC q (P.discreteState q τ x₀ u k)

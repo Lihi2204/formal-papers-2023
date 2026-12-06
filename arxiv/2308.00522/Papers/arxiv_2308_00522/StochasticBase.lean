@@ -13,9 +13,9 @@ module
 
 public import Papers.arxiv_2308_00522.AppendixBounds
 public import Mathlib.MeasureTheory.Constructions.Pi
-public import Mathlib.MeasureTheory.Integral.Prod
 public import Mathlib.Probability.ProductMeasure
 
+import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.Tactic.Positivity
 
 /-!
@@ -58,7 +58,7 @@ stochastic convergence analysis of `arXiv:2308.00522v1`:
 - `src/appendix.tex:216-256`: Conditional expectation notation `𝔼_{K|t}` across rounds.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2308_00522
 
@@ -268,6 +268,7 @@ theorem integral_pi_update_norm_sq_le {ι Ω : Type*} {d : ℕ} [Fintype ι] [De
     _ = σ_l ^ 2 := by rw [integral_const, probReal_univ, one_smul]
 
 /-- Finite prefix projection `Fin n → α` from an infinite trajectory `ℕ → α`. -/
+@[expose]
 def prefixRestrict {α : Type*} (n : ℕ) (ω : ℕ → α) : Fin n → α :=
   fun k ↦ ω k.1
 
@@ -388,6 +389,7 @@ section TrajectorySpaces
 abbrev RoundNoise (m K : ℕ) (Ω : Type*) := Fin m × Fin K → Ω
 
 /-- Product probability measure `roundNoiseMeasure m K μ = ⨂_{(i, s)} μ` on `RoundNoise m K Ω`. -/
+@[expose]
 def roundNoiseMeasure (m K : ℕ) {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) :
     Measure (RoundNoise m K Ω) :=
   Measure.pi fun _ ↦ μ
@@ -405,6 +407,7 @@ theorem isProbabilityMeasure_roundNoiseMeasure (m K : ℕ) {Ω : Type*} [Measura
 abbrev RoundSample (m K : ℕ) (Ω : Type*) := Finset (Fin m) × RoundNoise m K Ω
 
 /-- Single-round probability measure `(uniformSubsetMeasure m S).prod (roundNoiseMeasure m K μ)`. -/
+@[expose]
 def roundMeasure (m S K : ℕ) {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) :
     Measure (RoundSample m K Ω) :=
   (uniformSubsetMeasure m S).prod (roundNoiseMeasure m K μ)
@@ -436,6 +439,7 @@ theorem isProbabilityMeasure_roundMeasure {m S K : ℕ} (hSm : S ≤ m) {Ω : Ty
 abbrev TrajSample (m K : ℕ) (Ω : Type*) := ℕ → RoundSample m K Ω
 
 /-- Canonical infinite product probability measure over all communication rounds `t : ℕ`. -/
+@[expose]
 def trajMeasure (m S K : ℕ) {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) :
     Measure (TrajSample m K Ω) :=
   Measure.infinitePi fun _ ↦ roundMeasure m S K μ
@@ -480,6 +484,7 @@ theorem ae_pi_roundMeasure_nonempty {m S K n : ℕ} (hS : 0 < S) {Ω : Type*} [M
     ((ae_roundMeasure_nonempty hS μ).and (ae_roundMeasure_card μ))
 
 /-- Active client set sequence extracted from a trajectory sample `ω`. -/
+@[expose]
 def trajActiveSet {m K : ℕ} {Ω : Type*} (ω : TrajSample m K Ω) (t : ℕ) : Finset (Fin m) :=
   (ω t).1
 
@@ -503,6 +508,7 @@ theorem ae_trajMeasure_activeSet {m S K : ℕ} (hS : 0 < S) (hSm : S ≤ m) {Ω 
 /-- Per-round stochastic gradient oracle driven by `ξ : RoundNoise m K Ω`:
 at local step `s ∈ [1, K]`, queries `g_est i x (ξ (i, ⟨s - 1, _⟩))`; falls back to
 `gradF_loc i x` outside `[1, K]`. -/
+@[expose]
 def roundClientOracle {d m : ℕ} {Ω : Type*} (cfg : FedLADAParams)
     (gradF_loc : Fin m → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (g_est : Fin m → EuclideanSpace ℝ (Fin d) → Ω → EuclideanSpace ℝ (Fin d))
@@ -535,6 +541,7 @@ theorem roundClientOracle_apply_of_not_mem {d m : ℕ} {Ω : Type*} (cfg : FedLA
   rfl
 
 /-- Trajectory stochastic gradient oracle induced by `ω : TrajSample m cfg.K Ω`. -/
+@[expose]
 def trajOracle {d m : ℕ} {Ω : Type*} (cfg : FedLADAParams)
     (gradF_loc : Fin m → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (g_est : Fin m → EuclideanSpace ℝ (Fin d) → Ω → EuclideanSpace ℝ (Fin d))
@@ -549,6 +556,7 @@ theorem trajOracle_def {d m : ℕ} {Ω : Type*} (cfg : FedLADAParams)
     trajOracle cfg gradF_loc g_est ω t = roundClientOracle cfg gradF_loc g_est (ω t).2 := rfl
 
 /-- Closed-loop global FedLADA trajectory induced by `ω : TrajSample m cfg.K Ω`. -/
+@[expose]
 def trajRollout {d m : ℕ} {Ω : Type*} (cfg : FedLADAParams)
     (gradF_loc : Fin m → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (g_est : Fin m → EuclideanSpace ℝ (Fin d) → Ω → EuclideanSpace ℝ (Fin d))
@@ -571,12 +579,13 @@ theorem trajRollout_eq_closedLoop {d m : ℕ} {Ω : Type*} (cfg : FedLADAParams)
       closedLoopGlobalRollout cfg (trajActiveSet ω) x₀ (trajOracle cfg gradF_loc g_est ω) t := rfl
 
 /-- Single-round local rollout under `roundClientOracle`. -/
+@[expose]
 def roundLocalRollout {d m : ℕ} {Ω : Type*} (cfg : FedLADAParams)
     (st : FedLADAGlobalState d)
     (gradF_loc : Fin m → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (g_est : Fin m → EuclideanSpace ℝ (Fin d) → Ω → EuclideanSpace ℝ (Fin d))
     (ξ : RoundNoise m cfg.K Ω) (i : Fin m) (τ : ℕ) : FedLADALocalState d :=
-  closedLoopLocalRollout cfg st.x st.v st.g_a (roundClientOracle cfg gradF_loc g_est ξ i) τ
+  closedLoopLocalRollout cfg st.x st.v st.ga (roundClientOracle cfg gradF_loc g_est ξ i) τ
 
 @[simp]
 theorem roundLocalRollout_zero {d m : ℕ} {Ω : Type*} (cfg : FedLADAParams)
@@ -594,16 +603,17 @@ theorem roundLocalRollout_succ {d m : ℕ} {Ω : Type*} (cfg : FedLADAParams)
     (ξ : RoundNoise m cfg.K Ω) (i : Fin m) (k : ℕ) :
     roundLocalRollout cfg st gradF_loc g_est ξ i (k + 1) =
       let loc := roundLocalRollout cfg st gradF_loc g_est ξ i k
-      fedLADALocalStep cfg st.g_a loc
+      fedLADALocalStep cfg st.ga loc
         (roundClientOracle cfg gradF_loc g_est ξ i (k + 1) loc.x) := rfl
 
 /-- Single-round feedback gradient sequence `g_{i,τ}^t` induced by `roundClientOracle`. -/
+@[expose]
 def roundLocalGrad {d m : ℕ} {Ω : Type*} (cfg : FedLADAParams)
     (st : FedLADAGlobalState d)
     (gradF_loc : Fin m → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (g_est : Fin m → EuclideanSpace ℝ (Fin d) → Ω → EuclideanSpace ℝ (Fin d))
     (ξ : RoundNoise m cfg.K Ω) (i : Fin m) (τ : ℕ) : EuclideanSpace ℝ (Fin d) :=
-  closedLoopFeedback cfg st.x st.v st.g_a (roundClientOracle cfg gradF_loc g_est ξ i) τ
+  closedLoopFeedback cfg st.x st.v st.ga (roundClientOracle cfg gradF_loc g_est ξ i) τ
 
 theorem roundLocalGrad_def {d m : ℕ} {Ω : Type*} (cfg : FedLADAParams)
     (st : FedLADAGlobalState d)
@@ -616,6 +626,7 @@ theorem roundLocalGrad_def {d m : ℕ} {Ω : Type*} (cfg : FedLADAParams)
 
 /-- Deterministic-gradient EMA trajectory `m̄_{i,τ}^t` along the stochastic local iterates
 `roundLocalRollout`: `m̄_{i,0} = 0` and `m̄_{i,n+1} = β₁ m̄_{i,n} + (1 - β₁) ∇F_i(x_{i,n})`. -/
+@[expose]
 def roundDetEMA {d m : ℕ} {Ω : Type*} (cfg : FedLADAParams)
     (st : FedLADAGlobalState d)
     (gradF_loc : Fin m → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
@@ -650,12 +661,13 @@ theorem roundLocalRollout_eq_fedLADALocalRollout {d m : ℕ} {Ω : Type*} (cfg :
     (g_est : Fin m → EuclideanSpace ℝ (Fin d) → Ω → EuclideanSpace ℝ (Fin d))
     (ξ : RoundNoise m cfg.K Ω) (i : Fin m) (τ : ℕ) :
     roundLocalRollout cfg st gradF_loc g_est ξ i τ =
-      fedLADALocalRollout cfg st.x st.v st.g_a
+      fedLADALocalRollout cfg st.x st.v st.ga
         (roundLocalGrad cfg st gradF_loc g_est ξ i) τ :=
-  (fedLADALocalRollout_closedLoopFeedback cfg st.x st.v st.g_a
+  (fedLADALocalRollout_closedLoopFeedback cfg st.x st.v st.ga
     (roundClientOracle cfg gradF_loc g_est ξ i) τ).symm
 
 /-- Finite-prefix rollout `Fin t → RoundSample m K Ω` returning the server state at round `t`. -/
+@[expose]
 def prefixRollout {d m : ℕ} {Ω : Type*} (cfg : FedLADAParams)
     (gradF_loc : Fin m → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (g_est : Fin m → EuclideanSpace ℝ (Fin d) → Ω → EuclideanSpace ℝ (Fin d))

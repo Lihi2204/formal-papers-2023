@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Roberto Cominetti, Valerio Dose, Marco
-   Scarsini, "Monotonicity of Equilibria in Nonatomic Congestion Games", arXiv:2308.00434 (v1),
+   Scarsini, "Monotonicity of Equilibria in Nonatomic Congestion Games", arXiv:2308.00434 (v2),
    https://arxiv.org/abs/2308.00434, DOI: https://doi.org/10.1016/j.ejor.2024.01.050. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -14,13 +14,13 @@ module
 public import Papers.arxiv_2308_00434.ConstrainedRouting
 
 /-!
-# Two-Terminal Series-Parallel Networks and the Bypass Embedding (Proposition 8)
+# Two-Terminal Series-Parallel Networks and the Bypass Embedding (Proposition 19)
 
 This module formalizes two-terminal series-parallel directed multigraphs, the series-parallel
 bypass chain multigraph `chainSPGraph`, and the common-OD series-parallel routing representation
-`bypassCRG` of arbitrary congestion games (Proposition 8) from Section 5 of Roberto Cominetti,
+`bypassCRG` of arbitrary congestion games (Proposition 19) from Section 5 of Roberto Cominetti,
 Valerio Dose, and Marco Scarsini, *"Monotonicity of Equilibria in Nonatomic Congestion Games"*
-(`arXiv:2308.00434v1`).
+(`arXiv:2308.00434v2`).
 
 ## Main declarations
 
@@ -36,12 +36,12 @@ Valerio Dose, and Marco Scarsini, *"Monotonicity of Equilibria in Nonatomic Cong
   `Papers.arxiv_2308_00434.bypassCRG`,
   `Papers.arxiv_2308_00434.bypassCRGEquiv`,
   `Papers.arxiv_2308_00434.exists_seriesParallel_commonOD_equiv`: the bypass chain network and
-  Proposition 8 embedding of an arbitrary finite congestion game into an equivalent common-OD
+  Proposition 19 embedding of an arbitrary finite congestion game into an equivalent common-OD
   series-parallel constrained routing game.
 
 ## Source correspondence
 
-- Section 5, Proposition 8,
+- Section 5, Proposition 19,
   and Figure 5.
 
 ## Formalization Notes
@@ -56,7 +56,7 @@ namespace Papers.arxiv_2308_00434
 open scoped BigOperators
 attribute [local instance] Classical.propDecidable
 
-/-! ### Two-Terminal Series-Parallel Directed Multigraphs and Proposition 8 -/
+/-! ### Two-Terminal Series-Parallel Directed Multigraphs and Proposition 19 -/
 
 section SeriesParallel
 
@@ -227,10 +227,13 @@ private theorem chainSPGraph_walk_drop (n : ℕ) (b : Fin (n + 1) → Bool) :
     exact IsDirectedWalk.cons _ _ rfl rfl (ih (j + 1) (by omega) hjlt)
 
 theorem chainPath_isDirectedPath (n : ℕ) (b : Fin (n + 1) → Bool) :
-    IsDirectedWalk (chainSPGraph n) 0 (Fin.last (n + 1)) (chainPath n b) ∧
-      (chainPath n b).Nodup :=
-  ⟨by simpa [chainPath] using chainSPGraph_walk_drop n b 0 (Nat.zero_le _),
-   (List.nodup_finRange (n + 1)).map fun _ _ h ↦ (Prod.mk.inj h).1⟩
+    IsDirectedPath (chainSPGraph n) 0 (Fin.last (n + 1)) (chainPath n b) := by
+  rw [isDirectedPath_def]
+  refine ⟨by simpa [chainPath] using chainSPGraph_walk_drop n b 0 (Nat.zero_le _), ?_⟩
+  rw [walkVertices_def, chainPath, List.map_map, List.nodup_cons]
+  refine ⟨fun h ↦ ?_, (List.nodup_finRange (n + 1)).map fun _ _ h ↦ Fin.succ_injective _ h⟩
+  rcases List.mem_map.mp h with ⟨k, _, hk⟩
+  exact Fin.succ_ne_zero k hk
 
 theorem walkVertices_chainPath (n : ℕ) (b : Fin (n + 1) → Bool) :
     walkVertices (chainSPGraph n) 0 (chainPath n b) =
@@ -297,6 +300,11 @@ noncomputable def bypassCRG {R H : Type*} [Fintype R] [DecidableEq R] (G : Conge
   routes_isDirectedPath h p hp := by
     rcases Finset.mem_image.mp hp with ⟨s, _, rfl⟩
     exact chainPath_isDirectedPath (Fintype.card R) (bypassChoice s)
+  routes_ne_nil h p hp := by
+    rcases Finset.mem_image.mp hp with ⟨s, _, rfl⟩
+    intro hnil
+    have hlen := congrArg List.length hnil
+    simp [bypassRoute, chainPath] at hlen
   routes_toFinset_injOn h p₁ hp₁ p₂ hp₂ hfin := by
     rcases Finset.mem_image.mp hp₁ with ⟨s₁, _, rfl⟩
     rcases Finset.mem_image.mp hp₂ with ⟨s₂, _, rfl⟩
@@ -382,8 +390,9 @@ theorem mem_bypassCRGEquiv_strategyEquiv_top_iff {R H : Type*}
     [Fintype R] [Fintype H] [DecidableEq R] (G : CongestionGame R H)
     (h : H) (s : {s // s ∈ G.strategies h}) (r : R) :
     ((Fintype.equivFin R r).castSucc, true) ∈ ((bypassCRGEquiv G).strategyEquiv h s).1 ↔
-      r ∈ s.1 :=
-  mem_bypassStratMap_top_iff s.1 r
+      r ∈ s.1 := by
+  rw [show ((bypassCRGEquiv G).strategyEquiv h s).1 = bypassStratMap s.1 from rfl]
+  exact mem_bypassStratMap_top_iff s.1 r
 
 /-- Every congestion game is equivalent to a common-OD constrained routing game over a
 series-parallel network. -/
@@ -399,5 +408,8 @@ theorem exists_seriesParallel_commonOD_equiv {R H : Type*}
     (isEquivalentGame_def _ _).mpr ⟨bypassCRGEquiv G⟩⟩
 
 end SeriesParallel
+
+attribute [nolint defsWithUnderscore]
+  IsSeriesParallelGraph chainSPGraph chainPath bypassRoute bypassCRG bypassCRGEquiv
 
 end Papers.arxiv_2308_00434

@@ -15,7 +15,7 @@ canonical carriers in `Papers/arxiv_2310_19920/CounterexamplesAndExamples.lean`.
 
 ---
 
-### 1. Non-Triviality of the Primal Cone in Proposition 3 (`\label{prop:class-0 vicinity}`, `CGLP.tex:392-407`)
+### 1. Non-Triviality of the Primal Cone in Proposition 3 (`CGLP.tex:392-407`)
 
 - **Source statement (`arXiv:2310.19920v1`, `CGLP.tex:392-394`)**:
   A vector $\mathbf{c} \in \mathbb{R}^n$ belongs to class-0 if and only if
@@ -45,7 +45,7 @@ canonical carriers in `Papers/arxiv_2310_19920/CounterexamplesAndExamples.lean`.
 
 ---
 
-### 2. Nonzero Constraint Rows in Corollary 3 (`\label{cor:class1_special_2}`, `CGLP.tex:524-533`)
+### 2. Nonzero Constraint Rows in Corollary 3 (`CGLP.tex:524-533`)
 
 - **Source statement (`arXiv:2310.19920v1`, `CGLP.tex:524-527`)**:
   Assume that $\mathcal{C}$ is full-dimensional. Then, for any nonzero weight vector
@@ -67,7 +67,7 @@ canonical carriers in `Papers/arxiv_2310_19920/CounterexamplesAndExamples.lean`.
 
 ---
 
-### 3. Nonzero Active Constraint Face in Corollary 5 (`\label{cor:class1_special_4}`, `CGLP.tex:553-583`)
+### 3. Nonzero Active Constraint Face in Corollary 5 (`CGLP.tex:553-583`)
 
 - **Source statement (`arXiv:2310.19920v1`, `CGLP.tex:553-561`)**:
   Let $j^* \in I$ be the index of a non-redundant constraint of $\mathcal{C}$. Then
@@ -107,7 +107,7 @@ canonical carriers in `Papers/arxiv_2310_19920/CounterexamplesAndExamples.lean`.
 - **Source**: https://arxiv.org/abs/2310.19920 (`arXiv:2310.19920v1`); INFORMS Journal on Computing, 2023
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
@@ -122,8 +122,7 @@ canonical carriers in `Papers/arxiv_2310_19920/CounterexamplesAndExamples.lean`.
     coordinate perturbations, polar
     frontier active-face characterization, sufficiency and converse representation of class-1
     objectives via boundary perturbations,
-    and efficient special-case class-1 generators (`\label{cor:class1_special_1}` through
-    `\label{cor:class1_special_4}`).
+    and efficient special-case class-1 generators (Corollaries 2--5, `CGLP.tex:504-583`).
   - **Section 3**: Formulated 0--1 linear programs, LP-consistency
     (Definition 1), partial LP-consistency of rank `r`, the
     rank-`r` reformulation-linearization technique (RLT) lifted linear system and Algorithm 1, consistency cuts from optimal CGLP rays and global
@@ -140,8 +139,7 @@ canonical carriers in `Papers/arxiv_2310_19920/CounterexamplesAndExamples.lean`.
 
 ## Module Structure
 
-All declarations reside in `namespace Papers.arxiv_2310_19920` and are re-exported by
-`Papers/arxiv_2310_19920.lean`:
+All declarations reside in `namespace Papers.arxiv_2310_19920` across the seven leaf modules below:
 
 | Module | Contents |
 |:--- |:--- |

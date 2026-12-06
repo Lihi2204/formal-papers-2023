@@ -67,6 +67,7 @@ private lemma Iic_one_eq_univ : Set.Iic (1 : I) = Set.univ := by
 /-- Density $\frac{\mathrm{d}F^t_{N, n}(x)}{\mathrm{d}x} =
 \int_I \frac{N(N - 1 + s)}{[N - (1 - x)(1 - s)]^2}\,\mathrm{d}(\rho^t_N \circ (s^t_{N, n})^{-1})(s)$
 for $x \in [0, 1]$. -/
+@[nolint defsWithUnderscore]
 def renyiIterateDensity (N : ℕ) (t : I) (n : ℕ) (x : ℝ) : ℝ :=
   ∫ s : I, (N : ℝ) * ((N : ℝ) - 1 + (s : ℝ)) / ((N : ℝ) - (1 - x) * (1 - (s : ℝ))) ^ 2
     ∂((renyiCondMeasure N t).map (renyiState N t n))
@@ -495,6 +496,7 @@ $\varepsilon'_{N, n}$ -/
 /-- Uniform relative error `(4.2)` on the tail $\sigma$-algebra $\mathcal{B}^\infty_n$:
 $$\varepsilon_{N, n} = \sup \left\{ \left|\frac{\rho^t_N(B)}{\rho_N(B)} - 1\right| :
 t \in I,\ B \in \mathcal{B}^\infty_n,\ \rho_N(B) > 0 \right\}.$$ -/
+@[nolint defsWithUnderscore]
 def renyiFutureError (N n : ℕ) : ℝ :=
   sSup { r : ℝ | ∃ (t : I) (B : Set I), MeasurableSet[renyiFutureSigma N n] B ∧
     0 < (renyiMeasure N).real B ∧
@@ -508,6 +510,7 @@ theorem renyiFutureError_def (N n : ℕ) :
 /-- Density-ratio supremum `(4.3)`:
 $$\varepsilon'_{N, n} = \sup_{t, x \in I}
 \left| \frac{f^t_{N, n - 1}(x)}{\nu_N(x)} - 1 \right|.$$ -/
+@[nolint defsWithUnderscore]
 def renyiDensityError (N n : ℕ) : ℝ :=
   sSup { r : ℝ | ∃ (t x : I),
     r = |renyiIterateDensity N t (n - 1) (x : ℝ) / renyiDensity N (x : ℝ) - 1| }

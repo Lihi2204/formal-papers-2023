@@ -15,8 +15,9 @@ public import PaperLib.Combinatorics.SpectralGraph.SpectralRadius
 public import PaperLib.LinearAlgebra.Matrix.EquitablePartition
 public import Mathlib.Combinatorics.SimpleGraph.Diam
 public import Mathlib.Combinatorics.SimpleGraph.Star
-public import Mathlib.Tactic.DeriveFintype
 
+import Mathlib.Tactic.DeriveFintype
+import Mathlib.Tactic.Linter.Style
 import PaperLib.Combinatorics.DistanceSpectrum.Barbell
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 import TauCeti.Analysis.Matrix.Eigenvalues.Basic
@@ -61,8 +62,8 @@ Kannan, *Extremal problems for the eccentricity matrices of complements of trees
 - Section 1 (`24-12-22.tex`, lines 51–77): `eccMatrix`, `eccEigenvalues`, `eccSpectrumMultiset`,
   `eccMultiplicity`, `eccSpectralRadius`, `eccSecondEigenvalue`, `eccLeastEigenvalue`, `eccEnergy`,
   `adjSecondEigenvalue`.
-- Section 2 equitable partitions (`\label{quo-spec}`, lines 83–96): `quotientMatrix`,
-  `IsEquitableMatrixPartition`, `IsEquitableMatrixPartition.charpoly_dvd`,
+- Section 2 equitable partitions (Definition 2.1 and Theorem 2.1, `24-12-22.tex`, lines 83–96):
+  `quotientMatrix`, `IsEquitableMatrixPartition`, `IsEquitableMatrixPartition.charpoly_dvd`,
   `IsEquitableMatrixPartition.roots_charpoly_le`, `IsEquitableMatrixPartition.isRoot_charpoly`,
   `IsEquitableMatrixPartition.spectrum_subset`.
 - Section 2 tree families (Figures 1–3, line 112): `EndStarVertex`, `endStarTree`, `treeT3`,
@@ -70,7 +71,7 @@ Kannan, *Extremal problems for the eccentricity matrices of complements of trees
   `diam_eq_three_iff_exists_iso_treeT3`, `endStarTree_three_param_unique`.
 -/
 
-@[expose] public section
+public section
 
 open SimpleGraph Polynomial
 open scoped Matrix
@@ -101,6 +102,7 @@ theorem iso_diam_eq {V W : Type*} {G : SimpleGraph V} {H : SimpleGraph W}
 /-- The **eccentricity matrix** $\mathcal{E}(G)$ of a simple graph `G`, whose `(u, v)`-entry equals
 `(G.dist u v : ℝ)` when `u` and `v` are at finite distance equal to
 `min (G.eccent u) (G.eccent v)`, and `0` otherwise. -/
+@[nolint defsWithUnderscore]
 noncomputable def eccMatrix {V : Type*} (G : SimpleGraph V) : Matrix V V ℝ :=
   Matrix.of fun u v ↦
     if G.edist u v ≠ ⊤ ∧ G.edist u v = min (G.eccent u) (G.eccent v) then (G.dist u v : ℝ) else 0
@@ -110,7 +112,7 @@ theorem eccMatrix_def {V : Type*} (G : SimpleGraph V) :
     eccMatrix G =
       Matrix.of fun u v ↦
         if G.edist u v ≠ ⊤ ∧ G.edist u v = min (G.eccent u) (G.eccent v) then (G.dist u v : ℝ)
-        else 0 :=
+        else 0 := by
   rfl
 
 /-- Entrywise evaluation of `eccMatrix`. -/
@@ -118,7 +120,7 @@ theorem eccMatrix_def {V : Type*} (G : SimpleGraph V) :
 theorem eccMatrix_apply {V : Type*} (G : SimpleGraph V) (u v : V) :
     eccMatrix G u v =
       if G.edist u v ≠ ⊤ ∧ G.edist u v = min (G.eccent u) (G.eccent v) then (G.dist u v : ℝ)
-      else 0 :=
+      else 0 := by
   rfl
 
 /-- Diagonal entries of `eccMatrix` vanish. -/
@@ -180,12 +182,13 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 
 /-- The ordered real $\mathcal{E}$-eigenvalues $\xi_1(G) \ge \xi_2(G) \ge \dots \ge \xi_n(G)$ of a
 finite simple graph `G`, indexed by `Fin (Fintype.card V)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def eccEigenvalues (G : SimpleGraph V) : Fin (Fintype.card V) → ℝ :=
   (isHermitian_eccMatrix G).eigenvalues₀
 
 /-- Definitional unfolding of `eccEigenvalues`. -/
 theorem eccEigenvalues_def (G : SimpleGraph V) :
-    eccEigenvalues G = (isHermitian_eccMatrix G).eigenvalues₀ :=
+    eccEigenvalues G = (isHermitian_eccMatrix G).eigenvalues₀ := by
   rfl
 
 /-- The $\mathcal{E}$-eigenvalue tuple `eccEigenvalues G` is antitone (nonincreasing). -/
@@ -248,12 +251,13 @@ theorem eccEigenvalues_iso {W : Type*} [Fintype W] [DecidableEq W]
 
 /-- The $\mathcal{E}$-spectrum multiset $\mathrm{Spec}_{\mathcal{E}}(G)$ of a finite simple graph
 `G`, defined as the root multiset of `(eccMatrix G).charpoly`. -/
+@[nolint defsWithUnderscore]
 noncomputable def eccSpectrumMultiset (G : SimpleGraph V) : Multiset ℝ :=
   (eccMatrix G).charpoly.roots
 
 /-- Definitional unfolding of `eccSpectrumMultiset`. -/
 theorem eccSpectrumMultiset_def (G : SimpleGraph V) :
-    eccSpectrumMultiset G = (eccMatrix G).charpoly.roots :=
+    eccSpectrumMultiset G = (eccMatrix G).charpoly.roots := by
   rfl
 
 /-- `eccSpectrumMultiset G` equals `Finset.univ.val.map (eccEigenvalues G)`. -/
@@ -275,12 +279,13 @@ theorem eccSpectrumMultiset_iso {W : Type*} [Fintype W] [DecidableEq W]
   rw [eccSpectrumMultiset_def, eccSpectrumMultiset_def, charpoly_eccMatrix_iso φ]
 
 /-- The algebraic multiplicity of `ξ : ℝ` as an $\mathcal{E}$-eigenvalue of `G`. -/
+@[nolint defsWithUnderscore]
 noncomputable def eccMultiplicity (G : SimpleGraph V) (ξ : ℝ) : ℕ :=
   (eccSpectrumMultiset G).count ξ
 
 /-- Definitional unfolding of `eccMultiplicity`. -/
 theorem eccMultiplicity_def (G : SimpleGraph V) (ξ : ℝ) :
-    eccMultiplicity G ξ = (eccSpectrumMultiset G).count ξ :=
+    eccMultiplicity G ξ = (eccSpectrumMultiset G).count ξ := by
   rfl
 
 /-- `eccMultiplicity G ξ` counts indices `i` with `eccEigenvalues G i = ξ`. -/
@@ -299,12 +304,13 @@ theorem eccMultiplicity_iso {W : Type*} [Fintype W] [DecidableEq W]
 
 /-- The **$\mathcal{E}$-spectral radius** $\xi_1(G)$ of a nonempty finite simple graph `G`, defined
 as its largest $\mathcal{E}$-eigenvalue `eccEigenvalues G ⟨0, Fintype.card_pos⟩`. -/
+@[nolint defsWithUnderscore]
 noncomputable def eccSpectralRadius [Nonempty V] (G : SimpleGraph V) : ℝ :=
   eccEigenvalues G ⟨0, Fintype.card_pos⟩
 
 /-- Definitional unfolding of `eccSpectralRadius`. -/
 theorem eccSpectralRadius_def [Nonempty V] (G : SimpleGraph V) :
-    eccSpectralRadius G = eccEigenvalues G ⟨0, Fintype.card_pos⟩ :=
+    eccSpectralRadius G = eccEigenvalues G ⟨0, Fintype.card_pos⟩ := by
   rfl
 
 /-- `eccSpectralRadius G` equals `(eccMatrix G).realSpectralRadius` via Perron–Frobenius theory for
@@ -337,12 +343,13 @@ theorem eccSpectralRadius_iso {W : Type*} [Fintype W] [DecidableEq W] [Nonempty 
 
 /-- The **second largest $\mathcal{E}$-eigenvalue** $\xi_2(G)$ of a nontrivial finite simple graph
 `G`. -/
+@[nolint defsWithUnderscore]
 noncomputable def eccSecondEigenvalue [Nontrivial V] (G : SimpleGraph V) : ℝ :=
   eccEigenvalues G ⟨1, Fintype.one_lt_card⟩
 
 /-- Definitional unfolding of `eccSecondEigenvalue`. -/
 theorem eccSecondEigenvalue_def [Nontrivial V] (G : SimpleGraph V) :
-    eccSecondEigenvalue G = eccEigenvalues G ⟨1, Fintype.one_lt_card⟩ :=
+    eccSecondEigenvalue G = eccEigenvalues G ⟨1, Fintype.one_lt_card⟩ := by
   rfl
 
 /-- `eccSecondEigenvalue G ≤ eccSpectralRadius G`. -/
@@ -358,13 +365,14 @@ theorem eccSecondEigenvalue_iso {W : Type*} [Fintype W] [DecidableEq W]
   rfl
 
 /-- The **least $\mathcal{E}$-eigenvalue** $\xi_n(G)$ of a nonempty finite simple graph `G`. -/
+@[nolint defsWithUnderscore]
 noncomputable def eccLeastEigenvalue [Nonempty V] (G : SimpleGraph V) : ℝ :=
   eccEigenvalues G ⟨Fintype.card V - 1, Nat.sub_lt Fintype.card_pos Nat.one_pos⟩
 
 /-- Definitional unfolding of `eccLeastEigenvalue`. -/
 theorem eccLeastEigenvalue_def [Nonempty V] (G : SimpleGraph V) :
     eccLeastEigenvalue G =
-      eccEigenvalues G ⟨Fintype.card V - 1, Nat.sub_lt Fintype.card_pos Nat.one_pos⟩ :=
+      eccEigenvalues G ⟨Fintype.card V - 1, Nat.sub_lt Fintype.card_pos Nat.one_pos⟩ := by
   rfl
 
 /-- `eccLeastEigenvalue G` equals `eccEigenvalues G (Fin.rev 0)`. -/
@@ -388,12 +396,13 @@ theorem eccLeastEigenvalue_iso {W : Type*} [Fintype W] [DecidableEq W] [Nonempty
 
 /-- The **eccentricity energy** ($\mathcal{E}$-energy) $E_{\mathcal{E}}(G) = \sum_{i=1}^n |\xi_i|$
 of a finite simple graph `G`. -/
+@[nolint defsWithUnderscore]
 noncomputable def eccEnergy (G : SimpleGraph V) : ℝ :=
   ∑ i : Fin (Fintype.card V), |eccEigenvalues G i|
 
 /-- Definitional unfolding of `eccEnergy`. -/
 theorem eccEnergy_def (G : SimpleGraph V) :
-    eccEnergy G = ∑ i : Fin (Fintype.card V), |eccEigenvalues G i| :=
+    eccEnergy G = ∑ i : Fin (Fintype.card V), |eccEigenvalues G i| := by
   rfl
 
 /-- The $\mathcal{E}$-energy of any finite simple graph is nonnegative. -/
@@ -420,12 +429,13 @@ theorem eccEnergy_iso {W : Type*} [Fintype W] [DecidableEq W]
 
 /-- The **second largest adjacency eigenvalue** $\lambda_2(G)$ of a nontrivial finite simple graph
 `G`. -/
+@[nolint defsWithUnderscore]
 noncomputable def adjSecondEigenvalue [Nontrivial V] (G : SimpleGraph V) [DecidableRel G.Adj] : ℝ :=
   G.adjEigenvalues ⟨1, Fintype.one_lt_card⟩
 
 /-- Definitional unfolding of `adjSecondEigenvalue`. -/
 theorem adjSecondEigenvalue_def [Nontrivial V] (G : SimpleGraph V) [DecidableRel G.Adj] :
-    adjSecondEigenvalue G = G.adjEigenvalues ⟨1, Fintype.one_lt_card⟩ :=
+    adjSecondEigenvalue G = G.adjEigenvalues ⟨1, Fintype.one_lt_card⟩ := by
   rfl
 
 /-- Graph isomorphisms preserve `adjSecondEigenvalue`. -/
@@ -444,6 +454,7 @@ section EquitablePartition
 
 /-- The **quotient matrix** $Q = (q_{ij})$ of a real matrix `A : Matrix V V ℝ` with respect to a
 partition `π : V → K`, whose `(i, j)`-entry is the average row sum of the `(i, j)`-block of `A`. -/
+@[nolint defsWithUnderscore]
 noncomputable def quotientMatrix {V K : Type*} [Fintype V] [DecidableEq K]
     (π : V → K) (A : Matrix V V ℝ) : Matrix K K ℝ :=
   Matrix.of fun i j ↦
@@ -458,7 +469,7 @@ theorem quotientMatrix_def {V K : Type*} [Fintype V] [DecidableEq K]
       Matrix.of fun i j ↦
         ((Finset.univ.filter fun u : V ↦ π u = i).card : ℝ)⁻¹ *
           ∑ u ∈ Finset.univ.filter (fun u : V ↦ π u = i),
-            ∑ v ∈ Finset.univ.filter (fun v : V ↦ π v = j), A u v :=
+            ∑ v ∈ Finset.univ.filter (fun v : V ↦ π v = j), A u v := by
   rfl
 
 /-- Entrywise evaluation of `quotientMatrix`. -/
@@ -468,12 +479,13 @@ theorem quotientMatrix_apply {V K : Type*} [Fintype V] [DecidableEq K]
     quotientMatrix π A i j =
       ((Finset.univ.filter fun u : V ↦ π u = i).card : ℝ)⁻¹ *
         ∑ u ∈ Finset.univ.filter (fun u : V ↦ π u = i),
-          ∑ v ∈ Finset.univ.filter (fun v : V ↦ π v = j), A u v :=
+          ∑ v ∈ Finset.univ.filter (fun v : V ↦ π v = j), A u v := by
   rfl
 
 /-- A partition `π : V → K` is an **equitable matrix partition** of `A : Matrix V V ℝ` if every
 cell `π⁻¹ {i}` is nonempty (`Function.Surjective π`) and every block `A_{ij}` has constant row
 sums across `u ∈ π⁻¹ {i}`. -/
+@[nolint defsWithUnderscore]
 def IsEquitableMatrixPartition {V K : Type*} [Fintype V] [DecidableEq K]
     (π : V → K) (A : Matrix V V ℝ) : Prop :=
   Function.Surjective π ∧
@@ -598,6 +610,7 @@ section EndStarTrees
 
 /-- Canonical star graph $K_{1, k}$ on `Option (Fin k)` (`k + 1` vertices) centered at `none`,
 re-exporting `SimpleGraph.starGraph (none : Option (Fin k))`. -/
+@[nolint defsWithUnderscore]
 abbrev canonicalStarGraph (k : ℕ) : SimpleGraph (Option (Fin k)) :=
   SimpleGraph.starGraph (none : Option (Fin k))
 
@@ -615,8 +628,11 @@ inductive EndStarVertex (d a b : ℕ) : Type
   | rightLeaf (k : Fin b)
   deriving DecidableEq, Fintype
 
+attribute [nolint defsWithUnderscore] EndStarVertex.proxyType EndStarVertex.proxyTypeEquiv
+  instDecidableEqEndStarVertex.decEq instDecidableEqEndStarVertex instFintypeEndStarVertex
+
 /-- Equivalence between `EndStarVertex d a b` and `Fin (d + 1) ⊕ Fin a ⊕ Fin b`. -/
-def endStarVertexEquivSum (d a b : ℕ) :
+@[expose, nolint defsWithUnderscore] def endStarVertexEquivSum (d a b : ℕ) :
     EndStarVertex d a b ≃ Fin (d + 1) ⊕ Fin a ⊕ Fin b where
   toFun
     | .spine i => .inl i
@@ -647,6 +663,7 @@ instance instNontrivialEndStarVertex (d a b : ℕ) [NeZero d] :
 
 /-- The canonical end-star path tree obtained from the path `P_{d + 1} = v₀ v₁ … v_d` by attaching
 `a` pendant vertices to `v_{min 1 d}` and `b` pendant vertices to `v_{d - 1}`. -/
+@[expose, nolint defsWithUnderscore]
 def endStarTree (d a b : ℕ) : SimpleGraph (EndStarVertex d a b) where
   Adj u v :=
     match u, v with
@@ -668,6 +685,7 @@ def endStarTree (d a b : ℕ) : SimpleGraph (EndStarVertex d a b) where
     | rightLeaf _ => exact h⟩
 
 /-- Decidable adjacency instance for `endStarTree d a b`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelEndStarTreeAdj (d a b : ℕ) :
     DecidableRel (endStarTree d a b).Adj
   | .spine i₁, .spine i₂ => inferInstanceAs (Decidable ((pathGraph (d + 1)).Adj i₁ i₂))
@@ -727,6 +745,7 @@ theorem not_endStarTree_adj_rightLeaf_rightLeaf {d a b : ℕ} (k₁ k₂ : Fin b
 
 /-- The diameter-$3$ tree $T_{n,3}^{a,b}$ (`n = a + b + 4`) obtained from $P_4$ by attaching `a`
 pendant vertices to $v_1$ and `b` pendant vertices to $v_2$. -/
+@[nolint defsWithUnderscore]
 abbrev treeT3 (a b : ℕ) : SimpleGraph (EndStarVertex 3 a b) :=
   endStarTree 3 a b
 
@@ -736,6 +755,7 @@ theorem treeT3_def (a b : ℕ) : treeT3 a b = endStarTree 3 a b :=
 
 /-- The tree $D_{n,d}^{a,b}$ / $T_{n,d}^{a,b}$ (`n = d + 1 + a + b`) obtained from $P_{d + 1}$ by
 attaching `a` pendant vertices to $v_{\min(1, d)}$ and `b` pendant vertices to $v_{d - 1}$. -/
+@[nolint defsWithUnderscore]
 abbrev treeD (d a b : ℕ) : SimpleGraph (EndStarVertex d a b) :=
   endStarTree d a b
 
@@ -745,6 +765,7 @@ theorem treeD_def (d a b : ℕ) : treeD d a b = endStarTree d a b :=
 
 /-- With zero pendant leaves on both ends, `endStarTree d 0 0` is isomorphic to `pathGraph (d + 1)`.
 -/
+@[expose, nolint defsWithUnderscore]
 def endStarTreeZeroZeroIsoPathGraph (d : ℕ) :
     endStarTree d 0 0 ≃g pathGraph (d + 1) where
   toFun
@@ -770,6 +791,7 @@ def endStarTreeZeroZeroIsoPathGraph (d : ℕ) :
 
 /-- Reversing the spine and swapping left and right leaf sets yields a graph isomorphism
 `endStarTree d a b ≃g endStarTree d b a` whenever `2 ≤ d`. -/
+@[expose, nolint defsWithUnderscore]
 def endStarTreeSymmIso {d : ℕ} (hd : 2 ≤ d) (a b : ℕ) :
     endStarTree d a b ≃g endStarTree d b a where
   toFun

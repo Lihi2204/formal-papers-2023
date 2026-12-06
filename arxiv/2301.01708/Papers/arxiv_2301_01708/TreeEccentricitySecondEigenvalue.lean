@@ -18,8 +18,8 @@ import TauCeti.Analysis.Matrix.Eigenvalues.Interlacing
 /-!
 # Minimum Second Largest $\mathcal{E}$-Eigenvalue of Trees (Theorem 2.7)
 
-This module formalizes Theorem 2.7 (Section 2, `\label{second-larg}`) of Iswar Mahato and M. Rajesh
-Kannan, *Extremal problems for the eccentricity matrices of complements of trees*
+This module formalizes Theorem 2.7 (Section 2, `24-12-22.tex`, lines 229–233) of Iswar Mahato and
+M. Rajesh Kannan, *Extremal problems for the eccentricity matrices of complements of trees*
 (`arXiv:2301.01708v1`), under standard Lean axioms:
 
 - Strict increasing ordering `eccSecondEigenvalue_treeT3_strictMono` for $T_{n,3}^{a,b}$ along
@@ -47,15 +47,15 @@ Kannan, *Extremal problems for the eccentricity matrices of complements of trees
 
 ## Source correspondence
 
-- Section 2 (`\label{second-larg}`, lines 229–233): `eccSecondEigenvalue_ge_of_not_iso_starGraph`,
-  `eccSecondEigenvalue_eq_iff_iso_treeT3_zero`.
+- Section 2, Theorem 2.7 (`24-12-22.tex`, lines 229–233):
+  `eccSecondEigenvalue_ge_of_not_iso_starGraph`, `eccSecondEigenvalue_eq_iff_iso_treeT3_zero`.
 
 ## Formalization notes
 
 None in the scope of this module.
 -/
 
-@[expose] public section
+public section
 
 open SimpleGraph Polynomial
 open scoped Finset Matrix
@@ -750,6 +750,7 @@ theorem not_eccSecondEigenvalue_ge_canonicalStarGraph_three :
     rw [hmap, Multiset.filter_map, Multiset.card_map] at h
     exact h
   by_contra! hge
+  rw [eccSecondEigenvalue_def] at hge
   have hmem0 : (⟨0, Fintype.card_pos⟩ : Fin (Fintype.card (Option (Fin 3)))) ∈
       Finset.univ.filter fun i ↦ 1 ≤ eccEigenvalues (canonicalStarGraph 3) i := by
     simp only [Finset.mem_filter, Finset.mem_univ, true_and]

@@ -38,15 +38,14 @@ disconnected second-countable Abelian group $X = \mathrm{RestrictedPrimeSqPrimal
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2304.00417v1`), Section 4, Remark 4.5
-  (`\label{re4}`, lines 725–757).
+* `main.tex` (`arXiv:2304.00417v1`), Section 4, Remark 4.5 (lines 725–757).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

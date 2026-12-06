@@ -22,8 +22,8 @@ and Joshua Zelinsky, *On 2-Near Perfect Numbers* (`arXiv:2310.01305v1`), in Lean
 axioms:
 - strongly pseudoperfect and strongly $2$-near-perfect predicates, complementary-divisor and
   simultaneous-subset characterizations, and counterexamples ($n = 36$ and $n = 84$) separating
-  `Nat.IsStronglyTwoNearPerfect` from the uncoupled conjunction
-  `Nat.IsStronglyPseudoperfect n ∧ Nat.IsTwoNearPerfect n`;
+  `IsStronglyTwoNearPerfect` from the uncoupled conjunction
+  `IsStronglyPseudoperfect n ∧ Nat.IsTwoNearPerfect n`;
 - verification of all seven strongly $2$-near-perfect numbers below $10^6$ ($156$, $352$, $6832$,
   $60976$, $91648$, $152812$, and the odd witness $260865$);
 - reduction of strongly $2$-near-perfect numbers of the form $2^k p$ ($p$ prime) to the third
@@ -35,117 +35,122 @@ axioms:
 ## Main declarations
 
 - **Strongly pseudoperfect & strongly $2$-near-perfect numbers**:
-  - `Nat.IsStronglyPseudoperfectWith`, `Nat.isStronglyPseudoperfectWith_def`,
-    `Nat.isStronglyPseudoperfectWith_iff`, `Nat.IsStronglyPseudoperfect`,
-    `Nat.isStronglyPseudoperfect_def`, `Nat.isStronglyPseudoperfect_iff`,
-    `Nat.instDecidableIsStronglyPseudoperfect`, `Nat.Perfect.isStronglyPseudoperfect`.
-  - `Nat.IsStronglyTwoNearPerfectWith`, `Nat.isStronglyTwoNearPerfectWith_def`,
-    `Nat.isStronglyTwoNearPerfectWith_iff`, `Nat.IsStronglyTwoNearPerfectWith.symm`,
-    `Nat.IsStronglyTwoNearPerfectWith.pair_eq`, `Nat.IsStronglyTwoNearPerfect`,
-    `Nat.isStronglyTwoNearPerfect_def`, `Nat.isStronglyTwoNearPerfect_iff`,
-    `Nat.instDecidableIsStronglyTwoNearPerfect`,
-    `Nat.IsStronglyTwoNearPerfect.isStronglyPseudoperfect_and_isTwoNearPerfect`.
-  - Equivalences and square parity: `Nat.odd_sigma_one_sq`,
-    `Nat.isStronglyTwoNearPerfect_iff_exists_divisor_add_eq`,
-    `Nat.isStronglyTwoNearPerfect_iff_exists_divisor_sub_eq`,
-    `Nat.isStronglyTwoNearPerfect_iff_exists_simultaneous_subset`.
+  - `IsStronglyPseudoperfectWith`, `isStronglyPseudoperfectWith_def`,
+    `isStronglyPseudoperfectWith_iff`, `IsStronglyPseudoperfect`,
+    `isStronglyPseudoperfect_def`, `isStronglyPseudoperfect_iff`,
+    `instDecidableIsStronglyPseudoperfect`, `Perfect.isStronglyPseudoperfect`.
+  - `IsStronglyTwoNearPerfectWith`, `isStronglyTwoNearPerfectWith_def`,
+    `isStronglyTwoNearPerfectWith_iff`, `IsStronglyTwoNearPerfectWith.symm`,
+    `IsStronglyTwoNearPerfectWith.pair_eq`, `IsStronglyTwoNearPerfect`,
+    `isStronglyTwoNearPerfect_def`, `isStronglyTwoNearPerfect_iff`,
+    `instDecidableIsStronglyTwoNearPerfect`,
+    `IsStronglyTwoNearPerfect.isStronglyPseudoperfect_and_isTwoNearPerfect`.
+  - Equivalences and square parity: `odd_sigma_one_sq`,
+    `isStronglyTwoNearPerfect_iff_exists_divisor_add_eq`,
+    `isStronglyTwoNearPerfect_iff_exists_divisor_sub_eq`,
+    `isStronglyTwoNearPerfect_iff_exists_simultaneous_subset`.
   - Uncoupled-conjunction counterexamples ($n = 36, 84$):
-    `Nat.isStronglyPseudoperfectWith_thirty_six`, `Nat.isStronglyPseudoperfect_thirty_six`,
-    `Nat.isTwoNearPerfectWith_one_eighteen_thirty_six_strong_ce`,
-    `Nat.isTwoNearPerfect_thirty_six`, `Nat.not_isStronglyTwoNearPerfect_thirty_six`,
-    `Nat.isStronglyPseudoperfectWith_eighty_four`, `Nat.isStronglyPseudoperfect_eighty_four`,
-    `Nat.isTwoNearPerfectWith_fourteen_forty_two_eighty_four`,
-    `Nat.isTwoNearPerfect_eighty_four`, `Nat.not_isStronglyTwoNearPerfect_eighty_four`,
-    `Nat.exists_isStronglyPseudoperfect_and_isTwoNearPerfect_not_exists_divisor_sub_eq`.
+    `isStronglyPseudoperfectWith_thirty_six`, `isStronglyPseudoperfect_thirty_six`,
+    `isTwoNearPerfectWith_one_eighteen_thirty_six_strong_ce`,
+    `isTwoNearPerfect_thirty_six`, `not_isStronglyTwoNearPerfect_thirty_six`,
+    `isStronglyPseudoperfectWith_eighty_four`, `isStronglyPseudoperfect_eighty_four`,
+    `isTwoNearPerfectWith_fourteen_forty_two_eighty_four`,
+    `isTwoNearPerfect_eighty_four`, `not_isStronglyTwoNearPerfect_eighty_four`,
+    `exists_isStronglyPseudoperfect_and_isTwoNearPerfect_not_exists_divisor_sub_eq`,
+    `not_forall_isStronglyPseudoperfect_and_isTwoNearPerfect_iff_exists_divisor_sub_eq`.
 - **Table of strongly $2$-near-perfect numbers $< 10^6$**:
-  - `Nat.isStronglyTwoNearPerfectWith_156`, `Nat.isStronglyTwoNearPerfect_156`,
-    `Nat.isStronglyTwoNearPerfectWith_352`, `Nat.isStronglyTwoNearPerfect_352`,
-    `Nat.isStronglyTwoNearPerfectWith_6832`, `Nat.isStronglyTwoNearPerfect_6832`,
-    `Nat.isStronglyTwoNearPerfectWith_60976`, `Nat.isStronglyTwoNearPerfect_60976`,
-    `Nat.isStronglyTwoNearPerfectWith_91648`, `Nat.isStronglyTwoNearPerfect_91648`,
-    `Nat.isStronglyTwoNearPerfectWith_152812`, `Nat.isStronglyTwoNearPerfect_152812`,
-    `Nat.isStronglyTwoNearPerfectWith_260865`, `Nat.isStronglyTwoNearPerfect_260865`,
-    `Nat.exists_odd_isStronglyTwoNearPerfect`.
+  - `isStronglyTwoNearPerfectWith_156`, `isStronglyTwoNearPerfect_156`,
+    `isStronglyTwoNearPerfectWith_352`, `isStronglyTwoNearPerfect_352`,
+    `isStronglyTwoNearPerfectWith_6832`, `isStronglyTwoNearPerfect_6832`,
+    `isStronglyTwoNearPerfectWith_60976`, `isStronglyTwoNearPerfect_60976`,
+    `isStronglyTwoNearPerfectWith_91648`, `isStronglyTwoNearPerfect_91648`,
+    `isStronglyTwoNearPerfectWith_152812`, `isStronglyTwoNearPerfect_152812`,
+    `isStronglyTwoNearPerfectWith_260865`, `isStronglyTwoNearPerfect_260865`,
+    `exists_odd_isStronglyTwoNearPerfect`.
 - **Classification of strongly $2$-near-perfect numbers of the form $2^k p$**:
   - Family 3 reduction & $k < 2a$ bound:
-    `Nat.isStronglyTwoNearPerfect_two_pow_mul_odd_prime_family_three`,
-    `Nat.IsStronglyTwoNearPerfect.two_pow_mul_prime_family_three`,
-    `Nat.two_pow_add_one_dvd_three_mul_two_pow_add_one_iff`,
-    `Nat.eq_two_of_two_pow_add_one_dvd_three_mul_two_pow_add_one`,
-    `Nat.eq_two_of_two_pow_add_one_dvd_three_mul_two_pow_add_one_of_pos_left`,
-    `Nat.twenty_nine_dvd_two_pow_fourteen_add_one_and_three_mul_two_pow_nine_add_one`,
-    `Nat.eq_add_two_and_mod_four_of_mul_one_add_two_pow_eq`,
-    `Nat.lt_two_mul_of_mul_one_add_two_pow_eq`,
-    `Nat.lt_two_mul_of_isStronglyTwoNearPerfect_two_pow_mul_prime`.
+    `isStronglyTwoNearPerfect_two_pow_mul_odd_prime_family_three`,
+    `IsStronglyTwoNearPerfect.two_pow_mul_prime_family_three`,
+    `two_pow_add_one_dvd_three_mul_two_pow_add_one_iff`,
+    `eq_two_of_two_pow_add_one_dvd_three_mul_two_pow_add_one`,
+    `eq_two_of_two_pow_add_one_dvd_three_mul_two_pow_add_one_of_pos_left`,
+    `two_pow_zero_add_one_dvd_three_mul_two_pow_zero_add_one_ne_two`,
+    `not_forall_two_pow_add_one_dvd_three_mul_two_pow_add_one_eq_two`,
+    `twenty_nine_dvd_two_pow_fourteen_add_one_and_three_mul_two_pow_nine_add_one`,
+    `eq_add_two_and_mod_four_of_mul_one_add_two_pow_eq`,
+    `lt_two_mul_of_mul_one_add_two_pow_eq`,
+    `lt_two_mul_of_isStronglyTwoNearPerfect_two_pow_mul_prime`.
   - Complete characterization & family table witnesses ($a = 3, 7$):
-    `Nat.isStronglyTwoNearPerfectWith_two_pow_add_two_mul_prime_of_mul_eq`,
-    `Nat.isStronglyTwoNearPerfectWith_two_pow_add_two_mul_prime_of_div`,
-    `Nat.isStronglyTwoNearPerfectWith_two_pow_mul_prime_description_of_mul_eq`,
-    `Nat.isStronglyTwoNearPerfectWith_two_pow_mul_prime_description`,
-    `Nat.isStronglyTwoNearPerfectWith_two_pow_mul_prime_iff`,
-    `Nat.isStronglyTwoNearPerfect_two_pow_mul_prime_iff`,
-    `Nat.isStronglyTwoNearPerfectWith_family_a_three`,
-    `Nat.isStronglyTwoNearPerfectWith_family_a_seven`.
+    `isStronglyTwoNearPerfectWith_two_pow_add_two_mul_prime_of_mul_eq`,
+    `isStronglyTwoNearPerfectWith_two_pow_add_two_mul_prime_of_div`,
+    `isStronglyTwoNearPerfectWith_two_pow_mul_prime_description_of_mul_eq`,
+    `isStronglyTwoNearPerfectWith_two_pow_mul_prime_description`,
+    `isStronglyTwoNearPerfectWith_two_pow_mul_prime_iff`,
+    `isStronglyTwoNearPerfect_two_pow_mul_prime_iff`,
+    `isStronglyTwoNearPerfectWith_family_a_three`,
+    `isStronglyTwoNearPerfectWith_family_a_seven`.
 
 ## Source correspondence
 
 - `arXiv:2310.01305v1`, Section 4 (Strongly 2 near perfect numbers):
-  - Introductory definitions, $\sigma(n) - d - n/d = 2n$ equivalence, and $< 10^6$ table (p. 17):
-    `Nat.IsStronglyPseudoperfectWith`, `Nat.IsStronglyPseudoperfect`,
-    `Nat.IsStronglyTwoNearPerfectWith`, `Nat.IsStronglyTwoNearPerfect`,
-    `Nat.isStronglyTwoNearPerfect_iff_exists_divisor_sub_eq`,
-    `Nat.isStronglyTwoNearPerfect_iff_exists_simultaneous_subset`,
-    `Nat.isStronglyTwoNearPerfectWith_156` through `Nat.isStronglyTwoNearPerfectWith_260865`.
-  - Lemma 14:
-    `Nat.isStronglyTwoNearPerfect_two_pow_mul_odd_prime_family_three`,
-    `Nat.IsStronglyTwoNearPerfect.two_pow_mul_prime_family_three`.
-  - Lemma 15:
-    `Nat.lt_two_mul_of_isStronglyTwoNearPerfect_two_pow_mul_prime`,
-    `Nat.lt_two_mul_of_mul_one_add_two_pow_eq`.
-  - Proposition 16:
-    `Nat.isStronglyTwoNearPerfectWith_two_pow_mul_prime_description`,
-    `Nat.isStronglyTwoNearPerfectWith_two_pow_mul_prime_description_of_mul_eq`,
-    `Nat.isStronglyTwoNearPerfectWith_two_pow_mul_prime_iff`,
-    `Nat.isStronglyTwoNearPerfect_two_pow_mul_prime_iff`.
-  - Lemma 17 and shared-prime-divisor remark (p. 19):
-    `Nat.two_pow_add_one_dvd_three_mul_two_pow_add_one_iff`,
-    `Nat.eq_two_of_two_pow_add_one_dvd_three_mul_two_pow_add_one`,
-    `Nat.eq_two_of_two_pow_add_one_dvd_three_mul_two_pow_add_one_of_pos_left`,
-    `Nat.twenty_nine_dvd_two_pow_fourteen_add_one_and_three_mul_two_pow_nine_add_one`.
-  - Table of primes $(2^{a+3} - 2^a - 1) / 5$ ($a = 3, 7$, p. 19):
-    `Nat.isStronglyTwoNearPerfectWith_family_a_three`,
-    `Nat.isStronglyTwoNearPerfectWith_family_a_seven`.
+  - Introductory definitions, $\sigma(n) - d - n/d = 2n$ equivalence, and $< 10^6$ table
+    (`main.tex:705–721`):
+    `IsStronglyPseudoperfectWith`, `IsStronglyPseudoperfect`,
+    `IsStronglyTwoNearPerfectWith`, `IsStronglyTwoNearPerfect`,
+    `isStronglyTwoNearPerfect_iff_exists_divisor_sub_eq`,
+    `isStronglyTwoNearPerfect_iff_exists_simultaneous_subset`,
+    `isStronglyTwoNearPerfectWith_156` through `isStronglyTwoNearPerfectWith_260865`.
+  - Lemma 14 (`main.tex:726–731`):
+    `isStronglyTwoNearPerfect_two_pow_mul_odd_prime_family_three`,
+    `IsStronglyTwoNearPerfect.two_pow_mul_prime_family_three`.
+  - Lemma 15 (`main.tex:733–760`):
+    `lt_two_mul_of_isStronglyTwoNearPerfect_two_pow_mul_prime`,
+    `lt_two_mul_of_mul_one_add_two_pow_eq`.
+  - Proposition 16 (`main.tex:763–765, 804–811`):
+    `isStronglyTwoNearPerfectWith_two_pow_mul_prime_description`,
+    `isStronglyTwoNearPerfectWith_two_pow_mul_prime_description_of_mul_eq`,
+    `isStronglyTwoNearPerfectWith_two_pow_mul_prime_iff`,
+    `isStronglyTwoNearPerfect_two_pow_mul_prime_iff`.
+  - Lemma 17 and shared-prime-divisor remark (`main.tex:769–802`):
+    `two_pow_add_one_dvd_three_mul_two_pow_add_one_iff`,
+    `eq_two_of_two_pow_add_one_dvd_three_mul_two_pow_add_one`,
+    `eq_two_of_two_pow_add_one_dvd_three_mul_two_pow_add_one_of_pos_left`,
+    `two_pow_zero_add_one_dvd_three_mul_two_pow_zero_add_one_ne_two`,
+    `twenty_nine_dvd_two_pow_fourteen_add_one_and_three_mul_two_pow_nine_add_one`.
+  - Table of primes $(2^{a+3} - 2^a - 1) / 5$ ($a = 3, 7$, `main.tex:814–832`):
+    `isStronglyTwoNearPerfectWith_family_a_three`,
+    `isStronglyTwoNearPerfectWith_family_a_seven`.
 
 ## Formalization Notes
 
-- **Section 4 introductory prose (`arXiv:2310.01305v1`, p. 17, line 705)**:
+- **Section 4 introductory prose (`arXiv:2310.01305v1`, `main.tex:705`)**:
   The text defines $n$ to be strongly $2$-near-perfect if $n$ is strongly pseudoperfect and also
   $2$-near-perfect, and immediately states that this is equivalent to $n$ having a divisor $d$ such
   that $\sigma(n) - d - n/d = 2n$. That equivalence holds when a single divisor subset
   $S \subseteq D(n)$ witnesses strong pseudoperfectness with complement $D(n) \setminus S$ of
-  cardinality $2$ (`Nat.isStronglyTwoNearPerfect_iff_exists_simultaneous_subset`). If the subsets
-  witnessing `Nat.IsStronglyPseudoperfect n` and `Nat.IsTwoNearPerfect n` are allowed to be chosen
+  cardinality $2$ (`isStronglyTwoNearPerfect_iff_exists_simultaneous_subset`). If the subsets
+  witnessing `IsStronglyPseudoperfect n` and `IsTwoNearPerfect n` are allowed to be chosen
   independently, the reverse implication does not hold: for example, $n = 36$ (strongly
   pseudoperfect via $\{1, 2, 3, 12, 18, 36\}$ and $2$-near-perfect via omitted divisors $\{1, 18\}$)
   and the non-square $n = 84$ (strongly pseudoperfect via $\{1, 2, 6, 7, 12, 14, 42, 84\}$ and
   $2$-near-perfect via omitted divisors $\{14, 42\}$) satisfy both properties while admitting no
   divisor $d \mid n$ with $\sigma(n) - d - n/d = 2n$
-  (`Nat.exists_isStronglyPseudoperfect_and_isTwoNearPerfect_not_exists_divisor_sub_eq`). Every
+  (`exists_isStronglyPseudoperfect_and_isTwoNearPerfect_not_exists_divisor_sub_eq`). Every
   subsequent argument in Section 4 uses the complementary-divisor condition $d_1 d_2 = n$
-  (`Nat.IsStronglyTwoNearPerfect`).
-## Implementation notes
-
-- Following the source paper's standing convention $\mathbb{N} = \mathbb{Z}_{\ge 1}$ (contrasted
-  with "non-negative integers" in Section 3), Lemma 17 takes
-  `1 ≤ b` (or `1 ≤ a`); over `ℕ = ℤ_{≥ 0}`, `(a, b) = (0, 0)` is the sole additional solution,
-  captured in `Nat.two_pow_add_one_dvd_three_mul_two_pow_add_one_iff`.
+  (`IsStronglyTwoNearPerfect`).
+- **Lemma 17 positive-exponent convention (`arXiv:2310.01305v1`, `main.tex:769`)**:
+  Following the source paper's standing convention $\mathbb{N} = \mathbb{Z}_{\ge 1}$ (contrasted
+  with "non-negative integers" in Section 3), Lemma 17 takes `1 ≤ b` (or `1 ≤ a`); over Lean's
+  `ℕ = ℤ_{≥ 0}`, `(a, b) = (0, 0)` is the sole additional solution (`2 ∣ 4`, witnessed by
+  `two_pow_zero_add_one_dvd_three_mul_two_pow_zero_add_one_ne_two`), captured in the full `ℕ`
+  biconditional `two_pow_add_one_dvd_three_mul_two_pow_add_one_iff`.
 -/
 
-@[expose] public section
+public section
 
-namespace Nat
+namespace Papers.arxiv_2310_01305
 
-open Finset
+open Nat Finset
 open scoped ArithmeticFunction.sigma
 
 /-! ### Strongly Pseudoperfect and Strongly $2$-Near-Perfect Numbers -/
@@ -154,7 +159,7 @@ section PredicatesAndEquivalences
 
 /-- `n` is strongly pseudoperfect with witness `S`: `0 < n`, `S ⊆ n.divisors`, `S` is closed under
 divisor complementation `d ↦ n / d`, and `∑ d ∈ S, d = 2 * n`. -/
-def IsStronglyPseudoperfectWith (S : Finset ℕ) (n : ℕ) : Prop :=
+@[expose] def IsStronglyPseudoperfectWith (S : Finset ℕ) (n : ℕ) : Prop :=
   0 < n ∧ S ⊆ n.divisors ∧ (∀ d ∈ n.divisors, d ∈ S ↔ n / d ∈ S) ∧ ∑ d ∈ S, d = 2 * n
 deriving Decidable
 
@@ -162,7 +167,7 @@ theorem isStronglyPseudoperfectWith_def (S : Finset ℕ) (n : ℕ) :
     IsStronglyPseudoperfectWith S n =
       (0 < n ∧ S ⊆ n.divisors ∧ (∀ d ∈ n.divisors, d ∈ S ↔ n / d ∈ S) ∧ ∑ d ∈ S, d = 2 * n) :=
   rfl
-@[simp, grind =] theorem isStronglyPseudoperfectWith_iff {S : Finset ℕ} {n : ℕ} :
+@[grind =] theorem isStronglyPseudoperfectWith_iff {S : Finset ℕ} {n : ℕ} :
     IsStronglyPseudoperfectWith S n ↔
       0 < n ∧ S ⊆ n.divisors ∧ (∀ d ∈ n.divisors, d ∈ S ↔ n / d ∈ S) ∧ ∑ d ∈ S, d = 2 * n :=
   Iff.rfl
@@ -182,10 +187,11 @@ theorem IsStronglyPseudoperfectWith.sum_eq {S : Finset ℕ} {n : ℕ}
 
 /-- A natural number `n` is strongly pseudoperfect if some `S ⊆ n.divisors` witnesses
 `IsStronglyPseudoperfectWith S n`. -/
-def IsStronglyPseudoperfect (n : ℕ) : Prop := ∃ S : Finset ℕ, IsStronglyPseudoperfectWith S n
+@[expose] def IsStronglyPseudoperfect (n : ℕ) : Prop :=
+  ∃ S : Finset ℕ, IsStronglyPseudoperfectWith S n
 theorem isStronglyPseudoperfect_def (n : ℕ) :
     IsStronglyPseudoperfect n = ∃ S : Finset ℕ, IsStronglyPseudoperfectWith S n := rfl
-@[simp, grind =] theorem isStronglyPseudoperfect_iff {n : ℕ} :
+@[grind =] theorem isStronglyPseudoperfect_iff {n : ℕ} :
     IsStronglyPseudoperfect n ↔ ∃ S : Finset ℕ, IsStronglyPseudoperfectWith S n := Iff.rfl
 theorem isStronglyPseudoperfect_iff_mem_powerset {n : ℕ} :
     IsStronglyPseudoperfect n ↔
@@ -194,7 +200,8 @@ theorem isStronglyPseudoperfect_iff_mem_powerset {n : ℕ} :
   ⟨fun ⟨S, hp, hs, hc, hsum⟩ ↦ ⟨hp, S, mem_powerset.mpr hs, hc, hsum⟩,
    fun ⟨hp, S, hs, hc, hsum⟩ ↦ ⟨S, hp, mem_powerset.mp hs, hc, hsum⟩⟩
 /-- Computable decidability of `IsStronglyPseudoperfect` via `n.divisors.powerset`. -/
-instance instDecidableIsStronglyPseudoperfect (n : ℕ) : Decidable (IsStronglyPseudoperfect n) :=
+instance instDecidableIsStronglyPseudoperfect (n : ℕ) :
+    Decidable (IsStronglyPseudoperfect n) :=
   decidable_of_iff' _ isStronglyPseudoperfect_iff_mem_powerset
 /-- Positivity of a strongly pseudoperfect number. -/
 theorem IsStronglyPseudoperfect.pos {n : ℕ} (h : IsStronglyPseudoperfect n) : 0 < n :=
@@ -209,12 +216,12 @@ theorem Perfect.isStronglyPseudoperfect {n : ℕ} (h : n.Perfect) :
 
 /-- `n` is strongly `2`-near-perfect with omitted divisors `d₁` and `d₂` if
 `IsTwoNearPerfectWith d₁ d₂ n` holds and `d₁ * d₂ = n`. -/
-def IsStronglyTwoNearPerfectWith (d₁ d₂ n : ℕ) : Prop :=
+@[expose] def IsStronglyTwoNearPerfectWith (d₁ d₂ n : ℕ) : Prop :=
   IsTwoNearPerfectWith d₁ d₂ n ∧ d₁ * d₂ = n
 deriving Decidable
 theorem isStronglyTwoNearPerfectWith_def (d₁ d₂ n : ℕ) :
     IsStronglyTwoNearPerfectWith d₁ d₂ n = (IsTwoNearPerfectWith d₁ d₂ n ∧ d₁ * d₂ = n) := rfl
-@[simp, grind =] theorem isStronglyTwoNearPerfectWith_iff {d₁ d₂ n : ℕ} :
+@[grind =] theorem isStronglyTwoNearPerfectWith_iff {d₁ d₂ n : ℕ} :
     IsStronglyTwoNearPerfectWith d₁ d₂ n ↔ IsTwoNearPerfectWith d₁ d₂ n ∧ d₁ * d₂ = n := Iff.rfl
 /-- Underlying `IsTwoNearPerfectWith` witness of `IsStronglyTwoNearPerfectWith`. -/
 theorem IsStronglyTwoNearPerfectWith.isTwoNearPerfectWith {d₁ d₂ n : ℕ}
@@ -268,13 +275,13 @@ theorem IsStronglyTwoNearPerfectWith.pair_eq {d₁ d₂ e₁ e₂ n : ℕ}
 
 /-- A natural number `n` is strongly `2`-near-perfect if some pair `(d₁, d₂)` witnesses
 `IsStronglyTwoNearPerfectWith d₁ d₂ n`. -/
-def IsStronglyTwoNearPerfect (n : ℕ) : Prop :=
+@[expose] def IsStronglyTwoNearPerfect (n : ℕ) : Prop :=
   ∃ d₁ d₂ : ℕ, IsStronglyTwoNearPerfectWith d₁ d₂ n
 
 theorem isStronglyTwoNearPerfect_def (n : ℕ) :
     IsStronglyTwoNearPerfect n = ∃ d₁ d₂ : ℕ, IsStronglyTwoNearPerfectWith d₁ d₂ n := rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isStronglyTwoNearPerfect_iff {n : ℕ} :
     IsStronglyTwoNearPerfect n ↔ ∃ d₁ d₂ : ℕ, IsStronglyTwoNearPerfectWith d₁ d₂ n := Iff.rfl
 
@@ -477,6 +484,17 @@ theorem exists_isStronglyPseudoperfect_and_isTwoNearPerfect_not_exists_divisor_s
     not_isStronglyTwoNearPerfect_eighty_four
       (isStronglyTwoNearPerfect_iff_exists_divisor_sub_eq.mpr ⟨by decide, hex⟩)⟩
 
+/-- Direct refutation of the Section 4 prose equivalence: it is false that every natural number
+`n` satisfies `(IsStronglyPseudoperfect n ∧ IsTwoNearPerfect n) ↔
+∃ d ∈ n.divisors, σ 1 n - d - n / d = 2 * n`. -/
+theorem not_forall_isStronglyPseudoperfect_and_isTwoNearPerfect_iff_exists_divisor_sub_eq :
+    ¬ ∀ n : ℕ, (IsStronglyPseudoperfect n ∧ IsTwoNearPerfect n ↔
+      ∃ d ∈ n.divisors, σ 1 n - d - n / d = 2 * n) := by
+  intro hall
+  obtain ⟨n, hSP, hNP, hnot⟩ :=
+    exists_isStronglyPseudoperfect_and_isTwoNearPerfect_not_exists_divisor_sub_eq
+  exact hnot ((hall n).mp ⟨hSP, hNP⟩)
+
 end Counterexamples
 
 /-! ### All Seven Strongly $2$-Near-Perfect Numbers Below $10^6$ -/
@@ -637,8 +655,9 @@ theorem isStronglyTwoNearPerfect_two_pow_mul_odd_prime_family_three {n k p : ℕ
       (p : ℚ) = ((2 : ℚ) ^ (k + 1) - (2 : ℚ) ^ a - 1) / (1 + (2 : ℚ) ^ (k - a)) := by
   subst hn
   obtain ⟨d₁, d₂, hw⟩ := h
-  have hk1 : 1 ≤ k := hw.isTwoNearPerfectWith.one_le_exp_of_two_pow_mul_prime hp
-  rcases hw.isTwoNearPerfectWith.two_pow_mul_prime_cases hp with
+  have hk1 : 1 ≤ k :=
+    IsTwoNearPerfectWith.one_le_exp_of_two_pow_mul_prime hp hw.isTwoNearPerfectWith
+  rcases IsTwoNearPerfectWith.two_pow_mul_prime_cases hp hw.isTwoNearPerfectWith with
     ⟨_, hpair⟩ | ⟨a, b, _, _, _, _, _, hpair⟩ |
       ⟨a, b, ha, _, hb, _, hmul_eq, hdvd, hp_div, hpair⟩ |
       ⟨a, b, _, _, _, _, _, _, hpair⟩
@@ -665,7 +684,7 @@ theorem isStronglyTwoNearPerfect_two_pow_mul_odd_prime_family_three {n k p : ℕ
       · exact hw.isTwoNearPerfectWith
       · exact hw.isTwoNearPerfectWith.symm
     exact ⟨a, ha, by omega, hmul_eq, hdvd, hp_div,
-      h2NP.two_pow_mul_prime_case_three_eq_rat hp⟩
+      IsTwoNearPerfectWith.two_pow_mul_prime_case_three_eq_rat hp h2NP⟩
   · exfalso
     have hprod : 2 ^ (a + b) * p ^ 2 = 2 ^ k * p ^ 1 := by
       calc 2 ^ (a + b) * p ^ 2 = (2 ^ a * p) * (2 ^ b * p) := by rw [pow_add]; ring
@@ -684,7 +703,7 @@ theorem IsStronglyTwoNearPerfect.two_pow_mul_prime_family_three {k p : ℕ} (hp 
       (p : ℚ) = ((2 : ℚ) ^ (k + 1) - (2 : ℚ) ^ a - 1) / (1 + (2 : ℚ) ^ (k - a)) := by
   obtain ⟨d₁, d₂, hw⟩ := h
   exact isStronglyTwoNearPerfect_two_pow_mul_odd_prime_family_three ⟨d₁, d₂, hw⟩ rfl hp
-    hw.isTwoNearPerfectWith.ne_two_of_two_pow_mul
+    (IsTwoNearPerfectWith.ne_two_of_two_pow_mul hw.isTwoNearPerfectWith)
 
 private lemma three_dvd_two_pow_odd_add_one (t : ℕ) : 3 ∣ 2 ^ (2 * t + 1) + 1 := by
   induction t with
@@ -836,6 +855,20 @@ theorem eq_two_of_two_pow_add_one_dvd_three_mul_two_pow_add_one_of_pos_left {a b
   · omega
   · rfl
 
+/-- Boundary witness over `ℕ = ℤ_{≥ 0}`: `(a, b) = (0, 0)` satisfies `(2 ^ 0 + 1) ∣ (3 * 2 ^ 0 + 1)`
+with `b ≠ 2`, explaining why Lemma 17 requires positive exponents (`1 ≤ a` or `1 ≤ b`). -/
+theorem two_pow_zero_add_one_dvd_three_mul_two_pow_zero_add_one_ne_two :
+    (2 ^ 0 + 1) ∣ (3 * 2 ^ 0 + 1) ∧ (0 : ℕ) ≠ 2 := by
+  decide
+
+/-- Over unconstrained `ℕ`, `∀ a b, (2 ^ b + 1) ∣ (3 * 2 ^ a + 1) → b = 2` is false, witnessed by
+`(a, b) = (0, 0)`. -/
+theorem not_forall_two_pow_add_one_dvd_three_mul_two_pow_add_one_eq_two :
+    ¬ ∀ a b : ℕ, (2 ^ b + 1) ∣ (3 * 2 ^ a + 1) → b = 2 := by
+  intro hall
+  exact two_pow_zero_add_one_dvd_three_mul_two_pow_zero_add_one_ne_two.2
+    (hall 0 0 two_pow_zero_add_one_dvd_three_mul_two_pow_zero_add_one_ne_two.1)
+
 /-- Counterexample showing `(2 ^ b + 1) ∣ (3 * 2 ^ a + 1) → b = 2` cannot be strengthened to
 shared prime divisors: the prime `29 ≠ 5` divides both `2 ^ 14 + 1` (`14` even) and
 `3 * 2 ^ 9 + 1`. -/
@@ -909,7 +942,7 @@ theorem lt_two_mul_of_isStronglyTwoNearPerfect_two_pow_mul_prime {n k p a : ℕ}
     k < 2 * a := by
   subst hn
   obtain ⟨d₁, d₂, hw⟩ := h
-  have hp2 : p ≠ 2 := hw.isTwoNearPerfectWith.ne_two_of_two_pow_mul
+  have hp2 : p ≠ 2 := IsTwoNearPerfectWith.ne_two_of_two_pow_mul hw.isTwoNearPerfectWith
   have hp3 : 3 ≤ p := by have := hp.two_le; omega
   obtain ⟨hak, heq⟩ := add_eq_of_rat_zpow_eq (by omega) hp_eq
   exact lt_two_mul_of_mul_one_add_two_pow_eq hak (by omega) heq
@@ -1033,4 +1066,4 @@ theorem isStronglyTwoNearPerfectWith_family_a_seven :
 
 end PowerOfTwoMulPrime
 
-end Nat
+end Papers.arxiv_2310_01305

@@ -55,7 +55,7 @@ networks under unit-mean exponential (Rayleigh power) small-scale fading:
 - Explicit product-space non-vacuity construction (`exists_rayleigh_fsa_channel`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2303_03895
 
@@ -654,7 +654,7 @@ noncomputable def bipolarFactor (F : ℕ) (η r α θ : ℝ) (x : EuclideanSpace
 
 /-- Definitional equation for `bipolarFactor`. -/
 theorem bipolarFactor_def (F : ℕ) (η r α θ : ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
-    bipolarFactor F η r α θ x = 1 - (η / F) / (1 + ‖x‖ ^ α / (θ * r ^ α)) :=
+    bipolarFactor F η r α θ x = 1 - (η / F) / (1 + ‖x‖ ^ α / (θ * r ^ α)) := by
   rfl
 
 /-- Strict positivity of `bipolarFactor` for any nonzero interferer location. -/
@@ -695,7 +695,7 @@ noncomputable def bipolarMuOfMeasure (F : ℕ) (η r α θ : ℝ)
 theorem bipolarMuOfMeasure_def (F : ℕ) (η r α θ : ℝ)
     (Φ : Measure (EuclideanSpace ℝ (Fin 2))) :
     bipolarMuOfMeasure F η r α θ Φ =
-      Real.exp (∫ x, Real.log (bipolarFactor F η r α θ x) ∂Φ) :=
+      Real.exp (∫ x, Real.log (bipolarFactor F η r α θ x) ∂Φ) := by
   rfl
 
 /-- Counting-measure bridge identifying `bipolarMuOfMeasure` on a countable sum of Dirac masses
@@ -790,7 +790,7 @@ noncomputable def cellularFactor (F : ℕ) (η r α ε θ : ℝ)
 theorem cellularFactor_def (F : ℕ) (η r α ε θ : ℝ)
     (p : EuclideanSpace ℝ (Fin 2) × ℝ) :
     cellularFactor F η r α ε θ p =
-      1 - (η / F) / (1 + ‖p.1‖ ^ α / (θ * p.2 ^ (α * ε) * r ^ (α * (1 - ε)))) :=
+      1 - (η / F) / (1 + ‖p.1‖ ^ α / (θ * p.2 ^ (α * ε) * r ^ (α * (1 - ε)))) := by
   rfl
 
 /-- Strict positivity of `cellularFactor` for `p.1 ≠ 0` and `0 < p.2`. -/
@@ -835,7 +835,7 @@ noncomputable def cellularMuOfMeasure (F : ℕ) (η r α ε θ : ℝ)
 theorem cellularMuOfMeasure_def (F : ℕ) (η r α ε θ : ℝ)
     (Φ : Measure (EuclideanSpace ℝ (Fin 2) × ℝ)) :
     cellularMuOfMeasure F η r α ε θ Φ =
-      Real.exp (∫ p, Real.log (cellularFactor F η r α ε θ p) ∂Φ) :=
+      Real.exp (∫ p, Real.log (cellularFactor F η r α ε θ p) ∂Φ) := by
   rfl
 
 /-- Counting-measure bridge identifying `cellularMuOfMeasure` on a countable sum of marked
@@ -872,6 +872,10 @@ theorem cellularMuOfMeasure_sum_dirac {F : ℕ} (hF : 1 ≤ F) {η r α ε θ : 
 /-- Transmit power under fractional power control capped at maximum power `P_max`. -/
 noncomputable def maxPowerTransmit (P_tx P_max α ε R : ℝ) : ℝ :=
   min (P_tx * R ^ (α * ε)) P_max
+
+/-- Definitional equation for `maxPowerTransmit`. -/
+theorem maxPowerTransmit_def (P_tx P_max α ε R : ℝ) :
+    maxPowerTransmit P_tx P_max α ε R = min (P_tx * R ^ (α * ε)) P_max := by rfl
 
 /-- Equivalence of `maxPowerTransmit` with the threshold piecewise definition at
 `R = (P_max / P_tx) ^ (α * ε)⁻¹`. -/

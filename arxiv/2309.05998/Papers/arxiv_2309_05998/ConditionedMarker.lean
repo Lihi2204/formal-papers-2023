@@ -44,11 +44,10 @@ correlated branching Brownian motion witness.)
   `Papers.arxiv_2309_05998.bhMarkedCampbell_prod_bhLineageSet`: random marker point measure,
   Campbell
   measure, finite total mass, intensity factorization, simplicity under `(M2)`, and the joint
-  Campbell formula (`\eqref{fullformula3cw}`).
+  Campbell formula (`II.tex:302-306`).
 - `Papers.arxiv_2309_05998.condKernel_bhMarkedCampbell_eq`,
   `Papers.arxiv_2309_05998.condKernel_bhMarkedCampbell_condKernel_eq`: conditional lineage law
-  given a
-  prescribed marker value (`\label{th:CW}`, `\eqref{fullformula2cw}`).
+  given a prescribed marker value (Theorem 5.1, Equation (5.1)).
 - `Papers.arxiv_2309_05998.infinitePi_nnrealExpMeasure_bhRenewalSlice_inter`,
   `Papers.arxiv_2309_05998.condKernel_bhMarkedCampbell_nnrealExpMeasure_eq`: exponential lifetime
   specialization (`II.tex:333-335`) yielding a time-homogeneous Poisson process of rate
@@ -59,7 +58,7 @@ correlated branching Brownian motion witness.)
 ## Source correspondence
 
 - `II.tex`:
-  - Section 5 (`\label{secCRW}`, `II.tex:261-335`):
+  - Section 5 (`II.tex:261-335`):
     `Papers.arxiv_2309_05998.IsTreeIndependentMarker`,
     `Papers.arxiv_2309_05998.HasPairwiseDistinctAliveMarkers`,
     `Papers.arxiv_2309_05998.bhMarkerPointMeasure`, `Papers.arxiv_2309_05998.bhMarkedCampbell`,
@@ -70,7 +69,7 @@ correlated branching Brownian motion witness.)
 
 ## Formalization Notes
 
-- In `II.tex:289-331` (`\label{th:CW}`, `\eqref{fullformula2cw}`, `\eqref{fullformula3cw}`),
+- In `II.tex:289-331` (Theorem 5.1, Equation (5.1), and Campbell identity `II.tex:302-306`),
   right-continuity of `bhPopSize` (`B_u \le T < D_u`) requires `bhRenewalSlice T j`
   (`\tau_j \le T < \tau_{j+1}`) rather than `\tau_{j+1} \ge T` or strict `t_j < T`, and at `j = 0`
   (`II.tex:312`) the survival event is `\tau_1 > T` rather than `\tau_1 \le T`;
@@ -83,7 +82,7 @@ correlated branching Brownian motion witness.)
   captures directly without set-intersection ambiguity.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -173,7 +172,7 @@ def bhLineageOf (ω : List ℕ → ℕ × ℝ≥0) (u : List ℕ) : BhLineage :=
 /-- Definitional unfolding of `Papers.arxiv_2309_05998.bhLineageOf`. -/
 theorem bhLineageOf_def (ω : List ℕ → ℕ × ℝ≥0) (u : List ℕ) :
     bhLineageOf ω u =
-      ⟨u.length, bhLineageTimesLen u.length ω u, bhLineageOffspringLen u.length ω u⟩ := rfl
+      ⟨u.length, bhLineageTimesLen u.length ω u, bhLineageOffspringLen u.length ω u⟩ := by rfl
 
 /-- Measurability of `Papers.arxiv_2309_05998.bhLineageOf · u`. -/
 @[fun_prop]
@@ -192,7 +191,7 @@ def bhLineageSet (j : ℕ) (A : Set (Fin j → ℝ≥0)) (ℓ : Fin j → ℕ) :
 /-- Definitional unfolding of `Papers.arxiv_2309_05998.bhLineageSet`. -/
 theorem bhLineageSet_def (j : ℕ) (A : Set (Fin j → ℝ≥0)) (ℓ : Fin j → ℕ) :
     bhLineageSet j A ℓ =
-      @Sigma.mk ℕ (fun n ↦ (Fin n → ℝ≥0) × (Fin n → ℕ)) j '' (A ×ˢ {ℓ}) := rfl
+      @Sigma.mk ℕ (fun n ↦ (Fin n → ℝ≥0) × (Fin n → ℕ)) j '' (A ×ˢ {ℓ}) := by rfl
 
 /-- Membership characterization for `Papers.arxiv_2309_05998.bhLineageSet`. -/
 theorem mem_bhLineageSet_iff {j : ℕ} {A : Set (Fin j → ℝ≥0)} {ℓ : Fin j → ℕ} {z : BhLineage} :
@@ -322,7 +321,7 @@ theorem bhMarkerPointMeasure_def {Ω E : Type*} [MeasurableSpace E]
     (ω_BH : Ω → (List ℕ → ℕ × ℝ≥0)) (M : Ω → List ℕ → E) (T : ℝ≥0) (ω : Ω) :
     bhMarkerPointMeasure ω_BH M T ω =
       Measure.sum fun u : List ℕ ↦
-        (bhAliveAtSet (ω_BH ω) T).indicator (fun u ↦ Measure.dirac (M ω u)) u := rfl
+        (bhAliveAtSet (ω_BH ω) T).indicator (fun u ↦ Measure.dirac (M ω u)) u := by rfl
 
 @[simp]
 theorem bhMarkerPointMeasure_apply {Ω E : Type*} [MeasurableSpace E]
@@ -375,7 +374,7 @@ theorem bhMarkedCampbell_def {Ω E : Type*} [MeasurableSpace Ω] [MeasurableSpac
     bhMarkedCampbell P ω_BH M T =
       Measure.sum fun u : List ℕ ↦
         (P.restrict {ω | u ∈ bhAliveAtSet (ω_BH ω) T}).map
-          (fun ω ↦ (M ω u, bhLineageOf (ω_BH ω) u)) := rfl
+          (fun ω ↦ (M ω u, bhLineageOf (ω_BH ω) u)) := by rfl
 
 /-- Evaluation of `Papers.arxiv_2309_05998.bhMarkedCampbell` on arbitrary sets. -/
 theorem bhMarkedCampbell_apply {Ω E : Type*} [MeasurableSpace Ω] [MeasurableSpace E]
@@ -553,7 +552,7 @@ theorem lintegral_bhMarkerPointMeasure_eq {Ω E : Type*} [MeasurableSpace Ω] [M
           rw [← lintegral_bhPopCount_eq_tsum_measure,
             ofReal_bhMean_eq_lintegral_bhPopCount ν_off μ h0]
 
-/-- Joint Campbell identity (`\eqref{fullformula3cw}`, `II.tex:303`) for
+/-- Joint Campbell identity (`II.tex:302-306`) for
 `Papers.arxiv_2309_05998.bhMarkedCampbell` on `B ×ˢ bhLineageSet j A ℓ`. -/
 theorem bhMarkedCampbell_prod_bhLineageSet {Ω E : Type*} [MeasurableSpace Ω] [MeasurableSpace E]
     {P : Measure Ω} {ν_off : Measure ℕ} {μ : Measure ℝ≥0} {ν : Measure E}
@@ -618,7 +617,7 @@ theorem bhMarkedCampbell_prod_bhLineageSet {Ω E : Type*} [MeasurableSpace Ω] [
   rw [htsum_eq, lintegral_tsum_bhAliveAtSet_lineage ν_off μ T j hA ℓ]
 
 /-- Explicit comprehension form of `Papers.arxiv_2309_05998.bhMarkedCampbell_prod_bhLineageSet`
-(`\eqref{fullformula3cw}`, `II.tex:303`). -/
+(`II.tex:302-306`). -/
 theorem bhMarkedCampbell_prod_setOf {Ω E : Type*} [MeasurableSpace Ω] [MeasurableSpace E]
     {P : Measure Ω} {ν_off : Measure ℕ} {μ : Measure ℝ≥0} {ν : Measure E}
     [IsProbabilityMeasure ν_off] [IsProbabilityMeasure μ]
@@ -660,7 +659,7 @@ theorem bhMarkedCampbell_eq_prod_snd {Ω E : Type*} [MeasurableSpace Ω] [Measur
   simp_rw [hterm B hB, hterm Set.univ MeasurableSet.univ, measure_univ, mul_one,
     ENNReal.tsum_mul_right, mul_comm _ (ν B)]
 
-/-- **Conditioned ancestral lineage theorem** (`\label{th:CW}`, `\eqref{fullformula2cw}`,
+/-- **Conditioned ancestral lineage theorem** (Theorem 5.1, Equation (5.1),
 repaired with `bhRenewalSlice`): for any Markov kernel `κ : Kernel E BhLineage` disintegrating
 `bhMarkedCampbell P ω_BH M T`, for `ν`-almost all `s : E`, `κ s (bhLineageSet j A ℓ)` equals
 `(bhMean ν_off μ T)⁻¹ * (∏ i, ℓ i * ν_off {ℓ i}) * (infinitePi μ) (bhRenewalSlice T j ∩ ...)`. -/
@@ -1069,7 +1068,7 @@ theorem condKernel_bhMarkedCampbell_nnrealExpMeasure_eq {Ω E : Type*} [Measurab
                 rw [← Real.exp_add]; congr 2; ring
 
 /-- Deterministic-lifetime boundary witness for the `bhRenewalSlice`
-(`\tau_j \le T < \tau_{j+1}`) repair of `\label{th:CW}` (`II.tex:289-312`): for
+(`τ_j ≤ T < τ_{j+1}`) repair of Theorem 5.1 (`II.tex:289-312`): for
 `ν_off = binaryOffspringMeasure (1 / 4) 0 (3 / 4)`, `μ = Measure.dirac 1`, `T = 1`, `j = 0`, the
 Campbell mass at `j = 0` is `0` (matching `\tau_1 > 1`), whereas `(Measure.dirac 1) (Ici 1) = 1`
 and `(Measure.dirac 1) (Iic 1) = 1`. -/

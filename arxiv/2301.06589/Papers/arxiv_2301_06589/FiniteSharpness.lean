@@ -45,23 +45,29 @@ standard Lean axioms.
 
 ## Source correspondence
 
-- `main.tex`, Section 2.2 (`\label{sec-finite}`, lines 236–367):
+- `main.tex`, Subsection 2.2 (lines 236–367):
   - Display definition of `M(N)` (lines 243–250): `maxOrbitPeriod`
-  - Lemma 2.5 (`\label{lem-lcm}`, lines 252–274): `maxPairLcm`, `maxOrbitPeriod_eq_max_lcm`,
+  - Lemma 2.5 (lines 252–274): `maxPairLcm`, `maxOrbitPeriod_eq_max_lcm`,
     `maxOrbitPeriod_eq_max_sSup_lcm`
-  - Theorem 2.6 (`\label{theor2}`, lines 276–299):
+  - Theorem 2.6 (lines 276–299):
     `isAdmissiblePlasticityDefect_div_maxOrbitPeriod_sub_one`,
     `ofReal_div_maxOrbitPeriod_sub_one_le_plasticityModulus`
-  - Theorem 2.7 (`\label{theo-fin-sharp}`, lines 300–366): `exists_sharpFiniteMetricSpace`,
+  - Theorem 2.7 (lines 300–366): `exists_sharpFiniteMetricSpace`,
     `exists_card_eq_plasticityModulus_lt`, `iInf_plasticityModulus_fin_eq`
 
 ## Formalization Notes
 
-- Theorem 2.7 (`\label{theo-fin-sharp}`, `arXiv:2301.06589v1`, line 300) requires `3 ≤ N`: when
+- Theorem 2.6 (`main.tex`, `arXiv:2301.06589v1`, line 276) requires `2 ≤ N` for positivity
+  of the denominator `M(N) - 1`; for `N ≤ 1` (`|X| ≤ 1`), every self-bijection is an isometry and
+  `Metric.plasticityModulus X X ε = ⊤` (`plasticityModulus_self_eq_top_of_card_le_one`), giving
+  uniform EC-plasticity for all `N : ℕ` (`isUniformlyECPlasticSpace_of_card_le`).
+- Theorem 2.7 (`main.tex`, `arXiv:2301.06589v1`, line 300) requires `3 ≤ N`: when
   `|X| ≤ 2`, every self-bijection is an isometry and `Metric.plasticityModulus X X ε = ⊤`, whereas
-  `ε / (M(2) - 1) = ε < 2 * ε` (`isAdmissiblePlasticityDefect_two_mul_of_card_le_two`). Moreover,
-  in Case 1 of Theorem 2.7 (line 345), the two cycles already have total size `i + j = N`, so no
-  extra fixed points at distance `2a` are needed.
+  `ε / (M(2) - 1) = ε < 2 * ε` (`isAdmissiblePlasticityDefect_two_mul_of_card_le_two`,
+  `iInf_plasticityModulus_fin_two_eq_top`), and for `N ≤ 1`, `M(N) - 1 ≤ 0`
+  (`iInf_plasticityModulus_fin_le_one_eq_top`). Moreover, in Case 1 of Theorem 2.7 (line 345), the
+  two cycles already have total size `i + j = N`, so no extra fixed points at distance `2a` are
+  needed.
 -/
 
 public section
@@ -294,7 +300,7 @@ theorem maxOrbitPeriod_eq_max_sSup_lcm (N : ℕ) :
   · have hS : {c : ℕ | ∃ l m : ℕ, 1 ≤ l ∧ 1 ≤ m ∧ l + m ≤ N ∧ c = Nat.lcm l m} = ∅ := by
       ext c; exact ⟨fun ⟨_, _, hl, hm, hlm, _⟩ ↦ by omega, False.elim⟩
     have hM : maxPairLcm N = 0 := by rcases (by omega : N = 0 ∨ N = 1) with rfl | rfl <;> decide
-    rw [hS, csSup_empty, hM]; rfl
+    rw [hS, hM]; simp
   · let S : Set ℕ := {c : ℕ | ∃ l m : ℕ, 1 ≤ l ∧ 1 ≤ m ∧ l + m ≤ N ∧ c = Nat.lcm l m}
     have hbdd : BddAbove S := ⟨maxPairLcm N, fun _ ⟨l, m, hl, hm, hlm, hc⟩ ↦
       hc ▸ lcm_le_maxPairLcm hl hm hlm⟩
@@ -392,6 +398,25 @@ theorem ofReal_div_maxOrbitPeriod_sub_one_le_plasticityModulus {X : Type*} [Metr
     ENNReal.ofReal (ε / ((maxOrbitPeriod N : ℝ) - 1)) ≤ Metric.plasticityModulus X X ε :=
   (isAdmissiblePlasticityDefect_div_maxOrbitPeriod_sub_one hcard hN
     hε).ofReal_le_plasticityModulus
+
+/-- When `|X| ≤ N ≤ 1`, `Metric.plasticityModulus X X ε = ⊤` for every `ε ≥ 0`. -/
+theorem plasticityModulus_self_eq_top_of_card_le_one {X : Type*} [MetricSpace X] [Fintype X]
+    {N : ℕ} (hcard : Fintype.card X ≤ N) (hN : N ≤ 1) {ε : ℝ} (hε : 0 ≤ ε) :
+    Metric.plasticityModulus X X ε = ⊤ :=
+  Metric.plasticityModulus_self_eq_top_of_card_le_two (hcard.trans (by omega)) hε
+
+/-- Every finite metric space `X` with `Fintype.card X ≤ N` is uniformly EC-plastic (combining
+Theorem 2.6 for `2 ≤ N` with the `N ≤ 1` boundary case). -/
+theorem isUniformlyECPlasticSpace_of_card_le {X : Type*} [MetricSpace X] [Fintype X] {N : ℕ}
+    (hcard : Fintype.card X ≤ N) : Metric.IsUniformlyECPlasticSpace X := by
+  rw [Metric.isUniformlyECPlasticSpace_iff]
+  intro ε hε
+  by_cases hN : 2 ≤ N
+  · have hpos : 0 < ε / ((maxOrbitPeriod N : ℝ) - 1) :=
+      div_pos hε (maxOrbitPeriod_cast_sub_one_pos hN)
+    exact (ENNReal.ofReal_pos.mpr hpos).trans_le
+      (ofReal_div_maxOrbitPeriod_sub_one_le_plasticityModulus hcard hN hε)
+  · simp [plasticityModulus_self_eq_top_of_card_le_one hcard (by omega) hε.le]
 
 /-! ### Explicit sharp finite metric space constructions -/
 
@@ -743,5 +768,15 @@ theorem iInf_plasticityModulus_fin_two_eq_top {ε : ℝ} (hε : 0 ≤ ε) :
   iInf_eq_top.mpr fun m ↦
     @Metric.plasticityModulus_self_eq_top_of_card_le_two (Fin 2) m.toPseudoMetricSpace _
       (by simp) ε hε
+
+/-- On `Fin N` with `N ≤ 1`, the infimum of `Metric.plasticityModulus (Fin N) (Fin N) ε` over all
+metric space structures equals `⊤` for every `ε ≥ 0` (and `maxOrbitPeriod N - 1 ≤ 0`). -/
+theorem iInf_plasticityModulus_fin_le_one_eq_top {N : ℕ} (hN : N ≤ 1) {ε : ℝ} (hε : 0 ≤ ε) :
+    (⨅ m : MetricSpace (Fin N),
+      @Metric.plasticityModulus (Fin N) (Fin N) m.toPseudoMetricSpace m.toPseudoMetricSpace ε) =
+      ⊤ :=
+  iInf_eq_top.mpr fun m ↦
+    @Metric.plasticityModulus_self_eq_top_of_card_le_two (Fin N) m.toPseudoMetricSpace _
+      (by simp; omega) ε hε
 
 end Papers.arxiv_2301_06589

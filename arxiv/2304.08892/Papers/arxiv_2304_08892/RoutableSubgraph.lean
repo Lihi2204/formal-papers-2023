@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bernhard Haeupler, D Ellis Hershkowitz,
-   Zihan Tan, "Parallel Greedy Spanners", arXiv:2304.08892, https://arxiv.org/abs/2304.08892.
+   Zihan Tan, "Parallel Greedy Spanners", arXiv:2304.08892v1, https://arxiv.org/abs/2304.08892.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,23 +23,24 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Unit-Slack Expander Decomposition and High-Degree Routable Subgraphs (`arXiv:2304.08892`)
+# Unit-Slack Expander Decomposition and High-Degree Routable Subgraphs (`arXiv:2304.08892v1`)
 
 This module derives:
 1. `exists_linked_expander_decomposition_unit_const`: the repaired pure `ℓ`-linked expander
    decomposition with unit-coefficient cut slack `h * s * n ^ (85000 / s) * log n`.
-2. `exists_highMinDeg_routable_subgraph`: Lemma 1 (`\label{lem: linked ED}`, `main.tex:297-304`),
+2. `exists_highMinDeg_routable_subgraph`: Lemma 1 (`main.tex:297-304`),
    proved unconditionally as stated via the repaired decomposition at `ℓ = 2` and Theorem 2
    (`FlowRouting.lean`).
 
 ## Main results
 
-* `Papers.«arxiv-2304.08892».expanderDecompConst`: universal constant `40000` for `lem: linked ED`.
-* `Papers.«arxiv-2304.08892».exists_linked_expander_decomposition_unit_const`: repaired pure
+* `Papers.arxiv_2304_08892.expanderDecompConst`: universal constant `40000` for Lemma 1
+  (`main.tex:298`).
+* `Papers.arxiv_2304_08892.exists_linked_expander_decomposition_unit_const`: repaired pure
   `ℓ`-linked expander decomposition with unit-coefficient cut slack
   `h * s * n ^ (85000 / s) * log n`.
-* `Papers.«arxiv-2304.08892».exists_highMinDeg_routable_subgraph`: Lemma 1
-  (`\label{lem: linked ED}`, `main.tex:297-304`) with exact paper formulas for `φ`, `δ`, `δ'`.
+* `Papers.arxiv_2304_08892.exists_highMinDeg_routable_subgraph`: Lemma 1 (`main.tex:297-304`)
+  with exact paper formulas for `φ`, `δ`, `δ'`.
 -/
 
 public section
@@ -50,7 +51,8 @@ namespace Papers.arxiv_2304_08892
 
 variable {V : Type*}
 
-/-- Universal constant `Θ` for Lemma 1 (`\label{lem: linked ED}`, `main.tex:298`). -/
+/-- Universal constant `Θ` for Lemma 1 (`main.tex:298`). -/
+@[nolint defsWithUnderscore]
 def expanderDecompConst : ℝ := 40000
 
 /-- Positive lower bound on `expanderDecompConst`. -/
@@ -206,8 +208,8 @@ private lemma isCapLengthExpander_of_smaller_s [Fintype V] {G : SimpleGraph V}
 
 /-- **Repaired Theorem 3 with unit-coefficient cut slack**: when edge lengths satisfy `1 ≤ len e`,
 the leading factor `32` in the cut slack can be absorbed into `n ^ (C / s)` (`C = 85000`),
-matching the exact cut slack `h * s * n ^ (C / s) * log n` of `\label{thm: linked ED}` under the
-repaired linkedness hypothesis. -/
+matching the exact cut slack `h * s * n ^ (C / s) * log n` of Theorem 3 (`main.tex:404-409`) under
+the repaired linkedness hypothesis. -/
 theorem exists_linked_expander_decomposition_unit_const [Fintype V]
     (G : SimpleGraph V) {len : Sym2 V → ℝ} (hlen : ∀ e ∈ G.edgeSet, 1 ≤ len e)
     (hn : 2 ≤ Fintype.card V) {h s : ℕ} (hh : 1 ≤ h) (hs : 100 ≤ s)
@@ -350,7 +352,7 @@ theorem exists_linked_expander_decomposition_unit_const [Fintype V]
         hlen e ((SimpleGraph.edgeSet_mono (SimpleGraph.deleteEdges_le _)) he)
       exact isCapLengthExpander_of_smaller_s hlenDel hh (by omega) hscale hφ.le hC₀.2.2
 
-/-! ### 3. Lemma 1 (`\label{lem: linked ED}`, `main.tex:297-304`) -/
+/-! ### 3. Lemma 1 (`main.tex:297-304`) -/
 
 /-- A connected component `K` of `G` inherits `(1, s)`-length `φ`-expansion from any capacity
 function dominating vertex degrees on `G`. -/
@@ -667,7 +669,7 @@ private lemma isLengthExpander_connectedComponent [Fintype V] {G : SimpleGraph V
   · exact (mul_nonpos_of_nonpos_of_nonneg hφ_neg.le
       (sepDemand_nonneg _ _ _ _ _)).trans C'.size_nonneg
 
-/-- Numeric parameter bounds for Lemma 1 (`\label{lem: linked ED}`): under `2 ≤ n`, `2 ≤ t`,
+/-- Numeric parameter bounds for Lemma 1 (`main.tex:297-304`): under `2 ≤ n`, `2 ≤ t`,
 and `δ < n`, setting `s₀ := min t ⌈32 * log n⌉` yields `100 ≤ s₀ ≤ t`, `0 < φ < 1`, and the
 key comparison `64 * s₀ * n ^ (32 / s₀) ≤ t * n ^ (expanderDecompConst / t)`. -/
 private lemma routable_param_ineq {n : ℝ} (hn_real : (2 : ℝ) ≤ n) {t : ℕ} (ht : 2 ≤ t)
@@ -993,7 +995,7 @@ private lemma linked_expander_component_minDeg [Fintype V] {H : SimpleGraph V}
       _ = (((H.deleteEdges C.support).neighborSet v).ncard : ℝ) := hC₀_size
   linarith
 
-/-- **Lemma 1 (`\label{lem: linked ED}`, `main.tex:297-304`)**:
+/-- **Lemma 1 (`main.tex:297-304`)**:
 there exist universal constants `C_flow = flowRoutingConst` and `C_ED = expanderDecompConst`
 such that for every `t ≥ 2` and every `n`-vertex graph `H` (`n ≥ 2`) with minimum degree at
 least `δ := 4 * C_flow * t * log n / φ^2` where `φ := 1 / (2 * t * n ^ (C_ED / t) * log n)`,

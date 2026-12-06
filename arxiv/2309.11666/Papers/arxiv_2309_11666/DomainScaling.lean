@@ -72,7 +72,7 @@ estimate, and the mismatched-scaling reduction of Morikuni, Sakakibara, and Taka
   whenever $\widetilde{a} \ne 1$ (`regPlan_mismatched_not_mem_transportPlans_of_ne_one`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Function Set
 open scoped BigOperators Pointwise Topology
@@ -83,7 +83,7 @@ namespace Papers.arxiv_2309_11666
 
 /-- Domain-rescaled generator $W_b^a(r) := a b^{-1} W(a^{-1} b r)$ mapping $[0, a]$ to $a b^{-1}$
 times the values of $W$ on $[0, b]$. -/
-noncomputable def domainScaledGen (W : ℝ → ℝ) (b a r : ℝ) : ℝ :=
+@[expose] noncomputable def domainScaledGen (W : ℝ → ℝ) (b a r : ℝ) : ℝ :=
   a * b⁻¹ * W (a⁻¹ * b * r)
 
 /-- Unfolding equation for `domainScaledGen`. -/
@@ -107,7 +107,7 @@ theorem domainScaledGen_one_comp {W : ℝ → ℝ} (b a r : ℝ) :
 /-- Regularity predicate for a scalar Bregman generator $W$ on $[0, b]$ ($b > 0$):
 $W \in C([0, b]) \cap C^1((0, b]) \cap C^2((0, b))$, $W'' > 0$ on $(0, b)$,
 $\lim_{h \downarrow 0} W'(h) = -\infty$, and $r \mapsto r W''(r)$ non-decreasing on $(0, b)$. -/
-def IsRegularBregmanGenOn (b : ℝ) (W : ℝ → ℝ) : Prop :=
+@[expose] def IsRegularBregmanGenOn (b : ℝ) (W : ℝ → ℝ) : Prop :=
   0 < b ∧ ContinuousOn W (Icc 0 b) ∧ ContDiffOn ℝ 1 W (Ioc 0 b) ∧ ContDiffOn ℝ 2 W (Ioo 0 b) ∧
     (∀ r ∈ Ioo 0 b, 0 < iteratedDeriv 2 W r) ∧
     Tendsto (derivWithin W (Ioc 0 b)) (𝓝[>] 0) atBot ∧
@@ -317,7 +317,7 @@ theorem domainScaledGen_normalized_iff {b a : ℝ} {W : ℝ → ℝ}
 /-! ### 2. Scaled Bregman Divergences and Objective Covariance on $[0, a]$ -/
 
 /-- Real-valued scalar Bregman divergence on $[0, b]$ for $r \in [0, b]$ and $r_0 \in (0, b]$. -/
-noncomputable def scalarBregmanOnReal (b : ℝ) (W : ℝ → ℝ) (r r₀ : ℝ) : ℝ :=
+@[expose] noncomputable def scalarBregmanOnReal (b : ℝ) (W : ℝ → ℝ) (r r₀ : ℝ) : ℝ :=
   W r - W r₀ - (r - r₀) * derivWithin W (Ioc 0 b) r₀
 
 /-- Unfolding equation for `scalarBregmanOnReal`. -/
@@ -401,7 +401,7 @@ theorem scalarBregmanReal_scaled_eq_domainScaled {U : ℝ → ℝ} (hU : IsRegul
   field_simp [ha.ne']
 
 /-- Real-valued matrix/plan Bregman divergence on $[0, a]$ for $P, Q \in [0, a]^{I \times J}$. -/
-noncomputable def planBregmanOnReal (a : ℝ) (W : ℝ → ℝ) {I J : ℕ}
+@[expose] noncomputable def planBregmanOnReal (a : ℝ) (W : ℝ → ℝ) {I J : ℕ}
     (P Q : Matrix (Fin I) (Fin J) ℝ) : ℝ :=
   ∑ i, ∑ j, if Q i j = 0 then 0 else scalarBregmanOnReal a W (P i j) (Q i j)
 
@@ -467,8 +467,9 @@ theorem planBregmanOnReal_inv_mul_eq {U : ℝ → ℝ} (hU : IsRegularBregmanGen
   rw [hplan, inv_mul_cancel_left₀ ha.ne']
 
 /-- Regularized objective on $\Pi(a x, a y)$ with domain-scaled generator $W_b^a$. -/
-noncomputable def regObjectiveOn (a : ℝ) (W : ℝ → ℝ) {I J : ℕ} (C : Matrix (Fin I) (Fin J) ℝ)
-    (x : Fin I → ℝ) (y : Fin J → ℝ) (ε : ℝ) (P : Matrix (Fin I) (Fin J) ℝ) : ℝ :=
+@[expose] noncomputable def regObjectiveOn (a : ℝ) (W : ℝ → ℝ) {I J : ℕ}
+    (C : Matrix (Fin I) (Fin J) ℝ) (x : Fin I → ℝ) (y : Fin J → ℝ) (ε : ℝ)
+    (P : Matrix (Fin I) (Fin J) ℝ) : ℝ :=
   transportCost C P + ε * planBregmanOnReal a W P (a • prodPlan x y)
 
 /-- Unfolding equation for `regObjectiveOn`. -/
@@ -545,7 +546,7 @@ theorem existsUnique_isMinOn_regObjectiveOn_domainScaledGen {b a : ℝ} {W : ℝ
 
 /-- Bregman radius $\mathfrak{D}_W(a x, a y) := \sup_{\widetilde{\Pi} \in \Pi(a x, a y)}
 D_W(\widetilde{\Pi}, a (x \otimes y))$ on $[0, a]$. -/
-noncomputable def bregmanRadiusOn (a : ℝ) (W : ℝ → ℝ) {I J : ℕ}
+@[expose] noncomputable def bregmanRadiusOn (a : ℝ) (W : ℝ → ℝ) {I J : ℕ}
     (x : Fin I → ℝ) (y : Fin J → ℝ) : ℝ :=
   sSup ((fun Q ↦ planBregmanOnReal a W Q (a • prodPlan x y)) '' transportPlans (a • x) (a • y))
 
@@ -557,7 +558,7 @@ theorem bregmanRadiusOn_def (a : ℝ) (W : ℝ → ℝ) {I J : ℕ} (x : Fin I �
 
 /-- Radius parameter $R_{W_b^a}(a x, a y) := a R_{W_b^1}(x, y)$ solving
 $(W_b^a)'(R) - (W_b^a)'(a - R) = a^{-1} \mathfrak{D}_{W_b^a}(a x, a y)$. -/
-noncomputable def radiusParamOn (b a : ℝ) (W : ℝ → ℝ) {I J : ℕ}
+@[expose] noncomputable def radiusParamOn (b a : ℝ) (W : ℝ → ℝ) {I J : ℕ}
     (x : Fin I → ℝ) (y : Fin J → ℝ) : ℝ :=
   a * radiusParam (domainScaledGen W b 1) x y
 
@@ -567,7 +568,7 @@ theorem radiusParamOn_def (b a : ℝ) (W : ℝ → ℝ) {I J : ℕ} (x : Fin I �
 
 /-- Curvature bound $\nu_{W_b^a}(a x, a y) := \sup_{r \in (0, R_{W_b^a}(a x, a y)]}
 ((W_b^a)'(a - r) + r (W_b^a)''(r))$. -/
-noncomputable def curvatureBoundOn (b a : ℝ) (W : ℝ → ℝ) {I J : ℕ}
+@[expose] noncomputable def curvatureBoundOn (b a : ℝ) (W : ℝ → ℝ) {I J : ℕ}
     (x : Fin I → ℝ) (y : Fin J → ℝ) : ℝ :=
   sSup ((fun r ↦ derivWithin (domainScaledGen W b a) (Ioc 0 a) (a - r) +
       r * iteratedDeriv 2 (domainScaledGen W b a) r) ''
@@ -582,7 +583,7 @@ theorem curvatureBoundOn_def (b a : ℝ) (W : ℝ → ℝ) {I J : ℕ} (x : Fin 
 
 /-- Inverse derivative $e_{W_b^a}(\tau) := a e_{W_b^1}(\tau)$ for the domain-scaled generator
 $W_b^a$. -/
-noncomputable def derivInvOn (b a : ℝ) (W : ℝ → ℝ) (τ : ℝ) : ℝ :=
+@[expose] noncomputable def derivInvOn (b a : ℝ) (W : ℝ → ℝ) (τ : ℝ) : ℝ :=
   a * derivInv (domainScaledGen W b 1) τ
 
 /-- Unfolding equation for `derivInvOn`. -/

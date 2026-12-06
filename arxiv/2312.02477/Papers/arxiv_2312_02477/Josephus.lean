@@ -22,8 +22,9 @@ import Mathlib.Tactic.Ring
 This module formalizes Section 2 of *Josephus Nim* (`arXiv:2312.02477`), defining the `k = 2`
 Josephus elimination sequence `e_r` and its from-the-end reindexing `F_s(v) = e_{v - s}` on top
 of `List.josephusRound`, `List.josephusElim`, and `Nat.josephus` from
-`PaperLib.Combinatorics.Josephus.Basic`, and proving the explicit formulas relating `F_s` to
-the Grundy block sets `gBlock s n` and `grundyValue` from `Papers.arxiv_2312_02477.GrundySet`.
+`PaperLib.Combinatorics.Enumerative.Josephus.Basic`, and proving the explicit formulas
+relating `F_s` to the Grundy block sets `gBlock s n` and `grundyValue` from
+`Papers.arxiv_2312_02477.GrundySet`.
 
 ## Main declarations
 
@@ -51,21 +52,25 @@ the Grundy block sets `gBlock s n` and `grundyValue` from `Papers.arxiv_2312_024
 - `main.tex` (`arXiv:2312.02477`, Section 2, L504–624):
   - Definition 2.1 (`main.tex:507–511`): `listElimAt`, `josephusElimSeq`, `josephusFromEnd`,
     `josephusFromEnd_zero`.
-  - Lemma 2.1 (`\label{fsvalues}`, `main.tex:513–534`): `josephusElimSeq_of_two_mul_le`,
+  - Lemma 2.1 (`main.tex:513–534`): `josephusElimSeq_of_two_mul_le`,
     `josephusFromEnd_add`, `josephusFromEnd_two_mul_add_one`.
-  - Lemma 2.2 (`\label{joserecur}`, `main.tex:536–564`):
+  - Lemma 2.2 (`main.tex:536–564`):
     `josephusFromEnd_zero_two_mul`, `josephusFromEnd_zero_two_mul_add_one`,
     `josephusFromEnd_two_mul`, `josephusFromEnd_two_mul_add_one_step`.
-  - Theorem 2.1 (`\label{theoremforjosephus}`, `main.tex:567–606`):
+  - Theorem 2.1 (`main.tex:567–606`):
     `josephusFromEnd_two_pow_add`.
-  - Theorem 2.2 (`\label{theoremforrelation}`, `main.tex:608–621`):
+  - Theorem 2.2 (`main.tex:608–621`):
     `josephusFromEnd_eq_of_mem_gBlock`.
   - Synthesis (`main.tex:40, 622–624`): `mem_gBlock_grundyValue_and_josephusFromEnd`,
     `isPPosition_iff_josephus_eq`.
 
 ## Formalization Notes
 
-None.
+- In Lemma 2.2 (`main.tex:536–545`), the doubling recursions `F_s(2 * v) = 2 * F_s(v) - 1` and
+  `F_s(2 * v + 1) = 2 * F_s(v) + 1` implicitly restrict `(s, v)` to Definition 2.1's domain
+  `s < v` (`main.tex:510`, `s = 0, 1, ..., v - 1`). Because `josephusFromEnd` totalizes to `0`
+  when `v ≤ s`, `josephusFromEnd_two_mul` and `josephusFromEnd_two_mul_add_one_step` state
+  `s < v` explicitly (and `1 ≤ v` for `F_0`).
 -/
 
 public section
@@ -88,6 +93,7 @@ theorem length_iterate_josephusRound {α : Type*} (k r : ℕ) (l : List α) :
 
 /-- The `(r + 1)`-th element eliminated from `l` under repeated `List.josephusRound k`
 (`r = 0` gives the first eliminated element). -/
+@[nolint defsWithUnderscore]
 def listElimAt {α : Type*} (k : ℕ) (l : List α) (r : ℕ) (hr : r < l.length) : α :=
   (((List.josephusRound k)^[r] l).rotate (k - 1)).head
     (by
@@ -207,6 +213,7 @@ decreasing_by
 
 /-- The `r`-th number eliminated (`e_r`) in the `k = 2` Josephus circle `1, 2, ..., v` for
 `1 ≤ r ≤ v` (with `e_v` the final survivor), and `0` outside `1 ≤ r ≤ v`. -/
+@[nolint defsWithUnderscore]
 def josephusElimSeq (v r : ℕ) : ℕ :=
   if hr : 1 ≤ r ∧ r ≤ v then
     listElimAt 2 (List.Ico 1 (v + 1)) (r - 1) (by rw [List.Ico.length]; omega)
@@ -270,6 +277,7 @@ theorem josephusElimSeq_self {v : ℕ} (hv : 1 ≤ v) :
 
 /-- The `(s + 1)`-th number from the end in the `k = 2` elimination sequence on `1, ..., v`:
 `F_s(v) = e_{v - s}` for `s < v`, and `0` off-domain. -/
+@[nolint defsWithUnderscore]
 def josephusFromEnd (s v : ℕ) : ℕ :=
   if s < v then josephusElimSeq v (v - s) else 0
 

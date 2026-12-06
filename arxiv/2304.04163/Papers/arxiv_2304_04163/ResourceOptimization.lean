@@ -29,12 +29,13 @@ Provision via a Near-Space Information Network* (`arXiv:2304.04163v1`), building
    lines 980–1054, 1586–1657): equivalence of max-min ratio optimization and parametric Dinkelbach
    subproblems routed through `Optimization.Dinkelbach`, constructive feasibility interval
    `uavMinFeasiblePower` and exact subproblem solver `uavDinkelbachExactStep`, constructive
-   monotone & convergent Algorithm 2 iterates (`uavDinkelbachIter`, `uavDinkelbachRun`,
-   `monotone_uavDinkelbachIter`, `uavDinkelbachIter_y_eq_zero_optimal`,
-   `tendsto_uavDinkelbachIter`), hypograph and rotated quadratic cone (RQCP) equivalences, direct
-   specialization onto `sysEnergyEfficiency`, Section V.A benchmark optimality and Algorithm 2
-   monotone witness (`monotone_uavDinkelbachIter_benchmark`), and normalized vs. unnormalized DEP
-   discrepancy analysis.
+   monotone & convergent Algorithm 2 iterates (`uavDinkelbachIter`, `uavDinkelbachStopIdx`,
+   `uavDinkelbachRun`, `uavDinkelbachRun_stop_spec`, `monotone_uavDinkelbachIter`,
+   `uavDinkelbachIter_y_eq_zero_optimal`, `tendsto_uavDinkelbachIter`,
+   `eventually_abs_sub_le_uavDinkelbachIter`), hypograph and rotated quadratic cone (RQCP)
+   equivalences, direct specialization onto `sysEnergyEfficiency`, Section V.A benchmark
+   optimality and Algorithm 2 monotone witness (`monotone_uavDinkelbachIter_benchmark`), and
+   normalized vs. unnormalized DEP discrepancy analysis.
 
 (Parallel UAV blocklength decomposition from Section IV.B.2-b, Eqs. (41)–(42), is formalized in
 `Papers.arxiv_2304_04163.UavBlocklength`, publicly re-exported by this module.)
@@ -55,25 +56,27 @@ Provision via a Near-Space Information Network* (`arXiv:2304.04163v1`), building
   `Papers.arxiv_2304_04163.isUavHypographConstraint_iff_clearedRotatedCone`,
   `Papers.arxiv_2304_04163.forall_isUavHypographConstraint_iff_le_inf`,
   `Papers.arxiv_2304_04163.uavSysEnergyEfficiency_dinkelbach_optimal_iff`,
-  `Papers.arxiv_2304_04163.uavMinFeasiblePower`,
-  `Papers.arxiv_2304_04163.uavDinkelbachObjective`,
-  `Papers.arxiv_2304_04163.uavDinkelbachExactStep`,
-  `Papers.arxiv_2304_04163.uavDinkelbachIter`,
+  `Papers.arxiv_2304_04163.uavMinFeasiblePower`, `Papers.arxiv_2304_04163.uavDinkelbachObjective`,
+  `Papers.arxiv_2304_04163.uavDinkelbachExactStep`, `Papers.arxiv_2304_04163.uavDinkelbachIter`,
   `Papers.arxiv_2304_04163.monotone_uavDinkelbachIter`,
   `Papers.arxiv_2304_04163.uavDinkelbachIter_y_eq_zero_optimal`,
   `Papers.arxiv_2304_04163.tendsto_uavDinkelbachIter`,
+  `Papers.arxiv_2304_04163.uavDinkelbachStopIdx`,
   `Papers.arxiv_2304_04163.uavDinkelbachRun`,
+  `Papers.arxiv_2304_04163.uavDinkelbachRun_stop_spec`,
+  `Papers.arxiv_2304_04163.eventually_abs_sub_le_uavDinkelbachIter`,
   `Papers.arxiv_2304_04163.exists_uavDinkelbach_benchmark_optimal`,
   `Papers.arxiv_2304_04163.monotone_uavDinkelbachIter_benchmark`.
 
 ## Formalization Notes
 
-* In Lemma 3, Eq. (39b), Algorithm 2 Eq. (40), and Appendix E, Eq. (72b), the normalized DEP term
-  $\epsilon_k = \bar{\varepsilon}_k / \varepsilon_k^{\mathrm{th}}$ is written as
-  $\frac{2\gamma_k \sigma_k^2}{|g_k^L|^2 \bar{p}_u P_U}$, omitting $\varepsilon_k^{\mathrm{th}}$ in
-  the denominator (whereas constraint `(39c)`/`(71b)` retains $\varepsilon_k^{\mathrm{th}}$). The
-  two agree for positive parameters iff $\varepsilon_k^{\mathrm{th}} = 1$, and differ by a factor
-  of $20{,}000$ at $\varepsilon_k^{\mathrm{th}} = 5 \times 10^{-5}$
+* In Lemma 3, Eq. (39b), Algorithm 2 Eq. (40), and Appendix E, Eq. (72b), the normalized DEP
+  term $\epsilon_k = \bar{\varepsilon}_k / \varepsilon_k^{\mathrm{th}}$ is written as
+  $\frac{2\gamma_k \sigma_k^2}{|g_k^L|^2 \bar{p}_u P_U}$, omitting $\varepsilon_k^{\mathrm{th}}$
+  in the denominator (whereas constraint `(39c)`/`(71b)` retains
+  $\varepsilon_k^{\mathrm{th}}$). The two agree for positive parameters iff
+  $\varepsilon_k^{\mathrm{th}} = 1$, and differ by a factor of $20{,}000$ at
+  $\varepsilon_k^{\mathrm{th}} = 5 \times 10^{-5}$
   (`normalizedHighSnrDep_eq_unnormalized_iff`, `normalizedHighSnrDep_at_benchmark_eq`).
 -/
 
@@ -89,7 +92,7 @@ open scoped Topology
 /-- Minimum ratio objective
 $\eta_{\mathrm{EE}}(p) = \min_{k \in \mathcal{K}} \frac{V_k(p)}{S(p)}$ of a max-min fractional
 program. -/
-noncomputable def minRatioObj {K : Type*} [Fintype K] [Nonempty K]
+@[nolint defsWithUnderscore] noncomputable def minRatioObj {K : Type*} [Fintype K] [Nonempty K]
     (V : K → ℝ → ℝ) (S : ℝ → ℝ) (p : ℝ) : ℝ :=
   Finset.univ.inf' Finset.univ_nonempty (fun k ↦ V k p / S p)
 
@@ -99,7 +102,7 @@ theorem minRatioObj_def {K : Type*} [Fintype K] [Nonempty K]
     minRatioObj V S p = Finset.univ.inf' Finset.univ_nonempty (fun k ↦ V k p / S p) := by rfl
 
 /-- Dinkelbach parametric auxiliary objective
-$F(\eta, p) = \min_{k \in \mathcal{K}} (V_k(p) - \eta S(p))$. -/
+$F(\eta, p) = \min_{k \in \mathcal{K}} (V_k(p) - \eta S(p))$. -/ @[nolint defsWithUnderscore]
 noncomputable def dinkelbachParamObj {K : Type*} [Fintype K] [Nonempty K]
     (V : K → ℝ → ℝ) (S : ℝ → ℝ) (η p : ℝ) : ℝ :=
   Finset.univ.inf' Finset.univ_nonempty (fun k ↦ V k p - η * S p)
@@ -220,7 +223,7 @@ theorem dinkelbach_step_le {K : Type*} [Fintype K] [Nonempty K]
 /-- Per-robot Dinkelbach objective term
 $R_u(1 - \epsilon_u) + R_k(1 - \epsilon_k) - \eta_{\mathrm{EE}}(\bar{p}_b + \bar{p}_u)$ in the
 UAV-layer transmit power control subproblem. -/
-noncomputable def uavDinkelbachRobotTerm
+@[nolint defsWithUnderscore] noncomputable def uavDinkelbachRobotTerm
     (Ru εuNorm Rk εkVal ηEE pBarB pBarU : ℝ) : ℝ :=
   Ru * (1 - εuNorm) + Rk * (1 - εkVal) - ηEE * (pBarB + pBarU)
 
@@ -233,7 +236,7 @@ theorem uavDinkelbachRobotTerm_def
 /-- Hypograph inequality constraint for robot `k` in the UAV transmit power subproblem:
 $\epsilon_k \le 1 + \frac{R_u(1 - \epsilon_u) - y - \eta_{\mathrm{EE}}(\bar{p}_b +
 \bar{p}_u)}{R_k}$. -/
-def IsUavHypographConstraint
+@[nolint defsWithUnderscore] def IsUavHypographConstraint
     (Ru εuNorm Rk εkVal ηEE pBarB pBarU y : ℝ) : Prop :=
   εkVal ≤ 1 + (Ru * (1 - εuNorm) - y - ηEE * (pBarB + pBarU)) / Rk
 
@@ -299,6 +302,7 @@ theorem highSnrExpectedDep_le_iff_pBarU_ge {γk σkSq gkLSq pBarU PU εkTh : ℝ
 $\epsilon_k = \frac{\bar{\varepsilon}_k}{\varepsilon_k^{\mathrm{th}}} =
 \frac{2\gamma_k \sigma_k^2}{|g_k^L|^2 \bar{p}_u P_U \varepsilon_k^{\mathrm{th}}}$
 relative to the tolerable reliability threshold $\varepsilon_k^{\mathrm{th}}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def normalizedHighSnrDep (γk σkSq gkLSq pBarU PU εkTh : ℝ) : ℝ :=
   2 * γk * σkSq / (gkLSq * pBarU * PU * εkTh)
 
@@ -310,6 +314,7 @@ theorem normalizedHighSnrDep_def (γk σkSq gkLSq pBarU PU εkTh : ℝ) :
 /-- Unnormalized high-SNR expected DEP
 $\bar{\varepsilon}_k = \frac{2\gamma_k \sigma_k^2}{|g_k^L|^2 \bar{p}_u P_U}$ omitting the
 reliability threshold factor $\varepsilon_k^{\mathrm{th}}$ in the denominator. -/
+@[nolint defsWithUnderscore]
 noncomputable def unnormalizedHighSnrDep (γk σkSq gkLSq pBarU PU : ℝ) : ℝ :=
   2 * γk * σkSq / (gkLSq * pBarU * PU)
 
@@ -514,16 +519,11 @@ theorem isUavHypographConstraint_iff_rotatedCone
   rw [isUavHypographConstraint_iff_divRotatedCone hp]
   have hrhs : (pBarU * (1 + (Ru * (1 - εuNorm) - y - ηEE * (pBarB + pBarU)) / Rk)) * Rk =
       pBarU * (Rk + Ru * (1 - εuNorm) - y - ηEE * (pBarB + pBarU)) := by
-    field_simp [hRk.ne']
-    ring
+    field_simp [hRk.ne']; ring
   have hlhs : (2 * γk * σkSq / (gkLSq * PU * εkTh)) * Rk =
       2 * γk * σkSq * Rk / (gkLSq * PU * εkTh) := by ring
-  constructor
-  · intro h
-    simpa only [hlhs, hrhs] using mul_le_mul_of_nonneg_right h hRk.le
-  · intro h
-    refine le_of_mul_le_mul_right ?_ hRk
-    simpa only [hlhs, hrhs] using h
+  exact ⟨fun h ↦ by simpa only [hlhs, hrhs] using mul_le_mul_of_nonneg_right h hRk.le,
+    fun h ↦ le_of_mul_le_mul_right (by simpa only [hlhs, hrhs] using h) hRk⟩
 
 /-- Standard rotated second-order cone (RQCP) sum-of-squares form of Lemma 3 Eq. (72b): for
 nonnegative channel/threshold parameters and $\bar{p}_u > 0$, $R_k > 0$, `IsUavHypographConstraint`
@@ -541,17 +541,11 @@ theorem isUavHypographConstraint_iff_clearedRotatedCone
       (2 * Real.sqrt c) ^ 2 + (pBarU - s) ^ 2 ≤ (pBarU + s) ^ 2 := by
   intro c s
   rw [isUavHypographConstraint_iff_rotatedCone hp hRk]
-  have hc : 0 ≤ c := by dsimp only [c]; positivity
   have hsq : (2 * Real.sqrt c) ^ 2 = 4 * c := by
-    rw [mul_pow, Real.sq_sqrt hc]
-    ring
+    rw [mul_pow, Real.sq_sqrt (by dsimp only [c]; positivity)]; ring
   have hdiff : (pBarU + s) ^ 2 - (pBarU - s) ^ 2 = 4 * pBarU * s := by ring
   dsimp only [c, s] at hsq ⊢
-  constructor
-  · intro h
-    linarith
-  · intro h
-    linarith
+  exact ⟨fun h ↦ by linarith, fun h ↦ by linarith⟩
 
 /-- Direct specialization of `dinkelbach_step_sub_eq` onto `sysEnergyEfficiency` with high-SNR
 expected DEP for the UAV power control subproblem. -/
@@ -602,6 +596,7 @@ theorem uavSysEnergyEfficiency_dinkelbach_step_le {K : Type*} [Fintype K] [Nonem
 $P_u^{\min} = \max_{k \in \mathcal{K}}
 \frac{2\gamma_k \sigma_k^2}{|g_k^L|^2 \varepsilon_k^{\mathrm{th}}}$
 enforcing high-SNR robot reliability Eq. (38c) / Eq. (41b) for every $k \in \mathcal{K}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def uavMinFeasiblePower {K : Type*} [Fintype K] [Nonempty K]
     (γ σkSq gkLSq εkTh : K → ℝ) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty fun k ↦ 2 * γ k * σkSq k / (gkLSq k * εkTh k)
@@ -610,8 +605,7 @@ noncomputable def uavMinFeasiblePower {K : Type*} [Fintype K] [Nonempty K]
 theorem uavMinFeasiblePower_def {K : Type*} [Fintype K] [Nonempty K]
     (γ σkSq gkLSq εkTh : K → ℝ) :
     uavMinFeasiblePower γ σkSq gkLSq εkTh =
-      Finset.univ.sup' Finset.univ_nonempty fun k ↦ 2 * γ k * σkSq k / (gkLSq k * εkTh k) := by
-  rfl
+      Finset.univ.sup' Finset.univ_nonempty fun k ↦ 2 * γ k * σkSq k / (gkLSq k * εkTh k) := by rfl
 
 /-- Strict positivity of `uavMinFeasiblePower` when all threshold/channel parameters are positive.
 -/
@@ -653,6 +647,7 @@ theorem mem_Icc_uavMinFeasiblePower_iff {K : Type*} [Fintype K] [Nonempty K]
     exact (div_le_iff₀ (mul_pos (hg k) (hTh k))).mpr (by linarith)
 
 /-- Worst-case Dinkelbach parametric objective evaluated directly at UAV transmit power `Pu`. -/
+@[nolint defsWithUnderscore]
 noncomputable def uavDinkelbachObjective {K : Type*} [Fintype K] [Nonempty K]
     (Ru εu εuTh Pb PB PU : ℝ) (Rk γ σkSq gkLSq εkTh : K → ℝ) (η Pu : ℝ) : ℝ :=
   Finset.univ.inf' Finset.univ_nonempty fun k ↦
@@ -667,8 +662,7 @@ theorem uavDinkelbachObjective_def {K : Type*} [Fintype K] [Nonempty K]
       Finset.univ.inf' Finset.univ_nonempty fun k ↦
         uavDinkelbachRobotTerm Ru (normDep εu εuTh) (Rk k)
           (normalizedHighSnrDep (γ k) (σkSq k) (gkLSq k) (normPower Pu PU) PU (εkTh k))
-          η (normPower Pb PB) (normPower Pu PU) := by
-  rfl
+          η (normPower Pb PB) (normPower Pu PU) := by rfl
 
 private lemma continuousOn_finset_inf' {ι : Type*} (s : Finset ι) (hs : s.Nonempty)
     (f : ι → ℝ → ℝ) {t : Set ℝ} (hf : ∀ i ∈ s, ContinuousOn (f i) t) :
@@ -718,6 +712,7 @@ theorem exists_isMaxOn_uavDinkelbachObjective {K : Type*} [Fintype K] [Nonempty 
 /-- Constructive exact Algorithm 2 parametric subproblem solver: chooses a global maximizer `Pu`
 of `uavDinkelbachObjective` over `[uavMinFeasiblePower γ σkSq gkLSq εkTh, PU]` and returns
 `(Pu, y)` (defaulting to `(PU, 0)` outside the nondegenerate feasible domain). -/
+@[nolint defsWithUnderscore]
 noncomputable def uavDinkelbachExactStep {K : Type*} [Fintype K] [Nonempty K]
     (Ru εu εuTh Pb PB PU : ℝ) (Rk γ σkSq gkLSq εkTh : K → ℝ) (η : ℝ) : ℝ × ℝ :=
   let pMin := uavMinFeasiblePower γ σkSq gkLSq εkTh
@@ -758,31 +753,28 @@ theorem uavDinkelbachExactStep_spec {K : Type*} [Fintype K] [Nonempty K]
         uavDinkelbachObjective Ru εu εuTh Pb PB PU Rk γ σkSq gkLSq εkTh η
           (exists_isMaxOn_uavDinkelbachObjective Ru εu εuTh Pb PB PU Rk γ σkSq gkLSq
             εkTh η hcond.1 hcond.2.1 hcond.2.2.1.ne' hcond.2.2.2.1 hcond.2.2.2.2).choose) := by
-    dsimp only [step, uavDinkelbachExactStep]
-    exact dite_eq_left hcond
+    dsimp only [step, uavDinkelbachExactStep]; exact dite_eq_left hcond
   have hmem := (mem_Icc_uavMinFeasiblePower_iff hγ hσ hg hTh PU _).mp hspec.1
-  refine ⟨?_, ?_, ?_, fun Pu hPu hdep ↦ ?_⟩
-  · rw [hstep_eq]; exact hmem.1
-  · rw [hstep_eq]; exact hmem.2
-  · rw [hstep_eq]
-  · rw [hstep_eq]
-    exact hspec.2 ((mem_Icc_uavMinFeasiblePower_iff hγ hσ hg hTh PU Pu).mpr ⟨hPu, hdep⟩)
+  refine ⟨by rw [hstep_eq]; exact hmem.1, by rw [hstep_eq]; exact hmem.2, by rw [hstep_eq],
+    fun Pu hPu hdep ↦ ?_⟩
+  rw [hstep_eq]
+  exact hspec.2 ((mem_Icc_uavMinFeasiblePower_iff hγ hσ hg hTh PU Pu).mpr ⟨hPu, hdep⟩)
 
-/-- Default Algorithm 2 Dinkelbach stopping tolerance $\xi_{\mathrm{th}} = 10^{-3}$. -/
-noncomputable def uavDinkelbachDefaultTol : ℝ := 1 / 1000
+/-- Default Algorithm 2 Dinkelbach stopping tolerance $\Delta_r = 10^{-3}$. -/
+@[nolint defsWithUnderscore] noncomputable def uavDinkelbachDefaultTol : ℝ := 1 / 1000
 
 /-- Definitional unfolding of `uavDinkelbachDefaultTol`. -/
 theorem uavDinkelbachDefaultTol_def : uavDinkelbachDefaultTol = 1 / 1000 := by rfl
 
 /-- Default Algorithm 2 iteration cap $r_{\max} = 50$ from Section V.A. -/
-def uavDinkelbachDefaultMaxIter : ℕ := 50
+@[nolint defsWithUnderscore] def uavDinkelbachDefaultMaxIter : ℕ := 50
 
 /-- Definitional unfolding of `uavDinkelbachDefaultMaxIter`. -/
 theorem uavDinkelbachDefaultMaxIter_def : uavDinkelbachDefaultMaxIter = 50 := by rfl
 
 /-- Constructive Algorithm 2 Dinkelbach sequence `(P_u^(r), η_EE^(r), y^(r))`: starting from
 `(PuInit, ηInit)`, each step `r + 1` solves `uavDinkelbachExactStep` at `η_EE^(r)` and updates
-`η_EE^(r+1)` to `sysEnergyEfficiency` at `P_u^(r+1)`. -/
+`η_EE^(r+1)` to `sysEnergyEfficiency` at `P_u^(r+1)`. -/ @[nolint defsWithUnderscore]
 noncomputable def uavDinkelbachIter {K : Type*} [Fintype K] [Nonempty K]
     (Ru εu εuTh Pb PB PU : ℝ) (Rk γ σkSq gkLSq εkTh : K → ℝ) (PuInit ηInit : ℝ) :
     ℕ → ℝ × ℝ × ℝ
@@ -800,8 +792,7 @@ theorem uavDinkelbachIter_zero {K : Type*} [Fintype K] [Nonempty K]
     (Ru εu εuTh Pb PB PU : ℝ) (Rk γ σkSq gkLSq εkTh : K → ℝ) (PuInit ηInit : ℝ) :
     uavDinkelbachIter Ru εu εuTh Pb PB PU Rk γ σkSq gkLSq εkTh PuInit ηInit 0 =
       (PuInit, ηInit,
-        uavDinkelbachObjective Ru εu εuTh Pb PB PU Rk γ σkSq gkLSq εkTh ηInit PuInit) := by
-  rfl
+        uavDinkelbachObjective Ru εu εuTh Pb PB PU Rk γ σkSq gkLSq εkTh ηInit PuInit) := by rfl
 
 /-- Successor step identity for `uavDinkelbachIter`. -/
 theorem uavDinkelbachIter_succ {K : Type*} [Fintype K] [Nonempty K]
@@ -811,8 +802,7 @@ theorem uavDinkelbachIter_succ {K : Type*} [Fintype K] [Nonempty K]
        let step := uavDinkelbachExactStep Ru εu εuTh Pb PB PU Rk γ σkSq gkLSq εkTh st.2.1
        (step.1, sysEnergyEfficiency Ru Rk εu εuTh
          (fun k ↦ highSnrExpectedDep (γ k) (step.1 * gkLSq k / σkSq k)) εkTh Pb PB step.1 PU,
-         step.2)) := by
-  rfl
+         step.2)) := by rfl
 
 private lemma uavDinkelbach_convergence_core {K : Type*} [Fintype K] [Nonempty K]
     {Ru εu εuTh Pb PB PU : ℝ} (Rk γ σkSq gkLSq εkTh : K → ℝ) (PuInit ηInit : ℝ)
@@ -833,6 +823,7 @@ private lemma uavDinkelbach_convergence_core {K : Type*} [Fintype K] [Nonempty K
       0 ≤ (iter (r + 1)).2.2 ∧
       (iter r).2.1 ≤ (iter (r + 1)).2.1) ∧
     Monotone (fun r ↦ (iter r).2.1) ∧
+    Tendsto (fun r ↦ (iter (r + 1)).2.2) atTop (𝓝 0) ∧
     ∃ L : ℝ,
       (∀ r : ℕ, (iter r).2.1 ≤ L) ∧
       Tendsto (fun r ↦ (iter r).2.1) atTop (𝓝 L) ∧
@@ -1001,7 +992,7 @@ private lemma uavDinkelbach_convergence_core {K : Type*} [Fintype K] [Nonempty K
     have hle0 : dinkelbachGap num den L Pu ≤ 0 := le_of_tendsto_of_tendsto' hgap_lim hy_to_0 hgap_le
     rw [hobj_eq Pu hPuS]
     exact (dinkelbachGap_le_zero_iff_ratio_le (hden_pos Pu hPuS)).mp hle0
-  exact ⟨hMain, hmono, L, hLeL, hT, hL_max⟩
+  exact ⟨hMain, hmono, hy_to_0, L, hLeL, hT, hL_max⟩
 
 /-- Constructive Algorithm 2 monotonicity and feasibility invariance: starting from feasible
 `(PuInit, ηInit)` with `ηInit ≤ sysEnergyEfficiency(PuInit)`, every iterate `(iter r).1` remains
@@ -1112,15 +1103,12 @@ theorem uavDinkelbachIter_y_eq_zero_optimal {K : Type*} [Fintype K] [Nonempty K]
   have hηeq : (iter (r + 1)).2.1 = (iter r).2.1 := by
     have hinf0 : uavDinkelbachObjective Ru εu εuTh Pb PB PU Rk γ σkSq gkLSq εkTh
         (iter r).2.1 (iter (r + 1)).1 = 0 := by
-      change uavDinkelbachObjective Ru εu εuTh Pb PB PU Rk γ σkSq gkLSq εkTh
-        (iter r).2.1
+      change uavDinkelbachObjective Ru εu εuTh Pb PB PU Rk γ σkSq gkLSq εkTh (iter r).2.1
         (uavDinkelbachExactStep Ru εu εuTh Pb PB PU Rk γ σkSq gkLSq εkTh (iter r).2.1).1 = 0
-      rw [← hsp.2.2.1]
-      exact hy'
+      rw [← hsp.2.2.1]; exact hy'
     rw [uavDinkelbachObjective_def] at hinf0
     change sysEnergyEfficiency _ _ _ _ _ _ _ _ _ _ = _
-    rw [hinf0, zero_div] at hsub
-    exact sub_eq_zero.mp hsub
+    rw [hinf0, zero_div] at hsub; exact sub_eq_zero.mp hsub
   refine ⟨hηeq, fun Pu hPu hdep ↦ ?_⟩
   have hden : 0 < normPower Pb PB + normPower Pu PU := by
     rw [normPower_def, normPower_def]
@@ -1129,11 +1117,8 @@ theorem uavDinkelbachIter_y_eq_zero_optimal {K : Type*} [Fintype K] [Nonempty K]
   have hsubPu := uavSysEnergyEfficiency_dinkelbach_step_sub_eq
     (Ru := Ru) (εu := εu) (εuTh := εuTh) Rk γ σkSq gkLSq εkTh (iter r).2.1
     (fun k ↦ (hσ k).ne') hPU.ne' hden
-  have hle0 : uavDinkelbachObjective Ru εu εuTh Pb PB PU Rk γ σkSq gkLSq εkTh
-      (iter r).2.1 Pu ≤ 0 := by
-    have hle := hsp.2.2.2 Pu hPu hdep
-    rw [hy'] at hle
-    exact hle
+  have hle0 : uavDinkelbachObjective Ru εu εuTh Pb PB PU Rk γ σkSq gkLSq εkTh (iter r).2.1 Pu ≤
+      0 := by rw [← hy']; exact hsp.2.2.2 Pu hPu hdep
   rw [uavDinkelbachObjective_def] at hle0
   have hdiv : sysEnergyEfficiency Ru Rk εu εuTh
       (fun k ↦ highSnrExpectedDep (γ k) (Pu * gkLSq k / σkSq k)) εkTh Pb PB Pu PU -
@@ -1160,44 +1145,113 @@ theorem tendsto_uavDinkelbachIter {K : Type*} [Fintype K] [Nonempty K]
         sysEnergyEfficiency Ru Rk εu εuTh
           (fun k ↦ highSnrExpectedDep (γ k) (Pu * gkLSq k / σkSq k)) εkTh Pb PB Pu PU ≤ L) :=
   (uavDinkelbach_convergence_core Rk γ σkSq gkLSq εkTh PuInit ηInit
-    hRk hγ hσ hg hTh hPb hPB hPU hFeasInit hηInit).2.2
+    hRk hγ hσ hg hTh hPb hPB hPU hFeasInit hηInit).2.2.2
 
-/-- Bounded Algorithm 2 runner with stopping tolerance `y ≤ tol` (`rMax` step cap, stopping at
-the first step `1 ≤ k ≤ rMax` with `y^(k) ≤ tol`). -/
-noncomputable def uavDinkelbachRun {K : Type*} [Fintype K] [Nonempty K]
+/-- First step index `1 ≤ k ≤ rMax` at which Algorithm 2's residual difference satisfies
+$|y^{(k)} - y^{(k-1)}| \le \mathrm{tol}$, defaulting to `rMax` if no such step occurs (and `0` when
+`rMax = 0`). -/ @[nolint defsWithUnderscore]
+noncomputable def uavDinkelbachStopIdx {K : Type*} [Fintype K] [Nonempty K]
     (Ru εu εuTh Pb PB PU : ℝ) (Rk γ σkSq gkLSq εkTh : K → ℝ)
-    (PuInit ηInit tol : ℝ) : ℕ → ℝ × ℝ × ℝ
-  | 0 => uavDinkelbachIter Ru εu εuTh Pb PB PU Rk γ σkSq gkLSq εkTh PuInit ηInit 0
-  | 1 => uavDinkelbachIter Ru εu εuTh Pb PB PU Rk γ σkSq gkLSq εkTh PuInit ηInit 1
-  | r + 2 =>
-    let prev := uavDinkelbachRun Ru εu εuTh Pb PB PU Rk γ σkSq gkLSq εkTh PuInit ηInit tol (r + 1)
-    if prev.2.2 ≤ tol then prev
-    else uavDinkelbachIter Ru εu εuTh Pb PB PU Rk γ σkSq gkLSq εkTh PuInit ηInit (r + 2)
+    (PuInit ηInit tol : ℝ) (rMax : ℕ) : ℕ :=
+  let iter := uavDinkelbachIter Ru εu εuTh Pb PB PU Rk γ σkSq gkLSq εkTh PuInit ηInit
+  let S := @Finset.filter ℕ (fun k ↦ |(iter k).2.2 - (iter (k - 1)).2.2| ≤ tol)
+    (Classical.decPred _) (Finset.Icc 1 rMax)
+  if hS : S.Nonempty then S.min' hS else rMax
+
+/-- Bounded Algorithm 2 runner with stopping criterion $|y^{(r+1)} - y^{(r)}| \le \Delta_r$ (`rMax`
+step cap, executing at least one step when `0 < rMax` and stopping at the first step
+`1 ≤ k ≤ rMax` with $|y^{(k)} - y^{(k-1)}| \le \mathrm{tol}$). -/
+@[nolint defsWithUnderscore] noncomputable def uavDinkelbachRun {K : Type*} [Fintype K] [Nonempty K]
+    (Ru εu εuTh Pb PB PU : ℝ) (Rk γ σkSq gkLSq εkTh : K → ℝ)
+    (PuInit ηInit tol : ℝ) (rMax : ℕ) : ℝ × ℝ × ℝ :=
+  uavDinkelbachIter Ru εu εuTh Pb PB PU Rk γ σkSq gkLSq εkTh PuInit ηInit
+    (uavDinkelbachStopIdx Ru εu εuTh Pb PB PU Rk γ σkSq gkLSq εkTh PuInit ηInit tol rMax)
 
 /-- Base equation (`rMax = 0`) for `uavDinkelbachRun`. -/
 theorem uavDinkelbachRun_zero {K : Type*} [Fintype K] [Nonempty K]
     (Ru εu εuTh Pb PB PU : ℝ) (Rk γ σkSq gkLSq εkTh : K → ℝ) (PuInit ηInit tol : ℝ) :
     uavDinkelbachRun Ru εu εuTh Pb PB PU Rk γ σkSq gkLSq εkTh PuInit ηInit tol 0 =
-      uavDinkelbachIter Ru εu εuTh Pb PB PU Rk γ σkSq gkLSq εkTh PuInit ηInit 0 := by rfl
+      uavDinkelbachIter Ru εu εuTh Pb PB PU Rk γ σkSq gkLSq εkTh PuInit ηInit 0 := by
+  simp [uavDinkelbachRun, uavDinkelbachStopIdx]
+
+/-- Exact Algorithm 2 stopping characterization: for `0 < rMax`, `uavDinkelbachRun ... rMax`
+equals `uavDinkelbachIter ... k` at `k = uavDinkelbachStopIdx ... rMax` with `1 ≤ k ≤ rMax` such
+that every earlier step `1 ≤ j < k` had `tol < |y^(j) - y^(j-1)|`, and if `k < rMax` then
+`|y^(k) - y^(k-1)| ≤ tol`. -/
+theorem uavDinkelbachRun_stop_spec {K : Type*} [Fintype K] [Nonempty K]
+    (Ru εu εuTh Pb PB PU : ℝ) (Rk γ σkSq gkLSq εkTh : K → ℝ)
+    (PuInit ηInit tol : ℝ) {rMax : ℕ} (hr : 0 < rMax) :
+    let iter := uavDinkelbachIter Ru εu εuTh Pb PB PU Rk γ σkSq gkLSq εkTh PuInit ηInit
+    let k := uavDinkelbachStopIdx Ru εu εuTh Pb PB PU Rk γ σkSq gkLSq εkTh PuInit ηInit tol rMax
+    1 ≤ k ∧ k ≤ rMax ∧
+      uavDinkelbachRun Ru εu εuTh Pb PB PU Rk γ σkSq gkLSq εkTh PuInit ηInit tol rMax = iter k ∧
+      (∀ j, 1 ≤ j → j < k → tol < |(iter j).2.2 - (iter (j - 1)).2.2|) ∧
+      (k < rMax → |(iter k).2.2 - (iter (k - 1)).2.2| ≤ tol) := by
+  intro iter k
+  let S := @Finset.filter ℕ (fun i ↦ |(iter i).2.2 - (iter (i - 1)).2.2| ≤ tol)
+    (Classical.decPred _) (Finset.Icc 1 rMax)
+  change 1 ≤ (if hS : S.Nonempty then S.min' hS else rMax) ∧
+    (if hS : S.Nonempty then S.min' hS else rMax) ≤ rMax ∧
+    uavDinkelbachRun Ru εu εuTh Pb PB PU Rk γ σkSq gkLSq εkTh PuInit ηInit tol rMax = iter k ∧
+    (∀ j, 1 ≤ j → j < (if hS : S.Nonempty then S.min' hS else rMax) →
+      tol < |(iter j).2.2 - (iter (j - 1)).2.2|) ∧
+    ((if hS : S.Nonempty then S.min' hS else rMax) < rMax →
+      |(iter (if hS : S.Nonempty then S.min' hS else rMax)).2.2 -
+        (iter ((if hS : S.Nonempty then S.min' hS else rMax) - 1)).2.2| ≤ tol)
+  by_cases hS : S.Nonempty
+  · have hmem : S.min' hS ∈ Finset.Icc 1 rMax ∧
+        |(iter (S.min' hS)).2.2 - (iter (S.min' hS - 1)).2.2| ≤ tol := by
+      simpa only [S, Finset.mem_filter] using Finset.min'_mem S hS
+    simp only [dite_eq_left hS]
+    refine ⟨(Finset.mem_Icc.mp hmem.1).1, (Finset.mem_Icc.mp hmem.1).2, rfl, fun j hj1 hjlt ↦ ?_,
+      fun _ ↦ hmem.2⟩
+    by_contra hle
+    have hjS : j ∈ S := Finset.mem_filter.mpr
+      ⟨Finset.mem_Icc.mpr ⟨hj1, hjlt.le.trans (Finset.mem_Icc.mp hmem.1).2⟩, not_lt.mp hle⟩
+    exact (Finset.min'_le S j hjS).not_gt hjlt
+  · simp only [dite_eq_right hS]
+    refine ⟨hr, le_rfl, rfl, fun j hj1 hjlt ↦ ?_, fun hlt ↦ False.elim ((lt_irrefl rMax) hlt)⟩
+    by_contra hle
+    exact hS ⟨j, Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨hj1, hjlt.le⟩, not_lt.mp hle⟩⟩
 
 /-- For `0 < rMax`, `uavDinkelbachRun ... rMax` equals `uavDinkelbachIter ... k` at some step
 `1 ≤ k ≤ rMax`. -/
 theorem uavDinkelbachRun_eq_iter {K : Type*} [Fintype K] [Nonempty K]
     (Ru εu εuTh Pb PB PU : ℝ) (Rk γ σkSq gkLSq εkTh : K → ℝ)
-    (PuInit ηInit tol : ℝ) :
-    ∀ {rMax : ℕ}, 0 < rMax →
-      ∃ k, 1 ≤ k ∧ k ≤ rMax ∧
-        uavDinkelbachRun Ru εu εuTh Pb PB PU Rk γ σkSq gkLSq εkTh PuInit ηInit tol rMax =
-          uavDinkelbachIter Ru εu εuTh Pb PB PU Rk γ σkSq gkLSq εkTh PuInit ηInit k
-  | 0, hr => False.elim (Nat.not_lt_zero 0 hr)
-  | 1, _ => ⟨1, le_rfl, le_rfl, rfl⟩
-  | r + 2, _ => by
-    rcases uavDinkelbachRun_eq_iter Ru εu εuTh Pb PB PU Rk γ σkSq gkLSq εkTh
-        PuInit ηInit tol (Nat.succ_pos r) with ⟨k, hk1, hkm, hprev⟩
-    dsimp only [uavDinkelbachRun]
-    split_ifs
-    · exact ⟨k, hk1, hkm.trans (Nat.le_succ _), hprev⟩
-    · exact ⟨r + 2, by omega, le_rfl, rfl⟩
+    (PuInit ηInit tol : ℝ) {rMax : ℕ} (hr : 0 < rMax) :
+    ∃ k, 1 ≤ k ∧ k ≤ rMax ∧
+      uavDinkelbachRun Ru εu εuTh Pb PB PU Rk γ σkSq gkLSq εkTh PuInit ηInit tol rMax =
+        uavDinkelbachIter Ru εu εuTh Pb PB PU Rk γ σkSq gkLSq εkTh PuInit ηInit k :=
+  have h := uavDinkelbachRun_stop_spec Ru εu εuTh Pb PB PU Rk γ σkSq gkLSq εkTh PuInit ηInit tol hr
+  ⟨_, h.1, h.2.1, h.2.2.1⟩
+
+/-- Under the convergence hypotheses of `tendsto_uavDinkelbachIter` and any positive tolerance
+`0 < tol`, the Dinkelbach residual difference $|y^{(r+1)} - y^{(r)}|$ eventually falls below
+`tol`, so `uavDinkelbachRun`'s stopping criterion is guaranteed to trigger for sufficiently large
+`rMax`. -/
+theorem eventually_abs_sub_le_uavDinkelbachIter {K : Type*} [Fintype K] [Nonempty K]
+    {Ru εu εuTh Pb PB PU : ℝ} (Rk γ σkSq gkLSq εkTh : K → ℝ) (PuInit ηInit tol : ℝ)
+    (htol : 0 < tol)
+    (hRk : ∀ k, 0 < Rk k) (hγ : ∀ k, 0 < γ k) (hσ : ∀ k, 0 < σkSq k)
+    (hg : ∀ k, 0 < gkLSq k) (hTh : ∀ k, 0 < εkTh k)
+    (hPb : 0 ≤ Pb) (hPB : 0 < PB) (hPU : 0 < PU)
+    (hFeasInit : IsFeasiblePower PU PuInit ∧
+      ∀ k, highSnrExpectedDep (γ k) (PuInit * gkLSq k / σkSq k) ≤ εkTh k)
+    (hηInit : ηInit ≤ sysEnergyEfficiency Ru Rk εu εuTh
+      (fun k ↦ highSnrExpectedDep (γ k) (PuInit * gkLSq k / σkSq k)) εkTh Pb PB PuInit PU) :
+    let iter := uavDinkelbachIter Ru εu εuTh Pb PB PU Rk γ σkSq gkLSq εkTh PuInit ηInit
+    ∃ r0 : ℕ, ∀ r ≥ r0, |(iter (r + 1)).2.2 - (iter r).2.2| ≤ tol := by
+  intro iter
+  have hy_to_0 := (uavDinkelbach_convergence_core Rk γ σkSq gkLSq εkTh PuInit ηInit
+    hRk hγ hσ hg hTh hPb hPB hPU hFeasInit hηInit).2.2.1
+  have hy_diff_to_0 : Tendsto (fun r ↦ |(iter (r + 2)).2.2 - (iter (r + 1)).2.2|) atTop (𝓝 0) := by
+    have h1 := (tendsto_add_atTop_iff_nat 1).mpr hy_to_0
+    simpa only [sub_self, abs_zero] using (h1.sub hy_to_0).abs
+  rcases eventually_atTop.mp (hy_diff_to_0.eventually (Iic_mem_nhds htol)) with ⟨r0, hr0⟩
+  exact ⟨r0 + 1, fun r hr ↦ by
+    obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hr
+    have hk := hr0 (m + r0) (Nat.le_add_left r0 m)
+    simpa only [Nat.add_assoc, show (1 : ℕ) + 1 = 2 from rfl] using hk⟩
 
 /-- Non-vacuity and exact global optimality of `uavSysEnergyEfficiency_dinkelbach_optimal_iff`
 on Section V.A benchmark parameters (`K = Fin 10`, $F_B = F_k = 80$, $b_u = b_k = 100$,
@@ -1262,22 +1316,18 @@ theorem exists_uavDinkelbach_benchmark_optimal :
   have he0_pos : 0 < e0 := by dsimp only [e0]; positivity
   let ck : ℝ := 2 * γ0 * σ0 / (g0 * PU * e0)
   have hck_pos : 0 < ck := by dsimp only [ck]; positivity
+  have hnum : 2 * γ0 * σ0 < 2 * 1 * (10 : ℝ) ^ (-17 : ℝ) := by
+    have h1 : 2 * γ0 * σ0 < 2 * 1 * σ0 := by nlinarith
+    have h2 : 2 * 1 * σ0 ≤ 2 * 1 * (10 : ℝ) ^ (-17 : ℝ) := by nlinarith
+    linarith
   have hck_lt : ck < 1 / 125 := by
     dsimp only [ck, PU, g0, e0]
-    have hnum : 2 * γ0 * σ0 < 2 * 1 * (10 : ℝ) ^ (-17 : ℝ) := by
-      have h1 : 2 * γ0 * σ0 < 2 * 1 * σ0 := by nlinarith
-      have h2 : 2 * 1 * σ0 ≤ 2 * 1 * (10 : ℝ) ^ (-17 : ℝ) := by nlinarith
-      linarith
     have hden_pos : 0 < (1 / 100000 : ℝ) ^ 2 * (1 / 2) * (5 / 100000) := by positivity
-    have hdiv_lt : 2 * γ0 * σ0 / ((1 / 100000 : ℝ) ^ 2 * (1 / 2) * (5 / 100000)) <
-        2 * 1 * (10 : ℝ) ^ (-17 : ℝ) / ((1 / 100000 : ℝ) ^ 2 * (1 / 2) * (5 / 100000)) :=
-      div_lt_div_of_pos_right hnum hden_pos
+    have hdiv_lt := div_lt_div_of_pos_right hnum hden_pos
     have hval : 2 * 1 * (10 : ℝ) ^ (-17 : ℝ) / ((1 / 100000 : ℝ) ^ 2 * (1 / 2) * (5 / 100000)) =
         1 / 125 := by
-      rw [show (10 : ℝ) ^ (-17 : ℝ) = (10 : ℝ) ^ (-17 : ℤ) by norm_cast]
-      norm_num
+      rw [show (10 : ℝ) ^ (-17 : ℝ) = (10 : ℝ) ^ (-17 : ℤ) by norm_cast]; norm_num
     linarith
-  have hck_lt23 : ck < 2 / 3 := by linarith
   let C : ℝ := 8 / 5
   let D : ℝ := (4 / 5) * ck
   have hD_pos : 0 < D := by dsimp only [D]; positivity
@@ -1285,18 +1335,13 @@ theorem exists_uavDinkelbach_benchmark_optimal :
   let pStar : ℝ := (D + Real.sqrt (D ^ 2 + C * D)) / C
   have hsqrt_gt : D < Real.sqrt (D ^ 2 + C * D) := by
     have hCD : 0 < C * D := mul_pos (by dsimp only [C]; norm_num) hD_pos
-    calc
-      D = Real.sqrt (D ^ 2) := (Real.sqrt_sq hD_pos.le).symm
-      _ < Real.sqrt (D ^ 2 + C * D) :=
-        Real.sqrt_lt_sqrt (sq_nonneg D) (lt_add_of_pos_right (D ^ 2) hCD)
+    conv_lhs => rw [← Real.sqrt_sq hD_pos.le]
+    exact Real.sqrt_lt_sqrt (sq_nonneg D) (lt_add_of_pos_right _ hCD)
   have hck_lt_pStar : ck < pStar := by
-    have h1 : C * ck < C * pStar := by
-      have hCp : C * pStar = D + Real.sqrt (D ^ 2 + C * D) := by
-        dsimp only [pStar, C]; ring
-      have hCck : C * ck = 2 * D := by dsimp only [C, D]; ring
-      linarith
-    dsimp only [C] at h1
-    linarith
+    have hCp : C * pStar = D + Real.sqrt (D ^ 2 + C * D) := by dsimp only [pStar, C]; ring
+    have hCck : C * ck = 2 * D := by dsimp only [C, D]; ring
+    have h1 : C * ck < C * pStar := by linarith
+    dsimp only [C] at h1; linarith
   have hpStar_pos : 0 < pStar := lt_trans hck_pos hck_lt_pStar
   have hpStar_lt_one : pStar < 1 := by
     have hCD_pos : 0 < C - D := by linarith [hD_pos, h3D_lt_C]
@@ -1304,50 +1349,37 @@ theorem exists_uavDinkelbach_benchmark_optimal :
       have hdiff : (C - D) ^ 2 - (D ^ 2 + C * D) = C * (C - 3 * D) := by ring
       have hpos : 0 < C * (C - 3 * D) := mul_pos (by dsimp only [C]; norm_num) (by linarith)
       linarith
-    have hsqrt_lt : Real.sqrt (D ^ 2 + C * D) < C - D := by
-      rw [Real.sqrt_lt' hCD_pos]
-      exact hsq_lt
-    have hCp_lt : C * pStar < C := by
-      have hCp : C * pStar = D + Real.sqrt (D ^ 2 + C * D) := by
-        dsimp only [pStar, C]; ring
-      linarith
-    dsimp only [C] at hCp_lt
-    linarith
+    have hsqrt_lt : Real.sqrt (D ^ 2 + C * D) < C - D := (Real.sqrt_lt' hCD_pos).mpr hsq_lt
+    have hCp : C * pStar = D + Real.sqrt (D ^ 2 + C * D) := by dsimp only [pStar, C]; ring
+    have hCp_lt : C * pStar < C := by linarith
+    dsimp only [C] at hCp_lt; linarith
   have hquad_id : C * pStar ^ 2 = 2 * D * pStar + D := by
-    have hsub : C * pStar - D = Real.sqrt (D ^ 2 + C * D) := by
-      dsimp only [pStar, C]; ring
+    have hsub : C * pStar - D = Real.sqrt (D ^ 2 + C * D) := by dsimp only [pStar, C]; ring
     have hsq := congrArg (· ^ 2) hsub
     rw [Real.sq_sqrt (by dsimp only [C]; positivity)] at hsq
     have hfac :
         C * (C * pStar ^ 2 - 2 * D * pStar - D) = (C * pStar - D) ^ 2 - (D ^ 2 + C * D) := by
       ring
-    have hC_ne : C ≠ 0 := by dsimp only [C]; norm_num
     have hz : C * (C * pStar ^ 2 - 2 * D * pStar - D) = 0 := by rw [hfac, hsq, sub_self]
-    have hz2 : C * pStar ^ 2 - 2 * D * pStar - D = 0 := (mul_eq_zero.mp hz).resolve_left hC_ne
+    have hz2 : C * pStar ^ 2 - 2 * D * pStar - D = 0 :=
+      (mul_eq_zero.mp hz).resolve_left (by dsimp only [C]; norm_num)
     linarith
   let PuStar : ℝ := pStar * PU
   let ηStar : ℝ := D / pStar ^ 2
-  have hPuFeas : IsFeasiblePower PU PuStar := by
-    rw [isFeasiblePower_iff]
-    exact ⟨mul_pos hpStar_pos (by dsimp only [PU]; norm_num),
+  have hPuFeas : IsFeasiblePower PU PuStar := (isFeasiblePower_iff PU PuStar).mpr
+    ⟨mul_pos hpStar_pos (by dsimp only [PU]; norm_num),
       by dsimp only [PuStar]; nlinarith [show (0 : ℝ) < PU by dsimp only [PU]; norm_num]⟩
-  have hPuStar_lt : PuStar < PU := by
-    dsimp only [PuStar, PU]; linarith
-  have hDepStar : ∀ k, highSnrExpectedDep (γ k) (PuStar * gkLSq k / σkSq k) ≤ εkTh k := by
-    intro k
+  have hPuStar_lt : PuStar < PU := by dsimp only [PuStar, PU]; linarith
+  have hDepStar : ∀ k, highSnrExpectedDep (γ k) (PuStar * gkLSq k / σkSq k) ≤ εkTh k := fun k ↦ by
     rw [hγ_val k]
     have heq : 2 * γ0 * σ0 / (g0 * e0 * PU) = ck := by dsimp only [ck]; ring
     exact (highSnrExpectedDep_le_iff_pBarU_ge hσ0_pos hg0_pos hpStar_pos
       (by dsimp only [PU]; norm_num) he0_pos).mpr (heq ▸ hck_lt_pStar.le)
-  have hobj_formula : ∀ {p : ℝ}, 0 < p →
-      obj (p * PU) = (C * p - D) / (p * (1 + p)) := by
-    intro p hp
-    dsimp only [obj]
-    rw [sysEnergyEfficiency_def]
+  have hobj_formula : ∀ {p : ℝ}, 0 < p → obj (p * PU) = (C * p - D) / (p * (1 + p)) := by
+    intro p hp; dsimp only [obj]; rw [sysEnergyEfficiency_def]
     have hk_eq : ∀ k : Fin 10, robotEnergyEfficiency Ru (Rk k) εu εuTh
-        (highSnrExpectedDep (γ k) ((p * PU) * gkLSq k / σkSq k)) (εkTh k)
-        Pb PB (p * PU) PU = (C * p - D) / (p * (1 + p)) := by
-      intro k
+        (highSnrExpectedDep (γ k) ((p * PU) * gkLSq k / σkSq k)) (εkTh k) Pb PB (p * PU) PU =
+        (C * p - D) / (p * (1 + p)) := fun k ↦ by
       rw [robotEnergyEfficiency_def, hRk_val k, hγ_val k, normDep_def, normDep_def,
         highSnrExpectedDep_def, normPower_def, normPower_def]
       dsimp only [Ru, εu, εuTh, Pb, PB, PU, C, D, ck, σ0, g0, e0] at hp ⊢
@@ -1355,55 +1387,40 @@ theorem exists_uavDinkelbach_benchmark_optimal :
           4 / 5 * (1 - 2 * γ0 / (p * (1 / 2) * g0 / σ0) / e0)) /
           (120 / 120 + p * (1 / 2) / (1 / 2)) =
         (8 / 5 * p - 4 / 5 * (2 * γ0 * σ0 / (g0 * (1 / 2) * e0))) / (p * (1 + p))
-      field_simp [hp.ne', hσ0_pos.ne', hg0_pos.ne', he0_pos.ne']
-      ring
-    simp_rw [hk_eq]
-    exact Finset.inf'_const Finset.univ_nonempty _
+      field_simp [hp.ne', hσ0_pos.ne', hg0_pos.ne', he0_pos.ne']; ring
+    simp_rw [hk_eq]; exact Finset.inf'_const Finset.univ_nonempty _
   have hobj_star : obj PuStar = ηStar := by
-    dsimp only [PuStar, ηStar]
-    rw [hobj_formula hpStar_pos]
-    have hnum : (C * pStar - D) * pStar ^ 2 = D * (pStar * (1 + pStar)) := by
-      calc
-        (C * pStar - D) * pStar ^ 2 = C * pStar ^ 2 * pStar - D * pStar ^ 2 := by ring
+    dsimp only [PuStar, ηStar]; rw [hobj_formula hpStar_pos]
+    have hnum' : (C * pStar - D) * pStar ^ 2 = D * (pStar * (1 + pStar)) := by
+      calc (C * pStar - D) * pStar ^ 2 = C * pStar ^ 2 * pStar - D * pStar ^ 2 := by ring
         _ = (2 * D * pStar + D) * pStar - D * pStar ^ 2 := by rw [hquad_id]
         _ = D * (pStar * (1 + pStar)) := by ring
-    have hp1 : 0 < pStar * (1 + pStar) := by positivity
-    rw [div_eq_div_iff hp1.ne' (pow_ne_zero 2 hpStar_pos.ne')]
-    exact hnum
-  have hobj_pos : 0 < obj PuStar := by
-    rw [hobj_star]
-    dsimp only [ηStar]
-    positivity
+    exact (div_eq_div_iff (by positivity) (pow_ne_zero 2 hpStar_pos.ne')).mpr hnum'
+  have hobj_pos : 0 < obj PuStar := by rw [hobj_star]; dsimp only [ηStar]; positivity
   have hMax : ∀ Pu : ℝ, IsFeasiblePower PU Pu →
-      (∀ k, highSnrExpectedDep (γ k) (Pu * gkLSq k / σkSq k) ≤ εkTh k) →
-      obj Pu ≤ obj PuStar := by
+      (∀ k, highSnrExpectedDep (γ k) (Pu * gkLSq k / σkSq k) ≤ εkTh k) → obj Pu ≤ obj PuStar := by
     intro Pu hPuFeas _
     have hPu_pos : 0 < Pu := ((isFeasiblePower_iff PU Pu).mp hPuFeas).1
     let p : ℝ := normPower Pu PU
     have hp_pos : 0 < p := by
-      dsimp only [p]
-      rw [normPower_def]
-      exact div_pos hPu_pos (by dsimp only [PU]; norm_num)
+      dsimp only [p]; rw [normPower_def]; exact div_pos hPu_pos (by norm_num)
     have hPu_eq : Pu = p * PU := by
       dsimp only [p]; rw [normPower_def, div_mul_cancel₀ Pu (by dsimp only [PU]; norm_num)]
-    rw [hPu_eq, hobj_formula hp_pos, hobj_star]
-    dsimp only [ηStar]
+    rw [hPu_eq, hobj_formula hp_pos, hobj_star]; dsimp only [ηStar]
+    have hp1 : p * (1 + p) ≠ 0 := by positivity
+    have hps : pStar ^ 2 ≠ 0 := pow_ne_zero 2 hpStar_pos.ne'
     have hsub : (C * p - D) / (p * (1 + p)) - D / pStar ^ 2 =
         -D * (p - pStar) ^ 2 / (p * (1 + p) * pStar ^ 2) := by
-      have hp1 : p * (1 + p) ≠ 0 := by positivity
-      have hps : pStar ^ 2 ≠ 0 := pow_ne_zero 2 hpStar_pos.ne'
       rw [div_sub_div _ _ hp1 hps, div_eq_div_iff (mul_ne_zero hp1 hps) (by positivity)]
-      calc
-        ((C * p - D) * pStar ^ 2 - p * (1 + p) * D) * (p * (1 + p) * pStar ^ 2)
+      calc ((C * p - D) * pStar ^ 2 - p * (1 + p) * D) * (p * (1 + p) * pStar ^ 2)
           = (p * (C * pStar ^ 2) - D * pStar ^ 2 - D * p - D * p ^ 2) *
               (p * (1 + p) * pStar ^ 2) := by ring
         _ = (p * (2 * D * pStar + D) - D * pStar ^ 2 - D * p - D * p ^ 2) *
               (p * (1 + p) * pStar ^ 2) := by rw [hquad_id]
         _ = -D * (p - pStar) ^ 2 * (p * (1 + p) * pStar ^ 2) := by ring
-    have hnonpos : (C * p - D) / (p * (1 + p)) - D / pStar ^ 2 ≤ 0 := by
-      rw [hsub]
-      refine div_nonpos_of_nonpos_of_nonneg ?_ (by positivity)
-      exact mul_nonpos_of_nonpos_of_nonneg (by linarith) (sq_nonneg _)
+    have hnonpos : (C * p - D) / (p * (1 + p)) - D / pStar ^ 2 ≤ 0 := hsub ▸
+      div_nonpos_of_nonpos_of_nonneg (mul_nonpos_of_nonpos_of_nonneg (by linarith) (sq_nonneg _))
+        (by positivity)
     linarith
   have hIff := (uavSysEnergyEfficiency_dinkelbach_optimal_iff Rk γ σkSq gkLSq εkTh
     (fun k ↦ by rw [hRk_val k]; norm_num) (fun _ ↦ hσ0_pos.ne')
@@ -1446,8 +1463,7 @@ theorem monotone_uavDinkelbachIter_benchmark :
         sysEnergyEfficiency Ru Rk εu εuTh
           (fun k ↦ highSnrExpectedDep (γ k) (Pu * gkLSq k / σkSq k)) εkTh Pb PB Pu PU ≤ L := by
   intro Ru εu εuTh Pb PB PU Rk γ σkSq gkLSq εkTh iter
-  have hRk : ∀ k : Fin 10, 0 < Rk k := fun k ↦ by
-    dsimp only [Rk]; rw [codingRate_def]; norm_num
+  have hRk : ∀ k : Fin 10, 0 < Rk k := fun _ ↦ by dsimp only [Rk]; rw [codingRate_def]; norm_num
   have hγ : ∀ k : Fin 10, 0 < γ k := fun k ↦ shannonThreshold_pos (hRk k)
   have hσ : ∀ k : Fin 10, 0 < σkSq k := fun _ ↦ by dsimp only [σkSq]; positivity
   have hg : ∀ k : Fin 10, 0 < gkLSq k := fun _ ↦ by dsimp only [gkLSq]; positivity
@@ -1462,16 +1478,13 @@ theorem monotone_uavDinkelbachIter_benchmark :
   have hEE0_pos : 0 < sysEnergyEfficiency Ru Rk εu εuTh
       (fun k ↦ highSnrExpectedDep (γ k) ((1 / 2 : ℝ) * gkLSq k / σkSq k))
       εkTh Pb PB (1 / 2) PU := by
-    rw [sysEnergyEfficiency_def, Finset.lt_inf'_iff]
-    intro k _
+    rw [sysEnergyEfficiency_def, Finset.lt_inf'_iff]; intro k _
     rw [robotEnergyEfficiency_def, normDep_def, normDep_def, normPower_def, normPower_def]
     have hRk0 : Rk k = 4 / 5 := by dsimp only [Rk]; rw [codingRate_def]; norm_num
     have hnd : highSnrExpectedDep (γ k) ((1 / 2 : ℝ) * gkLSq k / σkSq k) / εkTh k < 1 / 125 := by
       rw [div_lt_iff₀ (hTh k)]
       simpa only [Rk, γ, gkLSq, σkSq, εkTh, Nat.cast_ofNat] using benchmark_highSnrDep_lt
-    dsimp only [Ru, εu, εuTh, Pb, PB, PU] at hnd ⊢
-    rw [hRk0]
-    nlinarith
+    dsimp only [Ru, εu, εuTh, Pb, PB, PU] at hnd ⊢; rw [hRk0]; nlinarith
   have hMono := monotone_uavDinkelbachIter Rk γ σkSq gkLSq εkTh (1 / 2) 0
     hRk hγ hσ hg hTh (by norm_num) (by norm_num) (by norm_num) hFeas0 hEE0_pos.le
   have hGt1 := uavDinkelbachIter_one_gt_of_lt Rk γ σkSq gkLSq εkTh (1 / 2) 0

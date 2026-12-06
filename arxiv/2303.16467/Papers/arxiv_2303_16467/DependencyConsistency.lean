@@ -60,16 +60,16 @@ at most `2 * k + 3`, following Section 3 of Daniel McGinnis,
 
 ## Source correspondence
 
-- `\label{def:main}` (`main.tex`, lines 168–178,
+- Definition 3.1 (`main.tex`, lines 168–178,
   `arXiv:2303.16467v1`): `Papers.arxiv_2303_16467.IsDependencyConsistent`.
-- `\label{rmk}` (`main.tex`, lines 180–187, `arXiv:2303.16467v1`):
+- Remark 3.2 (`main.tex`, lines 180–187, `arXiv:2303.16467v1`):
   `Papers.arxiv_2303_16467.IsBoundedDependencyConsistent`,
   `Papers.arxiv_2303_16467.isDependencyConsistent_iff_card_le_two_mul_add_three`.
 
 ## Formalization Notes
 
-None (in this module; see `README.md#formalization-notes` for the compactness hypothesis in
-`\label{thm:main}`).
+None (in this module; see `README.md#formalization-notes` for the compactness, nonemptiness,
+and dimension hypotheses in Theorem 3.4).
 -/
 
 public section

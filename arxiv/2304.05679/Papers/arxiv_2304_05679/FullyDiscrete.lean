@@ -66,8 +66,11 @@ All theorems are proved under standard Lean axioms (`propext`, `Classical.choice
   `isReducedBInvStep_iff_fullyDiscreteStep`, `algorithm1_extrapolation_sound`:
   equivalent $\mathbf{B}^{-1}$ formulation and soundness of fixed-point extrapolation.
 * `viscIndicator`, `localViscosity`, `localViscosity_eq_zero_of_smooth`,
-  `sum_localViscosity_eq_zero_of_le_zero`, `sum_mul_localViscosity_nonpos_of_le_zero`:
-  threshold-based local numerical viscosity and dissipation estimates.
+  `sum_localViscosity_eq_zero_of_le_zero`, `sum_mul_localViscosity_nonpos_of_le_zero`,
+  `sum_mul_localViscosity_le_zero_of_le_zero`, `exists_sum_localViscosity_ne_zero_of_pos`,
+  `exists_sum_mul_localViscosity_pos_of_pos`:
+  threshold-based local numerical viscosity, global-viscosity ($\varepsilon \le 0$) conservation
+  and dissipation estimates, and positive-threshold ($\varepsilon > 0$) counterexamples.
 * `discreteMomentum_zero_of_odd`, `discreteMomentum_pos_of_zero_vel_pos_omega`,
   `discreteThirdInvariant_eq_zero_of_odd_even`, `discreteThirdInvariant_zero_vel`,
   `exam54InitialVelocity`, `exam54InitialVelocity_antisymm`,
@@ -79,15 +82,16 @@ All theorems are proved under standard Lean axioms (`propext`, `Classical.choice
 ## Source correspondence
 
 * `arXiv:2304.05679v1` (`template.tex`):
-  * Section `\ref{sec3}` (–, –,
-    , lines 254–339): fully discrete implicit midpoint scheme and conservation
-    laws.
-  * Section `\ref{sec4}` (–, Algorithm 1, Remark on local
-    numerical viscosity, lines 361–429): $\mathbf{B}^{-1}$ formulation, extrapolation step, and
+  * Section 3 (Eqs. (3.1)–(3.4), lines 257–267; Eqs. (3.5)–(3.7), lines 270–274; Theorem 3.1,
+    lines 276–281; Eqs. (3.8)–(3.11), lines 284–325): fully discrete implicit midpoint scheme and
+    conservation laws.
+  * Section 4 (Eqs. (4.1)–(4.3), lines 364–374; Algorithm 1, lines 392–403; Remark 4.1 on local
+    numerical viscosity, lines 405–429): $\mathbf{B}^{-1}$ formulation, extrapolation step, and
     threshold viscosity.
-  * Section `\ref{sec5}` (, , ,
-    , lines 446–992): momentum vanishing/positivity, third-order discrete
-    quantity $H^0 = 0$, and antisymmetry and jump discontinuities of peakon-antipeakon data.
+  * Section 5 (Example 5.1, lines 446–451; Example 5.4, lines 796–806; Example 5.5,
+    lines 858–867; Section 5.3 Eq. (5.1), lines 978–980): momentum vanishing/positivity,
+    third-order discrete quantity $H^0 = 0$, and antisymmetry and jump discontinuities of
+    peakon-antipeakon data.
 
 ## Formalization Notes
 
@@ -95,6 +99,11 @@ All theorems are proved under standard Lean axioms (`propext`, `Classical.choice
   `fullyDiscrete_energy_diff_div_tau` retains `omegaEnergyResidual`, which does not vanish in
   general, as witnessed by `fullyDiscrete_energy_not_conserved_of_omega_ne_zero`; see
   `README.md#formalization-notes`.
+* The zero-sum and negative-semidefinite pairing identities `sum_localViscosity_eq_zero_of_le_zero`
+  and `sum_mul_localViscosity_nonpos_of_le_zero` restrict to $\varepsilon \le 0$ (global
+  viscosity, where `viscIndicator = 1`), since strictly positive thresholds $\varepsilon > 0$
+  break both properties in general (`exists_sum_localViscosity_ne_zero_of_pos`,
+  `exists_sum_mul_localViscosity_pos_of_pos`).
 -/
 
 namespace Papers.arxiv_2304_05679
@@ -925,8 +934,10 @@ theorem localViscosity_eq_zero_of_smooth {ε h : ℝ} {w : ZMod M → ℝ}
   have hnot : ¬ (ε * h ≤ |w (i + 1) - 2 * w i + w (i - 1)|) := not_le.mpr (hsmooth i)
   simp [localViscosity_apply, viscIndicator_apply, hnot]
 
-/-- When $\varepsilon h \le 0$, every grid node triggers the indicator and the periodic sum of the
-local numerical viscosity vanishes. -/
+/-- In the global-viscosity / non-positive threshold regime ($\varepsilon h \le 0$), every grid
+node triggers the indicator (`viscIndicator = 1`) and the periodic sum of the viscosity vanishes.
+(For strictly positive thresholds $\varepsilon > 0$, see
+`exists_sum_localViscosity_ne_zero_of_pos`.) -/
 theorem sum_localViscosity_eq_zero_of_le_zero [NeZero M] {ε h : ℝ} (w : ZMod M → ℝ)
     (hεh : ε * h ≤ 0) :
     ∑ i : ZMod M, localViscosity ε h w i = 0 := by
@@ -944,8 +955,9 @@ theorem sum_localViscosity_eq_zero_of_le_zero [NeZero M] {ε h : ℝ} (w : ZMod 
     ring
   rw [hsum, zero_div]
 
-/-- When $h > 0$ and $\varepsilon \le 0$, pairing a periodic grid function with its local numerical
-viscosity satisfies a discrete negative-semidefinite energy identity. -/
+/-- In the global-viscosity / non-positive threshold regime ($h > 0$ and $\varepsilon \le 0$),
+where `viscIndicator = 1`, pairing a periodic grid function with its viscosity satisfies a discrete
+negative-semidefinite energy identity. -/
 theorem sum_mul_localViscosity_nonpos_of_le_zero [NeZero M] {ε h : ℝ} (w : ZMod M → ℝ)
     (hh : 0 < h) (hε : ε ≤ 0) :
     ∑ i : ZMod M, w i * localViscosity ε h w i =
@@ -987,8 +999,9 @@ theorem sum_mul_localViscosity_nonpos_of_le_zero [NeZero M] {ε h : ℝ} (w : ZM
   rw [← Finset.mul_sum, hsbp]
   ring
 
-/-- Non-positivity of the discrete viscosity pairing $\sum_i w_i R_i^w \le 0$ for $h > 0$ and
-$\varepsilon \le 0$. -/
+/-- Non-positivity of the discrete viscosity pairing $\sum_i w_i R_i^w \le 0$ in the
+global-viscosity regime ($h > 0$ and $\varepsilon \le 0$). (For strictly positive thresholds
+$\varepsilon > 0$, see `exists_sum_mul_localViscosity_pos_of_pos`.) -/
 theorem sum_mul_localViscosity_le_zero_of_le_zero [NeZero M] {ε h : ℝ} (w : ZMod M → ℝ)
     (hh : 0 < h) (hε : ε ≤ 0) :
     ∑ i : ZMod M, w i * localViscosity ε h w i ≤ 0 := by
@@ -997,6 +1010,54 @@ theorem sum_mul_localViscosity_le_zero_of_le_zero [NeZero M] {ε h : ℝ} (w : Z
     Finset.sum_nonneg fun i _ ↦ sq_nonneg _
   have hpos : 0 ≤ 1 / (2 * h) := by positivity
   nlinarith
+
+/-- For strictly positive threshold $\varepsilon > 0$ (here $\varepsilon = 3 / 2$, $h = 1$ on
+`ZMod 5`), threshold-gated `localViscosity` does not have zero periodic sum in general:
+$\sum_i R_i^w = -1 \neq 0$. -/
+theorem exists_sum_localViscosity_ne_zero_of_pos :
+    ∃ w : ZMod 5 → ℝ,
+      (0 : ℝ) < 3 / 2 ∧ (0 : ℝ) < 1 ∧
+      ∑ i : ZMod 5, localViscosity (3 / 2) 1 w i = -1 ∧
+      ∑ i : ZMod 5, localViscosity (3 / 2) 1 w i ≠ 0 := by
+  let w : ZMod 5 → ℝ := fun i ↦ if i = 0 then 1 else 0
+  have huniv : (Finset.univ : Finset (ZMod 5)) = {0, 1, 2, 3, 4} := by decide
+  have hsum : ∑ i : ZMod 5, localViscosity (3 / 2) 1 w i = -1 := by
+    rw [huniv, Finset.sum_insert (by decide), Finset.sum_insert (by decide),
+      Finset.sum_insert (by decide), Finset.sum_insert (by decide), Finset.sum_singleton]
+    simp only [localViscosity_apply, viscIndicator_apply, w]
+    rw [show (0 + 1 : ZMod 5) = 1 by decide, show (0 - 1 : ZMod 5) = 4 by decide,
+      show (1 + 1 : ZMod 5) = 2 by decide, show (1 - 1 : ZMod 5) = 0 by decide,
+      show (2 + 1 : ZMod 5) = 3 by decide, show (2 - 1 : ZMod 5) = 1 by decide,
+      show (3 + 1 : ZMod 5) = 4 by decide, show (3 - 1 : ZMod 5) = 2 by decide,
+      show (4 + 1 : ZMod 5) = 0 by decide, show (4 - 1 : ZMod 5) = 3 by decide]
+    simp only [show (1 : ZMod 5) ≠ 0 by decide, show (2 : ZMod 5) ≠ 0 by decide,
+      show (3 : ZMod 5) ≠ 0 by decide, show (4 : ZMod 5) ≠ 0 by decide, ↓reduceIte]
+    norm_num
+  exact ⟨w, by norm_num, by norm_num, hsum, by rw [hsum]; norm_num⟩
+
+/-- For strictly positive threshold $\varepsilon > 0$ (here $\varepsilon = 3 / 2$, $h = 1$ on
+`ZMod 5`), threshold-gated `localViscosity` does not satisfy discrete energy dissipation in
+general: $\sum_i w_i R_i^w = 9 > 0$. -/
+theorem exists_sum_mul_localViscosity_pos_of_pos :
+    ∃ w : ZMod 5 → ℝ,
+      (0 : ℝ) < 3 / 2 ∧ (0 : ℝ) < 1 ∧
+      ∑ i : ZMod 5, w i * localViscosity (3 / 2) 1 w i = 9 ∧
+      0 < ∑ i : ZMod 5, w i * localViscosity (3 / 2) 1 w i := by
+  let w : ZMod 5 → ℝ := fun i ↦ if i = 0 then -9 else -10
+  have huniv : (Finset.univ : Finset (ZMod 5)) = {0, 1, 2, 3, 4} := by decide
+  have hsum : ∑ i : ZMod 5, w i * localViscosity (3 / 2) 1 w i = 9 := by
+    rw [huniv, Finset.sum_insert (by decide), Finset.sum_insert (by decide),
+      Finset.sum_insert (by decide), Finset.sum_insert (by decide), Finset.sum_singleton]
+    simp only [localViscosity_apply, viscIndicator_apply, w]
+    rw [show (0 + 1 : ZMod 5) = 1 by decide, show (0 - 1 : ZMod 5) = 4 by decide,
+      show (1 + 1 : ZMod 5) = 2 by decide, show (1 - 1 : ZMod 5) = 0 by decide,
+      show (2 + 1 : ZMod 5) = 3 by decide, show (2 - 1 : ZMod 5) = 1 by decide,
+      show (3 + 1 : ZMod 5) = 4 by decide, show (3 - 1 : ZMod 5) = 2 by decide,
+      show (4 + 1 : ZMod 5) = 0 by decide, show (4 - 1 : ZMod 5) = 3 by decide]
+    simp only [show (1 : ZMod 5) ≠ 0 by decide, show (2 : ZMod 5) ≠ 0 by decide,
+      show (3 : ZMod 5) ≠ 0 by decide, show (4 : ZMod 5) ≠ 0 by decide, ↓reduceIte]
+    norm_num
+  exact ⟨w, by norm_num, by norm_num, hsum, by rw [hsum]; norm_num⟩
 
 end AlgorithmAndViscosity
 

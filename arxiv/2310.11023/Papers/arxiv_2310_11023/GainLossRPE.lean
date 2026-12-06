@@ -89,10 +89,11 @@ Wang, *Robust Trading in a Generalized Lattice Market* (`arXiv:2310.11023v1`).
   `corollary_symmetric_limitations_ii_le`), and strict inequality (`>`) holds iff `H_i(k)` is
   non-constant a.s. for some asset with `v_i > 0` (`theorem_worst_expected_gain_loss_lt_iff`,
   `corollary_symmetric_limitations_ii_lt_iff`), e.g. under strict conditional probabilities in
-  `(0, 1)` for `1 \le k \le m + 1` (`theorem_worst_expected_gain_loss_lt_of_strictCondProb`).
+  `(0, 1)` for all `1 \le k` (`theorem_worst_expected_gain_loss_lt_of_strictCondProb`,
+  `corollary_symmetric_limitations_ii_lt_of_strictCondProb`).
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory
 open scoped ENNReal ProbabilityTheory
@@ -102,6 +103,7 @@ namespace Papers.arxiv_2310_11023
 section WorstCaseGainLoss
 
 /-- Worst-case long-position growth factor $\beta_i(k)$ for asset $i$ up to stage $k$. -/
+@[expose]
 noncomputable def betaFactor {n m : ℕ} (cfg : LatticeConfig n m) {Ω : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) (pol : DoubleLinearPolicy n) (X : Fin n → ℕ → Ω → ℝ) (i : Fin n)
     (k : ℕ) : ℝ :=
@@ -125,6 +127,7 @@ theorem betaFactor_pos {n m : ℕ} {cfg : LatticeConfig n m} (hbounds : InMoveme
     (Real.rpow_pos_of_pos (longStepFactor_pos_of_mem_Icc hbounds hw hrf).2 _)
 
 /-- Worst-case short-position growth factor $\gamma_i(k)$ for asset $i$ up to stage $k$. -/
+@[expose]
 noncomputable def gammaFactor {n m : ℕ} (cfg : LatticeConfig n m) {Ω : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) (pol : DoubleLinearPolicy n) (X : Fin n → ℕ → Ω → ℝ) (i : Fin n)
     (k : ℕ) : ℝ :=
@@ -148,6 +151,7 @@ theorem gammaFactor_pos {n m : ℕ} {cfg : LatticeConfig n m} (hbounds : InMovem
 
 /-- Worst-case expected cumulative gain-loss bound
 $\sum_{i=1}^n V_{i,0} (\alpha (\beta_i(k) - 1) + (1 - \alpha)(\gamma_i(k) - 1))$ at stage $k$. -/
+@[expose]
 noncomputable def worstExpectedGainLoss {n m : ℕ} (cfg : LatticeConfig n m) {Ω : Type*}
     [MeasurableSpace Ω] (μ : Measure Ω) (pol : DoubleLinearPolicy n)
     (X : Fin n → ℕ → Ω → ℝ) (k : ℕ) : ℝ :=
@@ -165,6 +169,7 @@ theorem worstExpectedGainLoss_def {n m : ℕ} (cfg : LatticeConfig n m) {Ω : Ty
 
 /-- Realized number of upward returns $H_i(k) = \sum_{j=0}^{k-1} \mathbf{1}_{\{X_i(j) = u_i\}}$
 for asset $i$ up to stage $k$. -/
+@[expose]
 noncomputable def upCount {n m : ℕ} (cfg : LatticeConfig n m) {Ω : Type*}
     (X : Fin n → ℕ → Ω → ℝ) (i : Fin n) (k : ℕ) (ω : Ω) : ℝ :=
   ∑ j ∈ Finset.range k, if X i j ω = cfg.u i then (1 : ℝ) else 0
@@ -438,19 +443,18 @@ theorem theorem_worst_expected_gain_loss_lt_iff {n m : ℕ} [NeZero m] {cfg : La
         (mul_pos (sub_pos.mpr hpol.1.2) (sub_pos.mpr (hs_iff.mpr hnot))))⟩
 
 /-- Strict inequality in the worst-case expected gain-loss bound whenever conditional upward
-return probabilities lie strictly in `(0, 1)` on binary histories and $1 \le k \le m + 1$. -/
+return probabilities lie strictly in `(0, 1)` on binary histories and $1 \le k$. -/
 theorem theorem_worst_expected_gain_loss_lt_of_strictCondProb {n m : ℕ} [NeZero m]
     {cfg : LatticeConfig n m} (hcfg : IsAdmissibleLatticeConfig cfg)
     (hstrict : HasStrictCondProb cfg) {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
     [IsProbabilityMeasure μ] {X : Fin n → ℕ → Ω → ℝ}
     (hproc : IsGeneralizedLatticeProcess cfg μ X) {pol : DoubleLinearPolicy n}
-    (hpol : IsInteriorPolicy pol) {k : ℕ} (hk1 : 1 ≤ k) (hkm : k ≤ m + 1) :
+    (hpol : IsInteriorPolicy pol) {k : ℕ} (hk1 : 1 ≤ k) :
     worstExpectedGainLoss cfg μ pol X k < expectedGainLoss μ pol X k := by
   rw [theorem_worst_expected_gain_loss_lt_iff hcfg.1 μ hproc hpol k]
   obtain ⟨i, hv_pos⟩ := hpol.isAdmissiblePolicy.exists_v_pos
   refine ⟨i, hv_pos, ?_⟩
   obtain ⟨s, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k ≠ 0)
-  have hm_pos : 0 < m := Nat.pos_of_ne_zero (NeZero.ne m); have hsm : s ≤ m := by omega
   rintro ⟨c, hc⟩
   let A : Set Ω := {ω | X i s ω = cfg.u i}; let ind : Ω → ℝ := A.indicator 1
   have hind_ae : ind =ᵐ[μ] fun ω ↦ c - upCount cfg X i s ω := by
@@ -460,27 +464,19 @@ theorem theorem_worst_expected_gain_loss_lt_of_strictCondProb {n m : ℕ} [NeZer
       · have hx : X i s ω = cfg.u i := hmem; simp [ind, Set.indicator_of_mem hmem, hx]
       · have hx : X i s ω ≠ cfg.u i := hmem; simp [ind, Set.indicator_of_notMem hmem, hx]
     rw [upCount_succ] at hω; linarith
-  let G : (Fin n → Fin m → ℝ) → ℝ := fun h ↦ ∑ j ∈ Finset.range s,
-    if h i ⟨min (s - j - 1) (m - 1), by omega⟩ = cfg.u i then (1 : ℝ) else 0
-  have hG_meas : Measurable G := Finset.measurable_sum (Finset.range s) fun j _ ↦ by
-    have hcoord : Measurable
-        (fun h : Fin n → Fin m → ℝ ↦ h i ⟨min (s - j - 1) (m - 1), by omega⟩) :=
-      (measurable_pi_apply _).comp (measurable_pi_apply i)
-    exact Measurable.ite (hcoord (measurableSet_singleton (cfg.u i)))
+  have hup_meas : Measurable[pastFiltration X s] (upCount cfg X i s) := by
+    change Measurable[pastFiltration X s]
+      (fun ω ↦ ∑ j ∈ Finset.range s, if X i j ω = cfg.u i then (1 : ℝ) else 0)
+    refine Finset.measurable_sum (Finset.range s) fun j hj ↦ ?_
+    exact Measurable.ite
+      ((measurable_pastFiltration_of_lt X (Finset.mem_range.mp hj))
+        (measurableSet_singleton (cfg.u i)))
       measurable_const measurable_const
-  have hup_eq : upCount cfg X i s = fun ω ↦ G (pastHistory cfg X s ω) := by
-    ext ω; simp only [upCount_def, G]; refine Finset.sum_congr rfl fun j hj ↦ ?_
-    have hj_lt : j < s := Finset.mem_range.mp hj
-    have hmin : min (s - j - 1) (m - 1) = s - j - 1 := Nat.min_eq_left (by omega)
-    rw [pastHistory_apply, show ((s : ℤ) - ((⟨min (s - j - 1) (m - 1), by omega⟩ : Fin m).val +
-      1 : ℤ)) = (j : ℤ) by dsimp only; omega, extendedReturn_ofNat]
-  have hg_meas : Measurable[historySigma cfg X s] (fun ω ↦ c - upCount cfg X i s ω) := by
-    rw [show (fun ω ↦ c - upCount cfg X i s ω) = (fun h ↦ c - G h) ∘ pastHistory cfg X s by
-      ext ω; simp [hup_eq]]
-    exact (measurable_const.sub hG_meas).comp (Measurable.of_comap_le le_rfl)
+  have hg_meas : Measurable[pastFiltration X s] (fun ω ↦ c - upCount cfg X i s ω) :=
+    measurable_const.sub hup_meas
   have hcond_eq : ind =ᵐ[μ] fun ω ↦ condUpProb cfg (pastHistory cfg X s ω) i := by
-    have h1 := condExp_congr_ae (m := historySigma cfg X s) hind_ae
-    rw [condExp_of_stronglyMeasurable (historySigma_le cfg hproc.1 s) hg_meas.stronglyMeasurable
+    have h1 := condExp_congr_ae (m := pastFiltration X s) hind_ae
+    rw [condExp_of_stronglyMeasurable (pastFiltration_le hproc.1 s) hg_meas.stronglyMeasurable
       ((integrable_const c).sub (integrable_upCount cfg μ hproc.1 i s))] at h1
     exact hind_ae.trans (h1.symm.trans (hproc.2.2 i s))
   obtain ⟨_, h⟩ := (by
@@ -559,18 +555,18 @@ private lemma counterexampleProcess_isGeneralized :
   · fin_cases i; dsimp only
     let f : Unit → ℝ :=
       Set.indicator {ω : Unit | counterexampleProcess 0 k ω = counterexampleConfig.u 0} 1
-    have hsm : StronglyMeasurable[historySigma counterexampleConfig counterexampleProcess k] f := by
+    have hsm : StronglyMeasurable[pastFiltration counterexampleProcess k] f := by
       have hmeas : @Measurable Unit ℝ
-          (historySigma counterexampleConfig counterexampleProcess k) _ f := by
+          (pastFiltration counterexampleProcess k) _ f := by
         intro s _; by_cases hmem : f () ∈ s
         · rw [show f ⁻¹' s = Set.univ by ext ω; cases ω; simp [hmem]]
-          exact @MeasurableSet.univ _ (historySigma counterexampleConfig counterexampleProcess k)
+          exact @MeasurableSet.univ _ (pastFiltration counterexampleProcess k)
         · rw [show f ⁻¹' s = ∅ by ext ω; cases ω; simp [hmem]]
-          exact @MeasurableSet.empty _ (historySigma counterexampleConfig counterexampleProcess k)
+          exact @MeasurableSet.empty _ (pastFiltration counterexampleProcess k)
       exact hmeas.stronglyMeasurable
-    change (Measure.dirac ())[f | historySigma counterexampleConfig counterexampleProcess k] =ᵐ[_] _
+    change (Measure.dirac ())[f | pastFiltration counterexampleProcess k] =ᵐ[_] _
     rw [condExp_of_stronglyMeasurable
-      (historySigma_le counterexampleConfig (fun _ _ ↦ Measurable.of_discrete) k) hsm
+      (pastFiltration_le (fun _ _ ↦ Measurable.of_discrete) k) hsm
       ((integrable_const (1 : ℝ)).indicator MeasurableSet.of_discrete)]
     refine Filter.Eventually.of_forall fun ω ↦ ?_; cases ω; dsimp only
     cases k with
@@ -1232,20 +1228,20 @@ theorem corollary_symmetric_limitations_ii_le {n m : ℕ} [NeZero m] {cfg : Latt
   exact theorem_worst_expected_gain_loss_le hbounds μ hproc hpol k
 
 /-- Strict lower bound in an exact symmetric lattice market ($\mathbb{E}[H_i(k)] = k / 2$)
-under strict conditional probabilities $p_i \in (0, 1)$ and $1 \le k \le m + 1$. -/
+under strict conditional probabilities $p_i \in (0, 1)$ and $1 \le k$. -/
 theorem corollary_symmetric_limitations_ii_lt_of_strictCondProb {n m : ℕ} [NeZero m]
     {cfg : LatticeConfig n m} (hcfg : IsAdmissibleLatticeConfig cfg)
     (hstrict : HasStrictCondProb cfg) {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
     [IsProbabilityMeasure μ] {X : Fin n → ℕ → Ω → ℝ}
     (hproc : IsGeneralizedLatticeProcess cfg μ X) {pol : DoubleLinearPolicy n}
     (hpol : IsInteriorPolicy pol) (hα : pol.α = 1 / 2) (hrf : pol.rf = 0)
-    (hsymm : ∀ i, cfg.u i = -cfg.d i) {k : ℕ} (hk1 : 1 ≤ k) (hkm : k ≤ m + 1)
+    (hsymm : ∀ i, cfg.u i = -cfg.d i) {k : ℕ} (hk1 : 1 ≤ k)
     (hE : ∀ i, expectedUpCount cfg μ X i k = (k : ℝ) / 2) :
     ∑ i : Fin n, assetInitValue pol i *
         ((1 - (pol.w i) ^ 2 * (cfg.d i) ^ 2) ^ ((k : ℝ) / 2) - 1) <
       expectedGainLoss μ pol X k := by
   rw [← symm_half_worstExpectedGainLoss_eq hcfg.1 μ hpol.isAdmissiblePolicy hα hrf hsymm X k hE]
-  exact theorem_worst_expected_gain_loss_lt_of_strictCondProb hcfg hstrict μ hproc hpol hk1 hkm
+  exact theorem_worst_expected_gain_loss_lt_of_strictCondProb hcfg hstrict μ hproc hpol hk1
 
 /-- Exact necessary and sufficient condition for strict inequality in the symmetric market
 lower bound when $\mathbb{E}[H_i(k)] = k / 2$. -/

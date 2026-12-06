@@ -39,7 +39,7 @@ Proves:
 ## Source correspondence
 
 Formalizes the differentiability, convexity, and linearization-point tangency properties of
-Section 3.2 (`\label{prob:det_prob}`, Theorem 1) in
+Section 3.2 (Problem (16), Theorem 1) in
 `single_column.tex` (`arXiv:2303.10293v1`).
 
 ## Formalization Notes
@@ -47,7 +47,7 @@ Section 3.2 (`\label{prob:det_prob}`, Theorem 1) in
 None in this module.
 -/
 
-@[expose] public section
+public section
 
 open PaperLib
 open scoped BigOperators Matrix
@@ -268,14 +268,14 @@ theorem isContinuousAffine_stepStageMomentsLin {Ω : Type*} [MeasurableSpace Ω]
   have hv : ∀ a, IsContinuousAffine (fun z : DecisionVec N nx nu np ↦
       (unpackPolicy z).feedforward k a) := isContinuousAffine_feedforward k
   have hm : ∀ γ a, IsContinuousAffine (fun z : DecisionVec N nx nu np ↦
-      ((unpackPyramid z).stage k.castSucc).mean γ a) := fun γ a ↦
-    isContinuousAffine_mean k.castSucc γ a
+      ((unpackPyramid z).stage k.castSucc).mean γ a) := fun γ a ↦ by
+    simpa only [MomentPyramid.stage_mean] using isContinuousAffine_mean k.castSucc γ a
   have hs : ∀ γ δ a b, IsContinuousAffine (fun z : DecisionVec N nx nu np ↦
-      ((unpackPyramid z).stage k.castSucc).stateCov γ δ a b) := fun γ δ a b ↦
-    isContinuousAffine_stateCov k.castSucc γ δ a b
+      ((unpackPyramid z).stage k.castSucc).stateCov γ δ a b) := fun γ δ a b ↦ by
+    simpa only [MomentPyramid.stage_stateCov] using isContinuousAffine_stateCov k.castSucc γ δ a b
   have hp : ∀ γ δ a, IsContinuousAffine (fun z : DecisionVec N nx nu np ↦
-      ((unpackPyramid z).stage k.castSucc).paramCov γ δ a) := fun γ δ a ↦
-    isContinuousAffine_paramCov k.castSucc γ δ a
+      ((unpackPyramid z).stage k.castSucc).paramCov γ δ a) := fun γ δ a ↦ by
+    simpa only [MomentPyramid.stage_paramCov] using isContinuousAffine_paramCov k.castSucc γ δ a
   refine ⟨fun α i ↦ ?_, fun α β i j ↦ ?_, fun α β i ↦ ?_⟩
   · simp only [stepStageMomentsLin_mean, meanStepLin_def, Pi.add_apply, Finset.sum_apply,
       Pi.smul_apply, smul_eq_mul]
@@ -428,18 +428,19 @@ theorem firstOrderAgree_stepStageMomentsLin {Ω : Type*} [MeasurableSpace Ω]
     fun a ↦ FirstOrderAgree.of_isContinuousAffine (isContinuousAffine_feedforward k a)
   have hm : ∀ γ a, FirstOrderAgree
       (fun z ↦ ((unpackPyramid z).stage k.castSucc).mean γ a)
-      (fun z ↦ ((unpackPyramid z).stage k.castSucc).mean γ a) z₀ :=
-    fun γ a ↦ FirstOrderAgree.of_isContinuousAffine (isContinuousAffine_mean k.castSucc γ a)
+      (fun z ↦ ((unpackPyramid z).stage k.castSucc).mean γ a) z₀ := fun γ a ↦ by
+    simpa only [MomentPyramid.stage_mean] using
+      FirstOrderAgree.of_isContinuousAffine (isContinuousAffine_mean k.castSucc γ a)
   have hs : ∀ γ δ a b, FirstOrderAgree
       (fun z ↦ ((unpackPyramid z).stage k.castSucc).stateCov γ δ a b)
-      (fun z ↦ ((unpackPyramid z).stage k.castSucc).stateCov γ δ a b) z₀ :=
-    fun γ δ a b ↦ FirstOrderAgree.of_isContinuousAffine
-      (isContinuousAffine_stateCov k.castSucc γ δ a b)
+      (fun z ↦ ((unpackPyramid z).stage k.castSucc).stateCov γ δ a b) z₀ := fun γ δ a b ↦ by
+    simpa only [MomentPyramid.stage_stateCov] using
+      FirstOrderAgree.of_isContinuousAffine (isContinuousAffine_stateCov k.castSucc γ δ a b)
   have hp : ∀ γ δ a, FirstOrderAgree
       (fun z ↦ ((unpackPyramid z).stage k.castSucc).paramCov γ δ a)
-      (fun z ↦ ((unpackPyramid z).stage k.castSucc).paramCov γ δ a) z₀ :=
-    fun γ δ a ↦ FirstOrderAgree.of_isContinuousAffine
-      (isContinuousAffine_paramCov k.castSucc γ δ a)
+      (fun z ↦ ((unpackPyramid z).stage k.castSucc).paramCov γ δ a) z₀ := fun γ δ a ↦ by
+    simpa only [MomentPyramid.stage_paramCov] using
+      FirstOrderAgree.of_isContinuousAffine (isContinuousAffine_paramCov k.castSucc γ δ a)
   have hL0 : (unpackPolicy z₀).gain k = polHat.gain k := by simp [z₀]
   have hv0 : (unpackPolicy z₀).feedforward k = polHat.feedforward k := by simp [z₀]
   have hpyr0 : (unpackPyramid z₀).stage k.castSucc = pyrHat.stage k.castSucc := by simp [z₀]
@@ -628,14 +629,16 @@ section ChanceAndObjectiveProperties
 
 private lemma isContinuousAffine_stageMean {N nx nu np : ℕ} (k : Fin N) (i : Fin nx) :
     IsContinuousAffine
-      (fun z : DecisionVec N nx nu np ↦ (unpackPyramid z).stageMean k i) :=
-  isContinuousAffine_mean k.castSucc (nilWordUpTo np (N - k.val)) i
+      (fun z : DecisionVec N nx nu np ↦ (unpackPyramid z).stageMean k i) := by
+  simpa only [MomentPyramid.stageMean_def] using
+    isContinuousAffine_mean k.castSucc (nilWordUpTo np (N - k.val)) i
 
 private lemma isContinuousAffine_stageCov {N nx nu np : ℕ} (k : Fin N) (i j : Fin nx) :
     IsContinuousAffine
-      (fun z : DecisionVec N nx nu np ↦ (unpackPyramid z).stageCov k i j) :=
-  isContinuousAffine_stateCov k.castSucc (nilWordUpTo np (N - k.val))
-    (nilWordUpTo np (N - k.val)) i j
+      (fun z : DecisionVec N nx nu np ↦ (unpackPyramid z).stageCov k i j) := by
+  simpa only [MomentPyramid.stageCov_def] using
+    isContinuousAffine_stateCov k.castSucc (nilWordUpTo np (N - k.val))
+      (nilWordUpTo np (N - k.val)) i j
 
 /-- `stateChanceConLin` is continuous affine (and hence convex) in `z : DecisionVec`. -/
 theorem isContinuousAffine_stateChanceConLin {N nx nu np Nx Nu : ℕ}

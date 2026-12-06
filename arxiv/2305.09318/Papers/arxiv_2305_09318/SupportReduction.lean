@@ -23,7 +23,7 @@ Provides a Carathéodory cardinality bound for auxiliary variables in the condit
 rate-distortion-perception strong-perception converse (`exists_auxChannels_card_le`) and a
 compactness subsequence extraction theorem on the fixed-cardinality channel-pair simplex
 (`exists_limit_auxChannels_of_seq`). Together with the quantitative product-TV dichotomy
-`pmfTVDist_le_of_pmfTVDist_pi_le`, these allow Theorem 2 and Theorem 4 of `arXiv:2305.09318v1`
+`pmfTVDist_le_of_pmfTVDist_pi_le`, these allow Theorem 2.2 and Theorem 2.4 of `arXiv:2305.09318v1`
 to hold when $(Y^n, Z^n)$ are jointly i.i.d. with an
 arbitrary $n$-dependent single-letter law $P_{Y_1, Z_1}^{(n)}$.
 

@@ -18,9 +18,8 @@ public import Papers.arxiv_2309_04715.NetworkHydraulics
 /-!
 # Polyhedral Linearization of Variable-Speed Pump Characteristics
 
-This module formalizes Section 2.2.3 (`\label{subsubsec:linearized_pump_characteristic}`,
-Eqs. (24)–(30)) and Appendix Section 5.2
-(`\label{app:linearized_pump_characteristics_plane_derivation}`, Eqs. (36)–(37)) of Janus,
+This module formalizes Section 2.2.3 (`Linearized pump characteristic`, Eqs. (24)–(30)) and
+Appendix Section 5.2 (`Derivation of linearized pump characteristics`, Eqs. (36)–(37)) of Janus,
 Ulanicki, and Diao (`arXiv:2309.04715v1`), constructing the five-vertex polyhedral approximation
 of the quadratic Ulanicki variable-speed pump (VSP) head characteristic, its cross-product facet
 normals and plane equations, its four triangular `(q, s)` domain half-space systems, and its
@@ -54,10 +53,9 @@ binary multiple-choice MILP formulation.
 
 Corresponds to `milp_scheduling_manuscript.tex`
 (`arXiv:2309.04715v1`):
-- Section 2.2.3 (`\label{subsubsec:linearized_pump_characteristic}`, lines 488–583), Fig. 3, and
-  Eqs. (24)–(30).
-- Appendix Section 5.2 (`\label{app:linearized_pump_characteristics_plane_derivation}`,
-  lines 921–981, Eqs. (36)–(37)).
+- Section 2.2.3 (`Linearized pump characteristic`, lines 488–583), Fig. 3, and Eqs. (24)–(30).
+- Appendix Section 5.2 (`Derivation of linearized pump characteristics`, lines 921–981,
+  Eqs. (36)–(37)).
 
 ## Formalization Notes
 
@@ -74,7 +72,7 @@ Corresponds to `milp_scheduling_manuscript.tex`
    `AA_{j,i}(k)` (`IsHomogenizedVSPDomain`) restores exactness (`exists_isLinearizedVSPStep_iff`).
 -/
 
-@[expose] public section
+public section
 
 open Matrix
 
@@ -98,7 +96,7 @@ theorem pumpInterceptFlow_strictMono {A B C : ℝ} (hA : A < 0) (hC : 0 < C) :
   exact mul_lt_mul_of_pos_right hlt h1
 
 /-- Geometric and hydraulic parameter record defining the five-vertex polyhedral variable-speed
-pump approximation (`\label{subsubsec:linearized_pump_characteristic}`, Fig. 3): quadratic curve
+pump approximation (Section 2.2.3, Fig. 3): quadratic curve
 coefficients `(A, B, C)`, speed bounds `[sMin, sMax]`, and nominal point `(sNom, qNom)`. -/
 @[ext]
 structure VSPGeometry where
@@ -123,7 +121,7 @@ namespace VSPGeometry
 flow curvature `A < 0`, positive shutoff coefficient `0 < C`, ordered positive speeds
 `0 < sMin < sNom < sMax`, interior nominal flow `0 < qNom < pumpInterceptFlow A B C sNom`, and
 ordered intercept flows `pumpInterceptFlow A B C sMin < pumpInterceptFlow A B C sMax`. -/
-def IsWellFormed (g : VSPGeometry) : Prop :=
+@[expose] def IsWellFormed (g : VSPGeometry) : Prop :=
   g.A < 0 ∧ 0 < g.C ∧ 0 < g.sMin ∧ g.sMin < g.sNom ∧ g.sNom < g.sMax ∧
     0 < g.qNom ∧ g.qNom < pumpInterceptFlow g.A g.B g.C g.sNom ∧
     pumpInterceptFlow g.A g.B g.C g.sMin < pumpInterceptFlow g.A g.B g.C g.sMax
@@ -173,7 +171,7 @@ end Accessors
 
 /-- Maximum pump flow bound `q_{j,max} = q_{int}^{s_{max}}` at maximum relative speed `g.sMax`
 (Section 2.2.3, line 555). -/
-noncomputable def qMax (g : VSPGeometry) : ℝ := pumpInterceptFlow g.A g.B g.C g.sMax
+@[expose] noncomputable def qMax (g : VSPGeometry) : ℝ := pumpInterceptFlow g.A g.B g.C g.sMax
 lemma qMax_def (g : VSPGeometry) : g.qMax = pumpInterceptFlow g.A g.B g.C g.sMax := rfl
 @[simp, grind =] lemma qMax_apply (g : VSPGeometry) :
     g.qMax = pumpInterceptFlow g.A g.B g.C g.sMax := rfl
@@ -190,7 +188,7 @@ end VSPGeometry
 - `i = 1` (`p₂`): `![sMax, 0, H(0, sMax)]`
 - `i = 2` (`p₃`): `![sMax, q_{int}(sMax), 0]`
 - `i = 3` (`p₄`): `![sMin, q_{int}(sMin), 0]`. -/
-noncomputable def vspBoundaryVertex (g : VSPGeometry) : Fin 4 → Fin 3 → ℝ
+@[expose] noncomputable def vspBoundaryVertex (g : VSPGeometry) : Fin 4 → Fin 3 → ℝ
   | 0 => ![g.sMin, 0, singlePumpHead g.A g.B g.C 0 g.sMin]
   | 1 => ![g.sMax, 0, singlePumpHead g.A g.B g.C 0 g.sMax]
   | 2 => ![g.sMax, pumpInterceptFlow g.A g.B g.C g.sMax, 0]
@@ -214,7 +212,7 @@ lemma vspBoundaryVertex_def (g : VSPGeometry) (i : Fin 4) :
 
 /-- The nominal operating vertex `p_n = ![sNom, qNom, H(qNom, sNom)]` in `(s, q, H)`-space
 (Section 2.2.3, lines 492–493). -/
-def vspNomVertex (g : VSPGeometry) : Fin 3 → ℝ :=
+@[expose] def vspNomVertex (g : VSPGeometry) : Fin 3 → ℝ :=
   ![g.sNom, g.qNom, singlePumpHead g.A g.B g.C g.qNom g.sNom]
 
 lemma vspNomVertex_def (g : VSPGeometry) :
@@ -243,7 +241,7 @@ theorem vspNomVertex_on_surface (g : VSPGeometry) :
 
 /-- Cyclic successor `(i + 1) mod 4` on `Fin 4` indexing the second boundary vertex `p_{nextSeg i}`
 of facet `A_{i+1}`. -/
-def nextSeg (i : Fin 4) : Fin 4 := ⟨(i.val + 1) % 4, Nat.mod_lt _ (by decide)⟩
+@[expose] def nextSeg (i : Fin 4) : Fin 4 := ⟨(i.val + 1) % 4, Nat.mod_lt _ (by decide)⟩
 lemma nextSeg_def (i : Fin 4) : nextSeg i = ⟨(i.val + 1) % 4, Nat.mod_lt _ (by decide)⟩ := rfl
 @[simp, grind =] lemma nextSeg_zero : nextSeg 0 = 1 := rfl
 @[simp, grind =] lemma nextSeg_one : nextSeg 1 = 2 := rfl
@@ -258,7 +256,7 @@ private lemma nextSeg_nextSeg_ne (i : Fin 4) : nextSeg (nextSeg i) ≠ i := by
 
 /-- Projection `p'_i = ![q_i, s_i]` of `vspBoundaryVertex g i` onto the 2D `(q, s)` operating plane
 (Section 2.2.3, line 509 and Fig. 3 right). -/
-noncomputable def vspBoundaryProj (g : VSPGeometry) (i : Fin 4) : Fin 2 → ℝ :=
+@[expose] noncomputable def vspBoundaryProj (g : VSPGeometry) (i : Fin 4) : Fin 2 → ℝ :=
   ![vspBoundaryVertex g i 1, vspBoundaryVertex g i 0]
 
 lemma vspBoundaryProj_def (g : VSPGeometry) (i : Fin 4) :
@@ -270,20 +268,20 @@ lemma vspBoundaryProj_def (g : VSPGeometry) (i : Fin 4) :
 
 /-- Projection `p'_n = ![qNom, sNom]` of `vspNomVertex g` onto the 2D `(q, s)` operating plane
 (Section 2.2.3, line 509). -/
-def vspNomProj (g : VSPGeometry) : Fin 2 → ℝ := ![g.qNom, g.sNom]
+@[expose] def vspNomProj (g : VSPGeometry) : Fin 2 → ℝ := ![g.qNom, g.sNom]
 lemma vspNomProj_def (g : VSPGeometry) : vspNomProj g = ![g.qNom, g.sNom] := rfl
 @[simp, grind =] lemma vspNomProj_zero_coord (g : VSPGeometry) : vspNomProj g 0 = g.qNom := rfl
 @[simp, grind =] lemma vspNomProj_one_coord (g : VSPGeometry) : vspNomProj g 1 = g.sNom := rfl
 
 end Geometry
 
-/-! ### 2. Cross-Product Plane Normals and Facet Plane Equations (Appendix 5.2 & Eq. (28)) -/
+/-! ### 2. Cross-Product Plane Normals and Facet Plane Equations (Appendix 5.2 & Eq. (29)) -/
 
 section PlaneDerivation
 
 /-- Cross-product normal vector `n_{A_i} = (p_n - p_i) ⨯₃ (p_n - p_{nextSeg i})` to the `i`-th
-triangular VSP facet in `(s, q, H)`-space (Appendix 5.2, Eq. (31), lines 972–975). -/
-noncomputable def vspPlaneNormal (g : VSPGeometry) (i : Fin 4) : Fin 3 → ℝ :=
+triangular VSP facet in `(s, q, H)`-space (Appendix 5.2, Eq. (36), lines 972–975). -/
+@[expose] noncomputable def vspPlaneNormal (g : VSPGeometry) (i : Fin 4) : Fin 3 → ℝ :=
   (vspNomVertex g - vspBoundaryVertex g i) ⨯₃ (vspNomVertex g - vspBoundaryVertex g (nextSeg i))
 
 lemma vspPlaneNormal_def (g : VSPGeometry) (i : Fin 4) :
@@ -298,14 +296,14 @@ lemma vspPlaneNormal_third (g : VSPGeometry) (i : Fin 4) :
   rfl
 
 /-- Implicit plane right-hand side `gg_{j,i} = n_{A_i} ⬝ᵥ p_n` in Appendix 5.2 (line 980). -/
-noncomputable def vspImplicitPlaneRhs (g : VSPGeometry) (i : Fin 4) : ℝ :=
+@[expose] noncomputable def vspImplicitPlaneRhs (g : VSPGeometry) (i : Fin 4) : ℝ :=
   vspPlaneNormal g i ⬝ᵥ vspNomVertex g
 lemma vspImplicitPlaneRhs_def (g : VSPGeometry) (i : Fin 4) :
     vspImplicitPlaneRhs g i = vspPlaneNormal g i ⬝ᵥ vspNomVertex g := rfl
 @[simp, grind =] lemma vspImplicitPlaneRhs_apply (g : VSPGeometry) (i : Fin 4) :
     vspImplicitPlaneRhs g i = vspPlaneNormal g i ⬝ᵥ vspNomVertex g := rfl
 
-/-- **Orthogonality characterization of the implicit facet plane (Appendix 5.2, Eq. (32) and
+/-- **Orthogonality characterization of the implicit facet plane (Appendix 5.2, Eq. (37) and
 line 980).** A point `![s, q, H]` satisfies `n_{A_i} ⬝ᵥ (![s, q, H] - p_n) = 0` if and only if
 `n₀ * s + n₁ * q + n₂ * H = gg_i`. -/
 theorem vspPlaneNormal_dot_sub_eq_zero_iff (g : VSPGeometry) (i : Fin 4) (s q H : ℝ) :
@@ -358,24 +356,24 @@ theorem vspPlaneNormal_third_ne_zero {g : VSPGeometry} (hg : g.IsWellFormed) (i 
     vspPlaneNormal g i 2 ≠ 0 :=
   (vspPlaneNormal_third_pos hg i).ne'
 
-/-- Solved-for-`H` speed slope `dd'_{j,i} = -n₀ / n₂` in Section 2.2.3 Eq. (28). -/
-noncomputable def vspPlaneSpeedCoeff (g : VSPGeometry) (i : Fin 4) : ℝ :=
+/-- Solved-for-`H` speed slope `dd'_{j,i} = -n₀ / n₂` in Section 2.2.3 Eq. (29). -/
+@[expose] noncomputable def vspPlaneSpeedCoeff (g : VSPGeometry) (i : Fin 4) : ℝ :=
   -vspPlaneNormal g i 0 / vspPlaneNormal g i 2
 lemma vspPlaneSpeedCoeff_def (g : VSPGeometry) (i : Fin 4) :
     vspPlaneSpeedCoeff g i = -vspPlaneNormal g i 0 / vspPlaneNormal g i 2 := rfl
 @[simp, grind =] lemma vspPlaneSpeedCoeff_apply (g : VSPGeometry) (i : Fin 4) :
     vspPlaneSpeedCoeff g i = -vspPlaneNormal g i 0 / vspPlaneNormal g i 2 := rfl
 
-/-- Solved-for-`H` flow slope `ee'_{j,i} = -n₁ / n₂` in Section 2.2.3 Eq. (28). -/
-noncomputable def vspPlaneFlowCoeff (g : VSPGeometry) (i : Fin 4) : ℝ :=
+/-- Solved-for-`H` flow slope `ee'_{j,i} = -n₁ / n₂` in Section 2.2.3 Eq. (29). -/
+@[expose] noncomputable def vspPlaneFlowCoeff (g : VSPGeometry) (i : Fin 4) : ℝ :=
   -vspPlaneNormal g i 1 / vspPlaneNormal g i 2
 lemma vspPlaneFlowCoeff_def (g : VSPGeometry) (i : Fin 4) :
     vspPlaneFlowCoeff g i = -vspPlaneNormal g i 1 / vspPlaneNormal g i 2 := rfl
 @[simp, grind =] lemma vspPlaneFlowCoeff_apply (g : VSPGeometry) (i : Fin 4) :
     vspPlaneFlowCoeff g i = -vspPlaneNormal g i 1 / vspPlaneNormal g i 2 := rfl
 
-/-- Solved-for-`H` affine intercept `ff'_{j,i} = (n ⬝ᵥ p_n) / n₂` in Section 2.2.3 Eq. (28). -/
-noncomputable def vspPlaneInterceptCoeff (g : VSPGeometry) (i : Fin 4) : ℝ :=
+/-- Solved-for-`H` affine intercept `ff'_{j,i} = (n ⬝ᵥ p_n) / n₂` in Section 2.2.3 Eq. (29). -/
+@[expose] noncomputable def vspPlaneInterceptCoeff (g : VSPGeometry) (i : Fin 4) : ℝ :=
   (vspPlaneNormal g i ⬝ᵥ vspNomVertex g) / vspPlaneNormal g i 2
 lemma vspPlaneInterceptCoeff_def (g : VSPGeometry) (i : Fin 4) :
     vspPlaneInterceptCoeff g i =
@@ -385,7 +383,7 @@ lemma vspPlaneInterceptCoeff_def (g : VSPGeometry) (i : Fin 4) :
       (vspPlaneNormal g i ⬝ᵥ vspNomVertex g) / vspPlaneNormal g i 2 := rfl
 
 /-- Affine head-gain function `(s, q) ↦ dd'_i * s + ee'_i * q + ff'_i` of the `i`-th VSP facet. -/
-noncomputable def vspPlaneHead (g : VSPGeometry) (i : Fin 4) (s q : ℝ) : ℝ :=
+@[expose] noncomputable def vspPlaneHead (g : VSPGeometry) (i : Fin 4) (s q : ℝ) : ℝ :=
   vspPlaneSpeedCoeff g i * s + vspPlaneFlowCoeff g i * q + vspPlaneInterceptCoeff g i
 lemma vspPlaneHead_def (g : VSPGeometry) (i : Fin 4) (s q : ℝ) :
     vspPlaneHead g i s q =
@@ -394,7 +392,7 @@ lemma vspPlaneHead_def (g : VSPGeometry) (i : Fin 4) (s q : ℝ) :
     vspPlaneHead g i s q =
       vspPlaneSpeedCoeff g i * s + vspPlaneFlowCoeff g i * q + vspPlaneInterceptCoeff g i := rfl
 
-/-- **Equivalence between Appendix 5.2's implicit plane equation and Section 2.2.3 Eq. (28)'s
+/-- **Equivalence between Appendix 5.2's implicit plane equation and Section 2.2.3 Eq. (29)'s
 solved-for-`H` plane equation.** Under `g.IsWellFormed`, `n₀ s + n₁ q + n₂ H = gg_i` holds iff
 `H = vspPlaneSpeedCoeff g i * s + vspPlaneFlowCoeff g i * q + vspPlaneInterceptCoeff g i`. -/
 theorem implicit_plane_eq_iff_vspPlaneHead {g : VSPGeometry} (hg : g.IsWellFormed)
@@ -421,14 +419,13 @@ theorem vspPlaneNormal_dot_sub_eq_zero_iff_vspPlaneHead {g : VSPGeometry} (hg : 
 theorem vspPlaneHead_affine_comb (g : VSPGeometry) (i : Fin 4) (s₀ q₀ s₁ q₁ t : ℝ) :
     vspPlaneHead g i ((1 - t) * s₀ + t * s₁) ((1 - t) * q₀ + t * q₁) =
       (1 - t) * vspPlaneHead g i s₀ q₀ + t * vspPlaneHead g i s₁ q₁ := by
-  simp only [vspPlaneHead_apply]; ring
+  simp only [vspPlaneHead_apply g]; ring
 
 /-- **Exact vertex interpolation at the nominal point `p_n`.** Every facet plane `i : Fin 4` agrees
 with `singlePumpHead g.A g.B g.C g.qNom g.sNom` at `(g.sNom, g.qNom)`. -/
 theorem vspPlaneHead_nom {g : VSPGeometry} (hg : g.IsWellFormed) (i : Fin 4) :
     vspPlaneHead g i g.sNom g.qNom = singlePumpHead g.A g.B g.C g.qNom g.sNom := by
-  symm
-  rw [← vspPlaneNormal_dot_sub_eq_zero_iff_vspPlaneHead hg]
+  symm; rw [← vspPlaneNormal_dot_sub_eq_zero_iff_vspPlaneHead hg]
   have hsub : ![g.sNom, g.qNom, singlePumpHead g.A g.B g.C g.qNom g.sNom] - vspNomVertex g = 0 :=
     sub_self _
   rw [hsub, dotProduct_zero]
@@ -439,8 +436,7 @@ theorem vspPlaneHead_boundary_left {g : VSPGeometry} (hg : g.IsWellFormed) (i : 
     vspPlaneHead g i (vspBoundaryVertex g i 0) (vspBoundaryVertex g i 1) =
       singlePumpHead g.A g.B g.C (vspBoundaryVertex g i 1) (vspBoundaryVertex g i 0) := by
   rw [← vspBoundaryVertex_on_surface hg.a_neg hg.c_pos i]
-  symm
-  rw [← vspPlaneNormal_dot_sub_eq_zero_iff_vspPlaneHead hg]
+  symm; rw [← vspPlaneNormal_dot_sub_eq_zero_iff_vspPlaneHead hg]
   have heta : ![vspBoundaryVertex g i 0, vspBoundaryVertex g i 1, vspBoundaryVertex g i 2] =
       vspBoundaryVertex g i := by ext k; fin_cases k <;> rfl
   rw [heta, vspPlaneNormal_def, dotProduct_comm, ← neg_sub (vspNomVertex g),
@@ -454,8 +450,7 @@ theorem vspPlaneHead_boundary_right {g : VSPGeometry} (hg : g.IsWellFormed) (i :
       singlePumpHead g.A g.B g.C
         (vspBoundaryVertex g (nextSeg i) 1) (vspBoundaryVertex g (nextSeg i) 0) := by
   rw [← vspBoundaryVertex_on_surface hg.a_neg hg.c_pos (nextSeg i)]
-  symm
-  rw [← vspPlaneNormal_dot_sub_eq_zero_iff_vspPlaneHead hg]
+  symm; rw [← vspPlaneNormal_dot_sub_eq_zero_iff_vspPlaneHead hg]
   have heta :
       ![vspBoundaryVertex g (nextSeg i) 0, vspBoundaryVertex g (nextSeg i) 1,
         vspBoundaryVertex g (nextSeg i) 2] = vspBoundaryVertex g (nextSeg i) := by
@@ -515,8 +510,7 @@ theorem vspPlaneHead_le_singlePumpHead_sMax {g : VSPGeometry} (hg : g.IsWellForm
   calc vspPlaneHead g 1 g.sMax q
     _ = (1 - t) * singlePumpHead g.A g.B g.C 0 g.sMax +
           t * singlePumpHead g.A g.B g.C (pumpInterceptFlow g.A g.B g.C g.sMax) g.sMax := by
-        conv_lhs => rw [hs_eq, hq_eq]
-        rw [vspPlaneHead_affine_comb, hL, hR]
+        (conv_lhs => rw [hs_eq, hq_eq]); rw [vspPlaneHead_affine_comb, hL, hR]
     _ ≤ singlePumpHead g.A g.B g.C q g.sMax :=
         concave_secant_le_singlePumpHead hg hg.sMax_pos hq0 hq1
 
@@ -537,8 +531,7 @@ theorem vspPlaneHead_le_singlePumpHead_sMin {g : VSPGeometry} (hg : g.IsWellForm
   calc vspPlaneHead g 3 g.sMin q
     _ = (1 - t) * singlePumpHead g.A g.B g.C 0 g.sMin +
           t * singlePumpHead g.A g.B g.C (pumpInterceptFlow g.A g.B g.C g.sMin) g.sMin := by
-        conv_lhs => rw [hs_eq, hq_eq]
-        rw [vspPlaneHead_affine_comb, hL, hR]; ring
+        (conv_lhs => rw [hs_eq, hq_eq]); rw [vspPlaneHead_affine_comb, hL, hR]; ring
     _ ≤ singlePumpHead g.A g.B g.C q g.sMin :=
         concave_secant_le_singlePumpHead hg hg.sMin_pos hq0 hq1
 
@@ -587,8 +580,7 @@ theorem singlePumpHead_le_vspPlaneHead_shutoff {g : VSPGeometry} (hg : g.IsWellF
   simp only [vspBoundaryVertex_zero, nextSeg_zero, vspBoundaryVertex_one, Matrix.cons_val_zero,
     Matrix.cons_val_one, singlePumpHead_zero_left] at hL hR
   have hlin : vspPlaneHead g 0 s 0 = (1 - t) * (g.C * g.sMin ^ 2) + t * (g.C * g.sMax ^ 2) := by
-    conv_lhs => rw [hs_eq, hq_eq]
-    rw [vspPlaneHead_affine_comb, hL, hR]
+    (conv_lhs => rw [hs_eq, hq_eq]); rw [vspPlaneHead_affine_comb, hL, hR]
   rw [hlin, singlePumpHead_zero_left]
   have hdiff : (1 - t) * (g.C * g.sMin ^ 2) + t * (g.C * g.sMax ^ 2) - g.C * s ^ 2 =
       g.C * t * (1 - t) * (g.sMax - g.sMin) ^ 2 := by rw [hs_eq]; ring
@@ -597,13 +589,14 @@ theorem singlePumpHead_le_vspPlaneHead_shutoff {g : VSPGeometry} (hg : g.IsWellF
 
 end PlaneDerivation
 
-/-! ### 3. Triangular Domain Half-Spaces, Trapezoid Cover, and Discrepancy #2 (Eq. (29)) -/
+/-! ### 3. Triangular Domain Half-Spaces, Trapezoid Cover, and Perspective Homogenization -/
 
 section TriangularDomains
 
 /-- Concrete `3 × 2` linear coefficient matrix `[m_{qq}^{(r)}, m_{ss}^{(r)}]` for the three oriented
 edges `p'_i → p'_{nextSeg i}`, `p'_{nextSeg i} → p'_n`, and `p'_n → p'_i` of the `i`-th triangular
-operating domain `Δ_i` in `(q, s)`-space (Section 2.2.3, Eq. (29), lines 564–582). -/
+operating domain `Δ_i` in `(q, s)`-space (Section 2.2.3, Eq. (30), lines 564–582). -/
+@[expose]
 noncomputable def vspTriDomainMat (g : VSPGeometry) (i : Fin 4) : Matrix (Fin 3) (Fin 2) ℝ :=
   let v₀ := vspNomProj g; let v₁ := vspBoundaryProj g i; let v₂ := vspBoundaryProj g (nextSeg i)
   Matrix.of fun r c ↦ match r, c with
@@ -620,8 +613,8 @@ lemma vspTriDomainMat_def (g : VSPGeometry) (i : Fin 4) :
         | 2, 0 => v₀ 1 - v₁ 1 | 2, 1 => v₁ 0 - v₀ 0 := rfl
 
 /-- Constant offset vector `![c^{(1)}, c^{(2)}, c^{(3)}]` of the three oriented boundary lines of
-triangle `Δ_i` in `(q, s)`-space (Section 2.2.3, Eq. (29), lines 564–582). -/
-noncomputable def vspTriDomainOffset (g : VSPGeometry) (i : Fin 4) : Fin 3 → ℝ :=
+triangle `Δ_i` in `(q, s)`-space (Section 2.2.3, Eq. (30), lines 564–582). -/
+@[expose] noncomputable def vspTriDomainOffset (g : VSPGeometry) (i : Fin 4) : Fin 3 → ℝ :=
   let v₀ := vspNomProj g; let v₁ := vspBoundaryProj g i; let v₂ := vspBoundaryProj g (nextSeg i)
   ![v₁ 0 * v₂ 1 - v₂ 0 * v₁ 1, v₂ 0 * v₀ 1 - v₀ 0 * v₂ 1, v₀ 0 * v₁ 1 - v₁ 0 * v₀ 1]
 
@@ -690,7 +683,7 @@ private lemma barycentric_of_vspTriDomain_le {g : VSPGeometry} (hg : g.IsWellFor
     · change qs 1 = w₀ * v₀ 1 + w₁ * v₁ 1 + w₂ * v₂ 1
       dsimp only [w₀, w₁, w₂]; field_simp [hD_pos.ne']; rw [hL0, hL1, hL2, hD_eq]; ring
 
-/-- **Exact half-space characterization of the triangular VSP domain `Δ_i` (Eq. (29)).** For any
+/-- **Exact half-space characterization of the triangular VSP domain `Δ_i` (Eq. (30)).** For any
 well-formed VSP geometry `g` and segment `i : Fin 4`, a 2D operating point `qs = ![q, s]` satisfies
 all three linear inequalities `(vspTriDomainMat g i *ᵥ qs) r + vspTriDomainOffset g i r ≤ 0` if and
 only if `qs ∈ convexHull ℝ {vspNomProj g, vspBoundaryProj g i, vspBoundaryProj g (nextSeg i)}`. -/
@@ -1073,13 +1066,13 @@ theorem vspPlaneHead_eq_of_mem_inter {g : VSPGeometry} (hg : g.IsWellFormed) {i 
         have hu₂_zero := zero_of_ne hzero_u.2 (Ne.symm hnext_ji) (Ne.symm hni_ne_nj)
         rw [hH_i, hH_j, hw₀_eq, hw₁_zero, hw₂_zero, hu₁_zero, hu₂_zero]; ring
 
-/-! ### 4. Literal Printed Eq. (29) vs. Perspective-Homogenized MILP Step -/
+/-! ### 4. Literal Printed Eq. (30) vs. Perspective-Homogenized MILP Step -/
 
-/-- Literal unhomogenized domain constraint system as printed in Section 2.2.3 Eq. (29)
-(`\label{eq: pump domain constraints}`, lines 564–582), evaluating
+/-- Literal unhomogenized domain constraint system as printed in Section 2.2.3 Eq. (30)
+(lines 564–582), evaluating
 `[m_{qq}, m_{ss}, c] [qq_{j,i}, ss_{j,i}, 1]ᵀ ≤ 0` with unscaled constant `1` on all four
 segments `i : Fin 4`. -/
-def IsLiteralPrintedVSPDomain (g : VSPGeometry) (qq ss : Fin 4 → ℝ) : Prop :=
+@[expose] def IsLiteralPrintedVSPDomain (g : VSPGeometry) (qq ss : Fin 4 → ℝ) : Prop :=
   ∀ i : Fin 4, ∀ r : Fin 3,
     (vspTriDomainMat g i *ᵥ ![qq i, ss i]) r + vspTriDomainOffset g i r ≤ 0
 
@@ -1119,15 +1112,15 @@ theorem exists_pos_vspTriDomainOffset {g : VSPGeometry} (hg : g.IsWellFormed) (i
   exact origin_notMem_vspTriDomain hg i
     ((vspTriDomainMat_mulVec_add_offset_le_zero_iff hg i ![0, 0]).mp hle)
 
-/-- Segment disaggregation and variable-bound linking system from Section 2.2.3 Eqs. (23)–(27)
-together with binary integrality (Eq. (30)):
+/-- Segment disaggregation and variable-bound linking system from Section 2.2.3 Eqs. (24)–(28)
+together with binary integrality (Eq. (35)):
 - `IsBinary n` and `IsBinaryVec aa`
-- `s - ∑ i, ss i = 0` (`\label{eq:pump_segment_speeds}`, Eq. (23))
-- `q - ∑ i, qq i = 0` (`\label{eq:pump_segment_flows}`, Eq. (24))
-- `(∑ i, aa i) - n = 0` (`\label{eq:pump_segment_selection}`, Eq. (25))
-- `aa i * g.sMin ≤ ss i ≤ aa i * g.sMax` (`\label{eq:binary_linearization_ss}`, Eq. (26))
-- `0 ≤ qq i ≤ aa i * g.qMax` (`\label{eq:binary_linearization_qq}`, Eq. (27)). -/
-def IsVSPSegmentBox (g : VSPGeometry) (n s q : ℝ) (aa ss qq : Fin 4 → ℝ) : Prop :=
+- `s - ∑ i, ss i = 0` (Eq. (24))
+- `q - ∑ i, qq i = 0` (Eq. (25))
+- `(∑ i, aa i) - n = 0` (Eq. (26))
+- `aa i * g.sMin ≤ ss i ≤ aa i * g.sMax` (Eq. (27))
+- `0 ≤ qq i ≤ aa i * g.qMax` (Eq. (28)). -/
+@[expose] def IsVSPSegmentBox (g : VSPGeometry) (n s q : ℝ) (aa ss qq : Fin 4 → ℝ) : Prop :=
   Optimization.IsBinary n ∧ Optimization.IsBinaryVec aa ∧
     s - ∑ i : Fin 4, ss i = 0 ∧ q - ∑ i : Fin 4, qq i = 0 ∧ (∑ i : Fin 4, aa i) - n = 0 ∧
     (∀ i : Fin 4, aa i * g.sMin ≤ ss i ∧ ss i ≤ aa i * g.sMax) ∧
@@ -1147,7 +1140,7 @@ lemma isVSPSegmentBox_def (g : VSPGeometry) (n s q : ℝ) (aa ss qq : Fin 4 → 
         (∀ i : Fin 4, aa i * g.sMin ≤ ss i ∧ ss i ≤ aa i * g.sMax) ∧
         (∀ i : Fin 4, 0 ≤ qq i ∧ qq i ≤ aa i * g.qMax) := Iff.rfl
 
-/-- Exact equivalence between `IsVSPSegmentBox` (Eqs. (23)–(27)) and
+/-- Exact equivalence between `IsVSPSegmentBox` (Eqs. (24)–(28)) and
 `Optimization.IsMultipleChoiceBox` on `Fin 4` and `Fin 2`. -/
 theorem isVSPSegmentBox_iff_isMultipleChoiceBox (g : VSPGeometry) (n s q : ℝ)
     (aa ss qq : Fin 4 → ℝ) :
@@ -1167,9 +1160,9 @@ theorem isVSPSegmentBox_iff_isMultipleChoiceBox (g : VSPGeometry) (n s q : ℝ)
       fun i ↦ by simpa using hbox i 1, fun i ↦ ?_⟩
     have h0 := hbox i 0; dsimp at h0; rwa [mul_zero] at h0
 
-/-- **Universal infeasibility of the literal printed Eq. (29) (Formalization Notes, Item 2).**
+/-- **Universal infeasibility of the literal printed Eq. (30) (Formalization Notes, Item 2).**
 For *every* well-formed VSP geometry `g` and *every* `(n, s, q) ∈ ℝ³` (including both `n = 0` and
-`n = 1`), there do not exist `(aa, ss, qq)` satisfying Eqs. (23)–(27) (`IsVSPSegmentBox`) together
+`n = 1`), there do not exist `(aa, ss, qq)` satisfying Eqs. (24)–(28) (`IsVSPSegmentBox`) together
 with the unhomogenized triangular domain constraint `IsLiteralPrintedVSPDomain g qq ss`. -/
 theorem not_exists_literal_vsp_constraints {g : VSPGeometry} (hg : g.IsWellFormed)
     (n s q : ℝ) :
@@ -1184,9 +1177,9 @@ theorem not_exists_literal_vsp_constraints {g : VSPGeometry} (hg : g.IsWellForme
     ⟨aa, fun i ↦ ![qq i, ss i], ![q, s], hMC, isLiteralPrintedVSPDomain_iff.mp hlit⟩
 
 /-- Perspective-homogenized VSP triangular domain constraint replacing the constant `1` in
-Eq. (29) by the binary segment selector `aa i` (`AA_{j,i}(k)`):
+Eq. (30) by the binary segment selector `aa i` (`AA_{j,i}(k)`):
 `∀ i r, (vspTriDomainMat g i *ᵥ ![qq i, ss i]) r + aa i * vspTriDomainOffset g i r ≤ 0`. -/
-def IsHomogenizedVSPDomain (g : VSPGeometry) (aa qq ss : Fin 4 → ℝ) : Prop :=
+@[expose] def IsHomogenizedVSPDomain (g : VSPGeometry) (aa qq ss : Fin 4 → ℝ) : Prop :=
   Optimization.IsHomogenizedPolytope (vspTriDomainMat g) (vspTriDomainOffset g)
     aa (fun i ↦ ![qq i, ss i])
 
@@ -1201,9 +1194,9 @@ lemma isHomogenizedVSPDomain_def (g : VSPGeometry) (aa qq ss : Fin 4 → ℝ) :
         (vspTriDomainMat g i *ᵥ ![qq i, ss i]) r + aa i * vspTriDomainOffset g i r ≤ 0 := by
   rw [isHomogenizedVSPDomain_def, Optimization.isHomogenizedPolytope_iff]
 
-/-- Big-`U` linearized VSP head-gain constraint from Section 2.2.3 Eq. (28):
+/-- Big-`U` linearized VSP head-gain constraint from Section 2.2.3 Eq. (29):
 `-(1 - n) * uPump ≤ dh - ∑ i, (dd'_i * ss_i + ee'_i * qq_i + ff'_i * aa_i) ≤ (1 - n) * uPump`. -/
-def IsVSPHeadBigM (g : VSPGeometry) (uPump n dh : ℝ) (aa ss qq : Fin 4 → ℝ) : Prop :=
+@[expose] def IsVSPHeadBigM (g : VSPGeometry) (uPump n dh : ℝ) (aa ss qq : Fin 4 → ℝ) : Prop :=
   -(1 - n) * uPump ≤
       dh - ∑ i : Fin 4, (vspPlaneSpeedCoeff g i * ss i + vspPlaneFlowCoeff g i * qq i +
         vspPlaneInterceptCoeff g i * aa i) ∧
@@ -1248,9 +1241,10 @@ theorem isBinary_and_isVSPHeadBigM_iff_isTwoSidedBigM (g : VSPGeometry)
           (vspPlaneInterceptCoeff g) aa (fun i ↦ ![qq i, ss i])) n := by
   rw [isVSPHeadBigM_iff, sum_vspPlane_eq_disaggAffineEval, Optimization.isTwoSidedBigM_iff]
 
-/-- Complete perspective-repaired single-step VSP MILP constraint predicate combining Eqs. (23)–(27)
-(`IsVSPSegmentBox`), Eq. (28) (`IsVSPHeadBigM`), and perspective-homogenized Eq. (29)
+/-- Complete perspective-repaired single-step VSP MILP constraint predicate combining Eqs. (24)–(28)
+(`IsVSPSegmentBox`), Eq. (29) (`IsVSPHeadBigM`), and perspective-homogenized Eq. (30)
 (`IsHomogenizedVSPDomain`). -/
+@[expose]
 def IsLinearizedVSPStep (g : VSPGeometry) (uPump n s q dh : ℝ) (aa ss qq : Fin 4 → ℝ) : Prop :=
   IsVSPSegmentBox g n s q aa ss qq ∧
     IsVSPHeadBigM g uPump n dh aa ss qq ∧
@@ -1310,8 +1304,7 @@ theorem exists_isLinearizedVSPStep_iff {g : VSPGeometry} (hg : g.IsWellFormed)
       exact Or.inr ⟨rfl, i, hmem, by linarith⟩
   · rintro (⟨rfl, rfl, rfl, habs⟩ | ⟨rfl, i, hmem, hdh⟩)
     · refine ⟨0, 0, 0, ?_, ?_, ?_⟩
-      · rw [isVSPSegmentBox_iff_isMultipleChoiceBox]
-        simp only [Pi.zero_apply, hx0]
+      · rw [isVSPSegmentBox_iff_isMultipleChoiceBox]; simp only [Pi.zero_apply, hx0]
         exact Optimization.isMultipleChoiceBox_zero _ _
       · have hBigM : Optimization.IsTwoSidedBigM uPump
             (dh - Optimization.disaggAffineEval aSlope bInt 0
@@ -1319,8 +1312,7 @@ theorem exists_isLinearizedVSPStep_iff {g : VSPGeometry} (hg : g.IsWellFormed)
           rw [hw0, Optimization.disaggAffineEval_zero, sub_zero]
           exact Optimization.isTwoSidedBigM_zero_iff_abs.mpr habs
         exact ((isBinary_and_isVSPHeadBigM_iff_isTwoSidedBigM g uPump 0 dh 0 0 0).mpr hBigM).2
-      · rw [isHomogenizedVSPDomain_def]
-        simp only [Pi.zero_apply, hw0]
+      · rw [isHomogenizedVSPDomain_def]; simp only [Pi.zero_apply, hw0]
         exact Optimization.isHomogenizedPolytope_zero _ _
     · obtain ⟨hq0, hqMax, hsMin, hsMax⟩ := vspTriDomain_subset_box hg i hmem
       have hbox_i : ∀ k : Fin 2,
@@ -1353,7 +1345,7 @@ section Benchmark
 
 /-- Concrete Ulanicki variable-speed pump benchmark (`H(q, s) = -q² + 100 s²`, `sMin = 1/2`,
 `sMax = 6/5`, `sNom = 1`, `qNom = 5`) on the paper's physical VSP domain. -/
-noncomputable def ulanickiVSPBenchmark : VSPGeometry where
+@[expose] noncomputable def ulanickiVSPBenchmark : VSPGeometry where
   A := -1
   B := 0
   C := 100
@@ -1377,8 +1369,7 @@ private lemma pumpInterceptFlow_bench (s : ℝ) :
 
 /-- `ulanickiVSPBenchmark` satisfies `VSPGeometry.IsWellFormed`. -/
 theorem isWellFormed_ulanickiVSPBenchmark : ulanickiVSPBenchmark.IsWellFormed := by
-  rw [VSPGeometry.isWellFormed_iff]
-  dsimp [ulanickiVSPBenchmark]
+  rw [VSPGeometry.isWellFormed_iff]; dsimp [ulanickiVSPBenchmark]
   simp only [pumpInterceptFlow_bench]; norm_num
 
 /-- Exact closed-form evaluation of `qMax` and all four solved-for-`H` plane coefficient triples
@@ -1415,10 +1406,26 @@ theorem ulanickiVSPBenchmark_plane_coeffs :
       simp only [Fin.sum_univ_three, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val,
         pumpInterceptFlow_bench, hhead]; norm_num
 
+/-- Closed-form 2D `(q, s)` projections of the five polyhedral vertices for
+`ulanickiVSPBenchmark`. -/
+theorem ulanickiVSPBenchmark_vertices :
+    vspNomProj ulanickiVSPBenchmark = ![5, 1] ∧
+      vspBoundaryProj ulanickiVSPBenchmark 0 = ![0, 1 / 2] ∧
+      vspBoundaryProj ulanickiVSPBenchmark 1 = ![0, 6 / 5] ∧
+      vspBoundaryProj ulanickiVSPBenchmark 2 = ![12, 6 / 5] ∧
+      vspBoundaryProj ulanickiVSPBenchmark 3 = ![5, 1 / 2] := by
+  have h12 : pumpInterceptFlow (-1) 0 100 (6 / 5) = 12 := by rw [pumpInterceptFlow_bench]; norm_num
+  have h5 : pumpInterceptFlow (-1) 0 100 2⁻¹ = 5 := by rw [pumpInterceptFlow_bench]; norm_num
+  refine ⟨by ext c; fin_cases c <;> simp [ulanickiVSPBenchmark],
+    by ext c; fin_cases c <;> simp [ulanickiVSPBenchmark],
+    by ext c; fin_cases c <;> simp [ulanickiVSPBenchmark],
+    by ext c; fin_cases c <;> simp [ulanickiVSPBenchmark, h12],
+    by ext c; fin_cases c <;> simp [ulanickiVSPBenchmark, h5]⟩
+
 /-- **Intended-domain Ulanicki VSP benchmark theorem.** Simultaneously verifies on
 `ulanickiVSPBenchmark`:
 1. `ulanickiVSPBenchmark.IsWellFormed`;
-2. universal infeasibility of the literal printed Eq. (29) across all `(n, s, q) ∈ ℝ³`;
+2. universal infeasibility of the literal printed Eq. (30) across all `(n, s, q) ∈ ℝ³`;
 3. explicit inactive (`n = 0`) feasibility of `IsLinearizedVSPStep` at `(s, q, dh) = (0, 0, -30)`
    with `(aa, ss, qq) = (0, 0, 0)` and `uPump = 200`; and
 4. explicit active (`n = 1`) feasibility of `IsLinearizedVSPStep` at the strict interior point
@@ -1479,4 +1486,5 @@ theorem ulanickiVSPBenchmark_witness :
   · rw [exists_isLinearizedVSPStep_iff isWellFormed_ulanickiVSPBenchmark]
     exact Or.inr ⟨rfl, 0, subset_convexHull ℝ _ (Or.inl rfl), by rw [hdd 0, hee 0, hff 0]; norm_num⟩
 end Benchmark
+
 end Papers.arxiv_2309_04715

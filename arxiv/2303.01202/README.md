@@ -15,19 +15,21 @@ statement (together with all downstream results) are proved under standard Lean 
 
 ### 1. Weight Constant in the Infinite Constant-Subspace Remark (`Main.tex:442`, `arXiv:2303.01202v1`)
 
-- **Source statement**: Following Lemma 1 (`Main.tex:441–443`), the remark writes that if
-  `v = (v_i)_{i ∈ I} ∈ ℓ²(I)` has `‖v‖_2 = 1`, then `(H, v_i)_{i ∈ I}` is a Parseval fusion frame
-  for `H`, and illustrates this with `(H, 2^{-n})_{n=1}^∞`.
+- **Source statement**: Following Lemma 1 (`Main.tex:441–443`), the remark states that the
+  weights `(v_i)_{i ∈ I}` of a fusion frame need not be semi-normalized in general, citing
+  `(H, 2^{-n})_{n=1}^∞` as an example of a Parseval fusion frame for `H`.
 - **Note**: For `n ≥ 1`, `∑_{n=1}^∞ (2^{-n})^2 = ∑_{n=1}^∞ 4^{-n} = 1/3 ≠ 1`, so
-  `(H, 2^{-n})_{n=1}^∞` is `(1/3)`-tight rather than Parseval on any nontrivial Hilbert space `H`.
-  Using `v_n = (1 / √2)^n` (`n ≥ 1`) gives `∑_{n=1}^∞ v_n^2 = 1` and yields a Parseval fusion frame.
+  `(H, 2^{-n})_{n=1}^∞` is `(1/3)`-tight rather than Parseval on any nontrivial Hilbert space `H`
+  (its weights `2^{-n}` are indeed not semi-normalized). Using `v_n = (1 / √2)^n` (`n ≥ 1`) gives
+  `∑_{n=1}^∞ v_n^2 = 1` and yields a Parseval fusion frame with non-semi-normalized weights.
 - **Formalization**:
   - Counterexample (`[Nontrivial H]`): `Papers.arxiv_2303_01202.not_isParsevalFusionFrame_inv_pow_two`
-  - `(1/3)`-tightness of `(H, 2^{-(n+1)})_{n ∈ ℕ}`:
-    `Papers.arxiv_2303_01202.isTightFusionFrameWithBound_one_third_inv_pow_two`
-  - Parseval property of `(H, (1/√2)^{n+1})_{n ∈ ℕ}` (and general unit-`ℓ²` weights):
+  - `(1/3)`-tightness of `(H, 2^{-(n+1)})_{n ∈ ℕ}` and non-semi-normalization:
+    `Papers.arxiv_2303_01202.isTightFusionFrameWithBound_one_third_inv_pow_two`,
+    `Papers.arxiv_2303_01202.not_isSemiNormalizedWeights_inv_pow_two`
+  - Parseval property of `(H, (1/√2)^{n+1})_{n ∈ ℕ}` and non-semi-normalization:
     `Papers.arxiv_2303_01202.isParsevalFusionFrame_inv_sqrt_two`,
-    `Papers.arxiv_2303_01202.isParsevalFusionFrame_const_top_of_norm_sq_sum_eq_one`
+    `Papers.arxiv_2303_01202.not_isSemiNormalizedWeights_inv_sqrt_two`
 
 ### 2. Uniform Local-Dual Upper Bound in Cascaded Dual Reconstruction (`Main.tex:569–588`, `arXiv:2303.01202v1`)
 
@@ -42,7 +44,8 @@ statement (together with all downstream results) are proved under standard Lean 
   explicitly include this uniform dual bound `sup_i B_i^d < ∞` when defining dual fusion frame
   systems in Subsection 6.3, `Main.tex:1700–1702`).
 - **Formalization**:
-  - Counterexample on `ℓ²(ℕ × Fin 2, 𝕜)`: `Papers.arxiv_2303_01202.exists_fusionFrameSystem_dual_not_bessel`
+  - Counterexample on `ℓ²(ℕ × Fin 2, 𝕜)` (and arbitrary nontrivial `H`):
+    `Papers.arxiv_2303_01202.exists_fusionFrameSystem_dual_not_bessel`
   - Repaired cascaded dual theorem (with uniform upper Bessel bound `B_d` on `\tilde{f}^{(i)}`):
     `Papers.arxiv_2303_01202.global_dual_frame_of_fusionFrameSystem`,
     `Papers.arxiv_2303_01202.fusionFrameCLM_eq_synthesis_comp_analysis_of_dual`
@@ -75,31 +78,35 @@ statement (together with all downstream results) are proved under standard Lean 
 ### 4. Fiberwise Block vs. Ambient Moore–Penrose Bound for Left-Inverse Duals (`Main.tex:2000–2081`, `arXiv:2303.01202v1`)
 
 - **Source statement**: Proposition 10 (`Main.tex:2000–2053`) and Proposition 11
-  (`Main.tex:2058–2081`) define `W_i = L(C_{H, i}^*(H))` for a bounded left inverse
-  `L ∈ \mathcal{L}(K_H^2, H)` of `C_V` and claim that `W_i` is closed (`Main.tex:2010`) and that
-  `(w_i⁻¹ L C_{H, i}^* \tilde{φ}_{ij})` has lower frame bound `‖L^†‖⁻² \tilde{A}_i / w_i²`
-  (`Main.tex:2015–2016`, citing the closed-range frame-image bound).
+  (`Main.tex:2058–2081`) define `W_i = L(C_{H, i}^*(H))` (or `L(C_{H, i}^*(V_i))` for Proposition 10)
+  for a bounded left inverse `L ∈ \mathcal{L}(K_H^2, H)` of `C_V` (resp. `C_{vφ}`) and claim that
+  `W_i` is closed (`Main.tex:2010`) and that `(w_i⁻¹ L C_{H, i}^* \tilde{φ}_{ij})` has lower frame
+  bound `‖L^†‖⁻² \tilde{A}_i / w_i²` (`Main.tex:2011–2012`, citing the closed-range frame-image bound).
+  Proposition 10 also omits `inf_i A_i > 0` on the primal local frames `φ^{(i)}` despite concluding
+  a component-preserving dual fusion frame system (which requires `IsFusionFrameSystem V v φ`).
 - **Note**: Even when `L` is surjective (hence has closed range `H`), an individual coordinate
-  restriction `L_i = L ∘ C_{H, i}^* : H → H` need not have closed range, and when each `L_i` has
-  closed range, the closed-range frame-image bound applies to `L_i` rather than `L`, yielding
-  the lower bound `‖L_i^†‖⁻² \tilde{A}_i / w_i²`. On `ℝ²` (`|I| = 2`), `‖L_i^†‖` can strictly exceed
-  `‖L^†‖`, making the claimed lower constant `‖L^†‖⁻² \tilde{A}_i / w_i²` strictly too large.
+  restriction `L_i : V_i → H` (or `L_i : ℓ²(J_i) → H`) need not have closed range, and when each
+  `L_i` has closed range and is nonzero, the closed-range frame-image bound applies to `L_i` rather
+  than `L`, yielding the sharp lower bound `‖L_i^†‖⁻² \tilde{A}_i / w_i²` (and upper bound
+  `‖L_i‖² \tilde{B}_i / w_i² ≤ ‖L‖² \tilde{B}_i / w_i²`), with uniform boundedness of `‖L_i^†‖`
+  giving the uniform local and Bessel bounds. On `ℝ` (`|I| = 2`, `V_i = ℝ`, `v_i = 1/√2`, `L = D_V`),
+  `‖L^†‖⁻² = 1` strictly exceeds the actual fiberwise frame energy `1/2`.
 - **Formalization**:
-  - Counterexample showing `‖L^†‖⁻² >` optimal fiberwise lower bound even on `ℝ²`:
+  - Counterexample showing `‖L^†‖⁻²` strictly exceeds the actual fiberwise frame energy:
     `Papers.arxiv_2303_01202.exists_leftInverse_ambient_moorePenrose_bound_strict_gt`
   - Sharp amended theorems under closed range of `L_i` and uniform fiberwise Moore–Penrose bound:
-    `Papers.arxiv_2303_01202.isCompPreservingDualFusionFrame_leftInv_of_uniform_blockMP`,
-    `Papers.arxiv_2303_01202.isDualFusionFrameSystem_leftInv_of_uniform_blockMP`,
-    `Papers.arxiv_2303_01202.isDualFusionFrameSystem_leftInv_canonicalLocalDual_of_uniform_blockMP`
+    `Papers.arxiv_2303_01202.compPreservingDualSystem_of_leftInverse`,
+    `Papers.arxiv_2303_01202.dualFusionFrameSystem_of_global_leftInverse`
 
 ### 5. Non-Triviality of Subspaces `V_i ≠ {0}` in Finite-Dimensional Fusion Riesz Bases (`Main.tex:2629`, `arXiv:2303.01202v1`)
 
 - **Source statement**: Proposition 14(ii) (`Main.tex:2625–2630`) states that a finite family
   `V = (V_i, v_i)_{i=1}^K` of subspaces of `H^L` with weights `v_i > 0` is a fusion Riesz basis for
   `H^L` if and only if `\mathrm{span} \bigcup_{i=1}^K V_i = H^L` and `∑_{i=1}^K \dim(V_i) = L`.
-- **Note**: Definition 4 (`Main.tex:930`) explicitly requires every subspace in a fusion Riesz
-  basis to be non-trivial (`V_i ≠ {0}`), whereas appending a zero subspace `V_2 = {0}` preserves
-  both `\mathrm{span} \bigcup_i V_i = H^L` and `∑_i \dim(V_i) = L` while violating `V_i ≠ {0}`.
+- **Note**: Remark 1(a) (`Main.tex:362`) and Definition 4 (`Main.tex:952`) require every subspace
+  in a fusion Riesz basis to be non-trivial (`V_i ≠ {0}`), whereas appending a zero subspace
+  `V_2 = {0}` preserves both `\mathrm{span} \bigcup_i V_i = H^L` and `∑_i \dim(V_i) = L` while
+  violating `V_i ≠ {0}`.
 - **Formalization**:
   - Counterexample (`V = ![⊤, ⊥]` on `EuclideanSpace 𝕜 (Fin 1)`):
     `Papers.arxiv_2303_01202.exists_iSup_eq_top_sum_finrank_eq_not_isFusionRieszBasis`
@@ -146,14 +153,14 @@ documented with both Hilbert-space counterexamples and sharp amended theorems in
 | `HilbertDirectSums.lean` | §3.1 (`Main.tex:655–919`) | Direct sum completeness, orthogonal complements of direct sum submodules, coordinate projections/inclusions, operator matrix entries, and bounded block-diagonal operators `blockDiagCLM` |
 | `Preliminaries.lean` | §2 (`Main.tex:116–254`) | Closed-range lower bounds, Moore–Penrose pseudoinverses, positive operator square roots, and Bessel, Riesz, orthonormal, and minimal families |
 | `ClassicalFrames.lean` | §2 (`Main.tex:255–385`) | Classical Hilbert frames, synthesis/analysis/frame operators, reconstruction, canonical and general dual frames, and frame sequences |
-| `FusionFrames.lean` | §3 (`Main.tex:386–462`) | Basic fusion frame properties, finite-modification stability, weight-scaling lemmas, infinite constant-subspace examples, and global-local frame equivalence (`fusion_frame_system_iff_global_frame`) |
+| `FusionFrames.lean` | §3 (`Main.tex:386–462`) | Basic fusion frame properties, finite-modification stability, weight-scaling lemmas, infinite constant-subspace examples, and global-local frame equivalence (`isFusionFrame_iff_isHilbertFrame_weightedSigma`) |
 | `FusionOperators.lean` | §3 (`Main.tex:463–654`) | Adjointness of `D_V` and `C_V`, boundedness TFAE, unconditional convergence, invertibility and Loewner bounds of `S_V`, reconstruction formulas, cascaded dual frames, and operator characterizations |
 | `RieszBases.lean` | §4 (`Main.tex:920–1065`) | Synthesis/analysis operator characterizations of fusion Riesz bases, weight bounds, and minimal subspace family characterizations (+ `ℓ²(ℕ)` non-closed-sum counterexample) |
 | `MinimalSystems.lean` | §4 (`Main.tex:1066–1157`) | Parseval frame operator equality `S_{vφ} = S_V`, six-way equivalence for fusion Riesz systems (`fusion_riesz_system_tfae`), commutation/tight corollaries, and exact fusion frames (+ `ℝ³` counterexample) |
 | `Operators.lean` | §5 (`Main.tex:1158–1295`) | Preservation and bounds of Bessel fusion sequences, fusion frames, and fusion Riesz bases under bounded, invertible, unitary, and projection operators |
 | `OperatorRepresentations.lean` | §5 (`Main.tex:1296–1400`) | Surjective operator invariance (`U^* U V_i ⊆ V_i`), `ℓ²(ℕ)` surjective image counterexample, representations via images of orthonormal fusion bases, finite-dimensional trace formula, and `𝕜⁴` no-Parseval-rescaling counterexample |
 | `Duality.lean` | §§6.1–6.4 (`Main.tex:1401–1943`) | Heineken–Morillas `Q`-duality, equivalent reconstruction/operator conditions, admissible operator set `D_Q`, block-diagonal/component-preserving reductions, and dual fusion frame systems |
-| `DualFamilies.lean` | §6.5 (`Main.tex:1944–2083`) | Parameterization of all `Q`-dual fusion frames via bounded left inverses of `C_V` and fiberwise Moore–Penrose dual bounds (+ block vs. ambient Moore–Penrose counterexample) |
+| `DualFamilies.lean` | §6.5 (`Main.tex:1944–2083`) | Parameterization of all `Q`-dual fusion frames via bounded left inverses of `C_V`, quantitative Bessel bound (`isBesselFusionSeqWithBound_of_leftInverse_moorePenrose`), and fiberwise Moore–Penrose dual bounds (+ block vs. ambient Moore–Penrose counterexample) |
 | `CanonicalDuals.lean` | §§6.6–6.8 (`Main.tex:2084–2301`) | Canonical dual fusion frames `(S_V⁻¹ V_i, w_i)`, boundedness iff `sup_i (v_i / w_i) < ∞`, minimal-norm synthesis property, duals of fusion Riesz bases, and explicit examples in `ℂ⁴`, `ℝ³`, and `ℝ⁴` |
 | `SpecialDuals.lean` | §6.9 (`Main.tex:2302–2590`) | Identity-duality (`Q = 1`) characterizations, rank-1 `ℝ²` Riesz basis example, and Găvruța alternate dual fusion frames (`Q = ⨁ S_V⁻¹`) with `ℝ³` asymmetry example |
 | `FiniteDimensional.lean` | §§7–8 (`Main.tex:2593–3050`) | Two-subspace `(U, Uᗮ)` Parseval pair, finite-dimensional characterizations of fusion frames and fusion Riesz bases, self-adjoint idempotents, optimal bounds and condition number of `S_V`, Richardson frame algorithm, and Section 8 formulations |

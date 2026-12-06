@@ -44,7 +44,7 @@ and Sparsification"* (`arXiv:2306.12639v1`):
    (`PosDef`), existence, uniqueness, positive covariance rescaling, and quadratic-programming
    correspondence with `Optimization.qpObj`.
 3. **Efficient frontier monotonicity and minimum-risk convergence**: `minPortfolioRisk`
-   (`= Optimization.stqpVal Σ`), `IsMinRiskOptimal`, `actualReturn`, frontier monotonicity in
+   (`= stqpVal Σ`), `IsMinRiskOptimal`, `actualReturn`, frontier monotonicity in
    risk aversion `λ`, the exact `O(1/λ)` variance-gap bound
    `portfolioVariance_sub_minRisk_le`, finite `maxLambda` $\epsilon$-guarantees
    `exists_maxLambda_risk_gap_lt`, and asymptotic convergence `tendsto_portfolioVariance_atTop`.
@@ -73,10 +73,10 @@ and Sparsification"* (`arXiv:2306.12639v1`):
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2306.12639v1`), Section
-  (Equations (1)–(4), dimension reduction, and Equation (5) in Section ),
-  Section  (Equation (8)  and `\lambda_{\max}` convergence), and
-  Section  (actual portfolio return).
+- `main.tex` (`arXiv:2306.12639v1`), Section 1
+  (Equations (1)–(4), dimension reduction, and Equation (5) in Section 2.1),
+  Section 3 (Equation (8) and `\lambda_{\max}` convergence), and
+  Section 4 (actual portfolio return).
 
 ## Source notes
 
@@ -85,9 +85,13 @@ intended percentage-change definition `(P t.succ j - P t.castSucc j) / P t.castS
 with Appendix A.2 and Section 3. See `Papers/arxiv_2306_12639/README.md` (`## Formalization Notes`).
 -/
 
-@[expose] public section
+public section
 
-namespace ProbabilityTheory
+namespace Papers.arxiv_2306_12639
+
+open Matrix Optimization ProbabilityTheory PaperLib
+
+section SimplexAndProbDist
 
 /-- Finite probability distribution predicate on `ι → ℝ`: entrywise nonnegative and summing to `1`.
 -/
@@ -95,16 +99,13 @@ def IsProbDist {ι : Type*} [Fintype ι] (w : ι → ℝ) : Prop :=
   (∀ i, 0 ≤ w i) ∧ ∑ i, w i = 1
 
 lemma isProbDist_iff {ι : Type*} [Fintype ι] {w : ι → ℝ} :
-    IsProbDist w ↔ (∀ i, 0 ≤ w i) ∧ ∑ i, w i = 1 :=
-  Iff.rfl
+    IsProbDist w ↔ (∀ i, 0 ≤ w i) ∧ ∑ i, w i = 1 := by exact Iff.rfl
 
 lemma IsProbDist.nonneg {ι : Type*} [Fintype ι] {w : ι → ℝ} (hw : IsProbDist w) (i : ι) :
-    0 ≤ w i :=
-  hw.1 i
+    0 ≤ w i := by exact hw.1 i
 
 lemma IsProbDist.sum_eq_one {ι : Type*} [Fintype ι] {w : ι → ℝ} (hw : IsProbDist w) :
-    ∑ i, w i = 1 :=
-  hw.2
+    ∑ i, w i = 1 := by exact hw.2
 
 lemma IsProbDist.nonempty {ι : Type*} [Fintype ι] {w : ι → ℝ} (hw : IsProbDist w) :
     Nonempty ι := by
@@ -113,23 +114,16 @@ lemma IsProbDist.nonempty {ι : Type*} [Fintype ι] {w : ι → ℝ} (hw : IsPro
   have hsum := hw.2
   simp at hsum
 
-end ProbabilityTheory
-
-namespace Optimization
-
-open Matrix
-
 /-- Standard probability simplex `{w : ι → ℝ | IsProbDist w}`. -/
 def piStdSimplex (ι : Type*) [Fintype ι] : Set (ι → ℝ) :=
-  {w | ProbabilityTheory.IsProbDist w}
+  {w | IsProbDist w}
 
 lemma mem_piStdSimplex_iff {ι : Type*} [Fintype ι] {w : ι → ℝ} :
-    w ∈ piStdSimplex ι ↔ ProbabilityTheory.IsProbDist w :=
-  Iff.rfl
+    w ∈ piStdSimplex ι ↔ IsProbDist w := by exact Iff.rfl
 
 lemma single_mem_piStdSimplex {ι : Type*} [Fintype ι] [DecidableEq ι] (i : ι) :
     (Pi.single i (1 : ℝ) : ι → ℝ) ∈ piStdSimplex ι := by
-  rw [mem_piStdSimplex_iff, ProbabilityTheory.isProbDist_iff]
+  rw [mem_piStdSimplex_iff, isProbDist_iff]
   refine ⟨fun j ↦ ?_, by simp⟩
   by_cases h : j = i
   · subst h; simp
@@ -143,7 +137,7 @@ lemma nonempty_piStdSimplex {ι : Type*} [Fintype ι] [Nonempty ι] :
 
 lemma convex_piStdSimplex {ι : Type*} [Fintype ι] : Convex ℝ (piStdSimplex ι) := by
   intro x hx y hy a b ha hb hab
-  rw [mem_piStdSimplex_iff, ProbabilityTheory.isProbDist_iff] at hx hy ⊢
+  rw [mem_piStdSimplex_iff, isProbDist_iff] at hx hy ⊢
   refine ⟨fun i ↦ add_nonneg (mul_nonneg ha (hx.1 i)) (mul_nonneg hb (hy.1 i)), ?_⟩
   simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, Finset.sum_add_distrib, ← Finset.mul_sum,
     hx.2, hy.2, mul_one, hab]
@@ -151,7 +145,7 @@ lemma convex_piStdSimplex {ι : Type*} [Fintype ι] : Convex ℝ (piStdSimplex �
 lemma isCompact_piStdSimplex {ι : Type*} [Fintype ι] : IsCompact (piStdSimplex ι) := by
   have hsub : piStdSimplex ι ⊆ Set.pi Set.univ (fun _ : ι ↦ Set.Icc (0 : ℝ) 1) := by
     intro w hw i _
-    rw [mem_piStdSimplex_iff, ProbabilityTheory.isProbDist_iff] at hw
+    rw [mem_piStdSimplex_iff, isProbDist_iff] at hw
     refine ⟨hw.1 i, ?_⟩
     calc w i ≤ ∑ j : ι, w j :=
           Finset.single_le_sum (fun j _ ↦ hw.1 j) (Finset.mem_univ i)
@@ -160,7 +154,7 @@ lemma isCompact_piStdSimplex {ι : Type*} [Fintype ι] : IsCompact (piStdSimplex
     have heq : piStdSimplex ι =
         (⋂ i : ι, {w : ι → ℝ | 0 ≤ w i}) ∩ {w : ι → ℝ | ∑ i : ι, w i = 1} := by
       ext w
-      simp [mem_piStdSimplex_iff, ProbabilityTheory.isProbDist_iff]
+      simp [mem_piStdSimplex_iff, isProbDist_iff]
     rw [heq]
     refine (isClosed_iInter fun i ↦ isClosed_le continuous_const (continuous_apply i)).inter ?_
     exact isClosed_eq (by fun_prop) continuous_const
@@ -194,11 +188,7 @@ lemma stqpVal_eq_of_isMinOn {ι : Type*} [Fintype ι] {Q : Matrix ι ι ℝ} {w 
   rintro _ ⟨v, hv, rfl⟩
   exact hmin hv
 
-end Optimization
-
-namespace Papers.arxiv_2306_12639
-
-open Matrix Optimization ProbabilityTheory PaperLib
+end SimplexAndProbDist
 
 /-! ### 1. Returns, Deviations, and Covariance Matrices -/
 
@@ -211,14 +201,12 @@ noncomputable def returnsMatrix {m : ℕ} {ι : Type*} (P : Matrix (Fin (m + 1))
   Matrix.of fun t j ↦ (P t.succ j - P t.castSucc j) / P t.castSucc j
 
 lemma returnsMatrix_def {m : ℕ} {ι : Type*} (P : Matrix (Fin (m + 1)) ι ℝ) :
-    returnsMatrix P = Matrix.of fun t j ↦ (P t.succ j - P t.castSucc j) / P t.castSucc j :=
-  rfl
+    returnsMatrix P = Matrix.of fun t j ↦ (P t.succ j - P t.castSucc j) / P t.castSucc j := by rfl
 
 @[simp, grind =]
 lemma returnsMatrix_apply {m : ℕ} {ι : Type*} (P : Matrix (Fin (m + 1)) ι ℝ)
     (t : Fin m) (j : ι) :
-    returnsMatrix P t j = (P t.succ j - P t.castSucc j) / P t.castSucc j :=
-  rfl
+    returnsMatrix P t j = (P t.succ j - P t.castSucc j) / P t.castSucc j := by rfl
 
 /-- Price transition identity `(1 + returnsMatrix P t j) * P t.castSucc j = P t.succ j` whenever
 `P t.castSucc j ≠ 0`. -/
@@ -233,34 +221,29 @@ def portfolioReturnVec {τ ι : Type*} [Fintype ι] (X : Matrix τ ι ℝ) (w : 
   X *ᵥ w
 
 lemma portfolioReturnVec_def {τ ι : Type*} [Fintype ι] (X : Matrix τ ι ℝ) (w : ι → ℝ) :
-    portfolioReturnVec X w = X *ᵥ w :=
-  rfl
+    portfolioReturnVec X w = X *ᵥ w := by rfl
 
 @[simp, grind =]
 lemma portfolioReturnVec_apply {τ ι : Type*} [Fintype ι] (X : Matrix τ ι ℝ) (w : ι → ℝ)
-    (t : τ) : portfolioReturnVec X w t = ∑ j : ι, X t j * w j :=
-  rfl
+    (t : τ) : portfolioReturnVec X w t = ∑ j : ι, X t j * w j := by rfl
 
 /-- Expected portfolio return `μ ⬝ᵥ w`. -/
 def expectedReturn {ι : Type*} [Fintype ι] (μ w : ι → ℝ) : ℝ :=
   μ ⬝ᵥ w
 
 lemma expectedReturn_def {ι : Type*} [Fintype ι] (μ w : ι → ℝ) :
-    expectedReturn μ w = μ ⬝ᵥ w :=
-  rfl
+    expectedReturn μ w = μ ⬝ᵥ w := by rfl
 
 @[simp, grind =]
 lemma expectedReturn_apply {ι : Type*} [Fintype ι] (μ w : ι → ℝ) :
-    expectedReturn μ w = ∑ j : ι, μ j * w j :=
-  rfl
+    expectedReturn μ w = ∑ j : ι, μ j * w j := by rfl
 
 /-- Portfolio return variance `w ⬝ᵥ (cov *ᵥ w)`. -/
 def portfolioVariance {ι : Type*} [Fintype ι] (cov : Matrix ι ι ℝ) (w : ι → ℝ) : ℝ :=
   w ⬝ᵥ (cov *ᵥ w)
 
 lemma portfolioVariance_def {ι : Type*} [Fintype ι] (cov : Matrix ι ι ℝ) (w : ι → ℝ) :
-    portfolioVariance cov w = w ⬝ᵥ (cov *ᵥ w) :=
-  rfl
+    portfolioVariance cov w = w ⬝ᵥ (cov *ᵥ w) := by rfl
 
 @[simp, grind =]
 lemma portfolioVariance_zero {ι : Type*} [Fintype ι] (cov : Matrix ι ι ℝ) :
@@ -277,13 +260,11 @@ noncomputable def sampleMeanReturns {τ ι : Type*} [Fintype τ] (X : Matrix τ 
   ProbabilityTheory.sampleMean (fun t ↦ X t j)
 
 lemma sampleMeanReturns_def {τ ι : Type*} [Fintype τ] (X : Matrix τ ι ℝ) (j : ι) :
-    sampleMeanReturns X j = ProbabilityTheory.sampleMean (fun t ↦ X t j) :=
-  rfl
+    sampleMeanReturns X j = ProbabilityTheory.sampleMean (fun t ↦ X t j) := by rfl
 
 @[simp, grind =]
 lemma sampleMeanReturns_apply {τ ι : Type*} [Fintype τ] (X : Matrix τ ι ℝ) (j : ι) :
-    sampleMeanReturns X j = (∑ t : τ, X t j) / (Fintype.card τ : ℝ) :=
-  rfl
+    sampleMeanReturns X j = (∑ t : τ, X t j) / (Fintype.card τ : ℝ) := by rfl
 
 /-- Centered return deviation matrix `A = X - \bar{X}` whose `j`-th column is
 `ProbabilityTheory.centerVec (fun t ↦ X t j)`. -/
@@ -291,18 +272,16 @@ noncomputable def deviationMatrix {τ ι : Type*} [Fintype τ] (X : Matrix τ ι
   Matrix.of fun t j ↦ ProbabilityTheory.centerVec (fun t' ↦ X t' j) t
 
 lemma deviationMatrix_def {τ ι : Type*} [Fintype τ] (X : Matrix τ ι ℝ) :
-    deviationMatrix X = Matrix.of fun t j ↦ ProbabilityTheory.centerVec (fun t' ↦ X t' j) t :=
-  rfl
+    deviationMatrix X = Matrix.of fun t j ↦ ProbabilityTheory.centerVec (fun t' ↦ X t' j) t := by
+      rfl
 
 @[simp, grind =]
 lemma deviationMatrix_apply {τ ι : Type*} [Fintype τ] (X : Matrix τ ι ℝ) (t : τ) (j : ι) :
-    deviationMatrix X t j = X t j - sampleMeanReturns X j :=
-  rfl
+    deviationMatrix X t j = X t j - sampleMeanReturns X j := by rfl
 
 /-- Every column of `deviationMatrix X` sums to zero. -/
 theorem deviationMatrix_col_sum_eq_zero {τ ι : Type*} [Fintype τ] (X : Matrix τ ι ℝ) (j : ι) :
-    ∑ t : τ, deviationMatrix X t j = 0 :=
-  ProbabilityTheory.sum_centerVec (fun t' ↦ X t' j)
+    ∑ t : τ, deviationMatrix X t j = 0 := by exact ProbabilityTheory.sum_centerVec (fun t' ↦ X t' j)
 
 /-- Unnormalized Gram covariance matrix `Aᵀ * A` of the centered returns `A = deviationMatrix X`.
 -/
@@ -310,13 +289,12 @@ noncomputable def deviationGram {τ ι : Type*} [Fintype τ] (X : Matrix τ ι �
   (deviationMatrix X)ᵀ * deviationMatrix X
 
 lemma deviationGram_def {τ ι : Type*} [Fintype τ] (X : Matrix τ ι ℝ) :
-    deviationGram X = (deviationMatrix X)ᵀ * deviationMatrix X :=
-  rfl
+    deviationGram X = (deviationMatrix X)ᵀ * deviationMatrix X := by rfl
 
 @[simp, grind =]
 lemma deviationGram_apply {τ ι : Type*} [Fintype τ] (X : Matrix τ ι ℝ) (i j : ι) :
-    deviationGram X i j = ∑ t : τ, deviationMatrix X t i * deviationMatrix X t j :=
-  Matrix.mul_apply
+    deviationGram X i j = ∑ t : τ, deviationMatrix X t i * deviationMatrix X t j := by
+      exact Matrix.mul_apply
 
 /-- Population-normalized covariance matrix of returns `X`, defined via
 `Statistics.sampleCovMatrix (fun t j ↦ X t j)`. -/
@@ -324,8 +302,7 @@ noncomputable def popCovMatrix {τ ι : Type*} [Fintype τ] (X : Matrix τ ι �
   Statistics.sampleCovMatrix (fun t j ↦ X t j)
 
 lemma popCovMatrix_def {τ ι : Type*} [Fintype τ] (X : Matrix τ ι ℝ) :
-    popCovMatrix X = Statistics.sampleCovMatrix (fun t j ↦ X t j) :=
-  rfl
+    popCovMatrix X = Statistics.sampleCovMatrix (fun t j ↦ X t j) := by rfl
 
 @[simp, grind =]
 lemma popCovMatrix_apply {τ ι : Type*} [Fintype τ] (X : Matrix τ ι ℝ) (i j : ι) :
@@ -349,8 +326,7 @@ noncomputable def sampleCovMatrix {τ ι : Type*} [Fintype τ] (X : Matrix τ ι
   Statistics.unbiasedSampleCovMatrix (fun t j ↦ X t j)
 
 lemma sampleCovMatrix_def {τ ι : Type*} [Fintype τ] (X : Matrix τ ι ℝ) :
-    sampleCovMatrix X = Statistics.unbiasedSampleCovMatrix (fun t j ↦ X t j) :=
-  rfl
+    sampleCovMatrix X = Statistics.unbiasedSampleCovMatrix (fun t j ↦ X t j) := by rfl
 
 @[simp, grind =]
 lemma sampleCovMatrix_apply {τ ι : Type*} [Fintype τ] (X : Matrix τ ι ℝ) (i j : ι) :
@@ -381,7 +357,7 @@ theorem sampleCovMatrix_eq_smul_deviationGram {τ ι : Type*} [Fintype τ] (X : 
   simp [sampleCovMatrix_apply, deviationGram_apply, div_eq_inv_mul]
 
 /-- `deviationGram X` is positive semidefinite for any return matrix `X`. -/
-theorem posSemidef_deviationGram {τ ι : Type*} [Fintype τ] [Finite ι] (X : Matrix τ ι ℝ) :
+theorem posSemidef_deviationGram {τ ι : Type*} [Fintype τ] (X : Matrix τ ι ℝ) :
     (deviationGram X).PosSemidef := by
   have hct : (deviationMatrix X)ᵀ = (deviationMatrix X)ᴴ := by
     ext i j
@@ -390,29 +366,25 @@ theorem posSemidef_deviationGram {τ ι : Type*} [Fintype τ] [Finite ι] (X : M
   exact Matrix.posSemidef_conjTranspose_mul_self (deviationMatrix X)
 
 /-- `deviationGram X` is symmetric over `ℝ`. -/
-theorem isSymm_deviationGram {τ ι : Type*} [Fintype τ] [Finite ι] (X : Matrix τ ι ℝ) :
-    (deviationGram X).IsSymm :=
-  (posSemidef_deviationGram X).isHermitian
+theorem isSymm_deviationGram {τ ι : Type*} [Fintype τ] (X : Matrix τ ι ℝ) :
+    (deviationGram X).IsSymm := by exact (posSemidef_deviationGram X).isHermitian
 
 /-- `popCovMatrix X` is positive semidefinite for any return matrix `X`. -/
 theorem posSemidef_popCovMatrix {τ ι : Type*} [Fintype τ] [Finite ι] (X : Matrix τ ι ℝ) :
-    (popCovMatrix X).PosSemidef :=
-  Statistics.posSemidef_sampleCovMatrix (fun t j ↦ X t j)
+    (popCovMatrix X).PosSemidef := by exact Statistics.posSemidef_sampleCovMatrix (fun t j ↦ X t j)
 
 /-- `popCovMatrix X` is symmetric over `ℝ`. -/
 theorem isSymm_popCovMatrix {τ ι : Type*} [Fintype τ] [Finite ι] (X : Matrix τ ι ℝ) :
-    (popCovMatrix X).IsSymm :=
-  (posSemidef_popCovMatrix X).isHermitian
+    (popCovMatrix X).IsSymm := by exact (posSemidef_popCovMatrix X).isHermitian
 
 /-- `sampleCovMatrix X` is positive semidefinite for any return matrix `X`. -/
 theorem posSemidef_sampleCovMatrix {τ ι : Type*} [Fintype τ] [Finite ι] (X : Matrix τ ι ℝ) :
-    (sampleCovMatrix X).PosSemidef :=
-  Statistics.posSemidef_unbiasedSampleCovMatrix (fun t j ↦ X t j)
+    (sampleCovMatrix X).PosSemidef := by
+      exact Statistics.posSemidef_unbiasedSampleCovMatrix (fun t j ↦ X t j)
 
 /-- `sampleCovMatrix X` is symmetric over `ℝ`. -/
 theorem isSymm_sampleCovMatrix {τ ι : Type*} [Fintype τ] [Finite ι] (X : Matrix τ ι ℝ) :
-    (sampleCovMatrix X).IsSymm :=
-  (posSemidef_sampleCovMatrix X).isHermitian
+    (sampleCovMatrix X).IsSymm := by exact (posSemidef_sampleCovMatrix X).isHermitian
 
 /-- Variance identity connecting the portfolio quadratic form and the historical return sample
 variance: `portfolioVariance (popCovMatrix X) w = sampleVariance (portfolioReturnVec X w)`. -/
@@ -522,8 +494,7 @@ def markowitzObj (μ : ι → ℝ) (cov : Matrix ι ι ℝ) (lam : ℝ) (w : ι 
   expectedReturn μ w - lam * portfolioVariance cov w
 
 lemma markowitzObj_def (μ : ι → ℝ) (cov : Matrix ι ι ℝ) (lam : ℝ) (w : ι → ℝ) :
-    markowitzObj μ cov lam w = expectedReturn μ w - lam * portfolioVariance cov w :=
-  rfl
+    markowitzObj μ cov lam w = expectedReturn μ w - lam * portfolioVariance cov w := by rfl
 
 @[simp, grind =]
 lemma markowitzObj_zero (μ : ι → ℝ) (cov : Matrix ι ι ℝ) (w : ι → ℝ) :
@@ -538,45 +509,41 @@ theorem markowitzObj_eq_neg_qpObj (μ : ι → ℝ) (cov : Matrix ι ι ℝ) (la
     neg_dotProduct, Matrix.smul_mulVec, dotProduct_smul, smul_eq_mul]
   ring
 
-/-- A portfolio `w` is Markowitz-optimal for `(μ, cov, λ)` if `w ∈ Optimization.piStdSimplex ι`
-maximizes `markowitzObj μ cov λ` over `Optimization.piStdSimplex ι`. -/
+/-- A portfolio `w` is Markowitz-optimal for `(μ, cov, λ)` if `w ∈ piStdSimplex ι`
+maximizes `markowitzObj μ cov λ` over `piStdSimplex ι`. -/
 def IsMarkowitzOptimal (μ : ι → ℝ) (cov : Matrix ι ι ℝ) (lam : ℝ) (w : ι → ℝ) : Prop :=
-  w ∈ Optimization.piStdSimplex ι ∧
-    ∀ w' ∈ Optimization.piStdSimplex ι, markowitzObj μ cov lam w' ≤ markowitzObj μ cov lam w
+  w ∈ piStdSimplex ι ∧
+    ∀ w' ∈ piStdSimplex ι, markowitzObj μ cov lam w' ≤ markowitzObj μ cov lam w
 
 lemma isMarkowitzOptimal_def (μ : ι → ℝ) (cov : Matrix ι ι ℝ) (lam : ℝ) (w : ι → ℝ) :
     IsMarkowitzOptimal μ cov lam w =
-      (w ∈ Optimization.piStdSimplex ι ∧
-        ∀ w' ∈ Optimization.piStdSimplex ι,
-          markowitzObj μ cov lam w' ≤ markowitzObj μ cov lam w) :=
-  rfl
+      (w ∈ piStdSimplex ι ∧
+        ∀ w' ∈ piStdSimplex ι,
+          markowitzObj μ cov lam w' ≤ markowitzObj μ cov lam w) := by rfl
 
 @[simp, grind =]
 lemma isMarkowitzOptimal_iff {μ : ι → ℝ} {cov : Matrix ι ι ℝ} {lam : ℝ} {w : ι → ℝ} :
     IsMarkowitzOptimal μ cov lam w ↔
-      w ∈ Optimization.piStdSimplex ι ∧
-        ∀ w' ∈ Optimization.piStdSimplex ι, markowitzObj μ cov lam w' ≤ markowitzObj μ cov lam w :=
-  Iff.rfl
+      w ∈ piStdSimplex ι ∧
+        ∀ w' ∈ piStdSimplex ι, markowitzObj μ cov lam w' ≤ markowitzObj μ cov lam w := by
+          exact Iff.rfl
 
-/-- Characterization of `IsMarkowitzOptimal` as `IsMaxOn` over `Optimization.piStdSimplex ι`. -/
+/-- Characterization of `IsMarkowitzOptimal` as `IsMaxOn` over `piStdSimplex ι`. -/
 theorem isMarkowitzOptimal_iff_isMaxOn {μ : ι → ℝ} {cov : Matrix ι ι ℝ} {lam : ℝ} {w : ι → ℝ} :
     IsMarkowitzOptimal μ cov lam w ↔
-      w ∈ Optimization.piStdSimplex ι ∧
-        IsMaxOn (markowitzObj μ cov lam) (Optimization.piStdSimplex ι) w :=
-  Iff.rfl
+      w ∈ piStdSimplex ι ∧
+        IsMaxOn (markowitzObj μ cov lam) (piStdSimplex ι) w := by exact Iff.rfl
 
-/-- Membership in `Optimization.piStdSimplex ι` from `IsMarkowitzOptimal`. -/
+/-- Membership in `piStdSimplex ι` from `IsMarkowitzOptimal`. -/
 theorem IsMarkowitzOptimal.mem_stdSimplex {μ : ι → ℝ} {cov : Matrix ι ι ℝ} {lam : ℝ} {w : ι → ℝ}
-    (hw : IsMarkowitzOptimal μ cov lam w) : w ∈ Optimization.piStdSimplex ι :=
-  hw.1
+    (hw : IsMarkowitzOptimal μ cov lam w) : w ∈ piStdSimplex ι := by exact hw.1
 
 /-- Optimal value `sup {markowitzObj μ cov λ w | w ∈ piStdSimplex ι}` of the Markowitz problem. -/
 noncomputable def markowitzVal (μ : ι → ℝ) (cov : Matrix ι ι ℝ) (lam : ℝ) : ℝ :=
-  sSup (markowitzObj μ cov lam '' Optimization.piStdSimplex ι)
+  sSup (markowitzObj μ cov lam '' piStdSimplex ι)
 
 lemma markowitzVal_def (μ : ι → ℝ) (cov : Matrix ι ι ℝ) (lam : ℝ) :
-    markowitzVal μ cov lam = sSup (markowitzObj μ cov lam '' Optimization.piStdSimplex ι) :=
-  rfl
+    markowitzVal μ cov lam = sSup (markowitzObj μ cov lam '' piStdSimplex ι) := by rfl
 
 /-- Continuity of `markowitzObj μ cov lam` on `ι → ℝ`. -/
 theorem continuous_markowitzObj (μ : ι → ℝ) (cov : Matrix ι ι ℝ) (lam : ℝ) :
@@ -586,16 +553,16 @@ theorem continuous_markowitzObj (μ : ι → ℝ) (cov : Matrix ι ι ℝ) (lam 
   rw [heq]
   exact (Optimization.continuous_qpObj _ _).neg
 
-/-- Boundedness above of the Markowitz objective image on `Optimization.piStdSimplex ι`. -/
+/-- Boundedness above of the Markowitz objective image on `piStdSimplex ι`. -/
 theorem bddAbove_markowitzObj_image_stdSimplex (μ : ι → ℝ) (cov : Matrix ι ι ℝ) (lam : ℝ) :
-    BddAbove (markowitzObj μ cov lam '' Optimization.piStdSimplex ι) :=
-  (Optimization.isCompact_piStdSimplex.image (continuous_markowitzObj μ cov lam)).bddAbove
+    BddAbove (markowitzObj μ cov lam '' piStdSimplex ι) := by
+      exact (isCompact_piStdSimplex.image (continuous_markowitzObj μ cov lam)).bddAbove
 
 /-- Any feasible portfolio gives a lower bound on `markowitzVal`. -/
 theorem markowitzObj_le_markowitzVal (μ : ι → ℝ) (cov : Matrix ι ι ℝ) (lam : ℝ) {w : ι → ℝ}
-    (hw : w ∈ Optimization.piStdSimplex ι) :
-    markowitzObj μ cov lam w ≤ markowitzVal μ cov lam :=
-  le_csSup (bddAbove_markowitzObj_image_stdSimplex μ cov lam) ⟨w, hw, rfl⟩
+    (hw : w ∈ piStdSimplex ι) :
+    markowitzObj μ cov lam w ≤ markowitzVal μ cov lam := by
+      exact le_csSup (bddAbove_markowitzObj_image_stdSimplex μ cov lam) ⟨w, hw, rfl⟩
 
 /-- Any Markowitz-optimal portfolio attains `markowitzVal`. -/
 theorem IsMarkowitzOptimal.markowitzObj_eq_markowitzVal {μ : ι → ℝ} {cov : Matrix ι ι ℝ}
@@ -608,19 +575,19 @@ theorem IsMarkowitzOptimal.markowitzObj_eq_markowitzVal {μ : ι → ℝ} {cov :
   exact hw.2 w' hw'
 
 /-- Whenever `ι` is nonempty, the Markowitz problem attains its global maximum on
-`Optimization.piStdSimplex ι` for every `λ : ℝ`. -/
+`piStdSimplex ι` for every `λ : ℝ`. -/
 theorem exists_isMarkowitzOptimal [Nonempty ι] (μ : ι → ℝ) (cov : Matrix ι ι ℝ) (lam : ℝ) :
-    ∃ w, IsMarkowitzOptimal μ cov lam w :=
-  Optimization.isCompact_piStdSimplex.exists_isMaxOn Optimization.nonempty_piStdSimplex
+    ∃ w, IsMarkowitzOptimal μ cov lam w := by
+  exact isCompact_piStdSimplex.exists_isMaxOn nonempty_piStdSimplex
     (continuous_markowitzObj μ cov lam).continuousOn
 
 /-- When `cov.PosSemidef` and `0 ≤ λ`, `markowitzObj μ cov λ` is concave on `piStdSimplex ι`. -/
 theorem concaveOn_markowitzObj (μ : ι → ℝ) {cov : Matrix ι ι ℝ} (hcov : cov.PosSemidef)
     {lam : ℝ} (hlam : 0 ≤ lam) :
-    ConcaveOn ℝ (Optimization.piStdSimplex ι) (markowitzObj μ cov lam) := by
+    ConcaveOn ℝ (piStdSimplex ι) (markowitzObj μ cov lam) := by
   have hhess : ((2 * lam) • cov).PosSemidef := hcov.smul (by positivity)
   have hconv := (Optimization.convexOn_qpObj_of_posSemidef hhess (-μ)).subset
-    (Set.subset_univ _) Optimization.convex_piStdSimplex
+    (Set.subset_univ _) convex_piStdSimplex
   have heq : (fun w ↦ -Optimization.qpObj ((2 * lam) • cov) (-μ) w) = markowitzObj μ cov lam :=
     funext fun w ↦ (markowitzObj_eq_neg_qpObj μ cov lam w).symm
   rw [← heq]
@@ -630,10 +597,10 @@ theorem concaveOn_markowitzObj (μ : ι → ℝ) {cov : Matrix ι ι ℝ} (hcov 
 -/
 theorem strictConcaveOn_markowitzObj (μ : ι → ℝ) {cov : Matrix ι ι ℝ} (hcov : cov.PosDef)
     {lam : ℝ} (hlam : 0 < lam) :
-    StrictConcaveOn ℝ (Optimization.piStdSimplex ι) (markowitzObj μ cov lam) := by
+    StrictConcaveOn ℝ (piStdSimplex ι) (markowitzObj μ cov lam) := by
   have hhess : ((2 * lam) • cov).PosDef := hcov.smul (by positivity)
   have hsconv := (Optimization.strictConvexOn_qpObj_of_posDef hhess (-μ)).subset
-    (Set.subset_univ _) Optimization.convex_piStdSimplex
+    (Set.subset_univ _) convex_piStdSimplex
   have heq : (fun w ↦ -Optimization.qpObj ((2 * lam) • cov) (-μ) w) = markowitzObj μ cov lam :=
     funext fun w ↦ (markowitzObj_eq_neg_qpObj μ cov lam w).symm
   rw [← heq]
@@ -645,8 +612,8 @@ theorem eq_of_isMarkowitzOptimal {μ : ι → ℝ} {cov : Matrix ι ι ℝ} (hco
     (hw₁ : IsMarkowitzOptimal μ cov lam w₁) (hw₂ : IsMarkowitzOptimal μ cov lam w₂) :
     w₁ = w₂ := by
   by_contra hne
-  have hmid_mem : (1 / 2 : ℝ) • w₁ + (1 / 2 : ℝ) • w₂ ∈ Optimization.piStdSimplex ι :=
-    Optimization.convex_piStdSimplex hw₁.1 hw₂.1 (by norm_num) (by norm_num) (by norm_num)
+  have hmid_mem : (1 / 2 : ℝ) • w₁ + (1 / 2 : ℝ) • w₂ ∈ piStdSimplex ι :=
+    convex_piStdSimplex hw₁.1 hw₂.1 (by norm_num) (by norm_num) (by norm_num)
   have hlt := (strictConcaveOn_markowitzObj μ hcov hlam).2 hw₁.1 hw₂.1 hne
     (by norm_num : (0 : ℝ) < 1 / 2) (by norm_num : (0 : ℝ) < 1 / 2) (by norm_num)
   have heq : markowitzObj μ cov lam w₁ = markowitzObj μ cov lam w₂ :=
@@ -679,13 +646,13 @@ theorem isMarkowitzOptimal_smul_cov (μ : ι → ℝ) (c : ℝ) (cov : Matrix ι
   simp only [isMarkowitzOptimal_iff, markowitzObj_smul_cov]
 
 /-- Penalty-parameter shift characterization (Section 2.2): for `0 < λ`, `w` is Markowitz-optimal
-at risk aversion `λ` if and only if `w ∈ Optimization.piStdSimplex ι` maximizes
+at risk aversion `λ` if and only if `w ∈ piStdSimplex ι` maximizes
 `(1 / λ) * expectedReturn μ w' - portfolioVariance cov w'` (with return penalty `γ = 1 / λ`). -/
 theorem isMarkowitzOptimal_iff_returnPenalty (μ : ι → ℝ) (cov : Matrix ι ι ℝ) {lam : ℝ}
     (hlam : 0 < lam) (w : ι → ℝ) :
     IsMarkowitzOptimal μ cov lam w ↔
-      w ∈ Optimization.piStdSimplex ι ∧
-        ∀ w' ∈ Optimization.piStdSimplex ι,
+      w ∈ piStdSimplex ι ∧
+        ∀ w' ∈ piStdSimplex ι,
           (1 / lam) * expectedReturn μ w' - portfolioVariance cov w' ≤
             (1 / lam) * expectedReturn μ w - portfolioVariance cov w := by
   simp only [isMarkowitzOptimal_iff, markowitzObj_def]
@@ -708,14 +675,12 @@ def IsFrontierAsset (μ : ι → ℝ) (cov : Matrix ι ι ℝ) (i : ι) : Prop :
 
 lemma isFrontierAsset_def (μ : ι → ℝ) (cov : Matrix ι ι ℝ) (i : ι) :
     IsFrontierAsset μ cov i =
-      ∃ lam : ℝ, 0 ≤ lam ∧ ∃ w, IsMarkowitzOptimal μ cov lam w ∧ w i ≠ 0 :=
-  rfl
+      ∃ lam : ℝ, 0 ≤ lam ∧ ∃ w, IsMarkowitzOptimal μ cov lam w ∧ w i ≠ 0 := by rfl
 
 @[simp, grind =]
 lemma isFrontierAsset_iff {μ : ι → ℝ} {cov : Matrix ι ι ℝ} {i : ι} :
     IsFrontierAsset μ cov i ↔
-      ∃ lam : ℝ, 0 ≤ lam ∧ ∃ w, IsMarkowitzOptimal μ cov lam w ∧ w i ≠ 0 :=
-  Iff.rfl
+      ∃ lam : ℝ, 0 ≤ lam ∧ ∃ w, IsMarkowitzOptimal μ cov lam w ∧ w i ≠ 0 := by exact Iff.rfl
 
 /-- Binary frontier classification target vector `y^*` (`0` if `w_i = 0` for all `λ ≥ 0`, and `1`
 otherwise). -/
@@ -723,8 +688,7 @@ noncomputable def frontierTarget (μ : ι → ℝ) (cov : Matrix ι ι ℝ) (i :
   by classical exact if IsFrontierAsset μ cov i then 1 else 0
 
 lemma frontierTarget_def (μ : ι → ℝ) (cov : Matrix ι ι ℝ) (i : ι) :
-    frontierTarget μ cov i = (by classical exact if IsFrontierAsset μ cov i then 1 else 0) :=
-  rfl
+    frontierTarget μ cov i = (by classical exact if IsFrontierAsset μ cov i then 1 else 0) := by rfl
 
 /-- Characterization of `frontierTarget μ cov i = 1`. -/
 theorem frontierTarget_eq_one_iff (μ : ι → ℝ) (cov : Matrix ι ι ℝ) (i : ι) :
@@ -761,64 +725,61 @@ section MinRiskAndFrontier
 
 variable {ι : Type*} [Fintype ι]
 
-/-- Global minimum portfolio variance over the standard simplex `Optimization.piStdSimplex ι`,
-defined directly as `Optimization.stqpVal cov`. -/
+/-- Global minimum portfolio variance over the standard simplex `piStdSimplex ι`,
+defined directly as `stqpVal cov`. -/
 noncomputable def minPortfolioRisk (cov : Matrix ι ι ℝ) : ℝ :=
-  Optimization.stqpVal cov
+  stqpVal cov
 
 lemma minPortfolioRisk_def (cov : Matrix ι ι ℝ) :
-    minPortfolioRisk cov = Optimization.stqpVal cov :=
-  rfl
+    minPortfolioRisk cov = stqpVal cov := by rfl
 
 /-- Optimality predicate for the minimum-risk problem `min {w ⬝ᵥ (cov *ᵥ w) | w ∈ piStdSimplex ι}`.
 -/
 def IsMinRiskOptimal (cov : Matrix ι ι ℝ) (w : ι → ℝ) : Prop :=
-  w ∈ Optimization.piStdSimplex ι ∧
-    IsMinOn (portfolioVariance cov) (Optimization.piStdSimplex ι) w
+  w ∈ piStdSimplex ι ∧
+    IsMinOn (portfolioVariance cov) (piStdSimplex ι) w
 
 lemma isMinRiskOptimal_def (cov : Matrix ι ι ℝ) (w : ι → ℝ) :
     IsMinRiskOptimal cov w =
-      (w ∈ Optimization.piStdSimplex ι ∧
-        IsMinOn (portfolioVariance cov) (Optimization.piStdSimplex ι) w) :=
-  rfl
+      (w ∈ piStdSimplex ι ∧
+        IsMinOn (portfolioVariance cov) (piStdSimplex ι) w) := by rfl
 
 @[simp, grind =]
 lemma isMinRiskOptimal_iff {cov : Matrix ι ι ℝ} {w : ι → ℝ} :
     IsMinRiskOptimal cov w ↔
-      w ∈ Optimization.piStdSimplex ι ∧
-        IsMinOn (portfolioVariance cov) (Optimization.piStdSimplex ι) w :=
-  Iff.rfl
+      w ∈ piStdSimplex ι ∧
+        IsMinOn (portfolioVariance cov) (piStdSimplex ι) w := by exact Iff.rfl
 
 /-- Actual portfolio return `R̃ = μ̃ ⬝ᵥ w` realized against day-`T` returns `μ̃`. -/
 def actualReturn (tildeMu w : ι → ℝ) : ℝ :=
   tildeMu ⬝ᵥ w
 
-lemma actualReturn_def (tildeMu w : ι → ℝ) : actualReturn tildeMu w = tildeMu ⬝ᵥ w := rfl
+lemma actualReturn_def (tildeMu w : ι → ℝ) : actualReturn tildeMu w = tildeMu ⬝ᵥ w := by rfl
 
 @[simp, grind =]
-lemma actualReturn_apply (tildeMu w : ι → ℝ) : actualReturn tildeMu w = ∑ j : ι, tildeMu j * w j :=
+lemma actualReturn_apply (tildeMu w : ι → ℝ) :
+    actualReturn tildeMu w = ∑ j : ι, tildeMu j * w j := by
   rfl
 
 /-- On any nonempty finite asset universe, a minimum-risk portfolio exists. -/
 theorem exists_isMinRiskOptimal [Nonempty ι] (cov : Matrix ι ι ℝ) :
-    ∃ w, IsMinRiskOptimal cov w :=
-  Optimization.exists_isMinOn_quadForm_piStdSimplex cov
+    ∃ w, IsMinRiskOptimal cov w := by exact exists_isMinOn_quadForm_piStdSimplex cov
 
 /-- Any minimum-risk optimal portfolio attains `minPortfolioRisk cov`. -/
 theorem IsMinRiskOptimal.variance_eq_minPortfolioRisk {cov : Matrix ι ι ℝ} {w : ι → ℝ}
-    (hw : IsMinRiskOptimal cov w) : portfolioVariance cov w = minPortfolioRisk cov :=
-  (Optimization.stqpVal_eq_of_isMinOn hw.1 hw.2).symm
+    (hw : IsMinRiskOptimal cov w) : portfolioVariance cov w = minPortfolioRisk cov := by
+      exact (stqpVal_eq_of_isMinOn hw.1 hw.2).symm
 
 /-- Every feasible portfolio has variance at least `minPortfolioRisk cov`. -/
 theorem minPortfolioRisk_le_portfolioVariance (cov : Matrix ι ι ℝ) {w : ι → ℝ}
-    (hw : w ∈ Optimization.piStdSimplex ι) : minPortfolioRisk cov ≤ portfolioVariance cov w :=
-  Optimization.stqpVal_le cov hw
+    (hw : w ∈ piStdSimplex ι) : minPortfolioRisk cov ≤ portfolioVariance cov w := by
+      exact stqpVal_le cov hw
 
 /-- At `λ = 0`, Markowitz optimality characterizes maximum expected return on the simplex. -/
 theorem isMarkowitzOptimal_zero_iff {μ : ι → ℝ} {cov : Matrix ι ι ℝ} {w : ι → ℝ} :
     IsMarkowitzOptimal μ cov 0 w ↔
-      w ∈ Optimization.piStdSimplex ι ∧
-        ∀ w' ∈ Optimization.piStdSimplex ι, expectedReturn μ w' ≤ expectedReturn μ w := by
+      w ∈ piStdSimplex ι ∧
+        ∀ w' ∈ piStdSimplex ι, expectedReturn μ w' ≤ expectedReturn μ w := by
   simp only [isMarkowitzOptimal_iff, markowitzObj_zero]
 
 /-- **Efficient frontier monotonicity**: if `0 ≤ λ₁ < λ₂` with optimal portfolios `w₁, w₂`, then
@@ -845,7 +806,7 @@ theorem efficientFrontier_mono_of_lt {μ : ι → ℝ} {cov : Matrix ι ι ℝ} 
 strictly lower expected return. -/
 theorem expectedReturn_lt_of_portfolioVariance_lt {μ : ι → ℝ} {cov : Matrix ι ι ℝ}
     {lam : ℝ} (hlam : 0 < lam) {w₁ w₂ : ι → ℝ}
-    (hw₁ : IsMarkowitzOptimal μ cov lam w₁) (hw₂ : w₂ ∈ Optimization.piStdSimplex ι)
+    (hw₁ : IsMarkowitzOptimal μ cov lam w₁) (hw₂ : w₂ ∈ piStdSimplex ι)
     (hvar : portfolioVariance cov w₂ < portfolioVariance cov w₁) :
     expectedReturn μ w₂ < expectedReturn μ w₁ := by
   have h1 : markowitzObj μ cov lam w₂ ≤ markowitzObj μ cov lam w₁ := hw₁.2 w₂ hw₂
@@ -858,8 +819,7 @@ def returnSpread [Nonempty ι] (μ : ι → ℝ) : ℝ :=
 
 lemma returnSpread_def [Nonempty ι] (μ : ι → ℝ) :
     returnSpread μ =
-      Finset.univ.sup' Finset.univ_nonempty μ - Finset.univ.inf' Finset.univ_nonempty μ :=
-  rfl
+      Finset.univ.sup' Finset.univ_nonempty μ - Finset.univ.inf' Finset.univ_nonempty μ := by rfl
 
 /-- `0 ≤ returnSpread μ` on any nonempty asset universe. -/
 theorem returnSpread_nonneg [Nonempty ι] (μ : ι → ℝ) : 0 ≤ returnSpread μ := by
@@ -870,10 +830,10 @@ theorem returnSpread_nonneg [Nonempty ι] (μ : ι → ℝ) : 0 ≤ returnSpread
 
 /-- Any feasible portfolio `w ∈ piStdSimplex ι` has expected return in `[min μ, max μ]`. -/
 theorem expectedReturn_mem_Icc_of_mem_stdSimplex [Nonempty ι] (μ : ι → ℝ) {w : ι → ℝ}
-    (hw : w ∈ Optimization.piStdSimplex ι) :
+    (hw : w ∈ piStdSimplex ι) :
     Finset.univ.inf' Finset.univ_nonempty μ ≤ expectedReturn μ w ∧
       expectedReturn μ w ≤ Finset.univ.sup' Finset.univ_nonempty μ := by
-  have hprob : ProbabilityTheory.IsProbDist w := Optimization.mem_piStdSimplex_iff.mp hw
+  have hprob : IsProbDist w := mem_piStdSimplex_iff.mp hw
   have hinf : Finset.univ.inf' Finset.univ_nonempty μ ≤ expectedReturn μ w := by
     calc Finset.univ.inf' Finset.univ_nonempty μ
         = (∑ i : ι, w i) * Finset.univ.inf' Finset.univ_nonempty μ := by
@@ -971,13 +931,11 @@ def reducedMean (μ : ι → ℝ) (S : Finset ι) : {i : ι // i ∈ S} → ℝ 
   fun (i : {i : ι // i ∈ S}) ↦ μ i.1
 
 lemma reducedMean_def (μ : ι → ℝ) (S : Finset ι) :
-    reducedMean μ S = fun (i : {i : ι // i ∈ S}) ↦ μ i.1 :=
-  rfl
+    reducedMean μ S = fun (i : {i : ι // i ∈ S}) ↦ μ i.1 := by rfl
 
 @[simp, grind =]
 lemma reducedMean_apply (μ : ι → ℝ) (S : Finset ι) (i : {i : ι // i ∈ S}) :
-    reducedMean μ S i = μ i.1 :=
-  rfl
+    reducedMean μ S i = μ i.1 := by rfl
 
 /-- Restricted principal submatrix `cov_S = cov.submatrix Subtype.val Subtype.val` on
 `S : Finset ι`. -/
@@ -986,31 +944,26 @@ def reducedCov (cov : Matrix ι ι ℝ) (S : Finset ι) :
   cov.submatrix (Subtype.val : {i : ι // i ∈ S} → ι) Subtype.val
 
 lemma reducedCov_def (cov : Matrix ι ι ℝ) (S : Finset ι) :
-    reducedCov cov S = cov.submatrix (Subtype.val : {i : ι // i ∈ S} → ι) Subtype.val :=
-  rfl
+    reducedCov cov S = cov.submatrix (Subtype.val : {i : ι // i ∈ S} → ι) Subtype.val := by rfl
 
 @[simp, grind =]
 lemma reducedCov_apply (cov : Matrix ι ι ℝ) (S : Finset ι) (i j : {i : ι // i ∈ S}) :
-    reducedCov cov S i j = cov i.1 j.1 :=
-  rfl
+    reducedCov cov S i j = cov i.1 j.1 := by rfl
 
 /-- Principal covariance reduction preserves positive semidefiniteness. -/
 theorem posSemidef_reducedCov {cov : Matrix ι ι ℝ} (hcov : cov.PosSemidef) (S : Finset ι) :
-    (reducedCov cov S).PosSemidef :=
-  hcov.submatrix Subtype.val
+    (reducedCov cov S).PosSemidef := by exact hcov.submatrix Subtype.val
 
 /-- Principal covariance reduction preserves positive definiteness. -/
 theorem posDef_reducedCov {cov : Matrix ι ι ℝ} (hcov : cov.PosDef) (S : Finset ι) :
-    (reducedCov cov S).PosDef :=
-  hcov.submatrix Subtype.val_injective
+    (reducedCov cov S).PosDef := by exact hcov.submatrix Subtype.val_injective
 
 /-- Zero-padded embedding of a reduced portfolio `u : {i : ι // i ∈ S} → ℝ` into `ι → ℝ`. -/
 noncomputable def embedPortfolio (S : Finset ι) (u : {i : ι // i ∈ S} → ℝ) : ι → ℝ :=
   by classical exact fun i ↦ if h : i ∈ S then u ⟨i, h⟩ else 0
 
 lemma embedPortfolio_def (S : Finset ι) (u : {i : ι // i ∈ S} → ℝ) :
-    embedPortfolio S u = (by classical exact fun i ↦ if h : i ∈ S then u ⟨i, h⟩ else 0) :=
-  rfl
+    embedPortfolio S u = (by classical exact fun i ↦ if h : i ∈ S then u ⟨i, h⟩ else 0) := by rfl
 
 @[simp, grind =]
 lemma embedPortfolio_apply_mem {S : Finset ι} (u : {i : ι // i ∈ S} → ℝ) {i : ι} (hi : i ∈ S) :
@@ -1029,13 +982,11 @@ def restrictPortfolio (S : Finset ι) (w : ι → ℝ) : {i : ι // i ∈ S} →
   fun (i : {i : ι // i ∈ S}) ↦ w i.1
 
 lemma restrictPortfolio_def (S : Finset ι) (w : ι → ℝ) :
-    restrictPortfolio S w = fun (i : {i : ι // i ∈ S}) ↦ w i.1 :=
-  rfl
+    restrictPortfolio S w = fun (i : {i : ι // i ∈ S}) ↦ w i.1 := by rfl
 
 @[simp, grind =]
 lemma restrictPortfolio_apply (S : Finset ι) (w : ι → ℝ) (i : {i : ι // i ∈ S}) :
-    restrictPortfolio S w i = w i.1 :=
-  rfl
+    restrictPortfolio S w i = w i.1 := by rfl
 
 /-- If `w` is supported on `S`, then `embedPortfolio S (restrictPortfolio S w) = w`. -/
 theorem embedPortfolio_restrictPortfolio_eq {S : Finset ι} {w : ι → ℝ}
@@ -1052,12 +1003,12 @@ section FintypeReduction
 
 variable [Fintype ι]
 
-/-- Zero-padding embeds the reduced simplex into `Optimization.piStdSimplex ι`. -/
+/-- Zero-padding embeds the reduced simplex into `piStdSimplex ι`. -/
 theorem embedPortfolio_mem_stdSimplex {S : Finset ι} {u : {i : ι // i ∈ S} → ℝ}
-    (hu : u ∈ Optimization.piStdSimplex {i : ι // i ∈ S}) :
-    embedPortfolio S u ∈ Optimization.piStdSimplex ι := by
-  have hprob : ProbabilityTheory.IsProbDist u := Optimization.mem_piStdSimplex_iff.mp hu
-  rw [Optimization.mem_piStdSimplex_iff, ProbabilityTheory.isProbDist_iff]
+    (hu : u ∈ piStdSimplex {i : ι // i ∈ S}) :
+    embedPortfolio S u ∈ piStdSimplex ι := by
+  have hprob : IsProbDist u := mem_piStdSimplex_iff.mp hu
+  rw [mem_piStdSimplex_iff, isProbDist_iff]
   refine ⟨fun i ↦ ?_, ?_⟩
   · by_cases hi : i ∈ S
     · rw [embedPortfolio_apply_mem u hi]; exact hprob.nonneg ⟨i, hi⟩
@@ -1132,10 +1083,10 @@ theorem markowitzObj_embedPortfolio (μ : ι → ℝ) (cov : Matrix ι ι ℝ) (
 /-- Restricting a portfolio supported on `S` yields a reduced simplex vector with identical
 objective value. -/
 theorem restrictPortfolio_mem_stdSimplex {S : Finset ι} {w : ι → ℝ}
-    (hw : w ∈ Optimization.piStdSimplex ι) (hsupp : ∀ i, w i ≠ 0 → i ∈ S) :
-    restrictPortfolio S w ∈ Optimization.piStdSimplex {i : ι // i ∈ S} := by
-  have hprob : ProbabilityTheory.IsProbDist w := Optimization.mem_piStdSimplex_iff.mp hw
-  rw [Optimization.mem_piStdSimplex_iff, ProbabilityTheory.isProbDist_iff]
+    (hw : w ∈ piStdSimplex ι) (hsupp : ∀ i, w i ≠ 0 → i ∈ S) :
+    restrictPortfolio S w ∈ piStdSimplex {i : ι // i ∈ S} := by
+  have hprob : IsProbDist w := mem_piStdSimplex_iff.mp hw
+  rw [mem_piStdSimplex_iff, isProbDist_iff]
   refine ⟨fun i ↦ hprob.nonneg i.1, ?_⟩
   have hsum : ∑ i : {i : ι // i ∈ S}, w i.1 = ∑ i : ι, w i := by
     rw [Finset.sum_coe_sort S w]
@@ -1150,7 +1101,7 @@ theorem markowitzVal_reduced_le (μ : ι → ℝ) (cov : Matrix ι ι ℝ) (lam 
     [Nonempty {i : ι // i ∈ S}] :
     markowitzVal (reducedMean μ S) (reducedCov cov S) lam ≤ markowitzVal μ cov lam := by
   rw [markowitzVal_def]
-  refine csSup_le (Optimization.nonempty_piStdSimplex.image _) ?_
+  refine csSup_le (nonempty_piStdSimplex.image _) ?_
   rintro _ ⟨u, hu, rfl⟩
   rw [← markowitzObj_embedPortfolio μ cov lam S u]
   exact markowitzObj_le_markowitzVal μ cov lam (embedPortfolio_mem_stdSimplex hu)
@@ -1169,10 +1120,10 @@ theorem markowitzVal_reduced_eq_of_support_subset {μ : ι → ℝ} {cov : Matri
       markowitzVal (reducedMean μ S) (reducedCov cov S) lam = markowitzVal μ cov lam ∧
       ∀ uStar, IsMarkowitzOptimal (reducedMean μ S) (reducedCov cov S) lam uStar →
         IsMarkowitzOptimal μ cov lam (embedPortfolio S uStar) := by
-  have hw_restr_mem : restrictPortfolio S wStar ∈ Optimization.piStdSimplex {i : ι // i ∈ S} :=
+  have hw_restr_mem : restrictPortfolio S wStar ∈ piStdSimplex {i : ι // i ∈ S} :=
     restrictPortfolio_mem_stdSimplex hwStar.1 hsupp
   have hne : Nonempty {i : ι // i ∈ S} :=
-    (Optimization.mem_piStdSimplex_iff.mp hw_restr_mem).nonempty
+    (mem_piStdSimplex_iff.mp hw_restr_mem).nonempty
   have hobj_eq :
       markowitzObj (reducedMean μ S) (reducedCov cov S) lam (restrictPortfolio S wStar) =
         markowitzObj μ cov lam wStar := by
@@ -1221,5 +1172,13 @@ theorem markowitzVal_reduced_lt_of_omitted_active {μ : ι → ℝ} {cov : Matri
 end FintypeReduction
 
 end DimensionReduction
+
+attribute [nolint defsWithUnderscore]
+  IsProbDist piStdSimplex stqpVal
+  returnsMatrix portfolioReturnVec expectedReturn portfolioVariance
+  sampleMeanReturns deviationMatrix deviationGram popCovMatrix sampleCovMatrix
+  markowitzObj IsMarkowitzOptimal markowitzVal IsFrontierAsset frontierTarget
+  minPortfolioRisk IsMinRiskOptimal actualReturn returnSpread
+  reducedMean reducedCov embedPortfolio restrictPortfolio
 
 end Papers.arxiv_2306_12639

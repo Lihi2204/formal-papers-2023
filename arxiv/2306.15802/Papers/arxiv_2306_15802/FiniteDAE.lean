@@ -78,7 +78,7 @@ Corresponds to `JCP_revision_final.tex`, Section 2.1 (lines
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2306_15802
 
@@ -90,7 +90,7 @@ section TruncatedObservability
 
 /-- The $k$-step truncated observability matrix $\mathcal{O}_k$ stacking
 $C, C A, \dots, C A^{k-1}$, with rows indexed by `Fin k × Fin q`. -/
-def truncatedObsMatrix {n q : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
+@[expose] def truncatedObsMatrix {n q : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (C : Matrix (Fin q) (Fin n) ℝ) (k : ℕ) : Matrix (Fin k × Fin q) (Fin n) ℝ :=
   Matrix.of fun p j ↦ (C * A ^ (p.1 : ℕ)) p.2 j
 
@@ -204,8 +204,8 @@ section ContinuousDAE
 
 /-- A trajectory `z : ℝ → Fin n → ℝ` is a continuous-time DAE solution for `(A, C)` if
 `dz/dt = A z(t)` and `C z(t) = 0` for all `t ≥ 0`. -/
-def IsDaeSolution {n q : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (C : Matrix (Fin q) (Fin n) ℝ)
-    (z : ℝ → Fin n → ℝ) : Prop :=
+@[expose] def IsDaeSolution {n q : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
+    (C : Matrix (Fin q) (Fin n) ℝ) (z : ℝ → Fin n → ℝ) : Prop :=
   ∀ t : ℝ, 0 ≤ t → HasDerivAt z (A *ᵥ z t) t ∧ C *ᵥ z t = 0
 
 /-- Definitional unfolding of `IsDaeSolution`. -/
@@ -474,7 +474,7 @@ section ConstraintFreeReduction
 
 /-- The compressed operator `A_r = M_L * A * M` on `ℝ^r` associated with a basis matrix `M` of
 `ker O_n` and a left inverse `M_L` of `M`. -/
-def compressedOperator {n r : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
+@[expose] def compressedOperator {n r : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (M : Matrix (Fin n) (Fin r) ℝ) (M_L : Matrix (Fin r) (Fin n) ℝ) :
     Matrix (Fin r) (Fin r) ℝ :=
   M_L * A * M

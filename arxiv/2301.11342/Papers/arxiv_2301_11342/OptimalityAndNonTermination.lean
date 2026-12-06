@@ -53,8 +53,10 @@ repair (CGR) and constructing explicit non-terminating CGR executions.
   `Papers.arxiv_2301_11342.example1RepairProblem`,
   `Papers.arxiv_2301_11342.example1_non_termination`,
   `Papers.arxiv_2301_11342.example1_no_global_terminating_run`,
-  `Papers.arxiv_2301_11342.example1_unique_global_min`: 2-hidden-layer ReLU FCNN instance, its
-  diverging CGR execution, non-existence of global terminating runs, and unique global optimum.
+  `Papers.arxiv_2301_11342.example1_unique_global_min`,
+  `Papers.arxiv_2301_11342.example1_local_terminating_run_exists`: 2-hidden-layer ReLU FCNN
+  instance, its diverging CGR execution, non-existence of global terminating runs, unique global
+  optimum, and a 2-step terminating run under local `CR_k` minimisers.
 * `Papers.arxiv_2301_11342.prop35RepairProblem`,
   `Papers.arxiv_2301_11342.prop35_early_exit_global_non_termination`,
   `Papers.arxiv_2301_11342.prop35_early_exit_non_termination`,
@@ -72,8 +74,8 @@ repair (CGR) and constructing explicit non-terminating CGR executions.
   `IsRobustCgrGlobalTerminatingRun`, `robust_cgr_local_optimal_on_termination`,
   `robust_cgr_global_optimal_on_termination`, `cgr_local_optimal_on_termination`,
   `cgr_global_optimal_on_termination`.
-* Appendix A.2, Lemma A.1, Equations (14)–(19) (with Eq. (15)
-  `\label{eqn:non-term-lem-r}`), and Remark A.2: `lemmaA1Net`, `lemmaA1FSat`, `lemmaA1Objective`,
+* Appendix A.2, Lemma A.1, Equations (14)–(19) (with Eq. (15)), and Remark A.2: `lemmaA1Net`,
+  `lemmaA1FSat`, `lemmaA1Objective`,
   `lemmaA1Property`, `lemmaA1RepairProblem`, `lemmaA1_global_step_divergence`,
   `lemmaA1_no_global_terminating_run`, `lemmaA1_global_non_termination`,
   `lemmaA1_unique_global_min`, `lemmaA1_unique_local_min`, `lemmaA1_local_terminating_run_exists`.
@@ -84,7 +86,8 @@ repair (CGR) and constructing explicit non-terminating CGR executions.
 * Section 4.2, Appendix A.2.1, Example 1, Equation (11),
   and Figure 7: `example1MLPSpec`, `example1Params`,
   `example1MLPSpec_realize_eq`, `example1RepairProblem`, `example1_non_termination`,
-  `example1_no_global_terminating_run`, `example1_unique_global_min`.
+  `example1_no_global_terminating_run`, `example1_unique_global_min`,
+  `example1_local_terminating_run_exists`.
 * Section 4.6, Appendix A.5, Proposition 4.5, Equations
   (27)–(30): `prop35Net`, `prop35FSat`, `prop35Objective`, `prop35Property`, `prop35RepairProblem`,
   `prop35Theta`, `prop35Counterexample`, `prop35_early_exit_global_non_termination`,
@@ -93,14 +96,15 @@ repair (CGR) and constructing explicit non-terminating CGR executions.
 
 ## Formalization Notes
 
-* Appendix A.2 (`main.tex:1916-1917`): under Algorithm 1's literal local-minimiser step,
-  `θ^{(1)} = -1` is a valid local minimiser of `CR_1` (`lemmaA1_local_terminating_run`; see
-  `README.md#formalization-notes` §3), whereas the divergence claim holds for global minimisers of
-  `CR_N`
-  (`lemmaA1_global_step_divergence`).
+* Appendix A.2 (`main.tex:1916-1917`, `2068-2079`): under Algorithm 1's literal local-minimiser
+  step, `θ^{(1)} = -1` is a valid local minimiser of `CR_1` (`lemmaA1_local_terminating_run`),
+  and likewise `θ^{(1)} = 1` is a valid local minimiser of `CR_1` for Example 1
+  (`example1_local_terminating_run`; see `README.md#formalization-notes` §3), whereas the
+  divergence claim holds for global minimisers of `CR_N` (`lemmaA1_global_step_divergence`,
+  `example1_no_global_terminating_run`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2301_11342
 
@@ -271,12 +275,12 @@ def lemmaA1Net (θ : ℝ) (x : Fin 1 → ℝ) : Fin 2 → ℝ :=
 /-- First output coordinate of `lemmaA1Net`. -/
 @[simp]
 theorem lemmaA1Net_zero (θ : ℝ) (x : Fin 1 → ℝ) :
-    lemmaA1Net θ x 0 = reluScalar (-θ) := rfl
+    lemmaA1Net θ x 0 = reluScalar (-θ) := by rfl
 
 /-- Second output coordinate of `lemmaA1Net`. -/
 @[simp]
 theorem lemmaA1Net_one (θ : ℝ) (x : Fin 1 → ℝ) :
-    lemmaA1Net θ x 1 = reluScalar (θ - x 0) := rfl
+    lemmaA1Net θ x 1 = reluScalar (θ - x 0) := by rfl
 
 /-- The satisfaction function `y ↦ y₁ + y₀ - 1` on `ℝ²`. -/
 def lemmaA1FSat (y : Fin 2 → ℝ) : ℝ :=
@@ -284,12 +288,12 @@ def lemmaA1FSat (y : Fin 2 → ℝ) : ℝ :=
 
 /-- Unfolding lemma for `lemmaA1FSat`. -/
 theorem lemmaA1FSat_def (y : Fin 2 → ℝ) :
-    lemmaA1FSat y = y 1 + y 0 - 1 := rfl
+    lemmaA1FSat y = y 1 + y 0 - 1 := by rfl
 
 /-- Evaluation of `lemmaA1FSat` on `lemmaA1Net θ x`. -/
 @[simp]
 theorem lemmaA1FSat_lemmaA1Net (θ : ℝ) (x : Fin 1 → ℝ) :
-    lemmaA1FSat (lemmaA1Net θ x) = reluScalar (θ - x 0) + reluScalar (-θ) - 1 := rfl
+    lemmaA1FSat (lemmaA1Net θ x) = reluScalar (θ - x 0) + reluScalar (-θ) - 1 := by rfl
 
 /-- The repair objective `θ ↦ lemmaA1Net θ 0 0` (`= ReLU(-θ)`). -/
 def lemmaA1Objective (θ : ℝ) : ℝ :=
@@ -298,7 +302,7 @@ def lemmaA1Objective (θ : ℝ) : ℝ :=
 /-- Evaluation of `lemmaA1Objective`. -/
 @[simp]
 theorem lemmaA1Objective_eq (θ : ℝ) :
-    lemmaA1Objective θ = reluScalar (-θ) := rfl
+    lemmaA1Objective θ = reluScalar (-θ) := by rfl
 
 /-- The unbounded input-set property `(Set.univ, {y | 0 ≤ lemmaA1FSat y})`. -/
 def lemmaA1Property : Property 1 2 :=
@@ -306,8 +310,8 @@ def lemmaA1Property : Property 1 2 :=
 
 /-- `lemmaA1FSat` is a satisfaction function for `lemmaA1Property`. -/
 theorem lemmaA1Property_isSatisfactionFunction :
-    IsSatisfactionFunction lemmaA1Property lemmaA1FSat :=
-  fun _ => Iff.rfl
+    IsSatisfactionFunction lemmaA1Property lemmaA1FSat := by
+  exact fun _ => Iff.rfl
 
 /-- The one-dimensional repair problem `R` from the non-termination lemma. -/
 def lemmaA1RepairProblem : RepairProblem ℝ 1 2 where
@@ -618,12 +622,12 @@ def prop32Net (θ : Fin 2 → ℝ) (x : Fin 1 → ℝ) : Fin 2 → ℝ :=
 /-- First output coordinate of `prop32Net`. -/
 @[simp]
 theorem prop32Net_zero (θ : Fin 2 → ℝ) (x : Fin 1 → ℝ) :
-    prop32Net θ x 0 = reluScalar (θ 0 * θ 1) := rfl
+    prop32Net θ x 0 = reluScalar (θ 0 * θ 1) := by rfl
 
 /-- Second output coordinate of `prop32Net`. -/
 @[simp]
 theorem prop32Net_one (θ : Fin 2 → ℝ) (x : Fin 1 → ℝ) :
-    prop32Net θ x 1 = reluScalar (θ 0 * x 0 + θ 1) := rfl
+    prop32Net θ x 1 = reluScalar (θ 0 * x 0 + θ 1) := by rfl
 
 /-- The repair objective `θ ↦ prop32Net θ 0 0` (`= ReLU(θ₀ θ₁)`). -/
 def prop32Objective (θ : Fin 2 → ℝ) : ℝ :=
@@ -632,7 +636,7 @@ def prop32Objective (θ : Fin 2 → ℝ) : ℝ :=
 /-- Evaluation of `prop32Objective`. -/
 @[simp]
 theorem prop32Objective_eq (θ : Fin 2 → ℝ) :
-    prop32Objective θ = reluScalar (θ 0 * θ 1) := rfl
+    prop32Objective θ = reluScalar (θ 0 * θ 1) := by rfl
 
 /-- Two-parameter ReLU repair problem with objective `θ ↦ ReLU(θ₀ θ₁)` and specification
 `y₀ + y₁ ≥ 1` on `ℝ`. -/
@@ -795,7 +799,7 @@ theorem prop32_converging_non_terminating_run :
 /-! ### Section 4.2 & Appendix A.2.1: Non-Termination for an FCNN (Example 1) -/
 
 /-- The 2-hidden-layer ReLU FCNN specification with widths `[1, 2, 2, 2]`. -/
-def example1MLPSpec : TauCeti.Neuromanifold.MLPSpec ℝ 3 where
+@[expose] def example1MLPSpec : TauCeti.Neuromanifold.MLPSpec ℝ 3 where
   width := ![1, 2, 2, 2]
   activation := fun _ => reluScalar
 
@@ -808,17 +812,17 @@ def example1Params (θ : ℝ) : example1MLPSpec.Parameters
 /-- Layer-0 parameters of `example1Params`. -/
 @[simp]
 theorem example1Params_zero (θ : ℝ) :
-    example1Params θ 0 = (!![0; 1], ![θ, 2]) := rfl
+    example1Params θ 0 = (!![0; 1], ![θ, 2]) := by rfl
 
 /-- Layer-1 parameters of `example1Params`. -/
 @[simp]
 theorem example1Params_one (θ : ℝ) :
-    example1Params θ 1 = (!![-1, 0; 1, -1], ![2, 0]) := rfl
+    example1Params θ 1 = (!![-1, 0; 1, -1], ![2, 0]) := by rfl
 
 /-- Layer-2 (output) parameters of `example1Params`. -/
 @[simp]
 theorem example1Params_two (θ : ℝ) :
-    example1Params θ 2 = (!![1, 0; 0, 1], ![0, 0]) := rfl
+    example1Params θ 2 = (!![1, 0; 0, 1], ![0, 0]) := by rfl
 
 private theorem example1_w0 : example1MLPSpec.width 0 = 1 := rfl
 private theorem example1_w1 : example1MLPSpec.width 1 = 2 := rfl
@@ -1133,6 +1137,99 @@ theorem example1_unique_global_min (θ : ℝ) :
       reluScalar_of_nonneg (by linarith : (0 : ℝ) ≤ 2 - reluScalar θ')]
     linarith
 
+/-- When local minimisers of `CR_k` are permitted, `example1RepairProblem` admits a 2-step
+terminating CGR execution via `θ 0 = 2`, `θ 1 = 1`, and `x 0 = x 1 = 0`. -/
+theorem example1_local_terminating_run :
+    IsCgrTerminatingRun example1RepairProblem
+      (fun k => if k = 0 then 2 else 1) (fun _ _ => 0) 2 := by
+  let θ : ℕ → ℝ := fun k => if k = 0 then 2 else 1
+  let x : ℕ → (Fin 1 → ℝ) := fun _ _ => 0
+  refine isCgrTerminatingRun_iff.2 ⟨by omega, ?_, ?_, ?_⟩
+  · rw [isCgrStepSequence_iff]
+    intro k hk
+    have hk_cases : k = 0 ∨ k = 1 := by omega
+    rcases hk_cases with rfl | rfl
+    · refine ⟨IsGlobalMinCR.isLocalMinCR ?_, ?_⟩
+      · rw [isGlobalMinCR_iff]
+        refine ⟨by simp [crFeasibleSet_zero], fun θ' _ => ?_⟩
+        change example1RepairProblem.objective (θ 0) ≤ example1RepairProblem.objective θ'
+        simp only [θ, ↓reduceIte, example1_objective_eq,
+          reluScalar_of_nonneg (by norm_num : (0 : ℝ) ≤ 2), sub_self,
+          reluScalar_of_nonpos le_rfl]
+        exact reluScalar_nonneg _
+      · rw [isGlobalMinV_iff]
+        refine ⟨Set.mem_univ _, fun z _ => ?_⟩
+        change lemmaA1FSat (example1RepairProblem.net (θ 0) (x 0)) ≤
+          lemmaA1FSat (example1RepairProblem.net (θ 0) z)
+        simp only [θ, x, ↓reduceIte, example1_net_eq, lemmaA1FSat_def, Matrix.cons_val_one,
+          Matrix.cons_val_zero, reluScalar_of_nonneg (by norm_num : (0 : ℝ) ≤ 2), sub_self,
+          reluScalar_of_nonpos le_rfl, zero_add]
+        have hnonneg : 0 ≤ reluScalar (2 - reluScalar (z 0 + 2)) := reluScalar_nonneg _
+        linarith
+    · refine ⟨?_, ?_⟩
+      · rw [isLocalMinCR_iff]
+        refine ⟨?_, ?_⟩
+        · rw [mem_crFeasibleSet_iff]
+          intro i
+          fin_cases i
+          change 0 ≤ lemmaA1FSat (example1RepairProblem.net (θ 1) (x 0))
+          simp only [θ, x, one_ne_zero, ↓reduceIte, example1_net_eq, lemmaA1FSat_def,
+            Matrix.cons_val_one, Matrix.cons_val_zero,
+            reluScalar_of_nonneg (by norm_num : (0 : ℝ) ≤ 1),
+            reluScalar_of_nonneg (by norm_num : (0 : ℝ) ≤ 0 + 2)]
+          norm_num
+        · rw [IsLocalMinOn, IsMinFilter, eventually_nhdsWithin_iff]
+          filter_upwards [Ioo_mem_nhds (by norm_num : (0 : ℝ) < 1)
+            (by norm_num : (1 : ℝ) < 2)] with θ' hθ'_mem hθ'_cr
+          have h0 := mem_crFeasibleSet_iff.1 hθ'_cr ⟨0, Nat.zero_lt_one⟩
+          change 0 ≤ lemmaA1FSat (example1RepairProblem.net θ' (x 0)) at h0
+          rw [example1_net_eq, lemmaA1FSat_def] at h0
+          have hθ'_pos : 0 ≤ θ' := hθ'_mem.1.le
+          have hθ'_le2 : θ' ≤ 2 := hθ'_mem.2.le
+          simp only [x, Matrix.cons_val_one, Matrix.cons_val_zero,
+            reluScalar_of_nonneg hθ'_pos,
+            reluScalar_of_nonneg (by norm_num : (0 : ℝ) ≤ 0 + 2),
+            reluScalar_of_nonneg (by linarith : (0 : ℝ) ≤ 2 - θ'),
+            reluScalar_of_nonpos (by linarith : θ' - (0 + 2) ≤ 0)] at h0
+          change example1RepairProblem.objective (θ 1) ≤ example1RepairProblem.objective θ'
+          simp only [θ, one_ne_zero, ↓reduceIte, example1_objective_eq,
+            reluScalar_of_nonneg (by norm_num : (0 : ℝ) ≤ 1),
+            reluScalar_of_nonneg (by norm_num : (0 : ℝ) ≤ 2 - 1),
+            reluScalar_of_nonneg hθ'_pos,
+            reluScalar_of_nonneg (by linarith : (0 : ℝ) ≤ 2 - θ')]
+          linarith
+      · rw [isGlobalMinV_iff]
+        refine ⟨Set.mem_univ _, fun z _ => ?_⟩
+        change lemmaA1FSat (example1RepairProblem.net (θ 1) (x 1)) ≤
+          lemmaA1FSat (example1RepairProblem.net (θ 1) z)
+        simp only [θ, x, one_ne_zero, ↓reduceIte, example1_net_eq, lemmaA1FSat_def,
+          Matrix.cons_val_one, Matrix.cons_val_zero,
+          reluScalar_of_nonneg (by norm_num : (0 : ℝ) ≤ 1),
+          reluScalar_of_nonneg (by norm_num : (0 : ℝ) ≤ 2 - 1),
+          reluScalar_of_nonneg (by norm_num : (0 : ℝ) ≤ 0 + 2),
+          reluScalar_of_nonpos (by norm_num : (1 : ℝ) - (0 + 2) ≤ 0)]
+        have hnonneg : 0 ≤ reluScalar (1 - reluScalar (z 0 + 2)) := reluScalar_nonneg _
+        linarith
+  · intro k hk
+    have hk0 : k = 0 := by omega
+    subst hk0
+    change lemmaA1FSat (example1RepairProblem.net (θ 0) (x 0)) < 0
+    simp only [θ, x, ↓reduceIte, example1_net_eq, lemmaA1FSat_def, Matrix.cons_val_one,
+      Matrix.cons_val_zero, reluScalar_of_nonneg (by norm_num : (0 : ℝ) ≤ 2), sub_self,
+      reluScalar_of_nonpos le_rfl, reluScalar_of_nonneg (by norm_num : (0 : ℝ) ≤ 0 + 2)]
+    norm_num
+  · change 0 ≤ lemmaA1FSat (example1RepairProblem.net (θ (2 - 1)) (x (2 - 1)))
+    simp only [θ, x, Nat.reduceSubDiff, one_ne_zero, ↓reduceIte, example1_net_eq, lemmaA1FSat_def,
+      Matrix.cons_val_one, Matrix.cons_val_zero,
+      reluScalar_of_nonneg (by norm_num : (0 : ℝ) ≤ 1),
+      reluScalar_of_nonneg (by norm_num : (0 : ℝ) ≤ 0 + 2)]
+    norm_num
+
+/-- Existential form of `example1_local_terminating_run`. -/
+theorem example1_local_terminating_run_exists :
+    ∃ θ x, IsCgrTerminatingRun example1RepairProblem θ x 2 :=
+  ⟨_, _, example1_local_terminating_run⟩
+
 /-! ### Section 4.6 & Appendix A.5: Non-Termination for Early-Exit Verifiers -/
 
 /-- The scalar linear model `x ↦ θ - x₀` on `ℝ^1`. -/
@@ -1142,7 +1239,7 @@ def prop35Net (θ : ℝ) (x : Fin 1 → ℝ) : Fin 1 → ℝ :=
 /-- Evaluation of `prop35Net`. -/
 @[simp]
 theorem prop35Net_apply (θ : ℝ) (x : Fin 1 → ℝ) (j : Fin 1) :
-    prop35Net θ x j = θ - x 0 := rfl
+    prop35Net θ x j = θ - x 0 := by rfl
 
 /-- The scalar identity satisfaction function `y ↦ y₀` on `ℝ¹`. -/
 def prop35FSat (y : Fin 1 → ℝ) : ℝ :=
@@ -1151,7 +1248,7 @@ def prop35FSat (y : Fin 1 → ℝ) : ℝ :=
 /-- Evaluation of `prop35FSat`. -/
 @[simp]
 theorem prop35FSat_apply (y : Fin 1 → ℝ) :
-    prop35FSat y = y 0 := rfl
+    prop35FSat y = y 0 := by rfl
 
 /-- The repair objective `θ ↦ |θ|`. -/
 def prop35Objective (θ : ℝ) : ℝ :=
@@ -1160,7 +1257,7 @@ def prop35Objective (θ : ℝ) : ℝ :=
 /-- Evaluation of `prop35Objective`. -/
 @[simp]
 theorem prop35Objective_eq (θ : ℝ) :
-    prop35Objective θ = |θ| := rfl
+    prop35Objective θ = |θ| := by rfl
 
 /-- The bounded-input property `({x | x₀ ∈ [0, 1]}, {y | 0 ≤ y₀})`. -/
 def prop35Property : Property 1 1 :=
@@ -1168,8 +1265,8 @@ def prop35Property : Property 1 1 :=
 
 /-- `prop35FSat` is a satisfaction function for `prop35Property`. -/
 theorem prop35Property_isSatisfactionFunction :
-    IsSatisfactionFunction prop35Property prop35FSat :=
-  fun _ => Iff.rfl
+    IsSatisfactionFunction prop35Property prop35FSat := by
+  exact fun _ => Iff.rfl
 
 /-- One-dimensional linear repair problem on `[0, 1]` with objective `|θ|` and non-negativity
 specification `θ - x₀ ≥ 0`. -/
@@ -1185,7 +1282,7 @@ noncomputable def prop35Theta (k : ℕ) : ℝ :=
 
 /-- Value of `prop35Theta` at `0`. -/
 @[simp]
-theorem prop35Theta_zero : prop35Theta 0 = 0 := rfl
+theorem prop35Theta_zero : prop35Theta 0 = 0 := by rfl
 
 /-- Value of `prop35Theta` at `m + 1`. -/
 @[simp]
@@ -1201,7 +1298,7 @@ noncomputable def prop35Counterexample (k : ℕ) : Fin 1 → ℝ :=
 /-- Evaluation of `prop35Counterexample`. -/
 @[simp]
 theorem prop35Counterexample_apply (k : ℕ) (j : Fin 1) :
-    prop35Counterexample k j = 1 / 2 - 1 / ((k : ℝ) + 3) := rfl
+    prop35Counterexample k j = 1 / 2 - 1 / ((k : ℝ) + 3) := by rfl
 
 private theorem prop35_inv_le_half (k : ℕ) : 1 / ((k : ℝ) + 3) ≤ 1 / 2 := by
   have hk : (2 : ℝ) ≤ (k : ℝ) + 3 := by linarith [Nat.cast_nonneg (α := ℝ) k]

@@ -30,10 +30,10 @@ under standard Lean axioms:
    `hasFDerivAt_isotonicLagrangian` and `hasFDerivAt_isotonicLagrangian_dual`, KKT predicate
    `IsIsotonicKKT` (`KKT1`–`KKT4`), and full equivalence `isIsotonicKKT_iff_eq_isotoneLSE`.
 2. Arbitrary-order PAVA states `IsValidPavaState`, `stateEstimate`, `stateMultiplier`, and
-   `Remarks (0)–(2)`: singleton initialization, arbitrary adjacent-violator merging
-   (`mergeViolating`) preserving `IsValidPavaState` and `KKT1`, `KKT3`, `KKT4` while terminating
-   in at most `n - 1` steps, and terminal equal-mean coalescing (`coalesceEqualMeans`) recovering
-   `isotoneLSE id w y` and `isotoneStandardPavaStack w y`.
+   `Remarks (0)–(2)`: singleton initialization (`singletonPavaBlocks_length`, `init_kkt134`),
+   arbitrary adjacent-violator merging (`mergeViolating`) preserving `IsValidPavaState` and `KKT1`,
+   `KKT3`, `KKT4` while terminating in at most `n - 1` steps, and terminal equal-mean coalescing
+   (`coalesceEqualMeans`) recovering `isotoneLSE id w y` and `isotoneStandardPavaStack w y`.
 -/
 
 public section
@@ -45,6 +45,7 @@ open scoped Matrix
 section LagrangianAndKKT
 
 /-- Continuous linear map `(Fin n → ℝ) →L[ℝ] ℝ` given by `v ↦ dotProduct g v`. -/
+@[nolint defsWithUnderscore]
 def dotProductCLM {n : ℕ} (g : Fin n → ℝ) : (Fin n → ℝ) →L[ℝ] ℝ :=
   ∑ j : Fin n, g j • ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin n ↦ ℝ) j
 theorem dotProductCLM_def {n : ℕ} (g : Fin n → ℝ) : dotProductCLM g =
@@ -57,6 +58,7 @@ theorem dotProductCLM_eq_zero_iff {n : ℕ} (g : Fin n → ℝ) : dotProductCLM 
   simp only [dotProductCLM_apply, dotProduct_single, mul_one, zero_apply] at hj; exact hj
 
 /-- Isotonic regression Lagrangian `L(μ, η) = (y - μ)ᵀ W (y - μ) - ηᵀ A μ`. -/
+@[nolint defsWithUnderscore]
 def isotonicLagrangian {n : ℕ} (w y μ : Fin n → ℝ) (η : Fin (n - 1) → ℝ) : ℝ :=
   dotProduct (y - μ) (weightDiagMatrix w *ᵥ (y - μ)) - dotProduct η (diffConstraintMatrix n *ᵥ μ)
 theorem isotonicLagrangian_def {n : ℕ} (w y μ : Fin n → ℝ) (η : Fin (n - 1) → ℝ) :
@@ -123,6 +125,7 @@ theorem weightDiagMatrix_add_transpose_eq_zero_iff_fderiv {n : ℕ} (w y μ : Fi
     simp only [Pi.add_apply, Pi.sub_apply, Pi.neg_apply, Pi.zero_apply] at hj ⊢ <;> linarith
 
 /-- Karush–Kuhn–Tucker conditions (`KKT1`–`KKT4`) for isotonic least squares. -/
+@[nolint defsWithUnderscore]
 def IsIsotonicKKT {n : ℕ} (w y μ : Fin n → ℝ) (η : Fin (n - 1) → ℝ) : Prop :=
   (weightDiagMatrix w *ᵥ (y - μ)) + (diffConstraintMatrix n)ᵀ *ᵥ η = 0 ∧
     (∀ i : Fin (n - 1), 0 ≤ (diffConstraintMatrix n *ᵥ μ) i) ∧ (∀ i : Fin (n - 1), 0 ≤ η i) ∧
@@ -145,6 +148,7 @@ theorem isIsotonicKKT_succ_iff {m : ℕ} (w y μ : Fin (m + 1) → ℝ) (η : Fi
   rw [isIsotonicKKT_def]; rfl
 
 /-- Explicit canonical KKT multiplier `η_i = ∑_{j ≤ i} w_j (y_j - μ_j)`. -/
+@[nolint defsWithUnderscore]
 def canonicalDualMultiplier {n : ℕ} (w y μ : Fin n → ℝ) (i : Fin (n - 1)) : ℝ :=
   ∑ j ∈ Finset.univ.filter (fun j : Fin n ↦ j.1 ≤ i.1), w j * (y j - μ j)
 theorem canonicalDualMultiplier_def {n : ℕ} (w y μ : Fin n → ℝ) : canonicalDualMultiplier w y μ =
@@ -270,6 +274,7 @@ end LagrangianAndKKT
 section ArbitraryOrderPava
 
 /-- Single-block calibration and dual interior-split invariant on `[B.left, B.right)`. -/
+@[nolint defsWithUnderscore]
 def IsDualSplitBlock {n : ℕ} (w y : Fin n → ℝ) (B : PavaBlock) : Prop :=
   B.left < B.right ∧ B.right ≤ n ∧ B.weight = setWeight w (B.finset n) ∧
     B.mean = weightedMean w y (B.finset n) ∧ ∀ r, B.left < r → r < B.right →
@@ -325,18 +330,21 @@ theorem isDualSplitBlock_singleton {n : ℕ} {w : Fin n → ℝ} (hw : ∀ j, 0 
   exact isExactSplitBlock_singleton hw (-y) j
 
 /-- Invariant of an intermediate PAVA partition `blocks` covering `[0, n)`. -/
+@[nolint defsWithUnderscore]
 def IsValidPavaState (n : ℕ) (w y : Fin n → ℝ) (blocks : List PavaBlock) : Prop :=
   IsPavaBlockChain 0 n blocks ∧ ∀ B ∈ blocks, IsDualSplitBlock w y B
 theorem isValidPavaState_def (n : ℕ) (w y : Fin n → ℝ) (blocks : List PavaBlock) :
     IsValidPavaState n w y blocks ↔
       IsPavaBlockChain 0 n blocks ∧ ∀ B ∈ blocks, IsDualSplitBlock w y B := by rfl
 /-- Piecewise-constant estimate `μ̂^(t)` associated with block partition `blocks`. -/
+@[nolint defsWithUnderscore]
 def stateEstimate (n : ℕ) (blocks : List PavaBlock) : Fin n → ℝ := pavaEvalStack blocks
 theorem stateEstimate_def (n : ℕ) (blocks : List PavaBlock) :
     stateEstimate n blocks = pavaEvalStack blocks := by rfl
 @[simp, grind =] theorem stateEstimate_apply (n : ℕ) (blocks : List PavaBlock) (j : Fin n) :
     stateEstimate n blocks j = pavaEvalStack blocks j := by rfl
 /-- Cumulative dual multiplier `η^(t)` associated with `blocks`. -/
+@[nolint defsWithUnderscore]
 def stateMultiplier (n : ℕ) (w y : Fin n → ℝ) (blocks : List PavaBlock) (i : Fin (n - 1)) : ℝ :=
   ∑ j ∈ Finset.univ.filter (fun j : Fin n ↦ j.1 ≤ i.1), w j * (y j - pavaEvalStack blocks j)
 theorem stateMultiplier_def (n : ℕ) (w y : Fin n → ℝ) (blocks : List PavaBlock) :
@@ -480,6 +488,7 @@ theorem init_kkt134 {n : ℕ} {w : Fin n → ℝ} (hw : ∀ j, 0 < w j) (y : Fin
 /-! #### Remarks (1a)–(1c): Arbitrary adjacent-violator merging and termination -/
 
 /-- Merge adjacent blocks at positions `k` and `k + 1` in `blocks`. -/
+@[nolint defsWithUnderscore]
 noncomputable def mergeViolating : List PavaBlock → ℕ → List PavaBlock
   | [], _ => []
   | [A], _ => [A]
@@ -705,6 +714,7 @@ theorem pava_merge_steps_le {n : ℕ} {blocks : ℕ → List PavaBlock} {k : ℕ
 /-! #### Remarks (2): Coalescing adjacent equal-mean blocks and order-independence -/
 
 /-- Prepend block `A` onto a strictly-increasing stack, merging if `A.mean = head.mean`. -/
+@[nolint defsWithUnderscore]
 noncomputable def coalesceCons (A : PavaBlock) : List PavaBlock → List PavaBlock
   | [] => [A]
   | B :: rest =>
@@ -714,6 +724,7 @@ theorem coalesceCons_cons (A B : PavaBlock) (rest : List PavaBlock) :
     coalesceCons A (B :: rest) = @ite _ (A.mean = B.mean) (Classical.propDecidable _)
       (A.merge B :: rest) (A :: B :: rest) := by rfl
 /-- Coalesce all adjacent equal-mean blocks in a PAVA state. -/
+@[nolint defsWithUnderscore]
 noncomputable def coalesceEqualMeans : List PavaBlock → List PavaBlock
   | [] => []
   | A :: rest => coalesceCons A (coalesceEqualMeans rest)

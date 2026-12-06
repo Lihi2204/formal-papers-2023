@@ -39,16 +39,14 @@ stair preconditioner, together with the 6×6 block sparsity formulas from the ap
 
 ## Source correspondence
 
-- `tex/4_stair.tex` (`\label{eq:schur3x3}`, `\label{eq:stair}`,
-  `\label{eq:stair_inv}`).
+- `tex/4_stair.tex` (Section 3, Eqs. (10)–(12)).
 - `tex/5_symstair.tex` (symmetric stair preconditioner 3×3
   block formula).
 - `tex/6_results.tex` and
-  `tex/8_appendix.tex` (`\label{eq:lz}`, `\label{eq:rz}`,
-  `\label{eq:(l-d)p}`, `\label{eq:dpl}`).
+  `tex/8_appendix.tex` (Appendix, Eqs. (45)–(48)).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2309_06427
 
@@ -185,7 +183,7 @@ theorem threeByThreeSymBlockTridiagBlocks_def [Zero R]
       | 1, 2 => O 1
       | 2, 1 => (O 1)ᵀ
       | 2, 2 => D 2
-      | _, _ => 0 := rfl
+      | _, _ => 0 := by rfl
 
 @[simp, grind =] theorem threeByThreeSymBlockTridiagBlocks_apply [Zero R]
     (D : Fin 3 → Matrix (Fin m) (Fin m) R) (O : Fin 2 → Matrix (Fin m) (Fin m) R)
@@ -199,7 +197,7 @@ theorem threeByThreeSymBlockTridiagBlocks_def [Zero R]
       | 1, 2 => O 1
       | 2, 1 => (O 1)ᵀ
       | 2, 2 => D 2
-      | _, _ => 0 := rfl
+      | _, _ => 0 := by rfl
 
 /-- Explicit 3×3 block-matrix form of `symBlockTridiag D O`. -/
 theorem threeByThree_symBlockTridiag [Zero R]
@@ -230,7 +228,7 @@ theorem threeByThreeStairLeftBlocks_def [Zero R]
       | 1, 1 => D 1
       | 1, 2 => O 1
       | 2, 2 => D 2
-      | _, _ => 0 := rfl
+      | _, _ => 0 := by rfl
 
 @[simp, grind =] theorem threeByThreeStairLeftBlocks_apply [Zero R]
     (D : Fin 3 → Matrix (Fin m) (Fin m) R) (O : Fin 2 → Matrix (Fin m) (Fin m) R)
@@ -242,7 +240,7 @@ theorem threeByThreeStairLeftBlocks_def [Zero R]
       | 1, 1 => D 1
       | 1, 2 => O 1
       | 2, 2 => D 2
-      | _, _ => 0 := rfl
+      | _, _ => 0 := by rfl
 
 /-- Explicit 3×3 block-matrix formula for `\Psi_l` on `symBlockTridiag D O`. -/
 theorem threeByThree_stairLeftMatrix [Zero R]
@@ -266,7 +264,7 @@ theorem threeByThreeStairLeftSplitBlocks_def [Zero R] [Neg R]
       match i.1, j.1 with
       | 0, 1 => -O 0
       | 2, 1 => -(O 1)ᵀ
-      | _, _ => 0 := rfl
+      | _, _ => 0 := by rfl
 
 @[simp, grind =] theorem threeByThreeStairLeftSplitBlocks_apply [Zero R] [Neg R]
     (O : Fin 2 → Matrix (Fin m) (Fin m) R) (i j : Fin 3) :
@@ -274,7 +272,7 @@ theorem threeByThreeStairLeftSplitBlocks_def [Zero R] [Neg R]
       match i.1, j.1 with
       | 0, 1 => -O 0
       | 2, 1 => -(O 1)ᵀ
-      | _, _ => 0 := rfl
+      | _, _ => 0 := by rfl
 
 /-- Explicit 3×3 block-matrix formula for `P_l = \Psi_l - S` on `symBlockTridiag D O`. -/
 theorem threeByThree_stairLeftSplit [AddGroup R]
@@ -305,7 +303,7 @@ theorem threeByThreeStairRightBlocks_def [Zero R]
       | 1, 1 => D 1
       | 2, 1 => (O 1)ᵀ
       | 2, 2 => D 2
-      | _, _ => 0 := rfl
+      | _, _ => 0 := by rfl
 
 @[simp, grind =] theorem threeByThreeStairRightBlocks_apply [Zero R]
     (D : Fin 3 → Matrix (Fin m) (Fin m) R) (O : Fin 2 → Matrix (Fin m) (Fin m) R)
@@ -317,7 +315,7 @@ theorem threeByThreeStairRightBlocks_def [Zero R]
       | 1, 1 => D 1
       | 2, 1 => (O 1)ᵀ
       | 2, 2 => D 2
-      | _, _ => 0 := rfl
+      | _, _ => 0 := by rfl
 
 /-- Explicit 3×3 block-matrix formula for `\Psi_r` on `symBlockTridiag D O`. -/
 theorem threeByThree_stairRightMatrix [Zero R]
@@ -341,7 +339,7 @@ theorem threeByThreeStairRightSplitBlocks_def [Zero R] [Neg R]
       match i.1, j.1 with
       | 1, 0 => -(O 0)ᵀ
       | 1, 2 => -O 1
-      | _, _ => 0 := rfl
+      | _, _ => 0 := by rfl
 
 @[simp, grind =] theorem threeByThreeStairRightSplitBlocks_apply [Zero R] [Neg R]
     (O : Fin 2 → Matrix (Fin m) (Fin m) R) (i j : Fin 3) :
@@ -349,7 +347,7 @@ theorem threeByThreeStairRightSplitBlocks_def [Zero R] [Neg R]
       match i.1, j.1 with
       | 1, 0 => -(O 0)ᵀ
       | 1, 2 => -O 1
-      | _, _ => 0 := rfl
+      | _, _ => 0 := by rfl
 
 /-- Explicit 3×3 block-matrix formula for `P_r = \Psi_r - S` on `symBlockTridiag D O`. -/
 theorem threeByThree_stairRightSplit [AddGroup R]
@@ -380,7 +378,7 @@ theorem threeByThreeInvStairLeftBlocks_def [CommRing R]
       | 1, 1 => (D 1)⁻¹
       | 1, 2 => -(D 1)⁻¹ * O 1 * (D 2)⁻¹
       | 2, 2 => (D 2)⁻¹
-      | _, _ => 0 := rfl
+      | _, _ => 0 := by rfl
 
 @[simp, grind =] theorem threeByThreeInvStairLeftBlocks_apply [CommRing R]
     (D : Fin 3 → Matrix (Fin m) (Fin m) R) (O : Fin 2 → Matrix (Fin m) (Fin m) R)
@@ -392,7 +390,7 @@ theorem threeByThreeInvStairLeftBlocks_def [CommRing R]
       | 1, 1 => (D 1)⁻¹
       | 1, 2 => -(D 1)⁻¹ * O 1 * (D 2)⁻¹
       | 2, 2 => (D 2)⁻¹
-      | _, _ => 0 := rfl
+      | _, _ => 0 := by rfl
 
 /-- Explicit 3×3 block-matrix formula for `\Psi_l⁻¹` when diagonal blocks are units. -/
 theorem threeByThree_inv_stairLeftMatrix [CommRing R]
@@ -428,7 +426,7 @@ theorem threeByThreeInvStairRightBlocks_def [CommRing R]
       | 1, 1 => (D 1)⁻¹
       | 2, 1 => -(D 2)⁻¹ * (O 1)ᵀ * (D 1)⁻¹
       | 2, 2 => (D 2)⁻¹
-      | _, _ => 0 := rfl
+      | _, _ => 0 := by rfl
 
 @[simp, grind =] theorem threeByThreeInvStairRightBlocks_apply [CommRing R]
     (D : Fin 3 → Matrix (Fin m) (Fin m) R) (O : Fin 2 → Matrix (Fin m) (Fin m) R)
@@ -440,7 +438,7 @@ theorem threeByThreeInvStairRightBlocks_def [CommRing R]
       | 1, 1 => (D 1)⁻¹
       | 2, 1 => -(D 2)⁻¹ * (O 1)ᵀ * (D 1)⁻¹
       | 2, 2 => (D 2)⁻¹
-      | _, _ => 0 := rfl
+      | _, _ => 0 := by rfl
 
 /-- Explicit 3×3 block-matrix formula for `\Psi_r⁻¹` when diagonal blocks are units. -/
 theorem threeByThree_inv_stairRightMatrix [CommRing R]
@@ -480,7 +478,7 @@ theorem threeByThreeSymStairInvBlocks_def [CommRing R]
       | 1, 2 => -(D 1)⁻¹ * O 1 * (D 2)⁻¹
       | 2, 1 => -(D 2)⁻¹ * (O 1)ᵀ * (D 1)⁻¹
       | 2, 2 => (D 2)⁻¹
-      | _, _ => 0 := rfl
+      | _, _ => 0 := by rfl
 
 @[simp, grind =] theorem threeByThreeSymStairInvBlocks_apply [CommRing R]
     (D : Fin 3 → Matrix (Fin m) (Fin m) R) (O : Fin 2 → Matrix (Fin m) (Fin m) R)
@@ -494,7 +492,7 @@ theorem threeByThreeSymStairInvBlocks_def [CommRing R]
       | 1, 2 => -(D 1)⁻¹ * O 1 * (D 2)⁻¹
       | 2, 1 => -(D 2)⁻¹ * (O 1)ᵀ * (D 1)⁻¹
       | 2, 2 => (D 2)⁻¹
-      | _, _ => 0 := rfl
+      | _, _ => 0 := by rfl
 
 /-- Explicit 3×3 block-matrix formula for `\Phi_{sym}⁻¹` when diagonal blocks are units. -/
 theorem threeByThree_symStairPrecondInv [CommRing R]
@@ -566,7 +564,7 @@ theorem sixBySixStairLeftIterBlocks_def [CommRing R]
       | 4, 5 => -(D 4)⁻¹ * O 4
       | 5, 3 => (D 5)⁻¹ * (O 4)ᵀ * (D 4)⁻¹ * (O 3)ᵀ
       | 5, 5 => (D 5)⁻¹ * (O 4)ᵀ * (D 4)⁻¹ * O 4
-      | _, _ => 0 := rfl
+      | _, _ => 0 := by rfl
 
 @[simp, grind =] theorem sixBySixStairLeftIterBlocks_apply [CommRing R]
     (D : Fin 6 → Matrix (Fin m) (Fin m) R) (O : Fin 5 → Matrix (Fin m) (Fin m) R)
@@ -585,7 +583,7 @@ theorem sixBySixStairLeftIterBlocks_def [CommRing R]
       | 4, 5 => -(D 4)⁻¹ * O 4
       | 5, 3 => (D 5)⁻¹ * (O 4)ᵀ * (D 4)⁻¹ * (O 3)ᵀ
       | 5, 5 => (D 5)⁻¹ * (O 4)ᵀ * (D 4)⁻¹ * O 4
-      | _, _ => 0 := rfl
+      | _, _ => 0 := by rfl
 
 /-- Block entries of the 6×6 right stair iteration matrix `\Psi_r⁻¹ P_r`. -/
 noncomputable def sixBySixStairRightIterBlocks [CommRing R]
@@ -622,7 +620,7 @@ theorem sixBySixStairRightIterBlocks_def [CommRing R]
       | 4, 2 => (D 4)⁻¹ * (O 3)ᵀ * (D 3)⁻¹ * (O 2)ᵀ
       | 4, 4 => (D 4)⁻¹ * O 4 * (D 5)⁻¹ * (O 4)ᵀ + (D 4)⁻¹ * (O 3)ᵀ * (D 3)⁻¹ * O 3
       | 5, 4 => -(D 5)⁻¹ * (O 4)ᵀ
-      | _, _ => 0 := rfl
+      | _, _ => 0 := by rfl
 
 @[simp, grind =] theorem sixBySixStairRightIterBlocks_apply [CommRing R]
     (D : Fin 6 → Matrix (Fin m) (Fin m) R) (O : Fin 5 → Matrix (Fin m) (Fin m) R)
@@ -641,7 +639,7 @@ theorem sixBySixStairRightIterBlocks_def [CommRing R]
       | 4, 2 => (D 4)⁻¹ * (O 3)ᵀ * (D 3)⁻¹ * (O 2)ᵀ
       | 4, 4 => (D 4)⁻¹ * O 4 * (D 5)⁻¹ * (O 4)ᵀ + (D 4)⁻¹ * (O 3)ᵀ * (D 3)⁻¹ * O 3
       | 5, 4 => -(D 5)⁻¹ * (O 4)ᵀ
-      | _, _ => 0 := rfl
+      | _, _ => 0 := by rfl
 
 /-- Block entries of the 6×6 product `(\Psi_l⁻¹ - D⁻¹) P_l`. -/
 noncomputable def sixBySixInvStairLeftSubMulSplitBlocks [CommRing R]
@@ -668,7 +666,7 @@ theorem sixBySixInvStairLeftSubMulSplitBlocks_def [CommRing R]
       | 3, 5 => (D 3)⁻¹ * O 3 * (D 4)⁻¹ * O 4
       | 5, 3 => (D 5)⁻¹ * (O 4)ᵀ * (D 4)⁻¹ * (O 3)ᵀ
       | 5, 5 => (D 5)⁻¹ * (O 4)ᵀ * (D 4)⁻¹ * O 4
-      | _, _ => 0 := rfl
+      | _, _ => 0 := by rfl
 
 @[simp, grind =] theorem sixBySixInvStairLeftSubMulSplitBlocks_apply [CommRing R]
     (D : Fin 6 → Matrix (Fin m) (Fin m) R) (O : Fin 5 → Matrix (Fin m) (Fin m) R)
@@ -682,7 +680,7 @@ theorem sixBySixInvStairLeftSubMulSplitBlocks_def [CommRing R]
       | 3, 5 => (D 3)⁻¹ * O 3 * (D 4)⁻¹ * O 4
       | 5, 3 => (D 5)⁻¹ * (O 4)ᵀ * (D 4)⁻¹ * (O 3)ᵀ
       | 5, 5 => (D 5)⁻¹ * (O 4)ᵀ * (D 4)⁻¹ * O 4
-      | _, _ => 0 := rfl
+      | _, _ => 0 := by rfl
 
 /-- Block entries of the 6×6 product `D⁻¹ P_l`. -/
 noncomputable def sixBySixInvDiagMulStairLeftSplitBlocks [CommRing R]
@@ -705,7 +703,7 @@ theorem sixBySixInvDiagMulStairLeftSplitBlocks_def [CommRing R]
       | 2, 3 => -(D 2)⁻¹ * O 2
       | 4, 3 => -(D 4)⁻¹ * (O 3)ᵀ
       | 4, 5 => -(D 4)⁻¹ * O 4
-      | _, _ => 0 := rfl
+      | _, _ => 0 := by rfl
 
 @[simp, grind =] theorem sixBySixInvDiagMulStairLeftSplitBlocks_apply [CommRing R]
     (D : Fin 6 → Matrix (Fin m) (Fin m) R) (O : Fin 5 → Matrix (Fin m) (Fin m) R)
@@ -717,7 +715,7 @@ theorem sixBySixInvDiagMulStairLeftSplitBlocks_def [CommRing R]
       | 2, 3 => -(D 2)⁻¹ * O 2
       | 4, 3 => -(D 4)⁻¹ * (O 3)ᵀ
       | 4, 5 => -(D 4)⁻¹ * O 4
-      | _, _ => 0 := rfl
+      | _, _ => 0 := by rfl
 
 /-- Block entries of the 6×6 product `(\Psi_l⁻¹ - D⁻¹) \Psi_l`. -/
 noncomputable def sixBySixInvStairLeftSubMulLeftBlocks [CommRing R]
@@ -740,7 +738,7 @@ theorem sixBySixInvStairLeftSubMulLeftBlocks_def [CommRing R]
       | 3, 2 => -(D 3)⁻¹ * (O 2)ᵀ
       | 3, 4 => -(D 3)⁻¹ * O 3
       | 5, 4 => -(D 5)⁻¹ * (O 4)ᵀ
-      | _, _ => 0 := rfl
+      | _, _ => 0 := by rfl
 
 @[simp, grind =] theorem sixBySixInvStairLeftSubMulLeftBlocks_apply [CommRing R]
     (D : Fin 6 → Matrix (Fin m) (Fin m) R) (O : Fin 5 → Matrix (Fin m) (Fin m) R)
@@ -752,7 +750,7 @@ theorem sixBySixInvStairLeftSubMulLeftBlocks_def [CommRing R]
       | 3, 2 => -(D 3)⁻¹ * (O 2)ᵀ
       | 3, 4 => -(D 3)⁻¹ * O 3
       | 5, 4 => -(D 5)⁻¹ * (O 4)ᵀ
-      | _, _ => 0 := rfl
+      | _, _ => 0 := by rfl
 
 private noncomputable def sixBySixInvStairLeftSubBlocks [CommRing R]
     (D : Fin 6 → Matrix (Fin m) (Fin m) R) (O : Fin 5 → Matrix (Fin m) (Fin m) R)

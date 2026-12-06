@@ -70,7 +70,7 @@ methods*, arXiv:2307.11134v1):
   `Papers.arxiv_2307_11134.exists_achievesUniversalOptimalSubgradRateOn_iff`.
 -/
 
-@[expose] public section
+public section
 
 open Set BigOperators Optimization
 open scoped InnerProductSpace
@@ -87,7 +87,7 @@ product space `H`: a single horizon-independent step-size sequence `h : ℕ → 
 subset `X : Set H`, every subdifferentiable objective `f : H → ℝ` on `X` with `B`-bounded
 subgradients on `X`, every constrained minimizer `xStar ∈ X` of `f` on `X`, and every `N`-step
 projected subgradient trajectory `(x, g)` starting within `‖x 1 - xStar‖ ≤ R`. -/
-def AchievesUniversalOptimalSubgradRateOn (H : Type*) [NormedAddCommGroup H]
+@[expose] def AchievesUniversalOptimalSubgradRateOn (H : Type*) [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] [CompleteSpace H] (B R : ℝ) (h : ℕ → ℝ) : Prop :=
   ∀ (N : ℕ) (X : Set H) (f : H → ℝ) (xStar : H) (x g : ℕ → H),
     IsClosed X → Convex ℝ X → IsSubdifferentiableOn X f → HasBoundedSubgradOn X f B →

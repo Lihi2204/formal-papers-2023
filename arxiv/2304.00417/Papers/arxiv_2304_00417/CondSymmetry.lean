@@ -16,8 +16,8 @@ public import Mathlib.Probability.Kernel.CondDistrib
 /-!
 # Conditional Symmetry of Linear Forms, Subgroup/Quotient Duality, and Shift Recovery
 
-This module continues `Papers.arxiv_2304_00417.HarmonicAnalysis` and develops in Lean with
-standard axioms the conditional-symmetry characterization via `ProbabilityTheory.condDistrib`,
+This module continues `Papers.arxiv_2304_00417.HarmonicAnalysis` and develops under standard
+Lean axioms the conditional-symmetry characterization via `ProbabilityTheory.condDistrib`,
 automorphism invariance of subgroups and quotients, localization to the annihilator of
 $\{y \in \widehat{X} : \hat{\mu}(y) = 1\}$, shift recovery from $\mu * \bar{\mu} = m_K$, and the
 conditional-symmetry criterion for subgroup Haar distributions (`arXiv:2304.00417v1`).
@@ -50,7 +50,7 @@ conditional-symmetry criterion for subgroup Haar distributions (`arXiv:2304.0041
 ## Source correspondence
 
 * Section 2 (`arXiv:2304.00417v1`, lines 211–235, 281–296): `IsSymmetricCondDistrib`,
-  `CharFunFunctionalEq` (`\ref{1}`), `isSymmetricCondDistrib_linearForms_iff`,
+  `CharFunFunctionalEq` (Eq. (3)), `isSymmetricCondDistrib_linearForms_iff`,
   `map_aut_eq_iff_annihilatorDual`, `quotientAut`, `lcaCharFun_map_quotientMk`,
   `charFunOneSubgroup`, `support_subset_annihilatorPrimal_charFunOneSubgroup`,
   `charFunOneSubgroup_comap_eq_bot`, `exists_eq_subgroupHaar_conv_dirac`.
@@ -61,7 +61,7 @@ conditional-symmetry criterion for subgroup Haar distributions (`arXiv:2304.0041
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -72,13 +72,14 @@ namespace Papers.arxiv_2304_00417
 
 /-! ### 1. Conditional Symmetry via `ProbabilityTheory.condDistrib` & Joint-Law Equivalence -/
 
-instance (priority := 100) instPolishSpaceOfLCA (X : Type*) [AddCommGroup X] [TopologicalSpace X]
-    [IsTopologicalAddGroup X] [LocallyCompactSpace X] [T2Space X] [SecondCountableTopology X] :
-    PolishSpace X :=
+scoped instance (priority := 100) instPolishSpaceOfLCA (X : Type*) [AddCommGroup X]
+    [TopologicalSpace X] [IsTopologicalAddGroup X] [LocallyCompactSpace X] [T2Space X]
+    [SecondCountableTopology X] : PolishSpace X :=
   polishSpace_of_lca X
 
-instance instSecondCountableTopologyAddSubgroup {X : Type*} [AddCommGroup X] [TopologicalSpace X]
-    [SecondCountableTopology X] (G : AddSubgroup X) : SecondCountableTopology G :=
+scoped instance instSecondCountableTopologyAddSubgroup {X : Type*} [AddCommGroup X]
+    [TopologicalSpace X] [SecondCountableTopology X] (G : AddSubgroup X) :
+    SecondCountableTopology G :=
   TopologicalSpace.secondCountableTopology_induced G X (↑)
 
 /-- The regular conditional distribution of $Y$ given $X$ on $(\Omega, P)$ is **symmetric**
@@ -134,6 +135,7 @@ theorem isSymmetricCondDistrib_iff_map_prod_eq {Ω Z X : Type*}
 /-- Feldman's characteristic-function functional equation
 $\hat{\mu}_1(u + v)\,\hat{\mu}_2(u + \tilde{\alpha}v) =
 \hat{\mu}_1(u - v)\,\hat{\mu}_2(u - \tilde{\alpha}v)$ for all $u, v \in \widehat{X}$. -/
+@[expose]
 def CharFunFunctionalEq {X : Type*} [AddCommGroup X] [TopologicalSpace X] [MeasurableSpace X]
     (α : X ≃ₜ+ X) (μ₁ μ₂ : Measure X) : Prop :=
   ∀ u v : DualGroup X,
@@ -382,6 +384,7 @@ theorem map_symm_eq_of_map_eq {X : Type*} [AddCommGroup X] [TopologicalSpace X]
 
 /-- Restriction of a topological automorphism $\alpha \in \mathrm{Aut}(X)$ to an $\alpha$-invariant
 subgroup $G \le X$. -/
+@[expose]
 def restrictAut {X : Type*} [AddCommGroup X] [TopologicalSpace X]
     (α : X ≃ₜ+ X) (G : AddSubgroup X) (hαG : G.map α.toAddMonoidHom = G) : G ≃ₜ+ G where
   toFun g := ⟨α g.1, hαG.le ⟨g.1, g.2, rfl⟩⟩
@@ -420,6 +423,7 @@ theorem isTopAut_id_sub_restrictAut {X : Type*} [AddCommGroup X] [TopologicalSpa
 
 /-- Induced topological automorphism $\hat{\alpha} \in \mathrm{Aut}(X / K)$ defined by
 $\hat{\alpha}([x]) = [\alpha(x)]$ when $\alpha(K) = K$. -/
+@[expose]
 def quotientAut {X : Type*} [AddCommGroup X] [TopologicalSpace X]
     (α : X ≃ₜ+ X) (K : AddSubgroup X) (hαK : K.map α.toAddMonoidHom = K) :
     (X ⧸ K) ≃ₜ+ (X ⧸ K) :=
@@ -542,7 +546,7 @@ theorem subgroupDualEquiv_adjointAut_restrictAut {X : Type*} [AddCommGroup X] [T
   rw [charPair_adjointAut, charPair_subgroupDualEquiv_symm_mk,
     charPair_subgroupDualEquiv_symm_mk, coe_restrictAut_apply, charPair_adjointAut]
 
-instance instOpensMeasurableSpaceQuotientAddGroup {X : Type*} [AddCommGroup X]
+scoped instance instOpensMeasurableSpaceQuotientAddGroup {X : Type*} [AddCommGroup X]
     [TopologicalSpace X] [MeasurableSpace X] [OpensMeasurableSpace X] (K : AddSubgroup X) :
     OpensMeasurableSpace (X ⧸ K) :=
   ⟨MeasurableSpace.generateFrom_le fun _ hU ↦
@@ -564,8 +568,8 @@ private lemma measurable_quotientMkHom {X : Type*} [AddCommGroup X] [MeasurableS
     Measurable (QuotientAddGroup.mk' K : X → X ⧸ K) :=
   QuotientAddGroup.measurable_coe
 
-instance instIsProbabilityMeasureMapQuotientMk {X : Type*} [AddCommGroup X] [MeasurableSpace X]
-    (K : AddSubgroup X) (μ : Measure X) [IsProbabilityMeasure μ] :
+scoped instance instIsProbabilityMeasureMapQuotientMk {X : Type*} [AddCommGroup X]
+    [MeasurableSpace X] (K : AddSubgroup X) (μ : Measure X) [IsProbabilityMeasure μ] :
     IsProbabilityMeasure (μ.map (QuotientAddGroup.mk' K)) :=
   (Measure.isProbabilityMeasure_map_iff (measurable_quotientMkHom K).aemeasurable).mpr inferInstance
 
@@ -741,6 +745,7 @@ theorem isSymmetricCondDistrib_comap_prod_of_isClosed {X : Type*} [AddCommGroup 
 
 /-- The subgroup $E = \{y \in \widehat{X} : \hat{\mu}(y) = 1\}$ of characters at which the
 characteristic function of a probability measure $\mu$ equals $1$. -/
+@[expose]
 def charFunOneSubgroup {X : Type*} [AddCommGroup X] [TopologicalSpace X] [MeasurableSpace X]
     [OpensMeasurableSpace X] (μ : Measure X) [IsProbabilityMeasure μ] :
     AddSubgroup (DualGroup X) where
@@ -803,7 +808,8 @@ theorem measure_compl_annihilatorPrimal_charFunOneSubgroup {X : Type*} [AddCommG
     (compl_subset_compl.mpr (support_subset_annihilatorPrimal_charFunOneSubgroup μ))
     Measure.measure_compl_support
 
-instance instIsProbabilityMeasureComapAnnihilatorPrimalCharFunOne {X : Type*} [AddCommGroup X]
+scoped instance instIsProbabilityMeasureComapAnnihilatorPrimalCharFunOne
+    {X : Type*} [AddCommGroup X]
     [TopologicalSpace X] [SecondCountableTopology X] [MeasurableSpace X] [BorelSpace X]
     (μ : Measure X) [IsProbabilityMeasure μ] :
     IsProbabilityMeasure

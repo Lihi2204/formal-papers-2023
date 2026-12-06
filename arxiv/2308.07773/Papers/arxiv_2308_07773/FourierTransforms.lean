@@ -67,22 +67,21 @@ Benford's Law and its Generalization* (`arXiv:2308.07773v1`).
 
 ## Source correspondence
 
-* Section 6, Definition 2 (`\label{FourierTransform}`, lines 690--693):
+* Section 6, Definition 2 (lines 690--693):
   `fourierTransformDensity`, `fourierTransformDensity_def`,
   `fourierTransformDensity_eq_fourierIntegral`, `fourierTransformDensity_eq_charFun`,
   `fourierTransformDensity_zero`, `continuous_fourierTransformDensity`,
   `norm_fourierTransformDensity_le`.
-* Section 6, Lemma 5 (`\label{FTdistributions}`, Equation (33) `\label{FTrefGumbeleqn}`,
-  lines 695--723): `fourierTransformDensity_normalDensity`,
+* Section 6, Lemma 5 (Equation (35), lines 695--723): `fourierTransformDensity_normalDensity`,
   `fourierTransformDensity_normalDensity_ne_zero`,
   `counterexample_normal_fourier_paper_exponent`,
   `fourierTransformDensity_reflectedGumbelDensity`,
   `fourierTransformDensity_reflectedGumbelDensity_ne_zero`, `gamma_mul_gamma_one_sub`.
-* Section 6, Lemma 6 (`\label{FourierInversion}`, lines 725--730):
+* Section 6, Lemma 6 (lines 725--730):
   `inverseFourierTransform`, `inverseFourierTransform_eq_fourierIntegralInv`,
   `fourierIntegral_inverseFourierTransform_eq`,
   `fourierTransformDensity_of_eq_inverseFourierTransform`.
-* Section 6, Theorem 2 (`\label{nonexistence1}`, lines 766--790):
+* Section 6, Theorem 2 (lines 766--790):
   `fejerBox`, `fejerTent`, `fejerSincDensity`, `fejerTent_eq_cases`,
   `fejerTent_eq_conv_fejerBox`, `continuous_fejerTent`, `integrable_fejerTent`,
   `fejerTent_zero`, `fejerTent_eq_zero_of_le_abs`, `fejerSincDensity_nonneg`,

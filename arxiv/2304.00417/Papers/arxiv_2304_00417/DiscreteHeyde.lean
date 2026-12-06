@@ -48,7 +48,7 @@ of Haar distributions on compact open subgroups of compact Abelian groups (`arXi
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -578,6 +578,7 @@ theorem eq_and_zero_or_one_of_finite_odd_heyde {G : Type*} [CommGroup G] [Finite
 
 /-- Lift an additive group automorphism of a discrete Abelian group to a topological group
 automorphism. -/
+@[expose]
 def discreteContinuousAddEquiv {X : Type*} [AddCommGroup X] [TopologicalSpace X]
     [DiscreteTopology X] (α : X ≃+ X) : X ≃ₜ+ X where
   toAddEquiv := α

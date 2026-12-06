@@ -32,19 +32,19 @@ annihilation, telescoping perturbation bounds, and convergence under `W k → 1`
 
 ## Main declarations
 
-- `Papers.«arxiv-2301.11678».orthComplProj`, `Papers.«arxiv-2301.11678».scaledStepProj`,
-  `Papers.«arxiv-2301.11678».conjStepProj`,
-  `Papers.«arxiv-2301.11678».norm_orthComplProj_toEuclideanLin_sq`,
-  `Papers.«arxiv-2301.11678».norm_orthComplProj_le_one`,
-  `Papers.«arxiv-2301.11678».scaledStepProj_inv_mul`,
-  `Papers.«arxiv-2301.11678».conjStepProj_eq_one_sub`,
-  `Papers.«arxiv-2301.11678».norm_conjStepProj_le_l2CondNumber`.
-- `Papers.«arxiv-2301.11678».windowMatProd`,
-  `Papers.«arxiv-2301.11678».windowMatProd_orthComplProj_eq_zero`,
-  `Papers.«arxiv-2301.11678».norm_windowMatProd_sub_le`,
-  `Papers.«arxiv-2301.11678».tendsto_scaledStepProj_sub`,
-  `Papers.«arxiv-2301.11678».tendsto_conjStepProj_sub`,
-  `Papers.«arxiv-2301.11678».projection_matrices_convergence`.
+- `Papers.arxiv_2301_11678.orthComplProj`, `Papers.arxiv_2301_11678.scaledStepProj`,
+  `Papers.arxiv_2301_11678.conjStepProj`,
+  `Papers.arxiv_2301_11678.norm_orthComplProj_toEuclideanLin_sq`,
+  `Papers.arxiv_2301_11678.norm_orthComplProj_le_one`,
+  `Papers.arxiv_2301_11678.scaledStepProj_inv_mul`,
+  `Papers.arxiv_2301_11678.conjStepProj_eq_one_sub`,
+  `Papers.arxiv_2301_11678.norm_conjStepProj_le_l2CondNumber`.
+- `Papers.arxiv_2301_11678.windowMatProd`,
+  `Papers.arxiv_2301_11678.windowMatProd_orthComplProj_eq_zero`,
+  `Papers.arxiv_2301_11678.norm_windowMatProd_sub_le`,
+  `Papers.arxiv_2301_11678.tendsto_scaledStepProj_sub`,
+  `Papers.arxiv_2301_11678.tendsto_conjStepProj_sub`,
+  `Papers.arxiv_2301_11678.projection_matrices_convergence`.
 
 ## Source correspondence
 

@@ -30,11 +30,17 @@ asymptotics of `x_\varepsilon^N` across
 * `Papers.arxiv_2303_12488.cdfThresholdCoord`,
   `Papers.arxiv_2303_12488.stableFormCCDFRemainderBound_cdfThresholdCoord`,
   `Papers.arxiv_2303_12488.cdfThresholdCoord_unique`: unique positive threshold coordinate
-  `x_\varepsilon^N` solving `\label{eq:x_eps_eq_cdf}`.
+  `x_\varepsilon^N` solving Eq. (27).
 * `Papers.arxiv_2303_12488.abs_stableFormCCDF_sub_approx_le_of_lt_one_threshold`,
   `Papers.arxiv_2303_12488.abs_stableFormCCDF_sub_approx_le_one_threshold`,
+  `Papers.arxiv_2303_12488.abs_stableFormCCDF_sub_approx_le_of_max_le_threshold`,
+  `Papers.arxiv_2303_12488.abs_stableFormCCDF_sub_approx_le_of_small_eps_threshold`,
   `Papers.arxiv_2303_12488.abs_stableFormCCDF_sub_approx_le_eventually_threshold`:
   explicit error bounds `\le \varepsilon` in `\lvert x \rvert \ge x_\varepsilon^N`.
+* `Papers.arxiv_2303_12488.not_abs_stableFormCCDF_sub_approx_le_of_cdfThresholdCoord`:
+  counterexample showing the unguarded global `\lvert x \rvert \ge x_\varepsilon^N` error bound
+  fails at `(\alpha, \theta, N, \varepsilon) = (1, 99/100, 2, 3/(2\pi))` with
+  `x = x_\varepsilon^N = 1`.
 * `Papers.arxiv_2303_12488.tendsto_cdfThresholdCoord_of_lt_one`,
   `Papers.arxiv_2303_12488.tendsto_cdfThresholdCoord_one`,
   `Papers.arxiv_2303_12488.tendsto_cdfThresholdCoord_of_one_lt`: large-`N` limit of
@@ -43,22 +49,29 @@ asymptotics of `x_\varepsilon^N` across
 ## Source correspondence
 
 * `cdf_x2inf_eng.tex` (`arXiv:2303.12488v1`):
-  * `\label{eq:x_eps_eq_cdf}`, `\label{eq:cdfCalcExpr}`:
+  * Section 2, Eqs. (27)–(29):
     `Papers.arxiv_2303_12488.cdfThresholdCoord`,
     `Papers.arxiv_2303_12488.stableFormCCDFRemainderBound_cdfThresholdCoord`,
     `Papers.arxiv_2303_12488.abs_stableFormCCDF_sub_approx_le_of_lt_one_threshold`,
     `Papers.arxiv_2303_12488.abs_stableFormCCDF_sub_approx_le_one_threshold`,
-    `Papers.arxiv_2303_12488.abs_stableFormCCDF_sub_approx_le_eventually_threshold`.
-  * `\label{eq:x_eps_lim}`:
+    `Papers.arxiv_2303_12488.abs_stableFormCCDF_sub_approx_le_of_max_le_threshold`,
+    `Papers.arxiv_2303_12488.abs_stableFormCCDF_sub_approx_le_of_small_eps_threshold`,
+    `Papers.arxiv_2303_12488.abs_stableFormCCDF_sub_approx_le_eventually_threshold`,
+    `Papers.arxiv_2303_12488.not_abs_stableFormCCDF_sub_approx_le_of_cdfThresholdCoord`.
+  * Section 2, Eq. (30):
     `Papers.arxiv_2303_12488.tendsto_cdfThresholdCoord_of_lt_one`,
     `Papers.arxiv_2303_12488.tendsto_cdfThresholdCoord_one`,
     `Papers.arxiv_2303_12488.tendsto_cdfThresholdCoord_of_one_lt`.
 
 ## Formalization Notes
 
-* In `\label{eq:x_eps_eq_cdf}` (`arXiv:2303.12488v1`, line 385), the denominator prints `\alpha N!`
-  in place of `\pi N!` from `\label{eq:RG_NInf}` (line 81); `cdfThresholdCoord` uses the exact
+* In Eq. (27) (`arXiv:2303.12488v1`, line 385), the denominator prints `\alpha N!`
+  in place of `\pi N!` from Eq. (6) (line 81); `cdfThresholdCoord` uses the exact
   `\pi N!` remainder bound `stableFormCCDFRemainderBound`.
+* Because the remainder bound Eq. (6) only holds asymptotically as
+  `\lvert x \rvert \to \infty` (and fails near `x = 1`), the unguarded global claim
+  `\lvert G - G_N \rvert \le \varepsilon` for `\lvert x \rvert \ge x_\varepsilon^N` fails at
+  `x = x_\varepsilon^N = 1` (`not_abs_stableFormCCDF_sub_approx_le_of_cdfThresholdCoord`).
 -/
 
 public section
@@ -164,7 +177,7 @@ theorem cdfThresholdCoord_pos {α eps : ℝ} (hα : 0 < α) {N : ℕ} (hN : 1 �
   simp only [cdfThresholdCoord, hα, hN, heps, and_self, ↓reduceDIte]
   exact (Classical.choose_spec (exists_cdfThresholdCoord hα hN heps)).1
 
-/-- Defining equation `\label{eq:x_eps_eq_cdf}`: at `x = cdfThresholdCoord α eps N`, the
+/-- Defining equation (Eq. (27)): at `x = cdfThresholdCoord α eps N`, the
 CDF remainder upper bound equals `eps`. -/
 theorem stableFormCCDFRemainderBound_cdfThresholdCoord {α eps : ℝ} (hα : 0 < α) {N : ℕ}
     (hN : 1 ≤ N) (heps : 0 < eps) :
@@ -172,8 +185,7 @@ theorem stableFormCCDFRemainderBound_cdfThresholdCoord {α eps : ℝ} (hα : 0 <
   simp only [cdfThresholdCoord, hα, hN, heps, and_self, ↓reduceDIte]
   exact (Classical.choose_spec (exists_cdfThresholdCoord hα hN heps)).2
 
-/-- Uniqueness of the positive threshold coordinate `x_\varepsilon^N` solving
-`\label{eq:x_eps_eq_cdf}`. -/
+/-- Uniqueness of the positive threshold coordinate `x_\varepsilon^N` solving Eq. (27). -/
 theorem cdfThresholdCoord_unique {α eps r : ℝ} (hα : 0 < α) {N : ℕ} (hN : 1 ≤ N)
     (heps : 0 < eps) (hr : 0 < r) (heq : stableFormCCDFRemainderBound r α N = eps) :
     r = cdfThresholdCoord α eps N :=
@@ -190,7 +202,7 @@ theorem stableFormCCDFRemainderBound_le_of_cdfThresholdCoord_le {α eps r : ℝ}
     hpos0 (hpos0.trans_le hr) hr
   rwa [stableFormCCDFRemainderBound_cdfThresholdCoord hα hN heps] at hle
 
-/-- Guaranteed-accuracy approximation `\label{eq:|G-GN|_cond}` / `\label{eq:cdfCalcExpr}` for
+/-- Guaranteed-accuracy approximation (Eqs. (28)–(29)) for
 `0 < α < 1` and `|θ| < 1`: for all `|x| ≥ cdfThresholdCoord α (eps * cos(π|θ|/2)^{α N + 1}) N`,
 the absolute error `|G(x, α, θ) - G_N(x, α, θ)|` is at most `eps`. -/
 theorem abs_stableFormCCDF_sub_approx_le_of_lt_one_threshold {α θ eps x : ℝ}
@@ -237,7 +249,7 @@ theorem abs_stableFormCCDF_sub_approx_le_of_lt_one_threshold {α θ eps x : ℝ}
   refine hbd.trans (hmul_le.trans' (le_of_eq ?_))
   ring
 
-/-- Guaranteed-accuracy approximation `\label{eq:|G-GN|_cond}` / `\label{eq:cdfCalcExpr}` at
+/-- Guaranteed-accuracy approximation (Eqs. (28)–(29)) at
 `α = 1`: for all `|θ| ≤ 1`, `1 ≤ N`, `eps > 0`, and
 `max (1 + N⁻¹) (cdfThresholdCoord 1 eps N) ≤ |x|`, the absolute error
 `|G(x, 1, θ) - G_N(x, 1, θ)|` is at most `eps`. -/
@@ -347,10 +359,13 @@ theorem abs_stableFormCCDF_sub_approx_le_one_threshold {θ eps x : ℝ} (hθ : |
     rw [hrem_eq]
     exact stableFormCCDFRemainderBound_le_of_cdfThresholdCoord_le zero_lt_one hN heps h2
 
-/-- Asymptotic threshold guarantee `\label{eq:|G-GN|_cond}` / `\label{eq:cdfCalcExpr}` for all
+/-- Fixed-`eps` asymptotic guarantee (Eqs. (28)–(29)) for all
 `0 < α ≤ 2`, `|θ| ≤ min 1 (2 / α - 1)`, `θ ≠ ±1`, `1 ≤ N`, and `eps > 0`: eventually as
 `|x| → ∞`, both `cdfThresholdCoord α eps N ≤ |x|` and
-`|G(x, α, θ) - G_N(x, α, θ)| ≤ eps` hold. -/
+`|G(x, α, θ) - G_N(x, α, θ)| ≤ eps` hold. See
+`abs_stableFormCCDF_sub_approx_le_of_max_le_threshold` and
+`abs_stableFormCCDF_sub_approx_le_of_small_eps_threshold` for the uniform-cutoff and small-`eps`
+threshold statements where `cdfThresholdCoord α eps N` is load-bearing. -/
 theorem abs_stableFormCCDF_sub_approx_le_eventually_threshold {α θ eps : ℝ} (hα : α ∈ Ioc 0 2)
     (hθ : |θ| ≤ min 1 (2 / α - 1)) (hθ_ne : |θ| ≠ 1) {N : ℕ} (hN : 1 ≤ N) (heps : 0 < eps) :
     ∀ᶠ x : ℝ in Filter.cocompact ℝ,
@@ -366,6 +381,95 @@ theorem abs_stableFormCCDF_sub_approx_le_eventually_threshold {α θ eps : ℝ} 
   filter_upwards [hev_ge, abs_stableFormCCDF_sub_seriesSum_le_eventually hα hθ hθ_ne hN] with
     x hxr hxbd
   exact ⟨hxr, hxbd.trans (stableFormCCDFRemainderBound_le_of_cdfThresholdCoord_le hα.1 hN heps hxr)⟩
+
+/-- Uniform-cutoff threshold guarantee (Eqs. (28)–(29)) for all `0 < α ≤ 2`,
+`|θ| ≤ min 1 (2 / α - 1)`, `θ ≠ ±1`, and `1 ≤ N`: there exists a cutoff `X₀` independent of
+`eps` such that for all `eps > 0` and all `x` with `max X₀ (cdfThresholdCoord α eps N) ≤ |x|`,
+the approximation error `|G(x, α, θ) - G_N(x, α, θ)|` is at most `eps`. -/
+theorem abs_stableFormCCDF_sub_approx_le_of_max_le_threshold {α θ : ℝ} (hα : α ∈ Ioc 0 2)
+    (hθ : |θ| ≤ min 1 (2 / α - 1)) (hθ_ne : |θ| ≠ 1) {N : ℕ} (hN : 1 ≤ N) :
+    ∃ X₀ : ℝ, ∀ eps > 0, ∀ x : ℝ,
+      max X₀ (cdfThresholdCoord α eps N) ≤ |x| →
+        |stableFormCCDF α θ 1 x - stableFormCCDFApprox x α θ N| ≤ eps := by
+  have hev := abs_stableFormCCDF_sub_seriesSum_le_eventually hα hθ hθ_ne hN
+  rw [cocompact_eq_atBot_atTop, Filter.eventually_sup, eventually_atBot, eventually_atTop] at hev
+  obtain ⟨⟨A, hA⟩, ⟨B, hB⟩⟩ := hev
+  refine ⟨max (-A) B, fun eps heps x hx ↦ ?_⟩
+  have hX0 : max (-A) B ≤ |x| := (le_max_left _ _).trans hx
+  have hthr : cdfThresholdCoord α eps N ≤ |x| := (le_max_right _ _).trans hx
+  have hrem : |stableFormCCDF α θ 1 x - stableFormCCDFApprox x α θ N| ≤
+      stableFormCCDFRemainderBound |x| α N := by
+    rcases le_total x 0 with hx0 | hx0
+    · rw [abs_of_nonpos hx0] at hX0
+      exact hA x (by linarith [le_max_left (-A) B])
+    · rw [abs_of_nonneg hx0] at hX0
+      exact hB x (by linarith [le_max_right (-A) B])
+  exact hrem.trans (stableFormCCDFRemainderBound_le_of_cdfThresholdCoord_le hα.1 hN heps hthr)
+
+/-- Small-`ε` exact threshold guarantee (Eqs. (28)–(29)) for all `0 < α ≤ 2`,
+`|θ| ≤ min 1 (2 / α - 1)`, `θ ≠ ±1`, and `1 ≤ N`: there exists `eps₀ > 0` such that for all
+`eps ∈ Ioo 0 eps₀` and all `x` with `cdfThresholdCoord α eps N ≤ |x|`, the approximation error
+`|G(x, α, θ) - G_N(x, α, θ)|` is at most `eps`. -/
+theorem abs_stableFormCCDF_sub_approx_le_of_small_eps_threshold {α θ : ℝ} (hα : α ∈ Ioc 0 2)
+    (hθ : |θ| ≤ min 1 (2 / α - 1)) (hθ_ne : |θ| ≠ 1) {N : ℕ} (hN : 1 ≤ N) :
+    ∃ eps₀ > 0, ∀ eps ∈ Ioo 0 eps₀, ∀ x : ℝ,
+      cdfThresholdCoord α eps N ≤ |x| →
+        |stableFormCCDF α θ 1 x - stableFormCCDFApprox x α θ N| ≤ eps := by
+  obtain ⟨X₀, hX₀⟩ := abs_stableFormCCDF_sub_approx_le_of_max_le_threshold hα hθ hθ_ne hN
+  let X₁ : ℝ := max X₀ 1
+  have hX₁_pos : 0 < X₁ := lt_of_lt_of_le zero_lt_one (le_max_right X₀ 1)
+  obtain ⟨_, hG1, hG2, hden⟩ := remainderBound_constants_pos hα.1 hN
+  have heps₀_pos : 0 < stableFormCCDFRemainderBound X₁ α N := by
+    rw [stableFormCCDFRemainderBound_def]
+    have hp1 : 0 < X₁ ^ (-(α * (N : ℝ))) := Real.rpow_pos_of_pos hX₁_pos _
+    have hp2 : 0 < X₁ ^ (-α) := Real.rpow_pos_of_pos hX₁_pos _
+    positivity
+  refine ⟨stableFormCCDFRemainderBound X₁ α N, heps₀_pos, fun eps heps x hx ↦ ?_⟩
+  have hX₁_le : X₁ ≤ cdfThresholdCoord α eps N := by
+    by_contra! hlt
+    have hanti := strictAntiOn_stableFormCCDFRemainderBound hα.1 hN
+      (cdfThresholdCoord_pos hα.1 hN heps.1) hX₁_pos hlt
+    dsimp only at hanti
+    rw [stableFormCCDFRemainderBound_cdfThresholdCoord hα.1 hN heps.1] at hanti
+    exact not_lt_of_ge heps.2.le hanti
+  exact hX₀ eps heps.1 x (max_le ((le_max_left X₀ 1).trans (hX₁_le.trans hx)) hx)
+
+/-- Counterexample refuting the unguarded global threshold claim (Eq. (28)):
+at `α = 1`, `θ = 99 / 100`, `N = 2`, and `eps = 3 / (2 * π)`, we have
+`cdfThresholdCoord 1 eps 2 = 1 ≤ |1|`, yet `|G(1, 1, 99 / 100) - G_2(1, 1, 99 / 100)| > eps`. -/
+theorem not_abs_stableFormCCDF_sub_approx_le_of_cdfThresholdCoord :
+    cdfThresholdCoord 1 (3 / (2 * Real.pi)) 2 ≤ |(1 : ℝ)| ∧
+      3 / (2 * Real.pi) <
+        |stableFormCCDF 1 (99 / 100) 1 1 - stableFormCCDFApprox 1 1 (99 / 100) 2| := by
+  have hG2 : Real.Gamma 2 = 1 := by simp
+  have hG3 : Real.Gamma 3 = 2 := by simp
+  have hrem_eq : stableFormCCDFRemainderBound 1 1 2 = 3 / (2 * Real.pi) := by
+    rw [stableFormCCDFRemainderBound_def]
+    simp only [one_mul, Nat.cast_ofNat, Real.one_rpow, Nat.factorial_two, hG2,
+      show (2 : ℝ) + 1 = 3 by norm_num, hG3]
+    norm_num; ring
+  have hthr : cdfThresholdCoord 1 (3 / (2 * Real.pi)) 2 = 1 :=
+    (cdfThresholdCoord_unique zero_lt_one (by norm_num) (by positivity) one_pos hrem_eq).symm
+  refine ⟨by rw [hthr, abs_one], ?_⟩
+  have happrox : stableFormCCDFApprox 1 1 (99 / 100) 2 =
+      1 - Real.pi⁻¹ * ((-1 : ℝ) ^ 2 / 1 *
+        Real.sin (Real.pi / 2 * 1 * (1 + 99 / 100)) * 1 ^ (-1 : ℝ)) := by
+    rw [stableFormCCDFApprox_def, stableFormCCDFSeriesSum_def, abs_one, Real.sign_one, mul_one,
+      show Finset.Ico 1 2 = {1} by decide, Finset.sum_singleton]
+    norm_num
+  have hrhs : 1 ^ (-2 : ℝ) / (Real.pi * (Nat.factorial 2 : ℝ)) *
+      (Real.Gamma 2 + 1⁻¹ * Real.Gamma 3) = 3 / (2 * Real.pi) := by
+    rw [hG2, hG3]; norm_num; ring
+  rw [happrox]
+  have hrew : stableFormCCDF 1 (99 / 100) 1 1 -
+      (1 - Real.pi⁻¹ * ((-1 : ℝ) ^ 2 / 1 *
+        Real.sin (Real.pi / 2 * 1 * (1 + 99 / 100)) * 1 ^ (-1 : ℝ))) =
+      -(1 - stableFormCCDF 1 (99 / 100) 1 1 -
+        Real.pi⁻¹ * ((-1 : ℝ) ^ 2 / 1 *
+          Real.sin (Real.pi / 2 * 1 * (1 + 99 / 100)) * 1 ^ (-1 : ℝ))) := by
+    ring
+  rw [hrew, abs_neg, ← hrhs]
+  exact not_cdfRemainderBound_one_near_one
 
 private lemma cdfThresholdCoord_lower_bound {α eps : ℝ} (hα : 0 < α) {N : ℕ} (hN : 1 ≤ N)
     (heps : 0 < eps) :
@@ -574,7 +678,7 @@ private lemma gamma_sum_div_le_of_lt_one {α eps : ℝ} (hα : α ∈ Ioo 0 1) (
     _ = ((N + 1 : ℕ) : ℝ) * (2 * (Real.pi * eps)⁻¹) * ((N + 1).factorial : ℝ) ^ (α - 1) := by
         ring
 
-/-- **Threshold limit (`\label{eq:x_eps_lim}`, case `0 < α < 1`)**: as `N → ∞`, the threshold
+/-- **Threshold limit (Eq. (30), case `0 < α < 1`)**: as `N → ∞`, the threshold
 coordinate `x_\varepsilon^N` tends to `0`. -/
 theorem tendsto_cdfThresholdCoord_of_lt_one {α eps : ℝ} (hα : α ∈ Ioo 0 1) (heps : 0 < eps) :
     Tendsto (fun N : ℕ ↦ cdfThresholdCoord α eps N) atTop (𝓝 0) := by
@@ -698,7 +802,7 @@ theorem tendsto_cdfThresholdCoord_of_lt_one {α eps : ℝ} (hα : α ∈ Ioo 0 1
     push_cast; field_simp [hα.1.ne', hN1_pos.ne']
   rw [hexp1, hexp2, hexp3]
 
-/-- **Threshold limit (`\label{eq:x_eps_lim}`, case `α = 1`)**: as `N → ∞`, the threshold
+/-- **Threshold limit (Eq. (30), case `α = 1`)**: as `N → ∞`, the threshold
 coordinate `x_\varepsilon^N` at `α = 1` tends to `1`. -/
 theorem tendsto_cdfThresholdCoord_one {eps : ℝ} (heps : 0 < eps) :
     Tendsto (fun N : ℕ ↦ cdfThresholdCoord 1 eps N) atTop (𝓝 1) := by
@@ -766,7 +870,7 @@ theorem tendsto_cdfThresholdCoord_one {eps : ℝ} (heps : 0 < eps) :
       (Real.rpow_le_rpow (by positivity) hG_le (inv_nonneg.mpr hN_pos.le))
       (Real.rpow_le_rpow (by positivity) hG_le (inv_nonneg.mpr hN1_pos.le)))
 
-/-- **Threshold limit (`\label{eq:x_eps_lim}`, case `α > 1`)**: as `N → ∞`, the threshold
+/-- **Threshold limit (Eq. (30), case `α > 1`)**: as `N → ∞`, the threshold
 coordinate `x_\varepsilon^N` diverges to `+\infty`. -/
 theorem tendsto_cdfThresholdCoord_of_one_lt {α eps : ℝ} (hα : 1 < α) (heps : 0 < eps) :
     Tendsto (fun N : ℕ ↦ cdfThresholdCoord α eps N) atTop atTop := by

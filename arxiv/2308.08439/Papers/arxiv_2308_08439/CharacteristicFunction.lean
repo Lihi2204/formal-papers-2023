@@ -739,7 +739,7 @@ private lemma charFun_zero_and_one_eq_charIntegral
     linear_combination hpiece1.2 + hpiece2.2 + hpiece12.2 + hpiece21.2
 
 /-- For $\pi / 3 \le a_1 \le a_2 < \pi$, the first component $\Delta_1^m(\lambda)$ of the
-characteristic function admits the integral representation `\label{14}` (`charIntegral1`). -/
+characteristic function admits the integral representation Eq. (2.3) (`charIntegral1`). -/
 theorem charFun_zero_eq_charIntegral1 {P Q : ℝ → Matrix (Fin 2) (Fin 2) ℂ} {a₁ a₂ : ℝ}
     (ha₁ : Real.pi / 3 ≤ a₁) (ha₁₂ : a₁ ≤ a₂) (ha₂pi : a₂ < Real.pi)
     (hP : IsDiracPotential a₁ P) (hQ : IsDiracPotential a₂ Q)
@@ -749,7 +749,7 @@ theorem charFun_zero_eq_charIntegral1 {P Q : ℝ → Matrix (Fin 2) (Fin 2) ℂ}
   (charFun_zero_and_one_eq_charIntegral ha₁ ha₁₂ ha₂pi hP hQ m lam).1
 
 /-- For $\pi / 3 \le a_1 \le a_2 < \pi$, the second component $\Delta_2^m(\lambda)$ of the
-characteristic function admits the integral representation `\label{15}` (`charIntegral2`). -/
+characteristic function admits the integral representation Eq. (2.4) (`charIntegral2`). -/
 theorem charFun_one_eq_charIntegral2 {P Q : ℝ → Matrix (Fin 2) (Fin 2) ℂ} {a₁ a₂ : ℝ}
     (ha₁ : Real.pi / 3 ≤ a₁) (ha₁₂ : a₁ ≤ a₂) (ha₂pi : a₂ < Real.pi)
     (hP : IsDiracPotential a₁ P) (hQ : IsDiracPotential a₂ Q)

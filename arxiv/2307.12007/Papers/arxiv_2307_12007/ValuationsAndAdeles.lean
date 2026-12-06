@@ -32,7 +32,7 @@ import TauCeti.RingTheory.DedekindDomain.PrimesAbove
 # Valuations, Ostrowski's Theorem, and Adeles and Ideles of Number Fields
 
 This module formalizes Sections 1.4 and 1.5 of Subham De, *Meromorphic Continuation Of Global
-Zeta Function For Number Fields* (`arXiv:2307.12007v1`), in Lean with standard axioms.
+Zeta Function For Number Fields* (`arXiv:2307.12007v1`), in Lean with standard Lean axioms.
 
 ## Main declarations
 
@@ -85,43 +85,43 @@ Zeta Function For Number Fields* (`arXiv:2307.12007v1`), in Lean with standard a
 
 ## Source correspondence
 
-* Section 1.4 (`arXiv:2307.12007v1`, lines 291–328): `\label{def3}` → `FieldAbsoluteValue`;
-  `\label{def4}` → `AdditiveValuation`; `\label{def5}` → `IsNonarchimedeanAbsValue`,
-  `IsNonarchimedeanValuation`; `\label{def6}` → `IsArchimedeanAbsValue`,
+* Section 1.4 (`arXiv:2307.12007v1`, lines 291–328): Definition 1.4.1 → `FieldAbsoluteValue`;
+  Definition 1.4.2 → `AdditiveValuation`; Definition 1.4.3 → `IsNonarchimedeanAbsValue`,
+  `IsNonarchimedeanValuation`; Definition 1.4.4 → `IsArchimedeanAbsValue`,
   `IsArchimedeanValuation`; logarithmic correspondence → `valuationOfAbsValue`,
-  `valuationOfAbsValueBase`; `\label{eg1}` → `ratPadicAbsValue`, `ratPadicValuation`;
-  `\label{prop4}` → `ostrowski_rat`.
-* Section 1.5 (`arXiv:2307.12007v1`, lines 331–447): `\label{def7}` → `localValuationRing`;
-  `\label{rmk2}` → `locallyCompactSpace_infiniteCompletion`,
-  `locallyCompactSpace_finiteCompletion`; `\label{eg2}` →
+  `valuationOfAbsValueBase`; Example 1.4.1 → `ratPadicAbsValue`, `ratPadicValuation`;
+  Proposition 1.4.2 → `ostrowski_rat`.
+* Section 1.5 (`arXiv:2307.12007v1`, lines 331–447): Definition 1.5.1 → `localValuationRing`;
+  Remark 1.5.1 → `locallyCompactSpace_infiniteCompletion`,
+  `locallyCompactSpace_finiteCompletion`; Example 1.5.2 →
   `infiniteCompletion_isometryEquiv_real_or_complex`, `finiteCompletion_isFinitePadicExtension`;
-  `\label{def8}` & `\label{def10}` → `NumberFieldAdeleRing`,
-  `adeleRing_finite_eventually_mem_localValuationRing`; `\label{def9}` & `\label{def11}` →
+  Definitions 1.5.2 & 1.5.4 → `NumberFieldAdeleRing`,
+  `adeleRing_finite_eventually_mem_localValuationRing`; Definitions 1.5.3 & 1.5.5 →
   `NumberFieldIdeleGroup`, `ideleGroupRestrictedProductEquiv`,
-  `ideleGroup_finite_eventually_norm_eq_one`; `\label{rmk3}` → `principalAdeleRingHom`;
-  `\label{rmk4}` → `principalIdeleHom`; `\label{rmk5}` → `ideleGroupMulEquivAdeleUnits`,
-  `not_isInducing_ideleGroup_val`; `\label{rmk6}` → `discreteTopology_principalAdeleSubgroup`,
-  `compactSpace_adeleQuotientPrincipal`; unlabelled Definition 1.5.6 (idele class group,
-  main.tex:400–405) → `NumberFieldIdeleClassGroup`; `\label{def12}` →
-  `localNormalizedAbsValueInfinite`, `localNormalizedAbsValueFinite`; unlabelled Definition 1.5.8
-  (normalized adelic absolute value, main.tex:418–423) → `adeleAbsValue`, `ideleAbsValue`;
-  `\label{rmk8}` → `noncompactSpace_ideleClassGroup`;
-  `\label{def13}` → `normOneIdeleGroup`, `normOneIdeleClassGroup`; `\label{rmk9}` →
-  `artin_product_formula`, `principalIdeleHom_mem_normOneIdeleGroup`; `\label{rmk10}` →
+  `ideleGroup_finite_eventually_norm_eq_one`; Remark 1.5.3 → `principalAdeleRingHom`;
+  Remark 1.5.4 → `principalIdeleHom`; Remark 1.5.5 → `ideleGroupMulEquivAdeleUnits`,
+  `not_isInducing_ideleGroup_val`; Remark 1.5.6 → `discreteTopology_principalAdeleSubgroup`,
+  `compactSpace_adeleQuotientPrincipal`; Definition 1.5.6 (idele class group,
+  `main.tex:400–405`) → `NumberFieldIdeleClassGroup`; Definition 1.5.7 →
+  `localNormalizedAbsValueInfinite`, `localNormalizedAbsValueFinite`; Definition 1.5.8
+  (normalized adelic absolute value, `main.tex:418–423`) → `adeleAbsValue`, `ideleAbsValue`;
+  Remark 1.5.8 → `noncompactSpace_ideleClassGroup`;
+  Definition 1.5.9 → `normOneIdeleGroup`, `normOneIdeleClassGroup`; Remark 1.5.9 →
+  `artin_product_formula`, `principalIdeleHom_mem_normOneIdeleGroup`; Remark 1.5.10 →
   `isCompact_normOneIdeleClassGroup`.
 
 ## Formalization notes
 
-* In `arXiv:2307.12007v1`, `\label{def6}` (line 314) duplicates the boundedness condition from
-  `\label{def5}` (`"|.| is defined to be the Archimedean absolute value on K, if, |n| is bounded
+* In `arXiv:2307.12007v1`, Definition 1.4.4 (line 314) duplicates the boundedness condition from
+  Definition 1.4.3 (`"|.| is defined to be the Archimedean absolute value on K, if, |n| is bounded
   for every n ∈ ℕ on K"`), whereas an archimedean absolute value is precisely one for which
   `{|n| : n ∈ ℕ}` is *unbounded*. `IsArchimedeanAbsValue` uses `¬ BddAbove (Set.range fun n : ℕ
   ↦ v n)`, and `exists_archimedeanAbsValue_nat_unbounded` exhibits the standard absolute value on
   $\mathbb{R}$.
-* In `\label{def10}` (lines 389–390) and `\label{def11}` (lines 396–397), the membership
+* In Definition 1.5.4 (lines 389–390) and Definition 1.5.5 (lines 396–397), the membership
   condition writes `"for infinitely many \nu"` where restricted direct products require `"for all
   but finitely many \nu"` (`Filter.cofinite`).
-* In `\label{rmk7}` (line 425), the text claims `"for every x ∈ 𝕀_K, we have, |x|_{𝔸_K} = 1"`.
+* In Remark 1.5.7 (line 425), the text claims `"for every x ∈ 𝕀_K, we have, |x|_{𝔸_K} = 1"`.
   In fact $|x|_{\mathbb{A}_K} = 1$ defines the norm-$1$ idele subgroup $\mathbb{I}_K^1$, while
   `ideleAbsValue : 𝕀_K →* ℝ≥0ˣ` is surjective;
   `exists_idele_adelicNorm_ne_one` constructs an explicit idele with $|x|_{\mathbb{A}_K} \ne 1$.
@@ -142,26 +142,27 @@ section Valuations
 
 /-- An **absolute value** on a field `K`: a map `K → ℝ` satisfying
 nonnegativity with zero-characterization, multiplicativity, and the triangle inequality. -/
+@[nolint defsWithUnderscore]
 abbrev FieldAbsoluteValue (K : Type*) [Field K] : Type _ := AbsoluteValue K ℝ
 
 section FieldAbsoluteValueAPI
 
 variable {K : Type*} [Field K]
 
-/-- Axiom (i) of `\label{def3}`: `|x| ≥ 0` for all `x ∈ K`. -/
+/-- Axiom (i) of Definition 1.4.1: `|x| ≥ 0` for all `x ∈ K`. -/
 theorem fieldAbsoluteValue_nonneg (v : FieldAbsoluteValue K) (x : K) : 0 ≤ v x :=
   v.nonneg x
 
-/-- Axiom (i) of `\label{def3}`: `|x| = 0 ↔ x = 0`. -/
+/-- Axiom (i) of Definition 1.4.1: `|x| = 0 ↔ x = 0`. -/
 theorem fieldAbsoluteValue_eq_zero_iff (v : FieldAbsoluteValue K) (x : K) : v x = 0 ↔ x = 0 :=
   v.eq_zero
 
-/-- Axiom (ii) of `\label{def3}`: `|x * y| = |x| * |y|`. -/
+/-- Axiom (ii) of Definition 1.4.1: `|x * y| = |x| * |y|`. -/
 theorem fieldAbsoluteValue_mul (v : FieldAbsoluteValue K) (x y : K) :
     v (x * y) = v x * v y :=
   v.map_mul x y
 
-/-- Axiom (iii) of `\label{def3}`: `|x + y| ≤ |x| + |y|`. -/
+/-- Axiom (iii) of Definition 1.4.1: `|x + y| ≤ |x| + |y|`. -/
 theorem fieldAbsoluteValue_add_le (v : FieldAbsoluteValue K) (x y : K) :
     v (x + y) ≤ v x + v y :=
   v.add_le x y
@@ -186,10 +187,13 @@ structure AdditiveValuation (K : Type*) [Field K] where
   /-- Axiom (iii): `v(x + y) ≥ min(v(x), v(y))`. -/
   min_le_add' : ∀ x y : K, min (toFun x) (toFun y) ≤ toFun (x + y)
 
+attribute [nolint defsWithUnderscore] AdditiveValuation.toFun
+
 namespace AdditiveValuation
 
 variable {K : Type*} [Field K]
 
+@[nolint defsWithUnderscore]
 instance : FunLike (AdditiveValuation K) K (WithTop ℝ) where
   coe v := v.toFun
   coe_injective := by
@@ -225,6 +229,7 @@ theorem map_one (v : AdditiveValuation K) : v 1 = 0 := by
   rw [← hr, hr0, WithTop.coe_zero]
 
 /-- Reinterpret an `AdditiveValuation K` as a Mathlib `AddValuation K (WithTop ℝ)`. -/
+@[nolint defsWithUnderscore]
 def toAddValuation (v : AdditiveValuation K) : AddValuation K (WithTop ℝ) where
   toFun := v
   map_zero' := v.map_zero
@@ -236,7 +241,7 @@ def toAddValuation (v : AdditiveValuation K) : AddValuation K (WithTop ℝ) wher
 theorem toAddValuation_apply (v : AdditiveValuation K) (x : K) :
     v.toAddValuation x = v x := by
   dsimp [toAddValuation]
-  rfl
+  exact (rfl : v x = v x)
 
 end AdditiveValuation
 
@@ -246,11 +251,13 @@ variable {K : Type*} [Field K]
 
 /-- A real-valued absolute value `v` on `K` is **non-archimedean** when
 `{|n| : n ∈ ℕ}` is bounded above. -/
+@[nolint defsWithUnderscore]
 def IsNonarchimedeanAbsValue (v : FieldAbsoluteValue K) : Prop :=
   BddAbove (Set.range fun n : ℕ ↦ v n)
 
-/-- A real-valued absolute value `v` on `K` is **archimedean** (`\label{def6}`, corrected from
+/-- A real-valued absolute value `v` on `K` is **archimedean** (Definition 1.4.4, corrected from
 the source's boundedness typo) when `{|n| : n ∈ ℕ}` is unbounded above. -/
+@[nolint defsWithUnderscore]
 def IsArchimedeanAbsValue (v : FieldAbsoluteValue K) : Prop :=
   ¬ BddAbove (Set.range fun n : ℕ ↦ v n)
 
@@ -275,20 +282,22 @@ theorem isNonarchimedeanAbsValue_iff_isNonarchimedean (v : FieldAbsoluteValue K)
     exact hle n
 
 /-- A map `v : K → WithTop ℝ` is a **non-archimedean valuation** when it
-satisfies all three axioms of `\label{def4}`. -/
+satisfies all three axioms of Definition 1.4.2. -/
+@[nolint defsWithUnderscore]
 def IsNonarchimedeanValuation (v : K → WithTop ℝ) : Prop :=
   (∀ x : K, v x = ⊤ ↔ x = 0) ∧
     (∀ x y : K, v (x * y) = v x + v y) ∧
     (∀ x y : K, min (v x) (v y) ≤ v (x + y))
 
 /-- A map `v : K → WithTop ℝ` is an **archimedean valuation** when it
-satisfies axioms (i) and (ii) of `\label{def4}` but fails the ultrametric inequality (iii). -/
+satisfies axioms (i) and (ii) of Definition 1.4.2 but fails the ultrametric inequality (iii). -/
+@[nolint defsWithUnderscore]
 def IsArchimedeanValuation (v : K → WithTop ℝ) : Prop :=
   (∀ x : K, v x = ⊤ ↔ x = 0) ∧
     (∀ x y : K, v (x * y) = v x + v y) ∧
     ¬ (∀ x y : K, min (v x) (v y) ≤ v (x + y))
 
-/-- For any map satisfying axioms (i) and (ii) of `\label{def4}`, being non-archimedean is
+/-- For any map satisfying axioms (i) and (ii) of Definition 1.4.2, being non-archimedean is
 equivalent to not being archimedean. -/
 theorem isNonarchimedeanValuation_iff_not_isArchimedeanValuation (v : K → WithTop ℝ)
     (h1 : ∀ x : K, v x = ⊤ ↔ x = 0) (h2 : ∀ x y : K, v (x * y) = v x + v y) :
@@ -299,6 +308,7 @@ theorem isNonarchimedeanValuation_iff_not_isArchimedeanValuation (v : K → With
 end ArchimedeanDichotomy
 
 /-- The usual archimedean absolute value on `ℝ`. -/
+@[nolint defsWithUnderscore]
 def realArchimedeanAbsValue : FieldAbsoluteValue ℝ := AbsoluteValue.abs
 
 @[simp]
@@ -315,7 +325,7 @@ theorem isArchimedeanAbsValue_realArchimedeanAbsValue :
   simp only [realArchimedeanAbsValue_apply, Nat.abs_cast] at hmem
   linarith
 
-/-- **Formalization note counterexample for `\label{def6}`**: the archimedean absolute value on
+/-- **Formalization note counterexample for Definition 1.4.4**: the archimedean absolute value on
 `ℝ` has unbounded image on `ℕ`, refuting the source's copy-paste statement that `|n|` is bounded
 for every `n ∈ ℕ`. -/
 theorem exists_archimedeanAbsValue_nat_unbounded :
@@ -331,6 +341,7 @@ variable {K : Type*} [Field K]
 
 /-- The raw logarithmic map `v(x) = -log |x|` (with `v(0) = ∞`) associated to a
 `FieldAbsoluteValue K`. -/
+@[nolint defsWithUnderscore]
 def valuationOfAbsValueFun (v : FieldAbsoluteValue K) (x : K) : WithTop ℝ :=
   @ite _ (x = 0) (Classical.propDecidable _) ⊤ ((-Real.log (v x) : ℝ) : WithTop ℝ)
 
@@ -388,6 +399,7 @@ theorem min_le_add_valuationOfAbsValueFun_of_isNonarchimedean
 
 /-- The natural-logarithm `AdditiveValuation K` associated to a non-archimedean
 `FieldAbsoluteValue K` via `v(x) = -Real.log |x|` for `x ≠ 0`. -/
+@[nolint defsWithUnderscore]
 def valuationOfAbsValue (v : FieldAbsoluteValue K) (hv : IsNonarchimedeanAbsValue v) :
     AdditiveValuation K where
   toFun := valuationOfAbsValueFun v
@@ -403,6 +415,7 @@ theorem valuationOfAbsValue_apply (v : FieldAbsoluteValue K) (hv : IsNonarchimed
 
 /-- The base-`b` logarithmic `AdditiveValuation K` (`b > 1`) defined by `v(x) = -log_b |x|` for
 `x ≠ 0`, used in Section 1.4 for `p`-adic valuations with base `b = p`. -/
+@[nolint defsWithUnderscore]
 def valuationOfAbsValueBase (b : ℝ) (hb : 1 < b) (v : FieldAbsoluteValue K)
     (hv : IsNonarchimedeanAbsValue v) : AdditiveValuation K where
   toFun x :=
@@ -444,6 +457,7 @@ theorem valuationOfAbsValueBase_apply_of_ne_zero (b : ℝ) (hb : 1 < b)
 end LogCorrespondence
 
 /-- The usual archimedean absolute value `|·|_∞` on `ℚ`. -/
+@[nolint defsWithUnderscore]
 def ratRealAbsValue : FieldAbsoluteValue ℚ := Rat.AbsoluteValue.real
 
 @[simp]
@@ -459,6 +473,7 @@ theorem isArchimedeanAbsValue_ratRealAbsValue : IsArchimedeanAbsValue ratRealAbs
   exact_mod_cast not_le_of_gt hn hmem
 
 /-- The `p`-adic absolute value `|·|_p` on `ℚ`. -/
+@[nolint defsWithUnderscore]
 def ratPadicAbsValue (p : ℕ) [Fact p.Prime] : FieldAbsoluteValue ℚ :=
   Rat.AbsoluteValue.padic p
 
@@ -474,6 +489,7 @@ theorem isNonarchimedeanAbsValue_ratPadicAbsValue (p : ℕ) [Fact p.Prime] :
   exact Rat.AbsoluteValue.padic_le_one p (n : ℤ)
 
 /-- The `p`-adic additive valuation `v_p(x) = -log_p |x|_p` on `ℚ`. -/
+@[nolint defsWithUnderscore]
 def ratPadicValuation (p : ℕ) [Fact p.Prime] : AdditiveValuation ℚ :=
   valuationOfAbsValueBase (p : ℝ) (Nat.one_lt_cast.mpr (Fact.out : p.Prime).one_lt)
     (ratPadicAbsValue p) (isNonarchimedeanAbsValue_ratPadicAbsValue p)
@@ -538,6 +554,7 @@ variable (K : Type*) [Field K] [NumberField K]
 
 /-- The **local valuation ring** $\mathcal{O}_\nu = \{x_\nu \in K_\nu : |x_\nu|_\nu \le 1\}$
 at a non-archimedean place $\nu$ of a number field $K$. -/
+@[nolint defsWithUnderscore]
 abbrev localValuationRing (v : HeightOneSpectrum (𝓞 K)) :=
   v.adicCompletionIntegers K
 
@@ -570,12 +587,12 @@ theorem locallyCompactSpace_finiteCompletion (v : HeightOneSpectrum (𝓞 K)) :
     LocallyCompactSpace (v.adicCompletion K) :=
   inferInstance
 
-/-- The local valuation ring $\mathcal{O}_\nu$ is compact (`\label{def8}` preamble). -/
+/-- The local valuation ring $\mathcal{O}_\nu$ is compact (Definition 1.5.2 preamble). -/
 theorem compactSpace_localValuationRing (v : HeightOneSpectrum (𝓞 K)) :
     CompactSpace (localValuationRing (K := K) v) :=
   inferInstance
 
-/-- The local valuation ring $\mathcal{O}_\nu$ is open in $K_\nu$ (`\label{def8}` preamble). -/
+/-- The local valuation ring $\mathcal{O}_\nu$ is open in $K_\nu$ (Definition 1.5.2 preamble). -/
 theorem isOpen_localValuationRing (v : HeightOneSpectrum (𝓞 K)) :
     IsOpen (localValuationRing (K := K) v : Set (v.adicCompletion K)) :=
   Valued.isOpen_integer (v.adicCompletion K)
@@ -636,11 +653,13 @@ end LocalCompletions
 /-- The **adele ring** $\mathbb{A}_K$ of a number field $K$:
 the restricted direct product of the completions $K_\nu$ over all places $\nu$ with respect
 to the local valuation rings $\mathcal{O}_\nu$ at finite places. -/
+@[nolint defsWithUnderscore]
 abbrev NumberFieldAdeleRing : Type _ := 𝔸[K]
 
 /-- The **idele group** $\mathbb{I}_K$ of a number field $K$:
 the unit group $\mathbb{A}_K^\times$ of the adele ring, isomorphic as a topological group to the
 restricted direct product of $K_\nu^\times$ with respect to $\mathcal{O}_\nu^\times$. -/
+@[nolint defsWithUnderscore]
 abbrev NumberFieldIdeleGroup : Type _ := NumberField.IdeleGroup (𝓞 K) K
 
 /-- **Adele membership characterization**: at finite places, an adele lies in
@@ -656,6 +675,7 @@ theorem adeleRing_finite_eventually_norm_le_one (a : NumberFieldAdeleRing K) :
   a.2.2.mono fun v hv ↦ (mem_localValuationRing_iff_norm_le_one v (a.2 v)).mp hv
 
 /-- **Restricted direct product presentation of $\mathbb{I}_K$**. -/
+@[nolint defsWithUnderscore]
 def ideleGroupRestrictedProductEquiv :
     NumberFieldIdeleGroup K ≃ₜ*
       (∀ w : InfinitePlace K, w.Completionˣ) ×
@@ -671,6 +691,7 @@ theorem ideleGroup_finite_eventually_norm_eq_one (x : NumberFieldIdeleGroup K) :
   TauCeti.GlobalNumberFields.eventually_norm_ideleFiniteCoord_eq_one x
 
 /-- **Diagonal embedding $K \hookrightarrow \mathbb{A}_K$**. -/
+@[nolint defsWithUnderscore]
 def principalAdeleRingHom : K →+* NumberFieldAdeleRing K :=
   algebraMap K 𝔸[K]
 
@@ -688,6 +709,7 @@ theorem principalAdeleRingHom_finite_apply (x : K) (v : HeightOneSpectrum (𝓞 
   NumberField.AdeleRing.algebraMap_snd_apply (𝓞 K) K x v
 
 /-- **Diagonal embedding $K^\times \hookrightarrow \mathbb{I}_K$**. -/
+@[nolint defsWithUnderscore]
 def principalIdeleHom : Kˣ →* NumberFieldIdeleGroup K :=
   NumberField.IdeleGroup.unitEmbedding (𝓞 K) K
 
@@ -702,6 +724,7 @@ theorem coe_principalIdeleHom (x : Kˣ) :
   rfl
 
 /-- **Algebraic isomorphism $\mathbb{I}_K \cong \mathbb{A}_K^\times$**. -/
+@[nolint defsWithUnderscore]
 def ideleGroupMulEquivAdeleUnits : NumberFieldIdeleGroup K ≃* (NumberFieldAdeleRing K)ˣ :=
   MulEquiv.refl _
 
@@ -819,6 +842,7 @@ theorem compactSpace_adeleQuotientPrincipal :
 
 /-- The **idele class group** $\mathcal{C}_K := \mathbb{I}_K / K^\times$ of a number field $K$
 (Section 1.5, unlabelled Definition 1.5.6 (main.tex:400–405)). -/
+@[nolint defsWithUnderscore]
 abbrev NumberFieldIdeleClassGroup : Type _ := NumberField.IdeleClassGroup (𝓞 K) K
 
 /-- The idele class group $\mathcal{C}_K$ is locally compact. -/
@@ -837,6 +861,7 @@ variable {K}
 omit [NumberField K] in
 /-- The **normalized local absolute value** $|\cdot|_w$ at an archimedean place `w`: equal to the
 usual norm `‖x‖` at a real place and `‖x‖^2` at a complex place. -/
+@[nolint defsWithUnderscore]
 def localNormalizedAbsValueInfinite (w : InfinitePlace K) : w.Completion →*₀ ℝ :=
   InfinitePlace.completionNormalizedAbsValue w
 
@@ -847,18 +872,19 @@ theorem localNormalizedAbsValueInfinite_apply (w : InfinitePlace K) (x : w.Compl
   InfinitePlace.completionNormalizedAbsValue_apply w x
 
 omit [NumberField K] in
-/-- First bullet of `\label{def12}`: at a real place, `|x|_w = ‖x‖`. -/
+/-- First bullet of Definition 1.5.7: at a real place, `|x|_w = ‖x‖`. -/
 theorem localNormalizedAbsValueInfinite_of_isReal {w : InfinitePlace K} (hw : w.IsReal)
     (x : w.Completion) : localNormalizedAbsValueInfinite w x = ‖x‖ :=
   InfinitePlace.completionNormalizedAbsValue_of_isReal w hw x
 
 omit [NumberField K] in
-/-- Second bullet of `\label{def12}`: at a complex place, `|z|_w = ‖z‖^2` (`z * conj z`). -/
+/-- Second bullet of Definition 1.5.7: at a complex place, `|z|_w = ‖z‖^2` (`z * conj z`). -/
 theorem localNormalizedAbsValueInfinite_of_isComplex {w : InfinitePlace K} (hw : w.IsComplex)
     (x : w.Completion) : localNormalizedAbsValueInfinite w x = ‖x‖ ^ 2 :=
   InfinitePlace.completionNormalizedAbsValue_of_isComplex w hw x
 
 /-- The **normalized local absolute value** $|\cdot|_v$ at a non-archimedean place `v`. -/
+@[nolint defsWithUnderscore]
 def localNormalizedAbsValueFinite (v : HeightOneSpectrum (𝓞 K)) (x : v.adicCompletion K) : ℝ :=
   ‖x‖
 
@@ -868,7 +894,7 @@ theorem localNormalizedAbsValueFinite_apply (v : HeightOneSpectrum (𝓞 K))
     localNormalizedAbsValueFinite v x = ‖x‖ := by
   dsimp [localNormalizedAbsValueFinite]
 
-/-- Third bullet of `\label{def12}`: for a uniformizer $\pi$ of $K_v$ (`Valued.v π = exp (-1)`),
+/-- Third bullet of Definition 1.5.7: for a uniformizer $\pi$ of $K_v$ (`Valued.v π = exp (-1)`),
 $|\pi|_v = q^{-1}$ where $q = |\mathcal{O}_v / \pi \mathcal{O}_v| = \mathrm{N}(v)$. -/
 theorem localNormalizedAbsValueFinite_uniformizer (v : HeightOneSpectrum (𝓞 K))
     {π : (v.adicCompletion K)ˣ}
@@ -881,14 +907,15 @@ theorem localNormalizedAbsValueFinite_uniformizer (v : HeightOneSpectrum (𝓞 K
 end NormalizedAbsValues
 
 /-- The **normalized adelic absolute value** $|x|_{\mathbb{A}_K}$ on $\mathbb{A}_K$
-(Section 1.5, unlabelled Definition 1.5.8 (main.tex:418–423)): equals $\prod_\nu |x_\nu|_\nu$ on
+(Section 1.5, Definition 1.5.8 (`main.tex:418–423`)): equals $\prod_\nu |x_\nu|_\nu$ on
 units and `0` on non-units. -/
+@[nolint defsWithUnderscore]
 def adeleAbsValue (x : NumberFieldAdeleRing K) : ℝ := ‖x‖
 
 theorem adeleAbsValue_def (x : NumberFieldAdeleRing K) : adeleAbsValue K x = ‖x‖ := by
   dsimp [adeleAbsValue]
 
-/-- Formula `\eqref{5}` of Section 1.5 on invertible adeles:
+/-- Formula eq. (1.16) of Definition 1.5.8 (`main.tex:420`) on invertible adeles:
 $|x|_{\mathbb{A}_K} = \prod_w |x_w|_w \cdot \prod_v |x_v|_v$. -/
 theorem adeleAbsValue_of_isUnit {x : NumberFieldAdeleRing K} (hx : IsUnit x) :
     adeleAbsValue K x =
@@ -902,11 +929,12 @@ theorem adeleAbsValue_eq_zero_of_not_isUnit {x : NumberFieldAdeleRing K} (hx : �
   NumberField.AdeleRing.norm_eq_zero_of_not_isUnit hx
 
 /-- The **normalized idele norm** $|x|_{\mathbb{A}_K} : \mathbb{I}_K \to^\times \mathbb{R}_{>0}$
-(Section 1.5, unlabelled Definition 1.5.8 (main.tex:418–423)). -/
+(Section 1.5, Definition 1.5.8 (`main.tex:418–423`)). -/
+@[nolint defsWithUnderscore]
 def ideleAbsValue : NumberFieldIdeleGroup K →* ℝ≥0ˣ :=
   TauCeti.GlobalNumberFields.ideleNorm
 
-/-- Product formula `\eqref{5}` for the idele norm on $\mathbb{I}_K$. -/
+/-- Product formula eq. (1.16) (`main.tex:420`) for the idele norm on $\mathbb{I}_K$. -/
 theorem ideleAbsValue_apply (x : NumberFieldIdeleGroup K) :
     ((ideleAbsValue K x : ℝ≥0) : ℝ) =
       (∏ w : InfinitePlace K, localNormalizedAbsValueInfinite w (w.ideleInfiniteCoord x)) *
@@ -924,7 +952,7 @@ theorem adeleAbsValue_coe_idele (x : NumberFieldIdeleGroup K) :
   · refine finprod_congr fun v ↦ ?_
     rw [HeightOneSpectrum.coe_ideleFiniteCoord]
 
-/-- **Formalization note counterexample for `\label{rmk7}`**: there exists an idele
+/-- **Formalization note counterexample for Remark 1.5.7**: there exists an idele
 $x \in \mathbb{I}_K$ with $|x|_{\mathbb{A}_K} \ne 1$, refuting the source's claim that
 $|x|_{\mathbb{A}_K} = 1$ for every $x \in \mathbb{I}_K$. -/
 theorem exists_idele_adelicNorm_ne_one :
@@ -947,6 +975,7 @@ theorem not_compactSpace_ideleClassGroup :
   not_compactSpace_iff.mpr (noncompactSpace_ideleClassGroup K)
 
 /-- The **norm-$1$ idele group** $\mathbb{I}_K^1 := \ker(| \cdot |_{\mathbb{A}_K})$. -/
+@[nolint defsWithUnderscore]
 def normOneIdeleGroup : Subgroup (NumberFieldIdeleGroup K) :=
   (ideleAbsValue K).ker
 
@@ -956,6 +985,7 @@ theorem mem_normOneIdeleGroup_iff {x : NumberFieldIdeleGroup K} :
   MonoidHom.mem_ker
 
 /-- The **norm-$1$ idele class group** $\mathcal{C}_K^1 := \mathbb{I}_K^1 / K^\times$. -/
+@[nolint defsWithUnderscore]
 abbrev normOneIdeleClassGroup : Subgroup (NumberFieldIdeleClassGroup K) :=
   TauCeti.GlobalNumberFields.IdeleClassGroup.normOne K
 

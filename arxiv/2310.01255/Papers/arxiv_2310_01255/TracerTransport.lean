@@ -55,11 +55,9 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source correspondence
 
-- Section 3, Properties 3 and 4
-  (`\ref{prop:chemical conservation}`, `\ref{prop:chemical consistency}`).
-- Section 4.4, Eqs. (`\ref{eqn:tracers two-step}`),
-  (`\ref{eqns:tracers conversions}`), Requirements 3–4 (`\ref{req:flux op}`,
-  `\ref{req:consistent transport}`), and shifted-mesh extension (`main.tex:656`).
+- Section 3, Properties 3 and 4 (`main.tex:368-378`).
+- Section 4.4, Eqs. (29) and (32), Requirements 3–4 (`main.tex:585-624`),
+  and shifted-mesh extension (`main.tex:656`).
 
 ## Formalization Notes
 
@@ -76,7 +74,7 @@ variable {ι κ φ φ_f : Type*}
 
 /-- Pointwise conversion from coarse tracer mixing ratio $\overline{a}_Y$ to coarse tracer
 density $\overline{\rho}_Y = \overline{a}_Y \times \mathcal{A}_\rho[\rho_d]$
-(, Eq. `\ref{eqns:tracers conversions}`, left). -/
+(Section 4.4, Eq. (32), left). -/
 @[expose]
 noncomputable def tracerDensityOfMixingRatio {N_j : ℕ}
     (Vc : ι → κ → ℝ) (Vf : ι → κ → Fin N_j → ℝ)
@@ -98,7 +96,7 @@ theorem tracerDensityOfMixingRatio_apply {N_j : ℕ}
 
 /-- Pointwise conversion from coarse tracer density $\overline{\rho}_Y$ to coarse tracer mixing
 ratio $\overline{a}_Y = \overline{\rho}_Y / \mathcal{A}_\rho[\rho_d]$
-(, Eq. `\ref{eqns:tracers conversions}`, right). -/
+(Section 4.4, Eq. (32), right). -/
 @[expose]
 noncomputable def tracerMixingRatioOfDensity {N_j : ℕ}
     (Vc : ι → κ → ℝ) (Vf : ι → κ → Fin N_j → ℝ)
@@ -140,7 +138,7 @@ theorem tracerDensityOfMixingRatio_tracerMixingRatioOfDensity {N_j : ℕ}
   simp only [tracerDensityOfMixingRatio_apply, tracerMixingRatioOfDensity_apply]
   exact div_mul_cancel₀ (rhoY i k) hRho
 
-/-- Coarse tracer mass identity (, Eq. (33) at `main.tex:609`):
+/-- Coarse tracer mass identity (Section 4.4, Eq. (33) at `main.tex:608-610`):
 $\sum_{i,k} \overline{\rho}_Y|_i^k V_i^k = \sum_{i,k} \overline{a}_Y|_i^k \sum_j \rho_d|_{i,j}^k
 \widehat{V}_{i,j}^k$. -/
 theorem tracerMass_eq_mixingRatio_mass [Fintype ι] [Fintype κ] {N_j : ℕ}
@@ -154,7 +152,7 @@ theorem tracerMass_eq_mixingRatio_mass [Fintype ι] [Fintype κ] {N_j : ℕ}
 
 /-- Two-time-level conservative update for fine dry density
 $\rho_d^{n+1} = \rho_d^n - \Delta t \, \bm{\nabla}\cdot\bm{F}_d$
-(, Eq. `\ref{eqn:tracers two-step}`, left). -/
+(Section 4.4, Eq. (29), left). -/
 @[expose]
 noncomputable def dryDensityStep [Fintype φ_f] {N_j : ℕ}
     (Vf : ι → κ → Fin N_j → ℝ) (Af : ι → κ → Fin N_j → φ_f → ℝ)
@@ -180,7 +178,7 @@ theorem dryDensityStep_apply [Fintype φ_f] {N_j : ℕ}
 /-- Two-time-level conservative update for coarse tracer density
 $\overline{\rho}_Y^{n+1} = \overline{\rho}_Y^n - \Delta t \,
 \overline{\bm{\nabla}}\cdot\mathcal{F}[\overline{a}_Y^n, \overline{\bm{F}}_d]$
-(, Eq. `\ref{eqn:tracers two-step}`, right). -/
+(Section 4.4, Eq. (29), right). -/
 @[expose]
 noncomputable def tracerDensityStep [Fintype φ]
     (Vc : ι → κ → ℝ) (Ac : ι → κ → φ → ℝ)
@@ -214,7 +212,7 @@ theorem tracerDensityStep_apply [Fintype φ]
           (fun ik : ι × κ => fluxOp aY Fbar ik.1 ik.2) (i, k) := rfl
 
 /-- Updated coarse tracer mixing ratio $\overline{a}_Y^{n+1} = \overline{\rho}_Y^{n+1} /
-\mathcal{A}_\rho[\rho_d^{n+1}]$ (, lines 642–644). -/
+\mathcal{A}_\rho[\rho_d^{n+1}]$ (`main.tex:642-644`). -/
 @[expose]
 noncomputable def tracerMixingRatioStep [Fintype φ] [Fintype φ_f] {N_j : ℕ}
     (Vc : ι → κ → ℝ) (Vf : ι → κ → Fin N_j → ℝ)
@@ -252,7 +250,7 @@ theorem tracerMixingRatioStep_apply [Fintype φ] [Fintype φ_f] {N_j : ℕ}
         densityRestriction Vc Vf (dryDensityStep Vf Af dt rhoD Fd) i k := rfl
 
 /-- Conservation of global fine dry mass under `dryDensityStep` on a closed fine mesh
-(, Eq. `\ref{eqn:tracers two-step}`, left):
+(Section 4.4, Eq. (29), left):
 $\sum_{i,k,j} \rho_d^{n+1}|_{i,j}^k \widehat{V}_{i,j}^k =
 \sum_{i,k,j} \rho_d^n|_{i,j}^k \widehat{V}_{i,j}^k$. -/
 theorem dryDensityStep_global_mass_conservation
@@ -295,7 +293,7 @@ theorem dryDensityStep_global_mass_conservation
     sum_discreteDiv_mul_volume_eq_zero pairing (fun p => hVf p.1 p.2.1 p.2.2) hAf hFd
   rw [hexpand, hdiv0, mul_zero, sub_zero]
 
-/-- Property 3 (`\ref{prop:chemical conservation}`, Sections 3 and 4.4): on a closed coarse mesh,
+/-- Property 3 (Sections 3 and 4.4, `main.tex:368-374`): on a closed coarse mesh,
 the two-time-level conservative update `tracerDensityStep` conserves global tracer mass
 $\sum_{i,k} \overline{\rho}_Y|_i^k V_i^k$. -/
 theorem tracerDensityStep_global_mass_conservation [Fintype ι] [Fintype κ] [Fintype φ]
@@ -329,7 +327,7 @@ theorem tracerDensityStep_global_mass_conservation [Fintype ι] [Fintype κ] [Fi
     sum_discreteDiv_mul_volume_eq_zero pairing (fun ik => hVc ik.1 ik.2) hAc hFlux
   rw [hexpand, hdiv0, mul_zero, sub_zero]
 
-/-- Property 3 (`\ref{prop:chemical conservation}`, Eq. (10) at `main.tex:372` and Eq. (33) at
+/-- Property 3 (Eq. (10) at `main.tex:372` and Eq. (33) at
 `main.tex:609`) expressed directly in terms of $\overline{a}_Y \mathcal{A}_\rho[\rho_d]$: when
 $\overline{\rho}_Y = \overline{a}_Y \mathcal{A}_\rho[\rho_d]$, total coarse tracer mass
 $\sum_{i,k} \overline{a}_Y|_i^k \mathcal{A}_\rho[\rho_d]|_i^k V_i^k$ is conserved. -/
@@ -353,9 +351,9 @@ theorem tracerDensityStep_global_mass_conservation_of_mixingRatio
   tracerDensityStep_global_mass_conservation pairing hVc hAc fluxOp dt
     (tracerDensityOfMixingRatio Vc Vf aY rhoD) aY Fbar hFlux
 
-/-- Property 4 (`\ref{prop:chemical consistency}`, Section 3 and Section 4.4 lines 642–653):
+/-- Property 4 (Section 3 and Section 4.4, `main.tex:642-653`):
 if the coarse tracer density is initialised from a constant mixing ratio $\overline{a}_Y^n = C$
-via Eq. (`\ref{eqns:tracers conversions}`), the flux operator satisfies Requirement 3
+via Eq. (32), the flux operator satisfies Requirement 3
 ($\mathcal{F}[C, \overline{\bm{F}}_d] = C \overline{\bm{F}}_d$), and the restriction and
 divergence operators satisfy Requirement 4
 ($\mathcal{A}_\rho[\bm{\nabla}\cdot\bm{F}_d] = \overline{\bm{\nabla}}\cdot\overline{\bm{F}}_d$),
@@ -418,9 +416,9 @@ Requirement 4 (`densityRestriction_fineDiv_eq_coarseDiv_windRestriction`) with R
 theorem nestedMesh_tracerMixingRatioStep_const_preservation [Fintype φ] [Fintype φ_f]
     (mesh : NestedMeshFaces ι κ φ φ_f)
     {fluxOp : (ι → κ → ℝ) → (ι → κ → φ → ℝ) → (ι → κ → φ → ℝ)}
-    (dt : ℝ) (rhoD : ι → κ → Fin mesh.N_j → ℝ) (rhoY : ι → κ → ℝ)
-    (uExt : (i : ι) → (k : κ) → (f : φ) → Fin (mesh.N_g i k f) → ℝ)
-    (uInt : (i : ι) → (k : κ) → mesh.ι_int i k → ℝ) (C : ℝ)
+    (dt : ℝ) (rhoD : ι → κ → Fin mesh.nJ → ℝ) (rhoY : ι → κ → ℝ)
+    (uExt : (i : ι) → (k : κ) → (f : φ) → Fin (mesh.nG i k f) → ℝ)
+    (uInt : (i : ι) → (k : κ) → mesh.intFaces i k → ℝ) (C : ℝ)
     (hVf : ∀ i k j, mesh.Vf i k j ≠ 0)
     (hAc : ∀ i k f, mesh.Ac i k f ≠ 0)
     (hRhoY : rhoY = tracerDensityOfMixingRatio mesh.Vc mesh.Vf (fun _ _ => C) rhoD)
@@ -440,18 +438,18 @@ theorem nestedMesh_tracerMixingRatioStep_const_preservation [Fintype φ] [Fintyp
     (densityRestriction_fineDiv_eq_coarseDiv_windRestriction mesh uExt uInt hVf hAc)
     hDenom
 
-/-- Extension of constant mixing ratio preservation (Property 4, ,
-`main.tex:656`) to tracers in $\overline{\mathbb{V}}_\theta$ on a vertically-shifted coarse mesh
-with `N_k + 1` vertical levels (`κ = Fin (N_k + 1)`), obtained by restricting
-$\widetilde{\rho}_d$ and $\widetilde{\bm{F}}_d$ to the shifted mesh. -/
+/-- Extension of constant mixing ratio preservation (Property 4, `main.tex:656`) to tracers in
+$\overline{\mathbb{V}}_\theta$ on a vertically-shifted coarse mesh with `N_k + 1` vertical levels
+(`κ = Fin (N_k + 1)`), obtained by restricting $\widetilde{\rho}_d$ and $\widetilde{\bm{F}}_d$ to
+the shifted mesh. -/
 theorem shiftedMesh_tracerMixingRatioStep_const_preservation [Fintype φ] [Fintype φ_f] {N_k : ℕ}
     (mesh : NestedMeshFaces ι (Fin (N_k + 1)) φ φ_f)
     {fluxOp : (ι → Fin (N_k + 1) → ℝ) → (ι → Fin (N_k + 1) → φ → ℝ) →
       (ι → Fin (N_k + 1) → φ → ℝ)}
-    (dt : ℝ) (rhoDTilde : ι → Fin (N_k + 1) → Fin mesh.N_j → ℝ)
+    (dt : ℝ) (rhoDTilde : ι → Fin (N_k + 1) → Fin mesh.nJ → ℝ)
     (rhoYTilde : ι → Fin (N_k + 1) → ℝ)
-    (uExtTilde : (i : ι) → (k : Fin (N_k + 1)) → (f : φ) → Fin (mesh.N_g i k f) → ℝ)
-    (uIntTilde : (i : ι) → (k : Fin (N_k + 1)) → mesh.ι_int i k → ℝ) (C : ℝ)
+    (uExtTilde : (i : ι) → (k : Fin (N_k + 1)) → (f : φ) → Fin (mesh.nG i k f) → ℝ)
+    (uIntTilde : (i : ι) → (k : Fin (N_k + 1)) → mesh.intFaces i k → ℝ) (C : ℝ)
     (hVf : ∀ i k j, mesh.Vf i k j ≠ 0)
     (hAc : ∀ i k f, mesh.Ac i k f ≠ 0)
     (hRhoY : rhoYTilde = tracerDensityOfMixingRatio mesh.Vc mesh.Vf (fun _ _ => C) rhoDTilde)
@@ -479,9 +477,9 @@ theorem closedNestedTwoCellMesh_conservation_and_const_inst :
       (mesh : NestedMeshFaces (Fin 2) Unit (Fin 4) (Fin 4))
       (fluxOp : (Fin 2 → Unit → ℝ) → (Fin 2 → Unit → Fin 4 → ℝ) →
         (Fin 2 → Unit → Fin 4 → ℝ))
-      (dt : ℝ) (rhoD : Fin 2 → Unit → Fin mesh.N_j → ℝ) (aY : Fin 2 → Unit → ℝ)
-      (uExt : (i : Fin 2) → (k : Unit) → (f : Fin 4) → Fin (mesh.N_g i k f) → ℝ)
-      (uInt : (i : Fin 2) → (k : Unit) → mesh.ι_int i k → ℝ),
+      (dt : ℝ) (rhoD : Fin 2 → Unit → Fin mesh.nJ → ℝ) (aY : Fin 2 → Unit → ℝ)
+      (uExt : (i : Fin 2) → (k : Unit) → (f : Fin 4) → Fin (mesh.nG i k f) → ℝ)
+      (uInt : (i : Fin 2) → (k : Unit) → mesh.intFaces i k → ℝ),
       0 < dt ∧ (∀ i k j, 0 < rhoD i k j) ∧
       (∀ i k f g, uExt i k f g ≠ 0) ∧ (∀ i k e, uInt i k e ≠ 0) ∧ aY 0 () ≠ aY 1 () ∧
       (∀ i k j, mesh.Vf i k j ≠ 0) ∧ (∀ i k f, mesh.Ac i k f ≠ 0) ∧
@@ -513,11 +511,11 @@ theorem closedNestedTwoCellMesh_conservation_and_const_inst :
       twin_involutive := by intro ⟨⟨i, k⟩, f⟩; fin_cases i <;> fin_cases f <;> rfl
       twin_ne := by intro ⟨⟨i, k⟩, f⟩; fin_cases i <;> fin_cases k <;> fin_cases f <;> decide }
   let mesh : NestedMeshFaces (Fin 2) Unit (Fin 4) (Fin 4) :=
-    { N_j := unitSquareTwoByTwoMesh.N_j
+    { nJ := unitSquareTwoByTwoMesh.nJ
       hNj := unitSquareTwoByTwoMesh.hNj
-      N_g := fun _ _ f => unitSquareTwoByTwoMesh.N_g () () f
+      nG := fun _ _ f => unitSquareTwoByTwoMesh.nG () () f
       hNg := fun _ _ f => unitSquareTwoByTwoMesh.hNg () () f
-      ι_int := fun _ _ => ULift (unitSquareTwoByTwoMesh.ι_int () ())
+      intFaces := fun _ _ => ULift (unitSquareTwoByTwoMesh.intFaces () ())
       instFintypeInt := fun _ _ =>
         @Fintype.ofEquiv _ _ (unitSquareTwoByTwoMesh.instFintypeInt () ()) Equiv.ulift.symm
       Vc := fun _ _ => 1
@@ -533,13 +531,13 @@ theorem closedNestedTwoCellMesh_conservation_and_const_inst :
     fun aY Fbar i k f => (2⁻¹ * (aY i k + aY (i + 1) k)) * Fbar i k f
   let u0 : Fin 4 → Fin 2 → ℝ := fun f g =>
     (if f = 0 then 2 else if f = 1 then 1 else -1) + (if g = 0 then 1 / 2 else -(1 / 2))
-  let gFin (f : Fin 4) (g : Fin (mesh.N_g 0 () f)) : Fin 2 :=
+  let gFin (f : Fin 4) (g : Fin (mesh.nG 0 () f)) : Fin 2 :=
     finCongr (unitSquareTwoByTwoMesh_N_g () () f) g
-  let uExt : (i : Fin 2) → (k : Unit) → (f : Fin 4) → Fin (mesh.N_g i k f) → ℝ :=
+  let uExt : (i : Fin 2) → (k : Unit) → (f : Fin 4) → Fin (mesh.nG i k f) → ℝ :=
     fun i _ f g => if i = 0 then u0 f (gFin f g) else -u0 (f + 2) (gFin f g)
-  let uInt : (i : Fin 2) → (k : Unit) → mesh.ι_int i k → ℝ :=
+  let uInt : (i : Fin 2) → (k : Unit) → mesh.intFaces i k → ℝ :=
     fun i _ _ => (i : ℝ) + 1
-  let rhoD : Fin 2 → Unit → Fin mesh.N_j → ℝ := fun i _ j => (i : ℝ) + (j : ℝ) + 2
+  let rhoD : Fin 2 → Unit → Fin mesh.nJ → ℝ := fun i _ j => (i : ℝ) + (j : ℝ) + 2
   let aY : Fin 2 → Unit → ℝ := fun i _ => if i = 0 then 3 else 5
   let dt : ℝ := 1 / 2
   have hVf : ∀ i k j, mesh.Vf i k j ≠ 0 := fun _ _ _ => by dsimp only [mesh]; norm_num

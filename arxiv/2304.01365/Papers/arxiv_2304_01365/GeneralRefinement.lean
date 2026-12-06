@@ -67,7 +67,7 @@ Nonadaptive Semiquantitative Group Testing"* (`arXiv:2304.01365v1`), under stand
   `exampleB_seven_two`, `isRefinementBaseMatrix_refinementBaseMatrix`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2304_01365
 
@@ -78,7 +78,7 @@ bursts of length $\ell$ at head distance $< d$ under thresholds $\underline{\eta
 distinct valid bursts $\mathbf{b}^i \ne \mathbf{b}^j$ with $|i - j| < d$ produces distinct
 quantized outcome vectors
 $\underline{\eta}(\mathbf{M}\mathbf{b}^i) \ne \underline{\eta}(\mathbf{M}\mathbf{b}^j)$. -/
-def DistinguishesBurstsLt (d n ℓ : ℕ) {s m : ℕ} (T : Thresholds s n)
+@[expose] def DistinguishesBurstsLt (d n ℓ : ℕ) {s m : ℕ} (T : Thresholds s n)
     (M : Fin m → Fin n → ℕ) : Prop :=
   IsBinaryMatrix M ∧
     ∀ i j : ℕ, i + ℓ ≤ n → j + ℓ ≤ n → i ≠ j → burstDist i j < d →
@@ -89,7 +89,8 @@ theorem DistinguishesBurstsLt_def (d n ℓ : ℕ) {s m : ℕ} (T : Thresholds s 
     DistinguishesBurstsLt d n ℓ T M ↔
       IsBinaryMatrix M ∧
         ∀ i j : ℕ, i + ℓ ≤ n → j + ℓ ≤ n → i ≠ j → burstDist i j < d →
-          measOutcome T M (fixedBurstVec n ℓ i) ≠ measOutcome T M (fixedBurstVec n ℓ j) := Iff.rfl
+          measOutcome T M (fixedBurstVec n ℓ i) ≠ measOutcome T M (fixedBurstVec n ℓ j)
+  := by rfl
 
 /-- For any threshold sequence $T : \text{Thresholds } s\ n$ with $0 < s$ and largest threshold
 $\eta_s = T.\eta(s - 1)$, quantizing $\eta_s - 1$ yields $s - 1$. -/
@@ -127,7 +128,8 @@ theorem Thresholds.quantize_last_sub_one_add_bit {s n : ℕ} (T : Thresholds s n
 
 /-- The single-threshold sequence $(\eta_s)$ retaining only the largest threshold
 $\eta_s = T.\eta(s - 1)$ of a threshold sequence $T : \text{Thresholds } s\ n$ ($0 < s$). -/
-def singleLargestThreshold {s n : ℕ} (T : Thresholds s n) (hs : 0 < s) : Thresholds 1 n where
+@[expose] def singleLargestThreshold {s n : ℕ} (T : Thresholds s n) (hs : 0 < s) :
+    Thresholds 1 n where
   η _ := T.η ⟨s - 1, Nat.sub_lt hs Nat.one_pos⟩
   pos _ := T.pos ⟨s - 1, Nat.sub_lt hs Nat.one_pos⟩
   strictMono _ _ hij := by omega
@@ -156,7 +158,7 @@ theorem measOutcome_ne_of_singleLargestThreshold {s m n : ℕ} (T : Thresholds s
       measOutcome (singleLargestThreshold T hs) M b₂) :
     measOutcome T M b₁ ≠ measOutcome T M b₂ := by
   intro hEq; apply hne; ext r; have hr := congrFun hEq r
-  simp only [measOutcome_apply, quantize_singleLargestThreshold] at hr ⊢; rw [hr]
+  simp only [measOutcome_apply, quantize_singleLargestThreshold T hs] at hr ⊢; rw [hr]
 
 theorem DistinguishesBurstsLt.of_singleLargestThreshold {d n ℓ s m : ℕ} {T : Thresholds s n}
     (hs : 0 < s) {M : Fin m → Fin n → ℕ}
@@ -180,7 +182,8 @@ def binaryComp {h w : ℕ} (B : Fin h → Fin w → ℕ) : Fin h → Fin w → �
 
 @[simp]
 theorem binaryComp_apply {h w : ℕ} (B : Fin h → Fin w → ℕ) (r : Fin h) (j : Fin w) :
-    binaryComp B r j = 1 - B r j := rfl
+    binaryComp B r j = 1 - B r j := by
+  rfl
 
 theorem IsBinaryMatrix.binaryComp {h w : ℕ} {B : Fin h → Fin w → ℕ} (hbin : IsBinaryMatrix B) :
     IsBinaryMatrix (Papers.arxiv_2304_01365.binaryComp B) := by
@@ -226,7 +229,8 @@ def refinementNeg {hB ℓ : ℕ} (B : Fin hB → Fin ℓ → ℕ) : Fin hB → F
 
 @[simp]
 theorem refinementNeg_apply {hB ℓ : ℕ} (B : Fin hB → Fin ℓ → ℕ) (r : Fin hB) (j : Fin ℓ) :
-    refinementNeg B r j = if B r j = 1 ∧ shiftLeftCols B r j = 0 then 1 else 0 := rfl
+    refinementNeg B r j = if B r j = 1 ∧ shiftLeftCols B r j = 0 then 1 else 0 := by
+  rfl
 
 theorem isBinaryMatrix_refinementNeg {hB ℓ : ℕ} (B : Fin hB → Fin ℓ → ℕ) :
     IsBinaryMatrix (refinementNeg B) := by
@@ -242,7 +246,8 @@ def refinementPos {hB ℓ : ℕ} (B : Fin hB → Fin ℓ → ℕ) : Fin hB → F
 @[simp]
 theorem refinementPos_apply {hB ℓ : ℕ} (B : Fin hB → Fin ℓ → ℕ) (r : Fin hB) (j : Fin ℓ) :
     refinementPos B r j =
-      if j.1 + 1 = ℓ then 1 else if B r j = 0 ∧ shiftLeftCols B r j = 1 then 1 else 0 := rfl
+      if j.1 + 1 = ℓ then 1 else if B r j = 0 ∧ shiftLeftCols B r j = 1 then 1 else 0 := by
+  rfl
 
 theorem isBinaryMatrix_refinementPos {hB ℓ : ℕ} (B : Fin hB → Fin ℓ → ℕ) :
     IsBinaryMatrix (refinementPos B) := by
@@ -254,7 +259,8 @@ def refinementFromBase (n : ℕ) {hB ℓ : ℕ} (B : Fin hB → Fin ℓ → ℕ)
   periodicCols n (hcat (refinementNeg B) (refinementPos B))
 
 theorem refinementFromBase_def (n : ℕ) {hB ℓ : ℕ} (B : Fin hB → Fin ℓ → ℕ) :
-    refinementFromBase n B = periodicCols n (hcat (refinementNeg B) (refinementPos B)) := rfl
+    refinementFromBase n B = periodicCols n (hcat (refinementNeg B) (refinementPos B)) := by
+  rfl
 
 theorem isBinaryMatrix_refinementFromBase (n : ℕ) {hB ℓ : ℕ} (B : Fin hB → Fin ℓ → ℕ) :
     IsBinaryMatrix (refinementFromBase n B) :=
@@ -554,7 +560,8 @@ def shiftedGrayBlock (c h i : ℕ) : Fin c → Fin (2 ^ h) → ℕ :=
 theorem shiftedGrayBlock_apply (c h i : ℕ) (r : Fin c) (j : Fin (2 ^ h)) :
     shiftedGrayBlock c h i r j =
       let d := (r.1 + c - i % c) % c
-      if d = 0 then 1 else if hd : d - 1 < h then grayCode 2 h ⟨d - 1, hd⟩ j else 0 := rfl
+      if d = 0 then 1 else if hd : d - 1 < h then grayCode 2 h ⟨d - 1, hd⟩ j else 0 := by
+  rfl
 
 theorem isBinaryMatrix_shiftedGrayBlock (c h i : ℕ) :
     IsBinaryMatrix (shiftedGrayBlock c h i) := by
@@ -575,7 +582,8 @@ def refinementBaseMatrix (c h : ℕ) : Fin c → Fin (c * 2 ^ h + 1) → ℕ :=
 
 @[simp]
 theorem refinementBaseMatrix_zero (c h : ℕ) (r : Fin c) :
-    refinementBaseMatrix c h r 0 = 0 := rfl
+    refinementBaseMatrix c h r 0 = 0 := by
+  rfl
 
 theorem isBinaryMatrix_refinementBaseMatrix (c h : ℕ) :
     IsBinaryMatrix (refinementBaseMatrix c h) := by
@@ -1027,7 +1035,7 @@ theorem isRefinementBaseMatrix_refinementBaseMatrix {c h : ℕ} (hh : 0 < h)
   isBinary := isBinaryMatrix_refinementBaseMatrix c h
   cols_injective := refinementBaseMatrix_cols_injective hc
   col_ne_binaryComp := refinementBaseMatrix_col_ne_binaryComp hc
-  first_col_zero _ _ := rfl
+  first_col_zero _ _ := by rfl
   card_neg_one := refinementBaseMatrix_card_neg_one hh hc
 
 /-- For $c = h_{\mathbf{B}} = 7$ and $h = 2$ ($\ell = 29$, $\eta_s = 2^{2-1} + 2 = 4$),
@@ -1058,7 +1066,8 @@ def generalRefinementMatrix (n c h : ℕ) : Fin c → Fin n → ℕ :=
   refinementFromBase n (refinementBaseMatrix c h)
 
 theorem generalRefinementMatrix_def (n c h : ℕ) :
-    generalRefinementMatrix n c h = refinementFromBase n (refinementBaseMatrix c h) := rfl
+    generalRefinementMatrix n c h = refinementFromBase n (refinementBaseMatrix c h) := by
+  rfl
 
 theorem isBinaryMatrix_generalRefinementMatrix (n c h : ℕ) :
     IsBinaryMatrix (generalRefinementMatrix n c h) :=
@@ -1107,5 +1116,9 @@ theorem benchmark_generalRefinement_seven_two :
    (theorem_General_Refined (n := 60) (c := 7) (h := 2)
       (singleLargestThreshold benchmarkThresholds60 (by decide))
       Nat.one_pos (by decide) (by decide) rfl).1⟩
+
+attribute [nolint defsWithUnderscore] DistinguishesBurstsLt singleLargestThreshold binaryComp
+  refinementNeg refinementPos refinementFromBase shiftedGrayBlock refinementBaseMatrix
+  generalRefinementMatrix benchmarkThresholds60
 
 end Papers.arxiv_2304_01365

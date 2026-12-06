@@ -11,7 +11,6 @@ module
 
 public import PaperLib.Optimization.Conic.FinitelyGenerated
 public import PaperLib.Optimization.Conic.ProperCone
-public import PaperLib.Optimization.IntegerProgramming.Basic
 public import Mathlib.Data.EReal.Basic
 
 import Mathlib.Tactic.Linarith
@@ -33,8 +32,8 @@ Machine Learning* (`arXiv:2310.19920`, INFORMS Journal on Computing, 2023).
 
 ## Source correspondence
 
-- `CGLP.tex` lines 240--256 (`\label{prop:projection}` setup)
-- `CGLP.tex` lines 321--436 (`\label{sec:classification}` setup)
+- `CGLP.tex` lines 240--256 (Proposition 1 setup)
+- `CGLP.tex` lines 321--436 (Section 2 setup)
 
 ## Formalization Notes
 

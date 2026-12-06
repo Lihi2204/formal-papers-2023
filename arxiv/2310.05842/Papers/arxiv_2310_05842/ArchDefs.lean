@@ -13,7 +13,6 @@ module
 public import Mathlib.Analysis.InnerProductSpace.SingularValues
 public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 public import Mathlib.Analysis.SpecialFunctions.Sigmoid
-public import Mathlib.LinearAlgebra.Matrix.Hermitian
 public import Papers.arxiv_2310_05842.Defs
 
 /-!
@@ -37,34 +36,33 @@ under standard Lean axioms:
 
 ## Main declarations
 
-- `Papers.«arxiv-2310.05842».dimpaRowNorm`, `Papers.«arxiv-2310.05842».dimpaTargetNorm`,
-  `Papers.«arxiv-2310.05842».dimpaEmbed2Hop`, `Papers.«arxiv-2310.05842».initialAnglesDimpa`,
-  `Papers.«arxiv-2310.05842».initialAnglesSlice`.
-- `Papers.«arxiv-2310.05842».angularHermitianMatrix`,
-  `Papers.«arxiv-2310.05842».projectedGradStep`, `Papers.«arxiv-2310.05842».projectedGradSteps`.
-- `Papers.«arxiv-2310.05842».rot2D`, `Papers.«arxiv-2310.05842».alignmentMatrix`,
-  `Papers.«arxiv-2310.05842».chordalMSEFromSVD`, `Papers.«arxiv-2310.05842».averageNormalizedError`.
+- `Papers.arxiv_2310_05842.dimpaRowNorm`, `Papers.arxiv_2310_05842.dimpaTargetNorm`,
+  `Papers.arxiv_2310_05842.dimpaEmbed2Hop`, `Papers.arxiv_2310_05842.initialAnglesDimpa`,
+  `Papers.arxiv_2310_05842.initialAnglesSlice`.
+- `Papers.arxiv_2310_05842.angularHermitianMatrix`,
+  `Papers.arxiv_2310_05842.projectedGradStep`, `Papers.arxiv_2310_05842.projectedGradSteps`.
+- `Papers.arxiv_2310_05842.rot2D`, `Papers.arxiv_2310_05842.alignmentMatrix`,
+  `Papers.arxiv_2310_05842.chordalMSEFromSVD`, `Papers.arxiv_2310_05842.averageNormalizedError`.
 
 ## Source correspondence
 
 Anchored to `ICLR2024.tex` (`arXiv:2310.05842v1`) and
 `projected_algorithm.tex`:
 
-- Sections 5.1–5.2 and Appendix A.2 (`\label{eq:z_s_dimpa}`, `\label{eq:gnnsync_dimpa_z}`,
-  `\label{eq:gnnsync_innerproduct}`, `\label{eq:gnnsync_innerproduct_ksync}`,
+- Sections 5.1–5.2 and Appendix A.2 (Eqs. (7), (8), (12), and (13),
   `ICLR2024.tex:309-327, 507-577`): `dimpaRowNorm`, `dimpaRowNorm_apply`, `dimpaTargetNorm`,
   `dimpaTargetNorm_def`, `reluMatrix`, `reluMatrix_def`, `reluMatrix_apply`, `sigmoidMatrix`,
   `sigmoidMatrix_def`, `sigmoidMatrix_apply`, `dimpaHopOperator`, `dimpaHopOperator_def`,
   `dimpaEmbed2Hop`, `dimpaEmbed2Hop_def`, `initialAnglesDimpa`, `initialAnglesDimpa_def`,
   `initialAnglesDimpa_apply`, `initialAnglesSlice`, `initialAnglesSlice_apply`.
-- Section 5.3 and Algorithm 1 (`\label{algo:projected}`, `ICLR2024.tex:161, 329-337`,
+- Section 5.3 and Algorithm 1 (`ICLR2024.tex:161, 329-337`,
   `projected_algorithm.tex:12-25`): `angularHermitianMatrix`, `angularHermitianMatrix_apply`,
   `angularHermitianMatrix_of_eq_zero`, `angularHermitianMatrix_of_ne_zero`,
   `groupAngularHermitianMatrix`, `groupAngularHermitianMatrix_def`, `complexAngleModTwoPi`,
   `complexAngleModTwoPi_def`, `projectedGradStep`, `projectedGradStep_apply`, `projectedGradSteps`,
   `projectedGradSteps_zero`, `projectedGradSteps_succ`.
-- Appendices C.4 and D.1 (`\label{app_sec:MSE}`, `\label{app_sec:main_full}`,
-  `ICLR2024.tex:759-777`): `rot2D`, `rot2D_def`, `rot2D_zero_zero`, `rot2D_zero_one`,
+- Appendices C.4 and D.1 (`ICLR2024.tex:759-777`):
+  `rot2D`, `rot2D_def`, `rot2D_zero_zero`, `rot2D_zero_one`,
   `rot2D_one_zero`, `rot2D_one_one`, `alignmentMatrix`, `alignmentMatrix_def`,
   `chordalMSEFromSVD`, `chordalMSEFromSVD_def`, `averageNormalizedError`,
   `averageNormalizedError_def`.

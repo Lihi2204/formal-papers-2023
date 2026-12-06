@@ -55,7 +55,7 @@ Corresponds to Section 3 (lines 471–543) of
 - Enumeration of non-isomorphic super edge-magic labelings of $K_{1, n} \cup lK_1$ (lines 471–491).
 - Consecutiveness of leaf labels (lines 493–495) and strict order reversal of vertex labels under
   complementary super edge-magic labelings (lines 497–512).
-- Valence formulas, consecutive-valence characterizations (`\label{fact2}`, lines 514–540), and
+- Valence formulas, consecutive-valence characterizations (Fact 2, lines 514–540), and
   low/high characteristics $\gamma, \Gamma$ (lines 541–543).
 
 ## Formalization Notes
@@ -71,7 +71,7 @@ Corresponds to Section 3 (lines 471–543) of
    into $\mathrm{val}(f) = f(x) + f(y_1) + 2n + l + 1$ yields
    $\mathrm{val}(f) = f(x) + f(y_n) + l + n + 2$ (`valence_eq_center_add_leafMax`), whereas line
    517 omits $+ l$ (`counterexample_starUnion_one_one_valence_leafMax`). Because $+ l$ cancels on
-   both sides, `\label{fact2}` (lines 525–540) holds verbatim. See `README.md#formalization-notes`.
+   both sides, Fact 2 (lines 525–540) holds verbatim. See `README.md#formalization-notes`.
 -/
 
 public section
@@ -87,6 +87,7 @@ section StarHelpers
 /-- Canonical simple graph carrier for $K_{1, n} \sqcup lK_1$: the disjoint union of the star
 `completeBipartiteGraph Unit (Fin n)` (center `.inl (.inl ())` and leaves `.inl (.inr i)`) with `l`
 isolated vertices `(⊥ : SimpleGraph (Fin l))` (`.inr j`). -/
+@[nolint defsWithUnderscore]
 abbrev starUnion (n l : ℕ) : SimpleGraph ((Unit ⊕ Fin n) ⊕ Fin l) :=
   completeBipartiteGraph Unit (Fin n) ⊕g (⊥ : SimpleGraph (Fin l))
 
@@ -164,6 +165,7 @@ lemma inducedEdgeSums_starUnion (n l : ℕ) (v : (Unit ⊕ Fin n) ⊕ Fin l → 
          by rintro ⟨i, rfl⟩; exact ⟨.inl (.inl ()), .inl (.inr i), Or.inl ⟨i, rfl, rfl⟩, rfl⟩⟩
 
 /-- The set of labels assigned to the $n$ leaves of `starUnion n l` by a labeling `f`. -/
+@[nolint defsWithUnderscore]
 def leafLabels {n l : ℕ} (f : ((Unit ⊕ Fin n) ⊕ Fin l) ⊕ (starUnion n l).edgeSet → ℕ) : Set ℕ :=
   Set.range fun i : Fin n ↦ f (.inl (.inl (.inr i)))
 
@@ -176,6 +178,7 @@ lemma mem_leafLabels_iff {n l : ℕ}
     y ∈ leafLabels f ↔ ∃ i : Fin n, f (.inl (.inl (.inr i))) = y := Iff.rfl
 
 /-- Minimum leaf label $y_{\min}(f)$ on `starUnion n l` (`0` when `n = 0`). -/
+@[nolint defsWithUnderscore]
 noncomputable def leafMin {n l : ℕ}
     (f : ((Unit ⊕ Fin n) ⊕ Fin l) ⊕ (starUnion n l).edgeSet → ℕ) : ℕ :=
   sInf (leafLabels f)
@@ -184,6 +187,7 @@ lemma leafMin_def {n l : ℕ} (f : ((Unit ⊕ Fin n) ⊕ Fin l) ⊕ (starUnion n
     leafMin f = sInf (leafLabels f) := by rfl
 
 /-- Maximum leaf label $y_{\max}(f)$ on `starUnion n l` (`0` when `n = 0`). -/
+@[nolint defsWithUnderscore]
 noncomputable def leafMax {n l : ℕ}
     (f : ((Unit ⊕ Fin n) ⊕ Fin l) ⊕ (starUnion n l).edgeSet → ℕ) : ℕ :=
   sSup (leafLabels f)
@@ -452,10 +456,12 @@ theorem counterexample_starUnion_one_one_valence_leafMax :
   exact ⟨f, hf, by rw [hfc, hmax, hlmin]; omega⟩
 
 /-- Subtype of all super edge-magic labelings of a finite simple graph `G`. -/
+@[nolint defsWithUnderscore]
 abbrev SuperEdgeMagicSet {V : Type*} [Fintype V] (G : SimpleGraph V) : Type _ :=
   {f : V ⊕ G.edgeSet → ℕ // ∃ k, G.IsSuperEdgeMagicLabeling f k}
 
 /-- Setoid of super edge-magic labelings of `G` modulo `AreIsomorphicLabelings G`. -/
+@[nolint defsWithUnderscore]
 def superEdgeMagicSetoid {V : Type*} [Fintype V] (G : SimpleGraph V) :
     Setoid (SuperEdgeMagicSet G) where
   r a b := AreIsomorphicLabelings G a.1 b.1

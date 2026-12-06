@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tomoyuki Yamakami, "Power of Counting by
-   Nonuniform Families of Polynomial-Size Finite Automata", arXiv:2310.18965,
+   Nonuniform Families of Polynomial-Size Finite Automata", arXiv:2310.18965v1,
    https://arxiv.org/abs/2310.18965, DOI: https://doi.org/10.1016/j.ic.2025.105372. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -28,7 +28,7 @@ import Papers.arxiv_2310_18965.UniqueDisjointnessSep
 /-!
 # Section 6: Non-Closure of `1#` under Functional Operations and Non-Vacuity Witnesses
 
-This module formalizes Section 6 of `arXiv:2310.18965`:
+This module formalizes Section 6 of `arXiv:2310.18965v1`:
 
 * **Theorem 6.1 (`theorem_6_1_functional_operation`)**: `1#` is not closed under any of the six
   functional operations: minimum (`minFamily`), maximum (`maxFamily`), proper subtraction
@@ -200,9 +200,9 @@ private lemma powMinusOneNFA_acceptCount {Sym : Type*} {B : ℕ} (hB : 1 ≤ B) 
 
 /-! ### 2. Theorem 6.1: Non-Closure of `1#` under Six Functional Operations -/
 
-/-- **Theorem 6.1 (`\label{functional-operation}`, line 1312)**: `1#` is not closed under any of the
-six functional operations: minimum, maximum, proper subtraction, integer division, proper decrement,
-and integer division by two. -/
+/-- **Theorem 6.1 (`counting-nfa-2023-web-posting-ver01.tex:1312`)**:
+`1#` is not closed under any of the six functional operations: minimum, maximum, proper
+subtraction, integer division, proper decrement, and integer division by two. -/
 theorem theorem_6_1_functional_operation :
     (∃ (Sym : Type) (_ : Fintype Sym) (_ : Nonempty Sym),
       ¬ ∀ F ∈ OneSharp Sym, ∀ G ∈ OneSharp Sym, minFamily F G ∈ OneSharp Sym) ∧
@@ -365,7 +365,7 @@ theorem theorem_6_1_functional_operation :
     refine ⟨Sym, hF, hN, fun hcl ↦ hnot fun F hF_mem ↦ ?_⟩
     have heq : intDivTwoFamily F = intDivFamily F (fun _ _ ↦ some 2) := by
       funext n x; simp only [intDivTwoFamily_apply, intDivFamily_apply, unaryOpFamily_apply]
-      cases F n x <;> simp [intDivTwo_eq_div, intDiv_eq_div]
+      cases F n x <;> simp [intDivTwo_eq_fdiv, intDiv_eq_fdiv]
     rw [heq]
     exact hcl F hF_mem _ (constNatFamily_mem_OneSharp 2)
   exact ⟨hmin, hmax, hsub, hdiv, hdec, hdiv2⟩

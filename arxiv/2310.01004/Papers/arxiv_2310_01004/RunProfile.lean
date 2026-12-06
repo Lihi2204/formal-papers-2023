@@ -16,30 +16,18 @@ import Mathlib.Data.Finset.Max
 import Mathlib.Data.Fintype.Pigeonhole
 
 /-!
-# Section 4 (Part 2): Run Profiles, Finished Run-Like Flows, `Adv`/`Prev`, and Overflow Note
+# Section 4 (Part 2): Run Profiles and Single-Line Enumeration of `𝒳`
 
-This module completes the combinatorial theory of Section 4 (`local-rec-arrival.tex`, lines
-236–407) of Thomas Webster, *The Recursive Arrival Problem* (`arXiv:2310.01004`):
+This module develops run profiles and single-line traversal for Section 4
+(`local-rec-arrival.tex`, lines 236–305) of Thomas Webster, *The Recursive Arrival Problem*
+(`arXiv:2310.01004`):
 
 * Computable single-step increment (`computeIncPair`) and decrement (`computeDecPair`) functions
-  implementing Lemmas 4.1–4.2 and generating the deterministic line `recFlowLine` enumerating `𝒳`.
-* Recursive run profiles `Run(G, t)` (`recRunProfile`, `local-rec-arrival.tex:236-240`) and exact
-  equivalence `X ∈ 𝒳 ↔ ∃ t : ℕ, X = Run(G, t)` (`isRunLikeRSF_iff_exists_recRunProfile`,
-  `local-rec-arrival.tex:289`).
-* Component state-space pigeonhole bound (`2 ^ (2 * |V_l|)`), overflowing, just-overflowing,
-  post-overflowing, and finished run-like recursive switching flows
-  (`local-rec-arrival.tex:336-348`), existence and uniqueness of a finished run-like recursive
-  switching flow `X* ∈ 𝒳` (lying in
-  `ℱ^N` for `N = 2 ^ (2 * max_l |V_l|) + 1`), and exact certification of termination at exit `d`
-  versus non-termination (`local-rec-arrival.tex:354-359`).
-* The local-search successor `advFlow` (`Adv`) and predecessor `prevFlow` (`Prev`) on `ℱ^N` with
-  potential `flowVal` (`Val`), satisfying all Unique End of Potential Line axioms
-  (`local-rec-arrival.tex:374-407`).
-* Public counterexample theorem `literal_justOverflowing_counterexample` documenting the
-  last-used-edge subtlety in the literal `just-overflowing`/`post-overflowing` wording
-  (`local-rec-arrival.tex:340-345`): on a 1-component 5-node instance, for *every* function
-  `p : ℕ → ℕ`, two distinct flows `X₁ ≠ X₂` in `𝒳 ∩ ℱ^{2^{p(5)} + 1}` satisfy the literal
-  `just-overflowing` predicate while `Adv_lit(Prev_lit(X₂)) ≠ X₂ ≠ 0`.
+  implementing Lemmas 4.1–4.2 and generating the deterministic line `recFlowLine` enumerating `𝒳`
+  (`isRunLikeRSF_iff_recFlowLine`).
+* Recursive run profiles `Run(G, t)` (`recRunProfile`, `local-rec-arrival.tex:236-240`), first
+  visit/entry times (`firstEntryTime`), summary steps (`compSummaryStep`), and line-to-run
+  milestones (`LineRunMilestone`).
 -/
 
 public section
@@ -1471,6 +1459,11 @@ theorem milestone_zero : G.LineRunMilestone 0 0 G.zeroFlow where
     · exact ⟨0, hS0, le_rfl, hfv0⟩
 
 end SingleLine
+
+attribute [nolint defsWithUnderscore] instDecidableIsCompleteRSF instDecidableIsLassoedRSF
+  prevPendingComp computeIncPair instDecidableIsCompLastUsedPred computeDecPair recFlowLine
+  firstEntryTime firstCompExitTime IsFirstVisitTime compVisitTimes runVertexAt countEdgeSteps
+  recRunProfile compSummaryStep SwitchMatchesFlow
 
 end RecArrivalGraph
 

@@ -884,4 +884,7 @@ theorem nondetSUBAWitness_pipeline :
 
 end SUBAWitness
 
+attribute [nolint defsWithUnderscore]
+  SUBAUFAState subaToUFA ufaToM2MA tailRuns acceptingRuns subaToM2MA nondetSUBAWitness
+
 end Papers.arxiv_2301_04077

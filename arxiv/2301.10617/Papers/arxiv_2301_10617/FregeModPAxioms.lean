@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jan Krajíček, "Extended Nullstellensatz
-   proof systems", arXiv:2301.10617v1, https://arxiv.org/abs/2301.10617, DOI:
+   proof systems", arXiv:2301.10617v3, https://arxiv.org/abs/2301.10617, DOI:
    https://doi.org/10.1090/proc/16709. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 This module proves the bounded-degree `InNSIdeal` congruence rules for flattened $\vee$ and
 $\wedge$ gates (`inNSIdeal_or_congr`, `inNSIdeal_and_congr`) and uses them to derive the
 inductive biconditional $\mathrm{MOD}_{p, i}$ axiom schema `(c)` in bounded-degree Extended
-Nullstellensatz (`inNSIdeal_mod_axiom_line`) for Theorem `\label{2.2}` (`(BIKPRS, Thm. 6.7(1))`).
+Nullstellensatz (`inNSIdeal_mod_axiom_line`) for Theorem 5.2 (`(BIKPRS, Thm. 6.7(1))`).
 
 ## Main declarations
 
@@ -38,7 +38,7 @@ Nullstellensatz (`inNSIdeal_mod_axiom_line`) for Theorem `\label{2.2}` (`(BIKPRS
 
 ## Source correspondence
 
-- `main.tex` (Section 5, lines 791–806 & 831–850): bounded-degree
+- `main.tex` (Section 5, lines 819–826 & 852–885): bounded-degree
   polynomial simulation of the inductive biconditional $\mathrm{MOD}_{p, i}$ axiom `(c)`.
 
 ## Formalization Notes

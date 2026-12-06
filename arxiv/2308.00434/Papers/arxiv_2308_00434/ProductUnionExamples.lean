@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Roberto Cominetti, Valerio Dose, Marco
-   Scarsini, "Monotonicity of Equilibria in Nonatomic Congestion Games", arXiv:2308.00434 (v1),
+   Scarsini, "Monotonicity of Equilibria in Nonatomic Congestion Games", arXiv:2308.00434 (v2),
    https://arxiv.org/abs/2308.00434, DOI: https://doi.org/10.1016/j.ejor.2024.01.050. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -16,12 +16,12 @@ public import Papers.arxiv_2308_00434.ProductUnionRouting
 public import Papers.arxiv_2308_00434.Continuity
 
 /-!
-# Section 5 Examples, Braess Wheatstone Network, Remarks 8–9, and Theorem 11 Counterexample
+# Section 5 Examples, Braess Wheatstone Network, Remarks 24 and 28, and Theorem 27
 
 This module formalizes the concrete network examples, equilibrium characterizations, structural
-non-product-union results, and routing condition separations from Section 1 (Figure 2) and
-Section 5 of Roberto Cominetti, Valerio Dose, and Marco Scarsini,
-*"Monotonicity of Equilibria in Nonatomic Congestion Games"* (`arXiv:2308.00434v1`).
+non-product-union results, and routing condition separations from Section 2 (Example 4 / Figure 2)
+and Section 5 of Roberto Cominetti, Valerio Dose, and Marco Scarsini,
+*"Monotonicity of Equilibria in Nonatomic Congestion Games"* (`arXiv:2308.00434v2`).
 
 ## Main declarations
 
@@ -60,21 +60,21 @@ Section 5 of Roberto Cominetti, Valerio Dose, and Marco Scarsini,
 
 ## Source correspondence
 
-- Section 1, Figure 2: Wheatstone network and equilibrium load
+- Section 2, Example 4 / Figure 2: Wheatstone network and equilibrium load
   table across `[0, 1]`, `[1, 2]`, and `[2, ∞)`.
-- Section 5: Example 4, Example 5, Remark 8, Remark 9, and Theorem 11.
+- Section 5: Example 20, Example 21, Remark 24, Remark 28, and Theorem 27.
 
 ## Formalization Notes
 
-- Remark 9 states that Braess' classical Wheatstone network satisfies both condition (ii)
+- Remark 28 states that Braess' classical Wheatstone network satisfies both condition (ii)
   (`HasFixedVertexSequence`) and condition (iii) (`HasEdgeExchangeClosure`) while failing (i)
   (`IsSeriesParallelGraph`). In fact, its three routes visit `[O, v₁, v₂, D]`, `[O, v₁, D]`, and
   `[O, v₂, D]`, so condition (ii) also fails (`braessCRG_not_hasFixedVertexSequence`), while
   condition (iii) holds (`braessCRG_hasEdgeExchangeClosure`) and condition (i) fails
   (`braessCRG_not_isSeriesParallelGraph`).
-- Theorem 11 states its routing converse without
+- Theorem 27 states its routing converse without
   restricting to a single commodity (`|H| = 1`); in the multi-commodity setting (`|H| ≥ 2`) a
-   two-commodity common-OD series-parallel game on `chainSPGraph 1` satisfies (i)–(iii) without
+  two-commodity common-OD series-parallel game on `chainSPGraph 1` satisfies (i)–(iii) without
   being equivalent to any product-union congestion game.
 -/
 
@@ -137,23 +137,26 @@ def braessRouteTop : List (Fin 5) := [0, 3]
 def braessRouteBot : List (Fin 5) := [1, 4]
 
 private theorem braessRouteMid_isDirectedPath :
-    IsDirectedWalk braessGraph 0 3 braessRouteMid ∧ braessRouteMid.Nodup :=
-  ⟨IsDirectedWalk.cons 0 [2, 4] rfl rfl
+    IsDirectedPath braessGraph 0 3 braessRouteMid := by
+  rw [isDirectedPath_def]
+  exact ⟨IsDirectedWalk.cons 0 [2, 4] rfl rfl
     (IsDirectedWalk.cons 2 [4] rfl rfl
       (IsDirectedWalk.cons 4 [] rfl rfl (IsDirectedWalk.nil 3))),
-   by decide⟩
+   by simp [walkVertices_def, braessRouteMid, braessGraph]⟩
 
 private theorem braessRouteTop_isDirectedPath :
-    IsDirectedWalk braessGraph 0 3 braessRouteTop ∧ braessRouteTop.Nodup :=
-  ⟨IsDirectedWalk.cons 0 [3] rfl rfl
+    IsDirectedPath braessGraph 0 3 braessRouteTop := by
+  rw [isDirectedPath_def]
+  exact ⟨IsDirectedWalk.cons 0 [3] rfl rfl
     (IsDirectedWalk.cons 3 [] rfl rfl (IsDirectedWalk.nil 3)),
-   by decide⟩
+   by simp [walkVertices_def, braessRouteTop, braessGraph]⟩
 
 private theorem braessRouteBot_isDirectedPath :
-    IsDirectedWalk braessGraph 0 3 braessRouteBot ∧ braessRouteBot.Nodup :=
-  ⟨IsDirectedWalk.cons 1 [4] rfl rfl
+    IsDirectedPath braessGraph 0 3 braessRouteBot := by
+  rw [isDirectedPath_def]
+  exact ⟨IsDirectedWalk.cons 1 [4] rfl rfl
     (IsDirectedWalk.cons 4 [] rfl rfl (IsDirectedWalk.nil 3)),
-   by decide⟩
+   by simp [walkVertices_def, braessRouteBot, braessGraph]⟩
 
 /-- The classical single-commodity Braess Wheatstone routing game on `braessGraph` with origin `0`
 and destination `3`. -/
@@ -177,6 +180,10 @@ def braessCRG : ConstrainedRoutingGame (Fin 4) (Fin 5) Unit where
     · exact braessRouteMid_isDirectedPath
     · exact braessRouteTop_isDirectedPath
     · exact braessRouteBot_isDirectedPath
+  routes_ne_nil := by
+    rintro ⟨⟩ p hp
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hp
+    rcases hp with rfl | rfl | rfl <;> simp [braessRouteMid, braessRouteTop, braessRouteBot]
   routes_toFinset_injOn := by
     rintro ⟨⟩ p₁ hp₁ p₂ hp₂ hfin
     simp only [Finset.coe_insert, Finset.coe_singleton, Set.mem_insert_iff,
@@ -211,11 +218,10 @@ private theorem braessGraph_walk_from_two {p : List (Fin 5)}
 `braessGraph`, witnessing that `braessCRG` is an unconstrained single-OD routing game. -/
 theorem mem_braessCRG_routes_iff_isDirectedPath (p : List (Fin 5)) :
     p ∈ braessCRG.routes () ↔ IsDirectedPath braessCRG.graph 0 3 p := by
-  rw [isDirectedPath_def]
   constructor
-  · intro hp
-    exact braessCRG.routes_isDirectedPath () p hp
-  · rintro ⟨hw, _⟩
+  · exact braessCRG.routes_isDirectedPath () p
+  · rw [isDirectedPath_def]
+    rintro ⟨hw, _⟩
     change IsDirectedWalk braessGraph 0 3 p at hw
     cases hw with
     | @cons _ b₁ _ e₁ q₁ hs₁ hd₁ hw₁ =>
@@ -529,7 +535,7 @@ theorem braessGame_not_hasMES : ¬ braessGame.HasMES := by
     (isDemand_braessDemand (r := 2) (by norm_num)) (fun _ ↦ by simp) 2
   linarith
 
-/-! ### Example 4: Series-Parallel Embedding of Fisk's Network -/
+/-! ### Example 20: Series-Parallel Embedding of Fisk's Network -/
 
 /-- The three-vertex, five-edge directed multigraph embedding Fisk's network on vertices `a = 0`,
 `b = 1`, `c = 2` with original links `0 : 0 → 1`, `1 : 1 → 2`, `2 : 0 → 2` and zero-cost bypass
@@ -596,20 +602,31 @@ def fiskEmbeddedCRG : ConstrainedRoutingGame (Fin 3) (Fin 5) (Fin 3) where
   routes := fiskEmbeddedRoutes
   routes_nonempty h := by fin_cases h <;> simp [fiskEmbeddedRoutes]
   routes_isDirectedPath h p hp := by
+    rw [isDirectedPath_def]
     fin_cases h
     · simp only [fiskEmbeddedRoutes, Finset.mem_singleton] at hp
       subst hp
       exact ⟨IsDirectedWalk.cons 0 [4] rfl rfl
-        (IsDirectedWalk.cons 4 [] rfl rfl (IsDirectedWalk.nil 2)), by decide⟩
+        (IsDirectedWalk.cons 4 [] rfl rfl (IsDirectedWalk.nil 2)),
+        by simp [walkVertices_def, fiskEmbeddedGraph]⟩
     · simp only [fiskEmbeddedRoutes, Finset.mem_singleton] at hp
       subst hp
       exact ⟨IsDirectedWalk.cons 3 [1] rfl rfl
-        (IsDirectedWalk.cons 1 [] rfl rfl (IsDirectedWalk.nil 2)), by decide⟩
+        (IsDirectedWalk.cons 1 [] rfl rfl (IsDirectedWalk.nil 2)),
+        by simp [walkVertices_def, fiskEmbeddedGraph]⟩
     · simp only [fiskEmbeddedRoutes, Finset.mem_insert, Finset.mem_singleton] at hp
       rcases hp with rfl | rfl
       · exact ⟨IsDirectedWalk.cons 0 [1] rfl rfl
-          (IsDirectedWalk.cons 1 [] rfl rfl (IsDirectedWalk.nil 2)), by decide⟩
-      · exact ⟨IsDirectedWalk.cons 2 [] rfl rfl (IsDirectedWalk.nil 2), by decide⟩
+          (IsDirectedWalk.cons 1 [] rfl rfl (IsDirectedWalk.nil 2)),
+          by simp [walkVertices_def, fiskEmbeddedGraph]⟩
+      · exact ⟨IsDirectedWalk.cons 2 [] rfl rfl (IsDirectedWalk.nil 2),
+          by simp [walkVertices_def, fiskEmbeddedGraph]⟩
+  routes_ne_nil h p hp := by
+    fin_cases h
+    · simp only [fiskEmbeddedRoutes, Finset.mem_singleton] at hp; subst hp; simp
+    · simp only [fiskEmbeddedRoutes, Finset.mem_singleton] at hp; subst hp; simp
+    · simp only [fiskEmbeddedRoutes, Finset.mem_insert, Finset.mem_singleton] at hp
+      rcases hp with rfl | rfl <;> simp
   routes_toFinset_injOn h p₁ hp₁ p₂ hp₂ hfin := by
     fin_cases h
     · simp only [fiskEmbeddedRoutes, Finset.coe_singleton, Set.mem_singleton_iff] at hp₁ hp₂
@@ -924,7 +941,7 @@ theorem fiskEmbeddedCRG_not_hasMES : ¬ fiskEmbeddedCRG.toCongestionGame.HasMES 
     rw [← heq, fiskGame_eqLoad_demand2]
     rfl
 
-/-! ### Remark 8: Non-Product-Union Structure and Two-Link Series Strategy Cardinalities -/
+/-! ### Remark 24: Non-Product-Union Structure and Two-Link Series Strategy Cardinalities -/
 
 /-- The embedded Fisk routing game `fiskEmbeddedCRG.toCongestionGame` is not an on-carrier
 product-union congestion game. -/
@@ -1064,7 +1081,7 @@ theorem IsTwoLinkSeriesGame.strategies_card_ne_three
   intro h3
   exact hG.not_prime_dvd_strategies_card h Nat.prime_three (by norm_num) (by rw [h3])
 
-/-! ### Remark 9: Routing Conditions on the Braess and Embedded Fisk Networks -/
+/-! ### Remark 28: Routing Conditions on the Braess and Embedded Fisk Networks -/
 
 /-- The underlying Wheatstone multigraph of `braessCRG` is not a two-terminal series-parallel
 graph from `0` to `3`. -/
@@ -1210,6 +1227,11 @@ theorem fiskEmbeddedCRG_hasEdgeExchangeClosure : fiskEmbeddedCRG.HasEdgeExchange
     rcases hp₁ with rfl | rfl <;> rcases hp₂ with rfl | rfl <;>
       fin_cases i <;> fin_cases j <;>
       first | decide | (exfalso; revert hsrc hdst; decide)
+
+attribute [nolint defsWithUnderscore] braessGraph braessCost braessRouteMid braessRouteTop
+  braessRouteBot braessCRG braessGame braessStratMid braessStratTop braessStratBot
+  braessDemand braessFlow fiskEmbeddedGraph fiskEmbeddedCost fiskEmbeddedRoutes
+  fiskEmbeddedCRG fiskEmbeddedEquiv
 
 end Papers.arxiv_2308_00434
 

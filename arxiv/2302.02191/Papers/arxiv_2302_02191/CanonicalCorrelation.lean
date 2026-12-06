@@ -90,10 +90,10 @@ $$\sum_{i=1}^{2} \|\mathbf{Y}_\ell^{(i)\top} \mathbf{q}_{i\ell} - \mathbf{g}_\el
   objective and is globally optimal, and such a nonzero scalar $\gamma_\ell \in \mathbb{C}$ always
   exists.
 * `Papers.arxiv_2302_02191.noiseless_maxvar_unique_up_to_phase`: under the additional cross-view
-  interference disjointness condition
-  $\mathrm{span}(\mathbf{X}_1) \cap \mathrm{span}(\mathbf{X}_2) = \{0\}$ alongside the common
-  signal, every noiseless MAXVAR optimal target $\mathbf{g}_\ell^\star$ is of the form
-  $\gamma_\ell \mathbf{x}_{\mathrm{c}\ell}$ with
+  subspace intersection condition
+  $\mathrm{col}(\mathbf{X}_{1\ell}) \cap \mathrm{col}(\mathbf{X}_{2\ell}) =
+  \mathrm{span}(\mathbf{x}_{\mathrm{c}\ell})$, every noiseless MAXVAR optimal target
+  $\mathbf{g}_\ell^\star$ is of the form $\gamma_\ell \mathbf{x}_{\mathrm{c}\ell}$ with
   $|\gamma_\ell|^2 \|\mathbf{x}_{\mathrm{c}\ell}\|_2^2 = 1$.
 * `Papers.arxiv_2302_02191.vicinity_combiner_recovers_layer_signal`: a combiner $\mathbf{q}_{i\ell}$
   satisfying $\overline{\mathbf{H}}_i^\top \mathbf{q}_{i\ell} = \gamma_\ell \mathbf{e}_\ell$
@@ -144,7 +144,7 @@ $$\sum_{i=1}^{2} \|\mathbf{Y}_\ell^{(i)\top} \mathbf{q}_{i\ell} - \mathbf{g}_\el
   `Papers.arxiv_2302_02191.noiseless_maxvar_invariant_under_layer_power`.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix
 
@@ -156,6 +156,7 @@ namespace Papers.arxiv_2302_02191
 $\ell$-th column is the repeated common signal
 $\mathbf{x}_{\mathrm{c}\ell} \in \mathbb{C}^{\bar{N}}$ and whose $j$-th column ($j \neq \ell$) is
 the interfering signal $\mathbf{x}_{ij} \in \mathbb{C}^{\bar{N}}$ of layer $j$ in view $i$. -/
+@[nolint defsWithUnderscore]
 def ccaViewDataMatrix {nView nLayers : ℕ} (l : Fin nLayers)
     (xCommon : Fin nView → ℂ) (xInterf : Fin nLayers → Fin nView → ℂ) :
     Matrix (Fin nView) (Fin nLayers) ℂ :=
@@ -165,7 +166,7 @@ def ccaViewDataMatrix {nView nLayers : ℕ} (l : Fin nLayers)
 theorem ccaViewDataMatrix_def {nView nLayers : ℕ} (l : Fin nLayers)
     (xCommon : Fin nView → ℂ) (xInterf : Fin nLayers → Fin nView → ℂ) :
     ccaViewDataMatrix l xCommon xInterf =
-      Matrix.of fun k j ↦ if j = l then xCommon k else xInterf j k :=
+      Matrix.of fun k j ↦ if j = l then xCommon k else xInterf j k := by
   rfl
 
 /-- Evaluating `ccaViewDataMatrix` at the target layer column $\ell$ yields the common
@@ -229,6 +230,7 @@ $\mathbf{Y}_\ell^{(i)} \in \mathbb{C}^{N_{\mathrm{r}} \times \bar{N}}$ for targe
 $$\mathbf{Y}_\ell^{(i)} = \bar{\mathbf{h}}_\ell^{(i)} \mathbf{x}_{\mathrm{c}\ell}^\top
   + \sum_{j \neq \ell} \bar{\mathbf{h}}_j^{(i)} \mathbf{x}_{ij}^\top
   + \overline{\mathbf{W}}_\ell^{(i)}.$$ -/
+@[nolint defsWithUnderscore]
 def ccaViewSignal {nRx nView nLayers : ℕ}
     (HBar : Matrix (Fin nRx) (Fin nLayers) ℂ) (l : Fin nLayers)
     (xCommon : Fin nView → ℂ) (xInterf : Fin nLayers → Fin nView → ℂ)
@@ -244,7 +246,7 @@ theorem ccaViewSignal_def {nRx nView nLayers : ℕ}
     (W : Matrix (Fin nRx) (Fin nView) ℂ) :
     ccaViewSignal HBar l xCommon xInterf W =
       Matrix.vecMulVec (HBar.transpose l) xCommon +
-        (∑ j ∈ Finset.univ.erase l, Matrix.vecMulVec (HBar.transpose j) (xInterf j)) + W :=
+        (∑ j ∈ Finset.univ.erase l, Matrix.vecMulVec (HBar.transpose j) (xInterf j)) + W := by
   rfl
 
 /-- The received view signal matrix factors as
@@ -296,6 +298,7 @@ $$\sum_{i=1}^{2} \|\mathbf{Y}_i^\top \mathbf{q}_i - \mathbf{g}\|_2^2$$
 for view matrices $\mathbf{Y}_1, \mathbf{Y}_2 \in \mathbb{C}^{N_{\mathrm{r}} \times \bar{N}}$,
 target canonical vector $\mathbf{g} \in \mathbb{C}^{\bar{N}}$, and spatial combiners
 $\mathbf{q}_1, \mathbf{q}_2 \in \mathbb{C}^{N_{\mathrm{r}}}$. -/
+@[nolint defsWithUnderscore]
 def maxvarObjective {nRx nView : ℕ}
     (Y₁ Y₂ : Matrix (Fin nRx) (Fin nView) ℂ)
     (g : Fin nView → ℂ) (q₁ q₂ : Fin nRx → ℂ) : ℝ :=
@@ -306,7 +309,7 @@ theorem maxvarObjective_def {nRx nView : ℕ}
     (Y₁ Y₂ : Matrix (Fin nRx) (Fin nView) ℂ)
     (g : Fin nView → ℂ) (q₁ q₂ : Fin nRx → ℂ) :
     maxvarObjective Y₁ Y₂ g q₁ q₂ =
-      vecNormSq (Y₁.transpose *ᵥ q₁ - g) + vecNormSq (Y₂.transpose *ᵥ q₂ - g) :=
+      vecNormSq (Y₁.transpose *ᵥ q₁ - g) + vecNormSq (Y₂.transpose *ᵥ q₂ - g) := by
   rfl
 
 /-- The MAXVAR CCA objective function is always nonnegative. -/
@@ -319,7 +322,7 @@ theorem maxvarObjective_nonneg {nRx nView : ℕ}
 /-- The MAXVAR CCA objective vanishes if and only if both combined views match the canonical signal
 $\mathbf{g}$ exactly ($\mathbf{Y}_1^\top \mathbf{q}_1 = \mathbf{g}$ and
 $\mathbf{Y}_2^\top \mathbf{q}_2 = \mathbf{g}$). -/
-@[simp, grind =]
+@[grind =]
 theorem maxvarObjective_eq_zero_iff {nRx nView : ℕ}
     (Y₁ Y₂ : Matrix (Fin nRx) (Fin nView) ℂ)
     (g : Fin nView → ℂ) (q₁ q₂ : Fin nRx → ℂ) :
@@ -333,6 +336,7 @@ theorem maxvarObjective_eq_zero_iff {nRx nView : ℕ}
 CCA optimization problem if $\|\mathbf{g}\|_2^2 = 1$ and $(\mathbf{g}, \mathbf{q}_1, \mathbf{q}_2)$
 minimizes `maxvarObjective` among all unit-norm candidates $\|\mathbf{g}'\|_2^2 = 1$ and
 combiners $\mathbf{q}_1', \mathbf{q}_2'$. -/
+@[nolint defsWithUnderscore]
 def IsMaxvarOptimal {nRx nView : ℕ}
     (Y₁ Y₂ : Matrix (Fin nRx) (Fin nView) ℂ)
     (g : Fin nView → ℂ) (q₁ q₂ : Fin nRx → ℂ) : Prop :=
@@ -341,7 +345,7 @@ def IsMaxvarOptimal {nRx nView : ℕ}
       vecNormSq g' = 1 → maxvarObjective Y₁ Y₂ g q₁ q₂ ≤ maxvarObjective Y₁ Y₂ g' q₁' q₂'
 
 /-- Unfolding characterization of `IsMaxvarOptimal`. -/
-@[simp, grind =]
+@[grind =]
 theorem isMaxvarOptimal_iff {nRx nView : ℕ}
     (Y₁ Y₂ : Matrix (Fin nRx) (Fin nView) ℂ)
     (g : Fin nView → ℂ) (q₁ q₂ : Fin nRx → ℂ) :
@@ -349,8 +353,8 @@ theorem isMaxvarOptimal_iff {nRx nView : ℕ}
       vecNormSq g = 1 ∧
         ∀ (g' : Fin nView → ℂ) (q₁' q₂' : Fin nRx → ℂ),
           vecNormSq g' = 1 →
-            maxvarObjective Y₁ Y₂ g q₁ q₂ ≤ maxvarObjective Y₁ Y₂ g' q₁' q₂' :=
-  Iff.rfl
+            maxvarObjective Y₁ Y₂ g q₁ q₂ ≤ maxvarObjective Y₁ Y₂ g' q₁' q₂' := by
+  rfl
 
 /-- Any unit-norm vector $\mathbf{g}$ and combiners $\mathbf{q}_1, \mathbf{q}_2$ achieving zero
 MAXVAR objective value form a global optimum of the MAXVAR CCA problem. -/
@@ -381,6 +385,7 @@ theorem maxvarObjective_eq_zero_of_isMaxvarOptimal {nRx nView : ℕ}
 
 /-- An $m \times n$ complex matrix $\mathbf{M}$ has full column rank if its columns are linearly
 independent over $\mathbb{C}$. -/
+@[nolint defsWithUnderscore]
 def HasFullColumnRank {m n : ℕ} (M : Matrix (Fin m) (Fin n) ℂ) : Prop :=
   LinearIndependent ℂ M.transpose
 
@@ -388,8 +393,8 @@ def HasFullColumnRank {m n : ℕ} (M : Matrix (Fin m) (Fin n) ℂ) : Prop :=
 the columns of $\mathbf{M}$. -/
 @[simp, grind =]
 theorem hasFullColumnRank_iff {m n : ℕ} (M : Matrix (Fin m) (Fin n) ℂ) :
-    HasFullColumnRank M ↔ LinearIndependent ℂ M.transpose :=
-  Iff.rfl
+    HasFullColumnRank M ↔ LinearIndependent ℂ M.transpose := by
+  rfl
 
 private theorem mulVec_eq_sum_smul_transpose {m n : ℕ}
     (M : Matrix (Fin m) (Fin n) ℂ) (v : Fin n → ℂ) :
@@ -803,6 +808,7 @@ private theorem vecNormSq_single_one {n : ℕ} (i : Fin n) :
 
 /-- Orthogonal unit-norm two-layer transmit precoding vectors
 $\mathbf{f}_0, \mathbf{f}_1 \in \mathbb{C}^8$ for an $N_{\mathrm{t}} = 8$ transmit-antenna gNB. -/
+@[nolint defsWithUnderscore]
 def twoLayer3gppPrecoder (l : Fin 2) : Fin 8 → ℂ :=
   Pi.single (Fin.castLE (by decide) l) 1
 
@@ -816,6 +822,7 @@ theorem isUnitNormPrecoder_twoLayer3gppPrecoder (l : Fin 2) :
 /-- Concrete $2 \times 8$ downlink MIMO channel matrix $\mathbf{H} \in \mathbb{C}^{2 \times 8}$ for
 a gNB with $N_{\mathrm{t}} = 8$ transmit antennas and a UE with $N_{\mathrm{r}} = 2$ receive
 antennas. -/
+@[nolint defsWithUnderscore]
 def twoLayer3gppChannel : Matrix (Fin 2) (Fin 8) ℂ :=
   Matrix.of fun r t ↦ if t.val = r.val then 1 else 0
 
@@ -874,7 +881,7 @@ theorems on a concrete $8 \times 2$ 3GPP MIMO system ($N_{\mathrm{t}} = 8$, $N_{
 $L = 2$, $\bar{N} = 4$): there exist a $2 \times 8$ channel matrix, unit-norm layer precoders, a
 unit-norm common signal $\mathbf{x}_{\mathrm{c}0} \in \mathbb{C}^4$, and interfering layer signals
 $\mathbf{x}_{1,1} \neq \mathbf{x}_{2,1} \in \mathbb{C}^4$ simultaneously satisfying all full column
-rank hypotheses and the cross-view subspace disjointness hypothesis. -/
+rank hypotheses and the cross-view subspace intersection hypothesis. -/
 theorem intended_domain_joint_inhabitation_3gpp :
     let HBar := dlEffectiveChannelMatrix twoLayer3gppChannel twoLayer3gppPrecoder
     let xCommon : Fin 4 → ℂ := Pi.single 0 1

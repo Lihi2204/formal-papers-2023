@@ -73,7 +73,7 @@ The notes below record mathematical statement discrepancies identified in the co
 - **Source**: https://arxiv.org/abs/2305.09328 (`arXiv:2305.09328v1`); arXiv cs.IT (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Verification Scope
 
@@ -94,4 +94,3 @@ All analytical definitions, constructions, intermediate derivations, lemmas, pro
 | `Papers/arxiv_2305_09328/ChannelCapacity.lean` | Sections III-D, IV-C & V-6 (Propositions 2 & 4, Remarks 5–7, Eqs. 24–28, 47–50) | `tendstoInMeasure_risSampleAvgAmplitude`, `tendstoInMeasure_coInacMulticastRate`, `tendstoInMeasure_coInacUnicastRate_sub_hardened`, `tendstoInMeasure_noInacUnicastRate`, `tendstoInMeasure_noInacMulticastRate_sub_hardened`, `hybridUnicastCrossoverGainSq`, `hybridUnicastCrossover_nominal` |
 | `Papers/arxiv_2305_09328/NavigationAndCoverage.lean` | Sections III-E & V-7 (Eqs. 29–37, Algorithm 1, Eqs. 51–52) | `hasFDerivAt_directPseudorange`, `hasFDerivAt_risPseudorange`, `inacJacobianMatrix`, `lsmResidualSq_pythagoras`, `eq_lsmNormalStep_of_lsmResidualSq_le`, `lsmPositionSolve_noiseless`, `geocentricAngle_eq_of_euclidean_triangle`, `elevation_ge_iff_mem_closedSphericalCap`, `meo_vs_leo_coverage_comparison`, `ten_thousand_lt_minRequiredSatellites_leo` |
 | `Papers/arxiv_2305_09328/ErrataCounterexamples.lean` | Intended-domain witness & source discrepancies | `inac_joint_intended_domain_witness`, `erratum_rician_mean_sign_of_K`, `erratum_risEffectiveVar_beta_sq`, `erratum_outageSeries_four_div_sqrt_pi`, `erratum_erf_series_converges_gt_one`, `erratum_diversityOrder_ne_m3`, `erratum_noInac_outage_typos`, `erratum_navigation_jacobian_sign` |
-| `Papers/arxiv_2305_09328.lean` | Top-level umbrella | Re-exports all seven modules |

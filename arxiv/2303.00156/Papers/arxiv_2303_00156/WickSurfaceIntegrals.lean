@@ -11,6 +11,7 @@ module
 
 public import Papers.arxiv_2303_00156.SurfaceIntegrals
 public import Papers.arxiv_2303_00156.PoincareGroup
+public import Papers.arxiv_2303_00156.SpacelikePlanes
 
 import Mathlib.Tactic.FinCases
 
@@ -484,7 +485,7 @@ theorem wickComplexIntegral_lorentz_invariant {σ : EuclideanSpace ℝ (Fin 2) �
 private theorem fderiv_apply_zero_of_spatial {σ : EuclideanSpace ℝ (Fin 2) → Spacetime}
     (hsp : ∀ p, σ p 0 = 0) (p v : EuclideanSpace ℝ (Fin 2)) :
     fderiv ℝ σ p v 0 = 0 := by
-  by_cases hσ : DifferentiableAt ℝ σ p
+  rcases Classical.em (DifferentiableAt ℝ σ p) with hσ | hσ
   · let π₀ : Spacetime →L[ℝ] ℝ := EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 4)
     have hcomp : π₀ ∘ σ = (0 : EuclideanSpace ℝ (Fin 2) → ℝ) := by
       ext x; exact hsp x
@@ -601,6 +602,257 @@ theorem wickComplexIntegral_affinePlanar (a v₁ v₂ : Spacetime)
     fun p ↦ by rw [wickIntegrand_eq_csqrtReal, wickGramDet_affinePlanar]
   simp_rw [hconst, MeasureTheory.setIntegral_const, Measure.real, volume_unitSquare,
     ENNReal.toReal_one, one_smul]
+
+private theorem minkowskiInner_linear_comb (v₁ v₂ : Spacetime) (s t : ℝ) :
+    minkowskiInner (s • v₁ + t • v₂) (s • v₁ + t • v₂) =
+      s ^ 2 * minkowskiInner v₁ v₁ + 2 * s * t * minkowskiInner v₁ v₂ +
+        t ^ 2 * minkowskiInner v₂ v₂ := by
+  simp only [minkowskiInner_add_left, minkowskiInner_add_right, minkowskiInner_smul_left,
+    minkowskiInner_smul_right]
+  rw [minkowskiInner_comm v₂ v₁]
+  ring
+
+private theorem minkowskiGramDet_bilin_change (v₁ v₂ : Spacetime) (a b c d : ℝ) :
+    let u := a • v₁ + b • v₂
+    let w := c • v₁ + d • v₂
+    minkowskiInner u u * minkowskiInner w w - minkowskiInner u w ^ 2 =
+      (a * d - b * c) ^ 2 *
+        (minkowskiInner v₁ v₁ * minkowskiInner v₂ v₂ - minkowskiInner v₁ v₂ ^ 2) := by
+  intro u w
+  simp only [u, w, minkowskiInner_add_left, minkowskiInner_add_right, minkowskiInner_smul_left,
+    minkowskiInner_smul_right]
+  rw [minkowskiInner_comm v₂ v₁]
+  ring
+
+private theorem linearIndependent_fin2_comb_ne_zero {v₁ v₂ : Spacetime}
+    (hli : LinearIndependent ℝ ![v₁, v₂]) {s t : ℝ} (hne : s ≠ 0 ∨ t ≠ 0) :
+    s • v₁ + t • v₂ ≠ 0 := by
+  intro h
+  have hsum : ∑ i : Fin 2, (![s, t] i) • (![v₁, v₂] i) = 0 := by
+    simpa [Fin.sum_univ_two] using h
+  have hzero := (Fintype.linearIndependent_iff.mp hli) ![s, t] hsum
+  rcases hne with hs | ht
+  · exact hs (hzero 0)
+  · exact ht (hzero 1)
+
+/-- On any two-dimensional space-like plane spanned by linearly independent vectors `v₁, v₂`,
+the Minkowski Gram determinant is strictly positive. -/
+theorem minkowskiGramDet_pos_of_isSpacelikePlane {v₁ v₂ : Spacetime}
+    (hli : LinearIndependent ℝ ![v₁, v₂])
+    (hsp : IsSpacelikePlane (Submodule.span ℝ {v₁, v₂})) :
+    0 < minkowskiInner v₁ v₁ * minkowskiInner v₂ v₂ - minkowskiInner v₁ v₂ ^ 2 := by
+  have hall := (isSpacelikePlane_iff _).mp hsp |>.2
+  have hv₁_mem : v₁ ∈ Submodule.span ℝ ({v₁, v₂} : Set Spacetime) :=
+    Submodule.subset_span (Set.mem_insert v₁ {v₂})
+  have hv₂_mem : v₂ ∈ Submodule.span ℝ ({v₁, v₂} : Set Spacetime) :=
+    Submodule.subset_span (Set.mem_insert_of_mem v₁ (Set.mem_singleton v₂))
+  have hv₁_ne : v₁ ≠ 0 := by
+    simpa using linearIndependent_fin2_comb_ne_zero hli (s := 1) (t := 0) (Or.inl one_ne_zero)
+  have hv₁_pos : 0 < minkowskiInner v₁ v₁ := (isSpacelikeVec_iff v₁).mp (hall v₁ hv₁_mem hv₁_ne)
+  let s : ℝ := -minkowskiInner v₁ v₂
+  let t : ℝ := minkowskiInner v₁ v₁
+  have ht_ne : t ≠ 0 := hv₁_pos.ne'
+  let w : Spacetime := s • v₁ + t • v₂
+  have hw_mem : w ∈ Submodule.span ℝ ({v₁, v₂} : Set Spacetime) :=
+    Submodule.add_mem _ (Submodule.smul_mem _ s hv₁_mem) (Submodule.smul_mem _ t hv₂_mem)
+  have hw_ne : w ≠ 0 := linearIndependent_fin2_comb_ne_zero hli (Or.inr ht_ne)
+  have hw_pos : 0 < minkowskiInner w w := (isSpacelikeVec_iff w).mp (hall w hw_mem hw_ne)
+  have hw_eq : minkowskiInner w w =
+      minkowskiInner v₁ v₁ *
+        (minkowskiInner v₁ v₁ * minkowskiInner v₂ v₂ - minkowskiInner v₁ v₂ ^ 2) := by
+    dsimp only [w, s, t]
+    rw [minkowskiInner_linear_comb]
+    ring
+  rw [hw_eq] at hw_pos
+  exact pos_of_mul_pos_right hw_pos hv₁_pos.le
+
+private theorem isSpacelikeVec_of_orth_isTimelikeVec {u w : Spacetime}
+    (hu : IsTimelikeVec u) (hw : w ≠ 0) (huw : minkowskiInner u w = 0) :
+    IsSpacelikeVec w := by
+  rw [isTimelikeVec_iff, minkowskiInner_self_eq] at hu
+  rw [isSpacelikeVec_iff, minkowskiInner_self_eq]
+  have hu0_ne : u 0 ≠ 0 := by
+    intro h0
+    rw [h0, sq, mul_zero, neg_zero, zero_add] at hu
+    linarith [sq_nonneg ‖spatialPart u‖]
+  have hprod : u 0 * w 0 = ⟪spatialPart u, spatialPart w⟫ := by
+    have h0 := huw
+    rw [minkowskiInner_def] at h0
+    rw [EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Fin.sum_univ_three]
+    simp only [spatialPart_apply, star_trivial]
+    change u 0 * w 0 = w 1 * u 1 + w 2 * u 2 + w 3 * u 3
+    linarith
+  have hcs : (u 0 * w 0) ^ 2 ≤ ‖spatialPart u‖ ^ 2 * ‖spatialPart w‖ ^ 2 := by
+    rw [hprod]
+    calc ⟪spatialPart u, spatialPart w⟫ ^ 2
+        = |⟪spatialPart u, spatialPart w⟫| ^ 2 := (sq_abs _).symm
+      _ ≤ (‖spatialPart u‖ * ‖spatialPart w‖) ^ 2 := by
+          have h := abs_real_inner_le_norm (spatialPart u) (spatialPart w)
+          nlinarith [abs_nonneg ⟪spatialPart u, spatialPart w⟫, norm_nonneg (spatialPart u),
+            norm_nonneg (spatialPart w)]
+      _ = ‖spatialPart u‖ ^ 2 * ‖spatialPart w‖ ^ 2 := by ring
+  by_cases hw0 : w 0 = 0
+  · have hsp : 0 < ‖spatialPart w‖ ^ 2 := by
+      have hn := sq_pos_of_ne_zero (norm_ne_zero_iff.mpr hw)
+      rwa [normSq_spacetime, hw0, sq, mul_zero, zero_add] at hn
+    rw [hw0]
+    simp [hsp]
+  · have hw0_pos : 0 < w 0 ^ 2 := sq_pos_of_ne_zero hw0
+    have hu_lt : ‖spatialPart u‖ ^ 2 < u 0 ^ 2 := by linarith
+    have hspu_pos : 0 < ‖spatialPart u‖ ^ 2 := by
+      by_contra hle
+      have h0 : ‖spatialPart u‖ ^ 2 = 0 := le_antisymm (not_lt.mp hle) (sq_nonneg _)
+      rw [h0, zero_mul] at hcs
+      have hprod0 : u 0 * w 0 = 0 := sq_eq_zero_iff.mp (le_antisymm hcs (sq_nonneg _))
+      exact (mul_ne_zero hu0_ne hw0) hprod0
+    have hstrict : ‖spatialPart u‖ ^ 2 * w 0 ^ 2 < ‖spatialPart u‖ ^ 2 * ‖spatialPart w‖ ^ 2 := by
+      have h1 : ‖spatialPart u‖ ^ 2 * w 0 ^ 2 < u 0 ^ 2 * w 0 ^ 2 :=
+        mul_lt_mul_of_pos_right hu_lt hw0_pos
+      have h2 : u 0 ^ 2 * w 0 ^ 2 ≤ ‖spatialPart u‖ ^ 2 * ‖spatialPart w‖ ^ 2 := by
+        calc u 0 ^ 2 * w 0 ^ 2 = (u 0 * w 0) ^ 2 := by ring
+          _ ≤ ‖spatialPart u‖ ^ 2 * ‖spatialPart w‖ ^ 2 := hcs
+      exact lt_of_lt_of_le h1 h2
+    have hw_lt : w 0 ^ 2 < ‖spatialPart w‖ ^ 2 :=
+      lt_of_mul_lt_mul_left hstrict (sq_nonneg _)
+    linarith
+
+/-- On any two-dimensional time-like plane spanned by linearly independent vectors `v₁, v₂`,
+the Minkowski Gram determinant is strictly negative. -/
+theorem minkowskiGramDet_neg_of_isTimelikePlane {v₁ v₂ : Spacetime}
+    (hli : LinearIndependent ℝ ![v₁, v₂])
+    (htl : IsTimelikePlane (Submodule.span ℝ {v₁, v₂})) :
+    minkowskiInner v₁ v₁ * minkowskiInner v₂ v₂ - minkowskiInner v₁ v₂ ^ 2 < 0 := by
+  obtain ⟨u, hu_mem, hu_tl⟩ := (isTimelikePlane_iff _).mp htl
+  have hspan_eq : Submodule.span ℝ ({v₁, v₂} : Set Spacetime) =
+      Submodule.span ℝ (Set.range ![v₁, v₂]) := by
+    congr 1
+    ext x
+    constructor
+    · rintro (rfl | rfl)
+      · exact ⟨0, rfl⟩
+      · exact ⟨1, rfl⟩
+    · rintro ⟨i, rfl⟩
+      fin_cases i
+      · exact Or.inl rfl
+      · exact Or.inr rfl
+  rw [hspan_eq, Submodule.mem_span_range_iff_exists_fun] at hu_mem
+  obtain ⟨c, hc⟩ := hu_mem
+  let a : ℝ := c 0
+  let b : ℝ := c 1
+  have hu_eq : u = a • v₁ + b • v₂ := by
+    simpa [a, b, Fin.sum_univ_two] using hc.symm
+  have hu_neg : minkowskiInner u u < 0 := (isTimelikeVec_iff u).mp hu_tl
+  have hu_ne : u ≠ 0 := by
+    intro h0
+    rw [h0, minkowskiInner_zero_left] at hu_neg
+    exact lt_irrefl 0 hu_neg
+  have hab : a ≠ 0 ∨ b ≠ 0 := by
+    by_contra h0
+    push Not at h0
+    apply hu_ne
+    rw [hu_eq, h0.1, h0.2, zero_smul, zero_smul, add_zero]
+  have hdet_aux : ∀ (x₀ y₀ : ℝ), a * y₀ - b * x₀ ≠ 0 →
+      minkowskiInner v₁ v₁ * minkowskiInner v₂ v₂ - minkowskiInner v₁ v₂ ^ 2 < 0 := by
+    intro x₀ y₀ hdet_ne
+    let v' : Spacetime := x₀ • v₁ + y₀ • v₂
+    let k : ℝ := minkowskiInner u v' / minkowskiInner u u
+    let w : Spacetime := v' - k • u
+    have hw_comb : w = (x₀ - k * a) • v₁ + (y₀ - k * b) • v₂ := by
+      dsimp only [w, v']
+      rw [hu_eq]
+      module
+    have hcoeff_det : a * (y₀ - k * b) - b * (x₀ - k * a) = a * y₀ - b * x₀ := by ring
+    have hcomb_ne : x₀ - k * a ≠ 0 ∨ y₀ - k * b ≠ 0 := by
+      by_contra h0
+      push Not at h0
+      apply hdet_ne
+      rw [← hcoeff_det, h0.1, h0.2, mul_zero, mul_zero, sub_zero]
+    have hw_ne : w ≠ 0 := by
+      rw [hw_comb]
+      exact linearIndependent_fin2_comb_ne_zero hli hcomb_ne
+    have huw : minkowskiInner u w = 0 := by
+      dsimp only [w, k]
+      rw [minkowskiInner_sub_right, minkowskiInner_smul_right,
+        div_mul_cancel₀ _ hu_neg.ne, sub_self]
+    have hw_pos : 0 < minkowskiInner w w :=
+      (isSpacelikeVec_iff w).mp (isSpacelikeVec_of_orth_isTimelikeVec hu_tl hw_ne huw)
+    have hgram_uw : minkowskiInner u u * minkowskiInner w w - minkowskiInner u w ^ 2 < 0 := by
+      rw [huw]
+      nlinarith
+    have hchg := minkowskiGramDet_bilin_change v₁ v₂ a b (x₀ - k * a) (y₀ - k * b)
+    dsimp only at hchg
+    rw [← hu_eq, ← hw_comb, hcoeff_det] at hchg
+    rw [hchg] at hgram_uw
+    have hsq_pos : 0 < (a * y₀ - b * x₀) ^ 2 := sq_pos_of_ne_zero hdet_ne
+    exact neg_of_mul_neg_right hgram_uw hsq_pos.le
+  rcases hab with ha | hb
+  · exact hdet_aux 0 1 (by simpa using ha)
+  · exact hdet_aux 1 0 (by simpa using neg_ne_zero.mpr hb)
+
+/-- On any two-dimensional space-like or time-like plane spanned by `v₁, v₂`, the Minkowski
+Gram determinant is non-zero. -/
+theorem minkowskiGramDet_ne_zero_of_planar {v₁ v₂ : Spacetime}
+    (hli : LinearIndependent ℝ ![v₁, v₂])
+    (hplane : IsSpacelikePlane (Submodule.span ℝ {v₁, v₂}) ∨
+      IsTimelikePlane (Submodule.span ℝ {v₁, v₂})) :
+    minkowskiInner v₁ v₁ * minkowskiInner v₂ v₂ - minkowskiInner v₁ v₂ ^ 2 ≠ 0 := by
+  rcases hplane with hsp | htl
+  · exact (minkowskiGramDet_pos_of_isSpacelikePlane hli hsp).ne'
+  · exact (minkowskiGramDet_neg_of_isTimelikePlane hli htl).ne
+
+/-- Lorentz invariance of $\int_S d\acute{\rho}$ on any non-null affine planar rectangle. -/
+theorem wickComplexIntegral_lorentz_invariant_affinePlanar (a v₁ v₂ : Spacetime)
+    (Λ : LorentzGroup4)
+    (hne : minkowskiInner v₁ v₁ * minkowskiInner v₂ v₂ - minkowskiInner v₁ v₂ ^ 2 ≠ 0) :
+    wickComplexIntegral (fun q : EuclideanSpace ℝ (Fin 2) ↦
+        (Λ : Spacetime ≃L[ℝ] Spacetime) (a + q 0 • v₁ + q 1 • v₂)) =
+      wickComplexIntegral (fun q : EuclideanSpace ℝ (Fin 2) ↦ a + q 0 • v₁ + q 1 • v₂) := by
+  let L := (Λ : Spacetime ≃L[ℝ] Spacetime)
+  have hL : ∀ x y : Spacetime, minkowskiInner (L x) (L y) = minkowskiInner x y := Λ.2
+  have heq : (fun q : EuclideanSpace ℝ (Fin 2) ↦ L (a + q 0 • v₁ + q 1 • v₂)) =
+      fun q ↦ L a + q 0 • L v₁ + q 1 • L v₂ := by
+    funext q
+    simp [L.map_add, L.map_smul]
+  have hne' : minkowskiInner (L v₁) (L v₁) * minkowskiInner (L v₂) (L v₂) -
+      minkowskiInner (L v₁) (L v₂) ^ 2 ≠ 0 := by
+    simpa [hL] using hne
+  change wickComplexIntegral (fun q ↦ L (a + q 0 • v₁ + q 1 • v₂)) = _
+  rw [heq, wickComplexIntegral_affinePlanar _ _ _ hne',
+    wickComplexIntegral_affinePlanar _ _ _ hne, hL v₁ v₁, hL v₂ v₂, hL v₁ v₂]
+
+/-- Lemma `l.b.1` (`main.tex:644-646`) for any compact space-like or time-like planar rectangular
+surface `affineRectParam a v₁ v₂`, requiring no separate $C^1$ or non-nullness hypotheses. -/
+theorem wickComplexIntegral_lorentz_invariant_planar (a v₁ v₂ : Spacetime) (Λ : LorentzGroup4)
+    (hli : LinearIndependent ℝ ![v₁, v₂])
+    (hplane : IsSpacelikePlane (Submodule.span ℝ {v₁, v₂}) ∨
+      IsTimelikePlane (Submodule.span ℝ {v₁, v₂})) :
+    wickComplexIntegral (fun q ↦ (Λ : Spacetime ≃L[ℝ] Spacetime) (affineRectParam a v₁ v₂ q)) =
+      wickComplexIntegral (affineRectParam a v₁ v₂) := by
+  simp_rw [affineRectParam_def]
+  exact wickComplexIntegral_lorentz_invariant_affinePlanar a v₁ v₂ Λ
+    (minkowskiGramDet_ne_zero_of_planar hli hplane)
+
+/-- Lemma `l.b.1` (`main.tex:644-646`) for any canonical space-like (`|b⁰| < |b²|`) or time-like
+(`|b²| < |b⁰|`) rectangular surface `canonRectParam a b0 b2 b3` with `b3 ≠ 0`. -/
+theorem wickComplexIntegral_lorentz_invariant_canonRect (a : Spacetime) {b0 b2 b3 : ℝ}
+    (hb3 : b3 ≠ 0) (h : |b0| < |b2| ∨ |b2| < |b0|) (Λ : LorentzGroup4) :
+    wickComplexIntegral (fun q ↦ (Λ : Spacetime ≃L[ℝ] Spacetime) (canonRectParam a b0 b2 b3 q)) =
+      wickComplexIntegral (canonRectParam a b0 b2 b3) := by
+  simp_rw [canonRectParam_def, affineRectParam_def]
+  refine wickComplexIntegral_lorentz_invariant_affinePlanar a (b0 • e₀ + b2 • e₂) (b3 • e₃) Λ ?_
+  have h0 : minkowskiInner (b0 • e₀ + b2 • e₂) (b0 • e₀ + b2 • e₂) = b2 ^ 2 - b0 ^ 2 := by
+    simp [minkowskiInner_def]; ring
+  have h1 : minkowskiInner (b3 • e₃) (b3 • e₃) = b3 ^ 2 := by
+    simp [minkowskiInner_def]; ring
+  have h01 : minkowskiInner (b0 • e₀ + b2 • e₂) (b3 • e₃) = 0 := by
+    simp [minkowskiInner_def]
+  rw [h0, h1, h01]
+  have hb3_sq : b3 ^ 2 ≠ 0 := pow_ne_zero 2 hb3
+  have hdiff : b2 ^ 2 - b0 ^ 2 ≠ 0 := by
+    rcases h with hsp | htl
+    · exact (sub_pos.mpr (sq_lt_sq.mpr hsp)).ne'
+    · exact (sub_neg.mpr (sq_lt_sq.mpr htl)).ne
+  simpa using mul_ne_zero hdiff hb3_sq
 
 /-- Reparametrization formula for the Minkowski Gram determinant under composition with
 $\varphi : \mathbb{R}^2 \to \mathbb{R}^2$. -/

@@ -17,6 +17,7 @@ import PaperLib.Topology.CompactOpen.Ascoli
 import Mathlib.Analysis.Complex.Circle
 import Mathlib.LinearAlgebra.Finsupp.LinearCombination
 import Mathlib.MeasureTheory.Function.LocallyIntegrable
+import Mathlib.MeasureTheory.Function.StronglyMeasurable.Lp
 import Mathlib.MeasureTheory.Group.Integral
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
@@ -35,9 +36,9 @@ import TauCeti.MeasureTheory.Measure.Typeclasses.SFinite
 /-!
 # Fourier Inversion on $V^1(G)$
 
-This module formalizes Theorem 1 (`\label{thm1}`, `main.tex` lines 278–283) of Subham De,
+This module formalizes Theorem 1.3.3 (`main.tex` lines 278–283) of Subham De,
 *Meromorphic Continuation Of Global Zeta Function For Number Fields* (`arXiv:2307.12007v1`), in
-Lean with standard axioms:
+Lean with standard Lean axioms:
 
 * **Integrability of $\hat{f}$ and Fourier inversion**: via Bochner's theorem,
   self-convolution inversion, and Stone–Weierstrass density on $C_0(\widehat{G})$
@@ -49,8 +50,8 @@ Lean with standard axioms:
   $G = \prod'_\nu G_\nu$.
 
 (The companion module `Papers.arxiv_2307_12007.FourierInversionCounterexample` constructs the
-Rudin–Shapiro counterexample on `Circle` showing why unguarded `\label{prop3}`(iii) requires local
-ramified Fourier-integrability hypotheses.)
+Rudin–Shapiro counterexample on `Circle` showing why unguarded Proposition 1.3.2(iii) requires
+local ramified Fourier-integrability hypotheses.)
 
 ## Main declarations
 
@@ -63,7 +64,7 @@ ramified Fourier-integrability hypotheses.)
 ## Source correspondence
 
 * Section 1.3 (`arXiv:2307.12007v1`, lines 278–283):
-  - `\label{thm1}` (line 280): `integrable_l1FourierTransform_of_mem_positiveTypeL1`,
+  - Theorem 1.3.3 (line 280): `integrable_l1FourierTransform_of_mem_positiveTypeL1`,
     `fourierInversion_of_mem_positiveTypeL1`,
     `fourierInversion_restrictedDirectProduct_of_mem_positiveTypeL1`.
 -/
@@ -1263,7 +1264,7 @@ theorem integrable_l1FourierTransform_of_mem_positiveTypeL1 (μ₀ : Measure G�
   change Integrable fhat (plancherelMeasure μ₀)
   exact ⟨hfhat_cont.aestronglyMeasurable, htot_lt_top⟩
 
-/-- **Fourier Inversion Formula (`\label{thm1}`, `main.tex` line 280)**: for any locally compact
+/-- **Fourier Inversion Formula (Theorem 1.3.3, `main.tex` line 280)**: for any locally compact
 Hausdorff abelian group `G₀` with regular Haar measure `μ₀` and dual Haar measure
 `dualHaarMeasure μ₀`, every $f \in V^1(G_0)$ satisfies
 $$f(g) = \int_{\widehat{G_0}} \hat{f}(\chi)\,\chi(g)\,d\chi$$
@@ -1285,7 +1286,7 @@ end FourierInversionV1
 
 section RestrictedDirectProductInversion
 
-/-- **Fourier Inversion Formula on Restricted Direct Products (`\label{thm1}`, `main.tex` lines
+/-- **Fourier Inversion Formula on Restricted Direct Products (Theorem 1.3.3, `main.tex` lines
 278–283)**: for a restricted direct product $G = \prod'_\nu G_\nu$ equipped with the restricted
 Haar measure `restrictedHaarMeasure I_inf H μ`, every $f \in V^1(G)$ has integrable Fourier
 transform $\hat{f} \in L^1(\widehat{G}, \widehat{dg})$ and satisfies

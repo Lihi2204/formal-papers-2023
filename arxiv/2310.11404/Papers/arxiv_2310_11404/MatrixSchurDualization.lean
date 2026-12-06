@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dennis Gramlich, Carsten W. Scherer, Hannah
    Häring, Christian Ebenbauer, "Synthesis of constrained robust feedback policies and model
-   predictive control", arXiv:2310.11404, https://arxiv.org/abs/2310.11404. Original paper
+   predictive control", arXiv:2310.11404v1, https://arxiv.org/abs/2310.11404. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -13,44 +13,45 @@ module
 public import Mathlib.Analysis.Matrix.Order
 public import Mathlib.Data.Matrix.ColumnRowPartitioned
 public import Mathlib.LinearAlgebra.Matrix.PosDef
-public import Mathlib.LinearAlgebra.Matrix.SchurComplement
 public import TauCeti.LinearAlgebra.Matrix.Signature
-public import TauCeti.LinearAlgebra.QuadraticForm.Signature
 
+import Mathlib.LinearAlgebra.Matrix.SchurComplement
 import Mathlib.Topology.MetricSpace.Basic
+import TauCeti.LinearAlgebra.QuadraticForm.Signature
 
 /-!
 # Matrix Algebra, Augmented Quadratic Forms, and Block-Shear Dualization
 
 Foundational matrix inequalities, homogeneous quadratic-form equivalences, Schur-complement
-convexifications, and block-shear dualization lemmas for `arXiv:2310.11404` (*Synthesis of
+convexifications, and block-shear dualization lemmas for `arXiv:2310.11404v1` (*Synthesis of
 constrained robust feedback policies and model predictive control*).
 
 ## Main declarations
 
-- `Papers.«arxiv-2310.11404».augVec`: augmented homogeneous coordinate vector `(1, xᵀ)ᵀ`.
-- `Papers.«arxiv-2310.11404».quadForm`: quadratic form evaluation `v ⬝ᵥ (M *ᵥ v)`.
-- `Papers.«arxiv-2310.11404».sigmaZero`, `Papers.«arxiv-2310.11404».sqrtSigmaZero`: rank-one
+- `Papers.arxiv_2310_11404.augVec`: augmented homogeneous coordinate vector `(1, xᵀ)ᵀ`.
+- `Papers.arxiv_2310_11404.quadForm`: quadratic form evaluation `v ⬝ᵥ (M *ᵥ v)`.
+- `Papers.arxiv_2310_11404.sigmaZero`, `Papers.arxiv_2310_11404.sqrtSigmaZero`: rank-one
   initial state outer product `Σ₀ = (1, x₀ᵀ)ᵀ (1, x₀ᵀ)` and its symmetric positive semidefinite
   square root `√Σ₀`.
-- `Papers.«arxiv-2310.11404».posSemidef_iff_forall_quadForm_augVec_nonneg`: characterization of
+- `Papers.arxiv_2310_11404.posSemidef_iff_forall_quadForm_augVec_nonneg`: characterization of
   positive semidefiniteness of a symmetric `(1 + n) × (1 + n)` matrix via `(1, xᵀ) M (1, xᵀ)ᵀ ≥ 0`.
-- `Papers.«arxiv-2310.11404».posDef_inv_le_inv_iff`: Loewner order antitonicity `P⁻¹ ≤ Q⁻¹ ↔ Q ≤ P`
+- `Papers.arxiv_2310_11404.posDef_inv_le_inv_iff`: Loewner order antitonicity `P⁻¹ ≤ Q⁻¹ ↔ Q ≤ P`
   for positive definite matrices.
-- `Papers.«arxiv-2310.11404».dualization_block_shear`: dualization equivalence
+- `Papers.arxiv_2310_11404.dualization_block_shear`: dualization equivalence
   `(-(Rᵀ * Ψ * R)).PosSemidef ↔ (L * Ψ⁻¹ * Lᵀ).PosSemidef` for complementary block-shear matrices
   `R = fromRows 1 E` and `L = fromCols (-E) 1` and an invertible symmetric matrix `Ψ` of
   inertia `(card q, card p)`.
 
 ## Source correspondence
 
-- Supports `prop:PreliminaryInequaities`, `thm:PeakGainControllerSynthesis`, `thm:losslessCase`,
-  `prop:PreliminaryRobustInequaities`, `thm:RobustPeakGainControllerSynthesis`, and
-  `thm:infiniteRobustPeakGainControllerSynthesis` in `main.tex`
-  (`arXiv:2310.11404`).
+- Supports `Proposition 2.1` (`prop:PreliminaryInequaities`), `Theorem 2.3`
+  (`thm:PeakGainControllerSynthesis`), `Theorem 2.4` (`thm:losslessCase`), `Proposition 3.1`
+  (`prop:PreliminaryRobustInequaities`), `Theorem 3.2` (`thm:RobustPeakGainControllerSynthesis`),
+  and `Theorem 4.2` (`thm:infiniteRobustPeakGainControllerSynthesis`) in `main.tex`
+  (`arXiv:2310.11404v1`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2310_11404
 
@@ -68,13 +69,13 @@ def augVec (x : Fin n → ℝ) : Unit ⊕ Fin n → ℝ :=
   Sum.elim (fun _ ↦ (1 : ℝ)) x
 
 theorem augVec_def (x : Fin n → ℝ) :
-    augVec x = Sum.elim (fun _ ↦ (1 : ℝ)) x := rfl
+    augVec x = Sum.elim (fun _ ↦ (1 : ℝ)) x := by rfl
 
 @[simp]
-lemma augVec_inl (x : Fin n → ℝ) (u : Unit) : augVec x (Sum.inl u) = 1 := rfl
+lemma augVec_inl (x : Fin n → ℝ) (u : Unit) : augVec x (Sum.inl u) = 1 := by rfl
 
 @[simp]
-lemma augVec_inr (x : Fin n → ℝ) (i : Fin n) : augVec x (Sum.inr i) = x i := rfl
+lemma augVec_inr (x : Fin n → ℝ) (i : Fin n) : augVec x (Sum.inr i) = x i := by rfl
 
 lemma augVec_ne_zero (x : Fin n → ℝ) : augVec x ≠ 0 := by
   intro h
@@ -86,7 +87,7 @@ def quadForm {ι : Type*} [Fintype ι] (M : Matrix ι ι ℝ) (v : ι → ℝ) :
   v ⬝ᵥ (M *ᵥ v)
 
 theorem quadForm_def {ι : Type*} [Fintype ι] (M : Matrix ι ι ℝ) (v : ι → ℝ) :
-    quadForm M v = v ⬝ᵥ (M *ᵥ v) := rfl
+    quadForm M v = v ⬝ᵥ (M *ᵥ v) := by rfl
 
 @[simp]
 lemma quadForm_zero {ι : Type*} [Fintype ι] (v : ι → ℝ) :
@@ -122,7 +123,7 @@ def sigmaZero (x₀ : Fin n → ℝ) : Matrix (Unit ⊕ Fin n) (Unit ⊕ Fin n) 
   Matrix.vecMulVec (augVec x₀) (augVec x₀)
 
 theorem sigmaZero_def (x₀ : Fin n → ℝ) :
-    sigmaZero x₀ = Matrix.vecMulVec (augVec x₀) (augVec x₀) := rfl
+    sigmaZero x₀ = Matrix.vecMulVec (augVec x₀) (augVec x₀) := by rfl
 
 theorem sigmaZero_isSymm (x₀ : Fin n → ℝ) : (sigmaZero x₀).IsSymm := by
   ext i j
@@ -147,7 +148,7 @@ noncomputable def sqrtSigmaZero (x₀ : Fin n → ℝ) :
   (Real.sqrt (1 + x₀ ⬝ᵥ x₀))⁻¹ • sigmaZero x₀
 
 theorem sqrtSigmaZero_def (x₀ : Fin n → ℝ) :
-    sqrtSigmaZero x₀ = (Real.sqrt (1 + x₀ ⬝ᵥ x₀))⁻¹ • sigmaZero x₀ := rfl
+    sqrtSigmaZero x₀ = (Real.sqrt (1 + x₀ ⬝ᵥ x₀))⁻¹ • sigmaZero x₀ := by rfl
 
 theorem sqrtSigmaZero_isSymm (x₀ : Fin n → ℝ) : (sqrtSigmaZero x₀).IsSymm :=
   (sigmaZero_isSymm x₀).smul _
@@ -295,7 +296,7 @@ def rightShear (E : Matrix q p ℝ) : Matrix (p ⊕ q) p ℝ :=
 
 omit [Fintype p] [Fintype q] [DecidableEq q] in
 theorem rightShear_def (E : Matrix q p ℝ) :
-    rightShear E = Matrix.fromRows 1 E := rfl
+    rightShear E = Matrix.fromRows 1 E := by rfl
 
 /-- Complementary left block-shear matrix `L(E) = [-E, I_q] : Matrix q (p ⊕ q) ℝ`. -/
 def leftShear (E : Matrix q p ℝ) : Matrix q (p ⊕ q) ℝ :=
@@ -303,7 +304,7 @@ def leftShear (E : Matrix q p ℝ) : Matrix q (p ⊕ q) ℝ :=
 
 omit [Fintype p] [DecidableEq p] [Fintype q] in
 theorem leftShear_def (E : Matrix q p ℝ) :
-    leftShear E = Matrix.fromCols (-E) 1 := rfl
+    leftShear E = Matrix.fromCols (-E) 1 := by rfl
 
 /-- Ambient invertible lower block-triangular shear `S(E) = [I_p, 0; E, I_q]`. -/
 def ambientShear (E : Matrix q p ℝ) : Matrix (p ⊕ q) (p ⊕ q) ℝ :=

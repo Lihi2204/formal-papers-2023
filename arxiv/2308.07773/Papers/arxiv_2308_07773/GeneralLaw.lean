@@ -23,15 +23,15 @@ Formalization of Sections 1–2 of Kossovsky and Lawton (`arXiv:2308.07773v1`) u
 axioms on `Real.mantissa`, `benfordMeasure`, and `benfordDigitProb`. Appendix 1 (Kossovsky's
 partition and George Andrews' limit theorem) is formalized in `KossovskyPartition.lean`.
 ## Source correspondence (`Benf_11_Aug.tex`, arXiv:2308.07773v1)
-- `\label{Rdelta}`, `\label{Devdisc}`: `variabilityRatio`,
+- Sections 1--2, Equations (1)--(9) (lines 212--274): `variabilityRatio`,
   `sortedSeq`, `truncCount`, `truncatedSeq`, `truncatedVariabilityRatio`,
   `MeetsVariabilityThreshold`, `mantissaBin`, `sigmaFD`, `rankFD`, `rankFreq`, `glorqProb`,
   `glorqSSD`.
-- `\label{flat}`, `\label{lem1}`: `IsFDFlat`,
+- Definition 1, Lemmas 1--2, Remark 1, Equations (10)--(14) (lines 279--338): `IsFDFlat`,
   `mul_glorqSSD_of_isFDFlat`, `glorqS`, `abs_mul_sum_glorqProb_sq_sub_glorqS_le`,
   `counterexample_limD2_paper_bound`, `mul_glorqSSD_le_of_dvd`.
 -/
-@[expose] public section
+public section
 namespace Papers.arxiv_2308_07773
 open MeasureTheory Filter Topology Finset ProbabilityTheory Real
 open PaperLib.Real PaperLib.ProbabilityTheory
@@ -40,7 +40,7 @@ open scoped BigOperators
 /-- The max-to-min variability ratio $\max(T) / \min(T)$ on a nonempty finite set $T$. -/
 noncomputable def variabilityRatio (s : Finset ℝ) (hs : s.Nonempty) : ℝ := s.max' hs / s.min' hs
 theorem variabilityRatio_def (s : Finset ℝ) (hs : s.Nonempty) :
-    variabilityRatio s hs = s.max' hs / s.min' hs := rfl
+    variabilityRatio s hs = s.max' hs / s.min' hs := by rfl
 /-- For a nonempty finite set of positive reals, `variabilityRatio` is strictly positive. -/
 theorem variabilityRatio_pos {s : Finset ℝ} (hs : s.Nonempty) (hpos : ∀ x ∈ s, 0 < x) :
     0 < variabilityRatio s hs := div_pos (hpos _ (s.max'_mem hs)) (hpos _ (s.min'_mem hs))
@@ -62,7 +62,7 @@ theorem variabilityRatio_image_const_mul {s : Finset ℝ} (hs : s.Nonempty) {c :
   rw [variabilityRatio_def, variabilityRatio_def, hmax, hmin, mul_div_mul_left _ _ hc.ne']
 /-- The nondecreasing rearrangement of a finite real sequence `s : Fin n → ℝ`. -/
 noncomputable def sortedSeq {n : ℕ} (s : Fin n → ℝ) : Fin n → ℝ := s ∘ Tuple.sort s
-theorem sortedSeq_def {n : ℕ} (s : Fin n → ℝ) : sortedSeq s = s ∘ Tuple.sort s := rfl
+theorem sortedSeq_def {n : ℕ} (s : Fin n → ℝ) : sortedSeq s = s ∘ Tuple.sort s := by rfl
 /-- The sorted sequence `sortedSeq s` is monotone (nondecreasing). -/
 theorem monotone_sortedSeq {n : ℕ} (s : Fin n → ℝ) : Monotone (sortedSeq s) :=
   Tuple.monotone_sort s
@@ -77,14 +77,14 @@ private lemma sortedSeq_const_mul {n : ℕ} (s : Fin n → ℝ) {c : ℝ} (hc : 
   exact Tuple.unique_monotone (Tuple.monotone_sort (fun j ↦ c * s j)) hmono
 /-- Number $\lfloor \delta n \rfloor$ of terms discarded from each end in $T_\delta(s)$. -/
 noncomputable def truncCount (δ : ℝ) (n : ℕ) : ℕ := ⌊δ * (n : ℝ)⌋₊
-theorem truncCount_def (δ : ℝ) (n : ℕ) : truncCount δ n = ⌊δ * (n : ℝ)⌋₊ := rfl
+theorem truncCount_def (δ : ℝ) (n : ℕ) : truncCount δ n = ⌊δ * (n : ℝ)⌋₊ := by rfl
 /-- The $\delta$-truncated sequence $T_\delta(s)$ obtained by discarding the $\lfloor \delta n
 \rfloor$ smallest and $\lfloor \delta n \rfloor$ largest terms of $s$. -/
 noncomputable def truncatedSeq {n : ℕ} (δ : ℝ) (s : Fin n → ℝ) :
     Fin (n - 2 * truncCount δ n) → ℝ :=
   fun i ↦ sortedSeq s ⟨truncCount δ n + i.1, by omega⟩
 theorem truncatedSeq_def {n : ℕ} (δ : ℝ) (s : Fin n → ℝ) :
-    truncatedSeq δ s = fun i ↦ sortedSeq s ⟨truncCount δ n + i.1, by omega⟩ := rfl
+    truncatedSeq δ s = fun i ↦ sortedSeq s ⟨truncCount δ n + i.1, by omega⟩ := by rfl
 /-- The $\delta$-truncated sequence `truncatedSeq δ s` is monotone (nondecreasing). -/
 theorem monotone_truncatedSeq {n : ℕ} (δ : ℝ) (s : Fin n → ℝ) :
     Monotone (truncatedSeq δ s) := fun _ _ hij ↦
@@ -99,7 +99,7 @@ theorem truncatedVariabilityRatio_def {n : ℕ} (δ : ℝ) (s : Fin n → ℝ) :
     truncatedVariabilityRatio δ s =
       if h : 2 * truncCount δ n < n then
         sortedSeq s ⟨n - 1 - truncCount δ n, by omega⟩ / sortedSeq s ⟨truncCount δ n, by omega⟩
-      else 0 := rfl
+      else 0 := by rfl
 /-- When $2 \lfloor \delta n \rfloor < n$, `truncatedVariabilityRatio δ s` equals
 `variabilityRatio` on the image Finset of `truncatedSeq δ s`. -/
 theorem truncatedVariabilityRatio_eq_variabilityRatio {n : ℕ} {δ : ℝ} {s : Fin n → ℝ}
@@ -178,11 +178,12 @@ theorem truncatedVariabilityRatio_antitone {n : ℕ} {δ₁ δ₂ : ℝ} {s : Fi
     (monotone_sortedSeq s (show truncCount δ₁ n ≤ truncCount δ₂ n from hk))
 /-- Kossovsky's logarithmic variability threshold $\log_F R \ge 3$ for strong GLORQ compliance. -/
 def MeetsVariabilityThreshold (F R : ℝ) : Prop := 3 ≤ logb F R
-theorem meetsVariabilityThreshold_def (F R : ℝ) : MeetsVariabilityThreshold F R = (3 ≤ logb F R) :=
+theorem meetsVariabilityThreshold_def (F R : ℝ) :
+    MeetsVariabilityThreshold F R = (3 ≤ logb F R) := by
   rfl
 @[simp, grind =]
-theorem meetsVariabilityThreshold_iff (F R : ℝ) : MeetsVariabilityThreshold F R ↔ 3 ≤ logb F R :=
-  Iff.rfl
+theorem meetsVariabilityThreshold_iff (F R : ℝ) : MeetsVariabilityThreshold F R ↔ 3 ≤ logb F R := by
+  rfl
 /-- For $F > 1$ and $R > 0$, `MeetsVariabilityThreshold F R` is equivalent to $F^3 \le R$. -/
 theorem meetsVariabilityThreshold_iff_pow_le {F R : ℝ} (hF : 1 < F) (hR : 0 < R) :
     MeetsVariabilityThreshold F R ↔ F ^ (3 : ℕ) ≤ R := by
@@ -212,7 +213,7 @@ private lemma gNode_le_base {F : ℝ} {D k : ℕ} (hF : 1 < F) (hD : 1 ≤ D) (h
 noncomputable def mantissaBin (F : ℝ) (D d : ℕ) : Set ℝ := Set.Ico (1 + ((d : ℝ) - 1) * (F - 1) / (D
     : ℝ)) (1 + (d : ℝ) * (F - 1) / (D : ℝ))
 theorem mantissaBin_def (F : ℝ) (D d : ℕ) : mantissaBin F D d = Set.Ico (1 + ((d : ℝ) - 1) * (F - 1)
-    / (D : ℝ)) (1 + (d : ℝ) * (F - 1) / (D : ℝ)) := rfl
+    / (D : ℝ)) (1 + (d : ℝ) * (F - 1) / (D : ℝ)) := by rfl
 private lemma mantissaBin_eq_gNode {F : ℝ} {D d : ℕ} (hd : 1 ≤ d) : mantissaBin F D d = Set.Ico
     (gNode F D (d - 1)) (gNode F D d) := by rw [mantissaBin_def, gNode_sub_one hd, gNode]
 /-- For $F > 1$ and $d \in \{1, \dots, D\}$, `mantissaBin F D d ⊆ Set.Ico 1 F`. -/
@@ -226,7 +227,7 @@ noncomputable def sigmaFD (F : ℝ) (D d : ℕ) : Set ℝ :=
   if 1 ≤ d ∧ d ≤ D then ⋃ j : ℤ, (fun u : ℝ ↦ u * F ^ j) '' mantissaBin F D d else ∅
 theorem sigmaFD_def (F : ℝ) (D d : ℕ) :
     sigmaFD F D d = if 1 ≤ d ∧ d ≤ D then ⋃ j : ℤ, (fun u : ℝ ↦ u * F ^ j) '' mantissaBin F D d else
-      ∅ := rfl
+      ∅ := by rfl
 /-- For $F > 1$, $x > 0$, and $d \in \{1, \dots, D\}$, $x \in \Sigma_{F,D}(d)$ via `mantissa`. -/
 theorem mem_sigmaFD_iff_mantissa {F x : ℝ} {D d : ℕ} (hF : 1 < F) (hx : 0 < x) (hd : d ∈ Icc 1 D) :
     x ∈ sigmaFD F D d ↔ mantissa F x ∈ mantissaBin F D d := by
@@ -239,7 +240,7 @@ theorem mem_sigmaFD_iff_mantissa {F x : ℝ} {D d : ℕ} (hF : 1 < F) (hx : 0 < 
 noncomputable def rankFD (F : ℝ) (D : ℕ) (x : ℝ) : ℕ := if 1 < F ∧ 1 ≤ D ∧ 0 < x then ⌊(mantissa F x
     - 1) / (F - 1) * (D : ℝ)⌋.toNat + 1 else 0
 theorem rankFD_def (F : ℝ) (D : ℕ) (x : ℝ) : rankFD F D x = if 1 < F ∧ 1 ≤ D ∧ 0 < x then ⌊(mantissa
-    F x - 1) / (F - 1) * (D : ℝ)⌋.toNat + 1 else 0 := rfl
+    F x - 1) / (F - 1) * (D : ℝ)⌋.toNat + 1 else 0 := by rfl
 private lemma mantissa_bounds {F : ℝ} (hF : 1 < F) {D : ℕ} (hD : 1 ≤ D) (x : ℝ) : 0 ≤ (mantissa F x
     - 1) / (F - 1) * (D : ℝ) ∧ (mantissa F x - 1) / (F - 1) * (D : ℝ) < (D : ℝ) := by
   have hD0 : (0 : ℝ) < (D : ℝ) := Nat.cast_pos.mpr hD
@@ -332,7 +333,7 @@ theorem rankFD_add_one_eq_floor_mantissa {D : ℕ} {x : ℝ} (hD : 1 ≤ D) (hx 
 noncomputable def rankFreq {n : ℕ} (F : ℝ) (D : ℕ) (s : Fin n → ℝ) (d : ℕ) : ℝ :=
   ((univ.filter fun j : Fin n ↦ rankFD F D (s j) = d).card : ℝ) / (n : ℝ)
 theorem rankFreq_def {n : ℕ} (F : ℝ) (D : ℕ) (s : Fin n → ℝ) (d : ℕ) : rankFreq F D s d =
-    ((univ.filter fun j : Fin n ↦ rankFD F D (s j) = d).card : ℝ) / (n : ℝ) := rfl
+    ((univ.filter fun j : Fin n ↦ rankFD F D (s j) = d).card : ℝ) / (n : ℝ) := by rfl
 /-- Nonnegativity of `rankFreq`. -/
 theorem rankFreq_nonneg {n : ℕ} (F : ℝ) (D : ℕ) (s : Fin n → ℝ) (d : ℕ) : 0 ≤ rankFreq F D s d :=
     div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)
@@ -355,7 +356,7 @@ theorem sum_rankFreq_Icc {n : ℕ} {F : ℝ} {D : ℕ} {s : Fin n → ℝ} (hF :
 noncomputable def glorqProb (F : ℝ) (D d : ℕ) : ℝ := logb F ((1 + (d : ℝ) * (F - 1) / (D : ℝ)) / (1
     + ((d : ℝ) - 1) * (F - 1) / (D : ℝ)))
 theorem glorqProb_def (F : ℝ) (D d : ℕ) : glorqProb F D d = logb F ((1 + (d : ℝ) * (F - 1) / (D :
-    ℝ)) / (1 + ((d : ℝ) - 1) * (F - 1) / (D : ℝ))) := rfl
+    ℝ)) / (1 + ((d : ℝ) - 1) * (F - 1) / (D : ℝ))) := by rfl
 private lemma glorqProb_eq_logb_div {F : ℝ} {D d : ℕ} (hd : 1 ≤ d) : glorqProb F D d = logb F (gNode
     F D d / gNode F D (d - 1)) := by rw [glorqProb_def, gNode_sub_one hd, gNode]
 private lemma glorqProb_eq_sub_logb {F : ℝ} {D d : ℕ} (hF : 1 < F) (hd : 1 ≤ d) : glorqProb F D d =
@@ -402,7 +403,7 @@ theorem benfordMeasure_real_mantissaBin_eq_glorqProb {F : ℝ} {D d : ℕ} (hF :
 noncomputable def glorqSSD {n : ℕ} (F : ℝ) (D : ℕ) (s : Fin n → ℝ) : ℝ := ∑ d ∈ Icc 1 D, (rankFreq F
     D s d - glorqProb F D d) ^ 2
 theorem glorqSSD_def {n : ℕ} (F : ℝ) (D : ℕ) (s : Fin n → ℝ) : glorqSSD F D s = ∑ d ∈ Icc 1 D,
-    (rankFreq F D s d - glorqProb F D d) ^ 2 := rfl
+    (rankFreq F D s d - glorqProb F D d) ^ 2 := by rfl
 /-- Nonnegativity of `glorqSSD`. -/
 theorem glorqSSD_nonneg {n : ℕ} (F : ℝ) (D : ℕ) (s : Fin n → ℝ) : 0 ≤ glorqSSD F D s :=
   sum_nonneg fun _ _ ↦ sq_nonneg _
@@ -416,10 +417,10 @@ theorem glorqSSD_eq_zero_iff {n : ℕ} (F : ℝ) (D : ℕ) (s : Fin n → ℝ) :
 def IsFDFlat {n : ℕ} (F : ℝ) (D : ℕ) (s : Fin n → ℝ) : Prop := ∀ d ∈ Icc 1 D, rankFreq F D s d = 1 /
     (D : ℝ)
 theorem isFDFlat_def {n : ℕ} (F : ℝ) (D : ℕ) (s : Fin n → ℝ) : IsFDFlat F D s = (∀ d ∈ Icc 1 D,
-    rankFreq F D s d = 1 / (D : ℝ)) := rfl
+    rankFreq F D s d = 1 / (D : ℝ)) := by rfl
 @[simp, grind =]
 theorem isFDFlat_iff {n : ℕ} (F : ℝ) (D : ℕ) (s : Fin n → ℝ) : IsFDFlat F D s ↔ ∀ d ∈ Icc 1 D,
-    rankFreq F D s d = 1 / (D : ℝ) := Iff.rfl
+    rankFreq F D s d = 1 / (D : ℝ) := by rfl
 /-- For an $(F, D)$-flat sequence $s$, $D \cdot E_{F,D}(s) = D \sum_{d=1}^D L_{F,D}(d)^2 - 1$. -/
 theorem mul_glorqSSD_of_isFDFlat {n : ℕ} {F : ℝ} {D : ℕ} {s : Fin n → ℝ} (hF : 1 < F) (hD : 1 ≤ D)
     (hflat : IsFDFlat F D s) : (D : ℝ) * glorqSSD F D s = (D : ℝ) * (∑ d ∈ Icc 1 D, glorqProb F D d
@@ -536,7 +537,7 @@ theorem tendsto_glorqProb_last_div_first {F : ℝ} (hF : 1 < F) :
   exact mul_div_mul_left _ _ (Nat.cast_ne_zero.mpr (by omega))
 /-- Asymptotic flat-SSD scaling function $S(F) = \frac{(F - 1)^2}{F (\ln F)^2}$. -/
 noncomputable def glorqS (F : ℝ) : ℝ := (F - 1) ^ 2 / (F * (log F) ^ 2)
-theorem glorqS_def (F : ℝ) : glorqS F = (F - 1) ^ 2 / (F * (log F) ^ 2) := rfl
+theorem glorqS_def (F : ℝ) : glorqS F = (F - 1) ^ 2 / (F * (log F) ^ 2) := by rfl
 /-- Repaired integral-comparison bound on $|D \sum_{d=1}^D L_{F,D}(d)^2 - S(F)|$. -/
 theorem abs_mul_sum_glorqProb_sq_sub_glorqS_le {F : ℝ} {D : ℕ} (hF : 1 < F) (hD : 1 ≤ D) : |(D : ℝ)
     * (∑ d ∈ Icc 1 D, glorqProb F D d ^ 2) - glorqS F| ≤ (1 / (D : ℝ)) * ((F - 1) / log F) ^ 2 * (1

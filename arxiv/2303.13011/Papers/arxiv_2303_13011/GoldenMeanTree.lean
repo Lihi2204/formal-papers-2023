@@ -38,7 +38,7 @@ Jung-Chao Ban, Wen-Guei Hu, and Guan-Yu Lai,
   (`card_markovCayleySphere_goldenMean`, `card_markovCayleyBall_goldenMean`):
   $|\mathcal{T}_n^{\mathcal{G}}| = F_{n+2} = a_{n+1}$ and
   $|\Delta_n^{\mathcal{G}}| = F_{n+4} - 2 = \sum_{i=1}^{n+1} a_i$.
-* **Theorem 4.1** (, `markovCayleyProjCard_goldenMean_full_left`,
+* **Theorem 4.1** (`markovCayleyProjCard_goldenMean_full_left`,
   `markovCayleyProjCard_goldenMean_full_right`, `theorem_4_1_full_left`,
   `theorem_4_1_full_right`, `theorem_4_1`): for any non-empty shift-invariant subshift
   $X \subseteq A^{\mathbb{N}}$ over a finite alphabet $A$, the topological entropies of
@@ -702,7 +702,7 @@ private theorem tendsto_fib_ratio_goldenMean (k : ℕ) (hk : k ≤ 4) (c : ℝ) 
   field_simp [hr1, hr2]
 
 /-- **Theorem 4.1 (Part 1, $E \times X$) — `HasMarkovCayleyEntropy` form**
-(, `banaxialextension.tex` lines 582--610): for any non-empty shift-invariant
+(`banaxialextension.tex` lines 582--610): for any non-empty shift-invariant
 $1$-dimensional subshift $X \subseteq A^{\mathbb{N}}$ over a finite alphabet $A$,
 $$h^{\mathcal{G}}(E \times X)
   = \frac{\log |\mathcal{P}(\mathbb{Z}_1, X)|}{\rho^3}
@@ -736,7 +736,7 @@ theorem hasMarkovCayleyEntropy_goldenMean_full_left {A : Type*} [Finite A]
     Real.log_pow, Real.log_pow, Nat.cast_sub hge1, Nat.cast_one]
   ring
 
-/-- **Theorem 4.1 (Part 1, $E \times X$)** (, `banaxialextension.tex`
+/-- **Theorem 4.1 (Part 1, $E \times X$)** (`banaxialextension.tex`
 line 583):
 $$h^{\mathcal{G}}(E \times X)
   = \frac{\log |\mathcal{P}(\mathbb{Z}_1, X)|}{\rho^3}
@@ -838,7 +838,7 @@ private theorem tendsto_poly_div_goldenMeanBall (p : ℕ) :
   field_simp [hr1, hr2]
 
 /-- **Theorem 4.1 (Part 2, $X \times E$) — `HasMarkovCayleyEntropy` form**
-(, `banaxialextension.tex` lines 582--584, 612--635, $0$-indexed series):
+(`banaxialextension.tex` lines 582--584, 612--635, $0$-indexed series):
 for any non-empty shift-invariant $1$-dimensional subshift $X \subseteq A^{\mathbb{N}}$ over a
 finite alphabet $A$,
 $$h^{\mathcal{G}}(X \times E)
@@ -1014,7 +1014,7 @@ theorem hasMarkovCayleyEntropy_goldenMean_full_right {A : Type*} [Finite A]
   rw [hbij, hbinet_sum]
   ring
 
-/-- **Theorem 4.1 (Part 2, $X \times E$)** (, `banaxialextension.tex`
+/-- **Theorem 4.1 (Part 2, $X \times E$)** (`banaxialextension.tex`
 line 583, $0$-indexed series):
 $$h^{\mathcal{G}}(X \times E)
   = \sum_{j=0}^\infty \frac{\log |\mathcal{P}(\mathbb{Z}_{j+1}, X)|}{\rho^{j+4}}.$$ -/
@@ -1024,7 +1024,7 @@ theorem theorem_4_1_full_right {A : Type*} [Finite A]
       ∑' j : ℕ, Real.log (wordComplexity X (j + 1)) / Real.goldenRatio ^ (j + 4) :=
   (hasMarkovCayleyEntropy_goldenMean_full_right hX hinv).markovCayleyEntropy_eq
 
-/-- **Theorem 4.1 (Part 2, $X \times E$, $1$-indexed series)** (,
+/-- **Theorem 4.1 (Part 2, $X \times E$, $1$-indexed series)** (
 `banaxialextension.tex` line 583):
 $$h^{\mathcal{G}}(X \times E)
   = \sum_{i=1}^\infty \frac{\log |\mathcal{P}(\mathbb{Z}_i, X)|}{\rho^{i+3}}.$$ -/
@@ -1043,7 +1043,7 @@ theorem theorem_4_1_full_right_one_indexed {A : Type*} [Finite A]
   rw [hf.tsum_eq_zero_add]
   simp [f]
 
-/-- **Theorem 4.1 (Golden-mean tree)** (, `banaxialextension.tex`
+/-- **Theorem 4.1 (Golden-mean tree)** (`banaxialextension.tex`
 lines 582--584): for any non-empty shift-invariant subshift $X \subseteq A^{\mathbb{N}}$ over a
 finite alphabet $A$, the topological entropies of $E \times X$ and $X \times E$ on the
 golden-mean tree $\mathcal{G}$ are
@@ -1067,6 +1067,7 @@ theorem theorem_4_1 {A : Type*} [Finite A]
 /-- The $2 \times 2$ all-ones transition matrix
 $A = \begin{pmatrix} 1 & 1 \\ 1 & 1 \end{pmatrix}$ of the full shift on `Fin 2`
 (`banaxialextension.tex` lines 639--642). -/
+@[nolint defsWithUnderscore]
 def fullMarkovMatrix2 : Matrix (Fin 2) (Fin 2) ℕ :=
   !![1, 1; 1, 1]
 
@@ -1075,6 +1076,7 @@ theorem fullMarkovMatrix2_def : fullMarkovMatrix2 = !![1, 1; 1, 1] := by rfl
 
 /-- The $2 \times 2$ identity transition matrix
 $A = \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}$ (`banaxialextension.tex` lines 642--646). -/
+@[nolint defsWithUnderscore]
 def identityMarkovMatrix2 : Matrix (Fin 2) (Fin 2) ℕ :=
   !![1, 0; 0, 1]
 

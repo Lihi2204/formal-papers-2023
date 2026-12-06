@@ -18,23 +18,27 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Lévy-Type Contraction and Exponential Convergence Estimates
 
 One-step contraction $\alpha^t_{N, n+1} \le \tilde{c}_N \alpha^t_{N, n}$ (with
-$c_N \le \tilde{c}_N = \beta_N + 1 / N < 1$), the sharp initial bound
-$\alpha^t_{N, 1} \le 1 / (N - 1)$, and the exponential convergence estimates for
-$G^t_{N, n} - G_N$ and $F^t_{N, n} - G_N$:
+$\tilde{c}_N = \max(c_N, 1 / N) < 1$, agreeing with $1 / N$ for $2 \le N \le 6$ and $c_N$ for
+$N \ge 7$), the sharp initial bound $\alpha^t_{N, 1} \le 1 / N$, and the exponential convergence
+estimates for $G^t_{N, n} - G_N$ and $F^t_{N, n} - G_N$:
 
-1. **Contraction rates and one-step inequality**: $0 < c_N \le \tilde{c}_N < 1$ for all $N \ge 2$
-   and $\alpha^t_{N, n+1} \le \tilde{c}_N \alpha^t_{N, n}$ for $n \ge 1$.
-2. **Initial error and main convergence theorem**: $\alpha^t_{N, 1} \le 1 / (N - 1)$ for all
-   $t \in I$, yielding $|G^t_{N, n}(x) - G_N(x)| \le \frac{1}{N - 1} \tilde{c}_N^{n-1}$ and
-   $|F^t_{N, n}(x) - G_N(x)| \le \beta_N \frac{1}{N - 1} \tilde{c}_N^{n-1}$ for all $n \ge 1$.
+1. **Contraction rates and one-step inequality**: $0 < c_N \le \tilde{c}_N < 1$ for all $N \ge 2$,
+   $\tilde{c}_N = 1 / N$ for $2 \le N \le 6$, $\tilde{c}_N = c_N$ for $N \ge 7$, and
+   $\alpha^t_{N, n+1} \le \tilde{c}_N \alpha^t_{N, n}$ for $n \ge 1$.
+2. **Initial error and main convergence theorem**: $\alpha^t_{N, 1} \le 1 / N$ for all $t \in I$,
+   yielding $|G^t_{N, n}(x) - G_N(x)| \le \frac{1}{N} \tilde{c}_N^{n-1}$ and
+   $|F^t_{N, n}(x) - G_N(x)| \le \beta_N \frac{1}{N} \tilde{c}_N^{n-1}$ for all $n \ge 1$.
 
 ## Main declarations
 
 - `Papers.arxiv_2309_12649.renyiContractionRate_pos`,
   `Papers.arxiv_2309_12649.renyiContractionRate_lt_one`,
   `Papers.arxiv_2309_12649.renyiContractionRate_le_renyiUniformContractionRate`,
+  `Papers.arxiv_2309_12649.one_div_le_renyiUniformContractionRate`,
   `Papers.arxiv_2309_12649.renyiUniformContractionRate_pos`,
   `Papers.arxiv_2309_12649.renyiUniformContractionRate_lt_one`,
+  `Papers.arxiv_2309_12649.renyiUniformContractionRate_eq_one_div_of_le_six`,
+  `Papers.arxiv_2309_12649.renyiUniformContractionRate_eq_of_seven_le`,
   `Papers.arxiv_2309_12649.renyiStateError_succ_le`,
   `Papers.arxiv_2309_12649.renyiStateError_one_le`
 - `Papers.arxiv_2309_12649.renyiStateError_le`,
@@ -48,23 +52,24 @@ In `arXiv:2309.12649v1`:
   `renyiContractionRate_lt_one`, `renyiUniformContractionRate_pos`,
   `renyiUniformContractionRate_lt_one`, `renyiStateError_succ_le`.
 - Section 3, eq. `(3.17)` and Appendix A (lines 749–755, 1281–1300): `renyiStateError_one_le`.
-- Section 3, `Theorem \ref{th.3.1}` (lines 525–554, 757–770): `renyiStateError_le`,
+- Section 3, `Theorem 3.1` (lines 525–554, 757–770): `renyiStateError_le`,
   `abs_renyiStateCDF_sub_renyiCDF_le_pow`, `abs_renyiIterateCDF_sub_renyiCDF_le_pow`.
 
 ## Formalization Notes
 
-In `arXiv:2309.12649v1`, Section 3 (`Theorem \ref{th.3.1}`, lines 529–546; eq. `(3.16)`, line 709;
+In `arXiv:2309.12649v1`, Section 3 (`Theorem 3.1`, lines 529–546; eq. `(3.16)`, line 709;
 eq. `(3.17)`, lines 750–755; Appendix A, lines 1281–1300):
 1. Lines 709 and 750 restrict the suprema for $\alpha^t_{N, n+1} / \alpha^t_{N, n}$ and
    $\alpha^t_{N, 1}$ to points $1 - N / (i + 1 + \theta)$ with $i \ge N$ and $\theta \in [0, 1)$,
    which only covers $[1 / (N + 1), 1)$ and omits $[0, 1 / (N + 1))$. On $[0, 1 / (N + 1))$, the
-   one-step transition bound is $\beta_N + 1 / N = \tilde{c}_N \ge c_N$ (strict inequality for
-   $N = 2, 3$), and at $t = 0$ and any $s \in (0, 1 / (N + 1))$, $G^0_{N, 1}(s) = \rho^0_N(a_1 =
-   N) = 1 / N$, so $\alpha^0_{N, 1} \ge 1 / N > \delta_N$ for every $N \ge 2$ (for instance at
-   $N = 2$, $1 / 2 > 2 / 3 - \log(4 / 3) / \log 2 \approx 0.25163$). On all of $I$ the sharp
-   uniform bounds are $\alpha^t_{N, n+1} \le \tilde{c}_N \alpha^t_{N, n}$
-   (`renyiStateError_succ_le`) and $\alpha^t_{N, 1} \le 1 / (N - 1)$ (`renyiStateError_one_le`).
-2. For $N = 2$, the decimal truncations $0.171$, $0.251$, and $0.348$ in `Theorem \ref{th.3.1}`
+   one-step transition bound is $1 / N$, yielding the sharp uniform contraction rate
+   $\tilde{c}_N = \max(c_N, 1 / N)$ across all of $I$ (equal to $1 / N$ for $2 \le N \le 6$ and
+   to $c_N$ for $N \ge 7$); at $t = 0$ and any $s \in (0, 1 / (N + 1))$, $G^0_{N, 1}(s) =
+   \rho^0_N(a_1 = N) = 1 / N$, so $\alpha^0_{N, 1} \ge 1 / N > \delta_N$ for every $N \ge 2$
+   (for instance at $N = 2$, $1 / 2 > 2 / 3 - \log(4 / 3) / \log 2 \approx 0.25163$). On all of
+   $I$ the sharp uniform bounds are $\alpha^t_{N, n+1} \le \tilde{c}_N \alpha^t_{N, n}$
+   (`renyiStateError_succ_le`) and $\alpha^t_{N, 1} \le 1 / N$ (`renyiStateError_one_le`).
+2. For $N = 2$, the decimal truncations $0.171$, $0.251$, and $0.348$ in `Theorem 3.1`
    slightly underestimate $\beta_2 = 3 - 2\sqrt{2} \approx 0.17157$, $\delta_2 \approx 0.25163$,
    and $c_2 = 9 - 1 / 6 - 6\sqrt{2} \approx 0.34805$. Exact symbolic constants are used here.
 -/
@@ -146,56 +151,112 @@ theorem renyiContractionRate_lt_one {N : ℕ} (hN : 2 ≤ N) : renyiContractionR
       nlinarith
     linarith
 
-/-- For every $2 \le N$, $c_N \le \tilde{c}_N = \beta_N + 1 / N$. -/
-theorem renyiContractionRate_le_renyiUniformContractionRate {N : ℕ} (hN : 2 ≤ N) :
+/-- For every $N$, $c_N \le \tilde{c}_N = \max(c_N, 1 / N)$. -/
+theorem renyiContractionRate_le_renyiUniformContractionRate (N : ℕ) :
     renyiContractionRate N ≤ renyiUniformContractionRate N := by
   rw [renyiUniformContractionRate_def]
-  rcases eq_or_lt_of_le hN with rfl | hN3
-  · rw [renyiContractionRate_two, renyiKernelSup_def]
-    have hsq2 : 7 / 5 < Real.sqrt 2 := by
-      rw [← Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 7 / 5)]
-      exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
-    norm_num; linarith
-  · rw [renyiContractionRate_of_ne_two (by omega)]
-    have hN3R : (3 : ℝ) ≤ N := by exact_mod_cast hN3
-    have hfrac : ((N : ℝ) - 1) / ((N : ℝ) * ((N : ℝ) + 1)) ≤ 1 / (N : ℝ) := by
-      rw [div_le_div_iff₀ (by positivity) (by positivity)]
-      nlinarith
-    linarith
+  exact le_max_left _ _
+
+/-- For every $N$, $1 / N \le \tilde{c}_N = \max(c_N, 1 / N)$. -/
+theorem one_div_le_renyiUniformContractionRate (N : ℕ) :
+    1 / (N : ℝ) ≤ renyiUniformContractionRate N := by
+  rw [renyiUniformContractionRate_def]
+  exact le_max_right _ _
 
 /-- For every $2 \le N$, $0 < \tilde{c}_N$. -/
 theorem renyiUniformContractionRate_pos {N : ℕ} (hN : 2 ≤ N) :
     0 < renyiUniformContractionRate N :=
-  (renyiContractionRate_pos hN).trans_le (renyiContractionRate_le_renyiUniformContractionRate hN)
+  (renyiContractionRate_pos hN).trans_le (renyiContractionRate_le_renyiUniformContractionRate N)
 
 /-- For every $2 \le N$, $\tilde{c}_N < 1$. -/
 theorem renyiUniformContractionRate_lt_one {N : ℕ} (hN : 2 ≤ N) :
     renyiUniformContractionRate N < 1 := by
   rw [renyiUniformContractionRate_def]
+  have hN2 : (2 : ℝ) ≤ N := by exact_mod_cast hN
+  exact max_lt (renyiContractionRate_lt_one hN) ((div_lt_one (by linarith)).2 (by linarith))
+
+/-- For $2 \le N \le 6$, $c_N < 1 / N$. -/
+theorem renyiContractionRate_lt_one_div_of_le_six {N : ℕ} (hN : 2 ≤ N) (hN6 : N ≤ 6) :
+    renyiContractionRate N < 1 / (N : ℝ) := by
   rcases eq_or_lt_of_le hN with rfl | hN3
-  · rw [renyiKernelSup_def]
+  · rw [renyiContractionRate_two]
     have hsq2 : 7 / 5 < Real.sqrt 2 := by
       rw [← Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 7 / 5)]
       exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
     norm_num; linarith
-  · have hN3R : (3 : ℝ) ≤ N := by exact_mod_cast hN3
-    have hβ_lt : renyiKernelSup N < 2 / 3 := by
-      rw [renyiKernelSup_def]
-      have hsq : 2 * (N : ℝ) - 5 / 3 < 2 * Real.sqrt ((N : ℝ) * ((N : ℝ) - 1)) := by
-        have hpos : 0 ≤ 2 * (N : ℝ) - 5 / 3 := by linarith
-        rw [← Real.sqrt_sq hpos]
-        have h4 : (2 * Real.sqrt ((N : ℝ) * ((N : ℝ) - 1))) =
-            Real.sqrt (4 * ((N : ℝ) * ((N : ℝ) - 1))) := by
-          rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_mul (sq_nonneg 2),
-            Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 2)]
-        rw [h4, Real.sqrt_lt_sqrt_iff (sq_nonneg _)]
-        have hid : (2 * (N : ℝ) - 5 / 3) ^ 2 =
-            4 * ((N : ℝ) * ((N : ℝ) - 1)) - (8 / 3 * (N : ℝ) - 25 / 9) := by ring
-        linarith
-      linarith
-    have hinv_le : 1 / (N : ℝ) ≤ 1 / 3 :=
-      one_div_le_one_div_of_le (by norm_num) hN3R
+  · rw [renyiContractionRate_of_ne_two (by omega), renyiKernelSup_def]
+    have hN3R : (3 : ℝ) ≤ N := by exact_mod_cast hN3
+    have hden_pos : 0 < (N : ℝ) * ((N : ℝ) + 1) := by positivity
+    let L : ℝ := 2 * (N : ℝ) - 1 - 2 / ((N : ℝ) * ((N : ℝ) + 1))
+    have hL_pos : 0 < L := by
+      have hdiv_lt : 2 / ((N : ℝ) * ((N : ℝ) + 1)) < 1 := by
+        rw [div_lt_one hden_pos]; nlinarith
+      dsimp [L]; linarith
+    have hL_lt : L < 2 * Real.sqrt ((N : ℝ) * ((N : ℝ) - 1)) := by
+      rw [← Real.sqrt_sq hL_pos.le]
+      have h4 : 2 * Real.sqrt ((N : ℝ) * ((N : ℝ) - 1)) =
+          Real.sqrt (4 * ((N : ℝ) * ((N : ℝ) - 1))) := by
+        rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_mul (sq_nonneg 2),
+          Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 2)]
+      rw [h4, Real.sqrt_lt_sqrt_iff (sq_nonneg _), ← sub_pos]
+      have hid : 4 * ((N : ℝ) * ((N : ℝ) - 1)) - L ^ 2 =
+          ((N : ℝ) * ((N : ℝ) + 1) * (7 * (N : ℝ) - (N : ℝ) ^ 2 - 4) - 4) /
+            ((N : ℝ) ^ 2 * ((N : ℝ) + 1) ^ 2) := by
+        dsimp [L]; field_simp; ring
+      rw [hid]
+      refine div_pos ?_ (by positivity)
+      have hcases : N = 3 ∨ N = 4 ∨ N = 5 ∨ N = 6 := by omega
+      rcases hcases with rfl | rfl | rfl | rfl <;> norm_num
+    have hfrac_id : ((N : ℝ) - 1) / ((N : ℝ) * ((N : ℝ) + 1)) + 2 / ((N : ℝ) * ((N : ℝ) + 1)) =
+        1 / (N : ℝ) := by
+      field_simp; ring
+    dsimp [L] at hL_lt
     linarith
+
+/-- For $2 \le N \le 6$, $\tilde{c}_N = 1 / N$. -/
+theorem renyiUniformContractionRate_eq_one_div_of_le_six {N : ℕ} (hN : 2 ≤ N) (hN6 : N ≤ 6) :
+    renyiUniformContractionRate N = 1 / (N : ℝ) := by
+  rw [renyiUniformContractionRate_def]
+  exact max_eq_right (renyiContractionRate_lt_one_div_of_le_six hN hN6).le
+
+/-- For $7 \le N$, $1 / N \le c_N$. -/
+theorem one_div_le_renyiContractionRate_of_seven_le {N : ℕ} (hN : 7 ≤ N) :
+    1 / (N : ℝ) ≤ renyiContractionRate N := by
+  rw [renyiContractionRate_of_ne_two (by omega), renyiKernelSup_def]
+  have hN7R : (7 : ℝ) ≤ N := by exact_mod_cast hN
+  have hden_pos : 0 < (N : ℝ) * ((N : ℝ) + 1) := by positivity
+  let L : ℝ := 2 * (N : ℝ) - 1 - 2 / ((N : ℝ) * ((N : ℝ) + 1))
+  have hL_pos : 0 < L := by
+    have hdiv_lt : 2 / ((N : ℝ) * ((N : ℝ) + 1)) < 1 := by
+      rw [div_lt_one hden_pos]; nlinarith
+    dsimp [L]; linarith
+  have hsq_le : 2 * Real.sqrt ((N : ℝ) * ((N : ℝ) - 1)) ≤ L := by
+    have h4 : 2 * Real.sqrt ((N : ℝ) * ((N : ℝ) - 1)) =
+        Real.sqrt (4 * ((N : ℝ) * ((N : ℝ) - 1))) := by
+      rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_mul (sq_nonneg 2),
+        Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 2)]
+    rw [h4, ← Real.sqrt_sq hL_pos.le]
+    refine Real.sqrt_le_sqrt ?_
+    rw [← sub_nonneg]
+    have hid : L ^ 2 - 4 * ((N : ℝ) * ((N : ℝ) - 1)) =
+        ((N : ℝ) * ((N : ℝ) + 1) * ((N : ℝ) ^ 2 - 7 * (N : ℝ) + 4) + 4) /
+          ((N : ℝ) ^ 2 * ((N : ℝ) + 1) ^ 2) := by
+      dsimp [L]; field_simp; ring
+    rw [hid]
+    refine div_nonneg ?_ (by positivity)
+    have hquad : 0 ≤ (N : ℝ) ^ 2 - 7 * (N : ℝ) + 4 := by nlinarith
+    nlinarith
+  have hfrac_id : ((N : ℝ) - 1) / ((N : ℝ) * ((N : ℝ) + 1)) + 2 / ((N : ℝ) * ((N : ℝ) + 1)) =
+      1 / (N : ℝ) := by
+    field_simp; ring
+  dsimp [L] at hsq_le
+  linarith
+
+/-- For $7 \le N$, $\tilde{c}_N = c_N$. -/
+theorem renyiUniformContractionRate_eq_of_seven_le {N : ℕ} (hN : 7 ≤ N) :
+    renyiUniformContractionRate N = renyiContractionRate N := by
+  rw [renyiUniformContractionRate_def]
+  exact max_eq_left (one_div_le_renyiContractionRate_of_seven_le hN)
 
 /-- Uniform one-step contraction across all of $I$: for $2 \le N$, $t \in I$, and $1 \le n$,
 $\alpha^t_{N, n+1} \le \tilde{c}_N \cdot \alpha^t_{N, n}$. -/
@@ -378,12 +439,8 @@ theorem renyiStateError_succ_le {N n : ℕ} (hN : 2 ≤ N) (hn : 1 ≤ n) (t : I
           field_simp [hN_ne, hN1_ne]
         have hsum_eq : -(renyiTransProb N N (θ : ℝ) - renyiTransProb N N 0) +
             renyiTransProb N N (θ : ℝ) = 1 / (N : ℝ) := by linarith
-        rw [hsum_eq, renyiUniformContractionRate_def]
-        have hβ_nn : 0 ≤ renyiKernelSup N := by
-          have h0 := (isLUB_kernel_range_eq_renyiKernelSup hN).1 ⟨0, rfl⟩
-          simp only [Set.Icc.coe_zero, zero_mul, zero_div] at h0
-          exact h0
-        linarith
+        rw [hsum_eq]
+        exact one_div_le_renyiUniformContractionRate N
       exact hbound_ibp.trans (mul_le_mul_of_nonneg_right hvar_small (renyiStateError_nonneg hN t n))
     · have hs_ge : 1 / ((N : ℝ) + 1) ≤ (s : ℝ) := le_of_not_gt hs_low
       have hs_ge' : 1 ≤ (s : ℝ) * ((N : ℝ) + 1) := (div_le_iff₀ (by positivity)).1 hs_ge
@@ -534,7 +591,7 @@ theorem renyiStateError_succ_le {N n : ℕ} (hN : 2 ≤ N) (hn : 1 ≤ n) (t : I
               (mul_le_mul_of_nonneg_right hvar_le (renyiStateError_nonneg hN t n)) _
         _ = renyiContractionRate N * renyiStateError N t n := by rw [hrate_eq]
         _ ≤ renyiUniformContractionRate N * renyiStateError N t n :=
-            mul_le_mul_of_nonneg_right (renyiContractionRate_le_renyiUniformContractionRate hN)
+            mul_le_mul_of_nonneg_right (renyiContractionRate_le_renyiUniformContractionRate N)
               (renyiStateError_nonneg hN t n)
 
 /-! ### 3. Initial Error Bound and Theorem 3.1 -/
@@ -661,24 +718,25 @@ private lemma linear_frac_le_renyiCDF {N : ℕ} (hN : 2 ≤ N) (x : I) :
         mul_le_mul hc_ge hlog_x (div_nonneg x.2.1 hden_pos.le) (inv_nonneg.2 hlog_pos.le)
 
 private lemma linear_frac_sub_renyiCDF_le {N : ℕ} (hN : 2 ≤ N) (x : I) :
-    (N : ℝ) * (x : ℝ) / ((N : ℝ) - 1 + (x : ℝ)) - renyiCDF N x ≤ 1 / ((N : ℝ) - 1) := by
+    (N : ℝ) * (x : ℝ) / ((N : ℝ) - 1 + (x : ℝ)) - renyiCDF N x ≤ 1 / (N : ℝ) := by
   have hN2 : (2 : ℝ) ≤ N := by exact_mod_cast hN
-  have hN1_pos : (0 : ℝ) < (N : ℝ) - 1 := by linarith
+  have hN_pos : (0 : ℝ) < N := by linarith
   have hden_pos : 0 < (N : ℝ) - 1 + (x : ℝ) := by linarith [x.2.1]
   have hG_ge := linear_frac_le_renyiCDF hN x
-  have hfrac_le : (x : ℝ) / ((N : ℝ) - 1 + (x : ℝ)) ≤ 1 / ((N : ℝ) - 1) := by
-    rw [div_le_div_iff₀ hden_pos hN1_pos]; nlinarith [x.2.1, x.2.2]
+  have hfrac_le : (x : ℝ) / ((N : ℝ) - 1 + (x : ℝ)) ≤ 1 / (N : ℝ) := by
+    rw [div_le_div_iff₀ hden_pos hN_pos]; nlinarith [x.2.1, x.2.2]
   have hsub : (N : ℝ) * (x : ℝ) / ((N : ℝ) - 1 + (x : ℝ)) -
       ((N : ℝ) - 1) * (x : ℝ) / ((N : ℝ) - 1 + (x : ℝ)) =
       (x : ℝ) / ((N : ℝ) - 1 + (x : ℝ)) := by ring
   linarith
 
 private lemma renyiCDF_branch_sub_branch_zero_le {N k : ℕ} (hN : 2 ≤ N) (hk : N + 1 ≤ k) :
-    renyiCDF N (renyiBranch N k 1) - renyiCDF N (renyiBranch N k 0) ≤ 1 / ((N : ℝ) - 1) := by
+    renyiCDF N (renyiBranch N k 1) - renyiCDF N (renyiBranch N k 0) ≤ 1 / (N : ℝ) := by
   have hN1 : 1 ≤ N := Nat.one_le_of_lt hN
   have hN2 : (2 : ℝ) ≤ N := by exact_mod_cast hN
   have hk_ge : (N : ℝ) + 1 ≤ k := by exact_mod_cast hk
   have hk_pos : (0 : ℝ) < k := by linarith
+  have hN_pos : (0 : ℝ) < N := by linarith
   have hN1_pos : (0 : ℝ) < (N : ℝ) - 1 := by linarith
   have hlog_ge : 1 / (N : ℝ) ≤ Real.log ((N : ℝ) / ((N : ℝ) - 1)) := by
     have h1 := Real.one_sub_inv_le_log_of_pos
@@ -729,21 +787,21 @@ private lemma renyiCDF_branch_sub_branch_zero_le {N k : ℕ} (hN : 2 ≤ N) (hk 
     field_simp
   have hba : b - a = (N : ℝ) / ((k : ℝ) * ((k : ℝ) + 1)) := by
     rw [ha_eq, hb_eq]; field_simp; ring
-  have hdiff_le : G b - G a ≤ 1 / ((N : ℝ) - 1) := by
+  have hdiff_le : G b - G a ≤ 1 / (N : ℝ) := by
     have hslope : (G b - G a) / (b - a) ≤ ((N : ℝ) + 1) / (N : ℝ) := hξ_eq ▸ hG'ξ
     rw [div_le_iff₀ (sub_pos.2 hab)] at hslope
-    have hprod : ((N : ℝ) + 1) / (N : ℝ) * (b - a) ≤ 1 / ((N : ℝ) - 1) := by
+    have hprod : ((N : ℝ) + 1) / (N : ℝ) * (b - a) ≤ 1 / (N : ℝ) := by
       rw [hba]
       have hid : ((N : ℝ) + 1) / (N : ℝ) * ((N : ℝ) / ((k : ℝ) * ((k : ℝ) + 1))) =
           ((N : ℝ) + 1) / ((k : ℝ) * ((k : ℝ) + 1)) := by field_simp
-      rw [hid, div_le_div_iff₀ (by positivity) hN1_pos]; nlinarith
+      rw [hid, div_le_div_iff₀ (by positivity) hN_pos]; nlinarith
     linarith
   rw [renyiCDF_eq_log hN, renyiCDF_eq_log hN]; exact hdiff_le
 
 private lemma renyiStateError_one_lower_diff {N : ℕ} (hN : 2 ≤ N) (t s : I) {i : ℕ}
     (hi_ge : N ≤ i) (hbr_le : (renyiBranch N i 1 : ℝ) ≤ (s : ℝ))
     (hlt_br_succ : (s : ℝ) < (renyiBranch N (i + 1) 1 : ℝ)) :
-    renyiCDF N s - renyiStateCDF N t 1 s ≤ 1 / ((N : ℝ) - 1) := by
+    renyiCDF N s - renyiStateCDF N t 1 s ≤ 1 / (N : ℝ) := by
   have := isProbabilityMeasure_renyiCondMeasure hN t
   have := isProbabilityMeasure_renyiMeasure hN
   have hN1 : 1 ≤ N := Nat.one_le_of_lt hN
@@ -768,14 +826,14 @@ private lemma renyiStateError_one_lower_diff {N : ℕ} (hN : 2 ≤ N) (t s : I) 
   rcases eq_or_lt_of_le hi_ge with hi_eq_N | hi_gt
   · by_cases hs_eq_inv : s = renyiBranch N N 1
     · rw [hs_eq_inv]
-      have hG_at_inv : renyiCDF N (renyiBranch N N 1) ≤ 1 / ((N : ℝ) - 1) := by
+      have hG_at_inv : renyiCDF N (renyiBranch N N 1) ≤ 1 / (N : ℝ) := by
         refine (renyiCDF_le_linear_frac hN (renyiBranch N N 1)).trans ?_
         rw [coe_renyiBranch hN1 le_rfl 1, Set.Icc.coe_one]
         have hden_pos : 0 < (N : ℝ) - 1 + (1 - (N : ℝ) / (1 + (N : ℝ))) := by
           have : (N : ℝ) - 1 + (1 - (N : ℝ) / (1 + (N : ℝ))) = (N : ℝ) ^ 2 / (1 + (N : ℝ)) := by
             field_simp; ring
           rw [this]; positivity
-        rw [div_le_div_iff₀ hden_pos hN1_pos]; field_simp; nlinarith [hN2]
+        rw [div_le_div_iff₀ hden_pos hN_pos]; field_simp; nlinarith [hN2]
       linarith [renyiStateCDF_nonneg N t 1 (renyiBranch N N 1)]
     · have hbr_N : 1 / ((N : ℝ) + 1) < (s : ℝ) := by
         have hbr_lt' : (renyiBranch N N 1 : ℝ) < (s : ℝ) := by
@@ -840,8 +898,8 @@ private lemma renyiStateError_one_lower_diff {N : ℕ} (hN : 2 ≤ N) (t s : I) 
             ((N : ℝ) * (1 - (N : ℝ) / (1 + ((N : ℝ) + 1)))) * ((N : ℝ) + 1) = 0 := by
           field_simp; ring
         linarith
-      have hdiff : 2 / ((N : ℝ) + 1) - 1 / ((N : ℝ) + 1) ≤ 1 / ((N : ℝ) - 1) := by
-        rw [div_sub_div_same, div_le_div_iff₀ (by positivity) hN1_pos]; nlinarith
+      have hdiff : 2 / ((N : ℝ) + 1) - 1 / ((N : ℝ) + 1) ≤ 1 / (N : ℝ) := by
+        rw [div_sub_div_same, div_le_div_iff₀ (by positivity) hN_pos]; nlinarith
       linarith
   · by_cases hs_mid : (s : ℝ) ≤ (renyiBranch N (i + 1) t : ℝ)
     · by_cases hs_eq_br : s = renyiBranch N i 1
@@ -890,10 +948,10 @@ private lemma renyiStateError_one_lower_diff {N : ℕ} (hN : 2 ≤ N) (t s : I) 
             (div_pos (mul_pos (by linarith) hi_pos) (by linarith)) hi_pos]
           field_simp; nlinarith
         have hdiff : ((i : ℝ) + 1 - (N : ℝ)) / (i : ℝ) - ((i : ℝ) - (N : ℝ)) / (i : ℝ) ≤
-            1 / ((N : ℝ) - 1) := by
+            1 / (N : ℝ) := by
           have hnum : ((i : ℝ) + 1 - (N : ℝ)) / (i : ℝ) - ((i : ℝ) - (N : ℝ)) / (i : ℝ) =
               1 / (i : ℝ) := by rw [div_sub_div_same]; ring
-          rw [hnum, div_le_div_iff₀ hi_pos hN1_pos]
+          rw [hnum, div_le_div_iff₀ hi_pos hN_pos]
           have hiR : (N : ℝ) ≤ i := by exact_mod_cast hi_ge
           nlinarith
         linarith
@@ -955,11 +1013,11 @@ private lemma renyiStateError_one_lower_diff {N : ℕ} (hN : 2 ≤ N) (t s : I) 
             show 1 + ((i : ℝ) + 1) ≠ 0 by linarith]
           nlinarith
         have hdiff : ((i : ℝ) + 2 - (N : ℝ)) / ((i : ℝ) + 1) -
-            ((i : ℝ) + 1 - (N : ℝ)) / ((i : ℝ) + 1) ≤ 1 / ((N : ℝ) - 1) := by
+            ((i : ℝ) + 1 - (N : ℝ)) / ((i : ℝ) + 1) ≤ 1 / (N : ℝ) := by
           have hnum : ((i : ℝ) + 2 - (N : ℝ)) / ((i : ℝ) + 1) -
               ((i : ℝ) + 1 - (N : ℝ)) / ((i : ℝ) + 1) = 1 / ((i : ℝ) + 1) := by
             rw [div_sub_div_same]; ring
-          rw [hnum, div_le_div_iff₀ (by linarith) hN1_pos]
+          rw [hnum, div_le_div_iff₀ (by linarith) hN_pos]
           have hiR : (N : ℝ) ≤ i := by exact_mod_cast hi_ge
           nlinarith
         linarith
@@ -1027,47 +1085,47 @@ private lemma renyiStateError_one_lower_diff {N : ℕ} (hN : 2 ≤ N) (t s : I) 
           show 1 + ((i : ℝ) + 1) ≠ 0 by linarith]
         nlinarith
       have hdiff : ((i : ℝ) + 2 - (N : ℝ)) / ((i : ℝ) + 1) -
-          ((i : ℝ) + 2 - (N : ℝ)) / ((i : ℝ) + 2) ≤ 1 / ((N : ℝ) - 1) := by
+          ((i : ℝ) + 2 - (N : ℝ)) / ((i : ℝ) + 2) ≤ 1 / (N : ℝ) := by
         have hid : ((i : ℝ) + 2 - (N : ℝ)) / ((i : ℝ) + 1) -
             ((i : ℝ) + 2 - (N : ℝ)) / ((i : ℝ) + 2) =
             ((i : ℝ) + 2 - (N : ℝ)) / (((i : ℝ) + 1) * ((i : ℝ) + 2)) := by
           field_simp [show (i : ℝ) + 1 ≠ 0 by linarith, show (i : ℝ) + 2 ≠ 0 by linarith]
           ring
-        rw [hid, div_le_div_iff₀ (by positivity) hN1_pos]
+        rw [hid, div_le_div_iff₀ (by positivity) hN_pos]
         have hiR : (N : ℝ) ≤ i := by exact_mod_cast hi_ge
-        nlinarith
+        nlinarith [sq_nonneg ((i : ℝ) - (N : ℝ))]
       linarith
 
 /-- Sharp uniform initial error bound `(3.17)` on all of $I$: for every $2 \le N$ and $t \in I$,
-$\alpha^t_{N, 1} \le 1 / (N - 1)$. -/
+$\alpha^t_{N, 1} \le 1 / N$. -/
 theorem renyiStateError_one_le {N : ℕ} (hN : 2 ≤ N) (t : I) :
-    renyiStateError N t 1 ≤ 1 / ((N : ℝ) - 1) := by
+    renyiStateError N t 1 ≤ 1 / (N : ℝ) := by
   have := isProbabilityMeasure_renyiCondMeasure hN t
   have := isProbabilityMeasure_renyiMeasure hN
   have hN1 : 1 ≤ N := Nat.one_le_of_lt hN
   have hN2 : (2 : ℝ) ≤ N := by exact_mod_cast hN
+  have hN_pos : (0 : ℝ) < N := by linarith
   have hN1_pos : (0 : ℝ) < (N : ℝ) - 1 := by linarith
   have ht0 : (0 : ℝ) ≤ (t : ℝ) := Set.Icc.coe_nonneg t
   have ht1 : (t : ℝ) ≤ 1 := Set.Icc.coe_le_one t
   have hne1 : ∀ᵐ u ∂(renyiCondMeasure N t), u ≠ (1 : I) := by
     change (renyiCondMeasure N t) {u : I | ¬u ≠ (1 : I)} = 0; simp [measure_singleton]
-  have hG_at_inv : renyiCDF N (renyiBranch N N 1) ≤ 1 / ((N : ℝ) - 1) := by
+  have hG_at_inv : renyiCDF N (renyiBranch N N 1) ≤ 1 / (N : ℝ) := by
     refine (renyiCDF_le_linear_frac hN (renyiBranch N N 1)).trans ?_
     rw [coe_renyiBranch hN1 le_rfl 1, Set.Icc.coe_one]
     have hden_pos : 0 < (N : ℝ) - 1 + (1 - (N : ℝ) / (1 + (N : ℝ))) := by
       have : (N : ℝ) - 1 + (1 - (N : ℝ) / (1 + (N : ℝ))) = (N : ℝ) ^ 2 / (1 + (N : ℝ)) := by
         field_simp; ring
       rw [this]; positivity
-    rw [div_le_div_iff₀ hden_pos hN1_pos]; field_simp; nlinarith [hN2]
-  have hF0_at_inv : renyiIterateCDF N t 0 (renyiBranch N N 1) ≤ 1 / ((N : ℝ) - 1) := by
+    rw [div_le_div_iff₀ hden_pos hN_pos]; field_simp; nlinarith [hN2]
+  have hF0_at_inv : renyiIterateCDF N t 0 (renyiBranch N N 1) ≤ 1 / (N : ℝ) := by
     rw [renyiIterateCDF_zero_eq_frac hN t (renyiBranch N N 1),
       coe_renyiBranch hN1 le_rfl 1, Set.Icc.coe_one]
     have hden_pos : 0 < (N : ℝ) - (1 - (1 - (N : ℝ) / (1 + (N : ℝ)))) * (1 - (t : ℝ)) := by
       have : (N : ℝ) - (1 - (1 - (N : ℝ) / (1 + (N : ℝ)))) * (1 - (t : ℝ)) =
           (N : ℝ) * ((N : ℝ) + (t : ℝ)) / (1 + (N : ℝ)) := by field_simp; ring
       rw [this]; exact div_pos (mul_pos (by positivity) (by linarith)) (by positivity)
-    rw [div_le_div_iff₀ hden_pos hN1_pos]; field_simp; ring_nf; nlinarith [ht0, ht1, hN2]
-  have hN_pos : (0 : ℝ) < N := by linarith
+    rw [div_le_div_iff₀ hden_pos hN_pos]; field_simp; ring_nf; nlinarith [ht0, ht1, hN2]
   have hF0_le_frac : ∀ x : I,
       renyiIterateCDF N t 0 x ≤ (N : ℝ) * (x : ℝ) / ((N : ℝ) - 1 + (x : ℝ)) := fun x ↦ by
     have hprod_le : (1 - (x : ℝ)) * (1 - (t : ℝ)) ≤ 1 - (x : ℝ) :=
@@ -1096,12 +1154,12 @@ theorem renyiStateError_one_le {N : ℕ} (hN : 2 ≤ N) (t : I) :
         rw [← Subtype.coe_le_coe, coe_renyiBranch hN1 le_rfl 1, Set.Icc.coe_one]
         have : 1 - (N : ℝ) / (1 + (N : ℝ)) = 1 / ((N : ℝ) + 1) := by field_simp; ring
         linarith
-      have hG_le : renyiCDF N s ≤ 1 / ((N : ℝ) - 1) := by
+      have hG_le : renyiCDF N s ≤ 1 / (N : ℝ) := by
         have hmono : renyiCDF N s ≤ renyiCDF N (renyiBranch N N 1) := by
           rw [renyiCDF_def, renyiCDF_def]
           exact measureReal_mono (Set.Iic_subset_Iic.2 hs_le_br)
         exact hmono.trans hG_at_inv
-      have hGt_le : renyiStateCDF N t 1 s ≤ 1 / ((N : ℝ) - 1) := by
+      have hGt_le : renyiStateCDF N t 1 s ≤ 1 / (N : ℝ) := by
         have hae_sub : renyiState N t 1 ⁻¹' Set.Iio s ≤ᵐ[renyiCondMeasure N t]
             Set.Iio (renyiBranch N N 1) := by
           filter_upwards [hne1] with u hu1 hu_mem
@@ -1210,7 +1268,7 @@ theorem renyiStateError_one_le {N : ℕ} (hN : 2 ≤ N) (t : I) :
       have hG_lower : renyiCDF N (renyiBranch N i 1) ≤ renyiCDF N s := by
         rw [renyiCDF_def, renyiCDF_def]
         exact measureReal_mono (Set.Iic_subset_Iic.2 (Subtype.coe_le_coe.1 hbr_le))
-      have hupper_diff : renyiStateCDF N t 1 s - renyiCDF N s ≤ 1 / ((N : ℝ) - 1) := by
+      have hupper_diff : renyiStateCDF N t 1 s - renyiCDF N s ≤ 1 / (N : ℝ) := by
         by_cases hs_mid : (s : ℝ) ≤ (renyiBranch N (i + 1) t : ℝ)
         · have hae_sub : renyiState N t 1 ⁻¹' Set.Iio s ≤ᵐ[renyiCondMeasure N t]
               Set.Iio (renyiBranch N i 1) := by
@@ -1277,39 +1335,35 @@ theorem renyiStateError_one_le {N : ℕ} (hN : 2 ≤ N) (t : I) :
             exact le_rfl
           have h3 : ((i : ℝ) + 2 - (N : ℝ)) / ((i : ℝ) + 1 + (t : ℝ)) -
               ((N : ℝ) - 1) * ((i : ℝ) + 1 + (t : ℝ) - (N : ℝ)) /
-                ((N : ℝ) * ((i : ℝ) + (t : ℝ))) ≤ 1 / ((N : ℝ) - 1) := by
+                ((N : ℝ) * ((i : ℝ) + (t : ℝ))) ≤ 1 / (N : ℝ) := by
             have hdenL : 0 < ((i : ℝ) + 1 + (t : ℝ)) * ((N : ℝ) * ((i : ℝ) + (t : ℝ))) := by
               positivity
             rw [div_sub_div _ _ (by positivity) (by positivity),
-              div_le_div_iff₀ hdenL hN1_pos]
+              div_le_div_iff₀ hdenL hN_pos]
             let d : ℝ := (i : ℝ) - (N : ℝ)
             have hd0 : 0 ≤ d := sub_nonneg.2 hiR
-            have hNtm1 : 0 ≤ (N : ℝ) + (t : ℝ) - 1 := by linarith
             have hi_eq_d : (i : ℝ) = (N : ℝ) + d := by dsimp [d]; ring
             rw [hi_eq_d]
             have hpoly : 1 * (((N : ℝ) + d + 1 + (t : ℝ)) * ((N : ℝ) * ((N : ℝ) + d + (t : ℝ)))) -
                 (((N : ℝ) + d + 2 - (N : ℝ)) * ((N : ℝ) * ((N : ℝ) + d + (t : ℝ))) -
                   ((N : ℝ) + d + 1 + (t : ℝ)) *
-                    (((N : ℝ) - 1) * ((N : ℝ) + d + 1 + (t : ℝ) - (N : ℝ)))) * ((N : ℝ) - 1) =
-                1 + (N : ℝ) * (2 * (N : ℝ) - 1) + (N : ℝ) * ((N : ℝ) - 1) * d * (t : ℝ) +
-                  (N : ℝ) * ((N : ℝ) - 1) * (t : ℝ) ^ 2 + (N : ℝ) ^ 2 * d +
-                  (N : ℝ) ^ 3 * (t : ℝ) + 2 * d + 2 * d * (t : ℝ) +
-                  d ^ 2 + 2 * (t : ℝ) + (t : ℝ) ^ 2 := by ring
+                    (((N : ℝ) - 1) * ((N : ℝ) + d + 1 + (t : ℝ) - (N : ℝ)))) * (N : ℝ) =
+                (N : ℝ) * (((N : ℝ) - 1) * (d + (t : ℝ) + 1) +
+                  (N : ℝ) * (t : ℝ) * ((N : ℝ) + d + (t : ℝ))) := by ring
             rw [← sub_nonneg, hpoly]
-            have h2Nm1 : 0 ≤ 2 * (N : ℝ) - 1 := by linarith
             positivity
           linarith
-      have hlower_diff : renyiCDF N s - renyiStateCDF N t 1 s ≤ 1 / ((N : ℝ) - 1) :=
+      have hlower_diff : renyiCDF N s - renyiStateCDF N t 1 s ≤ 1 / (N : ℝ) :=
         renyiStateError_one_lower_diff hN t s hi_ge hbr_le hlt_br_succ
       rw [abs_le]
       refine ⟨?_, ?_⟩
       · linarith [hlower_diff]
       · linarith [hupper_diff]
 
-/-- Exponential error bound (`Theorem \ref{th.3.1}`): for $2 \le N$, $t \in I$, and $1 \le n$,
-$\alpha^t_{N, n} \le \frac{1}{N - 1} \tilde{c}_N^{n - 1}$. -/
+/-- Exponential error bound (`Theorem 3.1`): for $2 \le N$, $t \in I$, and $1 \le n$,
+$\alpha^t_{N, n} \le \frac{1}{N} \tilde{c}_N^{n - 1}$. -/
 theorem renyiStateError_le {N n : ℕ} (hN : 2 ≤ N) (hn : 1 ≤ n) (t : I) :
-    renyiStateError N t n ≤ (1 / ((N : ℝ) - 1)) * (renyiUniformContractionRate N) ^ (n - 1) := by
+    renyiStateError N t n ≤ (1 / (N : ℝ)) * (renyiUniformContractionRate N) ^ (n - 1) := by
   obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
   rw [Nat.add_sub_cancel]
   induction k with
@@ -1322,31 +1376,48 @@ theorem renyiStateError_le {N n : ℕ} (hN : 2 ≤ N) (hn : 1 ≤ n) (t : I) :
         ≤ renyiUniformContractionRate N * renyiStateError N t (k + 1) :=
           renyiStateError_succ_le hN (by omega) t
       _ ≤ renyiUniformContractionRate N *
-            ((1 / ((N : ℝ) - 1)) * (renyiUniformContractionRate N) ^ k) :=
+            ((1 / (N : ℝ)) * (renyiUniformContractionRate N) ^ k) :=
           mul_le_mul_of_nonneg_left (ih (by omega)) (renyiUniformContractionRate_pos hN).le
-      _ = (1 / ((N : ℝ) - 1)) * (renyiUniformContractionRate N) ^ (k + 1) := by
+      _ = (1 / (N : ℝ)) * (renyiUniformContractionRate N) ^ (k + 1) := by
           rw [pow_succ]; ring
 
-/-- Pointwise exponential convergence for $G^t_{N, n}$ (`Theorem \ref{th.3.1}`): for $2 \le N$,
+/-- Pointwise exponential convergence for $G^t_{N, n}$ (`Theorem 3.1`): for $2 \le N$,
 $t, x \in I$, and $1 \le n$,
-$|G^t_{N, n}(x) - G_N(x)| \le \frac{1}{N - 1} \tilde{c}_N^{n - 1}$. -/
+$|G^t_{N, n}(x) - G_N(x)| \le \frac{1}{N} \tilde{c}_N^{n - 1}$. -/
 theorem abs_renyiStateCDF_sub_renyiCDF_le_pow {N n : ℕ} (hN : 2 ≤ N) (hn : 1 ≤ n) (t x : I) :
     |renyiStateCDF N t n x - renyiCDF N x| ≤
-      (1 / ((N : ℝ) - 1)) * (renyiUniformContractionRate N) ^ (n - 1) :=
+      (1 / (N : ℝ)) * (renyiUniformContractionRate N) ^ (n - 1) :=
   (abs_renyiStateCDF_sub_renyiCDF_le hN t n x).trans (renyiStateError_le hN hn t)
 
-/-- Pointwise exponential convergence for $F^t_{N, n}$ (`Theorem \ref{th.3.1}`): for $2 \le N$,
+/-- Pointwise exponential convergence for $F^t_{N, n}$ (`Theorem 3.1`): for $2 \le N$,
 $t, x \in I$, and $1 \le n$,
-$|F^t_{N, n}(x) - G_N(x)| \le \beta_N \cdot \frac{1}{N - 1} \tilde{c}_N^{n - 1}$. -/
+$|F^t_{N, n}(x) - G_N(x)| \le \beta_N \cdot \frac{1}{N} \tilde{c}_N^{n - 1}$. -/
 theorem abs_renyiIterateCDF_sub_renyiCDF_le_pow {N n : ℕ} (hN : 2 ≤ N) (hn : 1 ≤ n) (t x : I) :
     |renyiIterateCDF N t n x - renyiCDF N x| ≤
-      renyiKernelSup N * ((1 / ((N : ℝ) - 1)) * (renyiUniformContractionRate N) ^ (n - 1)) := by
+      renyiKernelSup N * ((1 / (N : ℝ)) * (renyiUniformContractionRate N) ^ (n - 1)) := by
   have hβ_nn : 0 ≤ renyiKernelSup N := by
     have h0 := (isLUB_kernel_range_eq_renyiKernelSup hN).1 ⟨0, rfl⟩
     simp only [Set.Icc.coe_zero, zero_mul, zero_div] at h0
     exact h0
   exact (abs_renyiIterateCDF_sub_renyiCDF_le hN t n x).trans
     (mul_le_mul_of_nonneg_left (renyiStateError_le hN hn t) hβ_nn)
+
+/-- Denominator positivity guard for Section 4: for $2 \le N$ and $1 \le n$,
+$\frac{1}{N} \tilde{c}_N^n < 1$. -/
+theorem inv_mul_renyiUniformContractionRate_pow_lt_one {N n : ℕ} (hN : 2 ≤ N) (hn : 1 ≤ n) :
+    (1 / (N : ℝ)) * (renyiUniformContractionRate N) ^ n < 1 := by
+  have hN2 : (2 : ℝ) ≤ N := by exact_mod_cast hN
+  have h1 : 1 / (N : ℝ) ≤ 1 := by
+    rw [div_le_one (by linarith)]; linarith
+  have h2 : (renyiUniformContractionRate N) ^ n < 1 :=
+    pow_lt_one₀ (renyiUniformContractionRate_pos hN).le
+      (renyiUniformContractionRate_lt_one hN) (by omega)
+  calc
+    (1 / (N : ℝ)) * (renyiUniformContractionRate N) ^ n
+      ≤ 1 * (renyiUniformContractionRate N) ^ n :=
+        mul_le_mul_of_nonneg_right h1 (pow_nonneg (renyiUniformContractionRate_pos hN).le n)
+    _ = (renyiUniformContractionRate N) ^ n := one_mul _
+    _ < 1 := h2
 
 /-- Denominator positivity guard for Section 4: for $2 \le N$ and $1 \le n$,
 $\frac{1}{N - 1} \tilde{c}_N^n < 1$. -/

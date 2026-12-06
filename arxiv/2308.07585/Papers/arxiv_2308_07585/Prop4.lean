@@ -5,6 +5,15 @@ Authors: The Formal Papers contributors
 -/
 module
 
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Sergii Favorov, "Generalized Fourier
+   quasicrystals and almost periodic sets", arXiv:2308.07585v1,
+   https://arxiv.org/abs/2308.07585. Public domain dedication under CC0 1.0
+   (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
+   https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
+   Lean 4; no endorsement by the original authors is implied. See README.md.
+-/
+
 public import Papers.arxiv_2308_07585.FourierLogDeriv
 
 import Mathlib.Analysis.Normed.Group.Tannery
@@ -16,9 +25,9 @@ import Papers.arxiv_2308_07585.MeasureAP
 /-!
 # Fourier Representation of the Logarithmic Derivative
 
-Formalization of Proposition 4 (`\label{P4}`, `main.tex:367-445`) from Section 3 of
+Formalization of Proposition 4 (`main.tex:367-445`) from Section 3 of
 S. Yu. Favorov, *"Generalized Fourier quasicrystals and almost periodic sets"*
-(`arXiv:2308.07585`):
+(`arXiv:2308.07585v1`):
 
 1. **Pointwise convergence of `mollifiedHalfExp` (`tendsto_mollifiedHalfExp_pointwise`)**:
    as `ε = 1 / (m + 1) → 0⁺`, `(mollifiedHalfExp hz hε hε1) γ` converges to `0` for `γ < 0`,
@@ -44,12 +53,12 @@ S. Yu. Favorov, *"Generalized Fourier quasicrystals and almost periodic sets"*
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2308.07585`, `\eqref{n1}`,
-  `\eqref{n2}`, `\eqref{eps}`): Proposition 4.
+* `main.tex` (`arXiv:2308.07585v1`, Equations (10), (11), (13), `main.tex:369,373,389`):
+  Proposition 4 (`main.tex:367-377`).
 
 ## Formalization Notes
 
-* In `main.tex` (`\label{P4}`, equations `\eqref{n1}`–`\eqref{n2}` and `\eqref{eps}`), the proof
+* In `main.tex` (Proposition 4, Equations (10)–(11) and (13), `main.tex:367-390`), the proof
   omits the single atom at `γ = 0`: for a symmetric unit-mass mollifier `φ_ε`,
   `(α_z * φ_ε)(0) → -π i` (for `z.im > 0`) and `+π i` (for `z.im < 0`) while `α_z(0) = 0`.
   Consequently, the exact logarithmic derivative formulas include `-π i b_0` on `z.im > 0` and
@@ -749,8 +758,8 @@ private lemma tendsto_spectralSide_logDeriv {a : ℤ → ℝ} {Γ : Set ℝ} {b 
 
 public section
 
-/-- **Proposition 4 (`\label{P4}`, upper half-plane logarithmic derivative):** for `0 < z.im`,
-`deriv (canonicalProduct a) z / canonicalProduct a z` equals
+/-- **Proposition 4 (`main.tex:367-377`, Eq. (10), upper half-plane logarithmic derivative):** for
+`0 < z.im`, `deriv (canonicalProduct a) z / canonicalProduct a z` equals
 `-π i b_0 - 2π i ∑_{γ ∈ Γ ∩ (0, ∞)} b_γ e^{2π i γ z}`. -/
 theorem prop4_logDeriv_upper {a : ℤ → ℝ} {Γ : Set ℝ} {b : ℝ → ℂ}
     (hmono : Monotone a) (hzero : ∀ n : ℤ, a n ≠ 0)
@@ -779,10 +788,7 @@ theorem prop4_logDeriv_upper {a : ℤ → ℝ} {Γ : Set ℝ} {b : ℝ → ℂ}
     fun m ↦ mollifiedHalfExp_poisson_identity hft hz _ _
   exact tendsto_nhds_unique hlim1 (hlim2.congr fun m ↦ (heq_seq m).symm)
 
-/-- For every monotone counting measure `μ_A` with pure-point tempered distributional Fourier
-transform `∑_{γ ∈ Γ} b_γ δ_γ` (`0 ∉ A`), the zero-frequency coefficient satisfies `0 < (b 0).re`
-(so the `∓π i b_0` atom contribution in Proposition 4 is always nonzero). -/
-theorem b_zero_pos_re {a : ℤ → ℝ} {Γ : Set ℝ} {b : ℝ → ℂ}
+private lemma b_zero_pos_re_of_monotone {a : ℤ → ℝ} {Γ : Set ℝ} {b : ℝ → ℂ}
     (hmono : Monotone a) (hzero : ∀ n : ℤ, a n ≠ 0)
     (hft : IsPurePointTemperedFourier a Γ b) : 0 < (b 0).re := by
   have ha : IsAlmostPeriodicMultiset a := favorov2019_lemma1 hft
@@ -1049,18 +1055,30 @@ theorem b_zero_pos_re {a : ℤ → ℝ} {Γ : Set ℝ} {b : ℝ → ℂ}
   have hpi_b0 : 0 < Real.pi * (b 0).re := by linarith
   exact pos_of_mul_pos_right hpi_b0 Real.pi_pos.le
 
-/-- For every monotone counting measure `μ_A` with pure-point tempered distributional Fourier
-transform `∑_{γ ∈ Γ} b_γ δ_γ` (`0 ∉ A`), the zero-frequency coefficient satisfies `b 0 ≠ 0`. -/
+/-- For every counting measure `μ_A` with pure-point tempered distributional Fourier transform
+`∑_{γ ∈ Γ} b_γ δ_γ` (`0 ∉ A`), the zero-frequency coefficient satisfies `0 < (b 0).re`
+(so the `∓π i b_0` atom contribution in Proposition 4 is always nonzero). -/
+theorem b_zero_pos_re {a : ℤ → ℝ} {Γ : Set ℝ} {b : ℝ → ℂ}
+    (hzero : ∀ n : ℤ, a n ≠ 0) (hft : IsPurePointTemperedFourier a Γ b) :
+    0 < (b 0).re := by
+  have ha : IsAlmostPeriodicMultiset a := favorov2019_lemma1 hft
+  obtain ⟨π, hmono⟩ := ha.exists_perm_monotone
+  have hzero' : ∀ n : ℤ, (a ∘ π) n ≠ 0 := fun n ↦ hzero (π n)
+  have hft' : IsPurePointTemperedFourier (a ∘ π) Γ b :=
+    (isPurePointTemperedFourier_comp_perm π).2 hft
+  exact b_zero_pos_re_of_monotone hmono hzero' hft'
+
+/-- For every counting measure `μ_A` with pure-point tempered distributional Fourier transform
+`∑_{γ ∈ Γ} b_γ δ_γ` (`0 ∉ A`), the zero-frequency coefficient satisfies `b 0 ≠ 0`. -/
 theorem b_zero_ne_zero {a : ℤ → ℝ} {Γ : Set ℝ} {b : ℝ → ℂ}
-    (hmono : Monotone a) (hzero : ∀ n : ℤ, a n ≠ 0)
-    (hft : IsPurePointTemperedFourier a Γ b) : b 0 ≠ 0 := by
+    (hzero : ∀ n : ℤ, a n ≠ 0) (hft : IsPurePointTemperedFourier a Γ b) : b 0 ≠ 0 := by
   intro hb0
-  have hpos := b_zero_pos_re hmono hzero hft
+  have hpos := b_zero_pos_re hzero hft
   rw [hb0, Complex.zero_re] at hpos
   exact lt_irrefl 0 hpos
 
-/-- **Proposition 4 (`\label{P4}`, lower half-plane logarithmic derivative):** for `z.im < 0`,
-`deriv (canonicalProduct a) z / canonicalProduct a z` equals
+/-- **Proposition 4 (`main.tex:367-377`, Eq. (11), lower half-plane logarithmic derivative):** for
+`z.im < 0`, `deriv (canonicalProduct a) z / canonicalProduct a z` equals
 `π i b_0 + 2π i ∑_{γ ∈ Γ ∩ (-∞, 0)} b_γ e^{2π i γ z}`. -/
 theorem prop4_logDeriv_lower {a : ℤ → ℝ} {Γ : Set ℝ} {b : ℝ → ℂ}
     (hmono : Monotone a) (hzero : ∀ n : ℤ, a n ≠ 0)
@@ -1159,7 +1177,7 @@ theorem prop4_logDeriv_lower {a : ℤ → ℝ} {Γ : Set ℝ} {b : ℝ → ℂ}
     hb0_conj, hconj_sum]
   ring
 
-/-- **Proposition 4 (`\label{P4}`, horizontal Bohr almost periodicity):** for every `y₀ ≠ 0`,
+/-- **Proposition 4 (`main.tex:376`, horizontal Bohr almost periodicity):** for every `y₀ ≠ 0`,
 `x ↦ deriv (canonicalProduct a) (x + y₀ * I) / canonicalProduct a (x + y₀ * I)` is Bohr almost
 periodic on `ℝ`. -/
 theorem prop4_logDeriv_isBohrAlmostPeriodic {a : ℤ → ℝ} {Γ : Set ℝ} {b : ℝ → ℂ}

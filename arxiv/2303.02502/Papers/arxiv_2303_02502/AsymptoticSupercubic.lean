@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Félix del Teso, María Medina, Pablo Ochoa,
    "Higher-order asymptotic expansions and finite difference schemes for the fractional
-   p-Laplacian", arXiv:2303.02502, https://arxiv.org/abs/2303.02502, DOI:
+   p-Laplacian", arXiv:2303.02502v1, https://arxiv.org/abs/2303.02502, DOI:
    https://doi.org/10.1007/s00208-023-02748-x. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -47,14 +47,14 @@ the non-singular cone `gradQuadCone`) over any finite-dimensional real inner pro
 ## Source correspondence
 
 * `2023-03-04-OrdersMVP.tex` (`arXiv:2303.02502v1`):
-  * `\label{Approx p greater 4}`, `\label{Id2}`:
+  * Lemma 3.3 (lines 696–701) and Theorem 3.4 / Eq. (3.12) (lines 763–773):
     `exists_abs_symmSecondDiffPLap_sub_hessian_le_of_four_le`,
     `exists_abs_symmSecondDiffPLap_sub_hessian_le_of_four_le_center`,
     `exists_pv_integral_ball_sub_classicalPLaplacian_le_of_four_le`,
     `exists_asympExpPLap_sub_classicalPLaplacian_le_of_four_le`,
     `asympExp_pv_and_local_error_le_of_four_le`.
-  * `\label{p greater 3}`,
-    `\label{Id234}`:
+  * Lemma 3.5 (lines 790–795), Lemma 3.6 (lines 838–845), and Theorem 3.7 / Eq. (3.20)
+    (lines 903–913):
     `exists_abs_symmSecondDiffPLap_sub_hessian_le_of_three_le_four`,
     `exists_abs_symmSecondDiffPLap_sub_hessian_cone_le_of_three_lt_four`,
     `exists_pv_integral_ball_sub_classicalPLaplacian_le_of_three_lt_four`,
@@ -67,7 +67,7 @@ the non-singular cone `gradQuadCone`) over any finite-dimensional real inner pro
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

@@ -10,6 +10,7 @@ proofs translated and formalized in Lean 4; no endorsement by the original autho
 See README.md. -/
 
 public import Papers.arxiv_2305_09328.ChannelStatistics
+public import Papers.arxiv_2305_09328.RicianEnvelope
 public import Papers.arxiv_2305_09328.SystemModel
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
@@ -48,30 +49,33 @@ navigation-oriented (NO-INAC) NOMA-RIS-aided integrated navigation and communica
 ## Source correspondence
 
 Formalizes `arXiv:2305.09328v1` (`NOMA_RIS_INAC_Arxiv.tex`):
-- Section III-C, Eqs.–:
-  Theorems 1–2, Corollaries 1–2, Proposition 1, and Remarks 2–4.
-- Section IV-B, Eqs.–:
-  Theorems 3–4, Corollaries 3–4, and Proposition 3.
-- Appendix B, Eqs.–: SINR-to-gain threshold equivalence.
-- Appendix C,
-  Eqs.–: binomial outage series expansions.
+- Section III-C, Eqs. (17)–(23) (`NOMA_RIS_INAC_Arxiv.tex:366–461`): Theorems 1–2,
+  Corollaries 1–2, Proposition 1, and Remarks 2–4.
+- Section IV-B, Eqs. (40)–(46) (`NOMA_RIS_INAC_Arxiv.tex:634–713`): Theorems 3–4,
+  Corollaries 3–4, and Proposition 3.
+- Appendix B, Eqs. (B.1)–(B.3) (`NOMA_RIS_INAC_Arxiv.tex:1035–1047`): SINR-to-gain threshold
+  equivalence.
+- Appendix C, Eqs. (C.1)–(C.3) (`NOMA_RIS_INAC_Arxiv.tex:1060–1084`): binomial outage series
+  expansions.
 
 ## Formalization Notes
 
-1. Theorem 3 Eq.: second
-   `erf` argument is printed with `+ √ω_{NO,C}` instead of `- √ω_{NO,C}`.
-2. Theorem 4 Eq.: first
-   `erf` numerator is printed as `√(m₃ + ω_{NO,N})` instead of `m₃ + √ω_{NO,N}`, and second `erf`
-   numerator has `+ √ω_{NO,N}` instead of `- √ω_{NO,N}`.
-3. Corollaries 1–4 & Appendix C: series prefactor is printed as `4 / √π` instead of `2 / √π`.
-4. Remark: the Taylor series of `erf z` converges for all
+1. Theorem 3 Eq. (42) (`NOMA_RIS_INAC_Arxiv.tex:649–654`): second `erf` argument is printed with
+   `+ √ω_{NO,C}` instead of `- √ω_{NO,C}`.
+2. Theorem 4 Eq. (43) (`NOMA_RIS_INAC_Arxiv.tex:663–668`): first `erf` numerator is printed as
+   `√(m₃ + ω_{NO,N})` instead of `m₃ + √ω_{NO,N}`, and second `erf` numerator has `+ √ω_{NO,N}`
+   instead of `- √ω_{NO,N}`.
+3. Corollaries 1–4 Eqs. (21)–(22), (44)–(45) (`NOMA_RIS_INAC_Arxiv.tex:412, 431, 679, 695`) &
+   Appendix C Eq. (C.3) (`NOMA_RIS_INAC_Arxiv.tex:1076–1084`): series prefactor is printed as
+   `4 / √π` instead of `2 / √π`.
+4. Remark 2 (`NOMA_RIS_INAC_Arxiv.tex:443–445`): the Taylor series of `erf z` converges for all
    `z ∈ ℝ` (`hasSum_erf`); on `0 ≤ z ≤ 1`, term magnitudes decrease monotonically from `n = 0`,
    yielding an explicit finite-truncation error bound.
-5. Propositions 1 & 3 & Remark: diversity order
-   `- lim log P / log SNR` is approximated as `m₃` (and `L m₂` as `K_r → ∞`), whereas under the
-   Gaussian CLT channel model the leading term `ω ^ (1 / 2)` yields exact diversity order `1 / 2`
-   for all finite `K_r`; `L m₂` is the strong-LoS limit `K_r → ∞` of the mean amplitude `m₃` for
-   unit amplitudes (see `README.md#formalization-notes`).
+5. Propositions 1 & 3 Eqs. (23), (46) & Remark 4 (`NOMA_RIS_INAC_Arxiv.tex:448–461, 708–713`):
+   diversity order `- lim log P / log SNR` is approximated as `m₃` (and `L m₂` as `K_r → ∞`),
+   whereas under the Gaussian CLT channel model the leading term `ω ^ (1 / 2)` yields exact
+   diversity order `1 / 2` for all finite `K_r`; `L m₂` is the strong-LoS limit `K_r → ∞` of the
+   mean amplitude `m₃` for unit amplitudes (see `README.md#formalization-notes`).
 -/
 
 public section

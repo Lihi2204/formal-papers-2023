@@ -34,12 +34,12 @@ symmetrizer splitting identity for `arXiv:2301.11678v2`:
 
 ## Main declarations
 
-- `Papers.«arxiv-2301.11678».outerProd`, `Papers.«arxiv-2301.11678».vecTensor`,
-  `Papers.«arxiv-2301.11678».outerPow`.
-- `Papers.«arxiv-2301.11678».tensorAllMatMul`, `Papers.«arxiv-2301.11678».tensorMatMul`,
-  `Papers.«arxiv-2301.11678».tensorMatMulCLM`, `Papers.«arxiv-2301.11678».ofMatrix`.
-- `Papers.«arxiv-2301.11678».applyVec_castOrder_symmetrize_outerProd`,
-  `Papers.«arxiv-2301.11678».symmetrize_outerProd_symmetrize_left`.
+- `Papers.arxiv_2301_11678.outerProd`, `Papers.arxiv_2301_11678.vecTensor`,
+  `Papers.arxiv_2301_11678.outerPow`.
+- `Papers.arxiv_2301_11678.tensorAllMatMul`, `Papers.arxiv_2301_11678.tensorMatMul`,
+  `Papers.arxiv_2301_11678.tensorMatMulCLM`, `Papers.arxiv_2301_11678.ofMatrix`.
+- `Papers.arxiv_2301_11678.applyVec_castOrder_symmetrize_outerProd`,
+  `Papers.arxiv_2301_11678.symmetrize_outerProd_symmetrize_left`.
 
 ## Source correspondence
 

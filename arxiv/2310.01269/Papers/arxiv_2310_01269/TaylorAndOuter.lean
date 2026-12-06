@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Javad Mashreghi, William Verreault,
-   "Nonlinear expansions in reproducing kernel Hilbert spaces", arXiv:2310.01269,
+   "Nonlinear expansions in reproducing kernel Hilbert spaces", arXiv:2310.01269v1,
    https://arxiv.org/abs/2310.01269, DOI: https://doi.org/10.1007/s43670-023-00069-3. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -19,8 +19,8 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.PosLog
 /-!
 # Taylor Series and Outer-Function Unwinding Expansions in $H^p(\mathbb{D})$
 
-Formalizes Sections 4 (`\label{S:taylor}`, lines 442--471) and 6 (`\label{S:outer-expansion}`,
-lines 655--682) of Mashreghi--Verreault (`arXiv:2310.01269`) on `Complex.DiskHardySpace p`
+Formalizes Sections 4 (`main.tex:442-471`) and 6 (`main.tex:655-682`) of
+Mashreghi--Verreault (`arXiv:2310.01269v1`) on `Complex.DiskHardySpace p`
 ($1 < p < \infty$):
 
 1. **Shifts & Taylor Series**: defines the unilateral forward shift
@@ -65,11 +65,11 @@ lines 655--682) of Mashreghi--Verreault (`arXiv:2310.01269`) on `Complex.DiskHar
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2310.01269`):
-- Section 4 (`\label{S:taylor}`, lines 442--471): `forwardShift`, `backwardShift`,
+In `main.tex` (`arXiv:2310.01269v1`):
+- Section 4 (`main.tex:442-471`): `forwardShift`, `backwardShift`,
   `backwardShift_adjoint_two`, `hardyQ_hInftyCoord_eq`, `hardyQ_hInftyCoord_backwardShift_pow`,
   `taylor_series_from_hardy_conv_one`, `taylor_series_apply_of_mem`.
-- Section 6 (`\label{S:outer-expansion}`, lines 655--682): `bOuter`, `isOuterElement_bOuter`,
+- Section 6 (`main.tex:655-682`): `bOuter`, `isOuterElement_bOuter`,
   `tendsto_bOuter_pow_zero`, `outer_unwinding_series`, `outer_unwinding_series_factored`,
   `hardyAnalyticToeplitz_bOuter`, `hardyCoAnalyticToeplitz_bOuter`, `hardyQ_bOuter_eq`.
 
@@ -356,7 +356,7 @@ private lemma hardyMulOp_hInftyCoord_pow_monomial_zero (p : ℝ) [Fact (1 ≤ p)
     bcfZeroExtend_hInftyCoord_of_mem hz, monomial_apply_of_mem 0 hz, pow_zero, mul_one,
     monomial_apply_of_mem n hz]
 
-/-- **Taylor series expansion in $H^p(\mathbb{D})$** (`\label{S:taylor}`, lines 464--470):
+/-- **Taylor series expansion in $H^p(\mathbb{D})$** (Section 4, `main.tex:464-470`):
 deduced from `hardy_conv_one` with $b_n(z) = z$. -/
 theorem taylor_series_from_hardy_conv_one (p : ℝ) [Fact (1 ≤ p)] (hp : 1 < p)
     (f : DiskHardySpace p) :
@@ -525,7 +525,7 @@ theorem tendsto_bOuter_pow_zero :
   have htri : ‖z - 1‖ ≤ ‖z‖ + 1 := (norm_sub_le z 1).trans_eq (by rw [norm_one])
   linarith
 
-/-- **Outer-function unwinding series** (`\label{S:outer-expansion}`, lines 665--668):
+/-- **Outer-function unwinding series** (Section 6, `main.tex:665-668`):
 for every $1 < p < \infty$ and $f \in H^p(\mathbb{D})$,
 $f = \sum_{n=0}^\infty b^n Q_b T_{\bar{b}}^n f$ in $H^p(\mathbb{D})$. -/
 theorem outer_unwinding_series (p : ℝ) [Fact (1 ≤ p)] (hp : 1 < p)

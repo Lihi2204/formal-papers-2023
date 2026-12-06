@@ -15,16 +15,17 @@ Lean 4 formalization of *A functional-analysis derivation of the parquet equatio
 ## Scope and Verification Summary
 
 - **Original Language**: English (`Paper.tex`, `arXiv:2305.16050v1`).
-- **Axioms**: Every theorem in `Papers/arxiv_2305_16050.lean` and `Papers/arxiv_2305_16050/*.lean` resides strictly in `namespace Papers.arxiv_2305_16050` and is proved with zero `sorry` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no custom axioms, external axiomatized theorems, or conjecture hypotheses.
-- **Canonical Carriers**: Uses `FieldSpace p := EuclideanSpace ℝ (Fin p)`, `SymMat p := selfAdjoint.submodule ℝ (Matrix (Fin p) (Fin p) ℝ)`, and `ParamSpace p := FieldSpace p × SymMat p`, reusing `Mathlib`, `TauCeti` (symmetric-matrix measure/inverse/positive-definiteness, Gaussian density, determinant derivatives, joint implicit function theorem), and `PaperLib` (`halfLogDet` / `LogDet`, Isserlis–Wick contractions).
+- **Axioms**: Every theorem in `Papers/arxiv_2305_16050/*.lean` resides strictly in `namespace Papers.arxiv_2305_16050` and is proved with zero `sorry` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no custom axioms, external axiomatized theorems, or conjecture hypotheses.
+- **Canonical Carriers**: Uses `FieldSpace p := EuclideanSpace ℝ (Fin p)` for arbitrary finite quantum-number dimension `p : ℕ` (see [Formalization Notes](#formalization-notes)), `SymMat p := selfAdjoint.submodule ℝ (Matrix (Fin p) (Fin p) ℝ)`, and `ParamSpace p := FieldSpace p × SymMat p`, reusing `Mathlib`, `TauCeti` (symmetric-matrix measure/inverse/positive-definiteness, Gaussian density, determinant derivatives, joint implicit function theorem), and `PaperLib` (`halfLogDet` / `LogDet`, Isserlis–Wick contractions).
 - **Non-Mathematical Prose**: Section 5 (`Paper.tex:692–716`) consists solely of informal summary and future-outlook remarks and contains no formal theorems or derivations.
 - **Repaired Source Discrepancies**: Eight minor typographical, sign, symmetry-factor, and zero-source hypothesis discrepancies in `arXiv:2305.16050v1` are resolved with sharp repaired formulations and backed by genuine-carrier counterexamples and non-vacuity witnesses in [`Papers/arxiv_2305_16050/ErrataWitnesses.lean`](Papers/arxiv_2305_16050/ErrataWitnesses.lean) and [Formalization Notes](#formalization-notes).
 
 ## Module Map
 
+All 19 formalization modules live under [`Papers/arxiv_2305_16050/`](Papers/arxiv_2305_16050/) in `namespace Papers.arxiv_2305_16050` (built via `globs = ["Papers.arxiv_2305_16050.+"]` with no umbrella module).
+
 | Module | Role | Key Declarations |
 | --- | --- | --- |
-| [`Papers/arxiv_2305_16050.lean`](Papers/arxiv_2305_16050/) | Root export module | Public re-export of all 19 formalization modules |
 | [`Defs.lean`](Papers/arxiv_2305_16050/Defs.lean) | Carriers & partial-derivative calculus | `FieldSpace`, `SymMat`, `ParamSpace`, `dE`, `partial1`, `partial2`, `halfLogDet` |
 | [`Legendre.lean`](Papers/arxiv_2305_16050/Legendre.lean) | 1st Legendre transform & Dyson / 1PI | `openConvex_pairing_diffeo`, `Lambda1`, `onePIVertex1`–`4`, `dysonEquation`, `connectedGreen3_via_onePI`, `connectedGreen4_via_onePI` |
 | [`SecondLegendre.lean`](Papers/arxiv_2305_16050/SecondLegendre.lean) | 2nd Legendre transform & BSE (App. A) | `paramGrad_diffeo`, `alphaOfBeta`, `Lambda2`, `hatLambda2`, `Lambda2Int`, `effMass2`, `second_inverse_derivative_11_repaired`, `betheSalpeter` |
@@ -67,13 +68,13 @@ Lean 4 formalization of *A functional-analysis derivation of the parquet equatio
 
 ## Formalization Notes
 
-This document records minor, repairable typographical, sign, combinatorial, and hypothesis discrepancies identified during formalization of:
+This document records the finite-dimensional quantum-number domain convention and eight minor, repairable typographical, sign, combinatorial, and hypothesis discrepancies identified during formalization of:
 
 - **Title**: *A functional-analysis derivation of the parquet equation*
 - **Authors**: Christian J. Eckhardt, Patrick Kappl, Anna Kauch, Karsten Held
 - **Source**: `arXiv:2305.16050v1` (*SciPost Phys.* 15, 203 (2023), DOI `10.21468/SciPostPhys.15.5.203`, `Paper.tex`)
 
-Every item below has both a genuine-carrier counterexample theorem proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in `Papers/arxiv_2305_16050/ErrataWitnesses.lean` and a sharp repaired formulation verified in `Papers/arxiv_2305_16050/`.
+Items 1–8 below each have both a genuine-carrier counterexample theorem proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in `Papers/arxiv_2305_16050/ErrataWitnesses.lean` and a sharp repaired formulation verified in `Papers/arxiv_2305_16050/`.
 
 ---
 
@@ -87,7 +88,7 @@ Every item below has both a genuine-carrier counterexample theorem proved under 
 
 ### 2. 4-Leg Tadpole Symmetry Factor in `Fig. 1` Row 2 (`Paper.tex:264`)
 
-- **Source text**: `Fig. 1` (`FeynmanDiagrams/DiagramsForW.pdf`, row 2, first diagram) prints symmetry factor $1/16$ on the second-order 4-leg tadpole diagram $V_4^{abcd} V_4^{efgh} \mu_a \mu_b \mu_e \mu_f G_0^{cg} G_0^{dh}$.
+- **Source text**: `Fig. 1` (`FeynmanDiagrams/DiagramsForW.pdf`, row 2, first diagram) prints symmetry factor $1/16$ on the second-order 4-leg tadpole diagram $V_4^{abcd} V_4^{efgh} \mu_a \mu_b \mu_c \mu_e G_0^{df} G_0^{gh}$ (whereas the row-1 2-line bubble $V_4^{abcd} V_4^{efgh} \mu_a \mu_b \mu_e \mu_f G_0^{cg} G_0^{dh}$ genuinely has symmetry factor $1/16$).
 - **Counterexample**: `Papers.arxiv_2305_16050.fig1_row2_tadpole_coeff_discrepancy` evaluates $\tfrac{1}{2} \frac{\mathrm{d}^2}{\mathrm{d}\varepsilon^2}\big|_{\varepsilon=0} W_k$ for $p = 1$, $k = 2$, $N = 1$, $V_4 = -1$, $V_2 = -1$, $V_1 = 1$, obtaining $83/144$ whereas the printed $1/16$ coefficient yields $5/9$ (a difference of $1/48$).
 - **Repair**: The exact Wick contraction of $\tfrac{1}{2} (\langle \Phi_4^2 \rangle_0 - \langle \Phi_4 \rangle_0^2)$ yields $1/12$ on the 4-leg tadpole diagram (`halfVar_phi4Quartic_gaussian` in `GaussianQuarticVar.lean`; `half_deriv2_coupling_phi4CoupledFreeEnergy_zero` in `PerturbativeW.lean`).
 
@@ -107,7 +108,7 @@ Every item below has both a genuine-carrier counterexample theorem proved under 
 
 - **Source text**: `Fig. 5` (`FeynmanDiagrams/diagramsForLambda2Int.pdf`) displays a non-interacting $O(V_4^0)$ diagram $\tfrac{1}{2}\,\blacksquare\!\text{—}\!\blacksquare$ inside the diagrammatic expansion of $\Lambda_2^{\mathrm{int}}$.
 - **Counterexample**: `Papers.arxiv_2305_16050.fig5_spurious_gaussian_term_discrepancy` proves in the Gaussian model ($p = 1$, $N = 1$, $V_4 = 0$) at $(G_1, G_2) = (1, 1)$ that $\Lambda_2^{\mathrm{int}}$ is constant ($\partial_1 \Lambda_2^{\mathrm{int}} = 0$ and $\partial_2 \Lambda_2^{\mathrm{int}} = 0$), refuting all candidate nonconstant $O(V_4^0)$ expressions ($\tfrac{1}{2} G_1^\top G_2^{-1} G_1$, $\tfrac{1}{2} G_1^\top G_2 G_1$, and $\tfrac{1}{2} G_2$).
-- **Repair**: `Lambda2Int_gaussian` (`GaussianModel.lean`) proves that at $V_4 = 0$, $\Lambda_2^{\mathrm{int}}(G_1, G_2) = \ln(N(2\pi)^{p/2}) + \tfrac{1}{2}$ is constant in $(G_1, G_2)$, and `partial2_Lambda2IntCoupled_zero` (`PerturbativeParquet.lean`) proves $\partial_2 \Lambda_2^{\mathrm{int}}|_{V_4=0} = 0$.
+- **Repair**: `Lambda2Int_gaussian` (`GaussianModel.lean`) proves that at $V_4 = 0$, $\Lambda_2^{\mathrm{int}}(G_1, G_2) = \ln(N(2\pi)^{p/2}) + \tfrac{p}{2}$ is constant in $(G_1, G_2)$, and `partial2_Lambda2IntCoupled_zero` (`PerturbativeParquet.lean`) proves $\partial_2 \Lambda_2^{\mathrm{int}}|_{V_4=0} = 0$.
 
 ### 6. Omitted $+V_2$ Term in `Eqs. (25)–(30)` and Index Typo at `Paper.tex:582` (`Paper.tex:514–631`)
 
@@ -119,7 +120,7 @@ Every item below has both a genuine-carrier counterexample theorem proved under 
 
 - **Source text**: `Eq. (32)` (`Paper.tex:648–655`) and `Eq. (46)` (`Paper.tex:888–896`) state $\partial_2^{cd} \partial_1^a \partial_1^b \hat{\Lambda}_2 = 2\,\partial_2^{ab} \partial_2^{cd} \Lambda_2^{\mathrm{int}}$ without explicitly restating the even-theory / zero-source hypothesis $V_1 = 0$ ($G_1 = G_3 = 0$) needed to drop odd-point terms; additionally, line 2 of `Eq. (45)` at `Paper.tex:882` (`Paper.tex:870–886`) drops the factor `1/2` from `Paper.tex:876` (printing $-(G_2^{-1})^{ec}(G_2^{-1})^{fd}$ instead of $-\tfrac{1}{2}(G_2^{-1})^{ec}(G_2^{-1})^{fd}$).
 - **Counterexample**: Using the smooth, even, strictly convex 1-site spin-1 model $W_{\mathrm{spin1}}(v_1, v_2) = \ln(1 + 2 e^{v_2/2} \cosh v_1)$ (`ErrataWitnesses.lean`):
-  - `Papers.arxiv_2305_16050.W_spin1_nonvacuity_and_eq32_at_zero` confirms that `W_spin1` satisfies every standing regularity, parity, convexity, and Schwinger PDE hypothesis, and satisfies `Eq. (32)` and `Eq. (33)` at $(0, 0)$.
+  - `Papers.arxiv_2305_16050.W_spin1_nonvacuity_and_eq32_at_zero` confirms that `wSpin1` satisfies every standing regularity, parity, convexity, and Schwinger PDE hypothesis, and satisfies `Eq. (32)` and `Eq. (33)` at $(0, 0)$.
   - `Papers.arxiv_2305_16050.eq32_false_at_nonzero_v1` proves that at $z_0 = (\ln 2, 0)$ ($V_1 = \ln 2 \ne 0$, $G_1 = 3/7$, $G_2 = 26/49$, $G_3 = -114/343$), $\partial_2 \partial_1^2 \hat{\Lambda}_2(y_0) = -2423/128 \ne -10577/1352 = 2\,\partial_2^2 \Lambda_2^{\mathrm{int}}(y_0)$.
 - **Repair**: `Parquet.lean` (`mixed_third_deriv_eq_two_partial2_lambda2Int`, `off_diagonal_second_deriv`, `parquetEquation`) formalizes the identities cleanly under `IsEvenInV1` at $V_1 = 0$ with the repaired Appendix B derivation.
 
@@ -130,3 +131,8 @@ Every item below has both a genuine-carrier counterexample theorem proved under 
   - `Papers.arxiv_2305_16050.eq47_repeated_index_typo_discrepancy`: at $p = 2$, $V_4 \equiv -1$, $y = (0, I)$, the printed repeated-index sum yields $\tfrac{1}{8} \partial_2^{00} \partial_2^{00} (\sum V_4^{efgh} G_2^{ef} G_2^{ef}) = -1 \ne -1/4 = \tfrac{1}{4} V_4^{0000}$.
   - `Papers.arxiv_2305_16050.eq47_g4_rhs_typo_discrepancy`: at $p = 1$, $V_4 \equiv -1$, the true contraction gives $(1/4) V_4^{0000} = -1/4$, whereas $(1/4) \partial_\varepsilon G_4|_{\varepsilon=0} = -4 \ne -1/4$ (at $V_2 = -1/2$) and the dressed second-order part of $(1/4) G_4$ equals $3/8 \ne 0$ (at $V_2 = -1$).
 - **Repair**: `deriv_coupling_partial2_partial2_Lambda2IntCoupled_zero` (`PerturbativeParquet.lean`) proves $\frac{\mathrm{d}}{\mathrm{d}\varepsilon}\big|_{\varepsilon=0} \partial_2^{ab} \partial_2^{cd} \Lambda_2^{\mathrm{int}} = \tfrac{1}{4} V_4^{abcd}$ (`Fig. 14`).
+
+### 9. Finite-Dimensional Quantum-Number Discretization (Section 2, `Paper.tex:234–245`)
+
+- **Source text**: `Paper.tex:234–245` writes fields $\Phi$ indexed by quantum numbers $a_1, \dots, a_n$ ("discrete, continuous, or a mixture of both"), formal Feynman path integrals $\int \mathrm{D}\Phi$, and $\tfrac{1}{2}\ln(-V_2^{-1})$ / $\tfrac{1}{2}\ln G_2$.
+- **Formalization convention**: `Defs.lean` formalizes the bosonic field space on an arbitrary finite quantum-number dimension `p : ℕ` (`FieldSpace p := EuclideanSpace ℝ (Fin p)` and `SymMat p := selfAdjoint.submodule ℝ (Matrix (Fin p) (Fin p) ℝ)`). This matches the paper's discrete-index contractions (`∑ e : Fin p`) and matrix inversions (`(G₂⁻¹)^{ab}`), while rendering the Lebesgue path integral (`phi4Partition` in `Phi4Integral.lean`), Gaussian determinant term (`halfLogDet`), and convex Legendre-transform diffeomorphisms (`openConvex_pairing_diffeo`, `paramGrad_diffeo`) rigorously well-defined without infinite-dimensional measure-theoretic or operator-domain hypotheses.

@@ -26,17 +26,271 @@ This module continues Section 4.1 of `arXiv:2302.10496` (v1), establishing:
    `motifHypergraphMomentCoeff`, and `powerSpectralMoment_eq_sum_graphMotif`.
 3. **Parity-closed walk reduction via BEST** (Lemma 4.4):
    `coveringParityClosedWalkCount_eq_sum_baseEulerianArcMults`.
+4. **Digraph-isomorphism-class form of Lemma 2.3**:
+   `hypergraphMomentCoeff_eq_sum_eulerianDigraphClasses` over `eulerianDigraphClasses H k d`.
 
-Combinatorial identities hold under standard Lean axioms; spectral-moment corollaries invoking
-`powerSpectralMoment` use `Hypermatrix.exists_hypermatrixDetPoly` and
-`Hypermatrix.spectralMoment_eq_shaoQiHuTraceSum`.
+All results in this module hold under standard Lean axioms (`propext`, `Classical.choice`,
+`Quot.sound`), including spectral-moment corollaries invoking `powerSpectralMoment` via
+`Hypermatrix.exists_hypermatrixDetPoly` and `Hypermatrix.spectralMoment_eq_shaoQiHuTraceSum`
+(both proved in `PaperLib.LinearAlgebra.NonnegativeTensor` under standard Lean axioms).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2302_10496
 
 open scoped Finset
+
+/-! ### 3a. Digraph-Isomorphism-Class Formulation of Lemma 2.3 -/
+
+/-- Directed-multigraph isomorphism on arc-multiplicity matrices `m₁, m₂ : W → W → ℕ`. -/
+def ArcMultIso {W : Type*} (m₁ m₂ : W → W → ℕ) : Prop :=
+  ∃ e : Equiv.Perm W, ∀ u v : W, m₁ (e u) (e v) = m₂ u v
+
+/-- Setoid of directed-multigraph isomorphism on `W → W → ℕ`. -/
+def arcMultIsoSetoid (W : Type*) : Setoid (W → W → ℕ) where
+  r := ArcMultIso
+  iseqv :=
+    { refl := fun _ ↦ ⟨1, fun _ _ ↦ rfl⟩
+      symm := fun ⟨e, he⟩ ↦ ⟨e⁻¹, fun u v ↦ by simpa using (he (e⁻¹ u) (e⁻¹ v)).symm⟩
+      trans := fun ⟨e₁, h₁⟩ ⟨e₂, h₂⟩ ↦ ⟨e₁ * e₂, fun u v ↦ by
+        simp only [Equiv.Perm.mul_apply]; exact (h₁ (e₂ u) (e₂ v)).trans (h₂ u v)⟩ }
+
+theorem arcMultIso_outdeg {W : Type*} [Fintype W] [DecidableEq W]
+    {m₁ m₂ : W → W → ℕ} (e : Equiv.Perm W) (he : ∀ u v : W, m₁ (e u) (e v) = m₂ u v) (u : W) :
+    (DirectedMultigraph.ofArcMult m₂).outdeg u =
+      (DirectedMultigraph.ofArcMult m₁).outdeg (e u) := by
+  simp only [DirectedMultigraph.outdeg_ofArcMult]
+  exact Fintype.sum_bijective e e.bijective (fun v ↦ m₂ u v) (fun v ↦ m₁ (e u) v)
+    fun v ↦ (he u v).symm
+
+theorem arcMultIso_isBalanced {W : Type*} [Fintype W] [DecidableEq W]
+    {m₁ m₂ : W → W → ℕ} (h : ArcMultIso m₁ m₂)
+    (hbal : (DirectedMultigraph.ofArcMult m₁).IsBalanced) :
+    (DirectedMultigraph.ofArcMult m₂).IsBalanced := by
+  obtain ⟨e, he⟩ := h; intro u
+  have hin : (DirectedMultigraph.ofArcMult m₂).indeg u =
+      (DirectedMultigraph.ofArcMult m₁).indeg (e u) := by
+    simp only [DirectedMultigraph.indeg_ofArcMult]
+    exact Fintype.sum_bijective e e.bijective (fun v ↦ m₂ v u) (fun v ↦ m₁ v (e u))
+      fun v ↦ (he v u).symm
+  rw [arcMultIso_outdeg e he u, hin]; exact hbal (e u)
+
+theorem arcMultIso_spanningTreeCount {W : Type*} [Fintype W] [DecidableEq W]
+    {m₁ m₂ : W → W → ℕ} (h : ArcMultIso m₁ m₂)
+    (hbal₁ : (DirectedMultigraph.ofArcMult m₁).IsBalanced) :
+    (DirectedMultigraph.ofArcMult m₁).spanningTreeCount =
+      (DirectedMultigraph.ofArcMult m₂).spanningTreeCount := by
+  by_cases hne : Nonempty W
+  · have hbal₂ := arcMultIso_isBalanced h hbal₁; obtain ⟨e, he⟩ := h
+    let r : W := Classical.arbitrary W
+    let e' : { v : W // v ≠ r } ≃ { v : W // v ≠ e r } :=
+      ⟨fun v ↦ ⟨e v.1, fun h0 ↦ v.2 (e.injective h0)⟩,
+       fun w ↦ ⟨e.symm w.1, fun h0 ↦ w.2 (e.symm_apply_eq.mp h0)⟩,
+       fun v ↦ Subtype.ext (e.symm_apply_apply v.1),
+       fun w ↦ Subtype.ext (e.apply_symm_apply w.1)⟩
+    have hdet :
+        (((DirectedMultigraph.ofArcMult m₂).outLaplacianMatrix
+            (1 : (Σ p : W × W, Fin (m₂ p.1 p.2)) → ℤ)).submatrix
+            (Subtype.val : { v : W // v ≠ r } → W) Subtype.val).det =
+          (((DirectedMultigraph.ofArcMult m₁).outLaplacianMatrix
+            (1 : (Σ p : W × W, Fin (m₁ p.1 p.2)) → ℤ)).submatrix
+            (Subtype.val : { v : W // v ≠ e r } → W) Subtype.val).det := by
+      rw [← Matrix.det_reindex_self e']; congr 1; ext u v
+      simp only [Matrix.reindex_apply, Matrix.submatrix_apply, Equiv.coe_fn_symm_mk,
+        DirectedMultigraph.outLaplacianMatrix_one_apply, DirectedMultigraph.arcMult_ofArcMult, e']
+      by_cases huv : (u : W) = (v : W)
+      · have hs : e.symm (u : W) = e.symm (v : W) := congrArg e.symm huv
+        rw [ite_eq_left_of_eq_true _ _ (eq_true hs), ite_eq_left_of_eq_true _ _ (eq_true huv)]
+        rw [arcMultIso_outdeg e he (e.symm u.1), e.apply_symm_apply u.1,
+          ← he (e.symm u.1) (e.symm v.1), e.apply_symm_apply u.1, e.apply_symm_apply v.1]
+      · have hs : e.symm (u : W) ≠ e.symm (v : W) := fun h0 ↦ huv (e.symm.injective h0)
+        rw [ite_eq_right_of_eq_false _ _ (eq_false hs),
+          ite_eq_right_of_eq_false _ _ (eq_false huv)]
+        rw [← he (e.symm u.1) (e.symm v.1), e.apply_symm_apply u.1, e.apply_symm_apply v.1]
+    have hcast : ((DirectedMultigraph.ofArcMult m₁).spanningTreeCount : ℤ) =
+        ((DirectedMultigraph.ofArcMult m₂).spanningTreeCount : ℤ) := by
+      rw [hbal₁.spanningTreeCount_cast_eq_det_submatrix_outLaplacianMatrix (R := ℤ) (e r),
+        hbal₂.spanningTreeCount_cast_eq_det_submatrix_outLaplacianMatrix (R := ℤ) r, hdet]
+    exact Int.ofNat.inj hcast
+  · have : IsEmpty W := not_nonempty_iff.mp hne
+    simp [DirectedMultigraph.spanningTreeCount_of_isEmpty]
+
+/-- Quotient set `𝔇_d(H)` of isomorphism classes of Eulerian multi-digraphs `D_f` (Lemma 2.3). -/
+noncomputable def eulerianDigraphClasses {W : Type*} [Fintype W] (H : Hypergraph W) (k d : ℕ) :
+    Finset (Quotient (arcMultIsoSetoid W)) := by
+  classical exact (eulerianArcMults H k d).image (Quotient.mk (arcMultIsoSetoid W))
+
+private lemma eulerianDigraphClasses_def {W : Type*} [Fintype W] (H : Hypergraph W) (k d : ℕ) :
+    eulerianDigraphClasses H k d = by
+      classical exact (eulerianArcMults H k d).image (Quotient.mk (arcMultIsoSetoid W)) := rfl
+
+private lemma mem_eulerianDigraphClasses_iff {W : Type*} [Fintype W] (H : Hypergraph W) (k d : ℕ)
+    (q : Quotient (arcMultIsoSetoid W)) :
+    q ∈ eulerianDigraphClasses H k d ↔
+      ∃ m ∈ eulerianArcMults H k d, Quotient.mk (arcMultIsoSetoid W) m = q := by
+  classical
+  rw [eulerianDigraphClasses_def]
+  exact Finset.mem_image
+
+/-- Covering rooted families `f ∈ ℱ_d(H)` whose multi-digraph `D_f` lies in class `q`. -/
+noncomputable def coveringRootedFamiliesInClass {W : Type*} [Fintype W] (H : Hypergraph W)
+    (k d : ℕ) (q : Quotient (arcMultIsoSetoid W)) :
+    Finset (Hypermatrix.RootedTupleFamily W k d) := by
+  classical
+  exact (coveringRootedFamilies H k d).filter fun L ↦
+    Quotient.mk (arcMultIsoSetoid W) (Hypermatrix.rootedTupleArcMult L) = q
+
+private lemma mem_coveringRootedFamiliesInClass_iff {W : Type*} [Fintype W] (H : Hypergraph W)
+    (k d : ℕ) (q : Quotient (arcMultIsoSetoid W)) (L : Hypermatrix.RootedTupleFamily W k d) :
+    L ∈ coveringRootedFamiliesInClass H k d q ↔
+      L ∈ coveringRootedFamilies H k d ∧
+        Quotient.mk (arcMultIsoSetoid W) (Hypermatrix.rootedTupleArcMult L) = q := by
+  classical
+  exact Finset.mem_filter
+
+/-- Spanning tree count `t(D)` on an isomorphism class of balanced directed multigraphs. -/
+noncomputable def eulerianClassSpanningTreeCount {W : Type*} [Fintype W] [DecidableEq W]
+    (q : Quotient (arcMultIsoSetoid W)) : ℕ :=
+  Quotient.liftOn q (fun m ↦
+    @ite ℕ ((DirectedMultigraph.ofArcMult m).IsBalanced) (Classical.propDecidable _)
+      (DirectedMultigraph.ofArcMult m).spanningTreeCount 0)
+    (fun m₁ m₂ h ↦ by
+      by_cases h₁ : (DirectedMultigraph.ofArcMult m₁).IsBalanced <;>
+      by_cases h₂ : (DirectedMultigraph.ofArcMult m₂).IsBalanced
+      · rw [ite_eq_left_of_eq_true _ _ (eq_true h₁), ite_eq_left_of_eq_true _ _ (eq_true h₂)]
+        exact arcMultIso_spanningTreeCount h h₁
+      · exact absurd (arcMultIso_isBalanced h h₁) h₂
+      · exact absurd (arcMultIso_isBalanced ((arcMultIsoSetoid W).symm h) h₂) h₁
+      · rw [ite_eq_right_of_eq_false _ _ (eq_false h₁),
+          ite_eq_right_of_eq_false _ _ (eq_false h₂)])
+
+private lemma eulerianClassSpanningTreeCount_mk {W : Type*} [Fintype W] [DecidableEq W]
+    {m : W → W → ℕ} (hbal : (DirectedMultigraph.ofArcMult m).IsBalanced) :
+    eulerianClassSpanningTreeCount (Quotient.mk (arcMultIsoSetoid W) m) =
+      (DirectedMultigraph.ofArcMult m).spanningTreeCount := by
+  unfold eulerianClassSpanningTreeCount
+  rw [Quotient.liftOn_mk]
+  exact ite_eq_left_of_eq_true _ _ (eq_true hbal)
+
+/-- Outdegree product `∏ v, deg_D^+(v)` on a directed-multigraph isomorphism class. -/
+noncomputable def eulerianClassOutdegProd {W : Type*} [Fintype W] [DecidableEq W]
+    (q : Quotient (arcMultIsoSetoid W)) : ℕ :=
+  Quotient.liftOn q (fun m ↦ ∏ v : W, (DirectedMultigraph.ofArcMult m).outdeg v)
+    (fun m₁ m₂ ⟨e, he⟩ ↦
+      (Fintype.prod_bijective e e.bijective
+        (fun v ↦ (DirectedMultigraph.ofArcMult m₂).outdeg v)
+        (fun v ↦ (DirectedMultigraph.ofArcMult m₁).outdeg v)
+        fun v ↦ arcMultIso_outdeg e he v).symm)
+
+private lemma eulerianClassOutdegProd_mk {W : Type*} [Fintype W] [DecidableEq W]
+    (m : W → W → ℕ) :
+    eulerianClassOutdegProd (Quotient.mk (arcMultIsoSetoid W) m) =
+      ∏ v : W, (DirectedMultigraph.ofArcMult m).outdeg v := rfl
+
+private lemma arcMultIso_walkCount_pos {W : Type*} [Fintype W] [DecidableEq W] [Nonempty W]
+    {m₁ m₂ : W → W → ℕ} (h : ArcMultIso m₁ m₂)
+    (hbal₂ : (DirectedMultigraph.ofArcMult m₂).IsBalanced)
+    (hpos₂ : ∀ v : W, 0 < (DirectedMultigraph.ofArcMult m₂).outdeg v)
+    (hw₂ : 0 < Hypermatrix.multiArcClosedWalkCount m₂) :
+    0 < Hypermatrix.multiArcClosedWalkCount m₁ := by
+  have hbal₁ := arcMultIso_isBalanced ((arcMultIsoSetoid W).symm h) hbal₂
+  obtain ⟨e, he⟩ := h
+  have hpos₁ : ∀ v : W, 0 < (DirectedMultigraph.ofArcMult m₁).outdeg v := fun v ↦ by
+    have := arcMultIso_outdeg e he (e.symm v)
+    rw [e.apply_symm_apply v] at this
+    rw [← this]
+    exact hpos₂ (e.symm v)
+  rw [multiArcClosedWalkCount_eq_multiArcWalkCount, DirectedMultigraph.multiArcWalkCount_def]
+  rw [multiArcClosedWalkCount_eq_multiArcWalkCount, DirectedMultigraph.multiArcWalkCount_def]
+    at hw₂
+  have ht₁ : 0 < (DirectedMultigraph.ofArcMult m₁).spanningTreeCount := by
+    rw [arcMultIso_spanningTreeCount ⟨e, he⟩ hbal₁]; by_contra h0
+    have hz : (DirectedMultigraph.ofArcMult m₂).spanningTreeCount = 0 := by omega
+    have hc := hbal₂.card_multiEulerianWalk_cast_eq (K := ℝ) hpos₂
+    rw [hz, Nat.cast_zero, mul_zero, zero_mul, Nat.cast_eq_zero] at hc; omega
+  have hE : 0 < Fintype.card (Σ p : W × W, Fin (m₁ p.1 p.2)) := by
+    rw [DirectedMultigraph.card_edge_ofArcMult]
+    exact Finset.sum_pos (fun v _ ↦ by simpa using hpos₁ v) Finset.univ_nonempty
+  have hpos_rhs : (0 : ℝ) <
+      (Fintype.card (Σ p : W × W, Fin (m₁ p.1 p.2)) : ℝ) /
+        ((DirectedMultigraph.ofArcMult m₁).arcMultFactorialProd : ℝ) *
+        ((DirectedMultigraph.ofArcMult m₁).spanningTreeCount : ℝ) *
+        ∏ v : W, (((DirectedMultigraph.ofArcMult m₁).outdeg v - 1).factorial : ℝ) := by
+    have hE' : (0 : ℝ) < Fintype.card (Σ p : W × W, Fin (m₁ p.1 p.2)) := Nat.cast_pos.mpr hE
+    have hF' : (0 : ℝ) < (DirectedMultigraph.ofArcMult m₁).arcMultFactorialProd :=
+      Nat.cast_pos.mpr (DirectedMultigraph.ofArcMult m₁).arcMultFactorialProd_pos
+    have ht' : (0 : ℝ) < (DirectedMultigraph.ofArcMult m₁).spanningTreeCount :=
+      Nat.cast_pos.mpr ht₁
+    have hp' :
+        (0 : ℝ) < ∏ v : W, (((DirectedMultigraph.ofArcMult m₁).outdeg v - 1).factorial : ℝ) :=
+      Finset.prod_pos fun v _ ↦ Nat.cast_pos.mpr (Nat.factorial_pos _)
+    positivity
+  rw [← hbal₁.card_multiEulerianWalk_cast_eq (K := ℝ) hpos₁] at hpos_rhs
+  exact_mod_cast hpos_rhs
+
+/-- Lemma 2.3 (digraph-isomorphism-class form): `c_d(H)` expressed over the set
+`eulerianDigraphClasses H k d` of isomorphism classes of Eulerian multi-digraphs `D_f`. -/
+theorem hypergraphMomentCoeff_eq_sum_eulerianDigraphClasses {W : Type*} [Fintype W] [DecidableEq W]
+    [Nonempty W] {H : Hypergraph W} {k d : ℕ} (hk : 2 ≤ k)
+    (hcov : ∀ v : W, ∃ e ∈ H.edgeSet, v ∈ e) :
+    hypergraphMomentCoeff H k d =
+      (d * (k - 1) : ℝ) * (((k - 1).factorial : ℝ) ^ d)⁻¹ *
+        ∑ q ∈ eulerianDigraphClasses H k d,
+          ((#(coveringRootedFamiliesInClass H k d q) : ℝ) *
+            (eulerianClassSpanningTreeCount q : ℝ)) /
+            (eulerianClassOutdegProd q : ℝ) := by
+  let _ : DecidableEq (Quotient (arcMultIsoSetoid W)) := Classical.decEq _
+  rw [hypergraphMomentCoeff_eq_sum_eulerianArcMults hk hcov]; congr 1
+  rw [← Finset.sum_fiberwise_of_maps_to fun m hm ↦
+    (mem_eulerianDigraphClasses_iff H k d _).mpr ⟨m, hm, rfl⟩]
+  refine Finset.sum_congr rfl fun q hq ↦ ?_
+  rcases (mem_eulerianDigraphClasses_iff H k d q).mp hq with ⟨m₀, hm₀, rfl⟩
+  obtain ⟨hbal₀, hpos₀, _⟩ :=
+    @eulerianArcMult_properties W _ (Classical.decEq W) H k d hk hcov m₀ hm₀
+  rcases (mem_eulerianArcMults_iff H k d m₀).mp hm₀ with ⟨L₀, _, hw₀, heq₀⟩
+  rw [Hypermatrix.rootedTupleWalkCount_def, heq₀] at hw₀
+  have hterm : ∀ m ∈ (eulerianArcMults H k d).filter
+      (fun m ↦ Quotient.mk (arcMultIsoSetoid W) m = Quotient.mk (arcMultIsoSetoid W) m₀),
+      ((#(rootedFamiliesWithArcMult H k d m) : ℝ) *
+        ((DirectedMultigraph.ofArcMult m).spanningTreeCount : ℝ)) /
+        (∏ v : W, ((DirectedMultigraph.ofArcMult m).outdeg v : ℝ)) =
+      (#(rootedFamiliesWithArcMult H k d m) : ℝ) *
+        ((eulerianClassSpanningTreeCount (Quotient.mk (arcMultIsoSetoid W) m₀) : ℝ) /
+          (eulerianClassOutdegProd (Quotient.mk (arcMultIsoSetoid W) m₀) : ℝ)) := by
+    intro m hm
+    have hm_mem := (Finset.mem_filter.mp hm).1; have hq_eq := (Finset.mem_filter.mp hm).2
+    have hbal := (eulerianArcMult_properties hk hcov hm_mem).1
+    have hst : (DirectedMultigraph.ofArcMult m).spanningTreeCount =
+        eulerianClassSpanningTreeCount (Quotient.mk (arcMultIsoSetoid W) m₀) := by
+      rw [← hq_eq, eulerianClassSpanningTreeCount_mk hbal]
+    have hout : (∏ v : W, (DirectedMultigraph.ofArcMult m).outdeg v) =
+        eulerianClassOutdegProd (Quotient.mk (arcMultIsoSetoid W) m₀) := by
+      rw [← hq_eq, eulerianClassOutdegProd_mk]
+    rw [hst, ← hout]; push_cast; ring
+  rw [Finset.sum_congr rfl hterm, ← Finset.sum_mul]
+  have hmapsL : ∀ L ∈ coveringRootedFamiliesInClass H k d (Quotient.mk (arcMultIsoSetoid W) m₀),
+      Hypermatrix.rootedTupleArcMult L ∈ (eulerianArcMults H k d).filter
+        (fun m ↦ Quotient.mk (arcMultIsoSetoid W) m = Quotient.mk (arcMultIsoSetoid W) m₀) := by
+    intro L hL
+    rw [mem_coveringRootedFamiliesInClass_iff] at hL
+    have hwL : 0 < Hypermatrix.rootedTupleWalkCount L := by
+      rw [Hypermatrix.rootedTupleWalkCount_def]
+      exact @arcMultIso_walkCount_pos W _ (Classical.decEq W) _ _ _
+        (Quotient.exact hL.2) hbal₀ hpos₀ hw₀
+    exact Finset.mem_filter.mpr ⟨(mem_eulerianArcMults_iff H k d _).mpr
+      ⟨L, (mem_coveringRootedFamilies_iff H k d L).mp hL.1, hwL, rfl⟩, hL.2⟩
+  have hcard : #(coveringRootedFamiliesInClass H k d (Quotient.mk (arcMultIsoSetoid W) m₀)) =
+      ∑ m ∈ (eulerianArcMults H k d).filter
+        (fun m ↦ Quotient.mk (arcMultIsoSetoid W) m = Quotient.mk (arcMultIsoSetoid W) m₀),
+        #(rootedFamiliesWithArcMult H k d m) := by
+    rw [Finset.card_eq_sum_card_fiberwise hmapsL]
+    refine Finset.sum_congr rfl fun m hm ↦ ?_; congr 1; ext L
+    simp only [mem_coveringRootedFamiliesInClass_iff, mem_rootedFamiliesWithArcMult_iff,
+      Finset.mem_filter, mem_coveringRootedFamilies_iff]
+    exact ⟨fun h ↦ ⟨h.1.1, h.2⟩,
+      fun h ↦ ⟨⟨h.1, by rw [h.2]; exact (Finset.mem_filter.mp hm).2⟩, h.2⟩⟩
+  rw [hcard]; push_cast; ring
 
 /-! ### 4. Lemma 4.3, Eq. (2.5), and Lemma 4.4 -/
 
@@ -48,7 +302,8 @@ theorem dvd_and_card_edgeFinset_le_of_mem_powerEulerianArcMults {W : Type*} [Fin
     k ∣ d ∧ #H.edgeFinset ≤ d / k ∧
       ∑ i : W, ∑ j : W, restrictArcMult m i j = 2 * (d / k) := by
   classical
-  rcases (mem_eulerianArcMults_iff (powerHypergraph H k) k d m).mp hm with ⟨L, _, _, hLm⟩
+  rcases (mem_eulerianArcMults_iff (powerHypergraph H k) k d m).mp
+      ((mem_powerEulerianArcMults_iff H k d m).mp hm) with ⟨L, _, _, hLm⟩
   have htot : ∑ x : PowerVert H k, ∑ y : PowerVert H k, m x y = d * (k - 1) := by
     rw [← hLm]; exact sum_sum_rootedTupleArcMult L
   obtain ⟨hsupp, _⟩ := restrictArcMult_supp_and_even hk hm
@@ -535,8 +790,9 @@ theorem mem_baseEulerianArcMults_iff_characterization {W : Type*} [Fintype W] [D
       rw [← multiArcClosedWalkCount_eq_multiArcWalkCount] at hpos_w
       convert hpos_w using 2
     refine (mem_baseEulerianArcMults_iff H k (ℓ * k) mStar).mpr ⟨m, ?_, hrestrict⟩
-    exact (mem_eulerianArcMults_iff (powerHypergraph H k) k (ℓ * k) m).mpr
-      ⟨L, hLcov, hm_walk, hLmult⟩
+    exact (mem_powerEulerianArcMults_iff H k (ℓ * k) m).mpr
+      ((mem_eulerianArcMults_iff (powerHypergraph H k) k (ℓ * k) m).mpr
+        ⟨L, hLcov, hm_walk, hLmult⟩)
 
 /-- Lemma 4.3 (nonemptiness characterization): for connected `H` with at
 least one edge and `3 ≤ k`, `𝔇_d(H^{(k)})` is nonempty iff `k ∣ d` and `#H.edgeFinset ≤ d / k`. -/
@@ -616,7 +872,8 @@ theorem hypergraphMomentCoeff_powerHypergraph_eq_zero_of_not_dvd {W : Type*} [Fi
   have hemp : eulerianArcMults (powerHypergraph H k) k d = ∅ := by
     rw [Finset.eq_empty_iff_forall_notMem]
     intro m hm
-    exact hndvd (dvd_and_card_edgeFinset_le_of_mem_powerEulerianArcMults hk hm).1
+    exact hndvd (dvd_and_card_edgeFinset_le_of_mem_powerEulerianArcMults hk
+      ((mem_powerEulerianArcMults_iff H k d m).mpr hm)).1
   simp [hemp]
 
 /-- If `d / k < Nat.card H.edgeSet` (`3 ≤ k`), then
@@ -633,7 +890,8 @@ theorem hypergraphMomentCoeff_powerHypergraph_eq_zero_of_lt {W : Type*} [Finite 
   have hemp : eulerianArcMults (powerHypergraph H k) k d = ∅ := by
     rw [Finset.eq_empty_iff_forall_notMem]
     intro m hm
-    have hle := (dvd_and_card_edgeFinset_le_of_mem_powerEulerianArcMults hk hm).2.1
+    have hle := (dvd_and_card_edgeFinset_le_of_mem_powerEulerianArcMults hk
+      ((mem_powerEulerianArcMults_iff H k d m).mpr hm)).2.1
     have hcard : #H.edgeFinset = Nat.card H.edgeSet := by
       simp only [SimpleGraph.edgeFinset, Set.toFinset_card, Nat.card_eq_fintype_card]
     omega

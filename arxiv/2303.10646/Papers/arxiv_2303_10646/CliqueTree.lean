@@ -47,7 +47,7 @@ variable {V I : Type*}
 of the four nice-clique-tree node types from `arXiv:2303.10646` (Lemmas `tree_dec_inter` and
 `tree_dec`): leaf (`|X i| = 1`), introduce (`X i = insert v (X j)`), forget
 (`X i = X j \ {v}`), or join (`X i = X i₁ = X i₂` with two distinct children). -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def IsNiceNode {T : SimpleGraph I} (hT : T.IsTree) (X : I → Set V) (root i : I) : Prop :=
   (hT.children root i = ∅ ∧ (X i).ncard = 1) ∨
   (∃ j, hT.children root i = {j} ∧ ∃ v, v ∉ X j ∧ X i = insert v (X j)) ∨
@@ -57,7 +57,7 @@ def IsNiceNode {T : SimpleGraph I} (hT : T.IsTree) (X : I → Set V) (root i : I
 /-- A graph-theoretic *nice clique tree decomposition* of `G` (`arXiv:2303.10646`,
 Lemmas `tree_dec_inter` and `tree_dec`): a tree decomposition `(T, X)` rooted at `root` whose
 bags are all cliques of `G` and whose every node satisfies `IsNiceNode`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def IsNiceCliqueTreeDecomp (G : SimpleGraph V) (T : SimpleGraph I) (X : I → Set V)
     (root : I) : Prop :=
   ∃ hTD : G.IsTreeDecomposition T X,
@@ -134,12 +134,15 @@ inductive NiceCliqueTree (V : Type*)
   | join (left right : NiceCliqueTree V) : NiceCliqueTree V
   deriving DecidableEq, Repr
 
+attribute [nolint defsWithUnderscore] instDecidableEqNiceCliqueTree
+  instDecidableEqNiceCliqueTree.decEq instReprNiceCliqueTree instReprNiceCliqueTree.repr
+
 namespace NiceCliqueTree
 
 variable {V : Type*}
 
 /-- Number of nodes in a `NiceCliqueTree`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def size : NiceCliqueTree V → ℕ
   | .leaf _ => 1
   | .introduce _ c => c.size + 1
@@ -320,7 +323,7 @@ section Decidable
 variable [DecidableEq V]
 
 /-- Root bag `X_i` of a `NiceCliqueTree`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def bag : NiceCliqueTree V → Finset V
   | .leaf v => {v}
   | .introduce v c => insert v c.bag
@@ -335,7 +338,7 @@ def bag : NiceCliqueTree V → Finset V
 @[simp] theorem bag_join (l r : NiceCliqueTree V) : (join l r).bag = l.bag := rfl
 
 /-- Subtree vertex set `T(X_i)`: union of all bags in the subtree rooted at `T`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def subtreeVerts : NiceCliqueTree V → Finset V
   | .leaf v => {v}
   | .introduce v c => insert v c.subtreeVerts
@@ -359,7 +362,7 @@ theorem bag_subset_subtreeVerts (T : NiceCliqueTree V) : T.bag ⊆ T.subtreeVert
   | join l _ ihl _ => exact ihl.trans Finset.subset_union_left
 
 /-- Maximum cardinality of any bag in `T`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def maxBagCard : NiceCliqueTree V → ℕ
   | .leaf _ => 1
   | .introduce v c => max (insert v c.bag).card c.maxBagCard
@@ -374,7 +377,7 @@ theorem card_bag_le_maxBagCard (T : NiceCliqueTree V) : T.bag.card ≤ T.maxBagC
 every introduce node adds a vertex outside the child's subtree adjacent to every vertex of the
 child bag, every forget node removes a vertex from a bag of size `≥ 2`, and every join node
 combines two children with identical bags whose forgotten vertices are disjoint. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def LocalValid (G : SimpleGraph V) : NiceCliqueTree V → Prop
   | .leaf _ => True
   | .introduce v c => v ∉ c.subtreeVerts ∧ (∀ u ∈ c.bag, G.Adj v u) ∧ c.LocalValid G
@@ -445,7 +448,7 @@ theorem LocalValid.maxBagCard_le_cliqueNum [Finite V] {G : SimpleGraph V} {T : N
     exact max_le h.bag_isClique.card_le_cliqueNum (max_le (ihl h.2.2.1) (ihr h.2.2.2))
 
 /-- Predicate asserting that some bag in `T` contains both `u` and `v`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def CoversPair (u v : V) : NiceCliqueTree V → Prop
   | .leaf x => u ∈ ({x} : Finset V) ∧ v ∈ ({x} : Finset V)
   | .introduce x c => (u ∈ insert x c.bag ∧ v ∈ insert x c.bag) ∨ c.CoversPair u v
@@ -473,13 +476,13 @@ theorem CoversPair.mem_subtreeVerts {u v : V} {T : NiceCliqueTree V}
 
 /-- A `NiceCliqueTree` is a valid nice clique tree of a finite graph `G` if it is locally valid,
 covers all vertices in `subtreeVerts`, and covers every edge of `G` in some bag. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def IsNiceCliqueTreeOf [Fintype V] (G : SimpleGraph V) (T : NiceCliqueTree V) : Prop :=
   T.LocalValid G ∧ T.subtreeVerts = Finset.univ ∧ ∀ ⦃u v : V⦄, G.Adj u v → T.CoversPair u v
 
 /-- A `NiceCliqueTree` is rooted at `{r}` for `G` if it is a nice clique tree of `G` with root
 bag `{r}`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def IsNiceCliqueTreeRootedAt [Fintype V] (G : SimpleGraph V) (T : NiceCliqueTree V) (r : V) :
     Prop :=
   T.IsNiceCliqueTreeOf G ∧ T.bag = {r}
@@ -585,7 +588,7 @@ theorem SubtreeOf.not_adj_of_mem_sdiff [Fintype V] {G : SimpleGraph V} {t T : Ni
   exact hw hcov.mem_subtreeVerts.2
 
 /-- Local recursive validity carrying subtree separation, suitable for bottom-up DP proofs. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def SubtreeValid (G : SimpleGraph V) (t : NiceCliqueTree V) : Prop :=
   t.LocalValid G ∧
   (∀ ⦃u w : V⦄, u ∈ t.subtreeVerts \ t.bag → w ∉ t.subtreeVerts → ¬ G.Adj u w) ∧

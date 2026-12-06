@@ -52,7 +52,7 @@ See `README.md#formalization-notes` for source discrepancies in Equations (18)�
 and Appendix C repaired in `meanStepLin`, `paramCovStepLin`, `stateCovStepLin`, and `convexCost`.
 -/
 
-@[expose] public section
+public section
 
 open PaperLib
 open scoped BigOperators Matrix
@@ -71,7 +71,7 @@ def linBilinear {E₁ E₂ F : Type*} [Sub E₁] [Sub E₂] [Add F]
 theorem linBilinear_def {E₁ E₂ F : Type*} [Sub E₁] [Sub E₂] [Add F]
     (mul : E₁ → E₂ → F) (xHat : E₁) (yHat : E₂) (x : E₁) (y : E₂) :
     linBilinear mul xHat yHat x y =
-      mul (x - xHat) yHat + mul xHat (y - yHat) + mul xHat yHat := rfl
+      mul (x - xHat) yHat + mul xHat (y - yHat) + mul xHat yHat := by rfl
 
 @[simp, grind =]
 theorem linBilinear_self {E₁ E₂ F : Type*} [AddGroup E₁] [AddGroup E₂] [AddMonoid F]
@@ -95,7 +95,7 @@ theorem linTrilinear_def {E₁ E₂ E₃ F : Type*} [Sub E₁] [Sub E₂] [Sub E
     (x : E₁) (y : E₂) (z : E₃) :
     linTrilinear mul₃ xHat yHat zHat x y z =
       mul₃ (x - xHat) yHat zHat + mul₃ xHat (y - yHat) zHat +
-        mul₃ xHat yHat (z - zHat) + mul₃ xHat yHat zHat := rfl
+        mul₃ xHat yHat (z - zHat) + mul₃ xHat yHat zHat := by rfl
 
 @[simp, grind =]
 theorem linTrilinear_self {E₁ E₂ E₃ F : Type*} [AddGroup E₁] [AddGroup E₂] [AddGroup E₃]
@@ -163,7 +163,7 @@ theorem meanStepLin_def {nx nu nw np : ℕ} (dyn : LinearParametricDynamics nx n
         pMomCurr • (dyn.bBar *ᵥ v) +
         ∑ j' : Fin np, (dyn.aTilde j' *ᵥ muExt j' +
           dyn.bTilde j' *ᵥ linBilinear (· *ᵥ ·) LHat (muExtHat j') L (muExt j') +
-          pMomExt j' • (dyn.bTilde j' *ᵥ v)) := rfl
+          pMomExt j' • (dyn.bTilde j' *ᵥ v)) := by rfl
 
 @[simp, grind =]
 theorem meanStepLin_self {nx nu nw np : ℕ} (dyn : LinearParametricDynamics nx nu nw np)
@@ -172,7 +172,7 @@ theorem meanStepLin_self {nx nu nw np : ℕ} (dyn : LinearParametricDynamics nx 
     (pMomCurr : ℝ) (pMomExt : Fin np → ℝ) :
     meanStepLin dyn LHat muCurrHat muExtHat LHat v muCurrHat muExtHat pMomCurr pMomExt =
       meanStep dyn LHat v muCurrHat muExtHat pMomCurr pMomExt := by
-  rw [meanStepLin_def, meanStep_def]
+  rw [meanStepLin_def dyn, meanStep_def dyn]
   simp only [linBilinear_self (· *ᵥ ·) Matrix.zero_mulVec (Matrix.mulVec_zero (α := ℝ)),
     Matrix.add_mulVec, ← Matrix.mulVec_mulVec]
 
@@ -202,7 +202,7 @@ theorem paramCovStepLin_def {nx nu nw np : ℕ} (dyn : LinearParametricDynamics 
         pCovCurr • (dyn.bBar *ᵥ v) +
         ∑ i' : Fin np, (dyn.aTilde i' *ᵥ sigXPExt i' +
           dyn.bTilde i' *ᵥ linBilinear (· *ᵥ ·) LHat (sigXPExtHat i') L (sigXPExt i') +
-          pCovExt i' • (dyn.bTilde i' *ᵥ v)) := rfl
+          pCovExt i' • (dyn.bTilde i' *ᵥ v)) := by rfl
 
 @[simp, grind =]
 theorem paramCovStepLin_self {nx nu nw np : ℕ} (dyn : LinearParametricDynamics nx nu nw np)
@@ -212,7 +212,7 @@ theorem paramCovStepLin_self {nx nu nw np : ℕ} (dyn : LinearParametricDynamics
     paramCovStepLin dyn LHat sigXPCurrHat sigXPExtHat LHat v sigXPCurrHat sigXPExtHat
         pCovCurr pCovExt =
       paramCovStep dyn LHat v sigXPCurrHat sigXPExtHat pCovCurr pCovExt := by
-  rw [paramCovStepLin_def, paramCovStep_def]
+  rw [paramCovStepLin_def dyn, paramCovStep_def dyn]
   simp only [linBilinear_self (· *ᵥ ·) Matrix.zero_mulVec (Matrix.mulVec_zero (α := ℝ)),
     Matrix.add_mulVec, ← Matrix.mulVec_mulVec]
 
@@ -308,7 +308,7 @@ theorem quadCovBlockLin_def {nx nu : ℕ}
       B₀ * linBilinear Matrix.vecMulVec vHat sigPXHat v sigPX * A₁ᵀ +
         B₀ * linTrilinear (fun v' s' LT' ↦ Matrix.vecMulVec v' s' * LT')
           vHat sigPXHat LHatᵀ v sigPX Lᵀ * B₁ᵀ +
-      pCov • (B₀ * linBilinear Matrix.vecMulVec vHat vHat v v * B₁ᵀ) := rfl
+      pCov • (B₀ * linBilinear Matrix.vecMulVec vHat vHat v v * B₁ᵀ) := by rfl
 
 @[simp, grind =]
 theorem quadCovBlockLin_self {nx nu : ℕ}
@@ -371,7 +371,7 @@ theorem stateCovStep_eq_blocks {nx nu nw np : ℕ} (dyn : LinearParametricDynami
         ∑ j' : Fin np, pMomRight j' • (dyn.dBar * (dyn.dTilde j')ᵀ) +
         ∑ i' : Fin np, (pMomLeft i' • (dyn.dTilde i' * dyn.dBarᵀ) +
           ∑ j' : Fin np, pMomBoth i' j' • (dyn.dTilde i' * (dyn.dTilde j')ᵀ))) := by
-  rw [stateCovStep_def]
+  rw [stateCovStep_def dyn]
   simp only [quadCovBlock, Finset.sum_add_distrib]
   abel
 
@@ -457,7 +457,7 @@ theorem stateCovStepLin_def {nx nu nw np : ℕ} (dyn : LinearParametricDynamics 
       (pMomCurr • (dyn.dBar * dyn.dBarᵀ) +
         ∑ j' : Fin np, pMomRight j' • (dyn.dBar * (dyn.dTilde j')ᵀ) +
         ∑ i' : Fin np, (pMomLeft i' • (dyn.dTilde i' * dyn.dBarᵀ) +
-          ∑ j' : Fin np, pMomBoth i' j' • (dyn.dTilde i' * (dyn.dTilde j')ᵀ))) := rfl
+          ∑ j' : Fin np, pMomBoth i' j' • (dyn.dTilde i' * (dyn.dTilde j')ᵀ))) := by rfl
 
 @[simp, grind =]
 theorem stateCovStepLin_self {nx nu nw np : ℕ} (dyn : LinearParametricDynamics nx nu nw np)
@@ -482,7 +482,7 @@ theorem stateCovStepLin_self {nx nu nw np : ℕ} (dyn : LinearParametricDynamics
         sigXPCurrHat sigXPRightHat sigXPLeftHat sigXPBothHat
         sigPXCurrHat sigPXRightHat sigPXLeftHat sigPXBothHat
         pCovCurr pCovRight pCovLeft pCovBoth pMomCurr pMomRight pMomLeft pMomBoth := by
-  rw [stateCovStepLin_def, stateCovStep_eq_blocks]
+  rw [stateCovStepLin_def dyn, stateCovStep_eq_blocks dyn]
   simp only [quadCovBlockLin_self]
 
 /-- Advances stage moments from `k.castSucc` to `k.succ` using the linearized moment maps
@@ -549,7 +549,7 @@ theorem stepStageMomentsLin_mean {Ω : Type*} [MeasurableSpace Ω] {N nx nu nw n
       meanStepLin dyn LHat
         (prevHat.mean (castSuccWord k α)) (fun j' ↦ prevHat.mean (snocWord k α j'))
         L v (prev.mean (castSuccWord k α)) (fun j' ↦ prev.mean (snocWord k α j'))
-        (paramRawMoment ens α.1) (fun j' ↦ paramRawMoment ens (α.1 ++ [j'])) := rfl
+        (paramRawMoment ens α.1) (fun j' ↦ paramRawMoment ens (α.1 ++ [j'])) := by rfl
 
 @[simp, grind =]
 theorem stepStageMomentsLin_stateCov {Ω : Type*} [MeasurableSpace Ω] {N nx nu nw np : ℕ}
@@ -590,7 +590,7 @@ theorem stepStageMomentsLin_stateCov {Ω : Type*} [MeasurableSpace Ω] {N nx nu 
         (fun i' j' ↦ paramCrossCov ens (α.1 ++ [i']) (β.1 ++ [j']))
         (paramRawMoment ens (α.1 ++ β.1)) (fun j' ↦ paramRawMoment ens (α.1 ++ (β.1 ++ [j'])))
         (fun i' ↦ paramRawMoment ens ((α.1 ++ [i']) ++ β.1))
-        (fun i' j' ↦ paramRawMoment ens ((α.1 ++ [i']) ++ (β.1 ++ [j']))) := rfl
+        (fun i' j' ↦ paramRawMoment ens ((α.1 ++ [i']) ++ (β.1 ++ [j']))) := by rfl
 
 @[simp, grind =]
 theorem stepStageMomentsLin_paramCov {Ω : Type*} [MeasurableSpace Ω] {N nx nu nw np : ℕ}
@@ -606,7 +606,7 @@ theorem stepStageMomentsLin_paramCov {Ω : Type*} [MeasurableSpace Ω] {N nx nu 
         L v
         (prev.paramCov (castSuccWord k α) (castSuccWord k β))
         (fun i' ↦ prev.paramCov (snocWord k α i') (castSuccWord k β))
-        (paramCrossCov ens α.1 β.1) (fun i' ↦ paramCrossCov ens (α.1 ++ [i']) β.1) := rfl
+        (paramCrossCov ens α.1 β.1) (fun i' ↦ paramCrossCov ens (α.1 ++ [i']) β.1) := by rfl
 
 @[simp, grind =]
 theorem stepStageMomentsLin_self {Ω : Type*} [MeasurableSpace Ω] {N nx nu nw np : ℕ}
@@ -616,9 +616,11 @@ theorem stepStageMomentsLin_self {Ω : Type*} [MeasurableSpace Ω] {N nx nu nw n
     stepStageMomentsLin dyn ens LHat vHat k prevHat prevHat LHat vHat =
       stepStageMoments dyn ens LHat vHat k prevHat := by
   ext α
-  · simp [stepStageMomentsLin_mean]
-  · simp [stepStageMomentsLin_stateCov]
-  · simp [stepStageMomentsLin_paramCov]
+  · simp only [stepStageMomentsLin_mean dyn, stepStageMoments_mean dyn, meanStepLin_self dyn]
+  · simp only [stepStageMomentsLin_stateCov dyn, stepStageMoments_stateCov dyn,
+      stateCovStepLin_self dyn]
+  · simp only [stepStageMomentsLin_paramCov dyn, stepStageMoments_paramCov dyn,
+      paramCovStepLin_self dyn]
 
 /-- When `L = LHat`, `meanStepLin` matches `meanStep` independently of the reference means. -/
 theorem meanStepLin_eq_meanStep_of_eq {nx nu nw np : ℕ}
@@ -627,7 +629,7 @@ theorem meanStepLin_eq_meanStep_of_eq {nx nu nw np : ℕ}
     (pMomCurr : ℝ) (pMomExt : Fin np → ℝ) :
     meanStepLin dyn LHat muCurrHat muExtHat LHat v muCurr muExt pMomCurr pMomExt =
       meanStep dyn LHat v muCurr muExt pMomCurr pMomExt := by
-  rw [meanStepLin_def, meanStep_def]
+  rw [meanStepLin_def dyn, meanStep_def dyn]
   have hb : ∀ (yHat y : Fin nx → ℝ),
       linBilinear (· *ᵥ ·) LHat yHat LHat y = LHat *ᵥ y := fun yHat y ↦
     linBilinear_self_left (· *ᵥ ·) Matrix.zero_mulVec (fun _ _ _ ↦ Matrix.mulVec_add _ _ _)
@@ -642,7 +644,7 @@ theorem paramCovStepLin_eq_paramCovStep_of_eq {nx nu nw np : ℕ}
     (sigXPExtHat sigXPExt : Fin np → (Fin nx → ℝ)) (pCovCurr : ℝ) (pCovExt : Fin np → ℝ) :
     paramCovStepLin dyn LHat sigXPCurrHat sigXPExtHat LHat v sigXPCurr sigXPExt pCovCurr pCovExt =
       paramCovStep dyn LHat v sigXPCurr sigXPExt pCovCurr pCovExt := by
-  rw [paramCovStepLin_def, paramCovStep_def]
+  rw [paramCovStepLin_def dyn, paramCovStep_def dyn]
   have hb : ∀ (x y : Fin nx → ℝ),
       linBilinear (· *ᵥ ·) LHat x LHat y = LHat *ᵥ y := fun x y ↦
     linBilinear_self_left (· *ᵥ ·) Matrix.zero_mulVec (fun _ _ _ ↦ Matrix.mulVec_add _ _ _)
@@ -744,7 +746,7 @@ theorem stateCovStepLin_eq_stateCovStep_of_eq {nx nu nw np : ℕ}
       stateCovStep dyn LHat vHat sigXXCurr sigXXRight sigXXLeft sigXXBoth
         sigXPCurr sigXPRight sigXPLeft sigXPBoth sigPXCurr sigPXRight sigPXLeft sigPXBoth
         pCovCurr pCovRight pCovLeft pCovBoth pMomCurr pMomRight pMomLeft pMomBoth := by
-  rw [stateCovStepLin_def, stateCovStep_eq_blocks]
+  rw [stateCovStepLin_def dyn, stateCovStep_eq_blocks dyn]
   simp only [quadCovBlockLin_eq_quadCovBlock_of_eq]
 
 /-- When `(L, v) = (LHat, vHat)`, `stepStageMomentsLin` collapses to `stepStageMoments` for any
@@ -757,9 +759,12 @@ theorem stepStageMomentsLin_eq_stepStageMoments_of_eq {Ω : Type*} [MeasurableSp
     stepStageMomentsLin dyn ens LHat vHat k prevHat prev LHat vHat =
       stepStageMoments dyn ens LHat vHat k prev := by
   ext α
-  · simp [stepStageMomentsLin_mean, meanStepLin_eq_meanStep_of_eq]
-  · simp [stepStageMomentsLin_stateCov, stateCovStepLin_eq_stateCovStep_of_eq]
-  · simp [stepStageMomentsLin_paramCov, paramCovStepLin_eq_paramCovStep_of_eq]
+  · simp only [stepStageMomentsLin_mean dyn, stepStageMoments_mean dyn,
+      meanStepLin_eq_meanStep_of_eq dyn]
+  · simp only [stepStageMomentsLin_stateCov dyn, stepStageMoments_stateCov dyn,
+      stateCovStepLin_eq_stateCovStep_of_eq dyn]
+  · simp only [stepStageMomentsLin_paramCov dyn, stepStageMoments_paramCov dyn,
+      paramCovStepLin_eq_paramCovStep_of_eq dyn]
 
 /-! ### 3. Linearized Chance Constraints and Convex Objectives -/
 
@@ -776,7 +781,7 @@ theorem stateChanceRefVar_def {N nx nu np Nx Nu : ℕ}
     (chance : LinearChanceConstraints nx nu Nx Nu) (pyrHat : MomentPyramid N nx np)
     (ix : Fin Nx) (k : Fin N) :
     stateChanceRefVar chance pyrHat ix k =
-      chance.alphaX ix ⬝ᵥ (pyrHat.stageCov k *ᵥ chance.alphaX ix) := rfl
+      chance.alphaX ix ⬝ᵥ (pyrHat.stageCov k *ᵥ chance.alphaX ix) := by rfl
 
 /-- Reference variance $\lambda_{u, i_u, k} = \alpha_{u, i_u}^\top \hat{L}_k
 \hat{\Sigma}[x_k, x_k] \hat{L}_k^\top \alpha_{u, i_u}$ for the linearized input chance
@@ -795,7 +800,7 @@ theorem inputChanceRefVar_def {N nx nu np Nx Nu : ℕ}
     inputChanceRefVar chance polHat pyrHat iu k =
       let a := chance.alphaU iu
       let L := polHat.gain k
-      a ⬝ᵥ ((L * pyrHat.stageCov k * Lᵀ) *ᵥ a) := rfl
+      a ⬝ᵥ ((L * pyrHat.stageCov k * Lᵀ) *ᵥ a) := by rfl
 
 /-- Linearized affine state chance constraint value (feasible when $\le 0$). -/
 noncomputable def stateChanceConLin {N nx nu np Nx Nu : ℕ}
@@ -816,7 +821,7 @@ theorem stateChanceConLin_def {N nx nu np Nx Nu : ℕ}
       let lam := stateChanceRefVar chance pyrHat ix k
       (√lam / 2 + 1 / (2 * √lam) * (a ⬝ᵥ (pyr.stageCov k *ᵥ a))) *
           ChanceConstrained.cantelliReliabilityIndex (chance.deltaX ix) +
-        a ⬝ᵥ pyr.stageMean k - chance.betaX ix := rfl
+        a ⬝ᵥ pyr.stageMean k - chance.betaX ix := by rfl
 
 /-- At the reference pyramid `pyr = pyrHat` (whenever `0 < stateChanceRefVar chance pyrHat ix k`),
 `stateChanceConLin` collapses identically to `stateChanceCon`. -/
@@ -905,7 +910,7 @@ theorem inputChanceConLin_def {N nx nu np Nx Nu : ℕ}
       let linGainMu := linBilinear (· *ᵥ ·) LHat muHat L mu
       (√lam / 2 + 1 / (2 * √lam) * (a ⬝ᵥ (linQuad *ᵥ a))) *
           ChanceConstrained.cantelliReliabilityIndex (chance.deltaU iu) +
-        a ⬝ᵥ (pol.feedforward k + linGainMu) - chance.betaU iu := rfl
+        a ⬝ᵥ (pol.feedforward k + linGainMu) - chance.betaU iu := by rfl
 
 /-- At the reference `(polHat, pyrHat)` whenever `0 < inputChanceRefVar chance polHat pyrHat iu k`,
 `inputChanceConLin` collapses identically to `inputChanceCon`. -/
@@ -943,13 +948,13 @@ theorem stageProxPenaltySq_def {N nx nu : ℕ} (ΔR : ℝ)
     (polHat pol : AffineFeedbackPolicy N nx nu) (k : Fin N) :
     stageProxPenaltySq ΔR polHat pol k =
       ΔR * ((∑ i : Fin nu, (pol.feedforward k i - polHat.feedforward k i) ^ 2) +
-        ∑ i : Fin nu, ∑ j : Fin nx, (pol.gain k i j - polHat.gain k i j) ^ 2) := rfl
+        ∑ i : Fin nu, ∑ j : Fin nx, (pol.gain k i j - polHat.gain k i j) ^ 2) := by rfl
 
 @[simp, grind =]
 theorem stageProxPenaltySq_self {N nx nu : ℕ} (ΔR : ℝ)
     (polHat : AffineFeedbackPolicy N nx nu) (k : Fin N) :
     stageProxPenaltySq ΔR polHat polHat k = 0 := by
-  simp [stageProxPenaltySq]
+  simp [stageProxPenaltySq_def ΔR polHat]
 
 /-- Stage-wise unsquared $\ell_2$ trust-region penalty $\Delta_R (\|v_k - \hat{v}_k\|_2 +
 \|\mathrm{vec}(L_k - \hat{L}_k)\|_2)$. -/
@@ -963,13 +968,13 @@ theorem stageProxPenaltyUnsquared_def {N nx nu : ℕ} (ΔR : ℝ)
     (polHat pol : AffineFeedbackPolicy N nx nu) (k : Fin N) :
     stageProxPenaltyUnsquared ΔR polHat pol k =
       ΔR * (√(∑ i : Fin nu, (pol.feedforward k i - polHat.feedforward k i) ^ 2) +
-        √(∑ i : Fin nu, ∑ j : Fin nx, (pol.gain k i j - polHat.gain k i j) ^ 2)) := rfl
+        √(∑ i : Fin nu, ∑ j : Fin nx, (pol.gain k i j - polHat.gain k i j) ^ 2)) := by rfl
 
 @[simp, grind =]
 theorem stageProxPenaltyUnsquared_self {N nx nu : ℕ} (ΔR : ℝ)
     (polHat : AffineFeedbackPolicy N nx nu) (k : Fin N) :
     stageProxPenaltyUnsquared ΔR polHat polHat k = 0 := by
-  simp [stageProxPenaltyUnsquared]
+  simp [stageProxPenaltyUnsquared_def ΔR polHat]
 
 /-- Smooth convexified quadratic objective with squared proximal regularization ensuring
 differentiability at `(polHat, pyrHat)`. -/
@@ -1004,13 +1009,13 @@ theorem convexCost_def {N nx nu np : ℕ} (cost : QuadraticStageCost nx nu) (ΔR
       let sigULin := linTrilinear (fun X Y Z ↦ X * Y * Z) LHat sigHat LHatᵀ L sig Lᵀ
       mu ⬝ᵥ (cost.stateWeight *ᵥ mu) + uNomLin ⬝ᵥ (cost.controlWeight *ᵥ uNomLin) +
         (sig * cost.stateWeight).trace + (sigULin * cost.controlWeight).trace +
-        stageProxPenaltySq ΔR polHat pol k := rfl
+        stageProxPenaltySq ΔR polHat pol k := by rfl
 
 @[simp, grind =]
 theorem convexCost_self {N nx nu np : ℕ} (cost : QuadraticStageCost nx nu) (ΔR : ℝ)
     (polHat : AffineFeedbackPolicy N nx nu) (pyrHat : MomentPyramid N nx np) :
     convexCost cost ΔR polHat pyrHat polHat pyrHat = deterministicCost cost polHat pyrHat := by
-  rw [convexCost_def, deterministicCost_def]
+  rw [convexCost_def cost ΔR polHat pyrHat, deterministicCost_def cost polHat pyrHat]
   refine Finset.sum_congr rfl fun k _ ↦ ?_
   dsimp only
   rw [linBilinear_self (· *ᵥ ·) Matrix.zero_mulVec (Matrix.mulVec_zero (α := ℝ)),
@@ -1050,14 +1055,15 @@ theorem convexCostUnsquared_def {N nx nu np : ℕ} (cost : QuadraticStageCost nx
       let sigULin := linTrilinear (fun X Y Z ↦ X * Y * Z) LHat sigHat LHatᵀ L sig Lᵀ
       mu ⬝ᵥ (cost.stateWeight *ᵥ mu) + uNomLin ⬝ᵥ (cost.controlWeight *ᵥ uNomLin) +
         (sig * cost.stateWeight).trace + (sigULin * cost.controlWeight).trace +
-        stageProxPenaltyUnsquared ΔR polHat pol k := rfl
+        stageProxPenaltyUnsquared ΔR polHat pol k := by rfl
 
 @[simp, grind =]
 theorem convexCostUnsquared_self {N nx nu np : ℕ} (cost : QuadraticStageCost nx nu) (ΔR : ℝ)
     (polHat : AffineFeedbackPolicy N nx nu) (pyrHat : MomentPyramid N nx np) :
     convexCostUnsquared cost ΔR polHat pyrHat polHat pyrHat =
       deterministicCost cost polHat pyrHat := by
-  simp only [convexCostUnsquared, deterministicCost_def]
+  simp only [convexCostUnsquared_def cost ΔR polHat pyrHat,
+    deterministicCost_def cost polHat pyrHat]
   refine Finset.sum_congr rfl fun k _ ↦ ?_
   rw [linBilinear_self (· *ᵥ ·) Matrix.zero_mulVec (Matrix.mulVec_zero (α := ℝ)),
     linTrilinear_self (fun X Y Z ↦ X * Y * Z)

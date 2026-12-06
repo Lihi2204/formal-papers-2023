@@ -55,7 +55,7 @@ Gram matrix `pliPenaltyGram A_W ϱ = (1 / (2ϱ)) I_{M_t} + A_W` yields the eigen
 with the double-shifter hardware power coefficient `P_{RF} + 2 M_t P_A`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -238,7 +238,7 @@ private lemma pli_evd_quad_and_lin {mt : ℕ}
   · have hdot : star (G *ᵥ u) ⬝ᵥ m_vec = star u ⬝ᵥ g := by
       calc star (G *ᵥ u) ⬝ᵥ m_vec = (star u ᵥ* Gᴴ) ⬝ᵥ m_vec := by rw [Matrix.star_mulVec]
         _ = star u ⬝ᵥ (Gᴴ *ᵥ m_vec) := (Matrix.dotProduct_mulVec (star u) Gᴴ m_vec).symm
-        _ = star u ⬝ᵥ g := rfl
+        _ = star u ⬝ᵥ g := by rfl
     rw [hw, hdot, dotProduct, Complex.re_sum]
     refine Finset.sum_congr rfl fun i _ ↦ ?_
     have hui : u i = (((J i + lam)⁻¹ : ℝ) : ℂ) * g i := by simp [u, Dinv, Matrix.mulVec_diagonal]
@@ -332,6 +332,7 @@ theorem pli_aw_quadratic_sub_two_re_eq_evd {mt : ℕ}
 
 /-- Repaired stream contribution `E_{j,k}` in Eq. `(41)`:
 `- ∑_{i=1}^{M_t} y_{i,j,k} (J^{[i,i]} + (1 + 4ϱξ)/(2ϱ)) / (J^{[i,i]} + (1 + 2ϱξ)/(2ϱ))^2`. -/
+@[nolint defsWithUnderscore]
 def pliStreamContribution {mt : ℕ} (J : Fin mt → ℝ) (y : Fin mt → ℝ) (ϱ ξ : ℝ) : ℝ :=
   - ∑ i : Fin mt,
       y i * (J i + (1 + 4 * ϱ * ξ) / (2 * ϱ)) / (J i + (1 + 2 * ϱ * ξ) / (2 * ϱ)) ^ 2
@@ -340,7 +341,7 @@ theorem pliStreamContribution_def {mt : ℕ} (J : Fin mt → ℝ) (y : Fin mt �
     pliStreamContribution J y ϱ ξ =
       - ∑ i : Fin mt,
           y i * (J i + (1 + 4 * ϱ * ξ) / (2 * ϱ)) /
-            (J i + (1 + 2 * ϱ * ξ) / (2 * ϱ)) ^ 2 := rfl
+            (J i + (1 + 2 * ϱ * ξ) / (2 * ϱ)) ^ 2 := by rfl
 
 /-- When `0 < ϱ`, `0 < ξ`, `0 ≤ J i`, and `0 ≤ y i`, `pliStreamContribution J y ϱ ξ ≤ 0`. -/
 theorem pliStreamContribution_nonpos {mt : ℕ} {J y : Fin mt → ℝ} {ϱ ξ : ℝ}
@@ -354,12 +355,13 @@ theorem pliStreamContribution_nonpos {mt : ℕ} {J y : Fin mt → ℝ} {ϱ ξ : 
 
 /-- Closed-form binary data-stream selection rule `T_k^{[j,j]}` in Eq. `(41)`:
 activates stream `(j, k)` (`1`) iff `β μ E_{j,k} + (1 - β)(P_{RF} + 2 M_t P_A) < 0`. -/
+@[nolint defsWithUnderscore]
 def pliOptimalStreamSelection (mt : ℕ) (β μ pRF pA E : ℝ) : Fin 2 :=
   if β * μ * E + (1 - β) * (pRF + 2 * (mt : ℝ) * pA) < 0 then 1 else 0
 
 theorem pliOptimalStreamSelection_def (mt : ℕ) (β μ pRF pA E : ℝ) :
     pliOptimalStreamSelection mt β μ pRF pA E =
-      if β * μ * E + (1 - β) * (pRF + 2 * (mt : ℝ) * pA) < 0 then 1 else 0 := rfl
+      if β * μ * E + (1 - β) * (pRF + 2 * (mt : ℝ) * pA) < 0 then 1 else 0 := by rfl
 
 /-- **Pointwise stream-selection optimality (Eq. `(41)`)**: `pliOptimalStreamSelection` minimizes
 `t ↦ t * (β μ E + (1 - β)(P_{RF} + 2 M_t P_A))` over `t ∈ {0, 1}`. -/
@@ -503,6 +505,7 @@ end PliEVDAndSelection
 section PliBisectionPower
 
 /-- Total transmit power `P_{PLI}(ξ)` at `(w̄^*(ξ), T^*(ξ))` evaluated via Eq. `(42)`. -/
+@[nolint defsWithUnderscore]
 def pliBisectionPowerSum {K mr mt : ℕ} (J : Fin mt → ℝ)
     (y : Fin K → Fin mr → Fin mt → ℝ) (β μ pRF pA ϱ ξ : ℝ) : ℝ :=
   ∑ k : Fin K, ∑ j : Fin mr,
@@ -515,7 +518,7 @@ theorem pliBisectionPowerSum_def {K mr mt : ℕ} (J : Fin mt → ℝ)
       ∑ k : Fin K, ∑ j : Fin mr,
         ((pliOptimalStreamSelection mt β μ pRF pA
             (pliStreamContribution J (y k j) ϱ ξ) : ℕ) : ℝ) *
-          (∑ i : Fin mt, y k j i / (J i + (1 + 2 * ϱ * ξ) / (2 * ϱ)) ^ 2) := rfl
+          (∑ i : Fin mt, y k j i / (J i + (1 + 2 * ϱ * ξ) / (2 * ϱ)) ^ 2) := by rfl
 
 private lemma pliStreamContribution_monotone {mt : ℕ} {J y : Fin mt → ℝ}
     (hJ : ∀ i : Fin mt, 0 ≤ J i) (hy : ∀ i : Fin mt, 0 ≤ y i)

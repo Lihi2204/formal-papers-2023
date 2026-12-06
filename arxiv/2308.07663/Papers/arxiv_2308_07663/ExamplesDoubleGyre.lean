@@ -65,9 +65,8 @@ Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 ## Source correspondence
 
-- `\label{example:periodically_perturbed_double_gyre}`,
-  `\label{fig:contour_DG}` (`bibliography.tex`, lines 1611–1743): all declarations in this
-  module.
+- Example 23, Equation (36), and Figure 3 (`bibliography.tex`, lines 1611–1743): all
+  declarations in this module.
 
 ## Formalization Notes
 

@@ -43,7 +43,8 @@ All results are proved under standard Lean axioms (`propext`, `Classical.choice`
   `Papers.arxiv_2310_05792.sum_range_double_lam_pow_le`,
   `Papers.arxiv_2310_05792.sum_Icc_lam_mul_rho_le`,
   `Papers.arxiv_2310_05792.max_pow_tau_le_inv`,
-  `Papers.arxiv_2310_05792.max_pow_tau_le_div`.
+  `Papers.arxiv_2310_05792.max_pow_tau_le_div`,
+  `Papers.arxiv_2310_05792.tau_mul_max_pow_tau_le_of_imp`.
 * **Integral-test & finite-sum bounds**:
   `Papers.arxiv_2310_05792.sum_nat_add_one_rpow_le_of_neg`,
   `Papers.arxiv_2310_05792.sum_nat_add_one_rpow_le_two_div`,
@@ -64,7 +65,7 @@ All results are proved under standard Lean axioms (`propext`, `Classical.choice`
 
 Read against `arXiv:2310.05792v1`:
 
-* `main_results.tex`, Theorem 3.1, Corollary 3.1 (`\eqref{eq:sample-complex}`),
+* `main_results.tex`, Theorem 3.1, Corollary 3.1 (lines 68–77),
   and discussion of optimal `λ` (line 82): `sum_tau_sample_complexity_le`, `forgetObj`,
   `forgetObj_minimizer_of_le`, `forgetObj_minimizer_of_gt`, `forgetObj_minimizer_of_le_max`.
 * `proof_outline.tex`, Lemmas C.2–C.4 and Lemma 4.3: geometric sum
@@ -345,6 +346,132 @@ theorem max_pow_tau_le_inv {ρ lam : ℝ} {k τ : ℕ} (hρ₀ : 0 ≤ ρ) (hρ�
   rw [one_div]
   exact pow_le_inv_of_log_div_le (le_trans hρ₀ (le_max_left ρ lam))
     (max_lt hρ₁ hlam₁) (by positivity) hτ₁ hτ
+
+/-- Bound on `(τ : ℝ) * (max ρ lam) ^ τ` assuming only the logarithmic lower bound on `τ`
+(no upper bound on `τ` is needed because `x ↦ x * r ^ x` is antitone on `[1 / log (1 / r), ∞)`
+and globally bounded by `1 / (log (1 / r) * exp 1)`). -/
+theorem tau_mul_max_pow_tau_le_of_imp {ρ lam : ℝ} {k τ : ℕ}
+    (hρ₀ : 0 ≤ ρ) (hρ₁ : ρ < 1) (hlam₁ : lam < 1) (hτ₁ : 1 ≤ τ)
+    (hτ : 0 < max ρ lam → Real.log (1 + (k : ℝ)) / Real.log (1 / max ρ lam) ≤ (τ : ℝ)) :
+    (τ : ℝ) * (max ρ lam) ^ τ ≤
+      ((if 0 < max ρ lam then 1 / Real.log (1 / max ρ lam) else 0) * Real.log (1 + (k : ℝ)) +
+        (if 0 < max ρ lam then 4 / (Real.log (1 / max ρ lam) * Real.exp 1) else 0)) *
+        (1 / (1 + (k : ℝ))) := by
+  rcases eq_or_lt_of_le (le_trans hρ₀ (le_max_left ρ lam)) with hzero | hpos
+  · rw [← hzero, zero_pow (by omega)]
+    simp
+  · set r : ℝ := max ρ lam
+    have hr₁ : r < 1 := max_lt hρ₁ hlam₁
+    have ha : 0 < Real.log (1 / r) := Real.log_pos (one_lt_one_div hpos hr₁)
+    set a : ℝ := Real.log (1 / r)
+    have hr_eq : r = Real.exp (-a) := by
+      have hlog : Real.log r = -a := by simp [a, one_div]
+      rw [← Real.exp_log hpos, hlog]
+    have hpow_eq : (τ : ℝ) * r ^ τ = (τ : ℝ) * Real.exp (-a * (τ : ℝ)) := by
+      rw [hr_eq, ← Real.rpow_natCast, ← Real.exp_mul]
+    have hk_pos : (0 : ℝ) < 1 + (k : ℝ) := by positivity
+    have hlog_k_nn : 0 ≤ Real.log (1 + (k : ℝ)) :=
+      Real.log_nonneg (by linarith [Nat.cast_nonneg (α := ℝ) k])
+    have hRHS_eq :
+        ((if 0 < r then 1 / a else 0) * Real.log (1 + (k : ℝ)) +
+            (if 0 < r then 4 / (a * Real.exp 1) else 0)) * (1 / (1 + (k : ℝ))) =
+          ((1 / a) * Real.log (1 + (k : ℝ)) + 4 / (a * Real.exp 1)) * (1 / (1 + (k : ℝ))) := by
+      simp [hpos]
+    rw [hRHS_eq, hpow_eq]
+    by_cases hk4 : k < 4
+    · have hexp_ub : (τ : ℝ) * Real.exp (-a * (τ : ℝ)) ≤ 1 / (a * Real.exp 1) := by
+        have hlin : a * (τ : ℝ) ≤ Real.exp (a * (τ : ℝ) - 1) := by
+          linarith [Real.add_one_le_exp (a * (τ : ℝ) - 1)]
+        have hlin2 : a * (τ : ℝ) ≤ Real.exp (a * (τ : ℝ)) / Real.exp 1 := by
+          rwa [Real.exp_sub] at hlin
+        have hmul := mul_le_mul_of_nonneg_right hlin2 (Real.exp_pos (-a * (τ : ℝ))).le
+        have hcancel1 : Real.exp (a * (τ : ℝ)) / Real.exp 1 * Real.exp (-a * (τ : ℝ)) =
+            1 / Real.exp 1 := by
+          rw [div_mul_eq_mul_div, ← Real.exp_add]
+          simp
+        rw [hcancel1] at hmul
+        calc
+          (τ : ℝ) * Real.exp (-a * (τ : ℝ))
+              = (a * (τ : ℝ) * Real.exp (-a * (τ : ℝ))) / a := by field_simp [ha.ne']
+          _ ≤ (1 / Real.exp 1) / a := div_le_div_of_nonneg_right hmul ha.le
+          _ = 1 / (a * Real.exp 1) := by ring
+      have hk_le4 : 1 + (k : ℝ) ≤ 4 := by
+        have : (k : ℝ) ≤ 3 := by exact_mod_cast (by omega : k ≤ 3)
+        linarith
+      have h1_le : 1 ≤ 4 * (1 / (1 + (k : ℝ))) := by
+        rw [mul_one_div, one_le_div hk_pos]
+        exact hk_le4
+      calc
+        (τ : ℝ) * Real.exp (-a * (τ : ℝ))
+            ≤ 1 / (a * Real.exp 1) := hexp_ub
+        _ = (1 / (a * Real.exp 1)) * 1 := (mul_one _).symm
+        _ ≤ (1 / (a * Real.exp 1)) * (4 * (1 / (1 + (k : ℝ)))) :=
+              mul_le_mul_of_nonneg_left h1_le (by positivity)
+        _ = (4 / (a * Real.exp 1)) * (1 / (1 + (k : ℝ))) := by ring
+        _ ≤ ((1 / a) * Real.log (1 + (k : ℝ)) + 4 / (a * Real.exp 1)) * (1 / (1 + (k : ℝ))) := by
+              refine mul_le_mul_of_nonneg_right ?_ (by positivity)
+              linarith [mul_nonneg (one_div_nonneg.mpr ha.le) hlog_k_nn]
+    · have hexp1_le4 : Real.exp 1 ≤ 4 := by
+        have hhalf : (1 / 2 : ℝ) ≤ Real.exp (-(1 / 2 : ℝ)) := by
+          linarith [Real.add_one_le_exp (-(1 / 2 : ℝ))]
+        have hrec : Real.exp (1 / 2 : ℝ) ≤ 2 := by
+          rw [Real.exp_neg, inv_eq_one_div, le_div_iff₀ (Real.exp_pos (1 / 2 : ℝ))] at hhalf
+          linarith
+        calc
+          Real.exp 1 = Real.exp (1 / 2 : ℝ) * Real.exp (1 / 2 : ℝ) := by
+            rw [← Real.exp_add]; norm_num
+          _ ≤ 2 * 2 := mul_le_mul hrec hrec (Real.exp_pos _).le (by norm_num)
+          _ = 4 := by norm_num
+      have hk_ge4 : (5 : ℝ) ≤ 1 + (k : ℝ) := by
+        have : (4 : ℝ) ≤ (k : ℝ) := by exact_mod_cast (by omega : 4 ≤ k)
+        linarith
+      have hlog_ge1 : 1 ≤ Real.log (1 + (k : ℝ)) := by
+        have h4 : Real.exp 1 ≤ 1 + (k : ℝ) := hexp1_le4.trans (by linarith)
+        exact (Real.log_exp 1).symm.trans_le (Real.log_le_log (Real.exp_pos 1) h4)
+      set x₀ : ℝ := Real.log (1 + (k : ℝ)) / a
+      have hx₀_pos : 0 < x₀ := div_pos (by linarith) ha
+      have h1_le_ax₀ : 1 ≤ a * x₀ := by
+        dsimp [x₀]
+        rwa [mul_div_cancel₀ _ ha.ne']
+      have hx₀_le_τ : x₀ ≤ (τ : ℝ) := hτ hpos
+      set h : ℝ := (τ : ℝ) - x₀
+      have hh_nn : 0 ≤ h := sub_nonneg.mpr hx₀_le_τ
+      have hmono : (τ : ℝ) * Real.exp (-a * (τ : ℝ)) ≤ x₀ * Real.exp (-a * x₀) := by
+        have h1 : 1 + h / x₀ ≤ 1 + a * h := by
+          have hinv : 1 / x₀ ≤ a := (div_le_iff₀ hx₀_pos).mpr (by linarith)
+          calc
+            1 + h / x₀ = 1 + (1 / x₀) * h := by ring
+            _ ≤ 1 + a * h := by gcongr
+        have h2 : 1 + h / x₀ ≤ Real.exp (a * h) := by
+          have hexp_ah := Real.add_one_le_exp (a * h)
+          linarith
+        have h3 : (1 + h / x₀) * Real.exp (-a * h) ≤ 1 := by
+          calc
+            (1 + h / x₀) * Real.exp (-a * h) ≤ Real.exp (a * h) * Real.exp (-a * h) :=
+              mul_le_mul_of_nonneg_right h2 (Real.exp_pos _).le
+            _ = 1 := by rw [← Real.exp_add]; simp
+        have h4 : (x₀ + h) / x₀ = 1 + h / x₀ := by field_simp [hx₀_pos.ne']
+        have h5 : ((x₀ + h) * Real.exp (-a * (x₀ + h))) =
+            (x₀ * Real.exp (-a * x₀)) * ((1 + h / x₀) * Real.exp (-a * h)) := by
+          rw [← h4, show -a * (x₀ + h) = -a * x₀ + -a * h by ring, Real.exp_add]
+          field_simp [hx₀_pos.ne']
+        have hτ_eq : (τ : ℝ) = x₀ + h := by dsimp [h]; ring
+        rw [hτ_eq, h5]
+        exact mul_le_of_le_one_right (mul_nonneg hx₀_pos.le (Real.exp_pos _).le) h3
+      have hexp_x₀ : Real.exp (-a * x₀) = 1 / (1 + (k : ℝ)) := by
+        have hax : -a * x₀ = -Real.log (1 + (k : ℝ)) := by
+          dsimp [x₀]; field_simp [ha.ne']
+        rw [hax, Real.exp_neg, Real.exp_log hk_pos, one_div]
+      rw [hexp_x₀] at hmono
+      calc
+        (τ : ℝ) * Real.exp (-a * (τ : ℝ))
+            ≤ x₀ * (1 / (1 + (k : ℝ))) := hmono
+        _ = ((1 / a) * Real.log (1 + (k : ℝ))) * (1 / (1 + (k : ℝ))) := by
+              dsimp [x₀]; ring
+        _ ≤ ((1 / a) * Real.log (1 + (k : ℝ)) + 4 / (a * Real.exp 1)) * (1 / (1 + (k : ℝ))) := by
+              refine mul_le_mul_of_nonneg_right ?_ (by positivity)
+              linarith [show (0 : ℝ) ≤ 4 / (a * Real.exp 1) by positivity]
+
 
 /-- Real exponent mixing-threshold bound with `(d / δ₀)` scaling when `max ρ lam > 0`. -/
 theorem max_rpow_tau_le_div {ρ lam δ₀ t : ℝ} {d k : ℕ} (hρ₁ : ρ < 1) (hlam₁ : lam < 1)
@@ -726,7 +853,6 @@ theorem forgetObj_def :
   rfl
 
 /-- Evaluation of `forgetObj` at `(c₅, c₆, c₇, lam)`. -/
-@[simp, grind =]
 theorem forgetObj_apply (c₅ c₆ c₇ lam : ℝ) :
     forgetObj c₅ c₆ c₇ lam = max (c₅ * (1 - lam)) (max c₆ (c₇ / (1 - lam))) := by
   rfl

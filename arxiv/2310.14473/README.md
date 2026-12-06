@@ -14,7 +14,6 @@ Lean 4 formalization of Tongseok Lim, *Optimal exercise decision of American opt
 
 ## Module Map
 
-- [`Papers/arxiv_2310_14473.lean`](Papers/arxiv_2310_14473/) — top-level barrel re-exporting all modules in `Papers.arxiv_2310_14473`.
 - [`Papers/arxiv_2310_14473/Defs.lean`](Papers/arxiv_2310_14473/Defs.lean) — finite-mass martingale transports (`IsFiniteMartingaleTransport`), vectorial relaxed martingale plans (`IsRelaxedMartingalePlan`), shared-kernel exercise plans (`sharedKernelPair`), primal (`americanPrimalValue`), subproblem (`americanSubproblemValue`), relaxed primal (`relaxedPrimalValue`), and relaxed dual (`relaxedDualValue`) problems, Hobson–Norgilas American put payoff (`americanPutPayoff`), pure-exercise equivalences (`mutuallySingular_sub_iff_inf_eq_zero`), midpoint non-convexity witness (`exists_sharedKernelPair_midpoint_not_sharedKernelPair`), and weak duality (`americanPrimalValue_le_relaxedPrimalValue`, `relaxedPrimalValue_le_relaxedDualValue`).
 - [`Papers/arxiv_2310_14473/BoundedDuality.lean`](Papers/arxiv_2310_14473/BoundedDuality.lean) — cost-shift invariance under continuous $L^1$ marginal potentials (`addMarginalsCost`, `relaxedPrimalValue_add_marginals`, `relaxedDualValue_add_marginals`, `relaxedPrimalValue_eq_relaxedDualValue_iff_add_marginals`) and Hahn–Banach / Riesz–Markov–Kakutani construction of approximate martingale plans for bounded nonnegative continuous payoffs (`exists_approx_martingale_plan_of_bounded`).
 - [`Papers/arxiv_2310_14473/Duality.lean`](Papers/arxiv_2310_14473/Duality.lean) — **Proposition 2.1**: bounded-case Prokhorov tightness (`relaxedPrimalValue_eq_relaxedDualValue_of_bounded`, internal) and truncation/monotone-dominated convergence extension establishing strong duality $\overline{P}_c = \overline{D}_c$ (`relaxedPrimalValue_eq_relaxedDualValue`).
@@ -28,3 +27,8 @@ Lean 4 formalization of Tongseok Lim, *Optimal exercise decision of American opt
 
 - Every compiled definition, remark, proposition, and theorem in `arXiv:2310.14473v2` (`main.tex`) is formalized faithfully on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers (`ProbabilityTheory.ConvexOrder`, `ProbabilityTheory.IsMartingaleCouplingMeasure`, `ProbabilityTheory.IsIrreducibleConvexOrder`, `MeasureTheory.Measure`, `ProbabilityTheory.Kernel`).
 - All declarations compile unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+
+## Formalization Notes
+
+- **Manuscript revision (`arXiv:2310.14473v2`)**: This formalization follows `arXiv:2310.14473v2` (`main.tex`), in which the author removed the erroneous `v1` Proposition 2.1 and explicitly assumed $P_c = \overline{P}_c$ as a hypothesis in Theorem 1.1 (`americanOptimizer_mutuallySingular`, `americanOptimizer_unique_of_coupling`).
+- **Totalization guards and non-vacuity**: All real-valued `sSup` / `sInf` objective values (`americanSubproblemValue`, `americanPrimalValue`, `relaxedPrimalValue`, `relaxedDualValue`) and conditional kernel disintegrations (`sharedKernelPair`) are paired with nonemptiness, boundedness, and finite-measure lemmas in `Defs.lean`, as well as joint non-vacuity and strict-convexity sharpness witnesses in `Examples.lean`.

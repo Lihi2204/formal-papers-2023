@@ -10,7 +10,6 @@ module
    authors is implied. See README.md. -/
 
 public import Papers.arxiv_2303_10293.Linearization
-public import PaperLib.Optimization.NonlinearProgramming.KarushKuhnTucker
 
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.FDeriv.Add
@@ -40,7 +39,7 @@ bilinear, trilinear, square-root, and quadratic-form operations.
 ## Source correspondence
 
 Supports the differentiability, convexity, and linearization-point tangency proofs of Section 3.2
-(`\label{prob:det_prob}`, Theorem 1) in
+(Problem (16), Theorem 1) in
 `single_column.tex` (`arXiv:2303.10293v1`).
 
 ## Formalization Notes
@@ -48,7 +47,7 @@ Supports the differentiability, convexity, and linearization-point tangency proo
 None in this module.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators Matrix
 
@@ -112,39 +111,46 @@ def decisionEquivEuclidean (N nx nu np : ℕ) :
 @[simp, grind =]
 theorem unpackPolicy_gain {N nx nu np : ℕ} (z : DecisionVec N nx nu np)
     (k : Fin N) (i : Fin nu) (j : Fin nx) :
-    (unpackPolicy z).gain k i j = z (Sum.inl (k, Sum.inl (i, j))) := rfl
+    (unpackPolicy z).gain k i j = z (Sum.inl (k, Sum.inl (i, j))) := by rfl
 
 @[simp, grind =]
 theorem unpackPolicy_feedforward {N nx nu np : ℕ} (z : DecisionVec N nx nu np)
     (k : Fin N) (i : Fin nu) :
-    (unpackPolicy z).feedforward k i = z (Sum.inl (k, Sum.inr i)) := rfl
+    (unpackPolicy z).feedforward k i = z (Sum.inl (k, Sum.inr i)) := by rfl
 
 @[simp, grind =]
 theorem unpackPyramid_mean {N nx nu np : ℕ} (z : DecisionVec N nx nu np)
     (t : Fin (N + 1)) (α : WordUpTo np (N - t.val)) (i : Fin nx) :
-    (unpackPyramid z).mean t α i = z (Sum.inr ⟨t, Sum.inl (α, i)⟩) := rfl
+    (unpackPyramid z).mean t α i = z (Sum.inr ⟨t, Sum.inl (α, i)⟩) := by rfl
 
 @[simp, grind =]
 theorem unpackPyramid_stateCov {N nx nu np : ℕ} (z : DecisionVec N nx nu np)
     (t : Fin (N + 1)) (α β : WordUpTo np (N - t.val)) (i j : Fin nx) :
     (unpackPyramid z).stateCov t α β i j =
-      z (Sum.inr ⟨t, Sum.inr (Sum.inl (α, β, i, j))⟩) := rfl
+      z (Sum.inr ⟨t, Sum.inr (Sum.inl (α, β, i, j))⟩) := by rfl
 
 @[simp, grind =]
 theorem unpackPyramid_paramCov {N nx nu np : ℕ} (z : DecisionVec N nx nu np)
     (t : Fin (N + 1)) (α β : WordUpTo np (N - t.val)) (i : Fin nx) :
     (unpackPyramid z).paramCov t α β i =
-      z (Sum.inr ⟨t, Sum.inr (Sum.inr (α, β, i))⟩) := rfl
+      z (Sum.inr ⟨t, Sum.inr (Sum.inr (α, β, i))⟩) := by rfl
 
 @[simp, grind =]
 theorem unpackPolicy_packDecision {N nx nu np : ℕ} (pol : AffineFeedbackPolicy N nx nu)
-    (pyr : MomentPyramid N nx np) : unpackPolicy (packDecision pol pyr) = pol := by
-  ext <;> rfl
+    (pyr : MomentPyramid N nx np) : unpackPolicy (packDecision pol pyr) = pol :=
+  AffineFeedbackPolicy.ext_fields
+    (show (unpackPolicy (packDecision pol pyr)).gain = pol.gain by ext; rfl)
+    (show (unpackPolicy (packDecision pol pyr)).feedforward = pol.feedforward by ext; rfl)
 
 @[simp, grind =]
 theorem unpackPyramid_packDecision {N nx nu np : ℕ} (pol : AffineFeedbackPolicy N nx nu)
-    (pyr : MomentPyramid N nx np) : unpackPyramid (packDecision pol pyr) = pyr := by
-  ext <;> rfl
+    (pyr : MomentPyramid N nx np) : unpackPyramid (packDecision pol pyr) = pyr :=
+  MomentPyramid.ext
+    (fun t α ↦ show (unpackPyramid (packDecision pol pyr)).mean t α = pyr.mean t α by rfl)
+    (fun t α β ↦
+      show (unpackPyramid (packDecision pol pyr)).stateCov t α β = pyr.stateCov t α β by rfl)
+    (fun t α β ↦
+      show (unpackPyramid (packDecision pol pyr)).paramCov t α β = pyr.paramCov t α β by rfl)
 
 @[simp, grind =]
 theorem packDecision_unpack {N nx nu np : ℕ} (z : DecisionVec N nx nu np) :
@@ -154,7 +160,8 @@ theorem packDecision_unpack {N nx nu np : ℕ} (z : DecisionVec N nx nu np) :
 @[simp, grind =]
 theorem packDecision_zero {N nx nu np : ℕ} :
     packDecision (0 : AffineFeedbackPolicy N nx nu) (0 : MomentPyramid N nx np) = 0 :=
-  (decisionEquivEuclidean N nx nu np).map_zero
+  show packDecision (0 : AffineFeedbackPolicy N nx nu) (0 : MomentPyramid N nx np) = 0 from
+    (decisionEquivEuclidean N nx nu np).map_zero
 
 @[simp, grind =]
 theorem packDecision_add {N nx nu np : ℕ} (p₁ p₂ : AffineFeedbackPolicy N nx nu)
@@ -202,7 +209,7 @@ theorem unpackPyramid_smul {N nx nu np : ℕ} (c : ℝ) (z : DecisionVec N nx nu
 
 /-- Predicate asserting that `f : E → ℝ` is continuous affine: `f z = ℓ z + c` for some
 `ℓ : E →L[ℝ] ℝ` and `c : ℝ`. -/
-def IsContinuousAffine {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+@[expose] def IsContinuousAffine {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (f : E → ℝ) : Prop :=
   ∃ (ℓ : E →L[ℝ] ℝ) (c : ℝ), ∀ z, f z = ℓ z + c
 
@@ -363,7 +370,7 @@ theorem convexOn_finset_sum {E ι : Type*} [NormedAddCommGroup E] [NormedSpace �
 
 /-- Predicate asserting that `f, g : E → ℝ` are differentiable at `z₀` and agree to first order:
 `f z₀ = g z₀` and `fderiv ℝ f z₀ = fderiv ℝ g z₀`. -/
-def FirstOrderAgree {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+@[expose] def FirstOrderAgree {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (f g : E → ℝ) (z₀ : E) : Prop :=
   DifferentiableAt ℝ f z₀ ∧ DifferentiableAt ℝ g z₀ ∧
     f z₀ = g z₀ ∧ fderiv ℝ f z₀ = fderiv ℝ g z₀

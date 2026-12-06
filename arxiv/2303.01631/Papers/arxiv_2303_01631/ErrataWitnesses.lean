@@ -13,12 +13,12 @@ module
 
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Papers.arxiv_2303_01631.MotionPrimitives
-public import Papers.arxiv_2303_01631.RiskContour
-public import Papers.arxiv_2303_01631.RiskBounds
 public import Papers.arxiv_2303_01631.TubeVerification
 public import Papers.arxiv_2303_01631.TubeConstruction
 
 import Mathlib.MeasureTheory.Measure.Real
+import Papers.arxiv_2303_01631.RiskBounds
+import Papers.arxiv_2303_01631.RiskContour
 import TauCeti.Probability.Distributions.Rademacher.Basic
 
 /-!
@@ -31,28 +31,27 @@ Lean axioms.
 
 ## Main declarations
 
-- `Papers.«arxiv-2303.01631».erratum1_sos_sign_witness`: counterexample to the unnegated
-  second-moment SOS equation in `\eqref{SOS_t_Cond1}` (`sec/method/method_2_tube_verification.tex`),
+- `Papers.arxiv_2303_01631.erratum1_sos_sign_witness`: counterexample to the unnegated
+  second-moment SOS equation in Eqs. (8)--(9) (`sec/method/method_2_tube_verification.tex`),
   showing unnegated SOS satisfaction alongside obstacle containment failure, absence of any
   repaired `IsSOSTubeCertificate` on the colliding nominal trajectory, and valid SOS certification
   on the safe shifted trajectory.
-- `Papers.«arxiv-2303.01631».erratum2_disc_exponent_witness`: counterexample to the 2D disc-tube
-  parameterization `\phi = r^{-1}` in `\eqref{eq:quad_tube}`
+- `Papers.arxiv_2303_01631.erratum2_disc_exponent_witness`: counterexample to the 2D disc-tube
+  parameterization `φ = r⁻¹` in Eq. (12)
   (`sec/method/method_4_tube_construction.tex`), showing equality with `discTube` if and only if
   `r = 1`, failure of inclusion at `r = 2`, spurious inclusion at `r = 1 / 2`, and exact equality
   with `Q = (r ^ 2)⁻¹ • I₂`.
-- `Papers.«arxiv-2303.01631».erratum3_multicycle_factor_N_witness`: counterexample to the missing
-  cycle-count factor `N` in `\eqref{eq:N_cycle_bound_1}`--`\eqref{eq:risk_allocation}`
+- `Papers.arxiv_2303_01631.erratum3_multicycle_factor_N_witness`: counterexample to the missing
+  cycle-count factor `N` in Eqs. (22)--(24)
   (`sec/method/method_6_summary.tex`), together with the repaired `N * Δ_o + N * Δ_tube` bound.
-- `Papers.«arxiv-2303.01631».erratum4_multiobstacle_missing_factor_M`: counterexample to the
+- `Papers.arxiv_2303_01631.erratum4_multiobstacle_missing_factor_M`: counterexample to the
   missing obstacle-count factor `M` in multi-obstacle risk contours
   (`sec/method/method_1_risk_contour.tex`), together with the repaired `M * Δ` union bound and
   `Δ / M` per-obstacle scaling.
-- `Papers.«arxiv-2303.01631».erratum5_multicycle_unconditional_tube_counterexample`: counterexample
-  to the unconditional product identity `\mathrm{Prob}(A_N) = \mathrm{Prob}(\mathbf{x}_t \in
-  \mathcal{Q}(\bar{\mathbf{x}}(t)))^N` across correlated rollout cycles
-  (`sec/method/method_6_summary.tex`, line 24), together with restoration via
-  `multiCycle_tube_containment_ge_of_cond`.
+- `Papers.arxiv_2303_01631.erratum5_multicycle_unconditional_tube_counterexample`: counterexample
+  to the unconditional product identity `Prob(A_N) = Prob(x_t ∈ Q(x̄(t)))^N` across correlated
+  rollout cycles (`sec/method/method_6_summary.tex`, Eq. (21), line 24), together with restoration
+  via `multiCycle_tube_containment_ge_of_cond`.
 
 ## Source correspondence
 
@@ -60,7 +59,7 @@ Each theorem corresponds 1-to-1 with an entry in `README.md#formalization-notes`
 compiled LaTeX sources of `arXiv:2303.01631v2`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2303_01631
 
@@ -108,11 +107,11 @@ private lemma rademacher_real_pair_neg_one_one :
 theorem erratum1_sos_sign_witness :
     let μ := TauCeti.Probability.rademacherMeasure
     let w : ℝ → Fin 1 → ℝ := fun _ _ ↦ 1
-    let p : MvPolynomial (Fin 2 ⊕ Fin 1 ⊕ Unit) ℝ :=
+    let p : ObstaclePoly 2 1 :=
       MvPolynomial.X (Sum.inl 0) ^ 2 + MvPolynomial.X (Sum.inl 1) ^ 2 - 1
     let traj : PolyTrajectory 2 := 0
     let Q : Matrix (Fin 2) (Fin 2) ℝ := (4 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)
-    (∃ σ₀ σ₁ σ₂ σ₃ σ₄ σ₅ : MvPolynomial (Unit ⊕ Fin 2) ℝ,
+    (∃ σ₀ σ₁ σ₂ σ₃ σ₄ σ₅ : TubeSOSPoly 2,
       IsSumSq σ₀ ∧ IsSumSq σ₁ ∧ IsSumSq σ₂ ∧ IsSumSq σ₃ ∧ IsSumSq σ₄ ∧ IsSumSq σ₅ ∧
       tubeSubstHom traj (firstMomentPoly μ w p) ^ 2 -
           MvPolynomial.C (1 - (1 : ℝ) / 10) * tubeSubstHom traj (secondMomentPoly μ w p) =
@@ -122,7 +121,7 @@ theorem erratum1_sos_sign_witness :
     (∀ t ∈ Set.Icc (0 : ℝ) 1, ¬ (ellipsoidTube Q traj t ⊆ riskContour μ w p (1 / 10) t)) ∧
     ¬ IsSOSTubeCertificate (secondMomentPoly μ w p) (firstMomentPoly μ w p) Q traj (1 / 10) 0 1 ∧
     (let wSafe : ℝ → Fin 1 → ℝ := fun ω _ ↦ (7 + ω) / 20
-     let pSafe : MvPolynomial (Fin 2 ⊕ Fin 1 ⊕ Unit) ℝ :=
+     let pSafe : ObstaclePoly 2 1 :=
        MvPolynomial.X (Sum.inl 0) ^ 2 + MvPolynomial.X (Sum.inl 1) ^ 2 -
          MvPolynomial.X (Sum.inr (Sum.inl 0)) ^ 2
      let trajSafe : PolyTrajectory 2 := ![Polynomial.X + Polynomial.C 2, 0]
@@ -137,6 +136,7 @@ theorem erratum1_sos_sign_witness :
     intro hsos
     have hmom1 : ∀ β : Fin 1 →₀ ℕ, β.degree ≤ p.totalDegree →
         Integrable (fun ω ↦ ∏ j : Fin 1, w ω j ^ β j) μ := fun _ _ ↦ by simp [w]
+    rw [isSOSTubeCertificate_iff] at hsos
     obtain ⟨_, _, _, σ₃, σ₄, σ₅, _, _, _, hσ₃, hσ₄, hσ₅, _, eq₂⟩ := hsos
     have hx0 : evalPolyTraj traj 0 ∈ ellipsoidTube Q traj 0 :=
       evalPolyTraj_mem_ellipsoidTube Q traj 0
@@ -387,8 +387,9 @@ theorem erratum4_multiobstacle_missing_factor_M (t : ℝ) :
       rw [(rademacher_linear_moments (-1) (-2)).1, (rademacher_linear_moments (-1) (-2)).2]
       norm_num
   have hSafeRC := jointInnerRiskContour_subset_jointRiskContour hmom hSafeInner
-  exact ⟨hSafeInner, jointCollision_measureReal_le_of_div (by norm_num)
-    ((mem_jointRiskContour_iff μ w p ((1 / 2) / 2) t xSafe).mp hSafeRC)⟩
+  exact ⟨hSafeInner, jointCollision_measureReal_le_of_div (by norm_num) fun i ↦
+    (mem_riskContour_iff μ (w i) (p i) ((1 / 2) / 2) t xSafe).mpr
+      ((mem_jointRiskContour_iff μ w p ((1 / 2) / 2) t xSafe).mp hSafeRC i)⟩
 
 /-- **Erratum 5 Witness (Unconditional Multi-Cycle Tube Product Formula)**: on a genuine
 2-cycle rollout `X` of `underwaterStep` over `P = TauCeti.Probability.rademacherMeasure` with

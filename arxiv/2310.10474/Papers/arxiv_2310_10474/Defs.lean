@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Owusu Adu, Daniel Keliher, "Optimal
-   transport for some symmetric, multidimensional integer partitions", arXiv:2310.10474,
+   transport for some symmetric, multidimensional integer partitions", arXiv:2310.10474v1,
    https://arxiv.org/abs/2310.10474. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ public import Mathlib.MeasureTheory.Measure.MeasureSpaceDef
 This module defines the foundational data structures, equivalences, Euclidean Young diagrams,
 empirical Dirac measures, and coordinate-permutation symmetries for Daniel Owusu Adu and
 Daniel Keliher, *"Optimal transport for some symmetric, multidimensional integer partitions"*
-(`arXiv:2310.10474`).
+(`arXiv:2310.10474v1`).
 
 ## Main declarations
 
@@ -45,28 +45,28 @@ Daniel Keliher, *"Optimal transport for some symmetric, multidimensional integer
 
 ## Source correspondence
 
-- Section 2 (`\label{sec:partitions}`), Definition 2.2 (`\label{def:multipart}`):
+- Section 2, Definition 2.2:
   `MultiDimPartition`, `MultiDimArray`, `multiDimPartitionEquivArray`.
-- Section 2, Definition 2.3 (`\label{def:YD}`, `\eqref{eq:YDdef}`):
+- Section 2, Definition 2.3, Eq. (2.2):
   `youngDiagram`, `youngDiagram_def`, `mem_youngDiagram_iff`.
-- Section 2, Equation `\eqref{eq:YDmeaure}`:
+- Section 2, Eq. (2.3):
   `cellPoint`, `cellUpperPoint`, `partitionMeasure`, `partitionMeasureUpper`.
-- Section 2, Definition 2.4 (`\label{def:selfsym}`):
+- Section 2, Definition 2.4:
   `symmLinearIso`, `symmPartition`, `IsSelfSymmetric`.
-  (Coordinates follow `\eqref{eq:YDmeaure}` and Figures 2–4 with array coordinates first and
+  (Coordinates follow Eq. (2.3) and Figures 2–4 with array coordinates first and
   height coordinate last via `Fin.snoc`, matching `MultidimYoungDiagram (m + 1)` up to cyclic
-  coordinate relabeling relative to `\eqref{eq:YDdef}`.)
+  coordinate relabeling relative to Eq. (2.2).)
 
 ## Design notes
 
-- Definition 2.2 (`\label{def:multipart}`) requires a full rectangular box of positive entries,
+- Definition 2.2 requires a full rectangular box of positive entries,
   which excludes the paper's own examples and fails closure under `symmPartition` (proved in
   `Partitions.lean`). We model `MultiDimPartition m n` using finite downward-closed cell sets
   (`MultidimYoungDiagram (m + 1)` of volume `n`), equivalently finitely supported
   coordinatewise-antitone arrays (`MultiDimArray m n`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2310_10474
 
@@ -131,6 +131,7 @@ instance MultiDimPartition.instNonempty (m n : ℕ) : Nonempty (MultiDimPartitio
 
 /-- Construct a `MultiDimPartition m n` from a finite downward-closed set of cells in
 $\mathbb{N}^{m+1}$ of cardinality `n`. -/
+@[expose]
 def MultiDimPartition.ofFinset {m n : ℕ} (cells : Finset (Fin (m + 1) → ℕ))
     (hLower : IsLowerSet (cells : Set (Fin (m + 1) → ℕ))) (hCard : cells.card = n) :
     MultiDimPartition m n where
@@ -147,6 +148,7 @@ theorem MultiDimPartition.mem_ofFinset {m n : ℕ} {cells : Finset (Fin (m + 1) 
 
 /-- Construct a `MultiDimPartition 1 n` from a downward-closed finite set of pairs in `ℕ × ℕ`
 via `MultidimYoungDiagram.orderIsoYoungDiagram`. -/
+@[expose]
 def ofProdFinset2 {n : ℕ} (S : Finset (ℕ × ℕ))
     (hLower : ∀ p ∈ S, ∀ a ∈ Finset.range (p.1 + 1), ∀ b ∈ Finset.range (p.2 + 1),
       (a, b) ∈ S)
@@ -172,6 +174,7 @@ theorem mem_ofProdFinset2 {n : ℕ} {S : Finset (ℕ × ℕ)}
 
 /-- Construct a `MultiDimPartition 2 n` from a downward-closed finite set of triples in
 `ℕ × ℕ × ℕ` via `MultidimYoungDiagram.orderIsoSolidYoungDiagram`. -/
+@[expose]
 def ofProdFinset3 {n : ℕ} (S : Finset (ℕ × ℕ × ℕ))
     (hLower : ∀ p ∈ S, ∀ a ∈ Finset.range (p.1 + 1), ∀ b ∈ Finset.range (p.2.1 + 1),
       ∀ c ∈ Finset.range (p.2.2 + 1), (a, b, c) ∈ S)
@@ -236,6 +239,7 @@ private lemma mem_fiber_iff_lt_card {m n : ℕ} (π : MultiDimPartition m n) (x 
 
 /-- Convert a `MultiDimPartition m n` to its corresponding coordinatewise-antitone
 `MultiDimArray m n`. -/
+@[expose]
 def partitionToArray {m n : ℕ} (π : MultiDimPartition m n) : MultiDimArray m n where
   vals x := ((Finset.range n).filter fun α ↦ Fin.snoc x α ∈ π).card
   antitone x y hxy := by
@@ -376,6 +380,7 @@ theorem multiDimPartitionEquivArray_symm_mem_iff {m n : ℕ} (a : MultiDimArray 
 /-- The **Young diagram** $Y(\pi) \subset \mathbb{R}^{m+1}$ of an $m$-dimensional partition $\pi$,
 defined as the union of closed unit cubes $\prod_{i=0}^{m} [c_i, c_i + 1]$ over all cells
 $c \in \pi$. -/
+@[expose]
 def youngDiagram {m n : ℕ} (π : MultiDimPartition m n) :
     Set (EuclideanSpace ℝ (Fin (m + 1))) :=
   π.diagram.cubeBody
@@ -386,7 +391,6 @@ theorem youngDiagram_def {m n : ℕ} (π : MultiDimPartition m n) :
   rfl
 
 /-- Membership characterization for `youngDiagram`. -/
-@[simp]
 theorem mem_youngDiagram_iff {m n : ℕ} (π : MultiDimPartition m n)
     (x : EuclideanSpace ℝ (Fin (m + 1))) :
     x ∈ youngDiagram π ↔
@@ -394,6 +398,7 @@ theorem mem_youngDiagram_iff {m n : ℕ} (π : MultiDimPartition m n)
   MultidimYoungDiagram.mem_cubeBody_iff
 
 /-- The corner `(c 0, ..., c m) ∈ ℝ^{m+1}` of unit cube `c` closest to the origin. -/
+@[expose]
 def cellPoint {m : ℕ} (c : Fin (m + 1) → ℕ) : EuclideanSpace ℝ (Fin (m + 1)) :=
   WithLp.toLp 2 (fun i ↦ (c i : ℝ))
 
@@ -410,6 +415,7 @@ theorem cellPoint_injective {m : ℕ} : Function.Injective (cellPoint (m := m)) 
   exact Nat.cast_injective (congrFun (congrArg WithLp.ofLp h) i)
 
 /-- The upper-right corner `(c 0 + 1, ..., c m + 1) ∈ ℝ^{m+1}` of unit cube `c`. -/
+@[expose]
 def cellUpperPoint {m : ℕ} (c : Fin (m + 1) → ℕ) : EuclideanSpace ℝ (Fin (m + 1)) :=
   WithLp.toLp 2 (fun i ↦ (c i : ℝ) + 1)
 
@@ -421,6 +427,7 @@ theorem cellUpperPoint_apply {m : ℕ} (c : Fin (m + 1) → ℕ) (i : Fin (m + 1
 
 /-- The empirical probability measure $\delta_\pi = \frac{1}{n} \sum_{c \in \pi}
 \delta_{\mathrm{cellPoint}(c)}$ concentrated on the origin-closest corners of the cubes of $\pi$. -/
+@[expose]
 noncomputable def partitionMeasure {m n : ℕ} (π : MultiDimPartition m n) :
     Measure (EuclideanSpace ℝ (Fin (m + 1))) :=
   MeasureTheory.uniformProbMeasure (fun c : π.diagram.cells ↦ cellPoint c.1)
@@ -433,6 +440,7 @@ theorem partitionMeasure_def {m n : ℕ} (π : MultiDimPartition m n) :
 
 /-- The shifted empirical probability measure concentrated on the upper corners `cellUpperPoint c`
 of the cubes of $\pi$. -/
+@[expose]
 noncomputable def partitionMeasureUpper {m n : ℕ} (π : MultiDimPartition m n) :
     Measure (EuclideanSpace ℝ (Fin (m + 1))) :=
   MeasureTheory.uniformProbMeasure (fun c : π.diagram.cells ↦ cellUpperPoint c.1)
@@ -447,6 +455,7 @@ theorem partitionMeasureUpper_def {m n : ℕ} (π : MultiDimPartition m n) :
 
 /-- The orthogonal linear isometry $T_\sigma : \mathbb{R}^{m+1} \to \mathbb{R}^{m+1}$ sending each
 standard basis vector $e_i$ to $e_{\sigma(i)}$, i.e. $(T_\sigma x)_j = x_{\sigma^{-1}(j)}$. -/
+@[expose]
 def symmLinearIso (m : ℕ) (σ : Equiv.Perm (Fin (m + 1))) :
     EuclideanSpace ℝ (Fin (m + 1)) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin (m + 1)) :=
   let toLin : EuclideanSpace ℝ (Fin (m + 1)) →ₗ[ℝ] EuclideanSpace ℝ (Fin (m + 1)) :=
@@ -514,6 +523,7 @@ theorem symmLinearIso_cellPoint (m : ℕ) (σ : Equiv.Perm (Fin (m + 1)))
 
 /-- Coordinate-permutation equivalence `(Fin (m + 1) → ℕ) ≃ (Fin (m + 1) → ℕ)` induced by
 `σ : Equiv.Perm (Fin (m + 1))`. -/
+@[expose]
 def permCellEquiv {m : ℕ} (σ : Equiv.Perm (Fin (m + 1))) :
     (Fin (m + 1) → ℕ) ≃ (Fin (m + 1) → ℕ) where
   toFun c j := c (σ⁻¹ j)
@@ -537,6 +547,7 @@ theorem permCellEquiv_symm_apply {m : ℕ} (σ : Equiv.Perm (Fin (m + 1)))
 
 /-- The **$\sigma$-symmetric partition** $\mathrm{sym}_\sigma(\pi)$ obtained by permuting the
 coordinates of every cell of $\pi$ by $\sigma \in S_{m+1}$. -/
+@[expose]
 def symmPartition {m n : ℕ} (σ : Equiv.Perm (Fin (m + 1))) (π : MultiDimPartition m n) :
     MultiDimPartition m n :=
   MultiDimPartition.ofFinset (π.diagram.cells.map (permCellEquiv σ).toEmbedding)
@@ -581,6 +592,7 @@ theorem symmPartition_involutive {m n : ℕ} {σ : Equiv.Perm (Fin (m + 1))} (h�
   rw [← symmPartition_mul, hσ, symmPartition_one]
 
 /-- A partition $\pi$ is **$\sigma$-self-symmetric** if $\pi = \mathrm{sym}_\sigma(\pi)$. -/
+@[expose]
 def IsSelfSymmetric {m n : ℕ} (σ : Equiv.Perm (Fin (m + 1))) (π : MultiDimPartition m n) :
     Prop :=
   π = symmPartition σ π

@@ -179,6 +179,7 @@ private lemma eval_finset_sum_int {ι : Type*} (s : Finset ι) (g : ι → ℤ[X
 
 /-- The integer trinomial family `-p^2 + X + ε p^(k - m) d X^m` in `ℤ[X]`, where `ε = ±1` encodes
 the sign of the leading monomial. -/
+@[nolint defsWithUnderscore]
 noncomputable def example3Poly (p m k d : ℕ) (ε : ℤ) : ℤ[X] :=
   -C ((p : ℤ) ^ 2) + X + C (ε * (p : ℤ) ^ (k - m) * (d : ℤ)) * X ^ m
 
@@ -275,6 +276,7 @@ theorem irreducible_example3Poly {p m k d : ℕ} {ε : ℤ} (hp : p.Prime) (hm :
 
 /-- The shifted geometric-sum polynomial family
 `∑_{j=1}^{m-1} (X - p)^j + ε p^(2k - 2) d X^m` in `ℤ[X]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def example4Poly (p m k d : ℕ) (ε : ℤ) : ℤ[X] :=
   (∑ j ∈ Finset.Ico 1 m, (X - C (p : ℤ)) ^ j) + C (ε * (p : ℤ) ^ (2 * k - 2) * (d : ℤ)) * X ^ m
 
@@ -582,6 +584,7 @@ private lemma annulus_dom_quadrinomialAux {p j m k d : ℕ} {ε : ℤ} (hp : p.P
 /-! ### Quadrinomial family `(p^m - p) + X ± p^(1 + 2m + j) d X^j - X^m` -/
 
 /-- The quadrinomial family `(p^m - p) + X + ε p^(1 + 2m + j) d X^j - X^m` in `ℤ[X]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def example5Poly (p j m d : ℕ) (ε : ℤ) : ℤ[X] :=
   C ((p : ℤ) ^ m - (p : ℤ)) + X + C (ε * (p : ℤ) ^ (1 + 2 * m + j) * (d : ℤ)) * X ^ j - X ^ m
 
@@ -622,6 +625,7 @@ theorem irreducible_example5Poly {p j m d : ℕ} {ε : ℤ} (hp : p.Prime) (hm :
 /-! ### Quadrinomial family `(p^m - p) + X ± p^k d X^j - X^m` (`k ≥ 3m - 2j`) -/
 
 /-- The quadrinomial family `(p^m - p) + X + ε p^k d X^j - X^m` in `ℤ[X]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def example6Poly (p j m k d : ℕ) (ε : ℤ) : ℤ[X] :=
   C ((p : ℤ) ^ m - (p : ℤ)) + X + C (ε * (p : ℤ) ^ k * (d : ℤ)) * X ^ j - X ^ m
 
@@ -680,6 +684,7 @@ theorem irreducible_example6Poly {p j m k d : ℕ} {ε : ℤ} (hp : p.Prime) (hm
 higher-order discrepancy witnesses, and `ℓ = 1` irreducibility -/
 
 /-- The polynomial family `∑_{i=0}^{ℓ-1} p^(ℓ - i) X^i - ℓ X^ℓ + ε p^k d X^m` in `ℤ[X]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def example1Poly (p ℓ m k d : ℕ) (ε : ℤ) : ℤ[X] :=
   (∑ i ∈ Finset.range ℓ, C ((p : ℤ) ^ (ℓ - i)) * X ^ i) - C (ℓ : ℤ) * X ^ ℓ +
     C (ε * (p : ℤ) ^ k * (d : ℤ)) * X ^ m
@@ -845,6 +850,7 @@ discrepancy witness, repaired annular dominance, and repaired irreducible family
 
 /-- The polynomial family
 `p^m + ∑_{i=1}^{ℓ-1} p^(ℓ - i) X^i - (ℓ - 1) X^ℓ + ε p^(k - j) d X^j - X^m` in `ℤ[X]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def example2Poly (p ℓ j m k d : ℕ) (ε : ℤ) : ℤ[X] :=
   C ((p : ℤ) ^ m) + (∑ i ∈ Finset.Ico 1 ℓ, C ((p : ℤ) ^ (ℓ - i)) * X ^ i) -
     C ((ℓ : ℤ) - 1) * X ^ ℓ + C (ε * (p : ℤ) ^ (k - j) * (d : ℤ)) * X ^ j - X ^ m
@@ -1030,6 +1036,7 @@ theorem norm_lt_or_lt_norm_example2Poly_of_two_mul_j_le {p ℓ j m k d : ℕ} {�
 
 /-- Repaired `ℓ = 1` quadrinomial family `(p^m - p) + X + ε p^(k + j) d X^j - X^m` in `ℤ[X]`,
 where the exponent `k + j` ensures `|coeff j| * (1 / p)^j = p^k * d` at `α = 1 / p`. -/
+@[nolint defsWithUnderscore]
 noncomputable def example2RepairedPoly (p j m k d : ℕ) (ε : ℤ) : ℤ[X] :=
   C ((p : ℤ) ^ m - (p : ℤ)) + X + C (ε * (p : ℤ) ^ (k + j) * (d : ℤ)) * X ^ j - X ^ m
 

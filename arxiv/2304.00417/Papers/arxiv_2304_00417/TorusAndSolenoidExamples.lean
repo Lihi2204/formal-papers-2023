@@ -35,12 +35,14 @@ component with respect to Haar measure $m_X$) can be omitted from Theorem 2.1:
    distribution.
 2. **Remark 3.4, Example 3 (`DiscreteRat`, `RatSolenoid`, `ratSolenoidMulAut`,
    `ratSolenoidGaussian`)**: on the $\mathbf{a}$-adic solenoid $X = \Sigma_{\mathbf{a}}$ for
-   $\mathbf{a} = (2, 3, 4, \dots)$ (constructed as the Pontryagin dual of discrete $\mathbb{Q}$),
-   $X$ is compact, connected, second-countable, and Hausdorff; multiplication by $\alpha = -2$
-   satisfies $I \pm \alpha \in \mathrm{Aut}(X)$, and centered Gaussian measures $\mu_1, \mu_2$
-   with variances $\sigma_1 = 2, \sigma_2 = 1$ ($\sigma_1 + \alpha\sigma_2 = 0$) satisfy the
-   conditional-symmetry functional equation without being shifted subgroup Haar distributions,
-   forcing both $\mu_1$ and $\mu_2$ to be mutually singular with respect to $m_X$.
+   $\mathbf{a} = (2, 3, 4, \dots)$ (realized via Pontryagin duality as the dual of discrete
+   $\mathbb{Q}$), $X$ is compact, connected, second-countable, and Hausdorff; multiplication by
+   any negative rational $q \ne -1$ satisfies $I \pm q \in \mathrm{Aut}(X)$, and centered Gaussian
+   measures $\mu_1, \mu_2$ with variances $\sigma_1, \sigma_2 \ge 0$ satisfying
+   $\sigma_1 + q\sigma_2 = 0$ (specialized in particular at $q = -2, \sigma_1 = 2, \sigma_2 = 1$)
+   satisfy the conditional-symmetry functional equation without being shifted subgroup Haar
+   distributions, and every Gaussian distribution on `RatSolenoid` is mutually singular with
+   respect to $m_X$.
 
 ## Main declarations
 
@@ -58,14 +60,22 @@ component with respect to Haar measure $m_X$) can be omitted from Theorem 2.1:
 * `Papers.arxiv_2304_00417.DiscreteRat`,
   `Papers.arxiv_2304_00417.RatSolenoid`,
   `Papers.arxiv_2304_00417.ratSolenoidMulAut`,
+  `Papers.arxiv_2304_00417.isTopAut_id_add_ratSolenoidMulAut_of_ne`,
+  `Papers.arxiv_2304_00417.isTopAut_id_sub_ratSolenoidMulAut_of_ne`,
   `Papers.arxiv_2304_00417.isTopAut_id_add_ratSolenoidMulAut`,
   `Papers.arxiv_2304_00417.isTopAut_id_sub_ratSolenoidMulAut`,
   `Papers.arxiv_2304_00417.ratSolenoidGaussian`,
   `Papers.arxiv_2304_00417.lcaCharFun_ratSolenoidGaussian`,
+  `Papers.arxiv_2304_00417.charFunFunctionalEq_ratSolenoidGaussian_of_eq`,
+  `Papers.arxiv_2304_00417.isSymmetricCondDistrib_ratSolenoidGaussian_of_eq`,
   `Papers.arxiv_2304_00417.charFunFunctionalEq_ratSolenoidGaussian`,
   `Papers.arxiv_2304_00417.isSymmetricCondDistrib_ratSolenoidGaussian`,
+  `Papers.arxiv_2304_00417.ratSolenoidGaussian_ne_subgroupHaar_conv_dirac`,
   `Papers.arxiv_2304_00417.ratSolenoidGaussian_two_ne_subgroupHaar_conv_dirac`,
-  `Papers.arxiv_2304_00417.not_hasNonzeroACPart_ratSolenoidGaussian`.
+  `Papers.arxiv_2304_00417.not_hasNonzeroACPart_ratSolenoidGaussian_of_eq`,
+  `Papers.arxiv_2304_00417.not_hasNonzeroACPart_ratSolenoidGaussian`,
+  `Papers.arxiv_2304_00417.not_hasNonzeroACPart_of_isLCAGaussian_ratSolenoid`,
+  `Papers.arxiv_2304_00417.mutuallySingular_haarDist_of_isLCAGaussian_ratSolenoid`.
 
 ## Source correspondence
 
@@ -867,41 +877,51 @@ private lemma bidualEquiv_symm_adjointAut_ratSolenoidMulAut (q : ℚ) (hq : q �
 /-- Proof witness that $-2 \ne 0$ in $\mathbb{Q}$. -/
 lemma neg_two_ne_zero : (-2 : ℚ) ≠ 0 := by norm_num
 
-/-- $I + \alpha \in \mathrm{Aut}(X)$ for $\alpha = -2$ on `RatSolenoid` (`main.tex` line 540). -/
-theorem isTopAut_id_add_ratSolenoidMulAut :
-    IsTopAut (fun x : RatSolenoid ↦ x + ratSolenoidMulAut (-2) neg_two_ne_zero x) := by
+/-- $I + \alpha \in \mathrm{Aut}(X)$ for multiplication by any $q \in \mathbb{Q}^\times$ with
+$q \ne -1$ on `RatSolenoid` (`main.tex` lines 539–540). -/
+theorem isTopAut_id_add_ratSolenoidMulAut_of_ne (q : ℚ) (hq : q ≠ 0) (hq1 : q ≠ -1) :
+    IsTopAut (fun x : RatSolenoid ↦ x + ratSolenoidMulAut q hq x) := by
   rw [isTopAut_id_add_iff_adjointAut]
+  have h1q : (1 + q : ℚ) ≠ 0 := fun h ↦ hq1 (by linarith)
   let e : DualGroup RatSolenoid ≃ₜ+ DualGroup RatSolenoid :=
-    ((bidualEquiv DiscreteRat).symm.trans (discreteRatMulEquiv (-1) (by norm_num))).trans
+    ((bidualEquiv DiscreteRat).symm.trans (discreteRatMulEquiv (1 + q) h1q)).trans
       (bidualEquiv DiscreteRat)
   refine ⟨e, funext fun y ↦ ?_⟩
   apply (bidualEquiv DiscreteRat).symm.injective
   apply DiscreteRat.ext
   have he : ((bidualEquiv DiscreteRat).symm (e y)).val =
-      (-1 : ℚ) * ((bidualEquiv DiscreteRat).symm y).val := by simp [e, discreteRatMulEquiv]
+      (1 + q) * ((bidualEquiv DiscreteRat).symm y).val := by simp [e, discreteRatMulEquiv]
   have hadd : ∀ a b : DiscreteRat, (a + b).val = a.val + b.val := fun _ _ ↦ rfl
   rw [he, map_add, hadd, bidualEquiv_symm_adjointAut_ratSolenoidMulAut]
-  change (-1 : ℚ) * ((bidualEquiv DiscreteRat).symm y).val =
-    ((bidualEquiv DiscreteRat).symm y).val + (-2 : ℚ) * ((bidualEquiv DiscreteRat).symm y).val
+  ring
+
+/-- $I + \alpha \in \mathrm{Aut}(X)$ for $\alpha = -2$ on `RatSolenoid` (`main.tex` line 540). -/
+theorem isTopAut_id_add_ratSolenoidMulAut :
+    IsTopAut (fun x : RatSolenoid ↦ x + ratSolenoidMulAut (-2) neg_two_ne_zero x) :=
+  isTopAut_id_add_ratSolenoidMulAut_of_ne (-2) neg_two_ne_zero (by norm_num)
+
+/-- $I - \alpha \in \mathrm{Aut}(X)$ for multiplication by any $q \in \mathbb{Q}^\times$ with
+$q \ne 1$ on `RatSolenoid` (`main.tex` lines 539–540). -/
+theorem isTopAut_id_sub_ratSolenoidMulAut_of_ne (q : ℚ) (hq : q ≠ 0) (hq1 : q ≠ 1) :
+    IsTopAut (fun x : RatSolenoid ↦ x - ratSolenoidMulAut q hq x) := by
+  rw [isTopAut_id_sub_iff_adjointAut]
+  have h1q : (1 - q : ℚ) ≠ 0 := fun h ↦ hq1 (by linarith)
+  let e : DualGroup RatSolenoid ≃ₜ+ DualGroup RatSolenoid :=
+    ((bidualEquiv DiscreteRat).symm.trans (discreteRatMulEquiv (1 - q) h1q)).trans
+      (bidualEquiv DiscreteRat)
+  refine ⟨e, funext fun y ↦ ?_⟩
+  apply (bidualEquiv DiscreteRat).symm.injective
+  apply DiscreteRat.ext
+  have he : ((bidualEquiv DiscreteRat).symm (e y)).val =
+      (1 - q) * ((bidualEquiv DiscreteRat).symm y).val := by simp [e, discreteRatMulEquiv]
+  have hsub : ∀ a b : DiscreteRat, (a - b).val = a.val - b.val := fun _ _ ↦ rfl
+  rw [he, map_sub, hsub, bidualEquiv_symm_adjointAut_ratSolenoidMulAut]
   ring
 
 /-- $I - \alpha \in \mathrm{Aut}(X)$ for $\alpha = -2$ on `RatSolenoid` (`main.tex` line 540). -/
 theorem isTopAut_id_sub_ratSolenoidMulAut :
-    IsTopAut (fun x : RatSolenoid ↦ x - ratSolenoidMulAut (-2) neg_two_ne_zero x) := by
-  rw [isTopAut_id_sub_iff_adjointAut]
-  let e : DualGroup RatSolenoid ≃ₜ+ DualGroup RatSolenoid :=
-    ((bidualEquiv DiscreteRat).symm.trans (discreteRatMulEquiv 3 (by norm_num))).trans
-      (bidualEquiv DiscreteRat)
-  refine ⟨e, funext fun y ↦ ?_⟩
-  apply (bidualEquiv DiscreteRat).symm.injective
-  apply DiscreteRat.ext
-  have he : ((bidualEquiv DiscreteRat).symm (e y)).val =
-      (3 : ℚ) * ((bidualEquiv DiscreteRat).symm y).val := by simp [e, discreteRatMulEquiv]
-  have hsub : ∀ a b : DiscreteRat, (a - b).val = a.val - b.val := fun _ _ ↦ rfl
-  rw [he, map_sub, hsub, bidualEquiv_symm_adjointAut_ratSolenoidMulAut]
-  change (3 : ℚ) * ((bidualEquiv DiscreteRat).symm y).val =
-    ((bidualEquiv DiscreteRat).symm y).val - (-2 : ℚ) * ((bidualEquiv DiscreteRat).symm y).val
-  ring
+    IsTopAut (fun x : RatSolenoid ↦ x - ratSolenoidMulAut (-2) neg_two_ne_zero x) :=
+  isTopAut_id_sub_ratSolenoidMulAut_of_ne (-2) neg_two_ne_zero (by norm_num)
 
 private def discreteRatToRealMulHom : Multiplicative DiscreteRat →ₜ* Multiplicative ℝ where
   toFun r := Multiplicative.ofAdd ((Multiplicative.toAdd r).val : ℝ)
@@ -983,12 +1003,14 @@ theorem lcaCharFun_ratSolenoidGaussian (σ : ℝ) (hσ : 0 ≤ σ) (y : DualGrou
   rw [PontryaginDual.realCharacterAt_apply, toAdd_ofAdd]
   rfl
 
-/-- $(\mu_1, \mu_2)$ with $\sigma_1 = 2, \sigma_2 = 1$ satisfies Feldman's characteristic-function
-functional equation for $\alpha = -2$ since $\sigma_1 + \alpha\sigma_2 = 0$
-(`main.tex` lines 547–548). -/
-theorem charFunFunctionalEq_ratSolenoidGaussian :
-    CharFunFunctionalEq (ratSolenoidMulAut (-2) neg_two_ne_zero)
-      (ratSolenoidGaussian 2 (by norm_num)) (ratSolenoidGaussian 1 zero_le_one) := by
+/-- General Remark 3.4(3) functional equation: for any $q \in \mathbb{Q}^\times$ and
+$\sigma_1, \sigma_2 \ge 0$ with $\sigma_1 + q\sigma_2 = 0$, the Gaussian pair $(\mu_1, \mu_2)$ on
+`RatSolenoid` satisfies Feldman's characteristic-function functional equation
+(`main.tex` lines 542–548). -/
+theorem charFunFunctionalEq_ratSolenoidGaussian_of_eq (q : ℚ) (hq : q ≠ 0)
+    (σ₁ σ₂ : ℝ) (hσ₁ : 0 ≤ σ₁) (hσ₂ : 0 ≤ σ₂) (hrel : σ₁ + (q : ℝ) * σ₂ = 0) :
+    CharFunFunctionalEq (ratSolenoidMulAut q hq)
+      (ratSolenoidGaussian σ₁ hσ₁) (ratSolenoidGaussian σ₂ hσ₂) := by
   intro u v
   rw [lcaCharFun_ratSolenoidGaussian, lcaCharFun_ratSolenoidGaussian,
     lcaCharFun_ratSolenoidGaussian, lcaCharFun_ratSolenoidGaussian,
@@ -1000,42 +1022,89 @@ theorem charFunFunctionalEq_ratSolenoidGaussian :
   have hsub : ∀ a b : DiscreteRat, ((a - b).val : ℝ) = (a.val : ℝ) - (b.val : ℝ) := fun a b ↦
     Rat.cast_sub a.val b.val
   rw [hadd, hadd, hsub, hsub, bidualEquiv_symm_adjointAut_ratSolenoidMulAut]
-  push_cast; ring
+  have hσ₁_eq : σ₁ = -(q : ℝ) * σ₂ := by linarith
+  rw [hσ₁_eq]
+  push_cast
+  ring
+
+/-- $(\mu_1, \mu_2)$ with $\sigma_1 = 2, \sigma_2 = 1$ satisfies Feldman's characteristic-function
+functional equation for $\alpha = -2$ since $\sigma_1 + \alpha\sigma_2 = 0$
+(`main.tex` lines 547–548). -/
+theorem charFunFunctionalEq_ratSolenoidGaussian :
+    CharFunFunctionalEq (ratSolenoidMulAut (-2) neg_two_ne_zero)
+      (ratSolenoidGaussian 2 (by norm_num)) (ratSolenoidGaussian 1 zero_le_one) :=
+  charFunFunctionalEq_ratSolenoidGaussian_of_eq (-2) neg_two_ne_zero 2 1 (by norm_num) zero_le_one
+    (by norm_num)
+
+/-- General Remark 3.4(3) conditional symmetry: for any $q \in \mathbb{Q}^\times$ and
+$\sigma_1, \sigma_2 \ge 0$ with $\sigma_1 + q\sigma_2 = 0$, $L_2 = \xi_1 + q\xi_2$ has symmetric
+conditional distribution given $L_1 = \xi_1 + \xi_2$ (`main.tex` lines 548–549). -/
+theorem isSymmetricCondDistrib_ratSolenoidGaussian_of_eq (q : ℚ) (hq : q ≠ 0)
+    (σ₁ σ₂ : ℝ) (hσ₁ : 0 ≤ σ₁) (hσ₂ : 0 ≤ σ₂) (hrel : σ₁ + (q : ℝ) * σ₂ = 0) :
+    IsSymmetricCondDistrib
+      (fun p : RatSolenoid × RatSolenoid ↦ p.1 + ratSolenoidMulAut q hq p.2)
+      (fun p : RatSolenoid × RatSolenoid ↦ p.1 + p.2)
+      ((ratSolenoidGaussian σ₁ hσ₁).prod (ratSolenoidGaussian σ₂ hσ₂)) :=
+  (isSymmetricCondDistrib_prod_iff (ratSolenoidMulAut q hq)
+    (ratSolenoidGaussian σ₁ hσ₁) (ratSolenoidGaussian σ₂ hσ₂)).mpr
+    (charFunFunctionalEq_ratSolenoidGaussian_of_eq q hq σ₁ σ₂ hσ₁ hσ₂ hrel)
 
 theorem isSymmetricCondDistrib_ratSolenoidGaussian :
     IsSymmetricCondDistrib
       (fun p : RatSolenoid × RatSolenoid ↦ p.1 + ratSolenoidMulAut (-2) neg_two_ne_zero p.2)
       (fun p : RatSolenoid × RatSolenoid ↦ p.1 + p.2)
       ((ratSolenoidGaussian 2 (by norm_num)).prod (ratSolenoidGaussian 1 zero_le_one)) :=
-  (isSymmetricCondDistrib_prod_iff (ratSolenoidMulAut (-2) neg_two_ne_zero)
-    (ratSolenoidGaussian 2 (by norm_num)) (ratSolenoidGaussian 1 zero_le_one)).mpr
-    charFunFunctionalEq_ratSolenoidGaussian
+  isSymmetricCondDistrib_ratSolenoidGaussian_of_eq (-2) neg_two_ne_zero 2 1 (by norm_num)
+    zero_le_one (by norm_num)
+
+theorem ratSolenoidGaussian_ne_subgroupHaar_conv_dirac (σ : ℝ) (hσ : 0 ≤ σ)
+    (G : OpenAddSubgroup RatSolenoid) (x : RatSolenoid) :
+    ratSolenoidGaussian σ hσ ≠ subgroupHaar G.toAddSubgroup ∗ Measure.dirac x := by
+  let y₁ : DualGroup RatSolenoid := bidualEquiv DiscreteRat ⟨1⟩
+  have hy₁_ne : y₁ ≠ 0 := by
+    intro h0
+    have hval := congrArg (fun z ↦ ((bidualEquiv DiscreteRat).symm z).val) h0
+    rw [show (bidualEquiv DiscreteRat).symm y₁ = ⟨1⟩ from
+      (bidualEquiv DiscreteRat).symm_apply_apply ⟨1⟩, map_zero] at hval
+    exact one_ne_zero hval
+  intro heq
+  rcases eq_or_lt_of_le hσ with rfl | hσ_pos
+  · have hG_top : G.toAddSubgroup = ⊤ := by
+      rw [eq_top_iff]
+      intro z _
+      have hclopen : IsClopen (G : Set RatSolenoid) := ⟨G.isClosed, G.isOpen⟩
+      exact SetLike.mem_coe.mp ((hclopen.eq_univ ⟨0, G.zero_mem⟩) ▸ Set.mem_univ z)
+    have hnot_mem : y₁ ∉ annihilatorDual G.toAddSubgroup := by
+      rw [hG_top, annihilatorDual_top, AddSubgroup.mem_bot]
+      exact hy₁_ne
+    have hlhs : lcaCharFun (ratSolenoidGaussian 0 hσ) y₁ = 1 := by
+      rw [lcaCharFun_ratSolenoidGaussian]; simp
+    have hrhs : lcaCharFun (subgroupHaar G.toAddSubgroup ∗ Measure.dirac x) y₁ = 0 := by
+      rw [lcaCharFun_conv, (lcaCharFun_subgroupHaar G.toAddSubgroup y₁).2 hnot_mem, zero_mul]
+    rw [heq, hrhs] at hlhs
+    exact one_ne_zero hlhs.symm
+  · have hrhs : ‖lcaCharFun (subgroupHaar G.toAddSubgroup ∗ Measure.dirac x) y₁‖ = 0 ∨
+        ‖lcaCharFun (subgroupHaar G.toAddSubgroup ∗ Measure.dirac x) y₁‖ = 1 := by
+      rw [lcaCharFun_conv, lcaCharFun_dirac, norm_mul, Circle.norm_coe, mul_one]
+      by_cases hyG : y₁ ∈ annihilatorDual G.toAddSubgroup
+      · right; rw [(lcaCharFun_subgroupHaar G.toAddSubgroup y₁).1 hyG, norm_one]
+      · left; rw [(lcaCharFun_subgroupHaar G.toAddSubgroup y₁).2 hyG, norm_zero]
+    have hlhs : ‖lcaCharFun (ratSolenoidGaussian σ hσ) y₁‖ = Real.exp (-σ) := by
+      rw [lcaCharFun_ratSolenoidGaussian, Complex.norm_exp]; simp [y₁]
+    have hlt1 : ‖lcaCharFun (ratSolenoidGaussian σ hσ) y₁‖ < 1 := by
+      rw [hlhs, Real.exp_lt_one_iff]; linarith
+    have hgt0 : 0 < ‖lcaCharFun (ratSolenoidGaussian σ hσ) y₁‖ := by
+      rw [hlhs]; exact Real.exp_pos _
+    rw [heq] at hlt1 hgt0
+    rcases hrhs with h0 | h1 <;> linarith
 
 theorem ratSolenoidGaussian_two_ne_subgroupHaar_conv_dirac
     (G : OpenAddSubgroup RatSolenoid) (x : RatSolenoid) :
-    ratSolenoidGaussian 2 (by norm_num) ≠ subgroupHaar G.toAddSubgroup ∗ Measure.dirac x := by
-  let y₁ : DualGroup RatSolenoid := bidualEquiv DiscreteRat ⟨1⟩
-  intro heq
-  have hrhs : ‖lcaCharFun (subgroupHaar G.toAddSubgroup ∗ Measure.dirac x) y₁‖ = 0 ∨
-      ‖lcaCharFun (subgroupHaar G.toAddSubgroup ∗ Measure.dirac x) y₁‖ = 1 := by
-    rw [lcaCharFun_conv, lcaCharFun_dirac, norm_mul, Circle.norm_coe, mul_one]
-    by_cases hyG : y₁ ∈ annihilatorDual G.toAddSubgroup
-    · right; rw [(lcaCharFun_subgroupHaar G.toAddSubgroup y₁).1 hyG, norm_one]
-    · left; rw [(lcaCharFun_subgroupHaar G.toAddSubgroup y₁).2 hyG, norm_zero]
-  have hlhs : ‖lcaCharFun (ratSolenoidGaussian 2 (by norm_num)) y₁‖ = Real.exp (-2) := by
-    rw [lcaCharFun_ratSolenoidGaussian, Complex.norm_exp]; simp [y₁]
-  have hlt1 : ‖lcaCharFun (ratSolenoidGaussian 2 (by norm_num)) y₁‖ < 1 := by
-    rw [hlhs, Real.exp_lt_one_iff]; norm_num
-  have hgt0 : 0 < ‖lcaCharFun (ratSolenoidGaussian 2 (by norm_num)) y₁‖ := by
-    rw [hlhs]; exact Real.exp_pos _
-  rw [heq] at hlt1 hgt0
-  rcases hrhs with h0 | h1 <;> linarith
+    ratSolenoidGaussian 2 (by norm_num) ≠ subgroupHaar G.toAddSubgroup ∗ Measure.dirac x :=
+  ratSolenoidGaussian_ne_subgroupHaar_conv_dirac 2 (by norm_num) G x
 
-/-- Condition (iii) fails for $(\mu_1, \mu_2)$ on `RatSolenoid`: neither Gaussian distribution has
-a non-zero absolutely continuous component with respect to $m_X$ (`main.tex` line 550). -/
-theorem not_hasNonzeroACPart_ratSolenoidGaussian :
-    ¬ HasNonzeroACPart (ratSolenoidGaussian 2 (by norm_num)) (haarDist RatSolenoid) ∧
-      ¬ HasNonzeroACPart (ratSolenoidGaussian 1 zero_le_one) (haarDist RatSolenoid) := by
+private lemma isOddPadicProduct_ratSolenoid_quot :
+    IsOddPadicProduct (RatSolenoid ⧸ AddSubgroup.connectedComponentOfZero RatSolenoid) := by
   have hc_top : AddSubgroup.connectedComponentOfZero RatSolenoid = ⊤ := by
     ext x
     change x ∈ connectedComponent (0 : RatSolenoid) ↔ x ∈ (⊤ : AddSubgroup RatSolenoid)
@@ -1045,19 +1114,132 @@ theorem not_hasNonzeroACPart_ratSolenoidGaussian :
     obtain ⟨a, rfl⟩ := QuotientAddGroup.mk_surjective q₁
     obtain ⟨b, rfl⟩ := QuotientAddGroup.mk_surjective q₂
     exact QuotientAddGroup.eq.mpr (by rw [hc_top]; trivial)
-  have hQuot : IsOddPadicProduct (RatSolenoid ⧸ AddSubgroup.connectedComponentOfZero RatSolenoid) :=
-    isOddPadicProduct_of_subsingleton
-  have hnot : ¬ (HasNonzeroACPart (ratSolenoidGaussian 2 (by norm_num)) (haarDist RatSolenoid) ∨
-      HasNonzeroACPart (ratSolenoidGaussian 1 zero_le_one) (haarDist RatSolenoid)) := by
+  exact isOddPadicProduct_of_subsingleton
+
+/-- Condition (iii) fails for any Remark 3.4(3) pair $(\mu_1, \mu_2)$ on `RatSolenoid` with
+$q < 0$, $q \ne -1$, $\sigma_1, \sigma_2 \ge 0$, and $\sigma_1 + q\sigma_2 = 0$: neither Gaussian
+distribution has a non-zero absolutely continuous component with respect to $m_X$
+(`main.tex` lines 539–550). -/
+theorem not_hasNonzeroACPart_ratSolenoidGaussian_of_eq (q : ℚ) (hq : q < 0) (hq1 : q ≠ -1)
+    (σ₁ σ₂ : ℝ) (hσ₁ : 0 ≤ σ₁) (hσ₂ : 0 ≤ σ₂) (hrel : σ₁ + (q : ℝ) * σ₂ = 0) :
+    ¬ HasNonzeroACPart (ratSolenoidGaussian σ₁ hσ₁) (haarDist RatSolenoid) ∧
+      ¬ HasNonzeroACPart (ratSolenoidGaussian σ₂ hσ₂) (haarDist RatSolenoid) := by
+  have hnot : ¬ (HasNonzeroACPart (ratSolenoidGaussian σ₁ hσ₁) (haarDist RatSolenoid) ∨
+      HasNonzeroACPart (ratSolenoidGaussian σ₂ hσ₂) (haarDist RatSolenoid)) := by
     intro hac
     obtain ⟨G, x₁, _, h₁, _, _⟩ :=
       exists_openAddSubgroup_haar_shift_of_charFunFunctionalEq
-        (ratSolenoidMulAut (-2) neg_two_ne_zero) hQuot
-        isTopAut_id_add_ratSolenoidMulAut isTopAut_id_sub_ratSolenoidMulAut
-        (ratSolenoidGaussian 2 (by norm_num)) (ratSolenoidGaussian 1 zero_le_one)
-        hac charFunFunctionalEq_ratSolenoidGaussian
-    exact ratSolenoidGaussian_two_ne_subgroupHaar_conv_dirac G x₁ h₁
+        (ratSolenoidMulAut q hq.ne) isOddPadicProduct_ratSolenoid_quot
+        (isTopAut_id_add_ratSolenoidMulAut_of_ne q hq.ne hq1)
+        (isTopAut_id_sub_ratSolenoidMulAut_of_ne q hq.ne (by linarith))
+        (ratSolenoidGaussian σ₁ hσ₁) (ratSolenoidGaussian σ₂ hσ₂)
+        hac (charFunFunctionalEq_ratSolenoidGaussian_of_eq q hq.ne σ₁ σ₂ hσ₁ hσ₂ hrel)
+    exact ratSolenoidGaussian_ne_subgroupHaar_conv_dirac σ₁ hσ₁ G x₁ h₁
   exact ⟨fun h₁ ↦ hnot (Or.inl h₁), fun h₂ ↦ hnot (Or.inr h₂)⟩
+
+/-- Condition (iii) fails for $(\mu_1, \mu_2)$ on `RatSolenoid`: neither Gaussian distribution has
+a non-zero absolutely continuous component with respect to $m_X$ (`main.tex` line 550). -/
+theorem not_hasNonzeroACPart_ratSolenoidGaussian :
+    ¬ HasNonzeroACPart (ratSolenoidGaussian 2 (by norm_num)) (haarDist RatSolenoid) ∧
+      ¬ HasNonzeroACPart (ratSolenoidGaussian 1 zero_le_one) (haarDist RatSolenoid) :=
+  not_hasNonzeroACPart_ratSolenoidGaussian_of_eq (-2) (by norm_num) (by norm_num) 2 1
+    (by norm_num) zero_le_one (by norm_num)
+
+private lemma parallelogram_rat_eq {ψ : ℚ → ℝ}
+    (hpara : ∀ u v : ℚ, ψ (u + v) + ψ (u - v) = 2 * (ψ u + ψ v)) (r : ℚ) :
+    ψ r = (r : ℝ) ^ 2 * ψ 1 := by
+  have h0 : ψ 0 = 0 := by have h := hpara 0 0; norm_num at h; linarith
+  have hneg : ∀ u : ℚ, ψ (-u) = ψ u := fun u ↦ by
+    have h := hpara 0 u; rw [zero_add, zero_sub, h0, zero_add] at h; linarith
+  have hnat : ∀ (n : ℕ) (u : ℚ), ψ ((n : ℚ) * u) = (n : ℝ) ^ 2 * ψ u := by
+    intro n u
+    induction n using Nat.strong_induction_on with
+    | _ n ih =>
+      rcases n with _ | _ | n
+      · simp [h0]
+      · simp
+      · have h1 := ih (n + 1) (by omega)
+        have h2 := ih n (by omega)
+        have hp := hpara ((n + 1 : ℕ) * u) u
+        have hadd : ((n + 1 : ℕ) : ℚ) * u + u = ((n + 2 : ℕ) : ℚ) * u := by push_cast; ring
+        have hsub : ((n + 1 : ℕ) : ℚ) * u - u = (n : ℚ) * u := by push_cast; ring
+        rw [hadd, hsub, h1, h2] at hp
+        have hgoal : ((n + 1 + 1 : ℕ) : ℚ) = ((n + 2 : ℕ) : ℚ) := rfl
+        rw [hgoal]
+        push_cast at hp ⊢
+        linarith
+  have hint : ∀ (k : ℤ) (u : ℚ), ψ ((k : ℚ) * u) = (k : ℝ) ^ 2 * ψ u := by
+    intro k u
+    rcases Int.natAbs_eq k with hk | hk
+    · have hkQ : (k : ℚ) = (k.natAbs : ℚ) :=
+        (congrArg (Int.cast (R := ℚ)) hk).trans (Int.cast_natCast _)
+      have hkR : (k : ℝ) = (k.natAbs : ℝ) :=
+        (congrArg (Int.cast (R := ℝ)) hk).trans (Int.cast_natCast _)
+      rw [hkQ, hkR]
+      exact hnat k.natAbs u
+    · have hk' : (k : ℚ) = -(k.natAbs : ℚ) :=
+        (congrArg (Int.cast (R := ℚ)) hk).trans (by rw [Int.cast_neg, Int.cast_natCast])
+      have hkR : (k : ℝ) = -(k.natAbs : ℝ) :=
+        (congrArg (Int.cast (R := ℝ)) hk).trans (by rw [Int.cast_neg, Int.cast_natCast])
+      rw [hk', neg_mul, hneg, hkR, neg_sq]
+      exact hnat k.natAbs u
+  have hnum : (r.den : ℚ) * r = r.num := by rw [mul_comm]; exact Rat.mul_den_eq_num r
+  have h1 := hnat r.den r
+  have h2 := hint r.num 1
+  rw [hnum] at h1
+  rw [mul_one] at h2
+  have hden0 : (r.den : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr r.den_nz
+  have hmul : (r.den : ℝ) ^ 2 * ψ r = (r.num : ℝ) ^ 2 * ψ 1 := h1.symm.trans h2
+  have hr : (r : ℝ) = (r.num : ℝ) / (r.den : ℝ) := Rat.cast_def r
+  rw [hr, div_pow]
+  field_simp [pow_ne_zero 2 hden0]
+  linarith
+
+/-- Every Gaussian distribution on `RatSolenoid` is mutually singular with respect to Haar measure
+$m_{\Sigma_{\mathbf{a}}}$ (hence has no non-zero absolutely continuous component, `main.tex` lines
+531–535 and 550). -/
+theorem not_hasNonzeroACPart_of_isLCAGaussian_ratSolenoid
+    {γ : Measure RatSolenoid} (hγ : IsLCAGaussian γ) :
+    ¬ HasNonzeroACPart γ (haarDist RatSolenoid) := by
+  rcases hγ with ⟨hprob, x, φ, _, hφ_nonneg, hφ_para, hcf⟩
+  let ψ : ℚ → ℝ := fun r ↦ φ (bidualEquiv DiscreteRat ⟨r⟩)
+  have hpara : ∀ u v : ℚ, ψ (u + v) + ψ (u - v) = 2 * (ψ u + ψ v) := by
+    intro u v
+    have hadd : (⟨u + v⟩ : DiscreteRat) = ⟨u⟩ + ⟨v⟩ := rfl
+    have hsub : (⟨u - v⟩ : DiscreteRat) = ⟨u⟩ - ⟨v⟩ := rfl
+    dsimp [ψ]
+    rw [hadd, hsub, map_add, map_sub]
+    exact hφ_para _ _
+  let σ : ℝ := ψ 1
+  have hσ : 0 ≤ σ := hφ_nonneg _
+  have h2σ : 0 ≤ 2 * σ := by linarith
+  have hsymm_eq : symmetrizeMeasure γ = ratSolenoidGaussian (2 * σ) h2σ := by
+    refine eq_of_lcaCharFun_eq (funext fun y ↦ ?_)
+    rw [lcaCharFun_symmetrizeMeasure, hcf y, norm_mul, Circle.norm_coe, one_mul, Complex.norm_real,
+      Real.norm_of_nonneg (Real.exp_pos _).le, ← Real.exp_nat_mul,
+      lcaCharFun_ratSolenoidGaussian]
+    have hφy : φ y = (((bidualEquiv DiscreteRat).symm y).val : ℝ) ^ 2 * σ := by
+      have hy : bidualEquiv DiscreteRat ⟨((bidualEquiv DiscreteRat).symm y).val⟩ = y :=
+        (bidualEquiv DiscreteRat).apply_symm_apply y
+      calc φ y = ψ ((bidualEquiv DiscreteRat).symm y).val := by dsimp [ψ]; rw [hy]
+        _ = (((bidualEquiv DiscreteRat).symm y).val : ℝ) ^ 2 * σ := parallelogram_rat_eq hpara _
+    rw [hφy]
+    push_cast
+    congr 2
+    ring
+  intro hac
+  have hac_symm : HasNonzeroACPart (symmetrizeMeasure γ) (haarDist RatSolenoid) :=
+    hac.symmetrizeMeasure
+  rw [hsymm_eq] at hac_symm
+  exact (not_hasNonzeroACPart_ratSolenoidGaussian_of_eq (-2) (by norm_num) (by norm_num)
+    (2 * σ) σ h2σ hσ (by ring)).1 hac_symm
+
+/-- Every Gaussian distribution on `RatSolenoid` is singular with respect to Haar measure
+$m_{\Sigma_{\mathbf{a}}}$ (`main.tex` line 550). -/
+theorem mutuallySingular_haarDist_of_isLCAGaussian_ratSolenoid
+    {γ : Measure RatSolenoid} (hγ : IsLCAGaussian γ) :
+    γ ⟂ₘ haarDist RatSolenoid :=
+  by_contra fun hnot ↦ not_hasNonzeroACPart_of_isLCAGaussian_ratSolenoid hγ hnot
 
 end RatSolenoidExample
 

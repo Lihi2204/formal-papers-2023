@@ -17,7 +17,7 @@ public import Papers.arxiv_2302_09666.RefluenceAlgorithm
 
 Formalization of the shared `up`-pointer map, greedy merger scan, two-pass linear-time conflict
 filter against a canonical subset `C`, and randomized canonical-subset `C`-extension generator
-(Section 5.1, lines 1554–1566; Section 6, lines 1910–1918) from `arXiv:2302.09666v1`, proved under
+(Section 4.4, lines 1554–1566; Section 6, lines 1910–1918) from `arXiv:2302.09666v1`, proved under
 standard Lean axioms.
 
 ## Main declarations
@@ -35,10 +35,9 @@ standard Lean axioms.
 
 ## Source correspondence
 
-* `\label{sec:algorithms}` / `\label{alg:merger}` (Section 5.1, lines 1554–1566) and
-  `\label{sec:all-mergers}` (Section 6, lines 1910–1918): `upMap`, `algGreedyMerger`,
-  `algFilterUpScan`, `algFilterAgainst`, `algExtendMerger`, `AlgRandExtendMerger`,
-  `algRandExtendMerger_iff_isMerger`.
+* Section 4.4 (Algorithm 5, lines 1554–1566) and Section 6 (lines 1910–1918): `upMap`,
+  `algGreedyMerger`, `algFilterUpScan`, `algFilterAgainst`, `algExtendMerger`,
+  `AlgRandExtendMerger`, `algRandExtendMerger_iff_isMerger`.
 
 ## Formalization Notes
 None.
@@ -409,7 +408,7 @@ theorem algGreedyMerger_eq_self_of_isConflictFree {N C : Type*} [ForestNamespace
 
 /-! ### 2. Linear Upward/Downward Conflict Filter and Randomized `C`-Extension -/
 
-/-- Upward conflict-flag marking (`\label{sec:algorithms}`, lines 1561–1566): follows `upMap U`
+/-- Upward conflict-flag marking (Section 4.4, lines 1561–1566): follows `upMap U`
 upwards from `cand` and halts immediately when encountering a node already in `fl`. -/
 noncomputable def algFilterUpMark {N C : Type*} [ForestNamespace N] [DecidableEq N]
     (U : Finset (Cmd N C)) (cand : Option N) (fl : Finset N) : Finset N :=
@@ -664,7 +663,7 @@ theorem algFilterStep_def {N C : Type*} [ForestNamespace N] [DecidableEq N] [Dec
       (if conflict then st.1 else insert τ st.1, downFl') := by unfold algFilterStep; rfl
 
 /-- Two-pass linear-time filter retaining all commands in `U` compatible with every command in
-`C₀` (`\label{sec:algorithms}`, lines 1558–1566). -/
+`C₀` (Section 4.4, lines 1558–1566). -/
 noncomputable def algFilterAgainst {N C : Type*} [ForestNamespace N] [LinearOrder N]
     [DecidableEq C] (U C₀ : Finset (Cmd N C)) : Finset (Cmd N C) :=
   let upFl := (algFilterUpScan U C₀).1
@@ -748,9 +747,8 @@ theorem algFilterAgainst_eq_filter {N C : Type*} [ForestNamespace N] [LinearOrde
     algFilterAgainst U C₀ = U.filter (fun τ ↦ ∀ c ∈ C₀, ¬ InConflict c τ) := by
   ext x; simp [mem_algFilterAgainst_iff hCU]
 
-/-- Canonical-subset extension merger algorithm (`\label{sec:algorithms}` /
-`\label{sec:all-mergers}`, lines 1556–1566, 1911–1918): filters `⋃ᵢ Aᵢ` against `C₀` and runs the
-greedy scan `algGreedyMerger`. -/
+/-- Canonical-subset extension merger algorithm (Section 4.4 / Section 6, lines 1556–1566,
+1911–1918): filters `⋃ᵢ Aᵢ` against `C₀` and runs the greedy scan `algGreedyMerger`. -/
 noncomputable def algExtendMerger {ι N C : Type*} [ForestNamespace N] [LinearOrder N]
     [DecidableEq C] [Fintype ι] (A : ι → Finset (Cmd N C)) (C₀ : Finset (Cmd N C)) :
     Finset (Cmd N C) :=
@@ -762,7 +760,7 @@ theorem algExtendMerger_def {ι N C : Type*} [ForestNamespace N] [LinearOrder N]
       algGreedyMerger (algFilterAgainst (Finset.univ.biUnion A) C₀) := by
   unfold algExtendMerger; rfl
 
-/-- Randomized canonical-subset `C`-extension characterization (`\label{sec:all-mergers}`, lines
+/-- Randomized canonical-subset `C`-extension characterization (Section 6, lines
 1913–1918): guesses a subset `C₀ ⊆ ⋃ᵢ Aᵢ`, tests canonicity via `algCheckCanonicalSet`, and
 extends `C₀` if canonical or falls back to `algGreedyMerger`. -/
 def AlgRandExtendMerger {ι N C : Type*} [ForestNamespace N] [LinearOrder N] [DecidableEq C]

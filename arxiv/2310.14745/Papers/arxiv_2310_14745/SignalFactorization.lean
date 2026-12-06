@@ -44,11 +44,12 @@ This module formalizes Proposition 1 and Proposition 2 of `arXiv:2310.14745v1`, 
 
 ## Source correspondence
 
-- `manuscript.tex` (`\label{Prop:RX_symbols}`, `\label{eq:Y_cap}`,
-  `\label{eq:Phi_def}`, `\label{eq:E_def}`, `\label{eq:Z_def}`).
+- `manuscript.tex` (Proposition 1, `manuscript.tex:183`; Eq. (11), `manuscript.tex:185`;
+  Eq. (13), `manuscript.tex:195`; Eq. (14), `manuscript.tex:206`; Eq. (18), `manuscript.tex:231`;
+  Proposition 2 / Eq. (22), `manuscript.tex:314–318`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2310_14745
 
@@ -58,8 +59,8 @@ open scoped Kronecker
 /-- Per-transmit-antenna training-symbol block
 $\mathbf{Q}_n(t) = [\mathbf{I}_{L_p} \otimes \mathbf{q}_n^{\mathrm{T}}(t, 1), \ldots,
 \mathbf{I}_{L_p} \otimes \mathbf{q}_n^{\mathrm{T}}(t, L_t)] \in \mathbb{C}^{L_p \times
-L_t L_p K}$ (`\label{eq:y_mn}`). -/
-def txTrainingBlock {T L_t N K : ℕ} (L_p : ℕ)
+L_t L_p K}$ (Eq. (18), `manuscript.tex:231`). -/
+@[expose] def txTrainingBlock {T L_t N K : ℕ} (L_p : ℕ)
     (q : Fin T → Fin L_t → Fin N → Fin K → ℂ) (t : Fin T) (n : Fin N) :
     Matrix (Fin L_p) (Fin L_t × Fin L_p × Fin K) ℂ :=
   Matrix.of fun ℓ ⟨i, ℓ', k⟩ ↦ if ℓ = ℓ' then q t i n k else 0
@@ -73,8 +74,8 @@ theorem txTrainingBlock_apply {T L_t N K : ℕ} (L_p : ℕ)
 
 /-- Per-slot block-diagonal training matrix
 $\bar{\mathbf{Q}}(t) = \mathrm{blkdiag}(\mathbf{Q}_1(t), \ldots, \mathbf{Q}_N(t)) \in
-\mathbb{C}^{N L_p \times N L_t L_p K}$ (`\label{eq:y_mn}`). -/
-def slotTrainingBlock {T L_t N K : ℕ} (L_p : ℕ)
+\mathbb{C}^{N L_p \times N L_t L_p K}$ (Eq. (18), `manuscript.tex:231`). -/
+@[expose] def slotTrainingBlock {T L_t N K : ℕ} (L_p : ℕ)
     (q : Fin T → Fin L_t → Fin N → Fin K → ℂ) (t : Fin T) :
     Matrix (Fin N × Fin L_p) (Fin N × Fin L_t × Fin L_p × Fin K) ℂ :=
   Matrix.of fun ⟨n, ℓ⟩ ⟨n', i, ℓ', k⟩ ↦ if n = n' ∧ ℓ = ℓ' then q t i n k else 0
@@ -102,8 +103,9 @@ theorem slotTrainingBlock_eq_reindex_blockDiagonal {T L_t N K : ℕ} (L_p : ℕ)
 
 /-- Full multi-tap training symbol matrix
 $\mathbf{\Phi} = [\mathbf{I}_M \otimes \bar{\mathbf{Q}}(1), \ldots, \mathbf{I}_M \otimes
-\bar{\mathbf{Q}}(T)] \in \mathbb{C}^{M N L_p \times M N L_t L_p K T}$ (`\label{eq:Phi_def}`). -/
-def phiMatrix {T L_t N K : ℕ} (M L_p : ℕ)
+\bar{\mathbf{Q}}(T)] \in \mathbb{C}^{M N L_p \times M N L_t L_p K T}$
+(Eq. (13), `manuscript.tex:195`). -/
+@[expose] def phiMatrix {T L_t N K : ℕ} (M L_p : ℕ)
     (q : Fin T → Fin L_t → Fin N → Fin K → ℂ) :
     Matrix (Fin M × Fin N × Fin L_p)
       (Fin T × Fin M × Fin N × Fin L_t × Fin L_p × Fin K) ℂ :=
@@ -132,8 +134,8 @@ theorem phiMatrix_slot_eq_one_kronecker {T L_t N K : ℕ} (M L_p : ℕ)
 
 /-- Time-expanded binary delay matrix
 $\mathbf{E} = \mathbf{I}_T \otimes \mathbf{e} \in \mathbb{C}^{(T M N L_t L_p K) \times T}$
-(`\label{eq:E_def}`). -/
-def delayMatrix {M N L_t L_p K : ℕ} (T : ℕ)
+(Eq. (14), `manuscript.tex:206`). -/
+@[expose] def delayMatrix {M N L_t L_p K : ℕ} (T : ℕ)
     (e : Fin M → Fin N → Fin L_t → Fin L_p → Fin K → ℂ) :
     Matrix (Fin T × Fin M × Fin N × Fin L_t × Fin L_p × Fin K) (Fin T) ℂ :=
   Matrix.of fun ⟨t, m, n, i, ℓ, k⟩ t' ↦ if t = t' then e m n i ℓ k else 0
@@ -162,7 +164,7 @@ theorem delayMatrix_eq_one_kronecker {M N L_t L_p K : ℕ} (T : ℕ)
 
 /-- Standard basis delay-indicator tensor $\mathbf{e}_{m,n,i,\ell} = \boldsymbol{\delta}_{
 \kappa_{m,n,i,\ell}} \in \{0, 1\}^K$ encoding the integer delay bin $\kappa_{m,n,i,\ell}$. -/
-def delayIndicator {M N L_t L_p K : ℕ}
+@[expose] def delayIndicator {M N L_t L_p K : ℕ}
     (κ : Fin M → Fin N → Fin L_t → Fin L_p → Fin K)
     (m : Fin M) (n : Fin N) (i : Fin L_t) (ℓ : Fin L_p) (k : Fin K) : ℂ :=
   if k = κ m n i ℓ then 1 else 0
@@ -187,7 +189,7 @@ theorem sum_delayIndicator_eq_one {M N L_t L_p K : ℕ}
     ∑ k : Fin K, delayIndicator κ m n i ℓ k = 1 := by
   simp [delayIndicator_apply]
 
-/-- Core bilinear contraction identity for Proposition 1 (`\label{Prop:RX_symbols}`):
+/-- Core bilinear contraction identity for Proposition 1 (`manuscript.tex:183`):
 for any channel tensor $h$, training tensor $q$, and delay weights $e$, the $(m, t)$ entry of
 $\mathbf{H}\mathbf{\Phi}\mathbf{E}$ equals
 $\sum_{n, i, \ell, k} h_{m,n,\ell} q_{t,i,n,k} e_{m,n,i,\ell,k}$. -/
@@ -246,7 +248,7 @@ theorem channelMatrix_mul_phiMatrix_mul_delayMatrix {M N L_t L_p K T : ℕ}
     Finset.sum_congr rfl fun ℓ _ ↦ Finset.sum_congr rfl fun k _ ↦ ?_
   ring
 
-/-- **Proposition 1** (`\label{Prop:RX_symbols}`, `\label{eq:Y_cap}`):
+/-- **Proposition 1** (Eq. (11), `manuscript.tex:183–185`):
 when $\mathbf{E} = \mathbf{I}_T \otimes \mathbf{e}$ uses the standard-basis delay indicators
 $\mathbf{e}_{m,n,i,\ell} = \boldsymbol{\delta}_{\kappa_{m,n,i,\ell}}$, the received baseband
 matrix satisfies $\mathbf{Y} = \mathbf{H}\mathbf{\Phi}\mathbf{E} + \mathbf{N}$. -/
@@ -265,7 +267,7 @@ theorem receivedMatrix_eq_channelMatrix_mul_phiMatrix_mul_delayMatrix {M N L_t L
     Finset.sum_congr rfl fun ℓ _ ↦ ?_
   simp
 
-/-- Single-tap specialization ($L_t = 1$) of Proposition 1 (`\label{Prop:RX_symbols}`), matching
+/-- Single-tap specialization ($L_t = 1$) of Proposition 1 (`manuscript.tex:183`), matching
 the $M \times M N L_p K T$ and $M N L_p K T \times T$ matrix dimensions in Eqs. (11)–(14). -/
 theorem receivedMatrix_eq_mul_singleTap {M N L_p K T : ℕ}
     (h : Fin M → Fin N → Fin L_p → ℂ)
@@ -278,8 +280,8 @@ theorem receivedMatrix_eq_mul_singleTap {M N L_p K T : ℕ}
 
 /-- Per-path beamspace rank-one matrix $\mathbf{Z}(\ell) = \bar{\alpha}_\ell
 \mathbf{z}_{\mathrm{RX}}(\ell) \mathbf{z}_{\mathrm{TX}}^{\mathrm{H}}(\ell) \in
-\mathbb{C}^{M \times N}$ (`\label{eq:Z_def}` proof). -/
-def beamspacePathMatrix {M N L_p : ℕ} (αBar : Fin L_p → ℂ)
+\mathbb{C}^{M \times N}$ (Proposition 2, `manuscript.tex:314–318`). -/
+@[expose] def beamspacePathMatrix {M N L_p : ℕ} (αBar : Fin L_p → ℂ)
     (zRX : Fin L_p → Fin M → ℂ) (zTX : Fin L_p → Fin N → ℂ) (ℓ : Fin L_p) :
     Matrix (Fin M) (Fin N) ℂ :=
   Matrix.of fun r c ↦ αBar ℓ * zRX ℓ r * star (zTX ℓ c)
@@ -293,28 +295,28 @@ theorem beamspacePathMatrix_apply {M N L_p : ℕ} (αBar : Fin L_p → ℂ)
 
 /-- Left beamspace dictionary matrix
 $\mathbf{F}_1 = \mathrm{blkdiag}(\mathbf{1}_{1 \times N L_p} \otimes (\boldsymbol{\delta}_1^{
-\mathrm{T}} \mathbf{F}_{\mathrm{RX}}^{\mathrm{H}}), \ldots, \mathbf{1}_{1 \times N L_p}
-\otimes (\boldsymbol{\delta}_M^{\mathrm{T}} \mathbf{F}_{\mathrm{RX}}^{\mathrm{H}})) \in
-\mathbb{C}^{M \times M^2 N L_p}$ (`\label{eq:Z_def}`). -/
-def beamspaceLeftFactor {M : ℕ} (N L_p : ℕ) (F_RX : Matrix (Fin M) (Fin M) ℂ) :
+\mathrm{T}} \mathbf{F}_{\mathrm{RX}}), \ldots, \mathbf{1}_{1 \times N L_p}
+\otimes (\boldsymbol{\delta}_M^{\mathrm{T}} \mathbf{F}_{\mathrm{RX}})) \in
+\mathbb{C}^{M \times M^2 N L_p}$ (Proposition 2 / Eq. (22), `manuscript.tex:314–318`). -/
+@[expose] def beamspaceLeftFactor {M : ℕ} (N L_p : ℕ) (F_RX : Matrix (Fin M) (Fin M) ℂ) :
     Matrix (Fin M) (Fin M × Fin N × Fin L_p × Fin M) ℂ :=
-  Matrix.of fun m ⟨m', _, _, r⟩ ↦ if m = m' then F_RXᴴ m r else 0
+  Matrix.of fun m ⟨m', _, _, r⟩ ↦ if m = m' then F_RX m r else 0
 
 @[simp]
 theorem beamspaceLeftFactor_apply {M : ℕ} (N L_p : ℕ) (F_RX : Matrix (Fin M) (Fin M) ℂ)
     (m m' : Fin M) (n : Fin N) (ℓ : Fin L_p) (r : Fin M) :
-    beamspaceLeftFactor N L_p F_RX m (m', n, ℓ, r) = if m = m' then F_RXᴴ m r else 0 :=
+    beamspaceLeftFactor N L_p F_RX m (m', n, ℓ, r) = if m = m' then F_RX m r else 0 :=
   rfl
 
 /-- Block-diagonal Kronecker form of `beamspaceLeftFactor`: the $m$-th diagonal block is
 $\mathbf{1}_{1 \times N L_p} \otimes (\boldsymbol{\delta}_m^{\mathrm{T}}
-\mathbf{F}_{\mathrm{RX}}^{\mathrm{H}})$. -/
+\mathbf{F}_{\mathrm{RX}})$. -/
 theorem beamspaceLeftFactor_eq_submatrix_blockDiagonal {M : ℕ} (N L_p : ℕ)
     (F_RX : Matrix (Fin M) (Fin M) ℂ) :
     beamspaceLeftFactor N L_p F_RX =
       (Matrix.blockDiagonal fun m : Fin M ↦
         Matrix.of (fun (_ : PUnit) (_ : Fin N × Fin L_p) ↦ (1 : ℂ)) ⊗ₖ
-          Matrix.replicateRow PUnit (fun r : Fin M ↦ F_RXᴴ m r)).submatrix
+          Matrix.replicateRow PUnit (fun r : Fin M ↦ F_RX m r)).submatrix
         (fun m ↦ ((PUnit.unit, PUnit.unit), m))
         (fun ⟨m', n, ℓ, r⟩ ↦ (((n, ℓ), r), m')) := by
   ext m ⟨m', n, ℓ, r⟩
@@ -323,8 +325,9 @@ theorem beamspaceLeftFactor_eq_submatrix_blockDiagonal {M : ℕ} (N L_p : ℕ)
 
 /-- Block-sparse extended beamspace matrix
 $\mathbf{Z} \in \mathbb{C}^{M^2 N L_p \times M N^2 L_p}$ repeating $\mathrm{blkdiag}(\mathbf{Z}(1),
-\ldots, \mathbf{Z}(L_p))$ across the $M \times N$ antenna-pair diagonal (`\label{eq:Z_def}`). -/
-def beamspaceMiddleMatrix {M N L_p : ℕ} (αBar : Fin L_p → ℂ)
+\ldots, \mathbf{Z}(L_p))$ across the $M \times N$ antenna-pair diagonal
+(Proposition 2 / Eq. (22), `manuscript.tex:314–318`). -/
+@[expose] def beamspaceMiddleMatrix {M N L_p : ℕ} (αBar : Fin L_p → ℂ)
     (zRX : Fin L_p → Fin M → ℂ) (zTX : Fin L_p → Fin N → ℂ) :
     Matrix (Fin M × Fin N × Fin L_p × Fin M) (Fin M × Fin N × Fin L_p × Fin N) ℂ :=
   Matrix.of fun ⟨m, n, ℓ, r⟩ ⟨m', n', ℓ', c⟩ ↦
@@ -342,8 +345,8 @@ theorem beamspaceMiddleMatrix_apply {M N L_p : ℕ} (αBar : Fin L_p → ℂ)
 $\mathbf{F}_2 = \mathbf{I}_M \otimes \mathrm{blkdiag}(\mathbf{I}_{L_p} \otimes
 \mathbf{F}_{\mathrm{TX}}^{\mathrm{H}} \boldsymbol{\delta}_1, \ldots, \mathbf{I}_{L_p} \otimes
 \mathbf{F}_{\mathrm{TX}}^{\mathrm{H}} \boldsymbol{\delta}_N) \in
-\mathbb{C}^{M N^2 L_p \times M N L_p}$ (`\label{eq:Z_def}`). -/
-def beamspaceRightFactor {N : ℕ} (M L_p : ℕ) (F_TX : Matrix (Fin N) (Fin N) ℂ) :
+\mathbb{C}^{M N^2 L_p \times M N L_p}$ (Proposition 2 / Eq. (22), `manuscript.tex:314–318`). -/
+@[expose] def beamspaceRightFactor {N : ℕ} (M L_p : ℕ) (F_TX : Matrix (Fin N) (Fin N) ℂ) :
     Matrix (Fin M × Fin N × Fin L_p × Fin N) (Fin M × Fin N × Fin L_p) ℂ :=
   Matrix.of fun ⟨m, n, ℓ, c⟩ ⟨m', n', ℓ'⟩ ↦
     if m = m' ∧ n = n' ∧ ℓ = ℓ' then F_TXᴴ c n else 0
@@ -355,19 +358,19 @@ theorem beamspaceRightFactor_apply {N : ℕ} (M L_p : ℕ) (F_TX : Matrix (Fin N
       if m = m' ∧ n = n' ∧ ℓ = ℓ' then F_TXᴴ c n else 0 :=
   rfl
 
-/-- **Proposition 2** (`\label{eq:Z_def}`):
+/-- **Proposition 2** (Eq. (22), `manuscript.tex:314–318`):
 when the RX and TX array steering vectors admit beamspace representations
-$\mathbf{a}_{\mathrm{RX}}(\ell) = \mathbf{F}_{\mathrm{RX}}^{\mathrm{H}}
+$\mathbf{a}_{\mathrm{RX}}(\ell) = \mathbf{F}_{\mathrm{RX}}
 \mathbf{z}_{\mathrm{RX}}(\ell)$ and $\mathbf{a}_{\mathrm{TX}}(\ell) =
-\mathbf{F}_{\mathrm{TX}} \mathbf{z}_{\mathrm{TX}}(\ell)$, the effective MIMO
-channel matrix $\mathbf{H} \in \mathbb{C}^{M \times M N L_p}$ factors as
+\mathbf{F}_{\mathrm{TX}} \mathbf{z}_{\mathrm{TX}}(\ell)$ (`manuscript.tex:338–343`), the
+effective MIMO channel matrix $\mathbf{H} \in \mathbb{C}^{M \times M N L_p}$ factors as
 $\mathbf{H} = \mathbf{F}_1 \mathbf{Z} \mathbf{F}_2$. -/
 theorem channelMatrix_eq_beamspace_factorization {M N L_p : ℕ}
     (αBar : Fin L_p → ℂ)
     (F_RX : Matrix (Fin M) (Fin M) ℂ) (F_TX : Matrix (Fin N) (Fin N) ℂ)
     (zRX : Fin L_p → Fin M → ℂ) (zTX : Fin L_p → Fin N → ℂ) :
     channelMatrix (fun m n ℓ ↦
-        αBar ℓ * (F_RXᴴ *ᵥ zRX ℓ) m * star ((F_TX *ᵥ zTX ℓ) n)) =
+        αBar ℓ * (F_RX *ᵥ zRX ℓ) m * star ((F_TX *ᵥ zTX ℓ) n)) =
       beamspaceLeftFactor N L_p F_RX *
         beamspaceMiddleMatrix αBar zRX zTX *
         beamspaceRightFactor M L_p F_TX := by
@@ -456,6 +459,24 @@ theorem channelMatrix_eq_beamspace_factorization {M N L_p : ℕ}
     · simp
     · simp
     · simp
+
+/-- Symmetric conjugate-transpose convention of Proposition 2 (`manuscript.tex:333–334`):
+when $\mathbf{a}_{\mathrm{RX}}(\ell) = \mathbf{F}_{\mathrm{RX}}^{\mathrm{H}}
+\mathbf{z}_{\mathrm{RX}}(\ell)$ and $\mathbf{a}_{\mathrm{TX}}(\ell) =
+\mathbf{F}_{\mathrm{TX}}^{\mathrm{H}} \mathbf{z}_{\mathrm{TX}}(\ell)$, replacing
+$(\mathbf{F}_{\mathrm{RX}}, \mathbf{F}_{\mathrm{TX}})$ by
+$(\mathbf{F}_{\mathrm{RX}}^{\mathrm{H}}, \mathbf{F}_{\mathrm{TX}}^{\mathrm{H}})$ yields the
+corresponding factorization. -/
+theorem channelMatrix_eq_beamspace_factorization_conjTranspose {M N L_p : ℕ}
+    (αBar : Fin L_p → ℂ)
+    (F_RX : Matrix (Fin M) (Fin M) ℂ) (F_TX : Matrix (Fin N) (Fin N) ℂ)
+    (zRX : Fin L_p → Fin M → ℂ) (zTX : Fin L_p → Fin N → ℂ) :
+    channelMatrix (fun m n ℓ ↦
+        αBar ℓ * (F_RXᴴ *ᵥ zRX ℓ) m * star ((F_TXᴴ *ᵥ zTX ℓ) n)) =
+      beamspaceLeftFactor N L_p F_RXᴴ *
+        beamspaceMiddleMatrix αBar zRX zTX *
+        beamspaceRightFactor M L_p F_TXᴴ :=
+  channelMatrix_eq_beamspace_factorization αBar F_RXᴴ F_TXᴴ zRX zTX
 
 /-- Scale invariance of the delay-support kernel (Section III.E): rescaling the channel tensor
 $h$ by any nonzero complex gain $\gamma \neq 0$ leaves the noiseless linear equation

@@ -20,7 +20,7 @@ import Mathlib.Probability.Independence.Integration
 # Brownian Bridge Conditional-Expectation Projection Identities
 
 This module formalizes the exact conditional-expectation projection error and $L^2(\Omega \times
-[0, T])$ orthogonality (`\label{eq:euler_minus_cond}` and `\label{eq:conditional_error}`) of Łukasz
+[0, T])$ orthogonality (Eqs. (16) and (17)) of Łukasz
 Stępień, *Adaptive step-size control for global approximation of SDEs driven by countably
 dimensional Wiener process* (`arXiv:2303.13171`, submitted 2023-03-23) under standard Lean axioms:
 
@@ -128,9 +128,8 @@ private lemma integral_finset_sum_aux {α ι : Type*} [MeasurableSpace α]
     rw [heq, integral_add (hf x (Finset.mem_insert_self x s)) hsum_int, Finset.sum_insert hx,
       ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi)]
 
-/-- **Exact conditional projection error (`\label{eq:euler_minus_cond}` and
-`\label{eq:conditional_error}`)**: on any partition `0 = t_grid 0 < t_grid 1 < ... < t_grid k = T`,
-`‖gridEulerDiff - gridCondEulerDiff‖₂²` equals
+/-- **Exact conditional projection error (Eqs. (16)–(17))**: on any partition
+`0 = t_grid 0 < t_grid 1 < ... < t_grid k = T`, `‖gridEulerDiff - gridCondEulerDiff‖₂²` equals
 `(1 / 6) * ∑ j < k, ‖projL2 M (σ (t_grid j))‖² * (t_{j+1} - t_j)²`. -/
 theorem l2ProcessNormSq_gridEulerDiff_sub_cond {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {ℱ : Filtration ℝ≥0 mΩ} {W : ℕ → ℝ≥0 → Ω → ℝ} {P : Measure Ω}

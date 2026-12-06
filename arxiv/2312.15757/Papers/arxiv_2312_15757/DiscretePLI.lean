@@ -10,7 +10,7 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import PaperLib.NumericalAnalysis.LinearAlgebra.LeastSquares
+public import PaperLib.LinearAlgebra.Matrix.GeneralizedInverse
 public import Papers.arxiv_2312_15757.BisectionWMMSE
 public import Papers.arxiv_2312_15757.DiscretePLISelection
 
@@ -23,6 +23,7 @@ import Mathlib.Tactic.Ring
 import Mathlib.Topology.Compactness.Compact
 import Mathlib.Topology.MetricSpace.ProperSpace
 import Mathlib.Topology.Order.Compact
+import PaperLib.NumericalAnalysis.LinearAlgebra.LeastSquares
 
 /-!
 # PLI Analog Quantization, Baseband Least Squares, and Algorithm 3 (`PLI`)
@@ -60,7 +61,8 @@ standard Lean axioms.
   `pliBisectionPowerSum_eq_bisectionPowerSum`,
   `totalTransmitPower_pliBeamformerStep_eq_pliBisectionPowerSum`, `pliBisectionBeamformerStep`,
   `pliAnalogStepFrom`, `pliAnalogStep`, `pliBasebandStep`, `pliInnerStep`,
-  `pliInnerStepBisection`, `pliInnerLoop`, `pliOuterStep`, `runPli`,
+  `pliInnerStep_eq_dynamic`, `pliInnerStep_eq_fixed_of_eq`, `pliInnerStepBisection`,
+  `pliInnerStepBisection_eq_dynamic`, `pliInnerLoop`, `pliOuterStep`, `runPli`,
   `pliOuterStep_penalty_iterate`, `runPli_penalty_iterate`, `pliInnerStep_invariants`,
   `pliInnerStepBisection_invariants`, `pli_penalty_tolerance_implies_frobenius_le`.
 
@@ -95,7 +97,7 @@ penalty for arbitrary `(P2)` beamformers (counterexamples formalized in `ErrataW
 `PliErrataWitnesses.lean`, and `PliConvergenceWitnesses.lean`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -125,7 +127,7 @@ theorem pliAnalogSubproblemObj_def {K mt mr Ts : ℕ}
     (P : Matrix (Fin mt) (Fin Ts) ℂ) :
     pliAnalogSubproblemObj Wbar sel W P =
       ∑ k : Fin K, ∑ j : Fin mr, ((sel k j : ℕ) : ℝ) *
-        (∑ m : Fin mt, ‖Wbar k m j - (P * W k) m j‖ ^ 2) := rfl
+        (∑ m : Fin mt, ‖Wbar k m j - (P * W k) m j‖ ^ 2) := by rfl
 
 /-- Decreasing `pliAnalogSubproblemObj` increases `pliSurrogateObj` when `0 ≤ β`, `0 ≤ μ`, and
 `0 < ϱ`. -/
@@ -188,55 +190,42 @@ theorem convexOn_pliAnalogSubproblemObj {K mt mr Ts : ℕ}
   refine Finset.sum_le_sum fun k _ ↦ ?_
   rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
   refine Finset.sum_le_sum fun j _ ↦ ?_
-  have hsel : 0 ≤ ((sel k j : ℕ) : ℝ) := Nat.cast_nonneg _
   have hitem : ∀ m : Fin mt,
       ‖Wbar k m j - ((a • P₁ + b • P₂) * W k) m j‖ ^ 2 ≤
         a * ‖Wbar k m j - (P₁ * W k) m j‖ ^ 2 +
           b * ‖Wbar k m j - (P₂ * W k) m j‖ ^ 2 := by
     intro m
+    have hmul : ((a • P₁ + b • P₂) * W k) m j =
+        (a : ℂ) * (P₁ * W k) m j + (b : ℂ) * (P₂ * W k) m j := by
+      simp only [Matrix.add_mul, Matrix.smul_mul, Matrix.add_apply, Matrix.smul_apply,
+        Complex.real_smul]
+    have habC : (a : ℂ) + (b : ℂ) = 1 := by exact_mod_cast hab
     have hlin : Wbar k m j - ((a • P₁ + b • P₂) * W k) m j =
         a • (Wbar k m j - (P₁ * W k) m j) + b • (Wbar k m j - (P₂ * W k) m j) := by
-      have hmul : ((a • P₁ + b • P₂) * W k) m j =
-          ((a : ℂ) * (P₁ * W k) m j + (b : ℂ) * (P₂ * W k) m j) := by
-        simp only [Matrix.add_mul, Matrix.smul_mul, Matrix.add_apply, Matrix.smul_apply,
-          Complex.real_smul]
-      have habC : ((a : ℂ) + (b : ℂ)) = 1 := by exact_mod_cast hab
       rw [hmul, Complex.real_smul, Complex.real_smul]
       calc Wbar k m j - ((a : ℂ) * (P₁ * W k) m j + (b : ℂ) * (P₂ * W k) m j)
           = ((a : ℂ) + (b : ℂ)) * Wbar k m j -
               ((a : ℂ) * (P₁ * W k) m j + (b : ℂ) * (P₂ * W k) m j) := by rw [habC, one_mul]
         _ = (a : ℂ) * (Wbar k m j - (P₁ * W k) m j) +
               (b : ℂ) * (Wbar k m j - (P₂ * W k) m j) := by ring
-    set u : ℝ := ‖Wbar k m j - (P₁ * W k) m j‖
-    set v : ℝ := ‖Wbar k m j - (P₂ * W k) m j‖
+    set u := ‖Wbar k m j - (P₁ * W k) m j‖
+    set v := ‖Wbar k m j - (P₂ * W k) m j‖
     have hnorm : ‖Wbar k m j - ((a • P₁ + b • P₂) * W k) m j‖ ≤ a * u + b * v := by
       rw [hlin]
-      calc ‖a • (Wbar k m j - (P₁ * W k) m j) + b • (Wbar k m j - (P₂ * W k) m j)‖
-          ≤ ‖a • (Wbar k m j - (P₁ * W k) m j)‖ + ‖b • (Wbar k m j - (P₂ * W k) m j)‖ :=
-            norm_add_le _ _
-        _ = a * u + b * v := by
-            rw [norm_smul, norm_smul, Real.norm_of_nonneg ha, Real.norm_of_nonneg hb]
-    have hsq1 : ‖Wbar k m j - ((a • P₁ + b • P₂) * W k) m j‖ ^ 2 ≤ (a * u + b * v) ^ 2 :=
-      pow_le_pow_left₀ (norm_nonneg _) hnorm 2
-    have hsq2 : (a * u + b * v) ^ 2 ≤ a * u ^ 2 + b * v ^ 2 := by
-      have hdiff : a * u ^ 2 + b * v ^ 2 - (a * u + b * v) ^ 2 = a * b * (u - v) ^ 2 := by
-        calc a * u ^ 2 + b * v ^ 2 - (a * u + b * v) ^ 2
-            = a * (a + b) * u ^ 2 + b * (a + b) * v ^ 2 - (a * u + b * v) ^ 2 := by
-                rw [hab, mul_one, mul_one]
-          _ = a * b * (u - v) ^ 2 := by ring
-      have hnonneg : 0 ≤ a * b * (u - v) ^ 2 := by positivity
-      linarith
-    exact hsq1.trans hsq2
+      refine (norm_add_le _ _).trans_eq ?_
+      rw [norm_smul, norm_smul, Real.norm_of_nonneg ha, Real.norm_of_nonneg hb]
+    have hsq1 := pow_le_pow_left₀ (norm_nonneg _) hnorm 2
+    have hdiff : a * u ^ 2 + b * v ^ 2 - (a * u + b * v) ^ 2 = a * b * (u - v) ^ 2 := by
+      calc a * u ^ 2 + b * v ^ 2 - (a * u + b * v) ^ 2
+          = a * (a + b) * u ^ 2 + b * (a + b) * v ^ 2 - (a * u + b * v) ^ 2 := by
+              rw [hab, mul_one, mul_one]
+        _ = a * b * (u - v) ^ 2 := by ring
+    have hnonneg : 0 ≤ a * b * (u - v) ^ 2 := by positivity
+    linarith
   have hsum := Finset.sum_le_sum (s := (Finset.univ : Finset (Fin mt))) fun m _ ↦ hitem m
   rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum] at hsum
-  calc ((sel k j : ℕ) : ℝ) * ∑ m : Fin mt, ‖Wbar k m j - ((a • P₁ + b • P₂) * W k) m j‖ ^ 2
-      ≤ ((sel k j : ℕ) : ℝ) *
-          (a * (∑ m : Fin mt, ‖Wbar k m j - (P₁ * W k) m j‖ ^ 2) +
-            b * (∑ m : Fin mt, ‖Wbar k m j - (P₂ * W k) m j‖ ^ 2)) :=
-        mul_le_mul_of_nonneg_left hsum hsel
-    _ = a * (((sel k j : ℕ) : ℝ) * ∑ m : Fin mt, ‖Wbar k m j - (P₁ * W k) m j‖ ^ 2) +
-          b * (((sel k j : ℕ) : ℝ) * ∑ m : Fin mt, ‖Wbar k m j - (P₂ * W k) m j‖ ^ 2) := by
-        ring
+  have hmul := mul_le_mul_of_nonneg_left hsum (Nat.cast_nonneg (sel k j : ℕ))
+  linarith
 
 /-- **Continuity of `(P3.5)`'s relaxed objective**: `pliAnalogSubproblemObj` is continuous on
 `Matrix (Fin mt) (Fin Ts) ℂ`. -/
@@ -284,7 +273,7 @@ theorem pliContinuousAnalogMinimizer_def {K mt mr Ts : ℕ}
     (sel : Fin K → Fin mr → Fin 2)
     (W : Fin K → Matrix (Fin Ts) (Fin mr) ℂ) :
     pliContinuousAnalogMinimizer Wbar sel W =
-      Classical.choose (exists_pliContinuousAnalogMinimizer Wbar sel W) := rfl
+      Classical.choose (exists_pliContinuousAnalogMinimizer Wbar sel W) := by rfl
 
 /-- `pliContinuousAnalogMinimizer` satisfies the continuous double-phase constraint
 `IsContinuousDoublePhase`. -/
@@ -327,7 +316,7 @@ def nearestDoubleDiscretePhase (D : ℕ) (z : ℂ) : ℂ :=
 
 theorem nearestDoubleDiscretePhase_def (D : ℕ) (z : ℂ) :
     nearestDoubleDiscretePhase D z =
-      Classical.choose (exists_nearest_doubleDiscretePhase D z) := rfl
+      Classical.choose (exists_nearest_doubleDiscretePhase D z) := by rfl
 
 /-- `nearestDoubleDiscretePhase D z` always lies in `doubleDiscretePhaseSet D`. -/
 theorem nearestDoubleDiscretePhase_mem (D : ℕ) (z : ℂ) :
@@ -347,12 +336,12 @@ def quantizeAnalogMatrix {mt Ts : ℕ} (D : ℕ) (Pc : Matrix (Fin mt) (Fin Ts) 
   Matrix.of fun h v ↦ nearestDoubleDiscretePhase D (Pc h v)
 
 theorem quantizeAnalogMatrix_def {mt Ts : ℕ} (D : ℕ) (Pc : Matrix (Fin mt) (Fin Ts) ℂ) :
-    quantizeAnalogMatrix D Pc = Matrix.of fun h v ↦ nearestDoubleDiscretePhase D (Pc h v) := rfl
+    quantizeAnalogMatrix D Pc = Matrix.of fun h v ↦ nearestDoubleDiscretePhase D (Pc h v) := by rfl
 
 @[simp]
 theorem quantizeAnalogMatrix_apply {mt Ts : ℕ} (D : ℕ) (Pc : Matrix (Fin mt) (Fin Ts) ℂ)
     (h : Fin mt) (v : Fin Ts) :
-    quantizeAnalogMatrix D Pc h v = nearestDoubleDiscretePhase D (Pc h v) := rfl
+    quantizeAnalogMatrix D Pc h v = nearestDoubleDiscretePhase D (Pc h v) := by rfl
 
 /-- `quantizeAnalogMatrix D Pc` is feasible for the `D`-bit discrete double phase-shifter
 constraint (`P = P_1 + P_2` with `P_1, P_2 ∈ Φ_2(D)`). -/
@@ -400,14 +389,14 @@ theorem pliOptimalBasebandCol_def {K mt mr Ts : ℕ} (P : Matrix (Fin mt) (Fin T
     (sel : Fin K → Fin mr → Fin 2) (Wbar : Fin K → Matrix (Fin mt) (Fin mr) ℂ)
     (k : Fin K) (j : Fin mr) :
     pliOptimalBasebandCol P sel Wbar k j =
-      if sel k j = 1 then P.pinv *ᵥ (fun m ↦ Wbar k m j) else 0 := rfl
+      if sel k j = 1 then P.pinv *ᵥ (fun m ↦ Wbar k m j) else 0 := by rfl
 
 @[simp]
 theorem pliOptimalBasebandCol_apply {K mt mr Ts : ℕ} (P : Matrix (Fin mt) (Fin Ts) ℂ)
     (sel : Fin K → Fin mr → Fin 2) (Wbar : Fin K → Matrix (Fin mt) (Fin mr) ℂ)
     (k : Fin K) (j : Fin mr) (r : Fin Ts) :
     pliOptimalBasebandCol P sel Wbar k j r =
-      (if sel k j = 1 then P.pinv *ᵥ (fun m ↦ Wbar k m j) else 0) r := rfl
+      (if sel k j = 1 then P.pinv *ᵥ (fun m ↦ Wbar k m j) else 0) r := by rfl
 
 /-- Closed-form optimal baseband digital beamformer matrix `W_k` assembled from Eq. `(46)`. -/
 def pliOptimalBasebandMatrix {K mt mr Ts : ℕ} (P : Matrix (Fin mt) (Fin Ts) ℂ)
@@ -419,13 +408,13 @@ theorem pliOptimalBasebandMatrix_def {K mt mr Ts : ℕ} (P : Matrix (Fin mt) (Fi
     (sel : Fin K → Fin mr → Fin 2) (Wbar : Fin K → Matrix (Fin mt) (Fin mr) ℂ)
     (k : Fin K) :
     pliOptimalBasebandMatrix P sel Wbar k =
-      Matrix.of fun r j ↦ pliOptimalBasebandCol P sel Wbar k j r := rfl
+      Matrix.of fun r j ↦ pliOptimalBasebandCol P sel Wbar k j r := by rfl
 
 @[simp]
 theorem pliOptimalBasebandMatrix_apply {K mt mr Ts : ℕ} (P : Matrix (Fin mt) (Fin Ts) ℂ)
     (sel : Fin K → Fin mr → Fin 2) (Wbar : Fin K → Matrix (Fin mt) (Fin mr) ℂ)
     (k : Fin K) (r : Fin Ts) (j : Fin mr) :
-    pliOptimalBasebandMatrix P sel Wbar k r j = pliOptimalBasebandCol P sel Wbar k j r := rfl
+    pliOptimalBasebandMatrix P sel Wbar k r j = pliOptimalBasebandCol P sel Wbar k j r := by rfl
 
 private lemma mul_binaryDiagMatrix_entry_bb {Ts mr : ℕ} (W : Matrix (Fin Ts) (Fin mr) ℂ)
     (sel : Fin mr → Fin 2) (r : Fin Ts) (j : Fin mr) :
@@ -539,16 +528,16 @@ structure PliState (K mr mt Ts : ℕ) where
   rho : ℝ
 
 /-- Step 4 of Algorithm 3 (`L565`): closed-form MMSE combiner update `Z_k` via Eq. `(35)`. -/
-def pliZStep {K mr mt Ts : ℕ} (H : Fin K → Matrix (Fin mr) (Fin mt) ℂ)
+@[expose] def pliZStep {K mr mt Ts : ℕ} (H : Fin K → Matrix (Fin mr) (Fin mt) ℂ)
     (σSq : ℝ) (st : PliState K mr mt Ts) : PliState K mr mt Ts :=
   { st with Z := fun k ↦ optimalCombiner H st.Wbar st.sel σSq k }
 
 theorem pliZStep_def {K mr mt Ts : ℕ} (H : Fin K → Matrix (Fin mr) (Fin mt) ℂ)
     (σSq : ℝ) (st : PliState K mr mt Ts) :
-    pliZStep H σSq st = { st with Z := fun k ↦ optimalCombiner H st.Wbar st.sel σSq k } := rfl
+    pliZStep H σSq st = { st with Z := fun k ↦ optimalCombiner H st.Wbar st.sel σSq k } := by rfl
 
 /-- Step 5 of Algorithm 3 (`L566`): closed-form weight update `Γ_k` via Eq. `(36)`. -/
-def pliGammaStep {K mr mt Ts : ℕ} (H : Fin K → Matrix (Fin mr) (Fin mt) ℂ)
+@[expose] def pliGammaStep {K mr mt Ts : ℕ} (H : Fin K → Matrix (Fin mr) (Fin mt) ℂ)
     (σSq μ : ℝ) (st : PliState K mr mt Ts) : PliState K mr mt Ts :=
   { st with Γ := fun k ↦ optimalWeightMatrix μ (mseMatrix H st.Wbar st.sel σSq k (st.Z k)) }
 
@@ -556,11 +545,11 @@ theorem pliGammaStep_def {K mr mt Ts : ℕ} (H : Fin K → Matrix (Fin mr) (Fin 
     (σSq μ : ℝ) (st : PliState K mr mt Ts) :
     pliGammaStep H σSq μ st =
       { st with Γ := fun k ↦ optimalWeightMatrix μ (mseMatrix H st.Wbar st.sel σSq k (st.Z k)) } :=
-  rfl
+  by rfl
 
 /-- Step 6 of Algorithm 3 (`L567`) at fixed multiplier `ξ`: joint stream beamformer and
 stream-selection update `(Wbar, sel)` via Eqs. `(39)`–`(41)`. -/
-def pliBeamformerStep {K mr mt Ts : ℕ} (H : Fin K → Matrix (Fin mr) (Fin mt) ℂ)
+@[expose] def pliBeamformerStep {K mr mt Ts : ℕ} (H : Fin K → Matrix (Fin mr) (Fin mt) ℂ)
     (μ β pRF pA ξ : ℝ) (st : PliState K mr mt Ts) : PliState K mr mt Ts :=
   let A_W := ∑ i : Fin K, (H i)ᴴ * st.Z i * st.Γ i * (st.Z i)ᴴ * H i
   let Wnext : Fin K → Matrix (Fin mt) (Fin mr) ℂ := fun k ↦ Matrix.of fun m j ↦
@@ -579,7 +568,7 @@ theorem pliBeamformerStep_Wbar {K mr mt Ts : ℕ} (H : Fin K → Matrix (Fin mr)
       Matrix.of fun m j ↦
         pliOptimalStreamBeamformer
           (∑ i : Fin K, (H i)ᴴ * st.Z i * st.Γ i * (st.Z i)ᴴ * H i)
-          (pliMatchedVec H st.Z st.Γ st.P st.W st.rho k j) st.rho ξ m := rfl
+          (pliMatchedVec H st.Z st.Γ st.P st.W st.rho k j) st.rho ξ m := by rfl
 
 theorem pliBeamformerStep_sel {K mr mt Ts : ℕ} (H : Fin K → Matrix (Fin mr) (Fin mt) ℂ)
     (μ β pRF pA ξ : ℝ) (st : PliState K mr mt Ts) (k : Fin K) (j : Fin mr) :
@@ -589,7 +578,7 @@ theorem pliBeamformerStep_sel {K mr mt Ts : ℕ} (H : Fin K → Matrix (Fin mr) 
         pliOptimalStreamBeamformer A_W (pliMatchedVec H st.Z st.Γ st.P st.W st.rho k j) st.rho ξ
       pliOptimalStreamSelection mt β μ pRF pA
         ((star w ⬝ᵥ (pliPenaltyGram A_W st.rho *ᵥ w)).re -
-          2 * (star w ⬝ᵥ pliMatchedVec H st.Z st.Γ st.P st.W st.rho k j).re) := rfl
+          2 * (star w ⬝ᵥ pliMatchedVec H st.Z st.Γ st.P st.W st.rho k j).re) := by rfl
 
 /-- When `0 < st.rho`, `0 < ξ`, and every `Γ_k ⪰ 0`, `pliBeamformerStep` computes the exact
 EVD-based stream selection of Eq. `(41)`. -/
@@ -605,7 +594,7 @@ theorem pliBeamformerStep_sel_eq_evd {K mr mt Ts : ℕ}
       pliOptimalStreamSelection mt β μ pRF pA (pliStreamContribution J y st.rho ξ) := by
   dsimp only [pliBeamformerStep]
   congr 1
-  rw [pliStreamContribution_def]
+  rw [pliStreamContribution_def, ← channelWeightGram_def]
   exact pli_quadratic_sub_two_re_eq_evd (channelWeightGram_posSemidef H st.Z st.Γ hΓ)
     (pliMatchedVec H st.Z st.Γ st.P st.W st.rho k j) hρ hξ
 
@@ -685,197 +674,54 @@ def pliBisectionBeamformerStep {K mr mt Ts : ℕ}
   let ξ := (runBisection J_eff y β μ pRF pA pMax nBis stBis).midpoint
   pliBeamformerStep H μ β pRF pA ξ st
 
+theorem pliBisectionBeamformerStep_def {K mr mt Ts : ℕ}
+    (H : Fin K → Matrix (Fin mr) (Fin mt) ℂ) (μ β pRF pA pMax : ℝ)
+    (nBis : ℕ) (stBis : BisectionState) (st : PliState K mr mt Ts)
+    (hΓ : ∀ k : Fin K, (st.Γ k).PosSemidef) (hρ : 0 < st.rho) :
+    pliBisectionBeamformerStep H μ β pRF pA pMax nBis stBis st hΓ hρ =
+      let hA := channelWeightGram_posSemidef H st.Z st.Γ hΓ
+      let hP := pliPenaltyGram_posDef hA hρ
+      let G : Matrix (Fin mt) (Fin mt) ℂ := hP.isHermitian.eigenvectorUnitary
+      let J_eff : Fin mt → ℝ := hP.isHermitian.eigenvalues
+      let y : Fin K → Fin mr → Fin mt → ℝ :=
+        fun k j i ↦ ‖(Gᴴ *ᵥ pliMatchedVec H st.Z st.Γ st.P st.W st.rho k j) i‖ ^ 2
+      pliBeamformerStep H μ β pRF pA
+        (runBisection J_eff y β μ pRF pA pMax nBis stBis).midpoint st := by
+  rfl
+
 /-- Quantized analog update of Step 7 (`L568`) from a given continuous analog candidate `Pc`. -/
-def pliAnalogStepFrom {K mr mt Ts : ℕ} (D : ℕ) (Pc : Matrix (Fin mt) (Fin Ts) ℂ)
+@[expose] def pliAnalogStepFrom {K mr mt Ts : ℕ} (D : ℕ) (Pc : Matrix (Fin mt) (Fin Ts) ℂ)
     (st : PliState K mr mt Ts) : PliState K mr mt Ts :=
   { st with P := quantizeAnalogMatrix D Pc }
 
 theorem pliAnalogStepFrom_def {K mr mt Ts : ℕ} (D : ℕ) (Pc : Matrix (Fin mt) (Fin Ts) ℂ)
     (st : PliState K mr mt Ts) :
-    pliAnalogStepFrom D Pc st = { st with P := quantizeAnalogMatrix D Pc } := rfl
+    pliAnalogStepFrom D Pc st = { st with P := quantizeAnalogMatrix D Pc } := by rfl
 
 /-- Step 7 of Algorithm 3 (`L568`): solves the continuous relaxation `(P3.5)` via
 `pliContinuousAnalogMinimizer` and projects entrywise onto `Φ_3(D)` via Eq. `(44)`. -/
-def pliAnalogStep {K mr mt Ts : ℕ} (D : ℕ)
+@[expose] def pliAnalogStep {K mr mt Ts : ℕ} (D : ℕ)
     (st : PliState K mr mt Ts) : PliState K mr mt Ts :=
   pliAnalogStepFrom D (pliContinuousAnalogMinimizer st.Wbar st.sel st.W) st
 
 theorem pliAnalogStep_def {K mr mt Ts : ℕ} (D : ℕ) (st : PliState K mr mt Ts) :
     pliAnalogStep D st =
-      pliAnalogStepFrom D (pliContinuousAnalogMinimizer st.Wbar st.sel st.W) st := rfl
+      pliAnalogStepFrom D (pliContinuousAnalogMinimizer st.Wbar st.sel st.W) st := by rfl
 
 theorem pliAnalogStep_sel {K mr mt Ts : ℕ} (D : ℕ) (st : PliState K mr mt Ts) :
-    (pliAnalogStep D st).sel = st.sel := rfl
+    (pliAnalogStep D st).sel = st.sel := by rfl
 
 /-- Step 8 of Algorithm 3 (`L569`): baseband digital beamformer update `W_k` via Eq. `(46)`. -/
-def pliBasebandStep {K mr mt Ts : ℕ} (st : PliState K mr mt Ts) : PliState K mr mt Ts :=
+@[expose] def pliBasebandStep {K mr mt Ts : ℕ} (st : PliState K mr mt Ts) : PliState K mr mt Ts :=
   { st with W := fun k ↦ pliOptimalBasebandMatrix st.P st.sel st.Wbar k }
 
 theorem pliBasebandStep_def {K mr mt Ts : ℕ} (st : PliState K mr mt Ts) :
     pliBasebandStep st = { st with W := fun k ↦ pliOptimalBasebandMatrix st.P st.sel st.Wbar k } :=
-  rfl
+  by rfl
 
-/-- One complete inner-layer BCD sweep of Algorithm 3 (`L565`–`569`) at fixed multiplier `ξ`,
-updating `Z`, `Γ`, `(Wbar, sel)`, `P`, and `W` in sequence. -/
-def pliInnerStep {K mr mt Ts : ℕ} (H : Fin K → Matrix (Fin mr) (Fin mt) ℂ)
-    (D : ℕ) (σSq μ β pRF pA ξ : ℝ) (st : PliState K mr mt Ts) : PliState K mr mt Ts :=
-  pliBasebandStep (pliAnalogStep D
-    (pliBeamformerStep H μ β pRF pA ξ (pliGammaStep H σSq μ (pliZStep H σSq st))))
+/-! ### 3. Dynamic `T_s = activeStreamCount sel` Prefix Truncation (`L518`–`546`) -/
 
-theorem pliInnerStep_def {K mr mt Ts : ℕ} (H : Fin K → Matrix (Fin mr) (Fin mt) ℂ)
-    (D : ℕ) (σSq μ β pRF pA ξ : ℝ) (st : PliState K mr mt Ts) :
-    pliInnerStep H D σSq μ β pRF pA ξ st =
-      pliBasebandStep (pliAnalogStep D
-        (pliBeamformerStep H μ β pRF pA ξ (pliGammaStep H σSq μ (pliZStep H σSq st)))) := rfl
-
-/-- One complete inner-layer BCD sweep of Algorithm 3 (`L565`–`569`) invoking Algorithm 1
-(`runBisection`) to update `(Wbar, sel)` via Eq. `(42)`. -/
-def pliInnerStepBisection {K mr mt Ts : ℕ} (H : Fin K → Matrix (Fin mr) (Fin mt) ℂ)
-    (D : ℕ) {σSq μ : ℝ} (hσ : 0 < σSq) (hμ : 0 < μ) (β pRF pA pMax : ℝ) (nBis : ℕ)
-    (stBis : BisectionState) (st : PliState K mr mt Ts) (hρ : 0 < st.rho) :
-    PliState K mr mt Ts :=
-  let st₂ := pliGammaStep H σSq μ (pliZStep H σSq st)
-  have hΓ₂ : ∀ k : Fin K, (st₂.Γ k).PosSemidef := fun k ↦
-    (optimalWeightMatrix_posDef hμ
-      (mseMatrix_posDef H st.Wbar st.sel hσ k (optimalCombiner H st.Wbar st.sel σSq k))).posSemidef
-  pliBasebandStep (pliAnalogStep D
-    (pliBisectionBeamformerStep H μ β pRF pA pMax nBis stBis st₂ hΓ₂ hρ))
-
-/-- `nInner` inner-layer iterations of Algorithm 3 (`L564`–`570`). -/
-def pliInnerLoop {K mr mt Ts : ℕ} (H : Fin K → Matrix (Fin mr) (Fin mt) ℂ)
-    (D : ℕ) (σSq μ β pRF pA ξ : ℝ) : ℕ → PliState K mr mt Ts → PliState K mr mt Ts
-  | 0, st => st
-  | n + 1, st => pliInnerLoop H D σSq μ β pRF pA ξ n (pliInnerStep H D σSq μ β pRF pA ξ st)
-
-theorem pliInnerLoop_zero {K mr mt Ts : ℕ} (H : Fin K → Matrix (Fin mr) (Fin mt) ℂ)
-    (D : ℕ) (σSq μ β pRF pA ξ : ℝ) (st : PliState K mr mt Ts) :
-    pliInnerLoop H D σSq μ β pRF pA ξ 0 st = st := rfl
-
-theorem pliInnerLoop_succ {K mr mt Ts : ℕ} (H : Fin K → Matrix (Fin mr) (Fin mt) ℂ)
-    (D : ℕ) (σSq μ β pRF pA ξ : ℝ) (n : ℕ) (st : PliState K mr mt Ts) :
-    pliInnerLoop H D σSq μ β pRF pA ξ (n + 1) st =
-      pliInnerLoop H D σSq μ β pRF pA ξ n (pliInnerStep H D σSq μ β pRF pA ξ st) := rfl
-
-/-- Outer-layer penalty scaling update `ϱ ↦ c̄ ϱ` in Eq. `(47)` (`L571`). -/
-def pliOuterStep {K mr mt Ts : ℕ} (cBar : ℝ) (st : PliState K mr mt Ts) :
-    PliState K mr mt Ts :=
-  { st with rho := cBar * st.rho }
-
-theorem pliOuterStep_def {K mr mt Ts : ℕ} (cBar : ℝ) (st : PliState K mr mt Ts) :
-    pliOuterStep cBar st = { st with rho := cBar * st.rho } := rfl
-
-/-- Full two-layer Algorithm 3 (`PLI`, `L562`–`574`): runs `nOuter` outer iterations, each
-performing `nInner` inner BCD sweeps followed by the outer penalty update `ϱ ↦ c̄ ϱ`. -/
-def runPli {K mr mt Ts : ℕ} (H : Fin K → Matrix (Fin mr) (Fin mt) ℂ)
-    (D : ℕ) (σSq μ β pRF pA ξ cBar : ℝ) (nInner : ℕ) :
-    ℕ → PliState K mr mt Ts → PliState K mr mt Ts
-  | 0, st => st
-  | n + 1, st =>
-      runPli H D σSq μ β pRF pA ξ cBar nInner n
-        (pliOuterStep cBar (pliInnerLoop H D σSq μ β pRF pA ξ nInner st))
-
-theorem runPli_zero {K mr mt Ts : ℕ} (H : Fin K → Matrix (Fin mr) (Fin mt) ℂ)
-    (D : ℕ) (σSq μ β pRF pA ξ cBar : ℝ) (nInner : ℕ) (st : PliState K mr mt Ts) :
-    runPli H D σSq μ β pRF pA ξ cBar nInner 0 st = st := rfl
-
-theorem runPli_succ {K mr mt Ts : ℕ} (H : Fin K → Matrix (Fin mr) (Fin mt) ℂ)
-    (D : ℕ) (σSq μ β pRF pA ξ cBar : ℝ) (nInner n : ℕ) (st : PliState K mr mt Ts) :
-    runPli H D σSq μ β pRF pA ξ cBar nInner (n + 1) st =
-      runPli H D σSq μ β pRF pA ξ cBar nInner n
-        (pliOuterStep cBar (pliInnerLoop H D σSq μ β pRF pA ξ nInner st)) := rfl
-
-/-- **Geometric penalty decay (Eq. `(47)`)**: after `n` outer updates `ϱ ↦ c̄ ϱ` with
-`0 < c̄ < 1` and `0 < ϱ_0`, the penalty parameter equals `c̄^n ϱ_0` and remains strictly positive.
--/
-theorem pliOuterStep_penalty_iterate {K mr mt Ts : ℕ} (cBar : ℝ) (hc0 : 0 < cBar)
-    (n : ℕ) (st : PliState K mr mt Ts) (hρ : 0 < st.rho) :
-    (Nat.iterate (pliOuterStep cBar) n st).rho = cBar ^ n * st.rho ∧
-      0 < (Nat.iterate (pliOuterStep cBar) n st).rho := by
-  induction n generalizing st with
-  | zero => simp [hρ]
-  | succ n ih =>
-      rw [Function.iterate_succ_apply]
-      obtain ⟨heq, hpos⟩ := ih (pliOuterStep cBar st) (mul_pos hc0 hρ)
-      refine ⟨?_, hpos⟩
-      rw [heq, pliOuterStep_def]; dsimp only; rw [pow_succ']; ring
-
-private lemma pliInnerLoop_rho_eq {K mr mt Ts : ℕ} (H : Fin K → Matrix (Fin mr) (Fin mt) ℂ)
-    (D : ℕ) (σSq μ β pRF pA ξ : ℝ) (nInner : ℕ) (st : PliState K mr mt Ts) :
-    (pliInnerLoop H D σSq μ β pRF pA ξ nInner st).rho = st.rho := by
-  induction nInner generalizing st with
-  | zero => rfl
-  | succ n ih => exact ih _
-
-/-- **Outer penalty schedule across `runPli` (Eq. `(47)`)**: after `nOuter` outer iterations of
-Algorithm 3, the penalty factor satisfies `ϱ_n = c̄^n ϱ_0 > 0`. -/
-theorem runPli_penalty_iterate {K mr mt Ts : ℕ} (H : Fin K → Matrix (Fin mr) (Fin mt) ℂ)
-    (D : ℕ) (σSq μ β pRF pA ξ cBar : ℝ) (hc0 : 0 < cBar)
-    (nInner nOuter : ℕ) (st : PliState K mr mt Ts) (hρ : 0 < st.rho) :
-    (runPli H D σSq μ β pRF pA ξ cBar nInner nOuter st).rho = cBar ^ nOuter * st.rho ∧
-      0 < (runPli H D σSq μ β pRF pA ξ cBar nInner nOuter st).rho := by
-  induction nOuter generalizing st with
-  | zero => rw [runPli_zero]; simp [hρ]
-  | succ n ih =>
-      rw [runPli_succ]
-      let st1 := pliOuterStep cBar (pliInnerLoop H D σSq μ β pRF pA ξ nInner st)
-      have hρ1_eq : st1.rho = cBar * st.rho := by
-        dsimp only [st1, pliOuterStep]; rw [pliInnerLoop_rho_eq]
-      obtain ⟨heq, hpos⟩ := ih st1 (by rw [hρ1_eq]; exact mul_pos hc0 hρ)
-      refine ⟨?_, hpos⟩
-      rw [heq, hρ1_eq, pow_succ']; ring
-
-/-- **Inner-layer structural invariants of `pliInnerStep` (`L565`–`569`)**: every inner sweep
-produces a discrete double-phase precoder `IsDiscreteDoublePhase D P` and column-masked baseband
-beamformers `∀ k, W_k T_k = W_k`. -/
-theorem pliInnerStep_invariants {K mr mt Ts : ℕ} (H : Fin K → Matrix (Fin mr) (Fin mt) ℂ)
-    (D : ℕ) (σSq μ β pRF pA ξ : ℝ) (st : PliState K mr mt Ts) :
-    let st' := pliInnerStep H D σSq μ β pRF pA ξ st
-    IsDiscreteDoublePhase D st'.P ∧
-      ∀ k : Fin K, st'.W k * binaryDiagMatrix (st'.sel k) = st'.W k := by
-  dsimp only [pliInnerStep, pliBasebandStep, pliAnalogStep, pliAnalogStepFrom]
-  exact ⟨isDiscreteDoublePhase_quantizeAnalogMatrix D _,
-    fun k ↦ pliOptimalBasebandMatrix_mul_binaryDiagMatrix _ _ _ k⟩
-
-/-- **Inner-layer structural and weight-positivity invariants of `pliInnerStepBisection`**:
-every Bisection-driven inner sweep maintains `IsDiscreteDoublePhase D P`, column-masked baseband
-beamformers `W_k T_k = W_k`, and positive-definite weight matrices `Γ_k ≻ 0`. -/
-theorem pliInnerStepBisection_invariants {K mr mt Ts : ℕ}
-    (H : Fin K → Matrix (Fin mr) (Fin mt) ℂ) (D : ℕ) {σSq μ : ℝ}
-    (hσ : 0 < σSq) (hμ : 0 < μ) (β pRF pA pMax : ℝ) (nBis : ℕ)
-    (stBis : BisectionState) (st : PliState K mr mt Ts) (hρ : 0 < st.rho) :
-    let st' := pliInnerStepBisection H D hσ hμ β pRF pA pMax nBis stBis st hρ
-    IsDiscreteDoublePhase D st'.P ∧
-      (∀ k : Fin K, st'.W k * binaryDiagMatrix (st'.sel k) = st'.W k) ∧
-      (∀ k : Fin K, (st'.Γ k).PosDef) := by
-  dsimp only [pliInnerStepBisection, pliBasebandStep, pliAnalogStep, pliAnalogStepFrom,
-    pliBisectionBeamformerStep, pliBeamformerStep, pliGammaStep, pliZStep]
-  refine ⟨isDiscreteDoublePhase_quantizeAnalogMatrix D _,
-    fun k ↦ pliOptimalBasebandMatrix_mul_binaryDiagMatrix _ _ _ k, fun k ↦ ?_⟩
-  exact optimalWeightMatrix_posDef hμ
-    (mseMatrix_posDef H st.Wbar st.sel hσ k (optimalCombiner H st.Wbar st.sel σSq k))
-
-/-- **Outer stopping tolerance implies Frobenius feasibility bound (`L572`)**: when `W_k T_k = W_k`
-and the streamwise surrogate penalty falls below `ε_4`, the exact Frobenius penalty
-`∑_k ‖Wbar_k T_k - P W_k‖_F^2` is at most `ε_4`. -/
-theorem pli_penalty_tolerance_implies_frobenius_le {K mr mt Ts : ℕ}
-    (Wbar : Fin K → Matrix (Fin mt) (Fin mr) ℂ) (sel : Fin K → Fin mr → Fin 2)
-    (P : Matrix (Fin mt) (Fin Ts) ℂ) (W : Fin K → Matrix (Fin Ts) (Fin mr) ℂ)
-    (hmask : ∀ k : Fin K, W k * binaryDiagMatrix (sel k) = W k) {ε₄ : ℝ}
-    (htol : (∑ k : Fin K, ∑ j : Fin mr, ((sel k j : ℕ) : ℝ) *
-      (∑ m : Fin mt, ‖Wbar k m j - (P * W k) m j‖ ^ 2)) ≤ ε₄) :
-    ∑ k : Fin K, ‖Wbar k * binaryDiagMatrix (sel k) - P * W k‖ ^ 2 ≤ ε₄ := by
-  have heq : (∑ k : Fin K, ‖Wbar k * binaryDiagMatrix (sel k) - P * W k‖ ^ 2) =
-      ∑ k : Fin K, ∑ j : Fin mr, ((sel k j : ℕ) : ℝ) *
-        (∑ m : Fin mt, ‖Wbar k m j - (P * W k) m j‖ ^ 2) :=
-    Finset.sum_congr rfl fun k _ ↦
-      frobenius_sq_sub_eq_streamwise_of_masked (Wbar k) (sel k) P (W k) (hmask k)
-  rw [heq]; exact htol
-
-end AlgorithmPli
-
-/-! ### 4. Dynamic `T_s = activeStreamCount sel` Prefix Truncation & `(P1)` Extraction -/
-
-section DynamicPrefixAndExtraction
+section DynamicPrefixAndStep
 
 /-- Prefix restriction of an ambient `M_t × T_s` analog precoder `P` to its first
 `T_act ≤ T_s` columns (`P[:, :T_act]`). -/
@@ -885,12 +731,12 @@ def pliAnalogPrefix {mt Ts_act Ts : ℕ} (hle : Ts_act ≤ Ts) (P : Matrix (Fin 
 
 theorem pliAnalogPrefix_def {mt Ts_act Ts : ℕ} (hle : Ts_act ≤ Ts)
     (P : Matrix (Fin mt) (Fin Ts) ℂ) :
-    pliAnalogPrefix hle P = Matrix.of fun m r ↦ P m (Fin.castLE hle r) := rfl
+    pliAnalogPrefix hle P = Matrix.of fun m r ↦ P m (Fin.castLE hle r) := by rfl
 
 @[simp]
 theorem pliAnalogPrefix_apply {mt Ts_act Ts : ℕ} (hle : Ts_act ≤ Ts)
     (P : Matrix (Fin mt) (Fin Ts) ℂ) (m : Fin mt) (r : Fin Ts_act) :
-    pliAnalogPrefix hle P m r = P m (Fin.castLE hle r) := rfl
+    pliAnalogPrefix hle P m r = P m (Fin.castLE hle r) := by rfl
 
 /-- Prefix restriction preserves continuous double-phase feasibility. -/
 theorem isContinuousDoublePhase_pliAnalogPrefix {mt Ts_act Ts : ℕ} (hle : Ts_act ≤ Ts)
@@ -919,12 +765,12 @@ def pliBasebandPrefix {K Ts_act Ts mr : ℕ} (hle : Ts_act ≤ Ts)
 
 theorem pliBasebandPrefix_def {K Ts_act Ts mr : ℕ} (hle : Ts_act ≤ Ts)
     (W : Fin K → Matrix (Fin Ts) (Fin mr) ℂ) (k : Fin K) :
-    pliBasebandPrefix hle W k = Matrix.of fun r j ↦ W k (Fin.castLE hle r) j := rfl
+    pliBasebandPrefix hle W k = Matrix.of fun r j ↦ W k (Fin.castLE hle r) j := by rfl
 
 @[simp]
 theorem pliBasebandPrefix_apply {K Ts_act Ts mr : ℕ} (hle : Ts_act ≤ Ts)
     (W : Fin K → Matrix (Fin Ts) (Fin mr) ℂ) (k : Fin K) (r : Fin Ts_act) (j : Fin mr) :
-    pliBasebandPrefix hle W k r j = W k (Fin.castLE hle r) j := rfl
+    pliBasebandPrefix hle W k r j = W k (Fin.castLE hle r) j := by rfl
 
 private lemma mul_binaryDiagMatrix_entry_dyn {a b : ℕ} (W : Matrix (Fin a) (Fin b) ℂ)
     (sel : Fin b → Fin 2) (r : Fin a) (j : Fin b) :
@@ -954,25 +800,17 @@ theorem pliAnalogPrefix_mul_pliBasebandPrefix {K mt mr Ts_act Ts : ℕ} (hle : T
   ext m j
   rw [Matrix.mul_apply, Matrix.mul_apply]
   let f : Fin Ts → ℂ := fun r ↦ P m r * W k r j
-  have hsum : (∑ r : Fin Ts_act, f (Fin.castLE hle r)) = ∑ r : Fin Ts, f r := by
-    let S : Finset (Fin Ts) := (Finset.univ : Finset (Fin Ts_act)).image (Fin.castLE hle)
-    have hsub : S ⊆ Finset.univ := Finset.subset_univ _
-    have hzero : ∀ r ∈ (Finset.univ : Finset (Fin Ts)), r ∉ S → f r = 0 := by
-      intro r _ hrS
+  let S : Finset (Fin Ts) := Finset.univ.image (Fin.castLE hle)
+  have h1 : ∑ r ∈ S, f r = ∑ r : Fin Ts, f r := Finset.sum_subset (Finset.subset_univ _)
+    fun r _ hrS ↦ by
       have hge : Ts_act ≤ r.1 := by
         by_contra hlt
-        have hlt' : r.1 < Ts_act := Nat.lt_of_not_le hlt
-        exact hrS (Finset.mem_image.mpr ⟨⟨r.1, hlt'⟩, Finset.mem_univ _, Fin.ext rfl⟩)
+        exact hrS (Finset.mem_image.mpr
+          ⟨⟨r.1, Nat.lt_of_not_le hlt⟩, Finset.mem_univ _, Fin.ext rfl⟩)
       simp [f, htrail k r hge j]
-    have h1 : ∑ r ∈ S, f r = ∑ r : Fin Ts, f r := Finset.sum_subset hsub hzero
-    have hinj : ∀ a ∈ (Finset.univ : Finset (Fin Ts_act)),
-        ∀ b ∈ (Finset.univ : Finset (Fin Ts_act)),
-        Fin.castLE hle a = Fin.castLE hle b → a = b := fun a _ b _ h ↦
-      Fin.ext (by simpa using congrArg Fin.val h)
-    have h2 : ∑ r ∈ S, f r = ∑ r : Fin Ts_act, f (Fin.castLE hle r) :=
-      Finset.sum_image hinj
-    exact h2.symm.trans h1
-  simpa only [pliAnalogPrefix_apply, pliBasebandPrefix_apply, f] using hsum
+  have h2 : ∑ r ∈ S, f r = ∑ r : Fin Ts_act, f (Fin.castLE hle r) :=
+    Finset.sum_image fun a _ b _ h ↦ Fin.ext (by simpa using congrArg Fin.val h)
+  simpa only [pliAnalogPrefix_apply, pliBasebandPrefix_apply, f] using h2.symm.trans h1
 
 /-- Subproblem `(P3.5)` objective (`L518`–`527`) at the exact dynamic RF-chain count
 `T_s = activeStreamCount sel`, pairing `P_act ∈ ℂ^{M_t × T_s}` with the truncated vectors
@@ -992,7 +830,7 @@ theorem pliAnalogPrefixObj_def {K mt mr Ts : ℕ}
     (W : Fin K → Matrix (Fin Ts) (Fin mr) ℂ)
     (P_act : Matrix (Fin mt) (Fin (activeStreamCount sel)) ℂ) :
     pliAnalogPrefixObj Wbar sel hle W P_act =
-      pliAnalogSubproblemObj Wbar sel (pliBasebandPrefix hle W) P_act := rfl
+      pliAnalogSubproblemObj Wbar sel (pliBasebandPrefix hle W) P_act := by rfl
 
 /-- When trailing rows `activeStreamCount sel ≤ r` of `W_k` vanish, `pliAnalogPrefixObj` agrees
 identically with `pliAnalogSubproblemObj` at `P`. -/
@@ -1046,6 +884,15 @@ def pliDynamicAnalogMatrix {K mt mr Ts : ℕ} (D : ℕ)
     Matrix (Fin mt) (Fin (activeStreamCount sel)) ℂ :=
   quantizeAnalogMatrix D (pliContinuousAnalogMinimizer Wbar sel (pliBasebandPrefix hle W))
 
+theorem pliDynamicAnalogMatrix_def {K mt mr Ts : ℕ} (D : ℕ)
+    (Wbar : Fin K → Matrix (Fin mt) (Fin mr) ℂ)
+    (sel : Fin K → Fin mr → Fin 2)
+    (hle : activeStreamCount sel ≤ Ts)
+    (W : Fin K → Matrix (Fin Ts) (Fin mr) ℂ) :
+    pliDynamicAnalogMatrix D Wbar sel hle W =
+      quantizeAnalogMatrix D (pliContinuousAnalogMinimizer Wbar sel (pliBasebandPrefix hle W)) := by
+  rfl
+
 /-- Dynamic `(P3.6)` baseband update `W_k ∈ ℂ^{activeStreamCount sel × M_r}` (`L537`–`546`). -/
 def pliDynamicBasebandMatrix {K mt mr Ts_act : ℕ}
     (P_act : Matrix (Fin mt) (Fin Ts_act) ℂ)
@@ -1053,6 +900,13 @@ def pliDynamicBasebandMatrix {K mt mr Ts_act : ℕ}
     (Wbar : Fin K → Matrix (Fin mt) (Fin mr) ℂ)
     (k : Fin K) : Matrix (Fin Ts_act) (Fin mr) ℂ :=
   pliOptimalBasebandMatrix P_act sel Wbar k
+
+theorem pliDynamicBasebandMatrix_def {K mt mr Ts_act : ℕ}
+    (P_act : Matrix (Fin mt) (Fin Ts_act) ℂ)
+    (sel : Fin K → Fin mr → Fin 2)
+    (Wbar : Fin K → Matrix (Fin mt) (Fin mr) ℂ)
+    (k : Fin K) :
+    pliDynamicBasebandMatrix P_act sel Wbar k = pliOptimalBasebandMatrix P_act sel Wbar k := by rfl
 
 /-- Embeds a `T_act`-column analog matrix into ambient `T_s` columns, padding inactive columns
 with `2 = 1 + 1 ∈ Φ_3(D)` so `IsDiscreteDoublePhase D` holds for every `D : ℕ`. -/
@@ -1064,6 +918,12 @@ def pliAnalogExtend {mt Ts_act Ts : ℕ} (P_act : Matrix (Fin mt) (Fin Ts_act) �
 def pliBasebandExtend {Ts_act Ts mr : ℕ} (W_act : Matrix (Fin Ts_act) (Fin mr) ℂ) :
     Matrix (Fin Ts) (Fin mr) ℂ :=
   Matrix.of fun r j ↦ if h : r.1 < Ts_act then W_act ⟨r.1, h⟩ j else 0
+
+@[simp]
+theorem pliBasebandExtend_apply {Ts_act Ts mr : ℕ}
+    (W_act : Matrix (Fin Ts_act) (Fin mr) ℂ) (r : Fin Ts) (j : Fin mr) :
+    (pliBasebandExtend W_act : Matrix (Fin Ts) (Fin mr) ℂ) r j =
+      if h : r.1 < Ts_act then W_act ⟨r.1, h⟩ j else 0 := by rfl
 
 theorem pliAnalogPrefix_pliAnalogExtend {mt Ts_act Ts : ℕ} (hle : Ts_act ≤ Ts)
     (P_act : Matrix (Fin mt) (Fin Ts_act) ℂ) :
@@ -1098,32 +958,34 @@ theorem isDiscreteDoublePhase_pliAnalogExtend {D mt Ts_act Ts : ℕ}
   have hone : (1 : ℂ) ∈ discretePhaseSet D := ⟨⟨0, pow_pos (by decide) D⟩, by simp⟩
   refine ⟨Matrix.of fun m r ↦ if h : r.1 < Ts_act then P₁ m ⟨r.1, h⟩ else 1,
     Matrix.of fun m r ↦ if h : r.1 < Ts_act then P₂ m ⟨r.1, h⟩ else 1,
-    fun m r ↦ ?_, fun m r ↦ ?_, ?_⟩
-  · dsimp only [Matrix.of_apply]
-    split_ifs with h
-    · exact h₁ m ⟨r.1, h⟩
-    · exact hone
-  · dsimp only [Matrix.of_apply]
-    split_ifs with h
-    · exact h₂ m ⟨r.1, h⟩
-    · exact hone
-  · ext m r
-    dsimp only [Matrix.add_apply, Matrix.of_apply, pliAnalogExtend]
-    split_ifs <;> norm_num
+    fun m r ↦ by dsimp; split_ifs with h; { exact h₁ m ⟨r.1, h⟩ }; exact hone,
+    fun m r ↦ by dsimp; split_ifs with h; { exact h₂ m ⟨r.1, h⟩ }; exact hone, ?_⟩
+  ext m r; dsimp only [Matrix.add_apply, Matrix.of_apply, pliAnalogExtend]; split_ifs <;> norm_num
 
 /-- Dynamic `(P3.5)` analog step on `PliState` optimizing at `T_s = activeStreamCount st.sel`
 (`L518`–`530`). -/
-def pliDynamicAnalogStep {K mr mt Ts : ℕ} (D : ℕ) (st : PliState K mr mt Ts)
+@[expose] def pliDynamicAnalogStep {K mr mt Ts : ℕ} (D : ℕ) (st : PliState K mr mt Ts)
     (hle : activeStreamCount st.sel ≤ Ts) : PliState K mr mt Ts :=
   { st with P := pliAnalogExtend (pliDynamicAnalogMatrix D st.Wbar st.sel hle st.W) }
 
+theorem pliDynamicAnalogStep_P {K mr mt Ts : ℕ} (D : ℕ) (st : PliState K mr mt Ts)
+    (hle : activeStreamCount st.sel ≤ Ts) :
+    (pliDynamicAnalogStep D st hle).P =
+      pliAnalogExtend (pliDynamicAnalogMatrix D st.Wbar st.sel hle st.W) := by rfl
+
 /-- Dynamic `(P3.6)` baseband step on `PliState` optimizing at `T_s = activeStreamCount st.sel`
 (`L537`–`546`). -/
-def pliDynamicBasebandStep {K mr mt Ts : ℕ} (st : PliState K mr mt Ts)
+@[expose] def pliDynamicBasebandStep {K mr mt Ts : ℕ} (st : PliState K mr mt Ts)
     (hle : activeStreamCount st.sel ≤ Ts) : PliState K mr mt Ts :=
   { st with
       W := fun k ↦ pliBasebandExtend
         (pliDynamicBasebandMatrix (pliAnalogPrefix hle st.P) st.sel st.Wbar k) }
+
+theorem pliDynamicBasebandStep_W {K mr mt Ts : ℕ} (st : PliState K mr mt Ts)
+    (hle : activeStreamCount st.sel ≤ Ts) (k : Fin K) :
+    (pliDynamicBasebandStep st hle).W k =
+      pliBasebandExtend
+        (pliDynamicBasebandMatrix (pliAnalogPrefix hle st.P) st.sel st.Wbar k) := by rfl
 
 /-- **Dynamic `(P3.5)`–`(P3.6)` invariants**: updating via `pliDynamicAnalogStep` followed by
 `pliDynamicBasebandStep` yields `IsDiscreteDoublePhase D P`, `W_k T_k = W_k`, trailing zero rows
@@ -1145,6 +1007,306 @@ theorem pliDynamicStep_invariants {K mr mt Ts : ℕ} (D : ℕ) (st : PliState K 
   · exact pliBasebandExtend_mul_binaryDiagMatrix
       (pliOptimalBasebandMatrix_mul_binaryDiagMatrix _ _ _ k)
   · exact pliBasebandExtend_trailing_zero _ r hr j
+
+/-- When `activeStreamCount st.sel = Ts`, the dynamic active-prefix analog step coincides with
+`pliAnalogStep`. -/
+theorem pliDynamicAnalogStep_eq_pliAnalogStep {K mr mt Ts : ℕ} (D : ℕ)
+    (st : PliState K mr mt Ts) (heq : activeStreamCount st.sel = Ts) :
+    pliDynamicAnalogStep D st heq.le = pliAnalogStep D st := by
+  dsimp only [pliDynamicAnalogStep, pliDynamicAnalogMatrix, pliAnalogStep, pliAnalogStepFrom]
+  congr 1
+  have aux : ∀ (Ts_act : ℕ) (hle : Ts_act ≤ Ts), Ts_act = Ts →
+      (pliAnalogExtend (quantizeAnalogMatrix D (pliContinuousAnalogMinimizer st.Wbar st.sel
+        (fun k ↦ Matrix.of fun (r : Fin Ts_act) (j : Fin mr) ↦
+          st.W k (Fin.castLE hle r) j))) : Matrix (Fin mt) (Fin Ts) ℂ) =
+      quantizeAnalogMatrix D (pliContinuousAnalogMinimizer st.Wbar st.sel st.W) := by
+    rintro Ts_act hle rfl
+    have hW : (fun k ↦ Matrix.of fun (r : Fin Ts_act) (j : Fin mr) ↦
+        st.W k (Fin.castLE hle r) j) = st.W := funext fun k ↦ by ext r j; rfl
+    rw [hW]; ext m r; simp [pliAnalogExtend]
+  exact aux (activeStreamCount st.sel) heq.le heq
+
+/-- When `activeStreamCount st.sel = Ts`, the dynamic active-prefix baseband step coincides with
+`pliBasebandStep`. -/
+theorem pliDynamicBasebandStep_eq_pliBasebandStep {K mr mt Ts : ℕ}
+    (st : PliState K mr mt Ts) (heq : activeStreamCount st.sel = Ts) :
+    pliDynamicBasebandStep st heq.le = pliBasebandStep st := by
+  dsimp only [pliDynamicBasebandStep, pliDynamicBasebandMatrix, pliBasebandStep]
+  congr 1; funext k
+  have aux : ∀ (Ts_act : ℕ) (hle : Ts_act ≤ Ts), Ts_act = Ts →
+      (pliBasebandExtend (pliOptimalBasebandMatrix
+        (Matrix.of fun (m : Fin mt) (r : Fin Ts_act) ↦ st.P m (Fin.castLE hle r))
+        st.sel st.Wbar k) : Matrix (Fin Ts) (Fin mr) ℂ) =
+      pliOptimalBasebandMatrix st.P st.sel st.Wbar k := by
+    rintro Ts_act hle rfl
+    have hP : (Matrix.of fun (m : Fin mt) (r : Fin Ts_act) ↦
+        st.P m (Fin.castLE hle r)) = st.P := by ext m r; rfl
+    rw [hP]; ext r j; simp [pliBasebandExtend]
+  exact aux (activeStreamCount st.sel) heq.le heq
+
+end DynamicPrefixAndStep
+
+/-- One complete inner-layer BCD sweep of Algorithm 3 (`L565`–`569`) at fixed multiplier `ξ`,
+updating `Z`, `Γ`, `(Wbar, sel)`, and then dynamically resizing `(P, W)` to the active RF-chain
+count `T_s = activeStreamCount sel` via `pliDynamicAnalogStep` and `pliDynamicBasebandStep`
+whenever `activeStreamCount sel ≤ Ts` (falling back to ambient `Ts` otherwise). -/
+def pliInnerStep {K mr mt Ts : ℕ} (H : Fin K → Matrix (Fin mr) (Fin mt) ℂ)
+    (D : ℕ) (σSq μ β pRF pA ξ : ℝ) (st : PliState K mr mt Ts) : PliState K mr mt Ts :=
+  let st₃ := pliBeamformerStep H μ β pRF pA ξ (pliGammaStep H σSq μ (pliZStep H σSq st))
+  if hle : activeStreamCount st₃.sel ≤ Ts then
+    pliDynamicBasebandStep (pliDynamicAnalogStep D st₃ hle) hle
+  else
+    pliBasebandStep (pliAnalogStep D st₃)
+
+theorem pliInnerStep_def {K mr mt Ts : ℕ} (H : Fin K → Matrix (Fin mr) (Fin mt) ℂ)
+    (D : ℕ) (σSq μ β pRF pA ξ : ℝ) (st : PliState K mr mt Ts) :
+    pliInnerStep H D σSq μ β pRF pA ξ st =
+      let st₃ := pliBeamformerStep H μ β pRF pA ξ (pliGammaStep H σSq μ (pliZStep H σSq st))
+      if hle : activeStreamCount st₃.sel ≤ Ts then
+        pliDynamicBasebandStep (pliDynamicAnalogStep D st₃ hle) hle
+      else
+        pliBasebandStep (pliAnalogStep D st₃) := by rfl
+
+/-- When `activeStreamCount st₃.sel ≤ Ts` (for example whenever `K * mr ≤ Ts`), `pliInnerStep`
+executes the dynamic `T_s = activeStreamCount sel` updates `pliDynamicAnalogStep` and
+`pliDynamicBasebandStep`. -/
+theorem pliInnerStep_eq_dynamic {K mr mt Ts : ℕ} (H : Fin K → Matrix (Fin mr) (Fin mt) ℂ)
+    (D : ℕ) (σSq μ β pRF pA ξ : ℝ) (st : PliState K mr mt Ts)
+    (hle : activeStreamCount
+      (pliBeamformerStep H μ β pRF pA ξ (pliGammaStep H σSq μ (pliZStep H σSq st))).sel ≤ Ts) :
+    pliInnerStep H D σSq μ β pRF pA ξ st =
+      let st₃ := pliBeamformerStep H μ β pRF pA ξ (pliGammaStep H σSq μ (pliZStep H σSq st))
+      pliDynamicBasebandStep (pliDynamicAnalogStep D st₃ hle) hle := by
+  dsimp only [pliInnerStep]; split_ifs; rfl
+
+/-- When `activeStreamCount st₃.sel = Ts`, `pliInnerStep` coincides with `pliBasebandStep
+(pliAnalogStep D st₃)`. -/
+theorem pliInnerStep_eq_fixed_of_eq {K mr mt Ts : ℕ} (H : Fin K → Matrix (Fin mr) (Fin mt) ℂ)
+    (D : ℕ) (σSq μ β pRF pA ξ : ℝ) (st : PliState K mr mt Ts)
+    (heq : activeStreamCount
+      (pliBeamformerStep H μ β pRF pA ξ (pliGammaStep H σSq μ (pliZStep H σSq st))).sel = Ts) :
+    pliInnerStep H D σSq μ β pRF pA ξ st =
+      pliBasebandStep (pliAnalogStep D
+        (pliBeamformerStep H μ β pRF pA ξ (pliGammaStep H σSq μ (pliZStep H σSq st)))) := by
+  rw [pliInnerStep_eq_dynamic H D σSq μ β pRF pA ξ st heq.le]
+  let st₃ := pliBeamformerStep H μ β pRF pA ξ (pliGammaStep H σSq μ (pliZStep H σSq st))
+  have h1 : pliDynamicAnalogStep D st₃ heq.le = pliAnalogStep D st₃ :=
+    pliDynamicAnalogStep_eq_pliAnalogStep D st₃ heq
+  have hcongr : ∀ (a b : PliState K mr mt Ts)
+      (ha : activeStreamCount a.sel ≤ Ts) (hb : activeStreamCount b.sel ≤ Ts),
+      a = b → pliDynamicBasebandStep a ha = pliDynamicBasebandStep b hb := by
+    rintro a _ ha hb rfl; rfl
+  refine (hcongr _ _ _ (by simpa [pliAnalogStep_sel] using heq.le) h1).trans ?_
+  exact pliDynamicBasebandStep_eq_pliBasebandStep (pliAnalogStep D st₃)
+    (by simpa [pliAnalogStep_sel] using heq)
+
+/-- One complete inner-layer BCD sweep of Algorithm 3 (`L565`–`569`) invoking Algorithm 1
+(`runBisection`) to update `(Wbar, sel)` via Eq. `(42)` and dynamically resizing `(P, W)` to
+`activeStreamCount sel` whenever `activeStreamCount sel ≤ Ts`. -/
+def pliInnerStepBisection {K mr mt Ts : ℕ} (H : Fin K → Matrix (Fin mr) (Fin mt) ℂ)
+    (D : ℕ) {σSq μ : ℝ} (hσ : 0 < σSq) (hμ : 0 < μ) (β pRF pA pMax : ℝ) (nBis : ℕ)
+    (stBis : BisectionState) (st : PliState K mr mt Ts) (hρ : 0 < st.rho) :
+    PliState K mr mt Ts :=
+  let st₂ := pliGammaStep H σSq μ (pliZStep H σSq st)
+  have hΓ₂ : ∀ k : Fin K, (st₂.Γ k).PosSemidef := fun k ↦
+    (optimalWeightMatrix_posDef hμ
+      (mseMatrix_posDef H st.Wbar st.sel hσ k (optimalCombiner H st.Wbar st.sel σSq k))).posSemidef
+  let st₃ := pliBisectionBeamformerStep H μ β pRF pA pMax nBis stBis st₂ hΓ₂ hρ
+  if hle : activeStreamCount st₃.sel ≤ Ts then
+    pliDynamicBasebandStep (pliDynamicAnalogStep D st₃ hle) hle
+  else
+    pliBasebandStep (pliAnalogStep D st₃)
+
+theorem pliInnerStepBisection_def {K mr mt Ts : ℕ} (H : Fin K → Matrix (Fin mr) (Fin mt) ℂ)
+    (D : ℕ) {σSq μ : ℝ} (hσ : 0 < σSq) (hμ : 0 < μ) (β pRF pA pMax : ℝ) (nBis : ℕ)
+    (stBis : BisectionState) (st : PliState K mr mt Ts) (hρ : 0 < st.rho) :
+    pliInnerStepBisection H D hσ hμ β pRF pA pMax nBis stBis st hρ =
+      let st₂ := pliGammaStep H σSq μ (pliZStep H σSq st)
+      let hΓ₂ : ∀ k : Fin K, (st₂.Γ k).PosSemidef := fun k ↦
+        (optimalWeightMatrix_posDef hμ
+          (mseMatrix_posDef H st.Wbar st.sel hσ k
+            (optimalCombiner H st.Wbar st.sel σSq k))).posSemidef
+      let st₃ := pliBisectionBeamformerStep H μ β pRF pA pMax nBis stBis st₂ hΓ₂ hρ
+      if hle : activeStreamCount st₃.sel ≤ Ts then
+        pliDynamicBasebandStep (pliDynamicAnalogStep D st₃ hle) hle
+      else
+        pliBasebandStep (pliAnalogStep D st₃) := by rfl
+
+theorem pliInnerStepBisection_eq_dynamic {K mr mt Ts : ℕ}
+    (H : Fin K → Matrix (Fin mr) (Fin mt) ℂ) (D : ℕ) {σSq μ : ℝ}
+    (hσ : 0 < σSq) (hμ : 0 < μ) (β pRF pA pMax : ℝ) (nBis : ℕ)
+    (stBis : BisectionState) (st : PliState K mr mt Ts) (hρ : 0 < st.rho)
+    (hle : activeStreamCount
+      (pliBisectionBeamformerStep H μ β pRF pA pMax nBis stBis
+        (pliGammaStep H σSq μ (pliZStep H σSq st))
+        (fun k ↦ (optimalWeightMatrix_posDef hμ
+          (mseMatrix_posDef H st.Wbar st.sel hσ k
+            (optimalCombiner H st.Wbar st.sel σSq k))).posSemidef) hρ).sel ≤ Ts) :
+    pliInnerStepBisection H D hσ hμ β pRF pA pMax nBis stBis st hρ =
+      let st₂ := pliGammaStep H σSq μ (pliZStep H σSq st)
+      let hΓ₂ : ∀ k : Fin K, (st₂.Γ k).PosSemidef := fun k ↦
+        (optimalWeightMatrix_posDef hμ
+          (mseMatrix_posDef H st.Wbar st.sel hσ k
+            (optimalCombiner H st.Wbar st.sel σSq k))).posSemidef
+      let st₃ := pliBisectionBeamformerStep H μ β pRF pA pMax nBis stBis st₂ hΓ₂ hρ
+      pliDynamicBasebandStep (pliDynamicAnalogStep D st₃ hle) hle := by
+  dsimp only [pliInnerStepBisection]; split_ifs with h; { rfl }; exact absurd hle h
+
+/-- `nInner` inner-layer iterations of Algorithm 3 (`L564`–`570`). -/
+@[expose] def pliInnerLoop {K mr mt Ts : ℕ} (H : Fin K → Matrix (Fin mr) (Fin mt) ℂ)
+    (D : ℕ) (σSq μ β pRF pA ξ : ℝ) : ℕ → PliState K mr mt Ts → PliState K mr mt Ts
+  | 0, st => st
+  | n + 1, st => pliInnerLoop H D σSq μ β pRF pA ξ n (pliInnerStep H D σSq μ β pRF pA ξ st)
+
+theorem pliInnerLoop_zero {K mr mt Ts : ℕ} (H : Fin K → Matrix (Fin mr) (Fin mt) ℂ)
+    (D : ℕ) (σSq μ β pRF pA ξ : ℝ) (st : PliState K mr mt Ts) :
+    pliInnerLoop H D σSq μ β pRF pA ξ 0 st = st := by rfl
+
+theorem pliInnerLoop_succ {K mr mt Ts : ℕ} (H : Fin K → Matrix (Fin mr) (Fin mt) ℂ)
+    (D : ℕ) (σSq μ β pRF pA ξ : ℝ) (n : ℕ) (st : PliState K mr mt Ts) :
+    pliInnerLoop H D σSq μ β pRF pA ξ (n + 1) st =
+      pliInnerLoop H D σSq μ β pRF pA ξ n
+        (pliInnerStep H D σSq μ β pRF pA ξ st) := by rfl
+
+/-- Outer-layer penalty scaling update `ϱ ↦ c̄ ϱ` in Eq. `(47)` (`L571`). -/
+@[expose] def pliOuterStep {K mr mt Ts : ℕ} (cBar : ℝ) (st : PliState K mr mt Ts) :
+    PliState K mr mt Ts :=
+  { st with rho := cBar * st.rho }
+
+theorem pliOuterStep_def {K mr mt Ts : ℕ} (cBar : ℝ) (st : PliState K mr mt Ts) :
+    pliOuterStep cBar st = { st with rho := cBar * st.rho } := by rfl
+
+/-- Full two-layer Algorithm 3 (`PLI`, `L562`–`574`): runs `nOuter` outer iterations, each
+performing `nInner` inner BCD sweeps followed by the outer penalty update `ϱ ↦ c̄ ϱ`. -/
+def runPli {K mr mt Ts : ℕ} (H : Fin K → Matrix (Fin mr) (Fin mt) ℂ)
+    (D : ℕ) (σSq μ β pRF pA ξ cBar : ℝ) (nInner : ℕ) :
+    ℕ → PliState K mr mt Ts → PliState K mr mt Ts
+  | 0, st => st
+  | n + 1, st =>
+      runPli H D σSq μ β pRF pA ξ cBar nInner n
+        (pliOuterStep cBar (pliInnerLoop H D σSq μ β pRF pA ξ nInner st))
+
+theorem runPli_zero {K mr mt Ts : ℕ} (H : Fin K → Matrix (Fin mr) (Fin mt) ℂ)
+    (D : ℕ) (σSq μ β pRF pA ξ cBar : ℝ) (nInner : ℕ) (st : PliState K mr mt Ts) :
+    runPli H D σSq μ β pRF pA ξ cBar nInner 0 st = st := by rw [runPli]
+
+theorem runPli_succ {K mr mt Ts : ℕ} (H : Fin K → Matrix (Fin mr) (Fin mt) ℂ)
+    (D : ℕ) (σSq μ β pRF pA ξ cBar : ℝ) (nInner n : ℕ) (st : PliState K mr mt Ts) :
+    runPli H D σSq μ β pRF pA ξ cBar nInner (n + 1) st =
+      runPli H D σSq μ β pRF pA ξ cBar nInner n
+        (pliOuterStep cBar (pliInnerLoop H D σSq μ β pRF pA ξ nInner st)) := by rw [runPli]
+
+/-- **Geometric penalty decay (Eq. `(47)`)**: after `n` outer updates `ϱ ↦ c̄ ϱ` with
+`0 < c̄ < 1` and `0 < ϱ_0`, the penalty parameter equals `c̄^n ϱ_0` and remains strictly positive.
+-/
+theorem pliOuterStep_penalty_iterate {K mr mt Ts : ℕ} (cBar : ℝ) (hc0 : 0 < cBar)
+    (n : ℕ) (st : PliState K mr mt Ts) (hρ : 0 < st.rho) :
+    (Nat.iterate (pliOuterStep cBar) n st).rho = cBar ^ n * st.rho ∧
+      0 < (Nat.iterate (pliOuterStep cBar) n st).rho := by
+  induction n generalizing st with
+  | zero => simp [hρ]
+  | succ n ih =>
+      rw [Function.iterate_succ_apply]
+      obtain ⟨heq, hpos⟩ := ih (pliOuterStep cBar st) (mul_pos hc0 hρ)
+      refine ⟨?_, hpos⟩
+      rw [heq, pliOuterStep_def]; dsimp only; rw [pow_succ']; ring
+
+private lemma pliInnerLoop_rho_eq {K mr mt Ts : ℕ} (H : Fin K → Matrix (Fin mr) (Fin mt) ℂ)
+    (D : ℕ) (σSq μ β pRF pA ξ : ℝ) (nInner : ℕ) (st : PliState K mr mt Ts) :
+    (pliInnerLoop H D σSq μ β pRF pA ξ nInner st).rho = st.rho := by
+  induction nInner generalizing st with
+  | zero => rfl
+  | succ n ih =>
+      rw [pliInnerLoop_succ]
+      refine (ih _).trans ?_
+      dsimp only [pliInnerStep]
+      split_ifs <;> rfl
+
+/-- **Outer penalty schedule across `runPli` (Eq. `(47)`)**: after `nOuter` outer iterations of
+Algorithm 3, the penalty factor satisfies `ϱ_n = c̄^n ϱ_0 > 0`. -/
+theorem runPli_penalty_iterate {K mr mt Ts : ℕ} (H : Fin K → Matrix (Fin mr) (Fin mt) ℂ)
+    (D : ℕ) (σSq μ β pRF pA ξ cBar : ℝ) (hc0 : 0 < cBar)
+    (nInner nOuter : ℕ) (st : PliState K mr mt Ts) (hρ : 0 < st.rho) :
+    (runPli H D σSq μ β pRF pA ξ cBar nInner nOuter st).rho = cBar ^ nOuter * st.rho ∧
+      0 < (runPli H D σSq μ β pRF pA ξ cBar nInner nOuter st).rho := by
+  induction nOuter generalizing st with
+  | zero => rw [runPli_zero]; simp [hρ]
+  | succ n ih =>
+      rw [runPli_succ]
+      let st1 := pliOuterStep cBar (pliInnerLoop H D σSq μ β pRF pA ξ nInner st)
+      have hρ1_eq : st1.rho = cBar * st.rho := by
+        dsimp only [st1, pliOuterStep]; rw [pliInnerLoop_rho_eq]
+      obtain ⟨heq, hpos⟩ := ih st1 (by rw [hρ1_eq]; exact mul_pos hc0 hρ)
+      refine ⟨?_, hpos⟩
+      rw [heq, hρ1_eq, pow_succ']; ring
+
+/-- **Inner-layer structural invariants of `pliInnerStep` (`L565`–`569`)**: every inner sweep
+produces a discrete double-phase precoder `IsDiscreteDoublePhase D P` and column-masked baseband
+beamformers `∀ k, W_k T_k = W_k`. -/
+theorem pliInnerStep_invariants {K mr mt Ts : ℕ} (H : Fin K → Matrix (Fin mr) (Fin mt) ℂ)
+    (D : ℕ) (σSq μ β pRF pA ξ : ℝ) (st : PliState K mr mt Ts) :
+    let st' := pliInnerStep H D σSq μ β pRF pA ξ st
+    IsDiscreteDoublePhase D st'.P ∧
+      ∀ k : Fin K, st'.W k * binaryDiagMatrix (st'.sel k) = st'.W k := by
+  dsimp only [pliInnerStep]
+  let st₃ := pliBeamformerStep H μ β pRF pA ξ (pliGammaStep H σSq μ (pliZStep H σSq st))
+  split_ifs with hle
+  · obtain ⟨_, hP, hmask, _⟩ := pliDynamicStep_invariants D st₃ hle
+    exact ⟨hP, hmask⟩
+  · dsimp only [pliBasebandStep, pliAnalogStep, pliAnalogStepFrom]
+    exact ⟨isDiscreteDoublePhase_quantizeAnalogMatrix D _,
+      fun k ↦ pliOptimalBasebandMatrix_mul_binaryDiagMatrix _ _ _ k⟩
+
+/-- **Inner-layer structural and weight-positivity invariants of `pliInnerStepBisection`**:
+every Bisection-driven inner sweep maintains `IsDiscreteDoublePhase D P`, column-masked baseband
+beamformers `W_k T_k = W_k`, and positive-definite weight matrices `Γ_k ≻ 0`. -/
+theorem pliInnerStepBisection_invariants {K mr mt Ts : ℕ}
+    (H : Fin K → Matrix (Fin mr) (Fin mt) ℂ) (D : ℕ) {σSq μ : ℝ}
+    (hσ : 0 < σSq) (hμ : 0 < μ) (β pRF pA pMax : ℝ) (nBis : ℕ)
+    (stBis : BisectionState) (st : PliState K mr mt Ts) (hρ : 0 < st.rho) :
+    let st' := pliInnerStepBisection H D hσ hμ β pRF pA pMax nBis stBis st hρ
+    IsDiscreteDoublePhase D st'.P ∧
+      (∀ k : Fin K, st'.W k * binaryDiagMatrix (st'.sel k) = st'.W k) ∧
+      (∀ k : Fin K, (st'.Γ k).PosDef) := by
+  dsimp only [pliInnerStepBisection]
+  let st₂ := pliGammaStep H σSq μ (pliZStep H σSq st)
+  have hΓ₂ : ∀ k : Fin K, (st₂.Γ k).PosSemidef := fun k ↦
+    (optimalWeightMatrix_posDef hμ
+      (mseMatrix_posDef H st.Wbar st.sel hσ k (optimalCombiner H st.Wbar st.sel σSq k))).posSemidef
+  let st₃ := pliBisectionBeamformerStep H μ β pRF pA pMax nBis stBis st₂ hΓ₂ hρ
+  have hΓ_pd : ∀ k : Fin K, (st₃.Γ k).PosDef := fun k ↦
+    optimalWeightMatrix_posDef hμ
+      (mseMatrix_posDef H st.Wbar st.sel hσ k (optimalCombiner H st.Wbar st.sel σSq k))
+  split_ifs with hle
+  · obtain ⟨_, hP, hmask, _⟩ := pliDynamicStep_invariants D st₃ hle
+    exact ⟨hP, hmask, hΓ_pd⟩
+  · dsimp only [pliBasebandStep, pliAnalogStep, pliAnalogStepFrom]
+    exact ⟨isDiscreteDoublePhase_quantizeAnalogMatrix D _,
+      fun k ↦ pliOptimalBasebandMatrix_mul_binaryDiagMatrix _ _ _ k, hΓ_pd⟩
+
+
+/-- **Outer stopping tolerance implies Frobenius feasibility bound (`L572`)**: when `W_k T_k = W_k`
+and the streamwise surrogate penalty falls below `ε_4`, the exact Frobenius penalty
+`∑_k ‖Wbar_k T_k - P W_k‖_F^2` is at most `ε_4`. -/
+theorem pli_penalty_tolerance_implies_frobenius_le {K mr mt Ts : ℕ}
+    (Wbar : Fin K → Matrix (Fin mt) (Fin mr) ℂ) (sel : Fin K → Fin mr → Fin 2)
+    (P : Matrix (Fin mt) (Fin Ts) ℂ) (W : Fin K → Matrix (Fin Ts) (Fin mr) ℂ)
+    (hmask : ∀ k : Fin K, W k * binaryDiagMatrix (sel k) = W k) {ε₄ : ℝ}
+    (htol : (∑ k : Fin K, ∑ j : Fin mr, ((sel k j : ℕ) : ℝ) *
+      (∑ m : Fin mt, ‖Wbar k m j - (P * W k) m j‖ ^ 2)) ≤ ε₄) :
+    ∑ k : Fin K, ‖Wbar k * binaryDiagMatrix (sel k) - P * W k‖ ^ 2 ≤ ε₄ := by
+  have heq : (∑ k : Fin K, ‖Wbar k * binaryDiagMatrix (sel k) - P * W k‖ ^ 2) =
+      ∑ k : Fin K, ∑ j : Fin mr, ((sel k j : ℕ) : ℝ) *
+        (∑ m : Fin mt, ‖Wbar k m j - (P * W k) m j‖ ^ 2) :=
+    Finset.sum_congr rfl fun k _ ↦
+      frobenius_sq_sub_eq_streamwise_of_masked (Wbar k) (sel k) P (W k) (hmask k)
+  rw [heq]; exact htol
+
+end AlgorithmPli
+
+/-! ### 4. `(P1)` Hybrid Extraction & Non-Vacuity Witness -/
+
+section DynamicPrefixAndExtraction
 
 /-- **Residual bound on extracted dynamic hybrid matrices**: under `W_k T_k = W_k`, vanishing
 trailing rows, and surrogate penalty tolerance `≤ ε_4`, the `activeStreamCount st.sel`-sized
@@ -1203,43 +1365,30 @@ theorem extractDiscreteHybrid {K mr mt Ts : ℕ} (mtRF : ℕ) (pMax : ℝ) (D : 
   let α : ℝ := if P_hyb ≤ pMax then 1 else Real.sqrt (pMax / P_hyb)
   let W_feas : Fin K → Matrix (Fin (activeStreamCount st.sel)) (Fin mr) ℂ :=
     fun k ↦ (α : ℂ) • W_act k
-  have hP_act : IsDiscreteDoublePhase D P_act := isDiscreteDoublePhase_pliAnalogPrefix hle hdisc
   have hpow :
       totalTransmitPower (fun k ↦ P_act * W_feas k * binaryDiagMatrix (st.sel k)) ≤ pMax := by
     by_cases hleP : P_hyb ≤ pMax
-    · have hα : α = 1 := by simp [α, hleP]
-      have hW : W_feas = W_act := by
-        funext k; dsimp only [W_feas]; rw [hα]; simp
-      rw [hW]
-      exact hleP
-    · have hα : α = Real.sqrt (pMax / P_hyb) := by simp [α, hleP]
-      have hgt : pMax < P_hyb := lt_of_not_ge hleP
-      have hhyb_pos : 0 < P_hyb := lt_of_le_of_lt hpMax hgt
-      have hdiv_nn : 0 ≤ pMax / P_hyb := div_nonneg hpMax hhyb_pos.le
+    · have hW : W_feas = W_act := funext fun k ↦ by
+        change (α : ℂ) • W_act k = W_act k; dsimp only [α]; split_ifs; simp
+      rwa [hW]
+    · have hα : α = Real.sqrt (pMax / P_hyb) := by dsimp only [α]; split_ifs; rfl
+      have hhyb_pos : 0 < P_hyb := lt_of_le_of_lt hpMax (lt_of_not_ge hleP)
       have hα_nn : 0 ≤ α := by rw [hα]; exact Real.sqrt_nonneg _
-      have hα_sq : α ^ 2 = pMax / P_hyb := by rw [hα]; exact Real.sq_sqrt hdiv_nn
+      have hα_sq : α ^ 2 = pMax / P_hyb := by
+        rw [hα]; exact Real.sq_sqrt (div_nonneg hpMax hhyb_pos.le)
       have hsum : totalTransmitPower (fun k ↦ P_act * W_feas k * binaryDiagMatrix (st.sel k)) =
           α ^ 2 * P_hyb := by
-        dsimp only [P_hyb]
-        rw [totalTransmitPower_def, totalTransmitPower_def, Finset.mul_sum]
+        dsimp only [P_hyb]; rw [totalTransmitPower_def, totalTransmitPower_def, Finset.mul_sum]
         refine Finset.sum_congr rfl fun k _ ↦ ?_
         have hsm : P_act * W_feas k * binaryDiagMatrix (st.sel k) =
             (α : ℂ) • (P_act * W_act k * binaryDiagMatrix (st.sel k)) := by
-          dsimp only [W_feas]
-          rw [Matrix.mul_smul, Matrix.smul_mul]
+          dsimp only [W_feas]; rw [Matrix.mul_smul, Matrix.smul_mul]
         rw [hsm, norm_smul, Complex.norm_real, Real.norm_of_nonneg hα_nn, mul_pow]
       rw [hsum, hα_sq, div_mul_cancel₀ _ hhyb_pos.ne']
-  have hfeas : HybridFeasible mtRF pMax true D st.sel P_act W_feas := by
-    rw [hybridFeasible_def]
-    refine ⟨hTs_rf, hpow, ?_⟩
-    simp [hP_act]
-  refine ⟨hfeas, fun hleP k ↦ ?_⟩
-  have hα : α = 1 := by
-    change (if P_hyb ≤ pMax then (1 : ℝ) else Real.sqrt (pMax / P_hyb)) = 1
-    exact ite_eq_left_iff.mpr fun hnot ↦ absurd hleP hnot
+  refine ⟨⟨hTs_rf, hpow, by simpa using isDiscreteDoublePhase_pliAnalogPrefix hle hdisc⟩,
+    fun hleP k ↦ ?_⟩
   change (α : ℂ) • W_act k = W_act k
-  rw [hα]
-  simp
+  dsimp only [α]; split_ifs with h; { simp }; exact absurd hleP h
 
 /-- **Exact `(P1)`-objective preservation at zero penalty residual**: when `W_k T_k = W_k`,
 trailing rows beyond `activeStreamCount st.sel` vanish, the penalty residual equals `0`, and
@@ -1265,33 +1414,20 @@ theorem extractDiscreteHybrid_of_residual_zero {K mr mt Ts : ℕ}
         hybridObjective H (fun k ↦ st.Wbar k * binaryDiagMatrix (st.sel k)) σSq β pRF pA
           (activeStreamCount st.sel) := by
   dsimp only
-  let P_act := pliAnalogPrefix hle st.P
-  let W_act := pliBasebandPrefix hle st.W
+  let P_act := pliAnalogPrefix hle st.P; let W_act := pliBasebandPrefix hle st.W
   have hmatch : ∀ k : Fin K, P_act * W_act k * binaryDiagMatrix (st.sel k) =
-      st.Wbar k * binaryDiagMatrix (st.sel k) := by
-    intro k
-    have hk0 : ‖st.Wbar k * binaryDiagMatrix (st.sel k) - st.P * st.W k‖ ^ 2 = 0 := by
-      have hle_sum : ‖st.Wbar k * binaryDiagMatrix (st.sel k) - st.P * st.W k‖ ^ 2 ≤ 0 :=
-        (Finset.single_le_sum (fun i _ ↦ sq_nonneg
-          ‖st.Wbar i * binaryDiagMatrix (st.sel i) - st.P * st.W i‖) (Finset.mem_univ k)).trans
-          hzero.le
-      exact le_antisymm hle_sum (sq_nonneg _)
-    have hsub0 : st.Wbar k * binaryDiagMatrix (st.sel k) - st.P * st.W k = 0 :=
-      norm_eq_zero.mp (sq_eq_zero_iff.mp hk0)
+      st.Wbar k * binaryDiagMatrix (st.sel k) := fun k ↦ by
+    have hk0 : ‖st.Wbar k * binaryDiagMatrix (st.sel k) - st.P * st.W k‖ ^ 2 = 0 :=
+      le_antisymm ((Finset.single_le_sum (fun i _ ↦
+        sq_nonneg ‖st.Wbar i * binaryDiagMatrix (st.sel i) - st.P * st.W i‖)
+        (Finset.mem_univ k)).trans hzero.le) (sq_nonneg _)
     rw [Matrix.mul_assoc, pliBasebandPrefix_mul_binaryDiagMatrix hle hmask k,
       pliAnalogPrefix_mul_pliBasebandPrefix hle st.P st.W htrail k]
-    exact (sub_eq_zero.mp hsub0).symm
+    exact (sub_eq_zero.mp (norm_eq_zero.mp (sq_eq_zero_iff.mp hk0))).symm
   have hfun : (fun k ↦ P_act * W_act k * binaryDiagMatrix (st.sel k)) =
       (fun k ↦ st.Wbar k * binaryDiagMatrix (st.sel k)) := funext hmatch
-  have hpow_hyb : totalTransmitPower (fun k ↦ P_act * W_act k * binaryDiagMatrix (st.sel k)) ≤
-      pMax := by
-    rw [hfun]; exact hpow
-  have hfeas : HybridFeasible mtRF pMax true D st.sel P_act W_act := by
-    rw [hybridFeasible_def]
-    refine ⟨hTs_rf, hpow_hyb, ?_⟩
-    simpa using isDiscreteDoublePhase_pliAnalogPrefix hle hdisc
-  refine ⟨hfeas, hmatch, ?_⟩
-  rw [hfun]
+  refine ⟨⟨hTs_rf, by rwa [hfun], by simpa using isDiscreteDoublePhase_pliAnalogPrefix hle hdisc⟩,
+    hmatch, by rw [hfun]⟩
 
 /-- Non-vacuity witness instantiating `PliState`, `pliDynamicStep_invariants`, and
 `extractDiscreteHybrid_of_residual_zero` for `K = 2, M_r = 2, M_t = 4, M_t^{RF} = 2, T_s = 2,
@@ -1317,60 +1453,45 @@ theorem pliState_witness :
   let Wbar : Fin 2 → Matrix (Fin 4) (Fin 2) ℂ := fun k ↦ P * W k
   let st : PliState 2 2 4 2 := ⟨Wbar, fun _ ↦ 1, fun _ ↦ 0, sel, P, W, 1⟩
   have hTs : activeStreamCount st.sel = 2 := by
-    rw [activeStreamCount_def]
-    simp [st, sel, Fin.sum_univ_two]
+    rw [activeStreamCount_def]; simp [st, sel, Fin.sum_univ_two]
   have hdisc : IsDiscreteDoublePhase 1 st.P := by
+    have hone : (1 : ℂ) ∈ discretePhaseSet 1 := ⟨⟨0, by decide⟩, by simp⟩
+    have hneg : (-1 : ℂ) ∈ discretePhaseSet 1 := ⟨⟨1, by decide⟩, by simp [Complex.exp_pi_mul_I]⟩
     refine ⟨Matrix.of ![![1, 1], ![1, 1], ![1, 1], ![1, 1]],
-      Matrix.of ![![1, -1], ![-1, 1], ![-1, -1], ![-1, -1]], ?_, ?_, ?_⟩
-    · intro i j
-      refine ⟨⟨0, by decide⟩, ?_⟩
-      fin_cases i <;> fin_cases j <;> simp
-    · intro i j
-      fin_cases i <;> fin_cases j
-      · exact ⟨⟨0, by decide⟩, by simp⟩
-      · exact ⟨⟨1, by decide⟩, by simp [Complex.exp_pi_mul_I]⟩
-      · exact ⟨⟨1, by decide⟩, by simp [Complex.exp_pi_mul_I]⟩
-      · exact ⟨⟨0, by decide⟩, by simp⟩
-      · exact ⟨⟨1, by decide⟩, by simp [Complex.exp_pi_mul_I]⟩
-      · exact ⟨⟨1, by decide⟩, by simp [Complex.exp_pi_mul_I]⟩
-      · exact ⟨⟨1, by decide⟩, by simp [Complex.exp_pi_mul_I]⟩
-      · exact ⟨⟨1, by decide⟩, by simp [Complex.exp_pi_mul_I]⟩
-    · ext i j
-      fin_cases i <;> fin_cases j <;> simp [st, P] <;> norm_num
-  have hmask : ∀ k : Fin 2, st.W k * binaryDiagMatrix (st.sel k) = st.W k := by
-    intro k
-    ext r j
-    fin_cases k <;> fin_cases r <;> fin_cases j <;>
+      Matrix.of ![![1, -1], ![-1, 1], ![-1, -1], ![-1, -1]],
+      fun i j ↦ by fin_cases i <;> fin_cases j <;> simpa using hone,
+      fun i j ↦ by fin_cases i <;> fin_cases j <;> first | simpa using hone | simpa using hneg,
+      by ext i j; fin_cases i <;> fin_cases j <;> simp [st, P] <;> norm_num⟩
+  have hmask : ∀ k : Fin 2, st.W k * binaryDiagMatrix (st.sel k) = st.W k := fun k ↦ by
+    ext r j; fin_cases k <;> fin_cases r <;> fin_cases j <;>
       simp [st, W, sel, Matrix.mul_apply, binaryDiagMatrix_def]
   have hpow : totalTransmitPower (fun k ↦ st.Wbar k * binaryDiagMatrix (st.sel k)) ≤ 8 := by
-    rw [totalTransmitPower_def]
-    have h0 : ‖st.Wbar 0 * binaryDiagMatrix (st.sel 0)‖ ^ 2 = 4 := by
+    rw [totalTransmitPower_def, Fin.sum_univ_two]
+    have hnorm : ∀ k : Fin 2, ‖st.Wbar k * binaryDiagMatrix (st.sel k)‖ ^ 2 = 4 := fun k ↦ by
       rw [Matrix.frobenius_norm_sq_eq_sum_normSq]
-      simp [st, Wbar, P, W, sel, Matrix.mul_apply, binaryDiagMatrix_def, Complex.normSq,
-        Fin.sum_univ_four]
-      norm_num
-    have h1 : ‖st.Wbar 1 * binaryDiagMatrix (st.sel 1)‖ ^ 2 = 4 := by
-      rw [Matrix.frobenius_norm_sq_eq_sum_normSq]
-      simp [st, Wbar, P, W, sel, Matrix.mul_apply, binaryDiagMatrix_def, Complex.normSq,
-        Fin.sum_univ_four]
-      norm_num
-    rw [Fin.sum_univ_two, h0, h1]
-    norm_num
-  have hle : activeStreamCount st.sel ≤ 2 := hTs.le
-  have htrail : ∀ k : Fin 2, ∀ r : Fin 2, activeStreamCount st.sel ≤ r.1 →
-      ∀ j : Fin 2, st.W k r j = 0 := by
-    intro k r hr
-    omega
-  have hzero : ∑ k : Fin 2, ‖st.Wbar k * binaryDiagMatrix (st.sel k) - st.P * st.W k‖ ^ 2 = 0 := by
-    refine Finset.sum_eq_zero fun k _ ↦ ?_
-    have hmul : st.Wbar k * binaryDiagMatrix (st.sel k) = st.P * st.W k := by
-      dsimp only [st, Wbar]
-      rw [Matrix.mul_assoc, hmask k]
-    simp [hmul]
-  have hext := (extractDiscreteHybrid_of_residual_zero (fun _ ↦ (0 : Matrix (Fin 2) (Fin 4) ℂ))
-    2 1 (1 / 2) 1 0 1 st (by omega) hle hdisc hmask htrail hzero hpow).1
-  exact ⟨hTs, hdisc, hmask, hext⟩
+      fin_cases k <;>
+        (simp [st, Wbar, P, W, sel, Matrix.mul_apply, binaryDiagMatrix_def, Complex.normSq,
+          Fin.sum_univ_four]; norm_num)
+    rw [hnorm 0, hnorm 1]; norm_num
+  have hzero : ∑ k : Fin 2, ‖st.Wbar k * binaryDiagMatrix (st.sel k) - st.P * st.W k‖ ^ 2 = 0 :=
+    Finset.sum_eq_zero fun k _ ↦ by
+      have hmul : st.Wbar k * binaryDiagMatrix (st.sel k) = st.P * st.W k := by
+        dsimp only [st, Wbar]; rw [Matrix.mul_assoc, hmask k]
+      simp [hmul]
+  exact ⟨hTs, hdisc, hmask,
+    (extractDiscreteHybrid_of_residual_zero (fun _ ↦ (0 : Matrix (Fin 2) (Fin 4) ℂ))
+      2 1 (1 / 2) 1 0 1 st (by omega) hTs.le hdisc hmask (fun _ _ hr ↦ by omega) hzero hpow).1⟩
 
 end DynamicPrefixAndExtraction
+
+attribute [nolint defsWithUnderscore]
+  pliAnalogSubproblemObj pliContinuousAnalogMinimizer nearestDoubleDiscretePhase
+  quantizeAnalogMatrix pliOptimalBasebandCol pliOptimalBasebandMatrix PliState
+  PliState.Wbar PliState.Γ PliState.Z PliState.sel PliState.P PliState.W PliState.rho
+  pliZStep pliGammaStep pliBeamformerStep pliBisectionBeamformerStep pliAnalogStepFrom
+  pliAnalogStep pliBasebandStep pliAnalogPrefix pliBasebandPrefix pliAnalogPrefixObj
+  pliDynamicAnalogMatrix pliDynamicBasebandMatrix pliAnalogExtend pliBasebandExtend
+  pliDynamicAnalogStep pliDynamicBasebandStep pliInnerStep pliInnerStepBisection
+  pliInnerLoop pliOuterStep runPli
 
 end Papers.arxiv_2312_15757

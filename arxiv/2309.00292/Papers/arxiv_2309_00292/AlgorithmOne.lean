@@ -37,16 +37,18 @@ collective of compassless automata on square lattice of width 2* (`arXiv:2309.00
 ## Main results
 
 - `coord_alg1InitPos`: the centroid of `alg1InitPos i` equals `(i - 1/5, 1/5)` (`main.tex:373`).
-- `alg1_iteration`: every execution starting from `alg1InitPos i` advances deterministically to
-  `alg1InitPos (i + 1)` in either `9` steps (when line 4 selects `(i + 1, 1)`) or `11` steps
-  (when line 4 selects `(i + 2, 0)`), maintaining `diameter ≤ 2` and strict neighbor matching at
-  every intermediate step.
+- `alg1_iteration`, `alg1_iteration_strict`: every execution starting from `alg1InitPos i`
+  advances deterministically to `alg1InitPos (i + 1)` in either `9` steps (when line 4 selects
+  `(i + 1, 1)`) or `11` steps (when line 4 selects `(i + 2, 0)`), maintaining `diameter ≤ 2`
+  and `StrictValidMove` at every intermediate step.
+- `alg1_strictValidMove_all`: every execution of `alg1Collective` from `alg1InitPos i` satisfies
+  `StrictValidMove` at every time step `t : ℕ`.
 - `alg1_isDirected`: `alg1Collective` performs directed movement from `alg1InitPos i` with
   `c₁ = 2`, `c₂ = 11`, and checkpoint displacement `(1, 0)` for every `i : ℤ`.
 - `theorem_two`: there exists a collective of one automaton and four pebbles that performs
   directed movement on `Lattice2` (`main.tex:289-291`).
-- `alg1_both_branches_exist`: both the `9`-step and `11`-step branches are realized by valid
-  directed executions of `alg1Collective`.
+- `alg1_both_branches_exist`, `alg1_branches_uniform`: both the `9`-step and `11`-step branches
+  are realized by valid uniform directed executions of `alg1Collective`.
 -/
 
 public section
@@ -516,15 +518,47 @@ theorem coord_alg1InitPos (i : ℤ) :
   rw [alg1InitPos_eq, coord_translatePos, hbase]
   ext <;> ring
 
+private lemma strictValidMove_translatePos (dx : ℤ) (c1 c2 : Config 4)
+    (h : StrictValidMove c1 (c1 0) (activeOutput alg1Collective c1 ()) (c2 0)) :
+    StrictValidMove (translatePos dx c1) ((translatePos dx c1) 0)
+      (activeOutput alg1Collective (translatePos dx c1) ()) ((translatePos dx c2) 0) := by
+  have hact : activeOutput alg1Collective (translatePos dx c1) () =
+      activeOutput alg1Collective c1 () := by
+    rw [alg1_activeOutput_eq, alg1_activeOutput_eq]
+    change alg1ActiveOutput (observe (translatePos dx c1) (translateVertex dx (c1 0))) =
+      alg1ActiveOutput (observe c1 (c1 0))
+    rw [observe_translatePos]
+  rw [hact]
+  cases hy : activeOutput alg1Collective c1 () with
+  | stay =>
+    rw [hy] at h
+    change c2 0 = c1 0 at h
+    change translateVertex dx (c2 0) = translateVertex dx (c1 0)
+    exact congrArg (translateVertex dx) h
+  | move s =>
+    rw [hy] at h
+    change c2 0 ∈ neighbors (c1 0) ∧ occupants c1 (c2 0) = s at h
+    change translateVertex dx (c2 0) ∈ neighbors (translateVertex dx (c1 0)) ∧
+      occupants (translatePos dx c1) (translateVertex dx (c2 0)) = s
+    refine ⟨?_, ?_⟩
+    · rw [neighbors_translateVertex]
+      exact Finset.mem_image_of_mem _ h.1
+    · rw [occupants_translatePos]
+      exact h.2
+
 /-- One iteration of Algorithm 1 starting at time `t` in configuration `alg1InitPos i` completes
 in either `9` steps (`if`-branch, lines 6–9) or `11` steps (`else`-branch, lines 11–16), arriving
-at `alg1InitPos (i + 1)` while maintaining `diameter ≤ 2` at every intermediate step
+at `alg1InitPos (i + 1)` while maintaining `diameter ≤ 2` and `StrictValidMove` at every step
 (`main.tex:339-387`). -/
-theorem alg1_iteration {initPos : Config 4} (e : Execution alg1Collective initPos)
+theorem alg1_iteration_strict {initPos : Config 4} (e : Execution alg1Collective initPos)
     (t : ℕ) (i : ℤ) (ht : e.pos t = alg1InitPos i) :
     ∃ dt : ℕ, (dt = 9 ∨ dt = 11) ∧
       e.pos (t + dt) = alg1InitPos (i + 1) ∧
-      ∀ s : ℕ, s ≤ dt → diameter (e.pos (t + s)) ≤ 2 := by
+      (∀ s : ℕ, s ≤ dt → diameter (e.pos (t + s)) ≤ 2) ∧
+      ∀ s : ℕ, s < dt →
+        StrictValidMove (e.pos (t + s)) (e.pos (t + s) 0)
+          (activeOutput alg1Collective (e.pos (t + s)) (e.state (t + s)))
+          (e.pos (t + s + 1) 0) := by
   have hstep : ∀ k : ℕ, ValidStep alg1Collective (e.pos k) () (e.pos (k + 1)) := fun k ↦
     e.step_valid k
   have ht' : e.pos t = translatePos i cfg0 := ht
@@ -547,19 +581,38 @@ theorem alg1_iteration {initPos : Config 4} (e : Execution alg1Collective initPo
       step_translate_unique i step_8a_end.1 (h8a ▸ hstep (t + 8))
     have hend : e.pos (t + 9) = alg1InitPos (i + 1) := by
       rw [h9a, cfgEnd_eq_translate, translatePos_add, alg1InitPos_eq]
-    refine ⟨9, Or.inl rfl, hend, fun s hs ↦ ?_⟩
-    have hd := diameter_cfg_le_two
-    interval_cases s
-    · rw [Nat.add_zero, ht', diameter_translatePos]; exact hd.1
-    · rw [h1, diameter_translatePos]; exact hd.2.1
-    · rw [h2, diameter_translatePos]; exact hd.2.2.1
-    · rw [h3a, diameter_translatePos]; exact hd.2.2.2.1
-    · rw [h4a, diameter_translatePos]; exact hd.2.2.2.2.1
-    · rw [h5a, diameter_translatePos]; exact hd.2.2.2.2.2.1
-    · rw [h6a, diameter_translatePos]; exact hd.2.2.2.2.2.2.1
-    · rw [h7a, diameter_translatePos]; exact hd.2.2.2.2.2.2.2.1
-    · rw [h8a, diameter_translatePos]; exact hd.2.2.2.2.2.2.2.2.1
-    · rw [hend, alg1InitPos_eq, diameter_translatePos]; exact hd.1
+    refine ⟨9, Or.inl rfl, hend, fun s hs ↦ ?_, fun s hs ↦ ?_⟩
+    · have hd := diameter_cfg_le_two
+      interval_cases s
+      · rw [Nat.add_zero, ht', diameter_translatePos]; exact hd.1
+      · rw [h1, diameter_translatePos]; exact hd.2.1
+      · rw [h2, diameter_translatePos]; exact hd.2.2.1
+      · rw [h3a, diameter_translatePos]; exact hd.2.2.2.1
+      · rw [h4a, diameter_translatePos]; exact hd.2.2.2.2.1
+      · rw [h5a, diameter_translatePos]; exact hd.2.2.2.2.2.1
+      · rw [h6a, diameter_translatePos]; exact hd.2.2.2.2.2.2.1
+      · rw [h7a, diameter_translatePos]; exact hd.2.2.2.2.2.2.2.1
+      · rw [h8a, diameter_translatePos]; exact hd.2.2.2.2.2.2.2.2.1
+      · rw [hend, alg1InitPos_eq, diameter_translatePos]; exact hd.1
+    · interval_cases s
+      · rw [Nat.add_zero, ht', h1]
+        exact strictValidMove_translatePos i cfg0 cfg1 step_0_1.2.2
+      · rw [h1, h2]
+        exact strictValidMove_translatePos i cfg1 cfg2 step_1_2.2.2
+      · rw [h2, h3a]
+        exact strictValidMove_translatePos i cfg2 cfg3a step_2_branch.2.2.2.1
+      · rw [h3a, h4a]
+        exact strictValidMove_translatePos i cfg3a cfg4a step_3a_4a.2.2
+      · rw [h4a, h5a]
+        exact strictValidMove_translatePos i cfg4a cfg5a step_4a_5a.2.2
+      · rw [h5a, h6a]
+        exact strictValidMove_translatePos i cfg5a cfg6a step_5a_6a.2.2
+      · rw [h6a, h7a]
+        exact strictValidMove_translatePos i cfg6a cfg7a step_6a_7a.2.2
+      · rw [h7a, h8a]
+        exact strictValidMove_translatePos i cfg7a cfg8a step_7a_8a.2.2
+      · rw [h8a, h9a]
+        exact strictValidMove_translatePos i cfg8a cfgEnd step_8a_end.2.2
   · have h4b : e.pos (t + 4) = translatePos i cfg4b :=
       step_translate_unique i step_3b_4b.1 (h3b ▸ hstep (t + 3))
     have h5b : e.pos (t + 5) = translatePos i cfg5b :=
@@ -578,21 +631,115 @@ theorem alg1_iteration {initPos : Config 4} (e : Execution alg1Collective initPo
       step_translate_unique i step_8a_end.1 (h10b ▸ hstep (t + 10))
     have hend : e.pos (t + 11) = alg1InitPos (i + 1) := by
       rw [h11b, cfgEnd_eq_translate, translatePos_add, alg1InitPos_eq]
-    refine ⟨11, Or.inr rfl, hend, fun s hs ↦ ?_⟩
-    have hd := diameter_cfg_le_two
-    interval_cases s
-    · rw [Nat.add_zero, ht', diameter_translatePos]; exact hd.1
-    · rw [h1, diameter_translatePos]; exact hd.2.1
-    · rw [h2, diameter_translatePos]; exact hd.2.2.1
-    · rw [h3b, diameter_translatePos]; exact hd.2.2.2.2.2.2.2.2.2.1
-    · rw [h4b, diameter_translatePos]; exact hd.2.2.2.2.2.2.2.2.2.2.1
-    · rw [h5b, diameter_translatePos]; exact hd.2.2.2.2.2.2.2.2.2.2.2.1
-    · rw [h6b, diameter_translatePos]; exact hd.2.2.2.2.2.2.2.2.2.2.2.2.1
-    · rw [h7b, diameter_translatePos]; exact hd.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-    · rw [h8b, diameter_translatePos]; exact hd.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-    · rw [h9b, diameter_translatePos]; exact hd.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
-    · rw [h10b, diameter_translatePos]; exact hd.2.2.2.2.2.2.2.2.1
-    · rw [hend, alg1InitPos_eq, diameter_translatePos]; exact hd.1
+    refine ⟨11, Or.inr rfl, hend, fun s hs ↦ ?_, fun s hs ↦ ?_⟩
+    · have hd := diameter_cfg_le_two
+      interval_cases s
+      · rw [Nat.add_zero, ht', diameter_translatePos]; exact hd.1
+      · rw [h1, diameter_translatePos]; exact hd.2.1
+      · rw [h2, diameter_translatePos]; exact hd.2.2.1
+      · rw [h3b, diameter_translatePos]; exact hd.2.2.2.2.2.2.2.2.2.1
+      · rw [h4b, diameter_translatePos]; exact hd.2.2.2.2.2.2.2.2.2.2.1
+      · rw [h5b, diameter_translatePos]; exact hd.2.2.2.2.2.2.2.2.2.2.2.1
+      · rw [h6b, diameter_translatePos]; exact hd.2.2.2.2.2.2.2.2.2.2.2.2.1
+      · rw [h7b, diameter_translatePos]; exact hd.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+      · rw [h8b, diameter_translatePos]; exact hd.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+      · rw [h9b, diameter_translatePos]; exact hd.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
+      · rw [h10b, diameter_translatePos]; exact hd.2.2.2.2.2.2.2.2.1
+      · rw [hend, alg1InitPos_eq, diameter_translatePos]; exact hd.1
+    · interval_cases s
+      · rw [Nat.add_zero, ht', h1]
+        exact strictValidMove_translatePos i cfg0 cfg1 step_0_1.2.2
+      · rw [h1, h2]
+        exact strictValidMove_translatePos i cfg1 cfg2 step_1_2.2.2
+      · rw [h2, h3b]
+        exact strictValidMove_translatePos i cfg2 cfg3b step_2_branch.2.2.2.2
+      · rw [h3b, h4b]
+        exact strictValidMove_translatePos i cfg3b cfg4b step_3b_4b.2.2
+      · rw [h4b, h5b]
+        exact strictValidMove_translatePos i cfg4b cfg5b step_4b_5b.2.2
+      · rw [h5b, h6b]
+        exact strictValidMove_translatePos i cfg5b cfg6b step_5b_6b.2.2
+      · rw [h6b, h7b]
+        exact strictValidMove_translatePos i cfg6b cfg7b step_6b_7b.2.2
+      · rw [h7b, h8b]
+        exact strictValidMove_translatePos i cfg7b cfg8b step_7b_8b.2.2
+      · rw [h8b, h9b]
+        exact strictValidMove_translatePos i cfg8b cfg9b step_8b_9b.2.2
+      · rw [h9b, h10b]
+        exact strictValidMove_translatePos i cfg9b cfg8a step_9b_8a.2.2
+      · rw [h10b, h11b]
+        exact strictValidMove_translatePos i cfg8a cfgEnd step_8a_end.2.2
+
+/-- One iteration of Algorithm 1 starting at time `t` in configuration `alg1InitPos i` completes
+in either `9` steps (`if`-branch, lines 6–9) or `11` steps (`else`-branch, lines 11–16), arriving
+at `alg1InitPos (i + 1)` while maintaining `diameter ≤ 2` at every intermediate step
+(`main.tex:339-387`). -/
+theorem alg1_iteration {initPos : Config 4} (e : Execution alg1Collective initPos)
+    (t : ℕ) (i : ℤ) (ht : e.pos t = alg1InitPos i) :
+    ∃ dt : ℕ, (dt = 9 ∨ dt = 11) ∧
+      e.pos (t + dt) = alg1InitPos (i + 1) ∧
+      ∀ s : ℕ, s ≤ dt → diameter (e.pos (t + s)) ≤ 2 := by
+  obtain ⟨dt, hdt, hend, hdiam, _⟩ := alg1_iteration_strict e t i ht
+  exact ⟨dt, hdt, hend, hdiam⟩
+
+/-- Every execution of `alg1Collective` starting from `alg1InitPos i` satisfies strict neighbor
+matching (`StrictValidMove`) at every time step `t : ℕ`, never invoking the stay-in-place fallback
+of `ValidMove`. -/
+theorem alg1_strictValidMove_all (i : ℤ) (e : Execution alg1Collective (alg1InitPos i))
+    (t : ℕ) :
+    StrictValidMove (e.pos t) (e.pos t 0)
+      (activeOutput alg1Collective (e.pos t) (e.state t)) (e.pos (t + 1) 0) := by
+  classical
+  let stepRec : ∀ k : ℕ, { τ : ℕ // e.pos τ = alg1InitPos (i + k) } := fun k ↦
+    Nat.rec ⟨0, by simpa using e.pos_zero⟩
+      (fun m ih ↦
+        let hiter := alg1_iteration_strict e ih.1 (i + m) ih.2
+        ⟨ih.1 + hiter.choose, by
+          have heq : (i + (m : ℤ)) + 1 = i + ((m + 1 : ℕ) : ℤ) := by omega
+          rw [← heq]
+          exact hiter.choose_spec.2.1⟩) k
+  let T : ℕ → ℕ := fun k ↦ (stepRec k).1
+  have hT_pos : ∀ k : ℕ, e.pos (T k) = alg1InitPos (i + k) := fun k ↦ (stepRec k).2
+  have hT_strict : ∀ k : ℕ,
+      0 < T (k + 1) - T k ∧
+      ∀ s : ℕ, s < T (k + 1) - T k →
+        StrictValidMove (e.pos (T k + s)) (e.pos (T k + s) 0)
+          (activeOutput alg1Collective (e.pos (T k + s)) (e.state (T k + s)))
+          (e.pos (T k + s + 1) 0) := by
+    intro k
+    have hspec := (alg1_iteration_strict e (T k) (i + k) (hT_pos k)).choose_spec
+    have hdiff : T (k + 1) - T k =
+        (alg1_iteration_strict e (T k) (i + k) (hT_pos k)).choose := by
+      change (T k + (alg1_iteration_strict e (T k) (i + k) (hT_pos k)).choose) - T k = _
+      omega
+    rw [hdiff]
+    exact ⟨by rcases hspec.1 with h9 | h11 <;> omega, hspec.2.2.2⟩
+  have hT_gt : ∀ k : ℕ, T k < T (k + 1) := by
+    intro k
+    have hpos := (hT_strict k).1
+    have hle : T k ≤ T (k + 1) := Nat.le_add_right _ _
+    omega
+  have hT_ge : ∀ k : ℕ, k ≤ T k := by
+    intro k
+    induction k with
+    | zero => omega
+    | succ k ih =>
+      have := hT_gt k
+      omega
+  have hex : ∃ k : ℕ, t < T (k + 1) := ⟨t, lt_of_le_of_lt (hT_ge t) (hT_gt t)⟩
+  set k : ℕ := Nat.find hex with hk_def
+  have hlt : t < T (k + 1) := Nat.find_spec hex
+  have hge : T k ≤ t := by
+    cases hk : k with
+    | zero => exact Nat.zero_le t
+    | succ m =>
+      have hmlt : m < Nat.find hex := by rw [← hk_def, hk]; exact Nat.lt_succ_self m
+      have hnot : ¬ (t < T (m + 1)) := Nat.find_min hex hmlt
+      omega
+  have hs : t - T k < T (k + 1) - T k := by omega
+  have hrew : T k + (t - T k) = t := by omega
+  have hres := (hT_strict k).2 (t - T k) hs
+  rwa [hrew] at hres
 
 /-! ### Main Positive Result: Directed Movement of Algorithm 1 and Theorem 2 -/
 
@@ -790,6 +937,67 @@ and an `11`-step uniform execution (the `else`-branch), both strictly directed. 
 theorem alg1_both_branches_exist :
     IsDirectedExec alg1Branch1Exec ∧ IsDirectedExec alg1Branch2Exec :=
   ⟨alg1_isDirected 0 alg1Branch1Exec, alg1_isDirected 0 alg1Branch2Exec⟩
+
+/-- Both explicit branch executions (`alg1Branch1Exec` with period `9` and `alg1Branch2Exec` with
+period `11`) satisfy uniform directed movement (`main.tex:144`). -/
+theorem alg1_branches_uniform :
+    IsUniformDirectedExec alg1Branch1Exec ∧ IsUniformDirectedExec alg1Branch2Exec := by
+  have hd := diameter_cfg_le_two
+  constructor
+  · refine ⟨2, 9, (1, 0), by decide, by decide, ?_, fun k ↦ 9 * k, rfl, ?_, ?_⟩
+    · intro t
+      change diameter (alg1Branch1Pos t) ≤ 2
+      dsimp only [alg1Branch1Pos]
+      rw [diameter_translatePos]
+      have hrm : t % 9 < 9 := Nat.mod_lt t (by omega)
+      generalize t % 9 = r at hrm
+      interval_cases r
+      · exact hd.1
+      · exact hd.2.1
+      · exact hd.2.2.1
+      · exact hd.2.2.2.1
+      · exact hd.2.2.2.2.1
+      · exact hd.2.2.2.2.2.1
+      · exact hd.2.2.2.2.2.2.1
+      · exact hd.2.2.2.2.2.2.2.1
+      · exact hd.2.2.2.2.2.2.2.2.1
+    · intro k; dsimp only; omega
+    · intro k
+      have hpos : ∀ m : ℕ, alg1Branch1Exec.pos (9 * m) = alg1InitPos (m : ℤ) := fun m ↦ by
+        change alg1Branch1Pos (9 * m) = alg1InitPos (m : ℤ)
+        simp [alg1Branch1Pos, alg1InitPos_eq, Nat.mul_mod_right]
+      rw [hpos (k + 1), hpos k, coord_alg1InitPos, coord_alg1InitPos]
+      ext
+      · simp only [Prod.fst_sub]; push_cast; ring
+      · simp only [Prod.snd_sub]; norm_num
+  · refine ⟨2, 11, (1, 0), by decide, by decide, ?_, fun k ↦ 11 * k, rfl, ?_, ?_⟩
+    · intro t
+      change diameter (alg1Branch2Pos t) ≤ 2
+      dsimp only [alg1Branch2Pos]
+      rw [diameter_translatePos]
+      have hrm : t % 11 < 11 := Nat.mod_lt t (by omega)
+      generalize t % 11 = r at hrm
+      interval_cases r
+      · exact hd.1
+      · exact hd.2.1
+      · exact hd.2.2.1
+      · exact hd.2.2.2.2.2.2.2.2.2.1
+      · exact hd.2.2.2.2.2.2.2.2.2.2.1
+      · exact hd.2.2.2.2.2.2.2.2.2.2.2.1
+      · exact hd.2.2.2.2.2.2.2.2.2.2.2.2.1
+      · exact hd.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+      · exact hd.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+      · exact hd.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
+      · exact hd.2.2.2.2.2.2.2.2.1
+    · intro k; dsimp only; omega
+    · intro k
+      have hpos : ∀ m : ℕ, alg1Branch2Exec.pos (11 * m) = alg1InitPos (m : ℤ) := fun m ↦ by
+        change alg1Branch2Pos (11 * m) = alg1InitPos (m : ℤ)
+        simp [alg1Branch2Pos, alg1InitPos_eq, Nat.mul_mod_right]
+      rw [hpos (k + 1), hpos k, coord_alg1InitPos, coord_alg1InitPos]
+      ext
+      · simp only [Prod.fst_sub]; push_cast; ring
+      · simp only [Prod.snd_sub]; norm_num
 
 /-- Mixed execution of `alg1Collective` taking the `11`-step `else`-branch in iteration `0` and
 the `9`-step `if`-branch in every subsequent iteration `k ≥ 1`. -/

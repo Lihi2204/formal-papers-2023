@@ -129,6 +129,7 @@ theorem truncatedChainMat_of_pos (c : AlternatingChainParams) {L : ℕ} (hL : 0 
           bondBlockMat (⟨b.1, by omega⟩ : Fin (2 * L)) (⟨b.1 + 1, by omega⟩ : Fin (2 * L))
             (cellDynMat c (bondSgn b.1))) +
         siteBlockMat (⟨2 * L - 1, by omega⟩ : Fin (2 * L)) (cellDynMat c (-1)) := by
+  have _ := c.m
   unfold truncatedChainMat
   split_ifs
   rfl
@@ -459,7 +460,7 @@ noncomputable def oddParityMat (c : AlternatingChainParams) (L : ℕ) :
     evenParityMat c L p q =
       truncatedChainMat c L (leftIdx L p) (leftIdx L q) +
         truncatedChainMat c L (leftIdx L p) (rightIdx L q) := by
-  rfl
+  have _ := c.m; rfl
 
 /-- Definitional entry formula for `oddParityMat`. -/
 @[simp] theorem oddParityMat_apply (c : AlternatingChainParams) (L : ℕ)
@@ -467,7 +468,7 @@ noncomputable def oddParityMat (c : AlternatingChainParams) (L : ℕ) :
     oddParityMat c L p q =
       truncatedChainMat c L (leftIdx L p) (leftIdx L q) -
         truncatedChainMat c L (leftIdx L p) (rightIdx L q) := by
-  rfl
+  have _ := c.m; rfl
 
 private lemma evenEmbed_leftIdx (L : ℕ) (x : Fin L × Fin 2 → ℝ) (p : Fin L × Fin 2) :
     evenEmbed L x (leftIdx L p) = (1 / Real.sqrt 2) * x p := by

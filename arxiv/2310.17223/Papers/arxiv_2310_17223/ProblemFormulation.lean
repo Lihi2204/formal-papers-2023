@@ -81,8 +81,7 @@ theorem inProcClass_def [Nonempty 𝓧] [MeasurableSpace 𝔸] [DiscreteMeasurab
     (A : ControlPolicy 𝓧 𝔸) (T : PathSpace 𝓧 → WithTop ℕ) :
     inProcClass M γ A T ↔
       IsStoppingTime (obsFiltration 𝓧) T ∧
-        ENNReal.ofReal γ ≤ ∫⁻ ω, ENat.toENNReal (T ω) ∂(Pinf M A) := by
-  rfl
+        ENNReal.ofReal γ ≤ ∫⁻ ω, ENat.toENNReal (T ω) ∂(Pinf M A) := by rfl
 
 /-- Monotonicity of `inProcClass` in the false-alarm bound `γ`. -/
 theorem inProcClass_mono [Nonempty 𝓧] [MeasurableSpace 𝔸] [DiscreteMeasurableSpace 𝔸]
@@ -136,8 +135,7 @@ noncomputable def lordenCost [Nonempty 𝓧] [MeasurableSpace 𝔸] [DiscreteMea
 theorem lordenCost_def [Nonempty 𝓧] [MeasurableSpace 𝔸] [DiscreteMeasurableSpace 𝔸]
     (M : DensityModel lam 𝔸 Θ) (θ : Θ)
     (A : ControlPolicy 𝓧 𝔸) (T : PathSpace 𝓧 → WithTop ℕ) :
-    lordenCost M θ A T = lordenDelay (obsFiltration 𝓧) (fun ν ↦ Ppost M ν θ A) T := by
-  rfl
+    lordenCost M θ A T = lordenDelay (obsFiltration 𝓧) (fun ν ↦ Ppost M ν θ A) T := by rfl
 
 /-- Minimax optimal Lorden delay `inf_{(A, T) ∈ 𝒞_γ} 𝒥_θ(A, T)` (`eq:opt_prob`). -/
 noncomputable def optDelay [Nonempty 𝓧] [MeasurableSpace 𝔸] [DiscreteMeasurableSpace 𝔸]
@@ -150,8 +148,7 @@ theorem optDelay_def [Nonempty 𝓧] [MeasurableSpace 𝔸] [DiscreteMeasurableS
     (M : DensityModel lam 𝔸 Θ) (γ : ℝ) (θ : Θ) :
     optDelay M γ θ =
       ⨅ (A : ControlPolicy 𝓧 𝔸) (T : PathSpace 𝓧 → WithTop ℕ) (_ : inProcClass M γ A T),
-        lordenCost M θ A T := by
-  rfl
+        lordenCost M θ A T := by rfl
 
 /-- Any procedure `(A, T) ∈ 𝒞_γ` gives an upper bound `optDelay M γ θ ≤ lordenCost M θ A T`. -/
 theorem optDelay_le_of_inProcClass [Nonempty 𝓧] [MeasurableSpace 𝔸] [DiscreteMeasurableSpace 𝔸]
@@ -175,12 +172,12 @@ noncomputable def klStep (M : DensityModel lam 𝔸 Θ) (θ : Θ) (a : 𝔸) : �
 
 /-- Definitional formula for `klStep`. -/
 theorem klStep_def (M : DensityModel lam 𝔸 Θ) (θ : Θ) (a : 𝔸) :
-    klStep M θ a = (klDiv (M.postStepMeasure θ a) (M.preStepMeasure a)).toReal := by
-  rfl
+    klStep M θ a = (klDiv (M.postStepMeasure θ a) (M.preStepMeasure a)).toReal := by rfl
 
 /-- `klStep` is always nonnegative. -/
-theorem klStep_nonneg (M : DensityModel lam 𝔸 Θ) (θ : Θ) (a : 𝔸) : 0 ≤ klStep M θ a :=
-  ENNReal.toReal_nonneg
+theorem klStep_nonneg (M : DensityModel lam 𝔸 Θ) (θ : Θ) (a : 𝔸) : 0 ≤ klStep M θ a := by
+  rw [klStep_def M θ a]
+  exact ENNReal.toReal_nonneg
 
 /-- Post-change pairwise Kullback–Leibler divergence `D(f_a^θ || f_a^u)`. -/
 noncomputable def klPost (M : DensityModel lam 𝔸 Θ) (θ u : Θ) (a : 𝔸) : ℝ :=
@@ -188,17 +185,17 @@ noncomputable def klPost (M : DensityModel lam 𝔸 Θ) (θ u : Θ) (a : 𝔸) :
 
 /-- Definitional formula for `klPost`. -/
 theorem klPost_def (M : DensityModel lam 𝔸 Θ) (θ u : Θ) (a : 𝔸) :
-    klPost M θ u a = (klDiv (M.postStepMeasure θ a) (M.postStepMeasure u a)).toReal := by
-  rfl
+    klPost M θ u a = (klDiv (M.postStepMeasure θ a) (M.postStepMeasure u a)).toReal := by rfl
 
 /-- `klPost` is always nonnegative. -/
-theorem klPost_nonneg (M : DensityModel lam 𝔸 Θ) (θ u : Θ) (a : 𝔸) : 0 ≤ klPost M θ u a :=
-  ENNReal.toReal_nonneg
+theorem klPost_nonneg (M : DensityModel lam 𝔸 Θ) (θ u : Θ) (a : 𝔸) : 0 ≤ klPost M θ u a := by
+  rw [klPost_def M θ u a]
+  exact ENNReal.toReal_nonneg
 
 /-- `klPost M θ θ a = 0`. -/
 @[simp]
 theorem klPost_self (M : DensityModel lam 𝔸 Θ) (θ : Θ) (a : 𝔸) : klPost M θ θ a = 0 := by
-  simp [klPost_def]
+  simp [klPost_def M θ θ a]
 
 /-- Optimal Kullback–Leibler divergence `I^θ := max_{a ∈ 𝔸} I_a^θ` (`paper.tex:273`). -/
 noncomputable def maxKL (M : DensityModel lam 𝔸 Θ) [Fintype 𝔸] [Nonempty 𝔸] (θ : Θ) : ℝ :=
@@ -206,8 +203,7 @@ noncomputable def maxKL (M : DensityModel lam 𝔸 Θ) [Fintype 𝔸] [Nonempty 
 
 /-- Definitional formula for `maxKL`. -/
 theorem maxKL_def (M : DensityModel lam 𝔸 Θ) [Fintype 𝔸] [Nonempty 𝔸] (θ : Θ) :
-    maxKL M θ = Finset.univ.sup' Finset.univ_nonempty (fun a ↦ klStep M θ a) := by
-  rfl
+    maxKL M θ = Finset.univ.sup' Finset.univ_nonempty (fun a ↦ klStep M θ a) := by rfl
 
 /-- `klStep M θ a ≤ maxKL M θ` for every action `a`. -/
 theorem klStep_le_maxKL (M : DensityModel lam 𝔸 Θ) [Fintype 𝔸] [Nonempty 𝔸] (θ : Θ) (a : 𝔸) :
@@ -240,18 +236,18 @@ noncomputable def crossLLRMean (M : DensityModel lam 𝔸 Θ) (θ u : Θ) (a : �
 /-- Definitional formula for `crossLLRMean`. -/
 theorem crossLLRMean_def (M : DensityModel lam 𝔸 Θ) (θ u : Θ) (a : 𝔸) :
     crossLLRMean M θ u a =
-      ∫ x, Real.log (M.fPost u a x / M.fPre a x) ∂(M.postStepMeasure θ a) := by
-  unfold crossLLRMean
-  rfl
+      ∫ x, Real.log (M.fPost u a x / M.fPre a x) ∂(M.postStepMeasure θ a) := by rfl
 
 /-- Dominating-measure integral expression `B_a(θ, u) = ∫ f_a^θ(x) log(f_a^u(x)/f_a^{θ₀}(x)) dλ`.
 -/
 theorem crossLLRMean_eq_integral_lam (M : DensityModel lam 𝔸 Θ) (θ u : Θ) (a : 𝔸) :
     crossLLRMean M θ u a =
       ∫ x, M.fPost θ a x * Real.log (M.fPost u a x / M.fPre a x) ∂lam := by
-  rw [crossLLRMean_def, DensityModel.postStepMeasure_def]
-  exact TauCeti.Probability.integral_withDensity_ofReal
-    (M.measurable_fPost θ a).aemeasurable (ae_of_all lam (M.fPost_nonneg θ a)) _
+  rw [crossLLRMean_def M θ u a, DensityModel.postStepMeasure_def M θ a,
+    integral_withDensity_eq_integral_toReal_smul (M.measurable_fPost θ a).ennreal_ofReal
+      (ae_of_all lam fun _ ↦ ENNReal.ofReal_lt_top)]
+  refine integral_congr_ae (ae_of_all lam fun x ↦ ?_)
+  simp [ENNReal.toReal_ofReal (M.fPost_nonneg θ a x)]
 
 /-- Assumption A2 (`ass:a2`): every post-change parameter `θ` is distinguishable from `θ₀` by at
 least one action `a`, i.e., `0 < I_a^θ`. -/
@@ -260,8 +256,7 @@ def AssumpA2 (M : DensityModel lam 𝔸 Θ) : Prop :=
 
 /-- Equivalences for `AssumpA2`. -/
 theorem assumpA2_iff (M : DensityModel lam 𝔸 Θ) :
-    AssumpA2 M ↔ ∀ θ : Θ, ∃ a : 𝔸, 0 < klStep M θ a := by
-  rfl
+    AssumpA2 M ↔ ∀ θ : Θ, ∃ a : 𝔸, 0 < klStep M θ a := by rfl
 
 /-- Under `AssumpA2`, `0 < maxKL M θ` for every `θ : Θ` (`paper.tex:273`). -/
 theorem maxKL_pos_of_assumpA2 {M : DensityModel lam 𝔸 Θ} [Fintype 𝔸] [Nonempty 𝔸]
@@ -281,8 +276,7 @@ def AssumpA1 (M : DensityModel lam 𝔸 Θ) : Prop :=
 theorem assumpA1_iff (M : DensityModel lam 𝔸 Θ) :
     AssumpA1 M ↔ ∃ V : ℝ, ∀ θ a,
       Integrable (fun x ↦ Real.log (M.fPost θ a x / M.fPre a x) ^ 2) (M.postStepMeasure θ a) ∧
-      ∫ x, Real.log (M.fPost θ a x / M.fPre a x) ^ 2 ∂(M.postStepMeasure θ a) < V := by
-  rfl
+      ∫ x, Real.log (M.fPost θ a x / M.fPre a x) ^ 2 ∂(M.postStepMeasure θ a) < V := by rfl
 
 /-- Cross-parameter second-moment regularity condition: for every `θ, u, a`,
 `log (f_a^u / f_a^{θ₀}) ∈ L²(f_a^θ dλ)` with uniform bound `< V` (tacitly required by Lemma 4
@@ -296,8 +290,7 @@ def AssumpA1Cross (M : DensityModel lam 𝔸 Θ) : Prop :=
 theorem assumpA1Cross_iff (M : DensityModel lam 𝔸 Θ) :
     AssumpA1Cross M ↔ ∃ V : ℝ, ∀ θ u a,
       Integrable (fun x ↦ Real.log (M.fPost u a x / M.fPre a x) ^ 2) (M.postStepMeasure θ a) ∧
-      ∫ x, Real.log (M.fPost u a x / M.fPre a x) ^ 2 ∂(M.postStepMeasure θ a) < V := by
-  rfl
+      ∫ x, Real.log (M.fPost u a x / M.fPre a x) ^ 2 ∂(M.postStepMeasure θ a) < V := by rfl
 
 /-- `AssumpA1Cross M` implies `AssumpA1 M`. -/
 theorem AssumpA1Cross.to_assumpA1 {M : DensityModel lam 𝔸 Θ} (hA1c : AssumpA1Cross M) :
@@ -325,8 +318,7 @@ def AssumpA3 (M : DensityModel lam 𝔸 Θ) : Prop :=
 
 /-- Equivalences for `AssumpA3`. -/
 theorem assumpA3_iff (M : DensityModel lam 𝔸 Θ) :
-    AssumpA3 M ↔ ∀ θ θ' : Θ, θ ≠ θ' → ∃ a : 𝔸, 0 < klPost M θ θ' a := by
-  rfl
+    AssumpA3 M ↔ ∀ θ θ' : Θ, θ ≠ θ' → ∃ a : 𝔸, 0 < klPost M θ θ' a := by rfl
 
 private lemma rnDeriv_postStepMeasure_preStepMeasure_ae (M : DensityModel lam 𝔸 Θ)
     (hsupp : M.SupportEquiv) (θ : Θ) (a : 𝔸) :
@@ -537,18 +529,20 @@ noncomputable def bhatCoeff (M : DensityModel lam 𝔸 Θ) (θ θ' : Θ) (a : �
 
 /-- Definitional formula for `bhatCoeff`. -/
 theorem bhatCoeff_def (M : DensityModel lam 𝔸 Θ) (θ θ' : Θ) (a : 𝔸) :
-    bhatCoeff M θ θ' a = hellingerAffinity (M.postStepMeasure θ a) (M.postStepMeasure θ' a) := by
-  rfl
+    bhatCoeff M θ θ' a =
+      hellingerAffinity (M.postStepMeasure θ a) (M.postStepMeasure θ' a) := by rfl
 
 /-- `bhatCoeff` is nonnegative. -/
 theorem bhatCoeff_nonneg (M : DensityModel lam 𝔸 Θ) (θ θ' : Θ) (a : 𝔸) :
-    0 ≤ bhatCoeff M θ θ' a :=
-  hellingerAffinity_nonneg _ _
+    0 ≤ bhatCoeff M θ θ' a := by
+  rw [bhatCoeff_def M θ θ' a]
+  exact hellingerAffinity_nonneg _ _
 
 /-- `bhatCoeff` is at most `1`. -/
 theorem bhatCoeff_le_one (M : DensityModel lam 𝔸 Θ) (θ θ' : Θ) (a : 𝔸) :
-    bhatCoeff M θ θ' a ≤ 1 :=
-  hellingerAffinity_le_one _ _
+    bhatCoeff M θ θ' a ≤ 1 := by
+  rw [bhatCoeff_def M θ θ' a]
+  exact hellingerAffinity_le_one _ _
 
 /-- Under `SupportEquiv`, `bhatCoeff M θ θ' a` equals `∫ x, √(fPost θ a x * fPost θ' a x) ∂lam`. -/
 theorem bhatCoeff_eq_integral_lam (M : DensityModel lam 𝔸 Θ) (hsupp : M.SupportEquiv)
@@ -594,12 +588,60 @@ theorem bhatCoeff_eq_integral_lam (M : DensityModel lam 𝔸 Θ) (hsupp : M.Supp
         (M.fPost_nonneg θ' a x)
     simp [hpre0, hpost1, hpost2]
 
+/-- Under `SupportEquiv`, every `bhatCoeff M θ θ' a` is strictly positive. -/
+theorem bhatCoeff_pos_of_supportEquiv {M : DensityModel lam 𝔸 Θ} (hsupp : M.SupportEquiv)
+    (θ θ' : Θ) (a : 𝔸) :
+    0 < bhatCoeff M θ θ' a := by
+  have hint_post (ϑ : Θ) : Integrable (M.fPost ϑ a) lam :=
+    ⟨(M.measurable_fPost ϑ a).aestronglyMeasurable, by
+      simp [HasFiniteIntegral, Real.eNorm_eq_ofReal_abs, abs_of_nonneg (M.fPost_nonneg ϑ a _),
+        M.lintegral_fPost ϑ a]⟩
+  have hint : Integrable (fun x ↦ Real.sqrt (M.fPost θ a x * M.fPost θ' a x)) lam := by
+    refine (((hint_post θ).add (hint_post θ')).div_const 2).mono'
+      (((M.measurable_fPost θ a).mul (M.measurable_fPost θ' a)).sqrt.aestronglyMeasurable)
+      (ae_of_all lam fun x ↦ ?_)
+    have h1 : 0 ≤ M.fPost θ a x := M.fPost_nonneg θ a x
+    have h2 : 0 ≤ M.fPost θ' a x := M.fPost_nonneg θ' a x
+    rw [Real.norm_of_nonneg (Real.sqrt_nonneg _), Real.sqrt_mul h1]
+    change Real.sqrt (M.fPost θ a x) * Real.sqrt (M.fPost θ' a x) ≤
+      (M.fPost θ a x + M.fPost θ' a x) / 2
+    nlinarith [sq_nonneg (Real.sqrt (M.fPost θ a x) - Real.sqrt (M.fPost θ' a x)),
+      Real.mul_self_sqrt h1, Real.mul_self_sqrt h2]
+  rw [bhatCoeff_eq_integral_lam M hsupp θ θ' a,
+    integral_pos_iff_support_of_nonneg_ae (ae_of_all lam fun x ↦ Real.sqrt_nonneg _) hint]
+  by_contra h0
+  have hzero_le : lam (Function.support fun x ↦ Real.sqrt (M.fPost θ a x * M.fPost θ' a x)) = 0 :=
+    nonpos_iff_eq_zero.mp (not_lt.mp h0)
+  have hae : ∀ᵐ x ∂lam, M.fPost θ a x = 0 := by
+    have hsup : ∀ᵐ x ∂lam,
+        Real.sqrt (M.fPost θ a x * M.fPost θ' a x) = 0 :=
+      ae_iff.mpr (by simpa [Function.support] using hzero_le)
+    filter_upwards [hsup] with x hx
+    have hmul : M.fPost θ a x * M.fPost θ' a x = 0 := by
+      have := congrArg (· ^ 2) hx
+      rw [Real.sq_sqrt (mul_nonneg (M.fPost_nonneg θ a x) (M.fPost_nonneg θ' a x)), sq,
+        mul_zero] at this
+      exact this
+    rcases mul_eq_zero.mp hmul with h | h
+    · exact h
+    · by_contra hne
+      have hpos1 : 0 < M.fPost θ a x := lt_of_le_of_ne (M.fPost_nonneg θ a x) (Ne.symm hne)
+      have hpre : 0 < M.fPre a x := (M.supportEquiv_iff.mp hsupp θ a x).mpr hpos1
+      have hpos2 : 0 < M.fPost θ' a x := (M.supportEquiv_iff.mp hsupp θ' a x).mp hpre
+      exact hpos2.ne' h
+  have hlin : ∫⁻ x, ENNReal.ofReal (M.fPost θ a x) ∂lam = 0 := by
+    refine lintegral_eq_zero_iff' (M.measurable_fPost θ a).ennreal_ofReal.aemeasurable |>.mpr ?_
+    filter_upwards [hae] with x hx
+    simp [hx]
+  have h1 := M.lintegral_fPost θ a
+  rw [hlin] at h1
+  exact zero_ne_one h1
+
 /-- Under `SupportEquiv` and `AssumpA1Cross`, every `bhatCoeff M θ θ' a` is strictly positive. -/
 theorem bhatCoeff_pos_of_assumpA1Cross {M : DensityModel lam 𝔸 Θ} (hsupp : M.SupportEquiv)
-    (hA1c : AssumpA1Cross M) (θ θ' : Θ) (a : 𝔸) :
+    (_hA1c : AssumpA1Cross M) (θ θ' : Θ) (a : 𝔸) :
     0 < bhatCoeff M θ θ' a :=
-  hellingerAffinity_pos_of_klDiv_ne_top
-    (klPost_ne_top_and_crossLLRMean_eq hsupp hA1c θ θ' a).1
+  bhatCoeff_pos_of_supportEquiv hsupp θ θ' a
 
 /-- Whenever `0 < klPost M θ θ' a`, the Bhattacharyya coefficient satisfies
 `bhatCoeff M θ θ' a < 1`. -/
@@ -624,8 +666,7 @@ noncomputable def avgBhatCoeff (M : DensityModel lam 𝔸 Θ) [Fintype 𝔸]
 
 /-- Definitional formula for `avgBhatCoeff`. -/
 theorem avgBhatCoeff_def (M : DensityModel lam 𝔸 Θ) [Fintype 𝔸] (θ θ' : Θ) :
-    avgBhatCoeff M θ θ' = (Fintype.card 𝔸 : ℝ)⁻¹ * ∑ a : 𝔸, bhatCoeff M θ θ' a := by
-  rfl
+    avgBhatCoeff M θ θ' = (Fintype.card 𝔸 : ℝ)⁻¹ * ∑ a : 𝔸, bhatCoeff M θ θ' a := by rfl
 
 /-- `avgBhatCoeff` is nonnegative. -/
 theorem avgBhatCoeff_nonneg (M : DensityModel lam 𝔸 Θ) [Fintype 𝔸] (θ θ' : Θ) :
@@ -647,16 +688,21 @@ theorem avgBhatCoeff_le_one (M : DensityModel lam 𝔸 Θ) [Fintype 𝔸] [Nonem
         mul_le_mul_of_nonneg_left hsum (inv_nonneg.mpr hcard.le)
     _ = 1 := inv_mul_cancel₀ hcard.ne'
 
-/-- Under `SupportEquiv` and `AssumpA1Cross`, `0 < avgBhatCoeff M θ θ'`. -/
-theorem avgBhatCoeff_pos_of_assumpA1Cross {M : DensityModel lam 𝔸 Θ} [Fintype 𝔸] [Nonempty 𝔸]
-    (hsupp : M.SupportEquiv) (hA1c : AssumpA1Cross M) (θ θ' : Θ) :
+/-- Under `SupportEquiv`, `0 < avgBhatCoeff M θ θ'`. -/
+theorem avgBhatCoeff_pos_of_supportEquiv {M : DensityModel lam 𝔸 Θ} [Fintype 𝔸] [Nonempty 𝔸]
+    (hsupp : M.SupportEquiv) (θ θ' : Θ) :
     0 < avgBhatCoeff M θ θ' := by
   rw [avgBhatCoeff_def]
   have hcard : (0 : ℝ) < Fintype.card 𝔸 := Nat.cast_pos.mpr Fintype.card_pos
   have hsum_pos : 0 < ∑ a : 𝔸, bhatCoeff M θ θ' a :=
-    Finset.sum_pos (fun a _ ↦ bhatCoeff_pos_of_assumpA1Cross hsupp hA1c θ θ' a)
-      Finset.univ_nonempty
+    Finset.sum_pos (fun a _ ↦ bhatCoeff_pos_of_supportEquiv hsupp θ θ' a) Finset.univ_nonempty
   exact mul_pos (inv_pos.mpr hcard) hsum_pos
+
+/-- Under `SupportEquiv` and `AssumpA1Cross`, `0 < avgBhatCoeff M θ θ'`. -/
+theorem avgBhatCoeff_pos_of_assumpA1Cross {M : DensityModel lam 𝔸 Θ} [Fintype 𝔸] [Nonempty 𝔸]
+    (hsupp : M.SupportEquiv) (_hA1c : AssumpA1Cross M) (θ θ' : Θ) :
+    0 < avgBhatCoeff M θ θ' :=
+  avgBhatCoeff_pos_of_supportEquiv hsupp θ θ'
 
 /-- Under `AssumpA3`, for any `θ ≠ θ'`, `avgBhatCoeff M θ θ' < 1` (`paper.tex:319`). -/
 theorem avgBhatCoeff_lt_one_of_assumpA3 {M : DensityModel lam 𝔸 Θ} [Fintype 𝔸] [Nonempty 𝔸]
@@ -712,13 +758,13 @@ theorem avgBhatCoeff_le_maxBhatCoeff (M : DensityModel lam 𝔸 Θ) [Fintype �
   rw [maxBhatCoeff]
   exact Finset.le_sup' (fun p : Θ × Θ ↦ avgBhatCoeff M p.1 p.2) hmem
 
-/-- Under `SupportEquiv` and `AssumpA1Cross`, `0 < maxBhatCoeff M`. -/
+/-- Under `SupportEquiv`, `0 < maxBhatCoeff M`. -/
 theorem maxBhatCoeff_pos {M : DensityModel lam 𝔸 Θ} [Fintype 𝔸] [Nonempty 𝔸]
     [Fintype Θ] [DecidableEq Θ] [Nontrivial Θ]
-    (hsupp : M.SupportEquiv) (hA1c : AssumpA1Cross M) :
+    (hsupp : M.SupportEquiv) :
     0 < maxBhatCoeff M := by
   obtain ⟨θ₁, θ₂, hne⟩ := exists_pair_ne Θ
-  exact (avgBhatCoeff_pos_of_assumpA1Cross hsupp hA1c θ₁ θ₂).trans_le
+  exact (avgBhatCoeff_pos_of_supportEquiv hsupp θ₁ θ₂).trans_le
     (avgBhatCoeff_le_maxBhatCoeff M hne)
 
 /-- Under `AssumpA3`, `maxBhatCoeff M < 1`. -/

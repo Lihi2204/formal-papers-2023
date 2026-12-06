@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Constructions.Pi
 
 This module provides explicit, self-contained instantiations on canonical `Mathlib` probability
 spaces (`Measure.pi` over the uniform law `unitIntervalLaw := volume.restrict (Set.Ioo 0 1)`) for
-Section 2 (`\section{Weighted Domination}`, `\label{sec_misc}`) of Ghurumuruhan Ganesan,
+Section 2 ("Weighted Domination") of Ghurumuruhan Ganesan,
 *Weighted Domination and Colouring in Random Graphs* (`arXiv:2301.05385v1`), under standard Lean
 axioms:
 
@@ -29,7 +29,7 @@ axioms:
    - `unitIntervalLaw`: `volume.restrict (Set.Ioo (0 : ℝ) 1)`, with proved `IsProbabilityMeasure`,
      `NullSingletonClass`, `unitIntervalLaw (Set.Iic 0) = 0`, and `cdf unitIntervalLaw x = x` on
      `[0, 1]`.
-2. **Joint non-vacuity witness for Theorem 1 (`\label{prop1}`)**:
+2. **Joint non-vacuity witness for Theorem 1**:
    - `witnessDomNeighborhood`, `witnessDomSeq`, and `nonvacuity_weightedDomination`: constructs a
      4-vertex system (`Fin 4`, `k = 3`) with strictly nested domination neighborhoods `D 0 = {3}`,
      `D 1 = {0, 3}`, `D 2 = {0, 1, 3}`, `D 3 = ∅` and i.i.d. `unitIntervalLaw` weights, verifying
@@ -38,8 +38,8 @@ axioms:
      `Var(R_tot) ≤ E[R_tot]`.
 3. **Formal counterexample to the weak-nestedness variance claim
    (`exists_weaklyNestedDom_integral_lt_variance`)**:
-   - In Theorem 1 (`\label{prop1}`, `\label{mut_ind}`), the paper asserts `Var(R_tot) ≤ E[R_tot]`
-     under the weak nestedness condition (`\label{inclu_cond}`) alone, claiming that all
+   - In Theorem 1 (Eq. (2.2)), the paper asserts `Var(R_tot) ≤ E[R_tot]`
+     under the weak nestedness condition (Eq. (2.1)) alone, claiming that all
      off-diagonal covariances `Cov(1_{A_{v_{l₁}}}, 1_{A_{v_{l₂}}})` (`l₁ < l₂`) are non-positive.
      While weak nestedness guarantees `v_l ∈ D(v_{l+1}) \ C(v_l)` for consecutive indices, it does
      not require `v_{l₁} ∈ D(v_{l₂})` for `l₂ ≥ l₁ + 2`, allowing `D(v_{l₁})` and `D(v_{l₂})` to
@@ -59,8 +59,7 @@ axioms:
 
 ## Source correspondence
 
-Corresponds to Section 2 (`\label{sec_misc}`, `\label{prop1}`, `\label{inclu_cond}`,
-`\label{mut_ind}`, lines 224–342) of `main.tex`.
+Corresponds to Section 2 (Theorem 1, Eqs. (2.1)–(2.2), lines 224–342) of `main.tex`.
 -/
 
 public section
@@ -73,6 +72,7 @@ open scoped ENNReal Finset _root_.ProbabilityTheory
 /-! ### 1. Canonical Uniform Law on `(0, 1)` -/
 
 /-- Canonical uniform probability measure on `(0, 1)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def unitIntervalLaw : Measure ℝ :=
   volume.restrict (Set.Ioo (0 : ℝ) 1)
 
@@ -119,6 +119,7 @@ theorem cdf_unitIntervalLaw_of_mem_Icc {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 1)
 /-! ### 2. Joint Non-Vacuity Witness for Theorem 1 (`Fin 4`, `k = 3`) -/
 
 /-- Strictly nested domination neighborhoods on `Fin 4` used in `nonvacuity_weightedDomination`. -/
+@[nolint defsWithUnderscore]
 def witnessDomNeighborhood : Fin 4 → Finset (Fin 4)
   | 0 => {3}
   | 1 => {0, 3}
@@ -136,6 +137,7 @@ theorem witnessDomNeighborhood_def :
   unfold witnessDomNeighborhood; rfl
 
 /-- Vertex sequence `![0, 1, 2]` in `Fin 4` used in `nonvacuity_weightedDomination`. -/
+@[nolint defsWithUnderscore]
 def witnessDomSeq : Fin 3 → Fin 4 := ![0, 1, 2]
 
 /-- Definitional expansion of `witnessDomSeq`. -/
@@ -158,7 +160,7 @@ private lemma witnessDomSeq_isStronglyNested :
   | 0, _ => decide +revert
   | 1, _ => decide +revert
 
-/-- Joint non-vacuity witness for Theorem 1 (`\label{prop1}`): on `Fin 4` with i.i.d.
+/-- Joint non-vacuity witness for Theorem 1: on `Fin 4` with i.i.d.
 `unitIntervalLaw` weights and `v = ![0, 1, 2]`, weak and strong nestedness hold jointly,
 `P(E_dom) = 1 / 24 = p_dom`, the domination events `{A_{v_l}}` are mutually independent,
 `E[R_tot] = 13 / 12`, and `Var(R_tot) ≤ E[R_tot]`. -/
@@ -904,7 +906,7 @@ private lemma ce_pair_indep_with_6 {i : Fin 8} (hi : i.val ≤ 4) :
   rwa [ENNReal.toReal_mul] at hreal
 
 /-- Formal counterexample to the variance inequality in Theorem 1
-(`\label{prop1}`, `\label{mut_ind}`): under the weak nestedness condition (`\label{inclu_cond}`)
+(Eq. (2.2)): under the weak nestedness condition (Eq. (2.1))
 alone, `Var(R_tot) ≤ E[R_tot]` can fail. On `Fin 56` (`k = 8`) with i.i.d. `unitIntervalLaw`
 weights and the weakly nested neighborhoods `ceDomNeighborhood`, we have
 `IsWeaklyNestedDom ceDomNeighborhood ceSeq` yet `E[R_tot] < Var(R_tot)`. -/

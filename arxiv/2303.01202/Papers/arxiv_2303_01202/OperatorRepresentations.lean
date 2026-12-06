@@ -40,12 +40,12 @@ Fusion Frames in Hilbert Spaces* (`arXiv:2303.01202v1`), proved under standard L
 
 Corresponds to the second half of Section 5 (`Fusion frames and operators`, `Main.tex:1296-1400`)
 of `Main.tex` (`arXiv:2303.01202v1`):
-- Proposition `\ref{AppUW}` (`isFusionFrameWithBounds_topologicalClosure_map_of_surjective`)
-- Example `\ref{nogosurjective}` (`example_surjective_image_orthonormalFusionBasis_not_fusionFrame`)
-- Proposition `\ref{chafram}` (`exists_surjective_image_orthonormalFusionBasis_le_of_hilbertBasis`,
+- Proposition 6 (`isFusionFrameWithBounds_topologicalClosure_map_of_surjective`)
+- Example 3 (`example_surjective_image_orthonormalFusionBasis_not_fusionFrame`)
+- Proposition 7 (`exists_surjective_image_orthonormalFusionBasis_le_of_hilbertBasis`,
   `exists_surjective_image_orthonormalFusionBasis_le`)
-- Proposition `\ref{riesappT}` (`exists_bijective_image_orthonormalFusionBasis_eq`)
-- Example `\ref{parsevalex}` (`example_fusionFrame_no_invertible_parseval_rescaling`)
+- Proposition 8 (`exists_bijective_image_orthonormalFusionBasis_eq`)
+- Example 4 (`example_fusionFrame_no_invertible_parseval_rescaling`)
 - Unnamed Proposition (`Main.tex:1392-1399`) (`isOrthonormalFusionBasis_map_invSqrt`)
 
 ## Formalization Notes
@@ -750,17 +750,122 @@ theorem exists_surjective_image_orthonormalFusionBasis_le_of_hilbertBasis
   rw [← hUψ ⟨i, j⟩]
   exact (V i).smul_mem _ (bw i j).2
 
-/-- On any separable infinite-dimensional Hilbert space `H` with countably infinite index type `I`,
-every fusion frame `(V, v)` of nontrivial subspaces `V_i ≠ ⊥` satisfies `U(E_i) ⊆ V_i` for some
-orthonormal fusion basis `E` and bounded surjective operator `U : H →L[𝕜] H`. -/
+private lemma exists_surjective_image_orthonormalFusionBasis_le_of_basis
+    {ι : Type*} [FiniteDimensional 𝕜 H]
+    {V : I → Submodule 𝕜 H} (b : Module.Basis ι 𝕜 H)
+    (hb_mem : ∀ x : ι, ∃ i : I, b x ∈ V i) :
+    ∃ (E : I → Submodule 𝕜 H) (hE : ∀ i, (E i).HasOrthogonalProjection) (U : H →L[𝕜] H),
+      @IsOrthonormalFusionBasis 𝕜 H I _ _ _ E hE ∧
+      Function.Surjective U ∧
+      ∀ i : I, Submodule.map U.toLinearMap (E i) ≤ V i := by
+  classical
+  have hfin_ι : Finite ι := b.finite_index_of_rank_lt_aleph0 (Module.rank_lt_aleph0 𝕜 H)
+  have := Fintype.ofFinite ι
+  let σ : Fin (Module.finrank 𝕜 H) ≃ ι :=
+    (finCongr (Module.finrank_eq_card_basis b)).trans (Fintype.equivFin ι).symm
+  let ψ : OrthonormalBasis ι 𝕜 H := (stdOrthonormalBasis 𝕜 H).reindex σ
+  choose idx hidx using hb_mem
+  let E : I → Submodule 𝕜 H :=
+    fun i ↦ Submodule.span 𝕜 (Set.range fun x : {x : ι // idx x = i} ↦ ψ x.1)
+  have hE_cl : ∀ i, IsClosed ((E i : Submodule 𝕜 H) : Set H) :=
+    fun i ↦ Submodule.isClosed_of_finiteDimensional (E i)
+  have hE_comp : ∀ i, CompleteSpace ↥(E i) := fun i ↦ (hE_cl i).completeSpace_coe
+  have hE : ∀ i, (E i).HasOrthogonalProjection := fun _ ↦ inferInstance
+  let eU : H ≃L[𝕜] H := (ψ.toBasis.equiv b (Equiv.refl ι)).toContinuousLinearEquiv
+  let U : H →L[𝕜] H := (eU : H →L[𝕜] H)
+  have hUψ : ∀ x : ι, U (ψ x) = b x := fun x ↦ by
+    change (ψ.toBasis.equiv b (Equiv.refl ι)) (ψ x) = b x
+    rw [← ψ.coe_toBasis, Module.Basis.equiv_apply, Equiv.refl_apply]
+  have hE_onb : @IsOrthonormalFusionBasis 𝕜 H I _ _ _ E hE := by
+    refine isOrthonormalFusionBasis_iff.mpr ⟨fun i k hik ↦ ?_, fun f ↦ ?_⟩
+    · change Submodule.IsOrtho (E i) (E k)
+      rw [Submodule.isOrtho_iff_inner_eq]
+      intro u hu w hw
+      refine Submodule.span_induction ?_ (by simp)
+        (fun a b _ _ ha hb ↦ by rw [inner_add_left, ha, hb, zero_add])
+        (fun c a _ ha ↦ by rw [inner_smul_left, ha, mul_zero]) hu
+      rintro _ ⟨⟨x, rfl⟩, rfl⟩
+      refine Submodule.span_induction ?_ (by simp)
+        (fun a b _ _ ha hb ↦ by rw [inner_add_right, ha, hb, add_zero])
+        (fun c a _ ha ↦ by rw [inner_smul_right, ha, mul_zero]) hw
+      rintro _ ⟨⟨y, rfl⟩, rfl⟩
+      exact ψ.orthonormal.2 fun hxy ↦ hik (congrArg idx hxy)
+    · let P : I → H → H := fun i g ↦ ∑ x : ι, if idx x = i then ψ.repr g x • ψ x else 0
+      have hproj : ∀ i : I, (E i).starProjection f = P i f := fun i ↦ by
+        refine Submodule.eq_starProjection_of_mem_of_inner_eq_zero ?_ fun y hy ↦ ?_
+        · refine Submodule.sum_mem (E i) fun x _ ↦ ?_
+          by_cases hx : idx x = i
+          · simp only [hx, ↓reduceIte]
+            exact (E i).smul_mem _ (Submodule.subset_span ⟨⟨x, hx⟩, rfl⟩)
+          · simp only [hx, ↓reduceIte]
+            exact (E i).zero_mem
+        · have hsub : f - P i f = ∑ x : ι, if idx x = i then 0 else ψ.repr f x • ψ x := by
+            calc f - P i f
+                = (∑ x : ι, ψ.repr f x • ψ x) -
+                    ∑ x : ι, (if idx x = i then ψ.repr f x • ψ x else 0) := by
+                  rw [ψ.sum_repr f]
+              _ = ∑ x : ι, (ψ.repr f x • ψ x -
+                    if idx x = i then ψ.repr f x • ψ x else 0) := by
+                  rw [← Finset.sum_sub_distrib]
+              _ = ∑ x : ι, if idx x = i then 0 else ψ.repr f x • ψ x := by
+                  refine Finset.sum_congr rfl fun x _ ↦ ?_
+                  by_cases hx : idx x = i <;> simp [hx]
+          rw [hsub]
+          refine Submodule.span_induction ?_ (by simp)
+            (fun a b _ _ ha hb ↦ by rw [inner_add_right, ha, hb, add_zero])
+            (fun c a _ ha ↦ by rw [inner_smul_right, ha, mul_zero]) hy
+          rintro _ ⟨⟨z, hz⟩, rfl⟩
+          rw [sum_inner]
+          refine Finset.sum_eq_zero fun x _ ↦ ?_
+          by_cases hx : idx x = i
+          · simp [hx]
+          · simp only [hx, ↓reduceIte, inner_smul_left]
+            rw [ψ.orthonormal.2 (fun hxz ↦ hx (by rw [hxz]; exact hz)), mul_zero]
+      simp_rw [hproj]
+      let S : Finset I := Finset.univ.image idx
+      have houtside : ∀ i ∉ S, P i f = 0 := fun i hi ↦
+        Finset.sum_eq_zero fun x _ ↦ by
+          have hx : idx x ≠ i := fun h ↦ hi (Finset.mem_image.mpr ⟨x, Finset.mem_univ _, h⟩)
+          simp [hx]
+      have hsum_S : ∑ i ∈ S, P i f = f := by
+        calc ∑ i ∈ S, P i f
+            = ∑ x : ι, ∑ i ∈ S, (if idx x = i then ψ.repr f x • ψ x else 0) := Finset.sum_comm
+          _ = ∑ x : ι, ψ.repr f x • ψ x := by
+              refine Finset.sum_congr rfl fun x _ ↦ ?_
+              have hmem : idx x ∈ S := Finset.mem_image.mpr ⟨x, Finset.mem_univ _, rfl⟩
+              simp [Finset.sum_ite_eq, hmem]
+          _ = f := ψ.sum_repr f
+      simpa only [hsum_S] using hasSum_sum_of_ne_finset_zero houtside
+  refine ⟨E, hE, U, hE_onb, eU.surjective, fun i ↦ ?_⟩
+  rw [Submodule.map_le_iff_le_comap, Submodule.span_le]
+  rintro _ ⟨⟨x, rfl⟩, rfl⟩
+  change U (ψ x) ∈ V (idx x)
+  rw [hUψ x]
+  exact hidx x
+
+/-- On any separable Hilbert space `H` with countable index type `I`, every fusion frame
+`(V, v)` satisfies `U(E_i) ⊆ V_i` for some orthonormal fusion basis `E` and bounded surjective
+operator `U : H →L[𝕜] H`. -/
 theorem exists_surjective_image_orthonormalFusionBasis_le
-    (hH : ¬ FiniteDimensional 𝕜 H) [SeparableSpace H] [Countable I] [Infinite I]
+    [SeparableSpace H] [Countable I]
     {V : I → Submodule 𝕜 H} [∀ i, (V i).HasOrthogonalProjection] (hne : ∀ i, V i ≠ ⊥)
     {v : I → ℝ} (hV : IsFusionFrame V v) :
     ∃ (E : I → Submodule 𝕜 H) (hE : ∀ i, (E i).HasOrthogonalProjection) (U : H →L[𝕜] H),
       @IsOrthonormalFusionBasis 𝕜 H I _ _ _ E hE ∧
       Function.Surjective U ∧
       ∀ i : I, Submodule.map U.toLinearMap (E i) ≤ V i := by
+  by_cases hH : FiniteDimensional 𝕜 H
+  · have hsup_top : (⨆ i : I, V i) = ⊤ := by
+      have hcl : (⨆ i : I, V i).topologicalClosure = ⨆ i : I, V i :=
+        SetLike.ext' (Submodule.isClosed_of_finiteDimensional _).closure_eq
+      rw [← hcl]
+      exact hV.closure_iSup_eq_top
+    have hspan_top : (⊤ : Submodule 𝕜 H) ≤ Submodule.span 𝕜 (⋃ i : I, (V i : Set H)) := by
+      rw [← hsup_top]
+      exact iSup_le fun i x hx ↦ Submodule.subset_span (Set.mem_iUnion.mpr ⟨i, hx⟩)
+    let b := Module.Basis.ofSpan hspan_top
+    refine exists_surjective_image_orthonormalFusionBasis_le_of_basis b fun x ↦ ?_
+    exact Set.mem_iUnion.mp (Module.Basis.ofSpan_subset hspan_top ⟨x, rfl⟩)
   have : ∀ i, CompleteSpace ↥(V i) := fun i ↦ completeSpace_of_hasOrthogonalProjection_rep (V i)
   choose w bw hbw using fun i ↦ exists_hilbertBasis 𝕜 ↥(V i)
   have hw_ne : ∀ i, Nonempty (w i) := fun i ↦ by
@@ -805,9 +910,43 @@ theorem exists_surjective_image_orthonormalFusionBasis_le
   have hw_count : ∀ i, Countable (w i) := fun i ↦
     (@TopologicalSpace.separableSpace_iff_countable (w i) _ (hw_disc i)).mp (hw_sep i)
   have hsig_count : Countable (Σ i, w i) := inferInstance
-  have hsig_inf : Infinite (Σ i, w i) :=
-    Infinite.of_injective (fun i : I ↦ (⟨i, Classical.choice (hw_ne i)⟩ : Σ k, w k))
-      fun _ _ h ↦ (Sigma.mk.inj h).1
+  have hsig_inf : Infinite (Σ i, w i) := by
+    by_contra hnot
+    rw [not_infinite_iff_finite] at hnot
+    have hfin_I : Finite I :=
+      Finite.of_injective (fun i : I ↦ (⟨i, Classical.choice (hw_ne i)⟩ : Σ k, w k))
+        fun _ _ h ↦ (Sigma.mk.inj h).1
+    have hfin_w : ∀ i : I, Finite (w i) := fun i ↦
+      Finite.of_injective (fun x : w i ↦ (⟨i, x⟩ : Σ k, w k))
+        fun _ _ h ↦ eq_of_heq (Sigma.mk.inj h).2
+    have hfd_V : ∀ i : I, FiniteDimensional 𝕜 ↥(V i) := fun i ↦ by
+      have := Fintype.ofFinite (w i)
+      have hspan_top : Submodule.span 𝕜 (Set.range (bw i)) = ⊤ := by
+        rw [eq_top_iff]
+        intro x _
+        have hsum : ∑ j : w i, (bw i).repr x j • bw i j = x :=
+          (hasSum_fintype _).unique ((bw i).hasSum_repr x)
+        rw [← hsum]
+        exact Submodule.sum_mem _ fun j _ ↦
+          Submodule.smul_mem _ _ (Submodule.subset_span ⟨j, rfl⟩)
+      have hfd_span : FiniteDimensional 𝕜 (Submodule.span 𝕜 (Set.range (bw i))) :=
+        FiniteDimensional.span_of_finite 𝕜 (Set.finite_range (bw i))
+      have : FiniteDimensional 𝕜 (⊤ : Submodule 𝕜 ↥(V i)) := hspan_top ▸ hfd_span
+      exact Module.Finite.equiv Submodule.topEquiv
+    have := Fintype.ofFinite I
+    have hsup_eq : ⨆ i : I, V i = Finset.univ.sup V := by
+      simp [Finset.sup_univ_eq_iSup]
+    have hfd_sup : FiniteDimensional 𝕜 ↥(⨆ i : I, V i) := by
+      rw [hsup_eq]
+      refine Finset.sup_induction (p := fun S : Submodule 𝕜 H ↦ FiniteDimensional 𝕜 ↥S)
+        (by infer_instance) (fun S₁ S₂ hS₁ hS₂ ↦ inferInstance) fun i _ ↦ hfd_V i
+    have hcl_sup : (⨆ i : I, V i).topologicalClosure = ⨆ i : I, V i :=
+      SetLike.ext' (Submodule.isClosed_of_finiteDimensional _).closure_eq
+    have htop : (⨆ i : I, V i) = ⊤ := by
+      rw [← hcl_sup]
+      exact hV.closure_iSup_eq_top
+    have : FiniteDimensional 𝕜 (⊤ : Submodule 𝕜 H) := htop ▸ hfd_sup
+    exact hH (Module.Finite.equiv Submodule.topEquiv)
   have hHB : Nonempty (HilbertBasis (Σ i, w i) 𝕜 H) :=
     nonempty_hilbertBasis_of_separable_not_finiteDimensional (I := Σ i, w i) hH
   exact exists_surjective_image_orthonormalFusionBasis_le_of_hilbertBasis hV bw

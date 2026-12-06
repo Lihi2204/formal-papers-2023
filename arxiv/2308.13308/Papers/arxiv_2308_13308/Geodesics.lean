@@ -12,8 +12,8 @@ module
 -/
 
 public import Papers.arxiv_2308_13308.Defs
-public import Papers.arxiv_2308_13308.AdaptedCalculus
 
+import Papers.arxiv_2308_13308.AdaptedCalculus
 import Mathlib.Analysis.Calculus.Deriv.Basic
 import Mathlib.Analysis.Calculus.FDeriv.Comp
 import Mathlib.Analysis.Calculus.FDeriv.Linear
@@ -53,7 +53,7 @@ base coordinates.
 
 ## Source correspondence
 
-* `apssamp.tex` (`\label{sec3}`, Eqs. (308)--(347)): absolute energy, vertical Hessian metric,
+* `apssamp.tex` (Sec. 3, Eqs. (308)--(347)): absolute energy, vertical Hessian metric,
   inverse/raised-index comparison, geodesic spray, conformal parts `r^a` and `l^a`, geodesic ODE,
   and Riemannian reduction when `σ = σ(x)`.
 
@@ -223,6 +223,7 @@ section VerticalMetric
 variable {n : ℕ}
 
 /-- Absolute energy `ℰ(x, y) = σ(x, y) ∑_{a, b} γ_{ab}(x) y^a y^b`. -/
+@[nolint defsWithUnderscore]
 def absEnergy
     (γ : EuclideanSpace ℝ (Fin n) →
       EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ)
@@ -255,6 +256,7 @@ theorem absEnergy_eq_conformalMetricMatrix
   simp only [conformalMetricMatrix_apply]; ring
 
 /-- Vertical Hessian metric tensor `g̃_{cd} = 2⁻¹ ∂̄_c ∂̄_d ℰ`. -/
+@[nolint defsWithUnderscore]
 def geodMetricTilde
     (γ : EuclideanSpace ℝ (Fin n) →
       EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ)
@@ -359,6 +361,7 @@ section InverseAndRaised
 variable {n : ℕ}
 
 /-- Matrix representation of `geodMetricTilde γ f p`. -/
+@[nolint defsWithUnderscore]
 def geodMetricTildeMatrix
     (γ : EuclideanSpace ℝ (Fin n) →
       EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ)
@@ -384,6 +387,7 @@ theorem geodMetricTildeMatrix_apply
     geodMetricTildeMatrix γ f p c d = geodMetricTilde γ f p c d := by rfl
 
 /-- True matrix inverse `(geodMetricTildeMatrix γ f p)⁻¹`. -/
+@[nolint defsWithUnderscore]
 def geodMetricTildeInv
     (γ : EuclideanSpace ℝ (Fin n) →
       EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ)
@@ -400,6 +404,7 @@ theorem geodMetricTildeInv_def
     geodMetricTildeInv γ f p = (geodMetricTildeMatrix γ f p)⁻¹ := by rfl
 
 /-- Index-raised tensor `g^{ac} g^{db} g̃_{cd}`. -/
+@[nolint defsWithUnderscore]
 def paperGeodMetricTildeRaised
     (γ : EuclideanSpace ℝ (Fin n) →
       EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ)
@@ -420,6 +425,7 @@ theorem paperGeodMetricTildeRaised_def
           geodMetricTilde γ f p c d := by rfl
 
 /-- Vertical conformal gradient `σ^a = ∑ b, g^{ab} ∂̄_b σ`. -/
+@[nolint defsWithUnderscore]
 def sigmaVertGrad
     (γ : EuclideanSpace ℝ (Fin n) →
       EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ)
@@ -437,6 +443,7 @@ theorem sigmaVertGrad_def
       ∑ b : Fin n, conformalMetricInv γ f p a b * vertPartial (sigmaFactor f) b p := by rfl
 
 /-- Vertical conformal Hessian `σ^{ab} = ∑ c d, g^{ac} g^{db} ∂̄_c ∂̄_d σ`. -/
+@[nolint defsWithUnderscore]
 def sigmaVertHess
     (γ : EuclideanSpace ℝ (Fin n) →
       EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ)
@@ -672,6 +679,7 @@ section GeodesicSpray
 variable {n : ℕ}
 
 /-- Spray bracket `∑ μ, y^μ ∂̄_b ∂_μ ℰ - ∂_b ℰ`. -/
+@[nolint defsWithUnderscore]
 def sprayBracket
     (γ : EuclideanSpace ℝ (Fin n) →
       EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ)
@@ -819,6 +827,7 @@ theorem sprayBracket_eq
   simp only [M₁, M₀, σ, quadForm, Matrix.of_apply]; ring
 
 /-- True inverse geodesic spray coefficients `G^a = 4⁻¹ ∑ b, g̃^{ab} (y^μ ∂̄_b ∂_μ ℰ - ∂_b ℰ)`. -/
+@[nolint defsWithUnderscore]
 def sprayCoeff
     (γ : EuclideanSpace ℝ (Fin n) →
       EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ)
@@ -836,6 +845,7 @@ theorem sprayCoeff_def
       4⁻¹ * ∑ b : Fin n, geodMetricTildeInv γ f p a b * sprayBracket γ f p b := by rfl
 
 /-- Repaired geodesic spray using `paperGeodMetricTildeRaised`. -/
+@[nolint defsWithUnderscore]
 def repairedRaisedSprayCoeff
     (γ : EuclideanSpace ℝ (Fin n) →
       EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ)
@@ -853,6 +863,7 @@ theorem repairedRaisedSprayCoeff_def
       4⁻¹ * ∑ b : Fin n, paperGeodMetricTildeRaised γ f p a b * sprayBracket γ f p b := by rfl
 
 /-- Riemannian conformal geodesic contribution `r^a`. -/
+@[nolint defsWithUnderscore]
 def riemConformalGeodPart
     (γ : EuclideanSpace ℝ (Fin n) →
       EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ)
@@ -877,6 +888,7 @@ theorem riemConformalGeodPart_def
   rfl
 
 /-- Christoffel symbol of the first kind `γ_{bcμ} = 2⁻¹ (∂_μ γ_{cb} + ∂_c γ_{μb} - ∂_b γ_{cμ})`. -/
+@[nolint defsWithUnderscore]
 def baseChristoffelFirstKind
     (γ : EuclideanSpace ℝ (Fin n) →
       EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ)
@@ -908,6 +920,7 @@ theorem sum_metricInv_mul_baseChristoffelFirstKind
   refine Finset.sum_congr rfl fun b _ ↦ ?_; rw [baseChristoffelFirstKind_def]; ring
 
 /-- True generalized-Lagrange conformal part `l^a = 2 G^a - γ^a_{μν} y^μ y^ν - r^a`. -/
+@[nolint defsWithUnderscore]
 def trueLagrangeGeodPart
     (γ : EuclideanSpace ℝ (Fin n) →
       EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ)
@@ -928,7 +941,8 @@ theorem trueLagrangeGeodPart_def
         ∑ mu : Fin n, ∑ nu : Fin n, baseChristoffel γ p.1 a mu nu * p.2 mu * p.2 nu -
         riemConformalGeodPart γ f p a := by rfl
 
-/-- Repaired raised-index generalized-Lagrange conformal part `l^a_{\text{raised}}`. -/
+/-- Repaired raised-index generalized-Lagrange conformal part `l^a_raised`. -/
+@[nolint defsWithUnderscore]
 def raisedLagrangeGeodPart
     (γ : EuclideanSpace ℝ (Fin n) →
       EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ)
@@ -1167,6 +1181,7 @@ theorem repairedRaisedSprayCoeff_eq_decomp
   dsimp only [S] at hbase; linarith [hbase]
 
 /-- Tangent-bundle geodesic equation on all of `ℝ` (`d²x^a/dt² + 2 G^a(x, dx/dt) = 0`). -/
+@[nolint defsWithUnderscore]
 def IsBundleGeodesic
     (γ : EuclideanSpace ℝ (Fin n) →
       EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ)
@@ -1188,6 +1203,7 @@ theorem isBundleGeodesic_iff
           2 * sprayCoeff γ f (curve t, deriv curve t) a = 0 := Iff.rfl
 
 /-- Tangent-bundle geodesic equation on a parameter subset `s ⊆ ℝ`. -/
+@[nolint defsWithUnderscore]
 def IsBundleGeodesicOn
     (γ : EuclideanSpace ℝ (Fin n) →
       EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ)

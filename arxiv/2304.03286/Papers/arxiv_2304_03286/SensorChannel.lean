@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Damian R Sowinski, Jonathan
    Carroll-Nellenback, Robert N Markwick, Jordi Piñero, Marcelo Gleiser, Artemy Kolchinsky,
    Gourab Ghoshal, Adam Frank, "Semantic Information in a model of Resource Gathering Agents",
-   arXiv:2304.03286 (v1), https://arxiv.org/abs/2304.03286, DOI:
+   arXiv:2304.03286 (v2), https://arxiv.org/abs/2304.03286, DOI:
    https://doi.org/10.1103/PRXLife.1.023003. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,9 +25,9 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 This module formalizes the noisy angular sensor channel and transfer entropy
 $\mathcal{T}_{E \to A}^\eta$ (Section II.B, Eqs. (2)--(3)), the semantic threshold
 $\mathcal{T}_{E \to A}^c$ and critical noise $\eta_c = \arcsin(r / R) / \pi$ from the
-ray-disk collection geometry (Section III, Eq. (4), and Appendix B, Figure 5, Eq. (12)),
-and the blind/random-walk minimal viability $V(0)$ (Section III, Eq. (8)) of
-*Semantic Information in a model of Resource Gathering Agents* (`arXiv:2304.03286v1`),
+ray-disk collection geometry (Section III, Eqs. (4)--(5), and Appendix C, Figure 6, Eq. (18)),
+and the blind/random-walk minimal viability $V(0)$ (Section III, Eq. (11)) of
+*Semantic Information in a model of Resource Gathering Agents* (`arXiv:2304.03286v2`),
 under standard Lean axioms.
 
 ## Main declarations
@@ -44,7 +44,7 @@ under standard Lean axioms.
 * `Papers.arxiv_2304_03286.rayHitsCollectionDisk`,
   `Papers.arxiv_2304_03286.rayHitsCollectionDisk_iff`: geometric condition for an agent
   moving along a ray misaligned by angle $\theta$ from a resource at distance $y$ to pass
-  within collection radius $r$ (Appendix B, Figure 5).
+  within collection radius $r$ (Appendix C, Figure 6).
 * `Papers.arxiv_2304_03286.criticalNoise`, `Papers.arxiv_2304_03286.semanticThreshold`,
   `Papers.arxiv_2304_03286.semanticThreshold_eq_transferEntropy_criticalNoise`,
   `Papers.arxiv_2304_03286.forall_rayHitsCollectionDisk_of_le_criticalNoise`,
@@ -62,24 +62,24 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-* `main_arxiv.tex`:
-  - Section II.B (`\label{sec: 2B}`, Eqs. (2)--(3)): `isotropicAngleMeasure`,
+* `main.tex`:
+  - Section II.B (Eqs. (2)--(3)): `isotropicAngleMeasure`,
     `noisySensorMeasure`, `transferEntropy`, `transferEntropy_eq_log2_inv`,
     `noiseOfTransferEntropy`.
-  - Section III (`\label{sec: 3}`, Eq. (4)): `semanticThreshold`,
+  - Section III (Eqs. (4)--(5)): `semanticThreshold`,
     `semanticThreshold_eq_transferEntropy_criticalNoise`.
-  - Appendix B (`\label{sec:ST}`, Figure 5 `\label{fig: target geometry 1}`, Eq. (12)):
+  - Appendix C (Figure 6, Eq. (18)):
     `rayHitsCollectionDisk`, `rayHitsCollectionDisk_iff`, `criticalNoise`,
     `sin_pi_mul_criticalNoise`, `forall_rayHitsCollectionDisk_of_le_criticalNoise`,
     `exists_rayMissesCollectionDisk_of_gt_criticalNoise`.
-  - Section III (`\label{sec: 3}`, Eq. (8)): `blindForagerEncounterRate`,
+  - Section III (Eq. (11)): `blindForagerEncounterRate`,
     `blindForagerMinimalViability`, `blindForager_fuel_balance_iff`,
     `tendsto_blindForagerMinimalViability_nhdsLT`.
 
 ## Formalization Notes
 
-None in this module (see `README.md#formalization-notes` for a fuel-rate prose factor note in
-Section III).
+See `README.md#formalization-notes` for a fuel-rate prose factor note in Section III and the
+Appendix B right-boundary reflection note.
 -/
 
 public section
@@ -262,11 +262,11 @@ theorem noiseOfTransferEntropy_transferEntropy {η : ℝ} (hη0 : 0 < η) (hη1 
     Real.rpow_neg (by norm_num), Real.rpow_logb (by norm_num) (by norm_num) (one_div_pos.mpr hη0),
     one_div, inv_inv]
 
-/-! ### Ray-Disk Collection Geometry and Semantic Threshold (Section III, Eq. (4); Appendix B) -/
+/-! ### Ray-Disk Geometry and Semantic Threshold (Section III, Eqs. (4)--(5); Appendix C) -/
 
 /-- Geometric condition that a forward ray misaligned by angle `θ` from a resource at
 distance `y` enters the collection disk of radius `r` at some forward distance `t ≥ 0`
-(Appendix B, Figure 5 `\label{fig: target geometry 1}`). -/
+(Appendix C, Figure 6). -/
 def rayHitsCollectionDisk (y r θ : ℝ) : Prop :=
   ∃ t : ℝ, 0 ≤ t ∧ (y * Real.sin θ) ^ 2 + (y * Real.cos θ - t) ^ 2 ≤ r ^ 2
 
@@ -314,18 +314,18 @@ theorem rayHitsCollectionDisk_iff {y r θ : ℝ} (hr : 0 < r) (hry : r < y) (hθ
       _ ≤ r ^ 2 := pow_le_pow_left₀ (abs_nonneg _) habs 2
 
 /-- Critical noise level `η_c = arcsin(r / R) / π` separating guaranteed target collection
-from occasional misses (Appendix B, Eq. (12)). -/
+from occasional misses (Section III, Eq. (4); Appendix C, Eq. (18)). -/
 def criticalNoise (r R : ℝ) : ℝ :=
   Real.arcsin (r / R) / Real.pi
 
-/-- Equation (12): `sin(π * η_c) = r / R` for `0 ≤ r ≤ R` with `0 < R`. -/
+/-- Equation (18): `sin(π * η_c) = r / R` for `0 ≤ r ≤ R` with `0 < R`. -/
 theorem sin_pi_mul_criticalNoise {r R : ℝ} (hr : 0 ≤ r) (hR : 0 < R) (hrR : r ≤ R) :
     Real.sin (Real.pi * criticalNoise r R) = r / R := by
   rw [criticalNoise, mul_div_cancel₀ _ Real.pi_ne_zero]
   refine Real.sin_arcsin ?_ ((div_le_one hR).mpr hrR)
   linarith [div_nonneg hr hR.le]
 
-/-- Semantic threshold `T_{E → A}^c = log₂ π - log₂ arcsin(r / R)` (Section III, Eq. (4)). -/
+/-- Semantic threshold `T_{E → A}^c = log₂ π - log₂ arcsin(r / R)` (Section III, Eq. (5)). -/
 def semanticThreshold (r R : ℝ) : ℝ :=
   Real.logb 2 Real.pi - Real.logb 2 (Real.arcsin (r / R))
 
@@ -340,7 +340,7 @@ private lemma criticalNoise_le_half (r R : ℝ) :
   linarith [Real.arcsin_le_pi_div_two (r / R)]
 
 /-- The semantic threshold equals the transfer entropy evaluated at the critical noise `η_c`
-(Section III, Eq. (4)). -/
+(Section III, Eq. (5)). -/
 theorem semanticThreshold_eq_transferEntropy_criticalNoise {r R : ℝ}
     (hr : 0 < r) (hrR : r ≤ R) :
     semanticThreshold r R = transferEntropy (criticalNoise r R) := by
@@ -351,7 +351,7 @@ theorem semanticThreshold_eq_transferEntropy_criticalNoise {r R : ℝ}
   rw [transferEntropy_eq_log2_inv hη0 hη1, criticalNoise, one_div_div,
     Real.logb_div Real.pi_ne_zero harc_pos.ne', semanticThreshold]
 
-/-- Sub-critical guarantee (Appendix B): when `0 ≤ η ≤ η_c`, every detected resource at
+/-- Sub-critical guarantee (Appendix C): when `0 ≤ η ≤ η_c`, every detected resource at
 distance `r < y ≤ R` and angular error `|θ| ≤ π * η` is hit by the agent's forward trajectory. -/
 theorem forall_rayHitsCollectionDisk_of_le_criticalNoise {r R η y θ : ℝ}
     (hr : 0 < r) (hrR : r ≤ R) (hη0 : 0 ≤ η) (hηc : η ≤ criticalNoise r R)
@@ -395,7 +395,7 @@ theorem forall_rayHitsCollectionDisk_of_le_criticalNoise {r R η y θ : ℝ}
       mul_le_mul hyR hsin_le (abs_nonneg _) hR.le
     _ = r := mul_div_cancel₀ r hR.ne'
 
-/-- Super-critical miss witness (Appendix B): whenever `η_c < η ≤ 1` and `0 < r < R`, there
+/-- Super-critical miss witness (Appendix C): whenever `η_c < η ≤ 1` and `0 < r < R`, there
 exists an admissible misalignment angle `θ ∈ [-π * η, π * η]` at which a resource on the sensor
 boundary `y = R` is missed. -/
 theorem exists_rayMissesCollectionDisk_of_gt_criticalNoise {r R η : ℝ}
@@ -438,7 +438,7 @@ theorem exists_rayMissesCollectionDisk_of_gt_criticalNoise {r R η : ℝ}
       (by nlinarith [Real.pi_pos])
       (by linarith [Real.pi_pos])
 
-/-! ### Blind / Random-Walk Minimal Viability (Section III, Eq. (8)) -/
+/-! ### Blind / Random-Walk Minimal Viability (Section III, Eq. (11)) -/
 
 /-- Poisson resource encounter rate `2 v r / ℓ_Re²` of a completely unguided (`η = 1`)
 forager (Section III). -/
@@ -446,7 +446,7 @@ def blindForagerEncounterRate (p : ForagerParams) : ℝ :=
   2 * p.v * p.r / (eqResourceSpacing p) ^ 2
 
 /-- Minimal viability `V(0) = E₁[T] = (s₀ / μ) / (1 - v / v^⋆)` for a blind/diffusive forager
-starting with initial fuel `s₀` (Section III, Eq. (8)). -/
+starting with initial fuel `s₀` (Section III, Eq. (11)). -/
 def blindForagerMinimalViability (p : ForagerParams) (s₀ : ℝ) : ℝ :=
   (s₀ / p.μ) / (1 - p.v / upperCriticalVelocity p)
 
@@ -479,7 +479,7 @@ private lemma upperCriticalVelocity_eq_formula (p : ForagerParams) :
   field_simp at hmul ⊢
   linarith
 
-/-- Fuel-balance characterization of `blindForagerMinimalViability` (Section III, Eq. (8)):
+/-- Fuel-balance characterization of `blindForagerMinimalViability` (Section III, Eq. (11)):
 for `v ≠ v^⋆`, the expected lifetime `V` equals total expected fuel
 `s₀ + ε * (2 v r / ℓ_Re²) * V` divided by metabolic rate `μ` if and only if
 `V = (s₀ / μ) / (1 - v / v^⋆)`. -/

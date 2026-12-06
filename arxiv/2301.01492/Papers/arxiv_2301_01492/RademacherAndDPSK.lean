@@ -35,7 +35,7 @@ import Mathlib.Tactic
 # Random Rademacher Spreading and Differential PSK for PSBM Modulation
 
 Formalization of Section 4.3 (random Rademacher spreading orthogonality probabilities and
-asymptotic vanishing of exact orthogonality) and Section 2 Eq. (13) / Section 4.4 (differential
+asymptotic vanishing of exact orthogonality) and Section 2 Eq. (8) / Section 4.4 (differential
 PSK encoding, PSBM matched-filter recurrence bridge, and unit-modulus decoding) of Pavel Loskot,
 "A Pulse-Shape Binary Multiplex Modulation" (`arXiv:2301.01492v1`).
 
@@ -76,18 +76,19 @@ PSK encoding, PSBM matched-filter recurrence bridge, and unit-modulus decoding) 
 
 From `main3.tex` (`arXiv:2301.01492v1`):
 
-- Section 4.3 (`\label{eq:43a}`, `\label{eq:43b}`, lines 579–603): Rademacher orthogonality and
+- Section 4.3, Eqs. (34)–(35) (`main3.tex:579–603`): Rademacher orthogonality and
   near-orthogonality probabilities and asymptotic vanishing as $N \to \infty$.
-- Section 2 (`\label{eq:13}`, line 216–218) and Section 4.4 (lines 612–633, Fig. 6): differential
-  PSK recurrence `dpskSymbol`, PSBM matched-filter sample bridge `psbmNoiselessSample_dpskSymbol`
-  and `psbmNoiselessSample_dpskSymbol_with_ref`, $M$-ary PSK symbols `norm_mpskSymbol_eq_one` and
-  `norm_mpskSymbol_scaled_eq_sqrt`, `diffEncodedSymbol`, and `diffDecodedSymbol_eq`.
+- Section 2, Eq. (8) (`main3.tex:215–218`) and Section 4.4 (`main3.tex:612–633`, Fig. 6):
+  differential PSK recurrence `dpskSymbol`, PSBM matched-filter sample bridge
+  `psbmNoiselessSample_dpskSymbol` and `psbmNoiselessSample_dpskSymbol_with_ref`, $M$-ary PSK
+  symbols `norm_mpskSymbol_eq_one` and `norm_mpskSymbol_scaled_eq_sqrt`, `diffEncodedSymbol`,
+  and `diffDecodedSymbol_eq`.
 
 ## Source statement notes
 
-1. **Section 4.3 (Near-orthogonality probability `\eqref{eq:43b}`, lines 591–598)**: The binomial
+1. **Section 4.3 (Near-orthogonality probability Eq. (35), `main3.tex:591–598`)**: The binomial
    sum for $\mathbb{P}(-M \le \sum_{n=0}^{N-1} c_n^{(1)} c_n^{\ast(2)} \le M)$ is miswritten in
-   `\eqref{eq:43b}` with $\binom{N}{n}$ summed over $-M \le n \le M$ (which is zero for $n < 0$
+   Eq. (35) with $\binom{N}{n}$ summed over $-M \le n \le M$ (which is zero for $n < 0$
    and sums the lower tail rather than the central mass). Since the number of matching chips is
    $k = (N + n)/2 \in \{0, \ldots, N\}$, the exact probability sums $\binom{N}{(N + n)/2} 2^{-N}$
    over $n \in [-M, M] \cap [-N, N]$ with $N + n$ even (`rademacher_near_orthogonality_prob`,

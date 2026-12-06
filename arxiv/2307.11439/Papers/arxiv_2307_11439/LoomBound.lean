@@ -32,7 +32,7 @@ and existence/minimality of the first backtrack step `firstBacktrack`.
 
 ## Source correspondence
 
-Formalizes Section 5.3 (`\label{Eq:CombQuantOfInterest}` and `\label{LoomBound}`) and the initial
+Formalizes Section 5.4 (Eq. (5.9) and Lemma 5.10) and the initial
 backtrack analysis of Section 5.4 in `arXiv:2307.11439v1`.
 
 ## Formalization Notes
@@ -96,19 +96,18 @@ theorem prefixSkeletonEdges_def {k L : ℕ}
     (T : StarTestHypergraph k (Fin k × Fin L) (Fin L))
     (π : Finpartition (Finset.univ : Finset (Fin k × Fin L))) (ℓ : ℕ) :
     prefixSkeletonEdges T π ℓ =
-      (Finset.univ.filter (fun e : Fin L ↦ e.val < ℓ)).image (edgeSupport (T.quotient π)) := by
-  rw [prefixSkeletonEdges]
+      (Finset.univ.filter (fun e : Fin L ↦ e.val < ℓ)).image (edgeSupport (T.quotient π)) := by rfl
 
 @[simp] theorem prefixSkeletonEdges_zero {k L : ℕ}
     (T : StarTestHypergraph k (Fin k × Fin L) (Fin L))
     (π : Finpartition (Finset.univ : Finset (Fin k × Fin L))) :
-    prefixSkeletonEdges T π 0 = ∅ := by simp [prefixSkeletonEdges_def]
+    prefixSkeletonEdges T π 0 = ∅ := by simp [prefixSkeletonEdges_def T]
 
 @[simp] theorem prefixSkeletonEdges_of_le {k L ℓ : ℕ}
     (T : StarTestHypergraph k (Fin k × Fin L) (Fin L))
     (π : Finpartition (Finset.univ : Finset (Fin k × Fin L))) (hℓ : L ≤ ℓ) :
     prefixSkeletonEdges T π ℓ = skeletonEdges (T.quotient π) := by
-  rw [prefixSkeletonEdges_def, skeletonEdges_def]; congr 1; ext e; simp [e.isLt.trans_le hℓ]
+  rw [prefixSkeletonEdges_def T, skeletonEdges_def]; congr 1; ext e; simp [e.isLt.trans_le hℓ]
 
 /-- Prefix Loom invariant $q(\pi, \ell) = -k - k |\bar{E}_\ell^\pi| + |V_\ell^\pi|$. -/
 def loomQ {k L : ℕ} (T : StarTestHypergraph k (Fin k × Fin L) (Fin L))
@@ -118,8 +117,7 @@ def loomQ {k L : ℕ} (T : StarTestHypergraph k (Fin k × Fin L) (Fin L))
 theorem loomQ_def {k L : ℕ} (T : StarTestHypergraph k (Fin k × Fin L) (Fin L))
     (π : Finpartition (Finset.univ : Finset (Fin k × Fin L))) (ℓ : ℕ) :
     loomQ T π ℓ =
-      -(k : ℤ) - (k : ℤ) * (prefixSkeletonEdges T π ℓ).card + (prefixQuotVerts π ℓ).card := by
-  rw [loomQ]
+      -(k : ℤ) - (k : ℤ) * (prefixSkeletonEdges T π ℓ).card + (prefixQuotVerts π ℓ).card := by rfl
 
 /-- At $\ell = 0$, $q(\pi, 0) \le 0$. -/
 theorem loomQ_zero_le {k L : ℕ} [NeZero L] (T : StarTestHypergraph k (Fin k × Fin L) (Fin L))
@@ -249,7 +247,7 @@ theorem loomQ_final {k L : ℕ} [NeZero L] (σ : Fin L → Equiv.Perm (Fin (2 * 
   rw [loomQ_def, prefixSkeletonEdges_of_le _ _ le_rfl,
     prefixQuotVerts_eq_univ_of_sub_one_le π (Nat.sub_le L 1), Finset.card_univ, Fintype.card_coe]
 
-/-- Dependence exponent bound (`\label{LoomBound}`, Section 5.3):
+/-- Dependence exponent bound (Lemma 5.10, Section 5.4):
 $-k - k |\hat{E}^\pi| + |V^\pi| \le 0$. -/
 theorem depExponent_le_zero {k L : ℕ} [NeZero L] (σ : Fin L → Equiv.Perm (Fin (2 * k)))
     (ε : Fin L → Bool) (π : Finpartition (Finset.univ : Finset (Fin k × Fin L))) :
@@ -280,8 +278,7 @@ theorem isContributingPartition_iff {k L : ℕ}
     (π : Finpartition (Finset.univ : Finset (Fin k × Fin L))) :
     IsContributingPartition T π ↔
       -(k : ℤ) - (k : ℤ) * (depClasses (T.quotient π)).card + π.parts.card = 0 ∧
-        ∀ c ∈ depClasses (T.quotient π), (depClassEdges (T.quotient π) c).card = 2 := by
-  rw [IsContributingPartition]
+        ∀ c ∈ depClasses (T.quotient π), (depClassEdges (T.quotient π) c).card = 2 := by rfl
 
 /-- Algebraic twisting condition for two consecutive strip hyperedges $e_{b-1}, e_b$ to lie in
 the same dependence class when $(r, b+1) \sim (\eta(r), b-1)$. -/

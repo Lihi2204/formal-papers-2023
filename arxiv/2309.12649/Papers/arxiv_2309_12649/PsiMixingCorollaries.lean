@@ -15,16 +15,16 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.Real.Pi.Bounds
 
 /-!
-# `IsPsiMixing` Bridges and Quantitative Decay Corollaries (`Corollary \ref{cor.4.3}`)
+# `IsPsiMixing` Bridges and Quantitative Decay Corollaries (`Corollary 4.3`)
 
 Bridges from `renyiPsiMixing` / `renyiExtPsiMixing` to the canonical `ProbabilityTheory.IsPsiMixing`
 predicate on $(I, \rho_N)$, $(I, \rho^t_N)$, and $(I^2, \overline{\rho}_N)$, together with the
-quantitative bounds and closed-form evaluations of `Corollary \ref{cor.4.3}`:
+quantitative bounds and closed-form evaluations of `Corollary 4.3`:
 
 1. **Canonical `IsPsiMixing` bridges**:
    - `isPsiMixing_renyiDigit_renyiMeasure`, `isPsiMixing_renyiDigit_renyiCondMeasure`
    - `isPsiMixing_renyiExtDigit_shift`, `isPsiMixing_renyiExtDigit`
-2. **Convergence $\psi(n) \to 0$ and `Corollary \ref{cor.4.3}` formulas**:
+2. **Convergence $\psi(n) \to 0$ and `Corollary 4.3` formulas**:
    - `tendsto_renyiFutureError`, `tendsto_renyiPsiMixing_renyiMeasure`,
      `tendsto_renyiPsiMixing_renyiCondMeasure`, `tendsto_renyiExtPsiMixing`
     - `renyiPsiMixing_renyiCondMeasure_one_le`, `renyiPsiMixing_renyiCondMeasure_two_one_le`,
@@ -60,19 +60,19 @@ quantitative bounds and closed-form evaluations of `Corollary \ref{cor.4.3}`:
 ## Source correspondence
 
 In `arXiv:2309.12649v1`:
-- Section 4, `Corollary \ref{cor.4.3}` (lines 1153–1196).
+- Section 4, `Corollary 4.3` (lines 1153–1196).
 
 ## Formalization Notes
 
-In `arXiv:2309.12649v1`, Section 4, `Corollary \ref{cor.4.3}` (lines 1157–1192):
+In `arXiv:2309.12649v1`, Section 4, `Corollary 4.3` (lines 1157–1192):
 1. Lines 1157 and 1161 write `=` rather than `\le` for the upper bounds on $\psi_{\rho^t_N}(1)$
-   and $\psi_{\rho^t_N}(n)$ ($n \ge 2$) from `Theorem \ref{th.4.2}` (`(4.7)`).
+   and $\psi_{\rho^t_N}(n)$ ($n \ge 2$) from `Theorem 4.2` (`(4.7)`).
 2. `renyiPsiMixing_renyiCondMeasure_le_universal` and `renyiPsiMixing_renyiMeasure_le` use the
-   uniform factor $\frac{1}{N - 1}\tilde{c}_N^{n - 2}$ from `LevyContraction.lean` for all
-   $N \ge 2$, $n \ge 2$; `renyiPsiMixing_renyiCondMeasure_le_of_two_le` keeps the `Corollary
-   \ref{cor.4.3}` denominator $1 - \log(N / (N - 1)) K_N \frac{1}{N - 1}\tilde{c}_N^{n - 1} > 0$
-   for $N \ge 3$, $n \ge 2$ and for $N = 2$, $n \ge 6$ (since for $N = 2$ and $2 \le n \le 5$,
-   $\log 2 \cdot K_2 \tilde{c}_2^{n - 1} > 1$).
+   sharp uniform factor $\frac{1}{N}\tilde{c}_N^{n - 2}$ from `LevyContraction.lean` (with
+   $\tilde{c}_N = \max(c_N, 1 / N)$) for all $N \ge 2$, $n \ge 2$;
+   `renyiPsiMixing_renyiCondMeasure_le_of_two_le` keeps the `Corollary 4.3` denominator
+   $1 - \log(N / (N - 1)) K_N \frac{1}{N}\tilde{c}_N^{n - 1} > 0$ for $N \ge 3$, $n \ge 2$ and for
+   $N = 2$, $n \ge 3$ (since for $N = 2$ and $n = 2$, $\log 2 \cdot K_2 \cdot \frac{1}{4} > 1$).
 3. For $N = 2$, exact symbolic values (`renyiPsiMixing_renyiCondMeasure_two_one_le`,
    `renyiPsiMixing_renyiMeasure_two_one_eq`, `renyiPsiMixing_renyiMeasure_two_two_eq`) are
    strictly greater than the 5-digit decimal truncations printed in the preprint.
@@ -157,7 +157,7 @@ theorem isPsiMixing_renyiDigit {N : ℕ} {μ : Measure I} [IsFiniteMeasure μ]
       rw [div_sub_one hprod_pos.ne', abs_div, abs_of_pos hprod_pos, div_le_iff₀ hprod_pos] at hmem
       simpa only [mul_assoc, n] using hmem
 
-/-- `Corollary \ref{cor.4.3}`: $(a_{k+1})_{k \in \mathbb{N}}$ satisfies
+/-- `Corollary 4.3`: $(a_{k+1})_{k \in \mathbb{N}}$ satisfies
 `ProbabilityTheory.IsPsiMixing` under $\rho_N$ with rate `renyiPsiMixing N (renyiMeasure N)`. -/
 theorem isPsiMixing_renyiDigit_renyiMeasure {N : ℕ} (hN : 2 ≤ N) :
     ProbabilityTheory.IsPsiMixing (fun k : ℕ ↦ renyiDigit N (k + 1)) (renyiMeasure N)
@@ -165,7 +165,7 @@ theorem isPsiMixing_renyiDigit_renyiMeasure {N : ℕ} (hN : 2 ≤ N) :
   have := isProbabilityMeasure_renyiMeasure hN
   exact isPsiMixing_renyiDigit fun _ hn ↦ bddAbove_renyiPsiMixing_inv hN hn
 
-/-- `Corollary \ref{cor.4.3}`: $(a_{k+1})_{k \in \mathbb{N}}$ satisfies
+/-- `Corollary 4.3`: $(a_{k+1})_{k \in \mathbb{N}}$ satisfies
 `ProbabilityTheory.IsPsiMixing` under $\rho^t_N$ with rate `renyiPsiMixing N (renyiCondMeasure N t)`
 for every $t \in I$. -/
 theorem isPsiMixing_renyiDigit_renyiCondMeasure {N : ℕ} (hN : 2 ≤ N) (t : I) :
@@ -174,7 +174,7 @@ theorem isPsiMixing_renyiDigit_renyiCondMeasure {N : ℕ} (hN : 2 ≤ N) (t : I)
   have := isProbabilityMeasure_renyiCondMeasure hN t
   exact isPsiMixing_renyiDigit fun _ hn ↦ bddAbove_renyiPsiMixing_cond hN hn t
 
-/-- `Corollary \ref{cor.4.3}`: for every $l \in \mathbb{Z}$, the shifted extended incomplete
+/-- `Corollary 4.3`: for every $l \in \mathbb{Z}$, the shifted extended incomplete
 quotient sequence $(\overline{a}_{l + k})_{k \in \mathbb{N}}$ satisfies
 `ProbabilityTheory.IsPsiMixing` under $\overline{\rho}_N$ with rate `renyiExtPsiMixing N`. -/
 theorem isPsiMixing_renyiExtDigit_shift {N : ℕ} (hN : 2 ≤ N) (l : ℤ) :
@@ -245,7 +245,7 @@ theorem isPsiMixing_renyiExtDigit_shift {N : ℕ} (hN : 2 ≤ N) (l : ℤ) :
       rw [div_sub_one hprod_pos.ne', abs_div, abs_of_pos hprod_pos, div_le_iff₀ hprod_pos] at hmem
       simpa only [mul_assoc, n] using hmem
 
-/-- `Corollary \ref{cor.4.3}`: the positive-index extended sequence
+/-- `Corollary 4.3`: the positive-index extended sequence
 `k ↦ renyiExtDigit N (k + 1)` satisfies `ProbabilityTheory.IsPsiMixing` under $\overline{\rho}_N$
 with rate `renyiExtPsiMixing N`. -/
 theorem isPsiMixing_renyiExtDigit {N : ℕ} (hN : 2 ≤ N) :
@@ -253,7 +253,7 @@ theorem isPsiMixing_renyiExtDigit {N : ℕ} (hN : 2 ≤ N) :
       (renyiExtMeasure N) (renyiExtPsiMixing N) := by
   simpa only [add_comm (1 : ℤ)] using isPsiMixing_renyiExtDigit_shift hN 1
 
-/-! ### 2. Decay to Zero and Quantitative Formulas (`Corollary \ref{cor.4.3}`) -/
+/-! ### 2. Decay to Zero and Quantitative Formulas (`Corollary 4.3`) -/
 
 theorem renyiPsiMixing_renyiMeasure_nonneg {N n : ℕ} (hN : 2 ≤ N) (hn : 1 ≤ n) :
     0 ≤ renyiPsiMixing N (renyiMeasure N) n := by
@@ -268,15 +268,14 @@ theorem renyiPsiMixing_renyiCondMeasure_nonneg {N n : ℕ} (hN : 2 ≤ N) (hn : 
     ⟨1, Set.univ, Set.univ, le_rfl, MeasurableSet.univ, MeasurableSet.univ,
       by simp [probReal_univ], by simp [probReal_univ], rfl⟩)
 
-/-- Exponential decay $\varepsilon_{N, n} \to 0$ as $n \to \infty$ (`Corollary \ref{cor.4.3}`). -/
+/-- Exponential decay $\varepsilon_{N, n} \to 0$ as $n \to \infty$ (`Corollary 4.3`). -/
 theorem tendsto_renyiFutureError {N : ℕ} (hN : 2 ≤ N) :
     Tendsto (fun n : ℕ ↦ renyiFutureError N n) atTop (𝓝 0) := by
   have hN2 : (2 : ℝ) ≤ N := by exact_mod_cast hN
   have hN1_pos : (0 : ℝ) < (N : ℝ) - 1 := by linarith
   have hlog_pos : 0 < Real.log ((N : ℝ) / ((N : ℝ) - 1)) :=
     Real.log_pos ((one_lt_div hN1_pos).2 (by linarith))
-  let C : ℝ := Real.log ((N : ℝ) / ((N : ℝ) - 1)) * renyiKernelVariationSup N *
-    (1 / ((N : ℝ) - 1))
+  let C : ℝ := Real.log ((N : ℝ) / ((N : ℝ) - 1)) * renyiKernelVariationSup N * (1 / (N : ℝ))
   have hc_ge : 0 ≤ renyiUniformContractionRate N := (renyiUniformContractionRate_pos hN).le
   have hc_lt : |renyiUniformContractionRate N| < 1 := by
     rw [abs_of_nonneg hc_ge]; exact renyiUniformContractionRate_lt_one hN
@@ -292,14 +291,14 @@ theorem tendsto_renyiFutureError {N : ℕ} (hN : 2 ≤ N) :
     have hle := renyiFutureError_le hN hn
     simpa only [C, mul_assoc] using hle
 
-/-- `Corollary \ref{cor.4.3}`: $\psi_{\rho_N}(n) \to 0$ as $n \to \infty$. -/
+/-- `Corollary 4.3`: $\psi_{\rho_N}(n) \to 0$ as $n \to \infty$. -/
 theorem tendsto_renyiPsiMixing_renyiMeasure {N : ℕ} (hN : 2 ≤ N) :
     Tendsto (fun n : ℕ ↦ renyiPsiMixing N (renyiMeasure N) n) atTop (𝓝 0) :=
   (tendsto_renyiFutureError hN).congr' (by
     filter_upwards [eventually_ge_atTop 1] with n hn
     exact (renyiPsiMixing_renyiMeasure_eq hN hn).symm)
 
-/-- `Corollary \ref{cor.4.3}`: $\psi_{\rho^t_N}(n) \to 0$ as $n \to \infty$ for every $t \in I$. -/
+/-- `Corollary 4.3`: $\psi_{\rho^t_N}(n) \to 0$ as $n \to \infty$ for every $t \in I$. -/
 theorem tendsto_renyiPsiMixing_renyiCondMeasure {N : ℕ} (hN : 2 ≤ N) (t : I) :
     Tendsto (fun n : ℕ ↦ renyiPsiMixing N (renyiCondMeasure N t) n) atTop (𝓝 0) := by
   have hnum : Tendsto (fun n : ℕ ↦ renyiFutureError N n + renyiFutureError N (n + 1))
@@ -317,21 +316,21 @@ theorem tendsto_renyiPsiMixing_renyiCondMeasure {N : ℕ} (hN : 2 ≤ N) (t : I)
   · filter_upwards [eventually_ge_atTop 1] with n hn
     exact renyiPsiMixing_renyiCondMeasure_le hN hn t
 
-/-- `Corollary \ref{cor.4.3}`: $\psi_{\overline{\rho}_N}(n) \to 0$ as $n \to \infty$. -/
+/-- `Corollary 4.3`: $\psi_{\overline{\rho}_N}(n) \to 0$ as $n \to \infty$. -/
 theorem tendsto_renyiExtPsiMixing {N : ℕ} (hN : 2 ≤ N) :
     Tendsto (fun n : ℕ ↦ renyiExtPsiMixing N n) atTop (𝓝 0) :=
   (tendsto_renyiFutureError hN).congr' (by
     filter_upwards [eventually_ge_atTop 1] with n hn
     exact (renyiExtPsiMixing_eq_renyiFutureError hN hn).symm)
 
-/-- `Corollary \ref{cor.4.3}` (line 1157): for every $2 \le N$ and $t \in I$,
+/-- `Corollary 4.3` (line 1157): for every $2 \le N$ and $t \in I$,
 $\psi_{\rho^t_N}(1) \le \frac{\varepsilon_{N, 1} + \varepsilon_{N, 2}}{1 - \varepsilon_{N, 2}}$. -/
 theorem renyiPsiMixing_renyiCondMeasure_one_le {N : ℕ} (hN : 2 ≤ N) (t : I) :
     renyiPsiMixing N (renyiCondMeasure N t) 1 ≤
       (renyiFutureError N 1 + renyiFutureError N 2) / (1 - renyiFutureError N 2) :=
   renyiPsiMixing_renyiCondMeasure_le hN le_rfl t
 
-/-- `Corollary \ref{cor.4.3}` (line 1167): exact symbolic bound for $N = 2$ and $n = 1$,
+/-- `Corollary 4.3` (line 1167): exact symbolic bound for $N = 2$ and $n = 1$,
 $$\psi_{\rho^t_2}(1) \le \frac{(2 + \pi^2 / 6)\log 2 - 2}{2 - (\pi^2 / 6)\log 2}.$$ -/
 theorem renyiPsiMixing_renyiCondMeasure_two_one_le (t : I) :
     renyiPsiMixing 2 (renyiCondMeasure 2 t) 1 ≤
@@ -346,12 +345,12 @@ theorem renyiPsiMixing_renyiCondMeasure_two_one_le (t : I) :
 
 /-- Universal exponential upper bound on $\psi_{\rho^t_N}(n)$ valid for every $2 \le N$,
 $2 \le n$, and $t \in I$ (using $1 - \varepsilon_{N, n + 1} \ge 1 - \varepsilon_{N, 2} > 0$ so the
-denominator remains strictly positive even for $N = 2$ and $2 \le n \le 5$). -/
+denominator remains strictly positive even for $N = 2$ and $n = 2$). -/
 theorem renyiPsiMixing_renyiCondMeasure_le_universal {N n : ℕ} (hN : 2 ≤ N) (hn : 2 ≤ n)
     (t : I) :
     renyiPsiMixing N (renyiCondMeasure N t) n ≤
       (Real.log ((N : ℝ) / ((N : ℝ) - 1)) * renyiKernelVariationSup N *
-          (1 / ((N : ℝ) - 1)) * (renyiUniformContractionRate N) ^ (n - 2) *
+          (1 / (N : ℝ)) * (renyiUniformContractionRate N) ^ (n - 2) *
           (1 + renyiUniformContractionRate N)) /
         (1 - renyiFutureError N 2) := by
   have hN2 : (2 : ℝ) ≤ N := by exact_mod_cast hN
@@ -360,11 +359,11 @@ theorem renyiPsiMixing_renyiCondMeasure_le_universal {N n : ℕ} (hN : 2 ≤ N) 
     Real.log_pos ((one_lt_div hN1_pos).2 (by linarith))
   have h_num1 : renyiFutureError N n ≤
       Real.log ((N : ℝ) / ((N : ℝ) - 1)) * renyiKernelVariationSup N *
-        ((1 / ((N : ℝ) - 1)) * (renyiUniformContractionRate N) ^ (n - 2)) :=
+        ((1 / (N : ℝ)) * (renyiUniformContractionRate N) ^ (n - 2)) :=
     renyiFutureError_le hN hn
   have h_num2 : renyiFutureError N (n + 1) ≤
       Real.log ((N : ℝ) / ((N : ℝ) - 1)) * renyiKernelVariationSup N *
-        ((1 / ((N : ℝ) - 1)) * (renyiUniformContractionRate N) ^ (n - 1)) := by
+        ((1 / (N : ℝ)) * (renyiUniformContractionRate N) ^ (n - 1)) := by
     have h := renyiFutureError_le hN (by omega : 2 ≤ n + 1)
     rwa [show n + 1 - 2 = n - 1 by omega] at h
   have h_pow_id : (renyiUniformContractionRate N) ^ (n - 1) =
@@ -377,14 +376,14 @@ theorem renyiPsiMixing_renyiCondMeasure_le_universal {N n : ℕ} (hN : 2 ≤ N) 
   have hstep1 := renyiPsiMixing_renyiCondMeasure_le hN (by omega : 1 ≤ n) t
   have hnum_le : renyiFutureError N n + renyiFutureError N (n + 1) ≤
       Real.log ((N : ℝ) / ((N : ℝ) - 1)) * renyiKernelVariationSup N *
-        (1 / ((N : ℝ) - 1)) * (renyiUniformContractionRate N) ^ (n - 2) *
+        (1 / (N : ℝ)) * (renyiUniformContractionRate N) ^ (n - 2) *
         (1 + renyiUniformContractionRate N) := by
     have hsum : Real.log ((N : ℝ) / ((N : ℝ) - 1)) * renyiKernelVariationSup N *
-          ((1 / ((N : ℝ) - 1)) * (renyiUniformContractionRate N) ^ (n - 2)) +
+          ((1 / (N : ℝ)) * (renyiUniformContractionRate N) ^ (n - 2)) +
         Real.log ((N : ℝ) / ((N : ℝ) - 1)) * renyiKernelVariationSup N *
-          ((1 / ((N : ℝ) - 1)) * (renyiUniformContractionRate N) ^ (n - 1)) =
+          ((1 / (N : ℝ)) * (renyiUniformContractionRate N) ^ (n - 1)) =
         Real.log ((N : ℝ) / ((N : ℝ) - 1)) * renyiKernelVariationSup N *
-          (1 / ((N : ℝ) - 1)) * (renyiUniformContractionRate N) ^ (n - 2) *
+          (1 / (N : ℝ)) * (renyiUniformContractionRate N) ^ (n - 2) *
           (1 + renyiUniformContractionRate N) := by
       rw [h_pow_id]; ring
     linarith
@@ -396,27 +395,27 @@ theorem renyiPsiMixing_renyiCondMeasure_le_universal {N n : ℕ} (hN : 2 ≤ N) 
   calc
     (renyiFutureError N n + renyiFutureError N (n + 1)) / (1 - renyiFutureError N (n + 1))
       ≤ (Real.log ((N : ℝ) / ((N : ℝ) - 1)) * renyiKernelVariationSup N *
-          (1 / ((N : ℝ) - 1)) * (renyiUniformContractionRate N) ^ (n - 2) *
+          (1 / (N : ℝ)) * (renyiUniformContractionRate N) ^ (n - 2) *
           (1 + renyiUniformContractionRate N)) / (1 - renyiFutureError N (n + 1)) :=
         div_le_div_of_nonneg_right hnum_le hden1_pos.le
     _ ≤ (Real.log ((N : ℝ) / ((N : ℝ) - 1)) * renyiKernelVariationSup N *
-          (1 / ((N : ℝ) - 1)) * (renyiUniformContractionRate N) ^ (n - 2) *
+          (1 / (N : ℝ)) * (renyiUniformContractionRate N) ^ (n - 2) *
           (1 + renyiUniformContractionRate N)) / (1 - renyiFutureError N 2) :=
         div_le_div_of_nonneg_left (hnum_nn.trans hnum_le) hden2_pos hden_le
 
-/-- `Corollary \ref{cor.4.3}` (line 1161): exponential upper bound on $\psi_{\rho^t_N}(n)$ with
-the `Corollary \ref{cor.4.3}` denominator, valid for all $3 \le N$, $2 \le n$ (and for $N = 2$,
-$6 \le n$, where $\log 2 \cdot K_2 \tilde{c}_2^{n - 1} < 1$):
-$$\psi_{\rho^t_N}(n) \le \frac{\log(N / (N - 1)) K_N \frac{1}{N - 1} \tilde{c}_N^{n - 2}
-(1 + \tilde{c}_N)}{1 - \log(N / (N - 1)) K_N \frac{1}{N - 1} \tilde{c}_N^{n - 1}}.$$ -/
+/-- `Corollary 4.3` (line 1161): exponential upper bound on $\psi_{\rho^t_N}(n)$ with
+the `Corollary 4.3` denominator, valid for all $3 \le N$, $2 \le n$ (and for $N = 2$,
+$3 \le n$, where $\log 2 \cdot K_2 \cdot \frac{1}{2} \tilde{c}_2^{n - 1} < 1$):
+$$\psi_{\rho^t_N}(n) \le \frac{\log(N / (N - 1)) K_N \frac{1}{N} \tilde{c}_N^{n - 2}
+(1 + \tilde{c}_N)}{1 - \log(N / (N - 1)) K_N \frac{1}{N} \tilde{c}_N^{n - 1}}.$$ -/
 theorem renyiPsiMixing_renyiCondMeasure_le_of_two_le {N n : ℕ} (hN : 2 ≤ N) (hn : 2 ≤ n)
-    (hreg : 3 ≤ N ∨ 6 ≤ n) (t : I) :
+    (hreg : 3 ≤ N ∨ 3 ≤ n) (t : I) :
     renyiPsiMixing N (renyiCondMeasure N t) n ≤
       (Real.log ((N : ℝ) / ((N : ℝ) - 1)) * renyiKernelVariationSup N *
-          (1 / ((N : ℝ) - 1)) * (renyiUniformContractionRate N) ^ (n - 2) *
+          (1 / (N : ℝ)) * (renyiUniformContractionRate N) ^ (n - 2) *
           (1 + renyiUniformContractionRate N)) /
         (1 - Real.log ((N : ℝ) / ((N : ℝ) - 1)) * renyiKernelVariationSup N *
-          (1 / ((N : ℝ) - 1)) * (renyiUniformContractionRate N) ^ (n - 1)) := by
+          (1 / (N : ℝ)) * (renyiUniformContractionRate N) ^ (n - 1)) := by
   have hN2 : (2 : ℝ) ≤ N := by exact_mod_cast hN
   have hN1_pos : (0 : ℝ) < (N : ℝ) - 1 := by linarith
   have hlog_pos : 0 < Real.log ((N : ℝ) / ((N : ℝ) - 1)) :=
@@ -424,15 +423,15 @@ theorem renyiPsiMixing_renyiCondMeasure_le_of_two_le {N n : ℕ} (hN : 2 ≤ N) 
   have hc_pos : 0 < renyiUniformContractionRate N := renyiUniformContractionRate_pos hN
   have h_num1 : renyiFutureError N n ≤
       Real.log ((N : ℝ) / ((N : ℝ) - 1)) * renyiKernelVariationSup N *
-        ((1 / ((N : ℝ) - 1)) * (renyiUniformContractionRate N) ^ (n - 2)) :=
+        ((1 / (N : ℝ)) * (renyiUniformContractionRate N) ^ (n - 2)) :=
     renyiFutureError_le hN hn
   have h_num2 : renyiFutureError N (n + 1) ≤
       Real.log ((N : ℝ) / ((N : ℝ) - 1)) * renyiKernelVariationSup N *
-        ((1 / ((N : ℝ) - 1)) * (renyiUniformContractionRate N) ^ (n - 1)) := by
+        ((1 / (N : ℝ)) * (renyiUniformContractionRate N) ^ (n - 1)) := by
     have h := renyiFutureError_le hN (by omega : 2 ≤ n + 1)
     rwa [show n + 1 - 2 = n - 1 by omega] at h
   let M : ℝ := Real.log ((N : ℝ) / ((N : ℝ) - 1)) * renyiKernelVariationSup N *
-    ((1 / ((N : ℝ) - 1)) * (renyiUniformContractionRate N) ^ (n - 1))
+    ((1 / (N : ℝ)) * (renyiUniformContractionRate N) ^ (n - 1))
   have h_pow_id : (renyiUniformContractionRate N) ^ (n - 1) =
       (renyiUniformContractionRate N) ^ (n - 2) * renyiUniformContractionRate N := by
     rw [show n - 1 = (n - 2) + 1 by omega, pow_succ]
@@ -457,28 +456,23 @@ theorem renyiPsiMixing_renyiCondMeasure_le_of_two_le {N n : ℕ} (hN : 2 ≤ N) 
     nlinarith [mul_nonpos_of_nonneg_of_nonpos hlog_pos.le hle]
   have hM_lt_one : M < 1 := by
     rcases eq_or_lt_of_le hN with rfl | hN3
-    · have hn6 : 6 ≤ n := by omega
-      have hsq2 : 1.4142 < Real.sqrt 2 := by
-        rw [← Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 1.4142)]
-        exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
-      have hc2 : renyiUniformContractionRate 2 < 68 / 100 := by
-        rw [renyiUniformContractionRate_def, renyiKernelSup_def]
-        norm_num; linarith
-      have hpow2 : (renyiUniformContractionRate 2) ^ (n - 1) ≤ (68 / 100 : ℝ) ^ 5 := by
-        have h1 : (renyiUniformContractionRate 2) ^ (n - 1) ≤ (renyiUniformContractionRate 2) ^ 5 :=
-          pow_le_pow_of_le_one (renyiUniformContractionRate_pos le_rfl).le
-            (renyiUniformContractionRate_lt_one le_rfl).le (by omega)
-        exact h1.trans (pow_le_pow_left₀ (renyiUniformContractionRate_pos le_rfl).le hc2.le 5)
+    · have hn3 : 3 ≤ n := by omega
+      have hc2 : renyiUniformContractionRate 2 = 1 / 2 :=
+        renyiUniformContractionRate_eq_one_div_of_le_six le_rfl (by norm_num)
+      have hpow2 : (renyiUniformContractionRate 2) ^ (n - 1) ≤ (1 / 2 : ℝ) ^ 2 := by
+        rw [hc2]
+        exact pow_le_pow_of_le_one (by norm_num) (by norm_num) (by omega)
       have hl2 : Real.log ((2 : ℝ) / ((2 : ℝ) - 1)) < 0.7 := by
         norm_num; exact Real.log_two_lt_d9.trans (by norm_num)
       dsimp [M]
       rw [renyiKernelVariationSup_two]
-      have h1 : (1 : ℝ) / ((2 : ℝ) - 1) = 1 := by norm_num
-      rw [h1, one_mul]
       have hprod_le : Real.log ((2 : ℝ) / ((2 : ℝ) - 1)) * (151 / 20 : ℝ) *
-          (renyiUniformContractionRate 2) ^ (n - 1) ≤ 0.7 * (151 / 20) * (68 / 100) ^ 5 := by
-        refine mul_le_mul (mul_le_mul_of_nonneg_right hl2.le (by norm_num)) hpow2
-          (pow_nonneg (renyiUniformContractionRate_pos le_rfl).le _) (by norm_num)
+          ((1 / (2 : ℝ)) * (renyiUniformContractionRate 2) ^ (n - 1)) ≤
+          0.7 * (151 / 20) * ((1 / 2) * (1 / 2) ^ 2) := by
+        refine mul_le_mul (mul_le_mul_of_nonneg_right hl2.le (by norm_num))
+          (mul_le_mul_of_nonneg_left hpow2 (by norm_num))
+          (mul_nonneg (by norm_num) (pow_nonneg (renyiUniformContractionRate_pos le_rfl).le _))
+          (by norm_num)
       linarith
     · have hN3R : (3 : ℝ) ≤ N := by exact_mod_cast hN3
       have hlog_le3 : Real.log ((N : ℝ) / ((N : ℝ) - 1)) ≤ 1 / ((N : ℝ) - 1) := by
@@ -531,19 +525,24 @@ theorem renyiPsiMixing_renyiCondMeasure_le_of_two_le {N n : ℕ} (hN : 2 ≤ N) 
           rw [h4, Real.sqrt_lt_sqrt_iff (sq_nonneg _)]
           nlinarith
         linarith
+      have hc_lt_half : renyiContractionRate N < 1 / 2 := by
+        rw [renyiContractionRate_of_ne_two (by omega)]
+        have hfrac : ((N : ℝ) - 1) / ((N : ℝ) * ((N : ℝ) + 1)) ≤ 1 / 4 := by
+          rw [div_le_div_iff₀ (by positivity) (by norm_num)]; nlinarith
+        linarith
+      have hinv_N : 1 / (N : ℝ) ≤ 1 / 3 := one_div_le_one_div_of_le (by norm_num) hN3R
       have hc_ub : renyiUniformContractionRate N < 1 / 2 := by
         rw [renyiUniformContractionRate_def]
-        have hinv_N : 1 / (N : ℝ) ≤ 1 / 3 := one_div_le_one_div_of_le (by norm_num) hN3R
-        linarith
+        exact max_lt hc_lt_half (by linarith)
       have hpow_le : (renyiUniformContractionRate N) ^ (n - 1) ≤ (1 / 2 : ℝ) := by
         have h1 : (renyiUniformContractionRate N) ^ (n - 1) ≤ (renyiUniformContractionRate N) ^ 1 :=
           pow_le_pow_of_le_one hc_pos.le (renyiUniformContractionRate_lt_one hN).le (by omega)
         rw [pow_one] at h1
         linarith
       dsimp [M]
-      have h1 : (1 / ((N : ℝ) - 1)) * (renyiUniformContractionRate N) ^ (n - 1) ≤
-          (1 / 2) * (1 / 2) :=
-        mul_le_mul hinv_le hpow_le (pow_nonneg hc_pos.le _) (by norm_num)
+      have h1 : (1 / (N : ℝ)) * (renyiUniformContractionRate N) ^ (n - 1) ≤
+          (1 / 3) * (1 / 2) :=
+        mul_le_mul hinv_N hpow_le (pow_nonneg hc_pos.le _) (by norm_num)
       have hmul := mul_le_mul hlogKN_lt h1 (mul_nonneg (by positivity) (pow_nonneg hc_pos.le _))
         (by norm_num)
       linarith
@@ -553,14 +552,14 @@ theorem renyiPsiMixing_renyiCondMeasure_le_of_two_le {N n : ℕ} (hN : 2 ≤ N) 
   have hstep1 := renyiPsiMixing_renyiCondMeasure_le hN (by omega : 1 ≤ n) t
   have hnum_le : renyiFutureError N n + renyiFutureError N (n + 1) ≤
       Real.log ((N : ℝ) / ((N : ℝ) - 1)) * renyiKernelVariationSup N *
-        (1 / ((N : ℝ) - 1)) * (renyiUniformContractionRate N) ^ (n - 2) *
+        (1 / (N : ℝ)) * (renyiUniformContractionRate N) ^ (n - 2) *
         (1 + renyiUniformContractionRate N) := by
     have hsum : Real.log ((N : ℝ) / ((N : ℝ) - 1)) * renyiKernelVariationSup N *
-          ((1 / ((N : ℝ) - 1)) * (renyiUniformContractionRate N) ^ (n - 2)) +
+          ((1 / (N : ℝ)) * (renyiUniformContractionRate N) ^ (n - 2)) +
         Real.log ((N : ℝ) / ((N : ℝ) - 1)) * renyiKernelVariationSup N *
-          ((1 / ((N : ℝ) - 1)) * (renyiUniformContractionRate N) ^ (n - 1)) =
+          ((1 / (N : ℝ)) * (renyiUniformContractionRate N) ^ (n - 1)) =
         Real.log ((N : ℝ) / ((N : ℝ) - 1)) * renyiKernelVariationSup N *
-          (1 / ((N : ℝ) - 1)) * (renyiUniformContractionRate N) ^ (n - 2) *
+          (1 / (N : ℝ)) * (renyiUniformContractionRate N) ^ (n - 2) *
           (1 + renyiUniformContractionRate N) := by
       rw [h_pow_id]; ring
     linarith
@@ -571,26 +570,26 @@ theorem renyiPsiMixing_renyiCondMeasure_le_of_two_le {N n : ℕ} (hN : 2 ≤ N) 
   calc
     (renyiFutureError N n + renyiFutureError N (n + 1)) / (1 - renyiFutureError N (n + 1))
       ≤ (Real.log ((N : ℝ) / ((N : ℝ) - 1)) * renyiKernelVariationSup N *
-          (1 / ((N : ℝ) - 1)) * (renyiUniformContractionRate N) ^ (n - 2) *
+          (1 / (N : ℝ)) * (renyiUniformContractionRate N) ^ (n - 2) *
           (1 + renyiUniformContractionRate N)) / (1 - renyiFutureError N (n + 1)) :=
         div_le_div_of_nonneg_right hnum_le hden1_pos.le
     _ ≤ (Real.log ((N : ℝ) / ((N : ℝ) - 1)) * renyiKernelVariationSup N *
-          (1 / ((N : ℝ) - 1)) * (renyiUniformContractionRate N) ^ (n - 2) *
+          (1 / (N : ℝ)) * (renyiUniformContractionRate N) ^ (n - 2) *
           (1 + renyiUniformContractionRate N)) / (1 - M) :=
         div_le_div_of_nonneg_left (hnum_nn.trans hnum_le) hden2_pos hden_le
     _ = (Real.log ((N : ℝ) / ((N : ℝ) - 1)) * renyiKernelVariationSup N *
-          (1 / ((N : ℝ) - 1)) * (renyiUniformContractionRate N) ^ (n - 2) *
+          (1 / (N : ℝ)) * (renyiUniformContractionRate N) ^ (n - 2) *
           (1 + renyiUniformContractionRate N)) /
           (1 - Real.log ((N : ℝ) / ((N : ℝ) - 1)) * renyiKernelVariationSup N *
-            (1 / ((N : ℝ) - 1)) * (renyiUniformContractionRate N) ^ (n - 1)) := by
+            (1 / (N : ℝ)) * (renyiUniformContractionRate N) ^ (n - 1)) := by
         dsimp [M]; ring_nf
 
-/-- `Corollary \ref{cor.4.3}` (line 1169): $\psi_{\rho_N}(1) = N \log(N / (N - 1)) - 1$. -/
+/-- `Corollary 4.3` (line 1169): $\psi_{\rho_N}(1) = N \log(N / (N - 1)) - 1$. -/
 theorem renyiPsiMixing_renyiMeasure_one_eq {N : ℕ} (hN : 2 ≤ N) :
     renyiPsiMixing N (renyiMeasure N) 1 = (N : ℝ) * Real.log ((N : ℝ) / ((N : ℝ) - 1)) - 1 := by
   rw [renyiPsiMixing_renyiMeasure_eq hN le_rfl, renyiFutureError_one_eq hN]
 
-/-- `Corollary \ref{cor.4.3}` (lines 1171–1181): exact Hurwitz-zeta formula for
+/-- `Corollary 4.3` (lines 1171–1181): exact Hurwitz-zeta formula for
 $\psi_{\rho_N}(2)$. -/
 theorem renyiPsiMixing_renyiMeasure_two_eq {N : ℕ} (hN : 2 ≤ N) :
     renyiPsiMixing N (renyiMeasure N) 2 =
@@ -602,22 +601,22 @@ theorem renyiPsiMixing_renyiMeasure_two_eq {N : ℕ} (hN : 2 ≤ N) :
             Real.log ((N : ℝ) / ((N : ℝ) - 1)) - 1|) := by
   rw [renyiPsiMixing_renyiMeasure_eq hN (by norm_num), renyiFutureError_two_eq hN]
 
-/-- `Corollary \ref{cor.4.3}` (line 1186): exponential upper bound for $n \ge 2$ under $\rho_N$,
-$$\psi_{\rho_N}(n) \le \log\left(\frac{N}{N - 1}\right) K_N \frac{1}{N - 1} \tilde{c}_N^{n - 2}.$$
+/-- `Corollary 4.3` (line 1186): exponential upper bound for $n \ge 2$ under $\rho_N$,
+$$\psi_{\rho_N}(n) \le \log\left(\frac{N}{N - 1}\right) K_N \frac{1}{N} \tilde{c}_N^{n - 2}.$$
 -/
 theorem renyiPsiMixing_renyiMeasure_le {N n : ℕ} (hN : 2 ≤ N) (hn : 2 ≤ n) :
     renyiPsiMixing N (renyiMeasure N) n ≤
       Real.log ((N : ℝ) / ((N : ℝ) - 1)) * renyiKernelVariationSup N *
-        ((1 / ((N : ℝ) - 1)) * (renyiUniformContractionRate N) ^ (n - 2)) := by
+        ((1 / (N : ℝ)) * (renyiUniformContractionRate N) ^ (n - 2)) := by
   rw [renyiPsiMixing_renyiMeasure_eq hN (by omega)]
   exact renyiFutureError_le hN hn
 
-/-- `Corollary \ref{cor.4.3}` (line 1191): $\psi_{\rho_2}(1) = 2 \log 2 - 1$. -/
+/-- `Corollary 4.3` (line 1191): $\psi_{\rho_2}(1) = 2 \log 2 - 1$. -/
 theorem renyiPsiMixing_renyiMeasure_two_one_eq :
     renyiPsiMixing 2 (renyiMeasure 2) 1 = 2 * Real.log 2 - 1 := by
   rw [renyiPsiMixing_renyiMeasure_one_eq le_rfl]; norm_num
 
-/-- `Corollary \ref{cor.4.3}` (line 1191): $\psi_{\rho_2}(2) = \frac{\pi^2}{6} \log 2 - 1$. -/
+/-- `Corollary 4.3` (line 1191): $\psi_{\rho_2}(2) = \frac{\pi^2}{6} \log 2 - 1$. -/
 theorem renyiPsiMixing_renyiMeasure_two_two_eq :
     renyiPsiMixing 2 (renyiMeasure 2) 2 = Real.pi ^ 2 / 6 * Real.log 2 - 1 := by
   rw [renyiPsiMixing_renyiMeasure_eq le_rfl (by norm_num), renyiFutureError_two_two_eq]

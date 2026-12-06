@@ -19,9 +19,8 @@ import Mathlib.Analysis.Real.Sqrt
 /-!
 # Linear Convergence of OGAProx in the Strongly Convex–Strongly Concave Setting
 
-Formalizes Section 3.2 (`\label{lemma:sconvexsconcave}` and
-`\label{theorem:stronglyconvexstronglyconcave}`) of Hui Ouyang, *A Note on the Convergence of the
-OGAProx* (`arXiv:2310.20146v1`), together with counterexamples documenting the two statement
+Formalizes Section 3.2 (Lemma 3.6 and Theorem 3.7) of Hui Ouyang, *A Note on the Convergence of
+the OGAProx* (`arXiv:2310.20146v1`), together with counterexamples documenting the two statement
 discrepancies in Section 3.2, all proved in Lean with standard Lean axioms.
 
 ## Main declarations
@@ -53,19 +52,18 @@ discrepancies in Section 3.2, all proved in Lean with standard Lean axioms.
 
 Read against `fconvergence.tex` (`arXiv:2310.20146v1`):
 
-* Section 3.2, Lemma 3.6 (`\label{lemma:sconvexsconcave}`, lines 1195–1271):
+* Section 3.2, Lemma 3.6 (lines 1195–1271):
   `IsOGAProxStronglyConvexScheduleParams`, `ogaProxSigmaTilde`, `lemma_sconvexsconcave_tk`,
   `lemma_sconvexsconcave_sum`, `lemma_sconvexsconcave_leq`, `lemma_sconvexsconcave_sum_ereal`,
   `lemma_sconvexsconcave_leq_ereal`.
-* Section 3.2, Theorem 3.7 (`\label{theorem:stronglyconvexstronglyconcave}`, lines 1274–1383):
+* Section 3.2, Theorem 3.7 (lines 1274–1383):
   `ogaProxStrongThetaThreshold`, `IsOGAProxStronglyConvexParams`,
   `ogaProx_stronglyConvex_params_valid`, `theorem_stronglyconvexstronglyconcave_bounded`,
   `theorem_stronglyconvexstronglyconcave_bound`, `theorem_stronglyconvexstronglyconcave`.
 
 ## Formalization notes
 
-1. In Lemma 3.6(ii) and 3.6(iii) (`\label{lemma:sconvexsconcave:sum}` and
-   `\label{lemma:sconvexsconcave:leq}`, lines 1220, 1233–1237, 1265 of `arXiv:2310.20146v1`), the
+1. In Lemma 3.6(ii) and 3.6(iii) (lines 1220, 1233–1237, 1265 of `arXiv:2310.20146v1`), the
    summand is printed as `f(x^{k+1}, y) - f(x, y^{k+1})` with the outer upper summation index `k`
    instead of the running summation index `i + 1` (`f(x^{i+1}, y) - f(x, y^{i+1})`). On `ℝ × ℝ`
    with `Φ(x, y) = (1/2)(x - 1)^2`, `g(y) = (1/2) y^2`, `μ = ν = α = τ = σ = 1`, `θ = 1/2`,
@@ -75,19 +73,18 @@ Read against `fconvergence.tex` (`arXiv:2310.20146v1`):
    `g(y) = (1/2) y^2`, `μ = ν = L_yx = σ = τ = α = 1`, `L_yy = 0`, `θ = 1/2`,
    `(x^0, y^0) = (1, 1)`, `(x, y) = (1, 0)`, `k = 1`, the printed `k + 1` inequalities literally
    fail (`-91/128 ≤ -1`, `errata_lemma_sconvexsconcave_printed_ineq_false`).
-2. In Theorem 3.7 (`\label{theorem:stronglyconvexstronglyconcave}`, lines 1295–1296, 1346,
-   1375–1378 of `arXiv:2310.20146v1`), the lower bound has a minus sign before `(1 / (2σ)) ‖y^* -
-   y^0‖^2`, printing `-\theta^{k-1} (\frac{1}{2\tau} \|\hat{x}_k - x^0\|^2 - \frac{1}{2\sigma}
-   \|y^* - y^0\|^2)` instead of `-\theta^{k-1} (\frac{1}{2\tau} \|\hat{x}_k - x^0\|^2 +
-   \frac{1}{2\sigma} \|y^* - y^0\|^2)` (since Lemma 3.6(iii) bounds the negated sum from above by
-   `+(1 / (2τ)) ‖\hat{x}_k - x^0‖^2 + (1 / (2σ)) ‖y^* - y^0‖^2`). On `ℝ × ℝ` with
-   `Φ(x, y) = (1/2) x^2`, `g(y) = (1/2) y^2`, `μ = ν = α = τ = σ = 1`, `θ = 1/2`,
-   `(x^0, y^0) = (0, 1)`, `(x^*, y^*) = (0, 0)`, and `k = 1`, the printed lower bound evaluates to
-   `1/2 > 0` whereas `f(\hat{x}_1, \hat{y}_1) - f(0, 0) = -1/8 < 0`
+2. In Theorem 3.7 (lines 1295–1296, 1346, 1375–1378 of `arXiv:2310.20146v1`), the lower bound has
+   a minus sign before `(1 / (2σ)) ‖y^* - y^0‖^2`, printing `-\theta^{k-1} (\frac{1}{2\tau}
+   \|\hat{x}_k - x^0\|^2 - \frac{1}{2\sigma} \|y^* - y^0\|^2)` instead of `-\theta^{k-1}
+   (\frac{1}{2\tau} \|\hat{x}_k - x^0\|^2 + \frac{1}{2\sigma} \|y^* - y^0\|^2)` (since Lemma
+   3.6(iii) bounds the negated sum from above by `+(1 / (2τ)) ‖\hat{x}_k - x^0‖^2 + (1 / (2σ))
+   ‖y^* - y^0‖^2`). On `ℝ × ℝ` with `Φ(x, y) = (1/2) x^2`, `g(y) = (1/2) y^2`, `μ = ν = α = τ =
+   σ = 1`, `θ = 1/2`, `(x^0, y^0) = (0, 1)`, `(x^*, y^*) = (0, 0)`, and `k = 1`, the printed lower
+   bound evaluates to `1/2 > 0` whereas `f(\hat{x}_1, \hat{y}_1) - f(0, 0) = -1/8 < 0`
    (`errata_theorem_stronglyconvexstronglyconcave_minus_sign`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -99,7 +96,8 @@ namespace Papers.arxiv_2310_20146
 /-! ### 1. Lemma 3.6: Constant-parameter telescoping and energy bounds -/
 
 /-- Constant-parameter schedule admissibility condition for Lemma 3.6
-(`\label{eq:lemma:sconvexsconcave}`, lines 1197–1209). -/
+(Eq. (3.10), lines 1197–1209). -/
+@[expose, nolint defsWithUnderscore]
 def IsOGAProxStronglyConvexScheduleParams (μ ν L_yx L_yy σ τ θ α : ℝ) : Prop :=
   0 < μ ∧ 0 < ν ∧ 0 < σ ∧ 0 < τ ∧ θ ∈ Set.Ioo 0 1 ∧ 0 < α ∧
     1 + μ * τ = 1 / θ ∧ 1 + ν * σ = 1 / θ ∧
@@ -118,6 +116,7 @@ theorem isOGAProxStronglyConvexScheduleParams_def (μ ν L_yx L_yy σ τ θ α :
 
 /-- Effective dual step-size parameter `\tilde{\sigma} := \sigma / (1 - \theta \sigma (\alpha L_{yx}
 + L_{yy}))` (line 1210). -/
+@[expose, nolint defsWithUnderscore]
 def ogaProxSigmaTilde (L_yx L_yy σ θ α : ℝ) : ℝ :=
   σ / (1 - θ * σ * (α * L_yx + L_yy))
 
@@ -208,7 +207,7 @@ private lemma ogaProxC_const_nonneg {H₁ H₂ : Type*} [NormedAddCommGroup H₁
     exact sub_nonneg.2 hLy
   positivity
 
-/-- **Lemma 3.6(ii)** (`\label{lemma:sconvexsconcave:sum}`, repaired running index `i + 1` in the
+/-- **Lemma 3.6(ii)** (repaired running index `i + 1` in the
 summand): weighted telescoping descent inequality for `0 < k`. -/
 theorem lemma_sconvexsconcave_sum {H₁ H₂ : Type*} [NormedAddCommGroup H₁]
     [InnerProductSpace ℝ H₁] [CompleteSpace H₁] [NormedAddCommGroup H₂] [InnerProductSpace ℝ H₂]
@@ -343,7 +342,7 @@ theorem lemma_sconvexsconcave_sum {H₁ H₂ : Type*} [NormedAddCommGroup H₁]
   dsimp only [t, a, c, xSeq, ySeq] at hsum_le hsum_c_prev_nn ht0a0 ha_m1_lb hcm_eq ⊢
   linarith
 
-/-- **Lemma 3.6(iii)** (`\label{lemma:sconvexsconcave:leq}`, repaired running index `i + 1` in the
+/-- **Lemma 3.6(iii)** (repaired running index `i + 1` in the
 summand): dropping the nonpositive trailing terms yields both inequalities of Lemma 3.6(iii). -/
 theorem lemma_sconvexsconcave_leq {H₁ H₂ : Type*} [NormedAddCommGroup H₁]
     [InnerProductSpace ℝ H₁] [CompleteSpace H₁] [NormedAddCommGroup H₂] [InnerProductSpace ℝ H₂]
@@ -473,7 +472,7 @@ private lemma sum_sconvexsconcave_ereal_eval {H₁ H₂ : Type*} [NormedAddCommG
       rw [Finset.sum_range_succ, ih (Nat.succ_pos n), hbot_term (n + 1)]
       exact EReal.bot_add _
 
-/-- **Lemma 3.6(ii)** (`\label{lemma:sconvexsconcave:sum}`, `EReal` form with repaired running
+/-- **Lemma 3.6(ii)** (`EReal` form with repaired running
 index `i + 1` in the summand): holds for ALL `(x, y) ∈ H₁ × H₂` and every `0 < k`. -/
 theorem lemma_sconvexsconcave_sum_ereal {H₁ H₂ : Type*} [NormedAddCommGroup H₁]
     [InnerProductSpace ℝ H₁] [CompleteSpace H₁] [NormedAddCommGroup H₂] [InnerProductSpace ℝ H₂]
@@ -503,7 +502,7 @@ theorem lemma_sconvexsconcave_sum_ereal {H₁ H₂ : Type*} [NormedAddCommGroup 
   · rw [hbot hdom hk]
     exact bot_le
 
-/-- **Lemma 3.6(iii)** (`\label{lemma:sconvexsconcave:leq}`, `EReal` form with repaired running
+/-- **Lemma 3.6(iii)** (`EReal` form with repaired running
 index `i + 1` in the summand): holds for ALL `(x, y) ∈ H₁ × H₂` and every `0 < k`. -/
 theorem lemma_sconvexsconcave_leq_ereal {H₁ H₂ : Type*} [NormedAddCommGroup H₁]
     [InnerProductSpace ℝ H₁] [CompleteSpace H₁] [NormedAddCommGroup H₂] [InnerProductSpace ℝ H₂]
@@ -544,6 +543,7 @@ theorem lemma_sconvexsconcave_leq_ereal {H₁ H₂ : Type*} [NormedAddCommGroup 
 
 /-- Contraction threshold `\tilde{\theta} := \max \{ \frac{L_{yx}}{\alpha \mu + L_{yx}},
 \frac{\alpha L_{yx} + 2 L_{yy}}{\nu + \alpha L_{yx} + 2 L_{yy}} \}` (lines 1284–1285). -/
+@[expose, nolint defsWithUnderscore]
 def ogaProxStrongThetaThreshold (μ ν L_yx L_yy α : ℝ) : ℝ :=
   max (L_yx / (α * μ + L_yx)) ((α * L_yx + 2 * L_yy) / (ν + α * L_yx + 2 * L_yy))
 
@@ -559,6 +559,7 @@ theorem ogaProxStrongThetaThreshold_apply (μ ν L_yx L_yy α : ℝ) :
       max (L_yx / (α * μ + L_yx)) ((α * L_yx + 2 * L_yy) / (ν + α * L_yx + 2 * L_yy)) := rfl
 
 /-- Standing parameter admissibility predicate for Theorem 3.7 (lines 1283–1292). -/
+@[expose, nolint defsWithUnderscore]
 def IsOGAProxStronglyConvexParams (μ ν L_yx L_yy α θ : ℝ) : Prop :=
   0 < μ ∧ 0 < ν ∧ 0 ≤ L_yx ∧ 0 ≤ L_yy ∧ 0 < α ∧
     θ ∈ Set.Ioo (ogaProxStrongThetaThreshold μ ν L_yx L_yy α) 1
@@ -852,7 +853,7 @@ theorem theorem_stronglyconvexstronglyconcave_bound {H₁ H₂ : Type*} [NormedA
     linarith
   exact ⟨hlower, hupper⟩
 
-/-- **Theorem 3.7** (`\label{theorem:stronglyconvexstronglyconcave}`, lines 1282–1308): under
+/-- **Theorem 3.7** (lines 1282–1308): under
 `IsOGAProxStronglyConvexParams`, the OGAProx iterates `(x^k, y^k)` and ergodic averages
 `(\hat{x}_{k+1}, \hat{y}_{k+1})` are bounded, the ergodic saddle-point objective value gap
 satisfies the repaired two-sided exponential bound, has asymptotic rate `O(θ^k)` as `k → ∞`,
@@ -1054,8 +1055,8 @@ private lemma scalar_const_coupling (c : ℝ) :
   rw [hdom]
   exact isClosed_univ
 
-/-- **Erratum counterexample for Lemma 3.6(ii)–(iii)** (`\label{lemma:sconvexsconcave:sum}` and
-`\label{lemma:sconvexsconcave:leq}`, lines 1220, 1233–1234, 1265 of `arXiv:2310.20146v1`):
+/-- **Erratum counterexample for Lemma 3.6(ii)–(iii)**
+(lines 1220, 1233–1234, 1265 of `arXiv:2310.20146v1`):
 on `ℝ × ℝ` with `Φ(x, y) = (1/2)(x - 1)^2`, `g(y) = (1/2) y^2`, `μ = ν = α = τ = σ = 1`,
 `θ = 1/2`, `(x^0, y^0) = (0, 0)`, `(x, y) = (3/4, 0)`, and `k = 2`, all standing assumptions hold,
 the true running-index (`i + 1`) sum equals `3 / 32 > 0`, whereas the printed fixed-index (`k + 1`)
@@ -1247,8 +1248,8 @@ theorem errata_lemma_sconvexsconcave_printed_ineq_false :
     hdom ▸ Set.mem_univ _, EReal.coe_ne_top _, hy1, hx1, hy2, hx2, hlhs, hii, hiii,
     by rw [hlhs, hii]; norm_num, by rw [hlhs, hiii]; norm_num⟩
 
-/-- **Erratum counterexample for Theorem 3.7** (`\label{theorem:stronglyconvexstronglyconcave}`,
-lines 1295–1296 of `arXiv:2310.20146v1`): on `ℝ × ℝ` with `Φ(x, y) = (1/2) x^2`,
+/-- **Erratum counterexample for Theorem 3.7** (lines 1295–1296 of `arXiv:2310.20146v1`):
+on `ℝ × ℝ` with `Φ(x, y) = (1/2) x^2`,
 `g(y) = (1/2) y^2`, `μ = ν = α = τ = σ = 1`, `θ = 1/2`, `(x^0, y^0) = (0, 1)`,
 `(x^*, y^*) = (0, 0)`, and `k = 1`, all standing assumptions hold,
 `f(\hat{x}_1, \hat{y}_1) - f(0, 0) = -1 / 8`, whereas the printed lower bound

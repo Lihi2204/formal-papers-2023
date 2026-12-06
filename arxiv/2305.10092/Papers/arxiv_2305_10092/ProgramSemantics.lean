@@ -144,7 +144,7 @@ structure ProgramState (Var : Type u) (SortOf : Var → Type v) (Loc : Type w) :
 structure Program (Var : Type u) (SortOf : Var → Type v) (Loc : Type w) :
     Type (max u v w) where
   /-- Initial-state predicate `Init(X)`. -/
-  init : ProgramState Var SortOf Loc → Prop
+  init : Set (ProgramState Var SortOf Loc)
   /-- Instruction map associating each location `i ∈ P` to its instruction. -/
   instr : Loc → Instruction Var SortOf Loc
 

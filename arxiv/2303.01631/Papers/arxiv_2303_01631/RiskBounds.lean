@@ -90,26 +90,25 @@ Williams (`arXiv:2303.01631v2`):
 ## Source correspondence
 
 In `sec/method/method_6_summary.tex` (`arXiv:2303.01631v2`):
-- Single-cycle tube containment `\eqref{eq:theoretical_guarantee_eq1}`, conditional collision
-  bound `\eqref{eq:theoretical_guarantee_eq2}`, and Law of Total Probability bound
-  `\eqref{eq:bound_one_cycle}`: `singleCycle_collision_prob_le`,
+- Single-cycle tube containment Eq. (18), conditional collision bound Eq. (19), and Law of
+  Total Probability bound Eq. (20): `singleCycle_collision_prob_le`,
   `singleCycle_product_collision_prob_le`,
   `singleCycle_product_collision_prob_le_of_innerRiskContour`,
   `singleCycle_multiObstacle_product_collision_prob_le`.
-- Multi-cycle (`N` planning cycles) trajectory containment (Eq. (21)):
+- Multi-cycle (`N` planning cycles) trajectory containment (Eq. (21), line 24):
   `multiCycle_tube_containment_ge_of_cond`, `multiCycle_tube_containment_ge_of_indep`,
   `one_sub_pow_le_mul`, `multiCycle_tube_escape_prob_le`.
-- Multi-cycle collision risk bounds `\eqref{eq:N_cycle_bound_1}` and `\eqref{eq:N_cycle_bound_2}`:
+- Multi-cycle collision risk bounds Eqs. (22) and (23) (lines 28--29):
   `multiCycle_collision_prob_le`, `multiCycle_multiObstacle_collision_prob_le`,
   `multiCycle_collision_prob_le_of_indep`, `multiCycle_collision_prob_le_of_union_cond`.
-- User-side risk allocation `\eqref{eq:risk_allocation}` and Eq. (25):
+- User-side risk allocation Eq. (24) and Eq. (25) (lines 38--45):
   `riskAllocation_bound`, `riskAllocation_multiObstacle_bound`, `riskAllocation_paper_algebra`,
   `multiCycle_collision_prob_le_of_riskAllocation`.
 
 ## Formalization notes
 
 - In `sec/method/method_6_summary.tex` (`arXiv:2303.01631v2`),
-  Equations `\eqref{eq:N_cycle_bound_1}`--`\eqref{eq:risk_allocation}` state that when each
+  Eqs. (22)--(24) (lines 28--38) state that when each
   single cycle satisfies conditional collision probability at most $\Delta_o$ inside its tube and
   joint tube containment over $N$ cycles has probability at least $(1 - \Delta_{\mathrm{tube}})^N$,
   the overall $N$-cycle collision probability satisfies
@@ -130,7 +129,7 @@ In `sec/method/method_6_summary.tex` (`arXiv:2303.01631v2`):
   and $\Delta_o = 1/2$ where $\mathrm{Prob}(B_2) = 1 > 1/2 = \Delta_o + (1 - (1 - 0)^2)$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2303_01631
 
@@ -402,8 +401,9 @@ theorem singleCycle_multiObstacle_product_collision_prob_le_of_div {Ω_x Ω_w : 
     (fun ω_w ↦ jointObstacleSet p (fun i ↦ w i ω_w) t)
     (measurableSet_jointObstacleSet_prod p hX hw t) hS hΔo hTube fun x hx ↦ ?_
   simp_rw [mem_jointObstacleSet_iff]
-  exact jointCollision_measureReal_le_of_div hΔo
-    ((mem_jointRiskContour_iff P_w w p (Δ_o / M) t x).mp (hSafe hx))
+  exact jointCollision_measureReal_le_of_div hΔo fun i ↦
+    (mem_riskContour_iff P_w (w i) (p i) (Δ_o / M) t x).mpr
+      ((mem_jointRiskContour_iff P_w w p (Δ_o / M) t x).mp (hSafe hx) i)
 
 /-- **Single-cycle multi-obstacle inner-risk-contour product collision bound**: combines
 `singleCycle_multiObstacle_product_collision_prob_le` with
@@ -989,7 +989,7 @@ theorem nonvacuous_singleCycle_product_collision_bound :
     let P_w := TauCeti.Probability.rademacherMeasure
     let X : ℝ → EuclideanSpace ℝ (Fin 2) := fun ω_x ↦ WithLp.toLp 2 ![1 + ω_x / 5, 0]
     let w : ℝ → Fin 1 → ℝ := fun ω_w _ ↦ (7 + ω_w) / 20
-    let p : MvPolynomial (Fin 2 ⊕ Fin 1 ⊕ Unit) ℝ :=
+    let p : ObstaclePoly 2 1 :=
       MvPolynomial.X (Sum.inl 0) ^ 2 + MvPolynomial.X (Sum.inl 1) ^ 2 -
         MvPolynomial.X (Sum.inr (Sum.inl 0)) ^ 2
     let S : Set (EuclideanSpace ℝ (Fin 2)) := {x | 1 ≤ x 0}

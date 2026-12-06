@@ -68,8 +68,8 @@ formulas.
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2306.14000v1`):
-* Section 2 (`\label{map}`, `\label{lm1}`, `\label{thm1}`, `\label{Phi}`, `\label{phi+}`,
-  `\label{phi-}`): `truePhiPos`, `truePhiNeg`, `trueSymbolBCF`, `norm_hausdorffOp_eq_trueSymbol`,
+* Section 2 (Eqs. (4)–(7), Lemma 1, Theorem 2, `main.tex:123-233`):
+  `truePhiPos`, `truePhiNeg`, `trueSymbolBCF`, `norm_hausdorffOp_eq_trueSymbol`,
   `hausdorffOp_eq_iff_truePhi`, `hausdorffOp_comm`, `paperKPlus`, `paperKMinus`,
   `integrable_paperKPlus`, `integrable_paperKMinus`, `paperPhiPos`, `paperPhiNeg`, `paperSmb`,
   `paperPhiPos_eq_fourierC₀Angle`, `paperPhiNeg_eq_fourierC₀Angle`,
@@ -81,8 +81,8 @@ Corresponds to `main.tex` (`arXiv:2306.14000v1`):
 
 ## Formalization notes
 
-* Statement discrepancy in `arXiv:2306.14000v1`, Section 2 (`\eqref{phi+}`--`\eqref{phi-}`, lines
-  173--179): the paper writes the oscillatory Mellin factor as $|u|^{is}$ rather than
+* Statement discrepancy in `arXiv:2306.14000v1`, Section 2 (Eqs. (6)–(7), `main.tex:173-179`):
+  the paper writes the oscillatory Mellin factor as $|u|^{is}$ rather than
   $|a(u)|^{-is}$ in the formulas for $\varphi_+$ and $\varphi_-$. Because the unitary half-line
   Mellin transform intertwines dilation by $|a(u)|$ with multiplication by
   $|a(u)|^{-1/2 - is}$ (`mellinHalfLineEquiv_dilate`), the true unitary symbol
@@ -1158,17 +1158,17 @@ theorem holoCalc_hausdorffOp (K : ℝ → ℂ) (a : ℝ → ℝ)
 
 end Consequences
 
-/-! ### Paper's literal `\eqref{phi+}`--`\eqref{phi-}` definitions and classical agreement -/
+/-! ### Paper's literal Eqs. (6)–(7) definitions and classical agreement -/
 
 section PaperLiteral
 
 /-- Exponential pullback kernel $K_+(t) = \frac{K(e^{-t}) e^{-t}}{|a(e^{-t})|^{1/2}}$ from
-`\eqref{phi+}`--`\eqref{phi-}` of the paper. -/
+Eqs. (6)–(7) of the paper. -/
 def paperKPlus (K : ℝ → ℂ) (a : ℝ → ℝ) (t : ℝ) : ℂ :=
   K (Real.exp (-t)) * (Real.exp (-t) : ℂ) / ((Real.sqrt |a (Real.exp (-t))| : ℝ) : ℂ)
 
 /-- Exponential pullback kernel $K_-(t) = \frac{K(-e^{-t}) e^{-t}}{|a(e^{-t})|^{1/2}}$ from
-`\eqref{phi+}`--`\eqref{phi-}` of the paper. -/
+Eqs. (6)–(7) of the paper. -/
 def paperKMinus (K : ℝ → ℂ) (a : ℝ → ℝ) (t : ℝ) : ℂ :=
   K (-Real.exp (-t)) * (Real.exp (-t) : ℂ) / ((Real.sqrt |a (Real.exp (-t))| : ℝ) : ℂ)
 
@@ -1279,7 +1279,7 @@ private lemma norm_paperIntegral_on_le {K : ℝ → ℂ} {a : ℝ → ℝ}
     (ae_of_all _ fun u ↦ div_nonneg (norm_nonneg _) (Real.sqrt_nonneg _))
 
 /-- Literal positive-half-line symbol $\varphi_+(s) = \int_{(0, \infty)} \frac{K(u)|u|^{is}}
-{|a(u)|^{1/2}}\,du$ from `\eqref{phi+}` of the paper. -/
+{|a(u)|^{1/2}}\,du$ from Eq. (6) of the paper. -/
 def paperPhiPos (K : ℝ → ℂ) (a : ℝ → ℝ) (hK_int : HasHausdorffWeight K a) : ℝ →ᵇ ℂ :=
   BoundedContinuousFunction.ofNormedAddCommGroup
     (fun s : ℝ ↦ ∫ u in Set.Ioi (0 : ℝ),
@@ -1290,7 +1290,7 @@ def paperPhiPos (K : ℝ → ℂ) (a : ℝ → ℝ) (hK_int : HasHausdorffWeight
     (norm_paperIntegral_on_le hK_int (Set.Ioi 0))
 
 /-- Literal negative-half-line symbol $\varphi_-(s) = \int_{(-\infty, 0)} \frac{K(u)|u|^{is}}
-{|a(u)|^{1/2}}\,du$ from `\eqref{phi-}` of the paper. -/
+{|a(u)|^{1/2}}\,du$ from Eq. (7) of the paper. -/
 def paperPhiNeg (K : ℝ → ℂ) (a : ℝ → ℝ) (hK_int : HasHausdorffWeight K a) : ℝ →ᵇ ℂ :=
   BoundedContinuousFunction.ofNormedAddCommGroup
     (fun s : ℝ ↦ ∫ u in Set.Iio (0 : ℝ),
@@ -1335,7 +1335,7 @@ private lemma cpow_abs_exp_neg_eq (s t : ℝ) :
   push_cast
   ring
 
-/-- Equality between the literal positive-half-line symbol `\eqref{phi+}` and the angular Fourier
+/-- Equality between the literal positive-half-line symbol (Eq. (6)) and the angular Fourier
 transform of `paperKPlus K a`. -/
 theorem paperPhiPos_eq_fourierC₀Angle (K : ℝ → ℂ) (a : ℝ → ℝ)
     (hK_int : HasHausdorffWeight K a) (s : ℝ) :
@@ -1350,7 +1350,7 @@ theorem paperPhiPos_eq_fourierC₀Angle (K : ℝ → ℂ) (a : ℝ → ℝ)
   rw [cpow_abs_exp_neg_eq, paperKPlus]
   ring
 
-/-- Equality between the literal negative-half-line symbol `\eqref{phi-}` and the angular Fourier
+/-- Equality between the literal negative-half-line symbol (Eq. (7)) and the angular Fourier
 transform of `paperKMinus K a` when `a` is almost-everywhere odd on `(0, ∞)`. -/
 theorem paperPhiNeg_eq_fourierC₀Angle (K : ℝ → ℂ) (a : ℝ → ℝ)
     (ha_odd : ∀ᵐ u ∂volume.restrict (Set.Ioi (0 : ℝ)), a (-u) = -a u)

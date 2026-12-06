@@ -15,9 +15,9 @@ public import Papers.arxiv_2308_02825.Defs
 /-!
 # Full Binary Trees Not Perfect (`arXiv:2308.02825`, Section 5)
 
-Formalizes the introductory structural results, Theorem 4 (`\label{FBTNP}`), Proposition 1
-(`\label{maximalfullbinary}`), and the diametral-path subtree and sector-pruning infrastructure
-from Section 5 (`\label{sec:Full Binary Tree}`) of Sandip Das, Sk Samim Islam, Ritam M Mitra, and
+Formalizes the introductory structural results, Theorem 4 (`main.tex:181-183`), Proposition 1
+(`main.tex:333-335`), and the diametral-path subtree and sector-pruning infrastructure
+from Section 5 (`main.tex:313-820`) of Sandip Das, Sk Samim Islam, Ritam M Mitra, and
 Sanchita Paul, *Burning a binary tree and its generalization* (`arXiv:2308.02825v1`), under
 standard Lean axioms.
 
@@ -26,7 +26,7 @@ standard Lean axioms.
 - `Papers.«arxiv-2308.02825».isFullBinaryTree_sectorGraph`,
   `Papers.«arxiv-2308.02825».not_isPerfectBinaryTree_both_children_of_isFBTNP`: sector restriction
   and root-child decomposition for full binary trees that are not perfect (FBTNP).
-- `Papers.«arxiv-2308.02825».burningNumber_le_height_of_isFBTNP`: Theorem 4 (`\label{FBTNP}`),
+- `Papers.«arxiv-2308.02825».burningNumber_le_height_of_isFBTNP`: Theorem 4 (`main.tex:181-183`),
   showing `T.burningNumber ≤ hT.height o` for every finite FBTNP `(T, hT, o)`.
 - `Papers.«arxiv-2308.02825».card_closedBallFinset_le_three_mul_two_pow_sub_two`,
   `Papers.«arxiv-2308.02825».card_le_three_mul_two_pow_sub_one_sub_two_mul_of_burningNumber_le`:
@@ -34,7 +34,7 @@ standard Lean axioms.
   burned in at most `k` steps.
 - `Papers.«arxiv-2308.02825».exists_maximal_isFBTNP_burningNumber_le`,
   `Papers.«arxiv-2308.02825».exists_maximal_isFBTNP_burningNumber_eq`: Proposition 1
-  (`\label{maximalfullbinary}`), constructively exhibiting for every `k ≥ 2` a maximal FBTNP on
+  (`main.tex:333-335`), constructively exhibiting for every `k ≥ 2` a maximal FBTNP on
   `3 * (2 ^ k - 1) - 2 * k` vertices with burning number `k`.
 - `Papers.«arxiv-2308.02825».diametralSubtreeLeft`,
   `Papers.«arxiv-2308.02825».diametralSubtreeRight`,
@@ -1068,7 +1068,7 @@ theorem exists_maximal_isFBTNP_burningNumber_le (k : ℕ) (hk : 2 ≤ k) :
   obtain ⟨T, hT, o, hfbtnp, hburn⟩ := exists_maximal_isFBTNP_burningNumber_eq k hk
   exact ⟨3 * (2 ^ k - 1) - 2 * k, T, hT, o, hfbtnp, rfl, le_of_eq hburn⟩
 
-/-- **Boundary counterexample for Proposition 1 (`\label{maximalfullbinary}`, `main.tex:333-335`)
+/-- **Boundary counterexample for Proposition 1 (`main.tex:333-335`)
 at `k = 1`**: no finite non-perfect full binary tree (`IsFBTNP`) has burning number `≤ 1` (since
 any `1`-step burnable binary tree has at most `1` vertex, whereas every finite FBTNP has two
 distinct root children). -/
@@ -1083,9 +1083,9 @@ theorem not_burningNumber_le_one_of_isFBTNP [Fintype V] (hT : T.IsTree) {o : V}
   have : Subsingleton V := Fintype.card_le_one_iff_subsingleton.mp hcard1
   exact hne (Subsingleton.elim c₁ c₂)
 
-/-- Explicit negation of the literal `k = 1` case of Proposition 1 (`\label{maximalfullbinary}`,
-`main.tex:333-335`): for the positive integer `k = 1`, `3 * (2 ^ 1 - 1) - 2 * 1 = 1` and no FBTNP
-exists on `Fin 1` burnable in `1` step. -/
+/-- Explicit negation of the literal `k = 1` case of Proposition 1 (`main.tex:333-335`): for the
+positive integer `k = 1`, `3 * (2 ^ 1 - 1) - 2 * 1 = 1` and no FBTNP exists on `Fin 1` burnable in
+`1` step. -/
 theorem not_exists_isFBTNP_fin_k_eq_one :
     ¬∃ (T : SimpleGraph (Fin (3 * (2 ^ 1 - 1) - 2 * 1))) (hT : T.IsTree)
       (o : Fin (3 * (2 ^ 1 - 1) - 2 * 1)), IsFBTNP hT o ∧ T.burningNumber ≤ 1 := by

@@ -218,6 +218,7 @@ section SquareRootRepresentability
 
 /-- **Square-root representability**:
 $X' - X'' = (X'^{1/2} - X''^{1/2})(X'^{1/2} + X''^{1/2} + C)$ for some matrix $C$. -/
+@[nolint defsWithUnderscore]
 def IsSquareRootRepresentable {n : Type*} [Fintype n] [DecidableEq n]
     (X' X'' : Matrix n n ℂ) : Prop :=
   ∃ C : Matrix n n ℂ, X' - X'' = (CFC.sqrt X' - CFC.sqrt X'') * (CFC.sqrt X' + CFC.sqrt X'' + C)
@@ -521,6 +522,7 @@ end SquareRootRepresentability
 section KarcherMapSmoothness
 
 /-- The open cone of positive definite Hermitian matrices in `selfAdjoint (Matrix n n ℂ)`. -/
+@[nolint defsWithUnderscore]
 def posDefHermSet (n : Type*) : Set (selfAdjoint (Matrix n n ℂ)) :=
   {P | (P : Matrix n n ℂ).PosDef}
 
@@ -539,6 +541,7 @@ theorem isOpen_posDefHermSet (n : Type*) [Finite n] : IsOpen (posDefHermSet n) :
   Matrix.isOpen_setOfPred_posDef_selfAdjoint
 
 /-- The open product cone of `k`-tuples of positive definite Hermitian matrices. -/
+@[nolint defsWithUnderscore]
 def posDefHermTupleSet (n : Type*) (k : ℕ) :
     Set (Fin k → selfAdjoint (Matrix n n ℂ)) := {A | ∀ i, A i ∈ posDefHermSet n}
 
@@ -565,6 +568,7 @@ variable {n : Type*} [Fintype n] [DecidableEq n] {k : ℕ}
 /-- **Karcher equation map**:
 $F_{\bm{w}}(\mathcal{A}_1, \ldots, \mathcal{A}_k, \mathcal{X}) =
 \sum_{i=1}^k w_i \log(\mathcal{X}^{1/2} \mathcal{A}_i^{-1} \mathcal{X}^{1/2})$. -/
+@[nolint defsWithUnderscore]
 def karcherMap (w : Fin k → ℝ) (A : Fin k → Matrix n n ℂ) (X : Matrix n n ℂ) : Matrix n n ℂ :=
   ∑ i, w i • cfc Real.log (CFC.sqrt X * (A i)⁻¹ * CFC.sqrt X)
 
@@ -613,6 +617,7 @@ theorem eq_karcherMean_of_karcherMap_eq_zero {w : Fin k → ℝ} (hw : IsProbabi
   exact eq_karcherMean_of_posDef_eq hw hA hX hK
 
 /-- The Karcher map restricted to the Hermitian space `selfAdjoint (Matrix n n ℂ)`. -/
+@[nolint defsWithUnderscore]
 def karcherMapHerm (w : Fin k → ℝ) (A : Fin k → selfAdjoint (Matrix n n ℂ))
     (X : selfAdjoint (Matrix n n ℂ)) : selfAdjoint (Matrix n n ℂ) :=
   ⟨karcherMap w (fun i ↦ (A i : Matrix n n ℂ)) (X : Matrix n n ℂ),
@@ -672,6 +677,7 @@ section PartialDerivativeInvertibility
 variable {n : Type*} [Fintype n] [DecidableEq n] {k : ℕ}
 
 /-- The Karcher mean on the Hermitian space `selfAdjoint (Matrix n n ℂ)`. -/
+@[nolint defsWithUnderscore]
 def karcherMeanHerm (w : Fin k → ℝ) (A : Fin k → selfAdjoint (Matrix n n ℂ)) :
     selfAdjoint (Matrix n n ℂ) :=
   selfAdjointPartL ℝ (Matrix n n ℂ) (karcherMean w (fun i ↦ (A i : Matrix n n ℂ)))
@@ -1043,6 +1049,7 @@ theorem fderiv_karcherMapHerm_injective {w : Fin k → ℝ} (hw : IsProbabilityW
 
 /-- The partial Fréchet derivative `fderiv ℝ (karcherMapHerm w Ahat) (karcherMeanHerm w Ahat)`
 packaged as a continuous `ℝ`-linear equivalence on `selfAdjoint (Matrix n n ℂ)`. -/
+@[nolint defsWithUnderscore]
 def fderivEquiv_karcherMapHerm {w : Fin k → ℝ} (hw : IsProbabilityWeights w)
     {Ahat : Fin k → selfAdjoint (Matrix n n ℂ)} (hAhat : ∀ i, (Ahat i : Matrix n n ℂ).PosDef) :
     selfAdjoint (Matrix n n ℂ) ≃L[ℝ] selfAdjoint (Matrix n n ℂ) :=

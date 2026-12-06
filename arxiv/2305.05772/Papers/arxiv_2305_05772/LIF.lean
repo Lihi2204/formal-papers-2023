@@ -23,7 +23,7 @@ Formalizes the continuous-time leaky integrate-and-fire (LIF) operator and layer
 spiking neural networks from Section 2 of Moser & Lunglmayr
 (`arXiv:2305.05772v1`), including *reset-to-zero*, *reset-by-subtraction*, and *reset-to-mod*
 re-initialization modes, equivariance properties, and sub-threshold characterization. (The
-discrete-time LIF models of  are formalized in
+discrete-time LIF models of Section 2 (Algorithm 1, Eq. (8)) are formalized in
 `Papers/arxiv_2305_05772/DiscreteLIF.lean`.)
 
 ## Main declarations
@@ -40,11 +40,10 @@ discrete-time LIF models of  are formalized in
 
 ## Source correspondence
 
-* `AlexSNN.tex`:
-  - , , , , ,
-    : `ResetMode`, `fireSpike`, `lifTrace`, `lif`, `lif_single`,
+* `AlexSNN.tex` (Section 2, lines 161–260, 327–350):
+  - Eq. (1)–(6): `ResetMode`, `fireSpike`, `lifTrace`, `lif`, `lif_single`,
     `lif_resetToMod_single`, `lif_eq_zero_iff`.
-  - : `FeedforwardSNN`, `FeedforwardSNN.eval`.
+  - Eq. (9): `FeedforwardSNN`, `FeedforwardSNN.eval`.
 
 ## Formalization notes
 
@@ -65,8 +64,12 @@ inductive ResetMode : Type
   | resetToMod
   deriving DecidableEq, Repr
 
+attribute [nolint defsWithUnderscore]
+  instDecidableEqResetMode instReprResetMode instReprResetMode.repr
+
 /-- Instantaneous threshold test and discharge rule for threshold `ϑ` and pre-reset potential `u`,
 returning `(emittedSpikeAmplitude, postResetResidualPotential)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def fireSpike (mode : ResetMode) (ϑ u : ℝ) : ℝ × ℝ :=
   if |u| < ϑ then (0, u)
   else
@@ -173,6 +176,7 @@ theorem fireSpike_scale (mode : ResetMode) {c ϑ : ℝ} (hc : 0 < c) (_hϑ : 0 <
     · simp [mul_div_mul_left _ _ hc.ne']; constructor <;> ring
 
 /-- Recursive `(spikeAmplitude, postResetResidual)` trace along the sorted support of `η`. -/
+@[nolint defsWithUnderscore]
 noncomputable def lifTrace (mode : ResetMode) (ϑ : ℝ) (α : ℝ≥0∞) (η : ℝ →₀ ℝ) :
     Fin η.support.card → ℝ × ℝ
   | ⟨0, hk⟩ => fireSpike mode ϑ (η (η.support.orderEmbOfFin rfl ⟨0, hk⟩))
@@ -198,6 +202,7 @@ theorem lifTrace_succ (mode : ResetMode) (ϑ : ℝ) (α : ℝ≥0∞) (η : ℝ 
   simp [lifTrace]
 
 /-- Continuous-time leaky integrate-and-fire neuron operator `LIF_{ϑ, α} : (ℝ →₀ ℝ) → (ℝ →₀ ℝ)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def lif (mode : ResetMode) (ϑ : ℝ) (α : ℝ≥0∞) (η : ℝ →₀ ℝ) : ℝ →₀ ℝ :=
   ∑ k : Fin η.support.card,
     Finsupp.single (η.support.orderEmbOfFin rfl k) ((lifTrace mode ϑ α η k).1)
@@ -625,8 +630,11 @@ structure FeedforwardSNN (L : ℕ) : Type where
   /-- Synaptic weight matrix `W^{(k+1)}` from layer `k` to layer `k + 1`. -/
   weights : ∀ k : Fin L, Matrix (Fin (width k.succ)) (Fin (width k.castSucc)) ℝ
 
+attribute [nolint defsWithUnderscore] FeedforwardSNN.width FeedforwardSNN.weights
+
 /-- Forward propagation through layer `k` of a `FeedforwardSNN`: each postsynaptic neuron sums
 the weighted presynaptic spike trains and applies `lif mode ϑ α`. -/
+@[nolint defsWithUnderscore]
 noncomputable def FeedforwardSNN.evalLayer {L : ℕ} (snn : FeedforwardSNN L) (mode : ResetMode)
     (ϑ : ℝ) (α : ℝ≥0∞) (k : Fin L) (x : Fin (snn.width k.castSucc) → (ℝ →₀ ℝ)) :
     Fin (snn.width k.succ) → (ℝ →₀ ℝ) :=
@@ -635,18 +643,17 @@ noncomputable def FeedforwardSNN.evalLayer {L : ℕ} (snn : FeedforwardSNN L) (m
 theorem FeedforwardSNN.evalLayer_def {L : ℕ} (snn : FeedforwardSNN L) (mode : ResetMode)
     (ϑ : ℝ) (α : ℝ≥0∞) (k : Fin L) (x : Fin (snn.width k.castSucc) → (ℝ →₀ ℝ)) :
     snn.evalLayer mode ϑ α k x =
-      fun i ↦ lif mode ϑ α (∑ j : Fin (snn.width k.castSucc), snn.weights k i j • x j) := by
-  rfl
+      fun i ↦ lif mode ϑ α (∑ j : Fin (snn.width k.castSucc), snn.weights k i j • x j) := by rfl
 
 @[simp]
 theorem FeedforwardSNN.evalLayer_apply {L : ℕ} (snn : FeedforwardSNN L) (mode : ResetMode)
     (ϑ : ℝ) (α : ℝ≥0∞) (k : Fin L) (x : Fin (snn.width k.castSucc) → (ℝ →₀ ℝ))
     (i : Fin (snn.width k.succ)) :
     snn.evalLayer mode ϑ α k x i =
-      lif mode ϑ α (∑ j : Fin (snn.width k.castSucc), snn.weights k i j • x j) := by
-  rfl
+      lif mode ϑ α (∑ j : Fin (snn.width k.castSucc), snn.weights k i j • x j) := by rfl
 
 /-- Prefix evaluation up to layer `m ≤ L` of a `FeedforwardSNN`. -/
+@[nolint defsWithUnderscore]
 noncomputable def FeedforwardSNN.evalUpTo {L : ℕ} (snn : FeedforwardSNN L) (mode : ResetMode)
     (ϑ : ℝ) (α : ℝ≥0∞) (x₀ : Fin (snn.width 0) → (ℝ →₀ ℝ)) :
     ∀ (m : ℕ) (hm : m ≤ L), Fin (snn.width ⟨m, Nat.lt_succ_of_le hm⟩) → (ℝ →₀ ℝ)
@@ -656,7 +663,7 @@ noncomputable def FeedforwardSNN.evalUpTo {L : ℕ} (snn : FeedforwardSNN L) (mo
       (snn.evalUpTo mode ϑ α x₀ m (Nat.le_of_succ_le hm))
 
 /-- Full input-output mapping `SNN : (ℝ →₀ ℝ)^{N_0} → (ℝ →₀ ℝ)^{N_L}` of a `FeedforwardSNN`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def FeedforwardSNN.eval {L : ℕ} (snn : FeedforwardSNN L) (mode : ResetMode)
     (ϑ : ℝ) (α : ℝ≥0∞) (x₀ : Fin (snn.width 0) → (ℝ →₀ ℝ)) :
     Fin (snn.width (Fin.last L)) → (ℝ →₀ ℝ) :=
@@ -664,26 +671,22 @@ noncomputable def FeedforwardSNN.eval {L : ℕ} (snn : FeedforwardSNN L) (mode :
 
 theorem FeedforwardSNN.eval_def {L : ℕ} (snn : FeedforwardSNN L) (mode : ResetMode)
     (ϑ : ℝ) (α : ℝ≥0∞) (x₀ : Fin (snn.width 0) → (ℝ →₀ ℝ)) :
-    snn.eval mode ϑ α x₀ = snn.evalUpTo mode ϑ α x₀ L le_rfl := by
-  rfl
+    snn.eval mode ϑ α x₀ = snn.evalUpTo mode ϑ α x₀ L le_rfl := by rfl
 
 @[simp]
 theorem FeedforwardSNN.eval_zero {snn : FeedforwardSNN 0} (mode : ResetMode) (ϑ : ℝ) (α : ℝ≥0∞)
-    (x₀ : Fin (snn.width 0) → (ℝ →₀ ℝ)) : snn.eval mode ϑ α x₀ = x₀ := by
-  rfl
+    (x₀ : Fin (snn.width 0) → (ℝ →₀ ℝ)) : snn.eval mode ϑ α x₀ = x₀ := by rfl
 
 @[simp]
 theorem FeedforwardSNN.evalUpTo_zero {L : ℕ} (snn : FeedforwardSNN L) (mode : ResetMode) (ϑ : ℝ)
     (α : ℝ≥0∞) (x₀ : Fin (snn.width 0) → (ℝ →₀ ℝ)) :
-    snn.evalUpTo mode ϑ α x₀ 0 (Nat.zero_le L) = x₀ := by
-  rfl
+    snn.evalUpTo mode ϑ α x₀ 0 (Nat.zero_le L) = x₀ := by rfl
 
 @[simp]
 theorem FeedforwardSNN.evalUpTo_succ {L : ℕ} (snn : FeedforwardSNN L) (mode : ResetMode) (ϑ : ℝ)
     (α : ℝ≥0∞) (x₀ : Fin (snn.width 0) → (ℝ →₀ ℝ)) (m : ℕ) (hm : m + 1 ≤ L) :
     snn.evalUpTo mode ϑ α x₀ (m + 1) hm =
       snn.evalLayer mode ϑ α ⟨m, Nat.lt_of_succ_le hm⟩
-        (snn.evalUpTo mode ϑ α x₀ m (Nat.le_of_succ_le hm)) := by
-  rfl
+        (snn.evalUpTo mode ϑ α x₀ m (Nat.le_of_succ_le hm)) := by rfl
 
 end Papers.arxiv_2305_05772

@@ -28,7 +28,7 @@ import Mathlib.Analysis.Real.Pi.Bounds
 /-!
 # Kernel Flows and Gaussian Processes (Section 2)
 
-Formalization of Section 2 (`\label{sec:kfs_gps}`, lines 123–206) of Boumediene Hamzi, Marcus
+Formalization of Section 2 (lines 123–206) of Boumediene Hamzi, Marcus
 Hutter, and Houman Owhadi, *"Bridging Algorithmic Information Theory and Machine Learning: A New
 Approach to Kernel Learning"* (`arXiv:2311.12624v1`), building on the optimal recovery minimax game
 and classical representer theorem formalized in `Papers.arxiv_2311_12624.OptimalRecovery`:
@@ -62,13 +62,13 @@ and classical representer theorem formalized in `Papers.arxiv_2311_12624.Optimal
 
 * `main_accepted_29032024_arxiv.tex`:
   - Minimax game, quadratic operator
-    representation, and classical representer theorem (`\label{eqkjelkjefffhb}`,
+    representation, and classical representer theorem (Eq. (4),
     lines 126–155): formalized in `Papers.arxiv_2311_12624.OptimalRecovery`.
   - Kernel Flows relative error $\rho$ (lines 157–171, 195): `kernelFlowsRelError`,
     `inner_sub_interpolant_subset`, `norm_sq_interpolant_pythagoras`,
     `kernelFlowsRelError_eq_one_sub_norm_sq`, `kernelFlowsRelError_eq_one_sub_quadForm`.
   - Pointwise Kriging variance and error estimate
-    (`\label{error_estimate}`, lines 172–175): `krigingVariance`,
+    (Eq. (7), lines 172–175): `krigingVariance`,
     `krigingVariance_eq_simpleKrigingVar`, `sqrt_krigingVariance_eq_powerFunction`,
     `krigingVariance_eq_norm_sq_sub`, `kriging_pointwise_error_bound`.
   - Gaussian conditioning and log-likelihood ratio (lines 193–206): `mvnLogDensity`,
@@ -100,7 +100,8 @@ namespace Papers.arxiv_2311_12624
 section KernelFlowsLoss
 
 /-- Kernel Flows relative error `ρ = ‖vF - vS‖² / ‖vF‖²`. -/
-@[expose] noncomputable def kernelFlowsRelError {H : Type*} [NormedAddCommGroup H]
+@[expose, nolint defsWithUnderscore] noncomputable def kernelFlowsRelError
+    {H : Type*} [NormedAddCommGroup H]
     (vF vS : H) : ℝ :=
   ‖vF - vS‖ ^ 2 / ‖vF‖ ^ 2
 
@@ -186,7 +187,8 @@ end KernelFlowsLoss
 section KrigingVarianceAndError
 
 /-- Pointwise Kriging variance `σ²(x) = K(x, x) - K(x, X^f) K(X^f, X^f)⁻¹ K(X^f, x)`. -/
-@[expose] noncomputable def krigingVariance {X : Type*} {N : ℕ} (K : X → X → ℝ)
+@[expose, nolint defsWithUnderscore] noncomputable def krigingVariance
+    {X : Type*} {N : ℕ} (K : X → X → ℝ)
     (xF : Fin N → X) (x : X) : ℝ :=
   K x x - (fun i ↦ K x (xF i)) ⬝ᵥ ((kernelGram K xF)⁻¹ *ᵥ (fun i ↦ K (xF i) x))
 
@@ -376,7 +378,8 @@ section GaussianConditioning
 
 /-- Multivariate centered Gaussian log-density
 `log p(y) = -(d / 2) log(2π) - (1 / 2) log det(C) - (1 / 2) yᵀ C⁻¹ y`. -/
-@[expose] noncomputable def mvnLogDensity {ι : Type*} [Fintype ι] [DecidableEq ι]
+@[expose, nolint defsWithUnderscore] noncomputable def mvnLogDensity
+    {ι : Type*} [Fintype ι] [DecidableEq ι]
     (C : Matrix ι ι ℝ) (y : ι → ℝ) : ℝ :=
   -(Fintype.card ι : ℝ) / 2 * Real.log (2 * Real.pi) - 1 / 2 * Real.log C.det -
     1 / 2 * (y ⬝ᵥ (C⁻¹ *ᵥ y))
@@ -398,7 +401,7 @@ theorem mvnLogDensity_neg_two_mul {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- Conditional Gaussian log-density `log p(y_w | y_v)` with conditional mean
 `μ_{w|v} = C_vwᵀ C_vv⁻¹ y_v` and Schur-complement covariance `S = C_ww - C_vwᵀ C_vv⁻¹ C_vw`. -/
-@[expose] noncomputable def mvnCondLogDensity {m k : ℕ}
+@[expose, nolint defsWithUnderscore] noncomputable def mvnCondLogDensity {m k : ℕ}
     (C_vv : Matrix (Fin m) (Fin m) ℝ) (C_vw : Matrix (Fin m) (Fin k) ℝ)
     (C_ww : Matrix (Fin k) (Fin k) ℝ) (y_v : Fin m → ℝ) (y_w : Fin k → ℝ) : ℝ :=
   mvnLogDensity (C_ww - C_vwᵀ * C_vv⁻¹ * C_vw) (y_w - C_vwᵀ *ᵥ (C_vv⁻¹ *ᵥ y_v))
@@ -797,12 +800,17 @@ section GaussianProcessErratum
 `K = gaussianKernel (n := 1) 1` on `EuclideanSpace ℝ (Fin 1)` with observation node `xF 0 = 0` and
 value `yF 0 = 2`, the centered GP posterior mean is `2 ≠ 1 = K 0 0`. -/
 theorem section2_gp_mean_counterexample :
-    let K := gaussianKernel (n := 1) 1
-    let xF : Fin 1 → EuclideanSpace ℝ (Fin 1) := fun _ ↦ 0
-    let yF : Fin 1 → ℝ := fun _ ↦ 2
-    ProbabilityTheory.simpleKrigingMean (kernelGram K xF) (fun i ↦ K 0 (xF i)) yF 0 = 2 ∧
-    ProbabilityTheory.simpleKrigingMean (kernelGram K xF) (fun i ↦ K 0 (xF i)) yF 0 ≠ K 0 0 := by
-  dsimp only
+    ProbabilityTheory.simpleKrigingMean
+        (kernelGram (gaussianKernel 1) (fun _ : Fin 1 ↦ (0 : EuclideanSpace ℝ (Fin 1))))
+        (fun i ↦ gaussianKernel 1 (0 : EuclideanSpace ℝ (Fin 1))
+          ((fun _ : Fin 1 ↦ (0 : EuclideanSpace ℝ (Fin 1))) i))
+        (fun _ : Fin 1 ↦ 2) 0 = 2 ∧
+    ProbabilityTheory.simpleKrigingMean
+        (kernelGram (gaussianKernel 1) (fun _ : Fin 1 ↦ (0 : EuclideanSpace ℝ (Fin 1))))
+        (fun i ↦ gaussianKernel 1 (0 : EuclideanSpace ℝ (Fin 1))
+          ((fun _ : Fin 1 ↦ (0 : EuclideanSpace ℝ (Fin 1))) i))
+        (fun _ : Fin 1 ↦ 2) 0 ≠
+      gaussianKernel 1 (0 : EuclideanSpace ℝ (Fin 1)) 0 := by
   set K := gaussianKernel (n := 1) 1
   set xF : Fin 1 → EuclideanSpace ℝ (Fin 1) := fun _ ↦ 0
   set yF : Fin 1 → ℝ := fun _ ↦ 2

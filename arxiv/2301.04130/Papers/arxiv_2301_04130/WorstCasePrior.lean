@@ -16,8 +16,7 @@ public import Papers.arxiv_2301_04130.Model
 /-!
 # Worst-Case Hidden-State Priors and Degenerate (Dirac) Minimizers
 
-Formalizes Section 4.2 (`\label{ass:lb}`, Eqs. `\eqref{eqn:WC_cond_01}`–`\eqref{eqn:p_min_sub}`)
-of Zolotavkin,
+Formalizes Section 4.2 (Assumption 1, Eqs. (7)–(15)) of Zolotavkin,
 Baryshev, Lukichov, Mähn, and Köpsell (`arXiv:2301.04130v1`), establishing:
 - endpoint minimization of the two-point linear-fractional posterior `linFracPosterior` and its
   binary entropy on $\xi \in [0, 1]$ (`twoPoint_min_posterior_endpoint`,
@@ -52,12 +51,12 @@ Baryshev, Lukichov, Mähn, and Köpsell (`arXiv:2301.04130v1`), establishing:
 ## Source correspondence
 
 In `Main.tex` (`arXiv:2301.04130v1`, Section 4.2):
-- `\label{eqn:p_min}`, `\label{eqn:p_min_sub}`: `linFracPosterior`, `minorPosterior`,
+- Eqs. (14)–(15): `linFracPosterior`, `minorPosterior`,
   `twoPoint_min_posterior_endpoint`, `twoPoint_binEntropy_endpoint`.
-- `\label{lmm:dist_dg}`, `\label{cor:dist_dg_01}`: `stepUnlinkabilityEntropy_mix_ge`,
+- Lemma 2, Corollary 1: `stepUnlinkabilityEntropy_mix_ge`,
   `exists_pure_le_stepUnlinkabilityEntropy`, `worstCaseStepEntropy`, `worstCaseStepEntropy_le`,
   `exists_pure_eq_worstCaseStepEntropy`.
-- `\label{ass:lb}`, `\label{eqn:WC_cond_02}`:
+- Assumption 1, Eq. (8):
   `rationalLowerBoundSteps`, `rationalLowerBoundSteps_le_sum`,
   `exists_degenerate_seq_eq_rationalLowerBoundSteps`,
   `rationalLowerBoundSteps_le_multiStepUnlinkability`,
@@ -69,7 +68,7 @@ In `Main.tex` (`arXiv:2301.04130v1`, Section 4.2):
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -88,7 +87,8 @@ def linFracPosterior (α₁ β₁ α₂ β₂ ξ : ℝ) : ℝ :=
 
 lemma linFracPosterior_def (α₁ β₁ α₂ β₂ ξ : ℝ) :
     linFracPosterior α₁ β₁ α₂ β₂ ξ =
-      (ξ * α₁ + (1 - ξ) * α₂) / (ξ * β₁ + (1 - ξ) * β₂) := rfl
+      (ξ * α₁ + (1 - ξ) * α₂) / (ξ * β₁ + (1 - ξ) * β₂) := by
+  unfold linFracPosterior; rfl
 
 @[simp] lemma linFracPosterior_zero (α₁ β₁ α₂ β₂ : ℝ) :
     linFracPosterior α₁ β₁ α₂ β₂ 0 = α₂ / β₂ := by
@@ -479,27 +479,35 @@ theorem stepUnlinkabilityEntropy_mix_ge (embed : X → E × E) {φ : ℝ} (hφ0 
       have ha_prod : (a : ℝ) * s₁ * p₁ =
           (a : ℝ) * jointLabelObsReal embed φ ρ₁ emit .rose y := by
         by_cases hs₁0 : s₁ = 0
-        · have hj₁ : jointLabelObsReal embed φ ρ₁ emit .rose y = 0 := le_antisymm
-            (hs₁0 ▸ le_add_of_nonneg_right
-              (jointLabelObsReal_nonneg embed hφ0 hφ1 ρ₁ emit .blue y))
-            (jointLabelObsReal_nonneg embed hφ0 hφ1 ρ₁ emit .rose y)
+        · have hj₁ : jointLabelObsReal embed φ ρ₁ emit .rose y = 0 := by
+            have hle : jointLabelObsReal embed φ ρ₁ emit .rose y ≤ s₁ := by
+              rw [show s₁ = obsMarginalReal embed φ ρ₁ emit y from rfl, obsMarginalReal_eq_add]
+              exact le_add_of_nonneg_right
+                (jointLabelObsReal_nonneg embed hφ0 hφ1 ρ₁ emit .blue y)
+            exact le_antisymm (hs₁0 ▸ hle)
+              (jointLabelObsReal_nonneg embed hφ0 hφ1 ρ₁ emit .rose y)
           simp [hs₁0, hj₁]
-        · rw [show p₁ = jointLabelObsReal embed φ ρ₁ emit .rose y / s₁ from rfl]
+        · rw [show p₁ = jointLabelObsReal embed φ ρ₁ emit .rose y / s₁ from
+            posteriorRoseReal_eq_div embed φ ρ₁ emit y]
           field_simp [hs₁0]
       have hb_prod : (b : ℝ) * s₂ * p₂ =
           (b : ℝ) * jointLabelObsReal embed φ ρ₂ emit .rose y := by
         by_cases hs₂0 : s₂ = 0
-        · have hj₂ : jointLabelObsReal embed φ ρ₂ emit .rose y = 0 := le_antisymm
-            (hs₂0 ▸ le_add_of_nonneg_right
-              (jointLabelObsReal_nonneg embed hφ0 hφ1 ρ₂ emit .blue y))
-            (jointLabelObsReal_nonneg embed hφ0 hφ1 ρ₂ emit .rose y)
+        · have hj₂ : jointLabelObsReal embed φ ρ₂ emit .rose y = 0 := by
+            have hle : jointLabelObsReal embed φ ρ₂ emit .rose y ≤ s₂ := by
+              rw [show s₂ = obsMarginalReal embed φ ρ₂ emit y from rfl, obsMarginalReal_eq_add]
+              exact le_add_of_nonneg_right
+                (jointLabelObsReal_nonneg embed hφ0 hφ1 ρ₂ emit .blue y)
+            exact le_antisymm (hs₂0 ▸ hle)
+              (jointLabelObsReal_nonneg embed hφ0 hφ1 ρ₂ emit .rose y)
           simp [hs₂0, hj₂]
-        · rw [show p₂ = jointLabelObsReal embed φ ρ₂ emit .rose y / s₂ from rfl]
+        · rw [show p₂ = jointLabelObsReal embed φ ρ₂ emit .rose y / s₂ from
+            posteriorRoseReal_eq_div embed φ ρ₂ emit y]
           field_simp [hs₂0]
       rw [show w₁ * p₁ + w₂ * p₂ = ((a : ℝ) * s₁ * p₁ + (b : ℝ) * s₂ * p₂) / s by
           dsimp [w₁, w₂]; ring,
         ha_prod, hb_prod, ← jointLabelObsReal_mix embed φ hab ρ₁ ρ₂ emit .rose y]
-      rfl
+      exact (posteriorRoseReal_eq_div embed φ (ρ₁.mix hab ρ₂) emit y).symm
     have hconc := Real.strictConcave_binEntropy.concaveOn.2
       ⟨posteriorRoseReal_nonneg embed hφ0 hφ1 ρ₁ emit y,
         posteriorRoseReal_le_one embed hφ0 hφ1 ρ₁ emit y⟩
@@ -561,7 +569,8 @@ lemma worstCaseStepEntropy_def [Nonempty X] (embed : X → E × E) {φ : ℝ} (h
     (hφ1 : φ ≤ 1) (emit : E × E → PMF Y) :
     worstCaseStepEntropy embed hφ0 hφ1 emit =
       Finset.univ.inf' Finset.univ_nonempty fun x : X ↦
-        stepUnlinkabilityEntropy embed hφ0 hφ1 (PMF.pure x) emit := rfl
+        stepUnlinkabilityEntropy embed hφ0 hφ1 (PMF.pure x) emit := by
+  unfold worstCaseStepEntropy; rfl
 
 omit [MeasurableSingletonClass X] [MeasurableSingletonClass Y] in
 lemma worstCaseStepEntropy_le_pure [Nonempty X] (embed : X → E × E) {φ : ℝ} (hφ0 : 0 ≤ φ)
@@ -606,7 +615,8 @@ lemma rationalLowerBoundSteps_def {m : ℕ} {X : Fin m → Type*} [∀ k, Fintyp
     (embed : ∀ k, X k → E × E) {φ : ℝ} (hφ0 : 0 ≤ φ) (hφ1 : φ ≤ 1)
     (emit : Fin m → E × E → PMF Y) :
     rationalLowerBoundSteps embed hφ0 hφ1 emit =
-      ∑ k : Fin m, worstCaseStepEntropy (embed k) hφ0 hφ1 (emit k) := rfl
+      ∑ k : Fin m, worstCaseStepEntropy (embed k) hφ0 hφ1 (emit k) := by
+  unfold rationalLowerBoundSteps; rfl
 
 /-- For any sequence of step hidden-state distributions $(\rho_k)_{k \in \mathrm{Fin}\, m}$, the
 sum of single-step entropies is bounded below by `rationalLowerBoundSteps`. -/
@@ -657,8 +667,9 @@ theorem rationalLowerBoundSteps_le_multiStepUnlinkability {m : ℕ} {X : Fin m �
     fun z ↦ z.1
   have hcond_le :
       InformationTheory.condEntropyRVReal L (fun z ↦ (Xfn z, Yfn z)) P ≤
-        multiStepUnlinkability (fun k z ↦ z.2.1 k) (fun k z ↦ z.2.2 k) P :=
-    InformationTheory.condEntropyRVReal_prod_right_le
+        multiStepUnlinkability (fun k z ↦ z.2.1 k) (fun k z ↦ z.2.2 k) P := by
+    rw [multiStepUnlinkability_def]
+    exact InformationTheory.condEntropyRVReal_prod_right_le
       (Measurable.of_discrete : Measurable L).aemeasurable
       (Measurable.of_discrete : Measurable Xfn).aemeasurable
       (Measurable.of_discrete : Measurable Yfn).aemeasurable

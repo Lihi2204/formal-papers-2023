@@ -47,7 +47,7 @@ under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
    hypotheses (`N^2 = 0`, existential Condition (B), `IsPeirce14Basis`) while also failing universal
    `SatisfiesConditionB`.
 
-## Source correspondence and errata
+## Source correspondence
 
 - `main.tex` (`arXiv:2310.11519v1`, L463–491): Decomposition Remark
   (`𝒜₁`, `ℬ₁`, `ℬ₂`, `𝒜₂`, `𝒞₁`, `𝒞₂`).
@@ -233,6 +233,7 @@ section RemarkA1Section
 
 /-- Bilinear multiplication map for the 4D decomposable associative algebra `𝒜₁`
 (`e₁² = e₁`, `e₂² = e₂`, `e₁ n₁ = n₁`, `n₂ e₂ = n₂`). -/
+@[nolint defsWithUnderscore]
 def mulRemarkA1 (F : Type*) [CommRing F] :
     (F × F × F × F) →ₗ[F] (F × F × F × F) →ₗ[F] (F × F × F × F) where
   toFun x :=
@@ -254,9 +255,11 @@ theorem mulRemarkA1_isAssociative (F : Type*) [CommRing F] :
 /-- **Remark (`𝒜₁`)**: Four-dimensional decomposable associative algebra over `F` with basis
 `{e₁, e₂, n₁, n₂}` and nonzero products `e₁^2 = e₁`, `e₂^2 = e₂`, `e₁ n₁ = n₁`, `n₂ e₂ = n₂`,
 realized via `LinearMap.BilinAlg`. -/
+@[nolint defsWithUnderscore]
 abbrev RemarkA1 (F : Type*) [CommRing F] := LinearMap.BilinAlg (mulRemarkA1 F)
 
 /-- Associative ring structure on `RemarkA1 F`. -/
+@[nolint defsWithUnderscore]
 instance instNonUnitalRingRemarkA1 {F : Type*} [CommRing F] : NonUnitalRing (RemarkA1 F) :=
   LinearMap.BilinAlg.nonUnitalRing (mulRemarkA1_isAssociative F)
 
@@ -277,6 +280,7 @@ theorem remarkA1_basis_mul (F : Type*) [CommRing F] :
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> ext <;> simp
 
 /-- The semisimple subalgebra `F e₁ ⊕ F e₂` of `RemarkA1 F`. -/
+@[nolint defsWithUnderscore]
 def remarkA1Semisimple (F : Type*) [CommRing F] : NonUnitalSubalgebra F (RemarkA1 F) :=
   mkSubalg₂
     (lin (fun x : RemarkA1 F ↦ x.val.2.2.1) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl))
@@ -286,6 +290,7 @@ def remarkA1Semisimple (F : Type*) [CommRing F] : NonUnitalSubalgebra F (RemarkA
       exact ⟨by simp [hy.1], by simp [hx.2]⟩)
 
 /-- The commutative nilpotent ideal `F n₁ ⊕ F n₂` of `RemarkA1 F`. -/
+@[nolint defsWithUnderscore]
 def remarkA1Nil (F : Type*) [CommRing F] : NonUnitalSubalgebra F (RemarkA1 F) :=
   mkSubalg₂
     (lin (fun x : RemarkA1 F ↦ x.val.1) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl))
@@ -303,6 +308,7 @@ def remarkA1Nil (F : Type*) [CommRing F] : NonUnitalSubalgebra F (RemarkA1 F) :=
     x ∈ remarkA1Nil F ↔ x.val.1 = 0 ∧ x.val.2.1 = 0 := Iff.rfl
 
 /-- The two-dimensional subalgebra `ℬ₁ = F e₁ ⊕ F n₁` of `RemarkA1 F`. -/
+@[nolint defsWithUnderscore]
 def remarkA1B1 (F : Type*) [CommRing F] : NonUnitalSubalgebra F (RemarkA1 F) :=
   mkSubalg₂
     (lin (fun x : RemarkA1 F ↦ x.val.2.1) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl))
@@ -318,6 +324,7 @@ def remarkA1B1 (F : Type*) [CommRing F] : NonUnitalSubalgebra F (RemarkA1 F) :=
 /-- The two-dimensional subalgebra `ℬ₂ = F e₂ ⊕ F n₂` of `RemarkA1 F` (inheriting `n₂ e₂ = n₂`
 from `𝒜₁` in `main.tex` L470; see `README.md#formalization-notes` §4 for the L475 typo
 `e₂ n₂ = n₂`). -/
+@[nolint defsWithUnderscore]
 def remarkA1B2 (F : Type*) [CommRing F] : NonUnitalSubalgebra F (RemarkA1 F) :=
   mkSubalg₂
     (lin (fun x : RemarkA1 F ↦ x.val.1) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl))
@@ -331,6 +338,7 @@ def remarkA1B2 (F : Type*) [CommRing F] : NonUnitalSubalgebra F (RemarkA1 F) :=
     x ∈ remarkA1B2 F ↔ x.val.1 = 0 ∧ x.val.2.2.1 = 0 := Iff.rfl
 
 /-- The one-dimensional simple subalgebra `F e₁` of `remarkA1B1 F`. -/
+@[nolint defsWithUnderscore]
 def remarkA1B1Semisimple (F : Type*) [CommRing F] : NonUnitalSubalgebra F (remarkA1B1 F) :=
   mkSubalg₁ (lin (fun x : remarkA1B1 F ↦ x.1.val.2.2.1) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl))
     (fun _ y _ hy ↦ by
@@ -341,6 +349,7 @@ def remarkA1B1Semisimple (F : Type*) [CommRing F] : NonUnitalSubalgebra F (remar
     {x : remarkA1B1 F} : x ∈ remarkA1B1Semisimple F ↔ x.1.val.2.2.1 = 0 := Iff.rfl
 
 /-- The one-dimensional commutative nilpotent ideal `F n₁` of `remarkA1B1 F`. -/
+@[nolint defsWithUnderscore]
 def remarkA1B1Nil (F : Type*) [CommRing F] : NonUnitalSubalgebra F (remarkA1B1 F) :=
   mkSubalg₁ (lin (fun x : remarkA1B1 F ↦ x.1.val.1) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl))
     (fun x _ hx _ ↦ by
@@ -351,6 +360,7 @@ def remarkA1B1Nil (F : Type*) [CommRing F] : NonUnitalSubalgebra F (remarkA1B1 F
     {x : remarkA1B1 F} : x ∈ remarkA1B1Nil F ↔ x.1.val.1 = 0 := Iff.rfl
 
 /-- The one-dimensional simple subalgebra `F e₂` of `remarkA1B2 F`. -/
+@[nolint defsWithUnderscore]
 def remarkA1B2Semisimple (F : Type*) [CommRing F] : NonUnitalSubalgebra F (remarkA1B2 F) :=
   mkSubalg₁ (lin (fun x : remarkA1B2 F ↦ x.1.val.2.2.2) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl))
     (fun x _ hx _ ↦ by
@@ -361,6 +371,7 @@ def remarkA1B2Semisimple (F : Type*) [CommRing F] : NonUnitalSubalgebra F (remar
     {x : remarkA1B2 F} : x ∈ remarkA1B2Semisimple F ↔ x.1.val.2.2.2 = 0 := Iff.rfl
 
 /-- The one-dimensional commutative nilpotent ideal `F n₂` of `remarkA1B2 F`. -/
+@[nolint defsWithUnderscore]
 def remarkA1B2Nil (F : Type*) [CommRing F] : NonUnitalSubalgebra F (remarkA1B2 F) :=
   mkSubalg₁ (lin (fun x : remarkA1B2 F ↦ x.1.val.2.1) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl))
     (fun x _ hx _ ↦ by
@@ -372,6 +383,7 @@ def remarkA1B2Nil (F : Type*) [CommRing F] : NonUnitalSubalgebra F (remarkA1B2 F
 
 /-- Direct-product equivalence `RemarkA1 F ≃ₙₐ[F] ↥(remarkA1B1 F) × ↥(remarkA1B2 F)` realizing the
 decomposition `𝒜₁ = ℬ₁ ⊕ ℬ₂`. -/
+@[nolint defsWithUnderscore]
 def remarkA1ProdEquiv (F : Type*) [CommRing F] :
     RemarkA1 F ≃ₙₐ[F] ↥(remarkA1B1 F) × ↥(remarkA1B2 F) :=
   { toFun := fun x ↦ (⟨⟨(x.val.1, 0, x.val.2.2.1, 0)⟩, ⟨rfl, rfl⟩⟩,
@@ -764,6 +776,7 @@ theorem not_satisfiesConditionB_tableAs419 (F : Type*) [Field F] :
   exact one_ne_zero hmem.1
 
 /-- The three-dimensional subalgebra `𝒞₁ = F e₁ ⊕ F n₁ ⊕ F n₂` of `TableAs419 F`. -/
+@[nolint defsWithUnderscore]
 def remarkA2C1 (F : Type*) [CommRing F] : NonUnitalSubalgebra F (TableAs419 F) :=
   mkSubalg₁ (lin (fun x : TableAs419 F ↦ x.val.2.1) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl))
     (fun _ _ hx _ ↦ by
@@ -774,6 +787,7 @@ def remarkA2C1 (F : Type*) [CommRing F] : NonUnitalSubalgebra F (TableAs419 F) :
     x ∈ remarkA2C1 F ↔ x.val.2.1 = 0 := Iff.rfl
 
 /-- The two-dimensional subalgebra `𝒞₂ = F e₂ ⊕ F n₁` of `TableAs419 F`. -/
+@[nolint defsWithUnderscore]
 def remarkA2C2 (F : Type*) [CommRing F] : NonUnitalSubalgebra F (TableAs419 F) :=
   mkSubalg₂
     (lin (fun x : TableAs419 F ↦ x.val.1) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl))
@@ -787,6 +801,7 @@ def remarkA2C2 (F : Type*) [CommRing F] : NonUnitalSubalgebra F (TableAs419 F) :
     x ∈ remarkA2C2 F ↔ x.val.1 = 0 ∧ x.val.2.2.2 = 0 := Iff.rfl
 
 /-- The one-dimensional simple subalgebra `F e₁` of `remarkA2C1 F`. -/
+@[nolint defsWithUnderscore]
 def remarkA2C1Semisimple (F : Type*) [CommRing F] : NonUnitalSubalgebra F (remarkA2C1 F) :=
   mkSubalg₂
     (lin (fun x : remarkA2C1 F ↦ x.1.val.2.2.1) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl))
@@ -803,6 +818,7 @@ def remarkA2C1Semisimple (F : Type*) [CommRing F] : NonUnitalSubalgebra F (remar
   Iff.rfl
 
 /-- The two-dimensional commutative nilpotent ideal `F n₁ ⊕ F n₂` of `remarkA2C1 F`. -/
+@[nolint defsWithUnderscore]
 def remarkA2C1Nil (F : Type*) [CommRing F] : NonUnitalSubalgebra F (remarkA2C1 F) :=
   mkSubalg₁ (lin (fun x : remarkA2C1 F ↦ x.1.val.1) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl))
     (fun _ _ hx _ ↦ by
@@ -815,6 +831,7 @@ def remarkA2C1Nil (F : Type*) [CommRing F] : NonUnitalSubalgebra F (remarkA2C1 F
     {x : remarkA2C1 F} : x ∈ remarkA2C1Nil F ↔ x.1.val.1 = 0 := Iff.rfl
 
 /-- The one-dimensional simple subalgebra `F e₂` of `remarkA2C2 F`. -/
+@[nolint defsWithUnderscore]
 def remarkA2C2Semisimple (F : Type*) [CommRing F] : NonUnitalSubalgebra F (remarkA2C2 F) :=
   mkSubalg₁ (lin (fun x : remarkA2C2 F ↦ x.1.val.2.2.1) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl))
     (fun _ _ hx hy ↦ by
@@ -827,6 +844,7 @@ def remarkA2C2Semisimple (F : Type*) [CommRing F] : NonUnitalSubalgebra F (remar
     {x : remarkA2C2 F} : x ∈ remarkA2C2Semisimple F ↔ x.1.val.2.2.1 = 0 := Iff.rfl
 
 /-- The one-dimensional commutative nilpotent ideal `F n₁` of `remarkA2C2 F`. -/
+@[nolint defsWithUnderscore]
 def remarkA2C2Nil (F : Type*) [CommRing F] : NonUnitalSubalgebra F (remarkA2C2 F) :=
   mkSubalg₁ (lin (fun x : remarkA2C2 F ↦ x.1.val.2.1) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl))
     (fun _ _ hx _ ↦ by

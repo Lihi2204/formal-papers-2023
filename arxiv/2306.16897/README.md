@@ -1,10 +1,10 @@
-# Exact Survival Probability in Discrete E. Sparre Andersen Models (`arXiv:2306.16897`)
+# Exact Survival Probability in Discrete E. Sparre Andersen Models (`arXiv:2306.16897v1`)
 
-Lean 4 formalization (`v4.36.0`) of Andrius Grigutis, *"On the exact survival probability by setting discrete random variables in E. Sparre Andersen's model"* (`arXiv:2306.16897`, `DOI: 10.3934/puqr.2023020`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in namespace `Papers.arxiv_2306_16897`.
+Lean 4 formalization (`v4.36.0`) of Andrius Grigutis, *"On the exact survival probability by setting discrete random variables in E. Sparre Andersen's model"* (`arXiv:2306.16897v1`, `DOI: 10.3934/puqr.2023020`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in namespace `Papers.arxiv_2306_16897`.
 
 ## Formalization Notes
 
-The notes below record mathematical statement discrepancies observed in the compiled source `sn-article.tex` (`arXiv:2306.16897`) relative to the paper's standing hypotheses, together with the amended Lean statements and compiling genuine-carrier counterexamples in `Papers.arxiv_2306_16897`.
+The notes below record mathematical statement discrepancies observed in the compiled source `sn-article.tex` (`arXiv:2306.16897v1`) relative to the paper's standing hypotheses, together with the amended Lean statements and compiling genuine-carrier counterexamples in `Papers.arxiv_2306_16897`.
 
 ### 1. Finite-time survival integral recursion (Proposition 1, `T ≥ 3`)
 
@@ -68,13 +68,14 @@ The notes below record mathematical statement discrepancies observed in the comp
   2. Line 792 states the parameter range as `0 < p ≤ 1` (and line 799 correctly notes net profit for `0 < p < 1`). At the endpoint `p = 1`, `P(X = 0) = 0`, `X_n = Y_n = 1` almost surely, `E[c θ - X] = 0` (violating strict net profit and the `P(X = 0) > 0` root-counting hypothesis), and `φ(0) = 0` (with `φ(u) = 1` for `u ≥ 1`).
 - **Repair & witnesses**:
   - Both claims are verified in `Papers/arxiv_2306_16897/ConfluentExample.lean`: **`ex3_line801_typo_neq`** refutes the `\sqrt{1 + p}` expression for all `0 < p < 1`, and **`ex3Boundary_props`** formalizes the `p = 1` boundary behavior (`ex3ProbX0 1 = 0`, zero drift, `φ(0) = 0`, `φ(u) = 1` for `u ≥ 1`).
+- **Additional minor subscript slip (Lemma 2)**: In `sn-article.tex`, Lemma 2 (lines 443, 447, 448, 455) prints `M_{\kappa, 1}`, `M_{\kappa, 2}`, and `M_{\kappa, \kappa-2}` for `M_{m, 1}`, `M_{m, 2}`, and `M_{m, m-2}`; the exact identities are formalized in `Papers/arxiv_2306_16897/DeterminantSystem.lean` (`lastRowMinor_one`, `lastRowMinor_two`, `lastRowMinor_last`).
 
 ## Source & Attribution
 
 - **Title**: *On the exact survival probability by setting discrete random variables in E. Sparre Andersen's model*
 - **Author(s)**: Andrius Grigutis
 - **Copyright**: Copyright © 2023 Andrius Grigutis (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2306.16897 (`arXiv:2306.16897`); DOI: https://doi.org/10.3934/puqr.2023020; Probability, Uncertainty and Quantitative Risk
+- **Source**: https://arxiv.org/abs/2306.16897 (`arXiv:2306.16897v1`); DOI: https://doi.org/10.3934/puqr.2023020; Probability, Uncertainty and Quantitative Risk
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -93,19 +94,18 @@ Scope notes on Section 5 (`Numerical examples`) of `sn-article.tex`:
 
 | Module | Contents | Source coverage (`sn-article.tex`) |
 |:--- |:--- |:--- |
-| `Papers/arxiv_2306_16897.lean` | Public umbrella re-exporting all 15 modules | Full paper |
 | `Papers/arxiv_2306_16897/Model.lean` | Counting/risk processes, continuous and integer survival, continuous-to-discrete equivalence, step PMF/CDF | Eqs. `(1)`–`(4)` |
 | `Papers/arxiv_2306_16897/LawInvariance.lean` | Product-measure law invariance and i.i.d. tail/shift identities | Realization invariance |
 | `Papers/arxiv_2306_16897/FiniteTimeRecursion.lean` | Repaired finite-time recursions and counterexamples | Prop. 1, Cor. 1 |
-| `Papers/arxiv_2306_16897/DeterminantSystem.lean` | System matrix factorization `A = V U`, determinant, and last-row minors | Eq. `(18)`, Lemma 2 |
+| `Papers/arxiv_2306_16897/DeterminantSystem.lean` | System matrix factorization `A = V U`, determinant, and last-row minors | Eq. `(22)`, Lemma 2 |
 | `Papers/arxiv_2306_16897/ConfluentSystem.lean` | Exact recursive simple-root solutions, confluent derivative system, zero-column criterion | Theorem 3, Cor. 2, Sec. 2 remarks |
-| `Papers/arxiv_2306_16897/SurvivalRecurrence.lean` | Infinite-support and bounded-step survival recurrences | Lemma 1, Eqs. `(7)`–`(9)`, `(19)` |
-| `Papers/arxiv_2306_16897/TailEstimate.lean` | Repaired tail estimate and reversed-bound counterexample | Eq. `(6)` |
-| `Papers/arxiv_2306_16897/Truncation.lean` | Monotone premium truncation and mean-preserving claim redistribution | Eq. `(5)` & Sec. 1 adjustment |
-| `Papers/arxiv_2306_16897/WalkMax.lean` | All-time supremum `M`, Lindley fixed-point identity, `φ(u) → 1`, non-positive drift ruin | Eqs. `(10)`–`(14)`, Sec. 1 ruin |
-| `Papers/arxiv_2306_16897/Roots.lean` | Complex PGFs, Rouché/Hurwitz root counts `(m - 1)` in punctured closed unit disk, net-profit counterexample | Eq. `(5)`, Lemma 3, Sec. 4 |
-| `Papers/arxiv_2306_16897/GeneratingEquations.lean` | Main generating-function identities, `m = c = 1` model, multiple-root derivatives, counterexample | Theorem 2, `m = c = 1`, Cor. 2 |
-| `Papers/arxiv_2306_16897/ExactSurvival.lean` | Exact simple-root and confluent survival solutions, zero-column degeneracy, counterexample | Theorem 3 & Sec. 2 remarks |
+| `Papers/arxiv_2306_16897/SurvivalRecurrence.lean` | Infinite-support and bounded-step survival recurrences | Lemma 1, Eqs. `(9)`, `(12)`, `(23)` |
+| `Papers/arxiv_2306_16897/TailEstimate.lean` | Repaired tail estimate and reversed-bound counterexample | Eq. `(8)` |
+| `Papers/arxiv_2306_16897/Truncation.lean` | Monotone premium truncation and mean-preserving claim redistribution | Eq. `(7)` & Sec. 1 adjustment |
+| `Papers/arxiv_2306_16897/WalkMax.lean` | All-time supremum `M`, Lindley fixed-point identity, `φ(u) → 1`, non-positive drift ruin | Eqs. `(10)`, `(11)`, `(13)`–`(15)`, Sec. 1 ruin |
+| `Papers/arxiv_2306_16897/Roots.lean` | Complex PGFs, Rouché/Hurwitz root counts `(m - 1)` in punctured closed unit disk, net-profit counterexample | Eqs. `(6)`, `(24)`, Lemma 3, Sec. 4 |
+| `Papers/arxiv_2306_16897/GeneratingEquations.lean` | Main generating-function identities, `m = c = 1` model, multiple-root derivatives, counterexample | Theorem 2, `m = c = 1`, Eqs. `(17)`–`(21)`, Cor. 2 |
+| `Papers/arxiv_2306_16897/ExactSurvival.lean` | Exact simple-root and confluent survival solutions, zero-column degeneracy, counterexample | Theorem 3, Eq. `(23)` & Sec. 2 remarks |
 | `Papers/arxiv_2306_16897/RationalExamples.lean` | Explicit algebraic/rational solutions for Bernoulli/two-unit and geometric/binomial models | Examples 1 & 2 |
-| `Papers/arxiv_2306_16897/PoissonTruncation.lean` | Poisson PGFs, truncations (`m = 10, 15, m ≥ 10`), net profit, root counts, monotonicity, tail bounds | Example 4, Eqs. `(20)`–`(23)` |
+| `Papers/arxiv_2306_16897/PoissonTruncation.lean` | Poisson PGFs, truncations (`m = 10, 15, m ≥ 10`), net profit, root counts, monotonicity, tail bounds | Example 4, Eqs. `(27)`–`(30)` |
 | `Papers/arxiv_2306_16897/ConfluentExample.lean` | Parametric double-root confluent example (`0 < p < 1`, boundary `p = 1`) and Example 4 survival wiring | Example 3 & Example 4 |

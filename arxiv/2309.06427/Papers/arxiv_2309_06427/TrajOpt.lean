@@ -24,10 +24,10 @@ import PaperLib.NumericalAnalysis.SaddlePoint.Spectral
 Formalization of the trajectory optimization, KKT Schur complement, integrator invertibility,
 and parallel splitting background (`tex/3_bgrelated.tex`):
 
-1. **Discrete-time trajectory optimization** (`\label{eq:dynamics}`, `\label{eq:cost}`):
+1. **Discrete-time trajectory optimization** (Eqs. (1)–(2)):
    additive cost `Papers.«arxiv-2309.06427».trajCost` and feasibility
    `Papers.«arxiv-2309.06427».IsDynamicsFeasible`.
-2. **KKT saddle-point and Schur complement reduction** (`\label{eq:schur}`, Footnote 1):
+2. **KKT saddle-point and Schur complement reduction** (Eq. (3), Footnote 1):
    `Papers.«arxiv-2309.06427».schurComplement`, `Papers.«arxiv-2309.06427».schurRHS`,
    `Papers.«arxiv-2309.06427».kkt_iff_schur`,
    `Papers.«arxiv-2309.06427».existsUnique_kkt_of_isUnit_schur`,
@@ -86,7 +86,7 @@ and parallel splitting background (`tex/3_bgrelated.tex`):
   `Papers.«arxiv-2309.06427».tendsto_neumann_sum_of_spectralRadius_lt_one`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2309_06427
 
@@ -108,7 +108,7 @@ def trajCost (ℓf : (Fin nx → ℝ) → ℝ) (ℓ : (Fin nx → ℝ) → (Fin 
 /-- Definitional unfolding of `Papers.«arxiv-2309.06427».trajCost`. -/
 theorem trajCost_def (ℓf : (Fin nx → ℝ) → ℝ) (ℓ : (Fin nx → ℝ) → (Fin nu → ℝ) → ℝ)
     (X : Fin (N + 1) → Fin nx → ℝ) (U : Fin N → Fin nu → ℝ) :
-    trajCost ℓf ℓ X U = ℓf (X (Fin.last N)) + ∑ k : Fin N, ℓ (X k.castSucc) (U k) := rfl
+    trajCost ℓf ℓ X U = ℓf (X (Fin.last N)) + ∑ k : Fin N, ℓ (X k.castSucc) (U k) := by rfl
 
 @[simp, grind =] theorem trajCost_zero (ℓf : (Fin nx → ℝ) → ℝ)
     (ℓ : (Fin nx → ℝ) → (Fin nu → ℝ) → ℝ) (X : Fin 1 → Fin nx → ℝ) (U : Fin 0 → Fin nu → ℝ) :
@@ -123,13 +123,13 @@ def IsDynamicsFeasible (f : (Fin nx → ℝ) → (Fin nu → ℝ) → ℝ → Fi
 theorem isDynamicsFeasible_def (f : (Fin nx → ℝ) → (Fin nu → ℝ) → ℝ → Fin nx → ℝ)
     (h : ℝ) (xs : Fin nx → ℝ) (X : Fin (N + 1) → Fin nx → ℝ) (U : Fin N → Fin nu → ℝ) :
     IsDynamicsFeasible f h xs X U ↔
-      X 0 = xs ∧ ∀ k : Fin N, X k.succ = f (X k.castSucc) (U k) h := Iff.rfl
+      X 0 = xs ∧ ∀ k : Fin N, X k.succ = f (X k.castSucc) (U k) h := by exact Iff.rfl
 
 @[simp, grind =] theorem isDynamicsFeasible_iff
     {f : (Fin nx → ℝ) → (Fin nu → ℝ) → ℝ → Fin nx → ℝ} {h : ℝ} {xs : Fin nx → ℝ}
     {X : Fin (N + 1) → Fin nx → ℝ} {U : Fin N → Fin nu → ℝ} :
     IsDynamicsFeasible f h xs X U ↔
-      X 0 = xs ∧ ∀ k : Fin N, X k.succ = f (X k.castSucc) (U k) h := Iff.rfl
+      X 0 = xs ∧ ∀ k : Fin N, X k.succ = f (X k.castSucc) (U k) h := by exact Iff.rfl
 
 /-- Initial state condition `x_0 = x_s` extracted from `IsDynamicsFeasible`. -/
 theorem IsDynamicsFeasible.init {f : (Fin nx → ℝ) → (Fin nu → ℝ) → ℝ → Fin nx → ℝ}
@@ -155,10 +155,10 @@ noncomputable def schurComplement (G : Matrix p p ℝ) (C : Matrix m p ℝ) : Ma
 
 /-- Definitional formula for `Papers.«arxiv-2309.06427».schurComplement`. -/
 theorem schurComplement_def (G : Matrix p p ℝ) (C : Matrix m p ℝ) :
-    schurComplement G C = -(C * G⁻¹ * Cᵀ) := rfl
+    schurComplement G C = -(C * G⁻¹ * Cᵀ) := by rfl
 
 @[simp, grind =] theorem neg_schurComplement (G : Matrix p p ℝ) (C : Matrix m p ℝ) :
-    -schurComplement G C = C * G⁻¹ * Cᵀ := neg_neg _
+    -schurComplement G C = C * G⁻¹ * Cᵀ := by rw [schurComplement_def, neg_neg]
 
 /-- Symmetry of `G` implies symmetry of `schurComplement G C`. -/
 theorem isSymm_schurComplement {G : Matrix p p ℝ} (hG : G.IsSymm) (C : Matrix m p ℝ) :
@@ -174,7 +174,7 @@ noncomputable def schurRHS (G : Matrix p p ℝ) (C : Matrix m p ℝ) (g : p → 
 
 /-- Definitional formula for `Papers.«arxiv-2309.06427».schurRHS`. -/
 theorem schurRHS_def (G : Matrix p p ℝ) (C : Matrix m p ℝ) (g : p → ℝ) (c : m → ℝ) :
-    schurRHS G C g c = c - C *ᵥ (G⁻¹ *ᵥ g) := rfl
+    schurRHS G C g c = c - C *ᵥ (G⁻¹ *ᵥ g) := by rfl
 
 /-- **KKT saddle-point Schur reduction**: when `G` is a unit, solving the KKT system
 `G \delta z + C^T \lambda = g`, `C \delta z = c` is equivalent to solving
@@ -265,7 +265,7 @@ theorem trajOptCostHessian_def (Q : Fin (N + 1) → Matrix (Fin nx) (Fin nx) ℝ
     (R : Fin N → Matrix (Fin nu) (Fin nu) ℝ) :
     trajOptCostHessian Q R =
       Matrix.fromBlocks (blockMatrix fun i j ↦ if i = j then Q i else 0) 0 0
-        (blockMatrix fun i j ↦ if i = j then R i else 0) := rfl
+        (blockMatrix fun i j ↦ if i = j then R i else 0) := by rfl
 
 @[simp, grind =] theorem trajOptCostHessian_apply_inl_inl
     (Q : Fin (N + 1) → Matrix (Fin nx) (Fin nx) ℝ) (R : Fin N → Matrix (Fin nu) (Fin nu) ℝ)
@@ -276,12 +276,12 @@ theorem trajOptCostHessian_def (Q : Fin (N + 1) → Matrix (Fin nx) (Fin nx) ℝ
 @[simp, grind =] theorem trajOptCostHessian_apply_inl_inr
     (Q : Fin (N + 1) → Matrix (Fin nx) (Fin nx) ℝ) (R : Fin N → Matrix (Fin nu) (Fin nu) ℝ)
     (p : Fin (N + 1) × Fin nx) (q : Fin N × Fin nu) :
-    trajOptCostHessian Q R (Sum.inl p) (Sum.inr q) = 0 := rfl
+    trajOptCostHessian Q R (Sum.inl p) (Sum.inr q) = 0 := by rfl
 
 @[simp, grind =] theorem trajOptCostHessian_apply_inr_inl
     (Q : Fin (N + 1) → Matrix (Fin nx) (Fin nx) ℝ) (R : Fin N → Matrix (Fin nu) (Fin nu) ℝ)
     (p : Fin N × Fin nu) (q : Fin (N + 1) × Fin nx) :
-    trajOptCostHessian Q R (Sum.inr p) (Sum.inl q) = 0 := rfl
+    trajOptCostHessian Q R (Sum.inr p) (Sum.inl q) = 0 := by rfl
 
 @[simp, grind =] theorem trajOptCostHessian_apply_inr_inr
     (Q : Fin (N + 1) → Matrix (Fin nx) (Fin nx) ℝ) (R : Fin N → Matrix (Fin nu) (Fin nu) ℝ)
@@ -296,15 +296,15 @@ def trajOptCostGrad (q : Fin (N + 1) → Fin nx → ℝ) (r : Fin N → Fin nu �
 
 /-- Definitional formula for `Papers.«arxiv-2309.06427».trajOptCostGrad`. -/
 theorem trajOptCostGrad_def (q : Fin (N + 1) → Fin nx → ℝ) (r : Fin N → Fin nu → ℝ) :
-    trajOptCostGrad q r = Sum.elim (fromBlockVec q) (fromBlockVec r) := rfl
+    trajOptCostGrad q r = Sum.elim (fromBlockVec q) (fromBlockVec r) := by rfl
 
 @[simp, grind =] theorem trajOptCostGrad_inl (q : Fin (N + 1) → Fin nx → ℝ)
     (r : Fin N → Fin nu → ℝ) (p : Fin (N + 1) × Fin nx) :
-    trajOptCostGrad q r (Sum.inl p) = q p.1 p.2 := rfl
+    trajOptCostGrad q r (Sum.inl p) = q p.1 p.2 := by rfl
 
 @[simp, grind =] theorem trajOptCostGrad_inr (q : Fin (N + 1) → Fin nx → ℝ)
     (r : Fin N → Fin nu → ℝ) (p : Fin N × Fin nu) :
-    trajOptCostGrad q r (Sum.inr p) = r p.1 p.2 := rfl
+    trajOptCostGrad q r (Sum.inr p) = r p.1 p.2 := by rfl
 
 /-- Linearized dynamics constraint Jacobian `C` encoding `\delta x_0 = c_0` and
 `\delta x_{k+1} - A_k \delta x_k - B_k \delta u_k = c_{k+1}`. -/
@@ -328,7 +328,7 @@ theorem trajOptConstraintMatrix_def (A : Fin N → Matrix (Fin nx) (Fin nx) ℝ)
           else if hj : colx.1.1 + 1 = row.1.1 then
             -A ⟨colx.1.1, by have := row.1.isLt; omega⟩ row.2 colx.2
           else 0
-      | Sum.inr colu => if colu.1.1 + 1 = row.1.1 then -B colu.1 row.2 colu.2 else 0 := rfl
+      | Sum.inr colu => if colu.1.1 + 1 = row.1.1 then -B colu.1 row.2 colu.2 else 0 := by rfl
 
 @[simp, grind =] theorem trajOptConstraintMatrix_apply_inl
     (A : Fin N → Matrix (Fin nx) (Fin nx) ℝ) (B : Fin N → Matrix (Fin nx) (Fin nu) ℝ)
@@ -337,13 +337,13 @@ theorem trajOptConstraintMatrix_def (A : Fin N → Matrix (Fin nx) (Fin nx) ℝ)
       if row.1 = colx.1 then if row.2 = colx.2 then 1 else 0
       else if hj : colx.1.1 + 1 = row.1.1 then
         -A ⟨colx.1.1, by have := row.1.isLt; omega⟩ row.2 colx.2
-      else 0 := rfl
+      else 0 := by rfl
 
 @[simp, grind =] theorem trajOptConstraintMatrix_apply_inr
     (A : Fin N → Matrix (Fin nx) (Fin nx) ℝ) (B : Fin N → Matrix (Fin nx) (Fin nu) ℝ)
     (row : Fin (N + 1) × Fin nx) (colu : Fin N × Fin nu) :
     trajOptConstraintMatrix A B row (Sum.inr colu) =
-      if colu.1.1 + 1 = row.1.1 then -B colu.1 row.2 colu.2 else 0 := rfl
+      if colu.1.1 + 1 = row.1.1 then -B colu.1 row.2 colu.2 else 0 := by rfl
 
 private lemma posDef_blockDiag {n m : ℕ} {M : Fin n → Matrix (Fin m) (Fin m) ℝ}
     (hM : ∀ i, (M i).PosDef) : (blockMatrix fun i j ↦ if i = j then M i else 0).PosDef := by
@@ -538,7 +538,7 @@ noncomputable def trajOptPhi (A : Fin N → Matrix (Fin nx) (Fin nx) ℝ)
 /-- Definitional formula for `Papers.«arxiv-2309.06427».trajOptPhi`. -/
 theorem trajOptPhi_def (A : Fin N → Matrix (Fin nx) (Fin nx) ℝ)
     (Q : Fin (N + 1) → Matrix (Fin nx) (Fin nx) ℝ) (k : Fin N) :
-    trajOptPhi A Q k = A k * (Q k.castSucc)⁻¹ := rfl
+    trajOptPhi A Q k = A k * (Q k.castSucc)⁻¹ := by rfl
 
 end TrajOptSchur
 
@@ -557,7 +557,7 @@ theorem trajOptTheta_def (A : Fin N → Matrix (Fin nx) (Fin nx) ℝ)
     (B : Fin N → Matrix (Fin nx) (Fin nu) ℝ) (Q : Fin (N + 1) → Matrix (Fin nx) (Fin nx) ℝ)
     (R : Fin N → Matrix (Fin nu) (Fin nu) ℝ) (k : Fin N) :
     trajOptTheta A B Q R k =
-      -(A k * (Q k.castSucc)⁻¹ * (A k)ᵀ) - B k * (R k)⁻¹ * (B k)ᵀ - (Q k.succ)⁻¹ := rfl
+      -(A k * (Q k.castSucc)⁻¹ * (A k)ᵀ) - B k * (R k)⁻¹ * (B k)ᵀ - (Q k.succ)⁻¹ := by rfl
 
 /-- Schur-complement right-hand-side block `\zeta_k = A_k Q_k^{-1} q_k + B_k R_k^{-1} r_k -
 Q_{k+1}^{-1} q_{k+1}`. -/
@@ -575,7 +575,7 @@ theorem trajOptZeta_def (A : Fin N → Matrix (Fin nx) (Fin nx) ℝ)
     (r : Fin N → Fin nu → ℝ) (k : Fin N) :
     trajOptZeta A B Q R q r k =
       A k *ᵥ ((Q k.castSucc)⁻¹ *ᵥ q k.castSucc) + B k *ᵥ ((R k)⁻¹ *ᵥ r k) -
-        (Q k.succ)⁻¹ *ᵥ q k.succ := rfl
+        (Q k.succ)⁻¹ *ᵥ q k.succ := by rfl
 
 /-- Block-tridiagonal trajectory optimization Schur complement matrix `S`, constructed directly
 as `-(symBlockTridiag D_neg O_neg)` so `-S` is explicitly symmetric block-tridiagonal. -/
@@ -592,14 +592,14 @@ theorem trajOptSchurMatrix_def (A : Fin N → Matrix (Fin nx) (Fin nx) ℝ)
     (R : Fin N → Matrix (Fin nu) (Fin nu) ℝ) :
     trajOptSchurMatrix A B Q R =
       -(symBlockTridiag (Fin.cases (Q 0)⁻¹ (fun k ↦ -trajOptTheta A B Q R k))
-          (fun k ↦ -(trajOptPhi A Q k)ᵀ)) := rfl
+          (fun k ↦ -(trajOptPhi A Q k)ᵀ)) := by rfl
 
 @[simp, grind =] theorem neg_trajOptSchurMatrix (A : Fin N → Matrix (Fin nx) (Fin nx) ℝ)
     (B : Fin N → Matrix (Fin nx) (Fin nu) ℝ) (Q : Fin (N + 1) → Matrix (Fin nx) (Fin nx) ℝ)
     (R : Fin N → Matrix (Fin nu) (Fin nu) ℝ) :
     -trajOptSchurMatrix A B Q R =
       symBlockTridiag (Fin.cases (Q 0)⁻¹ (fun k ↦ -trajOptTheta A B Q R k))
-        (fun k ↦ -(trajOptPhi A Q k)ᵀ) := neg_neg _
+        (fun k ↦ -(trajOptPhi A Q k)ᵀ) := by rw [trajOptSchurMatrix_def, neg_neg]
 
 private lemma trajOptConstraintMatrix_eq_fromCols
     (A : Fin N → Matrix (Fin nx) (Fin nx) ℝ) (B : Fin N → Matrix (Fin nx) (Fin nu) ℝ) :

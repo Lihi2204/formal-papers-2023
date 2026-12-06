@@ -1164,4 +1164,160 @@ theorem bPlusJoinM_correct {α β : Type} [LinearOrder α] {t : ℕ} {l r : BPlu
       exact bPlusJoinCoreM_correct hl hr hnel hner
         (fun q hq ↦ hord q hq p hp_mem) hp_le hord
 
+/-- Height/balance summary for `joinRightAux` on well-formed inputs (used by `MetaBPlusTree`). -/
+theorem joinRightAux_height_of_isWF {α β : Type} [LinearOrder α] {t : ℕ}
+    {l r : BPlusTree α β} (hl : IsWF t l) (hr : IsWF t r)
+    (hord : ∀ p ∈ l.toList, ∀ q ∈ r.toList, p.1 < q.1)
+    (hht : r.height ≤ l.height) (sep : α) (hlt : ∀ p ∈ l.toList, p.1 < sep)
+    (hle : ∀ p ∈ r.toList, sep ≤ p.1) (hner : r.toList ≠ []) :
+    match (joinRightAux t sep (l.height - r.height) l r).ret with
+    | .tree tr => tr.height = l.height
+    | .split a _ b => a.height = l.height ∧ b.height = l.height ∧ Balanced a ∧ Balanced b := by
+  have hsort : (l.toList ++ r.toList).IsSortedAssoc :=
+    List.isSortedAssoc_append_iff.2 ⟨hl.sorted, hr.sorted, hord⟩
+  have hspec := joinRightAux_spec hl.two_le sep (l.height - r.height) l r false
+    hl.balanced hr.balanced (by omega) hl.occupied_of_mem_children hr.occupied_of_mem_children
+    hl.width_le hr.width_le hl.width_pos hr.width_pos (by simp) hl.separated hr.separated
+    hsort hner hlt hle
+  obtain ⟨_, _, hshape, _⟩ := hspec
+  cases hres : (joinRightAux t sep (l.height - r.height) l r).ret with
+  | tree tr =>
+    rw [hres] at hshape
+    exact hshape.2.1
+  | split a s b =>
+    rw [hres] at hshape
+    exact ⟨hshape.1.height_eq, hshape.2.height_eq, hshape.1.balanced, hshape.2.balanced⟩
+
+/-- Height/balance summary for `joinLeftAux` on well-formed inputs (used by `MetaBPlusTree`). -/
+theorem joinLeftAux_height_of_isWF {α β : Type} [LinearOrder α] {t : ℕ}
+    {l r : BPlusTree α β} (hl : IsWF t l) (hr : IsWF t r)
+    (hord : ∀ p ∈ l.toList, ∀ q ∈ r.toList, p.1 < q.1)
+    (hht : l.height ≤ r.height) (sep : α) (hlt : ∀ p ∈ l.toList, p.1 < sep)
+    (hle : ∀ p ∈ r.toList, sep ≤ p.1) (hnel : l.toList ≠ []) :
+    match (joinLeftAux t sep (r.height - l.height) l r).ret with
+    | .tree tr => tr.height = r.height
+    | .split a _ b => a.height = r.height ∧ b.height = r.height ∧ Balanced a ∧ Balanced b := by
+  have hsort : (l.toList ++ r.toList).IsSortedAssoc :=
+    List.isSortedAssoc_append_iff.2 ⟨hl.sorted, hr.sorted, hord⟩
+  have hspec := joinLeftAux_spec hl.two_le sep (r.height - l.height) l r false
+    hl.balanced hr.balanced (by omega) hl.occupied_of_mem_children hr.occupied_of_mem_children
+    hl.width_le hr.width_le hl.width_pos hr.width_pos (by simp) hl.separated hr.separated
+    hsort hnel hlt hle
+  obtain ⟨_, _, hshape, _⟩ := hspec
+  cases hres : (joinLeftAux t sep (r.height - l.height) l r).ret with
+  | tree tr =>
+    rw [hres] at hshape
+    exact hshape.2.1
+  | split a s b =>
+    rw [hres] at hshape
+    exact ⟨hshape.1.height_eq, hshape.2.height_eq, hshape.1.balanced, hshape.2.balanced⟩
+
+/-- Equation lemma for `mergeOrShareNode` (public API for downstream modules). -/
+theorem mergeOrShareNode_eq {α β : Type} (t : ℕ)
+    (lf : BPlusTree α β) (lr : List (Branch α β)) (sep : α)
+    (rf : BPlusTree α β) (rr : List (Branch α β)) :
+    mergeOrShareNode t lf lr sep rf rr =
+      let all := lr ++ (sep, rf) :: rr
+      if all.length ≤ 2 * t - 1 then .tree (.node lf all)
+      else
+        let mid := all.length / 2
+        match all.drop mid with
+        | [] => .tree (.node lf all)
+        | (s, c) :: right => .split (.node lf (all.take mid)) s (.node c right) := rfl
+
+/-- Equation lemma for `joinRightAux` at depth `0` on two leaves. -/
+theorem joinRightAux_zero_leaf {α β : Type} (t : ℕ) (sep : α) (ls rs : List (α × β)) :
+    joinRightAux t sep 0 (.leaf ls) (.leaf rs) =
+      (TimeM.tick 2 >>= fun _ ↦ pure (mergeOrShareLeaf t ls rs)) := rfl
+
+/-- Equation lemma for `joinRightAux` at depth `0` on two interior nodes. -/
+theorem joinRightAux_zero_node {α β : Type} (t : ℕ) (sep : α)
+    (lf : BPlusTree α β) (lr : List (Branch α β))
+    (rf : BPlusTree α β) (rr : List (Branch α β)) :
+    joinRightAux t sep 0 (.node lf lr) (.node rf rr) =
+      (TimeM.tick 2 >>= fun _ ↦ pure (mergeOrShareNode t lf lr sep rf rr)) := rfl
+
+/-- Equation lemma for `joinRightAux` at successor depth on an interior left node. -/
+theorem joinRightAux_succ_node {α β : Type} (t : ℕ) (sep : α) (d : ℕ)
+    (first : BPlusTree α β) (rest : List (Branch α β)) (r : BPlusTree α β) :
+    joinRightAux t sep (d + 1) (.node first rest) r = (do
+      TimeM.tick 1
+      match rest.reverse with
+      | [] =>
+        let res ← joinRightAux t sep d first r
+        TimeM.tick 1
+        match res with
+        | .tree c => pure (.tree (.node c []))
+        | .split a s b => pure (InsertResult.ofNode t a [(s, b)])
+      | (sLast, cLast) :: revInit =>
+        let init := revInit.reverse
+        let res ← joinRightAux t sep d cLast r
+        TimeM.tick 1
+        match res with
+        | .tree c => pure (.tree (.node first (init ++ [(sLast, c)])))
+        | .split a s b => pure (InsertResult.ofNode t first (init ++ [(sLast, a), (s, b)]))) :=
+  rfl
+
+/-- Equation lemma for `joinLeftAux` at depth `0` on two leaves. -/
+theorem joinLeftAux_zero_leaf {α β : Type} (t : ℕ) (sep : α) (ls rs : List (α × β)) :
+    joinLeftAux t sep 0 (.leaf ls) (.leaf rs) =
+      (TimeM.tick 2 >>= fun _ ↦ pure (mergeOrShareLeaf t ls rs)) := rfl
+
+/-- Equation lemma for `joinLeftAux` at depth `0` on two interior nodes. -/
+theorem joinLeftAux_zero_node {α β : Type} (t : ℕ) (sep : α)
+    (lf : BPlusTree α β) (lr : List (Branch α β))
+    (rf : BPlusTree α β) (rr : List (Branch α β)) :
+    joinLeftAux t sep 0 (.node lf lr) (.node rf rr) =
+      (TimeM.tick 2 >>= fun _ ↦ pure (mergeOrShareNode t lf lr sep rf rr)) := rfl
+
+/-- Equation lemma for `joinLeftAux` at successor depth on an interior right node. -/
+theorem joinLeftAux_succ_node {α β : Type} (t : ℕ) (sep : α) (d : ℕ)
+    (l first : BPlusTree α β) (rest : List (Branch α β)) :
+    joinLeftAux t sep (d + 1) l (.node first rest) = (do
+      TimeM.tick 1
+      let res ← joinLeftAux t sep d l first
+      TimeM.tick 1
+      match res with
+      | .tree c => pure (.tree (.node c rest))
+      | .split a s b => pure (InsertResult.ofNode t a ((s, b) :: rest))) := rfl
+
+/-- Equation lemma for `bPlusJoinCoreM`. -/
+theorem bPlusJoinCoreM_eq {α β : Type} (t : ℕ) (sep : α) (l r : BPlusTree α β) :
+    bPlusJoinCoreM t sep l r = (do
+      TimeM.tick 2
+      if r.height ≤ l.height then
+        let res ← joinRightAux t sep (l.height - r.height) l r
+        match res with
+        | .tree tr => pure tr
+        | .split a s b => TimeM.tick 1 >>= fun _ ↦ pure (BPlusTree.node a [(s, b)])
+      else
+        let res ← joinLeftAux t sep (r.height - l.height) l r
+        match res with
+        | .tree tr => pure tr
+        | .split a s b => TimeM.tick 1 >>= fun _ ↦ pure (BPlusTree.node a [(s, b)])) := rfl
+
+/-- For non-empty `l` and `r` with known `min? r = some p`, `bPlusJoinM` reduces to
+`bPlusJoinCoreM t p.1 l r`. -/
+theorem bPlusJoinM_eq_core {α β : Type} {t : ℕ} {l r : BPlusTree α β}
+    (hl : l ≠ .leaf []) (hr : r ≠ .leaf []) {p : α × β} (hmin : min? r = some p) :
+    bPlusJoinM t l r = bPlusJoinCoreM t p.1 l r := by
+  cases l with
+  | leaf ls =>
+    cases ls with
+    | nil => exact absurd rfl hl
+    | cons _ _ =>
+      cases r with
+      | leaf rs =>
+        cases rs with
+        | nil => exact absurd rfl hr
+        | cons _ _ => simp [bPlusJoinM, hmin]
+      | node _ _ => simp [bPlusJoinM, hmin]
+  | node _ _ =>
+    cases r with
+    | leaf rs =>
+      cases rs with
+      | nil => exact absurd rfl hr
+      | cons _ _ => simp [bPlusJoinM, hmin]
+    | node _ _ => simp [bPlusJoinM, hmin]
+
 end Papers.arxiv_2306_13937

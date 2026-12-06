@@ -20,13 +20,13 @@ import Mathlib.Analysis.Matrix.Order
 /-!
 # Genuine-Carrier Counterexamples for Source Paper Errata
 
-Counterexamples for errata 1–7 of `arXiv:2309.12577v1` under standard axioms:
+Counterexamples for errata 1–7 of `arXiv:2309.12577v1` under standard Lean axioms:
 1–2. `|E| = 6 ≠ 3 = N` & `consensusStageCost` vs `completeLaplacianCost`.
 3. `K = \mathcal{L} \otimes F` failure & non-stabilizing `u = 0` achieving strictly lower cost
    than `X(0)ᵀ P X(0)` in Lemma 2.
 4. Non-stabilizing `PosDef` DARE solutions in Theorems 1 and 3.
-5–6. LMI `\eqref{Lmi}` (`ρ = 1`) & one-step norm exceeding `spectralRadius`.
-7. Print typo `sim1H3 ≠ sim1H2` & `\hat{X}_N` vs `\hat{X}_i` in `\eqref{observer-state}`.
+5–6. LMI (22) (`ρ = 1`) & one-step norm exceeding `spectralRadius`.
+7. Print typo `sim1H3 ≠ sim1H2` & `\hat{X}_N` vs `\hat{X}_i` in Eq. (40).
 -/
 
 public section
@@ -51,8 +51,10 @@ private lemma isStronglyConnected_ne {V : Type*} :
   exact if h : u = v then h ▸ ReflTransGen.refl else ReflTransGen.single h
 
 /-- Complete loopless digraph on two agents `Fin 2`. -/
+@[nolint defsWithUnderscore]
 def completeDigraph2 : Digraph (Fin 2) where Adj u v := u ≠ v
 /-- Decidability of adjacency in `completeDigraph2`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelCompleteDigraph2Adj : DecidableRel completeDigraph2.Adj :=
   fun u v ↦ inferInstanceAs (Decidable (u ≠ v))
 theorem completeDigraph2_def : completeDigraph2 = ⟨fun u v ↦ u ≠ v⟩ := by rfl
@@ -63,8 +65,10 @@ theorem isStronglyConnected_completeDigraph2 : completeDigraph2.IsStronglyConnec
   completeDigraph2_def ▸ isStronglyConnected_ne
 
 /-- Complete loopless digraph on three agents `Fin 3`. -/
+@[nolint defsWithUnderscore]
 def completeDigraph3 : Digraph (Fin 3) where Adj u v := u ≠ v
 /-- Decidability of adjacency in `completeDigraph3`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelCompleteDigraph3Adj : DecidableRel completeDigraph3.Adj :=
   fun u v ↦ inferInstanceAs (Decidable (u ≠ v))
 theorem completeDigraph3_def : completeDigraph3 = ⟨fun u v ↦ u ≠ v⟩ := by rfl
@@ -75,9 +79,11 @@ theorem isStronglyConnected_completeDigraph3 : completeDigraph3.IsStronglyConnec
   completeDigraph3_def ▸ isStronglyConnected_ne
 
 /-- Asymmetric strongly connected digraph on `Fin 3` (`0 → 1`, `1 → 2`, `2 → 0`, `0 → 2`). -/
+@[nolint defsWithUnderscore]
 def asymm3 : Digraph (Fin 3) where
   Adj u v := (u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 2) ∨ (u = 2 ∧ v = 0) ∨ (u = 0 ∧ v = 2)
 /-- Decidability of adjacency in `asymm3`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelAsymm3Adj : DecidableRel asymm3.Adj := fun u v ↦ inferInstanceAs
   (Decidable ((u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 2) ∨ (u = 2 ∧ v = 0) ∨ (u = 0 ∧ v = 2)))
 theorem asymm3_def : asymm3 = ⟨fun u v ↦
@@ -139,7 +145,7 @@ private lemma neighborStateMeas_completeDigraph2_transpose_mul_self (i : Fin 2) 
 private lemma fin2_cases (i : Fin 2) : i = 0 ∨ i = 1 := by fin_cases i <;> simp
 
 private lemma r_diag_fin2_smul (c : ℝ) :
-    R_diag (fun _ : Fin 2 ↦ c • (1 : Matrix (Fin 1) (Fin 1) ℝ)) = c • 1 := by
+    rDiag (fun _ : Fin 2 ↦ c • (1 : Matrix (Fin 1) (Fin 1) ℝ)) = c • 1 := by
   ext ⟨i, α⟩ ⟨j, β⟩; fin_cases α; fin_cases β
   by_cases hij : i = j <;> simp [R_diag_apply, Matrix.blockDiagonal'_apply, hij]
 
@@ -229,7 +235,7 @@ end CounterexampleGraphs
 
 /-! ### Erratum 1 & Erratum 2: Dimension mismatch and cost-matrix discrepancies -/
 
-/-- **Erratum 1 (`\eqref{gloabl-error-system}`)**: on `completeDigraph3` (`N = 3`), the stacked
+/-- **Erratum 1 (Eq. (6))**: on `completeDigraph3` (`N = 3`), the stacked
 neighbor-error space has dimension `|E| * n = 6` whereas `I_N ⊗ A` has dimension `N * n = 3`. -/
 theorem card_errorEdge_completeDigraph3_ne :
     Fintype.card (ErrorEdge completeDigraph3 × Fin 1) = 6 ∧
@@ -238,7 +244,7 @@ theorem card_errorEdge_completeDigraph3_ne :
   simp [show Fintype.card (ErrorEdge completeDigraph3) = 6 from by
     simpa using (Fintype.card_congr completeDigraph3ErrorEquiv).symm]
 
-/-- **Erratum 2a (`\eqref{cost-function-special-case}`)**: on `completeDigraph2`, the true
+/-- **Erratum 2a (Eq. (32))**: on `completeDigraph2`, the true
 neighbor-error stage cost equals `2` whereas `stateStageCost (completeLaplacianCost Q)` equals
 `1`. -/
 theorem consensusStageCost_ne_completeLaplacianCost :
@@ -259,7 +265,7 @@ theorem consensusStageCost_ne_completeLaplacianCost :
       completeLaplacianCost_apply]; norm_num
   exact ⟨h1, h2, fun h ↦ by linarith⟩
 
-/-- **Erratum 2b (`\eqref{cost-function-special-case}`)**: on `asymm3`, `unweightedGraphStateCost`
+/-- **Erratum 2b (Eq. (32))**: on `asymm3`, `unweightedGraphStateCost`
 is not a scalar multiple of `completeLaplacianCost 1`. -/
 theorem unweightedGraphStateCost_asymm3_ne_smul_completeLaplacianCost :
     ¬ ∃ c : ℝ, unweightedGraphStateCost asymm3 (1 : Matrix (Fin 1) (Fin 1) ℝ) =
@@ -275,13 +281,13 @@ private lemma erratum3_Hinv :
     let R : Fin 2 → Matrix (Fin 1) (Fin 1) ℝ := fun _ ↦ 1
     let P : Matrix (Fin 2 × Fin 1) (Fin 2 × Fin 1) ℝ :=
       Matrix.of fun r c ↦ if r.1 = c.1 then 5 else -2
-    (Matrix.lqrControlHessian (tildeB B) (R_diag R) P)⁻¹ =
+    (Matrix.lqrControlHessian (tildeB B) (rDiag R) P)⁻¹ =
       Matrix.of fun (r c : Σ _ : Fin 2, Fin 1) ↦
         if r.1 = c.1 then (3 / 16 : ℝ) else (1 / 16 : ℝ) := by
   intro B R P
-  rw [show Matrix.lqrControlHessian (tildeB B) (R_diag R) P =
+  rw [show Matrix.lqrControlHessian (tildeB B) (rDiag R) P =
       Matrix.of fun (r c : Σ _ : Fin 2, Fin 1) ↦ if r.1 = c.1 then (6 : ℝ) else -2 from by
-    rw [Matrix.lqrControlHessian_def, show R_diag R = 1 from by simpa using r_diag_fin2_smul 1]
+    rw [Matrix.lqrControlHessian_def, show rDiag R = 1 from by simpa using r_diag_fin2_smul 1]
     ext ⟨i, α⟩ ⟨j, β⟩; fin_cases α; fin_cases β; fin_cases i <;> fin_cases j <;>
       simp [Matrix.mul_apply, Fintype.sum_prod_type, B, P] <;> norm_num]
   exact inv_symm2x2_sigma (by norm_num) (by norm_num)
@@ -302,12 +308,12 @@ private lemma erratum3_unique_posDef {P' : Matrix (Fin 2 × Fin 1) (Fin 2 × Fin
     let B : Fin 2 → Matrix (Fin 1) (Fin 1) ℝ := fun _ ↦ 1
     let Q : Matrix (Fin 1) (Fin 1) ℝ := Matrix.of fun _ _ ↦ (7 / 4 : ℝ)
     let R : Fin 2 → Matrix (Fin 1) (Fin 1) ℝ := fun _ ↦ 1
-    P'.PosDef → Matrix.riccatiStep (tildeA_state A) (tildeB B)
-      (completeLaplacianCost (V := Fin 2) Q) (R_diag R) P' = P' →
+    P'.PosDef → Matrix.riccatiStep (tildeAState A) (tildeB B)
+      (completeLaplacianCost (V := Fin 2) Q) (rDiag R) P' = P' →
     P' = Matrix.of fun r c ↦ if r.1 = c.1 then 5 else -2 := by
   intro A B Q R hP' hdare
-  let A₂ := tildeA_state (V := Fin 2) A; let U := tildeB B
-  let Q_c := completeLaplacianCost (V := Fin 2) Q; let R₂ := R_diag R
+  let A₂ := tildeAState (V := Fin 2) A; let U := tildeB B
+  let Q_c := completeLaplacianCost (V := Fin 2) Q; let R₂ := rDiag R
   let S : Matrix (Fin 2 × Fin 1) (Fin 2 × Fin 1) ℝ := 1 + P'
   have hS_det : IsUnit S.det := (Matrix.isUnit_iff_isUnit_det S).mp
     (Matrix.PosDef.one.add_posSemidef hP'.posSemidef).isUnit
@@ -382,18 +388,18 @@ theorem erratum3_stateFeedback_not_kronecker :
     let P : Matrix (Fin 2 × Fin 1) (Fin 2 × Fin 1) ℝ :=
       Matrix.of fun r c ↦ if r.1 = c.1 then 5 else -2
     P.PosDef ∧
-      Matrix.riccatiStep (tildeA_state A) (tildeB B)
-        (completeLaplacianCost (V := Fin 2) Q) (R_diag R) P = P ∧
+      Matrix.riccatiStep (tildeAState A) (tildeB B)
+        (completeLaplacianCost (V := Fin 2) Q) (rDiag R) P = P ∧
       (∀ P' : Matrix (Fin 2 × Fin 1) (Fin 2 × Fin 1) ℝ, P'.PosDef →
-        Matrix.riccatiStep (tildeA_state A) (tildeB B)
-          (completeLaplacianCost (V := Fin 2) Q) (R_diag R) P' = P' → P' = P) ∧
+        Matrix.riccatiStep (tildeAState A) (tildeB B)
+          (completeLaplacianCost (V := Fin 2) Q) (rDiag R) P' = P' → P' = P) ∧
       ¬ ∃ F : Matrix (Fin 1) (Fin 1) ℝ,
         (centralizedStateGain A B R P).submatrix
             (Equiv.sigmaEquivProd (Fin 2) (Fin 1)).symm id =
           (unweightedAdj completeDigraph2).outLaplacian ⊗ₖ F := by
   intro A B Q R P
-  have hdare : Matrix.riccatiStep (tildeA_state A) (tildeB B)
-      (completeLaplacianCost (V := Fin 2) Q) (R_diag R) P = P := by
+  have hdare : Matrix.riccatiStep (tildeAState A) (tildeB B)
+      (completeLaplacianCost (V := Fin 2) Q) (rDiag R) P = P := by
     rw [Matrix.riccatiStep_def, erratum3_Hinv]; ext ⟨i, α⟩ ⟨j, β⟩
     fin_cases α; fin_cases β; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply,
       Fintype.sum_sigma, Fintype.sum_prod_type, tildeA_state_def, completeLaplacianCost_apply,
@@ -427,11 +433,11 @@ theorem erratum3b_lemma2_nonstabilizing_lower_cost :
     let x₀ : Fin 2 → Fin 1 → ℝ := fun _ _ ↦ 1
     let u : ℕ → Fin 2 → Fin 1 → ℝ := 0
     Q.PosDef ∧ (∀ i, (R i).PosDef) ∧ P.PosDef ∧
-      Matrix.riccatiStep (tildeA_state A) (tildeB B)
-        (completeLaplacianCost (V := Fin 2) Q) (R_diag R) P = P ∧
+      Matrix.riccatiStep (tildeAState A) (tildeB B)
+        (completeLaplacianCost (V := Fin 2) Q) (rDiag R) P = P ∧
       (∀ P' : Matrix (Fin 2 × Fin 1) (Fin 2 × Fin 1) ℝ, P'.PosDef →
-        Matrix.riccatiStep (tildeA_state A) (tildeB B)
-          (completeLaplacianCost (V := Fin 2) Q) (R_diag R) P' = P' → P' = P) ∧
+        Matrix.riccatiStep (tildeAState A) (tildeB B)
+          (completeLaplacianCost (V := Fin 2) Q) (rDiag R) P' = P' → P' = P) ∧
       stateCost (completeLaplacianCost (V := Fin 2) Q) R (agentTrajectory A B x₀ u) u 0 = 0 ∧
       stackState x₀ ⬝ᵥ (P *ᵥ stackState x₀) = 6 ∧
       stateCost (completeLaplacianCost (V := Fin 2) Q) R (agentTrajectory A B x₀ u) u 0 <
@@ -498,8 +504,8 @@ private lemma isSchurStable_of_pow_four_eq_smul_sq {ι : Type*} [Fintype ι] [De
     refine mul_le_mul_of_nonneg_left ?_ (pow_nonneg hc0 _)
     rcases Nat.mod_two_eq_zero_or_one n with h | h <;> simp [h, B]) hbound)
 
-/-- **Erratum 4a**: `P.PosDef` solves the DARE and `tildeA_c` is
-Schur stable, yet `tildeA_state + tildeB * K` is unstable and consensus fails. -/
+/-- **Erratum 4a**: `P.PosDef` solves the DARE and `tildeAc` is
+Schur stable, yet `tildeAState + tildeB * K` is unstable and consensus fails. -/
 theorem erratum4a_stateConsensus_counterexample :
     let A : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal fun | 0 => 2 | 1 => 1
     let B : Fin 2 → Matrix (Fin 2) (Fin 1) ℝ := fun _ ↦ Matrix.of fun | 0, _ => 1 | 1, _ => 0
@@ -512,49 +518,49 @@ theorem erratum4a_stateConsensus_counterexample :
     let K := centralizedStateGain A B R P
     let C := neighborStateMeas completeDigraph2
     let L (i : Fin 2) :=
-      (tildeA_state A + tildeB B * K - tildeB_agent B i * errFeedbackBlock K i) * (C i)ᵀ
-    let Ac := tildeA_c A B K C L
+      (tildeAState A + tildeB B * K - tildeBAgent B i * errFeedbackBlock K i) * (C i)ᵀ
+    let Ac := tildeAc A B K C L
     let x₀ : Fin 2 → Fin 2 → ℝ := fun i α ↦ if i = 0 ∧ α = 1 then 1 else 0
     let XHat₀ : Fin 2 → Fin 2 × Fin 2 → ℝ := 0
     Q.PosSemidef ∧ (∀ i, (R i).PosDef) ∧ P.PosDef ∧
-      Matrix.riccatiStep (tildeA_state A) (tildeB B)
-        (completeLaplacianCost (V := Fin 2) Q) (R_diag R) P = P ∧
+      Matrix.riccatiStep (tildeAState A) (tildeB B)
+        (completeLaplacianCost (V := Fin 2) Q) (rDiag R) P = P ∧
       Ac ^ 4 = (1 / 400 : ℝ) • Ac ^ 2 ∧ Ac.IsSchurStable ∧
-      ¬ (tildeA_state A + tildeB B * K).IsSchurStable ∧
+      ¬ (tildeAState A + tildeB B * K).IsSchurStable ∧
       ¬ AchievesConsensus (distributedStateAgentTraj A B K C L x₀ XHat₀) := by
   intro A B Q R P K C L Ac x₀ XHat₀
   have hP_pd : P.PosDef := posDef_blockDiag2x2 (0 : Fin 2) 1 (by decide)
     Fin.sum_univ_two fin2_cases (by norm_num) (by norm_num)
   have hPsymm : P.IsSymm := Matrix.isHermitian_iff_isSymm.mp hP_pd.isHermitian
-  have hHinv : (Matrix.lqrControlHessian (tildeB B) (R_diag R) P)⁻¹ =
+  have hHinv : (Matrix.lqrControlHessian (tildeB B) (rDiag R) P)⁻¹ =
       Matrix.of fun (r c : Σ _ : Fin 2, Fin 1) ↦ if r.1 = c.1 then (9 / 40 : ℝ) else 1 / 40 := by
-    rw [show Matrix.lqrControlHessian (tildeB B) (R_diag R) P = Matrix.of fun (r c : Σ _ : Fin 2,
+    rw [show Matrix.lqrControlHessian (tildeB B) (rDiag R) P = Matrix.of fun (r c : Σ _ : Fin 2,
         Fin 1) ↦ if r.1 = c.1 then (9 / 2 : ℝ) else -1 / 2 from by
-      rw [Matrix.lqrControlHessian_def, show R_diag R = 1 from by simpa using r_diag_fin2_smul 1]
+      rw [Matrix.lqrControlHessian_def, show rDiag R = 1 from by simpa using r_diag_fin2_smul 1]
       ext ⟨i, α⟩ ⟨j, β⟩; fin_cases α; fin_cases β; fin_cases i <;> fin_cases j <;>
         simp [Matrix.mul_apply, Fintype.sum_prod_type, B, P] <;> norm_num]
     exact inv_symm2x2_sigma (by norm_num) (by norm_num)
-  have hBtPA : (tildeB B)ᵀ * P * tildeA_state A =
+  have hBtPA : (tildeB B)ᵀ * P * tildeAState A =
       Matrix.of fun (r : Σ _ : Fin 2, Fin 1) (c : Fin 2 × Fin 2) ↦
         if c.2 = 0 then (if r.1 = c.1 then (7 : ℝ) else -1) else 0 := by
     ext ⟨i, β⟩ ⟨j, α⟩; fin_cases β; fin_cases i <;> fin_cases j <;> fin_cases α <;>
       simp [Matrix.mul_apply, Fintype.sum_prod_type, tildeA_state_def, A, B, P]
-  have hHinvBtPA : (Matrix.lqrControlHessian (tildeB B) (R_diag R) P)⁻¹ *
-        ((tildeB B)ᵀ * P * tildeA_state A) =
+  have hHinvBtPA : (Matrix.lqrControlHessian (tildeB B) (rDiag R) P)⁻¹ *
+        ((tildeB B)ᵀ * P * tildeAState A) =
       Matrix.of fun (r : Σ _ : Fin 2, Fin 1) (c : Fin 2 × Fin 2) ↦
         if c.2 = 0 then (if r.1 = c.1 then (31 / 20 : ℝ) else (-1 / 20 : ℝ)) else 0 := by
     rw [hHinv, hBtPA]; ext ⟨i, β⟩ ⟨j, α⟩; fin_cases β; fin_cases i <;> fin_cases j <;>
       fin_cases α <;> simp [Matrix.mul_apply, Fintype.sum_sigma, Fin.sum_univ_two] <;> norm_num
-  have hAtPA : (tildeA_state A)ᵀ * P * tildeA_state A =
+  have hAtPA : (tildeAState A)ᵀ * P * tildeAState A =
       Matrix.of fun r c : Fin 2 × Fin 2 ↦
         if r.2 = 0 ∧ c.2 = 0 then (if r.1 = c.1 then (14 : ℝ) else -2)
         else if r.2 = 1 ∧ c.2 = 1 then (if r.1 = c.1 then (1 : ℝ) else 0) else 0 := by
     ext ⟨i, α⟩ ⟨j, β⟩; fin_cases i <;> fin_cases α <;> fin_cases j <;> fin_cases β <;>
       simp [Matrix.mul_apply, Fintype.sum_prod_type, tildeA_state_def, A, P] <;> norm_num
-  have hdare : Matrix.riccatiStep (tildeA_state A) (tildeB B)
-      (completeLaplacianCost (V := Fin 2) Q) (R_diag R) P = P := by
-    rw [Matrix.riccatiStep_def, Matrix.mul_assoc ((tildeA_state A)ᵀ * P * tildeB B) _ _,
-      hHinvBtPA, show (tildeA_state A)ᵀ * P * tildeB B = ((tildeB B)ᵀ * P * tildeA_state A)ᵀ from
+  have hdare : Matrix.riccatiStep (tildeAState A) (tildeB B)
+      (completeLaplacianCost (V := Fin 2) Q) (rDiag R) P = P := by
+    rw [Matrix.riccatiStep_def, Matrix.mul_assoc ((tildeAState A)ᵀ * P * tildeB B) _ _,
+      hHinvBtPA, show (tildeAState A)ᵀ * P * tildeB B = ((tildeB B)ᵀ * P * tildeAState A)ᵀ from
         by simp [Matrix.transpose_mul, hPsymm.eq, Matrix.mul_assoc], hBtPA, hAtPA]
     ext ⟨i, α⟩ ⟨j, β⟩; fin_cases i <;> fin_cases α <;> fin_cases j <;> fin_cases β <;>
       simp [Matrix.mul_apply, Fintype.sum_sigma, completeLaplacianCost_apply, Q, P] <;> norm_num
@@ -569,7 +575,7 @@ theorem erratum4a_stateConsensus_counterexample :
     intro i j k l α β; dsimp only [Ac]; rw [tildeA_c_apply]
     by_cases hij : i = j
     · subst hij
-      rw [show tildeA_state A + tildeB B * K - tildeB_agent B i * errFeedbackBlock K i -
+      rw [show tildeAState A + tildeB B * K - tildeBAgent B i * errFeedbackBlock K i -
           L i * C i = 0 from by
         dsimp only [L, C]; rw [Matrix.mul_assoc,
           neighborStateMeas_completeDigraph2_transpose_mul_self, Matrix.mul_one, sub_self]]; simp
@@ -622,23 +628,23 @@ private noncomputable abbrev e4bPe :
     else if r.2 = 1 ∧ c.2 = 1 then (if r.1 = c.1 then (1 : ℝ) else 0) else 0
 
 private lemma erratum4b_HinvBtPA :
-    ((barB completeDigraph2 e4bB)ᵀ * e4bPe * tildeA_err completeDigraph2 e4bA =
+    ((barB completeDigraph2 e4bB)ᵀ * e4bPe * tildeAErr completeDigraph2 e4bA =
       Matrix.of fun (r : Σ _ : Fin 2, Fin 1) (c : ErrorEdge completeDigraph2 × Fin 2) ↦
         if c.2 = 0 then (if c.1.1.1 = r.1 then (1 / 2 : ℝ) else (-1 / 2 : ℝ)) else 0) ∧
-    ((Matrix.lqrControlHessian (barB completeDigraph2 e4bB) (R_diag e4bR) e4bPe)⁻¹ *
-      ((barB completeDigraph2 e4bB)ᵀ * e4bPe * tildeA_err completeDigraph2 e4bA) =
+    ((Matrix.lqrControlHessian (barB completeDigraph2 e4bB) (rDiag e4bR) e4bPe)⁻¹ *
+      ((barB completeDigraph2 e4bB)ᵀ * e4bPe * tildeAErr completeDigraph2 e4bA) =
       Matrix.of fun (r : Σ _ : Fin 2, Fin 1) (c : ErrorEdge completeDigraph2 × Fin 2) ↦
         if c.2 = 0 then (if c.1.1.1 = r.1 then (1 / 16 : ℝ) else (-1 / 16 : ℝ)) else 0) := by
-  have hHinv : (Matrix.lqrControlHessian (barB completeDigraph2 e4bB) (R_diag e4bR) e4bPe)⁻¹ =
+  have hHinv : (Matrix.lqrControlHessian (barB completeDigraph2 e4bB) (rDiag e4bR) e4bPe)⁻¹ =
       Matrix.of fun (r c : Σ _ : Fin 2, Fin 1) ↦ if r.1 = c.1 then (3 / 16 : ℝ) else 1 / 16 := by
-    rw [show Matrix.lqrControlHessian (barB completeDigraph2 e4bB) (R_diag e4bR) e4bPe =
+    rw [show Matrix.lqrControlHessian (barB completeDigraph2 e4bB) (rDiag e4bR) e4bPe =
         Matrix.of fun (r c : Σ _ : Fin 2, Fin 1) ↦ if r.1 = c.1 then (6 : ℝ) else -2 from by
-      rw [Matrix.lqrControlHessian_def, show R_diag e4bR = (4 : ℝ) • 1 from r_diag_fin2_smul 4]
+      rw [Matrix.lqrControlHessian_def, show rDiag e4bR = (4 : ℝ) • 1 from r_diag_fin2_smul 4]
       ext ⟨i, α⟩ ⟨j, β⟩; fin_cases α; fin_cases β; fin_cases i <;> fin_cases j <;>
         simp [Matrix.mul_apply, Fintype.sum_prod_type, sum_errorEdge_completeDigraph2,
           Fin.sum_univ_two, e4bB, e4bPe] <;> norm_num]
     exact inv_symm2x2_sigma (by norm_num) (by norm_num)
-  have hBtPA : (barB completeDigraph2 e4bB)ᵀ * e4bPe * tildeA_err completeDigraph2 e4bA =
+  have hBtPA : (barB completeDigraph2 e4bB)ᵀ * e4bPe * tildeAErr completeDigraph2 e4bA =
       Matrix.of fun (r : Σ _ : Fin 2, Fin 1) (c : ErrorEdge completeDigraph2 × Fin 2) ↦
         if c.2 = 0 then (if c.1.1.1 = r.1 then (1 / 2 : ℝ) else (-1 / 2 : ℝ)) else 0 := by
     ext ⟨i, β⟩ ⟨e, α⟩; fin_cases β; rcases completeDigraph2_errorEdge_cases e with rfl | rfl <;>
@@ -650,25 +656,25 @@ private lemma erratum4b_HinvBtPA :
     simp [Matrix.mul_apply, Fintype.sum_sigma, Fin.sum_univ_two] <;> norm_num
 
 private lemma erratum4b_dare :
-    Matrix.riccatiStep (tildeA_err completeDigraph2 e4bA) (barB completeDigraph2 e4bB)
-      (tildeQ_err completeDigraph2 e4bQ) (R_diag e4bR) e4bPe = e4bPe := by
+    Matrix.riccatiStep (tildeAErr completeDigraph2 e4bA) (barB completeDigraph2 e4bB)
+      (tildeQErr completeDigraph2 e4bQ) (rDiag e4bR) e4bPe = e4bPe := by
   obtain ⟨hBtPA, hHinvBtPA⟩ := erratum4b_HinvBtPA
   have hPesymm : e4bPe.IsSymm := by
     ext ⟨e₁, α⟩ ⟨e₂, β⟩; rcases completeDigraph2_errorEdge_cases e₁ with rfl | rfl <;> rcases
       completeDigraph2_errorEdge_cases e₂ with rfl | rfl <;> fin_cases α <;> fin_cases β <;>
       simp [e4bPe, eq_comm]
-  have hgain_e : (tildeA_err completeDigraph2 e4bA)ᵀ * e4bPe * barB completeDigraph2 e4bB *
-      ((Matrix.lqrControlHessian (barB completeDigraph2 e4bB) (R_diag e4bR) e4bPe)⁻¹ *
-        ((barB completeDigraph2 e4bB)ᵀ * e4bPe * tildeA_err completeDigraph2 e4bA)) =
+  have hgain_e : (tildeAErr completeDigraph2 e4bA)ᵀ * e4bPe * barB completeDigraph2 e4bB *
+      ((Matrix.lqrControlHessian (barB completeDigraph2 e4bB) (rDiag e4bR) e4bPe)⁻¹ *
+        ((barB completeDigraph2 e4bB)ᵀ * e4bPe * tildeAErr completeDigraph2 e4bA)) =
       Matrix.of fun r c : ErrorEdge completeDigraph2 × Fin 2 ↦
         if r.2 = 0 ∧ c.2 = 0 then (if r.1 = c.1 then (1 / 16 : ℝ) else -1 / 16) else 0 := by
-    rw [show (tildeA_err completeDigraph2 e4bA)ᵀ * e4bPe * barB completeDigraph2 e4bB =
-        ((barB completeDigraph2 e4bB)ᵀ * e4bPe * tildeA_err completeDigraph2 e4bA)ᵀ from by
+    rw [show (tildeAErr completeDigraph2 e4bA)ᵀ * e4bPe * barB completeDigraph2 e4bB =
+        ((barB completeDigraph2 e4bB)ᵀ * e4bPe * tildeAErr completeDigraph2 e4bA)ᵀ from by
       simp [Matrix.transpose_mul, hPesymm.eq, Matrix.mul_assoc], hHinvBtPA, hBtPA]
     ext ⟨e₁, α⟩ ⟨e₂, β⟩; rcases completeDigraph2_errorEdge_cases e₁ with rfl | rfl <;>
       rcases completeDigraph2_errorEdge_cases e₂ with rfl | rfl <;> fin_cases α <;>
       fin_cases β <;> simp [Matrix.mul_apply, Fintype.sum_sigma, Fin.sum_univ_two] <;> norm_num
-  have hAtPA : (tildeA_err completeDigraph2 e4bA)ᵀ * e4bPe * tildeA_err completeDigraph2 e4bA =
+  have hAtPA : (tildeAErr completeDigraph2 e4bA)ᵀ * e4bPe * tildeAErr completeDigraph2 e4bA =
       Matrix.of fun r c : ErrorEdge completeDigraph2 × Fin 2 ↦
         if r.2 = 0 ∧ c.2 = 0 then (if r.1 = c.1 then (13 / 48 : ℝ) else 1 / 48)
         else if r.2 = 1 ∧ c.2 = 1 then (if r.1 = c.1 then (1 : ℝ) else 0) else 0 := by
@@ -676,14 +682,14 @@ private lemma erratum4b_dare :
       completeDigraph2_errorEdge_cases e₂ with rfl | rfl <;> fin_cases α <;> fin_cases β <;>
       simp [Matrix.mul_apply, Fintype.sum_prod_type, sum_errorEdge_completeDigraph2,
         Fin.sum_univ_two, tildeA_err_def, e4bA, e4bPe] <;> norm_num
-  rw [Matrix.riccatiStep_def, Matrix.mul_assoc ((tildeA_err _ e4bA)ᵀ * e4bPe * barB _ e4bB) _ _,
+  rw [Matrix.riccatiStep_def, Matrix.mul_assoc ((tildeAErr _ e4bA)ᵀ * e4bPe * barB _ e4bB) _ _,
     hgain_e, hAtPA]
   ext ⟨e₁, α⟩ ⟨e₂, β⟩; rcases completeDigraph2_errorEdge_cases e₁ with rfl | rfl <;>
     rcases completeDigraph2_errorEdge_cases e₂ with rfl | rfl <;> fin_cases α <;> fin_cases β <;>
     simp [tildeQ_err_def, e4bQ, e4bPe] <;> norm_num
 
 /-- **Erratum 4b**: `Pe.PosDef` solves the error DARE and `Aec` is
-Schur stable via the LMI, yet `tildeA_err + barB * Ke` fails stability and consensus. -/
+Schur stable via the LMI, yet `tildeAErr + barB * Ke` fails stability and consensus. -/
 theorem erratum4b_errorConsensus_counterexample :
     let A : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal fun | 0 => 1 / 2 | 1 => 1
     let B : Fin 2 → Matrix (Fin 2) (Fin 1) ℝ := fun _ ↦ Matrix.of fun | 0, _ => 1 | 1, _ => 0
@@ -698,24 +704,24 @@ theorem erratum4b_errorConsensus_counterexample :
     let H : Fin 2 → Matrix (ErrorEdge completeDigraph2 × Fin 2)
         (ErrorEdge completeDigraph2 × Fin 2) ℝ := fun _ ↦ 1
     let Upsilon (i : Fin 2) :=
-      tildeA_err completeDigraph2 A + barB completeDigraph2 B * Ke -
-        barB_agent completeDigraph2 B i * errFeedbackBlock Ke i
-    let Aec := tildeA_ec completeDigraph2 A B Ke H Upsilon
+      tildeAErr completeDigraph2 A + barB completeDigraph2 B * Ke -
+        barBAgent completeDigraph2 B i * errFeedbackBlock Ke i
+    let Aec := tildeAEc completeDigraph2 A B Ke H Upsilon
     let x₀ : Fin 2 → Fin 2 → ℝ := fun i α ↦ if i = 0 ∧ α = 1 then 1 else 0
     let eHat₀ : Fin 2 → ErrorEdge completeDigraph2 × Fin 2 → ℝ := 0
     Q.PosSemidef ∧ (∀ i, (R i).PosDef) ∧ Pe.PosDef ∧
-      Matrix.riccatiStep (tildeA_err completeDigraph2 A) (barB completeDigraph2 B)
-        (tildeQ_err completeDigraph2 Q) (R_diag R) Pe = Pe ∧
+      Matrix.riccatiStep (tildeAErr completeDigraph2 A) (barB completeDigraph2 B)
+        (tildeQErr completeDigraph2 Q) (rDiag R) Pe = Pe ∧
       (-observerGainLMI Aec (1 / 2 : ℝ)).PosSemidef ∧ Aec.IsSchurStable ∧
-      ¬ (tildeA_err completeDigraph2 A + barB completeDigraph2 B * Ke).IsSchurStable ∧
+      ¬ (tildeAErr completeDigraph2 A + barB completeDigraph2 B * Ke).IsSchurStable ∧
       ¬ AchievesConsensus
         (distributedErrorAgentTraj completeDigraph2 A B Ke H Upsilon x₀ eHat₀) := by
   intro A B Q R Pe Ke H Upsilon Aec x₀ eHat₀
   let e₀ : ErrorEdge completeDigraph2 := ⟨(0, 1), by decide⟩
   let e₁ : ErrorEdge completeDigraph2 := ⟨(1, 0), by decide⟩
   have he01 : e₀ ≠ e₁ := by decide
-  have hHinvBtPA : (Matrix.lqrControlHessian (barB completeDigraph2 B) (R_diag R) Pe)⁻¹ *
-        ((barB completeDigraph2 B)ᵀ * Pe * tildeA_err completeDigraph2 A) =
+  have hHinvBtPA : (Matrix.lqrControlHessian (barB completeDigraph2 B) (rDiag R) Pe)⁻¹ *
+        ((barB completeDigraph2 B)ᵀ * Pe * tildeAErr completeDigraph2 A) =
       Matrix.of fun (r : Σ _ : Fin 2, Fin 1) (c : ErrorEdge completeDigraph2 × Fin 2) ↦
         if c.2 = 0 then (if c.1.1.1 = r.1 then (1 / 16 : ℝ) else (-1 / 16 : ℝ)) else 0 :=
     erratum4b_HinvBtPA.2
@@ -730,8 +736,8 @@ theorem erratum4b_errorConsensus_counterexample :
     intro i j e₁ e₂ α β; dsimp only [Aec]; rw [tildeA_ec_apply]
     by_cases hij : i = j
     · subst hij
-      rw [show tildeA_err completeDigraph2 A + barB completeDigraph2 B * Ke -
-          barB_agent completeDigraph2 B i * errFeedbackBlock Ke i - Upsilon i * H i = 0 from by
+      rw [show tildeAErr completeDigraph2 A + barB completeDigraph2 B * Ke -
+          barBAgent completeDigraph2 B i * errFeedbackBlock Ke i - Upsilon i * H i = 0 from by
         dsimp only [Upsilon, H]; rw [Matrix.mul_one, sub_self]]; simp
     · simp only [hij, ↓reduceIte, ne_eq, not_false_eq_true, true_and, Matrix.neg_apply,
         Matrix.mul_apply, Fin.sum_univ_one]
@@ -780,7 +786,7 @@ theorem erratum4b_errorConsensus_counterexample :
 
 /-! ### Erratum 5 & Erratum 6: Observer LMI boundary and spectral-radius one-step norm -/
 
-/-- **Erratum 5 (`\eqref{Lmi}`–`\eqref{choose-gamma}`)**: `(-observerGainLMI 1 1).PosSemidef`
+/-- **Erratum 5 (LMIs (22)–(23))**: `(-observerGainLMI 1 1).PosSemidef`
 holds with `ρ = 1 > 0`, while the identity matrix `1` is not Schur stable. -/
 theorem erratum5_observerGainLMI_not_schurStable :
     (-observerGainLMI (1 : Matrix (Fin 2) (Fin 2) ℝ) 1).PosSemidef ∧
@@ -789,7 +795,7 @@ theorem erratum5_observerGainLMI_not_schurStable :
         sub_self]; exact Matrix.PosSemidef.zero,
    by rw [Matrix.isSchurStable_fin_two_iff, Matrix.trace_fin_two, Matrix.det_fin_two]; norm_num⟩
 
-/-- **Erratum 6 (`\eqref{norm-estimator-error}`)**: `Pe = I_2 ⊗ diag(1, 101)` solves the
+/-- **Erratum 6 (Eq. (30))**: `Pe = I_2 ⊗ diag(1, 101)` solves the
 error DARE with `Ke = 0`, `spectralRadius = 0`, yet `0 < ‖augErrorVec 1‖`. -/
 theorem erratum6_oneStep_norm_gt_spectralRadius :
     let A : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of fun | 0, 1 => 10 | _, _ => 0
@@ -804,16 +810,16 @@ theorem erratum6_oneStep_norm_gt_spectralRadius :
     let H := neighborErrorMeas completeDigraph2
     let Upsilon : ∀ i : Fin 2, Matrix (ErrorEdge completeDigraph2 × Fin 2)
         ({ j : Fin 2 // completeDigraph2.Adj j i } × Fin 2) ℝ := fun _ ↦ 0
-    let Abar := barA_ec completeDigraph2 A B Ke H Upsilon
+    let Abar := barAEc completeDigraph2 A B Ke H Upsilon
     let x₀ : Fin 2 → Fin 2 → ℝ := fun i α ↦ if i = 0 ∧ α = 1 then 1 else 0
     let eHat₀ : Fin 2 → ErrorEdge completeDigraph2 × Fin 2 → ℝ := 0
     Q.PosDef ∧ (∀ i, (R i).PosDef) ∧ Pe.PosDef ∧
-      Matrix.riccatiStep (tildeA_err completeDigraph2 A) (barB completeDigraph2 B)
-        (tildeQ_err completeDigraph2 Q) (R_diag R) Pe = Pe ∧
+      Matrix.riccatiStep (tildeAErr completeDigraph2 A) (barB completeDigraph2 B)
+        (tildeQErr completeDigraph2 Q) (rDiag R) Pe = Pe ∧
       (∀ P' : Matrix (ErrorEdge completeDigraph2 × Fin 2)
           (ErrorEdge completeDigraph2 × Fin 2) ℝ, P'.PosDef →
-        Matrix.riccatiStep (tildeA_err completeDigraph2 A) (barB completeDigraph2 B)
-          (tildeQ_err completeDigraph2 Q) (R_diag R) P' = P' → P' = Pe) ∧
+        Matrix.riccatiStep (tildeAErr completeDigraph2 A) (barB completeDigraph2 B)
+          (tildeQErr completeDigraph2 Q) (rDiag R) P' = P' → P' = Pe) ∧
       Ke = 0 ∧ Abar ^ 2 = 0 ∧ Abar.IsSchurStable ∧
       spectralRadius ℂ (Abar.map Complex.ofRealHom) = 0 ∧
       0 < ‖WithLp.toLp 2 (augErrorVec completeDigraph2 A B Ke H Upsilon x₀ eHat₀ 1)‖ ∧
@@ -823,19 +829,19 @@ theorem erratum6_oneStep_norm_gt_spectralRadius :
   have hQ_pd : Q.PosDef := .one; have hR_pd : ∀ i, (R i).PosDef := fun _ ↦ .one
   have hPe_pd : Pe.PosDef :=
     Matrix.PosDef.one.kronecker (Matrix.PosDef.diagonal fun α ↦ by fin_cases α <;> norm_num)
-  have hBtPA : (barB completeDigraph2 B)ᵀ * Pe * tildeA_err completeDigraph2 A = 0 := by
+  have hBtPA : (barB completeDigraph2 B)ᵀ * Pe * tildeAErr completeDigraph2 A = 0 := by
     ext ⟨i, β⟩ ⟨e, α⟩; fin_cases β; rcases completeDigraph2_errorEdge_cases e with rfl | rfl <;>
       fin_cases i <;> fin_cases α <;> simp [Matrix.mul_apply, Fintype.sum_prod_type,
         sum_errorEdge_completeDigraph2, Fin.sum_univ_two, tildeA_err_def, A, B, Pe]
-  have hdare : Matrix.riccatiStep (tildeA_err completeDigraph2 A) (barB completeDigraph2 B)
-      (tildeQ_err completeDigraph2 Q) (R_diag R) Pe = Pe := by
+  have hdare : Matrix.riccatiStep (tildeAErr completeDigraph2 A) (barB completeDigraph2 B)
+      (tildeQErr completeDigraph2 Q) (rDiag R) Pe = Pe := by
     rw [Matrix.riccatiStep_def, hBtPA, Matrix.mul_zero, sub_zero]
     ext ⟨e₁, α⟩ ⟨e₂, β⟩; rcases completeDigraph2_errorEdge_cases e₁ with rfl | rfl <;> rcases
       completeDigraph2_errorEdge_cases e₂ with rfl | rfl <;> fin_cases α <;> fin_cases β <;>
       simp [Matrix.mul_apply, Fintype.sum_prod_type, sum_errorEdge_completeDigraph2,
         tildeA_err_def, tildeQ_err_def, A, Q, Pe] <;> norm_num
-  have huniq : ∀ P', P'.PosDef → Matrix.riccatiStep (tildeA_err completeDigraph2 A)
-      (barB completeDigraph2 B) (tildeQ_err completeDigraph2 Q) (R_diag R) P' = P' → P' = Pe :=
+  have huniq : ∀ P', P'.PosDef → Matrix.riccatiStep (tildeAErr completeDigraph2 A)
+      (barB completeDigraph2 B) (tildeQErr completeDigraph2 Q) (rDiag R) P' = P' → P' = Pe :=
     fun P' hP' hd' ↦ Matrix.eq_of_isStabilizingDARE (posSemidef_tildeQ_err _ hQ_pd.posSemidef)
       (posDef_R_diag hR_pd) (isStabilizingDARE_of_posDef_of_posDef_Q
         (posDef_tildeQ_err _ hQ_pd) (posDef_R_diag hR_pd) hP' hd')
@@ -843,14 +849,14 @@ theorem erratum6_oneStep_norm_gt_spectralRadius :
         hPe_pd hdare)
   have hKe : Ke = 0 := by dsimp only [Ke]; rw [centralizedErrorGain_def, dareFeedbackGain_def,
     Matrix.lqrGain_def, hBtPA, Matrix.mul_zero, neg_zero]
-  have htilde_sq : (tildeA_err completeDigraph2 A) ^ 2 = 0 := by
+  have htilde_sq : (tildeAErr completeDigraph2 A) ^ 2 = 0 := by
     rw [sq]; ext ⟨e₁, α⟩ ⟨e₂, β⟩; rcases completeDigraph2_errorEdge_cases e₁ with rfl | rfl <;>
       rcases completeDigraph2_errorEdge_cases e₂ with rfl | rfl <;> fin_cases α <;>
       fin_cases β <;> simp [Matrix.mul_apply, Fintype.sum_prod_type, tildeA_err_def, A]
   have hAbar_sq : Abar ^ 2 = 0 := by
-    have hAec_sq : (tildeA_ec completeDigraph2 A B Ke H Upsilon) ^ 2 = 0 := by
-      have hAec : tildeA_ec completeDigraph2 A B Ke H Upsilon = Matrix.of fun r c ↦
-          if r.1 = c.1 then tildeA_err completeDigraph2 A r.2 c.2 else 0 := by
+    have hAec_sq : (tildeAEc completeDigraph2 A B Ke H Upsilon) ^ 2 = 0 := by
+      have hAec : tildeAEc completeDigraph2 A B Ke H Upsilon = Matrix.of fun r c ↦
+          if r.1 = c.1 then tildeAErr completeDigraph2 A r.2 c.2 else 0 := by
         ext ⟨i, r⟩ ⟨j, c⟩
         by_cases hij : i = j <;> simp [tildeA_ec_apply, Matrix.mul_apply, hKe, Upsilon, hij]
       rw [sq, hAec]; ext ⟨i, r⟩ ⟨j, c⟩
@@ -858,10 +864,10 @@ theorem erratum6_oneStep_norm_gt_spectralRadius :
         Matrix.zero_apply]
       fin_cases i <;> fin_cases j <;> first | (simp; done) | simpa [sq, Matrix.mul_apply,
         Fintype.sum_prod_type, Fin.sum_univ_two] using congrFun (congrFun htilde_sq r) c
-    rw [show Abar = Matrix.fromBlocks (tildeA_err completeDigraph2 A) 0 0
-        (tildeA_ec completeDigraph2 A B Ke H Upsilon) from by
+    rw [show Abar = Matrix.fromBlocks (tildeAErr completeDigraph2 A) 0 0
+        (tildeAEc completeDigraph2 A B Ke H Upsilon) from by
       dsimp only [Abar]; rw [barA_ec_def, hKe, Matrix.mul_zero, add_zero,
-        show omega_e completeDigraph2 B 0 = 0 from by
+        show omegaE completeDigraph2 B 0 = 0 from by
           ext r ⟨j, c⟩; simp [omega_e_apply, Matrix.mul_apply]], sq, Matrix.fromBlocks_multiply]
     ext (r | r) (c | c) <;> simp [← sq, htilde_sq, hAec_sq]
   have hrho0 : spectralRadius ℂ (Abar.map Complex.ofRealHom) = 0 := by
@@ -884,7 +890,7 @@ theorem erratum6_oneStep_norm_gt_spectralRadius :
   refine ⟨hQ_pd, hR_pd, hPe_pd, hdare, huniq, hKe, hAbar_sq,
     IsNilpotent.isSchurStable ⟨2, hAbar_sq⟩, hrho0, hnorm_pos, by rw [hrho0]; simp⟩
 
-/-! ### Erratum 7: Print typo `sim1H3 ≠ sim1H2` and `\eqref{observer-state}` indexing -/
+/-! ### Erratum 7: Print typo `sim1H3 ≠ sim1H2` and Eq. (40) indexing -/
 
 /-- **Erratum 7a (`sim1H3 ≠ sim1H2`)**: in the Section 4 simulation parameters, `sim1H3`
 (`[0, 0, I_2]`) is distinct from `sim1H2` (`[0, I_2, 0]`). -/
@@ -898,21 +904,21 @@ private lemma erratum7_obs_diff (C : Fin 2 → Matrix (Fin 1) (Fin 2 × Fin 1) �
     let A : Matrix (Fin 1) (Fin 1) ℝ := (2 : ℝ) • 1
     let B : Fin 2 → Matrix (Fin 1) (Fin 1) ℝ := fun _ ↦ 1
     stackState (fun i ↦ A *ᵥ x₀ i + B i *ᵥ distributedStateControl K XHat₀ i) -
-      (tildeA_state A *ᵥ XHat₀ 0 + tildeB_agent B 0 *ᵥ distributedStateControl K XHat₀ 0 +
-        (tildeB_agent B 1 * errFeedbackBlock K 1) *ᵥ XHat₀ 1 +
+      (tildeAState A *ᵥ XHat₀ 0 + tildeBAgent B 0 *ᵥ distributedStateControl K XHat₀ 0 +
+        (tildeBAgent B 1 * errFeedbackBlock K 1) *ᵥ XHat₀ 1 +
         L 0 *ᵥ (C 0 *ᵥ stackState x₀ - C 0 *ᵥ XHat₀ 0)) =
-      (tildeA_state A - L 0 * C 0) *ᵥ (stackState x₀ - XHat₀ 0) := by
+      (tildeAState A - L 0 * C 0) *ᵥ (stackState x₀ - XHat₀ 0) := by
   intro A B
   rw [show stackState (fun i ↦ A *ᵥ x₀ i + B i *ᵥ distributedStateControl K XHat₀ i) =
-      tildeA_state A *ᵥ stackState x₀ + tildeB_agent B 0 *ᵥ distributedStateControl K XHat₀ 0 +
-      (tildeB_agent B 1 * errFeedbackBlock K 1) *ᵥ XHat₀ 1 from by
+      tildeAState A *ᵥ stackState x₀ + tildeBAgent B 0 *ᵥ distributedStateControl K XHat₀ 0 +
+      (tildeBAgent B 1 * errFeedbackBlock K 1) *ᵥ XHat₀ 1 from by
     ext ⟨i, α⟩; fin_cases α; fin_cases i <;> simp [distributedStateControl_def, Matrix.mulVec,
       dotProduct, Fintype.sum_prod_type, Fin.sum_univ_two, tildeA_state_def, tildeB_agent_apply,
       errFeedbackBlock_apply, Matrix.mul_apply, A, B], Matrix.sub_mulVec, Matrix.mulVec_sub,
     Matrix.mulVec_sub, Matrix.mulVec_sub, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec]; abel
 
-/-- **Erratum 7b (`\eqref{observer-state}`)**: replacing `\hat{X}_0(k)` by `\hat{X}_1(k)` in
-`\tilde{B}_1 K_1` eliminates the nonzero `(0, 1)` off-diagonal block of `tildeA_c`. -/
+/-- **Erratum 7b (Eq. (40))**: replacing `\hat{X}_0(k)` by `\hat{X}_1(k)` in
+`\tilde{B}_1 K_1` eliminates the nonzero `(0, 1)` off-diagonal block of `tildeAc`. -/
 theorem erratum7_literal_observer_removes_offDiag
     (C : Fin 2 → Matrix (Fin 1) (Fin 2 × Fin 1) ℝ)
     (L : Fin 2 → Matrix (Fin 2 × Fin 1) (Fin 1) ℝ) :
@@ -925,12 +931,12 @@ theorem erratum7_literal_observer_removes_offDiag
     let litErr (x₀ : Fin 2 → Fin 1 → ℝ) (XHat₀ : Fin 2 → Fin 2 × Fin 1 → ℝ) :
         Fin 2 × Fin 1 → ℝ :=
       stackState (fun i ↦ A *ᵥ x₀ i + B i *ᵥ distributedStateControl K XHat₀ i) -
-        (tildeA_state A *ᵥ XHat₀ 0 + tildeB_agent B 0 *ᵥ distributedStateControl K XHat₀ 0 +
-          (tildeB_agent B 1 * errFeedbackBlock K 1) *ᵥ XHat₀ 1 +
+        (tildeAState A *ᵥ XHat₀ 0 + tildeBAgent B 0 *ᵥ distributedStateControl K XHat₀ 0 +
+          (tildeBAgent B 1 * errFeedbackBlock K 1) *ᵥ XHat₀ 1 +
           L 0 *ᵥ (C 0 *ᵥ stackState x₀ - C 0 *ᵥ XHat₀ 0))
-    (-(tildeB_agent B 1 * errFeedbackBlock K 1) ≠ 0 ∧
+    (-(tildeBAgent B 1 * errFeedbackBlock K 1) ≠ 0 ∧
       (∀ x₀ XHat₀, litErr x₀ XHat₀ =
-        (tildeA_state A - L 0 * C 0) *ᵥ (stackState x₀ - XHat₀ 0)) ∧
+        (tildeAState A - L 0 * C 0) *ᵥ (stackState x₀ - XHat₀ 0)) ∧
       (let x₀ : Fin 2 → Fin 1 → ℝ := 0
        let XHat₀ : Fin 2 → Fin 2 × Fin 1 → ℝ := fun i _ ↦ if i = 1 then 1 else 0
        litErr x₀ XHat₀ (1, 0) = 0 ∧ stateObsTilde A B K C L x₀ XHat₀ 1 0 (1, 0) = -3 / 2)) := by
@@ -949,8 +955,8 @@ theorem erratum7_literal_observer_removes_offDiag
           if j = 0 then 0 else -1 := fun j ⟨i, α⟩ ↦ by
         rw [stackStateObsTilde_apply, stateObsTilde_def]; fin_cases j <;> simp [stackState_apply,
           distributedStateAgentTraj_zero, distributedStateObsTraj_zero, x₀, XHat₀]
-      simp [htilde, show ∀ p : Fin 2 × Fin 1, tildeA_c A B K C L (0, (1, 0)) (1, p) =
-          -(tildeB_agent B 1 * errFeedbackBlock K 1) (1, 0) p from fun p ↦ by
+      simp [htilde, show ∀ p : Fin 2 × Fin 1, tildeAc A B K C L (0, (1, 0)) (1, p) =
+          -(tildeBAgent B 1 * errFeedbackBlock K 1) (1, 0) p from fun p ↦ by
             rw [tildeA_c_apply]; simp, Fintype.sum_prod_type, Fin.sum_univ_two, Matrix.mul_apply,
         tildeB_agent_apply, errFeedbackBlock_apply, B, hK10, hK11]; norm_num
 

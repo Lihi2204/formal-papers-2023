@@ -54,13 +54,11 @@ $\Lambda^2(A)\,\Upsilon^1(A) = \Upsilon^1(A)\,\Lambda^2(A) = \det(A)\,I_3$.
 ## Source correspondence
 
 * Subsection 2.1 (Definition 2.2, Eqs. (2.1)–(2.4), & Remark 2.1, lines 379–434):
-  `\label{equation: Second Wedge Product}` -> `Matrix.wedgeOne`, `Matrix.wedgeTwo`,
-  `Matrix.wedgeTwo_eq_det_submatrix`, `Matrix.exteriorPower_map_two_bivectorBasis`,
-  `Matrix.wedgeTwo_eq_submatrix_compound`;
-  `\label{equation: Upsilon}` -> `Matrix.upsilonOne`, `Matrix.upsilonOneLinearEquiv`;
-  `\label{equation: Adjugate}` -> `Matrix.wedgeTwo_mul_upsilonOne`,
-  `Matrix.upsilonOne_mul_wedgeTwo`, `Matrix.upsilonOne_wedgeTwo_eq_adjugate`;
-  `\label{equation: Upsilon Multiplication}` -> `Matrix.upsilonOne_mul`.
+  Eq. (2.1) -> `Matrix.wedgeOne`, `Matrix.wedgeTwo`, `Matrix.wedgeTwo_eq_det_submatrix`,
+  `Matrix.exteriorPower_map_two_bivectorBasis`, `Matrix.wedgeTwo_eq_submatrix_compound`;
+  Eq. (2.2) -> `Matrix.upsilonOne`, `Matrix.upsilonOneLinearEquiv`;
+  Eq. (2.3) -> `Matrix.wedgeTwo_mul_upsilonOne`, `Matrix.upsilonOne_mul_wedgeTwo`,
+  `Matrix.upsilonOne_wedgeTwo_eq_adjugate`; Eq. (2.4) -> `Matrix.upsilonOne_mul`.
 * Subsection 2.3 (Lemma 2.6(1), line 923): `Matrix.wedgeTwo_mul`.
 
 ## Formalization Notes
@@ -68,7 +66,7 @@ $\Lambda^2(A)\,\Upsilon^1(A) = \Upsilon^1(A)\,\Lambda^2(A) = \det(A)\,I_3$.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2306_12615
 
@@ -82,6 +80,8 @@ section FinThreePair
 
 /-- Canonical enumeration of the three increasing pairs in `Fin 3`: `0 ↦ (0, 1)`, `1 ↦ (0, 2)`,
 and `2 ↦ (1, 2)`, realized as `Fin.succAboveOrderEmb i.rev`. -/
+@[expose,
+  nolint defsWithUnderscore]
 def finThreePair (i : Fin 3) : Fin 2 ↪o Fin 3 := Fin.succAboveOrderEmb i.rev
 
 /-- Definitional equation for `Matrix.finThreePair`. -/
@@ -96,7 +96,7 @@ theorem finThreePair_def (i : Fin 3) : finThreePair i = Fin.succAboveOrderEmb i.
 
 /-- Equivalence between `Fin 3` and strictly increasing pairs `Fin 2 ↪o Fin 3` via
 `Matrix.finThreePair`. -/
-def finThreePairEquiv : Fin 3 ≃ (Fin 2 ↪o Fin 3) where
+@[nolint defsWithUnderscore] def finThreePairEquiv : Fin 3 ≃ (Fin 2 ↪o Fin 3) where
   toFun := finThreePair
   invFun e := if e 0 = 1 then 2 else if e 1 = 2 then 1 else 0
   left_inv i := by fin_cases i <;> decide
@@ -115,15 +115,16 @@ def finThreePairEquiv : Fin 3 ≃ (Fin 2 ↪o Fin 3) where
     · exact absurd hlt (by decide)
     · exact absurd hlt (by decide)
 
-@[simp] theorem finThreePairEquiv_apply (i : Fin 3) : finThreePairEquiv i = finThreePair i := rfl
+@[simp] theorem finThreePairEquiv_apply (i : Fin 3) : finThreePairEquiv i = finThreePair i :=
+  by rfl
 
 /-- Canonical index identification `Fin (Nat.choose 3 2) ≃ Fin 3`. -/
-def finChooseThreeTwoEquiv : Fin (Nat.choose 3 2) ≃ Fin 3 :=
+@[nolint defsWithUnderscore] def finChooseThreeTwoEquiv : Fin (Nat.choose 3 2) ≃ Fin 3 :=
   finCongr (by decide : Nat.choose 3 2 = 3)
 
 /-- Explicit permutation of `Fin 3` relating `Matrix.finThreePair` to the subset enumeration
 `Set.powersetCard.finChooseEquiv 3 2` underlying `Matrix.compound 2`. -/
-noncomputable def wedgeTwoCompoundPerm : Equiv.Perm (Fin 3) :=
+@[nolint defsWithUnderscore] noncomputable def wedgeTwoCompoundPerm : Equiv.Perm (Fin 3) :=
   finThreePairEquiv.trans
     (Set.powersetCard.ofFinEmbEquiv.trans
       ((Set.powersetCard.finChooseEquiv 3 2).trans finChooseThreeTwoEquiv))
@@ -133,9 +134,10 @@ theorem wedgeTwoCompoundPerm_def :
     wedgeTwoCompoundPerm =
       finThreePairEquiv.trans
         (Set.powersetCard.ofFinEmbEquiv.trans
-          ((Set.powersetCard.finChooseEquiv 3 2).trans finChooseThreeTwoEquiv)) := rfl
+          ((Set.powersetCard.finChooseEquiv 3 2).trans finChooseThreeTwoEquiv)) := by rfl
 
 /-- Equivalence `Fin 3 ≃ Fin (Nat.choose 3 2)` obtained from `wedgeTwoCompoundPerm`. -/
+@[nolint defsWithUnderscore]
 noncomputable def wedgeTwoCompoundIndexEquiv : Fin 3 ≃ Fin (Nat.choose 3 2) :=
   wedgeTwoCompoundPerm.trans finChooseThreeTwoEquiv.symm
 
@@ -158,6 +160,8 @@ section WedgeOne
 variable {R : Type*}
 
 /-- The first wedge product matrix $\Lambda^1(A) = A$ of a $3 \times 3$ matrix $A$ over $R$. -/
+@[expose,
+  nolint defsWithUnderscore]
 def wedgeOne (A : Matrix (Fin 3) (Fin 3) R) : Matrix (Fin 3) (Fin 3) R := A
 
 /-- Definitional equation for `Matrix.wedgeOne`. -/
@@ -174,6 +178,8 @@ variable {R : Type*} [CommRing R]
 
 /-- The second wedge product matrix $\Lambda^2(A) \in M_{3 \times 3}(R)$, whose $(i, j)$ entry is
 the $2 \times 2$ minor of $A$ on row pair `finThreePair i` and column pair `finThreePair j`. -/
+@[expose,
+  nolint defsWithUnderscore]
 def wedgeTwo (A : Matrix (Fin 3) (Fin 3) R) : Matrix (Fin 3) (Fin 3) R :=
   Matrix.of
     ![![A 0 0 * A 1 1 - A 0 1 * A 1 0, A 0 0 * A 1 2 - A 0 2 * A 1 0,
@@ -243,13 +249,13 @@ theorem compound_two_eq_submatrix_wedgeTwo (A : Matrix (Fin 3) (Fin 3) R) :
 
 /-- The ordered standard basis bivectors $e_0 \wedge e_1$, $e_0 \wedge e_2$, $e_1 \wedge e_2$ in
 the exterior square `⋀[R]^2 (Fin 3 → R)`. -/
-def bivectorBasis (k : Fin 3) : ⋀[R]^2 (Fin 3 → R) :=
+@[nolint defsWithUnderscore] def bivectorBasis (k : Fin 3) : ⋀[R]^2 (Fin 3 → R) :=
   exteriorPower.ιMulti R 2 (fun t ↦ Pi.single (finThreePair k t) 1)
 
 /-- Definitional equation for `Matrix.bivectorBasis`. -/
 theorem bivectorBasis_def (k : Fin 3) :
     (bivectorBasis k : ⋀[R]^2 (Fin 3 → R)) =
-      exteriorPower.ιMulti R 2 (fun t ↦ Pi.single (finThreePair k t) 1) := rfl
+      exteriorPower.ιMulti R 2 (fun t ↦ Pi.single (finThreePair k t) 1) := by rfl
 
 private theorem bivectorBasis_eq_piBasis (k : Fin 3) :
     (bivectorBasis k : ⋀[R]^2 (Fin 3 → R)) =
@@ -332,6 +338,7 @@ theorem wedgeTwo_bottom_row_of_upperTriangular_unipotent {C : Matrix (Fin 3) (Fi
 
 variable (R) in
 /-- The $3 \times 3$ anti-diagonal permutation matrix $J$ with $1$ at $(0,2), (1,1), (2,0)$. -/
+@[expose, nolint defsWithUnderscore]
 def antiDiagThree : Matrix (Fin 3) (Fin 3) R := Matrix.of ![![0, 0, 1], ![0, 1, 0], ![1, 0, 0]]
 
 variable (R) in
@@ -341,7 +348,8 @@ theorem antiDiagThree_def : antiDiagThree R = Matrix.of ![![0, 0, 1], ![0, 1, 0]
 
 variable (R) in
 /-- The $3 \times 3$ alternating sign diagonal matrix $\mathrm{diag}(1, -1, 1)$. -/
-def altDiagThree : Matrix (Fin 3) (Fin 3) R := diagonal ![1, -1, 1]
+@[expose,
+  nolint defsWithUnderscore] def altDiagThree : Matrix (Fin 3) (Fin 3) R := diagonal ![1, -1, 1]
 
 variable (R) in
 /-- Definitional equation for `Matrix.altDiagThree`. -/
@@ -388,6 +396,8 @@ private theorem det_signedAntiDiag : (signedAntiDiag R).det = 1 := by
 
 /-- The first adjugate matrix $\Upsilon^1(A) \in M_{3 \times 3}(R)$, obtained by reflecting $A$
 across the anti-diagonal and alternating signs in checkerboard fashion. -/
+@[expose,
+  nolint defsWithUnderscore]
 def upsilonOne (A : Matrix (Fin 3) (Fin 3) R) : Matrix (Fin 3) (Fin 3) R :=
   Matrix.of ![![A 2 2, -A 1 2, A 0 2], ![-A 2 1, A 1 1, -A 0 1], ![A 2 0, -A 1 0, A 0 0]]
 
@@ -480,6 +490,7 @@ theorem upsilonOne_mul (A B : Matrix (Fin 3) (Fin 3) R) :
 variable (R) in
 /-- `Matrix.upsilonOne` bundled as a self-inverse $R$-linear equivalence on
 `Matrix (Fin 3) (Fin 3) R`. -/
+@[nolint defsWithUnderscore]
 def upsilonOneLinearEquiv : Matrix (Fin 3) (Fin 3) R ≃ₗ[R] Matrix (Fin 3) (Fin 3) R where
   toFun := upsilonOne
   invFun := upsilonOne
@@ -489,10 +500,10 @@ def upsilonOneLinearEquiv : Matrix (Fin 3) (Fin 3) R ≃ₗ[R] Matrix (Fin 3) (F
   right_inv := upsilonOne_upsilonOne
 
 @[simp] theorem upsilonOneLinearEquiv_apply (A : Matrix (Fin 3) (Fin 3) R) :
-    upsilonOneLinearEquiv R A = upsilonOne A := rfl
+    upsilonOneLinearEquiv R A = upsilonOne A := by rfl
 
 @[simp] theorem upsilonOneLinearEquiv_symm :
-    (upsilonOneLinearEquiv R).symm = upsilonOneLinearEquiv R := rfl
+    (upsilonOneLinearEquiv R).symm = upsilonOneLinearEquiv R := by rfl
 
 /-- Applying the first adjugate $\Upsilon^1$ to the second wedge product $\Lambda^2(A)$ recovers
 the classical adjugate matrix $\mathrm{adj}(A)$. -/

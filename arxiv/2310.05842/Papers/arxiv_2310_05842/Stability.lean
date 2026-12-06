@@ -11,10 +11,11 @@ module
 -/
 
 public import Papers.arxiv_2310_05842.ArchDefs
-public import Papers.arxiv_2310_05842.LossStationarity
+
+import Papers.arxiv_2310_05842.LossStationarity
 
 /-!
-# DIMPA Operators, GNNSync Perturbation Stability, and Errata Witnesses (`arXiv:2310.05842v1`)
+# DIMPA Operators, GNNSync Perturbation Stability, and Discrepancy Witnesses (`arXiv:2310.05842v1`)
 
 This module formalizes the DIMPA row/target normalization bounds, activation Lipschitz estimates,
 perturbation stability inequalities, joint non-vacuity witness, and source discrepancy
@@ -31,7 +32,7 @@ Cucuringu, *Robust Angular Synchronization via Directed Graph Neural Networks*
    `1`-Lipschitz continuity of ReLU and `Real.sigmoid`, Frobenius norm contraction for
    `reluMatrix` and `sigmoidMatrix`, and exact non-commutative and commuting quadratic operator
    perturbation identities.
-3. **GNNSync perturbation stability, joint witness, and errata counterexamples
+3. **GNNSync perturbation stability, joint witness, and discrepancy counterexamples
    (Section 5.4, Appendix A.2)**:
    explicit stability constants (`dimpaGraphConst`, `dimpaFeatConst`, `gnnSyncSourceConst`,
    `gnnSyncTargetConst`, `gnnSyncFeatConst`), non-commutative and commuting DIMPA perturbation
@@ -41,28 +42,28 @@ Cucuringu, *Robust Angular Synchronization via Directed Graph Neural Networks*
 
 ## Main declarations
 
-- `Papers.«arxiv-2310.05842».dimpaRowNorm_row_sum_eq_one`,
-  `Papers.«arxiv-2310.05842».frobenius_dimpaRowNorm_le_sqrt`,
-  `Papers.«arxiv-2310.05842».initialAnglesSlice_add_eq_initialAnglesDimpa`.
-- `Papers.«arxiv-2310.05842».lipschitzWith_one_relu`,
-  `Papers.«arxiv-2310.05842».lipschitzWith_one_sigmoid`,
-  `Papers.«arxiv-2310.05842».dimpaEmbed2Hop_sub_frobenius_le`.
-- `Papers.«arxiv-2310.05842».prop_stability_le`,
-  `Papers.«arxiv-2310.05842».prop_stability_lt_of_pos`,
-  `Papers.«arxiv-2310.05842».prop_stability_exists_pos_bounds`,
-  `Papers.«arxiv-2310.05842».prop_stability_constrained_two_pi`,
-  `Papers.«arxiv-2310.05842».prop_stability_constrained_two_pi_comm`,
-  `Papers.«arxiv-2310.05842».exists_joint_witness_prop_stability_constrained`.
-- `Papers.«arxiv-2310.05842».not_prop_stability_typo_eps_s`,
-  `Papers.«arxiv-2310.05842».not_dimpa_bound_noncomm_paper_B_s0`,
-  `Papers.«arxiv-2310.05842».not_prop_stability_omitted_readout_norm`.
+- `Papers.arxiv_2310_05842.dimpaRowNorm_row_sum_eq_one`,
+  `Papers.arxiv_2310_05842.frobenius_dimpaRowNorm_le_sqrt`,
+  `Papers.arxiv_2310_05842.initialAnglesSlice_add_eq_initialAnglesDimpa`.
+- `Papers.arxiv_2310_05842.lipschitzWith_one_relu`,
+  `Papers.arxiv_2310_05842.lipschitzWith_one_sigmoid`,
+  `Papers.arxiv_2310_05842.dimpaEmbed2Hop_sub_frobenius_le`.
+- `Papers.arxiv_2310_05842.prop_stability_le`,
+  `Papers.arxiv_2310_05842.prop_stability_lt_of_pos`,
+  `Papers.arxiv_2310_05842.prop_stability_exists_pos_bounds`,
+  `Papers.arxiv_2310_05842.prop_stability_constrained_two_pi`,
+  `Papers.arxiv_2310_05842.prop_stability_constrained_two_pi_comm`,
+  `Papers.arxiv_2310_05842.exists_joint_witness_prop_stability_constrained`.
+- `Papers.arxiv_2310_05842.not_prop_stability_typo_eps_s`,
+  `Papers.arxiv_2310_05842.not_dimpa_bound_noncomm_paper_B_s0`,
+  `Papers.arxiv_2310_05842.not_prop_stability_omitted_readout_norm`.
 
 ## Source correspondence
 
 Anchored to `ICLR2024.tex` (`arXiv:2310.05842v1`):
 
-- Section 5.2 and Appendix A.2 (`\label{eq:z_s_dimpa}`, `\label{eq:gnnsync_dimpa_z}`,
-  `\label{eq:gnnsync_innerproduct_ksync}`, `ICLR2024.tex:320-327, 507-577`):
+- Section 5.2 and Appendix A.2 (Eqs. (7), (8), and (13),
+  `ICLR2024.tex:320-327, 507-577`):
   `le_dimpaRowSum`, `dimpaRowSum_pos`, `dimpaRowNorm_nonneg`, `dimpaRowNorm_row_sum_eq_one`,
   `dimpaRowNorm_eq_diagonal_inv_mul`, `dimpaRowNorm_le_one`, `frobenius_dimpaRowNorm_le_sqrt`,
   `dimpaTargetNorm_nonneg`, `dimpaTargetNorm_row_sum_eq_one`,
@@ -70,8 +71,7 @@ Anchored to `ICLR2024.tex` (`arXiv:2310.05842v1`):
   `dimpaEmbed2Hop_eq_dimpaHopOperator`, `initialAnglesDimpa_mem_Ioo`, `sliceReadoutMatrix`,
   `sliceReadoutMatrix_apply`, `initialAnglesSlice_add_eq_initialAnglesDimpa`,
   `initialAnglesSlice_eq_initialAnglesDimpa`.
-- Section 5.4 and Appendix A.2 (`\label{prop:stability}`, `\label{prop:stability_SI}`,
-  `\label{eq:dimpa_zs_diff}`, `\label{eq:dimpa_zt_diff}`, `\label{eq:gnnsync_consts}`,
+- Section 5.4 and Appendix A.2 (Propositions 2 and 4, Eqs. (14), (23), and (28),
   `ICLR2024.tex:342-344, 540-642`):
   `lipschitzWith_one_relu`, `frobenius_reluMatrix_sub_le`, `frobenius_reluMatrix_le`,
   `lipschitzWith_one_sigmoid`, `frobenius_sigmoidMatrix_sub_le`, `dimpaQuadPoly_sub_eq`,

@@ -56,12 +56,12 @@ Equations* (`arXiv:2303.09398v1`), under standard Lean axioms (`propext`, `Class
 
 ## Source correspondence
 
--  (`sec_construction.tex`, lines 30--52):
+- Concrete $5 \times 5$ block example (`sec_construction.tex`, lines 30--52):
   `CycleMatrix.exampleFiveBlockMatrix`.
--  (`sec_construction.tex`, lines 53--141):
+- Partitioned trivial-solution construction (`sec_construction.tex`, lines 53--141):
   `CycleMatrix.fiberPerm`, `CycleMatrix.partitionTrivialCycleMatrix`,
   `IntervalPartition.trivialCycleMatrix`.
--  (`sec_construction.tex`, lines 142--148):
+- Retractability and multipermutation level (`sec_construction.tex`, lines 142--148):
   `CycleMatrix.isRetractable_partitionTrivialCycleMatrix`,
   `CycleMatrix.ret_partitionTrivialCycleMatrix_sigma_eq`,
   `CycleMatrix.isMultipermutation_partitionTrivialCycleMatrix`,
@@ -72,7 +72,7 @@ Equations* (`arXiv:2303.09398v1`), under standard Lean axioms (`propext`, `Class
 
 ## Formalization Notes
 
--  (`sec_construction.tex`, lines 143--148) states unconditionally
+- The multipermutation corollary (`sec_construction.tex`, lines 143--148) states unconditionally
   that $\mathbb{M}_{(X_i),(\alpha_i),(),[k]}$ has multipermutation level $2$. The proof establishes
   that $\mathrm{Ret}(\mathbb{M})$ is trivial (so the level is at most $2$); when all ${}^i\alpha_1$
   and ${}^i\alpha_2$ equal `1` (`CycleMatrix.not_isMultipermutationOfLevel_two_single_identity`),
@@ -97,7 +97,8 @@ section ExampleFiveBlock
 /-- Concrete $5 \times 5$ block matrix built from the $3 \times 3$ trivial cycle matrix, the
 $2 \times 2$ swap cycle matrix, $\sigma_0 = (0\,1\,2)$, $\sigma_1 = (0\,1)$,
 $\mu_0 = \mu_1 = (0\,1)$, and $\mu_2 = 1$. -/
-@[expose] def exampleFiveBlockMatrix : Matrix (Fin 5) (Fin 5) (Fin 5) :=
+@[expose, nolint defsWithUnderscore]
+def exampleFiveBlockMatrix : Matrix (Fin 5) (Fin 5) (Fin 5) :=
   blockMatrix2x2 (CycleMatrix.trivial 3).toMatrix (CycleMatrix.ofPerm (Equiv.swap 0 1)).toMatrix
     (fun i : Fin 2 ↦ if i = 0 then Equiv.addRight (1 : Fin 3) else Equiv.swap 0 1)
     (fun i : Fin 3 ↦ if i.val < 2 then Equiv.swap 0 1 else 1)
@@ -122,7 +123,8 @@ section PartitionConstruction
 
 /-- Combine fiber permutations `α₁ : ∀ c : Fin k, Equiv.Perm {x : Fin k₁ // part x = c}` across
 a partition map `part : Fin k₁ → Fin k` into a single permutation of `Fin k₁`. -/
-@[expose] def fiberPerm {k₁ k : ℕ} (part : Fin k₁ → Fin k)
+@[expose, nolint defsWithUnderscore]
+def fiberPerm {k₁ k : ℕ} (part : Fin k₁ → Fin k)
     (α₁ : ∀ c : Fin k, Equiv.Perm {x : Fin k₁ // part x = c}) : Equiv.Perm (Fin k₁) :=
   (Equiv.sigmaFiberEquiv part).permCongr (Equiv.Perm.sigmaCongrRight α₁)
 
@@ -203,7 +205,8 @@ theorem isCycleMatrix_partition {k₁ k₂ k : ℕ} (part : Fin k₁ → Fin k)
 /-- Cycle matrix built from two trivial cycle matrices of sizes `k₁` and `k₂`, a partition
 `part : Fin k₁ → Fin k`, fiber permutations `α₁` on the fibers of `part`, and pairwise commuting
 permutations `α₂` on `Fin k₂`. -/
-@[expose] def partitionTrivialCycleMatrix {k₁ k₂ k : ℕ} (part : Fin k₁ → Fin k)
+@[expose, nolint defsWithUnderscore]
+def partitionTrivialCycleMatrix {k₁ k₂ k : ℕ} (part : Fin k₁ → Fin k)
     (α₁ : ∀ c : Fin k, Equiv.Perm {x : Fin k₁ // part x = c})
     (α₂ : Fin k → Equiv.Perm (Fin k₂))
     (hcomm : ∀ c₁ c₂ : Fin k, Commute (α₂ c₁) (α₂ c₂)) :
@@ -283,7 +286,8 @@ end CycleMatrix
 namespace IntervalPartition
 
 /-- The singleton interval partition of `Fin m` into `m` blocks of length $1$. -/
-@[expose] def singletons (m : ℕ) : IntervalPartition m m where
+@[expose, nolint defsWithUnderscore]
+def singletons (m : ℕ) : IntervalPartition m m where
   endpoints i := i.val
   endpoints_zero := rfl
   endpoints_last := rfl
@@ -293,7 +297,8 @@ namespace IntervalPartition
     (singletons m).endpoints i = i.val := rfl
 
 /-- The single-block interval partition of a nonempty `Fin k₁` into $1$ interval `[0, k₁)`. -/
-@[expose] def single {k₁ : ℕ} (hk₁ : 0 < k₁) : IntervalPartition k₁ 1 where
+@[expose, nolint defsWithUnderscore]
+def single {k₁ : ℕ} (hk₁ : 0 < k₁) : IntervalPartition k₁ 1 where
   endpoints := ![0, k₁]
   endpoints_zero := rfl
   endpoints_last := rfl
@@ -316,7 +321,8 @@ lemma nonempty_blocks {k₁ k : ℕ} (P : IntervalPartition k₁ k) (x : Fin k�
     change P.endpoints 0 ≤ x.val; rw [P.endpoints_zero]; exact Nat.zero_le _
 
 /-- The unique interval index `c : Fin k` such that `x.val ∈ [r_c, r_{c+1})`. -/
-@[expose] def blockOf {k₁ k : ℕ} (P : IntervalPartition k₁ k) (x : Fin k₁) : Fin k :=
+@[expose, nolint defsWithUnderscore]
+def blockOf {k₁ k : ℕ} (P : IntervalPartition k₁ k) (x : Fin k₁) : Fin k :=
   (Finset.univ.filter fun c : Fin k ↦ P.endpoints c.castSucc ≤ x.val).max' (P.nonempty_blocks x)
 
 /-- Definitional equality for `IntervalPartition.blockOf`. -/
@@ -363,7 +369,8 @@ theorem blockOf_surjective {k₁ k : ℕ} (P : IntervalPartition k₁ k) :
     (single hk₁).blockOf x = 0 := (blockOf_eq_iff _ _ _).mpr ⟨Nat.zero_le _, x.isLt⟩
 
 /-- Specialization of `CycleMatrix.partitionTrivialCycleMatrix` to an `IntervalPartition`. -/
-@[expose] def trivialCycleMatrix {k₁ k₂ k : ℕ} (P : IntervalPartition k₁ k)
+@[expose, nolint defsWithUnderscore]
+def trivialCycleMatrix {k₁ k₂ k : ℕ} (P : IntervalPartition k₁ k)
     (α₁ : ∀ c : Fin k, Equiv.Perm {x : Fin k₁ // P.blockOf x = c})
     (α₂ : Fin k → Equiv.Perm (Fin k₂)) (hcomm : ∀ c₁ c₂ : Fin k, Commute (α₂ c₁) (α₂ c₂)) :
     CycleMatrix (k₁ + k₂) :=

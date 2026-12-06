@@ -57,6 +57,7 @@ open Set PaperLib
 
 /-- Literal `n ≥ 1` version `(⋃ n ≥ 1, gBlock s n) ∪ gEven s ∪ gOdd s` of the candidate
 Grundy set, omitting the `n = 0` block `gBlock s 0`. -/
+@[nolint defsWithUnderscore]
 def gSetStartOne (s : ℕ) : Set (ℕ × ℕ) :=
   (⋃ n ∈ Set.Ici 1, gBlock s n) ∪ gEven s ∪ gOdd s
 

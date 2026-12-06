@@ -86,13 +86,13 @@ Transport Equation* (`arXiv:2308.15375v1`, Section 4, lines 378–456):
 ## Source correspondence
 
 - `jmc-dya-nbte-podpg-Arxiv.tex` (`arXiv:2308.15375v1`):
-  - Section 4 (`\label{sec:quasidiffusion}`, lines 384–456): `\label{gp-loqd}`, `\label{gp_mbal}`
+  - Section 4 (lines 384–456): Eq. (15), Eq. (15b)
     (`radEnergyDensity`, `radFlux`, `eddingtonTensor`, `SatisfiesMultigroupLOQD`,
     `satisfiesMultigroupLOQD_of_satisfiesMultigroupBTE`,
-    `ficks_law_of_quasistatic_isotropic`), `\label{H-oper}` (`eddingtonOp`,
+    `ficks_law_of_quasistatic_isotropic`), Eq. (19) (`eddingtonOp`,
     `eddingtonTensor_eq_eddingtonOp_normalizedIntensity`, `isSymm_eddingtonOp`,
     `posSemidef_eddingtonOp`, `trace_eddingtonTensor_eq_one`, `eddingtonOp_isotropicShape`),
-    `\label{beta-oper}` (`boundaryFactorOp`, `boundaryFactor`, `inflowHalfFlux`,
+    Eq. (22) (`boundaryFactorOp`, `boundaryFactor`, `inflowHalfFlux`,
     `inner_radFlux_eq_miftenLarsen`, `SatisfiesMultigroupLOQDBC`, `SatisfiesMultigroupLOQDIC`,
     `satisfiesMultigroupLOQDBC_of_miftenLarsen`, `satisfiesMultigroupLOQDIC_of_satisfiesBTEIC`).
 
@@ -101,7 +101,7 @@ Transport Equation* (`arXiv:2308.15375v1`, Section 4, lines 378–456):
 None.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 namespace Papers.arxiv_2308_15375
@@ -204,7 +204,7 @@ theorem radEnergyDensity_def (c : ℝ)
     (I_g : EuclideanSpace ℝ (Fin 3) → KineticTransport.UnitSphere 3 → ℝ → ℝ)
     (r : EuclideanSpace ℝ (Fin 3)) (t : ℝ) :
     radEnergyDensity c I_g r t =
-      (1 / c) * ∫ Ω, I_g r Ω t ∂(KineticTransport.sphereMeasure 3) := rfl
+      (1 / c) * ∫ Ω, I_g r Ω t ∂(KineticTransport.sphereMeasure 3) := by rfl
 
 /-- `radEnergyDensity` equals `(1 / c)` times `zerothMoment`. -/
 theorem radEnergyDensity_eq_inv_mul_zerothMoment (c : ℝ)
@@ -248,7 +248,7 @@ def radFlux (I_g : EuclideanSpace ℝ (Fin 3) → KineticTransport.UnitSphere 3 
 /-- Unfolding lemma for `radFlux`. -/
 theorem radFlux_def (I_g : EuclideanSpace ℝ (Fin 3) → KineticTransport.UnitSphere 3 → ℝ → ℝ)
     (r : EuclideanSpace ℝ (Fin 3)) (t : ℝ) :
-    radFlux I_g r t = ∫ Ω, I_g r Ω t • Ω.1 ∂(KineticTransport.sphereMeasure 3) := rfl
+    radFlux I_g r t = ∫ Ω, I_g r Ω t • Ω.1 ∂(KineticTransport.sphereMeasure 3) := by rfl
 
 /-- Coordinate evaluation formula `(radFlux I_g r t)_α = ∫_{S²} Ω_α I_g(r, Ω, t) dΩ` for
 integrable angular intensity. -/
@@ -291,7 +291,7 @@ theorem norm_radFlux_le_mul_radEnergyDensity {c : ℝ}
     rw [norm_smul, Real.norm_of_nonneg (hI_nn Ω), mem_sphere_zero_iff_norm.mp Ω.2, mul_one]))
 
 /-- Linear Eddington second-moment operator `(ℋ ψ)_{αβ} = ∫_{S²} Ω_α Ω_β ψ(Ω) dΩ`
-(`\label{H-oper}`, Section 4, line 425). -/
+(Eq. (19), Section 4, line 425). -/
 def eddingtonOp (ψ : KineticTransport.UnitSphere 3 → ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of fun α β ↦
     ∫ Ω, Ω.1.ofLp α * Ω.1.ofLp β * ψ Ω ∂(KineticTransport.sphereMeasure 3)
@@ -299,12 +299,12 @@ def eddingtonOp (ψ : KineticTransport.UnitSphere 3 → ℝ) : Matrix (Fin 3) (F
 /-- Unfolding lemma for `eddingtonOp`. -/
 theorem eddingtonOp_def (ψ : KineticTransport.UnitSphere 3 → ℝ) :
     eddingtonOp ψ = Matrix.of fun α β ↦
-      ∫ Ω, Ω.1.ofLp α * Ω.1.ofLp β * ψ Ω ∂(KineticTransport.sphereMeasure 3) := rfl
+      ∫ Ω, Ω.1.ofLp α * Ω.1.ofLp β * ψ Ω ∂(KineticTransport.sphereMeasure 3) := by rfl
 
 @[simp, grind =]
 theorem eddingtonOp_apply (ψ : KineticTransport.UnitSphere 3 → ℝ) (α β : Fin 3) :
     eddingtonOp ψ α β =
-      ∫ Ω, Ω.1.ofLp α * Ω.1.ofLp β * ψ Ω ∂(KineticTransport.sphereMeasure 3) := rfl
+      ∫ Ω, Ω.1.ofLp α * Ω.1.ofLp β * ψ Ω ∂(KineticTransport.sphereMeasure 3) := by rfl
 
 @[simp, grind =]
 theorem eddingtonOp_zero : eddingtonOp (fun _ ↦ 0) = 0 := by
@@ -361,7 +361,7 @@ theorem eddingtonTensor_def
     (I_g : EuclideanSpace ℝ (Fin 3) → KineticTransport.UnitSphere 3 → ℝ → ℝ)
     (r : EuclideanSpace ℝ (Fin 3)) (t : ℝ) :
     eddingtonTensor I_g r t =
-      (zerothMoment I_g r t)⁻¹ • eddingtonOp (fun Ω ↦ I_g r Ω t) := rfl
+      (zerothMoment I_g r t)⁻¹ • eddingtonOp (fun Ω ↦ I_g r Ω t) := by rfl
 
 @[simp, grind =]
 theorem eddingtonTensor_apply
@@ -369,7 +369,7 @@ theorem eddingtonTensor_apply
     (r : EuclideanSpace ℝ (Fin 3)) (t : ℝ) (α β : Fin 3) :
     eddingtonTensor I_g r t α β =
       (zerothMoment I_g r t)⁻¹ *
-        ∫ Ω, Ω.1.ofLp α * Ω.1.ofLp β * I_g r Ω t ∂(KineticTransport.sphereMeasure 3) := rfl
+        ∫ Ω, Ω.1.ofLp α * Ω.1.ofLp β * I_g r Ω t ∂(KineticTransport.sphereMeasure 3) := by rfl
 
 /-- Exact linear closure representation `f_g(r, t) = ℋ(Ī_g(r, ·, t))` in terms of the normalized
 intensity `Ī_g` (Section 4, line 420). -/
@@ -508,11 +508,11 @@ def isotropicShape : KineticTransport.UnitSphere 3 → ℝ := fun _ ↦ (4 * Rea
 
 /-- Unfolding lemma for `isotropicShape`. -/
 theorem isotropicShape_def :
-    isotropicShape = fun _ : KineticTransport.UnitSphere 3 ↦ (4 * Real.pi)⁻¹ := rfl
+    isotropicShape = fun _ : KineticTransport.UnitSphere 3 ↦ (4 * Real.pi)⁻¹ := by rfl
 
 @[simp, grind =]
 theorem isotropicShape_apply (Ω : KineticTransport.UnitSphere 3) :
-    isotropicShape Ω = (4 * Real.pi)⁻¹ := rfl
+    isotropicShape Ω = (4 * Real.pi)⁻¹ := by rfl
 
 /-- `isotropicShape` has unit integral over `S²`. -/
 theorem integral_isotropicShape :
@@ -551,7 +551,7 @@ theorem eddingtonTensor_isotropic {a : EuclideanSpace ℝ (Fin 3) → ℝ → �
   field_simp
 
 /-- Boundary factor integral operator `ℬ(n_Γ)(ψ) = ∫_{S²} |⟪n_Γ, Ω⟫| ψ(Ω) dΩ`
-(`\label{beta-oper}`, Section 4, line 444). -/
+(Eq. (22), Section 4, line 444). -/
 def boundaryFactorOp (n_Γ : EuclideanSpace ℝ (Fin 3))
     (ψ : KineticTransport.UnitSphere 3 → ℝ) : ℝ :=
   ∫ Ω, |⟪n_Γ, Ω.1⟫_ℝ| * ψ Ω ∂(KineticTransport.sphereMeasure 3)
@@ -560,7 +560,7 @@ def boundaryFactorOp (n_Γ : EuclideanSpace ℝ (Fin 3))
 theorem boundaryFactorOp_def (n_Γ : EuclideanSpace ℝ (Fin 3))
     (ψ : KineticTransport.UnitSphere 3 → ℝ) :
     boundaryFactorOp n_Γ ψ =
-      ∫ Ω, |⟪n_Γ, Ω.1⟫_ℝ| * ψ Ω ∂(KineticTransport.sphereMeasure 3) := rfl
+      ∫ Ω, |⟪n_Γ, Ω.1⟫_ℝ| * ψ Ω ∂(KineticTransport.sphereMeasure 3) := by rfl
 
 @[simp, grind =]
 theorem boundaryFactorOp_zero (n_Γ : EuclideanSpace ℝ (Fin 3)) :
@@ -638,7 +638,7 @@ theorem boundaryFactor_def (n_Γ : EuclideanSpace ℝ (Fin 3))
     (I_g : EuclideanSpace ℝ (Fin 3) → KineticTransport.UnitSphere 3 → ℝ → ℝ)
     (r : EuclideanSpace ℝ (Fin 3)) (t : ℝ) :
     boundaryFactor n_Γ I_g r t =
-      boundaryFactorOp n_Γ (fun Ω ↦ normalizedIntensity I_g r Ω t) := rfl
+      boundaryFactorOp n_Γ (fun Ω ↦ normalizedIntensity I_g r Ω t) := by rfl
 
 /-- Nonnegativity `0 ≤ β_g(r, t)` for nonnegative angular intensity `I_g`. -/
 theorem boundaryFactor_nonneg (n_Γ : EuclideanSpace ℝ (Fin 3))
@@ -683,7 +683,7 @@ theorem inflowHalfFlux_def (n_Γ : EuclideanSpace ℝ (Fin 3))
     (r : EuclideanSpace ℝ (Fin 3)) (t : ℝ) :
     inflowHalfFlux n_Γ I_g r t =
       ∫ Ω : KineticTransport.outgoingHemisphere n_Γ,
-        ⟪n_Γ, Ω.1.1⟫_ℝ * I_g r Ω.1 t ∂(KineticTransport.outgoingMeasure n_Γ) := rfl
+        ⟪n_Γ, Ω.1.1⟫_ℝ * I_g r Ω.1 t ∂(KineticTransport.outgoingMeasure n_Γ) := by rfl
 
 /-- On any boundary point where the BTE inflow boundary condition `SatisfiesBTEInflowBC` holds,
 `inflowHalfFlux` of the solution `I` agrees with `inflowHalfFlux` of the prescribed incoming data
@@ -1109,8 +1109,8 @@ theorem satisfiesMultigroupLOQD_of_satisfiesMultigroupBTE {G : ℕ} {c : ℝ} (h
   have hdr_rt_cont : Continuous (fun Ω ↦ fderiv ℝ (fun y ↦ I g y Ω t) r) :=
     continuous_iff_continuousAt.mpr fun Ω ↦
       (hdr_cont g r hr t ht Ω).comp (Continuous.prodMk_right r).continuousAt
-  have hadv_cont : Continuous (fun Ω ↦ advectiveDeriv (fun y ↦ I g y Ω t) r Ω) :=
-    Continuous.clm_apply hdr_rt_cont continuous_subtype_val
+  have hadv_cont : Continuous (fun Ω ↦ advectiveDeriv (fun y ↦ I g y Ω t) r Ω) := by
+    simpa only [advectiveDeriv_def] using Continuous.clm_apply hdr_rt_cont continuous_subtype_val
   have hadv_int : Integrable (fun Ω ↦ advectiveDeriv (fun y ↦ I g y Ω t) r Ω)
       (KineticTransport.sphereMeasure 3) :=
     integrable_of_continuous_unitSphere3 hadv_cont
@@ -1132,7 +1132,7 @@ theorem satisfiesMultigroupLOQD_of_satisfiesMultigroupBTE {G : ℕ} {c : ℝ} (h
         ((hI_diff_t g r hr t ht).mono fun _ hs Ω ↦ (hs Ω).hasDerivAt)
         (hdt_cont g r hr t ht)).const_mul (1 / c)
       have hfun : (fun s ↦ (1 / c) * ∫ Ω, I g r Ω s ∂(KineticTransport.sphereMeasure 3)) =
-          fun s ↦ radEnergyDensity c (I g) r s := rfl
+          fun s ↦ radEnergyDensity c (I g) r s := by rfl
       rw [← hfun, hd.deriv, integral_const_mul]
     have hF_div : spatialDiv (fun x ↦ radFlux (I g) x t) r =
         ∫ Ω, advectiveDeriv (fun x ↦ I g x Ω t) r Ω ∂(KineticTransport.sphereMeasure 3) := by
@@ -1190,7 +1190,7 @@ theorem satisfiesMultigroupLOQD_of_satisfiesMultigroupBTE {G : ℕ} {c : ℝ} (h
           (fun Ω ↦ (hdt_cont g r hr t ht Ω).smul
             (continuous_subtype_val.comp continuous_snd).continuousAt)
       have hfun : (fun s ↦ ∫ Ω, I g r Ω s • Ω.1 ∂(KineticTransport.sphereMeasure 3)) =
-          fun s ↦ radFlux (I g) r s := rfl
+          fun s ↦ radFlux (I g) r s := by rfl
       rw [← hfun, hd.deriv]
     ext α
     simp only [PiLp.add_apply, PiLp.smul_apply, PiLp.zero_apply, smul_eq_mul]
@@ -1223,7 +1223,7 @@ theorem satisfiesMultigroupLOQD_of_satisfiesMultigroupBTE {G : ℕ} {c : ℝ} (h
         rw [heq.fderiv_eq]
         have hconst_smul : (fun x ↦ (1 / c) * eddingtonOp (fun Ω ↦ I g x Ω t) α β) =
             (1 / c) • fun x ↦ ∫ Ω, (Ω.1.ofLp α * Ω.1.ofLp β) * I g x Ω t
-              ∂(KineticTransport.sphereMeasure 3) := rfl
+              ∂(KineticTransport.sphereMeasure 3) := by rfl
         rw [hconst_smul, fderiv_const_smul_field, Pi.smul_apply, smul_apply, smul_eq_mul,
           ← mul_assoc, mul_one_div_cancel hc, one_mul]
         exact fderiv_integral_weight_mul_unitSphere3
@@ -1416,8 +1416,8 @@ theorem differentiableAt_radPressureEntry_space (c : ℝ)
     (α β : Fin 3) :
     DifferentiableAt ℝ
       (fun x ↦ radEnergyDensity c I_g x t * eddingtonTensor I_g x t α β) r := by
-  have hφ_cont : ContinuousAt (fun x ↦ zerothMoment I_g x t) r :=
-    (hasFDerivAt_integral_unitSphere3
+  have hφ_cont : ContinuousAt (fun x ↦ zerothMoment I_g x t) r := by
+    simpa only [zerothMoment_def] using (hasFDerivAt_integral_unitSphere3
       (f' := fun x Ω ↦ fderiv ℝ (fun y ↦ I_g y Ω t) x)
       hI_cont_r (hI_diff_r.mono fun _ hx Ω ↦ (hx Ω).hasFDerivAt) hdr_cont).continuousAt
   have heq : (fun x ↦ radEnergyDensity c I_g x t * eddingtonTensor I_g x t α β) =ᶠ[𝓝 r]
@@ -1442,5 +1442,9 @@ theorem differentiableAt_radPressureEntry_space (c : ℝ)
   exact hf.congr_of_eventuallyEq heq
 
 end MultigroupLOQD
+
+attribute [nolint defsWithUnderscore] radEnergyDensity radFlux eddingtonOp eddingtonTensor
+  isotropicShape boundaryFactorOp boundaryFactor inflowHalfFlux SatisfiesMultigroupLOQD
+  SatisfiesMultigroupLOQDBC SatisfiesMultigroupLOQDIC
 
 end Papers.arxiv_2308_15375

@@ -52,7 +52,7 @@ convergence are proved in `Papers.«arxiv-2310.04998».MimeticBoundary4`.
 - `SymplecticMethods_Report.tex`, Section 2 ("Mimetic Discretization Methods", lines 119–146).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2310_04998
 
@@ -81,7 +81,7 @@ theorem corbinoDiv4Row0_def (c : ℕ) :
       | 3 => -1165 / 5192
       | 4 => 129 / 2596
       | 5 => -25 / 15576
-      | _ => 0 := rfl
+      | _ => 0 := by rfl
 
 /-- Centered fourth-order staggered interior stencil `[1/24, -9/8, 9/8, -1/24]` at index
 offset `j = i - 1, i, i + 1, i + 2`. -/
@@ -98,7 +98,7 @@ theorem staggeredInterior4_def (i j : ℕ) :
       else if j = i then -9 / 8
       else if j = i + 1 then 9 / 8
       else if j = i + 2 then -1 / 24
-      else 0 := rfl
+      else 0 := by rfl
 
 /-- Fourth-order Castillo–Grone / Corbino–Castillo staggered divergence matrix
 $\mathbf{D}_4 \in \mathbb{R}^{N \times (N+1)}$ on $[0, 1]$ (for $N \ge 8$). -/
@@ -114,7 +114,7 @@ theorem corbinoDiv4_def (N : ℕ) :
       (N : ℝ) *
         if i.1 = 0 then corbinoDiv4Row0 j.1
         else if i.1 = N - 1 then -corbinoDiv4Row0 (N - j.1)
-        else staggeredInterior4 i.1 j.1 := rfl
+        else staggeredInterior4 i.1 j.1 := by rfl
 
 @[simp, grind =]
 theorem corbinoDiv4_apply (N : ℕ) (i : Fin N) (j : Fin (N + 1)) :
@@ -122,7 +122,7 @@ theorem corbinoDiv4_apply (N : ℕ) (i : Fin N) (j : Fin (N + 1)) :
       (N : ℝ) *
         if i.1 = 0 then corbinoDiv4Row0 j.1
         else if i.1 = N - 1 then -corbinoDiv4Row0 (N - j.1)
-        else staggeredInterior4 i.1 j.1 := rfl
+        else staggeredInterior4 i.1 j.1 := by rfl
 
 /-- Dimensionless interior cell weight profile `[649/576, 143/192, 75/64, 551/576]` near a
 boundary of `corbinoQuadQ4`. -/
@@ -150,7 +150,7 @@ theorem corbinoQuadQ4_def (N : ℕ) :
         if k.1 = 0 ∨ k.1 = N + 1 then 1
         else if k.1 - 1 < 4 then corbinoWeightQ (k.1 - 1)
         else if N - k.1 < 4 then corbinoWeightQ (N - k.1)
-        else 1 := rfl
+        else 1 := by rfl
 
 @[simp, grind =]
 theorem corbinoQuadQ4_apply (N : ℕ) (k : Fin (N + 2)) :
@@ -159,7 +159,7 @@ theorem corbinoQuadQ4_apply (N : ℕ) (k : Fin (N + 2)) :
         if k.1 = 0 ∨ k.1 = N + 1 then 1
         else if k.1 - 1 < 4 then corbinoWeightQ (k.1 - 1)
         else if N - k.1 < 4 then corbinoWeightQ (N - k.1)
-        else 1 := rfl
+        else 1 := by rfl
 
 /-- Left boundary row `0` stencil of `corbinoGrad4` on columns `0..5`. -/
 noncomputable def corbinoGrad4Row0 (c : ℕ) : ℝ :=
@@ -181,7 +181,7 @@ theorem corbinoGrad4Row0_def (c : ℕ) :
       | 3 => 8997 / 16280
       | 4 => -2335 / 22792
       | 5 => 25 / 9768
-      | _ => 0 := rfl
+      | _ => 0 := by rfl
 
 /-- Near-boundary row `1` stencil of `corbinoGrad4` on columns `0..4`. -/
 noncomputable def corbinoGrad4Row1 (c : ℕ) : ℝ :=
@@ -201,7 +201,7 @@ theorem corbinoGrad4Row1_def (c : ℕ) :
       | 2 => 29 / 24
       | 3 => -3 / 40
       | 4 => 1 / 168
-      | _ => 0 := rfl
+      | _ => 0 := by rfl
 
 /-- Fourth-order Castillo–Grone / Corbino–Castillo staggered gradient matrix
 $\mathbf{G}_4 \in \mathbb{R}^{(N+1) \times (N+2)}$ on $[0, 1]$ (for $N \ge 8$). -/
@@ -221,7 +221,7 @@ theorem corbinoGrad4_def (N : ℕ) :
         else if j.1 = 1 then corbinoGrad4Row1 k.1
         else if j.1 = N - 1 then -corbinoGrad4Row1 (N + 1 - k.1)
         else if j.1 = N then -corbinoGrad4Row0 (N + 1 - k.1)
-        else staggeredInterior4 j.1 k.1 := rfl
+        else staggeredInterior4 j.1 k.1 := by rfl
 
 @[simp, grind =]
 theorem corbinoGrad4_apply (N : ℕ) (j : Fin (N + 1)) (k : Fin (N + 2)) :
@@ -231,7 +231,7 @@ theorem corbinoGrad4_apply (N : ℕ) (j : Fin (N + 1)) (k : Fin (N + 2)) :
         else if j.1 = 1 then corbinoGrad4Row1 k.1
         else if j.1 = N - 1 then -corbinoGrad4Row1 (N + 1 - k.1)
         else if j.1 = N then -corbinoGrad4Row0 (N + 1 - k.1)
-        else staggeredInterior4 j.1 k.1 := rfl
+        else staggeredInterior4 j.1 k.1 := by rfl
 
 /-- Dimensionless nodal weight profile `[407/1152, 473/384, 343/384, 1177/1152]` near a boundary
 of `corbinoQuadP4`. -/
@@ -257,7 +257,7 @@ theorem corbinoQuadP4_def (N : ℕ) :
       gridStep N *
         if j.1 < 4 then corbinoWeightP j.1
         else if N - j.1 < 4 then corbinoWeightP (N - j.1)
-        else 1 := rfl
+        else 1 := by rfl
 
 @[simp, grind =]
 theorem corbinoQuadP4_apply (N : ℕ) (j : Fin (N + 1)) :
@@ -265,7 +265,7 @@ theorem corbinoQuadP4_apply (N : ℕ) (j : Fin (N + 1)) :
       gridStep N *
         if j.1 < 4 then corbinoWeightP j.1
         else if N - j.1 < 4 then corbinoWeightP (N - j.1)
-        else 1 := rfl
+        else 1 := by rfl
 
 /-! ### Positivity and Symmetry Helpers -/
 
@@ -780,14 +780,14 @@ theorem staggeredInterpD2_def (N : ℕ) :
     staggeredInterpD2 N = Matrix.of fun k j ↦
       if k.1 = 0 then (if j.1 = 0 then 1 else 0)
       else if k.1 = N + 1 then (if j.1 = N then 1 else 0)
-      else (if j.1 + 1 = k.1 then 1 / 2 else 0) + (if j.1 = k.1 then 1 / 2 else 0) := rfl
+      else (if j.1 + 1 = k.1 then 1 / 2 else 0) + (if j.1 = k.1 then 1 / 2 else 0) := by rfl
 
 @[simp, grind =]
 theorem staggeredInterpD2_apply (N : ℕ) (k : Fin (N + 2)) (j : Fin (N + 1)) :
     staggeredInterpD2 N k j =
       if k.1 = 0 then (if j.1 = 0 then 1 else 0)
       else if k.1 = N + 1 then (if j.1 = N then 1 else 0)
-      else (if j.1 + 1 = k.1 then 1 / 2 else 0) + (if j.1 = k.1 then 1 / 2 else 0) := rfl
+      else (if j.1 + 1 = k.1 then 1 / 2 else 0) + (if j.1 = k.1 then 1 / 2 else 0) := by rfl
 
 /-- Exactness of `staggeredInterpD2` on affine functions $x \mapsto a + b x$ sampled at grid
 nodes (`gridNode`) and evaluated at extended cell centers (`extCellNode`). -/
@@ -855,14 +855,14 @@ theorem staggeredInterpG2_def (N : ℕ) :
     staggeredInterpG2 N = Matrix.of fun j k ↦
       if j.1 = 0 then (if k.1 = 0 then 1 else 0)
       else if j.1 = N then (if k.1 = N + 1 then 1 else 0)
-      else (if k.1 = j.1 then 1 / 2 else 0) + (if k.1 = j.1 + 1 then 1 / 2 else 0) := rfl
+      else (if k.1 = j.1 then 1 / 2 else 0) + (if k.1 = j.1 + 1 then 1 / 2 else 0) := by rfl
 
 @[simp, grind =]
 theorem staggeredInterpG2_apply (N : ℕ) (j : Fin (N + 1)) (k : Fin (N + 2)) :
     staggeredInterpG2 N j k =
       if j.1 = 0 then (if k.1 = 0 then 1 else 0)
       else if j.1 = N then (if k.1 = N + 1 then 1 else 0)
-      else (if k.1 = j.1 then 1 / 2 else 0) + (if k.1 = j.1 + 1 then 1 / 2 else 0) := rfl
+      else (if k.1 = j.1 then 1 / 2 else 0) + (if k.1 = j.1 + 1 then 1 / 2 else 0) := by rfl
 
 /-- Exactness of `staggeredInterpG2` on affine functions $x \mapsto a + b x$ sampled at extended
 cell centers (`extCellNode`) and evaluated at grid nodes (`gridNode`). -/
@@ -930,5 +930,9 @@ theorem staggeredInterpG2_mulVec_affine {N : ℕ} (hN : 0 < N) (a b : ℝ) (j : 
 theorem staggeredInterpG2_mulVec_const {N : ℕ} (hN : 0 < N) (c : ℝ) (j : Fin (N + 1)) :
     (staggeredInterpG2 N *ᵥ fun _ ↦ c) j = c := by
   simpa using staggeredInterpG2_mulVec_affine hN c 0 j
+
+attribute [nolint defsWithUnderscore] corbinoDiv4Row0 staggeredInterior4 corbinoDiv4 corbinoWeightQ
+  corbinoQuadQ4 corbinoGrad4Row0 corbinoGrad4Row1 corbinoGrad4 corbinoWeightP corbinoQuadP4
+  staggeredInterpD2 staggeredInterpG2
 
 end Papers.arxiv_2310_04998

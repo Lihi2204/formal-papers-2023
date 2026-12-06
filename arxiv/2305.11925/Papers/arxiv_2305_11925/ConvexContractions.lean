@@ -10,7 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2305_11925.RectangularBMetric
+public import PaperLib.Topology.MetricSpace.RectangularBMetricSpace.Basic
 public import PaperLib.Topology.MetricSpace.RectangularBMetricSpace.ControlFunction
 public import Papers.arxiv_2305_11925.Preliminaries
 public import Papers.arxiv_2305_11925.ExampleSpace
@@ -490,17 +490,26 @@ private lemma periodic_fixedPt_of_tendsto_orbit_sum {X : Type*} {d : X → X →
 
 /-- **Theorem 3.14**: on a nonempty complete rectangular $b$-metric
 space $(X, d)$ with parameter $s \ge 1$, every convex $C$-class $F$-generalized weakly
-contractive mapping $T : X \to X$ has a unique fixed point $z \in X$ such that $Tz = z$ and
-$\varphi(z) = 0$. -/
+contractive mapping $T : X \to X$ has a unique fixed point $z \in X$, and every fixed point
+satisfies $\varphi(z) = 0$. -/
 theorem existsUnique_fixedPt_of_isConvexCClassGeneralizedWeakContraction
     {X : Type*} [Nonempty X] {s : ℝ} {d : X → X → ℝ} {T : X → X} {φ : X → ℝ}
     {ψ ϕ : ℝ → ℝ} {F : ℝ → ℝ → ℝ} {a b c : ℝ}
     (hd : BRectangularMetric.IsRectangularBMetric s d)
     (hcomp : BRectangularMetric.IsComplete d)
     (hT : IsConvexCClassGeneralizedWeakContraction s d T φ ψ ϕ F a b c) :
-    ∃! z : X, T z = z ∧ φ z = 0 := by
+    (∃! z : X, T z = z) ∧ ∀ z : X, T z = z → φ z = 0 := by
   have hT' := hT
   rcases hT with ⟨ha, hb, hc, habc, hφ, hψ, hϕ, hF, _, hcontr⟩
+  have hφ_of_fixed : ∀ u : X, T u = u → φ u = 0 := fun u huT ↦ by
+    have h2nn : 0 ≤ 2 * φ u := by linarith [hφ.nonneg u]
+    have hM_uu : convexWeakContractionSum d T φ a b c u u = 2 * φ u := by
+      simp only [convexWeakContractionSum_apply, huT, hd.self, zero_add]
+      field_simp [habc.ne']
+      ring
+    have hineq := hcontr u u
+    rw [huT, hd.self, mul_zero, zero_add, show φ u + φ u = 2 * φ u by ring, hM_uu] at hineq
+    linarith [hψ.eq_zero_of_le_cClass_self hϕ hF h2nn hineq]
   have hs1 : 1 ≤ s := hd.one_le
   have hs2 : 1 ≤ s ^ 2 := by nlinarith
   have huniq : ∀ {z u : X}, T z = z → φ z = 0 → T u = u → φ u = 0 → z = u := by
@@ -635,11 +644,13 @@ theorem existsUnique_fixedPt_of_isConvexCClassGeneralizedWeakContraction
             hq_nn hv_tend)
           (Eventually.of_forall fun k ↦ by simpa only [u, v, hTx] using hcontr (x (σ k)) z)
       exact hB_pos.ne' (eq_zero_of_le_cClass_of_le hψ hϕ hF hB_pos.le hq_nn hq_le hB_le hB_ineq)
-    exact ⟨z, ⟨hzT, hφz⟩, fun u ⟨huT, huφ⟩ ↦ (huniq hzT hφz huT huφ).symm⟩
+    exact ⟨⟨z, hzT, fun u huT ↦
+      (huniq hzT hφz huT (hφ_of_fixed u huT)).symm⟩, hφ_of_fixed⟩
   · rcases periodic_fixedPt_of_tendsto_orbit_sum hd.nonneg (fun _ _ h ↦ hd.eq_zero_iff.mp h)
         (fun a ↦ hφ.nonneg a) (fun y₀ ↦ (convex_orbit_steps_tendsto_zero hd hT' y₀).1) hinj with
       ⟨z, hzT, hzφ⟩
-    exact ⟨z, ⟨hzT, hzφ⟩, fun u ⟨huT, huφ⟩ ↦ (huniq hzT hzφ huT huφ).symm⟩
+    exact ⟨⟨z, hzT, fun u huT ↦
+      (huniq hzT hzφ huT (hφ_of_fixed u huT)).symm⟩, hφ_of_fixed⟩
 
 end ConvexContractionTheorem
 
@@ -668,15 +679,16 @@ theorem isConvexCClassGeneralizedWeakContraction_fourPointStepMap :
     fourPointStepMap_convex_contraction_nonMonotone x y
 
 /-- Application of Theorem 3.14 (`existsUnique_fixedPt_of_isConvexCClassGeneralizedWeakContraction`)
-to `fourPointStepMap` on `FourPointIntervalSpace`, yielding a unique fixed point $z$ with
-$16 z = 0$, identified explicitly as `fourPtZero`. -/
+to `fourPointStepMap` on `FourPointIntervalSpace`, yielding a unique fixed point $z$ identified
+explicitly as `fourPtZero` with $16 z = 0$. -/
 theorem existsUnique_fixedPt_fourPointStepMap_convex :
-    (∃! z : FourPointIntervalSpace, fourPointStepMap z = z ∧ 16 * (z : ℝ) = 0) ∧
-      ∀ z : FourPointIntervalSpace, fourPointStepMap z = z → z = fourPtZero :=
-  ⟨existsUnique_fixedPt_of_isConvexCClassGeneralizedWeakContraction
-      isRectangularBMetric_fourPointIntervalDist isComplete_fourPointIntervalDist
-      isConvexCClassGeneralizedWeakContraction_fourPointStepMap,
-    fun _ hz ↦ fourPointStepMap_eq_self_iff.mp hz⟩
+    (∃! z : FourPointIntervalSpace, fourPointStepMap z = z) ∧
+      ∀ z : FourPointIntervalSpace,
+        fourPointStepMap z = z → z = fourPtZero ∧ 16 * (z : ℝ) = 0 :=
+  have h := existsUnique_fixedPt_of_isConvexCClassGeneralizedWeakContraction
+    isRectangularBMetric_fourPointIntervalDist isComplete_fourPointIntervalDist
+    isConvexCClassGeneralizedWeakContraction_fourPointStepMap
+  ⟨h.1, fun z hz ↦ ⟨fourPointStepMap_eq_self_iff.mp hz, h.2 z hz⟩⟩
 
 end FourPointConvexInstance
 

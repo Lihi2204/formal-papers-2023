@@ -46,20 +46,20 @@ coordinate-change identities for `arXiv:2301.11678v2`:
 
 ## Main declarations
 
-- `Papers.«arxiv-2301.11678».isSymmetric_iteratedFDeriv`,
-  `Papers.«arxiv-2301.11678».taylorPoly`, `Papers.«arxiv-2301.11678».taylorPoly_eq_sum`.
-- `Papers.«arxiv-2301.11678».averagedDerivTensor`,
-  `Papers.«arxiv-2301.11678».isSymmetric_averagedDerivTensor`,
-  `Papers.«arxiv-2301.11678».applyVec_averagedDerivTensor_succ`,
-  `Papers.«arxiv-2301.11678».applyVec_averagedDerivTensor`.
-- `Papers.«arxiv-2301.11678».tendsto_averagedDerivTensor`,
-  `Papers.«arxiv-2301.11678».norm_averagedDerivTensor_sub_le_of_lipschitz`,
-  `Papers.«arxiv-2301.11678».norm_averagedDerivTensor_sub_le_of_holder`,
-  `Papers.«arxiv-2301.11678».norm_applyVec_averagedDerivTensor_sub_le`,
-  `Papers.«arxiv-2301.11678».norm_applyVec_averagedDerivTensor_sub_unit_le`.
-- `Papers.«arxiv-2301.11678».iteratedFDeriv_comp_toEuclideanLin`,
-  `Papers.«arxiv-2301.11678».averagedDerivTensor_comp_toEuclideanLin`,
-  `Papers.«arxiv-2301.11678».hasLipschitzIteratedFDeriv_comp_toEuclideanLin`.
+- `Papers.arxiv_2301_11678.isSymmetric_iteratedFDeriv`,
+  `Papers.arxiv_2301_11678.taylorPoly`, `Papers.arxiv_2301_11678.taylorPoly_eq_sum`.
+- `Papers.arxiv_2301_11678.averagedDerivTensor`,
+  `Papers.arxiv_2301_11678.isSymmetric_averagedDerivTensor`,
+  `Papers.arxiv_2301_11678.applyVec_averagedDerivTensor_succ`,
+  `Papers.arxiv_2301_11678.applyVec_averagedDerivTensor`.
+- `Papers.arxiv_2301_11678.tendsto_averagedDerivTensor`,
+  `Papers.arxiv_2301_11678.norm_averagedDerivTensor_sub_le_of_lipschitz`,
+  `Papers.arxiv_2301_11678.norm_averagedDerivTensor_sub_le_of_holder`,
+  `Papers.arxiv_2301_11678.norm_applyVec_averagedDerivTensor_sub_le`,
+  `Papers.arxiv_2301_11678.norm_applyVec_averagedDerivTensor_sub_unit_le`.
+- `Papers.arxiv_2301_11678.iteratedFDeriv_comp_toEuclideanLin`,
+  `Papers.arxiv_2301_11678.averagedDerivTensor_comp_toEuclideanLin`,
+  `Papers.arxiv_2301_11678.hasLipschitzIteratedFDeriv_comp_toEuclideanLin`.
 
 ## Source correspondence
 

@@ -63,7 +63,7 @@ sampling schemes* (`arXiv:2309.05998`, `II.tex`).
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -87,7 +87,7 @@ def bhLineageTimesLen (j : ℕ) (ω : List ℕ → ℕ × ℝ≥0) (u : List ℕ
 
 /-- Definitional unfolding of `Papers.arxiv_2309_05998.bhLineageTimesLen`. -/
 theorem bhLineageTimesLen_def (j : ℕ) (ω : List ℕ → ℕ × ℝ≥0) (u : List ℕ) :
-    bhLineageTimesLen j ω u = fun i : Fin j ↦ bhDeathTime ω (u.take i.1) := rfl
+    bhLineageTimesLen j ω u = fun i : Fin j ↦ bhDeathTime ω (u.take i.1) := by rfl
 
 @[simp, grind =]
 theorem bhLineageTimesLen_cons_zero (j : ℕ) (ω : List ℕ → ℕ × ℝ≥0) (c : ℕ) (u : List ℕ) :
@@ -180,7 +180,7 @@ def bhLineageOffspringLen (j : ℕ) (ω : List ℕ → ℕ × ℝ≥0) (u : List
 
 /-- Definitional unfolding of `Papers.arxiv_2309_05998.bhLineageOffspringLen`. -/
 theorem bhLineageOffspringLen_def (j : ℕ) (ω : List ℕ → ℕ × ℝ≥0) (u : List ℕ) :
-    bhLineageOffspringLen j ω u = fun i : Fin j ↦ (ω (u.take i.1)).1 := rfl
+    bhLineageOffspringLen j ω u = fun i : Fin j ↦ (ω (u.take i.1)).1 := by rfl
 
 @[simp, grind =]
 theorem bhLineageOffspringLen_cons_zero (j : ℕ) (ω : List ℕ → ℕ × ℝ≥0) (c : ℕ) (u : List ℕ) :
@@ -232,7 +232,7 @@ def bhRenewalVec (j : ℕ) (ξ : ℕ → ℝ≥0) (i : Fin j) : ℝ≥0 :=
 /-- Definitional unfolding of `Papers.arxiv_2309_05998.bhRenewalVec`. -/
 theorem bhRenewalVec_def (j : ℕ) (ξ : ℕ → ℝ≥0) :
     bhRenewalVec j ξ =
-      fun i : Fin j ↦ TauCeti.Probability.arrival (fun n (w : ℕ → ℝ≥0) ↦ w n) (i.1 + 1) ξ := rfl
+      fun i : Fin j ↦ TauCeti.Probability.arrival (fun n (w : ℕ → ℝ≥0) ↦ w n) (i.1 + 1) ξ := by rfl
 
 @[simp, grind =]
 theorem bhRenewalVec_cons_zero (j : ℕ) (ξ : ℕ → ℝ≥0) :
@@ -287,7 +287,7 @@ def bhRenewalSlice (T : ℝ≥0) (j : ℕ) : Set (ℕ → ℝ≥0) :=
 theorem bhRenewalSlice_def (T : ℝ≥0) (j : ℕ) :
     bhRenewalSlice T j =
       {ξ | TauCeti.Probability.arrival (fun n (w : ℕ → ℝ≥0) ↦ w n) j ξ ≤ T ∧
-        T < TauCeti.Probability.arrival (fun n (w : ℕ → ℝ≥0) ↦ w n) (j + 1) ξ} := rfl
+        T < TauCeti.Probability.arrival (fun n (w : ℕ → ℝ≥0) ↦ w n) (j + 1) ξ} := by rfl
 
 /-- Membership characterization for `Papers.arxiv_2309_05998.bhRenewalSlice`. -/
 theorem mem_bhRenewalSlice_iff {T : ℝ≥0} {j : ℕ} {ξ : ℕ → ℝ≥0} :

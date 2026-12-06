@@ -38,10 +38,9 @@ is outside the formal theorem scope.
 | Module | Source Coverage (`main.tex`) | Key Formalized Declarations (`Papers.arxiv_2301_02944.*`) |
 | :--- | :--- | :--- |
 | `Papers/arxiv_2301_02944/Gates.lean` | §3.1, §4 (`main.tex:112-155, 241-300`) | `u1Matrix`, `u1Gate`, `u2Matrix`, `u2Gate`, `tGate_eq_u1`, `tDagGate_eq_u1`, `hadamard_eq_u2`, `czCircuit_matrix_eq_czGate`, `cczCircuit_matrix_eq_cczGate`, `toffoliCircuit_matrix_eq_toffoli`, `groverDiffusionGate`, `groverDiffusionMatrix_eq_submatrix_groverMatrix`, `simplifiedDiffusion2Circuit_matrix`, `groverDiffusion2Circuit_matrix`, `grover_two_qubit_single_step_exact` |
-| `Papers/arxiv_2301_02944/Neuron.lean` | §3.1, Def. 2, Eqs. (1)–(4) (`main.tex:82-194`) | `neuronOutputDist`, `neuronOutputProb`, `oracleU`, `oracleU_eval_join_ket`, `oracleU_tags_matching_state`, `oracleU_fixes_mismatched_input`, `weightZScore`, `repetitionCount`, `weightZScore_fin_one`, `sum_weightZScore_eq_zero`, `sum_weightZScore_sq`, `repetitionCount_mono`, `weightZScore_affine_invariant`, `abs_weightZScore_le_sqrt_pred`, `ketPlus_measureProb`, `ketMinus_measureProb`, `senderEncode_measureProb`, `receiverState`, `receiverState_of_injective`, `receiverState_equal_weights_mono`, `receiverState_overcomes_bias_iff`, `receiverState_norm_sq`, `not_norm_sq_eq_one_of_paperEq4LHS_eq_one` |
+| `Papers/arxiv_2301_02944/Neuron.lean` | §3.1, Def. 2, Eqs. (1)–(4) (`main.tex:82-194`) | `neuronOutputDist`, `neuronOutputProb`, `oracleU`, `oracleU_eval_join_ket`, `oracleU_tags_matching_state`, `oracleU_fixes_mismatched_input`, `weightZScore`, `repetitionCount`, `weightZScore_fin_one`, `repetitionCount_fin_one_one`, `two_le_of_weightStdDev_pos`, `sum_weightZScore_eq_zero`, `sum_weightZScore_sq`, `repetitionCount_mono`, `weightZScore_affine_invariant`, `abs_weightZScore_le_sqrt_pred`, `ketPlus_measureProb`, `ketMinus_measureProb`, `senderEncode_measureProb`, `receiverState`, `receiverState_of_injective`, `receiverState_equal_weights_mono`, `receiverState_overcomes_bias_iff`, `receiverState_norm_sq`, `not_norm_sq_eq_one_of_paperEq4LHS_eq_one` |
 | `Papers/arxiv_2301_02944/Timing.lean` | §4, §5, Eqs. (5)–(8) (`main.tex:207-412`) | `HardwareTimingParams`, `melbourneParams`, `projected1msParams`, `projected5msParams`, `timeEq5_melbourne`, `timeTwoCCZ_melbourne`, `timeEq6_melbourne_eq`, `timeEq6_melbourne_ne_640`, `timeRep_melbourne_comparison`, `tAssoc_le_of_le`, `tAssoc_weightZScore_bounds`, `solve_L371_iff`, `solve_L371_worstCase_iff`, `paper_L375_eq_true_iff`, `paper_L385_not_solution_of_L371`, `paper_L385_melbourne_discrepancy`, `capacityMaxNTrue_pos_iff`, `capacityMaxNTrue_melbourne_thresholds`, `capacityMaxNTrue_future_thresholds`, `capacityMaxNPaper_pos_iff`, `capacityMaxNPaper_melbourne_threshold`, `capacityMaxNPaper_future_thresholds` |
 | `Papers/arxiv_2301_02944/Protocol.lean` | §1–§3, §5 (`main.tex:55-98, 193-206, 400-425`) | `honest_majority_dominates_receiver_output`, `zero_coincidence_outputs_null_only`, `coincidenceMajorityProtocol`, `coincidenceMajorityProtocol_solves_honest`, `coincidenceMajorityProtocol_validity_of_two_mul_lt`, `grover_quadratic_speedup_bridge`, `bbbv_quadratic_lower_bound_bridge`, `intended_domain_six_qubit_witness` |
-| `Papers/arxiv_2301_02944.lean` | Umbrella re-export | Re-exports `Gates`, `Neuron`, `Timing`, and `Protocol`. |
 
 ## Upstream Carriers Reused
 
@@ -78,7 +77,7 @@ $b_k$. In contrast, Eq. (4) sums the squares of individual ordered-pair terms $(
   of $|X_k\rangle$. On pairwise distinct inputs (`Function.Injective x`), both expressions
   coincide and equal $b_k^2$ (`Papers.arxiv_2301_02944.paperEq4LHS_eq_norm_sq_of_injective`).
 
-### 2. Gate-Time Arithmetic in Eq. (6) and Two-CCZ Count in Eq. (5) (`main.tex:241, 302-328`, `arXiv:2301.02944`)
+### 2. Gate-Time Arithmetic in Eq. (6) and Two-CCZ Count in Eq. (5) (`main.tex:241, 253, 302-328`, `arXiv:2301.02944`)
 
 - **Eq. (6) arithmetic sum (`main.tex:317`):** The paper writes
   $T(D) \doteq 2 \cdot 0\text{ ns} + 4 \cdot 70\text{ ns} + 1 \cdot 350\text{ ns} = 640\text{ ns}$,
@@ -93,9 +92,14 @@ $b_k$. In contrast, Eq. (4) sums the squares of individual ordered-pair terms $(
   $6$ `CX` gates rather than $2 \times 6 = 12$ `CX` gates). `Papers.arxiv_2301_02944.timeEq5_melbourne`
   verifies the literal arithmetic `2100`, while `Papers.arxiv_2301_02944.timeTwoCCZ_melbourne`
   and `Papers.arxiv_2301_02944.timeRep_melbourne_comparison` record the $12$-`CX` duration
-  (`4200 ns`, giving $T_{\mathrm{rep}} = 4830\text{ ns}$). Note also that the 2-qubit
-  simplified diffusion circuit `simplifiedDiffusion2Circuit` uses 6 single-qubit gates
-  (`2 H`, `2 X`, `2 Z = u1(π)`) and `1 CX` gate (`simplifiedDiffusion2Circuit_matrix`).
+  (`4200 ns`, giving $T_{\mathrm{rep}} = 4830\text{ ns}$).
+- **Simplified 2-qubit diffusion circuit gate counts (`main.tex:253, 312`):** `main.tex:253`
+  states that the simplified 2-qubit Grover diffusion operator uses `6` single-qubit gates and `1 CX`
+  gate, which `simplifiedDiffusion2Circuit` (`Gates.lean:824-831`) realizes exactly up to global
+  phase `-1` (`simplifiedDiffusion2Circuit_matrix`) using `2 H`, `2 X`, `2 Z = u1(π)`, and `1 CX`
+  (via $H X H = Z$ on wire `1`; `simplifiedDiffusion2Circuit_gate_counts`), whereas `main.tex:312`
+  refers in prose to "four Hadamard gates, two X gates and one CX gate" and Eq. (6)
+  (`main.tex:317`) writes $2 \cdot 0\text{ ns} + 4 \cdot 70\text{ ns} + 1 \cdot 350\text{ ns}$.
 
 ### 3. Participant-Capacity Algebra (`main.tex:371-398, 410`, `arXiv:2301.02944`)
 
@@ -133,10 +137,29 @@ linear participant capacity ($|P| < 2 T_2 / T_{\mathrm{rep}}$) into a square-roo
   $\sum_{i=0}^{|P|/2}$ (`main.tex:346, 355, 380`, having $|P|/2 + 1$ terms) and the $|P|/2$
   terms used in `main.tex:342, 371, 380`.
 
-### 4. Minor Source Conventions and Unbundled Figures
+### 4. Oracle Modeling Conventions, Minor Source Conventions, and Unbundled Figures
 
-In `main.tex`, the associative measuring neuron definition is numbered "Definition 2"
-(`main.tex:88`) with no preceding Definition 1, the $l = 6$ example in `main.tex:127` lists
-seven labels $a,b,c,d,e,f,g$, and the 10 referenced PNG figure files are absent from the
-arXiv source tarball. All Lean definitions and circuits are constructed directly from the
-paper's explicit equations and mathematical descriptions.
+- **Oracle uncomputation (`main.tex:142, 169`):** For $B_{ki} = 0$ (`b = false`),
+  `oracleU` (`Neuron.lean:198-199`) conjugates `oracleUCZ` by `inputFlipX`, restoring the input
+  register so that `oracleU` is an involution (`oracleU_mul_self`) matching the pure phase-tagging
+  description in `main.tex:169`. The un-uncomputed operator `oracleUCZ * inputFlipX` corresponding
+  literally to `main.tex:142` (and the `0` or `6` $X$-gate count in `main.tex:241`) is
+  formalized separately in `oracleU_raw_zero_eval_join_ket` (`Neuron.lean:278`).
+- **Nonempty index-set guard (`main.tex:127`):** `oracleUCZ` (`Neuron.lean:146-151`) requires
+  `idSet.Nonempty` so that $ID_{ki} = \emptyset$ acts as the identity rather than applying a
+  vacuous global `-1` phase.
+- **Eq. (2) single-weight and zero-standard-deviation guard (`main.tex:157, 162`):**
+  When $l = 1$ (`weightZScore_fin_one`) or all weights coincide (`weightStdDev_eq_zero_iff`),
+  $\sigma_k = 0$ and Eq. (2) is the indeterminate form $0 / 0$. Following `main.tex:157`
+  (*"When there is only one weight and it is 1, then the operator should not be applied at
+  all"*), `repetitionCount` explicitly returns `0` when $l = 1$ and $w_0 = 1$
+  (`repetitionCount_fin_one_one`), and all public `weightZScore` theorems
+  (`sum_weightZScore_eq_zero`, `sum_weightZScore_sq`, `weightZScore_le_iff`,
+  `repetitionCount_mono`, `weightZScore_affine_invariant`, `weightZScore_sq_le_pred`,
+  `abs_weightZScore_le_sqrt_pred`, `sum_bias_add_weightZScore`, `tAssoc_weightZScore_bounds`)
+  require `0 < weightStdDev w` (which implies `2 ≤ l`, `two_le_of_weightStdDev_pos`).
+- **Minor text conventions & unbundled figures:** In `main.tex`, the associative measuring
+  neuron definition is numbered "Definition 2" (`main.tex:88`) with no preceding Definition 1,
+  the $l = 6$ example in `main.tex:127` lists seven labels $a,b,c,d,e,f,g$, and the 10 referenced
+  PNG figure files are absent from the arXiv source tarball. All Lean definitions and circuits are
+  constructed directly from the paper's explicit equations and mathematical descriptions.

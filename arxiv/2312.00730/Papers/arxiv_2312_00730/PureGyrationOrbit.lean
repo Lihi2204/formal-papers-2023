@@ -40,11 +40,11 @@ Appendix B (Corollary 1) of Ricketson and Chacón (`arXiv:2312.00730v1`).
 - `altSmallStepAngle_half_sum`, `altSmallDtParam_altSmallStepAngle_eq`,
   `cos_cnRotAngle_altSmallDtParam`, `altSmallDtParam_large_limit`: Eq. (34)–(36) formulas.
 
-## Source correspondence & errata
+## Source correspondence
 
 `paperdraftFLR.tex` (`arXiv:2312.00730v1`): Section 3.3, Fig. 1
 (`Figures/inscribedAngle.png`), Lemma 1, Corollary 1, Eq. (34)–(38), (60)–(71), Fig. 8
-(`Figures/TwoCircles.png`), Appendices A–B. Source discrepancies: None.
+(`Figures/TwoCircles.png`), Appendices A–B.
 -/
 
 public section

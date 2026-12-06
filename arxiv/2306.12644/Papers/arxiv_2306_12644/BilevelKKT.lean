@@ -70,7 +70,7 @@ optimality for the repaired linear-DRO formulation (`IsMPECLinearDROKKT`), and p
 linearized objective identities correcting `objective3`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2306_12644
 
@@ -430,12 +430,12 @@ abbrev MGQPVar (nT : ℕ) : Type := (Fin 3 × Fin nT) ⊕ Unit
 abbrev MGQPCon (nT : ℕ) : Type := Fin 8 × Fin nT
 
 /-- Packing `(Ps_i, Pex_i, Rup_i, lL_i)` into a single vector on `MGQPVar nT`. -/
-def mgQPVec {nT : ℕ} (Ps_i Pex_i Rup_i : Fin nT → ℝ) (lL_i : ℝ) : MGQPVar nT → ℝ
+@[expose] def mgQPVec {nT : ℕ} (Ps_i Pex_i Rup_i : Fin nT → ℝ) (lL_i : ℝ) : MGQPVar nT → ℝ
   | Sum.inl (c, t) => if c = 0 then Ps_i t else if c = 1 then Pex_i t else Rup_i t
   | Sum.inr () => lL_i
 
 /-- Diagonal quadratic Hessian `H` for microgrid `i`'s linear-DRO QP. -/
-def mgQPHessian (M : MarketSpec) (i : Fin M.nMG) :
+@[expose] def mgQPHessian (M : MarketSpec) (i : Fin M.nMG) :
     Matrix (MGQPVar M.nT) (MGQPVar M.nT) ℝ :=
   Matrix.diagonal fun x ↦
     match x with
@@ -443,7 +443,7 @@ def mgQPHessian (M : MarketSpec) (i : Fin M.nMG) :
     | Sum.inr () => 0
 
 /-- Linear objective gradient `g` for microgrid `i`'s linear-DRO QP. -/
-noncomputable def mgQPGrad (M : MarketSpec) (i : Fin M.nMG) (piR_i piE_i : ℝ) :
+@[expose] noncomputable def mgQPGrad (M : MarketSpec) (i : Fin M.nMG) (piR_i piE_i : ℝ) :
     MGQPVar M.nT → ℝ
   | Sum.inl (c, t) =>
       if c = 0 then 0
@@ -454,7 +454,7 @@ noncomputable def mgQPGrad (M : MarketSpec) (i : Fin M.nMG) (piR_i piE_i : ℝ) 
   | Sum.inr () => M.nu
 
 /-- Constraint matrix `A` for microgrid `i`'s linear-DRO QP (`A p ≤ b`). -/
-def mgQPMat (M : MarketSpec) (i : Fin M.nMG) :
+@[expose] def mgQPMat (M : MarketSpec) (i : Fin M.nMG) :
     Matrix (MGQPCon M.nT) (MGQPVar M.nT) ℝ :=
   Matrix.of fun (r, t) x ↦
     match x with
@@ -472,7 +472,7 @@ def mgQPMat (M : MarketSpec) (i : Fin M.nMG) :
     | Sum.inr () => if r = 6 ∨ r = 7 then -1 else 0
 
 /-- Right-hand side vector `b` for microgrid `i`'s linear-DRO QP (`A p ≤ b`). -/
-def mgQPRHS (M : MarketSpec) (i : Fin M.nMG) : MGQPCon M.nT → ℝ
+@[expose] def mgQPRHS (M : MarketSpec) (i : Fin M.nMG) : MGQPCon M.nT → ℝ
   | (r, t) =>
       if r = 0 then M.mgNetLoad t i else if r = 1 then -M.mgNetLoad t i
       else if r = 2 then M.psMin else if r = 3 then M.psMax else 0
@@ -486,8 +486,10 @@ private lemma mgQPVec_unpack {nT : ℕ} (q : MGQPVar nT → ℝ) :
 
 /-- The QP Hessian `mgQPHessian M i` is always symmetric. -/
 theorem isSymm_mgQPHessian (M : MarketSpec) (i : Fin M.nMG) : (mgQPHessian M i).IsSymm := by
-  ext x y; simp only [mgQPHessian, Matrix.transpose_apply, Matrix.diagonal_apply]
-  split_ifs with h1 h2 <;> simp_all
+  change (Matrix.diagonal fun x : MGQPVar M.nT ↦ match x with
+    | Sum.inl (c, _) => if c = 0 then 2 * M.mgCostquad i * M.dt ^ 2 else 0
+    | Sum.inr () => 0).IsSymm
+  exact Matrix.isSymm_diagonal _
 
 /-- When `0 ≤ M.mgCostquad i`, the QP Hessian `mgQPHessian M i` is positive semidefinite. -/
 theorem posSemidef_mgQPHessian (M : MarketSpec) (i : Fin M.nMG) (hquad : 0 ≤ M.mgCostquad i) :
@@ -884,6 +886,7 @@ theorem isLinearDROPrimalOpt_iff_exists_isMPECLinearDROKKT (M : MarketSpec) (hnT
 
 /-- Parametric bilevel program `Optimization.Bilevel.ParamProgram` modeling microgrid `i`'s
 linear-DRO lower-level problem at fixed clearing prices `(piR_i, piE_i)`. -/
+@[expose]
 noncomputable def mgLinearDROParamProgram (M : MarketSpec) (i : Fin M.nMG) (piR_i piE_i : ℝ) :
     Optimization.Bilevel.ParamProgram Unit (EuclideanSpace ℝ (MGQPVar M.nT))
       (Fin 6 × Fin M.nT) (Fin M.nT) where

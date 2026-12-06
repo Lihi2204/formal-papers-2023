@@ -57,17 +57,17 @@ inequality used in Sections 5–7.
 
 ## Source correspondence
 
-- `\label{sec:Tensor Preliminaries}`: `TensorIdx`, `nonempty_tensorIdx`,
+- Section 2: `TensorIdx`, `nonempty_tensorIdx`,
   `EvenOrderTensor`, `einsteinProd`, `card_tensorIdx`.
-- `\label{eq:Hermitian Eigen Decom}`: `eigMax`, `eigMin`,
+- Eq. (1): `eigMax`, `eigMin`,
   `exists_orthonormal_rankOne_einstein_sum`.
-- `\label{eq:def gauge func and general unitarily invariant norm}`: `matrixAbs`,
+- Eq. (2): `matrixAbs`,
   `uiNorm`, `uiNorm_eq_uiNorm_matrixAbs`, `uiNorm_eq_gauge_singularValues`,
   `singularValues_toEuclideanLin_eq_eigenvalues₀_matrixAbs`,
   `uiNorm_eq_gauge_eigenvalues₀_matrixAbs`.
-- `\label{def:conv in mean}`: `TendstoInRTT`, `tendstoInRTT_iff`, `tendstoInRTT_const`,
+- Definition 1 (Eqs. 3–4): `TendstoInRTT`, `tendstoInRTT_iff`, `tendstoInRTT_const`,
   `tendstoInRTT_of_ae_tendsto_of_le_bound`.
-- `\label{thm:cor:3.3}`, `\label{cor:3.4}`: `one_lt_re_trace_rpow_mul_rpow_neg_of_not_le`,
+- Theorem 3, Corollary 1: `one_lt_re_trace_rpow_mul_rpow_neg_of_not_le`,
   `probReal_not_le_le_re_trace_integral_rpow_mul_rpow_neg`,
   `integrable_rpow_of_ae_posDef_le_smul_one`,
   `not_probReal_not_le_le_trace_mul_inv_fin_two`.
@@ -94,13 +94,16 @@ namespace Papers.arxiv_2308_06478
 
 section EinsteinTensors
 /-- Multi-index $\prod_{j=1}^N \{0, \dots, I_j - 1\}$ for an order-$N$ tensor of mode sizes `I`. -/
+@[nolint defsWithUnderscore]
 abbrev TensorIdx (N : ℕ) (I : Fin N → ℕ) : Type := ∀ j : Fin N, Fin (I j)
 /-- Nonemptiness of `TensorIdx N I` when every mode dimension `I j` is nonzero. -/
 theorem nonempty_tensorIdx {N : ℕ} {I : Fin N → ℕ} [∀ j, NeZero (I j)] :
     Nonempty (TensorIdx N I) := ⟨fun _ ↦ 0⟩
 /-- Complex even-order tensor represented as a square matrix over `TensorIdx N I`. -/
+@[nolint defsWithUnderscore]
 abbrev EvenOrderTensor (N : ℕ) (I : Fin N → ℕ) : Type := Matrix (TensorIdx N I) (TensorIdx N I) ℂ
 /-- Order-$N$ Einstein product contracting over `TensorIdx N I`. -/
+@[nolint defsWithUnderscore]
 def einsteinProd {N : ℕ} {I : Fin N → ℕ} {α β : Type*}
     (A : Matrix α (TensorIdx N I) ℂ) (B : Matrix (TensorIdx N I) β ℂ) : Matrix α β ℂ := A * B
 lemma einsteinProd_def {N : ℕ} {I : Fin N → ℕ} {α β : Type*}
@@ -160,11 +163,13 @@ variable {𝕜 n : Type*} [RCLike 𝕜] [Fintype n] [DecidableEq n]
 
 /-- Largest real eigenvalue $\lambda_{\max}(A)$ of a Hermitian matrix `A : Matrix n n 𝕜`
 (defaulting to `0` if `n` is empty or `A` is not Hermitian). -/
+@[nolint defsWithUnderscore]
 def eigMax (A : Matrix n n 𝕜) : ℝ :=
   if hn : 0 < Fintype.card n then
     @dite ℝ A.IsHermitian (Classical.propDecidable _) (fun hA ↦ hA.eigenvalues₀ ⟨0, hn⟩) (fun _ ↦ 0)
   else 0
 /-- Smallest real eigenvalue $\lambda_{\min}(A) = -\lambda_{\max}(-A)$ of a Hermitian matrix `A`. -/
+@[nolint defsWithUnderscore]
 def eigMin (A : Matrix n n 𝕜) : ℝ := -eigMax (-A)
 lemma eigMax_def (A : Matrix n n 𝕜) :
     eigMax A = if hn : 0 < Fintype.card n then
@@ -468,6 +473,7 @@ section UnitarilyInvariantNorms
 variable {𝕜 n : Type*} [RCLike 𝕜] [Fintype n] [DecidableEq n]
 
 /-- Matrix modulus $|A| = \sqrt{A^{\mathrm{H}} A}$ defined via `CFC.sqrt`. -/
+@[nolint defsWithUnderscore]
 def matrixAbs (A : Matrix n n 𝕜) : Matrix n n 𝕜 := CFC.sqrt (Aᴴ * A)
 lemma matrixAbs_def (A : Matrix n n 𝕜) : matrixAbs A = CFC.sqrt (Aᴴ * A) := by rfl
 /-- `matrixAbs A` is positive semidefinite for every square matrix `A`. -/
@@ -535,6 +541,7 @@ section ComplexUINorm
 variable {n : Type*} [Fintype n] [DecidableEq n]
   (ρ : UnitarilyInvariantSeminorm ℂ (EuclideanSpace ℂ n) (EuclideanSpace ℂ n))
 /-- Unitarily invariant matrix/tensor seminorm $\|A\|_\rho = \rho(\mathrm{toEuclideanLin}(A))$. -/
+@[nolint defsWithUnderscore]
 def uiNorm (A : Matrix n n ℂ) : ℝ := ρ (toEuclideanLin A)
 lemma uiNorm_def (A : Matrix n n ℂ) : uiNorm ρ A = ρ (toEuclideanLin A) := by rfl
 /-- Every unitarily invariant seminorm is nonnegative. -/
@@ -646,6 +653,7 @@ theorem IsDefiniteUINorm.exists_pos_norm_bounds [IsDefiniteUINorm ρ] :
 /-- **Random Tensor Topology (RTT) convergence** (mean convergence in `uiNorm ρ`):
 `X` and `X₀` are a.e. measurable random tensors, `‖X m ·‖_ρ`, `‖X₀ ·‖_ρ`, and
 `‖X m · - X₀ ·‖_ρ` are `μ`-integrable, and `∫ ω, ‖X m ω - X₀ ω‖_ρ ∂μ → 0`. -/
+@[nolint defsWithUnderscore]
 def TendstoInRTT {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
     (X : ℕ → Ω → Matrix n n ℂ) (X₀ : Ω → Matrix n n ℂ) : Prop :=
   (∀ m, AEMeasurable (X m) μ) ∧ AEMeasurable X₀ μ ∧

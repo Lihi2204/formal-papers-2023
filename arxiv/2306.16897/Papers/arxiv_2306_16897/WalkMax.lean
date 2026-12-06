@@ -44,13 +44,13 @@ identities, and ruin when the net profit condition fails.
 ## Source correspondence
 
 References to `sn-article.tex`:
-- `\eqref{eq:M}` (line 199): `walkSupEnat`, `walkMaxPmf`.
-- `\eqref{eq:phi_pi}` (line 203): `intSurvProb_succ_eq_sum_walkMaxPmf`, `walkMaxPmf_zero_eq`,
+- Eq. `(10)` (line 199): `walkSupEnat`, `walkMaxPmf`.
+- Eq. `(11)` (line 203): `intSurvProb_succ_eq_sum_walkMaxPmf`, `walkMaxPmf_zero_eq`,
   `walkMaxPmf_succ_eq_sub`.
-- `\eqref{eq:dist}`, `\eqref{eq:gen_eq}` (lines 213, 221): `lindleyStepEnat`,
-  `walkSupEnat_eq_lindleyStepEnat_tail`, `identDistrib_lindleyStepEnat`,
-  `walkMaxPmf_zero_eq_tsum`, `walkMaxPmf_succ_eq_tsum`, `integral_walkSupEnat_toNat_eq_tsum`.
-- `\eqref{eq:lim_1}` (lines 216–218): `ae_walkSupEnat_lt_top`, `probReal_walkSupEnat_lt_top`,
+- Eqs. `(13)`, `(15)` (lines 213, 221): `lindleyStepEnat`, `walkSupEnat_eq_lindleyStepEnat_tail`,
+  `identDistrib_lindleyStepEnat`, `walkMaxPmf_zero_eq_tsum`, `walkMaxPmf_succ_eq_tsum`,
+  `integral_walkSupEnat_toNat_eq_tsum`.
+- Eq. `(14)` (lines 216–218): `ae_walkSupEnat_lt_top`, `probReal_walkSupEnat_lt_top`,
   `tsum_walkMaxPmf_eq_one`, `tendsto_intSurvProb_atTop_one`.
 - Non-positive net-profit ruin remark (line 184): `intSurvProb_eq_zero_of_pos_drift`,
   `intSurvProb_zero_of_ae_eq`, `intSurvProb_succ_of_ae_eq`, `intSurvProb_eq_zero_of_zero_drift`,
@@ -76,6 +76,7 @@ private def walkSupSeq (w : ℕ → ℤ) : ℕ∞ :=
   ⨆ n : ℕ, ((max 0 (∑ i ∈ Finset.range (n + 1), w i)).toNat : ℕ∞)
 
 /-- Nonnegative all-time supremum `⨆ n, (max 0 (∑_{i ≤ n} (X_i - Y_i))).toNat` in `ℕ∞`. -/
+@[nolint defsWithUnderscore]
 def walkSupEnat (X Y : ℕ → Ω → ℕ) (ω : Ω) : ℕ∞ :=
   ⨆ n : ℕ, ((max 0 (∑ i ∈ Finset.range (n + 1), ((X i ω : ℤ) - (Y i ω : ℤ)))).toNat : ℕ∞)
 
@@ -158,6 +159,7 @@ theorem aemeasurable_walkSupEnat [MeasurableSpace Ω] {P : Measure Ω} {X Y : �
     (aemeasurable_pi_iff.2 fun n ↦ (hm.comp_aemeasurable (hX n)).sub (hm.comp_aemeasurable (hY n)))
 
 /-- Point mass `P(walkSupEnat X Y = i)` of the nonnegative walk maximum at `i : ℕ`. -/
+@[nolint defsWithUnderscore]
 def walkMaxPmf [MeasurableSpace Ω] (P : Measure Ω) (X Y : ℕ → Ω → ℕ) (i : ℕ) : ℝ :=
   P.real {ω | walkSupEnat X Y ω = (i : ℕ∞)}
 
@@ -369,6 +371,7 @@ section LindleyFixedPoint
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {X Y : ℕ → Ω → ℕ}
 
 /-- One-step Lindley update `(m + z)⁺` on `ℕ∞`, preserving `⊤`. -/
+@[nolint defsWithUnderscore]
 def lindleyStepEnat (m : ℕ∞) (z : ℤ) : ℕ∞ :=
   if m = ⊤ then ⊤ else ((max 0 ((m.toNat : ℤ) + z)).toNat : ℕ∞)
 

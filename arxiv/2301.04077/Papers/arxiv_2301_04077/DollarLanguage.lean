@@ -26,7 +26,7 @@ import Mathlib.Data.Fintype.Sum
 /-!
 # `$L_\$$` Regularity, Büchi's Theorem, and Finite-NBA Lasso Characterization
 
-This module formalizes Section 2.3 (`\label{LDollar}`, `main.tex:104-106`) of Nevin George,
+This module formalizes Section 2.3 (`L_$`, `main.tex:104-106`) of Nevin George,
 *ALMA: Automata Learner using Modulo 2 Multiplicity Automata* (`arXiv:2301.04077`), along with
 the lasso characterization of NBA acceptance on ultimately periodic words used by both the
 Calbrix–Nivat–Podelski theorem and Appendix A Algorithm 1:
@@ -774,5 +774,7 @@ theorem dollarLanguage_isRegular {Sym : Type} {L : ωLanguage Sym} (h : L.IsRegu
       ⟨u, v, rfl, hvne, hU, rfl⟩
 
 end BuchiAndCNP
+
+attribute [nolint defsWithUnderscore] repeatWord
 
 end Papers.arxiv_2301_04077

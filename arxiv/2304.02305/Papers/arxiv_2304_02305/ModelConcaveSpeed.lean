@@ -42,47 +42,47 @@ two-group biased-movement model when `f = modelF Ci Cg Di Dg` is strictly concav
   `exists_admissible_literal_negspeeds_wavefronts`, `cor_messi_repaired`,
   `cor_messi_literal_false`, `cor_messi_literal_model_counterexample`,
   `exists_admissible_cor_messi_params`, `rem_negative_speeds`,
-  `exists_admissible_rem_negative_speeds`: divided (`\eqref{e:negspeeds}`) and cleared-denominator
-  (`\eqref{e:ppems}`) negative-speed criteria, non-vacuity with nonempty wavefronts, repaired
-  Corollary `\ref{cor:messi}`, universal refutation and concrete 8-tuple counterexample for the
+  `exists_admissible_rem_negative_speeds`: divided ((4.19)) and cleared-denominator
+  ((4.20)) negative-speed criteria, non-vacuity with nonempty wavefronts, repaired
+  Corollary 4.2, universal refutation and concrete 8-tuple counterexample for the
   divided form, joint non-vacuity witness, triangle negative-speed criterion, and witness.
 - `rem_ext_per_tendsto`, `rem_ext_per_neg_speeds`: boundary limit `τ(ω, γ, sd) → 3 E(ω, sd)`
   as `γ → α` and extinction (strictly negative speeds) when `E ≤ 0` or `τ < 0`.
 
 ## Source correspondence
 
-Formalizes Section 1 (`\eqref{e:ppoo}`, `\eqref{e:triangleT}`, `L453-465`) and Section 4.1
-(`L1429-1631`) of `BCM5-arxiv-april2023.tex` (`arXiv:2304.02305`):
-- `\eqref{e:tau}`: `sInf_diffQuot_modelF_eq_tauFunc`; `\ref{lem:tau}`, `\eqref{e:equa1}`:
-  `lemma_tau`; `\ref{r:RR}`: `rem_RR`.
-- `\eqref{e:ooofs}`: `model_sSup_sqrt_intMeanDiffQuot_alpha_le_simplified`; `\ref{t:allk}`
-  (`\eqref{e:ppoo}`): `theorem_allk`; `\ref{rem}`: `rem_positive_speeds`,
+Formalizes Section 2 ((2.23), (2.24)) and Section 4.1 of `BCM5-arxiv-april2023.tex`
+(`arXiv:2304.02305`):
+- (4.15): `sInf_diffQuot_modelF_eq_tauFunc`; Lemma 4.3, (4.16):
+  `lemma_tau`; Remark 4.5: `rem_RR`.
+- (4.18): `model_sSup_sqrt_intMeanDiffQuot_alpha_le_simplified`; Theorem 4.2
+  ((2.24)): `theorem_allk`; Remark 4.6: `rem_positive_speeds`,
   `exists_admissible_positive_speed_wavefronts`.
-- `\ref{t:modelc<0}` (`\eqref{e:negspeeds}`): `theorem_model_neg_speeds`,
+- Theorem 4.3 ((4.19)): `theorem_model_neg_speeds`,
   `theorem_model_neg_speeds_ppems`, `exists_admissible_literal_negspeeds_wavefronts`.
-- `\ref{cor:messi}` (`\eqref{e:ppems}`): `cor_messi_repaired`, `cor_messi_literal_false`,
+- Corollary 4.2 ((4.20)): `cor_messi_repaired`, `cor_messi_literal_false`,
   `cor_messi_literal_model_counterexample`, `exists_admissible_cor_messi_params`.
-- `\ref{rem:negative}`: `rem_negative_speeds`, `exists_admissible_rem_negative_speeds`.
-- `\ref{r:ext-per}`: `rem_ext_per_tendsto`, `rem_ext_per_neg_speeds`.
+- Remark 4.7: `rem_negative_speeds`, `exists_admissible_rem_negative_speeds`.
+- Remark 4.8: `rem_ext_per_tendsto`, `rem_ext_per_neg_speeds`.
 
 ## Formalization notes
 
-- In Corollary `\ref{cor:messi}` (`BCM5-arxiv-april2023.tex`, `arXiv:2304.02305`), the proof
-  rewrites `\eqref{e:negspeeds}` as `\eqref{e:ppems}` and notes `E(ω, s d) < 0` for
+- In Corollary 4.2 (`BCM5-arxiv-april2023.tex`, `arXiv:2304.02305`), the proof
+  rewrites (4.19) as (4.20) and notes `E(ω, s d) < 0` for
   `4 < d < (5 + 2√3) / 2`. Since `E < 0` reverses division by `E`, the literal divided
-  inequality `\eqref{e:negspeeds}` fails across this entire regime (`cor_messi_literal_false`
+  inequality (4.19) fails across this entire regime (`cor_messi_literal_false`
   establishes universal failure for all admissible parameters, and
   `cor_messi_literal_model_counterexample` gives a concrete 8-tuple witness), whereas
-  `\eqref{e:ppems}` holds and yields `admissibleSpeeds ⊆ Iio 0` (`cor_messi_repaired`).
-- Remark `\ref{rem:negative}` (`L1620-1624`) invokes `\eqref{e:restr2}` (`0 ≤ s d ≤ 3 / 2`) while
-  relying on Corollary `\ref{cor:messi}` via `\eqref{e:ppems}`; `rem_negative_speeds` formalizes
+  (4.20) holds and yields `admissibleSpeeds ⊆ Iio 0` (`cor_messi_repaired`).
+- Remark 4.7 invokes (2.21) (`0 ≤ s d ≤ 3 / 2`) while
+  relying on Corollary 4.2 via (4.20); `rem_negative_speeds` formalizes
   this regime via `cor_messi_repaired`.
-- Remark `\ref{r:ext-per}` (`L1626-1631`) swaps the arguments of `\tau` as
-  `\tau(\omega, s d, \gamma)` instead of `\tau(\omega, \gamma, s d)` as defined in
-  `\eqref{e:tau}` and deduces negative wavefront speeds near `\gamma ≈ \alpha` from
-  `\tau(\omega, \gamma, s d) → 3 E(\omega, s d)`; `rem_ext_per_tendsto` proves this boundary
+- Remark 4.8 swaps the arguments of `τ` as
+  `τ(ω, s d, γ)` instead of `τ(ω, γ, s d)` as defined in
+  (4.15) and deduces negative wavefront speeds near `γ ≈ α` from
+  `τ(ω, γ, s d) → 3 E(ω, s d)`; `rem_ext_per_tendsto` proves this boundary
   limit, and `rem_ext_per_neg_speeds` establishes `admissibleSpeeds ⊆ Iio 0` directly from
-  `E(ω, s d) ≤ 0` (via `\eqref{e:ppems}`) and unconditionally from `τ(ω, γ, s d) < 0` (via
+  `E(ω, s d) ≤ 0` (via (4.20)) and unconditionally from `τ(ω, γ, s d) < 0` (via
   `sInf_diffQuot_modelF_eq_tauFunc` and `admissibleSpeeds_subset_Iio_of_cond`).
 -/
 
@@ -452,7 +452,7 @@ theorem theorem_allk {Ci Cg Di Dg lamI lamG kI kG : ℝ}
   exact admissibleSpeeds_eq_empty_or_pos_of_cond hadm.isForwardBackwardBistable (by linarith)
 
 /-- Existence of decreasing wavefronts with strictly positive speeds when `d > 4 + 2 √3`,
-`(r_i, λ_g) ∈ regionRtilde d ∩ triangleTg Cg Dg d`, `0 ≤ s d ≤ 3 / 2`, and `\eqref{e:ppoo}`
+`(r_i, λ_g) ∈ regionRtilde d ∩ triangleTg Cg Dg d`, `0 ≤ s d ≤ 3 / 2`, and (2.24)
 holds. -/
 theorem rem_positive_speeds {Ci Cg Di Dg lamI lamG kI kG : ℝ}
     (hCg : Cg < 0) (hDg : 0 < Dg) (hDi : 4 * Dg < Di) (hkG : kG = 0)
@@ -479,7 +479,7 @@ theorem rem_positive_speeds {Ci Cg Di Dg lamI lamG kI kG : ℝ}
 
 /-- Joint non-vacuity witness for positive-speed wavefronts: exhibits an explicit admissible
 8-tuple `(C_i, C_g, D_i, D_g, λ_i, λ_g, k_i, k_g)` satisfying strict concavity of `modelF`,
-`4 + 2 √3 < d`, `(r_i, λ_g) ∈ regionRtilde d ∩ triangleTg Cg Dg d`, `\eqref{e:ppoo}`, and
+`4 + 2 √3 < d`, `(r_i, λ_g) ∈ regionRtilde d ∩ triangleTg Cg Dg d`, (2.24), and
 admitting at least one strictly positive wavefront speed. -/
 theorem exists_admissible_positive_speed_wavefronts :
     ∃ Ci Cg Di Dg lamI lamG kI kG : ℝ,
@@ -529,7 +529,7 @@ theorem exists_admissible_positive_speed_wavefronts :
 /-! ## Section 3: Negative-Speed Criteria, Repaired Corollary, and Extinction Limit -/
 
 /-- Negative-speed theorem in literal divided form: under `IsModelAdmissible`, strict concavity
-of `modelF`, and `\eqref{e:negspeeds}`, every admissible wavefront speed is strictly negative. -/
+of `modelF`, and (4.19), every admissible wavefront speed is strictly negative. -/
 theorem theorem_model_neg_speeds {Ci Cg Di Dg lamI lamG kI kG : ℝ}
     (hadm : IsModelAdmissible Ci Cg Di Dg lamI lamG kI kG)
     (hconc : StrictConcaveOn ℝ (Icc 0 1) (modelF Ci Cg Di Dg))
@@ -559,7 +559,7 @@ theorem theorem_model_neg_speeds {Ci Cg Di Dg lamI lamG kI kG : ℝ}
   exact admissible_neg_speeds_of_ppems hadm
     (by rw [eFunc_def] at hE_pos ⊢; exact (lt_div_iff₀ hE_pos).mp hnegspeeds)
 
-/-- Negative-speed theorem in cleared-denominator form `\eqref{e:ppems}`: holds regardless of the
+/-- Negative-speed theorem in cleared-denominator form (4.20): holds regardless of the
 sign of `eFunc (modelOmega Di Dg) (modelS Ci Cg * modelRatioD Di Dg)`. -/
 theorem theorem_model_neg_speeds_ppems {Ci Cg Di Dg lamI lamG kI kG : ℝ}
     (hadm : IsModelAdmissible Ci Cg Di Dg lamI lamG kI kG)
@@ -578,7 +578,7 @@ theorem theorem_model_neg_speeds_ppems {Ci Cg Di Dg lamI lamG kI kG : ℝ}
   · exact False.elim (hneg hsd.1)
 
 /-- Joint non-vacuity witness for literal `theorem_model_neg_speeds` WITH nonempty wavefronts:
-exhibits an explicit admissible 8-tuple satisfying strict concavity, literal `\eqref{e:negspeeds}`,
+exhibits an explicit admissible 8-tuple satisfying strict concavity, literal (4.19),
 `(admissibleSpeeds ...).Nonempty`, and `admissibleSpeeds ... ⊆ Iio 0`. -/
 theorem exists_admissible_literal_negspeeds_wavefronts :
     ∃ Ci Cg Di Dg lamI lamG kI kG : ℝ,
@@ -656,7 +656,7 @@ theorem exists_admissible_literal_negspeeds_wavefronts :
     theorem_model_neg_speeds hadm hconc hnegspeeds⟩
 
 /-- Repaired negative-speed corollary for `4 < d < (5 + 2 √3) / 2` under `0 ≤ s d ≤ 3 / 2`:
-establishes both the cleared-denominator condition `\eqref{e:ppems}` and that every admissible
+establishes both the cleared-denominator condition (4.20) and that every admissible
 wavefront speed is strictly negative. -/
 theorem cor_messi_repaired {Ci Cg Di Dg lamI lamG kI kG : ℝ}
     (hadm : IsModelAdmissible Ci Cg Di Dg lamI lamG kI kG)
@@ -680,12 +680,12 @@ theorem cor_messi_repaired {Ci Cg Di Dg lamI lamG kI kG : ℝ}
   exact ⟨hppems, theorem_model_neg_speeds_ppems hadm
     (strictConcaveOn_of_sd_bounds hCg hDg hsd0 hsd1) hppems⟩
 
-/-- Universal refutation of the literal divided inequality `\eqref{e:negspeeds}` in Corollary
-`\ref{cor:messi}`: for all admissible parameters `(C_i, C_g, D_i, D_g, λ_i, λ_g, k_i, k_g)`
+/-- Universal refutation of the literal divided inequality (4.19) in Corollary
+4.2: for all admissible parameters `(C_i, C_g, D_i, D_g, λ_i, λ_g, k_i, k_g)`
 satisfying `0 ≤ s d ≤ 3 / 2` and `d < (5 + 2 √3) / 2` (so `4 < d < (5 + 2 √3) / 2`), the
 denominator `E(ω, s d)` is strictly negative, so dividing
 `E_g * E(ω, s d) < √((d - 1) ω (1 + ω) (2 - ω) ((1 + ω) μ - (2 - ω)))` by `E(ω, s d)` reverses
-the inequality and literal `\eqref{e:negspeeds}` fails across the entire parameter regime. -/
+the inequality and literal (4.19) fails across the entire parameter regime. -/
 theorem cor_messi_literal_false {Ci Cg Di Dg lamI lamG kI kG : ℝ}
     (hadm : IsModelAdmissible Ci Cg Di Dg lamI lamG kI kG)
     (hsd0 : 0 ≤ modelS Ci Cg * modelRatioD Di Dg)
@@ -767,7 +767,7 @@ theorem exists_admissible_cor_messi_params :
     (cor_messi_repaired hadm hsd0 hsd1 hd_hi).2⟩
 
 /-- Counterexample on a full admissible 8-tuple showing that the literal divided inequality
-`\eqref{e:negspeeds}` in Corollary `\ref{cor:messi}` fails when `4 < d < (5 + 2 √3) / 2` and
+(4.19) in Corollary 4.2 fails when `4 < d < (5 + 2 √3) / 2` and
 `0 ≤ s d ≤ 3 / 2` because the denominator `E(ω, s d)` is strictly negative. -/
 theorem cor_messi_literal_model_counterexample :
     ∃ Ci Cg Di Dg lamI lamG kI kG : ℝ,
@@ -857,9 +857,9 @@ theorem rem_ext_per_tendsto (Di Dg sd : ℝ) :
   refine ⟨?_, hval⟩
   rw [← hval]; exact hcont.continuousAt.tendsto
 
-/-- Extinction criterion (`\ref{r:ext-per}`): when `eFunc ω (s d) ≤ 0` or when
+/-- Extinction criterion (Remark 4.8): when `eFunc ω (s d) ≤ 0` or when
 `tauFunc ω γ (s d) < 0`, every admissible wavefront speed is strictly negative. The first branch
-yields `\eqref{e:ppems}` directly since `E_g > 0` and `√((d - 1) A(ω) B(ω)) > 0`, while the
+yields (4.20) directly since `E_g > 0` and `√((d - 1) A(ω) B(ω)) > 0`, while the
 second branch applies `sInf_diffQuot_modelF_eq_tauFunc` and `admissibleSpeeds_subset_Iio_of_cond`
 without requiring `γ ≈ α` or `3 * E ≤ τ`. -/
 theorem rem_ext_per_neg_speeds {Ci Cg Di Dg lamI lamG kI kG : ℝ}

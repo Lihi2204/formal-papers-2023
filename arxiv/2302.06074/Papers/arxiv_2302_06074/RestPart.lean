@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xian Wu Lvzhou Li, "Asymptotically optimal
-   synthesis of reversible circuits", arXiv:2302.06074, https://arxiv.org/abs/2302.06074, DOI:
+   synthesis of reversible circuits", arXiv:2302.06074v1, https://arxiv.org/abs/2302.06074, DOI:
    https://doi.org/10.1016/j.ic.2024.105235. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,12 +24,12 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Improved Decomposition of the Rest Part (Section 4: Lemma 10 and Theorem 3)
+# Improved Decomposition of the Rest Part (Section 4: Lemma 12 and Theorem 13)
 
-This module formalizes Section 4 of arXiv:2302.06074 ("Asymptotically optimal synthesis of
-reversible circuits" by Xian Wu Lvzhou Li): the distinct-pair selection lemma (**Lemma 10**),
+This module formalizes Section 4 of arXiv:2302.06074v1 ("Asymptotically optimal synthesis of
+reversible circuits" by Xian Wu Lvzhou Li): the distinct-pair selection lemma (**Lemma 12**),
 the improved `2^{n/2 - 1} (4n + 64 log n + O(1))` synthesis algorithm
-for the rest part `P_r` with `|S_{P_r}| ≤ 2^{n/2 - 1}` (**Section 4 Theorem**, `main.tex:669-671`),
+for the rest part `P_r` with `|S_{P_r}| ≤ 2^{n/2 - 1}` (**Theorem 13**, `main.tex:669-671`),
 the exact determinant obstruction explaining why synthesis of odd permutations over
 `sec4GateLibrary` on `n ≥ 4` qubits holds up to global phase, and the worked `n = 8, m = 3`
 `P_{map}` example (`main.tex:723-725`).
@@ -42,13 +42,13 @@ the exact determinant obstruction explaining why synthesis of odd permutations o
   `n ≥ 4` qubits showing every circuit over `sec4GateLibrary` has determinant `1`, so odd
   permutations cannot be realized with global phase `1` over `sec4GateLibrary`, with an explicit
   `n = 4` standing-hypothesis non-vacuity witness.
-* `Papers.arxiv_2302_06074.rest_part_synthesis_sec4`: **Section 4 Theorem** (`main.tex:669-671`)
+* `Papers.arxiv_2302_06074.rest_part_synthesis_sec4`: **Theorem 13** (`main.tex:669-671`)
   over `sec4GateLibrary` (up to global phase, hence exact deterministic measurement outcomes) with
   gate bound `2^{n/2 - 1} (4n + 64 * Real.log n + C)`.
 * `Papers.arxiv_2302_06074.rest_part_synthesis_sec4_log2`: base-2 logarithm (`Real.logb 2 n`)
-  companion of the Section 4 Theorem over `sec4GateLibrary`.
-* `Papers.arxiv_2302_06074.rest_part_synthesis_main`: exact global-phase-`1` companion of the
-  Section 4 Theorem over `mainGateLibrary n`.
+  companion of Theorem 13 over `sec4GateLibrary`.
+* `Papers.arxiv_2302_06074.rest_part_synthesis_main`: exact global-phase-`1` companion of
+  Theorem 13 over `mainGateLibrary n`.
 * `Papers.arxiv_2302_06074.worked_example_sec4_pmap_n8`: verification of the Section 4
   `n = 8, m = 3` `P_{map}` example on `e_6, e_7, e_8` (`main.tex:723-725`).
 -/
@@ -546,7 +546,7 @@ private lemma changedSet_inv_card {n : ℕ} (f : Equiv.Perm (Fin n → Bool)) :
         _ = x := by simp
   rw [heq]
 
-/-- **Section 4 Theorem (`main.tex:669-671`)**: there exists a universal constant `C > 0` such that
+/-- **Theorem 13 (`main.tex:669-671`)**: there exists a universal constant `C > 0` such that
 for all `n ≥ 2` and any rest-part reversible function `f` with `|S_f| ≤ 2^{n/2 - 1}`, there exists
 an `n`-qubit circuit over `sec4GateLibrary` computing `f` up to global phase (hence with exact
 deterministic measurement outcome `f x` on every basis state `|x⟩`) using at most
@@ -572,7 +572,7 @@ theorem rest_part_synthesis_sec4 :
         ⟨toffoliCircuitSec4 c₁ c₂ w h₁₂ h₁ h₂, h.1, le_of_eq h.2.1, h.2.2⟩
     let g := f⁻¹
     have hg_card : (changedSet g).card = (changedSet f).card := changedSet_inv_card f
-    -- Handle 0 ∈ changedSet g with at most one Lemma-4 swap
+    -- Handle 0 ∈ changedSet g with at most one Lemma-5 swap
     have hstep0 : ∃ (C0 : Circuit n) (p0 : Equiv.Perm (Fin n → Bool)),
         C0.IsOver sec4GateLibrary ∧ C0.length ≤ 64 * n ^ 2 ∧
         ComputesPermUpToPhase C0 p0 ∧
@@ -671,7 +671,7 @@ theorem rest_part_synthesis_sec4 :
     have hn_nn : (0 : ℝ) ≤ (n : ℝ) := by positivity
     nlinarith
 
-/-- Base-2 logarithm companion of the Section 4 Theorem (`main.tex:669-671`): over
+/-- Base-2 logarithm companion of Theorem 13 (`main.tex:669-671`): over
 `sec4GateLibrary`, any rest-part function with `|S_f| ≤ 2^{n/2 - 1}` is synthesized up to global
 phase in at most `2^{n/2 - 1} * (4 * n + 64 * Real.logb 2 n + C)` elementary gates. -/
 theorem rest_part_synthesis_sec4_log2 :
@@ -701,8 +701,8 @@ theorem rest_part_synthesis_sec4_log2 :
     _ ≤ (2 : ℝ) ^ ((n : ℝ) / 2 - 1) * (4 * (n : ℝ) + 64 * Real.logb 2 (n : ℝ) + C) :=
         mul_le_mul_of_nonneg_left (by linarith) hpow_nn
 
-/-- Exact global-phase-`1` companion of the Section 4 Theorem over `mainGateLibrary n`: any
-rest-part reversible function `f` with `|S_f| ≤ 2^{n/2 - 1}` is implemented with exact global
+/-- Exact global-phase-`1` companion of Theorem 13 (`main.tex:669-671`) over `mainGateLibrary n`:
+any rest-part reversible function `f` with `|S_f| ≤ 2^{n/2 - 1}` is implemented with exact global
 phase `1` over `mainGateLibrary n` in at most `2^{n/2 - 1} * (4 * n + 64 * Real.log n + C)`
 elementary gates. -/
 theorem rest_part_synthesis_main :

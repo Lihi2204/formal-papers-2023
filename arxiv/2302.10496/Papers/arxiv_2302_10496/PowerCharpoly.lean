@@ -11,8 +11,9 @@ module
 -/
 
 public import Papers.arxiv_2302_10496.CharpolyDefs
-public import Papers.arxiv_2302_10496.CoveringWalks
-public import Papers.arxiv_2302_10496.PowerEigenvalues
+
+import Papers.arxiv_2302_10496.CoveringWalks
+import Papers.arxiv_2302_10496.PowerEigenvalues
 
 /-!
 # Characteristic Polynomial of Power Hypergraphs (Section 5, Theorem 5.1)
@@ -30,11 +31,13 @@ finite simple graph `G` and every uniformity `k ≥ 3`:
   and `powerCharpoly_eq_prod_natFloor`: exact factorization
   `φ_{G^{(k)}}(λ) = λ^{μ_0(k)} ∏_{i=1}^{ς} (λ^k - σ_i^2)^{μ_i(k)}`.
 
-These theorems use `Hypermatrix.exists_hypermatrixDetPoly` and
-`Hypermatrix.spectralMoment_eq_shaoQiHuTraceSum` via `PaperLib.LinearAlgebra.NonnegativeTensor`.
+All results in this module hold under standard Lean axioms (`propext`, `Classical.choice`,
+`Quot.sound`), using `Hypermatrix.exists_hypermatrixDetPoly` and
+`Hypermatrix.spectralMoment_eq_shaoQiHuTraceSum` (both proved in
+`PaperLib.LinearAlgebra.NonnegativeTensor` under standard Lean axioms).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2302_10496
 
@@ -195,7 +198,7 @@ theorem powerZeroMult_eq_algMultiplicity_zero {V : Type*} [Fintype V] [Decidable
   rw [hsum]
   linarith
 
-/-- Theorem 5.1 (`\label{pro5.1}`, canonical `algMultiplicity`/`orbitMultiplicity` form):
+/-- Theorem 5.1 (`sp21feb.tex`:698–705, canonical `algMultiplicity`/`orbitMultiplicity` form):
 for any nonempty finite graph `G` and `3 ≤ k`, `powerCharpoly G k` factors as
 `X ^ algMultiplicity 0 * ∏ i : EigSqIdx G, (X ^ k - C (σ_i^2)) ^ orbitMultiplicity (σ_i^2)`. -/
 theorem powerCharpoly_eq_pow_mul_prod_orbitMultiplicity {V : Type*} [Fintype V] [DecidableEq V]
@@ -237,7 +240,7 @@ theorem powerCharpoly_eq_pow_mul_prod_orbitMultiplicity {V : Type*} [Fintype V] 
     have hspec := Classical.choose_spec (hrange.symm ▸ hs : s ∈ Set.range (eigSqVal G))
     simp [hspec]
 
-/-- Theorem 5.1 (`\label{pro5.1}`, exact integer-exponent form on `powerZeroMult` and
+/-- Theorem 5.1 (`sp21feb.tex`:698–705, exact integer-exponent form on `powerZeroMult` and
 `powerMultVec`): for any nonempty finite graph `G` and `3 ≤ k`, `powerZeroMult G k` and every
 `powerMultVec G k i` are natural numbers `(m₀ : ℝ)` and `(m i : ℝ)` such that
 `powerCharpoly G k = X ^ m₀ * ∏ i : EigSqIdx G, (X ^ k - C (eigSqVal G i)) ^ (m i)`. -/
@@ -257,7 +260,7 @@ theorem exists_nat_eq_powerMultVec_and_powerCharpoly {V : Type*} [Fintype V] [De
     fun i ↦ (powerMultVec_eq_orbitMultiplicity G hk i).symm, ?_⟩
   rw [powerCharpoly_eq_pow_mul_prod_orbitMultiplicity G hk]
 
-/-- Theorem 5.1 (`\label{pro5.1}`, closed `Nat.floor` form):
+/-- Theorem 5.1 (`sp21feb.tex`:698–705, closed `Nat.floor` form):
 `powerCharpoly G k = X ^ ⌊μ_0(k)⌋₊ * ∏ i : EigSqIdx G, (X ^ k - C (σ_i^2)) ^ ⌊μ_i(k)⌋₊`, where
 `⌊μ_0(k)⌋₊` and `⌊μ_i(k)⌋₊` cast back to `μ_0(k)` and `μ_i(k)` without rounding. -/
 theorem powerCharpoly_eq_prod_natFloor {V : Type*} [Fintype V] [DecidableEq V] [Nonempty V]

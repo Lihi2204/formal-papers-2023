@@ -17,39 +17,40 @@ public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.MeasureTheory.Measure.Haar.Basic
 public import Mathlib.MeasureTheory.Measure.Haar.Unique
 public import Mathlib.Probability.ProductMeasure
-public import Papers.arxiv_2307_12007.RestrictedProducts
+public import Papers.arxiv_2307_12007.RestrictedRegularHaar
 
 import Mathlib.MeasureTheory.Group.AddCircle
 import Mathlib.MeasureTheory.Group.Circle
 import Mathlib.MeasureTheory.Group.Integral
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
-import Mathlib.MeasureTheory.Integral.Prod
-import Mathlib.Topology.Metrizable.Urysohn
+import Mathlib.Topology.UrysohnsLemma
 
 /-!
 # Haar Measures, Integration, and Pure Tensors on Restricted Direct Products
 
-This module formalizes the measure-theoretic part of Section 1.3 (`\label{prop2}` and
-`\label{prop3}`(i)–(ii)) of Subham De, *Meromorphic Continuation Of Global Zeta Function For Number
-Fields* (`arXiv:2307.12007v1`), in Lean with standard axioms. Orthogonality on compact open
-subgroups, `\label{prop3}`(iii), dual Haar volume duality, and Section 1.3
-counterexamples are formalized in `Papers.arxiv-2307.12007.RestrictedFourier`.
+This module formalizes the measure-theoretic part of Section 1.3 (Propositions 1.3.1–1.3.2) of
+Subham De, *Meromorphic Continuation Of Global Zeta Function For Number Fields*
+(`arXiv:2307.12007v1`), in Lean with standard Lean axioms, without countability or
+second-countability assumptions. Orthogonality on compact open subgroups, Proposition 1.3.2(iii),
+dual Haar volume duality, and Section 1.3 counterexamples are formalized in
+`Papers.arxiv_2307_12007.RestrictedFourier`.
 
 ## Main declarations
 
 * `Papers.arxiv_2307_12007.probSubgroupMeasure`,
   `Papers.arxiv_2307_12007.stageHaarMeasure`,
   `Papers.arxiv_2307_12007.restrictedHaarMeasure`: normalized compact-subgroup Haar measures,
-  finite-stage product Haar measures on $G_S$, and the glued left Haar measure
+  regular finite-stage product Haar measures on $G_S$, and the glued regular left Haar measure
   $dg = \prod_\nu dg_\nu$ on `RestrictedDirectProduct I_inf G H`.
 * `Papers.arxiv_2307_12007.isHaarMeasure_restrictedHaarMeasure`,
+  `Papers.arxiv_2307_12007.regular_restrictedHaarMeasure`,
   `Papers.arxiv_2307_12007.restrictedHaarMeasure_comap_stageSubgroup`,
   `Papers.arxiv_2307_12007.restrictedHaarMeasure_restrict_stageSubgroup`,
-  `Papers.arxiv_2307_12007.unique_restrictedHaarMeasure`: existence, stage-restriction
+  `Papers.arxiv_2307_12007.unique_restrictedHaarMeasure`: existence, regularity, stage-restriction
   compatibility for every finite $S \supseteq I_\infty$, and uniqueness of $dg$.
 * `Papers.arxiv_2307_12007.tendsto_integral_stageSubgroup_of_integrable`,
   `Papers.arxiv_2307_12007.lintegral_eq_iSup_stageSubgroup`: stage exhaustion for $L^1(G, dg)$
-  and nonnegative measurable functions.
+  and nonnegative continuous functions.
 * `Papers.arxiv_2307_12007.restrictedTensorProd`,
   `Papers.arxiv_2307_12007.continuous_restrictedTensorProd`,
   `Papers.arxiv_2307_12007.integral_stageSubgroup_restrictedTensorProd`,
@@ -57,19 +58,6 @@ counterexamples are formalized in `Papers.arxiv-2307.12007.RestrictedFourier`.
   `Papers.arxiv_2307_12007.integral_restrictedTensorProd_of_prod_lt_top`: pure tensor products
   $\prod_\nu f_\nu(g_\nu)$, continuity, stage-integral factorization, and Fubini factorization
   under $\prod_\nu \int_{G_\nu} \|f_\nu(g_\nu)\|\,dg_\nu < \infty$.
-
-## Source correspondence
-
-* Section 1.3 (`arXiv:2307.12007v1`, lines 207–247):
-  - `\label{prop2}` (eq. `\label{2}`, lines 208–223): `stageHaarMeasure`,
-    `restrictedHaarMeasure`, `isHaarMeasure_restrictedHaarMeasure`,
-    `restrictedHaarMeasure_restrict_stageSubgroup`, `unique_restrictedHaarMeasure`.
-  - `\label{prop3}`(i) (lines 228–233): `tendsto_integral_stageSubgroup_of_integrable`,
-    `lintegral_eq_iSup_stageSubgroup`.
-  - `\label{prop3}`(ii) (eq. `\label{4}`, lines 234–247): `restrictedTensorProd`,
-    `continuous_restrictedTensorProd`, `integral_stageSubgroup_restrictedTensorProd`,
-    `integrable_restrictedTensorProd_of_prod_lt_top`,
-    `integral_restrictedTensorProd_of_prod_lt_top`.
 -/
 
 public section
@@ -89,7 +77,8 @@ section StageAndRestrictedHaar
 
 /-- Probability-normalized Haar measure `(μ₀ H₀)⁻¹ • μ₀.comap Subtype.val` on a compact open
 subgroup `H₀ ≤ G₀`. -/
-@[expose] def probSubgroupMeasure {G₀ : Type*} [Group G₀]
+@[expose, nolint defsWithUnderscore]
+def probSubgroupMeasure {G₀ : Type*} [Group G₀]
     [MeasurableSpace G₀] (μ₀ : Measure G₀) (H₀ : Subgroup G₀) : Measure H₀ :=
   (μ₀ (H₀ : Set G₀))⁻¹ • μ₀.comap Subtype.val
 
@@ -114,10 +103,11 @@ theorem isProbabilityMeasure_probSubgroupMeasure {G₀ : Type*} [Group G₀] [To
     IsProbabilityMeasure (probSubgroupMeasure μ₀ H₀) := by
   have hmeas : MeasurableSet (H₀ : Set G₀) := hCompact.isClosed.measurableSet
   have hpos : 0 < μ₀ (H₀ : Set G₀) := hOpen.measure_pos μ₀ ⟨1, H₀.one_mem⟩
+  have htop : μ₀ (H₀ : Set G₀) ≠ ⊤ := hCompact.measure_lt_top.ne
   refine ⟨?_⟩
   rw [probSubgroupMeasure_def, smul_apply, comap_subtype_val_subgroup_apply μ₀ hmeas,
-    Set.image_univ, Subtype.range_coe, smul_eq_mul,
-    ENNReal.inv_mul_cancel hpos.ne' hCompact.measure_lt_top.ne]
+    Set.image_univ, Subtype.range_coe_subtype, SetLike.setOfPred_mem_eq, smul_eq_mul]
+  exact ENNReal.inv_mul_cancel hpos.ne' htop
 
 theorem isHaarMeasure_probSubgroupMeasure {G₀ : Type*} [Group G₀] [TopologicalSpace G₀]
     [IsTopologicalGroup G₀] [T2Space G₀]
@@ -132,24 +122,27 @@ theorem isHaarMeasure_probSubgroupMeasure {G₀ : Type*} [Group G₀] [Topologic
     rw [Measure.map_apply (measurable_const_mul h) hA, probSubgroupMeasure_def, smul_apply,
       smul_apply, comap_subtype_val_subgroup_apply μ₀ hmeas,
       comap_subtype_val_subgroup_apply μ₀ hmeas]
-    congr 1
-    have himg : Subtype.val '' ((fun x : H₀ ↦ h * x) ⁻¹' A) =
-        (fun y : G₀ ↦ (h : G₀) * y) ⁻¹' (Subtype.val '' A) := by
-      ext y; refine ⟨by rintro ⟨x, hx, rfl⟩; exact ⟨h * x, hx, rfl⟩, ?_⟩
-      rintro ⟨x, hx, hy⟩
-      have hhy : (h : G₀) * y = (x : G₀) := hy.symm
-      have hyH : y ∈ H₀ := by
-        have hx' : (h : G₀) * y ∈ H₀ := hhy ▸ x.2
-        simpa using H₀.mul_mem (H₀.inv_mem h.2) hx'
-      refine ⟨⟨y, hyH⟩, ?_, rfl⟩
-      have hx' : h * ⟨y, hyH⟩ = x := Subtype.ext hhy
-      change h * ⟨y, hyH⟩ ∈ A; rwa [hx']
+    have himg : Subtype.val '' ((h * ·) ⁻¹' A) = ((h : G₀) * ·) ⁻¹' (Subtype.val '' A) := by
+      ext x
+      simp only [Set.mem_image, Set.mem_preimage]
+      refine ⟨?_, ?_⟩
+      · rintro ⟨y, hy, rfl⟩
+        exact ⟨h * y, hy, by simp⟩
+      · rintro ⟨y, hy, hxy⟩
+        have hxH : x ∈ H₀ := by
+          have hx_eq : x = (h : G₀)⁻¹ * (y : G₀) := eq_inv_mul_of_mul_eq hxy.symm
+          rw [hx_eq]
+          exact H₀.mul_mem (H₀.inv_mem h.2) y.2
+        refine ⟨⟨x, hxH⟩, ?_, rfl⟩
+        have hmul : h * ⟨x, hxH⟩ = y := Subtype.ext hxy.symm
+        simpa [hmul] using hy
     rw [himg, measure_preimage_mul]
   have _ : IsOpenPosMeasure (probSubgroupMeasure μ₀ H₀) := by
-    refine ⟨fun U hU hUne ↦ ?_⟩
+    refine ⟨fun U hU ⟨u, hu⟩ ↦ ?_⟩
     rw [probSubgroupMeasure_def, smul_apply, comap_subtype_val_subgroup_apply μ₀ hmeas, smul_eq_mul]
-    have hUpos := (hOpen.isOpenMap_subtype_val U hU).measure_pos μ₀ (hUne.image Subtype.val)
-    exact (ENNReal.mul_pos (ENNReal.inv_ne_zero.mpr hCompact.measure_lt_top.ne) hUpos.ne').ne'
+    have hU_open : IsOpen (Subtype.val '' U) := hOpen.isOpenEmbedding_subtypeVal.isOpenMap U hU
+    exact mul_ne_zero (ENNReal.inv_ne_zero.mpr hCompact.measure_lt_top.ne)
+      ((hU_open.measure_pos μ₀ ⟨u.1, u, hu, rfl⟩).ne')
   exact ⟨⟩
 
 theorem isMulLeftInvariant_infinitePi {ι : Type*} {H : ι → Type*} [∀ i, Group (H i)]
@@ -188,36 +181,108 @@ variable {I : Type*} (I_inf : Finset I) {G : I → Type*}
   [∀ ν, Group (G ν)] [∀ ν, TopologicalSpace (G ν)]
   [∀ ν, MeasurableSpace (G ν)] (H : ∀ ν, Subgroup (G ν))
 
-/-- Product Haar measure on `(∀ ν : S, G ν) × (∀ ν : {ν // ν ∉ S}, H ν)` for a finite stage
-`S ⊇ I_inf`, scaled by `∏ᶠ ν, if ν ∉ S then μ ν (H ν) else 1`. -/
-@[expose] def stageProdMeasure (μ : ∀ ν, Measure (G ν)) (S : Finset I) :
-    Measure ((∀ ν : S, G ν) × (∀ ν : {ν // ν ∉ S}, H ν)) :=
-  ((∏ᶠ ν, if ν ∉ S then μ ν (H ν) else 1) • Measure.pi (fun ν : S ↦ μ ν)).prod
-    (Measure.infinitePi (fun ν : {ν // ν ∉ S} ↦ probSubgroupMeasure (μ ν.1) (H ν.1)))
+private def stageCompactHaarProb
+    [∀ ν, IsTopologicalGroup (G ν)]
+    (S : Finset I) (hCompact : ∀ ν ∉ S, IsCompact (H ν : Set (G ν))) :
+    @Measure (∀ ν : {ν // ν ∉ S}, H ν) (borel (∀ ν : {ν // ν ∉ S}, H ν)) :=
+  let _ : ∀ ν : {ν // ν ∉ S}, CompactSpace (H ν) :=
+    fun ν ↦ isCompact_iff_compactSpace.mp (hCompact ν.1 ν.2)
+  let _ : MeasurableSpace (∀ ν : {ν // ν ∉ S}, H ν) := borel _
+  let _ : BorelSpace (∀ ν : {ν // ν ∉ S}, H ν) := ⟨rfl⟩
+  TauCeti.haarProb (∀ ν : {ν // ν ∉ S}, H ν)
+
+omit [∀ ν, MeasurableSpace (G ν)] in
+private lemma isProbabilityMeasure_stageCompactHaarProb
+    [∀ ν, IsTopologicalGroup (G ν)]
+    (S : Finset I) (hCompact : ∀ ν ∉ S, IsCompact (H ν : Set (G ν))) :
+    @IsProbabilityMeasure _ (borel _) (stageCompactHaarProb H S hCompact) := by
+  let _ : ∀ ν : {ν // ν ∉ S}, CompactSpace (H ν) :=
+    fun ν ↦ isCompact_iff_compactSpace.mp (hCompact ν.1 ν.2)
+  let _ : MeasurableSpace (∀ ν : {ν // ν ∉ S}, H ν) := borel _
+  let _ : BorelSpace (∀ ν : {ν // ν ∉ S}, H ν) := ⟨rfl⟩
+  exact TauCeti.isProbabilityMeasure_haarProb _
+
+omit [∀ ν, MeasurableSpace (G ν)] in
+private lemma isHaarMeasure_stageCompactHaarProb
+    [∀ ν, IsTopologicalGroup (G ν)]
+    (S : Finset I) (hCompact : ∀ ν ∉ S, IsCompact (H ν : Set (G ν))) :
+    @IsHaarMeasure _ _ _ (borel _) (stageCompactHaarProb H S hCompact) := by
+  let _ : ∀ ν : {ν // ν ∉ S}, CompactSpace (H ν) :=
+    fun ν ↦ isCompact_iff_compactSpace.mp (hCompact ν.1 ν.2)
+  let _ : MeasurableSpace (∀ ν : {ν // ν ∉ S}, H ν) := borel _
+  let _ : BorelSpace (∀ ν : {ν // ν ∉ S}, H ν) := ⟨rfl⟩
+  exact TauCeti.isHaarMeasure_haarProb _
+
+/-- Regular product Haar measure on `(∀ ν : S, G ν) × (∀ ν : {ν // ν ∉ S}, H ν)` (with `borel`)
+for a finite stage `S ⊇ I_inf`, scaled by `∏ᶠ ν, if ν ∉ S then μ ν (H ν) else 1`. -/
+@[nolint defsWithUnderscore]
+def stageProdMeasure (μ : ∀ ν, Measure (G ν)) (S : Finset I) :
+    @Measure ((∀ ν : S, G ν) × (∀ ν : {ν // ν ∉ S}, H ν))
+      (borel ((∀ ν : S, G ν) × (∀ ν : {ν // ν ∉ S}, H ν))) :=
+  if h : (∀ ν, IsTopologicalGroup (G ν)) ∧ (∀ ν, LocallyCompactSpace (G ν)) ∧
+      (∀ ν, T2Space (G ν)) ∧ (∀ ν, BorelSpace (G ν)) ∧
+      (∀ ν, IsHaarMeasure (μ ν)) ∧ (∀ ν ∉ S, IsCompact (H ν : Set (G ν))) then
+    let _ := h.1
+    let _ := h.2.1
+    let _ := h.2.2.1
+    let _ := h.2.2.2.1
+    let _ := h.2.2.2.2.1
+    let hComp := h.2.2.2.2.2
+    let _ : ∀ ν : {ν // ν ∉ S}, CompactSpace (H ν) :=
+      fun ν ↦ isCompact_iff_compactSpace.mp (hComp ν.1 ν.2)
+    let _ : MeasurableSpace (∀ ν : S, G ν) := borel _
+    let _ : BorelSpace (∀ ν : S, G ν) := ⟨rfl⟩
+    let _ : MeasurableSpace (∀ ν : {ν // ν ∉ S}, H ν) := borel _
+    let _ : BorelSpace (∀ ν : {ν // ν ∉ S}, H ν) := ⟨rfl⟩
+    let _ : MeasurableSpace ((∀ ν : S, G ν) × (∀ ν : {ν // ν ∉ S}, H ν)) := borel _
+    let _ : BorelSpace ((∀ ν : S, G ν) × (∀ ν : {ν // ν ∉ S}, H ν)) := ⟨rfl⟩
+    let _ : IsHaarMeasure (finsetPiRegularHaar μ S) := isHaarMeasure_finsetPiRegularHaar μ S
+    let _ : IsHaarMeasure (stageCompactHaarProb H S hComp) :=
+      isHaarMeasure_stageCompactHaarProb H S hComp
+    (∏ᶠ ν, if ν ∉ S then μ ν (H ν) else 1) •
+      prodRegularHaar (finsetPiRegularHaar μ S) (stageCompactHaarProb H S hComp)
+  else 0
+
+private lemma stageProdMeasure_eq
+    [∀ ν, IsTopologicalGroup (G ν)] [∀ ν, LocallyCompactSpace (G ν)]
+    [∀ ν, T2Space (G ν)] [∀ ν, BorelSpace (G ν)]
+    (μ : ∀ ν, Measure (G ν)) [∀ ν, IsHaarMeasure (μ ν)]
+    (S : Finset I) (hCompact : ∀ ν ∉ S, IsCompact (H ν : Set (G ν))) :
+    let _ : ∀ ν : {ν // ν ∉ S}, CompactSpace (H ν) :=
+      fun ν ↦ isCompact_iff_compactSpace.mp (hCompact ν.1 ν.2)
+    let _ : CompactSpace (∀ ν : {ν // ν ∉ S}, H ν) := Pi.compactSpace
+    let _ : LocallyCompactSpace (∀ ν : {ν // ν ∉ S}, H ν) := inferInstance
+    let _ : MeasurableSpace (∀ ν : S, G ν) := borel _
+    let _ : BorelSpace (∀ ν : S, G ν) := ⟨rfl⟩
+    let _ : MeasurableSpace (∀ ν : {ν // ν ∉ S}, H ν) := borel _
+    let _ : BorelSpace (∀ ν : {ν // ν ∉ S}, H ν) := ⟨rfl⟩
+    let _ : MeasurableSpace ((∀ ν : S, G ν) × (∀ ν : {ν // ν ∉ S}, H ν)) := borel _
+    let _ : BorelSpace ((∀ ν : S, G ν) × (∀ ν : {ν // ν ∉ S}, H ν)) := ⟨rfl⟩
+    let _ : IsHaarMeasure (finsetPiRegularHaar μ S) := isHaarMeasure_finsetPiRegularHaar μ S
+    let _ : IsHaarMeasure (stageCompactHaarProb H S hCompact) :=
+      isHaarMeasure_stageCompactHaarProb H S hCompact
+    stageProdMeasure H μ S = (∏ᶠ ν, if ν ∉ S then μ ν (H ν) else 1) •
+      prodRegularHaar (finsetPiRegularHaar μ S) (stageCompactHaarProb H S hCompact) := by
+  dsimp only [stageProdMeasure]
+  split_ifs with h
+  · rfl
+  · exact False.elim (h ⟨inferInstance, inferInstance, inferInstance, inferInstance,
+      inferInstance, hCompact⟩)
 
 /-- Stage product Haar measure `dg_S` on `stageSubgroup I_inf H S` (`I_inf ⊆ S`). -/
-@[expose] def stageHaarMeasure
+@[expose, nolint defsWithUnderscore]
+def stageHaarMeasure
     [MeasurableSpace (RestrictedDirectProduct I_inf G H)]
     (μ : ∀ ν, Measure (G ν)) {S : Finset I} (hS : I_inf ⊆ S) :
     Measure (stageSubgroup I_inf H S) :=
-  (stageProdMeasure H μ S).map (stageSubgroupEquiv I_inf H S hS).symm
+  @Measure.map _ _ (borel _) _ (stageSubgroupEquiv I_inf H S hS).symm (stageProdMeasure H μ S)
 
 theorem stageHaarMeasure_def
     [MeasurableSpace (RestrictedDirectProduct I_inf G H)]
     (μ : ∀ ν, Measure (G ν)) {S : Finset I} (hS : I_inf ⊆ S) :
     stageHaarMeasure I_inf H μ hS =
-      (stageProdMeasure H μ S).map (stageSubgroupEquiv I_inf H S hS).symm := rfl
-
-private lemma borelSpace_stageProd [Countable I] [∀ ν, SecondCountableTopology (G ν)]
-    [∀ ν, BorelSpace (G ν)] (S : Finset I) :
-    BorelSpace ((∀ ν : S, G ν) × (∀ ν : {ν // ν ∉ S}, H ν)) := by
-  have _ : ∀ ν : {ν // ν ∉ S}, SecondCountableTopology (H ν.1) :=
-    fun ν ↦ inferInstanceAs (SecondCountableTopology (H ν.1 : Set (G ν.1)))
-  have _ : ∀ ν : {ν // ν ∉ S}, BorelSpace (H ν.1) :=
-    fun ν ↦ Subtype.borelSpace (· ∈ (H ν.1 : Set (G ν.1)))
-  have _ : BorelSpace (∀ ν : S, G ν) := Pi.borelSpace
-  have _ : BorelSpace (∀ ν : {ν // ν ∉ S}, H ν) := Pi.borelSpace
-  exact Prod.borelSpace
+      @Measure.map _ _ (borel _) _ (stageSubgroupEquiv I_inf H S hS).symm
+        (stageProdMeasure H μ S) := rfl
 
 private lemma stagePrefactor_ne_zero_and_ne_top
     (hOpen : ∀ ν ∉ I_inf, IsOpen (H ν : Set (G ν)))
@@ -227,48 +292,75 @@ private lemma stagePrefactor_ne_zero_and_ne_top
     {S : Finset I} (hS : I_inf ⊆ S) :
     (∏ᶠ ν, if ν ∉ S then μ ν (H ν) else 1) ≠ 0 ∧
       (∏ᶠ ν, if ν ∉ S then μ ν (H ν) else 1) ≠ ⊤ := by
-  have hsupp : (Function.mulSupport fun ν ↦ if ν ∉ S then μ ν (H ν) else 1).Finite :=
+  have hfin : (Function.mulSupport fun ν ↦ if ν ∉ S then μ ν (H ν) else 1).Finite :=
     (Filter.mem_cofinite.mp hμ_norm).subset fun ν hν ↦ by
       simp only [Function.mem_mulSupport, ne_eq] at hν ⊢
       by_cases hνS : ν ∈ S <;> simp_all
-  rw [finprod_eq_prod _ hsupp]
+  rw [finprod_eq_prod _ hfin]
   refine ⟨Finset.prod_ne_zero_iff.mpr fun ν _ ↦ ?_, ENNReal.prod_ne_top fun ν _ ↦ ?_⟩
   · by_cases hνS : ν ∈ S
-    · simp [hνS]
-    · simp only [hνS, not_false_eq_true, ↓reduceIte]
-      exact ((hOpen ν fun hm ↦ hνS (hS hm)).measure_pos (μ ν) ⟨1, (H ν).one_mem⟩).ne'
+    · simp only [hνS]; norm_num
+    · simp only [hνS]; norm_num
+      exact (hOpen ν fun hm ↦ hνS (hS hm)).measure_pos (μ ν) ⟨1, (H ν).one_mem⟩ |>.ne'
   · by_cases hνS : ν ∈ S
-    · simp [hνS]
-    · simp only [hνS, not_false_eq_true, ↓reduceIte]
+    · simp only [hνS]; norm_num
+    · simp only [hνS]
       exact (hCompact ν fun hm ↦ hνS (hS hm)).measure_lt_top.ne
 
-theorem isHaarMeasure_stageProdMeasure [Countable I]
+private lemma stageProdMeasure_isHaar_and_regular
     [∀ ν, IsTopologicalGroup (G ν)] [∀ ν, LocallyCompactSpace (G ν)]
-    [∀ ν, T2Space (G ν)] [∀ ν, SecondCountableTopology (G ν)]
-    [∀ ν, BorelSpace (G ν)]
+    [∀ ν, T2Space (G ν)] [∀ ν, BorelSpace (G ν)]
     (hOpen : ∀ ν ∉ I_inf, IsOpen (H ν : Set (G ν)))
     (hCompact : ∀ ν ∉ I_inf, IsCompact (H ν : Set (G ν)))
     (μ : ∀ ν, Measure (G ν)) [∀ ν, IsHaarMeasure (μ ν)]
     (hμ_norm : ∀ᶠ ν in cofinite, μ ν (H ν) = 1)
     {S : Finset I} (hS : I_inf ⊆ S) :
-    IsHaarMeasure (stageProdMeasure H μ S) := by
-  have _ := borelSpace_stageProd H S
-  have _ : ∀ ν : {ν // ν ∉ S}, IsProbabilityMeasure (probSubgroupMeasure (μ ν.1) (H ν.1)) :=
-    fun ν ↦ isProbabilityMeasure_probSubgroupMeasure (μ ν.1)
-      (hOpen ν.1 fun hm ↦ ν.2 (hS hm)) (hCompact ν.1 fun hm ↦ ν.2 (hS hm))
-  have _ : ∀ ν : {ν // ν ∉ S}, IsHaarMeasure (probSubgroupMeasure (μ ν.1) (H ν.1)) :=
-    fun ν ↦ isHaarMeasure_probSubgroupMeasure (μ ν.1)
-      (hOpen ν.1 fun hm ↦ ν.2 (hS hm)) (hCompact ν.1 fun hm ↦ ν.2 (hS hm))
-  have _ := isHaarMeasure_infinitePi
-    (fun ν : {ν // ν ∉ S} ↦ probSubgroupMeasure (μ ν.1) (H ν.1))
+    @IsHaarMeasure _ _ _ (borel _) (stageProdMeasure H μ S) ∧
+      @Measure.Regular _ (borel _) _ (stageProdMeasure H μ S) := by
+  have hCompS : ∀ ν ∉ S, IsCompact (H ν : Set (G ν)) :=
+    fun ν hν ↦ hCompact ν fun hm ↦ hν (hS hm)
+  let _ : ∀ ν : {ν // ν ∉ S}, CompactSpace (H ν) :=
+    fun ν ↦ isCompact_iff_compactSpace.mp (hCompS ν.1 ν.2)
+  have _ : CompactSpace (∀ ν : {ν // ν ∉ S}, H ν) := Pi.compactSpace
+  have _ : LocallyCompactSpace (∀ ν : {ν // ν ∉ S}, H ν) := inferInstance
+  let _ : MeasurableSpace (∀ ν : S, G ν) := borel _
+  have _ : BorelSpace (∀ ν : S, G ν) := ⟨rfl⟩
+  let _ : MeasurableSpace (∀ ν : {ν // ν ∉ S}, H ν) := borel _
+  have _ : BorelSpace (∀ ν : {ν // ν ∉ S}, H ν) := ⟨rfl⟩
+  let _ : MeasurableSpace ((∀ ν : S, G ν) × (∀ ν : {ν // ν ∉ S}, H ν)) := borel _
+  have _ : BorelSpace ((∀ ν : S, G ν) × (∀ ν : {ν // ν ∉ S}, H ν)) := ⟨rfl⟩
+  have _ : IsHaarMeasure (finsetPiRegularHaar μ S) := isHaarMeasure_finsetPiRegularHaar μ S
+  have _ : IsHaarMeasure (stageCompactHaarProb H S hCompS) :=
+    isHaarMeasure_stageCompactHaarProb H S hCompS
+  rw [stageProdMeasure_eq H μ S hCompS]
   obtain ⟨hne0, hnetop⟩ := stagePrefactor_ne_zero_and_ne_top I_inf H hOpen hCompact μ hμ_norm hS
-  have _ := IsHaarMeasure.smul (Measure.pi (fun ν : S ↦ μ ν)) hne0 hnetop
-  unfold stageProdMeasure; infer_instance
+  exact ⟨IsHaarMeasure.smul _ hne0 hnetop, Measure.Regular.smul hnetop⟩
 
-theorem isHaarMeasure_stageHaarMeasure [Countable I]
+theorem isHaarMeasure_stageProdMeasure
     [∀ ν, IsTopologicalGroup (G ν)] [∀ ν, LocallyCompactSpace (G ν)]
-    [∀ ν, T2Space (G ν)] [∀ ν, SecondCountableTopology (G ν)]
-    [∀ ν, BorelSpace (G ν)]
+    [∀ ν, T2Space (G ν)] [∀ ν, BorelSpace (G ν)]
+    (hOpen : ∀ ν ∉ I_inf, IsOpen (H ν : Set (G ν)))
+    (hCompact : ∀ ν ∉ I_inf, IsCompact (H ν : Set (G ν)))
+    (μ : ∀ ν, Measure (G ν)) [∀ ν, IsHaarMeasure (μ ν)]
+    (hμ_norm : ∀ᶠ ν in cofinite, μ ν (H ν) = 1)
+    {S : Finset I} (hS : I_inf ⊆ S) :
+    @IsHaarMeasure _ _ _ (borel _) (stageProdMeasure H μ S) :=
+  (stageProdMeasure_isHaar_and_regular I_inf H hOpen hCompact μ hμ_norm hS).1
+
+private lemma regular_stageProdMeasure
+    [∀ ν, IsTopologicalGroup (G ν)] [∀ ν, LocallyCompactSpace (G ν)]
+    [∀ ν, T2Space (G ν)] [∀ ν, BorelSpace (G ν)]
+    (hOpen : ∀ ν ∉ I_inf, IsOpen (H ν : Set (G ν)))
+    (hCompact : ∀ ν ∉ I_inf, IsCompact (H ν : Set (G ν)))
+    (μ : ∀ ν, Measure (G ν)) [∀ ν, IsHaarMeasure (μ ν)]
+    (hμ_norm : ∀ᶠ ν in cofinite, μ ν (H ν) = 1)
+    {S : Finset I} (hS : I_inf ⊆ S) :
+    @Measure.Regular _ (borel _) _ (stageProdMeasure H μ S) :=
+  (stageProdMeasure_isHaar_and_regular I_inf H hOpen hCompact μ hμ_norm hS).2
+
+theorem isHaarMeasure_stageHaarMeasure
+    [∀ ν, IsTopologicalGroup (G ν)] [∀ ν, LocallyCompactSpace (G ν)]
+    [∀ ν, T2Space (G ν)] [∀ ν, BorelSpace (G ν)]
     [MeasurableSpace (RestrictedDirectProduct I_inf G H)]
     [BorelSpace (RestrictedDirectProduct I_inf G H)]
     (hOpen : ∀ ν ∉ I_inf, IsOpen (H ν : Set (G ν)))
@@ -278,10 +370,36 @@ theorem isHaarMeasure_stageHaarMeasure [Countable I]
     {S : Finset I} (hS : I_inf ⊆ S) :
     IsHaarMeasure (stageHaarMeasure I_inf H μ hS) := by
   have _ := isTopologicalGroup_restrictedDirectProduct I_inf H hOpen
-  have _ := borelSpace_stageProd H S
+  have _ : BorelSpace (stageSubgroup I_inf H S) :=
+    Subtype.borelSpace
+      (p := fun x : RestrictedDirectProduct I_inf G H ↦ x ∈ stageSubgroup I_inf H S)
+  let _ : MeasurableSpace ((∀ ν : S, G ν) × (∀ ν : {ν // ν ∉ S}, H ν)) := borel _
+  have _ : BorelSpace ((∀ ν : S, G ν) × (∀ ν : {ν // ν ∉ S}, H ν)) := ⟨rfl⟩
   have _ := isHaarMeasure_stageProdMeasure I_inf H hOpen hCompact μ hμ_norm hS
   rw [stageHaarMeasure_def]
   exact (stageSubgroupEquiv I_inf H S hS).symm.isHaarMeasure_map (stageProdMeasure H μ S)
+
+private lemma regular_stageHaarMeasure
+    [∀ ν, IsTopologicalGroup (G ν)] [∀ ν, LocallyCompactSpace (G ν)]
+    [∀ ν, T2Space (G ν)] [∀ ν, BorelSpace (G ν)]
+    [MeasurableSpace (RestrictedDirectProduct I_inf G H)]
+    [BorelSpace (RestrictedDirectProduct I_inf G H)]
+    (hOpen : ∀ ν ∉ I_inf, IsOpen (H ν : Set (G ν)))
+    (hCompact : ∀ ν ∉ I_inf, IsCompact (H ν : Set (G ν)))
+    (μ : ∀ ν, Measure (G ν)) [∀ ν, IsHaarMeasure (μ ν)]
+    (hμ_norm : ∀ᶠ ν in cofinite, μ ν (H ν) = 1)
+    {S : Finset I} (hS : I_inf ⊆ S) :
+    (stageHaarMeasure I_inf H μ hS).Regular := by
+  have _ := isTopologicalGroup_restrictedDirectProduct I_inf H hOpen
+  have _ : BorelSpace (stageSubgroup I_inf H S) :=
+    Subtype.borelSpace
+      (p := fun x : RestrictedDirectProduct I_inf G H ↦ x ∈ stageSubgroup I_inf H S)
+  let _ : MeasurableSpace ((∀ ν : S, G ν) × (∀ ν : {ν // ν ∉ S}, H ν)) := borel _
+  have _ : BorelSpace ((∀ ν : S, G ν) × (∀ ν : {ν // ν ∉ S}, H ν)) := ⟨rfl⟩
+  have _ := regular_stageProdMeasure I_inf H hOpen hCompact μ hμ_norm hS
+  rw [stageHaarMeasure_def]
+  exact Measure.Regular.map (μ := stageProdMeasure H μ S)
+    (stageSubgroupEquiv I_inf H S hS).symm.toHomeomorph
 
 omit [∀ ν, MeasurableSpace (G ν)] in
 /-- When `I` is countable and each `G ν` is second-countable, `RestrictedDirectProduct I_inf G H`
@@ -310,11 +428,17 @@ theorem secondCountableTopology_restrictedDirectProduct [Countable I]
 private lemma openSubgroup_inclusion_isOpenEmbedding
     {G₀ : Type*} [Group G₀] [TopologicalSpace G₀]
     {U₁ U₂ : Subgroup G₀} (hle : U₁ ≤ U₂) (hU₁_open : IsOpen (U₁ : Set G₀)) :
-    Topology.IsOpenEmbedding (Subgroup.inclusion hle) := by
-  have hrange : Set.range (Subgroup.inclusion hle) = Subtype.val ⁻¹' (U₁ : Set G₀) := by
-    ext y; exact ⟨by rintro ⟨x, rfl⟩; exact x.2, fun hy ↦ ⟨⟨y.1, hy⟩, rfl⟩⟩
-  exact ⟨Topology.IsEmbedding.subtypeVal.of_comp_iff.mp Topology.IsEmbedding.subtypeVal,
-    hrange ▸ hU₁_open.preimage continuous_subtype_val⟩
+    Topology.IsOpenEmbedding (Subgroup.inclusion hle) :=
+  Topology.IsOpenEmbedding.of_continuous_injective_isOpenMap
+    (continuous_subtype_val.subtype_mk _) (Subgroup.inclusion_injective hle) fun U hU ↦ by
+      have himg : (Subgroup.inclusion hle) '' U =
+          (Subtype.val : U₂ → G₀) ⁻¹' ((Subtype.val : U₁ → G₀) '' U) := by
+        ext ⟨x, hx⟩
+        simp only [Set.mem_image, Set.mem_preimage]
+        exact ⟨fun ⟨y, hy, hxy⟩ ↦ ⟨y, hy, congrArg Subtype.val hxy⟩,
+          fun ⟨y, hy, hxy⟩ ↦ ⟨y, hy, Subtype.ext hxy⟩⟩
+      rw [himg]
+      exact (hU₁_open.isOpenEmbedding_subtypeVal.isOpenMap U hU).preimage continuous_subtype_val
 
 private lemma isHaarMeasure_comap_openMonoidHom
     {U₁ U₂ : Type*} [Group U₁] [TopologicalSpace U₁] [IsTopologicalGroup U₁]
@@ -325,46 +449,190 @@ private lemma isHaarMeasure_comap_openMonoidHom
     (ν₂ : Measure U₂) [IsHaarMeasure ν₂] :
     IsHaarMeasure (ν₂.comap φ) := by
   have hm : MeasurableEmbedding φ := hemb.measurableEmbedding
-  have _ : IsFiniteMeasureOnCompacts (ν₂.comap φ) :=
-    ⟨fun K hK ↦ hm.comap_apply ν₂ K ▸ (hK.image hemb.continuous).measure_lt_top⟩
-  have _ : IsOpenPosMeasure (ν₂.comap φ) :=
-    ⟨fun U hU hUne ↦
-      hm.comap_apply ν₂ U ▸ ((hemb.isOpenMap U hU).measure_pos ν₂ (hUne.image _)).ne'⟩
-  have _ : IsMulLeftInvariant (ν₂.comap φ) := by
-    refine ⟨fun h ↦ Measure.ext fun A hA ↦ ?_⟩
-    rw [Measure.map_apply (measurable_const_mul h) hA, hm.comap_apply, hm.comap_apply]
-    have himg : φ '' ((fun x : U₁ ↦ h * x) ⁻¹' A) = (fun y : U₂ ↦ φ h * y) ⁻¹' (φ '' A) := by
-      ext y; refine ⟨by rintro ⟨x, hx, rfl⟩; exact ⟨h * x, hx, map_mul φ h x⟩, ?_⟩
-      rintro ⟨x, hx, hy⟩
-      have hy' : φ h * y = φ x := hy.symm
-      exact ⟨h⁻¹ * x, by
-        change h * (h⁻¹ * x) ∈ A; simpa using hx, by
-        rw [map_mul, map_inv, ← eq_inv_mul_of_mul_eq hy']⟩
-    rw [himg, measure_preimage_mul]
-  exact ⟨⟩
+  refine
+    { lt_top_of_isCompact := fun K hK ↦ by
+        rw [hm.comap_apply]; exact (hK.image hemb.continuous).measure_lt_top
+      map_mul_left_eq_self := fun g ↦ by
+        refine Measure.ext fun A hA ↦ ?_
+        rw [Measure.map_apply (measurable_const_mul g) hA, hm.comap_apply, hm.comap_apply]
+        have himg : φ '' ((g * ·) ⁻¹' A) = (φ g * ·) ⁻¹' (φ '' A) := by
+          ext y; simp only [Set.mem_image, Set.mem_preimage]
+          refine ⟨by rintro ⟨x, hx, rfl⟩; exact ⟨g * x, hx, map_mul φ g x⟩, ?_⟩
+          rintro ⟨z, hz, hy⟩
+          have hz_eq : φ (g⁻¹ * z) = y := by
+            rw [map_mul, map_inv, hy, inv_mul_cancel_left]
+          exact ⟨g⁻¹ * z, by simpa using hz, hz_eq⟩
+        rw [himg, measure_preimage_mul]
+      open_pos := fun U hU hUne ↦ by
+        rw [hm.comap_apply]
+        exact ((hemb.isOpenMap U hU).measure_pos ν₂ (hUne.image φ)).ne' }
 
-private lemma eq_of_isMulLeftInvariant_apply_eq
+private lemma eq_of_isMulLeftInvariant_apply_eq_of_regular
     {G₀ : Type*} [Group G₀] [TopologicalSpace G₀] [IsTopologicalGroup G₀]
-    [LocallyCompactSpace G₀] [SecondCountableTopology G₀]
-    [MeasurableSpace G₀] [BorelSpace G₀]
-    (m₁ m₂ : Measure G₀) [IsHaarMeasure m₁] [IsHaarMeasure m₂]
+    [LocallyCompactSpace G₀] [MeasurableSpace G₀] [BorelSpace G₀]
+    (m₁ m₂ : Measure G₀) [IsHaarMeasure m₁] [IsHaarMeasure m₂] [m₁.Regular] [m₂.Regular]
     {B : Set G₀} (hB_pos : 0 < m₂ B) (hB_top : m₂ B ≠ ⊤) (hB_eq : m₁ B = m₂ B) :
     m₁ = m₂ := by
-  have _ : ContinuousMul G₀ := IsTopologicalGroup.toContinuousMul
-  have hsmul := isMulLeftInvariant_eq_smul m₁ m₂
-  have heval := congrArg (fun m : Measure G₀ ↦ m B) hsmul
-  rw [hB_eq, smul_apply, ENNReal.smul_def, smul_eq_mul] at heval
-  have hc : haarScalarFactor m₁ m₂ = 1 :=
-    ENNReal.coe_eq_one.mp ((ENNReal.mul_eq_right hB_pos.ne' hB_top).mp heval.symm)
+  have hsmul := Measure.isMulLeftInvariant_eq_smul_of_regular m₁ m₂
+  have hB' := congrArg (fun μ : Measure G₀ ↦ μ B) hsmul
+  simp only [smul_apply, hB_eq] at hB'
+  have hc_coe : (Measure.haarScalarFactor m₁ m₂ : ℝ≥0∞) = 1 :=
+    (ENNReal.mul_left_inj hB_pos.ne' hB_top).mp (by simpa [smul_eq_mul] using hB'.symm)
+  have hc : Measure.haarScalarFactor m₁ m₂ = 1 := ENNReal.coe_inj.mp hc_coe
   rw [hsmul, hc, one_smul]
+
+private lemma pref_split_finprod
+    {I : Type*} {G : I → Type*} [∀ ν, Group (G ν)]
+    [∀ ν, MeasurableSpace (G ν)] (H : ∀ ν, Subgroup (G ν))
+    (μ : ∀ ν, Measure (G ν)) (hμ_norm : ∀ᶠ ν in cofinite, μ ν (H ν) = 1)
+    {T₁ T₂ : Finset I} (h₁₂ : T₁ ⊆ T₂) :
+    (∏ᶠ ν, if ν ∉ T₂ then μ ν (H ν) else 1) * (∏ ν ∈ T₂ \ T₁, μ ν (H ν)) =
+      ∏ᶠ ν, if ν ∉ T₁ then μ ν (H ν) else 1 := by
+  have hsupp₁ : (Function.mulSupport fun ν ↦ if ν ∉ T₁ then μ ν (H ν) else 1).Finite :=
+    (Filter.mem_cofinite.mp hμ_norm).subset fun ν hν ↦ by
+      simp only [Function.mem_mulSupport, ne_eq] at hν ⊢; by_cases hν₁ : ν ∈ T₁ <;> simp_all
+  let F := hsupp₁.toFinset ∪ T₂
+  have hsubF : T₂ \ T₁ ⊆ F := Finset.sdiff_subset.trans Finset.subset_union_right
+  rw [finprod_eq_prod_of_mulSupport_subset _ (s := F)
+        (fun ν hν ↦ Finset.mem_union_left _ (hsupp₁.mem_toFinset.mpr hν)),
+      finprod_eq_prod_of_mulSupport_subset _ (s := F)
+        (fun ν hν ↦ Finset.mem_union_left _ (hsupp₁.mem_toFinset.mpr (by
+          simp only [Function.mem_mulSupport, ne_eq] at hν ⊢
+          by_cases hν₂ : ν ∈ T₂
+          · simp [hν₂] at hν
+          · have hν₁ : ν ∉ T₁ := fun hm ↦ hν₂ (h₁₂ hm); simpa [hν₂, hν₁] using hν))),
+      ← Finset.prod_sdiff hsubF, ← Finset.prod_sdiff hsubF]
+  have htriv : (∏ x ∈ T₂ \ T₁, if x ∉ T₂ then μ x (H x) else 1) = 1 :=
+    Finset.prod_eq_one fun ν hν ↦ by simp [(Finset.mem_sdiff.mp hν).1]
+  rw [htriv, mul_one]
+  have hrest : (∏ ν ∈ F \ (T₂ \ T₁), if ν ∉ T₂ then μ ν (H ν) else 1) =
+      ∏ ν ∈ F \ (T₂ \ T₁), if ν ∉ T₁ then μ ν (H ν) else 1 := by
+    refine Finset.prod_congr rfl fun ν hν ↦ ?_
+    have hnot_diff : ν ∉ T₂ \ T₁ := (Finset.mem_sdiff.mp hν).2
+    by_cases hν₂ : ν ∈ T₂
+    · have hν₁ : ν ∈ T₁ := by by_contra h1; exact hnot_diff (Finset.mem_sdiff.mpr ⟨hν₂, h1⟩)
+      simp [hν₂, hν₁]
+    · have hν₁ : ν ∉ T₁ := fun hm ↦ hν₂ (h₁₂ hm); simp [hν₂, hν₁]
+  have hdiff : (∏ ν ∈ T₂ \ T₁, if ν ∉ T₁ then μ ν (H ν) else 1) = ∏ ν ∈ T₂ \ T₁, μ ν (H ν) :=
+    Finset.prod_congr rfl fun ν hν ↦ by simp [(Finset.mem_sdiff.mp hν).2]
+  rw [hrest, hdiff]
+
+private lemma continuous_finset_prod_complex {X ι : Type*} [TopologicalSpace X]
+    (s : Finset ι) (f : ι → X → ℂ) (hf : ∀ i ∈ s, Continuous (f i)) :
+    Continuous (fun x ↦ ∏ i ∈ s, f i x) := by
+  induction s using Finset.induction_on with
+  | empty => simpa using continuous_const
+  | insert a t ha ih =>
+    simp_rw [Finset.prod_insert ha]
+    exact (hf a (Finset.mem_insert_self a t)).mul
+      (ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi))
+
+private lemma integrable_and_integral_stageHaarMeasure_finset_prod
+    [∀ ν, IsTopologicalGroup (G ν)] [∀ ν, LocallyCompactSpace (G ν)]
+    [∀ ν, T2Space (G ν)] [∀ ν, BorelSpace (G ν)]
+    [MeasurableSpace (RestrictedDirectProduct I_inf G H)]
+    [BorelSpace (RestrictedDirectProduct I_inf G H)]
+    (hOpen : ∀ ν ∉ I_inf, IsOpen (H ν : Set (G ν)))
+    (hCompact : ∀ ν ∉ I_inf, IsCompact (H ν : Set (G ν)))
+    (μ : ∀ ν, Measure (G ν)) [∀ ν, IsHaarMeasure (μ ν)]
+    (hμ_norm : ∀ᶠ ν in cofinite, μ ν (H ν) = 1)
+    {S : Finset I} (hS : I_inf ⊆ S) (f : ∀ ν, G ν → ℂ)
+    (hf_cont : ∀ ν ∈ S, Continuous (f ν)) (hf_int : ∀ ν ∈ S, Integrable (f ν) (μ ν)) :
+    Integrable
+      (fun x : stageSubgroup I_inf H S ↦
+        ∏ ν : S, f ν.1 ((x : RestrictedDirectProduct I_inf G H) ν.1))
+      (stageHaarMeasure I_inf H μ hS) ∧
+    (∫ x : stageSubgroup I_inf H S,
+      ∏ ν : S, f ν.1 ((x : RestrictedDirectProduct I_inf G H) ν.1)
+      ∂stageHaarMeasure I_inf H μ hS) =
+      (∏ᶠ ν, if ν ∉ S then μ ν (H ν) else 1).toReal • ∏ ν ∈ S, ∫ y, f ν y ∂μ ν := by
+  have _ := isTopologicalGroup_restrictedDirectProduct I_inf H hOpen
+  have hCompS : ∀ ν ∉ S, IsCompact (H ν : Set (G ν)) :=
+    fun ν hν ↦ hCompact ν fun hm ↦ hν (hS hm)
+  let _ : ∀ ν : {ν // ν ∉ S}, CompactSpace (H ν) :=
+    fun ν ↦ isCompact_iff_compactSpace.mp (hCompS ν.1 ν.2)
+  have _ : CompactSpace (∀ ν : {ν // ν ∉ S}, H ν) := Pi.compactSpace
+  have _ : LocallyCompactSpace (∀ ν : {ν // ν ∉ S}, H ν) := inferInstance
+  let _ : MeasurableSpace (∀ ν : S, G ν) := borel _
+  have _ : BorelSpace (∀ ν : S, G ν) := ⟨rfl⟩
+  let _ : MeasurableSpace (∀ ν : {ν // ν ∉ S}, H ν) := borel _
+  have _ : BorelSpace (∀ ν : {ν // ν ∉ S}, H ν) := ⟨rfl⟩
+  let _ : MeasurableSpace ((∀ ν : S, G ν) × (∀ ν : {ν // ν ∉ S}, H ν)) := borel _
+  have _ : BorelSpace ((∀ ν : S, G ν) × (∀ ν : {ν // ν ∉ S}, H ν)) := ⟨rfl⟩
+  let _ : BorelSpace (stageSubgroup I_inf H S) :=
+    Subtype.borelSpace
+      (p := fun x : RestrictedDirectProduct I_inf G H ↦ x ∈ stageSubgroup I_inf H S)
+  let _ : IsHaarMeasure (finsetPiRegularHaar μ S) := isHaarMeasure_finsetPiRegularHaar μ S
+  let _ : IsHaarMeasure (stageCompactHaarProb H S hCompS) :=
+    isHaarMeasure_stageCompactHaarProb H S hCompS
+  let _ : IsProbabilityMeasure (stageCompactHaarProb H S hCompS) :=
+    isProbabilityMeasure_stageCompactHaarProb H S hCompS
+  let e := stageSubgroupEquiv I_inf H S hS
+  have he_emb : MeasurableEmbedding e.symm.toHomeomorph := e.symm.toHomeomorph.measurableEmbedding
+  have hm_def : stageHaarMeasure I_inf H μ hS =
+      Measure.map e.symm.toHomeomorph (stageProdMeasure H μ S) := rfl
+  have hcomp_eq : (fun p : (∀ ν : S, G ν) × (∀ ν : {ν // ν ∉ S}, H ν) ↦
+      ∏ ν : S, f ν.1 ((e.symm.toHomeomorph p : RestrictedDirectProduct I_inf G H) ν.1)) =
+      fun p ↦ (∏ ν : S, f ν.1 (p.1 ν)) * (1 : ℂ) := by
+    ext ⟨p₁, p₂⟩
+    rw [mul_one]
+    refine Finset.prod_congr rfl fun ν _ ↦ ?_
+    have h1 := stageSubgroupEquiv_apply_fst I_inf H S hS (e.symm (p₁, p₂)) ν
+    have h2 : stageSubgroupEquiv I_inf H S hS (e.symm (p₁, p₂)) = (p₁, p₂) :=
+      e.apply_symm_apply (p₁, p₂)
+    rw [h2] at h1
+    exact congrArg (f ν.1) h1.symm
+  obtain ⟨hg_int, hg_eq⟩ := integrable_and_integral_finsetPiRegularHaar_prod μ S f hf_cont hf_int
+  have hg_cont : Continuous (fun x : ∀ ν : S, G ν ↦ ∏ ν : S, f ν.1 (x ν)) :=
+    continuous_finset_prod_complex Finset.univ _
+      fun ν _ ↦ (hf_cont ν.1 ν.2).comp (continuous_apply ν)
+  obtain ⟨hp_int, hp_eq⟩ := integrable_and_integral_prodRegularHaar_mul
+    (finsetPiRegularHaar μ S) (stageCompactHaarProb H S hCompS)
+    hg_cont hg_int continuous_const (integrable_const (1 : ℂ))
+  obtain ⟨_, hpref_top⟩ := stagePrefactor_ne_zero_and_ne_top I_inf H hOpen hCompact μ hμ_norm hS
+  have hF_cont : Continuous (fun x : stageSubgroup I_inf H S ↦
+      ∏ ν : S, f ν.1 ((x : RestrictedDirectProduct I_inf G H) ν.1)) :=
+    continuous_finset_prod_complex Finset.univ _ fun ν _ ↦
+      (hf_cont ν.1 ν.2).comp
+        ((RestrictedProduct.continuous_eval ν.1).comp continuous_subtype_val)
+  refine ⟨?_, ?_⟩
+  · rw [hm_def]
+    refine (integrable_map_measure hF_cont.aestronglyMeasurable
+      he_emb.measurable.aemeasurable).mpr ?_
+    rw [stageProdMeasure_eq H μ S hCompS]
+    change Integrable (fun p ↦
+      ∏ ν : S, f ν.1 ((e.symm.toHomeomorph p : RestrictedDirectProduct I_inf G H) ν.1)) _
+    rw [hcomp_eq]
+    exact hp_int.smul_measure hpref_top
+  · rw [hm_def, he_emb.integral_map, stageProdMeasure_eq H μ S hCompS, integral_smul_measure]
+    simp_rw [hcomp_eq]
+    rw [hp_eq, hg_eq, integral_const, Measure.real, measure_univ, ENNReal.toReal_one, one_smul,
+      mul_one]
+
+private lemma integral_stageHaarMeasure_finset_prod
+    [∀ ν, IsTopologicalGroup (G ν)] [∀ ν, LocallyCompactSpace (G ν)]
+    [∀ ν, T2Space (G ν)] [∀ ν, BorelSpace (G ν)]
+    [MeasurableSpace (RestrictedDirectProduct I_inf G H)]
+    [BorelSpace (RestrictedDirectProduct I_inf G H)]
+    (hOpen : ∀ ν ∉ I_inf, IsOpen (H ν : Set (G ν)))
+    (hCompact : ∀ ν ∉ I_inf, IsCompact (H ν : Set (G ν)))
+    (μ : ∀ ν, Measure (G ν)) [∀ ν, IsHaarMeasure (μ ν)]
+    (hμ_norm : ∀ᶠ ν in cofinite, μ ν (H ν) = 1)
+    {S : Finset I} (hS : I_inf ⊆ S) (f : ∀ ν, G ν → ℂ)
+    (hf_cont : ∀ ν ∈ S, Continuous (f ν)) (hf_int : ∀ ν ∈ S, Integrable (f ν) (μ ν)) :
+    (∫ x : stageSubgroup I_inf H S,
+      ∏ ν : S, f ν.1 ((x : RestrictedDirectProduct I_inf G H) ν.1)
+      ∂stageHaarMeasure I_inf H μ hS) =
+      (∏ᶠ ν, if ν ∉ S then μ ν (H ν) else 1).toReal • ∏ ν ∈ S, ∫ y, f ν y ∂μ ν :=
+  (integrable_and_integral_stageHaarMeasure_finset_prod I_inf H hOpen hCompact μ hμ_norm hS f
+    hf_cont hf_int).2
 
 /-- Stage compatibility of product Haar measures: for `I_inf ⊆ T₁ ⊆ T₂`, pulling back
 `stageHaarMeasure I_inf H μ hT₂` along `Subgroup.inclusion` recovers
 `stageHaarMeasure I_inf H μ hT₁`. -/
-theorem stageHaarMeasure_comap_inclusion [Countable I]
+theorem stageHaarMeasure_comap_inclusion
     [∀ ν, IsTopologicalGroup (G ν)] [∀ ν, LocallyCompactSpace (G ν)]
-    [∀ ν, T2Space (G ν)] [∀ ν, SecondCountableTopology (G ν)]
-    [∀ ν, BorelSpace (G ν)]
+    [∀ ν, T2Space (G ν)] [∀ ν, BorelSpace (G ν)]
     [MeasurableSpace (RestrictedDirectProduct I_inf G H)]
     [BorelSpace (RestrictedDirectProduct I_inf G H)]
     (hOpen : ∀ ν ∉ I_inf, IsOpen (H ν : Set (G ν)))
@@ -379,180 +647,222 @@ theorem stageHaarMeasure_comap_inclusion [Countable I]
   let ι₁₂ := Subgroup.inclusion (stageSubgroup_mono I_inf H h₁₂)
   have _ := isTopologicalGroup_restrictedDirectProduct I_inf H hOpen
   have _ := locallyCompactSpace_restrictedDirectProduct I_inf H hOpen hCompact
-  have _ := secondCountableTopology_restrictedDirectProduct I_inf H hOpen
   have hT₁_open := isOpen_stageSubgroup I_inf H hOpen T₁
+  have hT₂_open := isOpen_stageSubgroup I_inf H hOpen T₂
   have _ : LocallyCompactSpace (stageSubgroup I_inf H T₁) :=
     ((stageSubgroup I_inf H T₁).isClosed_of_isOpen hT₁_open).locallyCompactSpace
-  have _ : SecondCountableTopology (stageSubgroup I_inf H T₁) :=
-    Topology.IsInducing.subtypeVal.secondCountableTopology
+  have _ : LocallyCompactSpace (stageSubgroup I_inf H T₂) :=
+    ((stageSubgroup I_inf H T₂).isClosed_of_isOpen hT₂_open).locallyCompactSpace
+  have _ : BorelSpace (stageSubgroup I_inf H T₁) :=
+    Subtype.borelSpace
+      (p := fun x : RestrictedDirectProduct I_inf G H ↦ x ∈ stageSubgroup I_inf H T₁)
+  have _ : BorelSpace (stageSubgroup I_inf H T₂) :=
+    Subtype.borelSpace
+      (p := fun x : RestrictedDirectProduct I_inf G H ↦ x ∈ stageSubgroup I_inf H T₂)
   have _ := isHaarMeasure_stageHaarMeasure I_inf H hOpen hCompact μ hμ_norm h₁
   have _ := isHaarMeasure_stageHaarMeasure I_inf H hOpen hCompact μ hμ_norm h₂
-  have _ := isHaarMeasure_comap_openMonoidHom ι₁₂
-    (openSubgroup_inclusion_isOpenEmbedding (stageSubgroup_mono I_inf H h₁₂) hT₁_open)
-    (stageHaarMeasure I_inf H μ h₂)
-  choose K hK_comp hK_nhds using fun ν : T₁ ↦ exists_compact_mem_nhds (1 : G ν.1)
-  have hK_pos : ∀ ν : T₁, 0 < μ ν.1 (K ν) := fun ν ↦
-    (isOpen_interior.measure_pos (μ ν.1) ⟨1, mem_interior_iff_mem_nhds.mpr (hK_nhds ν)⟩).trans_le
-      (measure_mono interior_subset)
-  let e₁ := stageSubgroupEquiv I_inf H T₁ h₁
-  let e₂ := stageSubgroupEquiv I_inf H T₂ h₂
-  let B : Set (stageSubgroup I_inf H T₁) := e₁.symm '' ((Set.univ.pi K) ×ˢ Set.univ)
-  have _ : ∀ ν : {ν // ν ∉ T₁}, IsProbabilityMeasure (probSubgroupMeasure (μ ν.1) (H ν.1)) :=
-    fun ν ↦ isProbabilityMeasure_probSubgroupMeasure (μ ν.1)
-      (hOpen ν.1 fun hm ↦ ν.2 (h₁ hm)) (hCompact ν.1 fun hm ↦ ν.2 (h₁ hm))
-  have _ : ∀ ν : {ν // ν ∉ T₂}, IsProbabilityMeasure (probSubgroupMeasure (μ ν.1) (H ν.1)) :=
-    fun ν ↦ isProbabilityMeasure_probSubgroupMeasure (μ ν.1)
-      (hOpen ν.1 fun hm ↦ ν.2 (h₂ hm)) (hCompact ν.1 fun hm ↦ ν.2 (h₂ hm))
-  have _ := borelSpace_stageProd H T₁; have _ := borelSpace_stageProd H T₂
-  have hB_meas : MeasurableSet B :=
-    e₁.symm.toHomeomorph.isOpenEmbedding.measurableEmbedding.measurableSet_image.mpr
-      ((MeasurableSet.univ_pi fun ν ↦ (hK_comp ν).isClosed.measurableSet).prod MeasurableSet.univ)
-  have hmeas₁ : stageHaarMeasure I_inf H μ h₁ B =
-      (∏ᶠ ν, if ν ∉ T₁ then μ ν (H ν) else 1) * ∏ ν : T₁, μ ν.1 (K ν) := by
-    rw [stageHaarMeasure_def,
-      Measure.map_apply (e₁.symm.continuous.measurable (f := ⇑e₁.symm)) hB_meas,
-      Set.preimage_image_eq _ e₁.symm.injective, stageProdMeasure, Measure.prod_prod,
-      smul_apply, smul_eq_mul, Measure.pi_pi, measure_univ, mul_one]
-  let K₂ : ∀ ν : T₂, Set (G ν.1) :=
-    fun ν ↦ if hν : ν.1 ∈ T₁ then K ⟨ν.1, hν⟩ else (H ν.1 : Set (G ν.1))
-  have hm_ι₁₂ : MeasurableEmbedding ι₁₂ :=
-    (openSubgroup_inclusion_isOpenEmbedding (stageSubgroup_mono I_inf H h₁₂) hT₁_open)
-      |>.measurableEmbedding
-  have hpre₂ : e₂.symm ⁻¹' (ι₁₂ '' B) = (Set.univ.pi K₂) ×ˢ Set.univ := by
-    ext ⟨p₁, p₂⟩
-    simp only [Set.mem_preimage, Set.mem_image, B, Set.mem_prod, Set.mem_univ, and_true,
-      Set.mem_pi, K₂]
-    refine ⟨?_, ?_⟩
-    · rintro ⟨_, ⟨⟨q₁, q₂⟩, hq₁, rfl⟩, hxq⟩ ν _
-      have hcoord : p₁ ν = (ι₁₂ (e₁.symm (q₁, q₂)) : RestrictedDirectProduct I_inf G H) ν.1 := by
-        have h1 : (e₂.symm (p₁, p₂) : RestrictedDirectProduct I_inf G H) ν.1 = p₁ ν := by
-          simpa [e₂] using (stageSubgroupEquiv_apply_fst I_inf H T₂ h₂ (e₂.symm (p₁, p₂)) ν).symm
-        rw [← h1]
-        exact congrArg (fun z : stageSubgroup I_inf H T₂ ↦
-          (z : RestrictedDirectProduct I_inf G H) ν.1) hxq.symm
-      split_ifs with hν
-      · have hq : (e₁.symm (q₁, q₂) : RestrictedDirectProduct I_inf G H) ν.1 = q₁ ⟨ν.1, hν⟩ := by
-          simpa [e₁] using
-            (stageSubgroupEquiv_apply_fst I_inf H T₁ h₁ (e₁.symm (q₁, q₂)) ⟨ν.1, hν⟩).symm
-        rw [hcoord]
-        change (e₁.symm (q₁, q₂) : RestrictedDirectProduct I_inf G H) ν.1 ∈ K ⟨ν.1, hν⟩
-        rw [hq]; exact hq₁ _ trivial
-      · rw [hcoord]
-        exact (mem_stageSubgroup_iff_of_subset I_inf H h₁).mp (e₁.symm (q₁, q₂)).2 ν.1 hν
-    · intro hp
-      let q₁ : ∀ ν : T₁, G ν.1 := fun ν ↦ p₁ ⟨ν.1, h₁₂ ν.2⟩
-      let q₂ : ∀ ν : {ν // ν ∉ T₁}, H ν.1 := fun ν ↦
-        if hν₂ : ν.1 ∈ T₂ then ⟨p₁ ⟨ν.1, hν₂⟩, by simpa [ν.2] using hp ⟨ν.1, hν₂⟩ trivial⟩
-        else p₂ ⟨ν.1, hν₂⟩
-      refine ⟨e₁.symm (q₁, q₂), ⟨(q₁, q₂), fun ν _ ↦ ?_, rfl⟩,
-        Subtype.ext (RestrictedProduct.ext _ _ fun ν ↦ ?_)⟩
-      · simpa [ν.2] using hp ⟨ν.1, h₁₂ ν.2⟩ trivial
-      · by_cases hν₁ : ν ∈ T₁
-        · have hl : (ι₁₂ (e₁.symm (q₁, q₂)) : RestrictedDirectProduct I_inf G H) ν =
-              q₁ ⟨ν, hν₁⟩ := by
-            change (e₁.symm (q₁, q₂) : RestrictedDirectProduct I_inf G H) ν = _
-            rw [← stageSubgroupEquiv_apply_fst I_inf H T₁ h₁ (e₁.symm (q₁, q₂)) ⟨ν, hν₁⟩]
-            exact congrArg (fun z ↦ z.1 ⟨ν, hν₁⟩) (e₁.apply_symm_apply (q₁, q₂))
-          have hr : (e₂.symm (p₁, p₂) : RestrictedDirectProduct I_inf G H) ν =
-              p₁ ⟨ν, h₁₂ hν₁⟩ := by
-            rw [← stageSubgroupEquiv_apply_fst I_inf H T₂ h₂ (e₂.symm (p₁, p₂)) ⟨ν, h₁₂ hν₁⟩]
-            exact congrArg (fun z ↦ z.1 ⟨ν, h₁₂ hν₁⟩) (e₂.apply_symm_apply (p₁, p₂))
-          exact hl.trans hr.symm
-        · have hl : (ι₁₂ (e₁.symm (q₁, q₂)) : RestrictedDirectProduct I_inf G H) ν =
-              (q₂ ⟨ν, hν₁⟩ : G ν) := by
-            change (e₁.symm (q₁, q₂) : RestrictedDirectProduct I_inf G H) ν = _
-            rw [← stageSubgroupEquiv_apply_snd_coe I_inf H T₁ h₁ (e₁.symm (q₁, q₂)) ⟨ν, hν₁⟩]
-            exact congrArg (fun z ↦ (z.2 ⟨ν, hν₁⟩ : G ν)) (e₁.apply_symm_apply (q₁, q₂))
-          refine hl.trans ?_
-          dsimp only [q₂]; by_cases hν₂ : ν ∈ T₂
-          · simp only [hν₂, ↓reduceDIte]
-            rw [← stageSubgroupEquiv_apply_fst I_inf H T₂ h₂ (e₂.symm (p₁, p₂)) ⟨ν, hν₂⟩]
-            exact (congrArg (fun z ↦ z.1 ⟨ν, hν₂⟩) (e₂.apply_symm_apply (p₁, p₂))).symm
-          · simp only [hν₂, ↓reduceDIte]
-            rw [← stageSubgroupEquiv_apply_snd_coe I_inf H T₂ h₂ (e₂.symm (p₁, p₂)) ⟨ν, hν₂⟩]
-            exact (congrArg (fun z ↦ (z.2 ⟨ν, hν₂⟩ : G ν))
-              (e₂.apply_symm_apply (p₁, p₂))).symm
-  have hprod_split : (∏ ν : T₂, μ ν.1 (K₂ ν)) =
-      (∏ ν : T₁, μ ν.1 (K ν)) * ∏ ν ∈ T₂ \ T₁, μ ν (H ν) := by
-    dsimp only [K₂]
-    rw [Finset.prod_coe_sort T₂ (fun ν ↦ μ ν (if hν : ν ∈ T₁ then K ⟨ν, hν⟩ else ↑(H ν)))]
-    conv_lhs => rw [← Finset.union_sdiff_of_subset h₁₂]
-    rw [Finset.prod_union Finset.sdiff_disjoint.symm,
-      ← Finset.prod_attach T₁ (fun ν ↦ μ ν (if hν : ν ∈ T₁ then K ⟨ν, hν⟩ else ↑(H ν)))]
-    exact congrArg₂ (· * ·) (Finset.prod_congr rfl fun ν _ ↦ by simp [ν.2])
-      (Finset.prod_congr rfl fun ν hν ↦ by simp [(Finset.mem_sdiff.mp hν).2])
-  have hpref_split : (∏ᶠ ν, if ν ∉ T₂ then μ ν (H ν) else 1) * (∏ ν ∈ T₂ \ T₁, μ ν (H ν)) =
-      ∏ᶠ ν, if ν ∉ T₁ then μ ν (H ν) else 1 := by
-    have hsupp₁ : (Function.mulSupport fun ν ↦ if ν ∉ T₁ then μ ν (H ν) else 1).Finite :=
-      (Filter.mem_cofinite.mp hμ_norm).subset fun ν hν ↦ by
-        simp only [Function.mem_mulSupport, ne_eq] at hν ⊢; by_cases hν₁ : ν ∈ T₁ <;> simp_all
-    let F := hsupp₁.toFinset ∪ T₂
-    have hsubF : T₂ \ T₁ ⊆ F := Finset.sdiff_subset.trans Finset.subset_union_right
-    rw [finprod_eq_prod_of_mulSupport_subset _ (s := F)
-          (fun ν hν ↦ Finset.mem_union_left _ (hsupp₁.mem_toFinset.mpr hν)),
-        finprod_eq_prod_of_mulSupport_subset _ (s := F)
-          (fun ν hν ↦ Finset.mem_union_left _ (hsupp₁.mem_toFinset.mpr (by
-            simp only [Function.mem_mulSupport, ne_eq] at hν ⊢
-            by_cases hν₂ : ν ∈ T₂
-            · simp [hν₂] at hν
-            · have hν₁ : ν ∉ T₁ := fun hm ↦ hν₂ (h₁₂ hm); simpa [hν₂, hν₁] using hν))),
-        ← Finset.prod_sdiff hsubF, ← Finset.prod_sdiff hsubF]
-    have htriv : (∏ x ∈ T₂ \ T₁, if x ∉ T₂ then μ x (H x) else 1) = 1 :=
-      Finset.prod_eq_one fun ν hν ↦ by simp [(Finset.mem_sdiff.mp hν).1]
-    rw [htriv, mul_one]
-    have hrest : (∏ ν ∈ F \ (T₂ \ T₁), if ν ∉ T₂ then μ ν (H ν) else 1) =
-        ∏ ν ∈ F \ (T₂ \ T₁), if ν ∉ T₁ then μ ν (H ν) else 1 := by
-      refine Finset.prod_congr rfl fun ν hν ↦ ?_
-      have hnot_diff : ν ∉ T₂ \ T₁ := (Finset.mem_sdiff.mp hν).2
-      by_cases hν₂ : ν ∈ T₂
-      · have hν₁ : ν ∈ T₁ := by by_contra h1; exact hnot_diff (Finset.mem_sdiff.mpr ⟨hν₂, h1⟩)
-        simp [hν₂, hν₁]
-      · have hν₁ : ν ∉ T₁ := fun hm ↦ hν₂ (h₁₂ hm); simp [hν₂, hν₁]
-    have hdiff : (∏ ν ∈ T₂ \ T₁, if ν ∉ T₁ then μ ν (H ν) else 1) = ∏ ν ∈ T₂ \ T₁, μ ν (H ν) :=
-      Finset.prod_congr rfl fun ν hν ↦ by
-        simp [(Finset.mem_sdiff.mp hν).2]
-    rw [hrest, hdiff]
-  have hmeas₂ : ((stageHaarMeasure I_inf H μ h₂).comap ι₁₂) B =
-      stageHaarMeasure I_inf H μ h₁ B := by
-    rw [hm_ι₁₂.comap_apply, stageHaarMeasure_def,
-      Measure.map_apply (e₂.symm.continuous.measurable (f := ⇑e₂.symm))
-        (hm_ι₁₂.measurableSet_image.mpr hB_meas),
-      hpre₂, stageProdMeasure, Measure.prod_prod, smul_apply, smul_eq_mul, Measure.pi_pi,
-      measure_univ, mul_one, hprod_split, mul_left_comm, hpref_split, hmeas₁, mul_comm]
-  obtain ⟨hne0, hnetop⟩ := stagePrefactor_ne_zero_and_ne_top I_inf H hOpen hCompact μ hμ_norm h₁
-  refine eq_of_isMulLeftInvariant_apply_eq _ _ ?_ ?_ hmeas₂
-  · rw [hmeas₁]; exact ENNReal.mul_pos hne0 (Finset.prod_ne_zero_iff.mpr fun ν _ ↦ (hK_pos ν).ne')
-  · rw [hmeas₁]
-    exact ENNReal.mul_ne_top hnetop (ENNReal.prod_ne_top fun ν _ ↦ (hK_comp ν).measure_lt_top.ne)
+  have _ := regular_stageHaarMeasure I_inf H hOpen hCompact μ hμ_norm h₁
+  have _ := regular_stageHaarMeasure I_inf H hOpen hCompact μ hμ_norm h₂
+  have hemb_ι₁₂ : Topology.IsOpenEmbedding ι₁₂ :=
+    openSubgroup_inclusion_isOpenEmbedding (stageSubgroup_mono I_inf H h₁₂) hT₁_open
+  have _ := isHaarMeasure_comap_openMonoidHom ι₁₂ hemb_ι₁₂ (stageHaarMeasure I_inf H μ h₂)
+  have _ : ((stageHaarMeasure I_inf H μ h₂).comap ι₁₂).Regular :=
+    Measure.Regular.comap' (stageHaarMeasure I_inf H μ h₂) hemb_ι₁₂
+  let m₁ := (stageHaarMeasure I_inf H μ h₂).comap ι₁₂
+  let m₂ := stageHaarMeasure I_inf H μ h₁
+  have hsmul := Measure.isMulLeftInvariant_eq_smul_of_regular m₁ m₂
+  suffices hsf : Measure.haarScalarFactor m₁ m₂ = 1 by
+    change m₁ = m₂; rw [hsmul, hsf, one_smul]
+  choose φ hφ_supp hφ_nn hφ_pos using fun ν : T₁ ↦ exists_continuous_nonneg_pos (1 : G ν.1)
+  let f : ∀ ν : I, G ν → ℂ := fun ν x ↦
+    if hν : ν ∈ T₁ then ((φ ⟨ν, hν⟩ x : ℝ) : ℂ)
+    else (H ν : Set (G ν)).indicator (fun _ ↦ (1 : ℂ)) x
+  have hf_cont : ∀ ν ∈ T₂, Continuous (f ν) := fun ν _ ↦ by
+    dsimp only [f]
+    split_ifs with hν
+    · exact Complex.continuous_ofReal.comp (φ ⟨ν, hν⟩).continuous
+    · have h_op : IsOpen (H ν : Set (G ν)) := hOpen ν fun hm ↦ hν (h₁ hm)
+      have h_cl : IsClosed (H ν : Set (G ν)) := (H ν).isClosed_of_isOpen h_op
+      rw [continuous_iff_continuousAt]; intro x
+      by_cases hx : x ∈ (H ν : Set (G ν))
+      · exact (continuousAt_const (y := (1 : ℂ))).congr
+          (Filter.eventually_of_mem (h_op.mem_nhds hx) fun y hy ↦
+            (Set.indicator_of_mem hy (fun _ ↦ (1 : ℂ))).symm)
+      · exact (continuousAt_const (y := (0 : ℂ))).congr
+          (Filter.eventually_of_mem (h_cl.isOpen_compl.mem_nhds hx) fun y hy ↦
+            (Set.indicator_of_notMem hy (fun _ ↦ (1 : ℂ))).symm)
+  have hf_int : ∀ ν ∈ T₂, Integrable (f ν) (μ ν) := fun ν hν₂ ↦ by
+    by_cases hν : ν ∈ T₁
+    · have hfeq : f ν = fun x ↦ ((φ ⟨ν, hν⟩ x : ℝ) : ℂ) := funext fun x ↦ by simp [f, hν]
+      rw [hfeq]
+      have hsupp : HasCompactSupport (fun x ↦ ((φ ⟨ν, hν⟩ x : ℝ) : ℂ)) :=
+        HasCompactSupport.of_support_subset_isCompact (hφ_supp ⟨ν, hν⟩) fun x hx ↦
+          subset_tsupport _ fun h0 ↦ hx (by simp [h0])
+      exact (Complex.continuous_ofReal.comp (φ ⟨ν, hν⟩).continuous).integrable_of_hasCompactSupport
+        hsupp
+    · have hc := hCompact ν fun hm ↦ hν (h₁ hm)
+      have hfeq : f ν = (H ν : Set (G ν)).indicator (fun _ ↦ (1 : ℂ)) :=
+        funext fun x ↦ by simp [f, hν]
+      rw [hfeq]
+      exact (integrableOn_const hc.measure_lt_top.ne).integrable_indicator
+        hc.isClosed.measurableSet
+  let F₁ : stageSubgroup I_inf H T₁ → ℂ := fun x ↦
+    ∏ ν : T₁, f ν.1 ((x : RestrictedDirectProduct I_inf G H) ν.1)
+  let F₂ : stageSubgroup I_inf H T₂ → ℂ := fun y ↦
+    ∏ ν : T₂, f ν.1 ((y : RestrictedDirectProduct I_inf G H) ν.1)
+  obtain ⟨hc₁_0, hc₁_top⟩ := stagePrefactor_ne_zero_and_ne_top I_inf H hOpen hCompact μ hμ_norm h₁
+  have hm₂_int : ∫ x, F₁ x ∂m₂ =
+      (∏ᶠ ν, if ν ∉ T₁ then μ ν (H ν) else 1).toReal • ∏ ν ∈ T₁, ∫ y, f ν y ∂μ ν :=
+    integral_stageHaarMeasure_finset_prod I_inf H hOpen hCompact μ hμ_norm h₁ f
+      (fun ν hν ↦ hf_cont ν (h₁₂ hν)) (fun ν hν ↦ hf_int ν (h₁₂ hν))
+  have hint_pos : ∀ ν ∈ T₁, ∫ y, f ν y ∂μ ν ≠ 0 := fun ν hν ↦ by
+    have hr : 0 < ∫ y, φ ⟨ν, hν⟩ y ∂μ ν :=
+      (φ ⟨ν, hν⟩).continuous.integral_pos_of_hasCompactSupport_nonneg_ne_zero
+        (hφ_supp ⟨ν, hν⟩) (hφ_nn ⟨ν, hν⟩) (hφ_pos ⟨ν, hν⟩)
+    have hfeq : f ν = fun y ↦ ((φ ⟨ν, hν⟩ y : ℝ) : ℂ) := by ext y; simp [f, hν]
+    rw [hfeq, integral_complex_ofReal]
+    exact Complex.ofReal_ne_zero.mpr hr.ne'
+  have hm₂_ne : ∫ x, F₁ x ∂m₂ ≠ 0 := by
+    rw [hm₂_int, Complex.real_smul]
+    exact mul_ne_zero (Complex.ofReal_ne_zero.mpr (ENNReal.toReal_pos hc₁_0 hc₁_top).ne')
+      (Finset.prod_ne_zero_iff.mpr hint_pos)
+  have hF_ext_eq : ∀ x : stageSubgroup I_inf H T₁, F₂ (ι₁₂ x) = F₁ x := fun x ↦ by
+    have hF₂ : F₂ (ι₁₂ x) = ∏ ν ∈ T₂, f ν ((x : RestrictedDirectProduct I_inf G H) ν) :=
+      Finset.prod_coe_sort T₂ (fun ν ↦ f ν ((x : RestrictedDirectProduct I_inf G H) ν))
+    have hF₁ : F₁ x = ∏ ν ∈ T₁, f ν ((x : RestrictedDirectProduct I_inf G H) ν) :=
+      Finset.prod_coe_sort T₁ (fun ν ↦ f ν ((x : RestrictedDirectProduct I_inf G H) ν))
+    rw [hF₂, hF₁, ← Finset.union_sdiff_of_subset h₁₂, Finset.prod_union Finset.sdiff_disjoint.symm]
+    have hdiff : (∏ ν ∈ T₂ \ T₁, f ν ((x : RestrictedDirectProduct I_inf G H) ν)) = 1 := by
+      refine Finset.prod_eq_one fun ν hν ↦ ?_
+      have hnot₁ := (Finset.mem_sdiff.mp hν).2
+      have hx_mem : (x : RestrictedDirectProduct I_inf G H) ν ∈ H ν :=
+        (mem_stageSubgroup_iff_of_subset I_inf H h₁).mp x.2 ν hnot₁
+      simp [f, hnot₁, Set.indicator_of_mem hx_mem]
+    rw [hdiff, mul_one]
+  have hF_ext_zero : ∀ y ∉ Set.range ι₁₂, F₂ y = 0 := fun y hy ↦ by
+    have hnot : ¬ (y : RestrictedDirectProduct I_inf G H) ∈ stageSubgroup I_inf H T₁ := fun hy₁ ↦
+      hy ⟨⟨y.1, hy₁⟩, rfl⟩
+    rw [mem_stageSubgroup_iff_of_subset I_inf H h₁] at hnot
+    push Not at hnot
+    obtain ⟨ν, hν₁, hν_not⟩ := hnot
+    have hν₂ : ν ∈ T₂ := by
+      by_contra hnot₂
+      exact hν_not ((mem_stageSubgroup_iff_of_subset I_inf H h₂).mp y.2 ν hnot₂)
+    refine Finset.prod_eq_zero (Finset.mem_univ (⟨ν, hν₂⟩ : T₂)) ?_
+    simp [f, hν₁, Set.indicator_of_notMem hν_not]
+  have hm₁_int : ∫ x, F₁ x ∂m₁ = ∫ y, F₂ y ∂(stageHaarMeasure I_inf H μ h₂) := by
+    have hm_ι : MeasurableEmbedding ι₁₂ := hemb_ι₁₂.measurableEmbedding
+    have hmap : m₁.map ι₁₂ = (stageHaarMeasure I_inf H μ h₂).restrict (Set.range ι₁₂) :=
+      hm_ι.map_comap _
+    have h1 : ∫ x, F₁ x ∂m₁ = ∫ y in Set.range ι₁₂, F₂ y ∂(stageHaarMeasure I_inf H μ h₂) := by
+      rw [← hmap, hm_ι.integral_map]
+      exact integral_congr_ae (.of_forall fun x ↦ (hF_ext_eq x).symm)
+    rw [h1, setIntegral_eq_integral_of_forall_compl_eq_zero]
+    exact hF_ext_zero
+  have hm₂_int_eq : ∫ x, F₁ x ∂m₁ = ∫ x, F₁ x ∂m₂ := by
+    rw [hm₁_int, integral_stageHaarMeasure_finset_prod I_inf H hOpen hCompact μ hμ_norm h₂ f
+        hf_cont hf_int,
+      hm₂_int]
+    have hsplit_prod : (∏ ν ∈ T₂, ∫ y, f ν y ∂μ ν) =
+        (∏ ν ∈ T₁, ∫ y, f ν y ∂μ ν) * ∏ ν ∈ T₂ \ T₁, ∫ y, f ν y ∂μ ν := by
+      conv_lhs => rw [← Finset.union_sdiff_of_subset h₁₂]
+      exact Finset.prod_union Finset.sdiff_disjoint.symm
+    have hdiff_int : (∏ ν ∈ T₂ \ T₁, ∫ y, f ν y ∂μ ν) =
+        (((∏ ν ∈ T₂ \ T₁, μ ν (H ν)).toReal : ℝ) : ℂ) := by
+      have h_each : ∀ ν ∈ T₂ \ T₁, ∫ y, f ν y ∂μ ν = ((μ ν (H ν)).toReal : ℂ) := fun ν hν ↦ by
+        have hnot₁ := (Finset.mem_sdiff.mp hν).2
+        have hc := (hCompact ν fun hm ↦ hnot₁ (h₁ hm)).isClosed.measurableSet
+        have hf_eq : f ν = (H ν : Set (G ν)).indicator (fun _ ↦ (1 : ℂ)) := by
+          ext y; simp [f, hnot₁]
+        rw [hf_eq, integral_indicator hc, setIntegral_const, Complex.real_smul, mul_one,
+          Measure.real]
+      rw [Finset.prod_congr rfl h_each, ← Complex.ofReal_prod, ENNReal.toReal_prod]
+    rw [hsplit_prod, hdiff_int, Complex.real_smul, Complex.real_smul]
+    calc ((∏ᶠ ν, if ν ∉ T₂ then μ ν (H ν) else 1).toReal : ℂ) *
+          ((∏ ν ∈ T₁, ∫ y, f ν y ∂μ ν) * (((∏ ν ∈ T₂ \ T₁, μ ν (H ν)).toReal : ℝ) : ℂ))
+        = (((∏ᶠ ν, if ν ∉ T₂ then μ ν (H ν) else 1).toReal *
+            (∏ ν ∈ T₂ \ T₁, μ ν (H ν)).toReal : ℝ) : ℂ) * ∏ ν ∈ T₁, ∫ y, f ν y ∂μ ν := by
+          push_cast; ring
+      _ = ((∏ᶠ ν, if ν ∉ T₁ then μ ν (H ν) else 1).toReal : ℂ) * ∏ ν ∈ T₁, ∫ y, f ν y ∂μ ν := by
+          congr 2
+          rw [← ENNReal.toReal_mul, pref_split_finprod H μ hμ_norm h₁₂]
+  have h_scale : Measure.haarScalarFactor m₁ m₂ • ∫ x, F₁ x ∂m₂ = ∫ x, F₁ x ∂m₂ := by
+    rw [← integral_smul_nnreal_measure, ← hsmul, hm₂_int_eq]
+  rw [NNReal.smul_def, Complex.real_smul] at h_scale
+  have hcoe : ((Measure.haarScalarFactor m₁ m₂ : ℝ) : ℂ) = 1 :=
+    mul_right_cancel₀ hm₂_ne (by simpa using h_scale)
+  exact NNReal.coe_inj.mp (Complex.ofReal_injective hcoe)
 
 /-- Canonical finite stage containing `I_inf` and all places where `μ ν (H ν) ≠ 1`. -/
+@[nolint defsWithUnderscore]
 def defaultStage (μ : ∀ ν, Measure (G ν)) : Finset I :=
   if h : {ν : I | μ ν (H ν) ≠ 1}.Finite then I_inf ∪ h.toFinset else I_inf
 
 omit [∀ ν, TopologicalSpace (G ν)] in
 theorem subset_defaultStage (μ : ∀ ν, Measure (G ν)) :
     I_inf ⊆ defaultStage I_inf H μ := by
-  dsimp [defaultStage]; split_ifs
+  dsimp only [defaultStage]; split_ifs
   · exact Finset.subset_union_left
   · exact Subset.rfl
 
 /-- The **restricted-product left Haar measure** $dg = \prod_\nu dg_\nu$ on
-`RestrictedDirectProduct I_inf G H`, constructed by summing left coset translates of
-`stageHaarMeasure` over the quotient by `stageSubgroup I_inf H (defaultStage I_inf H μ)`. -/
+`RestrictedDirectProduct I_inf G H`, constructed as the regular Riesz–Markov–Kakutani Haar
+measure glued from `stageHaarMeasure I_inf H μ (subset_defaultStage I_inf H μ)`. -/
+@[nolint defsWithUnderscore]
 def restrictedHaarMeasure
     [MeasurableSpace (RestrictedDirectProduct I_inf G H)]
     (μ : ∀ ν, Measure (G ν)) : Measure (RestrictedDirectProduct I_inf G H) :=
-  Measure.sum fun q : RestrictedDirectProduct I_inf G H ⧸
-      stageSubgroup I_inf H (defaultStage I_inf H μ) ↦
-    (stageHaarMeasure I_inf H μ (subset_defaultStage I_inf H μ)).map
-      fun u : stageSubgroup I_inf H (defaultStage I_inf H μ) ↦
-        Quotient.out q * (u : RestrictedDirectProduct I_inf G H)
+  if h : (∀ ν, IsTopologicalGroup (G ν)) ∧ (∀ ν, LocallyCompactSpace (G ν)) ∧
+      (∀ ν, T2Space (G ν)) ∧ (∀ ν, BorelSpace (G ν)) ∧
+      (∀ ν, IsHaarMeasure (μ ν)) ∧ (∀ ν ∉ I_inf, IsOpen (H ν : Set (G ν))) ∧
+      (∀ ν ∉ I_inf, IsCompact (H ν : Set (G ν))) ∧
+      (∀ᶠ ν in cofinite, μ ν (H ν) = 1) ∧
+      BorelSpace (RestrictedDirectProduct I_inf G H) then
+    let _ := h.1
+    let _ := h.2.1
+    let _ := h.2.2.1
+    let _ := h.2.2.2.1
+    let _ := h.2.2.2.2.1
+    let hOpen := h.2.2.2.2.2.1
+    let hCompact := h.2.2.2.2.2.2.1
+    let hμ_norm := h.2.2.2.2.2.2.2.1
+    let _ := h.2.2.2.2.2.2.2.2
+    let _ := isTopologicalGroup_restrictedDirectProduct I_inf H hOpen
+    let _ := locallyCompactSpace_restrictedDirectProduct I_inf H hOpen hCompact
+    let _ : IsHaarMeasure (stageHaarMeasure I_inf H μ (subset_defaultStage I_inf H μ)) :=
+      isHaarMeasure_stageHaarMeasure I_inf H hOpen hCompact μ hμ_norm
+        (subset_defaultStage I_inf H μ)
+    restrictedRegularHaar (isOpen_stageSubgroup I_inf H hOpen (defaultStage I_inf H μ))
+      (stageHaarMeasure I_inf H μ (subset_defaultStage I_inf H μ))
+  else 0
 
-/-- Existence of the restricted-product left Haar measure. -/
-theorem isHaarMeasure_restrictedHaarMeasure [Countable I]
+private lemma restrictedHaarMeasure_eq
     [∀ ν, IsTopologicalGroup (G ν)] [∀ ν, LocallyCompactSpace (G ν)]
-    [∀ ν, T2Space (G ν)] [∀ ν, SecondCountableTopology (G ν)]
-    [∀ ν, BorelSpace (G ν)]
+    [∀ ν, T2Space (G ν)] [∀ ν, BorelSpace (G ν)]
+    [MeasurableSpace (RestrictedDirectProduct I_inf G H)]
+    [BorelSpace (RestrictedDirectProduct I_inf G H)]
+    (hOpen : ∀ ν ∉ I_inf, IsOpen (H ν : Set (G ν)))
+    (hCompact : ∀ ν ∉ I_inf, IsCompact (H ν : Set (G ν)))
+    (μ : ∀ ν, Measure (G ν)) [∀ ν, IsHaarMeasure (μ ν)]
+    (hμ_norm : ∀ᶠ ν in cofinite, μ ν (H ν) = 1) :
+    let _ := isTopologicalGroup_restrictedDirectProduct I_inf H hOpen
+    let _ := locallyCompactSpace_restrictedDirectProduct I_inf H hOpen hCompact
+    let _ : IsHaarMeasure (stageHaarMeasure I_inf H μ (subset_defaultStage I_inf H μ)) :=
+      isHaarMeasure_stageHaarMeasure I_inf H hOpen hCompact μ hμ_norm
+        (subset_defaultStage I_inf H μ)
+    restrictedHaarMeasure I_inf H μ =
+      restrictedRegularHaar (isOpen_stageSubgroup I_inf H hOpen (defaultStage I_inf H μ))
+        (stageHaarMeasure I_inf H μ (subset_defaultStage I_inf H μ)) := by
+  dsimp only [restrictedHaarMeasure]
+  split_ifs with h
+  · rfl
+  · exact False.elim (h ⟨inferInstance, inferInstance, inferInstance, inferInstance,
+      inferInstance, hOpen, hCompact, hμ_norm, inferInstance⟩)
+
+/-- Existence of the restricted-product left Haar measure (`Proposition 1.3.1`). -/
+theorem isHaarMeasure_restrictedHaarMeasure
+    [∀ ν, IsTopologicalGroup (G ν)] [∀ ν, LocallyCompactSpace (G ν)]
+    [∀ ν, T2Space (G ν)] [∀ ν, BorelSpace (G ν)]
     [MeasurableSpace (RestrictedDirectProduct I_inf G H)]
     [BorelSpace (RestrictedDirectProduct I_inf G H)]
     (hOpen : ∀ ν ∉ I_inf, IsOpen (H ν : Set (G ν)))
@@ -560,87 +870,38 @@ theorem isHaarMeasure_restrictedHaarMeasure [Countable I]
     (μ : ∀ ν, Measure (G ν)) [∀ ν, IsHaarMeasure (μ ν)]
     (hμ_norm : ∀ᶠ ν in cofinite, μ ν (H ν) = 1) :
     IsHaarMeasure (restrictedHaarMeasure I_inf H μ) := by
-  let U₀ := stageSubgroup I_inf H (defaultStage I_inf H μ)
-  let μ₀ := stageHaarMeasure I_inf H μ (subset_defaultStage I_inf H μ)
   have _ := isTopologicalGroup_restrictedDirectProduct I_inf H hOpen
   have _ := locallyCompactSpace_restrictedDirectProduct I_inf H hOpen hCompact
-  have _ := secondCountableTopology_restrictedDirectProduct I_inf H hOpen
-  have hU₀_open := isOpen_stageSubgroup I_inf H hOpen (defaultStage I_inf H μ)
-  have hU₀_closed := U₀.isClosed_of_isOpen hU₀_open
   have _ := isHaarMeasure_stageHaarMeasure I_inf H hOpen hCompact μ hμ_norm
     (subset_defaultStage I_inf H μ)
-  let φ : (RestrictedDirectProduct I_inf G H ⧸ U₀) → U₀ → RestrictedDirectProduct I_inf G H :=
-    fun q u ↦ Quotient.out q * (u : RestrictedDirectProduct I_inf G H)
-  have hφ_cont : ∀ q, Continuous (φ q) := fun _ ↦ continuous_const.mul continuous_subtype_val
-  have hφ_meas : ∀ q, Measurable (φ q) := fun q ↦ (hφ_cont q).measurable
-  have _ : IsMulLeftInvariant (restrictedHaarMeasure I_inf H μ) := by
-    refine ⟨fun g ↦ ?_⟩
-    change (Measure.sum fun q ↦ μ₀.map (φ q)).map (g * ·) = Measure.sum fun q ↦ μ₀.map (φ q)
-    rw [Measure.map_sum (measurable_const_mul g).aemeasurable]
-    have hstep : ∀ q : RestrictedDirectProduct I_inf G H ⧸ U₀,
-        (μ₀.map (φ q)).map (g * ·) = μ₀.map (φ (g • q)) := fun q ↦ by
-      rw [Measure.map_map (measurable_const_mul g) (hφ_meas q)]
-      have hmem : (Quotient.out (g • q))⁻¹ * (g * Quotient.out q) ∈ U₀ := by
-        have hmk : QuotientGroup.mk (s := U₀) (Quotient.out (g • q)) =
-            QuotientGroup.mk (s := U₀) (g * Quotient.out q) := by
-          change QuotientGroup.mk (s := U₀) (Quotient.out (g • q)) =
-            g • QuotientGroup.mk (s := U₀) (Quotient.out q)
-          rw [QuotientGroup.out_eq', QuotientGroup.out_eq']
-        exact QuotientGroup.eq.mp hmk
-      let u₀ : U₀ := ⟨(Quotient.out (g • q))⁻¹ * (g * Quotient.out q), hmem⟩
-      have hcomp : ((g * ·) ∘ φ q) = φ (g • q) ∘ (u₀ * ·) := by ext u; simp [φ, u₀, mul_assoc]
-      rw [hcomp, ← Measure.map_map (hφ_meas (g • q)) (measurable_const_mul u₀),
-        map_mul_left_eq_self μ₀ u₀]
-    simp_rw [hstep]
-    refine Measure.ext fun A hA ↦ ?_
-    rw [Measure.sum_apply _ hA, Measure.sum_apply _ hA]
-    exact (MulAction.toPerm g).tsum_eq (fun q ↦ (μ₀.map (φ q)) A)
-  have _ : IsOpenPosMeasure (restrictedHaarMeasure I_inf H μ) := by
-    refine ⟨fun V hV ⟨g, hgV⟩ ↦ ne_of_gt ?_⟩
-    let q : RestrictedDirectProduct I_inf G H ⧸ U₀ := QuotientGroup.mk g
-    have hgq : (Quotient.out q)⁻¹ * g ∈ U₀ := by rw [← QuotientGroup.eq]; simp [q]
-    calc (0 : ℝ≥0∞)
-        < μ₀ (φ q ⁻¹' V) :=
-          ((hφ_cont q).isOpen_preimage V hV).measure_pos μ₀
-            ⟨⟨(Quotient.out q)⁻¹ * g, hgq⟩, by change Quotient.out q * _ ∈ V; simpa using hgV⟩
-      _ = (μ₀.map (φ q)) V := (Measure.map_apply (hφ_meas q) hV.measurableSet).symm
-      _ ≤ (Measure.sum fun q' ↦ μ₀.map (φ q')) V := Measure.le_sum (fun q' ↦ μ₀.map (φ q')) q V
-      _ = restrictedHaarMeasure I_inf H μ V := rfl
-  have _ : IsFiniteMeasureOnCompacts (restrictedHaarMeasure I_inf H μ) := by
-    refine ⟨fun K hK ↦ ?_⟩
-    obtain ⟨F, hKF⟩ := hK.elim_finite_subcover
-      (fun q : RestrictedDirectProduct I_inf G H ⧸ U₀ ↦
-        (fun x ↦ (Quotient.out q)⁻¹ * x) ⁻¹' (U₀ : Set _))
-      (fun _ ↦ hU₀_open.preimage (continuous_const.mul continuous_id))
-      (fun x _ ↦ Set.mem_iUnion.mpr ⟨QuotientGroup.mk x, by
-        change (Quotient.out _)⁻¹ * x ∈ U₀; rw [← QuotientGroup.eq]; simp⟩)
-    have hclosed_emb : ∀ q, Topology.IsClosedEmbedding (φ q) := fun q ↦
-      (Homeomorph.mulLeft (Quotient.out q)).isClosedEmbedding.comp
-        (Topology.IsClosedEmbedding.subtypeVal hU₀_closed)
-    have hdisj : ∀ q ∉ F, μ₀ (φ q ⁻¹' K) = 0 := fun q hqF ↦ by
-      have hemp : φ q ⁻¹' K = ∅ := by
-        ext u; simp only [Set.mem_preimage, Set.mem_empty_iff_false, iff_false]; intro huK
-        rcases Set.mem_iUnion₂.mp (hKF huK) with ⟨q', hq'F, huW⟩
-        have hmem2 : (Quotient.out q')⁻¹ * Quotient.out q ∈ U₀ := by
-          have hw : (Quotient.out q')⁻¹ * (Quotient.out q * (u : _)) ∈ U₀ := huW
-          simpa [mul_assoc] using U₀.mul_mem hw (U₀.inv_mem u.2)
-        have hqq' : q' = q := by simpa using QuotientGroup.eq.mpr hmem2
-        exact hqF (hqq' ▸ hq'F)
-      simp [hemp]
-    calc restrictedHaarMeasure I_inf H μ K
-        = ∑' q, (μ₀.map (φ q)) K := by
-          rw [restrictedHaarMeasure, Measure.sum_apply _ hK.isClosed.measurableSet]
-      _ = ∑ q ∈ F, μ₀ (φ q ⁻¹' K) := by
-          rw [← tsum_eq_sum (L := .unconditional _) (f := fun q ↦ μ₀ (φ q ⁻¹' K)) hdisj]
-          congr 1; ext q; exact Measure.map_apply (hφ_meas q) hK.isClosed.measurableSet
-      _ < ⊤ := ENNReal.sum_lt_top.mpr fun q _ ↦
-          ((hclosed_emb q).isCompact_preimage hK).measure_lt_top
-  exact ⟨⟩
+  rw [restrictedHaarMeasure_eq I_inf H hOpen hCompact μ hμ_norm]
+  exact isHaarMeasure_restrictedRegularHaar
+    (isOpen_stageSubgroup I_inf H hOpen (defaultStage I_inf H μ))
+    (stageHaarMeasure I_inf H μ (subset_defaultStage I_inf H μ))
 
-private lemma restrictedHaarMeasure_comap_defaultStage [Countable I]
+/-- Regularity of the restricted-product left Haar measure (`Proposition 1.3.1`). -/
+theorem regular_restrictedHaarMeasure
     [∀ ν, IsTopologicalGroup (G ν)] [∀ ν, LocallyCompactSpace (G ν)]
-    [∀ ν, T2Space (G ν)] [∀ ν, SecondCountableTopology (G ν)]
-    [∀ ν, BorelSpace (G ν)]
+    [∀ ν, T2Space (G ν)] [∀ ν, BorelSpace (G ν)]
+    [MeasurableSpace (RestrictedDirectProduct I_inf G H)]
+    [BorelSpace (RestrictedDirectProduct I_inf G H)]
+    (hOpen : ∀ ν ∉ I_inf, IsOpen (H ν : Set (G ν)))
+    (hCompact : ∀ ν ∉ I_inf, IsCompact (H ν : Set (G ν)))
+    (μ : ∀ ν, Measure (G ν)) [∀ ν, IsHaarMeasure (μ ν)]
+    (hμ_norm : ∀ᶠ ν in cofinite, μ ν (H ν) = 1) :
+    (restrictedHaarMeasure I_inf H μ).Regular := by
+  have _ := isTopologicalGroup_restrictedDirectProduct I_inf H hOpen
+  have _ := locallyCompactSpace_restrictedDirectProduct I_inf H hOpen hCompact
+  have _ := isHaarMeasure_stageHaarMeasure I_inf H hOpen hCompact μ hμ_norm
+    (subset_defaultStage I_inf H μ)
+  rw [restrictedHaarMeasure_eq I_inf H hOpen hCompact μ hμ_norm]
+  exact regular_restrictedRegularHaar
+    (isOpen_stageSubgroup I_inf H hOpen (defaultStage I_inf H μ))
+    (stageHaarMeasure I_inf H μ (subset_defaultStage I_inf H μ))
+
+private lemma restrictedHaarMeasure_comap_defaultStage
+    [∀ ν, IsTopologicalGroup (G ν)] [∀ ν, LocallyCompactSpace (G ν)]
+    [∀ ν, T2Space (G ν)] [∀ ν, BorelSpace (G ν)]
     [MeasurableSpace (RestrictedDirectProduct I_inf G H)]
     [BorelSpace (RestrictedDirectProduct I_inf G H)]
     (hOpen : ∀ ν ∉ I_inf, IsOpen (H ν : Set (G ν)))
@@ -651,71 +912,41 @@ private lemma restrictedHaarMeasure_comap_defaultStage [Countable I]
       (stageSubgroup I_inf H (defaultStage I_inf H μ)).subtype =
       stageHaarMeasure I_inf H μ (subset_defaultStage I_inf H μ) := by
   have _ := isTopologicalGroup_restrictedDirectProduct I_inf H hOpen
-  let U₀ := stageSubgroup I_inf H (defaultStage I_inf H μ)
-  let μ₀ := stageHaarMeasure I_inf H μ (subset_defaultStage I_inf H μ)
+  have _ := locallyCompactSpace_restrictedDirectProduct I_inf H hOpen hCompact
   have _ := isHaarMeasure_stageHaarMeasure I_inf H hOpen hCompact μ hμ_norm
     (subset_defaultStage I_inf H μ)
-  have hm_sub : MeasurableEmbedding U₀.subtype :=
-    MeasurableEmbedding.subtype_coe
-      (U₀.isClosed_of_isOpen
-        (isOpen_stageSubgroup I_inf H hOpen (defaultStage I_inf H μ))).measurableSet
-  refine Measure.ext fun A hA ↦ ?_
-  rw [hm_sub.comap_apply, restrictedHaarMeasure,
-    Measure.sum_apply _ (hm_sub.measurableSet_image.mpr hA)]
-  let q₁ : RestrictedDirectProduct I_inf G H ⧸ U₀ := QuotientGroup.mk 1
-  rw [tsum_eq_single q₁]
-  · rw [Measure.map_apply (by fun_prop) (hm_sub.measurableSet_image.mpr hA)]
-    have hq₁ : Quotient.out q₁ ∈ U₀ := by
-      simpa using U₀.inv_mem (QuotientGroup.eq.mp (Quotient.out_eq q₁))
-    let u₁ : U₀ := ⟨Quotient.out q₁, hq₁⟩
-    have hpre : (fun u : U₀ ↦ Quotient.out q₁ * (u : RestrictedDirectProduct I_inf G H)) ⁻¹'
-        (U₀.subtype '' A) = (u₁ * ·) ⁻¹' A := by
-      ext u; simp only [Set.mem_preimage, Subgroup.coe_subtype, Set.mem_image, u₁]
-      exact ⟨by rintro ⟨x, hx, hxu⟩; have : u₁ * u = x := Subtype.ext hxu.symm; rwa [this],
-        fun hu ↦ ⟨u₁ * u, hu, rfl⟩⟩
-    rw [hpre, measure_preimage_mul]
-  · intro q hq
-    rw [Measure.map_apply (by fun_prop) (hm_sub.measurableSet_image.mpr hA)]
-    have hemp : (fun u : U₀ ↦ Quotient.out q * (u : RestrictedDirectProduct I_inf G H)) ⁻¹'
-        (U₀.subtype '' A) = ∅ := by
-      ext u; simp only [Set.mem_preimage, Subgroup.coe_subtype, Set.mem_image,
-        Set.mem_empty_iff_false, iff_false, not_exists, not_and]
-      intro x _ hxu
-      have hqU₀ : Quotient.out q ∈ U₀ := by
-        rw [eq_mul_inv_of_mul_eq hxu.symm]; exact U₀.mul_mem x.2 (U₀.inv_mem u.2)
-      apply hq
-      have hmk : QuotientGroup.mk (Quotient.out q) = q₁ :=
-        QuotientGroup.eq.mpr (by simpa using U₀.inv_mem hqU₀)
-      simpa [Quotient.out_eq] using hmk
-    rw [hemp, measure_empty]
+  have _ := regular_stageHaarMeasure I_inf H hOpen hCompact μ hμ_norm
+    (subset_defaultStage I_inf H μ)
+  rw [restrictedHaarMeasure_eq I_inf H hOpen hCompact μ hμ_norm]
+  exact restrictedRegularHaar_comap_subgroup
+    (isOpen_stageSubgroup I_inf H hOpen (defaultStage I_inf H μ))
+    (stageHaarMeasure I_inf H μ (subset_defaultStage I_inf H μ))
 
-private lemma eq_of_isMulLeftInvariant_comap_eq
+private lemma eq_of_isMulLeftInvariant_comap_eq_of_regular
     {G₀ : Type*} [Group G₀] [TopologicalSpace G₀] [IsTopologicalGroup G₀]
-    [LocallyCompactSpace G₀] [SecondCountableTopology G₀]
-    [MeasurableSpace G₀] [BorelSpace G₀]
-    (m₁ m₂ : Measure G₀) [IsHaarMeasure m₁] [IsHaarMeasure m₂]
+    [LocallyCompactSpace G₀] [MeasurableSpace G₀] [BorelSpace G₀]
+    (m₁ m₂ : Measure G₀) [IsHaarMeasure m₁] [IsHaarMeasure m₂] [m₁.Regular] [m₂.Regular]
     {U : Subgroup G₀} (hU : IsOpen (U : Set G₀))
     (hcomap : m₁.comap U.subtype = m₂.comap U.subtype) :
     m₁ = m₂ := by
   have _ : LocallyCompactSpace U := (U.isClosed_of_isOpen hU).locallyCompactSpace
+  have _ : BorelSpace U := Subtype.borelSpace (fun x : G₀ ↦ x ∈ U)
   have _ := isHaarMeasure_comap_openMonoidHom U.subtype hU.isOpenEmbedding_subtypeVal m₂
-  have hm : MeasurableEmbedding U.subtype :=
-    MeasurableEmbedding.subtype_coe (U.isClosed_of_isOpen hU).measurableSet
+  have hm : MeasurableEmbedding U.subtype := hU.isOpenEmbedding_subtypeVal.measurableEmbedding
   obtain ⟨K, hK_comp, hK_nhds⟩ := exists_compact_mem_nhds (1 : U)
   have hK_pos : 0 < m₂ (U.subtype '' K) := hm.comap_apply m₂ K ▸
     (isOpen_interior.measure_pos _ ⟨1, mem_interior_iff_mem_nhds.mpr hK_nhds⟩).trans_le
       (measure_mono interior_subset)
-  refine eq_of_isMulLeftInvariant_apply_eq m₁ m₂ hK_pos
+  refine eq_of_isMulLeftInvariant_apply_eq_of_regular m₁ m₂ hK_pos
     (hm.comap_apply m₂ K ▸ hK_comp.measure_lt_top.ne) ?_
   rw [← hm.comap_apply, ← hm.comap_apply, hcomap]
 
-/-- **Stage restriction identity**: for EVERY finite set `S ⊇ I_inf`, pulling back
-`restrictedHaarMeasure I_inf H μ` to `stageSubgroup I_inf H S` equals
+/-- **Stage restriction identity (`Proposition 1.3.1`)**: for EVERY finite set `S ⊇ I_inf`,
+pulling back `restrictedHaarMeasure I_inf H μ` to `stageSubgroup I_inf H S` equals
 `stageHaarMeasure I_inf H μ hS`. -/
-theorem restrictedHaarMeasure_comap_stageSubgroup [Countable I]
+theorem restrictedHaarMeasure_comap_stageSubgroup
     [∀ ν, IsTopologicalGroup (G ν)] [∀ ν, LocallyCompactSpace (G ν)]
-    [∀ ν, T2Space (G ν)] [∀ ν, SecondCountableTopology (G ν)]
-    [∀ ν, BorelSpace (G ν)]
+    [∀ ν, T2Space (G ν)] [∀ ν, BorelSpace (G ν)]
     [MeasurableSpace (RestrictedDirectProduct I_inf G H)]
     [BorelSpace (RestrictedDirectProduct I_inf G H)]
     (hOpen : ∀ ν ∉ I_inf, IsOpen (H ν : Set (G ν)))
@@ -730,17 +961,24 @@ theorem restrictedHaarMeasure_comap_stageSubgroup [Countable I]
   have hS'_sub : I_inf ⊆ S' := hS.trans Finset.subset_union_left
   have _ := isTopologicalGroup_restrictedDirectProduct I_inf H hOpen
   have _ := locallyCompactSpace_restrictedDirectProduct I_inf H hOpen hCompact
-  have _ := secondCountableTopology_restrictedDirectProduct I_inf H hOpen
   have _ := isHaarMeasure_restrictedHaarMeasure I_inf H hOpen hCompact μ hμ_norm
+  have _ := regular_restrictedHaarMeasure I_inf H hOpen hCompact μ hμ_norm
   have hS₀_open := isOpen_stageSubgroup I_inf H hOpen S₀
   have hS'_open := isOpen_stageSubgroup I_inf H hOpen S'
   have hS'_closed := (stageSubgroup I_inf H S').isClosed_of_isOpen hS'_open
   have _ : LocallyCompactSpace (stageSubgroup I_inf H S') := hS'_closed.locallyCompactSpace
-  have _ : SecondCountableTopology (stageSubgroup I_inf H S') :=
-    Topology.IsInducing.subtypeVal.secondCountableTopology
+  have _ : BorelSpace (stageSubgroup I_inf H S') :=
+    Subtype.borelSpace
+      (p := fun x : RestrictedDirectProduct I_inf G H ↦ x ∈ stageSubgroup I_inf H S')
+  have _ : BorelSpace (stageSubgroup I_inf H S₀) :=
+    Subtype.borelSpace
+      (p := fun x : RestrictedDirectProduct I_inf G H ↦ x ∈ stageSubgroup I_inf H S₀)
   have _ := isHaarMeasure_comap_openMonoidHom (stageSubgroup I_inf H S').subtype
     hS'_open.isOpenEmbedding_subtypeVal (restrictedHaarMeasure I_inf H μ)
+  have _ : ((restrictedHaarMeasure I_inf H μ).comap (stageSubgroup I_inf H S').subtype).Regular :=
+    Measure.Regular.comap' (restrictedHaarMeasure I_inf H μ) hS'_open.isOpenEmbedding_subtypeVal
   have _ := isHaarMeasure_stageHaarMeasure I_inf H hOpen hCompact μ hμ_norm hS'_sub
+  have _ := regular_stageHaarMeasure I_inf H hOpen hCompact μ hμ_norm hS'_sub
   let ι₀ : stageSubgroup I_inf H S₀ →* stageSubgroup I_inf H S' :=
     Subgroup.inclusion (stageSubgroup_mono I_inf H Finset.subset_union_right)
   have hemb₀ : Topology.IsOpenEmbedding ι₀ := openSubgroup_inclusion_isOpenEmbedding
@@ -768,7 +1006,7 @@ theorem restrictedHaarMeasure_comap_stageSubgroup [Countable I]
       hm_S₀.comap_apply, Set.image_image]; rfl
   have heq_S' : (restrictedHaarMeasure I_inf H μ).comap (stageSubgroup I_inf H S').subtype =
       stageHaarMeasure I_inf H μ hS'_sub := by
-    refine eq_of_isMulLeftInvariant_apply_eq _ _ ?_ ?_ hB₀_eq
+    refine eq_of_isMulLeftInvariant_apply_eq_of_regular _ _ ?_ ?_ hB₀_eq
     · rw [← hemb₀.measurableEmbedding.comap_apply,
         stageHaarMeasure_comap_inclusion I_inf H hOpen hCompact μ hμ_norm
           (subset_defaultStage I_inf H μ) Finset.subset_union_right]; exact hK₀_pos
@@ -792,10 +1030,9 @@ theorem restrictedHaarMeasure_comap_stageSubgroup [Countable I]
 
 /-- Restriction of `restrictedHaarMeasure` to `(stageSubgroup I_inf H S : Set _)` equals the
 pushforward of `stageHaarMeasure` along `Subtype.val`. -/
-theorem restrictedHaarMeasure_restrict_stageSubgroup [Countable I]
+theorem restrictedHaarMeasure_restrict_stageSubgroup
     [∀ ν, IsTopologicalGroup (G ν)] [∀ ν, LocallyCompactSpace (G ν)]
-    [∀ ν, T2Space (G ν)] [∀ ν, SecondCountableTopology (G ν)]
-    [∀ ν, BorelSpace (G ν)]
+    [∀ ν, T2Space (G ν)] [∀ ν, BorelSpace (G ν)]
     [MeasurableSpace (RestrictedDirectProduct I_inf G H)]
     [BorelSpace (RestrictedDirectProduct I_inf G H)]
     (hOpen : ∀ ν ∉ I_inf, IsOpen (H ν : Set (G ν)))
@@ -822,28 +1059,28 @@ theorem restrictedHaarMeasure_restrict_stageSubgroup [Countable I]
   rw [hm_val.comap_apply]
   congr 1; ext x; simp
 
-/-- **Uniqueness of the restricted-product Haar measure**: any left Haar measure
-`μ'` on `RestrictedDirectProduct I_inf G H` whose pullback to some finite stage `S ⊇ I_inf` agrees
-with `stageHaarMeasure I_inf H μ hS` equals `restrictedHaarMeasure I_inf H μ`. -/
-theorem unique_restrictedHaarMeasure [Countable I]
+/-- **Uniqueness of the restricted-product Haar measure (`Proposition 1.3.1`)**: any regular left
+Haar measure `μ'` on `RestrictedDirectProduct I_inf G H` whose pullback to some finite stage
+`S ⊇ I_inf` agrees with `stageHaarMeasure I_inf H μ hS` equals
+`restrictedHaarMeasure I_inf H μ`. -/
+theorem unique_restrictedHaarMeasure
     [∀ ν, IsTopologicalGroup (G ν)] [∀ ν, LocallyCompactSpace (G ν)]
-    [∀ ν, T2Space (G ν)] [∀ ν, SecondCountableTopology (G ν)]
-    [∀ ν, BorelSpace (G ν)]
+    [∀ ν, T2Space (G ν)] [∀ ν, BorelSpace (G ν)]
     [MeasurableSpace (RestrictedDirectProduct I_inf G H)]
     [BorelSpace (RestrictedDirectProduct I_inf G H)]
     (hOpen : ∀ ν ∉ I_inf, IsOpen (H ν : Set (G ν)))
     (hCompact : ∀ ν ∉ I_inf, IsCompact (H ν : Set (G ν)))
     (μ : ∀ ν, Measure (G ν)) [∀ ν, IsHaarMeasure (μ ν)]
     (hμ_norm : ∀ᶠ ν in cofinite, μ ν (H ν) = 1)
-    (μ' : Measure (RestrictedDirectProduct I_inf G H)) [IsHaarMeasure μ']
+    (μ' : Measure (RestrictedDirectProduct I_inf G H)) [IsHaarMeasure μ'] [μ'.Regular]
     {S : Finset I} (hS : I_inf ⊆ S)
     (hμ'_stage : μ'.comap (stageSubgroup I_inf H S).subtype = stageHaarMeasure I_inf H μ hS) :
     μ' = restrictedHaarMeasure I_inf H μ := by
   have _ := isTopologicalGroup_restrictedDirectProduct I_inf H hOpen
   have _ := locallyCompactSpace_restrictedDirectProduct I_inf H hOpen hCompact
-  have _ := secondCountableTopology_restrictedDirectProduct I_inf H hOpen
   have _ := isHaarMeasure_restrictedHaarMeasure I_inf H hOpen hCompact μ hμ_norm
-  refine eq_of_isMulLeftInvariant_comap_eq μ' (restrictedHaarMeasure I_inf H μ)
+  have _ := regular_restrictedHaarMeasure I_inf H hOpen hCompact μ hμ_norm
+  refine eq_of_isMulLeftInvariant_comap_eq_of_regular μ' (restrictedHaarMeasure I_inf H μ)
     (isOpen_stageSubgroup I_inf H hOpen S) ?_
   rw [hμ'_stage, restrictedHaarMeasure_comap_stageSubgroup I_inf H hOpen hCompact μ hμ_norm hS]
 
@@ -851,21 +1088,23 @@ end RestrictedHaar
 
 end StageAndRestrictedHaar
 
-/-! ### Section 2: Stage Exhaustion and Pure Tensor Products (`\label{prop3}`(i)–(ii)) -/
+/-! ### Section 2: Stage Exhaustion and Pure Tensor Products (`Proposition 1.3.2(i)–(ii)`) -/
 
 section StageExhaustionAndTensors
 
 variable {I : Type*} (I_inf : Finset I) {G : I → Type*} [∀ ν, Group (G ν)]
   [∀ ν, TopologicalSpace (G ν)] [∀ ν, MeasurableSpace (G ν)] (H : ∀ ν, Subgroup (G ν))
 
-/-- **Stage exhaustion for $L^1$ functions (`\label{prop3}`(i))**. -/
-theorem tendsto_integral_stageSubgroup_of_integrable [Countable I]
+/-- **Stage exhaustion for $L^1$ functions (`Proposition 1.3.2(i)`)**. -/
+theorem tendsto_integral_stageSubgroup_of_integrable
+    [∀ ν, IsTopologicalGroup (G ν)] [∀ ν, LocallyCompactSpace (G ν)]
+    [∀ ν, T2Space (G ν)] [∀ ν, BorelSpace (G ν)]
     [MeasurableSpace (RestrictedDirectProduct I_inf G H)]
     [BorelSpace (RestrictedDirectProduct I_inf G H)]
     (hOpen : ∀ ν ∉ I_inf, IsOpen (H ν : Set (G ν)))
-    (_hCompact : ∀ ν ∉ I_inf, IsCompact (H ν : Set (G ν)))
-    (μ : ∀ ν, Measure (G ν))
-    (_hμ_norm : ∀ᶠ ν in cofinite, μ ν (H ν) = 1)
+    (hCompact : ∀ ν ∉ I_inf, IsCompact (H ν : Set (G ν)))
+    (μ : ∀ ν, Measure (G ν)) [∀ ν, IsHaarMeasure (μ ν)]
+    (hμ_norm : ∀ᶠ ν in cofinite, μ ν (H ν) = 1)
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {f : RestrictedDirectProduct I_inf G H → E}
     (hf : Integrable f (restrictedHaarMeasure I_inf H μ)) :
@@ -874,94 +1113,63 @@ theorem tendsto_integral_stageSubgroup_of_integrable [Countable I]
         ∫ g in (stageSubgroup I_inf H S : Set (RestrictedDirectProduct I_inf G H)),
           f g ∂(restrictedHaarMeasure I_inf H μ))
       atTop (nhds (∫ g, f g ∂(restrictedHaarMeasure I_inf H μ))) := by
-  have h_eq : ∀ S : Finset I,
-      ∫ g in (stageSubgroup I_inf H S : Set (RestrictedDirectProduct I_inf G H)),
-        f g ∂(restrictedHaarMeasure I_inf H μ) =
-      ∫ g, (stageSubgroup I_inf H S : Set (RestrictedDirectProduct I_inf G H)).indicator f g
-        ∂(restrictedHaarMeasure I_inf H μ) := fun S ↦
-    (integral_indicator (isOpen_stageSubgroup I_inf H hOpen S).measurableSet).symm
-  simp_rw [h_eq]
-  refine MeasureTheory.tendsto_integral_filter_of_dominated_convergence (fun g ↦ ‖f g‖)
-    (Eventually.of_forall fun S ↦
-      hf.aestronglyMeasurable.indicator (isOpen_stageSubgroup I_inf H hOpen S).measurableSet)
-    (Eventually.of_forall fun S ↦ Eventually.of_forall fun g ↦ norm_indicator_le_norm_self f g)
-    hf.norm (Eventually.of_forall fun g ↦ ?_)
-  have hfin : {ν : I | g ν ∉ refSubgroup I_inf H ν}.Finite := Filter.mem_cofinite.mp g.2
-  refine tendsto_const_nhds.congr' (eventually_atTop.mpr ⟨hfin.toFinset, fun S hS ↦ ?_⟩)
-  have hgS : g ∈ stageSubgroup I_inf H S := fun ν hν ↦ by
-    by_contra hxν; exact hν (hS (hfin.mem_toFinset.mpr hxν))
-  exact (Set.indicator_of_mem hgS f).symm
+  classical
+  have _ := isTopologicalGroup_restrictedDirectProduct I_inf H hOpen
+  have _ := locallyCompactSpace_restrictedDirectProduct I_inf H hOpen hCompact
+  have _ := regular_restrictedHaarMeasure I_inf H hOpen hCompact μ hμ_norm
+  let _ : SemilatticeSup (Finset I) := inferInstance
+  have _ : Nonempty (Finset I) := ⟨∅⟩
+  have hU_cov : (⋃ S : Finset I,
+      (stageSubgroup I_inf H S : Set (RestrictedDirectProduct I_inf G H))) = Set.univ := by
+    ext g; simp only [Set.mem_iUnion, Set.mem_univ, iff_true, SetLike.mem_coe]
+    have hfin : {ν : I | g ν ∉ refSubgroup I_inf H ν}.Finite := Filter.mem_cofinite.mp g.2
+    refine ⟨I_inf ∪ hfin.toFinset, fun ν hν ↦ ?_⟩
+    by_contra hxν; exact hν (Finset.mem_union_right _ (hfin.mem_toFinset.mpr hxν))
+  exact tendsto_integral_monotone_open_of_regular
+    (fun S ↦ isOpen_stageSubgroup I_inf H hOpen S)
+    (fun _ _ h ↦ stageSubgroup_mono I_inf H h) hU_cov hf
 
 omit [∀ ν, MeasurableSpace (G ν)] in
-/-- **Stage exhaustion for nonnegative measurable functions (`\label{prop3}`(i))**. -/
-theorem lintegral_eq_iSup_stageSubgroup [Countable I]
+/-- **Stage exhaustion for nonnegative continuous functions (`Proposition 1.3.2(i)`)**. -/
+theorem lintegral_eq_iSup_stageSubgroup
     [MeasurableSpace (RestrictedDirectProduct I_inf G H)]
     [BorelSpace (RestrictedDirectProduct I_inf G H)]
     (hOpen : ∀ ν ∉ I_inf, IsOpen (H ν : Set (G ν)))
-    (f : RestrictedDirectProduct I_inf G H → ℝ≥0∞) (hf : Measurable f)
-    (dg : Measure (RestrictedDirectProduct I_inf G H)) :
+    (f : RestrictedDirectProduct I_inf G H → ℝ≥0∞) (hf : Continuous f)
+    (dg : Measure (RestrictedDirectProduct I_inf G H)) [dg.Regular] :
     ∫⁻ g, f g ∂dg =
       ⨆ S : {S : Finset I // I_inf ⊆ S},
         ∫⁻ g in (stageSubgroup I_inf H S.1 : Set (RestrictedDirectProduct I_inf G H)),
           f g ∂dg := by
-  refine le_antisymm ?_ (iSup_le fun S ↦ setLIntegral_le_lintegral _ _)
-  let enc : Encodable I := Encodable.ofCountable I
-  let A : ℕ → Finset I := Nat.rec I_inf fun n acc ↦ acc ∪ (@Encodable.decode₂ I enc n).toFinset
-  have hA_sub : ∀ n, I_inf ⊆ A n := fun n ↦ by
-    induction n with
-    | zero => exact Subset.rfl
-    | succ _ ih => exact ih.trans Finset.subset_union_left
-  have hA_mono : Monotone A := monotone_nat_of_le_succ fun _ ↦ Finset.subset_union_left
-  let S_seq : ℕ → {S : Finset I // I_inf ⊆ S} := fun n ↦ ⟨A n, hA_sub n⟩
-  let f_seq : ℕ → RestrictedDirectProduct I_inf G H → ℝ≥0∞ := fun n ↦
-    (stageSubgroup I_inf H (S_seq n).1 : Set (RestrictedDirectProduct I_inf G H)).indicator f
-  have hf_meas : ∀ n, Measurable (f_seq n) := fun n ↦
-    hf.indicator (isOpen_stageSubgroup I_inf H hOpen (S_seq n).1).measurableSet
-  have hf_mono : Monotone f_seq := fun m n hmn g ↦ by
-    dsimp [f_seq]
-    by_cases hg : g ∈ stageSubgroup I_inf H (S_seq m).1
-    · rw [Set.indicator_of_mem hg,
-        Set.indicator_of_mem (stageSubgroup_mono I_inf H (hA_mono hmn) hg)]
-    · rw [Set.indicator_of_notMem hg]; exact bot_le
-  have hf_tendsto : ∀ g, Tendsto (fun n ↦ f_seq n g) atTop (nhds (f g)) := fun g ↦ by
-    have hfin : {ν : I | g ν ∉ refSubgroup I_inf H ν}.Finite := Filter.mem_cofinite.mp g.2
-    refine tendsto_const_nhds.congr'
-      (eventually_atTop.mpr ⟨(hfin.toFinset.sup (@Encodable.encode I enc)) + 1, fun n hn ↦ ?_⟩)
-    have hgN : g ∈ stageSubgroup I_inf H (S_seq n).1 := fun ν hν ↦ by
-      by_contra hxν
-      have hlt : @Encodable.encode I enc ν < n :=
-        lt_of_lt_of_le
-          (Nat.lt_succ_of_le (Finset.le_sup (hfin.mem_toFinset.mpr hxν))) hn
-      have hsub_A : ∀ m, @Encodable.encode I enc ν < m → ν ∈ A m := by
-        intro m hkm; induction m with
-        | zero => omega
-        | succ m ih =>
-          dsimp [A]; rcases Nat.lt_succ_iff_lt_or_eq.mp hkm with hlt' | heq
-          · exact Finset.mem_union_left _ (ih hlt')
-          · refine Finset.mem_union_right _ ?_
-            simp only [Option.mem_toFinset, Option.mem_def]
-            rw [← heq]
-            exact @Encodable.decode₂_encode I enc ν
-      exact hν (hsub_A n hlt)
-    exact (Set.indicator_of_mem hgN f).symm
-  have hlim := lintegral_tendsto_of_tendsto_of_monotone (μ := dg)
-    (fun n ↦ (hf_meas n).aemeasurable)
-    (Eventually.of_forall fun g m n hmn ↦ hf_mono hmn g)
-    (Eventually.of_forall hf_tendsto)
-  have hmono_int : Monotone fun n ↦ ∫⁻ g, f_seq n g ∂dg :=
-    fun _ _ hmn ↦ lintegral_mono fun g ↦ hf_mono hmn g
-  calc ∫⁻ g, f g ∂dg
-      = ⨆ n : ℕ, ∫⁻ g, f_seq n g ∂dg := tendsto_nhds_unique hlim (tendsto_atTop_iSup hmono_int)
-    _ ≤ ⨆ S : {S : Finset I // I_inf ⊆ S},
-          ∫⁻ g in (stageSubgroup I_inf H S.1 : Set (RestrictedDirectProduct I_inf G H)),
-            f g ∂dg := iSup_le fun n ↦ by
-        rw [lintegral_indicator (isOpen_stageSubgroup I_inf H hOpen (S_seq n).1).measurableSet]
-        exact le_iSup (fun S : {S : Finset I // I_inf ⊆ S} ↦
-          ∫⁻ g in (stageSubgroup I_inf H S.1 : Set _), f g ∂dg) (S_seq n)
+  let _ : SemilatticeSup {S : Finset I // I_inf ⊆ S} :=
+    { le := fun a b ↦ a.1 ≤ b.1
+      le_refl := fun _ ↦ le_rfl
+      le_trans := fun _ _ _ hab hbc ↦ hab.trans hbc
+      le_antisymm := fun _ _ hab hba ↦ Subtype.ext (hab.antisymm hba)
+      sup := fun a b ↦ ⟨a.1 ∪ b.1, a.2.trans Finset.subset_union_left⟩
+      le_sup_left := fun _ _ ↦ Finset.subset_union_left
+      le_sup_right := fun _ _ ↦ Finset.subset_union_right
+      sup_le := fun _ _ _ hac hbc ↦ Finset.union_subset hac hbc }
+  have _ : Nonempty {S : Finset I // I_inf ⊆ S} := ⟨⟨I_inf, Subset.rfl⟩⟩
+  have hU_open : ∀ S : {S : Finset I // I_inf ⊆ S},
+      IsOpen (stageSubgroup I_inf H S.1 : Set (RestrictedDirectProduct I_inf G H)) :=
+    fun S ↦ isOpen_stageSubgroup I_inf H hOpen S.1
+  have hU_mono : Monotone
+      (fun S : {S : Finset I // I_inf ⊆ S} ↦
+        (stageSubgroup I_inf H S.1 : Set (RestrictedDirectProduct I_inf G H))) :=
+    fun _ _ h ↦ stageSubgroup_mono I_inf H h
+  have hU_cov : (⋃ S : {S : Finset I // I_inf ⊆ S},
+      (stageSubgroup I_inf H S.1 : Set (RestrictedDirectProduct I_inf G H))) = Set.univ := by
+    ext x; simp only [Set.mem_iUnion, Set.mem_univ, iff_true, SetLike.mem_coe]
+    have hfin : {ν : I | x ν ∉ refSubgroup I_inf H ν}.Finite := Filter.mem_cofinite.mp x.2
+    refine ⟨⟨I_inf ∪ hfin.toFinset, Finset.subset_union_left⟩, fun ν hν ↦ ?_⟩
+    by_contra hxν; exact hν (Finset.mem_union_right _ (hfin.mem_toFinset.mpr hxν))
+  exact lintegral_eq_iSup_monotone_open_of_continuous_of_regular hU_open hU_mono hU_cov hf
 
 /-- **Pure tensor product** $f(g) = \prod_\nu f_\nu(g_\nu)$ on
 `RestrictedDirectProduct I_inf G H`. -/
-@[expose] def restrictedTensorProd (f : ∀ ν, G ν → ℂ) (g : RestrictedDirectProduct I_inf G H) : ℂ :=
+@[expose, nolint defsWithUnderscore]
+def restrictedTensorProd (f : ∀ ν, G ν → ℂ) (g : RestrictedDirectProduct I_inf G H) : ℂ :=
   ∏ᶠ ν, f ν (g ν)
 
 omit [∀ ν, TopologicalSpace (G ν)] [∀ ν, MeasurableSpace (G ν)] in
@@ -985,18 +1193,8 @@ theorem restrictedTensorProd_eq_prod_of_mem_stageSubgroup {f : ∀ ν, G ν → 
   by_contra hnotS
   exact hν (hf_unram ν hnotS (g ν) ((mem_stageSubgroup_iff_of_subset I_inf H hS).mp hg ν hnotS))
 
-private lemma continuous_finset_prod_complex {X ι : Type*} [TopologicalSpace X]
-    (s : Finset ι) (f : ι → X → ℂ) (hf : ∀ i ∈ s, Continuous (f i)) :
-    Continuous (fun x ↦ ∏ i ∈ s, f i x) := by
-  induction s using Finset.induction_on with
-  | empty => simpa using continuous_const
-  | insert a t ha ih =>
-    simp_rw [Finset.prod_insert ha]
-    exact (hf a (Finset.mem_insert_self a t)).mul
-      (ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi))
-
 omit [∀ ν, MeasurableSpace (G ν)] in
-/-- **Continuity of pure tensors (`\label{prop3}`(ii))**. -/
+/-- **Continuity of pure tensors (`Proposition 1.3.2(ii)`)**. -/
 theorem continuous_restrictedTensorProd
     (hOpen : ∀ ν ∉ I_inf, IsOpen (H ν : Set (G ν)))
     {f : ∀ ν, G ν → ℂ} (hf_cont : ∀ ν, Continuous (f ν))
@@ -1017,70 +1215,9 @@ theorem continuous_restrictedTensorProd
       (restrictedTensorProd_eq_prod_of_mem_stageSubgroup I_inf H hS_inf
         (fun ν hν ↦ hf_unram ν fun hm ↦ hν (hS_S₀ hm)) hx).symm)
 
-private lemma integrable_and_integral_fin_pi_prod
-    (n : ℕ) {Y : Fin n → Type*} [∀ i, MeasurableSpace (Y i)]
-    (ν : ∀ i, Measure (Y i)) [∀ i, SigmaFinite (ν i)]
-    (g : ∀ i, Y i → ℂ) (hg : ∀ i, Integrable (g i) (ν i)) :
-    Integrable (fun z : ∀ i, Y i ↦ ∏ i, g i (z i)) (Measure.pi ν) ∧
-      (∫ z : ∀ i, Y i, ∏ i, g i (z i) ∂Measure.pi ν) = ∏ i, ∫ w, g i w ∂ν i := by
-  induction n with
-  | zero =>
-    simp only [Fin.prod_univ_zero]
-    have hfin : IsFiniteMeasure (Measure.pi ν) :=
-      ⟨by rw [Measure.pi_univ]; simp⟩
-    exact ⟨integrable_const (1 : ℂ), by
-      rw [← setIntegral_univ, setIntegral_const, Measure.real, Measure.pi_univ]; simp⟩
-  | succ n ih =>
-    obtain ⟨ih_int, ih_eq⟩ := ih
-      (fun j : Fin n ↦ ν ((0 : Fin (n + 1)).succAbove j))
-      (fun j ↦ g ((0 : Fin (n + 1)).succAbove j))
-      (fun j ↦ hg ((0 : Fin (n + 1)).succAbove j))
-    let e₀ := MeasurableEquiv.piFinSuccAbove Y 0
-    let mp₀ := measurePreserving_piFinSuccAbove ν 0
-    have hprod_int : Integrable (fun p : Y 0 × (∀ j : Fin n, Y ((0 : Fin (n + 1)).succAbove j)) ↦
-        g 0 p.1 * ∏ j : Fin n, g ((0 : Fin (n + 1)).succAbove j) (p.2 j))
-        ((ν 0).prod (Measure.pi fun j : Fin n ↦ ν ((0 : Fin (n + 1)).succAbove j))) :=
-      (hg 0).mul_prod ih_int
-    have hcomp₀ : (fun z : ∀ i : Fin (n + 1), Y i ↦
-        g 0 (e₀ z).1 * ∏ j : Fin n, g ((0 : Fin (n + 1)).succAbove j) ((e₀ z).2 j)) =
-        fun z ↦ ∏ i : Fin (n + 1), g i (z i) := funext fun z ↦ by
-      rw [Fin.prod_univ_succAbove _ 0]; rfl
-    refine ⟨hcomp₀ ▸ (mp₀.integrable_comp_emb e₀.measurableEmbedding).mpr hprod_int, ?_⟩
-    rw [← hcomp₀]
-    have hid := (measurePreserving_piFinSuccAbove ν 0).integral_comp'
-      (fun p : Y 0 × (∀ j : Fin n, Y ((0 : Fin (n + 1)).succAbove j)) ↦
-        g 0 p.1 * ∏ j : Fin n, g ((0 : Fin (n + 1)).succAbove j) (p.2 j))
-    have hmul := integral_prod_mul
-      (μ := ν 0) (ν := Measure.pi fun j : Fin n ↦ ν ((0 : Fin (n + 1)).succAbove j))
-      (f := g 0) (g := fun z : ∀ j : Fin n, Y ((0 : Fin (n + 1)).succAbove j) ↦
-        ∏ j : Fin n, g ((0 : Fin (n + 1)).succAbove j) (z j))
-    rw [hid, hmul, ih_eq, Fin.prod_univ_succAbove _ 0]
-
-private lemma integrable_and_integral_fintype_pi_prod {α : Type*} [Fintype α] {X : α → Type*}
-    [∀ a, MeasurableSpace (X a)] (μ : ∀ a, Measure (X a)) [∀ a, SigmaFinite (μ a)]
-    (f : ∀ a, X a → ℂ) (hf : ∀ a, Integrable (f a) (μ a)) :
-    Integrable (fun x : ∀ a, X a ↦ ∏ a, f a (x a)) (Measure.pi μ) ∧
-      (∫ x : ∀ a, X a, ∏ a, f a (x a) ∂Measure.pi μ) = ∏ a, ∫ y, f a y ∂μ a := by
-  let e : Fin (Fintype.card α) ≃ α := (Fintype.equivFin α).symm
-  obtain ⟨hfin_int, hfin_eq⟩ := integrable_and_integral_fin_pi_prod (Fintype.card α)
-    (fun i ↦ μ (e i)) (fun i ↦ f (e i)) (fun i ↦ hf (e i))
-  let mp := measurePreserving_piCongrLeft (fun a ↦ μ a) e
-  have hcomp_e : (fun z : ∀ i, X (e i) ↦
-      ∏ a : α, f a (MeasurableEquiv.piCongrLeft X e z a)) =
-      fun z ↦ ∏ i, f (e i) (z i) := funext fun z ↦
-    (e.prod_comp fun a ↦ f a (MeasurableEquiv.piCongrLeft X e z a)).symm.trans
-      (Finset.prod_congr rfl fun i _ ↦ by rw [MeasurableEquiv.piCongrLeft_apply_apply])
-  refine ⟨(mp.integrable_comp_emb (MeasurableEquiv.piCongrLeft X e).measurableEmbedding).mp ?_, ?_⟩
-  · change Integrable (fun z ↦ ∏ a : α, f a (MeasurableEquiv.piCongrLeft X e z a))
-      (Measure.pi fun i ↦ μ (e i))
-    rwa [hcomp_e]
-  · rw [← mp.integral_comp', hcomp_e, hfin_eq, ← e.prod_comp fun a ↦ ∫ y, f a y ∂μ a]
-
-/-- **Stage integral factorization (`\label{prop3}`(ii))**. -/
-theorem integral_stageSubgroup_restrictedTensorProd [Countable I]
+private lemma integrableOn_and_integral_stageSubgroup_restrictedTensorProd
     [∀ ν, IsTopologicalGroup (G ν)] [∀ ν, LocallyCompactSpace (G ν)]
-    [∀ ν, T2Space (G ν)] [∀ ν, SecondCountableTopology (G ν)]
-    [∀ ν, BorelSpace (G ν)]
+    [∀ ν, T2Space (G ν)] [∀ ν, BorelSpace (G ν)]
     [MeasurableSpace (RestrictedDirectProduct I_inf G H)]
     [BorelSpace (RestrictedDirectProduct I_inf G H)]
     (hOpen : ∀ ν ∉ I_inf, IsOpen (H ν : Set (G ν)))
@@ -1089,123 +1226,87 @@ theorem integral_stageSubgroup_restrictedTensorProd [Countable I]
     (hμ_norm : ∀ᶠ ν in cofinite, μ ν (H ν) = 1)
     {S : Finset I} (hS : I_inf ⊆ S) (hS_norm : ∀ ν ∉ S, μ ν (H ν) = 1)
     {f : ∀ ν, G ν → ℂ}
+    (hf_cont : ∀ ν ∈ S, Continuous (f ν))
     (hf_int : ∀ ν ∈ S, Integrable (f ν) (μ ν))
     (hf_unram : ∀ ν ∉ S, ∀ h ∈ H ν, f ν h = 1) :
+    IntegrableOn (restrictedTensorProd I_inf H f)
+      (stageSubgroup I_inf H S : Set (RestrictedDirectProduct I_inf G H))
+      (restrictedHaarMeasure I_inf H μ) ∧
     (∫ g in (stageSubgroup I_inf H S : Set (RestrictedDirectProduct I_inf G H)),
       restrictedTensorProd I_inf H f g ∂(restrictedHaarMeasure I_inf H μ)) =
       ∏ ν ∈ S, ∫ x, f ν x ∂μ ν := by
   have _ := isTopologicalGroup_restrictedDirectProduct I_inf H hOpen
-  have _ := borelSpace_stageProd H S
-  have _ : ∀ ν : {ν // ν ∉ S}, IsProbabilityMeasure (probSubgroupMeasure (μ ν.1) (H ν.1)) :=
-    fun ν ↦ isProbabilityMeasure_probSubgroupMeasure (μ ν.1)
-      (hOpen ν.1 fun hm ↦ ν.2 (hS hm)) (hCompact ν.1 fun hm ↦ ν.2 (hS hm))
-  have _ : IsProbabilityMeasure
-      (Measure.infinitePi (fun ν : {ν // ν ∉ S} ↦ probSubgroupMeasure (μ ν.1) (H ν.1))) :=
-    inferInstance
-  have _ : ∀ ν : S, SigmaFinite (μ ν.1) := fun ν ↦ inferInstance
-  have _ : SigmaFinite (Measure.pi fun ν : S ↦ μ ν.1) := inferInstance
-  obtain ⟨hpi_int, hpi_eq⟩ := integrable_and_integral_fintype_pi_prod
-    (fun ν : S ↦ μ ν.1) (fun ν : S ↦ f ν.1) (fun ν : S ↦ hf_int ν.1 ν.2)
-  let eS := stageSubgroupEquiv I_inf H S hS
-  let ψS : (∀ ν : S, G ν) × (∀ ν : {ν // ν ∉ S}, H ν) → RestrictedDirectProduct I_inf G H :=
-    Subtype.val ∘ eS.symm
-  have hm_val : Measurable
+  have hS_meas :
+      MeasurableSet (stageSubgroup I_inf H S : Set (RestrictedDirectProduct I_inf G H)) :=
+    (isOpen_stageSubgroup I_inf H hOpen S).measurableSet
+  have hm_val : MeasurableEmbedding
       (Subtype.val : stageSubgroup I_inf H S → RestrictedDirectProduct I_inf G H) :=
-    (MeasurableEmbedding.subtype_coe
+    MeasurableEmbedding.subtype_coe
       ((stageSubgroup I_inf H S).isClosed_of_isOpen
-        (isOpen_stageSubgroup I_inf H hOpen S)).measurableSet).measurable
-  have hm_eS : Measurable (⇑eS.symm) := eS.symm.continuous.measurable (f := ⇑eS.symm)
-  have hemb_ψS : MeasurableEmbedding ψS :=
-    (MeasurableEmbedding.subtype_coe
-      ((stageSubgroup I_inf H S).isClosed_of_isOpen
-        (isOpen_stageSubgroup I_inf H hOpen S)).measurableSet).comp
-      eS.symm.toHomeomorph.measurableEmbedding
+        (isOpen_stageSubgroup I_inf H hOpen S)).measurableSet
   have hpref_one : (∏ᶠ ν, if ν ∉ S then μ ν (H ν) else 1) = 1 :=
     finprod_eq_one_of_forall_eq_one fun ν ↦ by by_cases hνS : ν ∈ S <;> simp [hνS, hS_norm]
-  have hintegrand : ∀ p : (∀ ν : S, G ν) × (∀ ν : {ν // ν ∉ S}, H ν),
-      restrictedTensorProd I_inf H f (ψS p) = (∏ ν : S, f ν.1 (p.1 ν)) * (1 : ℂ) :=
-    fun ⟨p₁, p₂⟩ ↦ by
-      dsimp [ψS]
-      change restrictedTensorProd I_inf H f (eS.symm (p₁, p₂) : _) = _
-      rw [restrictedTensorProd_eq_prod_of_mem_stageSubgroup I_inf H hS hf_unram
-          (eS.symm (p₁, p₂)).2,
-        ← Finset.prod_attach S, mul_one]
-      refine Finset.prod_congr rfl fun ν _ ↦ ?_
-      have hcoord := stageSubgroupEquiv_apply_fst I_inf H S hS (eS.symm (p₁, p₂)) ν
-      simpa [eS] using congrArg (f ν.1) hcoord.symm
-  rw [← setIntegral_univ,
-    restrictedHaarMeasure_restrict_stageSubgroup I_inf H hOpen hCompact μ hμ_norm hS,
-    stageHaarMeasure_def]
-  change ∫ x in univ, restrictedTensorProd I_inf H f x
-    ∂((stageProdMeasure H μ S).map ⇑eS.symm).map Subtype.val = _
-  rw [Measure.map_map hm_val hm_eS, setIntegral_univ]
-  change ∫ x, restrictedTensorProd I_inf H f x ∂((stageProdMeasure H μ S).map ψS) = _
-  rw [hemb_ψS.integral_map]
-  simp_rw [hintegrand]
-  rw [stageProdMeasure, hpref_one, one_smul]
-  have hinter : ∫ p : (∀ ν : S, G ν) × (∀ ν : {ν // ν ∉ S}, H ν),
-      (∏ ν : S, f ν.1 (p.1 ν)) * (1 : ℂ)
-        ∂((Measure.pi fun ν : S ↦ μ ν.1).prod
-          (Measure.infinitePi fun ν : {ν // ν ∉ S} ↦ probSubgroupMeasure (μ ν.1) (H ν.1))) =
-      (∫ x : ∀ ν : S, G ν, ∏ ν : S, f ν.1 (x ν) ∂Measure.pi fun ν : S ↦ μ ν.1) *
-        ∫ _ : ∀ ν : {ν // ν ∉ S}, H ν, (1 : ℂ)
-          ∂Measure.infinitePi fun ν : {ν // ν ∉ S} ↦ probSubgroupMeasure (μ ν.1) (H ν.1) :=
-    integral_prod_mul (f := fun x : ∀ ν : S, G ν ↦ ∏ ν : S, f ν.1 (x ν))
-      (g := fun _ : ∀ ν : {ν // ν ∉ S}, H ν ↦ (1 : ℂ))
-  rw [hinter, integral_const, Measure.real, measure_univ, ENNReal.toReal_one,
-    one_smul, mul_one, hpi_eq, Finset.prod_coe_sort S (fun ν ↦ ∫ x, f ν x ∂μ ν)]
+  have hcomp_eq : (fun x : stageSubgroup I_inf H S ↦
+      restrictedTensorProd I_inf H f (x : RestrictedDirectProduct I_inf G H)) =
+      fun x : stageSubgroup I_inf H S ↦
+        ∏ ν : S, f ν.1 ((x : RestrictedDirectProduct I_inf G H) ν.1) := by
+    ext x
+    rw [restrictedTensorProd_eq_prod_of_mem_stageSubgroup I_inf H hS hf_unram x.2,
+      ← Finset.prod_coe_sort S]
+  obtain ⟨h_stage_int, h_stage_eq⟩ := integrable_and_integral_stageHaarMeasure_finset_prod
+    I_inf H hOpen hCompact μ hμ_norm hS f hf_cont hf_int
+  have hFS_cont : Continuous (fun g : RestrictedDirectProduct I_inf G H ↦ ∏ ν ∈ S, f ν (g ν)) :=
+    continuous_finset_prod_complex S _
+      fun ν hν ↦ (hf_cont ν hν).comp (RestrictedProduct.continuous_eval ν)
+  have h_ae : restrictedTensorProd I_inf H f =ᵐ[
+      (restrictedHaarMeasure I_inf H μ).restrict
+        (stageSubgroup I_inf H S : Set (RestrictedDirectProduct I_inf G H))]
+      fun g ↦ ∏ ν ∈ S, f ν (g ν) :=
+    ae_restrict_of_forall_mem hS_meas fun g hg ↦
+      restrictedTensorProd_eq_prod_of_mem_stageSubgroup I_inf H hS hf_unram hg
+  have haesm : AEStronglyMeasurable (restrictedTensorProd I_inf H f)
+      ((restrictedHaarMeasure I_inf H μ).restrict
+        (stageSubgroup I_inf H S : Set (RestrictedDirectProduct I_inf G H))) :=
+    hFS_cont.aestronglyMeasurable.congr h_ae.symm
+  refine ⟨?_, ?_⟩
+  · rw [IntegrableOn,
+      restrictedHaarMeasure_restrict_stageSubgroup I_inf H hOpen hCompact μ hμ_norm hS,
+      integrable_map_measure]
+    · simp_rw [Function.comp_def, hcomp_eq]
+      exact h_stage_int
+    · simpa [restrictedHaarMeasure_restrict_stageSubgroup I_inf H hOpen hCompact μ hμ_norm hS] using
+        haesm
+    · exact hm_val.measurable.aemeasurable
+  · rw [← setIntegral_univ,
+      restrictedHaarMeasure_restrict_stageSubgroup I_inf H hOpen hCompact μ hμ_norm hS,
+      setIntegral_univ, hm_val.integral_map]
+    simp_rw [hcomp_eq]
+    rw [h_stage_eq, hpref_one, ENNReal.toReal_one, one_smul]
 
-private lemma lintegral_fin_pi_prod
-    (n : ℕ) {Y : Fin n → Type*} [∀ i, MeasurableSpace (Y i)]
-    (ν : ∀ i, Measure (Y i)) [∀ i, SigmaFinite (ν i)]
-    (g : ∀ i, Y i → ℝ≥0∞) (hg : ∀ i, Measurable (g i)) :
-    (∫⁻ z : ∀ i, Y i, ∏ i, g i (z i) ∂Measure.pi ν) = ∏ i, ∫⁻ w, g i w ∂ν i := by
-  induction n with
-  | zero =>
-    simp only [Fin.prod_univ_zero, lintegral_const, Measure.pi_univ, one_mul]
-  | succ n ih =>
-    let e₀ := MeasurableEquiv.piFinSuccAbove Y 0
-    have hcomp₀ : (fun z : ∀ i : Fin (n + 1), Y i ↦
-        g 0 (e₀ z).1 * ∏ j : Fin n, g ((0 : Fin (n + 1)).succAbove j) ((e₀ z).2 j)) =
-        fun z ↦ ∏ i : Fin (n + 1), g i (z i) := funext fun z ↦ by
-      rw [Fin.prod_univ_succAbove _ 0]; rfl
-    rw [← hcomp₀]
-    have hid := (measurePreserving_piFinSuccAbove ν 0).lintegral_comp_emb
-      (MeasurableEquiv.piFinSuccAbove Y 0).measurableEmbedding
-      (fun p : Y 0 × (∀ j : Fin n, Y ((0 : Fin (n + 1)).succAbove j)) ↦
-        g 0 p.1 * ∏ j : Fin n, g ((0 : Fin (n + 1)).succAbove j) (p.2 j))
-    have hlmul := lintegral_prod_mul
-      (μ := ν 0) (ν := Measure.pi fun j : Fin n ↦ ν ((0 : Fin (n + 1)).succAbove j))
-      (f := g 0) (g := fun z : ∀ j : Fin n, Y ((0 : Fin (n + 1)).succAbove j) ↦
-        ∏ j : Fin n, g ((0 : Fin (n + 1)).succAbove j) (z j))
-      (hg 0).aemeasurable
-      (Finset.measurable_prod Finset.univ fun j _ ↦
-        (hg ((0 : Fin (n + 1)).succAbove j)).comp (measurable_pi_apply j)).aemeasurable
-    rw [hid, hlmul,
-      ih (fun j : Fin n ↦ ν ((0 : Fin (n + 1)).succAbove j))
-        (fun j ↦ g ((0 : Fin (n + 1)).succAbove j))
-        (fun j ↦ hg ((0 : Fin (n + 1)).succAbove j)),
-      Fin.prod_univ_succAbove _ 0]
-
-private lemma lintegral_fintype_pi_prod {α : Type*} [Fintype α] {X : α → Type*}
-    [∀ a, MeasurableSpace (X a)] (μ : ∀ a, Measure (X a)) [∀ a, SigmaFinite (μ a)]
-    (f : ∀ a, X a → ℝ≥0∞) (hf : ∀ a, Measurable (f a)) :
-    (∫⁻ x : ∀ a, X a, ∏ a, f a (x a) ∂Measure.pi μ) = ∏ a, ∫⁻ y, f a y ∂μ a := by
-  let e : Fin (Fintype.card α) ≃ α := (Fintype.equivFin α).symm
-  let mp := measurePreserving_piCongrLeft (fun a ↦ μ a) e
-  have hcomp_e : (fun z : ∀ i, X (e i) ↦
-      ∏ a : α, f a (MeasurableEquiv.piCongrLeft X e z a)) =
-      fun z ↦ ∏ i, f (e i) (z i) := funext fun z ↦
-    (e.prod_comp fun a ↦ f a (MeasurableEquiv.piCongrLeft X e z a)).symm.trans
-      (Finset.prod_congr rfl fun i _ ↦ by rw [MeasurableEquiv.piCongrLeft_apply_apply])
-  rw [← mp.lintegral_comp_emb (MeasurableEquiv.piCongrLeft X e).measurableEmbedding, hcomp_e,
-    lintegral_fin_pi_prod (Fintype.card α) (fun i ↦ μ (e i)) (fun i ↦ f (e i)) (fun i ↦ hf (e i)),
-    ← e.prod_comp fun a ↦ ∫⁻ y, f a y ∂μ a]
-
-private lemma lintegral_stageSubgroup_enorm_restrictedTensorProd [Countable I]
+/-- **Stage integral factorization (`Proposition 1.3.2(ii)`)**. -/
+theorem integral_stageSubgroup_restrictedTensorProd
     [∀ ν, IsTopologicalGroup (G ν)] [∀ ν, LocallyCompactSpace (G ν)]
-    [∀ ν, T2Space (G ν)] [∀ ν, SecondCountableTopology (G ν)]
-    [∀ ν, BorelSpace (G ν)]
+    [∀ ν, T2Space (G ν)] [∀ ν, BorelSpace (G ν)]
+    [MeasurableSpace (RestrictedDirectProduct I_inf G H)]
+    [BorelSpace (RestrictedDirectProduct I_inf G H)]
+    (hOpen : ∀ ν ∉ I_inf, IsOpen (H ν : Set (G ν)))
+    (hCompact : ∀ ν ∉ I_inf, IsCompact (H ν : Set (G ν)))
+    (μ : ∀ ν, Measure (G ν)) [∀ ν, IsHaarMeasure (μ ν)]
+    (hμ_norm : ∀ᶠ ν in cofinite, μ ν (H ν) = 1)
+    {S : Finset I} (hS : I_inf ⊆ S) (hS_norm : ∀ ν ∉ S, μ ν (H ν) = 1)
+    {f : ∀ ν, G ν → ℂ}
+    (hf_cont : ∀ ν ∈ S, Continuous (f ν))
+    (hf_int : ∀ ν ∈ S, Integrable (f ν) (μ ν))
+    (hf_unram : ∀ ν ∉ S, ∀ h ∈ H ν, f ν h = 1) :
+    (∫ g in (stageSubgroup I_inf H S : Set (RestrictedDirectProduct I_inf G H)),
+      restrictedTensorProd I_inf H f g ∂(restrictedHaarMeasure I_inf H μ)) =
+      ∏ ν ∈ S, ∫ x, f ν x ∂μ ν :=
+  (integrableOn_and_integral_stageSubgroup_restrictedTensorProd I_inf H hOpen hCompact μ hμ_norm
+    hS hS_norm hf_cont hf_int hf_unram).2
+
+private lemma lintegral_stageSubgroup_enorm_restrictedTensorProd
+    [∀ ν, IsTopologicalGroup (G ν)] [∀ ν, LocallyCompactSpace (G ν)]
+    [∀ ν, T2Space (G ν)] [∀ ν, BorelSpace (G ν)]
     [MeasurableSpace (RestrictedDirectProduct I_inf G H)]
     [BorelSpace (RestrictedDirectProduct I_inf G H)]
     (hOpen : ∀ ν ∉ I_inf, IsOpen (H ν : Set (G ν)))
@@ -1220,65 +1321,63 @@ private lemma lintegral_stageSubgroup_enorm_restrictedTensorProd [Countable I]
       ‖restrictedTensorProd I_inf H f g‖ₑ ∂(restrictedHaarMeasure I_inf H μ)) =
       ∏ ν ∈ S, ENNReal.ofReal (∫ x, ‖f ν x‖ ∂μ ν) := by
   have _ := isTopologicalGroup_restrictedDirectProduct I_inf H hOpen
-  have _ := borelSpace_stageProd H S
-  have _ : ∀ ν : {ν // ν ∉ S}, IsProbabilityMeasure (probSubgroupMeasure (μ ν.1) (H ν.1)) :=
-    fun ν ↦ isProbabilityMeasure_probSubgroupMeasure (μ ν.1)
-      (hOpen ν.1 fun hm ↦ ν.2 (hS hm)) (hCompact ν.1 fun hm ↦ ν.2 (hS hm))
-  have _ : IsProbabilityMeasure
-      (Measure.infinitePi (fun ν : {ν // ν ∉ S} ↦ probSubgroupMeasure (μ ν.1) (H ν.1))) :=
-    inferInstance
-  let eS := stageSubgroupEquiv I_inf H S hS
-  let ψS : (∀ ν : S, G ν) × (∀ ν : {ν // ν ∉ S}, H ν) → RestrictedDirectProduct I_inf G H :=
-    Subtype.val ∘ eS.symm
-  have hm_val : Measurable
-      (Subtype.val : stageSubgroup I_inf H S → RestrictedDirectProduct I_inf G H) :=
-    (MeasurableEmbedding.subtype_coe
-      ((stageSubgroup I_inf H S).isClosed_of_isOpen
-        (isOpen_stageSubgroup I_inf H hOpen S)).measurableSet).measurable
-  have hm_eS : Measurable (⇑eS.symm) := eS.symm.continuous.measurable (f := ⇑eS.symm)
-  have hψS_meas : Measurable ψS := hm_val.comp hm_eS
-  have hf_meas : Measurable (fun g ↦ ‖restrictedTensorProd I_inf H f g‖ₑ) :=
-    (continuous_restrictedTensorProd I_inf H hOpen hf_cont hf_unram).eNorm.measurable
-  rw [restrictedHaarMeasure_restrict_stageSubgroup I_inf H hOpen hCompact μ hμ_norm hS,
-    stageHaarMeasure_def]
-  change ∫⁻ g, ‖restrictedTensorProd I_inf H f g‖ₑ
-    ∂((stageProdMeasure H μ S).map ⇑eS.symm).map Subtype.val = _
-  rw [Measure.map_map hm_val hm_eS, lintegral_map hf_meas hψS_meas]
-  have hintegrand : ∀ p : (∀ ν : S, G ν) × (∀ ν : {ν // ν ∉ S}, H ν),
-      ‖restrictedTensorProd I_inf H f (ψS p)‖ₑ = (∏ ν : S, ‖f ν.1 (p.1 ν)‖ₑ) * (1 : ℝ≥0∞) :=
-    fun ⟨p₁, p₂⟩ ↦ by
-      dsimp [ψS]
-      change ‖restrictedTensorProd I_inf H f (eS.symm (p₁, p₂) : _)‖ₑ = _
-      rw [restrictedTensorProd_eq_prod_of_mem_stageSubgroup I_inf H hS hf_unram
-          (eS.symm (p₁, p₂)).2,
-        ← ofReal_norm, norm_prod,
-        ENNReal.ofReal_prod_of_nonneg fun _ _ ↦ norm_nonneg _, ← Finset.prod_attach S, mul_one]
-      refine Finset.prod_congr rfl fun ν _ ↦ ?_
-      have hcoord := stageSubgroupEquiv_apply_fst I_inf H S hS (eS.symm (p₁, p₂)) ν
-      rw [ofReal_norm]
-      simpa [eS] using congrArg (fun x ↦ ‖f ν.1 x‖ₑ) hcoord.symm
-  simp_rw [hintegrand]
-  have hpref_one : (∏ᶠ ν, if ν ∉ S then μ ν (H ν) else 1) = 1 :=
-    finprod_eq_one_of_forall_eq_one fun ν ↦ by by_cases hνS : ν ∈ S <;> simp [hνS, hS_norm]
-  rw [stageProdMeasure, hpref_one, one_smul]
-  have hlprod := lintegral_prod_mul (μ := Measure.pi fun ν : S ↦ μ ν.1)
-    (ν := Measure.infinitePi fun ν : {ν // ν ∉ S} ↦ probSubgroupMeasure (μ ν.1) (H ν.1))
-    (f := fun p₁ : ∀ ν : S, G ν ↦ ∏ ν : S, ‖f ν.1 (p₁ ν)‖ₑ)
-    (g := fun _ : ∀ ν : {ν // ν ∉ S}, H ν ↦ (1 : ℝ≥0∞))
-    (Finset.measurable_prod Finset.univ fun ν _ ↦
-      (hf_cont ν.1).eNorm.measurable.comp (measurable_pi_apply ν)).aemeasurable
-    aemeasurable_const
-  rw [hlprod, lintegral_const, measure_univ, one_mul,
-    lintegral_fintype_pi_prod (fun ν : S ↦ μ ν.1) (fun ν : S ↦ fun x ↦ ‖f ν.1 x‖ₑ)
-      (fun ν : S ↦ (hf_cont ν.1).eNorm.measurable),
-    mul_one, Finset.prod_coe_sort S fun ν ↦ ∫⁻ y, ‖f ν y‖ₑ ∂μ ν]
-  exact Finset.prod_congr rfl fun ν _ ↦ (ofReal_integral_norm_eq_lintegral_eNorm (hf_int ν)).symm
+  let f_norm : ∀ ν, G ν → ℂ := fun ν x ↦ ((‖f ν x‖ : ℝ) : ℂ)
+  have hf_norm_cont : ∀ ν ∈ S, Continuous (f_norm ν) := fun ν _ ↦
+    Complex.continuous_ofReal.comp (hf_cont ν).norm
+  have hf_norm_int : ∀ ν ∈ S, Integrable (f_norm ν) (μ ν) := fun ν _ ↦ (hf_int ν).norm.ofReal
+  have hf_norm_unram : ∀ ν ∉ S, ∀ h ∈ H ν, f_norm ν h = 1 := fun ν hν h hh ↦ by
+    simp [f_norm, hf_unram ν hν h hh]
+  obtain ⟨hfn_int, hfn_eq⟩ := integrableOn_and_integral_stageSubgroup_restrictedTensorProd
+    I_inf H hOpen hCompact μ hμ_norm hS hS_norm hf_norm_cont hf_norm_int hf_norm_unram
+  have hS_meas :
+      MeasurableSet (stageSubgroup I_inf H S : Set (RestrictedDirectProduct I_inf G H)) :=
+    (isOpen_stageSubgroup I_inf H hOpen S).measurableSet
+  have hnorm_ae :
+      (fun g ↦ ‖restrictedTensorProd I_inf H f g‖) =ᵐ[
+        (restrictedHaarMeasure I_inf H μ).restrict
+          (stageSubgroup I_inf H S : Set (RestrictedDirectProduct I_inf G H))]
+        fun g ↦ (restrictedTensorProd I_inf H f_norm g).re := by
+    refine ae_restrict_of_forall_mem hS_meas fun g hg ↦ ?_
+    dsimp only
+    rw [restrictedTensorProd_eq_prod_of_mem_stageSubgroup I_inf H hS hf_unram hg,
+      restrictedTensorProd_eq_prod_of_mem_stageSubgroup I_inf H hS hf_norm_unram hg,
+      norm_prod, ← Complex.ofReal_prod, Complex.ofReal_re]
+  have hnorm_int : Integrable (fun g ↦ ‖restrictedTensorProd I_inf H f g‖)
+      ((restrictedHaarMeasure I_inf H μ).restrict
+        (stageSubgroup I_inf H S : Set (RestrictedDirectProduct I_inf G H))) :=
+    hfn_int.re.congr hnorm_ae.symm
+  have h_enorm_eq :
+      (∫⁻ g in (stageSubgroup I_inf H S : Set (RestrictedDirectProduct I_inf G H)),
+        ‖restrictedTensorProd I_inf H f g‖ₑ ∂(restrictedHaarMeasure I_inf H μ)) =
+        ENNReal.ofReal
+          (∫ g in (stageSubgroup I_inf H S : Set (RestrictedDirectProduct I_inf G H)),
+            ‖restrictedTensorProd I_inf H f g‖ ∂(restrictedHaarMeasure I_inf H μ)) := by
+    have h1 := (ofReal_integral_norm_eq_lintegral_eNorm hnorm_int).symm
+    simp only [Real.norm_of_nonneg (norm_nonneg _), eNorm_norm] at h1
+    exact h1
+  have hint_real_eq :
+      (∫ g in (stageSubgroup I_inf H S : Set (RestrictedDirectProduct I_inf G H)),
+        ‖restrictedTensorProd I_inf H f g‖ ∂(restrictedHaarMeasure I_inf H μ)) =
+        ∏ ν ∈ S, ∫ x, ‖f ν x‖ ∂μ ν := by
+    have hre :
+        (∫ g in (stageSubgroup I_inf H S : Set (RestrictedDirectProduct I_inf G H)),
+          (restrictedTensorProd I_inf H f_norm g).re ∂(restrictedHaarMeasure I_inf H μ)) =
+        (∫ g in (stageSubgroup I_inf H S : Set (RestrictedDirectProduct I_inf G H)),
+          restrictedTensorProd I_inf H f_norm g ∂(restrictedHaarMeasure I_inf H μ)).re := by
+      simpa only [Complex.reCLM_apply] using Complex.reCLM.integral_comp_comm hfn_int
+    rw [integral_congr_ae hnorm_ae, hre, hfn_eq]
+    have hprod_eq : (∏ ν ∈ S, ∫ x, f_norm ν x ∂μ ν) =
+        ((∏ ν ∈ S, ∫ x, ‖f ν x‖ ∂μ ν : ℝ) : ℂ) := by
+      rw [Complex.ofReal_prod]
+      exact Finset.prod_congr rfl fun ν _ ↦ integral_complex_ofReal
+    rw [hprod_eq, Complex.ofReal_re]
+  rw [h_enorm_eq, hint_real_eq,
+    ENNReal.ofReal_prod_of_nonneg fun ν _ ↦ integral_nonneg fun _ ↦ norm_nonneg _]
 
-/-- **Global $L^1$ integrability of pure tensors (`\label{prop3}`(ii))**. -/
-theorem integrable_restrictedTensorProd_of_prod_lt_top [Countable I]
+/-- **Global $L^1$ integrability of pure tensors (`Proposition 1.3.2(ii)`)**. -/
+theorem integrable_restrictedTensorProd_of_prod_lt_top
     [∀ ν, IsTopologicalGroup (G ν)] [∀ ν, LocallyCompactSpace (G ν)]
-    [∀ ν, T2Space (G ν)] [∀ ν, SecondCountableTopology (G ν)]
-    [∀ ν, BorelSpace (G ν)]
+    [∀ ν, T2Space (G ν)] [∀ ν, BorelSpace (G ν)]
     [MeasurableSpace (RestrictedDirectProduct I_inf G H)]
     [BorelSpace (RestrictedDirectProduct I_inf G H)]
     (hOpen : ∀ ν ∉ I_inf, IsOpen (H ν : Set (G ν)))
@@ -1293,10 +1392,13 @@ theorem integrable_restrictedTensorProd_of_prod_lt_top [Countable I]
     Integrable (restrictedTensorProd I_inf H f) (restrictedHaarMeasure I_inf H μ) := by
   let dg := restrictedHaarMeasure I_inf H μ
   let a : I → ℝ≥0∞ := fun ν ↦ ENNReal.ofReal (∫ x, ‖f ν x‖ ∂μ ν)
-  refine ⟨(continuous_restrictedTensorProd I_inf H hOpen hf_cont hf_unram).aestronglyMeasurable, ?_⟩
+  have _ := isHaarMeasure_restrictedHaarMeasure I_inf H hOpen hCompact μ hμ_norm
+  have _ := regular_restrictedHaarMeasure I_inf H hOpen hCompact μ hμ_norm
+  have hf_glob_cont : Continuous (restrictedTensorProd I_inf H f) :=
+    continuous_restrictedTensorProd I_inf H hOpen hf_cont hf_unram
+  refine ⟨hf_glob_cont.aestronglyMeasurable, ?_⟩
   change (∫⁻ g, ‖restrictedTensorProd I_inf H f g‖ₑ ∂dg) < ⊤
-  rw [lintegral_eq_iSup_stageSubgroup I_inf H hOpen _
-    (continuous_restrictedTensorProd I_inf H hOpen hf_cont hf_unram).eNorm.measurable dg]
+  rw [lintegral_eq_iSup_stageSubgroup I_inf H hOpen _ hf_glob_cont.eNorm dg]
   have ha_ge_one : ∀ ν ∉ S₀, 1 ≤ a ν := fun ν hν ↦ by
     have hH_meas := (hCompact ν fun hm ↦ hν (hS₀ hm)).isClosed.measurableSet
     have h1 : (1 : ℝ) ≤ ∫ x, ‖f ν x‖ ∂μ ν := by
@@ -1332,13 +1434,12 @@ theorem integrable_restrictedTensorProd_of_prod_lt_top [Countable I]
         le_iSup (fun s : {s : Finset I // S₀ ⊆ s} ↦ ∏ ν ∈ s.1, a ν)
           ⟨S', Finset.subset_union_right⟩
 
-/-- **Global Fubini factorization for pure tensors (`\label{prop3}`(ii), eq. `\label{4}`)**: under
+/-- **Global Fubini factorization for pure tensors (`Proposition 1.3.2(ii)`, eq. (1.6))**: under
 the hypotheses of `integrable_restrictedTensorProd_of_prod_lt_top`, the global integral of
 `restrictedTensorProd I_inf H f` factors as `∏' ν, ∫ x, f ν x ∂μ ν`. -/
-theorem integral_restrictedTensorProd_of_prod_lt_top [Countable I]
+theorem integral_restrictedTensorProd_of_prod_lt_top
     [∀ ν, IsTopologicalGroup (G ν)] [∀ ν, LocallyCompactSpace (G ν)]
-    [∀ ν, T2Space (G ν)] [∀ ν, SecondCountableTopology (G ν)]
-    [∀ ν, BorelSpace (G ν)]
+    [∀ ν, T2Space (G ν)] [∀ ν, BorelSpace (G ν)]
     [MeasurableSpace (RestrictedDirectProduct I_inf G H)]
     [BorelSpace (RestrictedDirectProduct I_inf G H)]
     (hOpen : ∀ ν ∉ I_inf, IsOpen (H ν : Set (G ν)))
@@ -1360,7 +1461,8 @@ theorem integral_restrictedTensorProd_of_prod_lt_top [Countable I]
     refine htend.congr' (eventually_atTop.mpr ⟨S₀, fun S hS ↦ ?_⟩)
     exact integral_stageSubgroup_restrictedTensorProd I_inf H hOpen hCompact μ hμ_norm
       (hS₀.trans hS) (fun ν hν ↦ hS₀_norm ν fun hm ↦ hν (hS hm))
-      (fun ν _ ↦ hf_int ν) (fun ν hν ↦ hf_unram ν fun hm ↦ hν (hS hm))
+      (fun ν _ ↦ hf_cont ν) (fun ν _ ↦ hf_int ν)
+      (fun ν hν ↦ hf_unram ν fun hm ↦ hν (hS hm))
   exact hhas.tprod_eq.symm
 
 end StageExhaustionAndTensors

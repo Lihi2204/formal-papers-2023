@@ -102,8 +102,7 @@ def DensityModel.SupportEquiv (M : DensityModel lam 𝔸 Θ) : Prop :=
 
 /-- Equivalences of supports. -/
 theorem DensityModel.supportEquiv_iff (M : DensityModel lam 𝔸 Θ) :
-    M.SupportEquiv ↔ ∀ θ a x, 0 < M.fPre a x ↔ 0 < M.fPost θ a x := by
-  rfl
+    M.SupportEquiv ↔ ∀ θ a x, 0 < M.fPre a x ↔ 0 < M.fPost θ a x := by rfl
 
 /-- Pre-change observation probability measure `f_a^{θ₀} dλ` for action `a`. -/
 noncomputable def DensityModel.preStepMeasure (M : DensityModel lam 𝔸 Θ) (a : 𝔸) : Measure 𝓧 :=
@@ -111,8 +110,7 @@ noncomputable def DensityModel.preStepMeasure (M : DensityModel lam 𝔸 Θ) (a 
 
 /-- Definitional formula for `preStepMeasure`. -/
 theorem DensityModel.preStepMeasure_def (M : DensityModel lam 𝔸 Θ) (a : 𝔸) :
-    M.preStepMeasure a = lam.withDensity (fun x ↦ ENNReal.ofReal (M.fPre a x)) := by
-  rfl
+    M.preStepMeasure a = lam.withDensity (fun x ↦ ENNReal.ofReal (M.fPre a x)) := by rfl
 
 /-- Post-change observation probability measure `f_a^θ dλ` for parameter `θ` and action `a`. -/
 noncomputable def DensityModel.postStepMeasure (M : DensityModel lam 𝔸 Θ) (θ : Θ) (a : 𝔸) :
@@ -121,8 +119,7 @@ noncomputable def DensityModel.postStepMeasure (M : DensityModel lam 𝔸 Θ) (�
 
 /-- Definitional formula for `postStepMeasure`. -/
 theorem DensityModel.postStepMeasure_def (M : DensityModel lam 𝔸 Θ) (θ : Θ) (a : 𝔸) :
-    M.postStepMeasure θ a = lam.withDensity (fun x ↦ ENNReal.ofReal (M.fPost θ a x)) := by
-  rfl
+    M.postStepMeasure θ a = lam.withDensity (fun x ↦ ENNReal.ofReal (M.fPost θ a x)) := by rfl
 
 instance instIsProbabilityMeasurePreStep (M : DensityModel lam 𝔸 Θ) (a : 𝔸) :
     IsProbabilityMeasure (M.preStepMeasure a) where
@@ -304,8 +301,7 @@ noncomputable def DensityModel.postStepLaw (M : DensityModel lam 𝔸 Θ) (ν : 
 @[simp]
 theorem DensityModel.postStepLaw_apply (M : DensityModel lam 𝔸 Θ) (ν : ℕ) (θ : Θ)
     (n : ℕ) (a : 𝔸) :
-    M.postStepLaw ν θ n a = if n < ν then M.preStepMeasure a else M.postStepMeasure θ a := by
-  rfl
+    M.postStepLaw ν θ n a = if n < ν then M.preStepMeasure a else M.postStepMeasure θ a := by rfl
 
 instance instIsProbabilityMeasurePostStepLaw (M : DensityModel lam 𝔸 Θ) (ν : ℕ) (θ : Θ)
     (n : ℕ) (a : 𝔸) : IsProbabilityMeasure (M.postStepLaw ν θ n a) := by
@@ -541,7 +537,7 @@ theorem indep_obsFiltration_randVar_trajMeasure {n : ℕ} (hn : 1 ≤ n) :
 
 /-- Under any `stepLaw`-trajectory measure, `randVar k` is uniform on `[0, 1]` for all `k`. -/
 theorem map_randVar_trajMeasure (k : ℕ) :
-    (Kernel.trajMeasure (initUniformLaw (𝓧 := 𝓧))
+    (Kernel.trajMeasure (@initUniformLaw 𝓧 _ _)
       (trajStepKernel stepLaw A)).map (randVar k) = TauCeti.Probability.uniformMeasure 0 1 := by
   cases k with
   | zero => exact map_randVar_zero_traj stepLaw A

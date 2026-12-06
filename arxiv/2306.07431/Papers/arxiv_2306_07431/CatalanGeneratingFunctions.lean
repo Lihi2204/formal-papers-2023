@@ -16,6 +16,7 @@ public import Papers.arxiv_2306_07431.StDerivCalculus
 public import Papers.arxiv_2306_07431.Convergence
 public import Papers.arxiv_2306_07431.SpecializationsAndInfProd
 public import PaperLib.Analysis.QCalculus.QBinomial
+import Papers.arxiv_2306_07431.Derivatives
 import Mathlib.Topology.Algebra.InfiniteSum.NatInt
 
 /-!
@@ -207,66 +208,20 @@ theorem deformedRootSeries_add {s t : ℂ} (ht : t ≠ 0) (hd : s ^ 2 + 4 * t �
 /-- Theorem 7 (line 697): iterated $(s,t)$-derivative of
 $\sqrt[(m)]{(1 \oplus_{1,v} x)_{s,t}^{(n)}}$. -/
 theorem stDerivIter_deformedRootSeries {s t v : ℂ} (ht : t ≠ 0) (hd : s ^ 2 + 4 * t ≠ 0)
-    (hfk : ∀ j : ℕ, 1 ≤ j → genFib s t j ≠ 0) (hv : v ≠ 0) {x : ℂ} (hx : x ≠ 0)
-    (n m k : ℕ)
-    (hsum : ∀ (j a b : ℕ), j + a + b ≤ k →
-      Summable (fun r : ℕ =>
-        deformedBinomCoeff s t 1 v ((n : ℂ) / m - j) r *
-          (phi s t ^ a * phi' s t ^ b * v ^ j * x) ^ r)) :
+    (hfk : ∀ j : ℕ, 1 ≤ j → genFib s t j ≠ 0)
+    (x : ℂ) (n m k : ℕ) {R : ℝ} (hR0 : 0 < R)
+    (hRx : ∀ j < k, ∀ a' b' : ℕ, 1 ≤ a' + b' → a' + b' + j ≤ k + 1 →
+      ‖phi s t ^ a' * phi' s t ^ b' * v ^ j * x‖ < R)
+    (hsum : ∀ j < k, Summable (fun r : ℕ =>
+      deformedBinomCoeff s t 1 v ((n : ℂ) / m - j) r * (R : ℂ) ^ r)) :
     stDerivIter s t k (fun z => deformedRootSeries s t v z n m) x =
       v ^ chooseTwo k * genFibFactorial s t k * fibonomial s t ((n : ℂ) / m) k *
         deformedBinomSeries s t 1 v 1 (v ^ k * x) ((n : ℂ) / m - k) := by
-  have hgen : ∀ (r a b : ℕ), r + a + b ≤ k →
-      stDerivIter s t r (fun z => deformedRootSeries s t v z n m)
-          (phi s t ^ a * phi' s t ^ b * x) =
-        v ^ chooseTwo r * genFibFactorial s t r * fibonomial s t ((n : ℂ) / m) r *
-          deformedBinomSeries s t 1 v 1 (v ^ r * (phi s t ^ a * phi' s t ^ b * x))
-            ((n : ℂ) / m - r) := by
-    intro r
-    induction r with
-    | zero => intro a b _; simp [deformedRootSeries_def]
-    | succ j ih =>
-      intro a b hab
-      let u := phi s t ^ a * phi' s t ^ b * x
-      have hy : u ≠ 0 := mul_ne_zero (mul_ne_zero (pow_ne_zero a (phi_ne_zero s ht))
-        (pow_ne_zero b (phi'_ne_zero s ht))) hx
-      have hvj : v ^ j * u ≠ 0 := mul_ne_zero (pow_ne_zero j hv) hy
-      have ih1 := ih (a + 1) b (by omega)
-      have ih2 := ih a (b + 1) (by omega)
-      rw [show phi s t ^ (a + 1) * phi' s t ^ b * x = phi s t * u by
-        dsimp only [u]; rw [pow_succ']; ring] at ih1
-      rw [show phi s t ^ a * phi' s t ^ (b + 1) * x = phi' s t * u by
-        dsimp only [u]; rw [pow_succ']; ring] at ih2
-      rw [stDerivIter_succ, stDeriv_of_disc_ne_zero hd _ hy, ih1, ih2, ← mul_sub, mul_div_assoc,
-        ← stDeriv_of_disc_ne_zero hd
-          (fun z => deformedBinomSeries s t 1 v 1 (v ^ j * z) ((n : ℂ) / m - j)) hy]
-      have hscale :
-          stDeriv s t (fun z => deformedBinomSeries s t 1 v 1 (v ^ j * z) ((n : ℂ) / m - j)) u =
-          v ^ j * stDeriv s t (fun w => deformedBinomSeries s t 1 v 1 w ((n : ℂ) / m - j))
-            (v ^ j * u) := by
-        rw [stDeriv_of_disc_ne_zero hd _ hy, stDeriv_of_disc_ne_zero hd _ hvj,
-          show v ^ j * (phi s t * u) = phi s t * (v ^ j * u) by ring,
-          show v ^ j * (phi' s t * u) = phi' s t * (v ^ j * u) by ring]
-        field_simp [phi_sub_phi'_ne_zero hd, hy, pow_ne_zero j hv]
-      have hs1 : Summable (fun l : ℕ => deformedBinomCoeff s t 1 v ((n : ℂ) / m - j) l *
-          (phi s t * (v ^ j * u)) ^ l) := by
-        convert hsum j (a + 1) b (by omega) using 3; dsimp only [u]; rw [pow_succ']; ring
-      have hs2 : Summable (fun l : ℕ => deformedBinomCoeff s t 1 v ((n : ℂ) / m - j) l *
-          (phi' s t * (v ^ j * u)) ^ l) := by
-        convert hsum j a (b + 1) (by omega) using 3; dsimp only [u]; rw [pow_succ']; ring
-      rw [hscale, stDeriv_deformedBinomSeries_one_left hd hfk hvj _ hs1 hs2]
-      have hfib : genFibFactorial s t (j + 1) * fibonomial s t ((n : ℂ) / m) (j + 1) =
-          genFibFactorial s t j * (fibonomial s t ((n : ℂ) / m) j *
-            genFib s t ((n : ℂ) / m - j)) := by
-        rw [genFibFactorial_succ, fibonomial_succ]
-        field_simp [(by simpa [Nat.cast_succ] using hfk (j + 1) (by omega) :
-          genFib s t ((j : ℂ) + 1) ≠ 0)]
-      rw [cpow_chooseTwo_nat_succ,
-        show v * (v ^ j * u) = v ^ (j + 1) * u by rw [pow_succ']; ring,
-        show (n : ℂ) / m - j - 1 = (n : ℂ) / m - ((j + 1 : ℕ) : ℂ) by push_cast; ring]
-      linear_combination (v ^ chooseTwo ↑j * v ^ j *
-        deformedBinomSeries s t 1 v 1 (v ^ (j + 1) * u) (↑n / ↑m - ↑(j + 1))) * (-hfib)
-  simpa using hgen k 0 0 (by omega)
+  have hfun : (fun z => deformedRootSeries s t v z n m) =
+      fun z => deformedBinomSeries s t 1 v 1 z ((n : ℂ) / m) := rfl
+  rw [hfun]
+  exact stDerivIter_deformedBinom_right ht hd hfk 1 v 1 k ((n : ℂ) / m) x hR0 hRx
+    (fun j hj => by simpa [deformedBinomCoeff_def, Complex.one_cpow, one_mul] using hsum j hj)
 
 /-- The generalized Catalan polynomials $C_{\{n\}} = \frac{1}{\{n+1\}_{s,t}}
 \fibonomial{2n}{n}_{s,t}$ (Eq. 2, line 77). -/
@@ -650,7 +605,8 @@ theorem deformedSqrtSeries_one_q_eq_div_infProd {q : ℂ} (hq : ‖q‖ < 1) :
 /-! ### Joint Non-Vacuity Witness at $(s, t, v, x) = (3, -2, 1/16, 1/8)$ -/
 
 /-- Joint non-vacuity witness at $(s, t, v, x) = (3, -2, 1/16, 1/8)$ discharging all standing
-hypotheses and every `Summable` hypothesis across Theorems 7–12 simultaneously. -/
+hypotheses and every `Summable` hypothesis across Theorems 7–12 simultaneously (including
+Theorem 7's disk-radius `Summable` hypothesis for every $R \in \mathbb{R}$). -/
 theorem catalan_gf_joint_witness :
     ((-2 : ℂ) ≠ 0) ∧ ((3 : ℂ) ^ 2 + 4 * (-2 : ℂ) ≠ 0) ∧
     (-Real.pi < (phi 3 (-2)).arg + (phi' 3 (-2)).arg ∧
@@ -677,9 +633,9 @@ theorem catalan_gf_joint_witness :
       (-(4 * (phi' 3 (-2) * (1 / 8 : ℂ)))) ^ k) ∧
     Summable (fun n : ℕ => fibonomial 3 (-2) (2 * n) n * centralAuxL 3 (-2) n *
       (1 / 16 : ℂ) ^ chooseTwo n * (1 / 8 : ℂ) ^ n) ∧
-    (∀ (n m k j a b : ℕ), j + a + b ≤ k →
+    (∀ (n m j : ℕ) (R : ℝ),
       Summable (fun r : ℕ => deformedBinomCoeff 3 (-2) 1 (1 / 16) ((n : ℂ) / m - j) r *
-        (phi 3 (-2) ^ a * phi' 3 (-2) ^ b * (1 / 16 : ℂ) ^ j * (1 / 8 : ℂ)) ^ r)) := by
+        (R : ℂ) ^ r)) := by
   obtain ⟨ht, hd, harg, hfk, hlk, hden, _⟩ := fibonomial_half_and_neg_half_witness
   have hdisc : ((3 : ℂ) ^ 2 + 4 * (-2 : ℂ)) ^ ((1 : ℂ) / 2) = 1 := by
     rw [show (3 : ℂ) ^ 2 + 4 * (-2 : ℂ) = 1 by norm_num, Complex.one_cpow]
@@ -713,7 +669,7 @@ theorem catalan_gf_joint_witness :
     hs_pos.congr (fun n => by rw [one_div_pow]; ring),
     (hsum_neg_half (1 / 2 : ℂ)).congr (fun n => by
       rw [show -((1 / 2 : ℂ) / 4) = (-1 : ℂ) / 8 by norm_num, div_pow]; ring),
-    hsum_half _, hsum_half _, hsum_half _, hsum_half _, hs_pos, fun _ _ _ _ _ _ _ => hsum_all _ _⟩
+    hsum_half _, hsum_half _, hsum_half _, hsum_half _, hs_pos, fun _ _ _ _ => hsum_all _ _⟩
 
 end
 

@@ -73,8 +73,9 @@ cohomology in diffeological spaces* (`arXiv:2306.06478v1`):
 ## Source correspondence
 
 * `arXiv:2306.06478v1` (`main.tex`):
-  Section 9 (`\label{BUILD}`, lines 496–501), Section 11 (lines 594–640), Section 12
-  (`\label{BOUND}`, lines 817–824).
+  Section 9 (Lemma 9.2, lines 476–486; Lemma 9.4 and Theorem 9.5, lines 496–511),
+  Section 11 (lines 594–754),
+  Section 12 (Theorem 12.5, lines 786–811; Example 12.7, lines 817–824).
 
 ## Formalization Notes
 
@@ -82,7 +83,7 @@ Collects the compiling counterexamples for all five discrepancies documented in
 `Papers/arxiv_2306_06478/README.md` (`## Formalization Notes`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -146,6 +147,7 @@ theorem build_single_plot_counterexample :
 
 /-- Total fiber product `P = { u : ∀ i, U i // ∀ i j, α i (u i) = α j (u j) }` of a family of
 maps into `X`. -/
+@[expose]
 def TotalPullback {ι : Type*} {U : ι → Type*} {X : Type*} (α : ∀ i, U i → X) : Type _ :=
   { u : ∀ i, U i // ∀ i j, α i (u i) = α j (u j) }
 
@@ -156,7 +158,7 @@ instance instDiffeologicalSpaceTotalPullback {ι : Type*} {U : ι → Type*} {X 
   instDiffeologicalSpaceSubtype
 
 /-- Canonical `i`-th coordinate projection `TotalPullback α → U i`. -/
-def totalPbProj {ι : Type*} {U : ι → Type*} {X : Type*} (α : ∀ i, U i → X) (i : ι)
+@[expose] def totalPbProj {ι : Type*} {U : ι → Type*} {X : Type*} (α : ∀ i, U i → X) (i : ι)
     (u : TotalPullback α) : U i :=
   u.1 i
 
@@ -168,6 +170,7 @@ theorem dSmooth_totalPbProj {ι : Type*} {U : ι → Type*} {X : Type*}
 
 /-- Open chart domains `(2πi/3, 2πi/3 + π)` for `i : Fin 3` covering `Circle` with empty triple
 intersection. -/
+@[expose]
 def circleThreeDom (i : Fin 3) : TopologicalSpace.Opens (EuclideanSpace ℝ (Fin 1)) :=
   ⟨{ t | 2 * Real.pi * (i : ℝ) / 3 < t 0 ∧ t 0 < 2 * Real.pi * (i : ℝ) / 3 + Real.pi },
     (isOpen_lt continuous_const (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 1)).continuous).inter
@@ -877,7 +880,7 @@ theorem not_hasMayerVietorisSurj_nhCharts :
 
 end Erratum4Bound
 
-/-! ### 5. Counterexamples for Example 12.4 (`main.tex:817-824`) -/
+/-! ### 5. Counterexamples for Example 12.7 (`main.tex:817-824`) -/
 
 section Erratum5IrrationalTorus
 

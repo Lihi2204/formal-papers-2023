@@ -11,7 +11,7 @@ module
 -/
 
 public import Papers.arxiv_2301_10617.PseudoSolutionBounds
-public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 import Mathlib.Algebra.MvPolynomial.NoZeroDivisors
@@ -37,8 +37,8 @@ This module completes Section 3 (*Pseudo-solutions*) of Jan Krajicek,
    Lindemann–Weierstrass (`TauCeti.linearIndependent_exp`) to show $S^2 \le e^{h/p}$ is strict for
    $h, p, S \ge 1$, and handles $S = 0, 1$ directly via soundness on degree-truncated systems.
 2. **Open Problem 3.5** (`Problem_15_1_23d`, `problem_15_1_23d_def`) requiring explicit
-   unsolvability (`IsUnsolvable (F n)`), variable nonemptiness (`1 ≤ N n`), Boolean axioms, and
-   polynomial growth bounds Eq. (2).
+   unsolvability (`IsUnsolvable (F n)`), variable nonemptiness (`1 ≤ N n`), Boolean axioms,
+   polynomial growth bounds Eq. (2) for `n ≥ 2`, and base-2 logarithms (`Real.logb 2`).
 3. **Base-2 logarithm verification** (`errata_2_natural_log_insufficient`) confirming why the
    base-2 logarithm convention declared in Section 1 (`Nat.clog 2 S`) is necessary for binary
    search in Theorem 3.2, as natural-logarithm depth `⌈ln S⌉` is insufficient at $S = 16$.
@@ -454,19 +454,22 @@ theorem no_pseudoSolution_of_uens_minimal_h {p d e : ℕ} [Fact p.Prime] {σ τ 
         simpa [sq] using hstrict
       exact no_pseudoSolution_of_uens pf hdeg he' hγ hps
 
-/-- Open Problem 3.5 (Section 3): construct unsolvable polynomial families $\mathcal{F}_n$ over
-$\mathbb{F}_p$ with $N_n \ge 1$ variables containing all Boolean axioms $x^2 - x$ and obeying the
-polynomial growth bounds (Eq. (2)) for some constant $c \ge 1$ and all $n \ge 1$, such that for
-every real $r \ge 1$ and all sufficiently large $n \ge n_0 \ge 2$, $\mathcal{F}_n$ admits a
-$(\lceil (\log n)^r \rceil, \lceil r \log n \rceil, n^{-r})$-pseudo-solution. -/
+/-- Open Problem 3.5 (Section 3, `main.tex:205, 625–630`): construct unsolvable polynomial
+families $\mathcal{F}_n$ over $\mathbb{F}_p$ with $N_n \ge 1$ variables containing all Boolean
+axioms $x^2 - x$ and obeying the polynomial growth bounds (Eq. (2)) for some constant $c \ge 1$
+and all $n \ge 2$ (noting that at $n = 1$, $1^c = 1$ with $N_1 \ge 1$ and Boolean axioms would
+force $\mathcal{F}_1 = \{x_0^2 - x_0\}$, which is solvable), such that for every real $r \ge 1$
+and all sufficiently large $n \ge n_0 \ge 2$, $\mathcal{F}_n$ admits a
+$(\lceil (\log_2 n)^r \rceil, \lceil r \log_2 n \rceil, n^{-r})$-pseudo-solution. -/
+@[nolint defsWithUnderscore]
 def Problem_15_1_23d (p : ℕ) : Prop :=
   ∃ c : ℕ, 1 ≤ c ∧
     ∃ (N : ℕ → ℕ) (F : ∀ n : ℕ, Finset (MvPolynomial (Fin (N n)) (ZMod p))),
-      (∀ n : ℕ, 1 ≤ n → 1 ≤ N n ∧ IsUnsolvable (F n) ∧ HasBooleanAxioms (F n) ∧
+      (∀ n : ℕ, 2 ≤ n → 1 ≤ N n ∧ IsUnsolvable (F n) ∧ HasBooleanAxioms (F n) ∧
         (F n).card ≤ n ^ c ∧ N n ≤ n ^ c ∧ ∀ f ∈ F n, f.totalDegree ≤ c) ∧
       ∀ r : ℝ, 1 ≤ r → ∃ n₀ : ℕ, 2 ≤ n₀ ∧ ∀ n : ℕ, n₀ ≤ n →
-        ∃ Ω : Finset (Design (ZMod p) (F n) ⌈(Real.log (n : ℝ)) ^ r⌉₊),
-          IsPseudoSolution (F n) ⌈(Real.log (n : ℝ)) ^ r⌉₊ ⌈r * Real.log (n : ℝ)⌉₊
+        ∃ Ω : Finset (Design (ZMod p) (F n) ⌈(Real.logb 2 (n : ℝ)) ^ r⌉₊),
+          IsPseudoSolution (F n) ⌈(Real.logb 2 (n : ℝ)) ^ r⌉₊ ⌈r * Real.logb 2 (n : ℝ)⌉₊
             ((n : ℝ) ^ (-r)) Ω
 
 /-- Unfolding characterization of `Problem_15_1_23d`. -/
@@ -474,11 +477,11 @@ theorem problem_15_1_23d_def (p : ℕ) :
     Problem_15_1_23d p ↔
       ∃ c : ℕ, 1 ≤ c ∧
         ∃ (N : ℕ → ℕ) (F : ∀ n : ℕ, Finset (MvPolynomial (Fin (N n)) (ZMod p))),
-          (∀ n : ℕ, 1 ≤ n → 1 ≤ N n ∧ IsUnsolvable (F n) ∧ HasBooleanAxioms (F n) ∧
+          (∀ n : ℕ, 2 ≤ n → 1 ≤ N n ∧ IsUnsolvable (F n) ∧ HasBooleanAxioms (F n) ∧
             (F n).card ≤ n ^ c ∧ N n ≤ n ^ c ∧ ∀ f ∈ F n, f.totalDegree ≤ c) ∧
           ∀ r : ℝ, 1 ≤ r → ∃ n₀ : ℕ, 2 ≤ n₀ ∧ ∀ n : ℕ, n₀ ≤ n →
-            ∃ Ω : Finset (Design (ZMod p) (F n) ⌈(Real.log (n : ℝ)) ^ r⌉₊),
-              IsPseudoSolution (F n) ⌈(Real.log (n : ℝ)) ^ r⌉₊ ⌈r * Real.log (n : ℝ)⌉₊
+            ∃ Ω : Finset (Design (ZMod p) (F n) ⌈(Real.logb 2 (n : ℝ)) ^ r⌉₊),
+              IsPseudoSolution (F n) ⌈(Real.logb 2 (n : ℝ)) ^ r⌉₊ ⌈r * Real.logb 2 (n : ℝ)⌉₊
                 ((n : ℝ) ^ (-r)) Ω :=
   Iff.rfl
 

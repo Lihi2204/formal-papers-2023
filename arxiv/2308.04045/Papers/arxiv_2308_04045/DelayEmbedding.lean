@@ -14,6 +14,7 @@ module
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.InnerProductSpace.SingularValues
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Papers.arxiv_2308_04045.ModelsDelay
 public import Papers.arxiv_2308_04045.NonautonomousModels
 
 import Mathlib.Analysis.SpecialFunctions.Complex.Circle
@@ -21,27 +22,26 @@ import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 /-!
 # Time-Delay Embedding Geometry and Frequency-Switching Ellipses
 
-This module formalizes Takens time-delay embeddings, quarter-period delay embeddings of Models M
-and A, and the three-dimensional delay-embedding geometry of planar harmonic oscillations from
-`arXiv:2308.04045v1`: the parametric curve $\gamma_\beta$, its linear lift $\Phi_\beta$, the planes
-$p_\beta$, the singular-value spectrum of $\Phi_\beta$, the non-degenerate ellipse versus
-degenerate segment dichotomy, pairwise disjointness for $\beta \in [0, \pi / 2]$, circle and area
-optimality at $\beta = \pi / 3$, and disjointness of sampled harmonic bursts.
+This module formalizes the three-dimensional delay-embedding geometry of planar harmonic
+oscillations from `arXiv:2308.04045v1` (`main.tex`, Lemma 1 and Methods proof): the parametric
+curve $\gamma_\beta$, its linear lift $\Phi_\beta$, the planes $p_\beta$, the singular-value
+spectrum of $\Phi_\beta$, the non-degenerate ellipse versus degenerate segment dichotomy (for
+$\beta \in \pi\mathbb{Z}$), pairwise disjointness for $\beta \in [0, \pi / 2]$, circle and area
+optimality at $\beta = \pi / 3$, and disjointness of sampled harmonic bursts. General Takens
+delay embeddings (`delayEmbed`, `forwardDelayEmbed`) and Models M & A quarter-period delay
+embeddings are formalized in `Papers.arxiv_2308_04045.ModelsDelay` and re-exported here.
 
 ## Main declarations
 
-* Time-delay embeddings: `delayEmbed`, `forwardDelayEmbed`, `delayEmbed_eq_forwardDelayEmbed_rev`,
-  `delayEmbed_succ_add_lag`.
-* Models M & A quarter-period delay embeddings: `modelMDelay2`, `not_injective_modelMDelay2`,
-  `modelMDelay3`, `injective_modelMDelay3`, `modelADelay2`, `injOn_modelADelay2`,
-  `image_modelADelay2_zero_Icc`.
 * Curve and plane geometry: `gammaCurve`, `phiMap`, `gammaCurve_eq_phiMap`, `ellipsePlane`,
-  `pivotAxis`, `orthAxisVec`, `range_phiMap_eq_ellipsePlane`, `inf_ellipsePlane_eq_span_pivotAxis`.
+  `pivotAxis`, `orthAxisVec`, `range_phiMap_eq_ellipsePlane`, `inf_ellipsePlane_eq_span_pivotAxis`,
+  `tendsto_orthAxisVec_div_sin_zero`.
 * Singular values and ellipse dichotomy: `sigmaOne`, `sigmaTwo`, `singularValues_phiMap_zero`,
   `singularValues_phiMap_one`, `singularValues_phiMap_prod`, `phiMap_injective_iff_sin_ne_zero`,
   `sphereHomeomorphRangeGamma`, `injOn_gammaCurve_Ico`, `ellipsePlaneOrthonormalBasis`,
   `gammaCurve_ellipse_equation`, `mem_range_gammaCurve_iff_ellipse_eq`, `range_gammaCurve_zero`,
-  `not_injOn_gammaCurve_zero`.
+  `range_gammaCurve_of_sin_eq_zero`, `not_injOn_gammaCurve_zero`,
+  `not_forall_injOn_gammaCurve_Ico`.
 * Disjointness, $\pi/3$ optimality, and bursts: `disjoint_range_gammaCurve_of_Icc`, `ellipseArea`,
   `sigmaOne_eq_sigmaTwo_iff_of_mem_Icc`, `singularValues_phiMap_zero_eq_one_iff_of_mem_Icc`,
   `singularValues_phiMap_prod_lt_of_mem_Icc_ne`, `norm_gammaCurve_pi_div_three`,
@@ -50,82 +50,27 @@ optimality at $\beta = \pi / 3$, and disjointness of sampled harmonic bursts.
 
 ## Source correspondence (`main.tex`)
 
-* Results ("Time-delay embedding" & "Transfer and Koopman operator computation"): `delayEmbed`,
-  `forwardDelayEmbed`.
-* Results ("Delay embedding with a drift in the mean and amplitude: Models M & A", lines 188–193):
-  `modelMDelay2`, `not_injective_modelMDelay2`, `modelMDelay3`, `injective_modelMDelay3`,
-  `modelADelay2`, `injOn_modelADelay2`, `image_modelADelay2_zero_Icc`.
-* Results (`\label{gamma}`, `\label{ellipselem}`): `gammaCurve`, `phiMap`, `injOn_gammaCurve_Ico`,
+* Results (Lemma 1, lines 208–250): `gammaCurve`, `phiMap`, `injOn_gammaCurve_Ico`,
   `disjoint_range_gammaCurve_of_Icc`, `norm_gammaCurve_pi_div_three`,
   `ellipseArea_le_three_halves_pi`, `ellipseArea_lt_of_mem_Icc_ne`, `disjoint_sampledBursts_of_Ioc`.
-* Methods ("Proof of Lemma \ref{ellipselem}"): `ellipsePlane`, `pivotAxis`, `orthAxisVec`,
+* Methods ("Proof of Lemma 1", lines 510–528): `ellipsePlane`, `pivotAxis`, `orthAxisVec`,
   `inf_ellipsePlane_eq_span_pivotAxis`, `sigmaOne`, `sigmaTwo`, `singularValues_phiMap_zero`,
   `singularValues_phiMap_one`, `singularValues_phiMap_zero_eq_one_iff_of_mem_Icc`,
   `singularValues_phiMap_prod_lt_of_mem_Icc_ne`, `range_gammaCurve_zero`,
-  `not_injOn_gammaCurve_zero`.
+  `range_gammaCurve_of_sin_eq_zero`, `not_injOn_gammaCurve_zero`,
+  `not_forall_injOn_gammaCurve_Ico`, `tendsto_orthAxisVec_div_sin_zero`.
 -/
 
 public section
 
 open Module Real Set InnerProductSpace
+open scoped Topology
 
 namespace Papers.arxiv_2308_04045
 
 private lemma mat3_zero (a b c : ℝ) : ![a, b, c] 0 = a := rfl
 private lemma mat3_one (a b c : ℝ) : ![a, b, c] 1 = b := rfl
 private lemma mat3_two (a b c : ℝ) : ![a, b, c] 2 = c := rfl
-
-private lemma fin3_ext_iff {u v : EuclideanSpace ℝ (Fin 3)} :
-    u = v ↔ u 0 = v 0 ∧ u 1 = v 1 ∧ u 2 = v 2 :=
-  ⟨fun h ↦ h ▸ ⟨rfl, rfl, rfl⟩, fun ⟨h0, h1, h2⟩ ↦ by ext i; fin_cases i <;> assumption⟩
-
-/-! ### General time-delay embeddings -/
-
-/-- Backward Takens time-delay embedding of `h : ℕ → ℝ^d` with lag `ℓ` and `Q` coordinates at
-time `t`: `(h_t, h_{t-ℓ}, ..., h_{t-(Q-1)ℓ})`. -/
-@[expose] def delayEmbed {d Q : ℕ} (h : ℕ → EuclideanSpace ℝ (Fin d)) (ℓ t : ℕ) :
-    Fin Q → EuclideanSpace ℝ (Fin d) := fun k ↦ h (t - k.1 * ℓ)
-
-/-- Forward time-delay embedding of `h : ℕ → ℝ^d` with lag `ℓ` and `Q` coordinates at time `t`:
-`(h_t, h_{t+ℓ}, ..., h_{t+(Q-1)ℓ})`. -/
-@[expose] def forwardDelayEmbed {d Q : ℕ} (h : ℕ → EuclideanSpace ℝ (Fin d)) (ℓ t : ℕ) :
-    Fin Q → EuclideanSpace ℝ (Fin d) := fun k ↦ h (t + k.1 * ℓ)
-
-@[simp] theorem delayEmbed_apply {d Q : ℕ} (h : ℕ → EuclideanSpace ℝ (Fin d)) (ℓ t : ℕ)
-    (k : Fin Q) : delayEmbed h ℓ t k = h (t - k.1 * ℓ) := rfl
-
-@[simp] theorem forwardDelayEmbed_apply {d Q : ℕ} (h : ℕ → EuclideanSpace ℝ (Fin d)) (ℓ t : ℕ)
-    (k : Fin Q) : forwardDelayEmbed h ℓ t k = h (t + k.1 * ℓ) := rfl
-
-private lemma delayEmbed_index_le_of_mul_le {Q ℓ t : ℕ} (ht : Q * ℓ ≤ t) (k : Fin Q) :
-    k.1 * ℓ ≤ t :=
-  (Nat.mul_le_mul_right ℓ k.isLt.le).trans ht
-
-/-- Under `Q * ℓ ≤ t`, `delayEmbed` at `t` equals `forwardDelayEmbed` from `t - (Q - 1) * ℓ` in
-reversed coordinate order. -/
-theorem delayEmbed_eq_forwardDelayEmbed_rev {d Q : ℕ} (h : ℕ → EuclideanSpace ℝ (Fin d))
-    {ℓ t : ℕ} (ht : Q * ℓ ≤ t) (k : Fin Q) :
-    delayEmbed h ℓ t k = forwardDelayEmbed h ℓ (t - (Q - 1) * ℓ) (Fin.rev k) := by
-  have hk : k.1 + 1 ≤ Q := k.isLt
-  have hq : (Q - 1) * ℓ ≤ t := (Nat.mul_le_mul_right ℓ (Nat.sub_le Q 1)).trans ht
-  have hsum : (Q - (k.1 + 1)) * ℓ + k.1 * ℓ = (Q - 1) * ℓ := by
-    rw [← Nat.add_mul]; congr 1; omega
-  have hidx : t - k.1 * ℓ = t - (Q - 1) * ℓ + (Fin.rev k).1 * ℓ := by
-    rw [Fin.val_rev]; apply Nat.add_right_cancel (m := k.1 * ℓ)
-    rw [Nat.sub_add_cancel (delayEmbed_index_le_of_mul_le ht k), add_assoc, hsum,
-      Nat.sub_add_cancel hq]
-  simp [hidx]
-
-/-- Under `Q * ℓ ≤ t`, shifting time forward by one lag preserves non-underflow at `k.succ`
-and shifts backward delay coordinates by one index. -/
-theorem delayEmbed_succ_add_lag {d Q : ℕ} (h : ℕ → EuclideanSpace ℝ (Fin d)) {ℓ t : ℕ}
-    (ht : Q * ℓ ≤ t) (k : Fin Q) :
-    k.succ.1 * ℓ ≤ t + ℓ ∧
-      delayEmbed (Q := Q + 1) h ℓ (t + ℓ) k.succ = delayEmbed h ℓ t k := by
-  refine ⟨?_, ?_⟩
-  · rw [Fin.val_succ, Nat.add_mul, one_mul]
-    exact Nat.add_le_add_right (delayEmbed_index_le_of_mul_le ht k) ℓ
-  · simp only [delayEmbed_apply, Fin.val_succ, Nat.add_mul, one_mul]; rw [Nat.add_sub_add_right]
 
 /-! ### Parametric curve $\gamma_\beta$ and linear map $\Phi_\beta$ -/
 
@@ -208,240 +153,6 @@ theorem range_gammaCurve_eq_image_sphere (β : ℝ) :
   refine ⟨fun ⟨θ, hθ⟩ ↦ ⟨!₂[Real.cos θ, Real.sin θ], by simp [norm_cos_sin_vec],
       hθ ▸ (gammaCurve_eq_phiMap β θ).symm⟩, fun ⟨v, hv, h⟩ ↦ ?_⟩
   obtain ⟨θ, _, rfl⟩ := exists_mem_Ico_cos_sin_eq hv; exact ⟨θ, h ▸ gammaCurve_eq_phiMap β θ⟩
-
-/-! ### Quarter-period delay embeddings of Models M and A -/
-
-section ModelsMAndADelay
-
-private lemma exists_mem_Ico_coe_eq (θ : AddCircle (2 * Real.pi)) :
-    ∃ u ∈ Set.Ico 0 (2 * Real.pi), (u : AddCircle (2 * Real.pi)) = θ := by
-  obtain ⟨t, rfl⟩ := QuotientAddGroup.mk_surjective θ
-  let k : ℤ := ⌊t / (2 * Real.pi)⌋
-  have hpos : (0 : ℝ) < 2 * Real.pi := Real.two_pi_pos
-  have hle : (k : ℝ) * (2 * Real.pi) ≤ t := (le_div_iff₀ hpos).mp (Int.floor_le _)
-  have hlt : t < ((k : ℝ) + 1) * (2 * Real.pi) :=
-    (div_lt_iff₀ hpos).mp (Int.lt_floor_add_one (t / (2 * Real.pi)))
-  refine ⟨t - (k : ℝ) * (2 * Real.pi), ⟨by linarith, by linarith⟩, ?_⟩
-  rw [show (k : ℝ) * (2 * Real.pi) = k • (2 * Real.pi) by rw [zsmul_eq_mul],
-    AddCircle.coe_sub, AddCircle.coe_zsmul, AddCircle.coe_period, smul_zero, sub_zero]
-
-private lemma cosCircle_add_pi_eq_neg (θ : AddCircle (2 * Real.pi)) :
-    cosCircle (θ + (Real.pi : AddCircle (2 * Real.pi))) = -cosCircle θ := by
-  induction θ using QuotientAddGroup.induction_on with
-  | H u =>
-    rw [← AddCircle.coe_add, cosCircle_coe, cosCircle_coe, Real.cos_add, Real.cos_pi, Real.sin_pi]
-    ring
-
-private lemma cosCircle_sq_add_quarter_sq (θ : AddCircle (2 * Real.pi)) :
-    cosCircle θ ^ 2 + cosCircle (θ + ((Real.pi / 2 : ℝ) : AddCircle (2 * Real.pi))) ^ 2 = 1 := by
-  induction θ using QuotientAddGroup.induction_on with
-  | H u =>
-    rw [← AddCircle.coe_add, cosCircle_coe, cosCircle_coe, Real.cos_add, Real.cos_pi_div_two,
-      Real.sin_pi_div_two]
-    linear_combination Real.cos_sq_add_sin_sq u
-
-private lemma eq_of_cosCircle_and_quarter_eq {θ₁ θ₂ : AddCircle (2 * Real.pi)}
-    (hc : cosCircle θ₁ = cosCircle θ₂)
-    (hs : cosCircle (θ₁ + ((Real.pi / 2 : ℝ) : AddCircle (2 * Real.pi))) =
-      cosCircle (θ₂ + ((Real.pi / 2 : ℝ) : AddCircle (2 * Real.pi)))) :
-    θ₁ = θ₂ := by
-  obtain ⟨u₁, hu₁, rfl⟩ := exists_mem_Ico_coe_eq θ₁
-  obtain ⟨u₂, hu₂, rfl⟩ := exists_mem_Ico_coe_eq θ₂
-  rw [cosCircle_coe, cosCircle_coe] at hc
-  rw [← AddCircle.coe_add, ← AddCircle.coe_add, cosCircle_coe, cosCircle_coe,
-    Real.cos_add, Real.cos_add, Real.cos_pi_div_two, Real.sin_pi_div_two] at hs
-  have hsin : Real.sin u₁ = Real.sin u₂ := by linarith
-  have hexp : Circle.exp u₁ = Circle.exp u₂ := by
-    apply Subtype.ext
-    rw [Circle.coe_exp, Circle.coe_exp, Complex.exp_mul_I, Complex.exp_mul_I,
-      ← Complex.ofReal_cos, ← Complex.ofReal_sin, ← Complex.ofReal_cos, ← Complex.ofReal_sin,
-      hc, hsin]
-  rw [Circle.exp_injOn_Ico (by linarith) hu₁ hu₂ hexp]
-
-/-- Two-dimensional quarter-period delay embedding of Model M with step drift `Δ`:
-`(x, θ) ↦ (h(x, θ), h(x + Δ, θ + π/2))`. -/
-noncomputable def modelMDelay2 (Δ : ℝ) (p : ℝ × AddCircle (2 * Real.pi)) :
-    EuclideanSpace ℝ (Fin 2) :=
-  !₂[modelMObs p, modelMObs (p.1 + Δ, p.2 + ((Real.pi / 2 : ℝ) : AddCircle (2 * Real.pi)))]
-
-lemma modelMDelay2_def (Δ : ℝ) (p : ℝ × AddCircle (2 * Real.pi)) :
-    modelMDelay2 Δ p = !₂[modelMObs p,
-      modelMObs (p.1 + Δ, p.2 + ((Real.pi / 2 : ℝ) : AddCircle (2 * Real.pi)))] := by rfl
-
-@[simp] lemma modelMDelay2_apply_zero (Δ : ℝ) (p : ℝ × AddCircle (2 * Real.pi)) :
-    modelMDelay2 Δ p 0 = modelMObs p := by rfl
-
-@[simp] lemma modelMDelay2_apply_one (Δ : ℝ) (p : ℝ × AddCircle (2 * Real.pi)) :
-    modelMDelay2 Δ p 1 =
-      modelMObs (p.1 + Δ, p.2 + ((Real.pi / 2 : ℝ) : AddCircle (2 * Real.pi))) := by rfl
-
-/-- Two embedding dimensions are insufficient for Model M: for any step drift `Δ`, `modelMDelay2 Δ`
-is non-injective on `ℝ × AddCircle (2π)` (witnessed by `(0, 0)` and `(1, π/2)`). -/
-theorem not_injective_modelMDelay2 (Δ : ℝ) : ¬ Function.Injective (modelMDelay2 Δ) := by
-  intro hinj
-  let p₁ : ℝ × AddCircle (2 * Real.pi) := (0, 0)
-  let p₂ : ℝ × AddCircle (2 * Real.pi) := (1, ((Real.pi / 2 : ℝ) : AddCircle (2 * Real.pi)))
-  have heq : modelMDelay2 Δ p₁ = modelMDelay2 Δ p₂ := by
-    ext i; fin_cases i
-    · simp [p₁, p₂]
-    · simp only [Fin.mk_one, modelMDelay2_apply_one, modelMObs_apply, p₁, p₂, zero_add,
-        ← AddCircle.coe_add, cosCircle_coe, Real.cos_pi_div_two]
-      rw [show Real.pi / 2 + Real.pi / 2 = Real.pi by ring, Real.cos_pi]; ring
-  have h01 : (0 : ℝ) = 1 := congr_arg Prod.fst (hinj heq)
-  norm_num at h01
-
-/-- Three-dimensional quarter-period delay embedding of Model M with step drift `Δ`:
-`(x, θ) ↦ (h(x, θ), h(x + Δ, θ + π/2), h(x + 2Δ, θ + π))`. -/
-noncomputable def modelMDelay3 (Δ : ℝ) (p : ℝ × AddCircle (2 * Real.pi)) :
-    EuclideanSpace ℝ (Fin 3) :=
-  !₂[modelMObs p,
-    modelMObs (p.1 + Δ, p.2 + ((Real.pi / 2 : ℝ) : AddCircle (2 * Real.pi))),
-    modelMObs (p.1 + 2 * Δ, p.2 + (Real.pi : AddCircle (2 * Real.pi)))]
-
-lemma modelMDelay3_def (Δ : ℝ) (p : ℝ × AddCircle (2 * Real.pi)) :
-    modelMDelay3 Δ p = !₂[modelMObs p,
-      modelMObs (p.1 + Δ, p.2 + ((Real.pi / 2 : ℝ) : AddCircle (2 * Real.pi))),
-      modelMObs (p.1 + 2 * Δ, p.2 + (Real.pi : AddCircle (2 * Real.pi)))] := by rfl
-
-@[simp] lemma modelMDelay3_apply_zero (Δ : ℝ) (p : ℝ × AddCircle (2 * Real.pi)) :
-    modelMDelay3 Δ p 0 = modelMObs p := by rfl
-
-@[simp] lemma modelMDelay3_apply_one (Δ : ℝ) (p : ℝ × AddCircle (2 * Real.pi)) :
-    modelMDelay3 Δ p 1 =
-      modelMObs (p.1 + Δ, p.2 + ((Real.pi / 2 : ℝ) : AddCircle (2 * Real.pi))) := by rfl
-
-@[simp] lemma modelMDelay3_apply_two (Δ : ℝ) (p : ℝ × AddCircle (2 * Real.pi)) :
-    modelMDelay3 Δ p 2 =
-      modelMObs (p.1 + 2 * Δ, p.2 + (Real.pi : AddCircle (2 * Real.pi))) := by rfl
-
-/-- Three embedding dimensions uniquely recover the cylinder state `(x, θ)` of Model M:
-`modelMDelay3 Δ` is injective on `ℝ × AddCircle (2π)` for every step drift `Δ`. -/
-theorem injective_modelMDelay3 (Δ : ℝ) : Function.Injective (modelMDelay3 Δ) := by
-  rintro ⟨x₁, θ₁⟩ ⟨x₂, θ₂⟩ heq
-  have h0 : x₁ + cosCircle θ₁ = x₂ + cosCircle θ₂ := by
-    simpa [modelMObs_apply] using congr_arg (fun v : EuclideanSpace ℝ (Fin 3) ↦ v 0) heq
-  have h1 : x₁ + Δ + cosCircle (θ₁ + ((Real.pi / 2 : ℝ) : AddCircle (2 * Real.pi))) =
-      x₂ + Δ + cosCircle (θ₂ + ((Real.pi / 2 : ℝ) : AddCircle (2 * Real.pi))) := by
-    simpa [modelMObs_apply] using congr_arg (fun v : EuclideanSpace ℝ (Fin 3) ↦ v 1) heq
-  have h2 : x₁ + 2 * Δ - cosCircle θ₁ = x₂ + 2 * Δ - cosCircle θ₂ := by
-    have h2' := congr_arg (fun v : EuclideanSpace ℝ (Fin 3) ↦ v 2) heq
-    simp only [modelMDelay3_apply_two, modelMObs_apply, cosCircle_add_pi_eq_neg] at h2'
-    linarith
-  have hx : x₁ = x₂ := by linarith
-  have hc : cosCircle θ₁ = cosCircle θ₂ := by linarith
-  have hs : cosCircle (θ₁ + ((Real.pi / 2 : ℝ) : AddCircle (2 * Real.pi))) =
-      cosCircle (θ₂ + ((Real.pi / 2 : ℝ) : AddCircle (2 * Real.pi))) := by linarith
-  exact Prod.ext hx (eq_of_cosCircle_and_quarter_eq hc hs)
-
-/-- Two-dimensional quarter-period delay embedding of Model A with base amplitude `a` and step
-drift `Δ`: `(x, θ) ↦ (h_a(x, θ), h_a(x + Δ, θ + π/2))`. -/
-noncomputable def modelADelay2 (a Δ : ℝ) (p : ℝ × AddCircle (2 * Real.pi)) :
-    EuclideanSpace ℝ (Fin 2) :=
-  !₂[modelAObs a p, modelAObs a (p.1 + Δ, p.2 + ((Real.pi / 2 : ℝ) : AddCircle (2 * Real.pi)))]
-
-lemma modelADelay2_def (a Δ : ℝ) (p : ℝ × AddCircle (2 * Real.pi)) :
-    modelADelay2 a Δ p = !₂[modelAObs a p,
-      modelAObs a (p.1 + Δ, p.2 + ((Real.pi / 2 : ℝ) : AddCircle (2 * Real.pi)))] := by rfl
-
-@[simp] lemma modelADelay2_apply_zero (a Δ : ℝ) (p : ℝ × AddCircle (2 * Real.pi)) :
-    modelADelay2 a Δ p 0 = modelAObs a p := by rfl
-
-@[simp] lemma modelADelay2_apply_one (a Δ : ℝ) (p : ℝ × AddCircle (2 * Real.pi)) :
-    modelADelay2 a Δ p 1 =
-      modelAObs a (p.1 + Δ, p.2 + ((Real.pi / 2 : ℝ) : AddCircle (2 * Real.pi))) := by rfl
-
-private lemma radius_le_of_modelADelay2_eq {Δ r₁ r₂ c₁ s₁ c₂ s₂ : ℝ}
-    (hΔ : 0 ≤ Δ) (hr₁ : 0 < r₁) (hu₁ : c₁ ^ 2 + s₁ ^ 2 = 1) (hu₂ : c₂ ^ 2 + s₂ ^ 2 = 1)
-    (h0 : r₁ * c₁ = r₂ * c₂) (h1 : (r₁ + Δ) * s₁ = (r₂ + Δ) * s₂) :
-    r₂ ≤ r₁ := by
-  by_contra hlt
-  push Not at hlt
-  have hsq0 : r₁ ^ 2 * c₁ ^ 2 = r₂ ^ 2 * c₂ ^ 2 := by linear_combination (r₁ * c₁ + r₂ * c₂) * h0
-  have hsq1 : (r₁ + Δ) ^ 2 * s₁ ^ 2 = (r₂ + Δ) ^ 2 * s₂ ^ 2 := by
-    linear_combination ((r₁ + Δ) * s₁ + (r₂ + Δ) * s₂) * h1
-  have hdiff : (r₁ + Δ) ^ 2 * (r₂ ^ 2 - r₁ ^ 2) * c₂ ^ 2 +
-      r₁ ^ 2 * ((r₂ + Δ) ^ 2 - (r₁ + Δ) ^ 2) * s₂ ^ 2 = 0 := by
-    linear_combination (r₁ + Δ) ^ 2 * r₁ ^ 2 * (hu₁.trans hu₂.symm) -
-      (r₁ + Δ) ^ 2 * hsq0 - r₁ ^ 2 * hsq1
-  have hd1 : 0 < (r₁ + Δ) ^ 2 * (r₂ ^ 2 - r₁ ^ 2) :=
-    mul_pos (sq_pos_of_pos (by linarith)) (by nlinarith)
-  have hd2 : 0 < r₁ ^ 2 * ((r₂ + Δ) ^ 2 - (r₁ + Δ) ^ 2) :=
-    mul_pos (sq_pos_of_pos hr₁) (by nlinarith)
-  rcases eq_or_lt_of_le (sq_nonneg c₂) with hc₂ | hc₂
-  · have hs₂ : s₂ ^ 2 = 1 := by linarith [hu₂, hc₂]
-    rw [← hc₂, hs₂, mul_zero, zero_add, mul_one] at hdiff
-    linarith
-  · have hpos1 : 0 < (r₁ + Δ) ^ 2 * (r₂ ^ 2 - r₁ ^ 2) * c₂ ^ 2 := mul_pos hd1 hc₂
-    have hnn2 : 0 ≤ r₁ ^ 2 * ((r₂ + Δ) ^ 2 - (r₁ + Δ) ^ 2) * s₂ ^ 2 :=
-      mul_nonneg hd2.le (sq_nonneg s₂)
-    linarith
-
-/-- Two embedding dimensions suffice for Model A on the positive-amplitude cylinder
-`{p | 0 < a + p.1}` for any nonnegative step drift `Δ ≥ 0`. -/
-theorem injOn_modelADelay2 {a Δ : ℝ} (hΔ : 0 ≤ Δ) :
-    Set.InjOn (modelADelay2 a Δ) {p : ℝ × AddCircle (2 * Real.pi) | 0 < a + p.1} := by
-  rintro ⟨x₁, θ₁⟩ hx₁ ⟨x₂, θ₂⟩ hx₂ heq
-  dsimp only [Set.mem_ofPred_eq] at hx₁ hx₂
-  have h0 : (a + x₁) * cosCircle θ₁ = (a + x₂) * cosCircle θ₂ := by
-    simpa [modelAObs_apply] using congr_arg (fun v : EuclideanSpace ℝ (Fin 2) ↦ v 0) heq
-  have h1 : (a + x₁ + Δ) * cosCircle (θ₁ + ((Real.pi / 2 : ℝ) : AddCircle (2 * Real.pi))) =
-      (a + x₂ + Δ) * cosCircle (θ₂ + ((Real.pi / 2 : ℝ) : AddCircle (2 * Real.pi))) := by
-    simpa [modelAObs_apply, add_assoc] using
-      congr_arg (fun v : EuclideanSpace ℝ (Fin 2) ↦ v 1) heq
-  have hr₁₂ := radius_le_of_modelADelay2_eq hΔ hx₁ (cosCircle_sq_add_quarter_sq θ₁)
-    (cosCircle_sq_add_quarter_sq θ₂) h0 h1
-  have hr₂₁ := radius_le_of_modelADelay2_eq hΔ hx₂ (cosCircle_sq_add_quarter_sq θ₂)
-    (cosCircle_sq_add_quarter_sq θ₁) h0.symm h1.symm
-  have hx : x₁ = x₂ := by linarith
-  subst hx
-  have hc : cosCircle θ₁ = cosCircle θ₂ := mul_left_cancel₀ hx₁.ne' h0
-  have hs : cosCircle (θ₁ + ((Real.pi / 2 : ℝ) : AddCircle (2 * Real.pi))) =
-      cosCircle (θ₂ + ((Real.pi / 2 : ℝ) : AddCircle (2 * Real.pi))) :=
-    mul_left_cancel₀ (by linarith) h1
-  exact Prod.ext rfl (eq_of_cosCircle_and_quarter_eq hc hs)
-
-/-- At zero step drift `Δ = 0`, the 2D quarter-period delay embedding of Model A maps the bounded
-cylinder `Icc x₁ x₂ × AddCircle (2π)` (`0 < a + x₁`) onto the planar annulus
-`{v ∈ ℝ² | a + x₁ ≤ ‖v‖ ≤ a + x₂}`. -/
-theorem image_modelADelay2_zero_Icc {a x₁ x₂ : ℝ} (hx₁ : 0 < a + x₁) :
-    modelADelay2 a 0 '' (Set.Icc x₁ x₂ ×ˢ Set.univ) =
-      {v : EuclideanSpace ℝ (Fin 2) | a + x₁ ≤ ‖v‖ ∧ ‖v‖ ≤ a + x₂} := by
-  ext v; simp only [Set.mem_image, Set.mem_prod, Set.mem_Icc, Set.mem_univ, and_true,
-    Set.mem_ofPred_eq, Prod.exists]
-  constructor
-  · rintro ⟨x, θ, ⟨hx_lo, hx_hi⟩, rfl⟩
-    have hr : 0 < a + x := by linarith
-    have hnorm : ‖modelADelay2 a 0 (x, θ)‖ = a + x := by
-      rw [← sq_eq_sq₀ (norm_nonneg _) hr.le, EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_two,
-        modelADelay2_apply_zero, modelADelay2_apply_one, add_zero, modelAObs_apply, modelAObs_apply]
-      linear_combination (a + x) ^ 2 * cosCircle_sq_add_quarter_sq θ
-    rw [hnorm]; exact ⟨by linarith, by linarith⟩
-  · rintro ⟨hlo, hhi⟩
-    have hv_pos : 0 < ‖v‖ := lt_of_lt_of_le hx₁ hlo
-    have hunit : (‖v‖⁻¹ • !₂[v 0, -v 1] : EuclideanSpace ℝ (Fin 2)) ∈
-        Metric.sphere (0 : EuclideanSpace ℝ (Fin 2)) 1 := by
-      rw [mem_sphere_zero_iff_norm, norm_smul, Real.norm_eq_abs, abs_inv,
-        abs_of_pos hv_pos, ← sq_eq_sq₀ (mul_nonneg (inv_nonneg.mpr hv_pos.le) (norm_nonneg _))
-          zero_le_one, one_pow, mul_pow, EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_two]
-      simp only [Matrix.cons_val_zero, Matrix.cons_val_one, neg_sq]
-      rw [← Fin.sum_univ_two (fun i ↦ v i ^ 2), ← EuclideanSpace.real_norm_sq_eq, inv_pow,
-        inv_mul_cancel₀ (sq_pos_of_pos hv_pos).ne']
-    obtain ⟨θ, _, hθ⟩ := exists_mem_Ico_cos_sin_eq hunit
-    have hc : Real.cos θ = ‖v‖⁻¹ * v 0 :=
-      (congr_arg (fun w : EuclideanSpace ℝ (Fin 2) ↦ w 0) hθ).symm
-    have hs : Real.sin θ = -(‖v‖⁻¹ * v 1) := by
-      simpa using (congr_arg (fun w : EuclideanSpace ℝ (Fin 2) ↦ w 1) hθ).symm
-    refine ⟨‖v‖ - a, (θ : AddCircle (2 * Real.pi)), ⟨by linarith, by linarith⟩, ?_⟩
-    ext i; fin_cases i
-    · simp only [Fin.zero_eta, modelADelay2_apply_zero, modelAObs_apply, add_sub_cancel,
-        cosCircle_coe, hc]
-      exact mul_inv_cancel_left₀ hv_pos.ne' (v 0)
-    · simp only [Fin.mk_one, modelADelay2_apply_one, add_zero, modelAObs_apply, add_sub_cancel,
-        ← AddCircle.coe_add, cosCircle_coe, Real.cos_add, Real.cos_pi_div_two, Real.sin_pi_div_two,
-        hs]
-      linear_combination v 1 * mul_inv_cancel₀ hv_pos.ne'
-
-end ModelsMAndADelay
 
 /-! ### Planes $p_\beta$ and orthogonal geometry -/
 
@@ -1072,6 +783,21 @@ theorem range_gammaCurve_zero :
   refine ⟨fun ⟨θ, hθ⟩ ↦ ⟨Real.cos θ, Real.cos_mem_Icc θ, hθ⟩, fun ⟨t, ht, h⟩ ↦ ?_⟩
   obtain ⟨θ, rfl⟩ := (Real.range_cos ▸ ht : t ∈ Set.range Real.cos); exact ⟨θ, h⟩
 
+/-- Whenever $\sin\beta = 0$ (i.e. $\beta \in \pi\mathbb{Z}$), $\gamma_\beta$ degenerates
+two-to-one onto the line segment $\{t [1, \cos\beta, 1] : t \in [-1, 1]\}$. -/
+theorem range_gammaCurve_of_sin_eq_zero {β : ℝ} (hβ : Real.sin β = 0) :
+    Set.range (gammaCurve β) =
+      { t • !₂[(1 : ℝ), Real.cos β, 1] | t ∈ Set.Icc (-1 : ℝ) 1 } := by
+  have hcos2 : Real.cos (2 * β) = 1 := by
+    rw [Real.cos_two_mul, show Real.cos β ^ 2 = 1 by nlinarith [Real.sin_sq_add_cos_sq β, hβ]]
+    norm_num
+  have hsin2 : Real.sin (2 * β) = 0 := by rw [Real.sin_two_mul, hβ, mul_zero, zero_mul]
+  have hpt : ∀ θ : ℝ, gammaCurve β θ = Real.cos θ • !₂[(1 : ℝ), Real.cos β, 1] := fun θ ↦ by
+    ext i; fin_cases i <;> simp [Real.cos_add, hβ, hcos2, hsin2]
+  ext p; simp only [Set.mem_range, Set.mem_ofPred_eq, hpt]
+  refine ⟨fun ⟨θ, hθ⟩ ↦ ⟨Real.cos θ, Real.cos_mem_Icc θ, hθ⟩, fun ⟨t, ht, h⟩ ↦ ?_⟩
+  obtain ⟨θ, rfl⟩ := (Real.range_cos ▸ ht : t ∈ Set.range Real.cos); exact ⟨θ, h⟩
+
 /-- Whenever $\sin\beta = 0$, $\gamma_\beta$ fails to be injective on $[0, 2\pi)$. -/
 theorem not_injOn_gammaCurve_of_sin_eq_zero {β : ℝ} (hβ : Real.sin β = 0) :
     ¬ Set.InjOn (gammaCurve β) (Set.Ico 0 (2 * Real.pi)) := by
@@ -1091,6 +817,43 @@ theorem not_injOn_gammaCurve_of_sin_eq_zero {β : ℝ} (hβ : Real.sin β = 0) :
 $5\pi/3$). -/
 theorem not_injOn_gammaCurve_zero : ¬ Set.InjOn (gammaCurve 0) (Set.Ico 0 (2 * Real.pi)) :=
   not_injOn_gammaCurve_of_sin_eq_zero Real.sin_zero
+
+/-- Literal counterexample to Lemma 1's universal claim: $\gamma_\beta|_{[0, 2\pi)}$ is not
+injective for every $\beta \in \mathbb{R}$. -/
+theorem not_forall_injOn_gammaCurve_Ico :
+    ¬ ∀ β : ℝ, Set.InjOn (gammaCurve β) (Set.Ico 0 (2 * Real.pi)) :=
+  fun h ↦ not_injOn_gammaCurve_zero (h 0)
+
+/-- As $\beta \to 0$ ($\beta \neq 0$), the normalized orthogonal axis direction
+$\frac{1}{2\sin\beta}[\sin(2\beta), 2\sin\beta, \sin(2\beta)]$ converges to $[1, 1, 1]$. -/
+theorem tendsto_orthAxisVec_div_sin_zero :
+    Filter.Tendsto (fun β : ℝ ↦ (1 / (2 * Real.sin β)) • orthAxisVec β)
+      (𝓝[≠] 0) (𝓝 !₂[(1 : ℝ), 1, 1]) := by
+  have hcont : Continuous (fun β : ℝ ↦
+      (!₂[Real.cos β, 1, Real.cos β] : EuclideanSpace ℝ (Fin 3))) := by
+    refine (PiLp.continuous_toLp 2 (fun _ : Fin 3 ↦ ℝ)).comp (continuous_pi fun i ↦ ?_)
+    fin_cases i
+    · exact Real.continuous_cos
+    · exact continuous_const
+    · exact Real.continuous_cos
+  have htend : Filter.Tendsto (fun β : ℝ ↦
+      (!₂[Real.cos β, 1, Real.cos β] : EuclideanSpace ℝ (Fin 3)))
+      (𝓝[≠] 0) (𝓝 !₂[(1 : ℝ), 1, 1]) := by
+    refine ((hcont.tendsto 0).mono_left nhdsWithin_le_nhds).trans_eq ?_
+    congr 1; ext i; fin_cases i <;> simp
+  refine htend.congr' ?_
+  have hpi : -Real.pi < 0 := neg_lt_zero.mpr Real.pi_pos
+  have hmem : Set.Ioo (-Real.pi) Real.pi \ {0} ∈ 𝓝[≠] (0 : ℝ) :=
+    Filter.inter_mem (nhdsWithin_le_nhds (Ioo_mem_nhds hpi Real.pi_pos)) self_mem_nhdsWithin
+  filter_upwards [hmem] with β hβ
+  have hsin : Real.sin β ≠ 0 := by
+    rcases lt_or_gt_of_ne hβ.2 with hlt | hgt
+    · exact (Real.sin_neg_of_neg_of_neg_pi_lt hlt hβ.1.1).ne
+    · exact (Real.sin_pos_of_pos_of_lt_pi hgt hβ.1.2).ne'
+  ext i; fin_cases i <;> simp [Real.sin_two_mul]
+  · field_simp [hsin]
+  · field_simp [hsin]
+  · field_simp [hsin]
 
 /-- At $\beta = 0$, the smaller singular value of $\Phi_0$ vanishes. -/
 theorem singularValues_phiMap_zero_one : (phiMap 0).singularValues 1 = 0 := by
@@ -1274,11 +1037,12 @@ theorem backwardSampledBurst_eq_gammaCurve (α : ℝ) {ℓ t : ℕ} (ht : 2 * �
         EuclideanSpace ℝ (Fin 3)) =
       gammaCurve ((ℓ : ℝ) * α) (-((t : ℝ) * α)) := by
   have h1 : ℓ ≤ t := by omega
-  rw [fin3_ext_iff]; refine ⟨by simp [Real.cos_neg], ?_, ?_⟩
-  · simp only [delayEmbed_apply, Fin.val_one, one_mul, PiLp.toLp_apply, mat3_one,
-      gammaCurve_apply_one, Matrix.cons_val_zero]
+  ext i; fin_cases i
+  · simp [Real.cos_neg]
+  · simp only [Fin.reduceFinMk, PiLp.toLp_apply, mat3_one, delayEmbed_apply, Fin.val_one,
+      one_mul, gammaCurve_apply_one, Matrix.cons_val_zero]
     rw [Nat.cast_sub h1, ← Real.cos_neg (-((t : ℝ) * α) + (ℓ : ℝ) * α)]; ring_nf
-  · simp only [delayEmbed_apply, Fin.val_two, PiLp.toLp_apply, mat3_two,
+  · simp only [Fin.reduceFinMk, PiLp.toLp_apply, mat3_two, delayEmbed_apply, Fin.val_two,
       gammaCurve_apply_two, Matrix.cons_val_zero]
     rw [Nat.cast_sub ht, ← Real.cos_neg (-((t : ℝ) * α) + 2 * ((ℓ : ℝ) * α))]
     push_cast; ring_nf

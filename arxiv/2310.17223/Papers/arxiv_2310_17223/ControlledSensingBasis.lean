@@ -198,15 +198,13 @@ noncomputable def ControlPolicy.act [Nonempty 𝔸] (A : ControlPolicy 𝓧 𝔸
 /-- `ControlPolicy.act` at time `1`. -/
 @[simp]
 theorem ControlPolicy.act_one [Nonempty 𝔸] (A : ControlPolicy 𝓧 𝔸) (ω : PathSpace 𝓧) :
-    A.act 1 ω = A.initAct (randVar 0 ω) := by
-  rfl
+    A.act 1 ω = A.initAct (randVar 0 ω) := by rfl
 
 /-- `ControlPolicy.act` at time `k + 2`. -/
 @[simp]
 theorem ControlPolicy.act_add_two [Nonempty 𝔸] (A : ControlPolicy 𝓧 𝔸) (k : ℕ)
     (ω : PathSpace 𝓧) :
-    A.act (k + 2) ω = A.stepAct k (frestrictLe (k + 1) ω) := by
-  rfl
+    A.act (k + 2) ω = A.stepAct k (frestrictLe (k + 1) ω) := by rfl
 
 /-- `A.act (k + 2)` is `obsFiltration 𝓧 (k + 1)`-measurable. -/
 theorem ControlPolicy.measurable_act_add_two [Nonempty 𝔸] (A : ControlPolicy 𝓧 𝔸) (k : ℕ) :

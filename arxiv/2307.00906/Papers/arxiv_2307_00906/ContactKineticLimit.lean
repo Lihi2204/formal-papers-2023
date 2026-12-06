@@ -38,23 +38,22 @@ axioms.
 
 ## Main results
 
-* `Papers.«arxiv-2307.00906».rescaledContactPost_pos`, `contactPost_pos`,
+* `Papers.arxiv_2307_00906.rescaledContactPost_pos`, `contactPost_pos`,
   `degenerateContactPost_pos`: strict contact positivity under uniform fluctuation bounds.
-* `Papers.«arxiv-2307.00906».integral_id_uniformMeasure_symm`, `variance_id_uniformMeasure_symm`,
+* `Papers.arxiv_2307_00906.integral_id_uniformMeasure_symm`, `variance_id_uniformMeasure_symm`,
   `contactLinearBoltzmannRHS_const_one`, `contactLinearBoltzmannRHS_id`,
   `exists_contactLinearBoltzmannRHS_id_ne_zero`: symmetric uniform law and Boltzmann moment laws.
-* `Papers.«arxiv-2307.00906».integral_rescaledContactPost_sub`,
+* `Papers.arxiv_2307_00906.integral_rescaledContactPost_sub`,
   `integral_rescaledContactPost_sub_sq`, `tendsto_rescaledValueFun_div_eps`,
   `tendsto_contact_expected_increment_div_eps`: microscopic contact moments and 1D grazing limit.
-* `Papers.«arxiv-2307.00906».degenerateValueFun_eq_posPow`, `degenerateValueFun_strict_bounds`,
+* `Papers.arxiv_2307_00906.degenerateValueFun_eq_posPow`, `degenerateValueFun_strict_bounds`,
   `tendsto_degenerateValueFun_div_eps`, `tendsto_asymptoticContactDrift_nhdsNE_zero`,
   `tendsto_degenerate_contact_expected_increment_div_eps`: degenerate $\delta = 0$ bounds and
   grazing limit.
 
 ## Source correspondence
 
-* Section 2.1 (`\label{kinetic_model}`): `\label{eq:ble}`, `\label{eq:boundeta}`, `\label{eq:ck}`,
-  `\label{freq}`, `\label{eq:ble1}`, `\label{rem}`, `\label{eq:fp}`, `\label{eq:vf0}`.
+* Section 2.1 (`arxiv_v2.tex:192-310`): Eqs. (2.8)–(2.22).
 -/
 
 public section

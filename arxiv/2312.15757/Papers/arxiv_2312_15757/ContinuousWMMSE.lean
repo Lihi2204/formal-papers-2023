@@ -48,7 +48,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-- `NF_MIIMO.tex` (`arXiv:2312.15757v1`, Section `\label{Section_3}`):
+- `NF_MIIMO.tex` (`arXiv:2312.15757v1`, Section 3):
   - Mean-square error matrix `𝔼(Z_k, Wbar_k, T_k)` (Eq. `(20)`, L260–266): `mseMatrix`.
   - WMMSE reformulation `(P2.1)` (Eq. `(21a)`, L269–277): `wmmseUserTerm`, `wmmseObjective`.
   - Combiner subproblem `(P2.2)` and closed-form MMSE combiner `Z_k^*` (Eqs. `(22a)`–`(23)`,
@@ -63,7 +63,7 @@ minimizing `log_2 |Γ_k| - μ Tr(Γ_k F_k)` is unbounded below as `Γ_k → 0`. 
 `optimalWeightMatrix μ F_k = (μ ln 2)⁻¹ F_k⁻¹`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -78,6 +78,7 @@ section MSEMatrix
 
 /-- Mean-square error (MSE) matrix `𝔼(Z_k, Wbar_k, T_k)` at user `k` in Eq. `(20)`:
 `Z_kᴴ Q_k Z_k + (I - Z_kᴴ H_k Wbar_k T_k)(I - Z_kᴴ H_k Wbar_k T_k)ᴴ`. -/
+@[nolint defsWithUnderscore]
 def mseMatrix {K mr mt : ℕ} (H : Fin K → Matrix (Fin mr) (Fin mt) ℂ)
     (Wbar : Fin K → Matrix (Fin mt) (Fin mr) ℂ) (sel : Fin K → Fin mr → Fin 2)
     (σSq : ℝ) (k : Fin K) (Zk : Matrix (Fin mr) (Fin mr) ℂ) :
@@ -92,7 +93,7 @@ theorem mseMatrix_def {K mr mt : ℕ} (H : Fin K → Matrix (Fin mr) (Fin mt) �
     mseMatrix H Wbar sel σSq k Zk =
       Zkᴴ * interferenceNoiseCov H (fun j ↦ Wbar j * binaryDiagMatrix (sel j)) σSq k * Zk +
         (1 - Zkᴴ * H k * Wbar k * binaryDiagMatrix (sel k)) *
-          (1 - Zkᴴ * H k * Wbar k * binaryDiagMatrix (sel k))ᴴ := rfl
+          (1 - Zkᴴ * H k * Wbar k * binaryDiagMatrix (sel k))ᴴ := by rfl
 
 @[simp]
 theorem mseMatrix_apply {K mr mt : ℕ} (H : Fin K → Matrix (Fin mr) (Fin mt) ℂ)
@@ -102,7 +103,7 @@ theorem mseMatrix_apply {K mr mt : ℕ} (H : Fin K → Matrix (Fin mr) (Fin mt) 
       ((Zkᴴ * interferenceNoiseCov H (fun l ↦ Wbar l * binaryDiagMatrix (sel l)) σSq k * Zk +
         (1 - Zkᴴ * H k * Wbar k * binaryDiagMatrix (sel k)) *
           (1 - Zkᴴ * H k * Wbar k * binaryDiagMatrix (sel k))ᴴ :
-            Matrix (Fin mr) (Fin mr) ℂ)) i j := rfl
+            Matrix (Fin mr) (Fin mr) ℂ)) i j := by rfl
 
 /-- When `0 < σ^2`, the MSE matrix `𝔼(Z_k, Wbar_k, T_k)` is Hermitian positive semidefinite. -/
 theorem mseMatrix_posSemidef {K mr mt : ℕ} (H : Fin K → Matrix (Fin mr) (Fin mt) ℂ)
@@ -181,15 +182,17 @@ section WMMSEObjective
 
 /-- Per-user WMMSE variational term `log_2(Re det Γ_k) + μ M_r - μ Re Tr(Γ_k F_k)` in Eq. `(21a)`.
 -/
+@[nolint defsWithUnderscore]
 def wmmseUserTerm {mr : ℕ} (μ : ℝ) (Γk Fk : Matrix (Fin mr) (Fin mr) ℂ) : ℝ :=
   Real.logb 2 (Γk.det).re + μ * (mr : ℝ) - μ * (Γk * Fk).trace.re
 
 theorem wmmseUserTerm_def {mr : ℕ} (μ : ℝ) (Γk Fk : Matrix (Fin mr) (Fin mr) ℂ) :
     wmmseUserTerm μ Γk Fk =
-      Real.logb 2 (Γk.det).re + μ * (mr : ℝ) - μ * (Γk * Fk).trace.re := rfl
+      Real.logb 2 (Γk.det).re + μ * (mr : ℝ) - μ * (Γk * Fk).trace.re := by rfl
 
 /-- Full WMMSE objective of problem `(P2.1)` in Eq. `(21a)`:
 `β ∑_{k=1}^K [log_2(Re det Γ_k) + μ M_r - μ Re Tr(Γ_k 𝔼_k)] - (1 - β) P_h`. -/
+@[nolint defsWithUnderscore]
 def wmmseObjective {K mr mt : ℕ} (H : Fin K → Matrix (Fin mr) (Fin mt) ℂ)
     (Wbar : Fin K → Matrix (Fin mt) (Fin mr) ℂ)
     (Γ Z : Fin K → Matrix (Fin mr) (Fin mr) ℂ)
@@ -203,7 +206,7 @@ theorem wmmseObjective_def {K mr mt : ℕ} (H : Fin K → Matrix (Fin mr) (Fin m
     (sel : Fin K → Fin mr → Fin 2) (σSq μ β pRF pA : ℝ) :
     wmmseObjective H Wbar Γ Z sel σSq μ β pRF pA =
       β * (∑ k : Fin K, wmmseUserTerm μ (Γ k) (mseMatrix H Wbar sel σSq k (Z k))) -
-        (1 - β) * hardwarePower mt pRF pA (activeStreamCount sel) := rfl
+        (1 - β) * hardwarePower mt pRF pA (activeStreamCount sel) := by rfl
 
 end WMMSEObjective
 
@@ -213,6 +216,7 @@ section OptimalCombiner
 
 /-- Total received signal-plus-interference-plus-noise covariance at user `k`:
 `R_k = Q_k + (H_k F_k)(H_k F_k)ᴴ`. -/
+@[nolint defsWithUnderscore]
 def totalCov {K mr mt : ℕ} (H : Fin K → Matrix (Fin mr) (Fin mt) ℂ)
     (F : Fin K → Matrix (Fin mt) (Fin mr) ℂ) (σSq : ℝ) (k : Fin K) :
     Matrix (Fin mr) (Fin mr) ℂ :=
@@ -220,13 +224,13 @@ def totalCov {K mr mt : ℕ} (H : Fin K → Matrix (Fin mr) (Fin mt) ℂ)
 
 theorem totalCov_def {K mr mt : ℕ} (H : Fin K → Matrix (Fin mr) (Fin mt) ℂ)
     (F : Fin K → Matrix (Fin mt) (Fin mr) ℂ) (σSq : ℝ) (k : Fin K) :
-    totalCov H F σSq k = interferenceNoiseCov H F σSq k + userGram (H k) (F k) := rfl
+    totalCov H F σSq k = interferenceNoiseCov H F σSq k + userGram (H k) (F k) := by rfl
 
 @[simp]
 theorem totalCov_apply {K mr mt : ℕ} (H : Fin K → Matrix (Fin mr) (Fin mt) ℂ)
     (F : Fin K → Matrix (Fin mt) (Fin mr) ℂ) (σSq : ℝ) (k : Fin K) (i j : Fin mr) :
     totalCov H F σSq k i j =
-      interferenceNoiseCov H F σSq k i j + userGram (H k) (F k) i j := rfl
+      interferenceNoiseCov H F σSq k i j + userGram (H k) (F k) i j := by rfl
 
 /-- When `0 < σ^2`, `totalCov H F σSq k` is Hermitian positive definite. -/
 theorem totalCov_posDef {K mr mt : ℕ} (H : Fin K → Matrix (Fin mr) (Fin mt) ℂ)
@@ -236,6 +240,7 @@ theorem totalCov_posDef {K mr mt : ℕ} (H : Fin K → Matrix (Fin mr) (Fin mt) 
 
 /-- Closed-form optimal linear MMSE receiver combiner `Z_k^*` in Eq. `(23)`:
 `Z_k^* = (Q_k + H_k Wbar_k T_k T_kᴴ Wbar_kᴴ H_kᴴ)⁻¹ H_k Wbar_k T_k`. -/
+@[nolint defsWithUnderscore]
 def optimalCombiner {K mr mt : ℕ} (H : Fin K → Matrix (Fin mr) (Fin mt) ℂ)
     (Wbar : Fin K → Matrix (Fin mt) (Fin mr) ℂ) (sel : Fin K → Fin mr → Fin 2)
     (σSq : ℝ) (k : Fin K) : Matrix (Fin mr) (Fin mr) ℂ :=
@@ -247,7 +252,7 @@ theorem optimalCombiner_def {K mr mt : ℕ} (H : Fin K → Matrix (Fin mr) (Fin 
     (σSq : ℝ) (k : Fin K) :
     optimalCombiner H Wbar sel σSq k =
       (totalCov H (fun j ↦ Wbar j * binaryDiagMatrix (sel j)) σSq k)⁻¹ *
-        (H k * Wbar k * binaryDiagMatrix (sel k)) := rfl
+        (H k * Wbar k * binaryDiagMatrix (sel k)) := by rfl
 
 @[simp]
 theorem optimalCombiner_apply {K mr mt : ℕ} (H : Fin K → Matrix (Fin mr) (Fin mt) ℂ)
@@ -255,7 +260,7 @@ theorem optimalCombiner_apply {K mr mt : ℕ} (H : Fin K → Matrix (Fin mr) (Fi
     (σSq : ℝ) (k : Fin K) (i j : Fin mr) :
     optimalCombiner H Wbar sel σSq k i j =
       ((totalCov H (fun l ↦ Wbar l * binaryDiagMatrix (sel l)) σSq k)⁻¹ *
-        (H k * Wbar k * binaryDiagMatrix (sel k))) i j := rfl
+        (H k * Wbar k * binaryDiagMatrix (sel k))) i j := by rfl
 
 /-- Exact quadratic completion-of-squares identity for the MSE matrix around `Z_k^*`:
 `𝔼(Z_k) = 𝔼(Z_k^*) + (Z_k - Z_k^*)ᴴ R_k (Z_k - Z_k^*)`. -/
@@ -279,7 +284,7 @@ theorem mseMatrix_eq_optimalCombiner_add {K mr mt : ℕ}
     dsimp only [R, Q, B, F]
     rw [totalCov_def, userGram_def]
     simp only [Matrix.mul_assoc]
-  have hZ_eq : Zstar = R⁻¹ * B := rfl
+  have hZ_eq : Zstar = R⁻¹ * B := by rfl
   have hRZ : R * Zstar = B := by
     rw [hZ_eq, ← Matrix.mul_assoc, Matrix.mul_nonsing_inv R hR_unit, Matrix.one_mul]
   have hZR : Zstarᴴ * R = Bᴴ := by
@@ -488,17 +493,18 @@ section OptimalWeight
 for fixed `F_k = 𝔼(Z_k, Wbar_k, T_k)`, repairing Eq. `(25)` of `arXiv:2312.15757v1` (which omits
 `1 / ln 2` from differentiating `log_2 |Γ_k| = ln |Γ_k| / ln 2` and writes `min` instead of
 `max` in `(24a)`). -/
+@[nolint defsWithUnderscore]
 def optimalWeightMatrix {mr : ℕ} (μ : ℝ) (Fk : Matrix (Fin mr) (Fin mr) ℂ) :
     Matrix (Fin mr) (Fin mr) ℂ :=
   (((μ * Real.log 2)⁻¹ : ℝ) : ℂ) • Fk⁻¹
 
 theorem optimalWeightMatrix_def {mr : ℕ} (μ : ℝ) (Fk : Matrix (Fin mr) (Fin mr) ℂ) :
-    optimalWeightMatrix μ Fk = (((μ * Real.log 2)⁻¹ : ℝ) : ℂ) • Fk⁻¹ := rfl
+    optimalWeightMatrix μ Fk = (((μ * Real.log 2)⁻¹ : ℝ) : ℂ) • Fk⁻¹ := by rfl
 
 @[simp]
 theorem optimalWeightMatrix_apply {mr : ℕ} (μ : ℝ) (Fk : Matrix (Fin mr) (Fin mr) ℂ)
     (i j : Fin mr) :
-    optimalWeightMatrix μ Fk i j = (((μ * Real.log 2)⁻¹ : ℝ) : ℂ) * Fk⁻¹ i j := rfl
+    optimalWeightMatrix μ Fk i j = (((μ * Real.log 2)⁻¹ : ℝ) : ℂ) * Fk⁻¹ i j := by rfl
 
 /-- When `0 < μ` and `F_k ≻ 0`, `Γ_k^* = (μ ln 2)⁻¹ F_k⁻¹` is Hermitian positive definite. -/
 theorem optimalWeightMatrix_posDef {mr : ℕ} {μ : ℝ} (hμ : 0 < μ)

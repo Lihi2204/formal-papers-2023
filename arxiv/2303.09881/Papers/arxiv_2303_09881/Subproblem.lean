@@ -85,7 +85,8 @@ variable {d n s : ℕ}
 
 /-- Re-centered abs-linear form `(R.absLinearizeForm xBar).recenter xBar α` representing the
 piecewise linear ASFW subproblem objective `v ↦ R.absLinearize xBar (α • (v - xBar))`. -/
-@[expose] noncomputable def subproblemAbsLinearForm (R : AbsSmoothForm d n s)
+@[expose, nolint defsWithUnderscore]
+noncomputable def subproblemAbsLinearForm (R : AbsSmoothForm d n s)
     (xBar : EuclideanSpace ℝ (Fin n)) (α : ℝ) : AbsLinearForm n s :=
   (R.absLinearizeForm xBar).recenter xBar α
 
@@ -440,6 +441,7 @@ theorem oneStepAASMSequence_not_isFirstOrderMinimal_of_disjoint_closure
 /-- Concrete 1D abs-linear form representing `f(x) = -|x 0|` (`z_0 = x 0`, `z_1 = |z_0|`,
 `y = -z_1`), used to instantiate the Section 3.2 counterexample showing that one iteration of
 Algorithm 3 (AASM) does not suffice to reach a first-order minimal point. -/
+@[nolint defsWithUnderscore]
 noncomputable def negAbsForm1D : AbsLinearForm 1 2 where
   constSwitch := 0
   inputMat := Matrix.of ![![1], ![0]]

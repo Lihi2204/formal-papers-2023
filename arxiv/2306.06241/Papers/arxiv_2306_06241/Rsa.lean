@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Evgenii Reznichenko, "Almost
-   paratopological groups", arXiv:2306.06241, https://arxiv.org/abs/2306.06241. Original paper
+   paratopological groups", arXiv:2306.06241v1, https://arxiv.org/abs/2306.06241. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,17 +24,17 @@ import Mathlib.Topology.Inseparable
 # $R_0$ Spaces and Topology-Preserving Group Homomorphisms
 
 This module formalizes Section 3 (`rsa.tex`) of Evgenii Reznichenko, *Almost paratopological
-groups* (`arXiv:2306.06241`):
+groups* (`arXiv:2306.06241v1`):
 
-- Topology-preserving maps (`IsTopologyPreserving`) and Proposition `\ref{p:rsa:1}` characterizing
-  them via open-set preimage bijections and quotient maps with indiscrete fibers;
+- Topology-preserving maps (`IsTopologyPreserving`) and Proposition 1 characterizing them via
+  open-set preimage bijections and quotient maps with indiscrete fibers;
 - The $T_0$ separation quotient $\pi_{T_0} : X \to X_{T_0}$ (`SeparationQuotient`), homeomorphism
   when $X$ is $T_0$, and the equivalence $R_0(X) \iff T_1(X_{T_0})$;
-- Arkhangel'skiĭ's theorem (`\ref{t:rsa:mot:1}`) and Motorov's theorem (`\ref{t:rsa:mot:2}`) on
-  $R_0$ symmetry of homogeneous spaces;
-- Propositions `\ref{p:rsa:2}` and `\ref{p:rsa:3}` on surjective quotient homomorphisms and
-  topology-preserving homomorphisms of semitopological groups;
-- Theorems `\ref{t:rsa:1}` and `\ref{t:rsa:2}` on the indiscrete normal subgroup
+- Arkhangel'skiĭ's theorem (Theorem 1) and Motorov's theorem (Theorem 2) on $R_0$ symmetry of
+  homogeneous spaces;
+- Propositions 2 and 3 on surjective quotient homomorphisms and topology-preserving homomorphisms of
+  semitopological groups;
+- Theorems 3 and 4 on the indiscrete normal subgroup
   $H = \overline{\{1\}} \cap (\overline{\{1\}})^{-1}$ of a semitopological group and its quotient
   $G / H \simeqₜ G_{T_0}$.
 
@@ -42,42 +42,40 @@ groups* (`arXiv:2306.06241`):
 
 - `IsTopologyPreserving`, `isTopologyPreserving_iff`, `isTopologyPreserving_tfae`,
   `IsTopologyPreserving.regularSpace`, `IsTopologyPreserving.prodMap`:
-  topology-preserving mappings, Proposition `\ref{p:rsa:1}`, preservation of regularity, and
-  products.
-- `isTopologyPreserving_separationQuotientMk`, `homeomorph_separationQuotient_of_t0Space`,
+  topology-preserving mappings, Proposition 1, preservation of regularity, and products.
+- `isTopologyPreserving_separationQuotientMk`, `homeomorphSeparationQuotientOfT0Space`,
   `r0Space_iff_t1Space_separationQuotient`: properties of $X_{T_0}$ and $R_0$ spaces.
-- `arkhangelskii_r0Space`, `motorov_r0Space`: Theorems `\ref{t:rsa:mot:1}` and `\ref{t:rsa:mot:2}`.
+- `arkhangelskii_r0Space`, `motorov_r0Space`: Theorems 1 and 2.
 - `isOpenMap_and_separatelyContinuousMul_of_isQuotientMap_monoidHom`,
   `isTopologyPreserving_monoidHom_iff`,
-  `separatelyContinuousMul_of_isTopologyPreserving_monoidHom`: Propositions `\ref{p:rsa:2}` and
-  `\ref{p:rsa:3}`.
+  `separatelyContinuousMul_of_isTopologyPreserving_monoidHom`: Propositions 2 and 3.
 - `indiscreteKernelSubgroup`, `mem_indiscreteKernelSubgroup_iff`,
   `mem_indiscreteKernelSubgroup_iff_inseparable`, `indiscreteKernelSubgroup_normal`,
   `indiscreteTopology_indiscreteKernelSubgroup`,
   `quotientIndiscreteKernelHomeomorphSeparationQuotient`, `quotient_indiscreteKernel_properties`,
-  `t1Space_quotient_indiscreteKernel_of_r0Space`: Theorem `\ref{t:rsa:1}` and its $R_0$ corollary.
-- `r0Space_and_quotient_closure_one_of_isCompact`: Theorem `\ref{t:rsa:2}`.
+  `t1Space_quotient_indiscreteKernel_of_r0Space`: Theorem 3 and its $R_0$ corollary.
+- `r0Space_and_quotient_closure_one_of_isCompact`: Theorem 4.
 
 ## Source correspondence
 
 - `rsa.tex`:
-  - Lines 1--4 (`\PT`): `IsTopologyPreserving`, `isTopologyPreserving_iff`,
-    `IsTopologyPreserving.regularSpace`, `IsTopologyPreserving.prodMap`.
-  - Lines 8--22 (`\label{p:rsa:1}`): `isTopologyPreserving_tfae`.
+  - Lines 1--4 (topology-preserving condition $\mathrm{(\star)}$): `IsTopologyPreserving`,
+    `isTopologyPreserving_iff`, `IsTopologyPreserving.regularSpace`,
+    `IsTopologyPreserving.prodMap`.
+  - Lines 8--22 (Proposition 1): `isTopologyPreserving_tfae`.
   - Lines 25--35: `isTopologyPreserving_separationQuotientMk`,
-    `homeomorph_separationQuotient_of_t0Space`, `r0Space_iff_t1Space_separationQuotient`.
-  - Lines 43--49 (`\label{t:rsa:mot:1}`, `\label{t:rsa:mot:2}`): `arkhangelskii_r0Space`,
-    `motorov_r0Space`.
-  - Lines 54--72 (`\label{p:rsa:2}`):
+    `homeomorphSeparationQuotientOfT0Space`, `r0Space_iff_t1Space_separationQuotient`.
+  - Lines 43--49 (Theorems 1 and 2): `arkhangelskii_r0Space`, `motorov_r0Space`.
+  - Lines 54--72 (Proposition 2):
     `isOpenMap_and_separatelyContinuousMul_of_isQuotientMap_monoidHom`.
-  - Lines 76--86 (`\label{p:rsa:3}`): `isTopologyPreserving_monoidHom_iff`,
+  - Lines 76--86 (Proposition 3): `isTopologyPreserving_monoidHom_iff`,
     `separatelyContinuousMul_of_isTopologyPreserving_monoidHom`.
-  - Lines 90--102 (`\label{t:rsa:1}`): `indiscreteKernelSubgroup`,
+  - Lines 90--102 (Theorem 3): `indiscreteKernelSubgroup`,
     `mem_indiscreteKernelSubgroup_iff`, `mem_indiscreteKernelSubgroup_iff_inseparable`,
     `indiscreteKernelSubgroup_normal`, `indiscreteTopology_indiscreteKernelSubgroup`,
     `quotientIndiscreteKernelHomeomorphSeparationQuotient`, `quotient_indiscreteKernel_properties`,
     `t1Space_quotient_indiscreteKernel_of_r0Space`.
-  - Lines 106--109 (`\label{t:rsa:2}`): `r0Space_and_quotient_closure_one_of_isCompact`.
+  - Lines 106--109 (Theorem 4): `r0Space_and_quotient_closure_one_of_isCompact`.
 -/
 
 public section
@@ -87,7 +85,7 @@ open scoped Pointwise
 
 namespace Papers.arxiv_2306_06241
 
-/-! ### Topology-preserving maps and Proposition `\ref{p:rsa:1}` -/
+/-! ### Topology-preserving maps and Proposition 1 -/
 
 /-- A mapping `f : X → Y` between topological spaces *preserves the topology* (condition
 $\mathrm{(\star)}$) if `f` is surjective, continuous, open, and closed, and for every `U : Set X`,
@@ -106,8 +104,8 @@ theorem isTopologyPreserving_iff {X Y : Type*} [TopologicalSpace X] [Topological
         ∀ U : Set X, IsOpen U ↔ U = f ⁻¹' (f '' U) ∧ IsOpen (f '' U) :=
   Iff.rfl
 
-/-- **Proposition `\ref{p:rsa:1}`**: for a surjective mapping `f : X → Y` between topological
-spaces, the following are equivalent:
+/-- **Proposition 1**: for a surjective mapping `f : X → Y` between topological spaces, the
+following are equivalent:
 1. `f` preserves the topology;
 2. the open-set preimage map `V ↦ f ⁻¹' V` is a bijection from open sets of `Y` to open sets of `X`
    (together with continuity of `f`);
@@ -295,7 +293,7 @@ theorem isTopologyPreserving_separationQuotientMk (X : Type*) [TopologicalSpace 
     · exact isOpen_univ
 
 /-- If $X$ is a $T_0$ space, then $\pi_{T_0} : X \to X_{T_0}$ is a homeomorphism. -/
-noncomputable def homeomorph_separationQuotient_of_t0Space (X : Type*) [TopologicalSpace X]
+noncomputable def homeomorphSeparationQuotientOfT0Space (X : Type*) [TopologicalSpace X]
     [T0Space X] : X ≃ₜ SeparationQuotient X :=
   let e : X ≃ SeparationQuotient X :=
     Equiv.ofBijective SeparationQuotient.mk
@@ -313,24 +311,23 @@ theorem r0Space_iff_t1Space_separationQuotient (X : Type*) [TopologicalSpace X] 
     R0Space X ↔ T1Space (SeparationQuotient X) :=
   SeparationQuotient.t1Space_iff.symm
 
-/-- **Theorem `\ref{t:rsa:mot:1}`** (Arkhangel'skiĭ 1985, Corollary 1): every homogeneous space in
-which singleton closures are compact is an $R_0$ space. -/
+/-- **Theorem 1** (Arkhangel'skiĭ 1985, Corollary 1): every homogeneous space in which singleton
+closures are compact is an $R_0$ space. -/
 theorem arkhangelskii_r0Space {X : Type*} [TopologicalSpace X]
     (hHom : TopologicalSpace.IsHomogeneous X)
     (hComp : ∀ x : X, IsCompact (closure ({x} : Set X))) : R0Space X :=
   hHom.r0Space hComp
 
-/-- **Theorem `\ref{t:rsa:mot:2}`** (Motorov): every homogeneous compact space is an $R_0$
-space. -/
+/-- **Theorem 2** (Motorov): every homogeneous compact space is an $R_0$ space. -/
 theorem motorov_r0Space {X : Type*} [TopologicalSpace X]
     (hHom : TopologicalSpace.IsHomogeneous X) [CompactSpace X] : R0Space X :=
   hHom.r0Space_of_compactSpace
 
-/-! ### Topology-preserving group homomorphisms and Theorems `\ref{t:rsa:1}`, `\ref{t:rsa:2}` -/
+/-! ### Topology-preserving group homomorphisms and Theorems 3, 4 -/
 
-/-- **Proposition `\ref{p:rsa:2}`**: if $G$ is a semitopological group, $H$ is a group equipped
-with a topology, and $\varphi : G \to^* H$ is a surjective quotient homomorphism, then $\varphi$
-is an open map and $H$ is a semitopological group. -/
+/-- **Proposition 2**: if $G$ is a semitopological group, $H$ is a group equipped with a
+topology, and $\varphi : G \to^* H$ is a surjective quotient homomorphism, then $\varphi$ is an open
+map and $H$ is a semitopological group. -/
 theorem isOpenMap_and_separatelyContinuousMul_of_isQuotientMap_monoidHom {G H : Type*}
     [Group G] [TopologicalSpace G] [SeparatelyContinuousMul G]
     [Group H] [TopologicalSpace H] {φ : G →* H}
@@ -370,10 +367,9 @@ theorem isOpenMap_and_separatelyContinuousMul_of_isQuotientMap_monoidHom {G H : 
       rw [hcomp]
       exact hquot.continuous.comp (continuous_mul_const g)
 
-/-- **Proposition `\ref{p:rsa:3}` (equivalence)**: for a surjective group homomorphism
-$\varphi : G \to^* H$ from a semitopological group $G$ to a group with topology $H$,
-$\varphi$ preserves the topology if and only if $\varphi$ is a quotient map and $\ker \varphi$
-has the indiscrete topology. -/
+/-- **Proposition 3 (equivalence)**: for a surjective group homomorphism $\varphi : G \to^* H$
+from a semitopological group $G$ to a group with topology $H$, $\varphi$ preserves the topology if
+and only if $\varphi$ is a quotient map and $\ker \varphi$ has the indiscrete topology. -/
 theorem isTopologyPreserving_monoidHom_iff {G H : Type*}
     [Group G] [TopologicalSpace G] [SeparatelyContinuousMul G]
     [Group H] [TopologicalSpace H] {φ : G →* H} (hsurj : Function.Surjective φ) :
@@ -399,9 +395,9 @@ theorem isTopologyPreserving_monoidHom_iff {G H : Type*}
           rw [MonoidHom.mem_ker, map_mul, map_inv, Set.mem_preimage.1 x.2, inv_mul_cancel] }
   exact @Homeomorph.indiscreteTopology _ _ _ _ hker e
 
-/-- **Proposition `\ref{p:rsa:3}` (target structure)**: if $\varphi : G \to^* H$ is a
-topology-preserving homomorphism from a semitopological group $G$ to a group with topology $H$,
-then $H$ is a semitopological group. -/
+/-- **Proposition 3 (target structure)**: if $\varphi : G \to^* H$ is a topology-preserving
+homomorphism from a semitopological group $G$ to a group with topology $H$, then $H$ is a
+semitopological group. -/
 theorem separatelyContinuousMul_of_isTopologyPreserving_monoidHom {G H : Type*}
     [Group G] [TopologicalSpace G] [SeparatelyContinuousMul G]
     [Group H] [TopologicalSpace H] {φ : G →* H} (hpres : IsTopologyPreserving φ) :
@@ -456,8 +452,8 @@ theorem mem_indiscreteKernelSubgroup_iff_inseparable {G : Type*} [Group G] [Topo
   · simpa using mulLeft_mem_closure x 1 x⁻¹ hxinv
   · simpa using mulLeft_mem_closure x⁻¹ x 1 h1x
 
-/-- **Theorem `\ref{t:rsa:1}` (normality)**: $H = \overline{\{1\}} \cap (\overline{\{1\}})^{-1}$
-is a normal subgroup of any semitopological group $G$. -/
+/-- **Theorem 3 (normality)**: $H = \overline{\{1\}} \cap (\overline{\{1\}})^{-1}$ is a normal
+subgroup of any semitopological group $G$. -/
 instance indiscreteKernelSubgroup_normal (G : Type*) [Group G] [TopologicalSpace G]
     [SeparatelyContinuousMul G] : (indiscreteKernelSubgroup G).Normal where
   conj_mem n hn g := by
@@ -466,8 +462,8 @@ instance indiscreteKernelSubgroup_normal (G : Type*) [Group G] [TopologicalSpace
     have hconj : Inseparable (conjHomeo n) (conjHomeo 1) := hn.map conjHomeo.continuous
     simpa [conjHomeo, mul_assoc] using hconj
 
-/-- **Theorem `\ref{t:rsa:1}` (indiscreteness)**:
-$H = \overline{\{1\}} \cap (\overline{\{1\}})^{-1}$ has the indiscrete subspace topology. -/
+/-- **Theorem 3 (indiscreteness)**: $H = \overline{\{1\}} \cap (\overline{\{1\}})^{-1}$ has the
+indiscrete subspace topology. -/
 instance indiscreteTopology_indiscreteKernelSubgroup (G : Type*) [Group G] [TopologicalSpace G]
     [SeparatelyContinuousMul G] : IndiscreteTopology (indiscreteKernelSubgroup G) := by
   refine ⟨TopologicalSpace.ext (funext fun S ↦ propext ⟨fun hSo ↦ ?_, fun hTop ↦ ?_⟩)⟩
@@ -491,9 +487,9 @@ instance indiscreteTopology_indiscreteKernelSubgroup (G : Type*) [Group G] [Topo
     · exact isOpen_empty
     · exact isOpen_univ
 
-/-- **Theorem `\ref{t:rsa:1}` (canonical homeomorphism $G / H \simeqₜ G_{T_0}$)**: for any
-semitopological group $G$, the quotient group $G / H$ coincides homeomorphically with the $T_0$
-separation quotient $G_{T_0}$. -/
+/-- **Theorem 3 (canonical homeomorphism $G / H \simeqₜ G_{T_0}$)**: for any semitopological group
+$G$, the quotient group $G / H$ coincides homeomorphically with the $T_0$ separation quotient
+$G_{T_0}$. -/
 noncomputable def quotientIndiscreteKernelHomeomorphSeparationQuotient (G : Type*) [Group G]
     [TopologicalSpace G] [SeparatelyContinuousMul G] :
     (G ⧸ indiscreteKernelSubgroup G) ≃ₜ SeparationQuotient G := by
@@ -523,9 +519,9 @@ noncomputable def quotientIndiscreteKernelHomeomorphSeparationQuotient (G : Type
     SeparationQuotient.isQuotientMap_mk.continuous_iff.2 hquot.continuous
   exact ⟨e, hcont1, hcont2⟩
 
-/-- **Theorem `\ref{t:rsa:1}` (quotient group properties)**: for any semitopological group $G$,
-the quotient group $G / H$ is a $T_0$ semitopological group and the quotient homomorphism
-$G \to G / H$ preserves the topology. -/
+/-- **Theorem 3 (quotient group properties)**: for any semitopological group $G$, the quotient
+group $G / H$ is a $T_0$ semitopological group and the quotient homomorphism $G \to G / H$ preserves
+the topology. -/
 theorem quotient_indiscreteKernel_properties (G : Type*) [Group G] [TopologicalSpace G]
     [SeparatelyContinuousMul G] :
     SeparatelyContinuousMul (G ⧸ indiscreteKernelSubgroup G) ∧
@@ -551,10 +547,10 @@ theorem t1Space_quotient_indiscreteKernel_of_r0Space (G : Type*) [Group G] [Topo
     (r0Space_iff_t1Space_separationQuotient G).1 inferInstance
   exact (quotientIndiscreteKernelHomeomorphSeparationQuotient G).symm.t1Space
 
-/-- **Theorem `\ref{t:rsa:2}`**: if $G$ is a semitopological group and $H = \overline{\{1\}}$ is
-compact, then $G$ is an $R_0$ space, $H = \overline{\{1\}} \cap (\overline{\{1\}})^{-1}$ is a
-closed normal indiscrete subgroup, $G / H$ is a $T_1$ semitopological group, and the quotient
-homomorphism $G \to G / H$ preserves the topology. -/
+/-- **Theorem 4**: if $G$ is a semitopological group and $H = \overline{\{1\}}$ is compact, then
+$G$ is an $R_0$ space, $H = \overline{\{1\}} \cap (\overline{\{1\}})^{-1}$ is a closed normal
+indiscrete subgroup, $G / H$ is a $T_1$ semitopological group, and the quotient homomorphism
+$G \to G / H$ preserves the topology. -/
 theorem r0Space_and_quotient_closure_one_of_isCompact (G : Type*) [Group G] [TopologicalSpace G]
     [SeparatelyContinuousMul G] (hComp : IsCompact (closure ({1} : Set G))) :
     R0Space G ∧

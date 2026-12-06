@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tomoyuki Yamakami, "Power of Counting by
-   Nonuniform Families of Polynomial-Size Finite Automata", arXiv:2310.18965,
+   Nonuniform Families of Polynomial-Size Finite Automata", arXiv:2310.18965v1,
    https://arxiv.org/abs/2310.18965, DOI: https://doi.org/10.1016/j.ic.2025.105372. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Tauto
 # Gap Squaring, Hankel Factorization, and 1PFA Error Bounds
 
 This module formalizes Lemma 2.2 (gap squaring), bilinear Hankel factorization of 1nfa gap
-functions, and Lemma 4.14 (1PFA strict error-bound conversion for `1P`) from `arXiv:2310.18965`.
+functions, and Lemma 4.14 (1PFA strict error-bound conversion for `1P`) from `arXiv:2310.18965v1`.
 -/
 
 public section
@@ -216,8 +216,8 @@ lemma OneNFA.gap_gapSquare {Sym : Type*} (M : OneNFA Sym) (x : List Sym) :
   push_cast
   ring
 
-/-- **Lemma 2.2 (`\label{cequal-path-number}`, line 662)**: For any 1nfa `M`, the product 1nfa
-`N = M.gapSquare` satisfies `#M(x) = #M̄(x) → #N(x) = #N̄(x)` and
+/-- **Lemma 2.2 (`counting-nfa-2023-web-posting-ver01.tex:662`)**: For any 1nfa `M`, the product
+1nfa `N = M.gapSquare` satisfies `#M(x) = #M̄(x) → #N(x) = #N̄(x)` and
 `#M(x) ≠ #M̄(x) → #N(x) > #N̄(x)` (with `<` obtained by `N.flip`), with `sc(N) = sc(M)^2`. -/
 theorem lemma_2_2_cequal_path_number {Sym : Type*} (M : OneNFA Sym) :
     ∃ N : OneNFA Sym,
@@ -990,9 +990,9 @@ lemma OneNFA.toBiasedOnePFA_probs {Sym : Type*} (M : OneNFA Sym) (x : List Sym) 
     dsimp only [c] at hpow ⊢
     field_simp [hpow]; ring
 
-/-- **Lemma 4.14 (`\label{error-bound-qpfa}`, line 1158)**: Every family `L ∈ 1P` is witnessed by
-a polynomial-size family of `OnePFA`s satisfying strict `pAcc > 1/2` on `L_n^(+)` and strict
-`pRej > 1/2` on `L_n^(-)`. -/
+/-- **Lemma 4.14 (`counting-nfa-2023-web-posting-ver01.tex:1158`)**: Every family `L ∈ 1P` is
+witnessed by a polynomial-size family of `OnePFA`s satisfying strict `pAcc > 1/2` on `L_n^(+)` and
+strict `pRej > 1/2` on `L_n^(-)`. -/
 theorem lemma_4_14_error_bound_qpfa {Sym : Type*} {L : PromiseFamily Sym}
     (hL : L ∈ Class1P Sym) :
     ∃ (p : Polynomial ℕ) (M : ℕ → OnePFA Sym),

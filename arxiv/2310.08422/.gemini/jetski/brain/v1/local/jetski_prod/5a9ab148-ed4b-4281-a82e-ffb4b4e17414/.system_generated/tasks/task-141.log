@@ -1,0 +1,14 @@
+✔ [8016/8026] Built Papers.arxiv_2310_08422.ReductionLemmas (5.6s)
+✔ [8018/8026] Built Papers.arxiv_2310_08422.ScaledInterval (7.9s)
+✔ [8020/8026] Built Papers.arxiv_2310_08422.LogBounds (60s)
+✖ [8022/8026] Building Papers.arxiv_2310_08422.PellProof (33s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2310_08422/PellProof.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2310_08422/PellProof.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2310_08422/PellProof.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2310_08422/PellProof.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2310_08422/PellProof.setup.json --json
+error: Papers/arxiv_2310_08422/PellProof.lean:1024:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+error: Papers/arxiv_2310_08422/PellProof.lean:1044:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+Some required targets logged failures:
+- Papers.arxiv_2310_08422.PellProof
+error: build failed

@@ -17,18 +17,22 @@ public import Mathlib.Data.Finset.Card
 public import Mathlib.Data.Fintype.Prod
 public import Mathlib.Data.Fintype.Sum
 public import Mathlib.Data.ZMod.Basic
+public import Mathlib.LinearAlgebra.LinearIndependent.Defs
 public import Papers.arxiv_2301_04077.Defs
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Data.Finset.Max
 import Mathlib.Data.Fintype.Pi
 import Mathlib.Data.Matrix.Mul
+import Mathlib.LinearAlgebra.LinearIndependent.Lemmas
+import Mathlib.LinearAlgebra.Span.Basic
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Ring
 
 /-!
 # M2MA Semantics, Boolean Operations, Figure 1 Example, and Sparse GF(2) Representation
 
-This module formalizes Section 2.2 (`\label{M2MA}`, Figure 1 `\label{DFAforM}`), the M2MA
+This module formalizes Section 2.2 and Figure 1 (`main.tex:68-100`), the M2MA
 Boolean closure properties referenced in Sections 1 and 2.2 (`main.tex:51,102`), and the sparse
 row representation modulo 2 described in Section 4.2 (`main.tex:225`) of Nevin George,
 *ALMA: Automata Learner using Modulo 2 Multiplicity Automata* (`arXiv:2301.04077`).
@@ -41,8 +45,9 @@ row representation modulo 2 described in Section 4.2 (`main.tex:225`) of Nevin G
   intersection (Kronecker product), complementation (`1 + f`), and union (`f + g + fg`).
 * `ExampleSym`, `exampleM2MA`, `exampleDFA`, `exampleStateVec`: the 3-dimensional M2MA `M` and
   equivalent 6-state DFA from Section 2.2 / Figure 1 (`main.tex:71-100`).
-* `toSparseRow`, `ofSparseRow`, `sparseDot`, `sparseVecMul`, `sparseMatMul`: sparse index-set
-  row representation and modulo-2 linear algebra (`main.tex:225`).
+* `toSparseRow`, `ofSparseRow`, `sparseDot`, `sparseVecMul`, `sparseMatMul`,
+  `sparseReduce`, `sparseIsIndependent`: sparse index-set row representation and modulo-2 linear
+  algebra including computable sparse linear-independence testing (`main.tex:225`).
 
 ## Main results
 
@@ -52,8 +57,9 @@ row representation modulo 2 described in Section 4.2 (`main.tex:225`) of Nevin G
   union, and reduction of equivalence to emptiness.
 * `exampleM2MA_equiv_exampleDFA`, `exampleM2MA_reachableStates_eq`: exact equivalence of `M`
   and Figure 1, verifying all state transitions and accepting states (`main.tex:71-100`).
-* `sparseDot_eq_dotProduct`, `ofSparseRow_sparseVecMul`, `sparseMatMul_eq_mul`: correctness of
-  the sparse GF(2) representation (`main.tex:225`).
+* `sparseDot_eq_dotProduct`, `ofSparseRow_sparseVecMul`, `sparseMatMul_eq_mul`,
+  `sparseIsIndependent_eq_true_iff`: correctness of the sparse GF(2) representation and
+  computable linear-independence test (`main.tex:225`).
 -/
 
 public section
@@ -372,7 +378,7 @@ def exampleStateVec : Fin 6 → Fin 3 → ZMod 2
   | ⟨4, _⟩ => ![1, 1, 1]
   | ⟨5, _⟩ => ![1, 1, 0]
 
-/-- The 6-state DFA from Figure 1 (`\label{DFAforM}`, `main.tex:72-100`). -/
+/-- The 6-state DFA from Figure 1 (`main.tex:72-100`). -/
 def exampleDFA : DA.FinAcc (Fin 6) ExampleSym where
   start := 0
   accept := {0, 1, 2}
@@ -554,6 +560,557 @@ theorem sparseRow_paper_example :
   ext j
   fin_cases j <;> simp [toSparseRow]
 
+/-- Symmetric difference of sparse supports corresponds to vector addition in `GF(2)`. -/
+theorem ofSparseRow_symmDiff (s₁ s₂ : Finset (Fin d)) :
+    ofSparseRow (symmDiff s₁ s₂) = ofSparseRow s₁ + ofSparseRow s₂ := by
+  ext j
+  by_cases h1 : j ∈ s₁ <;> by_cases h2 : j ∈ s₂
+  · simp only [ofSparseRow, symmDiff_def, h1, h2, Pi.add_apply, Finset.mem_union,
+      Finset.mem_sdiff, not_true_eq_false, and_false, or_self, ↓reduceIte]
+    decide
+  · simp only [ofSparseRow, symmDiff_def, h1, h2, Pi.add_apply, Finset.mem_union,
+      Finset.mem_sdiff, not_false_eq_true, and_self, true_or, ↓reduceIte, add_zero]
+  · simp only [ofSparseRow, symmDiff_def, h1, h2, Pi.add_apply, Finset.mem_union,
+      Finset.mem_sdiff, not_false_eq_true, and_self, or_true, ↓reduceIte, zero_add]
+  · simp only [ofSparseRow, symmDiff_def, h1, h2, Pi.add_apply, Finset.mem_union,
+      Finset.mem_sdiff, false_and, or_self, ↓reduceIte, add_zero]
+
+/-- Reduce a sparse `GF(2)` row `s` against an ascending pivot-echelon basis `basis`
+(`main.tex:225`). -/
+def sparseReduce (basis : List (Fin d × Finset (Fin d))) (s : Finset (Fin d)) :
+    Finset (Fin d) :=
+  basis.foldl (fun acc pb => if pb.1 ∈ acc then symmDiff acc pb.2 else acc) s
+
+/-- Insert a pivot pair `(p, b)` into an ascending pivot list. -/
+def sparseInsertPivot (pb : Fin d × Finset (Fin d)) :
+    List (Fin d × Finset (Fin d)) → List (Fin d × Finset (Fin d))
+  | [] => [pb]
+  | x :: xs => if pb.1 < x.1 then pb :: x :: xs else x :: sparseInsertPivot pb xs
+
+/-- Computable recursive helper for `sparseIsIndependent` maintaining an ascending sparse
+pivot-echelon basis (`main.tex:225`). -/
+def sparseIsIndependentAux (basis : List (Fin d × Finset (Fin d))) :
+    List (Finset (Fin d)) → Bool
+  | [] => true
+  | s :: ss =>
+    let r := sparseReduce basis s
+    if h : r.Nonempty then
+      sparseIsIndependentAux (sparseInsertPivot (r.min' h, r) basis) ss
+    else false
+
+/-- Computable sparse `GF(2)` linear-independence test for a list of sparse rows
+(`main.tex:225`). -/
+def sparseIsIndependent (rows : List (Finset (Fin d))) : Bool :=
+  sparseIsIndependentAux [] rows
+
+private def SparseEchelon (basis : List (Fin d × Finset (Fin d))) : Prop :=
+  basis.Pairwise (fun x y => x.1 < y.1) ∧
+    ∀ pb ∈ basis, pb.1 ∈ pb.2 ∧ ∀ q ∈ pb.2, pb.1 ≤ q
+
+private def sparseSpan (basis : List (Fin d × Finset (Fin d))) :
+    Submodule (ZMod 2) (Fin d → ZMod 2) :=
+  Submodule.span (ZMod 2) (Set.range fun i : Fin basis.length => ofSparseRow basis[i].2)
+
+private theorem ofSparseRow_mem_sparseSpan {basis : List (Fin d × Finset (Fin d))}
+    {pb : Fin d × Finset (Fin d)} (hmem : pb ∈ basis) :
+    ofSparseRow pb.2 ∈ sparseSpan basis := by
+  rw [List.mem_iff_getElem] at hmem
+  obtain ⟨i, hi, rfl⟩ := hmem
+  exact Submodule.subset_span ⟨⟨i, hi⟩, rfl⟩
+
+private theorem sparseReduce_sub_mem_span (basis : List (Fin d × Finset (Fin d)))
+    (s : Finset (Fin d)) :
+    ofSparseRow (sparseReduce basis s) - ofSparseRow s ∈ sparseSpan basis := by
+  have hgen : ∀ (rest : List (Fin d × Finset (Fin d))) (acc : Finset (Fin d)),
+      (∀ pb ∈ rest, ofSparseRow pb.2 ∈ sparseSpan basis) →
+      ofSparseRow (rest.foldl (fun a pb => if pb.1 ∈ a then symmDiff a pb.2 else a) acc) -
+        ofSparseRow acc ∈ sparseSpan basis := by
+    intro rest
+    induction rest with
+    | nil =>
+      intro acc _
+      simp
+    | cons x xs ih =>
+      intro acc hrest
+      simp only [List.foldl_cons]
+      have hx : ofSparseRow x.2 ∈ sparseSpan basis := hrest x (by simp)
+      have hxs : ∀ pb ∈ xs, ofSparseRow pb.2 ∈ sparseSpan basis :=
+        fun pb hpb => hrest pb (by simp [hpb])
+      split_ifs with h
+      · have ih' := ih (symmDiff acc x.2) hxs
+        rw [ofSparseRow_symmDiff] at ih'
+        have heq : ofSparseRow (xs.foldl (fun a pb => if pb.1 ∈ a then symmDiff a pb.2 else a)
+            (symmDiff acc x.2)) - ofSparseRow acc =
+            (ofSparseRow (xs.foldl (fun a pb => if pb.1 ∈ a then symmDiff a pb.2 else a)
+              (symmDiff acc x.2)) - (ofSparseRow acc + ofSparseRow x.2)) + ofSparseRow x.2 := by
+          abel
+        rw [heq]
+        exact Submodule.add_mem _ ih' hx
+      · exact ih acc hxs
+  exact hgen basis s (fun pb hpb => ofSparseRow_mem_sparseSpan hpb)
+
+private theorem sparseReduce_pivot_not_mem {basis : List (Fin d × Finset (Fin d))}
+    (hech : SparseEchelon basis) (s : Finset (Fin d)) :
+    ∀ pb ∈ basis, pb.1 ∉ sparseReduce basis s := by
+  have hgen : ∀ (rest : List (Fin d × Finset (Fin d))) (acc : Finset (Fin d)),
+      SparseEchelon rest →
+      ∀ pb ∈ rest,
+        pb.1 ∉ rest.foldl (fun a x => if x.1 ∈ a then symmDiff a x.2 else a) acc := by
+    intro rest
+    induction rest with
+    | nil => intro _ _ _ hmem; simp at hmem
+    | cons x xs ih =>
+      intro acc hrest pb hpb
+      have hpair : (∀ y ∈ xs, x.1 < y.1) ∧ xs.Pairwise (fun a b => a.1 < b.1) := by
+        simpa [SparseEchelon] using hrest.1
+      have hx_prop : x.1 ∈ x.2 ∧ ∀ q ∈ x.2, x.1 ≤ q := hrest.2 x (by simp)
+      have hxs_ech : SparseEchelon xs := ⟨hpair.2, fun z hz => hrest.2 z (by simp [hz])⟩
+      let acc' := if x.1 ∈ acc then symmDiff acc x.2 else acc
+      have hx_not_acc' : x.1 ∉ acc' := by
+        dsimp [acc']
+        split_ifs with hx
+        · simp [symmDiff_def, hx, hx_prop.1]
+        · exact hx
+      have h_no_reintro : ∀ (ys : List (Fin d × Finset (Fin d))) (a : Finset (Fin d)),
+          (∀ y ∈ ys, x.1 < y.1) →
+          (∀ y ∈ ys, y.1 ∈ y.2 ∧ ∀ q ∈ y.2, y.1 ≤ q) →
+          x.1 ∉ a →
+          x.1 ∉ ys.foldl (fun u y => if y.1 ∈ u then symmDiff u y.2 else u) a := by
+        intro ys
+        induction ys with
+        | nil => intro a _ _ ha; exact ha
+        | cons y ys' ihy =>
+          intro a hlt hyprop ha
+          simp only [List.foldl_cons]
+          refine ihy _ (fun z hz => hlt z (by simp [hz]))
+            (fun z hz => hyprop z (by simp [hz])) ?_
+          split_ifs with hy
+          · have hxy : x.1 < y.1 := hlt y (by simp)
+            have hx_not_y : x.1 ∉ y.2 := fun hmem =>
+              Nat.not_le.mpr hxy ((hyprop y (by simp)).2 x.1 hmem)
+            simp [symmDiff_def, ha, hx_not_y]
+          · exact ha
+      simp only [List.foldl_cons]
+      rcases List.mem_cons.mp hpb with rfl | hmem
+      · exact h_no_reintro xs acc' hpair.1 (fun z hz => hrest.2 z (by simp [hz])) hx_not_acc'
+      · exact ih acc' hxs_ech pb hmem
+  exact hgen basis s hech
+
+private theorem ofSparseRow_eq_zero_iff (s : Finset (Fin d)) :
+    ofSparseRow s = 0 ↔ s = ∅ := by
+  constructor
+  · intro h
+    ext j
+    have hj := congrFun h j
+    by_cases hm : j ∈ s
+    · simp [ofSparseRow, hm] at hj
+    · simp [hm]
+  · rintro rfl
+    ext j
+    simp [ofSparseRow]
+
+private theorem sparseEchelon_linear_combo_zero {basis : List (Fin d × Finset (Fin d))}
+    (hech : SparseEchelon basis) (c : Fin basis.length → ZMod 2)
+    (hzero : ∀ pb ∈ basis, (∑ i : Fin basis.length, c i • ofSparseRow basis[i].2) pb.1 = 0) :
+    c = 0 := by
+  by_contra hc
+  have hex : ∃ i : Fin basis.length, c i ≠ 0 := by
+    by_contra hnone
+    apply hc
+    ext i
+    by_contra hci
+    exact hnone ⟨i, hci⟩
+  let S : Finset (Fin basis.length) := Finset.univ.filter (fun i => c i ≠ 0)
+  have hS : S.Nonempty := by
+    obtain ⟨i, hi⟩ := hex
+    exact ⟨i, Finset.mem_filter.mpr ⟨Finset.mem_univ i, hi⟩⟩
+  let i₀ := S.min' hS
+  have hi₀_mem : i₀ ∈ S := Finset.min'_mem S hS
+  have hci₀ : c i₀ = 1 := by
+    have hne : c i₀ ≠ 0 := (Finset.mem_filter.mp hi₀_mem).2
+    rcases zmod2_eq_zero_or_one (c i₀) with h | h
+    · exact absurd h hne
+    · exact h
+  have hp₀_mem : basis[i₀].1 ∈ basis[i₀].2 :=
+    (hech.2 basis[i₀] (List.getElem_mem _)).1
+  have hsum0 : (∑ i : Fin basis.length, c i • ofSparseRow basis[i].2) basis[i₀].1 = 0 :=
+    hzero basis[i₀] (List.getElem_mem _)
+  simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul] at hsum0
+  have hterm : ∀ i : Fin basis.length,
+      c i * ofSparseRow basis[i].2 basis[i₀].1 = if i = i₀ then 1 else 0 := by
+    intro i
+    rcases lt_trichotomy i i₀ with hlt | rfl | hgt
+    · have hnotS : i ∉ S := fun hm => Nat.not_le.mpr hlt (Finset.min'_le S i hm)
+      have hci : c i = 0 := by
+        by_contra hne
+        exact hnotS (Finset.mem_filter.mpr ⟨Finset.mem_univ i, hne⟩)
+      simp [hci, ne_of_lt hlt]
+    · simp only [hci₀, ofSparseRow, hp₀_mem, ↓reduceIte, one_mul]
+    · have hp_lt : basis[i₀].1 < basis[i].1 :=
+        (List.pairwise_iff_get.mp hech.1) i₀ i hgt
+      have hmin : ∀ q ∈ basis[i].2, basis[i].1 ≤ q :=
+        (hech.2 basis[i] (List.getElem_mem _)).2
+      have hnot_mem : basis[i₀].1 ∉ basis[i].2 := fun hm =>
+        Nat.not_le.mpr hp_lt (hmin _ hm)
+      simp only [ofSparseRow, ne_of_gt hgt, ↓reduceIte, hnot_mem, mul_zero]
+  simp_rw [hterm] at hsum0
+  simp only [Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte] at hsum0
+  exact one_ne_zero hsum0
+
+private theorem sparseReduce_eq_empty_iff {basis : List (Fin d × Finset (Fin d))}
+    (hech : SparseEchelon basis) (s : Finset (Fin d)) :
+    sparseReduce basis s = ∅ ↔ ofSparseRow s ∈ sparseSpan basis := by
+  have hdiff := sparseReduce_sub_mem_span basis s
+  constructor
+  · intro he
+    rw [he, (ofSparseRow_eq_zero_iff (∅ : Finset (Fin d))).mpr rfl, zero_sub] at hdiff
+    exact neg_mem_iff.mp hdiff
+  · intro hs
+    have hr_mem : ofSparseRow (sparseReduce basis s) ∈ sparseSpan basis := by
+      have heq : ofSparseRow (sparseReduce basis s) =
+          (ofSparseRow (sparseReduce basis s) - ofSparseRow s) + ofSparseRow s := by abel
+      rw [heq]
+      exact Submodule.add_mem _ hdiff hs
+    rw [sparseSpan, Submodule.mem_span_range_iff_exists_fun] at hr_mem
+    obtain ⟨c, hc⟩ := hr_mem
+    have hzero : ∀ pb ∈ basis,
+        (∑ i : Fin basis.length, c i • ofSparseRow basis[i].2) pb.1 = 0 := by
+      intro pb hpb
+      rw [hc]
+      have hnot := sparseReduce_pivot_not_mem hech s pb hpb
+      simp [ofSparseRow, hnot]
+    have hc0 := sparseEchelon_linear_combo_zero hech c hzero
+    have hsum0 : (∑ i : Fin basis.length, c i • ofSparseRow basis[i].2) = 0 := by
+      rw [hc0]
+      simp
+    rw [hsum0] at hc
+    exact (ofSparseRow_eq_zero_iff _).mp hc.symm
+
+private theorem sparseEchelon_linearIndependent {basis : List (Fin d × Finset (Fin d))}
+    (hech : SparseEchelon basis) :
+    LinearIndependent (ZMod 2) (fun i : Fin basis.length => ofSparseRow basis[i].2) := by
+  rw [Fintype.linearIndependent_iff]
+  intro c hc i
+  have hzero : ∀ pb ∈ basis, (∑ j : Fin basis.length, c j • ofSparseRow basis[j].2) pb.1 = 0 := by
+    intro pb _
+    rw [hc, Pi.zero_apply]
+  have hc0 := sparseEchelon_linear_combo_zero hech c hzero
+  exact congrFun hc0 i
+
+private theorem sparseInsertPivot_mem_iff (pb : Fin d × Finset (Fin d))
+    (basis : List (Fin d × Finset (Fin d))) (x : Fin d × Finset (Fin d)) :
+    x ∈ sparseInsertPivot pb basis ↔ x = pb ∨ x ∈ basis := by
+  induction basis with
+  | nil => simp [sparseInsertPivot]
+  | cons y ys ih =>
+    simp only [sparseInsertPivot]
+    split_ifs
+    · simp
+    · simp only [List.mem_cons, ih]
+      tauto
+
+private theorem sparseInsertPivot_pairwise {pb : Fin d × Finset (Fin d)}
+    {basis : List (Fin d × Finset (Fin d))}
+    (hp : basis.Pairwise (fun x y => x.1 < y.1))
+    (hne : ∀ x ∈ basis, pb.1 ≠ x.1) :
+    (sparseInsertPivot pb basis).Pairwise (fun x y => x.1 < y.1) := by
+  induction basis with
+  | nil => simp [sparseInsertPivot]
+  | cons y ys ih =>
+    simp only [sparseInsertPivot]
+    have hpy : pb.1 ≠ y.1 := hne y (by simp)
+    split_ifs with hlt
+    · refine List.pairwise_cons.mpr ⟨?_, hp⟩
+      intro z hz
+      rcases List.mem_cons.mp hz with rfl | hmem
+      · exact hlt
+      · exact lt_trans hlt ((List.pairwise_cons.mp hp).1 z hmem)
+    · have hgt : y.1 < pb.1 := lt_of_le_of_ne (not_lt.mp hlt) hpy.symm
+      refine List.pairwise_cons.mpr ⟨?_, ih (List.pairwise_cons.mp hp).2
+        (fun z hz => hne z (by simp [hz]))⟩
+      intro z hz
+      rw [sparseInsertPivot_mem_iff] at hz
+      rcases hz with rfl | hmem
+      · exact hgt
+      · exact (List.pairwise_cons.mp hp).1 z hmem
+
+private theorem sparseSpan_insertPivot (pb : Fin d × Finset (Fin d))
+    (basis : List (Fin d × Finset (Fin d))) :
+    sparseSpan (sparseInsertPivot pb basis) =
+      Submodule.span (ZMod 2)
+        (insert (ofSparseRow pb.2)
+          (Set.range fun i : Fin basis.length => ofSparseRow basis[i].2)) := by
+  have set_eq : (Set.range fun i : Fin (sparseInsertPivot pb basis).length =>
+      ofSparseRow (sparseInsertPivot pb basis)[i].2) =
+      insert (ofSparseRow pb.2)
+        (Set.range fun i : Fin basis.length => ofSparseRow basis[i].2) := by
+    ext v
+    simp only [Set.mem_range, Set.mem_insert_iff]
+    constructor
+    · rintro ⟨i, rfl⟩
+      have hmem : (sparseInsertPivot pb basis)[i] ∈ sparseInsertPivot pb basis :=
+        List.getElem_mem _
+      rw [sparseInsertPivot_mem_iff] at hmem
+      rcases hmem with heq | hmem
+      · left; rw [heq]
+      · right
+        rw [List.mem_iff_getElem] at hmem
+        obtain ⟨j, hj, hjeq⟩ := hmem
+        exact ⟨⟨j, hj⟩, congrArg (fun x => ofSparseRow x.2) hjeq⟩
+    · rintro (rfl | ⟨j, rfl⟩)
+      · have hmem : pb ∈ sparseInsertPivot pb basis :=
+          (sparseInsertPivot_mem_iff pb basis pb).mpr (Or.inl rfl)
+        rw [List.mem_iff_getElem] at hmem
+        obtain ⟨i, hi, hieq⟩ := hmem
+        exact ⟨⟨i, hi⟩, congrArg (fun x => ofSparseRow x.2) hieq⟩
+      · have hmem : basis[j] ∈ sparseInsertPivot pb basis :=
+          (sparseInsertPivot_mem_iff pb basis basis[j]).mpr (Or.inr (List.getElem_mem _))
+        rw [List.mem_iff_getElem] at hmem
+        obtain ⟨i, hi, hieq⟩ := hmem
+        exact ⟨⟨i, hi⟩, congrArg (fun x => ofSparseRow x.2) hieq⟩
+  rw [sparseSpan, set_eq]
+
+private theorem sparseSpan_add_eq (basis : List (Fin d × Finset (Fin d))) (s : Finset (Fin d))
+    (h : (sparseReduce basis s).Nonempty) :
+    sparseSpan (sparseInsertPivot ((sparseReduce basis s).min' h, sparseReduce basis s) basis) =
+      Submodule.span (ZMod 2)
+        (insert (ofSparseRow s)
+          (Set.range fun i : Fin basis.length => ofSparseRow basis[i].2)) := by
+  rw [sparseSpan_insertPivot]
+  set r := sparseReduce basis s
+  have hdiff : ofSparseRow r - ofSparseRow s ∈ sparseSpan basis := sparseReduce_sub_mem_span basis s
+  refine le_antisymm ?_ ?_
+  · rw [Submodule.span_le]
+    rintro v (rfl | ⟨i, rfl⟩)
+    · have hr : ofSparseRow r = (ofSparseRow r - ofSparseRow s) + ofSparseRow s := by abel
+      rw [hr]
+      refine Submodule.add_mem _ ?_ (Submodule.subset_span (Set.mem_insert _ _))
+      exact Submodule.span_mono (Set.subset_insert _ _) hdiff
+    · exact Submodule.subset_span (Set.mem_insert_of_mem _ ⟨i, rfl⟩)
+  · rw [Submodule.span_le]
+    rintro v (rfl | ⟨i, rfl⟩)
+    · have hs : ofSparseRow s = ofSparseRow r - (ofSparseRow r - ofSparseRow s) := by abel
+      rw [hs]
+      refine Submodule.sub_mem _ (Submodule.subset_span (Set.mem_insert _ _)) ?_
+      exact Submodule.span_mono (Set.subset_insert _ _) hdiff
+    · exact Submodule.subset_span (Set.mem_insert_of_mem _ ⟨i, rfl⟩)
+
+private theorem linearIndependent_sum_elim_iff {α β M : Type*}
+    [AddCommGroup M] [Module (ZMod 2) M] [Finite α] [Finite β]
+    {g : α → M} {h : β → M} :
+    LinearIndependent (ZMod 2) (Sum.elim g h) ↔
+      LinearIndependent (ZMod 2) g ∧ LinearIndependent (ZMod 2) h ∧
+        Disjoint (Submodule.span (ZMod 2) (Set.range g))
+          (Submodule.span (ZMod 2) (Set.range h)) := by
+  let := Fintype.ofFinite α
+  let := Fintype.ofFinite β
+  rw [Fintype.linearIndependent_iff, Fintype.linearIndependent_iff, Fintype.linearIndependent_iff]
+  constructor
+  · intro hsum
+    refine ⟨fun c hc a => hsum (Sum.elim c 0) (by simpa using hc) (Sum.inl a),
+      fun c hc b => hsum (Sum.elim 0 c) (by simpa using hc) (Sum.inr b), ?_⟩
+    rw [disjoint_iff]
+    apply le_antisymm _ bot_le
+    rintro x ⟨hx1, hx2⟩
+    rw [SetLike.mem_coe, Submodule.mem_span_range_iff_exists_fun] at hx1 hx2
+    obtain ⟨c1, hc1⟩ := hx1
+    obtain ⟨c2, hc2⟩ := hx2
+    have h0 : ∑ z : α ⊕ β, Sum.elim c1 (-c2) z • Sum.elim g h z = 0 := by
+      simp only [Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr, Pi.neg_apply, neg_smul,
+        Finset.sum_neg_distrib, hc1, hc2, add_neg_cancel]
+    have hc0 := hsum (Sum.elim c1 (-c2)) h0
+    have hc1z : ∀ a, c1 a = 0 := fun a => hc0 (Sum.inl a)
+    simp [← hc1, hc1z]
+  · rintro ⟨hg, hh, hdisj⟩ c hc
+    have hsplit : ∑ a : α, c (Sum.inl a) • g a = ∑ b : β, (-c (Sum.inr b)) • h b := by
+      simp only [Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr] at hc
+      simp only [neg_smul, Finset.sum_neg_distrib]
+      exact eq_neg_of_add_eq_zero_left hc
+    have hmem1 : (∑ a : α, c (Sum.inl a) • g a) ∈ Submodule.span (ZMod 2) (Set.range g) :=
+      Submodule.sum_mem _ fun a _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨a, rfl⟩)
+    have hmem2 : (∑ a : α, c (Sum.inl a) • g a) ∈ Submodule.span (ZMod 2) (Set.range h) := by
+      rw [hsplit]
+      exact Submodule.sum_mem _ fun b _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨b, rfl⟩)
+    have h0 : ∑ a : α, c (Sum.inl a) • g a = 0 := hdisj.le_bot ⟨hmem1, hmem2⟩
+    have h0' : ∑ b : β, c (Sum.inr b) • h b = 0 := by
+      have : ∑ a : α, c (Sum.inl a) • g a + ∑ b : β, c (Sum.inr b) • h b = 0 := by
+        simpa [Fintype.sum_sum_type] using hc
+      simpa [h0] using this
+    rintro (a | b)
+    · exact hg (fun a => c (Sum.inl a)) h0 a
+    · exact hh (fun b => c (Sum.inr b)) h0' b
+
+private theorem linearIndependent_sum_elim_exchange {ι₁ ι₂ ι₃ : Type*}
+    [Finite ι₁] [Finite ι₂] [Finite ι₃]
+    {b₁ : ι₁ → (Fin d → ZMod 2)} {b₂ : ι₂ → (Fin d → ZMod 2)} {f : ι₃ → (Fin d → ZMod 2)}
+    (hb₁ : LinearIndependent (ZMod 2) b₁) (hb₂ : LinearIndependent (ZMod 2) b₂)
+    (hspan : Submodule.span (ZMod 2) (Set.range b₁) = Submodule.span (ZMod 2) (Set.range b₂)) :
+    LinearIndependent (ZMod 2) (Sum.elim b₁ f) ↔ LinearIndependent (ZMod 2) (Sum.elim b₂ f) := by
+  rw [linearIndependent_sum_elim_iff, linearIndependent_sum_elim_iff, hspan]
+  simp [hb₁, hb₂]
+
+private theorem sparseIsIndependentAux_iff (rows : List (Finset (Fin d)))
+    (basis : List (Fin d × Finset (Fin d))) (hech : SparseEchelon basis) :
+    sparseIsIndependentAux basis rows = true ↔
+      LinearIndependent (ZMod 2)
+        (Sum.elim (fun j : Fin basis.length => ofSparseRow basis[j].2)
+          (fun i : Fin rows.length => ofSparseRow rows[i])) := by
+  induction rows generalizing basis with
+  | nil =>
+    simp only [sparseIsIndependentAux]
+    have hli : LinearIndependent (ZMod 2)
+        (fun j : Fin basis.length => ofSparseRow basis[j].2) :=
+      sparseEchelon_linearIndependent hech
+    have : IsEmpty (Fin ([] : List (Finset (Fin d))).length) := ⟨fun i => Fin.elim0 i⟩
+    have hsum : LinearIndependent (ZMod 2)
+        (Sum.elim (fun j : Fin basis.length => ofSparseRow basis[j].2)
+          (fun i : Fin ([] : List (Finset (Fin d))).length => ofSparseRow ([] : List _)[i])) := by
+      rw [linearIndependent_sum_elim_iff]
+      refine ⟨hli, linearIndependent_empty_type, ?_⟩
+      simp [Set.range_eq_empty]
+    simp only [hsum]
+  | cons s ss ih =>
+    simp only [sparseIsIndependentAux]
+    set r := sparseReduce basis s
+    have hcons : LinearIndependent (ZMod 2)
+        (Sum.elim (fun j : Fin basis.length => ofSparseRow basis[j].2)
+          (fun i : Fin (s :: ss).length => ofSparseRow (s :: ss)[i])) ↔
+        LinearIndependent (ZMod 2)
+          (Sum.elim (Sum.elim (fun j : Fin basis.length => ofSparseRow basis[j].2)
+            (fun _ : Unit => ofSparseRow s))
+            (fun i : Fin ss.length => ofSparseRow ss[i])) := by
+      let e : Fin basis.length ⊕ Fin (s :: ss).length ≃
+          (Fin basis.length ⊕ Unit) ⊕ Fin ss.length :=
+        { toFun := fun x => match x with
+            | Sum.inl j => Sum.inl (Sum.inl j)
+            | Sum.inr i => Fin.cases (Sum.inl (Sum.inr ())) (fun i' => Sum.inr i') i
+          invFun := fun y => match y with
+            | Sum.inl (Sum.inl j) => Sum.inl j
+            | Sum.inl (Sum.inr ()) => Sum.inr 0
+            | Sum.inr i' => Sum.inr i'.succ
+          left_inv := fun x => by
+            rcases x with j | i
+            · rfl
+            · cases i using Fin.cases <;> rfl
+          right_inv := fun y => by
+            rcases y with (j | ⟨⟩) | i' <;> rfl }
+      rw [← linearIndependent_equiv e]
+      have hfun : (Sum.elim (Sum.elim (fun j : Fin basis.length => ofSparseRow basis[j].2)
+            (fun _ : Unit => ofSparseRow s))
+            (fun i : Fin ss.length => ofSparseRow ss[i])) ∘ e =
+          Sum.elim (fun j : Fin basis.length => ofSparseRow basis[j].2)
+            (fun i : Fin (s :: ss).length => ofSparseRow (s :: ss)[i]) := by
+        ext x
+        rcases x with j | i
+        · rfl
+        · cases i using Fin.cases <;> rfl
+      rw [hfun]
+    rw [hcons]
+    by_cases hr : r.Nonempty
+    · have hs_not : ofSparseRow s ∉ sparseSpan basis := by
+        rw [← sparseReduce_eq_empty_iff hech s]
+        exact hr.ne_empty
+      have hnot_mem : ∀ x ∈ basis, r.min' hr ≠ x.1 := by
+        intro x hx heq
+        have hp_mem : r.min' hr ∈ r := Finset.min'_mem r hr
+        rw [heq] at hp_mem
+        exact sparseReduce_pivot_not_mem hech s x hx hp_mem
+      let basis' := sparseInsertPivot (r.min' hr, r) basis
+      have hech' : SparseEchelon basis' := by
+        refine ⟨sparseInsertPivot_pairwise hech.1 hnot_mem, ?_⟩
+        intro pb hpb
+        rw [sparseInsertPivot_mem_iff] at hpb
+        rcases hpb with rfl | hmem
+        · exact ⟨Finset.min'_mem r hr, fun q hq => Finset.min'_le r q hq⟩
+        · exact hech.2 pb hmem
+      have hli_s : LinearIndependent (ZMod 2)
+          (Sum.elim (fun j : Fin basis.length => ofSparseRow basis[j].2)
+            (fun _ : Unit => ofSparseRow s)) := by
+        rw [linearIndependent_sum_elim_iff]
+        refine ⟨sparseEchelon_linearIndependent hech, ?_, ?_⟩
+        · rw [Fintype.linearIndependent_iff]
+          intro c hc _
+          have hc0 : c () • ofSparseRow s = 0 := by simpa using hc
+          have hne0 : ofSparseRow s ≠ 0 := fun h0 => hs_not (h0 ▸ Submodule.zero_mem _)
+          rcases zmod2_eq_zero_or_one (c ()) with h | h
+          · exact h
+          · rw [h, one_smul] at hc0
+            exact absurd hc0 hne0
+        · rw [disjoint_iff]
+          apply le_antisymm _ bot_le
+          intro x hx
+          rcases hx with ⟨hx1, hx2⟩
+          rw [SetLike.mem_coe, Submodule.mem_span_range_iff_exists_fun] at hx2
+          obtain ⟨c, rfl⟩ := hx2
+          simp only [Finset.univ_unique, PUnit.default_eq_unit, Finset.sum_singleton] at hx1 ⊢
+          rcases zmod2_eq_zero_or_one (c ()) with h | h
+          · simp [h]
+          · rw [h, one_smul] at hx1
+            exact absurd hx1 hs_not
+      have hspan_eq : Submodule.span (ZMod 2)
+          (Set.range (fun j : Fin basis'.length => ofSparseRow basis'[j].2)) =
+          Submodule.span (ZMod 2)
+            (Set.range (Sum.elim (fun j : Fin basis.length => ofSparseRow basis[j].2)
+              (fun _ : Unit => ofSparseRow s))) := by
+        have hrange : Set.range (Sum.elim (fun j : Fin basis.length => ofSparseRow basis[j].2)
+            (fun _ : Unit => ofSparseRow s)) =
+            insert (ofSparseRow s)
+              (Set.range fun j : Fin basis.length => ofSparseRow basis[j].2) := by
+          ext v
+          simp only [Set.mem_range, Sum.exists, Sum.elim_inl, Sum.elim_inr, exists_const,
+            Set.mem_insert_iff]
+          tauto
+        rw [hrange]
+        exact sparseSpan_add_eq basis s hr
+      simp only [hr, ↓reduceDIte]
+      rw [ih basis' hech']
+      exact linearIndependent_sum_elim_exchange
+        (sparseEchelon_linearIndependent hech') hli_s hspan_eq
+    · have hs_mem : ofSparseRow s ∈ sparseSpan basis := by
+        rw [← sparseReduce_eq_empty_iff hech s]
+        exact Finset.not_nonempty_iff_eq_empty.mp hr
+      simp only [hr, ↓reduceDIte, Bool.false_eq_true, false_iff]
+      intro hli
+      rw [linearIndependent_sum_elim_iff] at hli
+      have hli1 := hli.1
+      rw [linearIndependent_sum_elim_iff] at hli1
+      have hdisj := hli1.2.2
+      have hmem2 : ofSparseRow s ∈
+          Submodule.span (ZMod 2) (Set.range fun _ : Unit => ofSparseRow s) :=
+        Submodule.subset_span ⟨(), rfl⟩
+      have h0 : ofSparseRow s = 0 := hdisj.le_bot ⟨hs_mem, hmem2⟩
+      exact hli1.2.1.ne_zero () h0
+
+/-- **Correctness of sparse linear-independence testing (`main.tex:225`)**: `sparseIsIndependent`
+returns `true` if and only if the reconstructed `GF(2)` row vectors `ofSparseRow rows[i]` are
+linearly independent over `ZMod 2`. -/
+theorem sparseIsIndependent_eq_true_iff (rows : List (Finset (Fin d))) :
+    sparseIsIndependent rows = true ↔
+      LinearIndependent (ZMod 2) (fun i : Fin rows.length => ofSparseRow rows[i]) := by
+  have hech : SparseEchelon ([] : List (Fin d × Finset (Fin d))) := by
+    simp [SparseEchelon]
+  have h := sparseIsIndependentAux_iff rows [] hech
+  have : IsEmpty (Fin ([] : List (Finset (Fin d))).length) := ⟨fun i => Fin.elim0 i⟩
+  rw [sparseIsIndependent, h, linearIndependent_sum_elim_iff]
+  simp [linearIndependent_empty_type, Set.range_eq_empty]
+
+/-- Concrete verification of `sparseIsIndependent` on sparse `GF(2)` rows (`main.tex:225`). -/
+theorem sparseIsIndependent_paper_example :
+    sparseIsIndependent
+      [toSparseRow (![0, 1, 0, 0, 0, 1] : Fin 6 → ZMod 2),
+       toSparseRow (![1, 1, 0, 0, 0, 0] : Fin 6 → ZMod 2),
+       toSparseRow (![1, 0, 0, 0, 0, 1] : Fin 6 → ZMod 2)] = false ∧
+    sparseIsIndependent
+      [toSparseRow (![0, 1, 0, 0, 0, 1] : Fin 6 → ZMod 2),
+       toSparseRow (![1, 1, 0, 0, 0, 0] : Fin 6 → ZMod 2)] = true := by
+  decide
+
 end SparseGF2
+
+attribute [nolint defsWithUnderscore]
+  repReindex m2maToDFA m2maOne m2maInter m2maCompl m2maUnion
+  instDecidableEqExampleSym instFintypeExampleSym exampleM2MA exampleStateVec exampleDFA
+  toSparseRow ofSparseRow sparseDot sparseVecMul sparseMatMul
+  sparseReduce sparseInsertPivot sparseIsIndependentAux sparseIsIndependent
 
 end Papers.arxiv_2301_04077

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xian Wu Lvzhou Li, "Asymptotically optimal
-   synthesis of reversible circuits", arXiv:2302.06074, https://arxiv.org/abs/2302.06074, DOI:
+   synthesis of reversible circuits", arXiv:2302.06074v1, https://arxiv.org/abs/2302.06074, DOI:
    https://doi.org/10.1016/j.ic.2024.105235. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,12 +20,12 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Asymptotically Optimal Synthesis of Linear Reversible Circuits (`arXiv:2302.06074`, Lemma 2)
+# Asymptotically Optimal Synthesis of Linear Reversible Circuits (`arXiv:2302.06074v1`, Lemma 3)
 
 This module gives a self-contained proof under standard Lean axioms of the Patel–Markov–Hayes
-(2008) synthesis theorem cited as Lemma 2 (`\label{thorem:res}`, `main.tex:187-189`) in
+(2008) synthesis theorem cited as Lemma 3 (`main.tex:187-189`) in
 Xian Wu and Lvzhou Li, *Asymptotically Optimal Synthesis of Reversible Circuits*
-(`arXiv:2302.06074`).
+(`arXiv:2302.06074v1`).
 
 Every invertible `n × n` matrix over `ZMod 2` (equivalently every `n`-bit linear reversible
 function) is synthesized using only `CNOT` gates with gate count `O(n^2 / log n)` via
@@ -38,7 +38,7 @@ section-based Gaussian elimination (the Four Russians method).
   `R : GL (Fin n) (ZMod 2)`.
 * `Papers.arxiv_2302_06074.patel_markov_hayes_gl`: `O(n^2 / log n)` CNOT synthesis for all
   `n ≥ 2` and all `R : GL (Fin n) (ZMod 2)`.
-* `Papers.arxiv_2302_06074.linear_reversible_synthesis`: Lemma 2,
+* `Papers.arxiv_2302_06074.linear_reversible_synthesis`: Lemma 3,
   `O(n^2 / log n)` CNOT synthesis for any `n`-bit linear reversible function (`n ≥ 2`).
 -/
 
@@ -868,7 +868,7 @@ theorem cnot_synthesis_gl_le_one {n : ℕ} (hn : n ≤ 1)
   subst hR
   exact ⟨[], by intro g hg; simp at hg, rfl, by rw [permOfGL_one]; exact computesPerm_nil n⟩
 
-/-! ### Asymptotic `O(n^2 / log n)` bound (Lemma 2) -/
+/-! ### Asymptotic `O(n^2 / log n)` bound (Lemma 3) -/
 
 private lemma nat_le_two_pow (k : ℕ) : k ≤ 2 ^ k := by
   induction k with
@@ -974,7 +974,7 @@ theorem patel_markov_hayes_gl :
     _ ≤ 12 * (n : ℝ) ^ 2 * (10 / Real.log (n : ℝ)) := by gcongr
     _ = 120 * ((n : ℝ) ^ 2 / Real.log (n : ℝ)) := by ring
 
-/-- **Lemma 2 (`\label{thorem:res}`, `main.tex:187-189`)**: any `n`-bit linear reversible
+/-- **Lemma 3 (`main.tex:187-189`)**: any `n`-bit linear reversible
 function (`n ≥ 2`) can be constructed using only `CNOT` gates and at most `O(n^2 / log n)`
 `CNOT` gates. -/
 theorem linear_reversible_synthesis :

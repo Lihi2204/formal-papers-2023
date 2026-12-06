@@ -10,10 +10,11 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2308_13188.HarmonicBounds
+public import Papers.arxiv_2308_13188.Defs
 public import Mathlib.Analysis.Complex.Basic
 
 import PaperLib.Analysis.Complex.PositiveRealPart
+import Papers.arxiv_2308_13188.HarmonicBounds
 import Mathlib.Analysis.Analytic.OfScalars
 import Mathlib.Analysis.Calculus.DSlope
 import Mathlib.Analysis.Complex.RemovableSingularity
@@ -27,8 +28,8 @@ import TauCeti.Analysis.Contour.Winding.Number.Homotopy
 # Harmonic Bohr and Bohr–Rogosinski Inequalities for $\tilde{G}^0_{\mathcal{H}}(\beta)$
 
 Formalizes the extremal mapping $f_\beta$, the Koebe covering improvement on $[0, 1/3)$,
-Allu–Halder's harmonic Bohr theorem (Theorem 3.4 `\label{B-theorem-3.1}`), and the generalized
-harmonic Bohr–Rogosinski theorem (Theorem 3.5 `\label{B-thm-3.1}`) with Corollaries 3.1–3.3 from
+Allu–Halder's harmonic Bohr theorem (Theorem 3.4), and the generalized
+harmonic Bohr–Rogosinski theorem (Theorem 3.5) with Corollaries 3.1–3.3 from
 Section 3 of Molla Basir Ahamed, *Generalized Bohr inequalities for certain classes of functions
 and their applications*, `arXiv:2308.13188v1`, under standard Lean axioms.
 
@@ -54,8 +55,8 @@ and their applications*, `arXiv:2308.13188v1`, under standard Lean axioms.
 
 ## Source correspondence
 
-- `main.tex`: Section 3 (Theorem 3.4 `\label{B-theorem-3.1}`,
-  Theorem 3.5 `\label{B-thm-3.1}`, and Corollaries 3.1–3.3, lines 553–648, 735–785).
+- `main.tex`: Section 3 (Theorem 3.4, Theorem 3.5, and Corollaries 3.1–3.3, lines 553–648,
+  735–785).
 
 ## Formalization notes
 
@@ -93,7 +94,7 @@ theorem InClassGtilde0.of_le {β₁ β₂ : ℝ} (hβ : β₁ ≤ β₂) {h g : 
   linarith [hf.2.2 z hz]
 
 /-- Extremal analytic-harmonic map $f_\beta(z) = z \bigl(\beta + (1 - \beta)\frac{1+z}{1-z}\bigr)$
-from `\eqref{Eq-3.10}` (`main.tex:774`). -/
+from Eq. (3.13) (`main.tex:774`). -/
 noncomputable def extremalHarmonicH (β : ℝ) (z : ℂ) : ℂ :=
   z * ((β : ℂ) + ((1 - β : ℝ) : ℂ) * ((1 + z) / (1 - z)))
 
@@ -487,7 +488,7 @@ section AlluHalderTheorem
 
 /-- Closed-form Bohr radius
 $r_f(\beta) = \frac{-1 - \beta + \sqrt{1 + 6\beta - 7\beta^2}}{2(1 - 2\beta)}$
-from `\label{B-theorem-3.1}` (`main.tex:587`). -/
+from Theorem 3.4 (`main.tex:587`). -/
 noncomputable def harmonicAlluHalderRadius (β : ℝ) : ℝ :=
   (-1 - β + Real.sqrt (1 + 6 * β - 7 * β ^ 2)) / (2 * (1 - 2 * β))
 
@@ -553,7 +554,7 @@ private lemma harmonic_tail_tsum_le_two {β r : ℝ} (hβ1 : β < 1) (hr0 : 0 �
   refine (hs.sum_le_tsum (Finset.range M) fun _ _ ↦ by positivity).trans_eq ?_
   rw [tsum_mul_left, tsum_geometric_of_lt_one hr0 hr1, div_eq_mul_inv]
 
-/-- **Allu–Halder's harmonic Bohr inequality** (`\label{B-theorem-3.1}`, `main.tex:586–588`):
+/-- **Allu–Halder's harmonic Bohr inequality** (Theorem 3.4, `main.tex:586–588`):
 for $0 < \beta < 1/2$, $f = h + \overline{g} \in \tilde{G}^0_{\mathcal{H}}(\beta)$ with
 $f(\mathbb{D}) \neq \mathbb{C}$, and $|z| = r \le r_f(\beta)$,
 $|z| + \sum_{n=2}^\infty (|a_n| + |b_n|) |z|^n \le d(f(0), \partial f(\mathbb{D}))$. -/
@@ -584,8 +585,8 @@ theorem harmonic_allu_halder_bohr_ineq {β : ℝ} (hβ0 : 0 < β) (hβ_half : β
 
 /-- **Sharpness of `harmonicAlluHalderRadius β` for $\frac{1}{3} \le \beta < \frac{1}{2}$**: for
 every $r \in (r_f(\beta), 1)$, `extremalHarmonicH β` violates
-`\eqref{B-eqq-3.2}` at radius $r$. -/
-theorem harmonic_allu_halder_sharp {β r : ℝ} (hβ_ge : 1 / 3 ≤ β) (hβ_half : β < 1 / 2)
+Eq. (3.2) at radius $r$. -/
+theorem harmonic_allu_halder_sharp {β : ℝ} (r : ℝ) (hβ_ge : 1 / 3 ≤ β) (hβ_half : β < 1 / 2)
     (hr_gt : harmonicAlluHalderRadius β < r) (hr1 : r < 1) :
     let h := extremalHarmonicH β
     InClassGtilde0 β h 0 ∧ (harmEval h 0 '' ball (0 : ℂ) 1)ᶜ.Nonempty ∧
@@ -632,7 +633,7 @@ theorem harmonic_allu_halder_sharp {β r : ℝ} (hβ_ge : 1 / 3 ≤ β) (hβ_hal
 /-- **Non-sharpness of `harmonicAlluHalderRadius β` for $0 < \beta < 1/3$**:
 because every non-surjective $f \in \tilde{G}^0_{\mathcal{H}}(\beta)$ satisfies
 $d(f(0), \partial f(\mathbb{D})) \ge \rho(\beta) > \beta$, there exists $R' \in (r_f(\beta), 1)$
-such that `\eqref{B-eqq-3.2}` holds up to $R'$ across $\tilde{G}^0_{\mathcal{H}}(\beta)$. -/
+such that Eq. (3.2) holds up to $R'$ across $\tilde{G}^0_{\mathcal{H}}(\beta)$. -/
 theorem harmonic_allu_halder_not_sharp_lt_third {β : ℝ} (hβ0 : 0 < β) (hβ_lt : β < 1 / 3) :
     ∃ R' ∈ Ioo (harmonicAlluHalderRadius β) 1,
       ∀ h g : ℂ → ℂ, InClassGtilde0 β h g → (harmEval h g '' ball (0 : ℂ) 1)ᶜ.Nonempty →
@@ -673,7 +674,7 @@ end AlluHalderTheorem
 section GeneralHarmonicBohrRogosinski
 
 /-- Defining function $\Phi^{m, N, t}_{\mu, \lambda, \beta}(r)$ for the harmonic Bohr–Rogosinski
-radius in `\label{B-thm-3.1}` (`main.tex:599, 752`). -/
+radius in Theorem 3.5 (`main.tex:599, 752`). -/
 noncomputable def harmonicGenEq (μ lam β : ℝ) (m N : ℕ) (r : ℝ) : ℝ :=
   let t : ℕ := (N - 1) / 2
   (β * r + (1 - β) * ((1 + r) / (1 - r)) * r) ^ m +
@@ -810,7 +811,7 @@ theorem existsUnique_harmonicGenRadius {μ lam β : ℝ} (hμ : 0 ≤ μ) (hlam 
   · have := hsmono ⟨hr0.le, hr1⟩ ⟨hy_mem.1.le, hy_mem.2⟩ hgt; linarith
 
 /-- The harmonic Bohr–Rogosinski radius $R^{m, N, t}_{\mu, \lambda, \beta} \in (0, 1)$
-from `\label{B-thm-3.1}`. -/
+from Theorem 3.5. -/
 noncomputable def harmonicGenRadius (μ lam β : ℝ) (m N : ℕ) : ℝ :=
   if h : 0 ≤ μ ∧ 0 ≤ lam ∧ 0 < β ∧ β < 1 ∧ 1 ≤ m ∧ 1 ≤ N then
     (existsUnique_harmonicGenRadius h.1 h.2.1 h.2.2.1 h.2.2.2.1 h.2.2.2.2.1 h.2.2.2.2.2).choose
@@ -860,12 +861,12 @@ private lemma norm_harmEval_pow_le {β : ℝ} (hβ0 : 0 ≤ β) (hβ1 : β < 1) 
     mul_le_mul hzr (add_le_add_right (mul_le_mul_of_nonneg_left hdiv h1β.le) β) hfac_nn hr0
   linarith
 
-/-- **Generalized harmonic Bohr–Rogosinski inequality** (`\label{B-thm-3.1}`, `main.tex:596–601`):
+/-- **Generalized harmonic Bohr–Rogosinski inequality** (Theorem 3.5, `main.tex:596–601`):
 for $0 < \beta \le 1/2$, $\mu, \lambda \ge 0$, $m, N \ge 1$,
 $f = h + \overline{g} \in \tilde{G}^0_{\mathcal{H}}(\beta)$ with $f(\mathbb{D}) \neq \mathbb{C}$,
 and $|z| \le r \le R^{m, N, t}_{\mu, \lambda, \beta}$,
 $S^f_{\mu, \lambda, m, N}(r, z) \le d(f(0), \partial f(\mathbb{D}))$. -/
-theorem harmonic_general_bohr_ineq {μ lam β : ℝ} (hμ : 0 ≤ μ) (hlam : 0 ≤ lam)
+theorem harmonic_general_bohr_ineq {μ : ℝ} (lam : ℝ) {β : ℝ} (hμ : 0 ≤ μ) (hlam : 0 ≤ lam)
     (hβ0 : 0 < β) (hβ_half : β ≤ 1 / 2) {m N : ℕ} (hm : 1 ≤ m) (hN : 1 ≤ N)
     {h g : ℂ → ℂ} (hf : InClassGtilde0 β h g)
     (hnc : (harmEval h g '' ball (0 : ℂ) 1)ᶜ.Nonempty)
@@ -953,7 +954,7 @@ theorem harmonic_general_bohr_ineq {μ lam β : ℝ} (hμ : 0 ≤ μ) (hlam : 0 
   have hbd := beta_le_boundaryDist hβ0.le hf hnc
   linarith
 
-/-- **Corollary 3.1** (`main.tex:604–612`, harmonic counterpart of `\label{B-th-33.11}`):
+/-- **Corollary 3.1** (`main.tex:604–612`, harmonic counterpart of Theorem 3.1):
 when $\mu = \lambda = 0$, $|f(z)|^m + \sum_{n=N}^\infty (|a_n| + |b_n|) r^n \le
 d(f(0), \partial f(\mathbb{D}))$ holds for $|z| \le r \le R^{m, N}_\beta$, across
 $0 < \beta \le 1/2$ when $N = 1$ and across all $0 < \beta < 1$ when $N \ge 2$. -/
@@ -992,13 +993,13 @@ theorem harmonic_cor_3_7_bohr_ineq {β : ℝ} (hβ0 : 0 < β) (hβ1 : β < 1)
     simp only [mul_zero, zero_mul, zero_div, add_zero] at hmono_eq
     have hbd := beta_le_boundaryDist hβ0.le hf hnc
     linarith
-  · have hgen := harmonic_general_bohr_ineq le_rfl le_rfl hβ0 hβ_half hm hN hf hnc hzr hr0 hr
+  · have hgen := harmonic_general_bohr_ineq 0 le_rfl le_rfl hβ0 hβ_half hm hN hf hnc hzr hr0 hr
     rw [harmonicBohrS_def] at hgen
     simpa using hgen
 
 /-- **Sharpness of $R^{m, N}_\beta$ in Corollary 3.1** (`main.tex:611`) for $N \ge 2$ and
 $\frac{1}{3} \le \beta < 1$ (and for $N = 1$ when $\beta = 1/2$). -/
-theorem harmonic_cor_3_7_sharp {β r : ℝ} (hβ_ge : 1 / 3 ≤ β) (hβ1 : β < 1)
+theorem harmonic_cor_3_7_sharp {β : ℝ} (r : ℝ) (hβ_ge : 1 / 3 ≤ β) (hβ1 : β < 1)
     {m N : ℕ} (hm : 1 ≤ m) (hN : 1 ≤ N) (hN_or_β : 2 ≤ N ∨ β = 1 / 2)
     (hr_gt : harmonicGenRadius 0 0 β m N < r) (hr1 : r < 1) :
     let h := extremalHarmonicH β
@@ -1054,7 +1055,7 @@ theorem harmonic_cor_3_8_first {β : ℝ} (hβ0 : 0 < β) (hβ_half : β ≤ 1 /
     (hr : r ≤ harmonicGenRadius 1 1 β 1 N) :
     harmonicBohrS h g 1 1 1 N r z ≤
       boundaryDist (harmEval h g '' ball (0 : ℂ) 1) (harmEval h g 0) :=
-  harmonic_general_bohr_ineq zero_le_one zero_le_one hβ0 hβ_half (le_refl 1) hN hf hnc hzr hr0 hr
+  harmonic_general_bohr_ineq 1 zero_le_one zero_le_one hβ0 hβ_half (le_refl 1) hN hf hnc hzr hr0 hr
 
 /-- **Corollary 3.2, second part** (`main.tex:623–630`, $m = 2, \mu = \lambda = 1$). -/
 theorem harmonic_cor_3_8_second {β : ℝ} (hβ0 : 0 < β) (hβ_half : β ≤ 1 / 2)
@@ -1064,7 +1065,7 @@ theorem harmonic_cor_3_8_second {β : ℝ} (hβ0 : 0 < β) (hβ_half : β ≤ 1 
     (hr : r ≤ harmonicGenRadius 1 1 β 2 N) :
     harmonicBohrS h g 1 1 2 N r z ≤
       boundaryDist (harmEval h g '' ball (0 : ℂ) 1) (harmEval h g 0) :=
-  harmonic_general_bohr_ineq zero_le_one zero_le_one hβ0 hβ_half (by omega) hN hf hnc hzr hr0 hr
+  harmonic_general_bohr_ineq 1 zero_le_one zero_le_one hβ0 hβ_half (by omega) hN hf hnc hzr hr0 hr
 
 /-- **Corollary 3.3, first part** (`main.tex:632–639`, $m = 1, N = 1, \mu = 0, \lambda = 1$,
 repairing $r^N \mapsto r^1$ in `main.tex:638`). -/
@@ -1075,7 +1076,7 @@ theorem harmonic_cor_3_9_first {β : ℝ} (hβ0 : 0 < β) (hβ_half : β ≤ 1 /
     (hr : r ≤ harmonicGenRadius 0 1 β 1 1) :
     harmonicBohrS h g 0 1 1 1 r z ≤
       boundaryDist (harmEval h g '' ball (0 : ℂ) 1) (harmEval h g 0) :=
-  harmonic_general_bohr_ineq le_rfl zero_le_one hβ0 hβ_half (le_refl 1) (le_refl 1) hf hnc hzr
+  harmonic_general_bohr_ineq 1 le_rfl zero_le_one hβ0 hβ_half (le_refl 1) (le_refl 1) hf hnc hzr
     hr0 hr
 
 /-- **Corollary 3.3, second part** (`main.tex:640–648`, $m = 2, N = 1, \mu = 0, \lambda = 1$,
@@ -1087,7 +1088,7 @@ theorem harmonic_cor_3_9_second {β : ℝ} (hβ0 : 0 < β) (hβ_half : β ≤ 1 
     (hr : r ≤ harmonicGenRadius 0 1 β 2 1) :
     harmonicBohrS h g 0 1 2 1 r z ≤
       boundaryDist (harmEval h g '' ball (0 : ℂ) 1) (harmEval h g 0) :=
-  harmonic_general_bohr_ineq le_rfl zero_le_one hβ0 hβ_half (by omega) (le_refl 1) hf hnc hzr
+  harmonic_general_bohr_ineq 1 le_rfl zero_le_one hβ0 hβ_half (by omega) (le_refl 1) hf hnc hzr
     hr0 hr
 
 /-- **Non-sharpness of Corollary 3.3 for $0 < \beta < 1/2$** (`main.tex:639, 647`):

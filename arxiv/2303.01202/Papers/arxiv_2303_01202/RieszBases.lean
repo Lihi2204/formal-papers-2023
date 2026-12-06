@@ -46,16 +46,16 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`) on canonical `Mathlib`, `Ta
 
 Corresponds to `Main.tex:947-1064` of `Main.tex`
 (`arXiv:2303.01202v1`):
-- Definition `\ref{DefFRB}` (`IsFusionRieszBasisWithBounds`, `IsFusionRieszBasis`,
+- Definition 4 (`IsFusionRieszBasisWithBounds`, `IsFusionRieszBasis`,
   `IsOrthonormalFusionBasis`, `IsRieszDecomposition`, `IsMinimalSubspaceFamily` in `Defs.lean`)
-- Theorem `\ref{fusionrieszbasischar}` (`Main.tex:974-996`)
-- Lemma `\ref{weightsFRB}` (`Main.tex:1000-1014`)
-- Theorem `\ref{chaONB}` (`Main.tex:1019-1031`)
-- Proposition `\ref{minimalcha}` (`Main.tex:1035-1064`)
+- Theorem 14 (`Main.tex:974-996`)
+- Lemma 10 (`Main.tex:1000-1014`)
+- Theorem 15 (`Main.tex:1019-1031`)
+- Proposition 4 (`Main.tex:1035-1064`)
 
 ## Formalization Notes
 
-- In Proposition `\ref{minimalcha}` (`Main.tex:1035-1064`), implication `(ii) ⇒ (i)` holds
+- In Proposition 4 (`Main.tex:1035-1064`), implication `(ii) ⇒ (i)` holds
   unconditionally for arbitrary closed subspaces and local Riesz bases
   (`isMinimalSubspaceFamily_of_isMinimalFamily`), whereas `(i) ⇒ (ii)` requires closedness of the
   sum `V_k + closure(span_{i ≠ k} V_i)` in infinite dimensions: on `ℓ²(ℕ, 𝕜)`, two closed
@@ -72,7 +72,7 @@ open scoped InnerProductSpace ENNReal NNReal lp
 
 namespace Papers.arxiv_2303_01202
 
-/-! ### Operator Characterization of Fusion Riesz Bases (`Theorem \ref{fusionrieszbasischar}`) -/
+/-! ### Operator Characterization of Fusion Riesz Bases (`Theorem 14`) -/
 
 section FusionRieszChar
 
@@ -400,7 +400,7 @@ theorem isFusionRieszBasis_tfae
 
 end FusionRieszChar
 
-/-! ### Semi-Normalization of Fusion Riesz Basis Weights (`Lemma \ref{weightsFRB}`) -/
+/-! ### Semi-Normalization of Fusion Riesz Basis Weights (`Lemma 10`) -/
 
 section WeightsFRB
 
@@ -554,7 +554,7 @@ theorem isOrthonormalFusionBasis_iff_isParsevalFusionFrame_one
 
 end OrthonormalFusionBasis
 
-/-! ### Minimal Subspace Families (`Proposition \ref{minimalcha}`) -/
+/-! ### Minimal Subspace Families (`Proposition 4`) -/
 
 section MinimalSubspaces
 

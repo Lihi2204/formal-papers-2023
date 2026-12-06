@@ -19,7 +19,7 @@ import Mathlib.Probability.IdentDistribIndep
 /-!
 # Maxima and Tie-Breaking Argmax of Independent Uniform Markers
 
-This module formalizes the classical maximum law (`\eqref{classic}` in Section 3) and the
+This module formalizes the classical maximum law (Equation (3.1) in Section 3) and the
 uniform-marker tie-breaking argmax symmetry underlying Sections 2
 and 4 of Jan Lukas Igelbrink and Jasper Ischebeck, *Ancestral reproductive bias in
 continuous-time branching trees under various sampling schemes* (`arXiv:2309.05998`,
@@ -61,7 +61,7 @@ continuous-time branching trees under various sampling schemes* (`arXiv:2309.059
     `Papers.arxiv_2309_05998.finsetArgmax`, `Papers.arxiv_2309_05998.measure_finsetArgmax_eq`,
     `Papers.arxiv_2309_05998.measure_inter_finsetArgmax_eq_and_sup'_mem`,
     `Papers.arxiv_2309_05998.measure_finsetArgmax_eq_given_indepFun`.
-  - Section 3 (`\label{maxmarkers}`, `\eqref{classic}`, `II.tex:199-203`):
+  - Section 3 (Equation (3.1), `II.tex:199-203`):
     `Papers.arxiv_2309_05998.finMaxEReal`, `Papers.arxiv_2309_05998.finMaxReal`,
     `Papers.arxiv_2309_05998.finArgmax`, `Papers.arxiv_2309_05998.measure_finMaxEReal_lt`,
     `Papers.arxiv_2309_05998.map_finMaxReal_uniformMeasure`.
@@ -71,7 +71,7 @@ continuous-time branching trees under various sampling schemes* (`arXiv:2309.059
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -100,7 +100,7 @@ def finMaxEReal (ℓ : ℕ) (x : Fin ℓ → ℝ) : EReal :=
 
 /-- Definitional unfolding of `Papers.arxiv_2309_05998.finMaxEReal`. -/
 theorem finMaxEReal_def (ℓ : ℕ) (x : Fin ℓ → ℝ) :
-    finMaxEReal ℓ x = Finset.univ.sup fun i ↦ (x i : EReal) := rfl
+    finMaxEReal ℓ x = Finset.univ.sup fun i ↦ (x i : EReal) := by rfl
 
 @[simp, grind =]
 theorem finMaxEReal_zero (x : Fin 0 → ℝ) : finMaxEReal 0 x = ⊥ := by
@@ -154,7 +154,7 @@ def finMaxReal {ℓ : ℕ} (hℓ : 0 < ℓ) (x : Fin ℓ → ℝ) : ℝ :=
 
 /-- Definitional unfolding of `Papers.arxiv_2309_05998.finMaxReal`. -/
 theorem finMaxReal_def {ℓ : ℕ} (hℓ : 0 < ℓ) (x : Fin ℓ → ℝ) :
-    finMaxReal hℓ x = Finset.univ.sup' ⟨⟨0, hℓ⟩, Finset.mem_univ _⟩ x := rfl
+    finMaxReal hℓ x = Finset.univ.sup' ⟨⟨0, hℓ⟩, Finset.mem_univ _⟩ x := by rfl
 
 /-- Every coordinate is bounded above by `Papers.arxiv_2309_05998.finMaxReal`. -/
 theorem le_finMaxReal {ℓ : ℕ} (hℓ : 0 < ℓ) (x : Fin ℓ → ℝ) (i : Fin ℓ) :

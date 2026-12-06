@@ -53,7 +53,7 @@ Niu–Gündüz–Bai–Han (`arXiv:2305.09318v1`, Sections II & IV).
 In `main.tex`:
 - Section II, Definition 5 (lines 259, 276) & Lemma 1 (line 308):
   `asympProductTV_eq_one_of_ne` through `strongRegion_subset_empiricalRegion`.
-- Section II, Theorems 3–4 (`\label{eq:s-rdp}`, lines 320–335):
+- Section II, Theorems 2.3–2.4 (lines 320–335):
   `exists_min_infoEmpiricalRDP`, `exists_min_infoStrongRDP`, `infoEmpiricalRDP_le_of_tendsto`,
   `infoStrongRDP_le_of_tendsto`.
 
@@ -62,7 +62,7 @@ In `main.tex`:
 None.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 open scoped BigOperators ENNReal NNReal Topology
 open Filter InformationTheory MeasureTheory ProbabilityTheory Set
@@ -287,15 +287,19 @@ private lemma pmfSetProb_sub_le_pmfTVDist {α : Type*} [Fintype α] (P Q : PMF �
   have hbdd : BddAbove (Set.range fun S : Set α ↦ |pmfSetProb P S - pmfSetProb Q S|) := by
     refine ⟨1, ?_⟩
     rintro _ ⟨S, rfl⟩
-    have hP0 : 0 ≤ pmfSetProb P S :=
-      Finset.sum_nonneg fun x _ ↦ Set.indicator_nonneg (fun _ _ ↦ ENNReal.toReal_nonneg) x
-    have hP1 : pmfSetProb P S ≤ 1 :=
-      (Finset.sum_le_sum fun x _ ↦
+    have hP0 : 0 ≤ pmfSetProb P S := by
+      rw [pmfSetProb_def]
+      exact Finset.sum_nonneg fun x _ ↦ Set.indicator_nonneg (fun _ _ ↦ ENNReal.toReal_nonneg) x
+    have hP1 : pmfSetProb P S ≤ 1 := by
+      rw [pmfSetProb_def]
+      exact (Finset.sum_le_sum fun x _ ↦
         Set.indicator_le_self' (fun _ _ ↦ ENNReal.toReal_nonneg) x).trans_eq P.sum_toReal_eq_one
-    have hQ0 : 0 ≤ pmfSetProb Q S :=
-      Finset.sum_nonneg fun x _ ↦ Set.indicator_nonneg (fun _ _ ↦ ENNReal.toReal_nonneg) x
-    have hQ1 : pmfSetProb Q S ≤ 1 :=
-      (Finset.sum_le_sum fun x _ ↦
+    have hQ0 : 0 ≤ pmfSetProb Q S := by
+      rw [pmfSetProb_def]
+      exact Finset.sum_nonneg fun x _ ↦ Set.indicator_nonneg (fun _ _ ↦ ENNReal.toReal_nonneg) x
+    have hQ1 : pmfSetProb Q S ≤ 1 := by
+      rw [pmfSetProb_def]
+      exact (Finset.sum_le_sum fun x _ ↦
         Set.indicator_le_self' (fun _ _ ↦ ENNReal.toReal_nonneg) x).trans_eq Q.sum_toReal_eq_one
     exact abs_le.mpr ⟨by linarith, by linarith⟩
   rw [pmfTVDist_eq_iSup_abs_sub]
@@ -450,8 +454,9 @@ theorem tendsto_pmfTVDist_pi_one_of_ne [Fintype X] {P Q : PMF X} (hne : P ≠ Q)
 /-- **Asymptotic product total variation dichotomy**: whenever $P \ne Q$,
 $\mathrm{asympProductTV}\,P\,Q = 1$. -/
 theorem asympProductTV_eq_one_of_ne [Fintype X] {P Q : PMF X} (hne : P ≠ Q) :
-    asympProductTV P Q = 1 :=
-  (tendsto_pmfTVDist_pi_one_of_ne hne).limsup_eq
+    asympProductTV P Q = 1 := by
+  rw [asympProductTV_def]
+  exact (tendsto_pmfTVDist_pi_one_of_ne hne).limsup_eq
 
 /-- For every blocklength $n \in \mathbb{N}$, the $n$-fold product total variation distance is
 bounded above by `asympProductTV P Q`. -/
@@ -615,8 +620,13 @@ theorem singleLetterCondMutualInfo_auxInducedChannel_le [Fintype X] [Fintype Z] 
 theorem singleLetterCondMutualInfo_map_le [Fintype X] [Fintype Z] [Fintype U] [Fintype U']
     (P_XZ : PMF (X × Z)) (W_U : X × Z → PMF U) (f : U → U') :
     singleLetterCondMutualInfo P_XZ (fun xz ↦ (W_U xz).map f) ≤
-      singleLetterCondMutualInfo P_XZ W_U :=
-  singleLetterCondMutualInfo_auxInducedChannel_le P_XZ W_U (fun uz ↦ PMF.pure (f uz.1))
+      singleLetterCondMutualInfo P_XZ W_U := by
+  have h := singleLetterCondMutualInfo_auxInducedChannel_le P_XZ W_U (fun uz ↦ PMF.pure (f uz.1))
+  have heq : auxInducedChannel W_U (fun uz ↦ PMF.pure (f uz.1)) =
+      fun xz ↦ (W_U xz).map f := by
+    funext xz; rw [auxInducedChannel_def]
+    exact PMF.bind_pure_comp f (W_U xz)
+  rwa [heq] at h
 
 /-- `singleLetterCondMutualInfo` is invariant under relabeling the output alphabet by an
 equivalence `e : U ≃ U'`. -/
@@ -971,7 +981,8 @@ theorem infoEmpiricalRDP_le_of_tendsto [Fintype X] [Fintype Z]
       (Eventually.of_forall fun m ↦ by
         simpa [kernelDistortionFun, singleLetterDistortion_def, wSeq] using hWΔ (φ m))
     rwa [← hWLim_fn, show kernelDistortionFun P_XZ D (fun xzy ↦ (WLim xzy.1 xzy.2).toReal) =
-      singleLetterDistortion P_XZ D WLim from rfl] at hle_lim
+      singleLetterDistortion P_XZ D WLim from
+        (singleLetterDistortion_def P_XZ D WLim).symm] at hle_lim
   have hPiLim : pmfTVDist (P_XZ.map Prod.fst) (singleLetterOutputPMF P_XZ WLim) ≤ «Π» := by
     have ht1 : Tendsto (fun m ↦ kernelOutputTVFun P_XZ (wSeq (φ m))) atTop
         (nhds (kernelOutputTVFun P_XZ wLim)) :=
@@ -1032,7 +1043,8 @@ theorem infoStrongRDP_le_of_tendsto [Fintype X] [Fintype Z]
       (Eventually.of_forall fun m ↦ by
         simpa [kernelDistortionFun, singleLetterDistortion_def, wSeq] using hWΔ (φ m))
     rwa [← hWLim_fn, show kernelDistortionFun P_XZ D (fun xzy ↦ (WLim xzy.1 xzy.2).toReal) =
-      singleLetterDistortion P_XZ D WLim from rfl] at hle_lim
+      singleLetterDistortion P_XZ D WLim from
+        (singleLetterDistortion_def P_XZ D WLim).symm] at hle_lim
   have hILim : singleLetterCondMutualInfo P_XZ WLim ≤ R := by
     have ht1 : Tendsto (fun m ↦ kernelCondMutualInfoFun P_XZ (wSeq (φ m))) atTop
         (nhds (kernelCondMutualInfoFun P_XZ wLim)) :=
@@ -1077,7 +1089,10 @@ theorem infoStrongRDP_le_of_tendsto [Fintype X] [Fintype Z]
 theorem strongMinusRegionGamma_subset_strongFullRegionGamma [Fintype X] [Fintype Z]
     (P_XZ : PMF (X × Z)) (D : X → X → ℝ) (γ : ℝ) :
     strongMinusRegionGamma P_XZ D γ ⊆ strongFullRegionGamma P_XZ D γ := by
-  rintro t ⟨k, W_U, W_Y, _, hR₀, hR, hRR₀, hΔ, hPi⟩
+  intro t ht
+  rw [strongMinusRegionGamma_def] at ht
+  rw [strongFullRegionGamma_def]
+  rcases ht with ⟨k, W_U, W_Y, _, hR₀, hR, hRR₀, hΔ, hPi⟩
   exact ⟨k, W_U, W_Y, hR₀.le, hR, hRR₀, hΔ, hPi⟩
 
 /-- Inclusion $\mathcal{R}_\gamma^{(s),\mathrm{full}} \subseteq \mathcal{R}_\gamma^{(e)}$
@@ -1085,7 +1100,10 @@ theorem strongMinusRegionGamma_subset_strongFullRegionGamma [Fintype X] [Fintype
 theorem strongFullRegionGamma_subset_empiricalRegionGamma [Fintype X] [Fintype Z]
     (P_XZ : PMF (X × Z)) (D : X → X → ℝ) (γ : ℝ) :
     strongFullRegionGamma P_XZ D γ ⊆ empiricalRegionGamma P_XZ D γ := by
-  rintro t ⟨k, W_U, W_Y, hR₀, hR, _, hΔ, hPi⟩
+  intro t ht
+  rw [strongFullRegionGamma_def] at ht
+  rw [empiricalRegionGamma_def]
+  rcases ht with ⟨k, W_U, W_Y, hR₀, hR, _, hΔ, hPi⟩
   refine ⟨auxInducedChannel W_U W_Y, hR₀, ?_, hΔ,
     (pmfTVDist_le_asympProductTV _ _).trans hPi⟩
   linarith [singleLetterCondMutualInfo_auxInducedChannel_le P_XZ W_U W_Y]
@@ -1103,9 +1121,13 @@ Lemma 1). -/
 theorem strongPlusRegionGamma_subset_empiricalRegionGamma [Fintype X] [Fintype Z]
     (P_XZ : PMF (X × Z)) (D : X → X → ℝ) (γ : ℝ) :
     strongPlusRegionGamma P_XZ D γ ⊆ empiricalRegionGamma P_XZ D γ := by
-  rintro t ⟨W_Y, hPi, hR₀, hR, hΔ⟩
-  have hRD_le : condRateDistortion P_XZ D t.2.2.1 ≤ singleLetterCondMutualInfo P_XZ W_Y :=
-    csInf_le ⟨0, fun _ ⟨W, _, hr⟩ ↦ hr ▸ singleLetterCondMutualInfo_nonneg P_XZ W⟩
+  intro t ht
+  rw [strongPlusRegionGamma_def] at ht
+  rw [empiricalRegionGamma_def]
+  rcases ht with ⟨W_Y, hPi, hR₀, hR, hΔ⟩
+  have hRD_le : condRateDistortion P_XZ D t.2.2.1 ≤ singleLetterCondMutualInfo P_XZ W_Y := by
+    rw [condRateDistortion_def]
+    exact csInf_le ⟨0, fun _ ⟨W, _, hr⟩ ↦ hr ▸ singleLetterCondMutualInfo_nonneg P_XZ W⟩
       ⟨W_Y, hΔ, rfl⟩
   by_cases hex : ∃ W_Y' : X × Z → PMF X,
       singleLetterCondMutualInfo P_XZ W_Y' ≤ condRateDistortion P_XZ D t.2.2.1 ∧
@@ -1135,15 +1157,17 @@ theorem strongPlusRegionGamma_subset_empiricalRegionGamma [Fintype X] [Fintype Z
 (Section II, line 308). -/
 theorem strongRegionGamma_subset_empiricalRegionGamma [Fintype X] [Fintype Z]
     (P_XZ : PMF (X × Z)) (D : X → X → ℝ) (γ : ℝ) :
-    strongRegionGamma P_XZ D γ ⊆ empiricalRegionGamma P_XZ D γ :=
-  Set.union_subset (strongMinusRegionGamma_subset_empiricalRegionGamma P_XZ D γ)
+    strongRegionGamma P_XZ D γ ⊆ empiricalRegionGamma P_XZ D γ := by
+  rw [strongRegionGamma_def]
+  exact Set.union_subset (strongMinusRegionGamma_subset_empiricalRegionGamma P_XZ D γ)
     (strongPlusRegionGamma_subset_empiricalRegionGamma P_XZ D γ)
 
 /-- **Lemma 1 (Section II, line 308)**: $\mathcal{R}^{(s)} \subseteq \mathcal{R}^{(e)}$. -/
 theorem strongRegion_subset_empiricalRegion [Fintype X] [Fintype Z]
     (P_XZ : PMF (X × Z)) (D : X → X → ℝ) :
-    strongRegion P_XZ D ⊆ empiricalRegion P_XZ D :=
-  Set.iUnion₂_mono fun γ _ ↦ strongRegionGamma_subset_empiricalRegionGamma P_XZ D γ
+    strongRegion P_XZ D ⊆ empiricalRegion P_XZ D := by
+  rw [strongRegion_def, empiricalRegion_def]
+  exact Set.iUnion₂_mono fun γ _ ↦ strongRegionGamma_subset_empiricalRegionGamma P_XZ D γ
 
 /-- Every tuple in `strongFullRegionGamma P_XZ D γ` with strictly positive common randomness rate
 `0 < R₀` belongs to `strongRegionGamma P_XZ D γ`. -/
@@ -1151,8 +1175,9 @@ theorem mem_strongRegionGamma_of_mem_strongFullRegionGamma [Fintype X] [Fintype 
     {P_XZ : PMF (X × Z)} {D : X → X → ℝ} {γ : ℝ} {t : ℝ × ℝ × ℝ × ℝ}
     (ht : t ∈ strongFullRegionGamma P_XZ D γ) (hR₀ : 0 < t.2.1) :
     t ∈ strongRegionGamma P_XZ D γ := by
+  rw [strongFullRegionGamma_def] at ht
   rcases ht with ⟨k, W_U, W_Y, _, hR, hRR₀, hΔ, hPi⟩
-  rw [strongRegionGamma_def]
+  rw [strongRegionGamma_def, strongMinusRegionGamma_def, strongPlusRegionGamma_def]
   rcases lt_or_ge t.2.2.2 (perceptionThreshold P_XZ D t.2.2.1) with hlt | hge
   · exact Or.inl ⟨k, W_U, W_Y, hlt, hR₀, hR, hRR₀, hΔ, hPi⟩
   · refine Or.inr ⟨auxInducedChannel W_U W_Y, hge, hR₀.le, ?_, hΔ⟩

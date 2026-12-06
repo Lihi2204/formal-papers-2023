@@ -57,6 +57,7 @@ open scoped Topology
 
 /-! ### Mode Slot Caps and Feasible Sleep Mode Sets (`section:successive_sleep`) -/
 /-- Slot cap `N - ⌊t_s / T⌋₊` (`N_{a,s}^+`) for entering a sleep mode of threshold `ts`. -/
+@[nolint defsWithUnderscore]
 def modeSlotCapFloor (N : ℕ) (T ts : ℝ) : ℕ := N - ⌊ts / T⌋₊
 /-- At zero threshold `ts = 0`, `modeSlotCapFloor N T 0 = N`. -/
 @[simp] theorem modeSlotCapFloor_zero_right (N : ℕ) (T : ℝ) : modeSlotCapFloor N T 0 = N := by
@@ -64,6 +65,7 @@ def modeSlotCapFloor (N : ℕ) (T ts : ℝ) : ℕ := N - ⌊ts / T⌋₊
 /-- `modeSlotCapFloor N T ts` never exceeds `N`. -/
 theorem modeSlotCapFloor_le (N : ℕ) (T ts : ℝ) : modeSlotCapFloor N T ts ≤ N := Nat.sub_le N _
 /-- Exact integer active-slot cap `N - ⌈t_s / T⌉₊` characterizing `t_s ≤ (N - k) T`. -/
+@[nolint defsWithUnderscore]
 def modeSlotCapCeil (N : ℕ) (T ts : ℝ) : ℕ := N - ⌈ts / T⌉₊
 /-- `modeSlotCapCeil N T ts` never exceeds `N`. -/
 theorem modeSlotCapCeil_le (N : ℕ) (T ts : ℝ) : modeSlotCapCeil N T ts ≤ N := Nat.sub_le N _
@@ -91,6 +93,7 @@ theorem sub_div_ge_iff_le_modeSlotCapCeil {N k : ℕ} {T ts : ℝ} (hT : 0 < T) 
   rw [← le_modeSlotCapCeil_iff hT hk, Nat.cast_sub hk, ← div_le_iff₀ hT]
   exact ⟨fun h ↦ by linarith, fun h ↦ by linarith⟩
 /-- Repaired feasible sleep-mode set over all `S + 1` modes `0, ..., S`. -/
+@[nolint defsWithUnderscore]
 def feasibleModes (S N : ℕ) (T σSq pMax R : ℝ) (thresh : Fin (S + 1) → ℝ) :
     Finset (Fin (S + 1)) :=
   univ.filter fun s ↦ (N : ℝ) * R / maxSlotRate σSq pMax ≤ (modeSlotCapFloor N T (thresh s) : ℝ)
@@ -114,6 +117,7 @@ theorem feasibleModes_nonempty {S : ℕ} (N : ℕ) (T : ℝ) {σSq pMax R : ℝ}
     (hRMax : R ≤ maxSlotRate σSq pMax) : (feasibleModes S N T σSq pMax R thresh).Nonempty :=
   ⟨0, zero_mem_feasibleModes N T h0 hσ hpMax hR0 hRMax⟩
 /-- Literal truncated mode set restricting `feasibleModes` to indices `s < S`. -/
+@[nolint defsWithUnderscore]
 def feasibleModesTrunc (S N : ℕ) (T σSq pMax R : ℝ) (thresh : Fin (S + 1) → ℝ) :
     Finset (Fin (S + 1)) := (feasibleModes S N T σSq pMax R thresh).filter fun s ↦ s.1 < S
 /-- Membership in `feasibleModesTrunc`. -/
@@ -123,12 +127,15 @@ def feasibleModesTrunc (S N : ℕ) (T σSq pMax R : ℝ) (thresh : Fin (S + 1) �
 
 /-! ### Mode-Specific Rates, Candidate Allocations, and Sleep Energy Decomposition -/
 /-- Characteristic per-slot rate `R_a(s)` associated with sleep mode `s` and power `power s`. -/
+@[nolint defsWithUnderscore]
 def modeCharRate {S : ℕ} (p0 γ σSq alpha : ℝ) (power : Fin (S + 1) → ℝ) (s : Fin (S + 1)) : ℝ :=
   charRate p0 (power s) γ σSq alpha
 /-- Peak-clamped characteristic rate `\tilde{R}_s = min(R_a(s), R_max)` for sleep mode `s`. -/
+@[nolint defsWithUnderscore]
 def modeTildeRate {S : ℕ} (p0 γ σSq alpha pMax : ℝ) (power : Fin (S + 1) → ℝ)
     (s : Fin (S + 1)) : ℝ := tildeRate p0 (power s) γ σSq alpha pMax
 /-- Candidate active slot count `N_{a,s} = round(min(N R / \tilde{R}_s, N_{a,s}^+))`. -/
+@[nolint defsWithUnderscore]
 def modeActiveSlots (S N : ℕ) (T p0 γ σSq alpha pMax R : ℝ) (thresh power : Fin (S + 1) → ℝ)
     (s : Fin (S + 1)) : ℕ :=
   if R ≤ 0 then 0 else if modeTildeRate p0 γ σSq alpha pMax power s = 0 then
@@ -150,16 +157,19 @@ theorem modeActiveSlots_le (S N : ℕ) (T p0 γ σSq alpha pMax R : ℝ) (thresh
     ℝ) (s : Fin (S + 1)) : modeActiveSlots S N T p0 γ σSq alpha pMax R thresh power s ≤ N :=
   (modeActiveSlots_le_floor ..).trans (modeSlotCapFloor_le N T (thresh s))
 /-- Candidate uniform slot-power allocation `(2^{R N / N_{a,s}} - 1) σ²` on active slots. -/
+@[nolint defsWithUnderscore]
 def modeAlloc (S N : ℕ) (T p0 γ σSq alpha pMax R : ℝ) (thresh power : Fin (S + 1) → ℝ)
     (s : Fin (S + 1)) : Fin N → ℝ :=
   let k := modeActiveSlots S N T p0 γ σSq alpha pMax R thresh power s
   fun n ↦ if n.1 < k then (if k = 0 then 0 else (2 ^ (R * N / k) - 1) * σSq) else 0
 /-- Candidate average consumed power of sleep mode `s` under `piecewiseSleepEnergy`. -/
+@[nolint defsWithUnderscore]
 def modeConsPower (S N : ℕ) (T p0 γ σSq alpha pMax R : ℝ) (thresh power : Fin (S + 1) → ℝ)
     (s : Fin (S + 1)) : ℝ := avgConsPower N T p0 γ alpha (piecewiseSleepEnergy S thresh power)
   (modeActiveSlots S N T p0 γ σSq alpha pMax R thresh power s)
   (modeAlloc S N T p0 γ σSq alpha pMax R thresh power s)
 /-- Minimal candidate consumed power `min_{s ∈ feasibleModes} modeConsPower ... s`. -/
+@[nolint defsWithUnderscore]
 def bestModePower (S N : ℕ) (T p0 γ σSq alpha pMax R : ℝ) (thresh power : Fin (S + 1) → ℝ) : ℝ :=
   if h : (feasibleModes S N T σSq pMax R thresh).Nonempty then (feasibleModes S N T σSq pMax R
     thresh).inf' h (modeConsPower S N T p0 γ σSq alpha pMax R thresh power) else 0
@@ -170,6 +180,7 @@ def bestModePower (S N : ℕ) (T p0 γ σSq alpha pMax R : ℝ) (thresh power : 
     S N T p0 γ σSq alpha pMax R thresh power) := by rw [bestModePower]; split_ifs; rfl
 /-- Optimal average consumed power over constrained-feasible allocations under
 `piecewiseSleepEnergy`. -/
+@[nolint defsWithUnderscore]
 def optSuccessiveSleepPower (S N : ℕ) (T p0 γ σSq alpha pMax R : ℝ) (thresh power : Fin (S + 1) →
     ℝ) : ℝ := sInf {v : ℝ | ∃ k p, IsConstrainedFeasible N σSq pMax R k p ∧ v = avgConsPower N T
   p0 γ alpha (piecewiseSleepEnergy S thresh power) k p}
@@ -524,7 +535,7 @@ private lemma bestModePower_le_optSuccessiveSleepPower_add (hN : 0 < N) (hT : 0 
         · simp [gs, rateCostFn_def, heq]
         · linarith [tildeRate_of_zero_lt hlt_p σSq alpha pMax, maxSlotRate_pos hσ hpMax_pos]
       · by_cases hcase : alpha < 1 ∨ power s < p0
-        · linarith [tildeRate_pos (hpSleep s) hγ hσ hpMax_pos hα0 hα1 hcase]
+        · linarith [tildeRate_pos (hpSleep s) hγ hσ hpMax_pos hα0 hα1 hcase (Or.inl hγ_pos)]
         · push Not at hcase; obtain rfl : alpha = 1 := le_antisymm hα1 hcase.1
           have hrs_pos : 0 < (N : ℝ) * R / ks := by positivity
           rw [show gs = rateCostFn p0 p0 γ σSq 1 by simp [gs, le_antisymm hcase.2 (hpSleep s)]]

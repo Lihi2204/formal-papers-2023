@@ -14,7 +14,8 @@ public import PaperLib.Combinatorics.MatrixTree.Best
 public import PaperLib.LinearAlgebra.NonnegativeTensor.TraceFormula
 public import Papers.arxiv_2302_10496.HypergraphMoments
 public import Papers.arxiv_2302_10496.PowerDefs
-public import Papers.arxiv_2302_10496.WalkDefs
+
+import Papers.arxiv_2302_10496.WalkDefs
 
 /-!
 # Eulerian Digraphs of Power Hypergraphs and Parity-Closed Walk Reduction
@@ -34,7 +35,7 @@ This module formalizes Section 4.1 and the motif-level power spectral moment for
 All results in this module hold under standard Lean axioms.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2302_10496
 

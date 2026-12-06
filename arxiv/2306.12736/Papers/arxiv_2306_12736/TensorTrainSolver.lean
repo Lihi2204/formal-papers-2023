@@ -64,21 +64,19 @@ Stoll):
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2306.12736v1`), Section
-`\label{sub:low_rank_time_discretization}`:
-* `\label{eq:fully_discrete_forward_problem}`, `\label{eq:parameter_to_observables}`,
-  `\label{eq:kronecker}`: `discreteForwardState`, `discreteForwardState_iff_euler`,
+Corresponds to `main.tex` (`arXiv:2306.12736v1`), Section 4.2 (*Tensor Train Approximation*):
+* Eqs. `(4.5)`, `(4.7)`, `(4.8)`: `discreteForwardState`, `discreteForwardState_iff_euler`,
   `discreteForwardState_zero_input`, `stackTimeVec`, `zeroAtInit`, `initBlockEmbed`,
   `allAtOnceStiffnessInv`, `allAtOnceStiffness_mul_inv`, `inv_mul_allAtOnceStiffness`,
   `allAtOnceStiffness_inv_eq`, `allAtOnceStiffness_mulVec_eq_iff`,
   `allAtOnceStiffness_one_mulVec_eq_iff`, `allAtOnceStiffness_two_mulVec_ne`,
   `stackTimeVec_obs_discreteForwardState`, `allAtOnceLinearParamToObs`,
   `allAtOnceLinearParamToObs_block_eq`, `allAtOnceObs_mul_inv_mul_init_eq`.
-* `\label{eq:TT_representation}`, `\label{table:setupPO}`: `twoModeIdx`,
+* Eq. `(4.9)` & Section 5 (`Table 1`): `twoModeIdx`,
   `kronecker_mulVec_twoModeTT`, `allAtOnceObs_mulVec_twoModeTT`, `allAtOnceInit_mulVec_twoModeTT`,
   `allAtOnceStiffness_mulVec_twoModeTT`, `sumRank_twoModeTT_interior`, `storageCount_twoModeTT`,
   `storageCount_twoModeTT_benchmark_lt`.
-* `\label{eq:energy}`, `\label{eq:local:energy}`, `\label{eq:local:system}`: `ttVecCore`,
+* Eqs. `(4.10)`, `(4.12)`, `(4.13)`: `ttVecCore`,
   `ttUpdateCore`, `ttFrameMatrix`, `eval_ttUpdateCore`, `eval_eq_ttFrameMatrix_mulVec`,
   `mInner_inv_mulVec_sub_eq_alsEnergy`, `alsEnergy_inv_mulVec_le`, `alsEnergy_eq_inv_mulVec_iff`,
   `alsEnergy_mulVec_dotProduct_first`, `alsEnergy_mulVec_dotProduct_reduced`, `alsLocalDerivCLM`,

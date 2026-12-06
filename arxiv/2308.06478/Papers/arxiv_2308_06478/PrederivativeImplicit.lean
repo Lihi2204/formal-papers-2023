@@ -20,12 +20,11 @@ public import Mathlib.Analysis.Normed.Operator.Basic
 import PaperLib.Topology.FixedPoint.Kakutani
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Convex.Topology
-import Mathlib.Analysis.Normed.Module.ContinuousInverse
 import Mathlib.Analysis.Normed.Module.FiniteDimension
-import Mathlib.Analysis.Normed.Module.HahnBanach
-import Mathlib.Analysis.Normed.Operator.Banach
-import Mathlib.Analysis.Normed.Ring.Units
+import Mathlib.Analysis.Normed.Operator.ContinuousLinearMap
+import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Topology.MetricSpace.Bounded
+import Mathlib.Topology.UniformSpace.UniformApproximation
 import TauCeti.Topology.MetricSpace.Ekeland
 
 /-!
@@ -64,7 +63,7 @@ Kakutani's fixed-point theorem.
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -79,15 +78,16 @@ section NoncompactMeasure
 variable {X : Type*} [PseudoMetricSpace X]
 
 /-- Internal (intrinsic) measure of noncompactness $\beta(S)$ from
-`\label{eq:noncompact measure def}`: the infimum of positive radii $r > 0$ such that $S$ is covered
+Eq. (36): the infimum of positive radii $r > 0$ such that $S$ is covered
 by finitely many open $r$-balls centered at points of $S$. -/
+@[nolint defsWithUnderscore]
 def noncompactMeasure (S : Set X) : ℝ :=
   sInf {r : ℝ | 0 < r ∧ ∃ t : Finset X, (t : Set X) ⊆ S ∧ S ⊆ ⋃ a ∈ t, ball a r}
 
 /-- Definitional unfolding of `noncompactMeasure`. -/
 lemma noncompactMeasure_def (S : Set X) :
     noncompactMeasure S =
-      sInf {r : ℝ | 0 < r ∧ ∃ t : Finset X, (t : Set X) ⊆ S ∧ S ⊆ ⋃ a ∈ t, ball a r} :=
+      sInf {r : ℝ | 0 < r ∧ ∃ t : Finset X, (t : Set X) ⊆ S ∧ S ⊆ ⋃ a ∈ t, ball a r} := by
   rfl
 
 private lemma bddBelow_noncompactMeasure_set (S : Set X) :
@@ -168,25 +168,27 @@ variable {E F : Type*} [SeminormedAddCommGroup E] [NormedSpace ℝ E]
   [SeminormedAddCommGroup F] [NormedSpace ℝ F]
 
 /-- Surjectivity measure $\gamma(A)$ of a continuous linear operator $A : E \to_L F$ from
-`\label{eq:surjectivity measure def}`: the supremum of radii $r \ge 0$ such that the closed
+Eq. (37): the supremum of radii $r \ge 0$ such that the closed
 $r$-ball in $F$ is contained in the image of the closed unit ball of $E$ under $A$. -/
+@[nolint defsWithUnderscore]
 def surjectivityMeasure (A : E →L[ℝ] F) : ℝ :=
   sSup {r : ℝ | 0 ≤ r ∧ closedBall (0 : F) r ⊆ A '' closedBall (0 : E) 1}
 
 /-- Definitional unfolding of `surjectivityMeasure`. -/
 lemma surjectivityMeasure_def (A : E →L[ℝ] F) :
     surjectivityMeasure A =
-      sSup {r : ℝ | 0 ≤ r ∧ closedBall (0 : F) r ⊆ A '' closedBall (0 : E) 1} :=
+      sSup {r : ℝ | 0 ≤ r ∧ closedBall (0 : F) r ⊆ A '' closedBall (0 : E) 1} := by
   rfl
 
 /-- Surjectivity measure $\gamma(S) = \inf_{A \in S} \gamma(A)$ of a set of operators from
-`\label{eq:surjectivity measure def}`. -/
+Section 4 (following Eq. 37). -/
+@[nolint defsWithUnderscore]
 def setSurjectivityMeasure (S : Set (E →L[ℝ] F)) : ℝ :=
   sInf (surjectivityMeasure '' S)
 
 /-- Definitional unfolding of `setSurjectivityMeasure`. -/
 lemma setSurjectivityMeasure_def (S : Set (E →L[ℝ] F)) :
-    setSurjectivityMeasure S = sInf (surjectivityMeasure '' S) :=
+    setSurjectivityMeasure S = sInf (surjectivityMeasure '' S) := by
   rfl
 
 /-- The surjectivity measure $\gamma(A)$ is always nonnegative. -/
@@ -361,6 +363,7 @@ section StrictPrederivative
 
 /-- Strict prederivative of $f : \Lambda \to E \to F$ at $(\lambda_0, x_0)$ on $D \subseteq E$
 with respect to a set of operators $\mathfrak{A} \subseteq E \to_L F$. -/
+@[nolint defsWithUnderscore]
 def HasStrictPrederivAt {Λ E F : Type*} [TopologicalSpace Λ]
     [SeminormedAddCommGroup E] [NormedSpace ℝ E]
     [SeminormedAddCommGroup F] [NormedSpace ℝ F]
@@ -439,154 +442,191 @@ end StrictPrederivative
 
 section ContinuousSelection
 
-/-- Perturbing a rank-one-corrected right inverse `R₀(z) = S₀(z) + φ(z) • (x₀ - S₀(y))` of `A₀`
-yields a local continuous selection `A ↦ R₀ ((A ∘ R₀)⁻¹ y)` with `A (s A) = y` and
-`‖s A‖ ≤ ‖y‖ / c`. -/
-private lemma exists_local_continuous_rightInverse {E F : Type*}
+/-- Partition-of-unity approximation step on a compact set `K` of uniformly surjective operators:
+given continuous `s` on `K` with residual `‖A (s A) - y‖ ≤ ε_in`, constructs continuous `s'` on
+`K` with step size `‖s' A - s A‖ ≤ ε_in / c'` and residual `‖A (s' A) - y‖ ≤ ε_out`. -/
+private lemma exists_continuousOn_approx_add {E F : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E]
-    [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
-    {A₀ : E →L[ℝ] F} {c : ℝ} (hc_pos : 0 < c) (hc_lt : c < surjectivityMeasure A₀)
-    {y : F} (hy_ne : y ≠ 0) :
-    ∃ r > 0, ∃ s : (E →L[ℝ] F) → E,
-      ContinuousOn s (ball A₀ r) ∧
-      (∀ A ∈ ball A₀ r, A (s A) = y ∧ ‖s A‖ ≤ ‖y‖ / c) := by
-  obtain ⟨S₀, hS₀_right⟩ := ContinuousLinearMap.HasRightInverse.of_surjective_of_finiteDimensional
-    (surjective_of_surjectivityMeasure_pos (hc_pos.trans hc_lt))
-  obtain ⟨c', hc_lt_c', hc'_lt_gamma⟩ := exists_between hc_lt
-  obtain ⟨x₀, hA₀x₀, hx₀_norm⟩ :=
-    exists_apply_eq_and_norm_le_div_of_lt_surjectivityMeasure (hc_pos.trans hc_lt_c') hc'_lt_gamma y
-  have hy_pos : 0 < ‖y‖ := norm_pos_iff.mpr hy_ne
-  obtain ⟨ℓ, -, hℓ_val⟩ := exists_dual_vector ℝ y hy_pos.ne'
-  let φ : StrongDual ℝ F := (‖y‖⁻¹ : ℝ) • ℓ
-  have hφy : φ y = 1 := by simp [φ, hℓ_val, inv_mul_cancel₀ hy_pos.ne']
-  let R₀ : F →L[ℝ] E := S₀ + φ.smulRight (x₀ - S₀ y)
-  have hA₀R₀ : A₀.comp R₀ = ContinuousLinearMap.id ℝ F := by
-    ext z; simp [R₀, hS₀_right z, hS₀_right y, hA₀x₀]
-  have hR₀y : R₀ y = x₀ := by simp [R₀, hφy]
-  let compR₀ : (E →L[ℝ] F) → (F →L[ℝ] F) := fun A ↦ A.comp R₀
-  have hcomp_cont : Continuous compR₀ :=
-    ((ContinuousLinearMap.compL ℝ F E F).flip R₀).continuous
-  have hR₀_comp_one : compR₀ A₀ = 1 := hA₀R₀
-  let s : (E →L[ℝ] F) → E := fun A ↦ R₀ (Ring.inverse (compR₀ A) y)
-  have hs_contAt_of_unit : ∀ A, IsUnit (compR₀ A) → ContinuousAt s A := fun A ⟨u, hu⟩ ↦ by
-    have hinv : ContinuousAt Ring.inverse (compR₀ A) := hu ▸ NormedRing.inverse_continuousAt u
-    exact R₀.continuous.continuousAt.comp
-      ((ContinuousLinearMap.apply ℝ F y).continuous.continuousAt.comp
-        (hinv.comp hcomp_cont.continuousAt))
-  have hnorm_lt : ‖s A₀‖ < ‖y‖ / c := by
-    have hsA₀ : s A₀ = x₀ := by simp [s, hR₀_comp_one, Ring.inverse_one, hR₀y]
-    rw [hsA₀]
-    exact hx₀_norm.trans_lt (div_lt_div_of_pos_left hy_pos hc_pos hc_lt_c')
-  have hnhds_all :
-      (compR₀ ⁻¹' {T : F →L[ℝ] F | IsUnit T}) ∩ {A : E →L[ℝ] F | ‖s A‖ < ‖y‖ / c} ∈ 𝓝 A₀ :=
-    Filter.inter_mem
-      ((Units.isOpen.preimage hcomp_cont).mem_nhds (by simp [hR₀_comp_one]))
-      ((continuous_norm.continuousAt.comp
-        (hs_contAt_of_unit A₀ (by simp [hR₀_comp_one]))).preimage_mem_nhds (Iio_mem_nhds hnorm_lt))
-  obtain ⟨r, hr_pos, hr_sub⟩ := Metric.mem_nhds_iff.mp hnhds_all
-  refine ⟨r, hr_pos, s, fun A hA ↦ (hs_contAt_of_unit A (hr_sub hA).1).continuousWithinAt,
-    fun A hA ↦ ⟨?_, (hr_sub hA).2.le⟩⟩
-  obtain ⟨u, hu⟩ := (hr_sub hA).1
-  have hmul : compR₀ A * Ring.inverse (compR₀ A) = 1 := by
-    rw [← hu, Ring.inverse_unit, Units.mul_inv]
-  simpa [s, compR₀] using congrArg (fun L : F →L[ℝ] F ↦ L y) hmul
+    [NormedAddCommGroup F] [NormedSpace ℝ F]
+    {K : Set (E →L[ℝ] F)} (hK_compact : IsCompact K)
+    {c' : ℝ} (hc'_pos : 0 < c') (hc'_lt : ∀ A ∈ K, c' < surjectivityMeasure A) (y : F)
+    {s : (E →L[ℝ] F) → E} (hs_cont : ContinuousOn s K) {ε_in ε_out : ℝ}
+    (_hε_in : 0 ≤ ε_in) (hε_out : 0 < ε_out) (hs_err : ∀ A ∈ K, ‖A (s A) - y‖ ≤ ε_in) :
+    ∃ s' : (E →L[ℝ] F) → E, ContinuousOn s' K ∧
+      (∀ A ∈ K, ‖s' A - s A‖ ≤ ε_in / c') ∧
+      (∀ A ∈ K, ‖A (s' A) - y‖ ≤ ε_out) := by
+  classical
+  have hv_all : ∀ A ∈ K, ∃ v : E, A v = y - A (s A) ∧ ‖v‖ ≤ ε_in / c' := fun A hA ↦ by
+    obtain ⟨v, hAv, hv_norm⟩ := exists_apply_eq_and_norm_le_div_of_lt_surjectivityMeasure
+      hc'_pos (hc'_lt A hA) (y - A (s A))
+    refine ⟨v, hAv, hv_norm.trans (div_le_div_of_nonneg_right ?_ hc'_pos.le)⟩
+    rw [norm_sub_rev]; exact hs_err A hA
+  let v : (E →L[ℝ] F) → E := fun A ↦ if hA : A ∈ K then (hv_all A hA).choose else 0
+  have hv_eq : ∀ A ∈ K, A (v A) = y - A (s A) := fun A hA ↦ by
+    simp only [v, hA, ↓reduceDIte]; exact (hv_all A hA).choose_spec.1
+  have hv_norm : ∀ A ∈ K, ‖v A‖ ≤ ε_in / c' := fun A hA ↦ by
+    simp only [v, hA, ↓reduceDIte]; exact (hv_all A hA).choose_spec.2
+  have hr_all : ∀ A₀ ∈ K, ∃ r > 0, ∀ A ∈ K, A ∈ ball A₀ r → ‖A (s A + v A₀) - y‖ < ε_out :=
+    fun A₀ hA₀ ↦ by
+      let g : (E →L[ℝ] F) → F := fun A ↦ A (s A + v A₀) - y
+      have hg_cont : ContinuousOn g K :=
+        (isBoundedBilinearMap_apply.continuous.comp_continuousOn
+          (continuousOn_id.prodMk (hs_cont.add continuousOn_const))).sub continuousOn_const
+      have hg_A₀ : g A₀ = 0 := by
+        simp only [g, map_add, hv_eq A₀ hA₀]; abel
+      have hnhds : {A | ‖g A‖ < ε_out} ∈ 𝓝[K] A₀ :=
+        (continuous_norm.continuousAt.tendsto.comp (hg_cont.continuousWithinAt hA₀)).eventually
+          (gt_mem_nhds (by simpa [hg_A₀] using hε_out))
+      rw [Metric.mem_nhdsWithin_iff] at hnhds
+      obtain ⟨r, hr_pos, hr_sub⟩ := hnhds
+      exact ⟨r, hr_pos, fun A hA hball ↦ hr_sub ⟨hball, hA⟩⟩
+  let r : (E →L[ℝ] F) → ℝ := fun A ↦ if hA : A ∈ K then (hr_all A hA).choose else 1
+  have hr_pos : ∀ A ∈ K, 0 < r A := fun A hA ↦ by
+    simp only [r, hA, ↓reduceDIte]; exact (hr_all A hA).choose_spec.1
+  have hr_spec : ∀ A₀ ∈ K, ∀ A ∈ K, A ∈ ball A₀ (r A₀) → ‖A (s A + v A₀) - y‖ < ε_out :=
+    fun A₀ hA₀ ↦ by simp only [r, hA₀, ↓reduceDIte]; exact (hr_all A₀ hA₀).choose_spec.2
+  obtain ⟨t, ht_sub, ht_cov⟩ :=
+    hK_compact.elim_nhds_subcover (fun A ↦ ball A (r A)) (fun A hA ↦ ball_mem_nhds A (hr_pos A hA))
+  let w : (E →L[ℝ] F) → (E →L[ℝ] F) → ℝ := fun A B ↦ max 0 (r A - dist B A)
+  have hw_cont : ∀ A, Continuous (w A) := fun A ↦
+    continuous_const.max (continuous_const.sub (continuous_id.dist continuous_const))
+  have hw_nonneg : ∀ A B, 0 ≤ w A B := fun A B ↦ le_max_left _ _
+  have hw_eq_zero : ∀ A B, B ∉ ball A (r A) → w A B = 0 := fun A B hB ↦
+    max_eq_left (sub_nonpos.mpr (not_lt.mp (by simpa [mem_ball] using hB)))
+  let W : (E →L[ℝ] F) → ℝ := fun B ↦ ∑ A ∈ t, w A B
+  have hW_cont : Continuous W := continuous_finsetSum t fun A _ ↦ hw_cont A
+  have hW_pos : ∀ B ∈ K, 0 < W B := fun B hB ↦ by
+    obtain ⟨A₀, hA₀_t, hB_ball⟩ := mem_iUnion₂.mp (ht_cov hB)
+    refine Finset.sum_pos' (fun A _ ↦ hw_nonneg A B) ⟨A₀, hA₀_t, ?_⟩
+    exact lt_max_of_lt_right (sub_pos.mpr (mem_ball.mp hB_ball))
+  let corr : (E →L[ℝ] F) → E := fun B ↦ ∑ A ∈ t, (w A B / W B) • v A
+  have hcorr_cont : ContinuousOn corr K :=
+    continuousOn_finsetSum t fun A _ B hB ↦
+      (((hw_cont A).continuousAt.div hW_cont.continuousAt (hW_pos B hB).ne').smul
+        continuousAt_const).continuousWithinAt
+  let s' : (E →L[ℝ] F) → E := fun B ↦ s B + corr B
+  refine ⟨s', hs_cont.add hcorr_cont, fun B hB ↦ ?_, fun B hB ↦ ?_⟩
+  · have hW_B_pos : 0 < W B := hW_pos B hB
+    have hsum_w : ∑ A ∈ t, w A B / W B = 1 := by rw [← Finset.sum_div, div_self hW_B_pos.ne']
+    rw [show s' B - s B = corr B by simp [s']]
+    calc
+      ‖corr B‖ ≤ ∑ A ∈ t, ‖(w A B / W B) • v A‖ := norm_sum_le _ _
+      _ ≤ ∑ A ∈ t, (w A B / W B) * (ε_in / c') := by
+        refine Finset.sum_le_sum fun A hAt ↦ ?_
+        rw [norm_smul, Real.norm_of_nonneg (div_nonneg (hw_nonneg A B) hW_B_pos.le)]
+        exact mul_le_mul_of_nonneg_left (hv_norm A (ht_sub A hAt))
+          (div_nonneg (hw_nonneg A B) hW_B_pos.le)
+      _ = (∑ A ∈ t, w A B / W B) * (ε_in / c') := (Finset.sum_mul _ _ _).symm
+      _ = ε_in / c' := by rw [hsum_w, one_mul]
+  · have hW_B_pos : 0 < W B := hW_pos B hB
+    have hsum_w : ∑ A ∈ t, w A B / W B = 1 := by rw [← Finset.sum_div, div_self hW_B_pos.ne']
+    have hdiff : B (s' B) - y = ∑ A ∈ t, (w A B / W B) • (B (s B + v A) - y) := by
+      simp only [s', corr, map_add, map_sum, map_smul, smul_sub, Finset.sum_sub_distrib,
+        ← Finset.sum_smul, hsum_w, one_smul]
+      have hsplit : ∑ A ∈ t, (w A B / W B) • (B (s B) + B (v A)) =
+          (∑ A ∈ t, (w A B / W B) • B (s B)) + ∑ A ∈ t, (w A B / W B) • B (v A) := by
+        rw [← Finset.sum_add_distrib]
+        exact Finset.sum_congr rfl fun _ _ ↦ smul_add _ _ _
+      rw [hsplit, ← Finset.sum_smul, hsum_w, one_smul]
+    rw [hdiff]
+    calc
+      ‖∑ A ∈ t, (w A B / W B) • (B (s B + v A) - y)‖
+          ≤ ∑ A ∈ t, ‖(w A B / W B) • (B (s B + v A) - y)‖ := norm_sum_le _ _
+      _ ≤ ∑ A ∈ t, (w A B / W B) * ε_out := by
+        refine Finset.sum_le_sum fun A hAt ↦ ?_
+        by_cases hB_ball : B ∈ ball A (r A)
+        · rw [norm_smul, Real.norm_of_nonneg (div_nonneg (hw_nonneg A B) hW_B_pos.le)]
+          exact mul_le_mul_of_nonneg_left (hr_spec A (ht_sub A hAt) B hB hB_ball).le
+            (div_nonneg (hw_nonneg A B) hW_B_pos.le)
+        · simp [hw_eq_zero A B hB_ball]
+      _ = (∑ A ∈ t, w A B / W B) * ε_out := (Finset.sum_mul _ _ _).symm
+      _ = ε_out := by rw [hsum_w, one_mul]
 
 /-- Global continuous right-inverse selection on a compact subset $K \subseteq E \to_L F$:
-if $0 < c < \gamma(A)$ for all $A \in K$, then for any $y \in F$ there exists a continuous map
-$x : (E \to_L F) \to E$ on $K$ satisfying $A (x A) = y$ and $\|x A\| \le \|y\| / c$ on $K$. -/
+if $0 < c < c' < \gamma(A)$ for all $A \in K$ with `CompleteSpace E`, then for any $y \in F$ there
+exists a continuous map $x : (E \to_L F) \to E$ on $K$ satisfying $A (x A) = y$ and
+$\|x A\| \le \|y\| / c$ on $K$. -/
 private lemma exists_continuousOn_rightInverse_of_isCompact {E F : Type*}
-    [NormedAddCommGroup E] [NormedSpace ℝ E]
-    [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
+    [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
+    [NormedAddCommGroup F] [NormedSpace ℝ F]
     {K : Set (E →L[ℝ] F)} (hK_compact : IsCompact K)
-    {c : ℝ} (hc_pos : 0 < c) (hc_lt : ∀ A ∈ K, c < surjectivityMeasure A) (y : F) :
+    {c c' : ℝ} (hc_pos : 0 < c) (hcc' : c < c') (hc'_lt : ∀ A ∈ K, c' < surjectivityMeasure A)
+    (y : F) :
     ∃ x : (E →L[ℝ] F) → E, ContinuousOn x K ∧
       ∀ A ∈ K, A (x A) = y ∧ ‖x A‖ ≤ ‖y‖ / c := by
   classical
   by_cases hy : y = 0
   · exact ⟨fun _ ↦ 0, continuousOn_const, fun A _ ↦ ⟨by simp [hy], by simp [hy]⟩⟩
-  · have hloc : ∀ A ∈ K, ∃ r > 0, ∃ s : (E →L[ℝ] F) → E,
-        ContinuousOn s (ball A r) ∧ (∀ B ∈ ball A r, B (s B) = y ∧ ‖s B‖ ≤ ‖y‖ / c) :=
-      fun A hA ↦ exists_local_continuous_rightInverse hc_pos (hc_lt A hA) hy
-    let r : (E →L[ℝ] F) → ℝ := fun A ↦ if hA : A ∈ K then (hloc A hA).choose else 1
-    have hr_pos : ∀ A ∈ K, 0 < r A := fun A hA ↦ by
-      simp only [r, hA, ↓reduceDIte]; exact (hloc A hA).choose_spec.1
-    let s : (E →L[ℝ] F) → (E →L[ℝ] F) → E :=
-      fun A ↦ if hA : A ∈ K then (hloc A hA).choose_spec.2.choose else fun _ ↦ 0
-    have hs_cont : ∀ A ∈ K, ContinuousOn (s A) (ball A (r A)) := fun A hA ↦ by
-      simp only [s, r, hA, ↓reduceDIte]; exact (hloc A hA).choose_spec.2.choose_spec.1
-    have hs_spec : ∀ A ∈ K, ∀ B ∈ ball A (r A), B (s A B) = y ∧ ‖s A B‖ ≤ ‖y‖ / c :=
-      fun A hA ↦ by simp only [s, r, hA, ↓reduceDIte]; exact (hloc A hA).choose_spec.2.choose_spec.2
-    obtain ⟨t, ht_sub, ht_cov⟩ :=
-      hK_compact.elim_nhds_subcover (fun A ↦ ball A (r A))
-        (fun A hA ↦ ball_mem_nhds A (hr_pos A hA))
-    let w : (E →L[ℝ] F) → (E →L[ℝ] F) → ℝ := fun A B ↦ max 0 (r A - dist B A)
-    have hw_cont : ∀ A, Continuous (w A) := fun A ↦
-      continuous_const.max (continuous_const.sub (continuous_id.dist continuous_const))
-    have hw_nonneg : ∀ A B, 0 ≤ w A B := fun A B ↦ le_max_left _ _
-    have hw_eq_zero : ∀ A B, B ∉ ball A (r A) → w A B = 0 := fun A B hB ↦
-      max_eq_left (sub_nonpos.mpr (not_lt.mp (by simpa [mem_ball] using hB)))
-    let W : (E →L[ℝ] F) → ℝ := fun B ↦ ∑ A ∈ t, w A B
-    have hW_cont : Continuous W := continuous_finsetSum t fun A _ ↦ hw_cont A
-    have hW_pos : ∀ B ∈ K, 0 < W B := fun B hB ↦ by
-      obtain ⟨A₀, hA₀_t, hB_ball⟩ := mem_iUnion₂.mp (ht_cov hB)
-      refine Finset.sum_pos' (fun A _ ↦ hw_nonneg A B) ⟨A₀, hA₀_t, ?_⟩
-      exact lt_max_of_lt_right (sub_pos.mpr (mem_ball.mp hB_ball))
-    let x : (E →L[ℝ] F) → E := fun B ↦ ∑ A ∈ t, (w A B / W B) • s A B
-    have hterm_cont : ∀ A ∈ t, ContinuousOn (fun B ↦ (w A B / W B) • s A B) K := fun A hAt B hB ↦ by
-      have hA_K : A ∈ K := ht_sub A hAt
-      by_cases hB_ball : B ∈ ball A (r A)
-      · exact (((hw_cont A).continuousAt.div hW_cont.continuousAt
-          (hW_pos B hB).ne').smul
-          ((hs_cont A hA_K).continuousAt (isOpen_ball.mem_nhds hB_ball))).continuousWithinAt
-      · have hwB0 : w A B = 0 := hw_eq_zero A B hB_ball
-        rw [ContinuousWithinAt, hwB0, zero_div, zero_smul, Metric.tendsto_nhdsWithin_nhds]
-        intro ε hε
-        have hW_half : 0 < W B / 2 := half_pos (hW_pos B hB)
-        have hM_pos : 0 < ‖y‖ / c := div_pos (norm_pos_iff.mpr hy) hc_pos
-        have hW_ev : {B' | W B / 2 < W B'} ∈ 𝓝 B :=
-          hW_cont.continuousAt.preimage_mem_nhds (Ioi_mem_nhds (half_lt_self (hW_pos B hB)))
-        have hw_ev : {B' | w A B' < ε * (W B / 2) / (‖y‖ / c)} ∈ 𝓝 B :=
-          (hw_cont A).continuousAt.preimage_mem_nhds
-            (Iio_mem_nhds (by rw [hwB0]; positivity))
-        obtain ⟨δ, hδ_pos, hδ_sub⟩ := Metric.mem_nhds_iff.mp (Filter.inter_mem hW_ev hw_ev)
-        refine ⟨δ, hδ_pos, fun B' _ hdist ↦ ?_⟩
-        obtain ⟨hW', hw'⟩ := hδ_sub (by simpa [mem_ball] using hdist)
-        rw [dist_zero_right]
-        by_cases hB'_ball : B' ∈ ball A (r A)
-        · have hW'_pos : 0 < W B' := hW_half.trans hW'
-          rw [norm_smul, Real.norm_of_nonneg (div_nonneg (hw_nonneg A B') hW'_pos.le)]
-          calc
-            w A B' / W B' * ‖s A B'‖ ≤ w A B' / W B' * (‖y‖ / c) :=
-              mul_le_mul_of_nonneg_left (hs_spec A hA_K B' hB'_ball).2
-                (div_nonneg (hw_nonneg A B') hW'_pos.le)
-            _ ≤ w A B' / (W B / 2) * (‖y‖ / c) :=
-              mul_le_mul_of_nonneg_right
-                (div_le_div_of_nonneg_left (hw_nonneg A B') hW_half hW'.le) hM_pos.le
-            _ < (ε * (W B / 2) / (‖y‖ / c)) / (W B / 2) * (‖y‖ / c) :=
-              mul_lt_mul_of_pos_right (div_lt_div_of_pos_right hw' hW_half) hM_pos
-            _ = ε := by field_simp [(hW_pos B hB).ne', hM_pos.ne']
-        · simpa [hw_eq_zero A B' hB'_ball] using hε
-    refine ⟨x, continuousOn_finsetSum t hterm_cont, fun B hB ↦ ?_⟩
-    have hW_B_pos : 0 < W B := hW_pos B hB
-    have hsum_w : ∑ A ∈ t, w A B / W B = 1 := by rw [← Finset.sum_div, div_self hW_B_pos.ne']
-    constructor
-    · simp only [x, map_sum, map_smul]
-      have hterm_eq : ∀ A ∈ t, (w A B / W B) • B (s A B) = (w A B / W B) • y := fun A hAt ↦ by
-        by_cases hB_ball : B ∈ ball A (r A)
-        · rw [(hs_spec A (ht_sub A hAt) B hB_ball).1]
-        · simp [hw_eq_zero A B hB_ball]
-      rw [Finset.sum_congr rfl hterm_eq, ← Finset.sum_smul, hsum_w, one_smul]
-    · calc
-        ‖x B‖ ≤ ∑ A ∈ t, ‖(w A B / W B) • s A B‖ := norm_sum_le _ _
-        _ ≤ ∑ A ∈ t, (w A B / W B) * (‖y‖ / c) := by
-          refine Finset.sum_le_sum fun A hAt ↦ ?_
-          rw [norm_smul, Real.norm_of_nonneg (div_nonneg (hw_nonneg A B) hW_B_pos.le)]
-          by_cases hB_ball : B ∈ ball A (r A)
-          · exact mul_le_mul_of_nonneg_left (hs_spec A (ht_sub A hAt) B hB_ball).2
-              (div_nonneg (hw_nonneg A B) hW_B_pos.le)
-          · simp [hw_eq_zero A B hB_ball]
-        _ = (∑ A ∈ t, w A B / W B) * (‖y‖ / c) := (Finset.sum_mul _ _ _).symm
-        _ = ‖y‖ / c := by rw [hsum_w, one_mul]
+  · have hc'_pos : 0 < c' := hc_pos.trans hcc'
+    have hy_pos : 0 < ‖y‖ := norm_pos_iff.mpr hy
+    let ε₀ : ℝ := (‖y‖ / c - ‖y‖ / c') * c' / 4
+    have hε₀_pos : 0 < ε₀ := by
+      have hsub : 0 < ‖y‖ / c - ‖y‖ / c' := sub_pos.mpr (div_lt_div_of_pos_left hy_pos hc_pos hcc')
+      positivity
+    let S : ℕ → Type _ := fun k ↦
+      {s : (E →L[ℝ] F) → E // ContinuousOn s K ∧ ∀ A ∈ K, ‖A (s A) - y‖ ≤ ε₀ * (1 / 2 : ℝ) ^ k}
+    have hs0_ex := exists_continuousOn_approx_add hK_compact hc'_pos hc'_lt y
+      (s := fun _ ↦ 0) continuousOn_const (norm_nonneg y) hε₀_pos
+      (fun A _ ↦ by simp [norm_neg])
+    let hs0 : S 0 := ⟨hs0_ex.choose, hs0_ex.choose_spec.1,
+      fun A hA ↦ by simpa using hs0_ex.choose_spec.2.2 A hA⟩
+    have hs0_norm : ∀ A ∈ K, ‖hs0.1 A‖ ≤ ‖y‖ / c' := fun A hA ↦ by
+      simpa [hs0] using hs0_ex.choose_spec.2.1 A hA
+    let nextStep : ∀ (k : ℕ) (sk : S k), {sk' : S (k + 1) //
+        ∀ A ∈ K, ‖sk'.1 A - sk.1 A‖ ≤ (ε₀ / c') * (1 / 2 : ℝ) ^ k} := fun k sk ↦
+      let hnext := exists_continuousOn_approx_add hK_compact hc'_pos hc'_lt y
+        sk.2.1 (by positivity) (by positivity) sk.2.2
+      ⟨⟨hnext.choose, hnext.choose_spec.1, hnext.choose_spec.2.2⟩,
+        fun A hA ↦ (hnext.choose_spec.2.1 A hA).trans_eq (by ring)⟩
+    let build : (k : ℕ) → S k := Nat.rec hs0 (fun k sk ↦ (nextStep k sk).1)
+    have hdiff_k : ∀ (k : ℕ) (A : E →L[ℝ] F), A ∈ K →
+        dist ((build k).1 A) ((build (k + 1)).1 A) ≤ ((2 * ε₀ / c') / 2) / 2 ^ k :=
+      fun k A hA ↦ by
+        rw [dist_comm, dist_eq_norm]
+        refine ((nextStep k (build k)).2 A hA).trans_eq ?_
+        rw [one_div, inv_pow, ← div_eq_mul_inv]
+        ring
+    have hx_lim : ∀ A ∈ K, ∃ xA : E, Tendsto (fun k ↦ (build k).1 A) atTop (𝓝 xA) :=
+      fun A hA ↦ cauchySeq_tendsto_of_complete
+        (cauchySeq_of_le_geometric_two (hdiff_k · A hA))
+    let x : (E →L[ℝ] F) → E := fun A ↦ if hA : A ∈ K then (hx_lim A hA).choose else 0
+    have hx_tendsto : ∀ A ∈ K, Tendsto (fun k ↦ (build k).1 A) atTop (𝓝 (x A)) :=
+      fun A hA ↦ by simpa only [x, hA, ↓reduceDIte] using (hx_lim A hA).choose_spec
+    have hx_unif : TendstoUniformlyOn (fun k A ↦ (build k).1 A) x atTop K := by
+      rw [Metric.tendstoUniformlyOn_iff]
+      intro δ hδ
+      have hrate : Tendsto (fun N : ℕ ↦ (2 * ε₀ / c') * (1 / 2 : ℝ) ^ N) atTop (𝓝 0) := by
+        simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num)
+          (by norm_num : (1 / 2 : ℝ) < 1)).const_mul (2 * ε₀ / c')
+      obtain ⟨N, hN⟩ := (hrate.eventually (gt_mem_nhds hδ)).exists
+      refine Filter.eventually_atTop.mpr ⟨N, fun k hk A hA ↦ ?_⟩
+      have hdist := dist_le_of_le_geometric_two_of_tendsto (hdiff_k · A hA) (hx_tendsto A hA) k
+      have hk_pow : (2 * ε₀ / c') / 2 ^ k ≤ (2 * ε₀ / c') * (1 / 2 : ℝ) ^ N := by
+        rw [div_eq_mul_inv, show (2 ^ k : ℝ)⁻¹ = (1 / 2 : ℝ) ^ k by rw [one_div, inv_pow]]
+        exact mul_le_mul_of_nonneg_left
+          (pow_le_pow_of_le_one (by norm_num) (by norm_num) hk) (by positivity)
+      exact (dist_comm (x A) ((build k).1 A) ▸ hdist).trans_lt (hk_pow.trans_lt hN)
+    refine ⟨x, hx_unif.continuousOn (Filter.Eventually.of_forall fun k ↦ (build k).2.1).frequently,
+      fun A hA ↦ ⟨?_, ?_⟩⟩
+    · have hA_lim : Tendsto (fun k ↦ ‖A ((build k).1 A) - y‖) atTop (𝓝 ‖A (x A) - y‖) :=
+        ((A.continuous.tendsto (x A)).comp (hx_tendsto A hA)).sub tendsto_const_nhds |>.norm
+      have herr_lim : Tendsto (fun k : ℕ ↦ ε₀ * (1 / 2 : ℝ) ^ k) atTop (𝓝 0) := by
+        simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num)
+          (by norm_num : (1 / 2 : ℝ) < 1)).const_mul ε₀
+      have hle0 : ‖A (x A) - y‖ ≤ 0 := le_of_tendsto_of_tendsto hA_lim herr_lim
+        (Filter.Eventually.of_forall fun k ↦ (build k).2.2 A hA)
+      exact sub_eq_zero.mp (norm_eq_zero.mp (le_antisymm hle0 (norm_nonneg _)))
+    · have h0_dist : dist (hs0.1 A) (x A) ≤ 2 * ε₀ / c' :=
+        dist_le_of_le_geometric_two_of_tendsto₀ (hdiff_k · A hA) (hx_tendsto A hA)
+      calc
+        ‖x A‖ ≤ ‖hs0.1 A‖ + ‖x A - hs0.1 A‖ := by
+          calc ‖x A‖ = ‖hs0.1 A + (x A - hs0.1 A)‖ := by congr 1; abel
+            _ ≤ _ := norm_add_le _ _
+        _ = ‖hs0.1 A‖ + dist (hs0.1 A) (x A) := by rw [dist_comm, dist_eq_norm]
+        _ ≤ ‖y‖ / c' + 2 * ε₀ / c' := add_le_add (hs0_norm A hA) h0_dist
+        _ = (‖y‖ / c' + ‖y‖ / c) / 2 := by dsimp [ε₀]; field_simp [hc_pos.ne', hc'_pos.ne']; ring
+        _ ≤ ‖y‖ / c := by
+          linarith [div_lt_div_of_pos_left hy_pos hc_pos hcc']
 
 end ContinuousSelection
 
@@ -604,7 +644,7 @@ and a map $\varphi : \Lambda \times E \times F \to E$ such that for all $(\lambd
 theorem exists_implicit_sol_mem_of_hasStrictPrederivAt {Λ E F : Type*}
     [TopologicalSpace Λ]
     [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
-    [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
+    [NormedAddCommGroup F] [NormedSpace ℝ F]
     {f : Λ → E → F} {U₀ : Set Λ} {D : Set E} {lam₀ : Λ} {x₀ : E}
     {Aset : Set (E →L[ℝ] F)} {τ₁ τ₂ : ℝ} {W₀ : Set (Λ × E)}
     (hU₀_open : IsOpen U₀) (hlam₀ : lam₀ ∈ U₀)
@@ -628,15 +668,16 @@ theorem exists_implicit_sol_mem_of_hasStrictPrederivAt {Λ E F : Type*}
   have hΥ_ne : Υ.Nonempty := convexHull_nonempty_iff.mpr ht_ne.to_set
   have hΥ_compact : IsCompact Υ := t.finite_toSet.isCompact_convexHull ℝ
   have hΥ_convex : Convex ℝ Υ := convex_convexHull ℝ (t : Set (E →L[ℝ] F))
-  -- Step 2: Obtain `W₁` for `ε₁ = τ₁ - r > 0` and pick `c ∈ (τ₂, γ(Aset))`.
+  -- Step 2: Obtain `W₁` for `ε₁ = τ₁ - r > 0` and pick `c < c'` in `(τ₂, γ(Aset))`.
   set ε₁ : ℝ := τ₁ - r
   have hε₁_pos : 0 < ε₁ := sub_pos.mpr hr_lt
   obtain ⟨W₁, hW₁_open, hW₁_mem, -, hW₁_prederiv⟩ := hprederiv ε₁ hε₁_pos
   obtain ⟨c, hτ₂_lt_c, hc_lt_γ⟩ := exists_between hγ
+  obtain ⟨c', hcc', hc'_lt_γ⟩ := exists_between hc_lt_γ
   have hτ₁_pos : 0 < τ₁ := (noncompactMeasure_nonneg Aset).trans_lt hβ
   have hc_pos : 0 < c := (hτ₁_pos.trans hτ).trans hτ₂_lt_c
-  have hΥ_lt_γ : ∀ υ ∈ Υ, c < surjectivityMeasure υ := fun υ hυ ↦
-    hc_lt_γ.trans_le (le_surjectivityMeasure_of_mem (hΥ_sub hυ))
+  have hΥ_lt_γ : ∀ υ ∈ Υ, c' < surjectivityMeasure υ := fun υ hυ ↦
+    hc'_lt_γ.trans_le (le_surjectivityMeasure_of_mem (hΥ_sub hυ))
   -- Step 3: Build product neighborhood `U_Λ × closedBall x₀ δ ⊆ W₁ ∩ W₀ ∩ (U₀ ×ˢ D)` and open `U`.
   set ε₂ : ℝ := τ₂ - τ₁
   have hε₂_pos : 0 < ε₂ := sub_pos.mpr hτ
@@ -738,7 +779,7 @@ theorem exists_implicit_sol_mem_of_hasStrictPrederivAt {Λ E F : Type*}
         linarith [mul_nonneg hε₂_pos.le (norm_nonneg (x - z))]
       exact h1.trans_lt hfx_lt
     obtain ⟨xSel, hxSel_cont, hxSel_spec⟩ :=
-      exists_continuousOn_rightInverse_of_isCompact hΥ_compact hc_pos hΥ_lt_γ (y - f lam z)
+      exists_continuousOn_rightInverse_of_isCompact hΥ_compact hc_pos hcc' hΥ_lt_γ (y - f lam z)
     have hzxSel_B : ∀ υ ∈ Υ, z + xSel υ ∈ B := fun υ hυ ↦ by
       have hxSel_lt : ‖xSel υ‖ < δ / 3 := calc
         ‖xSel υ‖ ≤ ‖y - f lam z‖ / c := (hxSel_spec υ hυ).2
@@ -868,7 +909,7 @@ $\|x - \varphi(\lambda, x, y)\| \le \|f(\lambda, x) - y\| / (\tau_2 - \tau_1)$. 
 theorem exists_implicit_sol_of_hasStrictPrederivAt {Λ E F : Type*}
     [TopologicalSpace Λ]
     [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
-    [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
+    [NormedAddCommGroup F] [NormedSpace ℝ F]
     {f : Λ → E → F} {U₀ : Set Λ} {D : Set E} {lam₀ : Λ} {x₀ : E}
     {Aset : Set (E →L[ℝ] F)} {τ₁ τ₂ : ℝ}
     (hU₀_open : IsOpen U₀) (hlam₀ : lam₀ ∈ U₀)
@@ -896,7 +937,7 @@ for $y = f(\lambda_0, x_0)$, and admitting the inverse prederivative $\mathfrak{
 theorem exists_unique_implicit_prederiv_of_hasStrictPrederivAt {Λ E F : Type*}
     [TopologicalSpace Λ]
     [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
-    [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
+    [NormedAddCommGroup F] [NormedSpace ℝ F]
     {f : Λ → E → F} {U₀ : Set Λ} {D : Set E} {lam₀ : Λ} {x₀ : E}
     {Aset : Set (E →L[ℝ] F)}
     (hU₀_open : IsOpen U₀) (hlam₀ : lam₀ ∈ U₀)
@@ -982,7 +1023,7 @@ theorem exists_unique_implicit_prederiv_of_hasStrictPrederivAt {Λ E F : Type*}
       let hsol := hψ_sol q hq
       hf_inj_W₀ q.1 x (ψ q) hx_W₀ hsol.1 (by rw [hfx, hsol.2.2])
   have hψ_at0 : ψ (lam₀, f lam₀ x₀) = x₀ := (hψ_uniq _ hV_mem x₀ hW₀_mem rfl).symm
-  -- Step 3: Joint continuity of `ψ` at `(lam₀, f lam₀ x₀)` (giving `\label{eq3:Thm4 20}` too).
+  -- Step 3: Joint continuity of `ψ` at `(lam₀, f lam₀ x₀)` (giving Eq. (71) too).
   have hψ_cont_joint : ContinuousAt ψ (lam₀, f lam₀ x₀) := by
     have hq_ev : {q : Λ × F | (q.1, x₀, q.2) ∈ U} ∈ 𝓝 (lam₀, f lam₀ x₀) :=
       (continuous_fst.prodMk (continuous_const.prodMk continuous_snd)).continuousAt
@@ -1042,7 +1083,7 @@ theorem exists_unique_implicit_prederiv_of_hasStrictPrederivAt {Λ E F : Type*}
   intro lam y' y'' hy' hy''
   have hy'_all := hVε_sub hy'
   have hy''_all := hVε_sub hy''
-  -- Lipschitz estimate `\label{eq:22}` via `\label{eq:10-2}` at `(lam, ψ(lam, y'), y'') ∈ U`.
+  -- Lipschitz estimate Eq. (78) via Eq. (47) at `(lam, ψ(lam, y'), y'') ∈ U`.
   have hbox_mem : (lam, ψ (lam, y'), y'') ∈ U :=
     hbox_sub_U ⟨hy'_all.1.2.1, hy'_all.2.2.2, hy''_all.1.2.2⟩
   have hlip : ‖ψ (lam, y') - ψ (lam, y'')‖ ≤ ‖y' - y''‖ / (τ₂ - τ₁) := by
@@ -1053,10 +1094,21 @@ theorem exists_unique_implicit_prederiv_of_hasStrictPrederivAt {Λ E F : Type*}
     hWε_prederiv lam (ψ (lam, y')) (ψ (lam, y'')) hy'_all.2.1 hy''_all.2.1
   rw [(hψ_sol (lam, y') hy'_all.1.1).2.2, (hψ_sol (lam, y'') hy''_all.1.1).2.2] at hpred
   have hA_γ_gt : τ₂ < surjectivityMeasure A := hγ.trans_le (le_surjectivityMeasure_of_mem hA_mem)
-  let e : E ≃L[ℝ] F := ContinuousLinearEquiv.ofBijective A
-    (LinearMap.ker_eq_bot.mpr (hA_inj A hA_mem))
-    (LinearMap.range_eq_top.mpr (surjective_of_surjectivityMeasure_pos (hτ₂_pos.trans hA_γ_gt)))
-  refine ⟨e, hA_mem, ?_⟩
+  let eLin : E ≃ₗ[ℝ] F := LinearEquiv.ofBijective (A : E →ₗ[ℝ] F)
+    ⟨hA_inj A hA_mem, surjective_of_surjectivityMeasure_pos (hτ₂_pos.trans hA_γ_gt)⟩
+  have heLin_inv_bound : ∀ y : F, ‖eLin.symm y‖ ≤ τ₂⁻¹ * ‖y‖ := fun y ↦ by
+    have hmul : τ₂ * ‖eLin.symm y‖ ≤ ‖y‖ := calc
+      τ₂ * ‖eLin.symm y‖ ≤ surjectivityMeasure A * ‖eLin.symm y‖ :=
+        mul_le_mul_of_nonneg_right hA_γ_gt.le (norm_nonneg _)
+      _ ≤ ‖A (eLin.symm y)‖ := surjectivityMeasure_mul_norm_le_norm (hA_inj A hA_mem) (eLin.symm y)
+      _ = ‖y‖ := by rw [show A (eLin.symm y) = eLin (eLin.symm y) from rfl, eLin.apply_symm_apply]
+    rwa [inv_mul_eq_div, le_div_iff₀ hτ₂_pos, mul_comm]
+  let e : E ≃L[ℝ] F :=
+    { toLinearEquiv := eLin
+      continuous_toFun := A.continuous
+      continuous_invFun := (eLin.symm.toLinearMap.mkContinuous τ₂⁻¹ heLin_inv_bound).continuous }
+  have he_eq : (e : E →L[ℝ] F) = A := by ext v; rfl
+  refine ⟨e, he_eq ▸ hA_mem, ?_⟩
   by_cases hy_eq : y' = y''
   · subst hy_eq; exact ⟨0, by simp, by simp⟩
   · have hcoef_pos : 0 < ε * ‖y' - y''‖ := mul_pos hε (norm_pos_iff.mpr (sub_ne_zero.mpr hy_eq))
@@ -1070,7 +1122,7 @@ theorem exists_unique_implicit_prederiv_of_hasStrictPrederivAt {Λ E F : Type*}
       calc
         ‖e.symm ((ε' * ‖ψ (lam, y') - ψ (lam, y'')‖) • B_F)‖
             ≤ ‖(ε' * ‖ψ (lam, y') - ψ (lam, y'')‖) • B_F‖ / τ₂ :=
-          norm_symm_le_div_of_le_surjectivityMeasure (e := e) hτ₂_pos hA_γ_gt.le _
+          norm_symm_le_div_of_le_surjectivityMeasure (e := e) hτ₂_pos (he_eq ▸ hA_γ_gt.le) _
         _ = (ε' * ‖ψ (lam, y') - ψ (lam, y'')‖ * ‖B_F‖) / τ₂ := by
           rw [norm_smul, Real.norm_of_nonneg (mul_nonneg hε'_pos.le (norm_nonneg _))]
         _ ≤ (ε' * ‖ψ (lam, y') - ψ (lam, y'')‖ * 1) / τ₂ :=

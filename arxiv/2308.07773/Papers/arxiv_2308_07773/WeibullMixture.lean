@@ -10,10 +10,12 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2308_07773.Distributions
+import Papers.arxiv_2308_07773.Distributions
+public import Mathlib.Probability.Distributions.Exponential
 public import PaperLib.Probability.JumpDirichletHeatKernel.StableSubordinator
 public import TauCeti.Analysis.CompletelyMonotone.Bernstein.HausdorffBernsteinWidder
 public import TauCeti.Analysis.CompletelyMonotone.Bernstein.Power
+public import TauCeti.Probability.Distributions.Weibull.Basic
 public import TauCeti.Probability.Moments.LaplaceDeterminacy.Basic
 public import Mathlib.Probability.Moments.MGFAnalytic
 
@@ -25,8 +27,8 @@ of Benford's Law and its Generalization* (`arXiv:2308.07773v1`), characterizing 
 with shape `k = 1 / β` is exponential (`β = 1`), constructing an explicit continuous strictly
 positive exponential-mixture density for every `β > 1` via the positive stable subordinator
 density, proving almost-everywhere uniqueness of representing densities, and establishing sharp
-nonexistence at `β = 1` (atomic Dirac mixture) and at `β = 1 / 2 < 1` (non-monotone Weibull
-density).
+nonexistence at `β = 1` (atomic Dirac mixture) and for every `0 < β < 1` (non-monotone Weibull
+density), yielding the complete `1 < β` equivalence.
 
 ## Main definitions
 
@@ -59,13 +61,16 @@ density).
 * `Papers.arxiv_2308_07773.not_exists_weibull_exp_mixture_density_one`: at `β = 1`, no Lebesgue
   density represents the exponential distribution as a mixture (the unique representing measure is
   the Dirac mass at `lam⁻¹`).
-* `Papers.arxiv_2308_07773.counterexample_weibull_exp_mixture_beta_lt_one`: at `β = 1 / 2 < 1`
-  and `lam = 1`, no nonnegative density on `(0, ∞)` represents `weibullPDFReal 2 1` as an
-  exponential mixture.
+* `Papers.arxiv_2308_07773.not_exists_weibull_exp_mixture_of_lt_one`,
+  `Papers.arxiv_2308_07773.counterexample_weibull_exp_mixture_beta_lt_one`, and
+  `Papers.arxiv_2308_07773.exists_weibull_exp_mixture_density_iff`: for every `0 < β < 1` and
+  `0 < lam`, no nonnegative function `f` represents `weibullPDFReal (1 / β) lam` as an exponential
+  mixture; consequently, a measurable nonnegative probability density representing
+  `weibullPDFReal (1 / β) lam` as an exponential mixture exists if and only if `1 < β`.
 
 ## Source correspondence
 
-* Section 5, Second Lemma (lines 551--560): `weibullMeasure_inv_eq_expMeasure_iff`,
+* Section 5, Lemma 4 and Equation (23) (lines 551--560): `weibullMeasure_inv_eq_expMeasure_iff`,
   `weibullPDFReal_inv_eq_exp_density_iff`, `exists_expMeasure_eq_weibullMeasure_inv_iff`,
   `exists_exp_density_eq_weibullPDFReal_inv_iff`,
   `existsUnique_weibull_survival_laplace_measure`, `weibull_exp_mixture_laplace_eq_survival`,
@@ -74,7 +79,8 @@ density).
   `weibullMixtureDensity_pos`, `integral_weibullMixtureDensity_Ioi`,
   `laplace_weibullMixtureDensity`, `weibullPDFReal_eq_exp_mixture_weibullMixtureDensity`,
   `exists_weibull_exp_mixture_density`, `not_exists_weibull_exp_mixture_density_one`,
-  `counterexample_weibull_exp_mixture_beta_lt_one`.
+  `not_exists_weibull_exp_mixture_of_lt_one`, `counterexample_weibull_exp_mixture_beta_lt_one`,
+  `exists_weibull_exp_mixture_density_iff`.
 
 ## Implementation notes
 
@@ -595,5 +601,78 @@ theorem counterexample_weibull_exp_mixture_beta_lt_one :
   have hexp4 : (3 / 4 : ℝ) ≤ Real.exp (-(1 / 4 : ℝ)) := by
     linarith [Real.one_sub_le_exp_neg (1 / 4 : ℝ)]
   linarith
+
+/-- For every `0 < β < 1` (so the Weibull shape `k = 1 / β > 1`) and `0 < lam`, the Weibull
+density `weibullPDFReal (1 / β) lam` fails to be antitone on `(0, ∞)` (specifically
+`q(exp (-2 / (1 / β - 1)) * lam) < q(lam)`), whereas any nonnegative exponential mixture
+`∫_0^∞ y f(y) e^{-y x} dy` is antitone on `(0, ∞)`. Hence no nonnegative function `f` on `(0, ∞)`
+can represent `weibullPDFReal (1 / β) lam` as an exponential mixture. -/
+theorem not_exists_weibull_exp_mixture_of_lt_one {β lam : ℝ} (hβ0 : 0 < β) (hβ1 : β < 1)
+    (hlam : 0 < lam) :
+    ¬ ∃ f : ℝ → ℝ, (∀ y > 0, 0 ≤ f y) ∧
+      ∀ x > 0, TauCeti.Probability.weibullPDFReal (1 / β) lam x =
+        ∫ y in Set.Ioi (0 : ℝ), y * f y * Real.exp (-y * x) := by
+  rintro ⟨f, hf_nonneg, hf_eq⟩
+  let k : ℝ := 1 / β
+  have hk1 : 1 < k := one_lt_one_div hβ0 hβ1
+  have hk0 : 0 < k := zero_lt_one.trans hk1
+  have hk_sub : 0 < k - 1 := sub_pos.mpr hk1
+  let r : ℝ := Real.exp (-2 / (k - 1))
+  have hr0 : 0 < r := Real.exp_pos _
+  have hr1 : r < 1 := Real.exp_lt_one_iff.mpr (div_neg_of_neg_of_pos (by norm_num) hk_sub)
+  let x₁ : ℝ := r * lam
+  have hx₁ : 0 < x₁ := mul_pos hr0 hlam
+  have hx₁_lt : x₁ < lam := mul_lt_of_lt_one_left hlam hr1
+  have hint : ∀ x > 0, IntegrableOn (fun y ↦ y * f y * Real.exp (-y * x)) (Set.Ioi 0) := by
+    intro x hx
+    refine Integrable.of_integral_ne_zero ?_
+    rw [← hf_eq x hx, TauCeti.Probability.weibullPDFReal_of_pos hk0 hlam hx]
+    positivity
+  have hmono : ∫ y in Set.Ioi (0 : ℝ), y * f y * Real.exp (-y * lam) ≤
+      ∫ y in Set.Ioi (0 : ℝ), y * f y * Real.exp (-y * x₁) := by
+    refine MeasureTheory.setIntegral_mono_on (hint lam hlam) (hint x₁ hx₁) measurableSet_Ioi
+      fun y hy ↦ ?_
+    have hy_pos : 0 < y := Set.mem_Ioi.mp hy
+    exact mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr (by nlinarith))
+      (mul_nonneg hy_pos.le (hf_nonneg y hy_pos))
+  rw [← hf_eq lam hlam, ← hf_eq x₁ hx₁,
+    TauCeti.Probability.weibullPDFReal_of_pos hk0 hlam hlam,
+    TauCeti.Probability.weibullPDFReal_of_pos hk0 hlam hx₁] at hmono
+  have hdiv₁ : x₁ / lam = r := mul_div_cancel_right₀ r hlam.ne'
+  have hdiv₂ : lam / lam = 1 := div_self hlam.ne'
+  rw [hdiv₁, hdiv₂, Real.one_rpow, Real.one_rpow, mul_one] at hmono
+  have hrpow : r ^ (k - 1) = Real.exp (-2) := by
+    dsimp [r]
+    rw [← Real.exp_mul, div_mul_cancel₀ _ hk_sub.ne']
+  have hexp_rk : Real.exp (-(r ^ k)) ≤ 1 :=
+    Real.exp_le_one_iff.mpr (neg_nonpos.mpr (Real.rpow_nonneg hr0.le k))
+  have hbound₁ : k / lam * r ^ (k - 1) * Real.exp (-(r ^ k)) ≤ k / lam * Real.exp (-2) := by
+    rw [hrpow]
+    exact mul_le_of_le_one_right (mul_nonneg (div_pos hk0 hlam).le (Real.exp_pos _).le) hexp_rk
+  have hlt : Real.exp (-2 : ℝ) < Real.exp (-1 : ℝ) := Real.exp_lt_exp.mpr (by norm_num)
+  have hlt_kl : k / lam * Real.exp (-2) < k / lam * Real.exp (-1) :=
+    mul_lt_mul_of_pos_left hlt (div_pos hk0 hlam)
+  linarith
+
+/-- For `β > 0` and `lam > 0`, the Weibull density `weibullPDFReal (1 / β) lam` is represented
+as an exponential mixture `q(x) = ∫_0^∞ y f(y) e^{-y x} dy` (`x > 0`) for some measurable
+nonnegative probability density `f` on `(0, ∞)` if and only if `1 < β`. -/
+theorem exists_weibull_exp_mixture_density_iff {β lam : ℝ} (hβ : 0 < β) (hlam : 0 < lam) :
+    (∃ f : ℝ → ℝ,
+      Measurable f ∧
+      (∀ y > 0, 0 ≤ f y) ∧
+      (∫ y in Set.Ioi (0 : ℝ), f y = 1) ∧
+      (∀ x > 0, TauCeti.Probability.weibullPDFReal (1 / β) lam x =
+        ∫ y in Set.Ioi (0 : ℝ), y * f y * Real.exp (-y * x))) ↔ 1 < β := by
+  constructor
+  · rintro ⟨f, hf_meas, hf_nn, hf_prob, hf_mix⟩
+    by_contra hle
+    rcases lt_or_eq_of_le (not_lt.mp hle) with hlt | rfl
+    · exact not_exists_weibull_exp_mixture_of_lt_one hβ hlt hlam ⟨f, hf_nn, hf_mix⟩
+    · exact not_exists_weibull_exp_mixture_density_one hlam ⟨f, hf_meas, hf_nn, hf_prob, hf_mix⟩
+  · intro hgt
+    rcases exists_weibull_exp_mixture_density hgt hlam with
+      ⟨f, hf_cont, hf_pos, hf_prob, hf_mix, -⟩
+    exact ⟨f, hf_cont.measurable, fun y hy ↦ (hf_pos y hy).le, hf_prob, hf_mix⟩
 
 end Papers.arxiv_2308_07773

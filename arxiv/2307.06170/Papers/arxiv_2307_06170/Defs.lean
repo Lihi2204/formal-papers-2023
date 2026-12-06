@@ -55,17 +55,17 @@ Euler--Bernoulli beam model of Baysal, Hasanov, and Kawano (`arXiv:2307.06170v1`
 ## Source correspondence
 
 * `Bound-control_paper_F_2_.tex`:
-  * `\label{1}` and p. 3, l. 106: `beamRightValueL`, `beamRightDerivL`,
+  * System `(1)` and regularity (`ll. 77-84, 106`): `beamRightValueL`, `beamRightDerivL`,
     `beamBendingMoment`, `beamDispTrace`, `beamVelTrace`,
     `beamTipDisp`, `beamTipRot`, `beamTipVel`, `beamTipAngVel`,
     `IsRegularWeakSolution`.
-  * `\label{4}`, `\label{5}`: `beamStateEnergy`, `beamTotalEnergy`.
-  * `\label{10}`: `viscousDissipation`, `rotationalDissipation`,
+  * Eqs. `(4)`–`(5)` (`ll. 115-125`): `beamStateEnergy`, `beamTotalEnergy`.
+  * Eq. `(10)` (`ll. 180-185`): `viscousDissipation`, `rotationalDissipation`,
     `translationalDissipation`.
-  * `\label{11}`: `beamAuxState`, `beamAuxFunctional`.
-  * `\label{14}`, `\label{20a}`: `beamBetaZero`, `beamBetaOne`,
+  * Eq. `(11)` (`ll. 199-202`): `beamAuxState`, `beamAuxFunctional`.
+  * Eqs. `(14)`, `(20a)` (`ll. 238-244, 386-395`): `beamBetaZero`, `beamBetaOne`,
     `beamBetaOneCantilever`.
-  * `\label{19}`, `\label{20}`: `beamLyapunovFunctional`, `beamDecayFactor`,
+  * Eqs. `(19)`–`(20)` (`ll. 308-318`): `beamLyapunovFunctional`, `beamDecayFactor`,
     `beamDecayRate`.
 
 ## Formalization Notes

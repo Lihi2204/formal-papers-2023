@@ -392,6 +392,7 @@ theorem isUnblockedState_iff_threshold_ge {m n : ℕ}
 
 /-- Equilibrium price vector `p̄` defined in Eq. `(3.5)`: `p̄_0 = 1` and
 `p̄_j = max_{i=1,...,m} p_{ij}(x̄_i)` for `j ≠ 0`. -/
+@[nolint defsWithUnderscore]
 noncomputable def equilibriumPrices {m n : ℕ} [Nonempty (Fin m)]
     (u : Fin m → EuclideanSpace ℝ (Fin (n + 1)) → ℝ)
     (x : Fin m → EuclideanSpace ℝ (Fin (n + 1))) : Fin (n + 1) → ℝ :=

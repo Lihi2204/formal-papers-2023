@@ -53,13 +53,13 @@ $\overline{\mathcal{T}_\lambda^x(t)}$ in
 ## Source correspondence
 
 - `random_tree_mprf_revised.tex` (`arXiv:2312.05182`):
-  - Section 2 (`\label{sec:model}`, lines 172–199): `Papers.arxiv_2312_05182.expWaitingMeasure`,
+  - Section 2 (lines 172–199): `Papers.arxiv_2312_05182.expWaitingMeasure`,
     `Papers.arxiv_2312_05182.YuleSampleSpace`, `Papers.arxiv_2312_05182.yuleMeasure`,
     `Papers.arxiv_2312_05182.yuleTreeSet`, `Papers.arxiv_2312_05182.yuleTree`,
     `Papers.arxiv_2312_05182.yuleBranchingPoints`, `Papers.arxiv_2312_05182.yuleTreeCompact`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -74,7 +74,7 @@ section SampleSpace
 
 /-- Waiting-time law on `ℝ≥0∞` with rate `lam`: `(expMeasure lam).map ENNReal.ofReal` when
 `0 < lam`, and `Measure.dirac ⊤` when `lam ≤ 0`. -/
-def expWaitingMeasure (lam : ℝ) : Measure ℝ≥0∞ :=
+@[expose] def expWaitingMeasure (lam : ℝ) : Measure ℝ≥0∞ :=
   if 0 < lam then (expMeasure lam).map ENNReal.ofReal else Measure.dirac ⊤
 
 theorem expWaitingMeasure_def (lam : ℝ) : expWaitingMeasure lam =
@@ -231,7 +231,7 @@ abbrev YuleSampleSpace (D : ℕ) : Type :=
   List Bool → ℝ≥0∞ × Metric.sphere (0 : EuclideanSpace ℝ (Fin D)) 1
 
 /-- Product probability law on `YuleSampleSpace D` with splitting rate `lam`. -/
-def yuleMeasure (D : ℕ) (lam : ℝ) : Measure (YuleSampleSpace D) :=
+@[expose] def yuleMeasure (D : ℕ) (lam : ℝ) : Measure (YuleSampleSpace D) :=
   Measure.infinitePi (fun _ : List Bool ↦ (expWaitingMeasure lam).prod
     (TauCeti.Probability.uniformSphereMeasure (EuclideanSpace ℝ (Fin D))))
 
@@ -264,7 +264,7 @@ theorem measurePreserving_fst_eval_yuleMeasure (D : ℕ) [NeZero D] (lam : ℝ) 
   exact MeasureTheory.measurePreserving_fst.comp (measurePreserving_eval_yuleMeasure D lam u)
 
 /-- Subtree shift on `YuleSampleSpace D` rooted at `u : List Bool`. -/
-def yuleShift {D : ℕ} (u : List Bool) (ω : YuleSampleSpace D) : YuleSampleSpace D :=
+@[expose] def yuleShift {D : ℕ} (u : List Bool) (ω : YuleSampleSpace D) : YuleSampleSpace D :=
   fun v ↦ ω (u ++ v)
 
 theorem yuleShift_def {D : ℕ} (u : List Bool) (ω : YuleSampleSpace D) :
@@ -444,7 +444,7 @@ end SampleSpace
 section TreeGeometry
 
 /-- Ordered list of strict prefixes of a binary Ulam–Harris word `u : List Bool`. -/
-def strictPrefixes : List Bool → List (List Bool)
+@[expose] def strictPrefixes : List Bool → List (List Bool)
   | [] => []
   | b :: u => [] :: (strictPrefixes u).map (b :: ·)
 
@@ -480,21 +480,21 @@ theorem strictPrefixes_append (u v : List Bool) :
         fun ⟨⟨rfl, hpre⟩, hne⟩ ↦ ⟨w, ⟨hpre, fun h ↦ hne ⟨rfl, h⟩⟩, rfl, rfl⟩⟩
 
 /-- Birth time of node `u : List Bool` in `ℝ≥0∞`. -/
-def yuleBirthTime {D : ℕ} (u : List Bool) (ω : YuleSampleSpace D) : ℝ≥0∞ :=
+@[expose] def yuleBirthTime {D : ℕ} (u : List Bool) (ω : YuleSampleSpace D) : ℝ≥0∞ :=
   ((strictPrefixes u).map (fun w ↦ (ω w).1)).sum
 
 theorem yuleBirthTime_def {D : ℕ} (u : List Bool) (ω : YuleSampleSpace D) :
     yuleBirthTime u ω = ((strictPrefixes u).map (fun w ↦ (ω w).1)).sum := rfl
 
 /-- Splitting (death) time of node `u : List Bool` in `ℝ≥0∞`. -/
-def yuleSplitTime {D : ℕ} (u : List Bool) (ω : YuleSampleSpace D) : ℝ≥0∞ :=
+@[expose] def yuleSplitTime {D : ℕ} (u : List Bool) (ω : YuleSampleSpace D) : ℝ≥0∞ :=
   yuleBirthTime u ω + (ω u).1
 
 theorem yuleSplitTime_def {D : ℕ} (u : List Bool) (ω : YuleSampleSpace D) :
     yuleSplitTime u ω = yuleBirthTime u ω + (ω u).1 := rfl
 
 /-- Spatial birth position in `EuclideanSpace ℝ (Fin D)` of node `u` for a tree started at `x`. -/
-def yuleBirthPos {D : ℕ} (x : EuclideanSpace ℝ (Fin D)) (u : List Bool)
+@[expose] def yuleBirthPos {D : ℕ} (x : EuclideanSpace ℝ (Fin D)) (u : List Bool)
     (ω : YuleSampleSpace D) : EuclideanSpace ℝ (Fin D) :=
   x + ((strictPrefixes u).map
     (fun w ↦ ((ω w).1).toReal • ((ω w).2 : EuclideanSpace ℝ (Fin D)))).sum
@@ -504,7 +504,7 @@ theorem yuleBirthPos_def {D : ℕ} (x : EuclideanSpace ℝ (Fin D)) (u : List Bo
       (fun w ↦ ((ω w).1).toReal • ((ω w).2 : EuclideanSpace ℝ (Fin D)))).sum := rfl
 
 /-- Length in `ℝ` grown by node `u` up to time `t`. -/
-def yuleSegLen {D : ℕ} (t : ℝ) (u : List Bool) (ω : YuleSampleSpace D) : ℝ :=
+@[expose] def yuleSegLen {D : ℕ} (t : ℝ) (u : List Bool) (ω : YuleSampleSpace D) : ℝ :=
   if t ≤ 0 then 0 else (min (ENNReal.ofReal t) (yuleSplitTime u ω) - yuleBirthTime u ω).toReal
 
 theorem yuleSegLen_def {D : ℕ} (t : ℝ) (u : List Bool) (ω : YuleSampleSpace D) : yuleSegLen t u ω =
@@ -512,7 +512,7 @@ theorem yuleSegLen_def {D : ℕ} (t : ℝ) (u : List Bool) (ω : YuleSampleSpace
   rfl
 
 /-- Euclidean line segment grown by node `u` by time `t` for a tree started at `x`. -/
-def yuleNodeSeg {D : ℕ} (x : EuclideanSpace ℝ (Fin D)) (t : ℝ) (u : List Bool)
+@[expose] def yuleNodeSeg {D : ℕ} (x : EuclideanSpace ℝ (Fin D)) (t : ℝ) (u : List Bool)
     (ω : YuleSampleSpace D) : Set (EuclideanSpace ℝ (Fin D)) :=
   if yuleBirthTime u ω ≤ ENNReal.ofReal (max t 0) then
     (fun s : ℝ ↦ yuleBirthPos x u ω + s • ((ω u).2 : EuclideanSpace ℝ (Fin D))) ''
@@ -526,7 +526,7 @@ theorem yuleNodeSeg_def {D : ℕ} (x : EuclideanSpace ℝ (Fin D)) (t : ℝ) (u 
           Icc 0 (yuleSegLen t u ω) else ∅ := rfl
 
 /-- Geometric Yule tree $\mathcal{T}^x(t) \subseteq \mathbb{R}^D$ started at `x` at time `t`. -/
-def yuleTreeSet {D : ℕ} (x : EuclideanSpace ℝ (Fin D)) (t : ℝ)
+@[expose] def yuleTreeSet {D : ℕ} (x : EuclideanSpace ℝ (Fin D)) (t : ℝ)
     (ω : YuleSampleSpace D) : Set (EuclideanSpace ℝ (Fin D)) :=
   {x} ∪ ⋃ u : List Bool, yuleNodeSeg x t u ω
 
@@ -812,6 +812,7 @@ theorem isPathConnected_yuleTreeSet {D : ℕ} (x : EuclideanSpace ℝ (Fin D)) (
         (joinedIn_yuleBirthPos_to_seg x ht hb hu)
 
 /-- Induced action of a linear isometric equivalence on `YuleSampleSpace D`. -/
+@[expose]
 def mapYuleIsometry {D : ℕ} (g : EuclideanSpace ℝ (Fin D) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin D))
     (ω : YuleSampleSpace D) : YuleSampleSpace D :=
   fun u ↦ ((ω u).1, Subtype.map g (fun y hy ↦ by simpa using hy) (ω u).2)
@@ -1005,6 +1006,7 @@ theorem yuleTreeSet_of_root_wait_le {D : ℕ} (x : EuclideanSpace ℝ (Fin D)) {
 
 /-- Compact hyperspace realization of $\overline{\mathcal{T}^x(t)}$ in
 `TopologicalSpace.NonemptyCompacts (EuclideanSpace ℝ (Fin D))`. -/
+@[expose]
 def yuleTreeCompact {D : ℕ} (x : EuclideanSpace ℝ (Fin D)) (t : ℝ) (ω : YuleSampleSpace D) :
     NonemptyCompacts (EuclideanSpace ℝ (Fin D)) where
   carrier := closure (yuleTreeSet x t ω)
@@ -1232,7 +1234,7 @@ private lemma iUnion_coe_yuleTreeCompactApprox {D : ℕ} (x : EuclideanSpace ℝ
 
 /-- Set $\mathcal{S}^x(t)$ of branching points of $\mathcal{T}^x(t)$: spatial positions where a node
 splits strictly before `max t 0`. -/
-def yuleBranchingPoints {D : ℕ} (x : EuclideanSpace ℝ (Fin D)) (t : ℝ)
+@[expose] def yuleBranchingPoints {D : ℕ} (x : EuclideanSpace ℝ (Fin D)) (t : ℝ)
     (ω : YuleSampleSpace D) : Set (EuclideanSpace ℝ (Fin D)) :=
   {p | ∃ u : List Bool,
     yuleSplitTime u ω < ENNReal.ofReal (max t 0) ∧ p = yuleBirthPos x (u ++ [false]) ω}

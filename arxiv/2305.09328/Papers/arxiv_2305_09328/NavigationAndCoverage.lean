@@ -41,18 +41,19 @@ coverage area, and minimal global satellite counts under standard Lean axioms.
 ## Source correspondence
 
 Formalizes `arXiv:2305.09328v1` (`NOMA_RIS_INAC_Arxiv.tex`):
-Section III-E Eqs.–, Algorithm;
-Section V-7 Eqs.–,
-Fig..
+Section III-E Eqs. (29)–(37) (`NOMA_RIS_INAC_Arxiv.tex:506–568`), Algorithm 1
+(`NOMA_RIS_INAC_Arxiv.tex:574–605`); Section V-7 Eqs. (51)–(52)
+(`NOMA_RIS_INAC_Arxiv.tex:847–853`), Fig. 7 (`NOMA_RIS_INAC_Arxiv.tex:856–863`).
 
 ## Formalization Notes
 
-1. In Section III-E, Eq., differentiating `‖x_i - x_u‖ + c * Δt_r` at `x_{u0}`
-   yields `-(x_i - x_{u0}) / r_i`, omitting the minus sign (and Eq. uses
-   `‖x_R - x_u‖` for the RIS-aided link rather than `‖x_4 - x_u‖`).
-2. In Algorithm, initialization transposes `y_{u0}` and `z_{u0}` relative
-   to Eq., and the loop tests `P(X)` before initializing `X` while keeping `B`
-   fixed across iterations (see `README.md#formalization-notes`).
+1. In Section III-E, Eq. (33) (`NOMA_RIS_INAC_Arxiv.tex:535–539`), differentiating
+   `‖x_i - x_u‖ + c * Δt_r` at `x_{u0}` yields `-(x_i - x_{u0}) / r_i`, omitting the minus sign
+   (and Eq. (30), `NOMA_RIS_INAC_Arxiv.tex:516`, uses `‖x_R - x_u‖` for the RIS-aided link rather
+   than `‖x_4 - x_u‖`).
+2. In Algorithm 1 (`NOMA_RIS_INAC_Arxiv.tex:589`), initialization transposes `y_{u0}` and `z_{u0}`
+   relative to Eq. (34) (`NOMA_RIS_INAC_Arxiv.tex:540–547`), and the loop tests `P(X)` before
+   initializing `X` while keeping `B` fixed across iterations (see `README.md#formalization-notes`).
 -/
 
 public section
@@ -319,6 +320,11 @@ theorem lsmNormalStep_eq_inv_mulVec {n : Type*} [Fintype n] [DecidableEq n]
 /-- Initial state estimate `X₀ : Fin 4 → ℝ` for iterative LSM position estimation. -/
 def lsmInitialEstimate (firstPosition : Bool) (priorPos : EuclideanSpace ℝ (Fin 3)) :
     Fin 4 → ℝ := if firstPosition then 0 else ![priorPos 0, priorPos 1, priorPos 2, 0]
+
+/-- Defining formula for `lsmInitialEstimate`. -/
+theorem lsmInitialEstimate_def (firstPosition : Bool) (priorPos : EuclideanSpace ℝ (Fin 3)) :
+    lsmInitialEstimate firstPosition priorPos =
+      if firstPosition then 0 else ![priorPos 0, priorPos 1, priorPos 2, 0] := by rfl
 
 /-- Cold-start specialization of `lsmInitialEstimate`. -/
 @[simp] theorem lsmInitialEstimate_true (priorPos : EuclideanSpace ℝ (Fin 3)) :

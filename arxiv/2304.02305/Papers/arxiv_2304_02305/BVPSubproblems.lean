@@ -11,9 +11,9 @@ module
 -/
 
 public import Papers.arxiv_2304_02305.Defs
-public import Papers.arxiv_2304_02305.SingularODE
 public import Papers.arxiv_2304_02305.SingularThreshold
 
+import Papers.arxiv_2304_02305.SingularODE
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.Deriv.Comp
@@ -47,14 +47,13 @@ derives the global difference-quotient comparison bounds.
 
 ## Source correspondence
 
-Formalizes Section 3 (`\label{s:tools}`) of `BCM5-arxiv-april2023.tex` (`arXiv:2304.02305`):
-- Thresholds `\eqref{e:stima-def}` and subproblems `\eqref{e:S1}`--`\eqref{e:S4}`, estimates
-  `\eqref{e:stima c0alfa1}`, `\eqref{e:stima calphagamma1}`, `\eqref{e:stima gammabeta}`,
-  `\eqref{e:stima betauno}`: `cStar0Alpha_bounds`..`cStarBetaOne_bounds`.
-- Proposition `\ref{prop:solvability}`: `isSingularBVP_speed_mem_Icc`,
+Formalizes Section 3 of `BCM5-arxiv-april2023.tex` (`arXiv:2304.02305v1`):
+- Thresholds Eq. (3.1) and subproblems Eqs. (3.16), (3.20), (3.23), (3.25), estimates
+  Eqs. (3.19), (3.22), (3.24), (3.26): `cStar0Alpha_bounds`..`cStarBetaOne_bounds`.
+- Proposition 3.1: `isSingularBVP_speed_mem_Icc`,
   `not_exists_isSingularBVP_of_gt`, `exists_isSingularBVP_continuum_of_mem_Ioo`,
   `exists_isSingularBVP_of_mem_Ioo`.
-- Global estimates `\eqref{e:sub-estimates}` and Lemma `\ref{cor:key}`: `lowerBound0Gamma`,
+- Global estimates Eq. (3.28) and Lemma 3.2: `lowerBound0Gamma`,
   `upperBoundGamma1`, `lowerBound0Gamma_le_speedC0`, `speedC1_le_upperBoundGamma1`,
   `speedC1_lt_speedC0_of_upperBound_lt_lowerBound`, `max_sSup_le_speedC1`, `speedC0_le_min_sInf`.
 
@@ -74,74 +73,88 @@ namespace Papers.arxiv_2304_02305
 /-! ## Section 1: Four Subproblem Coefficient Transforms -/
 
 /-- Convection derivative coefficient for the `[0, α]` subproblem under `φ ↦ α - φ`. -/
+@[nolint defsWithUnderscore]
 def hSub1 (α : ℝ) (f : ℝ → ℝ) (φ : ℝ) : ℝ := -derivWithin f (Icc 0 1) (α - φ)
 /-- Definitional unfolding of `hSub1`. -/
 lemma hSub1_def (α : ℝ) (f : ℝ → ℝ) (φ : ℝ) :
     hSub1 α f φ = -derivWithin f (Icc 0 1) (α - φ) := by rfl
 
 /-- Diffusivity coefficient for the `[0, α]` subproblem under `φ ↦ α - φ`. -/
+@[nolint defsWithUnderscore]
 def DSub1 (α : ℝ) (D : ℝ → ℝ) (φ : ℝ) : ℝ := D (α - φ)
 /-- Definitional unfolding of `DSub1`. -/
 lemma DSub1_def (α : ℝ) (D : ℝ → ℝ) (φ : ℝ) : DSub1 α D φ = D (α - φ) := by rfl
 
 /-- Reaction coefficient for the `[0, α]` subproblem under `φ ↦ α - φ`. -/
+@[nolint defsWithUnderscore]
 def gSub1 (α : ℝ) (g : ℝ → ℝ) (φ : ℝ) : ℝ := -g (α - φ)
 /-- Definitional unfolding of `gSub1`. -/
 lemma gSub1_def (α : ℝ) (g : ℝ → ℝ) (φ : ℝ) : gSub1 α g φ = -g (α - φ) := by rfl
 
 /-- Product coefficient `D₁ * g₁` for the `[0, α]` subproblem. -/
+@[nolint defsWithUnderscore]
 def QSub1 (α : ℝ) (D g : ℝ → ℝ) (φ : ℝ) : ℝ := DSub1 α D φ * gSub1 α g φ
 /-- Definitional unfolding of `QSub1`. -/
 lemma QSub1_def (α : ℝ) (D g : ℝ → ℝ) (φ : ℝ) : QSub1 α D g φ = DSub1 α D φ * gSub1 α g φ := by rfl
 
 /-- Convection derivative coefficient for the `[α, γ]` subproblem. -/
+@[nolint defsWithUnderscore]
 def hSub2 (f : ℝ → ℝ) (φ : ℝ) : ℝ := -derivWithin f (Icc 0 1) φ
 /-- Definitional unfolding of `hSub2`. -/
 lemma hSub2_def (f : ℝ → ℝ) (φ : ℝ) : hSub2 f φ = -derivWithin f (Icc 0 1) φ := by rfl
 
 /-- Diffusivity coefficient for the `[α, γ]` subproblem. -/
+@[nolint defsWithUnderscore]
 def DSub2 (D : ℝ → ℝ) (φ : ℝ) : ℝ := -D φ
 /-- Definitional unfolding of `DSub2`. -/
 lemma DSub2_def (D : ℝ → ℝ) (φ : ℝ) : DSub2 D φ = -D φ := by rfl
 
 /-- Reaction coefficient for the `[α, γ]` subproblem. -/
+@[nolint defsWithUnderscore]
 def gSub2 (g : ℝ → ℝ) (φ : ℝ) : ℝ := -g φ
 /-- Definitional unfolding of `gSub2`. -/
 lemma gSub2_def (g : ℝ → ℝ) (φ : ℝ) : gSub2 g φ = -g φ := by rfl
 
 /-- Product coefficient `D₂ * g₂` for the `[α, γ]` subproblem. -/
+@[nolint defsWithUnderscore]
 def QSub2 (D g : ℝ → ℝ) (φ : ℝ) : ℝ := DSub2 D φ * gSub2 g φ
 /-- Definitional unfolding of `QSub2`. -/
 lemma QSub2_def (D g : ℝ → ℝ) (φ : ℝ) : QSub2 D g φ = DSub2 D φ * gSub2 g φ := by rfl
 
 /-- Convection derivative coefficient for the `[γ, β]` subproblem under `φ ↦ γ + β - φ`. -/
+@[nolint defsWithUnderscore]
 def hSub3 (γ β : ℝ) (f : ℝ → ℝ) (φ : ℝ) : ℝ := derivWithin f (Icc 0 1) (γ + β - φ)
 /-- Definitional unfolding of `hSub3`. -/
 lemma hSub3_def (γ β : ℝ) (f : ℝ → ℝ) (φ : ℝ) :
     hSub3 γ β f φ = derivWithin f (Icc 0 1) (γ + β - φ) := by rfl
 
 /-- Diffusivity coefficient for the `[γ, β]` subproblem under `φ ↦ γ + β - φ`. -/
+@[nolint defsWithUnderscore]
 def DSub3 (γ β : ℝ) (D : ℝ → ℝ) (φ : ℝ) : ℝ := -D (γ + β - φ)
 /-- Definitional unfolding of `DSub3`. -/
 lemma DSub3_def (γ β : ℝ) (D : ℝ → ℝ) (φ : ℝ) : DSub3 γ β D φ = -D (γ + β - φ) := by rfl
 
 /-- Reaction coefficient for the `[γ, β]` subproblem under `φ ↦ γ + β - φ`. -/
+@[nolint defsWithUnderscore]
 def gSub3 (γ β : ℝ) (g : ℝ → ℝ) (φ : ℝ) : ℝ := g (γ + β - φ)
 /-- Definitional unfolding of `gSub3`. -/
 lemma gSub3_def (γ β : ℝ) (g : ℝ → ℝ) (φ : ℝ) : gSub3 γ β g φ = g (γ + β - φ) := by rfl
 
 /-- Product coefficient `D₃ * g₃` for the `[γ, β]` subproblem. -/
+@[nolint defsWithUnderscore]
 def QSub3 (γ β : ℝ) (D g : ℝ → ℝ) (φ : ℝ) : ℝ := DSub3 γ β D φ * gSub3 γ β g φ
 /-- Definitional unfolding of `QSub3`. -/
 lemma QSub3_def (γ β : ℝ) (D g : ℝ → ℝ) (φ : ℝ) :
     QSub3 γ β D g φ = DSub3 γ β D φ * gSub3 γ β g φ := by rfl
 
 /-- Convection derivative coefficient for the `[β, 1]` subproblem. -/
+@[nolint defsWithUnderscore]
 def hSub4 (f : ℝ → ℝ) (φ : ℝ) : ℝ := derivWithin f (Icc 0 1) φ
 /-- Definitional unfolding of `hSub4`. -/
 lemma hSub4_def (f : ℝ → ℝ) (φ : ℝ) : hSub4 f φ = derivWithin f (Icc 0 1) φ := by rfl
 
 /-- Product coefficient `D * g` for the `[β, 1]` subproblem. -/
+@[nolint defsWithUnderscore]
 def QSub4 (D g : ℝ → ℝ) (φ : ℝ) : ℝ := D φ * g φ
 /-- Definitional unfolding of `QSub4`. -/
 lemma QSub4_def (D g : ℝ → ℝ) (φ : ℝ) : QSub4 D g φ = D φ * g φ := by rfl
@@ -149,18 +162,21 @@ lemma QSub4_def (D g : ℝ → ℝ) (φ : ℝ) : QSub4 D g φ = D φ * g φ := b
 /-! ## Section 2: Thresholds and Combined Bounds -/
 
 /-- Upper threshold speed `c*_{0,α} = -c̃*_{0,α}` for the `[0, α]` subproblem. -/
+@[nolint defsWithUnderscore]
 def cStar0Alpha (α : ℝ) (f D g : ℝ → ℝ) : ℝ := -singularThreshold 0 α (hSub1 α f) (QSub1 α D g)
 /-- Definitional unfolding of `cStar0Alpha`. -/
 lemma cStar0Alpha_def (α : ℝ) (f D g : ℝ → ℝ) :
     cStar0Alpha α f D g = -singularThreshold 0 α (hSub1 α f) (QSub1 α D g) := by rfl
 
 /-- Upper threshold speed `c*_{α,γ} = -c̃*_{α,γ}` for the `[α, γ]` subproblem. -/
+@[nolint defsWithUnderscore]
 def cStarAlphaGamma (α γ : ℝ) (f D g : ℝ → ℝ) : ℝ := -singularThreshold α γ (hSub2 f) (QSub2 D g)
 /-- Definitional unfolding of `cStarAlphaGamma`. -/
 lemma cStarAlphaGamma_def (α γ : ℝ) (f D g : ℝ → ℝ) :
     cStarAlphaGamma α γ f D g = -singularThreshold α γ (hSub2 f) (QSub2 D g) := by rfl
 
 /-- Lower threshold speed `c*_{γ,β}` for the `[γ, β]` subproblem. -/
+@[nolint defsWithUnderscore]
 def cStarGammaBeta (γ β : ℝ) (f D g : ℝ → ℝ) : ℝ :=
   singularThreshold γ β (hSub3 γ β f) (QSub3 γ β D g)
 /-- Definitional unfolding of `cStarGammaBeta`. -/
@@ -168,24 +184,28 @@ lemma cStarGammaBeta_def (γ β : ℝ) (f D g : ℝ → ℝ) :
     cStarGammaBeta γ β f D g = singularThreshold γ β (hSub3 γ β f) (QSub3 γ β D g) := by rfl
 
 /-- Lower threshold speed `c*_{β,1}` for the `[β, 1]` subproblem. -/
+@[nolint defsWithUnderscore]
 def cStarBetaOne (β : ℝ) (f D g : ℝ → ℝ) : ℝ := singularThreshold β 1 (hSub4 f) (QSub4 D g)
 /-- Definitional unfolding of `cStarBetaOne`. -/
 lemma cStarBetaOne_def (β : ℝ) (f D g : ℝ → ℝ) :
     cStarBetaOne β f D g = singularThreshold β 1 (hSub4 f) (QSub4 D g) := by rfl
 
 /-- Combined upper speed threshold `c₀ = min {c*_{0,α}, c*_{α,γ}}`. -/
+@[nolint defsWithUnderscore]
 def speedC0 (α γ : ℝ) (f D g : ℝ → ℝ) : ℝ := min (cStar0Alpha α f D g) (cStarAlphaGamma α γ f D g)
 /-- Definitional unfolding of `speedC0`. -/
 lemma speedC0_def (α γ : ℝ) (f D g : ℝ → ℝ) :
     speedC0 α γ f D g = min (cStar0Alpha α f D g) (cStarAlphaGamma α γ f D g) := by rfl
 
 /-- Combined lower speed threshold `c₁ = max {c*_{γ,β}, c*_{β,1}}`. -/
+@[nolint defsWithUnderscore]
 def speedC1 (γ β : ℝ) (f D g : ℝ → ℝ) : ℝ := max (cStarGammaBeta γ β f D g) (cStarBetaOne β f D g)
 /-- Definitional unfolding of `speedC1`. -/
 lemma speedC1_def (γ β : ℝ) (f D g : ℝ → ℝ) :
     speedC1 γ β f D g = max (cStarGammaBeta γ β f D g) (cStarBetaOne β f D g) := by rfl
 
 /-- Global lower bound `s_{0,γ} = inf_{[0, γ]} δ(f, α) - 2 sup_{[0, γ]} √(Δ(D g, α))` on `c₀`. -/
+@[nolint defsWithUnderscore]
 def lowerBound0Gamma (α γ : ℝ) (f D g : ℝ → ℝ) : ℝ :=
   sInf (diffQuot f α '' Icc 0 γ) -
     2 * sSup ((fun φ ↦ Real.sqrt (intMeanDiffQuot (fun u ↦ D u * g u) α φ)) '' Icc 0 γ)
@@ -197,6 +217,7 @@ lemma lowerBound0Gamma_def (α γ : ℝ) (f D g : ℝ → ℝ) :
   rfl
 
 /-- Global upper bound `Σ_{γ,1} = sup_{[γ, 1]} δ(f, β) + 2 sup_{[γ, 1]} √(Δ(D g, β))` on `c₁`. -/
+@[nolint defsWithUnderscore]
 def upperBoundGamma1 (γ β : ℝ) (f D g : ℝ → ℝ) : ℝ :=
   sSup (diffQuot f β '' Icc γ 1) +
     2 * sSup ((fun φ ↦ Real.sqrt (intMeanDiffQuot (fun u ↦ D u * g u) β φ)) '' Icc γ 1)

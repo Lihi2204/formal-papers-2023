@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anthony Christiana, Huizheng Guo, Jozef H.
    Przytycki, "Using Fibonacci Numbers and Chebyshev Polynomials to Express Fox Coloring Groups
-   and Alexander-Burau-Fox Modules of Diagrams of Wheel Graphs", arXiv:2310.19979,
+   and Alexander-Burau-Fox Modules of Diagrams of Wheel Graphs", arXiv:2310.19979v2,
    https://arxiv.org/abs/2310.19979. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,13 +21,14 @@ between `ReducedFoxColoringGroup (wheelDiagram n).toPDCode (wheelBaseGen hn)` (`
 row-relation cokernel `(Fin 2 → ℤ) ⧸ LinearMap.range (foxMatrix n)ᵀ.mulVecLin` (Lemma 2.7).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2310_19979
 
 open TauCeti TauCeti.BraidGroup TauCeti.PDCode
 
 /-- Row space of `foxMatrix n` in `Fin 2 → ℤ`. -/
+@[expose]
 def foxRowSpace (n : ℕ) : Submodule ℤ (Fin 2 → ℤ) :=
   Submodule.span ℤ (Set.range (foxMatrix n))
 
@@ -541,38 +542,16 @@ def reducedFoxColoringGroupWheelEquivCokernel {n : ℕ} (hn : 1 ≤ n) :
         rw [wheelFoxCokernelVal_crossingSlotEquiv, wheelFoxCokernelVal_crossingSlotEquiv]
         simpa [wheelFoxCokernelSlotVal, wheelCokernelX, wheelCokernelZ, foxCokernelMk] using hleft)
     (by
-      apply LinearMap.ext fun q ↦ ?_
-      induction q using Submodule.Quotient.induction_on with
-      | H x =>
-        change cokernelToReducedFox hn (reducedFoxToCokernel hn (Submodule.Quotient.mk x)) =
-          Submodule.Quotient.mk x
-        obtain ⟨f, rfl⟩ := Submodule.Quotient.mk_surjective _ x
-        have hf : f = ∑ g : FoxGen (wheelDiagram n).toPDCode, f g • Pi.single g (1 : ℤ) := by
-          ext g; simp [Finset.sum_apply, Pi.single_apply]
-        have hx : (Submodule.Quotient.mk f : FoxColoringGroup (wheelDiagram n).toPDCode) =
-            ∑ g : FoxGen (wheelDiagram n).toPDCode,
-              f g • foxColoringGenerator (wheelDiagram n).toPDCode g := by
-          conv_lhs => rw [hf]
-          change (Submodule.span ℤ (Set.range (foxRelation (wheelDiagram n).toPDCode))).mkQ
-            (∑ g, f g • Pi.single g (1 : ℤ)) = _
-          rw [map_sum]
-          refine Finset.sum_congr rfl fun g _ ↦ ?_
-          rw [map_smul]; rfl
-        rw [hx]
-        change cokernelToReducedFox hn (reducedFoxToCokernel hn
-          ((Submodule.span ℤ
-            {foxColoringGenerator (wheelDiagram n).toPDCode (wheelBaseGen hn)}).mkQ
-              (∑ g, f g • foxColoringGenerator (wheelDiagram n).toPDCode g))) =
-          (Submodule.span ℤ
-            {foxColoringGenerator (wheelDiagram n).toPDCode (wheelBaseGen hn)}).mkQ
-              (∑ g, f g • foxColoringGenerator (wheelDiagram n).toPDCode g)
-        rw [map_sum, map_sum, map_sum]
-        refine Finset.sum_congr rfl fun g _ ↦ ?_
-        rw [map_zsmul, map_zsmul, map_zsmul]
-        congr 1
-        rw [Submodule.mkQ_apply]
-        simp only [reducedFoxToCokernel, Submodule.liftQ_apply,
-          foxColoringLift_foxColoringGenerator]
+      let S := Submodule.span ℤ
+        ({foxColoringGenerator (wheelDiagram n).toPDCode (wheelBaseGen hn)} :
+          Set (FoxColoringGroup (wheelDiagram n).toPDCode))
+      have hcomp :
+          ((cokernelToReducedFox hn).comp (reducedFoxToCokernel hn)).comp S.mkQ =
+            LinearMap.id.comp S.mkQ := by
+        apply FoxColoringGroup.hom_ext
+        intro g
+        simp only [LinearMap.comp_apply, LinearMap.id_apply, S, Submodule.mkQ_apply,
+          reducedFoxToCokernel, Submodule.liftQ_apply, foxColoringLift_foxColoringGenerator]
         rcases g with h | c
         · obtain ⟨⟨i, s⟩, rfl⟩ := (crossingSlotEquiv _).surjective h
           rw [wheelFoxCokernelVal_crossingSlotEquiv]
@@ -648,8 +627,9 @@ def reducedFoxColoringGroupWheelEquivCokernel {n : ℕ} (hn : 1 ≤ n) :
             · simp only [wheelFoxCokernelSlotVal, heven, hdiv, ↓reduceIte]
               change cokernelToReducedFox hn (wheelCokernelY n k) = _
               rw [hliftY, hkfin]
+              dsimp only [qY, mkR]
               have hi_eq : i = ⟨2 * k, by rw [length_wheelBraidWord]; omega⟩ := Fin.ext hk
-              rw [hi_eq]; rfl
+              rw [hi_eq, wheelArcY_def]; rfl
             · simp only [wheelFoxCokernelSlotVal, heven, hdiv, ↓reduceIte]
               change cokernelToReducedFox hn (wheelCokernelX n k) = _
               rw [hliftX, hkfin]
@@ -666,8 +646,9 @@ def reducedFoxColoringGroupWheelEquivCokernel {n : ℕ} (hn : 1 ≤ n) :
             · simp only [wheelFoxCokernelSlotVal, heven, hdiv, ↓reduceIte]
               change cokernelToReducedFox hn (wheelCokernelX n k) = _
               rw [hliftX, hkfin]
+              dsimp only [qX, mkR]
               have hi_eq : i = ⟨2 * k, by rw [length_wheelBraidWord]; omega⟩ := Fin.ext hk
-              rw [hi_eq]; rfl
+              rw [hi_eq, wheelArcX_def]; rfl
           · obtain ⟨k, hk⟩ : ∃ k, i.1 = 2 * k + 1 := ⟨i.1 / 2, by omega⟩
             have hkn : k < n := by omega
             have hkfin : (⟨k % n, Nat.mod_lt k (by omega)⟩ : Fin n) = ⟨k, hkn⟩ :=
@@ -677,8 +658,9 @@ def reducedFoxColoringGroupWheelEquivCokernel {n : ℕ} (hn : 1 ≤ n) :
             · simp only [wheelFoxCokernelSlotVal, hodd, one_ne_zero, hdiv, ↓reduceIte]
               change cokernelToReducedFox hn (wheelCokernelZ n k) = _
               rw [hliftZ, hkfin]
+              dsimp only [qZ, mkR]
               have hi_eq : i = ⟨2 * k + 1, by rw [length_wheelBraidWord]; omega⟩ := Fin.ext hk
-              rw [hi_eq]; rfl
+              rw [hi_eq, wheelArcZ_def]; rfl
             · simp only [wheelFoxCokernelSlotVal, hodd, one_ne_zero, hdiv, ↓reduceIte]
               change cokernelToReducedFox hn ((2 : ℤ) • wheelCokernelZ n k - wheelCokernelX n k) = _
               rw [map_sub, map_zsmul, hliftZ, hliftX, hkfin]
@@ -699,6 +681,9 @@ def reducedFoxColoringGroupWheelEquivCokernel {n : ℕ} (hn : 1 ≤ n) :
               have hi_eq : i = ⟨2 * k + 1, by rw [length_wheelBraidWord]; omega⟩ := Fin.ext hk
               rw [hi_eq, ← wheel_slot_odd_three]; rfl
         · have hc : c.1 < 0 := crossinglessComponentCount_wheelDiagram hn ▸ c.isLt
-          exact absurd hc (by omega))
+          exact absurd hc (by omega)
+      apply LinearMap.ext fun q ↦ ?_
+      induction q using Submodule.Quotient.induction_on with
+      | H x => simpa [S] using LinearMap.congr_fun hcomp x)
 
 end Papers.arxiv_2310_19979

@@ -739,4 +739,8 @@ theorem norm_nonUnitalSeqOp_sub_le (f : C(I, ℝ)) (n : ℕ) :
 
 end NonUnitalWitness
 
+attribute [nolint defsWithUnderscore]
+  unitSquare unitSquareDiag unitSquareFirstSq planarLimitOp planarMaxBernsteinOp
+  nonUnitalLimitOp nonUnitalSeqOp
+
 end Papers.arxiv_2302_04779

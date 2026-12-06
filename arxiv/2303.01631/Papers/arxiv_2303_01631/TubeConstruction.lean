@@ -18,8 +18,10 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Measure.Real
 public import Mathlib.Probability.Moments.Variance
 public import Papers.arxiv_2303_01631.MotionPrimitives
-public import Papers.arxiv_2303_01631.RiskContour
 public import Papers.arxiv_2303_01631.TubeVerification
+
+import PaperLib.Probability.Moments.Cantelli
+import Papers.arxiv_2303_01631.RiskContour
 
 /-!
 # Tube Construction: Parametric Tubes, Binary Search, and Analytical Cantelli Bounds
@@ -103,25 +105,25 @@ Section 3.4):
 ## Source correspondence
 
 In `arXiv:2303.01631v2`, Section 3.4 (`sec/method/method_4_tube_construction.tex`):
-- Parametric ellipsoidal tubes `\eqref{tube}`, discrete-time tube containment
-  `\eqref{eq:tube_constr}`, and 2D disc tubes `\eqref{eq:quad_tube}`: `parametricTube`,
+- Parametric ellipsoidal tubes (Eq. (10), line 3), discrete-time tube containment
+  (Eq. (11), line 7), and 2D disc tubes (Eq. (12), line 12): `parametricTube`,
   `discTube`, `discTube_eq_ellipsoidTube`, `IsTubeContainmentValid`,
   `IsDiscTubeContainmentValid`.
 - Method 1 (Sampling-based empirical verification): `empiricalTubeCount`,
   `IsEmpiricalTubeFeasible`.
 - Binary search for minimum-size tubes: `tubeBinarySearchStep`, `tubeBinarySearchIter`,
   `exists_tubeBinarySearchIter_width_lt`, `discTube_binarySearch_converges`.
-- Method 2 (Analytical Cantelli tube verification `\eqref{eq:tube_size_analytical_2}`):
+- Method 2 (Analytical Cantelli tube verification, Eq. (14), line 36):
   `tubeDeviationRV`, `tubeContainment_step_of_cantelli`, `isTubeContainmentValid_of_cantelli`,
   `discTubeContainment_step_of_moments`, `isDiscTubeContainmentValid_of_moments`.
-- Examples 1 and 2 (`\eqref{eq:dyn1}`, `\eqref{tube_traj_quad}`, `\eqref{eq:dyn2}`):
+- Examples 1 and 2 (Eq. (15), lines 45--50; Eq. (16), lines 53--59; Eq. (17), lines 67--74):
   `underwaterStep_sub_norm_sq`, `groundVehicleStep_tracking_pos_sub_norm_sq`,
   `nonvacuous_underwater_tube_construction`.
 
 ## Formalization notes
 
 - In `sec/method/method_4_tube_construction.tex`
-  (`arXiv:2303.01631v2`), Equation `\eqref{eq:quad_tube}` defines the 2D disc tube of radius $r$
+  (`arXiv:2303.01631v2`), Eq. (12) (lines 11--14) defines the 2D disc tube of radius $r$
   around $\bar{\mathbf{x}}(t)$ as
   $$\mathcal{Q}_\phi(\bar{\mathbf{x}}(t)) =
     \{ \mathbf{x} \in \mathbb{R}^2 : \|(\mathbf{x} - \bar{\mathbf{x}}(t))\|^2 \leq r^2 \}$$
@@ -129,13 +131,13 @@ In `arXiv:2303.01631v2`, Section 3.4 (`sec/method/method_4_tube_construction.tex
   $Q_\phi = r^{-1} I_2$, the quadratic inequality $(\mathbf{x} - \bar{\mathbf{x}}(t))^T Q_\phi
   (\mathbf{x} - \bar{\mathbf{x}}(t)) \leq 1$ expands to
   $\|\mathbf{x} - \bar{\mathbf{x}}(t)\|^2 \leq r$ rather than $\leq r^2$ (coinciding with
-  `\eqref{eq:quad_tube}` only when $r = 1$, as shown in `erratum_discTube_inv_smul_one_iff_eq_one`
+  Eq. (12) only when $r = 1$, as shown in `erratum_discTube_inv_smul_one_iff_eq_one`
   and `erratum_discTube_parameter_exponent_counterexample`). The intended parameterization for
   radius $r > 0$ is $\phi = r^{-2}$ with $Q_\phi = \phi I_2 = r^{-2} I_2$ (or $Q_\phi = \phi^2 I_2$
   with $\phi = r^{-1}$), matching `discTube_eq_ellipsoidTube`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2303_01631
 
@@ -148,6 +150,7 @@ section ParametricAndDiscTubes
 
 /-- Parametric ellipsoidal tube cross-section `ellipsoidTube (Q_fn φ) traj t` parameterized by
 `φ : Φ` along polynomial nominal trajectory `traj : PolyTrajectory n` at time `t : ℝ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def parametricTube {Φ : Type*} {n : ℕ}
     (Q_fn : Φ → Matrix (Fin n) (Fin n) ℝ) (traj : PolyTrajectory n) (φ : Φ) (t : ℝ) :
     Set (EuclideanSpace ℝ (Fin n)) :=
@@ -156,7 +159,7 @@ noncomputable def parametricTube {Φ : Type*} {n : ℕ}
 /-- Definitional characterization of `parametricTube`. -/
 theorem parametricTube_def {Φ : Type*} {n : ℕ}
     (Q_fn : Φ → Matrix (Fin n) (Fin n) ℝ) (traj : PolyTrajectory n) (φ : Φ) (t : ℝ) :
-    parametricTube Q_fn traj φ t = ellipsoidTube (Q_fn φ) traj t := rfl
+    parametricTube Q_fn traj φ t = ellipsoidTube (Q_fn φ) traj t := by rfl
 
 /-- Membership characterization for `parametricTube`. -/
 @[simp, grind =]
@@ -196,19 +199,20 @@ theorem parametricTube_mono_of_le {Φ : Type*} {n : ℕ}
 
 /-- Two-dimensional Euclidean disc tube cross-section
 `{x | ‖x - evalPolyTraj traj t‖ ^ 2 ≤ r ^ 2}` of radius `r` centered at `evalPolyTraj traj t`. -/
+@[nolint defsWithUnderscore]
 noncomputable def discTube (traj : PolyTrajectory 2) (r t : ℝ) :
     Set (EuclideanSpace ℝ (Fin 2)) :=
   {x | ‖x - evalPolyTraj traj t‖ ^ 2 ≤ r ^ 2}
 
 /-- Definitional characterization of `discTube`. -/
 theorem discTube_def (traj : PolyTrajectory 2) (r t : ℝ) :
-    discTube traj r t = {x | ‖x - evalPolyTraj traj t‖ ^ 2 ≤ r ^ 2} := rfl
+    discTube traj r t = {x | ‖x - evalPolyTraj traj t‖ ^ 2 ≤ r ^ 2} := by rfl
 
 /-- Membership characterization for `discTube`. -/
 @[simp, grind =]
 lemma mem_discTube_iff (traj : PolyTrajectory 2) (r t : ℝ)
     (x : EuclideanSpace ℝ (Fin 2)) :
-    x ∈ discTube traj r t ↔ ‖x - evalPolyTraj traj t‖ ^ 2 ≤ r ^ 2 := Iff.rfl
+    x ∈ discTube traj r t ↔ ‖x - evalPolyTraj traj t‖ ^ 2 ≤ r ^ 2 := by rfl
 
 /-- Norm-bound membership characterization for `discTube` when `0 ≤ r`. -/
 theorem mem_discTube_iff_norm_le (traj : PolyTrajectory 2) {r : ℝ} (hr : 0 ≤ r) (t : ℝ)
@@ -260,6 +264,7 @@ section TubeContainmentValidity
 /-- Discrete-time ellipsoidal tube containment validity: at every normalized step `k / T` for
 `k : Fin (T + 1)`, the probability that `X k` lies inside `ellipsoidTube Q traj ((k : ℝ) / T)`
 is at least `1 - Δ_tube`. -/
+@[nolint defsWithUnderscore]
 def IsTubeContainmentValid {Ω : Type*} [MeasurableSpace Ω] {n T : ℕ}
     (μ : Measure Ω) (X : Fin (T + 1) → Ω → EuclideanSpace ℝ (Fin n))
     (Q : Matrix (Fin n) (Fin n) ℝ) (traj : PolyTrajectory n) (Δ_tube : ℝ) : Prop :=
@@ -272,7 +277,7 @@ theorem isTubeContainmentValid_def {Ω : Type*} [MeasurableSpace Ω] {n T : ℕ}
     (Q : Matrix (Fin n) (Fin n) ℝ) (traj : PolyTrajectory n) (Δ_tube : ℝ) :
     IsTubeContainmentValid μ X Q traj Δ_tube =
       (∀ k : Fin (T + 1),
-        1 - Δ_tube ≤ μ.real {ω | X k ω ∈ ellipsoidTube Q traj ((k : ℝ) / T)}) := rfl
+        1 - Δ_tube ≤ μ.real {ω | X k ω ∈ ellipsoidTube Q traj ((k : ℝ) / T)}) := by rfl
 
 /-- Equivalence characterization of `IsTubeContainmentValid`. -/
 @[simp, grind =]
@@ -281,7 +286,7 @@ lemma isTubeContainmentValid_iff {Ω : Type*} [MeasurableSpace Ω] {n T : ℕ}
     (Q : Matrix (Fin n) (Fin n) ℝ) (traj : PolyTrajectory n) (Δ_tube : ℝ) :
     IsTubeContainmentValid μ X Q traj Δ_tube ↔
       ∀ k : Fin (T + 1),
-        1 - Δ_tube ≤ μ.real {ω | X k ω ∈ ellipsoidTube Q traj ((k : ℝ) / T)} := Iff.rfl
+        1 - Δ_tube ≤ μ.real {ω | X k ω ∈ ellipsoidTube Q traj ((k : ℝ) / T)} := by rfl
 
 /-- Antitonicity of `IsTubeContainmentValid` in the Loewner matrix order `Q₁ ≤ Q₂`. -/
 theorem isTubeContainmentValid_mono_of_le {Ω : Type*} [MeasurableSpace Ω] {n T : ℕ}
@@ -306,6 +311,7 @@ theorem isTubeContainmentValid_mono_delta {Ω : Type*} [MeasurableSpace Ω] {n T
 
 /-- Discrete-time 2D disc tube containment validity: at every normalized step `k / T` for
 `k : Fin (T + 1)`, `1 - Δ_tube ≤ μ.real {ω | X k ω ∈ discTube traj r ((k : ℝ) / T)}`. -/
+@[nolint defsWithUnderscore]
 def IsDiscTubeContainmentValid {Ω : Type*} [MeasurableSpace Ω] {T : ℕ}
     (μ : Measure Ω) (X : Fin (T + 1) → Ω → EuclideanSpace ℝ (Fin 2))
     (traj : PolyTrajectory 2) (r Δ_tube : ℝ) : Prop :=
@@ -318,7 +324,7 @@ theorem isDiscTubeContainmentValid_def {Ω : Type*} [MeasurableSpace Ω] {T : �
     (traj : PolyTrajectory 2) (r Δ_tube : ℝ) :
     IsDiscTubeContainmentValid μ X traj r Δ_tube =
       (∀ k : Fin (T + 1),
-        1 - Δ_tube ≤ μ.real {ω | X k ω ∈ discTube traj r ((k : ℝ) / T)}) := rfl
+        1 - Δ_tube ≤ μ.real {ω | X k ω ∈ discTube traj r ((k : ℝ) / T)}) := by rfl
 
 /-- Equivalence characterization of `IsDiscTubeContainmentValid`. -/
 @[simp, grind =]
@@ -327,7 +333,7 @@ lemma isDiscTubeContainmentValid_iff {Ω : Type*} [MeasurableSpace Ω] {T : ℕ}
     (traj : PolyTrajectory 2) (r Δ_tube : ℝ) :
     IsDiscTubeContainmentValid μ X traj r Δ_tube ↔
       ∀ k : Fin (T + 1),
-        1 - Δ_tube ≤ μ.real {ω | X k ω ∈ discTube traj r ((k : ℝ) / T)} := Iff.rfl
+        1 - Δ_tube ≤ μ.real {ω | X k ω ∈ discTube traj r ((k : ℝ) / T)} := by rfl
 
 /-- Equivalence between `IsDiscTubeContainmentValid` for `0 < r` and `IsTubeContainmentValid`
 with isotropic shape matrix `(r ^ 2)⁻¹ • 1`. -/
@@ -380,6 +386,7 @@ end TubeContainmentValidity
 section EmpiricalTubeVerification
 
 /-- Number of sample states `samples j` (`j : Fin N`) lying inside `ellipsoidTube Q traj t`. -/
+@[nolint defsWithUnderscore]
 noncomputable def empiricalTubeCount {n N : ℕ}
     (samples : Fin N → EuclideanSpace ℝ (Fin n)) (Q : Matrix (Fin n) (Fin n) ℝ)
     (traj : PolyTrajectory n) (t : ℝ) : ℕ :=
@@ -391,7 +398,7 @@ theorem empiricalTubeCount_def {n N : ℕ}
     (traj : PolyTrajectory n) (t : ℝ) :
     empiricalTubeCount samples Q traj t =
       (Finset.univ.filter fun j ↦
-        quadForm Q (samples j - evalPolyTraj traj t) ≤ 1).card := rfl
+        quadForm Q (samples j - evalPolyTraj traj t) ≤ 1).card := by rfl
 
 /-- Characterization of `empiricalTubeCount` via set membership in `ellipsoidTube Q traj t`. -/
 theorem empiricalTubeCount_eq_card_mem {n N : ℕ}
@@ -436,6 +443,7 @@ theorem empiricalTubeCount_mono_of_le {n N : ℕ}
 /-- Sampling-based empirical tube feasibility across discrete time nodes `k = 0, ..., T`: at
 every step `k : Fin (T + 1)`, the empirical containment fraction `N_in(k) / N` is at least
 `1 - Δ_tube`. -/
+@[nolint defsWithUnderscore]
 def IsEmpiricalTubeFeasible {n N T : ℕ}
     (samples : Fin (T + 1) → Fin N → EuclideanSpace ℝ (Fin n))
     (Q : Matrix (Fin n) (Fin n) ℝ) (traj : PolyTrajectory n) (Δ_tube : ℝ) : Prop :=
@@ -448,7 +456,7 @@ theorem isEmpiricalTubeFeasible_def {n N T : ℕ}
     (Q : Matrix (Fin n) (Fin n) ℝ) (traj : PolyTrajectory n) (Δ_tube : ℝ) :
     IsEmpiricalTubeFeasible samples Q traj Δ_tube =
       (∀ k : Fin (T + 1),
-        1 - Δ_tube ≤ (empiricalTubeCount (samples k) Q traj ((k : ℝ) / T) : ℝ) / N) := rfl
+        1 - Δ_tube ≤ (empiricalTubeCount (samples k) Q traj ((k : ℝ) / T) : ℝ) / N) := by rfl
 
 /-- Equivalence characterization of `IsEmpiricalTubeFeasible`. -/
 @[simp, grind =]
@@ -457,7 +465,7 @@ lemma isEmpiricalTubeFeasible_iff {n N T : ℕ}
     (Q : Matrix (Fin n) (Fin n) ℝ) (traj : PolyTrajectory n) (Δ_tube : ℝ) :
     IsEmpiricalTubeFeasible samples Q traj Δ_tube ↔
       ∀ k : Fin (T + 1),
-        1 - Δ_tube ≤ (empiricalTubeCount (samples k) Q traj ((k : ℝ) / T) : ℝ) / N := Iff.rfl
+        1 - Δ_tube ≤ (empiricalTubeCount (samples k) Q traj ((k : ℝ) / T) : ℝ) / N := by rfl
 
 /-- Antitonicity of `IsEmpiricalTubeFeasible` in the Loewner matrix order `Q₁ ≤ Q₂`. -/
 theorem isEmpiricalTubeFeasible_mono_of_le {n N T : ℕ}
@@ -479,6 +487,7 @@ section BinarySearch
 /-- One bisection step for a monotone feasibility predicate `P : ℝ → Prop` on interval
 `(bounds.1, bounds.2)`: replaces the upper endpoint by the midpoint `mid` when `P mid` holds,
 and replaces the lower endpoint by `mid` otherwise. -/
+@[nolint defsWithUnderscore]
 noncomputable def tubeBinarySearchStep (P : ℝ → Prop) [DecidablePred P]
     (bounds : ℝ × ℝ) : ℝ × ℝ :=
   let mid := (bounds.1 + bounds.2) / 2
@@ -488,7 +497,7 @@ noncomputable def tubeBinarySearchStep (P : ℝ → Prop) [DecidablePred P]
 theorem tubeBinarySearchStep_def (P : ℝ → Prop) [DecidablePred P] (bounds : ℝ × ℝ) :
     tubeBinarySearchStep P bounds =
       let mid := (bounds.1 + bounds.2) / 2
-      if P mid then (bounds.1, mid) else (mid, bounds.2) := rfl
+      if P mid then (bounds.1, mid) else (mid, bounds.2) := by rfl
 
 /-- Reduction of `tubeBinarySearchStep` when the midpoint satisfies `P`. -/
 @[simp, grind =]
@@ -535,6 +544,7 @@ theorem tubeBinarySearchStep_mem_Icc (P : ℝ → Prop) [DecidablePred P]
 
 /-- `k`-step iterated bisection `tubeBinarySearchIter P k bounds` starting from initial bracket
 `bounds : ℝ × ℝ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def tubeBinarySearchIter (P : ℝ → Prop) [DecidablePred P] :
     ℕ → ℝ × ℝ → ℝ × ℝ
   | 0, bounds => bounds
@@ -555,14 +565,14 @@ theorem tubeBinarySearchIter_def (P : ℝ → Prop) [DecidablePred P]
 /-- Zero-step evaluation of `tubeBinarySearchIter`. -/
 @[simp, grind =]
 lemma tubeBinarySearchIter_zero (P : ℝ → Prop) [DecidablePred P] (bounds : ℝ × ℝ) :
-    tubeBinarySearchIter P 0 bounds = bounds := rfl
+    tubeBinarySearchIter P 0 bounds = bounds := by rfl
 
 /-- Successor-step evaluation of `tubeBinarySearchIter`. -/
 @[simp, grind =]
 lemma tubeBinarySearchIter_succ (P : ℝ → Prop) [DecidablePred P]
     (k : ℕ) (bounds : ℝ × ℝ) :
     tubeBinarySearchIter P (k + 1) bounds =
-      tubeBinarySearchStep P (tubeBinarySearchIter P k bounds) := rfl
+      tubeBinarySearchStep P (tubeBinarySearchIter P k bounds) := by rfl
 
 /-- Ordering preservation along `tubeBinarySearchIter`: if `bounds.1 ≤ bounds.2`, then
 `(tubeBinarySearchIter P k bounds).1 ≤ (tubeBinarySearchIter P k bounds).2` for all `k`. -/
@@ -738,6 +748,7 @@ section AnalyticalTubeVerification
 /-- Ellipsoidal tube deviation random variable
 `z(ω) = (X(ω) - evalPolyTraj traj t)ᵀ Q (X(ω) - evalPolyTraj traj t) - 1`, which is nonpositive
 inside `ellipsoidTube Q traj t` and strictly positive outside. -/
+@[nolint defsWithUnderscore]
 noncomputable def tubeDeviationRV {Ω : Type*} {n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ)
     (traj : PolyTrajectory n) (t : ℝ) (X : Ω → EuclideanSpace ℝ (Fin n)) (ω : Ω) : ℝ :=
   quadForm Q (X ω - evalPolyTraj traj t) - 1
@@ -745,13 +756,13 @@ noncomputable def tubeDeviationRV {Ω : Type*} {n : ℕ} (Q : Matrix (Fin n) (Fi
 /-- Definitional characterization of `tubeDeviationRV`. -/
 theorem tubeDeviationRV_def {Ω : Type*} {n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ)
     (traj : PolyTrajectory n) (t : ℝ) (X : Ω → EuclideanSpace ℝ (Fin n)) :
-    tubeDeviationRV Q traj t X = fun ω ↦ quadForm Q (X ω - evalPolyTraj traj t) - 1 := rfl
+    tubeDeviationRV Q traj t X = fun ω ↦ quadForm Q (X ω - evalPolyTraj traj t) - 1 := by rfl
 
 /-- Pointwise evaluation of `tubeDeviationRV`. -/
 @[simp, grind =]
 lemma tubeDeviationRV_apply {Ω : Type*} {n : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ)
     (traj : PolyTrajectory n) (t : ℝ) (X : Ω → EuclideanSpace ℝ (Fin n)) (ω : Ω) :
-    tubeDeviationRV Q traj t X ω = quadForm Q (X ω - evalPolyTraj traj t) - 1 := rfl
+    tubeDeviationRV Q traj t X ω = quadForm Q (X ω - evalPolyTraj traj t) - 1 := by rfl
 
 /-- Equivalence between escaping `ellipsoidTube Q traj t` and strict positivity of
 `tubeDeviationRV Q traj t X ω`. -/
@@ -1356,9 +1367,10 @@ theorem nonvacuous_empirical_tube_feasibility {n N T : ℕ} (hN : 0 < N)
   linarith
 
 /-- **Source Erratum Characterization (Disc-Tube Parameter Exponent)**: for `0 < r`, the
-parameterization `Q_φ = r⁻¹ • I₂` (`φ = r⁻¹`) from Equation `\eqref{eq:quad_tube}` of
-`arXiv:2303.01631v2` coincides with `discTube traj r t` if and only if `r = 1` (since `Q_φ = r⁻¹ •
-I₂` defines the disc of squared radius `r` rather than `r ^ 2`). -/
+parameterization `Q_φ = r⁻¹ • I₂` (`φ = r⁻¹`) from Eq. (12)
+(`sec/method/method_4_tube_construction.tex`, lines 11--14) of `arXiv:2303.01631v2` coincides with
+`discTube traj r t` if and only if `r = 1` (since `Q_φ = r⁻¹ • I₂` defines the disc of squared
+radius `r` rather than `r ^ 2`). -/
 theorem erratum_discTube_inv_smul_one_iff_eq_one (traj : PolyTrajectory 2)
     {r : ℝ} (hr : 0 < r) (t : ℝ) :
     ellipsoidTube (r⁻¹ • (1 : Matrix (Fin 2) (Fin 2) ℝ)) traj t = discTube traj r t ↔ r = 1 := by

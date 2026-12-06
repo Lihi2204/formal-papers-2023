@@ -1,10 +1,10 @@
 # On the Distribution of Eigenvalues in Families of Cayley Graphs
 
-Formalization in Lean 4 of Matilde Lalín and Anwesh Ray, *On the distribution of eigenvalues in families of Cayley graphs* (`arXiv:2303.11822`, submitted `2023-03-21`, *European J. of Mathematics* 10 (2024), article 49, compiled source `main.tex`), proved in Lean under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s.
+Formalization in Lean 4 of Matilde Lalín and Anwesh Ray, *On the distribution of eigenvalues in families of Cayley graphs* (`arXiv:2303.11822v2`, submitted `2023-03-21`, updated `2024-08-10`, *European J. of Mathematics* 10 (2024), article 49, compiled source `main.tex`), proved in Lean under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s.
 
 ## Formalization Notes
 
-The notes below record the statement discrepancies and proof-level adjustments encountered when formalizing Matilde Lalín and Anwesh Ray, *On the distribution of eigenvalues in families of Cayley graphs* (`arXiv:2303.11822`, `2023-03-21`, `main.tex`). Every discrepancy is backed by a compiling Lean counterexample on genuine Cayley graphs or lattice sets satisfying all standing hypotheses of the paper, together with a sharp amended theorem.
+The notes below record the statement discrepancies and proof-level adjustments encountered when formalizing Matilde Lalín and Anwesh Ray, *On the distribution of eigenvalues in families of Cayley graphs* (`arXiv:2303.11822v2`, `main.tex`). Every statement discrepancy is backed by a compiling Lean counterexample on genuine Cayley graphs or lattice sets satisfying all standing hypotheses of the paper, together with a sharp amended theorem.
 
 ---
 
@@ -71,7 +71,16 @@ The notes below record the statement discrepancies and proof-level adjustments e
 #### 3.2 Interval Containment $[c, d] \subseteq [-k, k]$ (Theorem 1.1 and Sec. 3, `main.tex`, L224, L305–L309)
 - **Source statement**: For $J = [a, b] \subseteq [-r, r]$, claims $[c, d] \subseteq [-k, k]$ where $[c, d] = [(a-1)/2, (b-1)/2]$ when $r = 2k + 1$ is odd.
 - **Counterexample**: `erratum_halfShiftInterval_not_subset` in `MainTheorem.lean` ($r = 3, k = 1, J = [-3, 3] \subseteq [-3, 3]$). Here $[c, d] = [-2, 1] \not\subseteq [-1, 1]$.
-- **Resolution**: `volume_halfBoxInterval_Icc` proves $\mathrm{Vol}(B_k([c, d])) = 2^{-k} \int_c^d \delta^{(k)}(u)\,du$ for all $c \le d$ without restricting $[c, d] \subseteq [-k, k]$, so `main_theorem_A`, `main_theorem_A_cayleyFamily`, and `tendsto_main_theorem_A` hold unconditionally for all $a \le b$.
+- **Resolution**: `volume_halfBoxInterval_Icc` proves $\mathrm{Vol}(B_k([c, d])) = 2^{-k} \int_c^d \delta^{(k)}(u)\,du$ for all $c \le d$ without restricting $[c, d] \subseteq [-k, k]$, so `main_theorem_A`, `main_theorem_A_cayleyFamily`, `tendsto_main_theorem_A`, and `tendsto_main_theorem_A_cayleyFamily` hold unconditionally for all $a \le b$.
+
+#### 3.3 Non-Emptiness Guard $r \le n$ in Theorem 1.1 (`main.tex`, L214, L223–L228, L323)
+- **Source statement**: Theorem 1.1 states the asymptotic "as $n \to \infty$" for $r \ge 2$ (`main.tex:224`), while Section 3 explicitly restricts to odd $n$ with $k \le \frac{n-1}{2}$ (`main.tex:323`).
+- **Resolution**: `main_theorem_A` and `main_theorem_A_cayleyFamily` include the explicit guard `r ≤ n`, which for odd $n$ and $r \ge 2$ is equivalent to $n > 1$ and $k \le (n - 1) / 2$ (`odd_le_iff_two_mul_half_add_one_le`), ensuring the height-$n$ slice of $\mathcal{F}_r$ is nonempty and the spectral ratio has positive denominator (avoiding `0 / 0` totalization).
+
+#### 3.4 $\varepsilon$-Dependence of the Implicit Constant (Theorem 1.1, Lemma 4.2, Prop. 5.4, Thm. 5.5; `main.tex`, L226–L227, L386–L395, L571, L588)
+- **Source statement**: Theorem 1.1 asserts the asymptotic $\int_c^d \delta^{(k)}(u)\,du + O_r(n^{-1+\epsilon})$ and states "where the implicit constant in the error term only depends on $r$" (`main.tex:227`), inheriting `main.tex:386` which writes $d(n) = O(n^\epsilon)$ without $\epsilon$-dependence.
+- **Counterexample**: `erratum_thm1_1_const_depends_on_eps` in `MainTheorem.lean` ($r = 2$, $J = [0, 2] \subseteq [-2, 2]$, $[c, d] = [0, 1] \subseteq [-1, 1]$, along $n = 5^t$). Here $\mathrm{Prob}_{[0,1]}(n, 1) - \frac{1}{2} = \frac{\sum_{m=1}^{n-1} \gcd(m, n)}{2 n (n - 1)} \ge \frac{t}{10\,n}$, so $n \cdot |\mathrm{Prob}_{[0,1]}(n, 1) - \frac{1}{2}|$ grows linearly in $t$ and no single constant $C$ independent of $\epsilon > 0$ can satisfy the bound.
+- **Resolution**: `main_theorem_A`, `main_theorem_A_cayleyFamily`, `probInterval_sub_integral_le_rpow`, `abs_card_allSlicesGoodInterval_sub_le_rpow`, and `card_allSlicesBad_le_rpow` formalize the sharp $O_{r,\epsilon}(n^{-1+\epsilon})$ and $O_{k,\epsilon}(n^{k+\epsilon})$ bounds with $C = C(r, \epsilon) > 0$.
 
 ---
 
@@ -87,15 +96,15 @@ The following two proof steps in `main.tex` are bypassed cleanly without changin
 - **Title**: *On the distribution of eigenvalues in families of Cayley graphs*
 - **Author(s)**: Matilde Lalin, Anwesh Ray
 - **Copyright**: Copyright © 2023 Matilde Lalin, Anwesh Ray (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2303.11822 (`arXiv:2303.11822`); DOI: https://doi.org/10.1007/s40879-024-00763-z; European J. of Mathematics (2024) Volume 10, article number 49
+- **Source**: https://arxiv.org/abs/2303.11822 (`arXiv:2303.11822v2`); DOI: https://doi.org/10.1007/s40879-024-00763-z; European J. of Mathematics (2024) Volume 10, article number 49
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
 - **Covered material**: all definitions, lemmas, propositions, corollaries, and main theorems from Sections 1.1, 3, 4, and 5, together with Section 2.1's undirected Cayley multigraph construction, regularity, adjacency-matrix spectrum, Pontryagin character diagonalization, the Ihara determinant polynomial factorization `iharaDetPoly_eq`, and its quadratic factor roots `iharaQuadFactor_eval_root`.
-- **Statement discrepancies**: nine literal statement discrepancies in `main.tex` (and two proof-step bypasses in Lemma 3.1 and Proposition 5.2) are documented with compiling Lean counterexamples and sharp amended theorems in `## Formalization Notes`.
+- **Statement discrepancies**: ten literal statement discrepancies in `main.tex` (plus the $r \le n$ non-emptiness guard and two proof-step bypasses in Lemma 3.1 and Proposition 5.2) are documented with compiling Lean counterexamples and sharp amended theorems in `## Formalization Notes`.
 
 ## Mathematical Overview
 
@@ -103,19 +112,19 @@ For fixed degree $r \ge 2$ and $k = \lfloor r / 2 \rfloor$, consider the family 
 $$\lambda_m(\vec{a}) = \begin{cases} 2 \tau_m(\vec{a}) & \text{if } r \text{ is even}, \\ 1 + 2 \tau_m(\vec{a}) & \text{if } r \text{ is odd}, \end{cases} \qquad \tau_m(\vec{a}) = \sum_{i=1}^k \cos\!\left(\frac{2\pi m a_i}{n}\right),$$
 indexed by strictly increasing tuples $\vec{a} \in A_k(n)$.
 
-The empirical spectral distribution over height $n$ and interval $J = [a, b]$ reduces to counting pairs $(\vec{a}, m) \in A_k(n) \times \{0, \dots, n - 1\}$ with $\tau_m(\vec{a}) \in I$, where $I = [c, d]$ is $[a/2, b/2]$ (even $r$) or $[(a - 1)/2, (b - 1)/2]$ (odd $r$). Separating slices into good tuples $\mathcal{S}'(n, k, m)$ and bad tuples $\mathcal{S}''(n, k, m)$ yields $\#\mathcal{S}''(n, k) = O_k(n^{k+\varepsilon})$ via Pillai's totient-divisor sum, while the good slices project $k!$-to-$1$ onto lattice points in the half-open cube $B_k = [0, 1/2)^k$. Counting lattice points in the downward-closed cosine-sum regions $B_k(I)$ gives the asymptotic
-$$\frac{\#\{(X, \alpha) \mid X \in \mathcal{F}_r,\, h(X) = n,\, \alpha \in \mathrm{Sp}(X),\, \alpha \in [a, b]\}}{\#\{(X, \alpha) \mid X \in \mathcal{F}_r,\, h(X) = n,\, \alpha \in \mathrm{Sp}(X)\}} = \int_c^d \delta^{(k)}(u)\,du + O_r(n^{-1+\varepsilon})$$
+The empirical spectral distribution over height $n$ and interval $J = [a, b]$ reduces to counting pairs $(\vec{a}, m) \in A_k(n) \times \{0, \dots, n - 1\}$ with $\tau_m(\vec{a}) \in I$, where $I = [c, d]$ is $[a/2, b/2]$ (even $r$) or $[(a - 1)/2, (b - 1)/2]$ (odd $r$). Separating slices into good tuples $\mathcal{S}'(n, k, m)$ and bad tuples $\mathcal{S}''(n, k, m)$ yields $\#\mathcal{S}''(n, k) = O_{k,\varepsilon}(n^{k+\varepsilon})$ via Pillai's totient-divisor sum, while the good slices project $k!$-to-$1$ onto lattice points in the half-open cube $B_k = [0, 1/2)^k$. Counting lattice points in the downward-closed cosine-sum regions $B_k(I)$ gives the asymptotic
+$$\frac{\#\{(X, \alpha) \mid X \in \mathcal{F}_r,\, h(X) = n,\, \alpha \in \mathrm{Sp}(X),\, \alpha \in [a, b]\}}{\#\{(X, \alpha) \mid X \in \mathcal{F}_r,\, h(X) = n,\, \alpha \in \mathrm{Sp}(X)\}} = \int_c^d \delta^{(k)}(u)\,du + O_{r,\varepsilon}(n^{-1+\varepsilon})$$
 for every $\varepsilon > 0$ as odd $n \to \infty$, where $\delta^{(k)}$ is the $k$-fold convolution of the normalized arcsine density $\delta(u) = (\pi \sqrt{1 - u^2})^{-1}$ on $(-1, 1)$.
 
 ## Module Organization
 
-All declarations are exported from the umbrella module [arxiv_2303_11822.lean](Papers/arxiv_2303_11822/) under `namespace Papers.arxiv_2303_11822`.
+All declarations live under `namespace Papers.arxiv_2303_11822` across the six modules in [Papers/arxiv_2303_11822/](Papers/arxiv_2303_11822/) (`MainTheorem` transitively imports the full dependency DAG).
 
 | Module | Source Sections | Key Formalized Contents |
 |:--- |:--- |:--- |
 | [CayleyGraphs.lean](Papers/arxiv_2303_11822/CayleyGraphs.lean) | Sec. 1.1, Sec. 2.1, Sec. 3 | `cayleyGraph`, `isRegularOfDegree_cayleyGraph`, `cayleyAdjMatrix`, `cayleySpectrum`, `cayleySpectrum_eq_map`, `iharaDetPoly_eq`, `iharaQuadFactor_eval_root`, `orderedTuples`, `symmSubsets`, `bijOn_symmSubsetOfTuple`, `tauSum`, `lambdaEig`, `sliceSet`, `allSlices`, `probInterval`, `probSlice`, `sum_count_cayleySpectrum_filter_eq`, Section 2.1 formalization notes counterexamples |
 | [ArcsineConvolution.lean](Papers/arxiv_2303_11822/ArcsineConvolution.lean) | Sec. 1.1, Sec. 3 (Lem. 3.1) | `halfBox`, `halfBoxInterval`, `deltaConvENN`, `deltaConv`, `integrable_deltaConv`, `integral_deltaConv_eq_one`, `volume_halfBoxInterval`, `volume_halfBoxInterval_Icc` |
 | [LatticeGeometry.lean](Papers/arxiv_2303_11822/LatticeGeometry.lean) | Sec. 4 | `latticeNatTuples`, `latticeScale`, `omegaSet`, `omegaDistinctSet`, `omegaPosDistinctSet`, `kappa`, `kappaInt`, `geomPoint`, `sliceGood`, `sliceBad`, `slicePosGood`, `sliceZeroGood`, `allSlicesGood`, `allSlicesBad`, partition cardinality identities |
-| [BadSliceBounds.lean](Papers/arxiv_2303_11822/BadSliceBounds.lean) | Sec. 4 (Lem. 4.1, 4.2, 4.4) | `badSliceConstPoly`, `card_sliceBad_lt`, `card_allSlicesBad_lt_sum_totient_lt_card_divisors`, `card_allSlicesBad_le_rpow`, `choose_sub_one_div_two_ge`, `card_allSlicesBad_div_card_allSlices_le_rpow`, `geomPoint_mem_omegaDistinctSet_and_interval_iff`, `geomPoint_mem_omegaPosDistinctSet_and_interval_iff` |
+| [BadSliceBounds.lean](Papers/arxiv_2303_11822/BadSliceBounds.lean) | Sec. 4 (Lem. 4.1, 4.2, 4.4) | `badSliceConstPoly`, `badSliceConstPoly_eval_pos`, `card_sliceBad_lt`, `card_allSlicesBad_lt_sum_totient_lt_card_divisors`, `card_allSlicesBad_le_rpow`, `choose_sub_one_div_two_ge`, `card_allSlicesBad_div_card_allSlices_le_rpow`, `geomPoint_mem_omegaDistinctSet_and_interval_iff`, `geomPoint_mem_omegaPosDistinctSet_and_interval_iff` |
 | [SliceCounting.lean](Papers/arxiv_2303_11822/SliceCounting.lean) | Sec. 4 (Lem. 4.5, Prop. 4.6, Lem. 4.7, Cor. 4.8) | `liftFiber`, `card_liftFiber`, `card_slicePosGood_eq`, `card_slicePosGoodInterval_eq`, `card_sliceZeroGood_le`, `card_omegaPosDistinctSet_eq`, `exists_surj_omegaPosDistinctSet_to_sliceGood`, `card_slicePosGood_eq_mul_omegaPosDistinctSet`, `abs_card_sliceGood_sub_le`, `abs_card_sliceGoodInterval_sub_le`, Section 4 formalization notes counterexamples |
-| [MainTheorem.lean](Papers/arxiv_2303_11822/MainTheorem.lean) | Sec. 1.1, Sec. 5 (Lem. 5.1, Prop. 5.2–5.4, Thm. 5.5, Thm. 1.1) | `cos_sum_shift_mem_Icc`, `shift_mem_halfBoxInterval`, `abs_card_omegaSetInterval_sub_le`, `abs_card_sliceGoodInterval_sub_mul_le`, `abs_card_allSlicesGoodInterval_sub_le_rpow`, `probInterval_sub_integral_le_rpow`, `tendsto_probInterval`, `cayleyFamilyAtHeight`, `graphSpectrum`, `main_theorem_A`, `main_theorem_A_cayleyFamily`, `tendsto_main_theorem_A`, Section 5 formalization notes counterexamples, non-vacuity witnesses |
+| [MainTheorem.lean](Papers/arxiv_2303_11822/MainTheorem.lean) | Sec. 1.1, Sec. 5 (Lem. 5.1, Prop. 5.2–5.4, Thm. 5.5, Thm. 1.1) | `cos_sum_shift_mem_Icc`, `shift_mem_halfBoxInterval`, `abs_card_omegaSetInterval_sub_le`, `abs_card_sliceGoodInterval_sub_mul_le`, `abs_card_allSlicesGoodInterval_sub_le_rpow`, `probInterval_sub_integral_le_rpow`, `tendsto_probInterval`, `cayleyFamilyAtHeight`, `graphAdjMatrix`, `graphSpectrum`, `main_theorem_A`, `main_theorem_A_cayleyFamily`, `tendsto_main_theorem_A`, `tendsto_main_theorem_A_cayleyFamily`, Section 5 / Theorem 1.1 formalization notes counterexamples (`erratum_thm1_1_const_depends_on_eps`), non-vacuity witnesses |

@@ -40,10 +40,10 @@ boundary restrictions and exact symbolic constants recorded in `README.md#formal
 
 In `arXiv:2309.12649v1`:
 - Section 2.2, lines 239–244: `renyiExtDigit_zero_one_zero_ne`.
-- Section 3, `Theorem \ref{th.3.1}` (lines 529–546), eq. `(3.17)` (lines 750–755), and Appendix A
+- Section 3, `Theorem 3.1` (lines 529–546), eq. `(3.17)` (lines 750–755), and Appendix A
   (lines 1281–1300): `one_div_le_renyiStateError_one_zero`, `renyiInitBound_lt_one_div`,
   `truncation_underestimates_at_two`.
-- Section 4, line 920 and `Corollary \ref{cor.4.3}` (line 1167): `truncation_underestimates_at_two`.
+- Section 4, line 920 and `Corollary 4.3` (line 1167): `truncation_underestimates_at_two`.
 -/
 
 public section
@@ -206,8 +206,7 @@ theorem renyiInitBound_lt_one_div {N : ℕ} (hN : 2 ≤ N) :
   linarith
 
 /-- Strict lower bounds showing that the 3- and 5-digit decimal truncations in
-`Theorem \ref{th.3.1}` and `Corollary \ref{cor.4.3}` at $N = 2$ underestimate the exact
-symbolic constants. -/
+`Theorem 3.1` and `Corollary 4.3` at $N = 2$ underestimate the exact symbolic constants. -/
 theorem truncation_underestimates_at_two :
     (0.171 : ℝ) < renyiKernelSup 2 ∧
       (0.251 : ℝ) < renyiInitBound 2 ∧

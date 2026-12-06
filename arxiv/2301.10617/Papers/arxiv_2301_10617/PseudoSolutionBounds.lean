@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jan Krajíček, "Extended Nullstellensatz
-   proof systems", arXiv:2301.10617v1, https://arxiv.org/abs/2301.10617, DOI:
+   proof systems", arXiv:2301.10617v3, https://arxiv.org/abs/2301.10617, DOI:
    https://doi.org/10.1090/proc/16709. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,14 +28,15 @@ import Mathlib.Tactic.Ring
 # Section 3 (Part 2): Degree-Accuracy Lower Bounds (`ENS` and `UENS`)
 
 This module formalizes the core lower-bound theorems of Section 3 of Jan Krajíček,
-*"Extended Nullstellensatz proof systems"* (`arXiv:2301.10617v1`); minimal-accuracy $S^2$,
-`Problem_15_1_23d`, and Errata 2 continue in `PseudoSolutionApplications`.
+*"Extended Nullstellensatz proof systems"* (`arXiv:2301.10617v3`); minimal-accuracy $S^2$,
+`Problem_15_1_23d`, and the base-2 logarithm verification continue in
+`PseudoSolutionApplications`.
 
 1. **Degree-accuracy lower bound ruling out
    $(d, h + \lceil\log_2 S\rceil, \gamma)$-pseudo-solutions**
-   (Theorem `\label{15.1.23a}`, `no_pseudoSolution_of_ens`, `no_pseudoSolution_of_uens`).
+   (Theorem 3.2, `no_pseudoSolution_of_ens`, `no_pseudoSolution_of_uens`).
 2. **Minimal-accuracy $2 S^2 \le e^{h/p}$ specializations**
-   (Eqs. `\label{20.7.21a}`–`\label{3.6.18a}`, `no_pseudoSolution_of_ens_minimal_accuracy`,
+   (Eqs. (5)–(8), `no_pseudoSolution_of_ens_minimal_accuracy`,
    `no_pseudoSolution_of_uens_minimal_accuracy`).
 
 ## Main declarations
@@ -47,18 +48,17 @@ This module formalizes the core lower-bound theorems of Section 3 of Jan Krají�
 
 ## Source correspondence
 
-- `main.tex` (Theorem `\label{15.1.23a}`,
-  Eqs. `\label{20.7.21a}`–`\label{3.6.18a}`):
+- `main.tex` (Theorem 3.2, Eqs. (5)–(8)):
   `no_pseudoSolution_of_ens`, `no_pseudoSolution_of_ens_minimal_accuracy`,
   `no_pseudoSolution_of_uens`, `no_pseudoSolution_of_uens_minimal_accuracy`.
 
 ## Formalization Notes
 
 - See `PseudoSolutionApplications` (`errata_2_natural_log_insufficient`) for the binary-logarithm
-  (`Nat.clog 2 S`) verification for line 549 of `main.tex`.
+  (`Nat.clog 2 S`) verification for `main.tex:595–599`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2301_10617
 
@@ -643,7 +643,7 @@ end Helpers
 
 section LowerBoundsAndErrata
 
-/-- Theorem `\label{15.1.23a}` (Extended Nullstellensatz): if $\mathcal{F}$ admits a stratified
+/-- Theorem 3.2 (Extended Nullstellensatz): if $\mathcal{F}$ admits a stratified
 `ENS`-refutation of degree $\le d$ and accuracy $h \ge 1$ with $S = |\mathcal{E}|$ companion
 extension polynomials and $S e^{-h/p} < \gamma$, then $\mathcal{F}$ has no
 $(d, h + \lceil \log_2 S \rceil, \gamma)$-pseudo-solution over $\mathbb{F}_p$. -/
@@ -869,8 +869,8 @@ theorem no_pseudoSolution_of_ens {p d e : ℕ} [Fact p.Prime] {σ τ : Type*}
         (T_star.eval ω.toLinearMap).2).card ≤ (Ω.filter fun ω ↦ ¬ Good ω).card by omega)
   exact absurd h1_lt (not_lt.mpr h2_le)
 
-/-- Minimal-accuracy corollary of Theorem `\label{15.1.23a}` (Eqs. `\label{20.7.21a}`–
-`\label{29.8.19b}`): if $2 S^2 \le e^{h/p}$ (so $S e^{-h/p} \le 1/(2S) < S^{-1}$ when $S \ge 1$),
+/-- Minimal-accuracy corollary of Theorem 3.2 (Eqs. (5)–(6)):
+if $2 S^2 \le e^{h/p}$ (so $S e^{-h/p} \le 1/(2S) < S^{-1}$ when $S \ge 1$),
 then $\mathcal{F}$ has no $(d, h + \lceil \log_2 S \rceil, S^{-1})$-pseudo-solution over
 $\mathbb{F}_p$. -/
 theorem no_pseudoSolution_of_ens_minimal_accuracy {p d e : ℕ} [Fact p.Prime] {σ τ : Type*}
@@ -895,7 +895,7 @@ theorem no_pseudoSolution_of_ens_minimal_accuracy {p d e : ℕ} [Fact p.Prime] {
     obtain ⟨ω, _⟩ := (isPseudoSolution_iff.mp hps).1
     exact false_of_nsRefutation_empty_ext hE0 pf.refutation hdeg ω
 
-/-- Theorem `\label{15.1.23a}` for Unstructured Extended Nullstellensatz (`UENS`): if $\mathcal{F}$
+/-- Theorem 3.2 for Unstructured Extended Nullstellensatz (`UENS`): if $\mathcal{F}$
 admits a `UENS`-refutation of degree $\le d$ and accuracy $h \ge 1$ with $S = |\mathcal{E}|$
 unstructured extension polynomials and $S e^{-h/p} < \gamma$, then $\mathcal{F}$ has no
 $(d, h + \lceil \log_2 S \rceil, \gamma)$-pseudo-solution over $\mathbb{F}_p$. -/
@@ -1207,7 +1207,7 @@ theorem no_pseudoSolution_of_uens {p d e : ℕ} [Fact p.Prime] {σ τ : Type*}
         (T_star.eval ω.toLinearMap).2).card ≤ (Ω.filter fun ω ↦ ¬ Good ω).card by omega)
   exact absurd h1_lt (not_lt.mpr h2_le)
 
-/-- Minimal-accuracy corollary of Theorem `\label{15.1.23a}` for `UENS`: if $2 S^2 \le e^{h/p}$
+/-- Minimal-accuracy corollary of Theorem 3.2 for `UENS`: if $2 S^2 \le e^{h/p}$
 (so $S e^{-h/p} \le 1/(2S) < S^{-1}$ when $S \ge 1$), then $\mathcal{F}$ has no
 $(d, h + \lceil \log_2 S \rceil, S^{-1})$-pseudo-solution over $\mathbb{F}_p$. -/
 theorem no_pseudoSolution_of_uens_minimal_accuracy {p d e : ℕ} [Fact p.Prime] {σ τ : Type*}

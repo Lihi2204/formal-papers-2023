@@ -13,7 +13,9 @@ Section 5). This Lean 4 file is an AI-generated formalization adapted from the s
 preprint; the source authors do not endorse this adaptation (no endorsement).
 -/
 
-public import Papers.arxiv_2306_06050.Defs
+public import PaperLib.Optimization.GomoryCut.Disjunction
+public import PaperLib.Optimization.GomoryCut.Inequality
+public import PaperLib.Optimization.GomoryCut.SimplexTableau
 
 /-!
 # Notation Discrepancy Witnesses and Repaired Formulations (`arXiv:2306.06050v2`)

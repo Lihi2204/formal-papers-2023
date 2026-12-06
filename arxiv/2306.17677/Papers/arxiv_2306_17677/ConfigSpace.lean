@@ -44,7 +44,7 @@ particle permutations (`SmoothMap.compCLM`), and canonical polynomial embeddings
 
 ## Source correspondence
 
-- `main.tex`, Section 1.1 (L241–290).
+- `main.tex`, Section II.A (L241–290).
 
 ## Formalization notes
 

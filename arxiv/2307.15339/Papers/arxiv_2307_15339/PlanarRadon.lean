@@ -29,7 +29,7 @@ import TauCeti.MeasureTheory.Constructions.HaarToSphere
 /-!
 # Planar Radon Transform and Unsigned Radon Cumulative Distribution Transform (R-CDT)
 
-This module formalizes Sections 2.3 (`\label{prelim_c}`) and 2.4 (`\label{prelim_d}`) of
+This module formalizes Sections 2.3 and 2.4 of
 `arXiv:2307.15339v1` under standard Lean axioms:
 
 1. **Planar Radon transform and inversion**: `radon2D` (wrapping
@@ -42,11 +42,11 @@ This module formalizes Sections 2.3 (`\label{prelim_c}`) and 2.4 (`\label{prelim
    `radon2D_angularFourier_ramp_inversion`) together with non-existence of an $L^1$ ramp filter
    (`not_exists_integrable_fourier_eq_abs`).
 2. **Unsigned Radon CDT (R-CDT)**: `rcdtTransform`, defining projection integral identity
-   (eq. `\label{eq:rcdt}`), `L¹(ℝ²)` injectivity (`rcdtTransform_inj_ae`), slicewise and full 2D
+   (eq. (2.8)), `L¹(ℝ²)` injectivity (`rcdtTransform_inj_ae`), slicewise and full 2D
    inversion (`rcdtInverseSlice`, `rcdtInverseSlice_rcdtTransform`,
-   `rcdtTransform_fourier_ramp_inversion`, eq. `\label{Radon_CDT_Inv}`), 2-sliced Wasserstein
+   `rcdtTransform_fourier_ramp_inversion`, eq. (2.9)), 2-sliced Wasserstein
    distance `slicedWassersteinDist`, Property II-D.1, and Property II-D.2
-   (eq. `\label{eq: rcdtembedding}`).
+   (eq. (2.12)).
 
 ## Main declarations
 
@@ -68,12 +68,11 @@ This module formalizes Sections 2.3 (`\label{prelim_c}`) and 2.4 (`\label{prelim
 
 ## Source correspondence
 
-- `arXiv:2307.15339v1`, Section 2.3 (`\label{prelim_c}`, eq. (2.4), eq. `\label{radon_inv}`,
-  Property II-C.1 `\label{eq:Rtheta}`) and Section 2.4 (`\label{prelim_d}`, eq. `\label{eq:rcdt}`,
-  eq. `\label{Radon_CDT_Inv}`, Properties II-D.1 and II-D.2 `\label{eq: rcdtembedding}`).
+- `arXiv:2307.15339v1`, Section 2.3 (eq. (2.5), eq. (2.6), Property II-C.1 eq. (2.7)) and
+  Section 2.4 (eq. (2.8), eq. (2.9), Properties II-D.1 and II-D.2 eq. (2.12)).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set
 open scoped ENNReal NNReal RealInnerProductSpace Topology FourierTransform
@@ -84,17 +83,18 @@ section PlanarRadon
 
 /-- Planar Radon transform `radon2D s θ t = ∫ u, s (t cos θ - u sin θ, t sin θ + u cos θ)`
 wrapping `MeasureTheory.planarRadonTransform`. -/
+@[nolint defsWithUnderscore]
 noncomputable def radon2D (s : ℝ × ℝ → ℝ) (θ t : ℝ) : ℝ :=
   MeasureTheory.planarRadonTransform s θ t
 
 /-- Function-level unfolding of `radon2D`. -/
 theorem radon2D_def (s : ℝ × ℝ → ℝ) (θ : ℝ) :
-    radon2D s θ = MeasureTheory.planarRadonTransform s θ := rfl
+    radon2D s θ = MeasureTheory.planarRadonTransform s θ := by rfl
 
 /-- Pointwise evaluation of `radon2D`. -/
 @[simp, grind =]
 theorem radon2D_apply (s : ℝ × ℝ → ℝ) (θ t : ℝ) :
-    radon2D s θ t = MeasureTheory.planarRadonTransform s θ t := rfl
+    radon2D s θ t = MeasureTheory.planarRadonTransform s θ t := by rfl
 
 /-- Nonnegativity of `radon2D` for nonnegative planar images. -/
 theorem radon2D_nonneg {s : ℝ × ℝ → ℝ} (hs : ∀ xy, 0 ≤ s xy) (θ t : ℝ) :
@@ -130,7 +130,7 @@ theorem integrable_radon2D {s : ℝ × ℝ → ℝ} (hs : Integrable s volume) (
     Integrable (radon2D s θ) volume :=
   MeasureTheory.integrable_planarRadonTransform hs θ
 
-/-- Property II-C.1 (`\label{eq:Rtheta}`): for any `s ∈ L^1(ℝ × ℝ)` and angle `θ`,
+/-- Property II-C.1 (eq. (2.7)): for any `s ∈ L^1(ℝ × ℝ)` and angle `θ`,
 `∫ t, radon2D s θ t = ∫ xy, s xy`. -/
 theorem radon2D_integral_eq {s : ℝ × ℝ → ℝ} (hs : Integrable s volume) (θ : ℝ) :
     (∫ t : ℝ, radon2D s θ t) = ∫ xy : ℝ × ℝ, s xy := by
@@ -159,7 +159,7 @@ theorem radon2D_integral_eq {s : ℝ × ℝ → ℝ} (hs : Integrable s volume) 
     simp only [Complex.reCLM_apply, Complex.ofReal_re]
   rw [← hre1, hrad, hre2]
 
-/-- Intensity equality between any two angles `θ₁, θ₂` (eq. `\label{eq:Rtheta}`). -/
+/-- Intensity equality between any two angles `θ₁, θ₂` (eq. (2.7)). -/
 theorem radon2D_integral_eq_angle {s : ℝ × ℝ → ℝ} (hs : Integrable s volume) (θ₁ θ₂ : ℝ) :
     (∫ t : ℝ, radon2D s θ₁ t) = ∫ t : ℝ, radon2D s θ₂ t := by
   rw [radon2D_integral_eq hs θ₁, radon2D_integral_eq hs θ₂]
@@ -557,7 +557,8 @@ theorem exists_radon_range_obstruction :
     congr 1 with t
     have hsl : g.slice ⟨θ, hθ⟩ = 1 := ite_eq_right_iff.mpr fun h ↦ absurd h hne
     have hder : deriv (1 : IncreasingDiffeo1D) t = 1 := by
-      change deriv id t = 1
+      have h1 : ((1 : IncreasingDiffeo1D) : ℝ → ℝ) = id := funext IncreasingDiffeo1D.one_apply
+      rw [h1]
       exact congrFun deriv_id'' t
     rw [hsl, IncreasingDiffeo1D.one_apply, hder, one_mul, hrad_s]
   have hm_0 : (∫ t : ℝ, t ^ 2 * radon2D f 0 t) =
@@ -606,7 +607,7 @@ theorem exists_radon_range_obstruction :
   linarith
 
 /-- No `L¹(ℝ)` ramp filter `w` can satisfy `𝓕 w ξ = |ξ|` for all `ξ ∈ ℝ` (see Erratum 4 on
-eq. `\label{radon_inv}`, `main.tex:386–389`). -/
+eq. (2.6), `main.tex:386–389`). -/
 theorem not_exists_integrable_fourier_eq_abs :
     ¬ ∃ w : ℝ → ℂ, Integrable w volume ∧ ∀ ξ : ℝ, 𝓕 w ξ = ((|ξ| : ℝ) : ℂ) := by
   rintro ⟨w, _, hw⟩
@@ -632,13 +633,14 @@ theorem not_exists_integrable_angularFourier1D_eq_abs :
 
 /-- Unfiltered backprojection over `[0, π]`:
 `radon2DBackprojection s xy = ∫ θ in Set.Icc 0 π, radon2D s θ (xy.1 * cos θ + xy.2 * sin θ)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def radon2DBackprojection (s : ℝ × ℝ → ℝ) (xy : ℝ × ℝ) : ℝ :=
   ∫ θ in Set.Icc (0 : ℝ) Real.pi, radon2D s θ (xy.1 * Real.cos θ + xy.2 * Real.sin θ)
 
 /-- Pointwise evaluation of `radon2DBackprojection`. -/
 theorem radon2DBackprojection_apply (s : ℝ × ℝ → ℝ) (xy : ℝ × ℝ) :
     radon2DBackprojection s xy =
-      ∫ θ in Set.Icc (0 : ℝ) Real.pi, radon2D s θ (xy.1 * Real.cos θ + xy.2 * Real.sin θ) :=
+      ∫ θ in Set.Icc (0 : ℝ) Real.pi, radon2D s θ (xy.1 * Real.cos θ + xy.2 * Real.sin θ) := by
   rfl
 
 private lemma unitCircleMap_add_pi_coe (θ : ℝ) :
@@ -742,7 +744,7 @@ theorem radon2DBackprojection_eq_two_pi_mul_invSqrtLaplacian {s : ℝ × ℝ →
   rw [radon2DBackprojection_eq_half_realDualRadonTransform s xy hθ_int, hnorm]
   ring
 
-/-- Rigorous Fourier-domain polar ramp-filter Radon inversion (eq. `\label{radon_inv}` in unitary
+/-- Rigorous Fourier-domain polar ramp-filter Radon inversion (eq. (2.6) in unitary
 Fourier convention): for `s ∈ L¹(ℝ²)` continuous at `xy` with integrable 2D Fourier transform
 `𝓕 F ∈ L¹(ℝ²)`,
 `(s xy : ℂ) = ∫ θ in Set.Icc 0 π, ∫ σ : ℝ, |σ| * exp(2πi σ (x·cos θ + y·sin θ)) *
@@ -975,7 +977,7 @@ theorem radon2D_fourier_ramp_inversion_re {s : ℝ × ℝ → ℝ} (hs : Integra
           𝓕 (fun t : ℝ ↦ (radon2D s θ t : ℂ)) σ).re := by
   exact congrArg Complex.re (radon2D_fourier_ramp_inversion hs hF_four hs_cont)
 
-/-- Angular-frequency Fourier ramp-filter Radon inversion (eq. `\label{radon_inv}` in signal
+/-- Angular-frequency Fourier ramp-filter Radon inversion (eq. (2.6) in signal
 processing `angularFourier1D` convention, displaying the exact `1 / (4π²)` prefactor omitted in
 `main.tex:387`):
 `(s xy : ℂ) = (1 / (4π²)) * ∫ θ in Set.Icc 0 π, ∫ ξ : ℝ, |ξ| * exp(i ξ (x cos θ + y sin θ)) *
@@ -1184,22 +1186,23 @@ end PlanarRadon
 
 section Rcdt
 
-/-- Unsigned Radon Cumulative Distribution Transform (R-CDT, eq. `\label{eq:rcdt}`,
+/-- Unsigned Radon Cumulative Distribution Transform (R-CDT, eq. (2.8),
 `main.tex:401–403`): applies 1D CDT along the `t` variable of the Radon projections at each
 angle `θ ∈ [0, π]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rcdtTransform (r s : ℝ × ℝ → ℝ) (θ : Set.Icc (0 : ℝ) Real.pi) (t : ℝ) : ℝ :=
   cdt1D (radon2D s θ.1) (radon2D r θ.1) t
 
 /-- Function-level unfolding of `rcdtTransform`. -/
 theorem rcdtTransform_def (r s : ℝ × ℝ → ℝ) :
-    rcdtTransform r s = fun θ t ↦ cdt1D (radon2D s θ.1) (radon2D r θ.1) t := rfl
+    rcdtTransform r s = fun θ t ↦ cdt1D (radon2D s θ.1) (radon2D r θ.1) t := by rfl
 
 /-- Pointwise evaluation of `rcdtTransform`. -/
 @[simp, grind =]
 theorem rcdtTransform_apply (r s : ℝ × ℝ → ℝ) (θ : Set.Icc (0 : ℝ) Real.pi) (t : ℝ) :
-    rcdtTransform r s θ t = cdt1D (radon2D s θ.1) (radon2D r θ.1) t := rfl
+    rcdtTransform r s θ t = cdt1D (radon2D s θ.1) (radon2D r θ.1) t := by rfl
 
-/-- Defining CDF equation for R-CDT (eq. `\label{eq:rcdt}`):
+/-- Defining CDF equation for R-CDT (eq. (2.8)):
 `∫_{-∞}^{rcdtTransform r s θ t} radon2D s θ.1 u du = ∫_{-∞}^t radon2D r θ.1 u du`. -/
 theorem setIntegral_Iic_rcdtTransform {r s : ℝ × ℝ → ℝ}
     (hs_nonneg : ∀ xy, 0 ≤ s xy) (hs_int : Integrable s volume) (hs_one : ∫ xy, s xy = 1)
@@ -1245,10 +1248,11 @@ theorem rcdtTransform_inj_ae_of_eq {r s₁ s₂ : ℝ × ℝ → ℝ}
   rcdtTransform_inj_ae hr_nonneg hr_int hr_pos hs₁_nonneg hs₁_int hs₂_nonneg hs₂_int hmass
     fun θ ↦ EventuallyEq.of_eq (congrFun heq θ)
 
-/-- Slicewise inverse R-CDT sinogram reconstruction (eq. `\label{Radon_CDT_Inv}`,
+/-- Slicewise inverse R-CDT sinogram reconstruction (eq. (2.9),
 `main.tex:415–417`): given an R-CDT `T : [0, π] → ℝ → ℝ`, computes at each `(θ, t)` the
 derivative-weighted reference slice
 `(genInv (T θ))'(t) * (radon2D r θ.1 (genInv (T θ) t) / ∫ r)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rcdtInverseSlice (r : ℝ × ℝ → ℝ) (T : Set.Icc (0 : ℝ) Real.pi → ℝ → ℝ)
     (θ : Set.Icc (0 : ℝ) Real.pi) (t : ℝ) : ℝ :=
   deriv (genInv (T θ)) t * (radon2D r θ.1 (genInv (T θ) t) / ∫ u : ℝ, radon2D r θ.1 u)
@@ -1257,7 +1261,7 @@ noncomputable def rcdtInverseSlice (r : ℝ × ℝ → ℝ) (T : Set.Icc (0 : �
 theorem rcdtInverseSlice_apply (r : ℝ × ℝ → ℝ) (T : Set.Icc (0 : ℝ) Real.pi → ℝ → ℝ)
     (θ : Set.Icc (0 : ℝ) Real.pi) (t : ℝ) :
     rcdtInverseSlice r T θ t =
-      deriv (genInv (T θ)) t * (radon2D r θ.1 (genInv (T θ) t) / ∫ u : ℝ, radon2D r θ.1 u) :=
+      deriv (genInv (T θ)) t * (radon2D r θ.1 (genInv (T θ) t) / ∫ u : ℝ, radon2D r θ.1 u) := by
   rfl
 
 /-- Normalization simplification of `rcdtInverseSlice` when `∫ r = 1`. -/
@@ -1291,7 +1295,7 @@ theorem rcdtInverseSlice_rcdtTransform_of_continuousAt {r s : ℝ × ℝ → ℝ
   rw [← hrec]
   ring
 
-/-- Slicewise R-CDT inverse formula (eq. `\label{Radon_CDT_Inv}`, `main.tex:415–417`): recovers
+/-- Slicewise R-CDT inverse formula (eq. (2.9), `main.tex:415–417`): recovers
 `radon2D s θ.1 t` pointwise whenever `genInv (rcdtTransform r s θ)` is differentiable at `t`. -/
 theorem rcdtInverseSlice_rcdtTransform {r s : ℝ × ℝ → ℝ}
     (hs_nonneg : ∀ xy, 0 ≤ s xy) (hs_int : Integrable s volume) (hs_one : ∫ xy, s xy = 1)
@@ -1305,7 +1309,7 @@ theorem rcdtInverseSlice_rcdtTransform {r s : ℝ × ℝ → ℝ}
   rcdtInverseSlice_rcdtTransform_of_continuousAt hs_nonneg hs_int hs_one hr_pos hr_int hr_cont
     hs_cont hdiff.continuousAt
 
-/-- Full 2D R-CDT inversion (eq. `\label{Radon_CDT_Inv}` combined with `\label{radon_inv}`):
+/-- Full 2D R-CDT inversion (eq. (2.9) combined with eq. (2.6)):
 reconstructs `(s xy : ℂ)` by polar Fourier ramp-filter inversion applied to `rcdtInverseSlice`. -/
 theorem rcdtTransform_fourier_ramp_inversion {r s : ℝ × ℝ → ℝ}
     (hs_nonneg : ∀ xy, 0 ≤ s xy) (hs_int : Integrable s volume) (hs_one : ∫ xy, s xy = 1)
@@ -1368,6 +1372,7 @@ theorem rcdtTransform_comp_diffeo {r s s_g : ℝ × ℝ → ℝ} (g : AngleDiffe
 
 /-- 2-Sliced Wasserstein distance squared `SW_2^2(s₁, s₂) = ∫_{0}^{π} W_2^2(\tilde{s₁}(·, θ),
 \tilde{s₂}(·, θ)) dθ` between two nonnegative images `s₁, s₂ : ℝ × ℝ → ℝ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def slicedWassersteinDistSq (s₁ s₂ : ℝ × ℝ → ℝ) : ℝ :=
   ∫ θ in Set.Icc (0 : ℝ) Real.pi,
     (TauCeti.wassersteinEDist 2
@@ -1378,16 +1383,17 @@ theorem slicedWassersteinDistSq_def (s₁ s₂ : ℝ × ℝ → ℝ) :
     slicedWassersteinDistSq s₁ s₂ =
       ∫ θ in Set.Icc (0 : ℝ) Real.pi,
         (TauCeti.wassersteinEDist 2
-          (normDensityMeasure (radon2D s₁ θ)) (normDensityMeasure (radon2D s₂ θ))).toReal ^ 2 :=
+          (normDensityMeasure (radon2D s₁ θ)) (normDensityMeasure (radon2D s₂ θ))).toReal ^ 2 := by
   rfl
 
 /-- 2-Sliced Wasserstein distance `SW_2(s₁, s₂)` between two nonnegative images. -/
+@[nolint defsWithUnderscore]
 noncomputable def slicedWassersteinDist (s₁ s₂ : ℝ × ℝ → ℝ) : ℝ :=
   Real.sqrt (slicedWassersteinDistSq s₁ s₂)
 
 /-- Definitional unfolding of `slicedWassersteinDist`. -/
 theorem slicedWassersteinDist_def (s₁ s₂ : ℝ × ℝ → ℝ) :
-    slicedWassersteinDist s₁ s₂ = Real.sqrt (slicedWassersteinDistSq s₁ s₂) := rfl
+    slicedWassersteinDist s₁ s₂ = Real.sqrt (slicedWassersteinDistSq s₁ s₂) := by rfl
 
 /-- Self-distance vanishes: `slicedWassersteinDist s s = 0`. -/
 @[simp]
@@ -1411,7 +1417,7 @@ theorem sq_slicedWassersteinDist (s₁ s₂ : ℝ × ℝ → ℝ) :
     slicedWassersteinDist s₁ s₂ ^ 2 = slicedWassersteinDistSq s₁ s₂ :=
   Real.sq_sqrt (slicedWassersteinDistSq_nonneg s₁ s₂)
 
-/-- Property II-D.2 (R-CDT isometric embedding, eq. `\label{eq: rcdtembedding}`, `main.tex:454`):
+/-- Property II-D.2 (R-CDT isometric embedding, eq. (2.12), `main.tex:454`):
 for nonnegative `L^1(ℝ^2)` images `s₁, s₂` with finite second moments on every Radon slice and
 normalized positive reference image `r` (`∫ r = 1`),
 `SW_2^2(s₁, s₂) = ∫_0^π ∫_ℝ ((rcdtTransform r s₁ θ t - rcdtTransform r s₂ θ t) *

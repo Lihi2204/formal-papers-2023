@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ashutosh Shukla, Erhan Kutanoglu, John J.
    Hasenbein, "Scenario-based Optimization Models for Power Grid Resilience to Extreme Flooding
-   Events", arXiv:2302.10408, https://arxiv.org/abs/2302.10408. Original paper copyright (c)
+   Events", arXiv:2302.10408v1, https://arxiv.org/abs/2302.10408. Original paper copyright (c)
    2023 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,9 +21,9 @@ import Mathlib.Tactic.Ring
 
 Two-stage stochastic optimization (`SO`), two-stage robust optimization (`RO`) and its epigraph
 reformulation, multi-year disaster management (`DM_SO`, `DM_RO`),
-scaling invariance, fundamental inequalities `\label{eq:robust_feasible}` and
-`\label{eq:equal_load_shed}` with exact equality characterizations, and uncertain-probability
-hedging (`arXiv:2302.10408`, Sections 3.4--3.6 and 5.3).
+scaling invariance, fundamental inequalities Eq. (8b) (`model.tex:243`) and
+Eq. (8d) (`model.tex:245`) with exact equality characterizations, and uncertain-probability
+hedging (`arXiv:2302.10408v1`, Sections 3.4--3.6 and 5.3).
 
 ## Main declarations
 
@@ -48,7 +48,7 @@ Corresponds to `model.tex` and `results.tex`.
 
 ## Formalization Notes
 
-See `README.md#formalization-notes` for why equality in `\label{eq:equal_load_shed}` requires
+See `README.md#formalization-notes` for why equality in Eq. (8d) (`model.tex:245, 251`) requires
 strictly positive scenario weights `∀ k, 0 < p k`.
 -/
 
@@ -128,7 +128,7 @@ theorem soObjective_tightenHardeningPlan {I J R K : Type*} [Fintype J] [Fintype 
       soObjective G Δ p plan := by
   simp only [soObjective_apply]
   refine Finset.sum_congr rfl fun k _ ↦ ?_
-  rw [gridRecourse_tightenHardeningPlan]
+  rw [gridRecourse_tightenHardeningPlan G Δ k plan]
 
 /-- Optimal value `L_SO^*` of the two-stage stochastic optimization model,
 defined directly on `Optimization.recourseOptVal`. -/
@@ -179,7 +179,8 @@ theorem exists_eq_roObjective {I J R K : Type*} [Fintype J] [Fintype R] [Finite 
     [Nonempty K] [DecidableEq J] (G : SubstationGrid I J R) (Δ : I → K → ℕ)
     (plan : HardeningPlan I) :
     ∃ k : K, gridRecourse G Δ k plan = roObjective G Δ plan := by
-  exact Set.Nonempty.csSup_mem (Set.range_nonempty _) (Set.finite_range _)
+  exact Set.Nonempty.csSup_mem (Set.range_nonempty (fun k : K ↦ gridRecourse G Δ k plan))
+    (Set.finite_range _)
 
 theorem roObjective_nonneg {I J R K : Type*} [Fintype J] [Fintype R] [Finite K] [Nonempty K]
     [DecidableEq J] {G : SubstationGrid I J R} (hG : IsValidGrid G) (Δ : I → K → ℕ)
@@ -222,7 +223,7 @@ theorem roOptVal_nonneg {I J R K : Type*} [Fintype I] [Fintype J] [Fintype R] [F
   rintro _ ⟨plan, _, rfl⟩
   exact roObjective_nonneg hG Δ plan
 
-/-- Epigraph feasibility predicate for `\label{epigraph_constraint}`:
+/-- Epigraph feasibility predicate for Eq. (5) (`model.tex:204-206`):
 `plan ∈ X(I)` and `τ ≥ L(plan, k)` for all `k : K`. -/
 def IsROEpigraphFeasible {I J R K : Type*} [Fintype I] [Fintype J] [Fintype R] [DecidableEq J]
     (G : SubstationGrid I J R) (Δ : I → K → ℕ) (budget : ℝ) (plan : HardeningPlan I)
@@ -363,7 +364,7 @@ theorem isMinOn_smul_roObjective_iff {I J R K : Type*} [Fintype I] [Fintype J] [
       IsMinOn (roObjective G Δ) (firstStageFeasibleSet G Δ budget) xStar := by
   simp only [isMinOn_iff, mul_le_mul_iff_right₀ hω]
 
-/-- First inequality `\label{eq:robust_feasible}`: for any first-stage feasible plan `xR`,
+/-- First inequality Eq. (8b) (`model.tex:243`): for any first-stage feasible plan `xR`,
 `soOptVal ≤ soObjective G Δ p xR`. -/
 theorem soOptVal_le_soObjective {I J R K : Type*} [Fintype I] [Fintype J] [Fintype R] [Fintype K]
     [DecidableEq J] (G : SubstationGrid I J R) (Δ : I → K → ℕ) (budget : ℝ) (p : K → ℝ)
@@ -376,7 +377,7 @@ theorem soOptVal_le_soObjective {I J R K : Type*} [Fintype I] [Fintype J] [Finty
       (recourseObjective p (gridRecourse G Δ))).bddBelow
   exact recourseOptVal_le hBdd hx
 
-/-- Equality characterization for `\label{eq:robust_feasible}`: `soOptVal = soObjective xR` iff
+/-- Equality characterization for Eq. (8b) (`model.tex:243, 251`): `soOptVal = soObjective xR` iff
 `xR` is optimal for SO. -/
 theorem soOptVal_eq_soObjective_iff_isMinOn {I J R K : Type*} [Fintype I] [Fintype J] [Fintype R]
     [Fintype K] [DecidableEq J] {G : SubstationGrid I J R} {Δ : I → K → ℕ} {budget : ℝ}
@@ -391,7 +392,7 @@ theorem soOptVal_eq_soObjective_iff_isMinOn {I J R K : Type*} [Fintype I] [Finty
     rw [soOptVal_def]
     exact recourseOptVal_eq_of_isMinOn hMin hx
 
-/-- Second inequality `\label{eq:equal_load_shed}`: for any `IsProbWeights p` and plan `xR`,
+/-- Second inequality Eq. (8d) (`model.tex:245`): for any `IsProbWeights p` and plan `xR`,
 `soObjective G Δ p xR ≤ roObjective G Δ xR`. -/
 theorem soObjective_le_roObjective {I J R K : Type*} [Fintype J] [Fintype R] [Fintype K]
     [DecidableEq J] (G : SubstationGrid I J R) (Δ : I → K → ℕ) {p : K → ℝ}
@@ -400,7 +401,7 @@ theorem soObjective_le_roObjective {I J R K : Type*} [Fintype J] [Fintype R] [Fi
   rw [soObjective_def, ← recourseObjective_const hp (roObjective G Δ xR) xR]
   exact recourseObjective_mono hp.nonneg fun k ↦ le_roObjective G Δ xR k
 
-/-- Exact support characterization of equality in `\label{eq:equal_load_shed}`: under
+/-- Exact support characterization of equality in Eq. (8d) (`model.tex:245, 251`): under
 `IsProbWeights p`, `soObjective = roObjective` iff every scenario with positive weight `p k > 0`
 attains `roObjective`. -/
 theorem soObjective_eq_roObjective_iff_forall_pos {I J R K : Type*} [Fintype J] [Fintype R]
@@ -432,7 +433,7 @@ theorem soObjective_eq_roObjective_iff_forall_pos {I J R K : Type*} [Fintype J] 
     linarith
 
 /-- Under strictly positive scenario probabilities `∀ k, 0 < p k`, equality holds in
-`\label{eq:equal_load_shed}` iff load shed is equal across all scenarios (`model.tex`, line 251). -/
+Eq. (8d) (`model.tex:245, 251`) iff load shed is equal across all scenarios. -/
 theorem soObjective_eq_roObjective_iff_all_equal {I J R K : Type*} [Fintype J] [Fintype R]
     [Fintype K] [DecidableEq J] (G : SubstationGrid I J R) (Δ : I → K → ℕ) {p : K → ℝ}
     (hp : IsProbWeights p) (hPos : ∀ k : K, 0 < p k) (xR : HardeningPlan I) :

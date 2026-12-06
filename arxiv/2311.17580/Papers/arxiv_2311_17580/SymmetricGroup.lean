@@ -82,7 +82,7 @@ Coverage of `main.tex` (`arXiv:2311.17580v1`):
     `MeasureTheory.isFoelnerSeq_finitarySymFolnerSeq`,
     `MeasureTheory.exists_orbit_epsEntropy_le_epsEntropy_finPerm`,
     `MeasureTheory.log_log_card_le_scalingEntropyFun_finitarySymFolnerSeq`.
-  - Equation (15) (`\label{eq_lowboundsym}`, `lines 355–358`):
+  - Equation (19) (`lines 355–358`):
     `MeasureTheory.finitary_sym_scalingEntropy_ge_log_log`,
     `MeasureTheory.hasScalingEntropyGap_finitarySymFolnerSeq`.
 
@@ -898,7 +898,8 @@ theorem hasScalingEntropyGap_finitarySymFolnerSeq (p : ℕ) [Fact p.Prime] (hp2 
 theorem hasScalingEntropyGapGroup_finitary_nat :
     HasScalingEntropyGapGroup (Equiv.Perm.finitary ℕ) := by
   have : Fact (Nat.Prime 3) := ⟨by decide⟩
-  exact ⟨finitarySymFolnerSeq 3, hasScalingEntropyGap_finitarySymFolnerSeq 3 (by decide)⟩
+  exact hasScalingEntropyGapGroup_iff.mpr
+    ⟨finitarySymFolnerSeq 3, hasScalingEntropyGap_finitarySymFolnerSeq 3 (by decide)⟩
 
 /-- For every countably infinite index type `ι`, the finitary symmetric group
 `Equiv.Perm.finitary ι` has a scaling entropy growth gap. -/

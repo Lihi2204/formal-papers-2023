@@ -23,20 +23,26 @@ dominance bridge, and the two variable-branching reversal theorems from Subsecti
 5.1 of Mark Turner, Timo Berthold, Mathieu Besançon, and Thorsten Koch, *"Branching via Cutting
 Plane Selection: Improving Hybrid Branching"* (`arXiv:2306.06050v2`):
 
-1. **Full strong branching choice and extended-real gain bridge**: `IsFullStrongBranchChoice`,
-   `isFullStrongBranchChoice_def`, `isFullStrongBranchChoice_iff`,
-   `exists_isFullStrongBranchChoice`, `strongBranchMinGainEReal_eq_coe_strongBranchMinGain`,
-   and `isFullStrongBranchChoice_iff_strongBranchMinGainEReal`.
+1. **Full strong branching choice (`EReal`) and Achterberg (2005) variants**:
+   `IsFullStrongBranchChoice` (maximizing `strongBranchMinGainEReal` in `EReal` so infeasible
+   child LPs evaluate to `⊤`), `IsFullStrongBranchChoiceWith`, `IsFullStrongWeightedBranchChoice`
+   (Achterberg 2005 `μ`-weighted gain), `IsFullStrongProductBranchChoice` (Achterberg 2005
+   `ε`-product score), `exists_isFullStrongBranchChoice`,
+   `strongBranchMinGainEReal_eq_coe_strongBranchMinGain`,
+   `isFullStrongBranchChoice_iff_strongBranchMinGainEReal`, and
+   `isFullStrongBranchChoice_iff_strongBranchMinGain`.
 2. **Weak-GMI cut-vector and half-space dominance bridge**: `weakGmiCutVec_nonbasic_eq`,
    `gmiCutVec_singleton_eq_intersectionCutVec`, `weakGmiBranchScore_eq_one_div_norm_weakGmiCutVec`,
    `weakGmiBranchScore_eq_one_div_norm_nonbasicWeakGmiCutVec`,
    `weakGmiBranchScore_eq_cutEfficacy_nonbasicWeakGmi`, and
    `gmiCutHalfspace_subset_weakGmiCutHalfspace`.
 3. **Objective-freeness versus strong-branching objective sensitivity**:
-   `exists_strongBranch_objective_reversal` on `Fin 3 × Fin 7`, where both elementary child LP
-   subproblems are nonempty and both `strongBranchMinGain` and `strongBranchMinGainEReal` (so
-   `IsFullStrongBranchChoice`) flip between `0` under `c₁` and `1` under `c₂` while
-   `gmiBranchScore` and `weakGmiBranchScore` are objective-independent.
+   `exists_strongBranch_objective_reversal` and `exists_strongBranch_achterberg_objective_reversal`
+   on `Fin 3 × Fin 7`, where both elementary child LP subproblems are nonempty and
+   `strongBranchMinGain`, `strongBranchMinGainEReal`, `strongBranchWeightedGainEReal`
+   (`μ ∈ [0, 1]`), and `strongBranchProductScoreEReal` (`ε ∈ [0, 1)`) all flip between `0` under
+   `c₁` and `1` under `c₂` while `gmiBranchScore` and `weakGmiBranchScore` are
+   objective-independent.
 4. **Strengthening ranking reversal between weak-GMI and GMI branching**:
    `exists_gmi_vs_weakGmi_branching_reversal` on `Fin 2 × Fin 5`, where modular GMI strengthening
    reverses candidate selection from `1` under `IsWeakGMIBranchChoice` (`1 / √160 < 1 / √116`) to
@@ -53,23 +59,59 @@ open scoped Matrix
 
 namespace Papers.arxiv_2306_06050
 
-/-! ### 1. Full strong branching choice and extended-real gain equivalence -/
+/-! ### 1. Full strong branching choice (`EReal`) and Achterberg (2005) variants -/
 
 section FullStrongBranchingChoice
-variable {n : Type*} [Fintype n] [DecidableEq n]
+variable {n : Type*}
+
+/-- Generic strong-branching greedy variable selection maximizing an `EReal`-valued
+child-LP score function `score c P xLP` over `cands`. -/
+def IsFullStrongBranchChoiceWith
+    (score : (n → ℝ) → Set (n → ℝ) → (n → ℝ) → n → EReal)
+    (cands : Finset n) (c : n → ℝ) (P : Set (n → ℝ)) (xLP : n → ℝ) (j : n) : Prop :=
+  j ∈ cands ∧ ∀ k ∈ cands, score c P xLP k ≤ score c P xLP j
+
+/-- Definitional equality for `IsFullStrongBranchChoiceWith`. -/
+theorem isFullStrongBranchChoiceWith_def
+    (score : (n → ℝ) → Set (n → ℝ) → (n → ℝ) → n → EReal)
+    (cands : Finset n) (c : n → ℝ) (P : Set (n → ℝ)) (xLP : n → ℝ) (j : n) :
+    IsFullStrongBranchChoiceWith score cands c P xLP j =
+      (j ∈ cands ∧ ∀ k ∈ cands, score c P xLP k ≤ score c P xLP j) := by
+  unfold IsFullStrongBranchChoiceWith; rfl
+
+/-- Logical equivalence characterization of `IsFullStrongBranchChoiceWith`. -/
+@[simp, grind =]
+theorem isFullStrongBranchChoiceWith_iff
+    {score : (n → ℝ) → Set (n → ℝ) → (n → ℝ) → n → EReal}
+    {cands : Finset n} {c : n → ℝ} {P : Set (n → ℝ)} {xLP : n → ℝ} {j : n} :
+    IsFullStrongBranchChoiceWith score cands c P xLP j ↔
+      j ∈ cands ∧ ∀ k ∈ cands, score c P xLP k ≤ score c P xLP j := by
+  unfold IsFullStrongBranchChoiceWith; rfl
+
+/-- Every nonempty finite candidate set admits a maximizer for any `EReal` score. -/
+theorem exists_isFullStrongBranchChoiceWith
+    (score : (n → ℝ) → Set (n → ℝ) → (n → ℝ) → n → EReal)
+    {cands : Finset n} (hne : cands.Nonempty) (c : n → ℝ) (P : Set (n → ℝ)) (xLP : n → ℝ) :
+    ∃ j, IsFullStrongBranchChoiceWith score cands c P xLP j := by
+  simpa only [isFullStrongBranchChoiceWith_iff] using
+    Finset.exists_max_image cands (score c P xLP) hne
+
+variable [Fintype n] [DecidableEq n]
 
 /-- Greedy variable selection by full strong branching: `j` belongs to `cands` and maximizes
-`strongBranchMinGain c P xLP` across `cands`. -/
+the extended-real minimum dual-bound gain `strongBranchMinGainEReal c P xLP` across `cands`
+(avoiding `Real.sInf ∅ = 0` totalization on infeasible child LPs). -/
 def IsFullStrongBranchChoice (cands : Finset n) (c : n → ℝ) (P : Set (n → ℝ))
     (xLP : n → ℝ) (j : n) : Prop :=
-  j ∈ cands ∧ ∀ k ∈ cands, strongBranchMinGain c P xLP k ≤ strongBranchMinGain c P xLP j
+  j ∈ cands ∧ ∀ k ∈ cands,
+    strongBranchMinGainEReal c P xLP k ≤ strongBranchMinGainEReal c P xLP j
 
 /-- Definitional equality for `IsFullStrongBranchChoice`. -/
 theorem isFullStrongBranchChoice_def (cands : Finset n) (c : n → ℝ) (P : Set (n → ℝ))
     (xLP : n → ℝ) (j : n) :
     IsFullStrongBranchChoice cands c P xLP j =
       (j ∈ cands ∧ ∀ k ∈ cands,
-        strongBranchMinGain c P xLP k ≤ strongBranchMinGain c P xLP j) := by
+        strongBranchMinGainEReal c P xLP k ≤ strongBranchMinGainEReal c P xLP j) := by
   unfold IsFullStrongBranchChoice; rfl
 
 /-- Logical equivalence characterization of `IsFullStrongBranchChoice`. -/
@@ -78,7 +120,7 @@ theorem isFullStrongBranchChoice_iff {cands : Finset n} {c : n → ℝ} {P : Set
     {xLP : n → ℝ} {j : n} :
     IsFullStrongBranchChoice cands c P xLP j ↔
       j ∈ cands ∧ ∀ k ∈ cands,
-        strongBranchMinGain c P xLP k ≤ strongBranchMinGain c P xLP j := by
+        strongBranchMinGainEReal c P xLP k ≤ strongBranchMinGainEReal c P xLP j := by
   unfold IsFullStrongBranchChoice; rfl
 
 /-- Every nonempty finite candidate set admits a full strong branching maximizer. -/
@@ -86,27 +128,65 @@ theorem exists_isFullStrongBranchChoice {cands : Finset n} (hne : cands.Nonempty
     (c : n → ℝ) (P : Set (n → ℝ)) (xLP : n → ℝ) :
     ∃ j, IsFullStrongBranchChoice cands c P xLP j := by
   simpa only [isFullStrongBranchChoice_iff] using
-    Finset.exists_max_image cands (strongBranchMinGain c P xLP) hne
+    Finset.exists_max_image cands (strongBranchMinGainEReal c P xLP) hne
 
-omit [DecidableEq n] in
-private lemma milpOptValue_eq_coe_sInf {c : n → ℝ} {S : Set (n → ℝ)} {xLP : n → ℝ}
-    (hS : S.Nonempty) (hlow : ∀ x ∈ S, c ⬝ᵥ xLP ≤ c ⬝ᵥ x) :
-    milpOptValue c S = ((sInf ((fun x ↦ c ⬝ᵥ x) '' S) : ℝ) : EReal) := by
-  have hbd : BddBelow ((fun x ↦ c ⬝ᵥ x) '' S) := ⟨c ⬝ᵥ xLP, forall_mem_image.mpr hlow⟩
-  refine le_antisymm ?_ (le_milpOptValue_iff.mpr fun x hx ↦
-    EReal.coe_le_coe_iff.mpr (csInf_le hbd ⟨x, hx, rfl⟩))
-  obtain ⟨x₀, hx₀⟩ := hS
-  have hne_top : milpOptValue c S ≠ ⊤ :=
-    ne_top_of_le_ne_top (EReal.coe_ne_top _) (milpOptValue_le_of_mem hx₀)
-  have hne_bot : milpOptValue c S ≠ ⊥ :=
-    ne_bot_of_le_ne_bot (EReal.coe_ne_bot _)
-      (le_milpOptValue_iff.mpr fun x hx ↦ EReal.coe_le_coe_iff.mpr (hlow x hx))
-  have hcoe : ((milpOptValue c S).toReal : EReal) = milpOptValue c S :=
-    EReal.coe_toReal hne_top hne_bot
-  rw [← hcoe, EReal.coe_le_coe_iff]
-  refine le_csInf ⟨c ⬝ᵥ x₀, x₀, hx₀, rfl⟩ (forall_mem_image.mpr fun x hx ↦ ?_)
-  rw [← EReal.coe_le_coe_iff, hcoe]
-  exact milpOptValue_le_of_mem hx
+/-- Full strong branching variable selection under Achterberg (2005)'s `μ`-weighted dual-bound
+gain `strongBranchWeightedGainEReal μ`. -/
+def IsFullStrongWeightedBranchChoice (μ : ℝ) (cands : Finset n) (c : n → ℝ) (P : Set (n → ℝ))
+    (xLP : n → ℝ) (j : n) : Prop :=
+  IsFullStrongBranchChoiceWith (strongBranchWeightedGainEReal μ) cands c P xLP j
+
+/-- Definitional equality for `IsFullStrongWeightedBranchChoice`. -/
+theorem isFullStrongWeightedBranchChoice_def (μ : ℝ) (cands : Finset n) (c : n → ℝ)
+    (P : Set (n → ℝ)) (xLP : n → ℝ) (j : n) :
+    IsFullStrongWeightedBranchChoice μ cands c P xLP j =
+      (j ∈ cands ∧ ∀ k ∈ cands,
+        strongBranchWeightedGainEReal μ c P xLP k ≤
+          strongBranchWeightedGainEReal μ c P xLP j) := by
+  unfold IsFullStrongWeightedBranchChoice IsFullStrongBranchChoiceWith; rfl
+
+/-- Logical equivalence characterization of `IsFullStrongWeightedBranchChoice`. -/
+@[simp, grind =]
+theorem isFullStrongWeightedBranchChoice_iff {μ : ℝ} {cands : Finset n} {c : n → ℝ}
+    {P : Set (n → ℝ)} {xLP : n → ℝ} {j : n} :
+    IsFullStrongWeightedBranchChoice μ cands c P xLP j ↔
+      j ∈ cands ∧ ∀ k ∈ cands,
+        strongBranchWeightedGainEReal μ c P xLP k ≤
+          strongBranchWeightedGainEReal μ c P xLP j := by
+  unfold IsFullStrongWeightedBranchChoice IsFullStrongBranchChoiceWith; rfl
+
+/-- At `μ = 0`, `IsFullStrongWeightedBranchChoice 0` coincides with `IsFullStrongBranchChoice`. -/
+theorem isFullStrongWeightedBranchChoice_zero_iff {cands : Finset n} {c : n → ℝ}
+    {P : Set (n → ℝ)} {xLP : n → ℝ} {j : n} :
+    IsFullStrongWeightedBranchChoice 0 cands c P xLP j ↔
+      IsFullStrongBranchChoice cands c P xLP j := by
+  simp only [isFullStrongWeightedBranchChoice_iff, isFullStrongBranchChoice_iff,
+    strongBranchWeightedGainEReal_zero]
+
+/-- Full strong branching variable selection under Achterberg (2005)'s `ε`-product dual-bound
+score `strongBranchProductScoreEReal ε`. -/
+def IsFullStrongProductBranchChoice (ε : ℝ) (cands : Finset n) (c : n → ℝ) (P : Set (n → ℝ))
+    (xLP : n → ℝ) (j : n) : Prop :=
+  IsFullStrongBranchChoiceWith (strongBranchProductScoreEReal ε) cands c P xLP j
+
+/-- Definitional equality for `IsFullStrongProductBranchChoice`. -/
+theorem isFullStrongProductBranchChoice_def (ε : ℝ) (cands : Finset n) (c : n → ℝ)
+    (P : Set (n → ℝ)) (xLP : n → ℝ) (j : n) :
+    IsFullStrongProductBranchChoice ε cands c P xLP j =
+      (j ∈ cands ∧ ∀ k ∈ cands,
+        strongBranchProductScoreEReal ε c P xLP k ≤
+          strongBranchProductScoreEReal ε c P xLP j) := by
+  unfold IsFullStrongProductBranchChoice IsFullStrongBranchChoiceWith; rfl
+
+/-- Logical equivalence characterization of `IsFullStrongProductBranchChoice`. -/
+@[simp, grind =]
+theorem isFullStrongProductBranchChoice_iff {ε : ℝ} {cands : Finset n} {c : n → ℝ}
+    {P : Set (n → ℝ)} {xLP : n → ℝ} {j : n} :
+    IsFullStrongProductBranchChoice ε cands c P xLP j ↔
+      j ∈ cands ∧ ∀ k ∈ cands,
+        strongBranchProductScoreEReal ε c P xLP k ≤
+          strongBranchProductScoreEReal ε c P xLP j := by
+  unfold IsFullStrongProductBranchChoice IsFullStrongBranchChoiceWith; rfl
 
 /-- When `xLP` minimizes `c ⬝ᵥ ·` on `P` and both elementary child LP subproblems are nonempty,
 `strongBranchMinGainEReal c P xLP j` coincides with the `EReal` coercion of
@@ -116,33 +196,80 @@ theorem strongBranchMinGainEReal_eq_coe_strongBranchMinGain {c : n → ℝ} {P :
     (hL : (splitLeft P (elemSplitVec j) ⌊xLP j⌋).Nonempty)
     (hR : (splitRight P (elemSplitVec j) ⌊xLP j⌋).Nonempty) :
     strongBranchMinGainEReal c P xLP j = ((strongBranchMinGain c P xLP j : ℝ) : EReal) := by
-  have hL_val : strongBranchDownVal c P j xLP =
-      ((sInf ((fun x ↦ c ⬝ᵥ x) '' splitLeft P (elemSplitVec j) ⌊xLP j⌋) : ℝ) : EReal) := by
-    rw [strongBranchDownVal_def]
-    exact milpOptValue_eq_coe_sInf hL fun x hx ↦ hopt x (mem_splitLeft_iff.mp hx).1
-  have hR_val : strongBranchUpVal c P j xLP =
-      ((sInf ((fun x ↦ c ⬝ᵥ x) '' splitRight P (elemSplitVec j) ⌊xLP j⌋) : ℝ) : EReal) := by
-    rw [strongBranchUpVal_def]
-    exact milpOptValue_eq_coe_sInf hR fun x hx ↦ hopt x (mem_splitRight_iff.mp hx).1
-  have hmono : Monotone (fun r : ℝ ↦ (r : EReal)) := fun _ _ h ↦ EReal.coe_le_coe_iff.mpr h
-  rw [strongBranchMinGainEReal_def, hL_val, hR_val, ← hmono.map_min, ← EReal.coe_sub,
-    ← min_sub_sub_right, ← strongBranchMinGain_def]
+  obtain ⟨xL, hxL⟩ := hL
+  obtain ⟨xR, hxR⟩ := hR
+  have hL_le : strongBranchDownVal c P j xLP ≤ ((c ⬝ᵥ xL : ℝ) : EReal) := by
+    rw [strongBranchDownVal_def]; exact milpOptValue_le_of_mem hxL
+  have hR_le : strongBranchUpVal c P j xLP ≤ ((c ⬝ᵥ xR : ℝ) : EReal) := by
+    rw [strongBranchUpVal_def]; exact milpOptValue_le_of_mem hxR
+  have hmin_le : min (strongBranchDownVal c P j xLP) (strongBranchUpVal c P j xLP) ≤
+      ((c ⬝ᵥ xL : ℝ) : EReal) := le_trans (min_le_left _ _) hL_le
+  have hsub_ne_top : strongBranchMinGainEReal c P xLP j ≠ ⊤ := by
+    rw [strongBranchMinGainEReal_def]
+    exact ne_top_of_le_ne_top (EReal.coe_ne_top (c ⬝ᵥ xL - c ⬝ᵥ xLP))
+      (by
+        rw [EReal.coe_sub]
+        simpa only [sub_eq_add_neg] using
+          add_le_add hmin_le (le_refl (-((c ⬝ᵥ xLP : ℝ) : EReal))))
+  have hsub_ne_bot : strongBranchMinGainEReal c P xLP j ≠ ⊥ :=
+    ne_bot_of_le_ne_bot (EReal.coe_ne_bot 0) (strongBranchMinGainEReal_nonneg hopt)
+  rw [strongBranchMinGain_def]
+  exact (EReal.coe_toReal hsub_ne_top hsub_ne_bot).symm
+
+/-- `IsFullStrongBranchChoice` is definitionally equivalent to maximizing
+`strongBranchMinGainEReal c P xLP` over `cands` (generalizing the bounded-nonempty real
+equivalence). -/
+theorem isFullStrongBranchChoice_iff_strongBranchMinGainEReal {cands : Finset n} {c : n → ℝ}
+    {P : Set (n → ℝ)} {xLP : n → ℝ} {j : n} (_hopt : ∀ x ∈ P, c ⬝ᵥ xLP ≤ c ⬝ᵥ x)
+    (_hchild : ∀ k ∈ cands, (splitLeft P (elemSplitVec k) ⌊xLP k⌋).Nonempty ∧
+      (splitRight P (elemSplitVec k) ⌊xLP k⌋).Nonempty) :
+    IsFullStrongBranchChoice cands c P xLP j ↔
+      j ∈ cands ∧ ∀ k ∈ cands,
+        strongBranchMinGainEReal c P xLP k ≤ strongBranchMinGainEReal c P xLP j :=
+  isFullStrongBranchChoice_iff
 
 /-- Under LP optimality of `xLP` on `P` and child LP nonemptiness across `cands`,
-`IsFullStrongBranchChoice` is equivalent to maximizing `strongBranchMinGainEReal c P xLP` over
+`IsFullStrongBranchChoice` is equivalent to maximizing `strongBranchMinGain c P xLP` over
 `cands`. -/
-theorem isFullStrongBranchChoice_iff_strongBranchMinGainEReal {cands : Finset n} {c : n → ℝ}
+theorem isFullStrongBranchChoice_iff_strongBranchMinGain {cands : Finset n} {c : n → ℝ}
     {P : Set (n → ℝ)} {xLP : n → ℝ} {j : n} (hopt : ∀ x ∈ P, c ⬝ᵥ xLP ≤ c ⬝ᵥ x)
     (hchild : ∀ k ∈ cands, (splitLeft P (elemSplitVec k) ⌊xLP k⌋).Nonempty ∧
       (splitRight P (elemSplitVec k) ⌊xLP k⌋).Nonempty) :
     IsFullStrongBranchChoice cands c P xLP j ↔
       j ∈ cands ∧ ∀ k ∈ cands,
-        strongBranchMinGainEReal c P xLP k ≤ strongBranchMinGainEReal c P xLP j := by
+        strongBranchMinGain c P xLP k ≤ strongBranchMinGain c P xLP j := by
   rw [isFullStrongBranchChoice_iff]
   refine and_congr_right fun hj ↦ forall_congr' fun k ↦ imp_congr_right fun hk ↦ ?_
   rw [strongBranchMinGainEReal_eq_coe_strongBranchMinGain hopt (hchild k hk).1 (hchild k hk).2,
     strongBranchMinGainEReal_eq_coe_strongBranchMinGain hopt (hchild j hj).1 (hchild j hj).2,
     EReal.coe_le_coe_iff]
+
+/-- Whenever candidate `j` has both child LP subproblems infeasible (e.g. an immediate node
+pruning candidate) while `xLP` is LP-optimal on `P`, `IsFullStrongBranchChoice` selects `j` over
+all candidates with finite child LP values (without `Real.sInf ∅ = 0` distortion). -/
+theorem isFullStrongBranchChoice_of_both_children_empty {cands : Finset n} {c : n → ℝ}
+    {P : Set (n → ℝ)} {xLP : n → ℝ} {j : n} (hj : j ∈ cands)
+    (hL : splitLeft P (elemSplitVec j) ⌊xLP j⌋ = ∅)
+    (hR : splitRight P (elemSplitVec j) ⌊xLP j⌋ = ∅) :
+    IsFullStrongBranchChoice cands c P xLP j := by
+  refine isFullStrongBranchChoice_iff.mpr ⟨hj, fun k _ ↦ ?_⟩
+  rw [strongBranchMinGainEReal_eq_top_of_empty c P xLP j hL hR]
+  exact le_top
+
+/-- Whenever candidate `j` has at least one infeasible child LP subproblem and `xLP` is LP-optimal
+on `P`, Achterberg's weighted (`0 < μ ≤ 1`) and product (`0 < ε`) strong-branching rules assign
+`j` score `⊤` and select `j` over every candidate in `cands`. -/
+theorem isFullStrongWeighted_and_product_of_child_empty {cands : Finset n} {c : n → ℝ}
+    {P : Set (n → ℝ)} {xLP : n → ℝ} {j : n} (hj : j ∈ cands)
+    (hopt : ∀ x ∈ P, c ⬝ᵥ xLP ≤ c ⬝ᵥ x)
+    (hinf : splitLeft P (elemSplitVec j) ⌊xLP j⌋ = ∅ ∨
+      splitRight P (elemSplitVec j) ⌊xLP j⌋ = ∅) :
+    (∀ {μ : ℝ}, 0 < μ → μ ≤ 1 → IsFullStrongWeightedBranchChoice μ cands c P xLP j) ∧
+      (∀ {ε : ℝ}, 0 < ε → IsFullStrongProductBranchChoice ε cands c P xLP j) := by
+  refine ⟨fun hμ0 hμ1 ↦ isFullStrongWeightedBranchChoice_iff.mpr ⟨hj, fun k _ ↦ ?_⟩,
+    fun hε ↦ isFullStrongProductBranchChoice_iff.mpr ⟨hj, fun k _ ↦ ?_⟩⟩
+  · rw [strongBranchWeightedGainEReal_eq_top_of_empty hμ0 hμ1 hopt hinf]; exact le_top
+  · rw [strongBranchProductScoreEReal_eq_top_of_empty hε c P xLP j hinf]; exact le_top
 
 end FullStrongBranchingChoice
 
@@ -177,8 +304,8 @@ theorem gmiCutVec_singleton_eq_intersectionCutVec [DecidableEq n] (B : SimplexBa
   exact (B.intersectionCutVec_splitClosedSlab_elemSplitVec hjB hfrac).1.symm
 
 /-- Reciprocal Euclidean norm formula for `weakGmiBranchScore B b j` in terms of the nonbasic
-tableau weak-GMI coefficients `weakGmiCoeff (B.tableauCoeff j) (B.basicSol b j)`
-(`\eqref{eq:weak_gomory}`) via `B.intersectionCutVec_splitClosedSlab_elemSplitVec`. -/
+tableau weak-GMI coefficients `weakGmiCoeff (B.tableauCoeff j) (B.basicSol b j)` (Eq. (16))
+via `B.intersectionCutVec_splitClosedSlab_elemSplitVec`. -/
 theorem weakGmiBranchScore_eq_one_div_norm_weakGmiCutVec [DecidableEq n] (B : SimplexBasis A)
     {J : Set n} {b : m → ℝ} {j : n} (hj : j ∈ branchingCandidates B J b) :
     weakGmiBranchScore B b j =
@@ -199,7 +326,7 @@ theorem weakGmiBranchScore_eq_one_div_norm_nonbasicWeakGmiCutVec [DecidableEq n]
   rw [weakGmiBranchScore_eq_one_div_norm_weakGmiCutVec B hj, weakGmiCutVec_nonbasic_eq]
 
 /-- Direct Euclidean cut-efficacy formula for `weakGmiBranchScore B b j` in terms of the nonbasic
-tableau weak-GMI coefficients (`\eqref{eq:weak_gomory}`). -/
+tableau weak-GMI coefficients (Eq. (16)). -/
 theorem weakGmiBranchScore_eq_cutEfficacy_nonbasicWeakGmi [DecidableEq n] (B : SimplexBasis A)
     {J : Set n} {b : m → ℝ} {j : n} (hj : j ∈ branchingCandidates B J b) :
     weakGmiBranchScore B b j =
@@ -231,8 +358,8 @@ end WeakGMIDominanceBridge
 
 section ObjectiveReversal
 
-private lemma forall_max_pair_iff {α : Type*} [DecidableEq α] {s : Finset α} {f : α → ℝ}
-    {a b : α} (hs : s = {a, b}) (hlt : f b < f a) (j : α) :
+private lemma forall_max_pair_iff {α β : Type*} [DecidableEq α] [LinearOrder β]
+    {s : Finset α} {f : α → β} {a b : α} (hs : s = {a, b}) (hlt : f b < f a) (j : α) :
     (j ∈ s ∧ ∀ k ∈ s, f k ≤ f j) ↔ j = a := by
   subst hs
   simp only [Finset.mem_insert, Finset.mem_singleton, forall_eq_or_imp, forall_eq]
@@ -615,9 +742,212 @@ theorem exists_strongBranch_objective_reversal :
     weakGmiBranchScore_pos sbRevBasis hmilp hc0,
     isGMIBranchChoice_iff.mpr ⟨hc0, fun k hk ↦ ?_⟩,
     isWeakGMIBranchChoice_iff.mpr ⟨hc0, fun k hk ↦ ?_⟩⟩
-  · rw [isFullStrongBranchChoice_iff]; exact forall_max_pair_iff hcand hlt1 j
+  · rw [isFullStrongBranchChoice_iff]; exact forall_max_pair_iff hcand hlt1_ereal j
   · rw [isFullStrongBranchChoice_iff]
-    exact forall_max_pair_iff (hcand.trans (Finset.pair_comm 0 1)) hlt2 j
+    exact forall_max_pair_iff (hcand.trans (Finset.pair_comm 0 1)) hlt2_ereal j
+  · simp only [hcand, Finset.mem_insert, Finset.mem_singleton] at hk
+    rcases hk with rfl | rfl <;> [exact le_rfl; exact hg_eq.le]
+  · simp only [hcand, Finset.mem_insert, Finset.mem_singleton] at hk
+    rcases hk with rfl | rfl <;> [exact le_rfl; exact hw_eq.le]
+
+private lemma strongBranchWeighted_and_product_sbRev_zero (μ ε : ℝ) {c : Fin 7 → ℝ} {w₀ w₁ : ℝ}
+    (hcd : ∀ v, c ⬝ᵥ v = w₀ * v 3 + w₀ * v 4 + w₁ * v 5 + w₁ * v 6) (hw₀ : 0 ≤ w₀)
+    (hw₁ : 0 ≤ w₁) :
+    strongBranchWeightedGainEReal μ c
+        {v | LinearProgramming.IsPrimalFeasible sbRevMatrix sbRevRhs v} sbRevSol 0 =
+        ((w₀ / 2 : ℝ) : EReal) ∧
+      strongBranchProductScoreEReal ε c
+        {v | LinearProgramming.IsPrimalFeasible sbRevMatrix sbRevRhs v} sbRevSol 0 =
+          ((max (w₀ / 2) ε * max (w₀ / 2) ε : ℝ) : EReal) := by
+  have hxLP0 : ⌊sbRevSol 0⌋ = 0 := by
+    dsimp [sbRevSol]; exact Int.floor_eq_iff.mpr ⟨by norm_num, by norm_num⟩
+  let vL : Fin 7 → ℝ := ![0, 1 / 2, 1 / 2, 0, 1 / 2, 0, 0]
+  let vR : Fin 7 → ℝ := ![1, 1 / 2, 1 / 2, 1 / 2, 0, 0, 0]
+  obtain ⟨hvL, hvR⟩ := child_mem_sbRev_zero
+  have hminL : ∀ v ∈ splitLeft {v | LinearProgramming.IsPrimalFeasible sbRevMatrix sbRevRhs v}
+      (elemSplitVec 0) ⌊sbRevSol 0⌋, c ⬝ᵥ vL ≤ c ⬝ᵥ v := fun v hv ↦ by
+    rw [hxLP0, splitLeft_elemSplitVec] at hv
+    rcases (isPrimalFeasible_sbRevMatrix_iff v).mp hv.1 with ⟨⟨hr0, _, _⟩, hnn⟩
+    have hv0 : v 0 ≤ 0 := by simpa using hv.2
+    have hv4 : 1 / 2 ≤ v 4 := by linarith [hnn 3]
+    rw [hcd vL, hcd v]; dsimp [vL]; nlinarith [hnn 3, hnn 5, hnn 6]
+  have hminR : ∀ v ∈ splitRight {v | LinearProgramming.IsPrimalFeasible sbRevMatrix sbRevRhs v}
+      (elemSplitVec 0) ⌊sbRevSol 0⌋, c ⬝ᵥ vR ≤ c ⬝ᵥ v := fun v hv ↦ by
+    rw [hxLP0, splitRight_elemSplitVec] at hv
+    rcases (isPrimalFeasible_sbRevMatrix_iff v).mp hv.1 with ⟨⟨hr0, _, _⟩, hnn⟩
+    have hv0 : 1 ≤ v 0 := by simpa using hv.2
+    have hv3 : 1 / 2 ≤ v 3 := by linarith [hnn 4]
+    rw [hcd vR, hcd v]; dsimp [vR]; nlinarith [hnn 4, hnn 5, hnn 6]
+  have hvL_val : c ⬝ᵥ vL - c ⬝ᵥ sbRevSol = w₀ / 2 := by
+    rw [hcd vL, hcd sbRevSol]; dsimp [vL, sbRevSol]; ring
+  have hvR_val : c ⬝ᵥ vR - c ⬝ᵥ sbRevSol = w₀ / 2 := by
+    rw [hcd vR, hcd sbRevSol]; dsimp [vR, sbRevSol]; ring
+  refine ⟨?_, ?_⟩
+  · rw [strongBranchWeightedGainEReal_eq_of_child_min μ hvL hminL hvR hminR, hvL_val, hvR_val,
+      min_self, max_self]
+    congr 1; ring
+  · rw [strongBranchProductScoreEReal_eq_of_child_min ε hvL hminL hvR hminR, hvL_val, hvR_val]
+
+private lemma strongBranchWeighted_and_product_sbRev_one (μ ε : ℝ) {c : Fin 7 → ℝ} {w₀ w₁ : ℝ}
+    (hcd : ∀ v, c ⬝ᵥ v = w₀ * v 3 + w₀ * v 4 + w₁ * v 5 + w₁ * v 6) (hw₀ : 0 ≤ w₀)
+    (hw₁ : 0 ≤ w₁) :
+    strongBranchWeightedGainEReal μ c
+        {v | LinearProgramming.IsPrimalFeasible sbRevMatrix sbRevRhs v} sbRevSol 1 =
+        ((w₁ / 2 : ℝ) : EReal) ∧
+      strongBranchProductScoreEReal ε c
+        {v | LinearProgramming.IsPrimalFeasible sbRevMatrix sbRevRhs v} sbRevSol 1 =
+          ((max (w₁ / 2) ε * max (w₁ / 2) ε : ℝ) : EReal) := by
+  have hxLP1 : ⌊sbRevSol 1⌋ = 0 := by
+    dsimp [sbRevSol]; exact Int.floor_eq_iff.mpr ⟨by norm_num, by norm_num⟩
+  let vL : Fin 7 → ℝ := ![1 / 2, 0, 1 / 2, 0, 0, 0, 1 / 2]
+  let vR : Fin 7 → ℝ := ![1 / 2, 1, 1 / 2, 0, 0, 1 / 2, 0]
+  obtain ⟨hvL, hvR⟩ := child_mem_sbRev_one
+  have hminL : ∀ v ∈ splitLeft {v | LinearProgramming.IsPrimalFeasible sbRevMatrix sbRevRhs v}
+      (elemSplitVec 1) ⌊sbRevSol 1⌋, c ⬝ᵥ vL ≤ c ⬝ᵥ v := fun v hv ↦ by
+    rw [hxLP1, splitLeft_elemSplitVec] at hv
+    rcases (isPrimalFeasible_sbRevMatrix_iff v).mp hv.1 with ⟨⟨_, hr1, _⟩, hnn⟩
+    have hv1 : v 1 ≤ 0 := by simpa using hv.2
+    have hv6 : 1 / 2 ≤ v 6 := by linarith [hnn 5]
+    rw [hcd vL, hcd v]; dsimp [vL]; nlinarith [hnn 3, hnn 4, hnn 5]
+  have hminR : ∀ v ∈ splitRight {v | LinearProgramming.IsPrimalFeasible sbRevMatrix sbRevRhs v}
+      (elemSplitVec 1) ⌊sbRevSol 1⌋, c ⬝ᵥ vR ≤ c ⬝ᵥ v := fun v hv ↦ by
+    rw [hxLP1, splitRight_elemSplitVec] at hv
+    rcases (isPrimalFeasible_sbRevMatrix_iff v).mp hv.1 with ⟨⟨_, hr1, _⟩, hnn⟩
+    have hv1 : 1 ≤ v 1 := by simpa using hv.2
+    have hv5 : 1 / 2 ≤ v 5 := by linarith [hnn 6]
+    rw [hcd vR, hcd v]; dsimp [vR]; nlinarith [hnn 3, hnn 4, hnn 6]
+  have hvL_val : c ⬝ᵥ vL - c ⬝ᵥ sbRevSol = w₁ / 2 := by
+    rw [hcd vL, hcd sbRevSol]; dsimp [vL, sbRevSol]; ring
+  have hvR_val : c ⬝ᵥ vR - c ⬝ᵥ sbRevSol = w₁ / 2 := by
+    rw [hcd vR, hcd sbRevSol]; dsimp [vR, sbRevSol]; ring
+  refine ⟨?_, ?_⟩
+  · rw [strongBranchWeightedGainEReal_eq_of_child_min μ hvL hminL hvR hminR, hvL_val, hvR_val,
+      min_self, max_self]
+    congr 1; ring
+  · rw [strongBranchProductScoreEReal_eq_of_child_min ε hvL hminL hvR hminR, hvL_val, hvR_val]
+
+/-- **Objective sensitivity across Achterberg (2005) strong-branching scoring rules.** On the
+same compact, integer-feasible standard-form MILP on `Fin 3 × Fin 7`, for every weighted-score
+parameter `μ : ℝ` (including `0` and SCIP's `1 / 6`) and every product-score floor
+`ε ∈ [0, 1)` (including Achterberg 2005's `10⁻⁶`), both `IsFullStrongWeightedBranchChoice μ`
+and `IsFullStrongProductBranchChoice ε` reverse between `0` under `c₁` and `1` under `c₂` while
+`IsGMIBranchChoice` and `IsWeakGMIBranchChoice` remain objective-independent. -/
+theorem exists_strongBranch_achterberg_objective_reversal :
+    ∃ (A : Matrix (Fin 3) (Fin 7) ℝ) (b : Fin 3 → ℝ) (J : Set (Fin 7)) (B : SimplexBasis A)
+      (c₁ c₂ : Fin 7 → ℝ),
+      IsCompact {v | LinearProgramming.IsPrimalFeasible A b v} ∧
+      (milpStdFeasibleSet A b J).Nonempty ∧
+      branchingCandidates B J b = {0, 1} ∧
+      LinearProgramming.IsPrimalOptimal A b c₁ (B.basicSol b) ∧
+      LinearProgramming.IsPrimalOptimal A b c₂ (B.basicSol b) ∧
+      (∀ μ : ℝ,
+        (∀ j, IsFullStrongWeightedBranchChoice μ (branchingCandidates B J b) c₁
+          {v | LinearProgramming.IsPrimalFeasible A b v} (B.basicSol b) j ↔ j = 0) ∧
+        (∀ j, IsFullStrongWeightedBranchChoice μ (branchingCandidates B J b) c₂
+          {v | LinearProgramming.IsPrimalFeasible A b v} (B.basicSol b) j ↔ j = 1)) ∧
+      (∀ ε : ℝ, 0 ≤ ε → ε < 1 →
+        (∀ j, IsFullStrongProductBranchChoice ε (branchingCandidates B J b) c₁
+          {v | LinearProgramming.IsPrimalFeasible A b v} (B.basicSol b) j ↔ j = 0) ∧
+        (∀ j, IsFullStrongProductBranchChoice ε (branchingCandidates B J b) c₂
+          {v | LinearProgramming.IsPrimalFeasible A b v} (B.basicSol b) j ↔ j = 1)) ∧
+      IsGMIBranchChoice B J b 0 ∧
+      IsWeakGMIBranchChoice B J b 0 := by
+  let c₁ : Fin 7 → ℝ := ![0, 0, 0, 2, 2, 1, 1]
+  let c₂ : Fin 7 → ℝ := ![0, 0, 0, 1, 1, 2, 2]
+  have hc1_dot (v : Fin 7 → ℝ) : c₁ ⬝ᵥ v = 2 * v 3 + 2 * v 4 + 1 * v 5 + 1 * v 6 := by
+    dsimp [c₁, dotProduct]; rw [Fin.sum_univ_seven]; dsimp; ring
+  have hc2_dot (v : Fin 7 → ℝ) : c₂ ⬝ᵥ v = 1 * v 3 + 1 * v 4 + 2 * v 5 + 2 * v 6 := by
+    dsimp [c₂, dotProduct]; rw [Fin.sum_univ_seven]; dsimp; ring
+  have hsol := basicSol_sbRevBasis.2
+  obtain ⟨hcpt, hmilp, hcand⟩ := compact_milpNonempty_and_candidates_sbRev
+  obtain ⟨hw0_vec, hw1_vec, hg0_vec, hg1_vec⟩ := gmiCutVec_sbRevBasis_eq
+  have hc0 : (0 : Fin 7) ∈ branchingCandidates sbRevBasis sbRevIntSet sbRevRhs := by
+    rw [hcand]; decide
+  have hc1 : (1 : Fin 7) ∈ branchingCandidates sbRevBasis sbRevIntSet sbRevRhs := by
+    rw [hcand]; decide
+  have hnorm_eq :
+      ‖WithLp.toLp 2 (![0, 0, 0, 0, 0, 2, 2] : Fin 7 → ℝ)‖ =
+        ‖WithLp.toLp 2 (![0, 0, 0, 2, 2, 0, 0] : Fin 7 → ℝ)‖ :=
+    (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp (by
+      rw [norm_toLp_two_sq, norm_toLp_two_sq]; norm_num [dotProduct, Fin.sum_univ_seven])
+  have hg_eq : gmiBranchScore sbRevBasis sbRevIntSet sbRevRhs 1 =
+      gmiBranchScore sbRevBasis sbRevIntSet sbRevRhs 0 := by
+    rw [gmiBranchScore_eq_one_div_norm sbRevBasis hc1,
+      gmiBranchScore_eq_one_div_norm sbRevBasis hc0, hg1_vec, hg0_vec, hnorm_eq]
+  have hw_eq : weakGmiBranchScore sbRevBasis sbRevRhs 1 =
+      weakGmiBranchScore sbRevBasis sbRevRhs 0 := by
+    rw [weakGmiBranchScore_eq_one_div_norm sbRevBasis hc1,
+      weakGmiBranchScore_eq_one_div_norm sbRevBasis hc0, hw1_vec, hw0_vec, hnorm_eq]
+  have hopt1 := isPrimalOptimal_unique_sbRev hc1_dot (by norm_num) (by norm_num)
+  have hopt2 := isPrimalOptimal_unique_sbRev hc2_dot (by norm_num) (by norm_num)
+  refine ⟨sbRevMatrix, sbRevRhs, sbRevIntSet, sbRevBasis, c₁, c₂, hcpt, hmilp, hcand,
+    hsol.symm ▸ hopt1.1, hsol.symm ▸ hopt2.1, fun μ ↦ ?_, fun ε hε0 hε1 ↦ ?_,
+    isGMIBranchChoice_iff.mpr ⟨hc0, fun k hk ↦ ?_⟩,
+    isWeakGMIBranchChoice_iff.mpr ⟨hc0, fun k hk ↦ ?_⟩⟩
+  · have hw1 :
+        strongBranchWeightedGainEReal μ c₁
+            {v | LinearProgramming.IsPrimalFeasible sbRevMatrix sbRevRhs v}
+            (sbRevBasis.basicSol sbRevRhs) 1 <
+          strongBranchWeightedGainEReal μ c₁
+            {v | LinearProgramming.IsPrimalFeasible sbRevMatrix sbRevRhs v}
+            (sbRevBasis.basicSol sbRevRhs) 0 := by
+      rw [hsol, (strongBranchWeighted_and_product_sbRev_one μ 0 hc1_dot (by norm_num)
+        (by norm_num)).1,
+        (strongBranchWeighted_and_product_sbRev_zero μ 0 hc1_dot (by norm_num) (by norm_num)).1,
+        EReal.coe_lt_coe_iff]
+      norm_num
+    have hw2 :
+        strongBranchWeightedGainEReal μ c₂
+            {v | LinearProgramming.IsPrimalFeasible sbRevMatrix sbRevRhs v}
+            (sbRevBasis.basicSol sbRevRhs) 0 <
+          strongBranchWeightedGainEReal μ c₂
+            {v | LinearProgramming.IsPrimalFeasible sbRevMatrix sbRevRhs v}
+            (sbRevBasis.basicSol sbRevRhs) 1 := by
+      rw [hsol, (strongBranchWeighted_and_product_sbRev_zero μ 0 hc2_dot (by norm_num)
+        (by norm_num)).1,
+        (strongBranchWeighted_and_product_sbRev_one μ 0 hc2_dot (by norm_num) (by norm_num)).1,
+        EReal.coe_lt_coe_iff]
+      norm_num
+    exact ⟨fun j ↦ by
+        rw [isFullStrongWeightedBranchChoice_iff]; exact forall_max_pair_iff hcand hw1 j,
+      fun j ↦ by
+        rw [isFullStrongWeightedBranchChoice_iff]
+        exact forall_max_pair_iff (hcand.trans (Finset.pair_comm 0 1)) hw2 j⟩
+  · have hlt_sq : max (1 / 2 : ℝ) ε * max (1 / 2 : ℝ) ε < max (1 : ℝ) ε * max (1 : ℝ) ε := by
+      have hm1 : max (1 : ℝ) ε = 1 := max_eq_left hε1.le
+      have hm2 : max (1 / 2 : ℝ) ε < 1 := max_lt (by norm_num) hε1
+      have hm2_nn : 0 ≤ max (1 / 2 : ℝ) ε := le_max_of_le_right hε0
+      rw [hm1, mul_one]
+      nlinarith
+    have hp1 :
+        strongBranchProductScoreEReal ε c₁
+            {v | LinearProgramming.IsPrimalFeasible sbRevMatrix sbRevRhs v}
+            (sbRevBasis.basicSol sbRevRhs) 1 <
+          strongBranchProductScoreEReal ε c₁
+            {v | LinearProgramming.IsPrimalFeasible sbRevMatrix sbRevRhs v}
+            (sbRevBasis.basicSol sbRevRhs) 0 := by
+      rw [hsol, (strongBranchWeighted_and_product_sbRev_one 0 ε hc1_dot (by norm_num)
+        (by norm_num)).2,
+        (strongBranchWeighted_and_product_sbRev_zero 0 ε hc1_dot (by norm_num) (by norm_num)).2,
+        EReal.coe_lt_coe_iff]
+      simpa using hlt_sq
+    have hp2 :
+        strongBranchProductScoreEReal ε c₂
+            {v | LinearProgramming.IsPrimalFeasible sbRevMatrix sbRevRhs v}
+            (sbRevBasis.basicSol sbRevRhs) 0 <
+          strongBranchProductScoreEReal ε c₂
+            {v | LinearProgramming.IsPrimalFeasible sbRevMatrix sbRevRhs v}
+            (sbRevBasis.basicSol sbRevRhs) 1 := by
+      rw [hsol, (strongBranchWeighted_and_product_sbRev_zero 0 ε hc2_dot (by norm_num)
+        (by norm_num)).2,
+        (strongBranchWeighted_and_product_sbRev_one 0 ε hc2_dot (by norm_num) (by norm_num)).2,
+        EReal.coe_lt_coe_iff]
+      simpa using hlt_sq
+    exact ⟨fun j ↦ by
+        rw [isFullStrongProductBranchChoice_iff]; exact forall_max_pair_iff hcand hp1 j,
+      fun j ↦ by
+        rw [isFullStrongProductBranchChoice_iff]
+        exact forall_max_pair_iff (hcand.trans (Finset.pair_comm 0 1)) hp2 j⟩
   · simp only [hcand, Finset.mem_insert, Finset.mem_singleton] at hk
     rcases hk with rfl | rfl <;> [exact le_rfl; exact hg_eq.le]
   · simp only [hcand, Finset.mem_insert, Finset.mem_singleton] at hk

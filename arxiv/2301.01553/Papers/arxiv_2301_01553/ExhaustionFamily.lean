@@ -10,10 +10,13 @@ module
    original authors is implied. See README.md.
 -/
 
-public import PaperLib.Geometry.Manifold.WhitneyTopology.Stability
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Geometry.Manifold.ContMDiffMap
+public import Mathlib.Geometry.Manifold.Diffeomorph
 
 import Mathlib.Data.Rat.Denumerable
 import Mathlib.Geometry.Manifold.PartitionOfUnity
+import PaperLib.Geometry.Manifold.WhitneyTopology.Stability
 import TauCeti.Geometry.Manifold.Exhaustion
 import TauCeti.Geometry.Manifold.Instances.OpenBall.Basic
 import TauCeti.Geometry.Manifold.Instances.OpenBall.Diffeomorph
@@ -22,12 +25,12 @@ import TauCeti.Geometry.Manifold.PartitionOfUnity.Compact
 /-!
 # Exhaustion Family, Disjoint Charts, and Base Map (Step 1)
 
-This module formalizes Step 1 of the proof of Theorem 2.2 (`\label{thm:main_a}`) in Shunsuke
+This module formalizes Step 1 of the proof of Theorem 2.2 in Shunsuke
 Ichiki, *"Non-density of $C^0$-stable mappings on non-compact manifolds"* (`arXiv:2301.01553v1`),
 constructing the target coordinate diffeomorphism $(V, \psi)$, exhausting shells, pairwise
 disjoint coordinate charts $(U_\alpha, \varphi_\alpha)$, nested shrinking balls $U_\alpha'$,
 compactly supported cutoff functions $\rho_\alpha$, rational enumeration $\gamma$, and the base
-smooth map $f : N \to P$ (`\label{eq:f}`).
+smooth map $f : N \to P$ (Eq. (3.1)).
 
 ## Main declarations
 
@@ -41,7 +44,7 @@ smooth map $f : N \to P$ (`\label{eq:f}`).
 ## Source correspondence
 
 - `main.tex`:
-  - Section 3, STEP 1 (`\label{eq:f}`): `Papers.«arxiv-2301.01553».ExhaustionBumpFamily`,
+  - Section 3, STEP 1 (Eq. (3.1)): `Papers.«arxiv-2301.01553».ExhaustionBumpFamily`,
     `Papers.«arxiv-2301.01553».exists_exhaustionBumpFamily`.
 -/
 
@@ -524,9 +527,9 @@ structure ExhaustionBumpFamily
   /-- Target coordinate diffeomorphism $\psi : V \xrightarrow{\sim} \mathbb{R}^p$. -/
   ψ : V ≃ₘ^∞⟮IP, 𝓘(ℝ, EuclideanSpace ℝ (Fin (Module.finrank ℝ F)))⟯
     EuclideanSpace ℝ (Fin (Module.finrank ℝ F))
-  /-- Smooth map `f : C^∞(N, P)` constructed in Step 1 (`\label{eq:f}`). -/
+  /-- Smooth map `f : C^∞(N, P)` constructed in Step 1 (Eq. (3.1)). -/
   f : C^∞⟮IN, N; IP, P⟯
-  /-- Formula for `f` inside each coordinate neighborhood `U α` (`\label{eq:f}`). -/
+  /-- Formula for `f` inside each coordinate neighborhood `U α` (Eq. (3.1)). -/
   hf_on_U : ∀ (α : ℕ) (y : U α),
     f y.1 = ψ.symm (ρ α y.1 • WithLp.toLp 2 (fun i : Fin (Module.finrank ℝ F) ↦
       if (i : ℕ) = Module.finrank ℝ F - 1 then

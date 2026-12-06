@@ -18,7 +18,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.ComplexDeriv
 
 This module formalizes the first-order Fourier remainder asymptotic formula and $\ell^2(\mathbb{Z})$
 summability of the eigenvalue remainders $\varkappa_{n,j}^m = \lambda_{n,j}^m - (n - j / 2)$ in
-Theorem 2.1 (`\label{th1}`, lines 288–301 of `DiracTwoDelays.tex`) of `arXiv:2308.08439v1`
+Theorem 2.1 (lines 288–301 of `DiracTwoDelays.tex`) of `arXiv:2308.08439v1`
 (under standard Lean axioms), together with a standing-assumption counterexample to the swapped
 trigonometric display in Theorem 2.1.
 
@@ -28,12 +28,12 @@ trigonometric display in Theorem 2.1.
   $\varkappa_{n,j}^m = \lambda_{n,j}^m - (n - j / 2)$ as $|n| \to \infty$.
 * `summable_sq_eigenvalue_remainder`: $\sum_{n \in \mathbb{Z}} \|\varkappa_{n,j}^m\|^2 < \infty$.
 * `theorem2_1_swapped_trig_counterexample`: concrete standing-assumption Dirac potential
-  ($P = \mathbf{1}_{(\pi/2, \pi)} \mathrm{diag}(1, 0)$, $Q = 0$, $a_1 = a_2 = \pi/2$)
+  ($P = 0$, $Q = \mathbf{1}_{(\pi/2, \pi)} \mathrm{diag}(1, -1)$, $a_1 = 3\pi/8$, $a_2 = \pi/2$)
   disproving the swapped $\sin$/$\cos$ display in Theorem 2.1.
 
 ## Source correspondence
 
-* Section 2 (`\label{th1}`, lines 288–301 of `DiracTwoDelays.tex`).
+* Section 2 (Theorem 2.1, lines 288–301 of `DiracTwoDelays.tex`).
 -/
 
 public section
@@ -641,7 +641,7 @@ private lemma integral_cos_sin_shift_isLittleO {b : ℝ}
       rw [mul_comm]
       exact mul_le_mul_of_nonneg_right hnc.le (norm_nonneg _))
 
-/-- **Theorem 2.1 (`\label{th1}`, lines 288–301, first-order eigenvalue asymptotics)**:
+/-- **Theorem 2.1 (lines 288–301, first-order eigenvalue asymptotics)**:
 for $\pi / 3 \le a_1 \le a_2 < \pi$, $j \in \mathrm{Fin}\, 2$, and any sequence
 $(\lambda_{n,j}^m)_{n \in \mathbb{Z}}$ of zeros of $\Delta_j^m$ with
 $\varkappa_{n,j}^m := \lambda_{n,j}^m - (n - j / 2) \to 0$ as $|n| \to \infty$, we have
@@ -1122,7 +1122,7 @@ private lemma summable_sq_intervalIntegral_shifted {f : ℝ → ℂ} {b : ℝ}
     exact ⟨Summable.of_nonneg_of_le (fun _ ↦ sq_nonneg _) h_cos_bound ((hcc.add hss).mul_left 2),
       Summable.of_nonneg_of_le (fun _ ↦ sq_nonneg _) h_sin_bound ((hcs.add hsc).mul_left 2)⟩
 
-/-- **Theorem 2.1 (`\label{th1}`, lines 288–301, $\ell^2(\mathbb{Z})$ remainder summability)**:
+/-- **Theorem 2.1 (lines 288–301, $\ell^2(\mathbb{Z})$ remainder summability)**:
 for $\pi / 3 \le a_1 \le a_2 < \pi$, $j \in \mathrm{Fin}\, 2$, and any sequence
 $(\lambda_{n,j}^m)_{n \in \mathbb{Z}}$ of zeros of $\Delta_j^m$ with
 $\varkappa_{n,j}^m := \lambda_{n,j}^m - (n - j / 2) \to 0$ as $|n| \to \infty$, we have
@@ -1250,59 +1250,61 @@ private lemma isDiracPotential_half_pi_diag :
   · refine Set.indicator_of_notMem (fun h ↦ ?_) (diracPotentialMatrix 1 0)
     have h1 := h.1; have h2 := hx.2; linarith
 
-private lemma kernelK_and_kernelG_half_pi_diag :
-    let P := (Set.Ioo (Real.pi / 2) Real.pi).indicator (diracPotentialMatrix 1 0)
-    let Q : ℝ → Matrix (Fin 2) (Fin 2) ℂ := 0
-    kernelG P Q (Real.pi / 2) (Real.pi / 2) 0 = 0 ∧
-    ∀ x ∈ Set.Ioo (Real.pi / 4) (3 * Real.pi / 4),
-      kernelK P Q (Real.pi / 2) (Real.pi / 2) 0 x = 1 := by
+private lemma kernelK_and_kernelG_3pi8_half_pi_diag :
+    let P : ℝ → Matrix (Fin 2) (Fin 2) ℂ := 0
+    let Q := (Set.Ioo (Real.pi / 2) Real.pi).indicator (diracPotentialMatrix 1 0)
+    kernelG P Q (3 * Real.pi / 8) (Real.pi / 2) 0 = 0 ∧
+    ∀ x : ℝ, kernelK P Q (3 * Real.pi / 8) (Real.pi / 2) 0 x =
+      (Set.Ioo (Real.pi / 4) (3 * Real.pi / 4)).indicator (fun _ ↦ (1 : ℂ)) x := by
   intro P Q
-  have hp1 := potEntry1_half_pi_diag
-  have hp2 := potEntry2_half_pi_diag
+  have hq1 := potEntry1_half_pi_diag
+  have hq2 := potEntry2_half_pi_diag
   have hemp : Set.Ioo (Real.pi / 2) (Real.pi - Real.pi / 2) = ∅ := Set.Ioo_eq_empty (by linarith)
-  have hG_zero : kernelG P Q (Real.pi / 2) (Real.pi / 2) 0 = 0 := by
+  have hG_zero : kernelG P Q (3 * Real.pi / 8) (Real.pi / 2) 0 = 0 := by
     ext x
-    have hG1 : kernelG1 P (Real.pi / 2) 0 x = 0 := by
-      rw [kernelG1_def]
-      by_cases hx : x ∈ Set.Ioo ((Real.pi / 2) / 2) (Real.pi - (Real.pi / 2) / 2)
-      · rw [Set.indicator_of_mem hx, hp2, hemp, Set.indicator_empty]; simp
-      · rw [Set.indicator_of_notMem hx]
     have hG2 : kernelG2 Q (Real.pi / 2) x = 0 := by
-      rw [kernelG2_def]; simp [Q, potEntry1_zero, potEntry2_zero]
-    have hG12 : kernelG12 P Q (Real.pi / 2) (Real.pi / 2) 0 x = 0 := by
-      rw [kernelG12_def]; simp [Q, potEntry1_zero, potEntry2_zero, alpha12PQ_zero_right]
-    have hG21 : kernelG21 P Q (Real.pi / 2) (Real.pi / 2) 0 x = 0 := by
-      rw [kernelG21_def]; simp [Q, potEntry1_zero, potEntry2_zero, alpha12QP_zero_left]
-    rw [kernelG_def, hG1, hG2, hG12, hG21]; simp
-  refine ⟨hG_zero, fun x hx ↦ ?_⟩
-  have hK2 : kernelK2 Q (Real.pi / 2) x = 0 := by
-    rw [kernelK2_def]; simp [Q, potEntry1_zero, potEntry2_zero]
-  have hK12 : kernelK12 P Q (Real.pi / 2) (Real.pi / 2) 0 x = 0 := by
-    rw [kernelK12_def]; simp [Q, potEntry1_zero, potEntry2_zero, alpha12PQ_zero_right]
-  have hK21 : kernelK21 P Q (Real.pi / 2) (Real.pi / 2) 0 x = 0 := by
-    rw [kernelK21_def]; simp [Q, potEntry1_zero, potEntry2_zero, alpha12QP_zero_left]
-  have hx_band : x ∈ Set.Ioo ((Real.pi / 2) / 2) (Real.pi - (Real.pi / 2) / 2) :=
-    ⟨by linarith [hx.1], by linarith [hx.2]⟩
-  have hx_shift : x + (Real.pi / 2) / 2 ∈ Set.Ioo (Real.pi / 2) Real.pi :=
-    ⟨by linarith [hx.1], by linarith [hx.2]⟩
-  rw [kernelK_def, kernelK1_of_mem P (Real.pi / 2) 0 hx_band,
-    hK2, hK12, hK21, hemp, Set.indicator_empty, hp1,
-    Set.indicator_of_mem hx_shift]
-  simp
+      rw [kernelG2_def]
+      by_cases hx : x ∈ Set.Ioo ((Real.pi / 2) / 2) (Real.pi - (Real.pi / 2) / 2)
+      · rw [Set.indicator_of_mem hx, hq2, hemp, Set.indicator_empty]; simp
+      · rw [Set.indicator_of_notMem hx]
+    simp [kernelG_def, kernelG1_def, kernelG12_def, kernelG21_def, P, potEntry1_zero,
+      potEntry2_zero, alpha12PQ_zero_left, alpha12QP_zero_right, hG2]
+  refine ⟨hG_zero, fun x ↦ ?_⟩
+  have hK1 : kernelK1 P (3 * Real.pi / 8) 0 x = 0 := by rw [kernelK1_def]; simp [P]
+  have hK12 : kernelK12 P Q (3 * Real.pi / 8) (Real.pi / 2) 0 x = 0 := by
+    rw [kernelK12_def]; simp [P]
+  have hK21 : kernelK21 P Q (3 * Real.pi / 8) (Real.pi / 2) 0 x = 0 := by
+    rw [kernelK21_def]; simp [P]
+  rw [kernelK_def, hK1, hK12, hK21, zero_add, add_zero, add_zero]
+  by_cases hx : x ∈ Set.Ioo (Real.pi / 4) (3 * Real.pi / 4)
+  · have hx_band : x ∈ Set.Ioo ((Real.pi / 2) / 2) (Real.pi - (Real.pi / 2) / 2) :=
+      ⟨by linarith [hx.1], by linarith [hx.2]⟩
+    have hx_shift : x + (Real.pi / 2) / 2 ∈ Set.Ioo (Real.pi / 2) Real.pi :=
+      ⟨by linarith [hx.1], by linarith [hx.2]⟩
+    rw [kernelK2_of_mem Q (Real.pi / 2) hx_band, hemp, Set.indicator_empty, hq1,
+      Set.indicator_of_mem hx_shift, Set.indicator_of_mem hx]
+    simp
+  · have hx_band : x ∉ Set.Ioo ((Real.pi / 2) / 2) (Real.pi - (Real.pi / 2) / 2) :=
+      fun hmem ↦ hx ⟨by linarith [hmem.1], by linarith [hmem.2]⟩
+    rw [kernelK2_of_notMem Q (Real.pi / 2) hx_band, Set.indicator_of_notMem hx]
 
 /-- Concrete standing-assumption counterexample for the swapped trigonometric display in
-Theorem 2.1 (`\label{th1}`, lines 296–299 of `DiracTwoDelays.tex`): for $a_1 = a_2 = \pi / 2$,
-$m = 0$, $j = 0$, $P = \mathbf{1}_{(\pi/2, \pi)} \mathrm{diag}(1, 0)$, and $Q = 0$, we have
+Theorem 2.1 (lines 296–299 of `DiracTwoDelays.tex`): for $a_1 = 3\pi / 8$, $a_2 = \pi / 2$
+(which satisfies Section 1's standing inequalities $\pi / 3 \le a_1 < 2\pi / 5$,
+$\pi / 3 \le a_2 < \pi$, and $a_1 < a_2$, as well as $(a_1, a_2) \in R_1$), $m = 0$, $j = 0$,
+$P = 0$, and $Q = \mathbf{1}_{(\pi/2, \pi)} \mathrm{diag}(1, -1)$, we have
 $G^0 \equiv 0$ and $K^0 = \mathbf{1}_{(\pi/4, 3\pi/4)}$, so the printed $\sin$/$\cos$ leading term
 vanishes identically for every $n \in \mathbb{Z}$, whereas the true asymptotic remainder
 $\varkappa_{n,0}^0 = (-1)^k / (\pi (2k + 1)) + o(1 / (2k + 1))$ is nonzero for all sufficiently
-large odd integers $n = 2k + 1$. -/
+large odd integers $n = 2k + 1$, refuting the printed $o(\varkappa_{n,0}^0)$ display. -/
 theorem theorem2_1_swapped_trig_counterexample :
-    let a₁ := Real.pi / 2
+    let a₁ := 3 * Real.pi / 8
     let a₂ := Real.pi / 2
-    let P := (Set.Ioo (Real.pi / 2) Real.pi).indicator (diracPotentialMatrix 1 0)
-    let Q : ℝ → Matrix (Fin 2) (Fin 2) ℂ := 0
-    IsDiracPotential a₁ P ∧ IsDiracPotential a₂ Q ∧
+    let P : ℝ → Matrix (Fin 2) (Fin 2) ℂ := 0
+    let Q := (Set.Ioo (Real.pi / 2) Real.pi).indicator (diracPotentialMatrix 1 0)
+    (Real.pi / 3 ≤ a₁ ∧ a₁ < 2 * Real.pi / 5) ∧
+      (Real.pi / 3 ≤ a₂ ∧ a₂ < Real.pi) ∧ a₁ < a₂ ∧ (a₁, a₂) ∈ delayRegionR1 ∧
+      IsDiracPotential a₁ P ∧ IsDiracPotential a₂ Q ∧
       (∀ n : ℤ,
         (∫ x in (a₁ / 2)..(Real.pi - a₁ / 2),
           kernelK P Q a₁ a₂ 0 x * Complex.sin (2 * n * x)) +
@@ -1313,17 +1315,47 @@ theorem theorem2_1_swapped_trig_counterexample :
           lam n ∈ Metric.ball ((n : ℂ)) (1 / 4) ∧
           charFun P Q a₁ a₂ 0 0 (lam n) = 0) ∧
         (∀ᶠ k : ℤ in Filter.cocompact ℤ,
-          lam (2 * k + 1) - ((2 * k + 1 : ℤ) : ℂ) ≠ 0) := by
+          lam (2 * k + 1) - ((2 * k + 1 : ℤ) : ℂ) ≠ 0) ∧
+        ¬ Asymptotics.IsLittleO (Filter.cocompact ℤ)
+          (fun n : ℤ ↦ (lam n - (n : ℂ)) -
+            ((1 / (Real.pi : ℂ)) *
+                (∫ x in (a₁ / 2)..(Real.pi - a₁ / 2),
+                  kernelK P Q a₁ a₂ 0 x * Complex.sin (2 * n * x)) +
+              (1 / (Real.pi : ℂ)) *
+                (∫ x in (a₁ / 2)..(Real.pi - a₁ / 2),
+                  kernelG P Q a₁ a₂ 0 x * Complex.cos (2 * n * x))))
+          (fun n : ℤ ↦ lam n - (n : ℂ)) := by
   intro a₁ a₂ P Q
   have hpi := Real.pi_pos
-  have ha₁ : Real.pi / 3 ≤ a₁ := by dsimp only [a₁]; linarith
+  have ha₁_ge : Real.pi / 3 ≤ a₁ := by dsimp only [a₁]; linarith
+  have ha₁_lt : a₁ < 2 * Real.pi / 5 := by dsimp only [a₁]; linarith
+  have ha₂_ge : Real.pi / 3 ≤ a₂ := by dsimp only [a₂]; linarith
   have ha₂pi : a₂ < Real.pi := by dsimp only [a₂]; linarith
-  have hP : IsDiracPotential a₁ P := isDiracPotential_half_pi_diag
-  have hQ : IsDiracPotential a₂ Q := IsDiracPotential.zero a₂
-  obtain ⟨hG0, hK1⟩ := kernelK_and_kernelG_half_pi_diag
-  have hlo : a₁ / 2 = Real.pi / 4 := by dsimp only [a₁]; ring
-  have hhi : Real.pi - Real.pi / 4 = 3 * Real.pi / 4 := by ring
+  have ha₁₂ : a₁ < a₂ := by dsimp only [a₁, a₂]; linarith
+  have hR1 : (a₁, a₂) ∈ delayRegionR1 := by
+    rw [mem_delayRegionR1_iff, mem_delayRegionR_iff]
+    refine ⟨⟨ha₁_ge.lt_of_ne' (by dsimp only [a₁]; linarith), ha₁_lt,
+      ha₂_ge.lt_of_ne' (by dsimp only [a₂]; linarith), ha₂pi, ha₁₂⟩,
+      by dsimp only [a₂]; linarith, by dsimp only [a₁, a₂]; linarith⟩
+  have hP : IsDiracPotential a₁ P := IsDiracPotential.zero a₁
+  have hQ : IsDiracPotential a₂ Q := isDiracPotential_half_pi_diag
+  obtain ⟨hG0, hK1⟩ := kernelK_and_kernelG_3pi8_half_pi_diag
+  have h_outer_le : a₁ / 2 ≤ Real.pi - a₁ / 2 := by dsimp only [a₁]; linarith
   have hle : Real.pi / 4 ≤ 3 * Real.pi / 4 := by linarith
+  have h_sub : Set.Ioo (Real.pi / 4) (3 * Real.pi / 4) ⊆
+      Set.Ioc (a₁ / 2) (Real.pi - a₁ / 2) := fun x hx ↦
+    ⟨by dsimp only [a₁]; linarith [hx.1], by dsimp only [a₁]; linarith [hx.2]⟩
+  have h_int_kernelK (f : ℝ → ℂ) :
+      (∫ x in (a₁ / 2)..(Real.pi - a₁ / 2), kernelK P Q a₁ a₂ 0 x * f x) =
+        ∫ x in (Real.pi / 4)..(3 * Real.pi / 4), f x := by
+    rw [intervalIntegral.integral_of_le h_outer_le, intervalIntegral.integral_of_le hle]
+    have hfun : (fun x : ℝ ↦ kernelK P Q a₁ a₂ 0 x * f x) =
+        (Set.Ioo (Real.pi / 4) (3 * Real.pi / 4)).indicator f := by
+      ext x; rw [hK1 x]
+      by_cases hx : x ∈ Set.Ioo (Real.pi / 4) (3 * Real.pi / 4) <;> simp [hx]
+    rw [hfun, MeasureTheory.setIntegral_indicator measurableSet_Ioo,
+      Set.inter_eq_self_of_subset_right h_sub]
+    exact MeasureTheory.setIntegral_congr_set MeasureTheory.Ioo_ae_eq_Ioc
   have hsin_int (z : ℤ) : Complex.sin ((z : ℂ) * (Real.pi : ℂ)) = 0 := by
     have h : (z : ℂ) * (Real.pi : ℂ) = (((z : ℝ) * Real.pi : ℝ) : ℂ) := by push_cast; ring
     rw [h, ← Complex.ofReal_sin, Real.sin_int_mul_pi, Complex.ofReal_zero]
@@ -1336,34 +1368,20 @@ theorem theorem2_1_swapped_trig_counterexample :
       (∫ x in (a₁ / 2)..(Real.pi - a₁ / 2),
         kernelG P Q a₁ a₂ 0 x * Complex.cos (2 * n * x)) = 0 := by
     intro n
-    rw [hG0, hlo, hhi]
+    rw [hG0]
     simp only [Pi.zero_apply, zero_mul, intervalIntegral.integral_zero, add_zero]
-    have hcongr : (∫ x in (Real.pi / 4)..(3 * Real.pi / 4),
-          kernelK P Q a₁ a₂ 0 x * Complex.sin (2 * n * x)) =
-        ∫ x in (Real.pi / 4)..(3 * Real.pi / 4), Complex.sin (2 * (n : ℂ) * (x : ℂ)) := by
-      rw [intervalIntegral.integral_of_le hle, intervalIntegral.integral_of_le hle]
-      refine MeasureTheory.setIntegral_congr_ae measurableSet_Ioc ?_
-      have hnull : ({3 * Real.pi / 4} : Set ℝ)ᶜ ∈ MeasureTheory.ae MeasureTheory.volume :=
-        MeasureTheory.mem_ae_iff.mpr (by rw [compl_compl]; exact MeasureTheory.measure_singleton _)
-      filter_upwards [hnull] with x hne hx
-      rw [hK1 x ⟨hx.1, lt_of_le_of_ne hx.2 hne⟩, one_mul]
-    rw [hcongr]
+    rw [h_int_kernelK (fun x : ℝ ↦ Complex.sin (2 * (n : ℂ) * (x : ℂ)))]
     by_cases hn0 : n = 0
     · simp [hn0]
     · have h2n : (2 * (n : ℂ)) ≠ 0 := mul_ne_zero (by norm_num) (Int.cast_ne_zero.mpr hn0)
       have hderiv : ∀ x ∈ Set.uIcc (Real.pi / 4) (3 * Real.pi / 4),
           HasDerivAt (fun t : ℝ ↦ -Complex.cos (2 * (n : ℂ) * (t : ℂ)) / (2 * (n : ℂ)))
-            (Complex.sin (2 * (n : ℂ) * (x : ℂ))) x := by
-        intro x _
+            (Complex.sin (2 * (n : ℂ) * (x : ℂ))) x := fun x _ ↦ by
         have h1 : HasDerivAt (fun t : ℝ ↦ 2 * (n : ℂ) * (t : ℂ)) (2 * (n : ℂ)) x := by
           simpa using (Complex.ofRealCLM.hasDerivAt (x := x)).const_mul (2 * (n : ℂ))
-        have h2 : HasDerivAt
-            (fun t : ℝ ↦ -Complex.cos (2 * (n : ℂ) * (t : ℂ)) / (2 * (n : ℂ)))
-            (-(-Complex.sin (2 * (n : ℂ) * (x : ℂ)) * (2 * (n : ℂ))) / (2 * (n : ℂ))) x :=
-          ((Complex.hasDerivAt_cos _).comp x h1).neg.div_const (2 * (n : ℂ))
-        convert h2 using 1; field_simp [h2n]
-      have hint_sin : IntervalIntegrable
-          (fun x : ℝ ↦ Complex.sin (2 * (n : ℂ) * (x : ℂ)))
+        have h2 := ((Complex.hasDerivAt_cos _).comp x h1).neg.div_const (2 * (n : ℂ))
+        simpa [neg_div, h2n] using h2
+      have hint_sin : IntervalIntegrable (fun x : ℝ ↦ Complex.sin (2 * (n : ℂ) * (x : ℂ)))
           MeasureTheory.volume (Real.pi / 4) (3 * Real.pi / 4) :=
         (by fun_prop : Continuous fun x : ℝ ↦
           Complex.sin (2 * (n : ℂ) * (x : ℂ))).intervalIntegrable _ _
@@ -1380,109 +1398,101 @@ theorem theorem2_1_swapped_trig_counterexample :
             ((k : ℂ) * (Real.pi : ℂ)) + (Real.pi : ℂ) / 2 := by push_cast; ring
         rw [harg, Complex.cos_add_pi_div_two, hsin_int]; ring
   obtain ⟨_, lam, hlam_ev, hlam_lim⟩ :=
-    exists_unique_eigenvalue_near_lattice ha₁ le_rfl ha₂pi hP hQ 0 0
+    exists_unique_eigenvalue_near_lattice ha₁_ge ha₁₂.le ha₂pi hP hQ 0 0
   have hlam_ev' : ∀ᶠ n : ℤ in Filter.cocompact ℤ,
       lam n ∈ Metric.ball ((n : ℂ)) (1 / 4) ∧ charFun P Q a₁ a₂ 0 0 (lam n) = 0 := by
     simpa using hlam_ev
-  refine ⟨hP, hQ, hswap_zero, lam, hlam_ev', ?_⟩
-  have ho := eigenvalue_remainder_asymptotic ha₁ le_rfl ha₂pi hP hQ 0 0
+  have ho := eigenvalue_remainder_asymptotic ha₁_ge ha₁₂.le ha₂pi hP hQ 0 0
     (hlam_ev.mono fun _ h ↦ h.2) hlam_lim
   have ho_half := Asymptotics.isLittleO_iff.mp ho (c := 1 / 2) (by norm_num)
   have hodd_coc : Filter.Tendsto (fun k : ℤ ↦ 2 * k + 1)
       (Filter.cocompact ℤ) (Filter.cocompact ℤ) := by
     rw [Filter.tendsto_def]
     intro s hs
-    rw [Filter.mem_cocompact] at hs ⊢
-    obtain ⟨K, hK, hsK⟩ := hs
-    obtain ⟨B, hB⟩ := hK.isBounded.subset_closedBall 0
-    obtain ⟨N, hN⟩ := exists_nat_ge (|B| + 2)
-    have hB_le : |B| ≤ (N : ℝ) := by linarith
-    refine ⟨(Finset.Icc (-(N : ℤ)) (N : ℤ) : Set ℤ),
-      (Finset.Icc (-(N : ℤ)) (N : ℤ)).finite_toSet.isCompact, fun k hk ↦ hsK fun hmem ↦ hk ?_⟩
-    rw [Finset.mem_coe, Finset.mem_Icc]
-    have hdist : dist (2 * k + 1) 0 ≤ B := Metric.mem_closedBall.mp (hB hmem)
-    rw [Int.dist_eq, Int.cast_zero, sub_zero, abs_le] at hdist
-    push_cast at hdist
-    have hB2 : B ≤ (N : ℝ) := le_trans (le_abs_self B) hB_le
-    have hB1 : -(N : ℝ) ≤ -B := neg_le_neg hB2
-    have h1 : -(N : ℤ) ≤ k := by
-      by_contra hlt
-      have : (2 * k + 1 : ℝ) + (N : ℝ) + 1 ≤ 0 := by
-        exact_mod_cast (show 2 * k + 1 + (N : ℤ) + 1 ≤ 0 by omega)
-      linarith [hdist.1, hB1]
-    have h2 : k ≤ (N : ℤ) := by
-      by_contra hgt
-      have : (N : ℝ) + 3 ≤ (2 * k + 1 : ℝ) := by
-        exact_mod_cast (show (N : ℤ) + 3 ≤ 2 * k + 1 by omega)
-      linarith [hdist.2, hB2]
-    exact ⟨h1, h2⟩
-  filter_upwards [hodd_coc.eventually ho_half] with k hk hvk0
-  have hcos_odd :
-      (∫ x in (a₁ / 2)..(Real.pi - a₁ / 2),
-        kernelK P Q a₁ a₂ 0 x *
-          Complex.cos (2 * ((2 * k + 1 : ℤ) : ℂ) * (x : ℂ))) =
-      -((-1 : ℂ) ^ k / ((2 * k + 1 : ℤ) : ℂ)) := by
-    rw [hlo, hhi]
-    have hcongr : (∫ x in (Real.pi / 4)..(3 * Real.pi / 4),
+    obtain ⟨K, hK, hsK⟩ := Filter.mem_cocompact.mp hs
+    refine Filter.mem_cocompact.mpr ⟨(fun k : ℤ ↦ 2 * k + 1) ⁻¹' K,
+      ((isCompact_iff_finite.mp hK).preimage fun a _ b _ (h : 2 * a + 1 = 2 * b + 1) ↦
+        by omega).isCompact,
+      fun k hk ↦ hsK hk⟩
+  have hodd_nz : ∀ᶠ k : ℤ in Filter.cocompact ℤ,
+      lam (2 * k + 1) - ((2 * k + 1 : ℤ) : ℂ) ≠ 0 := by
+    filter_upwards [hodd_coc.eventually ho_half] with k hk hvk0
+    have hcos_odd :
+        (∫ x in (a₁ / 2)..(Real.pi - a₁ / 2),
           kernelK P Q a₁ a₂ 0 x *
             Complex.cos (2 * ((2 * k + 1 : ℤ) : ℂ) * (x : ℂ))) =
-        ∫ x in (Real.pi / 4)..(3 * Real.pi / 4),
-          Complex.cos (2 * ((2 * k + 1 : ℤ) : ℂ) * (x : ℂ)) := by
-      rw [intervalIntegral.integral_of_le hle, intervalIntegral.integral_of_le hle]
-      refine MeasureTheory.setIntegral_congr_ae measurableSet_Ioc ?_
-      have hnull : ({3 * Real.pi / 4} : Set ℝ)ᶜ ∈ MeasureTheory.ae MeasureTheory.volume :=
-        MeasureTheory.mem_ae_iff.mpr (by rw [compl_compl]; exact MeasureTheory.measure_singleton _)
-      filter_upwards [hnull] with x hne hx
-      have hx_open : x ∈ Set.Ioo (Real.pi / 4) (3 * Real.pi / 4) :=
-        ⟨hx.1, lt_of_le_of_ne hx.2 hne⟩
-      rw [hK1 x hx_open, one_mul]
-    rw [hcongr]
-    have h2n : (2 * ((2 * k + 1 : ℤ) : ℂ)) ≠ 0 := by
-      refine mul_ne_zero (by norm_num) (Int.cast_ne_zero.mpr (by omega))
-    have hderiv : ∀ x ∈ Set.uIcc (Real.pi / 4) (3 * Real.pi / 4),
-        HasDerivAt
-          (fun t : ℝ ↦ Complex.sin (2 * ((2 * k + 1 : ℤ) : ℂ) * (t : ℂ)) /
-            (2 * ((2 * k + 1 : ℤ) : ℂ)))
-          (Complex.cos (2 * ((2 * k + 1 : ℤ) : ℂ) * (x : ℂ))) x := by
-      intro x _
-      have h1 : HasDerivAt (fun t : ℝ ↦ 2 * ((2 * k + 1 : ℤ) : ℂ) * (t : ℂ))
-          (2 * ((2 * k + 1 : ℤ) : ℂ)) x := by
-        simpa using (Complex.ofRealCLM.hasDerivAt (x := x)).const_mul (2 * ((2 * k + 1 : ℤ) : ℂ))
-      have h2 : HasDerivAt
-          (fun t : ℝ ↦ Complex.sin (2 * ((2 * k + 1 : ℤ) : ℂ) * (t : ℂ)) /
-            (2 * ((2 * k + 1 : ℤ) : ℂ)))
-          (Complex.cos (2 * ((2 * k + 1 : ℤ) : ℂ) * (x : ℂ)) * (2 * ((2 * k + 1 : ℤ) : ℂ)) /
-            (2 * ((2 * k + 1 : ℤ) : ℂ))) x :=
-        ((Complex.hasDerivAt_sin _).comp x h1).div_const (2 * ((2 * k + 1 : ℤ) : ℂ))
-      rwa [mul_div_cancel_right₀ _ h2n] at h2
-    have hint_cos : IntervalIntegrable
-        (fun x : ℝ ↦ Complex.cos (2 * ((2 * k + 1 : ℤ) : ℂ) * (x : ℂ)))
-        MeasureTheory.volume (Real.pi / 4) (3 * Real.pi / 4) :=
-      (by fun_prop : Continuous fun x : ℝ ↦
-        Complex.cos (2 * ((2 * k + 1 : ℤ) : ℂ) * (x : ℂ))).intervalIntegrable _ _
-    rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hint_cos]
-    have h34 : 2 * ((2 * k + 1 : ℤ) : ℂ) * ((3 * Real.pi / 4 : ℝ) : ℂ) =
-        ((3 * k + 1 : ℤ) : ℂ) * (Real.pi : ℂ) + (Real.pi : ℂ) / 2 := by push_cast; ring
-    have h14 : 2 * ((2 * k + 1 : ℤ) : ℂ) * ((Real.pi / 4 : ℝ) : ℂ) =
-        (k : ℂ) * (Real.pi : ℂ) + (Real.pi : ℂ) / 2 := by push_cast; ring
-    rw [h34, h14, Complex.sin_add_pi_div_two, Complex.sin_add_pi_div_two, hcos_int, hcos_int]
-    have h3k : (-1 : ℂ) ^ (3 * k + 1) = -((-1 : ℂ) ^ k) := by
-      have hpow : (3 * k + 1 : ℤ) = 2 * k + (k + 1) := by ring
-      rw [hpow, zpow_add₀ (by norm_num : (-1 : ℂ) ≠ 0), zpow_mul,
-        zpow_add₀ (by norm_num : (-1 : ℂ) ≠ 0), zpow_one]; norm_num
-    rw [h3k]
-    have hk_ne : ((2 * k + 1 : ℤ) : ℂ) ≠ 0 := Int.cast_ne_zero.mpr (by omega)
-    field_simp [hk_ne]; ring
-  simp only [Fin.val_zero, CharP.cast_eq_zero, zero_div, sub_zero] at hk
-  dsimp only [a₁, a₂] at hk hcos_odd
-  have hvk0' : lam (2 * k + 1) - (((2 * k + 1 : ℤ) : ℝ) : ℂ) = 0 := by simpa using hvk0
-  rw [hvk0', zero_sub, hG0, hcos_odd] at hk
-  simp only [Pi.zero_apply, zero_mul, intervalIntegral.integral_zero, mul_zero, sub_zero,
-    norm_neg, norm_mul, norm_div, norm_one, Complex.norm_zpow, one_zpow,
-    Complex.norm_real, Real.norm_of_nonneg hpi.le, norm_zero] at hk
-  have hpos_rhs : 0 < (1 / Real.pi) * (1 / ‖((2 * k + 1 : ℤ) : ℂ)‖) :=
-    mul_pos (one_div_pos.mpr hpi) (one_div_pos.mpr (norm_pos_iff.mpr
-      (Int.cast_ne_zero.mpr (by omega))))
-  linarith
+        -((-1 : ℂ) ^ k / ((2 * k + 1 : ℤ) : ℂ)) := by
+      rw [h_int_kernelK (fun x : ℝ ↦ Complex.cos (2 * ((2 * k + 1 : ℤ) : ℂ) * (x : ℂ)))]
+      have h2n : (2 * ((2 * k + 1 : ℤ) : ℂ)) ≠ 0 :=
+        mul_ne_zero (by norm_num) (Int.cast_ne_zero.mpr (by omega))
+      have hderiv : ∀ x ∈ Set.uIcc (Real.pi / 4) (3 * Real.pi / 4),
+          HasDerivAt (fun t : ℝ ↦ Complex.sin (2 * ((2 * k + 1 : ℤ) : ℂ) * (t : ℂ)) /
+              (2 * ((2 * k + 1 : ℤ) : ℂ)))
+            (Complex.cos (2 * ((2 * k + 1 : ℤ) : ℂ) * (x : ℂ))) x := fun x _ ↦ by
+        have h1 : HasDerivAt (fun t : ℝ ↦ 2 * ((2 * k + 1 : ℤ) : ℂ) * (t : ℂ))
+            (2 * ((2 * k + 1 : ℤ) : ℂ)) x := by
+          simpa using (Complex.ofRealCLM.hasDerivAt (x := x)).const_mul (2 * ((2 * k + 1 : ℤ) : ℂ))
+        have h2 := ((Complex.hasDerivAt_sin _).comp x h1).div_const (2 * ((2 * k + 1 : ℤ) : ℂ))
+        rwa [mul_div_cancel_right₀ _ h2n] at h2
+      have hint_cos : IntervalIntegrable
+          (fun x : ℝ ↦ Complex.cos (2 * ((2 * k + 1 : ℤ) : ℂ) * (x : ℂ)))
+          MeasureTheory.volume (Real.pi / 4) (3 * Real.pi / 4) :=
+        (by fun_prop : Continuous fun x : ℝ ↦
+          Complex.cos (2 * ((2 * k + 1 : ℤ) : ℂ) * (x : ℂ))).intervalIntegrable _ _
+      rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hint_cos]
+      have h34 : 2 * ((2 * k + 1 : ℤ) : ℂ) * ((3 * Real.pi / 4 : ℝ) : ℂ) =
+          ((3 * k + 1 : ℤ) : ℂ) * (Real.pi : ℂ) + (Real.pi : ℂ) / 2 := by push_cast; ring
+      have h14 : 2 * ((2 * k + 1 : ℤ) : ℂ) * ((Real.pi / 4 : ℝ) : ℂ) =
+          (k : ℂ) * (Real.pi : ℂ) + (Real.pi : ℂ) / 2 := by push_cast; ring
+      rw [h34, h14, Complex.sin_add_pi_div_two, Complex.sin_add_pi_div_two, hcos_int, hcos_int]
+      have h3k : (-1 : ℂ) ^ (3 * k + 1) = -((-1 : ℂ) ^ k) := by
+        have hpow : (3 * k + 1 : ℤ) = 2 * k + (k + 1) := by ring
+        rw [hpow, zpow_add₀ (by norm_num : (-1 : ℂ) ≠ 0), zpow_mul,
+          zpow_add₀ (by norm_num : (-1 : ℂ) ≠ 0), zpow_one]; norm_num
+      rw [h3k]
+      have hk_ne : ((2 * k + 1 : ℤ) : ℂ) ≠ 0 := Int.cast_ne_zero.mpr (by omega)
+      field_simp [hk_ne]; ring
+    simp only [Fin.val_zero, CharP.cast_eq_zero, zero_div, sub_zero] at hk
+    dsimp only [a₁, a₂] at hk hcos_odd
+    have hvk0' : lam (2 * k + 1) - (((2 * k + 1 : ℤ) : ℝ) : ℂ) = 0 := by simpa using hvk0
+    rw [hvk0', zero_sub, hG0, hcos_odd] at hk
+    simp only [Pi.zero_apply, zero_mul, intervalIntegral.integral_zero, mul_zero, sub_zero,
+      norm_neg, norm_mul, norm_div, norm_one, Complex.norm_zpow, one_zpow,
+      Complex.norm_real, Real.norm_of_nonneg hpi.le, norm_zero] at hk
+    have hpos_rhs : 0 < (1 / Real.pi) * (1 / ‖((2 * k + 1 : ℤ) : ℂ)‖) :=
+      mul_pos (one_div_pos.mpr hpi) (one_div_pos.mpr (norm_pos_iff.mpr
+        (Int.cast_ne_zero.mpr (by omega))))
+    linarith
+  have hnot_littleO : ¬ Asymptotics.IsLittleO (Filter.cocompact ℤ)
+      (fun n : ℤ ↦ (lam n - (n : ℂ)) -
+        ((1 / (Real.pi : ℂ)) *
+            (∫ x in (a₁ / 2)..(Real.pi - a₁ / 2),
+              kernelK P Q a₁ a₂ 0 x * Complex.sin (2 * n * x)) +
+          (1 / (Real.pi : ℂ)) *
+            (∫ x in (a₁ / 2)..(Real.pi - a₁ / 2),
+              kernelG P Q a₁ a₂ 0 x * Complex.cos (2 * n * x))))
+      (fun n : ℤ ↦ lam n - (n : ℂ)) := by
+    intro h_o
+    have h_half := Asymptotics.isLittleO_iff.mp h_o (c := 1 / 2) (by norm_num)
+    have h_ev : ∀ᶠ k : ℤ in Filter.cocompact ℤ,
+        ‖lam (2 * k + 1) - ((2 * k + 1 : ℤ) : ℂ)‖ ≤
+          (1 / 2 : ℝ) * ‖lam (2 * k + 1) - ((2 * k + 1 : ℤ) : ℂ)‖ ∧
+          lam (2 * k + 1) - ((2 * k + 1 : ℤ) : ℂ) ≠ 0 := by
+      filter_upwards [hodd_coc.eventually h_half, hodd_nz] with k hk hnz
+      have hpr := hswap_zero (2 * k + 1)
+      have hpr' : (1 / (Real.pi : ℂ)) *
+          (∫ x in (a₁ / 2)..(Real.pi - a₁ / 2),
+            kernelK P Q a₁ a₂ 0 x * Complex.sin (2 * ((2 * k + 1 : ℤ) : ℂ) * (x : ℂ))) +
+          (1 / (Real.pi : ℂ)) *
+          (∫ x in (a₁ / 2)..(Real.pi - a₁ / 2),
+            kernelG P Q a₁ a₂ 0 x * Complex.cos (2 * ((2 * k + 1 : ℤ) : ℂ) * (x : ℂ))) = 0 := by
+        simpa [← mul_add] using congrArg ((1 / (Real.pi : ℂ)) * ·) hpr
+      rw [hpr', sub_zero] at hk
+      exact ⟨hk, hnz⟩
+    obtain ⟨k, hle_k, hnz_k⟩ := h_ev.exists
+    have hpos : 0 < ‖lam (2 * k + 1) - ((2 * k + 1 : ℤ) : ℂ)‖ := norm_pos_iff.mpr hnz_k
+    linarith
+  exact ⟨⟨ha₁_ge, ha₁_lt⟩, ⟨ha₂_ge, ha₂pi⟩, ha₁₂, hR1, hP, hQ, hswap_zero,
+    lam, hlam_ev', hodd_nz, hnot_littleO⟩
 
 end Papers.arxiv_2308_08439

@@ -35,6 +35,7 @@ open Asymptotics Filter Finset Set
 /-! ### Peak-Power Constrained Problem `(As5)` (`eq:basic_problem`) -/
 
 /-- Feasibility for `eq:basic_problem` (`activeCount ≤ N`, `p n ∈ [0, pMax]`, avg rate `R`). -/
+@[nolint defsWithUnderscore]
 def IsConstrainedFeasible (N : ℕ) (σSq pMax R : ℝ) (activeCount : ℕ) (p : Fin N → ℝ) : Prop :=
   activeCount ≤ N ∧ (∀ n, 0 ≤ p n) ∧ (∀ n, p n ≤ pMax) ∧
     (∀ n : Fin N, activeCount ≤ n.1 → p n = 0) ∧ avgRate N σSq p = R
@@ -62,6 +63,7 @@ theorem isConstrainedFeasible_iff_rate_mem_Icc {N : ℕ} (hN : 0 < N) {σSq pMax
     (hf.2.1 n) hpMax (hf.2.2.1 n)).trans_eq (by simp [mul_comm])
 
 /-- Optimal average consumed power `P_cons^*` for `eq:basic_problem` under `(As4)`. -/
+@[nolint defsWithUnderscore]
 def optConstrainedPower (N : ℕ) (p0 pSleep γ σSq alpha pMax R : ℝ) : ℝ :=
   sInf {v : ℝ | ∃ k p, IsConstrainedFeasible N σSq pMax R k p ∧
     v = avgConsPowerConstSleep N p0 pSleep γ alpha k p}
@@ -277,6 +279,7 @@ theorem exp_lower_bound_of_feasible {N activeCount : ℕ} (hN : 0 < N)
 /-! ### Exact-Feasible and Rounded Linear-Regime Constructions (`theor:main_SU_result`) -/
 
 /-- Nearest-integer rounding operator `⌊x + 1/2⌋₊` on non-negative reals (`\round{x}`). -/
+@[nolint defsWithUnderscore]
 def roundNat (x : ℝ) : ℕ := ⌊x + 1 / 2⌋₊
 
 /-- Definitional unfolding of `roundNat`. -/
@@ -298,10 +301,12 @@ theorem roundNat_le_of_le {x : ℝ} {N : ℕ} (hx : x ≤ N) : roundNat x ≤ N 
   · exact Nat.le_of_lt_succ ((Nat.floor_lt hnn).mpr (by push_cast; linarith))
 
 /-- Exact-feasible active slot count `⌈N R / R_tilde⌉₊` (or `0` when `R = 0`). -/
+@[nolint defsWithUnderscore]
 def linearFeasCount (N : ℕ) (p0 pSleep γ σSq alpha pMax R : ℝ) : ℕ :=
   if R = 0 then 0 else ⌈(N : ℝ) * R / tildeRate p0 pSleep γ σSq alpha pMax⌉₊
 
 /-- Exact-feasible uniform slot power allocation for `linearFeasCount`. -/
+@[nolint defsWithUnderscore]
 def linearFeasAlloc (N : ℕ) (p0 pSleep γ σSq alpha pMax R : ℝ) : Fin N → ℝ := fun n ↦
   let k := linearFeasCount N p0 pSleep γ σSq alpha pMax R
   if n.1 < k then (if R = 0 then 0 else (2 ^ ((N : ℝ) * R / k) - 1) * σSq) else 0
@@ -438,10 +443,12 @@ theorem optConstrainedPower_linear_isBigO {p0 pSleep γ σSq alpha pMax R : ℝ}
     (linearFeasAlloc_feasible hN hσ hpMax hR0 hR_le)) _) (le_abs_self _)).trans hCN
 
 /-- Rounded active slot count `roundNat (N R / R_tilde)` (`theor:main_SU_result` literal). -/
+@[nolint defsWithUnderscore]
 def linearRoundCount (N : ℕ) (p0 pSleep γ σSq alpha pMax R : ℝ) : ℕ :=
   roundNat ((N : ℝ) * R / tildeRate p0 pSleep γ σSq alpha pMax)
 
 /-- Rounded power allocation (`P_tilde` on the first `linearRoundCount` slots, `0` otherwise). -/
+@[nolint defsWithUnderscore]
 def linearRoundAlloc (N : ℕ) (p0 pSleep γ σSq alpha pMax R : ℝ) : Fin N → ℝ :=
   let k := linearRoundCount N p0 pSleep γ σSq alpha pMax R
   fun n ↦ if n.1 < k then tildePower p0 pSleep γ σSq alpha pMax else 0
@@ -572,18 +579,21 @@ theorem theor_main_SU_result {p0 pSleep γ σSq alpha pMax R : ℝ}
 /-! ### Energy–Spectral Efficiency Trade-off (`corol:EE_SE_trade_off`, `corol:max_EE`) -/
 
 /-- Occupied bandwidth `B = (1 + α_rol) / T` (`eq:definition_EE`). -/
+@[nolint defsWithUnderscore]
 def bandwidth (alphaRol T : ℝ) : ℝ := (1 + alphaRol) / T
 
 /-- Definitional unfolding of `bandwidth`. -/
 theorem bandwidth_def (alphaRol T : ℝ) : bandwidth alphaRol T = (1 + alphaRol) / T := by rfl
 
 /-- Spectral efficiency `SE = R / (1 + α_rol)` (`eq:definition_EE`). -/
+@[nolint defsWithUnderscore]
 def spectralEff (alphaRol R : ℝ) : ℝ := R / (1 + alphaRol)
 
 /-- Definitional unfolding of `spectralEff`. -/
 theorem spectralEff_def (alphaRol R : ℝ) : spectralEff alphaRol R = R / (1 + alphaRol) := by rfl
 
 /-- Energy efficiency `EE = R / (T * P_cons)` (`eq:definition_EE`). -/
+@[nolint defsWithUnderscore]
 def energyEff (R T pCons : ℝ) : ℝ := R / (T * pCons)
 
 /-- Definitional unfolding of `energyEff`. -/
@@ -601,6 +611,7 @@ theorem energyEff_eq_bandwidth_mul_spectralEff {alphaRol T : ℝ} (hT : T ≠ 0)
   rw [energyEff_def, bandwidth_def, spectralEff_def]; field_simp [hT, hRol]
 
 /-- Optimal finite-frame energy efficiency `optEnergyEff` at target rate `R`. -/
+@[nolint defsWithUnderscore]
 def optEnergyEff (N : ℕ) (T p0 pSleep γ σSq alpha pMax R : ℝ) : ℝ :=
   energyEff R T (optConstrainedPower N p0 pSleep γ σSq alpha pMax R)
 
@@ -610,6 +621,7 @@ theorem optEnergyEff_def (N : ℕ) (T p0 pSleep γ σSq alpha pMax R : ℝ) :
       energyEff R T (optConstrainedPower N p0 pSleep γ σSq alpha pMax R) := by rfl
 
 /-- Asymptotic optimal EE as a function of spectral efficiency `SE` (`corol:EE_SE_trade_off`). -/
+@[nolint defsWithUnderscore]
 def asymptOptEE (T p0 pSleep γ σSq alpha pMax alphaRol SE : ℝ) : ℝ :=
   let rTilde := tildeRate p0 pSleep γ σSq alpha pMax
   let pTilde := tildePower p0 pSleep γ σSq alpha pMax
@@ -726,6 +738,7 @@ theorem corol_EE_SE_trade_off {T p0 pSleep γ σSq alpha pMax alphaRol SE : ℝ}
         ((div_lt_iff₀ h1Rol).mp hSE_gt) ((le_div_iff₀ h1Rol).mp hSEMax)).2.2]
 
 /-- Closed-form maximizer rate `min (charRate p0 0 ...) (maxSlotRate ...)` for `corol:max_EE`. -/
+@[nolint defsWithUnderscore]
 def optEERate (p0 γ σSq alpha pMax : ℝ) : ℝ :=
   min (charRate p0 0 γ σSq alpha) (maxSlotRate σSq pMax)
 

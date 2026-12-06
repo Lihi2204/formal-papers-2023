@@ -14,8 +14,7 @@ local hypotheses, and sharp amended statements proved under standard Lean axioms
 
 ### 1. Determinant-$1$ Condition in Lemma 2.6(2)–(3)
 
-1. **Source location**: Section 2.3, Lemma 2.6 (`\label{lemma: Wedge 2}`,
-   `main.tex`, lines 919–927, `arXiv:2306.12615`):
+1. **Source location**: Section 2.3, Lemma 2.6 (`main.tex`, lines 919–927, `arXiv:2306.12615`):
    > Let $A, B \in SL_3(\mathfrak{o})$ and $y \in M_{2 \times 2}(\mathfrak{o})$. Then
    > 1. $\Lambda^2(AB) = \Lambda^2(A)\Lambda^2(B)$,
    > 2. $\Lambda^2(\varphi_1(y)) = \varphi_2(y)$,
@@ -52,10 +51,8 @@ local hypotheses, and sharp amended statements proved under standard Lean axioms
 
 ### 2. Typographical Determinant Relation $p_2 s_2 - q_2 s_2 = 1$ in Theorem 3.3 (Cases 1–4)
 
-1. **Source location**: Section 3.2, Theorem 3.3
-   (`\label{theorem: Bruhat as Invariants + Cases}`, `main.tex`,
-   Equations (3.4)–(3.7), `\eqref{equation: Case 1}`–`\eqref{equation: Case 4}` at lines 1446, 1460,
-   1474, and 1488, `arXiv:2306.12615`):
+1. **Source location**: Section 3.2, Theorem 3.3 (`main.tex`, Equations (3.4)–(3.7) at lines
+   1446, 1460, 1474, and 1488, `arXiv:2306.12615`):
    In all four displayed parameter blocks, the fourth relation in the second row is printed as
    $$p_2 s_2 - q_2 s_2 = 1$$
    in place of the determinant-$1$ relation $p_2 s_2 - q_2 r_2 = 1$ used in the proof on line 1584.
@@ -73,7 +70,7 @@ local hypotheses, and sharp amended statements proved under standard Lean axioms
    - *Conclusion failure even when $C_1 = 1$*: For the admissible Case 4 invariant tuple
      $S = (0, 3, 1, 0, 0, 1)$ and parameters $\alpha = \beta = \gamma = 1$, $r_1 = q_1 = r_3 = q_3 =
      0$, $p_1 = s_1 = p_3 = s_3 = 1$, $r_2 = 3$, $s_2 = 1$, $p_2 = 2$, and $q_2 = 1$, every printed
-     relation of Eq. (3.7) (`\eqref{equation: Case 4}`) holds (including $p_2 s_2 - q_2 s_2 = 1$)
+     relation of Eq. (3.7) holds (including $p_2 s_2 - q_2 s_2 = 1$)
      and $W = \mathrm{diag}(1, 1, 1)\,\varphi_2\begin{pmatrix} 2 & 1 \\ 3 & 1 \end{pmatrix}$ is
      invertible in $\mathrm{GL}_3(\mathfrak{o})$ ($\det W = -1 \in \mathfrak{o}^\times$), yet
      $V = ((W^{-1})_3) = \varphi_2\begin{pmatrix} 2 & 1 \\ 0 & 1 \end{pmatrix}$ gives
@@ -146,8 +143,8 @@ local hypotheses, and sharp amended statements proved under standard Lean axioms
 This directory contains a Lean 4 formalization of every definition, remark, example,
 lemma, proposition, theorem, and corollary of Yao Ming Chan, *Wedge product matrices and orbits of
 principal congruence subgroups* (`arXiv:2306.12615`, `main.tex`),
-isolated inside `namespace Papers.arxiv_2306_12615` and exported via `Papers/arxiv_2306_12615.lean`
-(`Papers.arxiv_2306_12615`).
+isolated inside `namespace Papers.arxiv_2306_12615` across the modules under
+`Papers/arxiv_2306_12615/`.
 
 All statements are formulated on shared `Mathlib`, `TauCeti`, and `PaperLib` algebraic and
 matrix-group carriers (`EisensteinInt`, `Matrix (Fin n) (Fin n) R`, `Matrix.SpecialLinearGroup`,
@@ -175,11 +172,13 @@ matrix-group carriers (`EisensteinInt`, `Matrix (Fin n) (Fin n) R`, `Matrix.Spec
    coordinate reduction $(-)_3$ (`modThree`) with unit rigidity, and Hermite Normal Form canonical
    residues (`IsCanonicalResidue`, `canonicalResidue`) for $\mathfrak{o} / c\mathfrak{o}$.
 4. **`SteinbergReduction.lean`** (Section 1, Eqs. (1.1)–(1.2) & Example 1.1; Subsection 2.3, Lemma
-   2.8): General $(n + 1) \times 1$ and $2 \times 1$ PID Steinberg column reduction, the ring
-   embedding $\mathbb{Z}[\omega] \hookrightarrow \mathbb{C}$ ($\omega \mapsto e^{2\pi i / 3}$)
-   proving `IsSectorRep z ↔ z ≠ 0 ∧ 0 ≤ (toComplex z).arg ∧ (toComplex z).arg < Real.pi / 3`, the
-   Steinberg transversal $Y(\mathfrak{o})$ (`steinbergY`), bottom-row determinant rigidity, and
-   unique canonical column reduction (`steinbergReducer`).
+   2.8): General $(n + 1) \times 1$ and $2 \times 1$ PID Steinberg column reduction, the general PID
+   transversal $Y(R)$ (`steinbergYOver`) with reduction and bottom-row rigidity over arbitrary
+   integral domains/PIDs, the ring embedding $\mathbb{Z}[\omega] \hookrightarrow \mathbb{C}$
+   ($\omega \mapsto e^{2\pi i / 3}$) proving
+   `IsSectorRep z ↔ z ≠ 0 ∧ 0 ≤ (toComplex z).arg ∧ (toComplex z).arg < Real.pi / 3`, the
+   Eisenstein specialization $Y(\mathfrak{o})$ (`steinbergY`), and unique canonical column reduction
+   (`steinbergReducer`).
 5. **`CongruenceSubgroups.lean`** (Subsection 2.1, Definition 2.1; Subsection 2.2, Eqs. (2.9)–(2.10)
    & (2.17); Subsection 3.1): Principal congruence subgroup $\Gamma(3)$, upper-triangular subgroup,
    $\Gamma_\infty(3)$, diagonal subgroup $D(3)$, modulo-$3\mathfrak{o}$ unipotent transversal $U(3)$,

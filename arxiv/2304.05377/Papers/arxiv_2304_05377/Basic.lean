@@ -23,33 +23,33 @@ import Mathlib.NumberTheory.ZetaValues
 
 This module formalizes the foundational objects and first-stage guarantees of Aigner et al.
 (*Data-driven Distributionally Robust Optimization over Time*, `arXiv:2304.05377v1`, Sections 1 and
-2.1 and Appendix A.1 (`\label{lem:bclemma}`)):
+2.1 and Appendix A.1 (Lemma 6.3)):
 
 1. **Finite-scenario probability simplex**: `probSimplex` on `S → ℝ` and its Euclidean counterpart
    `probSimplexEucl` in `EuclideanSpace ℝ S` (identified with `BoxProjection.boxSimplexSet`), with
    compactness, convexity, closedness, completeness, $\ell_2$/$\ell_1$ norm bounds, and diameter
    bounds.
 2. **Stochastic and Distributionally Robust Optimization problems**: `expectedObj`, `soOptVal`
-   (\eqref{Eq:Stoch_nominal}), `droInnerVal`, `droOptVal` (\eqref{Eq:DRON}), full-simplex minimax
-   reduction (\eqref{Eq:DRO_full}), attainment on compact ambiguity sets, and ordering bounds.
+   (Eq. (SO)), `droInnerVal`, `droOptVal` (Eq. (DRO_t)), full-simplex minimax
+   reduction (Eq. (DRO)), attainment on compact ambiguity sets, and ordering bounds.
 3. **Adaptive confidence sequence & union bound**: `deltaSeq` ($\delta_t = 6\delta / (\pi^2 t^2)$),
    Basel sum, finite- and infinite-horizon uniform inclusion guarantees
    (`lemma_union_bound_finite`, `lemma_union_bound_infinite`, corresponding to
-   `\label{Lemma:Union_bound}`), and the Borel–Cantelli almost-sure finiteness lemma
-   (`lemma_borel_cantelli`, `\label{lem:bclemma}`).
+   Lemma 2.1), and the Borel–Cantelli almost-sure finiteness lemma
+   (`lemma_borel_cantelli`, Lemma 6.3).
 
 ## Main declarations
 
-- `Papers.«arxiv-2304.05377».probSimplex`, `Papers.«arxiv-2304.05377».probSimplexEucl`
-- `Papers.«arxiv-2304.05377».l1Norm`, `Papers.«arxiv-2304.05377».l2Norm`
-- `Papers.«arxiv-2304.05377».expectedObj`, `Papers.«arxiv-2304.05377».soOptVal`,
-  `Papers.«arxiv-2304.05377».droInnerVal`, `Papers.«arxiv-2304.05377».droOptVal`
-- `Papers.«arxiv-2304.05377».droInnerVal_probSimplex_eq_sup'`,
-  `Papers.«arxiv-2304.05377».droOptVal_probSimplex_eq_sInf_sup'`
-- `Papers.«arxiv-2304.05377».deltaSeq`, `Papers.«arxiv-2304.05377».tsum_deltaSeq_pnat`,
-  `Papers.«arxiv-2304.05377».lemma_union_bound_finite`,
-  `Papers.«arxiv-2304.05377».lemma_union_bound_infinite`,
-  `Papers.«arxiv-2304.05377».lemma_borel_cantelli`
+- `Papers.arxiv_2304_05377.probSimplex`, `Papers.arxiv_2304_05377.probSimplexEucl`
+- `Papers.arxiv_2304_05377.l1Norm`, `Papers.arxiv_2304_05377.l2Norm`
+- `Papers.arxiv_2304_05377.expectedObj`, `Papers.arxiv_2304_05377.soOptVal`,
+  `Papers.arxiv_2304_05377.droInnerVal`, `Papers.arxiv_2304_05377.droOptVal`
+- `Papers.arxiv_2304_05377.droInnerVal_probSimplex_eq_sup'`,
+  `Papers.arxiv_2304_05377.droOptVal_probSimplex_eq_sInf_sup'`
+- `Papers.arxiv_2304_05377.deltaSeq`, `Papers.arxiv_2304_05377.tsum_deltaSeq_pnat`,
+  `Papers.arxiv_2304_05377.lemma_union_bound_finite`,
+  `Papers.arxiv_2304_05377.lemma_union_bound_infinite`,
+  `Papers.arxiv_2304_05377.lemma_borel_cantelli`
 -/
 
 public section
@@ -330,7 +330,7 @@ theorem expectedObj_eq_inner (f : χ → S → ℝ) (x : χ) (p : EuclideanSpace
   simp only [expectedObj_def, PiLp.inner_apply, RCLike.inner_apply, conj_trivial]
   exact Finset.sum_congr rfl fun s _ ↦ mul_comm _ _
 
-/-- Optimal value `J*` of the nominal stochastic optimization problem `\eqref{Eq:Stoch_nominal}`. -/
+/-- Optimal value `J*` of the nominal stochastic optimization problem Eq. (SO). -/
 def soOptVal (f : χ → S → ℝ) (X : Set χ) (pStar : S → ℝ) : ℝ :=
   sInf ((fun x ↦ expectedObj f x pStar) '' X)
 
@@ -346,7 +346,7 @@ def droInnerVal (f : χ → S → ℝ) (P : Set (S → ℝ)) (x : χ) : ℝ :=
 theorem droInnerVal_def (f : χ → S → ℝ) (P : Set (S → ℝ)) (x : χ) :
     droInnerVal f P x = sSup ((fun p ↦ expectedObj f x p) '' P) := by rfl
 
-/-- Optimal value `\widehat{J}` of the DRO problem `\eqref{Eq:DRON}`. -/
+/-- Optimal value `\widehat{J}` of the DRO problem Eq. (DRO_t). -/
 def droOptVal (f : χ → S → ℝ) (X : Set χ) (P : Set (S → ℝ)) : ℝ :=
   sInf ((fun x ↦ droInnerVal f P x) '' X)
 
@@ -464,7 +464,7 @@ theorem soOptVal_le_droOptVal {f : χ → S → ℝ} {X : Set χ} {P : Set (S �
   exact (csInf_le (bddBelow_expectedObj_image (hP hp) hf) ⟨x, hx, rfl⟩).trans
     (expectedObj_le_droInnerVal hP hp)
 
-/-- Full-simplex DRO reduction (`\eqref{Eq:DRO_full}`): maximizing expectation over `probSimplex S`
+/-- Full-simplex DRO reduction (Eq. (DRO)): maximizing expectation over `probSimplex S`
 equals the worst-case scenario value `sup' s, f x s`. -/
 theorem droInnerVal_probSimplex_eq_sup' [Nonempty S] (f : χ → S → ℝ) (x : χ) :
     droInnerVal f (probSimplex S) x = Finset.univ.sup' Finset.univ_nonempty (fun s ↦ f x s) := by
@@ -488,7 +488,7 @@ theorem droInnerVal_probSimplex_eq_sup' [Nonempty S] (f : χ → S → ℝ) (x :
     rw [expectedObj_def, hs₀]
     simp
 
-/-- Outer full-simplex DRO equivalence (`\eqref{Eq:DRO_full}`):
+/-- Outer full-simplex DRO equivalence (Eq. (DRO)):
 `droOptVal f X (probSimplex S) = sInf ((fun x ↦ sup' s, f x s) '' X)`. -/
 theorem droOptVal_probSimplex_eq_sInf_sup' [Nonempty S] (f : χ → S → ℝ) (X : Set χ) :
     droOptVal f X (probSimplex S) =
@@ -501,7 +501,7 @@ end OptimizationDefs
 
 section UnionBound
 
-/-- Adaptive confidence parameter `\delta_t := 6\delta / (\pi^2 t^2)` (`\label{Lemma:Union_bound}`).
+/-- Adaptive confidence parameter `\delta_t := 6\delta / (\pi^2 t^2)` (Lemma 2.1).
 -/
 def deltaSeq (δ : ℝ) (t : ℕ) : ℝ :=
   6 * δ / (Real.pi ^ 2 * (t : ℝ) ^ 2)
@@ -605,7 +605,7 @@ theorem sum_deltaSeq_Icc_le {δ : ℝ} (hδ : 0 ≤ δ) (T : ℕ) :
   exact ((summable_deltaSeq_nat δ).sum_le_tsum (Finset.Icc 1 T) fun t _ ↦ hnn t).trans_eq
     (tsum_deltaSeq_nat δ)
 
-/-- **Finite-horizon uniform inclusion guarantee (`\label{Lemma:Union_bound}`)** for any sequence
+/-- **Finite-horizon uniform inclusion guarantee (Lemma 2.1)** for any sequence
 of ambiguity sets `P t ω ⊆ S → ℝ` initialized at `probSimplex S` with individual measurable
 containment probabilities at least `1 - deltaSeq δ t`: `pStar ∈ ⋂ t ≤ T, P t ω` holds with
 probability at least `1 - δ`. -/
@@ -641,7 +641,7 @@ theorem lemma_union_bound_finite {Ω S : Type*} [MeasurableSpace Ω] [Fintype S]
     exact measureReal_union_le G Gᶜ
   linarith [(measureReal_mono hsub (measure_ne_top μ B)).trans hB]
 
-/-- **Infinite-horizon uniform inclusion guarantee (`\label{Lemma:Union_bound}` as `T → ∞`)**:
+/-- **Infinite-horizon uniform inclusion guarantee (Lemma 2.1 as `T → ∞`)**:
 if `P 0 ω = probSimplex S`, `pStar ∈ probSimplex S`, and for every `t ≥ 1` the event
 `{ω | pStar ∈ P t ω}` is null-measurable with probability at least `1 - deltaSeq δ t`, then
 `pStar ∈ ⋂ t : ℕ, P t ω` holds with probability at least `1 - δ`. -/
@@ -690,7 +690,7 @@ theorem lemma_union_bound_infinite {Ω S : Type*} [MeasurableSpace Ω] [Fintype 
     exact measureReal_union_le G Gᶜ
   linarith [(measureReal_mono hsub (measure_ne_top μ B)).trans hB]
 
-/-- **Borel–Cantelli Lemma (`\label{lem:bclemma}`)**: if `∑' t, μ (E t) ≠ ⊤`, then almost surely
+/-- **Borel–Cantelli Lemma (Lemma 6.3)**: if `∑' t, μ (E t) ≠ ⊤`, then almost surely
 only finitely many events `E t` occur. -/
 theorem lemma_borel_cantelli {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     {E : ℕ → Set Ω} (hsum : ∑' t, μ (E t) ≠ ⊤) :

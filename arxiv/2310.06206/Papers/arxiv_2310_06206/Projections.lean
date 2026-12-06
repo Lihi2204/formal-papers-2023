@@ -50,7 +50,7 @@ non-degenerate unbounded-convex and finite witnesses in `EuclideanSpace ℂ (Fin
     `cone_invariant_on_line_of_isClosed_convex_exists_norm_gt_one`.
 -/
 
-@[expose] public section
+public section
 
 open scoped Pointwise
 

@@ -10,7 +10,7 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2301_06183.Defs
+import Papers.arxiv_2301_06183.Defs
 public import PaperLib.Analysis.SeipSamplingInterpolation.FrameSynthesis
 import Mathlib.Analysis.Normed.Operator.Banach
 
@@ -23,26 +23,26 @@ of frames in Hilbert spaces*, `arXiv:2301.06183v1`).
 
 ## Main declarations
 
-- `Papers.«arxiv-2301.06183».linearIndependent_iff_exists_linearMap_iterate`:
+- `Papers.arxiv_2301_06183.linearIndependent_iff_exists_linearMap_iterate`:
   Christensen–Hasannasab (2019) characterization of sequences spanning an infinite-dimensional
-  subspace that admit a linear forward-shift representation (`\label{prop.1}`).
-- `Papers.«arxiv-2301.06183».isClosed_range_of_isHilbertFrame_iterate`:
+  subspace that admit a linear forward-shift representation (Proposition 1.2).
+- `Papers.arxiv_2301_06183.isClosed_range_of_isHilbertFrame_iterate`:
   Christensen–Hasannasab (2019) closed-range theorem for bounded operators generating a cyclic
-  frame (`\label{prop.2}`).
-- `Papers.«arxiv-2301.06183».tendsto_adjoint_pow_zero_of_isHilbertFrame_iterate`:
+  frame (Proposition 1.3).
+- `Papers.arxiv_2301_06183.tendsto_adjoint_pow_zero_of_isHilbertFrame_iterate`:
   Aldroubi–Petrosyan (2016) strong stability `(T^*)^n φ → 0` for cyclic frame generators
-  (`\label{thm.1}`).
-- `Papers.«arxiv-2301.06183».isHilbertFrame_of_casazzaChristensen_perturbation`:
-  Casazza–Christensen (1997) frame perturbation theorem (`\label{thm.2}`).
+  (Theorem 1.4).
+- `Papers.arxiv_2301_06183.isHilbertFrame_of_casazzaChristensen_perturbation`:
+  Casazza–Christensen (1997) frame perturbation theorem (Theorem 1.5).
 
 ## Source correspondence
 
 From `main.tex` (`arXiv:2301.06183v1`, Section 1):
 
-- `\label{prop.1}`: `linearIndependent_iff_exists_linearMap_iterate`.
-- `\label{prop.2}`: `isClosed_range_of_isHilbertFrame_iterate`.
-- `\label{thm.1}`: `tendsto_adjoint_pow_zero_of_isHilbertFrame_iterate`.
-- `\label{thm.2}`: `isHilbertFrame_of_casazzaChristensen_perturbation`.
+- Proposition 1.2 (`main.tex:172–182`): `linearIndependent_iff_exists_linearMap_iterate`.
+- Proposition 1.3 (`main.tex:186–190`): `isClosed_range_of_isHilbertFrame_iterate`.
+- Theorem 1.4 (`main.tex:193–198`): `tendsto_adjoint_pow_zero_of_isHilbertFrame_iterate`.
+- Theorem 1.5 (`main.tex:201–218`): `isHilbertFrame_of_casazzaChristensen_perturbation`.
 
 ## Formalization notes
 
@@ -60,7 +60,7 @@ section Prop1
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 
-/-- **Proposition 1.2 (`\label{prop.1}`, Christensen–Hasannasab 2019)**: for a sequence
+/-- **Proposition 1.2 (`main.tex:172–182`, Christensen–Hasannasab 2019)**: for a sequence
 `f : ℕ → H` whose linear span `Submodule.span ℂ (Set.range f)` is infinite-dimensional, `f` is
 `ℂ`-linearly independent iff there exists a `ℂ`-linear operator
 `T : Submodule.span ℂ (Set.range f) →ₗ[ℂ] H` shifting `f k` to `f (k + 1)` for every `k : ℕ`. -/
@@ -222,7 +222,7 @@ private lemma range_unilateralRightShift_eq_ker :
     | zero => simpa using hd0.symm
     | succ m => simp [shiftLeftFun]
 
-/-- **Proposition 1.3 (`\label{prop.2}`, Christensen–Hasannasab 2019)**: if `{T^k φ}_{k=0}^∞`
+/-- **Proposition 1.3 (`main.tex:186–190`, Christensen–Hasannasab 2019)**: if `{T^k φ}_{k=0}^∞`
 is a Hilbert frame for `H` for some `T ∈ B(H)` and `φ ∈ H`, then `T` has closed range. -/
 theorem isClosed_range_of_isHilbertFrame_iterate {T : H →L[ℂ] H} {φ : H} {A B : ℝ}
     (hf : IsHilbertFrame ℂ (fun k : ℕ ↦ (T ^ k) φ) A B) :
@@ -286,7 +286,7 @@ private lemma inner_pow_adjoint_right (T : H →L[ℂ] H) (n : ℕ) (x y : H) :
     rw [pow_succ', mul_apply_eq_comp, ContinuousLinearMap.adjoint_inner_right, ih,
       ← mul_apply_eq_comp, ← pow_succ]
 
-/-- **Theorem 1.4 (`\label{thm.1}`, Aldroubi–Petrosyan 2016)**: if `{T^n f}_{n=0}^∞` is a frame
+/-- **Theorem 1.4 (`main.tex:193–198`, Aldroubi–Petrosyan 2016)**: if `{T^n f}_{n=0}^∞` is a frame
 for `H`, then `(T^*)^n φ → 0` as `n → ∞` for every `φ ∈ H`. -/
 theorem tendsto_adjoint_pow_zero_of_isHilbertFrame_iterate {T : H →L[ℂ] H} {f : H} {A B : ℝ}
     (hf : IsHilbertFrame ℂ (fun n : ℕ ↦ (T ^ n) f) A B) (φ : H) :
@@ -364,7 +364,7 @@ private lemma nearby_invertible_step {E : Type*} [NormedAddCommGroup E] [NormedS
   exact ⟨fun x y hxy ↦ hu_bij.1 (by simp [hxy]),
     fun y ↦ let ⟨x, hx⟩ := hu_bij.2 (e.symm y); ⟨x, e.symm.injective hx⟩⟩
 
-/-- **Theorem 1.5 (`\label{thm.2}`, Casazza–Christensen 1997)**: if `{f_k}_{k=0}^∞` is an
+/-- **Theorem 1.5 (`main.tex:201–218`, Casazza–Christensen 1997)**: if `{f_k}_{k=0}^∞` is an
 `(A, B)`-frame for `H` and `{g_k}_{k=0}^∞` satisfies the finite-sum perturbation bound with
 `0 ≤ λ₁, λ₂, μ` and `max (λ₁ + μ / √A) λ₂ < 1`, then `{g_k}_{k=0}^∞` is a Hilbert frame for `H`
 with frame bounds `A * (1 - (λ₁ + λ₂ + μ / √A) / (1 + λ₂)) ^ 2` and

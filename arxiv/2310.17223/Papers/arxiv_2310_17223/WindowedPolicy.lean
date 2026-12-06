@@ -271,36 +271,51 @@ end WindowedMLE
 
 section ExploreSetsAndPolicy
 
-/-- An exploration schedule `𝒩 ⊆ {w + 1, w + 2, …}` meeting every window `[k, k + w)`
-(`k ≥ w + 1`) in exactly `q` elements (`sampling`, `paper.tex:503-509`). -/
+/-- An exploration schedule `𝒩 ⊆ {w + 1, w + 2, …}` satisfying the sampling upper bound
+(`sampling`, `paper.tex:506-508`) and meeting every window `[k, k + w)` (`k ≥ w + 1`) in at least
+`q` elements (the minimal lower-bound repair required for `lem:cons`, `paper.tex:724-725`). -/
 def WindowExploreSet (w q : ℕ) (𝒩 : Set ℕ) : Prop :=
   (∀ n ∈ 𝒩, w + 1 ≤ n) ∧
-    (∀ k : ℕ, w + 1 ≤ k → (Set.Ico k (k + w) ∩ 𝒩).ncard ≤ q) ∧
+    (∀ n : ℕ, 1 ≤ n → ((Set.Icc (w + 1) (w + n) ∩ 𝒩).ncard : ℝ) ≤ (n : ℝ) / w * q) ∧
     (∀ k : ℕ, w + 1 ≤ k → q ≤ (Set.Ico k (k + w) ∩ 𝒩).ncard)
 
 /-- Definitional characterization of `WindowExploreSet`. -/
 theorem windowExploreSet_iff (w q : ℕ) (𝒩 : Set ℕ) :
     WindowExploreSet w q 𝒩 ↔
       (∀ n ∈ 𝒩, w + 1 ≤ n) ∧
-        (∀ k : ℕ, w + 1 ≤ k → (Set.Ico k (k + w) ∩ 𝒩).ncard ≤ q) ∧
+        (∀ n : ℕ, 1 ≤ n → ((Set.Icc (w + 1) (w + n) ∩ 𝒩).ncard : ℝ) ≤ (n : ℝ) / w * q) ∧
         (∀ k : ℕ, w + 1 ≤ k → q ≤ (Set.Ico k (k + w) ∩ 𝒩).ncard) := by rfl
-
-/-- Every window `[k, k + w)` (`k ≥ w + 1`) meets a `WindowExploreSet w q 𝒩` in `q` points. -/
-theorem WindowExploreSet.ncard_Ico_eq {w q : ℕ} {𝒩 : Set ℕ} (h𝒩 : WindowExploreSet w q 𝒩)
-    {k : ℕ} (hk : w + 1 ≤ k) : (Set.Ico k (k + w) ∩ 𝒩).ncard = q :=
-  le_antisymm (h𝒩.2.1 k hk) (h𝒩.2.2 k hk)
 
 /-- Every element of `WindowExploreSet w q 𝒩` is at least `w + 1`. -/
 theorem WindowExploreSet.le_of_mem {w q : ℕ} {𝒩 : Set ℕ} (h𝒩 : WindowExploreSet w q 𝒩)
     {n : ℕ} (hn : n ∈ 𝒩) : w + 1 ≤ n := h𝒩.1 n hn
 
-/-- Every window `[k, k + w)` (`k ≥ w + 1`) meets `WindowExploreSet w q 𝒩` in at most `q` pts. -/
-theorem WindowExploreSet.ncard_Ico_le {w q : ℕ} {𝒩 : Set ℕ} (h𝒩 : WindowExploreSet w q 𝒩)
-    {k : ℕ} (hk : w + 1 ≤ k) : (Set.Ico k (k + w) ∩ 𝒩).ncard ≤ q := h𝒩.2.1 k hk
+/-- Sampling upper bound (`sampling`, `paper.tex:507`) for `WindowExploreSet w q 𝒩`. -/
+theorem WindowExploreSet.ncard_Icc_sampling {w q : ℕ} {𝒩 : Set ℕ} (h𝒩 : WindowExploreSet w q 𝒩)
+    {n : ℕ} (hn : 1 ≤ n) :
+    ((Set.Icc (w + 1) (w + n) ∩ 𝒩).ncard : ℝ) ≤ (n : ℝ) / w * q := h𝒩.2.1 n hn
 
 /-- Every window `[k, k + w)` (`k ≥ w + 1`) meets `WindowExploreSet w q 𝒩` in at least `q` pts. -/
 theorem WindowExploreSet.le_ncard_Ico {w q : ℕ} {𝒩 : Set ℕ} (h𝒩 : WindowExploreSet w q 𝒩)
     {k : ℕ} (hk : w + 1 ≤ k) : q ≤ (Set.Ico k (k + w) ∩ 𝒩).ncard := h𝒩.2.2 k hk
+
+/-- The initial window `[w + 1, 2 * w + 1)` meets `WindowExploreSet w q 𝒩` in exactly `q`
+points. -/
+theorem WindowExploreSet.ncard_Ico_eq {w q : ℕ} {𝒩 : Set ℕ} (h𝒩 : WindowExploreSet w q 𝒩)
+    {k : ℕ} (hk : k = w + 1) : (Set.Ico k (k + w) ∩ 𝒩).ncard = q := by
+  subst hk
+  rcases Nat.eq_zero_or_pos w with rfl | hw
+  · have hle := h𝒩.le_ncard_Ico (k := 1) le_rfl
+    simp only [Nat.zero_add, Set.Ico_self, Set.empty_inter, Set.ncard_empty, Nat.le_zero] at hle ⊢
+    exact hle.symm
+  · have hup : ((Set.Ico (w + 1) (w + 1 + w) ∩ 𝒩).ncard : ℝ) ≤ q := by
+      rw [show Set.Ico (w + 1) (w + 1 + w) = Set.Icc (w + 1) (w + w) by
+        ext i; simp only [Set.mem_Ico, Set.mem_Icc]; omega]
+      have hs := h𝒩.ncard_Icc_sampling (n := w) hw
+      have hw0 : (w : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hw.ne'
+      rwa [div_self hw0, one_mul] at hs
+    have hup_nat : (Set.Ico (w + 1) (w + 1 + w) ∩ 𝒩).ncard ≤ q := by exact_mod_cast hup
+    exact le_antisymm hup_nat (h𝒩.le_ncard_Ico le_rfl)
 
 /-- Number of points of `WindowExploreSet w q 𝒩` in `[a + 1, a + n]` (`w ≤ a`) is `≤ n / w * q + q`.
 -/
@@ -308,27 +323,103 @@ theorem WindowExploreSet.ncard_Icc_le {w q : ℕ} {𝒩 : Set ℕ} (h𝒩 : Wind
     (hw : 1 ≤ w) {a : ℕ} (ha : w ≤ a) (n : ℕ) :
     ((Set.Icc (a + 1) (a + n) ∩ 𝒩).ncard : ℝ) ≤ (n : ℝ) / w * q + q := by
   classical
-  let s : Finset ℕ := (Finset.Icc (a + 1) (a + n)).filter (· ∈ 𝒩)
-  let blk (j : ℕ) : Finset ℕ := (Finset.Ico (a + 1 + j * w) (a + 1 + j * w + w)).filter (· ∈ 𝒩)
-  have hsub : s ⊆ (Finset.range (n / w + 1)).biUnion blk := fun i hi ↦ by
-    rw [Finset.mem_filter, Finset.mem_Icc] at hi
-    refine Finset.mem_biUnion.mpr ⟨(i - (a + 1)) / w,
-      Finset.mem_range.mpr (Nat.lt_succ_of_le (Nat.div_le_div_right (by omega))), ?_⟩
-    have := Nat.div_add_mod (i - (a + 1)) w; have := Nat.mod_lt (i - (a + 1)) hw
-    have : (i - (a + 1)) / w * w = w * ((i - (a + 1)) / w) := mul_comm _ _
-    exact Finset.mem_filter.mpr ⟨Finset.mem_Ico.mpr ⟨by omega, by omega⟩, hi.2⟩
-  have hncard_le : (Set.Icc (a + 1) (a + n) ∩ 𝒩).ncard ≤ (n / w + 1) * q := by
-    rw [show Set.Icc (a + 1) (a + n) ∩ 𝒩 = (s : Set ℕ) by ext i; simp [s], Set.ncard_coe_finset]
-    refine (Finset.card_le_card hsub).trans (Finset.card_biUnion_le.trans
-      ((Finset.sum_le_sum (g := fun _ ↦ q) fun j _ ↦ ?_).trans_eq (by simp)))
-    rw [← Set.ncard_coe_finset, show (blk j : Set ℕ) =
-      Set.Ico (a + 1 + j * w) (a + 1 + j * w + w) ∩ 𝒩 by ext i; simp [blk]]
-    exact h𝒩.ncard_Ico_le (by omega)
-  have hdiv : ((n / w : ℕ) : ℝ) ≤ (n : ℝ) / w :=
-    (le_div_iff₀ (Nat.cast_pos.mpr hw)).mpr (by exact_mod_cast Nat.div_mul_le_self n w)
-  have hcast : ((Set.Icc (a + 1) (a + n) ∩ 𝒩).ncard : ℝ) ≤ ((n / w + 1) * q : ℕ) :=
-    Nat.cast_le.mpr hncard_le
-  push_cast at hcast; nlinarith [show (0 : ℝ) ≤ q from Nat.cast_nonneg q]
+  rcases Nat.eq_zero_or_pos n with rfl | hn_pos
+  · simp only [add_zero, Nat.add_one_le_iff, lt_self_iff_false, not_false_eq_true,
+      Set.Icc_eq_empty, Set.empty_inter, Set.ncard_empty, Nat.cast_zero, zero_div, zero_mul,
+      zero_add]
+    exact Nat.cast_nonneg q
+  · let d : ℕ := (a - w) / w
+    let r : ℕ := (a - w) % w
+    have hdiv_mod : d * w + r = a - w := by
+      have h := Nat.div_add_mod (a - w) w
+      dsimp [d, r]
+      linarith
+    have hr_lt : r < w := Nat.mod_lt (a - w) hw
+    let pref : Finset ℕ := (Finset.Icc (w + 1) a).filter (· ∈ 𝒩)
+    let tail : Finset ℕ := (Finset.Icc (a + 1) (a + n)).filter (· ∈ 𝒩)
+    let total : Finset ℕ := (Finset.Icc (w + 1) (a + n)).filter (· ∈ 𝒩)
+    have hdisj_pt : Disjoint pref tail := Finset.disjoint_left.mpr fun i hi1 hi2 ↦ by
+      rw [Finset.mem_filter, Finset.mem_Icc] at hi1 hi2; omega
+    have hunion : pref ∪ tail = total := by
+      ext i; simp only [Finset.mem_union, Finset.mem_filter, Finset.mem_Icc, pref, tail, total]
+      constructor
+      · rintro (⟨⟨h1, h2⟩, h𝒩i⟩ | ⟨⟨h1, h2⟩, h𝒩i⟩) <;> exact ⟨⟨by omega, by omega⟩, h𝒩i⟩
+      · rintro ⟨⟨h1, h2⟩, h𝒩i⟩
+        by_cases hia : i ≤ a
+        · exact Or.inl ⟨⟨h1, hia⟩, h𝒩i⟩
+        · exact Or.inr ⟨⟨by omega, h2⟩, h𝒩i⟩
+    have hcard_sum : pref.card + tail.card = total.card := by
+      rw [← Finset.card_union_of_disjoint hdisj_pt, hunion]
+    let blk (j : ℕ) : Finset ℕ :=
+      (Finset.Ico (w + 1 + j * w) (w + 1 + j * w + w)).filter (· ∈ 𝒩)
+    have hblk_sub : (Finset.range d).biUnion blk ⊆ pref := fun i hi ↦ by
+      obtain ⟨j, hj, hij⟩ := Finset.mem_biUnion.mp hi
+      rw [Finset.mem_range] at hj
+      rw [Finset.mem_filter, Finset.mem_Ico] at hij
+      have hmul : (j + 1) * w ≤ d * w := Nat.mul_le_mul_right w hj
+      have hjw : w + 1 + j * w + w ≤ a + 1 := by
+        calc w + 1 + j * w + w = w + 1 + (j + 1) * w := by ring
+          _ ≤ w + 1 + d * w := by omega
+          _ ≤ w + 1 + (a - w) := by omega
+          _ = a + 1 := by omega
+      exact Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨by omega, by omega⟩, hij.2⟩
+    have hblk_disj : Set.PairwiseDisjoint (↑(Finset.range d) : Set ℕ) blk := by
+      intro j₁ _ j₂ _ hne
+      dsimp only [Function.onFun]
+      rw [Finset.disjoint_left]
+      intro i hi₁ hi₂
+      rw [Finset.mem_filter, Finset.mem_Ico] at hi₁ hi₂
+      rcases lt_or_gt_of_ne hne with hlt | hgt
+      · have hmul : (j₁ + 1) * w ≤ j₂ * w := Nat.mul_le_mul_right w hlt
+        nlinarith [hi₁.1.2, hi₂.1.1]
+      · have hmul : (j₂ + 1) * w ≤ j₁ * w := Nat.mul_le_mul_right w hgt
+        nlinarith [hi₂.1.2, hi₁.1.1]
+    have hpref_lb : d * q ≤ pref.card := by
+      calc d * q = ∑ _j ∈ Finset.range d, q := by simp
+        _ ≤ ∑ j ∈ Finset.range d, (blk j).card := Finset.sum_le_sum fun j _ ↦ by
+            rw [← Set.ncard_coe_finset, show (blk j : Set ℕ) =
+              Set.Ico (w + 1 + j * w) (w + 1 + j * w + w) ∩ 𝒩 by ext i; simp [blk]]
+            exact h𝒩.le_ncard_Ico (by omega)
+        _ = ((Finset.range d).biUnion blk).card := (Finset.card_biUnion hblk_disj).symm
+        _ ≤ pref.card := Finset.card_le_card hblk_sub
+    have htotal_eq : total.card = (Set.Icc (w + 1) (w + (a - w + n)) ∩ 𝒩).ncard := by
+      rw [show w + (a - w + n) = a + n by omega]
+      rw [← Set.ncard_coe_finset, show (total : Set ℕ) = Set.Icc (w + 1) (a + n) ∩ 𝒩 by
+        ext i; simp [total]]
+    have htail_eq : tail.card = (Set.Icc (a + 1) (a + n) ∩ 𝒩).ncard := by
+      rw [← Set.ncard_coe_finset, show (tail : Set ℕ) = Set.Icc (a + 1) (a + n) ∩ 𝒩 by
+        ext i; simp [tail]]
+    have hsamp := h𝒩.ncard_Icc_sampling (n := a - w + n) (by omega)
+    have hcast_sum : (pref.card : ℝ) + (tail.card : ℝ) = (total.card : ℝ) := by
+      exact_mod_cast hcard_sum
+    have hcast_pref : (d : ℝ) * q ≤ pref.card := by exact_mod_cast hpref_lb
+    have hw_pos : (0 : ℝ) < w := Nat.cast_pos.mpr hw
+    have ha_rw : ((a - w + n : ℕ) : ℝ) = (d : ℝ) * w + r + n := by
+      exact_mod_cast (by omega : a - w + n = d * w + r + n)
+    have hstep : ((total.card : ℝ)) ≤ (d : ℝ) * q + (r : ℝ) / w * q + (n : ℝ) / w * q := by
+      rw [htotal_eq]
+      refine hsamp.trans_eq ?_
+      rw [ha_rw]; field_simp [hw_pos.ne']
+    have hr_le : (r : ℝ) / w * q ≤ q := by
+      have hr_le1 : (r : ℝ) / w ≤ 1 := (div_le_one hw_pos).mpr (by exact_mod_cast hr_lt.le)
+      nlinarith [show (0 : ℝ) ≤ q from Nat.cast_nonneg q]
+    rw [← htail_eq]
+    linarith
+
+/-- Every window `[k, k + w)` (`k ≥ w + 1`) meets `WindowExploreSet w q 𝒩` in at most `2 * q`
+points. -/
+theorem WindowExploreSet.ncard_Ico_le {w q : ℕ} {𝒩 : Set ℕ} (h𝒩 : WindowExploreSet w q 𝒩)
+    {k : ℕ} (hk : w + 1 ≤ k) : (Set.Ico k (k + w) ∩ 𝒩).ncard ≤ 2 * q := by
+  rcases Nat.eq_zero_or_pos w with rfl | hw
+  · simp
+  · have hset : Set.Ico k (k + w) = Set.Icc ((k - 1) + 1) ((k - 1) + w) := by
+      ext i; simp only [Set.mem_Ico, Set.mem_Icc]; omega
+    have hle := h𝒩.ncard_Icc_le hw (a := k - 1) (by omega) w
+    rw [← hset] at hle
+    have hw0 : (w : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hw.ne'
+    rw [div_self hw0, one_mul] at hle
+    exact_mod_cast (show ((Set.Ico k (k + w) ∩ 𝒩).ncard : ℝ) ≤ ((2 * q : ℕ) : ℝ) by
+      push_cast; linarith)
 
 /-- Explicit periodic exploration schedule `𝒩 = {i ≥ w + 1 | w - q ≤ (i - (w + 1)) % w}`. -/
 def periodicExploreSet (w q : ℕ) : Set ℕ :=
@@ -368,12 +459,11 @@ private lemma periodicExploreSet_card_Ico {w q : ℕ} (hqw : q ≤ w) {k : ℕ} 
     rw [hset_eq, Set.ncard_coe_finset, ← Finset.card_image_of_injOn
       (hinj.mono (Finset.coe_subset.mpr (Finset.filter_subset _ _))), hfilt, Nat.card_Ico]; omega
 
-/-- `periodicExploreSet w q` satisfies `WindowExploreSet w q` whenever `q ≤ w`. -/
-theorem periodicExploreSet_isWindowExploreSet {w q : ℕ} (hqw : q ≤ w) :
-    WindowExploreSet w q (periodicExploreSet w q) :=
-  ⟨fun _ hn ↦ hn.1,
-    fun _ hk ↦ (periodicExploreSet_card_Ico hqw hk).le,
-    fun _ hk ↦ (periodicExploreSet_card_Ico hqw hk).ge⟩
+/-- Every length-`w` window `[k, k + w)` (`k ≥ w + 1`) meets `periodicExploreSet w q` in exactly
+`q` points whenever `q ≤ w`. -/
+theorem periodicExploreSet_ncard_Ico_eq {w q : ℕ} (hqw : q ≤ w) {k : ℕ} (hk : w + 1 ≤ k) :
+    (Set.Ico k (k + w) ∩ periodicExploreSet w q).ncard = q :=
+  periodicExploreSet_card_Ico hqw hk
 
 /-- Exact bound (`sampling`, `paper.tex:507`): `∑_{i=w+1}^{w+n} 1{i ∈ 𝒩} ≤ (n / w) * q` for
 `periodicExploreSet w q`. -/
@@ -419,11 +509,18 @@ theorem periodicExploreSet_ncard_Icc_le {w q : ℕ} (hw : 1 ≤ w) (hqw : q ≤ 
     exact (Finset.card_le_card hsub).trans ((Finset.card_union_le _ _).trans
       (Nat.add_le_add hblk_card hrem_card))
   have hmul_nat : (d * q + (r - (w - q))) * w ≤ n * q := by
-    by_cases hrc : w - q ≤ r
+    rcases le_or_gt (w - q) r with hrc | hrc
     · zify [hqw, hrc]; rw [hn_eq]; push_cast; nlinarith
-    · rw [Nat.sub_eq_zero_of_le (not_le.mp hrc).le, add_zero, hn_eq]; nlinarith
+    · rw [show r - (w - q) = 0 by omega, add_zero, hn_eq]; nlinarith
   rw [div_mul_eq_mul_div, le_div_iff₀ (Nat.cast_pos.mpr hw)]
   exact_mod_cast (Nat.mul_le_mul_right w hncard_nat).trans hmul_nat
+
+/-- `periodicExploreSet w q` satisfies `WindowExploreSet w q` whenever `1 ≤ w` and `q ≤ w`. -/
+theorem periodicExploreSet_isWindowExploreSet {w q : ℕ} (hw : 1 ≤ w) (hqw : q ≤ w) :
+    WindowExploreSet w q (periodicExploreSet w q) :=
+  ⟨fun _ hn ↦ hn.1,
+    fun n _ ↦ periodicExploreSet_ncard_Icc_le hw hqw n,
+    fun _ hk ↦ (periodicExploreSet_card_Ico hqw hk).ge⟩
 
 variable {𝓧 : Type u} {𝔸 : Type v} {Θ : Type w} [MeasurableSpace 𝓧] {lam : Measure 𝓧}
 
@@ -516,7 +613,7 @@ theorem wccPolicy_act_one [Nonempty 𝓧] [Fintype 𝔸] [Nonempty 𝔸]
     [MeasurableSpace 𝔸] [DiscreteMeasurableSpace 𝔸] [Fintype Θ] [Nonempty Θ]
     (M : DensityModel lam 𝔸 Θ) (w : ℕ) (𝒩 : Set ℕ) (ω : PathSpace 𝓧) :
     (wccPolicy M w 𝒩).act 1 ω = unifAction 𝔸 (randVar 0 ω) := by
-  rw [ControlPolicy.act_one]; rfl
+  rw [ControlPolicy.act_one (wccPolicy M w 𝒩)]; rfl
 
 private lemma wccPolicy_act_eq_wccActSeq [Nonempty 𝓧] [Fintype 𝔸] [Nonempty 𝔸]
     [MeasurableSpace 𝔸] [DiscreteMeasurableSpace 𝔸] [Fintype Θ] [Nonempty Θ]

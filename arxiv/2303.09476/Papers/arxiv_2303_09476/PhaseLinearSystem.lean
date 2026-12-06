@@ -49,21 +49,20 @@ collapse and Algorithm 1 (`Alg:Block`) framework.
 ## Source correspondence
 
 * `main.tex` (`arXiv:2303.09476v1`), Section III-C:
-  * `\eqref{Solve_for_Phases}` (`main.tex:538-540`) and `\eqref{Matrix_Phases}`
-    (`main.tex:544-603, 630-634`): `phaseSystemMatrix`, `phaseSystemRHS`,
-    `phaseSystem_eq_rhs_iff_aligned`, `phaseSystemFlatMatrix`, `mem_ker_phaseSystemMatrix_iff`,
-    `finrank_ker_phaseSystemMatrix`, `finrank_range_phaseSystemMatrix`,
-    `mem_range_phaseSystemMatrix_iff`, `phaseSystemMatrix_not_surjective`.
+  * Phase-alignment system (`main.tex:538-540`) and matrix display (`main.tex:544-603, 630-634`):
+    `phaseSystemMatrix`, `phaseSystemRHS`, `phaseSystem_eq_rhs_iff_aligned`,
+    `phaseSystemFlatMatrix`, `mem_ker_phaseSystemMatrix_iff`, `finrank_ker_phaseSystemMatrix`,
+    `finrank_range_phaseSystemMatrix`, `mem_range_phaseSystemMatrix_iff`,
+    `phaseSystemMatrix_not_surjective`.
   * Normal-matrix pseudoinverse formula (`main.tex:638, 642`): `normalMatrix_not_isUnit`,
     `normalMatrix_det_eq_zero`, `normalMatrix_inv_eq_zero` (disproving invertibility of
     `Aᵀ * A` for all `1 ≤ M ∨ 1 ≤ N`), repaired via `phaseSystemPseudoInverse` and
     `phaseSystemLeastSquares_isUniqueMinNorm`.
-  * Block solution (`main.tex:645-656`, `\eqref{Total Received Power Block Solution}`) and
-    Algorithm 1 (`\label{Alg:Block}`, `main.tex:658-679`): `blockPhaseVec`,
-    `receivedPowerPolar_block_collapse`, `blockSolvedPhases`, `blockFrameworkCondition`,
-    `blockFrameworkPhases`.
+  * Block solution (`main.tex:645-656`, block-solution received power display) and Algorithm 1
+    (`main.tex:658-679`): `blockPhaseVec`, `receivedPowerPolar_block_collapse`,
+    `blockSolvedPhases`, `blockFrameworkCondition`, `blockFrameworkPhases`.
 
-## Source notes and errata
+## Formalization Notes
 
 * `main.tex:638` writes $\mathbf{A}^+ = (\mathbf{A}^T \mathbf{A})^{-1} \mathbf{A}^T$, but for
   all $M \ge 1$ or $N \ge 1$ the normal matrix $\mathbf{A}^T \mathbf{A}$ has nontrivial kernel
@@ -71,7 +70,7 @@ collapse and Algorithm 1 (`Alg:Block`) framework.
   $(\mathbf{A}^T \mathbf{A})^{-1}$ does not exist (and totalizes to `0` in
   `normalMatrix_inv_eq_zero`). We repair this via the Hilbert-space Moore–Penrose pseudoinverse
   `phaseSystemPseudoInverse` minimizing `‖phaseSystemCLM M N θ - c‖`.
-* `\eqref{Total Received Power Block Solution}` (`main.tex:653`) sums over $V \times W$ block
+* The block-solution received power display (`main.tex:652-654`) sums over $V \times W$ block
   representatives without displaying the block-multiplicity factor $(b_1 b_2)^2$;
   `receivedPowerPolar_block_collapse` proves the exact identity with factor `(b₁ * b₂ : ℝ) ^ 2`.
 -/
@@ -90,6 +89,7 @@ section LinearSystem
 
 /-- Bipartite incidence matrix `A` of size `(M × N) × (M + N)` representing the phase-alignment
 equations `η m + ψ n = c (m, n)` across the `M` elements of `IRS₁` and `N` elements of `IRS₂`. -/
+@[nolint defsWithUnderscore]
 def phaseSystemMatrix (M N : ℕ) : Matrix (Fin M × Fin N) (Fin M ⊕ Fin N) ℝ :=
   Matrix.of fun ⟨m, n⟩ j ↦
     match j with
@@ -133,6 +133,7 @@ theorem phaseSystemMatrix_mulVec_sumElim (M N : ℕ) (η : Fin M → ℝ) (ψ : 
 
 /-- Target right-hand side vector `C` for the phase-alignment system with total phase target `ν`,
 channel phases `φt, φH, φr`, and link phase shifts `Ωk, Ω3`. -/
+@[nolint defsWithUnderscore]
 def phaseSystemRHS {M N : ℕ} (ν Ωk Ω3 : ℝ)
     (φt : Fin M → ℝ) (φH : Fin M → Fin N → ℝ) (φr : Fin N → ℝ) : Fin M × Fin N → ℝ :=
   fun ⟨m, n⟩ ↦ ν - φt m - φH m n - φr n - Ωk - Ω3
@@ -165,6 +166,7 @@ theorem phaseSystem_eq_rhs_iff_aligned {M N : ℕ} (ν Ωk Ω3 : ℝ)
 
 /-- Flattened `(M * N) × (M + N)` representation of `phaseSystemMatrix M N` via `finProdFinEquiv`
 and `finSumFinEquiv`. -/
+@[nolint defsWithUnderscore]
 def phaseSystemFlatMatrix (M N : ℕ) : Matrix (Fin (M * N)) (Fin (M + N)) ℝ :=
   Matrix.reindex finProdFinEquiv finSumFinEquiv (phaseSystemMatrix M N)
 
@@ -214,6 +216,7 @@ section KernelAndRank
 
 /-- Constant gauge-shift vector `(+1, ..., +1, -1, ..., -1)` on `Fin M ⊕ Fin N`, shifting all
 `IRS₁` phases by `+1` and all `IRS₂` phases by `-1`. -/
+@[nolint defsWithUnderscore]
 def gaugeShiftVector (M N : ℕ) : Fin M ⊕ Fin N → ℝ :=
   Sum.elim (fun _ ↦ 1) (fun _ ↦ -1)
 
@@ -412,6 +415,7 @@ theorem normalMatrix_inv_eq_zero {M N : ℕ} (hMN : 1 ≤ M ∨ 1 ≤ N) :
   rw [Matrix.inv_def, normalMatrix_det_eq_zero hMN, Ring.inverse_zero, zero_smul]
 
 /-- Continuous linear operator on Euclidean spaces induced by `phaseSystemMatrix M N`. -/
+@[nolint defsWithUnderscore]
 def phaseSystemCLM (M N : ℕ) :
     EuclideanSpace ℝ (Fin M ⊕ Fin N) →L[ℝ] EuclideanSpace ℝ (Fin M × Fin N) :=
   LinearMap.toContinuousLinearMap
@@ -447,6 +451,7 @@ theorem isClosed_range_phaseSystemCLM (M N : ℕ) :
 
 /-- Repaired Moore–Penrose pseudoinverse operator `A⁺` on `EuclideanSpace` via
 `ContinuousLinearMap.moorePenrose`. -/
+@[nolint defsWithUnderscore]
 def phaseSystemPseudoInverse (M N : ℕ) :
     EuclideanSpace ℝ (Fin M × Fin N) →L[ℝ] EuclideanSpace ℝ (Fin M ⊕ Fin N) :=
   (phaseSystemCLM M N).moorePenrose (isClosed_range_phaseSystemCLM M N)
@@ -542,6 +547,7 @@ section BlockSolution
 
 /-- Replicate a block-level phase vector `θ : Fin V → ℝ` across `b` identical elements per block,
 yielding a vector in `Fin (V * b) → ℝ`. -/
+@[nolint defsWithUnderscore]
 def blockPhaseVec {V b : ℕ} (θ : Fin V → ℝ) : Fin (V * b) → ℝ :=
   fun i ↦ θ (finProdFinEquiv.symm i).1
 
@@ -563,6 +569,7 @@ theorem blockPhaseVec_finProdFinEquiv {V b : ℕ} (θ : Fin V → ℝ) (v : Fin 
 
 /-- Replicate a block-level channel phase matrix `φ : Fin V → Fin W → ℝ` across blocks of sizes
 `b₁` and `b₂`. -/
+@[nolint defsWithUnderscore]
 def blockPhaseMatrix {V b₁ W b₂ : ℕ} (φ : Fin V → Fin W → ℝ) :
     Fin (V * b₁) → Fin (W * b₂) → ℝ :=
   fun i j ↦ φ (finProdFinEquiv.symm i).1 (finProdFinEquiv.symm j).1
@@ -674,6 +681,7 @@ theorem receivedPowerPolar_block_collapse {V b₁ W b₂ : ℕ} (L Pt Ωk Ω3 : 
 
 /-- Solvability condition in the block-solution framework: the system is over-determined
 (`M + N ≤ M * N`) and the block count `Nblk` satisfies `Nblk ≤ M + N`. -/
+@[nolint defsWithUnderscore]
 def blockFrameworkCondition (M N Nblk : ℕ) : Prop :=
   M + N ≤ M * N ∧ Nblk ≤ M + N
 
@@ -698,6 +706,7 @@ theorem blockFrameworkCondition_iff_of_two_le {M N Nblk : ℕ} (hM : 2 ≤ M) (h
 /-- Block-reduced phase vector on `Fin (V * b₁) ⊕ Fin (W * b₂)` obtained by solving the
 `V × W` reduced phase-alignment system via `phaseSystemPseudoInverse V W` and replicating the
 block representatives across blocks of sizes `b₁` and `b₂`. -/
+@[nolint defsWithUnderscore]
 def blockSolvedPhases (V b₁ W b₂ : ℕ)
     (cBlock : EuclideanSpace ℝ (Fin V × Fin W)) : Fin (V * b₁) ⊕ Fin (W * b₂) → ℝ :=
   Sum.elim
@@ -770,6 +779,7 @@ theorem receivedPowerPolar_blockSolvedPhases_collapse {V b₁ W b₂ : ℕ} (L P
 system satisfies `M + N ≤ M * N`, returns `some` using `blockSolvedPhases V b₁ W b₂ cBlock` when
 `Nblk ≤ M + N` and `phaseSystemPseudoInverse` on `cFull` when `M + N < Nblk`; returns `none` when
 `M * N < M + N`. -/
+@[nolint defsWithUnderscore]
 def blockFrameworkPhases (V b₁ W b₂ Nblk : ℕ)
     (cBlock : EuclideanSpace ℝ (Fin V × Fin W))
     (cFull : EuclideanSpace ℝ (Fin (V * b₁) × Fin (W * b₂))) :

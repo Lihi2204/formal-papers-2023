@@ -62,7 +62,7 @@ under standard Lean axioms.
   `collatzSeq_shiftOne`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2308_01181
 
@@ -162,7 +162,7 @@ noncomputable def M : (ZMod 2)[X] :=
   X ^ 2 + X + 1
 
 /-- Definitional unfolding lemma for `M`. -/
-theorem M_def : M = X ^ 2 + X + 1 :=
+theorem M_def : M = X ^ 2 + X + 1 := by
   rfl
 
 private theorem degree_X_add_one_lt_X_sq :
@@ -451,16 +451,16 @@ noncomputable def oddPart (S : (ZMod 2)[X]) : (ZMod 2)[X] :=
   S /ₘ (X ^ valX S * (X + 1) ^ valXAddOne S)
 
 /-- Definitional unfolding lemma for `valX`. -/
-theorem valX_def (S : (ZMod 2)[X]) : valX S = S.rootMultiplicity 0 :=
+theorem valX_def (S : (ZMod 2)[X]) : valX S = S.rootMultiplicity 0 := by
   rfl
 
 /-- Definitional unfolding lemma for `valXAddOne`. -/
-theorem valXAddOne_def (S : (ZMod 2)[X]) : valXAddOne S = S.rootMultiplicity 1 :=
+theorem valXAddOne_def (S : (ZMod 2)[X]) : valXAddOne S = S.rootMultiplicity 1 := by
   rfl
 
 /-- Definitional unfolding lemma for `oddPart`. -/
 theorem oddPart_def (S : (ZMod 2)[X]) :
-    oddPart S = S /ₘ (X ^ valX S * (X + 1) ^ valXAddOne S) :=
+    oddPart S = S /ₘ (X ^ valX S * (X + 1) ^ valXAddOne S) := by
   rfl
 
 /-- `valX 0 = 0`. -/
@@ -780,37 +780,37 @@ noncomputable def collatzDeg (A : (ZMod 2)[X]) (n : ℕ) : ℕ :=
   (collatzSeq A n).natDegree
 
 /-- Definitional unfolding lemma for `collatzOddStep`. -/
-theorem collatzOddStep_def (S : (ZMod 2)[X]) : collatzOddStep S = oddPart (1 + M * S) :=
+theorem collatzOddStep_def (S : (ZMod 2)[X]) : collatzOddStep S = oddPart (1 + M * S) := by
   rfl
 
 /-- Definitional unfolding lemma for `collatzOddSeq`. -/
 theorem collatzOddSeq_def (A : (ZMod 2)[X]) (k : ℕ) :
-    collatzOddSeq A k = collatzOddStep^[k] (oddPart A) :=
+    collatzOddSeq A k = collatzOddStep^[k] (oddPart A) := by
   rfl
 
 /-- Definitional unfolding lemma for `collatzEvenSeq`. -/
 theorem collatzEvenSeq_def (A : (ZMod 2)[X]) (k : ℕ) :
-    collatzEvenSeq A k = if k = 0 then A else 1 + M * collatzOddSeq A (k - 1) :=
+    collatzEvenSeq A k = if k = 0 then A else 1 + M * collatzOddSeq A (k - 1) := by
   rfl
 
 /-- Definitional unfolding lemma for `collatzSeq`. -/
 theorem collatzSeq_def (A : (ZMod 2)[X]) (n : ℕ) :
-    collatzSeq A n = if Even n then collatzEvenSeq A (n / 2) else collatzOddSeq A (n / 2) :=
+    collatzSeq A n = if Even n then collatzEvenSeq A (n / 2) else collatzOddSeq A (n / 2) := by
   rfl
 
 /-- Definitional unfolding lemma for `collatzValX`. -/
 theorem collatzValX_def (A : (ZMod 2)[X]) (k : ℕ) :
-    collatzValX A k = valX (collatzEvenSeq A k) :=
+    collatzValX A k = valX (collatzEvenSeq A k) := by
   rfl
 
 /-- Definitional unfolding lemma for `collatzValXAddOne`. -/
 theorem collatzValXAddOne_def (A : (ZMod 2)[X]) (k : ℕ) :
-    collatzValXAddOne A k = valXAddOne (collatzEvenSeq A k) :=
+    collatzValXAddOne A k = valXAddOne (collatzEvenSeq A k) := by
   rfl
 
 /-- Definitional unfolding lemma for `collatzDeg`. -/
 theorem collatzDeg_def (A : (ZMod 2)[X]) (n : ℕ) :
-    collatzDeg A n = (collatzSeq A n).natDegree :=
+    collatzDeg A n = (collatzSeq A n).natDegree := by
   rfl
 
 /-- Even-indexed terms of `collatzSeq` equal `collatzEvenSeq`. -/
@@ -845,7 +845,7 @@ theorem collatzSeq_zero (A : (ZMod 2)[X]) : collatzSeq A 0 = A := by
 
 /-- `collatzOddSeq A 0 = oddPart A`. -/
 @[simp, grind =]
-theorem collatzOddSeq_zero (A : (ZMod 2)[X]) : collatzOddSeq A 0 = oddPart A :=
+theorem collatzOddSeq_zero (A : (ZMod 2)[X]) : collatzOddSeq A 0 = oddPart A := by
   rfl
 
 /-- `collatzSeq A 1 = oddPart A`. -/
@@ -1106,7 +1106,7 @@ noncomputable def shiftOne (S : (ZMod 2)[X]) : (ZMod 2)[X] :=
   S.comp (X + 1)
 
 /-- Definitional unfolding lemma for `shiftOne`. -/
-theorem shiftOne_def (S : (ZMod 2)[X]) : shiftOne S = S.comp (X + 1) :=
+theorem shiftOne_def (S : (ZMod 2)[X]) : shiftOne S = S.comp (X + 1) := by
   rfl
 
 /-- `shiftOne` is an involution: `shiftOne (shiftOne S) = S`. -/
@@ -1128,13 +1128,13 @@ noncomputable def shiftOneRingEquiv : (ZMod 2)[X] ≃+* (ZMod 2)[X] where
 
 /-- Application of `shiftOneRingEquiv` is `shiftOne`. -/
 @[simp, grind =]
-theorem shiftOneRingEquiv_apply (S : (ZMod 2)[X]) : shiftOneRingEquiv S = shiftOne S :=
+theorem shiftOneRingEquiv_apply (S : (ZMod 2)[X]) : shiftOneRingEquiv S = shiftOne S := by
   rfl
 
 /-- Application of `shiftOneRingEquiv.symm` is `shiftOne`. -/
 @[simp, grind =]
 theorem shiftOneRingEquiv_symm_apply (S : (ZMod 2)[X]) :
-    shiftOneRingEquiv.symm S = shiftOne S :=
+    shiftOneRingEquiv.symm S = shiftOne S := by
   rfl
 
 /-- `shiftOne 0 = 0`. -/

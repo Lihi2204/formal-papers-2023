@@ -30,8 +30,8 @@ import TauCeti.MeasureTheory.Function.LocallyIntegrable
 # Graph-Space Sobolev Lift, Energy Dissipation, and Classical Boundary-Trace Bounds
 
 This module constructs the continuous linear Sobolev and trace projections on `GraphSpace (A(0))`
-via the Closed Graph Theorem, establishes the energy dissipation law (Proposition 2.3
-`\label{pr:Diss}`, `\label{eq:EnDiss3}`), and proves the classical energy-trace and Morawetz
+via the Closed Graph Theorem, establishes the energy dissipation law (Proposition 2.3,
+Eq. (2.10)), and proves the classical energy-trace and Morawetz
 integral identities along forced smooth trajectories from Capistrano-Filho, Chentouf, Gonzalez
 Martinez, and Muñoz (`arXiv:2305.15532v1`), proved under standard Lean axioms (with linear
 evolution from `CauchyWellPosedness`).
@@ -49,7 +49,7 @@ evolution from `CauchyWellPosedness`).
   forcing.
 * `hasDerivWithinAt_totalEnergy_classical`, `antitoneOn_totalEnergy_kdvLinearMildSol`: classical
   total-energy dissipation identity and monotonicity of `E(t)` for all mild solutions on `[0, ∞)`
-  (Proposition 2.3, `\label{pr:Diss}`, `\label{eq:EnDiss3}`).
+  (Proposition 2.3, Eq. (2.10)).
 * `kdvTraceConst`, `kdvKatoConst`, `classical_effEnergy_trace_bound`,
   `classical_morawetz_kato_bound`: classical forced a priori energy-trace and Morawetz bounds on
   `[0, T]`.
@@ -59,7 +59,7 @@ evolution from `CauchyWellPosedness`).
 ## Source correspondence
 
 * `KdV-KdV-Boundary-time-dep-delay.tex` (`arXiv:2305.15532v1`):
-  * Proposition 2.3 (`\label{pr:Diss}`, eq. (2.10) `\label{eq:EnDiss3}`):
+  * Proposition 2.3 (Eq. (2.10)):
     `hasDerivWithinAt_totalEnergy_classical`, `antitoneOn_totalEnergy_kdvLinearMildSol` (where
     the boundary matrix at time `t` is `phiMatrixAt α β (derivWithin τ (Ici 0) t) ≤ phiMatrix α
     β d ≤ 0`).
@@ -538,7 +538,7 @@ theorem hasDerivWithinAt_morawetz_of_kdvDelayOp {L M d α β : ℝ} {τ : ℝ �
     hval_sq, hder_sq, hω_bc, graphEtaDerivTraceL_apply]
   ring
 
-/-- **Proposition 2.3 (Classical Energy Dissipation, `\label{eq:EnDiss3}`)**: for every
+/-- **Proposition 2.3 (Classical Energy Dissipation, Eq. (2.10))**: for every
 `u₀ ∈ kdvDelayDomain hL α β` and `t ≥ 0` with Sobolev lift `(η, ω, z)` of
 `kdvLinearMildSol hL hτ hgain u₀ t`, `s ↦ totalEnergy β (τ s) (kdvLinearMildSol hL hτ hgain u₀ s)`
 has derivative within `[0, ∞)` at `t` equal to
@@ -585,7 +585,7 @@ theorem hasDerivWithinAt_totalEnergy_classical {L M d α β : ℝ} {τ : ℝ →
   rw [inner_zero_right, add_zero, graphEtaDerivTraceL_apply, graphDelayTrace1L_apply, hη_eq, hz_eq,
     quadForm2_phiMatrixAt]; ring
 
-/-- **Proposition 2.3 (`\label{pr:Diss}`)**: for every initial state `u₀ : PhaseSpace L`, the
+/-- **Proposition 2.3**: for every initial state `u₀ : PhaseSpace L`, the
 total delay energy `t ↦ totalEnergy β (τ t) (kdvLinearMildSol hL hτ hgain u₀ t)` is non-increasing
 on `[0, ∞)`. -/
 theorem antitoneOn_totalEnergy_kdvLinearMildSol {L M d α β : ℝ} {τ : ℝ → ℝ}
@@ -670,7 +670,7 @@ theorem kdvTraceConst_pos {α β d τ₀ : ℝ} (hgain : IsFeedbackGain α β d)
   div_pos (lt_of_lt_of_le (by norm_num) (le_max_left _ _)) (effTraceGap_pos hgain)
 
 /-- Explicit positive Kato smoothing constant bounding `‖(η_x, ω_x)‖_{L²(0, T; X₀)}²` in terms of
-`‖u₀‖²` (`\label{eq:Kato2}`). -/
+`‖u₀‖²` (Eq. (2.13)). -/
 def kdvKatoConst (α β d τ₀ L T : ℝ) : ℝ :=
   (2 / 3 : ℝ) *
     ((2 * L + T) * max (1 / 2) (effGain α β * τ₀ / 2) +

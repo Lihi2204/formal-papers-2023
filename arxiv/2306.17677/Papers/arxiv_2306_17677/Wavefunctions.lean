@@ -29,13 +29,13 @@ import Mathlib.Tactic.Ring
 /-!
 # Spherical Wavefunctions, Radial Separation, and Conformal `sl(2, ℝ)` Ladders
 
-Formalizes Sections 3.2–3.3 of `arXiv:2306.17677v1` (L937–1234, `\eqref{phihn}`–`\eqref{sbeta}`
-and Cartesian Fock ladders): angular eigenstates, radial similarity `\eqref{Hshift}` to the 1D
-singular oscillator `\eqref{Ek}`, spherical wavefunctions, conformal ladders, and L1185–1188 /
+Formalizes Sections IV.B–IV.C of `arXiv:2306.17677v1` (L937–1234, Eqs. (56)–(72)
+and Cartesian Fock ladders): angular eigenstates, radial similarity Eq. (59) to the 1D
+singular oscillator Eq. (60), spherical wavefunctions, conformal ladders, and L1185–1188 /
 L1194 statement disproofs and sharp repairs.
 
 ## Source correspondence
-- `main.tex`, Sections 3.2 and 3.3 (L937–1234).
+- `main.tex`, Sections IV.B and IV.C (L937–1234).
 -/
 
 noncomputable section
@@ -289,7 +289,7 @@ theorem radialFirstDerivOp_sq (hN : 2 ≤ N) (K : Type*) [NormedField K]
 
 /-- Radial-angular decomposition of the free generalized Calogero-Moser Hamiltonian
 `H_0 = -\frac{1}{2} \partial_r^2 - \frac{N - 1}{2 r} \partial_r + \frac{H_\Omega}{2 r^2}`
-(Eq. `\eqref{H0}`). -/
+(Eq. (45)). -/
 theorem calogeroFreeHam_eq_radial (hN : 2 ≤ N) (g : ℂ) :
     calogeroFreeHam (N := N) ℂ g =
       -(1 / 2 : ℂ) • radialFirstDerivOp hN ℂ ^ 2 -
@@ -351,7 +351,7 @@ private lemma commute_angularCalogeroHam_rPowFun (hN : 2 ≤ N) (g : ℂ) (a : �
     rw [Commute, SemiconjBy]; ext f x; simp [mul_apply_eq_comp, mulOp_apply,
       exchangeSum_mul_of_symm_left g (swapOp_rPowFun hN a)]
   exact hS.mul_left (hS.sub_left (Commute.smul_left (Commute.one_left _) _))
-/-- Radial similarity separation `r^{(N - 1)/2} H r^{-(N - 1)/2}` (Eq. `\eqref{Hshift}`). -/
+/-- Radial similarity separation `r^{(N - 1)/2} H r^{-(N - 1)/2}` (Eq. (59)). -/
 theorem calogeroHam_radial_similarity (hN : 2 ≤ N) (g : ℂ) :
     mulOp (rPowFun hN (((N : ℝ) - 1) / 2) ℂ) * calogeroHam (N := N) ℂ g *
         mulOp (rPowFun hN (-(((N : ℝ) - 1) / 2)) ℂ) =
@@ -387,7 +387,7 @@ theorem calogeroHam_radial_similarity (hN : 2 ≤ N) (g : ℂ) :
     ← (commute_angularCalogeroHam_rPowFun hN g c).eq, mul_assoc (angularCalogeroHam g), hUV,
     mul_one, hDD, mul_sub, mul_sub, ← radialFirstDerivOp_sq, mul_add]
   simp only [smul_add, smul_sub, neg_smul]; abel
-/-- Radial 1D singular oscillator Hamiltonian (`\eqref{Hshift}` on an `\mathcal{E}_\beta`
+/-- Radial 1D singular oscillator Hamiltonian (Eq. (59) on an `\mathcal{E}_\beta`
 eigenspace). -/
 def singularOscillatorHam (hN : 2 ≤ N) (K : Type*) [NormedField K]
     [NormedAlgebra ℝ K] (β : ℝ) : ConfigOp N K :=
@@ -437,7 +437,7 @@ private lemma singularOscillator_poly_ode {K : Type*} [Field K] [CharZero K] (β
     Polynomial.derivative_C, Polynomial.derivative_X, one_mul]
   simp only [map_add, map_sub, map_mul, map_pow, map_ofNat, map_one] at hode ⊢
   linear_combination (norm := ring) (-16 * X) * hode
-/-- Radial eigenfunction equation for `singularOscillatorHam` (Eq. `\eqref{Ek}`). -/
+/-- Radial eigenfunction equation for `singularOscillatorHam` (Eq. (60)). -/
 theorem singularOscillatorHam_radialWavefun (hN : 2 ≤ N) (K : Type*) [NormedField K]
     [NormedAlgebra ℝ K] (β : ℝ) (k : ℕ) :
     let ψ : SmoothConfigFun N K := gaussianFun K * rPowFun hN (β + 1 / 2) K *
@@ -469,7 +469,7 @@ theorem singularOscillatorHam_radialWavefun (hN : 2 ≤ N) (K : Type*) [NormedFi
     (algebraMap ℝ K (β + 2 * k + 1)) * (ψ₀ * compRSqFun P)) *
     (by rw [← rPowFun_two hN (K := K), rPowFun_neg_mul] :
       (rPowFun hN (-2) K * rSqFun K : SmoothConfigFun N K) = 1)
-/-- Classical 1D singular oscillator ODE on `(0, ∞)` (Eq. `\eqref{Ek}`). -/
+/-- Classical 1D singular oscillator ODE on `(0, ∞)` (Eq. (60)). -/
 theorem singularOscillator_1d_ode (β : ℝ) (k : ℕ) {r : ℝ} (hr : 0 < r) :
     let ψ : ℝ → ℝ := fun t ↦
       Real.exp (-t ^ 2 / 2) * t ^ (β + 1 / 2) * (Polynomial.genLaguerre ℝ β k).eval (t ^ 2);
@@ -507,7 +507,7 @@ end AngularEigenstatesAndRadialSimilarity
 section SphericalWavefunctionsAndSpectra
 variable {N : ℕ}
 /-- Nonsymmetric spherical-coordinate Calogero eigenfunction `\Psi_{{\bf n}, k}`
-(Eqs. `\eqref{psik}`, `\eqref{psik'}`). -/
+(Eqs. (61), (62)). -/
 def sphericalWavefun (hN : 2 ≤ N) (g : ℝ) (K : Type*) [NormedField K]
     [NormedAlgebra ℝ K] (n : Fin N → ℕ) (k : ℕ) : SmoothConfigFun N K :=
   gaussianFun K * compRSqFun ((Polynomial.genLaguerre ℝ (deformedBeta N g n) k).map
@@ -565,7 +565,7 @@ theorem sphericalWavefun_linearDep (hN : 2 ≤ N) (g : ℝ) (K : Type*) [NormedF
       Finset.sum_add_distrib]; ring, ← mul_assoc, ← Finset.mul_sum,
     deformedHarmonicPoly_linearDep, mul_zero]
 /-- Bosonic symmetric spherical Calogero eigenfunction `\Psi_{\bf k}^{\mathrm{sym}}`
-(Eq. `\eqref{psisym}`). -/
+(Eq. (64)). -/
 def symSphericalWavefun (hN : 2 ≤ N) (g : ℝ) (K : Type*) [NormedField K]
     [NormedAlgebra ℝ K] (k : Fin N → ℕ) : SmoothConfigFun N K :=
   gaussianFun K * compRSqFun ((Polynomial.genLaguerre ℝ (symDeformedAlpha N g k)
@@ -944,7 +944,7 @@ theorem conformalKMinus_symSphericalWavefun_zero {k : Fin N → ℕ} (hk2 : k �
   symSphericalWavefun_def hN g K k ▸ hk2 ▸ conformalKMinus_genLaguerre_zero g
     (symDeformedAlpha N g k) (symDeformedHarmonic_rad hN g k) (symDeformedHarmonic_harm hN g k)
 /-- Conformal lowering `K_- \Psi^{\mathrm{sym}}_{\dots k_2 \dots} =
--(\alpha + k_2) \Psi^{\mathrm{sym}}_{\dots k_2 - 1 \dots}` (`\eqref{K-psi}`). -/
+-(\alpha + k_2) \Psi^{\mathrm{sym}}_{\dots k_2 - 1 \dots}` (Eq. (67)). -/
 theorem conformalKMinus_symSphericalWavefun_of_one_le {k : Fin N → ℕ}
     (hk2 : 1 ≤ k ⟨1, by omega⟩) :
     conformalKMinus (N := N) K (algebraMap ℝ K g) (symSphericalWavefun hN g K k) =
@@ -954,7 +954,7 @@ theorem conformalKMinus_symSphericalWavefun_of_one_le {k : Fin N → ℕ}
     conformalKMinus_genLaguerre_of_one_le g _ hk2 (symDeformedHarmonic_rad hN g k)
     (symDeformedHarmonic_harm hN g k)
 /-- Conformal raising `K_+ \Psi^{\mathrm{sym}}_{\dots k_2 \dots} =
--(k_2 + 1) \Psi^{\mathrm{sym}}_{\dots k_2 + 1 \dots}` (`\eqref{K+psi}`). -/
+-(k_2 + 1) \Psi^{\mathrm{sym}}_{\dots k_2 + 1 \dots}` (Eq. (68)). -/
 theorem conformalKPlus_symSphericalWavefun (k : Fin N → ℕ) : conformalKPlus (N := N) K
     (algebraMap ℝ K g) (symSphericalWavefun hN g K k) = (-((k ⟨1, by omega⟩ + 1 : ℕ) : K)) •
       symSphericalWavefun hN g K (Function.update k ⟨1, by omega⟩ (k ⟨1, by omega⟩ + 1)) := by
@@ -967,7 +967,7 @@ theorem conformalKPlus_symSphericalWavefun_pred {k : Fin N → ℕ} (hk2 : 1 ≤
   rw [conformalKPlus_symSphericalWavefun, Function.update_self, Nat.sub_add_cancel hk2,
     Function.update_idem, Function.update_eq_self]
 /-- Conformal Cartan eigenvalue `K_3 \Psi_{\bf k}^{\mathrm{sym}} =
-(s + k_2) \Psi_{\bf k}^{\mathrm{sym}}` (`\eqref{K3psi}`, `\eqref{s}`). -/
+(s + k_2) \Psi_{\bf k}^{\mathrm{sym}}` (Eqs. (69), (70)). -/
 theorem conformalK3_symSphericalWavefun (k : Fin N → ℕ) : conformalK3 (N := N) K
     (algebraMap ℝ K g) (symSphericalWavefun hN g K k) = algebraMap ℝ K (conformalSpin
       (symDeformedAlpha N g k) + (k ⟨1, by omega⟩ : ℝ)) • symSphericalWavefun hN g K k := by
@@ -983,7 +983,7 @@ theorem conformalK3_symSphericalWavefun_zero {k : Fin N → ℕ} (hk2 : k ⟨1, 
       (conformalSpin (symDeformedAlpha N g k)) • symSphericalWavefun hN g K k := by
   rw [conformalK3_symSphericalWavefun, hk2, Nat.cast_zero, add_zero]
 /-- Conformal Casimir eigenvalue `K^2 \Psi_{\bf k}^{\mathrm{sym}} =
--\frac{1}{4}(\alpha^2 - 1) \Psi_{\bf k}^{\mathrm{sym}}` (`\eqref{Ksq}`). -/
+-\frac{1}{4}(\alpha^2 - 1) \Psi_{\bf k}^{\mathrm{sym}}` (Eq. (71)). -/
 theorem conformalCasimir_symSphericalWavefun (k : Fin N → ℕ) : conformalCasimir (N := N) K
     (algebraMap ℝ K g) (symSphericalWavefun hN g K k) = algebraMap ℝ K (-((symDeformedAlpha N g k
       ^ 2 - 1) / 4)) • symSphericalWavefun hN g K k :=
@@ -1018,7 +1018,7 @@ theorem conformalKPlus_sphericalWavefun_pred (n : Fin N → ℕ) {k : ℕ} (hk :
       (-(k : K)) • sphericalWavefun hN g K n k := by
   simpa [Nat.sub_add_cancel hk] using conformalKPlus_sphericalWavefun hN g K n (k - 1)
 /-- Nonsymmetric conformal Cartan eigenvalue `K_3 \Psi_{{\bf n}, k} =
-(s + k) \Psi_{{\bf n}, k}` (`\eqref{sbeta}`, L1225). -/
+(s + k) \Psi_{{\bf n}, k}` (Eq. (72), L1225). -/
 theorem conformalK3_sphericalWavefun (n : Fin N → ℕ) (k : ℕ) : conformalK3 (N := N) K
     (algebraMap ℝ K g) (sphericalWavefun hN g K n k) = algebraMap ℝ K (conformalSpin
       (deformedBeta N g n) + k) • sphericalWavefun hN g K n k := by

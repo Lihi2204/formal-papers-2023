@@ -51,7 +51,6 @@ All definitions, preliminary lemmas, main best proximity point theorems (incorpo
 
 ## Module Map
 
-- [Papers/arxiv_2309_08606.lean](Papers/arxiv_2309_08606/): Top-level umbrella module re-exporting the formalization.
 - [Defs.lean](Papers/arxiv_2309_08606/Defs.lean):
   - Preliminary lemma `phi_one_and_lt_self` (Lemma 2.6): $\varphi(1) = 1$ and $\varphi(t) < t$ for $t > 1$ when $\varphi \in \Phi$.
   - Generalized $\theta$-$\phi$-proximal contractions $T : A \to B$ of the first and second kinds (`IsGenThetaPhiProximalContraction1`, `IsGenThetaPhiProximalContraction2`, Definitions 3.1 and 3.2) in `namespace Papers.arxiv_2309_08606`.

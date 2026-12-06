@@ -220,7 +220,7 @@ private theorem IsOrderEpsNet.pos_of_nonempty {S : Set (EuclideanSpace ℝ (Fin 
     {Λ : Finset (EuclideanSpace ℝ (Fin n))} (hS : S.Nonempty) (hN : 0 < N)
     (hΛ : IsOrderEpsNet S ε N Λ) : 0 < ε := by
   obtain ⟨p, hp⟩ := hS
-  obtain ⟨c, hc⟩ := Finset.card_pos.1 (lt_of_lt_of_le hN (hΛ.2 p hp))
+  obtain ⟨c, hc⟩ := Finset.card_pos.1 (lt_of_lt_of_le hN ((isOrderEpsNet_iff.1 hΛ).2 p hp))
   exact dist_nonneg.trans_lt (Finset.mem_filter.1 hc).2
 
 private theorem nonempty_or_zero_of_sum_eq {Λ : Finset (EuclideanSpace ℝ (Fin n))} {N : ℕ}
@@ -309,9 +309,9 @@ private theorem mipLowerInterVal_le_maxPolarization (hf : IsRadialKernel f) (hAn
     mipLowerInterVal f A Λ N ≤ maxPolarization f A N := by
   obtain ⟨⟨x, y⟩, hxy, hx⟩ := (isGreatest_mipLowerInter hf hAne hΛne).1
   rw [mem_mipLowerInterFeasible] at hxy; rw [← hx]
-  have hmem := configOfWeights_mem_multisetConfig hxy.1
+  have hmem := mem_multisetConfig.1 (configOfWeights_mem_multisetConfig hxy.1)
   exact (isGreatest_sip hf hAne hAcpt N).2 ⟨(x, configOfWeights Λ y),
-    ⟨⟨hmem.1, fun c hc ↦ hΛ (hmem.2 c hc)⟩,
+    mem_sipFeasible.2 ⟨mem_multisetConfig.2 ⟨hmem.1, fun c hc ↦ hΛ (hmem.2 c hc)⟩,
       fun p hp ↦ by rw [potential_configOfWeights]; exact hxy.2 p hp⟩, rfl⟩
 
 private theorem maxPolarization_le_mipUpperInterVal (hf : IsRadialKernel f) (hAne : A.Nonempty)
@@ -319,7 +319,7 @@ private theorem maxPolarization_le_mipUpperInterVal (hf : IsRadialKernel f) (hAn
     (hΓ : (Γ : Set (EuclideanSpace ℝ (Fin n))) ⊆ A) (hΓne : Γ.Nonempty) (N : ℕ) :
     maxPolarization f A N ≤ mipUpperInterVal f A Γ N := by
   obtain ⟨⟨x, C⟩, hC, hx⟩ := (isGreatest_sip hf hAne hAcpt N).1
-  rw [← hx]
+  rw [mem_sipFeasible] at hC; rw [← hx]
   exact (isGreatest_mipUpperInter hf hAne hAcpt hΓne N).2
     ⟨(x, C), mem_mipUpperInterFeasible.2 ⟨hC.1, fun p hp ↦ hC.2 p (hΓ hp)⟩, rfl⟩
 
@@ -362,19 +362,21 @@ private theorem mipUpperInterVal_zero (hf : IsRadialKernel f) (hAne : A.Nonempty
     mipUpperInterVal f A Γ 0 = 0 := by
   have hmax := isGreatest_mipUpperInter hf hAne hAcpt hΓne 0
   refine le_antisymm ?_ (hmax.2 ⟨(0, 0), mem_mipUpperInterFeasible.2
-    ⟨⟨by simp, fun c hc ↦ False.elim (Multiset.notMem_zero c hc)⟩, fun _ _ ↦ by simp⟩, rfl⟩)
+    ⟨mem_multisetConfig.2 ⟨by simp, fun c hc ↦ False.elim (Multiset.notMem_zero c hc)⟩,
+      fun _ _ ↦ by simp⟩, rfl⟩)
   obtain ⟨⟨x, C⟩, hC, hx⟩ := hmax.1; rw [mem_mipUpperInterFeasible] at hC; rw [← hx]
-  have hC0 : C = 0 := Multiset.card_eq_zero.1 hC.1.1
+  have hC0 : C = 0 := Multiset.card_eq_zero.1 (mem_multisetConfig.1 hC.1).1
   obtain ⟨p, hp⟩ := hΓne
   have h := hC.2 p hp; rwa [hC0, potential_zero] at h
 
 private theorem maxPolarization_zero (hf : IsRadialKernel f) (hAne : A.Nonempty)
     (hAcpt : IsCompact A) : maxPolarization f A 0 = 0 := by
   have hmax := isGreatest_sip hf hAne hAcpt 0
-  refine le_antisymm ?_ (hmax.2 ⟨(0, 0),
-    ⟨⟨by simp, fun c hc ↦ False.elim (Multiset.notMem_zero c hc)⟩, fun _ _ ↦ by simp⟩, rfl⟩)
-  obtain ⟨⟨x, C⟩, hC, hx⟩ := hmax.1; rw [← hx]
-  have hC0 : C = 0 := Multiset.card_eq_zero.1 hC.1.1
+  refine le_antisymm ?_ (hmax.2 ⟨(0, 0), mem_sipFeasible.2
+    ⟨mem_multisetConfig.2 ⟨by simp, fun c hc ↦ False.elim (Multiset.notMem_zero c hc)⟩,
+      fun _ _ ↦ by simp⟩, rfl⟩)
+  obtain ⟨⟨x, C⟩, hC, hx⟩ := hmax.1; rw [mem_sipFeasible] at hC; rw [← hx]
+  have hC0 : C = 0 := Multiset.card_eq_zero.1 (mem_multisetConfig.1 hC.1).1
   obtain ⟨p, hp⟩ := hAne
   have h := hC.2 p hp; rwa [hC0, potential_zero] at h
 
@@ -397,7 +399,8 @@ private theorem exists_inj_near_of_isOrderEpsNet {S : Set (EuclideanSpace ℝ (F
       let used := Finset.univ.image φ
       let B := Λ.filter fun c ↦ dist c (ω ⟨k, hk⟩) < ε
       have hnot_sub : ¬ B ⊆ used := fun hsub ↦ by
-        have h1 := (hΛ.2 (ω ⟨k, hk⟩) (hω ⟨k, hk⟩)).trans (Finset.card_le_card hsub)
+        have h1 := ((isOrderEpsNet_iff.1 hΛ).2 (ω ⟨k, hk⟩) (hω ⟨k, hk⟩)).trans
+          (Finset.card_le_card hsub)
         have h2 : used.card ≤ k := (Finset.card_image_le (s := Finset.univ)).trans (by simp)
         omega
       obtain ⟨z, hzB, hznot⟩ := Finset.not_subset.1 hnot_sub
@@ -797,9 +800,10 @@ theorem tendsto_mipUpperVal (hf : IsRadialKernel f) (hAne : A.Nonempty) (hAcpt :
   obtain ⟨⟨xk, yk⟩, hxyk, hxkeq⟩ :=
     (isGreatest_mipUpper (f := f) (g := g) (εΛ := ε k) (N := N) (Or.inl hΛne) hΓne).1
   rw [mem_mipUpperFeasible] at hxyk
-  have hmem := configOfWeights_mem_multisetConfig hxyk.1
+  have hmem := mem_multisetConfig.1 (configOfWeights_mem_multisetConfig hxyk.1)
   have hshift : (xk - η / 2, configOfWeights (Λ k) yk) ∈ mipUpperInterFeasible f A Γ N :=
-    mem_mipUpperInterFeasible.2 ⟨⟨hmem.1, fun c hc ↦ (hΛ k).1 (hmem.2 c hc)⟩,
+    mem_mipUpperInterFeasible.2 ⟨mem_multisetConfig.2
+      ⟨hmem.1, fun c hc ↦ (hΛ k).1 (hmem.2 c hc)⟩,
       upper_shift_feasible (hΛ k).1 hxyk.1 (half_pos hη).le hxyk.2
         fun p hp c hc ↦ hδ₀ p hp c hc (ε k) hk⟩
   have hupper : mipUpperVal f g (Λ k) Γ (ε k) N - η / 2 ≤ mipUpperInterVal f A Γ N := by
@@ -862,12 +866,13 @@ theorem thm_upper_convergence_binary (hf : IsRadialKernel f) (hAne : A.Nonempty)
   · have hx0 : ∀ k, x k = 0 := fun k ↦ (hopt k).trans (mipUpperBinaryVal_zero hΓne)
     have hxbar0 : xbar = 0 := tendsto_nhds_unique hxφ (by simp [hx0])
     have hms0 : multisetOfFn ωbar = 0 := Multiset.card_eq_zero.1 (card_multisetOfFn ωbar)
-    refine ⟨mem_mipUpperInterFeasible.2 ⟨⟨by simp [hms0],
+    refine ⟨mem_mipUpperInterFeasible.2 ⟨mem_multisetConfig.2 ⟨by simp [hms0],
       fun c hc ↦ False.elim (by simp [hms0] at hc)⟩, fun _ _ ↦ by simp [hxbar0, hms0]⟩,
       hxbar0.trans (mipUpperInterVal_zero hf hAne hAcpt hΓne).symm⟩
   · have hεpos : ∀ k, 0 < ε k := fun k ↦
       (hΛ k).pos_of_nonempty (hAne.mono (subset_convexHull ℝ A)) hNpos
-    have hfeas_bar := upper_accum_feasible hf hAcpt hunif hε hεpos (fun k ↦ (hΛ k).1)
+    have hfeas_bar := upper_accum_feasible hf hAcpt hunif hε hεpos
+      (fun k ↦ (isOrderEpsNet_iff.1 (hΛ k)).1)
       (fun k ↦ (mem_mipUpperBinaryFeasible.1 (hfeas k)).2.1)
       (fun k ↦ (mem_mipUpperBinaryFeasible.1 (hfeas k)).2.2) hω hφmono hxφ hωφ
     refine ⟨hfeas_bar, le_antisymm
@@ -912,10 +917,11 @@ theorem tendsto_mipUpperBinaryVal (hf : IsRadialKernel f) (hAne : A.Nonempty)
     obtain ⟨⟨xk, yk⟩, hxyk, hxkeq⟩ :=
       (isGreatest_mipUpperBinary (f := f) (g := g) (εΛ := ε k) hNcard hΓne).1
     rw [mem_mipUpperBinaryFeasible] at hxyk
-    have hmem := configOfWeights_mem_multisetConfig hxyk.2.1
+    have hmem := mem_multisetConfig.1 (configOfWeights_mem_multisetConfig hxyk.2.1)
     have hshift : (xk - η / 2, configOfWeights (Λ k) yk) ∈ mipUpperInterFeasible f A Γ N :=
-      mem_mipUpperInterFeasible.2 ⟨⟨hmem.1, fun c hc ↦ (hΛ k).1 (hmem.2 c hc)⟩,
-        upper_shift_feasible (hΛ k).1 hxyk.2.1 (half_pos hη).le hxyk.2.2
+      mem_mipUpperInterFeasible.2 ⟨mem_multisetConfig.2
+        ⟨hmem.1, fun c hc ↦ (isOrderEpsNet_iff.1 (hΛ k)).1 (hmem.2 c hc)⟩,
+        upper_shift_feasible (isOrderEpsNet_iff.1 (hΛ k)).1 hxyk.2.1 (half_pos hη).le hxyk.2.2
           fun p hp c hc ↦ hδ₀ p hp c hc (ε k) hk⟩
     have hupper : mipUpperBinaryVal f g (Λ k) Γ (ε k) N - η / 2 ≤ mipUpperInterVal f A Γ N := by
       rw [← hxkeq]
@@ -978,10 +984,11 @@ theorem tendsto_mipLowerInterVal_maxPolarization (hf : IsRadialKernel f) (hAne :
   have hεpos : ∀ k, 0 < εΛ k := fun k ↦ (hΛ k).pos_of_nonempty (hAne.mono (subset_convexHull ℝ A))
   obtain ⟨C₀, hC₀mem, _, _, hC₀eq⟩ := isGreatest_maxPolarization hf hAne hAcpt N
   obtain ⟨ω₀, hω₀⟩ := exists_multisetOfFn_eq C₀
-  have hcard : C₀.card = N := hC₀mem.1; subst hcard
+  have hcard : C₀.card = N := (mem_multisetConfig.1 hC₀mem).1; subst hcard
   have hω₀K : ∀ i : Fin C₀.card, ω₀ i ∈ convexHull ℝ A := fun i ↦
-    hC₀mem.2 (ω₀ i) (hω₀ ▸ mem_multisetOfFn.2 ⟨i, rfl⟩)
-  have hcont := continuous_polarization_ofFn hf.continuousOn hf.2.2 hAne hAcpt C₀.card
+    (mem_multisetConfig.1 hC₀mem).2 (ω₀ i) (hω₀ ▸ mem_multisetOfFn.2 ⟨i, rfl⟩)
+  have hcont := continuous_polarization_ofFn hf.continuousOn (fun _ ht ↦ hf.nonneg ht)
+    hAne hAcpt C₀.card
   rw [Metric.tendsto_nhds]; intro η hη
   obtain ⟨δ, hδpos, hδ⟩ := (Metric.continuous_iff.1 hcont) ω₀ (η / 2) (half_pos hη)
   filter_upwards [eventually_mem_Icc_of_tendsto_zero hεΛ hεpos hδpos] with k hk
@@ -998,7 +1005,7 @@ theorem tendsto_mipLowerInterVal_maxPolarization (hf : IsRadialKernel f) (hAne :
       mipLowerInterFeasible f A (Λ k) C₀.card := mem_mipLowerInterFeasible.2
     ⟨hy'sum, fun p hp ↦ by
       rw [← potential_configOfWeights, hy'cfg]
-      exact polarization_le_potential hf.2.2 hp (multisetOfFn ω')⟩
+      exact polarization_le_potential (fun _ ht ↦ hf.nonneg ht) hp (multisetOfFn ω')⟩
   have hlower := (isGreatest_mipLowerInter hf hAne (Or.inl hΛne)).2 (mem_image_of_mem _ hfeas)
   rw [Real.dist_eq, abs_lt]; constructor <;> linarith
 
@@ -1019,11 +1026,11 @@ theorem tendsto_mipUpperInterVal_maxPolarization (hf : IsRadialKernel f) (hAne :
   obtain ⟨⟨xk, Ck⟩, hCk, hxkeq⟩ := (isGreatest_mipUpperInter hf hAne hAcpt hΓne N).1
   rw [mem_mipUpperInterFeasible] at hCk
   have hshift : (xk - η / 2, Ck) ∈ sipFeasible f A N := by
-    refine ⟨hCk.1, fun p hpA ↦ ?_⟩
+    refine mem_sipFeasible.2 ⟨hCk.1, fun p hpA ↦ ?_⟩
     obtain ⟨p', hp'Γ, hpp'⟩ := (hΓ k).2 p hpA
     have hp'A : p' ∈ A := (hΓ k).1 hp'Γ
     have hpot_diff : potential f p' Ck - potential f p Ck ≤ η / 2 := by
-      rcases hCk.1 with ⟨hCkcard, hCkK⟩
+      rcases mem_multisetConfig.1 hCk.1 with ⟨hCkcard, hCkK⟩
       obtain ⟨ω, hω⟩ := exists_multisetOfFn_eq Ck
       rw [← hω, potential_ofFn, potential_ofFn, ← Finset.sum_sub_distrib]
       have hterm : ∀ i : Fin Ck.card,
@@ -1096,9 +1103,10 @@ theorem tendsto_mipUpperVal_maxPolarization (hf : IsRadialKernel f) (hAne : A.No
   obtain ⟨⟨xk, yk⟩, hxyk, hxkeq⟩ :=
     (isGreatest_mipUpper (f := f) (g := g) (εΛ := εΛ k) (N := N) (Or.inl hΛne) hΓne).1
   rw [mem_mipUpperFeasible] at hxyk
-  have hmem := configOfWeights_mem_multisetConfig hxyk.1
+  have hmem := mem_multisetConfig.1 (configOfWeights_mem_multisetConfig hxyk.1)
   have hshift : (xk - η / 3, configOfWeights (Λ k) yk) ∈ mipUpperInterFeasible f A (Γ k) N :=
-    mem_mipUpperInterFeasible.2 ⟨⟨hmem.1, fun c hc ↦ (hΛ k).1 (hmem.2 c hc)⟩,
+    mem_mipUpperInterFeasible.2 ⟨mem_multisetConfig.2
+      ⟨hmem.1, fun c hc ↦ (hΛ k).1 (hmem.2 c hc)⟩,
       upper_shift_feasible (hΛ k).1 hxyk.1 (by positivity) hxyk.2
         fun p hp c hc ↦ hδ c hc p ((hΓ k).1 hp) (εΛ k) hk_ε⟩
   have hup : mipUpperVal f g (Λ k) (Γ k) (εΛ k) N - η / 3 ≤ mipUpperInterVal f A (Γ k) N := by
@@ -1125,10 +1133,11 @@ theorem tendsto_mipLowerBinaryVal_maxPolarization (hf : IsRadialKernel f) (hAne 
       (hΛ k).pos_of_nonempty (hAne.mono (subset_convexHull ℝ A)) hNpos
     have hεΓpos : ∀ k, 0 < εΓ k := fun k ↦ (hΓ k).pos_of_nonempty hAne
     obtain ⟨⟨x₀, C₀⟩, hC₀, hx₀eq⟩ := (isGreatest_sip hf hAne hAcpt N).1
+    rw [mem_sipFeasible] at hC₀
     obtain ⟨ω₀, hω₀⟩ := exists_multisetOfFn_eq C₀
-    have hcard : C₀.card = N := hC₀.1.1; subst hcard
+    have hcard : C₀.card = N := (mem_multisetConfig.1 hC₀.1).1; subst hcard
     have hω₀K : ∀ i : Fin C₀.card, ω₀ i ∈ convexHull ℝ A := fun i ↦
-      hC₀.1.2 (ω₀ i) (hω₀ ▸ mem_multisetOfFn.2 ⟨i, rfl⟩)
+      (mem_multisetConfig.1 hC₀.1).2 (ω₀ i) (hω₀ ▸ mem_multisetOfFn.2 ⟨i, rfl⟩)
     rw [Metric.tendsto_nhds]; intro η hη
     obtain ⟨δ, hδpos, hδ⟩ := hunif ((η / 4) / ((C₀.card : ℝ) + 1)) (by positivity)
     filter_upwards [eventually_mem_Icc_of_tendsto_zero hεΛ hεΛpos hδpos,
@@ -1136,11 +1145,12 @@ theorem tendsto_mipLowerBinaryVal_maxPolarization (hf : IsRadialKernel f) (hAne 
     have hΓne : (Γ k).Nonempty := (hΓ k).nonempty hAne
     have hNcard : C₀.card ≤ (Λ k).card := (hΛ k).le_card (hAne.mono (subset_convexHull ℝ A))
     have hΛne : (Λ k).Nonempty := Finset.card_pos.1 (lt_of_lt_of_le hNpos hNcard)
+    have hΛsub := (isOrderEpsNet_iff.1 (hΛ k)).1
     have hupper : mipLowerBinaryVal f g (Λ k) (Γ k) (εΓ k) C₀.card ≤
         maxPolarization f A C₀.card :=
       (mipLowerBinaryVal_le_mipLowerVal hNcard hΓne).trans
-        ((mipLowerVal_le_mipLowerInterVal hf hAne hg (hεΓpos k) (hΛ k).1 (Or.inl hΛne)
-          (hΓ k)).trans (mipLowerInterVal_le_maxPolarization hf hAne hAcpt (hΛ k).1 (Or.inl hΛne)))
+        ((mipLowerVal_le_mipLowerInterVal hf hAne hg (hεΓpos k) hΛsub (Or.inl hΛne)
+          (hΓ k)).trans (mipLowerInterVal_le_maxPolarization hf hAne hAcpt hΛsub (Or.inl hΛne)))
     obtain ⟨ω', hω'inj, hω'prop⟩ := exists_inj_near_of_isOrderEpsNet (hΛ k) ω₀ hω₀K
     classical
     let S := Finset.univ.image ω'
@@ -1165,7 +1175,7 @@ theorem tendsto_mipLowerBinaryVal_maxPolarization (hf : IsRadialKernel f) (hAne 
       have hterm : ∀ i : Fin C₀.card,
           f (dist (ω₀ i) p) - 2 * ((η / 4) / ((C₀.card : ℝ) + 1)) ≤
             f (dist (ω' i) p) - g (ω' i) p (εΓ k) := fun i ↦ by
-        have hc'K : ω' i ∈ convexHull ℝ A := (hΛ k).1 (hω'prop i).1
+        have hc'K : ω' i ∈ convexHull ℝ A := hΛsub (hω'prop i).1
         have h1 := hg.dist_left_le hc'K (hω₀K i) hpA
         have h2 := (hg.monotoneOn hc'K hpA) (mem_Ici.mpr dist_nonneg) (mem_Ici.mpr (hεΛpos k).le)
           (hω'prop i).2.le
@@ -1215,10 +1225,11 @@ theorem tendsto_mipUpperBinaryVal_maxPolarization (hf : IsRadialKernel f) (hAne 
     obtain ⟨⟨xk, yk⟩, hxyk, hxkeq⟩ :=
       (isGreatest_mipUpperBinary (f := f) (g := g) (εΛ := εΛ k) hNcard hΓne).1
     rw [mem_mipUpperBinaryFeasible] at hxyk
-    have hmem := configOfWeights_mem_multisetConfig hxyk.2.1
+    have hmem := mem_multisetConfig.1 (configOfWeights_mem_multisetConfig hxyk.2.1)
     have hshift : (xk - η / 3, configOfWeights (Λ k) yk) ∈ mipUpperInterFeasible f A (Γ k) N :=
-      mem_mipUpperInterFeasible.2 ⟨⟨hmem.1, fun c hc ↦ (hΛ k).1 (hmem.2 c hc)⟩,
-        upper_shift_feasible (hΛ k).1 hxyk.2.1 (by positivity) hxyk.2.2
+      mem_mipUpperInterFeasible.2 ⟨mem_multisetConfig.2
+        ⟨hmem.1, fun c hc ↦ (isOrderEpsNet_iff.1 (hΛ k)).1 (hmem.2 c hc)⟩,
+        upper_shift_feasible (isOrderEpsNet_iff.1 (hΛ k)).1 hxyk.2.1 (by positivity) hxyk.2.2
           fun p hp c hc ↦ hδ c hc p ((hΓ k).1 hp) (εΛ k) hk_ε⟩
     have hup : mipUpperBinaryVal f g (Λ k) (Γ k) (εΛ k) N - η / 3 ≤
         mipUpperInterVal f A (Γ k) N := by

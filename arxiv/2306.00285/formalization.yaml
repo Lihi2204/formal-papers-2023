@@ -44,14 +44,14 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 
 fidelity:
-  divergences: "Case-1 minor condition and notation clarifications documented in README.md (## Formalization Notes)"
+  divergences: "Minor counterexample-backed guard repairs (Theorem 4.7 Condition 2, Conjecture 4.1), explicit well-posedness conditions (Lemma 3.2, Theorem 3.6, Theorem 4.4), and notation clarifications documented in README.md (## Formalization Notes)"
 
 review:
   status: "agent-reviewed"

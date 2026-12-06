@@ -354,39 +354,45 @@ writes the contiguous row of length `n` starting at `rowStartIn n τ δ v tPlus`
 @[simp]
 theorem time_readCellOut {n τ δ : ℕ} (B : ℕ) (D : DiskTTC n τ δ)
     (u : Fin n) (t : ℕ) (v : Fin n) :
-    (readCellOut B D u t v).time = 1 :=
-  pagesSpanned_one _ B
+    (readCellOut B D u t v).time = 1 := by
+  cases D
+  exact pagesSpanned_one _ B
 
 /-- `writeCellOut` accesses exactly `1` disk page (`main.tex:374`). -/
 @[simp]
 theorem time_writeCellOut {n τ δ : ℕ} (B : ℕ) (D : DiskTTC n τ δ)
     (u : Fin n) (t : ℕ) (v : Fin n) (val : WithTop ℕ) :
-    (writeCellOut B D u t v val).time = 1 :=
-  pagesSpanned_one _ B
+    (writeCellOut B D u t v val).time = 1 := by
+  cases D
+  exact pagesSpanned_one _ B
 
 /-- `readAdjOut` accesses at most `n / B + 2` disk pages when `1 ≤ B` (`main.tex:374`). -/
 theorem time_readAdjOut_le {n τ δ : ℕ} {B : ℕ} (hB : 1 ≤ B) (D : DiskTTC n τ δ)
     (u : Fin n) (t : ℕ) :
-    (readAdjOut B D u t).time ≤ n / B + 2 :=
-  pagesSpanned_le _ n B hB
+    (readAdjOut B D u t).time ≤ n / B + 2 := by
+  cases D
+  exact pagesSpanned_le _ n B hB
 
 /-- `writeAdjOut` accesses at most `n / B + 2` disk pages when `1 ≤ B` (`main.tex:374`). -/
 theorem time_writeAdjOut_le {n τ δ : ℕ} {B : ℕ} (hB : 1 ≤ B) (D : DiskTTC n τ δ)
     (u : Fin n) (t : ℕ) (row : Fin n → WithTop ℕ) :
-    (writeAdjOut B D u t row).time ≤ n / B + 2 :=
-  pagesSpanned_le _ n B hB
+    (writeAdjOut B D u t row).time ≤ n / B + 2 := by
+  cases D
+  exact pagesSpanned_le _ n B hB
 
 /-- `readAdjIn` accesses at most `n / B + 2` disk pages when `1 ≤ B` (`main.tex:374`). -/
 theorem time_readAdjIn_le {n τ δ : ℕ} {B : ℕ} (hB : 1 ≤ B) (D : DiskTTC n τ δ)
     (v : Fin n) (tPlus : ℕ) :
-    (readAdjIn B D v tPlus).time ≤ n / B + 2 :=
-  pagesSpanned_le _ n B hB
+    (readAdjIn B D v tPlus).time ≤ n / B + 2 := by
+  cases D
+  exact pagesSpanned_le _ n B hB
 
 /-- `writeAdjIn` accesses at most `n / B + 2` disk pages when `1 ≤ B` (`main.tex:374`). -/
 theorem time_writeAdjIn_le {n τ δ : ℕ} {B : ℕ} (hB : 1 ≤ B) (D : DiskTTC n τ δ)
     (v : Fin n) (tPlus : ℕ) (row : Fin n → WithBot ℕ × Option (Fin n)) :
-    (writeAdjIn B D v tPlus row).time ≤ n / B + 2 :=
-  pagesSpanned_le _ n B hB
+    (writeAdjIn B D v tPlus row).time ≤ n / B + 2 := by
+  cases D
+  exact pagesSpanned_le _ n B hB
 
 /-- Return value of `readCellOut`. -/
 @[simp]
@@ -593,14 +599,18 @@ theorem outArr_eq_add_latency_iff (hD : IsValidDiskTTC G D) (hδ : 1 ≤ G.laten
       | coe t₂ => exact WithTop.coe_le_coe.mpr (hD.add_latency_le_of_outArr_eq ht h)
 
 /-- The set of R-tuples represented by finite entries of `D.outArr` over `t ∈ [1, τ]` is
-left non-redundant and contained in `leftExpandedSet (validRTuples G)`. -/
+sound, left non-redundant, covers every tuple in `leftExpandedSet (validRTuples G)`, and
+equals the exact maximal left non-redundant core $\mathcal{R}^*_{\mathrm{left}}$. -/
 theorem outArr_represents_leftNonRedundant (hD : IsValidDiskTTC G D) :
     let R : Set (RTuple (Fin n)) :=
       { r | 1 ≤ r.dep ∧ r.dep ≤ G.lifetime ∧ D.outArr r.src r.dep r.dst = (r.arr : WithTop ℕ) }
-    R ⊆ leftExpandedSet (validRTuples G) ∧ IsLeftNonRedundant R := by
-  intro R
-  constructor
-  · rintro ⟨u, v, t₁, t₂⟩ ⟨h1, _, heq⟩
+    let L : Set (RTuple (Fin n)) := leftExpandedSet (validRTuples G)
+    R ⊆ L ∧ IsLeftNonRedundant R ∧
+      (∀ r' ∈ L, ∃ r ∈ R, LeftIncluded r r') ∧
+      R = { r ∈ L | ¬ IsLeftRedundant L r } := by
+  intro R L
+  have hsub : R ⊆ L := by
+    rintro ⟨u, v, t₁, t₂⟩ ⟨h1, _, heq⟩
     rcases (hD.out_spec u v h1 t₂).mp (heq ▸ le_rfl) with ⟨J, hJ, hdep, harr⟩
     have harr_eq : journeyArrival G.latency J = t₂ := by
       apply le_antisymm harr
@@ -610,23 +620,58 @@ theorem outArr_represents_leftNonRedundant (hD : IsValidDiskTTC G D) :
       exact WithTop.coe_le_coe.mp hle
     rw [mem_leftExpandedSet_iff]
     exact ⟨⟨u, v, journeyDeparture J, t₂⟩, ⟨J, hJ, rfl, harr_eq⟩, rfl, rfl, h1, hdep, rfl⟩
-  · intro r hr ⟨_, r', hr', hne, hsrc, hdst, hdep, _⟩
+  have hnr : IsLeftNonRedundant R := by
+    intro r hr ⟨_, r', hr', hne, hsrc, hdst, hdep, _⟩
     have h1 := hr.2.2
     have h2 := hr'.2.2
     rw [hsrc, hdst, hdep, h1] at h2
     have harr : r'.arr = r.arr := WithTop.coe_injective h2.symm
     exact hne (RTuple.ext hsrc hdst hdep harr)
+  have hcov : ∀ r' ∈ L, ∃ r ∈ R, LeftIncluded r r' := by
+    intro r' hr'
+    have hdep := dep_bounds_of_mem_leftExpandedSet hr'
+    have hreach := canReach_of_mem_leftExpandedSet hr'
+    have hle := (hD.out_spec r'.src r'.dst hdep.1 r'.arr).mpr hreach
+    cases heq : D.outArr r'.src r'.dep r'.dst with
+    | top =>
+      rw [heq] at hle
+      simp at hle
+    | coe t₂ =>
+      rw [heq] at hle
+      have ht₂ : t₂ ≤ r'.arr := WithTop.coe_le_coe.mp hle
+      exact ⟨⟨r'.src, r'.dst, r'.dep, t₂⟩, ⟨hdep.1, hdep.2, heq⟩, rfl, rfl, rfl, ht₂⟩
+  refine ⟨hsub, hnr, hcov, ?_⟩
+  ext r
+  constructor
+  · intro hr
+    refine ⟨hsub hr, fun ⟨_, r', hr'L, hne, hsrc, hdst, hdep, harr⟩ ↦ ?_⟩
+    have hreach := canReach_of_mem_leftExpandedSet hr'L
+    rw [hsrc, hdst, hdep] at hreach
+    have hle := (hD.out_spec r.src r.dst hr.1 r'.arr).mpr hreach
+    rw [hr.2.2] at hle
+    have harr_le : r.arr ≤ r'.arr := WithTop.coe_le_coe.mp hle
+    have harr_eq : r'.arr = r.arr := le_antisymm harr harr_le
+    exact hne (RTuple.ext hsrc hdst hdep harr_eq)
+  · intro ⟨hrL, hnrL⟩
+    rcases hcov r hrL with ⟨r', hr'R, hinc⟩
+    by_cases heq : r' = r
+    · exact heq ▸ hr'R
+    · exact absurd ⟨hrL, r', hsub hr'R, heq, hinc⟩ hnrL
 
 /-- The set of R-tuples represented by finite entries of `D.inTime` over `t⁺ ∈ [1 + δ, τ + δ]`
-is right non-redundant and contained in `rightExpandedSet τ δ (validRTuples G)`. -/
+is sound, right non-redundant, covers every tuple in `rightExpandedSet τ δ (validRTuples G)`,
+and equals the exact maximal right non-redundant core $\mathcal{R}^*_{\mathrm{right}}$. -/
 theorem inTime_represents_rightNonRedundant (hD : IsValidDiskTTC G D) :
     let R : Set (RTuple (Fin n)) :=
       { r | 1 + G.latency ≤ r.arr ∧ r.arr ≤ G.lifetime + G.latency ∧
         D.inTime r.dst r.arr r.src = (r.dep : WithBot ℕ) }
-    R ⊆ rightExpandedSet G.lifetime G.latency (validRTuples G) ∧ IsRightNonRedundant R := by
-  intro R
-  constructor
-  · rintro ⟨u, v, t₁, t₂⟩ ⟨_, htop, heq⟩
+    let Rexp : Set (RTuple (Fin n)) := rightExpandedSet G.lifetime G.latency (validRTuples G)
+    R ⊆ Rexp ∧ IsRightNonRedundant R ∧
+      (∀ r' ∈ Rexp, ∃ r ∈ R, RightIncluded r r') ∧
+      R = { r ∈ Rexp | ¬ IsRightRedundant Rexp r } := by
+  intro R Rexp
+  have hsub : R ⊆ Rexp := by
+    rintro ⟨u, v, t₁, t₂⟩ ⟨_, htop, heq⟩
     rcases (hD.in_spec v htop u t₁).mp (heq ▸ le_rfl) with ⟨J, hJ, hdep, harr⟩
     have hdep_eq : journeyDeparture J = t₁ := by
       apply le_antisymm _ hdep
@@ -636,12 +681,43 @@ theorem inTime_represents_rightNonRedundant (hD : IsValidDiskTTC G D) :
       exact WithBot.coe_le_coe.mp hle
     rw [mem_rightExpandedSet_iff]
     exact ⟨⟨u, v, t₁, journeyArrival G.latency J⟩, ⟨J, hJ, hdep_eq, rfl⟩, rfl, rfl, rfl, harr, htop⟩
-  · intro r hr ⟨_, r', hr', hne, hsrc, hdst, _, harr⟩
+  have hnr : IsRightNonRedundant R := by
+    intro r hr ⟨_, r', hr', hne, hsrc, hdst, _, harr⟩
     have h1 := hr.2.2
     have h2 := hr'.2.2
     rw [hsrc, hdst, harr, h1] at h2
     have hdep : r'.dep = r.dep := WithBot.coe_injective h2.symm
     exact hne (RTuple.ext hsrc hdst hdep harr)
+  have hcov : ∀ r' ∈ Rexp, ∃ r ∈ R, RightIncluded r r' := by
+    intro r' hr'
+    have harr := arr_bounds_of_mem_rightExpandedSet hr'
+    have hreach := canReach_of_mem_rightExpandedSet hr'
+    have hle := (hD.in_spec r'.dst harr.2 r'.src r'.dep).mpr hreach
+    cases heq : D.inTime r'.dst r'.arr r'.src with
+    | bot =>
+      rw [heq] at hle
+      simp at hle
+    | coe t₁ =>
+      rw [heq] at hle
+      have ht₁ : r'.dep ≤ t₁ := WithBot.coe_le_coe.mp hle
+      exact ⟨⟨r'.src, r'.dst, t₁, r'.arr⟩, ⟨harr.1, harr.2, heq⟩, rfl, rfl, ht₁, rfl⟩
+  refine ⟨hsub, hnr, hcov, ?_⟩
+  ext r
+  constructor
+  · intro hr
+    refine ⟨hsub hr, fun ⟨_, r', hr'R, hne, hsrc, hdst, hdep, harr⟩ ↦ ?_⟩
+    have hreach := canReach_of_mem_rightExpandedSet hr'R
+    rw [hsrc, hdst, harr] at hreach
+    have hle := (hD.in_spec r.dst hr.2.1 r.src r'.dep).mpr hreach
+    rw [hr.2.2] at hle
+    have hdep_le : r'.dep ≤ r.dep := WithBot.coe_le_coe.mp hle
+    have hdep_eq : r'.dep = r.dep := le_antisymm hdep_le hdep
+    exact hne (RTuple.ext hsrc hdst hdep_eq harr)
+  · intro ⟨hrL, hnrL⟩
+    rcases hcov r hrL with ⟨r', hr'R, hinc⟩
+    by_cases heq : r' = r
+    · exact heq ▸ hr'R
+    · exact absurd ⟨hrL, r', hsub hr'R, heq, hinc⟩ hnrL
 
 end IsValidDiskTTC
 

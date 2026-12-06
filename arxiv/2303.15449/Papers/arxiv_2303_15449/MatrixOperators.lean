@@ -33,7 +33,7 @@ Edelman, Akyürek, and Wang, *Backpropagation through Back Substitution with a B
 * `Papers.arxiv_2303_15449.kroneckerOp` — the Kronecker operator `X ↦ B * X * Aᵀ`.
 * `Papers.arxiv_2303_15449.hadamardOp` — entrywise Hadamard multiplication `X ↦ M ⊙ X`.
 * `Papers.arxiv_2303_15449.transposeDotOp` — the transpose-dot functional
-  `X ↦ (Gᵀ * X).trace = ⟪G, X⟫_ℝ`, defined via `Matrix.frobeniusTraceFunctional`.
+  `X ↦ (Gᵀ * X).trace = ⟪G, X⟫_ℝ`, defined via `frobeniusTraceFunctional`.
 * `Papers.arxiv_2303_15449.frobeniusAdjoint` — the Frobenius Hilbert-space adjoint
   `Lᵀ : Matrix p q ℝ →L[ℝ] Matrix m n ℝ` with respect to `Matrix.frobeniusInnerProductSpace`.
 
@@ -102,8 +102,7 @@ private def leftMulLM (B : Matrix m₁ m ℝ) : Matrix m n ℝ →ₗ[ℝ] Matri
   map_smul' c X := by simp only [RingHom.id_apply, Matrix.mul_smul]
 
 /-- Left multiplication by `B` as a continuous linear map under the Frobenius norm. -/
-noncomputable def _root_.Matrix.frobeniusMulCLM {m n m₁ : Type*}
-    [Fintype m] [Fintype n] [Fintype m₁] (B : Matrix m₁ m ℝ) :
+noncomputable def frobeniusMulCLM (B : Matrix m₁ m ℝ) :
     Matrix m n ℝ →L[ℝ] Matrix m₁ n ℝ :=
   (leftMulLM (n := n) B).mkContinuous ‖B‖ fun X ↦ Matrix.frobenius_norm_mul B X
 
@@ -113,27 +112,26 @@ private def frobeniusTraceLM (G : Matrix m n ℝ) : Matrix m n ℝ →ₗ[ℝ] �
   map_smul' c X := by simp only [RingHom.id_apply, Matrix.mul_smul, Matrix.trace_smul]
 
 /-- The Frobenius trace functional `X ↦ (Gᵀ * X).trace` as a continuous linear functional. -/
-noncomputable def _root_.Matrix.frobeniusTraceFunctional {m n : Type*} [Fintype m] [Fintype n]
-    (G : Matrix m n ℝ) : StrongDual ℝ (Matrix m n ℝ) :=
+noncomputable def frobeniusTraceFunctional (G : Matrix m n ℝ) :
+    StrongDual ℝ (Matrix m n ℝ) :=
   (frobeniusTraceLM G).mkContinuous ‖G‖ fun X ↦ by
     change ‖(Gᵀ * X).trace‖ ≤ ‖G‖ * ‖X‖
     have h : (Gᵀ * X).trace = ⟪G, X⟫_ℝ := (frobenius_inner_eq_trace G X).symm
     rw [h]
     exact abs_real_inner_le_norm G X
 
-private theorem _root_.Matrix.frobeniusTraceFunctional_apply_eq_sum {m n : Type*}
-    [Fintype m] [Fintype n] (G X : Matrix m n ℝ) :
-    Matrix.frobeniusTraceFunctional G X = ∑ i : m, ∑ j : n, G i j * X i j := by
+private theorem frobeniusTraceFunctional_apply_eq_sum (G X : Matrix m n ℝ) :
+    frobeniusTraceFunctional G X = ∑ i : m, ∑ j : n, G i j * X i j := by
   change (Gᵀ * X).trace = _
   rw [← frobenius_inner_eq_trace, Matrix.frobenius_real_inner_eq_sum_mul]
 
 /-- Left matrix multiplication as a continuous linear operator `X ↦ B * X`. -/
 noncomputable def leftMulOp (B : Matrix m₁ m ℝ) : Matrix m n ℝ →L[ℝ] Matrix m₁ n ℝ :=
-  Matrix.frobeniusMulCLM B
+  frobeniusMulCLM B
 
 /-- Definitional expansion of `leftMulOp`. -/
 theorem leftMulOp_def (B : Matrix m₁ m ℝ) :
-    leftMulOp (n := n) B = Matrix.frobeniusMulCLM B := by rfl
+    leftMulOp (n := n) B = frobeniusMulCLM B := by rfl
 
 /-- Evaluation of `leftMulOp B` at a matrix `X`. -/
 @[simp] theorem leftMulOp_apply (B : Matrix m₁ m ℝ) (X : Matrix m n ℝ) :
@@ -188,13 +186,13 @@ theorem hadamardOp_def (M : Matrix m n ℝ) :
 @[simp] theorem hadamardOp_apply (M X : Matrix m n ℝ) : hadamardOp M X = M ⊙ X := by rfl
 
 /-- The transpose-dot linear functional `X ↦ (Gᵀ * X).trace` on real matrices, reusing the
-canonical Frobenius Riesz functional `Matrix.frobeniusTraceFunctional`. -/
+Frobenius Riesz functional `frobeniusTraceFunctional`. -/
 noncomputable def transposeDotOp (G : Matrix m n ℝ) : StrongDual ℝ (Matrix m n ℝ) :=
-  Matrix.frobeniusTraceFunctional G
+  frobeniusTraceFunctional G
 
-/-- Definitional equality identifying `transposeDotOp` with `Matrix.frobeniusTraceFunctional`. -/
+/-- Definitional equality identifying `transposeDotOp` with `frobeniusTraceFunctional`. -/
 theorem transposeDotOp_def (G : Matrix m n ℝ) :
-    transposeDotOp G = Matrix.frobeniusTraceFunctional G := by rfl
+    transposeDotOp G = frobeniusTraceFunctional G := by rfl
 
 /-- Evaluation of `transposeDotOp G` at `X` as the trace `(Gᵀ * X).trace`. -/
 @[simp] theorem transposeDotOp_apply (G X : Matrix m n ℝ) :
@@ -203,7 +201,7 @@ theorem transposeDotOp_def (G : Matrix m n ℝ) :
 /-- Evaluation of `transposeDotOp G` as the double sum of entrywise products. -/
 theorem transposeDotOp_apply_eq_sum (G X : Matrix m n ℝ) :
     transposeDotOp G X = ∑ i : m, ∑ j : n, G i j * X i j :=
-  Matrix.frobeniusTraceFunctional_apply_eq_sum G X
+  frobeniusTraceFunctional_apply_eq_sum G X
 
 /-- Evaluation of `transposeDotOp G` as the real Frobenius inner product `⟪G, X⟫_ℝ`. -/
 theorem transposeDotOp_apply_eq_inner (G X : Matrix m n ℝ) :

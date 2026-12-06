@@ -78,7 +78,7 @@ and positive-marginal scaling identities for Morikuni, Sakakibara, and Takatsu
   $\Delta_C(a x, a y) = a \Delta_C(x, y)$ for $a > 0$.
 -/
 
-@[expose] public section
+public section
 
 open Set
 open scoped BigOperators Pointwise
@@ -89,7 +89,7 @@ namespace Papers.arxiv_2309_11666
 
 /-- The probability simplex $\mathcal{P}_K$ in $\mathbb{R}^K$, consisting of entrywise nonnegative
 vectors whose coordinates sum to $1$. -/
-def probSimplex (K : ℕ) : Set (Fin K → ℝ) :=
+@[expose] def probSimplex (K : ℕ) : Set (Fin K → ℝ) :=
   {z | (∀ k, 0 ≤ z k) ∧ ∑ k, z k = 1}
 
 /-- Explicit set-builder characterization of `probSimplex`. -/
@@ -153,7 +153,7 @@ theorem isCompact_probSimplex (K : ℕ) : IsCompact (probSimplex K) := by
     fun z hz k _ ↦ mem_Icc_of_mem_probSimplex hz k
 
 /-- The strict positivity support $\mathrm{spt}(z) = \{k \mid z_k > 0\}$ of a vector $z$. -/
-def vecSupport {K : ℕ} (z : Fin K → ℝ) : Set (Fin K) :=
+@[expose] def vecSupport {K : ℕ} (z : Fin K → ℝ) : Set (Fin K) :=
   {k | 0 < z k}
 
 /-- Explicit set-builder characterization of `vecSupport`. -/
@@ -168,7 +168,7 @@ theorem mem_vecSupport_iff {K : ℕ} {z : Fin K → ℝ} {k : Fin K} :
 
 /-- The strict positivity support $\mathrm{spt}(P) = \{(i, j) \mid P_{ij} > 0\}$ of a real
 matrix $P$. -/
-def matSupport {I J : ℕ} (P : Matrix (Fin I) (Fin J) ℝ) : Set (Fin I × Fin J) :=
+@[expose] def matSupport {I J : ℕ} (P : Matrix (Fin I) (Fin J) ℝ) : Set (Fin I × Fin J) :=
   {p | 0 < P p.1 p.2}
 
 /-- Explicit set-builder characterization of `matSupport`. -/
@@ -185,7 +185,7 @@ theorem mem_matSupport_iff {I J : ℕ} {P : Matrix (Fin I) (Fin J) ℝ} {p : Fin
 /-! ### Product plan and transport polytope -/
 
 /-- The rank-one product matrix $(x \otimes y)_{ij} = x_i y_j$. -/
-def prodPlan {I J : ℕ} (x : Fin I → ℝ) (y : Fin J → ℝ) : Matrix (Fin I) (Fin J) ℝ :=
+@[expose] def prodPlan {I J : ℕ} (x : Fin I → ℝ) (y : Fin J → ℝ) : Matrix (Fin I) (Fin J) ℝ :=
   Matrix.of fun i j ↦ x i * y j
 
 /-- Explicit definition of `prodPlan`. -/
@@ -201,7 +201,7 @@ theorem prodPlan_apply {I J : ℕ} (x : Fin I → ℝ) (y : Fin J → ℝ) (i : 
 
 /-- The transport polytope $\Pi(x, y)$ of entrywise nonnegative $I \times J$ matrices with row sums
 $x$ and column sums $y$. -/
-def transportPlans {I J : ℕ} (x : Fin I → ℝ) (y : Fin J → ℝ) :
+@[expose] def transportPlans {I J : ℕ} (x : Fin I → ℝ) (y : Fin J → ℝ) :
     Set (Matrix (Fin I) (Fin J) ℝ) :=
   {P | (∀ i j, 0 ≤ P i j) ∧ (∀ i, ∑ j, P i j = x i) ∧ (∀ j, ∑ i, P i j = y j)}
 
@@ -352,7 +352,7 @@ theorem eq_zero_of_prodPlan_eq_zero {I J : ℕ} {x : Fin I → ℝ} {y : Fin J �
 
 /-- The Frobenius pairing $\langle C, P \rangle = \sum_{i, j} C_{ij} P_{ij}$ representing the
 linear transport cost of a plan $P$ against cost matrix $C$. -/
-def transportCost {I J : ℕ} (C P : Matrix (Fin I) (Fin J) ℝ) : ℝ :=
+@[expose] def transportCost {I J : ℕ} (C P : Matrix (Fin I) (Fin J) ℝ) : ℝ :=
   ∑ i, ∑ j, C i j * P i j
 
 /-- Explicit formula for `transportCost`. -/
@@ -411,7 +411,7 @@ theorem continuous_transportCost {I J : ℕ} (C : Matrix (Fin I) (Fin J) ℝ) :
 
 /-- The optimal value $\inf_{\Pi \in \Pi(x, y)} \langle C, \Pi \rangle$ of the unregularized
 optimal transport problem. -/
-noncomputable def optimalValue {I J : ℕ} (C : Matrix (Fin I) (Fin J) ℝ)
+@[expose] noncomputable def optimalValue {I J : ℕ} (C : Matrix (Fin I) (Fin J) ℝ)
     (x : Fin I → ℝ) (y : Fin J → ℝ) : ℝ :=
   sInf (transportCost C '' transportPlans x y)
 
@@ -423,7 +423,7 @@ theorem optimalValue_def {I J : ℕ} (C : Matrix (Fin I) (Fin J) ℝ)
 
 /-- The set $\mathrm{argmin}_{\Pi \in \Pi(x, y)} \langle C, \Pi \rangle$ of optimal transport
 plans between $x$ and $y$ for cost matrix $C$. -/
-def optimalPlans {I J : ℕ} (C : Matrix (Fin I) (Fin J) ℝ)
+@[expose] def optimalPlans {I J : ℕ} (C : Matrix (Fin I) (Fin J) ℝ)
     (x : Fin I → ℝ) (y : Fin J → ℝ) : Set (Matrix (Fin I) (Fin J) ℝ) :=
   {P ∈ transportPlans x y | IsMinOn (transportCost C) (transportPlans x y) P}
 
@@ -512,7 +512,7 @@ theorem convex_optimalPlans {I J : ℕ} (C : Matrix (Fin I) (Fin J) ℝ)
 /-! ### Vertices of the transport polytope and Krein–Milman representation -/
 
 /-- The vertex set $V(x, y)$ of extreme points of the transport polytope $\Pi(x, y)$. -/
-def transportVertices {I J : ℕ} (x : Fin I → ℝ) (y : Fin J → ℝ) :
+@[expose] def transportVertices {I J : ℕ} (x : Fin I → ℝ) (y : Fin J → ℝ) :
     Set (Matrix (Fin I) (Fin J) ℝ) :=
   (transportPlans x y).extremePoints ℝ
 
@@ -686,7 +686,7 @@ theorem sInf_transportVertices_eq_optimalValue_of_mem_probSimplex {I J : ℕ}
 
 /-- The set $V_0(x, y) = \mathrm{argmin}_{V \in V(x, y)} \langle C, V \rangle$ of vertices of
 $\Pi(x, y)$ minimizing `transportCost C` among all vertices. -/
-def optimalVertices {I J : ℕ} (C : Matrix (Fin I) (Fin J) ℝ)
+@[expose] def optimalVertices {I J : ℕ} (C : Matrix (Fin I) (Fin J) ℝ)
     (x : Fin I → ℝ) (y : Fin J → ℝ) : Set (Matrix (Fin I) (Fin J) ℝ) :=
   {V ∈ transportVertices x y | IsMinOn (transportCost C) (transportVertices x y) V}
 
@@ -749,7 +749,7 @@ theorem optimalVertices_nonempty_of_mem_probSimplex {I J : ℕ} (C : Matrix (Fin
 
 /-- The nontriviality assumption $\Pi(x, y) \neq \mathrm{argmin}_{\Pi \in \Pi(x, y)} \langle C, \Pi
 \rangle$, ensuring that not every feasible transport plan is already optimal. -/
-def IsNontrivialTransport {I J : ℕ} (C : Matrix (Fin I) (Fin J) ℝ)
+@[expose] def IsNontrivialTransport {I J : ℕ} (C : Matrix (Fin I) (Fin J) ℝ)
     (x : Fin I → ℝ) (y : Fin J → ℝ) : Prop :=
   transportPlans x y ≠ optimalPlans C x y
 
@@ -869,7 +869,7 @@ theorem suboptimalVertices_nonempty {I J : ℕ} {C : Matrix (Fin I) (Fin J) ℝ}
 $\Delta_C(x, y) = \inf_{V' \in V(x, y) \setminus V_0(x, y)} \langle C, V' \rangle -
 \inf_{V \in V(x, y)} \langle C, V \rangle \in [-\infty, \infty]$, taking the value $\infty$ when no
 suboptimal vertex exists. -/
-noncomputable def suboptimalityGapEReal {I J : ℕ} (C : Matrix (Fin I) (Fin J) ℝ)
+@[expose] noncomputable def suboptimalityGapEReal {I J : ℕ} (C : Matrix (Fin I) (Fin J) ℝ)
     (x : Fin I → ℝ) (y : Fin J → ℝ) : EReal :=
   sInf ((fun V ↦ (transportCost C V : EReal)) '' (transportVertices x y \ optimalVertices C x y)) -
     ((sInf (transportCost C '' transportVertices x y) : ℝ) : EReal)
@@ -886,7 +886,7 @@ theorem suboptimalityGapEReal_def {I J : ℕ} (C : Matrix (Fin I) (Fin J) ℝ)
 /-- Real-valued suboptimality gap
 $\Delta_C(x, y) = \inf_{V' \in V(x, y) \setminus V_0(x, y)} \langle C, V' \rangle -
 \inf_{V \in V(x, y)} \langle C, V \rangle$. -/
-noncomputable def suboptimalityGap {I J : ℕ} (C : Matrix (Fin I) (Fin J) ℝ)
+@[expose] noncomputable def suboptimalityGap {I J : ℕ} (C : Matrix (Fin I) (Fin J) ℝ)
     (x : Fin I → ℝ) (y : Fin J → ℝ) : ℝ :=
   sInf (transportCost C '' (transportVertices x y \ optimalVertices C x y)) -
     sInf (transportCost C '' transportVertices x y)

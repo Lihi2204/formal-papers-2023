@@ -37,7 +37,7 @@ simple graph `G`, using standard Lean axioms:
    `powerSpectralRadius_pos_of_connected_nontrivial`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2302_10496
 

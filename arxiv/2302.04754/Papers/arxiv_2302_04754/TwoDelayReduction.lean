@@ -30,7 +30,7 @@ verified under standard Lean axioms.
 - `Papers.arxiv_2302_04754.twoStateSmoluchowskiRHS`,
   `Papers.arxiv_2302_04754.effectiveTwoDelayDrift`,
   `Papers.arxiv_2302_04754.IsEffectiveTwoDelaySolution`: two-state Smoluchowski equation for
-  $q(x, \pmb{\chi}, t)$ with $\chi_1, \chi_2$ (`main.tex:289-294, 303-307`) and `\eqref{effective}`
+  $q(x, \pmb{\chi}, t)$ with $\chi_1, \chi_2$ (`main.tex:289-294, 303-307`) and Eq. (4.2)
   (`main.tex:309-312`).
 
 ## Main results
@@ -38,14 +38,16 @@ verified under standard Lean axioms.
 - `Papers.arxiv_2302_04754.isNormalizedStationaryVec_twoStateStationary`,
   `Papers.arxiv_2302_04754.ker_twoStateRateMatrix_eq_span`,
   `Papers.arxiv_2302_04754.twoState_leadingOrder_orthogonalComponent_eq_zero`,
-  `Papers.arxiv_2302_04754.twoStateStationary_smul_inv`: kernel, orthogonality, and rescaling
-  invariance (`main.tex:169, 214, 289-302`).
+  `Papers.arxiv_2302_04754.twoState_tendsto_orthogonalComponent_eq_zero`,
+  `Papers.arxiv_2302_04754.twoStateStationary_smul_inv`: kernel, orthogonality, explicit
+  $\varepsilon \to 0^+$ collapse, and rescaling invariance (`main.tex:169, 214, 261-270, 289-302`).
 - `Papers.arxiv_2302_04754.smoluchowskiEffectiveRHS_twoState_eq`,
   `Papers.arxiv_2302_04754.twoStateSmoluchowskiRHS_eq_effectiveFlux`,
   `Papers.arxiv_2302_04754.exists_isEffectiveTwoDelaySolution_fig4_witness`,
+  `Papers.arxiv_2302_04754.exists_smoluchowski_eps_limit_twoState_witness`,
   `Papers.arxiv_2302_04754.not_exists_single_effective_delay`,
   `Papers.arxiv_2302_04754.not_exists_single_effective_delay_hillFunction`: flux reduction
-  (`main.tex:289-294, 303-312`), witness, and single-delay non-reducibility
+  (`main.tex:289-294, 303-312`), witnesses, and single-delay non-reducibility
   (`main.tex:74, 92, 283, 313, 354`).
 - `Papers.arxiv_2302_04754.effectiveTwoDelayDrift_const_eq_zero_iff_isDNFEquilibrium`,
   `Papers.arxiv_2302_04754.isEffectiveTwoDelaySolution_const_iff_isDNFEquilibrium`,
@@ -54,12 +56,14 @@ verified under standard Lean axioms.
 
 ## Source correspondence
 
-- `main.tex:169, 214, 289-302` ↔ `twoStateRateMatrix`, `twoStateStationary`,
+- `main.tex:169, 214, 261-270, 289-302` ↔ `twoStateRateMatrix`, `twoStateStationary`,
   `isNormalizedStationaryVec_twoStateStationary`, `ker_twoStateRateMatrix_eq_span`,
-  `twoState_leadingOrder_orthogonalComponent_eq_zero`, `twoStateStationary_smul_inv`
-- `main.tex:289-294, 303-307` ↔ `twoStateSmoluchowskiRHS`, `smoluchowskiEffectiveRHS_twoState_eq`,
-  `twoStateSmoluchowskiRHS_eq_effectiveFlux`
-- `\eqref{effective}` (`main.tex:74, 92, 283, 309-313, 354`) ↔ `effectiveTwoDelayDrift`,
+  `twoState_leadingOrder_orthogonalComponent_eq_zero`,
+  `twoState_tendsto_orthogonalComponent_eq_zero`, `twoStateStationary_smul_inv`
+- `main.tex:261-278, 289-294, 303-307` ↔ `twoStateSmoluchowskiRHS`,
+  `smoluchowskiEffectiveRHS_twoState_eq`, `twoStateSmoluchowskiRHS_eq_effectiveFlux`,
+  `exists_smoluchowski_eps_limit_twoState_witness`
+- Eq. (4.2) (`main.tex:74, 92, 283, 309-313, 354`) ↔ `effectiveTwoDelayDrift`,
   `IsEffectiveTwoDelaySolution`, `exists_isEffectiveTwoDelaySolution_fig4_witness`,
   `not_exists_single_effective_delay`, `not_exists_single_effective_delay_hillFunction`
 - `main.tex:316-320` ↔ `effectiveTwoDelayDrift_const_eq_zero_iff_isDNFEquilibrium`,
@@ -78,9 +82,10 @@ public section
 namespace Papers.arxiv_2302_04754
 
 open Matrix
+open scoped Topology
 
 /-! ### Section 4: Two-State Switching Matrix, Stationary Kernel, and Effective Delay Equation
-(`\eqref{effective}`) -/
+(Eq. (4.2)) -/
 
 /-- The $2 \times 2$ Markov switching rate matrix
 $\mathbf{A} = \begin{pmatrix} -\alpha & \beta \\ \alpha & -\beta \end{pmatrix}$ for the two-state
@@ -191,6 +196,27 @@ theorem twoState_leadingOrder_orthogonalComponent_eq_zero {α β : ℝ} (hαβ :
     (isNormalizedStationaryVec_twoStateStationary hαβ)
     (ker_twoStateRateMatrix_eq_span hαβ) hw₀_ker hw₀_orth
 
+/-- Explicit $\varepsilon \to 0^+$ collapse $|w_\varepsilon(t, x)\rangle \to 0$ for any family of
+two-state fast-switching Chapman-Kolmogorov solutions $p_\varepsilon$ (`main.tex:261-270,
+289-302`), derived from `tendsto_orthogonalField_eq_zero_of_ck` without assuming
+$\mathbf{A} |w_0\rangle = 0$ a priori. -/
+theorem twoState_tendsto_orthogonalComponent_eq_zero {α β : ℝ} (hαβ : α + β ≠ 0)
+    {L : ℝ → (Fin 2 → ℝ → ℝ) → ℝ → Fin 2 → ℝ}
+    {p : ℝ → ℝ → Fin 2 → ℝ → ℝ}
+    (hsys : ∀ᶠ ε in 𝓝[>] (0 : ℝ),
+      IsFastSwitchingCKSystem ε (twoStateRateMatrix α β) L (p ε))
+    {t x : ℝ}
+    (hdt : ∀ i : Fin 2, Filter.Tendsto
+      (fun ε : ℝ ↦ ε * deriv (fun s ↦ orthogonalField (twoStateStationary α β) (p ε s) i x) t)
+      (𝓝[>] 0) (𝓝 0))
+    (hL : ∀ i : Fin 2, Filter.Tendsto (fun ε : ℝ ↦ ε * L t (p ε t) x i) (𝓝[>] 0) (𝓝 0)) :
+    Filter.Tendsto
+      (fun ε : ℝ ↦ fun i : Fin 2 ↦ orthogonalField (twoStateStationary α β) (p ε t) i x)
+      (𝓝[>] 0) (𝓝 0) :=
+  tendsto_orthogonalField_eq_zero_of_ck
+    (isNormalizedStationaryVec_twoStateStationary hαβ)
+    (ker_twoStateRateMatrix_eq_span hαβ) hsys hdt hL
+
 /-- Invariance of the two-state stationary vector $|\phi\rangle$ under the fast-switching
 propensity rescaling $\alpha \mapsto \alpha / \varepsilon, \beta \mapsto \beta / \varepsilon$
 for $\varepsilon \neq 0$ (`main.tex:169, 214, 298-302`). -/
@@ -222,7 +248,7 @@ theorem twoStateSmoluchowskiRHS_def (I γ w K α β : ℝ) (n : ℕ)
           deriv (fun y : ℝ ↦ dnfDrift I γ w (hillFunction K n) y xDel2 * q y) x := by
   rfl
 
-/-- Applying the general leading-order Smoluchowski equation `\eqref{smoluchowski1}`
+/-- Applying the general leading-order Smoluchowski equation Eq. (3.7)
 (`main.tex:273-276`) at $\pmb{\chi} = (\chi_1, \chi_2)$ (`xDel1`, `xDel2`) to the two-state
 switching process yields the explicit two-state Smoluchowski equation for $q(x, \pmb{\chi}, t)$
 (`main.tex:289-294, 303-307`). -/
@@ -240,7 +266,7 @@ theorem smoluchowskiEffectiveRHS_twoState_eq (I γ w K α β : ℝ) (n : ℕ)
   rw [hden]
   ring
 
-/-- Drift of the effective deterministic two-delay differential equation `\eqref{effective}`
+/-- Drift of the effective deterministic two-delay differential equation Eq. (4.2)
 (`main.tex:309-312`):
 $I - \gamma y_{\mathrm{eff}} - \frac{\beta}{\beta + \alpha} w f(y_{\mathrm{eff}}(t - \tau_1))
 - \frac{\alpha}{\beta + \alpha} w f(y_{\mathrm{eff}}(t - \tau_2))$. -/
@@ -266,7 +292,7 @@ certainty-equivalent delayed variables $\chi_1, \chi_2$ (`xDel1`, `xDel2`), the 
 Smoluchowski equation (`main.tex:289-294, 303-307`) is the continuity equation
 $\frac{\partial q}{\partial t} =
 -\frac{\partial}{\partial x}(\mathrm{effectiveTwoDelayDrift} \cdot q)$
-governing the mean kinetic equation `\eqref{effective}` (`main.tex:309-312`). -/
+governing the mean kinetic equation Eq. (4.2) (`main.tex:309-312`). -/
 theorem twoStateSmoluchowskiRHS_eq_effectiveFlux (I γ w K α β : ℝ) (n : ℕ)
     (xDel1 xDel2 : ℝ) {q : ℝ → ℝ} {x : ℝ} (hαβ : α + β ≠ 0)
     (hq : DifferentiableAt ℝ q x) :
@@ -287,7 +313,7 @@ theorem twoStateSmoluchowskiRHS_eq_effectiveFlux (I γ w K α β : ℝ) (n : ℕ
   ring
 
 /-- Predicate that $y_{\mathrm{eff}} : \mathbb{R} \to \mathbb{R}$ solves the effective two-delay
-differential equation `\eqref{effective}` (`main.tex:309-312`). -/
+differential equation Eq. (4.2) (`main.tex:309-312`). -/
 def IsEffectiveTwoDelaySolution (I γ w α β τ₁ τ₂ : ℝ) (f : ℝ → ℝ)
     (yEff : ℝ → ℝ) : Prop :=
   ∀ t : ℝ, HasDerivAt yEff
@@ -391,7 +417,7 @@ private theorem differentiable_c1Bump : Differentiable ℝ c1Bump := by
       exact c1Bump_eq_zero_of_one_le hx.le
     exact (differentiableAt_const (0 : ℝ)).congr_of_eventuallyEq hev
 
-/-- The effective two-delay drift `\eqref{effective}` cannot be replaced by any single-delay drift
+/-- The effective two-delay drift Eq. (4.2) cannot be replaced by any single-delay drift
 $I - \gamma y(t) - w f(y(t - \tau_{\mathrm{eff}}))$ even on globally differentiable nonnegative
 histories $y : \mathbb{R} \to \mathbb{R}$, when $\alpha > 0$, $\beta > 0$, $w \neq 0$,
 $\tau_1 \neq \tau_2$, and $f$ takes at least two distinct values on nonnegative states
@@ -468,7 +494,7 @@ theorem not_exists_single_effective_delay {I γ w α β τ₁ τ₂ : ℝ} {f : 
 /-- Concrete specialization of `not_exists_single_effective_delay` to the Hill function
 $f(y) = \frac{y^n}{K^n + y^n}$ (`main.tex:74, 92, 110, 283, 309-313, 354`): for $K > 0$, $n \ge 1$,
 $\alpha > 0$, $\beta > 0$, $w \neq 0$, and distinct delays $\tau_1 \neq \tau_2$, the effective
-two-delay Hill feedback equation `\eqref{effective}` cannot be reduced to a single effective
+two-delay Hill feedback equation Eq. (4.2) cannot be reduced to a single effective
 delay even on globally differentiable nonnegative histories. -/
 theorem not_exists_single_effective_delay_hillFunction {I γ w K α β τ₁ τ₂ : ℝ} {n : ℕ}
     (hK : 0 < K) (hn : 1 ≤ n) (hα : 0 < α) (hβ : 0 < β) (hw : w ≠ 0) (hτ : τ₁ ≠ τ₂) :
@@ -478,10 +504,10 @@ theorem not_exists_single_effective_delay_hillFunction {I γ w K α β τ₁ τ�
   have hlt := strictMonoOn_hillFunction hK hn (le_refl (0 : ℝ)) hK.le hK
   exact not_exists_single_effective_delay hα hβ hw hτ le_rfl hK.le hlt.ne
 
-/-! ### Subsection 4.1: Equilibrium Invariance and Linearization of `\eqref{effective}` -/
+/-! ### Subsection 4.1: Equilibrium Invariance and Linearization of Eq. (4.2) -/
 
-/-- Setting the time derivative to zero in `\eqref{effective}` yields the exact same equilibrium
-solution $y^*$ as the single-delay equation `\eqref{equilibrium}` whenever $\alpha + \beta \neq 0$
+/-- Setting the time derivative to zero in Eq. (4.2) yields the exact same equilibrium
+solution $y^*$ as the single-delay equation Eq. (2.2) whenever $\alpha + \beta \neq 0$
 (`main.tex:316`). -/
 theorem effectiveTwoDelayDrift_const_eq_zero_iff_isDNFEquilibrium
     {I γ w α β : ℝ} (hαβ : α + β ≠ 0) (f : ℝ → ℝ) (yStar : ℝ) :
@@ -497,8 +523,8 @@ theorem effectiveTwoDelayDrift_const_eq_zero_iff_isDNFEquilibrium
   rw [hcomb, hsum, one_mul]
   constructor <;> intro h <;> linarith
 
-/-- A constant trajectory $y_{\mathrm{eff}}(t) \equiv y^*$ solves `\eqref{effective}` if and only
-if $y^*$ is an equilibrium of the single-delay equation `\eqref{equilibrium}` (`main.tex:316`). -/
+/-- A constant trajectory $y_{\mathrm{eff}}(t) \equiv y^*$ solves Eq. (4.2) if and only
+if $y^*$ is an equilibrium of the single-delay equation Eq. (2.2) (`main.tex:316`). -/
 theorem isEffectiveTwoDelaySolution_const_iff_isDNFEquilibrium
     {I γ w α β τ₁ τ₂ : ℝ} (hαβ : α + β ≠ 0) (f : ℝ → ℝ) (yStar : ℝ) :
     IsEffectiveTwoDelaySolution I γ w α β τ₁ τ₂ f (fun _ ↦ yStar) ↔
@@ -513,7 +539,7 @@ theorem isEffectiveTwoDelaySolution_const_iff_isDNFEquilibrium
     rw [h0]
     exact hasDerivAt_const t yStar
 
-/-- First-order linearization of the effective two-delay drift `\eqref{effective}` around an
+/-- First-order linearization of the effective two-delay drift Eq. (4.2) around an
 equilibrium $y^*$ (`main.tex:316-320`). -/
 theorem hasDerivAt_effectiveTwoDelayDrift_linearization
     {I γ w α β yStar fp uNow uDel1 uDel2 : ℝ} {f : ℝ → ℝ}
@@ -572,6 +598,209 @@ theorem exists_isEffectiveTwoDelaySolution_fig4_witness :
   refine ⟨yStar, lt_of_le_of_ne hy0 hy_ne.symm, ?_⟩
   rw [isEffectiveTwoDelaySolution_const_iff_isDNFEquilibrium (by norm_num)]
   exact heq
+
+/-- Non-degenerate $\varepsilon \to 0^+$ two-state fast-switching witness
+(`main.tex:261-278, 289-307`): there exists an explicit family of solutions
+$p_\varepsilon(t, i, x)$ of Eq. (3.4) (`IsFastSwitchingCKSystem`) for every $\varepsilon > 0$
+whose orthogonal fluctuation field $|w_\varepsilon(1, \cdot, 0)\rangle$ is nonzero for every
+$\varepsilon > 0$, yet $|w_\varepsilon(1, \cdot, 0)\rangle \to 0$ and the time derivative
+$\frac{\partial q_\varepsilon}{\partial t}(1, 0)$ converges as $\varepsilon \to 0^+$ to the
+two-state Smoluchowski right-hand side `twoStateSmoluchowskiRHS` at the limiting density
+$q_0(x) \equiv e^\gamma$. -/
+theorem exists_smoluchowski_eps_limit_twoState_witness
+    {I γ w K α β : ℝ} {n : ℕ} (hα : 0 < α) (hβ : 0 < β) (xDel : ℝ → Fin 2 → ℝ) :
+    ∃ p : ℝ → ℝ → Fin 2 → ℝ → ℝ,
+      (∀ ε : ℝ, 0 < ε →
+        IsFastSwitchingCKSystem ε (twoStateRateMatrix α β)
+          (fun t ↦ smoluchowskiVectorOp I γ w (hillFunction K n) (xDel t)) (p ε)) ∧
+      (∀ ε : ℝ, 0 < ε → orthogonalField (twoStateStationary α β) (p ε 1) 0 0 ≠ 0) ∧
+      Filter.Tendsto
+        (fun ε : ℝ ↦ fun i : Fin 2 ↦ orthogonalField (twoStateStationary α β) (p ε 1) i 0)
+        (𝓝[>] 0) (𝓝 0) ∧
+      Filter.Tendsto (fun ε : ℝ ↦ deriv (fun s ↦ cokernelField (p ε s) 0) 1)
+        (𝓝[>] 0)
+        (𝓝 (twoStateSmoluchowskiRHS I γ w K α β n (xDel 1 0) (xDel 1 1)
+          (fun _ ↦ Real.exp γ) 0)) := by
+  have hsum_pos : 0 < α + β := add_pos hα hβ
+  let φ : Fin 2 → ℝ := twoStateStationary α β
+  let v : Fin 2 → ℝ := fun i ↦ if i = 0 then (1 : ℝ) else -1
+  have hφ0 : φ 0 = β / (α + β) := twoStateStationary_zero α β
+  have hφ1 : φ 1 = α / (α + β) := twoStateStationary_one α β
+  have hv0 : v 0 = 1 := rfl
+  have hv1 : v 1 = -1 := rfl
+  let p : ℝ → ℝ → Fin 2 → ℝ → ℝ :=
+    fun ε t i _ ↦ φ i * Real.exp (γ * t) + v i * Real.exp ((γ - (α + β) / ε) * t)
+  have hcok : ∀ ε s y : ℝ, cokernelField (p ε s) y = Real.exp (γ * s) := by
+    intro ε s y
+    rw [cokernelField_apply, Fin.sum_univ_two]
+    have hp0 : p ε s 0 y =
+        β / (α + β) * Real.exp (γ * s) + Real.exp ((γ - (α + β) / ε) * s) := by
+      change φ 0 * Real.exp (γ * s) + v 0 * Real.exp ((γ - (α + β) / ε) * s) = _
+      rw [hφ0, hv0]; ring
+    have hp1 : p ε s 1 y =
+        α / (α + β) * Real.exp (γ * s) - Real.exp ((γ - (α + β) / ε) * s) := by
+      change φ 1 * Real.exp (γ * s) + v 1 * Real.exp ((γ - (α + β) / ε) * s) = _
+      rw [hφ1, hv1]; ring
+    have hfrac : β / (α + β) + α / (α + β) = 1 := by
+      rw [← add_div, add_comm, div_self hsum_pos.ne']
+    rw [hp0, hp1]
+    calc β / (α + β) * Real.exp (γ * s) + Real.exp ((γ - (α + β) / ε) * s) +
+          (α / (α + β) * Real.exp (γ * s) - Real.exp ((γ - (α + β) / ε) * s))
+        = (β / (α + β) + α / (α + β)) * Real.exp (γ * s) := by ring
+      _ = Real.exp (γ * s) := by rw [hfrac, one_mul]
+  have horth : ∀ ε s i y,
+      orthogonalField φ (p ε s) i y = v i * Real.exp ((γ - (α + β) / ε) * s) := by
+    intro ε s i y
+    rw [orthogonalField_apply, hcok]
+    change φ i * Real.exp (γ * s) + v i * Real.exp ((γ - (α + β) / ε) * s) -
+        Real.exp (γ * s) * φ i = _
+    ring
+  have hsys_all : ∀ ε : ℝ, 0 < ε →
+      IsFastSwitchingCKSystem ε (twoStateRateMatrix α β)
+        (fun t ↦ smoluchowskiVectorOp I γ w (hillFunction K n) (xDel t)) (p ε) := by
+    intro ε _
+    rw [isFastSwitchingCKSystem_iff]
+    intro t x i
+    have hconst : DifferentiableAt ℝ (p ε t i) x := differentiableAt_const _
+    have hL : smoluchowskiVectorOp I γ w (hillFunction K n) (xDel t) (p ε t) x i =
+        γ * p ε t i x := by
+      rw [smoluchowskiVectorOp_apply,
+        smoluchowskiFluxOp_eq_of_differentiableAt I γ w (hillFunction K n) (xDel t i) hconst]
+      have hdz : deriv (p ε t i) x = 0 := deriv_const x _
+      rw [hdz, mul_zero, sub_zero]
+    have hA : (twoStateRateMatrix α β *ᵥ (fun k ↦ p ε t k x)) i =
+        -(α + β) * v i * Real.exp ((γ - (α + β) / ε) * t) := by
+      rw [twoStateRateMatrix_def, switchingRateMatrix_mulVec_apply]
+      have hp0 : p ε t 0 x =
+          β / (α + β) * Real.exp (γ * t) + Real.exp ((γ - (α + β) / ε) * t) := by
+        change φ 0 * Real.exp (γ * t) + v 0 * Real.exp ((γ - (α + β) / ε) * t) = _
+        rw [hφ0, hv0]; ring
+      have hp1 : p ε t 1 x =
+          α / (α + β) * Real.exp (γ * t) - Real.exp ((γ - (α + β) / ε) * t) := by
+        change φ 1 * Real.exp (γ * t) + v 1 * Real.exp ((γ - (α + β) / ε) * t) = _
+        rw [hφ1, hv1]; ring
+      rcases eq_or_ne i 0 with rfl | hi0
+      · rw [masterRHS_twoState_zero, hp0, hp1, hv0]; ring
+      · have hi1 : i = 1 :=
+          Fin.ext (by have := i.isLt; have : i.val ≠ 0 := fun h ↦ hi0 (Fin.ext h); omega)
+        subst hi1
+        rw [masterRHS_twoState_one, hp0, hp1, hv1]; ring
+    have hexp1 : HasDerivAt (fun s : ℝ ↦ Real.exp (γ * s)) (γ * Real.exp (γ * t)) t := by
+      have hlin : HasDerivAt (fun s : ℝ ↦ γ * s) γ t :=
+        ((hasDerivAt_id' t).const_mul γ).congr_deriv (mul_one γ)
+      exact hlin.exp.congr_deriv (mul_comm _ _)
+    have hexp2 : HasDerivAt (fun s : ℝ ↦ Real.exp ((γ - (α + β) / ε) * s))
+        ((γ - (α + β) / ε) * Real.exp ((γ - (α + β) / ε) * t)) t := by
+      have hlin : HasDerivAt (fun s : ℝ ↦ (γ - (α + β) / ε) * s) (γ - (α + β) / ε) t :=
+        ((hasDerivAt_id' t).const_mul (γ - (α + β) / ε)).congr_deriv
+          (mul_one (γ - (α + β) / ε))
+      exact hlin.exp.congr_deriv (mul_comm _ _)
+    have hderiv : HasDerivAt (fun s : ℝ ↦ p ε s i x)
+        (φ i * (γ * Real.exp (γ * t)) +
+          v i * ((γ - (α + β) / ε) * Real.exp ((γ - (α + β) / ε) * t))) t :=
+      (hexp1.const_mul (φ i)).add (hexp2.const_mul (v i))
+    refine hderiv.congr_deriv ?_
+    rw [hL, hA]
+    change φ i * (γ * Real.exp (γ * t)) +
+        v i * ((γ - (α + β) / ε) * Real.exp ((γ - (α + β) / ε) * t)) =
+      (1 / ε) * (-(α + β) * v i * Real.exp ((γ - (α + β) / ε) * t)) +
+        γ * (φ i * Real.exp (γ * t) + v i * Real.exp ((γ - (α + β) / ε) * t))
+    ring
+  have hexp_tend : Filter.Tendsto (fun ε : ℝ ↦ Real.exp (γ - (α + β) / ε)) (𝓝[>] 0) (𝓝 0) := by
+    have hdiv_atTop : Filter.Tendsto (fun ε : ℝ ↦ (α + β) / ε) (𝓝[>] (0 : ℝ)) Filter.atTop := by
+      rw [Filter.tendsto_atTop]
+      intro B
+      let δ : ℝ := (α + β) / max B 1
+      have hδ : 0 < δ := div_pos hsum_pos (lt_of_lt_of_le zero_lt_one (le_max_right B 1))
+      filter_upwards [Ioo_mem_nhdsGT hδ] with ε ⟨hε_pos, hε_lt⟩
+      rw [le_div_iff₀ hε_pos]
+      have hmax : ε * B ≤ ε * max B 1 := mul_le_mul_of_nonneg_left (le_max_left B 1) hε_pos.le
+      have hlt : ε * max B 1 < α + β :=
+        (lt_div_iff₀ (lt_of_lt_of_le zero_lt_one (le_max_right B 1))).mp hε_lt
+      linarith
+    have hsub_atBot : Filter.Tendsto (fun ε : ℝ ↦ γ - (α + β) / ε) (𝓝[>] (0 : ℝ)) Filter.atBot :=
+      Filter.tendsto_atBot.mpr fun B ↦ by
+        filter_upwards [hdiv_atTop.eventually_ge_atTop (γ - B)] with ε hε
+        linarith
+    exact Real.tendsto_exp_atBot.comp hsub_atBot
+  have hφ_norm := isNormalizedStationaryVec_twoStateStationary hsum_pos.ne'
+  have hker := ker_twoStateRateMatrix_eq_span hsum_pos.ne'
+  have hsys_ev : ∀ᶠ ε in 𝓝[>] (0 : ℝ),
+      IsFastSwitchingCKSystem ε (twoStateRateMatrix α β)
+        (fun t ↦ smoluchowskiVectorOp I γ w (hillFunction K n) (xDel t)) (p ε) := by
+    filter_upwards [self_mem_nhdsWithin] with ε (hε : 0 < ε)
+    exact hsys_all ε hε
+  have hdiff_ev : ∀ᶠ ε in 𝓝[>] (0 : ℝ), ∀ i : Fin 2, DifferentiableAt ℝ (p ε 1 i) 0 :=
+    Filter.Eventually.of_forall fun _ _ ↦ differentiableAt_const _
+  have hdt : ∀ i : Fin 2, Filter.Tendsto
+      (fun ε : ℝ ↦ ε * deriv (fun s ↦ orthogonalField φ (p ε s) i 0) 1)
+      (𝓝[>] 0) (𝓝 0) := by
+    intro i
+    have hcoeff : Filter.Tendsto (fun ε : ℝ ↦ v i * (ε * γ - (α + β)))
+        (𝓝[>] (0 : ℝ)) (𝓝 (v i * (0 * γ - (α + β)))) := by
+      have hid : Filter.Tendsto (fun ε : ℝ ↦ ε) (𝓝[>] 0) (𝓝 0) :=
+        continuous_id.continuousWithinAt
+      exact (((hid.mul_const γ).sub_const (α + β)).const_mul (v i))
+    have hprod := hcoeff.mul hexp_tend
+    rw [mul_zero] at hprod
+    refine hprod.congr' ?_
+    filter_upwards [self_mem_nhdsWithin] with ε (hε : 0 < ε)
+    have hfun : (fun s ↦ orthogonalField φ (p ε s) i 0) =
+        fun s ↦ v i * Real.exp ((γ - (α + β) / ε) * s) := by
+      ext s; exact horth ε s i 0
+    have hderiv_at : HasDerivAt (fun s ↦ v i * Real.exp ((γ - (α + β) / ε) * s))
+        (v i * ((γ - (α + β) / ε) * Real.exp ((γ - (α + β) / ε) * 1))) 1 := by
+      have hlin : HasDerivAt (fun s : ℝ ↦ (γ - (α + β) / ε) * s) (γ - (α + β) / ε) 1 :=
+        ((hasDerivAt_id' (1 : ℝ)).const_mul (γ - (α + β) / ε)).congr_deriv
+          (mul_one (γ - (α + β) / ε))
+      exact (hlin.exp.congr_deriv (mul_comm _ _)).const_mul (v i)
+    rw [hfun, hderiv_at.deriv, mul_one]
+    field_simp [hε.ne']
+  have hL : ∀ i : Fin 2, Filter.Tendsto
+      (fun ε : ℝ ↦ ε * smoluchowskiVectorOp I γ w (hillFunction K n) (xDel 1) (p ε 1) 0 i)
+      (𝓝[>] 0) (𝓝 0) := by
+    intro i
+    have hid : Filter.Tendsto (fun ε : ℝ ↦ ε) (𝓝[>] 0) (𝓝 0) :=
+      continuous_id.continuousWithinAt
+    have hp_lim : Filter.Tendsto (fun ε : ℝ ↦ γ * p ε 1 i 0)
+        (𝓝[>] 0) (𝓝 (γ * (φ i * Real.exp γ + v i * 0))) := by
+      have hterm := (tendsto_const_nhds (x := φ i * Real.exp γ)).add (hexp_tend.const_mul (v i))
+      simpa only [p, mul_one] using hterm.const_mul γ
+    have hprod := hid.mul hp_lim
+    rw [zero_mul] at hprod
+    refine hprod.congr fun ε ↦ ?_
+    have hconst : DifferentiableAt ℝ (p ε 1 i) 0 := differentiableAt_const _
+    rw [smoluchowskiVectorOp_apply,
+      smoluchowskiFluxOp_eq_of_differentiableAt I γ w (hillFunction K n) (xDel 1 i) hconst,
+      deriv_const, mul_zero, sub_zero]
+  have hdx_w : ∀ i : Fin 2, Filter.Tendsto
+      (fun ε : ℝ ↦ deriv (fun y ↦ orthogonalField φ (p ε 1) i y) 0)
+      (𝓝[>] 0) (𝓝 0) := by
+    intro i
+    refine tendsto_const_nhds.congr fun ε ↦ ?_
+    have hfun : (fun y ↦ orthogonalField φ (p ε 1) i y) =
+        fun _ ↦ v i * Real.exp ((γ - (α + β) / ε) * 1) := by
+      ext y; exact horth ε 1 i y
+    rw [hfun, deriv_const]
+  have hw_tend := tendsto_orthogonalField_eq_zero_of_ck hφ_norm hker hsys_ev hdt hL
+  have hsm_tend := tendsto_deriv_cokernelField_smoluchowski hφ_norm hker hsys_ev hdiff_ev
+    hdt hL hdx_w (differentiableAt_const (Real.exp γ))
+    (tendsto_const_nhds.congr fun ε ↦ by rw [hcok ε 1 0, mul_one])
+    (tendsto_const_nhds.congr fun ε ↦ by
+      have hfun : cokernelField (p ε 1) = fun _ ↦ Real.exp (γ * 1) := by
+        ext y; exact hcok ε 1 y
+      rw [hfun, deriv_const, deriv_const])
+  have hx_eq : xDel 1 = fun i : Fin 2 ↦ if i = 0 then xDel 1 0 else xDel 1 1 := by
+    ext i
+    rcases eq_or_ne i 0 with rfl | hi0
+    · rfl
+    · have hi1 : i = 1 :=
+        Fin.ext (by have := i.isLt; have : i.val ≠ 0 := fun h ↦ hi0 (Fin.ext h); omega)
+      subst hi1; rfl
+  rw [hx_eq, smoluchowskiEffectiveRHS_twoState_eq] at hsm_tend
+  refine ⟨p, hsys_all, fun ε _ ↦ ?_, hw_tend, hsm_tend⟩
+  rw [horth, hv0, one_mul, mul_one]
+  exact (Real.exp_pos _).ne'
 
 end Papers.arxiv_2302_04754
 

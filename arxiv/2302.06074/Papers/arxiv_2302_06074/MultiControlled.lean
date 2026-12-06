@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xian Wu Lvzhou Li, "Asymptotically optimal
-   synthesis of reversible circuits", arXiv:2302.06074, https://arxiv.org/abs/2302.06074, DOI:
+   synthesis of reversible circuits", arXiv:2302.06074v1, https://arxiv.org/abs/2302.06074, DOI:
    https://doi.org/10.1016/j.ic.2024.105235. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,13 +20,13 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Linear-Cost Multi-Controlled NOT Gates (Lemma 3, `m ≤ n - 2`)
+# Linear-Cost Multi-Controlled NOT Gates (Lemma 4, `m ≤ n - 2`)
 
 This module formalizes the constant-cost Toffoli decompositions and linear-cost multi-controlled
-`NOT` (`C^m NOT` and general `C^m NOT`, `m ≤ n - 2`) part of Lemma 3 (`\label{costofCNOT}`,
-`main.tex:200-212`) of arXiv:2302.06074 ("Asymptotically optimal synthesis of reversible circuits"
-by Xian Wu Lvzhou Li), proved unconditionally under standard Lean axioms. The zero-ancilla
-`C^{n-1} NOT` construction and Lemma 4 (`swap_two_states_*`) live in `FullControlSwap.lean`.
+`NOT` (`C^m NOT` and general `C^m NOT`, `m ≤ n - 2`) part of Lemma 4 (`main.tex:200-212`) of
+arXiv:2302.06074v1 ("Asymptotically optimal synthesis of reversible circuits" by Xian Wu Lvzhou
+Li), proved unconditionally under standard Lean axioms. The zero-ancilla `C^{n-1} NOT`
+construction and Lemma 5 (`swap_two_states_*`) live in `FullControlSwap.lean`.
 
 ## Main results
 
@@ -178,6 +178,7 @@ private lemma three_le_of_distinct3 {n : ℕ} {a b c : Fin n}
 
 /-- Exact 5-gate Barenco Toffoli circuit over `mainGateLibrary n` (`cV_1, CNOT, cV_1†, CNOT, cV_1`).
 -/
+@[nolint defsWithUnderscore]
 noncomputable def toffoliCircuitMain {n : ℕ} (c₁ c₂ t : Fin n)
     (h₁₂ : c₁ ≠ c₂) (h₁t : c₁ ≠ t) (h₂t : c₂ ≠ t) : Circuit n :=
   [ placeControlled (gateV 1) c₂ t h₂t,
@@ -272,6 +273,7 @@ theorem toffoli_core_isOver {n : ℕ} (c₁ c₂ t : Fin n)
 
 /-- Exact 7-gate Barenco Toffoli circuit over `sec4GateLibrary`, replacing `cV_1†` with three
 applications of `cV_1` (`gateV 1 ^ 3 = (gateV 1)⁻¹`). -/
+@[nolint defsWithUnderscore]
 noncomputable def toffoliCircuitSec4 {n : ℕ} (c₁ c₂ t : Fin n)
     (h₁₂ : c₁ ≠ c₂) (h₁t : c₁ ≠ t) (h₂t : c₂ ≠ t) : Circuit n :=
   [ placeControlled (gateV 1) c₂ t h₂t,
@@ -325,6 +327,7 @@ theorem toffoli_sec4_synthesis {n : ℕ} (c₁ c₂ t : Fin n)
 
 /-- Exact 25-gate Clifford+T Toffoli circuit over `{S, T, H, CNOT} ⊆ mainGateLibrary n`
 (`main.tex:204`), expanding each `T†` as `[S, S, S, T]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def toffoliCircuitCliffordT {n : ℕ} (c₁ c₂ t : Fin n)
     (h₁₂ : c₁ ≠ c₂) (h₁t : c₁ ≠ t) (h₂t : c₂ ≠ t) : Circuit n :=
   let tDag (w : Fin n) : Circuit n :=
@@ -1216,9 +1219,9 @@ theorem generalMcnot_of_mcnot_upToPhase {n m : ℕ} {L : Set (Σ a, Gate a)}
             generalMcnotPerm_apply, Function.update_of_ne hit]
     rwa [hperm] at hD
 
-/-! ### Lemma 3 (linear-cost part, `m ≤ n - 2`, `main.tex:200-212`) -/
+/-! ### Lemma 4 (linear-cost part, `m ≤ n - 2`, `main.tex:200-212`) -/
 
-/-- **Lemma 3 (Part 1, `m ≤ n - 2`, `main.tex:200-204`)**: over `mainGateLibrary n`, any `C^m NOT`
+/-- **Lemma 4 (Part 1, `m ≤ n - 2`, `main.tex:200-204`)**: over `mainGateLibrary n`, any `C^m NOT`
 gate with `m ≤ n - 2` is implemented exactly in at most `40 * m + 5` elementary gates. -/
 theorem mcnot_cost_linear_main {n m : ℕ} (cs : Fin m ↪ Fin n) (t : Fin n) (ht : t ∉ Set.range cs)
     (hm : m + 2 ≤ n) :
@@ -1234,7 +1237,7 @@ theorem mcnot_cost_linear_main {n m : ℕ} (cs : Fin m ↪ Fin n) (t : Fin n) (h
       (cnot_mem_mainGateLibrary n) hToff cs t ht hm with ⟨C, hL, hlen, hcomp⟩
   exact ⟨C, hL, by omega, hcomp⟩
 
-/-- **Lemma 3 (Part 1, general `C^m NOT`, `main.tex:200-212`)**: over `mainGateLibrary n`, any
+/-- **Lemma 4 (Part 1, general `C^m NOT`, `main.tex:200-212`)**: over `mainGateLibrary n`, any
 general `C^m NOT` gate with `m ≤ n - 2` is implemented exactly in at most `42 * m + 5` gates. -/
 theorem generalMcnot_cost_linear_main {n m : ℕ} (cs : Fin m ↪ Fin n) (pol : Fin m → Bool)
     (t : Fin n) (ht : t ∉ Set.range cs) (hm : m + 2 ≤ n) :
@@ -1245,7 +1248,7 @@ theorem generalMcnot_cost_linear_main {n m : ℕ} (cs : Fin m ↪ Fin n) (pol : 
     ⟨D, hLD, hlenD, hcompD⟩
   exact ⟨D, hLD, by omega, hcompD⟩
 
-/-- Section 4 companion of Lemma 3 (`2 * m - 1 ≤ n`, `m ≥ 2`): exact general `C^m NOT` over
+/-- Section 4 companion of Lemma 4 (`2 * m - 1 ≤ n`, `m ≥ 2`): exact general `C^m NOT` over
 `sec4GateLibrary` in at most `30 * m` gates (`28m - 49 + 2m`). -/
 theorem generalMcnot_cost_half_sec4 {n m : ℕ} (cs : Fin m ↪ Fin n) (pol : Fin m → Bool)
     (t : Fin n) (ht : t ∉ Set.range cs) (hm : 2 ≤ m) (hcap : 2 * m - 1 ≤ n) :
@@ -1265,7 +1268,7 @@ theorem generalMcnot_cost_half_sec4 {n m : ℕ} (cs : Fin m ↪ Fin n) (pol : Fi
     ⟨D, hLD, hlenD, hcompD⟩
   exact ⟨D, hLD, by omega, hcompD⟩
 
-/-- Section 4 companion of Lemma 3 (`m ≤ n - 2`): exact general `C^m NOT` over `sec4GateLibrary`
+/-- Section 4 companion of Lemma 4 (`m ≤ n - 2`): exact general `C^m NOT` over `sec4GateLibrary`
 in at most `58 * m + 7` gates. -/
 theorem generalMcnot_cost_linear_sec4 {n m : ℕ} (cs : Fin m ↪ Fin n) (pol : Fin m → Bool)
     (t : Fin n) (ht : t ∉ Set.range cs) (hm : m + 2 ≤ n) :

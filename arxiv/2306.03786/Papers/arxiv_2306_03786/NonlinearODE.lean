@@ -339,6 +339,7 @@ private lemma iteratedDeriv_tsum_ball {N : ℕ} {v : ℕ → ℝ → ℝ} {eps t
 $\sum_{j_1 + \dots + j_k = j} \phi_{j_1} \cdots \phi_{j_k}$ extracted from the $k$-th power
 of the formal power series $\sum_{m=0}^\infty \phi_m X^m$
 (`eq:nonlinear-equation-expansion`, `alg:nonlinear-iterative`). -/
+@[nolint defsWithUnderscore]
 noncomputable def nlCoeff {α : Type*} [CommSemiring α] (k j : ℕ) (phi : ℕ → α) : α :=
   (PowerSeries.mk phi ^ k).coeff j
 
@@ -401,6 +402,7 @@ theorem nlCoeff_two_deg {α : Type*} [CommSemiring α] (k : ℕ) (phi : ℕ → 
 /-- Time-indexed nonlinear perturbation macro $\mathrm{NL}_j[u](t)$ from Algorithm 4
 (`alg:nonlinear-iterative` line 480): $0$ at $j = 0$, and
 $\sum_{j_1 + \dots + j_k = j - 1} u_{j_1}(t) \cdots u_{j_k}(t)$ at $j \ge 1$. -/
+@[nolint defsWithUnderscore]
 noncomputable def nlTerm (k : ℕ) (u : ℕ → ℝ → ℝ) (j : ℕ) (t : ℝ) : ℝ :=
   match j with
   | 0 => 0
@@ -429,6 +431,7 @@ theorem nlTerm_succ (k : ℕ) (u : ℕ → ℝ → ℝ) (j : ℕ) (t : ℝ) :
 /-- Formal power series $V(t)(X) = \sum_{j=0}^\infty v_j(t) X^j$ of a perturbation hierarchy
 $v : \mathbb{N} \to \mathbb{R} \to \mathbb{R}$ at time $t$
 (`eq:nonlinear-solution-expansion`). -/
+@[nolint defsWithUnderscore]
 noncomputable def perturbationPowerSeries (v : ℕ → ℝ → ℝ) (t : ℝ) : PowerSeries ℝ :=
   PowerSeries.mk (fun j ↦ v j t)
 
@@ -482,19 +485,20 @@ $j \in \mathbb{N}$, then $v(\cdot;\varepsilon)$ solves
 $\mathcal{L}v(t;\varepsilon) + \varepsilon v(t;\varepsilon)^k = f(t)$. -/
 theorem perturbation_series_solves_nonlinear_ode (P : ℝ[X]) (k : ℕ) (f : ℝ → ℝ)
     (v : ℕ → ℝ → ℝ) (eps t : ℝ)
-    (hL_sum : HasSum (fun j ↦ eps ^ j * ODE.realPolyDiffOp P (v j) t)
-      (ODE.realPolyDiffOp P (fun s ↦ ∑' j, eps ^ j * v j s) t))
+    (hL_sum : HasSum (fun j ↦ eps ^ j * PaperLib.ODE.realPolyDiffOp P (v j) t)
+      (PaperLib.ODE.realPolyDiffOp P (fun s ↦ ∑' j, eps ^ j * v j s) t))
     (hv_abs : Summable (fun j ↦ ‖eps ^ j * v j t‖))
-    (h0 : ODE.realPolyDiffOp P (v 0) t = f t)
-    (hsucc : ∀ j : ℕ, ODE.realPolyDiffOp P (v (j + 1)) t + nlCoeff k j (fun m ↦ v m t) = 0) :
+    (h0 : PaperLib.ODE.realPolyDiffOp P (v 0) t = f t)
+    (hsucc : ∀ j : ℕ,
+      PaperLib.ODE.realPolyDiffOp P (v (j + 1)) t + nlCoeff k j (fun m ↦ v m t) = 0) :
     let vSol : ℝ → ℝ := fun s ↦ ∑' j, eps ^ j * v j s
-    ODE.realPolyDiffOp P vSol t + eps * (vSol t) ^ k = f t := by
+    PaperLib.ODE.realPolyDiffOp P vSol t + eps * (vSol t) ^ k = f t := by
   dsimp only
   set vSol : ℝ → ℝ := fun s ↦ ∑' j, eps ^ j * v j s
-  let a : ℕ → ℝ := fun j ↦ eps ^ j * ODE.realPolyDiffOp P (v j) t
+  let a : ℕ → ℝ := fun j ↦ eps ^ j * PaperLib.ODE.realPolyDiffOp P (v j) t
   let b : ℕ → ℝ := fun j ↦ eps ^ (j + 1) * nlCoeff k j (fun m ↦ v m t)
   have ha_sum : Summable a := hL_sum.summable
-  have ha_split : ODE.realPolyDiffOp P vSol t = a 0 + ∑' j, a (j + 1) := by
+  have ha_split : PaperLib.ODE.realPolyDiffOp P vSol t = a 0 + ∑' j, a (j + 1) := by
     rw [← hL_sum.tsum_eq, ha_sum.tsum_eq_zero_add]
   have hb_hasSum : HasSum b (eps * (vSol t) ^ k) := by
     have hpow := (hasSum_nlCoeff_pow hv_abs k).mul_left eps
@@ -523,8 +527,8 @@ theorem hasSum_realPolyDiffOp_of_bound (P : ℝ[X]) (v : ℕ → ℝ → ℝ) (e
     (hM : ∀ m ≤ P.natDegree, ∀ j : ℕ, ∀ s ∈ Metric.ball t rRad,
       ‖iteratedDeriv m (v j) s‖ ≤ M m j)
     (hsum : ∀ m ≤ P.natDegree, Summable (fun j : ℕ ↦ |eps| ^ j * M m j)) :
-    HasSum (fun j : ℕ ↦ eps ^ j * ODE.realPolyDiffOp P (v j) t)
-      (ODE.realPolyDiffOp P (fun s ↦ ∑' j : ℕ, eps ^ j * v j s) t) := by
+    HasSum (fun j : ℕ ↦ eps ^ j * PaperLib.ODE.realPolyDiffOp P (v j) t)
+      (PaperLib.ODE.realPolyDiffOp P (fun s ↦ ∑' j : ℕ, eps ^ j * v j s) t) := by
   have hderiv : ∀ m ≤ P.natDegree,
       iteratedDeriv m (fun s ↦ ∑' j : ℕ, eps ^ j * v j s) t =
         ∑' j : ℕ, eps ^ j * iteratedDeriv m (v j) t :=
@@ -541,9 +545,9 @@ theorem hasSum_realPolyDiffOp_of_bound (P : ℝ[X]) (v : ℕ → ℝ → ℝ) (e
         (hM m hm_le j t (Metric.mem_ball_self hrRad)) (pow_nonneg (abs_nonneg eps) j)
     rw [hderiv m hm_le]
     exact hsm.hasSum.mul_left (P.coeff m)
-  rw [ODE.realPolyDiffOp_apply]
+  rw [PaperLib.ODE.realPolyDiffOp_apply]
   refine (hasSum_finset_sum (Finset.range (P.natDegree + 1)) hterm).congr_fun fun j ↦ ?_
-  rw [ODE.realPolyDiffOp_apply, Finset.mul_sum]
+  rw [PaperLib.ODE.realPolyDiffOp_apply, Finset.mul_sum]
   refine Finset.sum_congr rfl fun m _ ↦ ?_
   ring
 
@@ -556,11 +560,11 @@ theorem perturbation_series_solves_nonlinear_ode_of_bound (P : ℝ[X]) (k : ℕ)
     (hM : ∀ m ≤ P.natDegree, ∀ j : ℕ, ∀ s ∈ Metric.ball t rRad,
       ‖iteratedDeriv m (v j) s‖ ≤ M m j)
     (hsum : ∀ m ≤ P.natDegree, Summable (fun j : ℕ ↦ |eps| ^ j * M m j))
-    (h0 : ODE.realPolyDiffOp P (v 0) t = f t)
-    (hsucc : ∀ j : ℕ, ODE.realPolyDiffOp P (v (j + 1)) t +
+    (h0 : PaperLib.ODE.realPolyDiffOp P (v 0) t = f t)
+    (hsucc : ∀ j : ℕ, PaperLib.ODE.realPolyDiffOp P (v (j + 1)) t +
       nlCoeff k j (fun m ↦ v m t) = 0) :
     let vSol : ℝ → ℝ := fun s ↦ ∑' j : ℕ, eps ^ j * v j s
-    ODE.realPolyDiffOp P vSol t + eps * (vSol t) ^ k = f t := by
+    PaperLib.ODE.realPolyDiffOp P vSol t + eps * (vSol t) ^ k = f t := by
   have hv_abs : Summable (fun j ↦ ‖eps ^ j * v j t‖) := by
     refine Summable.of_nonneg_of_le (fun _ ↦ norm_nonneg _) (fun j ↦ ?_) (hsum 0 (Nat.zero_le _))
     rw [norm_mul, norm_pow, Real.norm_eq_abs]
@@ -605,9 +609,9 @@ perturbation ODE $\mathcal{L}v(t; \varepsilon) + \varepsilon v(t; \varepsilon)^k
 $\varepsilon = 0$ yields $\mathcal{L}v_0(t) = f(t)$. -/
 theorem perturbation_hierarchy_order_zero (P : ℝ[X]) (k : ℕ) (f : ℝ → ℝ) (v : ℕ → ℝ → ℝ)
     (t : ℝ) :
-    (ODE.realPolyDiffOp P (fun s ↦ ∑' j, (0 : ℝ) ^ j * v j s) t +
+    (PaperLib.ODE.realPolyDiffOp P (fun s ↦ ∑' j, (0 : ℝ) ^ j * v j s) t +
         (0 : ℝ) * (∑' j, (0 : ℝ) ^ j * v j t) ^ k = f t) ↔
-      ODE.realPolyDiffOp P (v 0) t = f t := by
+      PaperLib.ODE.realPolyDiffOp P (v 0) t = f t := by
   have hfun : (fun s ↦ ∑' j, (0 : ℝ) ^ j * v j s) = v 0 := by
     ext s
     exact perturbation_series_eval_zero v s
@@ -616,23 +620,23 @@ theorem perturbation_hierarchy_order_zero (P : ℝ[X]) (k : ℕ) (f : ℝ → �
 /-- Order-$1$ perturbation equation $\mathcal{L}v_1(t) + v_0(t)^k = 0$
 (`eq:expansion-epsilon-1`). -/
 theorem perturbation_hierarchy_order_one (P : ℝ[X]) (k : ℕ) (v : ℕ → ℝ → ℝ) (t : ℝ) :
-    ODE.realPolyDiffOp P (v 1) t + nlCoeff k 0 (fun m ↦ v m t) = 0 ↔
-      ODE.realPolyDiffOp P (v 1) t + (v 0 t) ^ k = 0 := by
+    PaperLib.ODE.realPolyDiffOp P (v 1) t + nlCoeff k 0 (fun m ↦ v m t) = 0 ↔
+      PaperLib.ODE.realPolyDiffOp P (v 1) t + (v 0 t) ^ k = 0 := by
   rw [nlCoeff_zero_deg]
 
 /-- Order-$2$ perturbation equation $\mathcal{L}v_2(t) + k v_0(t)^{k-1} v_1(t) = 0$
 (`eq:expansion-epsilon-2`). -/
 theorem perturbation_hierarchy_order_two (P : ℝ[X]) (k : ℕ) (v : ℕ → ℝ → ℝ) (t : ℝ) :
-    ODE.realPolyDiffOp P (v 2) t + nlCoeff k 1 (fun m ↦ v m t) = 0 ↔
-      ODE.realPolyDiffOp P (v 2) t + (k : ℝ) * (v 0 t) ^ (k - 1) * v 1 t = 0 := by
+    PaperLib.ODE.realPolyDiffOp P (v 2) t + nlCoeff k 1 (fun m ↦ v m t) = 0 ↔
+      PaperLib.ODE.realPolyDiffOp P (v 2) t + (k : ℝ) * (v 0 t) ^ (k - 1) * v 1 t = 0 := by
   rw [nlCoeff_one_deg]
 
 /-- Order-$3$ perturbation equation
 $\mathcal{L}v_3(t) + \binom{k}{2} v_0(t)^{k-2} v_1(t)^2 + k v_0(t)^{k-1} v_2(t) = 0$
 (`eq:expansion-epsilon-3`). -/
 theorem perturbation_hierarchy_order_three (P : ℝ[X]) (k : ℕ) (v : ℕ → ℝ → ℝ) (t : ℝ) :
-    ODE.realPolyDiffOp P (v 3) t + nlCoeff k 2 (fun m ↦ v m t) = 0 ↔
-      ODE.realPolyDiffOp P (v 3) t +
+    PaperLib.ODE.realPolyDiffOp P (v 3) t + nlCoeff k 2 (fun m ↦ v m t) = 0 ↔
+      PaperLib.ODE.realPolyDiffOp P (v 3) t +
         ((k.choose 2 : ℝ) * (v 0 t) ^ (k - 2) * (v 1 t) ^ 2 +
           (k : ℝ) * (v 0 t) ^ (k - 1) * v 2 t) = 0 := by
   rw [nlCoeff_two_deg]
@@ -642,6 +646,7 @@ theorem perturbation_hierarchy_order_three (P : ℝ[X]) (k : ℕ) (v : ℕ → �
 /-- Interval-arithmetic upper bound on $|\mathrm{NL}_{j+1}[u] - \mathrm{NL}_{j+1}[v]|$
 given componentwise bounds $|u_m - v_m| \le B_m$ for $0 \le m \le j$
 (`alg:nonlinear-iterative` line 482, Note 2). -/
+@[nolint defsWithUnderscore]
 noncomputable def nlDiffBound (k j : ℕ) (u B : ℕ → ℝ) : ℝ :=
   ∑ c ∈ Finset.finsuppAntidiag (Finset.range k) j,
     (∏ i ∈ Finset.range k, (|u (c i)| + B (c i)) - ∏ i ∈ Finset.range k, |u (c i)|)
@@ -745,15 +750,16 @@ theorem abs_nlTerm_sub_le_nlDiffBound (k j : ℕ) (u v B : ℕ → ℝ → ℝ) 
 with `NeuralNetwork.physicsResidual` (`eq:nonlinear-ode-master`). -/
 theorem nonlinearOde_err_eq_physicsResidual (P : ℝ[X]) (k : ℕ) (eps : ℝ)
     (f u : ℝ → ℝ) (t : ℝ) :
-    ODE.realPolyDiffOp P u t + eps * (u t) ^ k - f t =
+    PaperLib.ODE.realPolyDiffOp P u t + eps * (u t) ^ k - f t =
       NeuralNetwork.physicsResidual
-        (fun w s ↦ ODE.realPolyDiffOp P w s + eps * (w s) ^ k) f u t := by
+        (fun w s ↦ PaperLib.ODE.realPolyDiffOp P w s + eps * (w s) ^ k) f u t := by
   rw [NeuralNetwork.physicsResidual_apply]
 
 /-! ### 4. Truncated Approximation, Iterative Component Bounds, and Total Error Bound -/
 
 /-- Truncated perturbation approximation $u(t;\varepsilon) = \sum_{j=0}^J \varepsilon^j u_j(t)$
 (`alg:nonlinear-iterative` line 485). -/
+@[nolint defsWithUnderscore]
 def pertApprox (u : ℕ → ℝ → ℝ) (J : ℕ) (t eps : ℝ) : ℝ :=
   ∑ j ∈ Finset.range (J + 1), eps ^ j * u j t
 
@@ -773,6 +779,7 @@ $\mathcal{B}_{j+1}(t) = \mathcal{B}_{\mathrm{tight}}(r_{j+1})(t) +
 \mathcal{B}_{\mathrm{tight}}(\mathcal{B}_{\mathrm{NL}, j})(t)$ where
 $\mathcal{B}_{\mathrm{NL}, j}(s) = \mathrm{nlDiffBound}\;k\;j\;(u_\bullet(s))\;
 (\mathcal{B}_\bullet(s))$. -/
+@[nolint defsWithUnderscore]
 noncomputable def nonlinearCompBound {n : ℕ} (roots : Fin n → ℂ)
     (r : ℕ → ℝ → ℝ) (u : ℕ → ℝ → ℝ) (k : ℕ) (j : ℕ) : ℝ → ℝ :=
   WellFounded.fix (C := fun _ : ℕ ↦ ℝ → ℝ) Nat.lt_wfRel.wf
@@ -888,12 +895,12 @@ theorem abs_component_err_le_nonlinearCompBound_le {n : ℕ} (roots : Fin n → 
     (hicu_succ : ∀ j < J, ∀ m < n, iteratedDeriv m (u (j + 1)) 0 = 0)
     (hicv_succ : ∀ j < J, ∀ m < n, iteratedDeriv m (v (j + 1)) 0 = 0)
     (hr_cont : ∀ j ≤ J, ContinuousOn (r j) (Icc 0 T))
-    (hv0 : ∀ t ∈ Icc 0 T, ODE.realPolyDiffOp P (v 0) t = f t)
-    (hu0 : ∀ t ∈ Icc 0 T, ODE.realPolyDiffOp P (u 0) t = f t + r 0 t)
+    (hv0 : ∀ t ∈ Icc 0 T, PaperLib.ODE.realPolyDiffOp P (v 0) t = f t)
+    (hu0 : ∀ t ∈ Icc 0 T, PaperLib.ODE.realPolyDiffOp P (u 0) t = f t + r 0 t)
     (hv_succ : ∀ j < J, ∀ t ∈ Icc 0 T,
-      ODE.realPolyDiffOp P (v (j + 1)) t + nlCoeff k j (fun m ↦ v m t) = 0)
+      PaperLib.ODE.realPolyDiffOp P (v (j + 1)) t + nlCoeff k j (fun m ↦ v m t) = 0)
     (hu_succ : ∀ j < J, ∀ t ∈ Icc 0 T,
-      ODE.realPolyDiffOp P (u (j + 1)) t + nlCoeff k j (fun m ↦ u m t) = r (j + 1) t) :
+      PaperLib.ODE.realPolyDiffOp P (u (j + 1)) t + nlCoeff k j (fun m ↦ u m t) = r (j + 1) t) :
     ∀ j ≤ J, ∀ t ∈ Icc 0 T, |errFun (u j) (v j) t| ≤ nonlinearCompBound roots r u k j t := by
   intro j
   induction j using Nat.strong_induction_on with
@@ -979,12 +986,12 @@ theorem abs_component_err_le_nonlinearCompBound {n : ℕ} (roots : Fin n → ℂ
     (hicu_succ : ∀ j : ℕ, ∀ m < n, iteratedDeriv m (u (j + 1)) 0 = 0)
     (hicv_succ : ∀ j : ℕ, ∀ m < n, iteratedDeriv m (v (j + 1)) 0 = 0)
     (hr_cont : ∀ j : ℕ, ContinuousOn (r j) (Icc 0 T))
-    (hv0 : ∀ t ∈ Icc 0 T, ODE.realPolyDiffOp P (v 0) t = f t)
-    (hu0 : ∀ t ∈ Icc 0 T, ODE.realPolyDiffOp P (u 0) t = f t + r 0 t)
+    (hv0 : ∀ t ∈ Icc 0 T, PaperLib.ODE.realPolyDiffOp P (v 0) t = f t)
+    (hu0 : ∀ t ∈ Icc 0 T, PaperLib.ODE.realPolyDiffOp P (u 0) t = f t + r 0 t)
     (hv_succ : ∀ j : ℕ, ∀ t ∈ Icc 0 T,
-      ODE.realPolyDiffOp P (v (j + 1)) t + nlCoeff k j (fun m ↦ v m t) = 0)
+      PaperLib.ODE.realPolyDiffOp P (v (j + 1)) t + nlCoeff k j (fun m ↦ v m t) = 0)
     (hu_succ : ∀ j : ℕ, ∀ t ∈ Icc 0 T,
-      ODE.realPolyDiffOp P (u (j + 1)) t + nlCoeff k j (fun m ↦ u m t) = r (j + 1) t) :
+      PaperLib.ODE.realPolyDiffOp P (u (j + 1)) t + nlCoeff k j (fun m ↦ u m t) = r (j + 1) t) :
     ∀ j : ℕ, ∀ t ∈ Icc 0 T, |errFun (u j) (v j) t| ≤ nonlinearCompBound roots r u k j t :=
   fun j t ht ↦
     abs_component_err_le_nonlinearCompBound_le roots hP k j hT
@@ -1003,12 +1010,12 @@ theorem abs_sub_le_nonlinearCompBound_le {n : ℕ} (roots : Fin n → ℂ) {P : 
     (hicu_succ : ∀ j < J, ∀ m < n, iteratedDeriv m (u (j + 1)) 0 = 0)
     (hicv_succ : ∀ j < J, ∀ m < n, iteratedDeriv m (v (j + 1)) 0 = 0)
     (hr_cont : ∀ j ≤ J, ContinuousOn (r j) (Icc 0 T))
-    (hv0 : ∀ t ∈ Icc 0 T, ODE.realPolyDiffOp P (v 0) t = f t)
-    (hu0 : ∀ t ∈ Icc 0 T, ODE.realPolyDiffOp P (u 0) t = f t + r 0 t)
+    (hv0 : ∀ t ∈ Icc 0 T, PaperLib.ODE.realPolyDiffOp P (v 0) t = f t)
+    (hu0 : ∀ t ∈ Icc 0 T, PaperLib.ODE.realPolyDiffOp P (u 0) t = f t + r 0 t)
     (hv_succ : ∀ j < J, ∀ t ∈ Icc 0 T,
-      ODE.realPolyDiffOp P (v (j + 1)) t + nlCoeff k j (fun m ↦ v m t) = 0)
+      PaperLib.ODE.realPolyDiffOp P (v (j + 1)) t + nlCoeff k j (fun m ↦ v m t) = 0)
     (hu_succ : ∀ j < J, ∀ t ∈ Icc 0 T,
-      ODE.realPolyDiffOp P (u (j + 1)) t + nlCoeff k j (fun m ↦ u m t) = r (j + 1) t) :
+      PaperLib.ODE.realPolyDiffOp P (u (j + 1)) t + nlCoeff k j (fun m ↦ u m t) = r (j + 1) t) :
     ∀ j ≤ J, ∀ t ∈ Icc 0 T, |u j t - v j t| ≤ nonlinearCompBound roots r u k j t :=
   fun j hj t ht ↦ by
     simpa only [errFun_apply] using abs_component_err_le_nonlinearCompBound_le roots hP k J hT
@@ -1024,12 +1031,12 @@ theorem abs_sub_le_nonlinearCompBound {n : ℕ} (roots : Fin n → ℂ) {P : ℝ
     (hicu_succ : ∀ j : ℕ, ∀ m < n, iteratedDeriv m (u (j + 1)) 0 = 0)
     (hicv_succ : ∀ j : ℕ, ∀ m < n, iteratedDeriv m (v (j + 1)) 0 = 0)
     (hr_cont : ∀ j : ℕ, ContinuousOn (r j) (Icc 0 T))
-    (hv0 : ∀ t ∈ Icc 0 T, ODE.realPolyDiffOp P (v 0) t = f t)
-    (hu0 : ∀ t ∈ Icc 0 T, ODE.realPolyDiffOp P (u 0) t = f t + r 0 t)
+    (hv0 : ∀ t ∈ Icc 0 T, PaperLib.ODE.realPolyDiffOp P (v 0) t = f t)
+    (hu0 : ∀ t ∈ Icc 0 T, PaperLib.ODE.realPolyDiffOp P (u 0) t = f t + r 0 t)
     (hv_succ : ∀ j : ℕ, ∀ t ∈ Icc 0 T,
-      ODE.realPolyDiffOp P (v (j + 1)) t + nlCoeff k j (fun m ↦ v m t) = 0)
+      PaperLib.ODE.realPolyDiffOp P (v (j + 1)) t + nlCoeff k j (fun m ↦ v m t) = 0)
     (hu_succ : ∀ j : ℕ, ∀ t ∈ Icc 0 T,
-      ODE.realPolyDiffOp P (u (j + 1)) t + nlCoeff k j (fun m ↦ u m t) = r (j + 1) t) :
+      PaperLib.ODE.realPolyDiffOp P (u (j + 1)) t + nlCoeff k j (fun m ↦ u m t) = r (j + 1) t) :
     ∀ j : ℕ, ∀ t ∈ Icc 0 T, |u j t - v j t| ≤ nonlinearCompBound roots r u k j t :=
   fun j t ht ↦ by
     simpa only [errFun_apply] using abs_component_err_le_nonlinearCompBound roots hP k hT
@@ -1100,12 +1107,12 @@ theorem abs_pertApprox_sub_le_nonlinearCompBound {n : ℕ} (roots : Fin n → �
     (hicu_succ : ∀ j < J, ∀ m < n, iteratedDeriv m (u (j + 1)) 0 = 0)
     (hicv_succ : ∀ j < J, ∀ m < n, iteratedDeriv m (v (j + 1)) 0 = 0)
     (hr_cont : ∀ j ≤ J, ContinuousOn (r j) (Icc 0 T))
-    (hv0 : ∀ t ∈ Icc 0 T, ODE.realPolyDiffOp P (v 0) t = f t)
-    (hu0 : ∀ t ∈ Icc 0 T, ODE.realPolyDiffOp P (u 0) t = f t + r 0 t)
+    (hv0 : ∀ t ∈ Icc 0 T, PaperLib.ODE.realPolyDiffOp P (v 0) t = f t)
+    (hu0 : ∀ t ∈ Icc 0 T, PaperLib.ODE.realPolyDiffOp P (u 0) t = f t + r 0 t)
     (hv_succ : ∀ j < J, ∀ t ∈ Icc 0 T,
-      ODE.realPolyDiffOp P (v (j + 1)) t + nlCoeff k j (fun m ↦ v m t) = 0)
+      PaperLib.ODE.realPolyDiffOp P (v (j + 1)) t + nlCoeff k j (fun m ↦ v m t) = 0)
     (hu_succ : ∀ j < J, ∀ t ∈ Icc 0 T,
-      ODE.realPolyDiffOp P (u (j + 1)) t + nlCoeff k j (fun m ↦ u m t) = r (j + 1) t)
+      PaperLib.ODE.realPolyDiffOp P (u (j + 1)) t + nlCoeff k j (fun m ↦ u m t) = r (j + 1) t)
     {t eps : ℝ} (ht : t ∈ Icc 0 T)
     (hv_sum : Summable (fun j ↦ eps ^ j * v j t)) :
     |pertApprox u J t eps - ∑' j, eps ^ j * v j t| ≤
@@ -1127,12 +1134,12 @@ theorem abs_pertApprox_sub_le_nonlinearCompBound_of_tail_eq_zero {n : ℕ} (root
     (hicu_succ : ∀ j < J, ∀ m < n, iteratedDeriv m (u (j + 1)) 0 = 0)
     (hicv_succ : ∀ j < J, ∀ m < n, iteratedDeriv m (v (j + 1)) 0 = 0)
     (hr_cont : ∀ j ≤ J, ContinuousOn (r j) (Icc 0 T))
-    (hv0 : ∀ t ∈ Icc 0 T, ODE.realPolyDiffOp P (v 0) t = f t)
-    (hu0 : ∀ t ∈ Icc 0 T, ODE.realPolyDiffOp P (u 0) t = f t + r 0 t)
+    (hv0 : ∀ t ∈ Icc 0 T, PaperLib.ODE.realPolyDiffOp P (v 0) t = f t)
+    (hu0 : ∀ t ∈ Icc 0 T, PaperLib.ODE.realPolyDiffOp P (u 0) t = f t + r 0 t)
     (hv_succ : ∀ j < J, ∀ t ∈ Icc 0 T,
-      ODE.realPolyDiffOp P (v (j + 1)) t + nlCoeff k j (fun m ↦ v m t) = 0)
+      PaperLib.ODE.realPolyDiffOp P (v (j + 1)) t + nlCoeff k j (fun m ↦ v m t) = 0)
     (hu_succ : ∀ j < J, ∀ t ∈ Icc 0 T,
-      ODE.realPolyDiffOp P (u (j + 1)) t + nlCoeff k j (fun m ↦ u m t) = r (j + 1) t)
+      PaperLib.ODE.realPolyDiffOp P (u (j + 1)) t + nlCoeff k j (fun m ↦ u m t) = r (j + 1) t)
     {t eps : ℝ} (ht : t ∈ Icc 0 T)
     (htail : ∀ m : ℕ, v (J + 1 + m) t = 0) :
     |pertApprox u J t eps - ∑' j, eps ^ j * v j t| ≤
@@ -1147,6 +1154,7 @@ theorem abs_pertApprox_sub_le_nonlinearCompBound_of_tail_eq_zero {n : ℕ} (root
 /-- Recursive semi-stable loose component error bound from Algorithm 4 Note 1 (`ms.tex:490`):
 replaces `realTightConstBound` in `nonlinearCompBound` by `looseConstBound` evaluated on the
 supremum over $[0, T]$. -/
+@[nolint defsWithUnderscore]
 noncomputable def nonlinearLooseCompBound {n : ℕ} (roots : Fin n → ℂ)
     (r u : ℕ → ℝ → ℝ) (k : ℕ) (T : ℝ) (j : ℕ) : ℝ → ℝ :=
   WellFounded.fix (C := fun _ : ℕ ↦ ℝ → ℝ) Nat.lt_wfRel.wf
@@ -1296,12 +1304,12 @@ theorem abs_pertApprox_sub_le_nonlinearLooseCompBound {n : ℕ} {roots : Fin n �
     (hicu_succ : ∀ j < J, ∀ m < n, iteratedDeriv m (u (j + 1)) 0 = 0)
     (hicv_succ : ∀ j < J, ∀ m < n, iteratedDeriv m (v (j + 1)) 0 = 0)
     (hr_cont : ∀ j ≤ J, ContinuousOn (r j) (Icc 0 T))
-    (hv0 : ∀ t ∈ Icc 0 T, ODE.realPolyDiffOp P (v 0) t = f t)
-    (hu0 : ∀ t ∈ Icc 0 T, ODE.realPolyDiffOp P (u 0) t = f t + r 0 t)
+    (hv0 : ∀ t ∈ Icc 0 T, PaperLib.ODE.realPolyDiffOp P (v 0) t = f t)
+    (hu0 : ∀ t ∈ Icc 0 T, PaperLib.ODE.realPolyDiffOp P (u 0) t = f t + r 0 t)
     (hv_succ : ∀ j < J, ∀ t ∈ Icc 0 T,
-      ODE.realPolyDiffOp P (v (j + 1)) t + nlCoeff k j (fun m ↦ v m t) = 0)
+      PaperLib.ODE.realPolyDiffOp P (v (j + 1)) t + nlCoeff k j (fun m ↦ v m t) = 0)
     (hu_succ : ∀ j < J, ∀ t ∈ Icc 0 T,
-      ODE.realPolyDiffOp P (u (j + 1)) t + nlCoeff k j (fun m ↦ u m t) = r (j + 1) t)
+      PaperLib.ODE.realPolyDiffOp P (u (j + 1)) t + nlCoeff k j (fun m ↦ u m t) = r (j + 1) t)
     {t eps : ℝ} (ht : t ∈ Icc 0 T)
     (hv_sum : Summable (fun j ↦ eps ^ j * v j t)) :
     |pertApprox u J t eps - ∑' j, eps ^ j * v j t| ≤
@@ -1336,14 +1344,14 @@ theorem exists_nonlinear_perturbation_solution_witness :
       (∀ j < 2, ∀ m < 1, iteratedDeriv m (u (j + 1)) 0 = 0) ∧
       (∀ j < 2, ∀ m < 1, iteratedDeriv m (v (j + 1)) 0 = 0) ∧
       (∀ j ≤ 2, ContinuousOn (r j) (Icc 0 T)) ∧
-      (∀ t ∈ Icc 0 T, ODE.realPolyDiffOp P (v 0) t = f t) ∧
-      (∀ t ∈ Icc 0 T, ODE.realPolyDiffOp P (u 0) t = f t + r 0 t) ∧
+      (∀ t ∈ Icc 0 T, PaperLib.ODE.realPolyDiffOp P (v 0) t = f t) ∧
+      (∀ t ∈ Icc 0 T, PaperLib.ODE.realPolyDiffOp P (u 0) t = f t + r 0 t) ∧
       (∀ j : ℕ, ∀ t ∈ Icc 0 T,
-        ODE.realPolyDiffOp P (v (j + 1)) t + nlCoeff 2 j (fun m ↦ v m t) = 0) ∧
+        PaperLib.ODE.realPolyDiffOp P (v (j + 1)) t + nlCoeff 2 j (fun m ↦ v m t) = 0) ∧
       (∀ j < 2, ∀ t ∈ Icc 0 T,
-        ODE.realPolyDiffOp P (u (j + 1)) t + nlCoeff 2 j (fun m ↦ u m t) = r (j + 1) t) ∧
+        PaperLib.ODE.realPolyDiffOp P (u (j + 1)) t + nlCoeff 2 j (fun m ↦ u m t) = r (j + 1) t) ∧
       (∀ t ∈ Icc 0 T,
-        ODE.realPolyDiffOp P (fun s ↦ ∑' j : ℕ, eps ^ j * v j s) t +
+        PaperLib.ODE.realPolyDiffOp P (fun s ↦ ∑' j : ℕ, eps ^ j * v j s) t +
           eps * (∑' j : ℕ, eps ^ j * v j t) ^ 2 = f t) ∧
       (∀ t ∈ Icc 0 T,
         |pertApprox u 2 t eps - ∑' j : ℕ, eps ^ j * v j t| ≤
@@ -1413,21 +1421,22 @@ theorem exists_nonlinear_perturbation_solution_witness :
       Finset.sum_congr rfl fun kl hkl ↦ by
         simp only [PowerSeries.coeff_mk, v, ← pow_add, Finset.mem_antidiagonal.mp hkl]
     rw [hcongr, Finset.sum_const, Finset.Nat.card_antidiagonal, nsmul_eq_mul]; push_cast; rfl
-  have hv0 : ∀ t ∈ Icc 0 T, ODE.realPolyDiffOp P (v 0) t = f t := fun t _ ↦ by
-    rw [ODE.realPolyDiffOp_X]; simp [v, f]
-  have hu0 : ∀ t ∈ Icc 0 T, ODE.realPolyDiffOp P (u 0) t = f t + r 0 t := fun t _ ↦ by
-    rw [ODE.realPolyDiffOp_X]; simp [u, f, r]
+  have hv0 : ∀ t ∈ Icc 0 T, PaperLib.ODE.realPolyDiffOp P (v 0) t = f t := fun t _ ↦ by
+    rw [PaperLib.ODE.realPolyDiffOp_X]; simp [v, f]
+  have hu0 : ∀ t ∈ Icc 0 T, PaperLib.ODE.realPolyDiffOp P (u 0) t = f t + r 0 t := fun t _ ↦ by
+    rw [PaperLib.ODE.realPolyDiffOp_X]; simp [u, f, r]
   have hv_succ : ∀ j : ℕ, ∀ t ∈ Icc 0 T,
-      ODE.realPolyDiffOp P (v (j + 1)) t + nlCoeff 2 j (fun m ↦ v m t) = 0 := fun j t _ ↦ by
-    rw [ODE.realPolyDiffOp_X, hv_deriv (j + 1) t, hnl_v j t]
+      PaperLib.ODE.realPolyDiffOp P (v (j + 1)) t + nlCoeff 2 j (fun m ↦ v m t) = 0 :=
+    fun j t _ ↦ by
+    rw [PaperLib.ODE.realPolyDiffOp_X, hv_deriv (j + 1) t, hnl_v j t]
     simp only [Nat.add_sub_cancel, Nat.cast_add, Nat.cast_one]; ring
   have hu_succ : ∀ j < 2, ∀ t ∈ Icc 0 T,
-      ODE.realPolyDiffOp P (u (j + 1)) t + nlCoeff 2 j (fun m ↦ u m t) = r (j + 1) t :=
+      PaperLib.ODE.realPolyDiffOp P (u (j + 1)) t + nlCoeff 2 j (fun m ↦ u m t) = r (j + 1) t :=
     fun j hj t _ ↦ by
       rcases j with _ | _ | j
-      · rw [ODE.realPolyDiffOp_X, nlCoeff_zero_deg, (by simp [u] : deriv (u 1) t = -1)]
+      · rw [PaperLib.ODE.realPolyDiffOp_X, nlCoeff_zero_deg, (by simp [u] : deriv (u 1) t = -1)]
         change -1 + (1 + t) ^ 2 = t ^ 2 + 2 * t; ring
-      · rw [ODE.realPolyDiffOp_X, nlCoeff_one_deg, (by simp [u] : deriv (u 2) t = 2 * t)]
+      · rw [PaperLib.ODE.realPolyDiffOp_X, nlCoeff_one_deg, (by simp [u] : deriv (u 2) t = 2 * t)]
         change 2 * t + (2 : ℝ) * (1 + t) ^ (2 - 1) * (-t) = -2 * t ^ 2; ring
       · omega
   have hr_cont : ∀ j ≤ 2, ContinuousOn (r j) (Icc 0 T) := fun j hj ↦ by
@@ -1442,7 +1451,7 @@ theorem exists_nonlinear_perturbation_solution_witness :
     rw [(by omega : m = 0)]; rcases j with _ | _ | j <;> simp [iteratedDeriv_zero, u]
   have hicv_succ : ∀ j < 2, ∀ m < 1, iteratedDeriv m (v (j + 1)) 0 = 0 := fun j _ m hm ↦ by
     rw [(by omega : m = 0)]; simp [iteratedDeriv_zero, v]
-  have hsol : ∀ t ∈ Icc 0 T, ODE.realPolyDiffOp P (fun s ↦ ∑' j : ℕ, eps ^ j * v j s) t +
+  have hsol : ∀ t ∈ Icc 0 T, PaperLib.ODE.realPolyDiffOp P (fun s ↦ ∑' j : ℕ, eps ^ j * v j s) t +
       eps * (∑' j : ℕ, eps ^ j * v j t) ^ 2 = f t := fun t ht ↦
     perturbation_series_solves_nonlinear_ode_of_bound P 2 f v eps t rRad (by norm_num) M
       (fun j _ _ ↦ hP_deg ▸ (hv_cd_all j).contDiffAt) (hM_bound t ht) hsum_M (hv0 t ht)

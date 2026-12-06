@@ -655,7 +655,8 @@ section CoupledWellPosedness
 /-- Monolithic coupled bilinear form
 `B((u₁, u₂), (v₁, v₂)) = (a₁(u₁, v₁) - b₁(u₂, v₁)) + (a₂(u₂, v₂) - b₂(u₁, v₂))`
 for the simultaneous finite element discretization (Eq. (17)). -/
-@[expose] def coupledStreamlineForm {Ω : Set Euc2} {mesh : Finset (Affine.Simplex ℝ Euc2 2)}
+@[expose, nolint defsWithUnderscore]
+def coupledStreamlineForm {Ω : Set Euc2} {mesh : Finset (Affine.Simplex ℝ Euc2 2)}
     {σ Q : ℝ}
     (hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q) (eps h θ : ℝ)
     (β₁ β₂ : Euc2 → Euc2)
@@ -722,7 +723,8 @@ theorem coupledStreamlineForm_def {Ω : Set Euc2} {mesh : Finset (Affine.Simplex
         couplingBilin hmesh h θ β₂ hβ₂ φ₂ hφ₂ u.1 v.2) := rfl
 
 /-- Monolithic coupled right-hand side linear functional `L(v₁, v₂) = l₁(v₁) + l₂(v₂)`. -/
-@[expose] def coupledStreamlineRHS {Ω : Set Euc2} {mesh : Finset (Affine.Simplex ℝ Euc2 2)}
+@[expose, nolint defsWithUnderscore]
+def coupledStreamlineRHS {Ω : Set Euc2} {mesh : Finset (Affine.Simplex ℝ Euc2 2)}
     {σ Q : ℝ}
     (hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q) (h θ : ℝ)
     (β₁ β₂ : Euc2 → Euc2)

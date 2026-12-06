@@ -955,6 +955,8 @@ theorem empty_exit_box_condition_witness :
   exact ⟨G, b, hex, hbe, G.zeroCompFlow_isCompSwitchingFlowTo 0,
     by rw [hbe]; rintro ⟨_, h, -⟩; cases h⟩
 
+attribute [nolint defsWithUnderscore] fig3Graph
+
 end RecArrivalGraph
 
 end Papers.arxiv_2310_01004

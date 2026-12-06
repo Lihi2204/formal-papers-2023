@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Salman Ashraf, "Boundedness of $p$-adic
-   Hardy-Hilbert type integral operator on Block spaces", arXiv:2303.11652,
+   Hardy-Hilbert type integral operator on Block spaces", arXiv:2303.11652 (v1),
    https://arxiv.org/abs/2303.11652. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,7 +15,7 @@ public import Papers.arxiv_2303_11652.BlockSpace
 # Dilation Operators on $p$-Adic Central Block Spaces
 
 This module formalizes the dilation operator $(\mathcal{D}_\tau f)(x) = f(\tau x)$ and Theorem
-3.1 of `arXiv:2303.11652` under standard Lean axioms, establishing both the sharp
+3.1 of `arXiv:2303.11652v1` under standard Lean axioms, establishing both the sharp
 exact operator-norm identity
 $\|\mathcal{D}_\tau f\|_{\mathfrak{B}_{r,\alpha}} = \|\tau\|_p^{-(1/r + \alpha)}
 \|f\|_{\mathfrak{B}_{r,\alpha}}$
@@ -45,7 +45,7 @@ $\mathfrak{B}_{r,\alpha}(\mathbb{Q}_p^*)$.
 ## Source correspondence
 
 * `main.tex` (Section 3, lines 329--378):
-  - Dilation operator (`\label{eq1}`, line 331): `padicDilation`, `puncturedDilation`.
+  - Dilation operator (line 331): `padicDilation`, `puncturedDilation`.
   - Boundedness of dilation operators on block spaces (Theorem 3.1, lines
     337--378): `isCentralBlock_padicDilation_scaled`, `eCentralBlockNorm_padicDilation`,
     `centralBlockNorm_padicDilation`, `centralBlockNorm_padicDilation_le_two_mul`,

@@ -181,13 +181,18 @@ theorem wccStat_def [Fintype Θ] [Nonempty Θ] [MeasurableSpace 𝔸] [Nonempty 
       | k + 1 =>
         if k + 1 ≤ w then 0
         else max (wccStat M A w k ω) 0 + llrStep M (mleθ M A w (k + 1) ω) A (k + 1) ω := by
-  cases n <;> rfl
+  cases n with
+  | zero => change wccStat M A w 0 ω = 0; rfl
+  | succ _ => rfl
 
 /-- For `n ≤ w`, `wccStat M A w n ω = 0`. -/
 theorem wccStat_of_le [Fintype Θ] [Nonempty Θ] [MeasurableSpace 𝔸] [Nonempty 𝔸]
     (M : DensityModel lam 𝔸 Θ) (A : ControlPolicy 𝓧 𝔸) {w n : ℕ} (hn : n ≤ w)
     (ω : PathSpace 𝓧) : wccStat M A w n ω = 0 := by
-  cases n with | zero => rfl | succ k => simp [wccStat, hn]
+  rw [wccStat_def M A]
+  cases n with
+  | zero => rfl
+  | succ k => simp [hn]
 
 /-- At the initial time `w`, `wccStat M A w w ω = 0`. -/
 @[simp]
@@ -201,7 +206,7 @@ theorem wccStat_succ_of_gt [Fintype Θ] [Nonempty Θ] [MeasurableSpace 𝔸] [No
     (ω : PathSpace 𝓧) :
     wccStat M A w (n + 1) ω =
       max (wccStat M A w n ω) 0 + llrStep M (mleθ M A w (n + 1) ω) A (n + 1) ω := by
-  simp [wccStat, not_le.mpr hn]
+  rw [wccStat_def M A]; simp [not_le.mpr hn]
 
 /-- `wccStat M A w` is strongly adapted to `obsFiltration 𝓧`. -/
 theorem stronglyAdapted_wccStat [Countable 𝔸] [MeasurableSpace 𝔸]
@@ -262,7 +267,7 @@ theorem isStoppingTime_wccStoppingTime [Countable 𝔸] [MeasurableSpace 𝔸]
 theorem succ_le_wccStoppingTime [Fintype Θ] [Nonempty Θ] [MeasurableSpace 𝔸] [Nonempty 𝔸]
     (M : DensityModel lam 𝔸 Θ) (A : ControlPolicy 𝓧 𝔸) (w : ℕ) (b : ℝ) (ω : PathSpace 𝓧) :
     ((w + 1 : ℕ) : WithTop ℕ) ≤ wccStoppingTime M A w b ω := by
-  rw [wccStoppingTime_eq_hittingAfter, natCast_withTop_eq_some']; exact le_hittingAfter ω
+  rw [wccStoppingTime_eq_hittingAfter M A w b, natCast_withTop_eq_some']; exact le_hittingAfter ω
 
 /-- `wccStoppingTime M A w b ω ≤ n` iff `wccStat` reaches `b` at some `k` with `w < k ≤ n`. -/
 theorem wccStoppingTime_le_iff [Fintype Θ] [Nonempty Θ] [MeasurableSpace 𝔸] [Nonempty 𝔸]

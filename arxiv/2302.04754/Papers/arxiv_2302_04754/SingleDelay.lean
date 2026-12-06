@@ -19,6 +19,7 @@ public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 public import Mathlib.Topology.Order.IntermediateValue
+import Mathlib.Analysis.Calculus.MeanValue
 
 /-!
 # Simple Model of Delayed Negative Feedback and Hopf Bifurcation
@@ -34,25 +35,25 @@ switching of delayed feedback suppresses oscillations in genetic regulatory syst
   Hill feedback function $f(y) = \frac{y^n}{K^n + y^n}$ (`main.tex:110`) and its derivative.
 - `Papers.arxiv_2302_04754.dnfDrift` and `Papers.arxiv_2302_04754.IsDNFSolution`: the
   single-delay negative feedback equation $\frac{\mathrm{d}y}{\mathrm{d}t} = I - \gamma y -
-  w f(y(t - \tau))$ (`\eqref{DNF1}`, `main.tex:106`).
+  w f(y(t - \tau))$ (Eq. (2.1), `main.tex:106`).
 - `Papers.arxiv_2302_04754.IsDNFEquilibrium`: the equilibrium condition
-  $\gamma y^* + w f(y^*) = I$ (`\eqref{equilibrium}`, `main.tex:117`).
+  $\gamma y^* + w f(y^*) = I$ (Eq. (2.2), `main.tex:117`).
 - `Papers.arxiv_2302_04754.linearizedDNFDrift`,
   `Papers.arxiv_2302_04754.IsLinearizedDNFSolution`, and
   `Papers.arxiv_2302_04754.IsComplexLinearizedDNFSolution`: the linearized delayed equation
   $\frac{\mathrm{d}u}{\mathrm{d}t} = -\gamma u - w f'(y^*) u(t - \tau)$ (`main.tex:121`).
 - `Papers.arxiv_2302_04754.IsSingleDelayEigenvalue`: the characteristic equation
-  $\lambda = -\gamma - w f'(y^*) e^{-\lambda \tau}$ (`\eqref{evalue}`, `main.tex:125`).
+  $\lambda = -\gamma - w f'(y^*) e^{-\lambda \tau}$ (Eq. (2.3), `main.tex:125`).
 - `Papers.arxiv_2302_04754.IsSingleDelayHopf`,
   `Papers.arxiv_2302_04754.singleDelayHopfFreq`, and
   `Papers.arxiv_2302_04754.singleDelayHopfDelay`: the single-delay Hopf bifurcation conditions
-  (`\eqref{hopf1}`, `main.tex:130-136`) and critical frequency and delay $(\omega_c, \tau_c)$
+  (Eq. (2.4), `main.tex:130-136`) and critical frequency and delay $(\omega_c, \tau_c)$
   (`main.tex:137-138`).
 - `Papers.arxiv_2302_04754.IsSwitchedDDESolution`, `Papers.arxiv_2302_04754.masterRHS`,
   `Papers.arxiv_2302_04754.IsMasterSolution`, and
-  `Papers.arxiv_2302_04754.twoStatePropensity`: the switched delay equation (`\eqref{dde1}`,
-  `main.tex:148`), the $N$-state continuous-time Markov chain master equation (`\eqref{master1}`,
-  `main.tex:152`), and the two-state reduction (`\eqref{master2}`, `main.tex:165-169`).
+  `Papers.arxiv_2302_04754.twoStatePropensity`: the switched delay equation (Eq. (2.7),
+  `main.tex:148`), the $N$-state continuous-time Markov chain master equation (Eq. (2.8),
+  `main.tex:152`), and the two-state reduction (Eq. (2.9), `main.tex:165-169`).
 
 ## Main results
 
@@ -63,10 +64,10 @@ switching of delayed feedback suppresses oscillations in genetic regulatory syst
   function.
 - `Papers.arxiv_2302_04754.isDNFSolution_const_iff_isDNFEquilibrium` and
   `existsUnique_isDNFEquilibrium_hillFunction`: steady-state characterization and existence and
-  uniqueness of a nonnegative equilibrium (`\eqref{equilibrium}`, `main.tex:117`).
+  uniqueness of a nonnegative equilibrium (Eq. (2.2), `main.tex:117`).
 - `Papers.arxiv_2302_04754.hasDerivAt_dnfDrift_linearization` and
   `isComplexLinearizedDNFSolution_exp_iff`: linearization around $y^*$ and equivalence between
-  exponential modes and `\eqref{evalue}` (`main.tex:119-126`).
+  exponential modes and Eq. (2.3) (`main.tex:119-126`).
 - `Papers.arxiv_2302_04754.isSingleDelayEigenvalue_I_mul_iff_isSingleDelayHopf`,
   `isSingleDelayEigenvalue_conj`, `not_isSingleDelayHopf_zero_delay`,
   `isSingleDelayEigenvalue_zero_delay_re_neg`, `singleDelayEigenvalue_re_neg_of_lt_gain`,
@@ -78,24 +79,26 @@ switching of delayed feedback suppresses oscillations in genetic regulatory syst
   and supercritical instability ($\mathrm{Re}(\lambda) > 0$) for every $\tau > \tau_c$
   (`main.tex:127-141`).
 - `Papers.arxiv_2302_04754.sum_masterRHS_eq_zero`, `hasDerivAt_sum_of_isMasterSolution`,
-  `masterRHS_twoState_zero`, and `masterRHS_twoState_eq_of_sum_eq_one`: probability conservation
-  and two-state reduction for the Markov switching master equation (`main.tex:150-169`).
-- `Papers.arxiv_2302_04754.exists_isMasterSolution_twoState_nontrivial` and
-  `exists_isDNFSolution_and_switched_hillFunction`: non-degenerate joint-hypothesis witnesses for
-  the two-state master equation and the single-delay and switched Hill feedback equations.
+  `hasDerivWithinAt_Ici_of_isSwitchedDDESolution`, `masterRHS_twoState_zero`, and
+  `masterRHS_twoState_eq_of_sum_eq_one`: right-differentiability of piecewise-deterministic DDE
+  trajectories (`main.tex:146-154`), probability conservation, and two-state reduction.
+- `Papers.arxiv_2302_04754.exists_isMasterSolution_twoState_nontrivial`,
+  `exists_isDNFSolution_and_switched_hillFunction`, and
+  `exists_isSwitchedDDESolution_piecewise_nontrivial`: non-degenerate joint-hypothesis witnesses for
+  the two-state master equation, single-delay Hill feedback, and piecewise-deterministic DDEs.
 
 ## Source correspondence
 
-- `\eqref{DNF1}` (`main.tex:105-112`) ↔ `hillFunction`, `dnfDrift`, `IsDNFSolution`,
+- Eq. (2.1) (`main.tex:105-112`) ↔ `hillFunction`, `dnfDrift`, `IsDNFSolution`,
   `strictMonoOn_hillFunction`, `tendsto_hillFunction_atTop`
 - `main.tex:205-209` ↔ `injOn_hillFunction`, `existsUnique_hillFunction_eq_of_mem_Ico`
-- `\eqref{equilibrium}` (`main.tex:114-118`) ↔ `IsDNFEquilibrium`,
+- Eq. (2.2) (`main.tex:114-118`) ↔ `IsDNFEquilibrium`,
   `isDNFSolution_const_iff_isDNFEquilibrium`, `existsUnique_isDNFEquilibrium_hillFunction`
 - `main.tex:119-122` ↔ `linearizedDNFDrift`, `IsLinearizedDNFSolution`,
   `IsComplexLinearizedDNFSolution`, `hasDerivAt_dnfDrift_linearization`
-- `\eqref{evalue}` (`main.tex:123-126`) ↔ `IsSingleDelayEigenvalue`,
+- Eq. (2.3) (`main.tex:123-126`) ↔ `IsSingleDelayEigenvalue`,
   `isComplexLinearizedDNFSolution_exp_iff`, `isSingleDelayEigenvalue_conj`
-- `\eqref{hopf1}` (`main.tex:127-141`) ↔ `IsSingleDelayHopf`,
+- Eq. (2.4) (`main.tex:127-141`) ↔ `IsSingleDelayHopf`,
   `isSingleDelayEigenvalue_I_mul_iff_isSingleDelayHopf`, `IsSingleDelayHopf.neg_div_eq_tan`,
   `not_isSingleDelayHopf_zero_delay`, `isSingleDelayEigenvalue_zero_delay_re_neg`,
   `singleDelayEigenvalue_re_neg_of_lt_gain`, `singleDelayHopfFreq`, `singleDelayHopfDelay`,
@@ -103,11 +106,13 @@ switching of delayed feedback suppresses oscillations in genetic regulatory syst
   `singleDelayHopfDelay_le_of_isSingleDelayHopf`,
   `singleDelayEigenvalue_re_neg_of_lt_hopfDelay`,
   `exists_isSingleDelayEigenvalue_re_pos_of_gt_hopfDelay`
-- `\eqref{dde1}` (`main.tex:146-149`) ↔ `IsSwitchedDDESolution`,
-  `exists_isDNFSolution_and_switched_hillFunction`
-- `\eqref{master1}` (`main.tex:150-154`) ↔ `masterRHS`, `IsMasterSolution`,
+- Eq. (2.7) (`main.tex:146-154`) ↔ `IsSwitchedDDESolution`, `isSwitchedDDESolution_const_iff`,
+  `hasDerivWithinAt_Ici_of_isSwitchedDDESolution`,
+  `exists_isDNFSolution_and_switched_hillFunction`,
+  `exists_isSwitchedDDESolution_piecewise_nontrivial`
+- Eq. (2.8) (`main.tex:150-154`) ↔ `masterRHS`, `IsMasterSolution`,
   `sum_masterRHS_eq_zero`, `hasDerivAt_sum_of_isMasterSolution`
-- `\eqref{master2}` (`main.tex:165-169`) ↔ `twoStatePropensity`, `masterRHS_twoState_zero`,
+- Eq. (2.9) (`main.tex:165-169`) ↔ `twoStatePropensity`, `masterRHS_twoState_zero`,
   `masterRHS_twoState_eq_of_sum_eq_one`, `exists_isMasterSolution_twoState_nontrivial`
 
 ## References
@@ -123,7 +128,7 @@ namespace Papers.arxiv_2302_04754
 
 open Filter Topology
 
-/-! ### Section 2: Hill Function and Delayed Negative Feedback Model (`\eqref{DNF1}`) -/
+/-! ### Section 2: Hill Function and Delayed Negative Feedback Model (Eq. (2.1)) -/
 
 /-- The Hill feedback function $f(y) = \frac{y^n}{K^n + y^n}$ from `main.tex:110`. -/
 noncomputable def hillFunction (K : ℝ) (n : ℕ) (y : ℝ) : ℝ :=
@@ -285,7 +290,7 @@ theorem existsUnique_hillFunction_eq_of_mem_Ico {K : ℝ} {n : ℕ} (hK : 0 < K)
   exact injOn_hillFunction hK hn hχ'0 hχ_mem.1 (hχ'_eq.trans hχ_eq.symm)
 
 /-- Right-hand side $I - \gamma y - w f(y_\tau)$ of the delayed negative feedback differential
-equation `\eqref{DNF1}` (`main.tex:106`). -/
+equation Eq. (2.1) (`main.tex:106`). -/
 def dnfDrift (I γ w : ℝ) (f : ℝ → ℝ) (yNow yDel : ℝ) : ℝ :=
   I - γ * yNow - w * f yDel
 
@@ -300,7 +305,7 @@ theorem dnfDrift_apply (I γ w : ℝ) (f : ℝ → ℝ) (yNow yDel : ℝ) :
 
 /-- Predicate that a scalar trajectory $y : \mathbb{R} \to \mathbb{R}$ solves the delayed negative
 feedback equation $\frac{\mathrm{d}y}{\mathrm{d}t} = I - \gamma y(t) - w f(y(t - \tau))$
-(`\eqref{DNF1}`, `main.tex:106`). -/
+(Eq. (2.1), `main.tex:106`). -/
 def IsDNFSolution (I γ w τ : ℝ) (f : ℝ → ℝ) (y : ℝ → ℝ) : Prop :=
   ∀ t : ℝ, HasDerivAt y (dnfDrift I γ w f (y t) (y (t - τ))) t
 
@@ -318,7 +323,7 @@ theorem isDNFSolution_iff {I γ w τ : ℝ} {f : ℝ → ℝ} {y : ℝ → ℝ} 
 /-! ### Subsection 2.1: Equilibrium, Linearization, and Hopf Bifurcation -/
 
 /-- Equilibrium equation $\gamma y^* + w f(y^*) = I$ for the delayed negative feedback model
-(`\eqref{equilibrium}`, `main.tex:117`). -/
+(Eq. (2.2), `main.tex:117`). -/
 def IsDNFEquilibrium (I γ w : ℝ) (f : ℝ → ℝ) (yStar : ℝ) : Prop :=
   γ * yStar + w * f yStar = I
 
@@ -331,8 +336,8 @@ theorem isDNFEquilibrium_iff {I γ w : ℝ} {f : ℝ → ℝ} {yStar : ℝ} :
     IsDNFEquilibrium I γ w f yStar ↔ γ * yStar + w * f yStar = I := by
   rw [isDNFEquilibrium_def]
 
-/-- A constant function $y(t) \equiv y^*$ solves `\eqref{DNF1}` if and only if $y^*$ satisfies the
-equilibrium condition `\eqref{equilibrium}` (`main.tex:114-118`). -/
+/-- A constant function $y(t) \equiv y^*$ solves Eq. (2.1) if and only if $y^*$ satisfies the
+equilibrium condition Eq. (2.2) (`main.tex:114-118`). -/
 theorem isDNFSolution_const_iff_isDNFEquilibrium (I γ w τ : ℝ) (f : ℝ → ℝ) (yStar : ℝ) :
     IsDNFSolution I γ w τ f (fun _ ↦ yStar) ↔ IsDNFEquilibrium I γ w f yStar := by
   rw [isDNFSolution_iff, isDNFEquilibrium_iff]
@@ -348,7 +353,7 @@ theorem isDNFSolution_const_iff_isDNFEquilibrium (I γ w τ : ℝ) (f : ℝ → 
     exact hasDerivAt_const t yStar
 
 /-- Existence and uniqueness of a nonnegative equilibrium $y^* \ge 0$ satisfying
-$\gamma y^* + w f(y^*) = I$ (`\eqref{equilibrium}`, `main.tex:117`) for the Hill function
+$\gamma y^* + w f(y^*) = I$ (Eq. (2.2), `main.tex:117`) for the Hill function
 $f(y) = \frac{y^n}{K^n + y^n}$ when $I \ge 0$, $\gamma > 0$, $w \ge 0$, $K > 0$, and $n \ge 1$. -/
 theorem existsUnique_isDNFEquilibrium_hillFunction {I γ w K : ℝ} {n : ℕ}
     (hI : 0 ≤ I) (hγ : 0 < γ) (hw : 0 ≤ w) (hK : 0 < K) (hn : 1 ≤ n) :
@@ -476,7 +481,7 @@ theorem isComplexLinearizedDNFSolution_iff {γ w fp τ : ℝ} {u : ℝ → ℂ} 
   rw [isComplexLinearizedDNFSolution_def]
 
 /-- Characteristic eigenvalue equation $\lambda = -\gamma - a e^{-\lambda \tau}$ (with
-$a = w f'(y^*)$) for the linearized single-delay equation (`\eqref{evalue}`, `main.tex:125`). -/
+$a = w f'(y^*)$) for the linearized single-delay equation (Eq. (2.3), `main.tex:125`). -/
 def IsSingleDelayEigenvalue (γ a τ : ℝ) (lam : ℂ) : Prop :=
   lam = -(γ : ℂ) - (a : ℂ) * Complex.exp (-lam * (τ : ℂ))
 
@@ -493,7 +498,7 @@ theorem isSingleDelayEigenvalue_iff {γ a τ : ℝ} {lam : ℂ} :
 
 /-- The exponential mode $u(t) = K e^{\lambda t}$ ($K \neq 0$) solves the linearized delayed
 negative feedback equation if and only if $\lambda$ satisfies the eigenvalue equation
-`\eqref{evalue}` (`main.tex:123-126`). -/
+Eq. (2.3) (`main.tex:123-126`). -/
 theorem isComplexLinearizedDNFSolution_exp_iff {γ w fp τ : ℝ} {K lam : ℂ} (hK : K ≠ 0) :
     IsComplexLinearizedDNFSolution γ w fp τ (fun t : ℝ ↦ K * Complex.exp (lam * (t : ℂ))) ↔
       IsSingleDelayEigenvalue γ (w * fp) τ lam := by
@@ -528,7 +533,7 @@ theorem isComplexLinearizedDNFSolution_exp_iff {γ w fp τ : ℝ} {K lam : ℂ} 
     rw [hexp_sub t]
     linear_combination (K * Complex.exp (lam * (t : ℂ))) * heig
 
-/-- Complex conjugate symmetry of the single-delay characteristic equation `\eqref{evalue}`
+/-- Complex conjugate symmetry of the single-delay characteristic equation Eq. (2.3)
 (`main.tex:125, 137`): $\overline{\lambda}$ is a characteristic root if and only if $\lambda$ is.
 -/
 theorem isSingleDelayEigenvalue_conj {γ a τ : ℝ} {lam : ℂ} :
@@ -549,7 +554,7 @@ theorem isSingleDelayEigenvalue_conj {γ a τ : ℝ} {lam : ℂ} :
 
 /-- Single-delay Hopf bifurcation conditions $\omega = a \sin(\omega \tau)$ and
 $-\gamma = a \cos(\omega \tau)$ (with $a = w f'(y^*)$) obtained by setting $\lambda = i \omega$
-in `\eqref{evalue}` (`\eqref{hopf1}`, `main.tex:130-136`). -/
+in Eq. (2.3) (Eq. (2.4), `main.tex:130-136`). -/
 def IsSingleDelayHopf (γ a τ ω : ℝ) : Prop :=
   ω = a * Real.sin (ω * τ) ∧ -γ = a * Real.cos (ω * τ)
 
@@ -565,8 +570,8 @@ theorem isSingleDelayHopf_iff {γ a τ ω : ℝ} :
   rw [isSingleDelayHopf_def]
 
 /-- A purely imaginary eigenvalue $\lambda = i \omega$ ($\omega \in \mathbb{R}$) satisfies
-`\eqref{evalue}` if and only if $(\gamma, a, \tau, \omega)$ satisfies the Hopf bifurcation
-conditions `\eqref{hopf1}` (`main.tex:129-136`). -/
+Eq. (2.3) if and only if $(\gamma, a, \tau, \omega)$ satisfies the Hopf bifurcation
+conditions Eq. (2.4) (`main.tex:129-136`). -/
 theorem isSingleDelayEigenvalue_I_mul_iff_isSingleDelayHopf (γ a τ ω : ℝ) :
     IsSingleDelayEigenvalue γ a τ (Complex.I * (ω : ℂ)) ↔ IsSingleDelayHopf γ a τ ω := by
   rw [isSingleDelayEigenvalue_iff, isSingleDelayHopf_iff]
@@ -590,7 +595,7 @@ theorem isSingleDelayEigenvalue_I_mul_iff_isSingleDelayHopf (γ a τ ω : ℝ) :
     constructor <;> linarith
 
 /-- The first two Hopf conditions $\omega = a \sin(\omega \tau)$ and $-\gamma = a \cos(\omega \tau)$
-imply the third Hopf condition $-\frac{\omega}{\gamma} = \tan(\omega \tau)$ (`\eqref{hopf1}`,
+imply the third Hopf condition $-\frac{\omega}{\gamma} = \tan(\omega \tau)$ (Eq. (2.4),
 `main.tex:134`) whenever $\gamma \neq 0$. -/
 theorem IsSingleDelayHopf.neg_div_eq_tan {γ a τ ω : ℝ}
     (h : IsSingleDelayHopf γ a τ ω) (hγ : γ ≠ 0) :
@@ -604,7 +609,7 @@ theorem IsSingleDelayHopf.neg_div_eq_tan {γ a τ ω : ℝ}
     ← hsin, ← hcos]
   ring
 
-/-- Squaring and adding the single-delay Hopf conditions `\eqref{hopf1}` yields the frequency-gain
+/-- Squaring and adding the single-delay Hopf conditions Eq. (2.4) yields the frequency-gain
 identity $\omega^2 + \gamma^2 = a^2$ (`main.tex:132-133`). -/
 theorem IsSingleDelayHopf.sq_add_sq_eq {γ a τ ω : ℝ} (h : IsSingleDelayHopf γ a τ ω) :
     ω ^ 2 + γ ^ 2 = a ^ 2 := by
@@ -617,7 +622,7 @@ theorem IsSingleDelayHopf.sq_add_sq_eq {γ a τ ω : ℝ} (h : IsSingleDelayHopf
     _ = a ^ 2 * (Real.sin (ω * τ) ^ 2 + Real.cos (ω * τ) ^ 2) := by ring
     _ = a ^ 2 := by rw [Real.sin_sq_add_cos_sq, mul_one]
 
-/-- In the absence of delay ($\tau = 0$), the Hopf conditions `\eqref{hopf1}` force $\omega = 0$
+/-- In the absence of delay ($\tau = 0$), the Hopf conditions Eq. (2.4) force $\omega = 0$
 and cannot be satisfied when $\gamma > 0$ and $a = w f'(y^*) \ge 0$ (`main.tex:137`). -/
 theorem not_isSingleDelayHopf_zero_delay {γ a ω : ℝ} (hγ : 0 < γ) (ha : 0 ≤ a) :
     ¬ IsSingleDelayHopf γ a 0 ω := by
@@ -626,7 +631,7 @@ theorem not_isSingleDelayHopf_zero_delay {γ a ω : ℝ} (hγ : 0 < γ) (ha : 0 
   linarith
 
 /-- At zero delay $\tau = 0$, every root of the single-delay characteristic equation
-`\eqref{evalue}` is real and strictly negative when $\gamma > 0$ and $a \ge 0$ (`main.tex:137`). -/
+Eq. (2.3) is real and strictly negative when $\gamma > 0$ and $a \ge 0$ (`main.tex:137`). -/
 theorem isSingleDelayEigenvalue_zero_delay_re_neg {γ a : ℝ} {lam : ℂ}
     (hγ : 0 < γ) (ha : 0 ≤ a) (h : IsSingleDelayEigenvalue γ a 0 lam) :
     lam.re < 0 ∧ lam.im = 0 := by
@@ -637,7 +642,7 @@ theorem isSingleDelayEigenvalue_zero_delay_re_neg {γ a : ℝ} {lam : ℂ}
   linarith
 
 /-- When $|a| \le \gamma$, no positive frequency $\omega > 0$ can satisfy the single-delay Hopf
-conditions `\eqref{hopf1}` for any delay $\tau \in \mathbb{R}$. -/
+conditions Eq. (2.4) for any delay $\tau \in \mathbb{R}$. -/
 theorem not_exists_pos_isSingleDelayHopf_of_le {γ a : ℝ} (ha : |a| ≤ γ) :
     ¬ ∃ ω > 0, ∃ τ > 0, IsSingleDelayHopf γ a τ ω := by
   rintro ⟨ω, hω, τ, _, hhopf⟩
@@ -649,7 +654,7 @@ theorem not_exists_pos_isSingleDelayHopf_of_le {γ a : ℝ} (ha : |a| ≤ γ) :
   linarith
 
 /-- When $\gamma > 0$, $|a| < \gamma$, and $\tau \ge 0$, every complex root $\lambda$ of the
-single-delay characteristic equation `\eqref{evalue}` lies strictly in the open left half-plane
+single-delay characteristic equation Eq. (2.3) lies strictly in the open left half-plane
 $\mathrm{Re}(\lambda) < 0$ (`main.tex:125, 137`). -/
 theorem singleDelayEigenvalue_re_neg_of_lt_gain {γ a τ : ℝ} {lam : ℂ}
     (hγ : 0 < γ) (ha : |a| < γ) (hτ : 0 ≤ τ) (heig : IsSingleDelayEigenvalue γ a τ lam) :
@@ -753,7 +758,7 @@ theorem singleDelayHopfDelay_pos {γ a : ℝ} (hγ : 0 < γ) (ha : γ < a) :
   exact div_pos (hpi.trans hθ) (singleDelayHopfFreq_pos hγ.le ha)
 
 /-- When $0 < \gamma < a$, the critical pair $(\omega_c, \tau_c)$ satisfies the single-delay Hopf
-bifurcation conditions `\eqref{hopf1}` (`main.tex:137-138`). -/
+bifurcation conditions Eq. (2.4) (`main.tex:137-138`). -/
 theorem isSingleDelayHopf_singleDelayHopfDelay {γ a : ℝ} (hγ : 0 < γ) (ha : γ < a) :
     IsSingleDelayHopf γ a (singleDelayHopfDelay γ a) (singleDelayHopfFreq γ a) := by
   have ha0 : 0 < a := hγ.trans ha
@@ -776,7 +781,7 @@ theorem isSingleDelayHopf_singleDelayHopfDelay {γ a : ℝ} (hγ : 0 < γ) (ha :
   · exact (mul_div_cancel₀ (-γ) ha0.ne').symm
 
 /-- Necessary and sufficient condition for the existence of a positive Hopf pair
-$(\omega_c, \tau_c)$ with $\omega_c > 0$ and $\tau_c > 0$ satisfying `\eqref{hopf1}` when
+$(\omega_c, \tau_c)$ with $\omega_c > 0$ and $\tau_c > 0$ satisfying Eq. (2.4) when
 $\gamma > 0$ and $a \ge 0$: such a pair exists if and only if $a > \gamma$ (`main.tex:130-138`). -/
 theorem exists_pos_isSingleDelayHopf_iff {γ a : ℝ} (hγ : 0 < γ) (ha : 0 ≤ a) :
     (∃ ω > 0, ∃ τ > 0, IsSingleDelayHopf γ a τ ω) ↔ γ < a := by
@@ -925,7 +930,7 @@ private theorem singleDelayEigenvalue_re_neg_of_lt_hopfDelay_im_nonneg {γ a τ 
     linarith
 
 /-- When $0 < \gamma < a$, for every subcritical delay $0 \le \tau < \tau_c$, every complex root
-$\lambda$ of the single-delay characteristic equation `\eqref{evalue}` lies strictly in the open
+$\lambda$ of the single-delay characteristic equation Eq. (2.3) lies strictly in the open
 left half-plane $\mathrm{Re}(\lambda) < 0$ (`main.tex:137-141`). -/
 theorem singleDelayEigenvalue_re_neg_of_lt_hopfDelay {γ a τ : ℝ} {lam : ℂ}
     (hγ : 0 < γ) (ha : γ < a) (hτ0 : 0 ≤ τ) (hτ : τ < singleDelayHopfDelay γ a)
@@ -945,7 +950,7 @@ theorem singleDelayEigenvalue_re_neg_of_lt_hopfDelay {γ a τ : ℝ} {lam : ℂ}
     rwa [Complex.conj_re] at hre_conj
 
 /-- When $0 < \gamma < a$, for **every** supercritical delay $\tau > \tau_c$, the single-delay
-characteristic equation `\eqref{evalue}` admits a complex eigenvalue $\lambda$ with strictly
+characteristic equation Eq. (2.3) admits a complex eigenvalue $\lambda$ with strictly
 positive real part $\mathrm{Re}(\lambda) > 0$ (`main.tex:137-141, 169`). -/
 theorem exists_isSingleDelayEigenvalue_re_pos_of_gt_hopfDelay {γ a τ : ℝ}
     (hγ : 0 < γ) (ha : γ < a) (hτ : singleDelayHopfDelay γ a < τ) :
@@ -1084,7 +1089,7 @@ theorem exists_isSingleDelayEigenvalue_re_pos_of_gt_hopfDelay {γ a τ : ℝ}
   constructor <;> linarith
 
 /-- When $0 < \gamma < a$, there exists a supercritical delay $\tau > \tau_c$ such that the
-single-delay characteristic equation `\eqref{evalue}` admits a complex eigenvalue $\lambda$ with
+single-delay characteristic equation Eq. (2.3) admits a complex eigenvalue $\lambda$ with
 strictly positive real part $\mathrm{Re}(\lambda) > 0$ (`main.tex:137-141`). -/
 theorem exists_supercritical_isSingleDelayEigenvalue_re_pos {γ a : ℝ}
     (hγ : 0 < γ) (ha : γ < a) :
@@ -1093,29 +1098,117 @@ theorem exists_supercritical_isSingleDelayEigenvalue_re_pos {γ a : ℝ}
   ⟨singleDelayHopfDelay γ a + 1, by linarith,
     exists_isSingleDelayEigenvalue_re_pos_of_gt_hopfDelay hγ ha (by linarith)⟩
 
-/-! ### Subsections 2.2 & 2.3: Stochastic Switching and Master Equations (`\eqref{dde1}`,
-`\eqref{master1}`, `\eqref{master2}`) -/
+/-! ### Subsections 2.2 & 2.3: Stochastic Switching and Master Equations (Eq. (2.7),
+Eq. (2.8), Eq. (2.9)) -/
 
 /-- General autonomous delay differential equation
-$\frac{\mathrm{d}y}{\mathrm{d}t} = G(y(t), y(t - \tau(t)))$ with a time-varying delay trajectory
-$\tau : \mathbb{R} \to \mathbb{R}$ (`\eqref{dde1}`, `main.tex:148`). -/
+$\frac{\mathrm{d}y}{\mathrm{d}t} = G(y(t), y(t - \tau(t)))$ with a piecewise-deterministic
+time-varying delay trajectory $\tau : \mathbb{R} \to \mathbb{R}$ (Eq. (2.7), `main.tex:148`):
+the state $y$ is continuous across switching events and solves the DDE at every continuity point
+of $\tau$ (i.e., between switching times). -/
 def IsSwitchedDDESolution (G : ℝ → ℝ → ℝ) (τ y : ℝ → ℝ) : Prop :=
-  ∀ t : ℝ, HasDerivAt y (G (y t) (y (t - τ t))) t
+  Continuous y ∧ ∀ t : ℝ, ContinuousAt τ t → HasDerivAt y (G (y t) (y (t - τ t))) t
 
 theorem isSwitchedDDESolution_def (G : ℝ → ℝ → ℝ) (τ y : ℝ → ℝ) :
     IsSwitchedDDESolution G τ y =
-      (∀ t : ℝ, HasDerivAt y (G (y t) (y (t - τ t))) t) := by
+      (Continuous y ∧ ∀ t : ℝ, ContinuousAt τ t → HasDerivAt y (G (y t) (y (t - τ t))) t) := by
   rfl
 
-@[simp]
 theorem isSwitchedDDESolution_iff {G : ℝ → ℝ → ℝ} {τ y : ℝ → ℝ} :
     IsSwitchedDDESolution G τ y ↔
-      ∀ t : ℝ, HasDerivAt y (G (y t) (y (t - τ t))) t := by
+      Continuous y ∧ ∀ t : ℝ, ContinuousAt τ t → HasDerivAt y (G (y t) (y (t - τ t))) t := by
   rw [isSwitchedDDESolution_def]
+
+/-- For a constant delay $\tau(t) \equiv \tau_0$, `IsSwitchedDDESolution` reduces to global
+differentiability satisfying the fixed-delay DDE everywhere. -/
+theorem isSwitchedDDESolution_const_iff (G : ℝ → ℝ → ℝ) (τ₀ : ℝ) (y : ℝ → ℝ) :
+    IsSwitchedDDESolution G (fun _ ↦ τ₀) y ↔
+      ∀ t : ℝ, HasDerivAt y (G (y t) (y (t - τ₀))) t := by
+  rw [isSwitchedDDESolution_iff]
+  constructor
+  · intro ⟨_, h⟩ t
+    exact h t continuousAt_const
+  · intro h
+    exact ⟨continuous_iff_continuousAt.mpr fun t ↦ (h t).continuousAt, fun t _ ↦ h t⟩
+
+/-- At any right-constant jump time $t_0$ of $\tau$ (where $\tau$ is constant on
+$[t_0, t_0 + \delta)$ for some $\delta > 0$), any continuous `IsSwitchedDDESolution` for continuous
+$G$ automatically satisfies the right-hand derivative equation
+$\frac{\mathrm{d}^+ y}{\mathrm{d}t}(t_0) = G(y(t_0), y(t_0 - \tau(t_0)))$ (`main.tex:148-154`). -/
+theorem hasDerivWithinAt_Ici_of_isSwitchedDDESolution {G : ℝ → ℝ → ℝ} {τ y : ℝ → ℝ}
+    (hsol : IsSwitchedDDESolution G τ y) (hG : Continuous (Function.uncurry G))
+    {t₀ δ : ℝ} (hδ : 0 < δ) (hτ_const : ∀ t ∈ Set.Ico t₀ (t₀ + δ), τ t = τ t₀) :
+    HasDerivWithinAt y (G (y t₀) (y (t₀ - τ t₀))) (Set.Ici t₀) t₀ := by
+  rw [hasDerivWithinAt_iff_tendsto_slope]
+  set d : ℝ := G (y t₀) (y (t₀ - τ t₀))
+  have hrhs_cont : ContinuousAt (fun s ↦ G (y s) (y (s - τ t₀))) t₀ := by
+    have hpair : Continuous (fun s ↦ (y s, y (s - τ t₀))) :=
+      hsol.1.prodMk (hsol.1.comp (continuous_id.sub continuous_const))
+    exact (hG.comp hpair).continuousAt
+  have hslope_tendsto : Filter.Tendsto (fun s ↦ G (y s) (y (s - τ t₀))) (𝓝[>] t₀) (𝓝 d) :=
+    hrhs_cont.continuousWithinAt
+  rw [Metric.tendsto_nhdsWithin_nhds]
+  intro ε hε
+  obtain ⟨η, hη_pos, hη⟩ := Metric.tendsto_nhdsWithin_nhds.mp hslope_tendsto (ε / 2) (half_pos hε)
+  refine ⟨min δ η, lt_min hδ hη_pos, ?_⟩
+  intro t ht hdist
+  have ht_gt : t₀ < t := lt_of_le_of_ne ht.1 (Ne.symm ht.2)
+  have ht_lt : t < t₀ + min δ η := by
+    rw [Real.dist_eq, abs_of_pos (sub_pos.mpr ht_gt)] at hdist; linarith
+  have hlt_δ : t < t₀ + δ := lt_of_lt_of_le ht_lt (by linarith [min_le_left δ η])
+  have hlt_η : t < t₀ + η := lt_of_lt_of_le ht_lt (by linarith [min_le_right δ η])
+  let g : ℝ → ℝ := fun u ↦ y u - d * u
+  have hg_on : ∀ u ∈ Set.Ioo t₀ (t₀ + δ), HasDerivAt g (G (y u) (y (u - τ t₀)) - d) u := by
+    intro u hu
+    have hτ_cont : ContinuousAt τ u := by
+      refine (continuousAt_const (y := τ t₀)).congr ?_
+      filter_upwards [IsOpen.mem_nhds isOpen_Ioo hu] with v hv
+      exact (hτ_const v ⟨hv.1.le, hv.2⟩).symm
+    have hy_u := hsol.2 u hτ_cont
+    rw [hτ_const u ⟨hu.1.le, hu.2⟩] at hy_u
+    convert hy_u.sub ((hasDerivAt_id' u).const_mul d) using 1
+    simp [mul_one]
+  have hg_est : ∀ r ∈ Set.Ioo (0 : ℝ) (t - t₀),
+      ‖g t - g (t₀ + r)‖ ≤ (ε / 2) * (t - (t₀ + r)) := by
+    intro r ⟨hr0, hrt⟩
+    have hg_diff : ∀ u ∈ Set.Icc (t₀ + r) t, DifferentiableAt ℝ g u :=
+      fun u ⟨hu1, hu2⟩ ↦ (hg_on u ⟨by linarith, hu2.trans_lt hlt_δ⟩).differentiableAt
+    have hg_bound : ∀ u ∈ Set.Icc (t₀ + r) t, ‖deriv g u‖ ≤ ε / 2 := by
+      intro u ⟨hu1, hu2⟩
+      rw [(hg_on u ⟨by linarith, hu2.trans_lt hlt_δ⟩).deriv]
+      have hu_dist : dist u t₀ < η := by
+        rw [Real.dist_eq, abs_of_pos (by linarith)]
+        linarith
+      exact (hη (show t₀ < u by linarith) hu_dist).le
+    have hmvt := (convex_Icc (t₀ + r) t).norm_image_sub_le_of_norm_deriv_le hg_diff hg_bound
+      (⟨le_rfl, by linarith⟩ : t₀ + r ∈ Set.Icc (t₀ + r) t)
+      (⟨by linarith, le_rfl⟩ : t ∈ Set.Icc (t₀ + r) t)
+    rwa [Real.norm_of_nonneg (by linarith : 0 ≤ t - (t₀ + r))] at hmvt
+  have hlim_l : Filter.Tendsto (fun r : ℝ ↦ ‖g t - g (t₀ + r)‖) (𝓝[>] 0) (𝓝 ‖g t - g t₀‖) := by
+    have hg_cont : Continuous g := hsol.1.sub (continuous_const.mul continuous_id)
+    have h1 : Filter.Tendsto (fun r : ℝ ↦ t₀ + r) (𝓝[>] 0) (𝓝 (t₀ + 0)) :=
+      (continuous_const.add continuous_id).continuousWithinAt
+    rw [add_zero] at h1
+    exact ((continuous_norm.comp (continuous_const.sub hg_cont)).tendsto t₀).comp h1
+  have hlim_r : Filter.Tendsto (fun r : ℝ ↦ (ε / 2) * (t - (t₀ + r))) (𝓝[>] 0)
+      (𝓝 ((ε / 2) * (t - t₀))) := by
+    have hcont_r : Continuous (fun r : ℝ ↦ (ε / 2) * (t - (t₀ + r))) :=
+      continuous_const.mul (continuous_const.sub (continuous_const.add continuous_id))
+    simpa using (hcont_r.tendsto 0).mono_left nhdsWithin_le_nhds
+  have hle_lim : ‖g t - g t₀‖ ≤ (ε / 2) * (t - t₀) := by
+    refine le_of_tendsto_of_tendsto hlim_l hlim_r ?_
+    filter_upwards [Ioo_mem_nhdsGT (sub_pos.mpr ht_gt)] with r hr
+    exact hg_est r hr
+  have hslope_eq : slope y t₀ t - d = (g t - g t₀) / (t - t₀) := by
+    dsimp [g, slope]; field_simp [(sub_pos.mpr ht_gt).ne']; ring
+  rw [Real.dist_eq, hslope_eq, abs_div, abs_of_pos (sub_pos.mpr ht_gt),
+    div_lt_iff₀ (sub_pos.mpr ht_gt)]
+  have hnorm_eq : |g t - g t₀| = ‖g t - g t₀‖ := rfl
+  nlinarith [sub_pos.mpr ht_gt]
 
 /-- Right-hand side $\sum_{j \neq i} (\mathcal{W}_{j \to i} Q_j - \mathcal{W}_{i \to j} Q_i)$ of
 the $N$-state continuous-time Markov chain master equation governing the delay distribution
-(`\eqref{master1}`, `main.tex:152`). -/
+(Eq. (2.8), `main.tex:152`). -/
 def masterRHS {N : ℕ} (W : Fin N → Fin N → ℝ) (Q : Fin N → ℝ) (i : Fin N) : ℝ :=
   ∑ j ∈ Finset.univ.erase i, (W j i * Q j - W i j * Q i)
 
@@ -1128,7 +1221,7 @@ theorem masterRHS_apply {N : ℕ} (W : Fin N → Fin N → ℝ) (Q : Fin N → �
     masterRHS W Q i = ∑ j ∈ Finset.univ.erase i, (W j i * Q j - W i j * Q i) := by
   rw [masterRHS_def]
 
-/-- The master equation `\eqref{master1}` can be written as a sum over all $j \in \mathrm{Fin}\,N$
+/-- The master equation Eq. (2.8) can be written as a sum over all $j \in \mathrm{Fin}\,N$
 because the $j = i$ summand $\mathcal{W}_{i \to i} Q_i - \mathcal{W}_{i \to i} Q_i$ vanishes. -/
 theorem masterRHS_eq_sum_univ {N : ℕ} (W : Fin N → Fin N → ℝ) (Q : Fin N → ℝ) (i : Fin N) :
     masterRHS W Q i = ∑ j : Fin N, (W j i * Q j - W i j * Q i) := by
@@ -1136,7 +1229,7 @@ theorem masterRHS_eq_sum_univ {N : ℕ} (W : Fin N → Fin N → ℝ) (Q : Fin N
     (Finset.mem_univ i)]
   ring
 
-/-- The $N$-state master equation `\eqref{master1}` conserves total probability:
+/-- The $N$-state master equation Eq. (2.8) conserves total probability:
 $\sum_{i=1}^N \frac{\mathrm{d}Q}{\mathrm{d}t}(\tau_i, t) = 0$ (`main.tex:151-153, 169`). -/
 theorem sum_masterRHS_eq_zero {N : ℕ} (W : Fin N → Fin N → ℝ) (Q : Fin N → ℝ) :
     ∑ i : Fin N, masterRHS W Q i = 0 := by
@@ -1146,7 +1239,7 @@ theorem sum_masterRHS_eq_zero {N : ℕ} (W : Fin N → Fin N → ℝ) (Q : Fin N
 
 /-- Predicate that a time-dependent state distribution
 $Q : \mathbb{R} \to \mathrm{Fin}\,N \to \mathbb{R}$ solves the $N$-state master equation
-`\eqref{master1}` (`main.tex:152`). -/
+Eq. (2.8) (`main.tex:152`). -/
 def IsMasterSolution {N : ℕ} (W : Fin N → Fin N → ℝ) (Q : ℝ → Fin N → ℝ) : Prop :=
   ∀ t : ℝ, ∀ i : Fin N, HasDerivAt (fun s ↦ Q s i) (masterRHS W (Q t) i) t
 
@@ -1161,7 +1254,7 @@ theorem isMasterSolution_iff {N : ℕ} {W : Fin N → Fin N → ℝ} {Q : ℝ �
       ∀ t : ℝ, ∀ i : Fin N, HasDerivAt (fun s ↦ Q s i) (masterRHS W (Q t) i) t := by
   rw [isMasterSolution_def]
 
-/-- For any solution $Q(t)$ of the master equation `\eqref{master1}`, the total probability
+/-- For any solution $Q(t)$ of the master equation Eq. (2.8), the total probability
 $\sum_{i=1}^N Q(\tau_i, t)$ has zero time derivative at every $t \in \mathbb{R}$
 (`main.tex:152, 169`). -/
 theorem hasDerivAt_sum_of_isMasterSolution {N : ℕ} {W : Fin N → Fin N → ℝ}
@@ -1211,15 +1304,15 @@ theorem twoStatePropensity_one_one (α β : ℝ) :
   rw [twoStatePropensity_def]
   simp
 
-/-- For the two-state Markov process, the first component of `\eqref{master1}` evaluates to
-$\beta Q(\tau_2, t) - \alpha Q(\tau_1, t)$ (`\eqref{master2}`, `main.tex:167`). -/
+/-- For the two-state Markov process, the first component of Eq. (2.8) evaluates to
+$\beta Q(\tau_2, t) - \alpha Q(\tau_1, t)$ (Eq. (2.9), `main.tex:167`). -/
 theorem masterRHS_twoState_zero (α β : ℝ) (Q : Fin 2 → ℝ) :
     masterRHS (twoStatePropensity α β) Q 0 = β * Q 1 - α * Q 0 := by
   rw [masterRHS_eq_sum_univ, Fin.sum_univ_two]
   simp only [twoStatePropensity_zero_zero, zero_mul, sub_self, twoStatePropensity_one_zero,
     twoStatePropensity_zero_one, zero_add]
 
-/-- For the two-state Markov process, the second component of `\eqref{master1}` evaluates to
+/-- For the two-state Markov process, the second component of Eq. (2.8) evaluates to
 $\alpha Q(\tau_1, t) - \beta Q(\tau_2, t)$ (`main.tex:167, 276`). -/
 theorem masterRHS_twoState_one (α β : ℝ) (Q : Fin 2 → ℝ) :
     masterRHS (twoStatePropensity α β) Q 1 = α * Q 0 - β * Q 1 := by
@@ -1227,7 +1320,7 @@ theorem masterRHS_twoState_one (α β : ℝ) (Q : Fin 2 → ℝ) :
   simp only [twoStatePropensity_zero_one, twoStatePropensity_one_zero, twoStatePropensity_one_one,
     zero_mul, sub_self, add_zero]
 
-/-- When $Q(\tau_1, t) + Q(\tau_2, t) = 1$, the two-state master equation `\eqref{master2}`
+/-- When $Q(\tau_1, t) + Q(\tau_2, t) = 1$, the two-state master equation Eq. (2.9)
 simplifies to $\frac{\mathrm{d}Q(\tau_1, t)}{\mathrm{d}t} = \beta - (\alpha + \beta) Q(\tau_1, t)$
 (`main.tex:167-169`). -/
 theorem masterRHS_twoState_eq_of_sum_eq_one (α β : ℝ) {Q : Fin 2 → ℝ}
@@ -1297,8 +1390,8 @@ theorem exists_isMasterSolution_twoState_nontrivial {α β : ℝ} (hα : 0 < α)
     linarith
 
 /-- Non-degenerate joint-hypothesis witness exhibiting a strictly positive steady state $y^* > 0$
-that simultaneously solves the single-delay negative feedback equation `\eqref{DNF1}`
-(`IsDNFSolution`) and the switched delay equation `\eqref{dde1}` (`IsSwitchedDDESolution`) for
+that simultaneously solves the single-delay negative feedback equation Eq. (2.1)
+(`IsDNFSolution`) and the switched delay equation Eq. (2.7) (`IsSwitchedDDESolution`) for
 the Figure 1b / Figure 4 Hill parameters $I = 10$, $\gamma = 1$, $w = 9.5 = 19/2$, $\tau = 1$,
 $K = 2$, and $n = 4$ (`main.tex:106, 110, 117, 148`). -/
 theorem exists_isDNFSolution_and_switched_hillFunction :
@@ -1317,7 +1410,80 @@ theorem exists_isDNFSolution_and_switched_hillFunction :
     norm_num at heq
   have hsol : IsDNFSolution 10 1 (19 / 2) 1 (hillFunction 2 4) (fun _ ↦ yStar) :=
     (isDNFSolution_const_iff_isDNFEquilibrium 10 1 (19 / 2) 1 (hillFunction 2 4) yStar).mpr heq
-  exact ⟨yStar, hy_pos, hsol, isSwitchedDDESolution_iff.mpr (isDNFSolution_iff.mp hsol)⟩
+  exact ⟨yStar, hy_pos, hsol,
+    (isSwitchedDDESolution_const_iff _ 1 _).mpr (isDNFSolution_iff.mp hsol)⟩
+
+/-- Non-degenerate non-constant piecewise-deterministic witness for `IsSwitchedDDESolution`
+(Eq. (2.7), `main.tex:146-154`): for the delay trajectory switching at $t = 0$ from
+$\tau_1 = 2$ to $\tau_2 = 1$, the continuous non-constant trajectory $y(t) = \min(t, 0)$ solves
+Eq. (2.7) for $G(u, v) = \min(1, \max(0, -1 - v))$ at every continuity point $t \neq 0$
+and has a genuine corner ($\neg \mathrm{DifferentiableAt}\,\mathbb{R}\,y\,0$) at the jump time
+$t = 0$. -/
+theorem exists_isSwitchedDDESolution_piecewise_nontrivial :
+    ∃ y : ℝ → ℝ,
+      IsSwitchedDDESolution (fun _ v ↦ min 1 (max 0 (-1 - v)))
+        (fun t ↦ if t < 0 then 2 else 1) y ∧
+      y (-1) ≠ y 0 ∧ ¬ DifferentiableAt ℝ y 0 := by
+  let G : ℝ → ℝ → ℝ := fun _ v ↦ min 1 (max 0 (-1 - v))
+  let τ : ℝ → ℝ := fun t ↦ if t < 0 then 2 else 1
+  let y : ℝ → ℝ := fun t ↦ min t 0
+  have hcont : Continuous y := continuous_id.min continuous_const
+  have hsol : IsSwitchedDDESolution G τ y := by
+    refine ⟨hcont, fun t ht_cont ↦ ?_⟩
+    have ht_ne : t ≠ 0 := by
+      rintro rfl
+      have hlim := ht_cont.tendsto.mono_left (nhdsWithin_le_nhds (s := Set.Iio 0))
+      have hev : ∀ s ∈ Set.Iio (0 : ℝ), τ s = 2 := fun s (hs : s < 0) ↦ by simp [τ, hs]
+      have h2 : Filter.Tendsto τ (𝓝[<] (0 : ℝ)) (𝓝 2) :=
+        tendsto_const_nhds.congr'
+          (by filter_upwards [self_mem_nhdsWithin] with s hs; exact (hev s hs).symm)
+      have hcontr : (2 : ℝ) = 1 := tendsto_nhds_unique h2 (by simpa [τ] using hlim)
+      norm_num at hcontr
+    rcases lt_or_gt_of_ne ht_ne with ht_neg | ht_pos
+    · have hτt : τ t = 2 := by simp [τ, ht_neg]
+      have hy_eq : y =ᶠ[𝓝 t] id := by
+        filter_upwards [Iio_mem_nhds ht_neg] with s hs
+        exact min_eq_left hs.le
+      have hderiv := (hasDerivAt_id' t).congr_of_eventuallyEq hy_eq
+      refine hderiv.congr_deriv ?_
+      have hyt2 : y (t - τ t) = t - 2 := by
+        rw [hτt]
+        exact min_eq_left (by linarith)
+      simp only [G, hyt2]
+      have harg : -1 - (t - 2) = 1 - t := by ring
+      rw [harg, max_eq_right (by linarith), min_eq_left (by linarith)]
+    · have hτt : τ t = 1 := by simp [τ, ht_pos.le]
+      have hy_eq : y =ᶠ[𝓝 t] fun _ ↦ (0 : ℝ) := by
+        filter_upwards [Ioi_mem_nhds ht_pos] with s hs
+        exact min_eq_right hs.le
+      have hderiv := (hasDerivAt_const t (0 : ℝ)).congr_of_eventuallyEq hy_eq
+      refine hderiv.congr_deriv ?_
+      have hyt1 : -1 ≤ y (t - τ t) := by
+        rw [hτt]
+        dsimp [y]
+        rcases le_total (t - 1) 0 with hle | hge
+        · rw [min_eq_left hle]; linarith
+        · rw [min_eq_right hge]; norm_num
+      have hmax : max (0 : ℝ) (-1 - y (t - τ t)) = 0 := max_eq_left (by linarith)
+      simp only [G, hmax, min_eq_right zero_le_one]
+  have hne : y (-1) ≠ y 0 := by norm_num [y]
+  have hnot_diff : ¬ DifferentiableAt ℝ y 0 := by
+    intro hdiff
+    have h0 := hdiff.hasDerivAt
+    have hleft : HasDerivWithinAt y 1 (Set.Iic 0) 0 :=
+      (hasDerivAt_id' (0 : ℝ)).hasDerivWithinAt.congr
+        (fun s hs ↦ min_eq_left hs) (min_eq_left le_rfl)
+    have hright : HasDerivWithinAt y 0 (Set.Ici 0) 0 :=
+      (hasDerivAt_const (0 : ℝ) (0 : ℝ)).hasDerivWithinAt.congr
+        (fun s hs ↦ min_eq_right hs) (min_eq_right le_rfl)
+    have h1 : derivWithin y (Set.Iic 0) 0 = 1 := hleft.derivWithin (uniqueDiffWithinAt_Iic 0)
+    have h1' : derivWithin y (Set.Iic 0) 0 = deriv y 0 :=
+      h0.hasDerivWithinAt.derivWithin (uniqueDiffWithinAt_Iic 0)
+    have h2 : derivWithin y (Set.Ici 0) 0 = 0 := hright.derivWithin (uniqueDiffWithinAt_Ici 0)
+    have h2' : derivWithin y (Set.Ici 0) 0 = deriv y 0 :=
+      h0.hasDerivWithinAt.derivWithin (uniqueDiffWithinAt_Ici 0)
+    linarith
+  exact ⟨y, hsol, hne, hnot_diff⟩
 
 end Papers.arxiv_2302_04754
 

@@ -15,39 +15,42 @@ public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import Papers.arxiv_2308_15318.EDMDConvergence
 public import Papers.arxiv_2308_15318.InvariantDynamics
 public import Papers.arxiv_2308_15318.MomentSDP
 
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
+import Mathlib.Topology.Algebra.MvPolynomial
 import TauCeti.Analysis.SpecialFunctions.Integrals.Basic
 
 /-!
 # Examples and Compiled-Source Discrepancies Verification
 
-This module formalizes Section 6 (`s:examples`) of Bramburger and Fantuzzi (`arXiv:2308.15318v1`),
-together with verification of the compiled-TeX erratum in Equation (29) and its sharp repair:
+This module formalizes Section 6 (`s:examples`) of Bramburger and Fantuzzi (`arXiv:2308.15318v2`),
+together with verification of Equation (6.1) and its quadratic repair:
 
 1. **Joint non-vacuity witness (`ss:logistic`, `sec:InvMeas`)**: explicit 1D Archimedean
    semialgebraic datum `logisticDomainData` for `[-1, 1]` with `σ₁(x) = 1 - x₀²` and `R = 1`,
    quadratic logistic map datum `logisticPolyMapData` for `f(x) = 2x² - 1`, forward invariance
-   of `[-1, 1]`, and joint feasibility of the atomic Dirac measure at `-1/2` for `MeasureLP`,
-   `MeasureSDP`, and `MeasureSDPExtended`.
-2. **The logistic map (`ss:logistic`, Eq. (29)–(32) and Remark 6.1)**:
-   - Disproof of the literal printed Equation (29) (`x_{n+1} = 2x_n - 1`): fails to preserve
+   of `[-1, 1]`, and joint feasibility of both the atomic Dirac measure at `-1/2` and the
+   atomless invariant arcsine measure `logisticArcsineMeasure` for `MeasureLP`, `MeasureSDP`,
+   and `MeasureSDPExtended`.
+2. **The logistic map (`ss:logistic`, Eq. (6.1)–(6.4) and Remark 6.1)**:
+   - Disproof of the literal printed Equation (6.1) (`x_{n+1} = 2x_n - 1`): fails to preserve
      `[-1, 1]`, does not fix `-1/2`, and does not preserve the arcsine density.
-   - Sharp repair `logisticMap x = 2 * x ^ 2 - 1`: preserves `[-1, 1]`, fixes `-1/2` and `1`,
-     admits the exact minimal period-3 orbit `{cos(2π/9), cos(4π/9), cos(8π/9)}`, and preserves
-     the arcsine density `ρ_*(x) = (π √(1 - x²))⁻¹` with CDF `R_*(x) = 1/2 + arcsin(x)/π` and
-     vanishing first moment `y₁ = 0`.
+   - Quadratic formulation `logisticMap x = 2 * x ^ 2 - 1`: preserves `[-1, 1]`, fixes `-1/2`
+     and `1`, admits the exact minimal period-3 orbit `{cos(2π/9), cos(4π/9), cos(8π/9)}`, and
+     preserves the arcsine density `ρ_*(x) = (π √(1 - x²))⁻¹` with CDF `R_*(x) = 1/2 + arcsin(x)/π`
+     and vanishing first moment `y₁ = 0`.
    - Remark 6.1 (`rem:ergodic-vs-not`): non-extremality (hence non-ergodicity) of convex
      combinations of distinct ergodic invariant probability measures while preserving linear
      objective values.
-3. **Stochastic double-well system (`ss:double-well`, Eq. (33)–(34))**: drift, potential,
+3. **Stochastic double-well system (`ss:double-well`, Eq. (6.5)–(6.6))**: drift, potential,
    unnormalized stationary density `ρ(x₁, x₂) = exp(-2 V(x₁, x₂) / σ²)`, exact verification of
    the stationary Fokker–Planck PDE, reflection symmetries across `x₂ = x₁` and `x₂ = -x₁`,
    deterministic equilibria `(±1/4, ±1/4)`, and global density peaks.
-4. **Rössler system (`ss:rossler`, Eq. (36)–(37))**: vector field, normalized moment-matching
+4. **Rössler system (`ss:rossler`, Eq. (6.7)–(6.8))**: vector field, normalized moment-matching
    objective, and the one-to-one correspondence between periodic points of a Poincaré return map
    and periodic orbits of the underlying continuous-time flow.
 
@@ -68,6 +71,7 @@ section NonVacuityWitness
 
 /-- One-dimensional Archimedean basic semialgebraic datum for `[-1, 1] ⊆ ℝ¹` defined by the
 single quadratic polynomial `σ₁(x) = 1 - x₀²` with Archimedean radius `R = 1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def logisticDomainData : SemialgebraicArchimedeanData 1 2 1 where
   sigma _ := (1 : MvPolynomial (Fin 1) ℝ) - X 0 ^ 2
   deg_le _ := by
@@ -103,6 +107,7 @@ theorem logisticDomainData_domain :
 
 /-- Polynomial map datum `PolyMapData 1 2` representing the quadratic logistic map
 `f(x₀) = 2 x₀² - 1` on `ℝ¹`. -/
+@[nolint defsWithUnderscore]
 noncomputable def logisticPolyMapData : PolyMapData 1 2 where
   comps _ := (2 : MvPolynomial (Fin 1) ℝ) * X 0 ^ 2 - 1
   deg_le _ := by
@@ -133,6 +138,7 @@ theorem logisticPolyMapData_mapsTo_domain :
   exact ⟨by nlinarith, by nlinarith⟩
 
 /-- Fixed point `x₀ = -1/2` in `ℝ¹` for the quadratic logistic map. -/
+@[nolint defsWithUnderscore]
 noncomputable def logisticNegHalfPoint : Fin 1 → ℝ := fun _ ↦ (-1 / 2 : ℝ)
 
 /-- Explicit definitional formula for `logisticNegHalfPoint`. -/
@@ -160,6 +166,7 @@ theorem logisticPolyMapData_evalMap_negHalf :
   norm_num
 
 /-- Atomic Dirac probability measure `δ_{-1/2}` on `ℝ¹`. -/
+@[nolint defsWithUnderscore]
 noncomputable def logisticDiracMeasure : Measure (Fin 1 → ℝ) :=
   Measure.dirac logisticNegHalfPoint
 
@@ -198,13 +205,450 @@ theorem logisticDiracMeasure_truncation_feasible_sdpExtended {k l : ℕ} (hk : 1
   logisticDiracMeasure_measureLPFeasible.truncation_feasible_sdpExtended
     logisticPolyMapData_mapsTo_domain hk hkl
 
+/-- Every defining polynomial of `logisticDomainData` is nonzero. -/
+theorem logisticDomainData_sigma_ne_zero (j : Fin 1) : logisticDomainData.sigma j ≠ 0 := by
+  intro h0
+  have hval := congrArg (eval (fun _ ↦ (0 : ℝ))) h0
+  simp at hval
+
+/-- The defining polynomial of `logisticDomainData` explicitly equals the ball polynomial
+`R² - ∑ᵢ Xᵢ²`. -/
+theorem logisticDomainData_exists_ball :
+    ∃ j₀ : Fin 1,
+      logisticDomainData.sigma j₀ =
+        (logisticDomainData.R : MvPolynomial (Fin 1) ℝ) ^ 2 - ∑ i : Fin 1, X i ^ 2 :=
+  ⟨0, by simp [Finset.univ_unique]⟩
+
+private lemma pullback_single_logistic (m : ℕ) :
+    logisticPolyMapData.pullbackPoly (monomial (Finsupp.single 0 m) (1 : ℝ)) =
+      ((2 : MvPolynomial (Fin 1) ℝ) * X 0 ^ 2 - 1) ^ m := by
+  rw [PolyMapData.pullbackPoly_def, bind₁_monomial]
+  by_cases hm : m = 0
+  · subst hm; simp
+  · simp [hm, logisticPolyMapData_comps]
+
+private lemma totalDegree_pullback_single_logistic_le (m : ℕ) :
+    (logisticPolyMapData.pullbackPoly (monomial (Finsupp.single 0 m) (1 : ℝ))).totalDegree ≤
+      2 * m :=
+  (logisticPolyMapData.totalDegree_pullbackPoly_le _).trans
+    (Nat.mul_le_mul_left 2
+      ((totalDegree_monomial (Finsupp.single (0 : Fin 1) m) (by norm_num : (1 : ℝ) ≠ 0)).le.trans
+        (by simp)))
+
+private lemma coeff_pullback_single_logistic_top (m : ℕ) :
+    (logisticPolyMapData.pullbackPoly (monomial (Finsupp.single 0 m) (1 : ℝ))).coeff
+      (Finsupp.single 0 (2 * m)) = (2 : ℝ) ^ m := by
+  rw [pullback_single_logistic]
+  induction m with
+  | zero => simp
+  | succ k ih =>
+    have hmul : ((2 : MvPolynomial (Fin 1) ℝ) * X 0 ^ 2 - 1) ^ (k + 1) =
+        C (2 : ℝ) * (((2 : MvPolynomial (Fin 1) ℝ) * X 0 ^ 2 - 1) ^ k * X 0 ^ 2) -
+          ((2 : MvPolynomial (Fin 1) ℝ) * X 0 ^ 2 - 1) ^ k := by
+      change ((2 : MvPolynomial (Fin 1) ℝ) * X 0 ^ 2 - 1) ^ (k + 1) =
+        (2 : MvPolynomial (Fin 1) ℝ) *
+            (((2 : MvPolynomial (Fin 1) ℝ) * X 0 ^ 2 - 1) ^ k * X 0 ^ 2) -
+          ((2 : MvPolynomial (Fin 1) ℝ) * X 0 ^ 2 - 1) ^ k
+      ring
+    rw [hmul, coeff_sub, coeff_C_mul]
+    have hlow : (((2 : MvPolynomial (Fin 1) ℝ) * X 0 ^ 2 - 1) ^ k).coeff
+        (Finsupp.single 0 (2 * (k + 1))) = 0 := by
+      by_contra hne
+      have hle := le_totalDegree (mem_support_iff.mpr hne)
+      have hdeg : (((2 : MvPolynomial (Fin 1) ℝ) * X 0 ^ 2 - 1) ^ k).totalDegree ≤ 2 * k := by
+        rw [← pullback_single_logistic]; exact totalDegree_pullback_single_logistic_le k
+      have : (Finsupp.single (0 : Fin 1) (2 * (k + 1))).degree ≤ 2 * k := hle.trans hdeg
+      simp only [Finsupp.degree_single] at this
+      omega
+    have hx2 : X (0 : Fin 1) ^ 2 = monomial (Finsupp.single 0 2) (1 : ℝ) := X_pow_eq_monomial
+    have hsplit : Finsupp.single (0 : Fin 1) (2 * (k + 1)) =
+        Finsupp.single 0 (2 * k) + Finsupp.single 0 2 := by
+      ext; simp; ring
+    rw [hlow, sub_zero]
+    nth_rw 2 [hx2]
+    rw [hsplit, coeff_mul_monomial, mul_one, ih]
+    ring
+
+/-- The quadratic logistic map `logisticPolyMapData` satisfies Assumption 4.1(i)
+(`PolyMapIndependentIncrements`). -/
+theorem logisticPolyMapData_independentIncrements :
+    PolyMapIndependentIncrements logisticPolyMapData := by
+  rw [polyMapIndependentIncrements_iff, linearIndependent_iff']
+  intro s g hg o₀ ho₀
+  by_contra hgo₀
+  let deg : Option {α : Fin 1 →₀ ℕ // α ≠ 0} → ℕ :=
+    fun o ↦ Option.elim o 0 (fun α ↦ 2 * α.1 0)
+  have hdeg_inj : Function.Injective deg := by
+    intro a b hab
+    cases a with
+    | none =>
+      cases b with
+      | none => rfl
+      | some β =>
+        have hβ0 : β.1 0 ≠ 0 := fun h ↦ β.2 (Finsupp.ext fun i ↦ by
+          obtain rfl : i = 0 := Fin.eq_zero i; exact h)
+        simp [deg] at hab; omega
+    | some α =>
+      cases b with
+      | none =>
+        have hα0 : α.1 0 ≠ 0 := fun h ↦ α.2 (Finsupp.ext fun i ↦ by
+          obtain rfl : i = 0 := Fin.eq_zero i; exact h)
+        simp [deg] at hab; omega
+      | some β =>
+        simp [deg] at hab
+        exact congrArg some (Subtype.ext (Finsupp.ext fun i ↦ by
+          obtain rfl : i = 0 := Fin.eq_zero i; omega))
+  let v : Option {α : Fin 1 →₀ ℕ // α ≠ 0} → MvPolynomial (Fin 1) ℝ :=
+    fun o ↦ Option.elim o (1 : MvPolynomial (Fin 1) ℝ)
+      fun α ↦ logisticPolyMapData.pullbackPoly (monomial α.1 1) - monomial α.1 1
+  have hv_deg : ∀ o, (v o).totalDegree ≤ deg o := by
+    intro o
+    cases o with
+    | none => simp [v, deg]
+    | some α =>
+      let m : ℕ := α.1 0
+      have hα : α.1 = Finsupp.single 0 m :=
+        Finsupp.ext fun i ↦ by obtain rfl : i = 0 := Fin.eq_zero i; simp [m]
+      have hm0 : 1 ≤ m := by
+        by_contra h
+        exact α.2 (Finsupp.ext fun i ↦ by
+          obtain rfl : i = 0 := Fin.eq_zero i
+          simp only [Finsupp.coe_zero, Pi.zero_apply]
+          change m = 0
+          omega)
+      simp only [v, deg, Option.elim_some]
+      change
+        (logisticPolyMapData.pullbackPoly (monomial α.1 1) - monomial α.1 1).totalDegree ≤ 2 * m
+      rw [hα]
+      refine (totalDegree_sub _ _).trans (max_le ?_ ?_)
+      · exact totalDegree_pullback_single_logistic_le m
+      · exact (totalDegree_monomial _ (by norm_num : (1 : ℝ) ≠ 0)).le.trans (by simp; omega)
+  have hv_top : ∀ o, (v o).coeff (Finsupp.single 0 (deg o)) ≠ 0 := by
+    intro o
+    cases o with
+    | none => simp [v, deg]
+    | some α =>
+      let m : ℕ := α.1 0
+      have hα : α.1 = Finsupp.single 0 m :=
+        Finsupp.ext fun i ↦ by obtain rfl : i = 0 := Fin.eq_zero i; simp [m]
+      have hm0 : 1 ≤ m := by
+        by_contra h
+        exact α.2 (Finsupp.ext fun i ↦ by
+          obtain rfl : i = 0 := Fin.eq_zero i
+          simp only [Finsupp.coe_zero, Pi.zero_apply]
+          change m = 0
+          omega)
+      have hne_idx : Finsupp.single (0 : Fin 1) m ≠ Finsupp.single 0 (2 * m) := by
+        intro h; have := congrArg (fun f ↦ f 0) h; simp at this; omega
+      simp only [v, deg, Option.elim_some]
+      change (logisticPolyMapData.pullbackPoly (monomial α.1 1) - monomial α.1 1).coeff
+        (Finsupp.single 0 (2 * m)) ≠ 0
+      rw [hα, coeff_sub, coeff_pullback_single_logistic_top m, coeff_monomial]
+      simp [hne_idx]
+  let s' := s.filter fun o ↦ g o ≠ 0
+  have hs'_ne : s'.Nonempty := ⟨o₀, Finset.mem_filter.mpr ⟨ho₀, hgo₀⟩⟩
+  obtain ⟨o₁, ho₁_mem, ho₁_max⟩ := Finset.exists_max_image s' deg hs'_ne
+  have ho₁_s : o₁ ∈ s := (Finset.mem_filter.mp ho₁_mem).1
+  have hgo₁ : g o₁ ≠ 0 := (Finset.mem_filter.mp ho₁_mem).2
+  have hcoeff_sum := congrArg (lcoeff ℝ (Finsupp.single (0 : Fin 1) (deg o₁))) hg
+  rw [map_sum, map_zero] at hcoeff_sum
+  simp only [map_smul, smul_eq_mul, lcoeff_apply] at hcoeff_sum
+  have hsum_single :
+      (∑ o ∈ s, g o * (v o).coeff (Finsupp.single 0 (deg o₁))) =
+        g o₁ * (v o₁).coeff (Finsupp.single 0 (deg o₁)) := by
+    refine Finset.sum_eq_single o₁ ?_ fun hnot ↦ False.elim (hnot ho₁_s)
+    intro o ho hne_o
+    by_cases hgo : g o = 0
+    · rw [hgo, zero_mul]
+    · have ho_s' : o ∈ s' := Finset.mem_filter.mpr ⟨ho, hgo⟩
+      have hlt : deg o < deg o₁ :=
+        lt_of_le_of_ne (ho₁_max o ho_s') fun h ↦ hne_o (hdeg_inj h)
+      have hcoeff0 : (v o).coeff (Finsupp.single 0 (deg o₁)) = 0 := by
+        by_contra hc
+        have hle := le_totalDegree (mem_support_iff.mpr hc)
+        simp at hle
+        exact absurd (hle.trans (hv_deg o)) (not_le.mpr hlt)
+      change g o * (v o).coeff (Finsupp.single 0 (deg o₁)) = 0
+      rw [hcoeff0, mul_zero]
+  have hzero : g o₁ * (v o₁).coeff (Finsupp.single 0 (deg o₁)) = 0 := by
+    rw [← hsum_single]
+    exact hcoeff_sum
+  rcases mul_eq_zero.mp hzero with hl0 | hc0
+  · exact hgo₁ hl0
+  · exact hv_top o₁ hc0
+
+/-- Atomless invariant arcsine probability measure on `[-1, 1] ⊆ ℝ¹` obtained as the pushforward
+of normalized Lebesgue measure on `(0, π)` under `θ ↦ (cos θ)`. -/
+@[nolint defsWithUnderscore]
+noncomputable def logisticArcsineMeasure : Measure (Fin 1 → ℝ) :=
+  Measure.map (fun θ : ℝ ↦ fun _ : Fin 1 ↦ Real.cos θ)
+    (ENNReal.ofReal (1 / Real.pi) • volume.restrict (Set.Ioo (0 : ℝ) Real.pi))
+
+/-- Explicit definitional formula for `logisticArcsineMeasure`. -/
+theorem logisticArcsineMeasure_def :
+    logisticArcsineMeasure =
+      Measure.map (fun θ : ℝ ↦ fun _ : Fin 1 ↦ Real.cos θ)
+        (ENNReal.ofReal (1 / Real.pi) • volume.restrict (Set.Ioo (0 : ℝ) Real.pi)) := by
+  unfold logisticArcsineMeasure
+  rfl
+
+/-- `logisticArcsineMeasure` is a Borel probability measure on `ℝ¹`. -/
+instance isProbabilityMeasure_logisticArcsineMeasure :
+    IsProbabilityMeasure logisticArcsineMeasure := by
+  refine ⟨?_⟩
+  have hmeas : Measurable (fun θ : ℝ ↦ fun _ : Fin 1 ↦ Real.cos θ) :=
+    (measurable_pi_iff.mpr fun _ ↦ Real.continuous_cos.measurable)
+  rw [logisticArcsineMeasure, Measure.map_apply hmeas MeasurableSet.univ, Set.preimage_univ,
+    smul_apply, smul_eq_mul, Measure.restrict_apply MeasurableSet.univ, Set.univ_inter,
+    Real.volume_Ioo, sub_zero, ← ENNReal.ofReal_mul (by positivity)]
+  rw [one_div, inv_mul_cancel₀ Real.pi_ne_zero, ENNReal.ofReal_one]
+
+/-- `logisticArcsineMeasure` is supported inside `logisticDomainData.domain = [-1, 1]`. -/
+theorem logisticArcsineMeasure_domain_compl :
+    logisticArcsineMeasure logisticDomainData.domainᶜ = 0 := by
+  have hmeas : Measurable (fun θ : ℝ ↦ fun _ : Fin 1 ↦ Real.cos θ) :=
+    (measurable_pi_iff.mpr fun _ ↦ Real.continuous_cos.measurable)
+  rw [logisticArcsineMeasure, Measure.map_apply hmeas logisticDomainData.measurableSet_domain.compl]
+  have hpre :
+      (fun θ : ℝ ↦ fun _ : Fin 1 ↦ Real.cos θ) ⁻¹' logisticDomainData.domainᶜ = ∅ := by
+    ext θ
+    simp only [Set.mem_preimage, Set.mem_compl_iff, logisticDomainData_domain, Set.mem_ofPred_eq,
+      Set.mem_empty_iff_false, iff_false, not_not]
+    exact ⟨Real.neg_one_le_cos θ, Real.cos_le_one θ⟩
+  rw [hpre, measure_empty]
+
+private lemma poly_eval_sum_finset {ι : Type*} (s : Finset ι) (f : ι → Polynomial ℝ) (x : ℝ) :
+    (∑ i ∈ s, f i).eval x = ∑ i ∈ s, (f i).eval x := by
+  classical
+  induction s using Finset.induction with
+  | empty => simp
+  | insert a s ha ih => simp [Finset.sum_insert ha, Polynomial.eval_add, ih]
+
+private lemma poly_coeff_sum_finset {ι : Type*} (s : Finset ι) (f : ι → Polynomial ℝ) (k : ℕ) :
+    (∑ i ∈ s, f i).coeff k = ∑ i ∈ s, (f i).coeff k := by
+  classical
+  induction s using Finset.induction with
+  | empty => simp
+  | insert a s ha ih => simp [Finset.sum_insert ha]
+
+/-- `logisticArcsineMeasure` has non-algebraic support (`HasNonAlgebraicSupport`) on `ℝ¹`. -/
+theorem logisticArcsineMeasure_hasNonAlgebraicSupport :
+    HasNonAlgebraicSupport logisticArcsineMeasure := by
+  rw [hasNonAlgebraicSupport_iff]
+  intro p hp hzero
+  have hmeas : Measurable (fun θ : ℝ ↦ fun _ : Fin 1 ↦ Real.cos θ) :=
+    measurable_pi_iff.mpr fun _ ↦ Real.continuous_cos.measurable
+  have hset : MeasurableSet {x : Fin 1 → ℝ | eval x p = 0} :=
+    (MvPolynomial.continuous_eval p).measurable (measurableSet_singleton 0)
+  rw [logisticArcsineMeasure, ae_map_iff hmeas.aemeasurable hset] at hzero
+  have hsetθ : MeasurableSet {a : ℝ | ¬eval (fun _ : Fin 1 ↦ Real.cos a) p = 0} :=
+    (hset.preimage hmeas).compl
+  have hzero_vol :
+      volume ({θ : ℝ | eval (fun _ : Fin 1 ↦ Real.cos θ) p = 0}ᶜ ∩ Set.Ioo (0 : ℝ) Real.pi) =
+        0 := by
+    rw [ae_iff, smul_apply, smul_eq_mul, Measure.restrict_apply hsetθ, mul_eq_zero] at hzero
+    rcases hzero with hpi | hvol
+    · exfalso
+      have hpos : 0 < 1 / Real.pi := one_div_pos.mpr Real.pi_pos
+      rw [ENNReal.ofReal_eq_zero] at hpi
+      linarith
+    · exact hvol
+  let q : Polynomial ℝ := ∑ α ∈ p.support, Polynomial.C (p.coeff α) * Polynomial.X ^ (α 0)
+  have hq_eval : ∀ θ : ℝ, q.eval (Real.cos θ) = eval (fun _ : Fin 1 ↦ Real.cos θ) p := by
+    intro θ
+    dsimp [q]
+    rw [poly_eval_sum_finset]
+    conv_rhs => rw [p.as_sum]
+    simp only [map_sum, eval_monomial]
+    refine Finset.sum_congr rfl fun α _ ↦ ?_
+    simp only [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_X]
+    rw [Finsupp.prod_fintype _ _ (fun _ ↦ by simp)]
+    simp [Finset.univ_unique, mul_comm]
+  have hq_ne : q ≠ 0 := by
+    obtain ⟨α, hα⟩ := MvPolynomial.support_nonempty.mpr hp
+    intro hq0
+    have hcoeff0 : q.coeff (α 0) = 0 := by rw [hq0]; simp
+    dsimp [q] at hcoeff0
+    rw [poly_coeff_sum_finset] at hcoeff0
+    simp only [Polynomial.coeff_C_mul_X_pow] at hcoeff0
+    rw [Finset.sum_eq_single α] at hcoeff0
+    · simp only [↓reduceIte] at hcoeff0
+      exact (mem_support_iff.mp hα) hcoeff0
+    · intro β _ hβα
+      by_cases h0 : α 0 = β 0
+      · exfalso
+        apply hβα
+        exact Finsupp.ext fun i ↦ by obtain rfl : i = 0 := Fin.eq_zero i; exact h0.symm
+      · simp [h0]
+    · intro hnot; exact False.elim (hnot hα)
+  have hsub :
+      {θ : ℝ | eval (fun _ : Fin 1 ↦ Real.cos θ) p = 0} ∩ Set.Ioo (0 : ℝ) Real.pi ⊆
+        q.roots.toFinset.image Real.arccos := by
+    intro θ ⟨hθ_eval, hθ_mem⟩
+    refine Finset.mem_coe.mpr (Finset.mem_image.mpr ⟨Real.cos θ, ?_, ?_⟩)
+    · rw [Multiset.mem_toFinset, Polynomial.mem_roots hq_ne, Polynomial.IsRoot.def, hq_eval]
+      exact hθ_eval
+    · exact Real.arccos_cos hθ_mem.1.le hθ_mem.2.le
+  have hfinite :
+      ({θ : ℝ | eval (fun _ : Fin 1 ↦ Real.cos θ) p = 0} ∩ Set.Ioo (0 : ℝ) Real.pi).Finite :=
+    (q.roots.toFinset.image Real.arccos).finite_toSet.subset hsub
+  have hnull :
+      volume ({θ : ℝ | eval (fun _ : Fin 1 ↦ Real.cos θ) p = 0} ∩ Set.Ioo (0 : ℝ) Real.pi) = 0 :=
+    hfinite.measure_zero volume
+  have hfull : volume (Set.Ioo (0 : ℝ) Real.pi) = 0 := by
+    have hunion :
+        Set.Ioo (0 : ℝ) Real.pi ⊆
+          ({θ : ℝ | eval (fun _ : Fin 1 ↦ Real.cos θ) p = 0} ∩ Set.Ioo (0 : ℝ) Real.pi) ∪
+          ({θ : ℝ | eval (fun _ : Fin 1 ↦ Real.cos θ) p = 0}ᶜ ∩ Set.Ioo (0 : ℝ) Real.pi) := by
+      intro θ hθ
+      by_cases h : eval (fun _ : Fin 1 ↦ Real.cos θ) p = 0
+      · exact Or.inl ⟨h, hθ⟩
+      · exact Or.inr ⟨h, hθ⟩
+    exact measure_mono_null hunion (measure_union_null hnull hzero_vol)
+  rw [Real.volume_Ioo, sub_zero, ENNReal.ofReal_eq_zero] at hfull
+  linarith [Real.pi_pos]
+
+/-- `logisticPolyMapData.evalMap` preserves `logisticArcsineMeasure`. -/
+theorem logisticArcsineMeasure_measurePreserving :
+    MeasurePreserving logisticPolyMapData.evalMap logisticArcsineMeasure
+      logisticArcsineMeasure := by
+  refine ⟨logisticPolyMapData.measurable_evalMap, ?_⟩
+  have hcos_meas : Measurable (fun θ : ℝ ↦ fun _ : Fin 1 ↦ Real.cos θ) :=
+    measurable_pi_iff.mpr fun _ ↦ Real.continuous_cos.measurable
+  rw [logisticArcsineMeasure, Measure.map_map logisticPolyMapData.measurable_evalMap hcos_meas]
+  have hcomp :
+      logisticPolyMapData.evalMap ∘ (fun θ : ℝ ↦ fun _ : Fin 1 ↦ Real.cos θ) =
+        (fun θ : ℝ ↦ fun _ : Fin 1 ↦ Real.cos θ) ∘ (fun θ : ℝ ↦ 2 * θ) := by
+    ext θ i
+    simp [Real.cos_two_mul]
+  rw [hcomp, ← Measure.map_map hcos_meas (measurable_const_mul 2)]
+  have hmap_mul :
+      Measure.map (fun θ : ℝ ↦ 2 * θ) (volume.restrict (Set.Ioo (0 : ℝ) Real.pi)) =
+        ENNReal.ofReal (1 / 2) • volume.restrict (Set.Ioo (0 : ℝ) (2 * Real.pi)) := by
+    ext s hs
+    rw [Measure.map_apply (measurable_const_mul 2) hs,
+      Measure.restrict_apply ((measurable_const_mul 2) hs),
+      smul_apply, smul_eq_mul, Measure.restrict_apply hs]
+    have hpre :
+        (fun θ : ℝ ↦ 2 * θ) ⁻¹' s ∩ Set.Ioo (0 : ℝ) Real.pi =
+          (fun θ : ℝ ↦ 2 * θ) ⁻¹' (s ∩ Set.Ioo (0 : ℝ) (2 * Real.pi)) := by
+      ext θ
+      simp only [Set.mem_inter_iff, Set.mem_preimage, Set.mem_Ioo]
+      constructor
+      · rintro ⟨hmem, h0, hpi⟩; exact ⟨hmem, by linarith, by linarith⟩
+      · rintro ⟨hmem, h0, hpi⟩; exact ⟨hmem, by linarith, by linarith⟩
+    rw [hpre, ← Measure.map_apply (measurable_const_mul 2) (hs.inter measurableSet_Ioo),
+      Real.map_volume_mul_left (by norm_num : (2 : ℝ) ≠ 0), smul_apply, smul_eq_mul]
+    norm_num
+  have hsub_vol : Measure.map (fun θ : ℝ ↦ 2 * Real.pi - θ) (volume : Measure ℝ) = volume := by
+    have hfun :
+        (fun θ : ℝ ↦ 2 * Real.pi - θ) =
+          (fun x : ℝ ↦ 2 * Real.pi + x) ∘ (fun θ : ℝ ↦ (-1 : ℝ) * θ) := by
+      ext θ; dsimp; ring
+    rw [hfun, ← Measure.map_map (measurable_const_add _) (measurable_const_mul _),
+      Real.map_volume_mul_left (by norm_num : (-1 : ℝ) ≠ 0)]
+    have hneg_one : ENNReal.ofReal |(-1 : ℝ)⁻¹| = 1 := by norm_num
+    rw [hneg_one, one_smul]
+    exact MeasureTheory.map_add_left_eq_self (volume : Measure ℝ) (2 * Real.pi)
+  have hmap_refl :
+      Measure.map (fun θ : ℝ ↦ 2 * Real.pi - θ) (volume.restrict (Set.Ioo (0 : ℝ) Real.pi)) =
+        volume.restrict (Set.Ioo Real.pi (2 * Real.pi)) := by
+    ext s hs
+    rw [Measure.map_apply (measurable_const_sub _) hs,
+      Measure.restrict_apply ((measurable_const_sub _) hs),
+      Measure.restrict_apply hs]
+    have hpre :
+        (fun θ : ℝ ↦ 2 * Real.pi - θ) ⁻¹' s ∩ Set.Ioo (0 : ℝ) Real.pi =
+          (fun θ : ℝ ↦ 2 * Real.pi - θ) ⁻¹' (s ∩ Set.Ioo Real.pi (2 * Real.pi)) := by
+      ext θ
+      simp only [Set.mem_inter_iff, Set.mem_preimage, Set.mem_Ioo]
+      constructor
+      · rintro ⟨hmem, h0, hpi⟩; exact ⟨hmem, by linarith, by linarith⟩
+      · rintro ⟨hmem, h0, hpi⟩; exact ⟨hmem, by linarith, by linarith⟩
+    rw [hpre, ← Measure.map_apply (measurable_const_sub _) (hs.inter measurableSet_Ioo), hsub_vol]
+  have hsplit :
+      volume.restrict (Set.Ioo (0 : ℝ) (2 * Real.pi)) =
+        volume.restrict (Set.Ioo (0 : ℝ) Real.pi) +
+          volume.restrict (Set.Ioo Real.pi (2 * Real.pi)) := by
+    have hdisj : Disjoint (Set.Ioo (0 : ℝ) Real.pi) (Set.Ioo Real.pi (2 * Real.pi)) :=
+      Set.disjoint_iff.mpr fun x ⟨hx1, hx2⟩ ↦ by linarith [hx1.2, hx2.1]
+    have hae :
+        (Set.Ioo (0 : ℝ) (2 * Real.pi) : Set ℝ) =ᵐ[volume]
+          (Set.Ioo (0 : ℝ) Real.pi ∪ Set.Ioo Real.pi (2 * Real.pi)) := by
+      refine Filter.eventuallyEqSet_iff.mpr ?_
+      have hdiff :
+          {x : ℝ | ¬((x ∈ Set.Ioo (0 : ℝ) (2 * Real.pi)) ↔
+            (x ∈ Set.Ioo (0 : ℝ) Real.pi ∪ Set.Ioo Real.pi (2 * Real.pi)))} ⊆ {Real.pi} := by
+        intro x hx
+        simp only [Set.mem_ofPred_eq, Set.mem_union, Set.mem_Ioo, Set.mem_singleton_iff] at hx ⊢
+        by_contra hne
+        apply hx
+        constructor
+        · rintro ⟨h0, h2pi⟩
+          rcases lt_or_gt_of_ne hne with hlt | hgt
+          · exact Or.inl ⟨h0, hlt⟩
+          · exact Or.inr ⟨hgt, h2pi⟩
+        · rintro (⟨h0, hpi⟩ | ⟨hpi, h2pi⟩)
+          · exact ⟨h0, lt_trans hpi (by linarith [Real.pi_pos])⟩
+          · exact ⟨lt_trans Real.pi_pos hpi, h2pi⟩
+      exact measure_mono_null hdiff (by simp)
+    rw [Measure.restrict_congr_set hae, Measure.restrict_union hdisj measurableSet_Ioo]
+  have hcos_refl :
+      Measure.map (fun θ : ℝ ↦ fun _ : Fin 1 ↦ Real.cos θ)
+          (volume.restrict (Set.Ioo Real.pi (2 * Real.pi))) =
+        Measure.map (fun θ : ℝ ↦ fun _ : Fin 1 ↦ Real.cos θ)
+          (volume.restrict (Set.Ioo (0 : ℝ) Real.pi)) := by
+    rw [← hmap_refl, Measure.map_map hcos_meas (measurable_const_sub _)]
+    have hfun :
+        (fun θ : ℝ ↦ fun _ : Fin 1 ↦ Real.cos θ) ∘ (fun θ : ℝ ↦ 2 * Real.pi - θ) =
+          fun θ : ℝ ↦ fun _ : Fin 1 ↦ Real.cos θ := by
+      ext θ i; simp [Real.cos_two_pi_sub]
+    rw [hfun]
+  have hcos_smul :
+      Measure.map (fun θ : ℝ ↦ fun _ : Fin 1 ↦ Real.cos θ)
+          (ENNReal.ofReal (1 / Real.pi) • volume.restrict (Set.Ioo (0 : ℝ) Real.pi)) =
+        ENNReal.ofReal (1 / Real.pi) •
+          Measure.map (fun θ : ℝ ↦ fun _ : Fin 1 ↦ Real.cos θ)
+            (volume.restrict (Set.Ioo (0 : ℝ) Real.pi)) :=
+    Measure.map_smul _ hcos_meas.aemeasurable
+  rw [Measure.map_smul _ (measurable_const_mul 2).aemeasurable, hmap_mul, hsplit,
+    Measure.map_smul _ hcos_meas.aemeasurable, Measure.map_smul _ hcos_meas.aemeasurable,
+    Measure.map_add _ _ hcos_meas, hcos_refl, hcos_smul]
+  ext s hs
+  simp only [smul_apply, add_apply, smul_eq_mul]
+  have htwo_half : (2 : ℝ≥0∞) * ENNReal.ofReal (1 / 2) = 1 := by
+    rw [show (2 : ℝ≥0∞) = ENNReal.ofReal 2 by norm_num, ← ENNReal.ofReal_mul (by norm_num)]
+    norm_num
+  rw [← two_mul, ← mul_assoc (ENNReal.ofReal (1 / 2)), mul_comm (ENNReal.ofReal (1 / 2)) 2,
+    htwo_half, one_mul]
+
+/-- Genuine atomless joint non-vacuity witness for `MeasureLP`: `logisticArcsineMeasure` is
+feasible for `MeasureLP` on `logisticDomainData.domain` under `logisticPolyMapData`. -/
+theorem logisticArcsineMeasure_measureLPFeasible :
+    MeasureLPFeasible logisticDomainData.domain logisticPolyMapData logisticArcsineMeasure :=
+  measureLPFeasible_iff.mpr
+    ⟨isProbabilityMeasure_logisticArcsineMeasure, logisticArcsineMeasure_domain_compl,
+      logisticArcsineMeasure_measurePreserving⟩
+
+/-- Joint non-vacuity witness for `MeasureSDPExtendedStrictlyFeasible` (and all standing hypotheses
+of Proposition 4.1 and Theorem 4.3): for every `k ≥ 1` and `l ≥ 2k`, the degree-`l` moment vector
+of the atomless `logisticArcsineMeasure` is strictly feasible for `MeasureSDPExtended`. -/
+theorem logisticArcsineMeasure_strictlyFeasible_sdpExtended {k l : ℕ} (hk : 1 ≤ k)
+    (hkl : 2 * k ≤ l) :
+    MeasureSDPExtendedStrictlyFeasible logisticDomainData logisticPolyMapData k l
+      (truncateMoments l (measureMoment logisticArcsineMeasure)) :=
+  MeasureLPFeasible.truncation_strictlyFeasible_sdpExtended logisticDomainData_sigma_ne_zero
+    logisticPolyMapData_mapsTo_domain logisticArcsineMeasure_measureLPFeasible
+    logisticArcsineMeasure_hasNonAlgebraicSupport hk hkl
+
 end NonVacuityWitness
 
-/-! ### 2. Section 6.1 — The Logistic Map and Compiled-TeX Erratum Verification -/
+/-! ### 2. Section 6.1 — The Logistic Map and Equation (6.1) Discrepancy Verification -/
 
 section LogisticMap
 
-/-- Literal linear formula `x ↦ 2x - 1` printed in Equation (29) of `arXiv:2308.15318v1`. -/
+/-- Literal linear formula `x ↦ 2x - 1` printed in Equation (6.1) of `arXiv:2308.15318v2`. -/
+@[nolint defsWithUnderscore]
 def literalLogisticMap (x : ℝ) : ℝ := 2 * x - 1
 
 /-- Explicit definitional formula for `literalLogisticMap`. -/
@@ -217,12 +661,12 @@ theorem literalLogisticMap_def : literalLogisticMap = fun x ↦ 2 * x - 1 := by
   unfold literalLogisticMap
   rfl
 
-/-- Erratum disproof (1): the literal map `x ↦ 2x - 1` sends `-1` to `-3 ∉ [-1, 1]`. -/
+/-- Disproof (1): the literal map `x ↦ 2x - 1` sends `-1` to `-3 ∉ [-1, 1]`. -/
 theorem literalLogisticMap_neg_one : literalLogisticMap (-1) = -3 := by
   rw [literalLogisticMap_apply]
   norm_num
 
-/-- Erratum disproof (1b): the literal map `x ↦ 2x - 1` does not map `[-1, 1]` into `[-1, 1]`. -/
+/-- Disproof (1b): the literal map `x ↦ 2x - 1` does not map `[-1, 1]` into `[-1, 1]`. -/
 theorem literalLogisticMap_not_mapsTo_Icc :
     ¬ MapsTo literalLogisticMap (Set.Icc (-1 : ℝ) 1) (Set.Icc (-1 : ℝ) 1) := by
   intro h
@@ -230,18 +674,19 @@ theorem literalLogisticMap_not_mapsTo_Icc :
   rw [literalLogisticMap_neg_one] at hmem
   norm_num at hmem
 
-/-- Erratum disproof (2): `-1/2` is not a fixed point of `x ↦ 2x - 1` (`2(-1/2) - 1 = -2`). -/
+/-- Disproof (2): `-1/2` is not a fixed point of `x ↦ 2x - 1` (`2(-1/2) - 1 = -2`). -/
 theorem literalLogisticMap_neg_half : literalLogisticMap (-1 / 2) = -2 := by
   rw [literalLogisticMap_apply]
   norm_num
 
-/-- Erratum disproof (2b): `literalLogisticMap (-1 / 2) ≠ -1 / 2`. -/
+/-- Disproof (2b): `literalLogisticMap (-1 / 2) ≠ -1 / 2`. -/
 theorem literalLogisticMap_neg_half_ne : literalLogisticMap (-1 / 2) ≠ -1 / 2 := by
   rw [literalLogisticMap_neg_half]
   norm_num
 
-/-- Sharp repair for Equation (29): the quadratic Chebyshev logistic map `f(x) = 2x² - 1` on
+/-- Quadratic repair for Equation (6.1): the Chebyshev logistic map `f(x) = 2x² - 1` on
 `[-1, 1]`. -/
+@[nolint defsWithUnderscore]
 def logisticMap (x : ℝ) : ℝ := 2 * x ^ 2 - 1
 
 /-- Explicit definitional formula for `logisticMap`. -/
@@ -283,12 +728,15 @@ theorem logisticMap_cos (θ : ℝ) : logisticMap (Real.cos θ) = Real.cos (2 * �
   rw [logisticMap_apply, Real.cos_two_mul]
 
 /-- First point `cos(2π/9) ≈ 0.76604` of the exact period-3 orbit of `logisticMap`. -/
+@[nolint defsWithUnderscore]
 noncomputable def p3_0 : ℝ := Real.cos (2 * Real.pi / 9)
 
 /-- Second point `cos(4π/9) ≈ 0.17365` of the exact period-3 orbit of `logisticMap`. -/
+@[nolint defsWithUnderscore]
 noncomputable def p3_1 : ℝ := Real.cos (4 * Real.pi / 9)
 
 /-- Third point `cos(8π/9) ≈ -0.93969` of the exact period-3 orbit of `logisticMap`. -/
+@[nolint defsWithUnderscore]
 noncomputable def p3_2 : ℝ := Real.cos (8 * Real.pi / 9)
 
 /-- Explicit definitional formula for `p3_0`. -/
@@ -337,7 +785,8 @@ theorem p3_0_ne_p3_1 : p3_0 ≠ p3_1 := by
   exact ne_of_gt (Real.strictAntiOn_cos h1 h2 hlt)
 
 /-- Exact invariant arcsine probability density `ρ_*(x) = (π √(1 - x²))⁻¹` on `(-1, 1)`
-(Equation (30)). -/
+(Equation (6.2)). -/
+@[nolint defsWithUnderscore]
 noncomputable def arcsineDensity (x : ℝ) : ℝ :=
   (Real.pi * Real.sqrt (1 - x ^ 2))⁻¹
 
@@ -353,7 +802,8 @@ theorem arcsineDensity_def : arcsineDensity = fun x ↦ (Real.pi * Real.sqrt (1 
   rfl
 
 /-- Exact cumulative distribution function `R_*(x) = 1/2 + arcsin(x)/π` of the arcsine measure
-(Equation (32)). -/
+(Equation (6.4)). -/
+@[nolint defsWithUnderscore]
 noncomputable def arcsineCDF (x : ℝ) : ℝ :=
   1 / 2 + Real.arcsin x / Real.pi
 
@@ -432,7 +882,7 @@ theorem integral_mul_arcsineDensity :
   simp only [neg_neg, heven, intervalIntegral.integral_neg] at hneg
   linarith
 
-/-- Erratum disproof (3): pushing `x` forward by the literal map `2x - 1` against the arcsine
+/-- Disproof (3): pushing `x` forward by the literal map `2x - 1` against the arcsine
 density yields first moment `-1 ≠ 0`, so `2x - 1` does not preserve the arcsine measure. -/
 theorem integral_literalLogisticMap_mul_arcsineDensity :
     ∫ x in (-1 : ℝ)..1, literalLogisticMap x * arcsineDensity x = -1 := by
@@ -447,7 +897,7 @@ theorem integral_literalLogisticMap_mul_arcsineDensity :
     intervalIntegral.integral_const_mul, integral_mul_arcsineDensity, integral_arcsineDensity]
   ring
 
-/-- Erratum disproof (3b): the pushforward first moment under `literalLogisticMap` differs from
+/-- Disproof (3b): the pushforward first moment under `literalLogisticMap` differs from
 the arcsine first moment. -/
 theorem literalLogisticMap_not_preserve_arcsine_first_moment :
     (∫ x in (-1 : ℝ)..1, literalLogisticMap x * arcsineDensity x) ≠
@@ -548,7 +998,8 @@ end LogisticMap
 
 section DoubleWell
 
-/-- Drift vector field `a(x₁, x₂)` of the 2D stochastic double-well system (Equation (33)). -/
+/-- Drift vector field `a(x₁, x₂)` of the 2D stochastic double-well system (Equation (6.5)). -/
+@[nolint defsWithUnderscore]
 def doubleWellDrift (x : ℝ × ℝ) : ℝ × ℝ :=
   (-16 * (x.1 + x.2) ^ 3 + 2 * x.1 + 6 * x.2, -16 * (x.1 + x.2) ^ 3 + 6 * x.1 + 2 * x.2)
 
@@ -568,6 +1019,7 @@ theorem doubleWellDrift_def :
 
 /-- Double-well potential `V(x₁, x₂) = ([4(x₁ + x₂)² - 1]² + 4(x₁ - x₂)²) / 4` such that
 `a = -∇V`. -/
+@[nolint defsWithUnderscore]
 noncomputable def doubleWellPotential (x : ℝ × ℝ) : ℝ :=
   ((4 * (x.1 + x.2) ^ 2 - 1) ^ 2 + 4 * (x.1 - x.2) ^ 2) / 4
 
@@ -585,7 +1037,8 @@ theorem doubleWellPotential_def :
   rfl
 
 /-- Unnormalized stationary density `ρ(x₁, x₂) = exp(-2 V(x₁, x₂) / σ²)` of the stochastic
-double-well system (Equation (34)). -/
+double-well system (Equation (6.6)). -/
+@[nolint defsWithUnderscore]
 noncomputable def doubleWellDensityUnnorm (σ : ℝ) (x : ℝ × ℝ) : ℝ :=
   Real.exp (-2 * doubleWellPotential x / σ ^ 2)
 
@@ -813,8 +1266,9 @@ end DoubleWell
 
 section Rossler
 
-/-- Vector field of the chaotic Rössler system (Equation (36)) with standard parameters
+/-- Vector field of the chaotic Rössler system (Equation (6.7)) with standard parameters
 `(a, b, c) = (0.1, 0.1, 18)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rosslerField (x : Fin 3 → ℝ) : Fin 3 → ℝ :=
   ![-x 1 - x 2, x 0 + (1 / 10 : ℝ) * x 1, (1 / 10 : ℝ) + x 2 * (x 0 - 18)]
 
@@ -844,7 +1298,8 @@ theorem rosslerField_def :
   rfl
 
 /-- Normalized quadratic moment-matching objective `F(y) = ∑_{i=1}^3 (yᵢ - ỹᵢ)² / ỹᵢ²` used to
-target the physical measure on the Rössler attractor (Equation (37)). -/
+target the physical measure on the Rössler attractor (Equation (6.8)). -/
+@[nolint defsWithUnderscore]
 noncomputable def rosslerAttractorCost (yTilde y : Fin 3 → ℝ) : ℝ :=
   ∑ i : Fin 3, (y i - yTilde i) ^ 2 / (yTilde i) ^ 2
 

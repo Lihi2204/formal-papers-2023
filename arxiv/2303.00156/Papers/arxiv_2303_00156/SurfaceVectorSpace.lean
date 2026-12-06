@@ -197,7 +197,7 @@ private theorem evalInFrame_eq_sum_of_subset {u : SurfaceVectorSpace 𝒱}
 @[simp]
 theorem evalInFrame_zero (F : SpacelikeFrame) (x : Spacetime) :
     evalInFrame (0 : SurfaceVectorSpace 𝒱) F x = 0 := by
-  simp [evalInFrame_def]
+  rw [evalInFrame_def 0 F x, toAmbient_zero, Finsupp.sum_zero_index]
 
 @[simp]
 theorem evalInFrame_add (u v : SurfaceVectorSpace 𝒱) (F : SpacelikeFrame) (x : Spacetime) :
@@ -229,7 +229,7 @@ theorem evalInFrame_smul (c : ℂ) (u : SurfaceVectorSpace 𝒱) (F : SpacelikeF
 theorem evalInFrame_elemVector_self (s : SurfacePieceSection 𝒱) (x : Spacetime) :
     evalInFrame (elemVector s) s.frame x = s.extField x := by
   classical
-  rw [evalInFrame_def, toAmbient_elemVector, elemAmbient_def]
+  rw [evalInFrame_def, toAmbient_elemVector s, elemAmbient_def s]
   rw [Finsupp.sum_single_index (by simp)]
   simp
 
@@ -268,15 +268,17 @@ theorem smul_elemVector_add_smul_elemVector_of_eq_slice {s₁ s₂ : SurfacePiec
 
 theorem memLp_extField (s : SurfacePieceSection 𝒱) (F : SpacelikeFrame) (c : ℝ × ℝ) :
     MemLp s.extField 2 (planeMeasure F c) := by
-  have hm : MeasurableSet s.surface := s.measurableSet
+  obtain ⟨S₀, hS₀_sub, hmS₀, hae⟩ := s.exists_measurable_ae_eq
+  have hnm : NullMeasurableSet s.surface (planeMeasure F c) := s.nullMeasurableSet F c
   have hmeas : AEStronglyMeasurable s.extField (planeMeasure F c) := by
-    rw [SurfacePieceSection.extField_def, aestronglyMeasurable_indicator_iff hm]
-    exact s.continuousOn_field.aestronglyMeasurable hm
+    rw [SurfacePieceSection.extField_def, aestronglyMeasurable_indicator_iff₀ hnm,
+      Measure.restrict_congr_set (hae F c).2]
+    exact (s.continuousOn_field.mono hS₀_sub).aestronglyMeasurable hmS₀
   have hfin : planeMeasure F c s.surface < ⊤ :=
     planeMeasure_lt_top_of_bounded F c s.isRect.isBounded
   obtain ⟨R, hR⟩ := s.bounded_field.subset_closedBall 0
   have hconst : MemLp (s.surface.indicator fun _ : Spacetime ↦ R) 2 (planeMeasure F c) :=
-    memLp_indicator_const 2 hm.nullMeasurableSet R (Or.inr hfin.ne)
+    memLp_indicator_const 2 hnm R (Or.inr hfin.ne)
   refine hconst.mono hmeas (Filter.Eventually.of_forall fun x ↦ ?_)
   by_cases hx : x ∈ s.surface
   · rw [s.extField_of_mem hx, Set.indicator_of_mem hx]
@@ -461,12 +463,12 @@ theorem surfaceSesqInner_eq_star_inner (u v : SurfaceVectorSpace 𝒱) :
 @[simp]
 theorem surfaceSesqInner_zero_left (v : SurfaceVectorSpace 𝒱) :
     surfaceSesqInner (0 : SurfaceVectorSpace 𝒱) v = 0 := by
-  simp [surfaceSesqInner_def]
+  rw [surfaceSesqInner_def 0 v, inner_zero_right]
 
 @[simp]
 theorem surfaceSesqInner_zero_right (u : SurfaceVectorSpace 𝒱) :
     surfaceSesqInner u (0 : SurfaceVectorSpace 𝒱) = 0 := by
-  simp [surfaceSesqInner_def]
+  rw [surfaceSesqInner_def u 0, inner_zero_left]
 
 @[simp]
 theorem surfaceSesqInner_smul_left (c : ℂ) (u v : SurfaceVectorSpace 𝒱) :
@@ -491,13 +493,13 @@ theorem surfaceSesqInner_add_right (u v₁ v₂ : SurfaceVectorSpace 𝒱) :
 theorem surfaceSesqInner_sum_left {ι : Type*} (s : Finset ι)
     (u : ι → SurfaceVectorSpace 𝒱) (v : SurfaceVectorSpace 𝒱) :
     surfaceSesqInner (∑ i ∈ s, u i) v = ∑ i ∈ s, surfaceSesqInner (u i) v := by
-  rw [surfaceSesqInner_def, inner_sum]
+  rw [surfaceSesqInner_def (∑ i ∈ s, u i) v, inner_sum]
   rfl
 
 theorem surfaceSesqInner_sum_right {ι : Type*} (s : Finset ι)
     (u : SurfaceVectorSpace 𝒱) (v : ι → SurfaceVectorSpace 𝒱) :
     surfaceSesqInner u (∑ j ∈ s, v j) = ∑ j ∈ s, surfaceSesqInner u (v j) := by
-  rw [surfaceSesqInner_def, sum_inner]
+  rw [surfaceSesqInner_def u (∑ j ∈ s, v j), sum_inner]
   rfl
 
 /-- Definition `d.inn.2`: vectors on distinct frames are orthogonal. -/
@@ -554,7 +556,8 @@ theorem surfaceSesqInner_elemVector_elemVector {s₁ s₂ : SurfacePieceSection 
     rw [Finset.mem_inter, toAmbient_elemVector, elemAmbient_def, hF₂, hc₂] at hk
     exact Finsupp.support_single_subset hk.1
   rw [surfaceSesqInner_def, inner_eq_sum_of_subset hs, Finset.sum_singleton,
-    ← MeasureTheory.integral_indicator (s₁.measurableSet.inter s₂.measurableSet)]
+    ← MeasureTheory.integral_indicator₀
+      ((s₁.nullMeasurableSet F c).inter (s₂.nullMeasurableSet F c))]
   refine MeasureTheory.integral_congr_ae (Filter.Eventually.of_forall fun x ↦ ?_)
   rw [toAmbient_elemVector, toAmbient_elemVector, elemAmbient_def, elemAmbient_def, hF₁, hF₂,
     hc₁, hc₂, Finsupp.single_eq_same, Finsupp.single_eq_same]
@@ -600,15 +603,16 @@ theorem surfaceSesqInner_elemVector_eq_wickSesqIntegral {s₁ s₂ : SurfacePiec
     {F : SpacelikeFrame} {Λ : LorentzGroup4} (h₀ : (Λ : Spacetime → Spacetime) e₀ = F.f₀)
     (h₁ : (Λ : Spacetime → Spacetime) e₁ = F.f₁) {a₀ a : Spacetime} (ha0 : a₀ 0 = 0)
     (ha1 : a₀ 1 = 0) {b₂ b₃ : ℝ} (hb₂ : b₂ ≠ 0) (hb₃ : b₃ ≠ 0)
-    {Q : Set (EuclideanSpace ℝ (Fin 2))} (hmQ : MeasurableSet Q)
+    {Q : Set (EuclideanSpace ℝ (Fin 2))}
     (hopen : openUnitSquare ⊆ Q) (hsub : Q ⊆ unitSquare)
     (hF₁ : s₁.frame = F) (hF₂ : s₂.frame = F)
     (hc₁ : s₁.sliceCoord = frameCoord F a) (hc₂ : s₂.sliceCoord = frameCoord F a)
     (hinter : s₁.surface ∩ s₂.surface = rectParam Λ a₀ a b₂ b₃ '' Q) :
     surfaceSesqInner (elemVector s₁) (elemVector s₂) =
       wickSesqIntegral s₁.frame s₂.frame (rectParam Λ a₀ a b₂ b₃) s₁.field s₂.field := by
-  rw [surfaceSesqInner_elemVector_of_rect_inter h₀ h₁ ha0 ha1 hb₂ hb₃ hmQ hF₁ hF₂ hc₁ hc₂ hinter,
-    setIntegral_eq_setIntegral_unitSquare_of_subset hopen hsub,
+  rw [surfaceSesqInner_elemVector_elemVector hF₁ hF₂ hc₁ hc₂, hinter,
+    setIntegral_planeMeasure_sesqInner_eq_wickIntegrand_of_subset h₀ h₁ ha0 ha1 hb₂ hb₃
+      hopen hsub s₁.field s₂.field,
     wickSesqIntegral_def, hF₁, hF₂, ite_eq_left_iff.mpr fun h ↦ absurd rfl h]
 
 /-- Basis expansion of Eq. `d.inn.2` (`main.tex:321-326`) for sections `f_α ⊗ E^α` and
@@ -632,31 +636,39 @@ theorem surfaceSesqInner_ofBasisCoeff {ι : Type*} [Fintype ι] {F : SpacelikeFr
     SurfacePieceSection.sliceCoord_eq_of_subset (by simpa [s₂] using hc₂)
   rw [surfaceSesqInner_elemVector_elemVector (F := F) (c := c)
     (by simp [s₁]) (by simp [s₂]) hsc₁ hsc₂]
-  have hm12 : MeasurableSet (S₁ ∩ S₂) := hS₁.measurableSet.inter hS₂.measurableSet
-  have hfin12 : planeMeasure F c (S₁ ∩ S₂) < ⊤ :=
-    planeMeasure_lt_top_of_bounded F c (hS₁.isBounded.subset Set.inter_subset_left)
+  obtain ⟨S₁₀, hS₁₀_sub, hmS₁₀, hae₁⟩ := hS₁.exists_measurable_ae_eq
+  obtain ⟨S₂₀, hS₂₀_sub, hmS₂₀, hae₂⟩ := hS₂.exists_measurable_ae_eq
+  have hm12 : MeasurableSet (S₁₀ ∩ S₂₀) := hmS₁₀.inter hmS₂₀
+  have hae12 : (S₁ ∩ S₂ : Set Spacetime) =ᵐ[planeMeasure F c] (S₁₀ ∩ S₂₀) :=
+    (hae₁ F c).2.inter (hae₂ F c).2
+  have hfin12 : planeMeasure F c (S₁₀ ∩ S₂₀) < ⊤ :=
+    planeMeasure_lt_top_of_bounded F c
+      (hS₁.isBounded.subset (Set.inter_subset_left.trans hS₁₀_sub))
   have hint_prod : ∀ α β : ι,
-      IntegrableOn (fun x ↦ f α x * star (g β x)) (S₁ ∩ S₂) (planeMeasure F c) := by
+      IntegrableOn (fun x ↦ f α x * star (g β x)) (S₁₀ ∩ S₂₀) (planeMeasure F c) := by
     intro α β
-    have hf_cont : ContinuousOn (fun x ↦ f α x * star (g β x)) (S₁ ∩ S₂) :=
-      (hcf α |>.mono Set.inter_subset_left).mul
-        (Complex.continuous_conj.comp_continuousOn (hcg β |>.mono Set.inter_subset_right))
+    have hf_cont : ContinuousOn (fun x ↦ f α x * star (g β x)) (S₁₀ ∩ S₂₀) :=
+      ((hcf α).mono (Set.inter_subset_left.trans hS₁₀_sub)).mul
+        (Complex.continuous_conj.comp_continuousOn
+          ((hcg β).mono (Set.inter_subset_right.trans hS₂₀_sub)))
     obtain ⟨Rf, hRf⟩ := (hbf α).subset_closedBall 0
     obtain ⟨Rg, hRg⟩ := (hbg β).subset_closedBall 0
     have hmem : MemLp (fun x ↦ f α x * star (g β x)) 1
-        ((planeMeasure F c).restrict (S₁ ∩ S₂)) := by
+        ((planeMeasure F c).restrict (S₁₀ ∩ S₂₀)) := by
       have hmeas : AEStronglyMeasurable (fun x ↦ f α x * star (g β x))
-          ((planeMeasure F c).restrict (S₁ ∩ S₂)) :=
+          ((planeMeasure F c).restrict (S₁₀ ∩ S₂₀)) :=
         hf_cont.aestronglyMeasurable hm12
       have := Fact.mk hfin12
       refine (memLp_const (max 0 Rf * max 0 Rg)).mono hmeas ?_
       filter_upwards [ae_restrict_mem hm12] with x hx
       have hfx : ‖f α x‖ ≤ max 0 Rf := by
-        have hxB : f α x ∈ Metric.closedBall (0 : ℂ) Rf := hRf (Set.mem_image_of_mem _ hx.1)
+        have hxB : f α x ∈ Metric.closedBall (0 : ℂ) Rf :=
+          hRf (Set.mem_image_of_mem _ (hS₁₀_sub hx.1))
         rw [Metric.mem_closedBall, dist_zero_right] at hxB
         exact le_max_of_le_right hxB
       have hgx : ‖g β x‖ ≤ max 0 Rg := by
-        have hxB : g β x ∈ Metric.closedBall (0 : ℂ) Rg := hRg (Set.mem_image_of_mem _ hx.2)
+        have hxB : g β x ∈ Metric.closedBall (0 : ℂ) Rg :=
+          hRg (Set.mem_image_of_mem _ (hS₂₀_sub hx.2))
         rw [Metric.mem_closedBall, dist_zero_right] at hxB
         exact le_max_of_le_right hxB
       rw [norm_mul, norm_star, Real.norm_of_nonneg (mul_nonneg (le_max_left _ _)
@@ -665,26 +677,28 @@ theorem surfaceSesqInner_ofBasisCoeff {ι : Type*} [Fintype ι] {F : SpacelikeFr
     exact memLp_one_iff_integrable.mp hmem
   have hint_term : ∀ α β : ι,
       IntegrableOn (fun x ↦ f α x * star (g β x) * ((⟪b α, b β⟫_ℝ : ℝ) : ℂ))
-        (S₁ ∩ S₂) (planeMeasure F c) :=
+        (S₁₀ ∩ S₂₀) (planeMeasure F c) :=
     fun α β ↦ (hint_prod α β).mul_const _
   have hint_inner : ∀ α ∈ (Finset.univ : Finset ι),
       IntegrableOn (fun x ↦ ∑ β : ι, f α x * star (g β x) * ((⟪b α, b β⟫_ℝ : ℝ) : ℂ))
-        (S₁ ∩ S₂) (planeMeasure F c) :=
+        (S₁₀ ∩ S₂₀) (planeMeasure F c) :=
     fun α _ ↦ MeasureTheory.integrable_finsetSum Finset.univ fun β _ ↦ hint_term α β
   have hcongr : Set.EqOn
       (fun x ↦ WithLp.sesqInner (s₁.field x) (s₂.field x))
       (fun x ↦ ∑ α : ι, ∑ β : ι, f α x * star (g β x) * ((⟪b α, b β⟫_ℝ : ℝ) : ℂ))
-      (S₁ ∩ S₂) := by
+      (S₁₀ ∩ S₂₀) := by
     intro x _
     simp only [s₁, s₂, SurfacePieceSection.ofBasisCoeff_field, b.complexifyL2_apply]
     exact WithLp.sesqInner_sum_smul_complexificationOfRealLI
       Finset.univ Finset.univ (fun α ↦ f α x) (fun β ↦ g β x) b b
   simp only [s₁, s₂, SurfacePieceSection.ofBasisCoeff_surface]
-  rw [MeasureTheory.setIntegral_congr_fun hm12 hcongr,
+  rw [MeasureTheory.setIntegral_congr_set hae12,
+    MeasureTheory.setIntegral_congr_fun hm12 hcongr,
     MeasureTheory.integral_finsetSum Finset.univ hint_inner]
   refine Finset.sum_congr rfl fun α _ ↦ ?_
   rw [MeasureTheory.integral_finsetSum Finset.univ (fun β _ ↦ hint_term α β)]
   refine Finset.sum_congr rfl fun β _ ↦ ?_
+  rw [MeasureTheory.setIntegral_congr_set hae12.symm]
   exact MeasureTheory.integral_mul_const _ _
 
 end SurfaceVectorSpaceAlg

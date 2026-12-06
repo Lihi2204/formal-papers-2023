@@ -89,17 +89,17 @@ linearized parameter-to-observable map $F$:
 
 ## Source correspondence
 
-Corresponds to Section 4.1 (`\label{sub:direct_approximation}`, lines 620–705) of
+Corresponds to Section 4.1 (*Direct Approximation*, lines 620–705) of
 `main.tex` (`arXiv:2306.12736v1`):
-* `\label{eq:sensitivity}`, `\label{eq:sensitivity:factors}` (lines 647–663):
+* Eqs. `(4.1)`, `(4.1a)` (lines 647–663):
   `hasDerivAt_adjointSensitivityMatrix`, `transpose_mul_deriv_adjointSensitivityMatrix`,
   `transpose_mul_adjointSensitivityMatrix_terminal`, `eq_adjointSensitivityMatrix_of_fvp`,
   `adjointSensitivityMatrix_fvp_iff`.
-* `\label{eq:sensitivity:initial}` (lines 664–673): `neg_transpose_adjointSensitivityMatrix_mul`,
+* Eq. `(4.2)` (lines 664–673): `neg_transpose_adjointSensitivityMatrix_mul`,
   `hasFDerivAt_output_initial`, `fderiv_output_initial`.
-* `\label{eq:derivative:continous}` (lines 674–691): `linearParamToObs_eq_neg_adjoint`,
+* Eq. `(4.3)` (lines 674–691): `linearParamToObs_eq_neg_adjoint`,
   `linearParamToObs_eq_neg_sum_kronecker`, `hasFDerivAt_paramToObsMap_eq_neg_adjoint`.
-* `\label{eq:fully_discrete_adjoint_problem}` (lines 692–705): `posDef_transpose_add_smul`,
+* Eq. `(4.4)` (lines 692–705): `posDef_transpose_add_smul`,
   `discreteAdjoint`, `discreteAdjoint_iff_repaired_euler`, `stackedDiscreteAdjoint`,
   `stackedDiscreteAdjoint_eq_neg_sum_kronecker`, `stackedDiscreteAdjoint_block_eq`,
   `repaired_euler_block_eq`, and the Section 4.1 discrepancy counterexamples.

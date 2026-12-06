@@ -11,8 +11,9 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2304_11792.Operators
+public import PaperLib.Analysis.HeisenbergHeat.KoranyiMixedLp
 
+import Papers.arxiv_2304_11792.Operators
 import TauCeti.Analysis.SpecialFunctions.Pow.Integral
 import TauCeti.MeasureTheory.Constructions.HaarToSphere
 import TauCeti.MeasureTheory.Integral.MinkowskiIntegral
@@ -21,7 +22,7 @@ import TauCeti.MeasureTheory.Integral.MinkowskiIntegral
 # Radial Minkowski Scaling and Extremizer Family for Hardy-Type Operators
 
 This module develops two shared analytic engines used across all four sharp bound theorems in
-`arXiv:2304.11792`:
+`arXiv:2304.11792v1`:
 
 1. **Radial Minkowski scaling bound** (`radialKernel_mixedLp_bound`): combining the Korányi
    spherical-mean contraction $\|M_{\mathrm{S}} f\|_{L^p_{|x|_h} L^{\bar p_1}_\theta} \le
@@ -43,16 +44,16 @@ This module develops two shared analytic engines used across all four sharp boun
 
 ## Main declarations
 
-* `Papers.«arxiv-2304.11792».radialKernel_mixedLp_bound`.
-* `Papers.«arxiv-2304.11792».extremizerProfile`, `Papers.«arxiv-2304.11792».extremizerFn`,
-  `Papers.«arxiv-2304.11792».memKoranyiMixedLp_extremizerFn`,
-  `Papers.«arxiv-2304.11792».koranyiMixedLpNorm_extremizerFn`,
-  `Papers.«arxiv-2304.11792».koranyiMixedLpNorm_extremizerFn_ne_zero`,
-  `Papers.«arxiv-2304.11792».tailRadialNorm_rpow`.
+* `Papers.arxiv_2304_11792.radialKernel_mixedLp_bound`.
+* `Papers.arxiv_2304_11792.extremizerProfile`, `Papers.arxiv_2304_11792.extremizerFn`,
+  `Papers.arxiv_2304_11792.memKoranyiMixedLp_extremizerFn`,
+  `Papers.arxiv_2304_11792.koranyiMixedLpNorm_extremizerFn`,
+  `Papers.arxiv_2304_11792.koranyiMixedLpNorm_extremizerFn_ne_zero`,
+  `Papers.arxiv_2304_11792.tailRadialNorm_rpow`.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2304.11792`):
+* `main.tex` (`arXiv:2304.11792v1`):
   * Rotation + Minkowski reduction (`main.tex:205-243`, `303-328`):
     `radialKernel_mixedLp_bound`.
   * Extremizer family $f_\varepsilon$ (`main.tex:244-276`, `337-373`):
@@ -223,16 +224,16 @@ theorem radialKernel_mixedLp_bound {n : ℕ} {Y : Type*} [MeasurableSpace Y]
     {K lam : Y → ℝ} (hK_meas : Measurable K) (hK_nonneg : ∀ y, 0 ≤ K y)
     (hlam_meas : Measurable lam) (hlam_pos : ∀ y, 0 < lam y)
     (hK_int : Integrable (fun y ↦ K y * lam y ^ (-((2 * n + 2 : ℝ) / p))) ν)
-    {T : (HeisenbergGroupN n → ℝ) → (HeisenbergGroupN n → ℝ)}
-    {f : HeisenbergGroupN n → ℝ}
+    {T : (HeisenbergGroupN n → ℂ) → (HeisenbergGroupN n → ℂ)}
+    {f : HeisenbergGroupN n → ℂ}
     (hf : MemKoranyiMixedLp f (ENNReal.ofReal p) (ENNReal.ofReal pBar₁))
     (hTf_meas : AEStronglyMeasurable (T f) (volume : Measure (HeisenbergGroupN n)))
-    (hrot : ∀ fm : HeisenbergGroupN n → ℝ, Measurable fm → f =ᵐ[volume] fm →
+    (hrot : ∀ fm : HeisenbergGroupN n → ℂ, Measurable fm → f =ᵐ[volume] fm →
       T (koranyiSphericalMean fm) = T f)
-    (hdom : ∀ (g₀ : ℝ → ℝ) (η : HeisenbergGroupN n),
+    (hdom : ∀ (g₀ : ℝ → ℂ) (η : HeisenbergGroupN n),
       Measurable g₀ →
-      |T (fun ζ ↦ g₀ (koranyiNorm ζ)) η| ≤
-        ∫ y, K y * |g₀ (lam y * koranyiNorm η)| ∂ν) :
+      ‖T (fun ζ ↦ g₀ (koranyiNorm ζ)) η‖ ≤
+        ∫ y, K y * ‖g₀ (lam y * koranyiNorm η)‖ ∂ν) :
     MemKoranyiMixedLp (T f) (ENNReal.ofReal p) (ENNReal.ofReal pBar₂) ∧
     koranyiMixedLpNorm (T f) (ENNReal.ofReal p) (ENNReal.ofReal pBar₂) ≤
       koranyiSphereArea n ^ (pBar₂⁻¹ - pBar₁⁻¹) *
@@ -246,10 +247,10 @@ theorem radialKernel_mixedLp_bound {n : ℕ} {Y : Type*} [MeasurableSpace Y]
     rw [← ENNReal.ofReal_one]; exact ENNReal.ofReal_le_ofReal hpBar₁
   have hpBar₁_ne0 : ENNReal.ofReal pBar₁ ≠ 0 := (ENNReal.ofReal_pos.mpr hpBar₁_pos).ne'
   have hpBar₂_ne0 : ENNReal.ofReal pBar₂ ≠ 0 := (ENNReal.ofReal_pos.mpr hpBar₂_pos).ne'
-  let fm : HeisenbergGroupN n → ℝ := hf.aestronglyMeasurable.mk f
+  let fm : HeisenbergGroupN n → ℂ := hf.aestronglyMeasurable.mk f
   have hfm_meas : Measurable fm := hf.aestronglyMeasurable.measurable_mk
   have hfm_ae : f =ᵐ[volume] fm := hf.aestronglyMeasurable.ae_eq_mk
-  let g₀ : ℝ → ℝ := fun r ↦ (koranyiSphereArea n)⁻¹ *
+  let g₀ : ℝ → ℂ := fun r ↦ (koranyiSphereArea n)⁻¹ •
     ∫ ω : Metric.sphere (1 : HeisenbergGroupN n) 1,
       fm (dilation r (ω : HeisenbergGroupN n)) ∂koranyiSurfaceMeasure n
   have hg₀_meas : Measurable g₀ := by
@@ -257,19 +258,20 @@ theorem radialKernel_mixedLp_bound {n : ℕ} {Y : Type*} [MeasurableSpace Y]
         fm (dilation q.1 (q.2 : HeisenbergGroupN n))) :=
       hfm_meas.comp (continuous_dilation_prod.measurable.comp
         (measurable_fst.prodMk (measurable_subtype_coe.comp measurable_snd)))
-    exact measurable_const.mul hjoint.stronglyMeasurable.integral_prod_right'.measurable
+    exact (hjoint.stronglyMeasurable.integral_prod_right'
+      (ν := koranyiSurfaceMeasure n)).measurable.const_smul ((koranyiSphereArea n)⁻¹ : ℝ)
   have hg_eq : koranyiSphericalMean fm = fun η : HeisenbergGroupN n ↦ g₀ (koranyiNorm η) := by
-    ext η; simp [koranyiSphericalMean_def, g₀, smul_eq_mul]
+    ext η; simp [koranyiSphericalMean_def, g₀]
   have hTf_eq : T f = T (fun η : HeisenbergGroupN n ↦ g₀ (koranyiNorm η)) := by
     rw [← hrot fm hfm_meas hfm_ae, hg_eq]
-  let H₀ : ℝ → ℝ := fun r ↦ ∫ y, K y * |g₀ (lam y * r)| ∂ν
+  let H₀ : ℝ → ℝ := fun r ↦ ∫ y, K y * ‖g₀ (lam y * r)‖ ∂ν
   have hH₀_meas : Measurable H₀ := by
-    have hjoint : Measurable (fun q : ℝ × Y ↦ K q.2 * |g₀ (lam q.2 * q.1)|) :=
+    have hjoint : Measurable (fun q : ℝ × Y ↦ K q.2 * ‖g₀ (lam q.2 * q.1)‖) :=
       (hK_meas.comp measurable_snd).mul
         ((hg₀_meas.comp ((hlam_meas.comp measurable_snd).mul measurable_fst)).norm)
     exact hjoint.stronglyMeasurable.integral_prod_right'.measurable
   have hdom_norm : ∀ η : HeisenbergGroupN n, ‖T f η‖ ≤ ‖H₀ (koranyiNorm η)‖ := fun η ↦ by
-    rw [hTf_eq, Real.norm_eq_abs, Real.norm_eq_abs]
+    rw [hTf_eq, Real.norm_eq_abs]
     exact (hdom g₀ η hg₀_meas).trans (le_abs_self _)
   have he_le : eKoranyiMixedLpNorm (T f) (ENNReal.ofReal p) (ENNReal.ofReal pBar₂) ≤
       (koranyiSurfaceMeasure n Set.univ) ^ ((ENNReal.ofReal pBar₂)⁻¹).toReal *
@@ -288,8 +290,15 @@ theorem radialKernel_mixedLp_bound {n : ℕ} {Y : Type*} [MeasurableSpace Y]
             (ENNReal.ofReal p) hpBar₂_ne0
       _ ≤ _ := by
           gcongr
-          exact radialKernel_eLpNorm_volumeIoiPow_le hp_ge1 hK_meas hK_nonneg hlam_meas hlam_pos
-            hK_int hg₀_meas
+          have hbound := radialKernel_eLpNorm_volumeIoiPow_le hp_ge1 hK_meas hK_nonneg
+            hlam_meas hlam_pos hK_int hg₀_meas.norm
+          have hH₀_eq : (fun r : Set.Ioi (0 : ℝ) ↦
+              ∫ y, K y * |‖g₀ (lam y * (r : ℝ))‖| ∂ν) =
+              fun r : Set.Ioi (0 : ℝ) ↦ H₀ (r : ℝ) := by
+            ext r; simp [H₀]
+          rw [hH₀_eq, eLpNorm_norm] at hbound
+          · exact hbound
+          · exact (hg₀_meas.comp measurable_subtype_coe).aestronglyMeasurable
   have hcongr_fm := eKoranyiMixedLpNorm_congr_ae hfm_ae (ENNReal.ofReal p) (ENNReal.ofReal pBar₁)
   have hg_mixed : (koranyiSurfaceMeasure n Set.univ) ^ ((ENNReal.ofReal pBar₁)⁻¹).toReal *
       eLpNorm (fun r : Set.Ioi (0 : ℝ) ↦ g₀ (r : ℝ)) (ENNReal.ofReal p)

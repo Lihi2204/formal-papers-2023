@@ -33,7 +33,7 @@ on canonical `SimpleGraph` and `Matrix` types under standard Lean axioms:
    `EigSqIdx`, `eigSqVal`, and the invertible Vandermonde-type matrix `eigSqMatrix` ($\mathrm{M}$).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2302_10496
 
@@ -225,7 +225,6 @@ theorem isSwitchingEquiv_def {V : Type*} (G : SimpleGraph V) (π₁ π₂ : Edge
     IsSwitchingEquiv G π₁ π₂ = (∃ s : V → ℤˣ, π₂ = switchSign s π₁) := by rfl
 
 /-- Characterization of `IsSwitchingEquiv`. -/
-@[simp]
 theorem isSwitchingEquiv_iff {V : Type*} {G : SimpleGraph V} {π₁ π₂ : EdgeSign G} :
     IsSwitchingEquiv G π₁ π₂ ↔ ∃ s : V → ℤˣ, π₂ = switchSign s π₁ := by rfl
 
@@ -263,7 +262,6 @@ theorem isBalancedSign_def {V : Type*} (G : SimpleGraph V) (π : EdgeSign G) :
     IsBalancedSign G π = IsSwitchingEquiv G (posSign G) π := by rfl
 
 /-- Characterization of `IsBalancedSign`. -/
-@[simp]
 theorem isBalancedSign_iff {V : Type*} {G : SimpleGraph V} {π : EdgeSign G} :
     IsBalancedSign G π ↔ ∃ s : V → ℤˣ, π = switchSign s (posSign G) := by rfl
 

@@ -42,6 +42,7 @@ metric.
   `isNonlinearHydraulicEquilibrium_network_iff`,
   `isNonlinearHydraulicEquilibrium_iff_branch_eq`,
   `existsUnique_nonlinear_hydraulic_equilibrium`,
+  `not_unique_nonlinear_hydraulic_equilibrium_of_B_pos`,
   `existsUnique_nonlinear_hydraulic_equilibrium_intercept`,
   `demandNode_head_offset_eq`, `abs_demandNode_head_offset_sub_branch_le`.
 - **Parametric design grid (`81 = 3^4`) and comparative-statics monotonicity laws**:
@@ -57,7 +58,9 @@ metric.
   `caseStudyFlowFeasibleSet`, `caseStudyScheduleCost`,
   `sInf_caseStudyScheduleCost_lt_of_levelDiff_lt`,
   `sInf_caseStudyScheduleCost_lt_of_demand_lt`,
-  `tankElevation_strictMono_pumpHead_speed_power`.
+  `tankElevation_strictMono_pumpHead_speed_power` (see also `CaseStudyMILP.lean`,
+  `CaseStudyMILPMonotonicity.lean`, and `CaseStudyMILPWitness.lean` for comparative-statics
+  monotonicity and concrete benchmark witnesses over the full coupled VSP MILP).
 - **Tank-level mean absolute error (`MAE`)**:
   `tankLevelMAE`, `tankLevelMAE_self`,
   `tankLevelMAE_add_const`, `tankLevelMAE_nonneg`,
@@ -71,10 +74,10 @@ metric.
 
 Corresponds to `milp_scheduling_manuscript.tex`
 (`arXiv:2309.04715v1`):
-- Section 3 (`\label{sec:case_study}`, lines 705–725) and Fig. 4:
+- Section 3 (`Case study`, lines 705–725) and Fig. 4:
   one-tank, two-parallel-VSP, four-pipe, single-demand-node network topology, default 24-hour
   parameters, and `81 = 3^4` parameter design grid.
-- Subsection 3.1 (`\label{subsec:results_case_study_simple}`, lines 726–820), Figs. 5–10:
+- Subsection 3.1 (`Results`, lines 726–820), Figs. 5–12:
   simulator equal-speed parallel-pump schedule translation, nonlinear hydraulic equilibrium,
   demand-node head offset vs. tank-level preservation, reservoir-level MAE accuracy metric, and
   operating-cost comparative statics with respect to tank level difference, demand, and tank
@@ -82,10 +85,15 @@ Corresponds to `milp_scheduling_manuscript.tex`
 
 ## Formalization Notes
 
-None.
+`existsUnique_nonlinear_hydraulic_equilibrium` includes the sign hypothesis `B ≤ 0` so the quadratic
+pump head curve is monotone non-increasing on `[0, ∞)`;
+`not_unique_nonlinear_hydraulic_equilibrium_of_B_pos` exhibits an explicit `B > 0` counterexample
+with strictly positive pipe resistances where two distinct equilibria occur in `[0, qMax]`. Full
+coupled VSP MILP comparative statics for Section 3 are formalized in `CaseStudyMILP.lean`,
+`CaseStudyMILPMonotonicity.lean`, and `CaseStudyMILPWitness.lean`.
 -/
 
-@[expose] public section
+public section
 
 open Matrix
 
@@ -102,6 +110,7 @@ to tank and demand, and `3`: demand supply node (`h₆`). Fixed-head nodes `Sum.
 represent `0`: fixed-head source reservoir and `1`: variable-head storage tank. Directed links
 `Sum.inl (p : Fin 4)` represent the four pipes (`0_f → 0_c`, `1_c → 2_c`, `2_c → 1_f`,
 `2_c → 3_c`), and `Sum.inr (j : Fin 2)` represent the two parallel VSPs (`0_c → 1_c`). -/
+@[expose]
 def caseStudyFromNode : Fin 4 ⊕ Fin 2 → Fin 4 ⊕ Fin 2
   | Sum.inl 0 => Sum.inr 0
   | Sum.inl 1 => Sum.inl 1
@@ -125,6 +134,7 @@ lemma caseStudyFromNode_def (e : Fin 4 ⊕ Fin 2) :
 pipe `0` enters suction node `0_c`, pipe `1` enters branch node
 `2_c`, pipe `2` enters storage tank `1_f`, pipe `3` enters demand node `3_c`, and both parallel
 pumps enter discharge header `1_c`. -/
+@[expose]
 def caseStudyToNode : Fin 4 ⊕ Fin 2 → Fin 4 ⊕ Fin 2
   | Sum.inl 0 => Sum.inl 0
   | Sum.inl 1 => Sum.inl 2
@@ -144,6 +154,7 @@ lemma caseStudyToNode_def (e : Fin 4 ⊕ Fin 2) :
     caseStudyToNode (Sum.inr j) = Sum.inl 1 := rfl
 
 /-- Connection-node incidence matrix `Λ_c ∈ ℝ^{4 × (4 ⊕ 2)}` of the one-tank case-study network. -/
+@[expose]
 def caseStudyConnIncidence : Matrix (Fin 4) (Fin 4 ⊕ Fin 2) ℝ :=
   connIncidence caseStudyFromNode caseStudyToNode
 
@@ -153,6 +164,7 @@ lemma caseStudyConnIncidence_def :
     caseStudyConnIncidence v e = connIncidence caseStudyFromNode caseStudyToNode v e := rfl
 
 /-- Fixed-head node incidence matrix `Λ_f ∈ ℝ^{2 × (4 ⊕ 2)}` of the one-tank case-study network. -/
+@[expose]
 def caseStudyFixedIncidence : Matrix (Fin 2) (Fin 4 ⊕ Fin 2) ℝ :=
   fixedIncidence caseStudyFromNode caseStudyToNode
 
@@ -163,6 +175,7 @@ lemma caseStudyFixedIncidence_def :
 
 /-- Combined link-flow vector `Fin 4 ⊕ Fin 2 → ℝ` formed from the four pipe flows `qPipe` and two
 parallel pump flows `qPump`. -/
+@[expose]
 def caseStudyFlow (qPipe : Fin 4 → ℝ) (qPump : Fin 2 → ℝ) : Fin 4 ⊕ Fin 2 → ℝ :=
   Sum.elim qPipe qPump
 
@@ -175,6 +188,7 @@ lemma caseStudyFlow_def (qPipe : Fin 4 → ℝ) (qPump : Fin 2 → ℝ) :
 
 /-- Connection-node demand vector `![0, 0, 0, d]` placing water demand `d` at demand node `3` and
 zero demand at internal junctions `0, 1, 2`. -/
+@[expose]
 def caseStudyDemand (d : ℝ) : Fin 4 → ℝ := ![0, 0, 0, d]
 
 lemma caseStudyDemand_def (d : ℝ) : caseStudyDemand d = ![0, 0, 0, d] := rfl
@@ -371,6 +385,7 @@ theorem monotone_pipeHeadlossChar {R : ℝ} (hR : 0 ≤ R) : Monotone (pipeHeadl
 /-- Supply-side hydraulic head arriving at branch junction `2_c` (`n_c^{(3)}`) from reservoir
 `hRes` through suction pipe `0`, parallel pump group `(nActive, s)`, and main pipe `1` at total
 pumped flow `qTotal`. -/
+@[expose]
 def supplyBranchHead (r₀ r₁ A B C hRes : ℝ) (nActive : ℕ) (s qTotal : ℝ) : ℝ :=
   hRes - pipeHeadlossChar r₀ qTotal +
     pumpHeadPoly A B C qTotal (nActive : ℝ) s - pipeHeadlossChar r₁ qTotal
@@ -386,6 +401,7 @@ lemma supplyBranchHead_def (r₀ r₁ A B C hRes : ℝ) (nActive : ℕ) (s qTota
 
 /-- Tank-side hydraulic head required at branch junction `2_c` (`n_c^{(3)}`) to drive net flow
 `qTotal - d` into storage tank `hTank` across tank feed pipe `2`. -/
+@[expose]
 def tankBranchHead (r₂ hTank d qTotal : ℝ) : ℝ :=
   hTank + pipeHeadlossChar r₂ (qTotal - d)
 
@@ -396,6 +412,7 @@ lemma tankBranchHead_def (r₂ hTank d qTotal : ℝ) :
 
 /-- Explicit connection-node head vector `Fin 4 → ℝ` determined along the supply-to-demand path by
 total pumped flow `qTotal` and demand `d`. -/
+@[expose]
 def equilibriumConnHead (rPipe : Fin 4 → ℝ) (A B C hRes d : ℝ)
     (nActive : ℕ) (s qTotal : ℝ) : Fin 4 → ℝ :=
   ![hRes - pipeHeadlossChar (rPipe 0) qTotal,
@@ -433,6 +450,7 @@ lemma equilibriumConnHead_def (rPipe : Fin 4 → ℝ) (A B C hRes d : ℝ)
 /-- Exact nonlinear hydraulic equilibrium system of the one-tank case-study network with `nActive`
 equal parallel VSPs operating at common speed `s`, reservoir head `hRes`, tank head `hTank`, and
 demand `d`. -/
+@[expose]
 def IsNonlinearHydraulicEquilibrium (rPipe : Fin 4 → ℝ) (A B C hRes hTank d : ℝ)
     (nActive : ℕ) (s qTotal : ℝ) (hConn : Fin 4 → ℝ) : Prop :=
   hConn 0 = hRes - pipeHeadlossChar (rPipe 0) qTotal ∧
@@ -601,6 +619,47 @@ theorem existsUnique_nonlinear_hydraulic_equilibrium
   subst hq_eq hc_eq
   rfl
 
+/-- **Necessity of `B ≤ 0` in `existsUnique_nonlinear_hydraulic_equilibrium`.** Even with strictly
+positive pipe resistances `rPipe = ![1 / 2, 1 / 2, 1, 1]`, positive `C = 10`, `nActive = 1`,
+`s = 1`, and `qMax = 5`, setting `B = 4 > 0` yields two distinct equilibria `q = 0` and `q = 4 / 3`
+in `[0, qMax]`, showing that `B ≤ 0` cannot be omitted without losing uniqueness. -/
+theorem not_unique_nonlinear_hydraulic_equilibrium_of_B_pos :
+    let rPipe : Fin 4 → ℝ := ![1 / 2, 1 / 2, 1, 1]
+    let A : ℝ := -1; let B : ℝ := 4; let C : ℝ := 10
+    let hRes : ℝ := 0; let hTank : ℝ := 10; let d : ℝ := 0
+    let nActive : ℕ := 1; let s : ℝ := 1; let qMax : ℝ := 5
+    (A < 0 ∧ 0 < B ∧ 0 < C ∧ 0 ≤ s ∧ (∀ e, 0 < rPipe e) ∧ 0 ≤ qMax ∧
+      tankBranchHead (rPipe 2) hTank d 0 ≤
+        supplyBranchHead (rPipe 0) (rPipe 1) A B C hRes nActive s 0 ∧
+      supplyBranchHead (rPipe 0) (rPipe 1) A B C hRes nActive s qMax ≤
+        tankBranchHead (rPipe 2) hTank d qMax) ∧
+      ∃ q₁ q₂ : ℝ, q₁ ≠ q₂ ∧ q₁ ∈ Set.Icc 0 qMax ∧ q₂ ∈ Set.Icc 0 qMax ∧
+        IsNonlinearHydraulicEquilibrium rPipe A B C hRes hTank d nActive s q₁
+          (equilibriumConnHead rPipe A B C hRes d nActive s q₁) ∧
+        IsNonlinearHydraulicEquilibrium rPipe A B C hRes hTank d nActive s q₂
+          (equilibriumConnHead rPipe A B C hRes d nActive s q₂) := by
+  intro rPipe A B C hRes hTank d nActive s qMax
+  have heq0 : tankBranchHead (rPipe 2) hTank d 0 =
+      supplyBranchHead (rPipe 0) (rPipe 1) A B C hRes nActive s 0 := by
+    simp [rPipe, A, B, C, hRes, hTank, d, nActive, s, tankBranchHead_apply,
+      supplyBranchHead_apply, pipeHeadlossChar_zero, pumpHeadPoly_def]
+  have heq43 : supplyBranchHead (rPipe 0) (rPipe 1) A B C hRes nActive s (4 / 3) =
+      tankBranchHead (rPipe 2) hTank d (4 / 3) := by
+    simp only [rPipe, A, B, C, hRes, hTank, d, nActive, s, supplyBranchHead_apply,
+      tankBranchHead_apply, pumpHeadPoly_def, pipeHeadlossChar_def, Matrix.cons_val_zero,
+      Matrix.cons_val_one, Matrix.cons_val]
+    norm_num
+  refine ⟨⟨by norm_num [A], by norm_num [B], by norm_num [C], by norm_num [s],
+      fun e ↦ by fin_cases e <;> norm_num [rPipe], by norm_num [qMax], heq0.le, ?_⟩,
+      0, 4 / 3, by norm_num, by norm_num [qMax], by norm_num [qMax],
+      (isNonlinearHydraulicEquilibrium_iff_branch_eq _ _ _ _ _ _ _ _ _ _ _).mpr
+        ⟨heq0.symm, rfl⟩,
+      (isNonlinearHydraulicEquilibrium_iff_branch_eq _ _ _ _ _ _ _ _ _ _ _).mpr ⟨heq43, rfl⟩⟩
+  simp only [rPipe, A, B, C, hRes, hTank, d, nActive, s, qMax, supplyBranchHead_apply,
+    tankBranchHead_apply, pumpHeadPoly_def, pipeHeadlossChar_def, Matrix.cons_val_zero,
+    Matrix.cons_val_one, Matrix.cons_val]
+  norm_num
+
 /-- **Existence and uniqueness on the physical parallel-pump interval
 `[0, nActive * pumpInterceptFlow A B C s]`.** For `A < 0`, `B ≤ 0`, `0 < C`, `0 < nActive`,
 `0 < s`, `0 ≤ rPipe 0`, `0 ≤ rPipe 1`, and `0 < rPipe 2`, whenever shutoff supply head covers
@@ -710,25 +769,25 @@ structure CaseStudyDesign where
 namespace CaseStudyDesign
 
 /-- Net required tank water level change `x_t^{end} - x_t^{init}`. -/
-def levelDiff (p : CaseStudyDesign) : ℝ := p.endLevel - p.initLevel
+@[expose] def levelDiff (p : CaseStudyDesign) : ℝ := p.endLevel - p.initLevel
 lemma levelDiff_def (p : CaseStudyDesign) : p.levelDiff = p.endLevel - p.initLevel := rfl
 @[simp, grind =] lemma levelDiff_apply (p : CaseStudyDesign) :
     p.levelDiff = p.endLevel - p.initLevel := rfl
 
 /-- Initial hydraulic tank head `z_t + x_t^{init}`. -/
-def initHead (p : CaseStudyDesign) : ℝ := p.tankElevation + p.initLevel
+@[expose] def initHead (p : CaseStudyDesign) : ℝ := p.tankElevation + p.initLevel
 lemma initHead_def (p : CaseStudyDesign) : p.initHead = p.tankElevation + p.initLevel := rfl
 @[simp, grind =] lemma initHead_apply (p : CaseStudyDesign) :
     p.initHead = p.tankElevation + p.initLevel := rfl
 
 /-- Final hydraulic tank head `z_t + x_t^{end}`. -/
-def endHead (p : CaseStudyDesign) : ℝ := p.tankElevation + p.endLevel
+@[expose] def endHead (p : CaseStudyDesign) : ℝ := p.tankElevation + p.endLevel
 lemma endHead_def (p : CaseStudyDesign) : p.endHead = p.tankElevation + p.endLevel := rfl
 @[simp, grind =] lemma endHead_apply (p : CaseStudyDesign) :
     p.endHead = p.tankElevation + p.endLevel := rfl
 
 /-- Cross-sectional tank surface area `π (D_t / 2)²`. -/
-noncomputable def tankArea (p : CaseStudyDesign) : ℝ := cylindricalTankArea p.tankDiameter
+@[expose] noncomputable def tankArea (p : CaseStudyDesign) : ℝ := cylindricalTankArea p.tankDiameter
 lemma tankArea_def (p : CaseStudyDesign) : p.tankArea = cylindricalTankArea p.tankDiameter := rfl
 @[simp, grind =] lemma tankArea_apply (p : CaseStudyDesign) :
     p.tankArea = cylindricalTankArea p.tankDiameter := rfl
@@ -736,13 +795,13 @@ lemma tankArea_def (p : CaseStudyDesign) : p.tankArea = cylindricalTankArea p.ta
 /-- Net tank hydraulic head change `endHead - initHead` equals `levelDiff` independently of
 `tankElevation`. -/
 theorem endHead_sub_initHead (p : CaseStudyDesign) : p.endHead - p.initHead = p.levelDiff := by
-  simp only [endHead_apply, initHead_apply, levelDiff_apply]; ring
+  rw [endHead_apply p, initHead_apply p, levelDiff_apply p]; ring
 
 end CaseStudyDesign
 
 /-- Default Section 3 case-study parameter configuration (`z_t = 230` m,
 `x_t^{init} = x_t^{end} = 2.50` m, `\bar{d} = 42.7` L/s, `D_t = 15.00` m; line 719). -/
-noncomputable def defaultCaseStudyDesign : CaseStudyDesign where
+@[expose] noncomputable def defaultCaseStudyDesign : CaseStudyDesign where
   tankElevation := 230
   initLevel := 5 / 2
   endLevel := 5 / 2
@@ -755,28 +814,28 @@ lemma defaultCaseStudyDesign_def :
         avgDemand := 427 / 10, tankDiameter := 15 } := rfl
 
 /-- Tank base elevation factor levels `![225, 230, 235]` (m) in the Section 3 batch study. -/
-def caseStudyElevations : Fin 3 → ℝ := ![225, 230, 235]
+@[expose] def caseStudyElevations : Fin 3 → ℝ := ![225, 230, 235]
 lemma caseStudyElevations_def : caseStudyElevations = ![225, 230, 235] := rfl
 @[simp, grind =] lemma caseStudyElevations_zero : caseStudyElevations 0 = 225 := rfl
 @[simp, grind =] lemma caseStudyElevations_one : caseStudyElevations 1 = 230 := rfl
 @[simp, grind =] lemma caseStudyElevations_two : caseStudyElevations 2 = 235 := rfl
 
 /-- Final-minus-initial tank level difference factor levels `![-1/2, 0, 1/2]` (m) in Section 3. -/
-noncomputable def caseStudyLevelDiffs : Fin 3 → ℝ := ![-1 / 2, 0, 1 / 2]
+@[expose] noncomputable def caseStudyLevelDiffs : Fin 3 → ℝ := ![-1 / 2, 0, 1 / 2]
 lemma caseStudyLevelDiffs_def : caseStudyLevelDiffs = ![-1 / 2, 0, 1 / 2] := rfl
 @[simp, grind =] lemma caseStudyLevelDiffs_zero : caseStudyLevelDiffs 0 = -1 / 2 := rfl
 @[simp, grind =] lemma caseStudyLevelDiffs_one : caseStudyLevelDiffs 1 = 0 := rfl
 @[simp, grind =] lemma caseStudyLevelDiffs_two : caseStudyLevelDiffs 2 = 1 / 2 := rfl
 
 /-- Average demand factor levels `![3416/100, 427/10, 47]` (L/s) in the Section 3 batch study. -/
-noncomputable def caseStudyAvgDemands : Fin 3 → ℝ := ![3416 / 100, 427 / 10, 47]
+@[expose] noncomputable def caseStudyAvgDemands : Fin 3 → ℝ := ![3416 / 100, 427 / 10, 47]
 lemma caseStudyAvgDemands_def : caseStudyAvgDemands = ![3416 / 100, 427 / 10, 47] := rfl
 @[simp, grind =] lemma caseStudyAvgDemands_zero : caseStudyAvgDemands 0 = 3416 / 100 := rfl
 @[simp, grind =] lemma caseStudyAvgDemands_one : caseStudyAvgDemands 1 = 427 / 10 := rfl
 @[simp, grind =] lemma caseStudyAvgDemands_two : caseStudyAvgDemands 2 = 47 := rfl
 
 /-- Cylindrical tank diameter factor levels `![51/4, 15, 69/4]` (m) in the Section 3 batch study. -/
-noncomputable def caseStudyDiameters : Fin 3 → ℝ := ![51 / 4, 15, 69 / 4]
+@[expose] noncomputable def caseStudyDiameters : Fin 3 → ℝ := ![51 / 4, 15, 69 / 4]
 lemma caseStudyDiameters_def : caseStudyDiameters = ![51 / 4, 15, 69 / 4] := rfl
 @[simp, grind =] lemma caseStudyDiameters_zero : caseStudyDiameters 0 = 51 / 4 := rfl
 @[simp, grind =] lemma caseStudyDiameters_one : caseStudyDiameters 1 = 15 := rfl
@@ -784,6 +843,7 @@ lemma caseStudyDiameters_def : caseStudyDiameters = ![51 / 4, 15, 69 / 4] := rfl
 
 /-- Full 4-factor parametric design map assigning each index tuple in
 `Fin 3 × Fin 3 × Fin 3 × Fin 3` to its `CaseStudyDesign` configuration. -/
+@[expose]
 noncomputable def gridCaseStudyDesign (idx : Fin 3 × Fin 3 × Fin 3 × Fin 3) : CaseStudyDesign where
   tankElevation := caseStudyElevations idx.1
   initLevel := 5 / 2
@@ -838,7 +898,7 @@ theorem cylindricalTankArea_caseStudyDiameters_pos (i : Fin 3) :
 
 /-- Required cumulative pumped flow `(∑ k, demand k) + levelDiff * aTank` across `K` time steps for
 demand profile `demand : Fin K → ℝ`, net tank level change `levelDiff`, and tank area `aTank`. -/
-def cumulativePumpedFlow {K : ℕ} (demand : Fin K → ℝ) (levelDiff aTank : ℝ) : ℝ :=
+@[expose] def cumulativePumpedFlow {K : ℕ} (demand : Fin K → ℝ) (levelDiff aTank : ℝ) : ℝ :=
   (∑ k : Fin K, demand k) + levelDiff * aTank
 
 lemma cumulativePumpedFlow_def {K : ℕ} (demand : Fin K → ℝ) (levelDiff aTank : ℝ) :
@@ -896,7 +956,7 @@ theorem sum_pumpedFlow_eq_cumulativePumpedFlow {K : ℕ}
       rw [sum_fin_succ_sub_castSucc, cumulativePumpedFlow_apply]
 
 /-- **Final tank level difference monotonicity (`cumulativePumpedFlow_strictMono_levelDiff`,
-lines 802–803, Figs. 9–10).** For any positive tank area `0 < aTank` and fixed demand profile
+lines 802–803, Figs. 11–12).** For any positive tank area `0 < aTank` and fixed demand profile
 `demand`, increasing the required net tank level gain from `Δx₁` to `Δx₂` (`Δx₁ < Δx₂`) strictly
 increases required cumulative pumped flow by `aTank * (Δx₂ - Δx₁) > 0`. -/
 theorem cumulativePumpedFlow_strictMono_levelDiff {K : ℕ} (demand : Fin K → ℝ)
@@ -922,7 +982,7 @@ theorem cumulativePumpedFlow_strictMono_demand {K : ℕ} {demand₁ demand₂ : 
 
 /-- Box-bounded two-pump flow-schedule polytope on `Fin K × Fin 2` achieving cumulative pumped
 flow `cumulativePumpedFlow demand levelDiff aTank` with per-pump capacity `qMax`. -/
-def caseStudyFlowFeasibleSet {K : ℕ} (qMax : ℝ) (demand : Fin K → ℝ)
+@[expose] def caseStudyFlowFeasibleSet {K : ℕ} (qMax : ℝ) (demand : Fin K → ℝ)
     (levelDiff aTank : ℝ) : Set (Fin K → Fin 2 → ℝ) :=
   {qPump | (∀ k j, 0 ≤ qPump k j ∧ qPump k j ≤ qMax) ∧
     (∑ k : Fin K, (qPump k 0 + qPump k 1)) = cumulativePumpedFlow demand levelDiff aTank}
@@ -941,7 +1001,7 @@ lemma caseStudyFlowFeasibleSet_def {K : ℕ} (qMax : ℝ) (demand : Fin K → �
 
 /-- Total pumping electricity cost `∑ k, ∑ j, unitPower (qPump k j) * tariff k * dt` across a
 `K`-step horizon. -/
-def caseStudyScheduleCost {K : ℕ} (tariff : Fin K → ℝ) (dt : ℝ) (unitPower : ℝ → ℝ)
+@[expose] def caseStudyScheduleCost {K : ℕ} (tariff : Fin K → ℝ) (dt : ℝ) (unitPower : ℝ → ℝ)
     (qPump : Fin K → Fin 2 → ℝ) : ℝ :=
   ∑ k : Fin K, ∑ j : Fin 2, unitPower (qPump k j) * tariff k * dt
 
@@ -1048,7 +1108,7 @@ private lemma sInf_caseStudyScheduleCost_lt_of_vol_lt {K : ℕ}
       by rintro _ ⟨q, hq, rfl⟩; exact hq₁_isMin hq⟩ ⟨q₁, hq₁_mem, rfl⟩
   linarith
 
-/-- **Optimal pumping cost strict monotonicity in final tank level difference (Figs. 9–10,
+/-- **Optimal pumping cost strict monotonicity in final tank level difference (Figs. 11–12,
 line 802).** Under positive electricity tariffs `0 < tariff k`, `0 < dt`, and any continuous
 strictly increasing pumping power curve `unitPower` on `[0, ∞)` (including affine `m^q > 0` and
 cubic `singlePumpPower`), increasing the required tank level gain `Δx₁ < Δx₂` strictly increases
@@ -1067,7 +1127,7 @@ theorem sInf_caseStudyScheduleCost_lt_of_levelDiff_lt {K : ℕ}
   sInf_caseStudyScheduleCost_lt_of_vol_lt hdt htariff hcontP hmonoP hV₁
     (cumulativePumpedFlow_strictMono_levelDiff demand haTank hΔx).2 hne₂
 
-/-- **Optimal pumping cost strict monotonicity in water demand (Figs. 9–10, line 803).** Under
+/-- **Optimal pumping cost strict monotonicity in water demand (Figs. 11–12, line 803).** Under
 positive electricity tariffs and a continuous strictly increasing pumping power curve on `[0, ∞)`,
 increasing the demand profile (`demand₁ ≤ demand₂`, strictly `<` at some step) strictly increases
 the globally minimum feasible pumping cost. -/
@@ -1162,8 +1222,8 @@ end ParametricSensitivity
 section TankLevelMAE
 
 /-- Mean absolute error `(∑ k : Fin K, |xSim k - xMilp k|) / K` between simulated and MILP-computed
-tank level time series (`\label{fig:tank_level_mae}`, Subsection 3.1 lines 776–779). -/
-noncomputable def tankLevelMAE {K : ℕ} (xSim xMilp : Fin K → ℝ) : ℝ :=
+tank level time series (Fig. 10, Subsection 3.1 lines 776–779). -/
+@[expose] noncomputable def tankLevelMAE {K : ℕ} (xSim xMilp : Fin K → ℝ) : ℝ :=
   (∑ k : Fin K, |xSim k - xMilp k|) / (K : ℝ)
 
 lemma tankLevelMAE_def {K : ℕ} (xSim xMilp : Fin K → ℝ) :

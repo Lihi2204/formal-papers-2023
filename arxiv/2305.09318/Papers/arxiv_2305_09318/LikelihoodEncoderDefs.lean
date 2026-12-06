@@ -57,7 +57,7 @@ lines 371–450):
 None.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 open scoped BigOperators ENNReal NNReal Topology
 open Filter InformationTheory MeasureTheory ProbabilityTheory Set
@@ -151,6 +151,7 @@ private lemma map_uz_apply' [Fintype X]
 
 /-- Conditional source distribution $P_{X \mid Z}(\cdot \mid z)$ given side-information symbol
 `z : Z` (defaulting to a point mass when $P_Z(z) = 0$). -/
+@[nolint defsWithUnderscore]
 def condSourceGivenZ [Fintype X] [Nonempty X] (P_XZ : PMF (X × Z)) (z : Z) :
     PMF X := by
   classical
@@ -176,6 +177,7 @@ theorem map_snd_mul_condSourceGivenZ_apply [Fintype X] [Nonempty X]
 
 /-- Conditioned auxiliary prior $\bar{P}_{U \mid Z}(\cdot \mid z)$ induced by source distribution
 `P_XZ` and auxiliary test channel `W_U : X × Z → PMF U` (Section IV, line 392). -/
+@[nolint defsWithUnderscore]
 def condAuxPrior [Fintype X] [Fintype U] [Nonempty U]
     (P_XZ : PMF (X × Z)) (W_U : X × Z → PMF U) (z : Z) : PMF U := by
   classical
@@ -210,6 +212,7 @@ theorem map_snd_mul_condAuxPrior_apply [Fintype X] [Fintype U] [Nonempty U]
 
 /-- Conditioned backward source channel $\bar{P}_{X \mid Z U}(\cdot \mid z, u)$ (Section IV,
 lines 397–401 & 434). -/
+@[nolint defsWithUnderscore]
 def backwardSourceChannel [Fintype X] [Fintype U] [Nonempty X] [Nonempty U]
     (P_XZ : PMF (X × Z)) (W_U : X × Z → PMF U) (z : Z) : DiscreteChannel U X := by
   classical
@@ -227,12 +230,13 @@ def backwardSourceChannel [Fintype X] [Fintype U] [Nonempty X] [Nonempty U]
 
 /-- Conditioned forward output channel
 $\bar{P}_{Y \mid Z U}(\cdot \mid z, u) = W_Y(\cdot \mid u, z)$ (Section IV, lines 409–410 & 434). -/
+@[nolint defsWithUnderscore]
 def forwardOutputChannel (W_Y : U × Z → PMF Y) (z : Z) : DiscreteChannel U Y :=
   fun u ↦ W_Y (u, z)
 
 /-- Definitional unfolding of `forwardOutputChannel`. -/
 lemma forwardOutputChannel_def (W_Y : U × Z → PMF Y) (z : Z) :
-    forwardOutputChannel W_Y z = fun u ↦ W_Y (u, z) := rfl
+    forwardOutputChannel W_Y z = fun u ↦ W_Y (u, z) := by rfl
 
 /-- Exact `ℝ≥0∞`-valued Bayes factorization:
 $P_Z(z) \bar{P}_{U \mid Z}(u \mid z) \bar{P}_{X \mid Z U}(x \mid z, u) =
@@ -437,16 +441,19 @@ variable {X Z U Y : Type*}
 
 /-- Local codebook `Fin M₀ → Fin M → (Fin n → U)` at a fixed side-information sequence
 `z : Fin n → Z`, indexed by common randomness `k : Fin M₀` and message `m : Fin M`. -/
+@[nolint defsWithUnderscore]
 abbrev LocalCodebook (U : Type*) (n M M₀ : ℕ) : Type _ :=
   Fin M₀ → Fin M → (Fin n → U)
 
 /-- Conditional codebook `(Fin n → Z) → Fin M₀ → Fin M → (Fin n → U)` specifying codewords
 $u^n(z^n, k, m)$ across all side-information sequences $z^n \in Z^n$ (Section IV, line 392). -/
+@[nolint defsWithUnderscore]
 abbrev CondCodebook (Z U : Type*) (n M M₀ : ℕ) : Type _ :=
   (Fin n → Z) → LocalCodebook U n M M₀
 
 /-- Canonical equivalence flattening a `LocalCodebook U n M M₀` into `Fin (M * M₀) → (Fin n → U)`.
 -/
+@[nolint defsWithUnderscore]
 def flattenLocalCodebookEquiv (U : Type*) (n M M₀ : ℕ) :
     LocalCodebook U n M M₀ ≃ (Fin (M * M₀) → (Fin n → U)) :=
   (Equiv.curry (Fin M₀) (Fin M) (Fin n → U)).symm.trans
@@ -454,6 +461,7 @@ def flattenLocalCodebookEquiv (U : Type*) (n M M₀ : ℕ) :
 
 /-- Local random codebook ensemble on `LocalCodebook U n M M₀` at side-information sequence
 `z : Fin n → Z`, drawing $M_0$ independent sub-codebooks from `localCodebookEnsemble P_U z`. -/
+@[nolint defsWithUnderscore]
 def biLocalCodebookEnsemble {n M M₀ : ℕ} (P_U : Z → PMF U) (z : Fin n → Z) :
     PMF (LocalCodebook U n M M₀) :=
   PMF.pi fun _ : Fin M₀ ↦ localCodebookEnsemble (M := M) P_U z
@@ -461,10 +469,11 @@ def biLocalCodebookEnsemble {n M M₀ : ℕ} (P_U : Z → PMF U) (z : Fin n → 
 /-- Definitional unfolding of `biLocalCodebookEnsemble`. -/
 lemma biLocalCodebookEnsemble_def {n M M₀ : ℕ} (P_U : Z → PMF U) (z : Fin n → Z) :
     biLocalCodebookEnsemble (M := M) (M₀ := M₀) P_U z =
-      PMF.pi fun _ : Fin M₀ ↦ localCodebookEnsemble (M := M) P_U z := rfl
+      PMF.pi fun _ : Fin M₀ ↦ localCodebookEnsemble (M := M) P_U z := by rfl
 
 /-- Full random codebook ensemble $\mathcal{C}^{(n)}$ drawing independent local codebooks
 `biLocalCodebookEnsemble P_U z` across all $z \in Z^n$ (Section IV, line 392). -/
+@[nolint defsWithUnderscore]
 def codebookEnsemble [Fintype Z] {n M M₀ : ℕ} (P_U : Z → PMF U) :
     PMF (CondCodebook Z U n M M₀) :=
   PMF.pi fun z : Fin n → Z ↦ biLocalCodebookEnsemble (M := M) (M₀ := M₀) P_U z
@@ -472,10 +481,11 @@ def codebookEnsemble [Fintype Z] {n M M₀ : ℕ} (P_U : Z → PMF U) :
 /-- Definitional unfolding of `codebookEnsemble`. -/
 lemma codebookEnsemble_def [Fintype Z] {n M M₀ : ℕ} (P_U : Z → PMF U) :
     codebookEnsemble (M := M) (M₀ := M₀) P_U =
-      PMF.pi fun z : Fin n → Z ↦ biLocalCodebookEnsemble (M := M) (M₀ := M₀) P_U z := rfl
+      PMF.pi fun z : Fin n → Z ↦ biLocalCodebookEnsemble (M := M) (M₀ := M₀) P_U z := by rfl
 
 /-- Expectation $\mathbb{E}_{\mathrm{cb} \sim \mathcal{C}^{(n)}}[f(\mathrm{cb})]$ over the
 Section IV random codebook ensemble. -/
+@[nolint defsWithUnderscore]
 def expectCodebookEnsemble [Fintype Z] {n M M₀ : ℕ}
     (P_U : Z → PMF U) (f : CondCodebook Z U n M M₀ → ℝ) : ℝ :=
   ∑' cb : CondCodebook Z U n M M₀,
@@ -576,6 +586,7 @@ theorem toReal_localSynthesizedOutputPMF_flattenLocalCodebookEquiv {n M M₀ : �
 (lines 396–402), selecting message `m : Fin M` with probability proportional to
 $\bar{P}_{X^n \mid Z^n U^n}(x^n \mid z^n, \mathrm{cb}(z^n, k, m))$ (and uniformly if all codewords
 assign zero likelihood). -/
+@[nolint defsWithUnderscore]
 def likelihoodEncoder [Fintype X] [Fintype U] [Nonempty X] [Nonempty U]
     {n M M₀ : ℕ} [NeZero M] (P_XZ : PMF (X × Z)) (W_U : X × Z → PMF U)
     (cb : CondCodebook Z U n M M₀) (x : Fin n → X) (z : Fin n → Z) (k : Fin M₀) :
@@ -627,6 +638,7 @@ theorem localSynthesizedOutputPMF_mul_likelihoodEncoder
 
 /-- Section IV stochastic decoder $\mathbf{G}_{Y^n \mid Z^n M K}(y^n \mid z^n, m, k) =
 \bar{P}_{Y^n \mid Z^n U^n}(y^n \mid z^n, \mathrm{cb}(z^n, k, m))$ (lines 407–411). -/
+@[nolint defsWithUnderscore]
 def likelihoodDecoder {n M M₀ : ℕ} (W_Y : U × Z → PMF X)
     (cb : CondCodebook Z U n M M₀) (m : Fin M) (z : Fin n → Z) (k : Fin M₀) :
     PMF (Fin n → X) :=
@@ -636,10 +648,11 @@ def likelihoodDecoder {n M M₀ : ℕ} (W_Y : U × Z → PMF X)
 lemma likelihoodDecoder_def {n M M₀ : ℕ} (W_Y : U × Z → PMF X)
     (cb : CondCodebook Z U n M M₀) (m : Fin M) (z : Fin n → Z) (k : Fin M₀) :
     likelihoodDecoder W_Y cb m z k =
-      localBlockChannel (forwardOutputChannel W_Y) z (cb z k m) := rfl
+      localBlockChannel (forwardOutputChannel W_Y) z (cb z k m) := by rfl
 
 /-- The $(n, M, M_0)$ stochastic code $(\mathbf{F}_{M \mid X^n Z^n K},
 \mathbf{G}_{Y^n \mid Z^n M K})$ induced by codebook `cb` (Section IV, lines 396–416). -/
+@[nolint defsWithUnderscore]
 def likelihoodCode [Fintype X] [Fintype U] [Nonempty X] [Nonempty U]
     {n M M₀ : ℕ} [NeZero M] (P_XZ : PMF (X × Z)) (W_U : X × Z → PMF U)
     (W_Y : U × Z → PMF X) (cb : CondCodebook Z U n M M₀) : CondRDPCode X Z n M M₀ where
@@ -651,10 +664,11 @@ lemma likelihoodCode_def [Fintype X] [Fintype U] [Nonempty X] [Nonempty U]
     {n M M₀ : ℕ} [NeZero M] (P_XZ : PMF (X × Z)) (W_U : X × Z → PMF U)
     (W_Y : U × Z → PMF X) (cb : CondCodebook Z U n M M₀) :
     likelihoodCode P_XZ W_U W_Y cb =
-      ⟨likelihoodEncoder P_XZ W_U cb, likelihoodDecoder W_Y cb⟩ := rfl
+      ⟨likelihoodEncoder P_XZ W_U cb, likelihoodDecoder W_Y cb⟩ := by rfl
 
 /-- Auxiliary 5-tuple distribution $\mathbf{Q}_{X^n, Z^n, K, M, Y^n}$ on
 `(Fin n → X) × (Fin n → Z) × Fin M₀ × Fin M × (Fin n → X)` (Section IV, lines 422–435). -/
+@[nolint defsWithUnderscore]
 def auxiliarySystemPMF [Fintype X] [Fintype U] [Nonempty X] [Nonempty U]
     {n M M₀ : ℕ} [NeZero M] [NeZero M₀] (P_XZ : PMF (X × Z)) (W_U : X × Z → PMF U)
     (W_Y : U × Z → PMF X) (cb : CondCodebook Z U n M M₀) :
@@ -676,9 +690,10 @@ lemma auxiliarySystemPMF_def [Fintype X] [Fintype U] [Nonempty X] [Nonempty U]
           (PMF.uniformFintype (Fin M)).bind fun m ↦
             (localBlockChannel (backwardSourceChannel P_XZ W_U) z (cb z k m)).bind fun x ↦
               (localBlockChannel (forwardOutputChannel W_Y) z (cb z k m)).map fun y ↦
-                (x, z, k, m, y) := rfl
+                (x, z, k, m, y) := by rfl
 
 /-- Auxiliary source-reconstruction marginal $\mathbf{Q}_{X^n, Y^n}$ (Section IV, line 477). -/
+@[nolint defsWithUnderscore]
 def auxiliarySourceOutputPMF [Fintype X] [Fintype U] [Nonempty X] [Nonempty U]
     {n M M₀ : ℕ} [NeZero M] [NeZero M₀] (P_XZ : PMF (X × Z)) (W_U : X × Z → PMF U)
     (W_Y : U × Z → PMF X) (cb : CondCodebook Z U n M M₀) :
@@ -690,10 +705,11 @@ lemma auxiliarySourceOutputPMF_def [Fintype X] [Fintype U] [Nonempty X] [Nonempt
     {n M M₀ : ℕ} [NeZero M] [NeZero M₀] (P_XZ : PMF (X × Z)) (W_U : X × Z → PMF U)
     (W_Y : U × Z → PMF X) (cb : CondCodebook Z U n M M₀) :
     auxiliarySourceOutputPMF P_XZ W_U W_Y cb =
-      (auxiliarySystemPMF P_XZ W_U W_Y cb).map (fun w ↦ (w.1, w.2.2.2.2)) := rfl
+      (auxiliarySystemPMF P_XZ W_U W_Y cb).map (fun w ↦ (w.1, w.2.2.2.2)) := by rfl
 
 /-- Auxiliary reconstruction and side-information marginal $\mathbf{Q}_{Y^n, Z^n}$ (Section IV,
 line 459). -/
+@[nolint defsWithUnderscore]
 def auxiliaryOutputSideInfoPMF [Fintype X] [Fintype U] [Nonempty X] [Nonempty U]
     {n M M₀ : ℕ} [NeZero M] [NeZero M₀] (P_XZ : PMF (X × Z)) (W_U : X × Z → PMF U)
     (W_Y : U × Z → PMF X) (cb : CondCodebook Z U n M M₀) :
@@ -705,10 +721,11 @@ lemma auxiliaryOutputSideInfoPMF_def [Fintype X] [Fintype U] [Nonempty X] [Nonem
     {n M M₀ : ℕ} [NeZero M] [NeZero M₀] (P_XZ : PMF (X × Z)) (W_U : X × Z → PMF U)
     (W_Y : U × Z → PMF X) (cb : CondCodebook Z U n M M₀) :
     auxiliaryOutputSideInfoPMF P_XZ W_U W_Y cb =
-      (auxiliarySystemPMF P_XZ W_U W_Y cb).map (fun w ↦ (w.2.2.2.2, w.2.1)) := rfl
+      (auxiliarySystemPMF P_XZ W_U W_Y cb).map (fun w ↦ (w.2.2.2.2, w.2.1)) := by rfl
 
 /-- Target product output and side-information distribution $\bar{P}_{Y^n, Z^n}$ (Section IV,
 line 459). -/
+@[nolint defsWithUnderscore]
 def targetOutputSideInfoPMF [Fintype X] [Fintype U] [Nonempty U] {n : ℕ}
     (P_XZ : PMF (X × Z)) (W_U : X × Z → PMF U) (W_Y : U × Z → PMF X) :
     PMF ((Fin n → X) × (Fin n → Z)) :=
@@ -722,17 +739,18 @@ lemma targetOutputSideInfoPMF_def [Fintype X] [Fintype U] [Nonempty U] {n : ℕ}
     targetOutputSideInfoPMF P_XZ W_U W_Y =
       (PMF.pi fun _ : Fin n ↦ P_XZ.map Prod.snd).bind fun z ↦
         (localBlockTargetPMF (condAuxPrior P_XZ W_U) (forwardOutputChannel W_Y) z).map
-          fun y ↦ (y, z) := rfl
+          fun y ↦ (y, z) := by rfl
 
 /-- Single-letter source-output distribution $\bar{P}_{X, Y}$ induced by `P_XZ` and channel
 `W : X × Z → PMF Y`. -/
+@[nolint defsWithUnderscore]
 def singleLetterSourceOutputPMF (P_XZ : PMF (X × Z)) (W : X × Z → PMF Y) : PMF (X × Y) :=
   (channelJointPMF P_XZ W).map (fun xzy ↦ (xzy.1.1, xzy.2))
 
 /-- Definitional unfolding of `singleLetterSourceOutputPMF`. -/
 lemma singleLetterSourceOutputPMF_def (P_XZ : PMF (X × Z)) (W : X × Z → PMF Y) :
     singleLetterSourceOutputPMF P_XZ W =
-      (channelJointPMF P_XZ W).map (fun xzy ↦ (xzy.1.1, xzy.2)) := rfl
+      (channelJointPMF P_XZ W).map (fun xzy ↦ (xzy.1.1, xzy.2)) := by rfl
 
 /-- First marginal of `singleLetterSourceOutputPMF P_XZ W` is `P_XZ.map Prod.fst`. -/
 @[simp, grind =]

@@ -45,8 +45,8 @@ $D_j(P, Q, m)$ ($j \in \mathrm{Fin}\, 2$, $m \in \mathrm{Fin}\, 2$):
 
 ## Source correspondence
 
-* Section 3 (`\label{sec3}`, Theorem 3.2, Theorem 3.3, Remark 3.1, lines 412–822 of
-  `DiracTwoDelays.tex`, `arXiv:2308.08439v1`).
+* Section 3 (Theorem 3.2, Theorem 3.3, Remark 3.1, lines 412–822 of `DiracTwoDelays.tex`,
+  `arXiv:2308.08439v1`).
 
 ## Formalization Notes
 
@@ -498,7 +498,7 @@ $a_1 = \pi / 3$, and Dichotomy on $S = S_1 \cup S_2$ -/
 /-- Explicit $\beta$-independent formula for the first characteristic function
 $\Delta_1^m(\lambda) = \mathrm{charFun}\, P_\beta\, Q_\beta\, a_1\, a_2\, m\, 0\, \lambda$ of the
 general family `(familyPotP h e₁ a₁ a₂ β, familyPotQ e₁ a₁ a₂ β)` built from any $L^2$ pair
-$(h, e_1)$ solving $M(e_1) = e_1$ (`\eqref{301}`) when $\pi / 3 \le a_1 < a_2$ and
+$(h, e_1)$ solving $M(e_1) = e_1$ (Eq. (3.12)) when $\pi / 3 \le a_1 < a_2$ and
 $2a_1 + a_2 / 2 < \pi$. -/
 theorem charFun_zero_familyPot_eq {h e₁ : ℝ → ℂ} {a₁ a₂ : ℝ} (β : ℂ) (m : Fin 2) (lam : ℂ)
     (ha₁ : Real.pi / 3 ≤ a₁) (ha₁₂ : a₁ < a₂) (hsum : 2 * a₁ + a₂ / 2 < Real.pi)
@@ -519,7 +519,7 @@ theorem charFun_zero_familyPot_eq {h e₁ : ℝ → ℂ} {a₁ a₂ : ℝ} (β :
 /-- Explicit $\beta$-independent formula for the second characteristic function
 $\Delta_2^m(\lambda) = \mathrm{charFun}\, P_\beta\, Q_\beta\, a_1\, a_2\, m\, 1\, \lambda$ of the
 general family `(familyPotP h e₁ a₁ a₂ β, familyPotQ e₁ a₁ a₂ β)` built from any $L^2$ pair
-$(h, e_1)$ solving $M(e_1) = e_1$ (`\eqref{301}`) when $\pi / 3 \le a_1 < a_2$ and
+$(h, e_1)$ solving $M(e_1) = e_1$ (Eq. (3.12)) when $\pi / 3 \le a_1 < a_2$ and
 $2a_1 + a_2 / 2 < \pi$. -/
 theorem charFun_one_familyPot_eq {h e₁ : ℝ → ℂ} {a₁ a₂ : ℝ} (β : ℂ) (m : Fin 2) (lam : ℂ)
     (ha₁ : Real.pi / 3 ≤ a₁) (ha₁₂ : a₁ < a₂) (hsum : 2 * a₁ + a₂ / 2 < Real.pi)

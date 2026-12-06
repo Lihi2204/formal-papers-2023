@@ -22,12 +22,13 @@ import Mathlib.Analysis.Asymptotics.Lemmas
 # FedLALR Adaptive-Interval Linear Speedup (Theorem 2) and Lambert-$W$ Complexity (Remark 4)
 
 Formalizes the Appendix 3 finite-`T` convergence bounds, the eight-constant rate template,
-Theorem 2 (`adaptive_interval_linear_speedup`), Remark 4's logarithmic schedule convergence rate
-and Lambert-$W$ communication complexity (`adaptive_interval_log_schedule_rate`,
-`adaptive_interval_comm_complexity`), and concrete non-convex heterogeneous witness instantiations
-for Hao Sun, Li Shen, Shixiang Chen, Jingwei Sun, Jing Li, Guangzhong Sun, and Dacheng Tao,
-*"FedLALR: Client-Specific Adaptive Learning Rates Achieve Linear Speedup for Non-IID Data"*
-(`arXiv:2309.09719v1`), under standard Lean axioms.
+Theorem 2 (`adaptive_interval_linear_speedup`, `adaptive_interval_linear_speedup_uniform`),
+Remark 4's logarithmic schedule convergence rate and Lambert-$W$ communication complexity
+(`adaptive_interval_log_schedule_rate`, `adaptive_interval_comm_complexity`,
+`adaptive_interval_comm_complexity_uniform`), and concrete non-convex heterogeneous witness
+instantiations for Hao Sun, Li Shen, Shixiang Chen, Jingwei Sun, Jing Li, Guangzhong Sun, and
+Dacheng Tao, *"FedLALR: Client-Specific Adaptive Learning Rates Achieve Linear Speedup for Non-IID
+Data"* (`arXiv:2309.09719v1`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -35,9 +36,10 @@ for Hao Sun, Li Shen, Shixiang Chen, Jingwei Sun, Jing Li, Guangzhong Sun, and D
   `adaptive_interval_convergence_bound`, `adaptive_interval_convergence_bound_of_mono`,
   `adaptive_interval_rate_bound`, `adaptive_interval_rate_bound_of_mono`.
 - **Theorem 2 (`4-Analysis.tex:117-125`)**: `adaptive_interval_linear_speedup`,
-  `adaptive_interval_linear_speedup_flatXBar`.
+  `adaptive_interval_linear_speedup_flatXBar`, `adaptive_interval_linear_speedup_uniform`.
 - **Remark 4 (`4-Analysis.tex:127-133`, `6-Appendix-3.tex:414-423`)**:
-  `adaptive_interval_log_schedule_rate`, `adaptive_interval_comm_complexity`.
+  `adaptive_interval_log_schedule_rate`, `adaptive_interval_comm_complexity`,
+  `adaptive_interval_comm_complexity_uniform`.
 - **Non-vacuous heterogeneous witnesses**: `witness_adaptive_interval_linear_speedup`,
   `witness_adaptive_interval_log_schedule_rate`.
 
@@ -324,6 +326,190 @@ variable {d N : ℕ} {Ω Ξ : Type*} [MeasurableSpace Ω] [MeasurableSpace Ξ]
   {gradSample : Fin N → EuclideanSpace ℝ (Fin d) → Ξ → EuclideanSpace ℝ (Fin d)}
   {ξ : Ω → ℕ → ℕ → Fin N → Ξ} {L G_inf σ f_star : ℝ}
 
+end AdaptiveLinearSpeedup
+
+/-- Uniform-in-`(N, K, T)` linear speedup for adaptive-interval FedLALR
+(`4-Analysis.tex:117-125`): the constant `C > 0` depends only on `(d, L, G_inf, σ, ε, Δ₀)` and is
+explicitly independent of `N`, the schedule `K`, and `T`. -/
+theorem adaptive_interval_linear_speedup_uniform
+    {d : ℕ} {L G_inf σ β₁ β₂ ε Δ₀ : ℝ}
+    (hL : 0 < L) (hβ₁0 : 0 ≤ β₁) (hβ₁1 : β₁ < 1) (hβ₂0 : 0 ≤ β₂) (hβ₂1 : β₂ < 1)
+    (hε : 0 < ε) (hεG : ε ≤ G_inf) (hΔ₀ : 0 ≤ Δ₀) :
+    ∃ C > (0 : ℝ),
+      ∀ {N : ℕ} {K : ℕ → ℕ} {Ω Ξ : Type*} [MeasurableSpace Ω] [MeasurableSpace Ξ]
+        {P : Measure Ω} [IsProbabilityMeasure P]
+        {D : Fin N → Measure Ξ} [∀ i, IsProbabilityMeasure (D i)]
+        {f : Fin N → EuclideanSpace ℝ (Fin d) → ℝ}
+        {sync : SecondMomentSync} {x0 : EuclideanSpace ℝ (Fin d)}
+        {α : ℕ → ℝ} {f_star : ℝ}
+        {gradSample : Fin N → EuclideanSpace ℝ (Fin d) → Ξ → EuclideanSpace ℝ (Fin d)}
+        {ξ : Ω → ℕ → ℕ → Fin N → Ξ},
+        0 < N → (∀ t, 0 < K t) →
+        ((fun t : ℕ ↦ (K t : ℝ)) =O[Filter.atTop] (fun t : ℕ ↦ Real.log (t : ℝ))) →
+        (∀ x : EuclideanSpace ℝ (Fin d), f_star ≤ globalObj f x) →
+        globalObj f x0 - f_star ≤ Δ₀ →
+        (∀ i : Fin N, TauCeti.HasLipschitzGrad L (f i) (∇ (f i))) →
+        (∀ i : Fin N, Measurable (Function.uncurry (gradSample i))) →
+        (∀ (i : Fin N) (x : EuclideanSpace ℝ (Fin d)),
+          (∫ s, gradSample i x s ∂(D i)) = ∇ (f i) x) →
+        (∀ (i : Fin N) (x : EuclideanSpace ℝ (Fin d)),
+          (∫ s, ‖gradSample i x s - ∇ (f i) x‖ ^ 2 ∂(D i)) ≤ σ ^ 2) →
+        (∀ (i : Fin N) (x : EuclideanSpace ℝ (Fin d)) (s : Ξ),
+          ‖(gradSample i x s).ofLp‖ ≤ G_inf) →
+        (∀ t k i, Measurable (fun ω ↦ ξ ω t k i)) →
+        ProbabilityTheory.iIndepFun
+          (fun p : ℕ × ℕ × Fin N ↦ fun ω ↦ ξ ω p.1 p.2.1 p.2.2) P →
+        (∀ t k i, P.map (fun ω ↦ ξ ω t k i) = D i) →
+        (∀ T : ℕ, α T = min (Real.sqrt ((N : ℝ) / (cumSteps K T : ℝ))) (3 * ε / (20 * L))) →
+        ∃ T₀ : ℕ, ∀ T : ℕ, T₀ ≤ T →
+          (∫ ω, (1 / (cumSteps K T : ℝ)) * ∑ t ∈ Finset.range T, ∑ k ∈ Finset.Icc 1 (K t),
+              ‖∇ (globalObj f) (barLocalX .syncAverage sync x0 (α T) β₁ β₂ ε K
+                (realizedGrad .syncAverage sync x0 (α T) β₁ β₂ ε K
+                  gradSample (ξ ω)) t k)‖ ^ 2 ∂P) ≤
+            C / Real.sqrt ((N : ℝ) * (cumSteps K T : ℝ)) := by
+  have hG_pos : 0 < G_inf := hε.trans_le hεG
+  let C : ℝ := 2 * G_inf * (Δ₀ + 5 * L * (d : ℝ) * σ ^ 2 / (4 * ε ^ 2)) + 1
+  refine ⟨C, by positivity, fun {N K Ω Ξ _ _ P _ D _ f sync x0 α f_star gradSample ξ}
+      hN hK hK_log hf_low hΔ hsmooth hg_meas hunbiased hvar hbound hξ_meas hξ_indep hξ_ident
+      hα ↦ ?_⟩
+  have hN_pos : (0 : ℝ) < N := Nat.cast_pos.mpr hN
+  set B : ℝ := 3 * ε / (20 * L)
+  have hB_pos : 0 < B := by positivity
+  set C₁ : ℝ := 2 * G_inf * (globalObj f x0 - f_star + 5 * L * (d : ℝ) * σ ^ 2 / (4 * ε ^ 2))
+  set C₂₁ : ℝ := 4 * L ^ 2 * β₁ ^ 2 * G_inf ^ 3 * (d : ℝ) / ((1 - β₁) ^ 2 * ε ^ 3)
+  set C₂₂ : ℝ := 2 * L ^ 2 * (d : ℝ) * G_inf ^ 3 / ε ^ 3
+  set C₂₃ : ℝ := 8 * L ^ 2 * (1 - β₁) ^ 2 * (d : ℝ) * G_inf ^ 3 / ε ^ 3
+  set C₃₁ : ℝ := 2 * G_inf ^ 3 * (d : ℝ) * (G_inf ^ 2 - ε ^ 2) / ε ^ 3
+  set C₃₂ : ℝ := 3 * G_inf ^ 3 * (d : ℝ) * (G_inf ^ 2 - ε ^ 2) / ((1 - β₁) * ε ^ 3)
+  set C₄₁ : ℝ := 5 * L * G_inf ^ 3 * (d : ℝ) * (G_inf ^ 2 - ε ^ 2) ^ 2 /
+    (4 * ε ^ 6 * (1 - β₁) ^ 2) * (2 * β₁ ^ 2 + (1 - β₁) ^ 2)
+  set C₄₂ : ℝ := 5 * L * G_inf ^ 3 * (d : ℝ) ^ 2 * (G_inf ^ 2 - ε ^ 2) ^ 2 / ε ^ 6
+  let R : ℕ → ℝ := fun T ↦ ∫ ω, (1 / (cumSteps K T : ℝ)) * ∑ t ∈ Finset.range T,
+    ∑ k ∈ Finset.Icc 1 (K t), ‖∇ (globalObj f) (barLocalX .syncAverage sync x0 (α T) β₁ β₂ ε K
+      (realizedGrad .syncAverage sync x0 (α T) β₁ β₂ ε K gradSample (ξ ω)) t k)‖ ^ 2 ∂P
+  have hev := adaptive_bound_eventually_le_inv_sqrt hN hK hK_log (R := R)
+    (C₁ := C₁) (C₂₁ := C₂₁) (C₂₂ := C₂₂) (C₂₃ := C₂₃)
+    (C₃₁ := C₃₁) (C₃₂ := C₃₂) (C₄₁ := C₄₁) (C₄₂ := C₄₂)
+    (eventually_atTop.mpr ⟨max 1 ⌈(N : ℝ) / B ^ 2⌉₊, fun T hT ↦ ?_⟩) zero_lt_one
+  · rcases eventually_atTop.mp hev with ⟨T₀, hT₀⟩
+    have hC1_le : C₁ + 1 ≤ C := by dsimp only [C₁, C]; gcongr
+    exact ⟨T₀, fun T hT ↦ (hT₀ T hT).trans (div_le_div_of_nonneg_right hC1_le (Real.sqrt_nonneg _))⟩
+  · have hT_pos : 0 < T := lt_of_lt_of_le zero_lt_one ((le_max_left 1 _).trans hT)
+    have hT_real : (0 : ℝ) < (T : ℝ) := Nat.cast_pos.mpr hT_pos
+    have hS_ge_T : (T : ℝ) ≤ (cumSteps K T : ℝ) := Nat.cast_le.mpr (le_cumSteps_of_pos hK T)
+    have hT_ceil : (N : ℝ) / B ^ 2 ≤ (T : ℝ) :=
+      (Nat.le_ceil _).trans (Nat.cast_le.mpr ((le_max_right 1 _).trans hT))
+    have hquot_le : (N : ℝ) / (cumSteps K T : ℝ) ≤ B ^ 2 := by
+      refine (div_le_div_of_nonneg_left hN_pos.le hT_real hS_ge_T).trans ?_
+      rw [div_le_iff₀ hT_real]
+      have h1 := (div_le_iff₀ (by positivity : 0 < B ^ 2)).mp hT_ceil
+      linarith
+    have hsqrt_le : Real.sqrt ((N : ℝ) / (cumSteps K T : ℝ)) ≤ B := by
+      have hs := Real.sqrt_le_sqrt hquot_le
+      rwa [Real.sqrt_sq hB_pos.le] at hs
+    have hα_eq : α T = Real.sqrt ((N : ℝ) / (cumSteps K T : ℝ)) := by
+      rw [hα T]; exact min_eq_left hsqrt_le
+    have hα_le : 20 * L * α T ≤ 3 * ε := by
+      have hle : α T ≤ 3 * ε / (20 * L) := by rw [hα T]; exact min_le_right _ _
+      linarith [(le_div_iff₀ (by positivity : 0 < 20 * L)).mp hle]
+    exact adaptive_interval_rate_bound (P := P) (D := D) (f := f) (sync := sync) (x0 := x0)
+      (α := α T) (β₁ := β₁) (β₂ := β₂) (ε := ε) (K := K) (gradSample := gradSample) (ξ := ξ)
+      (L := L) (G_inf := G_inf) (σ := σ) (f_star := f_star)
+      hN hK hT_pos hβ₁0 hβ₁1 hβ₂0 hβ₂1 hα_eq hα_le hε hεG hf_low hsmooth hg_meas hunbiased hvar
+      hbound hξ_meas hξ_indep hξ_ident
+
+/-- Uniform-in-`(N, K, T)` Remark 4 convergence rate and Lambert-$W$ communication complexity
+(`4-Analysis.tex:127-133`, `6-Appendix-3.tex:414-423`): the leading rate constant `C > 0` depends
+only on `(d, L, G_inf, σ, ε, Δ₀)` and the complexity constant `(2 * C ^ 2 + 1)` is explicitly
+independent of `N`, `K`, and `T`. -/
+theorem adaptive_interval_comm_complexity_uniform
+    {d : ℕ} {L G_inf σ β₁ β₂ ε Δ₀ : ℝ}
+    (hL : 0 < L) (hβ₁0 : 0 ≤ β₁) (hβ₁1 : β₁ < 1) (hβ₂0 : 0 ≤ β₂) (hβ₂1 : β₂ < 1)
+    (hε : 0 < ε) (hεG : ε ≤ G_inf) (hΔ₀ : 0 ≤ Δ₀) :
+    ∃ C > (0 : ℝ),
+      ∀ {N : ℕ} {K : ℕ → ℕ} {Ω Ξ : Type*} [MeasurableSpace Ω] [MeasurableSpace Ξ]
+        {P : Measure Ω} [IsProbabilityMeasure P]
+        {D : Fin N → Measure Ξ} [∀ i, IsProbabilityMeasure (D i)]
+        {f : Fin N → EuclideanSpace ℝ (Fin d) → ℝ}
+        {sync : SecondMomentSync} {x0 : EuclideanSpace ℝ (Fin d)}
+        {α : ℕ → ℝ} {f_star : ℝ}
+        {gradSample : Fin N → EuclideanSpace ℝ (Fin d) → Ξ → EuclideanSpace ℝ (Fin d)}
+        {ξ : Ω → ℕ → ℕ → Fin N → Ξ},
+        0 < N → (∀ t, 0 < K t) →
+        ((fun t : ℕ ↦ (K t : ℝ)) =O[Filter.atTop] (fun t : ℕ ↦ Real.log (t : ℝ))) →
+        (∀ t : ℕ, 1 ≤ t → Real.log (t : ℝ) ≤ (K t : ℝ)) →
+        (∀ x : EuclideanSpace ℝ (Fin d), f_star ≤ globalObj f x) →
+        globalObj f x0 - f_star ≤ Δ₀ →
+        (∀ i : Fin N, TauCeti.HasLipschitzGrad L (f i) (∇ (f i))) →
+        (∀ i : Fin N, Measurable (Function.uncurry (gradSample i))) →
+        (∀ (i : Fin N) (x : EuclideanSpace ℝ (Fin d)),
+          (∫ s, gradSample i x s ∂(D i)) = ∇ (f i) x) →
+        (∀ (i : Fin N) (x : EuclideanSpace ℝ (Fin d)),
+          (∫ s, ‖gradSample i x s - ∇ (f i) x‖ ^ 2 ∂(D i)) ≤ σ ^ 2) →
+        (∀ (i : Fin N) (x : EuclideanSpace ℝ (Fin d)) (s : Ξ),
+          ‖(gradSample i x s).ofLp‖ ≤ G_inf) →
+        (∀ t k i, Measurable (fun ω ↦ ξ ω t k i)) →
+        ProbabilityTheory.iIndepFun
+          (fun p : ℕ × ℕ × Fin N ↦ fun ω ↦ ξ ω p.1 p.2.1 p.2.2) P →
+        (∀ t k i, P.map (fun ω ↦ ξ ω t k i) = D i) →
+        (∀ T : ℕ, α T = min (Real.sqrt ((N : ℝ) / (cumSteps K T : ℝ))) (3 * ε / (20 * L))) →
+        ∃ T₀ : ℕ,
+          (∀ T : ℕ, T₀ ≤ T →
+            (∫ ω, (1 / (cumSteps K T : ℝ)) * ∑ t ∈ Finset.range T, ∑ k ∈ Finset.Icc 1 (K t),
+                ‖∇ (globalObj f) (barLocalX .syncAverage sync x0 (α T) β₁ β₂ ε K
+                  (realizedGrad .syncAverage sync x0 (α T) β₁ β₂ ε K
+                    gradSample (ξ ω)) t k)‖ ^ 2 ∂P) ≤
+              C / Real.sqrt ((N : ℝ) * (T : ℝ) * Real.log (T : ℝ))) ∧
+          (∀ ε_acc > (0 : ℝ), ∀ T : ℕ, max (max T₀ 2) (adaptiveDiscreteRounds C N ε_acc) ≤ T →
+            (∫ ω, (1 / (cumSteps K T : ℝ)) * ∑ t ∈ Finset.range T, ∑ k ∈ Finset.Icc 1 (K t),
+                ‖∇ (globalObj f) (barLocalX .syncAverage sync x0 (α T) β₁ β₂ ε K
+                  (realizedGrad .syncAverage sync x0 (α T) β₁ β₂ ε K
+                    gradSample (ξ ω)) t k)‖ ^ 2 ∂P) ≤ ε_acc) ∧
+          (∃ δ > (0 : ℝ), ∀ ε_acc > (0 : ℝ), ε_acc ≤ δ →
+            (N : ℝ) * (adaptiveDiscreteRounds C N ε_acc : ℝ) ≤
+              (2 * C ^ 2 + 1) / (ε_acc ^ 2 * Real.lambertW (1 / ((N : ℝ) * ε_acc ^ 2)))) := by
+  obtain ⟨C₁, hC₁_pos, hU⟩ := adaptive_interval_linear_speedup_uniform (d := d) hL hβ₁0 hβ₁1
+    hβ₂0 hβ₂1 hε hεG hΔ₀
+  let C : ℝ := Real.sqrt 8 * C₁
+  have hC_pos : 0 < C := by positivity
+  refine ⟨C, hC_pos, fun {N K Ω Ξ _ _ P _ D _ f sync x0 α f_star gradSample ξ}
+      hN hK hK_log hK_ge hf_low hΔ hsmooth hg_meas hunbiased hvar hbound hξ_meas hξ_indep
+      hξ_ident hα ↦ ?_⟩
+  obtain ⟨T₁, hT₁⟩ := hU hN hK hK_log hf_low hΔ hsmooth hg_meas hunbiased hvar hbound hξ_meas
+    hξ_indep hξ_ident hα
+  let T₀ : ℕ := max T₁ 10
+  have hrate : ∀ T : ℕ, T₀ ≤ T →
+      (∫ ω, (1 / (cumSteps K T : ℝ)) * ∑ t ∈ Finset.range T, ∑ k ∈ Finset.Icc 1 (K t),
+          ‖∇ (globalObj f) (barLocalX .syncAverage sync x0 (α T) β₁ β₂ ε K
+            (realizedGrad .syncAverage sync x0 (α T) β₁ β₂ ε K gradSample (ξ ω)) t k)‖ ^ 2 ∂P) ≤
+        C / Real.sqrt ((N : ℝ) * (T : ℝ) * Real.log (T : ℝ)) := fun T hT ↦ by
+    have hbd := hT₁ T ((le_max_left T₁ 10).trans hT)
+    have hlog_bd := inv_sqrt_mul_cumSteps_le_sqrt8_mul_log hN hK_ge ((le_max_right T₁ 10).trans hT)
+    have h1 : C₁ / Real.sqrt ((N : ℝ) * (cumSteps K T : ℝ)) ≤
+        C / Real.sqrt ((N : ℝ) * (T : ℝ) * Real.log (T : ℝ)) := by
+      rw [div_eq_mul_one_div, show C / Real.sqrt ((N : ℝ) * (T : ℝ) * Real.log (T : ℝ)) =
+        C₁ * (Real.sqrt 8 / Real.sqrt ((N : ℝ) * (T : ℝ) * Real.log (T : ℝ))) by
+          dsimp only [C]; ring]
+      exact mul_le_mul_of_nonneg_left hlog_bd hC₁_pos.le
+    exact hbd.trans h1
+  refine ⟨T₀, hrate, fun ε_acc hε_acc T hT ↦ ?_,
+    adaptive_discrete_comm_complexity_eventually_le hC_pos hN⟩
+  have hT_T₀ : T₀ ≤ T := (le_max_left T₀ 2).trans ((le_max_left (max T₀ 2) _).trans hT)
+  have hT_disc : max 2 (adaptiveDiscreteRounds C N ε_acc) ≤ T :=
+    max_le ((le_max_right T₀ 2).trans ((le_max_left (max T₀ 2) _).trans hT))
+      ((le_max_right (max T₀ 2) _).trans hT)
+  exact (hrate T hT_T₀).trans (adaptive_discrete_accuracy_of_ge hC_pos hN hε_acc hT_disc)
+
+section AdaptiveLinearSpeedupBridge
+variable {d N : ℕ} {Ω Ξ : Type*} [MeasurableSpace Ω] [MeasurableSpace Ξ]
+  {P : Measure Ω} [IsProbabilityMeasure P]
+  {D : Fin N → Measure Ξ} [∀ i, IsProbabilityMeasure (D i)]
+  {f : Fin N → EuclideanSpace ℝ (Fin d) → ℝ}
+  {sync : SecondMomentSync} {x0 : EuclideanSpace ℝ (Fin d)}
+  {α : ℕ → ℝ} {β₁ β₂ ε : ℝ} {K : ℕ → ℕ}
+  {gradSample : Fin N → EuclideanSpace ℝ (Fin d) → Ξ → EuclideanSpace ℝ (Fin d)}
+  {ξ : Ω → ℕ → ℕ → Fin N → Ξ} {L G_inf σ f_star : ℝ}
+
 /-- Adaptive-interval linear speedup (`O(1 / √(N * cumSteps K T))`) for FedLALR
 (`mom = .syncAverage`, unified across `sync : SecondMomentSync`) under any positive schedule
 `K t = O(log t)` with `α T = min (√(N / cumSteps K T)) (3 ε / (20 L))`. -/
@@ -350,48 +536,18 @@ theorem adaptive_interval_linear_speedup
         ‖∇ (globalObj f) (barLocalX .syncAverage sync x0 (α T) β₁ β₂ ε K
           (realizedGrad .syncAverage sync x0 (α T) β₁ β₂ ε K gradSample (ξ ω)) t k)‖ ^ 2 ∂P)
       =O[Filter.atTop] (fun T : ℕ ↦ 1 / Real.sqrt ((N : ℝ) * (cumSteps K T : ℝ))) := by
-  have hN_pos : (0 : ℝ) < N := Nat.cast_pos.mpr hN
-  set B : ℝ := 3 * ε / (20 * L)
-  have hB_pos : 0 < B := by positivity
-  set T₀ : ℕ := max 1 ⌈(N : ℝ) / B ^ 2⌉₊
-  set C₁ : ℝ := 2 * G_inf * (globalObj f x0 - f_star + 5 * L * (d : ℝ) * σ ^ 2 / (4 * ε ^ 2))
-  set C₂₁ : ℝ := 4 * L ^ 2 * β₁ ^ 2 * G_inf ^ 3 * (d : ℝ) / ((1 - β₁) ^ 2 * ε ^ 3)
-  set C₂₂ : ℝ := 2 * L ^ 2 * (d : ℝ) * G_inf ^ 3 / ε ^ 3
-  set C₂₃ : ℝ := 8 * L ^ 2 * (1 - β₁) ^ 2 * (d : ℝ) * G_inf ^ 3 / ε ^ 3
-  set C₃₁ : ℝ := 2 * G_inf ^ 3 * (d : ℝ) * (G_inf ^ 2 - ε ^ 2) / ε ^ 3
-  set C₃₂ : ℝ := 3 * G_inf ^ 3 * (d : ℝ) * (G_inf ^ 2 - ε ^ 2) / ((1 - β₁) * ε ^ 3)
-  set C₄₁ : ℝ := 5 * L * G_inf ^ 3 * (d : ℝ) * (G_inf ^ 2 - ε ^ 2) ^ 2 /
-    (4 * ε ^ 6 * (1 - β₁) ^ 2) * (2 * β₁ ^ 2 + (1 - β₁) ^ 2)
-  set C₄₂ : ℝ := 5 * L * G_inf ^ 3 * (d : ℝ) ^ 2 * (G_inf ^ 2 - ε ^ 2) ^ 2 / ε ^ 6
-  refine adaptive_bound_isBigO_inv_sqrt hN hK hK_log
-    (C₁ := C₁) (C₂₁ := C₂₁) (C₂₂ := C₂₂) (C₂₃ := C₂₃)
-    (C₃₁ := C₃₁) (C₃₂ := C₃₂) (C₄₁ := C₄₁) (C₄₂ := C₄₂)
-    (Filter.Eventually.of_forall fun _ ↦ integral_nonneg fun _ ↦ mul_nonneg (by positivity)
-      (Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _))
-    (eventually_atTop.mpr ⟨T₀, fun T hT ↦ ?_⟩)
-  have hT_pos : 0 < T := lt_of_lt_of_le zero_lt_one ((le_max_left 1 _).trans hT)
-  have hT_real : (0 : ℝ) < (T : ℝ) := Nat.cast_pos.mpr hT_pos
-  have hS_ge_T : (T : ℝ) ≤ (cumSteps K T : ℝ) := Nat.cast_le.mpr (le_cumSteps_of_pos hK T)
-  have hT_ceil : (N : ℝ) / B ^ 2 ≤ (T : ℝ) :=
-    (Nat.le_ceil _).trans (Nat.cast_le.mpr ((le_max_right 1 _).trans hT))
-  have hquot_le : (N : ℝ) / (cumSteps K T : ℝ) ≤ B ^ 2 := by
-    refine (div_le_div_of_nonneg_left hN_pos.le hT_real hS_ge_T).trans ?_
-    rw [div_le_iff₀ hT_real]
-    have h1 := (div_le_iff₀ (by positivity : 0 < B ^ 2)).mp hT_ceil
-    linarith
-  have hsqrt_le : Real.sqrt ((N : ℝ) / (cumSteps K T : ℝ)) ≤ B := by
-    have hs := Real.sqrt_le_sqrt hquot_le
-    rwa [Real.sqrt_sq hB_pos.le] at hs
-  have hα_eq : α T = Real.sqrt ((N : ℝ) / (cumSteps K T : ℝ)) := by
-    rw [hα T]; exact min_eq_left hsqrt_le
-  have hα_le : 20 * L * α T ≤ 3 * ε := by
-    have hle : α T ≤ 3 * ε / (20 * L) := by rw [hα_eq]; exact hsqrt_le
-    linarith [(le_div_iff₀ (by positivity : 0 < 20 * L)).mp hle]
-  exact adaptive_interval_rate_bound (P := P) (D := D) (f := f) (sync := sync) (x0 := x0)
-    (α := α T) (β₁ := β₁) (β₂ := β₂) (ε := ε) (K := K) (gradSample := gradSample) (ξ := ξ)
-    (L := L) (G_inf := G_inf) (σ := σ) (f_star := f_star)
-    hN hK hT_pos hβ₁0 hβ₁1 hβ₂0 hβ₂1 hα_eq hα_le hε hεG hf_low hsmooth hg_meas hunbiased hvar
-    hbound hξ_meas hξ_indep hξ_ident
+  obtain ⟨C, _, hU⟩ := adaptive_interval_linear_speedup_uniform (d := d) hL hβ₁0 hβ₁1 hβ₂0 hβ₂1 hε
+    hεG (sub_nonneg.mpr (hf_low x0))
+  obtain ⟨T₀, hT₀⟩ := hU hN hK hK_log hf_low le_rfl hsmooth hg_meas hunbiased hvar hbound
+    hξ_meas hξ_indep hξ_ident hα
+  refine isBigO_iff.mpr ⟨C, eventually_atTop.mpr ⟨T₀, fun T hT ↦ ?_⟩⟩
+  have hR_nn : 0 ≤ ∫ ω, (1 / (cumSteps K T : ℝ)) * ∑ t ∈ Finset.range T, ∑ k ∈ Finset.Icc 1 (K t),
+      ‖∇ (globalObj f) (barLocalX .syncAverage sync x0 (α T) β₁ β₂ ε K
+        (realizedGrad .syncAverage sync x0 (α T) β₁ β₂ ε K gradSample (ξ ω)) t k)‖ ^ 2 ∂P :=
+    integral_nonneg fun _ ↦ mul_nonneg (by positivity)
+      (Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
+  rw [Real.norm_of_nonneg hR_nn, Real.norm_of_nonneg (by positivity)]
+  exact (hT₀ T hT).trans_eq (mul_one_div _ _).symm
 
 /-- Flattened-trajectory (`flatXBar`) form of `adaptive_interval_linear_speedup` over
 `Finset.Icc 1 (cumSteps K T)`. -/
@@ -454,10 +610,10 @@ theorem adaptive_interval_log_schedule_rate
     (inv_sqrt_mul_cumSteps_isBigO_mul_log hN hK_ge)
 
 /-- End-to-end Lambert-$W$ communication complexity bound: under a logarithmic schedule
-`log t ≤ K t` (`t ≥ 1`) and `K t = O(log t)`, there exist `C > 0` and `T₀ : ℕ` such that for
-every accuracy `ε_acc > 0` and horizon `T ≥ max (max T₀ 2) (adaptiveDiscreteRounds C N ε_acc)`,
-the expected average squared gradient norm is at most `ε_acc`, while total client-server
-communication cost satisfies
+`log t ≤ K t` (`t ≥ 1`) and `K t = O(log t)`, there exist `C > 0` (explicitly independent of
+`N`, `K`, and `T`) and `T₀ : ℕ` such that for every accuracy `ε_acc > 0` and horizon
+`T ≥ max (max T₀ 2) (adaptiveDiscreteRounds C N ε_acc)`, the expected average squared gradient
+norm is at most `ε_acc`, while total client-server communication cost satisfies
 `N * adaptiveDiscreteRounds C N ε_acc = O(1 / (ε_acc^2 * W₀(1 / (N * ε_acc^2))))`
 as `ε_acc → 0⁺`. -/
 theorem adaptive_interval_comm_complexity
@@ -490,30 +646,13 @@ theorem adaptive_interval_comm_complexity
       ((fun ε_acc : ℝ ↦ (N : ℝ) * (adaptiveDiscreteRounds C N ε_acc : ℝ))
         =O[nhdsWithin 0 (Set.Ioi 0)]
         (fun ε_acc : ℝ ↦ 1 / (ε_acc ^ 2 * Real.lambertW (1 / ((N : ℝ) * ε_acc ^ 2))))) := by
-  have hrate := adaptive_interval_log_schedule_rate (P := P) (D := D) (f := f) (sync := sync)
-    (x0 := x0) (α := α) (β₁ := β₁) (β₂ := β₂) (ε := ε) (K := K) (gradSample := gradSample)
-    (ξ := ξ) (L := L) (G_inf := G_inf) (σ := σ) (f_star := f_star)
-    hN hK hK_log hK_ge hL hβ₁0 hβ₁1 hβ₂0 hβ₂1 hε hεG hf_low hsmooth hg_meas hunbiased hvar hbound
-    hξ_meas hξ_indep hξ_ident hα
-  obtain ⟨C, hC_pos, hC_ev⟩ := isBigO_iff'.mp hrate
-  obtain ⟨T₀, hT₀⟩ := eventually_atTop.mp hC_ev
-  refine ⟨C, T₀, hC_pos, fun ε_acc hε_acc T hT ↦ ?_,
-    adaptive_discrete_comm_complexity_isBigO hC_pos hN⟩
-  have hT_T₀ : T₀ ≤ T := (le_max_left T₀ 2).trans ((le_max_left (max T₀ 2) _).trans hT)
-  have hT_disc : max 2 (adaptiveDiscreteRounds C N ε_acc) ≤ T :=
-    max_le ((le_max_right T₀ 2).trans ((le_max_left (max T₀ 2) _).trans hT))
-      ((le_max_right (max T₀ 2) _).trans hT)
-  have hbd := hT₀ T hT_T₀
-  have hR_nn : 0 ≤ ∫ ω, (1 / (cumSteps K T : ℝ)) * ∑ t ∈ Finset.range T, ∑ k ∈ Finset.Icc 1 (K t),
-      ‖∇ (globalObj f) (barLocalX .syncAverage sync x0 (α T) β₁ β₂ ε K
-        (realizedGrad .syncAverage sync x0 (α T) β₁ β₂ ε K gradSample (ξ ω)) t k)‖ ^ 2 ∂P :=
-    integral_nonneg fun _ ↦ mul_nonneg (by positivity)
-      (Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
-  have hlog_nn : 0 ≤ 1 / Real.sqrt ((N : ℝ) * (T : ℝ) * Real.log (T : ℝ)) := by positivity
-  rw [Real.norm_of_nonneg hR_nn, Real.norm_of_nonneg hlog_nn, mul_one_div] at hbd
-  exact hbd.trans (adaptive_discrete_accuracy_of_ge hC_pos hN hε_acc hT_disc)
+  obtain ⟨C, hC_pos, hU⟩ := adaptive_interval_comm_complexity_uniform (d := d) hL hβ₁0 hβ₁1 hβ₂0
+    hβ₂1 hε hεG (sub_nonneg.mpr (hf_low x0))
+  obtain ⟨T₀, _, hacc, _⟩ := hU hN hK hK_log hK_ge hf_low le_rfl hsmooth hg_meas hunbiased hvar
+    hbound hξ_meas hξ_indep hξ_ident hα
+  exact ⟨C, T₀, hC_pos, hacc, adaptive_discrete_comm_complexity_isBigO hC_pos hN⟩
 
-end AdaptiveLinearSpeedup
+end AdaptiveLinearSpeedupBridge
 
 /-! ### 3. Non-Vacuous Concrete Witness Instantiations -/
 

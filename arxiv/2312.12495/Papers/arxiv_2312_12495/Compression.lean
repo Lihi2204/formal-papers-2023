@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pranta Sarker, Mir Lutfur Rahman, "A
    Huffman based short message service compression technique using adjacent distance array",
-   arXiv:2312.12495, https://arxiv.org/abs/2312.12495, DOI:
+   arXiv:2312.12495v1, https://arxiv.org/abs/2312.12495, DOI:
    https://doi.org/10.1504/IJICT.2022.10052558. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,8 +21,9 @@ import Mathlib.Tactic.Linarith
 Formalizes the bit-length memory formulas (Equations (3)–(5)), the `2k`-bit discrepancy between
 literal Equation (4) and the Section 4.2.1 `'1{0/1}'`-prefixed distance encoding, the bit-savings
 guarantee of Section 5.1 Condition 2, alphabet-bounded compression guarantees against traditional
-GSM 7-bit encoding, and the SMS capacity and enhancement formulas of Sections 3.1 and 6.1–6.2
-(`arXiv:2312.12495`, Tables 1, 5, and 6).
+GSM 7-bit encoding (both on the two-file payload and on full Equation (5) total memory including
+Huffman tree header `H_T`), and the SMS capacity and enhancement formulas of Sections 3.1 and
+6.1–6.2 (`arXiv:2312.12495v1`, Tables 1, 5, and 6).
 
 ## Main results
 
@@ -39,9 +40,12 @@ GSM 7-bit encoding, and the SMS capacity and enhancement formulas of Sections 3.
   `δ = δ₁ + δ₂^exact + H_T + S_N` (Equation (5)).
 * `ada_totalBits_le_huffman_add_sep_sub_adj`: Section 5.1 Condition 2 guarantees every absorbed
   character saves at least 1 bit relative to emitting a new base symbol and separator.
-* `ada_strictly_beats_gsm7_of_alphabet_le_64`, `ada_exceeds_200_chars_of_alphabet_le_16`:
-  unconditional compression guarantees against GSM 7-bit (`< 7` bits/char) and the 200-character
-  SMS threshold (`< 5` bits/char, `> 200` adjusted characters) on optimal Huffman trees.
+* `ada_strictly_beats_gsm7_of_alphabet_le_64`, `ada_exceeds_200_chars_of_alphabet_le_16`,
+  `ada_totalMemoryExact_beats_gsm7_of_alphabet_le_32`,
+  `ada_totalMemoryExact_exceeds_200_chars_of_alphabet_le_16`: unconditional compression guarantees
+  against GSM 7-bit (`< 7` bits/char) and the 200-character SMS threshold (`< 5.6` bits/char,
+  `> 200` adjusted characters) on optimal Huffman trees, both on the two-file payload and with
+  explicit Huffman tree header `H_T`.
 * `smsCapacity_table1`, `maxCharsAdjusted_gt_200_iff`, `maxCharsAdjusted_gt_160_iff`,
   `charEnhancementPct_pos_iff`: exact Table 1 and Tables 5–6 metric characterizations.
 -/
@@ -374,6 +378,41 @@ theorem weight_count_eq_length {msg : List Char} {T : CodeTree Char}
   exact sum_map_count_of_nodup_subset (List.nodup_dedup msg)
     (fun a ha ↦ List.mem_dedup.mpr ha)
 
+private theorem huffman_dedup_leaves_nodup {msg : List Char} (hmin : 2 ≤ msg.dedup.length)
+    {T : CodeTree Char} (hT : huffman (fun c ↦ msg.count c) msg.dedup = some T) :
+    msg ≠ [] ∧ msg.dedup ≠ [] ∧ T.leaves.Nodup := by
+  have hdedup_ne : msg.dedup ≠ [] := List.ne_nil_of_length_pos (by omega)
+  have hmsg_ne : msg ≠ [] := by
+    intro hnil
+    subst hnil
+    simp at hdedup_ne
+  have hw : ∀ c ∈ msg.dedup, 0 ≤ msg.count c := fun _ _ ↦ Nat.zero_le _
+  obtain ⟨T₀, hT₀, _, hperm⟩ := huffman_spec hdedup_ne hw
+  obtain rfl : T₀ = T := Option.some.inj (hT₀.symm.trans hT)
+  exact ⟨hmsg_ne, hdedup_ne, (List.Perm.nodup_iff hperm).mpr (List.nodup_dedup msg)⟩
+
+private theorem payload_pos_of_two_le_dedup (x : ℕ) {msg : List Char}
+    (hmin : 2 ≤ msg.dedup.length) {T : CodeTree Char}
+    (hT : huffman (fun c ↦ msg.count c) msg.dedup = some T)
+    {data : AdaEncoded} (henc : adaEncode T x msg = some data) :
+    0 < data.encoded.length + data.adjacent.length := by
+  have hmsg_ne : msg ≠ [] := (huffman_dedup_leaves_nodup hmin hT).1
+  obtain ⟨l, r, rfl⟩ := huffman_branch_of_two_le hmin (fun _ _ ↦ Nat.zero_le _) hT
+  rw [adaEncode_eq_adaEncodeWith, adaEncodeWith_eq_some_iff] at henc
+  rcases henc with ⟨enc, hcode, rfl⟩
+  cases hruns : partitionRuns (adaCondition (.branch l r) x) msg with
+  | nil => exact absurd hruns (partitionRuns_ne_nil_of_ne_nil _ hmsg_ne)
+  | cons run rs =>
+    rw [hruns] at hcode
+    simp only [List.map_cons, CodeTree.encode, bind, Option.bind_eq_some_iff, pure,
+      Option.some.injEq] at hcode
+    rcases hcode with ⟨cw, hcw, _, _, rfl⟩
+    cases cw with
+    | nil =>
+      have hmem := CodeTree.mem_codewords_of_encodeSym hcw
+      simp [CodeTree.codewords] at hmem
+    | cons _ _ => simp
+
 /-- General alphabet-size compression bound for optimal Huffman + ADA: if `2 ≤ msg.dedup.length`
 and `msg.dedup.length ≤ 2^d`, then for every threshold width `x`, the two-file ADA bit length
 satisfies `encoded.length + adjacent.length + totalAdjCount ≤ (d + 1) * msg.length - 1`. -/
@@ -383,17 +422,10 @@ theorem ada_totalBits_le_of_alphabet_le_pow (d x : ℕ) {msg : List Char}
     {data : AdaEncoded} (henc : adaEncode T x msg = some data) :
     data.encoded.length + data.adjacent.length + totalAdjCount (adaCondition T x) msg ≤
       (d + 1) * msg.length - 1 := by
-  have hdedup_ne : msg.dedup ≠ [] := List.ne_nil_of_length_pos (by omega)
-  have hmsg_ne : msg ≠ [] := by
-    intro hnil
-    subst hnil
-    simp at hdedup_ne
+  obtain ⟨hmsg_ne, hdedup_ne, hnodup⟩ := huffman_dedup_leaves_nodup hmin hT
   have hw : ∀ c ∈ msg.dedup, 0 ≤ msg.count c := fun _ _ ↦ Nat.zero_le _
-  obtain ⟨T₀, hT₀, _, hperm⟩ := huffman_spec hdedup_ne hw
-  obtain rfl : T₀ = T := Option.some.inj (hT₀.symm.trans hT)
-  have hnodup : T₀.leaves.Nodup := (List.Perm.nodup_iff hperm).mpr (List.nodup_dedup msg)
   obtain ⟨Tbal, hbal_perm, hbal_depth⟩ := exists_codeTree_maxDepth_le d msg.dedup hdedup_ne hmax
-  have hopt : T₀.weightedPathLength (fun c ↦ msg.count c) ≤
+  have hopt : T.weightedPathLength (fun c ↦ msg.count c) ≤
       Tbal.weightedPathLength (fun c ↦ msg.count c) :=
     huffman_optimal hw hT Tbal hbal_perm
   have hbal_wpl : Tbal.weightedPathLength (fun c ↦ msg.count c) ≤ d * msg.length := by
@@ -417,11 +449,8 @@ theorem ada_strictly_beats_gsm7_of_alphabet_le_64 (x : ℕ) {msg : List Char}
     {data : AdaEncoded} (henc : adaEncode T x msg = some data) :
     data.encoded.length + data.adjacent.length < gsm7BitsPerChar * msg.length := by
   have hbound := ada_totalBits_le_of_alphabet_le_pow 6 x hmin (by simpa using hmax) hT henc
-  have hmsg_ne : msg ≠ [] := by
-    intro hnil
-    subst hnil
-    simp at hmin
-  have hmsg_pos : 1 ≤ msg.length := List.length_pos_iff_ne_nil.mpr hmsg_ne
+  have hmsg_pos : 1 ≤ msg.length :=
+    List.length_pos_iff_ne_nil.mpr (huffman_dedup_leaves_nodup hmin hT).1
   rw [gsm7BitsPerChar_eq_val]
   omega
 
@@ -437,28 +466,11 @@ theorem ada_exceeds_200_chars_of_alphabet_le_16 (x : ℕ) {msg : List Char}
       bitsPerChar (data.encoded.length + data.adjacent.length) msg.length < 5 ∧
       200 < maxCharsAdjusted (data.encoded.length + data.adjacent.length) msg.length := by
   have hbound := ada_totalBits_le_of_alphabet_le_pow 4 x hmin (by simpa using hmax) hT henc
-  have hmsg_ne : msg ≠ [] := by
-    intro hnil
-    subst hnil
-    simp at hmin
-  have hmsg_pos : 1 ≤ msg.length := List.length_pos_iff_ne_nil.mpr hmsg_ne
+  have hmsg_pos : 1 ≤ msg.length :=
+    List.length_pos_iff_ne_nil.mpr (huffman_dedup_leaves_nodup hmin hT).1
   have hlt : data.encoded.length + data.adjacent.length < 5 * msg.length := by omega
-  have hpos_bits : 0 < data.encoded.length + data.adjacent.length := by
-    obtain ⟨l, r, rfl⟩ := huffman_branch_of_two_le hmin (fun _ _ ↦ Nat.zero_le _) hT
-    rw [adaEncode_eq_adaEncodeWith, adaEncodeWith_eq_some_iff] at henc
-    rcases henc with ⟨enc, hcode, rfl⟩
-    cases hruns : partitionRuns (adaCondition (.branch l r) x) msg with
-    | nil => exact absurd hruns (partitionRuns_ne_nil_of_ne_nil _ hmsg_ne)
-    | cons run rs =>
-      rw [hruns] at hcode
-      simp only [List.map_cons, CodeTree.encode, bind, Option.bind_eq_some_iff, pure,
-        Option.some.injEq] at hcode
-      rcases hcode with ⟨cw, hcw, rest, _, rfl⟩
-      cases cw with
-      | nil =>
-        have hmem := CodeTree.mem_codewords_of_encodeSym hcw
-        simp [CodeTree.codewords] at hmem
-      | cons _ _ => simp
+  have hpos_bits : 0 < data.encoded.length + data.adjacent.length :=
+    payload_pos_of_two_le_dedup x hmin hT henc
   have hL_pos : (0 : ℝ) < (msg.length : ℝ) := by exact_mod_cast hmsg_pos
   have hB_pos : (0 : ℝ) < ((data.encoded.length + data.adjacent.length : ℕ) : ℝ) := by
     exact_mod_cast hpos_bits
@@ -474,6 +486,75 @@ theorem ada_exceeds_200_chars_of_alphabet_le_16 (x : ℕ) {msg : List Char}
     simp only [Nat.cast_ofNat]
     linarith
   exact ⟨hlt, hbpc, hmc⟩
+
+/-- **Header-Included GSM 7-Bit Dominance Theorem** (Equation (5)): for any SMS message over at
+most 32 distinct characters (with at least 2 distinct characters), any optimal Huffman tree `T`,
+any threshold width `x`, and any Huffman tree header `headerBits ≤ msg.length + totalAdjCount`,
+the full Equation (5) memory `δ = δ₁ + δ₂^exact + H_T + S_N` strictly beats GSM 7-bit encoding. -/
+theorem ada_totalMemoryExact_beats_gsm7_of_alphabet_le_32 (x headerBits : ℕ) {msg : List Char}
+    (hmin : 2 ≤ msg.dedup.length) (hmax : msg.dedup.length ≤ 32)
+    {T : CodeTree Char} (hT : huffman (fun c ↦ msg.count c) msg.dedup = some T)
+    {data : AdaEncoded} (henc : adaEncode T x msg = some data)
+    (hhdr : headerBits ≤ msg.length + totalAdjCount (adaCondition T x) msg) :
+    totalMemoryExact T (adaCondition T x) x headerBits msg < gsm7BitsPerChar * msg.length := by
+  obtain ⟨hmsg_ne, _, hnodup⟩ := huffman_dedup_leaves_nodup hmin hT
+  have hbound := ada_totalBits_le_of_alphabet_le_pow 5 x hmin (by simpa using hmax) hT henc
+  have hmem := totalPayloadBits_add_header_eq_totalMemoryExact
+    (adaCondition T x) hnodup x headerBits henc
+  have hmsg_pos : 1 ≤ msg.length := List.length_pos_iff_ne_nil.mpr hmsg_ne
+  rw [gsm7BitsPerChar_eq_val]
+  omega
+
+/-- **Header-Included >200-Character SMS Capacity Theorem** (Equation (5)): for any message over
+at most 16 distinct characters (with at least 2 distinct characters), any optimal Huffman tree `T`,
+any threshold width `x`, and any Huffman tree header `H_T` satisfying `5 * H_T < 3 * L + 5`, the
+full Equation (5) memory `δ = δ₁ + δ₂^exact + H_T + S_N` achieves strictly fewer than `5.6` bits
+per character, fits strictly more than 200 characters into the 1,120-bit SMS payload, and strictly
+beats GSM 7-bit encoding. -/
+theorem ada_totalMemoryExact_exceeds_200_chars_of_alphabet_le_16 (x headerBits : ℕ)
+    {msg : List Char} (hmin : 2 ≤ msg.dedup.length) (hmax : msg.dedup.length ≤ 16)
+    {T : CodeTree Char} (hT : huffman (fun c ↦ msg.count c) msg.dedup = some T)
+    {data : AdaEncoded} (henc : adaEncode T x msg = some data)
+    (hhdr : 5 * headerBits < 3 * msg.length + 5) :
+    5 * totalMemoryExact T (adaCondition T x) x headerBits msg < 28 * msg.length ∧
+      bitsPerChar (totalMemoryExact T (adaCondition T x) x headerBits msg) msg.length < 28 / 5 ∧
+      200 < maxCharsAdjusted (totalMemoryExact T (adaCondition T x) x headerBits msg) msg.length ∧
+      totalMemoryExact T (adaCondition T x) x headerBits msg < gsm7BitsPerChar * msg.length := by
+  obtain ⟨hmsg_ne, _, hnodup⟩ := huffman_dedup_leaves_nodup hmin hT
+  have hbound := ada_totalBits_le_of_alphabet_le_pow 4 x hmin (by simpa using hmax) hT henc
+  have hmem := totalPayloadBits_add_header_eq_totalMemoryExact
+    (adaCondition T x) hnodup x headerBits henc
+  have hpos_pay : 0 < data.encoded.length + data.adjacent.length :=
+    payload_pos_of_two_le_dedup x hmin hT henc
+  have hmsg_pos : 1 ≤ msg.length := List.length_pos_iff_ne_nil.mpr hmsg_ne
+  have hpos_mem : 0 < totalMemoryExact T (adaCondition T x) x headerBits msg := by omega
+  have h5 : 5 * totalMemoryExact T (adaCondition T x) x headerBits msg < 28 * msg.length := by
+    omega
+  have h7 : totalMemoryExact T (adaCondition T x) x headerBits msg <
+      gsm7BitsPerChar * msg.length := by
+    rw [gsm7BitsPerChar_eq_val]
+    omega
+  have hL_pos : (0 : ℝ) < (msg.length : ℝ) := by exact_mod_cast hmsg_pos
+  have hB_pos :
+      (0 : ℝ) < (totalMemoryExact T (adaCondition T x) x headerBits msg : ℝ) := by
+    exact_mod_cast hpos_mem
+  have h5_real :
+      (5 : ℝ) * (totalMemoryExact T (adaCondition T x) x headerBits msg : ℝ) <
+        28 * (msg.length : ℝ) := by
+    exact_mod_cast h5
+  have hbpc :
+      bitsPerChar (totalMemoryExact T (adaCondition T x) x headerBits msg) msg.length <
+        28 / 5 := by
+    rw [bitsPerChar_eq_div, div_lt_iff₀ hL_pos]
+    linarith
+  have hmc :
+      200 < maxCharsAdjusted (totalMemoryExact T (adaCondition T x) x headerBits msg)
+        msg.length := by
+    rw [maxCharsAdjusted_eq_div_bitsPerChar, smsCapacityBits_eq_val, bitsPerChar_eq_div,
+      div_div_eq_mul_div, lt_div_iff₀ hB_pos]
+    simp only [Nat.cast_ofNat]
+    linarith
+  exact ⟨h5, hbpc, hmc, h7⟩
 
 /-! ## Table 1 and Tables 5–6 SMS Capacity and Enhancement Formulas -/
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tomoyuki Yamakami, "Power of Counting by
-   Nonuniform Families of Polynomial-Size Finite Automata", arXiv:2310.18965,
+   Nonuniform Families of Polynomial-Size Finite Automata", arXiv:2310.18965v1,
    https://arxiv.org/abs/2310.18965, DOI: https://doi.org/10.1016/j.ic.2025.105372. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -24,7 +24,7 @@ import Papers.arxiv_2310_18965.AutomataNormalForms
 /-!
 # Example 3.1 and Lemma 3.4 (Homomorphism Closure of `1#`)
 
-This module completes Section 3 of `arXiv:2310.18965`:
+This module completes Section 3 of `arXiv:2310.18965v1`:
 
 * **Example 3.1 (`example_3_1_counting_mem`, `example_3_1_gap_mem`)**: concrete counting and gap
   function families over `D_n = { r₁ # r₂ | r₁, r₂ ∈ A_n }` lying in `1#` and `1Gap`.
@@ -1093,8 +1093,8 @@ private lemma invHomOneNFA_acceptCount {Sym Γ : Type*} [Fintype Sym] [Decidable
   rw [hcongr, ← nfaCountFrom_cons_of_not_halt hns.1.1 hns.1.2, ← endmarked_eq_cons]
   exact (OneNFA.acceptCount_eq_nfaCountFrom M' x).symm.trans (M.acceptCount_toDelayedHalting x)
 
-/-- **Lemma 3.4 (`\label{homomorphism}`, line 792)**: `1#` is closed under homomorphisms and under
-inverses of non-erasing prefix-free homomorphisms. -/
+/-- **Lemma 3.4 (`counting-nfa-2023-web-posting-ver01.tex:792`)**: `1#` is closed under
+homomorphisms and under inverses of non-erasing prefix-free homomorphisms. -/
 theorem lemma_3_4_homomorphism {Sym Γ : Type*} [Finite Sym] [Finite Γ] :
     (∀ (k : Γ → List Sym) (F : PartialIntFamily Sym),
       F ∈ OneSharp Sym → homMapFamily k F ∈ OneSharp Γ) ∧

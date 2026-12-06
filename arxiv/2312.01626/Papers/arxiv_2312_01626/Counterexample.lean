@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuan Sun, "Some remarks on selectively
-   star-ccc spaces", arXiv:2312.01626, https://arxiv.org/abs/2312.01626. Original paper
+   star-ccc spaces", arXiv:2312.01626 (v1), https://arxiv.org/abs/2312.01626. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,9 +22,9 @@ import Mathlib.Topology.Order.SuccPred
 /-!
 # The Xuan–Song Counterexample and Section 4 Refutations
 
-Formalization of the Xuan–Song space
+Formalization of the Xuan–Song space (Example 19, `main.tex` lines 238–242)
 $X = ([0, \omega_1] \times [0, \omega_1)) \cup (I(\omega_1) \times \{\omega_1\})$ from Section 4 of
-Yuan Sun, "Some remarks on selectively star-ccc spaces" (`arXiv:2312.01626`), its positive and
+Yuan Sun, "Some remarks on selectively star-ccc spaces" (`arXiv:2312.01626v1`), its positive and
 negative star-covering properties, and compiling Lean 4 disproofs of the paper's false Section 4
 Claims 1–3 (`main.tex` lines 246–274) under standard Lean axioms.
 
@@ -57,7 +57,7 @@ Claims 1–3 (`main.tex` lines 246–274) under standard Lean axioms.
 ## Source correspondence
 
 - `main.tex` lines 234–274 (`Section 4. counterexample`,
-  `arXiv:2312.01626`).
+  `arXiv:2312.01626v1`).
 
 In particular, `isSelectivelyNStarCccSpace_two_xuanSongExample` refutes Claim 1
 (`main.tex` lines 246–256), `isWeaklyStronglyStarLindelofSpace_xuanSongExample` refutes Claim 2
@@ -328,7 +328,7 @@ theorem isWeaklyStarLindelofSpace_xuanSongExample :
     IsWeaklyStarLindelofSpace XuanSongExample :=
   isWeaklyStronglyStarLindelofSpace_xuanSongExample.isWeaklyNStarLindelofSpace
 
-/-- `XuanSongExample` is strongly $2$-star-Lindelöf (refuting Claim 3 of `arXiv:2312.01626`). -/
+/-- `XuanSongExample` is strongly $2$-star-Lindelöf (refuting Claim 3 of `arXiv:2312.01626v1`). -/
 theorem isStronglyNStarLindelofSpace_two_xuanSongExample :
     Topology.IsStronglyNStarLindelofSpace 2 XuanSongExample := by
   refine ⟨fun 𝒰 h𝒰 ↦ ?_⟩
@@ -753,7 +753,7 @@ private lemma countable_Iic_firstUncountable (α₀ : TopologicalSpace.FirstUnco
     _ = Cardinal.aleph0 := Cardinal.lift_aleph0
 
 /-- `XuanSongExample` is selectively $2$-star-ccc (refuting Section 4, Claim 1 of
-`arXiv:2312.01626` via Fodor's pressing-down lemma on `FirstUncountableOrdinal`). -/
+`arXiv:2312.01626v1` via Fodor's pressing-down lemma on `FirstUncountableOrdinal`). -/
 theorem isSelectivelyNStarCccSpace_two_xuanSongExample :
     IsSelectivelyNStarCccSpace 2 XuanSongExample := by
   classical

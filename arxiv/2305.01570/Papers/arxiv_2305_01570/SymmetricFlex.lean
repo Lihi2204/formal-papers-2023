@@ -358,7 +358,7 @@ theorem cnAPRel_def (sym : CnSymmetry G n) :
       (fun e₁ e₂ ↦ TriRel G e₁ e₂ ∨ ParRel G e₁ e₂ ∨ ∃ k : ℕ, e₁ = sym.actEdgeIter k e₂) := by rfl
 
 theorem CnAPRel.refl (sym : CnSymmetry G n) (e : G.edgeSet) : CnAPRel sym e e :=
-  Relation.ReflTransGen.refl
+  show CnAPRel sym e e from Relation.ReflTransGen.refl
 theorem CnAPRel.trans {sym : CnSymmetry G n} {e₁ e₂ e₃ : G.edgeSet} (h1 : CnAPRel sym e₁ e₂)
     (h2 : CnAPRel sym e₂ e₃) : CnAPRel sym e₁ e₃ := Relation.ReflTransGen.trans h1 h2
 theorem CnAPRel.of_tri {sym : CnSymmetry G n} {e₁ e₂ : G.edgeSet} (h : TriRel G e₁ e₂) :
@@ -419,7 +419,7 @@ def cnAPClassOf (sym : CnSymmetry G n) (e : G.edgeSet) : CnAPClass sym :=
 theorem cnAPClassOf_eq_iff {sym : CnSymmetry G n} {e₁ e₂ : G.edgeSet} :
     cnAPClassOf sym e₁ = cnAPClassOf sym e₂ ↔ CnAPRel sym e₁ e₂ := Quotient.eq
 theorem cnAPClassOf_surjective (sym : CnSymmetry G n) : Function.Surjective (cnAPClassOf sym) :=
-  Quotient.mk_surjective
+  @Quotient.mk_surjective _ (cnAPSetoid sym)
 
 /-- The $\mathcal{C}_n$-AP-class of an adjacent pair `(u, v)`. -/
 def cnAPClassOfAdj (sym : CnSymmetry G n) {u v : V} (h : G.Adj u v) : CnAPClass sym :=
@@ -429,7 +429,7 @@ theorem cnAPClassOfAdj_def (sym : CnSymmetry G n) {u v : V} (h : G.Adj u v) :
 
 theorem cnAPClassOfAdj_symm (sym : CnSymmetry G n) {u v : V} (h : G.Adj u v) :
     cnAPClassOfAdj sym h.symm = cnAPClassOfAdj sym h := by
-  simp only [cnAPClassOfAdj]; congr 1; exact Subtype.ext Sym2.eq_swap
+  simp only [cnAPClassOfAdj_def sym]; congr 1; exact Subtype.ext Sym2.eq_swap
 
 theorem cnAPClassOfAdj_omega (sym : CnSymmetry G n) {u v : V} (h : G.Adj u v) :
     cnAPClassOfAdj sym (sym.ω.map_rel_iff.mpr h) = cnAPClassOfAdj sym h := by
@@ -442,12 +442,12 @@ noncomputable def cnAPClassOfAP (sym : CnSymmetry G n) (r : APClass G) : CnAPCla
 
 @[simp] theorem cnAPClassOfAP_apClassOf (sym : CnSymmetry G n) (e : G.edgeSet) :
     cnAPClassOfAP sym (apClassOf G e) = cnAPClassOf sym e := by
-  rw [cnAPClassOfAP, cnAPClassOf_eq_iff]
+  rw [cnAPClassOfAP, cnAPClassOf_eq_iff (sym := sym)]
   exact CnAPRel.of_ap (apClassOf_eq_iff.mp (apClassOf_surjective G (apClassOf G e)).choose_spec)
 
 theorem cnAPClassOfAP_apClassOfAdj (sym : CnSymmetry G n) {u v : V} (h : G.Adj u v) :
     cnAPClassOfAP sym (apClassOfAdj G h) = cnAPClassOfAdj sym h := by
-  rw [apClassOfAdj_def, cnAPClassOfAdj_def, cnAPClassOfAP_apClassOf]
+  rw [apClassOfAdj_def, cnAPClassOfAdj_def sym, cnAPClassOfAP_apClassOf sym]
 
 theorem cnAPClassOfAP_surjective (sym : CnSymmetry G n) :
     Function.Surjective (cnAPClassOfAP sym) := fun c ↦
@@ -981,7 +981,7 @@ theorem cnWalkClassSum_cons (sym : CnSymmetry G n) (ρ : V → EuclideanSpace �
     cnWalkClassSum sym ρ c (W₁.append W₂) =
       cnWalkClassSum sym ρ c W₁ + cnWalkClassSum sym ρ c W₂ := by
   induction W₁ with
-  | nil => simp
+  | nil => simp [cnWalkClassSum_nil sym]
   | cons h W ih => simp only [SimpleGraph.Walk.cons_append, cnWalkClassSum_cons, ih, add_assoc]
 
 /-- `cnWalkClassSum` over a $\mathcal{C}_n$-AP-class $c$ equals the finite sum of `walkClassSum`
@@ -1009,7 +1009,7 @@ theorem cnWalkClassSum_eq_sum_walkClassSum (sym : CnSymmetry G n)
 theorem cnWalkClassSum_eq_of_endpoints (sym : CnSymmetry G n) {ρ : V → EuclideanSpace ℝ (Fin 2)}
     (hwi : IsWalkIndependent G ρ) (c : CnAPClass sym) {u v : V} (W W' : G.Walk u v) :
     cnWalkClassSum sym ρ c W = cnWalkClassSum sym ρ c W' := by
-  rw [cnWalkClassSum_eq_sum_walkClassSum, cnWalkClassSum_eq_sum_walkClassSum]
+  rw [cnWalkClassSum_eq_sum_walkClassSum sym, cnWalkClassSum_eq_sum_walkClassSum sym]
   rw [isWalkIndependent_def, hasZeroAPWalkSum_iff_walk_indep] at hwi
   exact Finset.sum_congr rfl (fun r _ ↦ hwi.2 r u v W W')
 
@@ -1482,5 +1482,13 @@ theorem prop_twoCnAPclassesImplyCnInfFlex (sym : CnSymmetry G n) (hconn : G.Conn
     cnClassInfFlex_isCnSymmetric sym hconn hρ_sym hwi u₀ c⟩
 
 end TwoCnAPClassesImplyFlex
+
+attribute [nolint defsWithUnderscore] rotCn CnSymmetry.ω CnSymmetry.actEdge CnSymmetry.actEdgeIter
+  CnSymmetry.actAPClass IsInvariantSet IsPartiallyInvariantSet IsInvariantVertex
+  IsPartiallyInvariantVertex IsCnSymmetricFramework ContinuousFlex.IsCnSymmetric
+  IsCnSymmetricFlexible IsCnSymmetricRigid IsCnSymmetricInfFlex IsCnSymmetricInfFlexible CnAPRel
+  cnAPSetoid CnAPClass cnAPClassOf cnAPClassOfAdj cnAPClassOfAP cnOrbitAPClasses cnWalkClassSum
+  walkCnAPClasses cnClassPotential cnCenteredPotential cnMultiParamFlex cnCenteredMultiParamFlex
+  cnClassInfFlex
 
 end Papers.arxiv_2305_01570

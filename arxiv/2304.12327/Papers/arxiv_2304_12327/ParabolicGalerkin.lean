@@ -50,7 +50,7 @@ y_k^N(\mathbf{q}))$. (Céa estimates and uniform-in-parameter convergence / veri
 
 ## Source correspondence
 
-* Asserian, Luczak, and Rosen (2023), Section 6 (`\label{sec:6}`, lines 498–512): Galerkin
+* Asserian, Luczak, and Rosen (2023), Section 6 (lines 498–512): Galerkin
   approximation (**C1**), projections $\pi^N$, and subspace discrete-time system.
 
 ## Formalization Notes
@@ -436,13 +436,23 @@ def galerkinSemigroupVOp (P : ParabolicFormFamily Q V H G ν) (q : Q)
 theorem galerkinSemigroupVOp_zero (P : ParabolicFormFamily Q V H G ν) (q : Q)
     (U : Submodule ℂ V) [CompleteSpace U] :
     P.galerkinSemigroupVOp q U 0 = ContinuousLinearMap.id ℝ U := by
-  classical dsimp only [galerkinSemigroupVOp]; exact ite_eq_right (lt_irrefl 0)
+  classical
+  have h : P.galerkinSemigroupVOp q U 0 = ContinuousLinearMap.id ℝ U := by
+    dsimp only [galerkinSemigroupVOp]
+    exact ite_eq_right (lt_irrefl 0)
+  exact h
 
 theorem galerkinSemigroupVOp_of_pos (P : ParabolicFormFamily Q V H G ν) (q : Q)
     (U : Submodule ℂ V) [CompleteSpace U] {t : ℝ} (ht : 0 < t) (v : U) :
     P.galerkinSemigroupVOp q U t v =
       Real.exp (P.shiftConst * t) • P.subspaceSemigroup q U t (G.pivot (G.embed (v : V))) := by
-  classical dsimp only [galerkinSemigroupVOp]; rw [ite_eq_left ht]; rfl
+  classical
+  have h : P.galerkinSemigroupVOp q U t v =
+      Real.exp (P.shiftConst * t) • P.subspaceSemigroup q U t (G.pivot (G.embed (v : V))) := by
+    dsimp only [galerkinSemigroupVOp]
+    rw [ite_eq_left ht]
+    rfl
+  exact h
 
 /-- Uniform-in-$\mathbf{q}$ and uniform-in-$U$ operator-norm bound for
 $e^{s\mathbf{A}^U(\mathbf{q})}$ for $s > 0$. -/
@@ -568,9 +578,12 @@ theorem galerkinIntegralSemigroupVOp_apply_of_pos (P : ParabolicFormFamily Q V H
     (U : Submodule ℂ V) [CompleteSpace U] {τ : ℝ} (hτ : 0 < τ) (v : U) :
     P.galerkinIntegralSemigroupVOp q U τ v = ∫ s in (0 : ℝ)..τ, P.galerkinSemigroupVOp q U s v := by
   classical
-  dsimp only [galerkinIntegralSemigroupVOp]
-  rw [dite_eq_left hτ]
-  rfl
+  have h : P.galerkinIntegralSemigroupVOp q U τ v =
+      ∫ s in (0 : ℝ)..τ, P.galerkinSemigroupVOp q U s v := by
+    dsimp only [galerkinIntegralSemigroupVOp]
+    rw [dite_eq_left hτ]
+    rfl
+  exact h
 
 /-- Sampled-time Galerkin input operator $\hat{\mathbf{B}}^U(\mathbf{q}) : \mathbb{R}^\nu \to U$. -/
 @[expose] def galerkinDiscreteB (P : ParabolicFormFamily Q V H G ν) (q : Q) (τ : ℝ)
@@ -760,7 +773,6 @@ theorem galerkinState_succ (P : ParabolicFormFamily Q V H G ν) (q : Q) (τ : �
 theorem galerkinOutput_def (P : ParabolicFormFamily Q V H G ν) (q : Q) (τ : ℝ)
     (U : Submodule ℂ V) [FiniteDimensional ℂ U] (x₀ : V) (u : ℕ → Fin ν → ℝ) (k : ℕ) :
     P.galerkinOutput q τ U x₀ u k = P.galerkinDiscreteC q U (P.galerkinState q τ U x₀ u k) := rfl
-
 
 end ParabolicFormFamily
 

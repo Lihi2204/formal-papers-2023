@@ -1,0 +1,2 @@
+[Papers.arxiv_2302_00231.DirichletPolynomials, Papers.arxiv_2302_00231.TrigonometricPolynomials, Papers.arxiv_2302_00231.SidonConstants] Axiom audit: 197 declarations checked; axioms used: [Quot.sound, Classical.choice, _private.PaperLib.NumberTheory.SteinhausMultiplicative.AsymptoticPillars.0.SteinhausMultiplicative.harper_steinhaus_first_moment_bounds.megatheoremAx, propext]
+-- Linting passed for Papers.arxiv_2302_00231.DirichletPolynomials, Papers.arxiv_2302_00231.TrigonometricPolynomials, Papers.arxiv_2302_00231.SidonConstants.

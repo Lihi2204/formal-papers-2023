@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Félix del Teso, María Medina, Pablo Ochoa,
    "Higher-order asymptotic expansions and finite difference schemes for the fractional
-   p-Laplacian", arXiv:2303.02502, https://arxiv.org/abs/2303.02502, DOI:
+   p-Laplacian", arXiv:2303.02502v1, https://arxiv.org/abs/2303.02502, DOI:
    https://doi.org/10.1007/s00208-023-02748-x. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -20,7 +20,7 @@ import TauCeti.MeasureTheory.Measure.Haar.NormedSpace
 # Scaling `r ≍ h ^ μ` and Quantitative Convergence Orders
 
 Establishes the algebraic scaling analysis `r ≍ h ^ μ` (`0 < μ ≤ 1`) for the unified error scale
-`discErrRate` across Cases (i)–(iii) of `\label{subsec:orders}` and transfers those optimal
+`discErrRate` across Cases (i)–(iii) of Subsection 4.1 and transfers those optimal
 orders to `discreteFracPLapInt` and `discreteFracPLapMid` on `ball x₀ (R / 2)` under standard Lean
 axioms.
 
@@ -44,13 +44,13 @@ axioms.
 ## Source correspondence
 
 * `2023-03-04-OrdersMVP.tex` (`arXiv:2303.02502v1`):
-  Subsection `\ref{subsec:orders}` Cases (i)–(iii) (lines 1310–1350).
+  Subsection 4.1 Cases (i)–(iii) (lines 1310–1350).
 
 ## Formalization notes
 
-* `\label{estT1}` and `\label{estT2}` require global Lipschitz regularity when
-  `p ≥ 2 / (1 - s)` (`not_estT1_without_global_lipschitz`), and `\label{lem:ballorig}` /
-  `\label{estT1}` require non-vanishing gradient for `1 < p < 2`
+* Lemma 4.2 and Lemma 4.3 require global Lipschitz regularity when
+  `p ≥ 2 / (1 - s)` (`not_estT1_without_global_lipschitz`), and Lemma 4.1 /
+  Lemma 4.2 require non-vanishing gradient for `1 < p < 2`
   (`not_symmBallIntegral_sub_tilingBallIntegral_without_noncrit`,
   `not_tailIntegral_sub_tilingTailIntegral_without_noncrit`). Operator-level scaling theorems carry
   `LipschitzWith L_φ φ` (and `0 < gradInfNorm` when `1 < p < 2`).
@@ -190,7 +190,7 @@ theorem discErrRate_le_const_mul_rpow_of_rpow_asymp {p s γ μ c₁ c₂ θ : �
             nlinarith [hM_pos (p * (1 - s) - 3), hM_pos (min 0 (p * (1 - s) - 2)),
               Real.rpow_nonneg hh0.le θ]
 
-/-! #### Case (i): `3 < p` (`\label{subsec:orders}` (i)) -/
+/-! #### Case (i): `3 < p` (Subsection 4.1(i)) -/
 
 /-- Case (i.a) (`3 < p`, `2 ≤ p * (1 - s)`): any `0 < μ ≤ 1` yields algebraic convergence in
 `h`, and `μ = 1` achieves first-order `O(h)` error. -/
@@ -268,7 +268,7 @@ theorem discErrRate_case_supercubic_lt_two_opt {p s γ c₁ c₂ : ℝ}
     K, hK, fun {r h} hh0 hh1 hlo hhi ↦ ?_⟩
   simpa only [hθ_eq] using hbd hh0 hh1 hlo hhi
 
-/-! #### Case (ii): `2 ≤ p ≤ 3` (`\label{subsec:orders}` (ii)) -/
+/-! #### Case (ii): `2 ≤ p ≤ 3` (Subsection 4.1(ii)) -/
 
 /-- Case (ii.a) (`2 ≤ p ≤ 3`, `2 ≤ p * (1 - s)`): for every `0 < μ ≤ 1` (automatically
 `μ < (p - 1) / (s * p)`), `discErrRate` converges as a positive power of `h`. -/
@@ -374,7 +374,7 @@ theorem discErrRate_case_intermediate_lt_two_opt {p s γ c₁ c₂ : ℝ}
     K, hK, fun {r h} hh0 hh1 hlo hhi ↦ ?_⟩
   simpa only [hθ_eq] using hbd hh0 hh1 hlo hhi
 
-/-! #### Case (iii): `1 < p < 2` (`\label{subsec:orders}` (iii)) -/
+/-! #### Case (iii): `1 < p < 2` (Subsection 4.1(iii)) -/
 
 /-- Case (iii) (`1 < p < 2`): convergence holds for all `0 < μ ≤ 1` with `μ < (p - 1) / (s * p)`
 with rate `min ((p - 1) - s * p * μ) (μ * (γ + p * (1 - s)))`. -/
@@ -541,7 +541,7 @@ theorem discreteFracPLap_noncrit_lt_two_opt (hd : 1 ≤ d) {s p γ c₁ c₂ : �
           C * h ^ ((γ + p * (1 - s)) / (γ + 2)) := by
   have hγ_pos : 0 < γ := hγ.one_lt_and_pos.2
   have hγ_gt1 : 1 < γ := by
-    rcases hγ with ⟨_, rfl⟩ | ⟨_, _, h1, _⟩ | ⟨_, hp_lt2, _, _⟩
+    rcases isNoncritConvOrder_iff.mp hγ with ⟨_, rfl⟩ | ⟨_, _, h1, _⟩ | ⟨_, hp_lt2, _, _⟩
     · norm_num
     · exact h1
     · linarith

@@ -29,7 +29,7 @@ joint-hypothesis non-vacuity witnesses for all main results of the paper:
 * **Minimum initial charge** of a path `b_B(P)` (`pathMinInitCharge`) and between vertices
   `β_B(s, t)` (`minInitCharge`), plus `β_B(s, t) = inf {b | δ_{B,b}(s, t) < ∞}` and
   `β_B(s, t) = inf {b | δ_{B,b}(s, t) ≤ b}` (`main.tex:158, 411`).
-* **Lemma 5.1** (`\label{L-b}`, `pathMinInitCharge_nil`, `pathMinInitCharge_prepend`,
+* **Lemma 5.1** (`pathMinInitCharge_nil`, `pathMinInitCharge_prepend`,
   `pathMinInitCharge_eq_foldr`, `pathMinInitCharge_eq_reverse_pathEnergeticCost`):
   `b_B(u_0 u_1 … u_k) = c_1 ⊕_B b_B(u_1 … u_k) = c_1 ⊕_B (⋯ ⊕_B (c_k ⊕_B 0)⋯) = d_B^{G←}(P←)`.
 * **Corollary 5.2** (`main.tex:425-427`, `minInitCharge_eq_reverse_energeticCost`):
@@ -53,6 +53,7 @@ universe u
 
 /-- The final battery charge (in `EReal`, or `⊥ = -∞` if untraversable) after traversing walk
 `p` starting with a full battery of capacity `B`. -/
+@[nolint defsWithUnderscore]
 noncomputable def pathFinalCharge {V : Type u} (G : WeightedDigraph V) (B : ℝ) {s t : V}
     (p : G.Walk s t) : EReal :=
   match traverseCharge G B B p with
@@ -77,6 +78,7 @@ theorem pathFinalCharge_eq_sub {V : Type u} (G : WeightedDigraph V) (B : ℝ) {s
 /-- The *maximum final charge* `α_B(s, t)` with which `t` can be reached from `s` starting
 with a full battery of capacity `B`, or `⊥` (`-∞`) if no traversable `s`-`t` walk exists
 (`main.tex:409`). -/
+@[nolint defsWithUnderscore]
 noncomputable def maxFinalCharge {V : Type u} (G : WeightedDigraph V) (B : ℝ) (s t : V) :
     EReal :=
   ⨆ p : G.Walk s t, pathFinalCharge G B p
@@ -148,6 +150,7 @@ theorem maxFinalCharge_eq_sub {V : Type u} (G : WeightedDigraph V) (B : ℝ) (s 
 /-- The *minimum initial charge* `b_B(P)` at the start of walk `P` with which `P` can be
 traversed under battery capacity `B`, or `⊤` (`∞`) if no initial charge in `[0, B]`
 suffices (`main.tex:414`). -/
+@[nolint defsWithUnderscore]
 noncomputable def pathMinInitCharge {V : Type u} (G : WeightedDigraph V) (B : ℝ)
     {s t : V} (p : G.Walk s t) : WithTop ℝ :=
   sInf {x : WithTop ℝ |
@@ -274,16 +277,16 @@ theorem pathMinInitCharge_eq_reverse_pathEnergeticCost {V : Type u} {G : Weighte
     have hle := (isTraversableFrom_iff_reverse_pathEnergeticCost_le hB p hb0 hbB).mp htr
     rwa [hrev] at hle
 
-/-- **Lemma 5.1 (`\label{L-b}`, base case, `main.tex:417`)**: the minimum initial charge of
+/-- **Lemma 5.1 (`main.tex:417`, base case)**: the minimum initial charge of
 an empty walk is `0`. -/
 @[simp]
 theorem pathMinInitCharge_nil {V : Type u} (G : WeightedDigraph V) {B : ℝ} (hB : 0 ≤ B)
     (u : V) :
     pathMinInitCharge G B (WeightedDigraph.Walk.nil : G.Walk u u) = (0 : ℝ) := by
   rw [pathMinInitCharge_eq_reverse_pathEnergeticCost hB, WeightedDigraph.Walk.reverse_nil,
-    pathEnergeticCost_nil]
+    pathEnergeticCost_nil G.reverse]
 
-/-- **Lemma 5.1 (`\label{L-b}`, inductive step, `main.tex:419-422`)**:
+/-- **Lemma 5.1 (`main.tex:419-422`, inductive step)**:
 for a walk `P = u_0 u_1 · P'`, `b_B(P) = c(u_0 u_1) ⊕_B b_B(P')`. -/
 theorem pathMinInitCharge_prepend {V : Type u} (G : WeightedDigraph V) {B : ℝ} (hB : 0 ≤ B)
     {u v w : V} (h : G.Adj u v) (p' : G.Walk v w) :
@@ -296,7 +299,7 @@ theorem pathMinInitCharge_prepend {V : Type u} (G : WeightedDigraph V) {B : ℝ}
     WeightedDigraph.reverse_cost,
     eAdd_comm]
 
-/-- **Lemma 5.1 (`\label{L-b}`, iterated right-fold form, `main.tex:421-422`)**:
+/-- **Lemma 5.1 (`main.tex:421-422`, iterated right-fold form)**:
 `b_B(P) = c_1 ⊕_B (c_2 ⊕_B (⋯ ⊕_B (c_k ⊕_B 0) ⋯))`. -/
 theorem pathMinInitCharge_eq_foldr {V : Type u} (G : WeightedDigraph V) {B : ℝ} (hB : 0 ≤ B)
     {s t : V} (p : G.Walk s t) :
@@ -313,6 +316,7 @@ theorem pathMinInitCharge_eq_foldr {V : Type u} (G : WeightedDigraph V) {B : ℝ
 
 /-- The *minimum initial charge* `β_B(s, t)` required at `s` to reach `t` under battery
 capacity `B`, or `⊤` (`∞`) if no initial charge in `[0, B]` suffices (`main.tex:409`). -/
+@[nolint defsWithUnderscore]
 noncomputable def minInitCharge {V : Type u} (G : WeightedDigraph V) (B : ℝ) (s t : V) :
     WithTop ℝ :=
   sInf {x : WithTop ℝ |
@@ -491,19 +495,21 @@ theorem singleTargetMinInitCharge_correct {V : Type u} [Fintype V] [DecidableEq 
   rw [hcor.2.1 s, minInitCharge_eq_reverse_energeticCost hB s t]
 
 /-- **All-pairs minimum initial-charge algorithm (`main.tex:430`)**:
-on any finite graph `G` with no negative cycles, running `allPairsEnergeticPaths` on `G←`
-computes `β_B^G(s, t)` for all pairs `(s, t)` in `O(mn + n^2 log n)` operations (bounded by
-`allPairsBudget C n m`, which is `O(mn + n^2 log₂ n)` by `allPairsEnergeticPaths_isBigO`). -/
+on any finite graph `G` with no negative cycles and duplicate-free vertex list `vs`, running
+`allPairsEnergeticPaths` on `G←` computes `β_B^G(s, t)` for all pairs `(s, t)` in
+`O(mn + n^2 log n)` operations (bounded by `allPairsBudget C n m`, which is
+`O(mn + n^2 log₂ n)` by `allPairsEnergeticPaths_isBigO`). -/
 theorem allPairsMinInitCharge_correct {V : Type u} [Fintype V] [DecidableEq V]
     {G : WeightedDigraph V} [DecidableRel G.Adj] {B : ℝ} (hB : 0 ≤ B)
     (hno : HasNoNegativeCycles G) (Arev : OutAdjList G.reverse) {vs : List V}
-    (hvs : ∀ v, v ∈ vs) (C : ℕ) :
+    (hvs : ∀ v, v ∈ vs) (hnodup : vs.Nodup) (C : ℕ) :
     ∃ res : V → EDijkState V,
       allPairsEnergeticPaths G.reverse B Arev vs = some res ∧
       (∀ s t : V, (res t).dist s = minInitCharge G B s t) ∧
-      allPairsCost C G.arcCount res ≤ allPairsBudget C (Fintype.card V) G.arcCount := by
+      allPairsCost C Arev vs res ≤ allPairsBudget C (Fintype.card V) G.arcCount := by
   have hno_rev : HasNoNegativeCycles G.reverse := hasNoNegativeCycles_reverse_iff.mpr hno
-  obtain ⟨res, hrun, hdist, _, hcost⟩ := allPairsEnergeticPaths_correct hB hno_rev Arev hvs C
+  obtain ⟨res, hrun, hdist, _, hcost⟩ :=
+    allPairsEnergeticPaths_correct hB hno_rev Arev hvs hnodup C
   rw [WeightedDigraph.arcCount_reverse] at hcost
   refine ⟨res, hrun, fun s t ↦ ?_, hcost⟩
   rw [hdist t s, minInitCharge_eq_reverse_energeticCost hB s t]

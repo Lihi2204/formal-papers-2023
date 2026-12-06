@@ -36,11 +36,17 @@ on a regular covariance steering problem in `Papers/arxiv_2303_10293/ErrataCount
     `convexCostUnsquared` and the smooth squared-norm proximal penalty
     `stageProxPenaltySq` ($\Delta_R(\|v_k - \hat{v}_k\|_2^2 + \|L_k - \hat{L}_k\|_F^2)$) /
     `convexCost`, which has vanishing value and vanishing Fréchet derivative at $(L, v) = (\hat{L}, \hat{v})$.
-  - `SequentialConvexProgramming.lean` proves Theorem 1 (`scp_fixedPoint_stationary_and_stochasticFeasible`)
-    for `convexSubproblem` built with `convexCost`.
-  - `ErrataCounterexamples.lean` proves `erratum_unsquared_penalty_not_differentiable`, exhibiting
-    a regular problem (`CovarianceSteeringProblem.IsRegular`) and reference pair with $\Delta_R = 1 > 0$
-    at which `convexCostUnsquared` fails `DifferentiableAt ℝ` at `packDecision polHat pyrHat`.
+  - `SequentialConvexProgramming.lean` defines both the literal unsquared Problem (21)
+    `convexSubproblemUnsquared` (built with `convexCostUnsquared`) and the repaired subproblem
+    `convexSubproblem` (built with `convexCost`), and proves Theorem 1
+    (`scp_fixedPoint_stationary_and_stochasticFeasible`) for `convexSubproblem`.
+  - `ErrataCounterexamples.lean` proves `erratum_unsquared_penalty_not_differentiable` (exhibiting
+    a regular problem and reference pair with $\Delta_R = 1 > 0$ at which `convexCostUnsquared`
+    fails `DifferentiableAt ℝ` at `packDecision polHat pyrHat`) and
+    `erratum_unsquared_min_not_deterministic_kkt` (exhibiting a regular problem, well-posed
+    ensemble, strictly positive state and input chance-constraint reference variances, and
+    $\Delta_R = 10 > 0$ at which `packDecision polHat pyrHat` is a feasible global minimizer fixed
+    point of `convexSubproblemUnsquared` while failing KKT stationarity for `deterministicNLP`).
 
 ---
 
@@ -79,7 +85,7 @@ on a regular covariance steering problem in `Papers/arxiv_2303_10293/ErrataCount
 
 ### 3. Linearization Reference Point in Appendix C Mean Recursion
 
-- **Source location (`arXiv:2303.10293v1`)**: Appendix C, Eq. (C.14) — the first display system
+- **Source location (`arXiv:2303.10293v1`)**: Appendix C, Eq. (C.20) — the first display system
   of Appendix C (`single_column.tex`, lines 939–948, specifically lines 946–947).
 - **Observation**: In the summation over $j_{\ell_j + 1} = 1, \dots, n_p$ defining the linearized
   mean operator $\bar{f}$, line 947 writes
@@ -93,7 +99,7 @@ on a regular covariance steering problem in `Papers/arxiv_2303_10293/ErrataCount
   - `Linearization.lean` defines `meanStepLin` using `linBilinear (· *ᵥ ·) LHat (muExtHat j') L (muExt j')`,
     which uses $\hat{\mu}$ in $(L - \hat{L})\hat{\mu}$ and satisfies both `IsContinuousAffine` and
     `FirstOrderAgree` (`ConvexSubproblemCalculus.lean`).
-  - `ErrataCounterexamples.lean` proves `erratum_appendixC_eqC1_not_affine` (referring to Eq. (C.14),
+  - `ErrataCounterexamples.lean` proves `erratum_appendixC_eqC1_not_affine` (referring to Eq. (C.20),
     the first display system of Appendix C, whose compiled LaTeX equation counter does not reset
     after Appendices A–B), showing that the literal expression with unhatted $\mu$ fails
     `IsContinuousAffine` and disagrees with `meanStepLin`.
@@ -102,14 +108,14 @@ on a regular covariance steering problem in `Papers/arxiv_2303_10293/ErrataCount
 
 ### 4. Missing Matrix Transpose in Appendix C State-Covariance Linearization
 
-- **Source location (`arXiv:2303.10293v1`)**: Appendix C, Eq. (C.16) — the third display system
+- **Source location (`arXiv:2303.10293v1`)**: Appendix C, Eq. (C.22) — the third display system
   of Appendix C (`single_column.tex`, lines 964–997, specifically lines 975 and 994).
-- **Observation**: In the expansion of $\bar{g}$ linearizing Eq. (B.12), the first term on
+- **Observation**: In the expansion of $\bar{g}$ linearizing Eq. (B.17), the first term on
   line 975 reads
   $$\bar{B}\,\mathrm{lin}(v_{k-\ell_k}, \Sigma[p_{i_{\ell_i}}, x_{k-\ell_k} p_{j_{\ell_j}}])\,\bar{A}$$
   omitting the transpose on $\bar{A}^\top$ present in the nonlinear term
   $\bar{B} v_{k-\ell_k} \Sigma[p_{i_1}\dots p_{i_{\ell_i}}, x_{k-\ell_k} p_{j_1}\dots p_{j_{\ell_j}}]
-  \bar{A}^\top$ of Eq. (B.12) (line 899; compare line 989, which includes $\bar{A}^\top$).
+  \bar{A}^\top$ of Eq. (B.17) (line 899; compare line 989, which includes $\bar{A}^\top$).
   Similarly, line 994 omits a transpose symbol in $(v_{k-\ell_k}^\top - \hat{v}_{k-\ell_k})$
   for $(v_{k-\ell_k}^\top - \hat{v}_{k-\ell_k}^\top)$.
 - **Formalization & counterexample**:
@@ -117,7 +123,7 @@ on a regular covariance steering problem in `Papers/arxiv_2303_10293/ErrataCount
     factors `A₁ᵀ` and `vHatᵀ`, preserving symmetry at diagonal blocks and exact collapse
     `stateCovStepLin_self` to `stateCovStep` at the linearization point.
   - `ErrataCounterexamples.lean` proves `erratum_appendixC_eqC3_missing_transpose` (referring to
-    Eq. (C.16), the third display system of Appendix C, whose compiled LaTeX equation counter does
+    Eq. (C.22), the third display system of Appendix C, whose compiled LaTeX equation counter does
     not reset after Appendices A–B), showing that for a non-symmetric nominal state matrix $\bar{A}$
     the untransposed term disagrees with the transposed block even at the linearization point itself.
 
@@ -144,15 +150,15 @@ on a regular covariance steering problem in `Papers/arxiv_2303_10293/ErrataCount
   $\bar{g}$ state-covariance equation (21e) and `eq:convex_x_cov` on the $\bar{h}$ state–parameter
   cross-covariance equation (21f)); in Appendix B's motivating low-order expansions (lines 821 and
   838), $\tilde{B}_{j_2}^\top$ appears once for $\tilde{B}_{j_3}^\top$, and line 847 writes $x_k$
-  for $x_{k+1}$ on the first intermediate display equality. In Appendix C Eq. (C.15) (lines
+  for $x_{k+1}$ on the first intermediate display equality. In Appendix C Eq. (C.21) (lines
   959–960), lines 959–960 abbreviate the extended word $p_{i_1}\dots p_{i_{\ell_i}} p_{i_{\ell_i+1}}$
   as $p_{i_{\ell_i+1}}$ (dropping the preceding $p_{i_{\ell_i}}$ abbreviation used on line 958) and
   omit a closing parenthesis `)` at the end of line 960; line 998 similarly writes
   $p_{i_1}\dots p_{j_{\ell_j}}$ for $p_{j_1}\dots p_{j_{\ell_j}}$. Because `\setcounter{equation}{0}`
-  appears once at line 702 before Appendix A without resetting per appendix, Eqs. (C.14), (C.15),
-  and (C.16) are the first, second, and third display systems of Appendix C (with Eqs. (C.14) and
-  (C.16) named using `eqC1`/`eqC3` in `ErrataCounterexamples.lean`). The general recurrence
-  equations Eq. (B.12) (lines 891–912) and Eq. (B.13) (lines 923–929), and the formalizations in
+  appears once at line 702 before Appendix A without resetting per appendix, Eqs. (C.20), (C.21),
+  and (C.22) are the first, second, and third display systems of Appendix C (with Eqs. (C.20) and
+  (C.22) named using `eqC1`/`eqC3` in `ErrataCounterexamples.lean`). The general recurrence
+  equations Eq. (B.17) (lines 891–912) and Eq. (B.19) (lines 923–929), and the formalizations in
   `MomentOperators.lean`, `MomentIdentities.lean`, and `Linearization.lean`, carry the full
   unshortened parameter-word indexing.
 
@@ -209,7 +215,7 @@ conjecture hypotheses.
     stationarity, Algorithm 1 `scpStep`/`scpIterate` fixed-point invariance, and stochastic
     feasibility (`StationarityWitness.lean`).
 - **Formulation adjustments & empirical scope**:
-  - Four minor statement/formula topics (accompanied by five machine-checked counterexample
+  - Four minor statement/formula topics (accompanied by six machine-checked counterexample
     theorems) in Section 3.2 and Appendix C, plus minor notational notes, are documented in
     `## Formalization Notes` and `ErrataCounterexamples.lean`.
   - Numerical Monte Carlo trajectory plots and external SDP/ellipsoidal solver benchmark curves in
@@ -246,7 +252,7 @@ on shared upstream types:
 | `Linearization.lean` | `linBilinear`, `linTrilinear`, linearized moment operators `meanStepLin` ($\bar{f}$), `paramCovStepLin` ($\bar{h}$), `stateCovStepLin` ($\bar{g}$), `stateChanceConLin`, `inputChanceConLin`, `convexCost`, and `convexCostUnsquared` |
 | `StationarityCalculus.lean` | Unified Euclidean decision space `DecisionVec`, `IsContinuousAffine`, and Fréchet `FirstOrderAgree` calculus |
 | `ConvexSubproblemCalculus.lean` | Continuous affinity, convexity (`convexOn_convexCost`), and linearization-point `FirstOrderAgree` theorems for all subproblem constraints and objective terms |
-| `SequentialConvexProgramming.lean` | `deterministicNLP`, `convexSubproblem`, `convex_feasibleSet_convexSubproblem`, `exists_isKKTPoint_of_isLocalMinOn`, Algorithm 1 (`scpPolicyStepDiff`, `IsSCPStep`, `IsSCPIterateSequence`, `scpStep`, `scpIterate`), and Theorem 1 (`scp_fixedPoint_stationary_and_stochasticFeasible`, `scp_fixedPoint_of_isLocalMinOn`, `scp_fixedPoint_of_isMinOn`, `scp_fixedPoint_of_isSCPStep`, `scp_fixedPoint_of_isSCPIterateSequence`, `scp_fixedPoint_of_scpStep`) |
+| `SequentialConvexProgramming.lean` | `deterministicNLP`, `convexSubproblemUnsquared`, `convexSubproblem`, `convex_feasibleSet_convexSubproblem`, `exists_isKKTPoint_of_isLocalMinOn`, Algorithm 1 (`scpPolicyStepDiff`, `IsSCPStep`, `IsSCPIterateSequence`, `scpStep`, `scpIterate`), and Theorem 1 (`scp_fixedPoint_stationary_and_stochasticFeasible`, `scp_fixedPoint_of_isLocalMinOn`, `scp_fixedPoint_of_isMinOn`, `scp_fixedPoint_of_isSCPStep`, `scp_fixedPoint_of_isSCPIterateSequence`, `scp_fixedPoint_of_scpStep`) |
 | `Examples.lean` | Section 4.1 spacecraft (`spacecraftDynamics`, `spacecraftProblem`, `spacecraft_scenario0_relaxed_feasible`) and Section 4.2 4D state-augmented kinematic bicycle (`bicycleDynamics`, `bicycleDynamics_augmented_openLoopStep`, `bicycleTerminalCov_posDef`, `bicycleProblem`, `bicycleProblem_closedLoopState_last`, `bicycleProblem_stochasticFeasible_of_deterministicFeasible`) |
 | `StationarityWitness.lean` | Explicit two-stage joint KKT fixed-point, Algorithm 1 invariance, nonzero state-parameter correlation, and `IsStochasticFeasible` witness `exists_stationary_fixedPoint_and_stochasticFeasible` |
-| `ErrataCounterexamples.lean` | Five machine-checked counterexamples accompanying the formulation notes in `## Formalization Notes` |
+| `ErrataCounterexamples.lean` | Six machine-checked counterexamples accompanying the formulation notes in `## Formalization Notes` |

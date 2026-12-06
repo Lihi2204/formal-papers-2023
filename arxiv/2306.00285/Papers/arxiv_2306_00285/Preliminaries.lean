@@ -18,8 +18,8 @@ Source paper attribution (adapted work):
 -/
 
 public import PaperLib.InformationTheory.Coding.Hull
-public import Papers.arxiv_2306_00285.MatrixMinors
 
+import Papers.arxiv_2306_00285.MatrixMinors
 import Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 /-!
@@ -40,19 +40,19 @@ Massey's LCD criterion (Theorem 2.3), the Guenda–Jitman–Gulliver Gram-matrix
   `isGeneratorMatrix_mul_diagonal_units`, `isGeneratorMatrix_submatrix_mul_diagonal_units`,
   `isMonomialEquivalent_iff_exists_isGeneratorMatrix`,
   `isMonomialEquivalent_iff_exists_isMonomialMatrix_mul`.
-* Theorem 2.1 (`\label{theorem1}`, lines 130–139): `two_ne_zero_of_odd_card`,
+* Theorem 2.1 (lines 130–139): `two_ne_zero_of_odd_card`,
   `exists_orthogonal_basis_euclideanHull`,
   `exists_orthogonal_basis_euclideanHull_of_ringChar_ne_two`,
   `exists_orthogonal_basis_euclideanHull_of_odd_card`, `iSup_span_singleton_eq_of_basis`,
   `iSupIndep_span_singleton_of_basis`, `directSum_isInternal_span_singleton_of_basis`.
-* Corollary 2.2 (`\label{co1}`, lines 141–147):
+* Corollary 2.2 (lines 141–147):
   `exists_isGeneratorMatrix_mul_transpose_eq_diagonal`,
   `exists_isGeneratorMatrix_mul_transpose_eq_diagonal_of_ringChar_ne_two`,
   `exists_isGeneratorMatrix_mul_transpose_eq_diagonal_of_odd_card`.
 
 ## Formalization Notes
 
-* Theorem 2.1 (`\label{theorem1}`, line 131): `$Hull(\Co)=h$` denotes
+* Theorem 2.1 (line 131): `$Hull(\Co)=h$` denotes
   `$\dim(\mathrm{Hull}(\Co)) = h$`.
 -/
 
@@ -221,7 +221,7 @@ private theorem eq_zero_of_forall_restrictDotBilin_eq_zero {C : TauCeti.LinearCo
     rw [hz_eq, add_dotProduct, hxu, hxv, add_zero]
   exact Subtype.ext ((Submodule.mem_bot F).mp (hW.inf_eq_bot ▸ ⟨hx_hull, x.2⟩))
 
-/-- **Theorem 2.1** (`\label{theorem1}`, lines 130–139 of `arXiv:2306.00285v1`):
+/-- **Theorem 2.1** (lines 130–139 of `arXiv:2306.00285v1`):
 over any field `F` with `(2 : F) ≠ 0`, `C` admits a pairwise orthogonal basis whose first
 `C.hullDim` vectors span `C.euclideanHull` and are self-orthogonal, while the remaining vectors
 have nonvanishing self-dot-products. -/
@@ -319,7 +319,7 @@ theorem exists_orthogonal_basis_euclideanHull (C : TauCeti.LinearCode F n) (h2 :
     exact hall ⟨0, lt_of_lt_of_le hpos C.hullDim_le_finrank⟩ (hself_lt ⟨0, _⟩ hpos)
   exact ⟨b, hspan, hortho, hself_lt, hself_ge, hLCD⟩
 
-/-- **Theorem 2.1 (`ringChar F ≠ 2` form)** (`\label{theorem1}`, lines 130–139). -/
+/-- **Theorem 2.1 (`ringChar F ≠ 2` form)** (lines 130–139). -/
 theorem exists_orthogonal_basis_euclideanHull_of_ringChar_ne_two
     (C : TauCeti.LinearCode F n) (hchar : ringChar F ≠ 2) :
     ∃ b : Module.Basis (Fin (Module.finrank F C)) F C,
@@ -331,7 +331,7 @@ theorem exists_orthogonal_basis_euclideanHull_of_ringChar_ne_two
       (C.IsLCD ↔ ∀ i : Fin (Module.finrank F C), (b i : n → F) ⬝ᵥ (b i : n → F) ≠ 0) :=
   exists_orthogonal_basis_euclideanHull C (Ring.two_ne_zero hchar)
 
-/-- **Theorem 2.1 (odd finite-field cardinality form)** (`\label{theorem1}`, lines 130–139). -/
+/-- **Theorem 2.1 (odd finite-field cardinality form)** (lines 130–139). -/
 theorem exists_orthogonal_basis_euclideanHull_of_odd_card [Fintype F]
     (C : TauCeti.LinearCode F n) (hq : Odd (Fintype.card F)) :
     ∃ b : Module.Basis (Fin (Module.finrank F C)) F C,
@@ -343,7 +343,7 @@ theorem exists_orthogonal_basis_euclideanHull_of_odd_card [Fintype F]
       (C.IsLCD ↔ ∀ i : Fin (Module.finrank F C), (b i : n → F) ⬝ᵥ (b i : n → F) ≠ 0) :=
   exists_orthogonal_basis_euclideanHull C (two_ne_zero_of_odd_card hq)
 
-/-- **Theorem 2.1 (orthogonal `iSup` subspace decomposition)** (`\label{theorem1}`, lines 131–134
+/-- **Theorem 2.1 (orthogonal `iSup` subspace decomposition)** (lines 131–134
 of `arXiv:2306.00285v1`): expresses `C` and `C.euclideanHull` as suprema of 1-dimensional spans. -/
 theorem iSup_span_singleton_eq_of_basis
     (C : TauCeti.LinearCode F n) (b : Module.Basis (Fin (Module.finrank F C)) F C)
@@ -364,7 +364,7 @@ theorem iSup_span_singleton_eq_of_basis
       Set.image_eq_range _ _
     rw [← Submodule.span_range_eq_iSup, ← hrange, ← hspan]
 
-/-- **Theorem 2.1 (independence of the 1-dimensional spans)** (`\label{theorem1}`, lines 131–134
+/-- **Theorem 2.1 (independence of the 1-dimensional spans)** (lines 131–134
 of `arXiv:2306.00285v1`): the 1-dimensional spans `Submodule.span F {(b i : n → F)}` for all
 `i` (and for `i.1 < C.hullDim`) are linearly independent (`iSupIndep`). -/
 theorem iSupIndep_span_singleton_of_basis
@@ -378,7 +378,7 @@ theorem iSupIndep_span_singleton_of_basis
     (hli.comp (Subtype.val : {i : Fin (Module.finrank F C) // i.1 < C.hullDim} →
       Fin (Module.finrank F C)) Subtype.val_injective).iSupIndep_span_singleton⟩
 
-/-- **Theorem 2.1 (internal direct-sum decomposition)** (`\label{theorem1}`, lines 131–134
+/-- **Theorem 2.1 (internal direct-sum decomposition)** (lines 131–134
 of `arXiv:2306.00285v1`): expresses `C` and `C.euclideanHull` as internal direct sums of
 1-dimensional spans of `b`. -/
 theorem directSum_isInternal_span_singleton_of_basis
@@ -415,7 +415,7 @@ theorem directSum_isInternal_span_singleton_of_basis
       · rintro ⟨i, hi, rfl⟩; exact ⟨⟨i, hi⟩, rfl⟩
     rw [hrange, ← hspan]
 
-/-- **Corollary 2.2** (`\label{co1}`, lines 141–147 of `arXiv:2306.00285v1`):
+/-- **Corollary 2.2** (lines 141–147 of `arXiv:2306.00285v1`):
 over any field `F` with `(2 : F) ≠ 0`, `C` admits a full-row-rank generator matrix `G` with
 `G * Gᵀ = Matrix.diagonal d`, nonzero on the first `finrank F C - hullDim` entries and zero on
 the remaining `hullDim` entries. -/
@@ -460,7 +460,7 @@ theorem exists_isGeneratorMatrix_mul_transpose_eq_diagonal
     simpa [d, b'] using hself_lt (eSwap i)
       (by simp only [eSwap, Equiv.coe_fn_mk, hnot, ↓reduceDIte]; omega)
 
-/-- **Corollary 2.2 (`ringChar F ≠ 2` form)** (`\label{co1}`, lines 141–147). -/
+/-- **Corollary 2.2 (`ringChar F ≠ 2` form)** (lines 141–147). -/
 theorem exists_isGeneratorMatrix_mul_transpose_eq_diagonal_of_ringChar_ne_two
     (C : TauCeti.LinearCode F n) (hchar : ringChar F ≠ 2) :
     ∃ (G : Matrix (Fin (Module.finrank F C)) n F) (d : Fin (Module.finrank F C) → F),
@@ -469,7 +469,7 @@ theorem exists_isGeneratorMatrix_mul_transpose_eq_diagonal_of_ringChar_ne_two
       (∀ i : Fin (Module.finrank F C), Module.finrank F C - C.hullDim ≤ i.1 → d i = 0) :=
   exists_isGeneratorMatrix_mul_transpose_eq_diagonal C (Ring.two_ne_zero hchar)
 
-/-- **Corollary 2.2 (odd finite-field cardinality form)** (`\label{co1}`, lines 141–147). -/
+/-- **Corollary 2.2 (odd finite-field cardinality form)** (lines 141–147). -/
 theorem exists_isGeneratorMatrix_mul_transpose_eq_diagonal_of_odd_card [Fintype F]
     (C : TauCeti.LinearCode F n) (hq : Odd (Fintype.card F)) :
     ∃ (G : Matrix (Fin (Module.finrank F C)) n F) (d : Fin (Module.finrank F C) → F),

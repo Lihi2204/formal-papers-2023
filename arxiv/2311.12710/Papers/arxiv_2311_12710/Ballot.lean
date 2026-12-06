@@ -494,8 +494,7 @@ theorem mergePartialBallotsUpdateEquiv_apply {m : ℕ} {Plain Code : Type*} {na 
     (ptc0 : Plain ≃ Code) (partials : Fin m → PartialBallot Code na nv) (h : Fin m)
     (b : PartialBallot Code na nv) :
     mergePartialBallotsUpdateEquiv ptc0 partials h b =
-      mergePartialBallots ptc0 (Function.update partials h b) := by
-  rfl
+      mergePartialBallots ptc0 (Function.update partials h b) := by rfl
 
 /-- **Core secrecy of `MergePartialBallots` (`main.tex:576`)**: if at least one control
 component `h` generates its partial ballot `b^(h)` via `GenPartialBallot()`, then for any

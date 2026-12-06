@@ -1373,4 +1373,7 @@ theorem expectedReward_bidPricePolicy_ge_via_threshold
 
 end MainThresholdProof
 
+attribute [nolint defsWithUnderscore]
+  consumedBefore remCapBefore prefixProj
+
 end Papers.arxiv_2305_05829

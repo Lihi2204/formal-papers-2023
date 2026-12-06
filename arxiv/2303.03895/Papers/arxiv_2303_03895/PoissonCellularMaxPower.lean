@@ -81,7 +81,8 @@ open Filter Function MeasureTheory ProbabilityTheory Set TauCeti.Probability
 open scoped ENNReal NNReal Real Topology
 
 private lemma maxPowerTransmit_eq_min (P_tx P_max α ε R : ℝ) :
-    maxPowerTransmit P_tx P_max α ε R = min (P_tx * R ^ (α * ε)) P_max := rfl
+    maxPowerTransmit P_tx P_max α ε R = min (P_tx * R ^ (α * ε)) P_max :=
+  maxPowerTransmit_def P_tx P_max α ε R
 
 private lemma maxPowerTransmit_pos {P_tx P_max α ε R : ℝ}
     (hPtx : 0 < P_tx) (hPmax : 0 < P_max) (hR : 0 < R) :

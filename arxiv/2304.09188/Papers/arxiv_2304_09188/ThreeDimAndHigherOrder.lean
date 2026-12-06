@@ -71,7 +71,16 @@ covering:
 
 ## Formalization Notes
 
-None.
+* In Section 4 (`Eqs. (8)–(9)`), `ptThreeBandHam_charpoly_eq_X_pow_three_iff_branches` and
+  `ptThreeBandHam_charpoly_eq_X_pow_three_neg_Lambda` prove that $(f_1, f_2) = (0, -\Lambda)$
+  always satisfies `charpoly = X ^ 3` (and an additional $f_1 \ne 0$ branch exists when
+  $\beta \ne 0$). Consequently, the paper's informal "for $|\Lambda|$ sufficiently large, the
+  solutions are given by $f_1 = f_2 = 0$" is formalized with explicit bounds on $|g(k_z)|$
+  relative to $|\Lambda|$ and $\alpha \ne 0$ (`ptThreeBandFractalHam_ep3_iff_of_bound`,
+  `ptThreeBandFractalHam_ep3_iff_of_lower_bound`, and
+  `ptThreeBandFractalHam_ep3_iff_of_large_Lambda`); genuine `EP3` defectiveness at
+  $f_1 = f_2 = 0$ also requires $\alpha \ne 0$ and $\Lambda \ne 0$
+  (`isExceptionalPoint3_ptThreeBandHam_zero_iff`).
 -/
 
 public section
@@ -1044,6 +1053,25 @@ theorem ptThreeBandFractalHam_ep3_iff_of_lower_bound {α β Λ : ℝ} (d n : ℕ
     (ptThreeBandHam_charpoly_eq_X_pow_three_iff_zero_of_lower_bound hg
       (Or.inr (Or.inr ⟨hβ, hpos, hf1_ge, hrΛ⟩)))
 
+/-- Existential large-$|\Lambda|$ theorem for globally bounded $g$: whenever $|g(k_z)| \le M$
+everywhere and $\alpha \ne 0$, for all sufficiently large $|\Lambda|$ the `EP3` locus of
+`ptThreeBandFractalHam` coincides with $g(k_z) = 0$ and the Multibrot lemniscate. -/
+theorem ptThreeBandFractalHam_ep3_iff_of_large_Lambda {α β M : ℝ} (hα : α ≠ 0) (d n : ℕ)
+    (r : ℝ) {g : ℝ → ℝ} (hg : ∀ kz : ℝ, |g kz| ≤ M) :
+    ∃ Λ₀ : ℝ, 0 < Λ₀ ∧ ∀ Λ : ℝ, Λ₀ ≤ |Λ| → ∀ k : Fin 3 → ℝ,
+      IsExceptionalPoint3 (ptThreeBandFractalHam α β Λ d n r g k) ↔
+        g (k 2) = 0 ∧ ((k 0 : ℂ) + Complex.I * (k 1 : ℂ)) ∈ multibrotLemniscate d n r := by
+  let M' : ℝ := max M 0
+  have hα_pos : 0 < |α| := abs_pos.mpr hα
+  refine ⟨max (M' + 1) ((|β| * M' + 1) / |α|), by positivity, fun Λ hΛ k ↦ ?_⟩
+  have hM' : |g (k 2)| ≤ M' := le_trans (hg (k 2)) (le_max_left M 0)
+  have hΛM : M' < |Λ| := lt_of_lt_of_le (lt_add_one M') (le_trans (le_max_left _ _) hΛ)
+  have hdiv : (|β| * M' + 1) / |α| ≤ |Λ| := le_trans (le_max_right _ _) hΛ
+  have hΛα : |β| * M' < |α| * |Λ| := by
+    have := (div_le_iff₀' hα_pos).mp hdiv
+    linarith
+  exact ptThreeBandFractalHam_ep3_iff_of_bound d n r hM' hΛM hΛα
+
 /-! ### Section 4 (Part 2): 3D $\mathcal{PT}$-Symmetric Hermitian Model and ONP Contours -/
 
 /-- $\mathcal{PT}$-symmetric Hermitian two-band Hamiltonian
@@ -1150,6 +1178,16 @@ theorem ptHermitianFractalHam3D_eq_zero_iff (d n : ℕ) (r : ℝ) (g : ℝ → �
   rw [ptHermitianFractalHam3D_def, ptHermitianTwoBandHam_eq_zero_iff,
     mem_multibrotLemniscate_iff]
   exact ⟨fun ⟨hdx, hdz⟩ ↦ ⟨hdz, by linarith⟩, fun ⟨hg, hlem⟩ ↦ ⟨by linarith, hg⟩⟩
+
+/-- Direct `IsNondefectiveDegeneracy2` (`ONP`) characterization for `ptHermitianFractalHam3D`. -/
+theorem isNondefectiveDegeneracy2_ptHermitianFractalHam3D_iff (d n : ℕ) (r : ℝ) (g : ℝ → ℝ)
+    (k : Fin 3 → ℝ) :
+    IsNondefectiveDegeneracy2 (ptHermitianFractalHam3D d n r g k) ↔
+      g (k 2) = 0 ∧
+        ((k 0 : ℂ) + Complex.I * (k 1 : ℂ)) ∈ multibrotLemniscate d n r := by
+  rw [ptHermitianFractalHam3D_def, ptHermitianTwoBandHam_eq_pauliVec,
+    isNondefectiveDegeneracy2_pauliVec_iff, ← ptHermitianTwoBandHam_eq_pauliVec,
+    ← ptHermitianFractalHam3D_def, ptHermitianFractalHam3D_eq_zero_iff]
 
 /-! ### Section 4 (Part 3): 3D $\mathcal{PT}$-Symmetric Surfaces of EP2s and Intersections -/
 

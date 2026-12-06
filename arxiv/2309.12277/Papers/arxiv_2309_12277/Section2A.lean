@@ -25,46 +25,45 @@ import TauCeti.Topology.Separation.InvFunOn
 # Covering, Arutyunov–Zhukovskiy Global Inversion, and Strict Estimator Stability
 
 Formalization of Section 2.1 (`Pall2.tex:359-605`) of Amos Uderzo, *"On some generalizations of
-Hadamard's inversion theorem beyond differentiability"* (`arXiv:2309.12277`, `Pall2.tex`):
+Hadamard's inversion theorem beyond differentiability"* (`arXiv:2309.12277v1`, `Pall2.tex`):
 
-1. **Covering and linear openness (`def:acover`, `rem:lopenacov`)**: comparison between
+1. **Covering and linear openness (Definition 2.1, Remark 1)**: comparison between
    `lopBound` and `covBound`, and Ekeland-based globalization from pointwise `coveringAt` to
    `isAlphaCovering` and uniform `isLinearlyOpenAtRateAround`.
-2. **Arutyunov–Zhukovskiy global inversion (`thm:AruZhu`)**: global bijectivity, `Homeomorph`, and
+2. **Arutyunov–Zhukovskiy global inversion (Theorem 2.2)**: global bijectivity, `Homeomorph`, and
    `α⁻¹`-Lipschitz inverse for continuous, locally injective, pointwise `α`-covering maps on
    proper normed spaces (including finite-dimensional real normed spaces).
-3. **Strict first-order approximations (`ex:strapprox`)**: strict Fréchet derivatives and strong
+3. **Strict first-order approximations (Example 2.4)**: strict Fréchet derivatives and strong
    Bouligand directional derivatives as strict first-order approximations.
-4. **Strict `μ`-estimator properties (`rem:strmuestpro`)**: Lipschitz equivalence under
+4. **Strict `μ`-estimator properties (Remark 2)**: Lipschitz equivalence under
    `isStrictMuEstimator`, concrete non-locally-Lipschitz witness, literal counterexample to the
    erroneous `0`-estimator remark (`Pall2.tex:563-565`), and sharp constant/self repairs.
-5. **Linear openness stability (`pro:lopenest`)**: quotient-based counterexample on `ℝ` showing
-   that `pro:lopenest` fails without locally closed graph (`Pall2.tex:582-598`), and the sharp
-   Picard-iteration repair assuming `hasLocallyClosedGraphAt h xBar` and `ContinuousAt h xBar`.
+5. **Linear openness stability (Proposition 2.5)**: quotient-based counterexample on `ℝ` showing
+   that Proposition 2.5 fails without locally closed graph (`Pall2.tex:582-598`), and the sharp
+   Picard-iteration repair assuming only `hasLocallyClosedGraphAt h xBar`.
 
 ## Main declarations
 
-- `Papers.«arxiv-2309.12277».coveringAt_of_lt_lopBound`, `lopBound_le_covBound`,
+- `Papers.arxiv_2309_12277.coveringAt_of_lt_lopBound`, `lopBound_le_covBound`,
   `coveringAt_of_isLinearlyOpenAtRateAround`, `isAlphaCovering_of_forall_coveringAt`,
   `ball_subset_image_ball_of_forall_coveringAt`, `ofReal_le_lopBound_of_forall_coveringAt`
-- `Papers.«arxiv-2309.12277».globallyInvertible_of_continuous_locallyInjective_coveringAt`,
-  `Papers.«arxiv-2309.12277».homeomorph_of_continuous_locallyInjective_coveringAt`
-- `Papers.«arxiv-2309.12277».isStrictFirstOrderApprox_of_hasStrictFDerivAt`,
-  `Papers.«arxiv-2309.12277».isStrictFirstOrderApprox_bouligand`
-- `Papers.«arxiv-2309.12277».rem_strmuestpro_i_lipBound_lt_top_iff`,
-  `Papers.«arxiv-2309.12277».rem_strmuestpro_ii_zero_counterexample`,
-  `Papers.«arxiv-2309.12277».rem_strmuestpro_ii_const_repairs`,
-  `Papers.«arxiv-2309.12277».rem_strmuestpro_ii_self`
-- `Papers.«arxiv-2309.12277».pro_lopenest_counterexample_without_closedGraph`,
-  `Papers.«arxiv-2309.12277».isLinearlyOpenAtRateAround_of_isStrictMuEstimator`,
-  `Papers.«arxiv-2309.12277».isLinearlyOpenAround_of_isStrictMuEstimator`
+- `Papers.arxiv_2309_12277.globallyInvertible_of_continuous_locallyInjective_coveringAt`,
+  `Papers.arxiv_2309_12277.homeomorph_of_continuous_locallyInjective_coveringAt`
+- `Papers.arxiv_2309_12277.isStrictFirstOrderApprox_of_hasStrictFDerivAt`,
+  `Papers.arxiv_2309_12277.isStrictFirstOrderApprox_bouligand`
+- `Papers.arxiv_2309_12277.rem_strmuestpro_i_lipBound_lt_top_iff`,
+  `Papers.arxiv_2309_12277.rem_strmuestpro_ii_zero_counterexample`,
+  `Papers.arxiv_2309_12277.rem_strmuestpro_ii_const_repairs`,
+  `Papers.arxiv_2309_12277.rem_strmuestpro_ii_self`
+- `Papers.arxiv_2309_12277.pro_lopenest_counterexample_without_closedGraph`,
+  `Papers.arxiv_2309_12277.isLinearlyOpenAtRateAround_of_isStrictMuEstimator`,
+  `Papers.arxiv_2309_12277.isLinearlyOpenAround_of_isStrictMuEstimator`
 
 ## Source correspondence
 
-Corresponds to Definition `\ref{def:acover}`, Theorem `\ref{thm:AruZhu}`, Remark
-`\ref{rem:lopenacov}`, Example `\ref{ex:strapprox}`, Remark `\ref{rem:strmuestpro}`, and
-Proposition `\ref{pro:lopenest}` of `Pall2.tex` (`arXiv:2309.12277`). See
-`README.md ## Formalization Notes` for notes on `rem:strmuestpro` `(ii)` and `pro:lopenest`.
+Corresponds to Definition 2.1, Theorem 2.2, Remark 1, Example 2.4, Remark 2, and
+Proposition 2.5 of `Pall2.tex` (`arXiv:2309.12277v1`). See
+`README.md ## Formalization Notes` for notes on Remark 2 (ii) and Proposition 2.5.
 -/
 
 public section
@@ -109,7 +108,7 @@ theorem coveringAt_of_isLinearlyOpenAtRateAround_lt {α α' : ℝ} {f : E → F}
   exact ⟨z, ball_subset_closedBall hzB, hfz⟩
 
 /-- Every positive `α` strictly below `lopBound f xBar` satisfies `coveringAt α f xBar`
-(`Pall2.tex`, Remark `\ref{rem:lopenacov}`). -/
+(`Pall2.tex`, Remark 1). -/
 theorem coveringAt_of_lt_lopBound {α : ℝ} {f : E → F} {xBar : E} (hα : 0 < α)
     (hlt : ENNReal.ofReal α < lopBound f xBar) : coveringAt α f xBar := by
   obtain ⟨β, _, hα_lt, hlt_lop⟩ := ENNReal.lt_iff_exists_real_btwn.mp hlt
@@ -122,7 +121,7 @@ theorem coveringAt_of_lt_lopBound {α : ℝ} {f : E → F} {xBar : E} (hα : 0 <
     (isLinearlyOpenAtRateAround_of_lt_lopBound (hα.trans hlt') hlt_lop)
 
 /-- Exact linear openness bound is bounded above by the covering bound:
-`lopBound f xBar ≤ covBound f xBar` (`Pall2.tex`, Remark `\ref{rem:lopenacov}`). -/
+`lopBound f xBar ≤ covBound f xBar` (`Pall2.tex`, Remark 1). -/
 theorem lopBound_le_covBound (f : E → F) (xBar : E) : lopBound f xBar ≤ covBound f xBar := by
   refine le_of_forall_lt_imp_le_of_dense fun c hc ↦ ?_
   rcases eq_or_ne c 0 with rfl | hc0
@@ -192,8 +191,8 @@ section Globalization
 variable [NormedAddCommGroup E] [CompleteSpace E] [NormedAddCommGroup F] [NormedSpace ℝ F]
 
 /-- Pointwise `α`-covering everywhere for a continuous map implies global `isAlphaCovering α f`
-via the quantitative two-parameter Ekeland variational principle (`Pall2.tex`, Remark
-`\ref{rem:lopenacov}`, citing `\cite[Lemma 4.2]{AruZhu19}`). -/
+via the quantitative two-parameter Ekeland variational principle (`Pall2.tex`, Remark 1, citing
+`[AruZhu19, Lemma 4.2]`). -/
 theorem isAlphaCovering_of_forall_coveringAt {α : ℝ} {f : E → F} (hf : Continuous f)
     (hcov : ∀ x : E, coveringAt α f x) : isAlphaCovering α f := by
   have hα : 0 < α := (coveringAt_iff.mp (hcov 0)).1
@@ -263,7 +262,7 @@ theorem ball_subset_image_ball_of_forall_coveringAt {α : ℝ} {f : E → F} (hf
   ball_subset_image_ball_of_isAlphaCovering (isAlphaCovering_of_forall_coveringAt hf hcov) x hr
 
 /-- Global pointwise `α`-covering for a continuous map implies `isLinearlyOpenAtRateAround α f x`
-at every point (`Pall2.tex`, Remark `\ref{rem:lopenacov}`). -/
+at every point (`Pall2.tex`, Remark 1). -/
 theorem isLinearlyOpenAtRateAround_of_forall_coveringAt {α : ℝ} {f : E → F} (hf : Continuous f)
     (hcov : ∀ z : E, coveringAt α f z) (x : E) : isLinearlyOpenAtRateAround α f x := by
   have hα : 0 < α := (coveringAt_iff.mp (hcov 0)).1
@@ -274,7 +273,7 @@ theorem isLinearlyOpenAtRateAround_of_forall_coveringAt {α : ℝ} {f : E → F}
   exact ball_subset_image_ball_of_isAlphaCovering halp z hr
 
 /-- Global pointwise `α`-covering for a continuous map implies `ENNReal.ofReal α ≤ lopBound f x`
-at every point (`Pall2.tex`, Remark `\ref{rem:lopenacov}`). -/
+at every point (`Pall2.tex`, Remark 1). -/
 theorem ofReal_le_lopBound_of_forall_coveringAt {α : ℝ} {f : E → F} (hf : Continuous f)
     (hcov : ∀ z : E, coveringAt α f z) (x : E) : ENNReal.ofReal α ≤ lopBound f x :=
   ofReal_le_lopBound (isLinearlyOpenAtRateAround_of_forall_coveringAt hf hcov x)
@@ -605,7 +604,7 @@ private lemma exists_continuousOn_lift_of_lipschitz [NormedAddCommGroup E] [Prop
   rw [div_self hN_pos.ne'] at hγ_cont hγ_f hγ_K
   exact ⟨γ, hγ_cont, hγ0, hγ_f, hγ_K⟩
 
-/-- **Arutyunov–Zhukovskiy global inversion theorem** (`Pall2.tex`, Theorem `\ref{thm:AruZhu}`,
+/-- **Arutyunov–Zhukovskiy global inversion theorem** (`Pall2.tex`, Theorem 2.2,
 global `isAlphaCovering` formulation): on a proper real normed space `E`, every continuous,
 locally injective, `α`-covering map `f : E → E` is globally invertible with `α⁻¹`-Lipschitz
 inverse. -/
@@ -745,7 +744,7 @@ theorem globallyInvertible_of_continuous_locallyInjective_isAlphaCovering
   calc dist (finv y₁) (finv y₂) = α⁻¹ * (α * dist (finv y₁) (finv y₂)) := by field_simp [hα.ne']
     _ ≤ α⁻¹ * dist y₁ y₂ := mul_le_mul_of_nonneg_left hmul (inv_nonneg.mpr hα.le)
 
-/-- **Arutyunov–Zhukovskiy global inversion theorem** (`Pall2.tex`, Theorem `\ref{thm:AruZhu}`):
+/-- **Arutyunov–Zhukovskiy global inversion theorem** (`Pall2.tex`, Theorem 2.2):
 on a proper real normed space `E` (including every finite-dimensional real normed space), if
 `f : E → E` is continuous, locally injective, and `α`-covering at every `x : E`, then `f` admits
 a global inverse `finv : E → E` that is `α⁻¹`-Lipschitz. -/
@@ -780,7 +779,7 @@ variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [NormedAddCommGroup F] [NormedSpace ℝ F]
 
 /-- Every strict Fréchet derivative gives a strict first-order approximation
-(`Pall2.tex`, Example `\ref{ex:strapprox}`). -/
+(`Pall2.tex`, Example 2.4). -/
 theorem isStrictFirstOrderApprox_of_hasStrictFDerivAt {f : E → F} {L : E →L[ℝ] F} {xBar : E}
     (hf : HasStrictFDerivAt f L xBar) :
     isStrictFirstOrderApprox f (fun x ↦ f xBar + L (x - xBar)) xBar := by
@@ -809,7 +808,7 @@ theorem isStrictMuEstimator_of_hasStrictFDerivAt {f : E → F} {L : E →L[ℝ] 
 
 /-- Any positively homogeneous map `d` making `x ↦ f xBar + d (x - xBar)` a strict first-order
 approximation of `f` at `xBar` is automatically the right-hand directional derivative of `f` at
-`xBar` in every direction `v` (`Pall2.tex`, Example `\ref{ex:strapprox}`). -/
+`xBar` in every direction `v` (`Pall2.tex`, Example 2.4). -/
 theorem hasDerivWithinAt_of_isStrictFirstOrderApprox_posHom {f d : E → F} {xBar : E}
     (hd : isPositivelyHomogeneous d)
     (ha : isStrictFirstOrderApprox f (fun x ↦ f xBar + d (x - xBar)) xBar) (v : E) :
@@ -889,7 +888,7 @@ theorem lipBound_lt_top_iff_of_lipBound_sub_lt_top {f h : E → F} {xBar : E}
       simpa only [show f - (f - h) = h by ext x; simp] using lipBound_sub_le_add f (f - h) xBar
     exact hle.trans_lt (ENNReal.add_lt_top.mpr ⟨hf, hsub⟩)
 
-/-- `Pall2.tex`, Remark `\ref{rem:strmuestpro}` `(i)`: if `h` is a strict `μ`-estimator of `f` at
+/-- `Pall2.tex`, Remark 2 `(i)`: if `h` is a strict `μ`-estimator of `f` at
 `xBar`, then `h` is locally Lipschitz around `xBar` iff `f` is. -/
 theorem rem_strmuestpro_i_lipBound_lt_top_iff {μ : ℝ} {f h : E → F} {xBar : E}
     (hest : isStrictMuEstimator μ f h xBar) : lipBound h xBar < ⊤ ↔ lipBound f xBar < ⊤ :=
@@ -1058,7 +1057,7 @@ private lemma exists_sub_Icc_avoid (a b p : ℝ) (hab : a < b) :
   · exact ⟨(3 * a + m) / 4, (a + m) / 2, by linarith,
       fun _ h ↦ ⟨by linarith [h.1], by linarith [h.2]⟩, fun h ↦ by linarith [h.2]⟩
 
-/-- Literal disproof of `Pall2.tex`, Proposition `\ref{pro:lopenest}` (`Pall2.tex:582-598`)
+/-- Literal disproof of `Pall2.tex`, Proposition 2.5 (`Pall2.tex:582-598`)
 without a locally closed graph assumption on `h`: on `ℝ → ℝ`, there exist `f` and `h` with
 `isStrictMuEstimator (1 / 2) f h 0` and `lopBound h 0 = ⊤ > ENNReal.ofReal (1 / 2)`, yet
 `¬ isLinearlyOpenAround f 0`. -/
@@ -1164,14 +1163,6 @@ theorem pro_lopenest_counterexample_without_closedGraph :
     split_ifs at hfx with hx0 hex <;> [linarith; linarith; exact hex ⟨k, by linarith⟩]
   refine ⟨f, h, hest, hlop_top, ?_, hf_not⟩
   rw [hlop_top]; exact ENNReal.ofReal_lt_top
-
-private lemma continuousAt_sub_of_isStrictMuEstimator {E F : Type*} [NormedAddCommGroup E]
-    [NormedAddCommGroup F] {μ : ℝ} {f h : E → F} {xBar : E}
-    (hest : isStrictMuEstimator μ f h xBar) : ContinuousAt (f - h) xBar := by
-  have hh := isStrictMuEstimator_iff.mp hest
-  exact continuousAt_of_isLocallyLipschitzWithAt <|
-    isLocallyLipschitzWithAt_of_lipBound_lt (by linarith [hh.1])
-      (hh.2.2.trans_lt ((ENNReal.ofReal_lt_ofReal_iff (by linarith [hh.1])).mpr (lt_add_one μ)))
 
 private lemma picard_solve_of_isStrictMuEstimator {E F : Type*} [NormedAddCommGroup E]
     [CompleteSpace E] [NormedAddCommGroup F] {μ α : ℝ} {f h : E → F} {xBar : E}
@@ -1347,49 +1338,58 @@ theorem coveringAt_of_isStrictMuEstimator {E F : Type*} [NormedAddCommGroup E] [
   exact ⟨z, Metric.mem_closedBall.mpr
     (hz_dist.trans (by rw [← dist_eq_norm]; exact (div_le_iff₀' hα).mpr hy)), hfz⟩
 
-/-- Sharp rate-specific `isLinearlyOpenAtRateAround` repair of `Pall2.tex`, Proposition
-`\ref{pro:lopenest}` (`Pall2.tex:582-598`): adding `hasLocallyClosedGraphAt h xBar` and
-`ContinuousAt h xBar` yields `isLinearlyOpenAtRateAround α f xBar`. -/
+/-- Sharp rate-specific `isLinearlyOpenAtRateAround` repair of `Pall2.tex`, Proposition 2.5
+(`Pall2.tex:582-598`): adding only `hasLocallyClosedGraphAt h xBar` yields
+`isLinearlyOpenAtRateAround α f xBar` without assuming continuity of `h` or `f`. -/
 theorem isLinearlyOpenAtRateAround_of_isStrictMuEstimator {E F : Type*} [NormedAddCommGroup E]
     [CompleteSpace E] [NormedAddCommGroup F] {μ α : ℝ} {f h : E → F} {xBar : E} (hα : 0 < α)
     (hest : isStrictMuEstimator μ f h xBar) (hlop : ENNReal.ofReal (α + μ) < lopBound h xBar)
-    (hgraph : hasLocallyClosedGraphAt h xBar) (hcont : ContinuousAt h xBar) :
+    (hgraph : hasLocallyClosedGraphAt h xBar) :
     isLinearlyOpenAtRateAround α f xBar := by
   obtain ⟨δ, hδ, η, hη, hsolve⟩ := picard_solve_of_isStrictMuEstimator hα hest hlop hgraph
   have hfx_eq : h xBar = f xBar := (isStrictMuEstimator_iff.mp hest).2.1
-  have hf_cont : ContinuousAt f xBar := by
-    simpa [sub_add_cancel] using (continuousAt_sub_of_isStrictMuEstimator hest).add hcont
-  let m : ℝ := min (η / 2) (α * (δ / 2))
-  have hm_pos : 0 < m := lt_min (half_pos hη) (mul_pos hα (half_pos hδ))
-  obtain ⟨δ₁, hδ₁, hf_ball⟩ := Metric.continuousAt_iff.mp hf_cont (m / 2) (half_pos hm_pos)
+  let m : ℝ := min (η / 2) (α * (δ / 4))
+  have hm_pos : 0 < m := lt_min (half_pos hη) (mul_pos hα (by positivity))
   rw [isLinearlyOpenAtRateAround_iff]
-  refine ⟨hα, Metric.ball xBar (min (δ / 2) δ₁),
-    Metric.ball_mem_nhds xBar (lt_min (half_pos hδ) hδ₁),
-    Metric.ball (f xBar) (m / 2), Metric.ball_mem_nhds (f xBar) (half_pos hm_pos),
+  refine ⟨hα, Metric.ball xBar (δ / 4), Metric.ball_mem_nhds xBar (by positivity),
+    Metric.ball (f xBar) m, Metric.ball_mem_nhds (f xBar) hm_pos,
     fun x hx r hr y ⟨hy_ball, hy_V⟩ ↦ ?_⟩
-  have hy_dist : dist y (f xBar) < m / 2 := Metric.mem_ball.mp hy_V
+  have hx_lt : dist x xBar < δ / 4 := Metric.mem_ball.mp hx
+  have hy_dist : dist y (f xBar) < m := Metric.mem_ball.mp hy_V
   have hy_η : ‖y - h xBar‖ ≤ η / 2 := by
     rw [hfx_eq, ← dist_eq_norm]
-    exact hy_dist.le.trans ((half_le_self hm_pos.le).trans (min_le_left _ _))
-  have hdist_yfx : dist y (f x) < m := by
-    calc dist y (f x) ≤ dist y (f xBar) + dist (f xBar) (f x) := dist_triangle _ _ _
-      _ < m / 2 + m / 2 := add_lt_add hy_dist (by
-          simpa [dist_comm] using
-            hf_ball (Metric.mem_ball.mp (Metric.ball_subset_ball (min_le_right _ _) hx)))
-      _ = m := add_halves m
-  obtain ⟨z, hz_dist, hfz⟩ := hsolve x
-    (Metric.ball_subset_closedBall (Metric.ball_subset_ball (min_le_left _ _) hx)) y hy_η
-    (by rw [← dist_eq_norm]; exact hdist_yfx.le.trans (min_le_right _ _))
-  exact ⟨z, Metric.mem_ball.mpr (hz_dist.trans_lt (by
-    rw [← dist_eq_norm]; exact (div_lt_iff₀' hα).mpr (Metric.mem_ball.mp hy_ball))), hfz⟩
+    exact hy_dist.le.trans (min_le_left _ _)
+  rcases le_or_gt r (δ / 2) with hr_le | hr_gt
+  · have hy_fx_le : ‖y - f x‖ ≤ α * (δ / 2) := by
+      rw [← dist_eq_norm]
+      exact (Metric.mem_ball.mp hy_ball).le.trans (mul_le_mul_of_nonneg_left hr_le hα.le)
+    obtain ⟨z, hz_dist, hfz⟩ := hsolve x
+      (Metric.mem_closedBall.mpr (hx_lt.le.trans (by linarith))) y hy_η hy_fx_le
+    exact ⟨z, Metric.mem_ball.mpr (hz_dist.trans_lt (by
+      rw [← dist_eq_norm]; exact (div_lt_iff₀' hα).mpr (Metric.mem_ball.mp hy_ball))), hfz⟩
+  · have hy_fxbar_le : ‖y - f xBar‖ ≤ α * (δ / 2) := by
+      rw [← dist_eq_norm]
+      exact hy_dist.le.trans ((min_le_right _ _).trans
+        (mul_le_mul_of_nonneg_left (by linarith) hα.le))
+    obtain ⟨z, hz_dist, hfz⟩ := hsolve xBar
+      (Metric.mem_closedBall_self (half_pos hδ).le) y hy_η hy_fxbar_le
+    have hz_xbar : dist z xBar < δ / 4 := by
+      refine hz_dist.trans_lt ((div_lt_iff₀' hα).mpr ?_)
+      rw [← dist_eq_norm]
+      exact hy_dist.trans_le (min_le_right _ _)
+    exact ⟨z, Metric.mem_ball.mpr (by
+      calc dist z x ≤ dist z xBar + dist x xBar := dist_triangle_right z x xBar
+        _ < δ / 4 + δ / 4 := add_lt_add hz_xbar hx_lt
+        _ = δ / 2 := by ring
+        _ < r := hr_gt), hfz⟩
 
-/-- Sharp repair of `Pall2.tex`, Proposition `\ref{pro:lopenest}` (`Pall2.tex:582-598`): adding
-`hasLocallyClosedGraphAt h xBar` and `ContinuousAt h xBar` yields `isLinearlyOpenAround f xBar`
-and `lopBound h xBar - ENNReal.ofReal μ ≤ lopBound f xBar`. -/
+/-- Sharp repair of `Pall2.tex`, Proposition 2.5 (`Pall2.tex:582-598`): adding only
+`hasLocallyClosedGraphAt h xBar` yields `isLinearlyOpenAround f xBar` and
+`lopBound h xBar - ENNReal.ofReal μ ≤ lopBound f xBar`. -/
 theorem isLinearlyOpenAround_of_isStrictMuEstimator {E F : Type*} [NormedAddCommGroup E]
     [CompleteSpace E] [NormedAddCommGroup F] {μ : ℝ} {f h : E → F} {xBar : E}
     (hest : isStrictMuEstimator μ f h xBar) (hlop : ENNReal.ofReal μ < lopBound h xBar)
-    (hgraph : hasLocallyClosedGraphAt h xBar) (hcont : ContinuousAt h xBar) :
+    (hgraph : hasLocallyClosedGraphAt h xBar) :
     isLinearlyOpenAround f xBar ∧ lopBound h xBar - ENNReal.ofReal μ ≤ lopBound f xBar := by
   have hμ : 0 ≤ μ := (isStrictMuEstimator_iff.mp hest).1
   obtain ⟨q, _, hμq, hqlop⟩ := ENNReal.lt_iff_exists_real_btwn.mp hlop
@@ -1401,7 +1401,7 @@ theorem isLinearlyOpenAround_of_isStrictMuEstimator {E F : Type*} [NormedAddComm
   have hα₀_lt : ENNReal.ofReal (α₀ + μ) < lopBound h xBar :=
     ((ENNReal.ofReal_lt_ofReal_iff hq_pos).mpr (by dsimp [α₀]; linarith)).trans hqlop
   refine ⟨isLinearlyOpenAround_iff.mpr
-    ⟨α₀, isLinearlyOpenAtRateAround_of_isStrictMuEstimator hα₀ hest hα₀_lt hgraph hcont⟩, ?_⟩
+    ⟨α₀, isLinearlyOpenAtRateAround_of_isStrictMuEstimator hα₀ hest hα₀_lt hgraph⟩, ?_⟩
   refine le_of_forall_lt_imp_le_of_dense fun c hc ↦ ?_
   rcases eq_or_ne c 0 with rfl | hc0
   · exact zero_le
@@ -1410,22 +1410,20 @@ theorem isLinearlyOpenAround_of_isStrictMuEstimator {E F : Type*} [NormedAddComm
     rw [← ENNReal.ofReal_toReal hc.ne_top] at hadd_lt ⊢
     rw [← ENNReal.ofReal_add ENNReal.toReal_nonneg hμ] at hadd_lt
     exact ofReal_le_lopBound (isLinearlyOpenAtRateAround_of_isStrictMuEstimator
-      (ENNReal.toReal_pos hc0 hc.ne_top) hest hadd_lt hgraph hcont)
+      (ENNReal.toReal_pos hc0 hc.ne_top) hest hadd_lt hgraph)
 
-/-- Variant of `isLinearlyOpenAround_of_isStrictMuEstimator` assuming `ContinuousAt f xBar`
-instead of `ContinuousAt h xBar` (since `f - h` is locally Lipschitz around `xBar`). -/
+/-- Compatibility specialization of `isLinearlyOpenAround_of_isStrictMuEstimator` with an unused
+`ContinuousAt f xBar` hypothesis. -/
 theorem isLinearlyOpenAround_of_isStrictMuEstimator_of_continuousAt_f {E F : Type*}
     [NormedAddCommGroup E] [CompleteSpace E] [NormedAddCommGroup F] {μ : ℝ} {f h : E → F}
     {xBar : E} (hest : isStrictMuEstimator μ f h xBar)
     (hlop : ENNReal.ofReal μ < lopBound h xBar) (hgraph : hasLocallyClosedGraphAt h xBar)
-    (hf_cont : ContinuousAt f xBar) :
+    (_hf_cont : ContinuousAt f xBar) :
     isLinearlyOpenAround f xBar ∧ lopBound h xBar - ENNReal.ofReal μ ≤ lopBound f xBar :=
   isLinearlyOpenAround_of_isStrictMuEstimator hest hlop hgraph
-    (by simpa [sub_sub_cancel] using hf_cont.sub (continuousAt_sub_of_isStrictMuEstimator hest))
 
 /-- Variant of `isLinearlyOpenAround_of_isStrictMuEstimator` assuming `h` is continuous on a
-neighborhood of `xBar` (which implies both `hasLocallyClosedGraphAt h xBar` and
-`ContinuousAt h xBar`). -/
+neighborhood of `xBar` (which implies `hasLocallyClosedGraphAt h xBar`). -/
 theorem isLinearlyOpenAround_of_isStrictMuEstimator_of_continuousOn_nhds {E F : Type*}
     [NormedAddCommGroup E] [CompleteSpace E] [NormedAddCommGroup F] {μ : ℝ} {f h : E → F}
     {xBar : E} (hest : isStrictMuEstimator μ f h xBar)
@@ -1433,7 +1431,7 @@ theorem isLinearlyOpenAround_of_isStrictMuEstimator_of_continuousOn_nhds {E F : 
     isLinearlyOpenAround f xBar ∧ lopBound h xBar - ENNReal.ofReal μ ≤ lopBound f xBar := by
   obtain ⟨U, hU, hc⟩ := hcont
   exact isLinearlyOpenAround_of_isStrictMuEstimator hest hlop
-    (hasLocallyClosedGraphAt_of_continuousOn_nhds hU hc) (hc.continuousAt hU)
+    (hasLocallyClosedGraphAt_of_continuousOn_nhds hU hc)
 
 end PropositionLopenest
 

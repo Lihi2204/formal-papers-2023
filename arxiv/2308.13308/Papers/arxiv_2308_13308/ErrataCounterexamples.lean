@@ -12,15 +12,16 @@ module
 -/
 
 public import Papers.arxiv_2308_13308.Defs
-public import Papers.arxiv_2308_13308.AdaptedCalculus
-public import Papers.arxiv_2308_13308.DConnection
-public import Papers.arxiv_2308_13308.Curvature
 public import Papers.arxiv_2308_13308.RicciCurvature
-public import Papers.arxiv_2308_13308.FieldEquations
 public import Papers.arxiv_2308_13308.Geodesics
 public import Papers.arxiv_2308_13308.FLRWBase
 public import Papers.arxiv_2308_13308.Minkowski
-public import Papers.arxiv_2308_13308.MinkowskiAnsatz
+
+import Papers.arxiv_2308_13308.AdaptedCalculus
+import Papers.arxiv_2308_13308.DConnection
+import Papers.arxiv_2308_13308.Curvature
+import Papers.arxiv_2308_13308.FieldEquations
+import Papers.arxiv_2308_13308.MinkowskiAnsatz
 
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.Deriv.Basic
@@ -517,6 +518,7 @@ section Section3Counterexamples
 
 /-- Stated expansion of the spray bracket `y^μ ∂̄_b ∂_μ ℰ - ∂_b ℰ` in Eq. (325) of
 `apssamp.tex`, with `+ δ^μ_b (ℰ/σ) σ_μ` in place of `- δ^μ_b (ℰ/σ) σ_μ`. -/
+@[nolint defsWithUnderscore]
 def paperEq325SprayBracket {n : ℕ}
     (γ : EuclideanSpace ℝ (Fin n) →
       EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ)
@@ -562,6 +564,7 @@ theorem paperEq325SprayBracket_def {n : ℕ}
 /-- Stated geodesic spray `G^a` in Eq. (324) of `apssamp.tex`, combining the raised-index
 prefactor `paperGeodMetricTildeRaised` (`g^{ac} g^{db} g̃_{cd}`) with `paperEq325SprayBracket`
 (with `+ δ^μ_b (ℰ/σ) σ_μ`). -/
+@[nolint defsWithUnderscore]
 def paperEq324SprayCoeff {n : ℕ}
     (γ : EuclideanSpace ℝ (Fin n) →
       EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ)
@@ -580,6 +583,7 @@ theorem paperEq324SprayCoeff_def {n : ℕ}
         paperEq325SprayBracket γ f p b := by rfl
 
 /-- Stated generalized-Lagrange geodesic part `l^a` in Eq. (341) of `apssamp.tex`. -/
+@[nolint defsWithUnderscore]
 def paperEq341La {n : ℕ}
     (γ : EuclideanSpace ℝ (Fin n) →
       EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ)
@@ -993,6 +997,7 @@ end Section3Counterexamples
 section Section4Counterexamples
 
 /-- Paper's stated 4D horizontal Ricci tensor `R_{νρ}` in Eq. (373) of `apssamp.tex`. -/
+@[nolint defsWithUnderscore]
 def paperMinkowskiRicciR
     (f : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) → ℝ)
     (p : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4)) (nu rho : Fin 4) : ℝ :=
@@ -1030,6 +1035,7 @@ theorem paperMinkowskiRicciR_def
           horizPartial f lam p) := by rfl
 
 /-- Paper's stated 4D vertical Ricci tensor `S_{bc}` in Eq. (374) of `apssamp.tex`. -/
+@[nolint defsWithUnderscore]
 def paperMinkowskiRicciS
     (f : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) → ℝ)
     (p : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4)) (b c : Fin 4) : ℝ :=
@@ -1449,7 +1455,7 @@ section AppendixACounterexamples
 and `C²` regularity hypotheses hold, while `cartanNonlinearConn γ (x, y) 1 3 = -1 ≠ -2 =
 paperAppendixAN13 0 (x, y)`. -/
 theorem appendixA_eq682_counterexample :
-    let γ : EuclideanSpace ℝ (Fin 4) →
+    (let γ : EuclideanSpace ℝ (Fin 4) →
         EuclideanSpace ℝ (Fin 4) →L[ℝ] EuclideanSpace ℝ (Fin 4) →L[ℝ] ℝ :=
       flrwBaseMetric (fun _ ↦ 1) 0
     let x : EuclideanSpace ℝ (Fin 4) := WithLp.toLp 2 ![0, 1, Real.pi / 2, 0]
@@ -1457,7 +1463,7 @@ theorem appendixA_eq682_counterexample :
     ContDiffAt ℝ 2 γ x ∧ (γ x).toBilinForm.IsSymm ∧ (γ x).toBilinForm.Nondegenerate ∧
       cartanNonlinearConn γ (x, y) 1 3 = -1 ∧
       paperAppendixAN13 0 (x, y) = -2 ∧
-      cartanNonlinearConn γ (x, y) 1 3 ≠ paperAppendixAN13 0 (x, y) := by
+      cartanNonlinearConn γ (x, y) 1 3 ≠ paperAppendixAN13 0 (x, y)) := by
   intro γ x y
   have hcd : ContDiffAt ℝ 2 γ x := contDiffAt_flrwBaseMetric contDiffAt_const (by norm_num)
   have hsymm : (γ x).toBilinForm.IsSymm := flrwBaseMetric_isSymm (fun _ ↦ 1) 0 x

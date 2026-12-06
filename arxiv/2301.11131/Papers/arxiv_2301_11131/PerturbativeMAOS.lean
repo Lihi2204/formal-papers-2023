@@ -438,7 +438,7 @@ $\sigma_{12}^{\mathrm{SAOS}}(t)$. -/
 theorem maosOrder1Sigma12_mul_eq_saosShearStress
     (p : GiesekusParams) (s : OscillatoryShear) (t : ℝ) :
     s.strainAmp * maosOrder1Sigma12 p.modulus p.relaxTime s.angFreq t = saosShearStress p s t := by
-  rw [maosOrder1Sigma12_def, saosShearStress_def, maosG11'_eq_storageModulus,
+  rw [maosOrder1Sigma12_def, saosShearStress_def p s, maosG11'_eq_storageModulus,
     maosG11''_eq_lossModulus]
 
 /-- In the MAOS regime, the truncated first normal stress difference $N_1(t)$ is independent of

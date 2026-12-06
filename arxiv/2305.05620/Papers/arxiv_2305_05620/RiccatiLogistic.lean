@@ -49,7 +49,8 @@ constant-coefficient Riccati differential equation, proved under standard Lean a
   equation $x'(t) = (s / x_{\max}) x(t) (x_{\max} - x(t))$ and its Riccati factorization.
 - `Papers.arxiv_2305_05620.iteratedDeriv_riccati_solution` and
   `Papers.arxiv_2305_05620.contDiff_riccati_solution`: for any differentiable solution $x$ of
-  $x'(t) = r (x(t) - x_1)(x(t) - x_2)$, the $n$-th derivative ($n \ge 1$) is
+  $x'(t) = r (x(t) - x_1)(x(t) - x_2)$ over any normed field `𝕜` (in particular `ℝ` or `ℂ`), the
+  $n$-th derivative ($n \ge 1$) is
   $$x^{(n)}(t) = r^n \sum_{k=0}^{n-1} \left\langle \begin{matrix} n \\ k \end{matrix}
   \right\rangle (x(t) - x_1)^{k+1} (x(t) - x_2)^{n - k}.$$
 - `Papers.arxiv_2305_05620.iteratedDeriv_logisticFun`: specialization of the Riccati higher
@@ -58,16 +59,20 @@ constant-coefficient Riccati differential equation, proved under standard Lean a
 
 ## Source correspondence
 
-- Section 1 (`logist_norm_gr.tex`, `arXiv:2305.05620v1`):
-  - Equation `(1a)`: `hasDerivAt_logisticFun`, `deriv_logisticFun`.
-  - Equation `(1b)` and inflection-time formula: `logisticFun`, `logisticFun_inflection`,
+- Section 1 (`logist_norm_gr.tex:73-108`, `arXiv:2305.05620v1`):
+  - Eq. (1) (`logist_norm_gr.tex:75-77`): `hasDerivAt_logisticFun`, `deriv_logisticFun`.
+  - Eq. (2) (`logist_norm_gr.tex:84-87`): `logisticFun`, `logisticFun_inflection`,
     `logisticFun_zero`, `logisticInflectionTime`, `logisticFun_initial_value`.
-  - Equations `(1c)` and `(1d)`: `iteratedDeriv_riccati_solution`.
-  - Equation `(2a)`: `iteratedDeriv_logisticFun`.
+  - Eqs. (3)–(4) (`logist_norm_gr.tex:89-99`): `iteratedDeriv_riccati_solution`,
+    `contDiff_riccati_solution`.
+  - Eq. (5) (`logist_norm_gr.tex:102-105`): `iteratedDeriv_logisticFun`.
 
 ## Formalization Notes
 
-None.
+- `iteratedDeriv_riccati_solution` and `contDiff_riccati_solution` are stated over arbitrary
+  normed fields `𝕜₀` and `𝕜` with `NormedAlgebra 𝕜₀ 𝕜` (covering both real and complex constants
+  $r, x_1, x_2$ and real- or complex-variable solutions as in `logist_norm_gr.tex:92`), and hold
+  for $n \ge 1$ without requiring $r \neq 0$.
 -/
 
 public section
@@ -205,18 +210,19 @@ theorem deriv_logisticFun_riccati {xMax : ℝ} (hxMax : xMax ≠ 0) (s t₀ t : 
 
 /-! ### Higher derivatives of constant-coefficient Riccati solutions -/
 
-private lemma hasDerivAt_riccati_monomial {x : ℝ → ℝ} {r x₁ x₂ t : ℝ}
+private lemma hasDerivAt_riccati_monomial {𝕜₀ 𝕜 : Type*} [NontriviallyNormedField 𝕜₀]
+    [NormedField 𝕜] [NormedAlgebra 𝕜₀ 𝕜] {x : 𝕜₀ → 𝕜} {r x₁ x₂ : 𝕜} {t : 𝕜₀}
     (hx : HasDerivAt x (r * (x t - x₁) * (x t - x₂)) t) {n k : ℕ} (hk : k < n) :
     HasDerivAt (fun s ↦ (x s - x₁) ^ (k + 1) * (x s - x₂) ^ (n - k))
-      (r * ((k + 1 : ℝ) * (x t - x₁) ^ (k + 1) * (x t - x₂) ^ (n + 1 - k) +
-        ((n - k : ℕ) : ℝ) * (x t - x₁) ^ (k + 2) * (x t - x₂) ^ (n - k))) t := by
+      (r * ((k + 1 : 𝕜) * (x t - x₁) ^ (k + 1) * (x t - x₂) ^ (n + 1 - k) +
+        ((n - k : ℕ) : 𝕜) * (x t - x₁) ^ (k + 2) * (x t - x₂) ^ (n - k))) t := by
   have hu : HasDerivAt (fun s ↦ x s - x₁) (r * (x t - x₁) * (x t - x₂)) t := hx.sub_const x₁
   have hv : HasDerivAt (fun s ↦ x s - x₂) (r * (x t - x₁) * (x t - x₂)) t := hx.sub_const x₂
   have hu_pow : HasDerivAt (fun s ↦ (x s - x₁) ^ (k + 1))
-      (((k + 1 : ℕ) : ℝ) * (x t - x₁) ^ k * (r * (x t - x₁) * (x t - x₂))) t :=
+      (((k + 1 : ℕ) : 𝕜) * (x t - x₁) ^ k * (r * (x t - x₁) * (x t - x₂))) t :=
     hu.pow (k + 1)
   have hv_pow : HasDerivAt (fun s ↦ (x s - x₂) ^ (n - k))
-      (((n - k : ℕ) : ℝ) * (x t - x₂) ^ (n - k - 1) * (r * (x t - x₁) * (x t - x₂))) t :=
+      (((n - k : ℕ) : 𝕜) * (x t - x₂) ^ (n - k - 1) * (r * (x t - x₁) * (x t - x₂))) t :=
     hv.pow (n - k)
   convert hu_pow.mul hv_pow using 1
   have h1 : n + 1 - k = (n - k) + 1 := by omega
@@ -226,22 +232,22 @@ private lemma hasDerivAt_riccati_monomial {x : ℝ → ℝ} {r x₁ x₂ t : ℝ
   simp only [pow_succ]
   ring
 
-private lemma eulerian_riccati_poly_step (m : ℕ) (u v : ℝ) :
+private lemma eulerian_riccati_poly_step {𝕜 : Type*} [CommRing 𝕜] (m : ℕ) (u v : 𝕜) :
     (∑ k ∈ Finset.range (m + 1),
-      (Nat.eulerian (m + 1) k : ℝ) *
-        ((k + 1 : ℝ) * u ^ (k + 1) * v ^ (m + 2 - k) +
-          ((m + 1 - k : ℕ) : ℝ) * u ^ (k + 2) * v ^ (m + 1 - k))) =
+      (Nat.eulerian (m + 1) k : 𝕜) *
+        ((k + 1 : 𝕜) * u ^ (k + 1) * v ^ (m + 2 - k) +
+          ((m + 1 - k : ℕ) : 𝕜) * u ^ (k + 2) * v ^ (m + 1 - k))) =
       ∑ k ∈ Finset.range (m + 2),
-        (Nat.eulerian (m + 2) k : ℝ) * u ^ (k + 1) * v ^ (m + 2 - k) := by
+        (Nat.eulerian (m + 2) k : 𝕜) * u ^ (k + 1) * v ^ (m + 2 - k) := by
   have hsplit :
       (∑ k ∈ Finset.range (m + 1),
-        (Nat.eulerian (m + 1) k : ℝ) *
-          ((k + 1 : ℝ) * u ^ (k + 1) * v ^ (m + 2 - k) +
-            ((m + 1 - k : ℕ) : ℝ) * u ^ (k + 2) * v ^ (m + 1 - k))) =
+        (Nat.eulerian (m + 1) k : 𝕜) *
+          ((k + 1 : 𝕜) * u ^ (k + 1) * v ^ (m + 2 - k) +
+            ((m + 1 - k : ℕ) : 𝕜) * u ^ (k + 2) * v ^ (m + 1 - k))) =
       (∑ k ∈ Finset.range (m + 1),
-        (Nat.eulerian (m + 1) k : ℝ) * (k + 1 : ℝ) * u ^ (k + 1) * v ^ (m + 2 - k)) +
+        (Nat.eulerian (m + 1) k : 𝕜) * (k + 1 : 𝕜) * u ^ (k + 1) * v ^ (m + 2 - k)) +
       (∑ k ∈ Finset.range (m + 1),
-        (Nat.eulerian (m + 1) k : ℝ) * ((m + 1 - k : ℕ) : ℝ) *
+        (Nat.eulerian (m + 1) k : 𝕜) * ((m + 1 - k : ℕ) : 𝕜) *
           u ^ (k + 2) * v ^ (m + 1 - k)) := by
     rw [← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun k _ ↦ ?_
@@ -249,10 +255,10 @@ private lemma eulerian_riccati_poly_step (m : ℕ) (u v : ℝ) :
   rw [hsplit]
   have hfirst :
       (∑ k ∈ Finset.range (m + 1),
-        (Nat.eulerian (m + 1) k : ℝ) * (k + 1 : ℝ) * u ^ (k + 1) * v ^ (m + 2 - k)) =
-      (Nat.eulerian (m + 2) 0 : ℝ) * u ^ 1 * v ^ (m + 2) +
+        (Nat.eulerian (m + 1) k : 𝕜) * (k + 1 : 𝕜) * u ^ (k + 1) * v ^ (m + 2 - k)) =
+      (Nat.eulerian (m + 2) 0 : 𝕜) * u ^ 1 * v ^ (m + 2) +
         ∑ j ∈ Finset.range m,
-          (Nat.eulerian (m + 1) (j + 1) : ℝ) * (j + 2 : ℝ) *
+          (Nat.eulerian (m + 1) (j + 1) : 𝕜) * (j + 2 : 𝕜) *
             u ^ (j + 2) * v ^ (m + 1 - j) := by
     rw [Finset.sum_range_succ']
     simp only [Nat.eulerian_succ_zero, Nat.cast_one, Nat.cast_zero, zero_add, Nat.sub_zero,
@@ -266,12 +272,12 @@ private lemma eulerian_riccati_poly_step (m : ℕ) (u v : ℝ) :
     ring
   have hsecond :
       (∑ k ∈ Finset.range (m + 1),
-        (Nat.eulerian (m + 1) k : ℝ) * ((m + 1 - k : ℕ) : ℝ) *
+        (Nat.eulerian (m + 1) k : 𝕜) * ((m + 1 - k : ℕ) : 𝕜) *
           u ^ (k + 2) * v ^ (m + 1 - k)) =
       (∑ j ∈ Finset.range m,
-        (Nat.eulerian (m + 1) j : ℝ) * ((m + 1 - j : ℕ) : ℝ) *
+        (Nat.eulerian (m + 1) j : 𝕜) * ((m + 1 - j : ℕ) : 𝕜) *
           u ^ (j + 2) * v ^ (m + 1 - j)) +
-      (Nat.eulerian (m + 2) (m + 1) : ℝ) * u ^ (m + 2) * v ^ 1 := by
+      (Nat.eulerian (m + 2) (m + 1) : 𝕜) * u ^ (m + 2) * v ^ 1 := by
     rw [Finset.sum_range_succ]
     congr 1
     have hd1 : Nat.eulerian (m + 1) m = 1 := by
@@ -284,50 +290,50 @@ private lemma eulerian_riccati_poly_step (m : ℕ) (u v : ℝ) :
   rw [hfirst, hsecond]
   have hmid :
       (∑ j ∈ Finset.range m,
-        (Nat.eulerian (m + 1) (j + 1) : ℝ) * (j + 2 : ℝ) *
+        (Nat.eulerian (m + 1) (j + 1) : 𝕜) * (j + 2 : 𝕜) *
           u ^ (j + 2) * v ^ (m + 1 - j)) +
       (∑ j ∈ Finset.range m,
-        (Nat.eulerian (m + 1) j : ℝ) * ((m + 1 - j : ℕ) : ℝ) *
+        (Nat.eulerian (m + 1) j : 𝕜) * ((m + 1 - j : ℕ) : 𝕜) *
           u ^ (j + 2) * v ^ (m + 1 - j)) =
       ∑ j ∈ Finset.range m,
-        (Nat.eulerian (m + 2) (j + 1) : ℝ) * u ^ (j + 2) * v ^ (m + 1 - j) := by
+        (Nat.eulerian (m + 2) (j + 1) : 𝕜) * u ^ (j + 2) * v ^ (m + 1 - j) := by
     rw [← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun j _ ↦ ?_
     rw [Nat.eulerian_succ_succ (m + 1) j]
     push_cast
     ring
   have hcombine :
-      (Nat.eulerian (m + 2) 0 : ℝ) * u ^ 1 * v ^ (m + 2) +
+      (Nat.eulerian (m + 2) 0 : 𝕜) * u ^ 1 * v ^ (m + 2) +
         (∑ j ∈ Finset.range m,
-          (Nat.eulerian (m + 1) (j + 1) : ℝ) * (j + 2 : ℝ) *
+          (Nat.eulerian (m + 1) (j + 1) : 𝕜) * (j + 2 : 𝕜) *
             u ^ (j + 2) * v ^ (m + 1 - j)) +
         ((∑ j ∈ Finset.range m,
-          (Nat.eulerian (m + 1) j : ℝ) * ((m + 1 - j : ℕ) : ℝ) *
+          (Nat.eulerian (m + 1) j : 𝕜) * ((m + 1 - j : ℕ) : 𝕜) *
             u ^ (j + 2) * v ^ (m + 1 - j)) +
-          (Nat.eulerian (m + 2) (m + 1) : ℝ) * u ^ (m + 2) * v ^ 1) =
-      (Nat.eulerian (m + 2) 0 : ℝ) * u ^ 1 * v ^ (m + 2) +
+          (Nat.eulerian (m + 2) (m + 1) : 𝕜) * u ^ (m + 2) * v ^ 1) =
+      (Nat.eulerian (m + 2) 0 : 𝕜) * u ^ 1 * v ^ (m + 2) +
         (∑ j ∈ Finset.range m,
-          (Nat.eulerian (m + 2) (j + 1) : ℝ) * u ^ (j + 2) * v ^ (m + 1 - j)) +
-        (Nat.eulerian (m + 2) (m + 1) : ℝ) * u ^ (m + 2) * v ^ 1 := by
+          (Nat.eulerian (m + 2) (j + 1) : 𝕜) * u ^ (j + 2) * v ^ (m + 1 - j)) +
+        (Nat.eulerian (m + 2) (m + 1) : 𝕜) * u ^ (m + 2) * v ^ 1 := by
     rw [← hmid]
     ring
   rw [hcombine]
   have hrhs :
       (∑ k ∈ Finset.range (m + 2),
-        (Nat.eulerian (m + 2) k : ℝ) * u ^ (k + 1) * v ^ (m + 2 - k)) =
-      (Nat.eulerian (m + 2) 0 : ℝ) * u ^ 1 * v ^ (m + 2) +
+        (Nat.eulerian (m + 2) k : 𝕜) * u ^ (k + 1) * v ^ (m + 2 - k)) =
+      (Nat.eulerian (m + 2) 0 : 𝕜) * u ^ 1 * v ^ (m + 2) +
         (∑ j ∈ Finset.range m,
-          (Nat.eulerian (m + 2) (j + 1) : ℝ) * u ^ (j + 2) * v ^ (m + 1 - j)) +
-        (Nat.eulerian (m + 2) (m + 1) : ℝ) * u ^ (m + 2) * v ^ 1 := by
+          (Nat.eulerian (m + 2) (j + 1) : 𝕜) * u ^ (j + 2) * v ^ (m + 1 - j)) +
+        (Nat.eulerian (m + 2) (m + 1) : 𝕜) * u ^ (m + 2) * v ^ 1 := by
     rw [Finset.sum_range_succ, Finset.sum_range_succ']
     simp only [Nat.sub_zero, zero_add]
     have htop : m + 2 - (m + 1) = 1 := by omega
     rw [htop]
     have hshift :
         (∑ j ∈ Finset.range m,
-          (Nat.eulerian (m + 2) (j + 1) : ℝ) * u ^ (j + 1 + 1) * v ^ (m + 2 - (j + 1))) =
+          (Nat.eulerian (m + 2) (j + 1) : 𝕜) * u ^ (j + 1 + 1) * v ^ (m + 2 - (j + 1))) =
         ∑ j ∈ Finset.range m,
-          (Nat.eulerian (m + 2) (j + 1) : ℝ) * u ^ (j + 2) * v ^ (m + 1 - j) := by
+          (Nat.eulerian (m + 2) (j + 1) : 𝕜) * u ^ (j + 2) * v ^ (m + 1 - j) := by
       refine Finset.sum_congr rfl fun j _ ↦ ?_
       have hj : m + 2 - (j + 1) = m + 1 - j := by omega
       rw [hj]
@@ -335,18 +341,20 @@ private lemma eulerian_riccati_poly_step (m : ℕ) (u v : ℝ) :
     ring
   exact hrhs.symm
 
-/-- For any differentiable function $x : \mathbb{R} \to \mathbb{R}$ solving the
-constant-coefficient Riccati equation $x'(t) = r (x(t) - x_1)(x(t) - x_2)$, every higher-order
+/-- For any differentiable function $x : \mathbb{k}_0 \to \mathbb{k}$ solving the
+constant-coefficient Riccati equation $x'(t) = r (x(t) - x_1)(x(t) - x_2)$ (in particular, for
+real or complex constants $r, x_1, x_2$ and real or complex solutions), every higher-order
 derivative ($n \ge 1$) is given by the Eulerian-number polynomial
 $$x^{(n)}(t) = r^n \sum_{k=0}^{n-1} \left\langle \begin{matrix} n \\ k \end{matrix}
 \right\rangle (x(t) - x_1)^{k+1} (x(t) - x_2)^{n - k}.$$ -/
-theorem iteratedDeriv_riccati_solution {x : ℝ → ℝ} {r x₁ x₂ : ℝ}
-    (hx : Differentiable ℝ x)
-    (hode : ∀ t : ℝ, deriv x t = r * (x t - x₁) * (x t - x₂))
-    {n : ℕ} (hn : 1 ≤ n) (t : ℝ) :
+theorem iteratedDeriv_riccati_solution {𝕜₀ 𝕜 : Type*} [NontriviallyNormedField 𝕜₀]
+    [NormedField 𝕜] [NormedAlgebra 𝕜₀ 𝕜] {x : 𝕜₀ → 𝕜} {r x₁ x₂ : 𝕜}
+    (hx : Differentiable 𝕜₀ x)
+    (hode : ∀ t : 𝕜₀, deriv x t = r * (x t - x₁) * (x t - x₂))
+    {n : ℕ} (hn : 1 ≤ n) (t : 𝕜₀) :
     iteratedDeriv n x t =
       r ^ n * ∑ k ∈ Finset.range n,
-        (Nat.eulerian n k : ℝ) * (x t - x₁) ^ (k + 1) * (x t - x₂) ^ (n - k) := by
+        (Nat.eulerian n k : 𝕜) * (x t - x₁) ^ (k + 1) * (x t - x₂) ^ (n - k) := by
   induction n, hn using Nat.le_induction generalizing t with
   | base =>
     rw [iteratedDeriv_one, hode t, Finset.sum_range_one]
@@ -355,7 +363,7 @@ theorem iteratedDeriv_riccati_solution {x : ℝ → ℝ} {r x₁ x₂ : ℝ}
   | succ n hn ih =>
     have hfun : iteratedDeriv n x = fun s ↦
         r ^ n * ∑ k ∈ Finset.range n,
-          (Nat.eulerian n k : ℝ) * (x s - x₁) ^ (k + 1) * (x s - x₂) ^ (n - k) :=
+          (Nat.eulerian n k : 𝕜) * (x s - x₁) ^ (k + 1) * (x s - x₂) ^ (n - k) :=
       funext ih
     rw [iteratedDeriv_succ, hfun]
     have hxt : HasDerivAt x (r * (x t - x₁) * (x t - x₂)) t := by
@@ -363,52 +371,53 @@ theorem iteratedDeriv_riccati_solution {x : ℝ → ℝ} {r x₁ x₂ : ℝ}
       exact (hx t).hasDerivAt
     have hterm : ∀ k ∈ Finset.range n,
         HasDerivAt
-          (fun s ↦ (Nat.eulerian n k : ℝ) * (x s - x₁) ^ (k + 1) * (x s - x₂) ^ (n - k))
-          ((Nat.eulerian n k : ℝ) * (r *
-            ((k + 1 : ℝ) * (x t - x₁) ^ (k + 1) * (x t - x₂) ^ (n + 1 - k) +
-              ((n - k : ℕ) : ℝ) * (x t - x₁) ^ (k + 2) * (x t - x₂) ^ (n - k)))) t := by
+          (fun s ↦ (Nat.eulerian n k : 𝕜) * (x s - x₁) ^ (k + 1) * (x s - x₂) ^ (n - k))
+          ((Nat.eulerian n k : 𝕜) * (r *
+            ((k + 1 : 𝕜) * (x t - x₁) ^ (k + 1) * (x t - x₂) ^ (n + 1 - k) +
+              ((n - k : ℕ) : 𝕜) * (x t - x₁) ^ (k + 2) * (x t - x₂) ^ (n - k)))) t := by
       intro k hk
       have hk_lt : k < n := Finset.mem_range.mp hk
       simpa only [mul_assoc] using
-        (hasDerivAt_riccati_monomial hxt hk_lt).const_mul (Nat.eulerian n k : ℝ)
+        (hasDerivAt_riccati_monomial hxt hk_lt).const_mul (Nat.eulerian n k : 𝕜)
     have hsum : HasDerivAt
         (fun s ↦ ∑ k ∈ Finset.range n,
-          (Nat.eulerian n k : ℝ) * (x s - x₁) ^ (k + 1) * (x s - x₂) ^ (n - k))
+          (Nat.eulerian n k : 𝕜) * (x s - x₁) ^ (k + 1) * (x s - x₂) ^ (n - k))
         (∑ k ∈ Finset.range n,
-          (Nat.eulerian n k : ℝ) * (r *
-            ((k + 1 : ℝ) * (x t - x₁) ^ (k + 1) * (x t - x₂) ^ (n + 1 - k) +
-              ((n - k : ℕ) : ℝ) * (x t - x₁) ^ (k + 2) * (x t - x₂) ^ (n - k)))) t := by
+          (Nat.eulerian n k : 𝕜) * (r *
+            ((k + 1 : 𝕜) * (x t - x₁) ^ (k + 1) * (x t - x₂) ^ (n + 1 - k) +
+              ((n - k : ℕ) : 𝕜) * (x t - x₁) ^ (k + 2) * (x t - x₂) ^ (n - k)))) t := by
       simpa only [Finset.sum_fn] using HasDerivAt.sum hterm
     rw [(hsum.const_mul (r ^ n)).deriv]
     obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0)
     have hfactor :
         (∑ k ∈ Finset.range (m + 1),
-          (Nat.eulerian (m + 1) k : ℝ) * (r *
-            ((k + 1 : ℝ) * (x t - x₁) ^ (k + 1) * (x t - x₂) ^ (m + 2 - k) +
-              ((m + 1 - k : ℕ) : ℝ) * (x t - x₁) ^ (k + 2) * (x t - x₂) ^ (m + 1 - k)))) =
+          (Nat.eulerian (m + 1) k : 𝕜) * (r *
+            ((k + 1 : 𝕜) * (x t - x₁) ^ (k + 1) * (x t - x₂) ^ (m + 2 - k) +
+              ((m + 1 - k : ℕ) : 𝕜) * (x t - x₁) ^ (k + 2) * (x t - x₂) ^ (m + 1 - k)))) =
         r * ∑ k ∈ Finset.range (m + 1),
-          (Nat.eulerian (m + 1) k : ℝ) *
-            ((k + 1 : ℝ) * (x t - x₁) ^ (k + 1) * (x t - x₂) ^ (m + 2 - k) +
-              ((m + 1 - k : ℕ) : ℝ) * (x t - x₁) ^ (k + 2) * (x t - x₂) ^ (m + 1 - k)) := by
+          (Nat.eulerian (m + 1) k : 𝕜) *
+            ((k + 1 : 𝕜) * (x t - x₁) ^ (k + 1) * (x t - x₂) ^ (m + 2 - k) +
+              ((m + 1 - k : ℕ) : 𝕜) * (x t - x₁) ^ (k + 2) * (x t - x₂) ^ (m + 1 - k)) := by
       rw [Finset.mul_sum]
       refine Finset.sum_congr rfl fun k _ ↦ ?_
       ring
     rw [hfactor, eulerian_riccati_poly_step m (x t - x₁) (x t - x₂)]
     ring
 
-/-- Every differentiable solution $x : \mathbb{R} \to \mathbb{R}$ of the constant-coefficient
+/-- Every differentiable solution $x : \mathbb{k}_0 \to \mathbb{k}$ of the constant-coefficient
 Riccati equation $x'(t) = r (x(t) - x_1)(x(t) - x_2)$ is automatically $C^\infty$ smooth. -/
-theorem contDiff_riccati_solution {x : ℝ → ℝ} {r x₁ x₂ : ℝ}
-    (hx : Differentiable ℝ x)
-    (hode : ∀ t : ℝ, deriv x t = r * (x t - x₁) * (x t - x₂))
-    {n : ℕ∞} : ContDiff ℝ n x := by
-  suffices h : ContDiff ℝ ∞ x from h.of_le (WithTop.coe_le_coe.mpr le_top)
+theorem contDiff_riccati_solution {𝕜₀ 𝕜 : Type*} [NontriviallyNormedField 𝕜₀]
+    [NormedField 𝕜] [NormedAlgebra 𝕜₀ 𝕜] {x : 𝕜₀ → 𝕜} {r x₁ x₂ : 𝕜}
+    (hx : Differentiable 𝕜₀ x)
+    (hode : ∀ t : 𝕜₀, deriv x t = r * (x t - x₁) * (x t - x₂))
+    {n : ℕ∞} : ContDiff 𝕜₀ n x := by
+  suffices h : ContDiff 𝕜₀ ∞ x from h.of_le (WithTop.coe_le_coe.mpr le_top)
   refine contDiff_of_differentiable_iteratedDeriv fun m _ ↦ ?_
   rcases Nat.eq_zero_or_pos m with rfl | hm
   · simpa using hx
   · have heq : iteratedDeriv m x = fun t ↦
         r ^ m * ∑ k ∈ Finset.range m,
-          (Nat.eulerian m k : ℝ) * (x t - x₁) ^ (k + 1) * (x t - x₂) ^ (m - k) :=
+          (Nat.eulerian m k : 𝕜) * (x t - x₁) ^ (k + 1) * (x t - x₂) ^ (m - k) :=
       funext (iteratedDeriv_riccati_solution hx hode hm)
     rw [heq]
     refine Differentiable.const_mul ?_ _

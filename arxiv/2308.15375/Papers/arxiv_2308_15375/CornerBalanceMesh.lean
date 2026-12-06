@@ -44,7 +44,7 @@ Moment Equations and POD-Petrov-Galerkin Projection of the Normalized Boltzmann 
   `Papers.arxiv_2308_15375.isWellFormed_rectCornerCellMesh`,
   `Papers.arxiv_2308_15375.hasConformingInterfaces_rectCornerCellMesh`,
   `Papers.arxiv_2308_15375.rectCornerCellMesh_neighborPlus_zero_eq_some_iff`.
-- **Unnormalized SCB scheme & conservation (`\label{scb}`–`\label{scb-o-form}`)**:
+- **Unnormalized SCB scheme & conservation (Eq. (44)–Eq. (50))**:
   `Papers.arxiv_2308_15375.scbInternalHalfPlus`, `Papers.arxiv_2308_15375.scbInternalHalfMinus`,
   `Papers.arxiv_2308_15375.scbUpstreamPlus`, `Papers.arxiv_2308_15375.scbUpstreamMinus`,
   `Papers.arxiv_2308_15375.SatisfiesSCBCornerEq`, `Papers.arxiv_2308_15375.SatisfiesSCBScheme`,
@@ -59,14 +59,14 @@ Moment Equations and POD-Petrov-Galerkin Projection of the Normalized Boltzmann 
 ## Source correspondence
 
 Corresponds to `jmc-dya-nbte-podpg-Arxiv.tex` (`arXiv:2308.15375v1`,
-Section 5: `\label{bte-be}`, and `\label{scb-o-form}`).
+Section 5: Eq. (43), and Eq. (50)).
 
 ## Source notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2308_15375
 
@@ -77,12 +77,12 @@ open scoped InnerProductSpace Matrix
 section SemiDiscreteBTE
 
 /-- Orthogonal projection of a 3D direction vector `Ω ∈ ℝ³` onto the 2D plane `ℝ²`. -/
-noncomputable def projDir2D (Ω : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin 2) :=
+@[expose] noncomputable def projDir2D (Ω : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 fun j : Fin 2 ↦ Ω.ofLp ⟨j.1, by omega⟩
 
 @[simp, grind =]
 theorem projDir2D_apply (Ω : EuclideanSpace ℝ (Fin 3)) (j : Fin 2) :
-    (projDir2D Ω) j = Ω ⟨j.1, by omega⟩ := rfl
+    (projDir2D Ω) j = Ω ⟨j.1, by omega⟩ := by rfl
 
 /-- Projecting onto `ℝ²` does not increase Euclidean norm. -/
 theorem norm_projDir2D_le (Ω : EuclideanSpace ℝ (Fin 3)) : ‖projDir2D Ω‖ ≤ ‖Ω‖ := by
@@ -93,7 +93,7 @@ theorem norm_projDir2D_le (Ω : EuclideanSpace ℝ (Fin 3)) : ‖projDir2D Ω‖
   have h1 : (Ω ⟨(1 : Fin 2).1, by omega⟩) ^ 2 = (Ω 1) ^ 2 := rfl
   have h2 : 0 ≤ (Ω 2) ^ 2 := sq_nonneg (Ω 2); linarith
 
-/-- Semi-continuous backward-Euler discrete-ordinates multigroup BTE (`\eqref{bte-be}`). -/
+/-- Semi-continuous backward-Euler discrete-ordinates multigroup BTE (Eq. (43)). -/
 def SatisfiesSemiDiscreteBTE {G M : ℕ} (c dt : ℝ)
     (Ω₂ : Fin M → EuclideanSpace ℝ (Fin 2)) (κ B : Fin G → EuclideanSpace ℝ (Fin 2) → ℝ)
     (I_prev I_curr : Fin G → Fin M → EuclideanSpace ℝ (Fin 2) → ℝ)
@@ -196,31 +196,31 @@ namespace CornerCellMesh
 variable {X C : ℕ} (mesh : CornerCellMesh X C)
 
 /-- Directed outer `+` edge vector `\boldsymbol{\ell}_{i,\alpha+}`. -/
-noncomputable def edgeVecPlus (i : Fin X) (α : Fin C) : EuclideanSpace ℝ (Fin 2) :=
+@[expose] noncomputable def edgeVecPlus (i : Fin X) (α : Fin C) : EuclideanSpace ℝ (Fin 2) :=
   mesh.lenPlus i α • mesh.normalPlus i α
 
 /-- Directed outer `-` edge vector `\boldsymbol{\ell}_{i,\alpha-}`. -/
-noncomputable def edgeVecMinus (i : Fin X) (α : Fin C) : EuclideanSpace ℝ (Fin 2) :=
+@[expose] noncomputable def edgeVecMinus (i : Fin X) (α : Fin C) : EuclideanSpace ℝ (Fin 2) :=
   mesh.lenMinus i α • mesh.normalMinus i α
 
 /-- Directed internal `+1/2` half-edge vector `\boldsymbol{\ell}_{i,\alpha+1/2}`. -/
-noncomputable def edgeVecHalfPlus (i : Fin X) (α : Fin C) : EuclideanSpace ℝ (Fin 2) :=
+@[expose] noncomputable def edgeVecHalfPlus (i : Fin X) (α : Fin C) : EuclideanSpace ℝ (Fin 2) :=
   mesh.lenHalfPlus i α • mesh.normalHalfPlus i α
 
 /-- Directed internal `-1/2` half-edge vector `\boldsymbol{\ell}_{i,\alpha-1/2}`. -/
-noncomputable def edgeVecHalfMinus (i : Fin X) (α : Fin C) : EuclideanSpace ℝ (Fin 2) :=
+@[expose] noncomputable def edgeVecHalfMinus (i : Fin X) (α : Fin C) : EuclideanSpace ℝ (Fin 2) :=
   mesh.lenHalfMinus i α • mesh.normalHalfMinus i α
 
 theorem edgeVecPlus_def (i : Fin X) (α : Fin C) :
-    mesh.edgeVecPlus i α = mesh.lenPlus i α • mesh.normalPlus i α := rfl
+    mesh.edgeVecPlus i α = mesh.lenPlus i α • mesh.normalPlus i α := by rfl
 
 theorem edgeVecMinus_def (i : Fin X) (α : Fin C) :
-    mesh.edgeVecMinus i α = mesh.lenMinus i α • mesh.normalMinus i α := rfl
+    mesh.edgeVecMinus i α = mesh.lenMinus i α • mesh.normalMinus i α := by rfl
 
 /-- Total area `S_{i,c} = \sum_\alpha S_{i,\alpha}` of cell `i`. -/
 def cellArea (i : Fin X) : ℝ := ∑ α : Fin C, mesh.area i α
 
-theorem cellArea_def (i : Fin X) : mesh.cellArea i = ∑ α : Fin C, mesh.area i α := rfl
+theorem cellArea_def (i : Fin X) : mesh.cellArea i = ∑ α : Fin C, mesh.area i α := by rfl
 
 /-- Geometric well-formedness for a polygonal `CornerCellMesh`: positive areas/lengths, unit
 normals, inverse intra-cell corner cycling, antisymmetric shared intra-cell half-edges, and closed
@@ -285,48 +285,48 @@ theorem HasConformingInterfaces.lenMinus_eq_lenPlus {mesh : CornerCellMesh X C}
 end CornerCellMesh
 
 /-- Standard 2D Cartesian first basis vector `e_x = (1, 0)`. -/
-noncomputable def unitVecX : EuclideanSpace ℝ (Fin 2) := EuclideanSpace.single 0 1
+@[expose] noncomputable def unitVecX : EuclideanSpace ℝ (Fin 2) := EuclideanSpace.single 0 1
 /-- Standard 2D Cartesian second basis vector `e_y = (0, 1)`. -/
-noncomputable def unitVecY : EuclideanSpace ℝ (Fin 2) := EuclideanSpace.single 1 1
+@[expose] noncomputable def unitVecY : EuclideanSpace ℝ (Fin 2) := EuclideanSpace.single 1 1
 
 lemma norm_unitVecX : ‖unitVecX‖ = 1 := by simp [unitVecX, PiLp.norm_single]
 lemma norm_unitVecY : ‖unitVecY‖ = 1 := by simp [unitVecY, PiLp.norm_single]
 
 /-- Counterclockwise cyclic corner permutation on a 4-corner rectangular cell. -/
-def rectNextCorner : Fin 4 ≃ Fin 4 where
+@[expose] def rectNextCorner : Fin 4 ≃ Fin 4 where
   toFun α := ⟨(α.1 + 1) % 4, Nat.mod_lt _ (by decide)⟩
   invFun α := ⟨(α.1 + 3) % 4, Nat.mod_lt _ (by decide)⟩
   left_inv α := by fin_cases α <;> rfl
   right_inv α := by fin_cases α <;> rfl
 
 /-- Clockwise cyclic corner permutation on a 4-corner rectangular cell. -/
-def rectPrevCorner : Fin 4 ≃ Fin 4 := rectNextCorner.symm
+@[expose] def rectPrevCorner : Fin 4 ≃ Fin 4 := rectNextCorner.symm
 
 @[simp, grind =]
-theorem rectPrevCorner_eq_symm : rectPrevCorner = rectNextCorner.symm := rfl
+theorem rectPrevCorner_eq_symm : rectPrevCorner = rectNextCorner.symm := by rfl
 
 /-- Outward unit normal on the outer `+` edge of each corner of a 2D rectangular cell. -/
-noncomputable def rectNormalPlus : Fin 4 → EuclideanSpace ℝ (Fin 2)
+@[expose] noncomputable def rectNormalPlus : Fin 4 → EuclideanSpace ℝ (Fin 2)
   | 0 => unitVecX | 1 => unitVecY | 2 => -unitVecX | 3 => -unitVecY
 
 /-- Outward unit normal on the outer `-` edge of each corner of a 2D rectangular cell. -/
-noncomputable def rectNormalMinus : Fin 4 → EuclideanSpace ℝ (Fin 2)
+@[expose] noncomputable def rectNormalMinus : Fin 4 → EuclideanSpace ℝ (Fin 2)
   | 0 => -unitVecY | 1 => unitVecX | 2 => unitVecY | 3 => -unitVecX
 
 /-- Outward unit normal on the internal `+1/2` half-edge of each rectangular corner. -/
-noncomputable def rectNormalHalfPlus : Fin 4 → EuclideanSpace ℝ (Fin 2)
+@[expose] noncomputable def rectNormalHalfPlus : Fin 4 → EuclideanSpace ℝ (Fin 2)
   | 0 => unitVecY | 1 => -unitVecX | 2 => -unitVecY | 3 => unitVecX
 
 /-- Outward unit normal on the internal `-1/2` half-edge of each rectangular corner. -/
-noncomputable def rectNormalHalfMinus : Fin 4 → EuclideanSpace ℝ (Fin 2)
+@[expose] noncomputable def rectNormalHalfMinus : Fin 4 → EuclideanSpace ℝ (Fin 2)
   | 0 => -unitVecX | 1 => -unitVecY | 2 => unitVecX | 3 => unitVecY
 
 /-- Edge length schedule `(dy/2, dx/2, dy/2, dx/2)` for `+` and `-1/2` rectangular corner edges. -/
-noncomputable def rectLenX (dx dy : ℝ) : Fin 4 → ℝ
+@[expose] noncomputable def rectLenX (dx dy : ℝ) : Fin 4 → ℝ
   | 0 => dy / 2 | 1 => dx / 2 | 2 => dy / 2 | 3 => dx / 2
 
 /-- Edge length schedule `(dx/2, dy/2, dx/2, dy/2)` for `-` and `+1/2` rectangular corner edges. -/
-noncomputable def rectLenY (dx dy : ℝ) : Fin 4 → ℝ
+@[expose] noncomputable def rectLenY (dx dy : ℝ) : Fin 4 → ℝ
   | 0 => dx / 2 | 1 => dy / 2 | 2 => dx / 2 | 3 => dy / 2
 
 /-- Inter-cell neighbor across the outer `+` edge on an `Nx × Ny` Cartesian rectangular grid. -/
@@ -355,6 +355,7 @@ def rectNeighborMinus (Nx Ny : ℕ) (i : Fin (Nx * Ny)) (α : Fin 4) :
 
 /-- Two-dimensional `Nx × Ny` Cartesian rectangular mesh with `4` corners of area `dx * dy / 4`
 per cell (Fig. 1). -/
+@[expose]
 noncomputable def rectCornerCellMesh (Nx Ny : ℕ) (dx dy : ℝ) : CornerCellMesh (Nx * Ny) 4 where
   area := fun _ _ ↦ dx * dy / 4
   lenPlus := fun _ α ↦ rectLenX dx dy α
@@ -473,12 +474,12 @@ section UnnormalizedSCB
 
 variable {G M X C : ℕ}
 
-/-- Intra-cell half-edge intensity on the `+1/2` edge (`\eqref{scb-a1}`). -/
+/-- Intra-cell half-edge intensity on the `+1/2` edge (Eq. (48)). -/
 noncomputable def scbInternalHalfPlus (mesh : CornerCellMesh X C)
     (I : (Fin G × Fin M × Fin X × Fin C) → ℝ) (g : Fin G) (m : Fin M) (i : Fin X) (α : Fin C) :
     ℝ := (1 / 2 : ℝ) * (I (g, m, i, α) + I (g, m, i, mesh.nextCorner α))
 
-/-- Intra-cell half-edge intensity on the `-1/2` edge (`\eqref{scb-a1}`). -/
+/-- Intra-cell half-edge intensity on the `-1/2` edge (Eq. (48)). -/
 noncomputable def scbInternalHalfMinus (mesh : CornerCellMesh X C)
     (I : (Fin G × Fin M × Fin X × Fin C) → ℝ) (g : Fin G) (m : Fin M) (i : Fin X) (α : Fin C) :
     ℝ := (1 / 2 : ℝ) * (I (g, m, i, α) + I (g, m, i, mesh.prevCorner α))
@@ -486,12 +487,12 @@ noncomputable def scbInternalHalfMinus (mesh : CornerCellMesh X C)
 theorem scbInternalHalfPlus_def (mesh : CornerCellMesh X C)
     (I : (Fin G × Fin M × Fin X × Fin C) → ℝ) (g : Fin G) (m : Fin M) (i : Fin X) (α : Fin C) :
     scbInternalHalfPlus mesh I g m i α =
-      (1 / 2 : ℝ) * (I (g, m, i, α) + I (g, m, i, mesh.nextCorner α)) := rfl
+      (1 / 2 : ℝ) * (I (g, m, i, α) + I (g, m, i, mesh.nextCorner α)) := by rfl
 
 theorem scbInternalHalfMinus_def (mesh : CornerCellMesh X C)
     (I : (Fin G × Fin M × Fin X × Fin C) → ℝ) (g : Fin G) (m : Fin M) (i : Fin X) (α : Fin C) :
     scbInternalHalfMinus mesh I g m i α =
-      (1 / 2 : ℝ) * (I (g, m, i, α) + I (g, m, i, mesh.prevCorner α)) := rfl
+      (1 / 2 : ℝ) * (I (g, m, i, α) + I (g, m, i, mesh.prevCorner α)) := by rfl
 
 @[simp, grind =]
 theorem scbInternalHalfMinus_nextCorner (mesh : CornerCellMesh X C) (hw : mesh.IsWellFormed)
@@ -501,7 +502,7 @@ theorem scbInternalHalfMinus_nextCorner (mesh : CornerCellMesh X C) (hw : mesh.I
   simp only [scbInternalHalfMinus, scbInternalHalfPlus, hw.prevCorner_eq_symm,
     Equiv.symm_apply_apply]; ring
 
-/-- Upstream value on the outer `+` edge (`\eqref{scb-a2}`). -/
+/-- Upstream value on the outer `+` edge (Eq. (49)). -/
 noncomputable def scbUpstreamPlus (mesh : CornerCellMesh X C)
     (Ω₂ : Fin M → EuclideanSpace ℝ (Fin 2)) (I : (Fin G × Fin M × Fin X × Fin C) → ℝ)
     (I_inPlus : Fin G → Fin M → Fin X → Fin C → ℝ)
@@ -510,7 +511,7 @@ noncomputable def scbUpstreamPlus (mesh : CornerCellMesh X C)
   else match mesh.neighborPlus i α with
     | some (i', α') => I (g, m, i', α') | none => I_inPlus g m i α
 
-/-- Upstream value on the outer `-` edge (`\eqref{scb-a2}`). -/
+/-- Upstream value on the outer `-` edge (Eq. (49)). -/
 noncomputable def scbUpstreamMinus (mesh : CornerCellMesh X C)
     (Ω₂ : Fin M → EuclideanSpace ℝ (Fin 2)) (I : (Fin G × Fin M × Fin X × Fin C) → ℝ)
     (I_inMinus : Fin G → Fin M → Fin X → Fin C → ℝ)
@@ -526,7 +527,7 @@ theorem scbUpstreamPlus_def (mesh : CornerCellMesh X C)
     scbUpstreamPlus mesh Ω₂ I I_inPlus g m i α =
       (if 0 ≤ ⟪Ω₂ m, mesh.normalPlus i α⟫_ℝ then I (g, m, i, α)
        else match mesh.neighborPlus i α with
-         | some (i', α') => I (g, m, i', α') | none => I_inPlus g m i α) := rfl
+         | some (i', α') => I (g, m, i', α') | none => I_inPlus g m i α) := by rfl
 
 theorem scbUpstreamMinus_def (mesh : CornerCellMesh X C)
     (Ω₂ : Fin M → EuclideanSpace ℝ (Fin 2)) (I : (Fin G × Fin M × Fin X × Fin C) → ℝ)
@@ -535,9 +536,9 @@ theorem scbUpstreamMinus_def (mesh : CornerCellMesh X C)
     scbUpstreamMinus mesh Ω₂ I I_inMinus g m i α =
       (if 0 ≤ ⟪Ω₂ m, mesh.normalMinus i α⟫_ℝ then I (g, m, i, α)
        else match mesh.neighborMinus i α with
-         | some (i'', α'') => I (g, m, i'', α'') | none => I_inMinus g m i α) := rfl
+         | some (i'', α'') => I (g, m, i'', α'') | none => I_inMinus g m i α) := by rfl
 
-/-- Single-corner SCB balance equation (`\eqref{scb}`). -/
+/-- Single-corner SCB balance equation (Eq. (44)). -/
 def SatisfiesSCBCornerEq (mesh : CornerCellMesh X C) (c dt : ℝ)
     (Ω₂ : Fin M → EuclideanSpace ℝ (Fin 2)) (κ B : Fin G → Fin X → ℝ)
     (I_prev I_curr I_plus I_minus I_half_plus I_half_minus : Fin G → Fin M → Fin X → Fin C → ℝ)
@@ -561,9 +562,9 @@ theorem satisfiesSCBCornerEq_iff (mesh : CornerCellMesh X C) (c dt : ℝ)
           ⟪Ω₂ m, mesh.edgeVecMinus i α⟫_ℝ * I_minus g m i α +
           ⟪Ω₂ m, mesh.edgeVecHalfPlus i α⟫_ℝ * I_half_plus g m i α +
           ⟪Ω₂ m, mesh.edgeVecHalfMinus i α⟫_ℝ * I_half_minus g m i α) +
-        κ g i * I_curr g m i α * mesh.area i α = κ g i * B g i * mesh.area i α := Iff.rfl
+        κ g i * I_curr g m i α * mesh.area i α = κ g i * B g i * mesh.area i α := by rfl
 
-/-- Full unnormalized SCB system (`\eqref{scb}` with `\eqref{scb-a1}` and `\eqref{scb-a2}`). -/
+/-- Full unnormalized SCB system (Eq. (44) with Eq. (48) and Eq. (49)). -/
 def SatisfiesSCBScheme (mesh : CornerCellMesh X C) (c dt : ℝ)
     (Ω₂ : Fin M → EuclideanSpace ℝ (Fin 2)) (κ B : Fin G → Fin X → ℝ)
     (I_inPlus I_inMinus : Fin G → Fin M → Fin X → Fin C → ℝ)
@@ -585,9 +586,9 @@ theorem satisfiesSCBScheme_iff (mesh : CornerCellMesh X C) (c dt : ℝ)
           (fun g m i α ↦ I_prev (g, m, i, α)) (fun g m i α ↦ I_curr (g, m, i, α))
           (scbUpstreamPlus mesh Ω₂ I_curr I_inPlus)
           (scbUpstreamMinus mesh Ω₂ I_curr I_inMinus)
-          (scbInternalHalfPlus mesh I_curr) (scbInternalHalfMinus mesh I_curr) g m i α := Iff.rfl
+          (scbInternalHalfPlus mesh I_curr) (scbInternalHalfMinus mesh I_curr) g m i α := by rfl
 
-/-- Diagonal SCB time-derivative matrix `\mathcal{T}^n` (`\eqref{scb-o-form}`). -/
+/-- Diagonal SCB time-derivative matrix `\mathcal{T}^n` (Eq. (50)). -/
 noncomputable def scbTimeMatrix (mesh : CornerCellMesh X C) (c dt : ℝ) :
     Matrix (Fin G × Fin M × Fin X × Fin C) (Fin G × Fin M × Fin X × Fin C) ℝ :=
   Matrix.diagonal fun p ↦ mesh.area p.2.2.1 p.2.2.2 / (c * dt)
@@ -638,7 +639,7 @@ theorem transportRowWith_def (mesh : CornerCellMesh X C)
         ((1 / 2 : ℝ) * (v (g, m, i, α) + v (g, m, i, mesh.nextCorner α))) +
       ⟪Ω₂ m, mesh.edgeVecHalfMinus i α⟫_ℝ *
         ((1 / 2 : ℝ) * (v (g, m, i, α) + v (g, m, i, mesh.prevCorner α))) +
-      κ g i * mesh.area i α * v (g, m, i, α) := rfl
+      κ g i * mesh.area i α * v (g, m, i, α) := by rfl
 
 theorem transportRowWith_eq_sum (mesh : CornerCellMesh X C)
     (Ω₂ : Fin M → EuclideanSpace ℝ (Fin 2)) (κ : Fin G → Fin X → ℝ)
@@ -671,7 +672,7 @@ theorem transportRowWith_eq_sum (mesh : CornerCellMesh X C)
   | insert q s hq ih =>
       rw [Finset.sum_insert hq, Finset.sum_insert hq, hrow_add, ih, hrow_smul]; ring
 
-/-- Unnormalized SCB transport operator matrix `\mathcal{L}_h^n` (`\eqref{scb-o-form}`). -/
+/-- Unnormalized SCB transport operator matrix `\mathcal{L}_h^n` (Eq. (50)). -/
 noncomputable def scbTransportMatrix (mesh : CornerCellMesh X C)
     (Ω₂ : Fin M → EuclideanSpace ℝ (Fin 2)) (κ : Fin G → Fin X → ℝ) :
     Matrix (Fin G × Fin M × Fin X × Fin C) (Fin G × Fin M × Fin X × Fin C) ℝ :=
@@ -706,9 +707,9 @@ theorem scbTransportMatrix_mulVec (mesh : CornerCellMesh X C)
         g m i α (Pi.single q (1 : ℝ)) * v q := by
     simp [scbTransportMatrix, Matrix.mulVec, dotProduct]
   rw [hmul, transportRowWith_eq_sum]
-  simp only [transportRowWith, one_mul, scbInternalHalfPlus, scbInternalHalfMinus]
+  simp only [transportRowWith, one_mul, scbInternalHalfPlus, scbInternalHalfMinus]; rfl
 
-/-- Right-hand side source vector `\mathbf{Q}_h^n` (`\eqref{scb-o-form}`). -/
+/-- Right-hand side source vector `\mathbf{Q}_h^n` (Eq. (50)). -/
 noncomputable def scbSourceVec (mesh : CornerCellMesh X C)
     (Ω₂ : Fin M → EuclideanSpace ℝ (Fin 2)) (κ B : Fin G → Fin X → ℝ)
     (I_inPlus I_inMinus : Fin G → Fin M → Fin X → Fin C → ℝ) :
@@ -735,9 +736,9 @@ theorem scbSourceVec_apply (mesh : CornerCellMesh X C)
            | some _ => 0 | none => ⟪Ω₂ m, mesh.edgeVecPlus i α⟫_ℝ * I_inPlus g m i α) -
         (if 0 ≤ ⟪Ω₂ m, mesh.normalMinus i α⟫_ℝ then 0
          else match mesh.neighborMinus i α with
-           | some _ => 0 | none => ⟪Ω₂ m, mesh.edgeVecMinus i α⟫_ℝ * I_inMinus g m i α) := rfl
+           | some _ => 0 | none => ⟪Ω₂ m, mesh.edgeVecMinus i α⟫_ℝ * I_inMinus g m i α) := by rfl
 
-/-- Operator form of the unnormalized SCB scheme (`\eqref{scb-o-form}`). -/
+/-- Operator form of the unnormalized SCB scheme (Eq. (50)). -/
 def SatisfiesSCBOp (mesh : CornerCellMesh X C) (c dt : ℝ)
     (Ω₂ : Fin M → EuclideanSpace ℝ (Fin 2)) (κ B : Fin G → Fin X → ℝ)
     (I_inPlus I_inMinus : Fin G → Fin M → Fin X → Fin C → ℝ)
@@ -753,9 +754,9 @@ theorem satisfiesSCBOp_iff (mesh : CornerCellMesh X C) (c dt : ℝ)
     SatisfiesSCBOp mesh c dt Ω₂ κ B I_inPlus I_inMinus I_prev I_curr ↔
       scbTimeMatrix mesh c dt *ᵥ (I_curr - I_prev) +
         scbTransportMatrix mesh Ω₂ κ *ᵥ I_curr =
-          scbSourceVec mesh Ω₂ κ B I_inPlus I_inMinus := Iff.rfl
+          scbSourceVec mesh Ω₂ κ B I_inPlus I_inMinus := by rfl
 
-/-- Equivalence between cornerwise SCB (`\eqref{scb}`–`\eqref{scb-a2}`) and `\eqref{scb-o-form}`. -/
+/-- Equivalence between cornerwise SCB (Eq. (44)–Eq. (49)) and Eq. (50). -/
 theorem satisfiesSCBScheme_iff_satisfiesSCBOp (mesh : CornerCellMesh X C) (c dt : ℝ)
     (Ω₂ : Fin M → EuclideanSpace ℝ (Fin 2)) (κ B : Fin G → Fin X → ℝ)
     (I_inPlus I_inMinus : Fin G → Fin M → Fin X → Fin C → ℝ)
@@ -845,5 +846,17 @@ theorem sum_corner_scb_eq_cell_balance (mesh : CornerCellMesh X C) (hw : mesh.Is
   rw [hkappa, hrhs] at hsum; exact hsum
 
 end UnnormalizedSCB
+
+attribute [nolint defsWithUnderscore] projDir2D SatisfiesSemiDiscreteBTE CornerCellMesh.area
+  CornerCellMesh.lenPlus CornerCellMesh.lenMinus CornerCellMesh.lenHalfPlus
+  CornerCellMesh.lenHalfMinus CornerCellMesh.normalPlus CornerCellMesh.normalMinus
+  CornerCellMesh.normalHalfPlus CornerCellMesh.normalHalfMinus CornerCellMesh.nextCorner
+  CornerCellMesh.prevCorner CornerCellMesh.neighborPlus CornerCellMesh.neighborMinus
+  CornerCellMesh.edgeVecPlus CornerCellMesh.edgeVecMinus CornerCellMesh.edgeVecHalfPlus
+  CornerCellMesh.edgeVecHalfMinus CornerCellMesh.cellArea unitVecX unitVecY rectNextCorner
+  rectPrevCorner rectNormalPlus rectNormalMinus rectNormalHalfPlus rectNormalHalfMinus rectLenX
+  rectLenY rectNeighborPlus rectNeighborMinus rectCornerCellMesh scbInternalHalfPlus
+  scbInternalHalfMinus scbUpstreamPlus scbUpstreamMinus SatisfiesSCBCornerEq SatisfiesSCBScheme
+  scbTimeMatrix transportRowWith scbTransportMatrix scbSourceVec SatisfiesSCBOp
 
 end Papers.arxiv_2308_15375

@@ -1,13 +1,13 @@
-# Assemblies as Semigroups (`arXiv:2309.11078`)
+# Assemblies as Semigroups (`arXiv:2309.11078v1`)
 
-Lean 4 formalization of *Assemblies as Semigroups* (`arXiv:2309.11078`) by Ulderico Dardano,
+Lean 4 formalization of *Assemblies as Semigroups* (`arXiv:2309.11078v1`) by Ulderico Dardano,
 Bruno Dinis, and Giuseppina Terzo. All declarations are proved **under standard Lean axioms**
 (`propext`, `Classical.choice`, `Quot.sound`) without `sorry` or custom axioms.
 
 ## Formalization Notes
 
 The notes below record statement discrepancies identified while formalizing *Assemblies as Semigroups*
-(`arXiv:2309.11078`, Ulderico Dardano, Bruno Dinis, Giuseppina Terzo) in Lean 4, together with
+(`arXiv:2309.11078v1`, Ulderico Dardano, Bruno Dinis, Giuseppina Terzo) in Lean 4, together with
 compiling counterexamples on genuine semigroups and assemblies in
 `Papers/arxiv_2309_11078/ErrataCounterexamples.lean` and sharp amended statements in
 `Defs.lean`, `SubassembliesAndHom.lean`, and `Examples.lean`.
@@ -35,15 +35,23 @@ compiling counterexamples on genuine semigroups and assemblies in
   142–154:
   > Condition $(A_1)$ is equivalent to $(A_1')$: $\forall x\,\exists! e = e(x)\,((xe = ex = x)
   > \wedge e^2 = e)$.
-- **Note**: $(A_1) \implies (A_1')$ holds, but $(A_1') \not\Rightarrow (A_1)$ in general
-  because $(A_1')$ requires uniqueness only among *idempotent* two-sided local identities of $x$
-  and does not force $e(x)$ to absorb non-idempotent two-sided local identities $f$ of $x$.
-- **Counterexample**: `A1PrimeNotA1Semigroup` (`ℤ ⊕ ℕ` with `inl k₁ * inl k₂ = inl (k₁ + k₂)`,
-  `inl k * inr n = inr n = inr n * inl k`, and `inr m * inr n = inr (m + n + 1)`) in
-  `ErrataCounterexamples.lean` has `inl 0` as its unique idempotent and satisfies
-  `HasAssemblyA1Prime` (`A1PrimeNotA1Semigroup.hasAssemblyA1Prime`), yet fails `HasAssemblyA1` at
-  `inr 0` (`A1PrimeNotA1Semigroup.not_hasAssemblyA1`) because every `inl k` is a two-sided local
-  identity of `inr 0`.
+- **Note**: Neither direction of Lemma 2.3 holds in general: $(A_1) \not\Rightarrow (A_1')$
+  because an absorbing local identity $e(x)$ may be accompanied by larger idempotents $f$ that
+  also act as two-sided local identities of $x$ (absorbing $f$ via $e(x)f = e(x) = fe(x)$ rather
+  than forcing $f = e(x)$), and $(A_1') \not\Rightarrow (A_1)$ because $(A_1')$ requires uniqueness
+  only among *idempotent* two-sided local identities of $x$ and does not force $e(x)$ to absorb
+  non-idempotent two-sided local identities $f$ of $x$.
+- **Counterexamples**:
+  - `infSemigroupBool_hasA1_not_hasA1Prime` in `ErrataCounterexamples.lean` shows that
+    `InfSemigroup Bool` is an assembly (so `HasAssemblyA1` holds), yet fails `HasAssemblyA1Prime`
+    at `⟨false⟩` because both `⟨false⟩` and `⟨true⟩` are idempotent two-sided local identities
+    of `⟨false⟩`.
+  - `A1PrimeNotA1Semigroup` (`ℤ ⊕ ℕ` with `inl k₁ * inl k₂ = inl (k₁ + k₂)`,
+    `inl k * inr n = inr n = inr n * inl k`, and `inr m * inr n = inr (m + n + 1)`) in
+    `ErrataCounterexamples.lean` has `inl 0` as its unique idempotent and satisfies
+    `HasAssemblyA1Prime` (`A1PrimeNotA1Semigroup.hasAssemblyA1Prime`), yet fails `HasAssemblyA1` at
+    `inr 0` (`A1PrimeNotA1Semigroup.not_hasAssemblyA1`) because every `inl k` is a two-sided local
+    identity of `inr 0`.
 - **Formalized statement**: `hasAssemblyA1_iff_unique_absorbing` in `Defs.lean` characterizes $(A_1)$
   as the existence of a unique idempotent two-sided local identity $e(x)$ that additionally
   absorbs every two-sided local identity $f$ of $x$ ($e(x) f = e(x) = f e(x)$).
@@ -158,9 +166,10 @@ compiling counterexamples on genuine semigroups and assemblies in
   > E(A)$ ... If $A$ is an assembly and its semilattice $E(A)$ of idempotents has maximum $m$,
   > then there are no non-trivial homomorphisms $\varphi : A \to G$ to any group $G$.
 - **Note**:
-  - In Corollary 4.6, $\mathrm{Ker}(\varphi) = \varphi^{-1}(\varphi(E(A)))$ always contains
-    $E(A)$, so $\mathrm{Ker}(\varphi) = E(A)$ holds whenever $\varphi(A) = \varphi(E(A))$, even
-    when $\varphi$ collapses distinct idempotents.
+  - In Corollary 4.6, $\mathrm{Ker}(\varphi) = \varphi^{-1}(\varphi(E(A))) = \{x \in A \mid \varphi(x)
+    = \varphi(x^0)\}$ always contains $E(A)$, so $\mathrm{Ker}(\varphi) = E(A)$ can hold even when
+    $\varphi$ collapses distinct idempotents (for instance, when $A = E(A)$ is a band with
+    $|A| \ge 2$ and $\varphi$ is constant).
   - In Example 4.7, a maximum idempotent $m \in E(A)$ satisfies $\varphi(m) = 1_G$ and
     $\varphi(a) = \varphi(a m)$, which forces $\varphi(a) = 1_G$ for all $a \in A$ when $A_m =
     \{m\}$ (so $m$ is a two-sided zero of $A$, as holds in $\mathcal{A}(G)$ for $m = G$), but
@@ -172,7 +181,7 @@ compiling counterexamples on genuine semigroups and assemblies in
   - `idHom_zmod2_top_idem_nontrivial` in `ErrataCounterexamples.lean` shows that on the
     nontrivial group $G = \text{Multiplicative } (\mathbb{Z}/2)$, $1$ is the maximum of
     $E(G)$, yet $\mathrm{id}_G : G \toₙ* G$ is nontrivial.
-- **Amended statements**: `injective_iff_homKernel_eq_idempotents` and
+- **Amended statements**: `homKernel_eq`, `injective_iff_homKernel_eq_idempotents`, and
   `trivial_hom_to_group_of_top_trivial` in `SubassembliesAndHom.lean`, and
   `NormalCosetSemigroup.hom_to_group_trivial` in `Examples.lean`.
 
@@ -181,7 +190,7 @@ compiling counterexamples on genuine semigroups and assemblies in
 - **Title**: *Assemblies as Semigroups*
 - **Author(s)**: Ulderico Dardano, Bruno Dinis, Giuseppina Terzo
 - **Copyright**: Copyright © 2023 Ulderico Dardano, Bruno Dinis, Giuseppina Terzo (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2309.11078 (`arXiv:2309.11078`); arXiv math.GR (2023)
+- **Source**: https://arxiv.org/abs/2309.11078 (`arXiv:2309.11078v1`); arXiv math.GR (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -190,7 +199,7 @@ compiling counterexamples on genuine semigroups and assemblies in
 
 This formalization covers all definitions, structural characterizations, propositions, theorems,
 corollaries, and standard algebraic examples and counterexamples across Sections 1–4 of
-`arXiv:2309.11078`:
+`arXiv:2309.11078v1`:
 
 - **Foundations and characterizations (`Defs.lean`)**: Formalizes assembly axioms $(A_1)$,
   $(A_2)$, and $(A_3)$ (`HasAssemblyA1`, `HasAssemblyA2`, `HasAssemblyA3`, `IsAssembly`),
@@ -220,7 +229,7 @@ corollaries, and standard algebraic examples and counterexamples across Sections
   the 8-element Rees $2 \times 2$ matrix counterexample (`Rees2x2Elem`) over any field of
   characteristic $\neq 2$, and semilattice-by-group products.
 - **Statement discrepancies and counterexamples (`ErrataCounterexamples.lean`, `## Formalization Notes`)**:
-  Where a statement in `arXiv:2309.11078` omits an additional hypothesis needed in full generality
+  Where a statement in `arXiv:2309.11078v1` omits an additional hypothesis needed in full generality
   (such as commutativity of idempotents, orthodox closure of idempotents, nonemptiness of the
   center, or injectivity on idempotents), the sharp amended theorems are proved in the main
   modules and compiling counterexamples on genuine semigroups and assemblies are provided in
@@ -228,7 +237,7 @@ corollaries, and standard algebraic examples and counterexamples across Sections
 - **Nonstandard external-number illustrations**: Passing examples formulated in Nelson's
   Internal Set Theory external set theory ($\mathbb{E}$, neutrices $\mathcal{N}$, $\oslash$,
   $\pounds$, citing Dinis–van den Berg 2011/2019 and Koudjeti 1995 in Examples 2.2(5),
-  3.2(1)–(5), 3.5, 4.2(3)–(6), and Counterexample 4.3) belong to nonstandard external set theory
+  3.2(1)–(5), 3.4, 4.2(3)–(6), and Counterexample 4.3) belong to nonstandard external set theory
   rather than standard Lean axioms type theory and are outside the scope of this formalization; by
   contrast, the ordered-field convex-subgroup quotient class $\mathcal{Q}$ (Example 2.2(6)) is
   formalized in full on `TauCeti.ConvexSubgroup`.
@@ -237,8 +246,7 @@ corollaries, and standard algebraic examples and counterexamples across Sections
 
 | Module | Paper Section | Key Declarations |
 |:--- |:--- |:--- |
-| `Papers/arxiv_2309_11078.lean` | Umbrella | Public re-export of all four paper modules |
 | `Papers/arxiv_2309_11078/Defs.lean` | Sections 1–2 | `HasAssemblyA1`, `HasAssemblyA2`, `HasAssemblyA3`, `IsAssembly`, `Assembly.e`, `Assembly.s`, `Assembly.IsStrongAssembly`, `Assembly.cliffordComponent`, `hasAssemblyA1_and_a2_iff_isUnionOfGroups`, `isAssembly_of_isUnionOfGroups_of_idem_comm`, `IsBandOfGroups`, `IsOrthodoxBandOfGroups`, `IsSemilatticeOfGroups`, `isAssembly_iff_isOrthodoxBandOfGroups`, `semilatticeOfGroups_tfae` |
-| `Papers/arxiv_2309_11078/SubassembliesAndHom.lean` | Sections 3–4 | `IsSubassembly`, `isSubassembly_iff_closed`, `IsSubassembly.isAssembly`, `isSubassembly_prod`, `isSubassembly_inter`, `isSubassembly_setMul`, `center`, `isSubassembly_center`, `map_e`, `map_s`, `isSubassembly_range`, `componentHom`, `homKernel`, `injective_iff_componentHom_injective`, `injective_iff_homKernel_eq_idempotents`, `trivial_hom_to_group_of_top_trivial` |
+| `Papers/arxiv_2309_11078/SubassembliesAndHom.lean` | Sections 3–4 | `IsSubassembly`, `isSubassembly_iff_closed`, `IsSubassembly.isAssembly`, `isSubassembly_prod`, `isSubassembly_inter`, `isSubassembly_setMul`, `center`, `isSubassembly_center`, `map_e`, `map_s`, `isSubassembly_range`, `componentHom`, `homKernel`, `homKernel_eq`, `injective_iff_componentHom_injective`, `injective_iff_homKernel_eq_idempotents`, `trivial_hom_to_group_of_top_trivial` |
 | `Papers/arxiv_2309_11078/Examples.lean` | Sections 2–4 | `isAssembly_of_group`, `isAssembly_withZero`, `isAssembly_of_divisionRing`, `not_isAssembly_int`, `SetCapSemigroup`, `SetCupSemigroup`, `InfSemigroup`, `SupSemigroup`, `instPiAssembly`, `convexCosetSet`, `example24_matrix_idempotents_not_closed`, `NormalCosetSemigroup`, `normalCosetSubgroupSet`, `Rees2x2Elem`, `example214_prod_semilattice_group` |
 | `Papers/arxiv_2309_11078/ErrataCounterexamples.lean` | Sections 1–4 | Compiling counterexamples for the unamended statements documented in `## Formalization Notes` |

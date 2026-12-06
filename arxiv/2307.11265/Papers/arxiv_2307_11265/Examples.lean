@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Talat Nazir, Sergei Silvestrov, "Unique
    common fixed point results for four weakly commuting maps in $G$-metric spaces",
-   arXiv:2307.11265, https://arxiv.org/abs/2307.11265. Original paper copyright (c) 2023 the
+   arXiv:2307.11265v1, https://arxiv.org/abs/2307.11265. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,22 +20,22 @@ import Mathlib.Tactic
 
 This module formalizes Section 1 of Talat Nazir and
 Sergei Silvestrov, *"Unique common fixed point results for four weakly commuting maps in
-$G$-metric spaces"* (`arXiv:2307.11265`), together with the shared Jungck-iteration construction
+$G$-metric spaces"* (`arXiv:2307.11265v1`), together with the shared Jungck-iteration construction
 used in Section 2:
 
-1. **Definition 1**: `IsPaperGMetric` and its equivalence
+1. **Definition 1 (`main.tex:142-157`)**: `IsPaperGMetric` and its equivalence
    `isPaperGMetric_iff_isMustafaSimsGMetric` with `GMetric.IsMustafaSimsGMetric`.
-2. **Examples 1–3 (`\label{ExamNaSeGM:1.2}`–`\label{ExamNaSeGM:1.4}`)**: the sum and maximum
-   $G$-metrics `metricSumGMetric` and `metricMaxGMetric` induced by a metric space, the discrete
-   $G$-metric `discreteGMetric`, and `nnrealMaxGMetric` on $\mathbb{R}_{\ge 0}$, with completeness
-   proofs for `discreteGMetric`.
+2. **Examples 1–3 (`main.tex:158-193`)**: the sum and maximum $G$-metrics `metricSumGMetric` and
+   `metricMaxGMetric` induced by a metric space, the discrete $G$-metric `discreteGMetric`, and
+   `nnrealMaxGMetric` on $\mathbb{R}_{\ge 0}$, with completeness proofs for `discreteGMetric`.
 3. **Proposition 1 (`(E1)`–`(E4)`, `main.tex:195-212`)**: `scaleGMetric`, `minConstGMetric`,
    `quotientOneAddGMetric`, and `partitionGMetric`, each proved to be a Mustafa–Sims $G$-metric.
 4. **Propositions 2, 3, and 4, and Examples 4 and 5 (`main.tex:216-367`)**: three-point
-   inequalities (with the repaired pivot form of `(vi)`), the four-way convergence equivalence,
-   the induced metric $d_G$ and two-sided bounds, the concrete three-point asymmetric $G$-metric
-   `finThreeAsymGMetric`, the symmetric scaled $G$-metric `scaledMetricGMetric` (correcting the
-   inconsistent formula at `main.tex:325-337`), and commuting / weakly commuting maps.
+   inequalities (with the repaired pivot forms of `(ii)` and `(vi)`), the four-way convergence
+   equivalence, the induced metric $d_G$ and two-sided bounds, the concrete three-point asymmetric
+   $G$-metric `finThreeAsymGMetric`, the symmetric scaled $G$-metric `scaledMetricGMetric`
+   (correcting the inconsistent formula at `main.tex:325-337`), and commuting / weakly commuting
+   maps.
 5. **Jungck alternating iteration (`main.tex:416-478`, `main.tex:730-784`)**: `jungckSeq`,
    `jungckImageSeq`, and the geometric $G$-Cauchy criterion `isMustafaSimsCauchySeq_of_pair_geom`.
 
@@ -55,20 +55,21 @@ used in Section 2:
 ## Source correspondence
 
 - `main.tex`:
-  - `\label{DefNaSeG:1.1}`: `IsPaperGMetric`, `isPaperGMetric_iff_isMustafaSimsGMetric`.
-  - `\label{ExamNaSeGM:1.2}`: `metricSumGMetric`, `metricMaxGMetric`,
+  - Definition 1 (`main.tex:142-157`): `IsPaperGMetric`,
+    `isPaperGMetric_iff_isMustafaSimsGMetric`.
+  - Example 1 (`main.tex:158-169`): `metricSumGMetric`, `metricMaxGMetric`,
     `isMustafaSimsGMetric_metricSumGMetric`, `isMustafaSimsGMetric_metricMaxGMetric`.
-  - `\label{ExamNaSeGM:1.3}`: `discreteGMetric`, `isMustafaSimsGMetric_discreteGMetric`,
+  - Example 2 (`main.tex:170-179`): `discreteGMetric`, `isMustafaSimsGMetric_discreteGMetric`,
     `isMustafaSimsComplete_discreteGMetric`.
-  - `\label{ExamNaSeGM:1.4}`: `nnrealMaxGMetric`, `isMustafaSimsGMetric_nnrealMaxGMetric`.
-  - `main.tex:195-212`: `scaleGMetric`, `minConstGMetric`, `quotientOneAddGMetric`,
-    `partitionGMetric`.
-  - `\label{GProp1}`: `proposition_gProp1`.
-  - `\label{DefNaSeG:1.2}`, `\label{PropNaSeG:1.5}`: `IsSymmetricGMetric`,
-    `proposition_1_3`, `proposition_1_5`.
-  - `main.tex:289-337`: `finThreeAsymGMetric`, `scaledMetricGMetric`.
-  - `\label{DefinNaSeG:1.7}`, `\label{DefinNaSeG:1.8}`: `GMetric.WeaklyCommuting`,
-    `Function.MetricWeaklyCommuting`.
+  - Example 3 (`main.tex:181-193`): `nnrealMaxGMetric`, `isMustafaSimsGMetric_nnrealMaxGMetric`.
+  - Proposition 1 (`main.tex:195-212`): `scaleGMetric`, `minConstGMetric`,
+    `quotientOneAddGMetric`, `partitionGMetric`.
+  - Proposition 2 (`main.tex:216-231`): `proposition_gProp1`.
+  - Proposition 3 (`main.tex:251-260`), Definition 4 (`main.tex:262-265`), and Proposition 4
+    (`main.tex:267-286`): `proposition_1_3`, `IsSymmetricGMetric`, `proposition_1_5`.
+  - Examples 4–5 (`main.tex:289-337`): `finThreeAsymGMetric`, `scaledMetricGMetric`.
+  - Definitions 5–7 (`main.tex:339-367`): `Function.Commute`, `Function.MetricWeaklyCommuting`,
+    `GMetric.WeaklyCommuting`.
 
 ## Formalization notes
 
@@ -82,27 +83,27 @@ used in Section 2:
   (both equal $3$ in the table), whereas $G(a, a, b) = 2 \ne 1 = G(a, b, b)$ witnesses asymmetry
   (`not_symm_finThreeAsymGMetric`).
 - In Example 5 (`main.tex:325-337`), setting $G(x, x, y) = \kappa d(x, y)$ and
-  $G(x, y, y) = 2\kappa d(x, y)$ for all $x, y$ violates $S_3$ symmetry $G(y, x, x) = G(x, x, y)$
-  whenever $\kappa > 0$ and $d(x, y) > 0$ (`scaledMetricGMetric` gives the consistent symmetric
-  scaling).
+  $G(x, y, y) = 2\kappa d(x, y)$ for all $x, y$ violates $S_3$ symmetry $G(x, y, y) = G(y, y, x)$
+  (as swapping $x$ and $y$ in the first formula gives $G(y, y, x) = \kappa d(x, y)$) whenever
+  $\kappa > 0$ and $d(x, y) > 0$ (`scaledMetricGMetric` gives the consistent symmetric scaling).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2307_11265
 
 open Filter Set PaperLib PaperLib.GMetric
 open scoped Topology
 
-/-! ### Definition 1.1 and Equivalence with `GMetric.IsMustafaSimsGMetric` -/
+/-! ### Definition 1 and Equivalence with `GMetric.IsMustafaSimsGMetric` -/
 
 section DefinitionOneOne
 
 variable {X : Type*}
 
-/-- Literal formulation of Definition 1.1: `G : X → X → X → ℝ` is
+/-- Literal formulation of Definition 1 (`main.tex:142-157`): `G : X → X → X → ℝ` is
 nonnegative and satisfies `(G1)`–`(G5)`. -/
-def IsPaperGMetric (G : X → X → X → ℝ) : Prop :=
+@[expose] def IsPaperGMetric (G : X → X → X → ℝ) : Prop :=
   (∀ x y z, 0 ≤ G x y z) ∧
   (∀ x y z, x = y ∧ y = z → G x y z = 0) ∧
   (∀ x y z, x ≠ y → 0 < G x y z) ∧
@@ -121,7 +122,7 @@ lemma isPaperGMetric_def (G : X → X → X → ℝ) :
       (∀ x y z a, G x y z ≤ G x a a + G a y z)) := rfl
 
 /-- Unfolding characterization of `IsPaperGMetric`. -/
-@[simp, grind =]
+@[grind =]
 lemma isPaperGMetric_iff {G : X → X → X → ℝ} :
     IsPaperGMetric G ↔
       (∀ x y z, 0 ≤ G x y z) ∧
@@ -131,7 +132,7 @@ lemma isPaperGMetric_iff {G : X → X → X → ℝ} :
       (∀ x y z, G x y z = G x z y ∧ G x y z = G y x z) ∧
       (∀ x y z a, G x y z ≤ G x a a + G a y z) := Iff.rfl
 
-/-- Definition 1.1 (`IsPaperGMetric`) is logically equivalent to the canonical
+/-- Definition 1 (`IsPaperGMetric`) is logically equivalent to the canonical
 `GMetric.IsMustafaSimsGMetric`. -/
 theorem isPaperGMetric_iff_isMustafaSimsGMetric {G : X → X → X → ℝ} :
     IsPaperGMetric G ↔ IsMustafaSimsGMetric G := by
@@ -154,13 +155,13 @@ theorem isPaperGMetric_iff_isMustafaSimsGMetric {G : X → X → X → ℝ} :
 
 end DefinitionOneOne
 
-/-! ### Examples 1.2, 1.3, and 1.4 -/
+/-! ### Examples 1, 2, and 3 (`main.tex:158-193`) -/
 
 section BasicExamples
 
-/-- Example 1.2 (`\label{ExamNaSeGM:1.2}`, first $G$-metric):
+/-- Example 1 (`main.tex:158-169`, first $G$-metric):
 $G_1(x, y, z) = d(x, y) + d(y, z) + d(z, x)$. -/
-def metricSumGMetric {X : Type*} [PseudoMetricSpace X] (x y z : X) : ℝ :=
+@[expose] def metricSumGMetric {X : Type*} [PseudoMetricSpace X] (x y z : X) : ℝ :=
   dist x y + dist y z + dist z x
 
 /-- Definitional unfolding of `metricSumGMetric`. -/
@@ -172,7 +173,8 @@ lemma metricSumGMetric_def {X : Type*} [PseudoMetricSpace X] (x y z : X) :
 lemma metricSumGMetric_apply {X : Type*} [PseudoMetricSpace X] (x y z : X) :
     metricSumGMetric x y z = dist x y + dist y z + dist z x := rfl
 
-/-- On any metric space, `metricSumGMetric` is a Mustafa–Sims $G$-metric (Example 1.2). -/
+/-- On any metric space, `metricSumGMetric` is a Mustafa–Sims $G$-metric (Example 1,
+`main.tex:158-169`). -/
 theorem isMustafaSimsGMetric_metricSumGMetric {X : Type*} [MetricSpace X] :
     IsMustafaSimsGMetric (metricSumGMetric (X := X)) := by
   rw [isMustafaSimsGMetric_iff]
@@ -205,9 +207,9 @@ theorem isMustafaSimsGMetric_metricSumGMetric {X : Type*} [MetricSpace X] :
     have h4 : dist z a = dist a z := dist_comm z a
     linarith
 
-/-- Example 1.2 (`\label{ExamNaSeGM:1.2}`, second $G$-metric):
+/-- Example 1 (`main.tex:158-169`, second $G$-metric):
 $G_2(x, y, z) = \max \{d(x, y), d(y, z), d(z, x)\}$. -/
-def metricMaxGMetric {X : Type*} [PseudoMetricSpace X] (x y z : X) : ℝ :=
+@[expose] def metricMaxGMetric {X : Type*} [PseudoMetricSpace X] (x y z : X) : ℝ :=
   max (dist x y) (max (dist y z) (dist z x))
 
 /-- Definitional unfolding of `metricMaxGMetric`. -/
@@ -219,7 +221,8 @@ lemma metricMaxGMetric_def {X : Type*} [PseudoMetricSpace X] (x y z : X) :
 lemma metricMaxGMetric_apply {X : Type*} [PseudoMetricSpace X] (x y z : X) :
     metricMaxGMetric x y z = max (dist x y) (max (dist y z) (dist z x)) := rfl
 
-/-- On any metric space, `metricMaxGMetric` is a Mustafa–Sims $G$-metric (Example 1.2). -/
+/-- On any metric space, `metricMaxGMetric` is a Mustafa–Sims $G$-metric (Example 1,
+`main.tex:158-169`). -/
 theorem isMustafaSimsGMetric_metricMaxGMetric {X : Type*} [MetricSpace X] :
     IsMustafaSimsGMetric (metricMaxGMetric (X := X)) := by
   have heq : (metricMaxGMetric (X := X)) = fun x y z ↦ supDist 2 ![x, y, z] := by
@@ -228,8 +231,8 @@ theorem isMustafaSimsGMetric_metricMaxGMetric {X : Type*} [MetricSpace X] :
   rw [heq]
   exact (isGMetric_supDist (X := X) (by decide : 1 ≤ 2)).isMustafaSimsGMetric
 
-/-- Example 1.3: discrete $G$-metric on any type `X`. -/
-noncomputable def discreteGMetric (X : Type*) (x y z : X) : ℝ :=
+/-- Example 2 (`main.tex:170-179`): discrete $G$-metric on any type `X`. -/
+@[expose] noncomputable def discreteGMetric (X : Type*) (x y z : X) : ℝ :=
   @ite _ (x = y ∧ y = z) (Classical.propDecidable _) 0 1
 
 /-- Definitional unfolding of `discreteGMetric`. -/
@@ -246,7 +249,8 @@ private lemma discreteGMetric_eq_one {X : Type*} {x y z : X} (h : ¬ (x = y ∧ 
   dsimp only [discreteGMetric]
   simp only [h, ite_false]
 
-/-- `discreteGMetric X` is a Mustafa–Sims $G$-metric on any type `X` (Example 1.3). -/
+/-- `discreteGMetric X` is a Mustafa–Sims $G$-metric on any type `X` (Example 2,
+`main.tex:170-179`). -/
 theorem isMustafaSimsGMetric_discreteGMetric (X : Type*) :
     IsMustafaSimsGMetric (discreteGMetric X) := by
   rw [isMustafaSimsGMetric_iff]
@@ -299,9 +303,9 @@ theorem isMustafaSimsComplete_discreteGMetric (X : Type*) :
   · rw [discreteGMetric_eq_zero heq]; exact hε
   · rw [discreteGMetric_eq_one heq] at h1; linarith
 
-/-- Example 1.4: $G$-metric on $\mathbb{R}_{\ge 0}$ (`NNReal`) given by
+/-- Example 3 (`main.tex:181-193`): $G$-metric on $\mathbb{R}_{\ge 0}$ (`NNReal`) given by
 $G(x, y, z) = 0$ if $x = y = z$ and $\max \{x, y, z\}$ otherwise. -/
-noncomputable def nnrealMaxGMetric (x y z : NNReal) : ℝ :=
+@[expose] noncomputable def nnrealMaxGMetric (x y z : NNReal) : ℝ :=
   @ite _ (x = y ∧ y = z) (Classical.propDecidable _) 0 ((max x (max y z) : NNReal) : ℝ)
 
 /-- Definitional unfolding of `nnrealMaxGMetric`. -/
@@ -319,7 +323,8 @@ private lemma nnrealMaxGMetric_eq_max {x y z : NNReal} (h : ¬ (x = y ∧ y = z)
   dsimp only [nnrealMaxGMetric]
   simp only [h, ite_false]
 
-/-- `nnrealMaxGMetric` is a Mustafa–Sims $G$-metric on $\mathbb{R}_{\ge 0}$ (Example 1.4). -/
+/-- `nnrealMaxGMetric` is a Mustafa–Sims $G$-metric on $\mathbb{R}_{\ge 0}$ (Example 3,
+`main.tex:181-193`). -/
 theorem isMustafaSimsGMetric_nnrealMaxGMetric :
     IsMustafaSimsGMetric nnrealMaxGMetric := by
   rw [isMustafaSimsGMetric_iff]
@@ -390,7 +395,7 @@ section Transformations
 variable {X : Type*}
 
 /-- Transformation `(E1)`: $G_1(r, u, s) = \kappa G(r, u, s)$ for $\kappa > 0$. -/
-def scaleGMetric (κ : ℝ) (G : X → X → X → ℝ) (r u s : X) : ℝ :=
+@[expose] def scaleGMetric (κ : ℝ) (G : X → X → X → ℝ) (r u s : X) : ℝ :=
   κ * G r u s
 
 /-- Definitional unfolding of `scaleGMetric`. -/
@@ -418,7 +423,7 @@ theorem isMustafaSimsGMetric_scaleGMetric {G : X → X → X → ℝ} (hG : IsMu
     _ = κ * G x a a + κ * G a y z := mul_add _ _ _
 
 /-- Transformation `(E2)`: $G_1(r, u, s) = \min \{\kappa, G(r, u, s)\}$ for $\kappa > 0$. -/
-def minConstGMetric (κ : ℝ) (G : X → X → X → ℝ) (r u s : X) : ℝ :=
+@[expose] def minConstGMetric (κ : ℝ) (G : X → X → X → ℝ) (r u s : X) : ℝ :=
   min κ (G r u s)
 
 /-- Definitional unfolding of `minConstGMetric`. -/
@@ -452,7 +457,7 @@ theorem isMustafaSimsGMetric_minConstGMetric {G : X → X → X → ℝ} (hG : I
       exact le_trans (min_le_right _ _) (hG.rect_ineq x y z a)
 
 /-- Transformation `(E3)`: $G_2(r, u, s) = \frac{G(r, u, s)}{1 + G(r, u, s)}$. -/
-noncomputable def quotientOneAddGMetric (G : X → X → X → ℝ) (r u s : X) : ℝ :=
+@[expose] noncomputable def quotientOneAddGMetric (G : X → X → X → ℝ) (r u s : X) : ℝ :=
   G r u s / (1 + G r u s)
 
 /-- Definitional unfolding of `quotientOneAddGMetric`. -/
@@ -504,7 +509,7 @@ theorem isMustafaSimsGMetric_quotientOneAddGMetric {G : X → X → X → ℝ}
 /-- Transformation `(E4)`: given a partition $X = \bigsqcup_{i \in I} A_i$ and $\kappa > 0$,
 $G_3(r, u, s) = G(r, u, s)$ if $r, u, s \in A_i$ for some $i$, and $\kappa + G(r, u, s)$
 otherwise. -/
-noncomputable def partitionGMetric {ι : Type*} (A : ι → Set X) (κ : ℝ)
+@[expose] noncomputable def partitionGMetric {ι : Type*} (A : ι → Set X) (κ : ℝ)
     (G : X → X → X → ℝ) (r u s : X) : ℝ :=
   @ite _ (∃ i, r ∈ A i ∧ u ∈ A i ∧ s ∈ A i) (Classical.propDecidable _)
     (G r u s) (κ + G r u s)
@@ -602,15 +607,15 @@ theorem isMustafaSimsGMetric_partitionGMetric {ι : Type*} {A : ι → Set X}
 
 end Transformations
 
-/-! ### Proposition `\ref{GProp1}`, Symmetric $G$-Metrics, and Examples -/
+/-! ### Proposition 2 (`main.tex:216-231`), Symmetric $G$-Metrics, and Examples -/
 
 section PropositionOneAndAsymExamples
 
 variable {X : Type*}
 
-/-- Definition 1.4: a $G$-metric is *symmetric* if
+/-- Definition 4 (`main.tex:262-265`): a $G$-metric is *symmetric* if
 $G(x, y, y) = G(y, x, x)$ for all $x, y \in X$. -/
-def IsSymmetricGMetric (G : X → X → X → ℝ) : Prop :=
+@[expose] def IsSymmetricGMetric (G : X → X → X → ℝ) : Prop :=
   ∀ x y : X, G x y y = G y x x
 
 /-- Definitional unfolding of `IsSymmetricGMetric`. -/
@@ -622,7 +627,8 @@ lemma isSymmetricGMetric_def (G : X → X → X → ℝ) :
 lemma isSymmetricGMetric_iff {G : X → X → X → ℝ} :
     IsSymmetricGMetric G ↔ ∀ x y : X, G x y y = G y x x := Iff.rfl
 
-/-- Proposition `\ref{GProp1}` parts `(i)`–`(v)`, repaired `(vi)`, and `(vii)`–`(x)`. -/
+/-- Proposition 2 (`main.tex:216-231`): parts `(i)`, repaired `(ii)`, `(iii)`–`(v)`,
+repaired `(vi)`, and `(vii)`–`(x)`. -/
 theorem proposition_gProp1 {G : X → X → X → ℝ} (hG : IsMustafaSimsGMetric G)
     (r u s y x : X) :
     (G r u s = 0 → r = s ∧ s = u) ∧
@@ -646,7 +652,7 @@ theorem proposition_gProp1 {G : X → X → X → ℝ} (hG : IsMustafaSimsGMetri
     · linarith [hG.nonneg y r r, le_max_right (G y r r) (G r y y)]
     · linarith [hG.nonneg r y y, le_max_left (G y r r) (G r y y)]
 
-/-- Proposition 1.3: four-way equivalence of sequential
+/-- Proposition 3 (`main.tex:251-260`): four-way equivalence of sequential
 $G$-convergence. -/
 theorem proposition_1_3 {G : X → X → X → ℝ} (hG : IsMustafaSimsGMetric G)
     (xseq : ℕ → X) (x : X) :
@@ -669,7 +675,7 @@ theorem proposition_1_3 {G : X → X → X → ℝ} (hG : IsMustafaSimsGMetric G
     rw [← hG.symm_zxy (xseq m) (xseq n) x]
     exact hN m n hm hn
 
-/-- Proposition 1.5: properties of the induced metric $d_G$. -/
+/-- Proposition 4 (`main.tex:267-286`): properties of the induced metric $d_G$. -/
 theorem proposition_1_5 {G : X → X → X → ℝ} (hG : IsMustafaSimsGMetric G) :
     (IsSymmetricGMetric G → ∀ x y, mustafaSimsDist G x y = 2 * G x y y) ∧
     (∀ x y, (3 / 2 : ℝ) * G x y y ≤ mustafaSimsDist G x y ∧
@@ -722,7 +728,7 @@ theorem not_symm_finThreeAsymGMetric : ¬ IsSymmetricGMetric finThreeAsymGMetric
 
 /-- Consistent scaled $G$-metric $G(x, y, z) = \kappa(d(x, y) + d(y, z) + d(z, x))$ on a
 metric space (`main.tex:325-337` repaired so $G(x, x, y) = G(x, y, y) = 2\kappa d(x, y)$). -/
-def scaledMetricGMetric {Y : Type*} [PseudoMetricSpace Y] (κ : ℝ) (x y z : Y) : ℝ :=
+@[expose] def scaledMetricGMetric {Y : Type*} [PseudoMetricSpace Y] (κ : ℝ) (x y z : Y) : ℝ :=
   κ * metricSumGMetric x y z
 
 /-- Definitional unfolding of `scaledMetricGMetric`. -/

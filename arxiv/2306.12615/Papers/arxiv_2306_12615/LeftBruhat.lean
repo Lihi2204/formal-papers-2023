@@ -59,7 +59,7 @@ their bottom-row characterizations, and the worked level-$3$ factorization of Su
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2306_12615
 
@@ -70,19 +70,22 @@ open _root_.Matrix.SpecialLinearGroup
 
 /-! ### Subsection 3.1: Left Bruhat Loci, Left Cell Decomposition, and Example 3.1 -/
 /-- The left Bruhat locus $\Upsilon^1(\Delta_2) \subseteq \mathrm{SL}_3(\mathbb{Z}[\omega])$. -/
+@[nolint defsWithUnderscore]
 def leftLocusDeltaTwo : Set (SpecialLinearGroup (Fin 3) EisensteinInt) := upsilonOne '' deltaTwo
 /-- Definitional formula for `Matrix.SpecialLinearGroup.leftLocusDeltaTwo`. -/
-theorem leftLocusDeltaTwo_def : leftLocusDeltaTwo = upsilonOne '' deltaTwo := rfl
+theorem leftLocusDeltaTwo_def : leftLocusDeltaTwo = upsilonOne '' deltaTwo := by rfl
 /-- The left Bruhat locus $\Upsilon^1(\Delta_{1,0}) \subseteq \mathrm{SL}_3(\mathbb{Z}[\omega])$. -/
+@[nolint defsWithUnderscore]
 def leftLocusDeltaOneZero : Set (SpecialLinearGroup (Fin 3) EisensteinInt) :=
   upsilonOne '' deltaOneZero
 /-- Definitional formula for `Matrix.SpecialLinearGroup.leftLocusDeltaOneZero`. -/
-theorem leftLocusDeltaOneZero_def : leftLocusDeltaOneZero = upsilonOne '' deltaOneZero := rfl
+theorem leftLocusDeltaOneZero_def : leftLocusDeltaOneZero = upsilonOne '' deltaOneZero := by rfl
 /-- The left Bruhat locus $\Upsilon^1(\Delta_{1,1}) \subseteq \mathrm{SL}_3(\mathbb{Z}[\omega])$. -/
+@[nolint defsWithUnderscore]
 def leftLocusDeltaOneOne : Set (SpecialLinearGroup (Fin 3) EisensteinInt) :=
   upsilonOne '' deltaOneOne
 /-- Definitional formula for `Matrix.SpecialLinearGroup.leftLocusDeltaOneOne`. -/
-theorem leftLocusDeltaOneOne_def : leftLocusDeltaOneOne = upsilonOne '' deltaOneOne := rfl
+theorem leftLocusDeltaOneOne_def : leftLocusDeltaOneOne = upsilonOne '' deltaOneOne := by rfl
 
 private lemma mem_upsilonOne_image_iff {S : Set (SpecialLinearGroup (Fin 3) EisensteinInt)}
     {A : SpecialLinearGroup (Fin 3) EisensteinInt} :
@@ -134,14 +137,14 @@ theorem wedgeTwo_upsilonOne_col_zero {R : Type*} [CommRing R] (A : SpecialLinear
         2 0 = Matrix.wedgeTwo (A : Matrix (Fin 3) (Fin 3) R) 2 0 := by
   refine ⟨?_, ?_, ?_⟩ <;> simp <;> ring
 /-- Bottom-row entry characterization $A \in \Upsilon^1(\Delta_2) \iff A_{2,0} = A_{2,1} = 0$. -/
-@[simp, grind =] theorem mem_leftLocusDeltaTwo_iff (A : SpecialLinearGroup (Fin 3) EisensteinInt) :
+@[grind =] theorem mem_leftLocusDeltaTwo_iff (A : SpecialLinearGroup (Fin 3) EisensteinInt) :
     A ∈ leftLocusDeltaTwo ↔
       (A : Matrix (Fin 3) (Fin 3) EisensteinInt) 2 0 = 0 ∧
         (A : Matrix (Fin 3) (Fin 3) EisensteinInt) 2 1 = 0 := by
   rw [leftLocusDeltaTwo_def, mem_upsilonOne_image_iff, mem_deltaTwo_iff,
     (upsilonOne_col_zero A).2.1, (upsilonOne_col_zero A).2.2, neg_eq_zero, and_comm]
 /-- Bottom-row entry characterization of `leftLocusDeltaOneZero`. -/
-@[simp, grind =] theorem mem_leftLocusDeltaOneZero_iff
+@[grind =] theorem mem_leftLocusDeltaOneZero_iff
     (A : SpecialLinearGroup (Fin 3) EisensteinInt) :
     A ∈ leftLocusDeltaOneZero ↔
       ((A : Matrix (Fin 3) (Fin 3) EisensteinInt) 2 0 ≠ 0 ∨
@@ -184,20 +187,21 @@ theorem leftLocus_union_eq_univ :
 
 /-- Left $\Gamma_\infty(3)$-coset cell $\Gamma_\infty(3)\,u\,d\,\varphi_1(y)$ in
 $\Upsilon^1(\Delta_2)$. -/
-def leftCellDeltaTwo (y : SpecialLinearGroup (Fin 2) EisensteinInt)
+@[nolint defsWithUnderscore] def leftCellDeltaTwo (y : SpecialLinearGroup (Fin 2) EisensteinInt)
     (d u : SpecialLinearGroup (Fin 3) EisensteinInt) :
     Set (SpecialLinearGroup (Fin 3) EisensteinInt) :=
   {A | ∃ C ∈ gammaInftyThree, A = C * u * d * phiOne y}
 /-- Definitional formula for `Matrix.SpecialLinearGroup.leftCellDeltaTwo`. -/
 theorem leftCellDeltaTwo_def (y : SpecialLinearGroup (Fin 2) EisensteinInt)
     (d u : SpecialLinearGroup (Fin 3) EisensteinInt) :
-    leftCellDeltaTwo y d u = {A | ∃ C ∈ gammaInftyThree, A = C * u * d * phiOne y} := rfl
-@[simp, grind =] theorem mem_leftCellDeltaTwo_iff (A : SpecialLinearGroup (Fin 3) EisensteinInt)
+    leftCellDeltaTwo y d u = {A | ∃ C ∈ gammaInftyThree, A = C * u * d * phiOne y} := by rfl
+@[grind =] theorem mem_leftCellDeltaTwo_iff (A : SpecialLinearGroup (Fin 3) EisensteinInt)
     (y : SpecialLinearGroup (Fin 2) EisensteinInt)
     (d u : SpecialLinearGroup (Fin 3) EisensteinInt) :
-    A ∈ leftCellDeltaTwo y d u ↔ ∃ C ∈ gammaInftyThree, A = C * u * d * phiOne y := Iff.rfl
+    A ∈ leftCellDeltaTwo y d u ↔ ∃ C ∈ gammaInftyThree, A = C * u * d * phiOne y := by rfl
 /-- Left $\Gamma_\infty(3)$-coset cell
 $\Gamma_\infty(3)\,u\,d\,\varphi_2(y_2)\,\varphi_1(y_1)$ in $\Upsilon^1(\Delta_{1,0})$. -/
+@[nolint defsWithUnderscore]
 def leftCellDeltaOneZero (y₁ y₂ : SpecialLinearGroup (Fin 2) EisensteinInt)
     (d u : SpecialLinearGroup (Fin 3) EisensteinInt) :
     Set (SpecialLinearGroup (Fin 3) EisensteinInt) :=
@@ -206,16 +210,17 @@ def leftCellDeltaOneZero (y₁ y₂ : SpecialLinearGroup (Fin 2) EisensteinInt)
 theorem leftCellDeltaOneZero_def (y₁ y₂ : SpecialLinearGroup (Fin 2) EisensteinInt)
     (d u : SpecialLinearGroup (Fin 3) EisensteinInt) :
     leftCellDeltaOneZero y₁ y₂ d u =
-      {A | ∃ C ∈ gammaInftyThree, A = C * u * d * phiTwo y₂ * phiOne y₁} := rfl
-@[simp, grind =] theorem mem_leftCellDeltaOneZero_iff
+      {A | ∃ C ∈ gammaInftyThree, A = C * u * d * phiTwo y₂ * phiOne y₁} := by rfl
+@[grind =] theorem mem_leftCellDeltaOneZero_iff
     (A : SpecialLinearGroup (Fin 3) EisensteinInt)
     (y₁ y₂ : SpecialLinearGroup (Fin 2) EisensteinInt)
     (d u : SpecialLinearGroup (Fin 3) EisensteinInt) :
     A ∈ leftCellDeltaOneZero y₁ y₂ d u ↔
-      ∃ C ∈ gammaInftyThree, A = C * u * d * phiTwo y₂ * phiOne y₁ := Iff.rfl
+      ∃ C ∈ gammaInftyThree, A = C * u * d * phiTwo y₂ * phiOne y₁ := by rfl
 /-- Left $\Gamma_\infty(3)$-coset cell
 $\Gamma_\infty(3)\,u\,d\,\varphi_1(y_3)\,\varphi_2(y_2)\,\varphi_1(y_1)$ in
 $\Upsilon^1(\Delta_{1,1})$. -/
+@[nolint defsWithUnderscore]
 def leftCellDeltaOneOne (y₁ y₂ y₃ : SpecialLinearGroup (Fin 2) EisensteinInt)
     (d u : SpecialLinearGroup (Fin 3) EisensteinInt) :
     Set (SpecialLinearGroup (Fin 3) EisensteinInt) :=
@@ -224,13 +229,13 @@ def leftCellDeltaOneOne (y₁ y₂ y₃ : SpecialLinearGroup (Fin 2) EisensteinI
 theorem leftCellDeltaOneOne_def (y₁ y₂ y₃ : SpecialLinearGroup (Fin 2) EisensteinInt)
     (d u : SpecialLinearGroup (Fin 3) EisensteinInt) :
     leftCellDeltaOneOne y₁ y₂ y₃ d u =
-      {A | ∃ C ∈ gammaInftyThree, A = C * u * d * phiOne y₃ * phiTwo y₂ * phiOne y₁} := rfl
-@[simp, grind =] theorem mem_leftCellDeltaOneOne_iff
+      {A | ∃ C ∈ gammaInftyThree, A = C * u * d * phiOne y₃ * phiTwo y₂ * phiOne y₁} := by rfl
+@[grind =] theorem mem_leftCellDeltaOneOne_iff
     (A : SpecialLinearGroup (Fin 3) EisensteinInt)
     (y₁ y₂ y₃ : SpecialLinearGroup (Fin 2) EisensteinInt)
     (d u : SpecialLinearGroup (Fin 3) EisensteinInt) :
     A ∈ leftCellDeltaOneOne y₁ y₂ y₃ d u ↔
-      ∃ C ∈ gammaInftyThree, A = C * u * d * phiOne y₃ * phiTwo y₂ * phiOne y₁ := Iff.rfl
+      ∃ C ∈ gammaInftyThree, A = C * u * d * phiOne y₃ * phiTwo y₂ * phiOne y₁ := by rfl
 
 /-- **Existence of the left Bruhat decomposition on $\mathrm{SL}_3(\mathbb{Z}[\omega])$.** -/
 theorem exists_left_bruhat_decomposition (A : SpecialLinearGroup (Fin 3) EisensteinInt) :
@@ -493,7 +498,8 @@ theorem bruhat_left_decomposition :
 /-- Concrete level-$3$ matrix
 $A = \begin{pmatrix} 4 & -3 & -12 \\ -3 & 4 & 15 \\ -6 & 3 & 13 \end{pmatrix} \in
 \mathrm{SL}_3(\mathbb{Z}[\omega])$. -/
-def example31Matrix : SpecialLinearGroup (Fin 3) EisensteinInt :=
+@[expose,
+  nolint defsWithUnderscore] def example31Matrix : SpecialLinearGroup (Fin 3) EisensteinInt :=
   ⟨Matrix.of ![![4, -3, -12], ![-3, 4, 15], ![-6, 3, 13]], by simp [det_fin_three]; norm_num⟩
 /-- Definitional formula for `Matrix.SpecialLinearGroup.example31Matrix`. -/
 theorem example31Matrix_def :
@@ -503,19 +509,19 @@ theorem example31Matrix_def :
 theorem example31Matrix_mem_gammaThree : example31Matrix ∈ gammaThree := by
   rw [mem_gammaThree_iff_modThree]; intro i j; fin_cases i <;> fin_cases j <;> decide
 /-- First Steinberg transversal factor $y_1 = \begin{pmatrix} 1 & -1 \\ 2 & -1 \end{pmatrix}$. -/
-def example31Y1 : SpecialLinearGroup (Fin 2) EisensteinInt :=
+@[expose, nolint defsWithUnderscore] def example31Y1 : SpecialLinearGroup (Fin 2) EisensteinInt :=
   ⟨Matrix.of ![![1, -1], ![2, -1]], by simp [det_fin_two]; norm_num⟩
 /-- Definitional formula for `Matrix.SpecialLinearGroup.example31Y1`. -/
 theorem example31Y1_def :
     (example31Y1 : Matrix (Fin 2) (Fin 2) EisensteinInt) = Matrix.of ![![1, -1], ![2, -1]] := rfl
 /-- Second Steinberg transversal factor $y_2 = \begin{pmatrix} 2 & -9 \\ 3 & -13 \end{pmatrix}$. -/
-def example31Y2 : SpecialLinearGroup (Fin 2) EisensteinInt :=
+@[expose, nolint defsWithUnderscore] def example31Y2 : SpecialLinearGroup (Fin 2) EisensteinInt :=
   ⟨Matrix.of ![![2, -9], ![3, -13]], by simp [det_fin_two]; norm_num⟩
 /-- Definitional formula for `Matrix.SpecialLinearGroup.example31Y2`. -/
 theorem example31Y2_def :
     (example31Y2 : Matrix (Fin 2) (Fin 2) EisensteinInt) = Matrix.of ![![2, -9], ![3, -13]] := rfl
 /-- Third Steinberg transversal factor $y_3 = \begin{pmatrix} 2 & 23 \\ 5 & 58 \end{pmatrix}$. -/
-def example31Y3 : SpecialLinearGroup (Fin 2) EisensteinInt :=
+@[expose, nolint defsWithUnderscore] def example31Y3 : SpecialLinearGroup (Fin 2) EisensteinInt :=
   ⟨Matrix.of ![![2, 23], ![5, 58]], by simp [det_fin_two]; norm_num⟩
 /-- Definitional formula for `Matrix.SpecialLinearGroup.example31Y3`. -/
 theorem example31Y3_def :
@@ -549,7 +555,7 @@ theorem example31Y3_mem_steinbergY : example31Y3 ∈ steinbergY :=
 theorem example31Y3_ne_one : example31Y3 ≠ 1 :=
   (mem_steinbergY_of_intCast 2 5 rfl rfl (by omega) (by omega) (by omega)).2
 /-- Diagonal torus factor $d = \mathrm{diag}(1, -1, -1) \in D(3)$. -/
-def example31D : SpecialLinearGroup (Fin 3) EisensteinInt :=
+@[expose, nolint defsWithUnderscore] def example31D : SpecialLinearGroup (Fin 3) EisensteinInt :=
   mkDiagonalThree 1 (-1) (-1) (by norm_num)
 /-- Definitional formula for `Matrix.SpecialLinearGroup.example31D`. -/
 theorem example31D_def :
@@ -558,6 +564,8 @@ theorem example31D_def :
 theorem example31D_mem_diagonalThree : example31D ∈ diagonalThree :=
   mkDiagonalThree_mem_diagonalThree 1 (-1) (-1) _
 /-- Upper-triangular congruence factor $C = u(0, 15, -39) \in \Gamma_\infty(3)$. -/
+@[expose,
+  nolint defsWithUnderscore]
 def example31C : SpecialLinearGroup (Fin 3) EisensteinInt := mkUpperUnipotent 0 15 (-39)
 /-- Definitional formula for `Matrix.SpecialLinearGroup.example31C`. -/
 theorem example31C_def :
@@ -577,8 +585,8 @@ theorem example31Matrix_eq_left_bruhat :
 /-- `example31Matrix` belongs to the open left Bruhat cell
 `leftCellDeltaOneOne example31Y1 example31Y2 example31Y3 example31D 1`. -/
 theorem example31Matrix_mem_leftCellDeltaOneOne :
-    example31Matrix ∈ leftCellDeltaOneOne example31Y1 example31Y2 example31Y3 example31D 1 :=
-  ⟨example31C, example31C_mem_gammaInftyThree, example31Matrix_eq_left_bruhat⟩
+    example31Matrix ∈ leftCellDeltaOneOne example31Y1 example31Y2 example31Y3 example31D 1 := by
+  exact ⟨example31C, example31C_mem_gammaInftyThree, example31Matrix_eq_left_bruhat⟩
 /-- `example31Matrix` lies in the open left Bruhat locus `leftLocusDeltaOneOne`. -/
 theorem example31Matrix_mem_leftLocusDeltaOneOne : example31Matrix ∈ leftLocusDeltaOneOne := by
   rw [mem_leftLocusDeltaOneOne_iff, example31Matrix_def, Matrix.wedgeTwo_two_zero]; decide

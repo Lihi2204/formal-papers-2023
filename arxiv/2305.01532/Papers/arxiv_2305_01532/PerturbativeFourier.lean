@@ -22,9 +22,9 @@ import Papers.arxiv_2305_01532.PartTwoTrigPoincare
 # Perturbative Fourier Decomposition and Tail Bounds (`arXiv:2305.01532`)
 
 Perturbative Fourier decomposition, Discrete Fourier Transform linearization, and uniform
-truncation/intermediate/tail bounds for Part 2 (Sections 6.1, 6.3, 6.4, and the $L^\infty$ bounds
-of Section 6.5) of Faulhuber and Steinerberger (*Maximal polarization for periodic configurations
-on the real line*, IMRN 2024, `arXiv:2305.01532`), proved under standard Lean axioms:
+truncation/intermediate/tail bounds for Part 2 (Sections 5.5, 5.7, 5.8, and the $L^\infty$ bounds
+of Section 5.9) of Faulhuber and Steinerberger (*Maximal polarization for periodic configurations
+on the real line*, IMRN 2024, `arXiv:2305.01532v2`), proved under standard Lean axioms:
 
 1. **Perturbative Fourier decomposition**: for configurations $x_j = j / n - \varepsilon_j$, the
    periodic theta sum decomposes into multiples of $n$ (`pertTermA`), low frequencies
@@ -55,12 +55,13 @@ on the real line*, IMRN 2024, `arXiv:2305.01532`), proved under standard Lean ax
 ## Source correspondence
 
 * `polarization_final_arxiv.tex`:
-  * Section 6.1 (, lines 621–648) and Section 6.3
-    (, lines 783–833): `pertCoeff`, `pertTermB`, `abs_pertTermB_sub_le`,
+  * Section 5.5 (`polarization_final_arxiv.tex:621-648`) and Section 5.7
+    (`polarization_final_arxiv.tex:783-833`): `pertCoeff`, `pertTermB`, `abs_pertTermB_sub_le`,
     `pertTermA`, `pertTrigG1`, `pertTrigG2`, `pertTailH`, `perturbedThetaSum_eq_add_four`,
     `abs_pertTermA_sub_equispaced_le`.
-  * Section 6.4 (, lines 846–850): `dftPert`, `norm_pertCoeff_sub_dftPert_le`.
-  * Section 6.5 (, lines 895–914): `abs_pertTrigG2_le`,
+  * Section 5.8 (`polarization_final_arxiv.tex:846-850`): `dftPert`,
+    `norm_pertCoeff_sub_dftPert_le`.
+  * Section 5.9 (`polarization_final_arxiv.tex:895-914`): `abs_pertTrigG2_le`,
     `abs_pertTailH_le`.
 
 ## Formalization Notes

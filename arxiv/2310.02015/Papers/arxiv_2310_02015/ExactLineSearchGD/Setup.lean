@@ -23,7 +23,7 @@ import Mathlib.Analysis.Calculus.LocalExtr.Basic
 # Exact Line-Search Gradient Descent: Optimality Conditions and PEP Formulation
 
 Formalization of the Performance Estimation Problem (`PEP`) setup for gradient descent with exact
-line-search from Section 5 (`\label{sec:example}`, lines 425–625) of
+line-search from Section 5 (lines 425–625) of
 Baptiste Goujaud, Aymeric Dieuleveut, and Adrien Taylor, *On Fundamental Proof Structures in
 First-Order Optimization* (`arXiv:2310.02015`, `arxiv_version.tex`).
 
@@ -65,9 +65,9 @@ First-Order Optimization* (`arXiv:2310.02015`, `arxiv_version.tex`).
 
 From `arxiv_version.tex` (`arXiv:2310.02015`):
 
-- Section 2.2 `\label{eq:cni}` (lines 176–179) and Section 5 (lines 500–501):
+- Section 2.2 Eq. `(IC)` (lines 176–179) and Section 5 (lines 500–501):
   `icMuLResidual`, `icMuLResidual_def`, `icMuLResidual_self`, `icMuLResidual_nonpos`.
-- Section 5 `\label{eq:gdls}` and orthogonality conditions (lines 430, 444–446, 476–483):
+- Section 5 Eq. `(GDLS)` and orthogonality conditions (lines 430, 444–446, 476–483):
   `IsExactLineSearchStep`, `IsExactLineSearchSeq`, `inner_grad_eq_zero_of_isExactLineSearchStep`,
   `inner_grad_sub_eq_zero_of_isExactLineSearchStep`, `isExactLineSearchStep_orthogonality`.
 - Section 5 SDP lifting matrices and vectors (lines 508–605):
@@ -97,6 +97,7 @@ section InterpolationMuL
 `f_j - f_i + ⟪g_j, x_i - x_j⟫ + (1 / (2 * L)) * ‖g_i - g_j‖ ^ 2 +`
 `(μ / (2 * (1 - μ / L))) * ‖(x_i - (1 / L) • g_i) - (x_j - (1 / L) • g_j)‖ ^ 2`,
 which is nonpositive for every `μ`-strongly convex `L`-smooth function `f` with gradient `g`. -/
+@[nolint defsWithUnderscore]
 noncomputable def icMuLResidual {E : Type*} [SeminormedAddCommGroup E] [InnerProductSpace ℝ E]
     (L μ : ℝ) (x_i g_i : E) (f_i : ℝ) (x_j g_j : E) (f_j : ℝ) : ℝ :=
   f_j - f_i + ⟪g_j, x_i - x_j⟫ + (1 / (2 * L)) * ‖g_i - g_j‖ ^ 2 +
@@ -199,8 +200,9 @@ end InterpolationMuL
 
 section LineSearchOptimality
 
-/-- Exact line-search gradient descent step (`\label{eq:gdls}`, line 430): `x₁ = x₀ + α • g x₀`
+/-- Exact line-search gradient descent step (Eq. `(GDLS)`, line 430): `x₁ = x₀ + α • g x₀`
 minimizes `f` along the line `x₀ + span {g x₀}`. -/
+@[nolint defsWithUnderscore]
 def IsExactLineSearchStep {E : Type*} [Add E] [SMul ℝ E]
     (f : E → ℝ) (g : E → E) (x₀ x₁ : E) : Prop :=
   ∃ α : ℝ, x₁ = x₀ + α • g x₀ ∧ ∀ t : ℝ, f x₁ ≤ f (x₀ + t • g x₀)
@@ -213,13 +215,14 @@ lemma isExactLineSearchStep_def {E : Type*} [Add E] [SMul ℝ E]
   rfl
 
 /-- Characterization of `IsExactLineSearchStep`. -/
-@[simp] lemma isExactLineSearchStep_iff {E : Type*} [Add E] [SMul ℝ E]
+lemma isExactLineSearchStep_iff {E : Type*} [Add E] [SMul ℝ E]
     {f : E → ℝ} {g : E → E} {x₀ x₁ : E} :
     IsExactLineSearchStep f g x₀ x₁ ↔
       ∃ α : ℝ, x₁ = x₀ + α • g x₀ ∧ ∀ t : ℝ, f x₁ ≤ f (x₀ + t • g x₀) := by
   rfl
 
 /-- Multi-step exact line-search gradient descent trajectory `x : ℕ → E`. -/
+@[nolint defsWithUnderscore]
 def IsExactLineSearchSeq {E : Type*} [Add E] [SMul ℝ E]
     (f : E → ℝ) (g : E → E) (x : ℕ → E) : Prop :=
   ∀ t : ℕ, IsExactLineSearchStep f g (x t) (x (t + 1))
@@ -231,7 +234,7 @@ lemma isExactLineSearchSeq_def {E : Type*} [Add E] [SMul ℝ E]
   rfl
 
 /-- Characterization of `IsExactLineSearchSeq`. -/
-@[simp] lemma isExactLineSearchSeq_iff {E : Type*} [Add E] [SMul ℝ E]
+lemma isExactLineSearchSeq_iff {E : Type*} [Add E] [SMul ℝ E]
     {f : E → ℝ} {g : E → E} {x : ℕ → E} :
     IsExactLineSearchSeq f g x ↔ ∀ t : ℕ, IsExactLineSearchStep f g (x t) (x (t + 1)) := by
   rfl
@@ -286,6 +289,7 @@ end LineSearchOptimality
 section GdlsPepData
 
 /-- Performance vector `v_P = (-1, 0, 1)ᵀ` (line 517) for `F = (f_★, f_0, f_1)ᵀ`. -/
+@[nolint defsWithUnderscore]
 def gdlsVP : EuclideanSpace ℝ (Fin 3) :=
   WithLp.toLp 2 ![-1, 0, 1]
 
@@ -296,6 +300,7 @@ lemma gdlsVP_def : gdlsVP = WithLp.toLp 2 ![-1, 0, 1] := by rfl
 @[simp] lemma gdlsVP_apply (i : Fin 3) : gdlsVP.ofLp i = (![-1, 0, 1] : Fin 3 → ℝ) i := by rfl
 
 /-- Performance matrix `M_P = 0_5` (line 517). -/
+@[nolint defsWithUnderscore]
 def gdlsMP : Matrix.SymmFrobenius (Fin 5) := 0
 
 /-- Definitional formula for `gdlsMP`. -/
@@ -305,6 +310,7 @@ lemma gdlsMP_def : gdlsMP = 0 := by rfl
 @[simp] lemma toMatrix_gdlsMP : gdlsMP.toMatrix = 0 := by rfl
 
 /-- Initialization vector `v_I = (-1, 1, 0)ᵀ` (line 518) for `F = (f_★, f_0, f_1)ᵀ`. -/
+@[nolint defsWithUnderscore]
 def gdlsVI : EuclideanSpace ℝ (Fin 3) :=
   WithLp.toLp 2 ![-1, 1, 0]
 
@@ -315,6 +321,7 @@ lemma gdlsVI_def : gdlsVI = WithLp.toLp 2 ![-1, 1, 0] := by rfl
 @[simp] lemma gdlsVI_apply (i : Fin 3) : gdlsVI.ofLp i = (![-1, 1, 0] : Fin 3 → ℝ) i := by rfl
 
 /-- Initialization matrix `M_I = 0_5` (line 518). -/
+@[nolint defsWithUnderscore]
 def gdlsMI : Matrix.SymmFrobenius (Fin 5) := 0
 
 /-- Definitional formula for `gdlsMI`. -/
@@ -325,6 +332,7 @@ lemma gdlsMI_def : gdlsMI = 0 := by rfl
 
 /-- Function-value vectors `v_F^{(i,j)} ∈ ℝ³` (lines 521–581) indexed by `Fin 6` in the paper's
 order `0 ↦ (★,0)`, `1 ↦ (★,1)`, `2 ↦ (0,★)`, `3 ↦ (0,1)`, `4 ↦ (1,★)`, `5 ↦ (1,0)`. -/
+@[nolint defsWithUnderscore]
 def gdlsVF (k : Fin 6) : EuclideanSpace ℝ (Fin 3) :=
   WithLp.toLp 2 <|
     match k with
@@ -460,6 +468,7 @@ private lemma gdlsMF5Raw_symm (L μ : ℝ) (i j : Fin 5) :
 
 /-- Symmetric Gram-constraint matrices `M_F^{(i,j)} ∈ Matrix.SymmFrobenius (Fin 5)` (lines 524–581)
 indexed by `Fin 6` in the paper's order `(★,0), (★,1), (0,★), (0,1), (1,★), (1,0)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def gdlsMF (L μ : ℝ) : Fin 6 → Matrix.SymmFrobenius (Fin 5)
   | 0 => mkSymm5Fn (gdlsMF0Raw L μ) (gdlsMF0Raw_symm L μ)
   | 1 => mkSymm5Fn (gdlsMF1Raw L μ) (gdlsMF1Raw_symm L μ)
@@ -550,6 +559,7 @@ private lemma toMatrix_gdlsMF_five (L μ : ℝ) (i j : Fin 5) :
     (gdlsMF L μ 5).toMatrix i j = gdlsMF5Raw L μ i j := rfl
 
 /-- Algorithm function-value vectors `v_A^{(1)} = v_A^{(2)} = 0` (lines 585–597). -/
+@[nolint defsWithUnderscore]
 def gdlsVA (_ : Fin 2) : EuclideanSpace ℝ (Fin 3) := 0
 
 /-- Definitional formula for `gdlsVA`. -/
@@ -575,6 +585,7 @@ private lemma gdlsMA1Raw_symm (i j : Fin 5) : gdlsMA1Raw i j = gdlsMA1Raw j i :=
 
 /-- Algorithm symmetric matrices `M_A^{(1)}, M_A^{(2)} ∈ Matrix.SymmFrobenius (Fin 5)`
 (lines 588–604) encoding `⟪g₁, g₀⟫ = 0` and `⟪g₁, x₁ - x₀⟫ = 0`. -/
+@[nolint defsWithUnderscore]
 noncomputable def gdlsMA : Fin 2 → Matrix.SymmFrobenius (Fin 5)
   | 0 => mkSymm5Fn gdlsMA0Raw gdlsMA0Raw_symm
   | 1 => mkSymm5Fn gdlsMA1Raw gdlsMA1Raw_symm
@@ -788,6 +799,7 @@ end GdlsPepData
 section GdlsDualCertificate
 
 /-- Exact worst-case contraction factor `τ = ((L - μ) / (L + μ)) ^ 2` (line 608). -/
+@[nolint defsWithUnderscore]
 noncomputable def gdlsTau (L μ : ℝ) : ℝ :=
   ((L - μ) / (L + μ)) ^ 2
 
@@ -795,6 +807,7 @@ noncomputable def gdlsTau (L μ : ℝ) : ℝ :=
 lemma gdlsTau_def (L μ : ℝ) : gdlsTau L μ = ((L - μ) / (L + μ)) ^ 2 := by rfl
 
 /-- Dual multipliers `λ_F` (lines 614–619) for the six `F_{μ,L}` interpolation constraints. -/
+@[nolint defsWithUnderscore]
 noncomputable def gdlsLamF (L μ : ℝ) (k : Fin 6) : ℝ :=
   if k = 0 then 2 * μ * (L - μ) / (L + μ) ^ 2
   else if k = 1 then 2 * μ / (L + μ)
@@ -818,6 +831,7 @@ lemma gdlsLamF_def (L μ : ℝ) (k : Fin 6) :
       else 0 := by rfl
 
 /-- Dual multipliers `λ_A` (lines 620–621) for the two orthogonality constraints. -/
+@[nolint defsWithUnderscore]
 noncomputable def gdlsLamA (L μ : ℝ) (l : Fin 2) : ℝ :=
   if l = 0 then 2 / (L + μ) else 1
 
@@ -831,6 +845,7 @@ lemma gdlsLamA_def (L μ : ℝ) (l : Fin 2) :
 
 /-- First rank-one factor `u₁ ∈ EuclideanSpace ℝ (Fin 5)` of the dual residual matrix
 `M_res = u₁ u₁ᵀ + u₂ u₂ᵀ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def gdlsResVec1 (L μ : ℝ) : EuclideanSpace ℝ (Fin 5) :=
   WithLp.toLp 2 fun i : Fin 5 ↦ Real.sqrt (μ * L / (2 * (L - μ))) *
     (if i = 0 then -(2 * μ / (L + μ))
@@ -860,6 +875,7 @@ lemma gdlsResVec1_def (L μ : ℝ) :
 
 /-- Second rank-one factor `u₂ ∈ EuclideanSpace ℝ (Fin 5)` of the dual residual matrix
 `M_res = u₁ u₁ᵀ + u₂ u₂ᵀ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def gdlsResVec2 (L μ : ℝ) : EuclideanSpace ℝ (Fin 5) :=
   WithLp.toLp 2 fun i : Fin 5 ↦ Real.sqrt (1 / (2 * L)) *
     (if i = 0 then 2 * μ * L / (L + μ)
@@ -967,6 +983,7 @@ theorem gdls_pepDualFeasible {L μ : ℝ} (hμ : 0 < μ) (hμL : μ < L) :
   have hL : 0 < L := hμ.trans hμL
   have hsub : 0 < L - μ := sub_pos.mpr hμL
   have hadd : 0 < L + μ := add_pos hL hμ
+  rw [pepDualFeasible_iff]
   refine ⟨?_, ?_, ?_, gdls_dual_vec_eq_zero hadd.ne', gdls_dual_mat_mem_psdCone hμ hμL⟩
   · rw [gdlsTau_def]
     positivity

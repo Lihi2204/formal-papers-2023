@@ -13,6 +13,7 @@ module
 public import Mathlib.NumberTheory.NumberField.Cyclotomic.Three
 public import Papers.arxiv_2305_08955.Units
 import PaperLib.NumberTheory.ModularityLifting.KummerExtension
+import Papers.arxiv_2305_08955.Cyclotomic
 import Mathlib.Data.Nat.Choose.Dvd
 import Mathlib.RingTheory.AdjoinRoot
 import TauCeti.FieldTheory.Kummer.Cyclic
@@ -20,7 +21,7 @@ import TauCeti.FieldTheory.Kummer.Cyclic
 /-!
 # Kummer's Lemma for Regular Primes (Section 5)
 
-This module formalizes Section 5 (*Future work*, Theorem 4 `\label{thm:Kummers_lemma}`) of Best,
+This module formalizes Section 5 (*Future work*, Theorem 4) of Best,
 Birkbeck, Brasca, and Rodriguez Boidi, *Fermat's Last Theorem for regular primes (short paper)*
 (`arXiv:2305.08955v1`), proved under standard Lean axioms.
 
@@ -44,13 +45,13 @@ Birkbeck, Brasca, and Rodriguez Boidi, *Fermat's Last Theorem for regular primes
 
 Citing `main.tex` (`arXiv:2305.08955v1`):
 
-- Section 5, Theorem 4 (`\label{thm:Kummers_lemma}`, lines 239–241):
+- Section 5, Theorem 4 (lines 239–241):
   `kummers_lemma` (repaired with `hp2 : p ≠ 2`), `not_kummers_lemma_two`, and
   `not_kummers_lemma_unrestricted`.
 
 ## Formalization Notes
 
-Theorem 4 (`\label{thm:Kummers_lemma}`, `main.tex:239-241`) reads *"Let $p$ be a regular prime and
+Theorem 4 (`main.tex:239-241`) reads *"Let $p$ be a regular prime and
 let $u \in \mathbb{Z}[\zeta_p]^\times$. If $u \equiv a \bmod p$ for some $a \in \mathbb{Z}$, then
 there exists $v \in \mathbb{Z}[\zeta_p]^\times$ such that $u = v^p$"*, without excluding $p = 2$,
 although Section 3 proves `p = 2` is regular. At $p = 2$,
@@ -481,7 +482,7 @@ theorem kummers_lemma {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2)
       exact (by decide : ¬ Nat.Prime 4) (h4 ▸ hp.out)
     let K₀ := CyclotomicField p ℚ
     have : IsCyclotomicExtension {p} ℚ K₀ := CyclotomicField.isCyclotomicExtension p ℚ
-    let φ : K ≃ₐ[ℚ] K₀ := cyclotomicExtension_algEquiv {p} ℚ K K₀
+    let φ : K ≃ₐ[ℚ] K₀ := cyclotomicExtensionAlgEquiv {p} ℚ K K₀
     let φO : 𝓞 K ≃+* 𝓞 K₀ := (RingOfIntegers.mapAlgEquiv φ).toRingEquiv
     let u₀ : (𝓞 K₀)ˣ := Units.map φO.toRingHom.toMonoidHom u
     have hcong₀ : ∃ a : ℤ, (p : 𝓞 K₀) ∣ (u₀ : 𝓞 K₀) - (a : 𝓞 K₀) := by

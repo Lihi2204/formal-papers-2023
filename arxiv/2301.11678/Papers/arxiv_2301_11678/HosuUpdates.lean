@@ -32,16 +32,16 @@ higher-order secant update (`HOSU`) in Sections 3 and 4 of `arXiv:2301.11678v2`:
 
 ## Main declarations
 
-- `Papers.«arxiv-2301.11678».weightStepVec`,
-  `Papers.«arxiv-2301.11678».exists_isUnit_weightStepVec_eq_iff`.
-- `Papers.«arxiv-2301.11678».IsHosuMinimizer`,
-  `Papers.«arxiv-2301.11678».hosuExplicitVec`, `Papers.«arxiv-2301.11678».hosuExplicit`,
-  `Papers.«arxiv-2301.11678».hosuRecursive`, `Papers.«arxiv-2301.11678».hosuUpdate`,
-  `Papers.«arxiv-2301.11678».hosuLowRankTensorVec`,
-  `Papers.«arxiv-2301.11678».IsHosuLowRankForm`.
-- `Papers.«arxiv-2301.11678».hosuExplicitVec_smul`,
-  `Papers.«arxiv-2301.11678».hosuExplicitVec_eq_lowRank`,
-  `Papers.«arxiv-2301.11678».hosuExplicitVec_apply_of_orth`.
+- `Papers.arxiv_2301_11678.weightStepVec`,
+  `Papers.arxiv_2301_11678.exists_isUnit_weightStepVec_eq_iff`.
+- `Papers.arxiv_2301_11678.IsHosuMinimizer`,
+  `Papers.arxiv_2301_11678.hosuExplicitVec`, `Papers.arxiv_2301_11678.hosuExplicit`,
+  `Papers.arxiv_2301_11678.hosuRecursive`, `Papers.arxiv_2301_11678.hosuUpdate`,
+  `Papers.arxiv_2301_11678.hosuLowRankTensorVec`,
+  `Papers.arxiv_2301_11678.IsHosuLowRankForm`.
+- `Papers.arxiv_2301_11678.hosuExplicitVec_smul`,
+  `Papers.arxiv_2301_11678.hosuExplicitVec_eq_lowRank`,
+  `Papers.arxiv_2301_11678.hosuExplicitVec_apply_of_orth`.
 
 ## Source correspondence
 

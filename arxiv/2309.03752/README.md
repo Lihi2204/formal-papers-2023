@@ -4,7 +4,7 @@ Lean 4 formalization of M. N. M. van Lieshout, *"Optimal decision rules for mark
 
 ## Formalization Notes
 
-The notes below record one mathematical statement discrepancy encountered while formalizing M. N. M. van Lieshout, *"Optimal decision rules for marked point process models"*, `arXiv:2309.03752v1` (`2023-09-07`, `mdp-arxiv.tex`).
+The notes below document the mathematical statement discrepancy, implicit non-degeneracy and realizability clarifications, and boundary conventions encountered while formalizing M. N. M. van Lieshout, *"Optimal decision rules for marked point process models"*, `arXiv:2309.03752v1` (`2023-09-07`, `mdp-arxiv.tex`).
 
 ---
 
@@ -27,6 +27,21 @@ The notes below record one mathematical statement discrepancy encountered while 
   \]
   (`Papers.arxiv_2309_03752.tildeFactor`), the theorem `Papers.arxiv_2309_03752.hardCoreFactors_mem_Icc_and_tendsto` (`Papers/arxiv_2309_03752/HardCoreBounds.lean`) proves that for all $x \in W$ and $m \in [0, K]$, both $\hat s_n(m)$ and $\tilde s_n(x, m)$ take values in $[0, K]$, are monotone nondecreasing in $n$, and converge to $\hat s(m) \in [0, K]$ and $\tilde s(x, m) \in [0, K]$ as $n \to \infty$.
 
+### 2. Non-Degeneracy Hypotheses in the $\alpha = 1$ Divergence Remark (Section 2.2)
+
+- **Source location (`arXiv:2309.03752v1`)**: `mdp-arxiv.tex`, Section 2.2, line 364.
+- **Note**: The prose remark states that for $\alpha = 1$, $v^*_1(\mathbf{x}) = \infty$, implicitly assuming a positive-area spatial window and a non-zero mean mark. On a zero-measure window ($\lvert W \rvert = 0$, e.g., $W = \{0\}$) or a point-mass mark law at zero ($\nu = \delta_0$), $v^*_1(\emptyset) = 0 \neq \infty$. Accordingly, `Papers.arxiv_2309_03752.poissonEnnrealOptValue_one_eq_top` (`Papers/arxiv_2309_03752/PoissonOptimal.lean`) explicitly requires `0 < volume W` and `0 < ∫ m : Mark K, (m : ℝ) ∂ν`, and `poissonEnnrealOptValue_one_empty_eq_zero_of_volume_zero` and `poissonEnnrealOptValue_one_empty_eq_zero_of_dirac_zero` verify the necessity of both hypotheses.
+
+### 3. Boundary Convention at $n = 0$ in the Thinning Threshold $d^*_\alpha$ (Section 2.2)
+
+- **Source location (`arXiv:2309.03752v1`)**: `mdp-arxiv.tex`, Section 2.2, Theorem 1 (lines 359–360) and Eq. (7) (lines 388–392).
+- **Note**: Theorem 1 writes $d^*_\alpha = \sup_{n \in \mathbb{N}_0} \{ \dots \}$ whose $n = 0$ term is the indeterminate quotient $0/0$, whereas Eq. (7) writes $0$ as the $n = 0$ entry of $d_n$. In Lean, `Papers.arxiv_2309_03752.logisticThresholdTerm` (`Papers/arxiv_2309_03752/LogisticThreshold.lean`) explicitly evaluates $n = 0$ to $0$, and `logisticThresholdTerm_eq_unconditional_div` and `optimalFrenchThreshold_eq_iSup_div` prove exact equality with Lean's total real division (`x / 0 = 0`) for all $n \in \mathbb{N}$.
+
+### 4. Explicit Hard-Core Birth Law Parameter (Section 3.1, Theorem 2)
+
+- **Source location (`arXiv:2309.03752v1`)**: `mdp-arxiv.tex`, Section 3.1, lines 558–562 and Theorem 2 (lines 590–633).
+- **Note**: On any compact window $W \subset \mathbb{R}^2$ with hard-core distance $K > 0$, Euclidean packing bounds cap the cardinality of every hard-core configuration (`exists_card_le_hardCorePattern`) and hence the attainable homogeneous intensity $\beta$ of a $K$-hard-core point process on $W$. Accordingly, `hardCoreDpIter_bounds` and `hardCoreOptValue_bounds` (`Papers/arxiv_2309_03752/HardCoreBounds.lean`) take an explicit birth law `(P_hc, IsHardCoreBirthLaw W K β P_hc)` parameter, while `exists_isHardCoreBirthLaw_of_le` (`Papers/arxiv_2309_03752/HardCoreBirth.lean`) constructively realizes homogeneous hard-core birth laws via Matérn Type I thinning for all $0 < \beta \le (\pi K^2 e)^{-1}$ (covering both Section 3.2 simulation regimes $\beta = 1.0$ and $\beta = 4.3$).
+
 ## Source & Attribution
 
 - **Title**: *Optimal decision rules for marked point process models*
@@ -35,17 +50,17 @@ The notes below record one mathematical statement discrepancy encountered while 
 - **Source**: https://arxiv.org/abs/2309.03752 (`arXiv:2309.03752v1`, dated `2023-09-07`; compiled LaTeX source `mdp-arxiv.tex`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`), https://creativecommons.org/licenses/by/4.0/ (legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: The original paper is licensed without warranties of any kind, as set forth in the Disclaimer of Warranties and Limitation of Liability in Section 5 of `CC BY 4.0` (https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv_2309_03752.lean` and `Papers/arxiv_2309_03752/*.lean`, together with `README.md`, constitute an AI-generated formalization adapted from `arXiv:2309.03752v1` by translating the paper's mathematical definitions, statements, and proofs into Lean 4. No endorsement by or affiliation with the original author or licensor is implied.
+- **Modifications / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv_2309_03752/*.lean`, together with `README.md`, constitute an AI-generated formalization adapted from `arXiv:2309.03752v1` by translating the paper's mathematical definitions, statements, and proofs into Lean 4. No endorsement by or affiliation with the original author or licensor is implied.
 
 ## Mathematical Scope
 
 - **Analytical coverage**: All mathematical definitions, lemmas, theorems, corollaries, dynamic programming equations, finite-horizon by-products, and boundary remarks across Sections 1–3 of `arXiv:2309.03752v1` are formalized in `namespace Papers.arxiv_2309_03752`, including constructive proofs of the discrete-time Borel-space dynamic programming propositions of Bertsekas and Shreve (*Stochastic Optimal Control: The Discrete Time Case*, Chapter 9) for finite state-dependent action sets and Campbell–Mecke expectation formulas on spatial configuration spaces.
 - **Simulation study scope (Section 3.2)**: For the simulation study (Section 3.2), both parameter regimes on $W = [0, 5]^2$ with $K = 0.1$, $\lambda = 2$, $p_d = 0.05$, $\alpha = 0.9$, and $R = 1$ — sparse ($\beta = 1.0$) and dense ($\beta = 4.3$) — are instantiated analytically via Matérn Type I thinning of homogeneous planar Poisson point processes (`exists_isHardCoreBirthLaw_sparse_sim`, `exists_isHardCoreBirthLaw_dense_sim`, `hardCore_sparse_simulation_bounds`, `hardCore_dense_simulation_bounds`), establishing non-vacuous existence of hard-core birth laws, optimal deterministic stationary policies, and finite- and infinite-horizon value bounds. The Monte Carlo numerical approximations and PostScript plots (`fig3.ps`, Figure 1) are empirical illustrations outside deductive theorem scope.
-- **Formalization note (`## Formalization Notes`)**: In Section 3.1, Corollary 1 (`mdp-arxiv.tex`, lines 767–769), the displayed supremum for $\tilde s(x, m)$ omits the birth-intensity factor $\beta$ carried by $\tilde s_n(x, m)$ in Theorem 2 (lines 624–630 and 728–730). Both the repaired monotone limit retaining $\beta$ (`hardCoreFactors_mem_Icc_and_tendsto`) and a concrete counterexample to convergence toward the $\beta$-omitted formula (`exists_hardCore_counterexample_corollary_one_noBeta`) are formalized; see `## Formalization Notes`.
+- **Formalization note (`## Formalization Notes`)**: In Section 3.1, Corollary 1 (`mdp-arxiv.tex`, lines 767–769), the displayed supremum for $\tilde s(x, m)$ omits the birth-intensity factor $\beta$ carried by $\tilde s_n(x, m)$ in Theorem 2 (lines 624–630 and 728–730). Both the repaired monotone limit retaining $\beta$ (`hardCoreFactors_mem_Icc_and_tendsto`) and a concrete counterexample to convergence toward the $\beta$-omitted formula (`exists_hardCore_counterexample_corollary_one_noBeta`) are formalized, alongside explicit documentation of the $\alpha = 1$ non-degeneracy hypotheses, the $n = 0$ threshold convention, and the hard-core birth law realizability parameter in `## Formalization Notes`.
 
 ## Module Architecture & Section Mapping
 
-All declarations reside in `namespace Papers.arxiv_2309_03752` and are re-exported by `Papers/arxiv_2309_03752.lean`.
+All declarations reside in `namespace Papers.arxiv_2309_03752` across the modules in `Papers/arxiv_2309_03752/`.
 
 | Module | Paper Sections & Results | Mathematical Content |
 |:--- |:--- |:--- |

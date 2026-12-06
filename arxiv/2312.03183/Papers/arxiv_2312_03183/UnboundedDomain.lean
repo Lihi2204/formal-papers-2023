@@ -28,7 +28,7 @@ import Mathlib.Tactic.LinearCombination
 /-!
 # Admissible Local Maxwellians on an Unbounded Spatial Domain
 
-This module formalizes Section 4.1 (`\label{sec:ubd}`, lines 601–704) of Shigeru Takata and Aoto
+This module formalizes Section 4.1 (lines 601–704) of Shigeru Takata and Aoto
 Takahashi, *Note on the summational invariant and corresponding local Maxwellian for the Enskog
 equation* (`arXiv:2312.03183`, `Note20231128.tex`), classifying rigid-flow local Maxwellian
 solutions of the Enskog equation on $D = \mathbb{R}^3$ under spatially uniform density (Case 1)
@@ -57,19 +57,19 @@ and cylindrical axial symmetry about the $z$-axis (Case 2, Subcases 2a–2d).
 ## Source correspondence
 
 * `Note20231128.tex` (`arXiv:2312.03183`):
-  - Preamble & Case 1, `\label{eq:Xind1}`–`\label{eq:Xind2}` (lines 601–617): `domainCorr_univ`,
+  - Preamble & Case 1, Eq. (34)–Eq. (35) (lines 601–617): `domainCorr_univ`,
     `sphere_integral_const_corr_eq_zero`, `unbounded_uniform_density_rigidity`,
     `unbounded_uniform_density_rigidity_modifiedPairCorr`,
     `satisfiesEnskogEqOn_univ_uniform_maxwellian`,
     `satisfiesEnskogEqOn_univ_boltzmannEnskog_uniform_maxwellian`,
     `satisfiesEnskogEqOn_univ_modifiedPairCorr_uniform_maxwellian`,
     `satisfiesEnskogEqOn_univ_modifiedPairCorr_ideal_maxwellian`.
-  - Case 2, `\label{eq:cyl1}`–`\label{eq:cyl4}` & $\omega = \mathrm{const}$ (lines 619–651):
+  - Case 2, Eq. (36a)–Eq. (36d) & $\omega = \mathrm{const}$ (lines 619–651):
     `eq_meridianReflect_of_cyl_inv`, `eq_meridianReflect_of_zRot_inv`, `gradVec_axisymmetric_cyl`,
     `unbounded_cylindrical_system_iff`, `shiftedCylRadius`, `shiftedCylRadius_eq_sqrt_xy`,
     `shiftedCylRadius_sphere_eq`, `cyl3_rhs_integral_eq_zero_of_meridianReflect`,
     `unbounded_cyl_omega_const`.
-  - Subcases 2a–2d, `\label{eq:ubd_tube}` (lines 654–701): `horizInvert`,
+  - Subcases 2a–2d, Eq. (39) (lines 654–701): `horizInvert`,
     `modifiedPairCorr_closedBall_horizInvert_of_z_only`,
     `modifiedPairCorr_centeredCylinder_horizInvert_of_z_only`,
     `modifiedPairCorr_tendsto_horizInvert_of_z_only`, `unbounded_cyl_subcase_2a`,

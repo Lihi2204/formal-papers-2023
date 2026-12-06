@@ -12,10 +12,10 @@ module
 -/
 
 public import Papers.arxiv_2308_13308.Defs
-public import Papers.arxiv_2308_13308.AdaptedCalculus
-public import Papers.arxiv_2308_13308.DConnection
 public import Papers.arxiv_2308_13308.Curvature
 
+import Papers.arxiv_2308_13308.AdaptedCalculus
+import Papers.arxiv_2308_13308.DConnection
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.FDeriv.Linear
@@ -31,7 +31,7 @@ Formalizes the horizontal, vertical, and base Ricci curvature tensors (`R_{νρ}
 `K_{νρ}`), the corresponding curvature scalars (`R`, `S`, `K`, `ℛ`), symmetry of the base and
 vertical Ricci tensors (and horizontal Ricci symmetry for integrable nonlinear connections), the
 repaired general-`n` conformal decomposition theorems, and the paper's stated contraction formulas
-from Section 2 (`\label{sec2}`, Eqs. (241)--(284)) of *Anisotropic Conformal Dark Gravity on the
+from Section 2 (Eqs. (241)--(284)) of *Anisotropic Conformal Dark Gravity on the
 Lorentz Tangent Bundle Spacetime* (`arXiv:2308.13308v1`).
 
 ## Main declarations
@@ -53,7 +53,7 @@ Lorentz Tangent Bundle Spacetime* (`arXiv:2308.13308v1`).
 
 ## Source correspondence
 
-* `apssamp.tex` (`\label{sec2}`, Eqs. (241)--(284)): Ricci contractions `(R_{νρ}, K_{νρ}, S_{bc})`
+* `apssamp.tex` (Sec. 2, Eqs. (241)--(284)): Ricci contractions `(R_{νρ}, K_{νρ}, S_{bc})`
   and curvature scalars `(R, K, S, ℛ)`.
 
 ## Formalization Notes
@@ -84,6 +84,7 @@ variable (γ : EuclideanSpace ℝ (Fin n) →
   (x : EuclideanSpace ℝ (Fin n))
 
 /-- Base Riemannian Ricci tensor `K_{νρ} = ∑ μ, K_ν^μ_{ρμ}` (Eq. (253)). -/
+@[nolint defsWithUnderscore]
 def baseRicci (nu rho : Fin n) : ℝ :=
   ∑ mu : Fin n, baseRiemannK γ x nu mu rho mu
 
@@ -92,6 +93,7 @@ theorem baseRicci_def (nu rho : Fin n) :
     baseRicci γ x nu rho = ∑ mu : Fin n, baseRiemannK γ x nu mu rho mu := by rfl
 
 /-- Horizontal Ricci curvature d-tensor `R_{νρ} = ∑ μ, R_ν^μ_{ρμ}` (Eq. (241)). -/
+@[nolint defsWithUnderscore]
 def horizRicci (nu rho : Fin n) : ℝ :=
   ∑ mu : Fin n, horizCurvR γ N f p nu mu rho mu
 
@@ -100,6 +102,7 @@ theorem horizRicci_def (nu rho : Fin n) :
     horizRicci γ N f p nu rho = ∑ mu : Fin n, horizCurvR γ N f p nu mu rho mu := by rfl
 
 /-- Vertical Ricci curvature d-tensor `S_{bc} = ∑ a, S_b^a_{ca}` (Eq. (257) contraction). -/
+@[nolint defsWithUnderscore]
 def vertRicci (b c : Fin n) : ℝ :=
   ∑ a : Fin n, vertCurvS γ f p b a c a
 
@@ -108,6 +111,7 @@ theorem vertRicci_def (b c : Fin n) :
     vertRicci γ f p b c = ∑ a : Fin n, vertCurvS γ f p b a c a := by rfl
 
 /-- Base Riemannian scalar curvature `K = ∑ ν, ∑ ρ, γ^{νρ} K_{νρ}` (Eq. (275)). -/
+@[nolint defsWithUnderscore]
 def baseScalarK : ℝ :=
   ∑ nu : Fin n, ∑ rho : Fin n, metricInv γ x nu rho * baseRicci γ x nu rho
 
@@ -117,6 +121,7 @@ theorem baseScalarK_def :
       ∑ nu : Fin n, ∑ rho : Fin n, metricInv γ x nu rho * baseRicci γ x nu rho := by rfl
 
 /-- Horizontal scalar curvature `R = ∑ ν, ∑ ρ, g^{νρ} R_{νρ}` (Eq. (265)). -/
+@[nolint defsWithUnderscore]
 def horizScalarR : ℝ :=
   ∑ nu : Fin n, ∑ rho : Fin n, conformalMetricInv γ f p nu rho * horizRicci γ N f p nu rho
 
@@ -127,6 +132,7 @@ theorem horizScalarR_def :
         conformalMetricInv γ f p nu rho * horizRicci γ N f p nu rho := by rfl
 
 /-- Vertical scalar curvature `S = ∑ b, ∑ c, g^{bc} S_{bc}` (Eq. (279)). -/
+@[nolint defsWithUnderscore]
 def vertScalarS : ℝ :=
   ∑ b : Fin n, ∑ c : Fin n, conformalMetricInv γ f p b c * vertRicci γ f p b c
 
@@ -136,6 +142,7 @@ theorem vertScalarS_def :
       ∑ b : Fin n, ∑ c : Fin n, conformalMetricInv γ f p b c * vertRicci γ f p b c := by rfl
 
 /-- Total bundle scalar curvature `ℛ = R + S` (Eq. (261)). -/
+@[nolint defsWithUnderscore]
 def bundleScalarR : ℝ :=
   horizScalarR γ N f p + vertScalarS γ f p
 
@@ -157,6 +164,7 @@ variable (γ : EuclideanSpace ℝ (Fin n) →
   (p : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n))
 
 /-- Base-covariant adapted horizontal Hessian `∇_ρ (δ_ν f)` of `f`. -/
+@[nolint defsWithUnderscore]
 def horizCovDerivF (rho nu : Fin n) : ℝ :=
   adaptedDeriv N (fun q ↦ adaptedDeriv N f nu q) rho p -
     ∑ kap : Fin n, baseChristoffel γ p.1 kap nu rho * adaptedDeriv N f kap p
@@ -168,6 +176,7 @@ theorem horizCovDerivF_def (rho nu : Fin n) :
         ∑ kap : Fin n, baseChristoffel γ p.1 kap nu rho * adaptedDeriv N f kap p := by rfl
 
 /-- Adapted horizontal Laplacian `Δ_H f = ∑ a, ∑ b, γ^{ab} ∇_a (δ_b f)`. -/
+@[nolint defsWithUnderscore]
 def horizLaplacianF : ℝ :=
   ∑ a : Fin n, ∑ b : Fin n, metricInv γ p.1 a b * horizCovDerivF γ N f p a b
 
@@ -177,6 +186,7 @@ theorem horizLaplacianF_def :
       ∑ a : Fin n, ∑ b : Fin n, metricInv γ p.1 a b * horizCovDerivF γ N f p a b := by rfl
 
 /-- Adapted horizontal squared gradient `|∇_H f|² = ∑ a, ∑ b, γ^{ab} (δ_a f) (δ_b f)`. -/
+@[nolint defsWithUnderscore]
 def horizGradSqF : ℝ :=
   ∑ a : Fin n, ∑ b : Fin n, metricInv γ p.1 a b * adaptedDeriv N f a p * adaptedDeriv N f b p
 
@@ -187,6 +197,7 @@ theorem horizGradSqF_def :
         metricInv γ p.1 a b * adaptedDeriv N f a p * adaptedDeriv N f b p := by rfl
 
 /-- Vertical coordinate Laplacian `Δ_V f = ∑ a, ∑ b, γ^{ab} ∂̄_a (∂̄_b f)`. -/
+@[nolint defsWithUnderscore]
 def vertLaplacianF : ℝ :=
   ∑ a : Fin n, ∑ b : Fin n, metricInv γ p.1 a b * vertPartial (vertPartial f b) a p
 
@@ -196,6 +207,7 @@ theorem vertLaplacianF_def :
       ∑ a : Fin n, ∑ b : Fin n, metricInv γ p.1 a b * vertPartial (vertPartial f b) a p := by rfl
 
 /-- Vertical squared gradient `|∇_V f|² = ∑ a, ∑ b, γ^{ab} (∂̄_a f) (∂̄_b f)`. -/
+@[nolint defsWithUnderscore]
 def vertGradSqF : ℝ :=
   ∑ a : Fin n, ∑ b : Fin n, metricInv γ p.1 a b * vertPartial f a p * vertPartial f b p
 
@@ -207,6 +219,7 @@ theorem vertGradSqF_def :
 
 /-- Repaired linear horizontal Ricci correction `𝓛_{νρ}` obtained by contracting
 `curvDecompL γ N f p nu mu rho mu` over `μ`. -/
+@[nolint defsWithUnderscore]
 def repairedRicciL (nu rho : Fin n) : ℝ :=
   -((n : ℝ) - 1) * horizCovDerivF γ N f p rho nu + horizCovDerivF γ N f p nu rho -
     metricMatrix γ p.1 nu rho * horizLaplacianF γ N f p +
@@ -221,6 +234,7 @@ theorem repairedRicciL_def (nu rho : Fin n) :
 
 /-- Repaired quadratic horizontal Ricci correction `M_{νρ}` obtained by contracting
 `curvDecompM γ N f p nu mu rho mu` over `μ`. -/
+@[nolint defsWithUnderscore]
 def repairedRicciM (nu rho : Fin n) : ℝ :=
   ((n : ℝ) - 2) *
     (adaptedDeriv N f nu p * adaptedDeriv N f rho p -
@@ -1227,6 +1241,7 @@ variable (γ : EuclideanSpace ℝ (Fin n) →
   (p : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n))
 
 /-- Paper's stated linear horizontal Ricci piece `𝓛_{νρ}` (Eq. (245)). -/
+@[nolint defsWithUnderscore]
 def paperRicciL (nu rho : Fin n) : ℝ :=
   (adaptedDeriv N (fun q ↦ adaptedDeriv N f rho q) nu p -
       adaptedDeriv N (fun q ↦ adaptedDeriv N f nu q) rho p) +
@@ -1282,6 +1297,7 @@ theorem paperRicciL_def (nu rho : Fin n) :
         ∑ c : Fin n, nonlinIntegrability N p c rho nu * vertPartial f c p := by rfl
 
 /-- Paper's stated quadratic horizontal Ricci piece `M_{νρ}` (Eq. (249)). -/
+@[nolint defsWithUnderscore]
 def paperRicciM (nu rho : Fin n) : ℝ :=
   ∑ mu : Fin n, ∑ lam : Fin n,
     (metricMatrix γ p.1 nu rho * metricInv γ p.1 mu lam * adaptedDeriv N f mu p -
@@ -1297,6 +1313,7 @@ theorem paperRicciM_def (nu rho : Fin n) :
           adaptedDeriv N f lam p := by rfl
 
 /-- Paper's stated vertical Ricci tensor `S_{bc}` (Eq. (257)). -/
+@[nolint defsWithUnderscore]
 def paperVertRicci (b c : Fin n) : ℝ :=
   4⁻¹ * (2 * ∑ a : Fin n, ∑ d : Fin n,
       (metricMatrix γ p.1 b a * metricInv γ p.1 a d * vertPartial (vertPartial f d) c p -
@@ -1317,6 +1334,7 @@ theorem paperVertRicci_def (b c : Fin n) :
           vertPartial f d p) := by rfl
 
 /-- Paper's stated linear horizontal scalar piece `𝓛` (Eqs. (269)--(270)). -/
+@[nolint defsWithUnderscore]
 def paperScalarL : ℝ :=
   -((n : ℝ) - 1) * ∑ mu : Fin n, ∑ lam : Fin n,
       metricInv γ p.1 mu lam * adaptedDeriv N (fun q ↦ adaptedDeriv N f lam q) mu p +
@@ -1360,6 +1378,7 @@ theorem paperScalarL_def :
           metricInv γ p.1 nu rho * nonlinIntegrability N p c rho nu * vertPartial f c p := by rfl
 
 /-- Paper's stated quadratic horizontal scalar piece `M` (Eq. (271)). -/
+@[nolint defsWithUnderscore]
 def paperScalarM : ℝ :=
   Real.exp (-f p) / 4 * ((n : ℝ) - 1) *
     ∑ mu : Fin n, ∑ lam : Fin n,
@@ -1373,6 +1392,7 @@ theorem paperScalarM_def :
           metricInv γ p.1 mu lam * adaptedDeriv N f mu p * adaptedDeriv N f lam p := by rfl
 
 /-- Paper's stated auxiliary vertical scalar `S̃` (Eq. (283)). -/
+@[nolint defsWithUnderscore]
 def paperVertScalarSTilde : ℝ :=
   3⁻¹ * (-2 * ((n : ℝ) - 1) * vertLaplacianF γ f p + ((n : ℝ) - 1) * vertGradSqF γ f p)
 
@@ -1383,6 +1403,7 @@ theorem paperVertScalarSTilde_def :
         ((n : ℝ) - 1) * vertGradSqF γ f p) := by rfl
 
 /-- Paper's stated vertical scalar curvature `S = (3/4) e^{-f} S̃` (Eq. (279)). -/
+@[nolint defsWithUnderscore]
 def paperVertScalarS : ℝ :=
   3 / 4 * Real.exp (-f p) * paperVertScalarSTilde γ f p
 

@@ -58,7 +58,7 @@ nucleotide diversity $\pi$) of Kaj, Mugal, and Müller (`arXiv:2302.07542`).
   (`eq:frequency_only`) can fail when $f(0+) = 0$ and $f > 0$ on $(0, 1/N)$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2302_07542
 
@@ -648,7 +648,9 @@ theorem theorem_two_part_two_integrable {L : ℕ} (hL : 0 < L)
 
 /-- Corollary 2 (`cor:equal_mutation_rates`, lines 891–913): under homogeneous mutation rates
 $\theta_u = \theta$ for all $u \in \mathcal{V}$, the selection-independent upper bounds coincide
-with the neutral bounds with constant $\theta$. -/
+with the neutral bounds with constant $\theta$. The finite-$N$ bound holds without requiring
+$\int_0^1 y^{-1} f(y)\,dy < \infty$ (covering e.g. $f = 1$ on $(0, 1]$), while the full $[0, 1]$
+integrable bound follows under `IntervalIntegrable (fun y ↦ f y / y) volume 0 1`. -/
 theorem corollary_two_equal_mutation_rates [Nonempty V] {L : ℕ} (hL : 0 < L)
     {theta : V → V → ℝ} {thetaVal : ℝ} (hhom : IsHomogeneousMutation theta thetaVal)
     {gamma : Fin L → V → V → ℝ} {eta : Fin L → V → ℝ}
@@ -659,7 +661,7 @@ theorem corollary_two_equal_mutation_rates [Nonempty V] {L : ℕ} (hL : 0 < L)
     (hN_omega : ∀ j u v, u ≠ v → scaledFixationFactor (gamma j u v) ≤ N)
     {f : ℝ → ℝ} (hf_nn : ∀ y ∈ Icc (0 : ℝ) 1, 0 ≤ f y)
     (hf_int : IntervalIntegrable f volume 0 (1 / N))
-    (hf_div_full : IntervalIntegrable (fun y : ℝ ↦ f y / y) volume 0 1) :
+    (hf_div_int : IntervalIntegrable (fun y : ℝ ↦ f y / y) volume (1 / N) 1) :
     let F_edge : V → V → ℝ → ℝ := fun u v y ↦ if u = v then 0 else f y
     avgBoundaryMutationRate theta eta = thetaVal ∧
       thetaVal / (1 + 2 * (1 + Real.log N) * thetaVal / (L : ℝ)) ≤
@@ -668,8 +670,9 @@ theorem corollary_two_equal_mutation_rates [Nonempty V] {L : ℕ} (hL : 0 < L)
       multiLocusApproxMean theta gamma eta N F_edge ≤
         2 * thetaVal *
           ((N * ∫ y in (0 : ℝ)..(1 / N), f y) + ∫ y in (1 / N)..1, f y / y) ∧
-      multiLocusApproxMean theta gamma eta N F_edge ≤
-        2 * thetaVal * (∫ y in (0 : ℝ)..1, f y / y) := by
+      (IntervalIntegrable (fun y : ℝ ↦ f y / y) volume 0 1 →
+        multiLocusApproxMean theta gamma eta N F_edge ≤
+          2 * thetaVal * (∫ y in (0 : ℝ)..1, f y / y)) := by
   intro F_edge
   have hsum : ∀ j, ∑ u, eta j u = 1 := fun j ↦ (hdb j).2.1
   have havg := avgBoundaryMutationRate_of_homogeneous hL hhom hsum
@@ -683,18 +686,14 @@ theorem corollary_two_equal_mutation_rates [Nonempty V] {L : ℕ} (hL : 0 < L)
   have hp1 := theorem_two_part_one_of_siteApproxNorm_ge_one hL htheta hanti hdb hN.le fun j ↦
     one_le_siteApproxNorm_of_scaledFixationFactor_le hL htheta hanti hdb j hN.le (hN_omega j)
   rw [hmin, hmax, havg] at hp1
-  have h1N_pos : 0 < 1 / N := one_div_pos.mpr (by linarith)
-  have h1N_lt1 : 1 / N < 1 := (div_lt_one (by linarith)).mpr hN
-  have hf_div_2 : IntervalIntegrable (fun y : ℝ ↦ f y / y) volume (1 / N) 1 :=
-    hf_div_full.mono_set (by
-      rw [Set.uIcc_of_le zero_le_one, Set.uIcc_of_le h1N_lt1.le]
-      exact Icc_subset_Icc_left h1N_pos.le)
   have hfin := theorem_two_part_two_finite_N hL htheta hanti hdb hN hN_omega
-    hf_nn hf_int hf_div_2
+    hf_nn hf_int hf_div_int
+  rw [havg] at hfin
+  refine ⟨havg, hp1.1, hp1.2.1, hfin.2.1.trans hfin.2.2, fun hf_div_full ↦ ?_⟩
   have hint := theorem_two_part_two_integrable hL htheta hanti hdb hN hN_omega
     hf_nn hf_int hf_div_full
-  rw [havg] at hfin hint
-  exact ⟨havg, hp1.1, hp1.2.1, hfin.2.1.trans hfin.2.2, hint.2.1.trans hint.2.2⟩
+  rw [havg] at hint
+  exact hint.2.1.trans hint.2.2
 
 end SelectionUpperBoundsPartTwo
 
@@ -704,7 +703,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 
 /-- Expected number of polymorphic sites $\sum_{j=1}^L \frac{\Omega_N^j - 1}{\Omega_N^j}$ in a
 sequence of length $L$ (Section 4.2, line 1093). -/
-noncomputable def expectedPolymorphicSites {L : ℕ} (theta : V → V → ℝ)
+@[expose] noncomputable def expectedPolymorphicSites {L : ℕ} (theta : V → V → ℝ)
     (gamma : Fin L → V → V → ℝ) (eta : Fin L → V → ℝ) (N : ℝ) : ℝ :=
   ∑ j : Fin L, (siteApproxNorm theta gamma eta N j - 1) / siteApproxNorm theta gamma eta N j
 
@@ -946,7 +945,7 @@ theorem sampleSegregatingSites_le {L : ℕ} (hL : 0 < L)
 
 /-- Expected pairwise nucleotide diversity $\pi = \mathbb{E}_N \langle \mathcal{X}_\infty, h_m
 \rangle / L$ per site with $h_m(y) = 2 y (1 - y)$ (Section 4.2, line 1084). -/
-noncomputable def geneticDiversity {L : ℕ} (theta : V → V → ℝ)
+@[expose] noncomputable def geneticDiversity {L : ℕ} (theta : V → V → ℝ)
     (gamma : Fin L → V → V → ℝ) (eta : Fin L → V → ℝ) (N : ℝ) : ℝ :=
   multiLocusApproxMean theta gamma eta N
     (fun u v y ↦ if u = v then 0 else pairwiseDiversityKernel y) / (L : ℝ)
@@ -988,7 +987,7 @@ functionals in Section 4.2 (line 1076):
 $$\mathbb{E}_N^{\mathrm{asymp}} \langle \mathcal{X}_\infty, f \rangle =
 \sum_{j=1}^L \sum_{u \ne v} \frac{2\eta_u^j \theta_{uv}}{L \Omega_N^j}
 \int_0^1 \frac{f(y)}{y} \omega_{\gamma_{uv}^j} J_{uv}^j(y)\,dy.$$ -/
-noncomputable def asymptoticMultiLocusMean {L : ℕ} (theta : V → V → ℝ)
+@[expose] noncomputable def asymptoticMultiLocusMean {L : ℕ} (theta : V → V → ℝ)
     (gamma : Fin L → V → V → ℝ) (eta : Fin L → V → ℝ) (N : ℝ)
     (f : ℝ → ℝ) : ℝ :=
   ∑ j : Fin L, ∑ u : V, ∑ v ∈ Finset.univ.erase u,
@@ -1176,7 +1175,7 @@ theorem asymptoticMultiLocusMean_eq_pair_sum {L : ℕ} (hL : 0 < L)
 
 /-- Asymptotic genetic diversity $\pi^{\mathrm{asymp}} = \mathbb{E}_N^{\mathrm{asymp}}
 \langle \mathcal{X}_\infty, h_m \rangle / L$ per site (Section 4.2, line 1084). -/
-noncomputable def asymptoticGeneticDiversity {L : ℕ} (theta : V → V → ℝ)
+@[expose] noncomputable def asymptoticGeneticDiversity {L : ℕ} (theta : V → V → ℝ)
     (gamma : Fin L → V → V → ℝ) (eta : Fin L → V → ℝ) (N : ℝ) : ℝ :=
   asymptoticMultiLocusMean theta gamma eta N pairwiseDiversityKernel / (L : ℝ)
 

@@ -22,7 +22,7 @@ import Mathlib.Data.ZMod.Basic
 # Restricted Direct Products and Their Character Duals
 
 This module formalizes Sections 1.1 and 1.2 of Subham De, *Meromorphic Continuation Of Global
-Zeta Function For Number Fields* (`arXiv:2307.12007v1`), in Lean with standard axioms.
+Zeta Function For Number Fields* (`arXiv:2307.12007v1`), in Lean with standard Lean axioms.
 
 Given an index type `I`, a finite subset `I_inf : Finset I` of distinguished places, a family of
 topological groups `G : I → Type*`, and subgroups `H : ∀ ν, Subgroup (G ν)` used at indices
@@ -65,31 +65,31 @@ relative to `refSubgroup I_inf H`, which equals `⊤` on `I_inf` and `H ν` outs
 
 ## Source correspondence
 
-* Section 1.1 (`arXiv:2307.12007v1`, lines 156–176): `\label{def1}` (eq. `\label{1}`) →
-  `RestrictedDirectProduct`, `refSubgroup`, `stageSubgroup`, `stageSubgroupEquiv`; `\label{rmk1}` →
+* Section 1.1 (`arXiv:2307.12007v1`, lines 156–176): Definition 1.1.1 (eq. (1.1)) →
+  `RestrictedDirectProduct`, `refSubgroup`, `stageSubgroup`, `stageSubgroupEquiv`; Remark 1.1.1 →
   `isTopologicalGroup_restrictedDirectProduct`, `hasBasis_nhds_one`,
-  `not_isInducing_coe_restrictedDirectProduct`; `\label{prop1}` →
+  `not_isInducing_coe_restrictedDirectProduct`; Proposition 1.1.2 →
   `locallyCompactSpace_restrictedDirectProduct`, `isCompact_closure_iff_exists_compact_box`,
   `isCompact_closure_subgroup_iff_exists_compact_box`.
-* Section 1.2 (`arXiv:2307.12007v1`, lines 178–205): `\label{def2}` → `GroupCharacter`;
-  `\label{lemma1}` → `eventually_character_eq_one_on_subgroup`,
-  `eventually_character_singleFactor_eq_one`, `character_eq_finprod_singleFactor`; `\label{lemma2}`
-  → `restrictedCharacter`, `restrictedCharacter_apply`, `restrictedCharacter_singleFactor`;
-  unlabelled dual restricted-product theorem (eq. `\label{3}`, lines 195–204) → `charAnnihilator`,
+* Section 1.2 (`arXiv:2307.12007v1`, lines 178–205): Definition 1.2.1 → `GroupCharacter`;
+  Lemma 1.2.1 → `eventually_character_eq_one_on_subgroup`,
+  `eventually_character_singleFactor_eq_one`, `character_eq_finprod_singleFactor`; Lemma 1.2.2 →
+  `restrictedCharacter`, `restrictedCharacter_apply`, `restrictedCharacter_singleFactor`;
+  Theorem 1.2.3 (eq. (1.3), lines 195–204) → `charAnnihilator`,
   `groupCharacterRestrictedMulEquiv`, `groupCharacterRestrictedEquiv`,
   `pontryaginDualRestrictedEquiv`.
 
 ## Formalization notes
 
-* In `arXiv:2307.12007v1`, `\label{def1}` (line 161), `\label{rmk1}` (line 166), `\label{prop1}`
-  (line 173), `\label{lemma1}` (line 185), and `\label{lemma2}` (line 192) write `"for infinitely
+* In `arXiv:2307.12007v1`, Definition 1.1.1 (line 161), Remark 1.1.1 (line 166), Proposition 1.1.2
+  (line 173), Lemma 1.2.1 (line 185), and Lemma 1.2.2 (line 192) write `"for infinitely
   many \nu"` where standard restricted-product conditions require `"for all but finitely many \nu"`
-  (`Filter.cofinite`; note that `\label{lemma1}` line 185 itself states `"all but finitely many
+  (`Filter.cofinite`; note that Lemma 1.2.1 line 185 itself states `"all but finitely many
   H_\nu"` in the preceding sentence). Section 6 records concrete counterexamples on locally compact
   Hausdorff groups with compact open subgroups showing that literal `"infinitely many"` fails
   multiplicative closure, neighborhood-basis membership, compact closure, and character assembly;
   all main results are formalized with `∀ᶠ ν in Filter.cofinite`.
-* In `\label{lemma2}` (line 192), `$\chi \in \mathrm{Hom}_{cont.}(G_\nu, \mathbb{C}^*)$` has a stray
+* In Lemma 1.2.2 (line 192), `$\chi \in \mathrm{Hom}_{cont.}(G_\nu, \mathbb{C}^*)$` has a stray
   subscript `$\nu$`; `restrictedCharacter` has domain $G$, the restricted direct product.
 -/
 
@@ -111,7 +111,7 @@ variable {I : Type*} (I_inf : Finset I) {G : I → Type*} [∀ ν, Group (G ν)]
 
 /-- Reference subgroup family associated to a finite exceptional index set `I_inf` and local
 subgroups `H`: equals `⊤` at `ν ∈ I_inf` and `H ν` at `ν ∉ I_inf`. -/
-@[expose] def refSubgroup (ν : I) : Subgroup (G ν) :=
+@[expose, nolint defsWithUnderscore] def refSubgroup (ν : I) : Subgroup (G ν) :=
   @ite _ (ν ∈ I_inf) (Classical.propDecidable _) ⊤ (H ν)
 
 lemma refSubgroup_def (ν : I) :
@@ -146,6 +146,7 @@ variable (G) in
 /-- The **restricted direct product** $\prod'_{\nu \in I} G_\nu$ of a family of groups `G` with
 respect to subgroups `H ν` away from a finite index set `I_inf`, modeled on Mathlib's
 `RestrictedProduct` over `Filter.cofinite`. -/
+@[nolint defsWithUnderscore]
 abbrev RestrictedDirectProduct : Type _ := Πʳ ν, [G ν, (refSubgroup I_inf H ν : Set (G ν))]
 
 /-- Coordinatewise characterization of the range of `RestrictedDirectProduct` inside `∀ ν, G ν`. -/
@@ -170,7 +171,7 @@ theorem eventually_isCompact_refSubgroup [∀ ν, TopologicalSpace (G ν)]
 
 /-- Continuous monoid homomorphism embedding a single coordinate factor `G ν` into
 `RestrictedDirectProduct I_inf G H`, without requiring a `DecidableEq I` parameter. -/
-def singleFactor [∀ ν, TopologicalSpace (G ν)] (ν : I) :
+@[nolint defsWithUnderscore] def singleFactor [∀ ν, TopologicalSpace (G ν)] (ν : I) :
     G ν →ₜ* RestrictedDirectProduct I_inf G H :=
   let _ : DecidableEq I := Classical.decEq I
   { RestrictedProduct.mulSingleMonoidHom (refSubgroup I_inf H) ν with
@@ -200,7 +201,8 @@ theorem singleFactor_eq_mulSingle [DecidableEq I] [∀ ν, TopologicalSpace (G �
 /-- The finite-stage subgroup $G_S \le \prod'_\nu G_\nu$ indexed by `S : Finset I`, consisting of
 elements whose coordinates outside `S` lie in `refSubgroup I_inf H ν` (and hence in `H ν` whenever
 `I_inf ⊆ S`). -/
-@[expose] def stageSubgroup (S : Finset I) : Subgroup (RestrictedDirectProduct I_inf G H) where
+@[expose, nolint defsWithUnderscore]
+def stageSubgroup (S : Finset I) : Subgroup (RestrictedDirectProduct I_inf G H) where
   carrier := {x | ∀ ν ∉ S, x ν ∈ refSubgroup I_inf H ν}
   one_mem' := by exact fun _ _ ↦ one_mem _
   mul_mem' := by exact fun hx hy ν hν ↦ mul_mem (hx ν hν) (hy ν hν)
@@ -250,7 +252,7 @@ theorem isOpen_stageSubgroup [∀ ν, TopologicalSpace (G ν)]
 
 /-- Auxiliary coordinate map assembling `(∀ ν : S, G ν) × (∀ ν : {ν // ν ∉ S}, H ν)` into `∀ ν, G ν`
 without requiring `DecidableEq I`. -/
-def stageInvCoord {S : Finset I}
+@[nolint defsWithUnderscore] def stageInvCoord {S : Finset I}
     (p : (∀ ν : S, G ν) × (∀ ν : {ν // ν ∉ S}, H ν)) (ν : I) : G ν :=
   @dite _ (ν ∈ S) (Classical.propDecidable _) (fun hν ↦ p.1 ⟨ν, hν⟩) (fun hν ↦ (p.2 ⟨ν, hν⟩).1)
 
@@ -267,6 +269,7 @@ private lemma stageInvCoord_of_notMem {S : Finset I}
 /-- Canonical topological group isomorphism
 $G_S \simeq \prod_{\nu \in S} G_\nu \times \prod_{\nu \notin S} H_\nu$ for any finite set of
 indices `S` containing `I_inf`. -/
+@[nolint defsWithUnderscore]
 def stageSubgroupEquiv [∀ ν, TopologicalSpace (G ν)] (S : Finset I) (hS : I_inf ⊆ S) :
     stageSubgroup I_inf H S ≃ₜ* ((∀ ν : S, G ν) × (∀ ν : {ν // ν ∉ S}, H ν)) where
   toFun x := (fun ν ↦ x.1 ν.1, fun ν ↦ ⟨x.1 ν.1, by
@@ -548,6 +551,7 @@ end LocallyCompact
 
 /-- A **character** of a topological monoid or group `G₀` is a continuous multiplicative
 homomorphism `G₀ →ₜ* ℂˣ` into the multiplicative group of nonzero complex numbers. -/
+@[nolint defsWithUnderscore]
 abbrev GroupCharacter (G₀ : Type*) [Monoid G₀] [TopologicalSpace G₀] : Type _ := G₀ →ₜ* ℂˣ
 
 section Characters
@@ -614,6 +618,7 @@ private lemma continuous_finset_prod_hom {X A ι : Type*} [TopologicalSpace X] [
 /-- Assembly of a family of continuous homomorphisms `φ : ∀ ν, G ν →ₜ* A` into a commutative
 topological group `A`, trivial on `H ν` for cofinitely many `ν`, into a continuous homomorphism on
 `RestrictedDirectProduct I_inf G H`. -/
+@[nolint defsWithUnderscore]
 def assembleRestrictedHom {I : Type*} (I_inf : Finset I) {G : I → Type*}
     [∀ ν, Group (G ν)] [∀ ν, TopologicalSpace (G ν)] (H : ∀ ν, Subgroup (G ν))
     {A : Type*} [CommGroup A] [TopologicalSpace A] [ContinuousMul A]
@@ -775,7 +780,7 @@ theorem character_eq_finprod_singleFactor
 /-- **Assembly of local complex characters**: a family of continuous characters
 `χ : ∀ ν, GroupCharacter (G ν)` satisfying `χ ν = 1` on `H ν` for all but finitely many `ν`
 defines a continuous character `y ↦ ∏ᶠ ν, χ ν (y ν)` on `RestrictedDirectProduct I_inf G H`. -/
-def restrictedCharacter (χ : ∀ ν, GroupCharacter (G ν))
+@[nolint defsWithUnderscore] def restrictedCharacter (χ : ∀ ν, GroupCharacter (G ν))
     (hχ : ∀ᶠ ν in cofinite, ∀ h ∈ H ν, χ ν h = 1) :
     GroupCharacter (RestrictedDirectProduct I_inf G H) :=
   assembleRestrictedHom I_inf H χ hχ
@@ -809,6 +814,7 @@ section DualIsomorphism
 
 /-- The **character annihilator subgroup** $K(G_0, H_0) \le \mathrm{Hom}_{\mathrm{cont}}(G_0,
 \mathbb{C}^\times)$ consisting of continuous complex characters vanishing identically on $H_0$. -/
+@[nolint defsWithUnderscore]
 def charAnnihilator (G₀ : Type*) [Group G₀] [TopologicalSpace G₀] (H₀ : Subgroup G₀) :
     Subgroup (GroupCharacter G₀) where
   carrier := {χ : GroupCharacter G₀ | ∀ h ∈ H₀, χ h = 1}
@@ -952,7 +958,7 @@ variable {I : Type*} (I_inf : Finset I) {G : I → Type*} [∀ ν, Group (G ν)]
 `H ν` is open for all `ν ∉ I_inf`, `GroupCharacter (RestrictedDirectProduct I_inf G H)` is
 canonically isomorphic as a group to the restricted direct product of `GroupCharacter (G ν)` with
 respect to `charAnnihilator (G ν) (H ν)`. -/
-def groupCharacterRestrictedMulEquiv
+@[nolint defsWithUnderscore] def groupCharacterRestrictedMulEquiv
     (hOpen : ∀ ν ∉ I_inf, IsOpen (H ν : Set (G ν))) :
     GroupCharacter (RestrictedDirectProduct I_inf G H) ≃*
       RestrictedDirectProduct I_inf (fun ν ↦ GroupCharacter (G ν))
@@ -1007,7 +1013,7 @@ every `G ν` is locally compact and every `H ν` (`ν ∉ I_inf`) is compact and
 `GroupCharacter (RestrictedDirectProduct I_inf G H)` is canonically isomorphic as a topological
 group to the restricted direct product of `GroupCharacter (G ν)` relative to
 `charAnnihilator (G ν) (H ν)`. -/
-def groupCharacterRestrictedEquiv [∀ ν, LocallyCompactSpace (G ν)]
+@[nolint defsWithUnderscore] def groupCharacterRestrictedEquiv [∀ ν, LocallyCompactSpace (G ν)]
     (hOpen : ∀ ν ∉ I_inf, IsOpen (H ν : Set (G ν)))
     (hCompact : ∀ ν ∉ I_inf, IsCompact (H ν : Set (G ν))) :
     GroupCharacter (RestrictedDirectProduct I_inf G H) ≃ₜ*
@@ -1078,7 +1084,7 @@ theorem pontryaginDual_eq_finprod_singleFactor
 /-- Assembly of local unitary characters `ψ : ∀ ν, PontryaginDual (G ν)` vanishing on `H ν` for
 all but finitely many `ν` into a continuous unitary character on
 `RestrictedDirectProduct I_inf G H`. -/
-def restrictedPontryaginDual (ψ : ∀ ν, PontryaginDual (G ν))
+@[nolint defsWithUnderscore] def restrictedPontryaginDual (ψ : ∀ ν, PontryaginDual (G ν))
     (hψ : ∀ᶠ ν in cofinite, ∀ h ∈ H ν, ψ ν h = 1) :
     PontryaginDual (RestrictedDirectProduct I_inf G H) :=
   assembleRestrictedHom I_inf H ψ hψ
@@ -1101,7 +1107,7 @@ theorem restrictedPontryaginDual_singleFactor (ψ : ∀ ν, PontryaginDual (G ν
 /-- Algebraic group isomorphism identifying `PontryaginDual (RestrictedDirectProduct I_inf G H)`
 with the restricted direct product of `PontryaginDual (G ν)` relative to
 `(H ν).pontryaginAnnihilator`. -/
-@[expose] def pontryaginDualRestrictedMulEquiv
+@[expose, nolint defsWithUnderscore] def pontryaginDualRestrictedMulEquiv
     (hOpen : ∀ ν ∉ I_inf, IsOpen (H ν : Set (G ν))) :
     PontryaginDual (RestrictedDirectProduct I_inf G H) ≃*
       RestrictedDirectProduct I_inf (fun ν ↦ PontryaginDual (G ν))
@@ -1143,7 +1149,8 @@ topological groups `G ν` with compact open subgroups `H ν` (`ν ∉ I_inf`), t
 `PontryaginDual (RestrictedDirectProduct I_inf G H)` is canonically isomorphic as a topological
 group to the restricted direct product of `PontryaginDual (G ν)` with respect to the Pontryagin
 annihilators `(H ν).pontryaginAnnihilator`. -/
-@[expose] def pontryaginDualRestrictedEquiv [∀ ν, LocallyCompactSpace (G ν)]
+@[expose, nolint defsWithUnderscore]
+def pontryaginDualRestrictedEquiv [∀ ν, LocallyCompactSpace (G ν)]
     (hOpen : ∀ ν ∉ I_inf, IsOpen (H ν : Set (G ν)))
     (hCompact : ∀ ν ∉ I_inf, IsCompact (H ν : Set (G ν))) :
     PontryaginDual (RestrictedDirectProduct I_inf G H) ≃ₜ*
@@ -1422,16 +1429,18 @@ section Benchmark
 /-- Non-degenerate mixed archimedean / non-archimedean test family indexed by `Unit ⊕ ℕ`, with
 `Multiplicative ℝ` at the archimedean place `Sum.inl ()` and `Circle × Multiplicative ℤ` at each
 non-archimedean index `Sum.inr n`. -/
-abbrev AdelicBenchmarkGroup : Unit ⊕ ℕ → Type
+@[nolint defsWithUnderscore] abbrev AdelicBenchmarkGroup : Unit ⊕ ℕ → Type
   | Sum.inl _ => Multiplicative ℝ
   | Sum.inr _ => Circle × Multiplicative ℤ
 
 /-- Commutative group instance on each `AdelicBenchmarkGroup` factor. -/
+@[nolint defsWithUnderscore]
 instance instCommGroupAdelicBenchmarkGroup : ∀ ν, CommGroup (AdelicBenchmarkGroup ν)
   | Sum.inl _ => inferInstanceAs (CommGroup (Multiplicative ℝ))
   | Sum.inr _ => inferInstanceAs (CommGroup (Circle × Multiplicative ℤ))
 
 /-- Topological space instance on each `AdelicBenchmarkGroup` factor. -/
+@[nolint defsWithUnderscore]
 instance instTopologicalSpaceAdelicBenchmarkGroup : ∀ ν, TopologicalSpace (AdelicBenchmarkGroup ν)
   | Sum.inl _ => inferInstanceAs (TopologicalSpace (Multiplicative ℝ))
   | Sum.inr _ => inferInstanceAs (TopologicalSpace (Circle × Multiplicative ℤ))
@@ -1454,6 +1463,7 @@ instance instT2SpaceAdelicBenchmarkGroup : ∀ ν, T2Space (AdelicBenchmarkGroup
   | Sum.inr _ => inferInstanceAs (T2Space (Circle × Multiplicative ℤ))
 
 /-- Compact open subgroups `Circle × {1}` at each non-archimedean index `Sum.inr n`. -/
+@[nolint defsWithUnderscore]
 def adelicBenchmarkSubgroup : ∀ ν : Unit ⊕ ℕ, Subgroup (AdelicBenchmarkGroup ν)
   | Sum.inl _ => ⊤
   | Sum.inr _ => (⊤ : Subgroup Circle).prod (⊥ : Subgroup (Multiplicative ℤ))

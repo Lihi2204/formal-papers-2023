@@ -13,6 +13,7 @@ module
 
 public import Papers.arxiv_2309_05998.AncestralLineage
 public import Papers.arxiv_2309_05998.BlockMaxLaws
+public import Papers.arxiv_2309_05998.UniformMaxMarkers
 public import TauCeti.MeasureTheory.MeasurableSpace.List
 
 import PaperLib.Probability.BranchingProcess.BellmanHarrisMarkov
@@ -21,7 +22,7 @@ import TauCeti.Probability.Independence.InfinitePi
 /-!
 # Uniform Ancestral Lineage Sampling for Bellman–Harris Trees
 
-Formalization of Theorem 2.1 (`\label{th:1-general}`, `\eqref{fullformula}` in Section 2) and
+Formalization of Theorem 2.1 (Equation (2.1) in Section 2) and
 its inductive proof (Section 4) of Jan Lukas
 Igelbrink and Jasper Ischebeck, *Ancestral reproductive bias in continuous-time branching trees
 under various sampling schemes* (`arXiv:2309.05998`, `II.tex`).
@@ -36,8 +37,7 @@ under various sampling schemes* (`arXiv:2309.05998`, `II.tex`).
   uniformity of `bhUnifPicked` on `bhAliveFinset` and joint law with `bhUnifMaxMarker`.
 - `Papers.arxiv_2309_05998.measure_bhUnif_lineage_eq`,
   `Papers.arxiv_2309_05998.measure_bhUnif_lineage_eq_of_offspringMean`: joint ancestral lineage
-  law
-  (`\label{th:1-general}`, `\eqref{fullformula}`).
+  law (Theorem 2.1, Equation (2.1)).
 - `Papers.arxiv_2309_05998.bhNodeEnum`, `Papers.arxiv_2309_05998.bhRootChildPop`,
   `Papers.arxiv_2309_05998.bhRootChildUnif`,
   `Papers.arxiv_2309_05998.map_blockMaxSup_bhRootChildUnif_restrict_eq`: root-step bridge to
@@ -45,8 +45,8 @@ under various sampling schemes* (`arXiv:2309.05998`, `II.tex`).
 
 ## Source correspondence
 
-- `II.tex`: Section 2 (`\label{th:1-general}`, `II.tex:154-169`)
-  and Section 4 (`\label{proof2}`, `II.tex:237-260`).
+- `II.tex`: Section 2 (Theorem 2.1, `II.tex:154-169`)
+  and Section 4 (`II.tex:237-260`).
 
 ## Formalization Notes
 
@@ -54,7 +54,7 @@ under various sampling schemes* (`arXiv:2309.05998`, `II.tex`).
   `Papers.arxiv_2309_05998.measure_bhUnif_lineage_eq` uses the strict slice `bhRenewalSlice`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -78,24 +78,24 @@ def bhUnifMeasure (ν : Measure ℕ) (μ : Measure ℝ≥0) :
 /-- Definitional unfolding of `Papers.arxiv_2309_05998.bhUnifMeasure`. -/
 theorem bhUnifMeasure_def (ν : Measure ℕ) (μ : Measure ℝ≥0) :
     bhUnifMeasure ν μ =
-      (bhTreeMeasure ν μ).prod (Measure.infinitePi fun _ : List ℕ ↦ uniformMeasure 0 1) := rfl
+      (bhTreeMeasure ν μ).prod (Measure.infinitePi fun _ : List ℕ ↦ uniformMeasure 0 1) := by rfl
 
 instance instIsProbabilityMeasureBhUnifMeasure (ν : Measure ℕ) (μ : Measure ℝ≥0)
     [IsProbabilityMeasure ν] [IsProbabilityMeasure μ] :
     IsProbabilityMeasure (bhUnifMeasure ν μ) := by rw [bhUnifMeasure_def]; infer_instance
 
 /-- Subtree shift on `(List ℕ → ℕ × ℝ≥0) × (List ℕ → ℝ)` at an Ulam–Harris word `v`. -/
-def bhUnifShift (v : List ℕ) (ω : (List ℕ → ℕ × ℝ≥0) × (List ℕ → ℝ)) :
+@[expose] def bhUnifShift (v : List ℕ) (ω : (List ℕ → ℕ × ℝ≥0) × (List ℕ → ℝ)) :
     (List ℕ → ℕ × ℝ≥0) × (List ℕ → ℝ) := (bhShift v ω.1, fun u ↦ ω.2 (v ++ u))
 
 /-- Definitional unfolding of `Papers.arxiv_2309_05998.bhUnifShift`. -/
 theorem bhUnifShift_def (v : List ℕ) (ω : (List ℕ → ℕ × ℝ≥0) × (List ℕ → ℝ)) :
-    bhUnifShift v ω = (bhShift v ω.1, fun u ↦ ω.2 (v ++ u)) := rfl
+    bhUnifShift v ω = (bhShift v ω.1, fun u ↦ ω.2 (v ++ u)) := by rfl
 
 @[simp, grind =] theorem bhUnifShift_fst (v : List ℕ) (ω : (List ℕ → ℕ × ℝ≥0) × (List ℕ → ℝ)) :
-    (bhUnifShift v ω).1 = bhShift v ω.1 := rfl
+    (bhUnifShift v ω).1 = bhShift v ω.1 := by rfl
 @[simp, grind =] theorem bhUnifShift_snd (v : List ℕ) (ω : (List ℕ → ℕ × ℝ≥0) × (List ℕ → ℝ))
-    (u : List ℕ) : (bhUnifShift v ω).2 u = ω.2 (v ++ u) := rfl
+    (u : List ℕ) : (bhUnifShift v ω).2 u = ω.2 (v ++ u) := by rfl
 @[simp, grind =] theorem bhUnifShift_nil (ω : (List ℕ → ℕ × ℝ≥0) × (List ℕ → ℝ)) :
     bhUnifShift [] ω = ω := by ext <;> simp [bhUnifShift_def]
 @[simp, grind =] theorem bhUnifShift_append (v w : List ℕ)
@@ -131,7 +131,7 @@ def bhUnifPicked (T : ℝ≥0) (ω : (List ℕ → ℕ × ℝ≥0) × (List ℕ 
 /-- Definitional unfolding of `Papers.arxiv_2309_05998.bhUnifPicked`. -/
 theorem bhUnifPicked_def (T : ℝ≥0) (ω : (List ℕ → ℕ × ℝ≥0) × (List ℕ → ℝ)) :
     bhUnifPicked T ω =
-      if h : (bhAliveFinset ω.1 T).Nonempty then finsetArgmax h ω.2 else [] := rfl
+      if h : (bhAliveFinset ω.1 T).Nonempty then finsetArgmax h ω.2 else [] := by rfl
 
 /-- The largest uniform marker `S` among individuals alive at time `T` on `bhAliveFinset ω.1 T`,
 returning `0` when no individual is alive. -/
@@ -141,7 +141,7 @@ def bhUnifMaxMarker (T : ℝ≥0) (ω : (List ℕ → ℕ × ℝ≥0) × (List �
 /-- Definitional unfolding of `Papers.arxiv_2309_05998.bhUnifMaxMarker`. -/
 theorem bhUnifMaxMarker_def (T : ℝ≥0) (ω : (List ℕ → ℕ × ℝ≥0) × (List ℕ → ℝ)) :
     bhUnifMaxMarker T ω =
-      if h : (bhAliveFinset ω.1 T).Nonempty then (bhAliveFinset ω.1 T).sup' h ω.2 else 0 := rfl
+      if h : (bhAliveFinset ω.1 T).Nonempty then (bhAliveFinset ω.1 T).sup' h ω.2 else 0 := by rfl
 
 private lemma bhAliveFinset_eq_empty_of_not_lt_top {ω : List ℕ → ℕ × ℝ≥0} {t : ℝ≥0}
     (hinf : ¬ bhPopCount ω t < ⊤) : bhAliveFinset ω t = ∅ :=
@@ -501,7 +501,7 @@ private lemma measurable_setLIntegral_prod_bhPGF (ν : Measure ℕ) (μ : Measur
   rw [heq]
   exact hH_meas.lintegral_prod_right'
 
-/-- **Joint ancestral lineage distribution** (`\label{th:1-general}`, `\eqref{fullformula}`):
+/-- **Joint ancestral lineage distribution** (Theorem 2.1, Equation (2.1)):
 under `[IsProbabilityMeasure ν] [IsProbabilityMeasure μ]` and almost-sure nonexplosion
 `∀ᵐ ω₁ ∂bhTreeMeasure ν μ, bhBornCount ω₁ T < ⊤`, the joint law of `(J, T₁, ..., T_J, L₁, ..., L_J,
 S)` along the uniformly picked individual at time `T` on `{0 < bhPopSize ω.1 T}` equals
@@ -614,12 +614,12 @@ private lemma exists_lt_card_bhNodeEnum_eq {s : Finset (List ℕ)} {v : List ℕ
   ⟨(s.equivFin ⟨v, hv⟩).1, (s.equivFin ⟨v, hv⟩).2, by simp [bhNodeEnum]⟩
 
 /-- Root-child population size `N_k(t)` at remaining horizon `t : ℝ≥0`. -/
-def bhRootChildPop (t : ℝ≥0) (k : ℕ) (ω : (List ℕ → ℕ × ℝ≥0) × (List ℕ → ℝ)) : ℕ :=
+@[expose] def bhRootChildPop (t : ℝ≥0) (k : ℕ) (ω : (List ℕ → ℕ × ℝ≥0) × (List ℕ → ℝ)) : ℕ :=
   bhPopSize (bhShift [k] ω.1) t
 
 /-- Definitional unfolding of `Papers.arxiv_2309_05998.bhRootChildPop`. -/
 theorem bhRootChildPop_def (t : ℝ≥0) (k : ℕ) (ω : (List ℕ → ℕ × ℝ≥0) × (List ℕ → ℝ)) :
-    bhRootChildPop t k ω = bhPopSize (bhShift [k] ω.1) t := rfl
+    bhRootChildPop t k ω = bhPopSize (bhShift [k] ω.1) t := by rfl
 
 /-- Measurability of `Papers.arxiv_2309_05998.bhRootChildPop`. -/
 @[fun_prop]
@@ -633,7 +633,7 @@ def bhRootChildUnif (t : ℝ≥0) (k j : ℕ) (ω : (List ℕ → ℕ × ℝ≥0
 
 /-- Definitional unfolding of `Papers.arxiv_2309_05998.bhRootChildUnif`. -/
 theorem bhRootChildUnif_def (t : ℝ≥0) (k j : ℕ) (ω : (List ℕ → ℕ × ℝ≥0) × (List ℕ → ℝ)) :
-    bhRootChildUnif t k j ω = ω.2 (k :: bhNodeEnum (bhAliveFinset (bhShift [k] ω.1) t) j) := rfl
+    bhRootChildUnif t k j ω = ω.2 (k :: bhNodeEnum (bhAliveFinset (bhShift [k] ω.1) t) j) := by rfl
 
 /-- Measurability of `Papers.arxiv_2309_05998.bhRootChildUnif`. -/
 @[fun_prop]

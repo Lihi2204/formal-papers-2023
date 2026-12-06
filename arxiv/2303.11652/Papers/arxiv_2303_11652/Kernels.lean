@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Salman Ashraf, "Boundedness of $p$-adic
-   Hardy-Hilbert type integral operator on Block spaces", arXiv:2303.11652,
+   Hardy-Hilbert type integral operator on Block spaces", arXiv:2303.11652 (v1),
    https://arxiv.org/abs/2303.11652. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -14,7 +14,7 @@ public import Papers.arxiv_2303_11652.MorreySpaces
 /-!
 # Homogeneous Hardy--Hilbert Kernels, Slice Morrey Bounds, and Classical Specializations
 
-This module formalizes the kernel infrastructure of `arXiv:2303.11652` in Lean with standard
+This module formalizes the kernel infrastructure of `arXiv:2303.11652v1` in Lean with standard
 axioms: nonnegative homogeneous kernels of degree $-1$, the Hardy--Hilbert series constant
 $C_{r,\alpha}$, measurability and central Morrey membership of punctured $p$-adic kernel slices,
 and the four classical specializations (Hilbert, Hardy, generalized Pólya, and
@@ -45,21 +45,21 @@ identities.
 ## Source correspondence
 
 * `main.tex` (Section 1, lines 102--137; Section 3, lines 381--490):
-  - Homogeneous degree-$(-1)$ kernel hypothesis and constant $C_{r,\alpha}$ (`\label{eq4}`,
+  - Homogeneous degree-$(-1)$ kernel hypothesis and constant $C_{r,\alpha}$ (Eq. (3.2),
     lines 102 and 384): `IsHardyHilbertKernel`, `hardyHilbertSeriesTerm`,
     `SummableHardyHilbertKernel`, `hardyHilbertConst`, `eHardyHilbertConst`,
     `eHardyHilbertConst_lt_top_iff_summable`, `toReal_eHardyHilbertConst`.
   - Absolute integrability engine via central Morrey membership of $y \mapsto K(\|x\|_p, \|y\|_p)$:
     `kernelSlice`, `measurable_kernelSlice`, `eCentralMorreyNorm_kernelSlice_le`,
     `memCentralMorrey_kernelSlice`.
-  - Hilbert kernel (`\label{Hilbert}`, Theorem 3.3, lines 109--116 and 428--439): `hilbertKernel`,
+  - Hilbert kernel (Eq. (1.2), Theorem 3.3, lines 109--116 and 428--439): `hilbertKernel`,
     `isHardyHilbertKernel_hilbertKernel`, `summableHardyHilbertKernel_hilbertKernel`,
     `hardyHilbertConst_hilbertKernel_eq`, `hardyHilbertConst_hilbertKernel_pos`.
-  - Hardy kernel (`\label{Hardy}`, Theorem 3.4, lines 117--124 and 450--456): `hardyKernel`,
+  - Hardy kernel (Eq. (1.3), Theorem 3.4, lines 117--124 and 450--456): `hardyKernel`,
     `isHardyHilbertKernel_hardyKernel`, `summableHardyHilbertKernel_hardyKernel`,
     `hardyHilbertConst_hardyKernel_eq`, `hardyHilbertConst_hardyKernel_eq_div`,
     `hardyHilbertConst_hardyKernel_pos`.
-  - Generalized Pólya and Hardy--Littlewood--Pólya kernels (`\label{polya}`,
+  - Generalized Pólya and Hardy--Littlewood--Pólya kernels (Eq. (1.4),
     Theorem 3.5 and Remark 3.1, lines 125--137 and 467--489): `polyaGenKernel`,
     `isHardyHilbertKernel_polyaGenKernel`, `summableHardyHilbertKernel_polyaGenKernel`,
     `hardyHilbertConst_polyaGenKernel_eq`, `hardyHilbertConst_polyaGenKernel_pos`, `hlpKernel`,
@@ -72,7 +72,7 @@ identities.
 None for kernel definitions and constant evaluations.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Measure Set Topology
 open scoped ENNReal NNReal
@@ -121,7 +121,7 @@ private lemma tsum_int_eq_zero_add_neg_add_pos {f : ℤ → ℝ} (hf : Summable 
 /-- Predicate that $K : \mathbb{R} \to \mathbb{R} \to \mathbb{R}$ is nonnegative on
 $(0, \infty) \times (0, \infty)$ and homogeneous of degree $-1$, i.e.,
 $K(\xi u, \xi v) = \xi^{-1} K(u, v)$ for all $\xi, u, v > 0$. -/
-def IsHardyHilbertKernel (K : ℝ → ℝ → ℝ) : Prop :=
+@[expose] def IsHardyHilbertKernel (K : ℝ → ℝ → ℝ) : Prop :=
   (∀ u > 0, ∀ v > 0, 0 ≤ K u v) ∧
     (∀ ξ > 0, ∀ u > 0, ∀ v > 0, K (ξ * u) (ξ * v) = ξ⁻¹ * K u v)
 
@@ -155,7 +155,8 @@ theorem IsHardyHilbertKernel.apply_eq_inv_mul {K : ℝ → ℝ → ℝ} (hK : Is
   rwa [mul_one, mul_div_cancel₀ v hu.ne'] at heq
 
 /-- The $k$-th series term $K(1, p^k) p^{-k(1/r + \alpha - 1)}$ in the Hardy--Hilbert constant. -/
-noncomputable def hardyHilbertSeriesTerm (p : ℕ) (K : ℝ → ℝ → ℝ) (r α : ℝ) (k : ℤ) : ℝ :=
+@[expose] noncomputable def hardyHilbertSeriesTerm (p : ℕ) (K : ℝ → ℝ → ℝ) (r α : ℝ)
+    (k : ℤ) : ℝ :=
   K 1 ((p : ℝ) ^ k) * (p : ℝ) ^ (-(k : ℝ) * (1 / r + α - 1))
 
 theorem hardyHilbertSeriesTerm_def (p : ℕ) (K : ℝ → ℝ → ℝ) (r α : ℝ) (k : ℤ) :
@@ -173,7 +174,7 @@ theorem hardyHilbertSeriesTerm_nonneg (p : ℕ) [Fact p.Prime] {K : ℝ → ℝ 
 
 /-- Summability predicate $\sum_{k \in \mathbb{Z}} K(1, p^k) p^{-k(1/r + \alpha - 1)} < \infty$
 for a Hardy--Hilbert kernel. -/
-def SummableHardyHilbertKernel (p : ℕ) (K : ℝ → ℝ → ℝ) (r α : ℝ) : Prop :=
+@[expose] def SummableHardyHilbertKernel (p : ℕ) (K : ℝ → ℝ → ℝ) (r α : ℝ) : Prop :=
   Summable (hardyHilbertSeriesTerm p K r α)
 
 theorem summableHardyHilbertKernel_def (p : ℕ) (K : ℝ → ℝ → ℝ) (r α : ℝ) :
@@ -185,7 +186,7 @@ theorem summableHardyHilbertKernel_iff {p : ℕ} {K : ℝ → ℝ → ℝ} {r α
 
 /-- Real-valued Hardy--Hilbert constant
 $C_{r,\alpha} = 2(1 - p^{-1}) \sum_{k \in \mathbb{Z}} K(1, p^k) p^{-k(1/r + \alpha - 1)}$. -/
-noncomputable def hardyHilbertConst (p : ℕ) (K : ℝ → ℝ → ℝ) (r α : ℝ) : ℝ :=
+@[expose] noncomputable def hardyHilbertConst (p : ℕ) (K : ℝ → ℝ → ℝ) (r α : ℝ) : ℝ :=
   2 * (1 - (p : ℝ)⁻¹) * ∑' k : ℤ, hardyHilbertSeriesTerm p K r α k
 
 theorem hardyHilbertConst_def (p : ℕ) (K : ℝ → ℝ → ℝ) (r α : ℝ) :
@@ -202,7 +203,7 @@ theorem hardyHilbertConst_nonneg (p : ℕ) [Fact p.Prime] {K : ℝ → ℝ → �
 
 /-- Extended `ℝ≥0∞`-valued Hardy--Hilbert constant
 $2(1 - p^{-1}) \sum_{k \in \mathbb{Z}} K(1, p^k) p^{-k(1/r + \alpha - 1)} \in [0, \infty]$. -/
-noncomputable def eHardyHilbertConst (p : ℕ) (K : ℝ → ℝ → ℝ) (r α : ℝ) : ℝ≥0∞ :=
+@[expose] noncomputable def eHardyHilbertConst (p : ℕ) (K : ℝ → ℝ → ℝ) (r α : ℝ) : ℝ≥0∞ :=
   ENNReal.ofReal (2 * (1 - (p : ℝ)⁻¹)) *
     ∑' k : ℤ, ENNReal.ofReal (hardyHilbertSeriesTerm p K r α k)
 
@@ -264,7 +265,7 @@ theorem toReal_eHardyHilbertConst (p : ℕ) [Fact p.Prime] {K : ℝ → ℝ → 
 
 /-- Punctured $p$-adic kernel slice $y \mapsto K(\|x\|_p, \|y\|_p)$ (extended by $0$ at $y = 0$) as
 a complex-valued function on $\mathbb{Q}_p$ for fixed $x \in \mathbb{Q}_p^*$. -/
-noncomputable def kernelSlice (p : ℕ) [Fact p.Prime] (K : ℝ → ℝ → ℝ)
+@[expose] noncomputable def kernelSlice (p : ℕ) [Fact p.Prime] (K : ℝ → ℝ → ℝ)
     (x : PuncturedPadic p) (y : ℚ_[p]) : ℂ :=
   by classical exact if y = 0 then 0 else (K ‖x.1‖ ‖y‖ : ℂ)
 
@@ -584,7 +585,7 @@ private lemma summable_prime_rpow_of_neg (p : ℕ) [Fact p.Prime] {c : ℝ} (hc 
   rwa [heq]
 
 /-- The Hilbert kernel $K(u, v) = \frac{1}{u + v}$. -/
-noncomputable def hilbertKernel (u v : ℝ) : ℝ := 1 / (u + v)
+@[expose] noncomputable def hilbertKernel (u v : ℝ) : ℝ := 1 / (u + v)
 
 theorem hilbertKernel_def (u v : ℝ) : hilbertKernel u v = 1 / (u + v) := rfl
 
@@ -712,7 +713,7 @@ theorem hardyHilbertConst_hilbertKernel_pos (p : ℕ) [Fact p.Prime] {r α : ℝ
   exact mul_pos (two_mul_one_sub_prime_inv_pos p) (by linarith)
 
 /-- The Hardy kernel $K(u, v) = u^{-1} \mathbf{1}_{\{v \le u\}}$. -/
-noncomputable def hardyKernel (u v : ℝ) : ℝ :=
+@[expose] noncomputable def hardyKernel (u v : ℝ) : ℝ :=
   by classical exact if v ≤ u then u⁻¹ else 0
 
 theorem hardyKernel_def (u v : ℝ) :
@@ -812,7 +813,7 @@ theorem hardyHilbertConst_hardyKernel_pos (p : ℕ) [Fact p.Prime] {r α : ℝ}
 
 /-- The generalized Pólya kernel
 $K_\lambda(u, v) = \frac{(u v)^{\lambda / 2}}{(\max(u, v))^{\lambda + 1}}$. -/
-noncomputable def polyaGenKernel (lam u v : ℝ) : ℝ :=
+@[expose] noncomputable def polyaGenKernel (lam u v : ℝ) : ℝ :=
   (u * v) ^ (lam / 2) / (max u v) ^ (lam + 1)
 
 theorem polyaGenKernel_def (lam u v : ℝ) :
@@ -934,7 +935,7 @@ theorem hardyHilbertConst_polyaGenKernel_pos (p : ℕ) [Fact p.Prime] {lam r α 
   exact mul_pos (two_mul_one_sub_prime_inv_pos p) (by linarith)
 
 /-- The Hardy--Littlewood--Pólya kernel $K(u, v) = \frac{1}{\max(u, v)}$. -/
-noncomputable def hlpKernel (u v : ℝ) : ℝ := 1 / max u v
+@[expose] noncomputable def hlpKernel (u v : ℝ) : ℝ := 1 / max u v
 
 theorem hlpKernel_def (u v : ℝ) : hlpKernel u v = 1 / max u v := rfl
 

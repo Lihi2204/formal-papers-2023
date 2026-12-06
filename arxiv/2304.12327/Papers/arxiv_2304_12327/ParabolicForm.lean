@@ -46,7 +46,7 @@ parameter continuity (**B3**), the shifted closed accretive form $a_\kappa(\math
 ## Source correspondence
 
 * Asserian, Luczak, and Rosen (2023), Section 6: abstract parabolic systems
-  (`\ref{eq.APS}`, **B1–B3**) and regularly dissipative sesquilinear form structure.
+  (Eq. (16), **B1–B3**) and regularly dissipative sesquilinear form structure.
 
 ## Formalization Notes
 
@@ -153,7 +153,7 @@ theorem pivot_injective (G : GelfandTriple V H) : Function.Injective G.pivot := 
 /-- Operator-norm bound on the pivot embedding $H \hookrightarrow V^*$. -/
 theorem norm_pivot_le (G : GelfandTriple V H) (g : H) :
     ‖G.pivot g‖ ≤ ‖G.embed‖ * ‖g‖ :=
-  LinearMap.mkContinuous_norm_le _ (by positivity) _
+  LinearMap.mkContinuous_norm_le _ (mul_nonneg (norm_nonneg G.embed) (norm_nonneg g)) _
 
 end GelfandTriple
 
@@ -296,7 +296,7 @@ lemma sectorAngle_pos (P : ParabolicFormFamily Q V H G ν) : 0 < P.sectorAngle :
   Real.arctan_pos.mpr (div_pos P.shiftedBoundConst_pos P.μ₀_pos)
 
 lemma sectorAngle_lt_pi_div_two (P : ParabolicFormFamily Q V H G ν) :
-    P.sectorAngle < Real.pi / 2 := Real.arctan_lt_pi_div_two _
+    P.sectorAngle < Real.pi / 2 := Real.arctan_lt_pi_div_two (P.shiftedBoundConst / P.μ₀)
 
 /-- Canonical Dunford–Hankel ray angle $\gamma = (\omega + \pi / 2) / 2 \in (\omega, \pi / 2)$. -/
 def rayAngle (P : ParabolicFormFamily Q V H G ν) : ℝ := (P.sectorAngle + Real.pi / 2) / 2
@@ -1148,7 +1148,8 @@ theorem subspacePartOp_apply_spec (P : ParabolicFormFamily Q V H G ν) (q : Q)
     (U : Submodule ℂ V) (u : (P.subspacePartOp q U).domain) (ψ : U) :
     P.shiftedForm q ((u : U) : V) (ψ : V) =
       ⟪G.embed (ψ : V), G.embed ((P.subspacePartOp q U u : U) : V)⟫_ℂ := by
-  dsimp only [subspacePartOp, LinearPMap.mk_apply, LinearMap.coe_mk, AddHom.coe_mk]
+  change P.shiftedForm q ((u : U) : V) (ψ : V) =
+    ⟪G.embed (ψ : V), G.embed ((Classical.choose u.2 : U) : V)⟫_ℂ
   exact Classical.choose_spec u.2 ψ
 
 /-- Complex-linear resolvent $U \toL[\mathbb{C}] U$ of `subspacePartOp` at
@@ -1183,7 +1184,10 @@ theorem subspaceHResolvent_apply (P : ParabolicFormFamily Q V H G ν) (q : Q)
     {z : ℂ} (hz : z ∉ Complex.closedSector P.sectorAngle)
     (U : Submodule ℂ V) [CompleteSpace U] (g : U) :
     P.subspaceHResolvent q hz U g = P.subspaceResolvent q hz U (G.pivot (G.embed (g : V))) := by
-  dsimp only [subspaceHResolvent, LinearMap.coe_mk, AddHom.coe_mk, LinearMap.mkContinuous_apply]
+  have h : P.subspaceHResolvent q hz U g =
+      P.subspaceResolvent q hz U (G.pivot (G.embed (g : V))) := by
+    dsimp only [subspaceHResolvent, LinearMap.coe_mk, AddHom.coe_mk, LinearMap.mkContinuous_apply]
+  exact h
 
 theorem subspacePartOp_isResolventAt (P : ParabolicFormFamily Q V H G ν) (q : Q)
     {z : ℂ} (hz : z ∉ Complex.closedSector P.sectorAngle)

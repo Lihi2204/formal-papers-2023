@@ -83,15 +83,15 @@ initialization probability bounds for `arXiv:2310.04283v1` under standard Lean a
 
 ## Formalization Notes
 
-* In `\label{lem:pw_convergence}` (`arXiv:2310.04283v1`), bounding
+* In Lemma C.2 (`arXiv:2310.04283v1`), bounding
   `min_{s ∈ {±1}} ‖s x_t - a_1‖_2^2` requires an initial alignment bound `|⟪x₀, a₁⟫| ≥ c₀⁻¹ > 0`
   (`norm_powerIter_sub_alignedUnitVec_le`); without the `c₀²` factor,
   `counterexample_pw_convergence_without_init_alignment` exhibits a unit vector with strictly
   positive top-eigenvector inner product violating both `2 (σ₂ / σ₁)^t` and `2 (σ₂ / σ₁)^{2 t}`.
-* In `\label{lem:sum_geo_pow}` (`arXiv:2310.04283v1`), the display condition writes the denominator
+* In Lemma C.5 (`arXiv:2310.04283v1`), the display condition writes the denominator
   as `log p_{k'} - log p_{k'+1}` whereas the proof uses `log p_{k'+1} - log p_{k'} > 0`
   (`sum_geo_pow_le_of_log_lt` vs. `counterexample_sum_geo_pow_swapped_log`).
-* In `\label{lem:pw_mat_perturb}` (`arXiv:2310.04283v1`), unrolling the recurrence shifts the
+* In Lemma 4.4 (`arXiv:2310.04283v1`), unrolling the recurrence shifts the
   exponent from `t - 1 - t'` to `t - t'`, introducing a factor `σ_j*` in the numerator of the
   perturbation term (`abs_inner_powerIter_perturbed_eigenvector_le` vs.
   `counterexample_pw_mat_perturb_extra_sigmaStar_factor`).
@@ -108,7 +108,7 @@ open scoped RealInnerProductSpace BigOperators Pointwise
 
 /-- The unnormalized power iteration sequence `x̂_t = M^t x₀` defined recursively by `x̂₀ = x₀` and
 `x̂_{t+1} = M x̂_t`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def powerIterUnnorm {d : ℕ} (M : Matrix (Fin d) (Fin d) ℝ)
     (x₀ : EuclideanSpace ℝ (Fin d)) : ℕ → EuclideanSpace ℝ (Fin d)
   | 0 => x₀
@@ -138,7 +138,7 @@ theorem powerIterUnnorm_eq_pow_toEuclideanLin {d : ℕ} (M : Matrix (Fin d) (Fin
   | succ t ih => rw [powerIterUnnorm_succ, ih, pow_succ', toEuclideanLin_mul_apply]
 
 /-- A single normalized power iteration step `x ↦ ‖M x‖₂⁻¹ • (M x)`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def powerIterStep {d : ℕ} (M : Matrix (Fin d) (Fin d) ℝ)
     (x : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
   ‖M.toEuclideanLin x‖⁻¹ • M.toEuclideanLin x
@@ -160,7 +160,7 @@ theorem powerIterStep_norm_inv_smul {d : ℕ} (M : Matrix (Fin d) (Fin d) ℝ)
 
 /-- The normalized power iteration sequence `x_t` starting from `x₀`, defined by `x₀` at `t = 0`
 and `x_{t+1} = ‖M x_t‖₂⁻¹ • (M x_t)`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def powerIter {d : ℕ} (M : Matrix (Fin d) (Fin d) ℝ)
     (x₀ : EuclideanSpace ℝ (Fin d)) : ℕ → EuclideanSpace ℝ (Fin d)
   | 0 => x₀
@@ -1264,6 +1264,8 @@ theorem counterexample_pw_mat_perturb_extra_sigmaStar_factor :
         (∀ j : Fin 3, M.toEuclideanLin (a j) = σ j • a j) ∧
         sortedEigenvalue hM = σ ∧
         spectralNorm M ≤ σ 0 ∧
+        S.lamStar 1 < σ 0 ∧
+        S.lamStar 1 = 1 / 100 ∧
         ‖x₀‖ = 1 ∧
         0 < c₀ ∧
         c₀⁻¹ ≤ |⟪x₀, a 0⟫| ∧
@@ -1397,7 +1399,8 @@ theorem counterexample_pw_mat_perturb_extra_sigmaStar_factor :
       norm_num [S, lamStar]
     linarith [norm_sub_le (M.toEuclideanLin (e 1)) (S.sigma.toEuclideanLin (e 1))]
   refine ⟨S, M, H, hM, a, σ, x₀, c₀, (add_sub_cancel S.sigma M).symm, hσ_anti, hσ_pos, heig,
-    hsorted, hspec, hx₀_norm, by norm_num [c₀], halign, ?_⟩
+    hsorted, hspec, by norm_num [S, lamStar, σ], by norm_num [S, lamStar],
+    hx₀_norm, by norm_num [c₀], halign, ?_⟩
   change c₀ * (((1 / 100 : ℝ) / 1) ^ 1 +
       ((1 / 100 : ℝ) / (1 - 1 / 100)) * ‖H.toEuclideanLin (S.uStar 1)‖) < _
   nlinarith

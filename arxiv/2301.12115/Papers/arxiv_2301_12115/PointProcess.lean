@@ -10,72 +10,59 @@ module
    and proofs translated and formalized in Lean 4; no endorsement by the original authors is
    implied. See README.md. -/
 
-public import PaperLib.Probability.PointProcess.EuclideanPointConfig
+public import Papers.arxiv_2301_12115.SequentialSplitting
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.MeasureTheory.Measure.Support
 public import Mathlib.Probability.Independence.Basic
-public import Mathlib.Probability.ProductMeasure
-public import TauCeti.Probability.Distributions.Uniform.Basic
 
 import Mathlib.MeasureTheory.Integral.Prod
-import Mathlib.Probability.Independence.InfinitePi
+import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 import TauCeti.MeasureTheory.Measure.Dirac
-import TauCeti.Probability.Independence.InfinitePi
 
 /-!
-# Rényi Parking Point Process on an Interval
+# Conditioning, Splitting, Mirror Symmetry, and Counting Measure of the Rényi Process
 
-Constructs the one-dimensional Rényi sequential car-parking point process on `[a, b]` and proves
-its packing invariants, joint measurability, translational invariance, mirror symmetry, conditional
-splitting, expectation disintegration, and random counting measure identities.
+Builds on the sequential Rényi parking construction in `SequentialProcess` and `SequentialSplitting`
+to establish:
+- Section 5: Conditioning on the first parked car `Y₁ = y`, pathwise configuration and count
+  splitting, **Lemma 2** (Section 2.1 lines 128–136) showing conditional independence and exact
+  marginal laws `(renyiPointConfigCondLeft a b y, renyiPointConfigCondRight a b y)` matching
+  `renyiPointConfig a y` and `renyiPointConfig (y + 1) b`, and expectation disintegration
+  `integral_renyiPointConfig_eq_intervalIntegral` and `integral_renyiFinset_eq_intervalIntegral`.
+- Section 6: Almost-sure mirror reflection symmetry `renyiFinset_mirrorSample`, and the random
+  counting measure `N(a, b)` (`renyiMeasure`, `renyiMeasureCond`, `renyiMeasureCond_splitting`).
 
 ## Main declarations
 
-- `Papers.arxiv_2301_12115.unitClamp`, `Papers.arxiv_2301_12115.renyiSampleMeasure`,
-  `Papers.arxiv_2301_12115.renyiRoot`, `Papers.arxiv_2301_12115.renyiLeftSample`,
-  `Papers.arxiv_2301_12115.renyiRightSample`, `Papers.arxiv_2301_12115.renyiMirrorSample`,
-  `Papers.arxiv_2301_12115.measurePreserving_renyiMirrorSample`,
-  `Papers.arxiv_2301_12115.map_renyiRoot_pair`.
-- `Papers.arxiv_2301_12115.carInterval`, `Papers.arxiv_2301_12115.accessibleLocus_eq_union`,
-  `Papers.arxiv_2301_12115.renyiFirstPoint`, `Papers.arxiv_2301_12115.hasLaw_renyiFirstPoint`,
-  `Papers.arxiv_2301_12115.renyiFinset`, `Papers.arxiv_2301_12115.renyiFinset_induct`,
-  `Papers.arxiv_2301_12115.pairwiseDisjoint_carInterval_renyiFinset`,
-  `Papers.arxiv_2301_12115.exists_mem_renyiFinset_not_disjoint_carInterval`,
-  `Papers.arxiv_2301_12115.card_renyiFinset_le_floor`.
-- `Papers.arxiv_2301_12115.measurable_sum_renyiFinset_uncurry`,
-  `Papers.arxiv_2301_12115.renyiSet`, `Papers.arxiv_2301_12115.renyiPointConfig`,
-  `Papers.arxiv_2301_12115.renyiCount`,
-  `Papers.arxiv_2301_12115.measurable_renyiPointConfig_uncurry`,
-  `Papers.arxiv_2301_12115.measurable_renyiCount_uncurry`.
-- `Papers.arxiv_2301_12115.renyiFinset_add_const`,
-  `Papers.arxiv_2301_12115.renyiPointConfig_add_const`,
-  `Papers.arxiv_2301_12115.renyiCount_add_const`,
-  `Papers.arxiv_2301_12115.renyiFinset_mirrorSample`,
-  `Papers.arxiv_2301_12115.renyiConditionRoot`, `Papers.arxiv_2301_12115.renyiFinsetCond`,
-  `Papers.arxiv_2301_12115.renyiFinsetCond_splitting`,
+- `Papers.arxiv_2301_12115.renyiConditionRoot`, `Papers.arxiv_2301_12115.renyiFinsetCond`,
+  `Papers.arxiv_2301_12115.renyiFinsetCondLeft`, `Papers.arxiv_2301_12115.renyiFinsetCondRight`,
+  `Papers.arxiv_2301_12115.renyiSetCond`, `Papers.arxiv_2301_12115.renyiPointConfigCond`,
+  `Papers.arxiv_2301_12115.renyiPointConfigCondLeft`,
+  `Papers.arxiv_2301_12115.renyiPointConfigCondRight`, `Papers.arxiv_2301_12115.renyiCountCond`.
+- `Papers.arxiv_2301_12115.renyiFinsetCond_splitting`,
+  `Papers.arxiv_2301_12115.renyiSetCond_splitting`,
   `Papers.arxiv_2301_12115.renyiCountCond_splitting`,
+  `Papers.arxiv_2301_12115.map_renyiPointConfigCond_left_right`,
   `Papers.arxiv_2301_12115.indepFun_renyiPointConfig_left_right`,
-  `Papers.arxiv_2301_12115.integral_renyiFinset_eq_intervalIntegral`,
+  `Papers.arxiv_2301_12115.hasLaw_renyiPointConfig_left`,
+  `Papers.arxiv_2301_12115.hasLaw_renyiPointConfig_right`,
+  `Papers.arxiv_2301_12115.integral_renyiPointConfig_eq_intervalIntegral`,
+  `Papers.arxiv_2301_12115.integral_renyiFinset_eq_intervalIntegral`.
+- `Papers.arxiv_2301_12115.renyiFinset_mirrorSample`,
   `Papers.arxiv_2301_12115.renyiMeasure`, `Papers.arxiv_2301_12115.renyiMeasureCond`,
   `Papers.arxiv_2301_12115.support_renyiMeasure`,
   `Papers.arxiv_2301_12115.renyiMeasureCond_splitting`.
 
 ## Source correspondence
 
-- `main.tex` (arXiv:2301.12115v1, Sections 1 and 2.1, lines 57–163):
-  - Sequential unit-car packing on `[a, b]` (lines 65–71, 107–112): `carInterval`,
-    `accessibleLocus_eq_union`, `renyiFirstPoint`, `renyiFinset`, `renyiSet`, `renyiPointConfig`,
-    `renyiCount`, `renyiFinset_subset_Icc`, `pairwiseDisjoint_carInterval_renyiFinset`,
-    `exists_mem_renyiFinset_not_disjoint_carInterval`.
-  - `\label{lemma:translation}` (lines 114–121, 155–156): `renyiFinset_add_const`,
-    `renyiSet_add_const`, `renyiPointConfig_add_const`, `renyiCount_add_const`,
-    `renyiCount_add_right`.
-  - `\label{lemma:splitting}` (lines 123–136): `renyiConditionRoot`, `renyiFinsetCond`,
-    `renyiSetCond`, `renyiPointConfigCond`, `renyiCountCond`, `renyiFinsetCond_splitting`,
-    `renyiSetCond_splitting`, `renyiCountCond_splitting`, `indepFun_renyiPointConfig_left_right`,
-    `hasLaw_renyiPointConfig_left`, `hasLaw_renyiPointConfig_right`,
+- `main.tex` (arXiv:2301.12115v1, Section 2.1, lines 123–163):
+  - Lemma 2 (Splitting Property, lines 123–136): `renyiConditionRoot`, `renyiFinsetCond`,
+    `renyiFinsetCondLeft`, `renyiFinsetCondRight`, `renyiFinsetCond_splitting`,
+    `renyiCountCond_splitting`, `map_renyiPointConfigCond_left_right`,
+    `indepFun_renyiPointConfig_left_right`, `hasLaw_renyiPointConfig_left`,
+    `hasLaw_renyiPointConfig_right`, `integral_renyiPointConfig_eq_intervalIntegral`,
     `integral_renyiFinset_eq_intervalIntegral`.
-  - Random counting measure `N(a, b)` and `\label{eqn:Nsplitting}` (Eq. (1)–(2), lines 138–162):
+  - Random counting measure `N(a, b)` and Equation (2) (lines 138–162):
     `renyiMeasure`, `renyiMeasureCond`, `renyiMeasure_eq_toMeasure`, `renyiMeasure_apply`,
     `renyiMeasure_real_apply`, `support_renyiMeasure`, `renyiMeasure_Icc_eq_renyiCount`,
     `renyiMeasure_real_Icc_eq_renyiCount`, `renyiMeasureCond_splitting`.
@@ -92,871 +79,967 @@ namespace Papers.arxiv_2301_12115
 open Bornology Function MeasureTheory ProbabilityTheory Set TauCeti.Probability
 open scoped ENNReal NNReal Topology
 
-/-! ### 1. Canonical Binary Sample Tree and Mirror Symmetry -/
+/-! ### 5. Conditioning on `Y₁ = y` and Lemma 2 (Splitting Property) -/
 
-/-- Projection of `ℝ` onto the closed unit interval `[0, 1]` given by `max 0 (min 1 u)`. -/
-def unitClamp (u : ℝ) : ℝ := max 0 (min 1 u)
-theorem unitClamp_def (u : ℝ) : unitClamp u = max 0 (min 1 u) := (rfl)
-/-- Every real number is mapped into `[0, 1]` by `unitClamp`. -/
-theorem unitClamp_mem_Icc (u : ℝ) : unitClamp u ∈ Set.Icc 0 1 :=
-  ⟨le_max_left 0 (min 1 u), max_le zero_le_one (min_le_left 1 u)⟩
-/-- `unitClamp` fixes every point in `[0, 1]`. -/
-theorem unitClamp_of_mem_Icc {u : ℝ} (hu : u ∈ Set.Icc 0 1) : unitClamp u = u := by
-  rw [unitClamp_def, min_eq_right hu.2, max_eq_right hu.1]
-@[simp, grind =] theorem unitClamp_zero : unitClamp 0 = 0 :=
-  unitClamp_of_mem_Icc ⟨le_rfl, zero_le_one⟩
-@[simp, grind =] theorem unitClamp_one : unitClamp 1 = 1 :=
-  unitClamp_of_mem_Icc ⟨zero_le_one, le_rfl⟩
-/-- `unitClamp` intertwines reflection `u ↦ 1 - u` around `1 / 2`. -/
-theorem unitClamp_one_sub (u : ℝ) : unitClamp (1 - u) = 1 - unitClamp u := by
-  by_cases h0 : u ≤ 0
-  · rw [unitClamp_def, unitClamp_def, min_eq_left (by linarith), min_eq_right (by linarith),
-      max_eq_right zero_le_one, max_eq_left h0, sub_zero]
-  · by_cases h1 : 1 ≤ u
-    · rw [unitClamp_def, unitClamp_def, min_eq_right (by linarith), min_eq_left h1,
-        max_eq_left (by linarith), max_eq_right zero_le_one, sub_self]
-    · rw [unitClamp_of_mem_Icc ⟨by linarith, by linarith⟩,
-        unitClamp_of_mem_Icc ⟨by linarith, by linarith⟩]
-/-- Continuity of `unitClamp : ℝ → ℝ`. -/
-@[fun_prop] theorem continuous_unitClamp : Continuous unitClamp := by unfold unitClamp; fun_prop
-/-- Borel measurability of `unitClamp : ℝ → ℝ`. -/
-@[fun_prop] theorem measurable_unitClamp : Measurable unitClamp := continuous_unitClamp.measurable
-/-- `unitClamp` agrees almost everywhere with the identity under `uniformMeasure 0 1`. -/
-theorem ae_unitClamp_eq_id : ∀ᵐ u ∂(uniformMeasure 0 1), unitClamp u = u :=
-  ae_mem_Ioc_uniformMeasure.mono fun _ hu ↦ unitClamp_of_mem_Icc (Ioc_subset_Icc_self hu)
+/-- Root-overridden sequence `renyiConditionRoot a b y ω` placing the first car at `y ∈ [a, b - 1]`
+while leaving the subsequent step draws `ω (n + 1)` intact. -/
+noncomputable def renyiConditionRoot (a b y : ℝ) (ω : ℕ → ℝ) : ℕ → ℝ :=
+  Function.update ω 0 (if 1 < b - a then (y - a) / (b - 1 - a) else 0)
 
-/-- Canonical sample probability measure on binary trees `List Bool → ℝ` with independent
-`Uniform(0, 1]` coordinates at each node. -/
-noncomputable def renyiSampleMeasure : Measure (List Bool → ℝ) :=
-  Measure.infinitePi fun _ : List Bool ↦ uniformMeasure 0 1
-theorem renyiSampleMeasure_def :
-    renyiSampleMeasure = Measure.infinitePi fun _ : List Bool ↦ uniformMeasure 0 1 := (rfl)
-/-- `renyiSampleMeasure` is a probability measure. -/
-instance instIsProbabilityMeasureRenyiSampleMeasure : IsProbabilityMeasure renyiSampleMeasure := by
-  rw [renyiSampleMeasure_def]; infer_instance
-
-/-- Root coordinate `ω []` of a binary sample tree `ω : List Bool → ℝ`. -/
-def renyiRoot (ω : List Bool → ℝ) : ℝ := ω []
-theorem renyiRoot_def (ω : List Bool → ℝ) : renyiRoot ω = ω [] := (rfl)
-/-- Left subtree shift `u ↦ ω (u ++ [false])` on `List Bool → ℝ`. -/
-def renyiLeftSample (ω : List Bool → ℝ) : List Bool → ℝ := fun u ↦ ω (u ++ [false])
-theorem renyiLeftSample_def (ω : List Bool → ℝ) :
-    renyiLeftSample ω = fun u ↦ ω (u ++ [false]) := (rfl)
-@[simp, grind =] theorem renyiLeftSample_apply (ω : List Bool → ℝ) (u : List Bool) :
-    renyiLeftSample ω u = ω (u ++ [false]) := (rfl)
-/-- Right subtree shift `u ↦ ω (u ++ [true])` on `List Bool → ℝ`. -/
-def renyiRightSample (ω : List Bool → ℝ) : List Bool → ℝ := fun u ↦ ω (u ++ [true])
-theorem renyiRightSample_def (ω : List Bool → ℝ) :
-    renyiRightSample ω = fun u ↦ ω (u ++ [true]) := (rfl)
-@[simp, grind =] theorem renyiRightSample_apply (ω : List Bool → ℝ) (u : List Bool) :
-    renyiRightSample ω u = ω (u ++ [true]) := (rfl)
-/-- Mirror reflection `u ↦ 1 - ω (u.map Bool.not)` flipping left/right subtrees and reflecting
-each coordinate across `1 / 2`. -/
-def renyiMirrorSample (ω : List Bool → ℝ) : List Bool → ℝ := fun u ↦ 1 - ω (u.map Bool.not)
-theorem renyiMirrorSample_def (ω : List Bool → ℝ) :
-    renyiMirrorSample ω = fun u ↦ 1 - ω (u.map Bool.not) := (rfl)
-@[simp, grind =] theorem renyiMirrorSample_apply (ω : List Bool → ℝ) (u : List Bool) :
-    renyiMirrorSample ω u = 1 - ω (u.map Bool.not) := (rfl)
-
-private lemma map_not_map_not (u : List Bool) : (u.map Bool.not).map Bool.not = u := by
-  induction u with | nil => rfl | cons _ _ ih => simp [ih]
-
-@[simp] theorem renyiMirrorSample_mirrorSample (ω : List Bool → ℝ) :
-    renyiMirrorSample (renyiMirrorSample ω) = ω := by
-  ext u; rw [renyiMirrorSample_apply, renyiMirrorSample_apply, map_not_map_not]; ring
-@[simp] theorem renyiRoot_mirrorSample (ω : List Bool → ℝ) :
-    renyiRoot (renyiMirrorSample ω) = 1 - renyiRoot ω := (rfl)
-@[simp] theorem renyiLeftSample_mirrorSample (ω : List Bool → ℝ) :
-    renyiLeftSample (renyiMirrorSample ω) = renyiMirrorSample (renyiRightSample ω) := by ext u; simp
-@[simp] theorem renyiRightSample_mirrorSample (ω : List Bool → ℝ) :
-    renyiRightSample (renyiMirrorSample ω) = renyiMirrorSample (renyiLeftSample ω) := by ext u; simp
-
-/-- Measurability of `renyiRoot`. -/
-@[fun_prop] theorem measurable_renyiRoot : Measurable renyiRoot := measurable_pi_apply []
-/-- Measurability of `renyiLeftSample`. -/
-@[fun_prop] theorem measurable_renyiLeftSample : Measurable renyiLeftSample :=
-  measurable_pi_iff.mpr fun u ↦ measurable_pi_apply (u ++ [false])
-/-- Measurability of `renyiRightSample`. -/
-@[fun_prop] theorem measurable_renyiRightSample : Measurable renyiRightSample :=
-  measurable_pi_iff.mpr fun u ↦ measurable_pi_apply (u ++ [true])
-/-- Measurability of `renyiMirrorSample`. -/
-@[fun_prop] theorem measurable_renyiMirrorSample : Measurable renyiMirrorSample :=
-  measurable_pi_iff.mpr fun u ↦ measurable_const.sub (measurable_pi_apply (u.map Bool.not))
-
-/-- Under `renyiSampleMeasure`, `renyiRoot` has law `uniformMeasure 0 1`. -/
-theorem hasLaw_renyiRoot : HasLaw renyiRoot (uniformMeasure 0 1) renyiSampleMeasure :=
-  ⟨measurable_renyiRoot.aemeasurable, renyiSampleMeasure_def ▸ Measure.infinitePi_map_eval _ []⟩
-/-- The left subtree shift preserves `renyiSampleMeasure`. -/
-theorem measurePreserving_renyiLeftSample :
-    MeasurePreserving renyiLeftSample renyiSampleMeasure renyiSampleMeasure :=
-  ⟨measurable_renyiLeftSample, renyiSampleMeasure_def ▸ Measure.map_infinitePi_infinitePi_of_inj
-    (f := fun u : List Bool ↦ u ++ [false]) fun _ _ h ↦ List.append_inj_left' h rfl⟩
-/-- The right subtree shift preserves `renyiSampleMeasure`. -/
-theorem measurePreserving_renyiRightSample :
-    MeasurePreserving renyiRightSample renyiSampleMeasure renyiSampleMeasure :=
-  ⟨measurable_renyiRightSample, renyiSampleMeasure_def ▸ Measure.map_infinitePi_infinitePi_of_inj
-    (f := fun u : List Bool ↦ u ++ [true]) fun _ _ h ↦ List.append_inj_left' h rfl⟩
-
-private lemma map_one_sub_uniformMeasure_zero_one :
-    (uniformMeasure 0 1).map (fun u : ℝ ↦ 1 - u) = uniformMeasure 0 1 := by
-  have h01 : uniformMeasure 0 1 = volume.restrict (Ioo (0 : ℝ) 1) := by
-    rw [uniformMeasure_eq_smul, Measure.restrict_congr_set Ioo_ae_eq_Ioc.symm]; norm_num
-  have hpre : (fun u : ℝ ↦ 1 - u) ⁻¹' Ioo (0 : ℝ) 1 = Ioo (0 : ℝ) 1 := by
-    ext u; simp only [mem_preimage, mem_Ioo]
-    exact ⟨fun ⟨h1, h2⟩ ↦ ⟨by linarith, by linarith⟩, fun ⟨h1, h2⟩ ↦ ⟨by linarith, by linarith⟩⟩
-  rw [h01, ← hpre, ← Measure.restrict_map (f := fun u : ℝ ↦ 1 - u) (by fun_prop) measurableSet_Ioo,
-    hpre, (volume.measurePreserving_sub_left (1 : ℝ)).map_eq]
-
-/-- The mirror reflection `renyiMirrorSample` preserves `renyiSampleMeasure`. -/
-theorem measurePreserving_renyiMirrorSample :
-    MeasurePreserving renyiMirrorSample renyiSampleMeasure renyiSampleMeasure := by
-  refine ⟨measurable_renyiMirrorSample, ?_⟩
-  have hcomp : renyiMirrorSample = (fun (ω : List Bool → ℝ) (u : List Bool) ↦ 1 - ω u) ∘
-      (fun (ω : List Bool → ℝ) (u : List Bool) ↦ ω (u.map Bool.not)) := rfl
-  rw [hcomp, ← Measure.map_map (by fun_prop) (by fun_prop), renyiSampleMeasure_def,
-    Measure.map_infinitePi_infinitePi_of_inj (Function.Involutive.injective map_not_map_not),
-    Measure.infinitePi_map_pi _ (f := fun _ r ↦ 1 - r) (fun _ ↦ by fun_prop)]
-  simp_rw [map_one_sub_uniformMeasure_zero_one]
-
-/-- Under `renyiSampleMeasure`, `renyiLeftSample` and `renyiRightSample` are independent. -/
-theorem indepFun_renyiLeftSample_renyiRightSample :
-    IndepFun renyiLeftSample renyiRightSample renyiSampleMeasure := by
-  let S₁ : Set (List Bool) := {w | ∃ u, w = u ++ [false]}
-  let S₂ : Set (List Bool) := {w | ∃ u, w = u ++ [true]}
-  have hdisj : Disjoint S₁ S₂ := disjoint_left.mpr fun _ ⟨_, h₁⟩ ⟨_, h₂⟩ ↦ by
-    obtain ⟨_, hlast⟩ := List.append_inj' (h₁.symm.trans h₂) rfl; simp at hlast
-  rw [renyiSampleMeasure_def]
-  exact (indepFun_domRestrict_infinitePi (fun _ : List Bool ↦ uniformMeasure 0 1) hdisj).comp
-    (φ := fun (x : S₁ → ℝ) u ↦ x ⟨u ++ [false], ⟨u, rfl⟩⟩)
-    (ψ := fun (y : S₂ → ℝ) u ↦ y ⟨u ++ [true], ⟨u, rfl⟩⟩)
-    (measurable_pi_iff.mpr fun _ ↦ measurable_pi_apply _)
-    (measurable_pi_iff.mpr fun _ ↦ measurable_pi_apply _)
-
-/-- Joint pushforward law of `(renyiLeftSample, renyiRightSample)` under `renyiSampleMeasure`. -/
-theorem map_renyiLeftSample_renyiRightSample :
-    renyiSampleMeasure.map (fun ω ↦ (renyiLeftSample ω, renyiRightSample ω)) =
-      renyiSampleMeasure.prod renyiSampleMeasure := by
-  rw [indepFun_renyiLeftSample_renyiRightSample.map_prod_eq_prod_map_map
-    measurable_renyiLeftSample.aemeasurable measurable_renyiRightSample.aemeasurable,
-    measurePreserving_renyiLeftSample.map_eq, measurePreserving_renyiRightSample.map_eq]
-/-- Independence of `renyiRoot` and `(renyiLeftSample, renyiRightSample)`. -/
-theorem indepFun_renyiRoot_pair :
-    IndepFun renyiRoot (fun ω ↦ (renyiLeftSample ω, renyiRightSample ω)) renyiSampleMeasure := by
-  let S : Set (List Bool) := {[]}
-  let T : Set (List Bool) := {w | w ≠ []}
-  rw [renyiSampleMeasure_def]
-  exact (indepFun_domRestrict_infinitePi (fun _ : List Bool ↦ uniformMeasure 0 1)
-      (disjoint_left.mpr fun _ hwS hwT ↦ hwT hwS : Disjoint S T)).comp
-    (φ := fun x : S → ℝ ↦ x ⟨[], rfl⟩)
-    (ψ := fun y : T → ℝ ↦
-      (fun u ↦ y ⟨u ++ [false], List.append_ne_nil_of_right_ne_nil u (List.cons_ne_nil false [])⟩,
-       fun u ↦ y ⟨u ++ [true], List.append_ne_nil_of_right_ne_nil u (List.cons_ne_nil true [])⟩))
-    (measurable_pi_apply _) ((measurable_pi_iff.mpr fun _ ↦ measurable_pi_apply _).prodMk
-      (measurable_pi_iff.mpr fun _ ↦ measurable_pi_apply _))
-/-- Joint product law of `(renyiRoot ω, (renyiLeftSample ω, renyiRightSample ω))`. -/
-theorem map_renyiRoot_pair :
-    renyiSampleMeasure.map (fun ω ↦ (renyiRoot ω, (renyiLeftSample ω, renyiRightSample ω))) =
-      (uniformMeasure 0 1).prod (renyiSampleMeasure.prod renyiSampleMeasure) := by
-  rw [indepFun_renyiRoot_pair.map_prod_eq_prod_map_map measurable_renyiRoot.aemeasurable
-    (measurable_renyiLeftSample.prodMk measurable_renyiRightSample).aemeasurable,
-    hasLaw_renyiRoot.map_eq, map_renyiLeftSample_renyiRightSample]
-
-/-! ### 2. Unit Car Intervals, Accessible Locus, `renyiFirstPoint`, and Recursive `renyiFinset` -/
-
-/-- Half-open unit interval `[y, y + 1)` occupied by a unit-length car parked at `y : ℝ`. -/
-def carInterval (y : ℝ) : Set ℝ := Set.Ico y (y + 1)
-theorem carInterval_def (y : ℝ) : carInterval y = Set.Ico y (y + 1) := (rfl)
-@[simp, grind =] theorem mem_carInterval {y x : ℝ} :
-    x ∈ carInterval y ↔ y ≤ x ∧ x < y + 1 := Iff.rfl
-
-/-- Disjointness of unit car intervals `[z, z + 1)` and `[y, y + 1)` via `z ≤ y - 1 ∨ y + 1 ≤ z`. -/
-theorem disjoint_carInterval_iff {z y : ℝ} :
-    Disjoint (carInterval z) (carInterval y) ↔ z ≤ y - 1 ∨ y + 1 ≤ z := by
-  rw [disjoint_left]; refine ⟨fun h ↦ ?_, ?_⟩
-  · by_contra! hnot
-    exact h (a := max z y) ⟨le_max_left z y, max_lt (by linarith) (by linarith [hnot.1])⟩
-      ⟨le_max_right z y, max_lt (by linarith [hnot.2]) (by linarith)⟩
-  · rintro (h | h) x ⟨hxz₁, hxz₂⟩ ⟨hxy₁, hxy₂⟩ <;> linarith
-/-- Two unit car intervals `[z, z + 1)` and `[y, y + 1)` are disjoint iff `1 ≤ |z - y|`. -/
-theorem disjoint_carInterval_iff_one_le_abs_sub {z y : ℝ} :
-    Disjoint (carInterval z) (carInterval y) ↔ 1 ≤ |z - y| := by
-  rw [disjoint_carInterval_iff, le_abs]
-  exact ⟨fun h ↦ h.elim (fun h ↦ Or.inr (by linarith)) (fun h ↦ Or.inl (by linarith)),
-    fun h ↦ h.elim (fun h ↦ Or.inr (by linarith)) (fun h ↦ Or.inl (by linarith))⟩
-/-- Accessible locus in `[a, b - 1]` after parking the first car at `y ∈ [a, b - 1]`. -/
-theorem accessibleLocus_eq_union {a b y : ℝ} (hy : y ∈ Set.Icc a (b - 1)) :
-    {z ∈ Set.Icc a (b - 1) | Disjoint (carInterval z) (carInterval y)} =
-      Set.Icc a (y - 1) ∪ Set.Icc (y + 1) (b - 1) := by
-  rcases hy with ⟨hay, hyb⟩; ext z; simp only [mem_Icc, mem_union, disjoint_carInterval_iff]
-  exact ⟨fun ⟨⟨haz, hzb⟩, h⟩ ↦ h.elim (fun hzy ↦ Or.inl ⟨haz, hzy⟩) (fun hyz ↦ Or.inr ⟨hyz, hzb⟩),
-    fun h ↦ h.elim (fun ⟨haz, hzy⟩ ↦ ⟨⟨haz, by linarith⟩, Or.inl hzy⟩)
-      (fun ⟨hyz, hzb⟩ ↦ ⟨⟨by linarith, hzb⟩, Or.inr hyz⟩)⟩
-
-/-- Position `Y₁ ∈ [a, b - 1]` of the first parked car on `[a, b]`. -/
-def renyiFirstPoint (a b : ℝ) (ω : List Bool → ℝ) : ℝ :=
-  a + (b - 1 - a) * unitClamp (renyiRoot ω)
-theorem renyiFirstPoint_def (a b : ℝ) (ω : List Bool → ℝ) :
-    renyiFirstPoint a b ω = a + (b - 1 - a) * unitClamp (renyiRoot ω) := (rfl)
-/-- Joint measurability of `(a, b, ω) ↦ renyiFirstPoint a b ω`. -/
-@[fun_prop] theorem measurable_renyiFirstPoint_uncurry :
-    Measurable fun p : ℝ × ℝ × (List Bool → ℝ) ↦ renyiFirstPoint p.1 p.2.1 p.2.2 := by
-  simp only [renyiFirstPoint_def]
-  exact measurable_fst.add
-    (((measurable_fst.comp measurable_snd).sub measurable_const |>.sub measurable_fst).mul
-      (measurable_unitClamp.comp (measurable_renyiRoot.comp (measurable_snd.comp measurable_snd))))
-/-- Measurability of `renyiFirstPoint a b` for fixed endpoints `a, b : ℝ`. -/
-@[fun_prop] theorem measurable_renyiFirstPoint (a b : ℝ) : Measurable (renyiFirstPoint a b) :=
-  measurable_renyiFirstPoint_uncurry.comp
-    (measurable_const.prodMk (measurable_const.prodMk measurable_id))
-/-- When `1 ≤ b - a`, `renyiFirstPoint a b ω` lies in `[a, b - 1]`. -/
-theorem renyiFirstPoint_mem_Icc {a b : ℝ} (hab : 1 ≤ b - a) (ω : List Bool → ℝ) :
-    renyiFirstPoint a b ω ∈ Set.Icc a (b - 1) := by
-  rcases unitClamp_mem_Icc (renyiRoot ω) with ⟨hu₀, hu₁⟩
-  have hlen : 0 ≤ b - 1 - a := by linarith
-  rw [renyiFirstPoint_def]; exact ⟨by nlinarith, by nlinarith⟩
-/-- Shift equivariance of `renyiFirstPoint` under simultaneous translation of `a` and `b`. -/
-theorem renyiFirstPoint_add_const (a b t : ℝ) (ω : List Bool → ℝ) :
-    renyiFirstPoint (a + t) (b + t) ω = t + renyiFirstPoint a b ω := by
-  simp only [renyiFirstPoint_def]; ring
-/-- Mirror reflection equivariance of `renyiFirstPoint`. -/
-theorem renyiFirstPoint_mirrorSample (a b : ℝ) (ω : List Bool → ℝ) :
-    renyiFirstPoint a b (renyiMirrorSample ω) = a + b - 1 - renyiFirstPoint a b ω := by
-  rw [renyiFirstPoint_def, renyiRoot_mirrorSample, unitClamp_one_sub, renyiFirstPoint_def]; ring
-
-/-- For `a + 1 < b`, `renyiFirstPoint a b` has law `uniformMeasure a (b - 1)`. -/
-theorem hasLaw_renyiFirstPoint {a b : ℝ} (hab : a + 1 < b) :
-    HasLaw (renyiFirstPoint a b) (uniformMeasure a (b - 1)) renyiSampleMeasure := by
-  refine ⟨(measurable_renyiFirstPoint a b).aemeasurable, ?_⟩
-  have hcomp : renyiFirstPoint a b = (fun u : ℝ ↦ a + (b - 1 - a) * unitClamp u) ∘ renyiRoot := rfl
-  have hae : (fun u : ℝ ↦ a + (b - 1 - a) * unitClamp u)
-      =ᵐ[uniformMeasure 0 1] (fun u : ℝ ↦ a + (b - 1 - a) * u) :=
-    ae_unitClamp_eq_id.mono fun u hu ↦ by dsimp only; rw [hu]
-  rw [hcomp, ← Measure.map_map (by fun_prop) measurable_renyiRoot, hasLaw_renyiRoot.map_eq,
-    Measure.map_congr hae, map_uniformMeasure_affine (by linarith)]
-/-- Joint law of `(renyiFirstPoint a b ω, (renyiLeftSample ω, renyiRightSample ω))`. -/
-theorem map_renyiFirstPoint_pair {a b : ℝ} (hab : a + 1 < b) :
-    renyiSampleMeasure.map
-        (fun ω ↦ (renyiFirstPoint a b ω, (renyiLeftSample ω, renyiRightSample ω))) =
-      (uniformMeasure a (b - 1)).prod (renyiSampleMeasure.prod renyiSampleMeasure) := by
-  have hind : IndepFun (renyiFirstPoint a b)
-      (fun ω ↦ (renyiLeftSample ω, renyiRightSample ω)) renyiSampleMeasure :=
-    indepFun_renyiRoot_pair.comp (φ := fun u : ℝ ↦ a + (b - 1 - a) * unitClamp u) (ψ := id)
-      (by fun_prop) measurable_id
-  rw [hind.map_prod_eq_prod_map_map (measurable_renyiFirstPoint a b).aemeasurable
-    (measurable_renyiLeftSample.prodMk measurable_renyiRightSample).aemeasurable,
-    (hasLaw_renyiFirstPoint hab).map_eq, map_renyiLeftSample_renyiRightSample]
-
-private lemma floor_lt_floor_of_add_one_le {x z : ℝ} (hx : 0 ≤ x) (hxz : x + 1 ≤ z) :
-    Nat.floor x < Nat.floor z := by
-  rw [← Nat.add_one_le_iff]; exact Nat.le_floor <| by push_cast; linarith [Nat.floor_le hx]
-
-/-- Finite set `α(a, b)(ω)` of left endpoints of parked unit cars in `[a, b]` generated recursively
-along the binary sample tree `ω : List Bool → ℝ`. -/
-noncomputable def renyiFinset (a b : ℝ) (ω : List Bool → ℝ) : Finset ℝ :=
-  if h : 1 ≤ b - a then
-    let y := renyiFirstPoint a b ω
-    insert y (renyiFinset a y (renyiLeftSample ω) ∪ renyiFinset (y + 1) b (renyiRightSample ω))
-  else ∅
-termination_by Nat.floor (b - a)
-decreasing_by
-  · have hy := renyiFirstPoint_mem_Icc h ω
-    exact floor_lt_floor_of_add_one_le (by linarith [hy.1]) (by linarith [hy.2])
-  · have hy := renyiFirstPoint_mem_Icc h ω
-    exact floor_lt_floor_of_add_one_le (by linarith [hy.2]) (by linarith [hy.1])
-
-theorem renyiFinset_def (a b : ℝ) (ω : List Bool → ℝ) :
-    renyiFinset a b ω = if 1 ≤ b - a then
-      insert (renyiFirstPoint a b ω) (renyiFinset a (renyiFirstPoint a b ω) (renyiLeftSample ω) ∪
-        renyiFinset (renyiFirstPoint a b ω + 1) b (renyiRightSample ω)) else ∅ := by
-  rw [renyiFinset]; split_ifs <;> rfl
-/-- An interval `[a, b]` of length `< 1` accommodates no unit cars. -/
-@[simp] theorem renyiFinset_of_lt {a b : ℝ} (h : b - a < 1) (ω : List Bool → ℝ) :
-    renyiFinset a b ω = ∅ := by rw [renyiFinset_def, ite_eq_right (not_le.mpr h)]
-/-- Recursive unfolding of `renyiFinset a b ω` when `1 ≤ b - a`. -/
-theorem renyiFinset_of_le {a b : ℝ} (h : 1 ≤ b - a) (ω : List Bool → ℝ) :
-    renyiFinset a b ω = insert (renyiFirstPoint a b ω)
-      (renyiFinset a (renyiFirstPoint a b ω) (renyiLeftSample ω) ∪
-        renyiFinset (renyiFirstPoint a b ω + 1) b (renyiRightSample ω)) := by
-  rw [renyiFinset_def, ite_eq_left h]
-
-/-- Structural induction principle following the recursive decomposition of `renyiFinset`. -/
-theorem renyiFinset_induct {P : ℝ → ℝ → (List Bool → ℝ) → Prop} (a b : ℝ) (ω : List Bool → ℝ)
-    (h_lt : ∀ a b ω, b - a < 1 → P a b ω)
-    (h_le : ∀ a b ω, 1 ≤ b - a → P a (renyiFirstPoint a b ω) (renyiLeftSample ω) →
-      P (renyiFirstPoint a b ω + 1) b (renyiRightSample ω) → P a b ω) : P a b ω := by
-  generalize hn : Nat.floor (b - a) = n
-  induction n using Nat.strong_induction_on generalizing a b ω with
-  | ind n ih =>
-    by_cases h : 1 ≤ b - a
-    · subst hn; have hy := renyiFirstPoint_mem_Icc h ω
-      exact h_le a b ω h
-        (ih _ (floor_lt_floor_of_add_one_le (by linarith [hy.1]) (by linarith [hy.2]))
-          a (renyiFirstPoint a b ω) (renyiLeftSample ω) rfl)
-        (ih _ (floor_lt_floor_of_add_one_le (by linarith [hy.2]) (by linarith [hy.1]))
-          (renyiFirstPoint a b ω + 1) b (renyiRightSample ω) rfl)
-    · exact h_lt a b ω (lt_of_not_ge h)
-
-/-- On an interval `[a, a + 1]` of unit length, the unique parked car sits at `a`. -/
-@[simp] theorem renyiFinset_self_add_one (a : ℝ) (ω : List Bool → ℝ) :
-    renyiFinset a (a + 1) ω = {a} := by
-  have hy : renyiFirstPoint a (a + 1) ω = a := by simp [renyiFirstPoint_def]
-  rw [renyiFinset_of_le (by linarith), hy, renyiFinset_of_lt (by linarith),
-    renyiFinset_of_lt (by linarith)]; simp
-
-/-- Every parked left endpoint in `renyiFinset a b ω` belongs to `[a, b - 1]`. -/
-theorem renyiFinset_subset_Icc (a b : ℝ) (ω : List Bool → ℝ) :
-    (renyiFinset a b ω : Set ℝ) ⊆ Set.Icc a (b - 1) := by
-  refine renyiFinset_induct (P := fun a b ω ↦ (renyiFinset a b ω : Set ℝ) ⊆ Set.Icc a (b - 1))
-    a b ω (fun a b ω h ↦ by simp [h]) fun a b ω h ihL ihR ↦ ?_
-  have hy := renyiFirstPoint_mem_Icc h ω
-  rw [renyiFinset_of_le h, Finset.coe_insert, Finset.coe_union]
-  rintro x (rfl | hx | hx)
-  · exact hy
-  · exact ⟨(ihL hx).1, by linarith [(ihL hx).2, hy.2]⟩
-  · exact ⟨by linarith [(ihR hx).1, hy.1], (ihR hx).2⟩
-
-/-- Every point of `renyiFinset a y ω₁` is strictly less than `y`. -/
-theorem lt_of_mem_renyiFinset_left {a y x : ℝ} {ω₁ : List Bool → ℝ}
-    (hx : x ∈ renyiFinset a y ω₁) : x < y := by linarith [(renyiFinset_subset_Icc a y ω₁ hx).2]
-/-- Every point of `renyiFinset (y + 1) b ω₂` is strictly greater than `y`. -/
-theorem lt_of_mem_renyiFinset_right {y b z : ℝ} {ω₂ : List Bool → ℝ}
-    (hz : z ∈ renyiFinset (y + 1) b ω₂) : y < z := by
-  linarith [(renyiFinset_subset_Icc (y + 1) b ω₂ hz).1]
-/-- `y` never belongs to the left sub-configuration `renyiFinset a y ω₁`. -/
-theorem notMem_renyiFinset_left (a y : ℝ) (ω₁ : List Bool → ℝ) : y ∉ renyiFinset a y ω₁ :=
-  fun hy ↦ (lt_of_mem_renyiFinset_left hy).false
-/-- `y` never belongs to the right sub-configuration `renyiFinset (y + 1) b ω₂`. -/
-theorem notMem_renyiFinset_right (y b : ℝ) (ω₂ : List Bool → ℝ) : y ∉ renyiFinset (y + 1) b ω₂ :=
-  fun hy ↦ (lt_of_mem_renyiFinset_right hy).false
-/-- Disjointness of `renyiFinset a y ω₁` and `renyiFinset (y + 1) b ω₂`. -/
-theorem disjoint_renyiFinset_left_right (a b y : ℝ) (ω₁ ω₂ : List Bool → ℝ) :
-    Disjoint (renyiFinset a y ω₁) (renyiFinset (y + 1) b ω₂) :=
-  Finset.disjoint_left.mpr fun _ hx₁ hx₂ ↦
-    ((lt_of_mem_renyiFinset_left hx₁).trans (lt_of_mem_renyiFinset_right hx₂)).false
-
-private lemma notMem_union_renyiFinset_left_right (a b y : ℝ) (ω₁ ω₂ : List Bool → ℝ) :
-    y ∉ renyiFinset a y ω₁ ∪ renyiFinset (y + 1) b ω₂ :=
-  Finset.mem_union.not.mpr <| not_or.mpr ⟨notMem_renyiFinset_left a y ω₁,
-    notMem_renyiFinset_right y b ω₂⟩
-/-- Sum decomposition over `insert y (renyiFinset a y ω₁ ∪ renyiFinset (y + 1) b ω₂)`. -/
-theorem sum_insert_union_renyiFinset {M : Type*} [AddCommMonoid M] (h : ℝ → M) (a b y : ℝ)
-    (ω₁ ω₂ : List Bool → ℝ) :
-    (∑ x ∈ insert y (renyiFinset a y ω₁ ∪ renyiFinset (y + 1) b ω₂), h x) =
-      h y + (∑ x ∈ renyiFinset a y ω₁, h x) + ∑ x ∈ renyiFinset (y + 1) b ω₂, h x := by
-  rw [Finset.sum_insert (notMem_union_renyiFinset_left_right a b y ω₁ ω₂),
-    Finset.sum_union (disjoint_renyiFinset_left_right a b y ω₁ ω₂), add_assoc]
-/-- Cardinality decomposition of `insert y (renyiFinset a y ω₁ ∪ renyiFinset (y + 1) b ω₂)`. -/
-theorem card_insert_union_renyiFinset (a b y : ℝ) (ω₁ ω₂ : List Bool → ℝ) :
-    (insert y (renyiFinset a y ω₁ ∪ renyiFinset (y + 1) b ω₂)).card =
-      (renyiFinset a y ω₁).card + (renyiFinset (y + 1) b ω₂).card + 1 := by
-  rw [Finset.card_insert_of_notMem (notMem_union_renyiFinset_left_right a b y ω₁ ω₂),
-    Finset.card_union_of_disjoint (disjoint_renyiFinset_left_right a b y ω₁ ω₂)]
-/-- Pairwise disjointness of car intervals `[x, x + 1)` across `renyiFinset a b ω`. -/
-theorem pairwiseDisjoint_carInterval_renyiFinset (a b : ℝ) (ω : List Bool → ℝ) :
-    (renyiFinset a b ω : Set ℝ).PairwiseDisjoint carInterval := by
-  refine renyiFinset_induct
-    (P := fun a b ω ↦ (renyiFinset a b ω : Set ℝ).PairwiseDisjoint carInterval)
-    a b ω (fun a b ω h ↦ by simp [h]) fun a b ω h ihL ihR ↦ ?_
-  rw [renyiFinset_of_le h, Finset.coe_insert, Finset.coe_union]
-  rintro x₁ (rfl | hx₁ | hx₁) x₂ (rfl | hx₂ | hx₂) hne
-  · exact (hne rfl).elim
-  · exact disjoint_carInterval_iff.mpr (Or.inr (by linarith [(renyiFinset_subset_Icc a _ _ hx₂).2]))
-  · exact disjoint_carInterval_iff.mpr (Or.inl (by linarith [(renyiFinset_subset_Icc _ b _ hx₂).1]))
-  · exact disjoint_carInterval_iff.mpr (Or.inl (by linarith [(renyiFinset_subset_Icc a _ _ hx₁).2]))
-  · exact ihL hx₁ hx₂ hne
-  · exact disjoint_carInterval_iff.mpr (Or.inl (by
-      linarith [(renyiFinset_subset_Icc a _ _ hx₁).2, (renyiFinset_subset_Icc _ b _ hx₂).1]))
-  · exact disjoint_carInterval_iff.mpr (Or.inr (by linarith [(renyiFinset_subset_Icc _ b _ hx₁).1]))
-  · exact disjoint_carInterval_iff.mpr (Or.inr (by
-      linarith [(renyiFinset_subset_Icc _ b _ hx₁).1, (renyiFinset_subset_Icc a _ _ hx₂).2]))
-  · exact ihR hx₁ hx₂ hne
-
-/-- Distinct left endpoints in `renyiFinset a b ω` are separated by distance at least `1`. -/
-theorem one_le_abs_sub_of_mem_renyiFinset {a b x z : ℝ} {ω : List Bool → ℝ}
-    (hx : x ∈ renyiFinset a b ω) (hz : z ∈ renyiFinset a b ω) (hxz : x ≠ z) : 1 ≤ |x - z| :=
-  disjoint_carInterval_iff_one_le_abs_sub.mp
-    (pairwiseDisjoint_carInterval_renyiFinset a b ω hx hz hxz)
-
-/-- Pathwise saturation of `renyiFinset a b ω` against every candidate car at `z ∈ [a, b - 1]`. -/
-theorem exists_mem_renyiFinset_not_disjoint_carInterval {a b z : ℝ} (ω : List Bool → ℝ)
-    (hz : z ∈ Set.Icc a (b - 1)) :
-    ∃ x ∈ renyiFinset a b ω, ¬ Disjoint (carInterval z) (carInterval x) := by
-  revert hz
-  refine renyiFinset_induct
-    (P := fun a b ω ↦ z ∈ Set.Icc a (b - 1) →
-      ∃ x ∈ renyiFinset a b ω, ¬ Disjoint (carInterval z) (carInterval x))
-    a b ω (fun a b _ h hz ↦ by linarith [hz.1, hz.2])
-    fun a b ω h ihL ihR hz ↦ ?_
-  rw [renyiFinset_of_le h]
-  by_cases hzy : Disjoint (carInterval z) (carInterval (renyiFirstPoint a b ω))
-  · rcases (accessibleLocus_eq_union (renyiFirstPoint_mem_Icc h ω)).subset ⟨hz, hzy⟩ with hzL | hzR
-    · obtain ⟨x, hx, hzx⟩ := ihL hzL
-      exact ⟨x, Finset.mem_insert_of_mem (Finset.mem_union_left _ hx), hzx⟩
-    · obtain ⟨x, hx, hzx⟩ := ihR hzR
-      exact ⟨x, Finset.mem_insert_of_mem (Finset.mem_union_right _ hx), hzx⟩
-  · exact ⟨renyiFirstPoint a b ω, Finset.mem_insert_self _ _, hzy⟩
-
-/-- The total number of parked cars in `[a, b]` never exceeds `⌊b - a⌋₊`. -/
-theorem card_renyiFinset_le_floor (a b : ℝ) (ω : List Bool → ℝ) :
-    (renyiFinset a b ω).card ≤ Nat.floor (b - a) := by
-  refine renyiFinset_induct (P := fun a b ω ↦ (renyiFinset a b ω).card ≤ Nat.floor (b - a))
-    a b ω (fun a b ω h ↦ by simp [h]) fun a b ω h ihL ihR ↦ ?_
-  have hy := renyiFirstPoint_mem_Icc h ω
-  have hfloor_sum : Nat.floor (renyiFirstPoint a b ω - a) +
-      Nat.floor (b - (renyiFirstPoint a b ω + 1)) + 1 ≤ Nat.floor (b - a) := Nat.le_floor <| by
-    push_cast; linarith [Nat.floor_le (by linarith [hy.1] : 0 ≤ renyiFirstPoint a b ω - a),
-      Nat.floor_le (by linarith [hy.2] : 0 ≤ b - (renyiFirstPoint a b ω + 1))]
-  rw [renyiFinset_of_le h, card_insert_union_renyiFinset]
-  exact (Nat.add_le_add_right (Nat.add_le_add ihL ihR) 1).trans hfloor_sum
-
-/-! ### 3. Measurability of Additive Observables and `renyiPointConfig` -/
-
-section AdditiveMeasurability
-variable {M : Type*} [AddCommMonoid M] [MeasurableSpace M] [MeasurableAdd₂ M]
-
-private noncomputable def truncatedRenyiSum (h : ℝ → M) (n : ℕ)
-    (p : ℝ × ℝ × (List Bool → ℝ)) : M :=
-  if p.2.1 - p.1 < (n : ℝ) then ∑ x ∈ renyiFinset p.1 p.2.1 p.2.2, h x else 0
-
-private lemma measurable_truncatedRenyiSum {h : ℝ → M} (hh : Measurable h) (n : ℕ) :
-    Measurable (truncatedRenyiSum h n) := by
-  induction n with
-  | zero =>
-    have heq : truncatedRenyiSum h 0 = fun _ ↦ (0 : M) := funext fun p ↦ by
-      dsimp only [truncatedRenyiSum]; split_ifs with hp
-      · rw [renyiFinset_of_lt (by norm_num at hp; linarith), Finset.sum_empty]
-      · rfl
-    rw [heq]; exact measurable_const
-  | succ n ih =>
-    have hlen : Measurable fun p : ℝ × ℝ × (List Bool → ℝ) ↦ p.2.1 - p.1 :=
-      (measurable_fst.comp measurable_snd).sub measurable_fst
-    have hset := (measurableSet_lt hlen (measurable_const (a := ((n + 1 : ℕ) : ℝ)))).inter
-      (measurableSet_le (measurable_const (a := (1 : ℝ))) hlen)
-    have heq : truncatedRenyiSum h (n + 1) = fun p : ℝ × ℝ × (List Bool → ℝ) ↦
-        if p.2.1 - p.1 < ((n + 1 : ℕ) : ℝ) ∧ 1 ≤ p.2.1 - p.1 then
-          h (renyiFirstPoint p.1 p.2.1 p.2.2) +
-            truncatedRenyiSum h n (p.1, renyiFirstPoint p.1 p.2.1 p.2.2, renyiLeftSample p.2.2) +
-            truncatedRenyiSum h n
-              (renyiFirstPoint p.1 p.2.1 p.2.2 + 1, p.2.1, renyiRightSample p.2.2)
-        else 0 := funext fun p ↦ by
-      dsimp only [truncatedRenyiSum]
-      by_cases hlt : p.2.1 - p.1 < ((n + 1 : ℕ) : ℝ)
-      · by_cases hle : 1 ≤ p.2.1 - p.1
-        · have hy := renyiFirstPoint_mem_Icc hle p.2.2
-          rw [ite_eq_left hlt, ite_eq_left ⟨hlt, hle⟩,
-            ite_eq_left (by push_cast at hlt; linarith [hy.2]),
-            ite_eq_left (by push_cast at hlt; linarith [hy.1]),
-            renyiFinset_of_le hle, sum_insert_union_renyiFinset]
-        · rw [ite_eq_left hlt, ite_eq_right (fun hc ↦ hle hc.2),
-            renyiFinset_of_lt (lt_of_not_ge hle), Finset.sum_empty]
-      · rw [ite_eq_right hlt, ite_eq_right (fun hc ↦ hlt hc.1)]
-    rw [heq]; exact Measurable.ite hset (((hh.comp measurable_renyiFirstPoint_uncurry).add
-      (ih.comp (measurable_fst.prodMk (measurable_renyiFirstPoint_uncurry.prodMk
-        (measurable_renyiLeftSample.comp (measurable_snd.comp measurable_snd)))))).add
-      (ih.comp ((measurable_renyiFirstPoint_uncurry.add measurable_const).prodMk
-        ((measurable_fst.comp measurable_snd).prodMk
-          (measurable_renyiRightSample.comp (measurable_snd.comp measurable_snd))))))
-      measurable_const
-/-- Joint measurability of `(a, b, ω) ↦ ∑ x ∈ renyiFinset a b ω, h x`. -/
-theorem measurable_sum_renyiFinset_uncurry {h : ℝ → M} (hh : Measurable h) :
-    Measurable fun p : ℝ × ℝ × (List Bool → ℝ) ↦ ∑ x ∈ renyiFinset p.1 p.2.1 p.2.2, h x := by
-  intro E hE
-  have hpre : (fun p : ℝ × ℝ × (List Bool → ℝ) ↦ ∑ x ∈ renyiFinset p.1 p.2.1 p.2.2, h x) ⁻¹' E =
-      ⋃ n : ℕ, {p : ℝ × ℝ × (List Bool → ℝ) | p.2.1 - p.1 < (n : ℝ)} ∩
-        truncatedRenyiSum h n ⁻¹' E := by
-    ext p; simp only [mem_preimage, mem_iUnion, mem_inter_iff, mem_ofPred_eq, truncatedRenyiSum]
-    exact ⟨fun hp ↦ let ⟨n, hn⟩ := exists_nat_gt (p.2.1 - p.1); ⟨n, hn, by rwa [ite_eq_left hn]⟩,
-      fun ⟨n, hn, hp⟩ ↦ by rwa [ite_eq_left hn] at hp⟩
-  rw [hpre]; exact MeasurableSet.iUnion fun n ↦
-    (measurableSet_lt ((measurable_fst.comp measurable_snd).sub measurable_fst)
-      measurable_const).inter (measurable_truncatedRenyiSum hh n hE)
-/-- Measurability of `ω ↦ ∑ x ∈ renyiFinset a b ω, h x` for fixed endpoints `a, b : ℝ`. -/
-theorem measurable_sum_renyiFinset {h : ℝ → M} (hh : Measurable h) (a b : ℝ) :
-    Measurable fun ω : List Bool → ℝ ↦ ∑ x ∈ renyiFinset a b ω, h x :=
-  (measurable_sum_renyiFinset_uncurry hh).comp
-    (measurable_const.prodMk (measurable_const.prodMk measurable_id))
-/-- Joint measurability of `(y, ω₁, ω₂) ↦ ∑ x ∈ insert y (renyiFinset a y ω₁ ∪ ...), h x`. -/
-theorem measurable_sum_insert_union_renyiFinset {h : ℝ → M} (hh : Measurable h) (a b : ℝ) :
-    Measurable fun p : ℝ × (List Bool → ℝ) × (List Bool → ℝ) ↦
-      ∑ x ∈ insert p.1 (renyiFinset a p.1 p.2.1 ∪ renyiFinset (p.1 + 1) b p.2.2), h x := by
-  simp_rw [sum_insert_union_renyiFinset]
-  exact ((hh.comp measurable_fst).add ((measurable_sum_renyiFinset_uncurry hh).comp
-      (measurable_const.prodMk (measurable_fst.prodMk (measurable_fst.comp measurable_snd))))).add
-    ((measurable_sum_renyiFinset_uncurry hh).comp ((measurable_fst.add measurable_const).prodMk
-      (measurable_const.prodMk (measurable_snd.comp measurable_snd))))
-
-end AdditiveMeasurability
-
-/-- Underlying random subset `α(a, b)(ω) ⊆ ℝ` of parked car left endpoints on `[a, b]`. -/
-noncomputable def renyiSet (a b : ℝ) (ω : List Bool → ℝ) : Set ℝ := (renyiFinset a b ω : Set ℝ)
-theorem renyiSet_def (a b : ℝ) (ω : List Bool → ℝ) :
-    renyiSet a b ω = (renyiFinset a b ω : Set ℝ) := (rfl)
-@[simp, grind =] theorem mem_renyiSet {a b x : ℝ} {ω : List Bool → ℝ} :
-    x ∈ renyiSet a b ω ↔ x ∈ renyiFinset a b ω := Finset.mem_coe
-/-- Canonical locally finite point configuration on `ℝ` associated with `renyiFinset a b ω`. -/
-noncomputable def renyiPointConfig (a b : ℝ) (ω : List Bool → ℝ) : PointConfig ℝ :=
-  PointConfig.ofFinset (renyiFinset a b ω)
-theorem renyiPointConfig_def (a b : ℝ) (ω : List Bool → ℝ) :
-    renyiPointConfig a b ω = PointConfig.ofFinset (renyiFinset a b ω) := (rfl)
-@[simp, grind =] theorem pts_renyiPointConfig (a b : ℝ) (ω : List Bool → ℝ) :
-    (renyiPointConfig a b ω).pts = renyiSet a b ω := by
-  rw [renyiPointConfig_def, PointConfig.pts_ofFinset, renyiSet_def]
-/-- Random total car count `K(a, b)(ω) = (renyiFinset a b ω).card` on `[a, b]`. -/
-noncomputable def renyiCount (a b : ℝ) (ω : List Bool → ℝ) : ℕ := (renyiFinset a b ω).card
-theorem renyiCount_def (a b : ℝ) (ω : List Bool → ℝ) :
-    renyiCount a b ω = (renyiFinset a b ω).card := (rfl)
-@[simp] theorem renyiCount_of_lt {a b : ℝ} (h : b - a < 1) (ω : List Bool → ℝ) :
-    renyiCount a b ω = 0 := by rw [renyiCount_def, renyiFinset_of_lt h, Finset.card_empty]
-@[simp] theorem renyiCount_self_add_one (a : ℝ) (ω : List Bool → ℝ) :
-    renyiCount a (a + 1) ω = 1 := by
-  rw [renyiCount_def, renyiFinset_self_add_one, Finset.card_singleton]
-/-- Upper bound `renyiCount a b ω ≤ ⌊b - a⌋₊`. -/
-theorem renyiCount_le_floor (a b : ℝ) (ω : List Bool → ℝ) :
-    renyiCount a b ω ≤ Nat.floor (b - a) := card_renyiFinset_le_floor a b ω
-
-private lemma ncard_coe_finset_inter_eq_sum (s : Finset ℝ) (Λ : Set ℝ) :
-    ((s : Set ℝ) ∩ Λ).ncard = ∑ x ∈ s, Λ.indicator (1 : ℝ → ℕ) x := by
-  classical
-  rw [show (s : Set ℝ) ∩ Λ = ↑(s.filter (· ∈ Λ)) by ext x; simp, ncard_coe_finset,
-    Finset.card_filter]
-  exact Finset.sum_congr rfl fun x _ ↦ by by_cases hx : x ∈ Λ <;> simp [hx]
-
-/-- Joint measurability of `(a, b, ω) ↦ renyiPointConfig a b ω`. -/
-@[fun_prop] theorem measurable_renyiPointConfig_uncurry :
-    Measurable fun p : ℝ × ℝ × (List Bool → ℝ) ↦ renyiPointConfig p.1 p.2.1 p.2.2 := by
-  rw [measurable_pointConfig_iff]; intro Λ _ hΛm
-  have heq : (fun p : ℝ × ℝ × (List Bool → ℝ) ↦ ((renyiPointConfig p.1 p.2.1 p.2.2).pts ∩ Λ).ncard)
-      = fun p ↦ ∑ x ∈ renyiFinset p.1 p.2.1 p.2.2, Λ.indicator (1 : ℝ → ℕ) x :=
-    funext fun p ↦ by rw [pts_renyiPointConfig, renyiSet_def, ncard_coe_finset_inter_eq_sum]
-  rw [heq]; exact measurable_sum_renyiFinset_uncurry (measurable_const.indicator hΛm)
-/-- Measurability of `renyiPointConfig a b` for fixed endpoints `a, b : ℝ`. -/
-@[fun_prop] theorem measurable_renyiPointConfig (a b : ℝ) : Measurable (renyiPointConfig a b) :=
-  measurable_renyiPointConfig_uncurry.comp
-    (measurable_const.prodMk (measurable_const.prodMk measurable_id))
-/-- Joint measurability of `(a, b, ω) ↦ renyiCount a b ω`. -/
-@[fun_prop] theorem measurable_renyiCount_uncurry :
-    Measurable fun p : ℝ × ℝ × (List Bool → ℝ) ↦ renyiCount p.1 p.2.1 p.2.2 := by
-  have heq : (fun p : ℝ × ℝ × (List Bool → ℝ) ↦ renyiCount p.1 p.2.1 p.2.2) =
-      fun p ↦ ∑ _x ∈ renyiFinset p.1 p.2.1 p.2.2, (1 : ℕ) :=
-    funext fun p ↦ by rw [renyiCount_def, Finset.card_eq_sum_ones]
-  rw [heq]; exact measurable_sum_renyiFinset_uncurry measurable_const
-/-- Measurability of `renyiCount a b` for fixed endpoints `a, b : ℝ`. -/
-@[fun_prop] theorem measurable_renyiCount (a b : ℝ) : Measurable (renyiCount a b) :=
-  measurable_renyiCount_uncurry.comp
-    (measurable_const.prodMk (measurable_const.prodMk measurable_id))
-
-/-! ### 4. Translation Invariance, Mirror Symmetry, Splitting, Disintegration, and `N(a, b)` -/
-
-/-- Translational invariance of `renyiFinset`: shifting `[a, b]` by `t` shifts all cars by `t`. -/
-theorem renyiFinset_add_const (a b t : ℝ) (ω : List Bool → ℝ) :
-    renyiFinset (a + t) (b + t) ω =
-      (renyiFinset a b ω).map ⟨fun y ↦ t + y, add_right_injective t⟩ := by
-  refine renyiFinset_induct (P := fun a b ω ↦ renyiFinset (a + t) (b + t) ω =
-    (renyiFinset a b ω).map ⟨fun y ↦ t + y, add_right_injective t⟩) a b ω
-    (fun a b ω h ↦ ?_) fun a b ω h ihL ihR ↦ ?_
-  · rw [renyiFinset_of_lt (by linarith), renyiFinset_of_lt h, Finset.map_empty]
-  · set y := renyiFirstPoint a b ω
-    rw [renyiFinset_of_le (by linarith), renyiFinset_of_le h, renyiFirstPoint_add_const,
-      show t + y = y + t from add_comm t y, show (y + t) + 1 = (y + 1) + t by ring,
-      ihL, ihR, Finset.map_insert, Finset.map_union]
-    congr 1; exact add_comm y t
-
-/-- Translational invariance `α(a + t, b + t) = t + α(a, b)` of `renyiSet`. -/
-theorem renyiSet_add_const (a b t : ℝ) (ω : List Bool → ℝ) :
-    renyiSet (a + t) (b + t) ω = (fun y ↦ t + y) '' renyiSet a b ω := by
-  rw [renyiSet_def, renyiSet_def, renyiFinset_add_const, Finset.coe_map]; rfl
-/-- Translational equivariance of `renyiPointConfig` with `PointConfig.shift (-t)`. -/
-theorem renyiPointConfig_add_const (a b t : ℝ) (ω : List Bool → ℝ) :
-    renyiPointConfig (a + t) (b + t) ω = (renyiPointConfig a b ω).shift (-t) := by
-  ext x; rw [pts_renyiPointConfig, PointConfig.mem_pts_shift, pts_renyiPointConfig,
-    renyiSet_add_const, mem_image]
-  exact ⟨fun ⟨y, hy, hyx⟩ ↦ by simpa [← hyx, add_comm] using hy, fun hx ↦ ⟨x + -t, hx, by ring⟩⟩
-/-- Translational invariance of the car count `K(a + t, b + t) = K(a, b)`. -/
-theorem renyiCount_add_const (a b t : ℝ) (ω : List Bool → ℝ) :
-    renyiCount (a + t) (b + t) ω = renyiCount a b ω := by
-  rw [renyiCount_def, renyiCount_def, renyiFinset_add_const, Finset.card_map]
-/-- Reduction of `K(a, a + x)` to `K(0, x)` for all `a, x : ℝ`. -/
-theorem renyiCount_add_right (a x : ℝ) (ω : List Bool → ℝ) :
-    renyiCount a (a + x) ω = renyiCount 0 x ω := by
-  simpa [add_comm] using renyiCount_add_const 0 x a ω
-
-/-- Mirror symmetry of `renyiFinset` under `renyiMirrorSample` via `y ↦ a + b - 1 - y`. -/
-theorem renyiFinset_mirrorSample (a b : ℝ) (ω : List Bool → ℝ) :
-    renyiFinset a b (renyiMirrorSample ω) =
-      (renyiFinset a b ω).map ⟨fun y ↦ a + b - 1 - y, fun _ _ h ↦ by linarith⟩ := by
-  refine renyiFinset_induct (P := fun a b ω ↦ renyiFinset a b (renyiMirrorSample ω) =
-    (renyiFinset a b ω).map ⟨fun y ↦ a + b - 1 - y, sub_right_injective⟩) a b ω
-    (fun a b ω h ↦ by simp [h]) fun a b ω h ihL ihR ↦ ?_
-  set y := renyiFirstPoint a b ω
-  have hL := renyiFinset_add_const (y + 1) b (a - y - 1) (renyiMirrorSample (renyiRightSample ω))
-  rw [show (y + 1) + (a - y - 1) = a by ring, show b + (a - y - 1) = a + b - 1 - y by ring,
-    ihR, Finset.map_map] at hL
-  have hR := renyiFinset_add_const a y (b - y) (renyiMirrorSample (renyiLeftSample ω))
-  rw [show a + (b - y) = a + b - 1 - y + 1 by ring, show y + (b - y) = b by ring,
-    ihL, Finset.map_map] at hR
-  rw [renyiFinset_of_le h, renyiFinset_of_le h, renyiFirstPoint_mirrorSample,
-    renyiLeftSample_mirrorSample, renyiRightSample_mirrorSample, hL, hR, Finset.union_comm,
-    Finset.map_insert, Finset.map_union]
-  congr 2 <;> (congr 1; ext z; simp only [Embedding.trans_apply, Embedding.coeFn_mk]; ring)
-
-/-- Root-conditioned sample tree replacing `ω []` by the coordinate realizing `Y₁ = y`. -/
-noncomputable def renyiConditionRoot (a b y : ℝ) (ω : List Bool → ℝ) : List Bool → ℝ :=
-  Function.update ω [] (if b - 1 = a then 0 else (y - a) / (b - 1 - a))
-theorem renyiConditionRoot_def (a b y : ℝ) (ω : List Bool → ℝ) :
+theorem renyiConditionRoot_def (a b y : ℝ) (ω : ℕ → ℝ) :
     renyiConditionRoot a b y ω =
-      Function.update ω [] (if b - 1 = a then 0 else (y - a) / (b - 1 - a)) := (rfl)
-@[simp] theorem renyiRoot_conditionRoot (a b y : ℝ) (ω : List Bool → ℝ) :
-    renyiRoot (renyiConditionRoot a b y ω) = if b - 1 = a then 0 else (y - a) / (b - 1 - a) := by
+      Function.update ω 0 (if 1 < b - a then (y - a) / (b - 1 - a) else 0) := (rfl)
+
+@[simp] theorem renyiTail_renyiConditionRoot (a b y : ℝ) (ω : ℕ → ℝ) :
+    renyiTail (renyiConditionRoot a b y ω) = renyiTail ω := by
+  ext n; simp [renyiTail_apply, renyiConditionRoot_def]
+
+@[simp] theorem renyiRoot_conditionRoot (a b y : ℝ) (ω : ℕ → ℝ) :
+    renyiRoot (renyiConditionRoot a b y ω) =
+      if 1 < b - a then (y - a) / (b - 1 - a) else 0 := by
   simp [renyiRoot_def, renyiConditionRoot_def]
-@[simp] theorem renyiLeftSample_conditionRoot (a b y : ℝ) (ω : List Bool → ℝ) :
+
+@[simp] theorem renyiLeftSample_conditionRoot (a b y : ℝ) (ω : ℕ → ℝ) :
     renyiLeftSample (renyiConditionRoot a b y ω) = renyiLeftSample ω := by
-  ext u; simp [renyiConditionRoot_def]
-@[simp] theorem renyiRightSample_conditionRoot (a b y : ℝ) (ω : List Bool → ℝ) :
+  ext n; simp [renyiConditionRoot_def]
+
+@[simp] theorem renyiRightSample_conditionRoot (a b y : ℝ) (ω : ℕ → ℝ) :
     renyiRightSample (renyiConditionRoot a b y ω) = renyiRightSample ω := by
-  ext u; simp [renyiConditionRoot_def]
-/-- Conditional finite configuration `α(a, b ∣ Y₁ = y)(ω)` fixing the first car at `y`. -/
-noncomputable def renyiFinsetCond (a b y : ℝ) (ω : List Bool → ℝ) : Finset ℝ :=
-  renyiFinset a b (renyiConditionRoot a b y ω)
-theorem renyiFinsetCond_def (a b y : ℝ) (ω : List Bool → ℝ) :
-    renyiFinsetCond a b y ω = renyiFinset a b (renyiConditionRoot a b y ω) := (rfl)
-/-- Conditional parked-car subset `α(a, b ∣ Y₁ = y)(ω) ⊆ ℝ`. -/
-noncomputable def renyiSetCond (a b y : ℝ) (ω : List Bool → ℝ) : Set ℝ :=
-  (renyiFinsetCond a b y ω : Set ℝ)
-theorem renyiSetCond_def (a b y : ℝ) (ω : List Bool → ℝ) :
-    renyiSetCond a b y ω = (renyiFinsetCond a b y ω : Set ℝ) := (rfl)
-/-- Conditional locally finite configuration on `ℝ` given `Y₁ = y`. -/
-noncomputable def renyiPointConfigCond (a b y : ℝ) (ω : List Bool → ℝ) : PointConfig ℝ :=
-  PointConfig.ofFinset (renyiFinsetCond a b y ω)
-theorem renyiPointConfigCond_def (a b y : ℝ) (ω : List Bool → ℝ) :
-    renyiPointConfigCond a b y ω = PointConfig.ofFinset (renyiFinsetCond a b y ω) := (rfl)
-/-- Conditional car count `K(a, b ∣ Y₁ = y)(ω)` given `Y₁ = y`. -/
-noncomputable def renyiCountCond (a b y : ℝ) (ω : List Bool → ℝ) : ℕ :=
-  (renyiFinsetCond a b y ω).card
-theorem renyiCountCond_def (a b y : ℝ) (ω : List Bool → ℝ) :
-    renyiCountCond a b y ω = (renyiFinsetCond a b y ω).card := (rfl)
+  ext n; simp [renyiConditionRoot_def]
 
 /-- Conditioning the root at `y ∈ [a, b - 1]` places `renyiFirstPoint` at `y`. -/
 theorem renyiFirstPoint_conditionRoot {a b y : ℝ} (hy : y ∈ Set.Icc a (b - 1))
-    (ω : List Bool → ℝ) : renyiFirstPoint a b (renyiConditionRoot a b y ω) = y := by
-  rcases hy with ⟨hay, hyb⟩; rw [renyiFirstPoint_def, renyiRoot_conditionRoot]
-  by_cases hba : b - 1 = a
-  · rw [ite_eq_left hba, unitClamp_zero, mul_zero, add_zero]; linarith
-  · have hpos : 0 < b - 1 - a := lt_of_le_of_ne (by linarith) (Ne.symm (sub_ne_zero.mpr hba))
-    rw [ite_eq_right hba, unitClamp_of_mem_Icc ⟨div_nonneg (by linarith) hpos.le,
-      (div_le_one hpos).mpr (by linarith)⟩, mul_div_cancel₀ _ hpos.ne', add_sub_cancel]
-/-- Splitting identity for `renyiFinsetCond a b y ω` when `y ∈ [a, b - 1]`. -/
-theorem renyiFinsetCond_splitting {a b y : ℝ} (hy : y ∈ Set.Icc a (b - 1)) (ω : List Bool → ℝ) :
-    renyiFinsetCond a b y ω = insert y
-      (renyiFinset a y (renyiLeftSample ω) ∪ renyiFinset (y + 1) b (renyiRightSample ω)) := by
-  rw [renyiFinsetCond_def, renyiFinset_of_le (by linarith [hy.1, hy.2]),
-    renyiFirstPoint_conditionRoot hy, renyiLeftSample_conditionRoot, renyiRightSample_conditionRoot]
-/-- Set-level splitting `α(a, b ∣ Y₁ = y) = {y} ∪ α(a, y) ∪ α(y + 1, b)` for `y ∈ [a, b - 1]`. -/
-theorem renyiSetCond_splitting {a b y : ℝ} (hy : y ∈ Set.Icc a (b - 1)) (ω : List Bool → ℝ) :
+    (ω : ℕ → ℝ) : renyiFirstPoint a b (renyiConditionRoot a b y ω) = y := by
+  rcases hy with ⟨hay, hyb⟩
+  have hab : 1 ≤ b - a := by linarith
+  rw [renyiFirstPoint_def, nextPoint_empty hab, Option.getD_some,
+    ← renyiRoot_def (renyiConditionRoot a b y ω), renyiRoot_conditionRoot]
+  split_ifs with hlt
+  · have hpos : 0 < b - 1 - a := by linarith
+    have h01 : (y - a) / (b - 1 - a) ∈ Set.Icc 0 1 :=
+      ⟨div_nonneg (sub_nonneg.mpr hay) hpos.le, (div_le_one hpos).mpr (by linarith)⟩
+    rw [unitClamp_of_mem_Icc h01]
+    field_simp
+    ring
+  · have hba : b - 1 = a := by linarith
+    rw [hba, sub_self, zero_mul, add_zero]
+    linarith
+
+@[fun_prop]
+theorem measurable_renyiConditionRoot_uncurry :
+    Measurable fun p : ℝ × ℝ × ℝ × (ℕ → ℝ) ↦ renyiConditionRoot p.1 p.2.1 p.2.2.1 p.2.2.2 := by
+  refine measurable_pi_iff.mpr fun n ↦ ?_
+  by_cases hn : n = 0
+  · subst hn
+    simp only [renyiConditionRoot_def, Function.update_self]
+    exact Measurable.ite
+      (measurableSet_lt measurable_const ((measurable_fst.comp measurable_snd).sub measurable_fst))
+      (((measurable_fst.comp (measurable_snd.comp measurable_snd)).sub measurable_fst).div
+        (((measurable_fst.comp measurable_snd).sub measurable_const).sub measurable_fst))
+      measurable_const
+  · simp only [renyiConditionRoot_def, Function.update_of_ne hn]
+    exact (measurable_pi_apply n).comp (measurable_snd.comp (measurable_snd.comp measurable_snd))
+
+@[fun_prop]
+theorem measurable_renyiConditionRoot (a b y : ℝ) : Measurable (renyiConditionRoot a b y) :=
+  measurable_renyiConditionRoot_uncurry.comp
+    (measurable_const.prodMk (measurable_const.prodMk (measurable_const.prodMk measurable_id)))
+
+/-- Conditional car configuration `α(a, b ∣ Y₁ = y)(ω)`. -/
+noncomputable def renyiFinsetCond (a b y : ℝ) (ω : ℕ → ℝ) : Finset ℝ :=
+  renyiFinset a b (renyiConditionRoot a b y ω)
+
+theorem renyiFinsetCond_def (a b y : ℝ) (ω : ℕ → ℝ) :
+    renyiFinsetCond a b y ω = renyiFinset a b (renyiConditionRoot a b y ω) := (rfl)
+
+/-- Left sub-configuration `α(a, b ∣ Y₁ = y) ∩ [a, y)` strictly to the left of `y`. -/
+noncomputable def renyiFinsetCondLeft (a b y : ℝ) (ω : ℕ → ℝ) : Finset ℝ :=
+  (renyiFinsetCond a b y ω).filter (· < y)
+
+theorem renyiFinsetCondLeft_def (a b y : ℝ) (ω : ℕ → ℝ) :
+    renyiFinsetCondLeft a b y ω = (renyiFinsetCond a b y ω).filter (· < y) := (rfl)
+
+/-- Right sub-configuration `α(a, b ∣ Y₁ = y) ∩ (y, b]` strictly to the right of `y`. -/
+noncomputable def renyiFinsetCondRight (a b y : ℝ) (ω : ℕ → ℝ) : Finset ℝ :=
+  (renyiFinsetCond a b y ω).filter (y < ·)
+
+theorem renyiFinsetCondRight_def (a b y : ℝ) (ω : ℕ → ℝ) :
+    renyiFinsetCondRight a b y ω = (renyiFinsetCond a b y ω).filter (y < ·) := (rfl)
+
+/-- Underlying `Set ℝ` of the conditional configuration `α(a, b ∣ Y₁ = y)`. -/
+noncomputable def renyiSetCond (a b y : ℝ) (ω : ℕ → ℝ) : Set ℝ :=
+  (renyiFinsetCond a b y ω : Set ℝ)
+
+theorem renyiSetCond_def (a b y : ℝ) (ω : ℕ → ℝ) :
+    renyiSetCond a b y ω = (renyiFinsetCond a b y ω : Set ℝ) := (rfl)
+
+/-- Canonical `PointConfig ℝ` carrier for the conditional process `α(a, b ∣ Y₁ = y)`. -/
+noncomputable def renyiPointConfigCond (a b y : ℝ) (ω : ℕ → ℝ) : PointConfig ℝ :=
+  renyiPointConfig a b (renyiConditionRoot a b y ω)
+
+theorem renyiPointConfigCond_def (a b y : ℝ) (ω : ℕ → ℝ) :
+    renyiPointConfigCond a b y ω = renyiPointConfig a b (renyiConditionRoot a b y ω) := (rfl)
+
+/-- `PointConfig ℝ` carrier for the left sub-configuration `renyiFinsetCondLeft a b y ω`. -/
+noncomputable def renyiPointConfigCondLeft (a b y : ℝ) (ω : ℕ → ℝ) : PointConfig ℝ :=
+  PointConfig.ofFinset (renyiFinsetCondLeft a b y ω)
+
+theorem renyiPointConfigCondLeft_def (a b y : ℝ) (ω : ℕ → ℝ) :
+    renyiPointConfigCondLeft a b y ω = PointConfig.ofFinset (renyiFinsetCondLeft a b y ω) := (rfl)
+
+/-- `PointConfig ℝ` carrier for the right sub-configuration `renyiFinsetCondRight a b y ω`. -/
+noncomputable def renyiPointConfigCondRight (a b y : ℝ) (ω : ℕ → ℝ) : PointConfig ℝ :=
+  PointConfig.ofFinset (renyiFinsetCondRight a b y ω)
+
+theorem renyiPointConfigCondRight_def (a b y : ℝ) (ω : ℕ → ℝ) :
+    renyiPointConfigCondRight a b y ω = PointConfig.ofFinset (renyiFinsetCondRight a b y ω) := (rfl)
+
+/-- Conditional car count `K(a, b ∣ Y₁ = y)(ω)`. -/
+noncomputable def renyiCountCond (a b y : ℝ) (ω : ℕ → ℝ) : ℕ :=
+  renyiCount a b (renyiConditionRoot a b y ω)
+
+theorem renyiCountCond_def (a b y : ℝ) (ω : ℕ → ℝ) :
+    renyiCountCond a b y ω = renyiCount a b (renyiConditionRoot a b y ω) := (rfl)
+
+@[fun_prop]
+theorem measurable_renyiPointConfigCond (a b y : ℝ) : Measurable (renyiPointConfigCond a b y) :=
+  (measurable_renyiPointConfig a b).comp (measurable_renyiConditionRoot a b y)
+
+@[fun_prop]
+theorem measurable_renyiPointConfigCondLeft (a b y : ℝ) :
+    Measurable (renyiPointConfigCondLeft a b y) := by
+  have heq : renyiPointConfigCondLeft a b y =
+      PointConfig.window (Set.Iio y) ∘ renyiPointConfigCond a b y := by
+    ext ω z
+    simp [renyiPointConfigCondLeft_def, renyiPointConfigCond_def, renyiPointConfig_def,
+      renyiFinsetCondLeft_def, renyiFinsetCond_def, PointConfig.pts_window,
+      PointConfig.pts_ofFinset]
+  rw [heq]
+  exact (measurable_window_of_measurableSet measurableSet_Iio).comp
+    (measurable_renyiPointConfigCond a b y)
+
+@[fun_prop]
+theorem measurable_renyiPointConfigCondRight (a b y : ℝ) :
+    Measurable (renyiPointConfigCondRight a b y) := by
+  have heq : renyiPointConfigCondRight a b y =
+      PointConfig.window (Set.Ioi y) ∘ renyiPointConfigCond a b y := by
+    ext ω z
+    simp [renyiPointConfigCondRight_def, renyiPointConfigCond_def, renyiPointConfig_def,
+      renyiFinsetCondRight_def, renyiFinsetCond_def, PointConfig.pts_window,
+      PointConfig.pts_ofFinset]
+  rw [heq]
+  exact (measurable_window_of_measurableSet measurableSet_Ioi).comp
+    (measurable_renyiPointConfigCond a b y)
+
+theorem isValidCarSet_renyiFinsetCond (a b y : ℝ) (ω : ℕ → ℝ) :
+    IsValidCarSet a b (renyiFinsetCond a b y ω) :=
+  isValidCarSet_renyiFinset a b _
+
+theorem renyiFinsetCond_subset_Icc (a b y : ℝ) (ω : ℕ → ℝ) :
+    (renyiFinsetCond a b y ω : Set ℝ) ⊆ Set.Icc a (b - 1) :=
+  renyiFinset_subset_Icc a b _
+
+theorem mem_renyiFinsetCond_self {a b y : ℝ} (hy : y ∈ Set.Icc a (b - 1)) (ω : ℕ → ℝ) :
+    y ∈ renyiFinsetCond a b y ω := by
+  rcases eq_or_lt_of_le (show 1 ≤ b - a by linarith [hy.1, hy.2]) with heq | hgt
+  · have hba : b = a + 1 := by linarith
+    have hya : y = a := by linarith [hy.1, hy.2]
+    subst hba hya
+    simp [renyiFinsetCond_def]
+  · have h1 : 1 ≤ b - a := hgt.le
+    have hu01 : (y - a) / (b - 1 - a) ∈ Set.Icc (0 : ℝ) 1 := by
+      have hden : 0 < b - 1 - a := by linarith
+      exact ⟨div_nonneg (by linarith [hy.1]) hden.le,
+        (div_le_one hden).mpr (by linarith [hy.2])⟩
+    have hnext : nextPoint a b ∅ ((renyiConditionRoot a b y ω) 0) = some y := by
+      rw [renyiConditionRoot_def, Function.update_self, ite_eq_left hgt, nextPoint_empty h1,
+        unitClamp_of_mem_Icc hu01]
+      congr 1
+      have hden : b - 1 - a ≠ 0 := by linarith
+      field_simp [hden]
+      ring
+    rw [renyiFinsetCond_def, renyiFinset_def, renyiRun_succ, hnext]
+    exact subset_renyiRun _ {y} _ (Finset.mem_singleton_self y)
+
+theorem renyiFinsetCond_eq_renyiRun_tail {a b y : ℝ} (hab : a + 1 < b)
+    (hy : y ∈ Set.Icc a (b - 1)) (ω : ℕ → ℝ) :
+    renyiFinsetCond a b y ω = renyiRun a b (Nat.floor (b - a)) {y} (renyiTail ω) := by
+  have h1 : 1 ≤ b - a := by linarith
+  have hgt : 1 < b - a := by linarith
+  have hu01 : (y - a) / (b - 1 - a) ∈ Set.Icc (0 : ℝ) 1 := by
+    have hden : 0 < b - 1 - a := by linarith
+    exact ⟨div_nonneg (by linarith [hy.1]) hden.le, (div_le_one hden).mpr (by linarith [hy.2])⟩
+  have hnext : nextPoint a b ∅ ((renyiConditionRoot a b y ω) 0) = some y := by
+    rw [renyiConditionRoot_def, Function.update_self, ite_eq_left hgt, nextPoint_empty h1,
+      unitClamp_of_mem_Icc hu01]
+    congr 1
+    have hden : b - 1 - a ≠ 0 := by linarith
+    field_simp [hden]
+    ring
+  rw [renyiFinsetCond_def, renyiFinset_def, renyiRun_succ, hnext, renyiTail_renyiConditionRoot]
+  rfl
+
+theorem lt_of_mem_renyiFinsetCondLeft {a b y x : ℝ} {ω : ℕ → ℝ}
+    (hx : x ∈ renyiFinsetCondLeft a b y ω) : x < y := by
+  rw [renyiFinsetCondLeft_def, Finset.mem_filter] at hx
+  exact hx.2
+
+theorem lt_of_mem_renyiFinsetCondRight {a b y z : ℝ} {ω : ℕ → ℝ}
+    (hz : z ∈ renyiFinsetCondRight a b y ω) : y < z := by
+  rw [renyiFinsetCondRight_def, Finset.mem_filter] at hz
+  exact hz.2
+
+theorem le_sub_one_of_mem_renyiFinsetCondLeft {a b y x : ℝ} (hy : y ∈ Set.Icc a (b - 1))
+    {ω : ℕ → ℝ} (hx : x ∈ renyiFinsetCondLeft a b y ω) : x ≤ y - 1 := by
+  rw [renyiFinsetCondLeft_def, Finset.mem_filter] at hx
+  have hdisj := ((isValidCarSet_def _ _ _).mp (isValidCarSet_renyiFinsetCond a b y ω)).2 hx.1
+    (mem_renyiFinsetCond_self hy ω) (ne_of_lt hx.2)
+  rcases disjoint_carInterval_iff.mp hdisj with h1 | h2
+  · exact h1
+  · linarith [hx.2]
+
+theorem add_one_le_of_mem_renyiFinsetCondRight {a b y z : ℝ} (hy : y ∈ Set.Icc a (b - 1))
+    {ω : ℕ → ℝ} (hz : z ∈ renyiFinsetCondRight a b y ω) : y + 1 ≤ z := by
+  rw [renyiFinsetCondRight_def, Finset.mem_filter] at hz
+  have hdisj := ((isValidCarSet_def _ _ _).mp (isValidCarSet_renyiFinsetCond a b y ω)).2
+    (mem_renyiFinsetCond_self hy ω) hz.1 (ne_of_lt hz.2)
+  rcases disjoint_carInterval_iff.mp hdisj with h1 | h2
+  · linarith
+  · linarith [hz.2]
+
+theorem isValidCarSet_renyiFinsetCondLeft {a b y : ℝ} (hy : y ∈ Set.Icc a (b - 1)) (ω : ℕ → ℝ) :
+    IsValidCarSet a y (renyiFinsetCondLeft a b y ω) := by
+  have hS := (isValidCarSet_def _ _ _).mp (isValidCarSet_renyiFinsetCond a b y ω)
+  rw [isValidCarSet_def]
+  refine ⟨fun x hx ↦ ⟨(hS.1 (Finset.filter_subset _ _ hx)).1,
+      le_sub_one_of_mem_renyiFinsetCondLeft hy hx⟩, ?_⟩
+  intro x₁ hx₁ x₂ hx₂ hne
+  exact hS.2 (Finset.filter_subset _ _ hx₁) (Finset.filter_subset _ _ hx₂) hne
+
+theorem isValidCarSet_renyiFinsetCondRight {a b y : ℝ} (hy : y ∈ Set.Icc a (b - 1))
+    (ω : ℕ → ℝ) : IsValidCarSet (y + 1) b (renyiFinsetCondRight a b y ω) := by
+  have hS := (isValidCarSet_def _ _ _).mp (isValidCarSet_renyiFinsetCond a b y ω)
+  rw [isValidCarSet_def]
+  refine ⟨fun z hz ↦ ⟨add_one_le_of_mem_renyiFinsetCondRight hy hz,
+      (hS.1 (Finset.filter_subset _ _ hz)).2⟩, ?_⟩
+  intro z₁ hz₁ z₂ hz₂ hne
+  exact hS.2 (Finset.filter_subset _ _ hz₁) (Finset.filter_subset _ _ hz₂) hne
+
+/-- Pathwise conditional splitting of `renyiFinsetCond a b y ω` into `y`, the left sub-packing
+`renyiFinsetCondLeft a b y ω`, and the right sub-packing `renyiFinsetCondRight a b y ω`. -/
+theorem renyiFinsetCond_splitting {a b y : ℝ} (hy : y ∈ Set.Icc a (b - 1)) (ω : ℕ → ℝ) :
+    renyiFinsetCond a b y ω =
+      insert y (renyiFinsetCondLeft a b y ω ∪ renyiFinsetCondRight a b y ω) := by
+  ext x
+  simp only [Finset.mem_insert, Finset.mem_union, renyiFinsetCondLeft_def,
+    renyiFinsetCondRight_def, Finset.mem_filter]
+  constructor
+  · intro hx
+    rcases lt_trichotomy x y with hlt | rfl | hgt
+    · exact Or.inr (Or.inl ⟨hx, hlt⟩)
+    · exact Or.inl rfl
+    · exact Or.inr (Or.inr ⟨hx, hgt⟩)
+  · rintro (rfl | ⟨hx, _⟩ | ⟨hx, _⟩)
+    · exact mem_renyiFinsetCond_self hy ω
+    · exact hx
+    · exact hx
+
+theorem renyiSetCond_splitting {a b y : ℝ} (hy : y ∈ Set.Icc a (b - 1)) (ω : ℕ → ℝ) :
     renyiSetCond a b y ω =
-      {y} ∪ renyiSet a y (renyiLeftSample ω) ∪ renyiSet (y + 1) b (renyiRightSample ω) := by
-  rw [renyiSetCond_def, renyiFinsetCond_splitting hy, Finset.coe_insert, Finset.coe_union,
-    ← singleton_union, ← union_assoc, renyiSet_def, renyiSet_def]
-/-- Count splitting `K(a, b ∣ Y₁ = y) = K(a, y) + K(y + 1, b) + 1` for `y ∈ [a, b - 1]`. -/
-theorem renyiCountCond_splitting {a b y : ℝ} (hy : y ∈ Set.Icc a (b - 1)) (ω : List Bool → ℝ) :
+      insert y ((renyiFinsetCondLeft a b y ω : Set ℝ) ∪
+        (renyiFinsetCondRight a b y ω : Set ℝ)) := by
+  rw [renyiSetCond_def, renyiFinsetCond_splitting hy, Finset.coe_insert, Finset.coe_union]
+
+theorem renyiCountCond_splitting {a b y : ℝ} (hy : y ∈ Set.Icc a (b - 1)) (ω : ℕ → ℝ) :
     renyiCountCond a b y ω =
-      renyiCount a y (renyiLeftSample ω) + renyiCount (y + 1) b (renyiRightSample ω) + 1 := by
-  rw [renyiCountCond_def, renyiFinsetCond_splitting hy, card_insert_union_renyiFinset,
-    renyiCount_def, renyiCount_def]
-/-- Independence of the left and right split point configurations on `[a, y]` and `[y + 1, b]`. -/
-theorem indepFun_renyiPointConfig_left_right (a b y : ℝ) :
-    IndepFun (fun ω ↦ renyiPointConfig a y (renyiLeftSample ω))
-      (fun ω ↦ renyiPointConfig (y + 1) b (renyiRightSample ω)) renyiSampleMeasure :=
-  indepFun_renyiLeftSample_renyiRightSample.comp
-    (measurable_renyiPointConfig a y) (measurable_renyiPointConfig (y + 1) b)
-/-- Law of the left split configuration `ω ↦ renyiPointConfig a y (renyiLeftSample ω)`. -/
-theorem hasLaw_renyiPointConfig_left (a y : ℝ) :
-    HasLaw (fun ω ↦ renyiPointConfig a y (renyiLeftSample ω))
-      (renyiSampleMeasure.map (renyiPointConfig a y)) renyiSampleMeasure :=
-  ⟨((measurable_renyiPointConfig a y).comp measurable_renyiLeftSample).aemeasurable, by
-    change Measure.map (renyiPointConfig a y ∘ renyiLeftSample) renyiSampleMeasure = _
-    rw [← Measure.map_map (measurable_renyiPointConfig a y) measurable_renyiLeftSample,
-      measurePreserving_renyiLeftSample.map_eq]⟩
-/-- Law of the right split configuration `ω ↦ renyiPointConfig (y + 1) b (renyiRightSample ω)`. -/
-theorem hasLaw_renyiPointConfig_right (y b : ℝ) :
-    HasLaw (fun ω ↦ renyiPointConfig (y + 1) b (renyiRightSample ω))
-      (renyiSampleMeasure.map (renyiPointConfig (y + 1) b)) renyiSampleMeasure :=
-  ⟨((measurable_renyiPointConfig (y + 1) b).comp measurable_renyiRightSample).aemeasurable, by
-    change Measure.map (renyiPointConfig (y + 1) b ∘ renyiRightSample) renyiSampleMeasure = _
-    rw [← Measure.map_map (measurable_renyiPointConfig (y + 1) b) measurable_renyiRightSample,
-      measurePreserving_renyiRightSample.map_eq]⟩
+      (renyiFinsetCondLeft a b y ω).card + (renyiFinsetCondRight a b y ω).card + 1 := by
+  rw [renyiCountCond_def, renyiCount_def, ← renyiFinsetCond_def, renyiFinsetCond_splitting hy,
+    card_insert_union_split (isValidCarSet_renyiFinsetCondLeft hy ω)
+      (isValidCarSet_renyiFinsetCondRight hy ω)]
+  omega
 
-section Disintegration
-variable {E : Type*} [NormedAddCommGroup E]
 
-private noncomputable def splitObs (Φ : Finset ℝ → E) (a b : ℝ)
-    (p : ℝ × (List Bool → ℝ) × (List Bool → ℝ)) : E :=
-  Φ (insert p.1 (renyiFinset a p.1 p.2.1 ∪ renyiFinset (p.1 + 1) b p.2.2))
 
-/-- Bochner integrability of `ω ↦ Φ (renyiFinset a b ω)` when `1 ≤ b - a`. -/
-theorem integrable_renyiFinset {Φ : Finset ℝ → E} {a b C : ℝ} (hab : 1 ≤ b - a)
-    (hΦ_meas : StronglyMeasurable fun p : ℝ × (List Bool → ℝ) × (List Bool → ℝ) ↦
-      Φ (insert p.1 (renyiFinset a p.1 p.2.1 ∪ renyiFinset (p.1 + 1) b p.2.2)))
-    (hΦ_bdd : ∀ y ∈ Set.Icc a (b - 1), ∀ ω₁ ω₂ : List Bool → ℝ,
-      ‖Φ (insert y (renyiFinset a y ω₁ ∪ renyiFinset (y + 1) b ω₂))‖ ≤ C) :
+/-- **Lemma 2 (Distributional Splitting, Section 2.1 lines 128–136)**: conditioned on `Y₁ = y`
+with `y ∈ [a, b - 1]`, the pair `(renyiPointConfigCondLeft a b y, renyiPointConfigCondRight a b y)`
+has exact product law `(renyiSampleMeasure.map (renyiPointConfig a y)).prod
+(renyiSampleMeasure.map (renyiPointConfig (y + 1) b))`. -/
+theorem map_renyiPointConfigCond_left_right {a b y : ℝ} (hy : y ∈ Set.Icc a (b - 1)) :
+    renyiSampleMeasure.map
+        (fun ω ↦ (renyiPointConfigCondLeft a b y ω, renyiPointConfigCondRight a b y ω)) =
+      (renyiSampleMeasure.map (renyiPointConfig a y)).prod
+        (renyiSampleMeasure.map (renyiPointConfig (y + 1) b)) := by
+  have heq_pair :
+      (fun ω ↦ (renyiPointConfigCondLeft a b y ω, renyiPointConfigCondRight a b y ω)) =
+        fun ω ↦ splitCfg y (renyiFinsetCond a b y ω) := by
+    ext ω : 1
+    rw [splitCfg_def, renyiPointConfigCondLeft_def, renyiPointConfigCondRight_def,
+      renyiFinsetCondLeft_def, renyiFinsetCondRight_def]
+  rw [heq_pair]
+  rcases eq_or_lt_of_le (show 1 ≤ b - a by linarith [hy.1, hy.2]) with hba | hgt
+  · have hya : y = a := by linarith [hy.1, hy.2]
+    have hby1 : b = y + 1 := by linarith
+    have hL : ∀ ω, renyiFinsetCond a b y ω = {a} := fun ω ↦ by
+      have : b = a + 1 := by linarith
+      subst this; simp [renyiFinsetCond_def]
+    have h1 : (fun ω ↦ splitCfg y (renyiFinsetCond a b y ω)) =
+        fun _ ↦ (PointConfig.empty, PointConfig.empty) := by
+      have hfilt1 : ({a} : Finset ℝ).filter (· < a) = ∅ := by
+        ext x
+        simp only [Finset.mem_filter, Finset.mem_singleton, Finset.notMem_empty, iff_false,
+          not_and, not_lt]
+        exact fun h ↦ h ▸ le_rfl
+      have hfilt2 : ({a} : Finset ℝ).filter (a < ·) = ∅ := by
+        ext x
+        simp only [Finset.mem_filter, Finset.mem_singleton, Finset.notMem_empty, iff_false,
+          not_and, not_lt]
+        exact fun h ↦ h ▸ le_rfl
+      ext ω : 1
+      rw [hL ω, hya]
+      apply Prod.ext <;> apply PointConfig.ext <;> ext z <;>
+        simp only [splitCfg_def, hfilt1, hfilt2, PointConfig.pts_ofFinset, PointConfig.pts_empty,
+          Finset.coe_empty]
+    have h2 : renyiPointConfig a y = fun _ ↦ PointConfig.empty := by
+      ext ω z
+      rw [hya]; simp
+    have h3 : renyiPointConfig (y + 1) b = fun _ ↦ PointConfig.empty := by
+      ext ω z
+      rw [← hby1]; simp
+    rw [h1, h2, h3, Measure.map_const, Measure.map_const, measure_univ,
+      one_smul, one_smul, Measure.dirac_prod_dirac]
+  · have hab : a + 1 < b := by linarith
+    have heq_tail : (fun ω ↦ splitCfg y (renyiFinsetCond a b y ω)) =
+        (fun ω ↦ splitCfg y (renyiRun a b (Nat.floor (b - a)) (insert y (∅ ∪ ∅)) ω)) ∘
+          renyiTail := by
+      ext ω : 1
+      simp only [Function.comp_apply, Finset.empty_union,
+        show insert y (∅ : Finset ℝ) = {y} by simp]
+      rw [renyiFinsetCond_eq_renyiRun_tail hab hy]
+    have hm_sub : Measurable fun ω ↦
+        splitCfg y (renyiRun a b (Nat.floor (b - a)) (insert y (∅ ∪ ∅)) ω) :=
+      measurable_splitRun (Nat.floor (b - a)) (isValidCarSet_split hy (isValidCarSet_empty a y)
+        (isValidCarSet_empty (y + 1) b))
+    rw [heq_tail, ← Measure.map_map hm_sub measurable_renyiTail,
+      measurePreserving_renyiTail.map_eq]
+    have hsplit := map_renyiRun_split_pair hy (Nat.floor (b - a))
+      (isValidCarSet_empty a y) (isValidCarSet_empty (y + 1) b) (by
+        rw [card_insert_union_split (isValidCarSet_empty a y) (isValidCarSet_empty (y + 1) b),
+          Finset.card_empty]
+        omega)
+    rw [hsplit]
+    have hfl := floor_add_floor_add_one_le hy
+    congr 1 <;> congr 1 <;> ext ω : 1
+    · rw [renyiPointConfig_def, renyiFinset_def,
+        renyiRun_fuel_indep (Nat.floor (b - a)) (Nat.floor (y - a) + 1) ω
+          (isValidCarSet_empty a y) (by simp; omega) (by simp)]
+    · rw [renyiPointConfig_def, renyiFinset_def,
+        renyiRun_fuel_indep (Nat.floor (b - a)) (Nat.floor (b - (y + 1)) + 1) ω
+          (isValidCarSet_empty (y + 1) b) (by simp; omega) (by simp)]
+
+/-- Marginal law of the left conditional sub-process `renyiPointConfigCondLeft a b y`. -/
+theorem hasLaw_renyiPointConfig_left {a b y : ℝ} (hy : y ∈ Set.Icc a (b - 1)) :
+    HasLaw (renyiPointConfigCondLeft a b y) (renyiSampleMeasure.map (renyiPointConfig a y))
+      renyiSampleMeasure := by
+  refine ⟨(measurable_renyiPointConfigCondLeft a b y).aemeasurable, ?_⟩
+  have hcomp : renyiPointConfigCondLeft a b y =
+      Prod.fst ∘ fun ω ↦ (renyiPointConfigCondLeft a b y ω, renyiPointConfigCondRight a b y ω) :=
+    rfl
+  have hm_pair : Measurable fun ω ↦
+      (renyiPointConfigCondLeft a b y ω, renyiPointConfigCondRight a b y ω) :=
+    (measurable_renyiPointConfigCondLeft a b y).prodMk (measurable_renyiPointConfigCondRight a b y)
+  rw [hcomp, ← Measure.map_map measurable_fst hm_pair, map_renyiPointConfigCond_left_right hy]
+  have hp1 : IsProbabilityMeasure (renyiSampleMeasure.map (renyiPointConfig a y)) :=
+    ⟨by rw [Measure.map_apply (measurable_renyiPointConfig a y) MeasurableSet.univ]
+        exact measure_univ⟩
+  have hp2 : IsProbabilityMeasure (renyiSampleMeasure.map (renyiPointConfig (y + 1) b)) :=
+    ⟨by rw [Measure.map_apply (measurable_renyiPointConfig (y + 1) b) MeasurableSet.univ]
+        exact measure_univ⟩
+  exact Measure.fst_prod
+
+/-- Marginal law of the right conditional sub-process `renyiPointConfigCondRight a b y`. -/
+theorem hasLaw_renyiPointConfig_right {a b y : ℝ} (hy : y ∈ Set.Icc a (b - 1)) :
+    HasLaw (renyiPointConfigCondRight a b y)
+      (renyiSampleMeasure.map (renyiPointConfig (y + 1) b)) renyiSampleMeasure := by
+  refine ⟨(measurable_renyiPointConfigCondRight a b y).aemeasurable, ?_⟩
+  have hcomp : renyiPointConfigCondRight a b y =
+      Prod.snd ∘ fun ω ↦ (renyiPointConfigCondLeft a b y ω, renyiPointConfigCondRight a b y ω) :=
+    rfl
+  have hm_pair : Measurable fun ω ↦
+      (renyiPointConfigCondLeft a b y ω, renyiPointConfigCondRight a b y ω) :=
+    (measurable_renyiPointConfigCondLeft a b y).prodMk (measurable_renyiPointConfigCondRight a b y)
+  rw [hcomp, ← Measure.map_map measurable_snd hm_pair, map_renyiPointConfigCond_left_right hy]
+  have hp1 : IsProbabilityMeasure (renyiSampleMeasure.map (renyiPointConfig a y)) :=
+    ⟨by rw [Measure.map_apply (measurable_renyiPointConfig a y) MeasurableSet.univ]
+        exact measure_univ⟩
+  have hp2 : IsProbabilityMeasure (renyiSampleMeasure.map (renyiPointConfig (y + 1) b)) :=
+    ⟨by rw [Measure.map_apply (measurable_renyiPointConfig (y + 1) b) MeasurableSet.univ]
+        exact measure_univ⟩
+  exact Measure.snd_prod
+
+/-- Conditional independence of `renyiPointConfigCondLeft a b y` and
+`renyiPointConfigCondRight a b y` under `renyiSampleMeasure` for `y ∈ [a, b - 1]`. -/
+theorem indepFun_renyiPointConfig_left_right {a b y : ℝ} (hy : y ∈ Set.Icc a (b - 1)) :
+    IndepFun (renyiPointConfigCondLeft a b y) (renyiPointConfigCondRight a b y)
+      renyiSampleMeasure := by
+  rw [indepFun_iff_map_prod_eq_prod_map_map
+    (measurable_renyiPointConfigCondLeft a b y).aemeasurable
+    (measurable_renyiPointConfigCondRight a b y).aemeasurable]
+  rw [map_renyiPointConfigCond_left_right hy,
+    (hasLaw_renyiPointConfig_left hy).map_eq, (hasLaw_renyiPointConfig_right hy).map_eq]
+
+/-- Expectation disintegration for bounded measurable functionals `Φ : PointConfig ℝ → E` of
+`renyiPointConfig a b` with respect to the first parked car `Y₁ ∈ [a, b - 1]`. -/
+theorem integral_renyiPointConfig_eq_intervalIntegral {E : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [MeasurableSpace E] [BorelSpace E] [SecondCountableTopology E]
+    {a b : ℝ} (hab : a + 1 < b) {Φ : PointConfig ℝ → E} (hΦ : Measurable Φ)
+    {C : ℝ} (hbdd : ∀ S : Finset ℝ, IsValidCarSet a b S → ‖Φ (PointConfig.ofFinset S)‖ ≤ C) :
+    ∫ ω, Φ (renyiPointConfig a b ω) ∂renyiSampleMeasure =
+      (1 / (b - 1 - a)) • ∫ y in a..(b - 1),
+        ∫ ω, Φ (renyiPointConfigCond a b y ω) ∂renyiSampleMeasure := by
+  let g : ℝ → ℝ := fun u ↦ a + (b - 1 - a) * unitClamp u
+  have hg_meas : Measurable g := by fun_prop
+  have hg_mem : ∀ u, g u ∈ Set.Icc a (b - 1) := fun u ↦ by
+    have hu := unitClamp_mem_Icc u
+    exact ⟨by nlinarith [hab, hu.1, hu.2], by nlinarith [hab, hu.1, hu.2]⟩
+  have hg_valid : ∀ u, IsValidCarSet a b (insert (g u) ∅) := fun u ↦ by
+    rw [show insert (g u) ∅ = ({g u} : Finset ℝ) by simp, isValidCarSet_def]
+    refine ⟨fun x hx ↦ ?_, ?_⟩
+    · rw [Finset.coe_singleton, Set.mem_singleton_iff] at hx
+      exact hx ▸ hg_mem u
+    · simp [Set.PairwiseDisjoint]
+  let F : ℝ × (ℕ → ℝ) → PointConfig ℝ :=
+    fun p ↦ PointConfig.ofFinset (renyiRun a b (Nat.floor (b - a)) (insert (g p.1) ∅) p.2)
+  have hF_meas : Measurable F :=
+    measurable_renyiRun_pointConfig_insert a b (Nat.floor (b - a)) hg_meas hg_valid
+  have hΦF_meas : Measurable fun p : ℝ × (ℕ → ℝ) ↦ Φ (F p) := hΦ.comp hF_meas
+  have hΦF_int : Integrable (fun p : ℝ × (ℕ → ℝ) ↦ Φ (F p))
+      ((uniformMeasure 0 1).prod renyiSampleMeasure) := by
+    refine Integrable.of_bound hΦF_meas.aestronglyMeasurable (max C 0) (.of_forall fun p ↦ ?_)
+    exact (hbdd _ (isValidCarSet_renyiRun _ _ (hg_valid p.1))).trans (le_max_left C 0)
+  have heq_lhs : (fun ω ↦ Φ (renyiPointConfig a b ω)) =
+      fun ω ↦ Φ (F (renyiRoot ω, renyiTail ω)) := by
+    ext ω
+    dsimp only [F, g]
+    rw [renyiPointConfig_def, renyiFinset_def, renyiRun_succ, nextPoint_empty (by linarith),
+      renyiRoot_def]
+  rw [heq_lhs, ← integral_map (measurable_renyiRoot.prodMk measurable_renyiTail).aemeasurable
+      hΦF_meas.aestronglyMeasurable, map_renyiRoot_tail, integral_prod _ hΦF_int]
+  let c : ℝ → ℝ := fun y ↦ max a (min (b - 1) y)
+  have hc_meas : Measurable c := by fun_prop
+  have hc_mem : ∀ y, c y ∈ Set.Icc a (b - 1) := fun y ↦
+    ⟨le_max_left _ _, max_le (by linarith) (min_le_left _ _)⟩
+  have hc_eq : ∀ {y}, y ∈ Set.Icc a (b - 1) → c y = y := fun hy ↦ by
+    dsimp [c]; rw [min_eq_right hy.2, max_eq_right hy.1]
+  have hc_valid : ∀ y, IsValidCarSet a b (insert (c y) ∅) := fun y ↦ by
+    rw [show insert (c y) ∅ = ({c y} : Finset ℝ) by simp, isValidCarSet_def]
+    refine ⟨fun x hx ↦ ?_, ?_⟩
+    · rw [Finset.coe_singleton, Set.mem_singleton_iff] at hx
+      exact hx ▸ hc_mem y
+    · simp [Set.PairwiseDisjoint]
+  let Fc : ℝ × (ℕ → ℝ) → PointConfig ℝ :=
+    fun p ↦ PointConfig.ofFinset (renyiRun a b (Nat.floor (b - a)) (insert (c p.1) ∅) p.2)
+  have hFc_meas : Measurable Fc :=
+    measurable_renyiRun_pointConfig_insert a b (Nat.floor (b - a)) hc_meas hc_valid
+  let G : ℝ → E := fun y ↦ ∫ ω', Φ (Fc (y, ω')) ∂renyiSampleMeasure
+  have hG_sm : StronglyMeasurable G :=
+    (hΦ.comp hFc_meas).stronglyMeasurable.integral_prod_right'
+  have hae_u : (fun u : ℝ ↦ ∫ ω', Φ (F (u, ω')) ∂renyiSampleMeasure) =ᵐ[uniformMeasure 0 1]
+      fun u ↦ G (a + (b - 1 - a) * u) := by
+    filter_upwards [ae_Ioc_zero_one_uniformMeasure] with u hu
+    have hu01 := Ioc_subset_Icc_self hu
+    have hgu : g u = a + (b - 1 - a) * u := by simp [g, unitClamp_of_mem_Icc hu01]
+    have hmem : a + (b - 1 - a) * u ∈ Set.Icc a (b - 1) := by rw [← hgu]; exact hg_mem u
+    dsimp only [G, Fc, F]
+    rw [hgu, hc_eq hmem]
+  rw [integral_congr_ae hae_u]
+  have haff_meas : Measurable (fun u : ℝ ↦ a + (b - 1 - a) * u) := by fun_prop
+  rw [← integral_map haff_meas.aemeasurable hG_sm.aestronglyMeasurable,
+    map_uniformMeasure_affine (by linarith : a < b - 1), uniformMeasure_eq_smul,
+    integral_smul_measure, ← intervalIntegral.integral_of_le (by linarith : a ≤ b - 1)]
+  have hden_pos : 0 < b - 1 - a := by linarith
+  rw [ENNReal.toReal_inv, ENNReal.toReal_ofReal hden_pos.le, one_div]
+  congr 1
+  refine intervalIntegral.integral_congr fun y hy ↦ ?_
+  rw [Set.uIcc_of_le (by linarith : a ≤ b - 1)] at hy
+  dsimp only [G, Fc]
+  rw [hc_eq hy, show insert y (∅ : Finset ℝ) = {y} by simp]
+  have hm_tail : Measurable fun ω' : ℕ → ℝ ↦
+      Φ (PointConfig.ofFinset (renyiRun a b (Nat.floor (b - a)) {y} ω')) :=
+    hΦ.comp (measurable_renyiRun_pointConfig_fixed a b (Nat.floor (b - a)) (by
+      rw [isValidCarSet_def]
+      refine ⟨fun x hx ↦ ?_, ?_⟩
+      · rw [Finset.coe_singleton, Set.mem_singleton_iff] at hx; exact hx ▸ hy
+      · simp [Set.PairwiseDisjoint]))
+  conv_lhs => rw [← measurePreserving_renyiTail.map_eq]
+  rw [integral_map measurable_renyiTail.aemeasurable hm_tail.aestronglyMeasurable]
+  refine integral_congr_ae (.of_forall fun ω ↦ ?_)
+  dsimp only
+  rw [renyiPointConfigCond_def, renyiPointConfig_def, ← renyiFinsetCond_def,
+    renyiFinsetCond_eq_renyiRun_tail hab hy]
+
+/-- Bochner integrability of `ω ↦ Φ (renyiFinset a b ω)` for bounded measurable window
+functionals `Φ : Finset ℝ → E`. -/
+theorem integrable_renyiFinset {E : Type*} [NormedAddCommGroup E]
+    [MeasurableSpace E] [BorelSpace E] [SecondCountableTopology E]
+    {Φ : Finset ℝ → E} {a b C : ℝ}
+    (hΦ_meas : Measurable fun ξ : PointConfig ℝ ↦
+      Φ (ξ.windowFinset (Metric.isBounded_Icc a b)))
+    (hΦ_bdd : ∀ S : Finset ℝ, IsValidCarSet a b S → ‖Φ S‖ ≤ C) :
     Integrable (fun ω ↦ Φ (renyiFinset a b ω)) renyiSampleMeasure := by
-  have heq : (fun ω ↦ Φ (renyiFinset a b ω)) = splitObs Φ a b ∘
-      fun ω ↦ (renyiFirstPoint a b ω, (renyiLeftSample ω, renyiRightSample ω)) :=
-    funext fun ω ↦ by simp [splitObs, Function.comp_apply, renyiFinset_of_le hab]
-  rw [heq]; exact Integrable.of_bound
-    (hΦ_meas.comp_measurable ((measurable_renyiFirstPoint a b).prodMk
-      (measurable_renyiLeftSample.prodMk measurable_renyiRightSample))).aestronglyMeasurable C
-    (.of_forall fun ω ↦ hΦ_bdd _ (renyiFirstPoint_mem_Icc hab ω) _ _)
+  have heq : (fun ω ↦ Φ (renyiFinset a b ω)) =
+      (fun ξ : PointConfig ℝ ↦ Φ (ξ.windowFinset (Metric.isBounded_Icc a b))) ∘
+        renyiPointConfig a b := by
+    ext ω
+    simp only [Function.comp_apply, renyiPointConfig_def]
+    have hsub : (renyiFinset a b ω : Set ℝ) ⊆ Set.Icc a b :=
+      (renyiFinset_subset_Icc a b ω).trans fun _ hz ↦ ⟨hz.1, by linarith [hz.2]⟩
+    rw [PointConfig.windowFinset_ofFinset _ _ hsub]
+  rw [heq]
+  exact Integrable.of_bound (hΦ_meas.comp (measurable_renyiPointConfig a b)).aestronglyMeasurable
+    (max C 0) (.of_forall fun ω ↦ by
+      dsimp only [Function.comp_apply]
+      have hsub : (renyiFinset a b ω : Set ℝ) ⊆ Set.Icc a b :=
+        (renyiFinset_subset_Icc a b ω).trans fun _ hz ↦ ⟨hz.1, by linarith [hz.2]⟩
+      rw [renyiPointConfig_def, PointConfig.windowFinset_ofFinset _ _ hsub]
+      exact (hΦ_bdd _ (isValidCarSet_renyiFinset a b ω)).trans (le_max_left C 0))
+
 /-- Bochner integrability of `ω ↦ Φ (renyiFinsetCond a b y ω)` for `y ∈ [a, b - 1]`. -/
-theorem integrable_renyiFinsetCond {Φ : Finset ℝ → E} {a b y C : ℝ} (hy : y ∈ Set.Icc a (b - 1))
-    (hΦ_meas : StronglyMeasurable fun p : ℝ × (List Bool → ℝ) × (List Bool → ℝ) ↦
-      Φ (insert p.1 (renyiFinset a p.1 p.2.1 ∪ renyiFinset (p.1 + 1) b p.2.2)))
-    (hΦ_bdd : ∀ ω₁ ω₂ : List Bool → ℝ,
-      ‖Φ (insert y (renyiFinset a y ω₁ ∪ renyiFinset (y + 1) b ω₂))‖ ≤ C) :
+theorem integrable_renyiFinsetCond {E : Type*} [NormedAddCommGroup E]
+    [MeasurableSpace E] [BorelSpace E] [SecondCountableTopology E]
+    {Φ : Finset ℝ → E} {a b y C : ℝ} (_hy : y ∈ Set.Icc a (b - 1))
+    (hΦ_meas : Measurable fun ξ : PointConfig ℝ ↦
+      Φ (ξ.windowFinset (Metric.isBounded_Icc a b)))
+    (hΦ_bdd : ∀ S : Finset ℝ, IsValidCarSet a b S → ‖Φ S‖ ≤ C) :
     Integrable (fun ω ↦ Φ (renyiFinsetCond a b y ω)) renyiSampleMeasure := by
   have heq : (fun ω ↦ Φ (renyiFinsetCond a b y ω)) =
-      splitObs Φ a b ∘ fun ω ↦ (y, (renyiLeftSample ω, renyiRightSample ω)) :=
-    funext fun ω ↦ by simp [splitObs, Function.comp_apply, renyiFinsetCond_splitting hy]
-  rw [heq]; exact Integrable.of_bound
-    (hΦ_meas.comp_measurable (measurable_const.prodMk
-      (measurable_renyiLeftSample.prodMk measurable_renyiRightSample))).aestronglyMeasurable C
-    (.of_forall fun ω ↦ hΦ_bdd _ _)
+      (fun ξ : PointConfig ℝ ↦ Φ (ξ.windowFinset (Metric.isBounded_Icc a b))) ∘
+        renyiPointConfigCond a b y := by
+    ext ω
+    simp only [Function.comp_apply, renyiPointConfigCond_def, renyiPointConfig_def,
+      ← renyiFinsetCond_def]
+    have hsub : (renyiFinsetCond a b y ω : Set ℝ) ⊆ Set.Icc a b :=
+      (renyiFinsetCond_subset_Icc a b y ω).trans fun _ hz ↦ ⟨hz.1, by linarith [hz.2]⟩
+    rw [PointConfig.windowFinset_ofFinset _ _ hsub]
+  rw [heq]
+  exact Integrable.of_bound
+    (hΦ_meas.comp (measurable_renyiPointConfigCond a b y)).aestronglyMeasurable
+    (max C 0) (.of_forall fun ω ↦ by
+      dsimp only [Function.comp_apply]
+      have hsub : (renyiFinsetCond a b y ω : Set ℝ) ⊆ Set.Icc a b :=
+        (renyiFinsetCond_subset_Icc a b y ω).trans fun _ hz ↦ ⟨hz.1, by linarith [hz.2]⟩
+      rw [renyiPointConfigCond_def, renyiPointConfig_def, ← renyiFinsetCond_def,
+        PointConfig.windowFinset_ofFinset _ _ hsub]
+      exact (hΦ_bdd _ (isValidCarSet_renyiFinsetCond a b y ω)).trans (le_max_left C 0))
 
-private lemma integrable_splitObs {Φ : Finset ℝ → E} {a b C : ℝ} (hab : a + 1 < b)
-    (hΦ_meas : StronglyMeasurable (splitObs Φ a b))
-    (hΦ_bdd : ∀ y ∈ Set.Icc a (b - 1), ∀ ω₁ ω₂, ‖splitObs Φ a b (y, ω₁, ω₂)‖ ≤ C) :
-    Integrable (splitObs Φ a b)
-      ((uniformMeasure a (b - 1)).prod (renyiSampleMeasure.prod renyiSampleMeasure)) := by
-  have := isProbabilityMeasure_uniformMeasure (by linarith : a < b - 1)
-  exact Integrable.of_bound hΦ_meas.aestronglyMeasurable C
-    (((Measure.quasiMeasurePreserving_fst (μ := uniformMeasure a (b - 1))
-      (ν := renyiSampleMeasure.prod renyiSampleMeasure)).ae ae_mem_Ioc_uniformMeasure).mono
-      fun p hp ↦ hΦ_bdd p.1 (Ioc_subset_Icc_self hp) p.2.1 p.2.2)
-
-variable [NormedSpace ℝ E]
-
-private lemma ae_integral_splitObs_eq_renyiFinsetCond {Φ : Finset ℝ → E} {a b : ℝ}
-    (hΦ_meas : StronglyMeasurable (splitObs Φ a b)) :
-    (fun y : ℝ ↦ ∫ q, splitObs Φ a b (y, q) ∂(renyiSampleMeasure.prod renyiSampleMeasure))
-      =ᵐ[uniformMeasure a (b - 1)]
-      fun y : ℝ ↦ ∫ ω, Φ (renyiFinsetCond a b y ω) ∂renyiSampleMeasure := by
-  filter_upwards [ae_mem_Ioc_uniformMeasure] with y hy
-  have hmeas_y : StronglyMeasurable fun q ↦ splitObs Φ a b (y, q) :=
-    hΦ_meas.comp_measurable (measurable_const.prodMk measurable_id)
-  rw [← map_renyiLeftSample_renyiRightSample,
-    integral_map (measurable_renyiLeftSample.prodMk measurable_renyiRightSample).aemeasurable
-      hmeas_y.aestronglyMeasurable]
-  exact integral_congr_ae (.of_forall fun ω ↦ by
-    dsimp only [splitObs]; rw [renyiFinsetCond_splitting (Ioc_subset_Icc_self hy)])
 /-- Interval integrability on `a..(b - 1)` of `y ↦ ∫ ω, Φ (renyiFinsetCond a b y ω)`. -/
-theorem intervalIntegrable_integral_renyiFinsetCond {Φ : Finset ℝ → E} {a b C : ℝ}
-    (hab : a + 1 < b)
-    (hΦ_meas : StronglyMeasurable fun p : ℝ × (List Bool → ℝ) × (List Bool → ℝ) ↦
-      Φ (insert p.1 (renyiFinset a p.1 p.2.1 ∪ renyiFinset (p.1 + 1) b p.2.2)))
-    (hΦ_bdd : ∀ y ∈ Set.Icc a (b - 1), ∀ ω₁ ω₂ : List Bool → ℝ,
-      ‖Φ (insert y (renyiFinset a y ω₁ ∪ renyiFinset (y + 1) b ω₂))‖ ≤ C) :
+theorem intervalIntegrable_integral_renyiFinsetCond {E : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [MeasurableSpace E] [BorelSpace E] [SecondCountableTopology E]
+    {Φ : Finset ℝ → E} {a b C : ℝ} (hab : a + 1 < b)
+    (hΦ_meas : Measurable fun ξ : PointConfig ℝ ↦
+      Φ (ξ.windowFinset (Metric.isBounded_Icc a b)))
+    (hΦ_bdd : ∀ S : Finset ℝ, IsValidCarSet a b S → ‖Φ S‖ ≤ C) :
     IntervalIntegrable (fun y ↦ ∫ ω, Φ (renyiFinsetCond a b y ω) ∂renyiSampleMeasure)
       volume a (b - 1) := by
-  have hint := (integrable_splitObs hab hΦ_meas hΦ_bdd).integral_prod_left.congr
-    (ae_integral_splitObs_eq_renyiFinsetCond hΦ_meas)
-  rw [uniformMeasure_eq_smul, integrable_smul_measure
-    (ENNReal.inv_ne_zero.mpr ENNReal.ofReal_ne_top)
-    (ENNReal.inv_ne_top.mpr (ENNReal.ofReal_pos.mpr (by linarith)).ne')] at hint
-  exact (intervalIntegrable_iff_integrableOn_Ioc_of_le (by linarith)).mpr hint
+  let Ψ : PointConfig ℝ → E := fun ξ ↦ Φ (ξ.windowFinset (Metric.isBounded_Icc a b))
+  let c : ℝ → ℝ := fun y ↦ max a (min (b - 1) y)
+  have hc_meas : Measurable c := by fun_prop
+  have hc_mem : ∀ y, c y ∈ Set.Icc a (b - 1) := fun y ↦
+    ⟨le_max_left _ _, max_le (by linarith) (min_le_left _ _)⟩
+  have hc_eq : ∀ {y}, y ∈ Set.Icc a (b - 1) → c y = y := fun hy ↦ by
+    dsimp [c]; rw [min_eq_right hy.2, max_eq_right hy.1]
+  have hc_valid : ∀ y, IsValidCarSet a b (insert (c y) ∅) := fun y ↦ by
+    rw [show insert (c y) ∅ = ({c y} : Finset ℝ) by simp]
+    exact isValidCarSet_singleton (hc_mem y)
+  let Fc : ℝ × (ℕ → ℝ) → PointConfig ℝ :=
+    fun p ↦ PointConfig.ofFinset (renyiRun a b (Nat.floor (b - a)) (insert (c p.1) ∅) p.2)
+  have hFc_meas : Measurable Fc :=
+    measurable_renyiRun_pointConfig_insert a b (Nat.floor (b - a)) hc_meas hc_valid
+  let G : ℝ → E := fun y ↦ ∫ ω', Ψ (Fc (y, ω')) ∂renyiSampleMeasure
+  have hG_sm : StronglyMeasurable G :=
+    (hΦ_meas.comp hFc_meas).stronglyMeasurable.integral_prod_right'
+  have hG_bdd : ∀ y, ‖G y‖ ≤ max C 0 := fun y ↦ by
+    refine (norm_integral_le_integral_norm _).trans ?_
+    calc
+      ∫ ω', ‖Ψ (Fc (y, ω'))‖ ∂renyiSampleMeasure ≤
+          ∫ _ω' : ℕ → ℝ, max C 0 ∂renyiSampleMeasure := by
+        refine integral_mono_of_nonneg (.of_forall fun _ ↦ norm_nonneg _)
+          (integrable_const _) (.of_forall fun ω' ↦ ?_)
+        dsimp only [Ψ, Fc]
+        have hval := isValidCarSet_renyiRun (Nat.floor (b - a)) ω' (hc_valid y)
+        have hsub : (renyiRun a b (Nat.floor (b - a)) (insert (c y) ∅) ω' : Set ℝ) ⊆
+            Set.Icc a b :=
+          ((isValidCarSet_def _ _ _).mp hval).1.trans fun _ hz ↦ ⟨hz.1, by linarith [hz.2]⟩
+        rw [PointConfig.windowFinset_ofFinset _ _ hsub]
+        exact (hΦ_bdd _ hval).trans (le_max_left C 0)
+      _ = max C 0 := by simp
+  have hG_int : IntegrableOn G (Set.Ioc a (b - 1)) volume := by
+    have : IsFiniteMeasure (volume.restrict (Set.Ioc a (b - 1))) :=
+      ⟨by rw [Measure.restrict_apply_univ]; exact measure_Ioc_lt_top⟩
+    exact Integrable.of_bound hG_sm.aestronglyMeasurable (max C 0) (.of_forall hG_bdd)
+  rw [intervalIntegrable_iff_integrableOn_Ioc_of_le (by linarith)]
+  refine IntegrableOn.congr_fun hG_int (fun y hy ↦ ?_) measurableSet_Ioc
+  have hyIcc : y ∈ Set.Icc a (b - 1) := Set.Ioc_subset_Icc_self hy
+  dsimp only [G, Fc]
+  rw [hc_eq hyIcc, show insert y (∅ : Finset ℝ) = {y} by simp]
+  have hm_tail : Measurable fun ω' : ℕ → ℝ ↦
+      Ψ (PointConfig.ofFinset (renyiRun a b (Nat.floor (b - a)) {y} ω')) :=
+    hΦ_meas.comp (measurable_renyiRun_pointConfig_fixed a b (Nat.floor (b - a))
+      (isValidCarSet_singleton hyIcc))
+  conv_lhs => rw [← measurePreserving_renyiTail.map_eq]
+  rw [integral_map measurable_renyiTail.aemeasurable hm_tail.aestronglyMeasurable]
+  refine integral_congr_ae (.of_forall fun ω ↦ ?_)
+  dsimp only [Ψ]
+  have hsub : (renyiFinsetCond a b y ω : Set ℝ) ⊆ Set.Icc a b :=
+    (renyiFinsetCond_subset_Icc a b y ω).trans fun _ hz ↦ ⟨hz.1, by linarith [hz.2]⟩
+  rw [← renyiFinsetCond_eq_renyiRun_tail hab hyIcc, PointConfig.windowFinset_ofFinset _ _ hsub]
+
 /-- Disintegration of `∫ ω, Φ (renyiFinset a b ω)` with respect to `Y₁ ∈ [a, b - 1]`. -/
-theorem integral_renyiFinset_eq_intervalIntegral {Φ : Finset ℝ → E} {a b C : ℝ}
-    (hab : a + 1 < b)
-    (hΦ_meas : StronglyMeasurable fun p : ℝ × (List Bool → ℝ) × (List Bool → ℝ) ↦
-      Φ (insert p.1 (renyiFinset a p.1 p.2.1 ∪ renyiFinset (p.1 + 1) b p.2.2)))
-    (hΦ_bdd : ∀ y ∈ Set.Icc a (b - 1), ∀ ω₁ ω₂ : List Bool → ℝ,
-      ‖Φ (insert y (renyiFinset a y ω₁ ∪ renyiFinset (y + 1) b ω₂))‖ ≤ C) :
+theorem integral_renyiFinset_eq_intervalIntegral {E : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [MeasurableSpace E] [BorelSpace E] [SecondCountableTopology E]
+    {Φ : Finset ℝ → E} {a b C : ℝ} (hab : a + 1 < b)
+    (hΦ_meas : Measurable fun ξ : PointConfig ℝ ↦
+      Φ (ξ.windowFinset (Metric.isBounded_Icc a b)))
+    (hΦ_bdd : ∀ S : Finset ℝ, IsValidCarSet a b S → ‖Φ S‖ ≤ C) :
     ∫ ω, Φ (renyiFinset a b ω) ∂renyiSampleMeasure =
       (1 / (b - 1 - a)) • ∫ y in a..(b - 1),
         ∫ ω, Φ (renyiFinsetCond a b y ω) ∂renyiSampleMeasure := by
-  have hp : Measurable fun ω ↦ (renyiFirstPoint a b ω, (renyiLeftSample ω, renyiRightSample ω)) :=
-    (measurable_renyiFirstPoint a b).prodMk
-      (measurable_renyiLeftSample.prodMk measurable_renyiRightSample)
-  have heq : (fun ω ↦ Φ (renyiFinset a b ω)) =
-      fun ω ↦ splitObs Φ a b (renyiFirstPoint a b ω, (renyiLeftSample ω, renyiRightSample ω)) :=
-    funext fun ω ↦ by simp [splitObs, renyiFinset_of_le (by linarith : 1 ≤ b - a)]
-  have hmap := map_renyiFirstPoint_pair hab
-  rw [heq, ← integral_map hp.aemeasurable (hmap ▸ hΦ_meas.aestronglyMeasurable), hmap,
-    integral_prod _ (integrable_splitObs hab hΦ_meas hΦ_bdd),
-    integral_congr_ae (ae_integral_splitObs_eq_renyiFinsetCond hΦ_meas),
-    integral_uniformMeasure (by linarith : a ≤ b - 1), one_div]
+  let Ψ : PointConfig ℝ → E := fun ξ ↦ Φ (ξ.windowFinset (Metric.isBounded_Icc a b))
+  have hdis := integral_renyiPointConfig_eq_intervalIntegral hab hΦ_meas (C := C) fun S hS ↦ by
+    have hsub : (S : Set ℝ) ⊆ Set.Icc a b :=
+      ((isValidCarSet_def _ _ _).mp hS).1.trans fun _ hz ↦ ⟨hz.1, by linarith [hz.2]⟩
+    rw [PointConfig.windowFinset_ofFinset _ _ hsub]
+    exact hΦ_bdd S hS
+  have hlhs : (fun ω ↦ Φ (renyiFinset a b ω)) = fun ω ↦ Ψ (renyiPointConfig a b ω) := by
+    ext ω
+    dsimp only [Ψ]
+    have hsub : (renyiFinset a b ω : Set ℝ) ⊆ Set.Icc a b :=
+      (renyiFinset_subset_Icc a b ω).trans fun _ hz ↦ ⟨hz.1, by linarith [hz.2]⟩
+    rw [renyiPointConfig_def, PointConfig.windowFinset_ofFinset _ _ hsub]
+  rw [hlhs, hdis]
+  congr 1
+  refine intervalIntegral.integral_congr fun y hy ↦ ?_
+  rw [Set.uIcc_of_le (by linarith : a ≤ b - 1)] at hy
+  refine integral_congr_ae (.of_forall fun ω ↦ ?_)
+  dsimp only [Ψ]
+  have hsub : (renyiFinsetCond a b y ω : Set ℝ) ⊆ Set.Icc a b :=
+    (renyiFinsetCond_subset_Icc a b y ω).trans fun _ hz ↦ ⟨hz.1, by linarith [hz.2]⟩
+  rw [renyiPointConfigCond_def, renyiPointConfig_def, ← renyiFinsetCond_def,
+    PointConfig.windowFinset_ofFinset _ _ hsub]
 
-end Disintegration
+/-! ### 6. Mirror Symmetry and Random Counting Measure `N(a, b)` -/
 
-/-- Random counting measure `N(a, b)(ω) = ∑_{y ∈ α(a, b)(ω)} δ_y` on `[a, b]`. -/
-noncomputable def renyiMeasure (a b : ℝ) (ω : List Bool → ℝ) : Measure ℝ :=
-  ∑ y ∈ renyiFinset a b ω, Measure.dirac y
-theorem renyiMeasure_def (a b : ℝ) (ω : List Bool → ℝ) :
-    renyiMeasure a b ω = ∑ y ∈ renyiFinset a b ω, Measure.dirac y := (rfl)
-/-- Conditional counting measure `N(a, b ∣ Y₁ = y)(ω)` given `Y₁ = y`. -/
-noncomputable def renyiMeasureCond (a b y : ℝ) (ω : List Bool → ℝ) : Measure ℝ :=
-  renyiMeasure a b (renyiConditionRoot a b y ω)
-theorem renyiMeasureCond_def (a b y : ℝ) (ω : List Bool → ℝ) :
-    renyiMeasureCond a b y ω = renyiMeasure a b (renyiConditionRoot a b y ω) := (rfl)
+private lemma measurable_renyiRun_pointConfig_map_reflect_insert (a b : ℝ) (fuel : ℕ)
+    {S : Finset ℝ} {g : ℝ → ℝ} (hg : Measurable g)
+    (hins : ∀ u, IsValidCarSet a b (insert (g u) S)) :
+    Measurable fun p : ℝ × (ℕ → ℝ) ↦
+      PointConfig.ofFinset
+        ((renyiRun a b fuel (insert (g p.1) S) p.2).map
+          ⟨fun y ↦ a + b - 1 - y, fun _ _ h ↦ by linarith⟩) := by
+  classical
+  rw [measurable_pointConfig_iff]
+  intro Λ hΛb hΛm
+  let r : ℝ → ℝ := fun y ↦ a + b - 1 - y
+  have hr_meas : Measurable r := measurable_const.sub measurable_id
+  let Λ' : Set ℝ := r ⁻¹' Λ
+  have hΛ'b : IsBounded Λ' := by
+    rw [Metric.isBounded_iff] at hΛb ⊢
+    rcases hΛb with ⟨C, hC⟩
+    refine ⟨C, fun x hx y hy ↦ ?_⟩
+    have hdist : dist x y = dist (r x) (r y) := by
+      simp only [Real.dist_eq, r]
+      rw [show (a + b - 1 - x) - (a + b - 1 - y) = -(x - y) by ring, abs_neg]
+    rw [hdist]
+    exact hC hx hy
+  have hΛ'm : MeasurableSet Λ' := hΛm.preimage hr_meas
+  have hmain := (measurable_ncard_inter_of_isBounded hΛ'b hΛ'm).comp
+    (measurable_renyiRun_pointConfig_insert a b fuel hg hins)
+  have heq : (fun p : ℝ × (ℕ → ℝ) ↦
+      ((PointConfig.ofFinset
+        ((renyiRun a b fuel (insert (g p.1) S) p.2).map
+          ⟨fun y ↦ a + b - 1 - y, fun _ _ h ↦ by linarith⟩)).pts ∩ Λ).ncard) =
+      fun p ↦ ((PointConfig.ofFinset
+        (renyiRun a b fuel (insert (g p.1) S) p.2)).pts ∩ Λ').ncard := by
+    ext p
+    simp only [PointConfig.pts_ofFinset]
+    have himg : ((renyiRun a b fuel (insert (g p.1) S) p.2).map
+          ⟨fun y ↦ a + b - 1 - y, fun _ _ h ↦ by linarith⟩ : Set ℝ) ∩ Λ =
+        r '' ((renyiRun a b fuel (insert (g p.1) S) p.2 : Set ℝ) ∩ Λ') := by
+      ext z
+      simp only [Finset.coe_map, Set.mem_inter_iff, Set.mem_image, Finset.mem_coe, Λ',
+        Set.mem_preimage]
+      constructor
+      · rintro ⟨⟨y, hy, rfl⟩, hz⟩; exact ⟨y, ⟨hy, hz⟩, rfl⟩
+      · rintro ⟨y, ⟨hy, hy'⟩, rfl⟩; exact ⟨⟨y, hy, rfl⟩, hy'⟩
+    rw [himg, Set.ncard_image_of_injective _ (fun _ _ h ↦ by dsimp [r] at h; linarith)]
+  rw [heq]
+  exact hmain
 
-private lemma finset_sum_dirac_apply (s : Finset ℝ) (M : Set ℝ) :
-    (∑ y ∈ s, Measure.dirac y) M = (((s : Set ℝ) ∩ M).ncard : ℝ≥0∞) := by
-  have hsum : (∑ y ∈ s, Measure.dirac y) M = ∑ y ∈ s, Measure.dirac y M := by
-    induction s using Finset.induction_on with
-    | empty => simp
-    | insert y s hy ih => rw [Finset.sum_insert hy, Finset.sum_insert hy, add_apply, ih]
-  rw [hsum, ncard_coe_finset_inter_eq_sum, Nat.cast_sum]
-  refine Finset.sum_congr rfl fun y _ ↦ ?_
-  rw [Measure.dirac_apply]; by_cases hy : y ∈ M <;> simp [hy]
-/-- Identification of `renyiMeasure a b ω` with `(renyiPointConfig a b ω).toMeasure`. -/
-theorem renyiMeasure_eq_toMeasure (a b : ℝ) (ω : List Bool → ℝ) :
-    renyiMeasure a b ω = (renyiPointConfig a b ω).toMeasure := by
-  ext A hA; rw [renyiMeasure_def, finset_sum_dirac_apply, PointConfig.toMeasure_apply _ hA,
-    pts_renyiPointConfig, renyiSet_def,
-    ← ((renyiFinset a b ω).finite_toSet.inter_of_left A).cast_ncard_eq, ENat.toENNReal_coe]
+private lemma pointConfig_ofFinset_inj {S₁ S₂ : Finset ℝ}
+    (h : PointConfig.ofFinset S₁ = PointConfig.ofFinset S₂) : S₁ = S₂ := by
+  apply Finset.coe_injective
+  have := congr_arg PointConfig.pts h
+  simpa [PointConfig.pts_ofFinset] using this
+
+private lemma ae_Ioo_zero_one_uniformMeasure :
+    ∀ᵐ u ∂(uniformMeasure 0 1), u ∈ Set.Ioo (0 : ℝ) 1 := by
+  rw [ae_iff, uniformMeasure_eq_smul, smul_apply, smul_eq_mul,
+    Measure.restrict_apply' measurableSet_Ioc]
+  have hnull : volume ({u : ℝ | u ∉ Set.Ioo (0 : ℝ) 1} ∩ Set.Ioc 0 1) = 0 := by
+    have heq : {u : ℝ | u ∉ Set.Ioo (0 : ℝ) 1} ∩ Set.Ioc 0 1 = {(1 : ℝ)} := by
+      ext u
+      simp only [Set.mem_inter_iff, Set.mem_ofPred_eq, Set.mem_Ioo, Set.mem_Ioc,
+        Set.mem_singleton_iff, not_and, not_lt]
+      exact ⟨fun ⟨h1, h2, h3⟩ ↦ le_antisymm h3 (h1 h2),
+        fun hu ↦ by subst hu; exact ⟨fun _ ↦ le_rfl, zero_lt_one, le_rfl⟩⟩
+    rw [heq, Real.volume_singleton]
+  rw [hnull, mul_zero]
+
+private lemma renyiRun_mirrorSample_ae {a b : ℝ} :
+    ∀ (fuel : ℕ) {S : Finset ℝ}, IsValidCarSet a b S →
+      Nat.floor (b - a) + 1 ≤ S.card + fuel →
+      ∀ᵐ ω ∂renyiSampleMeasure,
+        renyiRun a b fuel (S.map ⟨fun y ↦ a + b - 1 - y, fun _ _ h ↦ by linarith⟩)
+            (renyiMirrorSample ω) =
+          (renyiRun a b fuel S ω).map ⟨fun y ↦ a + b - 1 - y, fun _ _ h ↦ by linarith⟩
+  | 0, S, hS, hfuel => by
+    exfalso; have := card_le_floor_of_isValidCarSet hS; omega
+  | fuel + 1, S, hS, hfuel => by
+    let r : ℝ → ℝ := fun y ↦ a + b - 1 - y
+    let r_emb : ℝ ↪ ℝ := ⟨r, fun _ _ h ↦ by dsimp [r] at h; linarith⟩
+    change ∀ᵐ ω ∂renyiSampleMeasure,
+      renyiRun a b (fuel + 1) (S.map r_emb) (renyiMirrorSample ω) =
+        (renyiRun a b (fuel + 1) S ω).map r_emb
+    let L := totalLength (gapIntervals a b S)
+    rcases eq_or_lt_of_le (totalLength_nonneg (gapIntervals a b S)) with hL0 | hL_pos
+    · have hL0' : L = 0 := hL0.symm
+      have hLmir0 : totalLength (gapIntervals a b (S.map r_emb)) = 0 := by
+        simpa [L, r_emb, r] using (totalLength_gapIntervals_mirror a b S).trans hL0'
+      have hS_mir : IsValidCarSet a b (S.map r_emb) := isValidCarSet_mirror hS
+      have hcard_mir : (S.map r_emb).card = S.card := Finset.card_map _
+      refine .of_forall fun ω ↦ Finset.coe_injective ?_
+      rw [renyiRun_of_zero_totalLength (fuel + 1) (renyiMirrorSample ω) hS_mir hLmir0
+          (by rw [hcard_mir]; exact hfuel)]
+      have hrun_ω : (renyiRun a b (fuel + 1) S ω : Set ℝ) =
+          (S : Set ℝ) ∪ availableLocus a b S :=
+        renyiRun_of_zero_totalLength (fuel + 1) ω hS hL0' hfuel
+      rw [Finset.coe_map, Finset.coe_map, hrun_ω, Set.image_union]
+      congr 1
+      exact availableLocus_mirror a b S
+    · let g : ℝ → ℝ := fun u ↦ (nextPoint a b S u).getD 0
+      have hg_meas : Measurable g := measurable_nextPoint_getD a b S
+      have hg_some : ∀ u, nextPoint a b S u = some (g u) :=
+        nextPoint_eq_some_getD hL_pos
+      have hg_avail : ∀ u, g u ∈ availableLocus a b S := fun u ↦
+        nextPoint_mem_availableLocus hS (hg_some u)
+      have hg_nmem : ∀ u, g u ∉ S := fun u hmem ↦ by
+        rcases disjoint_carInterval_iff.mp ((mem_availableLocus.mp (hg_avail u)).2 _ hmem) with
+          h1 | h2 <;> linarith
+      have hg_valid : ∀ u, IsValidCarSet a b (insert (g u) S) := fun u ↦
+        isValidCarSet_insert hS (hg_avail u)
+      have hr_valid : ∀ u, IsValidCarSet a b (insert (r (g u)) (S.map r_emb)) := fun u ↦ by
+        have := isValidCarSet_mirror (hg_valid u)
+        rwa [Finset.map_insert] at this
+      let F_L : ℝ × (ℕ → ℝ) → PointConfig ℝ := fun p ↦
+        PointConfig.ofFinset
+          (renyiRun a b fuel (insert (r (g p.1)) (S.map r_emb)) (renyiMirrorSample p.2))
+      let F_R : ℝ × (ℕ → ℝ) → PointConfig ℝ := fun p ↦
+        PointConfig.ofFinset ((renyiRun a b fuel (insert (g p.1) S) p.2).map r_emb)
+      have hFL_meas : Measurable F_L :=
+        (measurable_renyiRun_pointConfig_insert a b fuel
+          (measurable_const.sub hg_meas) hr_valid).comp
+            (measurable_fst.prodMk (measurable_renyiMirrorSample.comp measurable_snd))
+      have hFR_meas : Measurable F_R :=
+        measurable_renyiRun_pointConfig_map_reflect_insert a b fuel hg_meas hg_valid
+      let A : Set (ℝ × (ℕ → ℝ)) := {p | F_L p = F_R p}
+      have hA_meas : MeasurableSet A :=
+        measurableSet_eq_pointConfig_uncurry.preimage (hFL_meas.prodMk hFR_meas)
+      have hae_u : ∀ᵐ u ∂(uniformMeasure 0 1), ∀ᵐ ω' ∂renyiSampleMeasure, (u, ω') ∈ A := by
+        have hsplit := ae_notMem_splitPoints_mul (gapIntervals a b S) hL_pos
+        filter_upwards [ae_Ioo_zero_one_uniformMeasure, hsplit] with u _ _
+        have ih := renyiRun_mirrorSample_ae fuel (hg_valid u) (by
+          rw [Finset.card_insert_of_notMem (hg_nmem u)]
+          omega)
+        filter_upwards [ih] with ω' hω'
+        change F_L (u, ω') = F_R (u, ω')
+        dsimp only [F_L, F_R]
+        have hmap_ins : insert (r (g u)) (S.map r_emb) = (insert (g u) S).map r_emb := by
+          rw [Finset.map_insert]; rfl
+        rw [hmap_ins]
+        exact congrArg PointConfig.ofFinset hω'
+      have hprod_ae : ∀ᵐ p ∂((uniformMeasure 0 1).prod renyiSampleMeasure), p ∈ A := by
+        rw [ae_iff]
+        have hAc : Aᶜ = {p : ℝ × (ℕ → ℝ) | ¬ p ∈ A} := rfl
+        rw [← hAc, Measure.prod_apply hA_meas.compl]
+        have hzero : (fun u : ℝ ↦ renyiSampleMeasure (Prod.mk u ⁻¹' Aᶜ)) =ᵐ[uniformMeasure 0 1]
+            fun _ ↦ 0 := by
+          filter_upwards [hae_u] with u hu
+          exact ae_iff.mp hu
+        rw [lintegral_congr_ae hzero, lintegral_zero]
+      have hae_pull : ∀ᵐ ω ∂renyiSampleMeasure, (renyiRoot ω, renyiTail ω) ∈ A := by
+        rw [← map_renyiRoot_tail] at hprod_ae
+        exact ae_of_ae_map (measurable_renyiRoot.prodMk measurable_renyiTail).aemeasurable hprod_ae
+      have hIoo_ω : ∀ᵐ ω ∂renyiSampleMeasure, renyiRoot ω ∈ Set.Ioo (0 : ℝ) 1 := by
+        have h1 := ae_Ioo_zero_one_uniformMeasure
+        rw [← hasLaw_renyiRoot.map_eq] at h1
+        exact ae_of_ae_map measurable_renyiRoot.aemeasurable h1
+      have hsplit_ω : ∀ᵐ ω ∂renyiSampleMeasure,
+          renyiRoot ω * L ∉ splitPoints (gapIntervals a b S) 0 := by
+        have h1 := ae_notMem_splitPoints_mul (gapIntervals a b S) hL_pos
+        rw [← hasLaw_renyiRoot.map_eq] at h1
+        exact ae_of_ae_map measurable_renyiRoot.aemeasurable h1
+      filter_upwards [hae_pull, hIoo_ω, hsplit_ω] with ω hω hu hnsplit
+      have hnext_mir : nextPoint a b (S.map r_emb) ((renyiMirrorSample ω) 0) =
+          some (r (g (renyiRoot ω))) := by
+        rw [renyiMirrorSample_apply, ← renyiRoot_def ω]
+        exact (nextPoint_mirror hL_pos hu hnsplit).trans (by rw [hg_some]; rfl)
+      have hnext_orig : nextPoint a b S (ω 0) = some (g (renyiRoot ω)) := by
+        rw [← renyiRoot_def ω, hg_some]
+      rw [renyiRun_succ, hnext_mir, renyiTail_mirrorSample, renyiRun_succ, hnext_orig]
+      exact pointConfig_ofFinset_inj hω
+
+/-- Almost-sure mirror symmetry of the sequential Rényi parking configuration on `[a, b]` under
+`renyiMirrorSample`. -/
+theorem renyiFinset_mirrorSample (a b : ℝ) :
+    ∀ᵐ ω ∂renyiSampleMeasure,
+      renyiFinset a b (renyiMirrorSample ω) =
+        (renyiFinset a b ω).map ⟨fun y ↦ a + b - 1 - y, fun _ _ h ↦ by linarith⟩ := by
+  simpa only [renyiFinset_def, Finset.map_empty] using
+    renyiRun_mirrorSample_ae (Nat.floor (b - a) + 1) (isValidCarSet_empty a b) (by simp)
+
+/-- Random counting measure `N(a, b)(ω) = ∑_{y ∈ α(a, b)(ω)} δ_y` (Eq. (1), `main.tex`). -/
+noncomputable def renyiMeasure (a b : ℝ) (ω : ℕ → ℝ) : Measure ℝ :=
+  (renyiPointConfig a b ω).toMeasure
+
+theorem renyiMeasure_def (a b : ℝ) (ω : ℕ → ℝ) :
+    renyiMeasure a b ω = (renyiPointConfig a b ω).toMeasure := (rfl)
+
+theorem renyiMeasure_eq_toMeasure (a b : ℝ) (ω : ℕ → ℝ) :
+    renyiMeasure a b ω = (renyiPointConfig a b ω).toMeasure := (rfl)
+
 /-- Joint Giry measurability of `(a, b, ω) ↦ renyiMeasure a b ω`. -/
 @[fun_prop] theorem measurable_renyiMeasure_uncurry :
-    Measurable fun p : ℝ × ℝ × (List Bool → ℝ) ↦ renyiMeasure p.1 p.2.1 p.2.2 := by
-  simp_rw [renyiMeasure_eq_toMeasure]
-  exact PointConfig.measurable_toMeasure.comp measurable_renyiPointConfig_uncurry
+    Measurable fun p : ℝ × ℝ × (ℕ → ℝ) ↦ renyiMeasure p.1 p.2.1 p.2.2 :=
+  PointConfig.measurable_toMeasure.comp measurable_renyiPointConfig_uncurry
+
 /-- Giry measurability of `renyiMeasure a b` for fixed endpoints `a, b : ℝ`. -/
 @[fun_prop] theorem measurable_renyiMeasure (a b : ℝ) : Measurable (renyiMeasure a b) :=
   measurable_renyiMeasure_uncurry.comp
     (measurable_const.prodMk (measurable_const.prodMk measurable_id))
-/-- Evaluation of `renyiMeasure a b ω` on any subset `M ⊆ ℝ` equals `|α(a, b)(ω) ∩ M|` in `ℝ≥0∞`. -/
-@[simp, grind =] theorem renyiMeasure_apply (a b : ℝ) (ω : List Bool → ℝ) (M : Set ℝ) :
-    renyiMeasure a b ω M = ((renyiSet a b ω ∩ M).ncard : ℝ≥0∞) := by
-  rw [renyiMeasure_def, renyiSet_def, finset_sum_dirac_apply]
-/-- Real-valued evaluation `(renyiMeasure a b ω).real M = |α(a, b)(ω) ∩ M|` for any `M ⊆ ℝ`. -/
-@[simp, grind =] theorem renyiMeasure_real_apply (a b : ℝ) (ω : List Bool → ℝ) (M : Set ℝ) :
-    (renyiMeasure a b ω).real M = ((renyiSet a b ω ∩ M).ncard : ℝ) := by
-  rw [measureReal_def, renyiMeasure_apply, ENNReal.toReal_natCast]
-/-- Topological support of `renyiMeasure a b ω` equals `renyiSet a b ω`. -/
-@[simp, grind =] theorem support_renyiMeasure (a b : ℝ) (ω : List Bool → ℝ) :
-    (renyiMeasure a b ω).support = renyiSet a b ω := by
-  rw [renyiMeasure_def, renyiSet_def]
-  induction renyiFinset a b ω using Finset.induction_on with
+
+private lemma measure_sum_ofFinset_eq_finset_sum (S : Finset ℝ) :
+    (PointConfig.ofFinset S).toMeasure = ∑ y ∈ S, Measure.dirac y := by
+  classical
+  have hfin : ∀ (T : Finset ℝ) (s : Set ℝ),
+      (∑ y ∈ T, Measure.dirac y) s = ∑ y ∈ T, Measure.dirac y s := by
+    intro T s
+    induction T using Finset.induction_on with
+    | empty => simp
+    | insert y T hy ih => simp [Finset.sum_insert hy, ih]
+  rw [PointConfig.toMeasure_def, PointConfig.pts_ofFinset]
+  ext s hs
+  rw [Measure.sum_apply _ hs, hfin S s, tsum_fintype]
+  exact Finset.sum_coe_sort S (fun y ↦ Measure.dirac y s)
+
+theorem renyiMeasure_eq_sum_dirac (a b : ℝ) (ω : ℕ → ℝ) :
+    renyiMeasure a b ω = ∑ y ∈ renyiFinset a b ω, Measure.dirac y := by
+  rw [renyiMeasure_def, renyiPointConfig_def, measure_sum_ofFinset_eq_finset_sum]
+
+private lemma measure_finset_dirac_apply (S : Finset ℝ) {A : Set ℝ} (hA : MeasurableSet A) :
+    (∑ y ∈ S, Measure.dirac y) A = ∑ y ∈ S, A.indicator (1 : ℝ → ℝ≥0∞) y := by
+  induction S using Finset.induction_on with
   | empty => simp
-  | insert y s hy ih =>
-    rw [Finset.sum_insert hy, Measure.support_add, Measure.support_dirac, closure_singleton, ih,
-      Finset.coe_insert, singleton_union]
-/-- Evaluating `renyiMeasure a b ω` on `[a, b]` recovers `K(a, b)(ω)` in `ℝ≥0∞`. -/
-theorem renyiMeasure_Icc_eq_renyiCount (a b : ℝ) (ω : List Bool → ℝ) :
-    renyiMeasure a b ω (Set.Icc a b) = (renyiCount a b ω : ℝ≥0∞) := by
-  have hsub : renyiSet a b ω ⊆ Icc a b :=
-    (renyiFinset_subset_Icc a b ω).trans fun _ hz ↦ ⟨hz.1, by linarith [hz.2]⟩
-  rw [renyiMeasure_apply, inter_eq_left.mpr hsub, renyiSet_def, ncard_coe_finset, renyiCount_def]
-/-- Real-valued evaluation `(renyiMeasure a b ω).real [a, b] = K(a, b)(ω)`. -/
-theorem renyiMeasure_real_Icc_eq_renyiCount (a b : ℝ) (ω : List Bool → ℝ) :
+  | insert y S hy ih =>
+    simp only [Finset.sum_insert hy, add_apply, Measure.dirac_apply' _ hA, ih]
+
+theorem renyiMeasure_apply (a b : ℝ) (ω : ℕ → ℝ) {A : Set ℝ}
+    [DecidablePred (· ∈ A)] (hA : MeasurableSet A) :
+    renyiMeasure a b ω A = ((renyiFinset a b ω).filter (· ∈ A)).card := by
+  rw [renyiMeasure_eq_sum_dirac, measure_finset_dirac_apply _ hA, Finset.card_filter,
+    Nat.cast_sum]
+  refine Finset.sum_congr rfl fun y _ ↦ ?_
+  by_cases hy : y ∈ A <;> simp [hy]
+
+theorem renyiMeasure_real_apply (a b : ℝ) (ω : ℕ → ℝ) {A : Set ℝ}
+    [DecidablePred (· ∈ A)] (hA : MeasurableSet A) :
+    (renyiMeasure a b ω).real A = (((renyiFinset a b ω).filter (· ∈ A)).card : ℝ) := by
+  rw [Measure.real_def, renyiMeasure_apply a b ω hA, ENNReal.toReal_natCast]
+
+theorem support_renyiMeasure (a b : ℝ) (ω : ℕ → ℝ) :
+    (renyiMeasure a b ω).support = renyiSet a b ω := by
+  rw [renyiSet_def]
+  ext x
+  rw [Measure.mem_support_iff_forall]
+  constructor
+  · intro hx
+    by_contra hnot
+    have hpos := hx (renyiFinset a b ω : Set ℝ)ᶜ
+      ((Finset.finite_toSet _).isClosed.isOpen_compl.mem_nhds hnot)
+    rw [renyiMeasure_eq_sum_dirac,
+      measure_finset_dirac_apply _ (Finset.finite_toSet _).measurableSet.compl] at hpos
+    have hzero : (∑ y ∈ renyiFinset a b ω,
+        ((renyiFinset a b ω : Set ℝ)ᶜ).indicator (1 : ℝ → ℝ≥0∞) y) = 0 :=
+      Finset.sum_eq_zero fun y hy ↦ Set.indicator_of_notMem (by simp [hy]) 1
+    rw [hzero] at hpos
+    exact lt_irrefl 0 hpos
+  · intro hx s hs
+    rcases mem_nhds_iff.mp hs with ⟨t, hts, ht_open, hxt⟩
+    have hmeas_t : (renyiMeasure a b ω) t =
+        ∑ y ∈ renyiFinset a b ω, t.indicator (1 : ℝ → ℝ≥0∞) y := by
+      rw [renyiMeasure_eq_sum_dirac, measure_finset_dirac_apply _ ht_open.measurableSet]
+    have hpos : (0 : ℝ≥0∞) < renyiMeasure a b ω t := by
+      rw [hmeas_t]
+      have hterm : t.indicator (1 : ℝ → ℝ≥0∞) x = 1 := Set.indicator_of_mem hxt 1
+      have hle : (1 : ℝ≥0∞) ≤ ∑ y ∈ renyiFinset a b ω, t.indicator (1 : ℝ → ℝ≥0∞) y := by
+        rw [← hterm]
+        exact Finset.single_le_sum (fun _ _ ↦ by positivity) hx
+      exact lt_of_lt_of_le zero_lt_one hle
+    exact lt_of_lt_of_le hpos (measure_mono hts)
+
+theorem renyiMeasure_Icc_eq_renyiCount (a b : ℝ) (ω : ℕ → ℝ) :
+    renyiMeasure a b ω (Set.Icc a b) = renyiCount a b ω := by
+  classical
+  rw [renyiMeasure_apply a b ω measurableSet_Icc, renyiCount_def]
+  have hfilt : (renyiFinset a b ω).filter (· ∈ Set.Icc a b) = renyiFinset a b ω := by
+    rw [Finset.filter_eq_self]
+    intro y hy
+    have hyI := renyiFinset_subset_Icc a b ω hy
+    exact ⟨hyI.1, by linarith [hyI.2]⟩
+  congr 1
+  convert congrArg Finset.card hfilt
+
+theorem renyiMeasure_real_Icc_eq_renyiCount (a b : ℝ) (ω : ℕ → ℝ) :
     (renyiMeasure a b ω).real (Set.Icc a b) = (renyiCount a b ω : ℝ) := by
-  rw [measureReal_def, renyiMeasure_Icc_eq_renyiCount, ENNReal.toReal_natCast]
-/-- Splitting identity `N(a, b ∣ Y₁ = y) = δ_y + N(a, y) + N(y + 1, b)` for `y ∈ [a, b - 1]`. -/
-theorem renyiMeasureCond_splitting {a b y : ℝ} (hy : y ∈ Set.Icc a (b - 1))
-    (ω : List Bool → ℝ) :
+  rw [Measure.real_def, renyiMeasure_Icc_eq_renyiCount, ENNReal.toReal_natCast]
+
+/-- Conditional random counting measure `N(a, b ∣ Y₁ = y)(ω)`. -/
+noncomputable def renyiMeasureCond (a b y : ℝ) (ω : ℕ → ℝ) : Measure ℝ :=
+  renyiMeasure a b (renyiConditionRoot a b y ω)
+
+theorem renyiMeasureCond_def (a b y : ℝ) (ω : ℕ → ℝ) :
+    renyiMeasureCond a b y ω = renyiMeasure a b (renyiConditionRoot a b y ω) := (rfl)
+
+/-- **Equation (2) (Section 2.1 lines 158–161)**: conditioned on `Y₁ = y` (`y ∈ [a, b - 1]`),
+`N(a, b ∣ Y₁ = y) = N_L + N_R + δ_y`, where `N_L = (renyiPointConfigCondLeft a b y).toMeasure`
+and `N_R = (renyiPointConfigCondRight a b y).toMeasure` are independent copies of `N(a, y)` and
+`N(y + 1, b)`. -/
+theorem renyiMeasureCond_splitting {a b y : ℝ} (hy : y ∈ Set.Icc a (b - 1)) (ω : ℕ → ℝ) :
     renyiMeasureCond a b y ω =
-      Measure.dirac y + renyiMeasure a y (renyiLeftSample ω) +
-        renyiMeasure (y + 1) b (renyiRightSample ω) := by
-  rw [renyiMeasureCond_def, renyiMeasure_def, ← renyiFinsetCond_def, renyiFinsetCond_splitting hy,
-    Finset.sum_insert (notMem_union_renyiFinset_left_right a b y _ _),
-    Finset.sum_union (disjoint_renyiFinset_left_right a b y _ _),
-    ← renyiMeasure_def, ← renyiMeasure_def, add_assoc]
+      (renyiPointConfigCondLeft a b y ω).toMeasure +
+        (renyiPointConfigCondRight a b y ω).toMeasure + Measure.dirac y := by
+  rw [renyiMeasureCond_def, renyiMeasure_eq_sum_dirac, ← renyiFinsetCond_def,
+    renyiFinsetCond_splitting hy]
+  have hL := (isValidCarSet_def _ _ _).mp (isValidCarSet_renyiFinsetCondLeft hy ω)
+  have hR := (isValidCarSet_def _ _ _).mp (isValidCarSet_renyiFinsetCondRight hy ω)
+  have hyL : y ∉ renyiFinsetCondLeft a b y ω := fun h ↦ by linarith [(hL.1 h).2]
+  have hyR : y ∉ renyiFinsetCondRight a b y ω := fun h ↦ by linarith [(hR.1 h).1]
+  have hdisj : Disjoint (renyiFinsetCondLeft a b y ω) (renyiFinsetCondRight a b y ω) :=
+    Finset.disjoint_left.mpr fun z hzL hzR ↦ by linarith [(hL.1 hzL).2, (hR.1 hzR).1]
+  rw [Finset.sum_insert (by simp [hyL, hyR]), Finset.sum_union hdisj,
+    renyiPointConfigCondLeft_def, renyiPointConfigCondRight_def,
+    measure_sum_ofFinset_eq_finset_sum, measure_sum_ofFinset_eq_finset_sum]
+  abel
 
 end Papers.arxiv_2301_12115

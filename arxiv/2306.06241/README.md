@@ -14,16 +14,15 @@
 
 ## Module Layout
 
-### Paper Modules (`Papers/arxiv-2306.06241/`)
+### Paper Modules (`Papers/arxiv_2306_06241/`)
 
-- [`Papers/arxiv-2306.06241.lean`](Papers/arxiv_2306_06241/): barrel module exporting all submodules.
-- [`Papers/arxiv-2306.06241/Defs.lean`](Papers/arxiv_2306_06241/Defs.lean): Section 1–2 definitions (`HasCountableExtent`, `IsOmegaCellular`, `IsSigmaSpace`, `IsSigmaCountablyCompact`, `IsCloselySigmaCountablyCompact`, `IsMaltsevOp`, `IsSeparatelyContinuousMaltsevOp`, `groupMaltsevOp`) and Statement 1.
-- [`Papers/arxiv-2306.06241/Rsa.lean`](Papers/arxiv_2306_06241/Rsa.lean): Section 3 (`IsTopologyPreserving`, Proposition 1, Theorems 1 and 2, Propositions 2 and 3, Theorems 3 and 4).
-- [`Papers/arxiv-2306.06241/Apt.lean`](Papers/arxiv_2306_06241/Apt.lean): Section 4, part 1 (`IsAlmostParatopologicalGroup`, Theorem 5, Example 1, Propositions 4 and 5).
-- [`Papers/arxiv-2306.06241/AptCompact.lean`](Papers/arxiv_2306_06241/AptCompact.lean): Section 4, part 2 (`symTopology`, `SymGroup`, Proposition 6, Proposition 7, Theorem 6, Corollary 1).
-- [`Papers/arxiv-2306.06241/Maltcev.lean`](Papers/arxiv_2306_06241/Maltcev.lean): Section 5 (`HasPropertyUs`, `hasPropertyUs_of_countable_network`, Propositions 8 and 9, Theorem 7, Corollary 2).
-- [`Papers/arxiv-2306.06241/Ccc.lean`](Papers/arxiv_2306_06241/Ccc.lean): Section 6 (Theorems 8–10 and Corollaries 3–4).
-- [`Papers/arxiv-2306.06241/Examples.lean`](Papers/arxiv_2306_06241/Examples.lean): machine-checked non-$T_1$ counterexample (`counterexample_without_t1`) and nontrivial intended-domain non-vacuity witnesses (`nonvacuity_compact_almostParatopological`, `nonvacuity_sigma_maltsev_group`, `nonvacuity_topologyPreserving_hom`).
+- [`Papers/arxiv_2306_06241/Defs.lean`](Papers/arxiv_2306_06241/Defs.lean): Section 1–2 definitions (`HasCountableExtent`, `IsOmegaCellular`, `IsSigmaSpace`, `IsSigmaCountablyCompact`, `IsCloselySigmaCountablyCompact`, `IsMaltsevOp`, `IsSeparatelyContinuousMaltsevOp`, `groupMaltsevOp`) and Statement 1.
+- [`Papers/arxiv_2306_06241/Rsa.lean`](Papers/arxiv_2306_06241/Rsa.lean): Section 3 (`IsTopologyPreserving`, Proposition 1, Theorems 1 and 2, Propositions 2 and 3, Theorems 3 and 4).
+- [`Papers/arxiv_2306_06241/Apt.lean`](Papers/arxiv_2306_06241/Apt.lean): Section 4, part 1 (`IsAlmostParatopologicalGroup`, Theorem 5, Example 1, Propositions 4 and 5).
+- [`Papers/arxiv_2306_06241/AptCompact.lean`](Papers/arxiv_2306_06241/AptCompact.lean): Section 4, part 2 (`symTopology`, `symTopology_le`, `SymGroup`, `continuous_symGroupMulEquiv`, Proposition 6, Proposition 7, Theorem 6, Corollary 1).
+- [`Papers/arxiv_2306_06241/Maltcev.lean`](Papers/arxiv_2306_06241/Maltcev.lean): Section 5 (`HasPropertyUs`, `hasPropertyUs_of_countable_network`, Propositions 8 and 9, Theorem 7, Corollary 2).
+- [`Papers/arxiv_2306_06241/Ccc.lean`](Papers/arxiv_2306_06241/Ccc.lean): Section 6 (Theorems 8–10 and Corollaries 3–4).
+- [`Papers/arxiv_2306_06241/Examples.lean`](Papers/arxiv_2306_06241/Examples.lean): machine-checked non-$T_1$ counterexample (`counterexample_without_t1`), basis-generated $\tau_{\mathrm{Sym}}$ counterexample (`symBasis_not_closed_under_union`), and nontrivial intended-domain non-vacuity witnesses (`nonvacuity_compact_almostParatopological`, `nonvacuity_sigma_maltsev_group`, `nonvacuity_topologyPreserving_hom`).
 
 ### Supporting Reusable Library Modules (`PaperLib/`)
 
@@ -36,7 +35,7 @@
 |---|---|---|---|---|---|---|
 | 1 | Def. of Mal'tsev op | `intro.tex:18-28` | `IsMaltsevOp`, `IsSeparatelyContinuousMaltsevOp`, `groupMaltsevOp`, `isMaltsevOp_retract` | Exact | Proved | Ternary op with `M x y y = x`, `M x x y = y`, separate continuity, and retracts |
 | 2 | Def. of $R_0$, extent, ccc, $\omega$-cellular | `defs.tex:19-29` | Mathlib `R0Space`, `SeparationQuotient`; PaperLib `TopologicalSpace.cellularity`; `HasCountableExtent`, `IsOmegaCellular` | Exact | Proved | Includes `IsOmegaCellular.cellularity_le_aleph0` and `IsOmegaCellular.of_continuous_surjective` |
-| 3 | Def. of $\Sigma$-space, closely $\sigma$-countably compact | `defs.tex:32-37, 51-54` | `IsSigmaSpace`, `IsSigmaCountablyCompact`, `IsCloselySigmaCountablyCompact` | Exact | Proved | Includes `IsLindelofSigma` and `SigmaCompactSpace` implications and bridge from `TopologicalSpace.IsSigmaSpace` |
+| 3 | Def. of $\Sigma$-space, closely $\sigma$-countably compact | `defs.tex:32-35, 37, 51-54` (omits `defs.tex:36`) | `IsSigmaSpace`, `IsSigmaCountablyCompact`, `IsCloselySigmaCountablyCompact` | Clarified (omits `defs.tex:36`) | Proved | Includes `IsCloselySigmaCountablyCompact`, `IsLindelofSigma`, and `SigmaCompactSpace` implications and bridge from `TopologicalSpace.IsSigmaSpace`; false prose remark at `defs.tex:36` omitted (see `## Formalization Notes`) |
 | 4 | Statement 1 | `defs.tex:39-48` | `isSigmaSpace_and_hasCountableExtent_iff_countable_network`, `isSigmaSpace_and_hasCountableExtent_of_countable_network` | Clarified (`[T1Space X]`) | Proved | Russian convention ($T_3$ = regular + $T_1$); converse unconditional, forward requires $T_1$ (see `## Formalization Notes` and `Examples.lean`) |
 | 5 | Proposition 1 | `rsa.tex:8-22` | `IsTopologyPreserving`, `isTopologyPreserving_tfae` | Exact | Proved | 3-way TFAE characterization of topology-preserving maps |
 | 6 | Theorem 1 (Arkhangel'skiĭ) | `rsa.tex:43-45` | `arkhangelskii_r0Space` | Exact | Proved | Every homogeneous space with compact singleton closures is $R_0$ |
@@ -50,7 +49,7 @@
 | 14 | Example 1 | `apt.tex:33-35` | `CofiniteIntGroup`, `cofiniteIntGroup_compact_t1_quasitopological_not_almostParatopological` | Exact | Proved | $(\mathbb{Z}, \tau_{\mathrm{cof}})$ is compact $T_1$ quasitopological, not almost paratopological |
 | 15 | Proposition 4 | `apt.tex:38-43` | `closure_eq_iInter_mul_inv_nhds`, `closure_eq_iInter_inv_mul_nhds` | Exact | Proved | $\overline{M} = \bigcap_{U \in \mathcal{N}(1)} M U^{-1} = \bigcap_{U \in \mathcal{N}(1)} U^{-1} M$ |
 | 16 | Proposition 5 | `apt.tex:50-81` | `almostParatopologicalRadical_eq_iInter`, `isAlmostParatopologicalGroup_iff_radical_eq`, `closure_antidiagonalGroupSet`, `isAlmostParatopologicalGroup_and_t1Space_tfae` | Exact | Proved | Characterizes $E_G = \bigcap_{U \in \mathcal{N}(1)} \overline{U^{-1}}$ and $\overline{S_G}$ |
-| 17 | Proposition 6 | `apt.tex:101-126` | `symTopology`, `SymGroup`, `symGroup_quasitopological`, `symGroup_isTopologicalGroup`, `symGroupHomeomorphAntidiagonal`, `symGroup_closedEmbedding_and_t2Space` | Exact | Proved | $\mathrm{Sym}(G)$ properties, $\mathrm{Sym}(G) \simeqₜ S_G$, and closed embedding into $G \times G$ |
+| 17 | Proposition 6 | `apt.tex:101-126` | `symTopology`, `symTopology_le`, `SymGroup`, `continuous_symGroupMulEquiv`, `symGroup_quasitopological`, `symGroup_isTopologicalGroup`, `symGroupHomeomorphAntidiagonal`, `symGroup_closedEmbedding_and_t2Space` | Clarified (basis-generated) | Proved | $\tau_{\mathrm{Sym}}$ generated by basis $\{U \cap V^{-1}\}$, finer than $\tau$, $\mathrm{Sym}(G) \simeqₜ S_G$, closed embedding into $G^2$ (see `## Formalization Notes`) |
 | 18 | Proposition 7 | `apt.tex:158-161` | `isTopologyPreserving_separatelyContinuousMul_iff`, `_continuousInv_iff`, `_quasitopological_iff`, `_continuousMul_iff`, `_isAlmostParatopologicalGroup_iff`, `_compactSpace_iff` | Exact | Proved | Invariance of all 5 properties under topology-preserving homomorphisms |
 | 19 | Theorem 6 | `apt.tex:164-166` | `IsTopologicalGroup.of_compactSpace_isAlmostParatopologicalGroup` | Exact | Proved | Every compact almost paratopological group is a topological group |
 | 20 | Corollary 1 | `apt.tex:194-196` | `IsTopologicalGroup.of_compactSpace_continuousMul` | Exact | Proved | Ravsky's theorem: every compact paratopological group is a topological group |
@@ -63,13 +62,13 @@
 | 27 | Theorem 9 | `ccc.tex:23-29` | `IsOmegaCellular.of_isAlmostParatopologicalGroup_prod` | Clarified (`[T1Space G]`) | Proved | Regular $T_1$ almost paratopological group with $G^2$ a $\Sigma$-space of countable extent (see `## Formalization Notes`) |
 | 28 | Theorem 10 | `ccc.tex:34-37` | `IsOmegaCellular.of_isAlmostParatopologicalGroup_isLindelofSigma` | Exact | Proved | Regular Lindelöf $\Sigma$ almost paratopological group is $\omega$-cellular (proved for all `RegularSpace` without $T_1$) |
 | 29 | Corollary 4 | `ccc.tex:39-51` | `IsOmegaCellular.of_isAlmostParatopologicalGroup_prod_isCloselySigmaCountablyCompact`, `.of_isAlmostParatopologicalGroup_isLindelofSigma`, `.of_isAlmostParatopologicalGroup_sigmaCompactSpace` | Exact | Proved | All three clauses for regular almost paratopological groups (proved for all `RegularSpace` without $T_1$) |
-| 30 | Non-$T_1$ counterexample & non-vacuity witnesses | `defs.tex:39-48`, `maltcev.tex:16-18, 186-189`, `ccc.tex:3-6, 23-29` | `CounterexampleRealPerm2Group`, `counterexample_without_t1`, `nonvacuity_compact_almostParatopological`, `nonvacuity_sigma_maltsev_group`, `nonvacuity_topologyPreserving_hom` | Witness | Proved | Machine-checked counterexample without $T_1$ and nontrivial intended-domain witnesses (`Circle`, `ℝˣ`, projection hom) |
+| 30 | Counterexamples & non-vacuity witnesses | `defs.tex:39-48`, `apt.tex:103`, `maltcev.tex:16-18, 186-189`, `ccc.tex:3-6, 23-29` | `CounterexampleRealPerm2Group`, `counterexample_without_t1`, `UpperIntGroup`, `symBasis_not_closed_under_union`, `nonvacuity_compact_almostParatopological`, `nonvacuity_sigma_maltsev_group`, `nonvacuity_topologyPreserving_hom` | Witness | Proved | Machine-checked counterexamples (`¬ T1Space`, non-union-closed `symBasis`) and nontrivial intended-domain witnesses (`Circle`, `ℝˣ`, projection hom) |
 
 ## Formalization Notes
 
 ### Implicit $T_1$ Separation in Russian General Topology Conventions (`arXiv:2306.06241v1`)
 
-In Russian general topology (following Arkhangel'skiĭ and Engelking), a *regular* space is assumed to be $T_1$ (i.e., $T_3$), whereas Mathlib's `RegularSpace` does not imply `T1Space`. Statement 1 (`defs.tex:39-48`) does not assume regularity in the source text, yet its proof selects points from a $\sigma$-discrete family to form a closed discrete subset, which likewise requires $T_1$.
+In Russian general topology (following Arkhangel'skiĭ and Engelking), a *regular* space is assumed to be $T_1$ (i.e., $T_3$), whereas Mathlib's `RegularSpace` does not imply `T1Space`. Statement 1 (`defs.tex:39-48`) does not assume regularity in the source text, yet its proof selects points from a $\sigma$-locally finite (referred to in `defs.tex:45` as $\sigma$-discrete) family to form a closed discrete subset, which likewise requires $T_1$.
 
 - **Statements requiring `[T1Space]`**:
   - Statement 1 (`defs.tex:39-48`, `arXiv:2306.06241v1`) — forward direction of `Papers.arxiv_2306_06241.isSigmaSpace_and_hasCountableExtent_iff_countable_network` (the converse `isSigmaSpace_and_hasCountableExtent_of_countable_network` holds without `[T1Space]`);
@@ -80,6 +79,27 @@ In Russian general topology (following Arkhangel'skiĭ and Engelking), a *regula
 - **Machine-checked counterexample without $T_1$**: `Papers.arxiv_2306_06241.counterexample_without_t1` (`Examples.lean`, proved under standard Lean axioms) constructs the product topological group `CounterexampleRealPerm2Group` = $(\mathbb{R}, +, \bot) \times (S_2, \top)$ of the uncountable discrete real group with the two-element indiscrete group. It is a regular non-$T_1$ topological group (hence quasitopological, almost paratopological, and equipped with a separately continuous Mal'tsev operation) such that both $G$ and $G \times G$ are $\Sigma$-spaces with countable extent (its only closed discrete subset is $\emptyset$), yet $G$ admits no countable network modulo closed countably compact sets, fails property $\mathrm{(U_s)}$, and is not $\omega$-cellular.
 - **Statements holding for all `RegularSpace` without `[T1Space]`**: by working directly from a countable network modulo closed countably compact sets (`hasPropertyUs_of_countable_network`) and passing to the $T_1$ quotient $G / H$ via topology-preserving homomorphisms (`quotient_indiscreteKernel_properties`, `IsTopologyPreserving.isOmegaCellular_iff`), the formalization proves Corollary 2, Corollary 3, Theorem 10, and Corollary 4 (as well as Proposition 9) for arbitrary `RegularSpace` without requiring `[T1Space]`.
 
+### Basis-Generated Symmetrized Topology (`apt.tex:101-106`, `arXiv:2306.06241v1`)
+
+The source text (`apt.tex:103`) defines $\tau_{\mathrm{Sym}} = \{U \cap V^{-1} : U, V \in \tau\}$ and observes (`apt.tex:105`) that $\tau_{\mathrm{Sym}}$ is a topology stronger than $\tau$. Literally, the family $\mathcal{B} = \{U \cap V^{-1} : U, V \in \tau\}$ contains $\varnothing$ and $G$ and is closed under finite intersections, so it forms a topological basis, but it need not be closed under unions—even for a $T_0$ paratopological group.
+
+- **Machine-checked counterexample**: `Papers.arxiv_2306_06241.symBasis_not_closed_under_union` (`Examples.lean`, proved under standard Lean axioms) equips the additive group $\mathbb{Z}$ with the upper-set topology $\tau_{\mathrm{upper}}$ generated by $\{x \in \mathbb{Z} : k \le x\}$ (`UpperIntGroup`), verifies that it is a $T_0$ paratopological group (`upperIntGroup_paratopological_t0_not_topological`), and shows that $\{0\}, \{2\} \in \mathcal{B}$ while $\{0\} \cup \{2\} \notin \mathcal{B}$.
+- **Formalization**: `Papers.arxiv_2306_06241.symTopology` (`AptCompact.lean`) defines $\tau_{\mathrm{Sym}}$ as `TopologicalSpace.generateFrom` of the basis $\mathcal{B}$, which is finer than $\tau$ (`symTopology_le`, `continuous_symGroupMulEquiv`) and validates Proposition 6, Theorem 6, Theorem 9, and Corollary 4 in full generality.
+
+### $\sigma$-Countably Compact vs. Closely $\sigma$-Countably Compact Spaces (`defs.tex:36, 51-54`, `arXiv:2306.06241v1`)
+
+In Section 2, the unnumbered prose remark at `defs.tex:36` states that "$\sigma$-countably compact spaces are $\Sigma$-spaces." Without requiring the countably compact pieces to be closed, this claim does not hold in general: $\mathbb{N}$ equipped with the initial-segment topology generated by $\{\{k \in \mathbb{N} \mid k < n\} : n \in \mathbb{N}\}$ is a $T_0$ $\sigma$-countably compact space (as the countable union of the finite, hence countably compact, initial segments $\{k \in \mathbb{N} \mid k < n\}$), yet every nonempty closed subset is a cofinite tail $\{k \in \mathbb{N} \mid k \ge m\}$, which fails countable compactness, so no cover by closed countably compact sets exists and the space is not a $\Sigma$-space.
+
+The source paper itself supersedes this prose remark at `defs.tex:53-54` by defining *closely* $\sigma$-countably compact spaces—countable unions of *closed* countably compact subspaces—and stating that every closely $\sigma$-countably compact space is a $\Sigma$-space with countable extent, and likewise treats $\sigma$-countably compact groups as open in Question 1(1) (`ccc.tex:58-59`). Accordingly, `Defs.lean` defines both `IsSigmaCountablyCompact` (`defs.tex:51`) and `IsCloselySigmaCountablyCompact` (`defs.tex:53`), omits the unnumbered remark at `defs.tex:36`, and proves `IsCloselySigmaCountablyCompact.isSigmaSpace_and_hasCountableExtent` (`defs.tex:54`).
+
 ## Open Questions Noted in the Paper
 
-- **Question 1** (`ccc.tex:54-71`): asks whether every regular (or Tychonoff) $\sigma$-compact paratopological group is $\omega$-cellular or ccc, whether every regular Lindelöf $\Sigma$ paratopological group is $\omega$-cellular or ccc, and whether every compact paratopological space is $\omega$-cellular or ccc. These are open problems posed at the end of Section 6 and are not asserted as theorems in the source.
+- **Question 1** (`ccc.tex:54-71`): for a semitopological group $G$, asks which of the following six conditions imply that $G$ is an $\omega$-cellular space (or ccc):
+  1. $G$ is a $\sigma$-countably compact (optionally regular) almost paratopological, paratopological, or quasitopological group;
+  2. $G$ is a closely $\sigma$-countably compact regular almost paratopological or paratopological group;
+  3. $G$ is a (closely $\sigma$-)countably compact almost paratopological, paratopological, or quasitopological group (without assuming regularity);
+  4. $G$ is a $\sigma$-compact almost paratopological, paratopological, or quasitopological group (without assuming regularity);
+  5. $G$ is a Lindelöf $\Sigma$ semitopological group;
+  6. $G$ is a $\sigma$-compact regular semitopological group.
+
+  These are open problems posed at the end of Section 6 and are not asserted as theorems in the source.

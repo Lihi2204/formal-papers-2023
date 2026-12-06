@@ -10,10 +10,12 @@ module
    authors is implied. See README.md.
 -/
 
+public import Papers.arxiv_2308_13188.Defs
 public import Papers.arxiv_2308_13188.HarmonicBohr
 public import Mathlib.Analysis.Complex.Basic
 
 import Mathlib.Topology.Order.IntermediateValue
+import Papers.arxiv_2308_13188.HarmonicBounds
 
 /-!
 # Basis-Sequence Harmonic Bohr Inequalities and Power-Series Applications
@@ -29,7 +31,7 @@ applications*, `arXiv:2308.13188v1`, under standard Lean axioms.
   `remark_3_12_reduces_to_allu_halder`: basis-sequence harmonic Bohr theorem,
   sharpness on $[1/3, 1)$, and reduction to Allu–Halder's theorem (Remark 3.1).
 - `harmonic_seq_eq_phi0_typo_counterexample`, `harmonic_seq_no_root_counterexample`:
-  counterexamples to the printed $r \varphi_0(r)$ term in `Eq-3.4` (`main.tex:667`) and to root
+  counterexamples to the printed $r \varphi_0(r)$ term in Eq. (3.5) (`main.tex:667`) and to root
   existence without a positivity/divergence condition on $F_\beta$.
 - `tsum_succ_mul_pow_from_two`, `tsum_mul_pow_from_two`, `tsum_sq_mul_pow_from_two`,
   `tsum_cube_mul_pow_from_two`, `series_n_mul_pow_typo_counterexample`: closed-form identities for
@@ -44,12 +46,12 @@ applications*, `arXiv:2308.13188v1`, under standard Lean axioms.
 
 ## Source correspondence
 
-- `main.tex`: Section 3 (`\label{Q-3.1}`, Theorem 3.6
-  `\label{Th-3.6}`, Remark 3.1, and Corollaries 3.4–3.5, lines 650–734, 786–805).
+- `main.tex`: Section 3 (Question 3.1, Theorem 3.6, Remark 3.1, and Corollaries 3.4–3.5, lines
+  650–734, 786–805).
 
 ## Formalization notes
 
-- `Eq-3.4` (`main.tex:667`) prints $r \varphi_0(r)$ instead of $r \varphi_1(r)$
+- Eq. (3.5) (`main.tex:667`) prints $r \varphi_0(r)$ instead of $r \varphi_1(r)$
   (`harmonic_seq_eq_phi0_typo_counterexample`), and root existence in $(0, 1)$ requires $\beta > 0$
   (`harmonic_cor_3_13_no_root_beta_zero`) and $F_\beta(r_1) \ge 0$ for some $r_1 \in (0, 1)$
   (`harmonic_seq_no_root_counterexample`).
@@ -71,7 +73,7 @@ section BasisSequenceHarmonicBohr
 
 /-- Repaired defining function
 $F_\beta(r) = r \varphi_1(r) + 2(1 - \beta) \sum_{n=2}^\infty \varphi_n(r) - \beta$
-from `\label{Th-3.6}` (`main.tex:664, 667, 793`). -/
+from Theorem 3.6 (`main.tex:664, 667, 793`). -/
 noncomputable def harmonicSeqEq (φ : ℕ → ℝ → ℝ) (β r : ℝ) : ℝ :=
   r * φ 1 r + 2 * (1 - β) * (∑' k : ℕ, φ (k + 2) r) - β
 
@@ -79,7 +81,7 @@ theorem harmonicSeqEq_def (φ : ℕ → ℝ → ℝ) (β r : ℝ) :
     harmonicSeqEq φ β r = r * φ 1 r + 2 * (1 - β) * (∑' k : ℕ, φ (k + 2) r) - β := by
   rw [harmonicSeqEq]
 
-/-- **Basis-sequence harmonic Bohr theorem** (`\label{Th-3.6}`, repaired `r * φ 1 r` and explicit
+/-- **Basis-sequence harmonic Bohr theorem** (Theorem 3.6, repaired `r * φ 1 r` and explicit
 sign-change witness `0 ≤ F_β(r₁)`): if $0 < \beta < 1$, each $\varphi_n$ ($n \ge 1$) is
 non-negative and monotone increasing on $[0, 1)$, $r \mapsto \sum_{n=2}^\infty \varphi_n(r)$ is
 continuous and summable on $[0, 1)$, with $r \mapsto r \varphi_1(r) +
@@ -141,9 +143,9 @@ theorem harmonic_seq_bohr_ineq {φ : ℕ → ℝ → ℝ} {β : ℝ} (hβ0 : 0 <
   have hbd := beta_le_boundaryDist hβ0.le hf hnc
   linarith
 
-/-- **Sharpness of $R_\beta$ in `\label{Th-3.6}` for $\frac{1}{3} \le \beta < 1$**:
+/-- **Sharpness of $R_\beta$ in Theorem 3.6 for $\frac{1}{3} \le \beta < 1$**:
 for $r \in (R_\beta, 1)$, $f_\beta$ exceeds $d(f_\beta(0), \partial f_\beta(\mathbb{D}))$. -/
-theorem harmonic_seq_bohr_sharp {φ : ℕ → ℝ → ℝ} {β R r : ℝ}
+theorem harmonic_seq_bohr_sharp {φ : ℕ → ℝ → ℝ} {β R : ℝ} (r : ℝ)
     (hβ_ge : 1 / 3 ≤ β) (hβ1 : β < 1)
     (hsmono_F : StrictMonoOn (harmonicSeqEq φ β) (Ico (0 : ℝ) 1))
     (hR_mem : R ∈ Ioo (0 : ℝ) 1) (hFR : harmonicSeqEq φ β R = 0)
@@ -196,7 +198,7 @@ theorem remark_3_12_reduces_to_allu_halder {β : ℝ} (hβ0 : 0 < β) (hβ_half 
   field_simp [h1r]
   linarith
 
-/-- **Counterexample to the printed `r * φ_0(r)` in `Eq-3.4` (`main.tex:667`)**:
+/-- **Counterexample to the printed `r * φ_0(r)` in Eq. (3.5) (`main.tex:667`)**:
 taking $\beta = 1/2$, $\varphi_0(r) = 0$, $\varphi_1(r) = 1$, and $\varphi_n(r) = r^n$ ($n \ge 2$),
 the literal formula $r \varphi_0(r) + 2(1 - \beta) \sum_{n=2}^\infty \varphi_n(r) - \beta = 0$
 gives $R_{\mathrm{lit}} = 1/2 \in (0, 1)$, whereas at $r = R_{\mathrm{lit}}$ the extremal mapping
@@ -623,7 +625,7 @@ $0 \le r \le R_1(\beta)$. -/
 theorem harmonic_cor_3_13_bohr_ineq {β : ℝ} (hβ0 : 0 < β) (hβ1 : β < 1)
     {h g : ℂ → ℂ} (hf : InClassGtilde0 β h g)
     (hnc : (harmEval h g '' ball (0 : ℂ) 1)ᶜ.Nonempty)
-    {r : ℝ} (hr0 : 0 ≤ r) (hr : r ≤ harmonicR1Radius β) :
+    (r : ℝ) (hr0 : 0 ≤ r) (hr : r ≤ harmonicR1Radius β) :
     r + (∑' k : ℕ, (‖Complex.taylorCoeffAtZero h (k + 2)‖ + ‖Complex.taylorCoeffAtZero g (k + 2)‖) *
         ((k + 3 : ℕ) : ℝ) * r ^ (k + 2)) ≤
       boundaryDist (harmEval h g '' ball (0 : ℂ) 1) (harmEval h g 0) := by
@@ -635,7 +637,7 @@ theorem harmonic_cor_3_13_bohr_ineq {β : ℝ} (hβ0 : 0 < β) (hβ1 : β < 1)
     (tsum_succ_mul_pow_from_two hRN) hR_eq hf hnc
 
 /-- **Sharpness of $R_1(\beta)$ in Corollary 3.4 for $\frac{1}{3} \le \beta < 1$**. -/
-theorem harmonic_cor_3_13_sharp {β r : ℝ} (hβ_ge : 1 / 3 ≤ β) (hβ1 : β < 1)
+theorem harmonic_cor_3_13_sharp {β : ℝ} (r : ℝ) (hβ_ge : 1 / 3 ≤ β) (hβ1 : β < 1)
     (hr_gt : harmonicR1Radius β < r) (hr1 : r < 1) :
     let h := extremalHarmonicH β
     InClassGtilde0 β h 0 ∧ (harmEval h 0 '' ball (0 : ℂ) 1)ᶜ.Nonempty ∧
@@ -694,7 +696,7 @@ $0 \le r \le R_2(\beta)$. -/
 theorem harmonic_cor_3_14_i_bohr_ineq {β : ℝ} (hβ0 : 0 < β) (hβ1 : β < 1)
     {h g : ℂ → ℂ} (hf : InClassGtilde0 β h g)
     (hnc : (harmEval h g '' ball (0 : ℂ) 1)ᶜ.Nonempty)
-    {r : ℝ} (hr0 : 0 ≤ r) (hr : r ≤ harmonicR2Radius β) :
+    (r : ℝ) (hr0 : 0 ≤ r) (hr : r ≤ harmonicR2Radius β) :
     r + (∑' k : ℕ, (‖Complex.taylorCoeffAtZero h (k + 2)‖ + ‖Complex.taylorCoeffAtZero g (k + 2)‖) *
         ((k + 2 : ℕ) : ℝ) * r ^ (k + 2)) ≤
       boundaryDist (harmEval h g '' ball (0 : ℂ) 1) (harmEval h g 0) := by
@@ -706,7 +708,7 @@ theorem harmonic_cor_3_14_i_bohr_ineq {β : ℝ} (hβ0 : 0 < β) (hβ1 : β < 1)
     (tsum_mul_pow_from_two hRN) hR_eq hf hnc
 
 /-- **Sharpness of repaired $R_2(\beta)$ in Corollary 3.5(i) for $\frac{1}{3} \le \beta < 1$**. -/
-theorem harmonic_cor_3_14_i_sharp {β r : ℝ} (hβ_ge : 1 / 3 ≤ β) (hβ1 : β < 1)
+theorem harmonic_cor_3_14_i_sharp {β : ℝ} (r : ℝ) (hβ_ge : 1 / 3 ≤ β) (hβ1 : β < 1)
     (hr_gt : harmonicR2Radius β < r) (hr1 : r < 1) :
     let h := extremalHarmonicH β
     InClassGtilde0 β h 0 ∧ (harmEval h 0 '' ball (0 : ℂ) 1)ᶜ.Nonempty ∧
@@ -786,7 +788,7 @@ $0 \le r \le R_3(\beta)$. -/
 theorem harmonic_cor_3_14_ii_bohr_ineq {β : ℝ} (hβ0 : 0 < β) (hβ1 : β < 1)
     {h g : ℂ → ℂ} (hf : InClassGtilde0 β h g)
     (hnc : (harmEval h g '' ball (0 : ℂ) 1)ᶜ.Nonempty)
-    {r : ℝ} (hr0 : 0 ≤ r) (hr : r ≤ harmonicR3Radius β) :
+    (r : ℝ) (hr0 : 0 ≤ r) (hr : r ≤ harmonicR3Radius β) :
     r + (∑' k : ℕ, (‖Complex.taylorCoeffAtZero h (k + 2)‖ + ‖Complex.taylorCoeffAtZero g (k + 2)‖) *
         ((k + 2 : ℕ) : ℝ) ^ 2 * r ^ (k + 2)) ≤
       boundaryDist (harmEval h g '' ball (0 : ℂ) 1) (harmEval h g 0) := by
@@ -798,7 +800,7 @@ theorem harmonic_cor_3_14_ii_bohr_ineq {β : ℝ} (hβ0 : 0 < β) (hβ1 : β < 1
     (tsum_sq_mul_pow_from_two hRN) hR_eq hf hnc
 
 /-- **Sharpness of $R_3(\beta)$ in Corollary 3.5(ii) for $\frac{1}{3} \le \beta < 1$**. -/
-theorem harmonic_cor_3_14_ii_sharp {β r : ℝ} (hβ_ge : 1 / 3 ≤ β) (hβ1 : β < 1)
+theorem harmonic_cor_3_14_ii_sharp {β : ℝ} (r : ℝ) (hβ_ge : 1 / 3 ≤ β) (hβ1 : β < 1)
     (hr_gt : harmonicR3Radius β < r) (hr1 : r < 1) :
     let h := extremalHarmonicH β
     InClassGtilde0 β h 0 ∧ (harmEval h 0 '' ball (0 : ℂ) 1)ᶜ.Nonempty ∧
@@ -847,7 +849,7 @@ $0 \le r \le R_4(\beta)$. -/
 theorem harmonic_cor_3_14_iii_bohr_ineq {β : ℝ} (hβ0 : 0 < β) (hβ1 : β < 1)
     {h g : ℂ → ℂ} (hf : InClassGtilde0 β h g)
     (hnc : (harmEval h g '' ball (0 : ℂ) 1)ᶜ.Nonempty)
-    {r : ℝ} (hr0 : 0 ≤ r) (hr : r ≤ harmonicR4Radius β) :
+    (r : ℝ) (hr0 : 0 ≤ r) (hr : r ≤ harmonicR4Radius β) :
     r + (∑' k : ℕ, (‖Complex.taylorCoeffAtZero h (k + 2)‖ + ‖Complex.taylorCoeffAtZero g (k + 2)‖) *
         ((k + 2 : ℕ) : ℝ) ^ 3 * r ^ (k + 2)) ≤
       boundaryDist (harmEval h g '' ball (0 : ℂ) 1) (harmEval h g 0) := by
@@ -859,7 +861,7 @@ theorem harmonic_cor_3_14_iii_bohr_ineq {β : ℝ} (hβ0 : 0 < β) (hβ1 : β < 
     (tsum_cube_mul_pow_from_two hRN) hR_eq hf hnc
 
 /-- **Sharpness of $R_4(\beta)$ in Corollary 3.5(iii) for $\frac{1}{3} \le \beta < 1$**. -/
-theorem harmonic_cor_3_14_iii_sharp {β r : ℝ} (hβ_ge : 1 / 3 ≤ β) (hβ1 : β < 1)
+theorem harmonic_cor_3_14_iii_sharp {β : ℝ} (r : ℝ) (hβ_ge : 1 / 3 ≤ β) (hβ1 : β < 1)
     (hr_gt : harmonicR4Radius β < r) (hr1 : r < 1) :
     let h := extremalHarmonicH β
     InClassGtilde0 β h 0 ∧ (harmEval h 0 '' ball (0 : ℂ) 1)ᶜ.Nonempty ∧

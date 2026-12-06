@@ -15,7 +15,7 @@ public import Papers.arxiv_2310_05842.Stability
 import Mathlib.Analysis.Real.Pi.Bounds
 
 /-!
-# Stability Non-Vacuity Witness and Errata Counterexamples (`arXiv:2310.05842v1`)
+# Stability Non-Vacuity Witness and Discrepancy Counterexamples (`arXiv:2310.05842v1`)
 
 This module formalizes the `n = 3, k = 2` joint non-vacuity witness for
 `prop_stability_constrained_two_pi` and concrete offset-graph counterexamples witnessing the
@@ -25,7 +25,7 @@ and Mihai Cucuringu, *Robust Angular Synchronization via Directed Graph Neural N
 
 1. **Joint non-vacuity witness**: `exists_joint_witness_prop_stability_constrained` on `n = 3`,
    `k = 2`, and `τ = 1/2`.
-2. **Target-perturbation subscript erratum (`B_t ε_s` vs `B_t ε_t`)**: uniform family refutation
+2. **Target-perturbation subscript discrepancy (`B_t ε_s` vs `B_t ε_t`)**: uniform family refutation
    `not_prop_stability_typo_eps_s` across valid `IsOffsetAdjacency` star graphs on `m + 2` nodes
    and concrete `n = 3` explicit-constant refutation `not_prop_stability_typo_eps_s_explicit`, both
    satisfying `IsOffsetAdjacency` and `0 < nonzeroCount`.
@@ -35,17 +35,17 @@ and Mihai Cucuringu, *Robust Angular Synchronization via Directed Graph Neural N
 
 ## Main declarations
 
-- `Papers.«arxiv-2310.05842».exists_joint_witness_prop_stability_constrained`.
-- `Papers.«arxiv-2310.05842».not_prop_stability_typo_eps_s`,
-  `Papers.«arxiv-2310.05842».not_prop_stability_typo_eps_s_explicit`,
-  `Papers.«arxiv-2310.05842».not_dimpa_bound_noncomm_paper_B_s0`,
-  `Papers.«arxiv-2310.05842».not_prop_stability_omitted_readout_norm`.
+- `Papers.arxiv_2310_05842.exists_joint_witness_prop_stability_constrained`.
+- `Papers.arxiv_2310_05842.not_prop_stability_typo_eps_s`,
+  `Papers.arxiv_2310_05842.not_prop_stability_typo_eps_s_explicit`,
+  `Papers.arxiv_2310_05842.not_dimpa_bound_noncomm_paper_B_s0`,
+  `Papers.arxiv_2310_05842.not_prop_stability_omitted_readout_norm`.
 
 ## Source correspondence
 
 Anchored to `ICLR2024.tex` (`arXiv:2310.05842v1`), Section 5.4 and
-Appendix A.2 (`\label{prop:stability}`, `\label{prop:stability_SI}`, `\label{eq:dimpa_zs_diff}`,
-`\label{eq:gnnsync_consts}`, `ICLR2024.tex:342-344, 540-642`).
+Appendix A.2 (Propositions 2 and 4, Eqs. (14) and (28),
+`ICLR2024.tex:342-344, 540-642`).
 -/
 
 public section

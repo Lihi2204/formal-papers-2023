@@ -10,19 +10,20 @@ time-reversibility theorem, fourth-order truncation/local-error bound, and numer
 equation in `arXiv:2310.04998v1` (`SymplecticMethods_Report.tex`, Sections 2–4) is formalized
 and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Empirical
 CPU timing and floating-point benchmark plots (Figures 1–5 in Section 4) are outside mathematical
-theorem scope, while the underlying continuum and semi-discrete PDEs, conserved Hamiltonians, and
-Gaussian initial conditions for both Example 1 (1D wave equation) and Example 2 (1D nonlinear
-shallow-water equations) are formalized in `ShallowWater.lean`. Ten typographical, notational,
-and mathematical discrepancies or specialization adjustments in the preprint are documented with
-adjusted formulations and (where applicable) compiling Lean counterexamples in
-`## Formalization Notes`.
+theorem scope, while the underlying continuum and semi-discrete PDEs, continuum and semi-discrete wave
+Hamiltonians, continuum shallow-water mass and Hamiltonian conservation, semi-discrete
+shallow-water mass conservation and lake-at-rest equilibrium, and Gaussian initial conditions
+for both Example 1 (1D wave equation) and Example 2 (1D nonlinear shallow-water equations) are
+formalized in `ShallowWater.lean`. Ten typographical, notational, and mathematical discrepancies or
+specialization adjustments in the preprint are documented with adjusted formulations and (where
+applicable) compiling Lean counterexamples in `## Formalization Notes`.
 
 ## Module Map
 
-- [`Papers/arxiv-2310.04998.lean`](Papers/arxiv_2310_04998/): Root export umbrella importing all
-  modules below.
 - [`MimeticContinuum.lean`](Papers/arxiv_2310_04998/MimeticContinuum.lean): Three-dimensional extended Gauss divergence
-  theorem (`extended_gauss_divergence_box3D`), 1D integration by parts, staggered 1D grid geometry,
+  theorem specializing Section 2, Eq. (1) from general smooth 3D regions
+  $\Omega \subset \mathbb{R}^3$ to rectangular boxes $[a, b] \subset \mathbb{R}^3$
+  (`extended_gauss_divergence_box3D`), 1D integration by parts, staggered 1D grid geometry,
   weighted diagonal quadrature inner products, mimetic boundary operator
   $\hat{\mathbf{B}} = Q\hat{\mathbf{D}} + \mathbf{G}^T P$, and second-order exact-duality
   staggered mimetic operators (Section 2, Eqs. 1–7).
@@ -47,16 +48,24 @@ adjusted formulations and (where applicable) compiling Lean counterexamples in
   Runge–Kutta (RRK) energy-norm conservation, semi-discrete wave quadratic energy formula, and
   bisection convergence bounds for `RRK-root` (Section 3.1, Eqs. 26–31).
 - [`SplittingDefs.lean`](Papers/arxiv_2310_04998/SplittingDefs.lean): Block-off-diagonal linear generators, second- and
-  fourth-order truncated exponentials, and eight-word free-algebra splitting jets for separable
-  Hamiltonian systems (Section 3).
+  fourth-order truncated exponentials, eight-word free-algebra splitting jets (`SplittingJet4`),
+  and full 30-word degree-4 nonlinear Lie-series splitting jets (`FullSplittingJet4`,
+  `splittingStep_hasSmoothLocalOrder_four_of_fullJet4`) for separable Hamiltonian systems
+  (Section 3).
 - [`SymplecticIntegrators.lean`](Papers/arxiv_2310_04998/SymplecticIntegrators.lean): Forest–Ruth, Omelyan–Mryglod–Folk
   PEFRL, staggered Leapfrog, and fourth-order 5-stage concatenated composition methods — exact
-  time-reversibility, Fréchet symplecticity, and fourth-order local accuracy (Sections 3.2–3.3,
-  Eqs. 32–36).
+  time-reversibility, Fréchet symplecticity, and both linear and general $C^\infty$ nonlinear
+  fourth-order local accuracy (`forestRuthStep_hasSmoothLocalOrder_four`,
+  `pefrlParamStep_hasSmoothLocalOrder_four_of_polys`, `comp4Step_hasSmoothLocalOrder_four`)
+  (Sections 3.2–3.3, Eqs. 32–36).
 - [`ShallowWater.lean`](Papers/arxiv_2310_04998/ShallowWater.lean): Example 1 Gaussian initial displacement positivity and
-  joint non-vacuity witness on `N = 8` fourth-order mimetic operators, continuum and semi-discrete
-  1D nonlinear shallow-water mass and Hamiltonian conservation, and Example 2 Gaussian initial
-  condition positivity (Section 4, Eqs. 37–38).
+  joint non-vacuity witness on `N = 12` fourth-order mimetic operators (with non-empty interior
+  duality range `6 ≤ k ≤ 7`), continuum 1D nonlinear shallow-water mass and Hamiltonian conservation
+  (`hasDerivAt_shallowWaterMass_eq_zero`, `hasDerivAt_shallowWaterEnergy_eq_zero`), coupled
+  semi-discrete shallow-water system (`shallowWaterDiscreteRhs`) with semi-discrete mass
+  conservation (`hasDerivAt_discreteShallowWaterMass_corbino4_eq_zero`) and lake-at-rest
+  equilibrium (`shallowWaterDiscreteRhs_const_zero`), and Example 2 Gaussian initial condition
+  positivity (Section 4, Eqs. 37–38).
 
 ## Formalization Notes
 
@@ -133,7 +142,8 @@ to the compiled LaTeX source `SymplecticMethods_Report.tex` (`arXiv:2310.04998v1
      [`SymplecticIntegrators.lean`](Papers/arxiv_2310_04998/SymplecticIntegrators.lean) uses the positive drift update
      $\mathbf{u}_{i+1} = \mathbf{u}_i + c_i \Delta t\,\mathrm{vel}(\mathbf{v}_i)$, which is
      symplectic (`isSymplecticFDerivAt_forestRuthStep`), time-reversible (`forestRuthStep_neg_self`),
-     and fourth-order accurate (`forestRuth_linear_order_four`).
+     and fourth-order accurate on both linear and general $C^\infty$ nonlinear separable systems
+     (`forestRuth_linear_order_four`, `forestRuthStep_hasSmoothLocalOrder_four`).
 
 6. **Negative substeps and final-stage typo in the PEFRL scheme (Section 3.2, line 272 & Eq. 33, line 278)**
    - **Source statement**: Line 272 states that PEFRL avoids the backward substeps of Forest–Ruth,
@@ -150,8 +160,13 @@ to the compiled LaTeX source `SymplecticMethods_Report.tex` (`arXiv:2310.04998v1
    - **Formalization**: `pefrlParamStep` / `pefrlStep` in
      [`SymplecticIntegrators.lean`](Papers/arxiv_2310_04998/SymplecticIntegrators.lean) use the explicit final drift
      $\mathbf{u}^{n+1} = \mathbf{u}_4 + \Delta t\,\xi\,\mathrm{vel}(\mathbf{v}^{n+1})$, which is
-     explicit, symplectic (`isSymplecticFDerivAt_pefrlParamStep`), and time-reversible
-     (`pefrlParamStep_neg_self`).
+     explicit, symplectic (`isSymplecticFDerivAt_pefrlParamStep`), time-reversible
+     (`pefrlParamStep_neg_self`), second-order accurate unconditionally and fourth-order accurate
+     whenever the PEFRL order equations hold on general $C^\infty$ nonlinear separable systems
+     (`pefrlParamStep_hasSmoothLocalOrder_two`, `pefrlParamStep_hasSmoothLocalOrder_four_of_polys`,
+     `exists_pefrlOrderPolys_eq_zero`), with `< 10^{-16}` degree-4 truncation residual for the
+     published 16-digit parameters (`pefrl_order_four_residual_lt`,
+     `pefrlStep_nonlinear_jet4_residual_lt`).
 
 7. **Time-reversibility of Forest–Ruth and PEFRL (Section 3.3, line 283)**
    - **Source statement**: Line 283 states that the FR and PEFRL schemes do not possess
@@ -175,7 +190,8 @@ to the compiled LaTeX source `SymplecticMethods_Report.tex` (`arXiv:2310.04998v1
    - **Formalization**: `compConcatStep` and `comp4Step` in
      [`SymplecticIntegrators.lean`](Papers/arxiv_2310_04998/SymplecticIntegrators.lean) formalize the general
      $(\mathrm{vel}, \mathrm{force})$ recurrence (`compConcatStep_eq_sympEuler_fold`,
-     `isSymplecticFDerivAt_comp4Step`, `comp4Step_neg_self`, `comp4Step_linear_order_four`), while
+     `isSymplecticFDerivAt_comp4Step`, `comp4Step_neg_self`, `comp4Step_linear_order_four`,
+     `comp4Step_hasSmoothLocalOrder_four`), while
      `compLiteralOscillatorStep` records the literal specialization $\mathrm{vel}(\mathbf{v}) = -\mathbf{v}$,
      $\mathrm{force}(\mathbf{u}) = \mathbf{u}$.
 
@@ -186,7 +202,7 @@ to the compiled LaTeX source `SymplecticMethods_Report.tex` (`arXiv:2310.04998v1
      $x = 0.5$ with width matched to the unit interval $[0, 1]$ used in Section 2.1 (Eqs. 8–20),
      whereas $[-30, 30]$ matches Example 2 (Section 4.2, line 342, where
      $\eta_0(x) = 1 + 0.1\exp(-x^2)$ is centered at $0$).
-   - **Formalization**: `continuumWaveEnergy_waveExample1_pos` and the `N = 8` fourth-order joint
+   - **Formalization**: `continuumWaveEnergy_waveExample1_pos` and the `N = 12` fourth-order joint
      witness `wave_mimetic_symplectic_joint_witness` in [`ShallowWater.lean`](Papers/arxiv_2310_04998/ShallowWater.lean)
      formalize Example 1 on $[0, 1]$ matching Section 2.1, while Example 2
      (`shallowWaterEnergy_shallowWaterExample2_pos`) uses $[-30, 30]$.
@@ -205,10 +221,13 @@ to the compiled LaTeX source `SymplecticMethods_Report.tex` (`arXiv:2310.04998v1
       `exists_shallowWaterEnergy_literalEq37_not_conserved` in [`ShallowWater.lean`](Papers/arxiv_2310_04998/ShallowWater.lean)).
     - **Formalization**: Replacing $g(\nabla \cdot u)$ by the hydrostatic pressure gradient
       $g \nabla \eta$ ($u_t + g \eta_x + u u_x = 0$, semi-discrete
-      $-g\mathbf{G}\mathbf{e} - \mathbf{u} \odot \mathbf{G}\mathbf{u}$ in
-      `shallowWaterDiscreteURhs`) yields exact conservation
+      $-g\mathbf{G}\mathbf{e} - \mathbf{u} \odot (\mathbf{G} I_D \mathbf{u})$ on nodal velocity
+      $\mathbf{u} \in \mathbb{R}^{N+1}$ and extended cell elevation $\mathbf{e} \in \mathbb{R}^{N+2}$
+      in `shallowWaterDiscreteURhs`, paired with `shallowWaterDiscreteEtaRhs` into
+      `shallowWaterDiscreteRhs`) yields exact conservation
       $\frac{\mathrm{d}}{\mathrm{d}t}\mathcal{H}(t, \eta, u) = 0$ under Dirichlet velocity boundary
-      conditions (`hasDerivAt_shallowWaterEnergy_eq_zero` in [`ShallowWater.lean`](Papers/arxiv_2310_04998/ShallowWater.lean)).
+      conditions (`hasDerivAt_shallowWaterEnergy_eq_zero`, plus lake-at-rest equilibrium
+      `shallowWaterDiscreteRhs_const_zero`, in [`ShallowWater.lean`](Papers/arxiv_2310_04998/ShallowWater.lean)).
 
 ## Source & Attribution
 

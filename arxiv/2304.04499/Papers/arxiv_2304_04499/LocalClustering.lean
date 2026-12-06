@@ -12,11 +12,11 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2304_04499.Defs
 public import PaperLib.Analysis.Sobolev.WeightedPoincareSobolev.Basic
+public import TauCeti.Analysis.Sobolev.W1p.Basic
+import Papers.arxiv_2304_04499.Defs
 import PaperLib.Analysis.Sobolev.LocalClustering
 import TauCeti.Analysis.Calculus.BumpFunction.Cutoff
-import TauCeti.Analysis.Sobolev.W1p.Basic
 
 /-! # Section 2.1: Local Clustering Lemma and Ball Geometry
 
@@ -219,14 +219,15 @@ theorem lem2_1_counterexample {n : ℕ} [NeZero n] {δ : ℝ} (hδ0 : 0 < δ) :
       have h2pos : (0 : ℝ) < (2 : ℝ) ^ n := by positivity
       linarith
 
-/-- **Lemma 2.1 (repaired cube local clustering)**: with `K` clamped to `max K 1` and `k > 0`,
+/-- **Lemma 2.1 (repaired cube local clustering)**: with `K` clamped to `max K 1`,
 `W^{1,1}` local clustering produces an interior subcube `K_{\bar r}(\bar x) ⊆ K_r(y)` with
-controlled density. -/
+controlled density for all `k ∈ ℝ` (for `k < 0` the norm bound is vacuous, and for `k = 0` it
+forces `u ≥ 0` a.e. on `K_r(y)`). -/
 theorem lem2_1_repaired {n : ℕ} [NeZero n] :
     ∃ δ ∈ Ioo (0 : ℝ) 1,
       ∀ (y : EuclideanSpace ℝ (Fin n)) {r : ℝ}, 0 < r →
         ∀ (u : W1p volume (openCube y.ofLp (r / 2)) 1) {k α K ξ ν : ℝ},
-          0 < k → α ∈ Ioo 0 1 → 0 < K → ξ ∈ Ioo 0 1 → ν ∈ Ioo 0 1 →
+          α ∈ Ioo 0 1 → 0 < K → ξ ∈ Ioo 0 1 → ν ∈ Ioo 0 1 →
           (∫ x in (openCube y.ofLp (r / 2) : Set (EuclideanSpace ℝ (Fin n))),
             max (k - W1p.value u x) 0 +
               ‖{x | W1p.value u x < k}.indicator (W1p.gradient u) x‖ ∂volume ≤
@@ -244,7 +245,7 @@ theorem lem2_1_repaired {n : ℕ} [NeZero n] :
                 (openCube xBar.ofLp (rBar / 2) : Set (EuclideanSpace ℝ (Fin n)))).real
                 {x | ξ * k ≤ W1p.value u x} := by
   obtain ⟨δ, hδ0, hδ1, hcube⟩ := MeasureTheory.localClustering_openCube (n := n)
-  refine ⟨δ, ⟨hδ0, hδ1⟩, fun y r hr u k α K ξ ν hk hα hK hξ hν hw11 hmeas => ?_⟩
+  refine ⟨δ, ⟨hδ0, hδ1⟩, fun y r hr u k α K ξ ν hα hK hξ hν hw11 hmeas => ?_⟩
   let Q : Set (EuclideanSpace ℝ (Fin n)) := (openCube y.ofLp (r / 2) : Set _)
   have hm_u : Measurable (W1p.value u : EuclideanSpace ℝ (Fin n) → ℝ) :=
     (Lp.stronglyMeasurable (W1p.value u)).measurable
@@ -260,20 +261,75 @@ theorem lem2_1_repaired {n : ℕ} [NeZero n] :
         (measurableSet_lt hm_u measurable_const)).norm) (.of_forall fun x => ?_)
     rw [Real.norm_of_nonneg (norm_nonneg _), norm_indicator_eq_indicator_norm]
     exact indicator_le_self' (fun _ _ => norm_nonneg _) x
-  have hgrad_le : ∫ x in Q ∩ {x | W1p.value u x < k}, ‖W1p.gradient u x‖ ∂volume ≤
-      K * k * (2 * (r / 2)) ^ (n - 1) := by
-    rw [show 2 * (r / 2) = r by ring, inter_comm,
-      ← Measure.restrict_restrict (measurableSet_lt hm_u measurable_const),
-      ← integral_indicator (measurableSet_lt hm_u measurable_const)]
-    have h_eq : (fun x => {x | W1p.value u x < k}.indicator (fun y => ‖W1p.gradient u y‖) x) =
-        fun x => ‖{x | W1p.value u x < k}.indicator (W1p.gradient u) x‖ := by
-      ext x; rw [norm_indicator_eq_indicator_norm]
-    rw [h_eq]
-    refine (integral_mono_of_nonneg (.of_forall fun _ => norm_nonneg _) (hint_pos.add hint_ind)
-      (.of_forall fun x => le_add_of_nonneg_left (le_max_right _ _))).trans hw11
-  have hrBar : δ * α ^ 2 * ((1 - ξ) * ν / max K 1) * (r / 2) =
-      (δ * α ^ 2 * ((1 - ξ) * ν / max K 1) * r) / 2 := by ring
-  simpa only [hrBar] using hcube y.ofLp (half_pos hr) u hk hα hK hξ hν hgrad_le hmeas
+  rcases lt_trichotomy k 0 with hk_neg | rfl | hk
+  · exfalso
+    have h_int_nn : 0 ≤ ∫ x in Q, max (k - W1p.value u x) 0 +
+        ‖{x | W1p.value u x < k}.indicator (W1p.gradient u) x‖ ∂volume :=
+      integral_nonneg fun x => add_nonneg (le_max_right _ _) (norm_nonneg _)
+    have h_rhs_neg : K * k * r ^ (n - 1) < 0 :=
+      mul_neg_of_neg_of_pos (mul_neg_of_pos_of_neg hK hk_neg) (pow_pos hr _)
+    linarith
+  · have hint_sum : IntegrableOn (fun x => max ((0 : ℝ) - W1p.value u x) 0 +
+        ‖{x | W1p.value u x < 0}.indicator (W1p.gradient u) x‖) Q volume :=
+      hint_pos.add hint_ind
+    have h_int_eq : ∫ x in Q, max ((0 : ℝ) - W1p.value u x) 0 +
+        ‖{x | W1p.value u x < 0}.indicator (W1p.gradient u) x‖ ∂volume = 0 :=
+      le_antisymm (by simpa using hw11)
+        (integral_nonneg fun _ => add_nonneg (le_max_right _ _) (norm_nonneg _))
+    have h_ae_zero : ∀ᵐ x ∂volume.restrict Q,
+        max ((0 : ℝ) - W1p.value u x) 0 +
+          ‖{x | W1p.value u x < 0}.indicator (W1p.gradient u) x‖ = 0 :=
+      (integral_eq_zero_iff_of_nonneg_ae
+        (.of_forall fun _ => add_nonneg (le_max_right _ _) (norm_nonneg _)) hint_sum).mp h_int_eq
+    have hu_nn : ∀ᵐ x ∂volume.restrict Q, (0 : ℝ) ≤ W1p.value u x := by
+      filter_upwards [h_ae_zero] with x hx
+      have hmax0 : max ((0 : ℝ) - W1p.value u x) 0 ≤ 0 := by
+        linarith [norm_nonneg ({x | W1p.value u x < 0}.indicator (W1p.gradient u) x)]
+      linarith [le_max_left ((0 : ℝ) - W1p.value u x) 0]
+    let rBar : ℝ := δ * α ^ 2 * ((1 - ξ) * ν / max K 1) * r
+    have h1ξ : 0 < 1 - ξ := sub_pos.mpr hξ.2
+    have hmaxK : 0 < max K 1 := lt_of_lt_of_le zero_lt_one (le_max_right _ _)
+    have h_coeff_pos : 0 < δ * α ^ 2 * ((1 - ξ) * ν / max K 1) :=
+      mul_pos (mul_pos hδ0 (sq_pos_of_pos hα.1)) (div_pos (mul_pos h1ξ hν.1) hmaxK)
+    have h_coeff_lt : δ * α ^ 2 * ((1 - ξ) * ν / max K 1) < 1 := by
+      have hα2 : α ^ 2 < 1 := pow_lt_one₀ hα.1.le hα.2 (by norm_num)
+      have hξν : (1 - ξ) * ν < 1 :=
+        (mul_lt_of_lt_one_left hν.1 (by linarith [hξ.1])).trans hν.2
+      have hdiv : (1 - ξ) * ν / max K 1 < 1 :=
+        (div_lt_one hmaxK).mpr (hξν.trans_le (le_max_right _ _))
+      have h1 : δ * α ^ 2 < 1 :=
+        (mul_lt_of_lt_one_left (sq_pos_of_pos hα.1) hδ1).trans hα2
+      exact (mul_lt_of_lt_one_left (div_pos (mul_pos h1ξ hν.1) hmaxK) h1).trans hdiv
+    have hrBar_pos : 0 < rBar := mul_pos h_coeff_pos hr
+    have hrBar_lt : rBar < r := mul_lt_of_lt_one_left hr h_coeff_lt
+    let QBar : Set (EuclideanSpace ℝ (Fin n)) := (openCube y.ofLp (rBar / 2) : Set _)
+    have hsub : QBar ⊆ Q := fun x hx =>
+      (mem_openCube_iff_forall (half_pos hr)).mpr fun i =>
+        ((mem_openCube_iff_forall (half_pos hrBar_pos)).mp hx i).trans_le (by linarith)
+    have hy_mem : y ∈ Q := (mem_openCube_iff_forall (half_pos hr)).mpr fun i => by
+      simpa using half_pos hr
+    refine ⟨y, hy_mem, hsub, ?_⟩
+    have hu_nn_QBar : ∀ᵐ x ∂volume.restrict QBar, ξ * (0 : ℝ) ≤ W1p.value u x := by
+      simpa [mul_zero] using ae_restrict_of_ae_restrict_of_subset hsub hu_nn
+    have h_univ : {x | ξ * (0 : ℝ) ≤ W1p.value u x} =ᵐ[volume.restrict QBar] univ := by
+      filter_upwards [hu_nn_QBar] with x hx
+      simpa only [mul_zero, mem_ofPred_eq, mem_univ, iff_true] using hx
+    rw [measureReal_congr h_univ, measureReal_restrict_apply_univ]
+    exact mul_le_of_le_one_left measureReal_nonneg (by linarith [hν.1])
+  · have hgrad_le : ∫ x in Q ∩ {x | W1p.value u x < k}, ‖W1p.gradient u x‖ ∂volume ≤
+        K * k * (2 * (r / 2)) ^ (n - 1) := by
+      rw [show 2 * (r / 2) = r by ring, inter_comm,
+        ← Measure.restrict_restrict (measurableSet_lt hm_u measurable_const),
+        ← integral_indicator (measurableSet_lt hm_u measurable_const)]
+      have h_eq : (fun x => {x | W1p.value u x < k}.indicator (fun y => ‖W1p.gradient u y‖) x) =
+          fun x => ‖{x | W1p.value u x < k}.indicator (W1p.gradient u) x‖ := by
+        ext x; rw [norm_indicator_eq_indicator_norm]
+      rw [h_eq]
+      refine (integral_mono_of_nonneg (.of_forall fun _ => norm_nonneg _) (hint_pos.add hint_ind)
+        (.of_forall fun x => le_add_of_nonneg_left (le_max_right _ _))).trans hw11
+    have hrBar : δ * α ^ 2 * ((1 - ξ) * ν / max K 1) * (r / 2) =
+        (δ * α ^ 2 * ((1 - ξ) * ν / max K 1) * r) / 2 := by ring
+    simpa only [hrBar] using hcube y.ofLp (half_pos hr) u hk hα hK hξ hν hgrad_le hmeas
 
 /-- **Lemma 2.1 (ball version)**: local clustering on Euclidean balls from
 `MeasureTheory.localClustering_ball`. -/

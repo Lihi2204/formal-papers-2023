@@ -65,7 +65,7 @@ This module formalizes the operator-theoretic foundations from Section 3 of Rome
     `mem_rightPrincipalIdeal_projOp_iff`, `mem_sandwich_projOp_iff`
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2310_19613
 
@@ -85,6 +85,8 @@ structure FiniteRankOp where
   /-- Proof that `toOp` has finite-dimensional range. -/
   hasFiniteRange' : (toOp : H →ₗ[𝕜] H).HasFiniteRange
 
+attribute [nolint defsWithUnderscore] FiniteRankOp.toOp
+
 end FiniteRankOpDef
 
 section BasicAlgebra
@@ -103,12 +105,14 @@ theorem FiniteRankOp.toOp_mem_ideal (T : FiniteRankOp 𝕜 H) :
 
 /-- Construct a `FiniteRankOp 𝕜 H` from an element of `ContinuousLinearMap.finiteRankTwoSidedIdeal`.
 -/
+@[nolint defsWithUnderscore]
 def FiniteRankOp.ofIdeal (T : ContinuousLinearMap.finiteRankTwoSidedIdeal 𝕜 H) :
     FiniteRankOp 𝕜 H where
   toOp := T.1
   hasFiniteRange' := ContinuousLinearMap.mem_finiteRankTwoSidedIdeal_iff.mp T.2
 
 /-- The range subspace $R(T) \le H$ of a finite-rank bounded operator. -/
+@[expose, nolint defsWithUnderscore]
 def FiniteRankOp.range (T : FiniteRankOp 𝕜 H) : Submodule 𝕜 H :=
   LinearMap.range (T.toOp : H →ₗ[𝕜] H)
 
@@ -118,6 +122,7 @@ instance FiniteRankOp.instFiniteDimensionalRange (T : FiniteRankOp 𝕜 H) :
   Module.Finite.iff_fg.mpr T.hasFiniteRange
 
 /-- The kernel (zero space) $Z(T) \le H$ of a finite-rank bounded operator. -/
+@[expose, nolint defsWithUnderscore]
 def FiniteRankOp.ker (T : FiniteRankOp 𝕜 H) : Submodule 𝕜 H :=
   LinearMap.ker (T.toOp : H →ₗ[𝕜] H)
 
@@ -131,30 +136,37 @@ theorem FiniteRankOp.mem_ker_iff {T : FiniteRankOp 𝕜 H} {x : H} :
     x ∈ T.ker ↔ T.toOp x = 0 :=
   Iff.rfl
 
+@[nolint defsWithUnderscore]
 instance instZeroFiniteRankOp : Zero (FiniteRankOp 𝕜 H) where
   zero := ⟨0, by simp [ContinuousLinearMap.toLinearMap_zero]⟩
 
+@[nolint defsWithUnderscore]
 instance instAddFiniteRankOp : Add (FiniteRankOp 𝕜 H) where
   add A B := ⟨A.toOp + B.toOp, by
     simpa [ContinuousLinearMap.toLinearMap_add] using A.hasFiniteRange.add B.hasFiniteRange⟩
 
+@[nolint defsWithUnderscore]
 instance instNegFiniteRankOp : Neg (FiniteRankOp 𝕜 H) where
   neg A := ⟨-A.toOp, by
     simpa [ContinuousLinearMap.toLinearMap_neg] using A.hasFiniteRange.neg⟩
 
+@[nolint defsWithUnderscore]
 instance instSubFiniteRankOp : Sub (FiniteRankOp 𝕜 H) where
   sub A B := ⟨A.toOp - B.toOp, by
     simpa [ContinuousLinearMap.toLinearMap_sub] using A.hasFiniteRange.sub B.hasFiniteRange⟩
 
 /-- Diagrammatic multiplication $(T_1 T_2)(x) = T_2(T_1(x))$ on `FiniteRankOp 𝕜 H`. -/
+@[nolint defsWithUnderscore]
 instance instMulFiniteRankOp : Mul (FiniteRankOp 𝕜 H) where
   mul A B := ⟨B.toOp.comp A.toOp, by
     simpa [ContinuousLinearMap.toLinearMap_comp] using B.hasFiniteRange.comp_right _⟩
 
+@[nolint defsWithUnderscore]
 instance instSMulFiniteRankOp : SMul 𝕜 (FiniteRankOp 𝕜 H) where
   smul c A := ⟨c • A.toOp, by
     simpa [ContinuousLinearMap.toLinearMap_smul] using A.hasFiniteRange.smul c⟩
 
+@[nolint defsWithUnderscore]
 noncomputable instance instNormFiniteRankOp : Norm (FiniteRankOp 𝕜 H) where
   norm A := ‖A.toOp‖
 
@@ -176,6 +188,7 @@ noncomputable instance instNormFiniteRankOp : Norm (FiniteRankOp 𝕜 H) where
 theorem FiniteRankOp.mul_apply (A B : FiniteRankOp 𝕜 H) (x : H) :
     (A * B).toOp x = B.toOp (A.toOp x) := rfl
 
+@[nolint defsWithUnderscore]
 instance instNonUnitalRingFiniteRankOp : NonUnitalRing (FiniteRankOp 𝕜 H) where
   add_assoc a b c := FiniteRankOp.ext (add_assoc a.toOp b.toOp c.toOp)
   zero_add a := FiniteRankOp.ext (zero_add a.toOp)
@@ -191,6 +204,7 @@ instance instNonUnitalRingFiniteRankOp : NonUnitalRing (FiniteRankOp 𝕜 H) whe
   mul_zero a := FiniteRankOp.ext (ContinuousLinearMap.zero_comp a.toOp)
   mul_assoc a b c := FiniteRankOp.ext (ContinuousLinearMap.comp_assoc c.toOp b.toOp a.toOp)
 
+@[nolint defsWithUnderscore]
 noncomputable instance instNormedAddCommGroupFiniteRankOp :
     NormedAddCommGroup (FiniteRankOp 𝕜 H) :=
   AddGroupNorm.toNormedAddCommGroup
@@ -200,6 +214,7 @@ noncomputable instance instNormedAddCommGroupFiniteRankOp :
       neg' := fun A ↦ norm_neg A.toOp
       eq_zero_of_map_eq_zero' := fun _ h ↦ FiniteRankOp.ext (norm_eq_zero.mp h) }
 
+@[nolint defsWithUnderscore]
 noncomputable instance instNonUnitalNormedRingFiniteRankOp :
     NonUnitalNormedRing (FiniteRankOp 𝕜 H) where
   dist_eq _ _ := rfl
@@ -208,6 +223,7 @@ noncomputable instance instNonUnitalNormedRingFiniteRankOp :
     rw [mul_comm]
     exact ContinuousLinearMap.opNorm_comp_le b.toOp a.toOp
 
+@[nolint defsWithUnderscore]
 noncomputable instance instNormedSpaceFiniteRankOp : NormedSpace 𝕜 (FiniteRankOp 𝕜 H) where
   one_smul a := FiniteRankOp.ext (one_smul 𝕜 a.toOp)
   mul_smul c₁ c₂ a := FiniteRankOp.ext (mul_smul c₁ c₂ a.toOp)
@@ -219,6 +235,7 @@ noncomputable instance instNormedSpaceFiniteRankOp : NormedSpace 𝕜 (FiniteRan
 
 /-- Canonical `𝕜`-linear isometric embedding of `FiniteRankOp 𝕜 H` into `H →L[𝕜] H`, whose
 range is `ContinuousLinearMap.finiteRankTwoSidedIdeal 𝕜 H`. -/
+@[nolint defsWithUnderscore]
 noncomputable def FiniteRankOp.toOpLinearIsometry :
     FiniteRankOp 𝕜 H →ₗᵢ[𝕜] (H →L[𝕜] H) where
   toFun T := T.toOp
@@ -279,6 +296,7 @@ theorem hasFiniteRange_adjoint [CompleteSpace H] {T : H →L[𝕜] H}
     exact ContinuousLinearMap.hasFiniteRange_smulRight _ _
 
 /-- Hilbert-space adjoint involution $T \mapsto T^*$ on `FiniteRankOp 𝕜 H`. -/
+@[nolint defsWithUnderscore]
 noncomputable instance instStarRingFiniteRankOp [CompleteSpace H] :
     StarRing (FiniteRankOp 𝕜 H) where
   star A := ⟨ContinuousLinearMap.adjoint A.toOp, hasFiniteRange_adjoint A.hasFiniteRange⟩
@@ -296,7 +314,9 @@ theorem FiniteRankOp.norm_star [CompleteSpace H] (A : FiniteRankOp 𝕜 H) :
   ContinuousLinearMap.adjoint.norm_map A.toOp
 
 /-- Orthogonal projection $P_M \in \mathcal{S}$ onto a finite-dimensional subspace $M \le H$. -/
-noncomputable def projOp (M : Submodule 𝕜 H) [FiniteDimensional 𝕜 M] : FiniteRankOp 𝕜 H where
+@[expose, nolint defsWithUnderscore]
+noncomputable def projOp (M : Submodule 𝕜 H) [FiniteDimensional 𝕜 M] :
+    FiniteRankOp 𝕜 H where
   toOp := M.starProjection
   hasFiniteRange' := by
     rw [LinearMap.hasFiniteRange_iff_range, M.range_starProjection]

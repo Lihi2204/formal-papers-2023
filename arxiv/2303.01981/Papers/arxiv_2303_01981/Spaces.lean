@@ -11,12 +11,12 @@ module
 
 public import PaperLib.MeasureTheory.Function.LorentzSpace
 public import TauCeti.MeasureTheory.Function.BoundedMeanOscillation
-public import TauCeti.MeasureTheory.Measure.Haar.EuclideanSpace
 public import TauCeti.MeasureTheory.Measure.Lebesgue.DyadicCube
 
 import Mathlib.MeasureTheory.Function.LpSeminorm.LpNorm
 import TauCeti.MeasureTheory.Function.L1Space.Integrable
 import TauCeti.MeasureTheory.Function.Lp.Norm
+import TauCeti.MeasureTheory.Measure.Haar.EuclideanSpace
 
 /-!
 # Function Spaces on Euclidean Space: Axis-Parallel Cubes, Weak Lebesgue, and BMO
@@ -52,7 +52,7 @@ standard Lean axioms.
 * `main.tex`, Section 1 (lines 107–136).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Metric Set WithLp
 open scoped ENNReal NNReal Topology
@@ -71,22 +71,26 @@ private theorem map_volume_ofLp_eq (n : ℕ) :
 
 /-- The open axis-parallel cube in `EuclideanSpace ℝ (Fin n)` with coordinate centre `c` and
 half-side `r`, i.e. the preimage under `WithLp.ofLp` of the sup-norm open ball `Metric.ball c r`. -/
+@[expose, nolint defsWithUnderscore]
 def openCube {n : ℕ} (c : Fin n → ℝ) (r : ℝ) : Set (EuclideanSpace ℝ (Fin n)) :=
   WithLp.ofLp ⁻¹' Metric.ball c r
 
 /-- The closed axis-parallel cube in `EuclideanSpace ℝ (Fin n)` with coordinate centre `c` and
 half-side `r`, i.e. the preimage under `WithLp.ofLp` of `Metric.closedBall c r`. -/
+@[expose, nolint defsWithUnderscore]
 def closedCube {n : ℕ} (c : Fin n → ℝ) (r : ℝ) : Set (EuclideanSpace ℝ (Fin n)) :=
   WithLp.ofLp ⁻¹' Metric.closedBall c r
 
 /-- The half-open axis-parallel cube $\prod_{i=1}^n [a_i, a_i + L)$ in `EuclideanSpace ℝ (Fin n)`
 with lower corner `a` and side length `L`. -/
+@[expose, nolint defsWithUnderscore]
 def halfOpenCube {n : ℕ} (a : Fin n → ℝ) (L : ℝ) : Set (EuclideanSpace ℝ (Fin n)) :=
   {x | ∀ i, a i ≤ x.ofLp i ∧ x.ofLp i < a i + L}
 
 /-- Predicate stating that `Q` is a nondegenerate measurable axis-parallel cube in
 `EuclideanSpace ℝ (Fin n)`: a measurable set sandwiched between `openCube c r` and `closedCube c r`
 for some centre `c : Fin n → ℝ` and positive half-side `r > 0`. -/
+@[expose, nolint defsWithUnderscore]
 def IsAxisCube {n : ℕ} (Q : Set (EuclideanSpace ℝ (Fin n))) : Prop :=
   ∃ (c : Fin n → ℝ) (r : ℝ), 0 < r ∧ MeasurableSet Q ∧ openCube c r ⊆ Q ∧ Q ⊆ closedCube c r
 
@@ -108,7 +112,7 @@ theorem isAxisCube_def {n : ℕ} (Q : Set (EuclideanSpace ℝ (Fin n))) :
       0 < r ∧ MeasurableSet Q ∧ openCube c r ⊆ Q ∧ Q ⊆ closedCube c r := rfl
 
 /-- Membership characterization for `IsAxisCube`. -/
-@[simp, grind =]
+@[grind =]
 theorem isAxisCube_iff {n : ℕ} {Q : Set (EuclideanSpace ℝ (Fin n))} :
     IsAxisCube Q ↔ ∃ (c : Fin n → ℝ) (r : ℝ),
       0 < r ∧ MeasurableSet Q ∧ openCube c r ⊆ Q ∧ Q ⊆ closedCube c r := Iff.rfl
@@ -278,6 +282,7 @@ theorem IsAxisCube.volumeReal_pos {n : ℕ} {Q : Set (EuclideanSpace ℝ (Fin n)
 
 /-- The integral mean $f_Q = \frac{1}{|Q|} \int_Q f(y)\,dy$ of a real-valued function `f` over a set
 `Q` in `EuclideanSpace ℝ (Fin n)` with respect to Lebesgue measure. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def cubeAvg {n : ℕ} (f : EuclideanSpace ℝ (Fin n) → ℝ)
     (Q : Set (EuclideanSpace ℝ (Fin n))) : ℝ :=
   ⨍ y in Q, f y ∂volume
@@ -313,21 +318,25 @@ section WeakLp
 
 /-- The distribution function $d_f(\lambda) = |\{x \in \mathbb{R}^n : |f(x)| > \lambda\}|$ of
 `f : EuclideanSpace ℝ (Fin n) → ℝ` with respect to Lebesgue measure. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def distFun {n : ℕ} (f : EuclideanSpace ℝ (Fin n) → ℝ) (lam : ℝ) : ℝ≥0∞ :=
   volume {x | lam < |f x|}
 
 /-- The extended weak-$L^p$ quasinorm $\sup_{\lambda > 0} \lambda \, d_f(\lambda)^{1/p}$ on
 `EuclideanSpace ℝ (Fin n)` valued in `ℝ≥0∞`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def eWeakLp {n : ℕ} (f : EuclideanSpace ℝ (Fin n) → ℝ) (p : ℝ) : ℝ≥0∞ :=
   ⨆ lam ∈ Set.Ioi (0 : ℝ), ENNReal.ofReal lam * (distFun f lam) ^ (1 / p)
 
 /-- The real-valued weak-$L^p$ quasinorm
 $\|f\|_{WL^p} = (\mathrm{eWeakLp}\;f\;p).\mathrm{toReal}$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def weakLpNorm {n : ℕ} (f : EuclideanSpace ℝ (Fin n) → ℝ) (p : ℝ) : ℝ :=
   (eWeakLp f p).toReal
 
 /-- Membership in the weak Lebesgue space $WL^p(\mathbb{R}^n)$: `f` is `volume`-a.e. strongly
 measurable and has finite extended weak-$L^p$ quasinorm `eWeakLp f p < ∞`. -/
+@[expose, nolint defsWithUnderscore]
 def MemWeakLp {n : ℕ} (f : EuclideanSpace ℝ (Fin n) → ℝ) (p : ℝ) : Prop :=
   MeasureTheory.AEStronglyMeasurable f volume ∧ eWeakLp f p < ∞
 
@@ -348,7 +357,7 @@ theorem memWeakLp_def {n : ℕ} (f : EuclideanSpace ℝ (Fin n) → ℝ) (p : �
     MemWeakLp f p = (MeasureTheory.AEStronglyMeasurable f volume ∧ eWeakLp f p < ∞) := rfl
 
 /-- Equivalence characterization for `MemWeakLp`. -/
-@[simp, grind =]
+@[grind =]
 theorem memWeakLp_iff {n : ℕ} {f : EuclideanSpace ℝ (Fin n) → ℝ} {p : ℝ} :
     MemWeakLp f p ↔ MeasureTheory.AEStronglyMeasurable f volume ∧ eWeakLp f p < ∞ := Iff.rfl
 
@@ -568,16 +577,19 @@ section BMO
 /-- The extended cube-based BMO seminorm
 $\sup_{Q} \frac{1}{|Q|} \int_Q |f(x) - f_Q|\,dx$ valued in `ℝ≥0∞`, where `Q` ranges over all
 axis-parallel cubes in `EuclideanSpace ℝ (Fin n)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def eCubeBMO {n : ℕ} (f : EuclideanSpace ℝ (Fin n) → ℝ) : ℝ≥0∞ :=
   ⨆ (Q : Set (EuclideanSpace ℝ (Fin n))) (_ : IsAxisCube Q), ⨍⁻ x in Q, ‖f x - cubeAvg f Q‖ₑ ∂volume
 
 /-- The real-valued cube-based BMO seminorm
 $\|f\|_{\mathrm{BMO}} = (\mathrm{eCubeBMO}\;f).\mathrm{toReal}$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def cubeBMONorm {n : ℕ} (f : EuclideanSpace ℝ (Fin n) → ℝ) : ℝ :=
   (eCubeBMO f).toReal
 
 /-- Membership in the space $\mathrm{BMO}(\mathbb{R}^n)$: `f` is locally integrable on
 `EuclideanSpace ℝ (Fin n)` and has finite cube-based BMO seminorm `eCubeBMO f < ∞`. -/
+@[expose, nolint defsWithUnderscore]
 def MemCubeBMO {n : ℕ} (f : EuclideanSpace ℝ (Fin n) → ℝ) : Prop :=
   MeasureTheory.LocallyIntegrable f volume ∧ eCubeBMO f < ∞
 
@@ -596,7 +608,7 @@ theorem memCubeBMO_def {n : ℕ} (f : EuclideanSpace ℝ (Fin n) → ℝ) :
     MemCubeBMO f = (MeasureTheory.LocallyIntegrable f volume ∧ eCubeBMO f < ∞) := rfl
 
 /-- Equivalence characterization for `MemCubeBMO`. -/
-@[simp, grind =]
+@[grind =]
 theorem memCubeBMO_iff {n : ℕ} {f : EuclideanSpace ℝ (Fin n) → ℝ} :
     MemCubeBMO f ↔ MeasureTheory.LocallyIntegrable f volume ∧ eCubeBMO f < ∞ := Iff.rfl
 

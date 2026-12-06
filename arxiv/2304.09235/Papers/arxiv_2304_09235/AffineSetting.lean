@@ -2,8 +2,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Arne Bouillon, Giovanni Samaey, Karl
    Meerbergen, "Diagonalization-Based Preconditioners and Generalized Convergence Bounds for
-   ParaOpt", arXiv:2304.09235, https://arxiv.org/abs/2304.09235, DOI:
-   https://doi.org/10.1137/23m1571423. Original paper copyright (c) 2024 the author(s), licensed
+   ParaOpt", arXiv:2304.09235v2, https://arxiv.org/abs/2304.09235, DOI:
+   https://doi.org/10.1137/23m1571423. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -14,27 +14,27 @@ public import PaperLib.LinearAlgebra.Matrix.TwistedCirculant
 public import Papers.arxiv_2304_09235.Defs
 
 /-!
-# Affine ParaOpt Setting, Kronecker System Matrices, and Error Dynamics (`arXiv:2304.09235`)
+# Affine ParaOpt Setting, Kronecker System Matrices, and Error Dynamics (`arXiv:2304.09235v2`)
 
 Formalizes Assumption 3.1 and its implications from Section 3.1 (together with the space–time
 Kronecker representation from Section 4.2) of Bouillon, Samaey, and Meerbergen,
 *Diagonalization-Based Preconditioners and Generalized Convergence Bounds for ParaOpt*
-(`arXiv:2304.09235`), under standard Lean axioms.
+(`arXiv:2304.09235v2`), under standard Lean axioms.
 
 ## Main declarations
 
 - `IsAffineForwardPropagator`, `IsAffineAdjointPropagator`: Assumption 3.1 (Equations (3.1a–d)).
 - `subdiagNeg`, `lastDiagUnit`, `affineSystemMatrix`, `trackingSystemMatrix`,
   `terminalSystemMatrix`, `affineRhsVec`: space–time Kronecker matrices `B`, `E`, and `A`
-  (Equations (3.2) and (4.2)) and affine right-hand side vector `b`.
+  (Equations (3.3) and (4.2)) and affine right-hand side vector `b`.
 - `affineSystemMatrix_eq_paraOptJacobianMatrix`,
   `paraOptMatchingResidual_eq_affineSystemMatrix_mulVec_sub`,
   `paraOptMatchingResidual_eq_zero_iff`: equivalence between the partitioned constant-coefficient
   Jacobian and the Kronecker matrix `A`, and reduction `f(x) = A x - b`.
 - `paraOptIterMatrix`, `paraOptLinearStep`, `paraOpt_inexact_newton_iff_linear_step`,
   `paraOpt_error_step`, `paraOpt_error_pow`: ParaOpt iteration matrix `S = I - Ã⁻¹ A`, linear
-  fixed-point iteration `x^k = S x^{k-1} + Ã⁻¹ b` (Equations (3.3)–(3.4)), and exact error
-  propagation `e^k = S e^{k-1} = S^k e^0` (Equation (3.5)).
+  fixed-point iteration `x^k = S x^{k-1} + Ã⁻¹ b` (Equations (3.4)–(3.5)), and exact error
+  propagation `e^k = S e^{k-1} = S^k e^0` (Equation (3.6)).
 
 ## Source correspondence
 
@@ -105,7 +105,7 @@ theorem lastDiagUnit_def (Lhat : ℕ) [NeZero Lhat] {R : Type*} [Zero R] [One R]
       fun ⟨h1, h2⟩ ↦ h ⟨h1.symm, h2.symm⟩
     simp [h, h']
 
-/-- Space–time Kronecker system matrix (Equations (3.2) & (4.2)):
+/-- Space–time Kronecker system matrix (Equations (3.3) & (4.2)):
 `[[I ⊗ I + B ⊗ Φ_P, I ⊗ Ψ_P], [-I ⊗ Ψ_Q + E ⊗ (Ψ_Q - dQhat), I ⊗ I + Bᵀ ⊗ Φ_Q]]`. -/
 def affineSystemMatrix (Lhat : ℕ) [NeZero Lhat] {M : ℕ}
     (ΦP ΦQ ΨP ΨQ dQhat : Matrix (Fin M) (Fin M) ℝ) :
@@ -168,7 +168,7 @@ theorem terminalSystemMatrix_def (Lhat : ℕ) [NeZero Lhat] {M : ℕ}
     terminalSystemMatrix Lhat ΦP ΦQ ΨP ΨQ = affineSystemMatrix Lhat ΦP ΦQ ΨP ΨQ 1 := by rfl
 
 /-- Exact equality between the Kronecker matrix `affineSystemMatrix` (Eq. (4.2)) and the
-constant-coefficient Jacobian `paraOptJacobianMatrix` (Eqs. (2.5) & (3.2)). -/
+constant-coefficient Jacobian `paraOptJacobianMatrix` (Eqs. (2.5) & (3.3)). -/
 theorem affineSystemMatrix_eq_paraOptJacobianMatrix (Lhat : ℕ) [NeZero Lhat] {M : ℕ}
     (ΦP ΦQ ΨP ΨQ dQhat : Matrix (Fin M) (Fin M) ℝ) :
     affineSystemMatrix Lhat ΦP ΦQ ΨP ΨQ dQhat =
@@ -375,7 +375,7 @@ noncomputable def paraOptIterMatrix {ι : Type*} [Fintype ι] [DecidableEq ι]
 theorem paraOptIterMatrix_def {ι : Type*} [Fintype ι] [DecidableEq ι]
     (Atilde A : Matrix ι ι ℝ) : paraOptIterMatrix Atilde A = 1 - Atilde⁻¹ * A := by rfl
 
-/-- Linear ParaOpt fixed-point map `x ↦ (I - Ã⁻¹ A) x + Ã⁻¹ b` (Equation (3.4)). -/
+/-- Linear ParaOpt fixed-point map `x ↦ (I - Ã⁻¹ A) x + Ã⁻¹ b` (Equation (3.5)). -/
 noncomputable def paraOptLinearStep {ι : Type*} [Fintype ι] [DecidableEq ι]
     (Atilde A : Matrix ι ι ℝ) (b xPrev : ι → ℝ) : ι → ℝ :=
   paraOptIterMatrix Atilde A *ᵥ xPrev + Atilde⁻¹ *ᵥ b
@@ -386,8 +386,8 @@ theorem paraOptLinearStep_def {ι : Type*} [Fintype ι] [DecidableEq ι]
       paraOptIterMatrix Atilde A *ᵥ xPrev + Atilde⁻¹ *ᵥ b := by rfl
 
 /-- **Implications of Assumption 3.1 (part 2)**: for invertible `Ã`, the ParaOpt inexact-Newton
-equation `Ã (x^k - x^{k-1}) = -A x^{k-1} + b` (Eq. (3.3)) is equivalent to
-`x^k = (I - Ã⁻¹ A) x^{k-1} + Ã⁻¹ b` (Eq. (3.4)). -/
+equation `Ã (x^k - x^{k-1}) = -A x^{k-1} + b` (Eq. (3.4)) is equivalent to
+`x^k = (I - Ã⁻¹ A) x^{k-1} + Ã⁻¹ b` (Eq. (3.5)). -/
 theorem paraOpt_inexact_newton_iff_linear_step {ι : Type*} [Fintype ι] [DecidableEq ι]
     {Atilde A : Matrix ι ι ℝ} (hAtilde : IsUnit Atilde) (b xPrev xNext : ι → ℝ) :
     Atilde *ᵥ (xNext - xPrev) = -(A *ᵥ xPrev) + b ↔
@@ -409,7 +409,7 @@ theorem paraOpt_inexact_newton_iff_linear_step {ι : Type*} [Fintype ι] [Decida
     rw [hsub, Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ hdet, Matrix.one_mulVec]
 
 /-- **Implications of Assumption 3.1 (part 3)**: single-step error identity `e^k = S e^{k-1}`
-for `e^k = x^k - A⁻¹ b` (Equation (3.5)). -/
+for `e^k = x^k - A⁻¹ b` (Equation (3.6)). -/
 theorem paraOpt_error_step {ι : Type*} [Fintype ι] [DecidableEq ι]
     {Atilde A : Matrix ι ι ℝ} (hA : IsUnit A) (b xPrev : ι → ℝ) :
     paraOptLinearStep Atilde A b xPrev - A⁻¹ *ᵥ b =

@@ -40,7 +40,7 @@ theorem satisfiesConnectedMinimalDominatingSet_def (M) :
     SatisfiesConnectedMinimalDominatingSet M =
       (∀ V ∈ M, ∀ E ∈ M, IsZFGraph V E → IsZFConnected V E → HasMinimalDominatingSet M V E) :=
   by rfl
-@[simp, grind =] theorem satisfiesConnectedMinimalDominatingSet_iff :
+@[grind =] theorem satisfiesConnectedMinimalDominatingSet_iff :
     SatisfiesConnectedMinimalDominatingSet M ↔
       ∀ V ∈ M, ∀ E ∈ M, IsZFGraph V E → IsZFConnected V E → HasMinimalDominatingSet M V E :=
   by rfl
@@ -52,7 +52,7 @@ def SatisfiesConnectedBipartiteMaximalMatching (M : ZFClass.{u}) : Prop :=
 theorem satisfiesConnectedBipartiteMaximalMatching_def (M) :
     SatisfiesConnectedBipartiteMaximalMatching M = (∀ V ∈ M, ∀ E ∈ M, IsZFGraph V E →
       IsZFConnected V E → IsZFBipartite M V E → HasMaximalMatching M V E) := by rfl
-@[simp, grind =] theorem satisfiesConnectedBipartiteMaximalMatching_iff :
+@[grind =] theorem satisfiesConnectedBipartiteMaximalMatching_iff :
     SatisfiesConnectedBipartiteMaximalMatching M ↔ ∀ V ∈ M, ∀ E ∈ M, IsZFGraph V E →
       IsZFConnected V E → IsZFBipartite M V E → HasMaximalMatching M V E := by rfl
 
@@ -63,7 +63,7 @@ def SatisfiesConnectedBipartiteMinimalEdgeCover (M : ZFClass.{u}) : Prop :=
 theorem satisfiesConnectedBipartiteMinimalEdgeCover_def (M) :
     SatisfiesConnectedBipartiteMinimalEdgeCover M = (∀ V ∈ M, ∀ E ∈ M, IsZFGraph V E →
       IsZFConnected V E → IsZFBipartite M V E → HasMinimalEdgeCover M V E) := by rfl
-@[simp, grind =] theorem satisfiesConnectedBipartiteMinimalEdgeCover_iff :
+@[grind =] theorem satisfiesConnectedBipartiteMinimalEdgeCover_iff :
     SatisfiesConnectedBipartiteMinimalEdgeCover M ↔ ∀ V ∈ M, ∀ E ∈ M, IsZFGraph V E →
       IsZFConnected V E → IsZFBipartite M V E → HasMinimalEdgeCover M V E := by rfl
 
@@ -75,7 +75,7 @@ theorem satisfiesNontrivialConnectedBipartiteMinimalEdgeCover_def (M) :
     SatisfiesNontrivialConnectedBipartiteMinimalEdgeCover M = (∀ V ∈ M, ∀ E ∈ M, IsZFGraph V E →
       Nontrivial ↥V → IsZFConnected V E → IsZFBipartite M V E → HasMinimalEdgeCover M V E) :=
   by rfl
-@[simp, grind =] theorem satisfiesNontrivialConnectedBipartiteMinimalEdgeCover_iff :
+@[grind =] theorem satisfiesNontrivialConnectedBipartiteMinimalEdgeCover_iff :
     SatisfiesNontrivialConnectedBipartiteMinimalEdgeCover M ↔ ∀ V ∈ M, ∀ E ∈ M, IsZFGraph V E →
       Nontrivial ↥V → IsZFConnected V E → IsZFBipartite M V E → HasMinimalEdgeCover M V E :=
   by rfl
@@ -87,7 +87,7 @@ def SatisfiesRaylessMinimalDominatingSet (M : ZFClass.{u}) : Prop :=
 theorem satisfiesRaylessMinimalDominatingSet_def (M) :
     SatisfiesRaylessMinimalDominatingSet M = (∀ V ∈ M, ∀ E ∈ M, IsZFGraph V E →
       IsZFConnected V E → IsZFRayless M V E → HasMinimalDominatingSet M V E) := by rfl
-@[simp, grind =] theorem satisfiesRaylessMinimalDominatingSet_iff :
+@[grind =] theorem satisfiesRaylessMinimalDominatingSet_iff :
     SatisfiesRaylessMinimalDominatingSet M ↔ ∀ V ∈ M, ∀ E ∈ M, IsZFGraph V E →
       IsZFConnected V E → IsZFRayless M V E → HasMinimalDominatingSet M V E := by rfl
 
@@ -98,7 +98,7 @@ def SatisfiesRaylessMaximalMatching (M : ZFClass.{u}) : Prop :=
 theorem satisfiesRaylessMaximalMatching_def (M) :
     SatisfiesRaylessMaximalMatching M = (∀ V ∈ M, ∀ E ∈ M, IsZFGraph V E →
       IsZFConnected V E → IsZFRayless M V E → HasMaximalMatching M V E) := by rfl
-@[simp, grind =] theorem satisfiesRaylessMaximalMatching_iff :
+@[grind =] theorem satisfiesRaylessMaximalMatching_iff :
     SatisfiesRaylessMaximalMatching M ↔ ∀ V ∈ M, ∀ E ∈ M, IsZFGraph V E →
       IsZFConnected V E → IsZFRayless M V E → HasMaximalMatching M V E := by rfl
 
@@ -109,7 +109,7 @@ def SatisfiesRaylessMinimalEdgeCover (M : ZFClass.{u}) : Prop :=
 theorem satisfiesRaylessMinimalEdgeCover_def (M) :
     SatisfiesRaylessMinimalEdgeCover M = (∀ V ∈ M, ∀ E ∈ M, IsZFGraph V E →
       IsZFConnected V E → IsZFRayless M V E → HasMinimalEdgeCover M V E) := by rfl
-@[simp, grind =] theorem satisfiesRaylessMinimalEdgeCover_iff :
+@[grind =] theorem satisfiesRaylessMinimalEdgeCover_iff :
     SatisfiesRaylessMinimalEdgeCover M ↔ ∀ V ∈ M, ∀ E ∈ M, IsZFGraph V E →
       IsZFConnected V E → IsZFRayless M V E → HasMinimalEdgeCover M V E := by rfl
 
@@ -120,7 +120,7 @@ def SatisfiesNontrivialRaylessMinimalEdgeCover (M : ZFClass.{u}) : Prop :=
 theorem satisfiesNontrivialRaylessMinimalEdgeCover_def (M) :
     SatisfiesNontrivialRaylessMinimalEdgeCover M = (∀ V ∈ M, ∀ E ∈ M, IsZFGraph V E →
       Nontrivial ↥V → IsZFConnected V E → IsZFRayless M V E → HasMinimalEdgeCover M V E) := by rfl
-@[simp, grind =] theorem satisfiesNontrivialRaylessMinimalEdgeCover_iff :
+@[grind =] theorem satisfiesNontrivialRaylessMinimalEdgeCover_iff :
     SatisfiesNontrivialRaylessMinimalEdgeCover M ↔ ∀ V ∈ M, ∀ E ∈ M, IsZFGraph V E →
       Nontrivial ↥V → IsZFConnected V E → IsZFRayless M V E → HasMinimalEdgeCover M V E := by rfl
 
@@ -300,7 +300,7 @@ theorem k1_isZFConnected_isZFBipartite_isZFRayless_not_hasMinimalEdgeCover (hM :
   obtain ⟨C, hC⟩ := hasMinimalEdgeCover_iff.mp h
   obtain ⟨hcovC, _⟩ := isZFMinimalEdgeCover_iff.mp hC
   obtain ⟨_, _, hcov⟩ := isZFEdgeCover_iff.mp hcovC
-  obtain ⟨s, hs, _⟩ := (SimpleGraph.isEdgeCover_iff _ _).mp hcov |>.2 ⟨∅, mem_k1Verts.mpr rfl⟩
+  obtain ⟨s, hs, _⟩ := (isEdgeCover_iff _ _).mp hcov |>.2 ⟨∅, mem_k1Verts.mpr rfl⟩
   obtain ⟨x, y, hne, _⟩ := mem_toEdgeSym2Set.mp hs
   exact hne (Subsingleton.elim x y)
 
@@ -312,8 +312,9 @@ theorem not_theorem_6_4_item_4 (hM : M.IsZFModel) :
     k1_isZFConnected_isZFBipartite_isZFRayless_not_hasMinimalEdgeCover hM
   exact hno (h k1Verts.{u} hVM k1Edges.{u} hEM hG hconn hbip)
 
-/-- Clause (3) of Remark 6.5 in the paper fails in every transitive $\mathsf{ZF}$ model `M`
-because $K_1$ is connected and rayless yet has no minimal edge cover. -/
+/-- The antecedent of Clause (3) of Remark 6.5 in the paper (`SatisfiesRaylessMinimalEdgeCover M`)
+fails in every transitive $\mathsf{ZF}$ model `M` because $K_1$ is connected and rayless yet has no
+minimal edge cover, rendering the literal unqualified implication vacuous. -/
 theorem not_remark_6_5_three (hM : M.IsZFModel) :
     ¬ SatisfiesRaylessMinimalEdgeCover M := fun h ↦ by
   obtain ⟨hVM, hEM, hG, hconn, _, hray, hno⟩ :=
@@ -632,12 +633,12 @@ private lemma not_both_other_incident_of_mem_minimalEdgeCover (hM : M.IsZFModel)
       (ZFSet.mem_insert_iff.mp hw).elim
         (fun h ↦ Sym2.mem_iff.mpr (Or.inl (Subtype.ext h)))
         (fun h ↦ Sym2.mem_iff.mpr (Or.inr (Subtype.ext (ZFSet.mem_singleton.mp h))))⟩
-  have hC'cov : (zfSimpleGraph V E).IsEdgeCover (toEdgeSym2Set V C') := by
-    rw [SimpleGraph.isEdgeCover_iff]
+  have hC'cov : IsEdgeCover (zfSimpleGraph V E) (toEdgeSym2Set V C') := by
+    rw [isEdgeCover_iff]
     refine ⟨fun s hs ↦ ?_, fun w ↦ ?_⟩
     · obtain ⟨a, b, hne, rfl, hab⟩ := mem_toEdgeSym2Set.mp hs
       exact zfSimpleGraph_adj.mpr ⟨hne, hC'E hab⟩
-    · obtain ⟨s, hsC, hws⟩ := (SimpleGraph.isEdgeCover_iff _ _).mp hcov |>.2 w
+    · obtain ⟨s, hsC, hws⟩ := (isEdgeCover_iff _ _).mp hcov |>.2 w
       obtain ⟨a, b, _, rfl, habC⟩ := mem_toEdgeSym2Set.mp hsC
       have hwab : w.1 ∈ ({a.1, b.1} : ZFSet.{u}) := mem_sym2_val hws
       by_cases heq : ({a.1, b.1} : ZFSet.{u}) = {u, v}
@@ -921,7 +922,7 @@ private lemma g6_of_families (hM : M.IsZFModel) (hxM : x ∈ M) {famB famR : ZFS
         refine ZFSet.mem_sdiff.mpr ⟨ZFSet.mem_sep.mpr ⟨ZFSet.mem_powerset.mpr ZFSet.sep_subset,
           sep_mem_isDef hM hAM (((dtVar 0).upair hM (dtConst hbM)).mem (dtConst hCM))⟩,
           fun h0 ↦ ?_⟩
-        obtain ⟨s, hsC, hbs⟩ := (SimpleGraph.isEdgeCover_iff _ _).mp hcov |>.2 ⟨b, hmemV_b hbBtot⟩
+        obtain ⟨s, hsC, hbs⟩ := (isEdgeCover_iff _ _).mp hcov |>.2 ⟨b, hmemV_b hbBtot⟩
         obtain ⟨u, v, _, rfl, huvC⟩ := mem_toEdgeSym2Set.mp hsC
         obtain ⟨_, hcond⟩ := ZFSet.mem_sep.mp (hCE huvC)
         have hbuv : b ∈ ({u.1, v.1} : ZFSet.{u}) := mem_sym2_val hbs
@@ -1386,7 +1387,7 @@ theorem theorem_6_4_repaired (hM : M.IsZFModel) : List.TFAE
   have h14 : M.SatisfiesChoice ↔ SatisfiesNontrivialConnectedBipartiteMinimalEdgeCover M :=
     ⟨fun hAC V hVM E hEM hG _ hconn _ ↦ wellOrderable_hasMinimalEdgeCover hM hVM hEM hG
       (wellOrderable_of_satisfiesChoice hM hAC hVM)
-      (SimpleGraph.hasNoIsolatedVertices_of_connected_nontrivial (isZFConnected_iff.mp hconn)),
+      (hasNoIsolatedVertices_of_connected_nontrivial (isZFConnected_iff.mp hconn)),
     remark_6_2_repaired hM⟩
   refine List.tfae_of_forall (b := M.SatisfiesChoice) fun p hp ↦ ?_
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
@@ -1467,13 +1468,19 @@ theorem exists_isZFModel_satisfiesChoice_and_covering_principles :
       (wellOrderable_of_satisfiesChoice hM hAC hVM),
     fun V hVM E hEM hG _ hconn _ ↦ wellOrderable_hasMinimalEdgeCover hM hVM hEM hG
       (wellOrderable_of_satisfiesChoice hM hAC hVM)
-      (SimpleGraph.hasNoIsolatedVertices_of_connected_nontrivial (isZFConnected_iff.mp hconn)),
+      (hasNoIsolatedVertices_of_connected_nontrivial (isZFConnected_iff.mp hconn)),
     fun V hVM E hEM hG _ _ ↦ wellOrderable_hasMinimalDominatingSet hM hVM hEM hG
       (wellOrderable_of_satisfiesChoice hM hAC hVM),
     (remark_6_5_two hM).mpr hAC,
     fun V hVM E hEM hG _ hconn _ ↦ wellOrderable_hasMinimalEdgeCover hM hVM hEM hG
       (wellOrderable_of_satisfiesChoice hM hAC hVM)
-      (SimpleGraph.hasNoIsolatedVertices_of_connected_nontrivial (isZFConnected_iff.mp hconn))⟩
+      (hasNoIsolatedVertices_of_connected_nontrivial (isZFConnected_iff.mp hconn))⟩
+
+attribute [nolint defsWithUnderscore]
+  SatisfiesConnectedMinimalDominatingSet SatisfiesConnectedBipartiteMaximalMatching
+  SatisfiesConnectedBipartiteMinimalEdgeCover SatisfiesNontrivialConnectedBipartiteMinimalEdgeCover
+  SatisfiesRaylessMinimalDominatingSet SatisfiesRaylessMaximalMatching
+  SatisfiesRaylessMinimalEdgeCover SatisfiesNontrivialRaylessMinimalEdgeCover k1Verts k1Edges
 
 end Papers.arxiv_2309_06116
 

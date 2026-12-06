@@ -249,6 +249,7 @@ private def unitBump : ContDiffBump (0 : ℝ) :=
 
 /-- Concrete smooth compactly supported kernel `bumpKernel : ℝ → ℝ`, equal to `1` on
 `[-1/2, 1/2]` and supported on `(-1, 1)`, built from `ContDiffBump (0 : ℝ)`. -/
+@[nolint defsWithUnderscore]
 def bumpKernel (x : ℝ) : ℝ :=
   unitBump x
 

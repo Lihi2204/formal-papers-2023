@@ -28,7 +28,7 @@ replacement (`uniformSubsetMeasure`, `src/appendix.tex:227-268`) for `arXiv:2308
 
 ## Main declarations
 
-- **Appendix B.1 preliminary lemmas (`\label{lemma_product}`–`\label{lemma_tpt}`)**:
+- **Appendix B.1 preliminary lemmas (Lemmas B.1–B.7, `src/appendix.tex:102-190`)**:
   `Papers.arxiv_2308_00522.inner_eq_half_norm_sq_add_sub`,
   `Papers.arxiv_2308_00522.norm_hadamard_sq_le`,
   `Papers.arxiv_2308_00522.norm_hadamard_sq_le_of_coord_le`,
@@ -71,7 +71,7 @@ replacement (`uniformSubsetMeasure`, `src/appendix.tex:227-268`) for `arXiv:2308
 None in this module.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Set
 open scoped BigOperators RealInnerProductSpace
@@ -86,14 +86,14 @@ section PreliminaryLemmas
 
 variable {d : ℕ}
 
-/-- **Lemma B.1 (`\label{lemma_product}`, `src/appendix.tex:102-107`)**:
+/-- **Lemma B.1 (`src/appendix.tex:102-107`)**:
 For all `x, y ∈ ℝ^d`, `⟪x, y⟫_ℝ = (1 / 2) * (‖x‖^2 + ‖y‖^2 - ‖x - y‖^2)`. -/
 theorem inner_eq_half_norm_sq_add_sub (x y : EuclideanSpace ℝ (Fin d)) :
     ⟪x, y⟫ = (1 / 2 : ℝ) * (‖x‖ ^ 2 + ‖y‖ ^ 2 - ‖x - y‖ ^ 2) := by
   have h := norm_sub_sq_real x y
   linarith
 
-/-- **Lemma B.2 (`\label{lemma_hadamard_norm}`, `src/appendix.tex:108-121`)**:
+/-- **Lemma B.2 (`src/appendix.tex:108-121`)**:
 For all `x, y ∈ ℝ^d`, `‖x ⊙ y‖^2 ≤ ‖x‖^2 * ‖y‖_∞^2`. -/
 theorem norm_hadamard_sq_le (x y : EuclideanSpace ℝ (Fin d)) :
     ‖hadamard x y‖ ^ 2 ≤ ‖x‖ ^ 2 * linfNorm y ^ 2 := by
@@ -102,7 +102,7 @@ theorem norm_hadamard_sq_le (x y : EuclideanSpace ℝ (Fin d)) :
   simp only [hadamard_apply, mul_pow]
   exact mul_le_mul_of_nonneg_left (sq_apply_le_linfNorm_sq y j) (sq_nonneg (x j))
 
-/-- **Lemma B.3 (`\label{lemma_hadamard_largernorm}`, `src/appendix.tex:122-135`)**:
+/-- **Lemma B.3 (`src/appendix.tex:122-135`)**:
 For all `x, y, z ∈ ℝ^d`, if `0 ≤ y_j ≤ z_j` for all `j`, then `‖x ⊙ y‖^2 ≤ ‖x ⊙ z‖^2`. -/
 theorem norm_hadamard_sq_le_of_coord_le {x y z : EuclideanSpace ℝ (Fin d)}
     (hy : ∀ j, 0 ≤ y j) (hyz : ∀ j, y j ≤ z j) :
@@ -126,7 +126,7 @@ theorem mul_norm_sq_le_norm_hadamard_sq {x y : EuclideanSpace ℝ (Fin d)} {c : 
   rw [← sq_abs (y j)]
   exact pow_le_pow_left₀ hc (hy j) 2
 
-/-- **Lemma B.4 (`\label{lemma_youngs}`, `src/appendix.tex:136-150`)**:
+/-- **Lemma B.4 (`src/appendix.tex:136-150`)**:
 For all `x, y ∈ ℝ^d` and `μ > 0`,
 `‖x + y‖^2 ≤ (1 + μ) * ‖x‖^2 + (1 + 1 / μ) * ‖y‖^2`. -/
 theorem norm_add_sq_le_of_pos {x y : EuclideanSpace ℝ (Fin d)} {μ : ℝ} (hμ : 0 < μ) :
@@ -164,7 +164,7 @@ theorem norm_convex_comb_sq_le {x y : EuclideanSpace ℝ (Fin d)} {α : ℝ}
     mul_nonneg (mul_nonneg hα0 (sub_nonneg.mpr hα1)) (sq_nonneg _)
   linarith
 
-/-- **Lemma B.5 (`\label{lemma_cauchy}`, `src/appendix.tex:151-159`)**:
+/-- **Lemma B.5 (`src/appendix.tex:151-159`)**:
 For any finite family of vectors `x_i ∈ ℝ^d` (`i ∈ s`),
 `‖∑_{i ∈ s} x_i‖^2 ≤ |s| * ∑_{i ∈ s} ‖x_i‖^2`. -/
 theorem norm_sum_sq_le_card_mul_sum {ι : Type*} (s : Finset ι)
@@ -227,7 +227,7 @@ private lemma integral_finset_sum_real {Ω ι : Type*} [MeasurableSpace Ω] {μ 
     simp only [Finset.sum_insert ha]
     rw [integral_add ha_int hsum_int, ih hs_int]
 
-/-- **Lemma B.6 (`\label{mean_norm}`, `src/appendix.tex:160-174`)**:
+/-- **Lemma B.6 (`src/appendix.tex:160-174`)**:
 For pairwise orthogonal (zero-mean uncorrelated) random vectors `X_i : Ω → ℝ^d` (`i ∈ s`) on a
 measure space `(Ω, μ)`,
 `∫ ω, ‖∑_{i ∈ s} X_i(ω)‖^2 ∂μ = ∑_{i ∈ s} ∫ ω, ‖X_i(ω)‖^2 ∂μ`. -/
@@ -254,7 +254,7 @@ theorem integral_norm_sum_sq_eq_sum {Ω ι : Type*} [MeasurableSpace Ω] {μ : M
   · intro hi'
     exact False.elim (hi' hi)
 
-/-- **Lemma B.7 (`\label{lemma_tpt}`, `src/appendix.tex:175-190`)**:
+/-- **Lemma B.7 (`src/appendix.tex:175-190`)**:
 For any `m ≠ 1` (in particular `0 < m < 1`) and `K : ℕ`,
 `∑_{τ=1}^K τ m^τ = m / (1 - m)^2 - m^{K+1} / (1 - m)^2 - K m^{K+1} / (1 - m)`. -/
 theorem sum_Icc_mul_pow_eq {m : ℝ} (hm : m ≠ 1) (K : ℕ) :
@@ -478,6 +478,7 @@ variable {d m : ℕ}
 
 /-- Uniform distribution over all `S`-element subsets of `Fin m` (`Finset.powersetCard S univ`),
 modeling uniform client sampling without replacement (`src/appendix.tex:227-268`). -/
+@[expose]
 def uniformSubsetMeasure (m S : ℕ) : Measure (Finset (Fin m)) :=
   Measure.uniformOfFinset (Finset.powersetCard S (Finset.univ : Finset (Fin m)))
 

@@ -32,23 +32,23 @@ Theorem 4.1 with `C_bullet = 0`, all-ones `C_tilde`, `W = I`, and `s = v = e_1`
 
 ## Main declarations
 
-- `Papers.«arxiv-2301.11678».exampleP2Target`, `Papers.«arxiv-2301.11678».exampleP2Target_def`,
-  `Papers.«arxiv-2301.11678».exampleP2Target_eq_ofMatrix`,
-  `Papers.«arxiv-2301.11678».exampleP2_update_eq_ofMatrix`,
-  `Papers.«arxiv-2301.11678».exampleP2_update_basis`,
-  `Papers.«arxiv-2301.11678».exampleP2_explicit_decomp`,
-  `Papers.«arxiv-2301.11678».exampleP2_lowRank`,
-  `Papers.«arxiv-2301.11678».exampleP2_isHosuMinimizer`,
-  `Papers.«arxiv-2301.11678».exampleP2_recursive`.
-- `Papers.«arxiv-2301.11678».exampleP3Target`, `Papers.«arxiv-2301.11678».exampleP3Target_def`,
-  `Papers.«arxiv-2301.11678».exampleP3Target_basis`,
-  `Papers.«arxiv-2301.11678».exampleP3_update_basis`,
-  `Papers.«arxiv-2301.11678».exampleP3_lowRank`,
-  `Papers.«arxiv-2301.11678».exampleP3_isHosuMinimizer`,
-  `Papers.«arxiv-2301.11678».exampleP3_recursive`,
-  `Papers.«arxiv-2301.11678».exampleP3_explicit_decomp`,
-  `Papers.«arxiv-2301.11678».exampleP3_firstSummand_basis`,
-  `Papers.«arxiv-2301.11678».exampleP3_firstSummand_erratum_v2`.
+- `Papers.arxiv_2301_11678.exampleP2Target`, `Papers.arxiv_2301_11678.exampleP2Target_def`,
+  `Papers.arxiv_2301_11678.exampleP2Target_eq_ofMatrix`,
+  `Papers.arxiv_2301_11678.exampleP2_update_eq_ofMatrix`,
+  `Papers.arxiv_2301_11678.exampleP2_update_basis`,
+  `Papers.arxiv_2301_11678.exampleP2_explicit_decomp`,
+  `Papers.arxiv_2301_11678.exampleP2_lowRank`,
+  `Papers.arxiv_2301_11678.exampleP2_isHosuMinimizer`,
+  `Papers.arxiv_2301_11678.exampleP2_recursive`.
+- `Papers.arxiv_2301_11678.exampleP3Target`, `Papers.arxiv_2301_11678.exampleP3Target_def`,
+  `Papers.arxiv_2301_11678.exampleP3Target_basis`,
+  `Papers.arxiv_2301_11678.exampleP3_update_basis`,
+  `Papers.arxiv_2301_11678.exampleP3_lowRank`,
+  `Papers.arxiv_2301_11678.exampleP3_isHosuMinimizer`,
+  `Papers.arxiv_2301_11678.exampleP3_recursive`,
+  `Papers.arxiv_2301_11678.exampleP3_explicit_decomp`,
+  `Papers.arxiv_2301_11678.exampleP3_firstSummand_basis`,
+  `Papers.arxiv_2301_11678.exampleP3_firstSummand_erratum_v2`.
 
 ## Source correspondence
 
@@ -186,7 +186,7 @@ private lemma symmetrize_three_apply {n : ℕ} (T : Tensor n 3)
 
 end Helpers
 
-/-! ### Concrete Example 1: Matrix case (`p = 2, n = 3`, `work.tex:305–366`) -/
+/-! ### Example 4.2 (`p = 2, n = 3`): Matrix case (`work.tex:305–366`) -/
 
 section MatrixExample
 
@@ -289,7 +289,7 @@ theorem exampleP2_recursive :
 
 end MatrixExample
 
-/-! ### Concrete Example 2: 3-Tensor case (`p = 3, n = 2`, `work.tex:368–492`) -/
+/-! ### Example 4.2 (`p = 3, n = 2`): 3-Tensor case (`work.tex:368–492`) -/
 
 section Tensor3Example
 

@@ -13,12 +13,14 @@ module
 
 public import Papers.arxiv_2305_17568.DualityAndProperties
 
+import Mathlib.Tactic.Linter.Style
+
 /-!
 # Primal-Dual Ascent-Descent Recursion and Telescoping Stationarity Bounds
 
 Deterministic primal-dual projection recursion and telescoping stationarity analysis from Section
-3.3 and Appendix D of `arXiv:2305.17568v1` (`\label{eq:policy_update}`, `\label{eq:update_actual}`
-through `\label{eq:D_theta_t_mu_t+1}`): projected primal/dual update steps and product-set
+3.3, Appendix D (Eq. (32)), and Appendix G of `arXiv:2305.17568v1`: projected primal/dual
+update steps and product-set
 splitting, regularized dual sub-problems, one-step primal and dual stationarity bounds, consecutive
 ascent-descent recursion, and finite-horizon average/best-iterate stationarity bounds.
 -/
@@ -116,7 +118,7 @@ theorem primalUpdateStep_mem {n : ℕ} {Θ : Fin n → Type*}
   Optimization.metricProj_mem hne hclosed hconv _
 
 /-- Coordinatewise splitting of `primalUpdateStep` on a product parameter domain
-`\label{eq:policy_update}` (Algorithm 1 line 34). -/
+Eq. (32) (Algorithm 1, `app/appendix2.tex:33`). -/
 theorem primalUpdateStep_productSet_apply {n : ℕ} {Θ : Fin n → Type*}
     [∀ i, NormedAddCommGroup (Θ i)] [∀ i, InnerProductSpace ℝ (Θ i)]
     [∀ i, CompleteSpace (Θ i)] {ThetaSets : ∀ i : Fin n, Set (Θ i)}
@@ -145,7 +147,7 @@ theorem regLagrangianDual_def (mdp : MultiAgentCMDP n S A) (prob : SafeMARLProbl
     (π : ParamFactorizedPolicy Θ S A) (θ : GlobalParam Θ) (η_μ : ℝ)
     (μ : EuclideanSpace ℝ (Fin n)) :
     regLagrangianDual mdp prob π θ η_μ μ =
-      prob.lagrangian mdp (evalParamPolicy π θ) μ.ofLp + (1 / (2 * η_μ)) * ‖μ‖ ^ 2 := (rfl)
+      prob.lagrangian mdp (evalParamPolicy π θ) μ.ofLp + (1 / (2 * η_μ)) * ‖μ‖ ^ 2 := by rfl
 
 /-- Surrogate regularized dual objective:
 $\widetilde{\mathcal{L}}^t(\mu) \coloneqq \langle g_\mu, \mu \rangle +
@@ -773,5 +775,8 @@ theorem exists_time_stationarityGap_le_of_grad_bound (mdp : MultiAgentCMDP n S A
 end WithParamSpace
 
 end TelescopedBounds
+
+attribute [nolint defsWithUnderscore] dualUpdateStep primalUpdateStep regLagrangianDual
+  regSurrogateDual
 
 end Papers.arxiv_2305_17568

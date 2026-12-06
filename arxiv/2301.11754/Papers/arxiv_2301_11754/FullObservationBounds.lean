@@ -107,7 +107,7 @@ theorem entropy2_map_ge_binEntropy2_min [Fintype X] [Nonempty X] [Fintype Z]
           ENNReal.toReal_sum (fun x _ ↦ by split_ifs <;> simp [p.apply_ne_top])]
         refine Finset.sum_eq_zero fun x _ ↦ ?_
         split_ifs with hfx
-        · exact le_antisymm (hno x hfx.symm) (pmfReal_nonneg p x)
+        · rw [← pmfReal_def]; exact le_antisymm (hno x hfx.symm) (pmfReal_nonneg p x)
         · exact ENNReal.toReal_zero
       linarith
     obtain ⟨x₁, hx₁, _⟩ := hex_x
@@ -295,6 +295,7 @@ theorem fullTradeoff_zero_le [Fintype X] [Nonempty X] [Fintype Y]
 
 /-- Cyclic $(K - 1)$-uniform channel on `Fin K`: conditioned on $X = x$, $Y$ is uniformly
 distributed on $\{x, x + 1, \dots, x + K - 2\} \pmod K$ (all elements except $x - 1$). -/
+@[nolint defsWithUnderscore]
 def cyclicUnifChannel (K : ℕ) (hK : 2 < K) : Fin K → PMF (Fin K) :=
   fun x ↦ pmfOfReal
     (fun y : Fin K ↦ if y.1 = (x.1 + K - 1) % K then 0 else 1 / ((K : ℝ) - 1))

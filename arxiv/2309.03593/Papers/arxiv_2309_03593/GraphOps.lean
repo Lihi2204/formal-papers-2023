@@ -476,7 +476,7 @@ theorem lcvdReachable_iff (Gs Gt : SimpleGraph V) :
       ∃ ops : List (GraphOp V), (∀ op ∈ ops, IsLCVDOp op) ∧ applyOps Gs ops = Gt := by
   rfl
 
-/-- **Definition 2.1 (`\label{def:gs-reach}`, `main.tex:590-593`)**: graph-state synthesis
+/-- **Definition 2.1 (`main.tex:590-593`)**: graph-state synthesis
 reachability from `Gs` to `Gt` using local complementations, vertex deletions, and edge flips
 in `D`. -/
 def SynthReachable (D : Set (V × V)) (Gs Gt : SimpleGraph V) : Prop :=
@@ -782,20 +782,20 @@ instance instDecidableRelGraphOfEdges (n : ℕ) (edges : List (Fin n × Fin n)) 
   fun u v ↦ decidable_of_iff (u ≠ v ∧ ((u, v) ∈ edges ∨ (v, u) ∈ edges))
     (graphOfEdges_adj n edges u v).symm
 
-/-- Figure 2b (`\label{fig:example-graph1}`, `main.tex:400-411`): empty graph `G₁` on `4`
+/-- Figure 2b (`main.tex:400-411`): empty graph `G₁` on `4`
 vertices. -/
 def fig2G1 : SimpleGraph (Fin 4) := graphOfEdges 4 []
 
-/-- Figure 2c (`\label{fig:example-graph2}`, `main.tex:412-426`): star graph `G₂` centered at
+/-- Figure 2c (`main.tex:412-426`): star graph `G₂` centered at
 vertex `0` with edges `(0,1), (0,2), (0,3)`. -/
 def fig2G2 : SimpleGraph (Fin 4) := graphOfEdges 4 [(0, 1), (0, 2), (0, 3)]
 
-/-- Figure 2d (`\label{fig:lc-example}`, `main.tex:427-444`): complete graph `G₃ = LC₀(G₂)` on
+/-- Figure 2d (`main.tex:427-444`): complete graph `G₃ = LC₀(G₂)` on
 `4` vertices. -/
 def fig2G3 : SimpleGraph (Fin 4) :=
   graphOfEdges 4 [(0, 1), (0, 2), (0, 3), (1, 2), (2, 3), (1, 3)]
 
-/-- Figure 2e (`\label{fig:vd-example}`, `main.tex:445-459`): triangle `G₄ = VD₂(G₃)` on
+/-- Figure 2e (`main.tex:445-459`): triangle `G₄ = VD₂(G₃)` on
 vertices `{0, 1, 3}` with vertex `2` isolated. -/
 def fig2G4 : SimpleGraph (Fin 4) := graphOfEdges 4 [(0, 1), (0, 3), (1, 3)]
 
@@ -848,12 +848,12 @@ theorem fig2_vd_example : vertexDelete fig2G3 2 = fig2G4 := by
   simp only [vertexDelete_adj, fig2G3_adj, fig2G4_adj]
   fin_cases u <;> fin_cases v <;> simp
 
-/-- Example 2.1 (`\label{ex:secret-sharing}`, `main.tex:543-584`): 6-node source graph `G_s`
+/-- Example 2.1 (`main.tex:543-584`): 6-node source graph `G_s`
 with vertices `0, 1(C), 2(B), 3(A), 4, 5(D)` and edges `(3,0), (0,2), (3,1), (3,4), (4,5)`. -/
 def secretSharingSource : SimpleGraph (Fin 6) :=
   graphOfEdges 6 [(3, 0), (0, 2), (3, 1), (3, 4), (4, 5)]
 
-/-- Example 2.1 (`\label{ex:secret-sharing}`, `main.tex:543-584`): 6-node target GHZ star graph
+/-- Example 2.1 (`main.tex:543-584`): 6-node target GHZ star graph
 `G_GHZ` centered at `3(A)` with leaves `2(B), 1(C), 5(D)` and isolated nodes `0, 4`. -/
 def secretSharingTarget : SimpleGraph (Fin 6) :=
   graphOfEdges 6 [(3, 2), (3, 1), (3, 5)]

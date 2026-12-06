@@ -101,13 +101,13 @@ open scoped RealInnerProductSpace BigOperators
 /-- The spectral norm (Euclidean `ℓ²` operator norm `‖M‖₂`) of a square real matrix `M`, defined
 as the operator norm of the associated continuous linear endomorphism on
 `EuclideanSpace ℝ (Fin d)`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def spectralNorm {d : ℕ} (M : Matrix (Fin d) (Fin d) ℝ) : ℝ :=
   ‖Matrix.toEuclideanCLM (𝕜 := ℝ) M‖
 
 /-- The Frobenius norm `‖M‖_F = √(∑ i, ∑ j, (M i j)²)` of a square real matrix `M`, defined via
 `Matrix.frobeniusSeminormedAddCommGroup`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def frobNorm {d : ℕ} (M : Matrix (Fin d) (Fin d) ℝ) : ℝ :=
   @Norm.norm (Matrix (Fin d) (Fin d) ℝ) Matrix.frobeniusSeminormedAddCommGroup.toNorm M
 
@@ -288,7 +288,7 @@ theorem spectralNorm_le_frobNorm {d : ℕ} (M : Matrix (Fin d) (Fin d) ℝ) :
 
 /-- The rank-one outer product matrix `u vᵀ` with `(i, j)`-entry `u_i v_j` for vectors
 `u v : EuclideanSpace ℝ (Fin d)`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def rankOne {d : ℕ} (u v : EuclideanSpace ℝ (Fin d)) : Matrix (Fin d) (Fin d) ℝ :=
   Matrix.of fun i j ↦ u.ofLp i * v.ofLp j
 
@@ -364,7 +364,7 @@ theorem frobNorm_rankOne_self_sub_le {d : ℕ} (u w : EuclideanSpace ℝ (Fin d)
 
 /-- The empirical covariance matrix `n⁻¹ • (Y * Yᵀ)` of `n` centered `d`-dimensional data points
 arranged as the columns of `Y : Matrix (Fin d) (Fin n) ℝ`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def empiricalCov {d n : ℕ} (Y : Matrix (Fin d) (Fin n) ℝ) :
     Matrix (Fin d) (Fin d) ℝ :=
   (n : ℝ)⁻¹ • (Y * Yᵀ)
@@ -383,7 +383,7 @@ theorem posSemidef_empiricalCov {d n : ℕ} (Y : Matrix (Fin d) (Fin n) ℝ) :
   rw [empiricalCov, hY]; exact (Matrix.posSemidef_self_mul_conjTranspose Y).smul (by positivity)
 
 /-- The single-component PCA Rayleigh quotient objective `vᵀ M v = ⟪v, M v⟫`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def rayleighQuotient {d : ℕ} (M : Matrix (Fin d) (Fin d) ℝ)
     (v : EuclideanSpace ℝ (Fin d)) : ℝ :=
   ⟪v, M.toEuclideanLin v⟫
@@ -395,7 +395,7 @@ theorem rayleighQuotient_def {d : ℕ} (M : Matrix (Fin d) (Fin d) ℝ)
 
 /-- The multi-component PCA objective `⟨M V, V⟩ = ∑ k : Fin K, (V k)ᵀ M (V k)` for a family of `K`
 component vectors `V : Fin K → EuclideanSpace ℝ (Fin d)`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def multiPcaObjective {d K : ℕ} (M : Matrix (Fin d) (Fin d) ℝ)
     (V : Fin K → EuclideanSpace ℝ (Fin d)) : ℝ :=
   ∑ k : Fin K, rayleighQuotient M (V k)
@@ -512,6 +512,9 @@ structure SpectrumSetup (d : ℕ) where
 
 namespace SpectrumSetup
 
+attribute [nolint defsWithUnderscore]
+  SpectrumSetup.sigma SpectrumSetup.lamStar SpectrumSetup.uStar
+
 variable {d : ℕ} (S : SpectrumSetup d)
 
 /-- The eigenvalues `lamStar` are antitone (non-increasing). -/
@@ -557,7 +560,7 @@ theorem posDef_sigma : S.sigma.PosDef := by
     ⟨j, Finset.mem_univ j, mul_pos (S.lamStar_pos j) (lt_of_le_of_ne (sq_nonneg _) (Ne.symm hj))⟩
 
 /-- Extension of `S.lamStar` to all `j : ℕ` by setting `S.lamStarExt j = 0` for `j ≥ d`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def lamStarExt (j : ℕ) : ℝ :=
   if h : j < d then S.lamStar ⟨j, h⟩ else 0
 
@@ -587,7 +590,7 @@ theorem antitone_lamStarExt : Antitone S.lamStarExt := by
 
 /-- The `j`-th eigengap `𝒯_j` of `S.sigma`: `λ_j* - λ_{j+1}*` when `j + 1 < d`, and `λ_d*` at the
 last index `j + 1 = d`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def eigengap (j : Fin d) : ℝ :=
   if h : j.1 + 1 < d then S.lamStar j - S.lamStar ⟨j.1 + 1, h⟩ else S.lamStar j
 
@@ -623,7 +626,7 @@ theorem eigengap_le_lamStar_sub_lamStarExt (j : Fin d) {m : ℕ} (hm : j.1 < m) 
 
 /-- The minimum eigengap `𝒯_{K,min} = min_{j < K} 𝒯_j` over the first `K` principal components
 (with totalized value `0` when `{j : Fin d | j.1 < K}` is empty). -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def minEigengap (K : ℕ) : ℝ :=
   if h : ∃ j : Fin d, j.1 < K then
     (Finset.univ.filter (fun j : Fin d ↦ j.1 < K)).inf'
@@ -676,12 +679,13 @@ end SpectrumSetup
 
 /-- Concrete 3-dimensional eigenvalue vector `![1, 1/2, 1/4]` for demonstrating joint
 non-vacuity of the standing spectral setup. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def exampleLamStarFinThree : Fin 3 → ℝ :=
   ![1, (1 / 2 : ℝ), (1 / 4 : ℝ)]
 
 /-- Concrete 3-dimensional witness of `SpectrumSetup 3` with eigenvalues `1 > 1/2 > 1/4 > 0` and
 the standard orthonormal basis of `EuclideanSpace ℝ (Fin 3)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def exampleSpectrumSetupFinThree : SpectrumSetup 3 where
   sigma := ∑ j : Fin 3, exampleLamStarFinThree j •
     rankOne (EuclideanSpace.basisFun (Fin 3) ℝ j) (EuclideanSpace.basisFun (Fin 3) ℝ j)
@@ -710,7 +714,7 @@ theorem exampleSpectrumSetupFinThree_uStar :
 
 /-- A single step of Hotelling's rank-one deflation:
 `deflateStep M v = M - (vᵀ M v) • (v vᵀ) = M - v vᵀ M v vᵀ`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def deflateStep {d : ℕ} (M : Matrix (Fin d) (Fin d) ℝ)
     (v : EuclideanSpace ℝ (Fin d)) : Matrix (Fin d) (Fin d) ℝ :=
   M - rayleighQuotient M v • rankOne v v
@@ -755,7 +759,7 @@ theorem toEuclideanLin_deflateStep {d : ℕ} (M : Matrix (Fin d) (Fin d) ℝ)
 /-- The empirical deflation sequence `Σ_k` produced by sequentially deflating `M` along a sequence
 of approximate principal components `v : ℕ → EuclideanSpace ℝ (Fin d)`. Here 0-based index `k : ℕ`
 corresponds to the `(k + 1)`-th deflation matrix `Σ_{k+1}` in 1-based paper notation. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def empiricalDeflation {d : ℕ} (M : Matrix (Fin d) (Fin d) ℝ)
     (v : ℕ → EuclideanSpace ℝ (Fin d)) : ℕ → Matrix (Fin d) (Fin d) ℝ
   | 0 => M
@@ -796,7 +800,7 @@ theorem toEuclideanLin_empiricalDeflation {d : ℕ} (M : Matrix (Fin d) (Fin d) 
 /-- The ideal ("ground-truth") deflation sequence `Σ_k*` obtained by deflating `S.sigma` along the
 exact ground-truth eigenvectors `S.uStar`. Here 0-based index `k : ℕ` corresponds to `Σ_{k+1}*` in
 1-based paper notation. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def idealDeflation {d : ℕ} (S : SpectrumSetup d) : ℕ → Matrix (Fin d) (Fin d) ℝ
   | 0 => S.sigma
   | k + 1 =>
@@ -811,7 +815,9 @@ theorem idealDeflation_zero {d : ℕ} (S : SpectrumSetup d) :
 /-- Recursive step for `idealDeflation` when `k < d`. -/
 theorem idealDeflation_succ_of_lt {d : ℕ} (S : SpectrumSetup d) {k : ℕ} (hk : k < d) :
     idealDeflation S (k + 1) = deflateStep (idealDeflation S k) (S.uStar ⟨k, hk⟩) := by
-  simp [idealDeflation, hk]
+  change (if h : k < d then deflateStep (idealDeflation S k) (S.uStar ⟨k, h⟩)
+    else idealDeflation S k) = _
+  simp [hk]
 
 /-- Spectral decomposition of the ideal deflation matrices:
 `Σ_k* = ∑_{j ≥ k} λ_j* u_j* (u_j*)ᵀ`. -/
@@ -933,7 +939,7 @@ theorem spectralNorm_idealDeflation {d : ℕ} (S : SpectrumSetup d) {k : ℕ} (h
 
 /-- The `j`-th decreasingly sorted eigenvalue of a real symmetric `d × d` matrix `M`, indexed by
 `j : Fin d`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def sortedEigenvalue {d : ℕ} {M : Matrix (Fin d) (Fin d) ℝ}
     (hM : M.IsHermitian) (j : Fin d) : ℝ :=
   hM.eigenvalues₀ (finCongr (Fintype.card_fin d).symm j)
@@ -950,7 +956,7 @@ theorem sortedEigenvalue_antitone {d : ℕ} {M : Matrix (Fin d) (Fin d) ℝ}
 
 /-- An orthonormal eigenbasis of `EuclideanSpace ℝ (Fin d)` corresponding to the decreasingly
 sorted eigenvalues `sortedEigenvalue hM`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def sortedEigenvectorBasis {d : ℕ} {M : Matrix (Fin d) (Fin d) ℝ}
     (hM : M.IsHermitian) : OrthonormalBasis (Fin d) ℝ (EuclideanSpace ℝ (Fin d)) :=
   ((Matrix.isSymmetric_toEuclideanLin_iff.mpr hM).eigenvectorBasis finrank_euclideanSpace).reindex
@@ -1204,7 +1210,7 @@ theorem norm_sub_le_sqrt_two_mul_sinTheta {d : ℕ} {u uStar : EuclideanSpace �
 
 /-- The sign-aligned eigenvector `u_k` chosen from `{±v}` so that `⟪u_k, u_k*⟫ ≥ 0`, minimizing
 `‖s • v - u_k*‖` over `s ∈ {1, -1}`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def alignedUnitVec {d : ℕ} (v uStar : EuclideanSpace ℝ (Fin d)) :
     EuclideanSpace ℝ (Fin d) :=
   if 0 ≤ ⟪v, uStar⟫ then v else -v
@@ -1255,7 +1261,7 @@ theorem norm_alignedUnitVec_sub_le {d : ℕ} (v uStar : EuclideanSpace ℝ (Fin 
 
 /-- The numerical error vector `δ_k = v_k - u_k` of an inexact PCA subroutine returning `v` as an
 approximation to the true top eigenvector `u` of the current deflated matrix. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def pcaErrorVec {d : ℕ} (v u : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
   v - u
 
@@ -1411,7 +1417,7 @@ theorem prod_sum_seq_le_of_nonpos {Q a b : ℕ → ℝ} (ha : ∀ k : ℕ, 0 ≤
 
 /-- The Gaussian radial basis function (RBF) edge weight `exp(-1/2 * ‖x - y‖²)` with unit variance
 between two sample points `x y : EuclideanSpace ℝ (Fin d)`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def rbfWeight {d : ℕ} (x y : EuclideanSpace ℝ (Fin d)) : ℝ :=
   Real.exp (-(1 / 2 : ℝ) * ‖x - y‖ ^ 2)
 
@@ -1434,7 +1440,7 @@ theorem rbfWeight_le_one {d : ℕ} (x y : EuclideanSpace ℝ (Fin d)) : rbfWeigh
 
 /-- The degree-normalized graph Laplacian `L = I - D^{-1/2} A D^{-1/2}` of a graph with adjacency
 matrix `A : Matrix (Fin n) (Fin n) ℝ` and vertex degrees `deg : Fin n → ℝ`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def normalizedLaplacian {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (deg : Fin n → ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   1 - Matrix.diagonal (fun i ↦ (Real.sqrt (deg i))⁻¹) * A *
@@ -1455,7 +1461,7 @@ theorem isHermitian_normalizedLaplacian {n : ℕ} {A : Matrix (Fin n) (Fin n) �
 `MI(C, C*) = ∑_{j, j'} P(C_j ∩ C*_{j'}) log (P(C_j ∩ C*_{j'}) / (P(C_j) P(C*_{j'})))`
 evaluating a clustering `C : Fin k' → Finset (Fin n)` against a ground-truth clustering
 `CStar : Fin k' → Finset (Fin n)` on `n` data points. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def clusteringMutualInfo {n k' : ℕ}
     (C CStar : Fin k' → Finset (Fin n)) : ℝ :=
   ∑ j : Fin k', ∑ j' : Fin k',

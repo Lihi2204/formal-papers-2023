@@ -12,11 +12,12 @@ module
 -/
 
 public import Papers.arxiv_2308_13308.Defs
-public import Papers.arxiv_2308_13308.AdaptedCalculus
 public import Papers.arxiv_2308_13308.FLRWBase
-public import Papers.arxiv_2308_13308.FLRWRicci
 public import Papers.arxiv_2308_13308.FLRWConformalRicci
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+
+import Papers.arxiv_2308_13308.AdaptedCalculus
+import Papers.arxiv_2308_13308.FLRWRicci
 
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
@@ -33,8 +34,8 @@ dynamical-`Λ` reduction, and isotropic logarithmic Eq. (546).
 
 ## Main declarations
 
-* `paperFRW_X`, `paperFRW_Phi`, `paperFRW_X1`..`3`, `paperFRW_Phi1`..`3`, `paperFRW_Psi`,
-  `paperFRW_D`, `paperFRW_rhoDE`, `paperFRW_pDE`.
+* `paperFRWX`, `paperFRWPhi`, `paperFRWX1`..`3`, `paperFRWPhi1`..`3`, `paperFRWPsi`,
+  `paperFRWD`, `paperFRWRhoDE`, `paperFRWPDE`.
 * `PaperPreHorizFriedmann`, `PaperHorizFriedmann`, `paperFRW_X_sum`, `paperFRW_Phi_sum`,
   `paperHorizFriedmann_of_pre`, `paperPreHorizFriedmann_from_curvatures`.
 * `paperHorizFriedmann_hubble_iff`, `paperHorizFriedmann_grLimit_of_vanishing`,
@@ -95,7 +96,8 @@ variable (a : ℝ → ℝ) (κ : ℝ)
   (p : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4))
 
 /-- Paper's stated coefficient `X` in `apssamp.tex` Eq. (521). -/
-def paperFRW_X : ℝ := ((3 + 4 * κ * a (p.1 0) ^ 2 * p.1 1 - 6 * κ * p.1 1 ^ 2 +
+@[nolint defsWithUnderscore]
+def paperFRWX : ℝ := ((3 + 4 * κ * a (p.1 0) ^ 2 * p.1 1 - 6 * κ * p.1 1 ^ 2 +
     3 * κ ^ 2 * p.1 1 ^ 4) / (1 - κ * p.1 1 ^ 2) ^ 2) *
     adaptedDeriv N (fun q ↦ adaptedDeriv N f 0 q) 0 p -
   ((1 - κ * p.1 1 ^ 2) / a (p.1 0) ^ 2) * adaptedDeriv N (fun q ↦ adaptedDeriv N f 1 q) 1 p -
@@ -106,8 +108,8 @@ def paperFRW_X : ℝ := ((3 + 4 * κ * a (p.1 0) ^ 2 * p.1 1 - 6 * κ * p.1 1 ^ 
   ((2 - 7 * κ * p.1 1 ^ 2) / (p.1 1 * a (p.1 0) ^ 2)) * adaptedDeriv N f 1 p -
   ((Real.cos (p.1 2) / Real.sin (p.1 2)) / (p.1 1 * a (p.1 0)) ^ 2) * adaptedDeriv N f 2 p
 
-/-- Definitional formula for `paperFRW_X`. -/
-theorem paperFRW_X_def : paperFRW_X a κ N f p = ((3 + 4 * κ * a (p.1 0) ^ 2 * p.1 1 -
+/-- Definitional formula for `paperFRWX`. -/
+theorem paperFRW_X_def : paperFRWX a κ N f p = ((3 + 4 * κ * a (p.1 0) ^ 2 * p.1 1 -
     6 * κ * p.1 1 ^ 2 + 3 * κ ^ 2 * p.1 1 ^ 4) / (1 - κ * p.1 1 ^ 2) ^ 2) *
     adaptedDeriv N (fun q ↦ adaptedDeriv N f 0 q) 0 p -
   ((1 - κ * p.1 1 ^ 2) / a (p.1 0) ^ 2) * adaptedDeriv N (fun q ↦ adaptedDeriv N f 1 q) 1 p -
@@ -120,19 +122,21 @@ theorem paperFRW_X_def : paperFRW_X a κ N f p = ((3 + 4 * κ * a (p.1 0) ^ 2 * 
     adaptedDeriv N f 2 p := by rfl
 
 /-- Paper's stated quadratic term `Φ` in `apssamp.tex` Eq. (522). -/
-def paperFRW_Phi : ℝ := adaptedDeriv N f 0 p ^ 2 +
+@[nolint defsWithUnderscore]
+def paperFRWPhi : ℝ := adaptedDeriv N f 0 p ^ 2 +
   ((1 - κ * p.1 1 ^ 2) / a (p.1 0) ^ 2) * adaptedDeriv N f 1 p ^ 2 +
   adaptedDeriv N f 2 p ^ 2 / (p.1 1 * a (p.1 0)) ^ 2 +
   adaptedDeriv N f 3 p ^ 2 / (p.1 1 * a (p.1 0) * Real.sin (p.1 2)) ^ 2
 
-/-- Definitional formula for `paperFRW_Phi`. -/
-theorem paperFRW_Phi_def : paperFRW_Phi a κ N f p = adaptedDeriv N f 0 p ^ 2 +
+/-- Definitional formula for `paperFRWPhi`. -/
+theorem paperFRW_Phi_def : paperFRWPhi a κ N f p = adaptedDeriv N f 0 p ^ 2 +
     ((1 - κ * p.1 1 ^ 2) / a (p.1 0) ^ 2) * adaptedDeriv N f 1 p ^ 2 +
     adaptedDeriv N f 2 p ^ 2 / (p.1 1 * a (p.1 0)) ^ 2 +
     adaptedDeriv N f 3 p ^ 2 / (p.1 1 * a (p.1 0) * Real.sin (p.1 2)) ^ 2 := by rfl
 
 /-- Paper's stated spatial term `X_1` in `apssamp.tex` Eq. (523). -/
-def paperFRW_X1 : ℝ := (2 * κ * a (p.1 0) ^ 2 * p.1 1 / (1 - κ * p.1 1 ^ 2) ^ 2) *
+@[nolint defsWithUnderscore]
+def paperFRWX1 : ℝ := (2 * κ * a (p.1 0) ^ 2 * p.1 1 / (1 - κ * p.1 1 ^ 2) ^ 2) *
     adaptedDeriv N (fun q ↦ adaptedDeriv N f 0 q) 0 p +
   4 * ((1 - κ * p.1 1 ^ 2) / a (p.1 0) ^ 2) * adaptedDeriv N (fun q ↦ adaptedDeriv N f 1 q) 1 p +
   adaptedDeriv N (fun q ↦ adaptedDeriv N f 2 q) 2 p / (p.1 1 * a (p.1 0)) ^ 2 +
@@ -141,8 +145,8 @@ def paperFRW_X1 : ℝ := (2 * κ * a (p.1 0) ^ 2 * p.1 1 / (1 - κ * p.1 1 ^ 2) 
   ((2 - 4 * κ * p.1 1 ^ 2) / (p.1 1 * a (p.1 0) ^ 2)) * adaptedDeriv N f 1 p +
   ((Real.cos (p.1 2) / Real.sin (p.1 2)) / (p.1 1 * a (p.1 0)) ^ 2) * adaptedDeriv N f 2 p
 
-/-- Definitional formula for `paperFRW_X1`. -/
-theorem paperFRW_X1_def : paperFRW_X1 a κ N f p =
+/-- Definitional formula for `paperFRWX1`. -/
+theorem paperFRW_X1_def : paperFRWX1 a κ N f p =
     (2 * κ * a (p.1 0) ^ 2 * p.1 1 / (1 - κ * p.1 1 ^ 2) ^ 2) *
       adaptedDeriv N (fun q ↦ adaptedDeriv N f 0 q) 0 p +
     4 * ((1 - κ * p.1 1 ^ 2) / a (p.1 0) ^ 2) *
@@ -155,19 +159,21 @@ theorem paperFRW_X1_def : paperFRW_X1 a κ N f p =
   rfl
 
 /-- Paper's stated spatial term `Φ_1` in `apssamp.tex` Eq. (524). -/
-def paperFRW_Phi1 : ℝ := 2 * adaptedDeriv N f 0 p ^ 2 +
+@[nolint defsWithUnderscore]
+def paperFRWPhi1 : ℝ := 2 * adaptedDeriv N f 0 p ^ 2 +
   2 * ((1 - κ * p.1 1 ^ 2) / a (p.1 0) ^ 2) * adaptedDeriv N f 1 p ^ 2 -
   adaptedDeriv N f 2 p ^ 2 / (p.1 1 * a (p.1 0)) ^ 2 -
   adaptedDeriv N f 3 p ^ 2 / (p.1 1 * a (p.1 0) * Real.sin (p.1 2)) ^ 2
 
-/-- Definitional formula for `paperFRW_Phi1`. -/
-theorem paperFRW_Phi1_def : paperFRW_Phi1 a κ N f p = 2 * adaptedDeriv N f 0 p ^ 2 +
+/-- Definitional formula for `paperFRWPhi1`. -/
+theorem paperFRW_Phi1_def : paperFRWPhi1 a κ N f p = 2 * adaptedDeriv N f 0 p ^ 2 +
     2 * ((1 - κ * p.1 1 ^ 2) / a (p.1 0) ^ 2) * adaptedDeriv N f 1 p ^ 2 -
     adaptedDeriv N f 2 p ^ 2 / (p.1 1 * a (p.1 0)) ^ 2 -
     adaptedDeriv N f 3 p ^ 2 / (p.1 1 * a (p.1 0) * Real.sin (p.1 2)) ^ 2 := by rfl
 
 /-- Paper's stated spatial term `X_2` in `apssamp.tex` Eq. (525). -/
-def paperFRW_X2 : ℝ := (2 * κ * a (p.1 0) ^ 2 * p.1 1 / (1 - κ * p.1 1 ^ 2) ^ 2) *
+@[nolint defsWithUnderscore]
+def paperFRWX2 : ℝ := (2 * κ * a (p.1 0) ^ 2 * p.1 1 / (1 - κ * p.1 1 ^ 2) ^ 2) *
     adaptedDeriv N (fun q ↦ adaptedDeriv N f 0 q) 0 p +
   ((1 - κ * p.1 1 ^ 2) / a (p.1 0) ^ 2) * adaptedDeriv N (fun q ↦ adaptedDeriv N f 1 q) 1 p +
   4 * (adaptedDeriv N (fun q ↦ adaptedDeriv N f 2 q) 2 p / (p.1 1 * a (p.1 0)) ^ 2) +
@@ -176,8 +182,8 @@ def paperFRW_X2 : ℝ := (2 * κ * a (p.1 0) ^ 2 * p.1 1 / (1 - κ * p.1 1 ^ 2) 
   ((1 - 2 * κ * p.1 1 ^ 2) / (p.1 1 * a (p.1 0) ^ 2)) * adaptedDeriv N f 1 p +
   ((Real.cos (p.1 2) / Real.sin (p.1 2)) / (p.1 1 * a (p.1 0)) ^ 2) * adaptedDeriv N f 2 p
 
-/-- Definitional formula for `paperFRW_X2`. -/
-theorem paperFRW_X2_def : paperFRW_X2 a κ N f p =
+/-- Definitional formula for `paperFRWX2`. -/
+theorem paperFRW_X2_def : paperFRWX2 a κ N f p =
     (2 * κ * a (p.1 0) ^ 2 * p.1 1 / (1 - κ * p.1 1 ^ 2) ^ 2) *
       adaptedDeriv N (fun q ↦ adaptedDeriv N f 0 q) 0 p +
     ((1 - κ * p.1 1 ^ 2) / a (p.1 0) ^ 2) * adaptedDeriv N (fun q ↦ adaptedDeriv N f 1 q) 1 p +
@@ -189,19 +195,21 @@ theorem paperFRW_X2_def : paperFRW_X2 a κ N f p =
   rfl
 
 /-- Paper's stated spatial term `Φ_2` in `apssamp.tex` Eq. (526). -/
-def paperFRW_Phi2 : ℝ := 2 * adaptedDeriv N f 0 p ^ 2 -
+@[nolint defsWithUnderscore]
+def paperFRWPhi2 : ℝ := 2 * adaptedDeriv N f 0 p ^ 2 -
   ((1 - κ * p.1 1 ^ 2) / a (p.1 0) ^ 2) * adaptedDeriv N f 1 p ^ 2 +
   2 * (adaptedDeriv N f 2 p ^ 2 / (p.1 1 * a (p.1 0)) ^ 2) -
   adaptedDeriv N f 3 p ^ 2 / (p.1 1 * a (p.1 0) * Real.sin (p.1 2)) ^ 2
 
-/-- Definitional formula for `paperFRW_Phi2`. -/
-theorem paperFRW_Phi2_def : paperFRW_Phi2 a κ N f p = 2 * adaptedDeriv N f 0 p ^ 2 -
+/-- Definitional formula for `paperFRWPhi2`. -/
+theorem paperFRW_Phi2_def : paperFRWPhi2 a κ N f p = 2 * adaptedDeriv N f 0 p ^ 2 -
     ((1 - κ * p.1 1 ^ 2) / a (p.1 0) ^ 2) * adaptedDeriv N f 1 p ^ 2 +
     2 * (adaptedDeriv N f 2 p ^ 2 / (p.1 1 * a (p.1 0)) ^ 2) -
     adaptedDeriv N f 3 p ^ 2 / (p.1 1 * a (p.1 0) * Real.sin (p.1 2)) ^ 2 := by rfl
 
 /-- Paper's stated spatial term `X_3` in `apssamp.tex` Eq. (527). -/
-def paperFRW_X3 : ℝ := (2 * κ * a (p.1 0) ^ 2 * p.1 1 / (1 - κ * p.1 1 ^ 2) ^ 2) *
+@[nolint defsWithUnderscore]
+def paperFRWX3 : ℝ := (2 * κ * a (p.1 0) ^ 2 * p.1 1 / (1 - κ * p.1 1 ^ 2) ^ 2) *
     adaptedDeriv N (fun q ↦ adaptedDeriv N f 0 q) 0 p +
   ((1 - κ * p.1 1 ^ 2) / a (p.1 0) ^ 2) * adaptedDeriv N (fun q ↦ adaptedDeriv N f 1 q) 1 p +
   adaptedDeriv N (fun q ↦ adaptedDeriv N f 2 q) 2 p / (p.1 1 * a (p.1 0)) ^ 2 +
@@ -210,8 +218,8 @@ def paperFRW_X3 : ℝ := (2 * κ * a (p.1 0) ^ 2 * p.1 1 / (1 - κ * p.1 1 ^ 2) 
   ((1 - 2 * κ * p.1 1 ^ 2) / (p.1 1 * a (p.1 0) ^ 2)) * adaptedDeriv N f 1 p -
   2 * ((Real.cos (p.1 2) / Real.sin (p.1 2)) / (p.1 1 * a (p.1 0)) ^ 2) * adaptedDeriv N f 2 p
 
-/-- Definitional formula for `paperFRW_X3`. -/
-theorem paperFRW_X3_def : paperFRW_X3 a κ N f p =
+/-- Definitional formula for `paperFRWX3`. -/
+theorem paperFRW_X3_def : paperFRWX3 a κ N f p =
     (2 * κ * a (p.1 0) ^ 2 * p.1 1 / (1 - κ * p.1 1 ^ 2) ^ 2) *
       adaptedDeriv N (fun q ↦ adaptedDeriv N f 0 q) 0 p +
     ((1 - κ * p.1 1 ^ 2) / a (p.1 0) ^ 2) * adaptedDeriv N (fun q ↦ adaptedDeriv N f 1 q) 1 p +
@@ -223,26 +231,28 @@ theorem paperFRW_X3_def : paperFRW_X3 a κ N f p =
       adaptedDeriv N f 2 p := by rfl
 
 /-- Paper's stated spatial term `Φ_3` in `apssamp.tex` Eq. (528). -/
-def paperFRW_Phi3 : ℝ := 2 * adaptedDeriv N f 0 p ^ 2 -
+@[nolint defsWithUnderscore]
+def paperFRWPhi3 : ℝ := 2 * adaptedDeriv N f 0 p ^ 2 -
   ((1 - κ * p.1 1 ^ 2) / a (p.1 0) ^ 2) * adaptedDeriv N f 1 p ^ 2 -
   adaptedDeriv N f 2 p ^ 2 / (p.1 1 * a (p.1 0)) ^ 2 +
   2 * (adaptedDeriv N f 3 p ^ 2 / (p.1 1 * a (p.1 0) * Real.sin (p.1 2)) ^ 2)
 
-/-- Definitional formula for `paperFRW_Phi3`. -/
-theorem paperFRW_Phi3_def : paperFRW_Phi3 a κ N f p = 2 * adaptedDeriv N f 0 p ^ 2 -
+/-- Definitional formula for `paperFRWPhi3`. -/
+theorem paperFRW_Phi3_def : paperFRWPhi3 a κ N f p = 2 * adaptedDeriv N f 0 p ^ 2 -
     ((1 - κ * p.1 1 ^ 2) / a (p.1 0) ^ 2) * adaptedDeriv N f 1 p ^ 2 -
     adaptedDeriv N f 2 p ^ 2 / (p.1 1 * a (p.1 0)) ^ 2 +
     2 * (adaptedDeriv N f 3 p ^ 2 / (p.1 1 * a (p.1 0) * Real.sin (p.1 2)) ^ 2) := by rfl
 
 /-- Paper's stated averaged term `Ψ` in `apssamp.tex` Eq. (538). -/
-def paperFRW_Psi : ℝ := (κ * a (p.1 0) ^ 2 * p.1 1 / (1 - κ * p.1 1 ^ 2) ^ 2) *
+@[nolint defsWithUnderscore]
+def paperFRWPsi : ℝ := (κ * a (p.1 0) ^ 2 * p.1 1 / (1 - κ * p.1 1 ^ 2) ^ 2) *
     adaptedDeriv N (fun q ↦ adaptedDeriv N f 0 q) 0 p +
   ((1 - κ * p.1 1 ^ 2) / a (p.1 0) ^ 2) * adaptedDeriv N (fun q ↦ adaptedDeriv N f 1 q) 1 p +
   adaptedDeriv N (fun q ↦ adaptedDeriv N f 2 q) 2 p / (p.1 1 * a (p.1 0)) ^ 2 +
   adaptedDeriv N (fun q ↦ adaptedDeriv N f 3 q) 3 p / (p.1 1 * a (p.1 0) * Real.sin (p.1 2)) ^ 2
 
-/-- Definitional formula for `paperFRW_Psi`. -/
-theorem paperFRW_Psi_def : paperFRW_Psi a κ N f p =
+/-- Definitional formula for `paperFRWPsi`. -/
+theorem paperFRW_Psi_def : paperFRWPsi a κ N f p =
     (κ * a (p.1 0) ^ 2 * p.1 1 / (1 - κ * p.1 1 ^ 2) ^ 2) *
       adaptedDeriv N (fun q ↦ adaptedDeriv N f 0 q) 0 p +
     ((1 - κ * p.1 1 ^ 2) / a (p.1 0) ^ 2) * adaptedDeriv N (fun q ↦ adaptedDeriv N f 1 q) 1 p +
@@ -251,92 +261,97 @@ theorem paperFRW_Psi_def : paperFRW_Psi a κ N f p =
       (p.1 1 * a (p.1 0) * Real.sin (p.1 2)) ^ 2 := by rfl
 
 /-- Paper's stated quadratic time-derivative term `𝔇 = (δ_0 f)²` in `apssamp.tex` Eq. (539). -/
-def paperFRW_D (N : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) → Fin 4 → Fin 4 → ℝ)
+@[nolint defsWithUnderscore]
+def paperFRWD (N : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) → Fin 4 → Fin 4 → ℝ)
     (f : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) → ℝ)
     (p : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4)) : ℝ :=
   adaptedDeriv N f 0 p ^ 2
 
-/-- Definitional formula for `paperFRW_D`. -/
+/-- Definitional formula for `paperFRWD`. -/
 theorem paperFRW_D_def
     (N : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) → Fin 4 → Fin 4 → ℝ)
     (f : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) → ℝ)
     (p : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4)) :
-    paperFRW_D N f p = adaptedDeriv N f 0 p ^ 2 := by rfl
+    paperFRWD N f p = adaptedDeriv N f 0 p ^ 2 := by rfl
 
 /-- Paper's stated effective dark energy density `ρ_DE` in `apssamp.tex` Eq. (570). -/
-def paperFRW_rhoDE : ℝ := -(3 / 8 : ℝ) * paperFRW_STilde a κ f p -
-  4⁻¹ * paperFRW_X a κ N f p - 8⁻¹ * paperFRW_Phi a κ N f p
+@[nolint defsWithUnderscore]
+def paperFRWRhoDE : ℝ := -(3 / 8 : ℝ) * paperFRWSTilde a κ f p -
+  4⁻¹ * paperFRWX a κ N f p - 8⁻¹ * paperFRWPhi a κ N f p
 
-/-- Definitional formula for `paperFRW_rhoDE`. -/
-theorem paperFRW_rhoDE_def : paperFRW_rhoDE a κ N f p = -(3 / 8 : ℝ) * paperFRW_STilde a κ f p -
-    4⁻¹ * paperFRW_X a κ N f p - 8⁻¹ * paperFRW_Phi a κ N f p := by rfl
+/-- Definitional formula for `paperFRWRhoDE`. -/
+theorem paperFRW_rhoDE_def : paperFRWRhoDE a κ N f p = -(3 / 8 : ℝ) * paperFRWSTilde a κ f p -
+    4⁻¹ * paperFRWX a κ N f p - 8⁻¹ * paperFRWPhi a κ N f p := by rfl
 
 /-- Paper's stated effective dark energy pressure `p_DE` in `apssamp.tex` Eq. (572). -/
-def paperFRW_pDE : ℝ := (3 / 8 : ℝ) * paperFRW_STilde a κ f p + 12⁻¹ * paperFRW_X a κ N f p +
-  24⁻¹ * paperFRW_Phi a κ N f p - paperFRW_Psi a κ N f p / 3 - 6⁻¹ * paperFRW_D N f p
+@[nolint defsWithUnderscore]
+def paperFRWPDE : ℝ := (3 / 8 : ℝ) * paperFRWSTilde a κ f p + 12⁻¹ * paperFRWX a κ N f p +
+  24⁻¹ * paperFRWPhi a κ N f p - paperFRWPsi a κ N f p / 3 - 6⁻¹ * paperFRWD N f p
 
-/-- Definitional formula for `paperFRW_pDE`. -/
-theorem paperFRW_pDE_def : paperFRW_pDE a κ N f p = (3 / 8 : ℝ) * paperFRW_STilde a κ f p +
-    12⁻¹ * paperFRW_X a κ N f p + 24⁻¹ * paperFRW_Phi a κ N f p -
-    paperFRW_Psi a κ N f p / 3 - 6⁻¹ * paperFRW_D N f p := by rfl
+/-- Definitional formula for `paperFRWPDE`. -/
+theorem paperFRW_pDE_def : paperFRWPDE a κ N f p = (3 / 8 : ℝ) * paperFRWSTilde a κ f p +
+    12⁻¹ * paperFRWX a κ N f p + 24⁻¹ * paperFRWPhi a κ N f p -
+    paperFRWPsi a κ N f p / 3 - 6⁻¹ * paperFRWD N f p := by rfl
 
 /-- Paper's pre-averaged horizontal Friedmann-like system (Eqs. (515)--(517)). -/
+@[nolint defsWithUnderscore]
 def PaperPreHorizFriedmann (rho pr : ℝ) : Prop :=
-  ((deriv a (p.1 0) / a (p.1 0)) ^ 2 + κ / a (p.1 0) ^ 2 + 8⁻¹ * paperFRW_STilde a κ f p +
-    12⁻¹ * paperFRW_X a κ N f p + 24⁻¹ * paperFRW_Phi a κ N f p = rho / 3) ∧
-  (deriv (deriv a) (p.1 0) / a (p.1 0) + 8⁻¹ * paperFRW_STilde a κ f p - 12⁻¹ * paperFRW_X1 a
-    κ N f p - 24⁻¹ * paperFRW_Phi1 a κ N f p = -(rho + 3 * Real.exp (f p) * pr) / 6) ∧
-  (deriv (deriv a) (p.1 0) / a (p.1 0) + 8⁻¹ * paperFRW_STilde a κ f p - 12⁻¹ * paperFRW_X2 a
-    κ N f p - 24⁻¹ * paperFRW_Phi2 a κ N f p = -(rho + 3 * Real.exp (f p) * pr) / 6) ∧
-  (deriv (deriv a) (p.1 0) / a (p.1 0) + 8⁻¹ * paperFRW_STilde a κ f p - 12⁻¹ * paperFRW_X3 a
-    κ N f p - 24⁻¹ * paperFRW_Phi3 a κ N f p = -(rho + 3 * Real.exp (f p) * pr) / 6)
+  ((deriv a (p.1 0) / a (p.1 0)) ^ 2 + κ / a (p.1 0) ^ 2 + 8⁻¹ * paperFRWSTilde a κ f p +
+    12⁻¹ * paperFRWX a κ N f p + 24⁻¹ * paperFRWPhi a κ N f p = rho / 3) ∧
+  (deriv (deriv a) (p.1 0) / a (p.1 0) + 8⁻¹ * paperFRWSTilde a κ f p - 12⁻¹ * paperFRWX1 a
+    κ N f p - 24⁻¹ * paperFRWPhi1 a κ N f p = -(rho + 3 * Real.exp (f p) * pr) / 6) ∧
+  (deriv (deriv a) (p.1 0) / a (p.1 0) + 8⁻¹ * paperFRWSTilde a κ f p - 12⁻¹ * paperFRWX2 a
+    κ N f p - 24⁻¹ * paperFRWPhi2 a κ N f p = -(rho + 3 * Real.exp (f p) * pr) / 6) ∧
+  (deriv (deriv a) (p.1 0) / a (p.1 0) + 8⁻¹ * paperFRWSTilde a κ f p - 12⁻¹ * paperFRWX3 a
+    κ N f p - 24⁻¹ * paperFRWPhi3 a κ N f p = -(rho + 3 * Real.exp (f p) * pr) / 6)
 
 /-- Definitional formula for `PaperPreHorizFriedmann`. -/
 theorem paperPreHorizFriedmann_def (rho pr : ℝ) : PaperPreHorizFriedmann a κ N f p rho pr =
-  (((deriv a (p.1 0) / a (p.1 0)) ^ 2 + κ / a (p.1 0) ^ 2 + 8⁻¹ * paperFRW_STilde a κ f p +
-      12⁻¹ * paperFRW_X a κ N f p + 24⁻¹ * paperFRW_Phi a κ N f p = rho / 3) ∧
-    (deriv (deriv a) (p.1 0) / a (p.1 0) + 8⁻¹ * paperFRW_STilde a κ f p - 12⁻¹ * paperFRW_X1 a
-      κ N f p - 24⁻¹ * paperFRW_Phi1 a κ N f p = -(rho + 3 * Real.exp (f p) * pr) / 6) ∧
-    (deriv (deriv a) (p.1 0) / a (p.1 0) + 8⁻¹ * paperFRW_STilde a κ f p - 12⁻¹ * paperFRW_X2 a
-      κ N f p - 24⁻¹ * paperFRW_Phi2 a κ N f p = -(rho + 3 * Real.exp (f p) * pr) / 6) ∧
-    (deriv (deriv a) (p.1 0) / a (p.1 0) + 8⁻¹ * paperFRW_STilde a κ f p - 12⁻¹ * paperFRW_X3 a
-      κ N f p - 24⁻¹ * paperFRW_Phi3 a κ N f p = -(rho + 3 * Real.exp (f p) * pr) / 6)) := by rfl
+  (((deriv a (p.1 0) / a (p.1 0)) ^ 2 + κ / a (p.1 0) ^ 2 + 8⁻¹ * paperFRWSTilde a κ f p +
+      12⁻¹ * paperFRWX a κ N f p + 24⁻¹ * paperFRWPhi a κ N f p = rho / 3) ∧
+    (deriv (deriv a) (p.1 0) / a (p.1 0) + 8⁻¹ * paperFRWSTilde a κ f p - 12⁻¹ * paperFRWX1 a
+      κ N f p - 24⁻¹ * paperFRWPhi1 a κ N f p = -(rho + 3 * Real.exp (f p) * pr) / 6) ∧
+    (deriv (deriv a) (p.1 0) / a (p.1 0) + 8⁻¹ * paperFRWSTilde a κ f p - 12⁻¹ * paperFRWX2 a
+      κ N f p - 24⁻¹ * paperFRWPhi2 a κ N f p = -(rho + 3 * Real.exp (f p) * pr) / 6) ∧
+    (deriv (deriv a) (p.1 0) / a (p.1 0) + 8⁻¹ * paperFRWSTilde a κ f p - 12⁻¹ * paperFRWX3 a
+      κ N f p - 24⁻¹ * paperFRWPhi3 a κ N f p = -(rho + 3 * Real.exp (f p) * pr) / 6)) := by rfl
 
 /-- Unfolding equivalence for `PaperPreHorizFriedmann`. -/
-@[simp] theorem paperPreHorizFriedmann_iff (rho pr : ℝ) :
+theorem paperPreHorizFriedmann_iff (rho pr : ℝ) :
   PaperPreHorizFriedmann a κ N f p rho pr ↔
-    ((deriv a (p.1 0) / a (p.1 0)) ^ 2 + κ / a (p.1 0) ^ 2 + 8⁻¹ * paperFRW_STilde a κ f p +
-      12⁻¹ * paperFRW_X a κ N f p + 24⁻¹ * paperFRW_Phi a κ N f p = rho / 3) ∧
-    (deriv (deriv a) (p.1 0) / a (p.1 0) + 8⁻¹ * paperFRW_STilde a κ f p - 12⁻¹ * paperFRW_X1 a
-      κ N f p - 24⁻¹ * paperFRW_Phi1 a κ N f p = -(rho + 3 * Real.exp (f p) * pr) / 6) ∧
-    (deriv (deriv a) (p.1 0) / a (p.1 0) + 8⁻¹ * paperFRW_STilde a κ f p - 12⁻¹ * paperFRW_X2 a
-      κ N f p - 24⁻¹ * paperFRW_Phi2 a κ N f p = -(rho + 3 * Real.exp (f p) * pr) / 6) ∧
-    (deriv (deriv a) (p.1 0) / a (p.1 0) + 8⁻¹ * paperFRW_STilde a κ f p - 12⁻¹ * paperFRW_X3 a
-      κ N f p - 24⁻¹ * paperFRW_Phi3 a κ N f p = -(rho + 3 * Real.exp (f p) * pr) / 6) := by rfl
+    ((deriv a (p.1 0) / a (p.1 0)) ^ 2 + κ / a (p.1 0) ^ 2 + 8⁻¹ * paperFRWSTilde a κ f p +
+      12⁻¹ * paperFRWX a κ N f p + 24⁻¹ * paperFRWPhi a κ N f p = rho / 3) ∧
+    (deriv (deriv a) (p.1 0) / a (p.1 0) + 8⁻¹ * paperFRWSTilde a κ f p - 12⁻¹ * paperFRWX1 a
+      κ N f p - 24⁻¹ * paperFRWPhi1 a κ N f p = -(rho + 3 * Real.exp (f p) * pr) / 6) ∧
+    (deriv (deriv a) (p.1 0) / a (p.1 0) + 8⁻¹ * paperFRWSTilde a κ f p - 12⁻¹ * paperFRWX2 a
+      κ N f p - 24⁻¹ * paperFRWPhi2 a κ N f p = -(rho + 3 * Real.exp (f p) * pr) / 6) ∧
+    (deriv (deriv a) (p.1 0) / a (p.1 0) + 8⁻¹ * paperFRWSTilde a κ f p - 12⁻¹ * paperFRWX3 a
+      κ N f p - 24⁻¹ * paperFRWPhi3 a κ N f p = -(rho + 3 * Real.exp (f p) * pr) / 6) := by rfl
 
 /-- Paper's averaged generalized horizontal Friedmann-like system (Eqs. (532)--(534)). -/
+@[nolint defsWithUnderscore]
 def PaperHorizFriedmann (rho pr : ℝ) : Prop :=
-  ((deriv a (p.1 0) / a (p.1 0)) ^ 2 + κ / a (p.1 0) ^ 2 + 8⁻¹ * paperFRW_STilde a κ f p +
-      12⁻¹ * paperFRW_X a κ N f p + 24⁻¹ * paperFRW_Phi a κ N f p = rho / 3) ∧
-    (deriv (deriv a) (p.1 0) / a (p.1 0) + 8⁻¹ * paperFRW_STilde a κ f p -
-      6⁻¹ * paperFRW_Psi a κ N f p - 12⁻¹ * paperFRW_D N f p =
+  ((deriv a (p.1 0) / a (p.1 0)) ^ 2 + κ / a (p.1 0) ^ 2 + 8⁻¹ * paperFRWSTilde a κ f p +
+      12⁻¹ * paperFRWX a κ N f p + 24⁻¹ * paperFRWPhi a κ N f p = rho / 3) ∧
+    (deriv (deriv a) (p.1 0) / a (p.1 0) + 8⁻¹ * paperFRWSTilde a κ f p -
+      6⁻¹ * paperFRWPsi a κ N f p - 12⁻¹ * paperFRWD N f p =
       -(rho + 3 * Real.exp (f p) * pr) / 6)
 
 /-- Definitional formula for `PaperHorizFriedmann`. -/
 theorem paperHorizFriedmann_def (rho pr : ℝ) : PaperHorizFriedmann a κ N f p rho pr =
-    (((deriv a (p.1 0) / a (p.1 0)) ^ 2 + κ / a (p.1 0) ^ 2 + 8⁻¹ * paperFRW_STilde a κ f p +
-        12⁻¹ * paperFRW_X a κ N f p + 24⁻¹ * paperFRW_Phi a κ N f p = rho / 3) ∧
-      (deriv (deriv a) (p.1 0) / a (p.1 0) + 8⁻¹ * paperFRW_STilde a κ f p -
-        6⁻¹ * paperFRW_Psi a κ N f p - 12⁻¹ * paperFRW_D N f p =
+    (((deriv a (p.1 0) / a (p.1 0)) ^ 2 + κ / a (p.1 0) ^ 2 + 8⁻¹ * paperFRWSTilde a κ f p +
+        12⁻¹ * paperFRWX a κ N f p + 24⁻¹ * paperFRWPhi a κ N f p = rho / 3) ∧
+      (deriv (deriv a) (p.1 0) / a (p.1 0) + 8⁻¹ * paperFRWSTilde a κ f p -
+        6⁻¹ * paperFRWPsi a κ N f p - 12⁻¹ * paperFRWD N f p =
         -(rho + 3 * Real.exp (f p) * pr) / 6)) := by rfl
 
 /-- Unfolding equivalence for `PaperHorizFriedmann`. -/
-@[simp] theorem paperHorizFriedmann_iff (rho pr : ℝ) :
+theorem paperHorizFriedmann_iff (rho pr : ℝ) :
     PaperHorizFriedmann a κ N f p rho pr ↔
-      ((deriv a (p.1 0) / a (p.1 0)) ^ 2 + κ / a (p.1 0) ^ 2 + 8⁻¹ * paperFRW_STilde a κ f p +
-          12⁻¹ * paperFRW_X a κ N f p + 24⁻¹ * paperFRW_Phi a κ N f p = rho / 3) ∧
-        (deriv (deriv a) (p.1 0) / a (p.1 0) + 8⁻¹ * paperFRW_STilde a κ f p -
-          6⁻¹ * paperFRW_Psi a κ N f p - 12⁻¹ * paperFRW_D N f p =
+      ((deriv a (p.1 0) / a (p.1 0)) ^ 2 + κ / a (p.1 0) ^ 2 + 8⁻¹ * paperFRWSTilde a κ f p +
+          12⁻¹ * paperFRWX a κ N f p + 24⁻¹ * paperFRWPhi a κ N f p = rho / 3) ∧
+        (deriv (deriv a) (p.1 0) / a (p.1 0) + 8⁻¹ * paperFRWSTilde a κ f p -
+          6⁻¹ * paperFRWPsi a κ N f p - 12⁻¹ * paperFRWD N f p =
           -(rho + 3 * Real.exp (f p) * pr) / 6) := by rfl
 end PaperFriedmannDefs
 
@@ -347,8 +362,8 @@ theorem paperFRW_X_sum (a : ℝ → ℝ) (κ : ℝ)
     (N : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) → Fin 4 → Fin 4 → ℝ)
     (f : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) → ℝ)
     (p : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4)) :
-    paperFRW_X1 a κ N f p + paperFRW_X2 a κ N f p + paperFRW_X3 a κ N f p =
-      6 * paperFRW_Psi a κ N f p := by
+    paperFRWX1 a κ N f p + paperFRWX2 a κ N f p + paperFRWX3 a κ N f p =
+      6 * paperFRWPsi a κ N f p := by
   rw [paperFRW_X1_def, paperFRW_X2_def, paperFRW_X3_def, paperFRW_Psi_def]; ring
 
 /-- Sum identity `Φ_1 + Φ_2 + Φ_3 = 6 𝔇` linking Eqs. (524)--(528) to Eq. (539). -/
@@ -356,8 +371,8 @@ theorem paperFRW_Phi_sum (a : ℝ → ℝ) (κ : ℝ)
     (N : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) → Fin 4 → Fin 4 → ℝ)
     (f : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) → ℝ)
     (p : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4)) :
-    paperFRW_Phi1 a κ N f p + paperFRW_Phi2 a κ N f p + paperFRW_Phi3 a κ N f p =
-      6 * paperFRW_D N f p := by
+    paperFRWPhi1 a κ N f p + paperFRWPhi2 a κ N f p + paperFRWPhi3 a κ N f p =
+      6 * paperFRWD N f p := by
   rw [paperFRW_Phi1_def, paperFRW_Phi2_def, paperFRW_Phi3_def, paperFRW_D_def]; ring
 
 /-- Averaging the three spatial equations of `PaperPreHorizFriedmann` gives
@@ -371,47 +386,47 @@ theorem paperHorizFriedmann_of_pre {a : ℝ → ℝ} {κ : ℝ}
   rcases (paperPreHorizFriedmann_iff a κ N f p rho pr).mp hpre with ⟨h0, h1, h2, h3⟩
   exact ⟨h0, by linarith [paperFRW_X_sum a κ N f p, paperFRW_Phi_sum a κ N f p]⟩
 
-/-- Derivation of `PaperPreHorizFriedmann` (Eqs. (515)--(528)) from `paperFRW_R00..33` (with
-corrected `-cot θ δ_2 f` in `L_{22}`) and `paperFRW_R`, `paperFRW_S` (Eqs. (457)--(497)). -/
+/-- Derivation of `PaperPreHorizFriedmann` (Eqs. (515)--(528)) from `paperFRWR00..33` (with
+corrected `-cot θ δ_2 f` in `L_{22}`) and `paperFRWR`, `paperFRWS` (Eqs. (457)--(497)). -/
 theorem paperPreHorizFriedmann_from_curvatures {a : ℝ → ℝ} {κ : ℝ}
     {N : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) → Fin 4 → Fin 4 → ℝ}
     {f : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) → ℝ}
     {p : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4)} {rho pr : ℝ}
     (ha : a (p.1 0) ≠ 0) (hk : 1 - κ * p.1 1 ^ 2 ≠ 0) (hr : p.1 1 ≠ 0)
     (hsin : Real.sin (p.1 2) ≠ 0)
-    (h00 : paperFRW_R00 a κ N f p -
-      2⁻¹ * (paperFRW_R a κ N f p + paperFRW_S a κ f p) * (-Real.exp (f p)) = rho)
-    (h11 : paperFRW_R11 a κ N f p - 2⁻¹ * (paperFRW_R a κ N f p + paperFRW_S a κ f p) *
+    (h00 : paperFRWR00 a κ N f p -
+      2⁻¹ * (paperFRWR a κ N f p + paperFRWS a κ f p) * (-Real.exp (f p)) = rho)
+    (h11 : paperFRWR11 a κ N f p - 2⁻¹ * (paperFRWR a κ N f p + paperFRWS a κ f p) *
         (Real.exp (f p) * flrwCoordMatrix a κ p.1 1 1) =
       Real.exp (f p) * flrwCoordMatrix a κ p.1 1 1 * pr)
-    (h22 : paperFRW_R22 a κ N f p + 2⁻¹ * ((Real.cos (p.1 2) / Real.sin (p.1 2)) *
+    (h22 : paperFRWR22 a κ N f p + 2⁻¹ * ((Real.cos (p.1 2) / Real.sin (p.1 2)) *
           (adaptedDeriv N f 3 p - adaptedDeriv N f 2 p)) -
-        2⁻¹ * (paperFRW_R a κ N f p + paperFRW_S a κ f p) *
+        2⁻¹ * (paperFRWR a κ N f p + paperFRWS a κ f p) *
           (Real.exp (f p) * flrwCoordMatrix a κ p.1 2 2) =
       Real.exp (f p) * flrwCoordMatrix a κ p.1 2 2 * pr)
-    (h33 : paperFRW_R33 a κ N f p - 2⁻¹ * (paperFRW_R a κ N f p + paperFRW_S a κ f p) *
+    (h33 : paperFRWR33 a κ N f p - 2⁻¹ * (paperFRWR a κ N f p + paperFRWS a κ f p) *
         (Real.exp (f p) * flrwCoordMatrix a κ p.1 3 3) =
       Real.exp (f p) * flrwCoordMatrix a κ p.1 3 3 * pr) :
     PaperPreHorizFriedmann a κ N f p rho pr := by
-  have hX_eq : paperFRW_X a κ N f p = 2 * paperFRW_L00 a κ N f p + paperFRW_L a κ N f p := by
+  have hX_eq : paperFRWX a κ N f p = 2 * paperFRWL00 a κ N f p + paperFRWL a κ N f p := by
     rw [paperFRW_X_def, paperFRW_L00_def, paperFRW_L_def]; field_simp [ha, hk, hr, hsin]; ring
-  have hPhi_eq : paperFRW_Phi a κ N f p = 2 * paperFRW_M00 a κ N f p + paperFRW_M a κ N f p := by
+  have hPhi_eq : paperFRWPhi a κ N f p = 2 * paperFRWM00 a κ N f p + paperFRWM a κ N f p := by
     rw [paperFRW_Phi_def, paperFRW_M00_def, paperFRW_M_def]; field_simp [ha, hk, hr, hsin]; ring
-  rw [show paperFRW_R a κ N f p + paperFRW_S a κ f p = Real.exp (-f p) * (paperFRW_K a κ p.1 +
-      2⁻¹ * paperFRW_L a κ N f p + 4⁻¹ * paperFRW_M a κ N f p +
-      (3 / 4 : ℝ) * paperFRW_STilde a κ f p) by rw [paperFRW_R_def, paperFRW_S_def]; ring,
+  rw [show paperFRWR a κ N f p + paperFRWS a κ f p = Real.exp (-f p) * (paperFRWK a κ p.1 +
+      2⁻¹ * paperFRWL a κ N f p + 4⁻¹ * paperFRWM a κ N f p +
+      (3 / 4 : ℝ) * paperFRWSTilde a κ f p) by rw [paperFRW_R_def, paperFRW_S_def]; ring,
     paperFRW_K_def] at h00 h11 h22 h33
   rw [paperFRW_R00_def, mul_div_assoc (-3 : ℝ)] at h00
   rw [paperFRW_R11_def, flrwCoordMatrix_one_one] at h11
   rw [paperFRW_R22_def, flrwCoordMatrix_two_two] at h22
   rw [paperFRW_R33_def, flrwCoordMatrix_three_three] at h33
   have h0_eq : (deriv a (p.1 0) / a (p.1 0)) ^ 2 + κ / a (p.1 0) ^ 2 +
-      8⁻¹ * paperFRW_STilde a κ f p + 12⁻¹ * paperFRW_X a κ N f p +
-      24⁻¹ * paperFRW_Phi a κ N f p = rho / 3 := by
+      8⁻¹ * paperFRWSTilde a κ f p + 12⁻¹ * paperFRWX a κ N f p +
+      24⁻¹ * paperFRWPhi a κ N f p = rho / 3 := by
     rw [hX_eq, hPhi_eq]
     linear_combination (h00 - 2⁻¹ * (6 * (deriv (deriv a) (p.1 0) / a (p.1 0) +
-        (deriv a (p.1 0) / a (p.1 0)) ^ 2 + κ / a (p.1 0) ^ 2) + 2⁻¹ * paperFRW_L a κ N f p +
-      4⁻¹ * paperFRW_M a κ N f p + (3 / 4 : ℝ) * paperFRW_STilde a κ f p) *
+        (deriv a (p.1 0) / a (p.1 0)) ^ 2 + κ / a (p.1 0) ^ 2) + 2⁻¹ * paperFRWL a κ N f p +
+      4⁻¹ * paperFRWM a κ N f p + (3 / 4 : ℝ) * paperFRWSTilde a κ f p) *
       exp_neg_mul_exp (f p)) / 3
   have h11' := scale_einstein_diag (by field_simp [ha, hk] :
     ((1 - κ * p.1 1 ^ 2) / a (p.1 0) ^ 2) * (a (p.1 0) ^ 2 / (1 - κ * p.1 1 ^ 2)) = 1) h11
@@ -442,10 +457,10 @@ theorem paperHorizFriedmann_hubble_iff {a : ℝ → ℝ} {κ : ℝ}
     (ha2 : ContDiffAt ℝ 2 a (p.1 0)) (ha : a (p.1 0) ≠ 0) :
     PaperHorizFriedmann a κ N f p rho pr ↔
       (3 * (deriv a (p.1 0) / a (p.1 0)) ^ 2 + 3 * κ / a (p.1 0) ^ 2 =
-          rho + paperFRW_rhoDE a κ N f p) ∧
+          rho + paperFRWRhoDE a κ N f p) ∧
         (2 * deriv (fun t ↦ deriv a t / a t) (p.1 0) +
             3 * (deriv a (p.1 0) / a (p.1 0)) ^ 2 + κ / a (p.1 0) ^ 2 =
-          -(Real.exp (f p) * pr + paperFRW_pDE a κ N f p)) := by
+          -(Real.exp (f p) * pr + paperFRWPDE a κ N f p)) := by
   rw [paperHorizFriedmann_iff, paperFRW_rhoDE_def, paperFRW_pDE_def,
     deriv_div_self ha2 ha, mul_div_assoc 3 κ _]
   constructor <;> rintro ⟨h1, h2⟩ <;> constructor <;> linarith
@@ -455,9 +470,9 @@ theorem paperHorizFriedmann_grLimit_of_vanishing {a : ℝ → ℝ} {κ : ℝ}
     {N : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) → Fin 4 → Fin 4 → ℝ}
     {f : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) → ℝ}
     {p : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4)} {rho pr : ℝ}
-    (hX : paperFRW_X a κ N f p = 0) (hPhi : paperFRW_Phi a κ N f p = 0)
-    (hS : paperFRW_STilde a κ f p = 0) (hPsi : paperFRW_Psi a κ N f p = 0)
-    (hD : paperFRW_D N f p = 0) (hf0 : f p = 0) :
+    (hX : paperFRWX a κ N f p = 0) (hPhi : paperFRWPhi a κ N f p = 0)
+    (hS : paperFRWSTilde a κ f p = 0) (hPsi : paperFRWPsi a κ N f p = 0)
+    (hD : paperFRWD N f p = 0) (hf0 : f p = 0) :
     PaperHorizFriedmann a κ N f p rho pr ↔
       ((deriv a (p.1 0) / a (p.1 0)) ^ 2 + κ / a (p.1 0) ^ 2 = rho / 3) ∧
         (deriv (deriv a) (p.1 0) / a (p.1 0) = -(rho + 3 * pr) / 6) := by
@@ -487,14 +502,14 @@ theorem paperHorizFriedmann_dynamicalLambda {a : ℝ → ℝ} {κ : ℝ}
     {N : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) → Fin 4 → Fin 4 → ℝ}
     {f : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) → ℝ}
     {p : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4)} {rho pr Λ : ℝ}
-    (hX : paperFRW_X a κ N f p = 0) (hPhi : paperFRW_Phi a κ N f p = 0)
-    (hPsi : paperFRW_Psi a κ N f p = 0) (hD : paperFRW_D N f p = 0)
-    (hS : paperFRW_STilde a κ f p = -(8 / 3 : ℝ) * Λ) :
+    (hX : paperFRWX a κ N f p = 0) (hPhi : paperFRWPhi a κ N f p = 0)
+    (hPsi : paperFRWPsi a κ N f p = 0) (hD : paperFRWD N f p = 0)
+    (hS : paperFRWSTilde a κ f p = -(8 / 3 : ℝ) * Λ) :
     (PaperHorizFriedmann a κ N f p rho pr ↔
       ((deriv a (p.1 0) / a (p.1 0)) ^ 2 + κ / a (p.1 0) ^ 2 - Λ / 3 = rho / 3) ∧
         (deriv (deriv a) (p.1 0) / a (p.1 0) - Λ / 3 =
           -(rho + 3 * Real.exp (f p) * pr) / 6)) ∧
-      paperFRW_S a κ f p = -2 * Real.exp (-f p) * Λ := by
+      paperFRWS a κ f p = -2 * Real.exp (-f p) * Λ := by
   refine ⟨?_, by rw [paperFRW_S_def, hS]; ring⟩
   rw [paperHorizFriedmann_iff, hX, hPhi, hPsi, hD, hS]
   constructor <;> rintro ⟨h1, h2⟩ <;> constructor <;> linarith

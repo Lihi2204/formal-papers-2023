@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dennis Gramlich, Carsten W. Scherer, Hannah
    Häring, Christian Ebenbauer, "Synthesis of constrained robust feedback policies and model
-   predictive control", arXiv:2310.11404, https://arxiv.org/abs/2310.11404. Original paper
+   predictive control", arXiv:2310.11404v1, https://arxiv.org/abs/2310.11404. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -13,28 +13,28 @@ module
 public import Papers.arxiv_2310_11404.NominalFiniteHorizon
 
 /-!
-# Lossless Finite-Horizon SDP Relaxation (`arXiv:2310.11404`)
+# Lossless Finite-Horizon SDP Relaxation (`arXiv:2310.11404v1`)
 
-Formalization of Theorem 3 (`thm:losslessCase`) and Appendix A of `arXiv:2310.11404`
+Formalization of Theorem 2.4 (`thm:losslessCase`) and Appendix A of `arXiv:2310.11404v1`
 (*Synthesis of constrained robust feedback policies and model predictive control*): in the
-uncertainty-free finite-horizon setting, the open-loop problem `\eqref{eq:DP1}` admits a strictly
-feasible input sequence if and only if the convexified SDP `\eqref{eq:relaxedDP1}` is strictly
+uncertainty-free finite-horizon setting, the open-loop problem Eq. (3) admits a strictly
+feasible input sequence if and only if the convexified SDP Eq. (8) is strictly
 feasible.
 
 ## Main declarations
 
-- `Papers.«arxiv-2310.11404».IsRelaxedNominalStrictlyFeasible`: strict feasibility of the
-  convexified SDP `\eqref{eq:relaxedDP1}`.
-- `Papers.«arxiv-2310.11404».exists_strictly_feasible_from_c_seq`: rank-one plus backward-Riccati
+- `Papers.arxiv_2310_11404.IsRelaxedNominalStrictlyFeasible`: strict feasibility of the
+  convexified SDP Eq. (8).
+- `Papers.arxiv_2310_11404.exists_strictly_feasible_from_c_seq`: rank-one plus backward-Riccati
   convex-combination construction lifting a valid scalar cost-to-go sequence `(c_k)` to a
   strictly feasible SDP tuple `(\widetilde{P}_k, \widetilde{K}_k, \tilde{\nu}, Z)`.
-- `Papers.«arxiv-2310.11404».thm_lossless_case`: Theorem 3 (`thm:losslessCase`, Appendix A),
-  proving that `\eqref{eq:DP1}` is strictly feasible if and only if `\eqref{eq:relaxedDP1}` is
+- `Papers.arxiv_2310_11404.thm_lossless_case`: Theorem 2.4 (`thm:losslessCase`, Appendix A),
+  proving that Eq. (3) is strictly feasible if and only if Eq. (8) is
   strictly feasible.
 
 ## Source correspondence
 
-- Theorem 3 (`thm:losslessCase`, `main.tex:416-422`) and Appendix A (`main.tex:929-1171`).
+- Theorem 2.4 (`thm:losslessCase`, `main.tex:416-422`) and Appendix A (`main.tex:929-1171`).
 
 ## Formalization notes
 
@@ -46,7 +46,7 @@ feasible.
   `\widetilde{K}_k(\alpha)`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2310_11404
 
@@ -196,14 +196,15 @@ private lemma posDef_fromBlocks_of_schur₂₂ {a b : Type*} [Finite a] [Fintype
 
 end StrictSchurHelpers
 
-/-! ### 1. Appendix A: Lossless Finite-Horizon Relaxation (Theorem 3) -/
+/-! ### 1. Appendix A: Lossless Finite-Horizon Relaxation (Theorem 2.4) -/
 
 section AppendixA
 
 variable {n m p r s : ℕ}
 
-/-- Strict feasibility of the convexified finite-horizon SDP `\eqref{eq:relaxedDP1}`. -/
-def IsRelaxedNominalStrictlyFeasible (sys : ℕ → NominalStepData n m p r s) (x₀ : Fin n → ℝ)
+/-- Strict feasibility of the convexified finite-horizon SDP Eq. (8). -/
+@[expose] def IsRelaxedNominalStrictlyFeasible
+    (sys : ℕ → NominalStepData n m p r s) (x₀ : Fin n → ℝ)
     (Pf : Matrix (Unit ⊕ Fin n) (Unit ⊕ Fin n) ℝ) (N : ℕ) : Prop :=
   ∃ (P_tilde : ℕ → Matrix (Unit ⊕ Fin n) (Unit ⊕ Fin n) ℝ)
     (K_tilde : ℕ → Matrix (Fin m) (Unit ⊕ Fin n) ℝ)
@@ -815,6 +816,7 @@ private lemma backward_perturbation_strict (sys : ℕ → NominalStepData n m p 
           linearCostOffDiag (sys k) (P_hat_tilde k) (K_hat_tilde k)).PosDef := by
       rw [hschur_id]
       exact (IsUnit.posDef_transpose_mul_self_iff (hP_hat_tilde_posDef k).isUnit).mpr hstrict_bell
+    rw [linearCostMatrix_def]
     exact posDef_fromBlocks_of_schur₁₁ hD_posDef hschur_pos
   · let _ : Invertible (P_hat_tilde 0) := (hP_hat_tilde_posDef 0).isUnit.invertible
     have hP0_inv : (P_hat_tilde 0)⁻¹ = P_hat 0 :=
@@ -830,6 +832,7 @@ private lemma backward_perturbation_strict (sys : ℕ → NominalStepData n m p 
         exact add_sub_cancel_left _ _
       rw [heq]
       exact Matrix.PosDef.one
+    rw [linearInitialMatrix_def]
     exact posDef_fromBlocks_of_schur₁₁ (hP_hat_tilde_posDef 0) hschur_pos
   · have hP_N_gt : (P_hat N - Pf).PosDef := by
       have hrec : P_base N = Pf + 1 := by
@@ -1004,6 +1007,7 @@ private lemma backward_perturbation_strict (sys : ℕ → NominalStepData n m p 
         simp only [Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_assoc]
       rw [heq]
       exact (IsUnit.posDef_transpose_mul_self_iff (hP_hat_tilde_posDef k).isUnit).mpr hstrict_con
+    rw [linearConstraintMatrix_def]
     exact posDef_fromBlocks_of_schur₂₂ hR_posDef hschur_pos
 
 /-- Convex combination of the rank-one trajectory candidate and the backward-Riccati strict
@@ -1114,9 +1118,9 @@ theorem exists_strictly_feasible_from_c_seq
     exact Matrix.PosDef.posSemidef_add
       ((hconstr0_psd k hk i).smul h1α_pos.le) ((hconstr_hat_posDef k hk i).smul hα_pos)
 
-/-- **Theorem 3 (`thm:losslessCase`, Appendix A)**:
-For `Pf.PosDef`, the open-loop finite-horizon problem `\eqref{eq:DP1}` admits a strictly feasible
-input sequence if and only if the convexified SDP `\eqref{eq:relaxedDP1}` is strictly feasible. -/
+/-- **Theorem 2.4 (`thm:losslessCase`, Appendix A)**:
+For `Pf.PosDef`, the open-loop finite-horizon problem Eq. (3) admits a strictly feasible
+input sequence if and only if the convexified SDP Eq. (8) is strictly feasible. -/
 theorem thm_lossless_case (sys : ℕ → NominalStepData n m p r s) (x₀ : Fin n → ℝ)
     {Pf : Matrix (Unit ⊕ Fin n) (Unit ⊕ Fin n) ℝ} (hPf : Pf.PosDef) (N : ℕ) :
     (∃ u : ℕ → Fin m → ℝ, IsNominalStrictlyFeasible sys x₀ N u) ↔
@@ -1154,8 +1158,9 @@ theorem thm_lossless_case (sys : ℕ → NominalStepData n m p r s) (x₀ : Fin 
     let SY : ℝ := ∑ k ∈ Finset.range N, y k ⬝ᵥ y k
     have hSY_nonneg : 0 ≤ SY :=
       Finset.sum_nonneg fun k _ ↦ Finset.sum_nonneg fun j _ ↦ mul_self_nonneg _
-    have hPf_zN_pos : 0 < quadForm Pf (z N) :=
-      (Matrix.posDef_iff_dotProduct_mulVec.mp hPf).2 (augVec_ne_zero (x N))
+    have hPf_zN_pos : 0 < quadForm Pf (z N) := by
+      rw [quadForm_def]
+      exact (Matrix.posDef_iff_dotProduct_mulVec.mp hPf).2 (augVec_ne_zero (x N))
     let M0 : ℝ := max (ε⁻¹ * SY) (quadForm Pf (z N)) + ε⁻¹ + 1
     have hM0_gt_Pf : quadForm Pf (z N) < M0 := by
       have h1 : quadForm Pf (z N) ≤ max (ε⁻¹ * SY) (quadForm Pf (z N)) := le_max_right _ _
@@ -1254,7 +1259,7 @@ theorem thm_lossless_case (sys : ℕ → NominalStepData n m p r s) (x₀ : Fin 
     have hx_eq : ∀ j, nominalState sys x₀ u j = closedLoopState sys x₀ K j := by
       intro j
       induction j with
-      | zero => rfl
+      | zero => rw [nominalState_zero, closedLoopState_zero]
       | succ j ih =>
         rw [nominalState_succ, ih, closedLoopState_succ, clStateMat_mulVec_augVec]
     have hV_le : lyapEval (P k) (nominalState sys x₀ u k) ≤ ν := by
@@ -1280,6 +1285,7 @@ theorem thm_lossless_case (sys : ℕ → NominalStepData n m p r s) (x₀ : Fin 
       have hk_le : k ≤ N := Nat.le_of_lt hk
       induction k with
       | zero =>
+        rw [nominalState_zero]
         exact (prop_preliminary_inequalities (sys 0) (P 0) (hP_symm 0 (Nat.zero_le N))
           (hP_symm 0 (Nat.zero_le N)) (hP_symm N (le_refl N)) hPf_symm
           (K 0) x₀ hν_pos).2.1.mp hinit'
@@ -1322,8 +1328,7 @@ theorem thm_lossless_case (sys : ℕ → NominalStepData n m p r s) (x₀ : Fin 
         lyapEval (P k) (nominalState sys x₀ u k) - ν * (vk ⬝ᵥ vk) := by
       have h1 : (P k *ᵥ zk) ⬝ᵥ (P_tilde k *ᵥ (P k *ᵥ zk)) =
           lyapEval (P k) (nominalState sys x₀ u k) := by
-        rw [hPtP, dotProduct_comm]
-        rfl
+        rw [hPtP, dotProduct_comm, lyapEval_def, quadForm_def]
       have h21 :
           (-(ν • vk)) ⬝ᵥ (tildeClConstrMat (sys k) (P_tilde k) (K_tilde k) i *ᵥ (P k *ᵥ zk)) =
           -(ν * (vk ⬝ᵥ vk)) := by

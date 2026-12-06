@@ -27,34 +27,35 @@ canonical `PaperLib` carriers `InnerProductSpace.IsBesselFamily`,
 
 ## Main declarations
 
-- `Papers.«arxiv-2301.06183».IsFrameSequence`: transparent recall of
+- `Papers.arxiv_2301_06183.IsFrameSequence`: transparent recall of
   `InnerProductSpace.IsFrameSequence ℂ`.
-- `Papers.«arxiv-2301.06183».generatingVectors`: the set $\mathcal{V}(T)$ of vectors $\varphi$
+- `Papers.arxiv_2301_06183.generatingVectors`: the set $\mathcal{V}(T)$ of vectors $\varphi$
   whose orbit $\{T^k \varphi\}_{k=0}^\infty$ forms a Hilbert frame.
-- `Papers.«arxiv-2301.06183».dynamicalFrameOperators`: the class $E(\mathcal{H})$ of bounded
+- `Papers.arxiv_2301_06183.dynamicalFrameOperators`: the class $E(\mathcal{H})$ of bounded
   operators $T$ admitting a cyclic frame orbit.
-- `Papers.«arxiv-2301.06183».operatorResponse`: the rank-one operator response
+- `Papers.arxiv_2301_06183.operatorResponse`: the rank-one operator response
   $\Lambda_g^e(f) = \langle f, g \rangle e = \⟪g, f\⟫_{\mathbb{C}} \bullet e$.
-- `Papers.«arxiv-2301.06183».IsDualFrame`: transparent recall of
+- `Papers.arxiv_2301_06183.IsDualFrame`: transparent recall of
   `InnerProductSpace.IsDualFrame ℂ`.
-- `Papers.«arxiv-2301.06183».CheshmavarDallakiBaradaranConjecture`: the direct-sum cyclic frame
+- `Papers.arxiv_2301_06183.CheshmavarDallakiBaradaranConjecture`: the direct-sum cyclic frame
   orbit decomposition conjecture posed at the end of `arXiv:2301.06183v1`.
 
 ## Source correspondence
 
 From `main.tex` (`arXiv:2301.06183v1`):
 
-- `\label{form1}` (Section 1): `IsFrameSequence`.
-- Section 2 (`\mathcal{V}(T)` and `E(\mathcal{H})`): `generatingVectors`,
+- Definition 1.1 (`main.tex:133–143`, Section 1): `IsFrameSequence`.
+- Section 2 (`\mathcal{V}(T)` and `E(\mathcal{H})`, `main.tex:228–237`): `generatingVectors`,
   `dynamicalFrameOperators`.
-- Section 2 (`\Lambda_g^e`): `operatorResponse`.
-- Section 2 (Corollary on dual frames): `IsDualFrame`.
-- Section 2 (`Conjecture`): `IsDirectlyDecomposableIntoFrameOrbits`,
+- Section 2 (`\Lambda_g^e`, `main.tex:515–523`): `operatorResponse`.
+- Section 2 (Corollary 2.7 on dual frames, `main.tex:692–705`): `IsDualFrame`.
+- Section 2 (Conjecture, `main.tex:798–807`): `IsDirectlyDecomposableIntoFrameOrbits`,
   `CheshmavarDallakiBaradaranConjecture`.
 
 ## Formalization notes
 
-None in this module.
+- **Conjecture (`main.tex:798–807`)**: `IsDirectlyDecomposableIntoFrameOrbits` explicitly requires
+  `∀ n : ℕ, M n ≠ ⊥` to exclude degenerate decompositions such as `H ⊕ {0} ⊕ {0} ⊕ ⋯`.
 -/
 
 public noncomputable section

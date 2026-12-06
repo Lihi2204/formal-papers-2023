@@ -123,7 +123,7 @@ axioms of Gilda Rech Bansimba, Regis Freguin Babindamana, and Basile Guy Richard
   `pointP2_add_pointP3`, `pointP1_add_two_nsmul_pointP2`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2304_07474
 
@@ -140,6 +140,7 @@ structure HyperbolaPointQ (N : ℚ) where
   deriving DecidableEq
 
 /-- The 2-torsion point `O = (0, 0)` on the hyperbola `y ^ 2 = x ^ 2 - 4 * N * x`. -/
+@[expose]
 def originPoint (N : ℚ) : HyperbolaPointQ N := ⟨0, 0, by ring⟩
 
 @[simp] theorem originPoint_x (N : ℚ) : (originPoint N).x = 0 := rfl
@@ -147,6 +148,7 @@ def originPoint (N : ℚ) : HyperbolaPointQ N := ⟨0, 0, by ring⟩
 @[simp] theorem originPoint_y (N : ℚ) : (originPoint N).y = 0 := rfl
 
 /-- The group identity point `P₀ = (4 * N, 0)` on the hyperbola `y ^ 2 = x ^ 2 - 4 * N * x`. -/
+@[expose]
 def identityPoint (N : ℚ) : HyperbolaPointQ N := ⟨4 * N, 0, by ring⟩
 
 @[simp] theorem identityPoint_x (N : ℚ) : (identityPoint N).x = 4 * N := rfl
@@ -170,6 +172,7 @@ instance instNegHyperbolaPointQ (N : ℚ) : Neg (HyperbolaPointQ N) :=
 @[simp] theorem neg_y (N : ℚ) (P : HyperbolaPointQ N) : (-P).y = -P.y := rfl
 
 /-- Addition of two rational points on `HyperbolaPointQ N` for `N ≠ 0`. -/
+@[expose]
 def addOfNeZero {N : ℚ} (hN : N ≠ 0) (P Q : HyperbolaPointQ N) : HyperbolaPointQ N where
   x := ((P.x - 2 * N) * (Q.x - 2 * N) + P.y * Q.y) / (2 * N) + 2 * N
   y := (P.y * (Q.x - 2 * N) + Q.y * (P.x - 2 * N)) / (2 * N)
@@ -226,6 +229,7 @@ instance instAddCommGroupHyperbolaPointQ (N : ℚ) [NeZero N] :
 /-- Explicit multiplicative group isomorphism between `Multiplicative (HyperbolaPointQ N)`
 and `ℚˣ`, sending `(x, y)` to `(x - 2 * N + y) / (2 * N)` with inverse
 `u ↦ (N * (u + u⁻¹) + 2 * N, N * (u - u⁻¹))`. -/
+@[expose]
 def hyperbolaMulEquiv (N : ℚ) [NeZero N] : Multiplicative (HyperbolaPointQ N) ≃* ℚˣ where
   toFun P := Units.mk0 ((P.toAdd.x - 2 * N + P.toAdd.y) / (2 * N)) (by
     intro h0
@@ -342,7 +346,7 @@ theorem originPoint_add_originPoint (N : ℚ) [NeZero N] :
 /-- Membership in `twoTorsionSubgroup N` is equivalent to `2 • P = 0`. -/
 theorem mem_twoTorsionSubgroup_iff_two_nsmul (N : ℚ) [NeZero N] (P : HyperbolaPointQ N) :
     P ∈ twoTorsionSubgroup N ↔ 2 • P = 0 :=
-  Iff.rfl
+  ⟨fun hP => hP, fun hP => hP⟩
 
 /-- Every 2-torsion point on `HyperbolaPointQ N` is either `0 = (4 * N, 0)` or
 `originPoint N = (0, 0)`. -/
@@ -495,6 +499,7 @@ structure HyperbolaPointZ (N : ℤ) where
   deriving DecidableEq
 
 /-- Canonical embedding of an integral hyperbola point into `HyperbolaPointQ (N : ℚ)`. -/
+@[expose]
 def HyperbolaPointZ.toQ {N : ℤ} (P : HyperbolaPointZ N) : HyperbolaPointQ (N : ℚ) where
   x := P.x
   y := P.y
@@ -525,6 +530,7 @@ structure HyperbolaPointPos (N : ℕ) where
   deriving DecidableEq
 
 /-- Canonical embedding of `HyperbolaPointPos N` into `HyperbolaPointZ (N : ℤ)`. -/
+@[expose]
 def HyperbolaPointPos.toZ {N : ℕ} (P : HyperbolaPointPos N) : HyperbolaPointZ (N : ℤ) where
   x := P.x
   y := P.y
@@ -547,6 +553,7 @@ theorem HyperbolaPointPos.toZ_injective {N : ℕ} :
   · exact congrArg HyperbolaPointZ.y h
 
 /-- Canonical embedding of `HyperbolaPointPos N` into `HyperbolaPointQ (N : ℚ)`. -/
+@[expose]
 def HyperbolaPointPos.toQ {N : ℕ} (P : HyperbolaPointPos N) : HyperbolaPointQ (N : ℚ) :=
   P.toZ.toQ
 
@@ -865,6 +872,7 @@ theorem card_hyperbolaPoint_omega (n : ℕ) (hn_odd : Odd n) :
 /-! ### Semiprime Points, Exhaustion, Group Relations, and Closure -/
 
 /-- The identity integral point `P₀ = (4 * N, 0)` in `HyperbolaPointPos N`. -/
+@[expose]
 def pointP0 (N : ℕ) : HyperbolaPointPos N where
   x := 4 * (N : ℤ)
   y := 0
@@ -874,6 +882,7 @@ def pointP0 (N : ℕ) : HyperbolaPointPos N where
 
 /-- The semiprime point `P₁ = ((p + q) ^ 2, p ^ 2 - q ^ 2)` in `HyperbolaPointPos (p * q)`
 for `q ≤ p`. -/
+@[expose]
 def pointP1 (p q : ℕ) (hqp : q ≤ p) : HyperbolaPointPos (p * q) where
   x := ((p : ℤ) + (q : ℤ)) ^ 2
   y := (p : ℤ) ^ 2 - (q : ℤ) ^ 2
@@ -888,6 +897,7 @@ def pointP1 (p q : ℕ) (hqp : q ≤ p) : HyperbolaPointPos (p * q) where
     ring
 
 /-- The semiprime point `P₂ = (p * (q + 1) ^ 2, p * (q ^ 2 - 1))` in `HyperbolaPointPos (p * q)`. -/
+@[expose]
 def pointP2 (p q : ℕ) [NeZero q] : HyperbolaPointPos (p * q) where
   x := (p : ℤ) * ((q : ℤ) + 1) ^ 2
   y := (p : ℤ) * ((q : ℤ) ^ 2 - 1)
@@ -902,6 +912,7 @@ def pointP2 (p q : ℕ) [NeZero q] : HyperbolaPointPos (p * q) where
     ring
 
 /-- The semiprime point `P₃ = (q * (p + 1) ^ 2, q * (p ^ 2 - 1))` in `HyperbolaPointPos (p * q)`. -/
+@[expose]
 def pointP3 (p q : ℕ) [NeZero p] : HyperbolaPointPos (p * q) where
   x := (q : ℤ) * ((p : ℤ) + 1) ^ 2
   y := (q : ℤ) * ((p : ℤ) ^ 2 - 1)
@@ -916,6 +927,7 @@ def pointP3 (p q : ℕ) [NeZero p] : HyperbolaPointPos (p * q) where
     ring
 
 /-- The point `P₄ = ((N + 1) ^ 2, N ^ 2 - 1)` in `HyperbolaPointPos N` for `N ≠ 0`. -/
+@[expose]
 def pointP4 (N : ℕ) [NeZero N] : HyperbolaPointPos N where
   x := ((N : ℤ) + 1) ^ 2
   y := (N : ℤ) ^ 2 - 1

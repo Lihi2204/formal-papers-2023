@@ -12,6 +12,7 @@ module
 
 public import Papers.arxiv_2301_12115.Features
 
+import PaperLib.Probability.PointProcess.EuclideanPointConfig
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.MeasureTheory.Integral.Prod
 
@@ -34,11 +35,11 @@ closed-form analytic expressions on `[0, 1)`, `[1, 2]`, and `[2, 3]`.
   `Papers.arxiv_2301_12115.integral_renyiVectorSum_eq_circleRot_expected`,
   `Papers.arxiv_2301_12115.integral_renyiPairCosSum_eq_expected`: translation and rotation
   reduction of general-interval expectations `𝔼[K(a, b)]`, `𝔼[F(a, b)]`, and `𝔼[E₂(a, b)]`.
-- `Papers.arxiv_2301_12115.expectedRenyiCount_integral_eq`: **Proposition 5**,
+- `Papers.arxiv_2301_12115.expectedRenyiCount_integral_eq`: **Proposition 3**,
   the integral equation `u₁(x) = (2 / (x - 1)) ∫_0^{x - 1} u₁(y) dy + 1` for `x > 1`.
-- `Papers.arxiv_2301_12115.expectedRenyiVectorSum_integral_eq`: **Proposition 6**, the vector
+- `Papers.arxiv_2301_12115.expectedRenyiVectorSum_integral_eq`: **Proposition 4**, the vector
   integral equation for `u₂(x)` on `x > 1`.
-- `Papers.arxiv_2301_12115.expectedRenyiPairCosSum_integral_eq`: **Proposition 7**, the scalar
+- `Papers.arxiv_2301_12115.expectedRenyiPairCosSum_integral_eq`: **Proposition 5**, the scalar
   integral equation for `u₃(x)` on `x > 1`.
 - `Papers.arxiv_2301_12115.circleRot_one_expectedRenyiVectorSum_five_one`: vanishing of the
   second component of `Q(1) u₂(5)` by reflection symmetry of the Rényi process.
@@ -51,11 +52,11 @@ closed-form analytic expressions on `[0, 1)`, `[1, 2]`, and `[2, 3]`.
 ## Source correspondence
 
 - `main.tex` (arXiv:2301.12115v1, Section 3, lines 240–322):
-  - Section 3.1, Proposition 5 (`\label{u1Eqn}`, lines 250–269): `expectedRenyiCount`,
+  - Section 3.1, Proposition 3 (Equation (11), lines 250–269): `expectedRenyiCount`,
     `expectedRenyiCount_integral_eq`, `integral_renyiCount_eq_expectedRenyiCount`.
-  - Section 3.2, Proposition 6 (`\label{u2Eqn}`, lines 276–291): `expectedRenyiVectorSum`,
+  - Section 3.2, Proposition 4 (Equation (12), lines 276–291): `expectedRenyiVectorSum`,
     `expectedRenyiVectorSum_integral_eq`.
-  - Section 3.3, Proposition 7 (`\label{u3Eqn}`, lines 298–321): `expectedRenyiPairCosSum`,
+  - Section 3.3, Proposition 5 (Equation (13), lines 298–321): `expectedRenyiPairCosSum`,
     `pairCosSourceTerm`, `expectedRenyiPairCosSum_integral_eq`.
 - Section 4 (line 357) and Section 5 (line 383): closed-form analytic evaluations on `[0, 3]` and
   mirror symmetry `(Q(1) u₂(5))₁ = 0`.
@@ -70,7 +71,7 @@ public section
 
 namespace Papers.arxiv_2301_12115
 
-open MeasureTheory Set
+open MeasureTheory ProbabilityTheory Set
 
 /-! ### 1. Expected Moments `u₁`, `u₂`, `u₃` and Basic Bounds -/
 
@@ -119,7 +120,7 @@ theorem pairCosSourceTerm_def (x : ℝ) :
 /-- Bochner integrability of `(renyiCount a b · : ℝ)` under `renyiSampleMeasure`. -/
 theorem integrable_renyiCount_real (a b : ℝ) :
     Integrable (fun ω ↦ (renyiCount a b ω : ℝ)) renyiSampleMeasure := by
-  have hmeas : Measurable fun ω : List Bool → ℝ ↦ (renyiCount a b ω : ℝ) :=
+  have hmeas : Measurable fun ω : ℕ → ℝ ↦ (renyiCount a b ω : ℝ) :=
     measurable_from_top.comp (measurable_renyiCount a b)
   refine Integrable.of_bound hmeas.aestronglyMeasurable
     (Nat.floor (b - a) : ℝ) (.of_forall fun ω ↦ ?_)
@@ -149,7 +150,7 @@ theorem expectedRenyiCount_le_floor (x : ℝ) : expectedRenyiCount x ≤ (Nat.fl
   rw [expectedRenyiCount_def]
   calc
     ∫ ω, (renyiCount 0 x ω : ℝ) ∂renyiSampleMeasure ≤
-        ∫ _ : List Bool → ℝ, (Nat.floor x : ℝ) ∂renyiSampleMeasure := by
+        ∫ _ : ℕ → ℝ, (Nat.floor x : ℝ) ∂renyiSampleMeasure := by
       refine integral_mono (integrable_renyiCount_real 0 x) (integrable_const _) fun ω ↦ ?_
       have hle : (renyiCount 0 x ω : ℝ) ≤ (Nat.floor (x - 0) : ℝ) := by
         exact_mod_cast renyiCount_le_floor 0 x ω
@@ -177,7 +178,7 @@ theorem norm_expectedRenyiVectorSum_le_floor (x : ℝ) :
     ‖∫ ω, renyiVectorSum 0 x ω ∂renyiSampleMeasure‖ ≤
         ∫ ω, ‖renyiVectorSum 0 x ω‖ ∂renyiSampleMeasure :=
       norm_integral_le_integral_norm _
-    _ ≤ ∫ _ : List Bool → ℝ, (Nat.floor x : ℝ) ∂renyiSampleMeasure := by
+    _ ≤ ∫ _ : ℕ → ℝ, (Nat.floor x : ℝ) ∂renyiSampleMeasure := by
       refine integral_mono (integrable_renyiVectorSum 0 x).norm (integrable_const _) fun ω ↦ ?_
       simpa using norm_renyiVectorSum_le_floor 0 x ω
     _ = (Nat.floor x : ℝ) := by simp
@@ -203,7 +204,7 @@ theorem abs_expectedRenyiPairCosSum_le (x : ℝ) :
     ‖∫ ω, renyiPairCosSum 0 x ω ∂renyiSampleMeasure‖ ≤
         ∫ ω, ‖renyiPairCosSum 0 x ω‖ ∂renyiSampleMeasure :=
       norm_integral_le_integral_norm _
-    _ ≤ ∫ _ : List Bool → ℝ, (Nat.floor x : ℝ) ^ 2 ∂renyiSampleMeasure := by
+    _ ≤ ∫ _ : ℕ → ℝ, (Nat.floor x : ℝ) ^ 2 ∂renyiSampleMeasure := by
       refine integral_mono (integrable_renyiPairCosSum 0 x).norm (integrable_const _) fun ω ↦ ?_
       rw [Real.norm_eq_abs]
       simpa using abs_renyiPairCosSum_le 0 x ω
@@ -212,19 +213,19 @@ theorem abs_expectedRenyiPairCosSum_le (x : ℝ) :
 /-! ### 2. Interval Integrability and General-Interval Expectations -/
 
 private lemma measurable_expectedRenyiCount : Measurable expectedRenyiCount := by
-  have hmeas : Measurable fun p : ℝ × (List Bool → ℝ) ↦ (renyiCount 0 p.1 p.2 : ℝ) :=
+  have hmeas : Measurable fun p : ℝ × (ℕ → ℝ) ↦ (renyiCount 0 p.1 p.2 : ℝ) :=
     measurable_from_top.comp (measurable_renyiCount_uncurry.comp
       (measurable_const.prodMk (measurable_fst.prodMk measurable_snd)))
   exact hmeas.stronglyMeasurable.integral_prod_right.measurable
 
 private lemma measurable_expectedRenyiVectorSum : Measurable expectedRenyiVectorSum := by
-  have hmeas : Measurable fun p : ℝ × (List Bool → ℝ) ↦ renyiVectorSum 0 p.1 p.2 :=
+  have hmeas : Measurable fun p : ℝ × (ℕ → ℝ) ↦ renyiVectorSum 0 p.1 p.2 :=
     measurable_renyiVectorSum_uncurry.comp
       (measurable_const.prodMk (measurable_fst.prodMk measurable_snd))
   exact hmeas.stronglyMeasurable.integral_prod_right.measurable
 
 private lemma measurable_expectedRenyiPairCosSum : Measurable expectedRenyiPairCosSum := by
-  have hmeas : Measurable fun p : ℝ × (List Bool → ℝ) ↦ renyiPairCosSum 0 p.1 p.2 :=
+  have hmeas : Measurable fun p : ℝ × (ℕ → ℝ) ↦ renyiPairCosSum 0 p.1 p.2 :=
     measurable_renyiPairCosSum_uncurry.comp
       (measurable_const.prodMk (measurable_fst.prodMk measurable_snd))
   exact hmeas.stronglyMeasurable.integral_prod_right.measurable
@@ -324,124 +325,137 @@ theorem integral_renyiPairCosSum_eq_expected (a b : ℝ) :
   rw [expectedRenyiPairCosSum_def]
   simp_rw [renyiPairCosSum_add_right]
 
-/-! ### 3. Integral Equations (Section 3, Propositions 5–7) -/
+/-! ### 3. Integral Equations (Section 3, Propositions 3–5) -/
 
-private lemma integrable_renyiCount_left (a y : ℝ) :
-    Integrable (fun ω ↦ (renyiCount a y (renyiLeftSample ω) : ℝ)) renyiSampleMeasure := by
-  have hmeas : Measurable fun ω : List Bool → ℝ ↦ (renyiCount a y (renyiLeftSample ω) : ℝ) :=
-    measurable_from_top.comp ((measurable_renyiCount a y).comp measurable_renyiLeftSample)
-  refine Integrable.of_bound hmeas.aestronglyMeasurable
-    (Nat.floor (y - a) : ℝ) (.of_forall fun ω ↦ ?_)
-  rw [Real.norm_of_nonneg (Nat.cast_nonneg _)]
-  exact_mod_cast renyiCount_le_floor a y _
+private lemma integrable_condLeft {E : Type*} [NormedAddCommGroup E]
+    [MeasurableSpace E] [BorelSpace E] [SecondCountableTopology E]
+    {a b y : ℝ} (hy : y ∈ Set.Icc a (b - 1)) {Φ : PointConfig ℝ → E} (hΦ : Measurable Φ)
+    {C : ℝ} (hbdd : ∀ S : Finset ℝ, IsValidCarSet a y S → ‖Φ (PointConfig.ofFinset S)‖ ≤ C) :
+    Integrable (fun ω ↦ Φ (renyiPointConfigCondLeft a b y ω)) renyiSampleMeasure :=
+  Integrable.of_bound
+    (hΦ.comp (measurable_renyiPointConfigCondLeft a b y)).aestronglyMeasurable (max C 0)
+    (.of_forall fun ω ↦ by
+      rw [renyiPointConfigCondLeft_def]
+      exact (hbdd _ (isValidCarSet_renyiFinsetCondLeft hy ω)).trans (le_max_left _ _))
 
-private lemma integrable_renyiCount_right (y b : ℝ) :
-    Integrable (fun ω ↦ (renyiCount (y + 1) b (renyiRightSample ω) : ℝ)) renyiSampleMeasure := by
-  have hmeas :
-      Measurable fun ω : List Bool → ℝ ↦ (renyiCount (y + 1) b (renyiRightSample ω) : ℝ) :=
-    measurable_from_top.comp ((measurable_renyiCount (y + 1) b).comp measurable_renyiRightSample)
-  refine Integrable.of_bound hmeas.aestronglyMeasurable
-    (Nat.floor (b - (y + 1)) : ℝ) (.of_forall fun ω ↦ ?_)
-  rw [Real.norm_of_nonneg (Nat.cast_nonneg _)]
-  exact_mod_cast renyiCount_le_floor (y + 1) b _
+private lemma integrable_condRight {E : Type*} [NormedAddCommGroup E]
+    [MeasurableSpace E] [BorelSpace E] [SecondCountableTopology E]
+    {a b y : ℝ} (hy : y ∈ Set.Icc a (b - 1)) {Φ : PointConfig ℝ → E} (hΦ : Measurable Φ)
+    {C : ℝ} (hbdd : ∀ S : Finset ℝ, IsValidCarSet (y + 1) b S → ‖Φ (PointConfig.ofFinset S)‖ ≤ C) :
+    Integrable (fun ω ↦ Φ (renyiPointConfigCondRight a b y ω)) renyiSampleMeasure :=
+  Integrable.of_bound
+    (hΦ.comp (measurable_renyiPointConfigCondRight a b y)).aestronglyMeasurable (max C 0)
+    (.of_forall fun ω ↦ by
+      rw [renyiPointConfigCondRight_def]
+      exact (hbdd _ (isValidCarSet_renyiFinsetCondRight hy ω)).trans (le_max_left _ _))
 
-private lemma integrable_renyiVectorSum_left (a y : ℝ) :
-    Integrable (fun ω ↦ renyiVectorSum a y (renyiLeftSample ω)) renyiSampleMeasure := by
-  refine Integrable.of_bound
-    ((measurable_renyiVectorSum a y).comp measurable_renyiLeftSample).aestronglyMeasurable
-    (Nat.floor (y - a) : ℝ) (.of_forall fun ω ↦ norm_renyiVectorSum_le_floor a y _)
+private lemma integral_condLeft_eq {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [MeasurableSpace E] [BorelSpace E] [SecondCountableTopology E]
+    {a b y : ℝ} (hy : y ∈ Set.Icc a (b - 1)) {Φ : PointConfig ℝ → E} (hΦ : Measurable Φ) :
+    ∫ ω, Φ (renyiPointConfigCondLeft a b y ω) ∂renyiSampleMeasure =
+      ∫ ω, Φ (renyiPointConfig a y ω) ∂renyiSampleMeasure := by
+  calc
+    ∫ ω, Φ (renyiPointConfigCondLeft a b y ω) ∂renyiSampleMeasure =
+        ∫ ξ, Φ ξ ∂(renyiSampleMeasure.map (renyiPointConfigCondLeft a b y)) :=
+      (integral_map (measurable_renyiPointConfigCondLeft a b y).aemeasurable
+        hΦ.aestronglyMeasurable).symm
+    _ = ∫ ξ, Φ ξ ∂(renyiSampleMeasure.map (renyiPointConfig a y)) := by
+      rw [(hasLaw_renyiPointConfig_left hy).map_eq]
+    _ = ∫ ω, Φ (renyiPointConfig a y ω) ∂renyiSampleMeasure :=
+      integral_map (measurable_renyiPointConfig a y).aemeasurable hΦ.aestronglyMeasurable
 
-private lemma integrable_renyiVectorSum_right (y b : ℝ) :
-    Integrable (fun ω ↦ renyiVectorSum (y + 1) b (renyiRightSample ω)) renyiSampleMeasure := by
-  refine Integrable.of_bound
-    ((measurable_renyiVectorSum (y + 1) b).comp measurable_renyiRightSample).aestronglyMeasurable
-    (Nat.floor (b - (y + 1)) : ℝ) (.of_forall fun ω ↦ norm_renyiVectorSum_le_floor (y + 1) b _)
-
-private lemma integrable_renyiPairCosSum_left (a y : ℝ) :
-    Integrable (fun ω ↦ renyiPairCosSum a y (renyiLeftSample ω)) renyiSampleMeasure := by
-  refine Integrable.of_bound
-    ((measurable_renyiPairCosSum a y).comp measurable_renyiLeftSample).aestronglyMeasurable
-    ((Nat.floor (y - a) : ℝ) ^ 2) (.of_forall fun ω ↦ by
-      rw [Real.norm_eq_abs]; exact abs_renyiPairCosSum_le a y _)
-
-private lemma integrable_renyiPairCosSum_right (y b : ℝ) :
-    Integrable (fun ω ↦ renyiPairCosSum (y + 1) b (renyiRightSample ω)) renyiSampleMeasure := by
-  refine Integrable.of_bound
-    ((measurable_renyiPairCosSum (y + 1) b).comp measurable_renyiRightSample).aestronglyMeasurable
-    ((Nat.floor (b - (y + 1)) : ℝ) ^ 2) (.of_forall fun ω ↦ by
-      rw [Real.norm_eq_abs]; exact abs_renyiPairCosSum_le (y + 1) b _)
+private lemma integral_condRight_eq {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [MeasurableSpace E] [BorelSpace E] [SecondCountableTopology E]
+    {a b y : ℝ} (hy : y ∈ Set.Icc a (b - 1)) {Φ : PointConfig ℝ → E} (hΦ : Measurable Φ) :
+    ∫ ω, Φ (renyiPointConfigCondRight a b y ω) ∂renyiSampleMeasure =
+      ∫ ω, Φ (renyiPointConfig (y + 1) b ω) ∂renyiSampleMeasure := by
+  calc
+    ∫ ω, Φ (renyiPointConfigCondRight a b y ω) ∂renyiSampleMeasure =
+        ∫ ξ, Φ ξ ∂(renyiSampleMeasure.map (renyiPointConfigCondRight a b y)) :=
+      (integral_map (measurable_renyiPointConfigCondRight a b y).aemeasurable
+        hΦ.aestronglyMeasurable).symm
+    _ = ∫ ξ, Φ ξ ∂(renyiSampleMeasure.map (renyiPointConfig (y + 1) b)) := by
+      rw [(hasLaw_renyiPointConfig_right hy).map_eq]
+    _ = ∫ ω, Φ (renyiPointConfig (y + 1) b ω) ∂renyiSampleMeasure :=
+      integral_map (measurable_renyiPointConfig (y + 1) b).aemeasurable hΦ.aestronglyMeasurable
 
 private lemma integral_renyiCountCond_zero (x y : ℝ) (hy : y ∈ Set.Icc 0 (x - 1)) :
     ∫ ω, (renyiCountCond 0 x y ω : ℝ) ∂renyiSampleMeasure =
       expectedRenyiCount y + expectedRenyiCount (x - 1 - y) + 1 := by
-  simp_rw [renyiCountCond_splitting hy, Nat.cast_add, Nat.cast_one]
-  have hL := integrable_renyiCount_left 0 y
-  have hR := integrable_renyiCount_right y x
-  rw [integral_add (f := fun ω ↦ (renyiCount 0 y (renyiLeftSample ω) : ℝ) +
-        (renyiCount (y + 1) x (renyiRightSample ω) : ℝ)) (g := fun _ ↦ (1 : ℝ))
-      (hL.add hR) (integrable_const _),
-    integral_add (f := fun ω ↦ (renyiCount 0 y (renyiLeftSample ω) : ℝ))
-      (g := fun ω ↦ (renyiCount (y + 1) x (renyiRightSample ω) : ℝ)) hL hR]
-  have hmL : Measurable fun ω : List Bool → ℝ ↦ (renyiCount 0 y ω : ℝ) :=
-    measurable_from_top.comp (measurable_renyiCount 0 y)
-  have hmR : Measurable fun ω : List Bool → ℝ ↦ (renyiCount (y + 1) x ω : ℝ) :=
-    measurable_from_top.comp (measurable_renyiCount (y + 1) x)
-  have h1 : ∫ ω, (renyiCount 0 y (renyiLeftSample ω) : ℝ) ∂renyiSampleMeasure =
-      ∫ ω, (renyiCount 0 y ω : ℝ) ∂renyiSampleMeasure := by
-    conv_rhs => rw [← measurePreserving_renyiLeftSample.map_eq]
-    exact (integral_map measurable_renyiLeftSample.aemeasurable
-      hmL.aestronglyMeasurable).symm
-  have h2 : ∫ ω, (renyiCount (y + 1) x (renyiRightSample ω) : ℝ) ∂renyiSampleMeasure =
-      ∫ ω, (renyiCount (y + 1) x ω : ℝ) ∂renyiSampleMeasure := by
-    conv_rhs => rw [← measurePreserving_renyiRightSample.map_eq]
-    exact (integral_map measurable_renyiRightSample.aemeasurable
-      hmR.aestronglyMeasurable).symm
-  rw [h1, h2, integral_renyiCount_eq_expectedRenyiCount (y + 1) x, ← expectedRenyiCount_def,
-    integral_const]
+  let Φ_L : PointConfig ℝ → ℝ := fun ξ ↦ (pointConfigCount 0 y ξ : ℝ)
+  let Φ_R : PointConfig ℝ → ℝ := fun ξ ↦ (pointConfigCount (y + 1) x ξ : ℝ)
+  have hmL : Measurable Φ_L := measurable_from_top.comp (measurable_pointConfigCount 0 y)
+  have hmR : Measurable Φ_R := measurable_from_top.comp (measurable_pointConfigCount (y + 1) x)
+  have heq : (fun ω ↦ (renyiCountCond 0 x y ω : ℝ)) =
+      fun ω ↦ Φ_L (renyiPointConfigCondLeft 0 x y ω) +
+        Φ_R (renyiPointConfigCondRight 0 x y ω) + 1 := by
+    funext ω
+    dsimp only [Φ_L, Φ_R]
+    rw [renyiCountCond_splitting hy, Nat.cast_add, Nat.cast_add, Nat.cast_one,
+      renyiPointConfigCondLeft_def, renyiPointConfigCondRight_def,
+      pointConfigCount_ofFinset_subset ((isValidCarSet_def _ _ _).mp
+        (isValidCarSet_renyiFinsetCondLeft hy ω)).1,
+      pointConfigCount_ofFinset_subset ((isValidCarSet_def _ _ _).mp
+        (isValidCarSet_renyiFinsetCondRight hy ω)).1]
+  have hL : Integrable (fun ω ↦ Φ_L (renyiPointConfigCondLeft 0 x y ω)) renyiSampleMeasure :=
+    integrable_condLeft hy hmL (C := (Nat.floor (y - 0) : ℝ)) fun S hS ↦ by
+      dsimp only [Φ_L]
+      rw [pointConfigCount_ofFinset_subset ((isValidCarSet_def _ _ _).mp hS).1,
+        Real.norm_of_nonneg (Nat.cast_nonneg _)]
+      exact_mod_cast card_le_floor_of_isValidCarSet hS
+  have hR : Integrable (fun ω ↦ Φ_R (renyiPointConfigCondRight 0 x y ω)) renyiSampleMeasure :=
+    integrable_condRight hy hmR (C := (Nat.floor (x - (y + 1)) : ℝ)) fun S hS ↦ by
+      dsimp only [Φ_R]
+      rw [pointConfigCount_ofFinset_subset ((isValidCarSet_def _ _ _).mp hS).1,
+        Real.norm_of_nonneg (Nat.cast_nonneg _)]
+      exact_mod_cast card_le_floor_of_isValidCarSet hS
+  rw [heq,
+    integral_add (f := fun ω ↦ Φ_L (renyiPointConfigCondLeft 0 x y ω) +
+        Φ_R (renyiPointConfigCondRight 0 x y ω)) (g := fun _ ↦ (1 : ℝ)) (hL.add hR)
+      (integrable_const _),
+    integral_add (f := fun ω ↦ Φ_L (renyiPointConfigCondLeft 0 x y ω))
+      (g := fun ω ↦ Φ_R (renyiPointConfigCondRight 0 x y ω)) hL hR,
+    integral_condLeft_eq hy hmL, integral_condRight_eq hy hmR, integral_const]
+  have h1 : (fun ω ↦ Φ_L (renyiPointConfig 0 y ω)) = fun ω ↦ (renyiCount 0 y ω : ℝ) := by
+    funext ω; dsimp only [Φ_L]
+    rw [renyiPointConfig_def, pointConfigCount_ofFinset_subset (renyiFinset_subset_Icc 0 y ω),
+      renyiCount_def]
+  have h2 : (fun ω ↦ Φ_R (renyiPointConfig (y + 1) x ω)) =
+      fun ω ↦ (renyiCount (y + 1) x ω : ℝ) := by
+    funext ω; dsimp only [Φ_R]
+    rw [renyiPointConfig_def,
+      pointConfigCount_ofFinset_subset (renyiFinset_subset_Icc (y + 1) x ω), renyiCount_def]
+  rw [h1, h2, integral_renyiCount_eq_expectedRenyiCount (y + 1) x, ← expectedRenyiCount_def]
   have hsub : x - (y + 1) = x - 1 - y := by ring
   rw [hsub]
   simp
 
-/-- **Proposition 5** (`\label{u1Eqn}`, Section 3.1 lines 250–255): for `x > 1`, the expected
+/-- **Proposition 3** (Equation (11), Section 3.1 lines 250–255): for `x > 1`, the expected
 number of parked vehicles `u₁(x) = 𝔼[K(0, x)]` satisfies
 `u₁(x) = (2 / (x - 1)) ∫_0^{x - 1} u₁(y) dy + 1`. -/
 theorem expectedRenyiCount_integral_eq {x : ℝ} (hx : 1 < x) :
     expectedRenyiCount x =
       ((2 / (x - 1)) * ∫ y in (0 : ℝ)..(x - 1), expectedRenyiCount y) + 1 := by
-  have hmeas_sum : Measurable fun p : ℝ × (List Bool → ℝ) × (List Bool → ℝ) ↦
-      ((insert p.1 (renyiFinset 0 p.1 p.2.1 ∪ renyiFinset (p.1 + 1) x p.2.2)).card : ℝ) := by
-    have heq : (fun p : ℝ × (List Bool → ℝ) × (List Bool → ℝ) ↦
-        ((insert p.1 (renyiFinset 0 p.1 p.2.1 ∪ renyiFinset (p.1 + 1) x p.2.2)).card : ℝ)) =
-        fun p ↦ (renyiCount 0 p.1 p.2.1 : ℝ) + (renyiCount (p.1 + 1) x p.2.2 : ℝ) + 1 := by
-      funext p
-      rw [card_insert_union_renyiFinset, Nat.cast_add, Nat.cast_add, Nat.cast_one,
-        renyiCount_def, renyiCount_def]
-    rw [heq]
-    have hm1 : Measurable fun p : ℝ × (List Bool → ℝ) × (List Bool → ℝ) ↦
-        (renyiCount 0 p.1 p.2.1 : ℝ) :=
-      measurable_from_top.comp (measurable_renyiCount_uncurry.comp
-        (measurable_const.prodMk (measurable_fst.prodMk (measurable_fst.comp measurable_snd))))
-    have hm2 : Measurable fun p : ℝ × (List Bool → ℝ) × (List Bool → ℝ) ↦
-        (renyiCount (p.1 + 1) x p.2.2 : ℝ) :=
-      measurable_from_top.comp (measurable_renyiCount_uncurry.comp
-        ((measurable_fst.add measurable_const).prodMk
-          (measurable_const.prodMk (measurable_snd.comp measurable_snd))))
-    exact (hm1.add hm2).add measurable_const
-  have hdis := integral_renyiFinset_eq_intervalIntegral
-    (Φ := fun s : Finset ℝ ↦ (s.card : ℝ)) (a := 0) (b := x) (C := (Nat.floor x : ℝ))
-    (by linarith) hmeas_sum.stronglyMeasurable
-    fun y hy ω₁ ω₂ ↦ by
-      rw [Real.norm_of_nonneg (Nat.cast_nonneg _), card_insert_union_renyiFinset]
-      have hc1 := card_renyiFinset_le_floor 0 y ω₁
-      have hc2 := card_renyiFinset_le_floor (y + 1) x ω₂
-      have hfl : Nat.floor (y - 0) + Nat.floor (x - (y + 1)) + 1 ≤ Nat.floor x :=
-        Nat.le_floor <| by
-          push_cast
-          linarith [Nat.floor_le (by linarith [hy.1] : 0 ≤ y - 0),
-            Nat.floor_le (by linarith [hy.2] : 0 ≤ x - (y + 1))]
-      exact_mod_cast (Nat.add_le_add_right (Nat.add_le_add hc1 hc2) 1).trans hfl
-  simp only [← renyiCount_def, ← renyiCountCond_def, ← expectedRenyiCount_def, sub_zero,
-    smul_eq_mul] at hdis
+  let Φ : PointConfig ℝ → ℝ := fun ξ ↦ (pointConfigCount 0 x ξ : ℝ)
+  have hΦ : Measurable Φ := measurable_from_top.comp (measurable_pointConfigCount 0 x)
+  have hdis := integral_renyiPointConfig_eq_intervalIntegral (Φ := Φ) (a := 0) (b := x)
+    (C := (Nat.floor x : ℝ)) (by linarith) hΦ fun S hS ↦ by
+      dsimp only [Φ]
+      rw [pointConfigCount_ofFinset_subset ((isValidCarSet_def _ _ _).mp hS).1,
+        Real.norm_of_nonneg (Nat.cast_nonneg _)]
+      simpa using (Nat.cast_le (α := ℝ)).mpr (card_le_floor_of_isValidCarSet hS)
+  have heq_lhs : (fun ω ↦ Φ (renyiPointConfig 0 x ω)) = fun ω ↦ (renyiCount 0 x ω : ℝ) := by
+    funext ω; dsimp only [Φ]
+    rw [renyiPointConfig_def, pointConfigCount_ofFinset_subset (renyiFinset_subset_Icc 0 x ω),
+      renyiCount_def]
+  have heq_rhs : ∀ y, (fun ω ↦ Φ (renyiPointConfigCond 0 x y ω)) =
+      fun ω ↦ (renyiCountCond 0 x y ω : ℝ) := fun y ↦ by
+    funext ω; dsimp only [Φ]
+    rw [renyiPointConfigCond_def, renyiPointConfig_def,
+      pointConfigCount_ofFinset_subset (renyiFinset_subset_Icc 0 x _), renyiCountCond_def,
+      renyiCount_def]
+  simp_rw [heq_lhs, heq_rhs] at hdis
+  simp only [← expectedRenyiCount_def, sub_zero, smul_eq_mul] at hdis
   have hcongr :
       ∫ y in (0 : ℝ)..(x - 1), ∫ ω, (renyiCountCond 0 x y ω : ℝ) ∂renyiSampleMeasure =
         ∫ y in (0 : ℝ)..(x - 1),
@@ -462,7 +476,7 @@ theorem expectedRenyiCount_integral_eq {x : ℝ} (hx : 1 < x) :
   field_simp [hne]
   ring
 
-/-- Boundary counterexample for Proposition 5 at `x = 0`: `u₁(0) = 0`, whereas the
+/-- Boundary counterexample for Proposition 3 at `x = 0`: `u₁(0) = 0`, whereas the
 unguarded integral formula `(2 / (x - 1)) ∫_0^{x - 1} u₁(y) dy + 1` evaluates to `1`. -/
 theorem expectedRenyiCount_zero_ne_rhs :
     expectedRenyiCount 0 ≠
@@ -486,31 +500,48 @@ private lemma integral_renyiVectorSumCond_zero (x y : ℝ) (hy : y ∈ Set.Icc 0
     ∫ ω, renyiVectorSumCond 0 x y ω ∂renyiSampleMeasure =
       expectedRenyiVectorSum y +
         circleRot (y + 1) (expectedRenyiVectorSum (x - 1 - y)) + circleVec y := by
-  simp_rw [renyiVectorSumCond_splitting hy]
-  have hL := integrable_renyiVectorSum_left 0 y
-  have hR := integrable_renyiVectorSum_right y x
-  rw [integral_add (f := fun ω ↦ renyiVectorSum 0 y (renyiLeftSample ω) +
-        renyiVectorSum (y + 1) x (renyiRightSample ω)) (g := fun _ ↦ circleVec y)
-      (hL.add hR) (integrable_const _),
-    integral_add (f := fun ω ↦ renyiVectorSum 0 y (renyiLeftSample ω))
-      (g := fun ω ↦ renyiVectorSum (y + 1) x (renyiRightSample ω)) hL hR]
-  have h1 : ∫ ω, renyiVectorSum 0 y (renyiLeftSample ω) ∂renyiSampleMeasure =
-      ∫ ω, renyiVectorSum 0 y ω ∂renyiSampleMeasure := by
-    conv_rhs => rw [← measurePreserving_renyiLeftSample.map_eq]
-    exact (integral_map measurable_renyiLeftSample.aemeasurable
-      (measurable_renyiVectorSum 0 y).aestronglyMeasurable).symm
-  have h2 : ∫ ω, renyiVectorSum (y + 1) x (renyiRightSample ω) ∂renyiSampleMeasure =
-      ∫ ω, renyiVectorSum (y + 1) x ω ∂renyiSampleMeasure := by
-    conv_rhs => rw [← measurePreserving_renyiRightSample.map_eq]
-    exact (integral_map measurable_renyiRightSample.aemeasurable
-      (measurable_renyiVectorSum (y + 1) x).aestronglyMeasurable).symm
-  rw [h1, h2, integral_renyiVectorSum_eq_circleRot_expected (y + 1) x, ← expectedRenyiVectorSum_def,
-    integral_const]
+  let Φ_L := pointConfigCircleVecSum 0 y
+  let Φ_R := pointConfigCircleVecSum (y + 1) x
+  have hmL : Measurable Φ_L := measurable_pointConfigCircleVecSum 0 y
+  have hmR : Measurable Φ_R := measurable_pointConfigCircleVecSum (y + 1) x
+  have heq : renyiVectorSumCond 0 x y =
+      fun ω ↦ Φ_L (renyiPointConfigCondLeft 0 x y ω) +
+        Φ_R (renyiPointConfigCondRight 0 x y ω) + circleVec y := by
+    funext ω
+    dsimp only [Φ_L, Φ_R]
+    rw [renyiVectorSumCond_splitting hy, renyiPointConfigCondLeft_def,
+      renyiPointConfigCondRight_def,
+      pointConfigCircleVecSum_ofFinset_subset ((isValidCarSet_def _ _ _).mp
+        (isValidCarSet_renyiFinsetCondLeft hy ω)).1,
+      pointConfigCircleVecSum_ofFinset_subset ((isValidCarSet_def _ _ _).mp
+        (isValidCarSet_renyiFinsetCondRight hy ω)).1]
+  have hL : Integrable (fun ω ↦ Φ_L (renyiPointConfigCondLeft 0 x y ω)) renyiSampleMeasure :=
+    integrable_condLeft hy hmL (C := (Nat.floor (y - 0) : ℝ)) fun S hS ↦ by
+      dsimp only [Φ_L]
+      rw [pointConfigCircleVecSum_ofFinset_subset ((isValidCarSet_def _ _ _).mp hS).1]
+      exact (norm_finsetCircleVecSum_le S).trans
+        (Nat.cast_le.mpr (card_le_floor_of_isValidCarSet hS))
+  have hR : Integrable (fun ω ↦ Φ_R (renyiPointConfigCondRight 0 x y ω)) renyiSampleMeasure :=
+    integrable_condRight hy hmR (C := (Nat.floor (x - (y + 1)) : ℝ)) fun S hS ↦ by
+      dsimp only [Φ_R]
+      rw [pointConfigCircleVecSum_ofFinset_subset ((isValidCarSet_def _ _ _).mp hS).1]
+      exact (norm_finsetCircleVecSum_le S).trans
+        (Nat.cast_le.mpr (card_le_floor_of_isValidCarSet hS))
+  rw [heq,
+    integral_add (f := fun ω ↦ Φ_L (renyiPointConfigCondLeft 0 x y ω) +
+        Φ_R (renyiPointConfigCondRight 0 x y ω)) (g := fun _ ↦ circleVec y) (hL.add hR)
+      (integrable_const _),
+    integral_add (f := fun ω ↦ Φ_L (renyiPointConfigCondLeft 0 x y ω))
+      (g := fun ω ↦ Φ_R (renyiPointConfigCondRight 0 x y ω)) hL hR,
+    integral_condLeft_eq hy hmL, integral_condRight_eq hy hmR, integral_const]
+  dsimp only [Φ_L, Φ_R]
+  simp_rw [← renyiVectorSum_eq_pointConfigCircleVecSum]
+  rw [integral_renyiVectorSum_eq_circleRot_expected (y + 1) x, ← expectedRenyiVectorSum_def]
   have hsub : x - (y + 1) = x - 1 - y := by ring
   rw [hsub]
   simp
 
-/-- **Proposition 6** (`\label{u2Eqn}`, Section 3.2 lines 276–282): for `x > 1`, the expected
+/-- **Proposition 4** (Equation (12), Section 3.2 lines 276–282): for `x > 1`, the expected
 centre vector sum `u₂(x) = 𝔼[F(0, x)]` satisfies
 `u₂(x) = (1 / (x - 1)) ∫_0^{x - 1} (u₂(y) + Q(x - y) u₂(y) + v(y)) dy`. -/
 theorem expectedRenyiVectorSum_integral_eq {x : ℝ} (hx : 1 < x) :
@@ -574,104 +605,75 @@ theorem expectedRenyiVectorSum_integral_eq {x : ℝ} (hx : 1 < x) :
   have h2 : x - 1 - (x - 1 - y) = y := by ring
   rw [h1, h2]
 
-private lemma integral_inner_renyiVectorSum_left_right (a b y : ℝ) :
-    ∫ ω, inner ℝ (renyiVectorSum a y (renyiLeftSample ω))
-        (renyiVectorSum (y + 1) b (renyiRightSample ω)) ∂renyiSampleMeasure =
+private lemma integral_inner_renyiVectorSum_left_right {a b y : ℝ}
+    (hy : y ∈ Set.Icc a (b - 1)) :
+    ∫ ω, inner ℝ (pointConfigCircleVecSum a y (renyiPointConfigCondLeft a b y ω))
+        (pointConfigCircleVecSum (y + 1) b (renyiPointConfigCondRight a b y ω))
+        ∂renyiSampleMeasure =
       inner ℝ (∫ ω, renyiVectorSum a y ω ∂renyiSampleMeasure)
         (∫ ω, renyiVectorSum (y + 1) b ω ∂renyiSampleMeasure) := by
-  let Φ : EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin 2) → ℝ :=
-    fun q ↦ inner ℝ q.1 q.2
-  have hΦ_cont : Continuous Φ := continuous_fst.inner continuous_snd
-  have hp_meas : Measurable fun ω : List Bool → ℝ ↦
-      (renyiVectorSum a y (renyiLeftSample ω), renyiVectorSum (y + 1) b (renyiRightSample ω)) :=
-    ((measurable_renyiVectorSum a y).comp measurable_renyiLeftSample).prodMk
-      ((measurable_renyiVectorSum (y + 1) b).comp measurable_renyiRightSample)
-  have hmap : renyiSampleMeasure.map (fun ω ↦
-      (renyiVectorSum a y (renyiLeftSample ω), renyiVectorSum (y + 1) b (renyiRightSample ω))) =
-      (renyiSampleMeasure.map (renyiVectorSum a y)).prod
-        (renyiSampleMeasure.map (renyiVectorSum (y + 1) b)) := by
-    have hcomp : (fun ω ↦ (renyiVectorSum a y (renyiLeftSample ω),
-        renyiVectorSum (y + 1) b (renyiRightSample ω))) =
-        Prod.map (renyiVectorSum a y) (renyiVectorSum (y + 1) b) ∘
-          fun ω ↦ (renyiLeftSample ω, renyiRightSample ω) := rfl
-    rw [hcomp, ← Measure.map_map
-        (f := fun ω ↦ (renyiLeftSample ω, renyiRightSample ω))
-        (g := Prod.map (renyiVectorSum a y) (renyiVectorSum (y + 1) b))
+  let Φ : PointConfig ℝ × PointConfig ℝ → ℝ := fun q ↦
+    inner ℝ (pointConfigCircleVecSum a y q.1) (pointConfigCircleVecSum (y + 1) b q.2)
+  have hΦ_meas : Measurable Φ :=
+    (continuous_fst.inner continuous_snd).measurable.comp
+      ((measurable_pointConfigCircleVecSum a y).prodMap
+        (measurable_pointConfigCircleVecSum (y + 1) b))
+  have hm_pair : Measurable fun ω : ℕ → ℝ ↦
+      (renyiPointConfigCondLeft a b y ω, renyiPointConfigCondRight a b y ω) :=
+    (measurable_renyiPointConfigCondLeft a b y).prodMk (measurable_renyiPointConfigCondRight a b y)
+  have hm_prod_map : Measurable (Prod.map (renyiPointConfig a y) (renyiPointConfig (y + 1) b)) :=
+    (measurable_renyiPointConfig a y).prodMap (measurable_renyiPointConfig (y + 1) b)
+  have hint_prod : Integrable (fun p : (ℕ → ℝ) × (ℕ → ℝ) ↦
+        inner ℝ (renyiVectorSum a y p.1) (renyiVectorSum (y + 1) b p.2))
+      (renyiSampleMeasure.prod renyiSampleMeasure) := by
+    have hm : Measurable fun p : (ℕ → ℝ) × (ℕ → ℝ) ↦
+        inner ℝ (renyiVectorSum a y p.1) (renyiVectorSum (y + 1) b p.2) :=
+      (continuous_fst.inner continuous_snd).measurable.comp
         ((measurable_renyiVectorSum a y).prodMap (measurable_renyiVectorSum (y + 1) b))
-        (measurable_renyiLeftSample.prodMk measurable_renyiRightSample),
-      map_renyiLeftSample_renyiRightSample,
-      Measure.map_prod_map _ _ (measurable_renyiVectorSum a y)
-        (measurable_renyiVectorSum (y + 1) b)]
-  have hp1 : IsProbabilityMeasure (renyiSampleMeasure.map (renyiVectorSum a y)) :=
-    ⟨by rw [Measure.map_apply (measurable_renyiVectorSum a y) MeasurableSet.univ]
-        exact measure_univ⟩
-  have hp2 : IsProbabilityMeasure (renyiSampleMeasure.map (renyiVectorSum (y + 1) b)) :=
-    ⟨by rw [Measure.map_apply (measurable_renyiVectorSum (y + 1) b) MeasurableSet.univ]
-        exact measure_univ⟩
-  have hae1 : ∀ᵐ u ∂(renyiSampleMeasure.map (renyiVectorSum a y)),
-      ‖u‖ ≤ (Nat.floor (y - a) : ℝ) := by
-    rw [ae_map_iff (measurable_renyiVectorSum a y).aemeasurable
-      (measurableSet_le measurable_norm measurable_const)]
-    exact .of_forall fun ω ↦ norm_renyiVectorSum_le_floor a y ω
-  have hae2 : ∀ᵐ w ∂(renyiSampleMeasure.map (renyiVectorSum (y + 1) b)),
-      ‖w‖ ≤ (Nat.floor (b - (y + 1)) : ℝ) := by
-    rw [ae_map_iff (measurable_renyiVectorSum (y + 1) b).aemeasurable
-      (measurableSet_le measurable_norm measurable_const)]
-    exact .of_forall fun ω ↦ norm_renyiVectorSum_le_floor (y + 1) b ω
-  have hint_prod : Integrable Φ
-      ((renyiSampleMeasure.map (renyiVectorSum a y)).prod
-        (renyiSampleMeasure.map (renyiVectorSum (y + 1) b))) := by
-    refine Integrable.of_bound hΦ_cont.aestronglyMeasurable
-      ((Nat.floor (y - a) : ℝ) * (Nat.floor (b - (y + 1)) : ℝ)) ?_
-    filter_upwards [Measure.quasiMeasurePreserving_fst.ae hae1,
-      Measure.quasiMeasurePreserving_snd.ae hae2] with q hq1 hq2
+    refine Integrable.of_bound hm.aestronglyMeasurable
+      ((Nat.floor (y - a) : ℝ) * (Nat.floor (b - (y + 1)) : ℝ)) (.of_forall fun p ↦ ?_)
     calc
-      ‖Φ q‖ ≤ ‖q.1‖ * ‖q.2‖ := norm_inner_le_norm q.1 q.2
+      ‖inner ℝ (renyiVectorSum a y p.1) (renyiVectorSum (y + 1) b p.2)‖ ≤
+          ‖renyiVectorSum a y p.1‖ * ‖renyiVectorSum (y + 1) b p.2‖ := norm_inner_le_norm _ _
       _ ≤ (Nat.floor (y - a) : ℝ) * (Nat.floor (b - (y + 1)) : ℝ) :=
-        mul_le_mul hq1 hq2 (norm_nonneg _) (Nat.cast_nonneg _)
-  have hint_id1 : Integrable (fun u : EuclideanSpace ℝ (Fin 2) ↦ u)
-      (renyiSampleMeasure.map (renyiVectorSum a y)) :=
-    Integrable.of_bound aestronglyMeasurable_id (Nat.floor (y - a) : ℝ) hae1
-  have hint_id2 : Integrable (fun w : EuclideanSpace ℝ (Fin 2) ↦ w)
-      (renyiSampleMeasure.map (renyiVectorSum (y + 1) b)) :=
-    Integrable.of_bound aestronglyMeasurable_id (Nat.floor (b - (y + 1)) : ℝ) hae2
-  have h1 : ∫ ω, inner ℝ (renyiVectorSum a y (renyiLeftSample ω))
-        (renyiVectorSum (y + 1) b (renyiRightSample ω)) ∂renyiSampleMeasure =
-      ∫ q, Φ q ∂(renyiSampleMeasure.map (fun ω ↦
-        (renyiVectorSum a y (renyiLeftSample ω),
-          renyiVectorSum (y + 1) b (renyiRightSample ω)))) :=
-    (integral_map hp_meas.aemeasurable hΦ_cont.aestronglyMeasurable).symm
-  rw [h1, hmap, integral_prod Φ hint_prod]
-  have h_inner_right : ∀ u : EuclideanSpace ℝ (Fin 2),
-      ∫ w, Φ (u, w) ∂(renyiSampleMeasure.map (renyiVectorSum (y + 1) b)) =
-        inner ℝ u (∫ w, w ∂(renyiSampleMeasure.map (renyiVectorSum (y + 1) b))) := fun u ↦
-    (innerSL ℝ u).integral_comp_comm hint_id2
+        mul_le_mul (norm_renyiVectorSum_le_floor a y p.1)
+          (norm_renyiVectorSum_le_floor (y + 1) b p.2) (norm_nonneg _) (Nat.cast_nonneg _)
+  have h1 : ∫ ω, Φ (renyiPointConfigCondLeft a b y ω, renyiPointConfigCondRight a b y ω)
+        ∂renyiSampleMeasure =
+      ∫ q, Φ q ∂(renyiSampleMeasure.map fun ω ↦
+        (renyiPointConfigCondLeft a b y ω, renyiPointConfigCondRight a b y ω)) :=
+    (integral_map hm_pair.aemeasurable hΦ_meas.aestronglyMeasurable).symm
+  have hm_pm :
+      (renyiSampleMeasure.map (renyiPointConfig a y)).prod
+          (renyiSampleMeasure.map (renyiPointConfig (y + 1) b)) =
+        (renyiSampleMeasure.prod renyiSampleMeasure).map
+          (Prod.map (renyiPointConfig a y) (renyiPointConfig (y + 1) b)) :=
+    Measure.map_prod_map renyiSampleMeasure renyiSampleMeasure
+      (measurable_renyiPointConfig a y) (measurable_renyiPointConfig (y + 1) b)
+  rw [h1, map_renyiPointConfigCond_left_right hy, hm_pm,
+    integral_map hm_prod_map.aemeasurable hΦ_meas.aestronglyMeasurable]
+  have heq_f : (fun p : (ℕ → ℝ) × (ℕ → ℝ) ↦
+        Φ (Prod.map (renyiPointConfig a y) (renyiPointConfig (y + 1) b) p)) =
+      fun p ↦ inner ℝ (renyiVectorSum a y p.1) (renyiVectorSum (y + 1) b p.2) := by
+    funext p; dsimp only [Φ, Prod.map]
+    rw [← renyiVectorSum_eq_pointConfigCircleVecSum, ← renyiVectorSum_eq_pointConfigCircleVecSum]
+  rw [heq_f, integral_prod _ hint_prod]
+  have h_inner_right : ∀ ω₁ : ℕ → ℝ,
+      ∫ ω₂, inner ℝ (renyiVectorSum a y ω₁) (renyiVectorSum (y + 1) b ω₂) ∂renyiSampleMeasure =
+        inner ℝ (renyiVectorSum a y ω₁) (∫ ω₂, renyiVectorSum (y + 1) b ω₂ ∂renyiSampleMeasure) :=
+    fun ω₁ ↦ (innerSL ℝ (renyiVectorSum a y ω₁)).integral_comp_comm
+      (integrable_renyiVectorSum (y + 1) b)
   simp_rw [h_inner_right]
-  have hid1 : ∫ u, u ∂(renyiSampleMeasure.map (renyiVectorSum a y)) =
-      ∫ ω, renyiVectorSum a y ω ∂renyiSampleMeasure :=
-    integral_map (measurable_renyiVectorSum a y).aemeasurable aestronglyMeasurable_id
-  have hid2 : ∫ w, w ∂(renyiSampleMeasure.map (renyiVectorSum (y + 1) b)) =
-      ∫ ω, renyiVectorSum (y + 1) b ω ∂renyiSampleMeasure :=
-    integral_map (measurable_renyiVectorSum (y + 1) b).aemeasurable aestronglyMeasurable_id
-  rw [hid2]
-  have h_inner_left :
-      ∫ u, inner ℝ u (∫ ω, renyiVectorSum (y + 1) b ω ∂renyiSampleMeasure)
-        ∂(renyiSampleMeasure.map (renyiVectorSum a y)) =
-      inner ℝ (∫ u, u ∂(renyiSampleMeasure.map (renyiVectorSum a y)))
-        (∫ ω, renyiVectorSum (y + 1) b ω ∂renyiSampleMeasure) := by
-    have hflip :
-        (∫ u, inner ℝ u (∫ ω, renyiVectorSum (y + 1) b ω ∂renyiSampleMeasure)
-          ∂(renyiSampleMeasure.map (renyiVectorSum a y))) =
-        ∫ u, innerSL ℝ (∫ ω, renyiVectorSum (y + 1) b ω ∂renyiSampleMeasure) u
-          ∂(renyiSampleMeasure.map (renyiVectorSum a y)) := by
-      refine integral_congr_ae (.of_forall fun u ↦ ?_)
-      dsimp only
-      rw [real_inner_comm]
-      rfl
-    rw [hflip, (innerSL ℝ _).integral_comp_comm hint_id1]
-    exact real_inner_comm (∫ u, u ∂(renyiSampleMeasure.map (renyiVectorSum a y)))
-      (∫ ω, renyiVectorSum (y + 1) b ω ∂renyiSampleMeasure)
-  rw [h_inner_left, hid1]
+  have hflip :
+      (∫ ω₁, inner ℝ (renyiVectorSum a y ω₁)
+          (∫ ω₂, renyiVectorSum (y + 1) b ω₂ ∂renyiSampleMeasure) ∂renyiSampleMeasure) =
+        ∫ ω₁, innerSL ℝ (∫ ω₂, renyiVectorSum (y + 1) b ω₂ ∂renyiSampleMeasure)
+          (renyiVectorSum a y ω₁) ∂renyiSampleMeasure := by
+    refine integral_congr_ae (.of_forall fun ω₁ ↦ ?_)
+    dsimp only; rw [real_inner_comm]; rfl
+  rw [hflip, (innerSL ℝ _).integral_comp_comm (integrable_renyiVectorSum a y)]
+  exact (real_inner_comm (∫ ω, renyiVectorSum (y + 1) b ω ∂renyiSampleMeasure)
+    (∫ ω, renyiVectorSum a y ω ∂renyiSampleMeasure)).symm
 
 private lemma integral_renyiPairCosSumCond_zero (x y : ℝ) (hy : y ∈ Set.Icc 0 (x - 1)) :
     ∫ ω, renyiPairCosSumCond 0 x y ω ∂renyiSampleMeasure =
@@ -680,85 +682,142 @@ private lemma integral_renyiPairCosSumCond_zero (x y : ℝ) (hy : y ∈ Set.Icc 
           (circleRot (y + 1) (expectedRenyiVectorSum (x - 1 - y))) +
         inner ℝ (circleVec y) (expectedRenyiVectorSum y) +
         inner ℝ (circleVec (-1)) (expectedRenyiVectorSum (x - 1 - y)) := by
-  simp_rw [renyiPairCosSumCond_splitting hy]
-  have hE_L := integrable_renyiPairCosSum_left 0 y
-  have hE_R := integrable_renyiPairCosSum_right y x
-  have hF_L := integrable_renyiVectorSum_left 0 y
-  have hF_R := integrable_renyiVectorSum_right y x
-  have hcross : Integrable (fun ω ↦ inner ℝ (renyiVectorSum 0 y (renyiLeftSample ω))
-      (renyiVectorSum (y + 1) x (renyiRightSample ω))) renyiSampleMeasure := by
-    have hm_cross : Measurable fun ω : List Bool → ℝ ↦
-        inner ℝ (renyiVectorSum 0 y (renyiLeftSample ω))
-          (renyiVectorSum (y + 1) x (renyiRightSample ω)) :=
+  let ΦE_L := pointConfigPairCosSum 0 y
+  let ΦE_R := pointConfigPairCosSum (y + 1) x
+  let ΦF_L := pointConfigCircleVecSum 0 y
+  let ΦF_R := pointConfigCircleVecSum (y + 1) x
+  have hmEL : Measurable ΦE_L := measurable_pointConfigPairCosSum 0 y
+  have hmER : Measurable ΦE_R := measurable_pointConfigPairCosSum (y + 1) x
+  have hmFL : Measurable ΦF_L := measurable_pointConfigCircleVecSum 0 y
+  have hmFR : Measurable ΦF_R := measurable_pointConfigCircleVecSum (y + 1) x
+  have hEL_sub (ω : ℕ → ℝ) :
+      finsetCirclePairCosSum (renyiFinsetCondLeft 0 x y ω) =
+        ΦE_L (renyiPointConfigCondLeft 0 x y ω) := by
+    dsimp only [ΦE_L]
+    rw [renyiPointConfigCondLeft_def, pointConfigPairCosSum_ofFinset_subset
+      ((isValidCarSet_def _ _ _).mp (isValidCarSet_renyiFinsetCondLeft hy ω)).1]
+  have hER_sub (ω : ℕ → ℝ) :
+      finsetCirclePairCosSum (renyiFinsetCondRight 0 x y ω) =
+        ΦE_R (renyiPointConfigCondRight 0 x y ω) := by
+    dsimp only [ΦE_R]
+    rw [renyiPointConfigCondRight_def, pointConfigPairCosSum_ofFinset_subset
+      ((isValidCarSet_def _ _ _).mp (isValidCarSet_renyiFinsetCondRight hy ω)).1]
+  have hFL_sub (ω : ℕ → ℝ) :
+      finsetCircleVecSum (renyiFinsetCondLeft 0 x y ω) =
+        ΦF_L (renyiPointConfigCondLeft 0 x y ω) := by
+    dsimp only [ΦF_L]
+    rw [renyiPointConfigCondLeft_def, pointConfigCircleVecSum_ofFinset_subset
+      ((isValidCarSet_def _ _ _).mp (isValidCarSet_renyiFinsetCondLeft hy ω)).1]
+  have hFR_sub (ω : ℕ → ℝ) :
+      finsetCircleVecSum (renyiFinsetCondRight 0 x y ω) =
+        ΦF_R (renyiPointConfigCondRight 0 x y ω) := by
+    dsimp only [ΦF_R]
+    rw [renyiPointConfigCondRight_def, pointConfigCircleVecSum_ofFinset_subset
+      ((isValidCarSet_def _ _ _).mp (isValidCarSet_renyiFinsetCondRight hy ω)).1]
+  have heq : renyiPairCosSumCond 0 x y = fun ω ↦
+      ΦE_L (renyiPointConfigCondLeft 0 x y ω) + ΦE_R (renyiPointConfigCondRight 0 x y ω) +
+        inner ℝ (ΦF_L (renyiPointConfigCondLeft 0 x y ω))
+          (ΦF_R (renyiPointConfigCondRight 0 x y ω)) +
+        inner ℝ (circleVec y)
+          (ΦF_L (renyiPointConfigCondLeft 0 x y ω) + ΦF_R (renyiPointConfigCondRight 0 x y ω)) := by
+    funext ω
+    rw [renyiPairCosSumCond_splitting hy, hEL_sub, hER_sub, hFL_sub, hFR_sub]
+  have hE_L : Integrable (fun ω ↦ ΦE_L (renyiPointConfigCondLeft 0 x y ω)) renyiSampleMeasure :=
+    integrable_condLeft hy hmEL (C := (Nat.floor (y - 0) : ℝ) ^ 2) fun S hS ↦ by
+      dsimp only [ΦE_L]
+      rw [pointConfigPairCosSum_ofFinset_subset ((isValidCarSet_def _ _ _).mp hS).1,
+        Real.norm_eq_abs]
+      refine (abs_finsetCirclePairCosSum_le S).trans ?_
+      have hle : (S.card : ℝ) ≤ (Nat.floor (y - 0) : ℝ) :=
+        Nat.cast_le.mpr (card_le_floor_of_isValidCarSet hS)
+      exact sq_le_sq.mpr (by
+        rw [abs_of_nonneg (Nat.cast_nonneg _), abs_of_nonneg (Nat.cast_nonneg _)]; exact hle)
+  have hE_R :
+      Integrable (fun ω ↦ ΦE_R (renyiPointConfigCondRight 0 x y ω)) renyiSampleMeasure :=
+    integrable_condRight hy hmER (C := (Nat.floor (x - (y + 1)) : ℝ) ^ 2) fun S hS ↦ by
+      dsimp only [ΦE_R]
+      rw [pointConfigPairCosSum_ofFinset_subset ((isValidCarSet_def _ _ _).mp hS).1,
+        Real.norm_eq_abs]
+      refine (abs_finsetCirclePairCosSum_le S).trans ?_
+      have hle : (S.card : ℝ) ≤ (Nat.floor (x - (y + 1)) : ℝ) :=
+        Nat.cast_le.mpr (card_le_floor_of_isValidCarSet hS)
+      exact sq_le_sq.mpr (by
+        rw [abs_of_nonneg (Nat.cast_nonneg _), abs_of_nonneg (Nat.cast_nonneg _)]; exact hle)
+  have hF_L : Integrable (fun ω ↦ ΦF_L (renyiPointConfigCondLeft 0 x y ω)) renyiSampleMeasure :=
+    integrable_condLeft hy hmFL (C := (Nat.floor (y - 0) : ℝ)) fun S hS ↦ by
+      dsimp only [ΦF_L]
+      rw [pointConfigCircleVecSum_ofFinset_subset ((isValidCarSet_def _ _ _).mp hS).1]
+      exact (norm_finsetCircleVecSum_le S).trans
+        (Nat.cast_le.mpr (card_le_floor_of_isValidCarSet hS))
+  have hF_R :
+      Integrable (fun ω ↦ ΦF_R (renyiPointConfigCondRight 0 x y ω)) renyiSampleMeasure :=
+    integrable_condRight hy hmFR (C := (Nat.floor (x - (y + 1)) : ℝ)) fun S hS ↦ by
+      dsimp only [ΦF_R]
+      rw [pointConfigCircleVecSum_ofFinset_subset ((isValidCarSet_def _ _ _).mp hS).1]
+      exact (norm_finsetCircleVecSum_le S).trans
+        (Nat.cast_le.mpr (card_le_floor_of_isValidCarSet hS))
+  have hcross : Integrable (fun ω ↦ inner ℝ (ΦF_L (renyiPointConfigCondLeft 0 x y ω))
+      (ΦF_R (renyiPointConfigCondRight 0 x y ω))) renyiSampleMeasure := by
+    have hm_cross : Measurable fun ω : ℕ → ℝ ↦
+        inner ℝ (ΦF_L (renyiPointConfigCondLeft 0 x y ω))
+          (ΦF_R (renyiPointConfigCondRight 0 x y ω)) :=
       (continuous_fst.inner continuous_snd).measurable.comp
-        (((measurable_renyiVectorSum 0 y).comp measurable_renyiLeftSample).prodMk
-          ((measurable_renyiVectorSum (y + 1) x).comp measurable_renyiRightSample))
+        ((hmFL.comp (measurable_renyiPointConfigCondLeft 0 x y)).prodMk
+          (hmFR.comp (measurable_renyiPointConfigCondRight 0 x y)))
     refine Integrable.of_bound hm_cross.aestronglyMeasurable
       ((Nat.floor (y - 0) : ℝ) * (Nat.floor (x - (y + 1)) : ℝ)) (.of_forall fun ω ↦ ?_)
+    have hL_bnd : ‖ΦF_L (renyiPointConfigCondLeft 0 x y ω)‖ ≤ (Nat.floor (y - 0) : ℝ) := by
+      rw [← hFL_sub ω]
+      exact (norm_finsetCircleVecSum_le _).trans
+        (Nat.cast_le.mpr (card_le_floor_of_isValidCarSet (isValidCarSet_renyiFinsetCondLeft hy ω)))
+    have hR_bnd : ‖ΦF_R (renyiPointConfigCondRight 0 x y ω)‖ ≤ (Nat.floor (x - (y + 1)) : ℝ) := by
+      rw [← hFR_sub ω]
+      exact (norm_finsetCircleVecSum_le _).trans
+        (Nat.cast_le.mpr (card_le_floor_of_isValidCarSet (isValidCarSet_renyiFinsetCondRight hy ω)))
     calc
-      ‖inner ℝ (renyiVectorSum 0 y (renyiLeftSample ω))
-          (renyiVectorSum (y + 1) x (renyiRightSample ω))‖ ≤
-        ‖renyiVectorSum 0 y (renyiLeftSample ω)‖ *
-          ‖renyiVectorSum (y + 1) x (renyiRightSample ω)‖ := norm_inner_le_norm _ _
+      ‖inner ℝ (ΦF_L (renyiPointConfigCondLeft 0 x y ω))
+          (ΦF_R (renyiPointConfigCondRight 0 x y ω))‖ ≤
+        ‖ΦF_L (renyiPointConfigCondLeft 0 x y ω)‖ *
+          ‖ΦF_R (renyiPointConfigCondRight 0 x y ω)‖ := norm_inner_le_norm _ _
       _ ≤ (Nat.floor (y - 0) : ℝ) * (Nat.floor (x - (y + 1)) : ℝ) :=
-        mul_le_mul (norm_renyiVectorSum_le_floor 0 y _)
-          (norm_renyiVectorSum_le_floor (y + 1) x _) (norm_nonneg _) (Nat.cast_nonneg _)
+        mul_le_mul hL_bnd hR_bnd (norm_nonneg _) (Nat.cast_nonneg _)
   have hlin : Integrable (fun ω ↦ inner ℝ (circleVec y)
-      (renyiVectorSum 0 y (renyiLeftSample ω) +
-        renyiVectorSum (y + 1) x (renyiRightSample ω))) renyiSampleMeasure :=
+      (ΦF_L (renyiPointConfigCondLeft 0 x y ω) + ΦF_R (renyiPointConfigCondRight 0 x y ω)))
+      renyiSampleMeasure :=
     (innerSL ℝ (circleVec y)).integrable_comp (hF_L.add hF_R)
-  have hEL_eq : ∫ ω, renyiPairCosSum 0 y (renyiLeftSample ω) ∂renyiSampleMeasure =
-      ∫ ω, renyiPairCosSum 0 y ω ∂renyiSampleMeasure := by
-    conv_rhs => rw [← measurePreserving_renyiLeftSample.map_eq]
-    exact (integral_map measurable_renyiLeftSample.aemeasurable
-      (measurable_renyiPairCosSum 0 y).aestronglyMeasurable).symm
-  have hER_eq : ∫ ω, renyiPairCosSum (y + 1) x (renyiRightSample ω) ∂renyiSampleMeasure =
-      ∫ ω, renyiPairCosSum (y + 1) x ω ∂renyiSampleMeasure := by
-    conv_rhs => rw [← measurePreserving_renyiRightSample.map_eq]
-    exact (integral_map measurable_renyiRightSample.aemeasurable
-      (measurable_renyiPairCosSum (y + 1) x).aestronglyMeasurable).symm
-  have hFL_eq : ∫ ω, renyiVectorSum 0 y (renyiLeftSample ω) ∂renyiSampleMeasure =
-      ∫ ω, renyiVectorSum 0 y ω ∂renyiSampleMeasure := by
-    conv_rhs => rw [← measurePreserving_renyiLeftSample.map_eq]
-    exact (integral_map measurable_renyiLeftSample.aemeasurable
-      (measurable_renyiVectorSum 0 y).aestronglyMeasurable).symm
-  have hFR_eq : ∫ ω, renyiVectorSum (y + 1) x (renyiRightSample ω) ∂renyiSampleMeasure =
-      ∫ ω, renyiVectorSum (y + 1) x ω ∂renyiSampleMeasure := by
-    conv_rhs => rw [← measurePreserving_renyiRightSample.map_eq]
-    exact (integral_map measurable_renyiRightSample.aemeasurable
-      (measurable_renyiVectorSum (y + 1) x).aestronglyMeasurable).symm
   have hlin_eq :
       ∫ ω, inner ℝ (circleVec y)
-          (renyiVectorSum 0 y (renyiLeftSample ω) +
-            renyiVectorSum (y + 1) x (renyiRightSample ω)) ∂renyiSampleMeasure =
+          (ΦF_L (renyiPointConfigCondLeft 0 x y ω) + ΦF_R (renyiPointConfigCondRight 0 x y ω))
+          ∂renyiSampleMeasure =
         inner ℝ (circleVec y)
-          (∫ ω, (renyiVectorSum 0 y (renyiLeftSample ω) +
-            renyiVectorSum (y + 1) x (renyiRightSample ω)) ∂renyiSampleMeasure) :=
+          (∫ ω, (ΦF_L (renyiPointConfigCondLeft 0 x y ω) +
+            ΦF_R (renyiPointConfigCondRight 0 x y ω)) ∂renyiSampleMeasure) :=
     (innerSL ℝ (circleVec y)).integral_comp_comm (hF_L.add hF_R)
-  rw [integral_add (f := fun ω ↦ renyiPairCosSum 0 y (renyiLeftSample ω) +
-        renyiPairCosSum (y + 1) x (renyiRightSample ω) +
-        inner ℝ (renyiVectorSum 0 y (renyiLeftSample ω))
-          (renyiVectorSum (y + 1) x (renyiRightSample ω)))
-      (g := fun ω ↦ inner ℝ (circleVec y) (renyiVectorSum 0 y (renyiLeftSample ω) +
-        renyiVectorSum (y + 1) x (renyiRightSample ω))) ((hE_L.add hE_R).add hcross) hlin,
-    integral_add (f := fun ω ↦ renyiPairCosSum 0 y (renyiLeftSample ω) +
-        renyiPairCosSum (y + 1) x (renyiRightSample ω))
-      (g := fun ω ↦ inner ℝ (renyiVectorSum 0 y (renyiLeftSample ω))
-        (renyiVectorSum (y + 1) x (renyiRightSample ω))) (hE_L.add hE_R) hcross,
-    integral_add (f := fun ω ↦ renyiPairCosSum 0 y (renyiLeftSample ω))
-      (g := fun ω ↦ renyiPairCosSum (y + 1) x (renyiRightSample ω)) hE_L hE_R,
-    hEL_eq, hER_eq, integral_inner_renyiVectorSum_left_right, hlin_eq,
-    integral_add (f := fun ω ↦ renyiVectorSum 0 y (renyiLeftSample ω))
-      (g := fun ω ↦ renyiVectorSum (y + 1) x (renyiRightSample ω)) hF_L hF_R,
-    hFL_eq, hFR_eq,
-    integral_renyiPairCosSum_eq_expected (y + 1) x,
+  rw [heq,
+    integral_add (f := fun ω ↦ ΦE_L (renyiPointConfigCondLeft 0 x y ω) +
+        ΦE_R (renyiPointConfigCondRight 0 x y ω) +
+        inner ℝ (ΦF_L (renyiPointConfigCondLeft 0 x y ω))
+          (ΦF_R (renyiPointConfigCondRight 0 x y ω)))
+      (g := fun ω ↦ inner ℝ (circleVec y)
+        (ΦF_L (renyiPointConfigCondLeft 0 x y ω) + ΦF_R (renyiPointConfigCondRight 0 x y ω)))
+      ((hE_L.add hE_R).add hcross) hlin,
+    integral_add (f := fun ω ↦ ΦE_L (renyiPointConfigCondLeft 0 x y ω) +
+        ΦE_R (renyiPointConfigCondRight 0 x y ω))
+      (g := fun ω ↦ inner ℝ (ΦF_L (renyiPointConfigCondLeft 0 x y ω))
+        (ΦF_R (renyiPointConfigCondRight 0 x y ω))) (hE_L.add hE_R) hcross,
+    integral_add hE_L hE_R, integral_condLeft_eq hy hmEL, integral_condRight_eq hy hmER,
+    integral_inner_renyiVectorSum_left_right hy, hlin_eq, integral_add hF_L hF_R,
+    integral_condLeft_eq hy hmFL, integral_condRight_eq hy hmFR]
+  dsimp only [ΦE_L, ΦE_R, ΦF_L, ΦF_R]
+  simp_rw [← renyiPairCosSum_eq_pointConfigPairCosSum, ← renyiVectorSum_eq_pointConfigCircleVecSum]
+  rw [integral_renyiPairCosSum_eq_expected (y + 1) x,
     integral_renyiVectorSum_eq_circleRot_expected (y + 1) x,
     ← expectedRenyiPairCosSum_def, ← expectedRenyiVectorSum_def]
   have hsub : x - (y + 1) = x - 1 - y := by ring
   rw [hsub, inner_add_right, inner_circleVec_circleRot_add_one]
   ring
 
-/-- **Proposition 7** (`\label{u3Eqn}`, Section 3.3 lines 298–307): for `x > 1`, the expected
+/-- **Proposition 5** (Equation (13), Section 3.3 lines 298–307): for `x > 1`, the expected
 pairwise inner-product sum `u₃(x) = 𝔼[E₂(0, x)]` satisfies
 `u₃(x) = (2 / (x - 1)) ∫_0^{x - 1} u₃(y) dy + g₃(x)`. -/
 theorem expectedRenyiPairCosSum_integral_eq {x : ℝ} (hx : 1 < x) :
@@ -873,7 +932,7 @@ theorem circleRot_one_expectedRenyiVectorSum_five_one :
     have hproj := (EuclideanSpace.proj (𝕜 := ℝ) (ι := Fin 2) 1).integral_comp_comm
       ((circleRot 1).integrable_comp (integrable_renyiVectorSum 0 5))
     exact (congr_arg (fun v : EuclideanSpace ℝ (Fin 2) ↦ v 1) hrot.symm).trans hproj.symm
-  have hm_mir : Measurable fun ω : List Bool → ℝ ↦ (circleRot 1 (renyiVectorSum 0 5 ω)) 1 :=
+  have hm_mir : Measurable fun ω : ℕ → ℝ ↦ (circleRot 1 (renyiVectorSum 0 5 ω)) 1 :=
     (EuclideanSpace.proj (𝕜 := ℝ) (ι := Fin 2) 1).continuous.measurable.comp
       ((circleRot 1).continuous.measurable.comp (measurable_renyiVectorSum 0 5))
   have hmir : (circleRot 1 (expectedRenyiVectorSum 5)) 1 =
@@ -883,8 +942,10 @@ theorem circleRot_one_expectedRenyiVectorSum_five_one :
         ∫ ω, (circleRot 1 (renyiVectorSum 0 5 (renyiMirrorSample ω))) 1 ∂renyiSampleMeasure := by
       conv_lhs => rw [← measurePreserving_renyiMirrorSample.map_eq]
       exact integral_map measurable_renyiMirrorSample.aemeasurable hm_mir.aestronglyMeasurable
-    conv_lhs => rw [h1]
-    simp_rw [circleRot_one_renyiVectorSum_zero_five_mirrorSample_one]
+    have hae : (fun ω ↦ (circleRot 1 (renyiVectorSum 0 5 (renyiMirrorSample ω))) 1)
+        =ᵐ[renyiSampleMeasure] fun ω ↦ -(circleRot 1 (renyiVectorSum 0 5 ω)) 1 :=
+      circleRot_one_renyiVectorSum_zero_five_mirrorSample_one
+    conv_lhs => rw [h1, integral_congr_ae hae]
     exact integral_neg (fun ω ↦ (circleRot 1 (renyiVectorSum 0 5 ω)) 1)
   linarith
 

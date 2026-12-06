@@ -49,7 +49,7 @@ $k$-independence $X \stackrel{k}{\independent} U$ (`Definition 2`) for
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -66,12 +66,14 @@ variable {X Y U : Type*}
 
 /-- Full-data utility-privacy trade-off $G_\epsilon(X, Y)$ (`Eq. (2)`):
 $$G_\epsilon(X, Y) \triangleq \max_{p_{U|XY} : I(X; U) \le \epsilon} I(Y; U).$$ -/
+@[nolint defsWithUnderscore]
 def fullTradeoff [Fintype X] [Fintype Y] (pXY : PMF (X × Y)) (ε : ℝ) : ℝ :=
   sSup { v : ℝ | ∃ W : X × Y → PMF (Fin (Fintype.card (X × Y) + 3)),
     mutualInfo2 (fullXU pXY W) ≤ ε ∧ v = mutualInfo2 (fullYU pXY W) }
 
 /-- Public-data utility-privacy trade-off $g_\epsilon(X, Y)$ (`Eq. (1)`):
 $$g_\epsilon(X, Y) \triangleq \max_{p_{U|Y} : X - Y - U,\; I(X; U) \le \epsilon} I(Y; U).$$ -/
+@[nolint defsWithUnderscore]
 def publicTradeoff [Fintype X] [Fintype Y] (pXY : PMF (X × Y)) (ε : ℝ) : ℝ :=
   sSup { v : ℝ | ∃ W : Y → PMF (Fin (Fintype.card Y + 3)),
     mutualInfo2 (publicXU pXY W) ≤ ε ∧ v = mutualInfo2 (publicYU pXY W) }
@@ -215,6 +217,8 @@ lemma publicTradeoff_le_fullTradeoff [Fintype X] [Fintype Y] (pXY : PMF (X × Y)
   rcases lt_or_ge ε 0 with hε | hε
   · rw [publicTradeoff_of_neg pXY hε, fullTradeoff_of_neg pXY hε]
   · refine publicTradeoff_le hε fun W hW ↦ ?_
+    rw [publicYU_def]
+    rw [publicXU_def] at hW
     exact le_fullTradeoff hW
 
 /-- Universal entropy upper bound: $G_\epsilon(X, Y) \le H(Y)$. -/
@@ -531,6 +535,7 @@ private lemma card_filter_congr {α : Type*} (s : Finset α) {p q : α → Prop}
 
 /-- $k$-independence $X \stackrel{k}{\independent} U$: at least $k$ realizations $x \in \mathcal{X}$
 satisfy $p_{XU}(x, u) = p_X(x) p_U(u)$ for all $u \in \mathcal{U}$. -/
+@[nolint defsWithUnderscore]
 def IsKIndependent [Fintype X] [Fintype U] (pXU : PMF (X × U)) (k : ℕ) : Prop :=
   k ≤ (Finset.univ.filter fun x : X ↦
     ∀ u : U, pmfReal pXU (x, u) = pmfReal (jointFst pXU) x * pmfReal (jointSnd pXU) u).card
@@ -744,7 +749,7 @@ theorem isKIndependent_markov_right [Fintype X] [Fintype U] [Fintype Z]
       exact le_antisymm hle (pmfReal_nonneg _ _)
     rw [h1, h2, mul_zero]
   · have hu_pos : 0 < pmfReal (tripleY pXUZ) u := (pmfReal_pos_iff _ _).2 hu
-    have hmc' := hmc x u z
+    have hmc' := (isMarkovChain_def pXUZ).1 hmc x u z
     have hy_snd : tripleY pXUZ = jointSnd (tripleXY pXUZ) :=
       pmf_ext_real fun y ↦ by simp
     have hxu : pmfReal (tripleXY pXUZ) (x, u) =

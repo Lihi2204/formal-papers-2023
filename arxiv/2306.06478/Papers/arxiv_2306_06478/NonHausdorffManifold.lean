@@ -70,7 +70,7 @@ require Mayer-Vietoris surjectivity (`HasMayerVietorisSurj`); see
 `Papers/arxiv_2306_06478/README.md` (`## Formalization Notes`, §3–§4).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -84,28 +84,28 @@ namespace Papers.arxiv_2306_06478
 section Sectors
 
 /-- First standard basis vector $e_0 = (1, 0, 0, 0) \in \mathbb{R}^4$. -/
-def nhE0 : EuclideanSpace ℝ (Fin 4) :=
+@[expose] def nhE0 : EuclideanSpace ℝ (Fin 4) :=
   EuclideanSpace.single (0 : Fin 4) (1 : ℝ)
 
 /-- Second standard basis vector $e_1 = (0, 1, 0, 0) \in \mathbb{R}^4$. -/
-def nhE1 : EuclideanSpace ℝ (Fin 4) :=
+@[expose] def nhE1 : EuclideanSpace ℝ (Fin 4) :=
   EuclideanSpace.single (1 : Fin 4) (1 : ℝ)
 
 /-- First open convex sector $W_1 = \{z \in \mathbb{R}^4 \mid z_2 > 0 \wedge z_3 > 0\}$. -/
-def nhW1 : Set (EuclideanSpace ℝ (Fin 4)) :=
+@[expose] def nhW1 : Set (EuclideanSpace ℝ (Fin 4)) :=
   {z | 0 < z 2 ∧ 0 < z 3}
 
 /-- Second open convex sector $W_2 = \{z \in \mathbb{R}^4 \mid z_2 < 0 \wedge z_3 > 0\}$. -/
-def nhW2 : Set (EuclideanSpace ℝ (Fin 4)) :=
+@[expose] def nhW2 : Set (EuclideanSpace ℝ (Fin 4)) :=
   {z | z 2 < 0 ∧ 0 < z 3}
 
 /-- Third open convex sector $W_3 = \{z \in \mathbb{R}^4 \mid z_3 < 0\}$. -/
-def nhW3 : Set (EuclideanSpace ℝ (Fin 4)) :=
+@[expose] def nhW3 : Set (EuclideanSpace ℝ (Fin 4)) :=
   {z | z 3 < 0}
 
 /-- Point $(x, y, 0, 0) \in \mathbb{R}^4$ lying in the common boundary of `nhW1`, `nhW2`, and
 `nhW3`. -/
-def nhPlanePt (x y : ℝ) : EuclideanSpace ℝ (Fin 4) :=
+@[expose] def nhPlanePt (x y : ℝ) : EuclideanSpace ℝ (Fin 4) :=
   WithLp.toLp 2 ![x, y, 0, 0]
 
 /-- Membership characterization for `nhW1`. -/
@@ -233,7 +233,7 @@ section Gluing
 
 /-- Gluing relation on $\mathbb{R}^4 \sqcup \mathbb{R}^4$: identifies `inl z` with `inr w` when
 `z ∈ nhW1` and `w = z - nhE0`, or `z ∈ nhW2` and `w = z - nhE1`, or `z ∈ nhW3` and `w = z`. -/
-def nhRel : (EuclideanSpace ℝ (Fin 4) ⊕ EuclideanSpace ℝ (Fin 4)) →
+@[expose] def nhRel : (EuclideanSpace ℝ (Fin 4) ⊕ EuclideanSpace ℝ (Fin 4)) →
     (EuclideanSpace ℝ (Fin 4) ⊕ EuclideanSpace ℝ (Fin 4)) → Prop
   | Sum.inl z, Sum.inl w => z = w
   | Sum.inr z, Sum.inr w => z = w
@@ -282,13 +282,13 @@ theorem nhRel_equivalence : Equivalence nhRel where
             first | exact hx.trans hz.symm | linarith
 
 /-- Setoid on $\mathbb{R}^4 \sqcup \mathbb{R}^4$ associated with `nhRel`. -/
-def nhSetoid : Setoid (EuclideanSpace ℝ (Fin 4) ⊕ EuclideanSpace ℝ (Fin 4)) where
+@[expose] def nhSetoid : Setoid (EuclideanSpace ℝ (Fin 4) ⊕ EuclideanSpace ℝ (Fin 4)) where
   r := nhRel
   iseqv := nhRel_equivalence
 
 /-- Four-dimensional non-Hausdorff diffeological manifold obtained by gluing two copies of
 $\mathbb{R}^4$ along `nhW1`, `nhW2`, and `nhW3`. -/
-def NonHausdorffManifold : Type :=
+@[expose] def NonHausdorffManifold : Type :=
   Quotient nhSetoid
 
 /-- Quotient diffeology on `NonHausdorffManifold` coinduced by the projection from
@@ -299,7 +299,8 @@ instance instDiffeologicalSpaceNonHausdorffManifold :
 
 /-- Canonical quotient projection from $\mathbb{R}^4 \sqcup \mathbb{R}^4$ to
 `NonHausdorffManifold`. -/
-def nhQuotProj : EuclideanSpace ℝ (Fin 4) ⊕ EuclideanSpace ℝ (Fin 4) → NonHausdorffManifold :=
+@[expose] def nhQuotProj :
+    EuclideanSpace ℝ (Fin 4) ⊕ EuclideanSpace ℝ (Fin 4) → NonHausdorffManifold :=
   Quotient.mk nhSetoid
 
 /-- The quotient projection `nhQuotProj` is a subduction. -/
@@ -318,11 +319,11 @@ end Gluing
 section Charts
 
 /-- First injective Euclidean chart $\mathbb{R}^4 \to$ `NonHausdorffManifold`. -/
-def nhChart₀ : EuclideanSpace ℝ (Fin 4) → NonHausdorffManifold :=
+@[expose] def nhChart₀ : EuclideanSpace ℝ (Fin 4) → NonHausdorffManifold :=
   nhQuotProj ∘ Sum.inl
 
 /-- Second injective Euclidean chart $\mathbb{R}^4 \to$ `NonHausdorffManifold`. -/
-def nhChart₁ : EuclideanSpace ℝ (Fin 4) → NonHausdorffManifold :=
+@[expose] def nhChart₁ : EuclideanSpace ℝ (Fin 4) → NonHausdorffManifold :=
   nhQuotProj ∘ Sum.inr
 
 /-- The first chart `nhChart₀` is smooth. -/
@@ -384,15 +385,15 @@ theorem not_t2Space_nonHausdorffManifold :
   exact Set.disjoint_left.mp hUV hzU (nhChart₀_eq_nhChart₁_of_mem_nhW3 hz3 ▸ hzV)
 
 /-- First chart packaged as an `OpenPlot` on `⊤ ⊆ ℝ⁴`. -/
-def nhOpenPlot₀ : OpenPlot NonHausdorffManifold :=
+@[expose] def nhOpenPlot₀ : OpenPlot NonHausdorffManifold :=
   OpenPlot.ofPlot nhChart₀ (dSmooth_nhChart₀ 4 id isPlot_id)
 
 /-- Second chart packaged as an `OpenPlot` on `⊤ ⊆ ℝ⁴`. -/
-def nhOpenPlot₁ : OpenPlot NonHausdorffManifold :=
+@[expose] def nhOpenPlot₁ : OpenPlot NonHausdorffManifold :=
   OpenPlot.ofPlot nhChart₁ (dSmooth_nhChart₁ 4 id isPlot_id)
 
 /-- Two-chart generating family `![nhOpenPlot₀, nhOpenPlot₁]` for `NonHausdorffManifold`. -/
-def nhCharts : Fin 2 → OpenPlot NonHausdorffManifold :=
+@[expose] def nhCharts : Fin 2 → OpenPlot NonHausdorffManifold :=
   ![nhOpenPlot₀, nhOpenPlot₁]
 
 /-- Index `0` of `nhCharts` is `nhOpenPlot₀`. -/
@@ -532,7 +533,7 @@ end Charts
 section ClosedOneForms
 
 /-- Coordinate differential `1`-form $dx_i \in \Omega^1(\mathbb{R}^4)$ for `i : Fin 4`. -/
-def nhCoordForm (i : Fin 4) : RealDifferentialForm 1 (EuclideanSpace ℝ (Fin 4)) :=
+@[expose] def nhCoordForm (i : Fin 4) : RealDifferentialForm 1 (EuclideanSpace ℝ (Fin 4)) :=
   DifferentialForm.pullback (EuclideanSpace.proj (𝕜 := ℝ) i).contDiff.dSmooth DifferentialForm.dx
 
 private def nhProjDSmooth (i : Fin 4) : DSmoothMap (EuclideanSpace ℝ (Fin 4)) ℝ :=

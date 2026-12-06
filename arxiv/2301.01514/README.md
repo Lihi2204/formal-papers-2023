@@ -26,7 +26,7 @@ open-conjecture assumptions:
   - Inexact variable-metric and Euclidean forward-backward subproblem optimality conditions (Eqs. (17) and (19)), guaranteed subproblem solvability on closed nonempty convex sets, Algorithm 1 (`IsTRBCVMFBSeq`), supplementary Lemma 1 (uniform Loewner and Lipschitz bounds on bounded trajectories), supplementary Lemma 2 (block sufficient-decrease inequalities, Eqs. (A2)–(A3)), and Theorem 1 (finite-length global convergence of $(\bm{s}_k, \bm{\pi}_k)_{k \in \mathbb{N}}$ to a critical point $(\widehat{\bm{s}}, \widehat{\bm{\pi}})$ of Problem (5) and convergence of the trend estimate $\widehat{\bm{t}}_k$);
   - The Section IV-B algorithmic specialization to box constraints $C_1 = [0, 100]^N$ and the unit simplex $C_2 = \Delta_L$, proving compactness, semi-algebraicity, and that the closed-form diagonal-weighted box projection and unit-simplex projection (Section IV-B unnumbered display, `main.tex` lines 378–385) satisfy the subproblem conditions (Eqs. (17) and (19)), plus the Section IV-C decibel $\mathrm{SNR}$ and support-restricted $\mathrm{TSNR}$ metrics.
 - **Out-of-scope empirical benchmarks**: The numerical Monte Carlo experiments over 200 noise realizations on synthetic chromatography Datasets A and B ($N = 200$, $L = 21$) reported in Section IV, Table I (`table_results/table_shrinked.tex`), and Section 2 of `supplementary_final.tex` are empirical simulation results rather than mathematical theorems.
-- **Formalization notes**: Two mathematical discrepancies in the compiled source (the unguarded iterate domain in Eq. (14) paired with the omitted $1/q$ power in Eq. (16), and the omitted trajectory boundedness hypothesis in Lemma 1 and Theorem 1) are documented with compiling counterexamples and amended theorems in `## Formalization Notes`.
+- **Formalization notes**: Three mathematical discrepancies in the compiled source (the unguarded iterate domain in Eq. (14) paired with the omitted $1/q$ power in Eq. (16), the omitted trajectory boundedness hypothesis and positive lower curvature safeguard in Lemma 1 and Theorem 1, and the omitted $\gamma_{s,k}, \gamma_{\pi,k} \ge 1$ condition for exact majorant minimizers in Eqs. (17) and (19)) are documented with compiling counterexamples and amended theorems in `## Formalization Notes`.
 
 ## Section-to-Module Mapping
 
@@ -35,13 +35,12 @@ open-conjecture assumptions:
 | General o-minimal & $\mathbb{R}_{\mathrm{an}, \exp}$ nonsmooth KL foundation (Bolte–Daniilidis–Lewis 2007) | `PaperLib.Optimization.VariationalAnalysis.OMinimalKL` | `VariationalAnalysis.IsDefinableEReal`, `VariationalAnalysis.exists_desingularizing_subdiffKL_of_isDefinableEReal`, `VariationalAnalysis.isSubdiffKLFun_of_isDefinableEReal`, `VariationalAnalysis.isSubdiffKLFun_of_isAnExpDefinableEReal_comp` |
 | Sections I, II-A, III-A, IV-C: Observation model (Eq. (1)), zero-padded convolution, BEADS trend & data fidelity (Eqs. (3)–(4)), partial gradients & Lipschitz constants, SNR/TSNR metrics | `Papers.arxiv_2301_01514.Convolution` | `zeroPadSignal`, `convZeroPad`, `observedSignal`, `beadsHighPass`, `estimateTrend`, `dataFidelity`, `grad1DataFidelity`, `grad2DataFidelity`, `lipConst1`, `lipConst2`, `dataFidelityPoly`, `snrDb`, `tsnrDb` |
 | Sections II-B, III-B.1: Smoothed $\ell_{p,\alpha}$ and $\ell_{q,\eta}$ functions (Eqs. (6)–(7)), SPOQ penalty (Eq. (8)), Condition (9), smoothness, local minimizer at $0$, trust-region majorization (Eqs. (13)–(15)) | `Papers.arxiv_2301_01514.SpoqPenalty` | `ellPAlpha`, `ellQEta`, `spoqPenalty`, `SpoqCondition`, `spoqCondition_soot`, `spoqCondition_threeQuarters`, `gradSpoqPenalty`, `exists_lipschitzWith_gradSpoqPenalty`, `isStrictLocalMin_spoqPenalty_zero`, `closedBallComplement`, `mmMetricOp`, `spoqPenalty_majorant_on_closedBallComplement`, `counterexample_unguarded_eq14_and_eq16` |
-| Section III & Supplementary Section 1: Composite objective $\Omega = f + g$ (Eqs. (5), (10)–(12)), $\mathbb{R}_{\mathrm{an}, \exp}$ KL property, TR radius (Eq. (16)), subproblem conditions (Eqs. (17), (19)), Algorithm 1, Lemma 1 & Lemma 2 | `Papers.arxiv_2301_01514.Algorithm` | `smoothObj`, `indicatorObj`, `totalObj`, `zero_mem_limitingSubdiff_totalObj_iff`, `isSubdiffKLFun_totalObj`, `trRadius`, `IsSignalSubproblemSol`, `IsKernelSubproblemSol`, `IsTRBCVMFBSeq`, `exists_tr_bc_vmfb_seq`, `loewner_and_lipConst2_bounds_of_bdd`, `sufficient_decrease_signal`, `sufficient_decrease_kernel`, `sufficient_decrease_step` |
-| Section III-C, Section IV-B & Supplementary Section 1: Global convergence (Theorem 1), majorant minimizers, counterexamples, box/simplex projections (`main.tex` lines 378–385), intended-domain witness | `Papers.arxiv_2301_01514.Convergence` | `tr_bc_vmfb_converges_to_critical`, `tr_bc_vmfb_converges_of_compact`, `tr_bc_vmfb_trend_converges`, `eventually_stopping_criterion_reached`, `isSignalSubproblemSol_of_isMinOn_majorant`, `isKernelSubproblemSol_of_isMinOn_majorant`, `counterexample_unguarded_eq14_totalObj`, `counterexample_unbounded_theorem1`, `boxSet`, `unitSimplexSet`, `mem_unitSimplexSet_iff_nonneg_sum_one`, `boxClampProj`, `isSignalSubproblemSol_boxClampProj`, `isKernelSubproblemSol_unitSimplexProj`, `exists_intended_domain_pendantss_convergence_witness` |
-| Paper umbrella export | `Papers.arxiv_2301_01514` (`Papers/arxiv_2301_01514.lean`) | Re-exports all paper modules and `PaperLib.Optimization.VariationalAnalysis.OMinimalKL` |
+| Section III & Supplementary Section 1: Composite objective $\Omega = f + g$ (Eqs. (5), (10)–(12)), $\mathbb{R}_{\mathrm{an}, \exp}$ KL property, TR radius (Eq. (16)), subproblem conditions (Eqs. (17), (19)), Algorithm 1, Lemma 1 & Lemma 2 | `Papers.arxiv_2301_01514.Algorithm` | `smoothObj`, `indicatorObj`, `totalObj`, `zero_mem_limitingSubdiff_totalObj_iff`, `isSubdiffKLFun_totalObj`, `trRadius`, `IsSignalSubproblemSol`, `IsKernelSubproblemSol`, `IsTRBCVMFBSeq`, `exists_tr_bc_vmfb_seq`, `loewner_and_lipConst2_bounds_of_bdd`, `counterexample_unguarded_lipConst2_zero`, `sufficient_decrease_signal`, `sufficient_decrease_kernel`, `sufficient_decrease_step` |
+| Section III-C, Section IV-B & Supplementary Section 1: Global convergence (Theorem 1), majorant minimizers, counterexamples, box/simplex projections (`main.tex` lines 378–385), intended-domain witness | `Papers.arxiv_2301_01514.Convergence` | `tr_bc_vmfb_converges_to_critical`, `tr_bc_vmfb_converges_of_compact`, `tr_bc_vmfb_trend_converges`, `eventually_stopping_criterion_reached`, `isSignalSubproblemSol_of_isMinOn_majorant`, `isKernelSubproblemSol_of_isMinOn_majorant`, `counterexample_unguarded_eq14_totalObj`, `counterexample_unbounded_theorem1`, `counterexample_exact_majorant_minimizer_lt_one`, `boxSet`, `unitSimplexSet`, `mem_unitSimplexSet_iff_nonneg_sum_one`, `boxClampProj`, `isSignalSubproblemSol_boxClampProj`, `isKernelSubproblemSol_unitSimplexProj`, `exists_intended_domain_pendantss_convergence_witness` |
 
 ## Formalization Notes
 
-This document records two mathematical discrepancies identified during the Lean 4 formalization of
+This document records three mathematical discrepancies identified during the Lean 4 formalization of
 Paul Zheng, Emilie Chouzenoux, and Laurent Duval, *"PENDANTSS: PEnalized Norm-ratios Disentangling
 Additive Noise, Trend and Sparse Spikes"* (`arXiv:2301.01514v1`, compiled files
 `main.tex` and
@@ -54,9 +53,8 @@ amended statements.
 ### 1. Unguarded Expansion-Point Domain in Eq. (14) and Omitted $1/q$ Exponent in Eq. (16)
 
 - **Compiled Source Location (`arXiv:2301.01514v1`)**:
-  `main.tex`, Section III-B.1 (*Signal update*), Eq. (13)
-  (`\label{eq:TR_ballex}`, lines 292–295), Eq. (14) (`\label{eq:maj1}`, lines 297–301), and
-  Eq. (16) (`\label{eq:TRradius}`, lines 314–322).
+  `main.tex`, Section III-B.1 (*Signal update*), Eq. (13) (`main.tex:292–295`),
+  Eq. (14) (`main.tex:297–301`), and Eq. (16) (`main.tex:314–322`).
 - **Source Statement**:
   Eq. (13) defines the $\ell_q$-ball complement for $\rho \in [0, +\infty)$ by
   $$\overline{\mathcal{B}}_{q,\rho} = \left\{\bm{s} = (s_n)_{1 \le n \le N} \in \mathbb{R}^N \;\middle|\; \sum_{n=1}^N |s_n|^q \ge \rho^q \right\}.$$
@@ -109,13 +107,12 @@ amended statements.
 
 ---
 
-### 2. Omitted Trajectory Boundedness Hypothesis in Lemma 1 and Theorem 1
+### 2. Omitted Trajectory Boundedness Hypothesis and Positive Lower Curvature Safeguard in Lemma 1 and Theorem 1
 
 - **Compiled Source Location (`arXiv:2301.01514v1`)**:
-  `main.tex`, Section III-C (*Convergence Result*), Theorem 1
-  (`\label{prop:conv_BD}`, lines 358–361), and
+  `main.tex`, Section III-C (*Convergence Result*), Theorem 1 (`main.tex:358–361`), and
   `supplementary_final.tex`, Section 1 (*Proof of Theorem 1 for
-  Algorithm 1*), Lemma 1 (`\label{lem:1}`, lines 131–143) and line 178.
+  Algorithm 1*), Lemma 1 (`supplementary_final.tex:131–143`, Eq. (A1)) and line 178.
 - **Source Statement**:
   Theorem 1 states: *"Let $(\bm{s}_k)_{k \in \mathbb{N}}$ and $(\bm{\pi}_k)_{k \in \mathbb{N}}$ be
   sequences generated by Alg. 1. If $(C_1, C_2)$ are semi-algebraic sets, and $\nabla f$ is
@@ -139,7 +136,14 @@ amended statements.
   $\overline{\lambda}$ in Lemma 1. When $C_1$ is a closed, nonempty, convex, semi-algebraic set
   that is unbounded, $\nabla f$ can be globally Lipschitz on $\mathbb{R}^N \times \mathbb{R}^L$
   while $\Omega$ strictly decreases along an unbounded ray in $C_1$ and has no critical points.
-- **Compiling Lean Counterexample**:
+  In addition, `main.tex:246` specifies $\Lambda_1(\bm{\pi})$ and $\Lambda_2(\bm{s})$ only as
+  partial-gradient Lipschitz constants without an explicit formula; if one sets
+  $\Lambda_2(\bm{s}) = \|\bm{H}(\cdot \ast \bm{s})\|^2$ without a positive lower safeguard
+  $\Lambda_{\min} > 0$, then at $\bm{s}_k = \bm{0}_N \in [0, 100]^N$ one has
+  $\Lambda_2(\bm{0}_N) = 0$, violating Lemma 1 ($\underline{\lambda} \le \Lambda_2(\bm{s}_k)$ with
+  $\underline{\lambda} > 0$) and making $\Lambda_2(\bm{s}_{k+1})^{-1}$ in Section IV-B
+  (`main.tex:382`) degenerate.
+- **Compiling Lean Counterexamples**:
   `Papers.arxiv_2301_01514.counterexample_unbounded_theorem1` in
   `Papers/arxiv_2301_01514/Convergence.lean` constructs an instance on $\mathbb{R}^1 \times \mathbb{R}^1$
   with $\bm{H} = 0$, $\bm{y} = 0$, $\lambda = 1$, $(p, q, \alpha, \beta, \eta) = (1, 3, 1, 1, 1)$
@@ -149,18 +153,64 @@ amended statements.
   Lipschitz on $\mathbb{R}^1 \times \mathbb{R}^1$ and a valid Algorithm 1 trajectory
   (`IsTRBCVMFBSeq`) exists, yet $\nabla \Psi(s) = s(1 - s)/((s^2 + 1)(1 + s^3)) < 0$ for all
   $s \ge 2$, so `totalObj` has no critical point anywhere in $\mathbb{R}^1 \times \mathbb{R}^1$ and
-  no trajectory can converge to a critical point.
+  no trajectory can converge to a critical point. Moreover,
+  `Papers.arxiv_2301_01514.counterexample_unguarded_lipConst2_zero` in
+  `Papers/arxiv_2301_01514/Algorithm.lean` verifies that at
+  $\bm{s}_0 = (0) \in [0, 100]^1$ with $\bm{H} = \mathbf{Id}_1$ and $\Lambda_{\min} = 0$, the
+  unguarded Lipschitz constant vanishes (`lipConst2 1 0 H s₀ = 0`).
 - **Formalized statement**:
-  In `Papers/arxiv_2301_01514/Algorithm.lean` and `Papers/arxiv_2301_01514/Convergence.lean`,
+  In `Papers/arxiv_2301_01514/Convolution.lean`, `Papers.arxiv_2301_01514.lipConst1` and
+  `Papers.arxiv_2301_01514.lipConst2` take a safeguarded lower bound $\Lambda_{\min} > 0$
+  ($\max(\Lambda_{\min}, \|\bm{H} \circ \cdot\|^2)$). In `Papers/arxiv_2301_01514/Algorithm.lean`
+  and `Papers/arxiv_2301_01514/Convergence.lean`,
   `Papers.arxiv_2301_01514.loewner_and_lipConst2_bounds_of_bdd` (amended Lemma 1) and
   `Papers.arxiv_2301_01514.tr_bc_vmfb_converges_to_critical` (amended Theorem 1) include the
   explicit trajectory boundedness hypothesis
-  `Bornology.IsBounded (Set.range fun k ↦ (s k, π k))` (together with a positive lower safeguard
-  $\Lambda_{\min} > 0$ on $\Lambda_1(\bm{\pi}_k)$ and $\Lambda_2(\bm{s}_k)$ so that
-  $\underline{\lambda} > 0$ holds independently of whether $\bm{H}(\bm{\pi}_k \ast \cdot)$ vanishes
-  at an iterate). When $C_1$ and $C_2$ are compact semi-algebraic sets — as in the Section IV-B
-  choice $C_1 = [0, 100]^N$ and $C_2 = \Delta_L$ — trajectory boundedness holds automatically
+  `Bornology.IsBounded (Set.range fun k ↦ (s k, π k))` and $\Lambda_{\min} > 0$. When $C_1$ and
+  $C_2$ are compact semi-algebraic sets — as in the Section IV-B choice $C_1 = [0, 100]^N$ and
+  $C_2 = \Delta_L$ — trajectory boundedness holds automatically
   (`Papers.arxiv_2301_01514.tr_bc_vmfb_converges_of_compact`).
+
+---
+
+### 3. Step-Size Condition $1 \le \gamma_{s,k}$ and $1 \le \gamma_{\pi,k}$ for Exact Majorant Minimizers
+
+- **Compiled Source Location (`arXiv:2301.01514v1`)**:
+  `main.tex`, Section III-B (*Proposed Trust-Region PENDANTSS algorithm*), Algorithm 1
+  (`main.tex:264`), Eq. (14) (`main.tex:297–301`), Eq. (17) (`main.tex:324–332`), Eq. (18)
+  (`main.tex:335–339`), and Eq. (19) (`main.tex:341–349`).
+- **Source Statement**:
+  Algorithm 1 (`main.tex:264`) requires only $(\gamma_{s,k})_{k \in \mathbb{N}} \in [\underline{\gamma}, 2 - \overline{\gamma}]$
+  and $(\gamma_{\pi,k})_{k \in \mathbb{N}} \in [\underline{\gamma}, 2 - \overline{\gamma}]$ for some
+  $(\underline{\gamma}, \overline{\gamma}) \in (0, +\infty)^2$. Lines 332 and 349 state that, in
+  particular, a minimizer over $C_1$ of the right-hand side of Eq. (14) satisfies Eq. (17), and a
+  minimizer over $C_2$ of the right-hand side of Eq. (18) satisfies Eq. (19).
+- **Discrepancy Analysis**:
+  First-order optimality of an exact minimizer $\bm{s}' \in C_1$ of the majorant in Eq. (14)
+  (which has quadratic weight $1$, corresponding to step size $1$) yields
+  $(\bm{s}' - \bm{s}_k)^\top \nabla_1 f(\bm{s}_k, \bm{\pi}_k) + \|\bm{s}' - \bm{s}_k\|^2_{\bm{A}_{1,\rho}} \le 0$.
+  For this to imply the first inequality in Eq. (17), namely
+  $(\bm{s}' - \bm{s}_k)^\top \nabla_1 f(\bm{s}_k, \bm{\pi}_k) + \gamma_{s,k}^{-1}\|\bm{s}' - \bm{s}_k\|^2_{\bm{A}_{1,\rho}} \le 0$,
+  one needs $\gamma_{s,k}^{-1} \le 1$, i.e., $1 \le \gamma_{s,k}$ (and analogously $1 \le \gamma_{\pi,k}$
+  for Eqs. (18)–(19)). This holds in the paper's Section IV-B setting $\gamma = 1.9$, whereas for
+  $0 < \gamma < 1$ (e.g., $\gamma = 1/2 \in (0, 2)$) the exact minimizer of the quadratic majorant
+  can strictly violate the $\gamma^{-1}$-weighted descent inequality in Eq. (17) or Eq. (19). (By
+  contrast, the $\gamma$-scaled forward-backward projection update exists and solves Eq. (17) / Eq. (19)
+  for all $\gamma > 0$, as formalized in `exists_isSignalSubproblemSol_of_closed_convex` and
+  `exists_isKernelSubproblemSol_of_closed_convex`.)
+- **Compiling Lean Counterexample**:
+  `Papers.arxiv_2301_01514.counterexample_exact_majorant_minimizer_lt_one` in
+  `Papers/arxiv_2301_01514/Convergence.lean` exhibits canonical Section IV-B instances with
+  $\bm{H} = \mathbf{Id}_1$, $\bm{y} = (1)$, SOOT parameters $(1, 2, 1/2, 1, 1)$ satisfying
+  Condition (9), $C_1 = [0, 100]^1$, $C_2 = \Delta_2$, and $\gamma_s = \gamma_\pi = 1/2 \in (0, 2)$
+  where $\bm{s}' = (1/4) \in C_1$ minimizes the Eq. (14) majorant yet violates Eq. (17) for all
+  $\kappa_1 \in \mathbb{R}$, and $\bm{\pi}' = (1/2, 1/2) \in C_2$ minimizes the Eq. (18) majorant yet
+  violates Eq. (19) for all $\kappa_2 \in \mathbb{R}$.
+- **Formalized statement**:
+  In `Papers/arxiv_2301_01514/Convergence.lean`,
+  `Papers.arxiv_2301_01514.isSignalSubproblemSol_of_isMinOn_majorant` and
+  `Papers.arxiv_2301_01514.isKernelSubproblemSol_of_isMinOn_majorant` prove the exact-minimizer
+  implications under the sharp conditions `1 ≤ γ_s` and `1 ≤ γ_π`.
 
 ## Source & Attribution
 

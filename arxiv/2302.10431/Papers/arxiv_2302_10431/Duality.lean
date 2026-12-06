@@ -23,18 +23,20 @@ import Mathlib.Tactic.Linarith
 
 This module establishes weak duality, primal and dual attainment, and strong duality between the
 primal and dual linear programs defining the one-way `ε`-partition bound in Definition 2 of
-`arXiv:2302.10431` (`main.tex:194-218`), using `Matrix.exists_isGreatest_isLeast_dotProduct` from
-`CslibFrontier.Foundations.LinearAlgebra.Matrix.LinearProgramming`.
+`arXiv:2302.10431v1` (`main.tex:194-218`), using `Matrix.exists_isGreatest_isLeast_dotProduct`
+from `CslibFrontier.Foundations.LinearAlgebra.Matrix.LinearProgramming`.
+
+The proofs are developed in full generality for arbitrary multi-output relations
+`R : X → Y → Z → Prop` (`R ⊆ X × Y × Z`), and the partial-function statements for
+`f : X → Y → Option Z` follow directly by specializing `R x y z := f x y = some z`.
 
 ## Main results
 
-* `dual_obj_le_primal_obj`: weak duality between any feasible dual and primal solutions.
-* `exists_optimal_primal_dual`: strong duality and attainment of both primal and dual optima.
-* `oneWayPartitionBound_isLeast`: the one-way partition bound is attained by a feasible primal
-  solution.
-* `oneWayPartitionBound_eq_dual`: strong LP duality `oneWayPartitionBound ε f =
-  oneWayPartitionDual ε f`.
-* `one_le_oneWayPartitionBound`: `1 ≤ oneWayPartitionBound ε f` for nonempty `X` and `Z`.
+* `dual_obj_le_primal_obj_rel` / `dual_obj_le_primal_obj`: weak duality.
+* `exists_optimal_primal_dual_rel` / `exists_optimal_primal_dual`: strong duality and attainment.
+* `oneWayPartitionBoundRel_isLeast` / `oneWayPartitionBound_isLeast`: primal attainment.
+* `oneWayPartitionBoundRel_eq_dual` / `oneWayPartitionBound_eq_dual`: strong LP duality.
+* `one_le_oneWayPartitionBoundRel` / `one_le_oneWayPartitionBound`: `1 ≤ prt^1_ε`.
 -/
 
 public section
@@ -43,16 +45,16 @@ namespace Papers.arxiv_2302_10431
 
 open Matrix
 
-section Duality
+section DualityRel
 
 variable {X Y Z : Type*} [Fintype X] [Fintype Y] [Fintype Z]
 
-/-- Weak duality for the one-way partition bound linear program: every feasible dual solution has
-objective at most the objective of any feasible primal solution. -/
-theorem dual_obj_le_primal_obj {ε : ℝ} {f : X → Y → Option Z}
+/-- Weak duality for the one-way partition bound linear program on a general relation `R`:
+every feasible dual solution has objective at most that of any feasible primal solution. -/
+theorem dual_obj_le_primal_obj_rel {ε : ℝ} {R : X → Y → Z → Prop}
     {s : PrimalSolution X Y Z} {d : DualSolution X Y Z}
-    (hs : s.IsFeasible ε f) (hd : d.IsFeasible f) :
-    d.obj ε f ≤ s.obj := by
+    (hs : s.IsFeasibleRel ε R) (hd : d.IsFeasibleRel R) :
+    d.objRel ε R ≤ s.obj := by
   classical
   have hs1 := hs.cover
   have hs2 := hs.marginal
@@ -63,59 +65,47 @@ theorem dual_obj_le_primal_obj {ε : ℝ} {f : X → Y → Option Z}
   have hd2 := hd.sum_lamSet_le
   have hd3 := hd.mu_nonneg
   have hstep1 :
-      ∑ p : X × Y with (f p.1 p.2).isSome, (1 - ε) * d.mu p.1 p.2 ≤
-        ∑ p : X × Y with (f p.1 p.2).isSome,
+      (∑ p : X × Y with ∃ z : Z, R p.1 p.2 z, (1 - ε) * d.mu p.1 p.2) ≤
+        ∑ p : X × Y with ∃ z : Z, R p.1 p.2 z,
           (∑ A : Finset X with p.1 ∈ A,
-            ∑ z : Z with f p.1 p.2 = some z, s.wOut A p.2 z) * d.mu p.1 p.2 := by
+            ∑ z : Z with R p.1 p.2 z, s.wOut A p.2 z) * d.mu p.1 p.2 := by
     refine Finset.sum_le_sum fun p hp => ?_
     simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hp
-    obtain ⟨z, hz⟩ := Option.isSome_iff_exists.mp hp
-    have hinner :
-        (∑ A : Finset X with p.1 ∈ A, ∑ z' : Z with f p.1 p.2 = some z', s.wOut A p.2 z') =
-          ∑ A : Finset X with p.1 ∈ A, s.wOut A p.2 z := by
-      refine Finset.sum_congr rfl fun A _ => ?_
-      rw [Finset.sum_eq_single z]
-      · intro z' hz' hne
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and, hz, Option.some.injEq] at hz'
-        exact absurd hz'.symm hne
-      · intro hz'
-        simp [hz] at hz'
-    rw [hinner]
-    have hfeas : 1 - ε ≤ ∑ A : Finset X with p.1 ∈ A, s.wOut A p.2 z := by
-      convert hs3 p.1 p.2 z hz
+    have hfeas : 1 - ε ≤
+        ∑ A : Finset X with p.1 ∈ A, ∑ z : Z with R p.1 p.2 z, s.wOut A p.2 z := by
+      convert hs3 p.1 p.2 hp
     exact mul_le_mul_of_nonneg_right hfeas (hd3 p.1 p.2)
   have hstep2 :
-      (∑ p : X × Y with (f p.1 p.2).isSome,
+      (∑ p : X × Y with ∃ z : Z, R p.1 p.2 z,
         (∑ A : Finset X with p.1 ∈ A,
-          ∑ z : Z with f p.1 p.2 = some z, s.wOut A p.2 z) * d.mu p.1 p.2) =
+          ∑ z : Z with R p.1 p.2 z, s.wOut A p.2 z) * d.mu p.1 p.2) =
       ∑ A : Finset X, ∑ y : Y, ∑ z : Z,
-        s.wOut A y z * (∑ x ∈ A with f x y = some z, d.mu x y) := by
+        s.wOut A y z * (∑ x ∈ A with R x y z, d.mu x y) := by
     simp_rw [Finset.sum_mul, Finset.mul_sum]
     have hL :
-        (∑ p : X × Y with (f p.1 p.2).isSome, ∑ A : Finset X with p.1 ∈ A,
-          ∑ z : Z with f p.1 p.2 = some z, s.wOut A p.2 z * d.mu p.1 p.2) =
+        (∑ p : X × Y with ∃ z : Z, R p.1 p.2 z, ∑ A : Finset X with p.1 ∈ A,
+          ∑ z : Z with R p.1 p.2 z, s.wOut A p.2 z * d.mu p.1 p.2) =
         ∑ x : X, ∑ y : Y, ∑ A : Finset X, ∑ z : Z,
-          if x ∈ A ∧ f x y = some z then s.wOut A y z * d.mu x y else 0 := by
+          if x ∈ A ∧ R x y z then s.wOut A y z * d.mu x y else 0 := by
       rw [Finset.sum_filter, Fintype.sum_prod_type]
       refine Finset.sum_congr rfl fun x _ => Finset.sum_congr rfl fun y _ => ?_
-      by_cases hsome : (f x y).isSome
-      · simp only [hsome, ↓reduceIte, Finset.sum_filter]
+      by_cases hex : ∃ z : Z, R x y z
+      · simp only [hex, ↓reduceIte, Finset.sum_filter]
         refine Finset.sum_congr rfl fun A _ => ?_
         by_cases hxA : x ∈ A
         · simp [hxA]
         · simp [hxA]
-      · simp only [hsome, Bool.false_eq_true, ↓reduceIte]
+      · simp only [hex, ↓reduceIte]
         symm
         refine Finset.sum_eq_zero fun A _ => Finset.sum_eq_zero fun z _ => ?_
         split_ifs with hcond
-        · exfalso
-          simp [hcond.2] at hsome
+        · exact absurd ⟨z, hcond.2⟩ hex
         · rfl
     have hR :
         (∑ A : Finset X, ∑ y : Y, ∑ z : Z,
-          ∑ x ∈ A with f x y = some z, s.wOut A y z * d.mu x y) =
+          ∑ x ∈ A with R x y z, s.wOut A y z * d.mu x y) =
         ∑ A : Finset X, ∑ y : Y, ∑ z : Z, ∑ x : X,
-          if x ∈ A ∧ f x y = some z then s.wOut A y z * d.mu x y else 0 := by
+          if x ∈ A ∧ R x y z then s.wOut A y z * d.mu x y else 0 := by
       refine Finset.sum_congr rfl fun A _ => Finset.sum_congr rfl fun y _ =>
         Finset.sum_congr rfl fun z _ => ?_
       rw [Finset.sum_filter]
@@ -130,12 +120,12 @@ theorem dual_obj_le_primal_obj {ε : ℝ} {f : X → Y → Option Z}
     rw [Finset.sum_comm]
   have hstep3 :
       (∑ A : Finset X, ∑ y : Y, ∑ z : Z,
-        s.wOut A y z * (∑ x ∈ A with f x y = some z, d.mu x y)) ≤
+        s.wOut A y z * (∑ x ∈ A with R x y z, d.mu x y)) ≤
       ∑ A : Finset X, s.wSet A * (∑ y : Y, d.lamSet A y) := by
     refine Finset.sum_le_sum fun A _ => ?_
     rw [Finset.mul_sum]
     refine Finset.sum_le_sum fun y _ => ?_
-    calc ∑ z : Z, s.wOut A y z * (∑ x ∈ A with f x y = some z, d.mu x y)
+    calc ∑ z : Z, s.wOut A y z * (∑ x ∈ A with R x y z, d.mu x y)
         ≤ ∑ z : Z, s.wOut A y z * d.lamSet A y := by
           refine Finset.sum_le_sum fun z _ =>
             mul_le_mul_of_nonneg_left (by convert hd1 A y z) (hs5 A y z)
@@ -167,7 +157,13 @@ theorem dual_obj_le_primal_obj {ε : ℝ} {f : X → Y → Option Z}
           refine Finset.sum_congr rfl fun x _ => ?_
           have hx1 : (∑ A : Finset X with x ∈ A, s.wSet A) = 1 := by convert hs1 x
           rw [hx1, one_mul]
-  rw [DualSolution.obj_eq]
+  rw [DualSolution.objRel_eq]
+  have hstep1_eq :
+      (let := Classical.decPred (fun p : X × Y => ∃ z : Z, R p.1 p.2 z)
+       ∑ p : X × Y with ∃ z : Z, R p.1 p.2 z, (1 - ε) * d.mu p.1 p.2) =
+      ∑ p : X × Y with ∃ z : Z, R p.1 p.2 z, (1 - ε) * d.mu p.1 p.2 :=
+    Finset.sum_congr (by ext p; simp) fun _ _ => rfl
+  rw [hstep1_eq]
   linarith
 
 /-! ### Matrix encoding for strong LP duality -/
@@ -175,15 +171,15 @@ theorem dual_obj_le_primal_obj {ε : ℝ} {f : X → Y → Option Z}
 private abbrev LPIdxRow (X Y Z : Type*) := (Finset X × Y × Z) ⊕ Finset X ⊕ (X × Y)
 private abbrev LPIdxCol (X Y : Type*) := (X × Y) ⊕ (Finset X × Y) ⊕ X
 
-private noncomputable def lpMatrix (f : X → Y → Option Z) :
+private noncomputable def lpMatrixRel (R : X → Y → Z → Prop) :
     Matrix (LPIdxRow X Y Z) (LPIdxCol X Y) ℝ :=
   let := Classical.decEq X
   let := Classical.decEq Y
-  let := Classical.decEq Z
+  let := Classical.propDecidable
   fun i j =>
     match i, j with
     | .inl (A, y, z), .inl (x, y') =>
-        if y' = y ∧ x ∈ A ∧ f x y = some z then 1 else 0
+        if y' = y ∧ x ∈ A ∧ R x y z then 1 else 0
     | .inl (A, y, _), .inr (.inl (A', y')) =>
         if A' = A ∧ y' = y then -1 else 0
     | .inl _, .inr (.inr _) => 0
@@ -201,8 +197,10 @@ private def lpRhs : LPIdxRow X Y Z → ℝ
   | .inr (.inl _) => 1
   | .inr (.inr _) => 0
 
-private def lpObj (ε : ℝ) (f : X → Y → Option Z) : LPIdxCol X Y → ℝ
-  | .inl (x, y) => if (f x y).isSome then 1 - ε else 0
+private noncomputable def lpObjRel (ε : ℝ) (R : X → Y → Z → Prop) : LPIdxCol X Y → ℝ :=
+  let := Classical.propDecidable
+  fun
+  | .inl (x, y) => if ∃ z : Z, R x y z then 1 - ε else 0
   | .inr (.inl _) => 0
   | .inr (.inr _) => -1
 
@@ -216,29 +214,30 @@ private def decodeDual (v : LPIdxCol X Y → ℝ) : DualSolution X Y Z where
   lamSet A y := v (.inr (.inl (A, y)))
   lamX x := v (.inr (.inr x))
 
-private noncomputable def encodePrimal (ε : ℝ) (f : X → Y → Option Z)
+private noncomputable def encodePrimalRel (ε : ℝ) (R : X → Y → Z → Prop)
     (s : PrimalSolution X Y Z) : LPIdxRow X Y Z → ℝ :=
   let := Classical.decEq X
+  let := Classical.propDecidable
   fun
   | .inl (A, y, z) => s.wOut A y z
   | .inr (.inl A) => s.wSet A
   | .inr (.inr (x, y)) =>
-      match f x y with
-      | some z => (∑ A : Finset X with x ∈ A, s.wOut A y z) - (1 - ε)
-      | none => 0
+      if ∃ _z : Z, R x y _z then
+        (∑ A : Finset X with x ∈ A, ∑ z : Z with R x y z, s.wOut A y z) - (1 - ε)
+      else 0
 
 private def decodePrimal (u : LPIdxRow X Y Z → ℝ) : PrimalSolution X Y Z where
   wSet A := u (.inr (.inl A))
   wOut A y z := u (.inl (A, y, z))
 
 omit [Fintype Z] in
-private theorem lpObj_dotProduct_encodeDual (ε : ℝ) (f : X → Y → Option Z)
+private theorem lpObjRel_dotProduct_encodeDual (ε : ℝ) (R : X → Y → Z → Prop)
     (d : DualSolution X Y Z) :
-    lpObj ε f ⬝ᵥ encodeDual d = d.obj ε f := by
+    lpObjRel ε R ⬝ᵥ encodeDual d = d.objRel ε R := by
   classical
-  rw [DualSolution.obj_eq]
-  simp only [dotProduct, Fintype.sum_sum_type, lpObj, encodeDual, zero_mul, Finset.sum_const_zero,
-    zero_add, neg_mul, one_mul, Finset.sum_neg_distrib]
+  rw [DualSolution.objRel_eq]
+  simp only [dotProduct, Fintype.sum_sum_type, lpObjRel, encodeDual, zero_mul,
+    Finset.sum_const_zero, zero_add, neg_mul, one_mul, Finset.sum_neg_distrib]
   rw [sub_eq_add_neg]
   congr 1
   rw [Finset.sum_filter]
@@ -246,32 +245,29 @@ private theorem lpObj_dotProduct_encodeDual (ε : ℝ) (f : X → Y → Option Z
   split_ifs <;> simp
 
 omit [Fintype Z] in
-private theorem lpMatrix_mulVec_encodeDual_le_iff [Nonempty Z] (f : X → Y → Option Z)
+private theorem lpMatrixRel_mulVec_encodeDual_le_iff [Nonempty Z] (R : X → Y → Z → Prop)
     (d : DualSolution X Y Z) :
-    lpMatrix f *ᵥ encodeDual d ≤ lpRhs ↔ d.IsFeasible f := by
+    lpMatrixRel R *ᵥ encodeDual d ≤ lpRhs ↔ d.IsFeasibleRel R := by
   classical
   have hrow1 (A : Finset X) (y : Y) (z : Z) :
-      (lpMatrix f *ᵥ encodeDual d) (.inl (A, y, z)) =
-        (∑ x ∈ A with f x y = some z, d.mu x y) - d.lamSet A y := by
-    simp only [Matrix.mulVec, dotProduct, Fintype.sum_sum_type, lpMatrix, encodeDual, zero_mul,
+      (lpMatrixRel R *ᵥ encodeDual d) (.inl (A, y, z)) =
+        (∑ x ∈ A with R x y z, d.mu x y) - d.lamSet A y := by
+    simp only [Matrix.mulVec, dotProduct, Fintype.sum_sum_type, lpMatrixRel, encodeDual, zero_mul,
       Finset.sum_const_zero, add_zero]
     rw [sub_eq_add_neg]
     congr 1
     · rw [Fintype.sum_prod_type]
-      have hsub :
-          (∑ x : X, ∑ y' : Y,
-            (if y' = y ∧ x ∈ A ∧ f x y = some z then (1 : ℝ) else 0) * d.mu x y') =
-          ∑ x : X, if x ∈ A ∧ f x y = some z then d.mu x y else 0 := by
-        refine Finset.sum_congr rfl fun x _ => ?_
+      trans (∑ x : X, if x ∈ A ∧ R x y z then d.mu x y else 0)
+      · refine Finset.sum_congr rfl fun x _ => ?_
+        dsimp only
         rw [Finset.sum_eq_single y]
-        · by_cases h : x ∈ A ∧ f x y = some z <;> simp [h]
+        · by_cases h : x ∈ A ∧ R x y z <;> simp [h]
         · intro y' _ hy'
           simp [hy']
         · intro hy; exact absurd (Finset.mem_univ y) hy
-      rw [hsub, Finset.sum_filter]
-      rw [← Finset.sum_subset (Finset.subset_univ A)]
-      · refine Finset.sum_congr rfl fun x hx => by simp [hx]
-      · intro x _ hx; simp [hx]
+      · rw [Finset.sum_filter, ← Finset.sum_subset (Finset.subset_univ A)]
+        · refine Finset.sum_congr rfl fun x hx => by simp [hx]
+        · intro x _ hx; simp [hx]
     · rw [Finset.sum_eq_single (A, y)]
       · simp
       · intro p _ hp
@@ -279,9 +275,9 @@ private theorem lpMatrix_mulVec_encodeDual_le_iff [Nonempty Z] (f : X → Y → 
         simp [this]
       · intro h; exact absurd (Finset.mem_univ (A, y)) h
   have hrow2 (A : Finset X) :
-      (lpMatrix f *ᵥ encodeDual d) (.inr (.inl A)) =
+      (lpMatrixRel R *ᵥ encodeDual d) (.inr (.inl A)) =
         (∑ y : Y, d.lamSet A y) - ∑ x ∈ A, d.lamX x := by
-    simp only [Matrix.mulVec, dotProduct, Fintype.sum_sum_type, lpMatrix, encodeDual, zero_mul,
+    simp only [Matrix.mulVec, dotProduct, Fintype.sum_sum_type, lpMatrixRel, encodeDual, zero_mul,
       Finset.sum_const_zero, zero_add]
     rw [sub_eq_add_neg]
     congr 1
@@ -294,8 +290,8 @@ private theorem lpMatrix_mulVec_encodeDual_le_iff [Nonempty Z] (f : X → Y → 
       · refine Finset.sum_congr rfl fun x hx => by simp [hx]
       · intro x _ hx; simp [hx]
   have hrow3 (x : X) (y : Y) :
-      (lpMatrix f *ᵥ encodeDual d) (.inr (.inr (x, y))) = -d.mu x y := by
-    simp only [Matrix.mulVec, dotProduct, Fintype.sum_sum_type, lpMatrix, encodeDual, zero_mul,
+      (lpMatrixRel R *ᵥ encodeDual d) (.inr (.inr (x, y))) = -d.mu x y := by
+    simp only [Matrix.mulVec, dotProduct, Fintype.sum_sum_type, lpMatrixRel, encodeDual, zero_mul,
       Finset.sum_const_zero, add_zero]
     rw [Finset.sum_eq_single (x, y)]
     · simp
@@ -305,7 +301,7 @@ private theorem lpMatrix_mulVec_encodeDual_le_iff [Nonempty Z] (f : X → Y → 
     · intro h; exact absurd (Finset.mem_univ (x, y)) h
   constructor
   · intro h
-    have h1 : ∀ A y z, (∑ x ∈ A with f x y = some z, d.mu x y) ≤ d.lamSet A y := fun A y z => by
+    have h1 : ∀ A y z, (∑ x ∈ A with R x y z, d.mu x y) ≤ d.lamSet A y := fun A y z => by
       have hi := h (.inl (A, y, z))
       rw [hrow1, lpRhs] at hi
       linarith
@@ -326,7 +322,7 @@ private theorem lpMatrix_mulVec_encodeDual_le_iff [Nonempty Z] (f : X → Y → 
   · rintro ⟨hd1, hd2, hd3, _⟩ i
     rcases i with ⟨A, y, z⟩ | A | ⟨x, y⟩
     · rw [hrow1, lpRhs]
-      have h1 : (∑ x ∈ A with f x y = some z, d.mu x y) ≤ d.lamSet A y := by convert hd1 A y z
+      have h1 : (∑ x ∈ A with R x y z, d.mu x y) ≤ d.lamSet A y := by convert hd1 A y z
       linarith
     · rw [hrow2, lpRhs]
       linarith [hd2 A]
@@ -339,20 +335,21 @@ private theorem dotProduct_lpRhs (u : LPIdxRow X Y Z → ℝ) :
   simp only [dotProduct, Fintype.sum_sum_type, lpRhs, mul_zero, Finset.sum_const_zero, zero_add,
     add_zero, mul_one, decodePrimal]
 
-private theorem vecMul_lpMatrix_iff [DecidableEq X] [DecidableEq Z]
-    (ε : ℝ) (f : X → Y → Option Z) (u : LPIdxRow X Y Z → ℝ) :
-    u ᵥ* lpMatrix f = lpObj ε f ↔
-      (∀ x y, (∑ A : Finset X with x ∈ A,
-          ∑ z : Z with f x y = some z, u (.inl (A, y, z))) - u (.inr (.inr (x, y))) =
-          if (f x y).isSome then 1 - ε else 0) ∧
+private theorem vecMul_lpMatrixRel_iff [DecidableEq X]
+    (ε : ℝ) (R : X → Y → Z → Prop) (u : LPIdxRow X Y Z → ℝ) :
+    u ᵥ* lpMatrixRel R = lpObjRel ε R ↔
+      (let := Classical.propDecidable
+       ∀ x y, (∑ A : Finset X with x ∈ A,
+           ∑ z : Z with R x y z, u (.inl (A, y, z))) - u (.inr (.inr (x, y))) =
+           if ∃ z : Z, R x y z then 1 - ε else 0) ∧
       (∀ A y, ∑ z : Z, u (.inl (A, y, z)) = u (.inr (.inl A))) ∧
       (∀ x : X, ∑ A : Finset X with x ∈ A, u (.inr (.inl A)) = 1) := by
   classical
   have hcol1 (x : X) (y : Y) :
-      (u ᵥ* lpMatrix f) (.inl (x, y)) =
+      (u ᵥ* lpMatrixRel R) (.inl (x, y)) =
         (∑ A : Finset X with x ∈ A,
-          ∑ z : Z with f x y = some z, u (.inl (A, y, z))) - u (.inr (.inr (x, y))) := by
-    simp only [Matrix.vecMul, dotProduct, Fintype.sum_sum_type, lpMatrix, mul_zero,
+          ∑ z : Z with R x y z, u (.inl (A, y, z))) - u (.inr (.inr (x, y))) := by
+    simp only [Matrix.vecMul, dotProduct, Fintype.sum_sum_type, lpMatrixRel, mul_zero,
       Finset.sum_const_zero, zero_add]
     rw [sub_eq_add_neg]
     congr 1
@@ -377,9 +374,9 @@ private theorem vecMul_lpMatrix_iff [DecidableEq X] [DecidableEq Z]
         simp [this]
       · intro h; exact absurd (Finset.mem_univ (x, y)) h
   have hcol2 (A : Finset X) (y : Y) :
-      (u ᵥ* lpMatrix f) (.inr (.inl (A, y))) =
+      (u ᵥ* lpMatrixRel R) (.inr (.inl (A, y))) =
         -(∑ z : Z, u (.inl (A, y, z))) + u (.inr (.inl A)) := by
-    simp only [Matrix.vecMul, dotProduct, Fintype.sum_sum_type, lpMatrix, mul_zero,
+    simp only [Matrix.vecMul, dotProduct, Fintype.sum_sum_type, lpMatrixRel, mul_zero,
       Finset.sum_const_zero, add_zero]
     congr 1
     · rw [Fintype.sum_prod_type, Finset.sum_eq_single A]
@@ -402,8 +399,8 @@ private theorem vecMul_lpMatrix_iff [DecidableEq X] [DecidableEq Z]
         simp [this]
       · intro hA; exact absurd (Finset.mem_univ A) hA
   have hcol3 (x : X) :
-      (u ᵥ* lpMatrix f) (.inr (.inr x)) = -(∑ A : Finset X with x ∈ A, u (.inr (.inl A))) := by
-    simp only [Matrix.vecMul, dotProduct, Fintype.sum_sum_type, lpMatrix, mul_zero,
+      (u ᵥ* lpMatrixRel R) (.inr (.inr x)) = -(∑ A : Finset X with x ∈ A, u (.inr (.inl A))) := by
+    simp only [Matrix.vecMul, dotProduct, Fintype.sum_sum_type, lpMatrixRel, mul_zero,
       Finset.sum_const_zero, zero_add, add_zero]
     rw [← Finset.sum_neg_distrib, Finset.sum_filter]
     refine Finset.sum_congr rfl fun A _ => by split_ifs <;> simp
@@ -411,47 +408,40 @@ private theorem vecMul_lpMatrix_iff [DecidableEq X] [DecidableEq Z]
   · intro h
     refine ⟨fun x y => ?_, fun A y => ?_, fun x => ?_⟩
     · have h1 := congr_fun h (.inl (x, y))
-      rw [hcol1, lpObj] at h1
-      exact h1
+      rw [hcol1, lpObjRel] at h1
+      convert h1
     · have h2 := congr_fun h (.inr (.inl (A, y)))
-      rw [hcol2, lpObj] at h2
+      rw [hcol2, lpObjRel] at h2
       linarith
     · have h3 := congr_fun h (.inr (.inr x))
-      rw [hcol3, lpObj] at h3
+      rw [hcol3, lpObjRel] at h3
       linarith
   · rintro ⟨h1, h2, h3⟩
     funext j
     rcases j with ⟨x, y⟩ | ⟨A, y⟩ | x
-    · rw [hcol1, lpObj]; exact h1 x y
-    · rw [hcol2, lpObj]; linarith [h2 A y]
-    · rw [hcol3, lpObj]; linarith [h3 x]
+    · rw [hcol1, lpObjRel]; convert h1 x y
+    · rw [hcol2, lpObjRel]; linarith [h2 A y]
+    · rw [hcol3, lpObjRel]; linarith [h3 x]
 
-private theorem decodePrimal_isFeasible {ε : ℝ} {f : X → Y → Option Z}
-    {u : LPIdxRow X Y Z → ℝ} (hu0 : 0 ≤ u) (hu : u ᵥ* lpMatrix f = lpObj ε f) :
-    (decodePrimal u).IsFeasible ε f := by
+private theorem decodePrimal_isFeasibleRel {ε : ℝ} {R : X → Y → Z → Prop}
+    {u : LPIdxRow X Y Z → ℝ} (hu0 : 0 ≤ u) (hu : u ᵥ* lpMatrixRel R = lpObjRel ε R) :
+    (decodePrimal u).IsFeasibleRel ε R := by
   classical
-  obtain ⟨h1, h2, h3⟩ := (vecMul_lpMatrix_iff ε f u).mp hu
+  obtain ⟨h1, h2, h3⟩ := (vecMul_lpMatrixRel_iff ε R u).mp hu
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · intro x
     dsimp only [decodePrimal]
     convert h3 x
   · intro A y
     exact h2 A y
-  · intro x y z hxyz
+  · intro x y hex
     have hxy := h1 x y
-    have hinner :
-        (∑ A : Finset X with x ∈ A, ∑ z' : Z with f x y = some z', u (.inl (A, y, z'))) =
-          ∑ A : Finset X with x ∈ A, u (.inl (A, y, z)) := by
-      refine Finset.sum_congr rfl fun A _ => ?_
-      rw [Finset.sum_eq_single z]
-      · intro z' hz' hne
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and, hxyz, Option.some.injEq] at hz'
-        exact absurd hz'.symm hne
-      · intro hz'; simp [hxyz] at hz'
-    rw [hinner] at hxy
-    simp only [hxyz, Option.isSome_some, ↓reduceIte] at hxy
+    rw [ite_eq_left hex] at hxy
     have hslack : 0 ≤ u (.inr (.inr (x, y))) := hu0 (.inr (.inr (x, y)))
-    have hle : 1 - ε ≤ ∑ A : Finset X with x ∈ A, u (.inl (A, y, z)) := by linarith
+    have hle : 1 - ε ≤
+        (let := Classical.propDecidable
+         ∑ A : Finset X with x ∈ A, ∑ z : Z with R x y z, u (.inl (A, y, z))) := by
+      linarith
     dsimp only [decodePrimal]
     convert hle
   · intro A
@@ -459,10 +449,10 @@ private theorem decodePrimal_isFeasible {ε : ℝ} {f : X → Y → Option Z}
   · intro A y z
     exact hu0 (.inl (A, y, z))
 
-private theorem encodePrimal_valid {ε : ℝ} {f : X → Y → Option Z}
-    {s : PrimalSolution X Y Z} (hs : s.IsFeasible ε f) :
-    0 ≤ encodePrimal ε f s ∧ encodePrimal ε f s ᵥ* lpMatrix f = lpObj ε f ∧
-      encodePrimal ε f s ⬝ᵥ lpRhs = s.obj := by
+private theorem encodePrimalRel_valid {ε : ℝ} {R : X → Y → Z → Prop}
+    {s : PrimalSolution X Y Z} (hs : s.IsFeasibleRel ε R) :
+    0 ≤ encodePrimalRel ε R s ∧ encodePrimalRel ε R s ᵥ* lpMatrixRel R = lpObjRel ε R ∧
+      encodePrimalRel ε R s ⬝ᵥ lpRhs = s.obj := by
   classical
   obtain ⟨hs1, hs2, hs3, hs4, hs5⟩ := hs
   refine ⟨?_, ?_, ?_⟩
@@ -470,41 +460,158 @@ private theorem encodePrimal_valid {ε : ℝ} {f : X → Y → Option Z}
     rcases i with ⟨A, y, z⟩ | A | ⟨x, y⟩
     · exact hs5 A y z
     · exact hs4 A
-    · change 0 ≤ encodePrimal ε f s (.inr (.inr (x, y)))
-      dsimp only [encodePrimal]
-      cases hxy : f x y with
-      | none => exact le_rfl
-      | some z =>
-        have hle : 1 - ε ≤ ∑ A : Finset X with x ∈ A, s.wOut A y z := by convert hs3 x y z hxy
-        dsimp only
+    · change 0 ≤ encodePrimalRel ε R s (.inr (.inr (x, y)))
+      dsimp only [encodePrimalRel]
+      split_ifs with hex
+      · have hle : 1 - ε ≤
+            ∑ A : Finset X with x ∈ A, ∑ z : Z with R x y z, s.wOut A y z := by
+          convert hs3 x y hex
+        have hsum_eq :
+            (let := Classical.propDecidable
+             ∑ A : Finset X with x ∈ A, ∑ z : Z with R x y z, s.wOut A y z) =
+            ∑ A : Finset X with x ∈ A, ∑ z : Z with R x y z, s.wOut A y z :=
+          Finset.sum_congr (by ext A; simp) fun A _ =>
+            Finset.sum_congr (by ext z; simp) fun _ _ => rfl
+        rw [hsum_eq]
         linarith
-  · rw [vecMul_lpMatrix_iff]
-    refine ⟨fun x y => ?_, fun A y => hs2 A y, fun x => by dsimp only [encodePrimal]; convert hs1 x⟩
-    dsimp only [encodePrimal]
-    cases hxy : f x y with
-    | none =>
-      simp only [Option.isSome_none, Bool.false_eq_true, ↓reduceIte, sub_zero]
-      refine Finset.sum_eq_zero fun A _ => Finset.sum_eq_zero fun z hz => ?_
-      simp at hz
-    | some z =>
-      simp only [Option.isSome_some, ↓reduceIte]
-      have hinner :
-          (∑ A : Finset X with x ∈ A, ∑ z' : Z with some z = some z', s.wOut A y z') =
-            ∑ A : Finset X with x ∈ A, s.wOut A y z := by
-        refine Finset.sum_congr rfl fun A _ => ?_
-        rw [Finset.sum_eq_single z]
-        · intro z' hz' hne
-          simp only [Finset.mem_filter, Finset.mem_univ, true_and, Option.some.injEq] at hz'
-          exact absurd hz'.symm hne
-        · intro hz'; simp at hz'
-      rw [hinner]
-      have heq : (∑ A : Finset X with x ∈ A, s.wOut A y z) =
-          (let := Classical.decEq X; ∑ A : Finset X with x ∈ A, s.wOut A y z) := by
+      · exact le_rfl
+  · rw [vecMul_lpMatrixRel_iff]
+    refine ⟨fun x y => ?_, fun A y => hs2 A y,
+      fun x => by dsimp only [encodePrimalRel]; convert hs1 x⟩
+    dsimp only [encodePrimalRel]
+    split_ifs with hex
+    · have hinner :
+          (let := Classical.propDecidable
+           ∑ A : Finset X with x ∈ A, ∑ z : Z with R x y z, s.wOut A y z) =
+          ∑ A : Finset X with x ∈ A, ∑ z : Z with R x y z, s.wOut A y z := by
         convert rfl
-      rw [← heq]
+      rw [hinner]
       ring
+    · rw [sub_zero]
+      refine Finset.sum_eq_zero fun A _ => Finset.sum_eq_zero fun z hz => ?_
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hz
+      exact absurd ⟨z, hz⟩ hex
   · rw [dotProduct_lpRhs]
     rfl
+
+/-- **Strong duality and attainment** for the one-way partition bound linear program on a
+general relation `R` (`main.tex:194-218`): for every `ε ≥ 0` and nonempty finite `Z`, there
+exist feasible primal and dual solutions attaining the common optimal value. -/
+theorem exists_optimal_primal_dual_rel [Nonempty Z] {ε : ℝ} (hε : 0 ≤ ε)
+    (R : X → Y → Z → Prop) :
+    ∃ v : ℝ,
+      IsLeast (PrimalSolution.obj '' {s : PrimalSolution X Y Z | s.IsFeasibleRel ε R}) v ∧
+      IsGreatest
+        ((fun d : DualSolution X Y Z => d.objRel ε R) '' {d | d.IsFeasibleRel R}) v := by
+  have hP : ∃ x, lpMatrixRel R *ᵥ x ≤ lpRhs :=
+    ⟨encodeDual DualSolution.zero,
+      (lpMatrixRel_mulVec_encodeDual_le_iff R DualSolution.zero).mpr
+        (DualSolution.zero_isFeasibleRel R)⟩
+  obtain ⟨hu0, huM, _⟩ := encodePrimalRel_valid (PrimalSolution.singletonRel_isFeasibleRel hε R)
+  have hD : ∃ y, 0 ≤ y ∧ y ᵥ* lpMatrixRel R = lpObjRel ε R :=
+    ⟨encodePrimalRel ε R (PrimalSolution.singletonRel R), hu0, huM⟩
+  obtain ⟨v, hmax, hmin⟩ :=
+    Matrix.exists_isGreatest_isLeast_dotProduct (lpMatrixRel R) lpRhs (lpObjRel ε R) hP hD
+  refine ⟨v, ?_, ?_⟩
+  · constructor
+    · obtain ⟨u, ⟨hu0', huM'⟩, huv⟩ := hmin.1
+      dsimp only at huv
+      exact ⟨decodePrimal u, decodePrimal_isFeasibleRel hu0' huM',
+        by rw [← dotProduct_lpRhs, huv]⟩
+    · rintro _ ⟨s, hs, rfl⟩
+      obtain ⟨hu0', huM', huobj⟩ := encodePrimalRel_valid hs
+      exact huobj ▸ hmin.2 ⟨encodePrimalRel ε R s, ⟨hu0', huM'⟩, rfl⟩
+  · constructor
+    · obtain ⟨x, hx, hxv⟩ := hmax.1
+      dsimp only at hxv
+      have hxe : encodeDual (decodeDual (Z := Z) x) = x := by
+        funext j; rcases j with ⟨_, _⟩ | ⟨_, _⟩ | _ <;> rfl
+      refine ⟨decodeDual (Z := Z) x,
+        (lpMatrixRel_mulVec_encodeDual_le_iff R _).mp (hxe.symm ▸ hx), ?_⟩
+      dsimp only
+      rw [← lpObjRel_dotProduct_encodeDual, hxe, hxv]
+    · rintro _ ⟨d, hd, rfl⟩
+      dsimp only
+      rw [← lpObjRel_dotProduct_encodeDual]
+      exact hmax.2 ⟨encodeDual d, (lpMatrixRel_mulVec_encodeDual_le_iff R d).mpr hd, rfl⟩
+
+/-- **Strong LP duality** for general relations `R` (`main.tex:194-218`): the primal and dual
+linear programs for the one-way `ε`-partition bound have the same optimal value. -/
+theorem oneWayPartitionBoundRel_eq_dual [Nonempty Z] {ε : ℝ} (hε : 0 ≤ ε)
+    (R : X → Y → Z → Prop) :
+    oneWayPartitionBoundRel ε R = oneWayPartitionDualRel ε R := by
+  obtain ⟨v, hleast, hgreatest⟩ := exists_optimal_primal_dual_rel hε R
+  rw [oneWayPartitionBoundRel_eq_sInf, hleast.csInf_eq, oneWayPartitionDualRel_eq_sSup,
+    hgreatest.csSup_eq]
+
+end DualityRel
+
+section DualAttainmentRel
+
+variable {X Y Z : Type*} [Fintype X] [Fintype Y] [Finite Z]
+
+/-- The dual LP supremum `oneWayPartitionDualRel ε R` is attained by a feasible dual solution. -/
+theorem oneWayPartitionDualRel_isGreatest [Nonempty Z] {ε : ℝ} (hε : 0 ≤ ε)
+    (R : X → Y → Z → Prop) :
+    IsGreatest ((fun d : DualSolution X Y Z => d.objRel ε R) '' {d | d.IsFeasibleRel R})
+      (oneWayPartitionDualRel ε R) := by
+  let := Fintype.ofFinite Z
+  obtain ⟨v, _, hgreatest⟩ := exists_optimal_primal_dual_rel hε R
+  rwa [oneWayPartitionDualRel_eq_sSup, hgreatest.csSup_eq]
+
+end DualAttainmentRel
+
+section PrimalAttainmentRel
+
+variable {X Y Z : Type*} [Fintype X] [Finite Y] [Fintype Z]
+
+/-- The primal LP infimum `oneWayPartitionBoundRel ε R` is attained by a feasible primal
+solution. -/
+theorem oneWayPartitionBoundRel_isLeast [Nonempty Z] {ε : ℝ} (hε : 0 ≤ ε)
+    (R : X → Y → Z → Prop) :
+    IsLeast (PrimalSolution.obj '' {s : PrimalSolution X Y Z | s.IsFeasibleRel ε R})
+      (oneWayPartitionBoundRel ε R) := by
+  let := Fintype.ofFinite Y
+  obtain ⟨v, hleast, _⟩ := exists_optimal_primal_dual_rel hε R
+  rwa [oneWayPartitionBoundRel_eq_sInf, hleast.csInf_eq]
+
+/-- For nonempty `X` and `Z` and `ε ≥ 0`, `1 ≤ oneWayPartitionBoundRel ε R`. -/
+theorem one_le_oneWayPartitionBoundRel [Nonempty X] [Nonempty Z] {ε : ℝ} (hε : 0 ≤ ε)
+    (R : X → Y → Z → Prop) :
+    1 ≤ oneWayPartitionBoundRel ε R := by
+  obtain ⟨s, hs, hsobj⟩ := (oneWayPartitionBoundRel_isLeast hε R).1
+  rw [← hsobj]
+  exact PrimalSolution.one_le_obj_rel hs
+
+/-- For nonempty `X` and `Z` and `ε ≥ 0`, `0 < oneWayPartitionBoundRel ε R`. -/
+theorem oneWayPartitionBoundRel_pos [Nonempty X] [Nonempty Z] {ε : ℝ} (hε : 0 ≤ ε)
+    (R : X → Y → Z → Prop) :
+    0 < oneWayPartitionBoundRel ε R :=
+  lt_of_lt_of_le zero_lt_one (one_le_oneWayPartitionBoundRel hε R)
+
+/-- Every feasible primal solution upper-bounds `oneWayPartitionBoundRel ε R`. -/
+theorem oneWayPartitionBoundRel_le_obj [Nonempty Z] {ε : ℝ} (hε : 0 ≤ ε)
+    {R : X → Y → Z → Prop} {s : PrimalSolution X Y Z} (hs : s.IsFeasibleRel ε R) :
+    oneWayPartitionBoundRel ε R ≤ s.obj :=
+  (oneWayPartitionBoundRel_isLeast hε R).2 ⟨s, hs, rfl⟩
+
+end PrimalAttainmentRel
+
+/-! ### Partial-function specializations (`arXiv:2302.10431v1`) -/
+
+section Duality
+
+variable {X Y Z : Type*} [Fintype X] [Fintype Y] [Fintype Z]
+
+/-- Weak duality for the one-way partition bound linear program: every feasible dual solution has
+objective at most the objective of any feasible primal solution. -/
+theorem dual_obj_le_primal_obj {ε : ℝ} {f : X → Y → Option Z}
+    {s : PrimalSolution X Y Z} {d : DualSolution X Y Z}
+    (hs : s.IsFeasible ε f) (hd : d.IsFeasible f) :
+    d.obj ε f ≤ s.obj := by
+  rw [DualSolution.obj_eq_rel]
+  exact dual_obj_le_primal_obj_rel (PrimalSolution.isFeasible_iff_rel.mp hs)
+    (DualSolution.isFeasible_iff_rel.mp hd)
 
 /-- **Strong duality and attainment** for the one-way partition bound linear program
 (`main.tex:194-218`): for every `ε ≥ 0` and nonempty finite `Z`, there exist feasible primal
@@ -514,43 +621,16 @@ theorem exists_optimal_primal_dual [Nonempty Z] {ε : ℝ} (hε : 0 ≤ ε)
     ∃ v : ℝ,
       IsLeast (PrimalSolution.obj '' {s : PrimalSolution X Y Z | s.IsFeasible ε f}) v ∧
       IsGreatest ((fun d : DualSolution X Y Z => d.obj ε f) '' {d | d.IsFeasible f}) v := by
-  have hP : ∃ x, lpMatrix f *ᵥ x ≤ lpRhs :=
-    ⟨encodeDual DualSolution.zero,
-      (lpMatrix_mulVec_encodeDual_le_iff f DualSolution.zero).mpr (DualSolution.zero_isFeasible f)⟩
-  obtain ⟨hu0, huM, _⟩ := encodePrimal_valid (PrimalSolution.singleton_isFeasible hε f)
-  have hD : ∃ y, 0 ≤ y ∧ y ᵥ* lpMatrix f = lpObj ε f :=
-    ⟨encodePrimal ε f (PrimalSolution.singleton f), hu0, huM⟩
-  obtain ⟨v, hmax, hmin⟩ :=
-    Matrix.exists_isGreatest_isLeast_dotProduct (lpMatrix f) lpRhs (lpObj ε f) hP hD
-  refine ⟨v, ?_, ?_⟩
-  · constructor
-    · obtain ⟨u, ⟨hu0', huM'⟩, huv⟩ := hmin.1
-      dsimp only at huv
-      exact ⟨decodePrimal u, decodePrimal_isFeasible hu0' huM', by rw [← dotProduct_lpRhs, huv]⟩
-    · rintro _ ⟨s, hs, rfl⟩
-      obtain ⟨hu0', huM', huobj⟩ := encodePrimal_valid hs
-      exact huobj ▸ hmin.2 ⟨encodePrimal ε f s, ⟨hu0', huM'⟩, rfl⟩
-  · constructor
-    · obtain ⟨x, hx, hxv⟩ := hmax.1
-      dsimp only at hxv
-      have hxe : encodeDual (decodeDual (Z := Z) x) = x := by
-        funext j; rcases j with ⟨_, _⟩ | ⟨_, _⟩ | _ <;> rfl
-      refine ⟨decodeDual (Z := Z) x, (lpMatrix_mulVec_encodeDual_le_iff f _).mp (hxe.symm ▸ hx), ?_⟩
-      dsimp only
-      rw [← lpObj_dotProduct_encodeDual, hxe, hxv]
-    · rintro _ ⟨d, hd, rfl⟩
-      dsimp only
-      rw [← lpObj_dotProduct_encodeDual]
-      exact hmax.2 ⟨encodeDual d, (lpMatrix_mulVec_encodeDual_le_iff f d).mpr hd, rfl⟩
+  simpa only [PrimalSolution.isFeasible_iff_rel, DualSolution.isFeasible_iff_rel,
+    DualSolution.obj_eq_rel] using exists_optimal_primal_dual_rel hε (fun x y z => f x y = some z)
 
 /-- **Strong LP duality** (`main.tex:194-218`): the primal and dual linear programs for the one-way
 `ε`-partition bound have the same optimal value. -/
 theorem oneWayPartitionBound_eq_dual [Nonempty Z] {ε : ℝ} (hε : 0 ≤ ε)
     (f : X → Y → Option Z) :
     oneWayPartitionBound ε f = oneWayPartitionDual ε f := by
-  obtain ⟨v, hleast, hgreatest⟩ := exists_optimal_primal_dual hε f
-  rw [oneWayPartitionBound_eq_sInf, hleast.csInf_eq, oneWayPartitionDual_eq_sSup,
-    hgreatest.csSup_eq]
+  rw [oneWayPartitionBound_eq_rel, oneWayPartitionDual_eq_rel]
+  exact oneWayPartitionBoundRel_eq_dual hε _
 
 end Duality
 
@@ -563,9 +643,9 @@ theorem oneWayPartitionDual_isGreatest [Nonempty Z] {ε : ℝ} (hε : 0 ≤ ε)
     (f : X → Y → Option Z) :
     IsGreatest ((fun d : DualSolution X Y Z => d.obj ε f) '' {d | d.IsFeasible f})
       (oneWayPartitionDual ε f) := by
-  let := Fintype.ofFinite Z
-  obtain ⟨v, _, hgreatest⟩ := exists_optimal_primal_dual hε f
-  rwa [oneWayPartitionDual_eq_sSup, hgreatest.csSup_eq]
+  simpa only [oneWayPartitionDual_eq_rel, DualSolution.isFeasible_iff_rel,
+    DualSolution.obj_eq_rel] using
+      oneWayPartitionDualRel_isGreatest hε (fun x y z => f x y = some z)
 
 end DualAttainment
 
@@ -578,17 +658,15 @@ theorem oneWayPartitionBound_isLeast [Nonempty Z] {ε : ℝ} (hε : 0 ≤ ε)
     (f : X → Y → Option Z) :
     IsLeast (PrimalSolution.obj '' {s : PrimalSolution X Y Z | s.IsFeasible ε f})
       (oneWayPartitionBound ε f) := by
-  let := Fintype.ofFinite Y
-  obtain ⟨v, hleast, _⟩ := exists_optimal_primal_dual hε f
-  rwa [oneWayPartitionBound_eq_sInf, hleast.csInf_eq]
+  simpa only [oneWayPartitionBound_eq_rel, PrimalSolution.isFeasible_iff_rel] using
+    oneWayPartitionBoundRel_isLeast hε (fun x y z => f x y = some z)
 
 /-- For nonempty `X` and `Z` and `ε ≥ 0`, `1 ≤ oneWayPartitionBound ε f`. -/
 theorem one_le_oneWayPartitionBound [Nonempty X] [Nonempty Z] {ε : ℝ} (hε : 0 ≤ ε)
     (f : X → Y → Option Z) :
     1 ≤ oneWayPartitionBound ε f := by
-  obtain ⟨s, hs, hsobj⟩ := (oneWayPartitionBound_isLeast hε f).1
-  rw [← hsobj]
-  exact PrimalSolution.one_le_obj hs
+  rw [oneWayPartitionBound_eq_rel]
+  exact one_le_oneWayPartitionBoundRel hε _
 
 /-- For nonempty `X` and `Z` and `ε ≥ 0`, `0 < oneWayPartitionBound ε f`. -/
 theorem oneWayPartitionBound_pos [Nonempty X] [Nonempty Z] {ε : ℝ} (hε : 0 ≤ ε)

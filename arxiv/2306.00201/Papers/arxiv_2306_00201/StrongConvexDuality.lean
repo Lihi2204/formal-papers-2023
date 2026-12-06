@@ -21,7 +21,7 @@ import TauCeti.Analysis.Convex.FenchelMoreau
 # Strong Convexity and Conjugate Smoothness Fenchel Duality
 
 Strong-convexity / conjugate-smoothness Fenchel duality on real Hilbert spaces
-(`\label{thm:duality}` in `def.tex`, `arXiv:2306.00201v1`),
+(Theorem 2.2 in `def.tex`, `arXiv:2306.00201v1`),
 subdifferential surjectivity and uniqueness
 (`exists_mem_subdifferential_of_isSubgradStronglyConvexOn`,
 `existsUnique_mem_subdifferential_of_isSubgradStronglyConvexOn`), and concrete non-vacuity and
@@ -32,7 +32,7 @@ separation witnesses.
 * Real-valued duality: `isSmoothWrt_fenchelConjugate_of_isStronglyConvexWrt_paper`,
   `isStronglyConvexWrt_of_isSmoothWrt_fenchelConjugate_paper`,
   `isStronglyConvexWrt_iff_isSmoothWrt_fenchelConjugate`.
-* Extended-real duality (`\label{thm:duality}`): `isSmoothWrt_of_isSubgradStronglyConvexOn_univ`,
+* Extended-real duality (Theorem 2.2): `isSmoothWrt_of_isSubgradStronglyConvexOn_univ`,
   `isSubgradStronglyConvexOn_of_isSmoothWrt_fenchelConjugate`,
   `isSubgradStronglyConvexOn_iff_isSmoothWrt_fenchelConjugate`,
   `isSubgradStronglyConvexOn_fenchelConjugate_of_isSmoothWrt`,
@@ -625,7 +625,7 @@ theorem isSmoothWrt_toReal_fenchelConjugate_of_isSubgradStronglyConvexOn
   exact isSmoothWrt_of_isSubgradStronglyConvexOn_univ hd hlam hψ_prop hψ_cl hψ_conv hψ_sc
     (fun θ ↦ EReal.coe_toReal (hfin θ).2 (hfin θ).1) hdiff
 
-/-- **Complete extended-real Fenchel duality** (`\label{thm:duality}`): for a proper, closed,
+/-- **Complete extended-real Fenchel duality** (Theorem 2.2): for a proper, closed,
 convex function `ψ : E → EReal` on a Hilbert space and dual-norm pair `(p, q)` (`0 < lam`), `ψ`
 is `lam`-subgradient-strongly-convex on `Set.univ` with respect to `p` if and only if `ψ⋆` is
 everywhere finite and `θ ↦ (ψ⋆ θ).toReal` is `(1 / lam)`-smooth with respect to `q` on `E`. -/

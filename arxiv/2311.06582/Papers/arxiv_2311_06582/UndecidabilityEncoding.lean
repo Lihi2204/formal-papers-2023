@@ -139,7 +139,8 @@ structure GenPowerSumsFreeInstance where
 @[simp] theorem LinearIneq.equivTuple_symm_apply (p : List (ℕ ⊕ ℕ) × (ℕ ⊕ ℕ)) :
     LinearIneq.equivTuple.symm p = ⟨p.1.map intEquivSum.symm, intEquivSum.symm p.2⟩ := rfl
 
-instance instPrimcodableLinearIneq : Primcodable LinearIneq :=
+/-- Scoped `Primcodable` instance for `LinearIneq` via `LinearIneq.equivTuple`. -/
+scoped instance instPrimcodableLinearIneq : Primcodable LinearIneq :=
   Primcodable.ofEquiv _ LinearIneq.equivTuple
 
 /-- Exact equivalence `QFLIAToken ≃ Fin 5 ⊕ LinearIneq`. -/
@@ -164,7 +165,8 @@ def QFLIAToken.equivSum : QFLIAToken ≃ Fin 5 ⊕ LinearIneq where
     · interval_cases k <;> rfl
     · rfl
 
-instance instPrimcodableQFLIAToken : Primcodable QFLIAToken :=
+/-- Scoped `Primcodable` instance for `QFLIAToken` via `QFLIAToken.equivSum`. -/
+scoped instance instPrimcodableQFLIAToken : Primcodable QFLIAToken :=
   Primcodable.ofEquiv _ QFLIAToken.equivSum
 
 private def qfliaDepthStep (d : Option ℕ) (t : QFLIAToken) : Option ℕ :=
@@ -394,7 +396,8 @@ local instance instPrimcodableValidQFLIARPN :
   Primcodable.subtype (PrimrecPred.of_eq
     (Primrec.eq.comp primrec_isValidQFLIARPN (Primrec.const true)) fun _ => Iff.rfl)
 
-instance instPrimcodableQFLIAFormula : Primcodable QFLIAFormula :=
+/-- Scoped `Primcodable` instance for `QFLIAFormula` via `QFLIAFormula.equivValidRPN`. -/
+scoped instance instPrimcodableQFLIAFormula : Primcodable QFLIAFormula :=
   Primcodable.ofEquiv _ QFLIAFormula.equivValidRPN
 
 theorem primrec_qflia_toRPN : Primrec QFLIAFormula.toRPN :=
@@ -422,7 +425,8 @@ theorem primrec_qflia_toRPN : Primrec QFLIAFormula.toRPN :=
     · interval_cases k <;> rfl
     · rfl
 
-instance instPrimcodableSetExprToken : Primcodable SetExprToken :=
+/-- Scoped `Primcodable` instance for `SetExprToken` via `SetExprToken.equivSum`. -/
+scoped instance instPrimcodableSetExprToken : Primcodable SetExprToken :=
   Primcodable.ofEquiv _ SetExprToken.equivSum
 
 private def setDepthStep (d : Option ℕ) (t : SetExprToken) : Option ℕ :=
@@ -651,7 +655,8 @@ local instance instPrimcodableValidSetRPN :
   Primcodable.subtype (PrimrecPred.of_eq
     (Primrec.eq.comp primrec_isValidSetRPN (Primrec.const true)) fun _ => Iff.rfl)
 
-instance instPrimcodableSetExpr : Primcodable SetExpr :=
+/-- Scoped `Primcodable` instance for `SetExpr` via `SetExpr.equivValidRPN`. -/
+scoped instance instPrimcodableSetExpr : Primcodable SetExpr :=
   Primcodable.ofEquiv _ SetExpr.equivValidRPN
 
 theorem primrec_setExpr_toRPN : Primrec SetExpr.toRPN :=
@@ -670,7 +675,9 @@ theorem primrec_setExpr_toRPN : Primrec SetExpr.toRPN :=
   left_inv P := by cases P; rfl
   right_inv _ := rfl
 
-instance instPrimcodableGenPowerSumsFreeInstance : Primcodable GenPowerSumsFreeInstance :=
+/-- Scoped `Primcodable` instance for `GenPowerSumsFreeInstance` via
+`GenPowerSumsFreeInstance.equivTuple`. -/
+scoped instance instPrimcodableGenPowerSumsFreeInstance : Primcodable GenPowerSumsFreeInstance :=
   Primcodable.ofEquiv _ GenPowerSumsFreeInstance.equivTuple
 
 private lemma nat_bits_step_inv (m : ℕ) :

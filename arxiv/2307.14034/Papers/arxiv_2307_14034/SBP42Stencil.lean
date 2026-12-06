@@ -54,7 +54,7 @@ explicit row-by-row stencil evaluation for `7 ≤ N`.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2307_14034
 
@@ -102,15 +102,16 @@ private lemma sum_six_finset {α : Type*} [DecidableEq α] (a b c d e g : α)
 section UniformGrid
 
 /-- Uniform grid `x_i = x₀ + i * dx` on `N + 1` nodes. -/
+@[nolint defsWithUnderscore]
 def uniformGrid (N : ℕ) (x₀ dx : ℝ) : Fin (N + 1) → ℝ :=
   fun i ↦ x₀ + (i.1 : ℝ) * dx
 
 theorem uniformGrid_def (N : ℕ) (x₀ dx : ℝ) :
-    uniformGrid N x₀ dx = fun i ↦ x₀ + (i.1 : ℝ) * dx := rfl
+    uniformGrid N x₀ dx = fun i ↦ x₀ + (i.1 : ℝ) * dx := by rfl
 
 @[simp, grind =]
 theorem uniformGrid_apply (N : ℕ) (x₀ dx : ℝ) (i : Fin (N + 1)) :
-    uniformGrid N x₀ dx i = x₀ + (i.1 : ℝ) * dx := rfl
+    uniformGrid N x₀ dx i = x₀ + (i.1 : ℝ) * dx := by rfl
 
 /-- Total span `x_N - x_0 = N * dx` of a uniform grid on `N + 1` nodes. -/
 theorem uniformGrid_last_sub_zero (N : ℕ) (x₀ dx : ℝ) :
@@ -127,15 +128,16 @@ theorem isClosedGrid_uniformGrid {N : ℕ} (hN : 1 ≤ N) {x₀ dx : ℝ} (hdx :
   nlinarith
 
 /-- Pointwise square vector `x^2` on `Fin (N + 1)`. -/
+@[nolint defsWithUnderscore]
 def gridSq {N : ℕ} (x : Fin (N + 1) → ℝ) : Fin (N + 1) → ℝ :=
   fun i ↦ (x i) ^ 2
 
 theorem gridSq_def {N : ℕ} (x : Fin (N + 1) → ℝ) :
-    gridSq x = fun i ↦ (x i) ^ 2 := rfl
+    gridSq x = fun i ↦ (x i) ^ 2 := by rfl
 
 @[simp, grind =]
 theorem gridSq_apply {N : ℕ} (x : Fin (N + 1) → ℝ) (i : Fin (N + 1)) :
-    gridSq x i = (x i) ^ 2 := rfl
+    gridSq x i = (x i) ^ 2 := by rfl
 
 end UniformGrid
 
@@ -145,6 +147,7 @@ section SBP42Structure
 
 /-- Diagonal norm weights `dx * (17/48, 59/48, 43/48, 49/48, 1, ..., 1, 49/48, 43/48, 59/48, 17/48)`
 for the SBP(4,2) operator on `N + 1` nodes. -/
+@[nolint defsWithUnderscore]
 noncomputable def sbp42DiagWeights (N : ℕ) (dx : ℝ) : Fin (N + 1) → ℝ :=
   fun i ↦
     if i.1 = 0 then 17 / 48 * dx
@@ -167,7 +170,7 @@ theorem sbp42DiagWeights_def (N : ℕ) (dx : ℝ) :
       else if i.1 + 1 = N then 59 / 48 * dx
       else if i.1 + 2 = N then 43 / 48 * dx
       else if i.1 + 3 = N then 49 / 48 * dx
-      else dx := rfl
+      else dx := by rfl
 
 /-- Positivity of all SBP(4,2) diagonal norm weights whenever `0 < dx`. -/
 theorem sbp42DiagWeights_pos (N : ℕ) {dx : ℝ} (hdx : 0 < dx) (i : Fin (N + 1)) :
@@ -176,11 +179,12 @@ theorem sbp42DiagWeights_pos (N : ℕ) {dx : ℝ} (hdx : 0 < dx) (i : Fin (N + 1
   split_ifs <;> positivity
 
 /-- Diagonal norm matrix `P = dx * diag(p₀, p₁, p₂, p₃, 1, ..., 1, p₃, p₂, p₁, p₀)` of SBP(4,2). -/
+@[nolint defsWithUnderscore]
 noncomputable def sbp42NormMatrix (N : ℕ) (dx : ℝ) : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ :=
   Matrix.diagonal (sbp42DiagWeights N dx)
 
 theorem sbp42NormMatrix_def (N : ℕ) (dx : ℝ) :
-    sbp42NormMatrix N dx = Matrix.diagonal (sbp42DiagWeights N dx) := rfl
+    sbp42NormMatrix N dx = Matrix.diagonal (sbp42DiagWeights N dx) := by rfl
 
 /-- `sbp42NormMatrix N dx` is symmetric for every `N` and `dx`. -/
 theorem sbp42NormMatrix_isSymm (N : ℕ) (dx : ℝ) :
@@ -324,6 +328,7 @@ stiffness matrix `Q(w)` on `N + 1` nodes:
 - `w 6, w 7`: interior stencil coefficients `(a_1, a_2)`,
 - `w 8 .. w 13`: right boundary
   `(q^R_{0,1}, q^R_{0,2}, q^R_{1,2}, q^R_{0,3}, q^R_{1,3}, q^R_{2,3})`. -/
+@[nolint defsWithUnderscore]
 noncomputable def sbp42UpperEntry (N : ℕ) (w : Fin 14 → ℝ) (i j : ℕ) : ℝ :=
   if j ≤ 3 then
     if i = 0 ∧ j = 1 then w 0
@@ -365,7 +370,7 @@ theorem sbp42UpperEntry_def (N : ℕ) (w : Fin 14 → ℝ) (i j : ℕ) :
         else 0
       else if j = i + 1 then w 6
       else if j = i + 2 then w 7
-      else 0 := rfl
+      else 0 := by rfl
 
 private lemma sbp42UpperEntry_zero (N i j : ℕ) : sbp42UpperEntry N 0 i j = 0 := by
   simp only [sbp42UpperEntry_def, Pi.zero_apply]
@@ -421,6 +426,7 @@ private lemma sbp42UpperEntry_eq_zero_of_gap {N i j : ℕ} (hj3 : 3 < j) (hiN : 
   simp only [hj1, hj2, ↓reduceIte]
 
 /-- The 14-parameter SBP(4,2) stiffness matrix `Q(w)` on `N + 1` nodes. -/
+@[nolint defsWithUnderscore]
 noncomputable def sbp42StiffnessMatrix {N : ℕ} (w : Fin 14 → ℝ) :
     Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ :=
   Matrix.of fun i j ↦
@@ -438,7 +444,7 @@ theorem sbp42StiffnessMatrix_def {N : ℕ} (w : Fin 14 → ℝ) :
       else if i.1 < j.1 then
         sbp42UpperEntry N w i.1 j.1
       else
-        -sbp42UpperEntry N w j.1 i.1 := rfl
+        -sbp42UpperEntry N w j.1 i.1 := by rfl
 
 /-- Diagonal entry of `sbp42StiffnessMatrix w`. -/
 theorem sbp42StiffnessMatrix_diag {N : ℕ} (w : Fin 14 → ℝ) (i : Fin (N + 1)) :
@@ -500,13 +506,14 @@ end SBP42Structure
 section DesignMatrix
 
 /-- Linear part `Q(w) - Q(0)` of the 14-parameter SBP(4,2) stiffness matrix. -/
+@[nolint defsWithUnderscore]
 noncomputable def sbp42LinearPart {N : ℕ} (w : Fin 14 → ℝ) :
     Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ :=
   sbp42StiffnessMatrix w - sbp42StiffnessMatrix 0
 
 theorem sbp42LinearPart_def {N : ℕ} (w : Fin 14 → ℝ) :
     (sbp42LinearPart w : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ) =
-      sbp42StiffnessMatrix w - sbp42StiffnessMatrix 0 := rfl
+      sbp42StiffnessMatrix w - sbp42StiffnessMatrix 0 := by rfl
 
 private lemma sbp42LinearPart_apply {N : ℕ} (w : Fin 14 → ℝ) (i j : Fin (N + 1)) :
     sbp42LinearPart w i j =
@@ -578,21 +585,23 @@ private lemma sbp42LinearPart_eq_sum {N : ℕ} (w : Fin 14 → ℝ) :
   exact hgen Finset.univ
 
 /-- Design matrix `A(u) ∈ ℝ^{(N+1) × 14}` satisfying `A(u) w = (Q(w) - Q(0)) u`. -/
+@[nolint defsWithUnderscore]
 noncomputable def sbp42DesignMatrix {N : ℕ} (u : Fin (N + 1) → ℝ) :
     Matrix (Fin (N + 1)) (Fin 14) ℝ :=
   Matrix.of fun i r ↦ (sbp42LinearPart (Pi.single r 1) *ᵥ u) i
 
 theorem sbp42DesignMatrix_def {N : ℕ} (u : Fin (N + 1) → ℝ) :
     sbp42DesignMatrix u =
-      Matrix.of fun i r ↦ (sbp42LinearPart (Pi.single r 1) *ᵥ u) i := rfl
+      Matrix.of fun i r ↦ (sbp42LinearPart (Pi.single r 1) *ᵥ u) i := by rfl
 
 /-- Right-hand side vector `b(u, v) = P v - Q(0) u ∈ ℝ^{N+1}` of the stencil least-squares
 rearrangement. -/
+@[nolint defsWithUnderscore]
 noncomputable def sbp42RhsVec {N : ℕ} (dx : ℝ) (u v : Fin (N + 1) → ℝ) : Fin (N + 1) → ℝ :=
   sbp42NormMatrix N dx *ᵥ v - sbp42StiffnessMatrix 0 *ᵥ u
 
 theorem sbp42RhsVec_def {N : ℕ} (dx : ℝ) (u v : Fin (N + 1) → ℝ) :
-    sbp42RhsVec dx u v = sbp42NormMatrix N dx *ᵥ v - sbp42StiffnessMatrix 0 *ᵥ u := rfl
+    sbp42RhsVec dx u v = sbp42NormMatrix N dx *ᵥ v - sbp42StiffnessMatrix 0 *ᵥ u := by rfl
 
 /-- Matrix-vector action of the design matrix: `A(u) *ᵥ w = (Q(w) - Q(0)) *ᵥ u`. -/
 theorem sbp42DesignMatrix_mulVec {N : ℕ} (u : Fin (N + 1) → ℝ) (w : Fin 14 → ℝ) :

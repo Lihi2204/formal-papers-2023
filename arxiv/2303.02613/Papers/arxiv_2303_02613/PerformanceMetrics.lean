@@ -45,20 +45,23 @@ modulation with and without restart from Section 4 of Chung-Han Hsieh,
 - **Proportional transaction-cost wealth recursion**:
   - `Papers.arxiv_2303_02613.accountValueWithCost`,
     `Papers.arxiv_2303_02613.accountValueWithCost_zero_cost`,
-    `Papers.arxiv_2303_02613.accountValueWithCost_le_accountValue`.
+    `Papers.arxiv_2303_02613.accountValueWithCost_le_accountValue`,
+    `Papers.arxiv_2303_02613.accountValueWithCost_buyAndHold_succ`.
 - **Cash-financed performance and transaction-cost witnesses**:
   - `Papers.arxiv_2303_02613.exists_nontrivial_restart_higher_return_and_sharpe`,
     `Papers.arxiv_2303_02613.exists_restart_outperforms_with_transaction_costs`.
 
 ## Source correspondence
 
-- `\label{section: empirical studies}`, and
-  `\label{table:Performance Metrics for BTC-USD}` (Section 4, Footnote 4, Tables 1–2):
+- Section 4, Footnote 4, Tables 1–2
+  (`IFAC_drawdown_restart_submitted_ver.tex:444, 466-485, 526-545`):
   `cumulativeReturn`, `portfolioPeriodReturns`, `sharpeRatio`, `nPeriodSharpeRatio`,
   `exists_nontrivial_restart_higher_return_and_sharpe`.
-- Section 4.2.1 (Transaction Costs Considerations):
+- Section 4.2.1, Transaction Costs Considerations
+  (`IFAC_drawdown_restart_submitted_ver.tex:549-564`):
   `accountValueWithCost`, `accountValueWithCost_zero_cost`,
-  `accountValueWithCost_le_accountValue`, `exists_restart_outperforms_with_transaction_costs`.
+  `accountValueWithCost_le_accountValue`, `accountValueWithCost_buyAndHold_succ`,
+  `exists_restart_outperforms_with_transaction_costs`.
 
 ## Formalization Notes
 
@@ -215,13 +218,14 @@ theorem nPeriodSharpeRatio_neg_iff {N : ℕ} (hN : 0 < N) {r : Fin N → ℝ} {r
 /-! ### Proportional transaction-cost account value recursion -/
 
 /-- Discrete-time two-asset account value recursion with proportional transaction cost rate `c` per
-unit traded: at stage `k`, rebalancing from the prior risky position `prevU` (starting at `0`
-before stage `0`) to `u k` incurs cost `c * |u k - prevU|` deducted from the riskless reserve. -/
+unit traded: at stage `k`, the pre-rebalance risky holding is `0` at `k = 0` and
+`u (k - 1) * (1 + X (k - 1))` for `k > 0`, so rebalancing to `u k` incurs cost
+`c * |u k - prevU|` deducted from the riskless reserve. -/
 noncomputable def accountValueWithCost (v₀ c : ℝ) (X rf u : ℕ → ℝ) : ℕ → ℝ
   | 0 => v₀
   | k + 1 =>
     let v := accountValueWithCost v₀ c X rf u k
-    let prevU := if k = 0 then 0 else u (k - 1)
+    let prevU := if k = 0 then 0 else u (k - 1) * (1 + X (k - 1))
     let fee := c * |u k - prevU|
     v + u k * X k + (v - u k - fee) * rf k - fee
 
@@ -234,7 +238,7 @@ theorem accountValueWithCost_zero (v₀ c : ℝ) (X rf u : ℕ → ℝ) :
 theorem accountValueWithCost_succ (v₀ c : ℝ) (X rf u : ℕ → ℝ) (k : ℕ) :
     accountValueWithCost v₀ c X rf u (k + 1) =
       let v := accountValueWithCost v₀ c X rf u k
-      let prevU := if k = 0 then 0 else u (k - 1)
+      let prevU := if k = 0 then 0 else u (k - 1) * (1 + X (k - 1))
       let fee := c * |u k - prevU|
       v + u k * X k + (v - u k - fee) * rf k - fee :=
   (rfl)
@@ -259,7 +263,7 @@ theorem accountValueWithCost_le_accountValue {v₀ c : ℝ} {X rf u : ℕ → �
   | succ k ih =>
     have h1rf : 0 ≤ 1 + rf k := by linarith [hrf k (Nat.lt_succ_self k)]
     have hprev := ih fun j hj ↦ hrf j (Nat.lt_succ_of_lt hj)
-    set fee : ℝ := c * |u k - if k = 0 then 0 else u (k - 1)|
+    set fee : ℝ := c * |u k - if k = 0 then 0 else u (k - 1) * (1 + X (k - 1))|
     have hfee : 0 ≤ fee := mul_nonneg hc (abs_nonneg _)
     rw [accountValueWithCost_succ, accountValue_succ]
     dsimp only
@@ -270,6 +274,22 @@ theorem accountValueWithCost_le_accountValue {v₀ c : ℝ} {X rf u : ℕ → �
         accountValue v₀ X rf u k * (1 + rf k) :=
       mul_le_mul_of_nonneg_right (by linarith) h1rf
     linarith
+
+/-- Under a buy-and-hold schedule `u = priceOfReturns u₀ X`, the pre-rebalance risky holding
+`u (k - 1) * (1 + X (k - 1))` equals `u k` for every stage `k ≥ 1`, so transaction fees are
+incurred only on the initial allocation at stage `0`. -/
+theorem accountValueWithCost_buyAndHold_succ (v₀ u₀ c : ℝ) (X rf : ℕ → ℝ) (k : ℕ) :
+    accountValueWithCost v₀ c X rf (priceOfReturns u₀ X) (k + 2) =
+      let v := accountValueWithCost v₀ c X rf (priceOfReturns u₀ X) (k + 1)
+      let uCurr := priceOfReturns u₀ X (k + 1)
+      v + uCurr * X (k + 1) + (v - uCurr) * rf (k + 1) := by
+  rw [accountValueWithCost_succ]
+  dsimp only
+  have hprev : (if k + 1 = 0 then (0 : ℝ)
+      else priceOfReturns u₀ X (k + 1 - 1) * (1 + X (k + 1 - 1))) =
+      priceOfReturns u₀ X (k + 1) := by
+    simp [priceOfReturns_succ, mul_comm]
+  rw [hprev, sub_self, abs_zero, mul_zero, sub_zero, sub_zero]
 
 /-! ### Cash-financed performance and transaction-cost comparison witnesses -/
 
@@ -493,16 +513,17 @@ theorem exists_restart_outperforms_with_transaction_costs :
     rw [hur0]
     norm_num [X]
   have hVr2_c : accountValueWithCost 1 (1 / 1000) X (fun _ ↦ 0) ur 2 =
-      1499 / 2000 + ur 1 - (1 / 1000) * |ur 1 - 1 / 2| := by
+      1499 / 2000 + ur 1 - (1 / 1000) * |ur 1 - 1 / 4| := by
     rw [accountValueWithCost_succ, hVr1_c]
     dsimp only
+    have hX0 : X 0 = -1 / 2 := rfl
     have hX1 : X 1 = 1 := rfl
-    simp only [one_ne_zero, ↓reduceIte, hur0, hX1]
+    simp only [one_ne_zero, ↓reduceIte, Nat.sub_self, hur0, hX0, hX1]
     ring
   obtain ⟨hexp_lo, hexp_hi⟩ := exp_neg_half_bounds
   have hur1_lo : 3 / 16 < ur 1 := by rw [hur1]; linarith
   have hur1_hi : ur 1 < 3 / 8 := by rw [hur1]; linarith
-  have habs_le : |ur 1 - 1 / 2| ≤ 1 / 2 := by
+  have habs_le : |ur 1 - 1 / 4| ≤ 1 / 4 := by
     rw [abs_le]
     constructor <;> linarith
   have hVr2_gt : 3 / 4 < accountValueWithCost 1 (1 / 1000) X (fun _ ↦ 0) ur 2 := by

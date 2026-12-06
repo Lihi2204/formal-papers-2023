@@ -24,19 +24,18 @@ import TauCeti.Combinatorics.SimpleGraph.Measurable
 # Averaged Edge Probabilities and Chromatic Number of Inhomogeneous Random Graphs
 
 This module formalizes the averaged edge-probability functionals, the good weighted-colouring event
-`weightedColoringGoodEvent`, and Theorem 2 (`\label{thm_col}`) from Section 3
-(`\section{Constrained Colouring}`, `\label{sec_col}`) of Ghurumuruhan Ganesan,
-*Weighted Domination and Colouring in Random Graphs* (`arXiv:2301.05385v1`), under standard Lean
-axioms:
+`weightedColoringGoodEvent`, and Theorem 2 from Section 3 ("Constrained Colouring") of
+Ghurumuruhan Ganesan, *Weighted Domination and Colouring in Random Graphs* (`arXiv:2301.05385v1`),
+under standard Lean axioms:
 
 1. **Averaged edge-probability functionals and good weighted-colouring events**:
    - `subsetAvgEdgeProb` ($p_{\mathrm{av}}(\mathcal{V}) = \binom{|\mathcal{V}|}{2}^{-1}
-     \sum_{u \neq v \in \mathcal{V}} p(u, v)$, `\label{p_av_v}`),
+     \sum_{u \neq v \in \mathcal{V}} p(u, v)$, Eq. (3.7)),
    - `vertexAvgEdgeProb` ($p_{\mathrm{av}}(u) = (n - 1)^{-1} \sum_{v \neq u} p(u, v)$),
    - `graphAvgEdgeProb` ($p_{\mathrm{av}} = \binom{n}{2}^{-1} \sum_h p(h)$),
    - `weightedColoringGoodEvent` ($E_{\mathrm{good}}(C, \varepsilon_1, \varepsilon_2)$) with
      `_def`, `@[simp, grind =]` membership characterizations, and monotonicity in $C$.
-2. **Chromatic number of inhomogeneous random graphs (`\label{thm_col}`, Theorem 2)**:
+2. **Chromatic number of inhomogeneous random graphs (Theorem 2)**:
    - `inhomogeneous_chromaticNumber_bounds`: when every vertex subset $U$ of size at least
      $n^\alpha (\log n)^3$ satisfies $C_1 n^{-\beta_{\mathrm{low}}} \le p_{\mathrm{av}}(U) \le
      C_2 n^{-\beta_{\mathrm{up}}}$ ($0 \le \beta_{\mathrm{up}} \le \beta_{\mathrm{low}} \le
@@ -45,8 +44,8 @@ axioms:
      $$n^{1 - \alpha} (\log n)^{-3} \le \chi(G) \le D_3 n^{\max(\alpha, 1 - \beta_{\mathrm{up}})}
        (\log n)^4$$
      with stretched-exponential high probability for all sufficiently large $n$, proved via
-     independent-set union bounds (`\label{chi_h_bounds_low}`) and maximum-average-degree
-     threshold splitting (`\label{chi_h_bounds}`).
+     independent-set union bounds (Eq. (3.4)) and maximum-average-degree threshold splitting
+     (Eq. (3.5)).
 
 ## Main declarations
 
@@ -61,11 +60,9 @@ axioms:
 
 ## Source correspondence
 
-Corresponds to Section 3 (`\label{sec_col}`, lines 346–497 and 526–533) of
-`main.tex`:
-- `\label{p_av_v}` (line 421): `subsetAvgEdgeProb`.
-- `\label{thm_col}`, `\label{p_cond}`, `\label{chi_h_bounds_low}`, `\label{chi_h_bounds}`
-  (lines 364–497): `inhomogeneous_chromaticNumber_bounds`.
+Corresponds to Section 3 (lines 346–497 and 526–533) of `main.tex`:
+- Eq. (3.7) (line 421): `subsetAvgEdgeProb`.
+- Theorem 2, Eqs. (3.3)–(3.5) (lines 364–497): `inhomogeneous_chromaticNumber_bounds`.
 - `E_{good}(C, \varepsilon_1, \varepsilon_2)` and `p_{av}(u)` (line 527):
   `weightedColoringGoodEvent`, `vertexAvgEdgeProb`.
 - `p_{av}` (line 533): `graphAvgEdgeProb`.
@@ -85,7 +82,8 @@ section Definitions
 attribute [local instance] Classical.propDecidable in
 /-- Averaged edge probability `p_{av}(U) = (|U| choose 2)⁻¹ ∑_{e ∈ inducedPairs U} p(e)` over all
 unordered pairs of distinct vertices inside `U`. -/
-@[expose] noncomputable def subsetAvgEdgeProb {V : Type*} [Fintype V] [DecidableEq V]
+@[expose, nolint defsWithUnderscore]
+noncomputable def subsetAvgEdgeProb {V : Type*} [Fintype V] [DecidableEq V]
     (p : Sym2 V → unitInterval) (U : Finset V) : ℝ :=
   (∑ e ∈ SimpleGraph.inducedPairs U, (p e : ℝ)) / (U.card.choose 2 : ℝ)
 
@@ -107,7 +105,8 @@ theorem sum_inducedPairs_eq_choose_mul_subsetAvgEdgeProb {V : Type*} [Fintype V]
 
 /-- Vertex-averaged edge probability `p_{av}(u) = (|V| - 1)⁻¹ ∑_{e ∈ incidentPairs u} p(e)` over
 all non-diagonal pairs incident to `u`. -/
-@[expose] noncomputable def vertexAvgEdgeProb {V : Type*} [Fintype V] [DecidableEq V]
+@[expose, nolint defsWithUnderscore]
+noncomputable def vertexAvgEdgeProb {V : Type*} [Fintype V] [DecidableEq V]
     (p : Sym2 V → unitInterval) (u : V) : ℝ :=
   (∑ e ∈ SimpleGraph.incidentPairs u, (p e : ℝ)) / ((Fintype.card V - 1 : ℕ) : ℝ)
 
@@ -129,7 +128,8 @@ theorem sum_incidentPairs_eq_sub_one_mul_vertexAvgEdgeProb {V : Type*} [Fintype 
 
 /-- Global averaged edge probability `p_{av} = (|V| choose 2)⁻¹ ∑_{e ∈ nonDiagSym2Finset V} p(e)`
 over all unordered pairs of distinct vertices in `V`. -/
-@[expose] noncomputable def graphAvgEdgeProb {V : Type*} [Fintype V] [DecidableEq V]
+@[expose, nolint defsWithUnderscore]
+noncomputable def graphAvgEdgeProb {V : Type*} [Fintype V] [DecidableEq V]
     (p : Sym2 V → unitInterval) : ℝ :=
   (∑ e ∈ SimpleGraph.nonDiagSym2Finset V, (p e : ℝ)) / ((Fintype.card V).choose 2 : ℝ)
 
@@ -152,7 +152,8 @@ theorem sum_nonDiagSym2Finset_eq_choose_mul_graphAvgEdgeProb {V : Type*} [Fintyp
 /-- The good random-graph event `E_{good}(C, ε₁, ε₂)` on which the conditional probability under
 `Pw` that `G.weightedColoringNumber (fun e ↦ W e ωw) ≤ C * n ^ ε₁` is at least
 `1 - C / n ^ ε₂`. -/
-@[expose] noncomputable def weightedColoringGoodEvent {n : ℕ} {Ωw : Type*} [MeasurableSpace Ωw]
+@[expose, nolint defsWithUnderscore]
+noncomputable def weightedColoringGoodEvent {n : ℕ} {Ωw : Type*} [MeasurableSpace Ωw]
     (Pw : Measure Ωw) (W : Sym2 (Fin n) → Ωw → ℝ) (C ε₁ ε₂ : ℝ) :
     Set (SimpleGraph (Fin n)) :=
   {G : SimpleGraph (Fin n) |
@@ -944,7 +945,7 @@ private lemma inhomogeneous_chromaticNumber_upper_bound
   have hmono := measureReal_mono (μ := μ) hEbad_compl
   linarith
 
-/-- **Theorem 2** (`\label{thm_col}`): chromatic number bounds for inhomogeneous random graphs
+/-- **Theorem 2**: chromatic number bounds for inhomogeneous random graphs
 in terms of subset-averaged edge probabilities. -/
 theorem inhomogeneous_chromaticNumber_bounds
     {α β_up β_low C₁ C₂ : ℝ}

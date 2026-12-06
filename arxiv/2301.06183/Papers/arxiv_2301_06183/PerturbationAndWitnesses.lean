@@ -10,11 +10,14 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2301_06183.Defs
-public import Papers.arxiv_2301_06183.Preliminaries
+import Papers.arxiv_2301_06183.Defs
+import Papers.arxiv_2301_06183.Preliminaries
 public import Papers.arxiv_2301_06183.OperatorCharacterization
-public import Papers.arxiv_2301_06183.SpectralRepresentation
+import Papers.arxiv_2301_06183.SpectralRepresentation
 public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
+public import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
+public import TauCeti.MeasureTheory.Function.Lp.Multiplication
 
 import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Extend
 
@@ -22,38 +25,38 @@ import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Extend
 # Operator Representation of Frames in Hilbert Spaces: Perturbation and Witnesses
 
 Formalization and proofs under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`)
-of Proposition 2.8 (`\label{prop.8}`, `main.tex` lines 713–765) of Cheshmavar, Dallaki, and
-Baradaran (*On abstract results of operator representation of frames in Hilbert spaces*,
-`arXiv:2301.06183v1`), without any infinite-dimensionality assumption, together with comprehensive
-joint intended-domain non-vacuity witnesses for Propositions 2.1–2.8 and Corollary 2.7.
+of Proposition 2.8 (`main.tex:713–765`) of Cheshmavar, Dallaki, and Baradaran (*On abstract
+results of operator representation of frames in Hilbert spaces*, `arXiv:2301.06183v1`), without
+any infinite-dimensionality assumption, together with comprehensive joint intended-domain
+non-vacuity witnesses for Propositions 2.1–2.8 and Corollary 2.7.
 
 ## Main declarations
 
-- `Papers.«arxiv-2301.06183».isHilbertFrame_of_inner_perturbation`:
-  frame stability part of Proposition 2.8 (`\label{prop.8}`) for arbitrary complex inner product
+- `Papers.arxiv_2301_06183.isHilbertFrame_of_inner_perturbation`:
+  frame stability part of Proposition 2.8 (`main.tex:713–727`) for arbitrary complex inner product
   spaces.
-- `Papers.«arxiv-2301.06183».isHilbertFrame_and_linear_operator_rep_of_inner_perturbation`:
-  full Proposition 2.8 (`\label{prop.8}`) producing a linear forward-shift operator on `span g`
+- `Papers.arxiv_2301_06183.isHilbertFrame_and_linear_operator_rep_of_inner_perturbation`:
+  full Proposition 2.8 (`main.tex:713–765`) producing a linear forward-shift operator on `span g`
   for arbitrary complex inner product spaces (finite- or infinite-dimensional).
-- `Papers.«arxiv-2301.06183».isHilbertFrame_and_operator_rep_of_inner_perturbation`:
-  bounded-operator version of Proposition 2.8 (`\label{prop.8}`) on complete complex Hilbert
+- `Papers.arxiv_2301_06183.isHilbertFrame_and_operator_rep_of_inner_perturbation`:
+  bounded-operator version of Proposition 2.8 (`main.tex:713–765`) on complete complex Hilbert
   spaces, extending the similarity conjugation to a bounded operator `V : H →L[ℂ] H`.
-- `Papers.«arxiv-2301.06183».linearIndependent_of_inner_perturbation_of_infiniteDimensional`:
-  infinite-dimensional linear-independence corollary of Proposition 2.8 (`\label{prop.8}`).
-- `Papers.«arxiv-2301.06183».exists_selfAdjoint_dynamicalFrame_witness_fin2`:
-  non-vacuity witness on `EuclideanSpace ℂ (Fin 2)` for Proposition 2.1 (`\label{prop.3}`).
-- `Papers.«arxiv-2301.06183».exists_intended_domain_witness_l2`:
+- `Papers.arxiv_2301_06183.linearIndependent_of_inner_perturbation_of_infiniteDimensional`:
+  infinite-dimensional linear-independence corollary of Proposition 2.8 (`main.tex:713–765`).
+- `Papers.arxiv_2301_06183.exists_selfAdjoint_dynamicalFrame_witness_fin2`:
+  non-vacuity witness on `EuclideanSpace ℂ (Fin 2)` for Proposition 2.1 (`main.tex:246–254`).
+- `Papers.arxiv_2301_06183.exists_intended_domain_witness_l2`:
   joint non-vacuity witness on `ℓ²(ℕ, ℂ)` for Proposition 2.2 (repaired), Proposition 2.3,
   Proposition 2.4, Lemma 2.5, and Proposition 2.8.
-- `Papers.«arxiv-2301.06183».bilateralShift` and
-  `Papers.«arxiv-2301.06183».exists_bilateral_tightFrame_witness_l2Z`:
+- `Papers.arxiv_2301_06183.bilateralShift` and
+  `Papers.arxiv_2301_06183.exists_bilateral_tightFrame_witness_l2Z`:
   bilateral shift on `ℓ²(ℤ, ℂ)` witnessing Proposition 2.6 and Corollary 2.7.
 
 ## Source correspondence
 
 From `main.tex` (`arXiv:2301.06183v1`, Section 2):
 
-- Proposition 2.8 (`\label{prop.8}`, lines 713–765): `isHilbertFrame_of_inner_perturbation`,
+- Proposition 2.8 (`main.tex:713–765`): `isHilbertFrame_of_inner_perturbation`,
   `isHilbertFrame_and_linear_operator_rep_of_inner_perturbation`,
   `isHilbertFrame_and_operator_rep_of_inner_perturbation`,
   `linearIndependent_of_inner_perturbation_of_infiniteDimensional`.
@@ -62,7 +65,10 @@ From `main.tex` (`arXiv:2301.06183v1`, Section 2):
 
 ## Formalization notes
 
-None in this module.
+- **Proposition 2.8 (`main.tex:713–765`)**: the display `{T^k f_k}_{k=0}^∞` at `main.tex:714`
+  (and `{V^n g_k}_{n=0}^∞` at `main.tex:763`) is read as the intended orbit `{T^k f₁}_{k=0}^∞`
+  (and `{V^n g₁}_{n=0}^∞`). The frame and linear-operator representation theorems hold for
+  arbitrary complex inner product spaces without infinite-dimensionality.
 -/
 
 public noncomputable section
@@ -96,7 +102,7 @@ private lemma norm_sum_smul_inner_sub_left_eq {H : Type*} [NormedAddCommGroup H]
     simp [smul_eq_mul, inner_sub_right, inner_conj_symm]
   rw [heq, RCLike.norm_conj]
 
-/-- **Proposition 2.8 (`\label{prop.8}`, frame stability part)**: if `{f_k}_{k=0}^∞` is a Hilbert
+/-- **Proposition 2.8 (`main.tex:713–727`, frame stability part)**: if `{f_k}_{k=0}^∞` is a Hilbert
 frame for `H` and `{g_k}_{k=0}^∞` satisfies the weak inner-product perturbation bound with
 `0 < λ₁, λ₂ < 1`, then `{g_k}_{k=0}^∞` is a Hilbert frame for `H`. -/
 theorem isHilbertFrame_of_inner_perturbation
@@ -309,7 +315,7 @@ private lemma span_mem_eq_finsuppSum {H : Type*} [NormedAddCommGroup H] [InnerPr
   ext
   simp [Finsupp.sum]
 
-/-- **Proposition 2.8 (`\label{prop.8}`, full linear-operator representation without
+/-- **Proposition 2.8 (`main.tex:713–765`, full linear-operator representation without
 `¬ FiniteDimensional`)**: if `{f_k}_{k=0}^∞` is a Hilbert frame for an arbitrary complex inner
 product space `H` with a linear shift `T₀ : span f →ₗ[ℂ] H`, and `{g_k}_{k=0}^∞` satisfies the
 weak inner-product perturbation bound with `0 < λ₁, λ₂ < 1`, then `{g_k}_{k=0}^∞` is a Hilbert
@@ -370,7 +376,7 @@ private lemma denseRange_subtypeL_span_of_isHilbertFrame {H : Type*} [NormedAddC
     exact hv.eq_zero_of_forall_inner_eq_zero fun k ↦ hy (v k) (Submodule.subset_span ⟨k, rfl⟩)
   simpa [DenseRange, Submodule.subtypeL] using hdense
 
-/-- **Proposition 2.8 (`\label{prop.8}`, bounded-operator representation on complete Hilbert
+/-- **Proposition 2.8 (`main.tex:713–765`, bounded-operator representation on complete Hilbert
 spaces)**: if `{f_k}_{k=0}^∞ = {T^k f₁}_{k=0}^∞` is a Hilbert frame for a complete complex
 Hilbert space `H` with `T : H →L[ℂ] H`, and `{g_k}_{k=0}^∞` satisfies the weak inner-product
 perturbation bound with `0 < λ₁, λ₂ < 1`, then `{g_k}_{k=0}^∞` is a Hilbert frame for `H` and
@@ -492,7 +498,7 @@ theorem isHilbertFrame_and_operator_rep_of_inner_perturbation
   change g k = Q_ext (f k)
   rw [hk, spanEquivOfPerturbation_apply_gen hlam1_pos hlam1_lt hlam2_pos hlam2_lt hpert k]
 
-/-- **Proposition 2.8 (`\label{prop.8}`, infinite-dimensional linear independence corollary)**:
+/-- **Proposition 2.8 (`main.tex:713–765`, infinite-dimensional linear independence corollary)**:
 under the hypotheses of `isHilbertFrame_and_linear_operator_rep_of_inner_perturbation`, if `H` is
 infinite-dimensional (`¬ FiniteDimensional ℂ H`), then `g` is `ℂ`-linearly independent. -/
 theorem linearIndependent_of_inner_perturbation_of_infiniteDimensional
@@ -567,7 +573,7 @@ private lemma diagHalfCLM_pow_phi (k : ℕ) :
     · rw [diagHalfCLM_apply_zero, ih.1]; ring
     · rw [diagHalfCLM_apply_one, ih.2]; ring
 
-/-- **Proposition 2.1 (`\label{prop.3}`) non-vacuity witness**: on `EuclideanSpace ℂ (Fin 2)`,
+/-- **Proposition 2.1 (`main.tex:246–254`) non-vacuity witness**: on `EuclideanSpace ℂ (Fin 2)`,
 the diagonal self-adjoint operator `T : (x₀, x₁) ↦ (x₀ / 2, -x₁ / 2)` and `φ = (1, 1)` generate
 an `(8/15, 32/15)`-Hilbert frame, and `exists_unitary_multiplicationOperator_of_isSelfAdjoint`
 exhibits the spectral measure `μ` on `spectrum ℂ T` and unitary equivalence `V : H ≃ₗᵢ[ℂ] L²(μ)`. -/
@@ -659,8 +665,9 @@ theorem exists_selfAdjoint_dynamicalFrame_witness_fin2 :
 
 /-- **Comprehensive joint intended-domain witness on `ℓ²(ℕ, ℂ)`**: simultaneously witnesses
 `isHilbertFrame_unilateralRightShift_orbit` (Section 1), Proposition 2.2 (repaired),
-Proposition 2.3, Proposition 2.4, Lemma 2.5, and Proposition 2.8 (`\label{prop.8}`) on `ℓ²(ℕ, ℂ)`
-with the unilateral right shift `T`, generator `f₁ = e₀`, and perturbation `g_k = (5/4) T^k f₁`. -/
+Proposition 2.3, Proposition 2.4, Lemma 2.5, and Proposition 2.8 (`main.tex:713–765`) on
+`ℓ²(ℕ, ℂ)` with the unilateral right shift `T`, generator `f₁ = e₀`, and perturbation
+`g_k = (5/4) T^k f₁`. -/
 theorem exists_intended_domain_witness_l2 :
     let H := lp (fun _ : ℕ ↦ ℂ) 2
     let T : H →L[ℂ] H := unilateralRightShift

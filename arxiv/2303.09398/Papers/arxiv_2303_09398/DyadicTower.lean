@@ -47,7 +47,8 @@ section Cast
 
 /-- Transport an $n_1 \times n_1$ cycle matrix along a size equality `h : n₁ = n₂` via
 `finCongr h`. -/
-@[expose] def cast {n₁ n₂ : ℕ} (h : n₁ = n₂) (M : CycleMatrix n₁) : CycleMatrix n₂ where
+@[expose, nolint defsWithUnderscore]
+def cast {n₁ n₂ : ℕ} (h : n₁ = n₂) (M : CycleMatrix n₁) : CycleMatrix n₂ where
   toMatrix := Matrix.of fun i j ↦ finCongr h (M ((finCongr h).symm i) ((finCongr h).symm j))
   isCycleMatrix' := by subst h; exact M.isCycleMatrix
 
@@ -73,7 +74,10 @@ lemma cast_def {n₁ n₂ : ℕ} (h : n₁ = n₂) (M : CycleMatrix n₁) :
 /-- Row permutations of `M.cast h` are conjugate to those of `M` via `finCongr h`. -/
 theorem rowPerm_cast {n₁ n₂ : ℕ} (h : n₁ = n₂) (M : CycleMatrix n₁) (i : Fin n₂) :
     (M.cast h).rowPerm i = (finCongr h).permCongr (M.rowPerm ((finCongr h).symm i)) :=
-  Equiv.ext fun _ ↦ rfl
+  Equiv.ext fun j ↦ by
+    change finCongr h (M ((finCongr h).symm i) ((finCongr h).symm j)) =
+      finCongr h (M ((finCongr h).symm i) ((finCongr h).symm j))
+    rfl
 
 /-- Conjugating a permutation by `finCongr h` preserves `CycleMatrix.IsAutPerm` under
 `CycleMatrix.cast h`. -/
@@ -84,6 +88,7 @@ theorem rowPerm_cast {n₁ n₂ : ℕ} (h : n₁ = n₂) (M : CycleMatrix n₁) 
 
 /-- Canonical cycle set isomorphism from `(M.cast h).toCycleSet` to `M.toCycleSet` induced by
 `(finCongr h).symm`. -/
+@[nolint defsWithUnderscore]
 noncomputable def castCycleSetEquiv {n₁ n₂ : ℕ} (h : n₁ = n₂) (M : CycleMatrix n₁) :
     @CycleSetEquiv (Fin n₂) (Fin n₁) (M.cast h).toCycleSet M.toCycleSet :=
   let _ : CycleSet (Fin n₂) := (M.cast h).toCycleSet
@@ -150,7 +155,8 @@ private lemma add_two_pow_lt_succ {m x : ℕ} (hx : x < 2 ^ m) : x + 2 ^ m < 2 ^
 /-- The dyadic half-swap permutation $\sigma_{2^m}$ on `Fin (2 ^ m)`: equal to `1` for $m = 0$, and
 for $m = k + 1$ swapping the two contiguous blocks of length $2^k$ via
 `Equiv.sumComm (Fin (2 ^ k)) (Fin (2 ^ k))`. -/
-@[expose] def dyadicHalfSwap : ∀ m : ℕ, Equiv.Perm (Fin (2 ^ m))
+@[expose, nolint defsWithUnderscore]
+def dyadicHalfSwap : ∀ m : ℕ, Equiv.Perm (Fin (2 ^ m))
   | 0 => 1
   | k + 1 =>
     (finCongr ((mul_two (2 ^ k)).symm.trans (pow_succ 2 k).symm)).permCongr
@@ -339,7 +345,8 @@ theorem isAutPerm_dyadicHalfSwap_trivial_two :
 
 /-- Bundled recursive dyadic cycle matrix of size $2^{k+1}$ paired with the proof that
 `dyadicHalfSwap (k + 1)` is an automorphism. -/
-@[expose] def multipermTowerWithAut :
+@[expose, nolint defsWithUnderscore]
+def multipermTowerWithAut :
     ∀ k : ℕ, {M : CycleMatrix (2 ^ (k + 1)) // M.IsAutPerm (dyadicHalfSwap (k + 1))}
   | 0 => ⟨CycleMatrix.trivial 2, isAutPerm_dyadicHalfSwap_trivial_two⟩
   | k + 1 =>
@@ -353,7 +360,8 @@ theorem isAutPerm_dyadicHalfSwap_trivial_two :
 /-- Recursive dyadic tower of cycle matrices of size $2^{k+1}$: `multipermTower 0` is the
 $2 \times 2$ trivial cycle matrix $X_2$, and `multipermTower (k + 1)` doubles `multipermTower k`
 via `CycleMatrix.unionAut` along `dyadicHalfSwap (k + 1)`. -/
-@[expose] def multipermTower (k : ℕ) : CycleMatrix (2 ^ (k + 1)) := (multipermTowerWithAut k).1
+@[expose, nolint defsWithUnderscore]
+def multipermTower (k : ℕ) : CycleMatrix (2 ^ (k + 1)) := (multipermTowerWithAut k).1
 
 lemma multipermTower_def (k : ℕ) : multipermTower k = (multipermTowerWithAut k).1 := rfl
 
@@ -440,7 +448,8 @@ theorem val_multipermTower_succ_ge_ge (k : ℕ) {i j : Fin (2 ^ (k + 2))}
 
 /-- The $m$-indexed dyadic cycle matrix $X_{2^m}$ on `Fin (2 ^ m)`: equal to `CycleMatrix.trivial 1`
 at $m = 0$ and `multipermTower k` at $m = k + 1$ (so $X_2 = \mathrm{trivial}\;2$ at $m = 1$). -/
-@[expose] def dyadicMultipermMatrix : ∀ m : ℕ, CycleMatrix (2 ^ m)
+@[expose, nolint defsWithUnderscore]
+def dyadicMultipermMatrix : ∀ m : ℕ, CycleMatrix (2 ^ m)
   | 0 => CycleMatrix.trivial 1
   | k + 1 => multipermTower k
 

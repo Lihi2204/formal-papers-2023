@@ -61,7 +61,7 @@ All declarations live in `namespace Papers.arxiv_2310_19933`:
 * `Arxiv_Final.tex` (`arXiv:2310.19933v2`):
   * Section 3: `IsContinuumScalingRegime`,
     `exists_continuumScalingRegime`.
-  * Appendix A.1.1 (`\label{Der2}`–`\label{Der15}`, Remark 2): `contMasterRHS`,
+  * Appendix A.1.1 (Eq. (A.2)–(A.15), Remark 2): `contMasterRHS`,
     `contMasterRHS_factor_eq`, `contMasterJet_dy_coeff_eq_zero`, `contMasterJet_eval_eq`,
     `der5_spurious_dy_term_limit_counterexample`, `tendsto_contMasterDiffQuot`,
     `der14_eq_der15_flux_form`, `tendsto_contMasterResidual_zero`,
@@ -72,12 +72,12 @@ All declarations live in `namespace Papers.arxiv_2310_19933`:
 
 ## Formalization Notes
 
-In Appendix A.1.1 (`arXiv:2310.19933v2`), when passing from `\eqref{Der4}` (lines 706–714) to
-`\eqref{Der5}` (line 741), the six `Δ_y ∂_y n` terms cancel identically in pairs (`β / 2 - β / 2
-= 0`), as verified in `contMasterJet_dy_coeff_eq_zero`, whereas `\eqref{Der5}`–`\eqref{Der12}`
+In Appendix A.1.1 (`arXiv:2310.19933v2`), when passing from Eq. (A.4) (lines 706–714) to
+Eq. (A.5) (line 741), the six `Δ_y ∂_y n` terms cancel identically in pairs (`β / 2 - β / 2
+= 0`), as verified in `contMasterJet_dy_coeff_eq_zero`, whereas Eq. (A.5)–(A.13)
 retain a sign-flipped term whose difference-quotient scaling limit is generically nonzero
 (`der5_spurious_dy_term_limit_counterexample`). The rigorous limit `tendsto_contMasterDiffQuot`
-directly recovers `\eqref{Der14}` and `\eqref{Der15}` without that intermediate term.
+directly recovers Eq. (A.14) and Eq. (A.15) without that intermediate term.
 -/
 
 public section

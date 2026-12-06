@@ -39,7 +39,7 @@ and corresponding local Maxwellian for the Enskog equation* (`arXiv:2312.03183`,
 ## Source correspondence
 
 * `Note20231128.tex` (`arXiv:2312.03183`, line 980):
-  discrepancy in the far-field quadratic coefficient of `\eqref{eq:LW}` as $P \to \infty$.
+  discrepancy in the far-field quadratic coefficient of Eq. (61) as $P \to \infty$.
 
 ## Formalization Notes
 

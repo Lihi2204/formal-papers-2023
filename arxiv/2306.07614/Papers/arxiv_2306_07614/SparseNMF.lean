@@ -77,6 +77,7 @@ private lemma isBoundedLinearMap_matrix_entry {m n : ℕ} (i : Fin m) (j : Fin n
       rw [one_mul]; exact Matrix.norm_apply_le_frobenius_norm M i j⟩ }
 
 /-- The scaled Frobenius matrix-factorization coupling `(λ / 2) ∑ᵢ ∑ⱼ (Aᵢⱼ - (X Y)ᵢⱼ)^2`. -/
+@[nolint defsWithUnderscore]
 def sparseNmfCoupling {n r d : ℕ} (lam : ℝ) (A : Matrix (Fin n) (Fin d) ℝ)
     (X : Matrix (Fin n) (Fin r) ℝ) (Y : Matrix (Fin r) (Fin d) ℝ) : ℝ :=
   (lam / 2) * ∑ i : Fin n, ∑ j : Fin d, (A i j - (X * Y) i j) ^ 2
@@ -122,6 +123,7 @@ theorem contDiff_sparseNmfCoupling {n r d : ℕ} (lam : ℝ) (A : Matrix (Fin n)
     (ContDiff.sub contDiff_const (ContDiff.sum fun k _ ↦ (entryX i k).mul (entryY k j))).pow 2
 
 /-- Block Frobenius gradient `λ • ((X * Y - A) * Yᵀ)` of `sparseNmfCoupling` in `X`. -/
+@[nolint defsWithUnderscore]
 def sparseNmfGradX {n r d : ℕ} (lam : ℝ) (A : Matrix (Fin n) (Fin d) ℝ)
     (X : Matrix (Fin n) (Fin r) ℝ) (Y : Matrix (Fin r) (Fin d) ℝ) : Matrix (Fin n) (Fin r) ℝ :=
   lam • ((X * Y - A) * Yᵀ)
@@ -134,6 +136,7 @@ theorem sparseNmfGradX_def {n r d : ℕ} (lam : ℝ) (A : Matrix (Fin n) (Fin d)
   simp [sparseNmfGradX_def, Matrix.mul_apply]
 
 /-- Block Frobenius gradient `λ • (Xᵀ * (X * Y - A))` of `sparseNmfCoupling` in `Y`. -/
+@[nolint defsWithUnderscore]
 def sparseNmfGradY {n r d : ℕ} (lam : ℝ) (A : Matrix (Fin n) (Fin d) ℝ)
     (X : Matrix (Fin n) (Fin r) ℝ) (Y : Matrix (Fin r) (Fin d) ℝ) : Matrix (Fin r) (Fin d) ℝ :=
   lam • (Xᵀ * (X * Y - A))
@@ -372,9 +375,10 @@ theorem exists_lipschitzOnWith_sparseNmfJointGrad_of_isBounded {n r d : ℕ} (la
     (hsub.trans (Metric.closedBall_subset_closedBall (le_max_left R 0)))⟩
 
 /-! ### Column-wise `ℓ₀` sparsity, nonnegativity indicators, and two-block model conversion
-(`\label{(5.1)}`, lines 771–780) -/
+(Eq. `(4.1)`, lines 771–780) -/
 
 /-- Column-wise `ℓ₀` count `‖Xⱼ‖₀` defined via canonical `EuclideanSpace.l0Norm`. -/
+@[nolint defsWithUnderscore]
 def colZeroNorm {n r : ℕ} (X : Matrix (Fin n) (Fin r) ℝ) (j : Fin r) : ℕ :=
   EuclideanSpace.l0Norm (WithLp.toLp 2 fun i : Fin n ↦ X i j)
 theorem colZeroNorm_def {n r : ℕ} (X : Matrix (Fin n) (Fin r) ℝ) (j : Fin r) :
@@ -455,6 +459,7 @@ theorem lowerSemicontinuous_sum_colZeroNorm_real {n r : ℕ} :
       fun _ hle ↦ Finset.sum_le_sum fun j hj ↦ Nat.cast_le.2 (hle j hj)
 
 /-- Extended-real indicator `ι_{M ≥ 0}(M)` of the entrywise nonnegative matrix orthant. -/
+@[nolint defsWithUnderscore]
 def nonnegMatrixReg {m n : ℕ} (M : Matrix (Fin m) (Fin n) ℝ) : EReal :=
   VariationalAnalysis.charIndicator {Z : Matrix (Fin m) (Fin n) ℝ | ∀ i j, 0 ≤ Z i j} M
 theorem nonnegMatrixReg_def {m n : ℕ} (M : Matrix (Fin m) (Fin n) ℝ) :
@@ -494,6 +499,7 @@ theorem isProperPotential_and_lowerSemicontinuous_nonnegMatrixReg (m n : ℕ) :
 
 /-- Indicator regularizer `ι_{X ≥ 0, ∀ j, ‖Xⱼ‖₀ ≤ s}(X)` for the column-sparsity-constrained
 dictionary block. -/
+@[nolint defsWithUnderscore]
 def sparseNmfConstrainedRegX {n r : ℕ} (s : ℕ) (X : Matrix (Fin n) (Fin r) ℝ) : EReal :=
   VariationalAnalysis.charIndicator
     {Z : Matrix (Fin n) (Fin r) ℝ | (∀ i j, 0 ≤ Z i j) ∧ ∀ j : Fin r, colZeroNorm Z j ≤ s} X
@@ -610,6 +616,7 @@ private lemma lowerSemicontinuous_ereal_add {α : Type*} [TopologicalSpace α] {
       (by rw [EReal.coe_add]; exact add_le_add hfz.le hgz.le)
 
 /-- Penalized column-wise `ℓ₀` plus nonnegativity regularizer `f(X) = ∑ⱼ ‖Xⱼ‖₀ + ι_{X ≥ 0}(X)`. -/
+@[nolint defsWithUnderscore]
 def sparseNmfRegX {n r : ℕ} (X : Matrix (Fin n) (Fin r) ℝ) : EReal :=
   (((∑ j : Fin r, (colZeroNorm X j : ℝ)) : ℝ) : EReal) + nonnegMatrixReg X
 theorem sparseNmfRegX_def {n r : ℕ} (X : Matrix (Fin n) (Fin r) ℝ) :
@@ -654,6 +661,7 @@ theorem isProperPotential_and_lowerSemicontinuous_sparseNmfRegX (n r : ℕ) :
 
 /-- Full two-block sparse-NMF objective
 `L(X, Y) = sparseNmfRegX X + Q(X, Y) + nonnegMatrixReg Y`. -/
+@[nolint defsWithUnderscore]
 def sparseNmfObj {n r d : ℕ} (lam : ℝ) (A : Matrix (Fin n) (Fin d) ℝ)
     (X : Matrix (Fin n) (Fin r) ℝ) (Y : Matrix (Fin r) (Fin d) ℝ) : EReal :=
   sparseNmfRegX X + (sparseNmfCoupling lam A X Y : EReal) + nonnegMatrixReg Y
@@ -721,6 +729,7 @@ theorem isProperPotential_and_lowerSemicontinuous_sparseNmfObj {n r d : ℕ} (la
 (Section 4.1, line 780) -/
 
 /-- Isotropic quadratic Frobenius Bregman generator `φ(M) = (μ / 2) ‖M‖_F^2`. -/
+@[nolint defsWithUnderscore]
 def sparseNmfQuadGen {m n : ℕ} (μ : ℝ) (M : Matrix (Fin m) (Fin n) ℝ) : ℝ := (μ / 2) * ‖M‖ ^ 2
 theorem sparseNmfQuadGen_def {m n : ℕ} (μ : ℝ) (M : Matrix (Fin m) (Fin n) ℝ) :
     sparseNmfQuadGen μ M = (μ / 2) * ‖M‖ ^ 2 := by rfl
@@ -818,6 +827,7 @@ private lemma bregmanDivergence_scaled_half_norm_sq {E : Type*}
   rw [heq, bregmanDivergence_const_mul, bregmanDivergence_half_norm_sq]; ring
 
 /-- Two-block product coupling `Q(X, Y) = (λ / 2) ‖A - X Y‖_F^2` on `TwoBlockSpace`. -/
+@[nolint defsWithUnderscore]
 def sparseNmfCouplingPair {n r d : ℕ} (lam : ℝ) (A : Matrix (Fin n) (Fin d) ℝ)
     (z : TwoBlockSpace (Matrix (Fin n) (Fin r) ℝ) (Matrix (Fin r) (Fin d) ℝ)) : ℝ :=
   sparseNmfCoupling lam A (twoBlockFst z) (twoBlockSnd z)

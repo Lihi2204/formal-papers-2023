@@ -30,10 +30,13 @@ Appendix B (Table 4) of `arXiv:2311.06840v4`.
   `table1_covariateReweighted_cycle`, `table1_truePairwisePrevalence_half`: covariate-shift
   paradox on the `t = 1` half of Table 3 showing pairwise prevalence `5/9 > 1/2` around the
   3-cycle `(y^(0), y^(1), y^(2))` despite equal true pairwise marginals `1/2`.
-- `backdoorDoProb`, `backdoorATE`, `ipwDoProb`, `ipwATE`, `ipwDoProb_eq_backdoorDoProb`,
-  `ipwATE_eq_backdoorATE`, `table2Counts`, `table2_backdoor_cycle`, `table2_ipw_cycle`:
-  Section 2 equivalence of IPW and backdoor do-interventions and the `+1/9` cyclic ATE paradox
-  on Table 3 (Section 4.1, Equation (2)).
+- `backdoorDoProb`, `backdoorATE`, `fullBackdoorDoProb`, `fullBackdoorATE`, `ipwDoProb`,
+  `ipwATE`, `ipwDoProb_eq_backdoorDoProb`, `ipwATE_eq_backdoorATE`, `table2Counts`,
+  `table2_backdoor_cycle`, `table2_ipw_cycle`, `observation1_backdoorATE_eq_aggregateOpinion_sub`,
+  `observation1_backdoorATE_eq_closedAggregateOpinion_sub`, `simpsons_omitted_label_reversal`:
+  Section 2 equivalence of IPW and backdoor do-interventions, Section 3.1 Eq. (1) reversal,
+  Observation 1 ASR correspondence (both positive-simplex and closed-simplex), and the `+1/9`
+  cyclic ATE paradox on Table 3 (Section 4.1, Equation (2)).
 - `perturbedCausalTable`, `perturbedWitnessTable`, `perturbedWitness_faithful_to_DAG`,
   `perturbedWitness_ate_cycle`: Appendix B (Table 4) perturbed table satisfying all six
   DAG-faithfulness non-independence conditions while preserving the cyclic ATE paradox.
@@ -43,8 +46,9 @@ Appendix B (Table 4) of `arXiv:2311.06840v4`.
 
 ## Source correspondence
 
-Formalizes Section 2 (IPW and backdoor equivalence), Section 4.1 (Table 3 and Equation (2)),
-Section 5 (Discussion, curl condition), and Appendix B (Table 4) of `arXiv:2311.06840v4`.
+Formalizes Section 2 (IPW and backdoor equivalence), Section 3.1 (Tables 1–2 and Equation (1)),
+Section 4.1 (Table 3 and Equation (2)), Section 5 (Discussion, curl condition), and Appendix B
+(Table 4) of `arXiv:2311.06840v4`.
 -/
 
 namespace Papers.arxiv_2311_06840
@@ -56,17 +60,31 @@ public section
 /-- Covariate-shift reweighted pairwise opinion
 $\sum_x \Pr(x) \Pr(Y = y_1 \mid x, Y \in \{y_1, y_2\})$ given a count table `C : Fin m → Fin n → ℝ`
 and target covariate marginal `targetX : Fin m → ℝ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def covariateReweightedOpinion {m n : ℕ} (C : Fin m → Fin n → ℝ)
     (targetX : Fin m → ℝ) (y₁ y₂ : Fin n) : ℝ :=
   ∑ x : Fin m, targetX x * (C x y₁ / (C x y₁ + C x y₂))
 
+theorem covariateReweightedOpinion_def {m n : ℕ} (C : Fin m → Fin n → ℝ)
+    (targetX : Fin m → ℝ) (y₁ y₂ : Fin n) :
+    covariateReweightedOpinion C targetX y₁ y₂ =
+      ∑ x : Fin m, targetX x * (C x y₁ / (C x y₁ + C x y₂)) := by
+  unfold covariateReweightedOpinion; rfl
+
 /-- Un-reweighted true pairwise conditional prevalence
 $\Pr(Y = y_1 \mid Y \in \{y_1, y_2\}) = (\sum_x C(x, y_1)) / \sum_x (C(x, y_1) + C(x, y_2))$. -/
+@[nolint defsWithUnderscore]
 noncomputable def truePairwisePrevalence {m n : ℕ} (C : Fin m → Fin n → ℝ) (y₁ y₂ : Fin n) : ℝ :=
   (∑ x : Fin m, C x y₁) / ((∑ x : Fin m, C x y₁) + (∑ x : Fin m, C x y₂))
 
+theorem truePairwisePrevalence_def {m n : ℕ} (C : Fin m → Fin n → ℝ) (y₁ y₂ : Fin n) :
+    truePairwisePrevalence C y₁ y₂ =
+      (∑ x : Fin m, C x y₁) / ((∑ x : Fin m, C x y₁) + (∑ x : Fin m, C x y₂)) := by
+  unfold truePairwisePrevalence; rfl
+
 /-- Count table from the `t = 1` half of Table 3 (Section 2 / Section 4.1): rows are covariates
 `x^(0), x^(1), x^(2)` and columns are labels `y^(0), y^(1), y^(2)`. -/
+@[nolint defsWithUnderscore]
 def table1Counts : Fin 3 → Fin 3 → ℝ
   | 0, 0 => 2
   | 0, 1 => 1
@@ -78,8 +96,26 @@ def table1Counts : Fin 3 → Fin 3 → ℝ
   | 2, 1 => 0
   | 2, 2 => 2
 
+theorem table1Counts_apply (x y : Fin 3) :
+    table1Counts x y =
+      match x.val, y.val with
+      | 0, 0 => 2
+      | 0, 1 => 1
+      | 0, 2 => 0
+      | 1, 0 => 0
+      | 1, 1 => 2
+      | 1, 2 => 1
+      | 2, 0 => 1
+      | 2, 1 => 0
+      | _, _ => 2 := by
+  fin_cases x <;> fin_cases y <;> rfl
+
 /-- Uniform covariate distribution `(1/3, 1/3, 1/3)` on `Fin 3`. -/
+@[nolint defsWithUnderscore]
 noncomputable def uniformThree : Fin 3 → ℝ := fun _ => 1 / 3
+
+theorem uniformThree_apply (x : Fin 3) : uniformThree x = 1 / 3 := by
+  unfold uniformThree; rfl
 
 /-- Cyclic paradox for `table1Counts`: reweighting by the uniform marginal on `X` produces
 pairwise opinions `5/9 > 1/2` for `y^(0)` over `y^(1)`, `y^(1)` over `y^(2)`, and `y^(2)` over
@@ -105,49 +141,102 @@ theorem table1_truePairwisePrevalence_half :
 /-! ### Section 2 & Section 4.1: Backdoor Do-Interventions and Inverse Propensity Weighting -/
 
 /-- Total observed count in cell `(t, x)` restricted to labels `{y₁, y₂}`. -/
+@[nolint defsWithUnderscore]
 def restrictedCell {m n : ℕ} (C : Fin 2 → Fin m → Fin n → ℝ)
     (y₁ y₂ : Fin n) (t : Fin 2) (x : Fin m) : ℝ :=
   C t x y₁ + C t x y₂
 
+theorem restrictedCell_def {m n : ℕ} (C : Fin 2 → Fin m → Fin n → ℝ)
+    (y₁ y₂ : Fin n) (t : Fin 2) (x : Fin m) :
+    restrictedCell C y₁ y₂ t x = C t x y₁ + C t x y₂ := by
+  unfold restrictedCell; rfl
+
 /-- Marginal probability $\Pr(X = x \mid Y \in \{y_1, y_2\})$ in the restricted domain. -/
+@[nolint defsWithUnderscore]
 noncomputable def restrictedMargX {m n : ℕ} (C : Fin 2 → Fin m → Fin n → ℝ)
     (y₁ y₂ : Fin n) (x : Fin m) : ℝ :=
   (restrictedCell C y₁ y₂ 0 x + restrictedCell C y₁ y₂ 1 x) /
     ∑ x' : Fin m, (restrictedCell C y₁ y₂ 0 x' + restrictedCell C y₁ y₂ 1 x')
 
+theorem restrictedMargX_def {m n : ℕ} (C : Fin 2 → Fin m → Fin n → ℝ)
+    (y₁ y₂ : Fin n) (x : Fin m) :
+    restrictedMargX C y₁ y₂ x =
+      (restrictedCell C y₁ y₂ 0 x + restrictedCell C y₁ y₂ 1 x) /
+        ∑ x' : Fin m, (restrictedCell C y₁ y₂ 0 x' + restrictedCell C y₁ y₂ 1 x') := by
+  unfold restrictedMargX; rfl
+
 /-- Conditional outcome probability $\Pr(Y = y_1 \mid X = x, T = t, Y \in \{y_1, y_2\})$. -/
+@[nolint defsWithUnderscore]
 noncomputable def restrictedCondY {m n : ℕ} (C : Fin 2 → Fin m → Fin n → ℝ)
     (y₁ y₂ : Fin n) (t : Fin 2) (x : Fin m) : ℝ :=
   C t x y₁ / restrictedCell C y₁ y₂ t x
 
+theorem restrictedCondY_def {m n : ℕ} (C : Fin 2 → Fin m → Fin n → ℝ)
+    (y₁ y₂ : Fin n) (t : Fin 2) (x : Fin m) :
+    restrictedCondY C y₁ y₂ t x = C t x y₁ / restrictedCell C y₁ y₂ t x := by
+  unfold restrictedCondY; rfl
+
 /-- Backdoor adjustment formula
 $\Pr(Y = y_1 \mid \mathrm{do}(t), Y \in \{y_1, y_2\}) = \sum_x \Pr(x) \Pr(y_1 \mid x, t)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def backdoorDoProb {m n : ℕ} (C : Fin 2 → Fin m → Fin n → ℝ)
     (y₁ y₂ : Fin n) (t : Fin 2) : ℝ :=
   ∑ x : Fin m, restrictedMargX C y₁ y₂ x * restrictedCondY C y₁ y₂ t x
 
+theorem backdoorDoProb_def {m n : ℕ} (C : Fin 2 → Fin m → Fin n → ℝ)
+    (y₁ y₂ : Fin n) (t : Fin 2) :
+    backdoorDoProb C y₁ y₂ t =
+      ∑ x : Fin m, restrictedMargX C y₁ y₂ x * restrictedCondY C y₁ y₂ t x := by
+  unfold backdoorDoProb; rfl
+
 /-- Average treatment effect $\mathrm{ATE}(y_1, y_2) =
 \Pr(Y = y_1 \mid \mathrm{do}(t^{(1)})) - \Pr(Y = y_1 \mid \mathrm{do}(t^{(0)}))$ via backdoor
 adjustment. -/
+@[nolint defsWithUnderscore]
 noncomputable def backdoorATE {m n : ℕ} (C : Fin 2 → Fin m → Fin n → ℝ) (y₁ y₂ : Fin n) : ℝ :=
   backdoorDoProb C y₁ y₂ 1 - backdoorDoProb C y₁ y₂ 0
 
+theorem backdoorATE_def {m n : ℕ} (C : Fin 2 → Fin m → Fin n → ℝ) (y₁ y₂ : Fin n) :
+    backdoorATE C y₁ y₂ = backdoorDoProb C y₁ y₂ 1 - backdoorDoProb C y₁ y₂ 0 := by
+  unfold backdoorATE; rfl
+
 /-- Propensity score $\Pr(T = t \mid X = x, Y \in \{y_1, y_2\})$. -/
+@[nolint defsWithUnderscore]
 noncomputable def propensityScore {m n : ℕ} (C : Fin 2 → Fin m → Fin n → ℝ)
     (y₁ y₂ : Fin n) (t : Fin 2) (x : Fin m) : ℝ :=
   restrictedCell C y₁ y₂ t x /
     (restrictedCell C y₁ y₂ 0 x + restrictedCell C y₁ y₂ 1 x)
 
+theorem propensityScore_def {m n : ℕ} (C : Fin 2 → Fin m → Fin n → ℝ)
+    (y₁ y₂ : Fin n) (t : Fin 2) (x : Fin m) :
+    propensityScore C y₁ y₂ t x =
+      restrictedCell C y₁ y₂ t x /
+        (restrictedCell C y₁ y₂ 0 x + restrictedCell C y₁ y₂ 1 x) := by
+  unfold propensityScore; rfl
+
 /-- Inverse propensity weighting (IPW) pseudo-population expectation
 $\mathbb{E}_{\mathrm{ps}}[Y = y_1 \mid t]$. -/
+@[nolint defsWithUnderscore]
 noncomputable def ipwDoProb {m n : ℕ} (C : Fin 2 → Fin m → Fin n → ℝ)
     (y₁ y₂ : Fin n) (t : Fin 2) : ℝ :=
   (∑ x : Fin m, C t x y₁ / propensityScore C y₁ y₂ t x) /
     (∑ x : Fin m, restrictedCell C y₁ y₂ t x / propensityScore C y₁ y₂ t x)
 
+theorem ipwDoProb_def {m n : ℕ} (C : Fin 2 → Fin m → Fin n → ℝ)
+    (y₁ y₂ : Fin n) (t : Fin 2) :
+    ipwDoProb C y₁ y₂ t =
+      (∑ x : Fin m, C t x y₁ / propensityScore C y₁ y₂ t x) /
+        (∑ x : Fin m, restrictedCell C y₁ y₂ t x / propensityScore C y₁ y₂ t x) := by
+  unfold ipwDoProb; rfl
+
 /-- Average treatment effect computed via inverse propensity weighting. -/
+@[nolint defsWithUnderscore]
 noncomputable def ipwATE {m n : ℕ} (C : Fin 2 → Fin m → Fin n → ℝ) (y₁ y₂ : Fin n) : ℝ :=
   ipwDoProb C y₁ y₂ 1 - ipwDoProb C y₁ y₂ 0
+
+theorem ipwATE_def {m n : ℕ} (C : Fin 2 → Fin m → Fin n → ℝ) (y₁ y₂ : Fin n) :
+    ipwATE C y₁ y₂ = ipwDoProb C y₁ y₂ 1 - ipwDoProb C y₁ y₂ 0 := by
+  unfold ipwATE; rfl
 
 /-- Section 2 equivalence: whenever each covariate stratum has positive treatment and control
 counts in `{y₁, y₂}`, the IPW pseudo-population expectation equals the backdoor do-intervention
@@ -208,6 +297,7 @@ theorem ipwATE_eq_backdoorATE {m n : ℕ} (C : Fin 2 → Fin m → Fin n → ℝ
 
 /-- Count table from Table 3 (Section 2 / Section 4.1): `t = 1` corresponds to $t^{(1)}$ and
 `t = 0` corresponds to $t^{(0)}$. -/
+@[nolint defsWithUnderscore]
 def table2Counts : Fin 2 → Fin 3 → Fin 3 → ℝ
   | 1, 0, 0 => 2
   | 1, 0, 1 => 1
@@ -227,6 +317,29 @@ def table2Counts : Fin 2 → Fin 3 → Fin 3 → ℝ
   | 0, 2, 0 => 1
   | 0, 2, 1 => 2
   | 0, 2, 2 => 0
+
+theorem table2Counts_apply (t : Fin 2) (x y : Fin 3) :
+    table2Counts t x y =
+      match t.val, x.val, y.val with
+      | 1, 0, 0 => 2
+      | 1, 0, 1 => 1
+      | 1, 0, 2 => 0
+      | 1, 1, 0 => 0
+      | 1, 1, 1 => 2
+      | 1, 1, 2 => 1
+      | 1, 2, 0 => 1
+      | 1, 2, 1 => 0
+      | 1, 2, 2 => 2
+      | 0, 0, 0 => 0
+      | 0, 0, 1 => 1
+      | 0, 0, 2 => 2
+      | 0, 1, 0 => 2
+      | 0, 1, 1 => 0
+      | 0, 1, 2 => 1
+      | 0, 2, 0 => 1
+      | 0, 2, 1 => 2
+      | _, _, _ => 0 := by
+  fin_cases t <;> fin_cases x <;> fin_cases y <;> rfl
 
 /-- Section 4.1 (Equation (2)) cyclic ATE paradox on Table 3:
 $\Pr(y^{(0)} \mid \mathrm{do}(t^{(1)}), y \in \{y^{(0)}, y^{(1)}\}) = 5/9$,
@@ -257,9 +370,233 @@ theorem table2_ipw_cycle :
       Fin.sum_univ_three, table2Counts]
     norm_num
 
+/-- Normalized conditional label distribution `P_t(· | x)` in `PosSimplex n` from a strictly
+positive count table `C : Fin 2 → Fin m → Fin n → ℝ`. -/
+@[nolint defsWithUnderscore]
+noncomputable def condLabelSimplex {m n : ℕ} [NeZero n] (C : Fin 2 → Fin m → Fin n → ℝ)
+    (hpos : ∀ t x y, 0 < C t x y) (t : Fin 2) (x : Fin m) : PosSimplex n :=
+  let Z : ℝ := ∑ y : Fin n, C t x y
+  have hZ : 0 < Z := Finset.sum_pos (fun y _ => hpos t x y) Finset.univ_nonempty
+  ⟨mkStdSimplex (fun y => C t x y / Z)
+    (fun y => div_nonneg (le_of_lt (hpos t x y)) (le_of_lt hZ))
+    (by simp_rw [div_eq_mul_inv, ← Finset.sum_mul]; exact mul_inv_cancel₀ (ne_of_gt hZ)),
+    fun y => by simp only [mkStdSimplex_weights_apply]; exact div_pos (hpos t x y) hZ⟩
+
+theorem condLabelSimplex_weights_apply {m n : ℕ} [NeZero n] (C : Fin 2 → Fin m → Fin n → ℝ)
+    (hpos : ∀ t x y, 0 < C t x y) (t : Fin 2) (x : Fin m) (y : Fin n) :
+    (condLabelSimplex C hpos t x).1.weights y = C t x y / ∑ y' : Fin n, C t x y' := by
+  unfold condLabelSimplex
+  simp only [mkStdSimplex_weights_apply]
+
+/-- Observation 1 (`arxiv.tex:322-324`): when the restricted covariate marginal
+$\Pr(X \mid Y \in \{y_1, y_2\})$ agrees with a fixed distribution `d`, the backdoor intervention
+probability equals the ASR `aggregateOpinion d (condLabelSimplex C hpos t) y₁ y₂`. -/
+theorem observation1_backdoorDoProb_eq_aggregateOpinion {m n : ℕ} [NeZero n]
+    (C : Fin 2 → Fin m → Fin n → ℝ) (hpos : ∀ t x y, 0 < C t x y)
+    (d : Convexity.StdSimplex ℝ (Fin m)) (y₁ y₂ : Fin n) (t : Fin 2)
+    (hmarg : ∀ x : Fin m, restrictedMargX C y₁ y₂ x = d.weights x) :
+    backdoorDoProb C y₁ y₂ t = aggregateOpinion d (condLabelSimplex C hpos t) y₁ y₂ := by
+  simp only [backdoorDoProb, aggregateOpinion_def]
+  refine Finset.sum_congr rfl fun x _ => ?_
+  rw [hmarg x]
+  congr 1
+  let Z : ℝ := ∑ y : Fin n, C t x y
+  have hZ : 0 < Z := Finset.sum_pos (fun y _ => hpos t x y) Finset.univ_nonempty
+  have hZ_ne : Z ≠ 0 := ne_of_gt hZ
+  have hcw : ∀ y : Fin n, (condLabelSimplex C hpos t x).1.weights y = C t x y / Z :=
+    fun y => condLabelSimplex_weights_apply C hpos t x y
+  simp only [restrictedCondY, restrictedCell, situationalOpinion_def, hcw]
+  rw [← add_div, div_div_div_cancel_right₀ hZ_ne]
+
+/-- Observation 1 (`arxiv.tex:322-324`): under pair-invariant restricted covariate marginals,
+the backdoor ATE on `{y₁, y₂}` is the difference of the two ASR aggregate opinions. -/
+theorem observation1_backdoorATE_eq_aggregateOpinion_sub {m n : ℕ} [NeZero n]
+    (C : Fin 2 → Fin m → Fin n → ℝ) (hpos : ∀ t x y, 0 < C t x y)
+    (d : Convexity.StdSimplex ℝ (Fin m)) (y₁ y₂ : Fin n)
+    (hmarg : ∀ x : Fin m, restrictedMargX C y₁ y₂ x = d.weights x) :
+    backdoorATE C y₁ y₂ =
+      aggregateOpinion d (condLabelSimplex C hpos 1) y₁ y₂ -
+        aggregateOpinion d (condLabelSimplex C hpos 0) y₁ y₂ := by
+  simp only [backdoorATE]
+  rw [observation1_backdoorDoProb_eq_aggregateOpinion C hpos d y₁ y₂ 1 hmarg,
+    observation1_backdoorDoProb_eq_aggregateOpinion C hpos d y₁ y₂ 0 hmarg]
+
+/-- Normalized conditional label distribution `P_t(· | x)` in `Convexity.StdSimplex ℝ (Fin n)`
+from a nonnegative count table `C : Fin 2 → Fin m → Fin n → ℝ` with positive row totals. -/
+@[nolint defsWithUnderscore]
+noncomputable def closedCondLabelSimplex {m n : ℕ} (C : Fin 2 → Fin m → Fin n → ℝ)
+    (hnonneg : ∀ t x y, 0 ≤ C t x y) (hrow : ∀ t x, 0 < ∑ y : Fin n, C t x y)
+    (t : Fin 2) (x : Fin m) : Convexity.StdSimplex ℝ (Fin n) :=
+  let Z : ℝ := ∑ y : Fin n, C t x y
+  have hZ : 0 < Z := hrow t x
+  mkStdSimplex (fun y => C t x y / Z)
+    (fun y => div_nonneg (hnonneg t x y) (le_of_lt hZ))
+    (by simp_rw [div_eq_mul_inv, ← Finset.sum_mul]; exact mul_inv_cancel₀ (ne_of_gt hZ))
+
+theorem closedCondLabelSimplex_weights_apply {m n : ℕ} (C : Fin 2 → Fin m → Fin n → ℝ)
+    (hnonneg : ∀ t x y, 0 ≤ C t x y) (hrow : ∀ t x, 0 < ∑ y : Fin n, C t x y)
+    (t : Fin 2) (x : Fin m) (y : Fin n) :
+    (closedCondLabelSimplex C hnonneg hrow t x).weights y =
+      C t x y / ∑ y' : Fin n, C t x y' := by
+  unfold closedCondLabelSimplex
+  simp only [mkStdSimplex_weights_apply]
+
+/-- Aggregate soft-ranking probability over closed-simplex distributions `Convexity.StdSimplex ℝ
+(Fin n)` (Definition 6, `arxiv.tex:316-319`), covering zero-count tables. -/
+@[nolint defsWithUnderscore]
+noncomputable def closedAggregateOpinion {n : ℕ} {ι : Type*} [Fintype ι]
+    (d : Convexity.StdSimplex ℝ ι) (P : ι → Convexity.StdSimplex ℝ (Fin n))
+    (i j : Fin n) : ℝ :=
+  ∑ u : ι, d.weights u * closedSoftRanking (P u) i j
+
+theorem closedAggregateOpinion_def {n : ℕ} {ι : Type*} [Fintype ι]
+    (d : Convexity.StdSimplex ℝ ι) (P : ι → Convexity.StdSimplex ℝ (Fin n))
+    (i j : Fin n) :
+    closedAggregateOpinion d P i j =
+      ∑ u : ι, d.weights u * closedSoftRanking (P u) i j := by
+  unfold closedAggregateOpinion; rfl
+
+/-- Closed-simplex Observation 1 (`arxiv.tex:322-324`), covering zero-count tables such as
+Table 3 (`table2Counts`) provided each `(t, x)` row has positive total count. -/
+theorem observation1_backdoorDoProb_eq_closedAggregateOpinion {m n : ℕ}
+    (C : Fin 2 → Fin m → Fin n → ℝ) (hnonneg : ∀ t x y, 0 ≤ C t x y)
+    (hrow : ∀ t x, 0 < ∑ y : Fin n, C t x y)
+    (d : Convexity.StdSimplex ℝ (Fin m)) (y₁ y₂ : Fin n) (t : Fin 2)
+    (hmarg : ∀ x : Fin m, restrictedMargX C y₁ y₂ x = d.weights x) :
+    backdoorDoProb C y₁ y₂ t =
+      closedAggregateOpinion d (closedCondLabelSimplex C hnonneg hrow t) y₁ y₂ := by
+  simp only [backdoorDoProb, closedAggregateOpinion_def]
+  refine Finset.sum_congr rfl fun x _ => ?_
+  rw [hmarg x]
+  congr 1
+  let Z : ℝ := ∑ y : Fin n, C t x y
+  have hZ_ne : Z ≠ 0 := ne_of_gt (hrow t x)
+  have hcw : ∀ y : Fin n, (closedCondLabelSimplex C hnonneg hrow t x).weights y = C t x y / Z :=
+    fun y => closedCondLabelSimplex_weights_apply C hnonneg hrow t x y
+  simp only [restrictedCondY, restrictedCell, closedSoftRanking_def, hcw]
+  rw [← add_div, div_div_div_cancel_right₀ hZ_ne]
+
+/-- Closed-simplex Observation 1 ATE identity (`arxiv.tex:322-324`), applicable to zero-count
+tables with positive row totals such as Table 3 (`table2Counts`). -/
+theorem observation1_backdoorATE_eq_closedAggregateOpinion_sub {m n : ℕ}
+    (C : Fin 2 → Fin m → Fin n → ℝ) (hnonneg : ∀ t x y, 0 ≤ C t x y)
+    (hrow : ∀ t x, 0 < ∑ y : Fin n, C t x y)
+    (d : Convexity.StdSimplex ℝ (Fin m)) (y₁ y₂ : Fin n)
+    (hmarg : ∀ x : Fin m, restrictedMargX C y₁ y₂ x = d.weights x) :
+    backdoorATE C y₁ y₂ =
+      closedAggregateOpinion d (closedCondLabelSimplex C hnonneg hrow 1) y₁ y₂ -
+        closedAggregateOpinion d (closedCondLabelSimplex C hnonneg hrow 0) y₁ y₂ := by
+  simp only [backdoorATE]
+  rw [observation1_backdoorDoProb_eq_closedAggregateOpinion C hnonneg hrow d y₁ y₂ 1 hmarg,
+    observation1_backdoorDoProb_eq_closedAggregateOpinion C hnonneg hrow d y₁ y₂ 0 hmarg]
+
+/-- Total observed count in cell `(t, x)` across all labels in `Fin n`. -/
+@[nolint defsWithUnderscore]
+def fullCell {m n : ℕ} (C : Fin 2 → Fin m → Fin n → ℝ) (t : Fin 2) (x : Fin m) : ℝ :=
+  ∑ y : Fin n, C t x y
+
+theorem fullCell_def {m n : ℕ} (C : Fin 2 → Fin m → Fin n → ℝ) (t : Fin 2) (x : Fin m) :
+    fullCell C t x = ∑ y : Fin n, C t x y := by
+  unfold fullCell; rfl
+
+/-- Marginal probability $\Pr(X = x)$ across all labels in `Fin n`. -/
+@[nolint defsWithUnderscore]
+noncomputable def fullMargX {m n : ℕ} (C : Fin 2 → Fin m → Fin n → ℝ) (x : Fin m) : ℝ :=
+  (fullCell C 0 x + fullCell C 1 x) /
+    ∑ x' : Fin m, (fullCell C 0 x' + fullCell C 1 x')
+
+theorem fullMargX_def {m n : ℕ} (C : Fin 2 → Fin m → Fin n → ℝ) (x : Fin m) :
+    fullMargX C x =
+      (fullCell C 0 x + fullCell C 1 x) /
+        ∑ x' : Fin m, (fullCell C 0 x' + fullCell C 1 x') := by
+  unfold fullMargX; rfl
+
+/-- Conditional outcome probability $\Pr(Y = y \mid X = x, T = t)$ across all labels in
+`Fin n`. -/
+@[nolint defsWithUnderscore]
+noncomputable def fullCondY {m n : ℕ} (C : Fin 2 → Fin m → Fin n → ℝ)
+    (y : Fin n) (t : Fin 2) (x : Fin m) : ℝ :=
+  C t x y / fullCell C t x
+
+theorem fullCondY_def {m n : ℕ} (C : Fin 2 → Fin m → Fin n → ℝ)
+    (y : Fin n) (t : Fin 2) (x : Fin m) :
+    fullCondY C y t x = C t x y / fullCell C t x := by
+  unfold fullCondY; rfl
+
+/-- Full-table backdoor adjustment formula
+$\Pr(Y = y \mid \mathrm{do}(t)) = \sum_x \Pr(x) \Pr(y \mid x, t)$ across all labels in `Fin n`. -/
+@[nolint defsWithUnderscore]
+noncomputable def fullBackdoorDoProb {m n : ℕ} (C : Fin 2 → Fin m → Fin n → ℝ)
+    (y : Fin n) (t : Fin 2) : ℝ :=
+  ∑ x : Fin m, fullMargX C x * fullCondY C y t x
+
+theorem fullBackdoorDoProb_def {m n : ℕ} (C : Fin 2 → Fin m → Fin n → ℝ)
+    (y : Fin n) (t : Fin 2) :
+    fullBackdoorDoProb C y t = ∑ x : Fin m, fullMargX C x * fullCondY C y t x := by
+  unfold fullBackdoorDoProb; rfl
+
+/-- Full-table average treatment effect
+$\mathrm{ATE}(y) = \Pr(Y = y \mid \mathrm{do}(t^{(1)})) - \Pr(Y = y \mid \mathrm{do}(t^{(0)}))$
+via backdoor adjustment across all labels in `Fin n`. -/
+@[nolint defsWithUnderscore]
+noncomputable def fullBackdoorATE {m n : ℕ} (C : Fin 2 → Fin m → Fin n → ℝ) (y : Fin n) : ℝ :=
+  fullBackdoorDoProb C y 1 - fullBackdoorDoProb C y 0
+
+theorem fullBackdoorATE_def {m n : ℕ} (C : Fin 2 → Fin m → Fin n → ℝ) (y : Fin n) :
+    fullBackdoorATE C y = fullBackdoorDoProb C y 1 - fullBackdoorDoProb C y 0 := by
+  unfold fullBackdoorATE; rfl
+
+/-- Table 2 (`arxiv.tex:145-174`) augmented Simpson's paradox count table: omitting `y^(2)`
+recovers Table 1 (`arxiv.tex:115-144`). -/
+@[nolint defsWithUnderscore]
+def augmentedSimpsonsCounts : Fin 2 → Fin 2 → Fin 3 → ℝ
+  | 0, 0, 0 => 3
+  | 0, 0, 1 => 7
+  | 0, 0, 2 => 0
+  | 0, 1, 0 => 1
+  | 0, 1, 1 => 0
+  | 0, 1, 2 => 99
+  | 1, 0, 0 => 0
+  | 1, 0, 1 => 1
+  | 1, 0, 2 => 99
+  | 1, 1, 0 => 7
+  | 1, 1, 1 => 3
+  | 1, 1, 2 => 0
+
+theorem augmentedSimpsonsCounts_apply (t x : Fin 2) (y : Fin 3) :
+    augmentedSimpsonsCounts t x y =
+      match t.val, x.val, y.val with
+      | 0, 0, 0 => 3
+      | 0, 0, 1 => 7
+      | 0, 0, 2 => 0
+      | 0, 1, 0 => 1
+      | 0, 1, 1 => 0
+      | 0, 1, 2 => 99
+      | 1, 0, 0 => 0
+      | 1, 0, 1 => 1
+      | 1, 0, 2 => 99
+      | 1, 1, 0 => 7
+      | 1, 1, 1 => 3
+      | _, _, _ => 0 := by
+  fin_cases t <;> fin_cases x <;> fin_cases y <;> rfl
+
+/-- Section 2 & Section 3.1 (Eq. 1, `arxiv.tex:207, 222-224`): omitting label `y^(2)` reverses
+the backdoor ATE on `y^(1)` from `-0.195 = -39/200` (full 3-label table) to `+0.3 = 3/10`. -/
+theorem simpsons_omitted_label_reversal :
+    backdoorATE augmentedSimpsonsCounts 1 0 = 3 / 10 ∧
+      fullBackdoorATE augmentedSimpsonsCounts 1 = -39 / 200 := by
+  refine ⟨?_, ?_⟩
+  · simp only [backdoorATE, backdoorDoProb, restrictedMargX, restrictedCondY, restrictedCell,
+      Fin.sum_univ_two, augmentedSimpsonsCounts]
+    norm_num
+  · simp only [fullBackdoorATE, fullBackdoorDoProb, fullMargX, fullCondY, fullCell,
+      Fin.sum_univ_two, Fin.sum_univ_three, augmentedSimpsonsCounts]
+    norm_num
+
 /-! ### Appendix B: Perturbed Causal Table Faithful to the Confounding DAG -/
 
 /-- Parametrized count table from Table 4 in Appendix B. -/
+@[nolint defsWithUnderscore]
 def perturbedCausalTable (α₁ β₁ γ₁ α₂ β₂ γ₂ : ℝ) (t : Fin 2) (x y : Fin 3) : ℝ :=
   match t.val, x.val, y.val with
   | 1, 0, 0 => 2 * α₁
@@ -276,15 +613,44 @@ def perturbedCausalTable (α₁ β₁ γ₁ α₂ β₂ γ₂ : ℝ) (t : Fin 2)
   | 0, 2, 1 => 2 * γ₂
   | _, _, _ => 0
 
+theorem perturbedCausalTable_apply (α₁ β₁ γ₁ α₂ β₂ γ₂ : ℝ) (t : Fin 2) (x y : Fin 3) :
+    perturbedCausalTable α₁ β₁ γ₁ α₂ β₂ γ₂ t x y =
+      match t.val, x.val, y.val with
+      | 1, 0, 0 => 2 * α₁
+      | 1, 0, 1 => α₁
+      | 1, 1, 1 => 2 * β₁
+      | 1, 1, 2 => β₁
+      | 1, 2, 0 => γ₁
+      | 1, 2, 2 => 2 * γ₁
+      | 0, 0, 1 => α₂
+      | 0, 0, 2 => 2 * α₂
+      | 0, 1, 0 => 2 * β₂
+      | 0, 1, 2 => β₂
+      | 0, 2, 0 => γ₂
+      | 0, 2, 1 => 2 * γ₂
+      | _, _, _ => 0 := by
+  unfold perturbedCausalTable; rfl
+
 /-- Concrete Appendix B parameter choice $\alpha_1 = \beta_1 = \gamma_1 = 1$,
 $\alpha_2 = 1.1$, $\beta_2 = 1.2$, $\gamma_2 = 1.3$. -/
+@[nolint defsWithUnderscore]
 noncomputable def perturbedWitnessTable : Fin 2 → Fin 3 → Fin 3 → ℝ :=
   perturbedCausalTable 1 1 1 (11 / 10) (12 / 10) (13 / 10)
 
+theorem perturbedWitnessTable_def :
+    perturbedWitnessTable = perturbedCausalTable 1 1 1 (11 / 10) (12 / 10) (13 / 10) := by
+  unfold perturbedWitnessTable; rfl
+
 /-- Joint probability mass function normalized from a count table
 `C : Fin 2 → Fin 3 → Fin 3 → ℝ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def jointMass3 (C : Fin 2 → Fin 3 → Fin 3 → ℝ) (t : Fin 2) (x y : Fin 3) : ℝ :=
   C t x y / ∑ t' : Fin 2, ∑ x' : Fin 3, ∑ y' : Fin 3, C t' x' y'
+
+theorem jointMass3_def (C : Fin 2 → Fin 3 → Fin 3 → ℝ) (t : Fin 2) (x y : Fin 3) :
+    jointMass3 C t x y =
+      C t x y / ∑ t' : Fin 2, ∑ x' : Fin 3, ∑ y' : Fin 3, C t' x' y' := by
+  unfold jointMass3; rfl
 
 /-- Appendix B faithfulness check: on `perturbedWitnessTable`, all six marginal and conditional
 non-independences required for faithfulness to the confounding DAG `(X → T, X → Y, T → Y)` hold:

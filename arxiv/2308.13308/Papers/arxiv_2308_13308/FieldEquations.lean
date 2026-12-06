@@ -22,7 +22,7 @@ public import Papers.arxiv_2308_13308.RicciCurvature
 Formalizes the gravitational field equations on the anisotropic conformal tangent bundle
 spacetime, their trace reduction, their equivalent Ricci form, the horizontal–vertical sector
 equivalence proposition, and flat vacuum solutions under standard Lean axioms from Section 2
-(`\label{sec2}`, Eqs. (288)--(302)) of *Anisotropic Conformal Dark Gravity on the Lorentz Tangent
+(Sec. 2, Eqs. (288)--(302)) of *Anisotropic Conformal Dark Gravity on the Lorentz Tangent
 Bundle Spacetime* (`arXiv:2308.13308v1`).
 
 ## Main declarations
@@ -48,7 +48,7 @@ Bundle Spacetime* (`arXiv:2308.13308v1`).
 
 ## Source correspondence
 
-* `apssamp.tex` (`\label{sec2}`, lines 286--304, Eqs. (288)--(302)): Einstein field equations on
+* `apssamp.tex` (Sec. 2, lines 286--304, Eqs. (288)--(302)): Einstein field equations on
   `TM`, scalar curvature trace `ℛ = -𝒯/(n - 1)`, Ricci-form field equations, and equivalence of
   horizontal/vertical Ricci and energy-momentum components.
 
@@ -184,6 +184,7 @@ variable (γ : EuclideanSpace ℝ (Fin n) →
 
 /-- Horizontal Einstein d-tensor `𝒢_{νρ} = R_{νρ} - (1/2) ℛ g_{νρ}` (Eq. (288),
 horizontal block). -/
+@[nolint defsWithUnderscore]
 def horizEinsteinTensor (nu rho : Fin n) : ℝ :=
   horizRicci γ N f p nu rho -
     2⁻¹ * bundleScalarR γ N f p * conformalMetricMatrix γ f p nu rho
@@ -196,6 +197,7 @@ theorem horizEinsteinTensor_def (nu rho : Fin n) :
 
 /-- Vertical Einstein d-tensor `𝒢_{ab} = S_{ab} - (1/2) ℛ g_{ab}` (Eq. (288),
 vertical block). -/
+@[nolint defsWithUnderscore]
 def vertEinsteinTensor (a b : Fin n) : ℝ :=
   vertRicci γ f p a b -
     2⁻¹ * bundleScalarR γ N f p * conformalMetricMatrix γ f p a b
@@ -209,6 +211,7 @@ theorem vertEinsteinTensor_def (a b : Fin n) :
 /-- Bundle Einstein field equations `ℛ_{MN} - (1/2) ℛ 𝒢_{MN} = 𝒯_{MN}` in the adapted basis
 `{δ_μ, ∂̄_a}` with horizontal energy-momentum block `T_{νρ}`, vertical block `W_{ab}`, and
 vanishing mixed blocks `𝒯_{aν} = 𝒯_{μb} = 0` (Eq. (288)). -/
+@[nolint defsWithUnderscore]
 def SatisfiesBundleFieldEqs (T W : Fin n → Fin n → ℝ) : Prop :=
   (∀ nu rho : Fin n, horizEinsteinTensor γ N f p nu rho = T nu rho) ∧
     (∀ a b : Fin n, vertEinsteinTensor γ N f p a b = W a b)
@@ -220,7 +223,6 @@ theorem satisfiesBundleFieldEqs_def (T W : Fin n → Fin n → ℝ) :
         (∀ a b : Fin n, vertEinsteinTensor γ N f p a b = W a b)) := by rfl
 
 /-- Unfolding equivalence for `SatisfiesBundleFieldEqs`. -/
-@[simp]
 theorem satisfiesBundleFieldEqs_iff (T W : Fin n → Fin n → ℝ) :
     SatisfiesBundleFieldEqs γ N f p T W ↔
       (∀ nu rho : Fin n, horizEinsteinTensor γ N f p nu rho = T nu rho) ∧
@@ -271,6 +273,7 @@ variable (γ : EuclideanSpace ℝ (Fin n) →
   (p : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n))
 
 /-- Trace of the horizontal energy–momentum block `T = ∑ ν, ∑ ρ, g^{νρ} T_{νρ}`. -/
+@[nolint defsWithUnderscore]
 def horizStressTrace (T : Fin n → Fin n → ℝ) : ℝ :=
   ∑ nu : Fin n, ∑ rho : Fin n, conformalMetricInv γ f p nu rho * T nu rho
 
@@ -285,6 +288,7 @@ theorem horizStressTrace_zero : horizStressTrace γ f p 0 = 0 := by
   simp [horizStressTrace_def]
 
 /-- Trace of the vertical energy–momentum block `W = ∑ a, ∑ b, g^{ab} W_{ab}`. -/
+@[nolint defsWithUnderscore]
 def vertStressTrace (W : Fin n → Fin n → ℝ) : ℝ :=
   ∑ a : Fin n, ∑ b : Fin n, conformalMetricInv γ f p a b * W a b
 
@@ -299,6 +303,7 @@ theorem vertStressTrace_zero : vertStressTrace γ f p 0 = 0 := by
   simp [vertStressTrace_def]
 
 /-- Total bundle energy–momentum trace `𝒯 = T + W`. -/
+@[nolint defsWithUnderscore]
 def bundleStressTrace (T W : Fin n → Fin n → ℝ) : ℝ :=
   horizStressTrace γ f p T + vertStressTrace γ f p W
 

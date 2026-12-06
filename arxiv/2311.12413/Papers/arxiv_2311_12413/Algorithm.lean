@@ -28,14 +28,14 @@ computing upper variance under `K` probability measures.
   `Papers.«arxiv-2311.12413».closedFormLowerVariance`: quadratic parabola objectives
   `f_i(μ) = μ^2 - 2 μ_i μ + κ_i`, clamped intersection midpoints `μ_{ij}`, and the closed-form
   upper and lower variance expressions (`variance.tex:274, 292-300, 347-355, 380-399`).
-* `Papers.«arxiv-2311.12413».optimal_minimizer_vertex_or_intersection`: Lemma 3.1 (`\label{p31}`),
-  proving that the unique minimizer `μ* ∈ M_X` is either a parabola vertex `μ_i` or an intersection
-  point `f_i(μ*) = f_j(μ*)`.
-* `Papers.«arxiv-2311.12413».upperVariance_fin2`: Lemma 3.2 (`\label{lemma32}`), proving
+* `Papers.«arxiv-2311.12413».optimal_minimizer_vertex_or_intersection`: Lemma 3.1
+  (`variance.tex:271`), proving that the unique minimizer `μ* ∈ M_X` is either a parabola vertex
+  `μ_i` or an intersection point `f_i(μ*) = f_j(μ*)`.
+* `Papers.«arxiv-2311.12413».upperVariance_fin2`: Lemma 3.2 (`variance.tex:289`), proving
   `V̄(X) = max {κ_1 - μ_1^2, κ_2 - μ_2^2, h(μ_{12})}` for two probability measures.
 * `Papers.«arxiv-2311.12413».upperVariance_eq_closedForm` and
-  `Papers.«arxiv-2311.12413».upperVariance_eq_sortedClosedForm`: Theorem 3.3 (`\label{th32}`) and
-  the sorting algorithm (`variance.tex:380-399`) for `K` probability measures.
+  `Papers.«arxiv-2311.12413».upperVariance_eq_sortedClosedForm`: Theorem 3.3 (`variance.tex:344`)
+  and the sorting algorithm (`variance.tex:380-399`) for `K` probability measures.
 * `Papers.«arxiv-2311.12413».upperVariance_eq_sup'_pairUpperVariance`: Corollary 3.4
   (`variance.tex:372-376`), proving `V̄(X) = max_{1 ≤ i < j ≤ K} V̄_{ij}(X)`.
 
@@ -43,11 +43,11 @@ computing upper variance under `K` probability measures.
 
 Reference: `variance.tex` (`arXiv:2311.12413`, Section 3).
 
-* Lemma (`\label{p31}`, `variance.tex:271-287`): `optimal_minimizer_vertex_or_intersection`.
-* Lemma (`\label{lemma32}`, `variance.tex:289-341`): `upperVariance_fin2`,
+* Lemma 3.1 (`variance.tex:271-287`): `optimal_minimizer_vertex_or_intersection`.
+* Lemma 3.2 (`variance.tex:289-341`): `upperVariance_fin2`,
   `parabolaObj_intersection_algebraic_eq`, `clamped_parabola_min_le_max_variance`.
-* Theorem (`\label{th32}`, `variance.tex:344-370`): `upperVariance_eq_closedForm`.
-* Corollary (`variance.tex:372-376`): `upperVariance_eq_sup'_pairUpperVariance`.
+* Theorem 3.3 (`variance.tex:344-370`): `upperVariance_eq_closedForm`.
+* Corollary 3.4 (`variance.tex:372-376`): `upperVariance_eq_sup'_pairUpperVariance`.
 * Algorithm (`variance.tex:378-399`): `sortedClosedFormUpperVariance`,
   `upperVariance_eq_sortedClosedForm`, `closedFormLowerVariance`, `lowerVariance_eq_closedForm`.
 
@@ -56,13 +56,15 @@ Reference: `variance.tex` (`arXiv:2311.12413`, Section 3).
  * Proof of Lemma 3.2 (`variance.tex:334-336`): when `(κ_2 - κ_1)/(2(μ_2 - μ_1)) ∉ [μ_1, μ_2]`, the
    paper writes `h(μ_1) ∨ h(μ_2) ≤ max {κ_1 - μ_1^2, κ_2 - μ_2^2}` (which fails when
    `(κ_2 - κ_1)/(2(μ_2 - μ_1)) < μ_1`, e.g. `μ_1 = 0, μ_2 = 1, κ_1 = 2, κ_2 = 1` gives
-   `h(μ_2) = 3 > 2`). The true bound at the clamped endpoint is
-   `min (h(μ_1)) (h(μ_2)) ≤ max {κ_1 - μ_1^2, κ_2 - μ_2^2}`, recorded in
-   `clamped_parabola_min_le_max_variance` and refuted for `max` in
+   `h(μ_2) = 3 > 2`). Since `h(μ_2) = (κ_1 - μ_1^2) + (μ_2 - μ_1)^2 > h(μ_1)` whenever
+   `μ_1 < μ_2`, the true bound holds specifically at the clamped parameter
+   `μ_{12} = pairMidpoint μ_1 μ_2 κ_1 κ_2` (`h(μ_{12}) ≤ max {κ_1 - μ_1^2, κ_2 - μ_2^2}`:
+   `h(μ_1) = κ_1 - μ_1^2` if `x* < μ_1`, and `h(μ_2) < κ_2 - μ_2^2` if `x* > μ_2`), recorded in
+   `clamped_parabola_min_le_max_variance` and refuted for `h(μ_1) ∨ h(μ_2)` in
    `errata_line335_counterexample`. Lemma 3.2's conclusion is unaffected.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory Set Filter Finset
 open scoped ENNReal NNReal Topology
@@ -72,11 +74,12 @@ namespace Papers.arxiv_2311_12413
 section DefinitionsAndAlgebra
 
 /-- Quadratic objective parabola `f_i(x) = x^2 - 2 μ_i x + κ_i` (`variance.tex:274`). -/
+@[expose, nolint defsWithUnderscore]
 def parabolaObj (μi κi x : ℝ) : ℝ :=
   x ^ 2 - 2 * μi * x + κi
 
 theorem parabolaObj_def (μi κi x : ℝ) :
-    parabolaObj μi κi x = x ^ 2 - 2 * μi * x + κi := rfl
+    parabolaObj μi κi x = x ^ 2 - 2 * μi * x + κi := by rfl
 
 @[simp] theorem parabolaObj_vertex (μi κi : ℝ) :
     parabolaObj μi κi μi = κi - μi ^ 2 := by
@@ -98,6 +101,7 @@ theorem continuous_parabolaObj (μi κi : ℝ) : Continuous (parabolaObj μi κi
   fun_prop
 
 /-- Clamped intersection midpoint `μ_{ij}` of two parabolas (`variance.tex:293-298, 348-353`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def pairMidpoint (μi μj κi κj : ℝ) : ℝ :=
   if μi < μj then min (max μi ((κj - κi) / (2 * (μj - μi)))) μj else μi
 
@@ -138,28 +142,28 @@ theorem parabolaObj_eq_at_intersection {μi μj : ℝ} (hne : μi ≠ μj) (κi 
   field_simp [hdiff]
   ring
 
-/-- Sharp clamped-endpoint inequality (`variance.tex:335` repaired): when `μ_1 < μ_2` and
-`(κ_2 - κ_1) / (2(μ_2 - μ_1)) ∉ [μ_1, μ_2]`, the minimum `min (h(μ_1)) (h(μ_2))` is bounded by
-`max {κ_1 - μ_1^2, κ_2 - μ_2^2}` (where `h(x) = f_1(x)`). -/
+/-- Sharp clamped-endpoint inequality (`variance.tex:334-336` repaired): when `μ_1 < μ_2` and
+`x* = (κ_2 - κ_1) / (2(μ_2 - μ_1)) ∉ [μ_1, μ_2]`, the clamped midpoint
+`μ_{12} = pairMidpoint μ_1 μ_2 κ_1 κ_2` satisfies `h(μ_{12}) ≤ max {κ_1 - μ_1^2, κ_2 - μ_2^2}`
+(where `h(x) = f_1(x)`): specifically `μ_{12} = μ_1` with `h(μ_1) = κ_1 - μ_1^2` when
+`x* < μ_1`, and `μ_{12} = μ_2` with `h(μ_2) < κ_2 - μ_2^2` when `x* > μ_2`. -/
 theorem clamped_parabola_min_le_max_variance {μ1 μ2 κ1 κ2 : ℝ} (hlt : μ1 < μ2)
     (hout : (κ2 - κ1) / (2 * (μ2 - μ1)) ∉ Set.Icc μ1 μ2) :
-    min (parabolaObj μ1 κ1 μ1) (parabolaObj μ1 κ1 μ2) ≤
+    parabolaObj μ1 κ1 (pairMidpoint μ1 μ2 κ1 κ2) ≤
       max (κ1 - μ1 ^ 2) (κ2 - μ2 ^ 2) := by
+  rw [pairMidpoint_of_lt hlt]
   have hdiff : 0 < μ2 - μ1 := sub_pos.mpr hlt
   simp only [Set.mem_Icc, not_and_or, not_le] at hout
   rcases hout with hlow | hhigh
-  · calc
-      min (parabolaObj μ1 κ1 μ1) (parabolaObj μ1 κ1 μ2)
-        ≤ parabolaObj μ1 κ1 μ1 := min_le_left _ _
-      _ = κ1 - μ1 ^ 2 := parabolaObj_vertex μ1 κ1
-      _ ≤ max (κ1 - μ1 ^ 2) (κ2 - μ2 ^ 2) := le_max_left _ _
-  · have hmul : μ2 * (2 * (μ2 - μ1)) < κ2 - κ1 := (lt_div_iff₀ (by linarith)).mp hhigh
+  · rw [max_eq_left hlow.le, min_eq_left hlt.le, parabolaObj_vertex]
+    exact le_max_left _ _
+  · rw [max_eq_right (hlt.le.trans hhigh.le), min_eq_right hhigh.le]
+    have hmul : μ2 * (2 * (μ2 - μ1)) < κ2 - κ1 := (lt_div_iff₀ (by linarith)).mp hhigh
     calc
-      min (parabolaObj μ1 κ1 μ1) (parabolaObj μ1 κ1 μ2)
-        ≤ parabolaObj μ1 κ1 μ2 := min_le_right _ _
-      _ ≤ κ2 - μ2 ^ 2 := by
-          dsimp only [parabolaObj]
-          nlinarith
+      parabolaObj μ1 κ1 μ2
+        ≤ κ2 - μ2 ^ 2 := by
+            dsimp only [parabolaObj]
+            nlinarith
       _ ≤ max (κ1 - μ1 ^ 2) (κ2 - μ2 ^ 2) := le_max_right _ _
 
 /-- Counterexample refuting `h(μ_1) ∨ h(μ_2) ≤ max {κ_1 - μ_1^2, κ_2 - μ_2^2}` in the proof of
@@ -206,6 +210,7 @@ theorem errata_line335_counterexample :
 
 /-- Closed-form upper variance expression (`variance.tex:346, 394`) for sorted means
 `μ_1 ≤ μ_2 ≤ ⋯ ≤ μ_K`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def closedFormUpperVariance {K : ℕ} [NeZero K] (μ κ : Fin K → ℝ) : ℝ :=
   let singleMax := Finset.univ.sup' Finset.univ_nonempty (fun i ↦ κ i - μ i ^ 2)
   let pairs := (Finset.univ ×ˢ Finset.univ).filter (fun p : Fin K × Fin K ↦ p.1 < p.2)
@@ -223,15 +228,18 @@ theorem closedFormUpperVariance_def {K : ℕ} [NeZero K] (μ κ : Fin K → ℝ)
         max singleMax (pairs.sup' hp fun p ↦
           parabolaObj (μ p.1) (κ p.1) (pairMidpoint (μ p.1) (μ p.2) (κ p.1) (κ p.2)))
       else
-        singleMax := rfl
+        singleMax := by rfl
 
 /-- Sorting-based algorithm for upper variance on arbitrary unsorted moment vectors `(μ, κ)`
 (`variance.tex:380-396`). -/
-noncomputable def sortedClosedFormUpperVariance {K : ℕ} [NeZero K] (μ κ : Fin K → ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def sortedClosedFormUpperVariance {K : ℕ} [NeZero K]
+    (μ κ : Fin K → ℝ) : ℝ :=
   let σ : Equiv.Perm (Fin K) := Tuple.sort μ
   closedFormUpperVariance (μ ∘ σ) (κ ∘ σ)
 
 /-- Closed-form lower variance `min_{1 ≤ i ≤ K} (κ_i - μ_i^2)` (`variance.tex:398`). -/
+@[expose, nolint defsWithUnderscore]
 def closedFormLowerVariance {K : ℕ} [NeZero K] (μ κ : Fin K → ℝ) : ℝ :=
   Finset.univ.inf' Finset.univ_nonempty (fun i ↦ κ i - μ i ^ 2)
 
@@ -274,7 +282,7 @@ private theorem upperExpectation_minimizer_le {K : ℕ} [NeZero K]
   rintro _ ⟨v, rfl⟩
   exact upperExpectation_sub_sq_nonneg hPset_ne hprob_set hX_set v
 
-/-- **Lemma 3.1 (Optimal Mean Parameter)** (`\label{p31}`, `variance.tex:271-287`):
+/-- **Lemma 3.1 (Optimal Mean Parameter)** (`variance.tex:271-287`):
 the unique optimal `μ* ∈ M_X` minimizing `μ ↦ 𝔼^𝒫[(X - μ)^2]` is either the minimum `μ_i` of some
 parabola `f_i` or an intersection point `f_i(μ*) = f_j(μ*)` of two distinct-index parabolas. -/
 theorem optimal_minimizer_vertex_or_intersection {K : ℕ} [NeZero K]
@@ -489,8 +497,8 @@ private theorem sup'_fin2 (f : Fin 2 → ℝ) :
     Finset.univ.sup' Finset.univ_nonempty f = max (f 0) (f 1) := by
   simp [Fin.univ_succ]
 
-/-- **Lemma 3.2 (Upper Variance under Two Probabilities)** (`\label{lemma32}`,
-`variance.tex:289-341`): for `𝒫 = {P_1, P_2}` with `μ_1 ≤ μ_2`,
+/-- **Lemma 3.2 (Upper Variance under Two Probabilities)** (`variance.tex:289-341`):
+for `𝒫 = {P_1, P_2}` with `μ_1 ≤ μ_2`,
 `V̄(X) = max {κ_1 - μ_1^2, κ_2 - μ_2^2, h(μ_{12})}`. -/
 theorem upperVariance_fin2 (P : Fin 2 → Measure Ω) (hprob : ∀ i, IsProbabilityMeasure (P i))
     {X : Ω → ℝ} (hX : ∀ i, MemLp X 2 (P i))
@@ -703,8 +711,8 @@ theorem upperVariance_fin2 (P : Fin 2 → Measure Ω) (hprob : ∀ i, IsProbabil
     rw [hopt, hupper_formula μStar, ← hinter01, max_self, ← hμ12_eq]
     exact le_max_right _ _
 
-/-- **Theorem 3.3 (Closed-Form Upper Variance under `K` Probabilities)** (`\label{th32}`,
-`variance.tex:344-370`): for `𝒫 = {P_1, ..., P_K}` with `μ_1 ≤ μ_2 ≤ ⋯ ≤ μ_K`,
+/-- **Theorem 3.3 (Closed-Form Upper Variance under `K` Probabilities)** (`variance.tex:344-370`):
+for `𝒫 = {P_1, ..., P_K}` with `μ_1 ≤ μ_2 ≤ ⋯ ≤ μ_K`,
 `V̄(X) = max {max_{1 ≤ i ≤ K} (κ_i - μ_i^2), max_{1 ≤ i < j ≤ K} h_{ij}(μ_{ij})}`. -/
 theorem upperVariance_eq_closedForm {K : ℕ} [NeZero K]
     (P : Fin K → Measure Ω) (hprob : ∀ i, IsProbabilityMeasure (P i))

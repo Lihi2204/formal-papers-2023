@@ -57,12 +57,12 @@ evaluation supporting the twisted von Mangoldt duality theorem in Section 3 of W
 
 ## Source correspondence
 
-* `RHvsGRH_II-v3.tex`, Section 3
-  (`\label{sec:vonMangoldt-twist}`, proof of `\label{thm:vonMangoldt-twist}`).
+* `RHvsGRH_II-v3.tex`, Section 3 (`RHvsGRH_II-v3.tex:342-542`, proof of Theorem 3.1).
 
 ## Formalization Notes
 
-None in this supporting module (see `Papers.arxiv_2303_09510.TwistedVonMangoldt` for Erratum 3).
+None in this supporting module (see `Papers.arxiv_2303_09510.TwistedVonMangoldt` for
+Corollary 3.2).
 -/
 
 public section

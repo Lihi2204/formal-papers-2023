@@ -492,7 +492,7 @@ lemma assortBidThresholdOf_def {S : Type*} [Fintype S] (inst : AssortInstance S)
 private noncomputable def literalRepairedOptSet {S : Type*} (inst : AssortInstance S)
     (thresh : Fin (inst.n + 1) → S → ℝ) (s : S) : Finset (Fin (inst.n + 1)) := by
   classical
-  let cands := Finset.univ.filter fun A ↦ inst.feasible A ∧ ∀ j ∈ A, 0 ≤ inst.r j - thresh j s
+  let cands := Finset.univ.filter fun A ↦ A ∈ inst.feasible ∧ ∀ j ∈ A, 0 ≤ inst.r j - thresh j s
   exact if hne : cands.Nonempty then
     Classical.choose (Finset.exists_max_image cands
       (fun A ↦ ∑ j ∈ A, inst.phi A s j * (inst.r j - thresh j s)) hne)
@@ -500,14 +500,14 @@ private noncomputable def literalRepairedOptSet {S : Type*} (inst : AssortInstan
 
 private lemma literalRepairedOptSet_spec {S : Type*} (inst : AssortInstance S)
     {thresh : Fin (inst.n + 1) → S → ℝ} {s : S} (h0 : thresh 0 s = 0) :
-    (inst.feasible (literalRepairedOptSet inst thresh s) ∧
+    (literalRepairedOptSet inst thresh s ∈ inst.feasible ∧
       ∀ j ∈ literalRepairedOptSet inst thresh s, 0 ≤ inst.r j - thresh j s) ∧
-    ∀ A, (inst.feasible A ∧ ∀ j ∈ A, 0 ≤ inst.r j - thresh j s) →
+    ∀ A, (A ∈ inst.feasible ∧ ∀ j ∈ A, 0 ≤ inst.r j - thresh j s) →
       (∑ j ∈ A, inst.phi A s j * (inst.r j - thresh j s)) ≤
         ∑ j ∈ literalRepairedOptSet inst thresh s,
           inst.phi (literalRepairedOptSet inst thresh s) s j * (inst.r j - thresh j s) := by
   classical
-  let cands := Finset.univ.filter fun A ↦ inst.feasible A ∧ ∀ j ∈ A, 0 ≤ inst.r j - thresh j s
+  let cands := Finset.univ.filter fun A ↦ A ∈ inst.feasible ∧ ∀ j ∈ A, 0 ≤ inst.r j - thresh j s
   have hne : cands.Nonempty := ⟨{0}, Finset.mem_filter.mpr ⟨Finset.mem_univ _, inst.feasible_null,
     fun j hj ↦ by rw [Finset.mem_singleton.mp hj, inst.hr0, h0, sub_zero]⟩⟩
   rw [literalRepairedOptSet]; split_ifs with h
@@ -577,7 +577,7 @@ lemma assortBidPriceLiteral_step_of_last {S : Type*} [Fintype S] (inst : AssortI
 @[expose, reducible] noncomputable def literal052202Inst : AssortInstance Unit where
   T := 1; m := 1; n := 2; C := ![1]; hC := fun i ↦ by fin_cases i; norm_num
   r := ![0, 1, 1]; hr0 := rfl; a := fun j _ ↦ j != 0; ha0 := fun _ ↦ rfl
-  feasible := fun A ↦ (0 : Fin 3) ∈ A; feasible_null := Finset.mem_singleton_self 0
+  feasible := {A | (0 : Fin 3) ∈ A}; feasible_null := Finset.mem_singleton_self 0
   mem_null_of_feasible := fun _ h ↦ h; feasible_subset := fun _ h0B _ ↦ h0B
   phi := fun A _ j ↦ if j ∈ A then (1 : ℝ) / (A.card : ℝ) else 0
   phi_nonneg := fun _ _ _ ↦ by split_ifs <;> positivity
@@ -682,7 +682,7 @@ breaking ties in favor of maximum `Finset.card`. -/
 noncomputable def literalOptAssortSet {S : Type*} [Fintype S] (inst : AssortInstance S)
     (t : ℕ) (s : S) : Finset (Fin (inst.n + 1)) := by
   classical
-  let cands := Finset.univ.filter inst.feasible
+  let cands := Finset.univ.filter fun A ↦ A ∈ inst.feasible
   have hne : cands.Nonempty := ⟨{0}, Finset.mem_filter.mpr ⟨Finset.mem_univ _, inst.feasible_null⟩⟩
   let ties := cands.filter fun A ↦
     assortLiteralSetVal inst t s A = cands.sup' hne (assortLiteralSetVal inst t s)
@@ -693,15 +693,15 @@ noncomputable def literalOptAssortSet {S : Type*} [Fintype S] (inst : AssortInst
 
 private lemma literalOptAssortSet_spec {S : Type*} [Fintype S] (inst : AssortInstance S)
     (t : ℕ) (s : S) :
-    inst.feasible (literalOptAssortSet inst t s) ∧
-    (∀ A, inst.feasible A →
+    literalOptAssortSet inst t s ∈ inst.feasible ∧
+    (∀ A ∈ inst.feasible,
       assortLiteralSetVal inst t s A ≤
         assortLiteralSetVal inst t s (literalOptAssortSet inst t s)) ∧
-    (∀ A, inst.feasible A →
+    (∀ A ∈ inst.feasible,
       assortLiteralSetVal inst t s (literalOptAssortSet inst t s) ≤ assortLiteralSetVal inst t s A →
       A.card ≤ (literalOptAssortSet inst t s).card) := by
   classical
-  let cands := Finset.univ.filter inst.feasible
+  let cands := Finset.univ.filter fun A ↦ A ∈ inst.feasible
   have hne : cands.Nonempty := ⟨{0}, Finset.mem_filter.mpr ⟨Finset.mem_univ _, inst.feasible_null⟩⟩
   let ties := cands.filter fun A ↦
     assortLiteralSetVal inst t s A = cands.sup' hne (assortLiteralSetVal inst t s)
@@ -740,7 +740,7 @@ lemma assortLiteral050701Policy_assort {S : Type*} [Fintype S] (inst : AssortIns
 @[expose, reducible] noncomputable def literal050701Inst : AssortInstance Unit where
   T := 2; m := 1; n := 2; C := ![1]; hC := fun i ↦ by fin_cases i; norm_num
   r := ![0, 101, 1]; hr0 := rfl; a := fun j _ ↦ j != 0; ha0 := fun _ ↦ rfl
-  feasible := fun A ↦ (0 : Fin 3) ∈ A; feasible_null := Finset.mem_singleton_self 0
+  feasible := {A | (0 : Fin 3) ∈ A}; feasible_null := Finset.mem_singleton_self 0
   mem_null_of_feasible := fun _ h ↦ h; feasible_subset := fun _ h0B _ ↦ h0B
   phi := fun A _ j ↦
     if (1 : Fin 3) ∈ A ∧ (2 : Fin 3) ∈ A then
@@ -770,7 +770,7 @@ lemma assortLiteral050701Policy_assort {S : Type*} [Fintype S] (inst : AssortIns
       subst hj_eq; fin_cases j' <;> simp_all
   initDist := PMF.pure (); trans := fun _ _ ↦ PMF.pure ()
 
-private lemma literal050701_eq_01_of_ge {A : Finset (Fin 3)} (hA : literal050701Inst.feasible A)
+private lemma literal050701_eq_01_of_ge {A : Finset (Fin 3)} (hA : A ∈ literal050701Inst.feasible)
     (hle : 101 ≤ ∑ j ∈ A, literal050701Inst.phi A () j * literal050701Inst.r j) :
     A = {0, 1} := by
   rcases finset_fin3_eq_of_zero_mem hA with
@@ -788,7 +788,9 @@ noncomputable def assortOffer01Policy : AssortOnlinePolicy literal050701Inst whe
       (if t = 0 then {0, 1} else {0})
   assort_feasible t _ _ _ hc :=
     assortFeasibleCap_assortCapFilter literal050701Inst
-      (show (0 : Fin 3) ∈ (if t = 0 then {0, 1} else {0}) by split_ifs <;> simp) hc
+      (show (if t = 0 then ({0, 1} : Finset (Fin 3)) else {0}) ∈ literal050701Inst.feasible by
+        change (0 : Fin 3) ∈ (if t = 0 then ({0, 1} : Finset (Fin 3)) else {0})
+        split_ifs <;> simp) hc
 
 /-- **Item (3b) (`lem:assortlowerbound`, `thm:assortCR`, `paper.tex:549`, `571`, `1089`)**: on
 `literal050701Inst`, `{0, 1, 2}` attains the literal `eqn:050701` supremum `0` over all `A ∈ ℱ`,
@@ -797,7 +799,7 @@ refuting both `lem:assortlowerbound` (`2 < 101`) and `thm:assortCR` (`(1 + 1) * 
 theorem lem_assortlowerbound_and_CR_false_literal_eqn050701 :
     (∀ i : Fin literal050701Inst.m, ∃ k : ℕ, 0 < k ∧ literal050701Inst.C i = k) ∧
     assortMaxResources literal050701Inst = 1 ∧
-    (∀ A : Finset (Fin 3), literal050701Inst.feasible A →
+    (∀ A ∈ literal050701Inst.feasible,
       assortLiteralSetVal literal050701Inst 0 () A = 0) ∧
     assortLiteralSetVal literal050701Inst 0 () {0, 1, 2} = 0 ∧
     assortExpectedReward literal050701Inst (assortLiteral050701Policy literal050701Inst) = 2 ∧
@@ -864,7 +866,7 @@ theorem lem_assortlowerbound_and_CR_false_literal_eqn050701 :
     · rw [hthr0_0, posPart_apply]; simp
     · rw [hthr0_12 1 (by decide), posPart_apply]; simp
     · rw [hthr0_12 2 (by decide), posPart_apply]; simp
-  have hlit0_all : ∀ A : Finset (Fin 3), literal050701Inst.feasible A →
+  have hlit0_all : ∀ A ∈ literal050701Inst.feasible,
       assortLiteralSetVal literal050701Inst 0 () A = 0 := fun A _ ↦ by
     rw [assortLiteralSetVal_def]; exact Finset.sum_eq_zero fun j _ ↦ by rw [hpp0 j, mul_zero]
   have hlit0_012 : assortLiteralSetVal literal050701Inst 0 () {0, 1, 2} = 0 :=
@@ -1134,7 +1136,7 @@ theorem hvADPLiteral_not_isADPFeasible
   linarith
 
 /-- **Item (2b) (`paper.tex:785`)**: on `hvLiteralLPGapInst`, `V^{UF} = 1` while
-`LP(ADP) = 2 = (1 + 1 / min_i C_i) V^{UF}`, directly refuting `LP \eqref{lp:ADP} ≤ V^{UF}`. -/
+`LP(ADP) = 2 = (1 + 1 / min_i C_i) V^{UF}`, directly refuting `LP (7) ≤ V^{UF}` (`lp:ADP`). -/
 theorem hvLiteralLPGap_uf_lt_adp :
     ufLPVal hvLiteralLPGapInst = 1 ∧
     adpLPVal (hvNRMInstance hvLiteralLPGapInst) = 2 ∧
@@ -1232,5 +1234,11 @@ theorem hvLiteralLPGap_uf_lt_adp :
     by linarith [hvLiteralLPGap_ufLPVal_eq]⟩
 
 end LiteralHVGapCounterexample
+
+attribute [nolint defsWithUnderscore]
+  nonintLowerBoundInst nonintCRInst nonintCRAltPolicy outOfRangeBasisInst assortBidThresholdOf
+  assortBidPriceLiteral literal052202Inst assortLiteralSetVal literalOptAssortSet
+  assortLiteral050701Policy literal050701Inst assortOffer01Policy hvLiteralLPGapInst
+  hvADPThetaLiteralAux hvADPThetaLiteral
 
 end Papers.arxiv_2305_05829

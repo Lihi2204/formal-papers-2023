@@ -79,6 +79,11 @@ def splitFeaturesEquiv (α : Type*) {m : ℕ} (S : Finset (Fin m)) :
     · simp [i.2]
     · simp [i.2]
 
+/-- Pointwise evaluation of `splitFeaturesEquiv`. -/
+theorem splitFeaturesEquiv_apply (α : Type*) {m : ℕ} (S : Finset (Fin m))
+    (z : Fin m → α) :
+    splitFeaturesEquiv α S z = (fun i ↦ z i.1, fun j ↦ z j.1) := by rfl
+
 /-- Joint feature distribution induced on `(retained, discarded)` coordinate blocks along `S`. -/
 noncomputable def splitFeaturesPMF {α : Type*} {m : ℕ}
     (q : PMF (Fin m → α)) (S : Finset (Fin m)) :
@@ -263,6 +268,17 @@ def StandaloneEncoder.toDependentEncoder (Y : Type*) {n : ℕ} {C : Finset (Fin 
   encode _ := f.encode
   injOn _ := f.injOn
 
+/-- Definitional unfolding of `StandaloneEncoder.toDependentEncoder`. -/
+theorem StandaloneEncoder.toDependentEncoder_def (Y : Type*) {n : ℕ}
+    {C : Finset (Fin n → Bool)} (f : StandaloneEncoder X n C) :
+    f.toDependentEncoder Y = ⟨fun _ ↦ f.encode, fun _ ↦ f.injOn⟩ := by rfl
+
+/-- Pointwise evaluation of `StandaloneEncoder.toDependentEncoder`. -/
+@[simp]
+theorem StandaloneEncoder.toDependentEncoder_encode (Y : Type*) {n : ℕ}
+    {C : Finset (Fin n → Bool)} (f : StandaloneEncoder X n C) (y : Fin n → Y) :
+    (f.toDependentEncoder Y).encode y = f.encode := by rfl
+
 /-- Probability of error $\mathbb{P}(U \notin f(\mathcal{C}))$ of a standalone encoder `f`. -/
 noncomputable def standaloneErrorProb [Fintype X]
     (p : ℕ → PMF (X × Y)) {n : ℕ} {C : Finset (Fin n → Bool)}
@@ -311,7 +327,7 @@ theorem standaloneErrorProb_dropFeaturesPMF [Fintype X]
     standaloneErrorProb (fun i ↦ dropFeaturesPMF (p i)) f = standaloneErrorProb p f := by
   have h : firstTupleProb (fun i ↦ dropFeaturesPMF (p i)) n = firstTupleProb p n :=
     funext (firstTupleProb_dropFeaturesPMF p n)
-  rw [standaloneErrorProb_def, standaloneErrorProb_def, h]
+  rw [standaloneErrorProb_def (fun i ↦ dropFeaturesPMF (p i)) f, standaloneErrorProb_def p f, h]
 
 /-- **Standalone encoding achievability without side information** (`msast_prob_bds_str.tex:341`):
 by specializing Theorem 1(a) to `dropFeaturesPMF (p i)` (`Y = Unit`, `H_Y = 0`), whenever
@@ -482,6 +498,11 @@ noncomputable def correlatedBoolPMF : PMF (Bool × Bool) :=
       rw [ite_eq_right (fun h ↦ Bool.false_ne_true h), h1, h2, ← ENNReal.add_div,
         show (8 : ℝ≥0∞) + 8 = 16 by norm_num]
       exact ENNReal.div_self (by norm_num) (by simp))
+
+/-- Pointwise `ℝ≥0∞`-valued evaluation of `correlatedBoolPMF`. -/
+theorem correlatedBoolPMF_apply (x y : Bool) :
+    correlatedBoolPMF (x, y) = if x = y then (7 : ℝ≥0∞) / 16 else (1 : ℝ≥0∞) / 16 := by
+  rw [correlatedBoolPMF, PMF.ofFintype_apply]
 
 /-- Pointwise real-valued probability of `correlatedBoolPMF`. -/
 theorem correlatedBoolPMF_toReal (x y : Bool) :

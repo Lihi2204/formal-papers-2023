@@ -16,15 +16,16 @@ public import PaperLib.Probability.Decision.MarkovDecisionProcess.TemporalDiffer
 
 import TauCeti.Probability.ProbabilityMassFunction.Finite
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.Tactic.Linter.Style
 
 /-!
 # Temporal-Difference Evaluation Subroutine, Sample Complexity, and Accuracy Assumption
 
-Formalization of Algorithm 2, Proposition C.4, and Assumption 4.5 from Donghao Ying, Yunkai
+Formalization of Algorithm 2, Proposition F.4, and Assumption 4.5 from Donghao Ying, Yunkai
 Zhang, Yuhao Ding, Alec Koppel, and
 Javad Lavaei, *Scalable Primal-Dual Actor-Critic Method for Safe Multi-Agent RL with General
 Utilities* (`arXiv:2305.17568v1`), together with a concrete 2-agent $\kappa = 0$ counterexample
-refuting the omitted state-aggregation oscillation term in Proposition C.4.
+refuting the omitted state-aggregation oscillation term in Proposition F.4.
 
 ## Main declarations
 
@@ -40,29 +41,29 @@ refuting the omitted state-aggregation oscillation term in Proposition C.4.
   $\frac{1 + \gamma}{1 - \sqrt{\gamma}} \varepsilon_{\mathrm{osc}}$ and exact specialization when
   $\varepsilon_{\mathrm{osc}} = 0$.
 * `Papers.arxiv_2305_17568.prop_subroutine_complexity_erratum_counterexample`: 2-agent binary
-  $\kappa = 0$ counterexample satisfying `\label{eq:exploration_condition}` with $k_0 = 2$ and
+  $\kappa = 0$ counterexample satisfying Eq. (46) with $k_0 = 2$ and
   $\sigma = 1 / 8$ for both agents, where $\widehat{Q}_0^\pi(0, 0) = 1 / 8 \ne 1 / 4 =
   Q_{\mathrm{proj}}^\star(0, 0)$ refutes the paper's $\varepsilon_{\mathrm{osc}} = 0$ bound in
-  `\label{eq:Q_prop_difference}`.
+  Eq. (47).
 * `Papers.arxiv_2305_17568.HasQEstimationAccuracy`: Assumption 4.5 on
   $\mathcal{O}(\epsilon_0^{-2})$ truncated Q-function estimation accuracy.
 
 ## Source correspondence
 
 Corresponds to `arXiv:2305.17568v1`:
-- Appendix B.2: `mdpStateActionKernel`,
+- Appendix D.1: `mdpStateActionKernel`,
   `localStateActionProj`, `tdEvalSubroutine`.
-- Appendix C.1.4: `prop_subroutine_complexity_repaired`,
+- Appendix F.1 (`Proposition F.4`): `prop_subroutine_complexity_repaired`,
   `prop_subroutine_complexity_exact`, `prop_subroutine_complexity_erratum_counterexample`.
 - Section 4:
   `HasQEstimationAccuracy`.
 
 ## Formalization Notes
 
-- In `app/appendix3.tex`,
+- In `app/appendix3.tex` (`Proposition F.4`),
   the TD(0) sample complexity bound claims
   $\|\widetilde{Q}_i^K - \widehat{Q}_i^{\pi_\theta}\|_\infty \le C_i / \sqrt{K + k_1} +
-  C'_i / (K + k_1)$ under the geometric exploration condition `\label{eq:exploration_condition}`
+  C'_i / (K + k_1)$ under the geometric exploration condition (Eq. (46))
   alone, omitting the state-aggregation oscillation error
   $\frac{1 + \gamma}{1 - \sqrt{\gamma}} \varepsilon_{\mathrm{osc}}$. Moreover, for heterogeneous
   local spaces the neighborhood cardinality term is $\log |\mathcal{S}_{\mathcal{N}_i^\kappa}
@@ -97,7 +98,7 @@ def mdpStateActionKernel (mdp : MultiAgentCMDP n S A) (π : FactorizedPolicy S A
 theorem mdpStateActionKernel_def (mdp : MultiAgentCMDP n S A) (π : FactorizedPolicy S A) :
     mdpStateActionKernel mdp π =
       fun sa ↦ (mdp.globalTransition sa.1 sa.2).bind fun s' ↦
-        (globalPolicy π s').map fun a' ↦ (s', a') := (rfl)
+        (globalPolicy π s').map fun a' ↦ (s', a') := by rfl
 
 /-- Transition probability formula for `mdpStateActionKernel`. -/
 @[simp]
@@ -106,7 +107,7 @@ theorem mdpStateActionKernel_apply (mdp : MultiAgentCMDP n S A) (π : Factorized
     mdpStateActionKernel mdp π sa sa' =
       mdp.globalTransition sa.1 sa.2 sa'.1 * globalPolicy π sa'.1 sa'.2 := by
   classical
-  simp only [mdpStateActionKernel, PMF.bind_apply, PMF.map_apply, tsum_fintype,
+  simp only [mdpStateActionKernel_def mdp, PMF.bind_apply, PMF.map_apply, tsum_fintype,
     Finset.mul_sum, mul_ite, mul_zero]
   rw [← Fintype.sum_prod_type']
   refine (Finset.sum_eq_single sa' (fun p _ hp ↦ ?_)
@@ -119,7 +120,7 @@ theorem toReal_mdpStateActionKernel_apply (mdp : MultiAgentCMDP n S A) (π : Fac
     (sa sa' : GlobalState S × GlobalAction A) :
     (mdpStateActionKernel mdp π sa sa').toReal =
       (mdp.globalTransition sa.1 sa.2 sa'.1).toReal * (globalPolicy π sa'.1 sa'.2).toReal := by
-  rw [mdpStateActionKernel_apply, ENNReal.toReal_mul]
+  rw [mdpStateActionKernel_apply mdp, ENNReal.toReal_mul]
 
 /-- Bellman fixed-point equation for `localRewardQValue` with respect to
 `mdpStateActionKernel`. -/
@@ -131,7 +132,7 @@ theorem localRewardQValue_bellman_eq_mdpStateActionKernel (mdp : MultiAgentCMDP 
         mdp.discount * ∑ sa' : GlobalState S × GlobalAction A,
           (mdpStateActionKernel mdp π sa sa').toReal *
             localRewardQValue mdp π i r sa'.1 sa'.2 := by
-  rw [localRewardQValue_def]
+  rw [localRewardQValue_def mdp]
   dsimp only
   rw [ProbabilityTheory.randPolicyQValue_bellman_eq, liftLocalReward_apply, Fintype.sum_prod_type]
   congr 2
@@ -150,7 +151,7 @@ def localStateActionProj (mdp : MultiAgentCMDP n S A) (κ : ℕ) (i : Fin n)
 theorem localStateActionProj_def (mdp : MultiAgentCMDP n S A) (κ : ℕ) (i : Fin n) :
     localStateActionProj mdp κ i =
       fun sa ↦ (projState (kHopNeighbors mdp.graph κ i) sa.1,
-        projAction (kHopNeighbors mdp.graph κ i) sa.2) := (rfl)
+        projAction (kHopNeighbors mdp.graph κ i) sa.2) := by rfl
 
 /-- Pointwise evaluation formula for `localStateActionProj`. -/
 @[simp]
@@ -158,7 +159,7 @@ theorem localStateActionProj_apply (mdp : MultiAgentCMDP n S A) (κ : ℕ) (i : 
     (sa : GlobalState S × GlobalAction A) :
     localStateActionProj mdp κ i sa =
       (projState (kHopNeighbors mdp.graph κ i) sa.1,
-        projAction (kHopNeighbors mdp.graph κ i) sa.2) := (rfl)
+        projAction (kHopNeighbors mdp.graph κ i) sa.2) := by rfl
 
 /-- Asynchronous tabular TD(0) evaluation subroutine along a trajectory `z : ℕ → GlobalState S ×
 GlobalAction A` starting
@@ -176,14 +177,15 @@ theorem tdEvalSubroutine_def [∀ j, DecidableEq (S j)] [∀ j, DecidableEq (A j
     (z : ℕ → GlobalState S × GlobalAction A) (k : ℕ) :
     tdEvalSubroutine mdp κ i r η z k =
       tdIterates (localStateActionProj mdp κ i)
-        (fun sa ↦ r (sa.1 i, sa.2 i)) mdp.discount η 0 z k := (rfl)
+        (fun sa ↦ r (sa.1 i, sa.2 i)) mdp.discount η 0 z k := by rfl
 
 /-- Initial iterate $\widetilde{Q}_i^0 = 0$ of `tdEvalSubroutine`. -/
 @[simp]
 theorem tdEvalSubroutine_zero [∀ j, DecidableEq (S j)] [∀ j, DecidableEq (A j)]
     (mdp : MultiAgentCMDP n S A) (κ : ℕ) (i : Fin n) (r : S i × A i → ℝ) (η : ℕ → ℝ)
     (z : ℕ → GlobalState S × GlobalAction A) :
-    tdEvalSubroutine mdp κ i r η z 0 = 0 := tdIterates_zero _ _ _ _ _ _
+    tdEvalSubroutine mdp κ i r η z 0 = 0 :=
+  tdIterates_zero (localStateActionProj mdp κ i) _ _ _ _ _
 
 /-- One-step asynchronous TD(0) update of `tdEvalSubroutine`. -/
 @[simp]
@@ -193,7 +195,7 @@ theorem tdEvalSubroutine_succ [∀ j, DecidableEq (S j)] [∀ j, DecidableEq (A 
     tdEvalSubroutine mdp κ i r η z (k + 1) =
       tdStep (localStateActionProj mdp κ i) (fun sa ↦ r (sa.1 i, sa.2 i)) mdp.discount (η k)
         (tdEvalSubroutine mdp κ i r η z k) (z k) (z (k + 1)) :=
-  tdIterates_succ _ _ _ _ _ _ k
+  tdIterates_succ (localStateActionProj mdp κ i) _ mdp.discount _ _ _ k
 
 /-- Coordinatewise evaluation of one TD(0) update step of `tdEvalSubroutine`. -/
 theorem tdEvalSubroutine_succ_apply [∀ j, DecidableEq (S j)] [∀ j, DecidableEq (A j)]
@@ -209,7 +211,7 @@ theorem tdEvalSubroutine_succ_apply [∀ j, DecidableEq (S j)] [∀ j, Decidable
               (localStateActionProj mdp κ i (z (k + 1))) -
             tdEvalSubroutine mdp κ i r η z k p)
       else tdEvalSubroutine mdp κ i r η z k p := by
-  rw [tdEvalSubroutine_succ, tdStep_apply]
+  rw [tdEvalSubroutine_succ mdp, tdStep_apply]
 
 end TDSubroutine
 
@@ -218,7 +220,7 @@ section PropositionC4
 variable {n : ℕ} {S A : Fin n → Type*}
 variable [∀ j, Fintype (S j)] [∀ j, Fintype (A j)]
 
-/-- Subleading $O(1 / (K + k_1))$ complexity constant $C'_i$ in Proposition C.4. -/
+/-- Subleading $O(1 / (K + k_1))$ complexity constant $C'_i$ in Proposition F.4. -/
 def tdSubroutineConstC' (mdp : MultiAgentCMDP n S A) (M_r σ h k₁ : ℝ) (k₀ : ℕ) : ℝ :=
   2 / (1 - Real.sqrt mdp.discount) *
     max (16 * (4 * M_r / (1 - mdp.discount) + 2 * M_r) * h * k₀ / σ)
@@ -229,9 +231,9 @@ theorem tdSubroutineConstC'_def (mdp : MultiAgentCMDP n S A) (M_r σ h k₁ : �
     tdSubroutineConstC' mdp M_r σ h k₁ k₀ =
       2 / (1 - Real.sqrt mdp.discount) *
         max (16 * (4 * M_r / (1 - mdp.discount) + 2 * M_r) * h * k₀ / σ)
-          (2 * M_r / (1 - mdp.discount) * (k₀ + k₁)) := (rfl)
+          (2 * M_r / (1 - mdp.discount) * (k₀ + k₁)) := by rfl
 
-/-- Leading $O(1 / \sqrt{K + k_1})$ complexity constant $C_i$ in Proposition C.4. -/
+/-- Leading $O(1 / \sqrt{K + k_1})$ complexity constant $C_i$ in Proposition F.4. -/
 def tdSubroutineConstC (mdp : MultiAgentCMDP n S A) (κ : ℕ) (i : Fin n)
     (M_r σ h δ : ℝ) (k₀ K : ℕ) : ℝ :=
   let Y := SubState S (kHopNeighbors mdp.graph κ i) × SubAction A (kHopNeighbors mdp.graph κ i)
@@ -245,11 +247,11 @@ theorem tdSubroutineConstC_def (mdp : MultiAgentCMDP n S A) (κ : ℕ) (i : Fin 
       6 * (4 * M_r / (1 - mdp.discount) + 2 * M_r) / (1 - Real.sqrt mdp.discount) *
         Real.sqrt (h * k₀ / σ * (Real.log (2 * k₀ * (K : ℝ) ^ 2 / δ) +
           Real.log (Fintype.card (SubState S (kHopNeighbors mdp.graph κ i) ×
-            SubAction A (kHopNeighbors mdp.graph κ i))))) := (rfl)
+            SubAction A (kHopNeighbors mdp.graph κ i))))) := by rfl
 
 variable [∀ j, DecidableEq (S j)] [∀ j, DecidableEq (A j)]
 
-/-- **Repaired Proposition C.4**: under $k_0$-step geometric
+/-- **Repaired Proposition F.4**: under $k_0$-step geometric
 exploration across $\kappa$-hop fibers with probability $\sigma > 0$, polynomial step sizes
 $\eta_Q^k = h / (k + k_1)$, and aggregation oscillation bound
 $|\widehat{Q}_i^\pi(r_i; s_{\mathcal{N}_i^\kappa}, a_{\mathcal{N}_i^\kappa}) -
@@ -363,7 +365,7 @@ theorem prop_subroutine_complexity_shadow {Ω : Type*} {mΩ : MeasurableSpace Ω
 /-- Exact ($\varepsilon_{\mathrm{osc}} = 0$) specialization of
 `prop_subroutine_complexity_repaired`: when
 $\widehat{Q}_i^\pi(s_{\mathcal{N}_i^\kappa}, a_{\mathcal{N}_i^\kappa}) = Q_i^\pi(s, a)$
-holds identically across all global states and actions, the bound `\label{eq:Q_prop_difference}`
+holds identically across all global states and actions, the bound Eq. (47)
 holds without the oscillation error term. -/
 theorem prop_subroutine_complexity_exact {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
     [IsProbabilityMeasure P] [MeasurableSpace (GlobalState S × GlobalAction A)]
@@ -1087,12 +1089,12 @@ private theorem ce_card_Y_log_eq :
   rw [ce_card_Y, kHopNeighbors_zero, Finset.card_singleton]
   norm_num
 
-/-- **Erratum counterexample for Proposition C.4** (`\label{prop:subroutine_complexity}`,
-`\label{eq:Q_prop_difference}` in `app/appendix3.tex`): there exists a 2-agent binary CMDP with
+/-- **Erratum counterexample for Proposition F.4** (`app/appendix3.tex:97–115`):
+there exists a 2-agent binary CMDP with
 $\kappa = 0$ and a factorized $0$-hop policy satisfying the geometric exploration condition
-`\label{eq:exploration_condition}` with $k_0 = 2$ and $\sigma = 1 / 8$ for both agents, where
+Eq. (46) with $k_0 = 2$ and $\sigma = 1 / 8$ for both agents, where
 $\widehat{Q}_0^\pi(0, 0) = 1 / 8 \ne 1 / 4 = Q_{\mathrm{proj}}^\star(0, 0)$, so the paper's
-$\varepsilon_{\mathrm{osc}} = 0$ bound in `\label{eq:Q_prop_difference}` fails for some $K \ge 1$
+$\varepsilon_{\mathrm{osc}} = 0$ bound in Eq. (47) fails for some $K \ge 1$
 with $\delta = 1 / 4$. -/
 theorem prop_subroutine_complexity_erratum_counterexample :
     ∃ (S A : Fin 2 → Type)
@@ -1417,7 +1419,7 @@ theorem hasQEstimationAccuracy_def {Ω : Type*} [MeasurableSpace Ω] (P : Measur
           ∀ᵐ ω ∂P, ∀ θ ∈ ThetaSet, ∀ (i : Fin n) (r : S i × A i → ℝ),
             ‖evalQ ω i θ r K_eval -
               fun p ↦ truncatedLocalRewardQValue mdp (evalParamPolicy π θ)
-                i κ r sBar aBar p.1 p.2‖ ≤ ‖r‖ * ε₀) := (rfl)
+                i κ r sBar aBar p.1 p.2‖ ≤ ‖r‖ * ε₀) := by rfl
 
 /-- Pointwise $\ell_\infty$ projection from `HasQEstimationAccuracy`. -/
 theorem HasQEstimationAccuracy.exists_pointwise_bound {Ω : Type*} [MeasurableSpace Ω]
@@ -1475,5 +1477,8 @@ theorem hasQEstimationAccuracy_of_pointwise {Ω : Type*} [MeasurableSpace Ω]
   exact hω θ hθ i r p
 
 end Assumption4_5
+
+attribute [nolint defsWithUnderscore] HasQEstimationAccuracy localStateActionProj
+  mdpStateActionKernel tdEvalSubroutine tdSubroutineConstC tdSubroutineConstC'
 
 end Papers.arxiv_2305_17568

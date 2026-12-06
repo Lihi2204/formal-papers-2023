@@ -81,21 +81,26 @@ standard Lean axioms:
 Corresponds to `main.tex`:
 - Section 1 (line 110): identity $e_{X, X} = 2 e_X$
   (`card_interedges_self_eq_two_mul_card_edgeFinset_induce`).
-- Section 2, Lemma 2.2 (`\label{lem:ExpanderMixing}`, lines 169–178) and Section 3 equation `(4)`
+- Section 2, Lemma 2.2 (lines 169–178) and Section 3 equation (4)
   (lines 282–288, 318–325): `irregular_expander_mixing`, `irregular_expander_mixing_diag`, and
   `vol_mul_vol_le_of_interedges_eq_empty`.
-- Section 2, Lemma 2.3 (`\label{lem:Independent1}`, lines 184–187):
+- Section 2, Lemma 2.3 (lines 184–187):
   `card_mul_maxDegree_add_minDegree_le_of_isIndepSet`,
   `indepNum_mul_maxDegree_add_minDegree_le`, and `indepNum_le_card_mul_maxDegree_div`.
-- Section 2, Lemma 2.4 (`\label{lem:Independent}`, lines 189–211): `vol_le_of_isIndepSet` and
-  `indepNum_le_two_mul_edges_mul_shift_div`.
-- Section 2, Lemma 2.5 (`\label{lem:Independent2}`, lines 218–224):
+- Section 2, Lemma 2.4 (lines 189–211): `vol_le_of_isIndepSet`,
+  `indepNum_mul_minDegree_mul_shift_add_one_le`, and `indepNum_le_two_mul_edges_mul_shift_div`.
+- Section 2, Lemma 2.5 (lines 218–224):
   `indepNum_le_card_mul_maxLap_sub_minDegree_div` and
   `bipartiteCutGraph_semiregular_of_indepSet_card_eq`.
 
 ## Formalization notes
 
-None.
+- Section 2, Lemma 2.3 divides by $\Delta_G + \delta_G$, which requires $G \ne \bot$
+  (`indepNum_le_card_mul_maxDegree_div`); `indepNum_mul_maxDegree_add_minDegree_le` provides the
+  unconditional cleared-denominator inequality.
+- Section 2, Lemma 2.4 divides by $\delta_G (\xi + 1)$, which requires $\delta_G > 0$
+  (`indepNum_le_two_mul_edges_mul_shift_div`); `indepNum_mul_minDegree_mul_shift_add_one_le`
+  provides the unconditional cleared-denominator inequality.
 -/
 
 public section
@@ -822,21 +827,16 @@ theorem vol_le_of_isIndepSet {V : Type*} [Fintype V] {G : SimpleGraph V} [Decida
     rw [div_mul_eq_mul_div, le_div_iff₀ hden_pos]
     linarith
 
-/-- **Normalized-Laplacian spectral-shift independence bound**: for every finite simple graph `G`
-with positive minimum degree `0 < G.minDegree`,
-`(G.indepNum : ℝ) ≤ 2 * |E(G)| * normLapSpectralShift G / (δ(G) * (normLapSpectralShift G + 1))`. -/
-theorem indepNum_le_two_mul_edges_mul_shift_div
-    {V : Type*} [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj]
-    (hδ : 0 < G.minDegree) :
-    (G.indepNum : ℝ) ≤
-      2 * (G.edgeFinset.card : ℝ) * normLapSpectralShift G /
-        ((G.minDegree : ℝ) * (normLapSpectralShift G + 1)) := by
+/-- **Unconditional cleared-denominator normalized-Laplacian spectral-shift independence bound**:
+for every finite simple graph `G`,
+`G.indepNum * δ(G) * (normLapSpectralShift G + 1) ≤ 2 * |E(G)| * normLapSpectralShift G`. -/
+theorem indepNum_mul_minDegree_mul_shift_add_one_le
+    {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] :
+    (G.indepNum : ℝ) * ((G.minDegree : ℝ) * (normLapSpectralShift G + 1)) ≤
+      2 * (G.edgeFinset.card : ℝ) * normLapSpectralShift G := by
   obtain ⟨I, hI⟩ := G.exists_isNIndepSet_indepNum
-  have hδ_pos : (0 : ℝ) < (G.minDegree : ℝ) := Nat.cast_pos.mpr hδ
   have hξ1_pos : 0 < normLapSpectralShift G + 1 := by
     linarith [normLapSpectralShift_nonneg G]
-  have hden_pos : 0 < (G.minDegree : ℝ) * (normLapSpectralShift G + 1) :=
-    mul_pos hδ_pos hξ1_pos
   have hvolI_ge : (G.indepNum : ℝ) * (G.minDegree : ℝ) ≤ (G.vol I : ℝ) := by
     rw [← hI.card_eq]
     exact_mod_cast card_mul_minDegree_le_vol G I
@@ -859,7 +859,23 @@ theorem indepNum_le_two_mul_edges_mul_shift_div
           2 * (G.edgeFinset.card : ℝ) * normLapSpectralShift G := by
       field_simp [hξ1_pos.ne']
     linarith
-  exact (le_div_iff₀ hden_pos).mpr (hstep1.trans hstep2)
+  exact hstep1.trans hstep2
+
+/-- **Normalized-Laplacian spectral-shift independence bound**: for every finite simple graph `G`
+with positive minimum degree `0 < G.minDegree`,
+`(G.indepNum : ℝ) ≤ 2 * |E(G)| * normLapSpectralShift G / (δ(G) * (normLapSpectralShift G + 1))`. -/
+theorem indepNum_le_two_mul_edges_mul_shift_div
+    {V : Type*} [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj]
+    (hδ : 0 < G.minDegree) :
+    (G.indepNum : ℝ) ≤
+      2 * (G.edgeFinset.card : ℝ) * normLapSpectralShift G /
+        ((G.minDegree : ℝ) * (normLapSpectralShift G + 1)) := by
+  have hδ_pos : (0 : ℝ) < (G.minDegree : ℝ) := Nat.cast_pos.mpr hδ
+  have hξ1_pos : 0 < normLapSpectralShift G + 1 := by
+    linarith [normLapSpectralShift_nonneg G]
+  have hden_pos : 0 < (G.minDegree : ℝ) * (normLapSpectralShift G + 1) :=
+    mul_pos hδ_pos hξ1_pos
+  exact (le_div_iff₀ hden_pos).mpr (indepNum_mul_minDegree_mul_shift_add_one_le G)
 
 /-! ### 5. Godsil–Newman Bound and Semiregular Bipartite Equality Characterization -/
 

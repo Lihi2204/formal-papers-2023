@@ -25,18 +25,20 @@ Figure 1 (`DNACode.jpg`) of NallappaBhavithran and Selvakumar (`arXiv:2304.04470
    - `revComp_hammingDist_ge_of_outerConcatMap`, `revComp_hammingDist_ge`,
      `generatedDNACode_satisfiesRevCompConstraint`, and
      `repairedGeneratedDNACode_satisfiesRevCompConstraint`: `H(y^{RC}, y') ≥ 2 * ⌊(n - 3) / 2⌋`.
-   - `revComp_hammingDist_sharp_five`: equality `d_{rc} = 2` is attained at `n = 5`.
+   - `revComp_hammingDist_sharp_five` and `repaired_revComp_hammingDist_sharp_five`: equality
+     `d_{rc} = 2` is attained at `n = 5`.
 2. **Low Cross-Correlation Structure** (Section 5, line 249):
-   - `dnaCorrelation_eq_zero_of_gt_half`: for all `n ≥ 3` and `y, y' ∈ generatedDNACode hl`,
-     `(y ∘ y')[i] = 0` for every interior shift `n / 2 < i` with `i + 1 < n`.
+   - `dnaCorrelation_eq_zero_of_gt_half` and `repaired_dnaCorrelation_eq_zero_of_gt_half`: for
+     all `n ≥ 3` and `y, y'`, `(y ∘ y')[i] = 0` for every interior shift `n / 2 < i` with
+     `i + 1 < n`.
 3. **Complete Figure 1 (`DNACode.jpg`) Verification** (lines 266–274):
    - `figure1ExpectedTable` and `figure1_all_rows`: all 32 codewords for `l = 5`, `n = 6` in
      `DNACode.jpg` match `repairedDNAEncode` row-for-row.
    - `figure1_code_card`, `figure1_repaired_properties`, `figure1_revComp_constraint`.
 4. **Table 1 Comparative Summary** (lines 277–296):
    - `table1_kernel_code_summary`: bundles the odd-length `[40%, 60%]` GC-content bound,
-     even-length `50%` repaired GC-content bound, arbitrary-length `d_{rc}` bound, and
-     dictionary-free decoding `dnaDecode_dnaEncode`.
+     even-length `50%` GC-content bound, arbitrary-length `d_{rc}` bound, and dictionary-free
+     decoding `dnaDecode_repairedDNAEncode` uniformly for `repairedGeneratedDNACode`.
 
 ## Main declarations
 
@@ -44,8 +46,9 @@ Figure 1 (`DNACode.jpg`) of NallappaBhavithran and Selvakumar (`arXiv:2304.04470
   `repairedGeneratedDNACode_satisfiesReverseConstraint`
 - `revComp_hammingDist_ge_of_outerConcatMap`, `revComp_hammingDist_ge`,
   `generatedDNACode_satisfiesRevCompConstraint`,
-  `repairedGeneratedDNACode_satisfiesRevCompConstraint`, `revComp_hammingDist_sharp_five`
-- `dnaCorrelation_eq_zero_of_gt_half`
+  `repairedGeneratedDNACode_satisfiesRevCompConstraint`, `revComp_hammingDist_sharp_five`,
+  `repaired_revComp_hammingDist_sharp_five`
+- `dnaCorrelation_eq_zero_of_gt_half`, `repaired_dnaCorrelation_eq_zero_of_gt_half`
 - `figure1InputTable`, `figure1ExpectedTable`, `figure1_all_rows`, `figure1_code_card`,
   `figure1_repaired_properties`, `figure1_revComp_constraint`
 - `table1_kernel_code_summary`
@@ -57,8 +60,10 @@ Figure 1 (`DNACode.jpg`) of NallappaBhavithran and Selvakumar (`arXiv:2304.04470
     `repairedGeneratedDNACode_satisfiesReverseConstraint`.
   - Section 5, Eq. (4) (lines 246–248): `revComp_hammingDist_ge`,
     `generatedDNACode_satisfiesRevCompConstraint`,
-    `repairedGeneratedDNACode_satisfiesRevCompConstraint`, `revComp_hammingDist_sharp_five`.
-  - Section 5, correlation remark (line 249): `dnaCorrelation_eq_zero_of_gt_half`.
+    `repairedGeneratedDNACode_satisfiesRevCompConstraint`, `revComp_hammingDist_sharp_five`,
+    `repaired_revComp_hammingDist_sharp_five`.
+  - Section 5, correlation remark (line 249): `dnaCorrelation_eq_zero_of_gt_half`,
+    `repaired_dnaCorrelation_eq_zero_of_gt_half`.
   - Section 5, Figure 1 (`DNACode.jpg`, lines 266–274): `figure1InputTable`,
     `figure1ExpectedTable`, `figure1_all_rows`, `figure1_code_card`,
     `figure1_repaired_properties`, `figure1_revComp_constraint`.
@@ -232,6 +237,50 @@ theorem generatedDNACode_satisfiesReverseConstraint {l n : ℕ} (hl : l + 1 ≤ 
   obtain ⟨a', rfl⟩ := hy'
   rw [dnaEncode_def, encodedBinaryWord_def, dnaEncode_def, encodedBinaryWord_def]
   exact reverse_hammingDist_ge_of_outerConcatMap hn _ _
+    (kernelMap_zero hl a) (kernelMap_zero hl a')
+
+private theorem repaired_reverse_hammingDist_ge_of_outerConcatMap {n : ℕ} (hn : 3 ≤ n)
+    (g g' : Fin (n + 1) → ZMod 2) (hg0 : g 0 = 1) (hg'0 : g' 0 = 1) :
+    2 * ((n - 3) / 2) ≤
+      hammingDist
+        (dnaReverse (binaryToDNA (repairedOuterConcatMap n g)))
+        (binaryToDNA (repairedOuterConcatMap n g')) := by
+  apply two_mul_floor_le_hammingDist_of_pair
+  · intro k
+    have hk : k.1 < (n - 3) / 2 := k.2
+    apply Nucleotide.ne_of_isGC_ne
+    rw [dnaReverse_apply]
+    have hrev_high : (n - 1) / 2 < (⟨k.1 + 1, by omega⟩ : Fin n).rev.1 := by
+      dsimp [Fin.rev]; omega
+    have hrev_notmid : ¬(Even n ∧ (⟨k.1 + 1, by omega⟩ : Fin n).rev.1 = n / 2) := by
+      rintro ⟨⟨m, rfl⟩, hm⟩; dsimp [Fin.rev] at hm; omega
+    rw [repairedOuterConcat_isGC_high g hg0 _ hrev_high hrev_notmid,
+      repairedOuterConcat_isGC_low g' _ (by dsimp; omega) (by dsimp; omega)]
+    decide
+  · intro k
+    have hk : k.1 < (n - 3) / 2 := k.2
+    apply Nucleotide.ne_of_isGC_ne
+    rw [dnaReverse_apply]
+    have hhigh : (n - 1) / 2 < (⟨n - 2 - k.1, by omega⟩ : Fin n).1 := by dsimp; omega
+    have hnotmid : ¬(Even n ∧ (⟨n - 2 - k.1, by omega⟩ : Fin n).1 = n / 2) := by
+      rintro ⟨⟨m, rfl⟩, hm⟩; dsimp at hm; omega
+    rw [repairedOuterConcat_isGC_low g _ (by dsimp [Fin.rev]; omega) (by dsimp [Fin.rev]; omega),
+      repairedOuterConcat_isGC_high g' hg'0 _ hhigh hnotmid]
+    decide
+
+/-- `repairedGeneratedDNACode hl` satisfies the reverse Hamming distance constraint with
+`d = 2 * ⌊(n - 3) / 2⌋` for all `n ≥ 3` (Section 3.2, line 117). -/
+theorem repairedGeneratedDNACode_satisfiesReverseConstraint {l n : ℕ} (hl : l + 1 ≤ n)
+    (hn : 3 ≤ n) :
+    SatisfiesReverseConstraint
+      (repairedGeneratedDNACode hl : Set (DNACodeword n)) (2 * ((n - 3) / 2)) := by
+  rw [satisfiesReverseConstraint_iff]
+  intro y hy y' hy'
+  rw [Finset.mem_coe, mem_repairedGeneratedDNACode] at hy hy'
+  obtain ⟨a, rfl⟩ := hy
+  obtain ⟨a', rfl⟩ := hy'
+  rw [repairedDNAEncode_def, repairedDNAEncode_def]
+  exact repaired_reverse_hammingDist_ge_of_outerConcatMap hn _ _
     (kernelMap_zero hl a) (kernelMap_zero hl a')
 
 /-! ### Reverse-Complement Distance Bound and Sharpness (Section 5, Eq. (4)) -/
@@ -448,6 +497,14 @@ theorem revComp_hammingDist_sharp_five :
   simp only [hammingDist, Fin.univ_succ, Finset.card_filter, Fin.rev]
   norm_num
 
+/-- Sharpness of Eq. (4) for `repairedGeneratedDNACode` at `n = 5` (`d_{rc} = 2`). -/
+theorem repaired_revComp_hammingDist_sharp_five :
+    ∃ y ∈ repairedGeneratedDNACode (by omega : 4 + 1 ≤ 5),
+      ∃ y' ∈ repairedGeneratedDNACode (by omega : 4 + 1 ≤ 5),
+        hammingDist (dnaRevComp y) y' = 2 * ((5 - 3) / 2) := by
+  rw [repairedGeneratedDNACode_eq_of_odd (by omega : 4 + 1 ≤ 5) (by decide : Odd 5)]
+  exact revComp_hammingDist_sharp_five
+
 /-! ### Low Cross-Correlation Structure (Section 5, Line 249) -/
 
 /-- For all `n ≥ 3`, any `y, y' ∈ generatedDNACode hl`, and any shift `i : Fin n` with
@@ -472,6 +529,29 @@ theorem dnaCorrelation_eq_zero_of_gt_half {l n : ℕ} (hl : l + 1 ≤ n) (hn : 3
     rintro ⟨_, hm⟩; dsimp at hm; omega
   rw [outerConcat_isGC_high _ (kernelMap_zero hl a) _ hhigh hnotmid,
     outerConcat_isGC_low _ _ (by dsimp; omega) (by dsimp; omega)] at hgc
+  exact absurd hgc (by decide)
+
+/-- Low cross-correlation also holds for `repairedGeneratedDNACode hl`: for all `n ≥ 3`,
+`y, y' ∈ repairedGeneratedDNACode hl`, and `n / 2 < i` with `i + 1 < n`, `(y ∘ y')[i] = 0`. -/
+theorem repaired_dnaCorrelation_eq_zero_of_gt_half {l n : ℕ} (hl : l + 1 ≤ n) (hn : 3 ≤ n)
+    {y y' : DNACodeword n} (hy : y ∈ repairedGeneratedDNACode hl)
+    (hy' : y' ∈ repairedGeneratedDNACode hl)
+    (i : Fin n) (hgt : n / 2 < i.1) (hlt : i.1 + 1 < n) :
+    dnaCorrelation y y' i = 0 := by
+  rw [mem_repairedGeneratedDNACode] at hy hy'
+  obtain ⟨a, rfl⟩ := hy
+  obtain ⟨a', rfl⟩ := hy'
+  rw [dnaCorrelation_apply, ite_eq_right_iff]
+  intro hall
+  have h1 : 1 < n - i.1 := by omega
+  have heq := hall ⟨1, h1⟩
+  have hgc := congrArg Nucleotide.isGC heq
+  rw [repairedDNAEncode_def, repairedDNAEncode_def] at hgc
+  have hhigh : (n - 1) / 2 < (⟨i.1 + 1, by omega⟩ : Fin n).1 := by dsimp; omega
+  have hnotmid : ¬(Even n ∧ (⟨i.1 + 1, by omega⟩ : Fin n).1 = n / 2) := by
+    rintro ⟨_, hm⟩; dsimp at hm; omega
+  rw [repairedOuterConcat_isGC_high _ (kernelMap_zero hl a) _ hhigh hnotmid,
+    repairedOuterConcat_isGC_low _ _ (by dsimp; omega) (by dsimp; omega)] at hgc
   exact absurd hgc (by decide)
 
 /-! ### Complete Figure 1 (`DNACode.jpg`) Verification (Section 5, Lines 266–274) -/
@@ -615,24 +695,26 @@ theorem figure1_revComp_constraint :
 
 /-! ### Table 1 Comparative Summary (Section 5.1, Lines 277–296) -/
 
-/-- Summary of the four headline guarantees in Section 5.1, Table 1 (lines 277–296):
+/-- Summary of the four headline guarantees in Section 5.1, Table 1 (lines 277–296) for the
+repaired DNA code `repairedGeneratedDNACode hl` (`repairedDNAEncode hl`):
 (1) odd lengths `n ≥ 5` maintain `[40%, 60%]` GC-content;
-(2) even lengths `n ≥ 2` under `repairedRedundancyBit` maintain exact `50%` GC-content;
+(2) even lengths `n ≥ 2` maintain exact `50%` GC-content;
 (3) every length `n ≥ 3` achieves reverse-complement distance `d_{rc} = 2 * ⌊(n - 3) / 2⌋`; and
 (4) decoding `dnaDecode` recovers any binary message `a` directly without a lookup dictionary. -/
 theorem table1_kernel_code_summary {l n : ℕ} (hl : l + 1 ≤ n) :
     (Odd n → 5 ≤ n →
-      SatisfiesGCContentRange (generatedDNACode hl : Set (DNACodeword n)) (2 / 5) (3 / 5)) ∧
+      SatisfiesGCContentRange
+        (repairedGeneratedDNACode hl : Set (DNACodeword n)) (2 / 5) (3 / 5)) ∧
     (Even n →
       SatisfiesGCContentRange
         (repairedGeneratedDNACode hl : Set (DNACodeword n)) (1 / 2) (1 / 2)) ∧
     (3 ≤ n →
       SatisfiesRevCompConstraint
-        (generatedDNACode hl : Set (DNACodeword n)) (2 * ((n - 3) / 2))) ∧
-    (∀ a : Fin l → ZMod 2, dnaDecode hl (dnaEncode hl a) = a) :=
-  ⟨fun hodd hn5 => gcContent_odd_range hl hodd hn5,
+        (repairedGeneratedDNACode hl : Set (DNACodeword n)) (2 * ((n - 3) / 2))) ∧
+    (∀ a : Fin l → ZMod 2, dnaDecode hl (repairedDNAEncode hl a) = a) :=
+  ⟨fun hodd hn5 => repaired_gcContent_odd_range hl hodd hn5,
    fun heven => repaired_gcContent_even_range hl heven,
-   fun hn3 => generatedDNACode_satisfiesRevCompConstraint hl hn3,
-   fun a => dnaDecode_dnaEncode hl a⟩
+   fun hn3 => repairedGeneratedDNACode_satisfiesRevCompConstraint hl hn3,
+   fun a => dnaDecode_repairedDNAEncode hl a⟩
 
 end Papers.arxiv_2304_04470

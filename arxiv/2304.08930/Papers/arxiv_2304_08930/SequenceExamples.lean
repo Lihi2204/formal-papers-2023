@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Geanina Zaharia, Diana-Rodica Munteanu, "A Method for Solving quadratic Equations in Real
-Quaternion Algebra by using Scilab software", arXiv:2304.08930,
+Quaternion Algebra by using Scilab software", arXiv:2304.08930v2,
 https://arxiv.org/abs/2304.08930. Original paper copyright (c) 2023 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -15,9 +15,10 @@ public import PaperLib.Algebra.LinearRecurrence.Lucas
 /-!
 # Fibonacci, Pell, and Lucas Quaternion Quadratic Examples
 
-Formalizes Section 5 (Examples 5.9, 5.10, and 5.11) of `arXiv:2304.08930` over negative-parameter
+Formalizes Section 5 (Examples 5.9, 5.10, and 5.11) of `arXiv:2304.08930v2` over negative-parameter
 real division quaternion algebras `ℍ[ℝ,α,β]`: sequence/quaternion definitions, exact `(A, B, C)`
-invariants, uniqueness and decimal enclosures of both roots (`5.9a`–`5.11d`), and errata witnesses.
+invariants, uniqueness and decimal enclosures of both roots (`5.9a`–`5.11d`), and discrepancy
+witnesses.
 
 ## Main declarations
 
@@ -32,10 +33,13 @@ invariants, uniqueness and decimal enclosures of both roots (`5.9a`–`5.11d`), 
   `Papers.arxiv_2304_08930.erratum_ex_5_11c_parameters`,
   `Papers.arxiv_2304_08930.erratum_ex_5_9_to_5_11_printed_residuals`
 
-## Source correspondence & errata
+## Source correspondence
 
 * `main.tex` (lines 932–1065): Examples 5.9, 5.10, and 5.11.
-* Errata: (1) Example 5.9d (line 974) prints `C = -272916.525000`, whereas the exact invariant for
+
+## Formalization Notes
+
+* (1) Example 5.9d (line 974) prints `C = -272916.525000`, whereas the exact invariant for
   `F_5, F_10` at `(-63/10, -21/4)` is `+272916.525` (`erratum_ex_5_9d_C_sign`). (2) Example 5.10
   states `p_0 = 0, p_1 = 1, p_k = 2 p_{k-1} + p_{k-2}` (`⟨5,12,29,70⟩` at `n = 3`), while
   `P_3, P_12, P_19` evaluate `V_{n-1}(2, -1) / 2`. (3) Example 5.11c lists `α = -1, β = -1` while

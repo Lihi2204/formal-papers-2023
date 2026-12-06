@@ -29,8 +29,8 @@ the formalization of Sai Sreekar Vankayalapati, Srijanee Mookherji, and Vanga Od
 
 * `Papers.arxiv_2312_15250.ProtocolPrimitives`: device PUF functions `pufUD`, `pufSN` and hash
   function `hash : List Bool → BitVec ℓ` (Table 1, `main.tex:70-90`).
-* `Papers.arxiv_2312_15250.wordToBits`, `concat2`, `concat3`, `bioToBits`: fixed-width injective
-  bitstring encodings and concatenation operators for hashing (`∥`).
+* `Papers.arxiv_2312_15250.wordToBits`, `concat2`, `concat3`, `concat4`, `bioToBits`: fixed-width
+  injective bitstring encodings and concatenation operators for hashing (`∥`).
 * `Papers.arxiv_2312_15250.isFreshNonce`, `randomNonceFreshGame`: unseen-nonce freshness check
   and uniform random nonce replay experiment (Sections 3.4 and 5.2, `main.tex:226-228,282-283`).
 * `Papers.arxiv_2312_15250.isFreshTimestamp`: timestamp freshness window check
@@ -103,6 +103,11 @@ def concat2 {ℓ : ℕ} (a b : BitVec ℓ) : List Bool :=
 def concat3 {ℓ : ℕ} (a b c : BitVec ℓ) : List Bool :=
   wordToBits a ++ wordToBits b ++ wordToBits c
 
+/-- Concatenation `a ∥ b ∥ c ∥ d` of four `ℓ`-bit words as a `4ℓ`-bit list. -/
+@[expose]
+def concat4 {ℓ : ℕ} (a b c d : BitVec ℓ) : List Bool :=
+  wordToBits a ++ wordToBits b ++ wordToBits c ++ wordToBits d
+
 /-- Canonical bitstring encoding of a biometric vector `w : Fin m → BitVec ℓ`. -/
 @[expose]
 def bioToBits {m ℓ : ℕ} (w : Fin m → BitVec ℓ) : List Bool :=
@@ -125,6 +130,17 @@ theorem concat3_injective {ℓ : ℕ} {a₁ b₁ c₁ a₂ b₂ c₂ : BitVec �
   obtain ⟨hab, hc⟩ := List.append_inj h hlen12
   obtain ⟨ha, hb⟩ := concat2_injective hab
   exact ⟨ha, hb, wordToBits_injective hc⟩
+
+/-- Four-word concatenation `concat4` is jointly injective. -/
+theorem concat4_injective {ℓ : ℕ} {a₁ b₁ c₁ d₁ a₂ b₂ c₂ d₂ : BitVec ℓ}
+    (h : concat4 a₁ b₁ c₁ d₁ = concat4 a₂ b₂ c₂ d₂) :
+    a₁ = a₂ ∧ b₁ = b₂ ∧ c₁ = c₂ ∧ d₁ = d₂ := by
+  unfold concat4 at h
+  have hlen123 : (wordToBits a₁ ++ wordToBits b₁ ++ wordToBits c₁).length =
+      (wordToBits a₂ ++ wordToBits b₂ ++ wordToBits c₂).length := by simp
+  obtain ⟨habc, hd⟩ := List.append_inj h hlen123
+  obtain ⟨ha, hb, hc⟩ := concat3_injective habc
+  exact ⟨ha, hb, hc, wordToBits_injective hd⟩
 
 /-- Length of `bioToBits w` is `m * ℓ`. -/
 theorem bioToBits_length {m ℓ : ℕ} (w : Fin m → BitVec ℓ) :
@@ -184,6 +200,12 @@ def ProtocolPrimitives.hash2 {ℓ : ℕ} (p : ProtocolPrimitives ℓ) (a b : Bit
 def ProtocolPrimitives.hash3 {ℓ : ℕ} (p : ProtocolPrimitives ℓ)
     (a b c : BitVec ℓ) : BitVec ℓ :=
   p.hash (concat3 a b c)
+
+/-- Four-input hash `h(a ∥ b ∥ c ∥ d)`. -/
+@[expose]
+def ProtocolPrimitives.hash4 {ℓ : ℕ} (p : ProtocolPrimitives ℓ)
+    (a b c d : BitVec ℓ) : BitVec ℓ :=
+  p.hash (concat4 a b c d)
 
 /-- Biometric-plus-token hash `h(B_m ∥ H_t)` (`main.tex:99,183`). -/
 @[expose]

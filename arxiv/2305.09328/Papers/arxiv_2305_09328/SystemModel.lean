@@ -71,15 +71,15 @@ reconfigurable intelligent surface (RIS) integrated navigation and communication
 ## Source correspondence
 
 Formalizes `arXiv:2305.09328v1` (`NOMA_RIS_INAC_Arxiv.tex`):
-- Section II-A, Eq.: superposed NOMA signal.
-- Section II-B, Fig. and Eq.:
+- Section II-A, Eq. (1) (`NOMA_RIS_INAC_Arxiv.tex:144–147`): superposed NOMA signal.
+- Section II-B, Fig. 2 and Eq. (2) (`NOMA_RIS_INAC_Arxiv.tex:154–164`):
   Earth–satellite slant range via Law of Cosines.
-- Section II-B, Eqs.,,,,,
-  and, Fig.: path loss, Rician fading,
-  and RIS reflection matrix.
-- Section III, Eqs.–: passive beamforming phase-shift design.
-- Sections III-B & IV-A, Eqs.–
-  and–: CO-INAC and NO-INAC SINRs.
+- Section II-B, Eqs. (3)–(8), Fig. 1 (`NOMA_RIS_INAC_Arxiv.tex:167–265`): path loss, Rician
+  fading, and RIS reflection matrix.
+- Section III, Eqs. (9)–(12) (`NOMA_RIS_INAC_Arxiv.tex:300–323`): passive beamforming
+  phase-shift design.
+- Sections III-B & IV-A, Eqs. (15)–(16) and (38)–(39) (`NOMA_RIS_INAC_Arxiv.tex:354–361, 622–629`):
+  CO-INAC and NO-INAC SINRs.
 
 ## Formalization Notes
 

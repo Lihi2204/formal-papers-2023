@@ -679,7 +679,10 @@ theorem hasScalingEntropyGapGroup_of_finiteIndex {G : Type*} [Group G] [Countabl
     rintro ⟨B, hB⟩
     obtain ⟨m, hm⟩ := (hφ_tendsto.eventually (eventually_gt_atTop B)).exists
     exact hm.not_ge (hB ⟨m, rfl⟩)
-  refine ⟨F, hF_fol, φ, hφ_unb, fun X _ _ μ _ _ _ _ _ ↦ ?_⟩
+  rw [hasScalingEntropyGapGroup_iff]
+  refine ⟨F, ?_⟩
+  rw [hasScalingEntropyGap_def]
+  refine ⟨hF_fol, φ, hφ_unb, fun X _ _ μ _ _ _ _ _ ↦ ?_⟩
   let Y := Fin k → X
   let _ : MulAction G Y := coindMulAction hs X
   have _ : MeasurableConstSMul G Y := measurableConstSMul_coind hs X
@@ -712,8 +715,8 @@ theorem hasScalingEntropyGapGroup_of_finiteIndex {G : Type*} [Group G] [Countabl
     exact ⟨s i, by simpa only [ρtilde, hsi] using stdBorelMetric_pos_iff.mpr hi⟩
   rw [scalingEntropy_eq_scalingClassOf ν hWtilde_fol hρtilde_sum hρtilde_adm hρtilde_gen] at hlow_G
   rw [scalingEntropy_def]
-  rw [scalingClassOf_le_scalingClassOf_iff] at hlow_G ⊢
-  obtain ⟨δ', hδ', C, hC, hev_G⟩ := hlow_G 1 zero_lt_one
+  rw [scalingClassOf_le_scalingClassOf_iff, scalingDominates_iff] at hlow_G ⊢
+  obtain ⟨δ', hδ', C, hC, hev_G⟩ := by simpa only [seqDominates_iff] using hlow_G 1 zero_lt_one
   obtain ⟨M₀, hM₀⟩ := eventually_atTop.mp hev_G
   intro ε hε
   let δ₀ : ℝ := min (min (ε / 2) (δ' / 2)) (1 / (2 * (k : ℝ)))
@@ -738,7 +741,8 @@ theorem hasScalingEntropyGapGroup_of_finiteIndex {G : Type*} [Group G] [Countabl
         _ ≤ (1 / 2 : ℝ) * δ₀ := mul_le_mul_of_nonneg_right h1 hδ0.le
     linarith
   obtain ⟨M₁, hM₁⟩ := eventually_atTop.mp (hφ_tendsto.eventually (eventually_gt_atTop 0))
-  refine ⟨δ, hδ, 2 * C * (k : ℝ), by positivity, eventually_atTop.mpr ⟨max M₀ M₁, fun m hm ↦ ?_⟩⟩
+  refine ⟨δ, hδ, seqDominates_iff.mpr
+    ⟨2 * C * (k : ℝ), by positivity, eventually_atTop.mpr ⟨max M₀ M₁, fun m hm ↦ ?_⟩⟩⟩
   have hm₀ : M₀ ≤ m := (le_max_left M₀ M₁).trans hm
   have hm₁ : M₁ ≤ m := (le_max_right M₀ M₁).trans hm
   let ωm : X → X → ℝ := groupAvgSemimetric (F m) d
@@ -773,8 +777,7 @@ theorem hasScalingEntropyGapGroup_of_finiteIndex {G : Type*} [Group G] [Countabl
     epsEntropy_pi_fin_eval_eq μ ωm i δ
   have hanti_G := scalingEntropyFun_anti_eps Wtilde hρtilde_adm m (by positivity) h2sqrt_le_δ'
   have hφ_le := hM₀ m hm₀
-  dsimp only at hφ_le ⊢
-  rw [scalingEntropyFun_apply] at hanti_G hφ_le ⊢
+  simp only [scalingEntropyFun_apply] at hanti_G hφ_le ⊢
   have hωm_pos : 0 < epsEntropy μ ωm δ := by
     by_contra hle0
     have hcov_one : IsEpsEntropyCover ν (groupAvgSemimetric (Wtilde m) ρtilde)
@@ -788,7 +791,7 @@ theorem hasScalingEntropyGapGroup_of_finiteIndex {G : Type*} [Group G] [Countabl
     have hent0 : epsEntropy ν (groupAvgSemimetric (Wtilde m) ρtilde) (2 * Real.sqrt δ) = 0 := by
       rw [epsEntropy_def, hmin_avg, Nat.cast_one, Real.logb_one]
     have hφ_nonpos : φ m ≤ 0 := (hφ_le.trans (mul_le_mul_of_nonneg_left hanti_G hC.le)).trans_eq
-      (by rw [scalingEntropyFun_apply, hent0, mul_zero])
+      (by rw [hent0, mul_zero])
     linarith [hM₁ m hm₁]
   have hpz := epsEntropy_two_mul_sqrt_avg_le_two_mul_sum ν hk σ hσ_adm hσ_le ⟨hδ, hδ1⟩
     fun i ↦ (hent_i i).symm ▸ hωm_pos

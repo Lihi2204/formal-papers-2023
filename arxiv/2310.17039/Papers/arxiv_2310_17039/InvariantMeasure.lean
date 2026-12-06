@@ -11,8 +11,10 @@ module
 -/
 
 public import PaperLib.Probability.Distributions.EquilibriumArcsine
-public import Papers.arxiv_2310_17039.ChebyshevLaw
+public import Papers.arxiv_2310_17039.TransformedDensity
 
+import Papers.arxiv_2310_17039.ChebyshevLaw
+import Papers.arxiv_2310_17039.Preliminaries
 import TauCeti.Probability.Density
 import TauCeti.Probability.Distributions.Arcsine.Basic
 
@@ -28,17 +30,17 @@ Chebyshev Polynomials* (`arXiv:2310.17039`), directly on the canonical equilibri
 
 ## Main declarations
 
-- `Papers.«arxiv-2310.17039».equilibriumArcsineMeasure_eq_volume_withDensity`: presentation of
+- `Papers.arxiv_2310_17039.equilibriumArcsineMeasure_eq_volume_withDensity`: presentation of
   `ProbabilityTheory.equilibriumArcsineMeasure` as `volume.withDensity` against the totalized
   density `ProbabilityTheory.equilibriumArcsineDensity`.
-- `Papers.«arxiv-2310.17039».scaledArccosDensity_equilibriumArcsine`: uniform density `(k * π)⁻¹`
+- `Papers.arxiv_2310_17039.scaledArccosDensity_equilibriumArcsine`: uniform density `(k * π)⁻¹`
   of `Ψ_k = k * arccos(X)` on `(0, k * π)` when `X ~ equilibriumArcsineMeasure` (`1 ≤ k`).
-- `Papers.«arxiv-2310.17039».chebyshevSum_equilibriumArcsine`: exact branch sum
+- `Papers.arxiv_2310_17039.chebyshevSum_equilibriumArcsine`: exact branch sum
   `S_k(z) = π⁻¹` on `(-1, 1)` for every `1 ≤ k`.
-- `Papers.«arxiv-2310.17039».chebyshevTransformedPDFReal_equilibriumArcsine`: fixed-point identity
+- `Papers.arxiv_2310_17039.chebyshevTransformedPDFReal_equilibriumArcsine`: fixed-point identity
   `f_k(z) = equilibriumArcsineDensity z` on `ℝ` for every `1 ≤ k` (both even and odd).
-- `Papers.«arxiv-2310.17039».invariant_measure_chebyshevT` and
-  `Papers.«arxiv-2310.17039».invariant_measure_shifted_beta`: Theorem "The invariant measure"
+- `Papers.arxiv_2310_17039.invariant_measure_chebyshevT` and
+  `Papers.arxiv_2310_17039.invariant_measure_shifted_beta`: Theorem "The invariant measure"
   asserting that $T_k(X) \sim \Gamma$ whenever $X \sim \Gamma$ (or $X = 2Y - 1$ with
   $Y \sim \mathrm{Beta}(1/2, 1/2)$) for all $k \ge 1$.
 

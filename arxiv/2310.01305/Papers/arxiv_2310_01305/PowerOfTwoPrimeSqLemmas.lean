@@ -23,86 +23,86 @@ Vedant Aryan, Dev Madhavani, Savan Parikh, Ingrid Slattery, and Joshua Zelinsky,
 ## Main declarations
 
 - **Discriminant sandwich for Case 1**:
-  `Nat.two_pow_prime_sq_case1_discriminant_int_eq_one`,
-  `Nat.two_pow_prime_sq_case1_discriminant_eq_one`.
+  `two_pow_prime_sq_case1_discriminant_int_eq_one`,
+  `two_pow_prime_sq_case1_discriminant_eq_one`.
 - **Divisibility constraints and non-existence for the $j = 1$ Case 3 equation**:
-  `Nat.dvd_two_pow_sub_one_and_succ_dvd_two_pow_sub_two_int`,
-  `Nat.dvd_two_pow_sub_one_and_succ_dvd_two_pow_sub_two_of_odd`,
-  `Nat.dvd_two_pow_sub_one_and_succ_dvd_two_pow_sub_two`,
-  `Nat.two_le_and_le_pred_iff_two_le_and_succ_le`,
-  `Nat.two_pow_prime_sq_case3_j1_int_ne_of_succ_le`,
-  `Nat.two_pow_prime_sq_case3_j1_int_ne`,
-  `Nat.two_pow_prime_sq_case3_j1_ne_of_succ_le`,
-  `Nat.two_pow_prime_sq_case3_j1_ne`,
-  `Nat.two_pow_prime_sq_case3_j1_ne_of_le`,
-  `Nat.not_isTwoNearPerfectWith_one_two_pow_mul_prime_of_two_pow_mul_prime_sq`,
-  `Nat.not_isTwoNearPerfectWith_two_pow_mul_prime_one_of_two_pow_mul_prime_sq`.
+  `dvd_two_pow_sub_one_and_succ_dvd_two_pow_sub_two_int`,
+  `dvd_two_pow_sub_one_and_succ_dvd_two_pow_sub_two_of_odd`,
+  `dvd_two_pow_sub_one_and_succ_dvd_two_pow_sub_two`,
+  `two_le_and_le_pred_iff_two_le_and_succ_le`,
+  `two_pow_prime_sq_case3_j1_int_ne_of_succ_le`,
+  `two_pow_prime_sq_case3_j1_int_ne`,
+  `two_pow_prime_sq_case3_j1_ne_of_succ_le`,
+  `two_pow_prime_sq_case3_j1_ne`,
+  `two_pow_prime_sq_case3_j1_ne_of_le`,
+  `not_isTwoNearPerfectWith_one_two_pow_mul_prime_of_two_pow_mul_prime_sq`,
+  `not_isTwoNearPerfectWith_two_pow_mul_prime_one_of_two_pow_mul_prime_sq`.
 - **Fundamental equation and opposite parity for $n = 2^k p^2$**:
-  `Nat.IsTwoNearPerfectWith.two_pow_mul_odd_prime_sq_fundamental_int_eq`,
-  `Nat.IsTwoNearPerfectWith.two_pow_mul_odd_prime_sq_add_sq_eq`,
-  `Nat.IsTwoNearPerfectWith.two_pow_mul_odd_prime_sq_opposite_parity`,
-  `Nat.IsTwoNearPerfectWith.two_pow_mul_odd_prime_sq_fundamental_and_parity`.
+  `IsTwoNearPerfectWith.two_pow_mul_odd_prime_sq_fundamental_int_eq`,
+  `IsTwoNearPerfectWith.two_pow_mul_odd_prime_sq_add_sq_eq`,
+  `IsTwoNearPerfectWith.two_pow_mul_odd_prime_sq_opposite_parity`,
+  `IsTwoNearPerfectWith.two_pow_mul_odd_prime_sq_fundamental_and_parity`.
 - **Divisor types I, II, III of $2^k p^2$ and parity eliminations (Cases 4 and 6)**:
-  `Nat.IsTwoPowPrimeSqTypeI`, `Nat.IsTwoPowPrimeSqTypeII`, `Nat.IsTwoPowPrimeSqTypeIII`,
-  `Nat.mem_divisors_two_pow_mul_prime_sq_iff_types`,
-  `Nat.divisor_types_of_mem_divisors_two_pow_mul_prime_sq`,
-  `Nat.not_isTwoNearPerfectWith_of_typeII_of_typeII`,
-  `Nat.not_isTwoNearPerfectWith_of_typeIII_of_typeIII`.
+  `IsTwoPowPrimeSqTypeI`, `IsTwoPowPrimeSqTypeII`, `IsTwoPowPrimeSqTypeIII`,
+  `mem_divisors_two_pow_mul_prime_sq_iff_types`,
+  `divisor_types_of_mem_divisors_two_pow_mul_prime_sq`,
+  `not_isTwoNearPerfectWith_of_typeII_of_typeII`,
+  `not_isTwoNearPerfectWith_of_typeIII_of_typeIII`.
 - **Case 1 ($n = 18$), Case 2 non-existence, and Type I vs $2^b p$ elimination**:
-  `Nat.isTwoNearPerfectWith_one_two_eighteen`, `Nat.isTwoNearPerfect_eighteen`,
-  `Nat.eq_eighteen_of_isTwoNearPerfectWith_odd_prime_of_typeI_of_typeI`,
-  `Nat.eq_eighteen_of_isTwoNearPerfectWith_of_typeI_of_typeI`,
-  `Nat.not_isTwoNearPerfectWith_of_typeI_of_typeII`,
-  `Nat.not_isTwoNearPerfectWith_of_typeII_of_typeI`,
-  `Nat.not_isTwoNearPerfectWith_of_typeI_two_pow_mul_prime`,
-  `Nat.not_isTwoNearPerfectWith_two_pow_mul_prime_of_typeI`.
+  `isTwoNearPerfectWith_one_two_eighteen`, `isTwoNearPerfect_eighteen`,
+  `eq_eighteen_of_isTwoNearPerfectWith_odd_prime_of_typeI_of_typeI`,
+  `eq_eighteen_of_isTwoNearPerfectWith_of_typeI_of_typeI`,
+  `not_isTwoNearPerfectWith_of_typeI_of_typeII`,
+  `not_isTwoNearPerfectWith_of_typeII_of_typeI`,
+  `not_isTwoNearPerfectWith_of_typeI_two_pow_mul_prime`,
+  `not_isTwoNearPerfectWith_two_pow_mul_prime_of_typeI`.
 
 ## Source correspondence
 
 `main.tex` (Section 3, lines 171–325):
-- Lemma 4:
-  `Nat.two_pow_prime_sq_case1_discriminant_int_eq_one`,
-  `Nat.two_pow_prime_sq_case1_discriminant_eq_one`.
-- Lemma 5:
-  `Nat.dvd_two_pow_sub_one_and_succ_dvd_two_pow_sub_two_int`,
-  `Nat.dvd_two_pow_sub_one_and_succ_dvd_two_pow_sub_two_of_odd`,
-  `Nat.dvd_two_pow_sub_one_and_succ_dvd_two_pow_sub_two`.
-- Lemma 6 and $j = 1$ Case 3
-  completion: `Nat.two_le_and_le_pred_iff_two_le_and_succ_le`,
-  `Nat.two_pow_prime_sq_case3_j1_int_ne_of_succ_le`, `Nat.two_pow_prime_sq_case3_j1_int_ne`,
-  `Nat.two_pow_prime_sq_case3_j1_ne_of_succ_le`, `Nat.two_pow_prime_sq_case3_j1_ne`,
-  `Nat.two_pow_prime_sq_case3_j1_ne_of_le`,
-  `Nat.not_isTwoNearPerfectWith_one_two_pow_mul_prime_of_two_pow_mul_prime_sq`,
-  `Nat.not_isTwoNearPerfectWith_two_pow_mul_prime_one_of_two_pow_mul_prime_sq`.
-- Lemma 7:
-  `Nat.IsTwoNearPerfectWith.two_pow_mul_odd_prime_sq_fundamental_int_eq`,
-  `Nat.IsTwoNearPerfectWith.two_pow_mul_odd_prime_sq_add_sq_eq`,
-  `Nat.IsTwoNearPerfectWith.two_pow_mul_odd_prime_sq_opposite_parity`,
-  `Nat.IsTwoNearPerfectWith.two_pow_mul_odd_prime_sq_fundamental_and_parity`.
-- Divisor types I, II, III and Cases 4 & 6 (lines 246–265):
-  `Nat.IsTwoPowPrimeSqTypeI`, `Nat.IsTwoPowPrimeSqTypeII`, `Nat.IsTwoPowPrimeSqTypeIII`,
-  `Nat.mem_divisors_two_pow_mul_prime_sq_iff_types`,
-  `Nat.divisor_types_of_mem_divisors_two_pow_mul_prime_sq`,
-  `Nat.not_isTwoNearPerfectWith_of_typeII_of_typeII`,
-  `Nat.not_isTwoNearPerfectWith_of_typeIII_of_typeIII`.
-- Proposition 8 (`\label{n =18 situation}`, Case 1):
-  `Nat.isTwoNearPerfectWith_one_two_eighteen`, `Nat.isTwoNearPerfect_eighteen`,
-  `Nat.eq_eighteen_of_isTwoNearPerfectWith_odd_prime_of_typeI_of_typeI`,
-  `Nat.eq_eighteen_of_isTwoNearPerfectWith_of_typeI_of_typeI`.
-- Proposition 9 (lines 285–324, Case 2):
-  `Nat.not_isTwoNearPerfectWith_of_typeI_of_typeII`,
-  `Nat.not_isTwoNearPerfectWith_of_typeII_of_typeI`.
+- Lemma 4 (`main.tex:177–207`):
+  `two_pow_prime_sq_case1_discriminant_int_eq_one`,
+  `two_pow_prime_sq_case1_discriminant_eq_one`.
+- Lemma 5 (`main.tex:211–221`):
+  `dvd_two_pow_sub_one_and_succ_dvd_two_pow_sub_two_int`,
+  `dvd_two_pow_sub_one_and_succ_dvd_two_pow_sub_two_of_odd`,
+  `dvd_two_pow_sub_one_and_succ_dvd_two_pow_sub_two`.
+- Lemma 6 (`main.tex:223–230`) and $j = 1$ Case 3 completion:
+  `two_le_and_le_pred_iff_two_le_and_succ_le`,
+  `two_pow_prime_sq_case3_j1_int_ne_of_succ_le`, `two_pow_prime_sq_case3_j1_int_ne`,
+  `two_pow_prime_sq_case3_j1_ne_of_succ_le`, `two_pow_prime_sq_case3_j1_ne`,
+  `two_pow_prime_sq_case3_j1_ne_of_le`,
+  `not_isTwoNearPerfectWith_one_two_pow_mul_prime_of_two_pow_mul_prime_sq`,
+  `not_isTwoNearPerfectWith_two_pow_mul_prime_one_of_two_pow_mul_prime_sq`.
+- Lemma 7 (`main.tex:234–243`):
+  `IsTwoNearPerfectWith.two_pow_mul_odd_prime_sq_fundamental_int_eq`,
+  `IsTwoNearPerfectWith.two_pow_mul_odd_prime_sq_add_sq_eq`,
+  `IsTwoNearPerfectWith.two_pow_mul_odd_prime_sq_opposite_parity`,
+  `IsTwoNearPerfectWith.two_pow_mul_odd_prime_sq_fundamental_and_parity`.
+- Divisor types I, II, III and Cases 4 & 6 (`main.tex:246–265`):
+  `IsTwoPowPrimeSqTypeI`, `IsTwoPowPrimeSqTypeII`, `IsTwoPowPrimeSqTypeIII`,
+  `mem_divisors_two_pow_mul_prime_sq_iff_types`,
+  `divisor_types_of_mem_divisors_two_pow_mul_prime_sq`,
+  `not_isTwoNearPerfectWith_of_typeII_of_typeII`,
+  `not_isTwoNearPerfectWith_of_typeIII_of_typeIII`.
+- Proposition 8 (`main.tex:267–283`, Case 1):
+  `isTwoNearPerfectWith_one_two_eighteen`, `isTwoNearPerfect_eighteen`,
+  `eq_eighteen_of_isTwoNearPerfectWith_odd_prime_of_typeI_of_typeI`,
+  `eq_eighteen_of_isTwoNearPerfectWith_of_typeI_of_typeI`.
+- Proposition 9 (`main.tex:285–324`, Case 2):
+  `not_isTwoNearPerfectWith_of_typeI_of_typeII`,
+  `not_isTwoNearPerfectWith_of_typeII_of_typeI`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
-namespace Nat
+namespace Papers.arxiv_2310_01305
 
-open Finset
+open Nat Finset
 
 section SquareSandwichHelpers
 
@@ -399,7 +399,7 @@ theorem IsTwoNearPerfectWith.two_pow_mul_odd_prime_sq_fundamental_int_eq (hp : p
     (hp2 : p ≠ 2) (h : IsTwoNearPerfectWith d₁ d₂ (2 ^ k * p ^ 2)) :
     (d₁ : ℤ) + (d₂ : ℤ) =
       -(p : ℤ) ^ 2 + ((2 : ℤ) ^ (k + 1) - 1) * (p : ℤ) + ((2 : ℤ) ^ (k + 1) - 1) := by
-  have hadd := h.two_pow_mul_odd_prime_sq_add_sq_eq hp hp2
+  have hadd := IsTwoNearPerfectWith.two_pow_mul_odd_prime_sq_add_sq_eq hp hp2 h
   zify [one_le_pow₀ (show 1 ≤ 2 by decide)] at hadd
   linarith
 
@@ -417,8 +417,8 @@ theorem IsTwoNearPerfectWith.two_pow_mul_odd_prime_sq_fundamental_and_parity (hp
     (d₁ : ℤ) + (d₂ : ℤ) =
       -(p : ℤ) ^ 2 + ((2 : ℤ) ^ (k + 1) - 1) * (p : ℤ) + ((2 : ℤ) ^ (k + 1) - 1) ∧
       (Even d₁ ↔ Odd d₂) ∧ (Odd d₁ ↔ Even d₂) :=
-  ⟨h.two_pow_mul_odd_prime_sq_fundamental_int_eq hp hp2,
-    h.two_pow_mul_odd_prime_sq_opposite_parity hp hp2⟩
+  ⟨IsTwoNearPerfectWith.two_pow_mul_odd_prime_sq_fundamental_int_eq hp hp2 h,
+    IsTwoNearPerfectWith.two_pow_mul_odd_prime_sq_opposite_parity hp hp2 h⟩
 
 end FundamentalEquationAndParity
 
@@ -426,17 +426,17 @@ section DivisorTypesAndParityCases
 
 /-- Type I divisor of `2 ^ k * p ^ 2`: a power of `2` with exponent at most `k`, i.e., `d = 2 ^ a`
 for some `a ≤ k`. -/
-def IsTwoPowPrimeSqTypeI (k d : ℕ) : Prop :=
+@[expose] def IsTwoPowPrimeSqTypeI (k d : ℕ) : Prop :=
   ∃ a ≤ k, d = 2 ^ a
 
 theorem isTwoPowPrimeSqTypeI_def (k d : ℕ) :
     IsTwoPowPrimeSqTypeI k d = (∃ a ≤ k, d = 2 ^ a) := rfl
 
-@[simp, grind =] theorem isTwoPowPrimeSqTypeI_iff {k d : ℕ} :
+@[grind =] theorem isTwoPowPrimeSqTypeI_iff {k d : ℕ} :
     IsTwoPowPrimeSqTypeI k d ↔ ∃ a ≤ k, d = 2 ^ a := Iff.rfl
 
 /-- Type II divisor of `2 ^ k * p ^ 2`: `d = p` or `d = p ^ 2`. -/
-def IsTwoPowPrimeSqTypeII (p d : ℕ) : Prop :=
+@[expose] def IsTwoPowPrimeSqTypeII (p d : ℕ) : Prop :=
   d = p ∨ d = p ^ 2
 
 theorem isTwoPowPrimeSqTypeII_def (p d : ℕ) :
@@ -447,14 +447,14 @@ theorem isTwoPowPrimeSqTypeII_def (p d : ℕ) :
 
 /-- Type III divisor of `2 ^ k * p ^ 2`: `d = 2 ^ b * p` or `d = 2 ^ b * p ^ 2` for some
 `1 ≤ b ≤ k`. -/
-def IsTwoPowPrimeSqTypeIII (k p d : ℕ) : Prop :=
+@[expose] def IsTwoPowPrimeSqTypeIII (k p d : ℕ) : Prop :=
   ∃ b, 1 ≤ b ∧ b ≤ k ∧ (d = 2 ^ b * p ∨ d = 2 ^ b * p ^ 2)
 
 theorem isTwoPowPrimeSqTypeIII_def (k p d : ℕ) :
     IsTwoPowPrimeSqTypeIII k p d =
       (∃ b, 1 ≤ b ∧ b ≤ k ∧ (d = 2 ^ b * p ∨ d = 2 ^ b * p ^ 2)) := rfl
 
-@[simp, grind =] theorem isTwoPowPrimeSqTypeIII_iff {k p d : ℕ} :
+@[grind =] theorem isTwoPowPrimeSqTypeIII_iff {k p d : ℕ} :
     IsTwoPowPrimeSqTypeIII k p d ↔
       ∃ b, 1 ≤ b ∧ b ≤ k ∧ (d = 2 ^ b * p ∨ d = 2 ^ b * p ^ 2) := Iff.rfl
 
@@ -565,7 +565,7 @@ private theorem case1_ordered_aux {k p d₁ d₂ : ℕ} (hp : p.Prime) (hp2 : p 
   have hd₁_eq : d₁ = 1 := hd₁.eq_one_of_odd hodd₁
   obtain ⟨a, _, hak, hd₂_eq⟩ := hd₂.exists_one_le_of_even heven₂
   subst hd₁_eq hd₂_eq
-  have hfund := h.two_pow_mul_odd_prime_sq_fundamental_int_eq hp hp2
+  have hfund := IsTwoNearPerfectWith.two_pow_mul_odd_prime_sq_fundamental_int_eq hp hp2 h
   push_cast at hfund
   have hsq : IsSquare ((2 : ℤ) ^ (2 * k + 2) + (2 : ℤ) ^ (k + 2) - (2 : ℤ) ^ (a + 2) - 7) := by
     refine ⟨2 * (p : ℤ) - ((2 : ℤ) ^ (k + 1) - 1), ?_⟩
@@ -592,7 +592,7 @@ theorem eq_eighteen_of_isTwoNearPerfectWith_odd_prime_of_typeI_of_typeI {n k p d
     (hd₁ : IsTwoPowPrimeSqTypeI k d₁) (hd₂ : IsTwoPowPrimeSqTypeI k d₂) :
     n = 18 ∧ k = 1 ∧ p = 3 ∧ ({d₁, d₂} : Finset ℕ) = {1, 2} := by
   subst hn
-  obtain ⟨heo, hoe⟩ := h.two_pow_mul_odd_prime_sq_opposite_parity hp hp2
+  obtain ⟨heo, hoe⟩ := IsTwoNearPerfectWith.two_pow_mul_odd_prime_sq_opposite_parity hp hp2 h
   rcases Nat.even_or_odd d₁ with heven₁ | hodd₁
   · obtain ⟨rfl, rfl, hd₂_eq, hd₁_eq⟩ :=
       case1_ordered_aux hp hp2 h.symm hd₂ hd₁ (heo.mp heven₁) heven₁
@@ -625,7 +625,7 @@ theorem not_isTwoNearPerfectWith_of_typeI_of_typeII {p k d₁ d₂ : ℕ} (hp : 
   have heven₁ : Even d₁ :=
     (h.symm.odd_iff_even_of_even hp hp2 (by decide)).mp (hd₂.odd hp hp2)
   obtain ⟨a, ha1, hak, rfl⟩ := hd₁.exists_one_le_of_even heven₁
-  have hfund := h.two_pow_mul_odd_prime_sq_fundamental_int_eq hp hp2
+  have hfund := IsTwoNearPerfectWith.two_pow_mul_odd_prime_sq_fundamental_int_eq hp hp2 h
   rcases hd₂ with hd₂_eq | hd₂_eq
   · rw [hd₂_eq] at hfund
     push_cast at hfund
@@ -734,4 +734,4 @@ theorem not_isTwoNearPerfectWith_two_pow_mul_prime_of_typeI {b k p d₂ : ℕ} (
 
 end Case2Proposition9
 
-end Nat
+end Papers.arxiv_2310_01305

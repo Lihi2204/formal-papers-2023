@@ -15,7 +15,6 @@ public import CslibFrontier.Computability.Circuit.Arithmetic.MatrixMultiplicatio
 public import Mathlib.Combinatorics.SimpleGraph.Clique
 public import Papers.arxiv_2308_11146.Defs
 public import Papers.arxiv_2308_11146.HybridTriangles
-public import Papers.arxiv_2308_11146.RectMatMul
 public import Papers.arxiv_2308_11146.RectOmegaAPI
 public import Papers.arxiv_2308_11146.CliqueMethods
 public import Papers.arxiv_2308_11146.SparseFastCliques
@@ -26,6 +25,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2308_11146.RectMatMul
 
 /-!
 # Algorithmic Clique-Counting Complexity Bounds (Section 4)
@@ -564,11 +564,22 @@ theorem generalCase_ii_three_mul_add_one.{u} {j : ℕ} (hj : 2 ≤ j) {τ : ℝ}
     ∃ C : ℝ, 0 < C ∧ ∀ {V : Type u} [Fintype V] [DecidableEq V]
       (G : SimpleGraph V) [DecidableRel G.Adj], 1 ≤ #G.edgeFinset →
       let N := #(G.cliqueFinset j)
+      let M := #(G.cliqueFinset (j + 1))
       let k := 2 * arboricity G
-      ∃ (Ablk Bblk : Fin k → Matrix (Fin N) (Fin N) ℝ)
-        (D : Matrix (Fin N) (Fin N) ℝ)
+      ∃ (e₁ : Fin N ≃ (G.cliqueFinset j : Set (Finset V)))
+        (e₂ : Fin M ≃ (G.cliqueFinset (j + 1) : Set (Finset V)))
         (circ : Circuit (arithSignature ℝ) (N * N + N * N) (N * N)),
         ComputesMatMul ℝ circ ∧
+        let Apad : Matrix (Fin N) (Fin (k * N)) ℝ :=
+          padRectMat N (k * N) e₁ e₂ (cliqueCompatMat G j (j + 1))
+        let Bpad : Matrix (Fin (k * N)) (Fin N) ℝ :=
+          padRectMat (k * N) N e₂ e₁ (cliqueCompatMat G (j + 1) j)
+        let D : Matrix (Fin N) (Fin N) ℝ :=
+          Matrix.of fun l i ↦ cliqueCompatMat G j j (e₁ l) (e₁ i)
+        let Ablk : Fin k → Matrix (Fin N) (Fin N) ℝ := fun b ↦
+          Matrix.of fun i p ↦ Apad i (finProdFinEquiv (b, p))
+        let Bblk : Fin k → Matrix (Fin N) (Fin N) ℝ := fun b ↦
+          Matrix.of fun p l ↦ Bpad (finProdFinEquiv (b, p)) l
         (∑ b : Fin k, ∑ i : Fin N, ∑ l : Fin N,
           circ.eval (arithInterpretation ℝ) (matrixInputs ℝ (Ablk b) (Bblk b))
             (finProdFinEquiv (i, l)) * D l i) =
@@ -606,13 +617,16 @@ theorem generalCase_ii_three_mul_add_one.{u} {j : ℕ} (hj : 2 ≤ j) {τ : ℝ}
   let Bblk : Fin k → Matrix (Fin N) (Fin N) ℝ := fun b ↦
     Matrix.of fun p l ↦ Bpad (finProdFinEquiv (b, p)) l
   obtain ⟨circ, hCm, hsz⟩ := hcirc N
-  refine ⟨Ablk, Bblk, D, circ, hCm, ?_, ?_⟩
+  refine ⟨e₁, e₂, circ, hCm, ?_, ?_⟩
   · -- Exact block-sum recovery of `(3j + 1).choose j * (2j + 1).choose (j + 1) * #K_{3j+1}`.
     have heval : ∀ b i l,
         circ.eval (arithInterpretation ℝ) (matrixInputs ℝ (Ablk b) (Bblk b))
           (finProdFinEquiv (i, l)) = (Ablk b * Bblk b) i l := fun b i l ↦ by
       rw [congrFun (hCm (Ablk b) (Bblk b)) (finProdFinEquiv (i, l))]
       simp [entry]
+    change (∑ b : Fin k, ∑ i : Fin N, ∑ l : Fin N,
+        circ.eval (arithInterpretation ℝ) (matrixInputs ℝ (Ablk b) (Bblk b))
+          (finProdFinEquiv (i, l)) * D l i) = _
     simp_rw [heval]
     have hblk_sum : ∀ i l : Fin N,
         ∑ b : Fin k, (Ablk b * Bblk b) i l =
@@ -753,11 +767,24 @@ theorem generalCase_iii_three_mul_add_two.{u} {j : ℕ} (hj : 2 ≤ j) {τ : ℝ
     ∃ C : ℝ, 0 < C ∧ ∀ {V : Type u} [Fintype V] [DecidableEq V]
       (G : SimpleGraph V) [DecidableRel G.Adj], 1 ≤ #G.edgeFinset →
       let N := #(G.cliqueFinset j)
+      let M := #(G.cliqueFinset (j + 1))
       let k := 2 * arboricity G
-      ∃ (Ablk Bblk : Fin k → Matrix (Fin N) (Fin N) ℝ)
-        (Dblk : Fin k → Fin k → Matrix (Fin N) (Fin N) ℝ)
+      ∃ (e₁ : Fin M ≃ (G.cliqueFinset (j + 1) : Set (Finset V)))
+        (e₂ : Fin N ≃ (G.cliqueFinset j : Set (Finset V)))
         (circ : Circuit (arithSignature ℝ) (N * N + N * N) (N * N)),
         ComputesMatMul ℝ circ ∧
+        let Apad : Matrix (Fin (k * N)) (Fin N) ℝ :=
+          padRectMat (k * N) N e₁ e₂ (cliqueCompatMat G (j + 1) j)
+        let Bpad : Matrix (Fin N) (Fin (k * N)) ℝ :=
+          padRectMat N (k * N) e₂ e₁ (cliqueCompatMat G j (j + 1))
+        let Dpad : Matrix (Fin (k * N)) (Fin (k * N)) ℝ :=
+          padRectMat (k * N) (k * N) e₁ e₁ (cliqueCompatMat G (j + 1) (j + 1))
+        let Ablk : Fin k → Matrix (Fin N) (Fin N) ℝ := fun a ↦
+          Matrix.of fun i p ↦ Apad (finProdFinEquiv (a, i)) p
+        let Bblk : Fin k → Matrix (Fin N) (Fin N) ℝ := fun b ↦
+          Matrix.of fun p l ↦ Bpad p (finProdFinEquiv (b, l))
+        let Dblk : Fin k → Fin k → Matrix (Fin N) (Fin N) ℝ := fun b a ↦
+          Matrix.of fun l i ↦ Dpad (finProdFinEquiv (b, l)) (finProdFinEquiv (a, i))
         (∑ a : Fin k, ∑ b : Fin k, ∑ i : Fin N, ∑ l : Fin N,
           circ.eval (arithInterpretation ℝ) (matrixInputs ℝ (Ablk a) (Bblk b))
             (finProdFinEquiv (i, l)) * Dblk b a l i) =
@@ -797,7 +824,7 @@ theorem generalCase_iii_three_mul_add_two.{u} {j : ℕ} (hj : 2 ≤ j) {τ : ℝ
   let Dblk : Fin k → Fin k → Matrix (Fin N) (Fin N) ℝ := fun b a ↦
     Matrix.of fun l i ↦ Dpad (finProdFinEquiv (b, l)) (finProdFinEquiv (a, i))
   obtain ⟨circ, hCm, hsz⟩ := hcirc N
-  refine ⟨Ablk, Bblk, Dblk, circ, hCm, ?_, ?_⟩
+  refine ⟨e₁, e₂, circ, hCm, ?_, ?_⟩
   · -- Exact block-sum recovery of `(3j + 2).choose (j + 1) * (2j + 1).choose j * #K_{3j+2}`.
     have heval : ∀ a b i l,
         circ.eval (arithInterpretation ℝ) (matrixInputs ℝ (Ablk a) (Bblk b))
@@ -805,6 +832,9 @@ theorem generalCase_iii_three_mul_add_two.{u} {j : ℕ} (hj : 2 ≤ j) {τ : ℝ
             (finProdFinEquiv (b, l)) := fun a b i l ↦ by
       rw [congrFun (hCm (Ablk a) (Bblk b)) (finProdFinEquiv (i, l))]
       simp [entry, Matrix.mul_apply, Ablk, Bblk]
+    change (∑ a : Fin k, ∑ b : Fin k, ∑ i : Fin N, ∑ l : Fin N,
+        circ.eval (arithInterpretation ℝ) (matrixInputs ℝ (Ablk a) (Bblk b))
+          (finProdFinEquiv (i, l)) * Dblk b a l i) = _
     simp_rw [heval]
     have hreidx : ∑ a : Fin k, ∑ b : Fin k, ∑ i : Fin N, ∑ l : Fin N,
         (Apad * Bpad) (finProdFinEquiv (a, i)) (finProdFinEquiv (b, l)) *
@@ -953,51 +983,222 @@ end GeneralCases
 
 section EdgeCountMethod
 
+private lemma cliqueFinset_eq_zero_of_edgeFinset_eq_zero {W : Type*} [Fintype W] [DecidableEq W]
+    (H : SimpleGraph W) [DecidableRel H.Adj] {k : ℕ} (hk : 2 ≤ k) (hH0 : #H.edgeFinset = 0) :
+    #(H.cliqueFinset k) = 0 := by
+  by_contra hne
+  obtain ⟨C, hC⟩ := Finset.card_pos.mp (Nat.pos_of_ne_zero hne)
+  have hC' := SimpleGraph.mem_cliqueFinset_iff.mp hC
+  have h1 : 1 < C.card := by have := hC'.2; omega
+  obtain ⟨u, hu, v, hv, huv⟩ := Finset.one_lt_card.mp h1
+  have hmem : s(u, v) ∈ H.edgeFinset := SimpleGraph.mem_edgeFinset.mpr (hC'.1 hu hv huv)
+  rw [Finset.card_eq_zero.mp hH0] at hmem
+  exact Finset.notMem_empty _ hmem
+
+private lemma cliqueAuxGraph_card_edgeFinset_le_real {V : Type*} [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) [DecidableRel G.Adj] {j : ℕ} (hj : 2 ≤ j) :
+    (#(cliqueAuxGraph G j).edgeFinset : ℝ) ≤
+      ((2 * j).choose j : ℝ) * (2 : ℝ) ^ (2 * j - 2) *
+        ((arboricity G : ℝ) ^ (2 * (j - 1)) * (#G.edgeFinset : ℝ)) := by
+  have hE_nat : #(cliqueAuxGraph G j).edgeFinset ≤
+      (2 * j).choose j * (2 * arboricity G) ^ (2 * j - 2) * #G.edgeFinset := by
+    have h2E := two_mul_card_edgeFinset_cliqueAuxGraph G (by omega : 1 ≤ j)
+    have hK2j := card_cliqueFinset_le_two_mul_arboricity_pow_mul_edges G (ℓ := 2 * j) (by omega)
+    calc #(cliqueAuxGraph G j).edgeFinset ≤ 2 * #(cliqueAuxGraph G j).edgeFinset := by omega
+      _ = (2 * j).choose j * #(G.cliqueFinset (2 * j)) := h2E
+      _ ≤ (2 * j).choose j * ((2 * arboricity G) ^ (2 * j - 2) * #G.edgeFinset) :=
+          Nat.mul_le_mul_left _ hK2j
+      _ = (2 * j).choose j * (2 * arboricity G) ^ (2 * j - 2) * #G.edgeFinset := by ring
+  have hsub : 2 * j - 2 = 2 * (j - 1) := by omega
+  have hcast : (#(cliqueAuxGraph G j).edgeFinset : ℝ) ≤
+      ((2 * j).choose j : ℝ) * ((2 * arboricity G : ℝ) ^ (2 * j - 2)) *
+        (#G.edgeFinset : ℝ) := by exact_mod_cast hE_nat
+  calc (#(cliqueAuxGraph G j).edgeFinset : ℝ)
+      ≤ ((2 * j).choose j : ℝ) * ((2 * arboricity G : ℝ) ^ (2 * j - 2)) *
+          (#G.edgeFinset : ℝ) := hcast
+    _ = ((2 * j).choose j : ℝ) * ((2 : ℝ) ^ (2 * j - 2) *
+          (arboricity G : ℝ) ^ (2 * j - 2)) * (#G.edgeFinset : ℝ) := by rw [mul_pow]
+    _ = ((2 * j).choose j : ℝ) * (2 : ℝ) ^ (2 * j - 2) *
+          ((arboricity G : ℝ) ^ (2 * (j - 1)) * (#G.edgeFinset : ℝ)) := by
+        rw [hsub]; ring
+
+private lemma edgeCount_aux_work {V : Type*} [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) [DecidableRel G.Adj] {j : ℕ} (hj : 2 ≤ j) (hm : 1 ≤ #G.edgeFinset) :
+    ∃ ord : Fin (Fintype.card V) ≃ Fin (Fintype.card V),
+      (degeneracyListCliquesM (G.comap (Fintype.equivFin V).symm) ord j).ret =
+        (G.comap (Fintype.equivFin V).symm).cliqueFinset j ∧
+      (degeneracyListCliquesM (G.comap (Fintype.equivFin V).symm) ord (2 * j)).ret =
+        (G.comap (Fintype.equivFin V).symm).cliqueFinset (2 * j) ∧
+      ((j ^ 2 * (degeneracyListCliquesM (G.comap (Fintype.equivFin V).symm) ord j).time +
+          (2 * j) ^ 2 *
+            (degeneracyListCliquesM (G.comap (Fintype.equivFin V).symm) ord (2 * j)).time +
+          Fintype.card (G.cliqueFinset j : Set (Finset V)) +
+          #(cliqueAuxGraph G j).edgeFinset : ℕ) : ℝ) ≤
+        ((j : ℝ) ^ 2 * 2 ^ (j - 1) + (2 * j : ℝ) ^ 2 * 2 ^ (2 * j - 1) +
+          (2 : ℝ) ^ (j - 2) + ((2 * j).choose j : ℝ) * (2 : ℝ) ^ (2 * j - 2)) *
+          ((arboricity G : ℝ) ^ (2 * (j - 1)) * (#G.edgeFinset : ℝ)) := by
+  classical
+  set eV : V ≃ Fin (Fintype.card V) := Fintype.equivFin V
+  set G' : SimpleGraph (Fin (Fintype.card V)) := G.comap eV.symm
+  let iso : G' ≃g G := { toEquiv := eV.symm, map_rel_iff' := fun {_ _} ↦ Iff.rfl }
+  have hE_eq : #G'.edgeFinset = #G.edgeFinset := by
+    refine Finset.card_bij (fun e _ ↦ Sym2.map eV.symm e) ?_
+      (fun _ _ _ _ h ↦ Sym2.map.injective eV.symm.injective h) ?_
+    · intro e he
+      induction e using Sym2.ind with | _ u v =>
+      simpa [G'] using he
+    · intro e he
+      induction e using Sym2.ind with | _ u v =>
+      refine ⟨s(eV u, eV v), ?_, by simp⟩
+      simpa [G'] using he
+  have hα_le : arboricity G' ≤ arboricity G :=
+    arboricity_le_of_hom_injective iso.toHom eV.symm.injective
+  obtain ⟨ord0, hord0⟩ := SimpleGraph.isDegenerate_iff.mp
+    (SimpleGraph.isDegenerate_degeneracy_of_finite G')
+  have hcard : Nat.card (Fin (Fintype.card V)) = Fintype.card V := Nat.card_fin _
+  let ord : Fin (Fintype.card V) ≃ Fin (Fintype.card V) := (finCongr hcard.symm).trans ord0
+  have hord : G'.IsDegeneracyOrdering G'.degeneracy ord := by
+    rw [SimpleGraph.isDegeneracyOrdering_iff_card_earlierNeighborFinset_le] at hord0 ⊢
+    intro i
+    have hbij : #(G'.earlierNeighborFinset ord i) =
+        #(G'.earlierNeighborFinset ord0 (finCongr hcard.symm i)) := by
+      refine Finset.card_bij (fun k _ ↦ finCongr hcard.symm k)
+        (fun k hk ↦ ?_) (fun _ _ _ _ h ↦ (finCongr hcard.symm).injective h) (fun k hk ↦ ?_)
+      · rw [SimpleGraph.mem_earlierNeighborFinset] at hk ⊢
+        exact ⟨Fin.lt_def.mpr (Fin.lt_def.mp hk.1), hk.2⟩
+      · rw [SimpleGraph.mem_earlierNeighborFinset] at hk
+        exact ⟨finCongr hcard k, SimpleGraph.mem_earlierNeighborFinset.mpr
+          ⟨Fin.lt_def.mpr (Fin.lt_def.mp hk.1), by simpa [ord] using hk.2⟩, by simp⟩
+    rw [hbij]; exact hord0 _
+  set α := arboricity G
+  set m := #G.edgeFinset
+  have hα1 : 1 ≤ α := arboricity_pos_of_edges_pos G hm
+  have htime_le : ∀ ℓ : ℕ, 2 ≤ ℓ →
+      (degeneracyListCliquesM G' ord ℓ).time ≤ 2 * (2 * α) ^ (ℓ - 2) * m := fun ℓ hℓ ↦ by
+    have h1 := degeneracyListCliquesM_time_le (ℓ := ℓ) G' hord
+    have h2 : G'.degeneracy.choose (ℓ - 2) ≤ (2 * α) ^ (ℓ - 2) :=
+      (Nat.choose_le_pow _ _).trans
+        (Nat.pow_le_pow_left ((degeneracy_le_two_mul_arboricity G').trans (by omega)) _)
+    have h3 : 1 ≤ (2 * α) ^ (ℓ - 2) := Nat.pow_pos (by omega)
+    calc (degeneracyListCliquesM G' ord ℓ).time
+        ≤ (G'.degeneracy.choose (ℓ - 2) + 1) * #G'.edgeFinset := h1
+      _ ≤ ((2 * α) ^ (ℓ - 2) + (2 * α) ^ (ℓ - 2)) * m := by
+          rw [hE_eq]; exact Nat.mul_le_mul_right _ (by omega)
+      _ = 2 * (2 * α) ^ (ℓ - 2) * m := by ring
+  have hα_pow_le : α ^ (j - 2) ≤ α ^ (2 * (j - 1)) :=
+    Nat.pow_le_pow_right hα1 (by omega)
+  have ht1 : (degeneracyListCliquesM G' ord j).time ≤
+      2 ^ (j - 1) * (α ^ (2 * (j - 1)) * m) := by
+    have hsub : (j - 2) + 1 = j - 1 := by omega
+    calc (degeneracyListCliquesM G' ord j).time
+        ≤ 2 * (2 * α) ^ (j - 2) * m := htime_le j hj
+      _ = 2 ^ ((j - 2) + 1) * α ^ (j - 2) * m := by rw [mul_pow, pow_succ']; ring
+      _ = 2 ^ (j - 1) * α ^ (j - 2) * m := by rw [hsub]
+      _ ≤ 2 ^ (j - 1) * (α ^ (2 * (j - 1)) * m) := by
+          rw [mul_assoc]; exact Nat.mul_le_mul_left _ (Nat.mul_le_mul_right _ hα_pow_le)
+  have ht2 : (degeneracyListCliquesM G' ord (2 * j)).time ≤
+      2 ^ (2 * j - 1) * (α ^ (2 * (j - 1)) * m) := by
+    have hsub1 : (2 * j - 2) + 1 = 2 * j - 1 := by omega
+    have hsub2 : 2 * j - 2 = 2 * (j - 1) := by omega
+    calc (degeneracyListCliquesM G' ord (2 * j)).time
+        ≤ 2 * (2 * α) ^ (2 * j - 2) * m := htime_le (2 * j) (by omega)
+      _ = 2 ^ ((2 * j - 2) + 1) * α ^ (2 * j - 2) * m := by rw [mul_pow, pow_succ']; ring
+      _ = 2 ^ (2 * j - 1) * (α ^ (2 * (j - 1)) * m) := by rw [hsub1, hsub2]; ring
+  have hW : Fintype.card (G.cliqueFinset j : Set (Finset V)) ≤
+      2 ^ (j - 2) * (α ^ (2 * (j - 1)) * m) := by
+    have hcard_W : Fintype.card (G.cliqueFinset j : Set (Finset V)) = #(G.cliqueFinset j) := by
+      convert Fintype.card_coe (G.cliqueFinset j)
+    rw [hcard_W]
+    calc #(G.cliqueFinset j)
+        ≤ (2 * α) ^ (j - 2) * m := card_cliqueFinset_le_two_mul_arboricity_pow_mul_edges G hj
+      _ = 2 ^ (j - 2) * (α ^ (j - 2) * m) := by rw [mul_pow]; ring
+      _ ≤ 2 ^ (j - 2) * (α ^ (2 * (j - 1)) * m) :=
+          Nat.mul_le_mul_left _ (Nat.mul_le_mul_right _ hα_pow_le)
+  have hH_edges : #(cliqueAuxGraph G j).edgeFinset ≤
+      (2 * j).choose j * 2 ^ (2 * j - 2) * (α ^ (2 * (j - 1)) * m) := by
+    have h2E := two_mul_card_edgeFinset_cliqueAuxGraph G (by omega : 1 ≤ j)
+    have hK2j := card_cliqueFinset_le_two_mul_arboricity_pow_mul_edges G (ℓ := 2 * j) (by omega)
+    have hsub : 2 * j - 2 = 2 * (j - 1) := by omega
+    calc #(cliqueAuxGraph G j).edgeFinset
+        ≤ 2 * #(cliqueAuxGraph G j).edgeFinset := by omega
+      _ = (2 * j).choose j * #(G.cliqueFinset (2 * j)) := h2E
+      _ ≤ (2 * j).choose j * ((2 * α) ^ (2 * j - 2) * m) := Nat.mul_le_mul_left _ hK2j
+      _ = (2 * j).choose j * 2 ^ (2 * j - 2) * (α ^ (2 * (j - 1)) * m) := by
+          rw [mul_pow, hsub]; ring
+  refine ⟨ord, degeneracyListCliquesM_ret G' ord hj,
+    degeneracyListCliquesM_ret G' ord (by omega), ?_⟩
+  have hnat : j ^ 2 * (degeneracyListCliquesM G' ord j).time +
+      (2 * j) ^ 2 * (degeneracyListCliquesM G' ord (2 * j)).time +
+      Fintype.card (G.cliqueFinset j : Set (Finset V)) +
+      #(cliqueAuxGraph G j).edgeFinset ≤
+      (j ^ 2 * 2 ^ (j - 1) + (2 * j) ^ 2 * 2 ^ (2 * j - 1) +
+        2 ^ (j - 2) + (2 * j).choose j * 2 ^ (2 * j - 2)) * (α ^ (2 * (j - 1)) * m) := by
+    have h1 := Nat.mul_le_mul_left (j ^ 2) ht1
+    have h2 := Nat.mul_le_mul_left ((2 * j) ^ 2) ht2
+    calc _ ≤ j ^ 2 * (2 ^ (j - 1) * (α ^ (2 * (j - 1)) * m)) +
+          (2 * j) ^ 2 * (2 ^ (2 * j - 1) * (α ^ (2 * (j - 1)) * m)) +
+          2 ^ (j - 2) * (α ^ (2 * (j - 1)) * m) +
+          (2 * j).choose j * 2 ^ (2 * j - 2) * (α ^ (2 * (j - 1)) * m) := by omega
+      _ = _ := by ring
+  exact_mod_cast hnat
+
 /-- **Edge Count Method for `ℓ = 4j` (`main.tex:925–930`)**:
-for every `j ≥ 2` (`ℓ = 8, 12, 16, ...`) and every `τ > omega ℝ`, applying `KKM00` (`K_4`
-counting) to `H = cliqueAuxGraph G j` (which has `|E(H)| = (2j).choose j / 2 * #K_{2j}(G) =
-O(α^{2j - 2} m)` edges) either immediately certifies `#K_{4j}(G) = 0` when `|E(H)| = 0`, or
-produces verified `ComputesMatMul ℝ` circuits recovering `#K_{4j}(G)` exactly with total work
+for every `j ≥ 2` (`ℓ = 8, 12, 16, ...`) and every `τ > omega ℝ`, building `H = cliqueAuxGraph G j`
+via Chiba–Nishizeki `degeneracyListCliquesM` for `j` and `2j` (which has `|E(H)| =
+(2j).choose j / 2 * #K_{2j}(G) = O(α^{2j - 2} m)` edges) and applying `KKM00` (`K_4` counting) to
+`H` either certifies `#K_{4j}(G) = 0` when `|E(H)| = 0`, or produces verified `ComputesMatMul ℝ`
+circuits recovering `#K_{4j}(G)` exactly with total work (including `H` construction and `KKM00`)
 at most `C * α^{(j - 1)(τ + 1)} * m^{(τ + 1)/2}`. -/
 theorem edgeCountMethod_four_mul.{u} {j : ℕ} (hj : 2 ≤ j) {τ : ℝ} (hτ : omega ℝ < τ) :
     ∃ C : ℝ, 0 < C ∧ ∀ {V : Type u} [Fintype V] [DecidableEq V]
       (G : SimpleGraph V) [DecidableRel G.Adj], 1 ≤ #G.edgeFinset →
       let H := cliqueAuxGraph G j
       let W := (G.cliqueFinset j : Set (Finset V))
-      (#H.edgeFinset = 0 ∧ #(G.cliqueFinset (4 * j)) = 0) ∨
-      ∃ (B : Finset W)
-        (e : W ≃ Fin (Fintype.card W))
-        (eH : ∀ v : B, Fin #(B ∩ H.neighborFinset v.1) ≃
-          ((B ∩ H.neighborFinset v.1 : Finset W) : Set W))
-        (circH : ∀ v : B, Circuit (arithSignature ℝ)
-          (#(B ∩ H.neighborFinset v.1) * #(B ∩ H.neighborFinset v.1) +
-           #(B ∩ H.neighborFinset v.1) * #(B ∩ H.neighborFinset v.1))
-          (#(B ∩ H.neighborFinset v.1) * #(B ∩ H.neighborFinset v.1)))
-        (eL : ∀ u : (Bᶜ : Finset W), Fin #(kkmAfterNeighbors H B e u.1) ≃
-          ((kkmAfterNeighbors H B e u.1 : Finset W) : Set W))
-        (circL : ∀ u : (Bᶜ : Finset W), Circuit (arithSignature ℝ)
-          (#(kkmAfterNeighbors H B e u.1) * #(kkmAfterNeighbors H B e u.1) +
-           #(kkmAfterNeighbors H B e u.1) * #(kkmAfterNeighbors H B e u.1))
-          (#(kkmAfterNeighbors H B e u.1) * #(kkmAfterNeighbors H B e u.1))),
-        (∀ v, ComputesMatMul ℝ (circH v)) ∧
-        (∀ u, ComputesMatMul ℝ (circL u)) ∧
-        let inH : B → ℝ := fun v ↦
-          let Av := adjMatReal ((H.induce ((B ∩ H.neighborFinset v.1 : Finset W) : Set W)).comap
-            (eH v))
-          ∑ i, ∑ l, (circH v).eval (arithInterpretation ℝ) (matrixInputs ℝ Av Av)
-            (finProdFinEquiv (i, l)) * Av l i
-        let inL : (Bᶜ : Finset W) → ℝ := fun u ↦
-          let Au := adjMatReal ((H.induce ((kkmAfterNeighbors H B e u.1 : Finset W) : Set W)).comap
-            (eL u))
-          ∑ i, ∑ l, (circL u).eval (arithInterpretation ℝ) (matrixInputs ℝ Au Au)
-            (finProdFinEquiv (i, l)) * Au l i
-        24 * ((∑ v : B, inH v / 6) / 4 + ∑ u : (Bᶜ : Finset W), inL u / 6) =
-          (((4 * j).choose j * (3 * j).choose j * (2 * j).choose j *
-            #(G.cliqueFinset (4 * j)) : ℕ) : ℝ) ∧
-        ((∑ v : B, ((circH v).size + #(B ∩ H.neighborFinset v.1) ^ 2) +
-          ∑ u : (Bᶜ : Finset W), ((circL u).size + #(kkmAfterNeighbors H B e u.1) ^ 2) : ℕ) : ℝ) ≤
-          C * (arboricity G : ℝ) ^ (((j - 1 : ℕ) : ℝ) * (τ + 1)) *
-            (#G.edgeFinset : ℝ) ^ ((τ + 1) / 2) := by
+      let G' := G.comap (Fintype.equivFin V).symm
+      ∃ ord : Fin (Fintype.card V) ≃ Fin (Fintype.card V),
+        (degeneracyListCliquesM G' ord j).ret = G'.cliqueFinset j ∧
+        (degeneracyListCliquesM G' ord (2 * j)).ret = G'.cliqueFinset (2 * j) ∧
+        let auxWork : ℕ :=
+          j ^ 2 * (degeneracyListCliquesM G' ord j).time +
+          (2 * j) ^ 2 * (degeneracyListCliquesM G' ord (2 * j)).time +
+          Fintype.card W + #H.edgeFinset
+        ((#H.edgeFinset = 0 ∧ #(G.cliqueFinset (4 * j)) = 0 ∧
+            (auxWork : ℝ) ≤ C * (arboricity G : ℝ) ^ (((j - 1 : ℕ) : ℝ) * (τ + 1)) *
+              (#G.edgeFinset : ℝ) ^ ((τ + 1) / 2)) ∨
+          ∃ (B : Finset W)
+            (e : W ≃ Fin (Fintype.card W))
+            (eH : ∀ v : B, Fin #(B ∩ H.neighborFinset v.1) ≃
+              ((B ∩ H.neighborFinset v.1 : Finset W) : Set W))
+            (circH : ∀ v : B, Circuit (arithSignature ℝ)
+              (#(B ∩ H.neighborFinset v.1) * #(B ∩ H.neighborFinset v.1) +
+               #(B ∩ H.neighborFinset v.1) * #(B ∩ H.neighborFinset v.1))
+              (#(B ∩ H.neighborFinset v.1) * #(B ∩ H.neighborFinset v.1)))
+            (eL : ∀ u : (Bᶜ : Finset W), Fin #(kkmAfterNeighbors H B e u.1) ≃
+              ((kkmAfterNeighbors H B e u.1 : Finset W) : Set W))
+            (circL : ∀ u : (Bᶜ : Finset W), Circuit (arithSignature ℝ)
+              (#(kkmAfterNeighbors H B e u.1) * #(kkmAfterNeighbors H B e u.1) +
+               #(kkmAfterNeighbors H B e u.1) * #(kkmAfterNeighbors H B e u.1))
+              (#(kkmAfterNeighbors H B e u.1) * #(kkmAfterNeighbors H B e u.1))),
+            (∀ v, ComputesMatMul ℝ (circH v)) ∧
+            (∀ u, ComputesMatMul ℝ (circL u)) ∧
+            let inH : B → ℝ := fun v ↦
+              let Av := adjMatReal ((H.induce ((B ∩ H.neighborFinset v.1 : Finset W) : Set W)).comap
+                (eH v))
+              ∑ i, ∑ l, (circH v).eval (arithInterpretation ℝ) (matrixInputs ℝ Av Av)
+                (finProdFinEquiv (i, l)) * Av l i
+            let inL : (Bᶜ : Finset W) → ℝ := fun u ↦
+              let Au := adjMatReal
+                ((H.induce ((kkmAfterNeighbors H B e u.1 : Finset W) : Set W)).comap (eL u))
+              ∑ i, ∑ l, (circL u).eval (arithInterpretation ℝ) (matrixInputs ℝ Au Au)
+                (finProdFinEquiv (i, l)) * Au l i
+            24 * ((∑ v : B, inH v / 6) / 4 + ∑ u : (Bᶜ : Finset W), inL u / 6) =
+              (((4 * j).choose j * (3 * j).choose j * (2 * j).choose j *
+                #(G.cliqueFinset (4 * j)) : ℕ) : ℝ) ∧
+            ((auxWork + (∑ v : B, ((circH v).size + #(B ∩ H.neighborFinset v.1) ^ 2) +
+              ∑ u : (Bᶜ : Finset W),
+                ((circL u).size + #(kkmAfterNeighbors H B e u.1) ^ 2)) : ℕ) : ℝ) ≤
+              C * (arboricity G : ℝ) ^ (((j - 1 : ℕ) : ℝ) * (τ + 1)) *
+                (#G.edgeFinset : ℝ) ^ ((τ + 1) / 2)) := by
   classical
   have hτ2 : 2 < τ := (two_le_omega ℝ).trans_lt hτ
   obtain ⟨C_kkm, hCkkm_pos, hkkm⟩ := kkm_k4_count_complexity.{u} hτ
@@ -1005,57 +1206,59 @@ theorem edgeCountMethod_four_mul.{u} {j : ℕ} (hj : 2 ≤ j) {τ : ℝ} (hτ : 
   have hKj_pos : 0 < K_j := by
     have hch : 0 < (2 * j).choose j := Nat.choose_pos (by omega)
     positivity
-  refine ⟨C_kkm * K_j ^ ((τ + 1) / 2), by positivity, ?_⟩
+  set K_aux : ℝ := (j : ℝ) ^ 2 * 2 ^ (j - 1) + (2 * j : ℝ) ^ 2 * 2 ^ (2 * j - 1) +
+    (2 : ℝ) ^ (j - 2) + K_j
+  have hKaux_pos : 0 < K_aux := by positivity
+  refine ⟨K_aux + C_kkm * K_j ^ ((τ + 1) / 2), by positivity, ?_⟩
   intro V _ _ G _ hm
   set H := cliqueAuxGraph G j
+  obtain ⟨ord, hret1, hret2, haux_le⟩ := edgeCount_aux_work G hj hm
+  have hα1 : (1 : ℝ) ≤ (arboricity G : ℝ) := by exact_mod_cast arboricity_pos_of_edges_pos G hm
+  have hm1 : (1 : ℝ) ≤ (#G.edgeFinset : ℝ) := by exact_mod_cast hm
+  have hα_mono : (arboricity G : ℝ) ^ (2 * (j - 1)) ≤
+      (arboricity G : ℝ) ^ (((j - 1 : ℕ) : ℝ) * (τ + 1)) := by
+    rw [← Real.rpow_natCast]
+    refine Real.rpow_le_rpow_of_exponent_le hα1 ?_
+    rw [Nat.cast_mul, Nat.cast_ofNat]
+    nlinarith [Nat.cast_nonneg (α := ℝ) (j - 1)]
+  have hm_mono : (#G.edgeFinset : ℝ) ≤ (#G.edgeFinset : ℝ) ^ ((τ + 1) / 2) := by
+    conv_lhs => rw [← Real.rpow_one (#G.edgeFinset : ℝ)]
+    exact Real.rpow_le_rpow_of_exponent_le hm1 (by linarith)
+  have haux_final :
+      ((j ^ 2 * (degeneracyListCliquesM (G.comap (Fintype.equivFin V).symm) ord j).time +
+          (2 * j) ^ 2 *
+            (degeneracyListCliquesM (G.comap (Fintype.equivFin V).symm) ord (2 * j)).time +
+          Fintype.card (G.cliqueFinset j : Set (Finset V)) + #H.edgeFinset : ℕ) : ℝ) ≤
+        K_aux * ((arboricity G : ℝ) ^ (((j - 1 : ℕ) : ℝ) * (τ + 1)) *
+          (#G.edgeFinset : ℝ) ^ ((τ + 1) / 2)) :=
+    haux_le.trans (mul_le_mul_of_nonneg_left
+      (mul_le_mul hα_mono hm_mono (by positivity) (by positivity)) hKaux_pos.le)
+  refine ⟨ord, hret1, hret2, ?_⟩
   by_cases hH0 : #H.edgeFinset = 0
-  · refine Or.inl ⟨hH0, ?_⟩
-    have hK4_0 : #(H.cliqueFinset 4) = 0 := by
-      by_contra hne
-      obtain ⟨C, hC⟩ := Finset.card_pos.mp (Nat.pos_of_ne_zero hne)
-      have hC' := SimpleGraph.mem_cliqueFinset_iff.mp hC
-      have h1 : 1 < C.card := by have := hC'.2; omega
-      obtain ⟨u, hu, v, hv, huv⟩ := Finset.one_lt_card.mp h1
-      have hadj : H.Adj u v := hC'.1 hu hv huv
-      have hmem : s(u, v) ∈ H.edgeFinset := SimpleGraph.mem_edgeFinset.mpr hadj
-      rw [Finset.card_eq_zero.mp hH0] at hmem
-      exact Finset.notMem_empty _ hmem
-    have h24 := twentyfour_mul_card_cliqueFinset_four_cliqueAuxGraph G (by omega : 1 ≤ j)
-    rw [hK4_0, mul_zero] at h24
-    have hch_pos : 0 < (4 * j).choose j * (3 * j).choose j * (2 * j).choose j :=
-      Nat.mul_pos (Nat.mul_pos (Nat.choose_pos (by omega)) (Nat.choose_pos (by omega)))
-        (Nat.choose_pos (by omega))
-    rcases Nat.mul_eq_zero.mp h24.symm with h0 | h0
-    · omega
-    · exact h0
+  · refine Or.inl ⟨hH0, ?_, ?_⟩
+    · have hK4_0 := cliqueFinset_eq_zero_of_edgeFinset_eq_zero H (by decide : 2 ≤ 4) hH0
+      have h24 := twentyfour_mul_card_cliqueFinset_four_cliqueAuxGraph G (by omega : 1 ≤ j)
+      rw [hK4_0, mul_zero] at h24
+      have hch_pos : 0 < (4 * j).choose j * (3 * j).choose j * (2 * j).choose j :=
+        Nat.mul_pos (Nat.mul_pos (Nat.choose_pos (by omega)) (Nat.choose_pos (by omega)))
+          (Nat.choose_pos (by omega))
+      rcases Nat.mul_eq_zero.mp h24.symm with h0 | h0
+      · omega
+      · exact h0
+    · refine haux_final.trans ?_
+      have hnn : 0 ≤ (arboricity G : ℝ) ^ (((j - 1 : ℕ) : ℝ) * (τ + 1)) *
+          (#G.edgeFinset : ℝ) ^ ((τ + 1) / 2) := by positivity
+      calc K_aux * _ ≤ (K_aux + C_kkm * K_j ^ ((τ + 1) / 2)) * _ :=
+            mul_le_mul_of_nonneg_right
+              (by linarith [show 0 ≤ C_kkm * K_j ^ ((τ + 1) / 2) by positivity]) hnn
+        _ = _ := by ring
   · refine Or.inr ?_
     obtain ⟨B, e, eH, circH, eL, circL, hCmH, hCmL, hcnt, hwork⟩ :=
       hkkm H (Nat.pos_of_ne_zero hH0)
     refine ⟨B, e, eH, circH, eL, circL, hCmH, hCmL, ?_, ?_⟩
     · rw [← hcnt]
       exact_mod_cast twentyfour_mul_card_cliqueFinset_four_cliqueAuxGraph G (by omega : 1 ≤ j)
-    · have hE_nat : #H.edgeFinset ≤ (2 * j).choose j * (2 * arboricity G) ^ (2 * j - 2) *
-          #G.edgeFinset := by
-        have h2E := two_mul_card_edgeFinset_cliqueAuxGraph G (by omega : 1 ≤ j)
-        have hK2j := card_cliqueFinset_le_two_mul_arboricity_pow_mul_edges G (ℓ := 2 * j) (by omega)
-        calc #H.edgeFinset ≤ 2 * #H.edgeFinset := by omega
-          _ = (2 * j).choose j * #(G.cliqueFinset (2 * j)) := h2E
-          _ ≤ (2 * j).choose j * ((2 * arboricity G) ^ (2 * j - 2) * #G.edgeFinset) :=
-              Nat.mul_le_mul_left _ hK2j
-          _ = (2 * j).choose j * (2 * arboricity G) ^ (2 * j - 2) * #G.edgeFinset := by ring
-      have hE_R : (#H.edgeFinset : ℝ) ≤
-          K_j * ((arboricity G : ℝ) ^ (2 * (j - 1)) * (#G.edgeFinset : ℝ)) := by
-        have hsub : 2 * j - 2 = 2 * (j - 1) := by omega
-        have hcast : (#H.edgeFinset : ℝ) ≤
-            ((2 * j).choose j : ℝ) * ((2 * arboricity G : ℝ) ^ (2 * j - 2)) *
-              (#G.edgeFinset : ℝ) := by exact_mod_cast hE_nat
-        calc (#H.edgeFinset : ℝ)
-            ≤ ((2 * j).choose j : ℝ) * ((2 * arboricity G : ℝ) ^ (2 * j - 2)) *
-                (#G.edgeFinset : ℝ) := hcast
-          _ = ((2 * j).choose j : ℝ) * ((2 : ℝ) ^ (2 * j - 2) *
-                (arboricity G : ℝ) ^ (2 * j - 2)) * (#G.edgeFinset : ℝ) := by rw [mul_pow]
-          _ = K_j * ((arboricity G : ℝ) ^ (2 * (j - 1)) * (#G.edgeFinset : ℝ)) := by
-              simp only [K_j]; rw [hsub]; ring
+    · have hE_R := cliqueAuxGraph_card_edgeFinset_le_real G hj
       have hpow : (#H.edgeFinset : ℝ) ^ ((τ + 1) / 2) ≤
           K_j ^ ((τ + 1) / 2) *
             ((arboricity G : ℝ) ^ (((j - 1 : ℕ) : ℝ) * (τ + 1)) *
@@ -1075,37 +1278,52 @@ theorem edgeCountMethod_four_mul.{u} {j : ℕ} (hj : 2 ≤ j) {τ : ℝ} (hτ : 
               rw [← Real.rpow_natCast (arboricity G : ℝ), ← Real.rpow_mul (Nat.cast_nonneg _),
                 Nat.cast_mul, Nat.cast_ofNat]
               congr 3; ring
-      calc _ ≤ C_kkm * (#H.edgeFinset : ℝ) ^ ((τ + 1) / 2) := hwork
-        _ ≤ C_kkm * (K_j ^ ((τ + 1) / 2) *
+      have hkkm_le :
+          ((∑ v : B, ((circH v).size + #(B ∩ H.neighborFinset v.1) ^ 2) +
+            ∑ u : (Bᶜ : Finset _),
+              ((circL u).size + #(kkmAfterNeighbors H B e u.1) ^ 2) : ℕ) : ℝ) ≤
+            C_kkm * K_j ^ ((τ + 1) / 2) *
               ((arboricity G : ℝ) ^ (((j - 1 : ℕ) : ℝ) * (τ + 1)) *
-                (#G.edgeFinset : ℝ) ^ ((τ + 1) / 2))) :=
-            mul_le_mul_of_nonneg_left hpow hCkkm_pos.le
-        _ = C_kkm * K_j ^ ((τ + 1) / 2) *
-              (arboricity G : ℝ) ^ (((j - 1 : ℕ) : ℝ) * (τ + 1)) *
-              (#G.edgeFinset : ℝ) ^ ((τ + 1) / 2) := by ring
+                (#G.edgeFinset : ℝ) ^ ((τ + 1) / 2)) :=
+        hwork.trans ((mul_le_mul_of_nonneg_left hpow hCkkm_pos.le).trans_eq (by ring))
+      rw [Nat.cast_add]
+      exact (add_le_add haux_final hkkm_le).trans_eq (by ring)
 
 /-- **Edge Count Method for `ℓ = 3j` (`main.tex:942–943`)**:
-for every `j ≥ 2` and every `τ > omega ℝ`, applying `AYZ97` triangle counting to
-`H = cliqueAuxGraph G j` recovers `#K_{3j}(G)` in total work
+for every `j ≥ 2` and every `τ > omega ℝ`, building `H = cliqueAuxGraph G j` via
+Chiba–Nishizeki `degeneracyListCliquesM` and applying `AYZ97` triangle counting (`ayzLowDegCountM`)
+to `H` recovers `#K_{3j}(G)` in total work (including `H` construction and `AYZ97`) at most
 `O(α^{4(j - 1) τ / (τ + 1)} * m^{2τ / (τ + 1)})`. -/
 theorem edgeCountMethod_three_mul.{u} {j : ℕ} (hj : 2 ≤ j) {τ : ℝ} (hτ : omega ℝ < τ) :
     ∃ C : ℝ, 0 < C ∧ ∀ {V : Type u} [Fintype V] [DecidableEq V]
       (G : SimpleGraph V) [DecidableRel G.Adj], 1 ≤ #G.edgeFinset →
       let H := cliqueAuxGraph G j
-      (#H.edgeFinset = 0 ∧ #(G.cliqueFinset (3 * j)) = 0) ∨
-      ∃ (B : Finset (G.cliqueFinset j : Set (Finset V)))
-        (eB : Fin #B ≃ (B : Set (G.cliqueFinset j : Set (Finset V))))
-        (circ : Circuit (arithSignature ℝ) (#B * #B + #B * #B) (#B * #B)),
-        ComputesMatMul ℝ circ ∧
-        let AB := adjMatReal ((H.induce (B : Set _)).comap eB)
-        let inB : ℝ := ∑ i, ∑ l,
-          circ.eval (arithInterpretation ℝ) (matrixInputs ℝ AB AB)
-            (finProdFinEquiv (i, l)) * AB l i
-        6 * (inB / 6 + (#((H.cliqueFinset 3).filter fun T ↦ ∃ u ∈ T, u ∉ B) : ℝ)) =
-          (((3 * j).choose j * (2 * j).choose j * #(G.cliqueFinset (3 * j)) : ℕ) : ℝ) ∧
-        ((circ.size + #B ^ 2 + ∑ u ∈ Bᶜ, H.degree u ^ 2 : ℕ) : ℝ) ≤
-          C * (arboricity G : ℝ) ^ (4 * ((j - 1 : ℕ) : ℝ) * τ / (τ + 1)) *
-            (#G.edgeFinset : ℝ) ^ (2 * τ / (τ + 1)) := by
+      let W := (G.cliqueFinset j : Set (Finset V))
+      let G' := G.comap (Fintype.equivFin V).symm
+      ∃ ord : Fin (Fintype.card V) ≃ Fin (Fintype.card V),
+        (degeneracyListCliquesM G' ord j).ret = G'.cliqueFinset j ∧
+        (degeneracyListCliquesM G' ord (2 * j)).ret = G'.cliqueFinset (2 * j) ∧
+        let auxWork : ℕ :=
+          j ^ 2 * (degeneracyListCliquesM G' ord j).time +
+          (2 * j) ^ 2 * (degeneracyListCliquesM G' ord (2 * j)).time +
+          Fintype.card W + #H.edgeFinset
+        ((#H.edgeFinset = 0 ∧ #(G.cliqueFinset (3 * j)) = 0 ∧
+            (auxWork : ℝ) ≤ C * (arboricity G : ℝ) ^ (4 * ((j - 1 : ℕ) : ℝ) * τ / (τ + 1)) *
+              (#G.edgeFinset : ℝ) ^ (2 * τ / (τ + 1))) ∨
+          ∃ (B : Finset W)
+            (e : W ≃ Fin (Fintype.card W))
+            (eB : Fin #B ≃ (B : Set W))
+            (circ : Circuit (arithSignature ℝ) (#B * #B + #B * #B) (#B * #B)),
+            ComputesMatMul ℝ circ ∧
+            let AB := adjMatReal ((H.induce (B : Set W)).comap eB)
+            let inB : ℝ := ∑ i, ∑ l,
+              circ.eval (arithInterpretation ℝ) (matrixInputs ℝ AB AB)
+                (finProdFinEquiv (i, l)) * AB l i
+            6 * (inB / 6 + ((ayzLowDegCountM H B e).ret : ℝ)) =
+              (((3 * j).choose j * (2 * j).choose j * #(G.cliqueFinset (3 * j)) : ℕ) : ℝ) ∧
+            ((auxWork + (circ.size + #B ^ 2 + (ayzLowDegCountM H B e).time) : ℕ) : ℝ) ≤
+              C * (arboricity G : ℝ) ^ (4 * ((j - 1 : ℕ) : ℝ) * τ / (τ + 1)) *
+                (#G.edgeFinset : ℝ) ^ (2 * τ / (τ + 1))) := by
   classical
   have hτ2 : 2 < τ := (two_le_omega ℝ).trans_lt hτ
   obtain ⟨C_ayz, hCayz_pos, hayz⟩ := ayz_triangle_count_complexity.{u} hτ
@@ -1113,54 +1331,60 @@ theorem edgeCountMethod_three_mul.{u} {j : ℕ} (hj : 2 ≤ j) {τ : ℝ} (hτ :
   have hKj_pos : 0 < K_j := by
     have hch : 0 < (2 * j).choose j := Nat.choose_pos (by omega)
     positivity
-  refine ⟨C_ayz * K_j ^ (2 * τ / (τ + 1)), by positivity, ?_⟩
+  set K_aux : ℝ := (j : ℝ) ^ 2 * 2 ^ (j - 1) + (2 * j : ℝ) ^ 2 * 2 ^ (2 * j - 1) +
+    (2 : ℝ) ^ (j - 2) + K_j
+  have hKaux_pos : 0 < K_aux := by positivity
+  refine ⟨K_aux + C_ayz * K_j ^ (2 * τ / (τ + 1)), by positivity, ?_⟩
   intro V _ _ G _ hm
   set H := cliqueAuxGraph G j
+  obtain ⟨ord, hret1, hret2, haux_le⟩ := edgeCount_aux_work G hj hm
+  have hα1 : (1 : ℝ) ≤ (arboricity G : ℝ) := by exact_mod_cast arboricity_pos_of_edges_pos G hm
+  have hm1 : (1 : ℝ) ≤ (#G.edgeFinset : ℝ) := by exact_mod_cast hm
+  have hα_mono : (arboricity G : ℝ) ^ (2 * (j - 1)) ≤
+      (arboricity G : ℝ) ^ (4 * ((j - 1 : ℕ) : ℝ) * τ / (τ + 1)) := by
+    rw [← Real.rpow_natCast]
+    refine Real.rpow_le_rpow_of_exponent_le hα1 ?_
+    rw [Nat.cast_mul, Nat.cast_ofNat, le_div_iff₀ (by linarith : (0 : ℝ) < τ + 1)]
+    have hj1 : (0 : ℝ) ≤ ((j - 1 : ℕ) : ℝ) := Nat.cast_nonneg _
+    nlinarith
+  have hm_mono : (#G.edgeFinset : ℝ) ≤ (#G.edgeFinset : ℝ) ^ (2 * τ / (τ + 1)) := by
+    conv_lhs => rw [← Real.rpow_one (#G.edgeFinset : ℝ)]
+    refine Real.rpow_le_rpow_of_exponent_le hm1 ?_
+    rw [le_div_iff₀ (by linarith : (0 : ℝ) < τ + 1)]
+    linarith
+  have haux_final :
+      ((j ^ 2 * (degeneracyListCliquesM (G.comap (Fintype.equivFin V).symm) ord j).time +
+          (2 * j) ^ 2 *
+            (degeneracyListCliquesM (G.comap (Fintype.equivFin V).symm) ord (2 * j)).time +
+          Fintype.card (G.cliqueFinset j : Set (Finset V)) + #H.edgeFinset : ℕ) : ℝ) ≤
+        K_aux * ((arboricity G : ℝ) ^ (4 * ((j - 1 : ℕ) : ℝ) * τ / (τ + 1)) *
+          (#G.edgeFinset : ℝ) ^ (2 * τ / (τ + 1))) :=
+    haux_le.trans (mul_le_mul_of_nonneg_left
+      (mul_le_mul hα_mono hm_mono (by positivity) (by positivity)) hKaux_pos.le)
+  refine ⟨ord, hret1, hret2, ?_⟩
   by_cases hH0 : #H.edgeFinset = 0
-  · refine Or.inl ⟨hH0, ?_⟩
-    have hK3_0 : #(H.cliqueFinset 3) = 0 := by
-      by_contra hne
-      obtain ⟨C, hC⟩ := Finset.card_pos.mp (Nat.pos_of_ne_zero hne)
-      have hC' := SimpleGraph.mem_cliqueFinset_iff.mp hC
-      have h1 : 1 < C.card := by have := hC'.2; omega
-      obtain ⟨u, hu, v, hv, huv⟩ := Finset.one_lt_card.mp h1
-      have hmem : s(u, v) ∈ H.edgeFinset := SimpleGraph.mem_edgeFinset.mpr (hC'.1 hu hv huv)
-      rw [Finset.card_eq_zero.mp hH0] at hmem
-      exact Finset.notMem_empty _ hmem
-    have h6 := six_mul_card_cliqueFinset_three_cliqueAuxGraph G (by omega : 1 ≤ j)
-    rw [hK3_0, mul_zero] at h6
-    have hch_pos : 0 < (3 * j).choose j * (2 * j).choose j :=
-      Nat.mul_pos (Nat.choose_pos (by omega)) (Nat.choose_pos (by omega))
-    rcases Nat.mul_eq_zero.mp h6.symm with h0 | h0
-    · omega
-    · exact h0
+  · refine Or.inl ⟨hH0, ?_, ?_⟩
+    · have hK3_0 := cliqueFinset_eq_zero_of_edgeFinset_eq_zero H (by decide : 2 ≤ 3) hH0
+      have h6 := six_mul_card_cliqueFinset_three_cliqueAuxGraph G (by omega : 1 ≤ j)
+      rw [hK3_0, mul_zero] at h6
+      have hch_pos : 0 < (3 * j).choose j * (2 * j).choose j :=
+        Nat.mul_pos (Nat.choose_pos (by omega)) (Nat.choose_pos (by omega))
+      rcases Nat.mul_eq_zero.mp h6.symm with h0 | h0
+      · omega
+      · exact h0
+    · refine haux_final.trans ?_
+      have hnn : 0 ≤ (arboricity G : ℝ) ^ (4 * ((j - 1 : ℕ) : ℝ) * τ / (τ + 1)) *
+          (#G.edgeFinset : ℝ) ^ (2 * τ / (τ + 1)) := by positivity
+      calc K_aux * _ ≤ (K_aux + C_ayz * K_j ^ (2 * τ / (τ + 1))) * _ :=
+            mul_le_mul_of_nonneg_right
+              (by linarith [show 0 ≤ C_ayz * K_j ^ (2 * τ / (τ + 1)) by positivity]) hnn
+        _ = _ := by ring
   · refine Or.inr ?_
-    obtain ⟨B, eB, circ, hCm, hcnt, hwork⟩ := hayz H (Nat.pos_of_ne_zero hH0)
-    refine ⟨B, eB, circ, hCm, ?_, ?_⟩
+    obtain ⟨B, e, eB, circ, hCm, hcnt, hwork⟩ := hayz H (Nat.pos_of_ne_zero hH0)
+    refine ⟨B, e, eB, circ, hCm, ?_, ?_⟩
     · rw [← hcnt]
       exact_mod_cast six_mul_card_cliqueFinset_three_cliqueAuxGraph G (by omega : 1 ≤ j)
-    · have hE_nat : #H.edgeFinset ≤ (2 * j).choose j * (2 * arboricity G) ^ (2 * j - 2) *
-          #G.edgeFinset := by
-        have h2E := two_mul_card_edgeFinset_cliqueAuxGraph G (by omega : 1 ≤ j)
-        have hK2j := card_cliqueFinset_le_two_mul_arboricity_pow_mul_edges G (ℓ := 2 * j) (by omega)
-        calc #H.edgeFinset ≤ 2 * #H.edgeFinset := by omega
-          _ = (2 * j).choose j * #(G.cliqueFinset (2 * j)) := h2E
-          _ ≤ (2 * j).choose j * ((2 * arboricity G) ^ (2 * j - 2) * #G.edgeFinset) :=
-              Nat.mul_le_mul_left _ hK2j
-          _ = (2 * j).choose j * (2 * arboricity G) ^ (2 * j - 2) * #G.edgeFinset := by ring
-      have hE_R : (#H.edgeFinset : ℝ) ≤
-          K_j * ((arboricity G : ℝ) ^ (2 * (j - 1)) * (#G.edgeFinset : ℝ)) := by
-        have hsub : 2 * j - 2 = 2 * (j - 1) := by omega
-        have hcast : (#H.edgeFinset : ℝ) ≤
-            ((2 * j).choose j : ℝ) * ((2 * arboricity G : ℝ) ^ (2 * j - 2)) *
-              (#G.edgeFinset : ℝ) := by exact_mod_cast hE_nat
-        calc (#H.edgeFinset : ℝ)
-            ≤ ((2 * j).choose j : ℝ) * ((2 * arboricity G : ℝ) ^ (2 * j - 2)) *
-                (#G.edgeFinset : ℝ) := hcast
-          _ = ((2 * j).choose j : ℝ) * ((2 : ℝ) ^ (2 * j - 2) *
-                (arboricity G : ℝ) ^ (2 * j - 2)) * (#G.edgeFinset : ℝ) := by rw [mul_pow]
-          _ = K_j * ((arboricity G : ℝ) ^ (2 * (j - 1)) * (#G.edgeFinset : ℝ)) := by
-              simp only [K_j]; rw [hsub]; ring
+    · have hE_R := cliqueAuxGraph_card_edgeFinset_le_real G hj
       have hpow : (#H.edgeFinset : ℝ) ^ (2 * τ / (τ + 1)) ≤
           K_j ^ (2 * τ / (τ + 1)) *
             ((arboricity G : ℝ) ^ (4 * ((j - 1 : ℕ) : ℝ) * τ / (τ + 1)) *
@@ -1180,14 +1404,13 @@ theorem edgeCountMethod_three_mul.{u} {j : ℕ} (hj : 2 ≤ j) {τ : ℝ} (hτ :
               rw [← Real.rpow_natCast (arboricity G : ℝ), ← Real.rpow_mul (Nat.cast_nonneg _),
                 Nat.cast_mul, Nat.cast_ofNat]
               congr 3; ring
-      calc _ ≤ C_ayz * (#H.edgeFinset : ℝ) ^ (2 * τ / (τ + 1)) := hwork
-        _ ≤ C_ayz * (K_j ^ (2 * τ / (τ + 1)) *
-              ((arboricity G : ℝ) ^ (4 * ((j - 1 : ℕ) : ℝ) * τ / (τ + 1)) *
-                (#G.edgeFinset : ℝ) ^ (2 * τ / (τ + 1)))) :=
-            mul_le_mul_of_nonneg_left hpow hCayz_pos.le
-        _ = C_ayz * K_j ^ (2 * τ / (τ + 1)) *
-              (arboricity G : ℝ) ^ (4 * ((j - 1 : ℕ) : ℝ) * τ / (τ + 1)) *
-              (#G.edgeFinset : ℝ) ^ (2 * τ / (τ + 1)) := by ring
+      have hayz_le : ((circ.size + #B ^ 2 + (ayzLowDegCountM H B e).time : ℕ) : ℝ) ≤
+          C_ayz * K_j ^ (2 * τ / (τ + 1)) *
+            ((arboricity G : ℝ) ^ (4 * ((j - 1 : ℕ) : ℝ) * τ / (τ + 1)) *
+              (#G.edgeFinset : ℝ) ^ (2 * τ / (τ + 1))) :=
+        hwork.trans ((mul_le_mul_of_nonneg_left hpow hCayz_pos.le).trans_eq (by ring))
+      rw [Nat.cast_add]
+      exact (add_le_add haux_final hayz_le).trans_eq (by ring)
 
 end EdgeCountMethod
 

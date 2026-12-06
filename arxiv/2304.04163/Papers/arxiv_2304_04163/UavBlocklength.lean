@@ -79,6 +79,7 @@ theorem uavBlocklength_parallel_max_min_eq {K : Type*} [Fintype K] [Nonempty K]
 
 /-- Per-robot throughput objective $R_k(1 - \epsilon_k)$ in the UAV blocklength optimization
 subproblem Eq. (41a) and Algorithm 3 Eq. (42). -/
+@[nolint defsWithUnderscore]
 noncomputable def uavBlocklengthRobotObj (Fk σkSq gkLSq Pu εkTh : ℝ) (bk : ℕ) : ℝ :=
   let Rk := codingRate Fk bk
   let γk := shannonThreshold Rk
@@ -95,6 +96,7 @@ theorem uavBlocklengthRobotObj_def (Fk σkSq gkLSq Pu εkTh : ℝ) (bk : ℕ) :
 /-- Finite feasible UAV blocklength search set for robot `k` in Eq. (41b) / Eq. (42):
 $\{b_k \in [B^{\min}, B^{\max}] \cap \mathbb{Z}^+ \mid 2\gamma_k / \overline{\mathrm{SNR}}_k
 \le \varepsilon_k^{\mathrm{th}}\}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def uavFeasibleBlocklengths (Bmin Bmax : ℕ) (Fk σkSq gkLSq Pu εkTh : ℝ) :
     Finset ℕ :=
   @Finset.filter ℕ

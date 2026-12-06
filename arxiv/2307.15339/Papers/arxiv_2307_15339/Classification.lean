@@ -28,8 +28,8 @@ import TauCeti.Analysis.InnerProductSpace.Projection.Completeness
 /-!
 # RSCDT Nearest-Subspace Classification and Simulated Signed Separation
 
-This module formalizes Section 4 (`\label{plm_state}` Definitions 4.1–4.2 and `\label{soln}` eqs.
-(4.2)–(4.5)) and the mathematical separation structure behind Section 5.1 (`IMG_Sim.png`) of
+This module formalizes Section 4 (Section 4.1 Definitions 4.1–4.2 and Section 4.2 eqs. (4.2)–(4.5))
+and the mathematical separation structure behind Section 5.1 (`IMG_Sim.png`) of
 `arXiv:2307.15339v1` under standard Lean axioms:
 
 1. **2D Generative Signal Class Model (Definitions 4.1–4.2)**: `signalClass2D` (eq. (4.1)),
@@ -39,8 +39,10 @@ This module formalizes Section 4 (`\label{plm_state}` Definitions 4.1–4.2 and 
    and `rscdtSubspace` (`\widehat{\mathbb{V}}^{(k)} = \mathrm{span}`).
 2. **Disjointness, Convexification, and Reference Independence (Section 4.2)**:
    `rscdtTransformClass_disjoint`, `rscdtHilbertClass_disjoint`,
-   `affineSignalClass2D_hasFiniteSlicedEnergy`, `convex_toRscdtHilbert_affineSignalClass2D`,
-   and reference-independence of Hilbert distance `dist_toRscdtHilbert_indep_ref`.
+   `toRscdtHilbert_congr_radon2D`, `affineSignalClass2D_hasFiniteSlicedEnergy`,
+   `convex_toRscdtHilbert_of_inv_convex`, `convex_toRscdtHilbert_of_convexSubgroup`,
+   `convex_toRscdtHilbert_affineSignalClass2D`, and reference-independence of Hilbert distance
+   `dist_toRscdtHilbert_indep_ref`.
 3. **RSCDT-NS Training & Testing Algorithm (Sections 4.2.1–4.2.2)**: orthogonal projection
    existence (`hasOrthogonalProjection_span_range`) on finite training subspaces
    `U_k = span (range v_k) ≤ RscdtHilbert r`, orthonormal basis rank-one projector representation
@@ -67,7 +69,10 @@ This module formalizes Section 4 (`\label{plm_state}` Definitions 4.1–4.2 and 
   `Papers.«arxiv-2307.15339».rscdtSubspace`
 - `Papers.«arxiv-2307.15339».rscdtTransformClass_disjoint`,
   `Papers.«arxiv-2307.15339».rscdtHilbertClass_disjoint`,
+  `Papers.«arxiv-2307.15339».toRscdtHilbert_congr_radon2D`,
   `Papers.«arxiv-2307.15339».affineSignalClass2D_hasFiniteSlicedEnergy`,
+  `Papers.«arxiv-2307.15339».convex_toRscdtHilbert_of_inv_convex`,
+  `Papers.«arxiv-2307.15339».convex_toRscdtHilbert_of_convexSubgroup`,
   `Papers.«arxiv-2307.15339».convex_toRscdtHilbert_affineSignalClass2D`,
   `Papers.«arxiv-2307.15339».dist_toRscdtHilbert_indep_ref`
 - `Papers.«arxiv-2307.15339».hasOrthogonalProjection_span_range`,
@@ -87,11 +92,11 @@ This module formalizes Section 4 (`\label{plm_state}` Definitions 4.1–4.2 and 
 ## Source correspondence
 
 - `arXiv:2307.15339v1`, Section 4.1 (`main.tex:803–817`, Definitions 4.1–4.2), Section 4.2
-  (`main.tex:819–847`, eqs. `\label{eq:2dgenerative_model_rscdt}`–`\label{eq:test_alg}`), and
-  Section 5.1 (`main.tex:852–860`, Figure `\label{fig:Simulated}`).
+  (`main.tex:819–847`, eqs. (4.2)–(4.5)), and
+  Section 5.1 (`main.tex:852–860`, Figure 4).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set
 open scoped ENNReal NNReal RealInnerProductSpace Topology
@@ -102,16 +107,18 @@ section SignalClassAndSubspaceModel
 
 /-- Generative 2D signal class model `S^{(k)} = rscdtClassImage φ H` (Definition 4.1, eq. (4.1),
 `main.tex:803–811`): signed `L¹(ℝ²)` images generated from template `φ` under `g ∈ H`. -/
+@[nolint defsWithUnderscore]
 def signalClass2D (φ : ℝ × ℝ → ℝ) (H : Set AngleDiffeoFamily) : Set (ℝ × ℝ → ℝ) :=
   rscdtClassImage φ H
 
 /-- Definitional unfolding of `signalClass2D`. -/
 theorem signalClass2D_def (φ : ℝ × ℝ → ℝ) (H : Set AngleDiffeoFamily) :
-    signalClass2D φ H = rscdtClassImage φ H := rfl
+    signalClass2D φ H = rscdtClassImage φ H := by rfl
 
 /-- Pointwise affine 2D signal class generated from `φ : ℝ × ℝ → ℝ` by isotropic positive scaling
 and 2D translations `(x, y) ↦ a^2 φ(a x + b₁, a y + b₂)` (`a > 0`, `b₁, b₂ ∈ ℝ`), canonically
 realizing `affineConvexSubgroup` without Radon-range oracles. -/
+@[nolint defsWithUnderscore]
 def affineSignalClass2D (φ : ℝ × ℝ → ℝ) : Set (ℝ × ℝ → ℝ) :=
   {s | ∃ (a b₁ b₂ : ℝ), 0 < a ∧
     s = fun xy : ℝ × ℝ ↦ a ^ 2 * φ (a * xy.1 + b₁, a * xy.2 + b₂)}
@@ -121,7 +128,7 @@ def affineSignalClass2D (φ : ℝ × ℝ → ℝ) : Set (ℝ × ℝ → ℝ) :=
 theorem mem_affineSignalClass2D_iff (φ s : ℝ × ℝ → ℝ) :
     s ∈ affineSignalClass2D φ ↔
       ∃ (a b₁ b₂ : ℝ), 0 < a ∧
-        s = fun xy : ℝ × ℝ ↦ a ^ 2 * φ (a * xy.1 + b₁, a * xy.2 + b₂) := Iff.rfl
+        s = fun xy : ℝ × ℝ ↦ a ^ 2 * φ (a * xy.1 + b₁, a * xy.2 + b₂) := by rfl
 
 /-- Every `L¹(ℝ²)` template generates an `affineSignalClass2D` contained in `signalClass2D φ` for
 the `AngleDiffeoFamily` lift of `affineConvexSubgroup`. -/
@@ -130,37 +137,41 @@ theorem affineSignalClass2D_subset_signalClass2D {φ : ℝ × ℝ → ℝ} (hφ 
       signalClass2D φ
         {g | ∃ (a b₁ b₂ : ℝ) (ha : 0 < a), g = affineAngleFamily a b₁ b₂ ha} := by
   rintro s ⟨a, b₁, b₂, ha, rfl⟩
+  rw [signalClass2D_def, mem_rscdtClassImage_iff]
   exact ⟨integrable_affine2D ha b₁ b₂ hφ, affineAngleFamily a b₁ b₂ ha, ⟨a, b₁, b₂, ha, rfl⟩,
     fun θ t ↦ radon2D_comp_affineAngleFamily ha b₁ b₂ φ θ t⟩
 
 /-- Transform-domain RSCDT signal class `\widehat{\mathbb{S}}^{(k)} = rscdtTransform r '' S`
-(eq. `\label{eq:2dgenerative_model_rscdt}`, `main.tex:823`). -/
+(eq. (4.2), `main.tex:823`). -/
+@[nolint defsWithUnderscore]
 noncomputable def rscdtTransformClass (r : ℝ × ℝ → ℝ) (S : Set (ℝ × ℝ → ℝ)) :
     Set RscdtTransform :=
   rscdtTransform r '' S
 
 /-- Definitional unfolding of `rscdtTransformClass`. -/
 theorem rscdtTransformClass_def (r : ℝ × ℝ → ℝ) (S : Set (ℝ × ℝ → ℝ)) :
-    rscdtTransformClass r S = rscdtTransform r '' S := rfl
+    rscdtTransformClass r S = rscdtTransform r '' S := by rfl
 
 /-- Hilbert-space RSCDT class image `toRscdtHilbert r '' S` in `RscdtHilbert r`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rscdtHilbertClass (r : ℝ × ℝ → ℝ) (S : Set (ℝ × ℝ → ℝ)) :
     Set (RscdtHilbert r) :=
   toRscdtHilbert r '' S
 
 /-- Definitional unfolding of `rscdtHilbertClass`. -/
 theorem rscdtHilbertClass_def (r : ℝ × ℝ → ℝ) (S : Set (ℝ × ℝ → ℝ)) :
-    rscdtHilbertClass r S = toRscdtHilbert r '' S := rfl
+    rscdtHilbertClass r S = toRscdtHilbert r '' S := by rfl
 
 /-- Subspace `\widehat{\mathbb{V}} = span (toRscdtHilbert r '' S)` spanned by the Hilbert-space
-RSCDT embeddings of class `S` (eq. `\label{eq:subspace}`, `main.tex:828`). -/
+RSCDT embeddings of class `S` (eq. (4.3), `main.tex:828`). -/
+@[nolint defsWithUnderscore]
 noncomputable def rscdtSubspace (r : ℝ × ℝ → ℝ) (S : Set (ℝ × ℝ → ℝ)) :
     Submodule ℝ (RscdtHilbert r) :=
   Submodule.span ℝ (rscdtHilbertClass r S)
 
 /-- Definitional unfolding of `rscdtSubspace`. -/
 theorem rscdtSubspace_def (r : ℝ × ℝ → ℝ) (S : Set (ℝ × ℝ → ℝ)) :
-    rscdtSubspace r S = Submodule.span ℝ (rscdtHilbertClass r S) := rfl
+    rscdtSubspace r S = Submodule.span ℝ (rscdtHilbertClass r S) := by rfl
 
 /-- Pointwise injectivity of `rscdtTransform r` on continuous `L¹(ℝ²)` images:
 if `rscdtTransform r s₁ = rscdtTransform r s₂`, then `s₁ = s₂`. -/
@@ -441,11 +452,12 @@ whenever `φ` does. -/
 theorem affineSignalClass2D_hasFiniteSlicedEnergy {φ : ℝ × ℝ → ℝ} (hφ : HasFiniteSlicedEnergy φ)
     {s : ℝ × ℝ → ℝ} (hs : s ∈ affineSignalClass2D φ) : HasFiniteSlicedEnergy s := by
   rcases hs with ⟨a, b₁, b₂, ha, rfl⟩
+  have hφ' := (hasFiniteSlicedEnergy_iff φ).mp hφ
   have hs_int : Integrable (fun xy : ℝ × ℝ ↦ a ^ 2 * φ (a * xy.1 + b₁, a * xy.2 + b₂)) volume :=
-    integrable_affine2D ha b₁ b₂ hφ.1
+    integrable_affine2D ha b₁ b₂ hφ'.1
   have hs_mom : Integrable (fun xy : ℝ × ℝ ↦
       (xy.1 ^ 2 + xy.2 ^ 2) * |a ^ 2 * φ (a * xy.1 + b₁, a * xy.2 + b₂)|) volume :=
-    integrable_affine_moment ha b₁ b₂ hφ.1 hφ.2.1
+    integrable_affine_moment ha b₁ b₂ hφ'.1 hφ'.2.1
   have henergy : ∀ isPos : Bool,
       IntegrableOn (slicedSecondMomentEnergy
         (fun xy : ℝ × ℝ ↦ a ^ 2 * φ (a * xy.1 + b₁, a * xy.2 + b₂)) isPos)
@@ -456,7 +468,9 @@ theorem affineSignalClass2D_hasFiniteSlicedEnergy {φ : ℝ × ℝ → ℝ} (hφ
       have hm := aestronglyMeasurable_slicedWasserstein_sq hs_int hs_mom (integrable_zero _ _ _)
         (by simp) isPos
       refine hm.congr (ae_of_all _ fun θ ↦ ?_)
-      have hrad0 : radon2D 0 θ = 0 := funext fun _ ↦ planarRadonTransform_zero _ _
+      have hrad0 : radon2D 0 θ = 0 := funext fun t ↦ by
+        rw [radon2D_apply]
+        exact planarRadonTransform_zero _ t
       change (TauCeti.wassersteinEDist 2
         (normDensityMeasure (if isPos then posPart (radon2D _ θ) else negPart (radon2D _ θ)))
         (normDensityMeasure (if isPos then posPart (radon2D 0 θ) else negPart (radon2D 0 θ)))
@@ -465,8 +479,8 @@ theorem affineSignalClass2D_hasFiniteSlicedEnergy {φ : ℝ × ℝ → ℝ} (hφ
       cases isPos <;> simp [hrad0, posPart_zero, negPart_zero, normDensityMeasure_zero]
     have hφ_en : IntegrableOn (slicedSecondMomentEnergy φ isPos) (Set.Icc 0 Real.pi) volume := by
       cases isPos
-      · exact hφ.2.2.2
-      · exact hφ.2.2.1
+      · exact hφ'.2.2.2
+      · exact hφ'.2.2.1
     have hconst : IntegrableOn (fun θ : ℝ ↦
         2 * ((b₁ * Real.cos θ + b₂ * Real.sin θ) / a) ^ 2) (Set.Icc 0 Real.pi) volume :=
       (Continuous.integrableOn_Icc (by fun_prop))
@@ -474,8 +488,315 @@ theorem affineSignalClass2D_hasFiniteSlicedEnergy {φ : ℝ × ℝ → ℝ} (hφ
     refine hdom.mono' haesm (ae_of_all _ fun θ ↦ ?_)
     rw [slicedSecondMomentEnergy_def]
     rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _), ← slicedSecondMomentEnergy_def]
-    exact slicedSecondMomentEnergy_affine_eq ha b₁ b₂ hφ.1 hφ.2.1 isPos θ
-  exact ⟨hs_int, hs_mom, henergy true, henergy false⟩
+    exact slicedSecondMomentEnergy_affine_eq ha b₁ b₂ hφ'.1 hφ'.2.1 isPos θ
+  exact (hasFiniteSlicedEnergy_iff _).mpr ⟨hs_int, hs_mom, henergy true, henergy false⟩
+
+private lemma toAngleLp_congr_ae {f g : ℝ → ℝ} (h : f =ᵐ[angleMeasure] g) :
+    toAngleLp f = toAngleLp g := by
+  by_cases hf : MemLp f 2 angleMeasure
+  · have hg : MemLp g 2 angleMeasure := hf.ae_eq h
+    rw [toAngleLp_eq_toLp hf, toAngleLp_eq_toLp hg]
+    exact Lp.ext (hf.coeFn_toLp.trans (h.trans hg.coeFn_toLp.symm))
+  · have hg : ¬ MemLp g 2 angleMeasure := fun hg ↦ hf (hg.ae_eq h.symm)
+    rw [toAngleLp_eq_zero_of_not_memLp hf, toAngleLp_eq_zero_of_not_memLp hg]
+
+private lemma toRadonRefLp_congr_ae {r : ℝ × ℝ → ℝ} {f g : ℝ × ℝ → ℝ}
+    (h : f =ᵐ[radonRefMeasure r] g) :
+    toRadonRefLp r f = toRadonRefLp r g := by
+  by_cases hf : MemLp f 2 (radonRefMeasure r)
+  · have hg : MemLp g 2 (radonRefMeasure r) := hf.ae_eq h
+    rw [toRadonRefLp_eq_toLp hf, toRadonRefLp_eq_toLp hg]
+    exact Lp.ext (hf.coeFn_toLp.trans (h.trans hg.coeFn_toLp.symm))
+  · have hg : ¬ MemLp g 2 (radonRefMeasure r) := fun hg ↦ hf (hg.ae_eq h.symm)
+    rw [toRadonRefLp_eq_zero_of_not_memLp hf, toRadonRefLp_eq_zero_of_not_memLp hg]
+
+private lemma ae_icc_radonRefMeasure {r : ℝ × ℝ → ℝ} (hr_int : Integrable r volume) :
+    ∀ᵐ p : ℝ × ℝ ∂(radonRefMeasure r), p.1 ∈ Set.Icc (0 : ℝ) Real.pi := by
+  have hd_eq : (fun p : ℝ × ℝ ↦
+      ENNReal.ofReal (radon2D r p.1 p.2 / ∫ u : ℝ, radon2D r p.1 u)) =
+      fun p : ℝ × ℝ ↦ ENNReal.ofReal (radon2D r p.1 p.2 / ∫ xy : ℝ × ℝ, r xy) := by
+    ext p; rw [radon2D_integral_eq hr_int p.1]
+  have hd_meas : AEMeasurable (fun p : ℝ × ℝ ↦
+      ENNReal.ofReal (radon2D r p.1 p.2 / ∫ u : ℝ, radon2D r p.1 u)) radonStripMeasure := by
+    rw [hd_eq]
+    exact ((aestronglyMeasurable_radon2D hr_int.aestronglyMeasurable).aemeasurable.div_const
+      _).ennreal_ofReal
+  rw [radonRefMeasure_def, ae_withDensity_iff' hd_meas]
+  have hfst : ∀ᵐ p : ℝ × ℝ ∂radonStripMeasure, p.1 ∈ Set.Icc (0 : ℝ) Real.pi :=
+    Measure.quasiMeasurePreserving_fst.ae (ae_restrict_mem measurableSet_Icc)
+  exact hfst.mono fun p hp _ ↦ hp
+
+/-- If `s₁` and `s₂` have identical Radon slices on `[0, π]`, then their `RscdtHilbert r`
+embeddings agree. -/
+theorem toRscdtHilbert_congr_radon2D {r s₁ s₂ : ℝ × ℝ → ℝ} (hr_int : Integrable r volume)
+    (hs : ∀ θ ∈ Set.Icc (0 : ℝ) Real.pi, ∀ t : ℝ, radon2D s₁ θ t = radon2D s₂ θ t) :
+    toRscdtHilbert r s₁ = toRscdtHilbert r s₂ := by
+  have hrad_icc : ∀ θ ∈ Set.Icc (0 : ℝ) Real.pi, radon2D s₁ θ = radon2D s₂ θ := fun θ hθ ↦
+    funext (hs θ hθ)
+  have hae_ref : ∀ᵐ p : ℝ × ℝ ∂(radonRefMeasure r), p.1 ∈ Set.Icc (0 : ℝ) Real.pi :=
+    ae_icc_radonRefMeasure hr_int
+  have hpos_ref : toRadonRefLp r (fun p : ℝ × ℝ ↦
+      cdt1D (posPart (radon2D s₁ p.1)) (radon2D r p.1) p.2) =
+      toRadonRefLp r (fun p : ℝ × ℝ ↦
+        cdt1D (posPart (radon2D s₂ p.1)) (radon2D r p.1) p.2) := by
+    refine toRadonRefLp_congr_ae ?_
+    filter_upwards [hae_ref] with p hp
+    rw [hrad_icc p.1 hp]
+  have hneg_ref : toRadonRefLp r (fun p : ℝ × ℝ ↦
+      cdt1D (negPart (radon2D s₁ p.1)) (radon2D r p.1) p.2) =
+      toRadonRefLp r (fun p : ℝ × ℝ ↦
+        cdt1D (negPart (radon2D s₂ p.1)) (radon2D r p.1) p.2) := by
+    refine toRadonRefLp_congr_ae ?_
+    filter_upwards [hae_ref] with p hp
+    rw [hrad_icc p.1 hp]
+  have hae_ang : ∀ᵐ θ : ℝ ∂angleMeasure, θ ∈ Set.Icc (0 : ℝ) Real.pi :=
+    ae_restrict_mem measurableSet_Icc
+  have hpos_ang : toAngleLp (fun θ : ℝ ↦ ∫ u : ℝ, posPart (radon2D s₁ θ) u) =
+      toAngleLp (fun θ : ℝ ↦ ∫ u : ℝ, posPart (radon2D s₂ θ) u) := by
+    refine toAngleLp_congr_ae ?_
+    filter_upwards [hae_ang] with θ hθ
+    rw [hrad_icc θ hθ]
+  have hneg_ang : toAngleLp (fun θ : ℝ ↦ ∫ u : ℝ, negPart (radon2D s₁ θ) u) =
+      toAngleLp (fun θ : ℝ ↦ ∫ u : ℝ, negPart (radon2D s₂ θ) u) := by
+    refine toAngleLp_congr_ae ?_
+    filter_upwards [hae_ang] with θ hθ
+    rw [hrad_icc θ hθ]
+  rw [toRscdtHilbert_def, toRscdtHilbert_def, hpos_ref, hneg_ref, hpos_ang, hneg_ang]
+
+private lemma toRscdtHilbert_convexComb_eq {r φ s₁ s₂ s₃ : ℝ × ℝ → ℝ}
+    {g₁ g₂ g₃ : AngleDiffeoFamily}
+    (hr_nonneg : ∀ xy, 0 ≤ r xy)
+    (hr_pos : ∀ θ ∈ Set.Icc (0 : ℝ) Real.pi, ∀ t : ℝ, 0 < radon2D r θ t)
+    (hr_int : Integrable r volume) (hr_pos_int : 0 < ∫ xy, r xy)
+    (hφ_int : Integrable φ volume)
+    (hs₁_en : HasFiniteSlicedEnergy s₁)
+    (hs₂_en : HasFiniteSlicedEnergy s₂)
+    (hs₃_en : HasFiniteSlicedEnergy s₃)
+    (hsg₁ : ∀ (θ : Set.Icc (0 : ℝ) Real.pi) (t : ℝ),
+      radon2D s₁ θ.1 t = deriv (g₁.slice θ) t * radon2D φ θ.1 (g₁.slice θ t))
+    (hsg₂ : ∀ (θ : Set.Icc (0 : ℝ) Real.pi) (t : ℝ),
+      radon2D s₂ θ.1 t = deriv (g₂.slice θ) t * radon2D φ θ.1 (g₂.slice θ t))
+    (hsg₃ : ∀ (θ : Set.Icc (0 : ℝ) Real.pi) (t : ℝ),
+      radon2D s₃ θ.1 t = deriv (g₃.slice θ) t * radon2D φ θ.1 (g₃.slice θ t))
+    {lam : ℝ}
+    (hcb_eq : ∀ (θ : Set.Icc (0 : ℝ) Real.pi) (t : ℝ),
+      (g₃.slice θ).symm t =
+        lam * (g₁.slice θ).symm t + (1 - lam) * (g₂.slice θ).symm t) :
+    lam • toRscdtHilbert r s₁ + (1 - lam) • toRscdtHilbert r s₂ = toRscdtHilbert r s₃ := by
+  have hp1 := fun θ ↦ rscdtTransform_comp_diffeo_piecewise g₁ hr_pos hr_int hφ_int hsg₁ θ
+  have hp2 := fun θ ↦ rscdtTransform_comp_diffeo_piecewise g₂ hr_pos hr_int hφ_int hsg₂ θ
+  have hp3 := fun θ ↦ rscdtTransform_comp_diffeo_piecewise g₃ hr_pos hr_int hφ_int hsg₃ θ
+  have hm₁p := memLp_radonRef_posCdt hr_nonneg hr_int hr_pos_int hs₁_en
+  have hm₂p := memLp_radonRef_posCdt hr_nonneg hr_int hr_pos_int hs₂_en
+  have hm₃p := memLp_radonRef_posCdt hr_nonneg hr_int hr_pos_int hs₃_en
+  have hm₁n := memLp_radonRef_negCdt hr_nonneg hr_int hr_pos_int hs₁_en
+  have hm₂n := memLp_radonRef_negCdt hr_nonneg hr_int hr_pos_int hs₂_en
+  have hm₃n := memLp_radonRef_negCdt hr_nonneg hr_int hr_pos_int hs₃_en
+  have hs₁' := (hasFiniteSlicedEnergy_iff s₁).mp hs₁_en
+  have hs₂' := (hasFiniteSlicedEnergy_iff s₂).mp hs₂_en
+  have hs₃' := (hasFiniteSlicedEnergy_iff s₃).mp hs₃_en
+  have hma₁p := memLp_angle_posNorm hs₁'.1
+  have hma₂p := memLp_angle_posNorm hs₂'.1
+  have hma₃p := memLp_angle_posNorm hs₃'.1
+  have hma₁n := memLp_angle_negNorm hs₁'.1
+  have hma₂n := memLp_angle_negNorm hs₂'.1
+  have hma₃n := memLp_angle_negNorm hs₃'.1
+  have hae_icc := ae_icc_radonRefMeasure hr_int
+  have hpos_lp : lam • toRadonRefLp r (fun p : ℝ × ℝ ↦
+        cdt1D (posPart (radon2D s₁ p.1)) (radon2D r p.1) p.2) +
+      (1 - lam) • toRadonRefLp r (fun p : ℝ × ℝ ↦
+        cdt1D (posPart (radon2D s₂ p.1)) (radon2D r p.1) p.2) =
+      toRadonRefLp r (fun p : ℝ × ℝ ↦
+        cdt1D (posPart (radon2D s₃ p.1)) (radon2D r p.1) p.2) := by
+    rw [toRadonRefLp_eq_toLp hm₁p, toRadonRefLp_eq_toLp hm₂p, toRadonRefLp_eq_toLp hm₃p]
+    refine Lp.ext ?_
+    have hae_sum : (((lam • hm₁p.toLp _ + (1 - lam) • hm₂p.toLp _ :
+        Lp ℝ 2 (radonRefMeasure r)) : ℝ × ℝ → ℝ)) =ᵐ[radonRefMeasure r]
+        fun p : ℝ × ℝ ↦
+          lam * cdt1D (posPart (radon2D s₁ p.1)) (radon2D r p.1) p.2 +
+            (1 - lam) * cdt1D (posPart (radon2D s₂ p.1)) (radon2D r p.1) p.2 := by
+      filter_upwards [Lp.coeFn_add (lam • hm₁p.toLp _) ((1 - lam) • hm₂p.toLp _),
+        Lp.coeFn_smul lam (hm₁p.toLp _), Lp.coeFn_smul (1 - lam) (hm₂p.toLp _),
+        hm₁p.coeFn_toLp, hm₂p.coeFn_toLp] with p had hs1 hs2 h1p h2p
+      simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul] at had hs1 hs2 ⊢
+      rw [had, hs1, hs2, h1p, h2p]
+    filter_upwards [hae_sum, hm₃p.coeFn_toLp, hae_icc] with p hsum_p h3p hp_icc
+    rw [hsum_p, h3p]
+    obtain ⟨_, _, hpos1, _⟩ := hp1 ⟨p.1, hp_icc⟩
+    obtain ⟨_, _, hpos2, _⟩ := hp2 ⟨p.1, hp_icc⟩
+    obtain ⟨_, _, hpos3, _⟩ := hp3 ⟨p.1, hp_icc⟩
+    rw [← rscdtTransform_posCdt r s₁ ⟨p.1, hp_icc⟩,
+      ← rscdtTransform_posCdt r s₂ ⟨p.1, hp_icc⟩,
+      ← rscdtTransform_posCdt r s₃ ⟨p.1, hp_icc⟩,
+      hpos1 p.2, hpos2 p.2, hpos3 p.2]
+    split_ifs with hpos_mass
+    · exact (hcb_eq ⟨p.1, hp_icc⟩ ((rscdtTransform r φ ⟨p.1, hp_icc⟩).posCdt p.2)).symm
+    · ring
+  have hneg_lp : lam • toRadonRefLp r (fun p : ℝ × ℝ ↦
+        cdt1D (negPart (radon2D s₁ p.1)) (radon2D r p.1) p.2) +
+      (1 - lam) • toRadonRefLp r (fun p : ℝ × ℝ ↦
+        cdt1D (negPart (radon2D s₂ p.1)) (radon2D r p.1) p.2) =
+      toRadonRefLp r (fun p : ℝ × ℝ ↦
+        cdt1D (negPart (radon2D s₃ p.1)) (radon2D r p.1) p.2) := by
+    rw [toRadonRefLp_eq_toLp hm₁n, toRadonRefLp_eq_toLp hm₂n, toRadonRefLp_eq_toLp hm₃n]
+    refine Lp.ext ?_
+    have hae_sum : (((lam • hm₁n.toLp _ + (1 - lam) • hm₂n.toLp _ :
+        Lp ℝ 2 (radonRefMeasure r)) : ℝ × ℝ → ℝ)) =ᵐ[radonRefMeasure r]
+        fun p : ℝ × ℝ ↦
+          lam * cdt1D (negPart (radon2D s₁ p.1)) (radon2D r p.1) p.2 +
+            (1 - lam) * cdt1D (negPart (radon2D s₂ p.1)) (radon2D r p.1) p.2 := by
+      filter_upwards [Lp.coeFn_add (lam • hm₁n.toLp _) ((1 - lam) • hm₂n.toLp _),
+        Lp.coeFn_smul lam (hm₁n.toLp _), Lp.coeFn_smul (1 - lam) (hm₂n.toLp _),
+        hm₁n.coeFn_toLp, hm₂n.coeFn_toLp] with p had hs1 hs2 h1p h2p
+      simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul] at had hs1 hs2 ⊢
+      rw [had, hs1, hs2, h1p, h2p]
+    filter_upwards [hae_sum, hm₃n.coeFn_toLp, hae_icc] with p hsum_p h3p hp_icc
+    rw [hsum_p, h3p]
+    obtain ⟨_, _, _, hneg1⟩ := hp1 ⟨p.1, hp_icc⟩
+    obtain ⟨_, _, _, hneg2⟩ := hp2 ⟨p.1, hp_icc⟩
+    obtain ⟨_, _, _, hneg3⟩ := hp3 ⟨p.1, hp_icc⟩
+    rw [← rscdtTransform_negCdt r s₁ ⟨p.1, hp_icc⟩,
+      ← rscdtTransform_negCdt r s₂ ⟨p.1, hp_icc⟩,
+      ← rscdtTransform_negCdt r s₃ ⟨p.1, hp_icc⟩,
+      hneg1 p.2, hneg2 p.2, hneg3 p.2]
+    split_ifs with hneg_mass
+    · exact (hcb_eq ⟨p.1, hp_icc⟩ ((rscdtTransform r φ ⟨p.1, hp_icc⟩).negCdt p.2)).symm
+    · ring
+  have hpos_na : lam • toAngleLp (fun θ : ℝ ↦ ∫ u : ℝ, posPart (radon2D s₁ θ) u) +
+      (1 - lam) • toAngleLp (fun θ : ℝ ↦ ∫ u : ℝ, posPart (radon2D s₂ θ) u) =
+      toAngleLp (fun θ : ℝ ↦ ∫ u : ℝ, posPart (radon2D s₃ θ) u) := by
+    rw [toAngleLp_eq_toLp hma₁p, toAngleLp_eq_toLp hma₂p, toAngleLp_eq_toLp hma₃p]
+    refine Lp.ext ?_
+    have hae_sum : (((lam • hma₁p.toLp _ + (1 - lam) • hma₂p.toLp _ :
+        Lp ℝ 2 angleMeasure) : ℝ → ℝ)) =ᵐ[angleMeasure]
+        fun θ : ℝ ↦
+          lam * (∫ u : ℝ, posPart (radon2D s₁ θ) u) +
+            (1 - lam) * (∫ u : ℝ, posPart (radon2D s₂ θ) u) := by
+      filter_upwards [Lp.coeFn_add (lam • hma₁p.toLp _) ((1 - lam) • hma₂p.toLp _),
+        Lp.coeFn_smul lam (hma₁p.toLp _), Lp.coeFn_smul (1 - lam) (hma₂p.toLp _),
+        hma₁p.coeFn_toLp, hma₂p.coeFn_toLp] with θ had hs1 hs2 h1p h2p
+      simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul] at had hs1 hs2 ⊢
+      rw [had, hs1, hs2, h1p, h2p]
+    filter_upwards [hae_sum, hma₃p.coeFn_toLp, ae_restrict_mem measurableSet_Icc]
+      with θ hsum_θ h3θ hθ_icc
+    rw [hsum_θ, h3θ]
+    obtain ⟨hpn1, _⟩ := hp1 ⟨θ, hθ_icc⟩
+    obtain ⟨hpn2, _⟩ := hp2 ⟨θ, hθ_icc⟩
+    obtain ⟨hpn3, _⟩ := hp3 ⟨θ, hθ_icc⟩
+    rw [← rscdtTransform_posNorm r s₁ ⟨θ, hθ_icc⟩,
+      ← rscdtTransform_posNorm r s₂ ⟨θ, hθ_icc⟩,
+      ← rscdtTransform_posNorm r s₃ ⟨θ, hθ_icc⟩,
+      hpn1, hpn2, hpn3]
+    ring
+  have hneg_na : lam • toAngleLp (fun θ : ℝ ↦ ∫ u : ℝ, negPart (radon2D s₁ θ) u) +
+      (1 - lam) • toAngleLp (fun θ : ℝ ↦ ∫ u : ℝ, negPart (radon2D s₂ θ) u) =
+      toAngleLp (fun θ : ℝ ↦ ∫ u : ℝ, negPart (radon2D s₃ θ) u) := by
+    rw [toAngleLp_eq_toLp hma₁n, toAngleLp_eq_toLp hma₂n, toAngleLp_eq_toLp hma₃n]
+    refine Lp.ext ?_
+    have hae_sum : (((lam • hma₁n.toLp _ + (1 - lam) • hma₂n.toLp _ :
+        Lp ℝ 2 angleMeasure) : ℝ → ℝ)) =ᵐ[angleMeasure]
+        fun θ : ℝ ↦
+          lam * (∫ u : ℝ, negPart (radon2D s₁ θ) u) +
+            (1 - lam) * (∫ u : ℝ, negPart (radon2D s₂ θ) u) := by
+      filter_upwards [Lp.coeFn_add (lam • hma₁n.toLp _) ((1 - lam) • hma₂n.toLp _),
+        Lp.coeFn_smul lam (hma₁n.toLp _), Lp.coeFn_smul (1 - lam) (hma₂n.toLp _),
+        hma₁n.coeFn_toLp, hma₂n.coeFn_toLp] with θ had hs1 hs2 h1p h2p
+      simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul] at had hs1 hs2 ⊢
+      rw [had, hs1, hs2, h1p, h2p]
+    filter_upwards [hae_sum, hma₃n.coeFn_toLp, ae_restrict_mem measurableSet_Icc]
+      with θ hsum_θ h3θ hθ_icc
+    rw [hsum_θ, h3θ]
+    obtain ⟨_, hnn1, _⟩ := hp1 ⟨θ, hθ_icc⟩
+    obtain ⟨_, hnn2, _⟩ := hp2 ⟨θ, hθ_icc⟩
+    obtain ⟨_, hnn3, _⟩ := hp3 ⟨θ, hθ_icc⟩
+    rw [← rscdtTransform_negNorm r s₁ ⟨θ, hθ_icc⟩,
+      ← rscdtTransform_negNorm r s₂ ⟨θ, hθ_icc⟩,
+      ← rscdtTransform_negNorm r s₃ ⟨θ, hθ_icc⟩,
+      hnn1, hnn2, hnn3]
+    ring
+  rw [toRscdtHilbert_def, toRscdtHilbert_def, toRscdtHilbert_def]
+  apply WithLp.ofLp_injective
+  refine Prod.ext ?_ ?_
+  · apply WithLp.ofLp_injective
+    exact Prod.ext hpos_lp hpos_na
+  · apply WithLp.ofLp_injective
+    exact Prod.ext hneg_lp hneg_na
+
+/-- General Hilbert-space convexification inside `RscdtHilbert r` (Section 4.2, `main.tex:826`):
+for any `AngleDiffeoFamily` subset `H` whose inverse image `(H_R)⁻¹` in `AngleBijectionFamily` is
+convex and whose elements admit finite-energy Radon-range realizations,
+`rscdtHilbertClass r (signalClass2D φ H)` is convex in `RscdtHilbert r`. -/
+theorem convex_toRscdtHilbert_of_inv_convex {r φ : ℝ × ℝ → ℝ} (H : Set AngleDiffeoFamily)
+    (hr_nonneg : ∀ xy, 0 ≤ r xy)
+    (hr_pos : ∀ θ ∈ Set.Icc (0 : ℝ) Real.pi, ∀ t : ℝ, 0 < radon2D r θ t)
+    (hr_int : Integrable r volume) (hr_pos_int : 0 < ∫ xy, r xy)
+    (hφ_int : Integrable φ volume)
+    (hinv_conv : IsConvexAngleSet (Inv.inv '' (AngleDiffeoFamily.toBijectionFamily '' H)))
+    (hrange : ∀ g ∈ H, ∃ s : ℝ × ℝ → ℝ, HasFiniteSlicedEnergy s ∧
+      ∀ (θ : Set.Icc (0 : ℝ) Real.pi) (t : ℝ),
+        radon2D s θ.1 t = deriv (g.slice θ) t * radon2D φ θ.1 (g.slice θ t)) :
+    Convex ℝ (rscdtHilbertClass r (signalClass2D φ H)) := by
+  rintro _ ⟨s₁, hs₁_cls, rfl⟩ _ ⟨s₂, hs₂_cls, rfl⟩ lam b h0 hb hsum
+  rcases (mem_rscdtClassImage_iff φ H s₁).mp (by simpa only [signalClass2D_def] using hs₁_cls)
+    with ⟨_, g₁, hg₁, hsg₁⟩
+  rcases (mem_rscdtClassImage_iff φ H s₂).mp (by simpa only [signalClass2D_def] using hs₂_cls)
+    with ⟨_, g₂, hg₂, hsg₂⟩
+  have h1 : lam ≤ 1 := by linarith
+  have hb_eq : b = 1 - lam := by linarith
+  subst hb_eq
+  have hg₁_inv : g₁.toBijectionFamily⁻¹ ∈
+      Inv.inv '' (AngleDiffeoFamily.toBijectionFamily '' H) :=
+    ⟨g₁.toBijectionFamily, ⟨g₁, hg₁, rfl⟩, rfl⟩
+  have hg₂_inv : g₂.toBijectionFamily⁻¹ ∈
+      Inv.inv '' (AngleDiffeoFamily.toBijectionFamily '' H) :=
+    ⟨g₂.toBijectionFamily, ⟨g₂, hg₂, rfl⟩, rfl⟩
+  rw [isConvexAngleSet_def] at hinv_conv
+  rcases hinv_conv _ _ hg₁_inv hg₂_inv h0 h1 with ⟨p, ⟨g₃, hg₃_mem, rfl⟩, hp_eq⟩
+  have hcb_eq : ∀ (θ : Set.Icc (0 : ℝ) Real.pi) (t : ℝ),
+      (g₃.slice θ).symm t =
+        lam * (g₁.slice θ).symm t + (1 - lam) * (g₂.slice θ).symm t := by
+    intro θ t
+    have hslice := congrArg (fun q : AngleBijectionFamily ↦ q.slice θ t) hp_eq
+    simp only [AngleBijectionFamily.inv_slice, IncreasingBijection1D.inv_eq_symm,
+      AngleDiffeoFamily.toBijectionFamily_slice, IncreasingDiffeo1D.toBijection_symm_apply,
+      AngleBijectionFamily.convexComb_slice, IncreasingBijection1D.convexComb_apply] at hslice
+    exact hslice
+  obtain ⟨s₁', hs₁'_en, hsg₁'⟩ := hrange g₁ hg₁
+  obtain ⟨s₂', hs₂'_en, hsg₂'⟩ := hrange g₂ hg₂
+  obtain ⟨s₃, hs₃_en, hsg₃⟩ := hrange g₃ hg₃_mem
+  have hs₁_eq : toRscdtHilbert r s₁ = toRscdtHilbert r s₁' :=
+    toRscdtHilbert_congr_radon2D hr_int fun θ hθ t ↦ by
+      rw [hsg₁ ⟨θ, hθ⟩ t, hsg₁' ⟨θ, hθ⟩ t]
+  have hs₂_eq : toRscdtHilbert r s₂ = toRscdtHilbert r s₂' :=
+    toRscdtHilbert_congr_radon2D hr_int fun θ hθ t ↦ by
+      rw [hsg₂ ⟨θ, hθ⟩ t, hsg₂' ⟨θ, hθ⟩ t]
+  refine ⟨s₃, ?_, ?_⟩
+  · rw [signalClass2D_def, mem_rscdtClassImage_iff]
+    exact ⟨((hasFiniteSlicedEnergy_iff s₃).mp hs₃_en).1, g₃, hg₃_mem, hsg₃⟩
+  · rw [hs₁_eq, hs₂_eq]
+    exact (toRscdtHilbert_convexComb_eq hr_nonneg hr_pos hr_int hr_pos_int hφ_int
+      hs₁'_en hs₂'_en hs₃_en hsg₁' hsg₂' hsg₃ hcb_eq).symm
+
+/-- Hilbert-space convexification for any `ConvexSubgroup` `H_R` of `AngleBijectionFamily`
+(Section 4.2, `main.tex:826`): `rscdtHilbertClass r (signalClass2D φ H)` is convex inside
+`RscdtHilbert r` for any lift `H ⊆ AngleDiffeoFamily` realizing `H_R` whose elements admit
+finite-energy Radon-range realizations. -/
+theorem convex_toRscdtHilbert_of_convexSubgroup {r φ : ℝ × ℝ → ℝ} (H_R : ConvexSubgroup)
+    (H : Set AngleDiffeoFamily)
+    (hH : AngleDiffeoFamily.toBijectionFamily '' H = (H_R : Set AngleBijectionFamily))
+    (hr_nonneg : ∀ xy, 0 ≤ r xy)
+    (hr_pos : ∀ θ ∈ Set.Icc (0 : ℝ) Real.pi, ∀ t : ℝ, 0 < radon2D r θ t)
+    (hr_int : Integrable r volume) (hr_pos_int : 0 < ∫ xy, r xy)
+    (hφ_int : Integrable φ volume)
+    (hrange : ∀ g ∈ H, ∃ s : ℝ × ℝ → ℝ, HasFiniteSlicedEnergy s ∧
+      ∀ (θ : Set.Icc (0 : ℝ) Real.pi) (t : ℝ),
+        radon2D s θ.1 t = deriv (g.slice θ) t * radon2D φ θ.1 (g.slice θ t)) :
+    Convex ℝ (rscdtHilbertClass r (signalClass2D φ H)) := by
+  have hinv_conv : IsConvexAngleSet (Inv.inv '' (AngleDiffeoFamily.toBijectionFamily '' H)) := by
+    rw [hH]
+    exact H_R.inv_isConvex
+  exact convex_toRscdtHilbert_of_inv_convex H hr_nonneg hr_pos hr_int hr_pos_int hφ_int
+    hinv_conv hrange
 
 /-- Convexity of the Hilbert-space RSCDT image `rscdtHilbertClass r (affineSignalClass2D φ)` inside
 `RscdtHilbert r` (Section 4.2, `main.tex:826`): because the convexification identity holds
@@ -524,180 +845,22 @@ theorem convex_toRscdtHilbert_affineSignalClass2D {r φ : ℝ × ℝ → ℝ}
   have hs₃_en : HasFiniteSlicedEnergy s₃fn :=
     affineSignalClass2D_hasFiniteSlicedEnergy hφ ⟨a₃, b₃₁, b₃₂, ha₃, rfl⟩
   have hcb_eq : ∀ (θ : Set.Icc (0 : ℝ) Real.pi) (t : ℝ),
-      (g₃.slice θ).symm t = lam * (g₁.slice θ).symm t + (1 - lam) * (g₂.slice θ).symm t := by
+      (g₃.slice θ).symm t =
+        lam * (g₁.slice θ).symm t + (1 - lam) * (g₂.slice θ).symm t := by
     intro θ t
     have hsymm := congrArg (fun p : AngleBijectionFamily ↦ (p⁻¹).slice θ t) hinv_eq
     simp only [inv_inv, AngleBijectionFamily.inv_slice, IncreasingBijection1D.inv_eq_symm,
       AngleDiffeoFamily.toBijectionFamily_slice, IncreasingDiffeo1D.toBijection_symm_apply,
       AngleBijectionFamily.convexComb_slice, IncreasingBijection1D.convexComb_apply] at hsymm
     exact hsymm.symm
-  have hp1 := fun θ ↦ rscdtTransform_comp_diffeo_piecewise g₁ hr_pos hr_int hφ.1
-    (radon2D_comp_affineAngleFamily ha₁ b₁₁ b₁₂ φ) θ
-  have hp2 := fun θ ↦ rscdtTransform_comp_diffeo_piecewise g₂ hr_pos hr_int hφ.1
-    (radon2D_comp_affineAngleFamily ha₂ b₂₁ b₂₂ φ) θ
-  have hp3 := fun θ ↦ rscdtTransform_comp_diffeo_piecewise g₃ hr_pos hr_int hφ.1
-    (radon2D_comp_affineAngleFamily ha₃ b₃₁ b₃₂ φ) θ
   refine ⟨s₃fn, ⟨a₃, b₃₁, b₃₂, ha₃, rfl⟩, ?_⟩
-  have hm₁p := memLp_radonRef_posCdt hr_nonneg hr_int hr_pos_int hs₁_en
-  have hm₂p := memLp_radonRef_posCdt hr_nonneg hr_int hr_pos_int hs₂_en
-  have hm₃p := memLp_radonRef_posCdt hr_nonneg hr_int hr_pos_int hs₃_en
-  have hm₁n := memLp_radonRef_negCdt hr_nonneg hr_int hr_pos_int hs₁_en
-  have hm₂n := memLp_radonRef_negCdt hr_nonneg hr_int hr_pos_int hs₂_en
-  have hm₃n := memLp_radonRef_negCdt hr_nonneg hr_int hr_pos_int hs₃_en
-  have hma₁p := memLp_angle_posNorm hs₁_en.1
-  have hma₂p := memLp_angle_posNorm hs₂_en.1
-  have hma₃p := memLp_angle_posNorm hs₃_en.1
-  have hma₁n := memLp_angle_negNorm hs₁_en.1
-  have hma₂n := memLp_angle_negNorm hs₂_en.1
-  have hma₃n := memLp_angle_negNorm hs₃_en.1
-  have hpos_lp : lam • toRadonRefLp r (fun p : ℝ × ℝ ↦
-        cdt1D (posPart (radon2D s₁fn p.1)) (radon2D r p.1) p.2) +
-      (1 - lam) • toRadonRefLp r (fun p : ℝ × ℝ ↦
-        cdt1D (posPart (radon2D s₂fn p.1)) (radon2D r p.1) p.2) =
-      toRadonRefLp r (fun p : ℝ × ℝ ↦
-        cdt1D (posPart (radon2D s₃fn p.1)) (radon2D r p.1) p.2) := by
-    rw [toRadonRefLp_eq_toLp hm₁p, toRadonRefLp_eq_toLp hm₂p, toRadonRefLp_eq_toLp hm₃p]
-    refine Lp.ext ?_
-    have hae_sum : (((lam • hm₁p.toLp _ + (1 - lam) • hm₂p.toLp _ :
-        Lp ℝ 2 (radonRefMeasure r)) : ℝ × ℝ → ℝ)) =ᵐ[radonRefMeasure r]
-        fun p : ℝ × ℝ ↦
-          lam * cdt1D (posPart (radon2D s₁fn p.1)) (radon2D r p.1) p.2 +
-            (1 - lam) * cdt1D (posPart (radon2D s₂fn p.1)) (radon2D r p.1) p.2 := by
-      filter_upwards [Lp.coeFn_add (lam • hm₁p.toLp _) ((1 - lam) • hm₂p.toLp _),
-        Lp.coeFn_smul lam (hm₁p.toLp _), Lp.coeFn_smul (1 - lam) (hm₂p.toLp _),
-        hm₁p.coeFn_toLp, hm₂p.coeFn_toLp] with p had hs1 hs2 h1p h2p
-      simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul] at had hs1 hs2 ⊢
-      rw [had, hs1, hs2, h1p, h2p]
-    have hae_icc : ∀ᵐ p : ℝ × ℝ ∂(radonRefMeasure r), p.1 ∈ Set.Icc (0 : ℝ) Real.pi := by
-      have hd_eq : (fun p : ℝ × ℝ ↦
-          ENNReal.ofReal (radon2D r p.1 p.2 / ∫ u : ℝ, radon2D r p.1 u)) =
-          fun p : ℝ × ℝ ↦ ENNReal.ofReal (radon2D r p.1 p.2 / ∫ xy : ℝ × ℝ, r xy) := by
-        ext p; rw [radon2D_integral_eq hr_int p.1]
-      have hd_meas : AEMeasurable (fun p : ℝ × ℝ ↦
-          ENNReal.ofReal (radon2D r p.1 p.2 / ∫ u : ℝ, radon2D r p.1 u)) radonStripMeasure := by
-        rw [hd_eq]
-        exact ((aestronglyMeasurable_radon2D hr_int.aestronglyMeasurable).aemeasurable.div_const
-          _).ennreal_ofReal
-      rw [radonRefMeasure_def, ae_withDensity_iff' hd_meas]
-      have hfst : ∀ᵐ p : ℝ × ℝ ∂radonStripMeasure, p.1 ∈ Set.Icc (0 : ℝ) Real.pi :=
-        Measure.quasiMeasurePreserving_fst.ae (ae_restrict_mem measurableSet_Icc)
-      exact hfst.mono fun p hp _ ↦ hp
-    filter_upwards [hae_sum, hm₃p.coeFn_toLp, hae_icc] with p hsum_p h3p hp_icc
-    rw [hsum_p, h3p]
-    obtain ⟨_, _, hpos1, _⟩ := hp1 ⟨p.1, hp_icc⟩
-    obtain ⟨_, _, hpos2, _⟩ := hp2 ⟨p.1, hp_icc⟩
-    obtain ⟨_, _, hpos3, _⟩ := hp3 ⟨p.1, hp_icc⟩
-    change lam * (rscdtTransform r s₁fn ⟨p.1, hp_icc⟩).posCdt p.2 +
-        (1 - lam) * (rscdtTransform r s₂fn ⟨p.1, hp_icc⟩).posCdt p.2 =
-      (rscdtTransform r s₃fn ⟨p.1, hp_icc⟩).posCdt p.2
-    rw [hpos1 p.2, hpos2 p.2, hpos3 p.2]
-    split_ifs with hpos_mass
-    · exact (hcb_eq ⟨p.1, hp_icc⟩ ((rscdtTransform r φ ⟨p.1, hp_icc⟩).posCdt p.2)).symm
-    · ring
-  have hneg_lp : lam • toRadonRefLp r (fun p : ℝ × ℝ ↦
-        cdt1D (negPart (radon2D s₁fn p.1)) (radon2D r p.1) p.2) +
-      (1 - lam) • toRadonRefLp r (fun p : ℝ × ℝ ↦
-        cdt1D (negPart (radon2D s₂fn p.1)) (radon2D r p.1) p.2) =
-      toRadonRefLp r (fun p : ℝ × ℝ ↦
-        cdt1D (negPart (radon2D s₃fn p.1)) (radon2D r p.1) p.2) := by
-    rw [toRadonRefLp_eq_toLp hm₁n, toRadonRefLp_eq_toLp hm₂n, toRadonRefLp_eq_toLp hm₃n]
-    refine Lp.ext ?_
-    have hae_sum : (((lam • hm₁n.toLp _ + (1 - lam) • hm₂n.toLp _ :
-        Lp ℝ 2 (radonRefMeasure r)) : ℝ × ℝ → ℝ)) =ᵐ[radonRefMeasure r]
-        fun p : ℝ × ℝ ↦
-          lam * cdt1D (negPart (radon2D s₁fn p.1)) (radon2D r p.1) p.2 +
-            (1 - lam) * cdt1D (negPart (radon2D s₂fn p.1)) (radon2D r p.1) p.2 := by
-      filter_upwards [Lp.coeFn_add (lam • hm₁n.toLp _) ((1 - lam) • hm₂n.toLp _),
-        Lp.coeFn_smul lam (hm₁n.toLp _), Lp.coeFn_smul (1 - lam) (hm₂n.toLp _),
-        hm₁n.coeFn_toLp, hm₂n.coeFn_toLp] with p had hs1 hs2 h1p h2p
-      simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul] at had hs1 hs2 ⊢
-      rw [had, hs1, hs2, h1p, h2p]
-    have hae_icc : ∀ᵐ p : ℝ × ℝ ∂(radonRefMeasure r), p.1 ∈ Set.Icc (0 : ℝ) Real.pi := by
-      have hd_eq : (fun p : ℝ × ℝ ↦
-          ENNReal.ofReal (radon2D r p.1 p.2 / ∫ u : ℝ, radon2D r p.1 u)) =
-          fun p : ℝ × ℝ ↦ ENNReal.ofReal (radon2D r p.1 p.2 / ∫ xy : ℝ × ℝ, r xy) := by
-        ext p; rw [radon2D_integral_eq hr_int p.1]
-      have hd_meas : AEMeasurable (fun p : ℝ × ℝ ↦
-          ENNReal.ofReal (radon2D r p.1 p.2 / ∫ u : ℝ, radon2D r p.1 u)) radonStripMeasure := by
-        rw [hd_eq]
-        exact ((aestronglyMeasurable_radon2D hr_int.aestronglyMeasurable).aemeasurable.div_const
-          _).ennreal_ofReal
-      rw [radonRefMeasure_def, ae_withDensity_iff' hd_meas]
-      have hfst : ∀ᵐ p : ℝ × ℝ ∂radonStripMeasure, p.1 ∈ Set.Icc (0 : ℝ) Real.pi :=
-        Measure.quasiMeasurePreserving_fst.ae (ae_restrict_mem measurableSet_Icc)
-      exact hfst.mono fun p hp _ ↦ hp
-    filter_upwards [hae_sum, hm₃n.coeFn_toLp, hae_icc] with p hsum_p h3p hp_icc
-    rw [hsum_p, h3p]
-    obtain ⟨_, _, _, hneg1⟩ := hp1 ⟨p.1, hp_icc⟩
-    obtain ⟨_, _, _, hneg2⟩ := hp2 ⟨p.1, hp_icc⟩
-    obtain ⟨_, _, _, hneg3⟩ := hp3 ⟨p.1, hp_icc⟩
-    change lam * (rscdtTransform r s₁fn ⟨p.1, hp_icc⟩).negCdt p.2 +
-        (1 - lam) * (rscdtTransform r s₂fn ⟨p.1, hp_icc⟩).negCdt p.2 =
-      (rscdtTransform r s₃fn ⟨p.1, hp_icc⟩).negCdt p.2
-    rw [hneg1 p.2, hneg2 p.2, hneg3 p.2]
-    split_ifs with hneg_mass
-    · exact (hcb_eq ⟨p.1, hp_icc⟩ ((rscdtTransform r φ ⟨p.1, hp_icc⟩).negCdt p.2)).symm
-    · ring
-  have hpos_na : lam • toAngleLp (fun θ : ℝ ↦ ∫ u : ℝ, posPart (radon2D s₁fn θ) u) +
-      (1 - lam) • toAngleLp (fun θ : ℝ ↦ ∫ u : ℝ, posPart (radon2D s₂fn θ) u) =
-      toAngleLp (fun θ : ℝ ↦ ∫ u : ℝ, posPart (radon2D s₃fn θ) u) := by
-    rw [toAngleLp_eq_toLp hma₁p, toAngleLp_eq_toLp hma₂p, toAngleLp_eq_toLp hma₃p]
-    refine Lp.ext ?_
-    have hae_sum : (((lam • hma₁p.toLp _ + (1 - lam) • hma₂p.toLp _ :
-        Lp ℝ 2 angleMeasure) : ℝ → ℝ)) =ᵐ[angleMeasure]
-        fun θ : ℝ ↦
-          lam * (∫ u : ℝ, posPart (radon2D s₁fn θ) u) +
-            (1 - lam) * (∫ u : ℝ, posPart (radon2D s₂fn θ) u) := by
-      filter_upwards [Lp.coeFn_add (lam • hma₁p.toLp _) ((1 - lam) • hma₂p.toLp _),
-        Lp.coeFn_smul lam (hma₁p.toLp _), Lp.coeFn_smul (1 - lam) (hma₂p.toLp _),
-        hma₁p.coeFn_toLp, hma₂p.coeFn_toLp] with θ had hs1 hs2 h1p h2p
-      simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul] at had hs1 hs2 ⊢
-      rw [had, hs1, hs2, h1p, h2p]
-    filter_upwards [hae_sum, hma₃p.coeFn_toLp, ae_restrict_mem measurableSet_Icc]
-      with θ hsum_θ h3θ hθ_icc
-    rw [hsum_θ, h3θ]
-    obtain ⟨hpn1, _⟩ := hp1 ⟨θ, hθ_icc⟩
-    obtain ⟨hpn2, _⟩ := hp2 ⟨θ, hθ_icc⟩
-    obtain ⟨hpn3, _⟩ := hp3 ⟨θ, hθ_icc⟩
-    change lam * (rscdtTransform r s₁fn ⟨θ, hθ_icc⟩).posNorm +
-        (1 - lam) * (rscdtTransform r s₂fn ⟨θ, hθ_icc⟩).posNorm =
-      (rscdtTransform r s₃fn ⟨θ, hθ_icc⟩).posNorm
-    rw [hpn1, hpn2, hpn3]
-    ring
-  have hneg_na : lam • toAngleLp (fun θ : ℝ ↦ ∫ u : ℝ, negPart (radon2D s₁fn θ) u) +
-      (1 - lam) • toAngleLp (fun θ : ℝ ↦ ∫ u : ℝ, negPart (radon2D s₂fn θ) u) =
-      toAngleLp (fun θ : ℝ ↦ ∫ u : ℝ, negPart (radon2D s₃fn θ) u) := by
-    rw [toAngleLp_eq_toLp hma₁n, toAngleLp_eq_toLp hma₂n, toAngleLp_eq_toLp hma₃n]
-    refine Lp.ext ?_
-    have hae_sum : (((lam • hma₁n.toLp _ + (1 - lam) • hma₂n.toLp _ :
-        Lp ℝ 2 angleMeasure) : ℝ → ℝ)) =ᵐ[angleMeasure]
-        fun θ : ℝ ↦
-          lam * (∫ u : ℝ, negPart (radon2D s₁fn θ) u) +
-            (1 - lam) * (∫ u : ℝ, negPart (radon2D s₂fn θ) u) := by
-      filter_upwards [Lp.coeFn_add (lam • hma₁n.toLp _) ((1 - lam) • hma₂n.toLp _),
-        Lp.coeFn_smul lam (hma₁n.toLp _), Lp.coeFn_smul (1 - lam) (hma₂n.toLp _),
-        hma₁n.coeFn_toLp, hma₂n.coeFn_toLp] with θ had hs1 hs2 h1p h2p
-      simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul] at had hs1 hs2 ⊢
-      rw [had, hs1, hs2, h1p, h2p]
-    filter_upwards [hae_sum, hma₃n.coeFn_toLp, ae_restrict_mem measurableSet_Icc]
-      with θ hsum_θ h3θ hθ_icc
-    rw [hsum_θ, h3θ]
-    obtain ⟨_, hnn1, _⟩ := hp1 ⟨θ, hθ_icc⟩
-    obtain ⟨_, hnn2, _⟩ := hp2 ⟨θ, hθ_icc⟩
-    obtain ⟨_, hnn3, _⟩ := hp3 ⟨θ, hθ_icc⟩
-    change lam * (rscdtTransform r s₁fn ⟨θ, hθ_icc⟩).negNorm +
-        (1 - lam) * (rscdtTransform r s₂fn ⟨θ, hθ_icc⟩).negNorm =
-      (rscdtTransform r s₃fn ⟨θ, hθ_icc⟩).negNorm
-    rw [hnn1, hnn2, hnn3]
-    ring
-  rw [toRscdtHilbert_def, toRscdtHilbert_def, toRscdtHilbert_def]
-  symm
-  apply WithLp.ofLp_injective
-  refine Prod.ext ?_ ?_
-  · apply WithLp.ofLp_injective
-    exact Prod.ext hpos_lp hpos_na
-  · apply WithLp.ofLp_injective
-    exact Prod.ext hneg_lp hneg_na
+  exact (toRscdtHilbert_convexComb_eq hr_nonneg hr_pos hr_int hr_pos_int
+    ((hasFiniteSlicedEnergy_iff φ).mp hφ).1
+    hs₁_en hs₂_en hs₃_en
+    (radon2D_comp_affineAngleFamily ha₁ b₁₁ b₁₂ φ)
+    (radon2D_comp_affineAngleFamily ha₂ b₂₁ b₂₂ φ)
+    (radon2D_comp_affineAngleFamily ha₃ b₃₁ b₃₂ φ)
+    hcb_eq).symm
 
 end AffineEnergyAndHilbertConvexity
 
@@ -715,7 +878,7 @@ theorem hasOrthogonalProjection_span_range {r : ℝ × ℝ → ℝ} {ι : Type*}
     (Submodule.isClosed_of_finiteDimensional _)
 
 /-- Orthonormal-basis projector matrix representation `A = B Bᵀ = ∑ i, rankOne ℝ b_i b_i`
-(eq. `\label{eq:test_alg}`, `main.tex:844–847`). -/
+(eq. (4.5), `main.tex:844–847`). -/
 theorem starProjection_eq_sum_rankOne_orthonormalBasis {r : ℝ × ℝ → ℝ} {ι : Type*} [Fintype ι]
     {U : Submodule ℝ (RscdtHilbert r)} [U.HasOrthogonalProjection]
     (b : OrthonormalBasis ι ℝ U) :
@@ -748,8 +911,8 @@ theorem infDist_span_eq_norm_sub_starProjection {r : ℝ × ℝ → ℝ}
     rw [← U.dist_starProjection_eq_infDist x, dist_eq_norm]
   exact ⟨h, congrArg (fun t : ℝ ↦ t ^ 2) h⟩
 
-/-- Exact RSCDT-NS classification guarantee (Section 4.2, eqs. `\label{eq:soln1}` and
-`\label{eq:test_alg}`, `main.tex:831–847`): when a test embedding `x` belongs to class-`k`
+/-- Exact RSCDT-NS classification guarantee (Section 4.2, eqs. (4.4) and
+(4.5), `main.tex:831–847`): when a test embedding `x` belongs to class-`k`
 subspace `U k` and does not belong to any distinct closed subspace `U p` (`p ≠ k`), its orthogonal
 projection residual onto `U k` is zero while every other class `p ≠ k` has strictly positive
 residual `0 < ‖x - (U p).starProjection x‖^2 = Metric.infDist x (U p)^2`. -/
@@ -782,6 +945,7 @@ section SimulatedSignedWitness
 
 /-- Compactly supported circular bump blob centered at `(c₁, c₂)` of radius `1`:
 `max 0 (1 - ((x - c₁)² + (y - c₂)²))`. -/
+@[nolint defsWithUnderscore]
 def simBlob (c₁ c₂ : ℝ) (xy : ℝ × ℝ) : ℝ :=
   max 0 (1 - ((xy.1 - c₁) ^ 2 + (xy.2 - c₂) ^ 2))
 
@@ -815,12 +979,14 @@ private lemma simBlob_hasCompactSupport (c₁ c₂ : ℝ) : HasCompactSupport (s
 
 /-- Simulated Class 1 three-blob signed image template (`Section 5.1`, `figures/IMG_Sim.png`):
 two positive circular blobs at `(-3, 0)` and `(3, 0)` and one negative circular blob at `(0, 3)`. -/
+@[nolint defsWithUnderscore]
 def simClass1Template (xy : ℝ × ℝ) : ℝ :=
   simBlob (-3) 0 xy + simBlob 3 0 xy - simBlob 0 3 xy
 
 /-- Simulated Class 2 three-blob signed image template (`Section 5.1`, `figures/IMG_Sim.png`):
 sign-negated template `φ₂ = -φ₁` with two negative circular blobs and one positive circular blob,
 satisfying `|φ₂| = |φ₁|` everywhere while separating signed classes. -/
+@[nolint defsWithUnderscore]
 def simClass2Template (xy : ℝ × ℝ) : ℝ :=
   -simClass1Template xy
 
@@ -984,9 +1150,9 @@ theorem disjoint_affineSignalClass2D_simClass :
   rw [Set.disjoint_left]
   rintro s ⟨a₁, b₁₁, b₁₂, ha₁, hs₁⟩ ⟨a₂, b₂₁, b₂₂, ha₂, hs₂⟩
   have h1 : (∫ xy : ℝ × ℝ, s xy) = ∫ xy : ℝ × ℝ, simClass1Template xy := by
-    rw [hs₁]; exact hint_aff ha₁ simClass1Template hf1.1
+    rw [hs₁]; exact hint_aff ha₁ simClass1Template ((hasFiniteSlicedEnergy_iff _).mp hf1).1
   have h2 : (∫ xy : ℝ × ℝ, s xy) = ∫ xy : ℝ × ℝ, simClass2Template xy := by
-    rw [hs₂]; exact hint_aff ha₂ simClass2Template hf2.1
+    rw [hs₂]; exact hint_aff ha₂ simClass2Template ((hasFiniteSlicedEnergy_iff _).mp hf2).1
   rw [h1, h2_eq] at h2
   linarith
 
@@ -1006,20 +1172,23 @@ theorem infDist_simClass1_span_simClass2_pos :
     rw [← hsp]
     exact hasOrthogonalProjection_span_range _
   obtain ⟨hf1, hf2, h1_pos, _⟩ := hasFiniteSlicedEnergy_and_integral_simClass
+  have hf1' := (hasFiniteSlicedEnergy_iff simClass1Template).mp hf1
+  have hf2' := (hasFiniteSlicedEnergy_iff simClass2Template).mp hf2
   have hnot : toRscdtHilbert r simClass1Template ∉ U₂ := by
     intro hmem
     rw [Submodule.mem_span_singleton] at hmem
     rcases hmem with ⟨c, hc⟩
+    rw [toRscdtHilbert_def, toRscdtHilbert_def] at hc
     have hpos_na : c • toAngleLp (fun θ : ℝ ↦ ∫ u : ℝ, posPart (radon2D simClass2Template θ) u) =
         toAngleLp (fun θ : ℝ ↦ ∫ u : ℝ, posPart (radon2D simClass1Template θ) u) :=
       congrArg (fun v : RscdtHilbert r ↦ (v.ofLp.1).ofLp.2) hc
     have hneg_na : c • toAngleLp (fun θ : ℝ ↦ ∫ u : ℝ, negPart (radon2D simClass2Template θ) u) =
         toAngleLp (fun θ : ℝ ↦ ∫ u : ℝ, negPart (radon2D simClass1Template θ) u) :=
       congrArg (fun v : RscdtHilbert r ↦ (v.ofLp.2).ofLp.2) hc
-    have hm1p := memLp_angle_posNorm hf1.1
-    have hm2p := memLp_angle_posNorm hf2.1
-    have hm1n := memLp_angle_negNorm hf1.1
-    have hm2n := memLp_angle_negNorm hf2.1
+    have hm1p := memLp_angle_posNorm hf1'.1
+    have hm2p := memLp_angle_posNorm hf2'.1
+    have hm1n := memLp_angle_negNorm hf1'.1
+    have hm2n := memLp_angle_negNorm hf2'.1
     rw [toAngleLp_eq_toLp hm1p, toAngleLp_eq_toLp hm2p] at hpos_na
     rw [toAngleLp_eq_toLp hm1n, toAngleLp_eq_toLp hm2n] at hneg_na
     have hae_pos : (fun θ : ℝ ↦ c * ∫ u : ℝ, posPart (radon2D simClass2Template θ) u) =ᵐ[
@@ -1067,12 +1236,12 @@ theorem infDist_simClass1_span_simClass2_pos :
     have hdiff : (∫ u : ℝ, posPart (radon2D simClass1Template θ) u) -
         (∫ u : ℝ, negPart (radon2D simClass1Template θ) u) =
         ∫ xy : ℝ × ℝ, simClass1Template xy := by
-      have hint_sl := integrable_radon2D hf1.1 θ
+      have hint_sl := integrable_radon2D hf1'.1 θ
       rw [← integral_sub (integrable_posPart hint_sl) (integrable_negPart hint_sl)]
       have heq : (fun u : ℝ ↦ posPart (radon2D simClass1Template θ) u -
           negPart (radon2D simClass1Template θ) u) = radon2D simClass1Template θ :=
         funext fun u ↦ posPart_sub_negPart _ u
-      rw [heq, radon2D_integral_eq hf1.1 θ]
+      rw [heq, radon2D_integral_eq hf1'.1 θ]
     have hp_nn : 0 ≤ ∫ u : ℝ, posPart (radon2D simClass1Template θ) u :=
       integral_posPart_nonneg _
     have hn_nn : 0 ≤ ∫ u : ℝ, negPart (radon2D simClass1Template θ) u :=

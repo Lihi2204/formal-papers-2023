@@ -148,7 +148,7 @@ variable {d : ℕ}
 /-- Membership in `D.toFinset`. -/
 theorem mem_toFinset_iff (D : TimeInterval d) {t : Fin (d + 1)} :
     t ∈ D.toFinset ↔ D.lo ≤ t ∧ t ≤ D.hi :=
-  Finset.mem_Icc
+  show t ∈ Finset.Icc D.lo D.hi ↔ D.lo ≤ t ∧ t ≤ D.hi from Finset.mem_Icc
 
 /-- `D.lo` belongs to `D.toFinset`. -/
 @[simp]
@@ -171,9 +171,8 @@ theorem card_toFinset (D : TimeInterval d) : D.toFinset.card = D.len := by
   omega
 
 /-- Every `TimeInterval` has positive length. -/
-theorem len_pos (D : TimeInterval d) : 0 < D.len := by
-  simp only [len]
-  omega
+theorem len_pos (D : TimeInterval d) : 0 < D.len :=
+  Nat.succ_pos (D.hi.val - D.lo.val)
 
 /-- `toFinset` is injective on `TimeInterval d`. -/
 theorem toFinset_injective : Function.Injective (toFinset (d := d)) := by
@@ -789,8 +788,8 @@ def InstanceFeasible (I : Instance J) : Prop :=
 
 /-- Characterization of `InstanceFeasible`. -/
 theorem instanceFeasible_iff (I : Instance J) :
-    InstanceFeasible I ↔ ∃ S : Schedule I, S.IsFeasible := by
-  exact Iff.rfl
+    InstanceFeasible I ↔ ∃ S : Schedule I, S.IsFeasible :=
+  show (∃ S : Schedule I, S.IsFeasible) ↔ _ from Iff.rfl
 
 /-- An instance of *deadline-scheduling-with-processor-bounds* is feasible if it admits a
 feasible schedule respecting `l` and `u`. -/
@@ -799,8 +798,8 @@ def BoundedInstanceFeasible (I : Instance J) (l u : Fin (I.horizon + 1) → ℕ)
 
 /-- Characterization of `BoundedInstanceFeasible`. -/
 theorem boundedInstanceFeasible_iff (I : Instance J) (l u : Fin (I.horizon + 1) → ℕ) :
-    BoundedInstanceFeasible I l u ↔ ∃ S : Schedule I, S.IsBoundedFeasible l u := by
-  exact Iff.rfl
+    BoundedInstanceFeasible I l u ↔ ∃ S : Schedule I, S.IsBoundedFeasible l u :=
+  show (∃ S : Schedule I, S.IsBoundedFeasible l u) ↔ _ from Iff.rfl
 
 /-- Total energy cost of a schedule `S`. -/
 noncomputable def cost (S : Schedule I) : ℝ :=
@@ -1022,8 +1021,7 @@ theorem exists_subset_density_gt_of_lt_peakDensity [Fintype J]
     · exact hall Q' hQ'sub hQ'ne
     · rw [Finset.not_nonempty_iff_eq_empty] at hQ'ne
       subst hQ'ne
-      simp only [density, Finset.card_empty, Nat.cast_zero, div_zero]
-      exact hx
+      simpa [density] using hx
   exact not_le_of_gt hlt hle
 
 end Instance
@@ -1210,6 +1208,21 @@ theorem IsFeasible.exists_busyCount_ge_of_peakDensity_gt [Fintype J] {S : Schedu
   linarith
 
 end Schedule
+
+attribute [nolint defsWithUnderscore]
+  TimeInterval.lo TimeInterval.hi TimeInterval.toFinset TimeInterval.len TimeInterval.singleton
+  TimeInterval.full TimeInterval.instFintype instDecidableEqTimeInterval
+  instDecidableEqTimeInterval.decEq Instance.horizon Instance.numProcs Instance.release
+  Instance.deadline Instance.execInterval Instance.procVol Instance.totalProcVol
+  Instance.turnOnCost Instance.fvJob Instance.fvJobs Instance.fv Instance.pvJob Instance.pv
+  Instance.deficiency Instance.excess Instance.density Instance.peakDensity Schedule.assign
+  Schedule.runsAt Schedule.busyPattern Schedule.instDecidableRunsAt Schedule.volJob
+  Schedule.volJobs Schedule.vol Schedule.uvJob Schedule.uvJobs Schedule.uv
+  Schedule.InstanceFeasible Schedule.BoundedInstanceFeasible Schedule.cost
+  HasStairProperty busyCount busySlots busyIntervals idleIntervals internalIdleIntervals
+  IsBusyInterval IsIdleInterval IsEngagement instDecidableIsBusyInterval
+  instDecidableIsIdleInterval instDecidableIsEngagement optPowerState PowerCompatible
+  onSlots turnOnCount onCost offCost powerCost procCost totalPowerCost totalCost
 
 end Papers.arxiv_2307_00949
 

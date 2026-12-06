@@ -9,9 +9,10 @@ module
    authors is implied. See README.md.
 -/
 
+public import Mathlib.Combinatorics.Hypergraph.Basic
 public import Papers.arxiv_2308_00477.SimplicialModels
 public import Papers.arxiv_2308_00477.Syntax
-public import Mathlib.Data.Fintype.CardEmbedding
+import Mathlib.Data.Fintype.CardEmbedding
 import Mathlib.Tactic.FinCases
 
 /-!
@@ -31,12 +32,12 @@ axioms:
    nonempty subsets (`not_hypergraphIsDownwardClosed_fig1`,
    `not_hypergraphIsDownwardClosedNonempty_fig1`), and witness `{1, 2}` in the downward closure
    complex (`pair_one_two_mem_fig1SimplicialComplex`).
-3. **Three 3-agent chromatic hypergraphs (Section 2.2–2.3, Example 7 & Example 9)**: `exampleH1`
+3. **Three 3-agent chromatic hypergraphs (Section 2.2–2.3, Example 8 & Example 10)**: `exampleH1`
    (7 edges), `exampleH2` (1 edge), `exampleH3` (3 edges), models `exampleM1..3`, and all claims
-   of Example 9.
-4. **Binary input model with solo executions (Section 2.3, Example 10)**: `TwoAgent`,
+   of Example 10.
+4. **Binary input model with solo executions (Section 2.3, Example 11)**: `TwoAgent`,
    `BinarySoloEdge` (8 edges), `binarySoloHypergraph`, `binarySoloModel`, and all claims of
-   Example 10 together with `binarySoloModel_satisfies_neg_boxWorld_not_solo`.
+   Example 11 together with `binarySoloModel_satisfies_neg_boxWorld_not_solo`.
 
 ## Main declarations
 - `Papers.arxiv_2308_00477.ThreeAgent`, `CardDeal`, `cardDealKripkeModel`,
@@ -52,15 +53,15 @@ axioms:
   `card_cardDeal_agent_card`, `cardDealKripkeModel`, `cardDealKripkeModel_knows_own_card`,
   `cardDealSimplicialModel`, `card_cardDealSimplicialModel_facets`,
   `cardDealKripkeModel_satisfies_iff_cardDealSimplicialModel`
-- `\label{fig:simplex-vs-hypergraph}` (Section 1, Figure 1) ↔ `fig1Hypergraph`,
+- Section 1, Figure 1 (`arxiv.tex:280–285`) ↔ `fig1Hypergraph`,
   `not_hypergraphIsDownwardClosed_fig1`, `not_hypergraphIsDownwardClosedNonempty_fig1`,
   `pair_one_two_mem_fig1SimplicialComplex`
-- `\label{ex:hypegraphs}` / `\label{fig:hyp-ex}` (Example 7, Figure 2) ↔ `exampleH1`,
+- Section 2.2, Example 8, Figure 2 (`arxiv.tex:495–524`) ↔ `exampleH1`,
   `exampleH2`, `exampleH3`
-- Section 2.3, Example 9 ↔ `exampleM1_ab_satisfies_alive_a`, `exampleM1_ab_satisfies_alive_b`,
+- Section 2.3, Example 10 ↔ `exampleM1_ab_satisfies_alive_a`, `exampleM1_ab_satisfies_alive_b`,
   `exampleM1_ab_not_satisfies_alive_c`, `exampleM1_satisfies_neg_boxWorld_alive_b`,
   `exampleM2_satisfies_boxWorld_alive_b_and_c`, `exampleM3_satisfies_ring_knowledge`
-- Section 2.3, Example 10 ↔ `TwoAgent`, `BinarySoloEdge`, `binarySoloHypergraph`,
+- Section 2.3, Example 11 ↔ `TwoAgent`, `BinarySoloEdge`, `binarySoloHypergraph`,
   `binarySoloModel`, and the satisfaction claims at `false` ($0_a$)
 
 ## Formalization Notes
@@ -170,7 +171,7 @@ theorem card_cardDeal_agent_card (ag : ThreeAgent) (c : Fin 4) :
 @[expose, reducible] def cardDealKripkeModel :
     S5KripkeModel.{0, 0, 0} ThreeAgent (ThreeAgent × Fin 4) where
   World := CardDeal
-  rel := cardIndist
+  setRel ag := {p | cardIndist ag p.1 p.2}
   equiv := cardIndist_equivalence
   val w := {p | w p.1 = p.2}
 
@@ -180,7 +181,7 @@ theorem cardDealKripkeModel_knows_own_card (w : CardDeal) (ag : ThreeAgent) :
   rw [S5KripkeModel.satisfies_box_iff]
   intro w' hw'
   rw [S5KripkeModel.satisfies_var_iff]
-  exact hw'.symm
+  exact Eq.symm hw'
 
 /-- Extend any single local view `(ag, c)` to a valid card deal assigning distinct cards to the
 other two agents. -/
@@ -425,7 +426,7 @@ per agent and all 7 nonempty subsets of $\{a, b, c\}$ as hyperedges. -/
 theorem card_exampleH1_edge : Fintype.card exampleH1.Edge = 7 := by decide
 
 /-- The hyperedge $e = \{a, b\}$ of $H_1$. -/
-@[expose, reducible] def exampleH1_ab : exampleH1.Edge := ⟨{.a, .b}, by decide⟩
+@[expose, reducible] def exampleH1Ab : exampleH1.Edge := ⟨{.a, .b}, by decide⟩
 
 /-- The second 3-agent chromatic hypergraph $H_2$ from Figure 2 (`hyp_three.tikz`): one view per
 agent and a single hyperedge containing all three views. -/
@@ -485,19 +486,19 @@ open ChromaticHypergraphModel
 
 /-- In $H_1$ at hyperedge $e = \{a, b\}$, agent $a$ is alive. -/
 theorem exampleM1_ab_satisfies_alive_a :
-    exampleM1.satisfiesWorld exampleH1_ab (.alive ThreeAgent.a) := by
+    exampleM1.satisfiesWorld exampleH1Ab (.alive ThreeAgent.a) := by
   rw [satisfiesWorld_alive_iff]
   decide
 
 /-- In $H_1$ at hyperedge $e = \{a, b\}$, agent $b$ is alive. -/
 theorem exampleM1_ab_satisfies_alive_b :
-    exampleM1.satisfiesWorld exampleH1_ab (.alive ThreeAgent.b) := by
+    exampleM1.satisfiesWorld exampleH1Ab (.alive ThreeAgent.b) := by
   rw [satisfiesWorld_alive_iff]
   decide
 
 /-- In $H_1$ at hyperedge $e = \{a, b\}$, agent $c$ is not alive. -/
 theorem exampleM1_ab_not_satisfies_alive_c :
-    ¬ exampleM1.satisfiesWorld exampleH1_ab (.alive ThreeAgent.c) := by
+    ¬ exampleM1.satisfiesWorld exampleH1Ab (.alive ThreeAgent.c) := by
   rw [satisfiesWorld_alive_iff]
   decide
 
@@ -539,7 +540,7 @@ theorem exampleM3_satisfies_ring_knowledge :
 
 end Examples
 
-/-! ### Section 2.3: Example 10 (2-Agent Binary Input Model with Solo Executions) -/
+/-! ### Section 2.3: Example 11 (2-Agent Binary Input Model with Solo Executions) -/
 
 /-- The two agents $a$ and $b$ in the binary input model with solo executions. -/
 inductive TwoAgent : Type
@@ -600,13 +601,13 @@ section BinarySoloClaims
 
 open ChromaticHypergraphModel
 
-/-- Claim 1 of Example 10: at the top-left vertex $v = 0_a$ (`false`), $H, v \models_a 0_a$. -/
+/-- Claim 1 of Example 11: at the top-left vertex $v = 0_a$ (`false`), $H, v \models_a 0_a$. -/
 theorem binarySoloModel_satisfies_zero_a :
     binarySoloModel.satisfiesAgent (a := TwoAgent.a) false (.var false) := by
   rw [satisfiesAgent_var]
   rfl
 
-/-- Claim 2 of Example 10: $H, v \models_a \neg \mathsf{K}_a \mathsf{E}_b \mathsf{true}$. -/
+/-- Claim 2 of Example 11: $H, v \models_a \neg \mathsf{K}_a \mathsf{E}_b \mathsf{true}$. -/
 theorem binarySoloModel_satisfies_neg_boxWorld_alive_b :
     binarySoloModel.satisfiesAgent (a := TwoAgent.a) false
       (.neg (.boxWorld TwoAgent.a (.existsAgent TwoAgent.b .top))) := by
@@ -614,14 +615,14 @@ theorem binarySoloModel_satisfies_neg_boxWorld_alive_b :
     satisfiesAgent_top, and_true, not_forall]
   exact ⟨.soloA false, rfl, by decide⟩
 
-/-- Claim 3 of Example 10: $H, v \models_a \neg \mathsf{K}_a \mathsf{solo}$. -/
+/-- Claim 3 of Example 11: $H, v \models_a \neg \mathsf{K}_a \mathsf{solo}$. -/
 theorem binarySoloModel_satisfies_neg_boxWorld_solo :
     binarySoloModel.satisfiesAgent (a := TwoAgent.a) false
       (.neg (.boxWorld TwoAgent.a (.var ()))) := by
   simp only [satisfiesAgent_neg, satisfiesAgent_boxWorld, satisfiesWorld_var, not_forall]
   exact ⟨.joint false false, rfl, by decide⟩
 
-/-- Complement to Claim 3 of Example 10 ("does not know whether solo"):
+/-- Complement to Claim 3 of Example 11 ("does not know whether solo"):
 $H, v \models_a \neg \mathsf{K}_a \neg \mathsf{solo}$. -/
 theorem binarySoloModel_satisfies_neg_boxWorld_not_solo :
     binarySoloModel.satisfiesAgent (a := TwoAgent.a) false
@@ -630,14 +631,14 @@ theorem binarySoloModel_satisfies_neg_boxWorld_not_solo :
     satisfiesWorld_var, not_forall, not_not]
   exact ⟨.soloA false, rfl, rfl⟩
 
-/-- Claim 4 of Example 10: $H, v \models_a \widehat{\mathsf{K}}_a \mathsf{E}_b 1_b$. -/
+/-- Claim 4 of Example 11: $H, v \models_a \widehat{\mathsf{K}}_a \mathsf{E}_b 1_b$. -/
 theorem binarySoloModel_satisfies_diaWorld_existsAgent_one_b :
     binarySoloModel.satisfiesAgent (a := TwoAgent.a) false
       (.diaWorld TwoAgent.a (.existsAgent TwoAgent.b (.var true))) := by
   simp only [satisfiesAgent_diaWorld, satisfiesWorld_existsAgent, satisfiesAgent_var]
   exact ⟨.joint false true, rfl, true, rfl, rfl⟩
 
-/-- Claim 5 of Example 10:
+/-- Claim 5 of Example 11:
 $H, v \models_a \mathsf{K}_a(\neg \mathsf{solo} \Rightarrow \mathsf{E}_b(0_b \lor 1_b))$. -/
 theorem binarySoloModel_satisfies_boxWorld_not_solo_imp_existsAgent_zero_or_one_b :
     binarySoloModel.satisfiesAgent (a := TwoAgent.a) false
@@ -655,7 +656,7 @@ theorem binarySoloModel_satisfies_boxWorld_not_solo_imp_existsAgent_zero_or_one_
     refine ⟨vB, rfl, ?_⟩
     cases vB <;> decide
 
-/-- Claim 6 of Example 10: $H, v \models_a \mathsf{K}_a \mathsf{A}_b(0_b \lor 1_b)$. -/
+/-- Claim 6 of Example 11: $H, v \models_a \mathsf{K}_a \mathsf{A}_b(0_b \lor 1_b)$. -/
 theorem binarySoloModel_satisfies_boxWorld_forallAgent_zero_or_one_b :
     binarySoloModel.satisfiesAgent (a := TwoAgent.a) false
       (.boxWorld TwoAgent.a (.forallAgent TwoAgent.b (.disj (.var false) (.var true)))) := by

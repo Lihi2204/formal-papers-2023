@@ -44,31 +44,32 @@ duality, and cross-resolvable to orthogonal-array equivalence for Cheng--Wan--El
 
 ## Source correspondence
 
-- Section III.A, Definition 3 and Eqs. (4)--(5) (`\label{eq-value-K}`,
-  `GMACC-10-10.tex`, lines 505--527): `tDesign_card_blocks_eq`, `tDesign_replication_eq`,
-  `tDesign_subset_occurrence_eq`, `tDesign_subdesign_occurrence`, `IsIndexedTDesign`.
-- Lemma 3 (`\label{conjecture-design}`, lines 549--555): `lemma_keevash_design_existence`,
+- Section III.A, Definition 3 and Eqs. (4)--(5) (`GMACC-10-10.tex`, lines 505--527):
+  `tDesign_card_blocks_eq`, `tDesign_replication_eq`, `tDesign_subset_occurrence_eq`,
+  `tDesign_subdesign_occurrence`, `IsIndexedTDesign`.
+- Lemma 3 (lines 549--555): `lemma_keevash_design_existence`,
   `lemma_keevash_simple_same_disproof`, `lemma_keevash_indexed_design_existence`.
-- Section III.B, Definition 5, Eq. (6), and Remark 1 (`\label{eq-GDD-blocks-number}`,
-  lines 586--605): `tGDD_card_blocks_eq`, `tGDD_blocks_le_tDesign_blocks`,
-  `tGDD_groupSize_one_iff_isTDesign`, `tGDD_exists_prod_repr`, `exists_isTGDD_iff_fin_prod`.
-- Example 3 (`\label{example-2-GDD}`, lines 606--622): `example3GDD`, `isTGDD_example3GDD`,
-  `card_example3GDD`.
-- Lemma 4 (`\label{lemma-existence-GDD}`, lines 636--641): `lemma_mohacsy_gdd_existence`.
-- Section III.C, Definition 6, Example 4, Lemma 5, and Appendix A (`\label{sec:duality}`,
-  lines 644--695, 1946--1961): `dualBlocks_involution`, `example4CrossResolvable`,
-  `example4CrossResolvable_dual`, `lemma_crossResolvable_dual_isTGDD`.
-- Definition 7, Example 5, Example 6,
-  Lemma 6, and Appendix B (`\label{sec:proof of OA lemma}`,
-  lines 726--841, 1963--1979): `example5OA`, `example6_blocksToOA_oaToBlocks`,
-  `crossResolvable_params_eq`, `crossResolvableEquivOA`.
+- Section III.B, Definition 5, Eq. (6), and Remark 1 (lines 586--605): `tGDD_card_blocks_eq`,
+  `tGDD_blocks_le_tDesign_blocks`, `tGDD_groupSize_one_iff_isTDesign`, `tGDD_exists_prod_repr`,
+  `exists_isTGDD_iff_fin_prod`.
+- Example 3 (lines 606--622): `example3GDD`, `isTGDD_example3GDD`, `card_example3GDD`.
+- Lemma 4 (lines 636--641): `lemma_mohacsy_gdd_existence`.
+- Section III.C, Definition 6, Example 4, Lemma 5, and Appendix A (lines 644--695, 1946--1961):
+  `dualBlocks_involution`, `example4CrossResolvable`, `example4CrossResolvable_dual`,
+  `lemma_crossResolvable_dual_isTGDD`.
+- Definition 7, Example 5, Example 6, Lemma 6, and Appendix B (lines 726--841, 1963--1979):
+  `example5OA`, `example6_blocksToOA_oaToBlocks`, `crossResolvable_params_eq`,
+  `crossResolvableEquivOA`.
 
-Formalization note on Lemma 3 (`\label{conjecture-design}`, lines 549--555; cf. Remark 2,
-line 1935, permitting repeated blocks when `lam > 1`): for indexed block families
-(`IsIndexedTDesign`), asymptotic existence holds for all `1 ≤ t ≤ L` and `0 < lam`
-(`lemma_keevash_indexed_design_existence`), whereas restricting to simple block sets
-(`Finset (Finset X)`) requires the simplicity condition `t < L ∨ lam = 1`
-(`lemma_keevash_design_existence`, `lemma_keevash_simple_same_disproof`).
+Formalization note on Lemmas 3--4 (lines 549--555, 636--641; cf. Remark 2, line 1935, permitting
+repeated blocks when `lam > 1`): for indexed block families (`IsIndexedTDesign`), asymptotic
+existence holds for all `1 ≤ t ≤ L` and `0 < lam` (`lemma_keevash_indexed_design_existence`),
+whereas restricting to simple block sets (`Finset (Finset X)`) requires the simplicity condition
+`t < L ∨ lam = 1` (`lemma_keevash_design_existence`, `lemma_keevash_simple_same_disproof`). Both
+Lemmas 3 and 4 (`lemma_keevash_indexed_design_existence`, `lemma_keevash_design_existence`, and
+`lemma_mohacsy_gdd_existence`) invoke the published `PaperLib` megatheorem
+`PaperLib.BlockDesign.exists_threshold_isTGDD_fin` via
+`PaperLib.Combinatorics.BlockDesign.DesignExistence`.
 -/
 
 public section
@@ -146,6 +147,7 @@ theorem tDesign_subdesign_occurrence {X : Type*} [Fintype X] {t t' Γ L lam : �
 /-- Indexed `t-(Γ, L, lam)` design on ground type `X` indexed by `β`, permitting repeated blocks:
 `|X| = Γ`, `0 < lam`, every indexed block `B j` has cardinality `L`, and every `t`-subset of `X`
 is contained in exactly `lam` indexed blocks. -/
+@[nolint defsWithUnderscore]
 def IsIndexedTDesign {X β : Type*} [Fintype X] [Fintype β] (t Γ L lam : ℕ)
     (B : β → Finset X) : Prop :=
   Fintype.card X = Γ ∧ 0 < lam ∧ (∀ j : β, #(B j) = L) ∧
@@ -370,6 +372,7 @@ theorem exists_isTGDD_iff_fin_prod {X ι : Type*} [Fintype X] [Fintype ι] [Deci
 
 /-- Explicit four-block `2-(3, 2, 3, 1)` group divisible design on `Fin 3 × Fin 2` obtained as the
 image of the dual blocks of the `OA(4, 3, 2, 2)` cross-resolvable design. -/
+@[nolint defsWithUnderscore]
 noncomputable def example3GDD : Finset (Finset (Fin 3 × Fin 2)) :=
   Finset.univ.image (BlockDesign.dualBlocks (BlockDesign.oaToBlocks Matrix.oaFourThreeTwo))
 
@@ -470,6 +473,7 @@ theorem crossResolvable_params_eq {V γ ι : Type*} [Fintype V] [Fintype γ] [Fi
 
 /-- Canonical equivalence between `t-(lam * q ^ t, lam * q ^ (t - 1), m * q, m, lam)`
 cross-resolvable designs `(Prod.fst, A)` and strength-`t` orthogonal arrays `OA_lam(m, q, t)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def crossResolvableEquivOA {V ι α : Type*} [Fintype V] [Fintype ι]
     [Fintype α] {lam m q t : ℕ} (hV : Fintype.card V = lam * q ^ t) (hι : Fintype.card ι = m)
     (hα : Fintype.card α = q) (hq : 2 ≤ q) (ht : 1 ≤ t) :

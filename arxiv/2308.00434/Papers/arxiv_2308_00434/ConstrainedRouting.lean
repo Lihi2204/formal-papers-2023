@@ -41,7 +41,7 @@ Games"* (`arXiv:2308.00434v2`).
 
 ## Source correspondence
 
-- Section 5 (`sc:beyond-singleton`): constrained routing games (`de:constrained-routing-games`)
+- Section 5 (Definition 18, `MonoFlows20240107.tex:1446–1469`): constrained routing games
   and congestion game equivalence.
 -/
 
@@ -65,13 +65,6 @@ inductive IsDirectedWalk (G : DirectedMultigraph V E) : V → V → List E → P
   | cons {u v w : V} (e : E) (p : List E) :
       G.src e = u → G.tgt e = v → IsDirectedWalk G v w p → IsDirectedWalk G u w (e :: p)
 
-/-- A simple directed path from `s` to `t` in `G` is a directed walk without repeated edges. -/
-def IsDirectedPath (G : DirectedMultigraph V E) (s t : V) (p : List E) : Prop :=
-  IsDirectedWalk G s t p ∧ p.Nodup
-
-theorem isDirectedPath_def (G : DirectedMultigraph V E) (s t : V) (p : List E) :
-    IsDirectedPath G s t p ↔ IsDirectedWalk G s t p ∧ p.Nodup := Iff.rfl
-
 /-- The ordered sequence of vertices visited by an edge list `p` starting at vertex `s`. -/
 def walkVertices (G : DirectedMultigraph V E) (s : V) (p : List E) : List V := s :: p.map G.tgt
 
@@ -92,6 +85,23 @@ theorem getElem_walkVertices_succ (G : DirectedMultigraph V E) (s : V) (e : E)
     (p : List E) (k : ℕ) (hk : k + 1 < (walkVertices G s (e :: p)).length) :
     (walkVertices G s (e :: p))[k + 1]'hk =
       (walkVertices G (G.tgt e) p)[k]'(by simp at hk ⊢; omega) := by simp [walkVertices]
+
+/-- A simple directed path from `s` to `t` in `G` is a directed walk without repeated vertices. -/
+def IsDirectedPath (G : DirectedMultigraph V E) (s t : V) (p : List E) : Prop :=
+  IsDirectedWalk G s t p ∧ (walkVertices G s p).Nodup
+
+theorem isDirectedPath_def (G : DirectedMultigraph V E) (s t : V) (p : List E) :
+    IsDirectedPath G s t p ↔ IsDirectedWalk G s t p ∧ (walkVertices G s p).Nodup := Iff.rfl
+
+theorem IsDirectedPath.walk {G : DirectedMultigraph V E} {s t : V} {p : List E}
+    (hp : IsDirectedPath G s t p) : IsDirectedWalk G s t p :=
+  ((isDirectedPath_def G s t p).mp hp).1
+
+theorem IsDirectedPath.nodup_edges {G : DirectedMultigraph V E} {s t : V} {p : List E}
+    (hp : IsDirectedPath G s t p) : p.Nodup := by
+  have hnd := hp.2
+  rw [walkVertices_def, List.nodup_cons] at hnd
+  exact List.Nodup.of_map G.tgt hnd.2
 
 theorem IsDirectedWalk.append {G : DirectedMultigraph V E} {u v w : V} {p₁ p₂ : List E}
     (h₁ : IsDirectedWalk G u v p₁) (h₂ : IsDirectedWalk G v w p₂) :
@@ -144,7 +154,9 @@ structure ConstrainedRoutingGame (V E H : Type*) [DecidableEq E] where
   routes_nonempty : ∀ h, (routes h).Nonempty
   /-- Every feasible route is a simple directed path from `origin h` to `destination h`. -/
   routes_isDirectedPath :
-    ∀ h, ∀ p ∈ routes h, IsDirectedWalk graph (origin h) (destination h) p ∧ p.Nodup
+    ∀ h, ∀ p ∈ routes h, IsDirectedPath graph (origin h) (destination h) p
+  /-- Every feasible route uses at least one edge. -/
+  routes_ne_nil : ∀ h, ∀ p ∈ routes h, p ≠ []
   /-- Distinct routes of the same commodity determine distinct edge sets. -/
   routes_toFinset_injOn : ∀ h, Set.InjOn List.toFinset (routes h : Set (List E))
 
@@ -160,6 +172,10 @@ def toCongestionGame (R : ConstrainedRoutingGame V E H) : CongestionGame E H whe
   cost_nonneg := R.cost_nonneg
   strategies h := (R.routes h).image List.toFinset
   strategies_nonempty h := (R.routes_nonempty h).image List.toFinset
+  strategy_nonempty h s hs := by
+    rcases Finset.mem_image.mp hs with ⟨p, hp, rfl⟩
+    obtain ⟨e, he⟩ := List.exists_mem_of_ne_nil p (R.routes_ne_nil h p hp)
+    exact ⟨e, List.mem_toFinset.mpr he⟩
 
 @[simp] theorem toCongestionGame_cost (R : ConstrainedRoutingGame V E H) :
     R.toCongestionGame.cost = R.cost := by rfl
@@ -173,7 +189,7 @@ def IsCommonOD (R : ConstrainedRoutingGame V E H) (O D : V) : Prop :=
   ∀ h, R.origin h = O ∧ R.destination h = D
 
 theorem isCommonOD_def (R : ConstrainedRoutingGame V E H) (O D : V) :
-    R.IsCommonOD O D ↔ ∀ h, R.origin h = O ∧ R.destination h = D := Iff.rfl
+    R.IsCommonOD O D ↔ ∀ h, R.origin h = O ∧ R.destination h = D := by rfl
 
 theorem IsCommonOD.origin_eq {R : ConstrainedRoutingGame V E H} {O D : V}
     (hOD : R.IsCommonOD O D) (h : H) : R.origin h = O := (hOD h).1
@@ -547,5 +563,12 @@ theorem IsEquivalentGame.trans {R₁ H₁ R₂ H₂ R₃ H₃ : Type*}
     (h₁₂ : IsEquivalentGame G₁ G₂) (h₂₃ : IsEquivalentGame G₂ G₃) :
     IsEquivalentGame G₁ G₃ :=
   let ⟨e₁₂⟩ := h₁₂; let ⟨e₂₃⟩ := h₂₃; ⟨e₁₂.trans e₂₃⟩
+
+attribute [nolint defsWithUnderscore] walkVertices IsDirectedPath
+  ConstrainedRoutingGame.graph ConstrainedRoutingGame.cost ConstrainedRoutingGame.origin
+  ConstrainedRoutingGame.destination ConstrainedRoutingGame.routes
+  ConstrainedRoutingGame.toCongestionGame ConstrainedRoutingGame.IsCommonOD
+  transferFlowAt transferFlow GameEquiv.commodityEquiv GameEquiv.strategyEquiv
+  IsEquivalentGame GameEquiv.mapFlow GameEquiv.refl GameEquiv.trans GameEquiv.symm
 
 end Papers.arxiv_2308_00434

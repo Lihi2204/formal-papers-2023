@@ -9,17 +9,19 @@ module
    no endorsement by the original author is implied.
 -/
 
-public import Papers.arxiv_2312_05182.RadiusGrowth
+public import Papers.arxiv_2312_05182.Radius
 
 import Mathlib.Topology.MetricSpace.HausdorffDistance
+import Papers.arxiv_2312_05182.Asymptotics
+import Papers.arxiv_2312_05182.RadiusGrowth
 
 /-!
 # Pointwise High-Intensity Connection Probability (Proposition 4.8)
 
 This module formalizes the geometric norm-realization, Householder rotation, uniform ball-hitting,
-and pointwise high-intensity connection probability estimates of Section 4.2.1
-(`\label{sec:connection_infinity}`, lines 497–542) of Lukas Schoug, *Scaling properties of a
-random Yule tree embedded in $\mathbb{R}^{\mathfrak{D}}$* (`arXiv:2312.05182`).
+and pointwise high-intensity connection probability estimates of Section 4.2.1 (lines 497–542) of
+Lukas Schoug, *Scaling properties of a random Yule tree embedded in $\mathbb{R}^{\mathfrak{D}}$*
+(`arXiv:2312.05182`).
 
 ## Main declarations
 
@@ -37,10 +39,10 @@ random Yule tree embedded in $\mathbb{R}^{\mathfrak{D}}$* (`arXiv:2312.05182`).
 ## Source correspondence
 
 - `random_tree_mprf_revised.tex` (`arXiv:2312.05182`):
-  Section 4.2.1 (`\label{sec:connection_infinity}`, lines 497–542), Proposition 4.8.
+  Section 4.2.1 (lines 497–542), Proposition 4.8.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

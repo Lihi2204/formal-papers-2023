@@ -30,7 +30,7 @@ import Mathlib.RingTheory.Polynomial.Pochhammer
 
 This module formalizes the Nakagami-$m$ and double Nakagami-$m$ characteristic functions,
 joint OPS amplitude characteristic functions, and multinomial moments of Section III
-(`\label{Sec:SNRStatistics}`, unnumbered CHF displays after Eq. (9) and Eq. (10)) of Selimis,
+(`RISCOMMLsubmitted.tex:151-176`, unnumbered CHF displays after Eq. (9) and Eq. (10)) of Selimis,
 Peppas, Alexandropoulos, and Lazarakis, *On the Performance Analysis of RIS-Empowered
 Communications Over Nakagami-$m$ Fading* (`arXiv:2309.11893v1`). See
 `Papers.arxiv_2309_11893.OPSPeppasCharFun` for Peppas's unnumbered ${}_2F_1$ representation
@@ -47,7 +47,7 @@ inversion, and `Papers.arxiv_2309_11893.OPSLargeN` for Eqs. (11)–(12).
   `doubleNakagamiCharFun_symm`: Global Nakagami-conditioned integral definition of the double
   Nakagami-$m$ CHF $\Psi_{X_n}(t)$ for all $m_{h_n}, m_{g_n} > 0$, continuity, unit bound, symmetry,
   and identification with `charFun (P.map (fun ω ↦ H ω * G ω))`.
-- `opsJointCharFun`, `opsJointCharFun_noDirect`, `charFun_opsAmplitude_eq_opsJointCharFun`,
+- `opsJointCharFun`, `opsJointCharFunNoDirect`, `charFun_opsAmplitude_eq_opsJointCharFun`,
   `charFun_opsAmplitude_noDirect_eq_opsJointCharFun`: Product CHFs for the OPS envelope with and
   without a direct link.
 - `opsMultinomialMoment`, `integral_pow_opsSNR_noDirect_eq_multinomial`,
@@ -80,7 +80,8 @@ $\Psi_{|h_d|}(t) = {}_1F_1(m; \frac{1}{2}; -\frac{1}{4}\Lambda t^2) +
 \frac{\jmath t \sqrt{\Lambda}\,\Gamma(m + \frac{1}{2})}{\Gamma(m)}\,
 {}_1F_1(m + \frac{1}{2}; \frac{3}{2}; -\frac{1}{4}\Lambda t^2)$
 (Section III, unnumbered display after Eq. (9), citing Annamalai et al.). -/
-@[expose] noncomputable def nakagamiCharFun (m Ω t : ℝ) : ℂ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def nakagamiCharFun (m Ω t : ℝ) : ℂ :=
   (Real.kummerM m (1 / 2) (-0.25 * (Ω / m) * t ^ 2) : ℂ) +
     Complex.I * (t : ℂ) * (Real.sqrt (Ω / m) : ℂ) *
       ((Real.Gamma (m + 1 / 2) / Real.Gamma m : ℝ) : ℂ) *
@@ -341,7 +342,8 @@ private lemma integral_nakagamiMeasure_eq {E : Type*} [NormedAddCommGroup E] [No
 $X_n = |h_n||g_n|$ defined globally for all $m_{h_n}, m_{g_n} > 0$ and all $t \in \mathbb{R}$ as
 the Nakagami-conditioned integral
 $\Psi_{X_n}(t) = \int_0^\infty f_{|h_n|}(x) \Psi_{|g_n|}(t x)\,\mathrm{d}x$ (Section III). -/
-@[expose] noncomputable def doubleNakagamiCharFun (mH mG ΩH ΩG t : ℝ) : ℂ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def doubleNakagamiCharFun (mH mG ΩH ΩG t : ℝ) : ℂ :=
   ∫ x in Ioi (0 : ℝ),
     ((TauCeti.Probability.nakagamiPDFReal mH ΩH x : ℝ) : ℂ) * nakagamiCharFun mG ΩG (t * x)
 
@@ -467,7 +469,8 @@ theorem doubleNakagamiCharFun_symm {mH mG ΩH ΩG : ℝ}
 /-- Joint characteristic function
 $\Psi_{\gamma_C}(t) = \Psi_{|h_d|}(t)\prod_{n \in s} \Psi_{X_n}(t)$
 of the OPS envelope $\sum_{n \in s} X_n + |h_d|$ for independent links (Section III). -/
-@[expose] noncomputable def opsJointCharFun {ι : Type*} (s : Finset ι)
+@[expose, nolint defsWithUnderscore]
+noncomputable def opsJointCharFun {ι : Type*} (s : Finset ι)
     (mH mG ΩH ΩG : ι → ℝ) (mHd ΩHd t : ℝ) : ℂ :=
   nakagamiCharFun mHd ΩHd t * ∏ n ∈ s, doubleNakagamiCharFun (mH n) (mG n) (ΩH n) (ΩG n) t
 
@@ -480,14 +483,15 @@ theorem opsJointCharFun_def {ι : Type*} (s : Finset ι)
 
 /-- Joint characteristic function $\Psi_{\gamma_C}(t) = \prod_{n \in s} \Psi_{X_n}(t)$ when the
 direct link is absent (Section III). -/
-@[expose] noncomputable def opsJointCharFun_noDirect {ι : Type*} (s : Finset ι)
+@[expose, nolint defsWithUnderscore]
+noncomputable def opsJointCharFunNoDirect {ι : Type*} (s : Finset ι)
     (mH mG ΩH ΩG : ι → ℝ) (t : ℝ) : ℂ :=
   ∏ n ∈ s, doubleNakagamiCharFun (mH n) (mG n) (ΩH n) (ΩG n) t
 
-/-- Unfolding lemma for `opsJointCharFun_noDirect`. -/
+/-- Unfolding lemma for `opsJointCharFunNoDirect`. -/
 theorem opsJointCharFun_noDirect_def {ι : Type*} (s : Finset ι)
     (mH mG ΩH ΩG : ι → ℝ) (t : ℝ) :
-    opsJointCharFun_noDirect s mH mG ΩH ΩG t =
+    opsJointCharFunNoDirect s mH mG ΩH ΩG t =
       ∏ n ∈ s, doubleNakagamiCharFun (mH n) (mG n) (ΩH n) (ΩG n) t :=
   rfl
 
@@ -503,7 +507,7 @@ theorem charFun_opsAmplitude_noDirect_eq_opsJointCharFun {Ω₀ ι : Type*} [Mea
     (hindepHG : ∀ n ∈ s, IndepFun (H n) (G n) P)
     (hindep_elem : iIndepFun (fun n ω ↦ H n ω * G n ω) P) (t : ℝ) :
     charFun (P.map (fun ω ↦ ∑ n ∈ s, H n ω * G n ω)) t =
-      opsJointCharFun_noDirect s mH mG ΩH ΩG t := by
+      opsJointCharFunNoDirect s mH mG ΩH ΩG t := by
   have hm_elem : ∀ n ∈ s, AEMeasurable (fun ω ↦ H n ω * G n ω) P :=
     fun n hn ↦ (hH n hn).aemeasurable.mul (hG n hn).aemeasurable
   have hcf := congrFun (iIndepFun.charFun_map_fun_finsetSum_eq_prod hm_elem
@@ -580,7 +584,8 @@ $\gamma_C = \rho\left(\sum_{n \in s} X_n\right)^2$ in terms of the individual mo
 $\mu_{X_n}(r) = \mathbb{E}[X_n^r]$ (Section III, Eq. (10)):
 $\mu_{\gamma_C}(k) = \rho^k \sum_{\alpha \in \mathrm{piAntidiag}(s, 2k)}
 \binom{2k}{\alpha} \prod_{n \in s} \mu_{X_n}(\alpha(n))$. -/
-@[expose] noncomputable def opsMultinomialMoment {ι : Type*} [DecidableEq ι] (s : Finset ι)
+@[expose, nolint defsWithUnderscore]
+noncomputable def opsMultinomialMoment {ι : Type*} [DecidableEq ι] (s : Finset ι)
     (ρ : ℝ) (μX : ι → ℕ → ℝ) (k : ℕ) : ℝ :=
   ρ ^ k * ∑ α ∈ piAntidiag s (2 * k), (Nat.multinomial s α : ℝ) * ∏ n ∈ s, μX n (α n)
 

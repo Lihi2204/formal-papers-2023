@@ -941,6 +941,9 @@ theorem lemma_stair_property_opt {J : Type*} [Fintype J] (I : Instance J)
   rw [hcost_eq]
   exact I.optCost_le_cost hS
 
+attribute [nolint defsWithUnderscore]
+  stairSort Schedule.toStairSchedule Instance.optCost
+
 end Papers.arxiv_2307_00949
 
 end

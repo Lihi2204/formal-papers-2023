@@ -339,7 +339,7 @@ theorem det_scmCompanionPencil (w : SandwichedWaveguide) (omega : ℝ) (cfg : Ex
     (N : ℕ) (kx : ℂ) : (scmCompanionPencil w omega cfg N kx).det =
       (Matrix.quadPencilEval (scmL₂ w omega cfg N) (scmL₁ w omega cfg N)
         (scmL₀ w omega cfg N) kx).det := by
-  rw [scmCompanionPencil_def, Matrix.det_quadPencilLinearize]
+  rw [scmCompanionPencil_def w omega cfg N kx, Matrix.det_quadPencilLinearize]
 
 /-- Block-vector kernel equivalence for `scmCompanionPencil` without `IsUnit scmL₂`. -/
 theorem scmCompanionPencil_mulVec_elim_iff (w : SandwichedWaveguide) (omega : ℝ)
@@ -347,7 +347,7 @@ theorem scmCompanionPencil_mulVec_elim_iff (w : SandwichedWaveguide) (omega : �
     scmCompanionPencil w omega cfg N kx *ᵥ Sum.elim v u = 0 ↔ v = kx • u ∧
       Matrix.quadPencilEval (scmL₂ w omega cfg N) (scmL₁ w omega cfg N)
         (scmL₀ w omega cfg N) kx *ᵥ u = 0 := by
-  rw [scmCompanionPencil_def, Matrix.quadPencilLinearize_mulVec_elim_iff]
+  rw [scmCompanionPencil_def w omega cfg N kx, Matrix.quadPencilLinearize_mulVec_elim_iff]
 
 /-- Nontrivial eigenvector equivalence between `scmCompanionPencil` and `(kx^2 L₂ + kx L₁ + L₀)`. -/
 theorem exists_mulVec_eq_zero_scmCompanionPencil_iff (w : SandwichedWaveguide) (omega : ℝ)
@@ -357,8 +357,8 @@ theorem exists_mulVec_eq_zero_scmCompanionPencil_iff (w : SandwichedWaveguide) (
       (∃ u : CollocationSlot × Fin N → ℂ, u ≠ 0 ∧
         (kx ^ 2 • scmL₂ w omega cfg N + kx • scmL₁ w omega cfg N +
           scmL₀ w omega cfg N) *ᵥ u = 0) := by
-  rw [scmCompanionPencil_def, Matrix.exists_mulVec_eq_zero_quadPencilLinearize_iff,
-    Matrix.quadPencilEval_def]
+  rw [scmCompanionPencil_def w omega cfg N kx,
+    Matrix.exists_mulVec_eq_zero_quadPencilLinearize_iff, Matrix.quadPencilEval_def]
 
 /-- Explicit `ℂ`-linear isomorphism between the quadratic and companion collocation kernels. -/
 noncomputable def scmCompanionKerEquiv (w : SandwichedWaveguide) (omega : ℝ)

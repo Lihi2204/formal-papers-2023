@@ -12,7 +12,6 @@ module
 
 public import Papers.arxiv_2301_05424.Defs
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
-public import Mathlib.LinearAlgebra.Matrix.PosDef
 
 import Mathlib.Analysis.Calculus.FDeriv.Basic
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
@@ -1049,6 +1048,10 @@ theorem symbolMat_rest_space (η tildeZeta σ χ μ θ : ℝ) {N : Fin 4 → ℝ
   rw [hRV]; ring
 
 end CharacteristicMatrix
+
+attribute [nolint defsWithUnderscore] equivariantNegDeltaT equivariantNegDeltaN
+  godunovCovector godunovVars symbolFluid symbolFull unsymmSymbolN symbolFullSymm
+  symbolMat symbolFluidMat
 
 end Papers.arxiv_2301_05424
 

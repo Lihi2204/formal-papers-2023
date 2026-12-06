@@ -95,7 +95,7 @@ omits
 
 namespace Papers.arxiv_2303_09543
 
-@[expose] public section
+public section
 
 open scoped Topology Interval
 open Filter Set
@@ -103,6 +103,7 @@ open Filter Set
 /-! ### 1. Pantograph Power Series and Successive Approximations -/
 
 /-- The $m$-th product coefficient $\prod_{j=0}^{m-1} (a + b q^j)$ of the pantograph series. -/
+@[nolint defsWithUnderscore]
 def pantographCoeff (a b q : ℝ) (m : ℕ) : ℝ :=
   ∏ j ∈ Finset.range m, (a + b * q ^ j)
 
@@ -117,6 +118,7 @@ lemma pantographCoeff_succ (a b q : ℝ) (m : ℕ) :
 
 /-- The $k$-th partial sum $\sum_{m=0}^{k} \frac{t^m}{m!} \prod_{j=0}^{m-1} (a + b q^j)$ of the
 pantograph power series. -/
+@[nolint defsWithUnderscore]
 noncomputable def pantographPartialSum (a b q : ℝ) (k : ℕ) (t : ℝ) : ℝ :=
   ∑ m ∈ Finset.range (k + 1), pantographCoeff a b q m * t ^ m / (m.factorial : ℝ)
 
@@ -126,6 +128,7 @@ lemma pantographPartialSum_zero (a b q t : ℝ) : pantographPartialSum a b q 0 t
 
 /-- The power-series solution $\sum_{m=0}^{\infty} \frac{t^m}{m!} \prod_{j=0}^{m-1} (a + b q^j)$
 of the scalar pantograph equation $y'(t) = a y(t) + b y(q t)$ with $y(0) = 1$. -/
+@[nolint defsWithUnderscore]
 noncomputable def pantographSeries (a b q t : ℝ) : ℝ :=
   ∑' m : ℕ, pantographCoeff a b q m * t ^ m / (m.factorial : ℝ)
 
@@ -745,6 +748,7 @@ theorem pantograph_asympStable_of_add_abs_lt_zero {q : ℝ} (hq0 : 0 < q) (hq1 :
 
 /-- The $m$-th product coefficient $\prod_{j=1}^{m} \left(\frac{1}{q^j} - 1\right)$ of the
 Ambartsumian power series. -/
+@[nolint defsWithUnderscore]
 noncomputable def ambartsumianCoeff (q : ℝ) (m : ℕ) : ℝ :=
   ∏ j ∈ Finset.range m, (1 / q ^ (j + 1) - 1)
 
@@ -767,6 +771,7 @@ private lemma ambartsumianCoeff_eq_pantographCoeff (q : ℝ) (m : ℕ) :
 /-- The $k$-th partial sum
 $\lambda \sum_{m=0}^{k} \frac{t^m}{m!} \prod_{j=1}^{m} \left(\frac{1}{q^j} - 1\right)$ of the
 Ambartsumian power series. -/
+@[nolint defsWithUnderscore]
 noncomputable def ambartsumianPartialSum (q lam : ℝ) (k : ℕ) (t : ℝ) : ℝ :=
   lam * ∑ m ∈ Finset.range (k + 1), ambartsumianCoeff q m * t ^ m / (m.factorial : ℝ)
 
@@ -777,6 +782,7 @@ lemma ambartsumianPartialSum_zero (q lam t : ℝ) : ambartsumianPartialSum q lam
 /-- The power-series solution
 $\lambda \sum_{m=0}^{\infty} \frac{t^m}{m!} \prod_{j=1}^{m} \left(\frac{1}{q^j} - 1\right)$ of
 the Ambartsumian equation $y'(t) = -y(t) + \frac{1}{q} y(t / q)$ with $y(0) = \lambda$. -/
+@[nolint defsWithUnderscore]
 noncomputable def ambartsumianSeries (q lam t : ℝ) : ℝ :=
   lam * ∑' m : ℕ, ambartsumianCoeff q m * t ^ m / (m.factorial : ℝ)
 

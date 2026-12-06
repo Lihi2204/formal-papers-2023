@@ -33,11 +33,11 @@ the image of a multivariate polynomial map of bounded total degree, proved under
 axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 In `arXiv:2307.06137v1`, the low-rank regression model of Section 3.2.2 and Theorem 2
-(`\label{thm:conv_rate_low}`) parameterizes predicted tangent vectors as degree-$4$ multivariate
+(`draft_arXiv.tex:845-855`) parameterizes predicted tangent vectors as degree-$4$ multivariate
 polynomials of $p \le 6 K (d_1 + d_2)$ scalar parameters. Replacing the faulty norm-like volume
-ratio step in Appendix A.2 (`\label{thm:conv_rate_low}` proof) with this polynomial-image
-packing bound yields the logarithmic-factor-free Dudley entropy bound $\mathcal{O}(\sqrt{p})$
-needed for Theorem 2.
+ratio step in Appendix A (Theorem 2 proof, `draft_arXiv.tex:1266-1306`) with this
+polynomial-image packing bound yields the logarithmic-factor-free Dudley entropy bound
+$\mathcal{O}(\sqrt{p})$ needed for Theorem 2.
 
 ## Main declarations
 

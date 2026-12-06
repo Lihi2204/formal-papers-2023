@@ -69,7 +69,7 @@ KKT stationarity and complementarity conditions `ps`, `pex`, `csc7`, `csc8`
 (`mpecObjectiveAsWritten` vs `mpecObjectiveRepaired`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2306_12644
 
@@ -147,6 +147,7 @@ structure MarketSpec where
 interval, nonnegative Wasserstein radius and physical limits, valid joint violation budget
 in `(0, 1)`, fraction `gamma ∈ [0, 1]`, strictly positive quadratic cost coefficients, and
 nonsingular reduced bus susceptance matrix. -/
+@[expose]
 def IsWellPosedMarket (M : MarketSpec) : Prop :=
   0 < M.nB ∧ 0 < M.nMG ∧ 0 < M.nT ∧ 0 < M.nS ∧ 0 < M.dt ∧ 0 ≤ M.nu ∧
     M.epsJot ∈ Set.Ioo (0 : ℝ) 1 ∧ (∀ k, 0 < M.genCostQuad k) ∧ (∀ k, 0 ≤ M.genCostRes k) ∧
@@ -165,7 +166,7 @@ theorem isWellPosedMarket_def (M : MarketSpec) :
   rfl
 
 /-- Equivalence characterization of `IsWellPosedMarket`. -/
-@[simp, grind =]
+@[grind =]
 theorem isWellPosedMarket_iff (M : MarketSpec) :
     IsWellPosedMarket M ↔
       0 < M.nB ∧ 0 < M.nMG ∧ 0 < M.nT ∧ 0 < M.nS ∧ 0 < M.dt ∧ 0 ≤ M.nu ∧
@@ -173,7 +174,7 @@ theorem isWellPosedMarket_iff (M : MarketSpec) :
         (∀ i, 0 < M.mgCostquad i) ∧ (∀ i, 0 ≤ M.mgCostRes i) ∧ 0 ≤ M.psMin ∧ 0 ≤ M.psMax ∧
         M.gamma ∈ Set.Icc (0 : ℝ) 1 ∧ 0 ≤ M.rFupMax ∧ (∀ i, 0 ≤ M.voll i) ∧
         (∀ l, 0 ≤ M.lineLimit l) ∧ IsUnit M.Bbus :=
-  Iff.rfl
+  Iff.of_eq (isWellPosedMarket_def M)
 
 /-! ### 2. Decision, auxiliary, dual, and Bayesian optimization state records -/
 
@@ -284,6 +285,7 @@ structure BayesianOptState (nMG nT nOS : ℕ) where
 
 /-- Empirical 1-Wasserstein ambiguity ball of radius `M.nu` centered at the empirical measure
 of `M.samples` in `PiLp 1 (fun _ : Fin M.nT ↦ ℝ)`. -/
+@[expose]
 noncomputable def ambiguitySet (M : MarketSpec) :
     Set (Measure (PiLp 1 (fun _ : Fin M.nT ↦ ℝ))) :=
   ChanceConstrained.empiricalWassersteinBall 1 Set.univ M.samples M.nu
@@ -297,10 +299,11 @@ theorem ambiguitySet_def (M : MarketSpec) :
 @[simp, grind =]
 theorem mem_ambiguitySet_iff (M : MarketSpec) {P : Measure (PiLp 1 (fun _ : Fin M.nT ↦ ℝ))} :
     P ∈ ambiguitySet M ↔
-      P ∈ ChanceConstrained.empiricalWassersteinBall 1 Set.univ M.samples M.nu :=
-  Iff.rfl
+      P ∈ ChanceConstrained.empiricalWassersteinBall 1 Set.univ M.samples M.nu := by
+  rw [ambiguitySet_def M]
 
 /-- Upper-level ISO total dispatch and microgrid procurement cost objective. -/
+@[expose]
 def isoObjective (M : MarketSpec) (x : ISODecision M.nK M.nMG M.nT) : ℝ :=
   (∑ t : Fin M.nT, ∑ k : Fin M.nK,
       (M.genCostQuad k * (M.dt * x.Pg t k) ^ 2 + M.dt * M.genCostRes k * x.Rg t k)) +
@@ -317,6 +320,7 @@ theorem isoObjective_def (M : MarketSpec) (x : ISODecision M.nK M.nMG M.nT) :
 
 /-- Projection of a bus-indexed vector onto the `nB - 1` non-slack buses (treating index
 `nB - 1` as the slack bus). -/
+@[expose]
 def dropSlack {nB : ℕ} (v : Fin nB → ℝ) : Fin (nB - 1) → ℝ :=
   fun b ↦ v ⟨b.1, lt_of_lt_of_le b.isLt (Nat.sub_le nB 1)⟩
 
@@ -332,6 +336,7 @@ theorem dropSlack_apply {nB : ℕ} (v : Fin nB → ℝ) (b : Fin (nB - 1)) :
   rfl
 
 /-- Net nodal power injection vector across all buses at time step `t`. -/
+@[expose]
 def mgInjection (M : MarketSpec) (x : ISODecision M.nK M.nMG M.nT) (t : Fin M.nT) :
     Fin M.nB → ℝ :=
   M.Cg.mulVec (fun k ↦ x.Pg t k + x.Rg t k) -
@@ -347,6 +352,7 @@ theorem mgInjection_def (M : MarketSpec) (x : ISODecision M.nK M.nMG M.nT) (t : 
   rfl
 
 /-- DC power flow vector across transmission lines at time step `t`. -/
+@[expose]
 noncomputable def lineFlow (M : MarketSpec) (x : ISODecision M.nK M.nMG M.nT) (t : Fin M.nT) :
     Fin M.nLN → ℝ :=
   (M.Bline * M.Bbus⁻¹).mulVec (dropSlack (mgInjection M x t))
@@ -357,6 +363,7 @@ theorem lineFlow_def (M : MarketSpec) (x : ISODecision M.nK M.nMG M.nT) (t : Fin
   rfl
 
 /-- System-wide active power balance at every time step. -/
+@[expose]
 def IsPowerBalanced (M : MarketSpec) (x : ISODecision M.nK M.nMG M.nT) : Prop :=
   ∀ t : Fin M.nT,
     (∑ k : Fin M.nK, x.Pg t k) + (∑ i : Fin M.nMG, x.Pex i t) = ∑ j : Fin M.nJ, M.netLoad t j
@@ -370,15 +377,16 @@ theorem isPowerBalanced_def (M : MarketSpec) (x : ISODecision M.nK M.nMG M.nT) :
   rfl
 
 /-- Equivalence characterization of `IsPowerBalanced`. -/
-@[simp, grind =]
+@[grind =]
 theorem isPowerBalanced_iff (M : MarketSpec) (x : ISODecision M.nK M.nMG M.nT) :
     IsPowerBalanced M x ↔
       ∀ t : Fin M.nT,
         (∑ k : Fin M.nK, x.Pg t k) + (∑ i : Fin M.nMG, x.Pex i t) =
           ∑ j : Fin M.nJ, M.netLoad t j :=
-  Iff.rfl
+  Iff.of_eq (isPowerBalanced_def M x)
 
 /-- System-wide reserve adequacy at every time step. -/
+@[expose]
 def IsReserveAdequate (M : MarketSpec) (x : ISODecision M.nK M.nMG M.nT) : Prop :=
   ∀ t : Fin M.nT, M.resReq t ≤ (∑ k : Fin M.nK, x.Rg t k) + (∑ i : Fin M.nMG, x.Rup i t)
 
@@ -389,13 +397,14 @@ theorem isReserveAdequate_def (M : MarketSpec) (x : ISODecision M.nK M.nMG M.nT)
   rfl
 
 /-- Equivalence characterization of `IsReserveAdequate`. -/
-@[simp, grind =]
+@[grind =]
 theorem isReserveAdequate_iff (M : MarketSpec) (x : ISODecision M.nK M.nMG M.nT) :
     IsReserveAdequate M x ↔
       ∀ t : Fin M.nT, M.resReq t ≤ (∑ k : Fin M.nK, x.Rg t k) + (∑ i : Fin M.nMG, x.Rup i t) :=
-  Iff.rfl
+  Iff.of_eq (isReserveAdequate_def M x)
 
 /-- Thermal generator combined energy and reserve capacity limit at every time step and unit. -/
+@[expose]
 def IsThermalCapFeasible (M : MarketSpec) (x : ISODecision M.nK M.nMG M.nT) : Prop :=
   ∀ t : Fin M.nT, ∀ k : Fin M.nK, x.Pg t k + x.Rg t k ≤ M.genCap t k
 
@@ -406,13 +415,14 @@ theorem isThermalCapFeasible_def (M : MarketSpec) (x : ISODecision M.nK M.nMG M.
   rfl
 
 /-- Equivalence characterization of `IsThermalCapFeasible`. -/
-@[simp, grind =]
+@[grind =]
 theorem isThermalCapFeasible_iff (M : MarketSpec) (x : ISODecision M.nK M.nMG M.nT) :
     IsThermalCapFeasible M x ↔
       ∀ t : Fin M.nT, ∀ k : Fin M.nK, x.Pg t k + x.Rg t k ≤ M.genCap t k :=
-  Iff.rfl
+  Iff.of_eq (isThermalCapFeasible_def M x)
 
 /-- Nonnegativity of thermal generator energy and reserve schedules. -/
+@[expose]
 def IsThermalNonneg {nK nMG nT : ℕ} (x : ISODecision nK nMG nT) : Prop :=
   (∀ t : Fin nT, ∀ k : Fin nK, 0 ≤ x.Pg t k) ∧ ∀ t : Fin nT, ∀ k : Fin nK, 0 ≤ x.Rg t k
 
@@ -424,14 +434,15 @@ theorem isThermalNonneg_def {nK nMG nT : ℕ} (x : ISODecision nK nMG nT) :
   rfl
 
 /-- Equivalence characterization of `IsThermalNonneg`. -/
-@[simp, grind =]
+@[grind =]
 theorem isThermalNonneg_iff {nK nMG nT : ℕ} (x : ISODecision nK nMG nT) :
     IsThermalNonneg x ↔
       (∀ t : Fin nT, ∀ k : Fin nK, 0 ≤ x.Pg t k) ∧
         ∀ t : Fin nT, ∀ k : Fin nK, 0 ≤ x.Rg t k :=
-  Iff.rfl
+  Iff.of_eq (isThermalNonneg_def x)
 
 /-- Transmission line thermal flow bounds across all lines and time steps. -/
+@[expose]
 def IsLineLimitFeasible (M : MarketSpec) (x : ISODecision M.nK M.nMG M.nT) : Prop :=
   ∀ t : Fin M.nT, ∀ l : Fin M.nLN, |lineFlow M x t l| ≤ M.lineLimit l
 
@@ -441,14 +452,15 @@ theorem isLineLimitFeasible_def (M : MarketSpec) (x : ISODecision M.nK M.nMG M.n
   rfl
 
 /-- Equivalence characterization of `IsLineLimitFeasible`. -/
-@[simp, grind =]
+@[grind =]
 theorem isLineLimitFeasible_iff (M : MarketSpec) (x : ISODecision M.nK M.nMG M.nT) :
     IsLineLimitFeasible M x ↔
       ∀ t : Fin M.nT, ∀ l : Fin M.nLN, |lineFlow M x t l| ≤ M.lineLimit l :=
-  Iff.rfl
+  Iff.of_eq (isLineLimitFeasible_def M x)
 
 /-- Combined deterministic upper-level ISO constraints: power balance, reserve adequacy,
 thermal capacity and nonnegativity, and DC transmission line limits. -/
+@[expose]
 def IsISODeterministicFeasible (M : MarketSpec) (x : ISODecision M.nK M.nMG M.nT) : Prop :=
   IsPowerBalanced M x ∧ IsReserveAdequate M x ∧ IsThermalCapFeasible M x ∧
     IsThermalNonneg x ∧ IsLineLimitFeasible M x
@@ -461,14 +473,15 @@ theorem isISODeterministicFeasible_def (M : MarketSpec) (x : ISODecision M.nK M.
   rfl
 
 /-- Equivalence characterization of `IsISODeterministicFeasible`. -/
-@[simp, grind =]
+@[grind =]
 theorem isISODeterministicFeasible_iff (M : MarketSpec) (x : ISODecision M.nK M.nMG M.nT) :
     IsISODeterministicFeasible M x ↔
       IsPowerBalanced M x ∧ IsReserveAdequate M x ∧ IsThermalCapFeasible M x ∧
         IsThermalNonneg x ∧ IsLineLimitFeasible M x :=
-  Iff.rfl
+  Iff.of_eq (isISODeterministicFeasible_def M x)
 
 /-- Under-delivered reserve energy of a microgrid under solar forecast error realization `ζ`. -/
+@[expose]
 def underDeliveredReserve (M : MarketSpec) (Rup_i : Fin M.nT → ℝ)
     (ζ : PiLp 1 (fun _ : Fin M.nT ↦ ℝ)) : ℝ :=
   ∑ t : Fin M.nT, M.dt * ζ t * Rup_i t
@@ -488,6 +501,7 @@ theorem underDeliveredReserve_apply (M : MarketSpec) (Rup_i : Fin M.nT → ℝ)
 
 /-- Contract violation residual `underDeliveredReserve M (R i) ζ - M.rFupMax` for microgrid `i`
 under forecast error `ζ`. -/
+@[expose]
 def contractViolationFun (M : MarketSpec) :
     Fin M.nMG → (Fin M.nMG → Fin M.nT → ℝ) → PiLp 1 (fun _ : Fin M.nT ↦ ℝ) → ℝ :=
   fun i R ζ ↦ underDeliveredReserve M (R i) ζ - M.rFupMax
@@ -507,6 +521,7 @@ theorem contractViolationFun_apply (M : MarketSpec) (i : Fin M.nMG)
 
 /-- Distributionally robust joint chance-constraint compliance over the empirical 1-Wasserstein
 ambiguity ball with joint violation budget `M.epsJot`. -/
+@[expose]
 def IsDRJCCCompliant (M : MarketSpec) (Rup : Fin M.nMG → Fin M.nT → ℝ) : Prop :=
   ChanceConstrained.IsDRJCCFeasible (ambiguitySet M) (contractViolationFun M) M.epsJot Rup
 
@@ -517,18 +532,19 @@ theorem isDRJCCCompliant_def (M : MarketSpec) (Rup : Fin M.nMG → Fin M.nT → 
   rfl
 
 /-- Equivalence characterization of `IsDRJCCCompliant`. -/
-@[simp, grind =]
+@[grind =]
 theorem isDRJCCCompliant_iff (M : MarketSpec) (Rup : Fin M.nMG → Fin M.nT → ℝ) :
     IsDRJCCCompliant M Rup ↔
       ∀ P ∈ ambiguitySet M,
         1 - M.epsJot ≤
           P.real {ζ | ∀ i : Fin M.nMG, underDeliveredReserve M (Rup i) ζ ≤ M.rFupMax} := by
-  simp only [isDRJCCCompliant_def, ChanceConstrained.isDRJCCFeasible_iff,
+  simp only [isDRJCCCompliant_def M, ChanceConstrained.isDRJCCFeasible_iff,
     ChanceConstrained.isMeasureJCCFeasible_iff, ChanceConstrained.jointSatisfiedEvent_def,
     ChanceConstrained.jointSatisfied_iff, contractViolationFun_apply, sub_nonpos]
 
 /-- Individual distributionally robust chance-constraint compliance for microgrid `i` at
 individual violation budget `epsInd_i`. -/
+@[expose]
 def IsDRCCCompliant (M : MarketSpec) (i : Fin M.nMG) (Rup_i : Fin M.nT → ℝ) (epsInd_i : ℝ) :
     Prop :=
   ChanceConstrained.IsDRJCCFeasible (ambiguitySet M)
@@ -545,7 +561,7 @@ theorem isDRCCCompliant_def (M : MarketSpec) (i : Fin M.nMG) (Rup_i : Fin M.nT �
   rfl
 
 /-- Equivalence characterization of `IsDRCCCompliant`. -/
-@[simp, grind =]
+@[grind =]
 theorem isDRCCCompliant_iff (M : MarketSpec) (i : Fin M.nMG) (Rup_i : Fin M.nT → ℝ)
     (epsInd_i : ℝ) :
     IsDRCCCompliant M i Rup_i epsInd_i ↔
@@ -561,6 +577,7 @@ theorem isDRCCCompliant_iff (M : MarketSpec) (i : Fin M.nMG) (Rup_i : Fin M.nT �
     rw [heq]
 
 /-- Exploration interval `[epsJot / nMG, epsJot]` for individual contract violation rates. -/
+@[expose]
 noncomputable def epsIndRange (epsJot : ℝ) (nMG : ℕ) : Set ℝ :=
   Set.Icc (epsJot / (nMG : ℝ)) epsJot
 
@@ -570,13 +587,14 @@ theorem epsIndRange_def (epsJot : ℝ) (nMG : ℕ) :
   rfl
 
 /-- Membership characterization for `epsIndRange`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_epsIndRange_iff {epsJot : ℝ} {nMG : ℕ} {eps : ℝ} :
     eps ∈ epsIndRange epsJot nMG ↔ epsJot / (nMG : ℝ) ≤ eps ∧ eps ≤ epsJot :=
   Iff.rfl
 
 /-- Full upper-level ISO feasibility: deterministic network and dispatch constraints together with
 DRJCC reserve compliance. -/
+@[expose]
 def IsISOFeasible (M : MarketSpec) (x : ISODecision M.nK M.nMG M.nT) : Prop :=
   IsISODeterministicFeasible M x ∧ IsDRJCCCompliant M x.Rup
 
@@ -586,13 +604,14 @@ theorem isISOFeasible_def (M : MarketSpec) (x : ISODecision M.nK M.nMG M.nT) :
   rfl
 
 /-- Equivalence characterization of `IsISOFeasible`. -/
-@[simp, grind =]
+@[grind =]
 theorem isISOFeasible_iff (M : MarketSpec) (x : ISODecision M.nK M.nMG M.nT) :
     IsISOFeasible M x ↔ IsISODeterministicFeasible M x ∧ IsDRJCCCompliant M x.Rup :=
-  Iff.rfl
+  Iff.of_eq (isISOFeasible_def M x)
 
 /-- As-written CVaR convex reformulation constraints from the source paper, using the
 sample-dependent Euclidean norm `‖Δt s (R_i^{up})ᵀ‖ ≤ l_i^u`. -/
+@[expose]
 def IsCVaRAsWritten (M : MarketSpec) (Rup : Fin M.nMG → Fin M.nT → ℝ)
     (epsInd : Fin M.nMG → ℝ) (c : CVaRAux M.nMG M.nS) : Prop :=
   ∀ i : Fin M.nMG,
@@ -619,6 +638,7 @@ theorem isCVaRAsWritten_def (M : MarketSpec) (Rup : Fin M.nMG → Fin M.nT → �
 
 /-- Repaired CVaR convex reformulation of the individual DRCCs using the dual `ℓ∞` norm
 `‖WithLp.toLp ⊤ (fun t ↦ M.dt * Rup i t)‖ ≤ c.lU i` conjugate to the `ℓ₁` Wasserstein metric. -/
+@[expose]
 def IsCVaRRepaired (M : MarketSpec) (Rup : Fin M.nMG → Fin M.nT → ℝ)
     (epsInd : Fin M.nMG → ℝ) (c : CVaRAux M.nMG M.nS) : Prop :=
   ∀ i : Fin M.nMG,
@@ -645,6 +665,7 @@ theorem isCVaRRepaired_def (M : MarketSpec) (Rup : Fin M.nMG → Fin M.nT → �
 /-! ### 4. Lower-level microgrid DRO problem -/
 
 /-- Deterministic first-stage part of microgrid `i`'s objective given prices and schedules. -/
+@[expose]
 def mgPrimalComponents (M : MarketSpec) (i : Fin M.nMG) (piR_i piE_i : ℝ)
     (Ps_i Pex_i Rup_i : Fin M.nT → ℝ) : ℝ :=
   ∑ t : Fin M.nT,
@@ -661,6 +682,7 @@ theorem mgPrimalComponents_def (M : MarketSpec) (i : Fin M.nMG) (piR_i piE_i : �
   rfl
 
 /-- Deterministic first-stage part of microgrid `i`'s objective evaluated on `MGDecision`. -/
+@[expose]
 def mgPrimalPart (M : MarketSpec) (i : Fin M.nMG) (y : MGDecision M.nMG M.nT) : ℝ :=
   mgPrimalComponents M i (y.piR i) (y.piE i) (y.Ps i) (y.Pex i) (y.Rup i)
 
@@ -672,6 +694,7 @@ theorem mgPrimalPart_def (M : MarketSpec) (i : Fin M.nMG) (y : MGDecision M.nMG 
 
 /-- Worst-case expected involuntary load-shedding penalty of microgrid `i` over the empirical
 1-Wasserstein ambiguity ball. -/
+@[expose]
 noncomputable def mgDROPenalty (M : MarketSpec) (i : Fin M.nMG) (Rup_i : Fin M.nT → ℝ) : ℝ :=
   sSup ((fun P ↦ ∫ ζ, M.voll i * underDeliveredReserve M Rup_i ζ ∂P) '' ambiguitySet M)
 
@@ -682,6 +705,7 @@ theorem mgDROPenalty_def (M : MarketSpec) (i : Fin M.nMG) (Rup_i : Fin M.nT → 
   rfl
 
 /-- Repaired two-stage DRO objective of microgrid `i` given prices and dispatch schedules. -/
+@[expose]
 noncomputable def mgObjComponents (M : MarketSpec) (i : Fin M.nMG) (piR_i piE_i : ℝ)
     (Ps_i Pex_i Rup_i : Fin M.nT → ℝ) : ℝ :=
   mgPrimalComponents M i piR_i piE_i Ps_i Pex_i Rup_i + mgDROPenalty M i Rup_i
@@ -694,6 +718,7 @@ theorem mgObjComponents_def (M : MarketSpec) (i : Fin M.nMG) (piR_i piE_i : ℝ)
   rfl
 
 /-- Repaired two-stage DRO objective of microgrid `i` evaluated on `MGDecision`. -/
+@[expose]
 noncomputable def mgObjectiveRepaired (M : MarketSpec) (i : Fin M.nMG)
     (y : MGDecision M.nMG M.nT) : ℝ :=
   mgObjComponents M i (y.piR i) (y.piE i) (y.Ps i) (y.Pex i) (y.Rup i)
@@ -706,6 +731,7 @@ theorem mgObjectiveRepaired_def (M : MarketSpec) (i : Fin M.nMG) (y : MGDecision
 
 /-- Lower-level primal feasibility for microgrid `i`: local power balance, flexible generation
 limits, and reserve bidding bounds. -/
+@[expose]
 def IsMGLowerFeasible (M : MarketSpec) (i : Fin M.nMG)
     (Ps_i Pex_i Rup_i : Fin M.nT → ℝ) : Prop :=
   (∀ t : Fin M.nT, Pex_i t + Ps_i t = M.mgNetLoad t i) ∧
@@ -722,17 +748,18 @@ theorem isMGLowerFeasible_def (M : MarketSpec) (i : Fin M.nMG)
   rfl
 
 /-- Equivalence characterization of `IsMGLowerFeasible`. -/
-@[simp, grind =]
+@[grind =]
 theorem isMGLowerFeasible_iff (M : MarketSpec) (i : Fin M.nMG)
     (Ps_i Pex_i Rup_i : Fin M.nT → ℝ) :
     IsMGLowerFeasible M i Ps_i Pex_i Rup_i ↔
       (∀ t : Fin M.nT, Pex_i t + Ps_i t = M.mgNetLoad t i) ∧
         (∀ t : Fin M.nT, -M.psMin ≤ Ps_i t ∧ Ps_i t ≤ M.psMax) ∧
         (∀ t : Fin M.nT, 0 ≤ Rup_i t ∧ Rup_i t ≤ M.gamma * Ps_i t) :=
-  Iff.rfl
+  Iff.of_eq (isMGLowerFeasible_def M i Ps_i Pex_i Rup_i)
 
 /-- Primal optimality of microgrid `i`'s dispatch and reserve schedule given clearing prices
 `(y.piR i, y.piE i)`. -/
+@[expose]
 def IsMGPrimalOpt (M : MarketSpec) (i : Fin M.nMG) (y : MGDecision M.nMG M.nT) : Prop :=
   IsMGLowerFeasible M i (y.Ps i) (y.Pex i) (y.Rup i) ∧
     ∀ Ps' Pex' Rup', IsMGLowerFeasible M i Ps' Pex' Rup' →
@@ -748,6 +775,7 @@ theorem isMGPrimalOpt_def (M : MarketSpec) (i : Fin M.nMG) (y : MGDecision M.nMG
 
 /-- As-written auxiliary DRO constraints for microgrid `i` from the source paper, containing
 the free shift variable `etaL i` and sample-dependent dual-norm inequalities. -/
+@[expose]
 def IsM2ReformAsWritten (M : MarketSpec) (i : Fin M.nMG) (Rup_i : Fin M.nT → ℝ)
     (d : DROAux M.nMG M.nS) : Prop :=
   (∀ s : Fin M.nS,
@@ -770,6 +798,7 @@ theorem isM2ReformAsWritten_def (M : MarketSpec) (i : Fin M.nMG) (Rup_i : Fin M.
   rfl
 
 /-- As-written reformulated microgrid objective using auxiliary variables `lL_i` and `WL_i`. -/
+@[expose]
 noncomputable def mgM2ReformObj (M : MarketSpec) (i : Fin M.nMG) (piR_i piE_i : ℝ)
     (Ps_i Pex_i Rup_i : Fin M.nT → ℝ) (lL_i : ℝ) (WL_i : Fin M.nS → ℝ) : ℝ :=
   mgPrimalComponents M i piR_i piE_i Ps_i Pex_i Rup_i +
@@ -784,6 +813,7 @@ theorem mgM2ReformObj_def (M : MarketSpec) (i : Fin M.nMG) (piR_i piE_i : ℝ)
   rfl
 
 /-- Exact dual-norm constraint for the linear 1-Wasserstein DRO reformulation of microgrid `i`. -/
+@[expose]
 noncomputable def IsM2LinearDRO (M : MarketSpec) (i : Fin M.nMG) (Rup_i : Fin M.nT → ℝ)
     (lL_i : ℝ) : Prop :=
   ‖WithLp.toLp ⊤ (fun t : Fin M.nT ↦ M.dt * Rup_i t * M.voll i)‖ ≤ lL_i
@@ -799,10 +829,11 @@ theorem isM2LinearDRO_def (M : MarketSpec) (i : Fin M.nMG) (Rup_i : Fin M.nT →
 theorem isM2LinearDRO_iff (M : MarketSpec) (i : Fin M.nMG) (Rup_i : Fin M.nT → ℝ) (lL_i : ℝ) :
     IsM2LinearDRO M i Rup_i lL_i ↔
       ‖WithLp.toLp ⊤ (fun t : Fin M.nT ↦ M.dt * Rup_i t * M.voll i)‖ ≤ lL_i :=
-  Iff.rfl
+  Iff.of_eq (isM2LinearDRO_def M i Rup_i lL_i)
 
 /-- Exact linear-DRO reformulation objective for microgrid `i` under the empirical 1-Wasserstein
 ambiguity ball. -/
+@[expose]
 noncomputable def mgLinearDROObj (M : MarketSpec) (i : Fin M.nMG) (piR_i piE_i : ℝ)
     (Ps_i Pex_i Rup_i : Fin M.nT → ℝ) (lL_i : ℝ) : ℝ :=
   mgPrimalComponents M i piR_i piE_i Ps_i Pex_i Rup_i + M.nu * lL_i +
@@ -819,6 +850,7 @@ theorem mgLinearDROObj_def (M : MarketSpec) (i : Fin M.nMG) (piR_i piE_i : ℝ)
 /-! ### 5. MPEC KKT conditions, Big-M linearizations, and linearized objectives -/
 
 /-- Complementary slackness pair `0 ≤ a ⊥ b ≥ 0`, i.e., `0 ≤ a ∧ 0 ≤ b ∧ a * b = 0`. -/
+@[expose]
 def IsCompPair (a b : ℝ) : Prop :=
   0 ≤ a ∧ 0 ≤ b ∧ a * b = 0
 
@@ -827,13 +859,14 @@ theorem isCompPair_def (a b : ℝ) : IsCompPair a b = (0 ≤ a ∧ 0 ≤ b ∧ a
   rfl
 
 /-- Equivalence characterization of `IsCompPair`. -/
-@[simp, grind =]
+@[grind =]
 theorem isCompPair_iff (a b : ℝ) : IsCompPair a b ↔ 0 ≤ a ∧ 0 ≤ b ∧ a * b = 0 :=
   Iff.rfl
 
 /-- As-written MPEC KKT stationarity, primal balance, and complementarity conditions for all
 microgrids, matching the literal equations of the source paper (with `2 Δt m^s P^s`,
 `π^e + μ^{pb} = 0`, and `μ^{dnpl}`/`μ^{uppl}` in the final two complementarity lines). -/
+@[expose]
 def IsMPECKKTAsWritten (M : MarketSpec) (y : MGDecision M.nMG M.nT) (d : DROAux M.nMG M.nS)
     (mu : MPECDuals M.nMG M.nT M.nS) : Prop :=
   ∀ i : Fin M.nMG,
@@ -902,6 +935,7 @@ theorem isMPECKKTAsWritten_def (M : MarketSpec) (y : MGDecision M.nMG M.nT)
 /-- Repaired MPEC KKT conditions for the reformulated lower-level microgrid program: fixes the
 stationarity factors `2 (Δt)^2 m^s P^s` and `Δt π^e + μ^{pb} = 0`, and corrects the reserve
 complementarity multipliers to `μ^{dnrl}` and `μ^{uprl}`. -/
+@[expose]
 def IsMPECKKTRepaired (M : MarketSpec) (y : MGDecision M.nMG M.nT) (d : DROAux M.nMG M.nS)
     (mu : MPECDuals M.nMG M.nT M.nS) : Prop :=
   ∀ i : Fin M.nMG,
@@ -969,6 +1003,7 @@ theorem isMPECKKTRepaired_def (M : MarketSpec) (y : MGDecision M.nMG M.nT)
 
 /-- Exact KKT conditions for the repaired linear 1-Wasserstein DRO lower-level program
 `IsM2LinearDRO` combined with `IsMGLowerFeasible`. -/
+@[expose]
 def IsMPECLinearDROKKT (M : MarketSpec) (y : MGDecision M.nMG M.nT) (lL : Fin M.nMG → ℝ)
     (mu : LinearDRODuals M.nMG M.nT) : Prop :=
   ∀ i : Fin M.nMG,
@@ -1019,6 +1054,7 @@ theorem isMPECLinearDROKKT_def (M : MarketSpec) (y : MGDecision M.nMG M.nT) (lL 
 /-- Full repaired MPEC single-level feasibility combining upper-level deterministic ISO
 constraints, repaired CVaR constraints, coupling of ISO and microgrid bids, and repaired KKT
 conditions. -/
+@[expose]
 def IsMPECFeasibleRepaired (M : MarketSpec) (epsInd : Fin M.nMG → ℝ)
     (x : ISODecision M.nK M.nMG M.nT) (y : MGDecision M.nMG M.nT)
     (c : CVaRAux M.nMG M.nS) (d : DROAux M.nMG M.nS) (mu : MPECDuals M.nMG M.nT M.nS) : Prop :=
@@ -1041,6 +1077,7 @@ theorem isMPECFeasibleRepaired_def (M : MarketSpec) (epsInd : Fin M.nMG → ℝ)
 /-- As-written linearized MPEC objective from the source paper, containing the missing factor
 of `2` on `m_i^s`, the `N_T`-fold repetition of the DRO term inside the time sum, the flipped sign
 on `μ^{pb} P^{nl}`, and the extraneous `Δt` factors on dual terms. -/
+@[expose]
 noncomputable def mpecObjectiveAsWritten (M : MarketSpec) (x : ISODecision M.nK M.nMG M.nT)
     (y : MGDecision M.nMG M.nT) (d : DROAux M.nMG M.nS)
     (mu : MPECDuals M.nMG M.nT M.nS) : ℝ :=
@@ -1071,6 +1108,7 @@ theorem mpecObjectiveAsWritten_def (M : MarketSpec) (x : ISODecision M.nK M.nMG 
 /-- Repaired linearized MPEC objective derived by exact strong duality and KKT complementarity:
 includes factor `2` on `m_i^s (Δt P^s)^2`, single summation over `i` for the DRO term, `+` sign
 on `μ^{pb} P^{nl}`, and unscaled dual terms matching `IsMPECKKTRepaired`. -/
+@[expose]
 noncomputable def mpecObjectiveRepaired (M : MarketSpec) (x : ISODecision M.nK M.nMG M.nT)
     (y : MGDecision M.nMG M.nT) (d : DROAux M.nMG M.nS)
     (mu : MPECDuals M.nMG M.nT M.nS) : ℝ :=
@@ -1100,6 +1138,7 @@ theorem mpecObjectiveRepaired_def (M : MarketSpec) (x : ISODecision M.nK M.nMG M
 
 /-- Exact linearized MPEC objective for the linear 1-Wasserstein DRO KKT system
 `IsMPECLinearDROKKT`. -/
+@[expose]
 noncomputable def mpecLinearDROObjective (M : MarketSpec) (x : ISODecision M.nK M.nMG M.nT)
     (y : MGDecision M.nMG M.nT) (lL : Fin M.nMG → ℝ)
     (mu : LinearDRODuals M.nMG M.nT) : ℝ :=
@@ -1134,6 +1173,7 @@ theorem mpecLinearDROObjective_def (M : MarketSpec) (x : ISODecision M.nK M.nMG 
 
 /-- Global optimality of `(x, y, c, d, mu)` for the repaired single-level MPEC at fixed
 individual risk budget `epsInd`. -/
+@[expose]
 def IsMPECOptimalRepaired (M : MarketSpec) (epsInd : Fin M.nMG → ℝ)
     (x : ISODecision M.nK M.nMG M.nT) (y : MGDecision M.nMG M.nT)
     (c : CVaRAux M.nMG M.nS) (d : DROAux M.nMG M.nS) (mu : MPECDuals M.nMG M.nT M.nS) : Prop :=
@@ -1153,6 +1193,7 @@ theorem isMPECOptimalRepaired_def (M : MarketSpec) (epsInd : Fin M.nMG → ℝ)
 
 /-- As-written Big-$M$ linearization of complementarity `0 ≤ a ⊥ b ≥ 0`, omitting the binary
 integrality requirement on `u`. -/
+@[expose]
 def bigMAsWritten (a b bigM u : ℝ) : Prop :=
   0 ≤ a ∧ 0 ≤ b ∧ a ≤ bigM * u ∧ b ≤ bigM * (1 - u)
 
@@ -1162,13 +1203,14 @@ theorem bigMAsWritten_def (a b bigM u : ℝ) :
   rfl
 
 /-- Equivalence characterization of `bigMAsWritten`. -/
-@[simp, grind =]
+@[grind =]
 theorem bigMAsWritten_iff (a b bigM u : ℝ) :
     bigMAsWritten a b bigM u ↔ 0 ≤ a ∧ 0 ≤ b ∧ a ≤ bigM * u ∧ b ≤ bigM * (1 - u) :=
   Iff.rfl
 
 /-- Exact Big-$M$ linearization of complementarity `0 ≤ a ⊥ b ≥ 0`, requiring `u ∈ {0, 1}` via
 `Optimization.IsBinary u`. -/
+@[expose]
 def bigMExact (a b bigM u : ℝ) : Prop :=
   Optimization.IsBinary u ∧ 0 ≤ a ∧ 0 ≤ b ∧ a ≤ bigM * u ∧ b ≤ bigM * (1 - u)
 
@@ -1179,7 +1221,7 @@ theorem bigMExact_def (a b bigM u : ℝ) :
   rfl
 
 /-- Equivalence characterization of `bigMExact`. -/
-@[simp, grind =]
+@[grind =]
 theorem bigMExact_iff (a b bigM u : ℝ) :
     bigMExact a b bigM u ↔
       Optimization.IsBinary u ∧ 0 ≤ a ∧ 0 ≤ b ∧ a ≤ bigM * u ∧ b ≤ bigM * (1 - u) :=
@@ -1189,6 +1231,7 @@ theorem bigMExact_iff (a b bigM u : ℝ) :
 
 /-- Out-of-sample empirical joint contract violation rate `ε^e` across `nOS` independent error
 realizations, expressed via `ChanceConstrained.sampleJCCViolationRate`. -/
+@[expose]
 noncomputable def empiricalJointViolationRate (M : MarketSpec) {nOS : ℕ}
     (osSamples : Fin nOS → PiLp 1 (fun _ : Fin M.nT ↦ ℝ))
     (Rup : Fin M.nMG → Fin M.nT → ℝ) : ℝ :=
@@ -1204,6 +1247,7 @@ theorem empiricalJointViolationRate_def (M : MarketSpec) {nOS : ℕ}
 
 /-- Bayesian optimization evaluation objective `|epsEmp - epsJot|` measuring the deviation of
 the empirical joint violation rate from the target joint risk budget. -/
+@[expose]
 def boEvalFun (epsEmp epsJot : ℝ) : ℝ :=
   |epsEmp - epsJot|
 
@@ -1218,6 +1262,7 @@ theorem boEvalFun_apply (epsEmp epsJot : ℝ) : boEvalFun epsEmp epsJot = |epsEm
 
 /-- Uniform step size `d = (nMG - 1) * epsJot / (nMG * (nSch - 1))` across `nSch` discrete
 grid points on `[epsJot / nMG, epsJot]`. -/
+@[expose]
 noncomputable def boGridStep (epsJot : ℝ) (nMG nSch : ℕ) : ℝ :=
   ((nMG : ℝ) - 1) * epsJot / ((nMG : ℝ) * ((nSch : ℝ) - 1))
 

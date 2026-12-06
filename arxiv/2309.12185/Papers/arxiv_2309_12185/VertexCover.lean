@@ -19,6 +19,7 @@ public import Papers.arxiv_2309_12185.Simplification
 
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.Linter.Style
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 
@@ -1149,7 +1150,8 @@ theorem exampleConnectedGraph_adj_iff (u v : Fin 4) :
   rw [exampleConnectedGraph_def, SimpleGraph.fromRel_adj]
   fin_cases u <;> fin_cases v <;> simp
 
-instance instDecidableRelExampleConnectedGraphAdj :
+/-- Explicit decidability of adjacency for `exampleConnectedGraph`. -/
+scoped instance instDecidableRelExampleConnectedGraphAdj :
     DecidableRel exampleConnectedGraph.Adj :=
   fun u v ↦ decidable_of_iff _ (exampleConnectedGraph_adj_iff u v).symm
 
@@ -1310,5 +1312,14 @@ theorem isGlobalMax_exampleConnectedGraph :
       adjMatrix_eq_zero_of_isGlobalMax_xUpper2 exampleConnectedGraph hopt h₁ h₂⟩
 
 end ConnectedGraphWitness
+
+attribute [nolint defsWithUnderscore]
+  reducedAdmissibleTripleSet
+  vertexCoverIndicator
+  exampleConnectedGraph
+  instDecidableRelExampleConnectedGraphAdj
+  exampleSuboptimalCover
+  exampleMinCover
+  exampleOptChoice
 
 end Papers.arxiv_2309_12185

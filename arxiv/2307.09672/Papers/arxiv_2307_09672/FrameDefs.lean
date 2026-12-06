@@ -48,9 +48,9 @@ standard Lean axioms.
 ## Source correspondence
 
 Corresponds to `camera_ready.tex` (`arXiv:2307.09672v1`,
-Sections 2.1–2.3, 3, 4.1–4.2, and Appendix A.1): `\eqref{eq:frame}`, `\eqref{eq:can}`,
-`\eqref{eq:relu}`, `\eqref{eq:index}`, Definition `\ref{alpharect}`, Theorem `\ref{reluinj1}`,
-`\eqref{eq:reluframe}`, `\ref{ex:1}`, and Lemma `\ref{lem:image}`.
+Sections 2.1–2.3, 3, 4.1–4.2, and Appendix A.1): Eq. (1), Eq. (2),
+Eq. (3), Eq. (4), Definition 3.1, Theorem 3.2,
+Eq. (6), Section 3 (*Bias-radius interplay*), and Lemma 4.5.
 
 ## Formalization Notes
 
@@ -59,14 +59,14 @@ Sections 2.1–2.3, 3, 4.1–4.2, and Appendix A.1): `\eqref{eq:frame}`, `\eqref
   `normalization_scaling_counterexample`).
 * Ball-radius scaling (`camera_ready.tex:494, 797`): scaling `B_1` to `B_r` scales `α` to `r • α`,
   not `r⁻¹ • α` (`isAlphaRectifying_smul_closedBall_iff`, `radius_scaling_counterexample`).
-* Upper frame bound `\eqref{eq:reluframe}` (`camera_ready.tex:305`) and Lemma `\ref{lem:image}`
+* Upper frame bound Eq. (6) (`camera_ready.tex:305`) and Lemma 4.5
   (`camera_ready.tex:697`): when `∃ i, α_i < 0`, `‖C_α(0)‖² > 0` refutes `≤ B₀ ‖x‖²` and
   `C_α(B_r) ⊆ B_{r√B₀}^+`; the repaired radius is `r√B₀ + ‖relu(-α)‖₂`
   (`reluLayer_mapsTo_nonnegClosedBall_repaired`, `reluFrame_upper_bound_counterexample`,
   `lem_image_counterexample`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2307_09672
 
@@ -80,6 +80,7 @@ open scoped InnerProductSpace RealInnerProductSpace
 section ReluAndDomains
 
 /-- The scalar Rectified Linear Unit `s ↦ max 0 s`. -/
+@[expose, nolint defsWithUnderscore]
 def relu (s : ℝ) : ℝ := max 0 s
 
 /-- Definitional equation for `relu`. -/
@@ -131,6 +132,7 @@ theorem relu_sub_le_abs_add (a b : ℝ) : relu (a - b) ≤ |a| + relu (-b) :=
 
 /-- The ReLU-layer `x ↦ (relu (⟪x, X i⟫_ℝ - α i))_i` associated with vectors `X` and bias `α`.
 -/
+@[expose, nolint defsWithUnderscore]
 def reluLayer {E ι : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (X : ι → E) (α : ι → ℝ) (x : E) : EuclideanSpace ℝ ι :=
   WithLp.toLp 2 fun i ↦ relu (⟪x, X i⟫_ℝ - α i)
@@ -160,6 +162,7 @@ theorem reluLayer_nonneg {E ι : Type*} [NormedAddCommGroup E] [InnerProductSpac
   relu_nonneg _
 
 /-- The active index set `{i | α i ≤ ⟪x, X i⟫_ℝ}` of a ReLU-layer at input `x`. -/
+@[expose, nolint defsWithUnderscore]
 def activeIndices {E ι : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [Fintype ι]
     (X : ι → E) (α : ι → ℝ) (x : E) : Finset ι := by
   classical
@@ -180,6 +183,7 @@ theorem mem_activeIndices {E ι : Type*} [NormedAddCommGroup E] [InnerProductSpa
   simp [activeIndices_def]
 
 /-- Restriction of a finite family `X : ι → E` to a finite subset of indices `L : Finset ι`. -/
+@[expose, nolint defsWithUnderscore]
 def subframe {E ι : Type*} (X : ι → E) (L : Finset ι) : L → E := fun i ↦ X i.1
 
 /-- Definitional equation for `subframe`. -/
@@ -206,6 +210,7 @@ theorem sum_norm_inner_sq_subframe {E ι : Type*} [NormedAddCommGroup E] [InnerP
   rw [subframe_apply]
 
 /-- The nonnegative orthant `{x | ∀ i, 0 ≤ x i}` in `EuclideanSpace ℝ ι`. -/
+@[expose, nolint defsWithUnderscore]
 def nonnegOrthant (ι : Type*) : Set (EuclideanSpace ℝ ι) := {x | ∀ i, 0 ≤ x i}
 
 /-- Definitional equation for `nonnegOrthant`. -/
@@ -235,6 +240,7 @@ theorem isClosed_nonnegOrthant (ι : Type*) : IsClosed (nonnegOrthant ι) := by
   exact isClosed_iInter fun i ↦ isClosed_le continuous_const (PiLp.continuous_apply 2 _ i)
 
 /-- The nonnegative closed ball `Metric.closedBall 0 r ∩ nonnegOrthant ι`. -/
+@[expose, nolint defsWithUnderscore]
 def nonnegClosedBall (ι : Type*) [Fintype ι] (r : ℝ) : Set (EuclideanSpace ℝ ι) :=
   Metric.closedBall 0 r ∩ nonnegOrthant ι
 
@@ -385,6 +391,7 @@ section AlphaRectifying
 
 /-- A finite family `X : ι → E` is `α`-rectifying on `K : Set E` if for every `x ∈ K`, the
 active sub-collection `subframe X (activeIndices X α x)` is a frame for `E`. -/
+@[expose, nolint defsWithUnderscore]
 def IsAlphaRectifying {E ι : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [Fintype ι]
     (X : ι → E) (α : ι → ℝ) (K : Set E) : Prop :=
   ∀ x ∈ K, FiniteFrame.IsFrame ℝ (subframe X (activeIndices X α x))
@@ -863,6 +870,7 @@ section RepairedImageLemma
 
 /-- Optimal upper frame bound (largest eigenvalue of the frame operator) of `subframe X L` in
 positive finite dimension `0 < finrank ℝ E`. -/
+@[expose, nolint defsWithUnderscore]
 def optimalUpperBound {E ι : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [FiniteDimensional ℝ E] (X : ι → E) (L : Finset ι) (hn0 : 0 < finrank ℝ E) : ℝ :=
   Finset.univ.sup' (Finset.univ_nonempty_iff.mpr ⟨⟨0, hn0⟩⟩)
@@ -939,6 +947,7 @@ theorem isFrame_subframe_hasBounds_optimalUpperBound {E ι : Type*} [NormedAddCo
       exact hAB'.upper_bound y
 
 /-- Finite set of all active index subsets `activeIndices X α x` realized on `K`. -/
+@[expose, nolint defsWithUnderscore]
 def realizedActiveSubsets {E ι : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [Fintype ι]
     (X : ι → E) (α : ι → ℝ) (K : Set E) : Finset (Finset ι) := by
   classical
@@ -961,6 +970,7 @@ theorem realizedActiveSubsets_nonempty {E ι : Type*} [NormedAddCommGroup E]
 
 /-- The maximum of the optimal upper frame bounds of `subframe X (activeIndices X α x)` over all
 `x ∈ K` (computed over the finite nonempty collection of realized active subsets). -/
+@[expose, nolint defsWithUnderscore]
 def maxOptimalUpperBound {E ι : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [FiniteDimensional ℝ E] [Fintype ι] (X : ι → E) (α : ι → ℝ) (K : Set E)
     (hK : K.Nonempty) (hn0 : 0 < finrank ℝ E) : ℝ :=

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ashutosh Shukla, Erhan Kutanoglu, John J.
    Hasenbein, "Scenario-based Optimization Models for Power Grid Resilience to Extreme Flooding
-   Events", arXiv:2302.10408, https://arxiv.org/abs/2302.10408. Original paper copyright (c)
+   Events", arXiv:2302.10408v1, https://arxiv.org/abs/2302.10408. Original paper copyright (c)
    2023 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,22 +21,23 @@ import Mathlib.Tactic.Ring
 /-!
 # Joint Non-Vacuity Witness and Source Discrepancy Counterexamples
 
-Concrete finite-network verification and source-errata disproofs for `arXiv:2302.10408`:
+Concrete finite-network verification and source-discrepancy disproofs for `arXiv:2302.10408v1`:
 
 1. **Joint non-vacuity witness (`joint_strict_witness`)**: a 3-substation, 3-bus, 2-branch,
    3-scenario valid power grid satisfying `IsValidGrid`, `HasPositiveHardeningCost`, strictly
    positive probability weights `IsProbWeights`, and strict separation across all bounds:
    `0 < wsOptVal < soOptVal < gridEevVal < roOptVal`, `0 < gridEvpi`, and `0 < gridVss`.
-2. **Erratum 1 (`erratum_angle_bigM_not_minimal`, `model.tex:219`)**: a valid 2-bus, 1-branch grid
+2. **Note 1 (`erratum_angle_bigM_not_minimal`, `model.tex:219`)**: a valid 2-bus, 1-branch grid
    where `2 * π * B_r < F_r + 2 * π * B_r` already enforces exact DC power flow equivalence.
-3. **Erratum 2 (`erratum_eq_equal_load_shed_requires_pos_prob`, `model.tex:251`)**: a valid
-   1-substation, 2-scenario grid with a zero-weight scenario `p 1 = 0` where
-   `soObjective = roObjective` holds even though scenario load sheds differ.
-4. **Erratum 3 (`erratum_ev_fractional_mean_bigM_infeasible`, `results.tex:57`)**: a valid
+3. **Note 2 (`erratum_eq_equal_load_shed_requires_pos_prob`, `model.tex:251`;
+   `erratum_zero_shed_budget_requires_pos_prob`, `results.tex:12`)**: valid 1-substation,
+   2-scenario grids with a zero-weight scenario `p 1 = 0` showing that `soObjective = roObjective`
+   can hold without equal scenario load sheds and `soOptVal = 0` can hold when `roOptVal ≠ 0`.
+4. **Note 3 (`erratum_ev_fractional_mean_bigM_infeasible`, `results.tex:57`)**: a valid
    1-substation, 2-scenario grid with fractional mean flood height `meanFloodScenario = 1/4` where
    the big-M linking constraints are infeasible for every `mLink1, mLink2, busOp`, while exact
    indicator recourse (`exactBusOp`) remains feasible.
-5. **Erratum 4 (`erratum_opti_budget_discrete_omega`, `results.tex:116`)**: a valid 1-substation,
+5. **Note 4 (`erratum_opti_budget_discrete_omega`, `results.tex:116`)**: a valid 1-substation,
    2-scenario grid where intermediate budget `1 ∈ (0, minZeroShedBudget)` is never optimal for
    any `ω ≥ 0` (violating existence) and interior realized budget `3 ∈ (0, minZeroShedBudget)` is
    optimal for all `ω ∈ [4, 6]` (violating uniqueness).
@@ -48,17 +49,18 @@ Concrete finite-network verification and source-errata disproofs for `arXiv:2302
 - `Papers.arxiv_2302_10408.joint_strict_witness`
 - `Papers.arxiv_2302_10408.erratum_angle_bigM_not_minimal`
 - `Papers.arxiv_2302_10408.erratum_eq_equal_load_shed_requires_pos_prob`
+- `Papers.arxiv_2302_10408.erratum_zero_shed_budget_requires_pos_prob`
 - `Papers.arxiv_2302_10408.erratum_ev_fractional_mean_bigM_infeasible`
 - `Papers.arxiv_2302_10408.erratum_opti_budget_discrete_omega`
 
 ## Source correspondence
 
 Corresponds to `model.tex` (lines 219, 251) and `results.tex`
-(lines 53--65, 116), and verifies non-vacuity of the main theorems across the paper.
+(lines 12, 53--65, 116), and verifies non-vacuity of the main theorems across the paper.
 
 ## Formalization Notes
 
-Documents and disproves the four edge-case assertions cataloged in
+Documents and disproves the edge-case assertions cataloged in
 `README.md#formalization-notes`.
 -/
 
@@ -719,7 +721,7 @@ private lemma singleBusGrid_recourseIndicatorVal {fixed : ℝ} (hFixed : 0 ≤ f
     rw [totalLoadShed_def, Fin.sum_univ_one, hs0]
     norm_num [singleBusGrid]
 
-/-- Erratum 2 (`model.tex:251`): equality `L_SO(x_R) = L_RO(x_R)` in `\eqref{eq:equal_load_shed}`
+/-- Note 2 (`model.tex:251`): equality `L_SO(x_R) = L_RO(x_R)` in Eq. (8d) (`model.tex:245`)
 can hold without load shed values matching across all scenarios when some scenario has probability
 `0`. -/
 theorem erratum_eq_equal_load_shed_requires_pos_prob :
@@ -753,6 +755,94 @@ theorem erratum_eq_equal_load_shed_requires_pos_prob :
     rw [soObjective_apply, Fin.sum_univ_two, hr0, hr1]
     norm_num [p]
   exact ⟨G, Δ, p, xR, hG, hp, hxR, hSO.trans hRO.symm, by linarith⟩
+
+/-- Companion to Note 2 (`results.tex:12`): when some scenario has probability `0`,
+`soOptVal G Δ budget p = 0` does not imply `roOptVal G Δ budget = 0`, and the minimum zero-shed
+budget for `SO` can be strictly smaller than `minZeroShedBudget`. -/
+theorem erratum_zero_shed_budget_requires_pos_prob :
+    ∃ (G : SubstationGrid (Fin 1) (Fin 1) (Fin 0)) (Δ : Fin 1 → Fin 2 → ℕ) (p : Fin 2 → ℝ),
+      IsValidGrid G ∧ IsProbWeights p ∧ HasPositiveHardeningCost G Δ ∧
+      soOptVal G Δ 0 p = 0 ∧ roOptVal G Δ 0 ≠ 0 ∧
+      sInf {b : ℝ | 0 ≤ b ∧ soOptVal G Δ b p = 0} < minZeroShedBudget G Δ := by
+  let G := singleBusGrid 1 1
+  let Δ : Fin 1 → Fin 2 → ℕ := fun _ ↦ ![0, 1]
+  let p : Fin 2 → ℝ := ![1, 0]
+  let plan1 : HardeningPlan (Fin 1) := ⟨fun _ ↦ 1, fun _ ↦ 1⟩
+  have hG : IsValidGrid G := singleBusGrid_isValidGrid zero_le_one 1
+  have hp : IsProbWeights p := isProbWeights_iff.mpr
+    ⟨fun k ↦ by fin_cases k <;> norm_num [p], by rw [Fin.sum_univ_two]; norm_num [p]⟩
+  have hPosCost : HasPositiveHardeningCost G Δ :=
+    hasPositiveHardeningCost_iff.mpr fun i _ ↦ Or.inr (by norm_num [G, singleBusGrid])
+  have hFlood0 : (0 : Fin 1) ∈ floodedSubstations Δ :=
+    mem_floodedSubstations_iff.mpr ⟨1, by norm_num [Δ]⟩
+  have hSub : floodedSubstationFinset Δ = Finset.univ := by
+    ext i; fin_cases i; simp [hFlood0]
+  have hSO0 : soOptVal G Δ 0 p = 0 := by
+    refine le_antisymm ?_ (soOptVal_nonneg hG Δ le_rfl hp.nonneg)
+    have hMem := mem_firstStageFeasibleSet_iff.mpr
+      (zeroHardeningPlan_isFirstStageFeasible G Δ le_rfl)
+    have hObj0 : soObjective G Δ p (zeroHardeningPlan (Fin 1)) = 0 := by
+      rw [soObjective_apply, Fin.sum_univ_two, gridRecourse_apply, gridRecourse_apply,
+        singleBusGrid_recourseIndicatorVal zero_le_one 1,
+        singleBusGrid_recourseIndicatorVal zero_le_one 1]
+      norm_num [Δ, p]
+    exact (soOptVal_le_soObjective G Δ 0 p hMem).trans_eq hObj0
+  have hRO1 : roOptVal G Δ 0 = 1 := by
+    obtain ⟨xR, hxR, _, hxREq⟩ := exists_optimal_ro G Δ le_rfl
+    have hH0 : xR.height 0 = 0 := height_eq_zero_of_budget_zero hG hPosCost hxR 0
+    have hr0 : gridRecourse G Δ 0 xR = 0 := by
+      rw [gridRecourse_apply, singleBusGrid_recourseIndicatorVal zero_le_one 1, hH0]
+      norm_num [Δ]
+    have hr1 : gridRecourse G Δ 1 xR = 1 := by
+      rw [gridRecourse_apply, singleBusGrid_recourseIndicatorVal zero_le_one 1, hH0]
+      norm_num [Δ]
+    have hObj1 : roObjective G Δ xR = 1 := by
+      refine le_antisymm (roObjective_le fun k ↦ ?_) ?_
+      · fin_cases k
+        · exact hr0.le.trans zero_le_one
+        · exact hr1.le
+      · exact le_of_eq_of_le hr1.symm (le_roObjective G Δ xR 1)
+    exact hxREq.symm.trans hObj1
+  have hZ1 : IsZeroShedPlan G Δ plan1 := by
+    refine isZeroShedPlan_iff.mpr ⟨?_, fun k ↦ ?_⟩
+    · refine isUnbudgetedHardening_iff.mpr
+        ⟨fun i hi ↦ by fin_cases i; exact (hi hFlood0).elim, fun i _ ↦ ?_⟩
+      fin_cases i
+      exact ⟨Or.inr rfl, by norm_num [plan1, G, singleBusGrid]⟩
+    · refine ⟨unitDispatch, fun j ↦ ?_, singleBusGrid_unitDispatch_zeroShed 1 1⟩
+      fin_cases j
+      have hLe : (Δ 0 k : ℝ) ≤ (plan1.height 0 : ℝ) := by fin_cases k <;> norm_num [Δ, plan1]
+      exact (exactBusOp_eq_one_of_le (G := G) (by simpa [G, singleBusGrid] using hLe)).symm
+  have hMinBudget : (2 : ℝ) ≤ minZeroShedBudget G Δ := by
+    rw [minZeroShedBudget_def]
+    refine le_csInf ⟨_, plan1, hZ1, rfl⟩ ?_
+    rintro _ ⟨plan, hZ, rfl⟩
+    obtain ⟨hUnbud, hSat⟩ := isZeroShedPlan_iff.mp hZ
+    obtain ⟨d, hdOp, hdZero⟩ := hSat 1
+    have hxGe1 : 1 ≤ plan.height 0 := by
+      by_contra hLt1
+      have hH0 : plan.height 0 = 0 := by omega
+      have hLt : (plan.height 0 : ℝ) < (Δ 0 1 : ℝ) := by rw [hH0]; norm_num [Δ]
+      have hb0 : d.busOp 0 = 0 :=
+        (hdOp 0).trans (exactBusOp_eq_zero_of_lt (G := G) (by simpa [G, singleBusGrid] using hLt))
+      obtain ⟨hdBase, hdFull, _⟩ := isZeroShedDispatchFeasible_iff.mp hdZero
+      have hs0 := loadServed_eq_zero_of_busOp_eq_zero hdBase hb0
+      have hs1 : d.loadServed 0 = 1 := hdFull 0
+      linarith
+    obtain ⟨hBin, _⟩ := (isUnbudgetedHardening_iff.mp hUnbud).2 0 hFlood0
+    have hy1 : plan.choose 0 = 1 := by
+      rcases hBin with hy0 | hy1
+      · have hx0 := hUnbud.height_eq_zero_of_choose_eq_zero hy0; omega
+      · exact hy1
+    have hxLe1 : plan.height 0 ≤ 1 := hUnbud.height_le 0
+    have hxEq1 : plan.height 0 = 1 := by omega
+    rw [hardeningCost_def, hSub, Fin.sum_univ_one, hy1, hxEq1]
+    norm_num [G, singleBusGrid]
+  have hInfLe0 : sInf {b : ℝ | 0 ≤ b ∧ soOptVal G Δ b p = 0} ≤ 0 :=
+    csInf_le ⟨0, fun _ hb ↦ hb.1⟩ ⟨le_rfl, hSO0⟩
+  refine ⟨G, Δ, p, hG, hp, hPosCost, hSO0, ?_, ?_⟩
+  · rw [hRO1]; exact one_ne_zero
+  · linarith
 
 /-- Erratum 3 (`results.tex:57`): when the mean flood height `meanFloodScenario Δ p` is fractional
 with `0 < δ̄ - x < 1/2`, the big-M linking inequalities `(1 - z) * M₁ ≥ δ̄ - x` and

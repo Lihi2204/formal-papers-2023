@@ -34,22 +34,22 @@ Compiling counterexamples for the seven mathematical discrepancies identified in
 intended-domain joint satisfiability witnesses on the Section 5.1 radial model
 `f w = 3 * ‖w‖ ^ (1 / 5)` over `EuclideanSpace ℝ (Fin 40)` under standard Lean axioms:
 
-1. **Corollary `\label{coroptprob}` (`main.tex:749-757`)**:
+1. **Corollary 3 (`main.tex:749-757`)**:
    `erratum1_coroptprob_counterexample` (`d = 2`, `R = 1 / 2`, `η = 1`, `B = 10`, `C = 11`).
-2. **Corollary 1 (`\label{corollary1}`, `main.tex:414-421, 1082-1093`)**:
+2. **Corollary 1 (`main.tex:414-421, 1082-1093`)**:
    `erratum2_corollary1_counterexample` (`R = 1 / 2`, `S = 1`, `c = 10`) and
    `erratum2_corollary1_sqrt_neg_witness` (`R = 1 / 2`, `S = 1`, `c = 3 / 2`).
-3. **Theorem 2 (`\label{theorem2}`, `main.tex:440-447, 1104-1118`)**:
+3. **Theorem 4.2 (`main.tex:440-447, 1104-1118`)**:
    `erratum3_theorem2_counterexample` (`d = 2`, `f w = ‖w‖`, `w₀ = (10, 0)`, `η = 1`, `K = 1`).
-4. **Lemma 2 (`\label{lemma2}`, `main.tex:1217-1222`)**:
+4. **Lemma 7.3 (`main.tex:1217-1222`)**:
    `erratum4_lemma2_counterexample` (reversed inner-product sign `⟨ĝ(w), w* - w⟩`).
 5. **Section 3.2 rounding error bounds (`main.tex:380-383`)**:
    `erratum5_R_sq_counterexample`, `erratum5_S_sq_counterexample`, and
    `erratum5_S_sq_zero_w_counterexample`.
-6. **Theorem 3 restart sequence (`main.tex:1193-1201`)**:
+6. **Theorem 4.3 restart sequence (`main.tex:1193-1201`)**:
    `erratum6_theorem3_restart_counterexample` (nonexistence of `y_δ ∈ Ω` with
    `f(y_δ) = f^* + L δ^p`).
-7. **Floating-point rounding range and sign (`\label{operror}`, `main.tex:354-358`)**:
+7. **Floating-point rounding range and sign (Eq. (2), `main.tex:354-358`)**:
    `erratum7_operror_subnormal_counterexample` (`bfloat16` subnormal product `3 * 2⁻¹³⁵` admits
    no relative-error `≤ 1 / 128` rounding in `FloatSystem 2 8 (-126) 127`) and
    `erratum7_operror_sign_counterexample` (unsigned `δ₀ ≤ β ^ (1 - t)` allows `δ₀ = -1`).
@@ -79,15 +79,15 @@ intended-domain joint satisfiability witnesses on the Section 5.1 radial model
 
 ## Source correspondence
 
-* `\label{coroptprob}` (`main.tex:749-757`): `erratum1_coroptprob_counterexample`.
-* `\label{corollary1}` (`main.tex:414-421`, `1082-1093`): `erratum2_corollary1_counterexample`,
+* Corollary 3 (`main.tex:749-757`): `erratum1_coroptprob_counterexample`.
+* Corollary 1 (`main.tex:414-421`, `1082-1093`): `erratum2_corollary1_counterexample`,
   `erratum2_corollary1_sqrt_neg_witness`.
-* `\label{theorem2}` (`main.tex:440-447`, `1104-1118`): `erratum3_theorem2_counterexample`.
-* `\label{lemma2}` (`main.tex:1217-1222`): `erratum4_lemma2_counterexample`.
+* Theorem 4.2 (`main.tex:440-447`, `1104-1118`): `erratum3_theorem2_counterexample`.
+* Lemma 7.3 (`main.tex:1217-1222`): `erratum4_lemma2_counterexample`.
 * Section 3.2 (`main.tex:380-383`): `erratum5_R_sq_counterexample`,
   `erratum5_S_sq_counterexample`, `erratum5_S_sq_zero_w_counterexample`.
-* Proof of Theorem 3 (`main.tex:1193-1201`): `erratum6_theorem3_restart_counterexample`.
-* `\label{operror}` (`main.tex:354-358`): `erratum7_operror_subnormal_counterexample`,
+* Proof of Theorem 4.3 (`main.tex:1193-1201`): `erratum6_theorem3_restart_counterexample`.
+* Eq. (2) (`main.tex:354-358`): `erratum7_operror_subnormal_counterexample`,
   `erratum7_operror_sign_counterexample`.
 * Section 3.2 & Section 5.1 (`main.tex:349-384, 633`): `section5_1_deterministic_witness`,
   `section5_1_stochastic_witness`, `bfloat16_floatSystem_fpSgdStep_witness`.
@@ -108,7 +108,7 @@ namespace Papers.arxiv_2301_01651
 
 section Errata
 
-/-- **Erratum 1 (`\label{coroptprob}`, `main.tex:749-757`)**: in dimension `d = 2` with
+/-- **Erratum 1 (Corollary 3, `main.tex:749-757`)**: in dimension `d = 2` with
 `R = 1 / 2`, `η = 1`, `B = 10`, `C = 11` (all standing assumptions `2 ≤ d`, `‖g‖ = 1`, `0 < η`,
 `0 < R < 1`, `0 < B < C` satisfied), `lemma1PaperBound` strictly exceeds `lemma1SharpBound` and
 is therefore never attained by any feasible pair `(w, r)`. -/
@@ -136,7 +136,7 @@ theorem erratum1_coroptprob_counterexample :
   norm_num only
   linarith
 
-/-- **Erratum 2 (`\label{corollary1}`, `main.tex:414-421, 1082-1093`)**: at `R = 1 / 2`, `S = 1`,
+/-- **Erratum 2 (Corollary 1, `main.tex:414-421, 1082-1093`)**: at `R = 1 / 2`, `S = 1`,
 `c = 10` (`0 < R < 1` and `0 < S < c`), the repaired candidate `η₂* = stepSize2Sharp R S c` yields a
 strictly smaller `gammaBound` than every point in the paper's set
 `{stepSize1 R S, stepSize2Paper R S c, stepSize3 R S c}`. -/
@@ -224,7 +224,7 @@ theorem erratum2_corollary1_sqrt_neg_witness :
   rw [stepSize2Paper_def, Real.sqrt_eq_zero_of_nonpos]
   norm_num [R, S, c]
 
-/-- **Erratum 3 (`\label{theorem2}`, `main.tex:440-447, 1104-1118`)**: on `EuclideanSpace ℝ (Fin 2)`
+/-- **Erratum 3 (Theorem 4.2, `main.tex:440-447, 1104-1118`)**: on `EuclideanSpace ℝ (Fin 2)`
 with `f w = ‖w‖` (`p = 1`, `L = 1`), `w₀ = (10, 0)`, `η = 1`, `K = 1`, `R = 1 / 100`, `S = 0`, all
 hypotheses of Theorem 2 hold while the stated bound with `c₀ / (2 * η * K)` fails
 (`10 > 5.59995`). -/
@@ -303,7 +303,7 @@ theorem erratum3_theorem2_counterexample :
   rw [hfw0, hgb] at hle
   norm_num [η, K] at hle
 
-/-- **Erratum 4 (`\label{lemma2}`, `main.tex:1217-1222`)**: the inner-product order stated in
+/-- **Erratum 4 (Lemma 7.3, `main.tex:1217-1222`)**: the inner-product order stated in
 `main.tex:1220` (`⟨ĝ(w), w* - w⟩`) is negated relative to Hu–Yu–Li Lemma 2.4 (`⟨ĝ(w), w - w*⟩`),
 and fails strictly on `f w = ‖w‖` at `w = (1, 0)` with `ĝ(w) = (1, 0)`. -/
 theorem erratum4_lemma2_counterexample :
@@ -478,7 +478,7 @@ theorem erratum6_theorem3_restart_counterexample :
   norm_num at hyEq
   linarith
 
-/-- **Erratum 7 (subnormal lower bound in `\label{operror}`, `main.tex:354-358`)**: in `bfloat16`
+/-- **Erratum 7 (subnormal lower bound in Eq. (2), `main.tex:354-358`)**: in `bfloat16`
 (`β = 2`, `t = 8`, `eMin = -126`, `eMax = 127`), the representable factors `a = 48 * 2⁻¹³⁴` and
 `b = 2⁻⁵` have product `x = a * b = 3 * 2⁻¹³⁵` in `[β ^ (eMin - t), β ^ eMax * (1 - β ^ (-t))]`,
 yet no `y ∈ FloatSystem 2 8 (-126) 127` satisfies
@@ -584,7 +584,7 @@ theorem erratum7_operror_subnormal_counterexample :
     linarith
   linarith
 
-/-- **Erratum 7 (unsigned error bound in `\label{operror}`, `main.tex:358`)**: for `bfloat16`
+/-- **Erratum 7 (unsigned error bound in Eq. (2), `main.tex:358`)**: for `bfloat16`
 (`β = 2`, `t = 8`, `eMin = -126`, `eMax = 127`), taking `x = 1`, `y = 0`, and `δ₀ = -1` satisfies
 `x, y ∈ FloatSystem β t eMin eMax`, normal-range membership `(2 : ℝ) ^ (eMin - 1) ≤ x`,
 `y = x * (1 + δ₀)`, and the paper's unsigned bound `δ₀ ≤ floatUnitRoundoff β t`, while violating

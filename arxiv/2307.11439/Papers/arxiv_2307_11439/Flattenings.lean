@@ -33,7 +33,7 @@ flattenings from Dartois–Male–Nechita (`arXiv:2307.11439v1`).
 
 ## Source correspondence
 
-Formalizes Definition `\label{def:flattening_from_symm_action}` (`\eqref{PermutatedMatrix}`) and
+Formalizes Definition 1.1 (Eq. (1.1)) and
 the Young subgroup / semidirect product facts in Section 2.2 of `arXiv:2307.11439v1`.
 
 ## Formalization Notes

@@ -17,7 +17,7 @@ public import Papers.arxiv_2302_14518.Defs
 # Markov Property of Noisy Iterative Algorithms
 
 This module derives the conditional independence and regular conditional distribution Markov
-property (`\label{eq:markov}`, `main.tex:206-215`) for `NoisyIterativeAlgorithm` from causal
+property (Eq. (15), `main.tex:206-215`) for `NoisyIterativeAlgorithm` from causal
 noise independence (`noise_indep`) and parameter-agnostic batch sampling (`Assumption1Sampling`):
 
 * `NoisyIterativeAlgorithm.indepFun_noise_prefixBatches` and
@@ -329,14 +329,15 @@ private lemma indepFun_of_indepFun_of_condIndepFun {Ω α β γ δ : Type*} [Mea
 
 namespace NoisyIterativeAlgorithm
 
-variable {Ω 𝒵 : Type*} {d T n : ℕ}
+variable {Ω 𝒵 ℬ : Type*} {d T n : ℕ}
   [MeasurableSpace Ω] [StandardBorelSpace Ω]
   {P : Measure Ω} [IsProbabilityMeasure P]
   [MeasurableSpace 𝒵] [StandardBorelSpace 𝒵] [Nonempty 𝒵]
+  [MeasurableSpace ℬ] [StandardBorelSpace ℬ] [Nonempty ℬ]
 
 /-- Inductive extension of `alg.noise_indep` from $(W^t, Z^{t+1}, S)$ to $(W^t, Z^m, S)$ for all
 $t + 1 \le m \le T$ via Assumption 1 (`alg.assumption1`). -/
-theorem indepFun_noise_prefixBatches (alg : NoisyIterativeAlgorithm Ω 𝒵 d T n P) (t : Fin T)
+theorem indepFun_noise_prefixBatches (alg : NoisyIterativeAlgorithm Ω 𝒵 ℬ d T n P) (t : Fin T)
     (m : ℕ) (ht_le : t.1 + 1 ≤ m) (hm_bound : m ≤ T) :
     IndepFun (alg.ξ t)
       (fun ω => (prefixIterates alg.W t.castSucc ω,
@@ -349,7 +350,7 @@ theorem indepFun_noise_prefixBatches (alg : NoisyIterativeAlgorithm Ω 𝒵 d T 
     have hm_lt : m < T := Nat.lt_of_succ_le hm_bound
     obtain ⟨k, rfl⟩ : ∃ k, m = k + 1 := ⟨m - 1, by omega⟩
     have hk : k + 1 < T := hm_lt
-    let U : Ω → (Fin (k + 1) → 𝒵) × (Fin n → 𝒵) :=
+    let U : Ω → (Fin (k + 1) → ℬ) × (Fin n → 𝒵) :=
       fun ω => (prefixBatches alg.Z ⟨k + 1, Nat.lt_succ_of_lt hk⟩ ω, alg.S ω)
     have hU : Measurable U :=
       (measurable_prefixBatches alg.measurable_Z ⟨k + 1, Nat.lt_succ_of_lt hk⟩).prodMk
@@ -370,7 +371,7 @@ theorem indepFun_noise_prefixBatches (alg : NoisyIterativeAlgorithm Ω 𝒵 d T 
           (alg.Z ⟨k + 1, hk⟩) (fun ω => (W_k1 ω, U ω)) P :=
       condIndepFun_prod_right_self (alg.measurable_Z ⟨k + 1, hk⟩) hW_k1 hU h_a1
     let extract :
-        (Fin (k + 2) → (Fin d → ℝ)) × ((Fin (k + 1) → 𝒵) × (Fin n → 𝒵)) →
+        (Fin (k + 2) → (Fin d → ℝ)) × ((Fin (k + 1) → ℬ) × (Fin n → 𝒵)) →
           (Fin (t.1 + 1) → (Fin d → ℝ)) × (Fin d → ℝ) :=
       fun q =>
         ((fun i : Fin (t.1 + 1) => q.1 ⟨i.1, by omega⟩),
@@ -381,16 +382,16 @@ theorem indepFun_noise_prefixBatches (alg : NoisyIterativeAlgorithm Ω 𝒵 d T 
       refine (Measurable.of_eval fun i : Fin (t.1 + 1) =>
         (measurable_pi_apply _).comp measurable_fst).prodMk ?_
       have h1 : Measurable (fun q : (Fin (k + 2) → (Fin d → ℝ)) ×
-          ((Fin (k + 1) → 𝒵) × (Fin n → 𝒵)) => q.1 ⟨t.1 + 1, by omega⟩) :=
+          ((Fin (k + 1) → ℬ) × (Fin n → 𝒵)) => q.1 ⟨t.1 + 1, by omega⟩) :=
         (measurable_pi_apply _).comp measurable_fst
       have h2 : Measurable (fun q : (Fin (k + 2) → (Fin d → ℝ)) ×
-          ((Fin (k + 1) → 𝒵) × (Fin n → 𝒵)) => alg.g (q.1 ⟨t.1, by omega⟩)) :=
+          ((Fin (k + 1) → ℬ) × (Fin n → 𝒵)) => alg.g (q.1 ⟨t.1, by omega⟩)) :=
         alg.measurable_g.comp ((measurable_pi_apply _).comp measurable_fst)
       have h3 : Measurable (fun q : (Fin (k + 2) → (Fin d → ℝ)) ×
-          ((Fin (k + 1) → 𝒵) × (Fin n → 𝒵)) =>
+          ((Fin (k + 1) → ℬ) × (Fin n → 𝒵)) =>
           alg.η t • alg.F (q.1 ⟨t.1, by omega⟩) (q.2.1 ⟨t.1, by omega⟩)) := by
         change Measurable fun q : (Fin (k + 2) → (Fin d → ℝ)) ×
-            ((Fin (k + 1) → 𝒵) × (Fin n → 𝒵)) =>
+            ((Fin (k + 1) → ℬ) × (Fin n → 𝒵)) =>
           alg.η t • Function.uncurry alg.F (q.1 ⟨t.1, by omega⟩, q.2.1 ⟨t.1, by omega⟩)
         exact (alg.measurable_F.comp
           (((measurable_pi_apply _).comp measurable_fst).prodMk
@@ -416,20 +417,20 @@ theorem indepFun_noise_prefixBatches (alg : NoisyIterativeAlgorithm Ω 𝒵 d T 
       indepFun_of_indepFun_of_condIndepFun (alg.measurable_ξ t) hW_t hU
         (alg.measurable_Z ⟨k + 1, hk⟩) h_ih h_cond_pair
     let snoc_proj :
-        ((Fin (t.1 + 1) → (Fin d → ℝ)) × ((Fin (k + 1) → 𝒵) × (Fin n → 𝒵))) × 𝒵 →
-          (Fin (t.1 + 1) → (Fin d → ℝ)) × (Fin (k + 2) → 𝒵) × (Fin n → 𝒵) :=
-      fun p => (p.1.1, Fin.snoc (α := fun _ : Fin (k + 2) => 𝒵) p.1.2.1 p.2, p.1.2.2)
+        ((Fin (t.1 + 1) → (Fin d → ℝ)) × ((Fin (k + 1) → ℬ) × (Fin n → 𝒵))) × ℬ →
+          (Fin (t.1 + 1) → (Fin d → ℝ)) × (Fin (k + 2) → ℬ) × (Fin n → 𝒵) :=
+      fun p => (p.1.1, Fin.snoc (α := fun _ : Fin (k + 2) => ℬ) p.1.2.1 p.2, p.1.2.2)
     have hsnoc_proj : Measurable snoc_proj := by
       have h_snoc_z : Measurable (fun p :
-          ((Fin (t.1 + 1) → (Fin d → ℝ)) × ((Fin (k + 1) → 𝒵) × (Fin n → 𝒵))) × 𝒵 =>
-          Fin.snoc (α := fun _ : Fin (k + 2) => 𝒵) p.1.2.1 p.2) := by
+          ((Fin (t.1 + 1) → (Fin d → ℝ)) × ((Fin (k + 1) → ℬ) × (Fin n → 𝒵))) × ℬ =>
+          Fin.snoc (α := fun _ : Fin (k + 2) => ℬ) p.1.2.1 p.2) := by
         refine Measurable.of_eval fun j => ?_
         refine Fin.lastCases ?_ ?_ j
         · simpa using measurable_snd
         · intro i
           have hc : (fun p :
-              ((Fin (t.1 + 1) → (Fin d → ℝ)) × ((Fin (k + 1) → 𝒵) × (Fin n → 𝒵))) × 𝒵 =>
-              Fin.snoc (α := fun _ : Fin (k + 2) => 𝒵) p.1.2.1 p.2 i.castSucc) =
+              ((Fin (t.1 + 1) → (Fin d → ℝ)) × ((Fin (k + 1) → ℬ) × (Fin n → 𝒵))) × ℬ =>
+              Fin.snoc (α := fun _ : Fin (k + 2) => ℬ) p.1.2.1 p.2 i.castSucc) =
               fun p => p.1.2.1 i := by
             ext p; simp [Fin.snoc_castSucc]
           rw [hc]
@@ -454,12 +455,12 @@ theorem indepFun_noise_prefixBatches (alg : NoisyIterativeAlgorithm Ω 𝒵 d T 
 
 /-- Full history independence $\xi_t \perp (W^t, Z^T, S)$ derived from `noise_indep` and
 `assumption1`. -/
-theorem indepFun_noise_fullHistory (alg : NoisyIterativeAlgorithm Ω 𝒵 d T n P) (t : Fin T) :
+theorem indepFun_noise_fullHistory (alg : NoisyIterativeAlgorithm Ω 𝒵 ℬ d T n P) (t : Fin T) :
     IndepFun (alg.ξ t)
       (fun ω => (prefixIterates alg.W t.castSucc ω, (fun s : Fin T => alg.Z s ω), alg.S ω)) P := by
   have hT := alg.indepFun_noise_prefixBatches t T t.2 le_rfl
-  let projT : (Fin (t.1 + 1) → (Fin d → ℝ)) × (Fin T → 𝒵) × (Fin n → 𝒵) →
-      (Fin (t.1 + 1) → (Fin d → ℝ)) × (Fin T → 𝒵) × (Fin n → 𝒵) :=
+  let projT : (Fin (t.1 + 1) → (Fin d → ℝ)) × (Fin T → ℬ) × (Fin n → 𝒵) →
+      (Fin (t.1 + 1) → (Fin d → ℝ)) × (Fin T → ℬ) × (Fin n → 𝒵) :=
     fun p => (p.1, (fun s : Fin T => p.2.1 s), p.2.2)
   have hprojT : Measurable projT :=
     measurable_fst.prodMk
@@ -468,24 +469,24 @@ theorem indepFun_noise_fullHistory (alg : NoisyIterativeAlgorithm Ω 𝒵 d T n 
         (measurable_snd.comp measurable_snd))
   exact hT.comp measurable_id hprojT
 
-private def fullHistory (alg : NoisyIterativeAlgorithm Ω 𝒵 d T n P) (t : Fin T) (ω : Ω) :
-    (Fin (t.1 + 1) → (Fin d → ℝ)) × (Fin T → 𝒵) × (Fin n → 𝒵) :=
+private def fullHistory (alg : NoisyIterativeAlgorithm Ω 𝒵 ℬ d T n P) (t : Fin T) (ω : Ω) :
+    (Fin (t.1 + 1) → (Fin d → ℝ)) × (Fin T → ℬ) × (Fin n → 𝒵) :=
   (prefixIterates alg.W t.castSucc ω, (fun s : Fin T => alg.Z s ω), alg.S ω)
 
-private lemma measurable_fullHistory (alg : NoisyIterativeAlgorithm Ω 𝒵 d T n P) (t : Fin T) :
+private lemma measurable_fullHistory (alg : NoisyIterativeAlgorithm Ω 𝒵 ℬ d T n P) (t : Fin T) :
     Measurable (alg.fullHistory t) :=
   (measurable_prefixIterates alg.measurable_W t.castSucc).prodMk
     ((Measurable.of_eval alg.measurable_Z).prodMk alg.measurable_S)
 
 /-- Full history regular conditional distribution $P(W_{t+1} \mid W^t, Z^T, S)$ equals the
 one-step transition kernel pulled back along `(W^t, Z^T, S) ↦ (W_t, Z_t)`. -/
-theorem condDistrib_full_ae_eq (alg : NoisyIterativeAlgorithm Ω 𝒵 d T n P) (t : Fin T) :
+theorem condDistrib_full_ae_eq (alg : NoisyIterativeAlgorithm Ω 𝒵 ℬ d T n P) (t : Fin T) :
     condDistrib (alg.W t.succ)
       (fun ω => (prefixIterates alg.W t.castSucc ω, (fun s : Fin T => alg.Z s ω), alg.S ω)) P =ᵐ[
       P.map (fun ω =>
         (prefixIterates alg.W t.castSucc ω, (fun s : Fin T => alg.Z s ω), alg.S ω))]
       (alg.stepKernel t).comap (historyStepProj t) (measurable_historyStepProj t) := by
-  let ψ : (Fin (t.1 + 1) → (Fin d → ℝ)) × (Fin T → 𝒵) × (Fin n → 𝒵) → (Fin d → ℝ) :=
+  let ψ : (Fin (t.1 + 1) → (Fin d → ℝ)) × (Fin T → ℬ) × (Fin n → 𝒵) → (Fin d → ℝ) :=
     fun h => alg.g (historyStepProj t h).1 - alg.η t • alg.F (historyStepProj t h).1
       (historyStepProj t h).2
   have hψ : Measurable ψ :=
@@ -507,9 +508,9 @@ theorem condDistrib_full_ae_eq (alg : NoisyIterativeAlgorithm Ω 𝒵 d T n P) (
     (alg.indepFun_noise_fullHistory t) hψ
     (fun h => alg.stepMeasure_eq_map t (historyStepProj t h))
 
-/-- **Markov property (`\label{eq:markov}`, `main.tex:215`)** in terms of regular conditional
+/-- **Markov property (Eq. (15), `main.tex:215`)** in terms of regular conditional
 distributions: $P(W_{t+1} \mid W^t, Z^T, S) = P(W_{t+1} \mid W_t, Z_t)$ almost surely. -/
-theorem markov_condDistrib_ae_eq (alg : NoisyIterativeAlgorithm Ω 𝒵 d T n P) (t : Fin T) :
+theorem markov_condDistrib_ae_eq (alg : NoisyIterativeAlgorithm Ω 𝒵 ℬ d T n P) (t : Fin T) :
     condDistrib (alg.W t.succ)
       (fun ω => (prefixIterates alg.W t.castSucc ω, (fun s : Fin T => alg.Z s ω), alg.S ω)) P =ᵐ[
       P.map (fun ω =>
@@ -535,19 +536,19 @@ theorem markov_condDistrib_ae_eq (alg : NoisyIterativeAlgorithm Ω 𝒵 d T n P)
     simp only [ProbabilityTheory.Kernel.comap_apply, hh]
   exact (alg.condDistrib_full_ae_eq t).trans h_pull.symm
 
-/-- **Markov property (`\label{eq:markov}`, `main.tex:215`)** as conditional independence:
+/-- **Markov property (Eq. (15), `main.tex:215`)** as conditional independence:
 $W_{t+1} \perp (W^t, Z^T, S) \mid (W_t, Z_t)$. -/
-theorem markov_condIndepFun (alg : NoisyIterativeAlgorithm Ω 𝒵 d T n P) (t : Fin T)
+theorem markov_condIndepFun (alg : NoisyIterativeAlgorithm Ω 𝒵 ℬ d T n P) (t : Fin T)
     (hm : MeasurableSpace.comap (fun ω => (alg.W t.castSucc ω, alg.Z t ω)) inferInstance ≤
       ‹MeasurableSpace Ω›) :
     CondIndepFun
       (MeasurableSpace.comap (fun ω => (alg.W t.castSucc ω, alg.Z t ω)) inferInstance) hm
       (alg.W t.succ)
       (fun ω => (prefixIterates alg.W t.castSucc ω, (fun s : Fin T => alg.Z s ω), alg.S ω)) P := by
-  let X : Ω → (Fin d → ℝ) × 𝒵 := fun ω => (alg.W t.castSucc ω, alg.Z t ω)
+  let X : Ω → (Fin d → ℝ) × ℬ := fun ω => (alg.W t.castSucc ω, alg.Z t ω)
   have hX : Measurable X := (alg.measurable_W t.castSucc).prodMk (alg.measurable_Z t)
-  let lift : (Fin (t.1 + 1) → (Fin d → ℝ)) × (Fin T → 𝒵) × (Fin n → 𝒵) →
-      ((Fin d → ℝ) × 𝒵) × (Fin (t.1 + 1) → (Fin d → ℝ)) × (Fin T → 𝒵) × (Fin n → 𝒵) :=
+  let lift : (Fin (t.1 + 1) → (Fin d → ℝ)) × (Fin T → ℬ) × (Fin n → 𝒵) →
+      ((Fin d → ℝ) × ℬ) × (Fin (t.1 + 1) → (Fin d → ℝ)) × (Fin T → ℬ) × (Fin n → 𝒵) :=
     fun h => (historyStepProj t h, h)
   have hlift : Measurable lift :=
     (measurable_historyStepProj t).prodMk measurable_id

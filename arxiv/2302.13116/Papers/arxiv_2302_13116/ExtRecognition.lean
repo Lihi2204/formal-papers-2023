@@ -51,7 +51,7 @@ public section
 
 namespace Papers.arxiv_2302_13116
 
-/-! ### Sharp injectivity of `extFn` and Case-1 counterexamples on unary internal alphabets -/
+/-! ### Sharp injectivity of `extFn` and counterexamples on unary internal alphabets -/
 
 /-- A visibly pushdown alphabet $\Sigma$ is *non-unary-internal* if it does not consist of a
 single internal letter with no matching call-return pairs (equivalently, $\Sigma^\triangle$ is
@@ -330,7 +330,7 @@ instance instMonoidLeftZeroOne : Monoid LeftZeroOne where
 /-- Unary internal visibly pushdown alphabet $\Sigma = \Sigma_{\mathrm{int}} = \{()\}$. -/
 @[expose] def unaryIntAlphabet : VPAlphabet Unit := ⟨fun _ => .int⟩
 
-/-- Case-1 counterexample to `ptn:Freeness_Ext-algebras` (`longversion.tex:1137`):
+/-- Unary-internal counterexample to `ptn:Freeness_Ext-algebras` (`longversion.tex:1137`):
 over the unary internal alphabet $\Sigma = \{c\}$ ($\Sigma_{\mathrm{call}} = \Sigma_{\mathrm{ret}}
 = \emptyset$), no `ExtAlgHom (extMon Σ) (ExtAlgebra.full LeftZeroOne)` can send $c \mapsto x$,
 because $\lambda_c = \rho_c$ in $\mathrm{ExtMon}(\Sigma^\triangle)$ forces $\lambda_x = \rho_x$,
@@ -357,8 +357,8 @@ theorem freeness_false_unary_int :
   have hy := congrArg (fun e : (ExtAlgebra.full LeftZeroOne).O => e.1 LeftZeroOne.y) hmul
   cases hy
 
-/-- Case-1 counterexample to `lem:Division_and_recognisability` (`longversion.tex:1619`) and
-`prop:syntactic:recognizes` (`longversion.tex:1916`) for the literal function submonoid
+/-- Unary-internal counterexample to `lem:Division_and_recognisability` (`longversion.tex:1619`)
+and `prop:syntactic:recognizes` (`longversion.tex:1916`) for the literal function submonoid
 $\mathrm{ExtMon}(\Sigma^\triangle)$ on $\Sigma = \Sigma_{\mathrm{int}} = \{()\}$:
 the sub-$\mathrm{Ext}$-algebra $R = \{1, x\} \le S = \{1, x, y\}$ recognizes $\{()\}^+$ via
 `ExtAlgHom (extMon unaryIntAlphabet)`, yet $(S, S^S)$ cannot recognize $\{()\}^+$. -/
@@ -620,51 +620,43 @@ theorem freeness_without_mul_axiom_nonunique :
 
 /-! ### Congruences, quotients, and syntactic Ext-algebra -/
 
-/-- A congruence on an $\mathrm{Ext}$-algebra $(R, O)$ is an equivalence relation $\sim$ on $R$
-preserved by every $e \in O$. -/
-structure ExtCongruence {R : Type*} [Monoid R] (E : ExtAlgebra R) where
-  /-- The underlying equivalence relation on $R$. -/
-  rel : R → R → Prop
-  /-- Reflexivity, symmetry, and transitivity. -/
-  equiv : Equivalence rel
-  /-- Preservation under every $e \in O$: $x \sim y \implies e(x) \sim e(y)$. -/
-  resp : ∀ (e : E.O) {x y : R}, rel x y → rel (e.1 x) (e.1 y)
+/-- Predicate stating that a `Setoid R` is an $\mathrm{Ext}$-congruence on $(R, O)$: every $e \in O$
+preserves the equivalence relation ($x \sim y \implies e(x) \sim e(y)$). -/
+@[expose] def ExtCongruence {R : Type*} [Monoid R] (E : ExtAlgebra R) (s : Setoid R) : Prop :=
+  ∀ (e : E.O) {x y : R}, s.r x y → s.r (e.1 x) (e.1 y)
 
 namespace ExtCongruence
 
-variable {R : Type*} [Monoid R] {E : ExtAlgebra R} (c : ExtCongruence E)
-
-/-- The `Setoid R` associated to an `ExtCongruence`. -/
-@[expose] def setoid : Setoid R := ⟨c.rel, c.equiv⟩
+variable {R : Type*} [Monoid R] {E : ExtAlgebra R} {s : Setoid R}
 
 /-- Congruence compatibility with monoid multiplication on $R$. -/
-theorem mul_compat {x₁ x₂ y₁ y₂ : R} (hx : c.rel x₁ x₂) (hy : c.rel y₁ y₂) :
-    c.rel (x₁ * y₁) (x₂ * y₂) :=
-  c.equiv.trans (c.resp (E.rightMulElem y₁) hx) (c.resp (E.leftMulElem x₂) hy)
+theorem mul_compat (c : ExtCongruence E s) {x₁ x₂ y₁ y₂ : R} (hx : s.r x₁ x₂) (hy : s.r y₁ y₂) :
+    s.r (x₁ * y₁) (x₂ * y₂) :=
+  s.iseqv.trans (c (E.rightMulElem y₁) hx) (c (E.leftMulElem x₂) hy)
 
 /-- The quotient carrier type $R / {\sim}$. -/
-abbrev QuotType := Quotient c.setoid
+@[expose] def QuotType (_c : ExtCongruence E s) := Quotient s
 
 /-- The quotient monoid structure on $R / {\sim}$. -/
-instance instMonoidQuotType : Monoid c.QuotType where
-  one := Quotient.mk c.setoid 1
-  mul := Quotient.lift₂ (fun x y => Quotient.mk c.setoid (x * y))
+instance instMonoidQuotType (c : ExtCongruence E s) : Monoid c.QuotType where
+  one := Quotient.mk s 1
+  mul := Quotient.lift₂ (fun x y => Quotient.mk s (x * y))
     (fun _ _ _ _ hx hy => Quotient.sound (c.mul_compat hx hy))
   mul_assoc a b d := Quotient.inductionOn₃ a b d (fun x y z =>
-    congrArg (Quotient.mk c.setoid) (mul_assoc x y z))
+    congrArg (Quotient.mk s) (mul_assoc x y z))
   one_mul a := Quotient.inductionOn a (fun x =>
-    congrArg (Quotient.mk c.setoid) (one_mul x))
+    congrArg (Quotient.mk s) (one_mul x))
   mul_one a := Quotient.inductionOn a (fun x =>
-    congrArg (Quotient.mk c.setoid) (mul_one x))
+    congrArg (Quotient.mk s) (mul_one x))
 
 /-- Lift an operator $e \in O$ to an endomorphism of $R / {\sim}$. -/
-def liftOp (e : E.O) : Function.End c.QuotType :=
-  Quotient.lift (fun x => Quotient.mk c.setoid (e.1 x))
-    (fun _ _ hxy => Quotient.sound (c.resp e hxy))
+def liftOp (c : ExtCongruence E s) (e : E.O) : Function.End c.QuotType :=
+  Quotient.lift (fun x => Quotient.mk s (e.1 x))
+    (fun _ _ hxy => Quotient.sound (c e hxy))
 
 /-- Lemma `lem:Ext_algebras_congruence_quotient` (structure): the quotient $\mathrm{Ext}$-algebra
 $(R, O) / {\sim} = (R / {\sim}, O')$. -/
-def quotient : ExtAlgebra c.QuotType where
+def quotient (c : ExtCongruence E s) : ExtAlgebra c.QuotType where
   O := {
     carrier := { e' | ∃ e : E.O, c.liftOp e = e' }
     one_mem' := ⟨1, by funext q; exact Quotient.inductionOn q (fun _ => rfl)⟩
@@ -679,9 +671,9 @@ def quotient : ExtAlgebra c.QuotType where
 
 /-- Lemma `lem:Ext_algebras_congruence_quotient` (morphism): the canonical quotient morphism
 $(R, O) \to (R, O) / {\sim}$. -/
-def quotHom : ExtAlgHom E c.quotient where
+def quotHom (c : ExtCongruence E s) : ExtAlgHom E c.quotient where
   toFunR := {
-    toFun := Quotient.mk c.setoid
+    toFun := Quotient.mk s
     map_one' := rfl
     map_mul' := fun _ _ => rfl
   }
@@ -696,30 +688,34 @@ def quotHom : ExtAlgHom E c.quotient where
 
 /-- Lemma `lem:Ext_algebras_congruence_quotient` (surjectivity): `quotHom` is surjective on both
 components. -/
-theorem quotHom_surjective : c.quotHom.Surjective :=
+theorem quotHom_surjective (c : ExtCongruence E s) : c.quotHom.Surjective :=
   ⟨Quotient.exists_rep, fun ⟨_, e, he⟩ => ⟨e, Subtype.ext he⟩⟩
 
 end ExtCongruence
 
-/-- Definition `def syntactic`: the syntactic congruence $\sim_L$ on $\Sigma^\triangle$ for a
-language $L \subseteq \Sigma^\triangle$: $u \sim_L v \iff \forall c \in \mathrm{Con}(\Sigma),\;
+/-- The syntactic `Setoid` $\sim_L$ on $\Sigma^\triangle$ for a language
+$L \subseteq \Sigma^\triangle$: $u \sim_L v \iff \forall c \in \mathrm{Con}(\Sigma),\;
 c \cdot u \in L \leftrightarrow c \cdot v \in L$. -/
-def syntacticCongruence {α : Type*} (V : VPAlphabet α) (L : Language α) :
-    ExtCongruence (extMon V) where
-  rel u v := ∀ c : Context V, (c.apply u).val ∈ L ↔ (c.apply v).val ∈ L
-  equiv := {
+@[expose] def syntacticSetoid {α : Type*} (V : VPAlphabet α) (L : Language α) :
+    Setoid (WellMatchedWord V) where
+  r u v := ∀ c : Context V, (c.apply u).val ∈ L ↔ (c.apply v).val ∈ L
+  iseqv := {
     refl := fun _ _ => Iff.rfl
     symm := fun h c => (h c).symm
     trans := fun h1 h2 c => (h1 c).trans (h2 c)
   }
-  resp := by
-    rintro ⟨_, c₀, rfl⟩ x y hxy c
-    have h1 : (c.apply ((extFnHom V c₀) x)).val = ((c * c₀).apply x).val :=
-      congrArg WellMatchedWord.val (Context.mul_apply c c₀ x).symm
-    have h2 : (c.apply ((extFnHom V c₀) y)).val = ((c * c₀).apply y).val :=
-      congrArg WellMatchedWord.val (Context.mul_apply c c₀ y).symm
-    rw [h1, h2]
-    exact hxy (c * c₀)
+
+/-- Definition `def syntactic`: the syntactic relation $\sim_L$ is an `ExtCongruence` on
+`extMon V`. -/
+theorem syntacticCongruence {α : Type*} (V : VPAlphabet α) (L : Language α) :
+    ExtCongruence (extMon V) (syntacticSetoid V L) := by
+  rintro ⟨_, c₀, rfl⟩ x y hxy c
+  have h1 : (c.apply ((extFnHom V c₀) x)).val = ((c * c₀).apply x).val :=
+    congrArg WellMatchedWord.val (Context.mul_apply c c₀ x).symm
+  have h2 : (c.apply ((extFnHom V c₀) y)).val = ((c * c₀).apply y).val :=
+    congrArg WellMatchedWord.val (Context.mul_apply c c₀ y).symm
+  rw [h1, h2]
+  exact hxy (c * c₀)
 
 /-- The syntactic monoid carrier $R_L = \Sigma^\triangle / {\sim_L}$. -/
 abbrev SyntacticR {α : Type*} (V : VPAlphabet α) (L : Language α) :=
@@ -758,7 +754,7 @@ theorem contextEquiv_iff_syntacticHom_eq {α : Type*} {V : VPAlphabet α} {L : L
     simpa only [Context.mul_apply] using h χ w
   · intro h χ w
     have hq := congrArg (fun e : (syntacticExtAlgebra V L).O =>
-      e.1 (Quotient.mk (syntacticCongruence V L).setoid w)) h
+      e.1 (Quotient.mk (syntacticSetoid V L) w)) h
     have hrel := Quotient.exact hq χ
     change (χ.apply (σ.apply w)).val ∈ L ↔ (χ.apply (τ.apply w)).val ∈ L at hrel
     simpa only [Context.mul_apply] using hrel

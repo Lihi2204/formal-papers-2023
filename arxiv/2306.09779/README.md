@@ -63,17 +63,24 @@ and $D \in \mathbb{C}^{n\times n}$. `Theorem 4.3` (`main.tex:541`) states:
   yet for $v = (-1, -2, 0, 2)^T$ we have $Mv \neq 0$ while $M^2 v = 0$, so $M$ is not group
   invertible and hence not core invertible.
 
-#### Sharp amended statements (`Papers/arxiv_2306_09779/BlockMatrix.lean`)
+#### Sharp amended statements (`Papers/arxiv_2306_09779/BlockMatrix.lean`, `BlockWitnesses.lean`)
 
 - `Papers.arxiv_2306_09779.isCoreInvertible_fromBlocks_of_ep`: restores the hypotheses
   `IsEP (C * B)` and
   `IsCoreInvertible (fromBlocks A (A * drazinInverse A * B) (D * drazinInverse D * C) D)`, proved
   in full generality over any `[Field K] [StarRing K]`.
-- `Papers.arxiv_2306_09779.isCoreInvertible_fromBlocks_of_ep_of_mul_eq_zero`: proves that if
-  additionally `A * B = 0` (so `A * drazinInverse A * B = 0`), then
-  `fromBlocks A 0 (D * drazinInverse D * C) D` is core invertible by `Lemma 4.1`
-  (`Papers.arxiv_2306_09779.isCoreInvertible_fromBlocks_lower`), recovering the intended
-  conclusion.
+- `Papers.arxiv_2306_09779.isCoreInvertible_fromBlocks_of_ep_of_mul_eq_zero`: companion criterion
+  when `A * B = 0` that omits the spectral-idempotent hypotheses `(B * C)^π * A = 0` and
+  `(C * B)^π * D = 0`, yielding a non-degenerate `A * B = 0` theorem (inhabited with `A ≠ 0` and
+  `D ≠ 0` in `Papers.arxiv_2306_09779.witnessBlockMulZero_spec`).
+- **Impossibility of a non-degenerate `A * B = 0` reduction with `(B * C)^π * A = 0` and `(C * B)^π * D = 0` (`Papers.arxiv_2306_09779.theorem_4_3_mul_eq_zero_collapses`)**:
+  Adding `A * A^# * B = 0` (equivalently `A * B = 0` since `A` is EP) together with all hypotheses
+  of `Theorem 4.3` algebraically forces `A = 0` and `D = 0` (since $\lambda \neq 0$ and
+  $AB = \lambda BD$ give $BD = 0$, hence $D = (CB)^\# C(BD) = 0$ from $(CB)^\pi D = 0$, and
+  $A^2 = (AB)C(BC)^\# A = 0$ gives $A = A^\# A^2 = 0$), collapsing $M$ to
+  $\begin{pmatrix} 0 & B \\ C & 0 \end{pmatrix}$. Thus the `Lemma 4.1` step in `main.tex:671`
+  cannot be salvaged by assuming `A * B = 0` together with `(B * C)^π * A = 0` and
+  `(C * B)^π * D = 0` without collapsing both diagonal blocks.
 
 ### 2. `Corollary 4.4` (`main.tex:679–681`)
 
@@ -134,12 +141,11 @@ The proof (`main.tex:680–681`) asserts: *"Since $BC$ be invertible, then so is
 - **Disclaimer of Warranties**: The source work and this adaptation are provided as-is without
   warranties of any kind (see Section 5 of CC BY 4.0,
   <https://creativecommons.org/licenses/by/4.0/legalcode>).
-- **Modifications / Adaptation Notice**: This directory (`Papers/arxiv_2306_09779.lean`,
-  `Papers/arxiv_2306_09779/*.lean`, `README.md`) is an AI-generated Lean 4
-  formalization adapted from the source preprint. Mathematical statements and proofs have been
-  translated into Lean 4, with explicit refutations, counterexamples, and sharp repaired forms
-  provided for two discrepancies in Section 4 (`Theorem 4.3` and `Corollary 4.4`, documented in
-  `## Formalization Notes`).
+- **Modifications / Adaptation Notice**: This directory (`Papers/arxiv_2306_09779/*.lean`,
+  `README.md`) is an AI-generated Lean 4 formalization adapted from the source preprint.
+  Mathematical statements and proofs have been translated into Lean 4, with explicit refutations,
+  counterexamples, and sharp repaired forms provided for two discrepancies in Section 4
+  (`Theorem 4.3` and `Corollary 4.4`, documented in `## Formalization Notes`).
 - **Non-Endorsement Notice**: The original authors and copyright holders have not reviewed or
   endorsed this formalization, and no endorsement by or affiliation with them is implied.
 
@@ -172,7 +178,7 @@ The proof (`main.tex:680–681`) asserts: *"Since $BC$ be invertible, then so is
 | `Corollary 3.3` (`main.tex:502`) | `Papers.arxiv_2306_09779.isCoreInvertible_add_iff_of_commute_ep` | `AdditiveEP.lean` | Drops redundant `a^* b = b a^*` assumption |
 | `Lemma 4.1` (`main.tex:527`) | `Papers.arxiv_2306_09779.isCoreInvertible_fromBlocks_lower` | `BlockMatrix.lean` | Generalized from `ℂ` to arbitrary `[Ring R] [StarRing R]` |
 | `Lemma 4.2` (`main.tex:535`) | `Papers.arxiv_2306_09779.isCoreInvertible_add_of_mul_eq_smul_swap` | `BlockMatrix.lean` | Generalized from `ℂ` to arbitrary `[Field K] [StarRing K]` |
-| `Theorem 4.3` (`main.tex:541`) | `Papers.arxiv_2306_09779.isCoreInvertible_fromBlocks_of_ep`, `Papers.arxiv_2306_09779.isCoreInvertible_fromBlocks_of_ep_of_mul_eq_zero`, `Papers.arxiv_2306_09779.not_unamended_theorem_4_3*` | `BlockMatrix.lean`, `BlockWitnesses.lean` | Refuted as stated; adjusted formulations and `ℂ` counterexamples |
+| `Theorem 4.3` (`main.tex:541`) | `Papers.arxiv_2306_09779.isCoreInvertible_fromBlocks_of_ep`, `Papers.arxiv_2306_09779.isCoreInvertible_fromBlocks_of_ep_of_mul_eq_zero`, `Papers.arxiv_2306_09779.not_unamended_theorem_4_3*`, `Papers.arxiv_2306_09779.theorem_4_3_mul_eq_zero_collapses` | `BlockMatrix.lean`, `BlockWitnesses.lean` | Refuted as stated; sharp repaired formulation, `A * B = 0` companion, and `ℂ` counterexamples |
 | `Corollary 4.4` (`main.tex:679`) | `Papers.arxiv_2306_09779.isCoreInvertible_fromBlocks_of_ep_of_isUnit`, `Papers.arxiv_2306_09779.isCoreInvertible_fromBlocks_of_ep_of_isUnit_sq`, `Papers.arxiv_2306_09779.not_unamended_corollary_4_4*` | `BlockMatrix.lean`, `BlockWitnesses.lean` | Refuted as stated; adjusted formulations and `ℂ` counterexamples |
 
 ## Non-Degenerate Witnesses & Counterexamples
@@ -187,9 +193,10 @@ The proof (`main.tex:680–681`) asserts: *"Since $BC$ be invertible, then so is
   `Papers.arxiv_2306_09779.witnessBlockLower_spec`,
   `Papers.arxiv_2306_09779.witnessScaledEP_spec`,
   `Papers.arxiv_2306_09779.witnessBlockEP_spec` (`4 × 4` singular non-Hermitian EP blocks with
-  `(B * C)^π ≠ 0` and `0 ≠ A * A^# * B ≠ B`), `Papers.arxiv_2306_09779.witnessBlockUnit_spec`,
-  and `Papers.arxiv_2306_09779.witnessBlockMulZero_spec` witness every positive Section 4 theorem
-  and specialization.
+  `(B * C)^π ≠ 0` and `0 ≠ A * A^# * B ≠ B`),
+  `Papers.arxiv_2306_09779.witnessBlockUnit_spec`, and
+  `Papers.arxiv_2306_09779.witnessBlockMulZero_spec` (`4 × 4` singular non-Hermitian EP `A, D ≠ 0`
+  with `A * B = 0`) witness every positive Section 4 theorem, corollary, and companion criterion.
 - **Section 4 counterexamples and universal refutations (`BlockWitnesses.lean`)**:
   `Papers.arxiv_2306_09779.errataCounterexampleOne_spec`,
   `Papers.arxiv_2306_09779.errataCounterexampleTwo_spec`,
@@ -197,14 +204,16 @@ The proof (`main.tex:680–681`) asserts: *"Since $BC$ be invertible, then so is
   `Papers.arxiv_2306_09779.not_unamended_theorem_4_3`,
   `Papers.arxiv_2306_09779.not_unamended_theorem_4_3_sq`,
   `Papers.arxiv_2306_09779.not_unamended_theorem_4_3_isEP_CB`,
-  `Papers.arxiv_2306_09779.not_unamended_corollary_4_4`, and
-  `Papers.arxiv_2306_09779.not_unamended_corollary_4_4_sq` establish the falsity of the unamended
-  `Theorem 4.3` and `Corollary 4.4` over `ℂ` and the sharpness of the amended hypotheses.
+  `Papers.arxiv_2306_09779.not_unamended_corollary_4_4`,
+  `Papers.arxiv_2306_09779.not_unamended_corollary_4_4_sq`, and
+  `Papers.arxiv_2306_09779.theorem_4_3_mul_eq_zero_collapses` establish the falsity of the
+  unamended `Theorem 4.3` and `Corollary 4.4` over `ℂ`, the diagonal collapse under `A * B = 0`
+  with `(B * C)^π * A = 0` and `(C * B)^π * D = 0`, and the sharpness of the amended hypotheses.
 
 ## Building & Checking
 
 ```bash
 lake build
 lake exe runLinter --no-build
-lake exe axioms --module Papers.arxiv_2306_09779
+lake exe axioms --module Papers.arxiv_2306_09779.BlockWitnesses
 ```

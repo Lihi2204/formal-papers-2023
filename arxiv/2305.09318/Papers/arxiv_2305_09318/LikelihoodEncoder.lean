@@ -15,7 +15,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 /-!
 # Section IV Total Variation Identities and Codebook-Averaged Product Law
 
-Exact total variation identities (Equations (6)–(7), `\label{eq:tv-barpq}` and `\label{eq:tv-pq}`),
+Exact total variation identities (Equations (2)–(3)),
 asymptotic vanishing bounds via soft covering, strong perception triangle bound, and the
 codebook-averaged product identity $\mathbb{E}_{\mathcal{C}^{(n)}}[\mathbf{Q}_{X^n Y^n}] =
 \bar{P}_{XY}^{\otimes n}$ from Niu–Gündüz–Bai–Han (`arXiv:2305.09318v1`, Section IV,
@@ -40,13 +40,13 @@ lines 440–520).
 
 In `main.tex` (Section IV,
 lines 440–520):
-- Equation (6) (`\label{eq:tv-barpq}`, lines 453–460):
+- Equation (2) (lines 453–460):
   `pmfTVDist_targetOutputSideInfoPMF_auxiliary` through
   `tendsto_expect_pmfTVDist_targetOutputSideInfoPMF_auxiliary_zero`.
-- Equation (7) (`\label{eq:tv-pq}`, lines 464–481):
+- Equation (3) (lines 464–481):
   `pmfTVDist_codeJointPMF_auxiliarySystemPMF` through
   `tendsto_expect_pmfTVDist_codeSourceOutputPMF_auxiliary_zero`.
-- Strong perception triangle bound & Equation (8) (`\label{eq:tv-prod-xy}`, lines 494–519):
+- Strong perception triangle bound & Equation (4) (lines 494–519):
   `codeStrongPerception_likelihoodCode_le`, `codebookEnsemble_bind_auxiliarySourceOutputPMF`,
   `pmfTVDist_codebookEnsemble_bind_codeSourceOutputPMF_le`.
 
@@ -55,7 +55,7 @@ lines 440–520):
 None.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 open scoped BigOperators ENNReal NNReal Topology
 open Filter InformationTheory MeasureTheory ProbabilityTheory Set
@@ -808,7 +808,7 @@ theorem codebookEnsemble_bind_auxiliarySourceOutputPMF
       ((W_Y _).apply_ne_top _)]
   exact Finset.sum_congr rfl fun u₀ _ ↦ by simp [ENNReal.toReal_mul]
 
-/-- **Equation (8) (`\label{eq:tv-prod-xy}`, line 518, codebook-averaged form)**: the total
+/-- **Equation (4) (line 518, codebook-averaged form)**: the total
 variation distance between the codebook-averaged source-output distribution
 $\mathbb{E}_{\mathcal{C}^{(n)}}[\mathbf{P}_{X^n Y^n}]$ and the i.i.d.\ product law
 $\bar{P}_{XY}^{\otimes n}$ is bounded by

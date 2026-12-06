@@ -40,19 +40,17 @@ integer-valued specializations `intSurvProb`, `intFinSurvProb`, step distributio
 ## Source correspondence
 
 All references are to `sn-article.tex`:
-- `\eqref{eq:process}`, `\eqref{eq:ult_time}`, `\eqref{eq:fin_time}`,
-  `\eqref{random_walk}`: `countingProcess`, `riskProcess`, `ultSurvProb`, `finSurvProb`,
-  `intSurvProb`, `intFinSurvProb`, `stepPmf`, `stepCdf`, and
-  `measureReal_riskProcess_pos_eq_ultSurvProb` (with the standing renewal assumption `0 < θ_i` a.s.
-  made explicit).
+- Eqs. `(1)`–`(4)` (`countingProcess`, `riskProcess`, `ultSurvProb`, `finSurvProb`, `intSurvProb`,
+  `intFinSurvProb`, `stepPmf`, `stepCdf`, and `measureReal_riskProcess_pos_eq_ultSurvProb`, with
+  the standing renewal assumption `0 < θ_i` a.s. made explicit).
 
 ## Formalization Notes
 
-None in this foundational module (finite-time recursion errata are formalized in
+None in this foundational module (finite-time recursion discrepancies are formalized in
 `FiniteTimeRecursion.lean`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -70,6 +68,7 @@ variable {Ω : Type*}
 
 /-- Counting process `N(t) = max {n ∈ ℕ | ∑_{i < n} θ_i ≤ t}` in `ℕ∞`, returning `⊤` when
 infinitely many partial sums remain at most `t`. -/
+@[expose, nolint defsWithUnderscore]
 def countingProcess (θ : ℕ → Ω → ℝ) (t : ℝ) (ω : Ω) : ℕ∞ :=
   ⨆ (n : ℕ) (_ : ∑ i ∈ Finset.range n, θ i ω ≤ t), (n : ℕ∞)
 
@@ -204,6 +203,7 @@ theorem ae_countingProcess_lt_top [MeasurableSpace Ω] {P : Measure Ω} {θ : �
 
 /-- Continuous-time risk process `W(t) = u + c t - ∑_{i < N(t)} X_i` for `t > 0` and `W(t) = u`
 for `t ≤ 0`. -/
+@[expose, nolint defsWithUnderscore]
 def riskProcess (u c : ℝ) (X θ : ℕ → Ω → ℝ) (t : ℝ) (ω : Ω) : ℝ :=
   if t ≤ 0 then u else u + c * t - ∑ i ∈ Finset.range (countingProcess θ t ω).toNat, X i ω
 
@@ -231,6 +231,7 @@ theorem riskProcess_of_pos (u c : ℝ) (X θ : ℕ → Ω → ℝ) {t : ℝ} (ht
 
 /-- Ultimate-time discrete-skeleton survival probability
 `P(∀ n ≥ 1, ∑_{i < n} (X_i - c θ_i) < u)`. -/
+@[expose, nolint defsWithUnderscore]
 def ultSurvProb [MeasurableSpace Ω] (P : Measure Ω) (X θ : ℕ → Ω → ℝ) (c u : ℝ) : ℝ :=
   P.real {ω | ∀ n : ℕ, ∑ i ∈ Finset.range (n + 1), (X i ω - c * θ i ω) < u}
 
@@ -241,7 +242,9 @@ theorem ultSurvProb_def [MeasurableSpace Ω] (P : Measure Ω) (X θ : ℕ → Ω
 
 /-- Finite-time discrete-skeleton survival probability
 `P(∀ n ∈ [1, T], ∑_{i < n} (X_i - c θ_i) < u)`. -/
-def finSurvProb [MeasurableSpace Ω] (P : Measure Ω) (X θ : ℕ → Ω → ℝ) (c u : ℝ) (T : ℕ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+def finSurvProb [MeasurableSpace Ω] (P : Measure Ω) (X θ : ℕ → Ω → ℝ) (c u : ℝ)
+    (T : ℕ) : ℝ :=
   P.real {ω | ∀ n ∈ Finset.Icc 1 T, ∑ i ∈ Finset.range n, (X i ω - c * θ i ω) < u}
 
 /-- Definitional expansion of `finSurvProb`. -/
@@ -406,6 +409,7 @@ variable {Ω : Type*} [MeasurableSpace Ω]
 
 /-- Ultimate-time survival probability for integer-valued claims `X` and integer premium steps
 `Y = c θ`. -/
+@[expose, nolint defsWithUnderscore]
 def intSurvProb (P : Measure Ω) (X Y : ℕ → Ω → ℕ) (u : ℕ) : ℝ :=
   P.real {ω | ∀ n : ℕ, ∑ i ∈ Finset.range (n + 1), ((X i ω : ℤ) - (Y i ω : ℤ)) < (u : ℤ)}
 
@@ -417,6 +421,7 @@ theorem intSurvProb_def (P : Measure Ω) (X Y : ℕ → Ω → ℕ) (u : ℕ) :
 
 /-- Finite-time survival probability for integer-valued claims `X` and integer premium steps
 `Y = c θ`. -/
+@[expose, nolint defsWithUnderscore]
 def intFinSurvProb (P : Measure Ω) (X Y : ℕ → Ω → ℕ) (u T : ℕ) : ℝ :=
   P.real {ω | ∀ n ∈ Finset.Icc 1 T, ∑ i ∈ Finset.range n, ((X i ω : ℤ) - (Y i ω : ℤ)) < (u : ℤ)}
 
@@ -532,6 +537,7 @@ theorem tendsto_intFinSurvProb_atTop (P : Measure Ω) [IsFiniteMeasure P] {X Y :
     (fun i ↦ hm.comp_aemeasurable (hY i)) 1 (u : ℝ)
 
 /-- Point mass `P((X : ℤ) - (Y : ℤ) = j)` of the integer step `X - Y`. -/
+@[expose, nolint defsWithUnderscore]
 def stepPmf (P : Measure Ω) (X Y : Ω → ℕ) (j : ℤ) : ℝ :=
   P.real {ω | (X ω : ℤ) - (Y ω : ℤ) = j}
 
@@ -540,6 +546,7 @@ theorem stepPmf_def (P : Measure Ω) (X Y : Ω → ℕ) (j : ℤ) :
     stepPmf P X Y j = P.real {ω | (X ω : ℤ) - (Y ω : ℤ) = j} := rfl
 
 /-- Cumulative distribution `P((X : ℤ) - (Y : ℤ) ≤ j)` of the integer step `X - Y`. -/
+@[expose, nolint defsWithUnderscore]
 def stepCdf (P : Measure Ω) (X Y : Ω → ℕ) (j : ℤ) : ℝ :=
   P.real {ω | (X ω : ℤ) - (Y ω : ℤ) ≤ j}
 
@@ -658,7 +665,9 @@ end IntegerRiskModel
 section TwoPointLaw
 
 /-- Two-point probability mass function on `ℕ` supported on `{a, b}` with weights `p, q`. -/
-def twoPointNatPmf (a b : ℕ) (hab : a ≠ b) (p q : ℝ≥0∞) (hpq : p + q = 1) : PMF ℕ :=
+@[expose, nolint defsWithUnderscore]
+def twoPointNatPmf (a b : ℕ) (hab : a ≠ b) (p q : ℝ≥0∞) (hpq : p + q = 1) :
+    PMF ℕ :=
   PMF.ofFinset (fun k ↦ if k = a then p else if k = b then q else 0) {a, b}
     (by simp [Finset.sum_pair hab, hab.symm, hpq])
     (fun k hk ↦ by

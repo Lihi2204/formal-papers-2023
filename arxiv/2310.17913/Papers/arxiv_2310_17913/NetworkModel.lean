@@ -17,7 +17,7 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 /-!
 # Fuel Efficiency AC Optimal Power Flow Model with Energy Storage
 
-Formalizes Section 2.1 (`\label{System_Efficiency:section2.1}`, Equations (1)–(15)) of Md Isfakul
+Formalizes Section 2.1 (Equations (1)–(15)) of Md Isfakul
 Anam and Tuyen Vu, *An Advanced Fuel Efficiency Optimization Model with Fractional Programming*
 (`arXiv:2310.17913`).
 
@@ -55,7 +55,7 @@ written with $+ B_{ik} \cos \theta_{ik}$; in accordance with standard AC power f
 $G_{ik} \sin \theta_{ik} - B_{ik} \cos \theta_{ik}$ (see `README.md#formalization-notes`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2310_17913
 
@@ -87,7 +87,7 @@ structure GeneratorUnit where
   upRamp : ℝ
 
 /-- Per-unit active power output $p_{i,g} = P_{i,g} / P_{i,b}$ of a generator unit. -/
-noncomputable def GeneratorUnit.perUnitOutput (g : GeneratorUnit) (p : ℝ) : ℝ :=
+@[expose] noncomputable def GeneratorUnit.perUnitOutput (g : GeneratorUnit) (p : ℝ) : ℝ :=
   p / g.basePower
 
 lemma GeneratorUnit.perUnitOutput_def (g : GeneratorUnit) :
@@ -99,7 +99,7 @@ lemma GeneratorUnit.perUnitOutput_apply (g : GeneratorUnit) (p : ℝ) :
 
 /-- Generator efficiency $\eta_{i,g}(P) = a_i (P / P_{i,b})^2 + b_i (P / P_{i,b}) + c_i$
 as a function of real power output $P$. -/
-noncomputable def GeneratorUnit.efficiency (g : GeneratorUnit) (p : ℝ) : ℝ :=
+@[expose] noncomputable def GeneratorUnit.efficiency (g : GeneratorUnit) (p : ℝ) : ℝ :=
   g.coeffA * (g.perUnitOutput p) ^ 2 + g.coeffB * g.perUnitOutput p + g.coeffC
 
 lemma GeneratorUnit.efficiency_def (g : GeneratorUnit) :
@@ -112,7 +112,7 @@ lemma GeneratorUnit.efficiency_apply (g : GeneratorUnit) (p : ℝ) :
       g.coeffA * (p / g.basePower) ^ 2 + g.coeffB * (p / g.basePower) + g.coeffC := rfl
 
 /-- Instantaneous fuel-rate ratio $P / \eta_{i,g}(P)$ entering Equation (1). -/
-noncomputable def GeneratorUnit.fuelRateRatio (g : GeneratorUnit) (p : ℝ) : ℝ :=
+@[expose] noncomputable def GeneratorUnit.fuelRateRatio (g : GeneratorUnit) (p : ℝ) : ℝ :=
   p / g.efficiency p
 
 lemma GeneratorUnit.fuelRateRatio_def (g : GeneratorUnit) :
@@ -141,8 +141,9 @@ theorem concaveOn_generatorEfficiency (g : GeneratorUnit) (ha : g.coeffA ≤ 0)
 
 /-- Nonnegativity of `GeneratorUnit.fuelRateRatio` whenever `0 ≤ p` and `0 < g.efficiency p`. -/
 theorem GeneratorUnit.fuelRateRatio_nonneg (g : GeneratorUnit) {p : ℝ} (hp : 0 ≤ p)
-    (heff : 0 < g.efficiency p) : 0 ≤ g.fuelRateRatio p :=
-  div_nonneg hp heff.le
+    (heff : 0 < g.efficiency p) : 0 ≤ g.fuelRateRatio p := by
+  rw [GeneratorUnit.fuelRateRatio_apply g p]
+  exact div_nonneg hp heff.le
 
 /-- An energy storage system (ESS) unit with energy capacity, charge/discharge rate bounds,
 efficiency $\eta_b$, and state-of-charge limits. -/
@@ -162,7 +163,7 @@ structure StorageUnit where
   maxSoc : ℝ
 
 /-- State of charge $SOC_i = E_{i,b} / E_{i,b}^{\max}$ of an ESS unit. -/
-noncomputable def StorageUnit.stateOfCharge (s : StorageUnit) (energy : ℝ) : ℝ :=
+@[expose] noncomputable def StorageUnit.stateOfCharge (s : StorageUnit) (energy : ℝ) : ℝ :=
   energy / s.capacity
 
 lemma StorageUnit.stateOfCharge_def (s : StorageUnit) :
@@ -232,7 +233,7 @@ structure AcDispatch (nB nG nS horizon : ℕ) where
 /-- **Equation (1)**: total sum-of-ratios fuel consumption
 $f = \frac{1}{\alpha} \sum_{t=0}^T \sum_{i \in N_g}
 \frac{P_{i,g}^t}{\eta_{i,g}(P_{i,g}^t)} \Delta t$. -/
-noncomputable def fuelConsumption {nB nG nS horizon : ℕ}
+@[expose] noncomputable def fuelConsumption {nB nG nS horizon : ℕ}
     (grid : PowerGrid nB nG nS horizon) (d : AcDispatch nB nG nS horizon) : ℝ :=
   (1 / grid.fuelDensity) *
     ∑ t : Fin (horizon + 1), ∑ i : Fin nG,
@@ -261,7 +262,7 @@ theorem fuelConsumption_nonneg {nB nG nS horizon : ℕ}
 /-- **Equation (4)**: AC active power injection
 $P_{i,\mathrm{inj}}^t = \sum_{k \in B} V_i^t V_k^t (G_{ik} \cos(\theta_i^t - \theta_k^t) +
 B_{ik} \sin(\theta_i^t - \theta_k^t))$. -/
-noncomputable def acActiveInjection {nB nG nS horizon : ℕ}
+@[expose] noncomputable def acActiveInjection {nB nG nS horizon : ℕ}
     (grid : PowerGrid nB nG nS horizon) (d : AcDispatch nB nG nS horizon)
     (t : Fin (horizon + 1)) (i : Fin nB) : ℝ :=
   ∑ k : Fin nB, d.voltage t i * d.voltage t k *
@@ -271,7 +272,7 @@ noncomputable def acActiveInjection {nB nG nS horizon : ℕ}
 /-- **Equation (5) (corrected reactive sign)**: AC reactive power injection
 $Q_{i,\mathrm{inj}}^t = \sum_{k \in B} V_i^t V_k^t (G_{ik} \sin(\theta_i^t - \theta_k^t) -
 B_{ik} \cos(\theta_i^t - \theta_k^t))$. -/
-noncomputable def acReactiveInjection {nB nG nS horizon : ℕ}
+@[expose] noncomputable def acReactiveInjection {nB nG nS horizon : ℕ}
     (grid : PowerGrid nB nG nS horizon) (d : AcDispatch nB nG nS horizon)
     (t : Fin (horizon + 1)) (i : Fin nB) : ℝ :=
   ∑ k : Fin nB, d.voltage t i * d.voltage t k *
@@ -279,7 +280,7 @@ noncomputable def acReactiveInjection {nB nG nS horizon : ℕ}
       grid.susceptance i k * Real.cos (d.angle t i - d.angle t k))
 
 /-- Branch active power flow from bus `i` to bus `k` at time `t`. -/
-noncomputable def acBranchActiveFlow {nB nG nS horizon : ℕ}
+@[expose] noncomputable def acBranchActiveFlow {nB nG nS horizon : ℕ}
     (grid : PowerGrid nB nG nS horizon) (d : AcDispatch nB nG nS horizon)
     (t : Fin (horizon + 1)) (i k : Fin nB) : ℝ :=
   (d.voltage t i) ^ 2 * grid.conductance i k -
@@ -288,7 +289,7 @@ noncomputable def acBranchActiveFlow {nB nG nS horizon : ℕ}
         grid.susceptance i k * Real.sin (d.angle t i - d.angle t k))
 
 /-- Branch reactive power flow from bus `i` to bus `k` at time `t`. -/
-noncomputable def acBranchReactiveFlow {nB nG nS horizon : ℕ}
+@[expose] noncomputable def acBranchReactiveFlow {nB nG nS horizon : ℕ}
     (grid : PowerGrid nB nG nS horizon) (d : AcDispatch nB nG nS horizon)
     (t : Fin (horizon + 1)) (i k : Fin nB) : ℝ :=
   -(d.voltage t i) ^ 2 * grid.susceptance i k +
@@ -297,7 +298,7 @@ noncomputable def acBranchReactiveFlow {nB nG nS horizon : ℕ}
         grid.conductance i k * Real.sin (d.angle t i - d.angle t k))
 
 /-- Full AC-OPF + ESS feasibility predicate encoding Equations (2)–(15). -/
-def IsAcFeasible {nB nG nS horizon : ℕ}
+@[expose] def IsAcFeasible {nB nG nS horizon : ℕ}
     (grid : PowerGrid nB nG nS horizon) (d : AcDispatch nB nG nS horizon) : Prop :=
   -- Eq. (2): active power balance at every bus and time step
   (∀ t i, acActiveInjection grid d t i =

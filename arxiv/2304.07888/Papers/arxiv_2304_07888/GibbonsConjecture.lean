@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wenxiong Chen, Lingwei Ma, "Gibbons'
-   conjecture for entire solutions of master equations", arXiv:2304.07888,
+   conjecture for entire solutions of master equations", arXiv:2304.07888 (v1),
    https://arxiv.org/abs/2304.07888, DOI: https://doi.org/10.1142/s0219199724500305. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -23,7 +23,7 @@ import PaperLib.Analysis.PDE.ParabolicHolderBounds
 /-!
 # Gibbons' Conjecture for Entire Solutions of Master Equations (Theorem 1.1)
 
-This module completes Section 4 Step 3 of `arXiv:2304.07888` (`\label{Mainresult}`,
+This module completes Section 4 Step 3 of `arXiv:2304.07888v1` (Theorem 1.1,
 `main.tex:447-472`, `1369-1378`) under standard Lean axioms, establishing one-dimensional
 symmetry `u(x', x_n, t) = u(0, x_n, t)` alongside strict monotonicity in `x_n`, the
 time-independent specialization (`ContinuousOn f (Set.Icc (-1) 1)`), the De Giorgi remark
@@ -31,25 +31,24 @@ nonlinearity `f(u) = u - u^3`, and joint non-vacuity on `(gibbonsWitnessU, gibbo
 
 ## Main declarations
 
-* `Papers.«arxiv-2304.07888».oneDimSymmetry_of_masterEquation`: Section 4 Step 3 angular limit
+* `Papers.arxiv_2304_07888.oneDimSymmetry_of_masterEquation`: Section 4 Step 3 angular limit
   argument showing `u(x, t) = u((0, x_n), t)` for every `(x, t) ∈ ℝ^n × ℝ`.
-* `Papers.«arxiv-2304.07888».gibbons_conjecture_master_equation`: Theorem 1.1
-  (`\label{Mainresult}`), combining `strictMono_lastCoord_of_masterEquation` and
-  `oneDimSymmetry_of_masterEquation` under the repaired uniform-in-`t` boundedness and
-  equicontinuity hypotheses on `f(t, ·)`.
-* `Papers.«arxiv-2304.07888».gibbons_conjecture_master_equation_autonomous`: autonomous
+* `Papers.arxiv_2304_07888.gibbons_conjecture_master_equation`: Theorem 1.1, combining
+  `strictMono_lastCoord_of_masterEquation` and `oneDimSymmetry_of_masterEquation` under the
+  repaired uniform-in-`t` boundedness and equicontinuity hypotheses on `f(t, ·)`.
+* `Papers.arxiv_2304_07888.gibbons_conjecture_master_equation_autonomous`: autonomous
   time-independent specialization of Theorem 1.1 where continuity on `[-1, 1]` yields
   boundedness and equicontinuity automatically.
-* `Papers.«arxiv-2304.07888».gibbons_conjecture_deGiorgi_nonlinearity`: Remark 1.1 verification
+* `Papers.arxiv_2304_07888.gibbons_conjecture_deGiorgi_nonlinearity`: Remark 1.1 verification
   that `f(t, u) = u - u^3` satisfies all nonlinearity hypotheses of Theorem 1.1 (`δ = 1 / 4`),
   with specialization of `gibbons_conjecture_master_equation_autonomous`.
-* `Papers.«arxiv-2304.07888».gibbons_conjecture_master_equation_nonvacuity`: joint instantiation
+* `Papers.arxiv_2304_07888.gibbons_conjecture_master_equation_nonvacuity`: joint instantiation
   of every hypothesis of `gibbons_conjecture_master_equation` on the explicit `s = 1 / 2` entire
   solution `(gibbonsWitnessU, gibbonsWitnessF)` across every dimension `n ≥ 1`.
 
 ## Source correspondence
 
-* Theorem 1.1 (`\label{Mainresult}`): `main.tex:447-468`.
+* Theorem 1.1: `main.tex:447-468`.
 * Remark 1.1 (De Giorgi nonlinearity `f = u - u^3`): `main.tex:470-472`.
 * Section 4 Step 3 (acute-angle tilting and `θ → 0⁺` limit): `main.tex:1369-1378`.
 
@@ -162,7 +161,7 @@ theorem oneDimSymmetry_of_masterEquation {n : ℕ} [NeZero n] {s α : ℝ}
 
 /-! ### 2. Main Theorem 1.1, Autonomous Case, De Giorgi Nonlinearity, and Non-Vacuity -/
 
-/-- **Theorem 1.1 (`\label{Mainresult}`, repaired)**: if `0 < s < 1`, `s < α`, and
+/-- **Theorem 1.1 (repaired)**: if `0 < s < 1`, `s < α`, and
 `u ∈ C_{x, t, loc}^{2s + ε, s + ε}(ℝ^n × ℝ)` satisfies `(∂_t - Δ)^s u = f(t, u)` everywhere,
 `|u| ≤ 1`, and `u(x', x_n, t) → ±1` uniformly as `x_n → ±∞`, where `f` is bounded on
 `ℝ × [-1, 1]`, uniformly equicontinuous in `u ∈ [-1, 1]` with respect to `t ∈ ℝ`, and

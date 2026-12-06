@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: L. Benítez-Babilonia, R. Felipe, L. Rubio,
    "Some results of fixed point of non-expansive mappings on asymmetric spaces",
-   arXiv:2305.08856, https://arxiv.org/abs/2305.08856. Public domain dedication under CC0 1.0
+   arXiv:2305.08856v1, https://arxiv.org/abs/2305.08856. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -24,18 +24,18 @@ spaces* (`arXiv:2305.08856v1`), under standard Lean axioms.
 
 - `existsUnique_fixedPoint_of_isForwardContraction`: Asymmetric Banach contraction principle for
   $f$-contractions on an $f$-complete asymmetric space where $f$-convergence implies
-  $b$-convergence (Theorem 5.1).
-- `existsUnique_fixedPoint_on_of_isForwardContraction`: Subset-localized version of Theorem 5.1
+  $b$-convergence (**Theorem 2**, `main.tex:500–502`).
+- `existsUnique_fixedPoint_on_of_isForwardContraction`: Subset-localized version of Theorem 2
   for a self-mapping on a nonempty $f$-complete subset $K \subseteq X$, proved via
   `Metric.restrictQuasiMetric`.
 - `existsUnique_fixedPoint_of_iterate_isForwardContraction`: Fixed point theorem for mappings
-  whose $k$-th iterate ($k > 0$) is an $f$-contraction (Corollary 5.2).
+  whose $k$-th iterate ($k > 0$) is an $f$-contraction (**Corollary 1**, `main.tex:507–516`).
 - `existsUnique_fixedPoint_of_isBackwardContraction`: Banach-type fixed point theorem for
   $b$-contractions on a sequentially $f$-compact asymmetric space where $f$-convergence implies
-  $b$-convergence (Theorem 5.3).
+  $b$-convergence (**Theorem 3**, `main.tex:520–559`).
 - `existsUnique_fixedPoint_of_isForwardShrinkage`: Edelstein-type fixed point theorem for
   $f$-shrinkage mappings on an $f$-compact asymmetric space where $f$-convergence implies
-  $b$-convergence (Theorem 5.4).
+  $b$-convergence (**Theorem 4**, `main.tex:563–582`).
 -/
 
 public section
@@ -80,11 +80,11 @@ private theorem eq_zero_of_le_tendsto_zero {a : ℝ} (ha : 0 ≤ a) {f : ℕ →
     (hbound : ∀ n : ℕ, a ≤ f n) (hf : Tendsto f atTop (𝓝 0)) : a = 0 :=
   le_antisymm (ge_of_tendsto hf (Eventually.of_forall hbound)) ha
 
-/-! ### Theorem 5.1 and Corollary 5.2 -/
+/-! ### Theorem 2 and Corollary 1 -/
 
-/-- Asymmetric Banach contraction principle for $f$-contractions: on a nonempty $f$-complete
-asymmetric space $(X, d)$ in which $f$-convergence implies $b$-convergence, every $f$-contraction
-$T : X \to X$ has a unique fixed point. -/
+/-- **Theorem 2** (`main.tex:500–502`, asymmetric Banach contraction principle for
+$f$-contractions): on a nonempty $f$-complete asymmetric space $(X, d)$ in which $f$-convergence
+implies $b$-convergence, every $f$-contraction $T : X \to X$ has a unique fixed point. -/
 theorem existsUnique_fixedPoint_of_isForwardContraction [Nonempty X]
     {d : X → X → ℝ} [Metric.IsT0QuasiMetric d] {T : X → X}
     (hcomp : IsForwardComplete d) (hT : IsForwardContraction d T)
@@ -238,11 +238,11 @@ theorem existsUnique_fixedPoint_of_iterate_isForwardContraction [Nonempty X]
   have hyk : T^[m + 1] y = y := Function.IsFixedPt.iterate hy (m + 1)
   exact huniq y hyk
 
-/-! ### Theorem 5.3: Banach-type theorem for $b$-contractions -/
+/-! ### Theorem 3: Banach-type theorem for $b$-contractions -/
 
-/-- Banach-type fixed point theorem for $b$-contractions: on a nonempty sequentially $f$-compact
-asymmetric space $(X, d)$ in which $f$-convergence implies $b$-convergence, every $b$-contraction
-$T : X \to X$ has a unique fixed point. -/
+/-- **Theorem 3** (`main.tex:520–559`, Banach-type fixed point theorem for $b$-contractions):
+on a nonempty sequentially $f$-compact asymmetric space $(X, d)$ in which $f$-convergence implies
+$b$-convergence, every $b$-contraction $T : X \to X$ has a unique fixed point. -/
 theorem existsUnique_fixedPoint_of_isBackwardContraction [Nonempty X]
     {d : X → X → ℝ} [Metric.IsT0QuasiMetric d] {T : X → X}
     (hcomp : IsSeqForwardCompact d (Set.univ : Set X))
@@ -362,11 +362,11 @@ theorem existsUnique_fixedPoint_of_isBackwardContraction [Nonempty X]
     nlinarith
   exact Metric.IsT0QuasiMetric.eq_of_eq_zero hdyx hdxy
 
-/-! ### Theorem 5.4: Edelstein-type theorem for $f$-shrinkage mappings -/
+/-! ### Theorem 4: Edelstein-type theorem for $f$-shrinkage mappings -/
 
-/-- Edelstein-type fixed point theorem for $f$-shrinkage mappings: on a nonempty $f$-compact
-asymmetric space $(X, d)$ in which $f$-convergence implies $b$-convergence, every $f$-shrinkage
-mapping $T : X \to X$ has a unique fixed point. -/
+/-- **Theorem 4** (`main.tex:563–582`, Edelstein-type fixed point theorem for $f$-shrinkage
+mappings): on a nonempty $f$-compact asymmetric space $(X, d)$ in which $f$-convergence implies
+$b$-convergence, every $f$-shrinkage mapping $T : X \to X$ has a unique fixed point. -/
 theorem existsUnique_fixedPoint_of_isForwardShrinkage [Nonempty X]
     {d : X → X → ℝ} [Metric.IsT0QuasiMetric d] {T : X → X}
     (hcomp : IsForwardCompact d (Set.univ : Set X))

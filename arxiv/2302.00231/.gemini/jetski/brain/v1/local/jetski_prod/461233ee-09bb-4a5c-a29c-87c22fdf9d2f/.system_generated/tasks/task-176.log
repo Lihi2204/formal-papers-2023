@@ -1,0 +1,9 @@
+✖ [10948/10954] Building Papers.arxiv_2302_00231.TrigonometricPolynomials (6.1s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2302_00231/TrigonometricPolynomials.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2302_00231/TrigonometricPolynomials.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2302_00231/TrigonometricPolynomials.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2302_00231/TrigonometricPolynomials.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2302_00231/TrigonometricPolynomials.setup.json --json
+error: Papers/arxiv_2302_00231/TrigonometricPolynomials.lean:405:4: Unknown constant `PontryaginDual.zpowSpectrum_circle_noninjective_witness`
+error: Papers/arxiv_2302_00231/TrigonometricPolynomials.lean:404:9: Tactic `rcases` failed: `x✝ : ?m.143` is not an inductive datatype
+✔ [10950/10954] Built Papers.arxiv_2302_00231.DirichletPolynomials (7.5s)
+✔ [10952/10954] Built Papers.arxiv_2302_00231.SidonConstants (4.6s)
+Some required targets logged failures:
+- Papers.arxiv_2302_00231.TrigonometricPolynomials
+error: build failed

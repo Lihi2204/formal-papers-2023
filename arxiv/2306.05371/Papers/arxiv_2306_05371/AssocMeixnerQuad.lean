@@ -10,8 +10,8 @@ module
 -/
 
 public import Papers.arxiv_2306_05371.AssocMeixnerRep
-public import Papers.arxiv_2306_05371.BivariateHypergeom
 
+import Papers.arxiv_2306_05371.BivariateHypergeom
 import PaperLib.Analysis.SpecialFunctions.Hypergeometric.Balanced
 import PaperLib.Analysis.SpecialFunctions.Hypergeometric.ComplexTransform
 import PaperLib.Analysis.SpecialFunctions.Hypergeometric.Connection

@@ -45,15 +45,14 @@ This module formalizes Section 4 (Theorem 4.1) of Gennadiy Feldman,
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2304.00417v1`), Section 4, Theorem 4.1
-  (`\label{th2}`, lines 569–577, proof lines 604–705).
+* `main.tex` (`arXiv:2304.00417v1`), Section 4, Theorem 4.1 (lines 569–577, proof lines 604–705).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ken Trotti, "A domain splitting strategy
-   for solving PDEs", arXiv:2303.01163, https://arxiv.org/abs/2303.01163. Original paper
+   for solving PDEs", arXiv:2303.01163v1, https://arxiv.org/abs/2303.01163. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,8 +27,8 @@ This module formalizes Section 3 of Trotti (2023): the hole-projected block-diag
 identity, the piecewise-linear nodal spline interpolators and Skeleton Builder (Algorithm 2),
 the parallel hole Filler (Algorithm 3), the Initial Guess Builder (Algorithm 1) with a concrete
 instantiation on the Section 3 model problem, the three structural properties of the initial
-guess residual (Proposition 3.1 and Remark 3.2), and the iterative ASDSM method with optimal
-non-negative step-size selection and residual monotonicity/invariance (Algorithm 4 and Remark 3.3).
+guess residual (Proposition 3.2 and Remark 3.3), and the iterative ASDSM method with optimal
+non-negative step-size selection and residual monotonicity/invariance (Algorithm 4 and Remark 3.4).
 
 All results are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
@@ -53,11 +53,15 @@ All results are proved under standard Lean axioms (`propext`, `Classical.choice`
   `MeshParams2D.holeFiller_residual_zero_in_holes`,
   `MeshParams2D.residual_skeleton_nonzero_of_ne`,
   `MeshParams2D.coarse_point_matFF_mulVec_skeleton_only`,
-  `MeshParams2D.adjacent_skeleton_matFF_mulVec_couples_two_holes`: Proposition 3.1 (items 1–3)
-  and Remark 3.2.
+  `MeshParams2D.adjacent_skeleton_matFF_mulVec_couples_two_holes`: Proposition 3.2 (items 1–3)
+  and Remark 3.3.
 * `MeshParams2D.optimalStepSize`, `MeshParams2D.asdsmStep`, `MeshParams2D.asdsmIter`,
   `MeshParams2D.asdsmIter_residual_norm_sq_antitone`,
-  `MeshParams2D.asdsmIter_residual_zero_in_holes`: Algorithm 4 (`ASDSM`) and Remark 3.3.
+  `MeshParams2D.asdsmIter_residual_zero_in_holes`,
+  `MeshParams2D.asdsmIter_eq_fineSol_iff_skeleton_eq`,
+  `MeshParams2D.asdsmIter_eq_fineSol_iff_fc_cf_eq`,
+  `MeshParams2D.asdsmIter_residual_skeleton_nonzero_of_ne`: Algorithm 4 (`ASDSM`) and
+  Remark 3.4.
 
 ## Source correspondence
 
@@ -65,10 +69,10 @@ All results are proved under standard Lean axioms (`propext`, `Classical.choice`
   * Section 3.1, Algorithm 1,
     Algorithm 2, Algorithm 3:
     `linearSplineX`, `linearSplineY`, `skeletonBuilder`, `holeFiller`, `initialGuess`.
-  * Proposition 3.1 and Remark 3.2: items (1)–(3) and discretization independence.
+  * Proposition 3.2 and Remark 3.3: items (1)–(3) and discretization independence.
   * Section 3.2, Algorithm 4,
-    and Remark 3.3: `optimalStepSize`, `asdsmStep`, `asdsmIter`, and residual monotonicity and
-    hole-vanishing invariants for all `k ≥ 0`.
+    and Remark 3.4: `optimalStepSize`, `asdsmStep`, `asdsmIter`, residual monotonicity, and
+    Proposition 3.2 invariants for all `k ≥ 0`.
 -/
 
 public section
@@ -603,7 +607,7 @@ theorem initialGuess_def
   rw [initialGuess.eq_def]
   rfl
 
-/-! ### 5. Proposition 3.1 and Remark 3.2 -/
+/-! ### 5. Proposition 3.2 and Remark 3.3 -/
 
 private theorem skeleton_eq_iff_fc_cf_eq (x y : Fin p.nfy × Fin p.nfx → ℝ) :
     (1 - p.projHolesToFF * p.projFFToHoles) *ᵥ x =
@@ -638,7 +642,7 @@ private theorem skeleton_eq_iff_fc_cf_eq (x y : Fin p.nfy × Fin p.nfx → ℝ) 
       ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
       ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hfc, hcf, hcc]
 
-/-- Proposition 3.1(1) for `holeFiller`: when `P_{ff}^{holes} A_{ff} P_{holes}^{ff}` is
+/-- Proposition 3.2(1) for `holeFiller`: when `P_{ff}^{holes} A_{ff} P_{holes}^{ff}` is
 invertible and `A_{ff} u_{ff} = b_{ff}`, `holeFiller A_ff b_ff u_ff_tilde` coincides with
 `u_{ff}` if and only if their skeletons `(I - P_{holes}^{ff} P_{ff}^{holes})` coincide. -/
 theorem holeFiller_eq_fineSol_iff_skeleton_eq
@@ -693,7 +697,7 @@ theorem holeFiller_eq_fineSol_iff_skeleton_eq
     rw [hv, ← hdiff]
     exact add_sub_cancel _ _
 
-/-- Proposition 3.1(1) in anisotropic restriction form: `u^{(0)} = u_{ff}` if and only if
+/-- Proposition 3.2(1) in anisotropic restriction form: `u^{(0)} = u_{ff}` if and only if
 `P_{ff}^{fc} u^{(0)} = P_{ff}^{fc} u_{ff}` and `P_{ff}^{cf} u^{(0)} = P_{ff}^{cf} u_{ff}`. -/
 theorem initialGuess_eq_fineSol_iff_skeleton_eq
     {A_ff : Matrix (Fin p.nfy × Fin p.nfx) (Fin p.nfy × Fin p.nfx) ℝ}
@@ -722,7 +726,7 @@ theorem initialGuess_eq_fineSol_iff_skeleton_eq
   dsimp only
   rw [p.holeFiller_eq_fineSol_iff_skeleton_eq hUnit hSol, p.skeleton_eq_iff_fc_cf_eq]
 
-/-- Proposition 3.1(2a) & Remark 3.2: the residual `b_{ff} - A_{ff} (holeFiller A_ff b_ff
+/-- Proposition 3.2(2a) & Remark 3.3: the residual `b_{ff} - A_{ff} (holeFiller A_ff b_ff
 u_ff_tilde)` vanishes identically over `Ω^{h_x, h_y}_{holes}` whenever
 `P_{ff}^{holes} A_{ff} P_{holes}^{ff}` is invertible. -/
 theorem holeFiller_residual_zero_in_holes
@@ -744,7 +748,7 @@ theorem holeFiller_residual_zero_in_holes
   rw [h1]
   abel
 
-/-- Remark 3.2: regardless of the discretization
+/-- Remark 3.3: regardless of the discretization
 operators `A_{fc}, A_{cf}, A_{cc}` used on the coarse/anisotropic submeshes, the initial guess
 `u^{(0)}` has zero residual over the holes `Ω^{h_x, h_y}_{holes}`. -/
 theorem initialGuess_residual_zero_in_holes
@@ -768,7 +772,7 @@ theorem initialGuess_residual_zero_in_holes
   dsimp only
   exact p.holeFiller_residual_zero_in_holes b_ff _ hUnit
 
-/-- Proposition 3.1(2b): when `A_{ff}` is invertible, `A_{ff} u_{ff} = b_{ff}`, and the residual
+/-- Proposition 3.2(2b): when `A_{ff}` is invertible, `A_{ff} u_{ff} = b_{ff}`, and the residual
 `r = b_{ff} - A_{ff} u^{(0)}` vanishes on the holes, `u^{(0)} ≠ u_{ff}` implies that the
 skeleton part `(I - P_{holes}^{ff} P_{ff}^{holes}) r` of the residual is nonzero. -/
 theorem residual_skeleton_nonzero_of_ne
@@ -797,6 +801,54 @@ theorem residual_skeleton_nonzero_of_ne
     rwa [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul _ hdet,
       Matrix.one_mulVec, Matrix.one_mulVec] at h1
   exact hne heq
+
+/-- Proposition 3.2(1) for any vector `u` with zero hole residual: when
+`P_{ff}^{holes} A_{ff} P_{holes}^{ff}` is invertible, `A_{ff} u_{ff} = b_{ff}`, and
+`P_{ff}^{holes} (b_{ff} - A_{ff} u) = 0`, we have `u = u_{ff}` if and only if their skeletons
+`(I - P_{holes}^{ff} P_{ff}^{holes})` coincide. -/
+theorem eq_fineSol_iff_skeleton_eq_of_residual_zero_in_holes
+    {A_ff : Matrix (Fin p.nfy × Fin p.nfx) (Fin p.nfy × Fin p.nfx) ℝ}
+    {b_ff u_ff u : Fin p.nfy × Fin p.nfx → ℝ}
+    (hUnit : IsUnit (p.projFFToHoles * A_ff * p.projHolesToFF))
+    (hSol : A_ff *ᵥ u_ff = b_ff)
+    (hHolesZero : p.projFFToHoles *ᵥ (b_ff - A_ff *ᵥ u) = 0) :
+    u = u_ff ↔
+      (1 - p.projHolesToFF * p.projFFToHoles) *ᵥ u =
+        (1 - p.projHolesToFF * p.projFFToHoles) *ᵥ u_ff := by
+  constructor
+  · intro heq
+    rw [heq]
+  · intro hskel
+    have hdiff : u_ff - u = p.projHolesToFF *ᵥ (p.projFFToHoles *ᵥ (u_ff - u)) := by
+      have h1 : u - p.projHolesToFF *ᵥ (p.projFFToHoles *ᵥ u) =
+          u_ff - p.projHolesToFF *ᵥ (p.projFFToHoles *ᵥ u_ff) := by
+        simpa [Matrix.sub_mulVec, Matrix.mulVec_mulVec] using hskel
+      rw [Matrix.mulVec_sub, Matrix.mulVec_sub]
+      calc u_ff - u
+          = (u_ff - p.projHolesToFF *ᵥ (p.projFFToHoles *ᵥ u_ff)) -
+              (u - p.projHolesToFF *ᵥ (p.projFFToHoles *ᵥ u)) +
+              (p.projHolesToFF *ᵥ (p.projFFToHoles *ᵥ u_ff) -
+                p.projHolesToFF *ᵥ (p.projFFToHoles *ᵥ u)) := by abel
+        _ = p.projHolesToFF *ᵥ (p.projFFToHoles *ᵥ u_ff) -
+              p.projHolesToFF *ᵥ (p.projFFToHoles *ᵥ u) := by
+            rw [h1, sub_self, zero_add]
+    have hmul : (p.projFFToHoles * A_ff * p.projHolesToFF) *ᵥ
+        (p.projFFToHoles *ᵥ (u_ff - u)) = 0 := by
+      calc (p.projFFToHoles * A_ff * p.projHolesToFF) *ᵥ (p.projFFToHoles *ᵥ (u_ff - u))
+          = p.projFFToHoles *ᵥ
+              (A_ff *ᵥ (p.projHolesToFF *ᵥ (p.projFFToHoles *ᵥ (u_ff - u)))) := by
+              simp only [Matrix.mulVec_mulVec, Matrix.mul_assoc]
+        _ = p.projFFToHoles *ᵥ (A_ff *ᵥ (u_ff - u)) := by rw [← hdiff]
+        _ = p.projFFToHoles *ᵥ (b_ff - A_ff *ᵥ u) := by rw [Matrix.mulVec_sub, hSol]
+        _ = 0 := hHolesZero
+    have hdet : IsUnit (p.projFFToHoles * A_ff * p.projHolesToFF).det :=
+      (Matrix.isUnit_iff_isUnit_det _).mp hUnit
+    have hholes : p.projFFToHoles *ᵥ (u_ff - u) = 0 := by
+      have h1 := congrArg ((p.projFFToHoles * A_ff * p.projHolesToFF)⁻¹ *ᵥ ·) hmul
+      rwa [Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul _ hdet, Matrix.one_mulVec,
+        Matrix.mulVec_zero] at h1
+    have hzero : u_ff - u = 0 := by rw [hdiff, hholes, Matrix.mulVec_zero]
+    exact (sub_eq_zero.mp hzero).symm
 
 private theorem skeletonProj_mulVec_apply (u : Fin p.nfy × Fin p.nfx → ℝ)
     (rc : Fin p.nfy × Fin p.nfx) :
@@ -906,7 +958,7 @@ private theorem skeletonProj_mulVec_apply (u : Fin p.nfy × Fin p.nfx → ℝ)
   by_cases hr : (rc.1.1 + 1) % p.ny = 0 <;> by_cases hc : (rc.2.1 + 1) % p.nx = 0 <;>
     simp [hr, hc]
 
-/-- Proposition 3.1(3a): at every coarse cross-point `p.ccToFineIdx (j, i)` (`((j + 1) * ny - 1,
+/-- Proposition 3.2(3a): at every coarse cross-point `p.ccToFineIdx (j, i)` (`((j + 1) * ny - 1,
 (i + 1) * nx - 1)`), every nonzero stencil neighbor in `p.matFF α β` lies on the skeleton, so
 `(p.matFF α β *ᵥ u) (p.ccToFineIdx (j, i))` depends solely on the skeleton values
 `(I - P_{holes}^{ff} P_{ff}^{holes}) u`. -/
@@ -941,7 +993,7 @@ theorem coarse_point_matFF_mulVec_skeleton_only (α β : ℝ)
       simp [hy_ne, hx_ne]
     rw [p.skeletonProj_mulVec_apply, ite_eq_left_iff.mpr (fun h ↦ absurd hskel h)]
 
-/-- Proposition 3.1(3b): at the adjacent non-coarse horizontal skeleton point
+/-- Proposition 3.2(3b): at the adjacent non-coarse horizontal skeleton point
 `((j + 1) * ny - 1, (i + 1) * nx)` (`2 ≤ nx, 2 ≤ ny`), the south and north 5-point stencil
 neighbors lie in two distinct hole subdomains `(j, i + 1)` and `(j + 1, i + 1)` with explicit
 vertical coupling coefficients `-(α / hy^2) ∓ β / (2 hy)`. -/
@@ -1028,7 +1080,7 @@ theorem adjacent_skeleton_matFF_mulVec_couples_two_holes (α β : ℝ)
       hy_step, true_or]
     ring
 
-/-! ### 6. Iterative ASDSM Algorithm (Algorithm 4) and Remark 3.3 -/
+/-! ### 6. Iterative ASDSM Algorithm (Algorithm 4) and Remark 3.4 -/
 
 /-- Step 6 of Algorithm 4: optimal non-negative step size
 `ŝ = argmin_{s ≥ 0} ‖r - s d‖₂`, given by `max(0, (r ⬝ᵥ d) / (d ⬝ᵥ d))` (and `0` when
@@ -1145,9 +1197,11 @@ end MeshParams2D
 
 namespace MeshParams2D
 
+variable (p : MeshParams2D)
+
 /-- Algorithm 4 (`ASDSM`): iterate sequence `u^{(k)}` for `k ≥ 0`, starting at
 `u^{(0)} = InitialGuess(b_{ff}, b_{fc}, b_{cf}, b_{cc})` and applying `asdsmStep` at each
-step. -/
+step with per-iteration cross-point selection `chooseLeft : ℕ → Bool`. -/
 noncomputable def asdsmIter (p : MeshParams2D)
     (A_ff : Matrix (Fin p.nfy × Fin p.nfx) (Fin p.nfy × Fin p.nfx) ℝ)
     (A_fc : Matrix (Fin p.ncy × Fin p.nfx) (Fin p.ncy × Fin p.nfx) ℝ)
@@ -1157,19 +1211,19 @@ noncomputable def asdsmIter (p : MeshParams2D)
     (interpY : (Fin p.ncy × Fin p.ncx → ℝ) → Fin p.nfy × Fin p.ncx → ℝ)
     (reFn : (Fin p.ncy × Fin p.ncx → ℝ) → (Fin p.ncy × Fin p.ncx → ℝ) →
       (Fin p.ncy × Fin p.ncx → ℝ) → (Fin p.ncy × Fin p.ncx → ℝ))
-    (chooseLeft : Bool)
+    (chooseLeft : ℕ → Bool)
     (b_ff : Fin p.nfy × Fin p.nfx → ℝ) (b_fc : Fin p.ncy × Fin p.nfx → ℝ)
     (b_cf : Fin p.nfy × Fin p.ncx → ℝ) (b_cc : Option (Fin p.ncy × Fin p.ncx → ℝ)) :
     ℕ → (Fin p.nfy × Fin p.nfx → ℝ)
-  | 0 => p.initialGuess A_ff A_fc A_cf A_cc interpX interpY reFn chooseLeft
+  | 0 => p.initialGuess A_ff A_fc A_cf A_cc interpX interpY reFn (chooseLeft 0)
       b_ff b_fc b_cf b_cc
-  | k + 1 => p.asdsmStep A_ff A_fc A_cf A_cc interpX interpY reFn chooseLeft b_ff
+  | k + 1 => p.asdsmStep A_ff A_fc A_cf A_cc interpX interpY reFn (chooseLeft (k + 1)) b_ff
       (p.asdsmIter A_ff A_fc A_cf A_cc interpX interpY reFn chooseLeft
         b_ff b_fc b_cf b_cc k)
 
 /-- Base-case evaluation `u^{(0)}` of `asdsmIter`. -/
 @[simp]
-theorem asdsmIter_zero (p : MeshParams2D)
+theorem asdsmIter_zero
     (A_ff : Matrix (Fin p.nfy × Fin p.nfx) (Fin p.nfy × Fin p.nfx) ℝ)
     (A_fc : Matrix (Fin p.ncy × Fin p.nfx) (Fin p.ncy × Fin p.nfx) ℝ)
     (A_cf : Matrix (Fin p.nfy × Fin p.ncx) (Fin p.nfy × Fin p.ncx) ℝ)
@@ -1178,16 +1232,17 @@ theorem asdsmIter_zero (p : MeshParams2D)
     (interpY : (Fin p.ncy × Fin p.ncx → ℝ) → Fin p.nfy × Fin p.ncx → ℝ)
     (reFn : (Fin p.ncy × Fin p.ncx → ℝ) → (Fin p.ncy × Fin p.ncx → ℝ) →
       (Fin p.ncy × Fin p.ncx → ℝ) → (Fin p.ncy × Fin p.ncx → ℝ))
-    (chooseLeft : Bool)
+    (chooseLeft : ℕ → Bool)
     (b_ff : Fin p.nfy × Fin p.nfx → ℝ) (b_fc : Fin p.ncy × Fin p.nfx → ℝ)
     (b_cf : Fin p.nfy × Fin p.ncx → ℝ) (b_cc : Option (Fin p.ncy × Fin p.ncx → ℝ)) :
     p.asdsmIter A_ff A_fc A_cf A_cc interpX interpY reFn chooseLeft b_ff b_fc b_cf b_cc 0 =
-      p.initialGuess A_ff A_fc A_cf A_cc interpX interpY reFn chooseLeft b_ff b_fc b_cf b_cc := by
+      p.initialGuess A_ff A_fc A_cf A_cc interpX interpY reFn (chooseLeft 0)
+        b_ff b_fc b_cf b_cc := by
   rw [asdsmIter]
 
 /-- Recursive step evaluation `u^{(k + 1)}` of `asdsmIter`. -/
 @[simp]
-theorem asdsmIter_succ (p : MeshParams2D)
+theorem asdsmIter_succ
     (A_ff : Matrix (Fin p.nfy × Fin p.nfx) (Fin p.nfy × Fin p.nfx) ℝ)
     (A_fc : Matrix (Fin p.ncy × Fin p.nfx) (Fin p.ncy × Fin p.nfx) ℝ)
     (A_cf : Matrix (Fin p.nfy × Fin p.ncx) (Fin p.nfy × Fin p.ncx) ℝ)
@@ -1196,20 +1251,20 @@ theorem asdsmIter_succ (p : MeshParams2D)
     (interpY : (Fin p.ncy × Fin p.ncx → ℝ) → Fin p.nfy × Fin p.ncx → ℝ)
     (reFn : (Fin p.ncy × Fin p.ncx → ℝ) → (Fin p.ncy × Fin p.ncx → ℝ) →
       (Fin p.ncy × Fin p.ncx → ℝ) → (Fin p.ncy × Fin p.ncx → ℝ))
-    (chooseLeft : Bool)
+    (chooseLeft : ℕ → Bool)
     (b_ff : Fin p.nfy × Fin p.nfx → ℝ) (b_fc : Fin p.ncy × Fin p.nfx → ℝ)
     (b_cf : Fin p.nfy × Fin p.ncx → ℝ) (b_cc : Option (Fin p.ncy × Fin p.ncx → ℝ))
     (k : ℕ) :
     p.asdsmIter A_ff A_fc A_cf A_cc interpX interpY reFn chooseLeft
         b_ff b_fc b_cf b_cc (k + 1) =
-      p.asdsmStep A_ff A_fc A_cf A_cc interpX interpY reFn chooseLeft b_ff
+      p.asdsmStep A_ff A_fc A_cf A_cc interpX interpY reFn (chooseLeft (k + 1)) b_ff
         (p.asdsmIter A_ff A_fc A_cf A_cc interpX interpY reFn chooseLeft
           b_ff b_fc b_cf b_cc k) := by
   rw [asdsmIter]
 
-/-- Remark 3.3(1): the squared Euclidean residual norm `‖b_{ff} - A_{ff} u^{(k)}‖₂²` is
+/-- Remark 3.4(1): the squared Euclidean residual norm `‖b_{ff} - A_{ff} u^{(k)}‖₂²` is
 non-increasing at every ASDSM iteration `k ≥ 0`. -/
-theorem asdsmIter_residual_norm_sq_antitone (p : MeshParams2D)
+theorem asdsmIter_residual_norm_sq_antitone
     (A_ff : Matrix (Fin p.nfy × Fin p.nfx) (Fin p.nfy × Fin p.nfx) ℝ)
     (A_fc : Matrix (Fin p.ncy × Fin p.nfx) (Fin p.ncy × Fin p.nfx) ℝ)
     (A_cf : Matrix (Fin p.nfy × Fin p.ncx) (Fin p.nfy × Fin p.ncx) ℝ)
@@ -1218,7 +1273,7 @@ theorem asdsmIter_residual_norm_sq_antitone (p : MeshParams2D)
     (interpY : (Fin p.ncy × Fin p.ncx → ℝ) → Fin p.nfy × Fin p.ncx → ℝ)
     (reFn : (Fin p.ncy × Fin p.ncx → ℝ) → (Fin p.ncy × Fin p.ncx → ℝ) →
       (Fin p.ncy × Fin p.ncx → ℝ) → (Fin p.ncy × Fin p.ncx → ℝ))
-    (chooseLeft : Bool)
+    (chooseLeft : ℕ → Bool)
     (b_ff : Fin p.nfy × Fin p.nfx → ℝ) (b_fc : Fin p.ncy × Fin p.nfx → ℝ)
     (b_cf : Fin p.nfy × Fin p.ncx → ℝ) (b_cc : Option (Fin p.ncy × Fin p.ncx → ℝ))
     (k : ℕ) :
@@ -1231,7 +1286,7 @@ theorem asdsmIter_residual_norm_sq_antitone (p : MeshParams2D)
   set u_k := p.asdsmIter A_ff A_fc A_cf A_cc interpX interpY reFn chooseLeft
     b_ff b_fc b_cf b_cc k
   set r_k := b_ff - A_ff *ᵥ u_k
-  set e_tilde := p.initialGuess A_ff A_fc A_cf A_cc interpX interpY reFn chooseLeft
+  set e_tilde := p.initialGuess A_ff A_fc A_cf A_cc interpX interpY reFn (chooseLeft (k + 1))
     0 (p.projFFToFC *ᵥ r_k) (p.projFFToCF *ᵥ r_k) none
   have hres :
       b_ff - A_ff *ᵥ (u_k + p.optimalStepSize r_k (A_ff *ᵥ e_tilde) • e_tilde) =
@@ -1240,9 +1295,10 @@ theorem asdsmIter_residual_norm_sq_antitone (p : MeshParams2D)
   rw [hres]
   exact p.residual_norm_sq_optimalStepSize_le r_k (A_ff *ᵥ e_tilde)
 
-/-- Remark 3.3(2): for every iteration `k ≥ 0`, the residual `b_{ff} - A_{ff} u^{(k)}` of the
-ASDSM iterate vanishes identically over the holes `Ω^{h_x, h_y}_{holes}`. -/
-theorem asdsmIter_residual_zero_in_holes (p : MeshParams2D)
+/-- Remark 3.4(2) / Proposition 3.2(2a): for every iteration `k ≥ 0`, the residual
+`b_{ff} - A_{ff} u^{(k)}` of the ASDSM iterate vanishes identically over the holes
+`Ω^{h_x, h_y}_{holes}`. -/
+theorem asdsmIter_residual_zero_in_holes
     {A_ff : Matrix (Fin p.nfy × Fin p.nfx) (Fin p.nfy × Fin p.nfx) ℝ}
     (A_fc : Matrix (Fin p.ncy × Fin p.nfx) (Fin p.ncy × Fin p.nfx) ℝ)
     (A_cf : Matrix (Fin p.nfy × Fin p.ncx) (Fin p.nfy × Fin p.ncx) ℝ)
@@ -1251,7 +1307,7 @@ theorem asdsmIter_residual_zero_in_holes (p : MeshParams2D)
     (interpY : (Fin p.ncy × Fin p.ncx → ℝ) → Fin p.nfy × Fin p.ncx → ℝ)
     (reFn : (Fin p.ncy × Fin p.ncx → ℝ) → (Fin p.ncy × Fin p.ncx → ℝ) →
       (Fin p.ncy × Fin p.ncx → ℝ) → (Fin p.ncy × Fin p.ncx → ℝ))
-    (chooseLeft : Bool)
+    (chooseLeft : ℕ → Bool)
     (b_ff : Fin p.nfy × Fin p.nfx → ℝ) (b_fc : Fin p.ncy × Fin p.nfx → ℝ)
     (b_cf : Fin p.nfy × Fin p.ncx → ℝ) (b_cc : Option (Fin p.ncy × Fin p.ncx → ℝ))
     (hUnit : IsUnit (p.projFFToHoles * A_ff * p.projHolesToFF))
@@ -1263,24 +1319,108 @@ theorem asdsmIter_residual_zero_in_holes (p : MeshParams2D)
   induction k with
   | zero =>
     rw [asdsmIter_zero]
-    exact p.initialGuess_residual_zero_in_holes A_fc A_cf A_cc interpX interpY reFn chooseLeft
-      b_ff b_fc b_cf b_cc hUnit
+    exact p.initialGuess_residual_zero_in_holes A_fc A_cf A_cc interpX interpY reFn
+      (chooseLeft 0) b_ff b_fc b_cf b_cc hUnit
   | succ k ih =>
     rw [asdsmIter_succ, asdsmStep_def]
     dsimp only
     set u_k := p.asdsmIter A_ff A_fc A_cf A_cc interpX interpY reFn chooseLeft
       b_ff b_fc b_cf b_cc k
     set r_k := b_ff - A_ff *ᵥ u_k
-    set e_tilde := p.initialGuess A_ff A_fc A_cf A_cc interpX interpY reFn chooseLeft
+    set e_tilde := p.initialGuess A_ff A_fc A_cf A_cc interpX interpY reFn (chooseLeft (k + 1))
       0 (p.projFFToFC *ᵥ r_k) (p.projFFToCF *ᵥ r_k) none
     set s_hat := p.optimalStepSize r_k (A_ff *ᵥ e_tilde)
     have hres :
         b_ff - A_ff *ᵥ (u_k + s_hat • e_tilde) = r_k + s_hat • (0 - A_ff *ᵥ e_tilde) := by
       rw [Matrix.mulVec_add, Matrix.mulVec_smul, zero_sub, smul_neg, ← sub_eq_add_neg, ← sub_sub]
     have herr_holes : p.projFFToHoles *ᵥ (0 - A_ff *ᵥ e_tilde) = 0 :=
-      p.initialGuess_residual_zero_in_holes A_fc A_cf A_cc interpX interpY reFn chooseLeft
-        0 (p.projFFToFC *ᵥ r_k) (p.projFFToCF *ᵥ r_k) none hUnit
+      p.initialGuess_residual_zero_in_holes A_fc A_cf A_cc interpX interpY reFn
+        (chooseLeft (k + 1)) 0 (p.projFFToFC *ᵥ r_k) (p.projFFToCF *ᵥ r_k) none hUnit
     rw [hres, Matrix.mulVec_add, Matrix.mulVec_smul, ih, herr_holes, smul_zero, add_zero]
+
+/-- Remark 3.4 / Proposition 3.2(1): for every ASDSM iterate `k ≥ 0`, `u^{(k)}` coincides with
+`u_{ff}` if and only if their skeletons `(I - P_{holes}^{ff} P_{ff}^{holes})` coincide. -/
+theorem asdsmIter_eq_fineSol_iff_skeleton_eq
+    {A_ff : Matrix (Fin p.nfy × Fin p.nfx) (Fin p.nfy × Fin p.nfx) ℝ}
+    (A_fc : Matrix (Fin p.ncy × Fin p.nfx) (Fin p.ncy × Fin p.nfx) ℝ)
+    (A_cf : Matrix (Fin p.nfy × Fin p.ncx) (Fin p.nfy × Fin p.ncx) ℝ)
+    (A_cc : Matrix (Fin p.ncy × Fin p.ncx) (Fin p.ncy × Fin p.ncx) ℝ)
+    (interpX : (Fin p.ncy × Fin p.ncx → ℝ) → Fin p.ncy × Fin p.nfx → ℝ)
+    (interpY : (Fin p.ncy × Fin p.ncx → ℝ) → Fin p.nfy × Fin p.ncx → ℝ)
+    (reFn : (Fin p.ncy × Fin p.ncx → ℝ) → (Fin p.ncy × Fin p.ncx → ℝ) →
+      (Fin p.ncy × Fin p.ncx → ℝ) → (Fin p.ncy × Fin p.ncx → ℝ))
+    (chooseLeft : ℕ → Bool)
+    {b_ff u_ff : Fin p.nfy × Fin p.nfx → ℝ}
+    (b_fc : Fin p.ncy × Fin p.nfx → ℝ) (b_cf : Fin p.nfy × Fin p.ncx → ℝ)
+    (b_cc : Option (Fin p.ncy × Fin p.ncx → ℝ))
+    (hUnit : IsUnit (p.projFFToHoles * A_ff * p.projHolesToFF))
+    (hSol : A_ff *ᵥ u_ff = b_ff)
+    (k : ℕ) :
+    let u := p.asdsmIter A_ff A_fc A_cf A_cc interpX interpY reFn chooseLeft b_ff b_fc b_cf b_cc
+    u k = u_ff ↔
+      (1 - p.projHolesToFF * p.projFFToHoles) *ᵥ u k =
+        (1 - p.projHolesToFF * p.projFFToHoles) *ᵥ u_ff :=
+  p.eq_fineSol_iff_skeleton_eq_of_residual_zero_in_holes hUnit hSol
+    (p.asdsmIter_residual_zero_in_holes A_fc A_cf A_cc interpX interpY reFn chooseLeft
+      b_ff b_fc b_cf b_cc hUnit k)
+
+/-- Remark 3.4 / Proposition 3.2(1) in anisotropic restriction form: for every ASDSM iterate
+`k ≥ 0`, `u^{(k)} = u_{ff}` if and only if `P_{ff}^{fc} u^{(k)} = P_{ff}^{fc} u_{ff}` and
+`P_{ff}^{cf} u^{(k)} = P_{ff}^{cf} u_{ff}`. -/
+theorem asdsmIter_eq_fineSol_iff_fc_cf_eq
+    {A_ff : Matrix (Fin p.nfy × Fin p.nfx) (Fin p.nfy × Fin p.nfx) ℝ}
+    (A_fc : Matrix (Fin p.ncy × Fin p.nfx) (Fin p.ncy × Fin p.nfx) ℝ)
+    (A_cf : Matrix (Fin p.nfy × Fin p.ncx) (Fin p.nfy × Fin p.ncx) ℝ)
+    (A_cc : Matrix (Fin p.ncy × Fin p.ncx) (Fin p.ncy × Fin p.ncx) ℝ)
+    (interpX : (Fin p.ncy × Fin p.ncx → ℝ) → Fin p.ncy × Fin p.nfx → ℝ)
+    (interpY : (Fin p.ncy × Fin p.ncx → ℝ) → Fin p.nfy × Fin p.ncx → ℝ)
+    (reFn : (Fin p.ncy × Fin p.ncx → ℝ) → (Fin p.ncy × Fin p.ncx → ℝ) →
+      (Fin p.ncy × Fin p.ncx → ℝ) → (Fin p.ncy × Fin p.ncx → ℝ))
+    (chooseLeft : ℕ → Bool)
+    {b_ff u_ff : Fin p.nfy × Fin p.nfx → ℝ}
+    (b_fc : Fin p.ncy × Fin p.nfx → ℝ) (b_cf : Fin p.nfy × Fin p.ncx → ℝ)
+    (b_cc : Option (Fin p.ncy × Fin p.ncx → ℝ))
+    (hUnit : IsUnit (p.projFFToHoles * A_ff * p.projHolesToFF))
+    (hSol : A_ff *ᵥ u_ff = b_ff)
+    (k : ℕ) :
+    let u := p.asdsmIter A_ff A_fc A_cf A_cc interpX interpY reFn chooseLeft b_ff b_fc b_cf b_cc
+    u k = u_ff ↔
+      p.projFFToFC *ᵥ u k = p.projFFToFC *ᵥ u_ff ∧
+        p.projFFToCF *ᵥ u k = p.projFFToCF *ᵥ u_ff :=
+  (p.asdsmIter_eq_fineSol_iff_skeleton_eq A_fc A_cf A_cc interpX interpY reFn chooseLeft
+    b_fc b_cf b_cc hUnit hSol k).trans (p.skeleton_eq_iff_fc_cf_eq _ _)
+
+/-- Remark 3.4 / Proposition 3.2(2b): for every ASDSM iterate `k ≥ 0`, when `A_{ff}` and
+`P_{ff}^{holes} A_{ff} P_{holes}^{ff}` are invertible and `u^{(k)} ≠ u_{ff}`, the skeleton part
+`(I - P_{holes}^{ff} P_{ff}^{holes}) (b_{ff} - A_{ff} u^{(k)})` of the residual is nonzero. -/
+theorem asdsmIter_residual_skeleton_nonzero_of_ne
+    {A_ff : Matrix (Fin p.nfy × Fin p.nfx) (Fin p.nfy × Fin p.nfx) ℝ}
+    (A_fc : Matrix (Fin p.ncy × Fin p.nfx) (Fin p.ncy × Fin p.nfx) ℝ)
+    (A_cf : Matrix (Fin p.nfy × Fin p.ncx) (Fin p.nfy × Fin p.ncx) ℝ)
+    (A_cc : Matrix (Fin p.ncy × Fin p.ncx) (Fin p.ncy × Fin p.ncx) ℝ)
+    (interpX : (Fin p.ncy × Fin p.ncx → ℝ) → Fin p.ncy × Fin p.nfx → ℝ)
+    (interpY : (Fin p.ncy × Fin p.ncx → ℝ) → Fin p.nfy × Fin p.ncx → ℝ)
+    (reFn : (Fin p.ncy × Fin p.ncx → ℝ) → (Fin p.ncy × Fin p.ncx → ℝ) →
+      (Fin p.ncy × Fin p.ncx → ℝ) → (Fin p.ncy × Fin p.ncx → ℝ))
+    (chooseLeft : ℕ → Bool)
+    {b_ff u_ff : Fin p.nfy × Fin p.nfx → ℝ}
+    (b_fc : Fin p.ncy × Fin p.nfx → ℝ) (b_cf : Fin p.nfy × Fin p.ncx → ℝ)
+    (b_cc : Option (Fin p.ncy × Fin p.ncx → ℝ))
+    (hUnitFF : IsUnit A_ff)
+    (hUnitHoles : IsUnit (p.projFFToHoles * A_ff * p.projHolesToFF))
+    (hSol : A_ff *ᵥ u_ff = b_ff)
+    (k : ℕ)
+    (hne :
+      p.asdsmIter A_ff A_fc A_cf A_cc interpX interpY reFn chooseLeft b_ff b_fc b_cf b_cc k ≠
+        u_ff) :
+    (1 - p.projHolesToFF * p.projFFToHoles) *ᵥ
+      (b_ff - A_ff *ᵥ
+        p.asdsmIter A_ff A_fc A_cf A_cc interpX interpY reFn chooseLeft b_ff b_fc b_cf b_cc k) ≠
+      0 :=
+  p.residual_skeleton_nonzero_of_ne hUnitFF hSol
+    (p.asdsmIter_residual_zero_in_holes A_fc A_cf A_cc interpX interpY reFn chooseLeft
+      b_ff b_fc b_cf b_cc hUnitHoles k)
+    hne
 
 end MeshParams2D
 
@@ -1325,7 +1465,7 @@ theorem section3Model_asdsmIter_residual_zero_in_holes
           section3ModelParams.linearSplineX
           section3ModelParams.linearSplineY
           (fun u1 u2 ucc ↦ u1 + u2 - ucc)
-          true
+          (fun _ ↦ true)
           b_ff b_fc b_cf b_cc k) = 0 :=
   section3ModelParams.asdsmIter_residual_zero_in_holes
     (section3ModelParams.matFC 1 0)
@@ -1334,7 +1474,7 @@ theorem section3Model_asdsmIter_residual_zero_in_holes
     section3ModelParams.linearSplineX
     section3ModelParams.linearSplineY
     (fun u1 u2 ucc ↦ u1 + u2 - ucc)
-    true
+    (fun _ ↦ true)
     b_ff b_fc b_cf b_cc
     (section3ModelParams.isUnit_projFFToHoles_mul_matFF_mul_projHolesToFF
       zero_lt_one (by decide) (by decide))

@@ -90,6 +90,7 @@ private lemma Iic_one_eq_univ : Set.Iic (1 : I) = Set.univ := by
 
 /-- Natural extension $\overline{R}_N : I \times I \to I \times I$ of `renyiMap N`, given by
 $(x, y) \mapsto (R_N(x), u_{N, a_1(x)}(y))$. -/
+@[nolint defsWithUnderscore]
 def renyiNatExt (N : ℕ) (p : I × I) : I × I :=
   (renyiMap N p.1, renyiExtBranch N (renyiDigit₁ N p.1) p.2)
 theorem renyiNatExt_def (N : ℕ) (p : I × I) :
@@ -106,6 +107,7 @@ theorem snd_renyiNatExt_of_ne_one (N : ℕ) {p : I × I} (hp₁ : p.1 ≠ 1) :
     renyiExtBranch_coe]
 /-- Inverse transformation $(\overline{R}_N)^{-1} : I \times I \to I \times I$, given by
 $(x, y) \mapsto (u_{N, a_1(y)}(x), R_N(y))$. -/
+@[nolint defsWithUnderscore]
 def renyiNatExtInv (N : ℕ) (p : I × I) : I × I :=
   (renyiExtBranch N (renyiDigit₁ N p.2) p.1, renyiMap N p.2)
 theorem renyiNatExtInv_def (N : ℕ) (p : I × I) :
@@ -179,6 +181,7 @@ theorem renyiNatExt_renyiNatExtInv {N : ℕ} (hN : 1 ≤ N) {p : I × I}
   simpa [renyiNatExtInv_eq_swap_comp] using congr_arg Prod.swap h
 /-- Bijection induced by `renyiNatExt N` and `renyiNatExtInv N` on $[0, 1) \times [0, 1)$ for
 $1 \le N$. -/
+@[nolint defsWithUnderscore]
 def renyiNatExtEquivIco {N : ℕ} (hN : 1 ≤ N) :
     ({x : I // x ≠ 1} × {x : I // x ≠ 1}) ≃ ({x : I // x ≠ 1} × {x : I // x ≠ 1}) where
   toFun q := (⟨(renyiNatExt N (q.1.1, q.2.1)).1, fst_renyiNatExt_ne_one N _⟩,
@@ -296,6 +299,7 @@ theorem iterate_renyiNatExtInv_eq_renyiFiniteEval (N : ℕ) {n : ℕ} (hn : 1 �
     renyiWordState_eq_renyiFiniteEval_split N hn p.1 (fun r ↦ renyiNatDigit N r p.2)]
 /-- Signed integer powers $(\overline{R}_N)^l : I \times I \to I \times I$ for $l \in \mathbb{Z}$,
 iterating `renyiNatExt N` for $0 \le l$ and `renyiNatExtInv N` for $l < 0$. -/
+@[nolint defsWithUnderscore]
 def renyiNatExtZPow (N : ℕ) : ℤ → I × I → I × I
   | Int.ofNat m => (renyiNatExt N)^[m]
   | Int.negSucc m => (renyiNatExtInv N)^[m + 1]
@@ -377,6 +381,7 @@ theorem renyiNatExtZPow_add {N : ℕ} (hN : 1 ≤ N) (l₁ l₂ : ℤ) {p : I ×
 
 /-- Density $(\log(N / (N - 1)))^{-1} \cdot N / (N - (1 - x)(1 - y))^2$ of the extended invariant
 measure $\overline{\rho}_N$. -/
+@[nolint defsWithUnderscore]
 def renyiExtDensity (N : ℕ) (x y : ℝ) : ℝ :=
   (Real.log ((N : ℝ) / ((N : ℝ) - 1)))⁻¹ * ((N : ℝ) / ((N : ℝ) - (1 - x) * (1 - y)) ^ 2)
 theorem renyiExtDensity_def (N : ℕ) (x y : ℝ) :
@@ -389,6 +394,7 @@ theorem renyiExtDensity_comm (N : ℕ) (x y : ℝ) :
   simp only [renyiExtDensity_def, mul_comm (1 - x) (1 - y)]
 /-- Extended invariant measure $\overline{\rho}_N$ on $I \times I$ with density
 `renyiExtDensity N` with respect to product Lebesgue measure. -/
+@[nolint defsWithUnderscore]
 def renyiExtMeasure (N : ℕ) : Measure (I × I) :=
   (volume : Measure (I × I)).withDensity
     (fun p : I × I ↦ ENNReal.ofReal (renyiExtDensity N (p.1 : ℝ) (p.2 : ℝ)))

@@ -33,9 +33,9 @@ import TauCeti.Analysis.Calculus.FDeriv.Norm
 
 This module formalizes the Enskog kinetic equation, the domain-adjusted pair correlation
 function $g(t, \bm{X}, \bm{Y}) = g_2(t, \bm{X}, \bm{Y})\chi_D(\bm{X})\chi_D(\bm{Y})$, the
-summational invariant functional equation `\eqref{eq:S1}`, the Lagrange multiplier variational
-identities `\eqref{eq:variation}`–`\eqref{eq:var-pos}`, velocity integration recovering
-`\eqref{eq:sum}`, and the velocity-space quadratic and spatial-jump characterizations of
+summational invariant functional equation Eq. (8), the Lagrange multiplier variational
+identities Eq. (10)–Eq. (11), velocity integration recovering
+Eq. (12), and the velocity-space quadratic and spatial-jump characterizations of
 Section 3 and Appendix A of Shigeru Takata and Aoto Takahashi, *Note on the summational
 invariant and corresponding local Maxwellian for the Enskog equation* (`arXiv:2312.03183`,
 `Note20231128.tex`).
@@ -47,22 +47,22 @@ invariant and corresponding local Maxwellian for the Enskog equation* (`arXiv:23
   $g(t, \bm{X}, \bm{Y}) = g_2(t, \bm{X}, \bm{Y}) \chi_D(\bm{X}) \chi_D(\bm{Y})$ and its
   symmetry $g(t, \bm{X}, \bm{Y}) = g(t, \bm{Y}, \bm{X})$.
 * `enskogGain`, `enskogLoss`, `enskogCollision`, `massDensity`, `SatisfiesEnskogEqOn`:
-  the Enskog gain and loss collision integrals (`\eqref{eq:2.2}`, `\eqref{eq:2.3}`), net
+  the Enskog gain and loss collision integrals (Eq. (1b), Eq. (1c)), net
   collision operator $J(f) = J^G(f) - J^L(f)$, macroscopic mass density
-  $\rho = \int_{\mathbb{R}^3} f\,d\bm{\xi}$ (`\eqref{eq:density}`), and full kinetic PDE
-  $\partial_t f + \bm{\xi} \cdot \nabla_{\bm{X}} f = J(f)$ on $D$ (`\eqref{eq:2.1}`).
-* `IsSummationalInvariantOn`: summational invariant functional equation `\eqref{eq:S1}`:
+  $\rho = \int_{\mathbb{R}^3} f\,d\bm{\xi}$ (Eq. (6)), and full kinetic PDE
+  $\partial_t f + \bm{\xi} \cdot \nabla_{\bm{X}} f = J(f)$ on $D$ (Eq. (1a)).
+* `IsSummationalInvariantOn`: summational invariant functional equation Eq. (8):
   $\Psi(\bm{X} - \sigma\bm{\alpha}, \bm{\xi}_*') + \Psi(\bm{X}, \bm{\xi}') =
   \Psi(\bm{X} - \sigma\bm{\alpha}, \bm{\xi}_*) + \Psi(\bm{X}, \bm{\xi})$ for
   $\bm{X}, \bm{X} - \sigma\bm{\alpha} \in D$.
 * `affineQuadInvariant`: canonical 8-parameter family
   $\Psi(\bm{X}, \bm{\xi}) = \langle \bm{\lambda} - \bm{X} \times \bm{\gamma}, \bm{\xi}\rangle +
-  \mu \|\bm{\xi}\|^2 + \beta(\bm{X})$ (`\eqref{eq:sum}`).
-* `isSummationalInvariantOn_affineQuad`: every `affineQuadInvariant` satisfies `\eqref{eq:S1}` on
+  \mu \|\bm{\xi}\|^2 + \beta(\bm{X})$ (Eq. (12)).
+* `isSummationalInvariantOn_affineQuad`: every `affineQuadInvariant` satisfies Eq. (8) on
   every spatial domain $D$.
 * `lagrange_variational_identities`, `eq_affineQuadInvariant_of_hasFDerivAt_vel`: exact Fréchet
-  derivative stationarity conditions `\eqref{eq:variation}` and `\eqref{eq:var-pos}` (with
-  arbitrary $\beta(\bm{X})$) and velocity integration recovering `\eqref{eq:sum}`.
+  derivative stationarity conditions Eq. (10) and Eq. (11) (with
+  arbitrary $\beta(\bm{X})$) and velocity integration recovering Eq. (12).
 * `eq_vel_quadratic_of_isSummationalInvariantOn`: Appendix A / Cauchy--Boltzmann characterization
   showing that any velocity-differentiable summational invariant at an interior point $\bm{X}$
   has the quadratic form $\langle \bm{\lambda}(\bm{X}), \bm{\xi}\rangle +
@@ -70,24 +70,24 @@ invariant and corresponding local Maxwellian for the Enskog equation* (`arXiv:23
 * `spatial_jump_eq_of_isSummationalInvariantOn`: Appendix A spatial jump relations
   $\mu(\bm{X}) = \mu(\bm{X} - \sigma\bm{\alpha})$ and
   $\langle \bm{\lambda}(\bm{X}) - \bm{\lambda}(\bm{X} - \sigma\bm{\alpha}), \bm{\alpha}\rangle = 0$
-  (`\eqref{eq:app}`).
+  (Eq. (64)).
 
 ## Source correspondence
 
 * `Note20231128.tex` (`arXiv:2312.03183`):
-  - `\label{MEE}`, `\label{eq:2.1}`–`\label{eq:2.3}` (lines 201–207): `enskogGain`, `enskogLoss`,
+  - Eq. (1), Eq. (1a)–Eq. (1c) (lines 201–207): `enskogGain`, `enskogLoss`,
     `enskogCollision`, `SatisfiesEnskogEqOn`.
-  - `\label{g-g2}`, `\label{eq:g_g2}` (lines 231–266): `domainIndicator`, `domainCorr`,
+  - Eq. (5), Eq. (5a) (lines 231–266): `domainIndicator`, `domainCorr`,
     `domainCorr_symm`.
-  - `\label{eq:density}` (line 257): `massDensity`.
-  - `\label{eq:S1}` (lines 283–288): `IsSummationalInvariantOn`,
+  - Eq. (6) (line 257): `massDensity`.
+  - Eq. (8) (lines 283–288): `IsSummationalInvariantOn`,
     `isSummationalInvariantOn_log_iff_mul_eq`.
-  - `\label{eq:variation}`, `\label{eq:var-pos}`
+  - Eq. (10), Eq. (11)
     (lines 330–368): `lagrange_variational_identities`,
     `eq_affineQuadInvariant_of_hasFDerivAt_vel`.
-  - `\label{eq:sum}` (lines 363–366): `affineQuadInvariant`,
+  - Eq. (12) (lines 363–366): `affineQuadInvariant`,
     `isSummationalInvariantOn_affineQuad`.
-  - `\label{sec:app}`, `\label{eq:app}` (lines 1028–1044):
+  - Appendix A, Eq. (64) (lines 1028–1044):
     `eq_vel_quadratic_of_isSummationalInvariantOn`,
     `spatial_jump_eq_of_isSummationalInvariantOn`.
 
@@ -107,7 +107,7 @@ namespace Papers.arxiv_2312_03183
 
 /-! ### Domain-adjusted correlation function and Enskog collision integrals -/
 
-/-- Domain indicator $\chi_D(\bm{X}) = 1$ for $\bm{X} \in D$ and $0$ otherwise (`\eqref{g-g2}`). -/
+/-- Domain indicator $\chi_D(\bm{X}) = 1$ for $\bm{X} \in D$ and $0$ otherwise (Eq. (5)). -/
 def domainIndicator (D : Set Vec3) (X : Vec3) : ℝ :=
   D.indicator (fun _ ↦ (1 : ℝ)) X
 
@@ -127,7 +127,7 @@ theorem domainIndicator_def (D : Set Vec3) (X : Vec3) :
 
 /-- Domain-adjusted pair correlation function
 $g(t, \bm{X}, \bm{Y}) = g_2(t, \bm{X}, \bm{Y}) \chi_D(\bm{X}) \chi_D(\bm{Y})$
-(`\eqref{eq:g_g2}`). -/
+(Eq. (5a)). -/
 def domainCorr (D : Set Vec3) (g₂ : Vec3 → Vec3 → ℝ) (X Y : Vec3) : ℝ :=
   g₂ X Y * domainIndicator D X * domainIndicator D Y
 
@@ -159,7 +159,7 @@ theorem domainCorr_symm (D : Set Vec3) {g₂ : Vec3 → Vec3 → ℝ}
   ring
 
 /-- Macroscopic mass density $\rho(\bm{X}) = \int_{\mathbb{R}^3} f(\bm{X}, \bm{\xi})\,d\bm{\xi}$
-(`\eqref{eq:density}`). -/
+(Eq. (6)). -/
 def massDensity (f : Vec3 → Vec3 → ℝ) (X : Vec3) : ℝ :=
   ∫ ξ : Vec3, f X ξ
 
@@ -167,20 +167,20 @@ def massDensity (f : Vec3 → Vec3 → ℝ) (X : Vec3) : ℝ :=
 theorem massDensity_def (f : Vec3 → Vec3 → ℝ) (X : Vec3) :
     massDensity f X = ∫ ξ : Vec3, f X ξ := by rfl
 
-/-- Enskog gain collision integral $J^G(f)(\bm{X}, \bm{\xi})$ (`\eqref{eq:2.2}`). -/
+/-- Enskog gain collision integral $J^G(f)(\bm{X}, \bm{\xi})$ (Eq. (1b)). -/
 def enskogGain (σ m : ℝ) (g : Vec3 → Vec3 → ℝ) (f : Vec3 → Vec3 → ℝ) (X ξ : Vec3) : ℝ :=
   (σ ^ 2 / m) * ∫ ξ_star : Vec3, ∫ α : Metric.sphere (0 : Vec3) 1,
     g (X + σ • α.1) X * f (X + σ • α.1) (postVelStar α.1 ξ ξ_star) *
       f X (postVel α.1 ξ ξ_star) * relVelAlpha α.1 ξ ξ_star *
       heaviside (relVelAlpha α.1 ξ ξ_star) ∂sphereMeasure
 
-/-- Enskog loss collision integral $J^L(f)(\bm{X}, \bm{\xi})$ (`\eqref{eq:2.3}`). -/
+/-- Enskog loss collision integral $J^L(f)(\bm{X}, \bm{\xi})$ (Eq. (1c)). -/
 def enskogLoss (σ m : ℝ) (g : Vec3 → Vec3 → ℝ) (f : Vec3 → Vec3 → ℝ) (X ξ : Vec3) : ℝ :=
   (σ ^ 2 / m) * ∫ ξ_star : Vec3, ∫ α : Metric.sphere (0 : Vec3) 1,
     g (X - σ • α.1) X * f (X - σ • α.1) ξ_star * f X ξ *
       relVelAlpha α.1 ξ ξ_star * heaviside (relVelAlpha α.1 ξ ξ_star) ∂sphereMeasure
 
-/-- Net Enskog collision operator $J(f) = J^G(f) - J^L(f)$ (`\eqref{eq:2.1}`). -/
+/-- Net Enskog collision operator $J(f) = J^G(f) - J^L(f)$ (Eq. (1a)). -/
 def enskogCollision (σ m : ℝ) (g : Vec3 → Vec3 → ℝ) (f : Vec3 → Vec3 → ℝ) (X ξ : Vec3) : ℝ :=
   enskogGain σ m g f X ξ - enskogLoss σ m g f X ξ
 
@@ -200,7 +200,7 @@ theorem enskogLoss_def (σ m : ℝ) (g : Vec3 → Vec3 → ℝ) (f : Vec3 → Ve
 theorem enskogCollision_def (σ m : ℝ) (g : Vec3 → Vec3 → ℝ) (f : Vec3 → Vec3 → ℝ) (X ξ : Vec3) :
     enskogCollision σ m g f X ξ = enskogGain σ m g f X ξ - enskogLoss σ m g f X ξ := by rfl
 
-/-- Classical solution predicate for the Enskog equation (`\eqref{eq:2.1}`):
+/-- Classical solution predicate for the Enskog equation (Eq. (1a)):
 $\frac{\partial f}{\partial t} + \xi_i \frac{\partial f}{\partial X_i} = J(f)$ for all
 $t \in \mathbb{R}$, $\bm{X} \in D$, and $\bm{\xi} \in \mathbb{R}^3$. -/
 def SatisfiesEnskogEqOn (D : Set Vec3) (σ m : ℝ) (g : ℝ → Vec3 → Vec3 → ℝ)
@@ -229,14 +229,14 @@ theorem satisfiesEnskogEqOn_def (D : Set Vec3) (σ m : ℝ) (g : ℝ → Vec3 �
           HasFDerivAt (fun Y ↦ f t Y ξ) df_dX X ∧
           df_dt + df_dX ξ = enskogCollision σ m (g t) (f t) X ξ := Iff.rfl
 
-/-! ### Summational invariant functional equation (`\eqref{eq:S1}`) -/
+/-! ### Summational invariant functional equation (Eq. (8)) -/
 
 /-- A function $\Psi : \mathbb{R}^3 \times \mathbb{R}^3 \to \mathbb{R}$ (representing $\ln f$)
 is a summational invariant on a spatial domain $D$ at molecular diameter $\sigma$ if
 $\Psi(\bm{X} - \sigma\bm{\alpha}, \bm{\xi}_*') + \Psi(\bm{X}, \bm{\xi}') =
 \Psi(\bm{X} - \sigma\bm{\alpha}, \bm{\xi}_*) + \Psi(\bm{X}, \bm{\xi})$
 for all unit vectors $\bm{\alpha} \in S^2$, all $\bm{\xi}, \bm{\xi}_* \in \mathbb{R}^3$, and all
-$\bm{X} \in D$ such that $\bm{X} - \sigma\bm{\alpha} \in D$ (`\eqref{eq:S1}`). -/
+$\bm{X} \in D$ such that $\bm{X} - \sigma\bm{\alpha} \in D$ (Eq. (8)). -/
 def IsSummationalInvariantOn (D : Set Vec3) (σ : ℝ) (Ψ : Vec3 → Vec3 → ℝ) : Prop :=
   ∀ (α : Metric.sphere (0 : Vec3) 1) (X ξ ξ_star : Vec3),
     X ∈ D → X - σ • α.1 ∈ D →
@@ -257,7 +257,7 @@ theorem isSummationalInvariantOn_def (D : Set Vec3) (σ : ℝ) (Ψ : Vec3 → Ve
         Ψ (X - σ • α.1) (postVelStar α.1 ξ ξ_star) + Ψ X (postVel α.1 ξ ξ_star) =
           Ψ (X - σ • α.1) ξ_star + Ψ X ξ := Iff.rfl
 
-/-- Equivalence between the logarithmic summational invariant condition `\eqref{eq:S1}` on
+/-- Equivalence between the logarithmic summational invariant condition Eq. (8) on
 $\ln f$ and pre/post-collisional product conservation for strictly positive distribution
 functions $f > 0$. -/
 theorem isSummationalInvariantOn_log_iff_mul_eq {D : Set Vec3} {σ : ℝ} {f : Vec3 → Vec3 → ℝ}
@@ -284,7 +284,7 @@ theorem isSummationalInvariantOn_log_iff_mul_eq {D : Set Vec3} {σ : ℝ} {f : V
     have hp4 := hf_pos _ hX ξ
     rw [← Real.log_mul hp1.ne' hp2.ne', ← Real.log_mul hp3.ne' hp4.ne', hmul]
 
-/-- Canonical Enskog summational invariant form (`\eqref{eq:sum}`):
+/-- Canonical Enskog summational invariant form (Eq. (12)):
 $\Psi(\bm{X}, \bm{\xi}) = (\bm{\lambda} - \bm{X} \times \bm{\gamma}) \cdot \bm{\xi} +
 \mu \|\bm{\xi}\|^2 + \beta(\bm{X})$. -/
 def affineQuadInvariant (lam gam : Vec3) (μ : ℝ) (β : Vec3 → ℝ) (X ξ : Vec3) : ℝ :=
@@ -295,7 +295,7 @@ theorem affineQuadInvariant_def (lam gam : Vec3) (μ : ℝ) (β : Vec3 → ℝ) 
     affineQuadInvariant lam gam μ β X ξ =
       ⟪lam - crossVec X gam, ξ⟫ + μ * ‖ξ‖ ^ 2 + β X := by rfl
 
-/-- Every function of the form `\eqref{eq:sum}` is a summational invariant on every spatial domain
+/-- Every function of the form Eq. (12) is a summational invariant on every spatial domain
 $D$, even in the presence of arbitrary physical boundaries. -/
 theorem isSummationalInvariantOn_affineQuad (D : Set Vec3) (σ : ℝ)
     (lam gam : Vec3) (μ : ℝ) (β : Vec3 → ℝ) :
@@ -323,7 +323,7 @@ theorem isSummationalInvariantOn_affineQuad (D : Set Vec3) (σ : ℝ)
   simp only [affineQuadInvariant_def]
   linarith
 
-/-! ### Lagrange multiplier variational identities (`\eqref{eq:variation}`, `\eqref{eq:var-pos}`) -/
+/-! ### Lagrange multiplier variational identities (Eq. (10), Eq. (11)) -/
 
 private lemma hasFDerivAt_norm_sq_vec3 (v : Vec3) :
     HasFDerivAt (fun u : Vec3 ↦ ‖u‖ ^ 2) ((2 : ℝ) • innerSL ℝ v) v := by
@@ -333,9 +333,9 @@ private lemma hasFDerivAt_norm_sq_vec3 (v : Vec3) :
   · ext w
     simp [two_smul]
 
-/-- Exact Fréchet derivative stationarity of the Lagrangian of `\eqref{eq:S1}` with respect to the
-four velocity variables $(\bm{\xi}, \bm{\xi}_*, \bm{\xi}', \bm{\xi}_*')$ (`\eqref{eq:variation}`)
-and spatial position $\bm{X}$ (`\eqref{eq:var-pos}`) for $\Psi = \mathrm{affineQuadInvariant}$,
+/-- Exact Fréchet derivative stationarity of the Lagrangian of Eq. (8) with respect to the
+four velocity variables $(\bm{\xi}, \bm{\xi}_*, \bm{\xi}', \bm{\xi}_*')$ (Eq. (10))
+and spatial position $\bm{X}$ (Eq. (11)) for $\Psi = \mathrm{affineQuadInvariant}$,
 confirming that the integration constant $\beta(\bm{X})$ cancels identically and is arbitrary. -/
 theorem lagrange_variational_identities (σ : ℝ) (lam gam : Vec3) (μ : ℝ) (β : Vec3 → ℝ)
     (X ξ ξ_star ξ' ξ'_star : Vec3) :
@@ -395,8 +395,8 @@ theorem lagrange_variational_identities (σ : ℝ) (lam gam : Vec3) (μ : ℝ) (
     rw [hfun]
     exact ((innerSL ℝ (-crossVec gam Δξ)).hasFDerivAt (x := X)).add_const c_const
 
-/-- Integrating the velocity variational identity `\eqref{eq:variation}` with respect to $\bm{\xi}$
-yields `\eqref{eq:sum}` (`affineQuadInvariant`) with integration constant
+/-- Integrating the velocity variational identity Eq. (10) with respect to $\bm{\xi}$
+yields Eq. (12) (`affineQuadInvariant`) with integration constant
 $\beta(\bm{X}) = \Psi(\bm{X}, 0)$. -/
 theorem eq_affineQuadInvariant_of_hasFDerivAt_vel {Ψ : Vec3 → Vec3 → ℝ}
     {lam gam : Vec3} {μ : ℝ} {X : Vec3}
@@ -490,8 +490,8 @@ private lemma eq_affine_of_grad_parallel {g : Vec3 → Vec3}
       linarith
     rw [sub_eq_iff_eq_add.mp hk, hkm, hcm, add_comm]
 
-/-- Velocity-space Cauchy--Boltzmann characterization (Appendix A, Eq. (30)): if
-$\Psi(\bm{X}, \cdot)$ is differentiable on $\mathbb{R}^3$ and satisfies `\eqref{eq:S1}` across all
+/-- Velocity-space Cauchy--Boltzmann characterization (Appendix A, Eq. (62)): if
+$\Psi(\bm{X}, \cdot)$ is differentiable on $\mathbb{R}^3$ and satisfies Eq. (8) across all
 collision directions $\bm{\alpha} \in S^2$ at an interior point $\bm{X}$
 ($B(\bm{X}, \sigma) \subseteq D$), then $\Psi(\bm{X}, \bm{\xi}) =
 \langle \bm{\lambda}(\bm{X}), \bm{\xi}\rangle + \mu(\bm{X})\|\bm{\xi}\|^2 + \beta(\bm{X})$. -/
@@ -591,9 +591,9 @@ theorem eq_vel_quadratic_of_isSummationalInvariantOn {D : Set Vec3} {σ : ℝ}
   simpa [affineQuadInvariant_def, crossVec_zero_right] using
     eq_affineQuadInvariant_of_hasFDerivAt_vel hvel ξ
 
-/-- Spatial jump relations (Appendix A, Eq. (32) and `\eqref{eq:app}`): if $\Psi(\bm{Y}, \bm{\xi}) =
+/-- Spatial jump relations (Appendix A, Eq. (63) and Eq. (64)): if $\Psi(\bm{Y}, \bm{\xi}) =
 \langle \bm{\lambda}(\bm{Y}), \bm{\xi}\rangle + \mu(\bm{Y})\|\bm{\xi}\|^2 + \beta(\bm{Y})$
-satisfies `\eqref{eq:S1}` at $\bm{X}$ and $\bm{X} - \sigma \bm{\alpha}$, then
+satisfies Eq. (8) at $\bm{X}$ and $\bm{X} - \sigma \bm{\alpha}$, then
 $\mu(\bm{X}) = \mu(\bm{X} - \sigma \bm{\alpha})$ and
 $\langle \bm{\lambda}(\bm{X}) - \bm{\lambda}(\bm{X} - \sigma \bm{\alpha}), \bm{\alpha}\rangle = 0$.
 -/

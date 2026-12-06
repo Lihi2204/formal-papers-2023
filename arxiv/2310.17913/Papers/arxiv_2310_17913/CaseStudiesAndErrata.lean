@@ -18,7 +18,7 @@ public import Mathlib.Analysis.Real.Sqrt
 /-!
 # Case Studies and Formalization-Note Counterexamples
 
-Formalizes Section 4 (`\label{System_Efficiency:section4}`, Tables I–II) and compiling discrepancy
+Formalizes Section 4 (Tables I–II) and compiling discrepancy
 counterexamples for Sections 2.1–2.2 of Md Isfakul Anam and Tuyen Vu, *An Advanced Fuel Efficiency
 Optimization Model with Fractional Programming* (`arXiv:2310.17913`).
 
@@ -63,7 +63,7 @@ Corresponds to `main.tex` Section 4, Table I, and Table II, together with Sectio
    (`erratum_eq5_reactive_sign_mismatch`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2310_17913
 
@@ -74,7 +74,7 @@ open PaperLib
 /-- **Table I**: Auxiliary Gas Turbine Generator (ATG) unit for the
 notional 12-bus MVAC ship system (`basePower = 4.7` MW, $a_i = -0.133$, $b_i = 0.311$,
 $c_i = 0.174$). -/
-noncomputable def atgGeneratorUnit : GeneratorUnit where
+@[expose] noncomputable def atgGeneratorUnit : GeneratorUnit where
   basePower := 47 / 10
   coeffA := -133 / 1000
   coeffB := 311 / 1000
@@ -89,7 +89,7 @@ noncomputable def atgGeneratorUnit : GeneratorUnit where
 /-- **Table I**: Main Gas Turbine Generator (MTG) unit for the
 notional 12-bus MVAC ship system (`basePower = 35` MW, $a_i = -0.133$, $b_i = 0.311$,
 $c_i = 0.204$). -/
-noncomputable def mtgGeneratorUnit : GeneratorUnit where
+@[expose] noncomputable def mtgGeneratorUnit : GeneratorUnit where
   basePower := 35
   coeffA := -133 / 1000
   coeffB := 311 / 1000
@@ -176,7 +176,7 @@ theorem atg_higher_efficiency_at_atg_rated_power :
 
 /-- **Table II**: Energy storage unit for the notional 12-bus MVAC ship
 system (capacity $2.2\text{ MWh}$, charge/discharge limit $10\text{ MW}$, minimum SOC $20\%$). -/
-noncomputable def mvacStorageUnit : StorageUnit where
+@[expose] noncomputable def mvacStorageUnit : StorageUnit where
   capacity := 22 / 10
   maxCharge := 10
   maxDischarge := 10
@@ -186,7 +186,7 @@ noncomputable def mvacStorageUnit : StorageUnit where
 
 /-- **Table II**: Energy storage unit for the modified IEEE 30-bus
 system (capacity $15\text{ MWh}$, charge/discharge limit $5\text{ MW}$, minimum SOC $20\%$). -/
-noncomputable def ieee30StorageUnit : StorageUnit where
+@[expose] noncomputable def ieee30StorageUnit : StorageUnit where
   capacity := 15
   maxCharge := 5
   maxDischarge := 5
@@ -196,7 +196,7 @@ noncomputable def ieee30StorageUnit : StorageUnit where
 
 /-- **Table II**: Energy storage unit for the modified IEEE 118-bus
 system (capacity $15\text{ MWh}$, charge/discharge limit $5\text{ MW}$, minimum SOC $20\%$). -/
-noncomputable def ieee118StorageUnit : StorageUnit where
+@[expose] noncomputable def ieee118StorageUnit : StorageUnit where
   capacity := 15
   maxCharge := 5
   maxDischarge := 5
@@ -206,7 +206,7 @@ noncomputable def ieee118StorageUnit : StorageUnit where
 
 /-- Concrete 4-bus, 4-generator (2 ATG + 2 MTG), 1-ESS, 2-period MVAC test network constructed
 from Table I (`atgGeneratorUnit`, `mtgGeneratorUnit`) and Table II (`mvacStorageUnit`). -/
-noncomputable def mvacFourGenGrid : PowerGrid 4 4 1 1 where
+@[expose] noncomputable def mvacFourGenGrid : PowerGrid 4 4 1 1 where
   conductance := fun _ _ ↦ 0
   susceptance := fun _ _ ↦ 0
   lineActiveLimit := fun _ _ ↦ 20
@@ -231,7 +231,7 @@ noncomputable def mvacFourGenGrid : PowerGrid 4 4 1 1 where
 /-- Concrete 2-period dispatch on `mvacFourGenGrid` scheduling both ATGs at full capacity
 $4.7\text{ MW}$, both MTGs at $7\text{ MW}$, and cycling `mvacStorageUnit` ($-0.5\text{ MW}$
 charging at $t = 0$, $+0.5\text{ MW}$ discharging at $t = 1$). -/
-noncomputable def mvacFourGenDispatch : AcDispatch 4 4 1 1 where
+@[expose] noncomputable def mvacFourGenDispatch : AcDispatch 4 4 1 1 where
   genActive := fun _ g ↦ if g.1 < 2 then 47 / 10 else 7
   genReactive := fun _ _ ↦ 0
   voltage := fun _ _ ↦ 1
@@ -399,7 +399,7 @@ theorem erratum_eq18_zero_numerator_unattained :
 
 /-- Raw reactive power injection expression as written in Equation (5) with
 $+ B_{ik} \cos(\theta_i - \theta_k)$. -/
-noncomputable def sourceEq5ReactiveInjection {nB nG nS horizon : ℕ}
+@[expose] noncomputable def sourceEq5ReactiveInjection {nB nG nS horizon : ℕ}
     (grid : PowerGrid nB nG nS horizon) (d : AcDispatch nB nG nS horizon)
     (t : Fin (horizon + 1)) (i : Fin nB) : ℝ :=
   ∑ k : Fin nB, d.voltage t i * d.voltage t k *

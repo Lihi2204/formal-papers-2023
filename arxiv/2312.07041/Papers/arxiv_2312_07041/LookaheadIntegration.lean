@@ -289,29 +289,29 @@ private lemma foldl_zeroCand_continues {V : Type*} [DecidableEq V] (Lmax : ℝ) 
 
 private lemma foldl_pos_then_zeros {V : Type*} [DecidableEq V] (Lmax : ℝ) (γMax : ℕ)
     (φ : ℝ) (minNonzero : ℕ) (ε : ℝ) (hε : 0 ≤ ε) (wGain G : ℝ) (fitLaw : List ℝ → Measure ℝ)
-    (γNode : ℕ) (initPseudo : V → ℝ × ℝ) (initCounts : V → ℕ)
+    (γSBInit : ℕ) (initPseudo : V → ℝ × ℝ) (initCounts : V → ℕ)
     (c0 : BranchingCandidate V) (mid : List (BranchingCandidate V))
     (hmid : ∀ c ∈ mid, c.downGain = 0 ∧ c.upGain = 0 ∧ c.auxScore = 0)
     (hg0 : 0 < shiftedDualGain ε c0.downGain c0.upGain)
     (hs0 : 0 < branchScore wGain (shiftedDualGain ε c0.downGain c0.upGain) c0.auxScore)
     (hL1 : (0 : ℝ) < Lmax) (hφL : 0 < φ * Lmax)
     (hL_mid : (mid.length : ℝ) < φ * Lmax) (hnoL_mid : (mid.length : ℝ) < Lmax)
-    (hlp : γNode + c0.lpIters + (mid.map (·.lpIters)).sum ≤ γMax) :
+    (hlp : γSBInit + c0.lpIters + (mid.map (·.lpIters)).sum ≤ γMax) :
     let out := (c0 :: mid).foldl (strongBranchingStep Lmax γMax φ minNonzero ε wGain G fitLaw)
-      (strongBranchingInit γNode initPseudo initCounts)
+      (strongBranchingInit γSBInit initPseudo initCounts)
     out.stopReason = none ∧ out.bestVar = some c0.var ∧
       out.bestScore = branchScore wGain (shiftedDualGain ε c0.downGain c0.upGain) c0.auxScore ∧
       out.bestGain = shiftedDualGain ε c0.downGain c0.upGain ∧
       out.noImprove = mid.length ∧ out.iters = 1 + mid.length ∧
       out.gains = shiftedDualGain ε c0.downGain c0.upGain :: List.replicate mid.length 0 ∧
       out.nonzeroCount = 1 ∧
-      out.lpItersTotal = γNode + c0.lpIters + (mid.map (·.lpIters)).sum := by
-  let init0 := strongBranchingInit γNode initPseudo initCounts
+      out.lpItersTotal = γSBInit + c0.lpIters + (mid.map (·.lpIters)).sum := by
+  let init0 := strongBranchingInit γSBInit initPseudo initCounts
   let acc1 := strongBranchingStep Lmax γMax φ minNonzero ε wGain G fitLaw init0 c0
   have himp : init0.bestVar.isNone ∨
       init0.bestScore < branchScore wGain (shiftedDualGain ε c0.downGain c0.upGain) c0.auxScore :=
     Or.inl (by simp [init0])
-  have hnone := strongBranchingInit_stopReason (V := V) γNode initPseudo initCounts
+  have hnone := strongBranchingInit_stopReason (V := V) γSBInit initPseudo initCounts
   have hf := strongBranchingStep_of_improved Lmax γMax φ minNonzero ε wGain G fitLaw
     hnone c0 himp
   have hcont : acc1.stopReason = none := by
@@ -320,7 +320,7 @@ private lemma foldl_pos_then_zeros {V : Type*} [DecidableEq V] (Lmax : ℝ) (γM
     · rw [ite_eq_left himp]; simpa using hL1
     · rw [strongBranchingInit_lpItersTotal]; exact Nat.le_trans (Nat.le_add_right _ _) hlp
     · rw [ite_eq_left himp]; intro hc; exact not_le_of_gt hφL (by simpa using hc.1)
-  have hlp1 : acc1.lpItersTotal = γNode + c0.lpIters := by
+  have hlp1 : acc1.lpItersTotal = γSBInit + c0.lpIters := by
     rw [strongBranchingStep_lpItersTotal_of_none _ _ _ _ _ _ _ _ hnone,
       strongBranchingInit_lpItersTotal]
   have hit1 : acc1.iters = 1 := by
@@ -550,12 +550,12 @@ theorem exists_mip_plsb_early_stop :
     fitMixedParetoFromGains
   have hpre := foldl_pos_then_zeros (maxLookahead scipDefaultLookahead 0 9)
     (maxSBLPIters 1 scipDefaultSBLPIterBudget) plsbDefaultLookaheadFraction 1 (1 / 100)
-    (by norm_num) 1 2 fitMixedParetoFromGains 1 (fun _ ↦ (0, 0)) (fun _ ↦ 0) cand0 midCands
+    (by norm_num) 1 2 fitMixedParetoFromGains 0 (fun _ ↦ (0, 0)) (fun _ ↦ 0) cand0 midCands
     hmid_zero (by rw [hg0]; exact zero_lt_one) (by rw [hg0, branchScore_apply]; simp [cand0])
     (by rw [hLmax]; norm_num) (by rw [hLmax, plsbDefaultLookaheadFraction_def]; norm_num)
     (by rw [hLmax, plsbDefaultLookaheadFraction_def]; norm_num [midCands])
     (by rw [hLmax]; norm_num [midCands]) (by rw [hγMax]; simp [cand0, midCands, mkZeroCand])
-  let acc6 := (cand0 :: midCands).foldl stepFn (strongBranchingInit 1 (fun _ ↦ (0, 0)) (fun _ ↦ 0))
+  let acc6 := (cand0 :: midCands).foldl stepFn (strongBranchingInit 0 (fun _ ↦ (0, 0)) (fun _ ↦ 0))
   have hacc6_len : midCands.length = 5 := by simp [midCands]
   have hacc6_bv : acc6.bestVar = some 0 := by
     rw [← BranchingCandidate.ofMIP_var 0 c xHat xL0 xR0 2 0]; exact hpre.2.1
@@ -564,7 +564,7 @@ theorem exists_mip_plsb_early_stop :
   have hacc6_no : acc6.noImprove = 5 := hpre.2.2.2.2.1.trans hacc6_len
   have hacc6_gains : acc6.gains = 1 :: List.replicate 5 0 := by
     rw [hpre.2.2.2.2.2.2.1, hg0, hacc6_len]
-  have hacc6_lp : acc6.lpItersTotal = 8 := by
+  have hacc6_lp : acc6.lpItersTotal = 7 := by
     rw [hpre.2.2.2.2.2.2.2.2]; simp [cand0, midCands, mkZeroCand]
   have hc7_gains : cand7.downGain = 0 ∧ cand7.upGain = 0 := by
     have hkopt := hxk_opt 7 (by norm_num)
@@ -615,12 +615,12 @@ theorem exists_mip_plsb_early_stop :
   have hacc7_iters : acc7.iters = 7 := by
     dsimp only [acc7, stepFn]
     rw [strongBranchingStep_iters_of_none _ _ _ _ _ _ _ _ hpre.1, hpre.2.2.2.2.2.1, hacc6_len]
-  have hfold_eq : cands.foldl stepFn (strongBranchingInit 1 (fun _ ↦ (0, 0)) (fun _ ↦ 0)) =
+  have hfold_eq : cands.foldl stepFn (strongBranchingInit 0 (fun _ ↦ (0, 0)) (fun _ ↦ 0)) =
       acc7 := by
     have hlist : cands = (cand0 :: midCands) ++ [cand7, cand8] := rfl
     rw [hlist, List.foldl_append]
     exact strongBranchingStep_of_isSome _ _ _ _ _ _ _ _ hacc7_stop_isSome cand8
-  change (cands.foldl stepFn (strongBranchingInit 1 (fun _ ↦ (0, 0)) (fun _ ↦ 0))).stopReason =
+  change (cands.foldl stepFn (strongBranchingInit 0 (fun _ ↦ (0, 0)) (fun _ ↦ 0))).stopReason =
     _ ∧ _
   rw [hfold_eq]; refine ⟨hstep7_early.1, hacc7_iters, ?_, ?_, hacc7_isSome⟩
   · rw [hacc7_iters]; simp [cands, zeroCands]
@@ -628,8 +628,9 @@ theorem exists_mip_plsb_early_stop :
 
 /-- **Continuation witness under `mixedParetoLaw`**: with SCIP/PL-SB defaults (`L = 9`, `φ = 3/5`,
 `K = 10^6`) and a heavy-tailed `mixedParetoLaw 1 1 (1 / 2)` gain distribution (`G = 4`, `d* = 4`),
-`runProbLookaheadSB` crosses the early-check threshold `φ * L^max ≤ noImprove` at iteration 7
-while still keeping `stopReason = none` because `ProbLookaheadStops` is false. -/
+`runProbLookaheadSB` reaches iteration `7` with `1 ≤ nonzeroCount`, `0 < bestGain`, and
+`φ * L^max ≤ noImprove < L^max`, while still keeping `stopReason = none` because
+`ProbLookaheadStops` is false. -/
 theorem exists_plsb_continues_under_mixedParetoLaw :
     ∃ (p₀ : unitInterval) (cands : List (BranchingCandidate (Fin 7))),
       0 < (p₀ : ℝ) ∧ (p₀ : ℝ) < 1 ∧
@@ -637,6 +638,7 @@ theorem exists_plsb_continues_under_mixedParetoLaw :
         scipDefaultSBLPIterBudget plsbDefaultLookaheadFraction 1 (1 / 100) 1 4
         (fun _ ↦ mixedParetoLaw 1 1 p₀) (fun _ ↦ (0, 0)) (fun _ ↦ 0)
       out.stopReason = none ∧
+        out.iters = 7 ∧ 1 ≤ out.nonzeroCount ∧ 0 < out.bestGain ∧
         plsbDefaultLookaheadFraction * scipDefaultLookahead ≤ (out.noImprove : ℝ) ∧
         (out.noImprove : ℝ) < scipDefaultLookahead := by
   let p₀ : unitInterval := ⟨1 / 2, by norm_num, by norm_num⟩
@@ -662,18 +664,18 @@ theorem exists_plsb_continues_under_mixedParetoLaw :
     exact ⟨rfl, rfl, rfl⟩
   have hpre := foldl_pos_then_zeros (maxLookahead scipDefaultLookahead 0 7)
     (maxSBLPIters 1 scipDefaultSBLPIterBudget) plsbDefaultLookaheadFraction 1 (1 / 100)
-    (by norm_num) 1 4 fit 1 (fun _ ↦ (0, 0)) (fun _ ↦ 0) cand0 midCands hmid_zero
+    (by norm_num) 1 4 fit 0 (fun _ ↦ (0, 0)) (fun _ ↦ 0) cand0 midCands hmid_zero
     (by rw [hg0]; exact zero_lt_one) (by rw [hg0, branchScore_apply]; simp [cand0])
     (by rw [hLmax]; norm_num) (by rw [hLmax, plsbDefaultLookaheadFraction_def]; norm_num)
     (by rw [hLmax, plsbDefaultLookaheadFraction_def]; norm_num [midCands])
     (by rw [hLmax]; norm_num [midCands]) (by rw [hγMax]; simp [cand0, midCands, mkZero])
-  let acc6 := (cand0 :: midCands).foldl stepFn (strongBranchingInit 1 (fun _ ↦ (0, 0)) (fun _ ↦ 0))
+  let acc6 := (cand0 :: midCands).foldl stepFn (strongBranchingInit 0 (fun _ ↦ (0, 0)) (fun _ ↦ 0))
   have hacc6_len : midCands.length = 5 := by simp [midCands]
   have hacc6_bv : acc6.bestVar = some 0 := hpre.2.1
   have hacc6_bs : acc6.bestScore = 1 := by rw [hpre.2.2.1, hg0, branchScore_apply]; simp [cand0]
   have hacc6_bg : acc6.bestGain = 1 := hpre.2.2.2.1.trans hg0
   have hacc6_no : acc6.noImprove = 5 := hpre.2.2.2.2.1.trans hacc6_len
-  have hacc6_lp : acc6.lpItersTotal = 8 := by
+  have hacc6_lp : acc6.lpItersTotal = 7 := by
     rw [hpre.2.2.2.2.2.2.2.2]; simp [cand0, midCands, mkZero]
   have hg6 : shiftedDualGain (1 / 100) cand6.downGain cand6.upGain = 0 :=
     shiftedDualGain_self (by norm_num)
@@ -710,13 +712,21 @@ theorem exists_plsb_continues_under_mixedParetoLaw :
   have hstep6_noimp := strongBranchingStep_of_not_improved
     (maxLookahead scipDefaultLookahead 0 7) (maxSBLPIters 1 scipDefaultSBLPIterBudget)
     plsbDefaultLookaheadFraction 1 (1 / 100) 1 4 fit hpre.1 cand6 hc6_noimp
-  have hfold_eq : cands.foldl stepFn (strongBranchingInit 1 (fun _ ↦ (0, 0)) (fun _ ↦ 0)) =
+  have hfold_eq : cands.foldl stepFn (strongBranchingInit 0 (fun _ ↦ (0, 0)) (fun _ ↦ 0)) =
       stepFn acc6 cand6 := by
     have hlist : cands = (cand0 :: midCands) ++ [cand6] := rfl
     rw [hlist, List.foldl_append]; rfl
-  change (cands.foldl stepFn (strongBranchingInit 1 (fun _ ↦ (0, 0)) (fun _ ↦ 0))).stopReason =
+  change (cands.foldl stepFn (strongBranchingInit 0 (fun _ ↦ (0, 0)) (fun _ ↦ 0))).stopReason =
     _ ∧ _
-  rw [hfold_eq]; refine ⟨hstep6_cont, ?_, ?_⟩
+  rw [hfold_eq]
+  refine ⟨hstep6_cont, ?_, ?_, ?_, ?_, ?_⟩
+  · dsimp only [stepFn]
+    rw [strongBranchingStep_iters_of_none _ _ _ _ _ _ _ _ hpre.1, hpre.2.2.2.2.2.1, hacc6_len]
+  · dsimp only [stepFn]
+    rw [strongBranchingStep_nonzeroCount_of_none _ _ _ _ _ _ _ _ hpre.1,
+      hpre.2.2.2.2.2.2.2.1]
+    split_ifs <;> omega
+  · rw [hstep6_noimp.2.2.1, hacc6_bg]; exact zero_lt_one
   · rw [hstep6_noimp.2.2.2, hacc6_no, plsbDefaultLookaheadFraction_def, scipDefaultLookahead_def]
     norm_num
   · rw [hstep6_noimp.2.2.2, hacc6_no, scipDefaultLookahead_def]; norm_num

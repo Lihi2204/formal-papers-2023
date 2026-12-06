@@ -63,6 +63,7 @@ section PartialOrder
 variable {P : Type*} [PartialOrder P]
 
 /-- The set $\mathrm{Max}\, A$ of all maximal elements of a subset $A \subseteq P$. -/
+@[nolint defsWithUnderscore]
 def maxSet (A : Set P) : Set P :=
   {x : P | Maximal (· ∈ A) x}
 
@@ -148,6 +149,7 @@ theorem maxSet_nonempty [WellFoundedGT P] {A : Set P} (hA : A.Nonempty) :
 
 /-- The lower cone $L(a, b) = \mathrm{lowerBounds}\, \{a, b\} = \{x \in P \mid x \le a \wedge
 x \le b\}$ of two elements $a, b \in P$. -/
+@[nolint defsWithUnderscore]
 def lowerCone (a b : P) : Set P :=
   lowerBounds {a, b}
 
@@ -194,6 +196,7 @@ theorem lowerCone_top_right [OrderTop P] (a : P) : lowerCone a (⊤ : P) = lower
   simp
 
 /-- The lower cone $\Lambda(A, B) = \bigcup_{x \in A, y \in B} L(x, y)$ of two subsets $A, B$. -/
+@[nolint defsWithUnderscore]
 def setLowerCone (A B : Set P) : Set P :=
   ⋃ x ∈ A, ⋃ y ∈ B, lowerCone x y
 
@@ -233,6 +236,7 @@ theorem setLowerCone_singleton_singleton (a b : P) :
   simp
 
 /-- Strong subset order $A \le B$, holding iff $x \le y$ for all $x \in A$ and $y \in B$. -/
+@[nolint defsWithUnderscore]
 def setLE (A B : Set P) : Prop :=
   ∀ x ∈ A, ∀ y ∈ B, x ≤ y
 
@@ -259,6 +263,7 @@ lemma setLE_singleton_singleton_iff {a b : P} :
 
 /-- Hoare-type subset domination quasiorder $A \le_1 B$, holding iff every $x \in A$ lies below
 some $y \in B$. -/
+@[nolint defsWithUnderscore]
 def setLE1 (A B : Set P) : Prop :=
   ∀ x ∈ A, ∃ y ∈ B, x ≤ y
 
@@ -311,6 +316,7 @@ theorem setLowerCone_mono_setLE1 {A A' B B' : Set P}
   exact ⟨z, mem_setLowerCone_iff.mpr ⟨x', hx', y', hy', hzx.trans hxx', hzy.trans hyy'⟩, le_rfl⟩
 
 /-- Mutual domination equivalence $A =_1 B \iff A \le_1 B \wedge B \le_1 A$. -/
+@[nolint defsWithUnderscore]
 def setEq1 (A B : Set P) : Prop :=
   setLE1 A B ∧ setLE1 B A
 
@@ -370,6 +376,7 @@ theorem maxSet_setLE1_eq_self_of_isAntichain {A : Set P} (hA : IsAntichain (· �
 
 /-- An element $c \in P$ is the *relative pseudocomplement* of $a$ with respect to $b$ ($c = a * b$)
 if $c$ is the greatest element $x \in P$ satisfying $L(a, x) \le \{b\}$. -/
+@[nolint defsWithUnderscore]
 def IsRelPseudocomplement (a b c : P) : Prop :=
   IsGreatest {x : P | setLE (lowerCone a x) {b}} c
 
@@ -378,6 +385,7 @@ lemma isRelPseudocomplement_def (a b c : P) :
 
 /-- An element $c \in P$ is the *pseudocomplement* of $a$ ($c = a^*$) if it is the relative
 pseudocomplement of $a$ with respect to $\bot$. -/
+@[nolint defsWithUnderscore]
 def IsPseudocomplement [OrderBot P] (a c : P) : Prop :=
   IsRelPseudocomplement a ⊥ c
 

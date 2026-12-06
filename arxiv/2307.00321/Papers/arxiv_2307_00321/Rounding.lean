@@ -4,11 +4,12 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dmitry A. Pasechnyuk, Michael Persiianov,
    Pavel Dvurechensky, Alexander Gasnikov, "Algorithms for Euclidean-regularised Optimal
-   Transport", arXiv:2307.00321, https://arxiv.org/abs/2307.00321. Original paper copyright (c)
-   2023 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
-   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
-   Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
-   endorsement by the original authors is implied. See README.md.
+   Transport", arXiv:2307.00321 (v1), https://arxiv.org/abs/2307.00321. Original paper copyright
+   (c) 2023 the author(s), licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
+   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
+   statements and proofs translated and formalized in Lean 4; no endorsement by the original
+   authors is implied. See README.md.
 -/
 
 public import Papers.arxiv_2307_00321.Common
@@ -17,10 +18,10 @@ public import Papers.arxiv_2307_00321.Common
 # Feasibility Rounding onto the Transport Polytope (Altschuler et al. Algorithm 2 / Lemma 7)
 
 Formalizes the matrix rounding procedure of Altschuler, Niles-Weed, and Rigollet (2017, Algorithm 2
-and Lemma 7), used in Algorithms 2 and 4 (`\label{alg:approx_ot_sinkhorn}` and
-`\label{alg:approx_ot_apdagd}`) of Pasechnyuk–Persiianov–Dvurechensky–Gasnikov
-(`arXiv:2307.00321`) to project any nonnegative matrix onto `Matrix.transportPolytope a b` while
-controlling the $\ell_1$ perturbation and transportation cost error.
+and Lemma 7), used in Algorithms 2 and 4 (`main.tex:309-323` and `main.tex:407-421`) of
+Pasechnyuk–Persiianov–Dvurechensky–Gasnikov (`arXiv:2307.00321v1`) to project any nonnegative
+matrix onto `Matrix.transportPolytope a b` while controlling the $\ell_1$ perturbation and
+transportation cost error.
 
 ## Main declarations
 
@@ -38,14 +39,14 @@ controlling the $\ell_1$ perturbation and transportation cost error.
 
 ## Source correspondence
 
-* Section 3.2 (after Theorem 1) and Section 3.3 (`\leq_1` and Algorithm 4):
+* Section 3.2 (`main.tex:296-300`) and Section 3.3 (`main.tex:384` and Algorithm 4):
   `roundPlan`, `roundPlan_mem_transportPolytope`, `l1_sub_roundPlan_le`,
   `otCost_roundPlan_sub_le`, `l1_marginal_err_le_sqrt_mul_norm`.
 
 ## Formalization Notes
 
-See `README.md#formalization-notes` regarding `\leq_2` in Section 3.3 (missing `√(n + m)`
-factor in passing from `‖A[X_k] - B‖₁` to `‖X_k - X^*_reg‖₂`; corrected here via
+See `README.md#formalization-notes` regarding the second inequality at `main.tex:385` (missing
+`√(n + m)` factor in passing from `‖A[X_k] - B‖₁` to `‖X_k - X^*_reg‖₂`; corrected here via
 `norm_margOp_le`).
 -/
 
@@ -423,7 +424,7 @@ theorem otCost_roundPlan_sub_le (C : Matrix ι κ ℝ) {F : Matrix ι κ ℝ} (h
   (le_abs_self _).trans (abs_otCost_roundPlan_sub_le C hF ha hb)
 
 /-- Cauchy–Schwarz bridge from $\ell_1$ marginal violation to the Euclidean marginal residual
-`‖margOp F - pairToVec a b‖` (`\leq_1` in Section 3.3). -/
+`‖margOp F - pairToVec a b‖` (`main.tex:384` in Section 3.3). -/
 theorem l1_marginal_err_le_sqrt_mul_norm (F : Matrix ι κ ℝ) (a : ι → ℝ) (b : κ → ℝ) :
     (∑ i, |∑ j, F i j - a i|) + ∑ j, |∑ i, F i j - b j| ≤
       Real.sqrt ((Fintype.card ι + Fintype.card κ : ℕ) : ℝ) *
@@ -459,7 +460,7 @@ theorem l1_marginal_err_le_sqrt_mul_norm (F : Matrix ι κ ℝ) (a : ι → ℝ)
 /-- Corrected $\ell_1$-marginal-to-Frobenius bound: for any feasible
 `X ∈ Matrix.transportPolytope a b`,
 `‖F 1_m - a‖₁ + ‖F^T 1_n - b‖₁ ≤ (card ι + card κ) * ‖F - X‖` (fixing the missing `√(n+m)`
-factor in `\leq_2` of Section 3.3). -/
+factor in the second step of `main.tex:385`). -/
 theorem l1_marginal_err_le_add_mul_norm_sub {a : ι → ℝ} {b : κ → ℝ}
     {X : Matrix ι κ ℝ} (hX : X ∈ Matrix.transportPolytope a b) (F : Matrix ι κ ℝ) :
     (∑ i, |∑ j, F i j - a i|) + ∑ j, |∑ i, F i j - b j| ≤

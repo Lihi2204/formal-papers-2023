@@ -27,21 +27,21 @@ Completes the formalization of Section 3.4 and Appendix B.2 of `arXiv:2308.00522
 
 1. **Per-Round Reduction & Smooth Rollout Telescope**:
    `appendix_b2_round_reduction_le` and `fedLADARollout_smooth_telescope_le`.
-2. **Repaired Stochastic Convergence Theorem 3.5 (`\label{convergence_rate}`,
-   `src/convergence_analysis.tex:39-52`, `src/appendix.tex:569-609`)**:
+2. **Repaired Stochastic Convergence Theorem 3.5 (`src/convergence_analysis.tex:39-52`,
+   `src/appendix.tex:569-609`)**:
    - `fedLADA_convergence_rate_partial`: unconditional finite-time bound directly on the canonical
      infinite trajectory probability space `(TrajSample m cfg.K Ω, trajMeasure m S cfg.K μ)` for
-     all `1 ≤ S ≤ m` using `constC_eff`, `ϑ_min`, and `constPsi_partial`.
+     all `1 ≤ S ≤ m` using `constCEff`, `ϑ_min`, and `constPsiPartial`.
    - `fedLADA_convergence_rate`: full-participation specialization (`S = m`) concluding
-     `constPsi_repaired`.
+     `constPsiRepaired`.
 3. **Corollary 3.6 & Remarks 3.7–3.9**:
    - `constPsi_repaired_corollary_eq`: exact decomposition under `η_l = 1 / √(K * T)` and
      `η_g = √S` into `A₁ / √(S K T) + A₂ / (K T) + A₃ / T + A₄ / (T √T)`.
    - `fedLADA_convergence_rate_corollary` (`S = m`) and `fedLADA_convergence_rate_partial_corollary`
      (`1 ≤ S ≤ m`, exposing the partial-participation heterogeneity term `A_het / √T`).
    - Remark 3.7 (`src/convergence_analysis.tex:61-63`) is a qualitative prose remark noting the
-     `T`-vanishing vs. constant variance/heterogeneity decomposition visible in `constPsi_repaired`
-     and `constPsi_partial`.
+     `T`-vanishing vs. constant variance/heterogeneity decomposition visible in `constPsiRepaired`
+     and `constPsiPartial`.
    - `linear_speedup_round_complexity` (Remark 3.8).
    - `exists_optimal_alpha_in_Ioo` (Remark 3.9).
 4. **Joint Intended-Domain Non-Vacuity Witnesses (`d = 2, m = 2` heterogeneous objectives)**:
@@ -75,7 +75,7 @@ Completes the formalization of Section 3.4 and Appendix B.2 of `arXiv:2308.00522
   specialization.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory
 open scoped BigOperators RealInnerProductSpace
@@ -98,38 +98,38 @@ theorem appendix_b2_round_reduction_le (cfg : FedLADAParams)
     (v_curr v_next : Fin d → ℝ)
     (hϑ_min : 0 ≤ ϑ_min) (hϑ : ∀ j : Fin d, ϑ_min ≤ ϑ_0 j)
     (hC : 0 ≤ constC cfg.β₁ cfg.K)
-    (hη_eff : 0 ≤ cfg.effLR * cfg.η_l)
+    (hη_eff : 0 ≤ cfg.effLR * cfg.ηl)
     (hD0 : 0 ≤ D_0) (hM : 0 ≤ M)
-    (hη_L : 2 * L * (cfg.effLR * cfg.η_l) ^ 2 ≤ (cfg.effLR * cfg.η_l) / 2)
+    (hη_L : 2 * L * (cfg.effLR * cfg.ηl) ^ 2 ≤ (cfg.effLR * cfg.ηl) / 2)
     (hη_part :
-      2 * (cfg.effLR * cfg.η_l) ^ 2 * ((m : ℝ) - (S : ℝ)) * L * G_ϑ ^ 2 /
+      2 * (cfg.effLR * cfg.ηl) ^ 2 * ((m : ℝ) - (S : ℝ)) * L * G_ϑ ^ 2 /
           ((S : ℝ) * ((m : ℝ) - 1)) ≤
-        (1 + μ) * cfg.β₁ * (cfg.effLR * cfg.η_l) / (16 * G_ϑ)) :
+        (1 + μ) * cfg.β₁ * (cfg.effLR * cfg.ηl) / (16 * G_ϑ)) :
     let C := constC cfg.β₁ cfg.K
     let C2 := constC2 cfg.α a cfg.K G_ϑ
     let C3 := constC3 cfg.α cfg.β₁ a cfg.K G_ϑ
-    let Gc := constGc_appendix d S cfg.K cfg.β₁ G_g cfg.ε_v G_ϑ σ_l σ_g σ_u
+    let Gc := constGcAppendix d S cfg.K cfg.β₁ G_g cfg.εv G_ϑ σ_l σ_g σ_u
     let σ2 := constSigmaSq σ_l σ_g σ_u
-    let η_eff := cfg.effLR * cfg.η_l
+    let η_eff := cfg.effLR * cfg.ηl
     (2 * η_eff ^ 2 * ((m : ℝ) - (S : ℝ)) * L * G_ϑ ^ 2 / ((S : ℝ) * ((m : ℝ) - 1)) -
         (1 + μ) * cfg.β₁ * η_eff / (16 * G_ϑ)) * M +
       (2 * L * η_eff ^ 2 - η_eff / 2) * D_0 -
       (η_eff * C) * ‖hadamard grad_z (vecSqrt ϑ_0)‖ ^ 2 +
       η_eff ^ 2 * (2 * G_ϑ ^ 2 * L * σ_l ^ 2 / ((S : ℝ) * (cfg.K : ℝ))) +
-      (η_eff ^ 2 * (G_g ^ 2 * L / cfg.ε_v ^ 4) +
-        η_eff * (G_g ^ 2 / (2 * cfg.ε_v ^ 3))) *
+      (η_eff ^ 2 * (G_g ^ 2 * L / cfg.εv ^ 4) +
+        η_eff * (G_g ^ 2 / (2 * cfg.εv ^ 3))) *
         ∑ j : Fin d, (v_next j - v_curr j) +
-      (η_eff * cfg.η_l ^ 2) *
+      (η_eff * cfg.ηl ^ 2) *
         ((1 + μ) * G_ϑ * L ^ 2 * C2 * Gc / 2 +
           (1 + μ) * G_ϑ * L ^ 2 * C3 * σ2 / 2) +
       η_eff ^ 3 *
         ((1 + 1 / μ) * (1 - cfg.α) ^ 2 * G_ϑ * L ^ 2 * Gc / (2 * cfg.α ^ 2)) ≤
     -(η_eff * C * ϑ_min) * ‖grad_z‖ ^ 2 +
       η_eff ^ 2 * (2 * G_ϑ ^ 2 * L * σ_l ^ 2 / ((S : ℝ) * (cfg.K : ℝ))) +
-      (η_eff ^ 2 * (G_g ^ 2 * L / cfg.ε_v ^ 4) +
-        η_eff * (G_g ^ 2 / (2 * cfg.ε_v ^ 3))) *
+      (η_eff ^ 2 * (G_g ^ 2 * L / cfg.εv ^ 4) +
+        η_eff * (G_g ^ 2 / (2 * cfg.εv ^ 3))) *
         ∑ j : Fin d, (v_next j - v_curr j) +
-      (η_eff * cfg.η_l ^ 2) *
+      (η_eff * cfg.ηl ^ 2) *
         ((1 + μ) * G_ϑ * L ^ 2 * C2 * Gc / 2 +
           (1 + μ) * G_ϑ * L ^ 2 * C3 * σ2 / 2) +
       η_eff ^ 3 *
@@ -153,7 +153,7 @@ theorem appendix_b2_round_reduction_le (cfg : FedLADAParams)
 telescopes the `L`-smooth descent inequality on `z^t = (st t).z cfg` over `t ∈ Finset.range T`. -/
 theorem fedLADARollout_smooth_telescope_le (cfg : FedLADAParams)
     (hm : 0 < m)
-    (hηg : cfg.η_g ≠ 0) (hηl : cfg.η_l ≠ 0) (hK : cfg.K ≠ 0) (hα : cfg.α ≠ 0)
+    (hηg : cfg.ηg ≠ 0) (hηl : cfg.ηl ≠ 0) (hK : cfg.K ≠ 0) (hα : cfg.α ≠ 0)
     (S_seq : ℕ → Finset (Fin m)) (hS : ∀ t, (S_seq t).Nonempty)
     (x₀ : EuclideanSpace ℝ (Fin d))
     (g : ℕ → Fin m → ℕ → EuclideanSpace ℝ (Fin d))
@@ -164,7 +164,7 @@ theorem fedLADARollout_smooth_telescope_le (cfg : FedLADAParams)
     (hf_star : ∀ x, f_star ≤ globalObj F_loc x)
     (T : ℕ) :
     let st := fedLADARollout cfg S_seq x₀ g
-    let η_eff := cfg.effLR * cfg.η_l
+    let η_eff := cfg.effLR * cfg.ηl
     (∑ t ∈ Finset.range T,
         η_eff * ⟪globalGrad gradF_loc ((st t).z cfg),
           roundAdaptiveDirection cfg (S_seq t) (st t) (g t)⟫) ≤
@@ -216,21 +216,21 @@ end DeterministicTelescopes
 section MainConvergence
 
 /-- **Repaired Theorem 3.5 under General Partial Participation (`1 ≤ S ≤ m`)**
-(`\label{convergence_rate}`, `src/convergence_analysis.tex:39-52`, `src/appendix.tex:569-609`):
+(`src/convergence_analysis.tex:39-52`, `src/appendix.tex:569-609`):
 directly on `(TrajSample m cfg.K Ω, trajMeasure m S cfg.K μ)`, telescoping
 `traj_round_expected_descent_partial_le` across rounds `0..T-1` yields:
 `(1 / T) * ∑_{t=0}^{T-1} 𝔼‖∇F(z^t)‖^2 ≤ (F(x₀) - f_*) / (η η_l C_eff ϑ_min T) + Ψ_partial`. -/
 theorem fedLADA_convergence_rate_partial {d m S T : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) [IsProbabilityMeasure μ] (cfg : FedLADAParams)
     (hm : 0 < m) (hS : 0 < S) (hSm : S ≤ m) (hK : 0 < cfg.K) (hT : 0 < T)
-    (hη_g : 0 < cfg.η_g) (hη_l : 0 < cfg.η_l)
+    (hη_g : 0 < cfg.ηg) (hη_l : 0 < cfg.ηl)
     (hβ₁0 : 0 ≤ cfg.β₁) (hβ₁1 : cfg.β₁ < 1)
     (hβ₂0 : 0 ≤ cfg.β₂) (hβ₂1 : cfg.β₂ ≤ 1)
     (hα0 : 0 < cfg.α) (hα1 : cfg.α ≤ 1)
     (hC : 0 < constC cfg.β₁ cfg.K)
     {G_g G_ϑ ϑ_min L f_star σ_l σ_g σ_u μ_y : ℝ}
-    (hε : 0 < cfg.ε_v) (hεG : cfg.ε_v ≤ G_g)
-    (hGϑ : 1 / cfg.ε_v ≤ G_ϑ)
+    (hε : 0 < cfg.εv) (hεG : cfg.εv ≤ G_g)
+    (hGϑ : 1 / cfg.εv ≤ G_ϑ)
     (hϑ_min : 0 < ϑ_min) (hϑ_min_le : ϑ_min ≤ 1 / G_g) (hμ : 0 < μ_y)
     (F_loc : Fin m → EuclideanSpace ℝ (Fin d) → ℝ)
     (gradF_loc : Fin m → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
@@ -241,20 +241,20 @@ theorem fedLADA_convergence_rate_partial {d m S T : ℕ} {Ω : Type*} [Measurabl
     (hHet : AssumptionBoundedHeterogeneity gradF_loc σ_g)
     (hGlob : ∀ x, ‖globalGrad gradF_loc x‖ ^ 2 ≤ σ_u ^ 2)
     (hf_star : ∀ x, f_star ≤ globalObj F_loc x)
-    (hη_drift : 16 * cfg.α * (cfg.K : ℝ) ^ 2 * G_ϑ ^ 2 * L ^ 2 * cfg.η_l ^ 2 ≤ 1)
-    (hη_L : 4 * L * G_ϑ * (cfg.effLR * cfg.η_l) ≤ 1)
+    (hη_drift : 16 * cfg.α * (cfg.K : ℝ) ^ 2 * G_ϑ ^ 2 * L ^ 2 * cfg.ηl ^ 2 ≤ 1)
+    (hη_L : 4 * L * G_ϑ * (cfg.effLR * cfg.ηl) ≤ 1)
     (hη_part :
-      36 * L * G_ϑ * (cfg.effLR * cfg.η_l) * partialRatio m S ≤ constC cfg.β₁ cfg.K)
+      36 * L * G_ϑ * (cfg.effLR * cfg.ηl) * partialRatio m S ≤ constC cfg.β₁ cfg.K)
     (x₀ : EuclideanSpace ℝ (Fin d)) :
     let τM := trajMeasure m S cfg.K μ
     let st := trajRollout cfg gradF_loc g_est x₀
-    let C_eff := constC_eff cfg.β₁ cfg.K m S
+    let C_eff := constCEff cfg.β₁ cfg.K m S
     let a := 1 / (2 * (cfg.K : ℝ) - 1)
     (1 / (T : ℝ)) * ∑ t ∈ Finset.range T,
         ∫ ω, ‖globalGrad gradF_loc ((st ω t).z cfg)‖ ^ 2 ∂τM ≤
       (globalObj F_loc x₀ - f_star) /
-          (cfg.effLR * cfg.η_l * C_eff * ϑ_min * (T : ℝ)) +
-        constPsi_partial cfg d m S T L G_g G_ϑ ϑ_min σ_l σ_g σ_u a μ_y := by
+          (cfg.effLR * cfg.ηl * C_eff * ϑ_min * (T : ℝ)) +
+        constPsiPartial cfg d m S T L G_g G_ϑ ϑ_min σ_l σ_g σ_u a μ_y := by
   intro τM st C_eff a
   have hτ_prob : IsProbabilityMeasure τM := isProbabilityMeasure_trajMeasure hSm μ
   have hL : 0 ≤ L := hSmooth.L_nonneg
@@ -263,15 +263,15 @@ theorem fedLADA_convergence_rate_partial {d m S T : ℕ} {Ω : Type*} [Measurabl
   have hT_pos : (0 : ℝ) < (T : ℝ) := Nat.cast_pos.mpr hT
   have hK_pos : (0 : ℝ) < (cfg.K : ℝ) := Nat.cast_pos.mpr hK
   have hS_pos : (0 : ℝ) < (S : ℝ) := Nat.cast_pos.mpr hS
-  have hη_eff_pos : 0 < cfg.effLR * cfg.η_l := by
+  have hη_eff_pos : 0 < cfg.effLR * cfg.ηl := by
     rw [FedLADAParams.effLR_def]
     positivity
-  let η_eff := cfg.effLR * cfg.η_l
+  let η_eff := cfg.effLR * cfg.ηl
   let pRatio := partialRatio m S
-  let Gc := constGc_repaired d S cfg.K G_g cfg.ε_v G_ϑ σ_l σ_g σ_u
+  let Gc := constGcRepaired d S cfg.K G_g cfg.εv G_ϑ σ_l σ_g σ_u
   let B_coef :=
-    cfg.η_l ^ 2 * ((1 + μ_y) * G_ϑ * L ^ 2 *
-        (constC2_repaired cfg.α a cfg.K * Gc +
+    cfg.ηl ^ 2 * ((1 + μ_y) * G_ϑ * L ^ 2 *
+        (constC2Repaired cfg.α a cfg.K * Gc +
           constC3 cfg.α cfg.β₁ a cfg.K G_ϑ * constSigmaSq σ_l σ_g σ_u)) +
       η_eff ^ 2 * ((1 + 1 / μ_y) * ((1 - cfg.α) / cfg.α) ^ 2 * G_ϑ * L ^ 2 * Gc)
   have hsum_round :=
@@ -314,16 +314,16 @@ theorem fedLADA_convergence_rate_partial {d m S T : ℕ} {Ω : Type*} [Measurabl
   have hv_diff := trajRollout_v_sum_sub_le μ cfg hS hSm hK hβ₁0 hβ₁1.le hβ₂0 hβ₂1
     hε hεG hGϑ gradF_loc g_est hGrad_meas h1 h2 x₀ T
   have hv_coeff_nn :
-      0 ≤ η_eff ^ 2 * (G_g ^ 2 * L / cfg.ε_v ^ 4) +
-          η_eff * (G_g ^ 2 / (2 * cfg.ε_v ^ 3)) := by
+      0 ≤ η_eff ^ 2 * (G_g ^ 2 * L / cfg.εv ^ 4) +
+          η_eff * (G_g ^ 2 / (2 * cfg.εv ^ 3)) := by
     have hG_nn : 0 ≤ G_g := h2.G_g_nonneg
     positivity
   have hv_scaled := mul_le_mul_of_nonneg_left hv_diff hv_coeff_nn
   have hrhs_B :
       η_eff * (1 / 2 + 6 * L * G_ϑ * η_eff * pRatio) *
-          (cfg.η_l ^ 2 *
+          (cfg.ηl ^ 2 *
               ((1 + μ_y) * G_ϑ * L ^ 2 *
-                (constC2_repaired cfg.α a cfg.K * ((T : ℝ) * Gc) +
+                (constC2Repaired cfg.α a cfg.K * ((T : ℝ) * Gc) +
                   constC3 cfg.α cfg.β₁ a cfg.K G_ϑ *
                     ((T : ℝ) * constSigmaSq σ_l σ_g σ_u))) +
             η_eff ^ 2 *
@@ -345,8 +345,8 @@ theorem fedLADA_convergence_rate_partial {d m S T : ℕ} {Ω : Type*} [Measurabl
           ∑ t ∈ Finset.range T, ∫ ω, ‖globalGrad gradF_loc ((st ω t).z cfg)‖ ^ 2 ∂τM ≤
         (globalObj F_loc x₀ - f_star) +
           (T : ℝ) * (η_eff ^ 2 * (2 * G_ϑ ^ 2 * L * σ_l ^ 2 / ((S : ℝ) * (cfg.K : ℝ)))) +
-          (η_eff ^ 2 * (G_g ^ 2 * L / cfg.ε_v ^ 4) +
-            η_eff * (G_g ^ 2 / (2 * cfg.ε_v ^ 3))) * ((d : ℝ) * G_g ^ 2) +
+          (η_eff ^ 2 * (G_g ^ 2 * L / cfg.εv ^ 4) +
+            η_eff * (G_g ^ 2 / (2 * cfg.εv ^ 3))) * ((d : ℝ) * G_g ^ 2) +
           (T : ℝ) * (η_eff * (1 / 2 + 6 * L * G_ϑ * η_eff * pRatio) * B_coef) +
           (T : ℝ) * (18 * L * G_ϑ ^ 2 * η_eff ^ 2 * pRatio * σ_g ^ 2) := by
     dsimp only [τM, st, C_eff, a, η_eff, pRatio, Gc, B_coef]
@@ -369,21 +369,21 @@ theorem fedLADA_convergence_rate_partial {d m S T : ℕ} {Ω : Type*} [Measurabl
       (1 / (η_eff * C_eff * ϑ_min * (T : ℝ))) *
           ((globalObj F_loc x₀ - f_star) +
             (T : ℝ) * (η_eff ^ 2 * (2 * G_ϑ ^ 2 * L * σ_l ^ 2 / ((S : ℝ) * (cfg.K : ℝ)))) +
-            (η_eff ^ 2 * (G_g ^ 2 * L / cfg.ε_v ^ 4) +
-              η_eff * (G_g ^ 2 / (2 * cfg.ε_v ^ 3))) * ((d : ℝ) * G_g ^ 2) +
+            (η_eff ^ 2 * (G_g ^ 2 * L / cfg.εv ^ 4) +
+              η_eff * (G_g ^ 2 / (2 * cfg.εv ^ 3))) * ((d : ℝ) * G_g ^ 2) +
             (T : ℝ) * (η_eff * (1 / 2 + 6 * L * G_ϑ * η_eff * pRatio) * B_coef) +
             (T : ℝ) * (18 * L * G_ϑ ^ 2 * η_eff ^ 2 * pRatio * σ_g ^ 2)) =
         (globalObj F_loc x₀ - f_star) / (η_eff * C_eff * ϑ_min * (T : ℝ)) +
-          constPsi_partial cfg d m S T L G_g G_ϑ ϑ_min σ_l σ_g σ_u a μ_y := by
+          constPsiPartial cfg d m S T L G_g G_ϑ ϑ_min σ_l σ_g σ_u a μ_y := by
     rw [constPsi_partial_def]
     dsimp only [C_eff, a, η_eff, pRatio, Gc, B_coef]
-    have hε_ne : cfg.ε_v ≠ 0 := hε.ne'
+    have hε_ne : cfg.εv ≠ 0 := hε.ne'
     have hα_ne : cfg.α ≠ 0 := hα0.ne'
     have hμ_ne : μ_y ≠ 0 := hμ.ne'
     have hS_ne : (S : ℝ) ≠ 0 := hS_pos.ne'
     have hK_ne : (cfg.K : ℝ) ≠ 0 := hK_pos.ne'
-    have hηg_ne : cfg.η_g ≠ 0 := hη_g.ne'
-    have hηl_ne : cfg.η_l ≠ 0 := hη_l.ne'
+    have hηg_ne : cfg.ηg ≠ 0 := hη_g.ne'
+    have hηl_ne : cfg.ηl ≠ 0 := hη_l.ne'
     have heff_ne : cfg.effLR ≠ 0 := by
       rw [FedLADAParams.effLR_def]
       exact mul_ne_zero hK_ne hηg_ne
@@ -393,20 +393,20 @@ theorem fedLADA_convergence_rate_partial {d m S T : ℕ} {Ω : Type*} [Measurabl
   rwa [h_lhs, h_rhs] at hscaled
 
 /-- **Repaired Theorem 3.5 under Full Participation (`S = m`)**
-(`\label{convergence_rate}`, `src/convergence_analysis.tex:39-52`, `src/appendix.tex:569-609`):
+(`src/convergence_analysis.tex:39-52`, `src/appendix.tex:569-609`):
 specialization of `fedLADA_convergence_rate_partial` at `S = m`, where `partialRatio m m = 0`,
-`constC_eff = constC`, and `constPsi_partial = constPsi_repaired`. -/
+`constCEff = constC`, and `constPsiPartial = constPsiRepaired`. -/
 theorem fedLADA_convergence_rate {d m T : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) [IsProbabilityMeasure μ] (cfg : FedLADAParams)
     (hm : 0 < m) (hK : 0 < cfg.K) (hT : 0 < T)
-    (hη_g : 0 < cfg.η_g) (hη_l : 0 < cfg.η_l)
+    (hη_g : 0 < cfg.ηg) (hη_l : 0 < cfg.ηl)
     (hβ₁0 : 0 ≤ cfg.β₁) (hβ₁1 : cfg.β₁ < 1)
     (hβ₂0 : 0 ≤ cfg.β₂) (hβ₂1 : cfg.β₂ ≤ 1)
     (hα0 : 0 < cfg.α) (hα1 : cfg.α ≤ 1)
     (hC : 0 < constC cfg.β₁ cfg.K)
     {G_g G_ϑ ϑ_min L f_star σ_l σ_g σ_u μ_y : ℝ}
-    (hε : 0 < cfg.ε_v) (hεG : cfg.ε_v ≤ G_g)
-    (hGϑ : 1 / cfg.ε_v ≤ G_ϑ)
+    (hε : 0 < cfg.εv) (hεG : cfg.εv ≤ G_g)
+    (hGϑ : 1 / cfg.εv ≤ G_ϑ)
     (hϑ_min : 0 < ϑ_min) (hϑ_min_le : ϑ_min ≤ 1 / G_g) (hμ : 0 < μ_y)
     (F_loc : Fin m → EuclideanSpace ℝ (Fin d) → ℝ)
     (gradF_loc : Fin m → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
@@ -417,8 +417,8 @@ theorem fedLADA_convergence_rate {d m T : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     (hHet : AssumptionBoundedHeterogeneity gradF_loc σ_g)
     (hGlob : ∀ x, ‖globalGrad gradF_loc x‖ ^ 2 ≤ σ_u ^ 2)
     (hf_star : ∀ x, f_star ≤ globalObj F_loc x)
-    (hη_drift : 16 * cfg.α * (cfg.K : ℝ) ^ 2 * G_ϑ ^ 2 * L ^ 2 * cfg.η_l ^ 2 ≤ 1)
-    (hη_L : 4 * L * G_ϑ * (cfg.effLR * cfg.η_l) ≤ 1)
+    (hη_drift : 16 * cfg.α * (cfg.K : ℝ) ^ 2 * G_ϑ ^ 2 * L ^ 2 * cfg.ηl ^ 2 ≤ 1)
+    (hη_L : 4 * L * G_ϑ * (cfg.effLR * cfg.ηl) ≤ 1)
     (x₀ : EuclideanSpace ℝ (Fin d)) :
     let τM := trajMeasure m m cfg.K μ
     let st := trajRollout cfg gradF_loc g_est x₀
@@ -426,10 +426,10 @@ theorem fedLADA_convergence_rate {d m T : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     (1 / (T : ℝ)) * ∑ t ∈ Finset.range T,
         ∫ ω, ‖globalGrad gradF_loc ((st ω t).z cfg)‖ ^ 2 ∂τM ≤
       (globalObj F_loc x₀ - f_star) /
-          (cfg.effLR * cfg.η_l * constC cfg.β₁ cfg.K * ϑ_min * (T : ℝ)) +
-        constPsi_repaired cfg d m T L G_g G_ϑ ϑ_min σ_l σ_g σ_u a μ_y := by
+          (cfg.effLR * cfg.ηl * constC cfg.β₁ cfg.K * ϑ_min * (T : ℝ)) +
+        constPsiRepaired cfg d m T L G_g G_ϑ ϑ_min σ_l σ_g σ_u a μ_y := by
   have hpart :
-      36 * L * G_ϑ * (cfg.effLR * cfg.η_l) * partialRatio m m ≤ constC cfg.β₁ cfg.K := by
+      36 * L * G_ϑ * (cfg.effLR * cfg.ηl) * partialRatio m m ≤ constC cfg.β₁ cfg.K := by
     rw [partialRatio_self, mul_zero]
     exact hC.le
   have hconv := fedLADA_convergence_rate_partial μ cfg hm hm le_rfl hK hT hη_g hη_l
@@ -451,25 +451,25 @@ theorem constPsi_repaired_corollary_eq (cfg : FedLADAParams)
     {d S T : ℕ} (hT : 0 < T) (hK : 0 < cfg.K) (hS : 0 < S)
     {L G_g f_star G_ϑ ϑ_min σ_l σ_g σ_u a μ : ℝ}
     (hC : 0 < constC cfg.β₁ cfg.K) (hϑ_min : 0 < ϑ_min)
-    (hη_l_eq : cfg.η_l = 1 / √((cfg.K : ℝ) * (T : ℝ)))
-    (hη_g_eq : cfg.η_g = √(S : ℝ))
+    (hη_l_eq : cfg.ηl = 1 / √((cfg.K : ℝ) * (T : ℝ)))
+    (hη_g_eq : cfg.ηg = √(S : ℝ))
     (EF₀ : ℝ) :
     let C := constC cfg.β₁ cfg.K
-    let C2 := constC2_repaired cfg.α a cfg.K
+    let C2 := constC2Repaired cfg.α a cfg.K
     let C3 := constC3 cfg.α cfg.β₁ a cfg.K G_ϑ
-    let Gc := constGc_repaired d S cfg.K G_g cfg.ε_v G_ϑ σ_l σ_g σ_u
+    let Gc := constGcRepaired d S cfg.K G_g cfg.εv G_ϑ σ_l σ_g σ_u
     let σ2 := constSigmaSq σ_l σ_g σ_u
     let A1 := (EF₀ - f_star) / (C * ϑ_min) +
       2 * G_ϑ ^ 2 * L * σ_l ^ 2 / (C * ϑ_min)
     let A2 := (1 + μ) * G_ϑ * L ^ 2 * (C2 * Gc + C3 * σ2) / (2 * C * ϑ_min)
-    let A3 := (d : ℝ) * G_g ^ 4 / (2 * cfg.ε_v ^ 3 * C * ϑ_min) +
+    let A3 := (d : ℝ) * G_g ^ 4 / (2 * cfg.εv ^ 3 * C * ϑ_min) +
       (S : ℝ) * (cfg.K : ℝ) * (1 + 1 / μ) * (1 - cfg.α) ^ 2 * G_ϑ * L ^ 2 * Gc /
         (2 * cfg.α ^ 2 * C * ϑ_min)
     let A4 := √((S : ℝ) * (cfg.K : ℝ)) * (d : ℝ) * G_g ^ 4 * L /
-      (cfg.ε_v ^ 4 * C * ϑ_min)
+      (cfg.εv ^ 4 * C * ϑ_min)
     (EF₀ - f_star) /
-        (cfg.effLR * cfg.η_l * C * ϑ_min * (T : ℝ)) +
-      constPsi_repaired cfg d S T L G_g G_ϑ ϑ_min σ_l σ_g σ_u a μ =
+        (cfg.effLR * cfg.ηl * C * ϑ_min * (T : ℝ)) +
+      constPsiRepaired cfg d S T L G_g G_ϑ ϑ_min σ_l σ_g σ_u a μ =
     A1 / √((S : ℝ) * (cfg.K : ℝ) * (T : ℝ)) +
       A2 / ((cfg.K : ℝ) * (T : ℝ)) +
       A3 / (T : ℝ) +
@@ -478,7 +478,7 @@ theorem constPsi_repaired_corollary_eq (cfg : FedLADAParams)
   have hK_pos : (0 : ℝ) < (cfg.K : ℝ) := Nat.cast_pos.mpr hK
   have hT_pos : (0 : ℝ) < (T : ℝ) := Nat.cast_pos.mpr hT
   have hS_pos : (0 : ℝ) < (S : ℝ) := Nat.cast_pos.mpr hS
-  have hη_eff : cfg.effLR * cfg.η_l = √((S : ℝ) * (cfg.K : ℝ)) / √(T : ℝ) := by
+  have hη_eff : cfg.effLR * cfg.ηl = √((S : ℝ) * (cfg.K : ℝ)) / √(T : ℝ) := by
     rw [FedLADAParams.effLR_def, hη_g_eq, hη_l_eq, Real.sqrt_mul hK_pos.le,
       Real.sqrt_mul hS_pos.le]
     have hK_sq : √(cfg.K : ℝ) * √(cfg.K : ℝ) = (cfg.K : ℝ) := Real.mul_self_sqrt hK_pos.le
@@ -491,9 +491,9 @@ theorem constPsi_repaired_corollary_eq (cfg : FedLADAParams)
           field_simp [hsqrtK_ne, hsqrtT_ne]
       _ = √(S : ℝ) * √(cfg.K : ℝ) / √(T : ℝ) := by
           rw [hK_sq, div_self hK_pos.ne', one_mul]
-  have hη_eff_sq : (cfg.effLR * cfg.η_l) ^ 2 = (S : ℝ) * (cfg.K : ℝ) / (T : ℝ) := by
+  have hη_eff_sq : (cfg.effLR * cfg.ηl) ^ 2 = (S : ℝ) * (cfg.K : ℝ) / (T : ℝ) := by
     rw [hη_eff, div_pow, Real.sq_sqrt (by positivity), Real.sq_sqrt hT_pos.le]
-  have hη_l_sq : cfg.η_l ^ 2 = 1 / ((cfg.K : ℝ) * (T : ℝ)) := by
+  have hη_l_sq : cfg.ηl ^ 2 = 1 / ((cfg.K : ℝ) * (T : ℝ)) := by
     rw [hη_l_eq, div_pow, one_pow, Real.sq_sqrt (by positivity)]
   rw [constPsi_repaired_def]
   dsimp only [C, C2, C3, Gc, σ2, A1, A2, A3, A4]
@@ -529,15 +529,15 @@ satisfies the `O(1 / √(m K T) + 1 / (K T) + 1 / T + 1 / T^{3/2})` rate. -/
 theorem fedLADA_convergence_rate_corollary {d m T : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) [IsProbabilityMeasure μ] (cfg : FedLADAParams)
     (hm : 0 < m) (hK : 0 < cfg.K) (hT : 0 < T)
-    (hη_l_eq : cfg.η_l = 1 / √((cfg.K : ℝ) * (T : ℝ)))
-    (hη_g_eq : cfg.η_g = √(m : ℝ))
+    (hη_l_eq : cfg.ηl = 1 / √((cfg.K : ℝ) * (T : ℝ)))
+    (hη_g_eq : cfg.ηg = √(m : ℝ))
     (hβ₁0 : 0 ≤ cfg.β₁) (hβ₁1 : cfg.β₁ < 1)
     (hβ₂0 : 0 ≤ cfg.β₂) (hβ₂1 : cfg.β₂ ≤ 1)
     (hα0 : 0 < cfg.α) (hα1 : cfg.α ≤ 1)
     (hC : 0 < constC cfg.β₁ cfg.K)
     {G_g G_ϑ ϑ_min L f_star σ_l σ_g σ_u μ_y : ℝ}
-    (hε : 0 < cfg.ε_v) (hεG : cfg.ε_v ≤ G_g)
-    (hGϑ : 1 / cfg.ε_v ≤ G_ϑ)
+    (hε : 0 < cfg.εv) (hεG : cfg.εv ≤ G_g)
+    (hGϑ : 1 / cfg.εv ≤ G_ϑ)
     (hϑ_min : 0 < ϑ_min) (hϑ_min_le : ϑ_min ≤ 1 / G_g) (hμ : 0 < μ_y)
     (F_loc : Fin m → EuclideanSpace ℝ (Fin d) → ℝ)
     (gradF_loc : Fin m → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
@@ -548,25 +548,25 @@ theorem fedLADA_convergence_rate_corollary {d m T : ℕ} {Ω : Type*} [Measurabl
     (hHet : AssumptionBoundedHeterogeneity gradF_loc σ_g)
     (hGlob : ∀ x, ‖globalGrad gradF_loc x‖ ^ 2 ≤ σ_u ^ 2)
     (hf_star : ∀ x, f_star ≤ globalObj F_loc x)
-    (hη_drift : 16 * cfg.α * (cfg.K : ℝ) ^ 2 * G_ϑ ^ 2 * L ^ 2 * cfg.η_l ^ 2 ≤ 1)
-    (hη_L : 4 * L * G_ϑ * (cfg.effLR * cfg.η_l) ≤ 1)
+    (hη_drift : 16 * cfg.α * (cfg.K : ℝ) ^ 2 * G_ϑ ^ 2 * L ^ 2 * cfg.ηl ^ 2 ≤ 1)
+    (hη_L : 4 * L * G_ϑ * (cfg.effLR * cfg.ηl) ≤ 1)
     (x₀ : EuclideanSpace ℝ (Fin d)) :
     let τM := trajMeasure m m cfg.K μ
     let st := trajRollout cfg gradF_loc g_est x₀
     let a := 1 / (2 * (cfg.K : ℝ) - 1)
     let C := constC cfg.β₁ cfg.K
-    let C2 := constC2_repaired cfg.α a cfg.K
+    let C2 := constC2Repaired cfg.α a cfg.K
     let C3 := constC3 cfg.α cfg.β₁ a cfg.K G_ϑ
-    let Gc := constGc_repaired d m cfg.K G_g cfg.ε_v G_ϑ σ_l σ_g σ_u
+    let Gc := constGcRepaired d m cfg.K G_g cfg.εv G_ϑ σ_l σ_g σ_u
     let σ2 := constSigmaSq σ_l σ_g σ_u
     let A1 := (globalObj F_loc x₀ - f_star) / (C * ϑ_min) +
       2 * G_ϑ ^ 2 * L * σ_l ^ 2 / (C * ϑ_min)
     let A2 := (1 + μ_y) * G_ϑ * L ^ 2 * (C2 * Gc + C3 * σ2) / (2 * C * ϑ_min)
-    let A3 := (d : ℝ) * G_g ^ 4 / (2 * cfg.ε_v ^ 3 * C * ϑ_min) +
+    let A3 := (d : ℝ) * G_g ^ 4 / (2 * cfg.εv ^ 3 * C * ϑ_min) +
       (m : ℝ) * (cfg.K : ℝ) * (1 + 1 / μ_y) * (1 - cfg.α) ^ 2 * G_ϑ * L ^ 2 * Gc /
         (2 * cfg.α ^ 2 * C * ϑ_min)
     let A4 := √((m : ℝ) * (cfg.K : ℝ)) * (d : ℝ) * G_g ^ 4 * L /
-      (cfg.ε_v ^ 4 * C * ϑ_min)
+      (cfg.εv ^ 4 * C * ϑ_min)
     (1 / (T : ℝ)) * ∑ t ∈ Finset.range T,
         ∫ ω, ‖globalGrad gradF_loc ((st ω t).z cfg)‖ ^ 2 ∂τM ≤
       A1 / √((m : ℝ) * (cfg.K : ℝ) * (T : ℝ)) +
@@ -576,10 +576,10 @@ theorem fedLADA_convergence_rate_corollary {d m T : ℕ} {Ω : Type*} [Measurabl
   have hm_pos : (0 : ℝ) < (m : ℝ) := Nat.cast_pos.mpr hm
   have hK_pos : (0 : ℝ) < (cfg.K : ℝ) := Nat.cast_pos.mpr hK
   have hT_pos : (0 : ℝ) < (T : ℝ) := Nat.cast_pos.mpr hT
-  have hη_g : 0 < cfg.η_g := by
+  have hη_g : 0 < cfg.ηg := by
     rw [hη_g_eq]
     exact Real.sqrt_pos.mpr hm_pos
-  have hη_l : 0 < cfg.η_l := by
+  have hη_l : 0 < cfg.ηl := by
     rw [hη_l_eq]
     positivity
   have hconv := fedLADA_convergence_rate μ cfg hm hK hT hη_g hη_l
@@ -615,15 +615,15 @@ partial-participation heterogeneity residual `A_het / √T` (which vanishes iden
 theorem fedLADA_convergence_rate_partial_corollary {d m S T : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) [IsProbabilityMeasure μ] (cfg : FedLADAParams)
     (hm : 0 < m) (hS : 0 < S) (hSm : S ≤ m) (hK : 0 < cfg.K) (hT : 0 < T)
-    (hη_l_eq : cfg.η_l = 1 / √((cfg.K : ℝ) * (T : ℝ)))
-    (hη_g_eq : cfg.η_g = √(S : ℝ))
+    (hη_l_eq : cfg.ηl = 1 / √((cfg.K : ℝ) * (T : ℝ)))
+    (hη_g_eq : cfg.ηg = √(S : ℝ))
     (hβ₁0 : 0 ≤ cfg.β₁) (hβ₁1 : cfg.β₁ < 1)
     (hβ₂0 : 0 ≤ cfg.β₂) (hβ₂1 : cfg.β₂ ≤ 1)
     (hα0 : 0 < cfg.α) (hα1 : cfg.α ≤ 1)
     (hC : 0 < constC cfg.β₁ cfg.K)
     {G_g G_ϑ ϑ_min L f_star σ_l σ_g σ_u μ_y : ℝ}
-    (hε : 0 < cfg.ε_v) (hεG : cfg.ε_v ≤ G_g)
-    (hGϑ : 1 / cfg.ε_v ≤ G_ϑ)
+    (hε : 0 < cfg.εv) (hεG : cfg.εv ≤ G_g)
+    (hGϑ : 1 / cfg.εv ≤ G_ϑ)
     (hϑ_min : 0 < ϑ_min) (hϑ_min_le : ϑ_min ≤ 1 / G_g) (hμ : 0 < μ_y)
     (F_loc : Fin m → EuclideanSpace ℝ (Fin d) → ℝ)
     (gradF_loc : Fin m → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
@@ -634,27 +634,27 @@ theorem fedLADA_convergence_rate_partial_corollary {d m S T : ℕ} {Ω : Type*} 
     (hHet : AssumptionBoundedHeterogeneity gradF_loc σ_g)
     (hGlob : ∀ x, ‖globalGrad gradF_loc x‖ ^ 2 ≤ σ_u ^ 2)
     (hf_star : ∀ x, f_star ≤ globalObj F_loc x)
-    (hη_drift : 16 * cfg.α * (cfg.K : ℝ) ^ 2 * G_ϑ ^ 2 * L ^ 2 * cfg.η_l ^ 2 ≤ 1)
-    (hη_L : 4 * L * G_ϑ * (cfg.effLR * cfg.η_l) ≤ 1)
+    (hη_drift : 16 * cfg.α * (cfg.K : ℝ) ^ 2 * G_ϑ ^ 2 * L ^ 2 * cfg.ηl ^ 2 ≤ 1)
+    (hη_L : 4 * L * G_ϑ * (cfg.effLR * cfg.ηl) ≤ 1)
     (hη_part :
-      36 * L * G_ϑ * (cfg.effLR * cfg.η_l) * partialRatio m S ≤ constC cfg.β₁ cfg.K)
+      36 * L * G_ϑ * (cfg.effLR * cfg.ηl) * partialRatio m S ≤ constC cfg.β₁ cfg.K)
     (x₀ : EuclideanSpace ℝ (Fin d)) :
     let τM := trajMeasure m S cfg.K μ
     let st := trajRollout cfg gradF_loc g_est x₀
-    let C_eff := constC_eff cfg.β₁ cfg.K m S
+    let C_eff := constCEff cfg.β₁ cfg.K m S
     let a := 1 / (2 * (cfg.K : ℝ) - 1)
-    let C2 := constC2_repaired cfg.α a cfg.K
+    let C2 := constC2Repaired cfg.α a cfg.K
     let C3 := constC3 cfg.α cfg.β₁ a cfg.K G_ϑ
-    let Gc := constGc_repaired d S cfg.K G_g cfg.ε_v G_ϑ σ_l σ_g σ_u
+    let Gc := constGcRepaired d S cfg.K G_g cfg.εv G_ϑ σ_l σ_g σ_u
     let σ2 := constSigmaSq σ_l σ_g σ_u
     let A1 := (globalObj F_loc x₀ - f_star) / (C_eff * ϑ_min) +
       2 * G_ϑ ^ 2 * L * σ_l ^ 2 / (C_eff * ϑ_min)
     let A2 := 2 * (1 + μ_y) * G_ϑ * L ^ 2 * (C2 * Gc + C3 * σ2) / (C_eff * ϑ_min)
-    let A3 := (d : ℝ) * G_g ^ 4 / (2 * cfg.ε_v ^ 3 * C_eff * ϑ_min) +
+    let A3 := (d : ℝ) * G_g ^ 4 / (2 * cfg.εv ^ 3 * C_eff * ϑ_min) +
       2 * (S : ℝ) * (cfg.K : ℝ) * (1 + 1 / μ_y) * ((1 - cfg.α) / cfg.α) ^ 2 *
         G_ϑ * L ^ 2 * Gc / (C_eff * ϑ_min)
     let A4 := √((S : ℝ) * (cfg.K : ℝ)) * (d : ℝ) * G_g ^ 4 * L /
-      (cfg.ε_v ^ 4 * C_eff * ϑ_min)
+      (cfg.εv ^ 4 * C_eff * ϑ_min)
     let A_het := 18 * L * G_ϑ ^ 2 * partialRatio m S * σ_g ^ 2 *
       √((S : ℝ) * (cfg.K : ℝ)) / (C_eff * ϑ_min)
     (1 / (T : ℝ)) * ∑ t ∈ Finset.range T,
@@ -668,10 +668,10 @@ theorem fedLADA_convergence_rate_partial_corollary {d m S T : ℕ} {Ω : Type*} 
   have hS_pos : (0 : ℝ) < (S : ℝ) := Nat.cast_pos.mpr hS
   have hK_pos : (0 : ℝ) < (cfg.K : ℝ) := Nat.cast_pos.mpr hK
   have hT_pos : (0 : ℝ) < (T : ℝ) := Nat.cast_pos.mpr hT
-  have hη_g : 0 < cfg.η_g := by
+  have hη_g : 0 < cfg.ηg := by
     rw [hη_g_eq]
     exact Real.sqrt_pos.mpr hS_pos
-  have hη_l : 0 < cfg.η_l := by
+  have hη_l : 0 < cfg.ηl := by
     rw [hη_l_eq]
     positivity
   have hconv := fedLADA_convergence_rate_partial μ cfg hm hS hSm hK hT hη_g hη_l
@@ -682,13 +682,13 @@ theorem fedLADA_convergence_rate_partial_corollary {d m S T : ℕ} {Ω : Type*} 
   have hGϑ_nn : 0 ≤ G_ϑ := le_trans (by positivity) hGϑ
   have hp_le : partialRatio m S ≤ 1 := partialRatio_le_one m S
   have hp_nn : 0 ≤ partialRatio m S := partialRatio_nonneg hSm
-  have hη_eff_nn : 0 ≤ cfg.effLR * cfg.η_l := by
+  have hη_eff_nn : 0 ≤ cfg.effLR * cfg.ηl := by
     rw [FedLADAParams.effLR_def]
     positivity
-  have hcoeff_le : 1 / 2 + 6 * L * G_ϑ * (cfg.effLR * cfg.η_l) * partialRatio m S ≤ 2 := by
+  have hcoeff_le : 1 / 2 + 6 * L * G_ϑ * (cfg.effLR * cfg.ηl) * partialRatio m S ≤ 2 := by
     have hmul :
-        6 * L * G_ϑ * (cfg.effLR * cfg.η_l) * partialRatio m S ≤
-          6 * L * G_ϑ * (cfg.effLR * cfg.η_l) := by
+        6 * L * G_ϑ * (cfg.effLR * cfg.ηl) * partialRatio m S ≤
+          6 * L * G_ϑ * (cfg.effLR * cfg.ηl) := by
       exact mul_le_of_le_one_right (by positivity) hp_le
     linarith
   have hCeff_pos : 0 < C_eff := constC_eff_pos hC
@@ -715,18 +715,18 @@ theorem fedLADA_convergence_rate_partial_corollary {d m S T : ℕ} {Ω : Type*} 
     rw [constSigmaSq_def]
     positivity
   let B_coef :=
-    cfg.η_l ^ 2 * ((1 + μ_y) * G_ϑ * L ^ 2 * (C2 * Gc + C3 * σ2)) +
-      (cfg.effLR * cfg.η_l) ^ 2 *
+    cfg.ηl ^ 2 * ((1 + μ_y) * G_ϑ * L ^ 2 * (C2 * Gc + C3 * σ2)) +
+      (cfg.effLR * cfg.ηl) ^ 2 *
         ((1 + 1 / μ_y) * ((1 - cfg.α) / cfg.α) ^ 2 * G_ϑ * L ^ 2 * Gc)
   have hB_nn : 0 ≤ B_coef := by
     dsimp only [B_coef]
     positivity
   have hB_le :
-      (1 / 2 + 6 * L * G_ϑ * (cfg.effLR * cfg.η_l) * partialRatio m S) * B_coef /
+      (1 / 2 + 6 * L * G_ϑ * (cfg.effLR * cfg.ηl) * partialRatio m S) * B_coef /
           (C_eff * ϑ_min) ≤
         2 * B_coef / (C_eff * ϑ_min) :=
     div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right hcoeff_le hB_nn) (by positivity)
-  have hη_eff : cfg.effLR * cfg.η_l = √((S : ℝ) * (cfg.K : ℝ)) / √(T : ℝ) := by
+  have hη_eff : cfg.effLR * cfg.ηl = √((S : ℝ) * (cfg.K : ℝ)) / √(T : ℝ) := by
     rw [FedLADAParams.effLR_def, hη_g_eq, hη_l_eq, Real.sqrt_mul hK_pos.le,
       Real.sqrt_mul hS_pos.le]
     have hK_sq : √(cfg.K : ℝ) * √(cfg.K : ℝ) = (cfg.K : ℝ) := Real.mul_self_sqrt hK_pos.le
@@ -739,18 +739,18 @@ theorem fedLADA_convergence_rate_partial_corollary {d m S T : ℕ} {Ω : Type*} 
           field_simp [hsqrtK_ne, hsqrtT_ne]
       _ = √(S : ℝ) * √(cfg.K : ℝ) / √(T : ℝ) := by
           rw [hK_sq, div_self hK_pos.ne', one_mul]
-  have hη_eff_sq : (cfg.effLR * cfg.η_l) ^ 2 = (S : ℝ) * (cfg.K : ℝ) / (T : ℝ) := by
+  have hη_eff_sq : (cfg.effLR * cfg.ηl) ^ 2 = (S : ℝ) * (cfg.K : ℝ) / (T : ℝ) := by
     rw [hη_eff, div_pow, Real.sq_sqrt (by positivity), Real.sq_sqrt hT_pos.le]
-  have hη_l_sq : cfg.η_l ^ 2 = 1 / ((cfg.K : ℝ) * (T : ℝ)) := by
+  have hη_l_sq : cfg.ηl ^ 2 = 1 / ((cfg.K : ℝ) * (T : ℝ)) := by
     rw [hη_l_eq, div_pow, one_pow, Real.sq_sqrt (by positivity)]
   have hrhs_eq :
-      (globalObj F_loc x₀ - f_star) / (cfg.effLR * cfg.η_l * C_eff * ϑ_min * (T : ℝ)) +
-          (cfg.effLR * cfg.η_l) *
+      (globalObj F_loc x₀ - f_star) / (cfg.effLR * cfg.ηl * C_eff * ϑ_min * (T : ℝ)) +
+          (cfg.effLR * cfg.ηl) *
               (2 * G_ϑ ^ 2 * L * σ_l ^ 2 / (C_eff * ϑ_min * (S : ℝ) * (cfg.K : ℝ)) +
-                (d : ℝ) * G_g ^ 4 * L / (cfg.ε_v ^ 4 * C_eff * ϑ_min * (T : ℝ))) +
-            (d : ℝ) * G_g ^ 4 / (2 * cfg.ε_v ^ 3 * C_eff * ϑ_min * (T : ℝ)) +
+                (d : ℝ) * G_g ^ 4 * L / (cfg.εv ^ 4 * C_eff * ϑ_min * (T : ℝ))) +
+            (d : ℝ) * G_g ^ 4 / (2 * cfg.εv ^ 3 * C_eff * ϑ_min * (T : ℝ)) +
             2 * B_coef / (C_eff * ϑ_min) +
-            18 * L * G_ϑ ^ 2 * (cfg.effLR * cfg.η_l) * partialRatio m S * σ_g ^ 2 /
+            18 * L * G_ϑ ^ 2 * (cfg.effLR * cfg.ηl) * partialRatio m S * σ_g ^ 2 /
               (C_eff * ϑ_min) =
         A1 / √((S : ℝ) * (cfg.K : ℝ) * (T : ℝ)) +
           A2 / ((cfg.K : ℝ) * (T : ℝ)) +
@@ -791,7 +791,7 @@ theorem fedLADA_convergence_rate_partial_corollary {d m S T : ℕ} {Ω : Type*} 
   dsimp only at hconv hB_le hrhs_eq
   linarith
 
-/-- **Remark 3.8 (`\label{111}`, `src/convergence_analysis.tex:64-67`) — Linear Speedup
+/-- **Remark 3.8 (`src/convergence_analysis.tex:64-67`) — Linear Speedup
 Round Complexity**:
 when `T ≥ max(4 * A₁^2 / (S K ε^2), 2 * B / ε)` (`S, K, T, ε > 0`),
 `A₁ / √(S K T) + B / T ≤ ε`. -/
@@ -823,10 +823,10 @@ theorem linear_speedup_round_complexity {A₁ B S K T ε : ℝ}
     linarith
   linarith
 
-/-- **Repaired Remark 3.9 (`\label{alpha}`, `src/convergence_analysis.tex:68-71`) — Existence of an
+/-- **Repaired Remark 3.9 (`src/convergence_analysis.tex:68-71`) — Existence of an
 Interior Optimal Amended Weight `α* ∈ (0, 1)`**:
 extracts the true `α`-dependent weights `(1 - α)`, `α`, and `((1 - α) / α)^2` of
-`constPsi_repaired` (in contrast to the printed `α`, `α(1 - α)`, `((1 - α) / α)^2` in
+`constPsiRepaired` (in contrast to the printed `α`, `α(1 - α)`, `((1 - α) / α)^2` in
 `src/convergence_analysis.tex:70`), and imposes the sharp regime hypothesis `u < v`. Whenever
 `0 ≤ u < v` and `0 < w`, `J(α) = u (1 - α) + v α + w ((1 - α) / α)^2` achieves a global minimum
 on `(0, 1]` at an interior point `α* ∈ (0, 1)` strictly improving upon `α = 1`; when `v ≤ u`,
@@ -956,10 +956,12 @@ section NonVacuity
 
 /-- 2D heterogeneous client objective `F_i(x) = 1 - cos(x_i)` for client `i : Fin 2` on
 `EuclideanSpace ℝ (Fin 2)`, producing genuine cross-client heterogeneity (`∇F₀ ≠ ∇F₁`). -/
+@[expose]
 def hetTrigObj2D (i : Fin 2) (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   1 - Real.cos (x.ofLp i)
 
 /-- Gradient `∇F_i(x) = sin(x_i) e_i` of `hetTrigObj2D i` on `EuclideanSpace ℝ (Fin 2)`. -/
+@[expose]
 def hetTrigGrad2D (i : Fin 2) (x : EuclideanSpace ℝ (Fin 2)) :
     EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 fun j : Fin 2 ↦ if j = i then Real.sin (x.ofLp i) else 0
@@ -969,6 +971,7 @@ theorem hetTrigGrad2D_apply (i : Fin 2) (x : EuclideanSpace ℝ (Fin 2)) (j : Fi
     (hetTrigGrad2D i x).ofLp j = if j = i then Real.sin (x.ofLp i) else 0 := rfl
 
 /-- Unbiased `± e_i` stochastic gradient on `hetTrigObj2D` driven by `b : Bool`. -/
+@[expose]
 def hetStochGrad2D (i : Fin 2) (x : EuclideanSpace ℝ (Fin 2)) (b : Bool) :
     EuclideanSpace ℝ (Fin 2) :=
   hetTrigGrad2D i x + WithLp.toLp 2 (fun j : Fin 2 ↦ if j = i then (if b then 1 else -1) else 0)
@@ -1060,19 +1063,19 @@ theorem joint_non_vacuity_witness :
     let S : ℕ := 1
     (∃ x : EuclideanSpace ℝ (Fin 2), gradF_loc 0 x ≠ gradF_loc 1 x) ∧
       AssumptionSmoothness F_loc gradF_loc L ∧
-      AssumptionBoundedStochGrad1 (Measure.dirac ()) gradF_loc
-        (fun i x (_ : Unit) ↦ gradF_loc i x) σ_l ∧
+      AssumptionBoundedStochGrad1 boolUniformMeasure gradF_loc
+        (fun i x (_ : Bool) ↦ gradF_loc i x) σ_l ∧
       AssumptionBoundedStochGrad2 gradF_loc
-        (fun i x (_ : Unit) ↦ gradF_loc i x) G_g ∧
+        (fun i x (_ : Bool) ↦ gradF_loc i x) G_g ∧
       AssumptionBoundedHeterogeneity gradF_loc σ_g ∧
       (∀ x, ‖globalGrad gradF_loc x‖ ^ 2 ≤ σ_u ^ 2) ∧
       (∀ x, f_star ≤ globalObj F_loc x) ∧
-      cfg.effLR * cfg.η_l ≤
+      cfg.effLR * cfg.ηl ≤
         min (1 / (4 * L))
           (cfg.β₁ * (S : ℝ) * ((m : ℝ) - 1) * (1 + μ) /
             (32 * ((m : ℝ) - (S : ℝ)) * L * G_ϑ)) ∧
-      cfg.η_l ≤ 1 / (2 * √(2 * cfg.α * (1 - cfg.β₁) * (cfg.K : ℝ)) * G_ϑ * L) ∧
-      (∃ a > 0, ∃ γ > 0, conditionEquation cfg.β₁ G_ϑ L a cfg.α cfg.η_l γ) := by
+      cfg.ηl ≤ 1 / (2 * √(2 * cfg.α * (1 - cfg.β₁) * (cfg.K : ℝ)) * G_ϑ * L) ∧
+      (∃ a > 0, ∃ γ > 0, conditionEquation cfg.β₁ G_ϑ L a cfg.α cfg.ηl γ) := by
   dsimp only
   have hglobal_norm_le : ∀ x : EuclideanSpace ℝ (Fin 2),
       ‖globalGrad hetTrigGrad2D x‖ ≤ 1 := by
@@ -1100,7 +1103,7 @@ theorem joint_non_vacuity_witness :
         meas := fun i ↦ ((measurable_of_assumptionSmoothness hSmooth).1 i).comp measurable_fst
         integrable := fun _ _ ↦ integrable_const _
         integrable_sq := fun _ _ ↦ integrable_const _
-        unbiased := fun _ _ ↦ by simp
+        unbiased := fun _ _ ↦ by rw [integral_const, probReal_univ, one_smul]
         variance_le := fun _ _ ↦ by simp }
   · exact
       { G_g_nonneg := zero_le_one
@@ -1129,20 +1132,20 @@ theorem joint_non_vacuity_witness :
       linarith [Real.cos_le_one (x.ofLp 1)]
     positivity
   · have hcfg_def : counterexampleParams =
-        { η_l := 1 / (2 * (10 : ℝ) ^ 8)
-          η_g := 1 / 2
+        { ηl := 1 / (2 * (10 : ℝ) ^ 8)
+          ηg := 1 / 2
           K := 2
-          ε_v := 1 / 64
+          εv := 1 / 64
           α := 1 / 2
           β₁ := 1 / 2
           β₂ := 0 } := rfl
     rw [hcfg_def, le_min_iff]
     constructor <;> norm_num [FedLADAParams.effLR_def]
   · have hcfg_def : counterexampleParams =
-        { η_l := 1 / (2 * (10 : ℝ) ^ 8)
-          η_g := 1 / 2
+        { ηl := 1 / (2 * (10 : ℝ) ^ 8)
+          ηg := 1 / 2
           K := 2
-          ε_v := 1 / 64
+          εv := 1 / 64
           α := 1 / 2
           β₁ := 1 / 2
           β₂ := 0 } := rfl
@@ -1153,10 +1156,10 @@ theorem joint_non_vacuity_witness :
     rw [hsqrt]
     norm_num
   · have hcfg_def : counterexampleParams =
-        { η_l := 1 / (2 * (10 : ℝ) ^ 8)
-          η_g := 1 / 2
+        { ηl := 1 / (2 * (10 : ℝ) ^ 8)
+          ηg := 1 / 2
           K := 2
-          ε_v := 1 / 64
+          εv := 1 / 64
           α := 1 / 2
           β₁ := 1 / 2
           β₂ := 0 } := rfl
@@ -1167,7 +1170,7 @@ theorem joint_non_vacuity_witness :
     let G_ϑ : ℝ := 64
     let A : ℝ := 4 * cfg.β₁ * (1 - cfg.β₁) * G_ϑ ^ 2 * L ^ 2
     let B : ℝ := 1 + a - cfg.β₁
-    let C : ℝ := cfg.α * (1 + a) * (1 + 1 / a) * cfg.η_l ^ 2
+    let C : ℝ := cfg.α * (1 + a) * (1 + 1 / a) * cfg.ηl ^ 2
     refine ⟨(-B + √(B ^ 2 + 4 * A * C)) / (2 * A), ?_, ?_⟩
     · have hA_pos : 0 < A := by
         dsimp only [A, cfg, G_ϑ, L]; rw [hcfg_def]; norm_num
@@ -1315,10 +1318,10 @@ inhabits every single hypothesis of `fedLADA_convergence_rate_partial` simultane
 `T = 10`) instance and invokes `fedLADA_convergence_rate_partial` directly on `trajMeasure`. -/
 theorem joint_stochastic_non_vacuity_witness :
     let cfg : FedLADAParams :=
-      { η_l := 1 / 16
-        η_g := 1 / 36
+      { ηl := 1 / 16
+        ηg := 1 / 36
         K := 2
-        ε_v := 1 / 2
+        εv := 1 / 2
         α := 1 / 2
         β₁ := 1 / 2
         β₂ := 0 }
@@ -1342,7 +1345,7 @@ theorem joint_stochastic_non_vacuity_witness :
       WithLp.toLp 2 (fun _ : Fin 2 ↦ Real.pi / 2)
     let τM := trajMeasure m S cfg.K μ
     let st := trajRollout cfg gradF_loc g_est x₀
-    let C_eff := constC_eff cfg.β₁ cfg.K m S
+    let C_eff := constCEff cfg.β₁ cfg.K m S
     let a := 1 / (2 * (cfg.K : ℝ) - 1)
     (∃ x : EuclideanSpace ℝ (Fin 2), gradF_loc 0 x ≠ gradF_loc 1 x) ∧
       AssumptionSmoothness F_loc gradF_loc L ∧
@@ -1354,25 +1357,25 @@ theorem joint_stochastic_non_vacuity_witness :
       (1 / (T : ℝ)) * ∑ t ∈ Finset.range T,
           ∫ ω, ‖globalGrad gradF_loc ((st ω t).z cfg)‖ ^ 2 ∂τM ≤
         (globalObj F_loc x₀ - f_star) /
-            (cfg.effLR * cfg.η_l * C_eff * ϑ_min * (T : ℝ)) +
-          constPsi_partial cfg 2 m S T L G_g G_ϑ ϑ_min σ_l σ_g σ_u a μ_y := by
+            (cfg.effLR * cfg.ηl * C_eff * ϑ_min * (T : ℝ)) +
+          constPsiPartial cfg 2 m S T L G_g G_ϑ ϑ_min σ_l σ_g σ_u a μ_y := by
   dsimp only
   obtain ⟨hneq, hSmooth, h1, h2, hHet, hGlob, hf_star⟩ := hetTrig2D_assumptions
   let cfg : FedLADAParams :=
-    { η_l := 1 / 16
-      η_g := 1 / 36
+    { ηl := 1 / 16
+      ηg := 1 / 36
       K := 2
-      ε_v := 1 / 2
+      εv := 1 / 2
       α := 1 / 2
       β₁ := 1 / 2
       β₂ := 0 }
   have hC : 0 < constC cfg.β₁ cfg.K := by norm_num [cfg, constC_def]
-  have hη_drift : 16 * cfg.α * (cfg.K : ℝ) ^ 2 * (2 : ℝ) ^ 2 * (1 : ℝ) ^ 2 * cfg.η_l ^ 2 ≤ 1 := by
+  have hη_drift : 16 * cfg.α * (cfg.K : ℝ) ^ 2 * (2 : ℝ) ^ 2 * (1 : ℝ) ^ 2 * cfg.ηl ^ 2 ≤ 1 := by
     norm_num [cfg]
-  have hη_L : 4 * (1 : ℝ) * 2 * (cfg.effLR * cfg.η_l) ≤ 1 := by
+  have hη_L : 4 * (1 : ℝ) * 2 * (cfg.effLR * cfg.ηl) ≤ 1 := by
     norm_num [cfg, FedLADAParams.effLR_def]
   have hη_part :
-      36 * (1 : ℝ) * 2 * (cfg.effLR * cfg.η_l) * partialRatio 2 1 ≤ constC cfg.β₁ cfg.K := by
+      36 * (1 : ℝ) * 2 * (cfg.effLR * cfg.ηl) * partialRatio 2 1 ≤ constC cfg.β₁ cfg.K := by
     norm_num [cfg, FedLADAParams.effLR_def, partialRatio_def, constC_def]
   have hconv := fedLADA_convergence_rate_partial (d := 2) (m := 2) (S := 1) (T := 10)
     boolUniformMeasure cfg
@@ -1388,15 +1391,15 @@ theorem joint_stochastic_non_vacuity_witness :
   exact ⟨hneq, hSmooth, h1, h2, hHet, hGlob, hf_star, hconv⟩
 
 /-- **Stochastic Partial-Participation Non-Vacuity Witness in the `G_ϑ < 1` Regime**:
-demonstrates that the repaired `fedLADA_convergence_rate_partial` (using `constC2_repaired` without
+demonstrates that the repaired `fedLADA_convergence_rate_partial` (using `constC2Repaired` without
 an extra `(1 ≤ G_ϑ)` hypothesis) is inhabited and invoked cleanly when `ε_v = 2`, `G_g = 2`, and
 `G_ϑ = 1 / 2 < 1` on the same 2D heterogeneous stochastic problem. -/
 theorem joint_stochastic_non_vacuity_witness_small_Gvartheta :
     let cfg : FedLADAParams :=
-      { η_l := 1 / 4
-        η_g := 1 / 36
+      { ηl := 1 / 4
+        ηg := 1 / 36
         K := 2
-        ε_v := 2
+        εv := 2
         α := 1 / 2
         β₁ := 1 / 2
         β₂ := 0 }
@@ -1420,7 +1423,7 @@ theorem joint_stochastic_non_vacuity_witness_small_Gvartheta :
       WithLp.toLp 2 (fun _ : Fin 2 ↦ Real.pi / 2)
     let τM := trajMeasure m S cfg.K μ
     let st := trajRollout cfg gradF_loc g_est x₀
-    let C_eff := constC_eff cfg.β₁ cfg.K m S
+    let C_eff := constCEff cfg.β₁ cfg.K m S
     let a := 1 / (2 * (cfg.K : ℝ) - 1)
     G_ϑ < 1 ∧
       (∃ x : EuclideanSpace ℝ (Fin 2), gradF_loc 0 x ≠ gradF_loc 1 x) ∧
@@ -1433,26 +1436,26 @@ theorem joint_stochastic_non_vacuity_witness_small_Gvartheta :
       (1 / (T : ℝ)) * ∑ t ∈ Finset.range T,
           ∫ ω, ‖globalGrad gradF_loc ((st ω t).z cfg)‖ ^ 2 ∂τM ≤
         (globalObj F_loc x₀ - f_star) /
-            (cfg.effLR * cfg.η_l * C_eff * ϑ_min * (T : ℝ)) +
-          constPsi_partial cfg 2 m S T L G_g G_ϑ ϑ_min σ_l σ_g σ_u a μ_y := by
+            (cfg.effLR * cfg.ηl * C_eff * ϑ_min * (T : ℝ)) +
+          constPsiPartial cfg 2 m S T L G_g G_ϑ ϑ_min σ_l σ_g σ_u a μ_y := by
   dsimp only
   obtain ⟨hneq, hSmooth, h1, h2, hHet, hGlob, hf_star⟩ := hetTrig2D_assumptions
   let cfg : FedLADAParams :=
-    { η_l := 1 / 4
-      η_g := 1 / 36
+    { ηl := 1 / 4
+      ηg := 1 / 36
       K := 2
-      ε_v := 2
+      εv := 2
       α := 1 / 2
       β₁ := 1 / 2
       β₂ := 0 }
   have hC : 0 < constC cfg.β₁ cfg.K := by norm_num [cfg, constC_def]
   have hη_drift :
-      16 * cfg.α * (cfg.K : ℝ) ^ 2 * (1 / 2 : ℝ) ^ 2 * (1 : ℝ) ^ 2 * cfg.η_l ^ 2 ≤ 1 := by
+      16 * cfg.α * (cfg.K : ℝ) ^ 2 * (1 / 2 : ℝ) ^ 2 * (1 : ℝ) ^ 2 * cfg.ηl ^ 2 ≤ 1 := by
     norm_num [cfg]
-  have hη_L : 4 * (1 : ℝ) * (1 / 2 : ℝ) * (cfg.effLR * cfg.η_l) ≤ 1 := by
+  have hη_L : 4 * (1 : ℝ) * (1 / 2 : ℝ) * (cfg.effLR * cfg.ηl) ≤ 1 := by
     norm_num [cfg, FedLADAParams.effLR_def]
   have hη_part :
-      36 * (1 : ℝ) * (1 / 2 : ℝ) * (cfg.effLR * cfg.η_l) * partialRatio 2 1 ≤
+      36 * (1 : ℝ) * (1 / 2 : ℝ) * (cfg.effLR * cfg.ηl) * partialRatio 2 1 ≤
         constC cfg.β₁ cfg.K := by
     norm_num [cfg, FedLADAParams.effLR_def, partialRatio_def, constC_def]
   have hconv := fedLADA_convergence_rate_partial (d := 2) (m := 2) (S := 1) (T := 10)

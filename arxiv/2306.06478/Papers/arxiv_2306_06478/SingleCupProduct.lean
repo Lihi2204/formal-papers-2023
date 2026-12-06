@@ -44,7 +44,7 @@ All results are proved under standard Lean axioms.
 ## Source correspondence
 
 * `arXiv:2306.06478v1` (`main.tex`):
-  Section 11 (`\label{CUP}`, lines 580–592, single-map relative cup product and pullback symmetry).
+  Section 11 (lines 580–592, single-map relative cup product and pullback symmetry).
 
 ## Formalization Notes
 
@@ -540,7 +540,7 @@ end
 
 /-! ### 2. Symmetry of `HasMayerVietorisSurj` -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -558,7 +558,7 @@ variable [DiffeologicalSpace U] [DiffeologicalSpace V]
 
 /-- Symmetry diffeomorphism `Pullback α β ≃ᵈ Pullback β α` swapping the two fiber-product
 coordinates. -/
-def pullbackSwap (α : U → X) (β : V → X) : Pullback α β ≃ᵈ Pullback β α where
+@[expose] def pullbackSwap (α : U → X) (β : V → X) : Pullback α β ≃ᵈ Pullback β α where
   toFun := pullbackMk (pbSnd α β) (pbFst α β) (fun p ↦ p.2.symm)
   invFun := pullbackMk (pbSnd β α) (pbFst β α) (fun p ↦ p.2.symm)
   left_inv _ := rfl

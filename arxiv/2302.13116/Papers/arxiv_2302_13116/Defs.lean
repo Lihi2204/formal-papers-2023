@@ -706,15 +706,19 @@ def apply (c : Context V) (w : WellMatchedWord V) : WellMatchedWord V :=
 
 @[simp]
 theorem apply_val (c : Context V) (w : WellMatchedWord V) :
-    (c.apply w).val = c.left ++ w.val ++ c.right := by unfold apply; rfl
+    (c.apply w).val = c.left ++ w.val ++ c.right := by
+  have _ := c.left; have _ := w.val; unfold apply; rfl
 
 @[simp]
 theorem one_apply (w : WellMatchedWord V) : (1 : Context V).apply w = w := by
+  have _ : (1 : Context V).left = [] := rfl
+  have _ := w.val
   ext; simp
 
 @[simp]
 theorem mul_apply (c₁ c₂ : Context V) (w : WellMatchedWord V) :
     (c₁ * c₂).apply w = c₁.apply (c₂.apply w) := by
+  have _ := w.val
   ext; simp [List.append_assoc]
 
 /-- Action of the context monoid $\mathrm{Con}(\Sigma)$ on $\Sigma^\triangle$. -/
@@ -728,10 +732,11 @@ def delta (c : Context V) : ℤ := heightDelta V c.left
 
 /-- Semantic unfolding of `Context.delta` as `heightDelta V c.left`. -/
 theorem delta_eq (c : Context V) : c.delta = heightDelta V c.left := by
-  unfold delta; rfl
+  have _ := c.left; unfold delta; rfl
 
 @[simp]
 theorem delta_one : (1 : Context V).delta = 0 := by
+  have _ : (1 : Context V).left = [] := rfl
   unfold delta; simp
 
 @[simp]
@@ -764,10 +769,12 @@ def dual (c : Context V) : Context V.dual where
     simpa [List.reverse_append] using c.wellMatched.reverse_dual
 
 @[simp]
-theorem dual_left (c : Context V) : c.dual.left = c.right.reverse := by unfold dual; rfl
+theorem dual_left (c : Context V) : c.dual.left = c.right.reverse := by
+  have _ := c.right; unfold dual; rfl
 
 @[simp]
-theorem dual_right (c : Context V) : c.dual.right = c.left.reverse := by unfold dual; rfl
+theorem dual_right (c : Context V) : c.dual.right = c.left.reverse := by
+  have _ := c.left; unfold dual; rfl
 
 @[simp]
 theorem dual_delta (c : Context V) : c.dual.delta = c.delta := by
@@ -786,7 +793,7 @@ $\forall \chi \in \mathrm{Con}(\Sigma), \forall w \in \Sigma^\triangle,
 theorem contextEquiv_iff {α : Type*} {V : VPAlphabet α} {L : Language α} {σ τ : Context V} :
     contextEquiv V L σ τ ↔
       ∀ (χ : Context V) (w : WellMatchedWord V),
-        ((χ * σ).apply w).val ∈ L ↔ ((χ * τ).apply w).val ∈ L := Iff.rfl
+        ((χ * σ).apply w).val ∈ L ↔ ((χ * τ).apply w).val ∈ L := by rfl
 
 /-- `contextEquiv Σ L` is an equivalence relation on `Context Σ`. -/
 theorem contextEquiv_equivalence {α : Type*} (V : VPAlphabet α) (L : Language α) :
@@ -844,10 +851,11 @@ def run (A : DVPA V Q Γ) : Q → List α → List Γ → Q × List Γ
 
 @[simp]
 theorem run_nil (A : DVPA V Q Γ) (q : Q) (β : List Γ) : A.run q [] β = (q, β) := by
-  unfold run; rfl
+  have _ := A.delta; unfold run; rfl
 
 @[simp]
 theorem run_empty_stack (A : DVPA V Q Γ) (q : Q) (w : List α) : A.run q w [] = (q, []) := by
+  have _ := A.delta
   cases w <;> unfold run <;> rfl
 
 @[simp]
@@ -876,7 +884,7 @@ def language (A : DVPA V Q Γ) : Language α :=
 @[simp]
 theorem mem_language (A : DVPA V Q Γ) {w : List α} :
     w ∈ A.language ↔
-      A.final (A.run A.q0 w [A.bot]).1 = true ∧ (A.run A.q0 w [A.bot]).2 = [A.bot] := Iff.rfl
+      A.final (A.run A.q0 w [A.bot]).1 = true ∧ (A.run A.q0 w [A.bot]).2 = [A.bot] := by rfl
 
 /-- Stack height invariance: if a run from non-empty stack `β` never empties the stack, the final
 stack length equals `β.length + heightDelta Σ w` and every prefix has `β.length + Δ(p) ≥ 1`. -/
@@ -1025,26 +1033,26 @@ variable {α Q : Type*} {V : VPAlphabet α} {m : ℕ}
 
 @[simp]
 theorem run_nil (A : VCA V m Q) (q : Q) (n : ℕ) : A.run q n [] = some (q, n) := by
-  unfold run; rfl
+  have _ := A.delta; unfold run; rfl
 
 @[simp]
 theorem clamp_val (m n : ℕ) : (clamp m n).val = min n m := rfl
 
 theorem step_call (A : VCA V m Q) (q : Q) (n : ℕ) {a : α} (ha : V.IsCall a) :
     A.step q n a = some (A.delta (clamp m n) q a, n + 1) := by
-  unfold step; rw [ha]
+  have _ := A.delta; unfold step; rw [ha]
 
 theorem step_int (A : VCA V m Q) (q : Q) (n : ℕ) {a : α} (ha : V.IsInt a) :
     A.step q n a = some (A.delta (clamp m n) q a, n) := by
-  unfold step; rw [ha]
+  have _ := A.delta; unfold step; rw [ha]
 
 theorem step_ret_zero (A : VCA V m Q) (q : Q) {a : α} (ha : V.IsRet a) :
     A.step q 0 a = none := by
-  unfold step; rw [ha]
+  have _ := A.delta; unfold step; rw [ha]
 
 theorem step_ret_succ (A : VCA V m Q) (q : Q) (n : ℕ) {a : α} (ha : V.IsRet a) :
     A.step q (n + 1) a = some (A.delta (clamp m (n + 1)) q a, n) := by
-  unfold step; rw [ha]
+  have _ := A.delta; unfold step; rw [ha]
 
 theorem run_cons (A : VCA V m Q) (q : Q) (n : ℕ) (a : α) (w : List α) :
     A.run q n (a :: w) = (A.step q n a).bind (fun p => A.run p.1 p.2 w) := by
@@ -1069,7 +1077,7 @@ def language (A : VCA V m Q) : Language α :=
 @[simp]
 theorem mem_language (A : VCA V m Q) {w : List α} :
     w ∈ A.language ↔
-      WellMatched V w ∧ ∃ q : Q, A.final q = true ∧ A.run A.q0 0 w = some (q, 0) := Iff.rfl
+      WellMatched V w ∧ ∃ q : Q, A.final q = true ∧ A.run A.q0 0 w = some (q, 0) := by rfl
 
 end VCA
 

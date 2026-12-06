@@ -13,6 +13,8 @@ module
 
 public import Papers.arxiv_2304_02355.MixedStrategy
 
+import Papers.arxiv_2304_02355.GaussianGrowth
+
 /-!
 # Almost Strong Variational Stability in Mixed Strategies and Assumption 5 Sharpness
 
@@ -41,16 +43,16 @@ the uniform `O(σ^2)` smoothing bias bound.
 Anchored to `ECC2024_Arxiv.tex` (`arXiv:2304.02355v2`),
 Section IV:
 
-- Assumption 5 (`\label{assum:Lipschitz}`, L455–458) and Proposition 1 (`\label{prop:strMon}`,
-  L506–544): `mixedPseudoGrad_almost_svs`, `mixedPseudoGrad_almost_svs_of_c2` (with Assumption 5
-  counterexamples in `Assumption5Counterexample.lean`).
+- Assumption 5 (L455–458) and Proposition 1 (L506–544): `mixedPseudoGrad_almost_svs`,
+  `mixedPseudoGrad_almost_svs_of_c2` (with Assumption 5 counterexamples in
+  `Assumption5Counterexample.lean`).
 
 ## Formalization notes
 
 - Assumption 5 (`ECC2024_Arxiv.tex:455-458`) assumes only twice differentiability of
   `M : ℝ^{Nd} → ℝ^{Nd}` and asserts at line 458 that twice differentiability implies Lipschitz
   continuity of the Jacobian `∇M`, while the proof of Proposition 1 (lines 532–536) applies Lemma 3
-  (`\label{lem:aux}`, requiring continuity of `‖∇^2 M^{i,k}‖`) to bound the quadratic Taylor
+  (lines 675–679, requiring continuity of `‖∇^2 M^{i,k}‖`) to bound the quadratic Taylor
   remainder. Formal counterexamples in `Assumption5Counterexample.lean` show that (i) even a
   polynomial `C^2` convex SVS game fails global Lipschitz continuity of `∇M`
   (`exists_c2_game_not_lipschitz_fderiv_pseudoGrad`), and (ii) a twice-differentiable convex SVS
@@ -58,11 +60,10 @@ Section IV:
   uniform `O(σ^2)` perturbation bound
   (`exists_twiceDiff_game_not_locallyLipschitz_and_not_uniform_sq_bound`). Replacing mere twice
   differentiability by `HasLocallyLipschitzGradPseudoGrad` (or `HasC2PseudoGrad`) repairs
-  Proposition 1 and all downstream convergence rates; see `Papers/arxiv_2304_02355/README.md`
-  (`## Formalization Notes`).
+  Proposition 1 and all downstream convergence rates; see `README.md` (`## Formalization Notes`).
 -/
 
-@[expose] public section
+public section
 
 open Bornology Filter MeasureTheory Metric ProbabilityTheory Set GameTheory
 open scoped BigOperators ENNReal NNReal RealInnerProductSpace Topology

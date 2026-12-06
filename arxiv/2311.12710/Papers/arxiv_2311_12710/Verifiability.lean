@@ -850,6 +850,38 @@ theorem votesAgre_card_le_eligible
       exact Prod.ext hxy (hUniq x.1 x.2 y.2 hx (hxy ▸ hy))
   exact ⟨hcardEntries, (card_votesAgreFromProofs_le params pk hCA proofs).trans hcardEntries⟩
 
+/-- **Unconditional confirmed-vote agreement across arbitrary honest-CC states (`main.tex:541`)**:
+if two honest control components in `CCState.ValidInv` states accept only signatures under `pk h`
+that were issued in an `HonestCCLogInv` log (e.g., via EUF-CMA unforgeability), then for every
+voter `id` confirmed at both components (`st₁.cConf id = some e₁`, `st₂.cConf id = some e₂`),
+they agree on the exact same ciphertext `e₁ = e₂` regardless of trace ordering or adversarial
+noise. -/
+theorem ccState_confirmed_agree_of_noForge
+    {Id Plain Code Ciphertext Digest SigPK SigSK Sig EncPK EncSK : Type} {m na nv : ℕ}
+    (params : ProtocolParams Id Plain Code Ciphertext Digest SigPK SigSK Sig EncPK EncSK m na nv)
+    (pk : Fin m → SigPK) (hCA : Id → Digest) (ctE : Id → Code → Ciphertext)
+    (h : Fin m) {log : List ((Id × Ciphertext) × Sig)}
+    (hLog : HonestCCLogInv params.eligible ctE log)
+    {st₁ st₂ : CCState Id Ciphertext Sig m na}
+    (hInv₁ : st₁.ValidInv params pk hCA ctE) (hInv₂ : st₂.ValidInv params pk hCA ctE)
+    (hNoForge : ∀ id e σ,
+      params.sigScheme.verify (pk h) (id, e) σ = true →
+      (id, e) ∈ log.map Prod.fst)
+    {id : Id} {e₁ e₂ : Ciphertext}
+    (hc₁ : st₁.cConf id = some e₁) (hc₂ : st₂.cConf id = some e₂) :
+    e₁ = e₂ := by
+  obtain ⟨proof₁, _, hv₁, hct₁, hval₁, _⟩ :=
+    ccState_extractProof_valid params pk hCA ctE hInv₁ hc₁
+  obtain ⟨proof₂, _, hv₂, hct₂, hval₂, _⟩ :=
+    ccState_extractProof_valid params pk hCA ctE hInv₂ hc₂
+  have h1 : (id, e₁) ∈ log.map Prod.fst :=
+    hNoForge id e₁ (proof₁.sigs h)
+      (hv₁ ▸ hct₁ ▸ ((validTallyProof_iff params pk hCA proof₁).mp hval₁).2.2 h)
+  have h2 : (id, e₂) ∈ log.map Prod.fst :=
+    hNoForge id e₂ (proof₂.sigs h)
+      (hv₂ ▸ hct₂ ▸ ((validTallyProof_iff params pk hCA proof₂).mp hval₂).2.2 h)
+  exact honestCCLogInv_unique_ciphertext hLog h1 h2
+
 /-! ### Exact EUF-CMA reduction for honest-CC policy (`Cslib.Crypto.Signature.Scheme`) -/
 
 private noncomputable def honestCCSimHandler {Id Code Ciphertext Sig : Type}

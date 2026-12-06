@@ -69,7 +69,7 @@ Corresponds to Sections II and III of `arXiv:2310.02966v2`:
 * Eq. (5) and Aubry set $\mathcal{A}$: `couplingMatrix`, `aubrySet`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -87,6 +87,7 @@ variable {E : Type*}
 /-- The spatially dependent $2 \times 2$ coupling matrix
 $D(x) = \begin{pmatrix} \phi_1(x) & -\phi_1(x) \\ -\phi_2(x) & \phi_2(x) \end{pmatrix}$
 associated with partial breakdown rate `φ₁` and total breakdown rate `φ₂`. -/
+@[expose, nolint defsWithUnderscore]
 def couplingMatrix (φ₁ φ₂ : E → ℝ) (x : E) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦ match i, j with
     | 0, 0 => φ₁ x
@@ -152,6 +153,7 @@ theorem couplingMatrix_offDiag_nonpos {φ₁ φ₂ : E → ℝ} {x : E}
 effective running-plus-breakdown cost densities vanish simultaneously:
 $\mathcal{A} = \{x \in \Omega \mid K_1(x) + \lambda(x) R(x) = 0 \text{ and }
 K_2(x) + \phi_2(x) R(x) = 0\}$. -/
+@[expose, nolint defsWithUnderscore]
 def aubrySet (Ω : Set E) (K₁ K₂ lam R φ₂ : E → ℝ) : Set E :=
   {x ∈ Ω | K₁ x + lam x * R x = 0 ∧ K₂ x + φ₂ x * R x = 0}
 
@@ -189,6 +191,7 @@ section OptimalControlModel
 
 /-- Target and repair-depot boundary conditions for the coupled value pair `u = (u₁, u₂)`:
 `u₁ = 0` on the goal set `G`, and `u₂ = R + u₁` on the repair-depot set `D`. -/
+@[expose, nolint defsWithUnderscore]
 def SatisfiesEikonalBC {E : Type*} (G D : Set E) (R : E → ℝ) (u : E → ℝ × ℝ) : Prop :=
   (∀ x ∈ G, (u x).1 = 0) ∧ (∀ x ∈ D, (u x).2 = R x + (u x).1)
 
@@ -206,6 +209,7 @@ theorem satisfiesEikonalBC_iff {E : Type*} {G D : Set E} {R : E → ℝ} {u : E 
 /-- An admissible controlled vehicle trajectory `y : ℝ → E` on `[0, T]` starting at `x₀` with
 unit-norm steering direction `d : ℝ → E` and scalar speed `f : E → ℝ`, satisfying
 $\dot{y}(t) = f(y(t)) d(t)$. -/
+@[expose, nolint defsWithUnderscore]
 def IsAdmissibleTrajectory {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (f : E → ℝ) (d : ℝ → E) (x₀ : E) (T : ℝ) (y : ℝ → E) : Prop :=
   y 0 = x₀ ∧ ∀ t ∈ Set.Icc 0 T, HasDerivAt y (f (y t) • d t) t ∧ ‖d t‖ = 1
@@ -220,6 +224,7 @@ theorem isAdmissibleTrajectory_def {E : Type*} [NormedAddCommGroup E] [NormedSpa
 time $T_b$ before reaching the goal at time $T_G$, with $T_1 = \min(T_b, T_G)$):
 $\mathbb{E}\big[\int_0^{T_1} (K_1(y(s)) + \lambda(y(s)) R(y(s)))\,ds +
 \chi_{[T_b < T_G]} u_2(y(T_b))\big]$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def mode1ExpectedCost {ΩP E : Type*} [MeasureSpace ΩP]
     (K₁ lam R u₂ : E → ℝ) (y : ΩP → ℝ → E) (T_b T_G : ΩP → ℝ) : ℝ :=
   ∫ ω, (∫ s in (0 : ℝ)..min (T_b ω) (T_G ω), K₁ (y ω s) + lam (y ω s) * R (y ω s)) +
@@ -237,6 +242,7 @@ breakdown at time $T_B$ before reaching the repair depot at time $T_D$, with
 $T_2 = \min(T_B, T_D)$):
 $\mathbb{E}\big[\int_0^{T_2} K_2(y(s))\,ds + \chi_{[T_B < T_D]}(R(y(T_B)) + u_1(y(T_B))) +
 \chi_{[T_B \ge T_D]} R(y(T_D)) + u_1(y(T_D))\big]$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def mode2ExpectedCost {ΩP E : Type*} [MeasureSpace ΩP]
     (K₂ R u₁ : E → ℝ) (y : ΩP → ℝ → E) (T_B T_D : ΩP → ℝ) : ℝ :=
   ∫ ω, (∫ s in (0 : ℝ)..min (T_B ω) (T_D ω), K₂ (y ω s)) +
@@ -513,6 +519,7 @@ and every $C^1$ test function `φ`, whenever `u_i - φ` attains a local maximum 
 `x ∈ Ω`, the subsolution inequality
 $\|\nabla \varphi(x)\| f_i(x) + \phi_i(x) u_i(x) \le K_i(x) + r_i(x) R(x) + \phi_i(x) u_j(x)$
 holds (with $r_1 = \lambda$ and $r_2 = \phi_2$). -/
+@[expose, nolint defsWithUnderscore]
 def IsViscositySubsolution (Ω : Set E) (φ₁ φ₂ lam R K₁ K₂ f₁ f₂ : E → ℝ)
     (u : E → ℝ × ℝ) : Prop :=
   (∀ φ : E → ℝ, ContDiff ℝ 1 φ → ∀ x ∈ Ω, IsLocalMaxOn (fun y ↦ (u y).1 - φ y) Ω x →
@@ -525,6 +532,7 @@ def IsViscositySubsolution (Ω : Set E) (φ₁ φ₂ lam R K₁ K₂ f₁ f₂ :
 `Ω` at `x ∈ Ω`, the supersolution inequality
 $K_i(x) + r_i(x) R(x) + \phi_i(x) v_j(x) \le \|\nabla \varphi(x)\| f_i(x) + \phi_i(x) v_i(x)$
 holds (with $r_1 = \lambda$ and $r_2 = \phi_2$). -/
+@[expose, nolint defsWithUnderscore]
 def IsViscositySupersolution (Ω : Set E) (φ₁ φ₂ lam R K₁ K₂ f₁ f₂ : E → ℝ)
     (v : E → ℝ × ℝ) : Prop :=
   (∀ φ : E → ℝ, ContDiff ℝ 1 φ → ∀ x ∈ Ω, IsLocalMinOn (fun y ↦ (v y).1 - φ y) Ω x →
@@ -534,6 +542,7 @@ def IsViscositySupersolution (Ω : Set E) (φ₁ φ₂ lam R K₁ K₂ f₁ f₂
 
 /-- Viscosity solution of the weakly coupled eikonal system on `Ω`: a function `u : E → ℝ × ℝ`
 that is both a viscosity subsolution and a viscosity supersolution on `Ω`. -/
+@[expose, nolint defsWithUnderscore]
 def IsViscositySolution (Ω : Set E) (φ₁ φ₂ lam R K₁ K₂ f₁ f₂ : E → ℝ)
     (u : E → ℝ × ℝ) : Prop :=
   IsViscositySubsolution Ω φ₁ φ₂ lam R K₁ K₂ f₁ f₂ u ∧

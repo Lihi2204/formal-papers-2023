@@ -16,9 +16,9 @@ public import Mathlib.LinearAlgebra.LinearIndependent.Defs
 /-!
 # Invariant Two-Dimensional Subspaces and Linear Dependence Criterion
 
-This module formalizes the first half of Section 4.1 (`\label{subset1}`, including
-`Assumption 4.1`, `Eq. (4.1)`, `Lemma 4.2`, and the Jacobi spectral bounds `-1 ≤ λ_m < 1`,
-`λ_n = -1`) of Ide and Narimatsu (`arXiv:2310.20220`).
+This module formalizes the first half of Section 4.1 (including `Assumption 4.1`, `Eq. (2)`,
+`Lemma 4.2`, and the Jacobi spectral bounds `-1 ≤ λ_m < 1`, `λ_n = -1`) of Ide and Narimatsu
+(`arXiv:2310.20220v1`).
 
 ## Main declarations
 
@@ -27,7 +27,7 @@ This module formalizes the first half of Section 4.1 (`\label{subset1}`, includi
 - `Papers.arxiv_2310_20220.CRWPath.modeVecA`, `CRWPath.modeVecB`: Mode vectors `a_m`, `b_m`.
 - `Papers.arxiv_2310_20220.CRWPath.evolOp_mulVec_modeVecA`,
   `Papers.arxiv_2310_20220.CRWPath.evolOp_mulVec_modeVecB`: Action of `U` on `a_m, b_m`
-  (`Eq. (4.1)`).
+  (`Eq. (2)`).
 - `Papers.arxiv_2310_20220.CRWPath.not_linearIndependent_modeVecA_modeVecB_iff`: Linear
   dependence characterization (`Lemma 4.2`).
 - `Papers.arxiv_2310_20220.CRWPath.abs_jacobiEigVal_le_one`,
@@ -37,12 +37,11 @@ This module formalizes the first half of Section 4.1 (`\label{subset1}`, includi
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`\label{specanal}` and `\label{subset1}`,
-lines 198–273):
-- `\label{assump}` (lines 200–206): `CRWPath.IsIsospectralCoin`.
-- `\label{linearab}` (lines 210–230): `CRWPath.modeVecA`, `CRWPath.modeVecB`,
+Corresponds to `main.tex` (Section 4 and Section 4.1, lines 198–273):
+- `Assumption 4.1` (lines 200–206): `CRWPath.IsIsospectralCoin`.
+- `Eq. (2)` (lines 210–230): `CRWPath.modeVecA`, `CRWPath.modeVecB`,
   `evolOp_mulVec_modeVecA`, `evolOp_mulVec_modeVecB`.
-- `\label{linedep}` (lines 232–267): `CRWPath.not_linearIndependent_modeVecA_modeVecB_iff`.
+- `Lemma 4.2` (lines 232–267): `CRWPath.not_linearIndependent_modeVecA_modeVecB_iff`.
 
 ## Formalization Notes
 
@@ -51,7 +50,7 @@ In `Lemma 4.2` (`main.tex` line 233), the statement prints `\lambda_{n+1} = -1` 
 `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators Matrix
 
@@ -72,13 +71,13 @@ def IsIsospectralCoin : Prop :=
 
 /-- Definitional characterization of `CRWPath.IsIsospectralCoin`. -/
 theorem isIsospectralCoin_def :
-    w.IsIsospectralCoin ↔ ∀ x : Fin (n + 1), w.nu2 x = w.nu2 0 := Iff.rfl
+    w.IsIsospectralCoin ↔ ∀ x : Fin (n + 1), w.nu2 x = w.nu2 0 := by rfl
 
 /-- The common second coin eigenvalue `ν_2` under `IsIsospectralCoin`. -/
 def nu2Const : ℝ := w.nu2 0
 
 /-- Definitional expansion of `CRWPath.nu2Const`. -/
-theorem nu2Const_def : w.nu2Const = w.nu2 0 := rfl
+theorem nu2Const_def : w.nu2Const = w.nu2 0 := by rfl
 
 theorem nu2_eq_nu2Const {w : CRWPath n} (hiso : w.IsIsospectralCoin) (x : Fin (n + 1)) :
     w.nu2 x = w.nu2Const :=
@@ -96,12 +95,16 @@ theorem one_sub_nu2Const_pos : 0 < 1 - w.nu2Const := w.one_sub_nu2_pos 0
 
 theorem one_sub_nu2Const_ne_zero : 1 - w.nu2Const ≠ 0 := w.one_sub_nu2_ne_zero 0
 
-/-! ### 2. Mode Vectors `a_m`, `b_m = S a_m` and Action of `U` (`Eq. (4.1)`) -/
+/-! ### 2. Mode Vectors `a_m`, `b_m = S a_m` and Action of `U` (`Eq. (2)`) -/
 
 /-- Mode vector `a_m = ∑_{x=0}^n v_m(x) (|x⟩ ⊗ |w_2⟩)` in `StateSpace n`
 (line 212 of `main.tex`). -/
 def modeVecA (m : Fin (n + 1)) : StateSpace n :=
   tensorState (w.jacobiEigVec m) (fun _ ↦ rightEig2)
+
+/-- Definitional expansion of `CRWPath.modeVecA`. -/
+theorem modeVecA_def (m : Fin (n + 1)) :
+    w.modeVecA m = tensorState (w.jacobiEigVec m) (fun _ ↦ rightEig2) := by rfl
 
 /-- Shifted mode vector `b_m = S a_m` in `StateSpace n` (line 214 of `main.tex`). -/
 def modeVecB (m : Fin (n + 1)) : StateSpace n :=
@@ -109,11 +112,12 @@ def modeVecB (m : Fin (n + 1)) : StateSpace n :=
 
 /-- Definitional expansion of `CRWPath.modeVecB`. -/
 theorem modeVecB_def (m : Fin (n + 1)) :
-    w.modeVecB m = shiftOp n *ᵥ w.modeVecA m := rfl
+    w.modeVecB m = shiftOp n *ᵥ w.modeVecA m := by rfl
 
 @[simp]
 theorem modeVecA_apply (m : Fin (n + 1)) (x : Fin (n + 1)) (j : CoinDir) :
-    w.modeVecA m (x, j) = w.jacobiEigVec m x * rightEig2 j := rfl
+    w.modeVecA m (x, j) = w.jacobiEigVec m x * rightEig2 j := by
+  rw [modeVecA_def, tensorState_apply]
 
 @[simp]
 theorem modeVecB_apply (m : Fin (n + 1)) (s : Fin (n + 1) × CoinDir) :
@@ -156,7 +160,8 @@ theorem modeVecB_ne_zero (m : Fin (n + 1)) : w.modeVecB m ≠ 0 := by
 theorem coinOp_mulVec_modeVecA {w : CRWPath n} (hiso : w.IsIsospectralCoin) (m : Fin (n + 1)) :
     w.coinOp *ᵥ w.modeVecA m = w.nu2Const • w.modeVecA m := by
   ext ⟨x, j⟩
-  rw [w.coinOp_mulVec, Pi.smul_apply, smul_eq_mul, modeVecA_apply]
+  rw [w.coinOp_mulVec, Pi.smul_apply, smul_eq_mul]
+  simp only [modeVecA_apply]
   have hrow := congrFun (w.coinMat_mulVec_rightEig2 x) j
   rw [Matrix.mulVec, dotProduct, Pi.smul_apply, smul_eq_mul] at hrow
   have hnu : w.nu2 x = w.nu2Const := hiso x
@@ -246,7 +251,7 @@ theorem coinOp_mulVec_modeVecB {w : CRWPath n} (hiso : w.IsIsospectralCoin) (m :
     _ = (1 - w.nu2Const) * w.jacobiEigVal m * (w.jacobiEigVec m x * rightEig2 j) +
           w.modeVecB m (x, j) := by ring
 
-/-- **Equation (4.1)**: `U b_m = a_m + (1 - ν_2) λ_m b_m` under
+/-- **Equation (2)**: `U b_m = a_m + (1 - ν_2) λ_m b_m` under
 `Assumption 4.1`. -/
 theorem evolOp_mulVec_modeVecB {w : CRWPath n} (hiso : w.IsIsospectralCoin) (m : Fin (n + 1)) :
     w.evolOp *ᵥ w.modeVecB m =
@@ -301,7 +306,7 @@ theorem modeVecA_dot_modeVecB (m : Fin (n + 1)) :
         (v ⟨n, Nat.lt_succ_self n⟩) ^ 2 / 2 := by
       have hnotlt : ¬ (Fin.last n).1 < n := Nat.lt_irrefl n
       rw [modeVecA_apply, modeVecB_apply, shiftStep_R_of_not_lt (Fin.last n) hnotlt]
-      simp only [rightEig2_R, Fin.last, v]
+      simp only [modeVecA_apply, rightEig2_R, Fin.last, v]
       calc v ⟨n, Nat.lt_succ_self n⟩ * (-1 / Real.sqrt 2) *
               (v ⟨n, Nat.lt_succ_self n⟩ * (-1 / Real.sqrt 2))
           = (v ⟨n, Nat.lt_succ_self n⟩) ^ 2 * ((1 / Real.sqrt 2) * (1 / Real.sqrt 2)) := by ring
@@ -324,7 +329,7 @@ theorem modeVecA_dot_modeVecB (m : Fin (n + 1)) :
   rw [Finset.sum_add_distrib, hleft, hright]
   ring
 
-/-- Triangle + Cauchy-Schwarz + AM-GM bound `|(a_m, b_m)| ≤ 1` (`Eq. (4.5)`). -/
+/-- Triangle + Cauchy-Schwarz + AM-GM bound `|(a_m, b_m)| ≤ 1` (`Eq. (4)`). -/
 theorem abs_modeVecA_dot_modeVecB_le_one (m : Fin (n + 1)) :
     |w.modeVecA m ⬝ᵥ w.modeVecB m| ≤ 1 := by
   let v := w.jacobiEigVec m
@@ -383,9 +388,13 @@ theorem abs_modeVecA_dot_modeVecB_le_one (m : Fin (n + 1)) :
         rw [abs_of_nonneg hend_nn]
     _ ≤ 1 := by linarith
 
-/-- Alternating normalized vector `x ↦ (-1)^x / √(n + 1)` in `ℝ^{n+1}` (`Eq. (4.6)`). -/
+/-- Alternating normalized vector `x ↦ (-1)^x / √(n + 1)` in `ℝ^{n+1}` (`Eq. (7)`). -/
 def altJacobiVec (n : ℕ) (x : Fin (n + 1)) : ℝ :=
   (-1 : ℝ) ^ x.1 / Real.sqrt (n + 1)
+
+/-- Definitional expansion of `altJacobiVec`. -/
+theorem altJacobiVec_def (n : ℕ) (x : Fin (n + 1)) :
+    altJacobiVec n x = (-1 : ℝ) ^ x.1 / Real.sqrt (n + 1) := by rfl
 
 theorem sum_sq_altJacobiVec (n : ℕ) :
     ∑ x : Fin (n + 1), (altJacobiVec n x) ^ 2 = 1 := by
@@ -590,7 +599,7 @@ theorem jacobiEigVal_lt_one (m : Fin (n + 1)) :
       intro hk
       have hcur : |v ⟨x₀.1 - k, by omega⟩| = |v x₀| := ih (by omega)
       let y : Fin (n + 1) := ⟨x₀.1 - k, by omega⟩
-      have hy_val : y.1 = x₀.1 - k := rfl
+      have hy_val : y.1 = x₀.1 - k := by rfl
       have hy_pos : 0 < y.1 := by rw [hy_val]; exact Nat.sub_pos_of_lt hk
       have hy_lt : y.1 < n := by rw [hy_val]; exact lt_of_le_of_lt (Nat.sub_le x₀.1 k) hx₀_lt_n
       have hrow := congrFun hv_eig y
@@ -652,7 +661,9 @@ theorem jacobiEigVal_lt_one (m : Fin (n + 1)) :
 private lemma exists_jacobiEigVal_eq_of_symEigenvalue (i : Fin (n + 1)) :
     ∃ m : Fin (n + 1), w.jacobiEigVal m = w.symJacobiMat_isHermitian.eigenvalues i := by
   let ev := w.symJacobiMat_isHermitian.eigenvalues i
-  have hev : ev ∈ w.symEigFinset := Finset.mem_image_of_mem _ (Finset.mem_univ i)
+  have hev : ev ∈ w.symEigFinset := by
+    rw [symEigFinset_def]
+    exact Finset.mem_image_of_mem _ (Finset.mem_univ i)
   let k : Fin (n + 1) := (w.symEigFinset.orderIsoOfFin w.card_symEigFinset).symm ⟨ev, hev⟩
   refine ⟨⟨n - k.1, by omega⟩, ?_⟩
   have hk_idx : (⟨n - (n - k.1), by omega⟩ : Fin (n + 1)) = k := by ext; simp; omega
@@ -725,6 +736,40 @@ theorem jacobiEigVal_eq_neg_one_iff {m : Fin (n + 1)} :
     have hlt : m.1 < n := by have := m.2; have : m.1 ≠ n := fun h ↦ hne (Fin.ext h); omega
     linarith [w.neg_one_lt_jacobiEigVal_of_lt_last hlt]
   · rintro rfl; exact w.jacobiEigVal_last_eq_neg_one
+
+/-- With `v_n(0) > 0`, the minimum-eigenvalue normalized eigenvector `v_n` of `B` equals
+`altJacobiVec n` (`x ↦ (-1)^x / √(n + 1)`). -/
+theorem jacobiEigVec_last_eq_altJacobiVec :
+    w.jacobiEigVec ⟨n, Nat.lt_succ_self n⟩ = altJacobiVec n := by
+  have heig : w.jacobiMat *ᵥ altJacobiVec n =
+      w.jacobiEigVal ⟨n, Nat.lt_succ_self n⟩ • altJacobiVec n := by
+    rw [w.jacobiEigVal_last_eq_neg_one, w.jacobiMat_mulVec_altJacobiVec]
+    module
+  obtain ⟨c, hc⟩ := w.eq_smul_jacobiEigVec_of_mulVec_eq heig
+  have hcsq : c ^ 2 = 1 := by
+    have h1 := sum_sq_altJacobiVec n
+    rw [hc] at h1
+    simp only [Pi.smul_apply, smul_eq_mul, mul_pow] at h1
+    rw [← Finset.mul_sum, w.sum_sq_jacobiEigVec ⟨n, Nat.lt_succ_self n⟩, mul_one] at h1
+    exact h1
+  have hc0 : 0 < c := by
+    have h0 := congrFun hc 0
+    have halt0 : 0 < altJacobiVec n 0 := by
+      rw [altJacobiVec, Fin.val_zero, pow_zero]
+      positivity
+    have hv0 : 0 < w.jacobiEigVec ⟨n, Nat.lt_succ_self n⟩ 0 :=
+      w.jacobiEigVec_zero_pos ⟨n, Nat.lt_succ_self n⟩
+    rw [h0, Pi.smul_apply, smul_eq_mul] at halt0
+    exact pos_of_mul_pos_left halt0 hv0.le
+  have hc1 : c = 1 := by nlinarith
+  rw [hc, hc1, one_smul]
+
+/-- The alternating mode `a_{n+1}` equals `tensorState (altJacobiVec n) (fun _ ↦ rightEig2)`
+(`Theorem 4.4(3)`). -/
+theorem modeVecA_last_eq_altEigenVec :
+    w.modeVecA ⟨n, Nat.lt_succ_self n⟩ =
+      tensorState (altJacobiVec n) (fun _ ↦ rightEig2) := by
+  rw [modeVecA, w.jacobiEigVec_last_eq_altJacobiVec]
 
 /-- `b_m = a_m` whenever `λ_m = -1` (line 272 of `main.tex`). -/
 theorem modeVecB_eq_modeVecA_of_jacobiEigVal_eq_neg_one {m : Fin (n + 1)}

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Salman Ashraf, "Boundedness of $p$-adic
-   Hardy-Hilbert type integral operator on Block spaces", arXiv:2303.11652,
+   Hardy-Hilbert type integral operator on Block spaces", arXiv:2303.11652 (v1),
    https://arxiv.org/abs/2303.11652. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -41,7 +41,7 @@ measurability on $\mathbb{Q}_p \times \Omega$.
 ## Source correspondence
 
 * `main.tex` (Section 2.1 Definition 2.1, lines 210--218;
-  Section 2.3 Theorem 2.5, lines 307--326): finite-rank approximation supporting Theorem 2.5.
+  Section 2.3 Theorem 2.4, lines 307--326): finite-rank approximation supporting Theorem 2.4.
 
 ## Formalization Notes
 

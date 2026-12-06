@@ -16,10 +16,10 @@ public import PaperLib.LinearAlgebra.PiTensorProduct.KruskalTheorem
 # Parameter Identification for Basic and Low-Rank Models
 
 Formalization of Appendix B (Parameter Identification) of `arXiv:2307.06137v1`, establishing
-parameter identifiability for the basic regression model (`\label{eq:modif_basic}`) and the
-rank-$K$ low-rank regression model (`\label{eq:modif:low}`), together with genuine counterexamples
-and sharp repairs for both source discrepancies (`\label{eq:ident_cond_basic}` and
-`\label{rank_cond}`).
+parameter identifiability for the basic regression model (`draft_arXiv.tex:1348-1350`, Eq. (47))
+and the rank-$K$ low-rank regression model (`draft_arXiv.tex:1416-1421`), together with genuine
+counterexamples and sharp repairs for both source discrepancies (`draft_arXiv.tex:1319` and
+`draft_arXiv.tex:1423-1430`).
 
 ## Main declarations
 
@@ -37,8 +37,8 @@ and sharp repairs for both source discrepancies (`\label{eq:ident_cond_basic}` a
 - `errata_low_rank_twoK_kRank_le`: proof that the rank-$2K$ matrices $(B_1, B_2, B_3, B_4)$ always
   have Kruskal-rank sum $\le 4K + 2 < 4K + 3$ when $1 \le K$.
 - `errata_low_rank_ordinary_rank_counterexample`: counterexample in $\mathcal{B}_{\mathrm{low}}^*$
-  at $d_1 = 3, d_2 = 6, K = 3$ refuting `\label{rank_cond}` for `blockTensor4` under ordinary
-  `Matrix.rank`.
+  at $d_1 = 3, d_2 = 6, K = 3$ refuting the ordinary-rank condition (`draft_arXiv.tex:1423-1430`)
+  for `blockTensor4` under `Matrix.rank`.
 
 ## Source correspondence
 
@@ -58,12 +58,12 @@ open scoped Matrix
 
 namespace Papers.arxiv_2307_06137
 
-/-! ### 1. Basic Model Parameter Identification and Errata Counterexample -/
+/-! ### 1. Basic Model Parameter Identification and Discrepancy Counterexample -/
 
-/-- Source discrepancy counterexample for `\label{eq:ident_cond_basic}`: when $d_1 = 2$ and
-$d_2 = 1$, the literal upper column bound $p + 2 \le q \le d_2 + 1$ ($p.1 + 1 < q.1 \le 1$) is
-vacuous, so distinct tensors $B \ne B'$ in $\mathcal{B}$ induce identical operators `gammaAugMat B =
-gammaAugMat B'` on $\Xi_2$ via the symmetry $X.V_{0,1} = X.V_{1,0}$. -/
+/-- Source discrepancy counterexample for Appendix B.1 (`draft_arXiv.tex:1319`, Eq. (45)): when
+$d_1 = 2$ and $d_2 = 1$, the literal upper column bound $p + 2 \le q \le d_2 + 1$
+($p.1 + 1 < q.1 \le 1$) is vacuous, so distinct tensors $B \ne B'$ in $\mathcal{B}$ induce
+identical operators `gammaAugMat B = gammaAugMat B'` on $\Xi_2$ via $X.V_{0,1} = X.V_{1,0}$. -/
 theorem errata_basic_ident_upper_bound_counterexample :
     ∃ B B' : Tensor4 2 1,
       B ≠ B' ∧
@@ -180,10 +180,10 @@ private lemma gammaAugMat_xiSymBasis_offDiag {d₁ d₂ : ℕ} (C : Tensor4 d₁
   simp_rw [hsum_p]
   simp [hC0 j p.succ r s hgt]
 
-/-- Parameter identifiability for the basic regression model (`\label{eq:modif_basic}`): if two
-tensors $B, B' \in \mathcal{B}^*$ satisfy `IsIdentBasicTensor` (with repaired bound
-$p + 2 \le q \le d_1 + 1$) and induce the same operator `gammaAugMat` on all $X \in \Xi_{d_1}$,
-then $B = B'$. -/
+/-- Parameter identifiability for the basic regression model (Eq. (47),
+`draft_arXiv.tex:1348`): if two tensors $B, B' \in \mathcal{B}^*$ satisfy `IsIdentBasicTensor`
+(with repaired bound $p + 2 \le q \le d_1 + 1$) and induce the same operator `gammaAugMat` on
+all $X \in \Xi_{d_1}$, then $B = B'$. -/
 theorem basic_model_identifiable {d₁ d₂ : ℕ} {B B' : Tensor4 d₁ d₂}
     (hB : IsIdentBasicTensor B) (hB' : IsIdentBasicTensor B')
     (heq : ∀ X : XiSpace d₁, gammaAugMat B X = gammaAugMat B' X) :
@@ -239,7 +239,8 @@ private def twoKEquiv {K : ℕ} : Fin K ⊕ Fin K ≃ Fin (2 * K) where
     · exact Fin.ext (by dsimp; omega)
 
 /-- First mode rank-$2K$ factor matrix $B_1 = [A_1, A_1] \in \mathbb{R}^{d_1 \times 2K}$. -/
-@[expose] def twoKFactorB1 {d₁ K : ℕ} (A₁ : Matrix (Fin d₁) (Fin K) ℝ) :
+@[expose, nolint defsWithUnderscore]
+def twoKFactorB1 {d₁ K : ℕ} (A₁ : Matrix (Fin d₁) (Fin K) ℝ) :
     Matrix (Fin d₁) (Fin (2 * K)) ℝ :=
   Matrix.of fun p t ↦ if h : t.1 < K then A₁ p ⟨t.1, h⟩ else A₁ p ⟨t.1 - K, by omega⟩
 
@@ -261,7 +262,8 @@ theorem twoKFactorB1_apply_right {d₁ K : ℕ} (A₁ : Matrix (Fin d₁) (Fin K
   simp [twoKFactorB1, hnot]
 
 /-- Second mode rank-$2K$ factor matrix $B_2 = [A_2, A_2] \in \mathbb{R}^{(d_1+1) \times 2K}$. -/
-@[expose] def twoKFactorB2 {d₁ K : ℕ} (A₂ : Matrix (Fin (d₁ + 1)) (Fin K) ℝ) :
+@[expose, nolint defsWithUnderscore]
+def twoKFactorB2 {d₁ K : ℕ} (A₂ : Matrix (Fin (d₁ + 1)) (Fin K) ℝ) :
     Matrix (Fin (d₁ + 1)) (Fin (2 * K)) ℝ :=
   Matrix.of fun q t ↦ if h : t.1 < K then A₂ q ⟨t.1, h⟩ else A₂ q ⟨t.1 - K, by omega⟩
 
@@ -284,7 +286,8 @@ theorem twoKFactorB2_apply_right {d₁ K : ℕ} (A₂ : Matrix (Fin (d₁ + 1)) 
 
 /-- Third mode rank-$2K$ factor matrix $B_3 = [a_3^{(1)}, \dots, a_3^{(K)}, c^{(1)}, \dots,
 c^{(K)}] \in \mathbb{R}^{d_2 \times 2K}$, where $c^{(k)}[r] = a_4^{(k)}[r + 1]$. -/
-@[expose] def twoKFactorB3 {d₂ K : ℕ} (A₃ : Matrix (Fin d₂) (Fin K) ℝ)
+@[expose, nolint defsWithUnderscore]
+def twoKFactorB3 {d₂ K : ℕ} (A₃ : Matrix (Fin d₂) (Fin K) ℝ)
     (A₄ : Matrix (Fin (d₂ + 1)) (Fin K) ℝ) :
     Matrix (Fin d₂) (Fin (2 * K)) ℝ :=
   Matrix.of fun r t ↦ if h : t.1 < K then A₃ r ⟨t.1, h⟩ else A₄ r.succ ⟨t.1 - K, by omega⟩
@@ -309,7 +312,8 @@ theorem twoKFactorB3_apply_right {d₂ K : ℕ} (A₃ : Matrix (Fin d₂) (Fin K
 
 /-- Fourth mode rank-$2K$ factor matrix $B_4 = [(a_4^{(1)} + b^{(1)})/2, \dots,
 (a_4^{(K)} + b^{(K)})/2, d^{(1)}/2, \dots, d^{(K)}/2] \in \mathbb{R}^{(d_2+1) \times 2K}$. -/
-@[expose] def twoKFactorB4 {d₂ K : ℕ} (A₃ : Matrix (Fin d₂) (Fin K) ℝ)
+@[expose, nolint defsWithUnderscore]
+def twoKFactorB4 {d₂ K : ℕ} (A₃ : Matrix (Fin d₂) (Fin K) ℝ)
     (A₄ : Matrix (Fin (d₂ + 1)) (Fin K) ℝ) :
     Matrix (Fin (d₂ + 1)) (Fin (2 * K)) ℝ :=
   Matrix.of fun s t ↦
@@ -382,7 +386,8 @@ by grouping the output indices $(r, s)$ of `blockTensor4 A₁ A₂ A₃ A₄` ac
 component $k \in \mathrm{Fin}\,K$:
 $M_{(r, 0), k} = A_3[r, k] A_4[0, k]$ and
 $M_{(r, j+1), k} = (A_3[r, k] A_4[j+1, k] + A_3[j, k] A_4[r+1, k]) / 2$. -/
-@[expose] def symSliceFactor {d₂ K : ℕ} (A₃ : Matrix (Fin d₂) (Fin K) ℝ)
+@[expose, nolint defsWithUnderscore]
+def symSliceFactor {d₂ K : ℕ} (A₃ : Matrix (Fin d₂) (Fin K) ℝ)
     (A₄ : Matrix (Fin (d₂ + 1)) (Fin K) ℝ) :
     Matrix (Fin (d₂ * (d₂ + 1))) (Fin K) ℝ :=
   Matrix.of fun rs k ↦
@@ -467,7 +472,7 @@ private lemma factorCols_eq_of_symSliceFactor_col_eq {d₁ d₂ K : ℕ} [NeZero
     linarith
 
 /-- Parameter and factor-matrix identifiability for the rank-$K$ low-rank model
-(`\label{eq:modif:low}`): under first-row unit scaling (`IsScaledFactorMatrices`), last-row
+(`draft_arXiv.tex:1416-1421`): under first-row unit scaling (`IsScaledFactorMatrices`), last-row
 descending order (`IsOrderedFactorMatrices`), and (for $2 \le K$) the $3$-way Kruskal rank
 condition $\mathrm{kRank}(A_1) + \mathrm{kRank}(A_2) + \mathrm{kRank}(M) \ge 2K + 2$ on the
 symmetric-slice factor matrix $M = \mathrm{symSliceFactor}(A_3, A_4)$, the factor matrices
@@ -604,7 +609,7 @@ theorem low_rank_model_identifiable_of_kRank {d₁ d₂ K : ℕ} [NeZero d₁] [
       simp only [Matrix.col_apply, hσ_refl k] at h
       exact h.symm
 
-/-! ### 4. Source Discrepancies for `\label{rank_cond}` -/
+/-! ### 4. Source Discrepancies for the Appendix B.2 Rank Condition -/
 
 /-- Impossibility of the $4$-way Kruskal condition on the rank-$2K$ matrices
 `(twoKFactorB1 A₁, twoKFactorB2 A₂, twoKFactorB3 A₃ A₄, twoKFactorB4 A₃ A₄)`:
@@ -650,10 +655,10 @@ theorem errata_low_rank_twoK_kRank_le {d₁ d₂ K : ℕ} (hK : 1 ≤ K)
     simpa using Matrix.kRank_le_card (twoKFactorB4 A₃ A₄)
   omega
 
-/-- Source discrepancy counterexample for `\label{rank_cond}`: at $d_1 = 3, d_2 = 6, K = 3$
-(satisfying $1 \le K \le \min(d_1, d_2)$), there exist two distinct tuples $(A_1, A_2, A_3, A_4)$
-and $(A_1', A_2', A_3', A_4')$ inside $\mathcal{B}_{\mathrm{low}}^*$ (both satisfying
-`IsScaledFactorMatrices`, `IsOrderedFactorMatrices`, and ordinary matrix-rank sum
+/-- Source discrepancy counterexample for Appendix B.2 (`draft_arXiv.tex:1423-1430`): at
+$d_1 = 3, d_2 = 6, K = 3$ (satisfying $1 \le K \le \min(d_1, d_2)$), there exist two distinct tuples
+$(A_1, A_2, A_3, A_4)$ and $(A_1', A_2', A_3', A_4')$ inside $\mathcal{B}_{\mathrm{low}}^*$ (both
+satisfying `IsScaledFactorMatrices`, `IsOrderedFactorMatrices`, and ordinary matrix-rank sum
 $\mathrm{rank}(B_1) + \mathrm{rank}(B_2) + \mathrm{rank}(B_3) + \mathrm{rank}(B_4) = 1 + 2 + 6 + 6
 = 15 = 4K + 3$) that induce the exact same tensor
 `blockTensor4 A₁ A₂ A₃ A₄ = blockTensor4 A₁' A₂' A₃' A₄'` with $A_3 \neq A_3'$ and

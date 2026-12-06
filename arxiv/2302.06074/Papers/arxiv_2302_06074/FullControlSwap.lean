@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xian Wu Lvzhou Li, "Asymptotically optimal
-   synthesis of reversible circuits", arXiv:2302.06074, https://arxiv.org/abs/2302.06074, DOI:
+   synthesis of reversible circuits", arXiv:2302.06074v1, https://arxiv.org/abs/2302.06074, DOI:
    https://doi.org/10.1016/j.ic.2024.105235. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -17,23 +17,23 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Zero-Ancilla `C^{n-1} NOT` Gates and Two-State Swaps (Lemma 3 `m = n - 1` and Lemma 4)
+# Zero-Ancilla `C^{n-1} NOT` Gates and Two-State Swaps (Lemma 4 `m = n - 1` and Lemma 5)
 
-This module completes Lemma 3 (`\label{costofCNOT}`, `main.tex:200-212`) for the zero-ancilla
-`C^{n-1} NOT` gate via Barenco Lemma 7.5 (`O(n^2)` elementary gates, exact global phase `1` over
-`mainGateLibrary n` and up to global phase over `sec4GateLibrary`) and proves Lemma 4
-(`\label{lemma2.2}`, `main.tex:221-242`) for swapping any two distinct basis states `a ≠ b`.
+This module completes Lemma 4 (`main.tex:200-212`) for the zero-ancilla `C^{n-1} NOT` gate via
+Barenco Lemma 7.5 (`O(n^2)` elementary gates, exact global phase `1` over `mainGateLibrary n`
+and up to global phase over `sec4GateLibrary`) and proves Lemma 5 (`main.tex:221-242`) for
+swapping any two distinct basis states `a ≠ b`.
 
 ## Main results
 
 * `Papers.arxiv_2302_06074.mcnot_cost_full_main`,
   `Papers.arxiv_2302_06074.generalMcnot_cost_full_main`: exact `O(n^2)` zero-ancilla
-  `C^{n-1} NOT` and general `C^{n-1} NOT` over `mainGateLibrary n` (Lemma 3).
+  `C^{n-1} NOT` and general `C^{n-1} NOT` over `mainGateLibrary n` (Lemma 4).
 * `Papers.arxiv_2302_06074.generalMcnot_cost_full_sec4`: up-to-global-phase `O(n^2)` zero-ancilla
   general `C^{n-1} NOT` over `sec4GateLibrary`.
 * `Papers.arxiv_2302_06074.swap_two_states_main`,
-  `Papers.arxiv_2302_06074.swap_two_states_sec4`: **Lemma 4** (`\label{lemma2.2}`,
-  `main.tex:221-242`) swapping any two distinct basis states `a ≠ b` in `O(n^2)` elementary gates.
+  `Papers.arxiv_2302_06074.swap_two_states_sec4`: **Lemma 5** (`main.tex:221-242`) swapping any
+  two distinct basis states `a ≠ b` in `O(n^2)` elementary gates.
 -/
 
 namespace Papers.arxiv_2302_06074
@@ -632,9 +632,9 @@ private lemma ctrlV_sec4_aux {n : ℕ} :
             rw [hM_comm, hM_sq, hevalrec]
             simp only [hA', hnot, ↓reduceIte, smul_smul, hphase_eq]
 
-/-! ### Lemma 3 (zero-ancilla `C^{n-1} NOT`, `main.tex:200-212`) -/
+/-! ### Lemma 4 (zero-ancilla `C^{n-1} NOT`, `main.tex:200-212`) -/
 
-/-- **Lemma 3 (Part 2, `C^{n-1} NOT`, `main.tex:200-207`)**: over `mainGateLibrary n` (`n ≥ 1`),
+/-- **Lemma 4 (Part 2, `C^{n-1} NOT`, `main.tex:200-207`)**: over `mainGateLibrary n` (`n ≥ 1`),
 any `C^{n-1} NOT` gate is implemented exactly (zero ancillas, exact global phase `1`) in at most
 `40 * n ^ 2` elementary gates. -/
 theorem mcnot_cost_full_main {n : ℕ} (hn : 1 ≤ n) (cs : Fin (n - 1) ↪ Fin n) (t : Fin n)
@@ -675,7 +675,7 @@ theorem mcnot_cost_full_main {n : ℕ} (hn : 1 ≤ n) (cs : Fin (n - 1) ↪ Fin 
       · subst hi; simp [mcnotPerm_apply, hall]
       · simp [mcnotPerm_apply, hi]
 
-/-- **Lemma 3 (Part 2, general `C^{n-1} NOT`, `main.tex:200-212`)**: over `mainGateLibrary n`
+/-- **Lemma 4 (Part 2, general `C^{n-1} NOT`, `main.tex:200-212`)**: over `mainGateLibrary n`
 (`n ≥ 1`), any general `C^{n-1} NOT` gate is implemented exactly in at most `42 * n ^ 2` gates. -/
 theorem generalMcnot_cost_full_main {n : ℕ} (hn : 1 ≤ n) (cs : Fin (n - 1) ↪ Fin n)
     (pol : Fin (n - 1) → Bool) (t : Fin n) (ht : t ∉ Set.range cs) :
@@ -687,7 +687,7 @@ theorem generalMcnot_cost_full_main {n : ℕ} (hn : 1 ≤ n) (cs : Fin (n - 1) �
   have hsub : n - 1 ≤ n := Nat.sub_le n 1
   exact ⟨D, hLD, by nlinarith, hcompD⟩
 
-/-- Section 4 companion of Lemma 3 (`C^{n-1} NOT`, up to global phase): over `sec4GateLibrary`
+/-- Section 4 companion of Lemma 4 (`C^{n-1} NOT`, up to global phase): over `sec4GateLibrary`
 (`n ≥ 1`), any general `C^{n-1} NOT` gate is implemented up to global phase in at most `62 * n ^ 2`
 elementary gates. -/
 theorem generalMcnot_cost_full_sec4 {n : ℕ} (hn : 1 ≤ n) (cs : Fin (n - 1) ↪ Fin n)
@@ -733,7 +733,7 @@ theorem generalMcnot_cost_full_sec4 {n : ℕ} (hn : 1 ≤ n) (cs : Fin (n - 1) �
     have hsub : n - 1 ≤ n := Nat.sub_le n 1
     exact ⟨D, hLD, by nlinarith, hcompD⟩
 
-/-! ### Lemma 4 (`\label{lemma2.2}`, `main.tex:221-242`): swapping two distinct basis states -/
+/-! ### Lemma 5 (`main.tex:221-242`): swapping two distinct basis states -/
 
 private lemma fanoutCnot_circuit {n : ℕ} (t : Fin n) (mask : Fin n → Bool) (hmt : mask t = false) :
     ∃ (E : Circuit n) (e : Equiv.Perm (Fin n → Bool)),
@@ -902,7 +902,7 @@ private lemma swap_two_states_aux {n : ℕ} (a b : Fin n → Bool) (hab : a ≠ 
       have h2 : e x ≠ e b := fun h ↦ hxb (e.injective h)
       rw [Equiv.swap_apply_of_ne_of_ne h1 h2, Equiv.swap_apply_of_ne_of_ne hxa hxb, he_sq]
 
-/-- **Lemma 4 (`\label{lemma2.2}`, `main.tex:221-242`)**: for any two distinct `n`-bit strings
+/-- **Lemma 5 (`main.tex:221-242`)**: for any two distinct `n`-bit strings
 `a ≠ b`, there exists an `n`-qubit circuit over `mainGateLibrary n` of length at most `44 * n ^ 2`
 that exactly swaps `|a⟩` and `|b⟩` and fixes every other basis state. -/
 theorem swap_two_states_main {n : ℕ} (a b : Fin n → Bool) (hab : a ≠ b) :
@@ -924,7 +924,7 @@ theorem swap_two_states_main {n : ℕ} (a b : Fin n → Bool) (hab : a ≠ b) :
   · rw [← hperm]
     exact (hcompE.append hcompM).append hcompE
 
-/-- **Lemma 4 (Section 4 gate library companion)**: for any two distinct `n`-bit strings `a ≠ b`,
+/-- **Lemma 5 (Section 4 gate library companion)**: for any two distinct `n`-bit strings `a ≠ b`,
 there exists an `n`-qubit circuit over `sec4GateLibrary` of length at most `64 * n ^ 2` computing
 `Equiv.swap a b` up to global phase (hence with deterministic measurement outcome `Equiv.swap a b x`
 on every basis state `|x⟩`). -/

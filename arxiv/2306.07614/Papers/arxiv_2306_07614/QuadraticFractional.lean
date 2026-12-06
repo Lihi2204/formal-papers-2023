@@ -61,6 +61,7 @@ open Filter InnerProductSpace Matrix Set
 open scoped ContDiff Gradient NNReal RealInnerProductSpace Topology
 
 /-- Open halfspace `E = {x ∈ ℝ^m | 0 < ⟪b, x⟫ + d}` of positive fractional denominator. -/
+@[nolint defsWithUnderscore]
 def qfpHalfspace {m : ℕ} (b : EuclideanSpace ℝ (Fin m)) (d : ℝ) :
     Set (EuclideanSpace ℝ (Fin m)) := {x | 0 < ⟪b, x⟫_ℝ + d}
 
@@ -117,6 +118,7 @@ theorem isProperPotential_and_lsc_charIndicator_qfpBox (m : ℕ) :
     VariationalAnalysis.lowerSemicontinuous_charIndicator_iff.2 (isClosed_qfpBox m)⟩
 
 /-- Quadratic fractional objective `f(x) = (xᵀ M x + aᵀ x + c) / (bᵀ x + d)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def quadFracObj {m : ℕ} (M : Matrix (Fin m) (Fin m) ℝ)
     (a b : EuclideanSpace ℝ (Fin m)) (c d : ℝ) (x : EuclideanSpace ℝ (Fin m)) : ℝ :=
   (⟪x, WithLp.toLp 2 (M *ᵥ x.ofLp)⟫_ℝ + ⟪a, x⟫_ℝ + c) / (⟪b, x⟫_ℝ + d)
@@ -150,6 +152,7 @@ theorem continuousOn_quadFracObj {m : ℕ} (M : Matrix (Fin m) (Fin m) ℝ)
 
 /-- Domain-guarded `x`-block objective `ι_{C ∩ E}(x) + f(x)` in `EReal`, returning `⊤` outside
 `qfpBox m ∩ qfpHalfspace b d` so `/ 0` and `-∞` blowup outside the feasible domain are excluded. -/
+@[nolint defsWithUnderscore]
 noncomputable def qfpRegX {m : ℕ} (M : Matrix (Fin m) (Fin m) ℝ)
     (a b : EuclideanSpace ℝ (Fin m)) (c d : ℝ) (x : EuclideanSpace ℝ (Fin m)) : EReal :=
   VariationalAnalysis.charIndicator (qfpBox m ∩ qfpHalfspace b d) x +
@@ -239,6 +242,7 @@ theorem isCoercive_qfpRegX {m : ℕ} (M : Matrix (Fin m) (Fin m) ℝ)
   exact le_top
 
 /-- Quadratic-penalty splitting coupling `Q(x, y) = (γ / 2) ‖x - y‖²` on `TwoBlockSpace`. -/
+@[nolint defsWithUnderscore]
 noncomputable def qfpCoupling {m : ℕ} (γ : ℝ)
     (z : TwoBlockSpace (EuclideanSpace ℝ (Fin m)) (EuclideanSpace ℝ (Fin m))) : ℝ :=
   (γ / 2) * ‖twoBlockFst z - twoBlockSnd z‖ ^ 2
@@ -362,6 +366,7 @@ theorem lipschitz_gradient_qfpCoupling {m : ℕ} {γ : ℝ} (hγ : 0 < γ) :
 
 /-- Domain-guarded quadratic-penalty splitting objective
 `ι_{C ∩ E}(x) + f(x) + (γ / 2) ‖x - y‖² + ι_C(y)` in `EReal`. -/
+@[nolint defsWithUnderscore]
 noncomputable def qfpSplitObj {m : ℕ} (M : Matrix (Fin m) (Fin m) ℝ)
     (a b : EuclideanSpace ℝ (Fin m)) (c d γ : ℝ) (x y : EuclideanSpace ℝ (Fin m)) : EReal :=
   qfpRegX M a b c d x + (((γ / 2) * ‖x - y‖ ^ 2 : ℝ) : EReal) +
@@ -508,6 +513,7 @@ theorem isMinOn_qfpSplitObj_iff {m : ℕ} (M : Matrix (Fin m) (Fin m) ℝ)
     · rw [qfpSplitObj_of_notMem_left _ _ _ _ _ _ h1]; exact le_top
 
 /-- Two-step inertial Bregman `x`-subproblem objective. -/
+@[nolint defsWithUnderscore]
 noncomputable def qfpXSubObj {m : ℕ} (f φ₁ : EuclideanSpace ℝ (Fin m) → ℝ)
     (γ α₁ α₂ : ℝ) (xCurr yCurr xPrev xPrev2 x : EuclideanSpace ℝ (Fin m)) : ℝ :=
   f x + ⟪x, γ • (xCurr - yCurr)⟫_ℝ + bregmanDivergence φ₁ x xCurr +
@@ -526,6 +532,7 @@ theorem qfpXSubObj_def {m : ℕ} (f φ₁ : EuclideanSpace ℝ (Fin m) → ℝ)
   simp [qfpXSubObj_def]
 
 /-- Optimality predicate for the `x`-subproblem over `domX`. -/
+@[nolint defsWithUnderscore]
 def IsQfpXSubproblemSol {m : ℕ} (domX : Set (EuclideanSpace ℝ (Fin m)))
     (f φ₁ : EuclideanSpace ℝ (Fin m) → ℝ) (γ α₁ α₂ : ℝ)
     (xCurr yCurr xPrev xPrev2 xNext : EuclideanSpace ℝ (Fin m)) : Prop :=
@@ -663,6 +670,7 @@ theorem isMinOn_tiBPALMXSubObj_qfp_iff {m : ℕ} {M : Matrix (Fin m) (Fin m) ℝ
     · rw [hobj_not x hx]; exact le_top
 
 /-- Finite part of the two-step inertial Bregman `y`-subproblem objective on `qfpBox m`. -/
+@[nolint defsWithUnderscore]
 noncomputable def qfpYSubObj {m : ℕ} (φ₂ : EuclideanSpace ℝ (Fin m) → ℝ)
     (γ β₁ β₂ : ℝ) (xNext yCurr yPrev yPrev2 y : EuclideanSpace ℝ (Fin m)) : ℝ :=
   ⟪y, γ • (yCurr - xNext)⟫_ℝ + bregmanDivergence φ₂ y yCurr +
@@ -681,6 +689,7 @@ theorem qfpYSubObj_def {m : ℕ} (φ₂ : EuclideanSpace ℝ (Fin m) → ℝ)
   simp [qfpYSubObj_def]
 
 /-- Optimality predicate for the `y`-subproblem over `qfpBox m`. -/
+@[nolint defsWithUnderscore]
 def IsQfpYSubproblemSol {m : ℕ} (φ₂ : EuclideanSpace ℝ (Fin m) → ℝ)
     (γ β₁ β₂ : ℝ) (xNext yCurr yPrev yPrev2 yNext : EuclideanSpace ℝ (Fin m)) : Prop :=
   yNext ∈ qfpBox m ∧ ∀ y ∈ qfpBox m,
@@ -781,6 +790,7 @@ theorem isMinOn_tiBPALMYSubObj_qfp_iff {m : ℕ} {φ₂ : EuclideanSpace ℝ (Fi
 
 /-- A function `f : E → ℝ` is pseudoconvex on `S` if `0 ≤ Df(x)(y - x)` implies `f x ≤ f y` for all
 `x, y ∈ S`. -/
+@[nolint defsWithUnderscore]
 def IsPseudoconvexOn {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (S : Set E) (f : E → ℝ) : Prop :=
   ∀ x ∈ S, ∀ y ∈ S, 0 ≤ fderiv ℝ f x (y - x) → f x ≤ f y

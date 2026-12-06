@@ -10,7 +10,6 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2305_05799.RidgeAndRC
 public import Papers.arxiv_2305_05799.SeeingDouble
 
 import PaperLib.Analysis.ODE.NonlinearComparison
@@ -22,6 +21,7 @@ import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Papers.arxiv_2305_05799.FloquetAndSymmetry
 import Papers.arxiv_2305_05799.OrbitGeometry
+import Papers.arxiv_2305_05799.RidgeAndRC
 import Papers.arxiv_2305_05799.Witnesses
 
 /-!
@@ -50,8 +50,8 @@ Flynn, Tsachouridis, and Amann, *Seeing double with a multifunctional reservoir 
 
 ## Source correspondence (`MAIN_rev2_2.tex`)
 
-* `\label{ssec:SD_symm}`, Eqs. (B1)–(B3): `witness_symmetry_kills_square_finTwo`.
-* `\label{sssec:W1W2pmxcen}`, Eqs. (B4)–(B9):
+* Appendix B.1 (lines 950–982), Eqs. (B1)–(B3): `witness_symmetry_kills_square_finTwo`.
+* Appendix B.3 (lines 1030–1060), Eqs. (B4)–(B9):
   `witness_pmxcen_parity_finTwo`.
 
 ## Formalization notes
@@ -150,7 +150,7 @@ private lemma exists_periodic_openLoop_finTwo {u : ℝ → EuclideanSpace ℝ (F
     nlinarith
   obtain ⟨r, hr_per_sol, -⟩ := ODE.exists_isNonautPeriodicODESol_closedBall_of_inner_nonpos
     (by norm_num : (0 : ℝ) < 2) Real.two_pi_pos hf_per hf_cont hf_lip hf_inward
-  refine ⟨r, hr_per_sol.1, fun t i ↦ ?_, hr_per_sol.2⟩
+  refine ⟨r, hr_per_sol.1, fun t ↦ mem_openUnitCube.mpr fun i ↦ ?_, hr_per_sol.2⟩
   let g : ℝ → ℝ := fun s ↦ r s i
   have hg_cont : Continuous g :=
     (EuclideanSpace.proj i).continuous.comp
@@ -625,14 +625,15 @@ theorem witness_symmetry_kills_square_finTwo :
         exact Real.antitoneOn_cos ⟨by linarith [hs.2], by linarith [hs.1, Real.pi_pos]⟩
           ⟨by linarith [Real.pi_pos], by linarith [Real.pi_pos]⟩ (by linarith [hs.1])
       exact cos_pi_div_four_gt_seven_tenths.trans_le hc
-    have hx_gt : -1 < x s := (abs_lt.mp (hcubeA s 0)).1
+    have hx_gt : -1 < x s := (abs_lt.mp (mem_openUnitCube.mp (hcubeA s) 0)).1
     linarith
   have hle_exp := exp_five_mul_sub_le (y := x)
     (f := fun s ↦ Real.tanh (x s / 2 + Real.cos s)) (-(Real.pi / 4)) 0 (1 / 6)
     (by linarith [Real.pi_pos]) hx_deriv
     fun s hs ↦ (tanh_one_fifth_gt.trans (Real.tanh_strictMono (hcos_lb s hs))).le
   have hx0_pos : 0 < x 0 := by
-    have hx_neg : -1 < x (-(Real.pi / 4)) := (abs_lt.mp (hcubeA (-(Real.pi / 4)) 0)).1
+    have hx_neg : -1 < x (-(Real.pi / 4)) :=
+      (abs_lt.mp (mem_openUnitCube.mp (hcubeA (-(Real.pi / 4))) 0)).1
     have hexp_lt : Real.exp (-(5 * (0 - -(Real.pi / 4)))) < 1 / 18 := by
       rw [show -(5 * (0 - -(Real.pi / 4))) = -(5 * Real.pi / 4) by ring]
       exact exp_neg_five_pi_div_four_lt
@@ -668,8 +669,8 @@ theorem witness_symmetry_kills_square_finTwo :
   have hWlin_ne : readoutLinear Wout ≠ 0 := by
     intro h0; apply hW_ne; ext d s
     rcases s with j | j
-    · exact congrFun (congrFun h0 d) j
-    · exact congrFun (congrFun hWsq d) j
+    · simpa [readoutLinear_apply] using congrArg (fun A : Matrix (Fin 2) (Fin 2) ℝ ↦ A d j) h0
+    · simpa [readoutSquare_apply] using congrArg (fun A : Matrix (Fin 2) (Fin 2) ℝ ↦ A d j) hWsq
   exact ⟨rA, rB, hpA, hpB, hcubeA, hcubeB,
     fun t ↦ (hderivA t).congr_deriv (openLoopField_two_fifths_half_win_eq _ t _).symm,
     fun t ↦ (hderivB t).congr_deriv (openLoopField_two_fifths_half_win_eq _ t _).symm,
@@ -1143,8 +1144,8 @@ theorem witness_pmxcen_parity_finTwo :
     intro hsq0
     let x : ℝ → ℝ := fun t ↦ rA_pos t 0
     let y : ℝ → ℝ := fun t ↦ rA_pos t 1
-    have hx_bnd : ∀ t : ℝ, |x t| < 1 := fun t ↦ hcA_pos t 0
-    have hy_bnd : ∀ t : ℝ, |y t| < 1 := fun t ↦ hcA_pos t 1
+    have hx_bnd : ∀ t : ℝ, |x t| < 1 := fun t ↦ mem_openUnitCube.mp (hcA_pos t) 0
+    have hy_bnd : ∀ t : ℝ, |y t| < 1 := fun t ↦ mem_openUnitCube.mp (hcA_pos t) 1
     have hx_per : Function.Periodic x (2 * Real.pi) := fun t ↦ by
       dsimp [x]; rw [hpA_pos t]
     have hx_deriv : ∀ s : ℝ, HasDerivAt x

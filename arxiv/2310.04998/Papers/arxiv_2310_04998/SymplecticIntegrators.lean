@@ -17,6 +17,8 @@ import Mathlib.Analysis.Calculus.FDeriv.Add
 import Mathlib.Analysis.Calculus.FDeriv.Linear
 import Mathlib.Analysis.Calculus.FDeriv.Mul
 import Mathlib.Analysis.Calculus.FDeriv.Prod
+import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
+import Mathlib.Topology.Order.IntermediateValue
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith
@@ -33,58 +35,49 @@ McLachlan–Verwer–Vandekerckhove concatenated fourth-order composition method
 standard Lean axioms.
 
 ## Main declarations
-- `Papers.«arxiv-2310.04998».forestRuthX`, `Papers.«arxiv-2310.04998».forestRuthC`,
-  `Papers.«arxiv-2310.04998».forestRuthD`, `Papers.«arxiv-2310.04998».forestRuthStep`,
-  `Papers.«arxiv-2310.04998».forestRuthLiteralStep`, `Papers.«arxiv-2310.04998».forestRuthWeights`,
-  `Papers.«arxiv-2310.04998».forestRuth_theta_inv_eq`,
-  `Papers.«arxiv-2310.04998».forestRuth_yoshida_cubic_eq_zero`,
-  `Papers.«arxiv-2310.04998».forestRuthStep_eq_splittingStep`,
-  `Papers.«arxiv-2310.04998».forestRuthStep_neg_self`,
-  `Papers.«arxiv-2310.04998».isSymplecticFDerivAt_forestRuthStep`,
-  `Papers.«arxiv-2310.04998».forestRuth_algebra_order_four`,
-  `Papers.«arxiv-2310.04998».forestRuth_linear_order_four`.
-- `Papers.«arxiv-2310.04998».pefrlXi`, `Papers.«arxiv-2310.04998».pefrlLambda`,
-  `Papers.«arxiv-2310.04998».pefrlChi`, `Papers.«arxiv-2310.04998».pefrlParamStep`,
-  `Papers.«arxiv-2310.04998».pefrlStep`, `Papers.«arxiv-2310.04998».pefrlLiteralStep`,
-  `Papers.«arxiv-2310.04998».pefrlParamStep_neg_self`,
-  `Papers.«arxiv-2310.04998».isSymplecticFDerivAt_pefrlParamStep`,
-  `Papers.«arxiv-2310.04998».pefrlParam_linear_order_two`,
-  `Papers.«arxiv-2310.04998».pefrlParam_linear_order_four_iff`,
-  `Papers.«arxiv-2310.04998».pefrl_order_four_residual_lt`,
-  `Papers.«arxiv-2310.04998».pefrlLiteralStep_ne_equilibrium`,
-  `Papers.«arxiv-2310.04998».not_isSymplecticFDerivAt_pefrlLiteralStep`.
-- `Papers.«arxiv-2310.04998».leapfrogHalfStep`, `Papers.«arxiv-2310.04998».sympEulerA`,
-  `Papers.«arxiv-2310.04998».sympEulerB`, `Papers.«arxiv-2310.04998».compConcatStep`,
-  `Papers.«arxiv-2310.04998».compLiteralOscillatorStep`,
-  `Papers.«arxiv-2310.04998».compConcatStep_eq_sympEuler_fold`,
-  `Papers.«arxiv-2310.04998».comp4Alpha`, `Papers.«arxiv-2310.04998».comp4Beta`,
-  `Papers.«arxiv-2310.04998».comp4Step`, `Papers.«arxiv-2310.04998».comp4Step_neg_self`,
-  `Papers.«arxiv-2310.04998».isSymplecticFDerivAt_comp4Step`,
-  `Papers.«arxiv-2310.04998».comp4Step_linear_order_four`.
+- Forest–Ruth: `forestRuthX`, `forestRuthC`, `forestRuthD`, `forestRuthStep`,
+  `forestRuthLiteralStep`, `forestRuthWeights`, `forestRuth_theta_inv_eq`,
+  `forestRuth_yoshida_cubic_eq_zero`, `forestRuthStep_eq_splittingStep`, `forestRuthStep_neg_self`,
+  `isSymplecticFDerivAt_forestRuthStep`, `forestRuth_algebra_order_four`,
+  `forestRuth_linear_order_four`, `leapfrogKDK_hasSmoothLocalOrder_two`,
+  `forestRuthStep_hasSmoothLocalOrder_four`.
+- PEFRL: `pefrlXi`, `pefrlLambda`, `pefrlChi`, `pefrlParamStep`, `pefrlStep`, `pefrlLiteralStep`,
+  `pefrlParamStep_neg_self`, `isSymplecticFDerivAt_pefrlParamStep`, `pefrlParam_linear_order_two`,
+  `pefrlParam_linear_order_four_iff`, `pefrl_order_four_residual_lt`,
+  `fullSplittingJet4_pefrlParamWeights`, `pefrlParamStep_hasSmoothLocalOrder_two`,
+  `pefrlParamStep_hasSmoothLocalOrder_four_of_polys`, `exists_pefrlOrderPolys_eq_zero`,
+  `pefrlStep_hasSmoothLocalOrder_two`, `pefrlStep_nonlinear_jet4_residual_lt`,
+  `pefrlStep_iteratedDeriv_sub_ode_norm_le`, `pefrlLiteralStep_ne_equilibrium`,
+  `not_isSymplecticFDerivAt_pefrlLiteralStep`.
+- Composition: `leapfrogHalfStep`, `sympEulerA`, `sympEulerB`, `compConcatStep`,
+  `compLiteralOscillatorStep`, `compConcatStep_eq_sympEuler_fold`, `comp4Alpha`, `comp4Beta`,
+  `comp4Step`, `comp4Step_neg_self`, `isSymplecticFDerivAt_comp4Step`,
+  `comp4Step_linear_order_four`, `fullSplittingJet4_comp4Weights`,
+  `comp4Step_hasSmoothLocalOrder_four`.
 
-## Source correspondence
-- `SymplecticMethods_Report.tex`:
-  - Section 3.2, lines 263–270 (Forest–Ruth scheme, Eq. 32): `forestRuthX`, `forestRuthC`,
-    `forestRuthD`, `forestRuthStep`, `forestRuthLiteralStep`, `forestRuthWeights`,
-    `forestRuth_theta_inv_eq`, `forestRuth_yoshida_cubic_eq_zero`, `forestRuthX_pos`,
-    `forestRuthC_one_neg`, `forestRuthD_one_neg`, `driftCount_forestRuthWeights`,
-    `forestRuthStep_neg_self`, `isSymplecticFDerivAt_forestRuthStep`,
-    `forestRuth_algebra_order_four`, `forestRuth_linear_order_four`.
-  - Section 3.2, lines 272–280 (PEFRL scheme, Eq. 33): `pefrlXi`, `pefrlLambda`, `pefrlChi`,
-    `pefrlParamStep`, `pefrlStep`, `pefrlLiteralStep`, `pefrlParamWeights`,
-    `driftCount_pefrlParamWeights`, `pefrlParamStep_neg_self`,
-    `isSymplecticFDerivAt_pefrlParamStep`, `pefrlParam_linear_order_two`,
-    `pefrlParam_linear_order_four_iff`, `pefrl_order_four_residual_lt`.
-  - Section 3.3, lines 282–299 (Leapfrog & composition schemes, Eqs. 34–36): `leapfrogHalfStep`,
-    `leapfrogHalfStep_conj_eq_splittingStep_kdk`, `sympEulerA`, `sympEulerB`, `compConcatStep`,
-    `compLiteralOscillatorStep`, `compConcatStep_eq_sympEuler_fold`, `comp4Alpha`, `comp4Beta`,
-    `comp4Step`, `comp4Step_neg_self`, `isSymplecticFDerivAt_comp4Step`,
-    `comp4Step_linear_order_four`.
-  See `README.md` (`## Formalization Notes`) for notes on Eqs. (32)–(36), PEFRL substeps, and
-  time-reversibility.
+## Source correspondence (`SymplecticMethods_Report.tex`)
+- Section 3.2, lines 263–270 (Forest–Ruth, Eq. 32): `forestRuthX`, `forestRuthC`, `forestRuthD`,
+  `forestRuthStep`, `forestRuthLiteralStep`, `forestRuthWeights`, `forestRuth_theta_inv_eq`,
+  `forestRuth_yoshida_cubic_eq_zero`, `forestRuthX_pos`, `forestRuthC_one_neg`,
+  `forestRuthD_one_neg`, `driftCount_forestRuthWeights`, `forestRuthStep_neg_self`,
+  `isSymplecticFDerivAt_forestRuthStep`, `forestRuth_algebra_order_four`,
+  `forestRuth_linear_order_four`, `forestRuthStep_hasSmoothLocalOrder_four`.
+- Section 3.2, lines 272–280 (PEFRL, Eq. 33): `pefrlXi`, `pefrlLambda`, `pefrlChi`,
+  `pefrlParamStep`, `pefrlStep`, `pefrlLiteralStep`, `pefrlParamWeights`,
+  `driftCount_pefrlParamWeights`, `pefrlParamStep_neg_self`, `isSymplecticFDerivAt_pefrlParamStep`,
+  `pefrlParam_linear_order_two`, `pefrlParam_linear_order_four_iff`,
+  `pefrl_order_four_residual_lt`, `pefrlParamStep_hasSmoothLocalOrder_two`,
+  `pefrlParamStep_hasSmoothLocalOrder_four_of_polys`, `exists_pefrlOrderPolys_eq_zero`,
+  `pefrlStep_nonlinear_jet4_residual_lt`, `pefrlStep_iteratedDeriv_sub_ode_norm_le`.
+- Section 3.3, lines 282–299 (Leapfrog & composition, Eqs. 34–36): `leapfrogHalfStep`,
+  `leapfrogHalfStep_conj_eq_splittingStep_kdk`, `sympEulerA`, `sympEulerB`, `compConcatStep`,
+  `compLiteralOscillatorStep`, `compConcatStep_eq_sympEuler_fold`, `comp4Alpha`, `comp4Beta`,
+  `comp4Step`, `comp4Step_neg_self`, `isSymplecticFDerivAt_comp4Step`,
+  `comp4Step_linear_order_four`, `comp4Step_hasSmoothLocalOrder_four`.
+See `README.md` (`## Formalization Notes`) for notes on Eqs. (32)–(36) and time-reversibility.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2310_04998
 
@@ -97,29 +90,29 @@ noncomputable def forestRuthX : ℝ :=
   ((2 : ℝ) ^ (1 / 3 : ℝ) + (2 : ℝ) ^ (-(1 / 3 : ℝ)) - 1) / 6
 
 lemma forestRuthX_def :
-    forestRuthX = ((2 : ℝ) ^ (1 / 3 : ℝ) + (2 : ℝ) ^ (-(1 / 3 : ℝ)) - 1) / 6 := rfl
+    forestRuthX = ((2 : ℝ) ^ (1 / 3 : ℝ) + (2 : ℝ) ^ (-(1 / 3 : ℝ)) - 1) / 6 := by rfl
 
 /-- Four-stage velocity-update coefficients `c = ![x + 1/2, -x, -x, x + 1/2]` of Forest–Ruth. -/
 noncomputable def forestRuthC : Fin 4 → ℝ :=
   ![forestRuthX + 1 / 2, -forestRuthX, -forestRuthX, forestRuthX + 1 / 2]
 
 lemma forestRuthC_def :
-    forestRuthC = ![forestRuthX + 1 / 2, -forestRuthX, -forestRuthX, forestRuthX + 1 / 2] := rfl
+    forestRuthC = ![forestRuthX + 1 / 2, -forestRuthX, -forestRuthX, forestRuthX + 1 / 2] := by rfl
 
-@[simp, grind =] lemma forestRuthC_zero : forestRuthC 0 = forestRuthX + 1 / 2 := rfl
-@[simp, grind =] lemma forestRuthC_one : forestRuthC 1 = -forestRuthX := rfl
-@[simp, grind =] lemma forestRuthC_two : forestRuthC 2 = -forestRuthX := rfl
-@[simp, grind =] lemma forestRuthC_three : forestRuthC 3 = forestRuthX + 1 / 2 := rfl
+@[simp, grind =] lemma forestRuthC_zero : forestRuthC 0 = forestRuthX + 1 / 2 := by rfl
+@[simp, grind =] lemma forestRuthC_one : forestRuthC 1 = -forestRuthX := by rfl
+@[simp, grind =] lemma forestRuthC_two : forestRuthC 2 = -forestRuthX := by rfl
+@[simp, grind =] lemma forestRuthC_three : forestRuthC 3 = forestRuthX + 1 / 2 := by rfl
 
 /-- Four-stage force-update coefficients `d = ![2x + 1, -4x - 1, 2x + 1, 0]` of Forest–Ruth. -/
 noncomputable def forestRuthD : Fin 4 → ℝ :=
   ![2 * forestRuthX + 1, -4 * forestRuthX - 1, 2 * forestRuthX + 1, 0]
 lemma forestRuthD_def :
-    forestRuthD = ![2 * forestRuthX + 1, -4 * forestRuthX - 1, 2 * forestRuthX + 1, 0] := rfl
-@[simp, grind =] lemma forestRuthD_zero : forestRuthD 0 = 2 * forestRuthX + 1 := rfl
-@[simp, grind =] lemma forestRuthD_one : forestRuthD 1 = -4 * forestRuthX - 1 := rfl
-@[simp, grind =] lemma forestRuthD_two : forestRuthD 2 = 2 * forestRuthX + 1 := rfl
-@[simp, grind =] lemma forestRuthD_three : forestRuthD 3 = 0 := rfl
+    forestRuthD = ![2 * forestRuthX + 1, -4 * forestRuthX - 1, 2 * forestRuthX + 1, 0] := by rfl
+@[simp, grind =] lemma forestRuthD_zero : forestRuthD 0 = 2 * forestRuthX + 1 := by rfl
+@[simp, grind =] lemma forestRuthD_one : forestRuthD 1 = -4 * forestRuthX - 1 := by rfl
+@[simp, grind =] lemma forestRuthD_two : forestRuthD 2 = 2 * forestRuthX + 1 := by rfl
+@[simp, grind =] lemma forestRuthD_three : forestRuthD 3 = 0 := by rfl
 
 private lemma rpow_two_third_cubed : ((2 : ℝ) ^ (1 / 3 : ℝ)) ^ 3 = 2 := by
   rw [← Real.rpow_natCast, ← Real.rpow_mul (by norm_num : (0 : ℝ) ≤ 2)]; norm_num
@@ -191,7 +184,7 @@ noncomputable def forestRuthStep {U V : Type*} [AddCommGroup U] [AddCommGroup V]
 lemma forestRuthStep_def {U V : Type*} [AddCommGroup U] [AddCommGroup V] [Module ℝ U] [Module ℝ V]
     (vel : V → U) (force : U → V) (dt : ℝ) (z : U × V) : forestRuthStep vel force dt z =
       Fin.foldl 4 (fun w i ↦ let uNext := w.1 + (forestRuthC i * dt) • vel w.2
-        (uNext, w.2 + (forestRuthD i * dt) • force uNext)) z := rfl
+        (uNext, w.2 + (forestRuthD i * dt) • force uNext)) z := by rfl
 
 /-- Literal sign-printed Forest–Ruth update `u_{i+1} = u_i - c_i * dt • v_i`,
 `v_{i+1} = v_i + d_i * dt • F(u_{i+1})` on `E × E` (`vel v = -v`). -/
@@ -199,10 +192,10 @@ noncomputable def forestRuthLiteralStep {E : Type*} [AddCommGroup E] [Module ℝ
     (F : E → E) (dt : ℝ) (z : E × E) : E × E := forestRuthStep (fun v ↦ -v) F dt z
 lemma forestRuthLiteralStep_def {E : Type*} [AddCommGroup E] [Module ℝ E]
     (F : E → E) (dt : ℝ) (z : E × E) :
-    forestRuthLiteralStep F dt z = forestRuthStep (fun v ↦ -v) F dt z := rfl
+    forestRuthLiteralStep F dt z = forestRuthStep (fun v ↦ -v) F dt z := by rfl
 @[simp, grind =] lemma forestRuthLiteralStep_apply {E : Type*} [AddCommGroup E] [Module ℝ E]
     (F : E → E) (dt : ℝ) (z : E × E) :
-    forestRuthLiteralStep F dt z = forestRuthStep (fun v ↦ -v) F dt z := rfl
+    forestRuthLiteralStep F dt z = forestRuthStep (fun v ↦ -v) F dt z := by rfl
 
 /-- Seven-stage palindromic splitting weight list `[c_0, d_0, c_1, d_1, c_2, d_2, c_3]` of
 Forest–Ruth (`d_3 = 0` omitted). -/
@@ -211,12 +204,12 @@ noncomputable def forestRuthWeights : List (ℝ ⊕ ℝ) :=
     [forestRuthD 0, forestRuthD 1, forestRuthD 2]
 lemma forestRuthWeights_def : forestRuthWeights = SeparableSplitting.sbabStages
     [forestRuthC 0, forestRuthC 1, forestRuthC 2, forestRuthC 3]
-    [forestRuthD 0, forestRuthD 1, forestRuthD 2] := rfl
+    [forestRuthD 0, forestRuthD 1, forestRuthD 2] := by rfl
 /-- Explicit 7-stage expansion of `forestRuthWeights`. -/
 theorem forestRuthWeights_eq : forestRuthWeights =
     [Sum.inr (forestRuthC 0), Sum.inl (forestRuthD 0), Sum.inr (forestRuthC 1),
      Sum.inl (forestRuthD 1), Sum.inr (forestRuthC 2), Sum.inl (forestRuthD 2),
-     Sum.inr (forestRuthC 3)] := rfl
+     Sum.inr (forestRuthC 3)] := by rfl
 
 /-- Exact representation of `forestRuthStep` as `SeparableSplitting.splittingStep`. -/
 theorem forestRuthStep_eq_splittingStep {U V : Type*} [AddCommGroup U] [AddCommGroup V]
@@ -310,10 +303,8 @@ theorem forestRuthLiteralStep_first_order_neg (dt : ℝ) :
     set x := forestRuthX
     have hx2_lt : x ^ 2 < 1 / 16 := by nlinarith [sq_nonneg x]
     have hx4 : x ^ 4 < 1 / 256 := by nlinarith [sq_nonneg x]
-    have hx2 : 0 ≤ x ^ 2 := sq_nonneg x
-    have hx3 : 0 ≤ x ^ 3 := pow_nonneg hx_pos.le 3
-    have hx6 : 0 ≤ x ^ 6 := pow_nonneg hx_pos.le 6
-    have hx7 : 0 ≤ x ^ 7 := pow_nonneg hx_pos.le 7
+    have hx2 : 0 ≤ x ^ 2 := sq_nonneg x; have hx3 : 0 ≤ x ^ 3 := pow_nonneg hx_pos.le 3
+    have hx6 : 0 ≤ x ^ 6 := pow_nonneg hx_pos.le 6; have hx7 : 0 ≤ x ^ 7 := pow_nonneg hx_pos.le 7
     ring_nf; linarith
   · rw [forestRuthLiteralStep_def, forestRuthStep_eq_splittingStep, forestRuthWeights_eq]
     simp only [SeparableSplitting.splittingStep_cons, SeparableSplitting.splittingStep_nil,
@@ -326,14 +317,11 @@ theorem forestRuthLiteralStep_first_order_neg (dt : ℝ) :
     have hx3 : x ^ 3 < 1 / 64 := by nlinarith [sq_nonneg x]
     have hx4 : x ^ 4 < 1 / 256 := by nlinarith [sq_nonneg x]
     have hx5 : x ^ 5 < 1 / 1024 := by
-      have h : x ^ 5 = x ^ 4 * x := by ring
-      rw [h]; nlinarith [pow_nonneg hx_pos.le 4]
+      rw [show x ^ 5 = x ^ 4 * x by ring]; nlinarith [pow_nonneg hx_pos.le 4]
     have hx6 : x ^ 6 < 1 / 4096 := by
-      have h : x ^ 6 = x ^ 4 * x ^ 2 := by ring
-      rw [h]; nlinarith [pow_nonneg hx_pos.le 4, sq_nonneg x]
+      rw [show x ^ 6 = x ^ 4 * x ^ 2 by ring]; nlinarith [pow_nonneg hx_pos.le 4, sq_nonneg x]
     have hx7 : x ^ 7 < 1 / 16384 := by
-      have h : x ^ 7 = x ^ 6 * x := by ring
-      rw [h]; nlinarith [pow_nonneg hx_pos.le 6]
+      rw [show x ^ 7 = x ^ 6 * x by ring]; nlinarith [pow_nonneg hx_pos.le 6]
     ring_nf; linarith
   · rw [forestRuthLiteralStep_def, forestRuthStep_eq_splittingStep,
       forestRuthStep_eq_splittingStep, forestRuthWeights_eq]
@@ -383,6 +371,79 @@ theorem forestRuth_linear_order_four {E : Type*} [NormedAddCommGroup E] [NormedS
   rw [forestRuthStep_eq_splittingStep]
   exact splittingStep_sub_blockTaylor4_of_jet4 L_v L_u forestRuthWeights
     splittingJet4_forestRuthWeights dt z
+
+section NonlinearOrder
+open scoped ContDiff
+
+/-- **Nonlinear Second-Order Local Accuracy of Staggered Leapfrog**: for arbitrary $C^\infty$
+`vel, force : E → E`, the KDK leapfrog splitting `splittingStep force vel leapfrogKDKWeights` has
+global smooth local order `2` for `fun z ↦ (vel z.2, force z.1)` on `E × E`. -/
+theorem leapfrogKDK_hasSmoothLocalOrder_two {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {vel force : E → E} (hvel : ContDiff ℝ ∞ vel) (hforce : ContDiff ℝ ∞ force) :
+    SymmetricComposition.HasSmoothLocalOrderFor (fun z : E × E ↦ (vel z.2, force z.1)) 2
+      (fun dt z ↦ SeparableSplitting.splittingStep force vel
+        SeparableSplitting.leapfrogKDKWeights dt z) := by
+  refine splittingStep_hasSmoothLocalOrder_of_series hvel hforce _ 2 ?_
+  intro w hw1 hw2
+  rw [splittingSeriesCoeff_eq_fullSplittingJet4 _ w hw1 (by omega)]
+  exact fullSplittingJet4_leapfrogKDK_eval2 w hw1 hw2
+
+private lemma forestRuthStep_eq_composeStep_yoshida {U V : Type*} [AddCommGroup U]
+    [AddCommGroup V] [Module ℝ U] [Module ℝ V] (vel : V → U) (force : U → V) (dt : ℝ)
+    (z : U × V) :
+    forestRuthStep vel force dt z =
+      SymmetricComposition.composeStep
+        (SeparableSplitting.splittingStep force vel SeparableSplitting.leapfrogKDKWeights)
+        (SymmetricComposition.yoshidaTripleWeights 1) dt z := by
+  have hα : (2 - Real.rpow 2 ((1 : ℝ) / ((2 * 1 + 1 : ℕ) : ℝ)))⁻¹ = forestRuthD 0 := by
+    have h13 : ((1 : ℝ) / ((2 * 1 + 1 : ℕ) : ℝ)) = 1 / 3 := by norm_num
+    change (2 - (2 : ℝ) ^ ((1 : ℝ) / ((2 * 1 + 1 : ℕ) : ℝ)))⁻¹ = forestRuthD 0
+    rw [h13, forestRuthD_zero]; exact inv_eq_of_mul_eq_one_right forestRuth_theta_inv_eq
+  have hβ : 1 - 2 * forestRuthD 0 = forestRuthD 1 := by rw [forestRuthD_zero, forestRuthD_one]; ring
+  have hc0 : (1 / 2 : ℝ) * (forestRuthD 0 * dt) = forestRuthC 0 * dt := by
+    rw [forestRuthC_zero, forestRuthD_zero]; ring
+  have hc1 : forestRuthC 0 * dt + (1 / 2 : ℝ) * (forestRuthD 1 * dt) = forestRuthC 1 * dt := by
+    rw [forestRuthC_zero, forestRuthC_one, forestRuthD_one]; ring
+  have hc2 : (1 / 2 : ℝ) * (forestRuthD 1 * dt) + forestRuthC 0 * dt = forestRuthC 2 * dt := by
+    rw [forestRuthC_zero, forestRuthC_two, forestRuthD_one]; ring
+  have hc3 : forestRuthC 3 = forestRuthC 0 := by rw [forestRuthC_three, forestRuthC_zero]
+  have hd2 : forestRuthD 2 = forestRuthD 0 := by rfl
+  rw [SymmetricComposition.yoshidaTripleWeights, SymmetricComposition.composeStep_cons,
+    SymmetricComposition.composeStep_cons, SymmetricComposition.composeStep_cons,
+    SymmetricComposition.composeStep_nil, hα, hβ]
+  simp only [SeparableSplitting.splittingStep_leapfrogKDK, forestRuthStep_eq_splittingStep,
+    forestRuthWeights_eq, SeparableSplitting.splittingStep_cons,
+    SeparableSplitting.splittingStep_nil, SeparableSplitting.elemStage_inl,
+    SeparableSplitting.elemStage_inr, SeparableSplitting.driftStep_def,
+    SeparableSplitting.kickStep_def]
+  have hsmul : ∀ (a b : ℝ) (v u : U), (u + a • v) + b • v = u + (a + b) • v :=
+    fun a b v u ↦ by rw [add_assoc, ← add_smul]
+  rw [hc0]; simp only [hsmul, hc1, hc2, hc3, hd2]
+
+/-- **Nonlinear Fourth-Order Local Accuracy of Forest–Ruth**: for arbitrary $C^\infty$
+`vel, force : E → E`, `forestRuthStep vel force` has global smooth local order `4` for
+`fun z ↦ (vel z.2, force z.1)` on `E × E`. -/
+theorem forestRuthStep_hasSmoothLocalOrder_four {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {vel force : E → E} (hvel : ContDiff ℝ ∞ vel) (hforce : ContDiff ℝ ∞ force) :
+    SymmetricComposition.HasSmoothLocalOrderFor (fun z : E × E ↦ (vel z.2, force z.1)) 4
+      (fun dt z ↦ forestRuthStep vel force dt z) := by
+  have hcd : ContDiff ℝ ∞ (Function.uncurry
+      (SeparableSplitting.splittingStep force vel SeparableSplitting.leapfrogKDKWeights)) :=
+    contDiff_splittingStep hvel hforce _
+  have hord := SymmetricComposition.HasSmoothLocalOrderFor.composeStep_of_yoshidaSuzuki
+    (n := 1) le_rfl hcd (fun w ↦ SeparableSplitting.splittingStep_zero force vel _ w)
+    (fun h w ↦ SeparableSplitting.isTimeSymmetricWeights_leapfrogKDKWeights.splittingStep_neg_self
+      force vel h w)
+    (leapfrogKDK_hasSmoothLocalOrder_two hvel hforce)
+    (SymmetricComposition.isYoshidaSuzukiWeights_yoshidaTripleWeights (n := 1) le_rfl)
+  have hfn : SymmetricComposition.composeStep
+        (SeparableSplitting.splittingStep force vel SeparableSplitting.leapfrogKDKWeights)
+        (SymmetricComposition.yoshidaTripleWeights 1) =
+      fun dt z ↦ forestRuthStep vel force dt z :=
+    funext fun dt ↦ funext fun z ↦ (forestRuthStep_eq_composeStep_yoshida vel force dt z).symm
+  simpa only [show (2 * 1 + 2 : ℕ) = 4 from rfl, hfn] using hord
+
+end NonlinearOrder
 end ForestRuth
 
 /-! ### 3. Position-Extended Forest–Ruth-Like (PEFRL) Integrator (Section 3.2, Eq. 33) -/
@@ -391,15 +452,15 @@ section PEFRL
 
 /-- Omelyan–Mryglod–Folk PEFRL outer drift parameter `ξ = +0.1644986515575760`. -/
 noncomputable def pefrlXi : ℝ := 1644986515575760 / 10000000000000000
-lemma pefrlXi_def : pefrlXi = 1644986515575760 / 10000000000000000 := rfl
+lemma pefrlXi_def : pefrlXi = 1644986515575760 / 10000000000000000 := by rfl
 
 /-- Omelyan–Mryglod–Folk PEFRL interior kick parameter `λ = -0.02094333910398989`. -/
 noncomputable def pefrlLambda : ℝ := -2094333910398989 / 100000000000000000
-lemma pefrlLambda_def : pefrlLambda = -2094333910398989 / 100000000000000000 := rfl
+lemma pefrlLambda_def : pefrlLambda = -2094333910398989 / 100000000000000000 := by rfl
 
 /-- Omelyan–Mryglod–Folk PEFRL intermediate drift parameter `χ = +1.235692651138917`. -/
 noncomputable def pefrlChi : ℝ := 1235692651138917 / 1000000000000000
-lemma pefrlChi_def : pefrlChi = 1235692651138917 / 1000000000000000 := rfl
+lemma pefrlChi_def : pefrlChi = 1235692651138917 / 1000000000000000 := by rfl
 
 /-- Strictly negative PEFRL interior kick weight `pefrlLambda < 0` (backward substep). -/
 theorem pefrlLambda_neg : pefrlLambda < 0 := by rw [pefrlLambda_def]; norm_num
@@ -428,7 +489,7 @@ lemma pefrlParamStep_def {U V : Type*} [AddCommGroup U] [AddCommGroup V]
       let u3 := u2 + ((1 - 2 * (χ + ξ)) * dt) • vel v2; let v3 := v2 + (lam * dt) • force u3
       let u4 := u3 + (χ * dt) • vel v3
       let vNext := v3 + (((1 - 2 * lam) / 2) * dt) • force u4
-      (u4 + (ξ * dt) • vel vNext, vNext) := rfl
+      (u4 + (ξ * dt) • vel vNext, vNext) := by rfl
 
 /-- Repaired explicit PEFRL one-step integrator specialized to
 `(pefrlXi, pefrlLambda, pefrlChi)`. -/
@@ -437,10 +498,10 @@ noncomputable def pefrlStep {U V : Type*} [AddCommGroup U] [AddCommGroup V]
   pefrlParamStep pefrlXi pefrlLambda pefrlChi vel force dt z
 lemma pefrlStep_def {U V : Type*} [AddCommGroup U] [AddCommGroup V] [Module ℝ U] [Module ℝ V]
     (vel : V → U) (force : U → V) (dt : ℝ) (z : U × V) :
-    pefrlStep vel force dt z = pefrlParamStep pefrlXi pefrlLambda pefrlChi vel force dt z := rfl
+    pefrlStep vel force dt z = pefrlParamStep pefrlXi pefrlLambda pefrlChi vel force dt z := by rfl
 @[simp, grind =] lemma pefrlStep_apply {U V : Type*} [AddCommGroup U] [AddCommGroup V]
     [Module ℝ U] [Module ℝ V] (vel : V → U) (force : U → V) (dt : ℝ) (z : U × V) :
-    pefrlStep vel force dt z = pefrlParamStep pefrlXi pefrlLambda pefrlChi vel force dt z := rfl
+    pefrlStep vel force dt z = pefrlParamStep pefrlXi pefrlLambda pefrlChi vel force dt z := by rfl
 
 /-- Nine-stage palindromic splitting weight list of the parametric PEFRL scheme. -/
 noncomputable def pefrlParamWeights (ξ lam χ : ℝ) : List (ℝ ⊕ ℝ) :=
@@ -448,12 +509,12 @@ noncomputable def pefrlParamWeights (ξ lam χ : ℝ) : List (ℝ ⊕ ℝ) :=
     [(1 - 2 * lam) / 2, lam, lam, (1 - 2 * lam) / 2]
 lemma pefrlParamWeights_def (ξ lam χ : ℝ) : pefrlParamWeights ξ lam χ =
     SeparableSplitting.sbabStages [ξ, χ, 1 - 2 * (χ + ξ), χ, ξ]
-      [(1 - 2 * lam) / 2, lam, lam, (1 - 2 * lam) / 2] := rfl
+      [(1 - 2 * lam) / 2, lam, lam, (1 - 2 * lam) / 2] := by rfl
 /-- Explicit 9-stage expansion of `pefrlParamWeights`. -/
 theorem pefrlParamWeights_eq (ξ lam χ : ℝ) : pefrlParamWeights ξ lam χ =
     [Sum.inr ξ, Sum.inl ((1 - 2 * lam) / 2), Sum.inr χ, Sum.inl lam,
      Sum.inr (1 - 2 * (χ + ξ)), Sum.inl lam, Sum.inr χ,
-     Sum.inl ((1 - 2 * lam) / 2), Sum.inr ξ] := rfl
+     Sum.inl ((1 - 2 * lam) / 2), Sum.inr ξ] := by rfl
 
 /-- Exact bridge between `pefrlParamStep` and `SeparableSplitting.splittingStep`. -/
 theorem pefrlParamStep_eq_splittingStep {U V : Type*} [AddCommGroup U] [AddCommGroup V]
@@ -526,17 +587,17 @@ theorem isSymplecticFDerivAt_pefrlStep {E : Type*} [NormedAddCommGroup E]
 noncomputable def pefrlOrderPoly1 (ξ lam χ : ℝ) : ℝ :=
   ξ * (1 - ξ) + 2 * lam * χ * (1 - χ - 2 * ξ) - 1 / 6
 lemma pefrlOrderPoly1_def (ξ lam χ : ℝ) :
-    pefrlOrderPoly1 ξ lam χ = ξ * (1 - ξ) + 2 * lam * χ * (1 - χ - 2 * ξ) - 1 / 6 := rfl
+    pefrlOrderPoly1 ξ lam χ = ξ * (1 - ξ) + 2 * lam * χ * (1 - χ - 2 * ξ) - 1 / 6 := by rfl
 @[simp, grind =] lemma pefrlOrderPoly1_apply (ξ lam χ : ℝ) :
-    pefrlOrderPoly1 ξ lam χ = ξ * (1 - ξ) + 2 * lam * χ * (1 - χ - 2 * ξ) - 1 / 6 := rfl
+    pefrlOrderPoly1 ξ lam χ = ξ * (1 - ξ) + 2 * lam * χ * (1 - χ - 2 * ξ) - 1 / 6 := by rfl
 
 /-- Second cubic fourth-order condition polynomial `1/12 - ξ/2 - 2λ^2χ` of PEFRL
 (governing the `B A B` word). -/
 noncomputable def pefrlOrderPoly2 (ξ lam χ : ℝ) : ℝ := 1 / 12 - ξ / 2 - 2 * lam ^ 2 * χ
 lemma pefrlOrderPoly2_def (ξ lam χ : ℝ) :
-    pefrlOrderPoly2 ξ lam χ = 1 / 12 - ξ / 2 - 2 * lam ^ 2 * χ := rfl
+    pefrlOrderPoly2 ξ lam χ = 1 / 12 - ξ / 2 - 2 * lam ^ 2 * χ := by rfl
 @[simp, grind =] lemma pefrlOrderPoly2_apply (ξ lam χ : ℝ) :
-    pefrlOrderPoly2 ξ lam χ = 1 / 12 - ξ / 2 - 2 * lam ^ 2 * χ := rfl
+    pefrlOrderPoly2 ξ lam χ = 1 / 12 - ξ / 2 - 2 * lam ^ 2 * χ := by rfl
 
 /-- Closed-form degree-4 word jet of `pefrlParamWeights ξ lam χ`: orders 1 and 2 match `exp`
 identically, and order-4 residuals are half the sum of the two order-3 residuals. -/
@@ -633,6 +694,160 @@ theorem pefrl_order_four_residual_lt :
   rw [pefrlOrderPoly1_def, pefrlOrderPoly2_def, pefrlXi_def, pefrlLambda_def, pefrlChi_def]
   constructor <;> (rw [abs_lt]; constructor <;> norm_num)
 
+section NonlinearPEFRL
+open scoped ContDiff Topology
+
+/-- Full 30-word degree-`≤ 4` Lie-series jet of `pefrlParamWeights ξ lam χ` expressed
+explicitly in terms of `p1 = pefrlOrderPoly1 ξ lam χ` and `p2 = pefrlOrderPoly2 ξ lam χ`. -/
+theorem fullSplittingJet4_pefrlParamWeights (ξ lam χ : ℝ) :
+    fullSplittingJet4 (pefrlParamWeights ξ lam χ) =
+      let p1 := pefrlOrderPoly1 ξ lam χ; let p2 := pefrlOrderPoly2 ξ lam χ
+      { cA := 1, cB := 1, cAA := 1 / 2, cAB := 1 / 2, cBA := 1 / 2, cBB := 1 / 2
+        cAAA := 1 / 6, cAAB := 1 / 6 - p1 / 2, cABA := 1 / 6 + p1, cABB := 1 / 6 - p2 / 2
+        cBAA := 1 / 6 - p1 / 2, cBAB := 1 / 6 + p2, cBBA := 1 / 6 - p2 / 2, cBBB := 1 / 6
+        cAAAA := 1 / 24, cAAAB := 1 / 24 - p1 / 4, cAABA := 1 / 24 + p1 / 4
+        cAABB := 1 / 24 - (p1 + p2) / 4, cABAA := 1 / 24 + p1 / 4
+        cABAB := 1 / 24 + (p1 + p2) / 2, cABBA := 1 / 24 - p2 / 2, cABBB := 1 / 24 - p2 / 4
+        cBAAA := 1 / 24 - p1 / 4, cBAAB := 1 / 24 - p1 / 2, cBABA := 1 / 24 + (p1 + p2) / 2
+        cBABB := 1 / 24 + p2 / 4, cBBAA := 1 / 24 - (p1 + p2) / 4, cBBAB := 1 / 24 + p2 / 4
+        cBBBA := 1 / 24 - p2 / 4, cBBBB := 1 / 24 } := by
+  have h2 : algebraMap ℚ ℝ (1 / 2) = 1 / 2 := by norm_num
+  have h6 : algebraMap ℚ ℝ (1 / 6) = 1 / 6 := by norm_num
+  have h24 : algebraMap ℚ ℝ (1 / 24) = 1 / 24 := by norm_num
+  rw [pefrlParamWeights_eq, pefrlOrderPoly1_def, pefrlOrderPoly2_def]
+  simp only [fullSplittingJet4_inl, fullSplittingJet4_inr, fullSplittingJet4_nil,
+    FullSplittingJet4.consB_def, FullSplittingJet4.consA_def, FullSplittingJet4.zero_def,
+    h2, h6, h24]
+  congr 1 <;> ring
+
+/-- **Unconditional Nonlinear Second-Order Accuracy of PEFRL**: for all real parameters
+`ξ, lam, χ` and all $C^\infty$ `vel, force : E → E`, `pefrlParamStep ξ lam χ vel force` has
+global smooth local order `2` for `fun z ↦ (vel z.2, force z.1)` on `E × E`. -/
+theorem pefrlParamStep_hasSmoothLocalOrder_two (ξ lam χ : ℝ) {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] {vel force : E → E} (hvel : ContDiff ℝ ∞ vel)
+    (hforce : ContDiff ℝ ∞ force) :
+    SymmetricComposition.HasSmoothLocalOrderFor (fun z : E × E ↦ (vel z.2, force z.1)) 2
+      (fun dt z ↦ pefrlParamStep ξ lam χ vel force dt z) := by
+  have hfn : (fun dt z ↦ pefrlParamStep ξ lam χ vel force dt z) =
+      fun dt z ↦ SeparableSplitting.splittingStep force vel (pefrlParamWeights ξ lam χ) dt z :=
+    funext fun dt ↦ funext fun z ↦ pefrlParamStep_eq_splittingStep ξ lam χ vel force dt z
+  rw [hfn]; refine splittingStep_hasSmoothLocalOrder_of_series hvel hforce _ 2 ?_
+  intro w hw1 hw2
+  rw [splittingSeriesCoeff_eq_fullSplittingJet4 _ w hw1 (by omega),
+    fullSplittingJet4_pefrlParamWeights]
+  exact FullSplittingJet4.eval_eq_of_deg2 rfl rfl rfl rfl rfl rfl w hw1 hw2
+
+/-- **Nonlinear Fourth-Order Accuracy of Parametric PEFRL**: whenever `(ξ, lam, χ)` satisfies
+`pefrlOrderPoly1 ξ lam χ = 0` and `pefrlOrderPoly2 ξ lam χ = 0`, `pefrlParamStep ξ lam χ`
+achieves global smooth local order `4` on every $C^\infty$ separable Hamiltonian system
+`u_t = vel v`, `v_t = force u`. -/
+theorem pefrlParamStep_hasSmoothLocalOrder_four_of_polys {ξ lam χ : ℝ}
+    (hp1 : pefrlOrderPoly1 ξ lam χ = 0) (hp2 : pefrlOrderPoly2 ξ lam χ = 0)
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {vel force : E → E}
+    (hvel : ContDiff ℝ ∞ vel) (hforce : ContDiff ℝ ∞ force) :
+    SymmetricComposition.HasSmoothLocalOrderFor (fun z : E × E ↦ (vel z.2, force z.1)) 4
+      (fun dt z ↦ pefrlParamStep ξ lam χ vel force dt z) := by
+  have hfn : (fun dt z ↦ pefrlParamStep ξ lam χ vel force dt z) =
+      fun dt z ↦ SeparableSplitting.splittingStep force vel (pefrlParamWeights ξ lam χ) dt z :=
+    funext fun dt ↦ funext fun z ↦ pefrlParamStep_eq_splittingStep ξ lam χ vel force dt z
+  rw [hfn]; refine splittingStep_hasSmoothLocalOrder_four_of_fullJet4 hvel hforce _ ?_
+  rw [fullSplittingJet4_pefrlParamWeights, hp1, hp2, fullSplittingJet4Target_real_eq]
+  simp
+
+/-- **Exact Root Existence (Non-Vacuity Witness) for PEFRL**: fixing `χ = pefrlChi`, the 4th-order
+PEFRL polynomial system `pefrlOrderPoly1 ξ lam χ = 0 ∧ pefrlOrderPoly2 ξ lam χ = 0` admits an
+exact solution `(ξ, lam, χ)` with `0 < ξ`, `lam < 0`, and `0 < χ`. -/
+theorem exists_pefrlOrderPolys_eq_zero :
+    ∃ ξ lam χ : ℝ, pefrlOrderPoly1 ξ lam χ = 0 ∧ pefrlOrderPoly2 ξ lam χ = 0 ∧
+      0 < ξ ∧ lam < 0 ∧ 0 < χ := by
+  let ξFn : ℝ → ℝ := fun lam ↦ 1 / 6 - 4 * lam ^ 2 * pefrlChi
+  let g : ℝ → ℝ := fun lam ↦ pefrlOrderPoly1 (ξFn lam) lam pefrlChi
+  have hab : (-21 / 1000 : ℝ) ≤ -208 / 10000 := by norm_num
+  have hcont : ContinuousOn g (Set.Icc (-21 / 1000 : ℝ) (-208 / 10000)) :=
+    (show Continuous g by dsimp [g, ξFn, pefrlOrderPoly1]; fun_prop).continuousOn
+  have ha : (0 : ℝ) ≤ g (-21 / 1000) := by dsimp [g, ξFn]; rw [pefrlChi_def]; norm_num
+  have hb : g (-208 / 10000) ≤ 0 := by dsimp [g, ξFn]; rw [pefrlChi_def]; norm_num
+  obtain ⟨lam, hmem, hlam⟩ := intermediate_value_Icc' hab hcont ⟨hb, ha⟩
+  have hχ : 0 < pefrlChi := by rw [pefrlChi_def]; norm_num
+  have hlam2 : lam ^ 2 ≤ (21 / 1000 : ℝ) ^ 2 := by nlinarith [hmem.1, hmem.2]
+  have hχub : pefrlChi ≤ 2 := by rw [pefrlChi_def]; norm_num
+  refine ⟨ξFn lam, lam, pefrlChi, hlam, ?_, ?_, lt_of_le_of_lt hmem.2 (by norm_num), hχ⟩
+  · dsimp [ξFn, pefrlOrderPoly2]; ring
+  · dsimp [ξFn]; nlinarith
+
+/-- **Nonlinear Second-Order Local Accuracy of `pefrlStep`**. -/
+theorem pefrlStep_hasSmoothLocalOrder_two {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {vel force : E → E} (hvel : ContDiff ℝ ∞ vel) (hforce : ContDiff ℝ ∞ force) :
+    SymmetricComposition.HasSmoothLocalOrderFor (fun z : E × E ↦ (vel z.2, force z.1)) 2
+      (fun dt z ↦ pefrlStep vel force dt z) :=
+  pefrlParamStep_hasSmoothLocalOrder_two pefrlXi pefrlLambda pefrlChi hvel hforce
+
+/-- All 30 nonlinear Lie-series coefficients of `pefrlStep` through degree 4 agree with the
+exact exponential weights `1 / |w|!` within `< 10 ^ (-16)`. -/
+theorem pefrlStep_nonlinear_jet4_residual_lt (w : List SplittingLetter)
+    (hw1 : 1 ≤ w.length) (hw4 : w.length ≤ 4) :
+    |splittingSeriesCoeff (pefrlParamWeights pefrlXi pefrlLambda pefrlChi) w -
+        1 / (w.length.factorial : ℝ)| < (1 : ℝ) / 10 ^ 16 := by
+  rw [splittingSeriesCoeff_eq_fullSplittingJet4 _ w hw1 hw4, fullSplittingJet4_pefrlParamWeights]
+  obtain ⟨hp1, hp2⟩ := pefrl_order_four_residual_lt
+  rcases abs_lt.mp hp1 with ⟨hp1L, hp1R⟩; rcases abs_lt.mp hp2 with ⟨hp2L, hp2R⟩
+  refine FullSplittingJet4.eval_sub_inv_fact_lt ?_ w hw1 hw4
+  repeat' apply And.intro
+  all_goals dsimp only; rw [abs_lt]; constructor <;> linarith
+
+/-- **Nonlinear Degree-3/4 Local Error Residual Bound for `pefrlStep`**: along every global
+$C^\infty$ trajectory `y` solving `y' = (vel y.2, force y.1)` near `0`, the `k`-th local truncation
+derivative (`1 ≤ k ≤ 4`) is bounded by `(k! / 10^16)` times the Lie-word norm sum. -/
+theorem pefrlStep_iteratedDeriv_sub_ode_norm_le {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] {vel force : E → E} (hvel : ContDiff ℝ ∞ vel)
+    (hforce : ContDiff ℝ ∞ force) {y : ℝ → E × E} (hy_cd : ContDiff ℝ ∞ y)
+    (hy_ode : ∀ᶠ t in 𝓝 (0 : ℝ), deriv y t = (vel (y t).2, force (y t).1))
+    {k : ℕ} (hk1 : 1 ≤ k) (hk4 : k ≤ 4) :
+    ‖iteratedDeriv k (fun t ↦ pefrlStep vel force t (y 0) - y t) 0‖ ≤
+      ((k.factorial : ℝ) / 10 ^ 16) *
+        ∑ w ∈ (wordsOfLen k).toFinset, ‖evalSplittingWord vel force w id (y 0)‖ := by
+  let z := y 0; let st := pefrlParamWeights pefrlXi pefrlLambda pefrlChi
+  have hfn : (fun t ↦ pefrlStep vel force t z) =
+      fun t ↦ SeparableSplitting.splittingStep force vel st t z :=
+    funext fun t ↦ pefrlParamStep_eq_splittingStep pefrlXi pefrlLambda pefrlChi vel force t z
+  have hpef : ContDiff ℝ ∞ (fun t ↦ pefrlStep vel force t z) := by
+    rw [hfn]; exact (contDiff_splittingStep hvel hforce _).comp (contDiff_id.prodMk contDiff_const)
+  have hsub : iteratedDeriv k (fun t ↦ pefrlStep vel force t z - y t) 0 =
+      iteratedDeriv k (fun t ↦ pefrlStep vel force t z) 0 - iteratedDeriv k y 0 :=
+    iteratedDeriv_sub (hpef.contDiffAt.of_le (by simp)) (hy_cd.contDiffAt.of_le (by simp))
+  have h1 := iteratedDeriv_splittingStep hvel hforce
+    (contDiff_id : ContDiff ℝ ∞ (id : E × E → E × E)) st k z
+  have h2 := iteratedDeriv_ode_splitting hvel hforce
+    (contDiff_id : ContDiff ℝ ∞ (id : E × E → E × E))
+    ⟨Set.univ, Filter.univ_mem, hy_cd.contDiffOn⟩ hy_ode k
+  simp only [id_eq] at h1 h2
+  rw [hsub, hfn, h1, h2, ← Finset.sum_sub_distrib]
+  refine (norm_sum_le _ _).trans ?_; rw [Finset.mul_sum]; refine Finset.sum_le_sum fun w hw ↦ ?_
+  have hwlen : w.length = k := mem_wordsOfLen_iff.mp (List.mem_toFinset.mp hw)
+  have hdiff : ((k.factorial : ℝ) * splittingSeriesCoeff st w) •
+        evalSplittingWord vel force w id z - evalSplittingWord vel force w id z =
+      ((k.factorial : ℝ) *
+        (splittingSeriesCoeff st w - 1 / (w.length.factorial : ℝ))) •
+        evalSplittingWord vel force w id z := by
+    have hfac : (k.factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero k)
+    have hcoe : (k.factorial : ℝ) *
+        (splittingSeriesCoeff st w - 1 / (w.length.factorial : ℝ)) =
+        (k.factorial : ℝ) * splittingSeriesCoeff st w - 1 := by
+      rw [hwlen]; field_simp
+    rw [hcoe, sub_smul, one_smul]
+  rw [hdiff, norm_smul, Real.norm_eq_abs, abs_mul, abs_of_nonneg (Nat.cast_nonneg k.factorial)]
+  have hres : (k.factorial : ℝ) *
+      |splittingSeriesCoeff st w - 1 / (w.length.factorial : ℝ)| ≤
+      (k.factorial : ℝ) / 10 ^ 16 :=
+    calc (k.factorial : ℝ) * |splittingSeriesCoeff st w - 1 / (w.length.factorial : ℝ)|
+      _ ≤ (k.factorial : ℝ) * ((1 : ℝ) / 10 ^ 16) := mul_le_mul_of_nonneg_left
+            (le_of_lt (pefrlStep_nonlinear_jet4_residual_lt w (by omega) (by omega)))
+            (Nat.cast_nonneg _)
+      _ = (k.factorial : ℝ) / 10 ^ 16 := by ring
+  exact mul_le_mul_of_nonneg_right hres (norm_nonneg _)
+
+end NonlinearPEFRL
+
 /-- Literal printed Eq. (33) PEFRL step solving `u^{n+1} = u_4 + dt * pefrlXi • u^{n+1}` as
 `(1 - dt * pefrlXi)⁻¹ • u_4` instead of `u_4 + dt * pefrlXi • vel v^{n+1}`. -/
 noncomputable def pefrlLiteralStep {U V : Type*} [AddCommGroup U] [AddCommGroup V]
@@ -654,7 +869,7 @@ lemma pefrlLiteralStep_def {U V : Type*} [AddCommGroup U] [AddCommGroup V]
       let u3 := u2 + ((1 - 2 * (pefrlChi + pefrlXi)) * dt) • vel v2
       let v3 := v2 + (pefrlLambda * dt) • force u3; let u4 := u3 + (pefrlChi * dt) • vel v3
       let vNext := v3 + (((1 - 2 * pefrlLambda) / 2) * dt) • force u4
-      ((1 - dt * pefrlXi)⁻¹ • u4, vNext) := rfl
+      ((1 - dt * pefrlXi)⁻¹ • u4, vNext) := by rfl
 
 /-- On zero force (`force = 0`, `vel 0 = 0`), `pefrlLiteralStep` rescales `(u₀, 0)` to
 `((1 - dt * pefrlXi)⁻¹ • u₀, 0)`. -/
@@ -725,13 +940,13 @@ def leapfrogHalfStep {U V : Type*} [Add U] [Add V] [SMul ℝ U] [SMul ℝ V]
   let uHalf := z.1 + dt • vel z.2; (uHalf, z.2 + dt • force uHalf)
 lemma leapfrogHalfStep_def {U V : Type*} [Add U] [Add V] [SMul ℝ U] [SMul ℝ V]
     (vel : V → U) (force : U → V) (dt : ℝ) (z : U × V) : leapfrogHalfStep vel force dt z =
-      (z.1 + dt • vel z.2, z.2 + dt • force (z.1 + dt • vel z.2)) := rfl
+      (z.1 + dt • vel z.2, z.2 + dt • force (z.1 + dt • vel z.2)) := by rfl
 @[simp, grind =] lemma leapfrogHalfStep_fst {U V : Type*} [Add U] [Add V] [SMul ℝ U] [SMul ℝ V]
     (vel : V → U) (force : U → V) (dt : ℝ) (z : U × V) :
-    (leapfrogHalfStep vel force dt z).1 = z.1 + dt • vel z.2 := rfl
+    (leapfrogHalfStep vel force dt z).1 = z.1 + dt • vel z.2 := by rfl
 @[simp, grind =] lemma leapfrogHalfStep_snd {U V : Type*} [Add U] [Add V] [SMul ℝ U] [SMul ℝ V]
     (vel : V → U) (force : U → V) (dt : ℝ) (z : U × V) :
-    (leapfrogHalfStep vel force dt z).2 = z.2 + dt • force (z.1 + dt • vel z.2) := rfl
+    (leapfrogHalfStep vel force dt z).2 = z.2 + dt • force (z.1 + dt • vel z.2) := by rfl
 
 /-- First-order symplectic Euler map `Φ_A(h)` updating `u` then `v`. -/
 def sympEulerA {U V : Type*} [Add U] [Add V] [SMul ℝ U] [SMul ℝ V]
@@ -739,10 +954,10 @@ def sympEulerA {U V : Type*} [Add U] [Add V] [SMul ℝ U] [SMul ℝ V]
   SeparableSplitting.driftStep force h (SeparableSplitting.kickStep vel h z)
 lemma sympEulerA_def {U V : Type*} [Add U] [Add V] [SMul ℝ U] [SMul ℝ V]
     (vel : V → U) (force : U → V) (h : ℝ) (z : U × V) : sympEulerA vel force h z =
-      SeparableSplitting.driftStep force h (SeparableSplitting.kickStep vel h z) := rfl
+      SeparableSplitting.driftStep force h (SeparableSplitting.kickStep vel h z) := by rfl
 @[simp, grind =] lemma sympEulerA_apply {U V : Type*} [Add U] [Add V] [SMul ℝ U] [SMul ℝ V]
     (vel : V → U) (force : U → V) (h : ℝ) (z : U × V) :
-    sympEulerA vel force h z = (z.1 + h • vel z.2, z.2 + h • force (z.1 + h • vel z.2)) := rfl
+    sympEulerA vel force h z = (z.1 + h • vel z.2, z.2 + h • force (z.1 + h • vel z.2)) := by rfl
 
 /-- Adjoint first-order symplectic Euler map `Φ_B(h) = Φ_A^* (h)` updating `v` then `u`. -/
 def sympEulerB {U V : Type*} [Add U] [Add V] [SMul ℝ U] [SMul ℝ V]
@@ -750,15 +965,15 @@ def sympEulerB {U V : Type*} [Add U] [Add V] [SMul ℝ U] [SMul ℝ V]
   SeparableSplitting.kickStep vel h (SeparableSplitting.driftStep force h z)
 lemma sympEulerB_def {U V : Type*} [Add U] [Add V] [SMul ℝ U] [SMul ℝ V]
     (vel : V → U) (force : U → V) (h : ℝ) (z : U × V) : sympEulerB vel force h z =
-      SeparableSplitting.kickStep vel h (SeparableSplitting.driftStep force h z) := rfl
+      SeparableSplitting.kickStep vel h (SeparableSplitting.driftStep force h z) := by rfl
 @[simp, grind =] lemma sympEulerB_apply {U V : Type*} [Add U] [Add V] [SMul ℝ U] [SMul ℝ V]
     (vel : V → U) (force : U → V) (h : ℝ) (z : U × V) :
-    sympEulerB vel force h z = (z.1 + h • vel (z.2 + h • force z.1), z.2 + h • force z.1) := rfl
+    sympEulerB vel force h z = (z.1 + h • vel (z.2 + h • force z.1), z.2 + h • force z.1) := by rfl
 
 /-- Exact equality `leapfrogHalfStep = sympEulerA`. -/
 theorem leapfrogHalfStep_eq_sympEulerA {U V : Type*} [Add U] [Add V] [SMul ℝ U] [SMul ℝ V]
     (vel : V → U) (force : U → V) (dt : ℝ) (z : U × V) :
-    leapfrogHalfStep vel force dt z = sympEulerA vel force dt z := rfl
+    leapfrogHalfStep vel force dt z = sympEulerA vel force dt z := by rfl
 
 /-- Conjugating the staggered `leapfrogHalfStep` by a half-step drift `kickStep vel (-dt/2)`
 recovers the collocated integer-step palindromic Störmer–Verlet splitting
@@ -797,7 +1012,7 @@ theorem isSymplecticFDerivAt_leapfrogHalfStep {E : Type*} [NormedAddCommGroup E]
     (dt : ℝ) (z : E × E) :
     SeparableSplitting.IsSymplecticFDerivAt (leapfrogHalfStep vel force dt) z := by
   have hfun : leapfrogHalfStep vel force dt =
-      SeparableSplitting.driftStep force dt ∘ SeparableSplitting.kickStep vel dt := rfl
+      SeparableSplitting.driftStep force dt ∘ SeparableSplitting.kickStep vel dt := by rfl
   rw [hfun]
   obtain ⟨L_v, hLv, hsym_v⟩ := hvel z.2
   obtain ⟨L_u, hLu, hsym_u⟩ := hforce (SeparableSplitting.kickStep vel dt z).1
@@ -823,10 +1038,10 @@ lemma compConcatStep_def {U V : Type*} [AddCommGroup U] [AddCommGroup V] [Module
           let uNext := w.1 + ((β k + αPrev) * dt) • vel w.2
           (uNext, w.2 + ((β k + α k) * dt) • force uNext)) z
         (wS.1 + (α ⟨s - 1, Nat.sub_lt hs Nat.one_pos⟩ * dt) • vel wS.2, wS.2)
-      else z := rfl
+      else z := by rfl
 @[simp, grind =] lemma compConcatStep_zero {U V : Type*} [AddCommGroup U] [AddCommGroup V]
     [Module ℝ U] [Module ℝ V] (α β : Fin 0 → ℝ) (vel : V → U) (force : U → V)
-    (dt : ℝ) (z : U × V) : compConcatStep 0 α β vel force dt z = z := rfl
+    (dt : ℝ) (z : U × V) : compConcatStep 0 α β vel force dt z = z := by rfl
 
 /-- Literal harmonic-oscillator specialization of Eqs. (35)–(36) (`vel v = -v`, `force u = u`). -/
 def compLiteralOscillatorStep {E : Type*} [AddCommGroup E] [Module ℝ E]
@@ -834,10 +1049,10 @@ def compLiteralOscillatorStep {E : Type*} [AddCommGroup E] [Module ℝ E]
   compConcatStep s α β (fun v ↦ -v) id dt z
 lemma compLiteralOscillatorStep_def {E : Type*} [AddCommGroup E] [Module ℝ E]
     (s : ℕ) (α β : Fin s → ℝ) (dt : ℝ) (z : E × E) :
-    compLiteralOscillatorStep s α β dt z = compConcatStep s α β (fun v ↦ -v) id dt z := rfl
+    compLiteralOscillatorStep s α β dt z = compConcatStep s α β (fun v ↦ -v) id dt z := by rfl
 @[simp, grind =] lemma compLiteralOscillatorStep_apply {E : Type*} [AddCommGroup E] [Module ℝ E]
     (s : ℕ) (α β : Fin s → ℝ) (dt : ℝ) (z : E × E) :
-    compLiteralOscillatorStep s α β dt z = compConcatStep s α β (fun v ↦ -v) id dt z := rfl
+    compLiteralOscillatorStep s α β dt z = compConcatStep s α β (fun v ↦ -v) id dt z := by rfl
 
 /-- Unconcatenated `s`-fold composition `Φ_B(α_{s-1} dt) ∘ Φ_A(β_{s-1} dt) ∘ ⋯ ∘ Φ_B(α_0 dt) ∘
 Φ_A(β_0 dt)` of adjoint symplectic Euler pairs. -/
@@ -847,10 +1062,10 @@ def sympEulerCompFold {U V : Type*} [Add U] [Add V] [SMul ℝ U] [SMul ℝ V]
 lemma sympEulerCompFold_def {U V : Type*} [Add U] [Add V] [SMul ℝ U] [SMul ℝ V]
     (s : ℕ) (α β : Fin s → ℝ) (vel : V → U) (force : U → V) (dt : ℝ) (z : U × V) :
     sympEulerCompFold s α β vel force dt z = Fin.foldl s
-      (fun w k ↦ sympEulerB vel force (α k * dt) (sympEulerA vel force (β k * dt) w)) z := rfl
+      (fun w k ↦ sympEulerB vel force (α k * dt) (sympEulerA vel force (β k * dt) w)) z := by rfl
 @[simp, grind =] lemma sympEulerCompFold_zero {U V : Type*} [Add U] [Add V] [SMul ℝ U] [SMul ℝ V]
     (α β : Fin 0 → ℝ) (vel : V → U) (force : U → V) (dt : ℝ) (z : U × V) :
-    sympEulerCompFold 0 α β vel force dt z = z := rfl
+    sympEulerCompFold 0 α β vel force dt z = z := by rfl
 
 /-- First-Same-As-Last (FSAL) Concatenation Theorem: for every stage count `s` and all parameter
 vectors `α, β : Fin s → ℝ`, `compConcatStep` equals `sympEulerCompFold`. -/
@@ -881,7 +1096,7 @@ theorem compConcatStep_eq_sympEuler_fold {U V : Type*} [AddCommGroup U] [AddComm
         SeparableSplitting.driftStep_def]
       have hadd : (β ⟨0, by omega⟩ + α ⟨0, by omega⟩) * dt =
           β ⟨0, by omega⟩ * dt + α ⟨0, by omega⟩ * dt := by ring
-      rw [hadd, add_smul]; ext <;> abel
+      rw [hadd, add_smul]; ext <;> abel_nf
     | succ n ih =>
       intro hn; have prev := ih (Nat.le_of_succ_le hn)
       have hfold_cat : Fin.foldl (n + 2) (fun w (i : Fin (n + 2)) ↦ stepCat w ⟨i.1, by omega⟩)
@@ -898,7 +1113,7 @@ theorem compConcatStep_eq_sympEuler_fold {U V : Type*} [AddCommGroup U] [AddComm
           α ⟨n, by omega⟩ * dt + β ⟨n + 1, by omega⟩ * dt := by ring
       have hadd2 : (β ⟨n + 1, by omega⟩ + α ⟨n + 1, by omega⟩) * dt =
           β ⟨n + 1, by omega⟩ * dt + α ⟨n + 1, by omega⟩ * dt := by ring
-      rw [hadd1, hadd2]; ext <;> (simp only [add_smul]; abel)
+      rw [hadd1, hadd2]; ext <;> (simp only [add_smul]; abel_nf)
   have hm := hinv m (le_refl m)
   dsimp only [stepCat, stepEul] at hm; simp only [Fin.eta] at hm
   simpa only [SeparableSplitting.kickStep_def, Nat.add_sub_cancel] using hm
@@ -916,7 +1131,7 @@ lemma compConcatWeights_def (m : ℕ) (α β : Fin (m + 1) → ℝ) :
       if _hi0 : i.1 = 0 then β 0
       else if _hiM : i.1 = m + 1 then α ⟨m, Nat.lt_succ_self m⟩
       else β ⟨i.1, by omega⟩ + α ⟨i.1 - 1, by omega⟩))
-      (List.ofFn (fun k : Fin (m + 1) ↦ β k + α k)) := rfl
+      (List.ofFn (fun k : Fin (m + 1) ↦ β k + α k)) := by rfl
 
 /-- Exact force-evaluation count of `compConcatWeights m α β`: `m + 1` evaluations. -/
 theorem driftCount_compConcatWeights (m : ℕ) (α β : Fin (m + 1) → ℝ) :
@@ -940,9 +1155,9 @@ theorem isSymplecticFDerivAt_compConcatStep {E : Type*} [NormedAddCommGroup E]
         (sympEulerB vel force a ∘ sympEulerA vel force b) w := by
     intro a b w
     have hA : sympEulerA vel force b =
-        SeparableSplitting.driftStep force b ∘ SeparableSplitting.kickStep vel b := rfl
+        SeparableSplitting.driftStep force b ∘ SeparableSplitting.kickStep vel b := by rfl
     have hB : sympEulerB vel force a =
-        SeparableSplitting.kickStep vel a ∘ SeparableSplitting.driftStep force a := rfl
+        SeparableSplitting.kickStep vel a ∘ SeparableSplitting.driftStep force a := by rfl
     rw [hA, hB]; obtain ⟨Lv1, hLv1, hsv1⟩ := hvel w.2
     let w1 := SeparableSplitting.kickStep vel b w; obtain ⟨Lu1, hLu1, hsu1⟩ := hforce w1.1
     let w2 := SeparableSplitting.driftStep force b w1; obtain ⟨Lu2, hLu2, hsu2⟩ := hforce w2.1
@@ -1007,12 +1222,12 @@ noncomputable def comp4Alpha : Fin 5 → ℝ :=
     (-23 - 20 * Real.sqrt 19) / 270, (14 - Real.sqrt 19) / 108]
 lemma comp4Alpha_def : comp4Alpha = ![(146 + 5 * Real.sqrt 19) / 540,
     (-2 + 10 * Real.sqrt 19) / 135, 1 / 5, (-23 - 20 * Real.sqrt 19) / 270,
-    (14 - Real.sqrt 19) / 108] := rfl
-@[simp, grind =] lemma comp4Alpha_zero : comp4Alpha 0 = (146 + 5 * Real.sqrt 19) / 540 := rfl
-@[simp, grind =] lemma comp4Alpha_one : comp4Alpha 1 = (-2 + 10 * Real.sqrt 19) / 135 := rfl
-@[simp, grind =] lemma comp4Alpha_two : comp4Alpha 2 = 1 / 5 := rfl
-@[simp, grind =] lemma comp4Alpha_three : comp4Alpha 3 = (-23 - 20 * Real.sqrt 19) / 270 := rfl
-@[simp, grind =] lemma comp4Alpha_four : comp4Alpha 4 = (14 - Real.sqrt 19) / 108 := rfl
+    (14 - Real.sqrt 19) / 108] := by rfl
+@[simp, grind =] lemma comp4Alpha_zero : comp4Alpha 0 = (146 + 5 * Real.sqrt 19) / 540 := by rfl
+@[simp, grind =] lemma comp4Alpha_one : comp4Alpha 1 = (-2 + 10 * Real.sqrt 19) / 135 := by rfl
+@[simp, grind =] lemma comp4Alpha_two : comp4Alpha 2 = 1 / 5 := by rfl
+@[simp, grind =] lemma comp4Alpha_three : comp4Alpha 3 = (-23 - 20 * Real.sqrt 19) / 270 := by rfl
+@[simp, grind =] lemma comp4Alpha_four : comp4Alpha 4 = (14 - Real.sqrt 19) / 108 := by rfl
 
 /-- McLachlan–Verwer–Vandekerckhove fourth-order `s = 5` parameter vector `β : Fin 5 → ℝ`
 (line 297). -/
@@ -1020,12 +1235,12 @@ noncomputable def comp4Beta : Fin 5 → ℝ :=
   ![(14 - Real.sqrt 19) / 108, (-23 - 20 * Real.sqrt 19) / 270, 1 / 5,
     (-2 + 10 * Real.sqrt 19) / 135, (146 + 5 * Real.sqrt 19) / 540]
 lemma comp4Beta_def : comp4Beta = ![(14 - Real.sqrt 19) / 108, (-23 - 20 * Real.sqrt 19) / 270,
-    1 / 5, (-2 + 10 * Real.sqrt 19) / 135, (146 + 5 * Real.sqrt 19) / 540] := rfl
-@[simp, grind =] lemma comp4Beta_zero : comp4Beta 0 = (14 - Real.sqrt 19) / 108 := rfl
-@[simp, grind =] lemma comp4Beta_one : comp4Beta 1 = (-23 - 20 * Real.sqrt 19) / 270 := rfl
-@[simp, grind =] lemma comp4Beta_two : comp4Beta 2 = 1 / 5 := rfl
-@[simp, grind =] lemma comp4Beta_three : comp4Beta 3 = (-2 + 10 * Real.sqrt 19) / 135 := rfl
-@[simp, grind =] lemma comp4Beta_four : comp4Beta 4 = (146 + 5 * Real.sqrt 19) / 540 := rfl
+    1 / 5, (-2 + 10 * Real.sqrt 19) / 135, (146 + 5 * Real.sqrt 19) / 540] := by rfl
+@[simp, grind =] lemma comp4Beta_zero : comp4Beta 0 = (14 - Real.sqrt 19) / 108 := by rfl
+@[simp, grind =] lemma comp4Beta_one : comp4Beta 1 = (-23 - 20 * Real.sqrt 19) / 270 := by rfl
+@[simp, grind =] lemma comp4Beta_two : comp4Beta 2 = 1 / 5 := by rfl
+@[simp, grind =] lemma comp4Beta_three : comp4Beta 3 = (-2 + 10 * Real.sqrt 19) / 135 := by rfl
+@[simp, grind =] lemma comp4Beta_four : comp4Beta 4 = (146 + 5 * Real.sqrt 19) / 540 := by rfl
 
 /-- Fourth-order 5-stage concatenated composition one-step map `comp4Step`. -/
 noncomputable def comp4Step {U V : Type*} [AddCommGroup U] [AddCommGroup V]
@@ -1033,10 +1248,10 @@ noncomputable def comp4Step {U V : Type*} [AddCommGroup U] [AddCommGroup V]
   compConcatStep 5 comp4Alpha comp4Beta vel force dt z
 lemma comp4Step_def {U V : Type*} [AddCommGroup U] [AddCommGroup V] [Module ℝ U] [Module ℝ V]
     (vel : V → U) (force : U → V) (dt : ℝ) (z : U × V) :
-    comp4Step vel force dt z = compConcatStep 5 comp4Alpha comp4Beta vel force dt z := rfl
+    comp4Step vel force dt z = compConcatStep 5 comp4Alpha comp4Beta vel force dt z := by rfl
 @[simp, grind =] lemma comp4Step_apply {U V : Type*} [AddCommGroup U] [AddCommGroup V]
     [Module ℝ U] [Module ℝ V] (vel : V → U) (force : U → V) (dt : ℝ) (z : U × V) :
-    comp4Step vel force dt z = compConcatStep 5 comp4Alpha comp4Beta vel force dt z := rfl
+    comp4Step vel force dt z = compConcatStep 5 comp4Alpha comp4Beta vel force dt z := by rfl
 
 /-- Palindromic reversal relation `comp4Beta k = comp4Alpha (Fin.rev k)` for all `k : Fin 5`. -/
 theorem comp4Beta_eq_comp4Alpha_rev (k : Fin 5) : comp4Beta k = comp4Alpha (Fin.rev k) := by
@@ -1072,7 +1287,7 @@ theorem isSymplecticFDerivAt_comp4Step {E : Type*} [NormedAddCommGroup E]
 /-- Eleven-stage palindromic splitting weight list `compConcatWeights 4 comp4Alpha comp4Beta` of
 `comp4Step` (6 velocity drifts interleaved with 5 rational force kicks). -/
 noncomputable def comp4Weights : List (ℝ ⊕ ℝ) := compConcatWeights 4 comp4Alpha comp4Beta
-lemma comp4Weights_def : comp4Weights = compConcatWeights 4 comp4Alpha comp4Beta := rfl
+lemma comp4Weights_def : comp4Weights = compConcatWeights 4 comp4Alpha comp4Beta := by rfl
 /-- Exact 5-evaluation force count `driftCount comp4Weights = 5`. -/
 theorem driftCount_comp4Weights : SeparableSplitting.driftCount comp4Weights = 5 :=
   driftCount_compConcatWeights 4 comp4Alpha comp4Beta
@@ -1084,7 +1299,7 @@ theorem comp4Weights_eq : comp4Weights =
      Sum.inr (comp4Beta 2 + comp4Alpha 1), Sum.inl (comp4Beta 2 + comp4Alpha 2),
      Sum.inr (comp4Beta 3 + comp4Alpha 2), Sum.inl (comp4Beta 3 + comp4Alpha 3),
      Sum.inr (comp4Beta 4 + comp4Alpha 3), Sum.inl (comp4Beta 4 + comp4Alpha 4),
-     Sum.inr (comp4Alpha 4)] := rfl
+     Sum.inr (comp4Alpha 4)] := by rfl
 
 /-- Exact bridge between `comp4Step` and `SeparableSplitting.splittingStep` over `comp4Weights`. -/
 theorem comp4Step_eq_splittingStep {U V : Type*} [AddCommGroup U] [AddCommGroup V]
@@ -1103,15 +1318,7 @@ theorem splittingJet4_comp4Weights :
   simp only [List.foldl_cons, List.foldl_nil, SplittingJet4.step_inr, SplittingJet4.step_inl,
     comp4Alpha_zero, comp4Alpha_one, comp4Alpha_two, comp4Alpha_three, comp4Alpha_four,
     comp4Beta_zero, comp4Beta_one, comp4Beta_two, comp4Beta_three, comp4Beta_four]
-  congr 1
-  · ring
-  · ring
-  · ring
-  · ring
-  · linear_combination (1 / 972 : ℝ) * h19
-  · ring
-  · linear_combination (1 / 1944 : ℝ) * h19
-  · linear_combination (1 / 1944 : ℝ) * h19
+  congr 1 <;> (first | ring1 | (ring_nf; simp only [h19]; norm_num))
 
 /-- Fourth-order algebraic local accuracy of `comp4Weights` in any associative `ℝ`-algebra `ℛ`
 generated by square-zero elements `A ^ 2 = 0`, `B ^ 2 = 0`. -/
@@ -1131,6 +1338,157 @@ theorem comp4Step_linear_order_four {E : Type*} [NormedAddCommGroup E] [NormedSp
   exact splittingStep_sub_blockTaylor4_of_jet4 L_v L_u comp4Weights
     splittingJet4_comp4Weights dt z
 
+section NonlinearComp4
+open scoped ContDiff
+
+private abbrev ZSqrt19 := ℤ × ℤ
+private def zadd (x y : ZSqrt19) : ZSqrt19 := (x.1 + y.1, x.2 + y.2)
+private def zmul (x y : ZSqrt19) : ZSqrt19 := (x.1 * y.1 + 19 * x.2 * y.2, x.1 * y.2 + x.2 * y.1)
+private def zsm (k : ℤ) (x : ZSqrt19) : ZSqrt19 := (k * x.1, k * x.2)
+private noncomputable def zToReal (x : ZSqrt19) : ℝ := (x.1 : ℝ) + (x.2 : ℝ) * Real.sqrt 19
+private lemma zToReal_zadd (x y : ZSqrt19) : zToReal (zadd x y) = zToReal x + zToReal y := by
+  dsimp [zToReal, zadd]; push_cast; ring
+private lemma zToReal_zsm (k : ℤ) (x : ZSqrt19) : zToReal (zsm k x) = (k : ℝ) * zToReal x := by
+  dsimp [zToReal, zsm]; push_cast; ring
+private lemma zToReal_zmul (x y : ZSqrt19) : zToReal (zmul x y) = zToReal x * zToReal y := by
+  have h19 : Real.sqrt 19 * Real.sqrt 19 = 19 := Real.mul_self_sqrt (by norm_num)
+  dsimp [zToReal, zmul]; push_cast; linear_combination -((x.2 : ℝ) * (y.2 : ℝ)) * h19
+
+private structure ZJet4 where
+  (cA cB cAA cAB cBA cBB cAAA cAAB cABA cABB cBAA cBAB cBBA cBBB : ZSqrt19)
+  (cAAAA cAAAB cAABA cAABB cABAA cABAB cABBA cABBB
+   cBAAA cBAAB cBABA cBABB cBBAA cBBAB cBBBA cBBBB : ZSqrt19)
+  deriving DecidableEq
+
+private def ZJet4.zero : ZJet4 :=
+  ⟨(0,0), (0,0), (0,0), (0,0), (0,0), (0,0), (0,0), (0,0), (0,0), (0,0),
+   (0,0), (0,0), (0,0), (0,0), (0,0), (0,0), (0,0), (0,0), (0,0), (0,0),
+   (0,0), (0,0), (0,0), (0,0), (0,0), (0,0), (0,0), (0,0), (0,0), (0,0)⟩
+
+private def ZJet4.consA (c : ZSqrt19) (j : ZJet4) : ZJet4 :=
+  let c2 := zmul c c; let c3 := zmul c2 c; let c4 := zmul c2 c2
+  ⟨zadd j.cA c, j.cB, zadd (zadd j.cAA (zsm 2 (zmul c j.cA))) c2,
+   zadd j.cAB (zsm 2 (zmul c j.cB)), j.cBA, j.cBB,
+   zadd (zadd (zadd j.cAAA (zsm 3 (zmul c j.cAA))) (zsm 3 (zmul c2 j.cA))) c3,
+   zadd (zadd j.cAAB (zsm 3 (zmul c j.cAB))) (zsm 3 (zmul c2 j.cB)),
+   zadd j.cABA (zsm 3 (zmul c j.cBA)), zadd j.cABB (zsm 3 (zmul c j.cBB)),
+   j.cBAA, j.cBAB, j.cBBA, j.cBBB,
+   zadd (zadd (zadd (zadd j.cAAAA (zsm 4 (zmul c j.cAAA))) (zsm 6 (zmul c2 j.cAA)))
+     (zsm 4 (zmul c3 j.cA))) c4,
+   zadd (zadd (zadd j.cAAAB (zsm 4 (zmul c j.cAAB))) (zsm 6 (zmul c2 j.cAB)))
+     (zsm 4 (zmul c3 j.cB)),
+   zadd (zadd j.cAABA (zsm 4 (zmul c j.cABA))) (zsm 6 (zmul c2 j.cBA)),
+   zadd (zadd j.cAABB (zsm 4 (zmul c j.cABB))) (zsm 6 (zmul c2 j.cBB)),
+   zadd j.cABAA (zsm 4 (zmul c j.cBAA)), zadd j.cABAB (zsm 4 (zmul c j.cBAB)),
+   zadd j.cABBA (zsm 4 (zmul c j.cBBA)), zadd j.cABBB (zsm 4 (zmul c j.cBBB)),
+   j.cBAAA, j.cBAAB, j.cBABA, j.cBABB, j.cBBAA, j.cBBAB, j.cBBBA, j.cBBBB⟩
+
+private def ZJet4.consB (d : ZSqrt19) (j : ZJet4) : ZJet4 :=
+  let d2 := zmul d d; let d3 := zmul d2 d; let d4 := zmul d2 d2
+  ⟨j.cA, zadd j.cB d, j.cAA, j.cAB, zadd j.cBA (zsm 2 (zmul d j.cA)),
+   zadd (zadd j.cBB (zsm 2 (zmul d j.cB))) d2, j.cAAA, j.cAAB, j.cABA, j.cABB,
+   zadd j.cBAA (zsm 3 (zmul d j.cAA)), zadd j.cBAB (zsm 3 (zmul d j.cAB)),
+   zadd (zadd j.cBBA (zsm 3 (zmul d j.cBA))) (zsm 3 (zmul d2 j.cA)),
+   zadd (zadd (zadd j.cBBB (zsm 3 (zmul d j.cBB))) (zsm 3 (zmul d2 j.cB))) d3,
+   j.cAAAA, j.cAAAB, j.cAABA, j.cAABB, j.cABAA, j.cABAB, j.cABBA, j.cABBB,
+   zadd j.cBAAA (zsm 4 (zmul d j.cAAA)), zadd j.cBAAB (zsm 4 (zmul d j.cAAB)),
+   zadd j.cBABA (zsm 4 (zmul d j.cABA)), zadd j.cBABB (zsm 4 (zmul d j.cABB)),
+   zadd (zadd j.cBBAA (zsm 4 (zmul d j.cBAA))) (zsm 6 (zmul d2 j.cAA)),
+   zadd (zadd j.cBBAB (zsm 4 (zmul d j.cBAB))) (zsm 6 (zmul d2 j.cAB)),
+   zadd (zadd (zadd j.cBBBA (zsm 4 (zmul d j.cBBA))) (zsm 6 (zmul d2 j.cBA)))
+     (zsm 4 (zmul d3 j.cA)),
+   zadd (zadd (zadd (zadd j.cBBBB (zsm 4 (zmul d j.cBBB))) (zsm 6 (zmul d2 j.cBB)))
+     (zsm 4 (zmul d3 j.cB))) d4⟩
+
+private noncomputable def ZJet4.toReal (j : ZJet4) : FullSplittingJet4 ℝ :=
+  let f := zToReal; let s1 : ℝ := 540; let s2 : ℝ := 2 * 540 ^ 2
+  let s3 : ℝ := 6 * 540 ^ 3; let s4 : ℝ := 24 * 540 ^ 4
+  ⟨f j.cA / s1, f j.cB / s1, f j.cAA / s2, f j.cAB / s2, f j.cBA / s2, f j.cBB / s2,
+   f j.cAAA / s3, f j.cAAB / s3, f j.cABA / s3, f j.cABB / s3, f j.cBAA / s3, f j.cBAB / s3,
+   f j.cBBA / s3, f j.cBBB / s3, f j.cAAAA / s4, f j.cAAAB / s4, f j.cAABA / s4,
+   f j.cAABB / s4, f j.cABAA / s4, f j.cABAB / s4, f j.cABBA / s4, f j.cABBB / s4,
+   f j.cBAAA / s4, f j.cBAAB / s4, f j.cBABA / s4, f j.cBABB / s4, f j.cBBAA / s4,
+   f j.cBBAB / s4, f j.cBBBA / s4, f j.cBBBB / s4⟩
+
+private lemma ZJet4.toReal_consA (c : ZSqrt19) (j : ZJet4) :
+    (j.consA c).toReal = j.toReal.consA (zToReal c / 540) := by
+  dsimp [ZJet4.toReal, ZJet4.consA]; rw [FullSplittingJet4.consA_def]
+  simp only [map_div₀, map_one, map_ofNat, zToReal_zadd, zToReal_zmul, zToReal_zsm,
+    Int.cast_ofNat]
+  congr 1 <;> ring
+
+private lemma ZJet4.toReal_consB (d : ZSqrt19) (j : ZJet4) :
+    (j.consB d).toReal = j.toReal.consB (zToReal d / 540) := by
+  dsimp [ZJet4.toReal, ZJet4.consB]; rw [FullSplittingJet4.consB_def]
+  simp only [map_div₀, map_one, map_ofNat, zToReal_zadd, zToReal_zmul, zToReal_zsm,
+    Int.cast_ofNat]
+  congr 1 <;> ring
+
+private lemma ZJet4.toReal_zfold (l : List (ZSqrt19 ⊕ ZSqrt19)) :
+    (l.foldr (fun st j ↦ match st with | Sum.inl d => j.consB d | Sum.inr c => j.consA c)
+      ZJet4.zero).toReal =
+    fullSplittingJet4 (l.map (Sum.map (fun d ↦ zToReal d / 540) (fun c ↦ zToReal c / 540))) := by
+  induction l with
+  | nil => simp [ZJet4.toReal, ZJet4.zero, FullSplittingJet4.zero_def, zToReal]
+  | cons x xs ih =>
+    cases x with
+    | inl d => simp only [List.foldr_cons, List.map_cons, Sum.map_inl, fullSplittingJet4_inl,
+        ZJet4.toReal_consB, ih]
+    | inr c => simp only [List.foldr_cons, List.map_cons, Sum.map_inr, fullSplittingJet4_inr,
+        ZJet4.toReal_consA, ih]
+
+private def comp4WeightsZ : List (ZSqrt19 ⊕ ZSqrt19) :=
+  [Sum.inr (70, -5), Sum.inl (216, 0), Sum.inr (100, -35), Sum.inl (-54, 0), Sum.inr (100, 40),
+   Sum.inl (216, 0), Sum.inr (100, 40), Sum.inl (-54, 0), Sum.inr (100, -35), Sum.inl (216, 0),
+   Sum.inr (70, -5)]
+
+/-- Full 30-word degree-`≤ 4` Lie-series jet identity for `comp4Weights`: exact `ℤ[√19]`
+verification pushes forward to `fullSplittingJet4 comp4Weights = fullSplittingJet4Target ℝ`. -/
+theorem fullSplittingJet4_comp4Weights :
+    fullSplittingJet4 comp4Weights = fullSplittingJet4Target ℝ := by
+  have hZ : comp4WeightsZ.foldr
+        (fun st j ↦ match st with | Sum.inl d => j.consB d | Sum.inr c => j.consA c)
+        ZJet4.zero =
+      let m1 : ZSqrt19 := (540, 0); let m2 : ZSqrt19 := (540 ^ 2, 0)
+      let m3 : ZSqrt19 := (540 ^ 3, 0); let m4 : ZSqrt19 := (540 ^ 4, 0)
+      ⟨m1, m1, m2, m2, m2, m2, m3, m3, m3, m3, m3, m3, m3, m3,
+       m4, m4, m4, m4, m4, m4, m4, m4, m4, m4, m4, m4, m4, m4, m4, m4⟩ := by decide
+  have hmap :
+      comp4WeightsZ.map (Sum.map (fun d ↦ zToReal d / 540) (fun c ↦ zToReal c / 540)) =
+      comp4Weights := by
+    rw [comp4Weights_eq]
+    simp only [comp4WeightsZ, List.map_cons, List.map_nil, Sum.map_inl, Sum.map_inr, zToReal,
+      comp4Alpha_zero, comp4Alpha_one, comp4Alpha_two, comp4Alpha_three, comp4Alpha_four,
+      comp4Beta_zero, comp4Beta_one, comp4Beta_two, comp4Beta_three, comp4Beta_four,
+      List.cons.injEq, Sum.inl.injEq, Sum.inr.injEq, and_true]
+    repeat' apply And.intro
+    all_goals push_cast; ring
+  rw [← hmap, ← ZJet4.toReal_zfold, hZ]
+  simp only [ZJet4.toReal, zToReal, fullSplittingJet4Target_real_eq]; congr 1 <;> norm_num
+
+/-- **Nonlinear Fourth-Order Local Accuracy of `comp4Step`**: for arbitrary $C^\infty$
+`vel, force : E → E`, `comp4Step vel force` achieves global smooth local order `4` for
+`fun z ↦ (vel z.2, force z.1)` on `E × E` (hence `O(dt ^ 5)` local error along every local
+$C^\infty$ Hamiltonian trajectory). -/
+theorem comp4Step_hasSmoothLocalOrder_four {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {vel force : E → E} (hvel : ContDiff ℝ ∞ vel) (hforce : ContDiff ℝ ∞ force) :
+    SymmetricComposition.HasSmoothLocalOrderFor (fun z : E × E ↦ (vel z.2, force z.1)) 4
+      (fun dt z ↦ comp4Step vel force dt z) := by
+  have hfn : (fun dt z ↦ comp4Step vel force dt z) =
+      fun dt z ↦ SeparableSplitting.splittingStep force vel comp4Weights dt z :=
+    funext fun dt ↦ funext fun z ↦ comp4Step_eq_splittingStep vel force dt z
+  rw [hfn]
+  exact splittingStep_hasSmoothLocalOrder_four_of_fullJet4 hvel hforce comp4Weights
+    fullSplittingJet4_comp4Weights
+
+end NonlinearComp4
+
 end CompositionMethods
+
+attribute [nolint defsWithUnderscore] forestRuthX forestRuthC forestRuthD forestRuthStep
+  forestRuthLiteralStep forestRuthWeights pefrlXi pefrlLambda pefrlChi pefrlParamStep pefrlStep
+  pefrlParamWeights pefrlOrderPoly1 pefrlOrderPoly2 pefrlLiteralStep leapfrogHalfStep sympEulerA
+  sympEulerB compConcatStep compLiteralOscillatorStep sympEulerCompFold compConcatWeights comp4Alpha
+  comp4Beta comp4Step comp4Weights
 
 end Papers.arxiv_2310_04998

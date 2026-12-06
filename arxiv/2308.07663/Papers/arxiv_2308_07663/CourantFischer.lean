@@ -11,7 +11,7 @@ Modifications: mathematical statements and proofs translated and formalized in
 Lean 4; no endorsement by the original authors is implied.
 See README.md. -/
 
-public import Papers.arxiv_2308_07663.WeightedInner
+import Papers.arxiv_2308_07663.WeightedInner
 public import Mathlib.LinearAlgebra.Matrix.Rank
 public import TauCeti.Analysis.InnerProductSpace.CourantFischer
 public import TauCeti.Analysis.InnerProductSpace.SingularValues
@@ -64,14 +64,11 @@ Koltai) under standard Lean axioms:
 
 ## Source correspondence
 
-- `\label{equ:leading_r_singular_modes}`, `\label{prob:Frobenius}` (`bibliography.tex`,
-  lines 476–498): `truncatedSVD`, `rank_truncatedSVD`, `rank_truncatedSVD_eq_of_le`,
-  `frobenius_norm_sub_truncatedSVD_sq`, `opNorm_sub_truncatedSVD`, `eckart_young_frobenius`,
-  `eckart_young_spectral`.
-- `\label{thm:Courant_Fischer_singular_values_version}`,
-  `\label{equ:min_max_thm_singular_values_our_version}`
-  (`bibliography.tex`, lines 2131–2189): `dominantRightSingularSubspace`,
-  `finrank_dominantRightSingularSubspace`,
+- Equation (9), Problem 1 (`bibliography.tex`, lines 476–498): `truncatedSVD`,
+  `rank_truncatedSVD`, `rank_truncatedSVD_eq_of_le`, `frobenius_norm_sub_truncatedSVD_sq`,
+  `opNorm_sub_truncatedSVD`, `eckart_young_frobenius`, `eckart_young_spectral`.
+- Theorem 27, Equations (41)–(42) (`bibliography.tex`, lines 2131–2189):
+  `dominantRightSingularSubspace`, `finrank_dominantRightSingularSubspace`,
   `matrixSingularValues_le_norm_on_dominantRightSingularSubspace`,
   `exists_unit_norm_toEuclideanLin_le_matrixSingularValues`,
   `exists_submodule_forall_unit_matrixSingularValues_le_norm`,
@@ -82,9 +79,9 @@ Koltai) under standard Lean axioms:
 ## Formalization Notes
 
 - See `Papers.arxiv_2308_07663.CoherenceSVD` for the positive-count-matrix counterexample to the
-  unsquared single-family sum in `\label{equ:min_max_thm_singular_values_our_version}`; this module
-  proves the right-singular-vector attainment, squared-norm trace bound, and bilinear Ky Fan
-  maximum principle.
+  unsquared single-family sum in Theorem 27, Equation (42); this module proves the
+  right-singular-vector attainment, squared-norm trace bound, and bilinear Ky Fan maximum
+  principle.
 -/
 
 public section

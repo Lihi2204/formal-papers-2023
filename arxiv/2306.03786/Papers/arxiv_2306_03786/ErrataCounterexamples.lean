@@ -32,8 +32,9 @@ This module formalizes explicit analytical counterexamples on genuine differenti
 carriers demonstrating why five unamended formulas and algorithm statements in Shuheng Liu, Xiyue
 Huang, and Pavlos Protopapas, *Residual-Based Error Bound for Physics-Informed Neural Networks*
 (`arXiv:2306.03786v1`), fail without the repairs established in `LinearODE.lean`,
-`NonlinearODE.lean`, and `LinearPDE.lean` (see `README.md` (`## Formalization Notes`)), all
-proved under standard Lean axioms:
+`NonlinearODE.lean`, and `LinearPDE.lean` (see `README.md` (`## Formalization Notes`), and see
+`ErrataSystemNorm.lean` for the system vector-norm counterexamples), all proved under standard Lean
+axioms:
 
 1. **Erratum 1 (`ms.tex:243`, Eq. `eq:linear-ode-const-loose-bound`, and `ms.tex:254`, Alg. 1)**:
    `literalMs243LooseCoeff` filters characteristic roots by $\lambda_j \ne 0$ rather than
@@ -166,6 +167,7 @@ private lemma two_lt_exp_one : (2 : ℝ) < Real.exp 1 := by
 $$C_{\lambda_{1:n}}^{\mathrm{lit}} := \frac{1}{Z!}
 \prod_{\substack{j = 1 \\ \lambda_j \ne 0}}^{n} \frac{1}{\mathrm{Re}(-\lambda_j)},$$
 filtering by $\lambda_j \ne 0$ instead of $\mathrm{Re}(\lambda_j) \ne 0$. -/
+@[nolint defsWithUnderscore]
 noncomputable def literalMs243LooseCoeff {n : ℕ} (roots : Fin n → ℂ) : ℝ :=
   ((zeroRealPartCount roots).factorial : ℝ)⁻¹ *
     ∏ j ∈ Finset.univ.filter (fun j : Fin n ↦ roots j ≠ 0), (-(roots j).re)⁻¹
@@ -188,6 +190,7 @@ theorem literalMs243LooseCoeff_apply {n : ℕ} (roots : Fin n → ℂ) :
 /-- Unamended constant-coefficient loose error bound from `ms.tex:241–243`:
 $\mathcal{B}_{\mathrm{loose}}^{\mathrm{lit}}(t) := C_{\lambda_{1:n}}^{\mathrm{lit}}\,R_{\max}\,t^Z$.
 -/
+@[nolint defsWithUnderscore]
 noncomputable def literalMs243LooseBound {n : ℕ} (roots : Fin n → ℂ) (Rmax t : ℝ) : ℝ :=
   literalMs243LooseCoeff roots * Rmax * t ^ zeroRealPartCount roots
 
@@ -222,8 +225,8 @@ theorem erratum1_imaginary_roots_div_zero :
       (∀ j : Fin 2, roots j ≠ 0) ∧
       (∀ j : Fin 2, -(roots j).re = 0) ∧
       (∀ k < 2, iteratedDeriv k u 0 = iteratedDeriv k v 0) ∧
-      (∀ t ∈ Icc (0 : ℝ) Real.pi, ODE.realPolyDiffOp P v t = f t) ∧
-      (∀ t ∈ Icc (0 : ℝ) Real.pi, ODE.realPolyDiffOp P u t = f t + r t) ∧
+      (∀ t ∈ Icc (0 : ℝ) Real.pi, PaperLib.ODE.realPolyDiffOp P v t = f t) ∧
+      (∀ t ∈ Icc (0 : ℝ) Real.pi, PaperLib.ODE.realPolyDiffOp P u t = f t + r t) ∧
       (∀ t ∈ Icc (0 : ℝ) Real.pi, |r t| ≤ 1) ∧
       literalMs243LooseBound roots 1 Real.pi = 0 ∧
       literalMs243LooseBound roots 1 Real.pi < |errFun u v Real.pi| ∧
@@ -266,23 +269,24 @@ theorem erratum1_imaginary_roots_div_zero :
           simp
         simpa using hd.deriv
       rw [hdu, hdv]
-  have hv_eq : ∀ t ∈ Icc (0 : ℝ) Real.pi, ODE.realPolyDiffOp P v t = f t := by
+  have hv_eq : ∀ t ∈ Icc (0 : ℝ) Real.pi, PaperLib.ODE.realPolyDiffOp P v t = f t := by
     intro t _
     have h1 : ContDiffAt ℝ P.natDegree (fun _ : ℝ ↦ (1 : ℝ)) t := contDiffAt_const
     have hcos : ContDiffAt ℝ P.natDegree Real.cos t :=
       (Real.contDiff_cos.of_le (by exact_mod_cast le_top)).contDiffAt
     have hv_fun : v = (fun _ : ℝ ↦ (1 : ℝ)) - Real.cos := rfl
-    rw [hv_fun, ODE.realPolyDiffOp_sub P h1 hcos]
-    simp only [P, ODE.realPolyDiffOp_add_left, ODE.realPolyDiffOp_one,
-      ODE.realPolyDiffOp_X_pow 2, ODE.realPolyDiffOp_X_sq_add_one_cos.2 t, sub_zero, f]
+    rw [hv_fun, PaperLib.ODE.realPolyDiffOp_sub P h1 hcos]
+    simp only [P, PaperLib.ODE.realPolyDiffOp_add_left, PaperLib.ODE.realPolyDiffOp_one,
+      PaperLib.ODE.realPolyDiffOp_X_pow 2, PaperLib.ODE.realPolyDiffOp_X_sq_add_one_cos.2 t,
+      sub_zero, f]
     have h2 : iteratedDeriv 2 (fun _ : ℝ ↦ (1 : ℝ)) t = 0 := by
       have hd1 : deriv (fun _ : ℝ ↦ (1 : ℝ)) = fun _ ↦ 0 := funext fun x ↦ deriv_const x 1
       rw [iteratedDeriv_succ, iteratedDeriv_one, hd1, deriv_const]
     rw [h2, zero_add]
-  have hu_eq : ∀ t ∈ Icc (0 : ℝ) Real.pi, ODE.realPolyDiffOp P u t = f t + r t := by
+  have hu_eq : ∀ t ∈ Icc (0 : ℝ) Real.pi, PaperLib.ODE.realPolyDiffOp P u t = f t + r t := by
     intro t _
     have hu_fun : u = (0 : ℝ → ℝ) := rfl
-    rw [hu_fun, ODE.realPolyDiffOp_zero_fun]
+    rw [hu_fun, PaperLib.ODE.realPolyDiffOp_zero_fun]
     norm_num [f, r]
   have hr_le : ∀ t ∈ Icc (0 : ℝ) Real.pi, |r t| ≤ 1 := fun _ _ ↦ by norm_num [r]
   have hlit_zero : literalMs243LooseBound roots 1 Real.pi = 0 := by
@@ -308,6 +312,7 @@ theorem erratum1_imaginary_roots_div_zero :
 /-- Unamended first-order variable-coefficient bound from `ms.tex:327` (Section 5.1.2): evaluating
 the constant-coefficient operator $\mathcal{I}_{\lambda_1(t)}(|r|)(t)$ with the frozen pointwise
 root $\lambda_1(t) = -a_0(t)$ instead of the cumulative integral $\int_0^t a_0(s)\,ds$. -/
+@[nolint defsWithUnderscore]
 noncomputable def literalSec512FirstOrderBound (a₀ r : ℝ → ℝ) (t : ℝ) : ℝ :=
   realIntOp (-a₀ t) (fun tau ↦ |r tau|) t
 
@@ -402,6 +407,7 @@ theorem erratum2_varCoeff_pointwise_root_fails :
 /-- Unamended Algorithm 4 perturbation bound from `ms.tex:486` (`alg:nonlinear-iterative`):
 $$\mathcal{B}^{\mathrm{lit}}(t; \varepsilon) := \sum_{j=0}^{J} \varepsilon^j \mathcal{B}_j(t),$$
 using signed powers $\varepsilon^j$ instead of $|\varepsilon|^j$. -/
+@[nolint defsWithUnderscore]
 def literalAlg4Bound {J : ℕ} (B : ℕ → ℝ → ℝ) (t eps : ℝ) : ℝ :=
   ∑ j ∈ Finset.range (J + 1), eps ^ j * B j t
 
@@ -439,8 +445,8 @@ theorem erratum3_alg4_signed_eps_fails :
     let u : ℝ → ℝ → ℝ := fun t eps ↦ u₀ t + eps * u₁ t
     let v : ℝ → ℝ → ℝ := fun _ _ ↦ 0
     (P.map (algebraMap ℝ ℂ) = ∏ j : Fin 1, (X - C (roots j))) ∧
-      (∀ t ∈ Icc (0 : ℝ) 1, ODE.realPolyDiffOp P u₀ t = r₀ t) ∧
-      (∀ t ∈ Icc (0 : ℝ) 1, ODE.realPolyDiffOp P u₁ t = r₁ t) ∧
+      (∀ t ∈ Icc (0 : ℝ) 1, PaperLib.ODE.realPolyDiffOp P u₀ t = r₀ t) ∧
+      (∀ t ∈ Icc (0 : ℝ) 1, PaperLib.ODE.realPolyDiffOp P u₁ t = r₁ t) ∧
       nonlinearCompBound roots rSeq uSeq 2 0 1 = 0 ∧
       0 ≤ nonlinearCompBound roots rSeq uSeq 2 1 1 ∧
       literalAlg4Bound (J := 1) B 1 (-1 / 2) ≤ 0 ∧
@@ -451,24 +457,26 @@ theorem erratum3_alg4_signed_eps_fails :
       u₀ 0 = 0 ∧
       u₁ 0 = 0 ∧
       (∀ t ∈ Icc (0 : ℝ) 1,
-        ODE.realPolyDiffOp P (fun _ : ℝ ↦ (0 : ℝ)) t + (-1 / 2 : ℝ) * (0 : ℝ) ^ 2 = 0) ∧
+        PaperLib.ODE.realPolyDiffOp P (fun _ : ℝ ↦ (0 : ℝ)) t + (-1 / 2 : ℝ) * (0 : ℝ) ^ 2 = 0) ∧
       (∀ t ∈ Icc (0 : ℝ) 1,
-        ODE.realPolyDiffOp P (vSeq 1) t + nlCoeff 2 0 (fun m ↦ vSeq m t) = 0) ∧
+        PaperLib.ODE.realPolyDiffOp P (vSeq 1) t + nlCoeff 2 0 (fun m ↦ vSeq m t) = 0) ∧
       (∀ t ∈ Icc (0 : ℝ) 1,
-        ODE.realPolyDiffOp P u₁ t + nlCoeff 2 0 (fun m ↦ if m = 0 then u₀ t else u₁ t) = r₁ t) ∧
+        PaperLib.ODE.realPolyDiffOp P u₁ t +
+          nlCoeff 2 0 (fun m ↦ if m = 0 then u₀ t else u₁ t) = r₁ t) ∧
       |errFun (fun t ↦ pertApprox uSeq 1 t (-1 / 2)) (fun _ ↦ 0) 1| ≤
         ∑ j ∈ Finset.range 2,
           nonlinearCompBound roots rSeq uSeq 2 j 1 * |(-1 / 2 : ℝ)| ^ j := by
   intro P roots u₀ u₁ r₀ r₁ uSeq vSeq rSeq B u v
   have hP_fac : P.map (algebraMap ℝ ℂ) = ∏ j : Fin 1, (X - C (roots j)) := by
     simp [P, roots, sub_neg_eq_add]
-  have hu₀_eq : ∀ t ∈ Icc (0 : ℝ) 1, ODE.realPolyDiffOp P u₀ t = r₀ t := by
+  have hu₀_eq : ∀ t ∈ Icc (0 : ℝ) 1, PaperLib.ODE.realPolyDiffOp P u₀ t = r₀ t := by
     intro t _
     have hu₀_zero : u₀ = (0 : ℝ → ℝ) := rfl
-    rw [hu₀_zero, ODE.realPolyDiffOp_zero_fun]
-  have hu₁_eq : ∀ t ∈ Icc (0 : ℝ) 1, ODE.realPolyDiffOp P u₁ t = r₁ t := by
+    rw [hu₀_zero, PaperLib.ODE.realPolyDiffOp_zero_fun]
+  have hu₁_eq : ∀ t ∈ Icc (0 : ℝ) 1, PaperLib.ODE.realPolyDiffOp P u₁ t = r₁ t := by
     intro t _
-    simp only [P, ODE.realPolyDiffOp_add_left, ODE.realPolyDiffOp_X, ODE.realPolyDiffOp_one, r₁]
+    simp only [P, PaperLib.ODE.realPolyDiffOp_add_left, PaperLib.ODE.realPolyDiffOp_X,
+      PaperLib.ODE.realPolyDiffOp_one, r₁]
     have hd : deriv u₁ t = -1 := by
       have h : HasDerivAt u₁ (-1) t := by convert (hasDerivAt_id' t).neg using 1
       exact h.deriv
@@ -525,20 +533,23 @@ theorem erratum3_alg4_signed_eps_fails :
   have hu₀_ic : u₀ 0 = 0 := rfl
   have hu₁_ic : u₁ 0 = 0 := by simp [u₁]
   have hv_nl_eq : ∀ t ∈ Icc (0 : ℝ) 1,
-      ODE.realPolyDiffOp P (fun _ : ℝ ↦ (0 : ℝ)) t + (-1 / 2 : ℝ) * (0 : ℝ) ^ 2 = 0 := by
+      PaperLib.ODE.realPolyDiffOp P (fun _ : ℝ ↦ (0 : ℝ)) t + (-1 / 2 : ℝ) * (0 : ℝ) ^ 2 = 0 := by
     intro t _
-    have h0 : ODE.realPolyDiffOp P (fun _ : ℝ ↦ (0 : ℝ)) t = 0 := ODE.realPolyDiffOp_zero_fun P t
+    have h0 : PaperLib.ODE.realPolyDiffOp P (fun _ : ℝ ↦ (0 : ℝ)) t = 0 :=
+      PaperLib.ODE.realPolyDiffOp_zero_fun P t
     rw [h0]
     norm_num
   have hv₁_eq : ∀ t ∈ Icc (0 : ℝ) 1,
-      ODE.realPolyDiffOp P (vSeq 1) t + nlCoeff 2 0 (fun m ↦ vSeq m t) = 0 := by
+      PaperLib.ODE.realPolyDiffOp P (vSeq 1) t + nlCoeff 2 0 (fun m ↦ vSeq m t) = 0 := by
     intro t _
     rw [nlCoeff_zero_deg]
-    have h0 : ODE.realPolyDiffOp P (vSeq 1) t = 0 := ODE.realPolyDiffOp_zero_fun P t
+    have h0 : PaperLib.ODE.realPolyDiffOp P (vSeq 1) t = 0 :=
+      PaperLib.ODE.realPolyDiffOp_zero_fun P t
     rw [h0]
     simp [vSeq]
   have hu₁_nl_eq : ∀ t ∈ Icc (0 : ℝ) 1,
-      ODE.realPolyDiffOp P u₁ t + nlCoeff 2 0 (fun m ↦ if m = 0 then u₀ t else u₁ t) = r₁ t := by
+      PaperLib.ODE.realPolyDiffOp P u₁ t +
+        nlCoeff 2 0 (fun m ↦ if m = 0 then u₀ t else u₁ t) = r₁ t := by
     intro t ht
     rw [hu₁_eq t ht, nlCoeff_zero_deg]
     simp [u₀]
@@ -572,18 +583,19 @@ theorem erratum3_alg4_signed_eps_fails :
       · exact continuousOn_const
       · exact (continuous_const.sub continuous_id).continuousOn
       · omega
-    have hv0 : ∀ t ∈ Icc (0 : ℝ) 1, ODE.realPolyDiffOp P (vSeq 0) t = (0 : ℝ) := fun t _ ↦
-      ODE.realPolyDiffOp_zero_fun P t
-    have hu0 : ∀ t ∈ Icc (0 : ℝ) 1, ODE.realPolyDiffOp P (uSeq 0) t = (0 : ℝ) + rSeq 0 t := by
+    have hv0 : ∀ t ∈ Icc (0 : ℝ) 1, PaperLib.ODE.realPolyDiffOp P (vSeq 0) t = (0 : ℝ) := fun t _ ↦
+      PaperLib.ODE.realPolyDiffOp_zero_fun P t
+    have hu0 : ∀ t ∈ Icc (0 : ℝ) 1,
+        PaperLib.ODE.realPolyDiffOp P (uSeq 0) t = (0 : ℝ) + rSeq 0 t := by
       intro t ht
       simpa [uSeq, rSeq] using hu₀_eq t ht
     have hv_succ : ∀ j < 1, ∀ t ∈ Icc (0 : ℝ) 1,
-        ODE.realPolyDiffOp P (vSeq (j + 1)) t + nlCoeff 2 j (fun m ↦ vSeq m t) = 0 := by
+        PaperLib.ODE.realPolyDiffOp P (vSeq (j + 1)) t + nlCoeff 2 j (fun m ↦ vSeq m t) = 0 := by
       intro j hj t ht
       rw [Nat.lt_one_iff.mp hj]
       exact hv₁_eq t ht
     have hu_succ : ∀ j < 1, ∀ t ∈ Icc (0 : ℝ) 1,
-        ODE.realPolyDiffOp P (uSeq (j + 1)) t +
+        PaperLib.ODE.realPolyDiffOp P (uSeq (j + 1)) t +
           nlCoeff 2 j (fun m ↦ uSeq m t) = rSeq (j + 1) t := by
       intro j hj t ht
       rw [Nat.lt_one_iff.mp hj]
@@ -957,6 +969,7 @@ $$\mathcal{B}^{\mathrm{lit}}(\gamma(s^*)) := e^{c(\gamma(s^*))}
 \int_0^{s^*} r(\gamma(s))\, e^{-c(\gamma(s))\,s}\,ds,$$
 omitting $|r|$, inverting the sign of $c$, omitting $s^*$ in the outer exponential, and writing
 $c(\gamma(s))\,s$ instead of $\int_0^s c(\gamma(\tau))\,d\tau$. -/
+@[nolint defsWithUnderscore]
 noncomputable def literalAlg6Bound (c r : ℝ × ℝ → ℝ) (γ : ℝ → ℝ × ℝ) (sStar : ℝ) : ℝ :=
   Real.exp (c (γ sStar)) * ∫ s in (0 : ℝ)..sStar, r (γ s) * Real.exp (-c (γ s) * s)
 

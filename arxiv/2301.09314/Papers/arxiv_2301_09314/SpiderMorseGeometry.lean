@@ -66,8 +66,7 @@ noncomputable def spiderHookeEnergy (A B C : Plane) {a₁ b₁ a₂ b₂ a₃ b�
 /-- Definitional unfolding of `spiderHookeEnergy`. -/
 theorem spiderHookeEnergy_def (A B C : Plane) {a₁ b₁ a₂ b₂ a₃ b₃ : ℝ}
     (c : SpiderConfiguration A B C a₁ b₁ a₂ b₂ a₃ b₃) :
-    spiderHookeEnergy A B C c = hookeEnergy A B C (spiderProj c) := by
-  rfl
+    spiderHookeEnergy A B C c = hookeEnergy A B C (spiderProj c) := by rfl
 
 /-- Cyclic leg rotation preserves `hookeEnergy`. -/
 theorem hookeEnergy_rotate (A B C x : Plane) :

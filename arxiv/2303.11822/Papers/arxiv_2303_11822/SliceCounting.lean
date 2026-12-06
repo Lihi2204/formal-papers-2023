@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matilde Lalin, Anwesh Ray, "On the
-   distribution of eigenvalues in families of Cayley graphs", arXiv:2303.11822,
+   distribution of eigenvalues in families of Cayley graphs", arXiv:2303.11822v2,
    https://arxiv.org/abs/2303.11822, DOI: https://doi.org/10.1007/s40879-024-00763-z. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -21,9 +21,8 @@ public import Papers.arxiv_2303_11822.BadSliceBounds
 # Slice Counting, Lattice Bijections, and Asymptotic Reduction
 
 This module formalizes the slice-counting and lattice-comparison results from Section 4 of
-`main.tex` (`Lemma \ref{lemma 4.5}`, `Proposition \ref{prop 4.6}`,
-`Lemma \ref{lemma 3.7}`, and `Corollary \ref{size of S' lemma}`), together with formal refutations
-of their literal source statements and sharp repaired versions.
+`main.tex` (Lemma 4.5, Proposition 4.6, Lemma 4.7, and Corollary 4.8), together with formal
+refutations of their literal source statements and sharp repaired versions.
 
 ## Main declarations
 
@@ -36,7 +35,7 @@ of their literal source statements and sharp repaired versions.
   `exists_surj_omegaPosDistinctSet_to_sliceGood`: repaired Proposition 4.6 on `Ω_{n₁}'^+` and
   `Ω_{n₁}'^+(I)` with exact `k!`-to-`1` fibers onto `S'^+(n₁, k, m₁) = S'(n₁, k, m₁)`.
 * `card_slicePosGood_eq_mul_omegaPosDistinctSet`,
-  `card_slicePosGoodInterval_eq_mul_omegaPosDistinctIntervalSet`: repaired Lemma 3.7 relating
+  `card_slicePosGoodInterval_eq_mul_omegaPosDistinctIntervalSet`: repaired Lemma 4.7 relating
   `#S'^+(n, k, m)` to `d^k * #Ω_{n₁}'^+ / k!`.
 * `abs_card_sliceGood_sub_le`, `abs_card_sliceGoodInterval_sub_le`: repaired Corollary 4.8 with
   exact main term `d^k * #Ω_{n₁} / k!` and explicit error bound `k^2 * d * n^(k - 1)`.
@@ -47,26 +46,26 @@ of their literal source statements and sharp repaired versions.
 ## Source correspondence
 
 Corresponds to `main.tex` Section 4:
-* `Lemma \ref{lemma 4.5}` (repaired for `slicePosGood`, refuted literally).
-* `Proposition \ref{prop 4.6}` (repaired on `omegaPosDistinctSet`, refuted literally).
-* `Lemma \ref{lemma 3.7}` (repaired via `slicePosGood` and `omegaPosDistinctSet`, refuted
+* Lemma 4.5 (`main.tex:441-445`; repaired for `slicePosGood`, refuted literally).
+* Proposition 4.6 (`main.tex:457-466`; repaired on `omegaPosDistinctSet`, refuted literally).
+* Lemma 4.7 (`main.tex:476-480`; repaired via `slicePosGood` and `omegaPosDistinctSet`, refuted
   literally).
-* `Corollary \ref{size of S' lemma}` (repaired with `d^k`, literal `((d + 1)/2)^k` error unbounded).
+* Corollary 4.8 (`main.tex:494-498`; repaired with `d^k`, literal `((d + 1)/2)^k` error unbounded).
 
 ## Formalization Notes
 
-1. `Lemma \ref{lemma 4.5}` misses negative shifts `q * n₁ - a_i` (yielding `d` lifts per
+1. Lemma 4.5 (`main.tex:441-456`) misses negative shifts `q * n₁ - a_i` (yielding `d` lifts per
    residue pair rather than `(d + 1) / 2`) and zero-residue coordinates `n₁ ∣ a_i`, failing at
    `n = 9, k = 1, m = 3`.
-2. `Proposition \ref{prop 4.6}` omits positivity of coordinates on `Ω_{n₁}'`, failing at
+2. Proposition 4.6 (`main.tex:457-466`) omits positivity of coordinates on `Ω_{n₁}'`, failing at
    `n = 3, k = 1, m = 1`.
-3. `Lemma \ref{lemma 3.7}` combines both discrepancies, failing at `n = 3, k = 1, m = 1` (`d = 1`)
-   and `n = 15, k = 1, m = 5` (`d = 5`).
-4. `Corollary \ref{size of S' lemma}` inherits the wrong prefactor `((d + 1) / 2)^k` in place of
+3. Lemma 4.7 (`main.tex:476-480`) combines both discrepancies, failing at `n = 3, k = 1, m = 1`
+   (`d = 1`) and `n = 15, k = 1, m = 5` (`d = 5`).
+4. Corollary 4.8 (`main.tex:494-498`) inherits the wrong prefactor `((d + 1) / 2)^k` in place of
    `d^k`, making the discrepancy unbounded at `k = 1, m = 3, n = 3 * q` as `q → ∞`.
 -/
 
-@[expose] public section
+public section
 
 open Finset Function
 open scoped BigOperators
@@ -79,7 +78,7 @@ section RepairedLemma45
 
 /-- The fiber of integers `b ∈ [1, (n - 1) / 2]` whose reduced symmetric residue modulo `n₁`
 equals `a₀`. -/
-def liftFiber (n n₁ a₀ : ℕ) : Finset ℕ :=
+@[expose, nolint defsWithUnderscore] def liftFiber (n n₁ a₀ : ℕ) : Finset ℕ :=
   (Finset.Icc 1 ((n - 1) / 2)).filter fun b ↦ kappaInt n₁ b = a₀
 
 /-- Definitional unfolding of `liftFiber`. -/

@@ -28,6 +28,7 @@ import Mathlib.Analysis.Calculus.FDeriv.Add
 import Mathlib.Analysis.Calculus.FDeriv.Comp
 import Mathlib.Analysis.Calculus.FDeriv.Mul
 import Mathlib.Analysis.Calculus.FDeriv.Prod
+import Mathlib.Analysis.Calculus.LocalExtr.Rolle
 import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
 import Mathlib.Analysis.LocallyConvex.SeparatingDual
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
@@ -42,7 +43,8 @@ counterexamples to Dirac's conjecture* (`arXiv:2306.03080v1`), under standard Le
 
 ## Main declarations
 
-* `Papers.arxiv_2306_03080.canonicalEnergy_eq_legendreHamiltonian`,
+* `Papers.arxiv_2306_03080.canonicalEnergy_eq_legendreHamiltonian_of_path`,
+  `Papers.arxiv_2306_03080.canonicalEnergy_eq_legendreHamiltonian`,
   `Papers.arxiv_2306_03080.hamiltonianVectorField_canonical_eq`: equivalence between the
   canonical energy and Legendre Hamiltonian on the primary constraint surface.
 * `Papers.arxiv_2306_03080.stdSymplecticForm_poissonBracket_eq_sum_orthonormal`: coordinate
@@ -58,10 +60,11 @@ counterexamples to Dirac's conjecture* (`arXiv:2306.03080v1`), under standard Le
 
 ## Source correspondence
 
-`main.tex` (`\label{sec:HT}`, `arXiv:2306.03080v1`):
-* `\eqref{Leg}` and lines 148–156: `canonicalEnergy_eq_legendreHamiltonian`,
-  `hamiltonianVectorField_canonical_eq`, `stdSymplecticForm_poissonBracket_eq_sum_orthonormal`.
-* `\eqref{ST}`–`\eqref{HTeqc}` and lines 188–191: `totalHamiltonian_eq_on_surface`,
+`main.tex` (Section 2, `arXiv:2306.03080v1`):
+* Eq. (1) (`main.tex:144–146`) and lines 148–156: `canonicalEnergy_eq_legendreHamiltonian_of_path`,
+  `canonicalEnergy_eq_legendreHamiltonian`, `hamiltonianVectorField_canonical_eq`,
+  `stdSymplecticForm_poissonBracket_eq_sum_orthonormal`.
+* Eqs. (3)–(5) (`main.tex:161–173`) and lines 188–191: `totalHamiltonian_eq_on_surface`,
   `hamiltonianVectorField_totalHamiltonian`, `poissonBracket_totalHamiltonian_left`,
   `hasDerivAt_totalHamiltonianAction_of_isTotalHamiltonianTraj`,
   `isTotalHamiltonianTraj_of_stationaryAction`.
@@ -86,16 +89,81 @@ section Legendre
 
 variable {E ι : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
+/-- Along a differentiable path `γ` in the velocity fiber from `w (linearLegendreMap L (q, v))`
+to `v`, whenever `w` is a right inverse of `linearLegendreMap L` on the primary constraint
+surface, `legendreHamiltonian L w` at `linearLegendreMap L (q, v)` equals
+`canonicalEnergy L q v`. -/
+theorem canonicalEnergy_eq_legendreHamiltonian_of_path {L : E × E → ℝ}
+    {c₀ : ι → E × StrongDual ℝ E → ℝ} {w : E × StrongDual ℝ E → E} {q v : E}
+    (hc : PrimaryConstrained c₀ (linearLegendreMap L (q, v)))
+    (hp : ∀ z', PrimaryConstrained c₀ z' → fderiv ℝ (fun u ↦ L (z'.1, u)) (w z') = z'.2)
+    {γ γ' : ℝ → E} (hγ0 : γ 0 = w (linearLegendreMap L (q, v))) (hγ1 : γ 1 = v)
+    (hγ_cont : ContinuousOn γ (Icc 0 1))
+    (hγ_deriv : ∀ t ∈ Ioo (0 : ℝ) 1, HasDerivAt γ (γ' t) t)
+    (hL : ∀ t ∈ Icc (0 : ℝ) 1, DifferentiableAt ℝ (fun u ↦ L (q, u)) (γ t))
+    (hfiber : ∀ t ∈ Ioo (0 : ℝ) 1,
+      fderiv ℝ (fun u ↦ L (q, u)) (γ t) =
+        fderiv ℝ (fun u ↦ L (q, u)) (w (linearLegendreMap L (q, v)))) :
+    legendreHamiltonian L w (linearLegendreMap L (q, v)) = canonicalEnergy L q v := by
+  let z := linearLegendreMap L (q, v)
+  have hpw : fderiv ℝ (fun u ↦ L (q, u)) (w z) = z.2 := by
+    simpa [z, linearLegendreMap_fst] using hp z hc
+  let g : ℝ → ℝ := fun t ↦ z.2 (γ t) - L (q, γ t)
+  have hg_cont : ContinuousOn g (Icc 0 1) := by
+    refine (z.2.continuous.comp_continuousOn hγ_cont).sub ?_
+    intro t ht
+    exact (hL t ht).continuousAt.comp_continuousWithinAt (hγ_cont t ht)
+  have hg_deriv : ∀ t ∈ Ioo (0 : ℝ) 1, HasDerivAt g 0 t := by
+    intro t ht
+    have htIcc : t ∈ Icc (0 : ℝ) 1 := Ioo_subset_Icc_self ht
+    have h1 : HasDerivAt (fun s ↦ z.2 (γ s)) (z.2 (γ' t)) t :=
+      z.2.hasFDerivAt.comp_hasDerivAt t (hγ_deriv t ht)
+    have h2 : HasDerivAt (fun s ↦ L (q, γ s))
+        (fderiv ℝ (fun u ↦ L (q, u)) (γ t) (γ' t)) t :=
+      (hL t htIcc).hasFDerivAt.comp_hasDerivAt t (hγ_deriv t ht)
+    have hf : fderiv ℝ (fun u ↦ L (q, u)) (γ t) = z.2 := (hfiber t ht).trans hpw
+    exact (h1.sub h2).congr_deriv (by simp [hf])
+  let h : ℝ → ℝ := fun t ↦ g t - t * (g 1 - g 0)
+  have hh_cont : ContinuousOn h (Icc 0 1) :=
+    hg_cont.sub (continuousOn_id.mul continuousOn_const)
+  have hh_eq : h 0 = h 1 := by simp [h]
+  have hh_deriv : ∀ t ∈ Ioo (0 : ℝ) 1, HasDerivAt h (-(g 1 - g 0)) t := fun t ht ↦ by
+    have hd : HasDerivAt (fun s : ℝ ↦ s * (g 1 - g 0)) (g 1 - g 0) t := by
+      simpa using (hasDerivAt_id t).mul_const (g 1 - g 0)
+    exact (hg_deriv t ht).sub hd |>.congr_deriv (by ring)
+  obtain ⟨c, _, hc0⟩ := exists_hasDerivAt_eq_zero zero_lt_one hh_cont hh_eq hh_deriv
+  have hg_eq : g 0 = g 1 := by linarith
+  simpa [g, z, hγ0, hγ1, legendreHamiltonian_apply, canonicalEnergy_apply, linearLegendreMap_fst,
+    linearLegendreMap_snd] using hg_eq
+
 /-- Along the Legendre image of `(q, v)` lying on the primary constraint surface, whenever `w`
-recovers the velocity `v` on that surface, the Legendre Hamiltonian equals the canonical energy. -/
+is a right inverse of `linearLegendreMap L` on the constraint surface (`∂_v L(q, w(q, p)) = p`)
+and the velocity segment from `w (linearLegendreMap L (q, v))` to `v` stays in the Legendre
+fiber, `legendreHamiltonian L w` equals `canonicalEnergy L q v`. -/
 theorem canonicalEnergy_eq_legendreHamiltonian {L : E × E → ℝ}
     {c₀ : ι → E × StrongDual ℝ E → ℝ} {w : E × StrongDual ℝ E → E} {q v : E}
-    (hw : ∀ q' v', PrimaryConstrained c₀ (linearLegendreMap L (q', v')) →
-      w (linearLegendreMap L (q', v')) = v')
-    (hc : PrimaryConstrained c₀ (linearLegendreMap L (q, v))) :
+    (hc : PrimaryConstrained c₀ (linearLegendreMap L (q, v)))
+    (hp : ∀ z', PrimaryConstrained c₀ z' → fderiv ℝ (fun u ↦ L (z'.1, u)) (w z') = z'.2)
+    (hL : ∀ t ∈ Icc (0 : ℝ) 1,
+      DifferentiableAt ℝ (fun u ↦ L (q, u))
+        ((1 - t) • w (linearLegendreMap L (q, v)) + t • v))
+    (hfiber : ∀ t ∈ Ioo (0 : ℝ) 1,
+      fderiv ℝ (fun u ↦ L (q, u)) ((1 - t) • w (linearLegendreMap L (q, v)) + t • v) =
+        fderiv ℝ (fun u ↦ L (q, u)) (w (linearLegendreMap L (q, v)))) :
     legendreHamiltonian L w (linearLegendreMap L (q, v)) = canonicalEnergy L q v := by
-  rw [canonicalEnergy_apply]
-  exact legendreHamiltonian_linearLegendreMap (hw q v hc)
+  let v₀ := w (linearLegendreMap L (q, v))
+  let γ : ℝ → E := fun t ↦ (1 - t) • v₀ + t • v
+  have hγ_deriv : ∀ t, HasDerivAt γ (v - v₀) t := fun t ↦ by
+    have h1 : HasDerivAt (fun s : ℝ ↦ (1 - s) • v₀) ((-1 : ℝ) • v₀) t :=
+      ((hasDerivAt_const t (1 : ℝ)).sub (hasDerivAt_id t)).smul_const v₀ |>.congr_deriv
+        (by simp)
+    have h2 : HasDerivAt (fun s : ℝ ↦ s • v) ((1 : ℝ) • v) t :=
+      (hasDerivAt_id t).smul_const v
+    exact (h1.add h2).congr_deriv (by simp [sub_eq_add_neg, add_comm])
+  exact canonicalEnergy_eq_legendreHamiltonian_of_path hc hp
+    (by simp [γ, v₀]) (by simp [γ])
+    (Continuous.continuousOn (continuous_iff_continuousAt.2 fun t ↦ (hγ_deriv t).continuousAt))
+    (fun t _ ↦ hγ_deriv t) hL hfiber
 
 /-- On the primary constraint surface, if `w` solves `∂_v L = p` along the surface, then the
 Hamiltonian vector field of `legendreHamiltonian L w` reproduces `(w, ∂_q L)`. -/

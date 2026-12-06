@@ -61,17 +61,17 @@ This module develops the matrix-theoretic machinery used in Maouche Youcef's pap
 ## Source correspondence
 
 * Section 2, line 186 (`M_I` notation): `Papers.arxiv_2306_00285.principalDelete`.
-* Theorem 2.5 (`\label{carlthe}`, line 180):
+* Theorem 2.5 (line 180):
   `Papers.arxiv_2306_00285.exists_add_diagonal_det_ne_zero`,
   `Papers.arxiv_2306_00285.exists_unit_sq_sub_one_ne_zero`.
-* Lemma 2.6 (`\label{matrixlemma}`, line 189):
+* Lemma 2.6 (line 189):
   `Papers.arxiv_2306_00285.det_add_diagonal_of_det_principalDelete_eq_zero`.
 * Lemma 2.7 (unlabelled lemma, line 192):
   `Papers.arxiv_2306_00285.det_add_diagonal_of_det_principalDelete_subset_eq_zero`.
-* Lemma 3.1 (`\label{lemma1}`, line 218):
+* Lemma 3.1 (line 218):
   `Papers.arxiv_2306_00285.rank_add_diagonal_single_le`,
   `Papers.arxiv_2306_00285.rank_le_add_diagonal_single`.
-* Theorem 4.4 (`\label{th41}`, line 325) and Theorem 4.7 (`\label{theorem42}`, line 359):
+* Theorem 4.4 (line 325) and Theorem 4.7 (line 359):
   `Papers.arxiv_2306_00285.card_sub_rank_add_diagonal_single_eq_one`,
   `Papers.arxiv_2306_00285.exists_add_diagonal_det_eq_zero_of_two_le_card`.
 -/
@@ -302,7 +302,7 @@ theorem det_add_diagonal_of_det_principalDelete_eq_zero_of_support_subset
   · intro hJmem
     exact False.elim (hJmem (Finset.mem_powerset.mpr Finset.Subset.rfl))
 
-/-- **Lemma 2.6** (`\label{matrixlemma}`, line 189 of `arXiv:2306.00285v1`):
+/-- **Lemma 2.6** (line 189 of `arXiv:2306.00285v1`):
 if $\det(M_I) = 0$ for all $I$ with $|I| \le t$, then for any vector $u$ with support $J$ of
 cardinality $|J| \le t + 1$,
 $\det(M + \mathrm{diag}(u)) = (\prod_{i \in J} u_i) \det(M_J)$. -/
@@ -445,7 +445,7 @@ theorem exists_unit_sq_sub_one_ne_zero_of_natCard_gt_three [Field F] [Finite F]
   rw [Nat.card_eq_fintype_card] at hF
   exact exists_unit_sq_sub_one_ne_zero hF
 
-/-- For Theorem 4.7 Case 2 (`\label{theorem42}`, lines 371–384 of `arXiv:2306.00285v1`):
+/-- For Theorem 4.7 Case 2 (lines 371–384 of `arXiv:2306.00285v1`):
 over any finite field $F$ with $|F| > 3$, if $M$ is nonsingular and $J$ is a subset with
 $|J| \ge 2$, $\det(M_J) \neq 0$, and $\det(M_I) = 0$ for all $I \subseteq J$ with
 $1 \le |I| < |J|$, then there exists $u : \kappa \to F$ with $u_i \neq 1$ for all $i$ (and

@@ -10,7 +10,7 @@ The notes below record mathematical statement discrepancies identified while for
 
 ### 1. Strict vs. Non-Strict Inequality in Theorem 3.1 and Corollary 3.2(ii)
 
-- **Source location**: `arXiv:2310.11023v1`, Section 3.2, Theorem 3.1 (, lines 614–626, proof lines 630–663) and Section 3.5, Corollary 3.2(ii) (, lines 945–950, proof lines 1835–1841).
+- **Source location**: `arXiv:2310.11023v1`, Section 3.2, Theorem 3.1 (lines 614–626, proof lines 630–663) and Section 3.5, Corollary 3.2(ii) (lines 945–950, proof lines 1835–1841).
 - **Note**:
   - Theorem 3.1 states that for $k > 1$ and every multi-double linear policy $(\alpha, w, v) \in (0, 1) \times (0, 1)^n \times \mathcal{V}$ in the generalized lattice market, the expected cumulative gain-loss satisfies the *strict* inequality
     $$\overline{\mathcal{G}}(k) > \sum_{i=1}^n V_{i,0}\bigl(\alpha(\beta_i(k) - 1) + (1 - \alpha)(\gamma_i(k) - 1)\bigr),$$
@@ -18,18 +18,18 @@ The notes below record mathematical statement discrepancies identified while for
   - Corollary 3.2(ii) applies Theorem 3.1 to a symmetric lattice market ($r_f = 0$, $u_i = -d_i$, $\alpha = 1/2$) with $\mathbb{E}[H_i(k)] = k/2$ for all $i$, concluding the strict inequality
     $$\overline{\mathcal{G}}(k) > \sum_{i=1}^n V_{i,0}\bigl([1 - w_i^2 d_i^2]^{k/2} - 1\bigr).$$
   - However, Jensen's inequality $\mathbb{E}[e^Z] \ge e^{\mathbb{E}[Z]}$ holds with equality whenever $Z$ is almost surely constant. In the generalized lattice model of Section 2.1 (Equation (2)), conditional upward probabilities are only required to lie in the closed interval $[0, 1]$ (`HasBoundedCondProb`). When conditional probabilities attain the boundary values $0$ or $1$ along the realized trajectory, the upward return count $H_i(k) = \sum_{j=0}^{k-1} \mathbb{1}_{\{X_i(j) = u_i\}}$ is deterministic, so $Z$ is constant and equality holds in both Theorem 3.1 and Corollary 3.2(ii).
-  - *(Note on Corollary 3.2(i))*: In the proof of Corollary 3.2(i) (, lines 933–938, proof line 1784), setting $\varepsilon_i = |\mathbb{E}[H_i(k)] - k/2|$ places $\varepsilon_i$ in $(0, k/2]$ rather than $(0, k/2)$ at the boundary cases $\mathbb{E}[H_i(k)] \in \{0, k\}$. The statement of Corollary 3.2(i) itself remains valid with strict `>` for all $\mathbb{E}[H_i(k)] \neq k/2$ by taking $\varepsilon_i = |\mathbb{E}[H_i(k)] - k/2| / 2 \in (0, k/2)$ and using strict monotonicity of $\phi(\varepsilon) = z^\varepsilon + z^{-\varepsilon}$ on $[0, \infty)$.
+  - *(Note on Corollary 3.2(i))*: In the proof of Corollary 3.2(i) (lines 933–938, proof line 1784), setting $\varepsilon_i = |\mathbb{E}[H_i(k)] - k/2|$ places $\varepsilon_i$ in $(0, k/2]$ rather than $(0, k/2)$ at the boundary cases $\mathbb{E}[H_i(k)] \in \{0, k\}$. The statement of Corollary 3.2(i) itself remains valid with strict `>` for all $\mathbb{E}[H_i(k)] \neq k/2$ by taking $\varepsilon_i = |\mathbb{E}[H_i(k)] - k/2| / 2 \in (0, k/2)$ and using strict monotonicity of $\phi(\varepsilon) = z^\varepsilon + z^{-\varepsilon}$ on $[0, \infty)$.
 - **Lean counterexample**: `Papers.arxiv_2310_11023.counterexample_thm_worst_expected_gain_loss_strict` and `Papers.arxiv_2310_11023.counterexample_corollary_symmetric_limitations_ii_strict` in [`Papers/arxiv_2310_11023/GainLossRPE.lean`](Papers/arxiv_2310_11023/GainLossRPE.lean). Take $n = 1$, $m = 1$, $u_1 = 1/2$, $d_1 = -1/2$, $\Phi_{1,0} = 1/2$, $\Phi_{1,1} = -1$, $\Gamma_{1,1} = 0$, $x_1(-1) = -1/2$, $V_0 = 1$, $r_f = 0$, $\alpha = 1/2$, $w_1 = 1/2$, $v_1 = 1$, and $k = 2$. Every standing assumption is satisfied ($-1 < d_1 < 0 < u_1 < 1$, conditional upward probabilities on $\{-1/2, 1/2\}$ are $\{1, 0\} \subseteq [0, 1]$), the alternating process $X_1(0) = 1/2$, $X_1(1) = -1/2$ is an admissible generalized lattice process with $\mathbb{E}[H_1(2)] = 1 = k/2$, and both $\overline{\mathcal{G}}(2)$ and the lower bounds in Theorem 3.1 and Corollary 3.2(ii) equal $-1/16$.
 - **Formalized statement**:
   - Non-strict inequality $\ge$ holds unconditionally for all admissible lattice configurations, admissible policies, and stages $k \in \mathbb{N}$ (`theorem_worst_expected_gain_loss_le`, `corollary_symmetric_limitations_ii_le`).
-  - Strict inequality $>$ holds if and only if at least one asset $i$ with $v_i > 0$ has non-almost-surely-constant upward return count $H_i(k)$ (`theorem_worst_expected_gain_loss_lt_iff`, `corollary_symmetric_limitations_ii_lt_iff`), and in particular whenever all conditional upward probabilities lie strictly in $(0, 1)$ (`HasStrictCondProb`, for $1 \le k \le m + 1$: `theorem_worst_expected_gain_loss_lt_of_strictCondProb`, `corollary_symmetric_limitations_ii_lt_of_strictCondProb`) or $\mathbb{E}[H_i(k)] \notin \mathbb{N}$ (`theorem_worst_expected_gain_loss_lt_of_non_nat_expectedUpCount`).
+  - Strict inequality $>$ holds if and only if at least one asset $i$ with $v_i > 0$ has non-almost-surely-constant upward return count $H_i(k)$ (`theorem_worst_expected_gain_loss_lt_iff`, `corollary_symmetric_limitations_ii_lt_iff`), and in particular whenever all conditional upward probabilities lie strictly in $(0, 1)$ (`HasStrictCondProb`, for all $k \ge 1$: `theorem_worst_expected_gain_loss_lt_of_strictCondProb`, `corollary_symmetric_limitations_ii_lt_of_strictCondProb`) or $\mathbb{E}[H_i(k)] \notin \mathbb{N}$ (`theorem_worst_expected_gain_loss_lt_of_non_nat_expectedUpCount`).
   - Downstream strict positivity results (Corollary 3.1, Theorem 3.2, Corollary 3.2(i), and Theorem 3.3) remain unconditionally true with strict inequality $\overline{\mathcal{G}}(k) > 0$.
 
 ---
 
 ### 2. Missing $a b < 1$ Condition for Positivity of $\varepsilon^* > 0$ in Lemma 3.6
 
-- **Source location**: `arXiv:2310.11023v1`, Section 3.4, Lemma 3.6 (, lines 760–763, proof lines 1763–1775).
+- **Source location**: `arXiv:2310.11023v1`, Section 3.4, Lemma 3.6 (lines 760–763, proof lines 1763–1775).
 - **Note**:
   - Lemma 3.6 defines $\theta : \mathbb{R}_{++} \to \mathbb{R}$ by $\theta(\varepsilon) := a^\varepsilon + b^\varepsilon$ for $a, b > 0$ with $a, b \neq 1$, and states that whenever either $a > 1$ and $b < 1$, or $a < 1$ and $b > 1$, the function attains a unique minimum on $\mathbb{R}_{++} = (0, \infty)$ at some $\varepsilon^* > 0$ satisfying $a^{\varepsilon^*} \log a + b^{\varepsilon^*} \log b = 0$.
   - On $\mathbb{R}$, $\theta$ is strictly convex and attains a unique global minimum at
@@ -67,11 +67,11 @@ The notes below record mathematical statement discrepancies identified while for
 
 ## Section-to-Module Mapping
 
-Top-level umbrella module: [`Papers/arxiv_2310_11023.lean`](Papers/arxiv_2310_11023/) (namespace `Papers.arxiv_2310_11023`).
+Modules in [`Papers/arxiv_2310_11023/`](Papers/arxiv_2310_11023/) (namespace `Papers.arxiv_2310_11023`).
 
 | Source Section & Label | Lean Module | Key Declarations |
 |:--- |:--- |:--- |
-| Section 2.1, Eqs. (1)–(2); Fig. 1 | [`LatticeMarket.lean`](Papers/arxiv_2310_11023/LatticeMarket.lean) | `LatticeConfig`, `InMovementBounds`, `IsBinaryHistory`, `condUpProb`, `HasBoundedCondProb`, `HasStrictCondProb`, `IsAdmissibleLatticeConfig`, `pastHistory`, `historySigma`, `IsGeneralizedLatticeProcess`, `fig_binomial_lattice_stage_zero`, `fig_binomial_lattice_stage_one`, `exists_generalizedLatticeProcess`, `nontrivialTwoAssetConfig` |
+| Section 2.1, Eqs. (1)–(2); Fig. 1 | [`LatticeMarket.lean`](Papers/arxiv_2310_11023/LatticeMarket.lean) | `LatticeConfig`, `InMovementBounds`, `IsBinaryHistory`, `condUpProb`, `HasBoundedCondProb`, `HasStrictCondProb`, `IsAdmissibleLatticeConfig`, `pastHistory`, `historySigma`, `pastFiltration`, `IsGeneralizedLatticeProcess`, `fig_binomial_lattice_stage_zero`, `fig_binomial_lattice_stage_one`, `exists_generalizedLatticeProcess`, `nontrivialTwoAssetConfig` |
 | Sections 2.2–2.3, Def. 2.1 | [`Policies.lean`](Papers/arxiv_2310_11023/Policies.lean) | `DoubleLinearPolicy`, `IsAdmissiblePolicy`, `IsInteriorPolicy`, `longAccount`, `shortAccount`, `totalAccount`, `cumGainLoss`, `expectedGainLoss`, `HasRPE`, `memLp_cumGainLoss` |
 | Section 3.1, Lemmas 3.1–3.2 | [`Policies.lean`](Papers/arxiv_2310_11023/Policies.lean) | `survivability_nonneg_of_binary`, `lemma_survivability_nonneg`, `lemma_survivability_pos`, `totalAccount_pos_ae_of_interior`, `lemma_probabilistic_positivity` |
 | Section 3.2, Lemmas 3.3 & 3.5 | [`Policies.lean`](Papers/arxiv_2310_11023/Policies.lean) | `lemma_probabilistic_positivity_gainLoss`, `lemma_zero_weight_gain_loss`, `lemma_zero_weight_gain_loss_rf_zero`, `expectedUpCount`, `lemma_sum_expected_log_long`, `lemma_sum_expected_log_short`, `lemma_sum_expected_log_long_rf` |

@@ -95,7 +95,7 @@ Lean under standard Lean axioms.
   `isoShortToWeierstrass`, `equation_shortWeierstrass_iff`, `equivWeierstrassShort`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2304_07474
 
@@ -106,6 +106,7 @@ section QuarticEquationR
 variable {R : Type*} [CommRing R]
 
 /-- The $X$-dependent part $R_X(X)$ in the decomposition $R_n(X, Y) = R_X + R_{XY} + \gamma$. -/
+@[expose]
 def quarticRX (n X : R) : R :=
   16 * n ^ 4 * X ^ 4 - 128 * n ^ 5 * X ^ 3 + (320 * n ^ 6 - 32 * n ^ 8 - 32 * n ^ 4) * X ^ 2 +
     (128 * n ^ 9 - 256 * n ^ 7 + 128 * n ^ 5) * X
@@ -118,6 +119,7 @@ theorem quarticRX_def (n X : R) :
 
 /-- The $Y$-dependent part $R_{XY}(X, Y)$ in the decomposition
 $R_n(X, Y) = R_X + R_{XY} + \gamma$. -/
+@[expose]
 def quarticRXY (n X Y : R) : R :=
   -(16 * n ^ 6 + 16 * n ^ 2 - 32 * n ^ 4) * Y ^ 2 - 64 * n ^ 4 * X ^ 2 * Y +
     (384 * n ^ 5 + 64 * n ^ 7 + 64 * n ^ 3) * X * Y -
@@ -132,6 +134,7 @@ theorem quarticRXY_def (n X Y : R) :
 
 /-- The constant term $\gamma = 16 n^{12} - 64 n^{10} + 96 n^8 - 64 n^6 + 16 n^4$ of
 $R_n(X, Y)$. -/
+@[expose]
 def quarticGamma (n : R) : R :=
   16 * n ^ 12 - 64 * n ^ 10 + 96 * n ^ 8 - 64 * n ^ 6 + 16 * n ^ 4
 
@@ -141,6 +144,7 @@ theorem quarticGamma_def (n : R) :
 
 /-- The quartic polynomial $R_n(X, Y)$ satisfied by $(X, Y) = (x_{P_2} + x_{P_3},
 x_{P_2} x_{P_3})$. -/
+@[expose]
 def quarticR (n X Y : R) : R :=
   16 * n ^ 4 * X ^ 4 - 128 * n ^ 5 * X ^ 3 + (320 * n ^ 6 - 32 * n ^ 8 - 32 * n ^ 4) * X ^ 2 +
     (128 * n ^ 9 - 256 * n ^ 7 + 128 * n ^ 5) * X -
@@ -214,18 +218,21 @@ section JacobiQuartic
 variable {R : Type*} [CommRing R]
 
 /-- The cubic coefficient $b = -16n$ of the Jacobi quartic $J_Q(X, Z)$. -/
+@[expose]
 def jacobiB (n : R) : R := -16 * n
 
 /-- Definitional unfolding of `jacobiB`. -/
 @[simp, grind =] theorem jacobiB_def (n : R) : jacobiB n = -16 * n := rfl
 
 /-- The quadratic coefficient $c = 2n^4 + 92n^2 + 2$ of the Jacobi quartic $J_Q(X, Z)$. -/
+@[expose]
 def jacobiC (n : R) : R := 2 * n ^ 4 + 92 * n ^ 2 + 2
 
 /-- Definitional unfolding of `jacobiC`. -/
 @[simp, grind =] theorem jacobiC_def (n : R) : jacobiC n = 2 * n ^ 4 + 92 * n ^ 2 + 2 := rfl
 
 /-- The linear coefficient $d = -(16n^5 + 224n^3 + 16n)$ of the Jacobi quartic $J_Q(X, Z)$. -/
+@[expose]
 def jacobiD (n : R) : R := -(16 * n ^ 5 + 224 * n ^ 3 + 16 * n)
 
 /-- Definitional unfolding of `jacobiD`. -/
@@ -233,6 +240,7 @@ def jacobiD (n : R) : R := -(16 * n ^ 5 + 224 * n ^ 3 + 16 * n)
     jacobiD n = -(16 * n ^ 5 + 224 * n ^ 3 + 16 * n) := rfl
 
 /-- The square root $e = n^4 + 14n^2 + 1$ of the constant term $e^2$ of $J_Q(X, Z)$. -/
+@[expose]
 def jacobiE (n : R) : R := n ^ 4 + 14 * n ^ 2 + 1
 
 /-- Definitional unfolding of `jacobiE`. -/
@@ -249,6 +257,7 @@ theorem jacobiD_eq (n : R) : jacobiD n = -16 * n * jacobiE n := by
 
 /-- The Jacobi quartic equation $Z^2 = X^4 + b X^3 + c X^2 + d X + e^2$ via
 `WeierstrassCurve.QuarticEquation`. -/
+@[expose]
 def JacobiEquation (n X Z : R) : Prop :=
   WeierstrassCurve.QuarticEquation 1 (jacobiB n) (jacobiC n) (jacobiD n) (jacobiE n ^ 2) X Z
 
@@ -310,6 +319,7 @@ section IsoRJacobi
 variable {K : Type*} [Field K]
 
 /-- The $Z$-coordinate of the affine isomorphism $\mathcal{I} : R_n(X, Y) \to J_Q(X, Z)$. -/
+@[expose]
 def isoRToJacobiZ (n X Y : K) : K :=
   (n ^ 2 - 1) ^ 2 / (n * (n ^ 2 + 1)) *
     (Y + (64 * n ^ 4 * X ^ 2 - (384 * n ^ 5 + 64 * n ^ 7 + 64 * n ^ 3) * X +
@@ -323,6 +333,7 @@ theorem isoRToJacobiZ_def (n X Y : K) :
           (192 * n ^ 8 + 640 * n ^ 6 + 192 * n ^ 4)) / (32 * (n ^ 3 - n) ^ 2)) := rfl
 
 /-- The $Y$-coordinate of the inverse isomorphism $\mathcal{I}^{-1} : J_Q(X, Z) \to R_n(X, Y)$. -/
+@[expose]
 def isoJacobiToRY (n X Z : K) : K :=
   (32 * n ^ 3 * (n ^ 2 + 1) * Z -
     (64 * n ^ 4 * X ^ 2 - (384 * n ^ 5 + 64 * n ^ 7 + 64 * n ^ 3) * X +
@@ -336,6 +347,7 @@ theorem isoJacobiToRY_def (n X Z : K) :
           (192 * n ^ 8 + 640 * n ^ 6 + 192 * n ^ 4))) / (32 * (n ^ 3 - n) ^ 2) := rfl
 
 /-- The affine map $\mathcal{I} : (X, Y) \mapsto (X, Z)$ from $R_n(X, Y)$ to $J_Q(X, Z)$. -/
+@[expose]
 def isoRToJacobi (n : K) (p : K × K) : K × K :=
   (p.1, isoRToJacobiZ n p.1 p.2)
 
@@ -353,6 +365,7 @@ theorem isoRToJacobi_def (n : K) (p : K × K) :
 
 /-- The inverse affine map $\mathcal{I}^{-1} : (X, Z) \mapsto (X, Y)$ from $J_Q(X, Z)$ to
 $R_n(X, Y)$. -/
+@[expose]
 def isoJacobiToR (n : K) (p : K × K) : K × K :=
   (p.1, isoJacobiToRY n p.1 p.2)
 
@@ -562,6 +575,7 @@ variable {R : Type*} [CommRing R]
 
 /-- The univariate quartic polynomial $X^4 + b X^3 + c X^2 + d X + e^2 \in R[X]$ defining
 $J_Q(X, Z)$. -/
+@[expose]
 noncomputable def jacobiQuarticPoly (n : R) : Polynomial R :=
   Polynomial.quarticPoly 1 (jacobiB n) (jacobiC n) (jacobiD n) (jacobiE n ^ 2)
 
@@ -723,6 +737,7 @@ variable {K : Type*} [Field K]
 
 /-- Washington's cubic Weierstrass curve $E_w(x, y)$ associated to $J_Q(X, Z)$ with rational
 basepoint $(0, e)$. -/
+@[expose]
 def weierstrassModel (n : K) : WeierstrassCurve K :=
   WeierstrassCurve.quarticWeierstrass 1 (jacobiB n) (jacobiC n) (jacobiD n) (jacobiE n)
 
@@ -777,6 +792,7 @@ theorem weierstrassModel_Δ {n : K} (h2 : (2 : K) ≠ 0) (he : jacobiE n ≠ 0) 
     jacobi_quarticDisc_eq_zero, mul_zero]
 
 /-- Washington's forward rational map $\mathcal{J} : J_Q(X, Z) \to E_w(x, y)$. -/
+@[expose]
 def mapJacobiToWeierstrass (n : K) (p : K × K) : K × K :=
   WeierstrassCurve.quarticToWeierstrass (jacobiC n) (jacobiD n) (jacobiE n) p
 
@@ -786,6 +802,7 @@ theorem mapJacobiToWeierstrass_def (n : K) (p : K × K) :
       WeierstrassCurve.quarticToWeierstrass (jacobiC n) (jacobiD n) (jacobiE n) p := rfl
 
 /-- Washington's inverse rational map $\mathcal{J}^{-1} : E_w(x, y) \to J_Q(X, Z)$. -/
+@[expose]
 def mapWeierstrassToJacobi (n : K) (p : K × K) : K × K :=
   WeierstrassCurve.weierstrassToQuartic (jacobiC n) (jacobiD n) (jacobiE n) p
 
@@ -974,6 +991,7 @@ section ShortWeierstrassK
 variable {K : Type*} [Field K]
 
 /-- Intermediate shift parameter $A = a_2 + a_1^2 / 4$ for `weierstrassModel n`. -/
+@[expose]
 def shortWeierstrassShiftA (n : K) : K :=
   (weierstrassModel n).a₂ + (weierstrassModel n).a₁ ^ 2 / 4
 
@@ -982,6 +1000,7 @@ theorem shortWeierstrassShiftA_def (n : K) :
     shortWeierstrassShiftA n = (weierstrassModel n).a₂ + (weierstrassModel n).a₁ ^ 2 / 4 := rfl
 
 /-- Intermediate shift parameter $B = a_4 + a_1 a_3 / 2$ for `weierstrassModel n`. -/
+@[expose]
 def shortWeierstrassShiftB (n : K) : K :=
   (weierstrassModel n).a₄ + (weierstrassModel n).a₁ * (weierstrassModel n).a₃ / 2
 
@@ -991,6 +1010,7 @@ theorem shortWeierstrassShiftB_def (n : K) :
       (weierstrassModel n).a₄ + (weierstrassModel n).a₁ * (weierstrassModel n).a₃ / 2 := rfl
 
 /-- Intermediate shift parameter $C = a_6 + a_3^2 / 4$ for `weierstrassModel n`. -/
+@[expose]
 def shortWeierstrassShiftC (n : K) : K :=
   (weierstrassModel n).a₆ + (weierstrassModel n).a₃ ^ 2 / 4
 
@@ -1000,6 +1020,7 @@ theorem shortWeierstrassShiftC_def (n : K) :
 
 /-- The linear coefficient $a = B - A^2 / 3$ of the short Weierstrass model
 $E_{k \neq 2, 3}(X', Y)$. -/
+@[expose]
 def shortWeierstrassA (n : K) : K :=
   shortWeierstrassShiftB n - shortWeierstrassShiftA n ^ 2 / 3
 
@@ -1009,6 +1030,7 @@ theorem shortWeierstrassA_def (n : K) :
 
 /-- The constant coefficient $b = (27 C - 9 A B + 2 A^3) / 27$ of the short Weierstrass model
 $E_{k \neq 2, 3}(X', Y)$. -/
+@[expose]
 def shortWeierstrassB (n : K) : K :=
   (27 * shortWeierstrassShiftC n - 9 * shortWeierstrassShiftA n * shortWeierstrassShiftB n +
     2 * shortWeierstrassShiftA n ^ 3) / 27
@@ -1021,6 +1043,7 @@ theorem shortWeierstrassB_def (n : K) :
 
 /-- The short Weierstrass curve $E_{k \neq 2, 3}(X', Y) : Y^2 = X'^3 + a X' + b$ constructed
 via `WeierstrassCurve.shortCurve`. -/
+@[expose]
 def shortWeierstrassModel (n : K) : WeierstrassCurve K :=
   WeierstrassCurve.shortCurve (shortWeierstrassA n) (shortWeierstrassB n)
 
@@ -1056,6 +1079,7 @@ theorem shortWeierstrassModel_def (n : K) :
 
 /-- The admissible variable change carrying `weierstrassModel n` to `shortWeierstrassModel n` in
 characteristic $\neq 2, 3$. -/
+@[expose]
 def shortWeierstrassVarChange (n : K) : WeierstrassCurve.VariableChange K where
   u := 1
   r := -shortWeierstrassShiftA n / 3
@@ -1089,6 +1113,7 @@ theorem shortWeierstrassVarChange_smul (n : K) [NeZero (2 : K)] [NeZero (3 : K)]
     ring1
 
 /-- The forward coordinate isomorphism $\mathcal{K} : E_w(x, y) \to E_{k \neq 2, 3}(X', Y)$. -/
+@[expose]
 def isoWeierstrassToShort (n : K) (p : K × K) : K × K :=
   (p.1 + shortWeierstrassShiftA n / 3,
     p.2 + ((weierstrassModel n).a₁ * p.1 + (weierstrassModel n).a₃) / 2)
@@ -1110,6 +1135,7 @@ theorem isoWeierstrassToShort_def (n : K) (p : K × K) :
 
 /-- The inverse coordinate isomorphism
 $\mathcal{K}^{-1} : E_{k \neq 2, 3}(X', Y) \to E_w(x, y)$. -/
+@[expose]
 def isoShortToWeierstrass (n : K) (p : K × K) : K × K :=
   let x := p.1 - shortWeierstrassShiftA n / 3
   (x, p.2 - ((weierstrassModel n).a₁ * x + (weierstrassModel n).a₃) / 2)

@@ -61,26 +61,33 @@ micromodulus kernels from Difonzo, Lopez, and Pellegrino (`arXiv:2312.11316`).
 
 ## Source correspondence
 
-Synthesizes `peridynamicPinn.tex` (`arXiv:2312.11316`):
-- Section 1 (`\eqref{eq:periPDE}`, `\eqref{eq:Ceven}`, `\eqref{eq:integral_assump}`,
-  `\eqref{eq:Climit}`, `\eqref{eq:periPDEsupport}`): Fourier-analytic uniqueness of even
-  micromodulus kernels from dispersive wave spectra and non-uniqueness without evenness.
-- Section 3 (`\eqref{eq:rbfGauss}`, `\eqref{eq:rbfV}`, `\ref{fig:NNstructure}`,
-  `\eqref{eq:PINNLoss}`, `\eqref{eq:lr}`): serialized RBF-iPINN branch admissibility, spatial
-  reflection invariance of `θ(x, t)` induced by even `C(x)`, compact-set universal approximation
-  via `Real.sigmoid` hidden layers, and end-to-end properties of `paperDefaultRbfIpinn`.
-- Section 4 (`\label{subsec:ex1}`, `\label{subsec:ex2}`, `\label{subsec:ex3}`): unified
-  benchmark admissibility summary and exact zero-loss global optimality plus unique identifiability
-  for the Gaussian micromodulus kernel `\eqref{eq:guassianKernel}`.
+Synthesizes `peridynamicPinn.tex` (`arXiv:2312.11316v1`):
+- Section 1 (Eqs. (1.1), (1.2), (1.3), (1.4), (1.5), and informal uniqueness discussion at lines
+  229–230): supporting Fourier-analytic uniqueness theorems for even micromodulus kernels from
+  dispersive wave spectra and non-uniqueness without evenness.
+- Section 2.1 & Section 3 (Eqs. (3.2a), (3.2b), Figure 2, Eqs. (3.4), (3.5), and Cybenko citation
+  at line 248): serialized RBF-iPINN branch admissibility, spatial reflection invariance of
+  `θ(x, t)` induced by even `C(x)`, supporting single-hidden-layer (`solChain.hiddenLength = 1`)
+  compact-set universal approximation theorems via `Real.sigmoid`, and end-to-end properties of
+  `paperDefaultRbfIpinn`.
+- Section 4 (Example 4.1, Example 4.2, Example 4.3): unified benchmark admissibility summary and
+  exact zero-loss global optimality plus unique identifiability for the Gaussian micromodulus
+  kernel in Eq. (4.4).
 
 ## Formalization notes
 
-All PDE residuals, standing waves, and inverse uniqueness statements use the sign-repaired wave
-equation `IsPeridynamicWaveSolution` (`∂_{tt} θ = -peridynamicOp C θ`) established in
-`Papers.arxiv-2312.11316.PeridynamicModel`.
+1. All PDE residuals, standing waves, and inverse uniqueness statements use the sign-repaired wave
+   equation `IsPeridynamicWaveSolution` (`∂_{tt} θ = -peridynamicOp C θ`) established in
+   `Papers.arxiv_2312_11316.PeridynamicModel`.
+2. `arXiv:2312.11316v1` is an applied numerical/PDE preprint containing no formal theorem
+   environments. The Fourier inverse-uniqueness theorems (`InverseIdentifiability`) and the
+   single-hidden-layer Cybenko universal approximation theorems (`SolutionApproximation`) are
+   supporting mathematical results proved in Lean 4 to substantiate the preprint's informal
+   well-posedness/uniqueness remarks (`peridynamicPinn.tex`, lines 229–230) and citation of
+   Cybenko (1989) (`peridynamicPinn.tex`, line 248).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2312_11316
 
@@ -279,90 +286,84 @@ theorem eq_of_isAdmissibleMicromodulus_of_continuous_of_standingWave {C₁ C₂ 
   linarith
 
 /-- **Necessity of Kernel Evenness for Inverse Identifiability**:
-without the evenness constraint `IsEvenKernel C`, distinct nonnegative finite-horizon kernels
-can produce identical dispersive integrals and identical dispersion frequencies for every
-wavenumber `k : ℝ`. -/
+without the evenness constraint `IsEvenKernel C`, distinct continuous, integrable, nonnegative,
+dispersive, asymptotically decaying, finite-horizon kernels (satisfying all hypotheses of
+`eq_of_isAdmissibleMicromodulus_of_continuous_of_dispersionFreq_eq` except `IsEvenKernel`) can
+produce identical dispersive integrals and identical dispersion frequencies for every wavenumber
+`k : ℝ`. -/
 theorem exists_distinct_nonneg_finiteHorizon_same_dispersiveIntegral :
     ∃ C₁ C₂ : ℝ → ℝ,
+      Continuous C₁ ∧ Continuous C₂ ∧
+      MeasureTheory.Integrable C₁ ∧ MeasureTheory.Integrable C₂ ∧
       (∀ ξ : ℝ, 0 ≤ C₁ ξ) ∧ (∀ ξ : ℝ, 0 ≤ C₂ ξ) ∧
+      IsDispersiveKernel C₁ ∧ IsDispersiveKernel C₂ ∧
+      HasAsymptoticDecay C₁ ∧ HasAsymptoticDecay C₂ ∧
       HasFiniteHorizon C₁ 1 ∧ HasFiniteHorizon C₂ 1 ∧
+      ¬ IsEvenKernel C₁ ∧ ¬ IsEvenKernel C₂ ∧
       C₁ ≠ C₂ ∧
       (∀ k : ℝ, ∫ ξ, (1 - Real.cos (k * ξ)) * C₁ ξ =
         ∫ ξ, (1 - Real.cos (k * ξ)) * C₂ ξ) ∧
       (∀ k : ℝ, dispersionFreq C₁ k = dispersionFreq C₂ k) := by
-  let C₁ : ℝ → ℝ := fun ξ ↦ if |ξ| ≤ 1 then 1 else 0
-  let C₂ : ℝ → ℝ := fun ξ ↦ if |ξ| ≤ 1 then 1 + ξ / 2 else 0
-  have hdisp_eq : ∀ k : ℝ, ∫ ξ, (1 - Real.cos (k * ξ)) * C₁ ξ =
+  let C₁ : ℝ → ℝ := fun ξ ↦ max 0 (1 - |2 * ξ - 1|)
+  let C₂ : ℝ → ℝ := fun ξ ↦ C₁ (-ξ)
+  have hCont₁ : Continuous C₁ := by fun_prop
+  have hCont₂ : Continuous C₂ := hCont₁.comp continuous_neg
+  have hNN₁ : ∀ ξ : ℝ, 0 ≤ C₁ ξ := fun ξ ↦ le_max_left 0 _
+  have hNN₂ : ∀ ξ : ℝ, 0 ≤ C₂ ξ := fun ξ ↦ hNN₁ (-ξ)
+  have hFH₁ : HasFiniteHorizon C₁ 1 := by
+    refine ⟨zero_lt_one, fun ξ hξ ↦ ?_⟩
+    dsimp [C₁]
+    rw [max_eq_left_iff, sub_nonpos]
+    rcases lt_abs.mp hξ with h | h
+    · exact le_trans (by linarith) (le_abs_self _)
+    · exact le_trans (by linarith) (neg_le_abs _)
+  have hFH₂ : HasFiniteHorizon C₂ 1 :=
+    ⟨zero_lt_one, fun ξ hξ ↦ hFH₁.2 (-ξ) (by rwa [abs_neg])⟩
+  have hInt₁ : MeasureTheory.Integrable C₁ := by
+    have heq : C₁ = Set.indicator (Set.Icc (-1 : ℝ) 1) C₁ := by
+      ext ξ
+      by_cases h : ξ ∈ Set.Icc (-1 : ℝ) 1
+      · rw [Set.indicator_of_mem h]
+      · rw [Set.indicator_of_notMem h]
+        refine hFH₁.2 ξ ?_
+        rw [Set.mem_Icc, not_and_or, not_le, not_le] at h
+        rcases h with h | h
+        · exact lt_abs.mpr (Or.inr (by linarith))
+        · exact lt_abs.mpr (Or.inl h)
+    rw [heq]
+    exact hCont₁.continuousOn.integrableOn_Icc.integrable_indicator measurableSet_Icc
+  have hInt₂ : MeasureTheory.Integrable C₂ := hInt₁.comp_neg
+  have hDisp₁ : IsDispersiveKernel C₁ :=
+    isDispersiveKernel_of_nonneg_of_continuousAt_pos hInt₁ hNN₁ (ξ₀ := 1 / 2)
+      hCont₁.continuousAt (by norm_num [C₁])
+  have hDisp₂ : IsDispersiveKernel C₂ :=
+    isDispersiveKernel_of_nonneg_of_continuousAt_pos hInt₂ hNN₂ (ξ₀ := -(1 / 2))
+      hCont₂.continuousAt (by norm_num [C₂, C₁])
+  have hDecay₁ : HasAsymptoticDecay C₁ := hasAsymptoticDecay_of_hasFiniteHorizon hFH₁
+  have hDecay₂ : HasAsymptoticDecay C₂ := hasAsymptoticDecay_of_hasFiniteHorizon hFH₂
+  have hNotEven₁ : ¬ IsEvenKernel C₁ := by
+    intro h
+    have hval := h (1 / 2)
+    norm_num [C₁] at hval
+  have hNotEven₂ : ¬ IsEvenKernel C₂ := by
+    intro h
+    have hval := h (1 / 2)
+    norm_num [C₂, C₁] at hval
+  have hNe : C₁ ≠ C₂ := by
+    intro h
+    have hval := congrFun h (1 / 2)
+    norm_num [C₁, C₂] at hval
+  have hDispEq : ∀ k : ℝ, ∫ ξ, (1 - Real.cos (k * ξ)) * C₁ ξ =
       ∫ ξ, (1 - Real.cos (k * ξ)) * C₂ ξ := by
     intro k
-    have hbdd : ∀ ξ : ℝ, ‖1 - Real.cos (k * ξ)‖ ≤ 2 := fun ξ ↦ by
-      rw [Real.norm_eq_abs]
-      calc |1 - Real.cos (k * ξ)|
-          ≤ |1| + |Real.cos (k * ξ)| := abs_sub 1 (Real.cos (k * ξ))
-        _ ≤ 1 + 1 := add_le_add (by norm_num) (Real.abs_cos_le_one (k * ξ))
-        _ = 2 := by norm_num
-    have hmeas : MeasureTheory.AEStronglyMeasurable
-        (fun ξ : ℝ ↦ 1 - Real.cos (k * ξ)) MeasureTheory.volume :=
-      (continuous_const.sub
-        (Real.continuous_cos.comp (continuous_const.mul continuous_id))).aestronglyMeasurable
-    have hC1_int : MeasureTheory.Integrable C₁ := by
-      have heq : C₁ = Set.indicator (Set.Icc (-1 : ℝ) 1) (fun _ ↦ (1 : ℝ)) := by
-        ext ξ
-        simp [C₁, Set.indicator_apply, abs_le]
-      rw [heq]
-      exact continuous_const.integrableOn_Icc.integrable_indicator measurableSet_Icc
-    have hC2_int : MeasureTheory.Integrable C₂ := by
-      have heq : C₂ = Set.indicator (Set.Icc (-1 : ℝ) 1) (fun ξ : ℝ ↦ 1 + ξ / 2) := by
-        ext ξ
-        simp [C₂, Set.indicator_apply, abs_le]
-      rw [heq]
-      exact (by fun_prop : Continuous fun ξ : ℝ ↦ 1 + ξ / 2).integrableOn_Icc.integrable_indicator
-        measurableSet_Icc
-    have hi1 : MeasureTheory.Integrable (fun ξ ↦ (1 - Real.cos (k * ξ)) * C₁ ξ) :=
-      hC1_int.bdd_mul hmeas (Filter.Eventually.of_forall hbdd)
-    have hi2 : MeasureTheory.Integrable (fun ξ ↦ (1 - Real.cos (k * ξ)) * C₂ ξ) :=
-      hC2_int.bdd_mul hmeas (Filter.Eventually.of_forall hbdd)
-    have hsub : (∫ ξ, (1 - Real.cos (k * ξ)) * C₂ ξ) -
-        (∫ ξ, (1 - Real.cos (k * ξ)) * C₁ ξ) =
-        ∫ ξ, (1 - Real.cos (k * ξ)) * (C₂ ξ - C₁ ξ) := by
-      rw [← MeasureTheory.integral_sub hi2 hi1]
-      refine MeasureTheory.integral_congr_ae (Filter.Eventually.of_forall fun ξ ↦ ?_)
-      ring
-    have hodd : ∫ ξ, (1 - Real.cos (k * ξ)) * (C₂ ξ - C₁ ξ) = 0 := by
-      have hneg : (∫ ξ, (1 - Real.cos (k * (-ξ))) * (C₂ (-ξ) - C₁ (-ξ))) =
-          ∫ ξ, (1 - Real.cos (k * ξ)) * (C₂ ξ - C₁ ξ) :=
-        MeasureTheory.integral_neg_eq_self
-          (fun ξ : ℝ ↦ (1 - Real.cos (k * ξ)) * (C₂ ξ - C₁ ξ)) MeasureTheory.volume
-      have hanti : (∫ ξ, (1 - Real.cos (k * (-ξ))) * (C₂ (-ξ) - C₁ (-ξ))) =
-          -∫ ξ, (1 - Real.cos (k * ξ)) * (C₂ ξ - C₁ ξ) := by
-        rw [← MeasureTheory.integral_neg]
-        refine MeasureTheory.integral_congr_ae (Filter.Eventually.of_forall fun ξ ↦ ?_)
-        dsimp [C₁, C₂]
-        rw [abs_neg, mul_neg, Real.cos_neg]
-        split_ifs <;> ring
-      linarith
-    linarith
-  refine ⟨C₁, C₂, ?_, ?_, ?_, ?_, ?_, hdisp_eq, fun k ↦ ?_⟩
-  · intro ξ
-    dsimp [C₁]
-    split_ifs <;> norm_num
-  · intro ξ
-    dsimp [C₂]
-    split_ifs with hle
-    · linarith [(abs_le.mp hle).1]
-    · exact le_rfl
-  · refine ⟨zero_lt_one, fun ξ hξ ↦ ?_⟩
-    dsimp [C₁]
-    rw [ite_eq_right (not_le.mpr hξ)]
-  · refine ⟨zero_lt_one, fun ξ hξ ↦ ?_⟩
-    dsimp [C₂]
-    rw [ite_eq_right (not_le.mpr hξ)]
-  · intro heq
-    have hval := congrFun heq (1 / 2)
-    have hle : |(1 / 2 : ℝ)| ≤ 1 := by norm_num
-    simp only [C₁, C₂, hle, ↓reduceIte] at hval
-    norm_num at hval
-  · rw [dispersionFreq_apply, dispersionFreq_apply, hdisp_eq k]
+    rw [← MeasureTheory.integral_neg_eq_self
+      (fun ξ : ℝ ↦ (1 - Real.cos (k * ξ)) * C₂ ξ) MeasureTheory.volume]
+    refine MeasureTheory.integral_congr_ae (Filter.Eventually.of_forall fun ξ ↦ ?_)
+    dsimp only [C₂]
+    rw [mul_neg, Real.cos_neg, neg_neg]
+  exact ⟨C₁, C₂, hCont₁, hCont₂, hInt₁, hInt₂, hNN₁, hNN₂, hDisp₁, hDisp₂,
+    hDecay₁, hDecay₂, hFH₁, hFH₂, hNotEven₁, hNotEven₂, hNe, hDispEq,
+    fun k ↦ by rw [dispersionFreq_apply, dispersionFreq_apply, hDispEq k]⟩
 
 end InverseIdentifiability
 
@@ -376,7 +377,8 @@ serialized solution branch `net.evalSol σRbf` is automatically even in space:
 theorem RbfIpinnNet.evalSol_even_of_evalKernel_even (net : RbfIpinnNet) (σRbf : ℝ → ℝ)
     (hEven : IsEvenKernel (net.evalKernel σRbf)) (x t : ℝ) :
     net.evalSol σRbf (-x) t = net.evalSol σRbf x t := by
-  rw [RbfIpinnNet.evalSol_def, RbfIpinnNet.evalSol_def, hEven x]
+  rw [RbfIpinnNet.evalSol_def, RbfIpinnNet.evalSol_def,
+    show net.evalKernel σRbf (-x) = net.evalKernel σRbf x from hEven x]
 
 /-- Whenever `net.evalKernel σRbf` is an even function of space, `solSymLoss (net.evalSol σRbf) pts`
 vanishes identically on every finite spacetime grid `pts`. -/
@@ -567,7 +569,7 @@ theorem exists_rbfIpinn_evalSol_approx_rect (kernelBranch : RbfKernelBranch) (σ
 
 /-- Symmetric zero-bias `RbfKernelBranch` of paper width `20` and `8` ReLU hidden layers of width
 `20`, yielding a scaled radial basis profile `x ↦ 20 ^ 9 * σRbf x` for nonnegative `σRbf`. -/
-noncomputable def zeroBiasRbfKernelBranch : RbfKernelBranch where
+@[expose] noncomputable def zeroBiasRbfKernelBranch : RbfKernelBranch where
   width := 20
   rbfLayer := ⟨Matrix.of fun _ _ ↦ 1, fun _ ↦ 0⟩
   reluChain := uniformHiddenChain 20 1 (constLayer 20 20 1 0) (constLayer 20 1 1 0) 8

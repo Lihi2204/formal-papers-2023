@@ -31,7 +31,7 @@ import TauCeti.Analysis.Contour.WorkedExamples.HalfDisc.SineIntegral
 
 This module formalizes the Gil-Pelaez characteristic-function inversion theorem and applies it to
 the end-to-end SNR $\gamma_C$ under Optimal Phase Shifting (OPS) from Section III
-(`\label{Sec:SNRStatistics}`, Eq. (9)) of Selimis, Peppas,
+(`RISCOMMLsubmitted.tex:146-152`, Eq. (9)) of Selimis, Peppas,
 Alexandropoulos, and Lazarakis, *On the Performance Analysis of RIS-Empowered Communications Over
 Nakagami-$m$ Fading* (`arXiv:2309.11893v1`), under standard Lean axioms.
 
@@ -80,7 +80,8 @@ $\Psi(t) = \mathbb{E}[e^{\jmath t Z}]$ (Section III, Eq. (9)):
 $F_{\gamma_C}(\gamma) = \frac{1}{2} - \frac{1}{\pi}\int_0^\infty t^{-1}
 \mathrm{Im}\!\left\{\exp\!\left(-\jmath t\sqrt{\frac{\gamma}{\rho}}\right)\Psi(t)\right\}
 \,\mathrm{d}t$. -/
-@[expose] noncomputable def opsGilPelaezCDF (Ψ : ℝ → ℂ) (ρ γ : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def opsGilPelaezCDF (Ψ : ℝ → ℂ) (ρ γ : ℝ) : ℝ :=
   1 / 2 - Real.pi⁻¹ *
     ∫ t in Set.Ioi (0 : ℝ),
       t⁻¹ * (Complex.exp (-(Complex.I * (t : ℂ) * (Real.sqrt (γ / ρ) : ℂ))) * Ψ t).im
@@ -515,16 +516,16 @@ theorem measureReal_opsSNR_noDirect_le_eq_opsGilPelaezCDF {Ω₀ ι : Type*} [Me
     (hnull : (P.map (fun ω ↦ ∑ n ∈ s, H n ω * G n ω)) {Real.sqrt (γ / ρ)} = 0)
     (hint : IntegrableOn (fun t : ℝ ↦
         t⁻¹ * (Complex.exp (-(Complex.I * (t : ℂ) * (Real.sqrt (γ / ρ) : ℂ))) *
-          opsJointCharFun_noDirect s mH mG ΩH ΩG t).im) (Ioi 0)) :
+          opsJointCharFunNoDirect s mH mG ΩH ΩG t).im) (Ioi 0)) :
     P.real {ω | opsSNR s ρ (fun n ↦ H n ω) (fun n ↦ G n ω) 0 ≤ γ} =
-      opsGilPelaezCDF (opsJointCharFun_noDirect s mH mG ΩH ΩG) ρ γ := by
+      opsGilPelaezCDF (opsJointCharFunNoDirect s mH mG ΩH ΩG) ρ γ := by
   let Z : Ω₀ → ℝ := fun ω ↦ ∑ n ∈ s, H n ω * G n ω
   have hZint : Integrable Z P := integrable_opsAmplitude_noDirect s hH hG hindepHG
   have hZm : AEMeasurable Z P := hZint.aemeasurable
   have : IsProbabilityMeasure (P.map Z) :=
     (Measure.isProbabilityMeasure_map_iff hZm).mpr inferInstance
   have hZnn : ∀ᵐ ω ∂P, 0 ≤ Z ω := ae_nonneg_opsAmplitude_noDirect s hH hG
-  have hcf : charFun (P.map Z) = opsJointCharFun_noDirect s mH mG ΩH ΩG :=
+  have hcf : charFun (P.map Z) = opsJointCharFunNoDirect s mH mG ΩH ΩG :=
     funext fun t ↦ charFun_opsAmplitude_noDirect_eq_opsJointCharFun s hmH hmG hΩH hΩG hH hG
       hindepHG hindep_elem t
   have hid : Integrable (id : ℝ → ℝ) (P.map Z) :=
@@ -547,9 +548,9 @@ theorem cdf_opsSNR_noDirect_eq_opsGilPelaezCDF {Ω₀ ι : Type*} [MeasurableSpa
     (hnull : (P.map (fun ω ↦ ∑ n ∈ s, H n ω * G n ω)) {Real.sqrt (γ / ρ)} = 0)
     (hint : IntegrableOn (fun t : ℝ ↦
         t⁻¹ * (Complex.exp (-(Complex.I * (t : ℂ) * (Real.sqrt (γ / ρ) : ℂ))) *
-          opsJointCharFun_noDirect s mH mG ΩH ΩG t).im) (Ioi 0)) :
+          opsJointCharFunNoDirect s mH mG ΩH ΩG t).im) (Ioi 0)) :
     cdf (P.map (fun ω ↦ opsSNR s ρ (fun n ↦ H n ω) (fun n ↦ G n ω) 0)) γ =
-      opsGilPelaezCDF (opsJointCharFun_noDirect s mH mG ΩH ΩG) ρ γ := by
+      opsGilPelaezCDF (opsJointCharFunNoDirect s mH mG ΩH ΩG) ρ γ := by
   have hmZ : AEMeasurable (fun ω ↦ ∑ n ∈ s, H n ω * G n ω) P :=
     Finset.aemeasurable_fun_sum s fun n hn ↦ (hH n hn).aemeasurable.mul (hG n hn).aemeasurable
   have hmSNR : AEMeasurable (fun ω ↦ opsSNR s ρ (fun n ↦ H n ω) (fun n ↦ G n ω) 0) P := by
@@ -848,66 +849,120 @@ theorem cdf_opsSNR_rayleighDirect_eq_opsGilPelaezCDF {Ω₀ ι : Type*} [Measura
     hindepHG hindep_elem hindep_Hd
     (integrable_opsJointCharFun_rayleighDirect s hmH hmG hΩH hΩG hΩHd)
 
-/-- Concrete non-vacuous witness on a 1-element RIS (`s = {()}`, $m_h = 1, m_g = 2,
-\Omega_h = \Omega_g = 1$, Rayleigh direct link $m_{h_d} = 1, \Omega_{h_d} = 1$, $\rho = 1$):
-the product probability space satisfies all Nakagami law, independence, integrability, and
-Eq. (9) Gil-Pelaez inversion conclusions for every $\gamma \ge 0$. -/
+/-- Concrete non-vacuous witness on a 2-element RIS (`s = Finset.univ : Finset (Fin 2)`,
+$m_{h_n} = 1, m_{g_n} = 2, \Omega_{h_n} = \Omega_{g_n} = 1$, Rayleigh direct link
+$m_{h_d} = 1, \Omega_{h_d} = 1$, $\rho = 1$): the product probability space satisfies all Nakagami
+law, independence, integrability, and Eq. (9) Gil-Pelaez inversion conclusions for every
+$\gamma \ge 0$. -/
 theorem exists_opsSNR_gilPelaez_witness :
-    ∃ (P : Measure ((ℝ × ℝ) × ℝ)) (_ : IsProbabilityMeasure P)
-      (H G : Unit → ((ℝ × ℝ) × ℝ) → ℝ) (Hd : ((ℝ × ℝ) × ℝ) → ℝ),
-      HasLaw (H ()) (TauCeti.Probability.nakagamiMeasure 1 1) P ∧
-      HasLaw (G ()) (TauCeti.Probability.nakagamiMeasure 2 1) P ∧
+    ∃ (P : Measure (((ℝ × ℝ) × (ℝ × ℝ)) × ℝ)) (_ : IsProbabilityMeasure P)
+      (H G : Fin 2 → (((ℝ × ℝ) × (ℝ × ℝ)) × ℝ) → ℝ)
+      (Hd : (((ℝ × ℝ) × (ℝ × ℝ)) × ℝ) → ℝ),
+      (∀ n : Fin 2, HasLaw (H n) (TauCeti.Probability.nakagamiMeasure 1 1) P) ∧
+      (∀ n : Fin 2, HasLaw (G n) (TauCeti.Probability.nakagamiMeasure 2 1) P) ∧
       HasLaw Hd (TauCeti.Probability.nakagamiMeasure 1 1) P ∧
-      IndepFun (H ()) (G ()) P ∧
-      IndepFun (fun ω ↦ H () ω * G () ω) Hd P ∧
+      (∀ n : Fin 2, IndepFun (H n) (G n) P) ∧
+      iIndepFun (fun n ω ↦ H n ω * G n ω) P ∧
+      IndepFun (fun ω ↦ ∑ n ∈ (Finset.univ : Finset (Fin 2)), H n ω * G n ω) Hd P ∧
       ∀ γ : ℝ, 0 ≤ γ →
-        cdf (P.map (fun ω ↦ opsSNR {()} 1 (fun n ↦ H n ω) (fun n ↦ G n ω) (Hd ω))) γ =
-          opsGilPelaezCDF (opsJointCharFun {()} (fun _ ↦ 1) (fun _ ↦ 2)
-            (fun _ ↦ 1) (fun _ ↦ 1) 1 1) 1 γ := by
+        cdf (P.map (fun ω ↦ opsSNR (Finset.univ : Finset (Fin 2)) 1
+            (fun n ↦ H n ω) (fun n ↦ G n ω) (Hd ω))) γ =
+          opsGilPelaezCDF (opsJointCharFun (Finset.univ : Finset (Fin 2))
+            (fun _ ↦ 1) (fun _ ↦ 2) (fun _ ↦ 1) (fun _ ↦ 1) 1 1) 1 γ := by
   let μ1 := TauCeti.Probability.nakagamiMeasure 1 1
   let μ2 := TauCeti.Probability.nakagamiMeasure 2 1
   have : IsProbabilityMeasure μ1 :=
     TauCeti.Probability.isProbabilityMeasure_nakagamiMeasure one_pos one_pos
   have : IsProbabilityMeasure μ2 :=
     TauCeti.Probability.isProbabilityMeasure_nakagamiMeasure two_pos one_pos
-  let P : Measure ((ℝ × ℝ) × ℝ) := (μ1.prod μ2).prod μ1
-  let H : Unit → ((ℝ × ℝ) × ℝ) → ℝ := fun _ p ↦ p.1.1
-  let G : Unit → ((ℝ × ℝ) × ℝ) → ℝ := fun _ p ↦ p.1.2
-  let Hd : ((ℝ × ℝ) × ℝ) → ℝ := fun p ↦ p.2
-  have hfst : Measure.map (Prod.fst : (ℝ × ℝ) × ℝ → ℝ × ℝ) P = μ1.prod μ2 := by
-    simp [P]
-  have hH : HasLaw (H ()) μ1 P := by
-    refine ⟨(measurable_fst.comp measurable_fst).aemeasurable, ?_⟩
-    rw [show H () = Prod.fst ∘ (Prod.fst : (ℝ × ℝ) × ℝ → ℝ × ℝ) from rfl,
-      ← Measure.map_map measurable_fst measurable_fst, hfst]
-    simp
-  have hG : HasLaw (G ()) μ2 P := by
-    refine ⟨(measurable_snd.comp measurable_fst).aemeasurable, ?_⟩
-    rw [show G () = Prod.snd ∘ (Prod.fst : (ℝ × ℝ) × ℝ → ℝ × ℝ) from rfl,
-      ← Measure.map_map measurable_snd measurable_fst, hfst]
-    simp
-  have hHd : HasLaw Hd μ1 P := ⟨measurable_snd.aemeasurable, by simp [P, Hd]⟩
-  have hindHG : IndepFun (H ()) (G ()) P := by
-    rw [indepFun_iff_map_prod_eq_prod_map_map hH.aemeasurable hG.aemeasurable, hH.map_eq, hG.map_eq]
-    simpa [H, G] using hfst
-  have hindHd : IndepFun (fun ω ↦ H () ω * G () ω) Hd P :=
-    ProbabilityTheory.indepFun_prod (measurable_fst.mul measurable_snd) measurable_id
+  let μ12 : Measure (ℝ × ℝ) := μ1.prod μ2
+  let μ12sq : Measure ((ℝ × ℝ) × (ℝ × ℝ)) := μ12.prod μ12
+  let P : Measure (((ℝ × ℝ) × (ℝ × ℝ)) × ℝ) := μ12sq.prod μ1
+  let H : Fin 2 → (((ℝ × ℝ) × (ℝ × ℝ)) × ℝ) → ℝ := fun n p ↦ if n = 0 then p.1.1.1 else p.1.2.1
+  let G : Fin 2 → (((ℝ × ℝ) × (ℝ × ℝ)) × ℝ) → ℝ := fun n p ↦ if n = 0 then p.1.1.2 else p.1.2.2
+  let Hd : (((ℝ × ℝ) × (ℝ × ℝ)) × ℝ) → ℝ := fun p ↦ p.2
+  have hfst : MeasurePreserving
+      (Prod.fst : (((ℝ × ℝ) × (ℝ × ℝ)) × ℝ) → (ℝ × ℝ) × (ℝ × ℝ)) P μ12sq :=
+    MeasureTheory.measurePreserving_fst
+  have hfst1 : MeasurePreserving (Prod.fst : (ℝ × ℝ) × (ℝ × ℝ) → ℝ × ℝ) μ12sq μ12 :=
+    MeasureTheory.measurePreserving_fst
+  have hsnd1 : MeasurePreserving (Prod.snd : (ℝ × ℝ) × (ℝ × ℝ) → ℝ × ℝ) μ12sq μ12 :=
+    MeasureTheory.measurePreserving_snd
+  have hp0 : MeasurePreserving (fun p : (((ℝ × ℝ) × (ℝ × ℝ)) × ℝ) ↦ p.1.1) P μ12 :=
+    hfst1.comp hfst
+  have hp1 : MeasurePreserving (fun p : (((ℝ × ℝ) × (ℝ × ℝ)) × ℝ) ↦ p.1.2) P μ12 :=
+    hsnd1.comp hfst
+  have hH0 : HasLaw (H 0) μ1 P := (MeasureTheory.measurePreserving_fst.comp hp0).hasLaw
+  have hH1 : HasLaw (H 1) μ1 P := (MeasureTheory.measurePreserving_fst.comp hp1).hasLaw
+  have hG0 : HasLaw (G 0) μ2 P := (MeasureTheory.measurePreserving_snd.comp hp0).hasLaw
+  have hG1 : HasLaw (G 1) μ2 P := (MeasureTheory.measurePreserving_snd.comp hp1).hasLaw
+  have hH : ∀ n : Fin 2, HasLaw (H n) μ1 P := fun n ↦ by fin_cases n <;> assumption
+  have hG : ∀ n : Fin 2, HasLaw (G n) μ2 P := fun n ↦ by fin_cases n <;> assumption
+  have hHd : HasLaw Hd μ1 P := MeasureTheory.measurePreserving_snd.hasLaw
+  have hind0 : IndepFun (H 0) (G 0) P := by
+    rw [indepFun_iff_map_prod_eq_prod_map_map hH0.aemeasurable hG0.aemeasurable,
+      hH0.map_eq, hG0.map_eq]
+    simpa [H, G] using hp0.map_eq
+  have hind1 : IndepFun (H 1) (G 1) P := by
+    rw [indepFun_iff_map_prod_eq_prod_map_map hH1.aemeasurable hG1.aemeasurable,
+      hH1.map_eq, hG1.map_eq]
+    simpa [H, G] using hp1.map_eq
+  have hindHG : ∀ n : Fin 2, IndepFun (H n) (G n) P := fun n ↦ by fin_cases n <;> assumption
+  have hind01 : IndepFun (fun ω ↦ H 0 ω * G 0 ω) (fun ω ↦ H 1 ω * G 1 ω) P := by
+    let f0 : (ℝ × ℝ) × (ℝ × ℝ) → ℝ := fun x ↦ x.1.1 * x.1.2
+    let f1 : (ℝ × ℝ) × (ℝ × ℝ) → ℝ := fun x ↦ x.2.1 * x.2.2
+    have hf0 : Measurable f0 :=
+      (measurable_fst.comp measurable_fst).mul (measurable_snd.comp measurable_fst)
+    have hf1 : Measurable f1 :=
+      (measurable_fst.comp measurable_snd).mul (measurable_snd.comp measurable_snd)
+    have h_sq : IndepFun f0 f1 μ12sq :=
+      ProbabilityTheory.indepFun_prod (μ := μ12) (ν := μ12)
+        (measurable_fst.mul measurable_snd) (measurable_fst.mul measurable_snd)
+    rw [indepFun_iff_map_prod_eq_prod_map_map hf0.aemeasurable hf1.aemeasurable] at h_sq
+    have hm0 : Measurable (fun ω ↦ H 0 ω * G 0 ω) :=
+      hf0.comp measurable_fst
+    have hm1 : Measurable (fun ω ↦ H 1 ω * G 1 ω) :=
+      hf1.comp measurable_fst
+    rw [indepFun_iff_map_prod_eq_prod_map_map hm0.aemeasurable hm1.aemeasurable]
+    have hL : Measure.map (fun ω ↦ (H 0 ω * G 0 ω, H 1 ω * G 1 ω)) P =
+        Measure.map (fun x ↦ (f0 x, f1 x)) μ12sq := by
+      rw [← hfst.map_eq, Measure.map_map (hf0.prodMk hf1) measurable_fst]
+      rfl
+    have hR0 : Measure.map (fun ω ↦ H 0 ω * G 0 ω) P = Measure.map f0 μ12sq := by
+      rw [← hfst.map_eq, Measure.map_map hf0 measurable_fst]
+      rfl
+    have hR1 : Measure.map (fun ω ↦ H 1 ω * G 1 ω) P = Measure.map f1 μ12sq := by
+      rw [← hfst.map_eq, Measure.map_map hf1 measurable_fst]
+      rfl
+    rw [hL, hR0, hR1, h_sq]
   have hiIndep : iIndepFun (fun n ω ↦ H n ω * G n ω) P := by
-    refine ProbabilityTheory.iIndepFun_iff_measure_inter_preimage_eq_mul.mpr fun t sets _ ↦ ?_
-    by_cases hmem : () ∈ t
-    · have ht : t = {()} := by ext u; cases u; simp [hmem]
-      subst ht; simp only [Finset.prod_singleton]
-      congr 1; ext ω
-      simp only [Set.mem_iInter, Set.mem_preimage, Finset.mem_singleton]
-      exact ⟨fun h ↦ h () trivial, fun h i _ ↦ by cases i; exact h⟩
-    · have ht : t = ∅ := by ext u; cases u; simp [hmem]
-      subst ht; simp
-  refine ⟨P, inferInstance, H, G, Hd, hH, hG, hHd, hindHG, hindHd, fun γ hγ ↦ ?_⟩
-  exact cdf_opsSNR_rayleighDirect_eq_opsGilPelaezCDF {()} one_pos hγ
+    rw [iIndepFun_iff_measure_inter_preimage_eq_mul]
+    intro S sets hsets
+    let X : Fin 2 → (((ℝ × ℝ) × (ℝ × ℝ)) × ℝ) → ℝ := fun n ω ↦ H n ω * G n ω
+    by_cases h0 : (0 : Fin 2) ∈ S <;> by_cases h1 : (1 : Fin 2) ∈ S
+    · have hS : S = {0, 1} := Finset.ext fun i ↦ by fin_cases i <;> simp [h0, h1]
+      rw [hS, show (⋂ i ∈ ({0, 1} : Finset (Fin 2)), X i ⁻¹' sets i) =
+          X 0 ⁻¹' sets 0 ∩ X 1 ⁻¹' sets 1 by ext ω; simp, Finset.prod_pair (by decide)]
+      exact (indepFun_iff_measure_inter_preimage_eq_mul.mp hind01)
+        (sets 0) (sets 1) (hsets 0 h0) (hsets 1 h1)
+    · rw [show S = {0} from Finset.ext fun i ↦ by fin_cases i <;> simp [h0, h1]]; simp
+    · rw [show S = {1} from Finset.ext fun i ↦ by fin_cases i <;> simp [h0, h1]]; simp
+    · rw [show S = ∅ from Finset.ext fun i ↦ by fin_cases i <;> simp [h0, h1]]
+      simp [measure_univ]
+  have hindHd : IndepFun (fun ω ↦ ∑ n ∈ (Finset.univ : Finset (Fin 2)), H n ω * G n ω) Hd P := by
+    have hsum_eq : (fun ω ↦ ∑ n ∈ (Finset.univ : Finset (Fin 2)), H n ω * G n ω) =
+        (fun x : (ℝ × ℝ) × (ℝ × ℝ) ↦ x.1.1 * x.1.2 + x.2.1 * x.2.2) ∘ Prod.fst := by
+      ext ω; simp [Fin.sum_univ_two, H, G]
+    rw [hsum_eq]
+    exact ProbabilityTheory.indepFun_prod
+      ((measurable_fst.comp measurable_fst |>.mul (measurable_snd.comp measurable_fst)).add
+        (measurable_fst.comp measurable_snd |>.mul (measurable_snd.comp measurable_snd)))
+      measurable_id
+  refine ⟨P, inferInstance, H, G, Hd, hH, hG, hHd, hindHG, hiIndep, hindHd, fun γ hγ ↦ ?_⟩
+  exact cdf_opsSNR_rayleighDirect_eq_opsGilPelaezCDF Finset.univ one_pos hγ
     (fun _ _ ↦ one_pos) (fun _ _ ↦ two_pos) (fun _ _ ↦ one_pos) (fun _ _ ↦ one_pos) one_pos
-    (fun n _ ↦ by cases n; exact hH) (fun n _ ↦ by cases n; exact hG) hHd
-    (fun n _ ↦ by cases n; exact hindHG) hiIndep
-    (by simpa using hindHd)
+    (fun n _ ↦ hH n) (fun n _ ↦ hG n) hHd
+    (fun n _ ↦ hindHG n) hiIndep hindHd
 
 end
 

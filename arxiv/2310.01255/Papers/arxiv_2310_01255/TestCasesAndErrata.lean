@@ -30,7 +30,7 @@ import Mathlib.Tactic.Ring
 
 Analytical prognostic relations and idealised test-case fields from Sections 2.1, 5.1, and 5.2 of
 Brown, Bendall, Boutle, Melvin, and Shipway (`arXiv:2310.01255`), together with a counterexample
-disproving the literal index range printed in Section 4.5, Eq. (`\ref{eqn:shifted_mesh_operator}`).
+disproving the literal index range printed in Section 4.5, Eq. (38) (`main.tex:662-666`).
 All results use only standard Lean axioms.
 
 ## Main declarations
@@ -42,9 +42,9 @@ All results use only standard Lean axioms.
 - `Papers.arxiv_2310_01255.greatCircleDistance`,
   `Papers.arxiv_2310_01255.sphereTestDryDensity`,
   `Papers.arxiv_2310_01255.sphereTestTracerMixingRatio`: Great-circle distance, dry density, and
-  twin Gaussian-hill tracer mixing ratio (Section 5.1, Eq. `\ref{eqn:conservation_config}`).
+  twin Gaussian-hill tracer mixing ratio (Section 5.1, Eq. (58)).
 - `Papers.arxiv_2310_01255.wetEquivalentPotentialTemp`: Wet equivalent potential temperature
-  (Section 5.2, Eq. `\ref{equation:wet equivalent pot temp}`).
+  (Section 5.2, Eq. (60)).
 - `Papers.arxiv_2310_01255.printedShiftedDensityOp`,
   `Papers.arxiv_2310_01255.printedShiftedDensityOp_not_mass_conserving`,
   `Papers.arxiv_2310_01255.printedShiftedDensityOp_not_const_preserving`,
@@ -53,17 +53,16 @@ All results use only standard Lean axioms.
   `Papers.arxiv_2310_01255.printedShiftedDensityOp_three_layer_fails_conservation`,
   `Papers.arxiv_2310_01255.correctedShiftedDensityOp`,
   `Papers.arxiv_2310_01255.correctedShiftedDensityOp_three_layer_exact`: Shifted-mesh
-  density operator erratum disproof and corrected formulation (Section 4.5, Eq.
-  `\ref{eqn:shifted_mesh_operator}`).
+  density operator disproof and corrected formulation (Section 4.5, Eq. (38)).
 
 ## Source correspondence
 
 - Section 2.1: Exner pressure equation of state.
-- Section 4.5, Eq. (`\ref{eqn:shifted_mesh_operator}`): Shifted-mesh
+- Section 4.5, Eq. (38) (`main.tex:662-666`): Shifted-mesh
   density operator $\mathcal{Q}$.
-- Section 5.1, Eq. (`\ref{eqn:conservation_config}`):
+- Section 5.1, Eq. (58) (`main.tex:843-846`):
   Spherical deformational flow and Gaussian-hill tracer test case.
-- Section 5.2, Eq. (`\ref{equation:wet equivalent pot temp}`):
+- Section 5.2, Eq. (60) (`main.tex:881-883`):
   Wet equivalent potential temperature.
 -/
 
@@ -276,7 +275,7 @@ theorem greatCircleDistance_symm (lam₁ phi₁ lam₂ phi₂ : ℝ) :
   ring_nf
 
 /-- Initial dry density profile $\rho_d = \rho_0 + (\rho_t - \rho_0) \cos \phi$ in Section 5.1,
-Eq. (`\ref{eqn:conservation_config}`). -/
+Eq. (58) (`main.tex:843-846`). -/
 def sphereTestDryDensity (rho_0 rho_t phi : ℝ) : ℝ := rho_0 + (rho_t - rho_0) * Real.cos phi
 
 theorem sphereTestDryDensity_def :
@@ -305,7 +304,7 @@ theorem sphereTestDryDensity_std_pos {phi : ℝ}
 
 /-- Initial twin Gaussian-hill tracer mixing ratio
 $\overline{a}_Y = a_0 + a_t e^{-(L_{c_1}/R_{c_1})^2} + a_t e^{-(L_{c_2}/R_{c_2})^2}$
-centred at $(-\pi/4, 0)$ and $(\pi/4, 0)$ in Section 5.1, Eq. (`\ref{eqn:conservation_config}`). -/
+centred at $(-\pi/4, 0)$ and $(\pi/4, 0)$ in Section 5.1, Eq. (58) (`main.tex:843-846`). -/
 def sphereTestTracerMixingRatio (a_0 a_t R_c1 R_c2 lam phi : ℝ) : ℝ :=
   a_0 + a_t * Real.exp (-((greatCircleDistance lam phi (-(Real.pi / 4)) 0 / R_c1) ^ 2)) +
     a_t * Real.exp (-((greatCircleDistance lam phi (Real.pi / 4) 0 / R_c2) ^ 2))
@@ -342,7 +341,7 @@ end SphericalTransportTest
 section GravityWaveTest
 
 /-- Wet equivalent potential temperature $\theta_e = \theta e^{L_v m_v / (c_p T)}$ defined in
-Section 5.2 (, Eq. `\ref{equation:wet equivalent pot temp}`) with
+Section 5.2 (Eq. (60), `main.tex:881-883`) with
 constant latent heat $L_v$ and dry heat capacity $c_p$. -/
 def wetEquivalentPotentialTemp (L_v c_p theta m_v T : ℝ) : ℝ :=
   theta * Real.exp (L_v * m_v / (c_p * T))
@@ -377,7 +376,7 @@ end GravityWaveTest
 
 section ShiftedMeshErratum
 
-/-- Literal column formula printed in Section 4.5, Eq. (`\ref{eqn:shifted_mesh_operator}`):
+/-- Literal column formula printed in Section 4.5, Eq. (38) (`main.tex:662-666`):
 for $N_k$ primary layers (`Fin N_k`) and $N_k + 1$ vertically-shifted layers (`Fin (N_k + 1)`),
 bottom and top shifted cells use primary layers $0$ and $N_k - 1$ (1-based $1$ and $N_k$),
 while interior shifted cells $0 < k < N_k$ (1-based $k \in [2, N_k]$) evaluate primary indices
@@ -460,7 +459,7 @@ theorem correctedShiftedDensityOp_def {N_k : ℕ} (V : Fin N_k → ℝ) (Vtilde 
         (rho ⟨k.val - 1, hk_pred⟩ * V ⟨k.val - 1, hk_pred⟩ + rho ⟨k.val, hk⟩ * V ⟨k.val, hk⟩) /
           (2 * Vtilde k) := by rfl
 
-/-- Concrete erratum disproof (`\ref{eqn:shifted_mesh_operator}`): on a 2-layer column ($N_k = 2$)
+/-- Concrete discrepancy disproof (Eq. (38), `main.tex:662-666`): on a 2-layer column ($N_k = 2$)
 with unit primary cell volumes $V = (1, 1)$, consistent midpoint shifted cell volumes
 $\widetilde{V} = (1/2, 1, 1/2)$, and uniform unit density $\rho = (1, 1)$, the literal printed
 formula `printedShiftedDensityOp` yields total shifted mass $3/2 \neq 2$, violating column mass
@@ -476,7 +475,7 @@ theorem printedShiftedDensityOp_not_mass_conserving :
   simp [V, Vtilde, rho, printedShiftedDensityOp_apply]
   norm_num
 
-/-- Concrete erratum disproof (`\ref{eqn:shifted_mesh_operator}`): on the same 2-layer column with
+/-- Concrete discrepancy disproof (Eq. (38), `main.tex:662-666`): on the same 2-layer column with
 uniform unit density $\rho = (1, 1)$ and midpoint shifted cell volumes
 $\widetilde{V} = (1/2, 1, 1/2)$, the literal printed formula evaluates to $1/2 \neq 1$ at the
 interior shifted level $k = 1$, failing to preserve a constant density field. -/
@@ -535,8 +534,8 @@ theorem printedShiftedDensityOp_three_layer_inbounds_not_const :
     ring
 
 /-- For any 3-layer operator $Q : (\mathrm{Fin}\;3 \to \mathbb{R}) \to (\mathrm{Fin}\;4 \to
-\mathbb{R})$ agreeing with the strictly in-bounds boundary and interior formulas of Eq.
-(`\ref{eqn:shifted_mesh_operator}`) on shifted levels $k \in \{0, 1, 3\}$ and whose top interior
+\mathbb{R})$ agreeing with the strictly in-bounds boundary and interior formulas of Eq. (38)
+(`main.tex:662-666`) on shifted levels $k \in \{0, 1, 3\}$ and whose top interior
 entry $Q[\rho](2)$ is independent of the bottom primary value $\rho(0)$ (holding for any
 boundary-ghost completion of the 1-based $k = 3$, 0-based $k = 2$ term), $Q$ cannot conserve
 total column mass on both $\rho_1 = (1, 1, 1)$ and $\rho_2 = (2, 1, 1)$ for $V = (3, 2, 1)$ and

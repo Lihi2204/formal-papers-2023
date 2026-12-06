@@ -16,8 +16,8 @@ public import Papers.arxiv_2306_00201.TemporalVariability
 /-!
 # Adaptive Two-Step Lagged Regularization Schedule
 
-Formalization of Corollary 4.3 (`\label{cor:temporal}`, `temperal.tex:70-80`) and Appendix B
-(`\label{sec:prof_temporal}`, `appendix.tex:12-57`) of Keyi Chen and Francesco Orabona,
+Formalization of Corollary 4.3 (`temperal.tex:70-80`) and Appendix B
+(`appendix.tex:12-57`) of Keyi Chen and Francesco Orabona,
 *Generalized Implicit Follow-The-Regularized-Leader* (`arXiv:2306.00201v1`), together with
 counterexamples showing (1) why the additive `G` term in the first branch of Corollary 4.3 is
 necessary and (2) why the nonnegativity condition `0 ≤ γ_t` cannot be omitted in time-varying
@@ -39,7 +39,7 @@ Rounds are 0-indexed (`t = 0, ..., T - 1`), corresponding to rounds `1, ..., T` 
   `Papers.«arxiv-2306.00201».cor_temporal`,
   `Papers.«arxiv-2306.00201».cor_temporal_ereal`, and
   `Papers.«arxiv-2306.00201».cor_temporal_concrete_witness`: repaired Corollary 4.3
-  (`\label{cor:temporal}`) and its unconditional 1D quadratic non-vacuity witness.
+  and its unconditional 1D quadratic non-vacuity witness.
 - `Papers.«arxiv-2306.00201».counterexample_cor_temporal_missing_G`: explicit counterexample
   showing the necessity of the additive `G` term in the first branch of Corollary 4.3.
 - `Papers.«arxiv-2306.00201».counterexample_temporalLambda_nonmonotone`: explicit counterexample
@@ -48,8 +48,8 @@ Rounds are 0-indexed (`t = 0, ..., T - 1`), corresponding to rounds `1, ..., T` 
 ## Source correspondence
 
 Read against `arXiv:2306.00201v1`:
-- `temperal.tex:70-80` (`\label{cor:temporal}`) and `appendix.tex:12-57`
-  (`\label{sec:prof_temporal}`): `temporalGamma`, `temporalLambda`, `temporalGamma_le_min`,
+- `temperal.tex:70-80` (Corollary 4.3) and `appendix.tex:12-57` (Appendix B):
+  `temporalGamma`, `temporalLambda`, `temporalGamma_le_min`,
   `beta_mul_temporalLambda_le_five_fourths`, `beta_mul_temporalLambda_le_seven_fourths`,
   `cor_temporal_of_mem_subdifferential`, `cor_temporal`, `cor_temporal_ereal`,
   `cor_temporal_concrete_witness`, `counterexample_cor_temporal_missing_G`,
@@ -72,7 +72,7 @@ In `arXiv:2306.00201v1` (`arXiv:2306.00201`, see
   `∀ t ≤ T, lam t ≤ lam (t + 1)`).
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open Filter Set Topology
@@ -80,7 +80,7 @@ open scoped BigOperators InnerProductSpace Gradient
 
 namespace Papers.arxiv_2306_00201
 
-/-! ### Two-step lagged adaptive regularization schedule (`\label{cor:temporal}`) -/
+/-! ### Two-step lagged adaptive regularization schedule (Corollary 4.3) -/
 
 section CorollaryTemporal
 
@@ -99,8 +99,9 @@ private lemma lowerSemicontinuous_const_mul {α : Type*} [TopologicalSpace α] {
 
 /-- Single-round stability quantity
 `γ_t = ℓ_t(x_t) - ℓ_t(x_{t+1}) - (λ_t / 2) p(x_{t+1} - x_t)^2` (`temperal.tex:73`). -/
-def temporalGamma {E : Type*} [Sub E] (ℓ : ℕ → E → ℝ) (x : ℕ → E) (lam : ℕ → ℝ) (p : E → ℝ)
-    (t : ℕ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+def temporalGamma {E : Type*} [Sub E] (ℓ : ℕ → E → ℝ) (x : ℕ → E) (lam : ℕ → ℝ)
+    (p : E → ℝ) (t : ℕ) : ℝ :=
   ℓ t (x t) - ℓ t (x (t + 1)) - (lam t / 2) * (p (x (t + 1) - x t)) ^ 2
 
 /-- Defining formula of `Papers.«arxiv-2306.00201».temporalGamma`. -/
@@ -121,6 +122,7 @@ theorem temporalGamma_apply {E : Type*} [Sub E] (ℓ : ℕ → E → ℝ) (x : �
 /-- Two-step lagged adaptive regularization weight
 `λ_t = β⁻² (G * β + ∑_{i < t - 1} γ_i)` (`temperal.tex:73`), giving `λ_0 = λ_1 = G / β` and
 `λ_{t+1} = λ_t + γ_{t-1} / β²` for `1 ≤ t`. -/
+@[expose, nolint defsWithUnderscore]
 def temporalLambda (G β : ℝ) (γ : ℕ → ℝ) (t : ℕ) : ℝ :=
   (1 / β ^ 2) * (G * β + ∑ i ∈ Finset.range (t - 1), γ i)
 
@@ -520,7 +522,7 @@ section MainAdaptiveRegret
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
-/-- Repaired adaptive regret bound (`\label{cor:temporal}`, subgradient form): with two-step lagged
+/-- Repaired adaptive regret bound (Corollary 4.3, subgradient form): with two-step lagged
 regularizers `ψ_t = λ_t ψ` (`λ_t = temporalLambda G β γ t`, `γ_t = temporalGamma ℓ x lam p t ≥ 0`),
 for `1 ≤ T` and any comparator `u ∈ V`,
 `onlineRegret T ℓ x u ≤ min (G + β⁻¹ (ℓ_0(x_0) - ℓ_{T-1}(x_T) + V_T))
@@ -629,8 +631,8 @@ theorem cor_temporal_of_mem_subdifferential {ψ : E → ℝ} {V : Set E} {ℓ : 
     add_nonneg (div_nonneg (hψ_nonneg u hu) hβ.le) hβ.le
   exact hreg_lam.trans (mul_le_mul_of_nonneg_right hmin_le hfac_nn)
 
-/-- Repaired adaptive regret bound (`\label{cor:temporal}`, `temperal.tex:70-80`,
-`appendix.tex:12-57`): under the hypotheses of `\label{lemma:l1}` on a Hilbert space `E` with
+/-- Repaired adaptive regret bound (Corollary 4.3, `temperal.tex:70-80`,
+`appendix.tex:12-57`): under the hypotheses of Lemma 4.1 on a Hilbert space `E` with
 `q(g_t) ≤ G` and `γ_t ≥ 0`,
 `onlineRegret T ℓ x u ≤ min (G + β⁻¹ (ℓ_0(x_0) - ℓ_{T-1}(x_T) + V_T))
 (G + √((5/4) ∑_{t < T} q(g_t)^2)) * (ψ(u) / β + β)`. -/
@@ -673,7 +675,7 @@ theorem cor_temporal [CompleteSpace E] {ψ : E → ℝ} {V : Set E} {ℓ : ℕ �
   exact cor_temporal_of_mem_subdifferential hT hG hβ hd hψ_nonneg hψ_sc hlam hγ_nonneg
     hu hx_mem hx_min hg_mem hg_bound hz_sub hbdd
 
-/-- Repaired adaptive regret bound (`\label{cor:temporal}`, `temperal.tex:70-80`,
+/-- Repaired adaptive regret bound (Corollary 4.3, `temperal.tex:70-80`,
 `appendix.tex:12-57`, extended-real `H_t` form): when `z_t` globally minimizes
 `giftrlHEReal (fun k w ↦ lam k * ψ w) V ℓ z t` on a Hilbert space `E` with `q(g_t) ≤ G` and
 `γ_t ≥ 0`,
@@ -751,7 +753,7 @@ theorem cor_temporal_of_lambda_mono [CompleteSpace E] {ψ : E → ℝ} {V : Set 
   exact cor_temporal hT hG hβ hd hV_nonempty hV_closed hψ_nonneg hψ_lsc hψ_sc hlam hγ_nonneg
     hu hx_mem hx_min hg_mem hg_bound hℓ_conv hℓ_lsc hz_min hbdd
 
-/-- Unconditional non-degenerate joint-hypothesis witness for `\label{cor:temporal}` on
+/-- Unconditional non-degenerate joint-hypothesis witness for Corollary 4.3 on
 `E = ℝ`, `V = [-1, 1]`, `ψ(w) = w^2 / 2`, `G = 2`, `β = 1`, `T = 2`, `ℓ_t(w) = w`, and
 `u = -1`: simultaneously satisfies all hypotheses of
 `Papers.«arxiv-2306.00201».cor_temporal` and `Papers.«arxiv-2306.00201».cor_temporal_ereal`
@@ -898,12 +900,12 @@ end MainAdaptiveRegret
 
 end CorollaryTemporal
 
-/-! ### Counterexamples for `\label{cor:temporal}` -/
+/-! ### Counterexamples for Corollary 4.3 -/
 
 section Counterexample
 
 /-- Concrete counterexample showing that omitting the additive `G` term from the first branch of
-`\label{cor:temporal}` (`temperal.tex:77`) renders the stated regret inequality false even for
+Corollary 4.3 (`temperal.tex:77`) renders the stated regret inequality false even for
 `T = 1`, `E = ℝ`, `V = [-1, 1]`, `ψ(w) = w^2 / 2`, `G = 10`, `β = 1`, `ℓ_0(w) = w`, and
 `u = -1`. -/
 theorem counterexample_cor_temporal_missing_G :

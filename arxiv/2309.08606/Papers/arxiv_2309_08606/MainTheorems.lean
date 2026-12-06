@@ -41,13 +41,13 @@ theorem.
 ## Source correspondence
 
 - Source: `main.tex` (`arXiv:2309.08606v1`).
-- Section 3, Theorem `\label{T1}` (Theorem 3.3):
+- Section 3, Theorem 3.3 (`main.tex:161–170`):
   `tendsto_isBestProximityPoint_of_contraction1`, `theorem_3_3`.
-- Section 3, Theorem `\label{T2}` (Theorem 3.4):
+- Section 3, Theorem 3.4 (`main.tex:357–365`):
   `tendsto_isBestProximityPoint_of_contraction2`, `theorem_3_4`.
-- Section 3, Theorem `\label{T3}` (Theorem 3.5):
+- Section 3, Theorem 3.5 (`main.tex:518–526`):
   `tendsto_isBestProximityPoint_of_contraction1_and_2`, `theorem_3_5`.
-- Section 2 / Section 3 fixed-point reduction (`\cite{ZH}`):
+- Section 2, Definition 2.7 (`main.tex:118–128`):
   `IsThetaPhiContraction.isGenThetaPhiProximalContraction1_univ`,
   `IsThetaPhiContraction.isGenThetaPhiProximalContraction2_univ`,
   `zheng_cai_wang_fixedPt_via_theorem_3_5`.
@@ -55,7 +55,8 @@ theorem.
 ## Formalization Notes
 
 - See `Papers/arxiv_2309_08606/Defs.lean` for the parameter-sum and distinctness conventions
-  in Definitions 1 and 2 of `arXiv:2309.08606v1`. Nonemptiness of $A$ and $B$ follows from
+  in Definitions 3.1 and 3.2 (`main.tex:131–160`) of `arXiv:2309.08606v1`. Nonemptiness of $A$
+  and $B$ follows from
   `Metric.HasWeakPProperty A B` (or from `u : ℕ → A` and `T : A → B`), closedness of $B$ is
   already absorbed by `Metric.IsApproximativelyCompactWRT B A` in `theorem_3_3`, and
   approximate compactness of $A$ with respect to $B$ together with closedness of $B$ are

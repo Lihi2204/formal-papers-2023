@@ -66,12 +66,12 @@ Low-precision Number Formats* (`arXiv:2301.01651v1`):
 
 ## Source correspondence
 
-* `\label{theorem1}` (`main.tex:408`): `gammaBound`.
-* `main.tex:415-418`, `\label{corollary2}` (`main.tex:488`): `stepSize1`, `stepSize2Paper`,
+* Theorem 4.1 (`main.tex:408`): `gammaBound`.
+* `main.tex:415-418`, Corollary 2 (`main.tex:488`): `stepSize1`, `stepSize2Paper`,
   `stepSize2Sharp`, `stepSize3`, `stochErrorBound`, `stochOptStepSize`.
-* `\label{lemma_aux1}`, `\label{optprob}` (`main.tex:734-748`): `quadObj`, `IsQuadObjFeasible`,
+* Lemma 7.1, Eq. (1)–(2) (`main.tex:734-748`): `quadObj`, `IsQuadObjFeasible`,
   `lemma1SharpBound`, `lemma1PaperBound`.
-* `\label{floats}`, `\label{operror}` (`main.tex:344-384`): `FloatSystem`,
+* Section 3.2, Eq. (2) (`main.tex:344-384`): `FloatSystem`,
   `floatUnitRoundoff`, `isFloatRound_of_opError`, `fpSgdStep`, `fpSgdStep_eq_absError`,
   `norm_le_sqrt_dim_mul_of_coord_le`, `norm_hadamardMul_le_of_coord_le`.
 -/
@@ -383,7 +383,7 @@ theorem abs_le_of_mem_floatSystem {β t : ℕ} {eMin eMax : ℤ} (hβ : 1 ≤ β
 
 /-- Any floating-point arithmetic rounding `y = x * (1 + δ₀)` with `|δ₀| ≤ β ^ (1 - t)`
 satisfies `FloatingPoint.IsFloatRound (floatUnitRoundoff β t) x y` (repairing Erratum 7,
-`\label{operror}` at `main.tex:358`, which omitted `|·|` around `δ₀`). -/
+Eq. (2) at `main.tex:358`, which omitted `|·|` around `δ₀`). -/
 theorem isFloatRound_of_opError {β t : ℕ} {x y δ₀ : ℝ}
     (hδ : |δ₀| ≤ floatUnitRoundoff β t) (hy : y = x * (1 + δ₀)) :
     FloatingPoint.IsFloatRound (floatUnitRoundoff β t) x y :=

@@ -85,10 +85,10 @@ Equations and POD-Petrov-Galerkin Projection of the Normalized Boltzmann Transpo
 ## Source correspondence
 
 - `jmc-dya-nbte-podpg-Arxiv.tex` (`arXiv:2308.15375v1`):
-  - Section 2 (`\label{sec:trt}`, lines 283–328): `\label{eq:planck}` (`planckSpectral`,
+  - Section 2 (lines 283–328): Eq. (6) (`planckSpectral`,
     `planckGroup`, `radiationConst`, `integral_Ioi_planckSpectral_eq_stefanBoltzmann`), spatial
     streaming and divergence operators (`advectiveDeriv`, `spatialDiv`, `tensorSpatialDiv`).
-  - Section 9.1 (`\label{sec:numerical_results}`, lines 1398–1413): `\label{eq:fc-opac}`
+  - Section 9.1 (lines 1398–1413): Eq. (105)
     (`fleckCummingsOpacity`, `fleckCummingsEnergy`, `fleckCummingsOpacity_pos`,
     `fleckCummingsOpacity_strictAnti_temp`, `fleckCummingsOpacity_strictAnti_freq`).
 
@@ -97,7 +97,7 @@ Equations and POD-Petrov-Galerkin Projection of the Normalized Boltzmann Transpo
 None.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 namespace Papers.arxiv_2308_15375
@@ -118,7 +118,7 @@ def advectiveDeriv (u : EuclideanSpace ℝ (Fin 3) → ℝ) (r : EuclideanSpace 
 /-- Unfolding lemma for `advectiveDeriv`. -/
 theorem advectiveDeriv_def (u : EuclideanSpace ℝ (Fin 3) → ℝ) (r : EuclideanSpace ℝ (Fin 3))
     (Ω : KineticTransport.UnitSphere 3) :
-    advectiveDeriv u r Ω = fderiv ℝ u r Ω.1 := rfl
+    advectiveDeriv u r Ω = fderiv ℝ u r Ω.1 := by rfl
 
 @[simp, grind =]
 theorem advectiveDeriv_zero (r : EuclideanSpace ℝ (Fin 3)) (Ω : KineticTransport.UnitSphere 3) :
@@ -378,7 +378,7 @@ def planckSpectral (h c kB T ν : ℝ) : ℝ :=
 /-- Unfolding lemma for `planckSpectral`. -/
 theorem planckSpectral_def (h c kB T ν : ℝ) :
     planckSpectral h c kB T ν =
-      (2 * h / c ^ 2) * (ν ^ 3 / (Real.exp (h * ν / (kB * T)) - 1)) := rfl
+      (2 * h / c ^ 2) * (ν ^ 3 / (Real.exp (h * ν / (kB * T)) - 1)) := by rfl
 
 /-- Multigroup Planckian function
 `B_g(T) = (2h / c²) ∫_{ν_lo}^{ν_hi} ν³ / (exp(hν / (k_B T)) - 1) dν`. -/
@@ -388,7 +388,8 @@ def planckGroup (h c kB ν_lo ν_hi T : ℝ) : ℝ :=
 /-- Unfolding lemma for `planckGroup`. -/
 theorem planckGroup_def (h c kB ν_lo ν_hi T : ℝ) :
     planckGroup h c kB ν_lo ν_hi T =
-      (2 * h / c ^ 2) * ∫ ν in Set.Ioc ν_lo ν_hi, ν ^ 3 / (Real.exp (h * ν / (kB * T)) - 1) := rfl
+      (2 * h / c ^ 2) * ∫ ν in Set.Ioc ν_lo ν_hi, ν ^ 3 / (Real.exp (h * ν / (kB * T)) - 1) := by
+  rfl
 
 /-- Bridge expressing `planckGroup` as an interval integral `∫ ν in ν_lo..ν_hi` for
 `ν_lo ≤ ν_hi`. -/
@@ -413,7 +414,7 @@ def radiationConst (h c kB : ℝ) : ℝ :=
 
 /-- Unfolding lemma for `radiationConst`. -/
 theorem radiationConst_def (h c kB : ℝ) :
-    radiationConst h c kB = 8 * Real.pi ^ 5 * kB ^ 4 / (15 * h ^ 3 * c ^ 3) := rfl
+    radiationConst h c kB = 8 * Real.pi ^ 5 * kB ^ 4 / (15 * h ^ 3 * c ^ 3) := by rfl
 
 /-- Strict positivity of the radiation constant `a_R` for positive physical constants. -/
 theorem radiationConst_pos {h c kB : ℝ} (hh : 0 < h) (hc : 0 < c) (hkB : 0 < kB) :
@@ -802,14 +803,14 @@ def fleckCummingsOpacity (ν T : ℝ) : ℝ :=
 
 /-- Unfolding lemma for `fleckCummingsOpacity`. -/
 theorem fleckCummingsOpacity_def (ν T : ℝ) :
-    fleckCummingsOpacity ν T = (27 / ν ^ 3) * (1 - Real.exp (-ν / T)) := rfl
+    fleckCummingsOpacity ν T = (27 / ν ^ 3) * (1 - Real.exp (-ν / T)) := by rfl
 
 /-- Linear Fleck–Cummings material internal energy density `ε(T) = c_v T`. -/
 def fleckCummingsEnergy (cv T : ℝ) : ℝ := cv * T
 
 /-- Unfolding lemma for `fleckCummingsEnergy`. -/
 theorem fleckCummingsEnergy_def (cv T : ℝ) :
-    fleckCummingsEnergy cv T = cv * T := rfl
+    fleckCummingsEnergy cv T = cv * T := by rfl
 
 /-- Derivative of `T ↦ fleckCummingsEnergy cv T` equals the heat capacity `cv`. -/
 theorem deriv_fleckCummingsEnergy (cv T : ℝ) :
@@ -898,5 +899,8 @@ theorem fleckCummingsOpacity_strictAnti_freq {ν₁ ν₂ T : ℝ}
   exact mul_lt_mul_of_pos_left hanti (by positivity)
 
 end FleckCummings
+
+attribute [nolint defsWithUnderscore] advectiveDeriv spatialDiv tensorSpatialDiv planckSpectral
+  planckGroup radiationConst fleckCummingsOpacity fleckCummingsEnergy
 
 end Papers.arxiv_2308_15375

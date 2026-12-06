@@ -45,40 +45,63 @@ statistics)* (`arXiv:2303.13185v1`), under standard Lean axioms:
 - `Papers.«arxiv-2303.13185».exists_le_busyBeaver_of_computable`,
   `Papers.«arxiv-2303.13185».exists_le_busyBeaver_log2_of_computable`,
   `Papers.«arxiv-2303.13185».exists_computable₂_le_busyBeaver`,
-  `Papers.«arxiv-2303.13185».exists_plainComplexityBounded_busyBeaver_eq`,
-  `Papers.«arxiv-2303.13185».exists_plainDepth_busyBeaver_eq_zero`,
-  `Papers.«arxiv-2303.13185».exists_blumPlainComplexity_busyBeaver_le`.
+  `Papers.arxiv_2303_13185.exists_plainComplexityBounded_busyBeaver_eq`,
+  `Papers.arxiv_2303_13185.exists_plainDepth_busyBeaver_eq_zero`,
+  `Papers.arxiv_2303_13185.exists_plainComplexityBounded_busyBeaver_le_computable`,
+  `Papers.arxiv_2303_13185.exists_blumPlainComplexity_busyBeaver_le_map`,
+  `Papers.arxiv_2303_13185.exists_blumPlainComplexity_busyBeaver_le`,
+  `Papers.arxiv_2303_13185.exists_blumMeasure_not_const_shift`,
+  `Papers.arxiv_2303_13185.not_exists_blumPlainComplexity_busyBeaver_le_const_shift`.
 
 ## Source correspondence
 
 Corresponds to `kolmogorov-algorithmic-statistics.tex`
 (Section 1, `\section{Сложность с ограничениями на ресурсы}`, lines 94–206; no `\label` macros
 appear in Section 1):
-- Lines 118–140: `Papers.«arxiv-2303.13185».univPlainCode`,
-  `Papers.«arxiv-2303.13185».blumPlainComplexity`,
-  `Papers.«arxiv-2303.13185».blumPlainComplexity_stepBlumMeasure_zero`,
-  `Papers.«arxiv-2303.13185».blumPlainComplexity_le_natCast_iff`,
-  `Papers.«arxiv-2303.13185».antitone_blumPlainComplexity`,
-  `Papers.«arxiv-2303.13185».plainComplexity_le_blumPlainComplexity`,
-  `Papers.«arxiv-2303.13185».exists_blumPlainComplexity_eq_plainComplexity`,
-  `Papers.«arxiv-2303.13185».iInf_blumPlainComplexity`.
-- Lines 200–206: `Papers.«arxiv-2303.13185».busyBeaver`,
-  `Papers.«arxiv-2303.13185».busyBeaver_zero`, `Papers.«arxiv-2303.13185».minUnivStep`,
-  `Papers.«arxiv-2303.13185».busyBeaverTime`,
-  `Papers.«arxiv-2303.13185».exists_busyBeaver_equiv_busyBeaverTime`,
-  `Papers.«arxiv-2303.13185».exists_le_busyBeaver_of_computable`,
-  `Papers.«arxiv-2303.13185».exists_le_busyBeaver_log2_of_computable`,
-  `Papers.«arxiv-2303.13185».exists_computable₂_le_busyBeaver`,
-  `Papers.«arxiv-2303.13185».antitone_plainComplexityBounded_busyBeaver`,
-  `Papers.«arxiv-2303.13185».antitone_plainDepth_busyBeaver`,
-  `Papers.«arxiv-2303.13185».exists_plainComplexityBounded_busyBeaver_eq`,
-  `Papers.«arxiv-2303.13185».exists_plainDepth_busyBeaver_eq_zero`,
-  `Papers.«arxiv-2303.13185».antitone_blumPlainComplexity_busyBeaver`,
-  `Papers.«arxiv-2303.13185».exists_blumPlainComplexity_busyBeaver_le`.
+- Lines 118–140: `Papers.arxiv_2303_13185.univPlainCode`,
+  `Papers.arxiv_2303_13185.blumPlainComplexity`,
+  `Papers.arxiv_2303_13185.blumPlainComplexity_stepBlumMeasure_zero`,
+  `Papers.arxiv_2303_13185.blumPlainComplexity_le_natCast_iff`,
+  `Papers.arxiv_2303_13185.antitone_blumPlainComplexity`,
+  `Papers.arxiv_2303_13185.plainComplexity_le_blumPlainComplexity`,
+  `Papers.arxiv_2303_13185.exists_blumPlainComplexity_eq_plainComplexity`,
+  `Papers.arxiv_2303_13185.iInf_blumPlainComplexity`.
+- Lines 200–206: `Papers.arxiv_2303_13185.busyBeaver`,
+  `Papers.arxiv_2303_13185.busyBeaver_zero`, `Papers.arxiv_2303_13185.minUnivStep`,
+  `Papers.arxiv_2303_13185.busyBeaverTime`,
+  `Papers.arxiv_2303_13185.exists_busyBeaver_equiv_busyBeaverTime`,
+  `Papers.arxiv_2303_13185.exists_le_busyBeaver_of_computable`,
+  `Papers.arxiv_2303_13185.exists_le_busyBeaver_log2_of_computable`,
+  `Papers.arxiv_2303_13185.exists_computable₂_le_busyBeaver`,
+  `Papers.arxiv_2303_13185.antitone_plainComplexityBounded_busyBeaver`,
+  `Papers.arxiv_2303_13185.antitone_plainDepth_busyBeaver`,
+  `Papers.arxiv_2303_13185.exists_plainComplexityBounded_busyBeaver_eq`,
+  `Papers.arxiv_2303_13185.exists_plainDepth_busyBeaver_eq_zero`,
+  `Papers.arxiv_2303_13185.exists_plainComplexityBounded_busyBeaver_le_computable`,
+  `Papers.arxiv_2303_13185.exists_blumPlainComplexity_busyBeaver_le_map`,
+  `Papers.arxiv_2303_13185.antitone_blumPlainComplexity_busyBeaver`,
+  `Papers.arxiv_2303_13185.exists_blumPlainComplexity_busyBeaver_le`,
+  `Papers.arxiv_2303_13185.exists_blumMeasure_not_const_shift`,
+  `Papers.arxiv_2303_13185.not_exists_blumPlainComplexity_busyBeaver_le_const_shift`.
 
 ## Formalization notes
 
-None.
+In `arXiv:2303.13185v1`, Section 1 (`kolmogorov-algorithmic-statistics.tex`, lines 200–206),
+resource-bounded complexity at budget `B(k)` is informally described as invariant under arbitrary
+computable resource transformations and under $O(1)$ changes to $k$. For any computable
+transformation $f : \mathbb{N} \to \mathbb{N}$ of the time/cost bound alone, an $O(1)$ shift in
+$k$ indeed suffices
+(`Papers.arxiv_2303_13185.exists_plainComplexityBounded_busyBeaver_le_computable`,
+`Papers.arxiv_2303_13185.exists_blumPlainComplexity_busyBeaver_le_map`), and `busyBeaver` agrees
+with `busyBeaverTime` up to an $O(1)$ shift
+(`Papers.arxiv_2303_13185.exists_busyBeaver_equiv_busyBeaverTime`). For two arbitrary abstract
+Blum complexity measures $\Phi_1, \Phi_2$ (`PaperLib.Computability.IsBlumMeasure`), however,
+Blum's recursive relatedness theorem yields a bound $R(i, s)$ depending on the input code
+$i = \mathrm{encode}(p, [])$ of size controlled by $n = |x|$ (via the print program). An $O(1)$
+shift in $k$ fails in general (`Papers.arxiv_2303_13185.exists_blumMeasure_not_const_shift`,
+`Papers.arxiv_2303_13185.not_exists_blumPlainComplexity_busyBeaver_le_const_shift`), whereas an
+$O(\log n)$ shift in $k$ holds uniformly for all Blum measures
+(`Papers.arxiv_2303_13185.exists_blumPlainComplexity_busyBeaver_le`).
 -/
 
 public section
@@ -209,17 +232,19 @@ noncomputable def busyBeaver (k : ℕ) : ℕ := sSup {m : ℕ | plainComplexityN
 
 lemma busyBeaver_def (k : ℕ) : busyBeaver k = sSup {m : ℕ | plainComplexityNat m ≤ k} := by rfl
 
+private lemma busyBeaver_eq_zero_of_eq_empty {k : ℕ}
+    (h : {m : ℕ | plainComplexityNat m ≤ k} = ∅) : busyBeaver k = 0 := by
+  rw [busyBeaver_def, h, csSup_empty, Nat.bot_eq_zero]
+
 /-- At complexity budget `0`, no natural number has plain complexity `≤ 0`, so
 `busyBeaver 0 = 0`. -/
 @[simp, grind =]
 theorem busyBeaver_zero : busyBeaver 0 = 0 := by
-  rw [busyBeaver_def]
-  have hemp : {m : ℕ | plainComplexityNat m ≤ 0} = ∅ := by
-    ext m
-    simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_le,
-      plainComplexityNat_def]
-    exact plainComplexity_pos (natAsString m)
-  rw [hemp, csSup_empty, Nat.bot_eq_zero]
+  refine busyBeaver_eq_zero_of_eq_empty ?_
+  ext m
+  simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_le,
+    plainComplexityNat_def]
+  exact plainComplexity_pos (natAsString m)
 
 /-- For every `k : ℕ`, the sublevel set `{m : ℕ | plainComplexityNat m ≤ k}` is finite. -/
 theorem finite_plainComplexityNat_le (k : ℕ) : {m : ℕ | plainComplexityNat m ≤ k}.Finite := by
@@ -251,7 +276,7 @@ lemma plainComplexityNat_busyBeaver_le_add (k : ℕ) :
     plainComplexityNat (busyBeaver k) ≤ k + plainComplexity [] := by
   by_cases hne : {m : ℕ | plainComplexityNat m ≤ k}.Nonempty
   · exact (Nat.sSup_mem hne (bddAbove_plainComplexityNat_le k)).trans (Nat.le_add_right _ _)
-  · rw [busyBeaver_def, Set.not_nonempty_iff_eq_empty.mp hne, csSup_empty, Nat.bot_eq_zero,
+  · rw [busyBeaver_eq_zero_of_eq_empty (Set.not_nonempty_iff_eq_empty.mp hne),
       plainComplexityNat_def, natAsString_zero]
     exact Nat.le_add_left _ k
 
@@ -664,6 +689,223 @@ theorem exists_blumPlainComplexity_busyBeaver_le
       rw [List.length_append, hx, Nat.add_comm]
     exact ((blumPlainComplexity_le_of_mem hx_print hpc_le (Part.get_mem _)).trans_eq
       (by rw [hlen_print])).trans hge
+
+/-- For any computable resource transformation `f : ℕ → ℕ`, a uniform $O(1)$ shift in `k`
+absorbs `f` inside `busyBeaver` for time-bounded plain complexity:
+`plainComplexityBounded (busyBeaver (k + c)) x ≤ plainComplexityBounded (f (busyBeaver k)) x`. -/
+theorem exists_plainComplexityBounded_busyBeaver_le_computable {f : ℕ → ℕ} (hf : Computable f) :
+    ∃ c : ℕ, ∀ (x : List Bool) (k : ℕ),
+      plainComplexityBounded (busyBeaver (k + c)) x ≤
+        plainComplexityBounded (f (busyBeaver k)) x := by
+  obtain ⟨c, hc⟩ := exists_le_busyBeaver_of_computable hf
+  refine ⟨plainComplexity [] + c, fun x k ↦ antitone_plainComplexityBounded x ?_⟩
+  refine (hc (busyBeaver k)).trans (monotone_busyBeaver ?_)
+  have := plainComplexityNat_busyBeaver_le_add k
+  omega
+
+/-- For any monotone computable cost transformation `f : ℕ → ℕ` (independent of the program-input
+index), transforming a Blum complexity measure `Φ` by `f` shifts the Busy-Beaver argument `k` by
+only an $O(1)$ constant. -/
+theorem exists_blumPlainComplexity_busyBeaver_le_map (Φ : Nat.Partrec.Code → ℕ →. ℕ)
+    {f : ℕ → ℕ} (hf : Computable f) (hf_mono : Monotone f) :
+    ∃ c : ℕ, ∀ (x : List Bool) (k : ℕ),
+      blumPlainComplexity (fun code i ↦ (Φ code i).map f) (busyBeaver (k + c)) x ≤
+        blumPlainComplexity Φ (busyBeaver k) x := by
+  obtain ⟨c, hc⟩ := exists_le_busyBeaver_of_computable hf
+  refine ⟨plainComplexity [] + c, fun x k ↦ le_iInf fun ⟨p, hx, s, hs_le, hs_mem⟩ ↦ ?_⟩
+  have hfs_le : f s ≤ busyBeaver (k + (plainComplexity [] + c)) := by
+    refine (hf_mono hs_le).trans ((hc (busyBeaver k)).trans (monotone_busyBeaver ?_))
+    have := plainComplexityNat_busyBeaver_le_add k
+    omega
+  exact blumPlainComplexity_le_of_mem hx hfs_le (Part.mem_map f hs_mem)
+
+private def isPrintPair (πId : List Bool) (uCode : ℕ) (ci : Nat.Partrec.Code × ℕ) : Bool :=
+  decide (encode ci.1 = uCode) &&
+    match decode (α := List Bool × List Bool) ci.2 with
+    | none => false
+    | some q =>
+      decide (q.2 = [] ∧ πId.length ≤ q.1.length ∧ q.1.take πId.length = πId) &&
+        decide (encode (q.1, ([] : List Bool)) = ci.2)
+
+private lemma primrec_isPrintPair (πId : List Bool) (uCode : ℕ) :
+    Primrec (isPrintPair πId uCode) := by
+  have hc : Primrec (fun ci : Nat.Partrec.Code × ℕ ↦ decide (encode ci.1 = uCode)) :=
+    PrimrecPred.decide (Primrec.eq.comp (Primrec.encode.comp Primrec.fst) (Primrec.const uCode))
+  have hq : Primrec₂ (fun (ci : Nat.Partrec.Code × ℕ) (q : List Bool × List Bool) ↦
+      decide (q.2 = [] ∧ πId.length ≤ q.1.length ∧ q.1.take πId.length = πId) &&
+        decide (encode (q.1, ([] : List Bool)) = ci.2)) := by
+    have hp1 : PrimrecPred (fun a : (Nat.Partrec.Code × ℕ) × (List Bool × List Bool) ↦
+        a.2.2 = []) :=
+      Primrec.eq.comp (Primrec.snd.comp Primrec.snd) (Primrec.const ([] : List Bool))
+    have hp2 : PrimrecPred (fun a : (Nat.Partrec.Code × ℕ) × (List Bool × List Bool) ↦
+        πId.length ≤ a.2.1.length) :=
+      Primrec.nat_le.comp (Primrec.const πId.length)
+        (Primrec.list_length.comp (Primrec.fst.comp Primrec.snd))
+    have hp3 : PrimrecPred (fun a : (Nat.Partrec.Code × ℕ) × (List Bool × List Bool) ↦
+        a.2.1.take πId.length = πId) :=
+      Primrec.eq.comp
+        (Primrec.list_take.comp (Primrec.const πId.length) (Primrec.fst.comp Primrec.snd))
+        (Primrec.const πId)
+    have hp4 : PrimrecPred (fun a : (Nat.Partrec.Code × ℕ) × (List Bool × List Bool) ↦
+        encode (a.2.1, ([] : List Bool)) = a.1.2) :=
+      Primrec.eq.comp
+        (Primrec.encode.comp ((Primrec.fst.comp Primrec.snd).pair (Primrec.const ([] : List Bool))))
+        (Primrec.snd.comp Primrec.fst)
+    exact (Primrec.and.comp (PrimrecPred.decide (hp1.and (hp2.and hp3)))
+      (PrimrecPred.decide hp4)).to₂
+  have hdec : Primrec (fun ci : Nat.Partrec.Code × ℕ ↦
+      match decode (α := List Bool × List Bool) ci.2 with
+      | none => false
+      | some q =>
+        decide (q.2 = [] ∧ πId.length ≤ q.1.length ∧ q.1.take πId.length = πId) &&
+          decide (encode (q.1, ([] : List Bool)) = ci.2)) :=
+    (Primrec.option_casesOn (Primrec.decode.comp Primrec.snd) (Primrec.const false) hq).of_eq
+      fun ci ↦ by cases decode (α := List Bool × List Bool) ci.2 <;> rfl
+  exact Primrec.and.comp hc hdec
+
+private lemma isPrintPair_self (πId : List Bool) (x : List Bool) :
+    isPrintPair πId (encode univPlainCode) (univPlainCode, encode (πId ++ x, ([] : List Bool))) =
+      true := by
+  simp [isPrintPair, encodek]
+
+private lemma spec_of_isPrintPair {πId : List Bool} {c : Nat.Partrec.Code} {i : ℕ}
+    (h : isPrintPair πId (encode univPlainCode) (c, i) = true) :
+    c = univPlainCode ∧ ∃ x : List Bool, i = encode (πId ++ x, ([] : List Bool)) := by
+  simp only [isPrintPair, Bool.and_eq_true, decide_eq_true_eq] at h
+  rcases h with ⟨hc, hmatch⟩
+  refine ⟨Encodable.encode_injective hc, ?_⟩
+  cases hdec : decode (α := List Bool × List Bool) i with
+  | none => simp [hdec] at hmatch
+  | some q =>
+    simp only [hdec, Bool.and_eq_true, decide_eq_true_eq] at hmatch
+    rcases hmatch with ⟨⟨hq2, _, htake⟩, henc⟩
+    refine ⟨q.1.drop πId.length, ?_⟩
+    have hcat : πId ++ q.1.drop πId.length = q.1 := by
+      conv_rhs => rw [← List.take_append_drop πId.length q.1]
+      rw [htake]
+    rw [hcat, ← henc]
+
+private noncomputable def fastPrintMeasure (πId : List Bool) (c : Nat.Partrec.Code) (i : ℕ) :
+    Part ℕ :=
+  if isPrintPair πId (encode univPlainCode) (c, i) then Part.some 0 else stepBlumMeasure c i
+
+private lemma isBlumMeasure_fastPrintMeasure {πId : List Bool}
+    (hπId : ∀ z : List Bool, univPlainMachine (πId ++ z) [] = Part.some z) :
+    IsBlumMeasure (fastPrintMeasure πId) where
+  dom_iff c i := by
+    dsimp only [fastPrintMeasure]
+    split_ifs with h
+    · obtain ⟨rfl, x, rfl⟩ := spec_of_isPrintPair h
+      have hz : x ∈ evalPlainCode univPlainCode (πId ++ x) [] := by
+        rw [evalPlainCode_univPlainCode, hπId]; exact Part.mem_some x
+      obtain ⟨m, hm, -⟩ := mem_evalPlainCode_iff.mp hz
+      exact ⟨fun _ ↦ Part.dom_iff_mem.mpr ⟨m, hm⟩, fun _ ↦ trivial⟩
+    · exact IsBlumMeasure.dom_iff (Φ := stepBlumMeasure) c i
+  computablePred_mem := by
+    classical
+    obtain ⟨inst, hstep⟩ := IsBlumMeasure.computablePred_mem (Φ := stepBlumMeasure)
+    have hp : Computable (fun p : (Nat.Partrec.Code × ℕ) × ℕ ↦
+        isPrintPair πId (encode univPlainCode) p.1) :=
+      ((primrec_isPrintPair πId (encode univPlainCode)).comp Primrec.fst).to_comp
+    have h0 : Computable (fun p : (Nat.Partrec.Code × ℕ) × ℕ ↦ decide (p.2 = 0)) :=
+      (PrimrecPred.decide (p := fun p : (Nat.Partrec.Code × ℕ) × ℕ ↦ p.2 = 0)
+        ((Primrec.eq (α := ℕ)).comp Primrec.snd (Primrec.const 0))).to_comp
+    refine ⟨inferInstance, (Computable.cond hp h0 hstep).of_eq fun p ↦ ?_⟩
+    dsimp only [fastPrintMeasure]
+    split_ifs with h <;> simp [h]
+
+private def shiftedStepMeasure (c : Nat.Partrec.Code) (i : ℕ) : Part ℕ :=
+  (stepBlumMeasure c i).map (· + i)
+
+private lemma isBlumMeasure_shiftedStepMeasure : IsBlumMeasure shiftedStepMeasure where
+  dom_iff c i := IsBlumMeasure.dom_iff (Φ := stepBlumMeasure) c i
+  computablePred_mem := by
+    classical
+    obtain ⟨inst, hstep⟩ := IsBlumMeasure.computablePred_mem (Φ := stepBlumMeasure)
+    have hle : Computable (fun p : (Nat.Partrec.Code × ℕ) × ℕ ↦ decide (p.1.2 ≤ p.2)) :=
+      (PrimrecPred.decide
+        (Primrec.nat_le.comp (Primrec.snd.comp Primrec.fst) Primrec.snd)).to_comp
+    have hsub : Computable (fun p : (Nat.Partrec.Code × ℕ) × ℕ ↦ (p.1, p.2 - p.1.2)) :=
+      Computable.fst.pair
+        (Primrec.nat_sub.to_comp.comp Computable.snd (Computable.snd.comp Computable.fst))
+    refine ⟨inferInstance,
+      (Primrec.and.to_comp.comp hle (hstep.comp hsub)).of_eq fun ⟨⟨c, i⟩, k⟩ ↦ ?_⟩
+    simp only [shiftedStepMeasure, Part.mem_map_iff, Bool.and_eq_decide]
+    rw [decide_eq_decide]
+    simp only [decide_eq_true_eq]
+    constructor
+    · rintro ⟨hik, ha⟩; exact ⟨k - i, ha, Nat.sub_add_cancel hik⟩
+    · rintro ⟨a, ha, h_eq⟩; exact ⟨h_eq ▸ Nat.le_add_left i a, by simpa [← h_eq] using ha⟩
+
+/-- Necessity of the $O(\log n)$ shift for general abstract Blum complexity measures: there exist
+two valid Blum complexity measures `Φ₁` and `Φ₂` (`PaperLib.Computability.IsBlumMeasure`) for which
+no constant shift `c : ℕ` (independent of `|x|`) satisfies
+`blumPlainComplexity Φ₂ (busyBeaver (k + c)) x ≤ blumPlainComplexity Φ₁ (busyBeaver k) x`
+for all `x` and `k`. -/
+theorem exists_blumMeasure_not_const_shift :
+    ∃ (Φ₁ Φ₂ : Nat.Partrec.Code → ℕ →. ℕ) (_ : IsBlumMeasure Φ₁) (_ : IsBlumMeasure Φ₂),
+      ¬ ∃ c : ℕ, ∀ (x : List Bool) (k : ℕ),
+        blumPlainComplexity Φ₂ (busyBeaver (k + c)) x ≤
+          blumPlainComplexity Φ₁ (busyBeaver k) x := by
+  classical
+  obtain ⟨πId, hπId⟩ := universal_univPlainMachine isPlainMachine_fst
+  have h1 : IsBlumMeasure (fastPrintMeasure πId) :=
+    isBlumMeasure_fastPrintMeasure (fun z ↦ hπId z [])
+  have h2 : IsBlumMeasure shiftedStepMeasure := isBlumMeasure_shiftedStepMeasure
+  refine ⟨fastPrintMeasure πId, shiftedStepMeasure, h1, h2, ?_⟩
+  rintro ⟨c, hc⟩
+  set B := busyBeaver c
+  let outFin : Finset (List Bool) :=
+    (Finset.range (B + 1)).image fun i ↦
+      match decode (α := List Bool × List Bool) i with
+      | some q =>
+        if h : (univPlainMachine q.1 []).Dom then (univPlainMachine q.1 []).get h else []
+      | none => []
+  have hcard_lt : outFin.card < (stringsOfLength (B + 1)).card := by
+    have h1_le : outFin.card ≤ B + 1 :=
+      (Finset.card_image_le).trans_eq (Finset.card_range (B + 1))
+    have hpow : B + 1 < 2 ^ (B + 1) := Nat.lt_two_pow_self
+    rw [card_stringsOfLength]; exact h1_le.trans_lt hpow
+  obtain ⟨x, hx_mem, hx_not⟩ := Finset.exists_mem_notMem_of_card_lt_card hcard_lt
+  have hmem_fast :
+      0 ∈ fastPrintMeasure πId univPlainCode (encode (πId ++ x, ([] : List Bool))) := by
+    have hpp := isPrintPair_self πId x
+    dsimp only [fastPrintMeasure]
+    rw [hpp]
+    exact Part.mem_some 0
+  have hx_print : x ∈ univPlainMachine (πId ++ x) [] := by rw [hπId]; exact Part.mem_some x
+  have hle_top : blumPlainComplexity (fastPrintMeasure πId) (busyBeaver 0) x < ⊤ :=
+    (blumPlainComplexity_le_of_mem hx_print (Nat.zero_le _) hmem_fast).trans_lt
+      (WithTop.coe_lt_top _)
+  have hle_top₂ : blumPlainComplexity shiftedStepMeasure (busyBeaver c) x < ⊤ := by
+    have hle := hc x 0
+    rw [Nat.zero_add] at hle
+    exact hle.trans_lt hle_top
+  obtain ⟨m, hm_eq⟩ := WithTop.ne_top_iff_exists.mp hle_top₂.ne
+  obtain ⟨p, -, hp_mem, s, hs_le, hs_mem⟩ :=
+    blumPlainComplexity_le_natCast_iff.mp hm_eq.symm.le
+  rw [shiftedStepMeasure, Part.mem_map_iff] at hs_mem
+  rcases hs_mem with ⟨a, -, ha_eq⟩
+  have h_enc_le : encode (p, ([] : List Bool)) ≤ B := by
+    dsimp only [B]; omega
+  have h_mem_out : x ∈ outFin := by
+    refine Finset.mem_image.mpr ⟨encode (p, ([] : List Bool)),
+      Finset.mem_range.mpr (Nat.lt_succ_of_le h_enc_le), ?_⟩
+    have hdom : (univPlainMachine p []).Dom := Part.dom_iff_mem.mpr ⟨x, hp_mem⟩
+    simp only [encodek, hdom, ↓reduceDIte]
+    exact Part.mem_unique (Part.get_mem hdom) hp_mem
+  exact hx_not h_mem_out
+
+/-- Refutation of an $O(1)$-shift version of `exists_blumPlainComplexity_busyBeaver_le` across
+general Blum complexity measures. -/
+theorem not_exists_blumPlainComplexity_busyBeaver_le_const_shift :
+    ¬ ∃ c : ℕ, ∀ (Φ₁ Φ₂ : Nat.Partrec.Code → ℕ →. ℕ) [IsBlumMeasure Φ₁] [IsBlumMeasure Φ₂],
+      ∀ (x : List Bool) (k : ℕ),
+        blumPlainComplexity Φ₂ (busyBeaver (k + c)) x ≤
+          blumPlainComplexity Φ₁ (busyBeaver k) x := by
+  rintro ⟨c, hc⟩
+  obtain ⟨Φ₁, Φ₂, h₁, h₂, hnot⟩ := exists_blumMeasure_not_const_shift
+  exact hnot ⟨c, fun x k ↦ @hc Φ₁ Φ₂ h₁ h₂ x k⟩
 
 end BusyBeaver
 

@@ -31,7 +31,7 @@ permutation test quantiles, $p$-values, and finite-sample Type-I error bounds, a
 Propositions 1
 and 2 as literally stated:
 
-- **Empirical risk & $R^2$ (`\eqref{eq:fhat}`, `\eqref{eq:rsquared}`)**: `quadraticLoss`,
+- **Empirical risk & $R^2$ (Eqs. (4)–(5))**: `quadraticLoss`,
   `empiricalRisk`, `IsEmpiricalRiskMinimizer`, `sampleRSquared`, exact bridge
   `sampleRSquared_eq_varianceAccountedFor` to `Statistics.varianceAccountedFor`, upper bound
   `sampleRSquared_le_one`, nonnegativity `sampleRSquared_nonneg_of_const_mem` when $\mathcal{F}$
@@ -41,28 +41,35 @@ and 2 as literally stated:
 - **Repaired Propositions 1 & 2**:
   1. Conditioning on the $\mathcal{F}$-evaluation empirical measure $P_n^{\mathcal{F}(X)}$ and
      $P_n^Y$ under $H_0 : Y \perp (f(X))_{f \in \mathcal{F}}$ (`repaired_prop1_joint_law_eval`,
+     `repaired_prop1_condProb_eval`, `repaired_prop1_condProb_marginal_eval`,
      `repaired_prop1_condDistrib_finTuple`, `repaired_prop1_condDistrib_marginal_finTuple`,
      `repaired_prop1_condDistrib_countable`, `repaired_prop1_condDistrib_marginal_countable`,
      `repaired_prop2_condDistrib_rSquared_eval`,
-     `repaired_prop2_condDistrib_rSquared_of_evalFactor`), holding both marginally for each $i$ and
-     jointly across all $i \in \mathrm{Fin}\,n$ simultaneously.
+     `repaired_prop2_condDistrib_rSquared_of_evalFactor`,
+     `repaired_prop2_condDistrib_rSquared_of_finite_erm`), holding both marginally for each $i$
+     and jointly across all $i \in \mathrm{Fin}\,n$ simultaneously.
   2. Conditioning on $(P_n^X, P_n^Y)$ under $Y \perp X$ (`repaired_prop1_condDistrib_predictor`,
+     `repaired_prop1_condDistrib_marginal_predictor`,
      `repaired_prop2_condDistrib_rSquared_predictor`), which is equivalent to $H_0$ whenever
      $\sigma((f(X))_{f \in \mathcal{F}}) = \sigma(X)$.
 
 ## Source correspondence
 
 - `main.tex` (`arXiv:2305.02685v1`, Section 2.2):
-  - Equations `\eqref{eq:fhat}`, `\eqref{eq:rsquared}`: `quadraticLoss`, `empiricalRisk`,
+  - Eqs. (4)–(5): `quadraticLoss`, `empiricalRisk`,
     `IsEmpiricalRiskMinimizer`, `sampleRSquared`, `sampleRSquared_eq_varianceAccountedFor`,
     `sampleRSquared_le_one`, `sampleRSquared_const_sampleMean`,
     `sampleRSquared_nonneg_of_const_mem`, `sampleRSquared_le_of_isEmpiricalRiskMinimizer_subset`,
     `exists_sampleRSquared_neg_without_const`.
-  - Repaired Propositions `\label{perminvariance}` and `\label{remarkrsq}`:
-    `repaired_prop1_joint_law_eval`, `repaired_prop1_condDistrib_finTuple`,
+  - Repaired Propositions 1 (`main.tex`, line 284) and 2 (`main.tex`, line 317):
+    `repaired_prop1_joint_law_eval`, `repaired_prop1_condProb_eval`,
+    `repaired_prop1_condProb_marginal_eval`, `repaired_prop1_condDistrib_finTuple`,
     `repaired_prop1_condDistrib_marginal_finTuple`, `repaired_prop1_condDistrib_countable`,
     `repaired_prop1_condDistrib_marginal_countable`, `repaired_prop1_condDistrib_predictor`,
-    `repaired_prop2_condDistrib_rSquared_eval`, `repaired_prop2_condDistrib_rSquared_of_evalFactor`,
+    `repaired_prop1_condDistrib_marginal_predictor`, `repaired_prop2_condDistrib_rSquared_eval`,
+    `repaired_prop2_condDistrib_rSquared_of_evalFactor`,
+    `exists_measurable_evalFactor_erm_of_finite`,
+    `repaired_prop2_condDistrib_rSquared_of_finite_erm`,
     `repaired_prop2_condDistrib_rSquared_predictor`.
 
 ## Formalization Notes
@@ -72,7 +79,7 @@ documentation and formal counterexamples to the conditioning statement in Propos
 `arXiv:2305.02685v1`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2305_02685
 
@@ -86,7 +93,7 @@ section EmpiricalRiskAndRSquared
 variable {𝒳 : Type*} {n : ℕ}
 
 /-- Squared error (quadratic) loss $L(\hat{y}, y) = (y - \hat{y})^2$. -/
-def quadraticLoss (ŷ y : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] def quadraticLoss (ŷ y : ℝ) : ℝ :=
   (y - ŷ) ^ 2
 
 lemma quadraticLoss_def (ŷ y : ℝ) :
@@ -98,7 +105,8 @@ theorem quadraticLoss_nonneg (ŷ y : ℝ) : 0 ≤ quadraticLoss ŷ y :=
   sq_nonneg _
 
 /-- Empirical risk $\sum_{i=1}^n L(f(x_i), y_i)$ of predictor $f : \mathcal{X} \to \mathbb{R}$
-on sample $(x, y)$ under loss $L$ (Equation `\eqref{eq:fhat}`). -/
+on sample $(x, y)$ under loss $L$ (Eq. (4)). -/
+@[expose, nolint defsWithUnderscore]
 def empiricalRisk (L : ℝ → ℝ → ℝ) (f : 𝒳 → ℝ) (x : Fin n → 𝒳) (y : Fin n → ℝ) : ℝ :=
   ∑ i : Fin n, L (f (x i)) (y i)
 
@@ -107,7 +115,8 @@ lemma empiricalRisk_def (L : ℝ → ℝ → ℝ) (f : 𝒳 → ℝ) (x : Fin n 
   rfl
 
 /-- Predicate characterizing an empirical risk minimizer $\hat{f} \in \arg\min_{f \in \mathcal{F}}
-\sum_{i=1}^n L(f(x_i), y_i)$ (Equation `\eqref{eq:fhat}`). -/
+\sum_{i=1}^n L(f(x_i), y_i)$ (Eq. (4)). -/
+@[expose, nolint defsWithUnderscore]
 def IsEmpiricalRiskMinimizer (ℱ : Set (𝒳 → ℝ)) (L : ℝ → ℝ → ℝ)
     (x : Fin n → 𝒳) (y : Fin n → ℝ) (fHat : 𝒳 → ℝ) : Prop :=
   fHat ∈ ℱ ∧ ∀ f ∈ ℱ, empiricalRisk L fHat x y ≤ empiricalRisk L f x y
@@ -125,9 +134,10 @@ lemma isEmpiricalRiskMinimizer_iff (ℱ : Set (𝒳 → ℝ)) (L : ℝ → ℝ �
       (fHat ∈ ℱ ∧ ∀ f ∈ ℱ, empiricalRisk L fHat x y ≤ empiricalRisk L f x y) :=
   Iff.rfl
 
-/-- Sample coefficient of determination $R^2$ (Equation `\eqref{eq:rsquared}` of
+/-- Sample coefficient of determination $R^2$ (Eq. (5) of
 `arXiv:2305.02685v1`):
 $$R^2 = 1 - \frac{\sum_{i=1}^n (y_i - f(x_i))^2}{\sum_{i=1}^n (y_i - \bar{y})^2}.$$ -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def sampleRSquared (f : 𝒳 → ℝ) (x : Fin n → 𝒳) (y : Fin n → ℝ) : ℝ :=
   1 - (∑ i : Fin n, (y i - f (x i)) ^ 2) / (∑ i : Fin n, (y i - Statistics.sampleMean y) ^ 2)
 
@@ -241,6 +251,7 @@ section EmpiricalMeasureDefs
 
 /-- Empirical probability measure $P_n^X = \frac{1}{n} \sum_{i=1}^n \delta_{X_i}$ of the
 predictors. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def empiricalPredictorMeasure {Ω 𝒳 : Type*} [MeasurableSpace 𝒳] {n : ℕ} [NeZero n]
     (X : Fin n → Ω → 𝒳) (ω : Ω) : ProbabilityMeasure 𝒳 :=
   TauCeti.Probability.empiricalMeasureOfFintype (fun i ↦ X i ω)
@@ -253,6 +264,7 @@ lemma empiricalPredictorMeasure_def {Ω 𝒳 : Type*} [MeasurableSpace 𝒳] {n 
 
 /-- Empirical probability measure $P_n^Y = \frac{1}{n} \sum_{i=1}^n \delta_{Y_i}$ of the
 responses. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def empiricalResponseMeasure {Ω : Type*} {n : ℕ} [NeZero n]
     (Y : Fin n → Ω → ℝ) (ω : Ω) : ProbabilityMeasure ℝ :=
   TauCeti.Probability.empiricalMeasureOfFintype (fun i ↦ Y i ω)
@@ -265,6 +277,7 @@ lemma empiricalResponseMeasure_def {Ω : Type*} {n : ℕ} [NeZero n]
 
 /-- Empirical probability measure $P_n^{\mathcal{F}(X)} = \frac{1}{n} \sum_{i=1}^n
 \delta_{(f(X_i))_{f \in \mathcal{F}}}$ of the $\mathcal{F}$-evaluation profiles. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def empiricalEvalMeasure {Ω 𝒳 : Type*} {n : ℕ} [NeZero n]
     (ℱ : Set (𝒳 → ℝ)) (X : Fin n → Ω → 𝒳) (ω : Ω) : ProbabilityMeasure (ℱ → ℝ) :=
   TauCeti.Probability.empiricalMeasureOfFintype (fun i ↦ evalFamily ℱ (X i ω))
@@ -467,7 +480,7 @@ private lemma measurable_evalFamily_comp_fst {ℱ : Set (𝒳 → ℝ)}
     Measurable (fun p : 𝒳 × ℝ ↦ evalFamily ℱ p.1) :=
   (measurable_pi_iff.2 fun f : ℱ ↦ hℱ f.1 f.2).comp measurable_fst
 
-/-- **Repaired Proposition 1 (`\label{perminvariance}`, Joint Measure Form)**:
+/-- **Repaired Proposition 1 (`main.tex`, line 284, Joint Measure Form)**:
 Let $(X_1, Y_1), \dots, (X_n, Y_n)$ be an i.i.d. sample of $(X, Y)$ with $n \ge 1$. Under
 $H_0 : Y \perp (f(X))_{f \in \mathcal{F}}$ for a class $\mathcal{F}$ of measurable functions, the
 joint distribution of the conditioning pair $(P_n^{\mathcal{F}(X)}, P_n^Y)$ and the entire
@@ -518,7 +531,7 @@ private lemma condDistrib_ae_eq_of_map_prod_eq {β γ : Type*} [MeasurableSpace 
   condDistrib_ae_eq_of_measure_eq_compProd_of_measurable hX hY₁
     (hmap.trans (compProd_map_condDistrib hX.aemeasurable hY₂.aemeasurable).symm)
 
-/-- **Repaired Proposition 1 (`\label{perminvariance}`, Finite-Dimensional `condDistrib` Form)**:
+/-- **Repaired Proposition 1 (`main.tex`, line 284, Finite-Dimensional `condDistrib` Form)**:
 For any finite tuple of functions $f_1, \dots, f_m \in \mathcal{F}$, conditionally on
 $(P_n^{\mathcal{F}(X)}, P_n^Y)$, the joint distribution of
 $\big((f_1(X_i), Y_{\tau(i)}), \dots, (f_m(X_i), Y_{\tau(i)})\big)_{i \in \mathrm{Fin}\,n}$
@@ -552,7 +565,7 @@ theorem repaired_prop1_condDistrib_finTuple {n m : ℕ} [NeZero n] {ℱ : Set (�
     (measurable_empiricalEvalPair hℱ hZ.measurable) (hY τ) (hY 1)
     (map_empirical_perm_eq hZ _ (measurable_evalFamily_comp_fst hℱ) hH0 W hW τ)
 
-/-- **Repaired Proposition 1 (`\label{perminvariance}`, Fixed-Index Finite-Tuple `condDistrib`)**:
+/-- **Repaired Proposition 1 (`main.tex`, line 284, Fixed-Index Finite-Tuple `condDistrib`)**:
 For each fixed index $i \in \mathrm{Fin}\,n$ and finite tuple $f_1, \dots, f_m \in \mathcal{F}$,
 conditionally on $(P_n^{\mathcal{F}(X)}, P_n^Y)$, the distribution of
 $\big((f_1(X_i), Y_{\tau(i)}), \dots, (f_m(X_i), Y_{\tau(i)})\big)$ is invariant under $\tau$
@@ -586,7 +599,7 @@ theorem repaired_prop1_condDistrib_marginal_finTuple {n m : ℕ} [NeZero n] {ℱ
     (measurable_empiricalEvalPair hℱ hZ.measurable) (hY τ) (hY 1)
     (map_empirical_perm_eq hZ _ (measurable_evalFamily_comp_fst hℱ) hH0 W hW τ)
 
-/-- **Repaired Proposition 1 (`\label{perminvariance}`, Countable-Class `condDistrib` Form)**:
+/-- **Repaired Proposition 1 (`main.tex`, line 284, Countable-Class `condDistrib` Form)**:
 When $\mathcal{F}$ is countable, conditionally on $(P_n^{\mathcal{F}(X)}, P_n^Y)$, the full
 infinite-dimensional conditional distribution of
 $\big((f(X_i), Y_{\tau(i)})\big)_{i \in \mathrm{Fin}\,n, f \in \mathcal{F}}$ is identical
@@ -614,7 +627,7 @@ theorem repaired_prop1_condDistrib_countable {n : ℕ} [NeZero n] {ℱ : Set (�
   exact condDistrib_ae_eq_of_map_prod_eq (measurable_empiricalEvalPair hℱ hZ.measurable)
     (hY τ) (hY 1) (repaired_prop1_joint_law_eval hℱ hZ hH0 τ)
 
-/-- **Repaired Proposition 1 (`\label{perminvariance}`, Fixed-Index Countable-Class Form)**:
+/-- **Repaired Proposition 1 (`main.tex`, line 284, Fixed-Index Countable-Class Form)**:
 When $\mathcal{F}$ is countable, for each fixed $i \in \mathrm{Fin}\,n$, conditionally on
 $(P_n^{\mathcal{F}(X)}, P_n^Y)$, the conditional distribution of
 $\big((f(X_i), Y_{\tau(i)})\big)_{f \in \mathcal{F}}$ is identical almost surely for all
@@ -647,7 +660,7 @@ theorem repaired_prop1_condDistrib_marginal_countable {n : ℕ} [NeZero n] {ℱ 
     (measurable_empiricalEvalPair hℱ hZ.measurable) (hY τ) (hY 1)
     (map_empirical_perm_eq hZ _ (measurable_evalFamily_comp_fst hℱ) hH0 W hW τ)
 
-/-- **Repaired Proposition 1 (`\label{perminvariance}`, Full-Independence / Predictor-Conditioned
+/-- **Repaired Proposition 1 (`main.tex`, line 284, Full-Independence / Predictor-Conditioned
 Form)**: When $Y \perp X$ (which is equivalent to $H_0$ whenever $\sigma((f(X))_{f \in
 \mathcal{F}}) = \sigma(X)$), conditionally on $(P_n^X, P_n^Y)$, the conditional distribution of
 the permuted sample $\big(X_i, Y_{\tau(i)}\big)_{i \in \mathrm{Fin}\,n}$ is identical almost
@@ -700,7 +713,7 @@ theorem measurable_varianceAccountedFor {n : ℕ} :
       (((measurable_pi_apply i).comp measurable_snd).sub hmean).pow_const 2
   exact measurable_const.sub (hrss.div htss)
 
-/-- **Repaired Proposition 2 (`\label{remarkrsq}`, $\mathcal{F}$-Evaluation Conditioned Form)**:
+/-- **Repaired Proposition 2 (`main.tex`, line 317, $\mathcal{F}$-Evaluation Conditioned Form)**:
 Under $H_0 : Y \perp (f(X))_{f \in \mathcal{F}}$, for any measurable empirical-risk fitted-value
 map `predVec` depending on $\big((f(X_i))_{f \in \mathcal{F}}\big)_{i \in \mathrm{Fin}\,n}$ and
 $Y_{\tau}$, the conditional distribution of $R^2$ given $(P_n^{\mathcal{F}(X)}, P_n^Y)$ is
@@ -751,7 +764,7 @@ theorem repaired_prop2_condDistrib_rSquared_eval {n : ℕ} [NeZero n] {ℱ : Set
     (measurable_empiricalEvalPair hℱ hZ.measurable) (hY τ) (hY 1)
     (map_empirical_perm_eq hZ _ (measurable_evalFamily_comp_fst hℱ) hH0 W hW τ)
 
-/-- **Repaired Proposition 2 (`\label{remarkrsq}`, Factorized Predictor Form)**:
+/-- **Repaired Proposition 2 (`main.tex`, line 317, Factorized Predictor Form)**:
 Whenever an estimator `fHat` produces fitted values `(fun i ↦ fHat x y' (x i))` that factor
 measurably through the $\mathcal{F}$-evaluation matrix `(fun i ↦ evalFamily ℱ (x i))` and `y'`
 (as is the case for any empirical risk minimizer selected from the empirical process over
@@ -784,7 +797,7 @@ theorem repaired_prop2_condDistrib_rSquared_of_evalFactor {n : ℕ} [NeZero n]
   simp_rw [sampleRSquared_eq_varianceAccountedFor, hfactor]
   exact repaired_prop2_condDistrib_rSquared_eval hℱ hZ hH0 hpred τ
 
-/-- **Repaired Proposition 2 (`\label{remarkrsq}`, Full-Independence / Predictor-Conditioned
+/-- **Repaired Proposition 2 (`main.tex`, line 317, Full-Independence / Predictor-Conditioned
 Form)**: Under $Y \perp X$ (which is equivalent to $H_0$ whenever $\sigma((f(X))_{f \in
 \mathcal{F}}) = \sigma(X)$), for any measurable empirical risk estimator $\hat{f}$, the
 conditional distribution of $R^2$ computed on $\{(X_i, Y_{\tau(i)})\}$ given $(P_n^X, P_n^Y)$
@@ -834,6 +847,246 @@ theorem repaired_prop2_condDistrib_rSquared_predictor {n : ℕ} [NeZero n]
     (measurable_empiricalPredictorPair hZ.measurable) (hY τ) (hY 1) ?_
   simp_rw [sampleRSquared_eq_varianceAccountedFor]
   exact map_empirical_perm_eq hZ Prod.fst measurable_fst hIndep W hW τ
+
+/-- **Repaired Proposition 1 (`main.tex`, line 284, Arbitrary-Class Conditional Probability
+Form)**: For an arbitrary (possibly uncountable) class $\mathcal{F}$ of measurable functions, under
+$H_0 : Y \perp (f(X))_{f \in \mathcal{F}}$ and any measurable event $S$ of the evaluation-response
+array $\big((f(X_i), Y_{\tau(i)})\big)_{i, f}$, its conditional probability given
+$(P_n^{\mathcal{F}(X)}, P_n^Y)$ is invariant under $\tau$ almost surely. -/
+theorem repaired_prop1_condProb_eval {n : ℕ} [NeZero n] {ℱ : Set (𝒳 → ℝ)}
+    (hℱ : ∀ f ∈ ℱ, Measurable f) {Z : Fin n → Ω → 𝒳 × ℝ} {ν : Measure (𝒳 × ℝ)}
+    {μ : Measure Ω} [IsFiniteMeasure μ] (hZ : IsIIDSample Z ν μ)
+    (hH0 : RegressionNullHypothesis ℱ Prod.fst Prod.snd ν)
+    (τ : Equiv.Perm (Fin n)) {S : Set (Fin n → ℱ → ℝ × ℝ)} (hS : MeasurableSet S) :
+    μ[((fun ω (i : Fin n) (f : ℱ) ↦ (f.1 (Z i ω).1, (Z (τ i) ω).2)) ⁻¹' S).indicator
+        (fun _ ↦ (1 : ℝ)) |
+      MeasurableSpace.comap
+        (fun ω ↦ (empiricalEvalMeasure ℱ (fun i ω' ↦ (Z i ω').1) ω,
+          empiricalResponseMeasure (fun i ω' ↦ (Z i ω').2) ω)) inferInstance] =ᵐ[μ]
+    μ[((fun ω (i : Fin n) (f : ℱ) ↦ (f.1 (Z i ω).1, (Z i ω).2)) ⁻¹' S).indicator
+        (fun _ ↦ (1 : ℝ)) |
+      MeasurableSpace.comap
+        (fun ω ↦ (empiricalEvalMeasure ℱ (fun i ω' ↦ (Z i ω').1) ω,
+          empiricalResponseMeasure (fun i ω' ↦ (Z i ω').2) ω)) inferInstance] := by
+  let C : Ω → ProbabilityMeasure (ℱ → ℝ) × ProbabilityMeasure ℝ := fun ω ↦
+    (empiricalEvalMeasure ℱ (fun i ω' ↦ (Z i ω').1) ω,
+      empiricalResponseMeasure (fun i ω' ↦ (Z i ω').2) ω)
+  let A : Equiv.Perm (Fin n) → Ω → (Fin n → ℱ → ℝ × ℝ) := fun σ ω i f ↦
+    (f.1 (Z i ω).1, (Z (σ i) ω).2)
+  have hC : Measurable C := measurable_empiricalEvalPair hℱ hZ.measurable
+  have hA : ∀ σ, Measurable (A σ) := fun σ ↦
+    measurable_pi_iff.2 fun i ↦ measurable_pi_iff.2 fun f ↦
+      ((hℱ f.1 f.2).comp (measurable_fst.comp (hZ.measurable i))).prodMk
+        (measurable_snd.comp (hZ.measurable (σ i)))
+  have hm : MeasurableSpace.comap C inferInstance ≤ ‹MeasurableSpace Ω› := hC.comap_le
+  have hint : ∀ σ, Integrable ((A σ ⁻¹' S).indicator (fun _ ↦ (1 : ℝ))) μ := fun σ ↦
+    (integrable_const (1 : ℝ)).indicator ((hA σ) hS)
+  refine (ae_eq_condExp_of_forall_setIntegral_eq hm (hint τ)
+    (fun s _ _ ↦ integrable_condExp.integrableOn) (fun s hs _ ↦ ?_)
+    stronglyMeasurable_condExp.aestronglyMeasurable).symm
+  · rcases hs with ⟨B, hB, rfl⟩
+    have hpre : MeasurableSet (C ⁻¹' B) := hC hB
+    change ∫ x in C ⁻¹' B, μ[(A 1 ⁻¹' S).indicator (fun _ ↦ (1 : ℝ)) |
+        MeasurableSpace.comap C inferInstance] x ∂μ =
+      ∫ x in C ⁻¹' B, (A τ ⁻¹' S).indicator (fun _ ↦ (1 : ℝ)) x ∂μ
+    rw [setIntegral_condExp hm (hint 1) ⟨B, hB, rfl⟩]
+    rw [integral_indicator ((hA 1) hS), integral_indicator ((hA τ) hS),
+      setIntegral_const, setIntegral_const, Measure.real_def, Measure.real_def,
+      Measure.restrict_apply ((hA 1) hS), Measure.restrict_apply ((hA τ) hS)]
+    simp only [smul_eq_mul, mul_one]
+    have hmap : μ.map (fun ω ↦ (C ω, A τ ω)) = μ.map (fun ω ↦ (C ω, A 1 ω)) :=
+      repaired_prop1_joint_law_eval hℱ hZ hH0 τ
+    have hBS : MeasurableSet (B ×ˢ S) := hB.prod hS
+    have h1 := congrArg (fun M ↦ (M (B ×ˢ S)).toReal) hmap
+    rw [Measure.map_apply (hC.prodMk (hA τ)) hBS,
+      Measure.map_apply (hC.prodMk (hA 1)) hBS] at h1
+    have hpre_eq : ∀ σ, (fun ω ↦ (C ω, A σ ω)) ⁻¹' (B ×ˢ S) = A σ ⁻¹' S ∩ C ⁻¹' B := by
+      intro σ; ext ω; simp [and_comm]
+    simpa [hpre_eq] using h1.symm
+
+/-- **Repaired Proposition 1 (`main.tex`, line 284, Fixed-Index Arbitrary-Class Conditional
+Probability Form)**: For an arbitrary class $\mathcal{F}$ of measurable functions and fixed index
+$i \in \mathrm{Fin}\,n$, under $H_0$ the conditional probability of any measurable event of
+$\big((f(X_i), Y_{\tau(i)})\big)_{f \in \mathcal{F}}$ given $(P_n^{\mathcal{F}(X)}, P_n^Y)$ is
+invariant under $\tau$ almost surely. -/
+theorem repaired_prop1_condProb_marginal_eval {n : ℕ} [NeZero n] {ℱ : Set (𝒳 → ℝ)}
+    (hℱ : ∀ f ∈ ℱ, Measurable f) {Z : Fin n → Ω → 𝒳 × ℝ} {ν : Measure (𝒳 × ℝ)}
+    {μ : Measure Ω} [IsFiniteMeasure μ] (hZ : IsIIDSample Z ν μ)
+    (hH0 : RegressionNullHypothesis ℱ Prod.fst Prod.snd ν)
+    (i : Fin n) (τ : Equiv.Perm (Fin n)) {S : Set (ℱ → ℝ × ℝ)} (hS : MeasurableSet S) :
+    μ[((fun ω (f : ℱ) ↦ (f.1 (Z i ω).1, (Z (τ i) ω).2)) ⁻¹' S).indicator (fun _ ↦ (1 : ℝ)) |
+      MeasurableSpace.comap
+        (fun ω ↦ (empiricalEvalMeasure ℱ (fun k ω' ↦ (Z k ω').1) ω,
+          empiricalResponseMeasure (fun k ω' ↦ (Z k ω').2) ω)) inferInstance] =ᵐ[μ]
+    μ[((fun ω (f : ℱ) ↦ (f.1 (Z i ω).1, (Z i ω).2)) ⁻¹' S).indicator (fun _ ↦ (1 : ℝ)) |
+      MeasurableSpace.comap
+        (fun ω ↦ (empiricalEvalMeasure ℱ (fun k ω' ↦ (Z k ω').1) ω,
+          empiricalResponseMeasure (fun k ω' ↦ (Z k ω').2) ω)) inferInstance] := by
+  let S' : Set (Fin n → ℱ → ℝ × ℝ) := (fun g : Fin n → ℱ → ℝ × ℝ ↦ g i) ⁻¹' S
+  have hS' : MeasurableSet S' := (measurable_pi_apply i) hS
+  simpa [S', Set.preimage_preimage] using repaired_prop1_condProb_eval hℱ hZ hH0 τ hS'
+
+/-- **Repaired Proposition 1 (`main.tex`, line 284, Fixed-Index Predictor-Conditioned Form)**:
+For each fixed index $i \in \mathrm{Fin}\,n$, under $Y \perp X$, conditionally on $(P_n^X, P_n^Y)$,
+the conditional distribution of $(X_i, Y_{\tau(i)})$ is invariant under $\tau$ almost surely. -/
+theorem repaired_prop1_condDistrib_marginal_predictor {n : ℕ} [NeZero n] [StandardBorelSpace 𝒳]
+    [Nonempty 𝒳] {Z : Fin n → Ω → 𝒳 × ℝ} {ν : Measure (𝒳 × ℝ)} {μ : Measure Ω}
+    [IsFiniteMeasure μ] (hZ : IsIIDSample Z ν μ)
+    (hIndep : IndepFun (Prod.snd : 𝒳 × ℝ → ℝ) Prod.fst ν)
+    (i : Fin n) (τ : Equiv.Perm (Fin n)) :
+    condDistrib
+      (fun ω ↦ ((Z i ω).1, (Z (τ i) ω).2))
+      (fun ω ↦ (empiricalPredictorMeasure (fun k ω' ↦ (Z k ω').1) ω,
+        empiricalResponseMeasure (fun k ω' ↦ (Z k ω').2) ω)) μ
+      =ᵐ[μ.map (fun ω ↦ (empiricalPredictorMeasure (fun k ω' ↦ (Z k ω').1) ω,
+        empiricalResponseMeasure (fun k ω' ↦ (Z k ω').2) ω))]
+    condDistrib
+      (fun ω ↦ ((Z i ω).1, (Z i ω).2))
+      (fun ω ↦ (empiricalPredictorMeasure (fun k ω' ↦ (Z k ω').1) ω,
+        empiricalResponseMeasure (fun k ω' ↦ (Z k ω').2) ω)) μ := by
+  let W : (Fin n → ℝ) × (Fin n → 𝒳) → 𝒳 × ℝ := fun p ↦ (p.2 i, p.1 i)
+  have hW : Measurable W :=
+    ((measurable_pi_apply i).comp measurable_snd).prodMk
+      ((measurable_pi_apply i).comp measurable_fst)
+  have hY : ∀ σ : Equiv.Perm (Fin n),
+      Measurable (fun ω ↦ ((Z i ω).1, (Z (σ i) ω).2)) := fun σ ↦
+    (measurable_fst.comp (hZ.measurable i)).prodMk (measurable_snd.comp (hZ.measurable (σ i)))
+  exact condDistrib_ae_eq_of_map_prod_eq
+    (measurable_empiricalPredictorPair hZ.measurable) (hY τ) (hY 1)
+    (map_empirical_perm_eq hZ Prod.fst measurable_fst hIndep W hW τ)
+
+omit [MeasurableSpace 𝒳] in
+/-- For any finite nonempty function class $\mathcal{F}$ and measurable loss function $L$, there
+exists an empirical risk minimizer selector $\hat{f}$ satisfying Eq. (4) whose fitted
+predictions $(x, y') \mapsto (\hat{f}_{x, y'}(x_i))_{i=1}^n$ factor measurably through the
+$\mathcal{F}$-evaluation matrix $(f(x_i))_{i, f}$ and $y'$. -/
+theorem exists_measurable_evalFactor_erm_of_finite {n : ℕ} {ℱ : Set (𝒳 → ℝ)}
+    [Finite ℱ] [Nonempty ℱ] {L : ℝ → ℝ → ℝ} (hL : Measurable (Function.uncurry L)) :
+    ∃ (fHat : (Fin n → 𝒳) → (Fin n → ℝ) → (𝒳 → ℝ))
+      (predVec : (Fin n → (ℱ → ℝ)) → (Fin n → ℝ) → (Fin n → ℝ)),
+      (∀ x y', IsEmpiricalRiskMinimizer ℱ L x y' (fHat x y')) ∧
+      Measurable (fun p : (Fin n → (ℱ → ℝ)) × (Fin n → ℝ) ↦ predVec p.1 p.2) ∧
+      (∀ x y', (fun i ↦ fHat x y' (x i)) = predVec (fun i ↦ evalFamily ℱ (x i)) y') := by
+  classical
+  cases nonempty_fintype ℱ
+  let e : Fin (Fintype.card ℱ) ≃ ℱ := (Fintype.equivFin ℱ).symm
+  have hcard : 0 < Fintype.card ℱ := Fintype.card_pos
+  let risk : (Fin n → (ℱ → ℝ)) → (Fin n → ℝ) → Fin (Fintype.card ℱ) → ℝ :=
+    fun E y' k ↦ ∑ i : Fin n, L (E i (e k)) (y' i)
+  have hrisk_meas : ∀ k, Measurable (fun p : (Fin n → (ℱ → ℝ)) × (Fin n → ℝ) ↦
+      risk p.1 p.2 k) := fun k ↦
+    Finset.measurable_sum Finset.univ fun i _ ↦ by
+      change Measurable (Function.uncurry L ∘
+        fun p : (Fin n → (ℱ → ℝ)) × (Fin n → ℝ) ↦ (p.1 i (e k), p.2 i))
+      exact hL.comp
+        (((measurable_pi_apply (e k)).comp ((measurable_pi_apply i).comp measurable_fst)).prodMk
+          ((measurable_pi_apply i).comp measurable_snd))
+  let minSet : (Fin n → (ℱ → ℝ)) → (Fin n → ℝ) → Finset (Fin (Fintype.card ℱ)) :=
+    fun E y' ↦ Finset.univ.filter fun k ↦ ∀ j, risk E y' k ≤ risk E y' j
+  have hminSet_ne : ∀ E y', (minSet E y').Nonempty := fun E y' ↦ by
+    obtain ⟨k, _, hk⟩ :=
+      Finset.exists_min_image Finset.univ (risk E y') ⟨⟨0, hcard⟩, Finset.mem_univ _⟩
+    exact ⟨k, Finset.mem_filter.2 ⟨Finset.mem_univ k, fun j ↦ hk j (Finset.mem_univ j)⟩⟩
+  let argminIdx : (Fin n → (ℱ → ℝ)) → (Fin n → ℝ) → Fin (Fintype.card ℱ) :=
+    fun E y' ↦ (minSet E y').min' (hminSet_ne E y')
+  have hargmin_min : ∀ E y' j, risk E y' (argminIdx E y') ≤ risk E y' j := fun E y' j ↦
+    (Finset.mem_filter.1 ((minSet E y').min'_mem (hminSet_ne E y'))).2 j
+  have hargmin_eq_iff : ∀ E y' k, argminIdx E y' = k ↔
+      (∀ j, risk E y' k ≤ risk E y' j) ∧ (∀ j < k, ∃ m, risk E y' m < risk E y' j) := by
+    intro E y' k
+    constructor
+    · intro hk
+      have hmem : argminIdx E y' ∈ minSet E y' := (minSet E y').min'_mem (hminSet_ne E y')
+      rw [hk, Finset.mem_filter] at hmem
+      refine ⟨hmem.2, fun j hj ↦ ?_⟩
+      by_contra hnot
+      push Not at hnot
+      have hj_mem : j ∈ minSet E y' := Finset.mem_filter.2 ⟨Finset.mem_univ j, hnot⟩
+      have hle : argminIdx E y' ≤ j := Finset.min'_le (minSet E y') j hj_mem
+      exact hle.not_gt (hk ▸ hj)
+    · rintro ⟨hk_min, hj_not⟩
+      have hk_mem : k ∈ minSet E y' := Finset.mem_filter.2 ⟨Finset.mem_univ k, hk_min⟩
+      refine le_antisymm (Finset.min'_le (minSet E y') k hk_mem) ?_
+      by_contra hlt
+      push Not at hlt
+      obtain ⟨m, hm⟩ := hj_not (argminIdx E y') hlt
+      exact (hargmin_min E y' m).not_gt hm
+  have hargmin_meas : ∀ k, MeasurableSet {p : (Fin n → (ℱ → ℝ)) × (Fin n → ℝ) |
+      argminIdx p.1 p.2 = k} := by
+    intro k
+    have heq : {p : (Fin n → (ℱ → ℝ)) × (Fin n → ℝ) | argminIdx p.1 p.2 = k} =
+        (⋂ j, {p | risk p.1 p.2 k ≤ risk p.1 p.2 j}) ∩
+          ⋂ j : {j : Fin (Fintype.card ℱ) // j < k},
+            ⋃ m, {p | risk p.1 p.2 m < risk p.1 p.2 j.1} := by
+      ext p
+      simp only [Set.mem_ofPred_eq, Set.mem_inter_iff, Set.mem_iInter, Set.mem_iUnion,
+        Subtype.forall]
+      exact hargmin_eq_iff p.1 p.2 k
+    rw [heq]
+    refine (MeasurableSet.iInter fun j ↦ measurableSet_le (hrisk_meas k) (hrisk_meas j)).inter ?_
+    refine MeasurableSet.iInter fun j ↦ MeasurableSet.iUnion fun m ↦
+      measurableSet_lt (hrisk_meas m) (hrisk_meas j.1)
+  let predVec : (Fin n → (ℱ → ℝ)) → (Fin n → ℝ) → (Fin n → ℝ) :=
+    fun E y' i ↦ E i (e (argminIdx E y'))
+  let fHat : (Fin n → 𝒳) → (Fin n → ℝ) → (𝒳 → ℝ) :=
+    fun x y' ↦ (e (argminIdx (fun i ↦ evalFamily ℱ (x i)) y')).1
+  refine ⟨fHat, predVec, ?_, ?_, ?_⟩
+  · intro x y'
+    refine ⟨(e _).2, fun f hf ↦ ?_⟩
+    let k := e.symm ⟨f, hf⟩
+    have hk := hargmin_min (fun i ↦ evalFamily ℱ (x i)) y' k
+    simpa [empiricalRisk_def, risk, fHat, k, evalFamily_apply] using hk
+  · refine measurable_pi_iff.2 fun i ↦ ?_
+    have hsum : (fun p : (Fin n → (ℱ → ℝ)) × (Fin n → ℝ) ↦ predVec p.1 p.2 i) =
+        fun p ↦ ∑ k : Fin (Fintype.card ℱ),
+          Set.indicator {q : (Fin n → (ℱ → ℝ)) × (Fin n → ℝ) | argminIdx q.1 q.2 = k}
+            (fun q ↦ q.1 i (e k)) p := by
+      ext p
+      simp only [predVec]
+      rw [Finset.sum_eq_single (argminIdx p.1 p.2)]
+      · simp [Set.indicator_of_mem]
+      · intro k _ hk
+        simp [Set.indicator_of_notMem, hk.symm]
+      · intro h
+        exact False.elim (h (Finset.mem_univ _))
+    rw [hsum]
+    refine Finset.measurable_sum Finset.univ fun k _ ↦ ?_
+    exact ((measurable_pi_apply (e k)).comp ((measurable_pi_apply i).comp measurable_fst)).indicator
+      (hargmin_meas k)
+  · intro x y'
+    rfl
+
+/-- **Repaired Proposition 2 (`main.tex`, line 317, Finite-Class Empirical Risk Minimizer Form)**:
+For any finite nonempty measurable class $\mathcal{F}$ and measurable loss $L$, there exists an
+empirical risk minimizer selector $\hat{f}$ satisfying Eq. (4) for all samples $(x, y')$
+such that under $H_0$, the conditional distribution of $R^2$ given $(P_n^{\mathcal{F}(X)}, P_n^Y)$
+does not depend on $\tau \in \mathrm{Perm}(\mathrm{Fin}\,n)$ almost surely. -/
+theorem repaired_prop2_condDistrib_rSquared_of_finite_erm {n : ℕ} [NeZero n]
+    {ℱ : Set (𝒳 → ℝ)} [Finite ℱ] [Nonempty ℱ] (hℱ : ∀ f ∈ ℱ, Measurable f)
+    {L : ℝ → ℝ → ℝ} (hL : Measurable (Function.uncurry L)) :
+    ∃ fHat : (Fin n → 𝒳) → (Fin n → ℝ) → (𝒳 → ℝ),
+      (∀ x y', IsEmpiricalRiskMinimizer ℱ L x y' (fHat x y')) ∧
+      ∀ {Z : Fin n → Ω → 𝒳 × ℝ} {ν : Measure (𝒳 × ℝ)} {μ : Measure Ω} [IsFiniteMeasure μ],
+        IsIIDSample Z ν μ → RegressionNullHypothesis ℱ Prod.fst Prod.snd ν →
+        ∀ τ : Equiv.Perm (Fin n),
+          condDistrib
+            (fun ω ↦ sampleRSquared
+              (fHat (fun i ↦ (Z i ω).1) (fun i ↦ (Z (τ i) ω).2))
+              (fun i ↦ (Z i ω).1) (fun i ↦ (Z (τ i) ω).2))
+            (fun ω ↦ (empiricalEvalMeasure ℱ (fun i ω' ↦ (Z i ω').1) ω,
+              empiricalResponseMeasure (fun i ω' ↦ (Z i ω').2) ω)) μ
+            =ᵐ[μ.map (fun ω ↦ (empiricalEvalMeasure ℱ (fun i ω' ↦ (Z i ω').1) ω,
+              empiricalResponseMeasure (fun i ω' ↦ (Z i ω').2) ω))]
+          condDistrib
+            (fun ω ↦ sampleRSquared
+              (fHat (fun i ↦ (Z i ω).1) (fun i ↦ (Z i ω).2))
+              (fun i ↦ (Z i ω).1) (fun i ↦ (Z i ω).2))
+            (fun ω ↦ (empiricalEvalMeasure ℱ (fun i ω' ↦ (Z i ω').1) ω,
+              empiricalResponseMeasure (fun i ω' ↦ (Z i ω').2) ω)) μ := by
+  obtain ⟨fHat, predVec, herm, hpred, hfactor⟩ :=
+    exists_measurable_evalFactor_erm_of_finite (n := n) (ℱ := ℱ) hL
+  exact ⟨fHat, herm, fun hZ hH0 τ ↦
+    repaired_prop2_condDistrib_rSquared_of_evalFactor hℱ hZ hH0 hpred hfactor τ⟩
 
 end ConditionalPermutationInvariance
 

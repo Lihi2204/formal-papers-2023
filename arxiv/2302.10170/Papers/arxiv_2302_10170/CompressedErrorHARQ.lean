@@ -13,16 +13,17 @@ See README.md.
 -/
 
 public import Papers.arxiv_2302_10170.SystemModel
-public import TauCeti.InformationTheory.Hamming
+public import Mathlib.InformationTheory.Hamming
+
+import TauCeti.InformationTheory.Hamming
 
 /-!
 # Compressed Error HARQ (CE-HARQ) Algorithm and Error-Monitored Fallback
 
-This module formalizes Section III (`ce_harq_v2.tex`, , Fig. 2
-) and Appendix B (`Appendix.tex` line 34, continuous compression $\tau = 1$)
-of Ankireddy et al., *"Compressed Error HARQ: Feedback Communication on Noise-Asymmetric Channels"*
-(`arXiv:2302.10170v1`), together with a bridge instantiating `BlockFeedbackRound` from
-`Papers.arxiv_2302_10170.SystemModel`:
+This module formalizes Section III (`ce_harq_v2.tex`, Fig. 2) and Appendix B (`Appendix.tex`
+line 34, continuous compression $\tau = 1$) of Ankireddy et al., *"Compressed Error HARQ: Feedback
+Communication on Noise-Asymmetric Channels"* (`arXiv:2302.10170v1`), together with a bridge
+instantiating `BlockFeedbackRound` from `Papers.arxiv_2302_10170.SystemModel`:
 
 1. **Error vector, Hamming sparsity, and HARQ vs. CE sparsity check** (`ce_harq_v2.tex` Section
    III-A, Fig. 2 `\encircle{A}`): bitwise XOR residual error vector
@@ -43,11 +44,14 @@ of Ankireddy et al., *"Compressed Error HARQ: Feedback Communication on Noise-As
    (`ceHarqCorrectEstimate`), two-stage receiver decoder (`ceHarqDecodeRound`), residual error
    evolution $\mathbf{e}^{(i)} = \mathbf{e}^{(i-1)} \oplus \hat{\mathbf{e}}^{(i)}$
    (`ceHarqErrorVec_ceHarqCorrectEstimate`), and single-round exact recovery theorems.
-4. **Fallback mechanism through error monitoring** (`ce_harq_v2.tex` Section III-D
-   ): monitored fallback update (`ceHarqFallbackUpdate`) and multi-round
-   fallback trajectory (`ceHarqFallbackTrajectory`), proving fallback preservation whenever
-   $|\mathbf{e}^{(i+1)}_{\mathrm{cand}}| \ge |\mathbf{e}^{(i)}|$ and monotone non-increase of error
-   Hamming weight and sparsity across rounds.
+4. **Fallback mechanism through error monitoring and Chase combining** (`ce_harq_v2.tex` Section
+   III-D): monitored fallback update (`ceHarqFallbackUpdate`), active error vector and physical
+   retransmission codeword (`ceHarqFallbackActiveError`, `ceHarqFallbackTransmitCodeword`,
+   `ceHarqFallbackTrajectoryCodeword`), Chase combining of repeated AWGN transmissions
+   (`chaseCombineAvg`, `ceHarqFallbackChaseCombine_exact_recovery`), and multi-round fallback
+   trajectory (`ceHarqFallbackTrajectory`) proving fallback preservation whenever
+   $|\mathbf{e}^{(i+1)}_{\mathrm{cand}}| \ge |\mathbf{e}^{(i)}|$ and monotone non-increase of
+   error Hamming weight and sparsity across rounds.
 5. **`BlockFeedbackRound` instantiation** (`ceHarqModeRound`, `ceHarqAdaptiveRound`): connecting
    the two-phase MAC/PHY encoder and two-stage decoder to the multi-round block-feedback channel
    architecture of Section II.
@@ -70,7 +74,12 @@ of Ankireddy et al., *"Compressed Error HARQ: Feedback Communication on Noise-As
   `Papers.arxiv_2302_10170.ceHarqDecodeRound_compressedError_exact_recovery`,
   `Papers.arxiv_2302_10170.ceHarqDecodeRound_transmitCodeword_exact_recovery`
 * `Papers.arxiv_2302_10170.ceHarqFallbackUpdate`,
+  `Papers.arxiv_2302_10170.ceHarqFallbackActiveError`,
+  `Papers.arxiv_2302_10170.ceHarqFallbackTransmitCodeword`,
+  `Papers.arxiv_2302_10170.chaseCombineAvg`,
+  `Papers.arxiv_2302_10170.ceHarqFallbackChaseCombine_exact_recovery`,
   `Papers.arxiv_2302_10170.ceHarqFallbackTrajectory`,
+  `Papers.arxiv_2302_10170.ceHarqFallbackTrajectoryCodeword`,
   `Papers.arxiv_2302_10170.antitone_hammingNorm_ceHarqFallbackTrajectory`,
   `Papers.arxiv_2302_10170.antitone_ceHarqSparsity_ceHarqFallbackTrajectory`
 * `Papers.arxiv_2302_10170.ceHarqModeRound`, `Papers.arxiv_2302_10170.ceHarqAdaptiveRound`,
@@ -78,7 +87,7 @@ of Ankireddy et al., *"Compressed Error HARQ: Feedback Communication on Noise-As
 
 ## Source correspondence
 
-* `ce_harq_v2.tex`, Section III (, Fig. 2 ):
+* `ce_harq_v2.tex`, Section III (Fig. 2):
   - Section III-A (lines 62–84): `ceHarqErrorVec`, `hammingNorm_ceHarqErrorVec_eq_hammingDist`,
     `ceHarqSparsity`, `CeHarqMode`, `ceHarqSelectMode`, `ceHarqRoundOnePhyInput`.
   - Section III-B (lines 86–101, Eq. (4)): `ceHarqPhyInput`, `ceHarqAdaptivePhyInput`,
@@ -87,18 +96,26 @@ of Ankireddy et al., *"Compressed Error HARQ: Feedback Communication on Noise-As
   - Section III-C (lines 131–133): `ceHarqCorrectEstimate`, `ceHarqDecodeRound`,
     `ceHarqErrorVec_ceHarqCorrectEstimate`, `ceHarqDecodeRound_compressedError_exact_recovery`,
     `ceHarqDecodeRound_transmitCodeword_exact_recovery`.
-  - Section III-D (, lines 150–159): `ceHarqFallbackUpdate`,
-    `ceHarqFallbackTrajectory`, `antitone_hammingNorm_ceHarqFallbackTrajectory`,
+  - Section III-D (lines 150–159): `ceHarqFallbackUpdate`,
+    `ceHarqFallbackActiveError`, `ceHarqFallbackTransmitCodeword`, `chaseCombineAvg`,
+    `ceHarqFallbackChaseCombine_exact_recovery`, `ceHarqFallbackTrajectory`,
+    `ceHarqFallbackTrajectoryCodeword`, `antitone_hammingNorm_ceHarqFallbackTrajectory`,
     `antitone_ceHarqSparsity_ceHarqFallbackTrajectory`.
 * `Appendix.tex`, Appendix B (line 34, continuous compression $\tau = 1$):
   `ceHarqSelectMode_one_eq_compressedError`.
 
 ## Formalization Notes
 
-None.
+* In `ce_harq_v2.tex` (lines 73, 77), the sparsity rule compares $|\mathbf{e}^{(i)}| < K\tau^\star$
+  (CE) against $|\mathbf{e}^{(i)}| > K\tau^\star$ (HARQ) without assigning the equality case;
+  `ceHarqSelectMode` triggers `.compressedError` strictly when $|\mathbf{e}^{(i)}| < K\tau^\star$
+  and selects `.harq` otherwise. Similarly, in Section III-D (line 158), fallback is triggered
+  whenever the candidate error is not strictly sparser ($|\mathbf{e}_{\mathrm{cand}}| \ge
+  |\mathbf{e}_{\mathrm{prev}}|$), retaining the previous estimate and retransmitting the
+  previous error codeword for Chase combining.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -124,10 +141,10 @@ def ceHarqErrorVec {K : ℕ} (u uHat : Fin K → ZMod 2) : Fin K → ZMod 2 := u
 
 /-- Definitional unfolding of `ceHarqErrorVec`. -/
 lemma ceHarqErrorVec_def {K : ℕ} (u uHat : Fin K → ZMod 2) :
-    ceHarqErrorVec u uHat = u + uHat := rfl
+    ceHarqErrorVec u uHat = u + uHat := by rfl
 
 @[simp, grind =] lemma ceHarqErrorVec_apply {K : ℕ} (u uHat : Fin K → ZMod 2) (k : Fin K) :
-    ceHarqErrorVec u uHat k = u k + uHat k := rfl
+    ceHarqErrorVec u uHat k = u k + uHat k := by rfl
 
 @[simp, grind =] lemma ceHarqErrorVec_self {K : ℕ} (u : Fin K → ZMod 2) :
     ceHarqErrorVec u u = 0 := pi_zmod_two_add_self u
@@ -167,7 +184,7 @@ def ceHarqSparsity {K : ℕ} (e : Fin K → ZMod 2) : ℝ := (hammingNorm e : �
 
 /-- Definitional unfolding of `ceHarqSparsity`. -/
 lemma ceHarqSparsity_def {K : ℕ} (e : Fin K → ZMod 2) :
-    ceHarqSparsity e = (hammingNorm e : ℝ) / (K : ℝ) := rfl
+    ceHarqSparsity e = (hammingNorm e : ℝ) / (K : ℝ) := by rfl
 
 @[simp, grind =] lemma ceHarqSparsity_zero (K : ℕ) :
     ceHarqSparsity (0 : Fin K → ZMod 2) = 0 := by simp [ceHarqSparsity_def]
@@ -214,7 +231,7 @@ def ceHarqSelectMode {K : ℕ} (τStar : ℝ) (e : Fin K → ZMod 2) : CeHarqMod
 /-- Definitional unfolding of `ceHarqSelectMode`. -/
 lemma ceHarqSelectMode_def {K : ℕ} (τStar : ℝ) (e : Fin K → ZMod 2) :
     ceHarqSelectMode τStar e =
-      if (hammingNorm e : ℝ) < (K : ℝ) * τStar then .compressedError else .harq := rfl
+      if (hammingNorm e : ℝ) < (K : ℝ) * τStar then .compressedError else .harq := by rfl
 
 @[simp, grind =] theorem ceHarqSelectMode_eq_compressedError_iff {K : ℕ} {τStar : ℝ}
     {e : Fin K → ZMod 2} :
@@ -270,10 +287,10 @@ def ceHarqRoundOnePhyInput {K : ℕ} (u : Fin K → ZMod 2) : Fin K → ZMod 2 :
 
 /-- Definitional unfolding of `ceHarqRoundOnePhyInput`. -/
 lemma ceHarqRoundOnePhyInput_def {K : ℕ} (u : Fin K → ZMod 2) :
-    ceHarqRoundOnePhyInput u = u := rfl
+    ceHarqRoundOnePhyInput u = u := by rfl
 
 @[simp, grind =] lemma ceHarqRoundOnePhyInput_apply {K : ℕ} (u : Fin K → ZMod 2) (k : Fin K) :
-    ceHarqRoundOnePhyInput u k = u k := rfl
+    ceHarqRoundOnePhyInput u k = u k := by rfl
 
 /-- Mode-dependent PHY encoder input $\mathbf{b}^{(i)} \in \{0, 1\}^K$: equal to the message
 $\mathbf{u}$ in `.harq` mode, and equal to the MAC-encoded compressed error
@@ -294,18 +311,18 @@ lemma ceHarqPhyInput_def {K L : ℕ} (mode : CeHarqMode)
     ceHarqPhyInput mode φAC φMAC u e =
       match mode with
       | .harq => u
-      | .compressedError => φMAC (φAC e) := rfl
+      | .compressedError => φMAC (φAC e) := by rfl
 
 @[simp, grind =] lemma ceHarqPhyInput_harq {K L : ℕ}
     (φAC : (Fin K → ZMod 2) → (Fin L → ZMod 2))
     (φMAC : (Fin L → ZMod 2) → (Fin K → ZMod 2))
-    (u e : Fin K → ZMod 2) : ceHarqPhyInput .harq φAC φMAC u e = u := rfl
+    (u e : Fin K → ZMod 2) : ceHarqPhyInput .harq φAC φMAC u e = u := by rfl
 
 @[simp, grind =] lemma ceHarqPhyInput_compressedError {K L : ℕ}
     (φAC : (Fin K → ZMod 2) → (Fin L → ZMod 2))
     (φMAC : (Fin L → ZMod 2) → (Fin K → ZMod 2))
     (u e : Fin K → ZMod 2) :
-    ceHarqPhyInput .compressedError φAC φMAC u e = φMAC (φAC e) := rfl
+    ceHarqPhyInput .compressedError φAC φMAC u e = φMAC (φAC e) := by rfl
 
 /-- Adaptive PHY encoder input selected via `ceHarqSelectMode τStar (ceHarqErrorVec u uHat)`. -/
 def ceHarqAdaptivePhyInput {K L : ℕ} (τStar : ℝ)
@@ -322,7 +339,7 @@ lemma ceHarqAdaptivePhyInput_def {K L : ℕ} (τStar : ℝ)
     (u uHat : Fin K → ZMod 2) :
     ceHarqAdaptivePhyInput τStar φAC φMAC u uHat =
       ceHarqPhyInput (ceHarqSelectMode τStar (ceHarqErrorVec u uHat)) φAC φMAC u
-        (ceHarqErrorVec u uHat) := rfl
+        (ceHarqErrorVec u uHat) := by rfl
 
 /-- When $|\mathbf{u} \oplus \hat{\mathbf{u}}| < K \tau^\star$, the adaptive PHY input is the
 MAC-encoded compressed error $\phi_{\mathrm{MAC}}(\phi_{\mathrm{AC}}(\mathbf{u} \oplus
@@ -363,34 +380,34 @@ lemma ceHarqTransmitCodeword_def {K L N : ℕ} (mode : CeHarqMode)
     (φPHY : (Fin K → ZMod 2) → (Fin N → ZMod 2))
     (u e : Fin K → ZMod 2) :
     ceHarqTransmitCodeword mode φAC φMAC φPHY u e =
-      φPHY (ceHarqPhyInput mode φAC φMAC u e) := rfl
+      φPHY (ceHarqPhyInput mode φAC φMAC u e) := by rfl
 
 @[simp, grind =] lemma ceHarqTransmitCodeword_harq {K L N : ℕ}
     (φAC : (Fin K → ZMod 2) → (Fin L → ZMod 2))
     (φMAC : (Fin L → ZMod 2) → (Fin K → ZMod 2))
     (φPHY : (Fin K → ZMod 2) → (Fin N → ZMod 2))
     (u e : Fin K → ZMod 2) :
-    ceHarqTransmitCodeword .harq φAC φMAC φPHY u e = φPHY u := rfl
+    ceHarqTransmitCodeword .harq φAC φMAC φPHY u e = φPHY u := by rfl
 
 @[simp, grind =] lemma ceHarqTransmitCodeword_compressedError {K L N : ℕ}
     (φAC : (Fin K → ZMod 2) → (Fin L → ZMod 2))
     (φMAC : (Fin L → ZMod 2) → (Fin K → ZMod 2))
     (φPHY : (Fin K → ZMod 2) → (Fin N → ZMod 2))
     (u e : Fin K → ZMod 2) :
-    ceHarqTransmitCodeword .compressedError φAC φMAC φPHY u e = φPHY (φMAC (φAC e)) := rfl
+    ceHarqTransmitCodeword .compressedError φAC φMAC φPHY u e = φPHY (φMAC (φAC e)) := by rfl
 
 /-- Variable MAC coding rate $R_{\mathrm{MAC}} = H(\mathbf{e}^{(i)}) / K$ mapping compressed error
 of length $H(\mathbf{e}^{(i)})$ to $K$ bits. -/
 def ceHarqMacRate (H : ℝ) (K : ℕ) : ℝ := H / (K : ℝ)
 
 /-- Definitional unfolding of `ceHarqMacRate`. -/
-lemma ceHarqMacRate_def (H : ℝ) (K : ℕ) : ceHarqMacRate H K = H / (K : ℝ) := rfl
+lemma ceHarqMacRate_def (H : ℝ) (K : ℕ) : ceHarqMacRate H K = H / (K : ℝ) := by rfl
 
 /-- Fixed PHY coding rate $R_{\mathrm{PHY}} = K / N$ mapping $K$ bits to $N$ channel bits. -/
 def ceHarqPhyRate (K N : ℕ) : ℝ := (K : ℝ) / (N : ℝ)
 
 /-- Definitional unfolding of `ceHarqPhyRate`. -/
-lemma ceHarqPhyRate_def (K N : ℕ) : ceHarqPhyRate K N = (K : ℝ) / (N : ℝ) := rfl
+lemma ceHarqPhyRate_def (K N : ℕ) : ceHarqPhyRate K N = (K : ℝ) / (N : ℝ) := by rfl
 
 /-- The PHY coding rate $K / N$ is nonnegative. -/
 theorem ceHarqPhyRate_nonneg (K N : ℕ) : 0 ≤ ceHarqPhyRate K N := by
@@ -404,7 +421,7 @@ theorem ceHarqPhyRate_pos {K N : ℕ} (hK : 0 < K) (hN : 0 < N) : 0 < ceHarqPhyR
 def ceHarqEffectiveRate (H : ℝ) (N : ℕ) : ℝ := H / (N : ℝ)
 
 /-- Definitional unfolding of `ceHarqEffectiveRate`. -/
-lemma ceHarqEffectiveRate_def (H : ℝ) (N : ℕ) : ceHarqEffectiveRate H N = H / (N : ℝ) := rfl
+lemma ceHarqEffectiveRate_def (H : ℝ) (N : ℕ) : ceHarqEffectiveRate H N = H / (N : ℝ) := by rfl
 
 /-- **Two-phase MAC and PHY rate factorization**: for $K \neq 0$, the product of the MAC rate
 $H(\mathbf{e}^{(i)}) / K$ and the fixed PHY rate $K / N$ equals the effective rate
@@ -420,7 +437,7 @@ theorem ceHarqMacRate_mul_ceHarqPhyRate {K N : ℕ} (hK : K ≠ 0) (H : ℝ) :
   rw [ceHarqMacRate_def, div_self hK_ne]
 
 @[simp, grind =] theorem ceHarqEffectiveRate_full (K N : ℕ) :
-    ceHarqEffectiveRate (K : ℝ) N = ceHarqPhyRate K N := rfl
+    ceHarqEffectiveRate (K : ℝ) N = ceHarqPhyRate K N := by rfl
 
 end TwoPhaseChannelCoding
 
@@ -436,10 +453,10 @@ def ceHarqCorrectEstimate {K : ℕ} (uHatPrev eHat : Fin K → ZMod 2) : Fin K �
 
 /-- Definitional unfolding of `ceHarqCorrectEstimate`. -/
 lemma ceHarqCorrectEstimate_def {K : ℕ} (uHatPrev eHat : Fin K → ZMod 2) :
-    ceHarqCorrectEstimate uHatPrev eHat = uHatPrev + eHat := rfl
+    ceHarqCorrectEstimate uHatPrev eHat = uHatPrev + eHat := by rfl
 
 @[simp, grind =] lemma ceHarqCorrectEstimate_apply {K : ℕ} (uHatPrev eHat : Fin K → ZMod 2)
-    (k : Fin K) : ceHarqCorrectEstimate uHatPrev eHat k = uHatPrev k + eHat k := rfl
+    (k : Fin K) : ceHarqCorrectEstimate uHatPrev eHat k = uHatPrev k + eHat k := by rfl
 
 @[simp, grind =] lemma ceHarqCorrectEstimate_zero_right {K : ℕ} (uHatPrev : Fin K → ZMod 2) :
     ceHarqCorrectEstimate uHatPrev 0 = uHatPrev := add_zero uHatPrev
@@ -467,20 +484,20 @@ lemma ceHarqDecodeRound_def {K L : ℕ} (mode : CeHarqMode)
     ceHarqDecodeRound mode ψMAC ψAC uHatPrev bHat =
       match mode with
       | .harq => bHat
-      | .compressedError => ceHarqCorrectEstimate uHatPrev (ψAC (ψMAC bHat)) := rfl
+      | .compressedError => ceHarqCorrectEstimate uHatPrev (ψAC (ψMAC bHat)) := by rfl
 
 @[simp, grind =] lemma ceHarqDecodeRound_harq {K L : ℕ}
     (ψMAC : (Fin K → ZMod 2) → (Fin L → ZMod 2))
     (ψAC : (Fin L → ZMod 2) → (Fin K → ZMod 2))
     (uHatPrev bHat : Fin K → ZMod 2) :
-    ceHarqDecodeRound .harq ψMAC ψAC uHatPrev bHat = bHat := rfl
+    ceHarqDecodeRound .harq ψMAC ψAC uHatPrev bHat = bHat := by rfl
 
 @[simp, grind =] lemma ceHarqDecodeRound_compressedError {K L : ℕ}
     (ψMAC : (Fin K → ZMod 2) → (Fin L → ZMod 2))
     (ψAC : (Fin L → ZMod 2) → (Fin K → ZMod 2))
     (uHatPrev bHat : Fin K → ZMod 2) :
     ceHarqDecodeRound .compressedError ψMAC ψAC uHatPrev bHat =
-      ceHarqCorrectEstimate uHatPrev (ψAC (ψMAC bHat)) := rfl
+      ceHarqCorrectEstimate uHatPrev (ψAC (ψMAC bHat)) := by rfl
 
 /-- **Residual error evolution law**: after updating
 $\hat{\mathbf{u}}^{(i)} = \hat{\mathbf{u}}^{(i-1)} \oplus \hat{\mathbf{e}}^{(i)}$, the new residual
@@ -586,7 +603,7 @@ lemma ceHarqFallbackUpdate_def {K : ℕ} (u uHatPrev uHatCand : Fin K → ZMod 2
       if hammingNorm (ceHarqErrorVec u uHatCand) < hammingNorm (ceHarqErrorVec u uHatPrev) then
         uHatCand
       else
-        uHatPrev := rfl
+        uHatPrev := by rfl
 
 /-- When the candidate estimate strictly reduces the number of bit errors
 ($|\mathbf{e}^{(i+1)}_{\mathrm{cand}}| < |\mathbf{e}^{(i)}|$), `ceHarqFallbackUpdate` accepts the
@@ -671,12 +688,12 @@ def ceHarqFallbackTrajectory {K : ℕ} (u uHat0 : Fin K → ZMod 2)
 
 @[simp, grind =] lemma ceHarqFallbackTrajectory_zero {K : ℕ} (u uHat0 : Fin K → ZMod 2)
     (cand : ℕ → Fin K → ZMod 2) :
-    ceHarqFallbackTrajectory u uHat0 cand 0 = uHat0 := rfl
+    ceHarqFallbackTrajectory u uHat0 cand 0 = uHat0 := by rfl
 
 @[simp, grind =] lemma ceHarqFallbackTrajectory_succ {K : ℕ} (u uHat0 : Fin K → ZMod 2)
     (cand : ℕ → Fin K → ZMod 2) (t : ℕ) :
     ceHarqFallbackTrajectory u uHat0 cand (t + 1) =
-      ceHarqFallbackUpdate u (ceHarqFallbackTrajectory u uHat0 cand t) (cand t) := rfl
+      ceHarqFallbackUpdate u (ceHarqFallbackTrajectory u uHat0 cand t) (cand t) := by rfl
 
 /-- Across any multi-round trajectory under `ceHarqFallbackUpdate`, the residual error Hamming
 weight is monotonically non-increasing (`Antitone`). -/
@@ -697,6 +714,202 @@ theorem antitone_ceHarqSparsity_ceHarqFallbackTrajectory {K : ℕ} (u uHat0 : Fi
   antitone_nat_of_succ_le fun t ↦
     ceHarqSparsity_ceHarqFallbackUpdate_le u
       (ceHarqFallbackTrajectory u uHat0 cand t) (cand t)
+
+/-- Active residual error vector after error-monitored fallback (`ce_harq_v2.tex` Section III-D,
+lines 156–159): if the candidate error vector is strictly sparser, it becomes the active error
+vector for iterative compression; otherwise fallback retains the previous error vector. -/
+def ceHarqFallbackActiveError {K : ℕ} (u uHatPrev uHatCand : Fin K → ZMod 2) :
+    Fin K → ZMod 2 :=
+  ceHarqErrorVec u (ceHarqFallbackUpdate u uHatPrev uHatCand)
+
+/-- Definitional unfolding of `ceHarqFallbackActiveError`. -/
+lemma ceHarqFallbackActiveError_def {K : ℕ} (u uHatPrev uHatCand : Fin K → ZMod 2) :
+    ceHarqFallbackActiveError u uHatPrev uHatCand =
+      ceHarqErrorVec u (ceHarqFallbackUpdate u uHatPrev uHatCand) := by rfl
+
+/-- When the candidate error vector is strictly sparser, `ceHarqFallbackActiveError` selects the
+new error vector $\mathbf{u} \oplus \hat{\mathbf{u}}_{\mathrm{cand}}$. -/
+theorem ceHarqFallbackActiveError_of_lt {K : ℕ} {u uHatPrev uHatCand : Fin K → ZMod 2}
+    (h : hammingNorm (ceHarqErrorVec u uHatCand) < hammingNorm (ceHarqErrorVec u uHatPrev)) :
+    ceHarqFallbackActiveError u uHatPrev uHatCand = ceHarqErrorVec u uHatCand := by
+  rw [ceHarqFallbackActiveError_def, ceHarqFallbackUpdate_of_lt h]
+
+/-- When fallback triggers ($|\mathbf{e}_{\mathrm{prev}}| \le |\mathbf{e}_{\mathrm{cand}}|$),
+`ceHarqFallbackActiveError` selects the previous error vector
+$\mathbf{u} \oplus \hat{\mathbf{u}}_{\mathrm{prev}}$ for retransmission. -/
+theorem ceHarqFallbackActiveError_of_le {K : ℕ} {u uHatPrev uHatCand : Fin K → ZMod 2}
+    (h : hammingNorm (ceHarqErrorVec u uHatPrev) ≤ hammingNorm (ceHarqErrorVec u uHatCand)) :
+    ceHarqFallbackActiveError u uHatPrev uHatCand = ceHarqErrorVec u uHatPrev := by
+  rw [ceHarqFallbackActiveError_def, ceHarqFallbackUpdate_of_le h]
+
+/-- Physical codeword transmitted after error-monitored fallback: compresses and encodes
+`ceHarqFallbackActiveError u uHatPrev uHatCand`. -/
+def ceHarqFallbackTransmitCodeword {K L N : ℕ}
+    (φAC : (Fin K → ZMod 2) → (Fin L → ZMod 2))
+    (φMAC : (Fin L → ZMod 2) → (Fin K → ZMod 2))
+    (φPHY : (Fin K → ZMod 2) → (Fin N → ZMod 2))
+    (u uHatPrev uHatCand : Fin K → ZMod 2) : Fin N → ZMod 2 :=
+  ceHarqTransmitCodeword .compressedError φAC φMAC φPHY u
+    (ceHarqFallbackActiveError u uHatPrev uHatCand)
+
+/-- When the candidate error vector is strictly sparser, `ceHarqFallbackTransmitCodeword` performs
+iterative compression on the new error vector $\mathbf{e}_{\mathrm{cand}}$. -/
+theorem ceHarqFallbackTransmitCodeword_of_lt {K L N : ℕ}
+    (φAC : (Fin K → ZMod 2) → (Fin L → ZMod 2))
+    (φMAC : (Fin L → ZMod 2) → (Fin K → ZMod 2))
+    (φPHY : (Fin K → ZMod 2) → (Fin N → ZMod 2))
+    {u uHatPrev uHatCand : Fin K → ZMod 2}
+    (h : hammingNorm (ceHarqErrorVec u uHatCand) < hammingNorm (ceHarqErrorVec u uHatPrev)) :
+    ceHarqFallbackTransmitCodeword φAC φMAC φPHY u uHatPrev uHatCand =
+      ceHarqTransmitCodeword .compressedError φAC φMAC φPHY u (ceHarqErrorVec u uHatCand) := by
+  rw [ceHarqFallbackTransmitCodeword, ceHarqFallbackActiveError_of_lt h]
+
+/-- When fallback triggers ($|\mathbf{e}_{\mathrm{prev}}| \le |\mathbf{e}_{\mathrm{cand}}|$, in
+particular when $|\mathbf{e}_{\mathrm{cand}}| > |\mathbf{e}_{\mathrm{prev}}|$),
+`ceHarqFallbackTransmitCodeword` literally retransmits the codeword of the previous error vector
+$\mathbf{e}_{\mathrm{prev}}$ rather than compressing $\mathbf{e}_{\mathrm{cand}}$. -/
+theorem ceHarqFallbackTransmitCodeword_of_le {K L N : ℕ}
+    (φAC : (Fin K → ZMod 2) → (Fin L → ZMod 2))
+    (φMAC : (Fin L → ZMod 2) → (Fin K → ZMod 2))
+    (φPHY : (Fin K → ZMod 2) → (Fin N → ZMod 2))
+    {u uHatPrev uHatCand : Fin K → ZMod 2}
+    (h : hammingNorm (ceHarqErrorVec u uHatPrev) ≤ hammingNorm (ceHarqErrorVec u uHatCand)) :
+    ceHarqFallbackTransmitCodeword φAC φMAC φPHY u uHatPrev uHatCand =
+      ceHarqTransmitCodeword .compressedError φAC φMAC φPHY u (ceHarqErrorVec u uHatPrev) := by
+  rw [ceHarqFallbackTransmitCodeword, ceHarqFallbackActiveError_of_le h]
+
+/-- Physical codeword transmitted at round $t$ along the error-monitored fallback trajectory
+`ceHarqFallbackTrajectory`. -/
+def ceHarqFallbackTrajectoryCodeword {K L N : ℕ}
+    (φAC : (Fin K → ZMod 2) → (Fin L → ZMod 2))
+    (φMAC : (Fin L → ZMod 2) → (Fin K → ZMod 2))
+    (φPHY : (Fin K → ZMod 2) → (Fin N → ZMod 2))
+    (u uHat0 : Fin K → ZMod 2) (cand : ℕ → Fin K → ZMod 2) (t : ℕ) : Fin N → ZMod 2 :=
+  ceHarqTransmitCodeword .compressedError φAC φMAC φPHY u
+    (ceHarqErrorVec u (ceHarqFallbackTrajectory u uHat0 cand t))
+
+/-- Whenever step $t$ does not strictly reduce the error weight, round $t + 1$ of the fallback
+trajectory physically retransmits the exact same codeword as round $t$. -/
+theorem ceHarqFallbackTrajectoryCodeword_succ_of_le {K L N : ℕ}
+    (φAC : (Fin K → ZMod 2) → (Fin L → ZMod 2))
+    (φMAC : (Fin L → ZMod 2) → (Fin K → ZMod 2))
+    (φPHY : (Fin K → ZMod 2) → (Fin N → ZMod 2))
+    (u uHat0 : Fin K → ZMod 2) (cand : ℕ → Fin K → ZMod 2) {t : ℕ}
+    (h : hammingNorm (ceHarqErrorVec u (ceHarqFallbackTrajectory u uHat0 cand t)) ≤
+      hammingNorm (ceHarqErrorVec u (cand t))) :
+    ceHarqFallbackTrajectoryCodeword φAC φMAC φPHY u uHat0 cand (t + 1) =
+      ceHarqFallbackTrajectoryCodeword φAC φMAC φPHY u uHat0 cand t := by
+  rw [ceHarqFallbackTrajectoryCodeword, ceHarqFallbackTrajectory_succ,
+    ceHarqFallbackUpdate_of_le h]
+  rfl
+
+/-- Equal-SNR Chase combining (Maximal Ratio Combining average) across $m$ repeated transmissions
+of the same codeword: $\bar{\mathbf{y}} = \frac{1}{m} \sum_{r=1}^m \mathbf{y}^{(r)}$. -/
+def chaseCombineAvg {m N : ℕ} (ys : Fin m → Fin N → ℝ) : Fin N → ℝ :=
+  fun j ↦ (∑ r : Fin m, ys r j) / (m : ℝ)
+
+/-- Definitional unfolding of `chaseCombineAvg`. -/
+lemma chaseCombineAvg_def {m N : ℕ} (ys : Fin m → Fin N → ℝ) :
+    chaseCombineAvg ys = fun j ↦ (∑ r : Fin m, ys r j) / (m : ℝ) := by rfl
+
+@[simp, grind =] lemma chaseCombineAvg_apply {m N : ℕ} (ys : Fin m → Fin N → ℝ) (j : Fin N) :
+    chaseCombineAvg ys j = (∑ r : Fin m, ys r j) / (m : ℝ) := by rfl
+
+/-- Chase combining $m \ge 1$ repeated AWGN transmissions of a fixed binary vector $\mathbf{x}$
+preserves the signal component and averages the additive noise vectors. -/
+theorem chaseCombineAvg_awgnChannelOutput {m N : ℕ} (hm : 0 < m)
+    (x : Fin N → ZMod 2) (noise : Fin m → Fin N → ℝ) :
+    chaseCombineAvg (fun r ↦ awgnChannelOutput x (noise r)) =
+      awgnChannelOutput x (chaseCombineAvg noise) := by
+  have hm_ne : (m : ℝ) ≠ 0 := by exact_mod_cast hm.ne'
+  ext j
+  simp only [chaseCombineAvg_apply, awgnChannelOutput_apply, Finset.sum_add_distrib,
+    Finset.sum_const, Finset.card_fin, nsmul_eq_mul, add_div, mul_div_cancel_left₀ _ hm_ne]
+
+/-- Chase combining $m \ge 1$ repeated BPSK-modulated AWGN transmissions of a fixed binary vector
+$\mathbf{x}$ preserves the BPSK signal component and averages the additive noise vectors. -/
+theorem chaseCombineAvg_bpskAwgnChannelOutput {m N : ℕ} (hm : 0 < m)
+    (x : Fin N → ZMod 2) (noise : Fin m → Fin N → ℝ) :
+    chaseCombineAvg (fun r ↦ bpskAwgnChannelOutput x (noise r)) =
+      bpskAwgnChannelOutput x (chaseCombineAvg noise) := by
+  have hm_ne : (m : ℝ) ≠ 0 := by exact_mod_cast hm.ne'
+  ext j
+  simp only [chaseCombineAvg_apply, bpskAwgnChannelOutput_apply, Finset.sum_add_distrib,
+    Finset.sum_const, Finset.card_fin, nsmul_eq_mul, add_div, mul_div_cancel_left₀ _ hm_ne]
+
+/-- If the Chase-combined noise average satisfies $|\bar{n}_j| < 1/2$ coordinatewise, hard
+thresholding the Chase-combined $\{0,1\}$-AWGN output recovers the retransmitted vector
+$\mathbf{x}$. -/
+theorem hardThresholdVec_chaseCombineAvg_awgnChannelOutput {m N : ℕ} (hm : 0 < m)
+    (x : Fin N → ZMod 2) (noise : Fin m → Fin N → ℝ)
+    (hnoise : ∀ j : Fin N, |chaseCombineAvg noise j| < 1 / 2) :
+    hardThresholdVec (chaseCombineAvg (fun r ↦ awgnChannelOutput x (noise r))) = x := by
+  rw [chaseCombineAvg_awgnChannelOutput hm, hardThresholdVec_awgnChannelOutput x hnoise]
+
+/-- If the Chase-combined noise average satisfies $|\bar{n}_j| < 1$ coordinatewise, BPSK hard
+thresholding the Chase-combined BPSK-AWGN output recovers the retransmitted vector $\mathbf{x}$. -/
+theorem bpskHardThresholdVec_chaseCombineAvg_bpskAwgnChannelOutput {m N : ℕ} (hm : 0 < m)
+    (x : Fin N → ZMod 2) (noise : Fin m → Fin N → ℝ)
+    (hnoise : ∀ j : Fin N, |chaseCombineAvg noise j| < 1) :
+    bpskHardThresholdVec (chaseCombineAvg (fun r ↦ bpskAwgnChannelOutput x (noise r))) = x := by
+  rw [chaseCombineAvg_bpskAwgnChannelOutput hm,
+    bpskHardThresholdVec_bpskAwgnChannelOutput x hnoise]
+
+/-- **Chase-combined fallback exact recovery**: when fallback triggers
+($|\mathbf{e}_{\mathrm{prev}}| \le |\mathbf{e}_{\mathrm{cand}}|$) and the transmitter repeats
+the previous error codeword `ceHarqFallbackTransmitCodeword φAC φMAC φPHY u uHatPrev uHatCand`
+over $m \ge 1$ AWGN rounds, if PHY decoding on the Chase-combined observation recovers the
+MAC codeword, then two-stage CE decoding recovers the true message $\mathbf{u}$ exactly. -/
+theorem ceHarqFallbackChaseCombine_exact_recovery {m K L N : ℕ} (hm : 0 < m)
+    (φAC : (Fin K → ZMod 2) → (Fin L → ZMod 2))
+    (φMAC : (Fin L → ZMod 2) → (Fin K → ZMod 2))
+    (φPHY : (Fin K → ZMod 2) → (Fin N → ZMod 2))
+    (ψPHY : (Fin N → ℝ) → (Fin K → ZMod 2))
+    (ψMAC : (Fin K → ZMod 2) → (Fin L → ZMod 2))
+    (ψAC : (Fin L → ZMod 2) → (Fin K → ZMod 2))
+    {u uHatPrev uHatCand : Fin K → ZMod 2}
+    (hfb : hammingNorm (ceHarqErrorVec u uHatPrev) ≤ hammingNorm (ceHarqErrorVec u uHatCand))
+    (noise : Fin m → Fin N → ℝ)
+    (hPHY : ψPHY (awgnChannelOutput
+      (ceHarqTransmitCodeword .compressedError φAC φMAC φPHY u (ceHarqErrorVec u uHatPrev))
+      (chaseCombineAvg noise)) = φMAC (φAC (ceHarqErrorVec u uHatPrev)))
+    (hMAC : ψMAC (φMAC (φAC (ceHarqErrorVec u uHatPrev))) = φAC (ceHarqErrorVec u uHatPrev))
+    (hAC : ψAC (φAC (ceHarqErrorVec u uHatPrev)) = ceHarqErrorVec u uHatPrev) :
+    ceHarqDecodeRound .compressedError ψMAC ψAC uHatPrev
+      (ψPHY (chaseCombineAvg (fun r ↦
+        awgnChannelOutput
+          (ceHarqFallbackTransmitCodeword φAC φMAC φPHY u uHatPrev uHatCand)
+          (noise r)))) = u := by
+  rw [ceHarqFallbackTransmitCodeword_of_le φAC φMAC φPHY hfb,
+    chaseCombineAvg_awgnChannelOutput hm, hPHY]
+  exact (ceHarqDecodeRound_compressedError_exact_recovery
+    φAC ψMAC ψAC u uHatPrev _ (by rw [hMAC]) hAC).1
+
+/-- BPSK variant of `ceHarqFallbackChaseCombine_exact_recovery`. -/
+theorem ceHarqFallbackChaseCombine_bpsk_exact_recovery {m K L N : ℕ} (hm : 0 < m)
+    (φAC : (Fin K → ZMod 2) → (Fin L → ZMod 2))
+    (φMAC : (Fin L → ZMod 2) → (Fin K → ZMod 2))
+    (φPHY : (Fin K → ZMod 2) → (Fin N → ZMod 2))
+    (ψPHY : (Fin N → ℝ) → (Fin K → ZMod 2))
+    (ψMAC : (Fin K → ZMod 2) → (Fin L → ZMod 2))
+    (ψAC : (Fin L → ZMod 2) → (Fin K → ZMod 2))
+    {u uHatPrev uHatCand : Fin K → ZMod 2}
+    (hfb : hammingNorm (ceHarqErrorVec u uHatPrev) ≤ hammingNorm (ceHarqErrorVec u uHatCand))
+    (noise : Fin m → Fin N → ℝ)
+    (hPHY : ψPHY (bpskAwgnChannelOutput
+      (ceHarqTransmitCodeword .compressedError φAC φMAC φPHY u (ceHarqErrorVec u uHatPrev))
+      (chaseCombineAvg noise)) = φMAC (φAC (ceHarqErrorVec u uHatPrev)))
+    (hMAC : ψMAC (φMAC (φAC (ceHarqErrorVec u uHatPrev))) = φAC (ceHarqErrorVec u uHatPrev))
+    (hAC : ψAC (φAC (ceHarqErrorVec u uHatPrev)) = ceHarqErrorVec u uHatPrev) :
+    ceHarqDecodeRound .compressedError ψMAC ψAC uHatPrev
+      (ψPHY (chaseCombineAvg (fun r ↦
+        bpskAwgnChannelOutput
+          (ceHarqFallbackTransmitCodeword φAC φMAC φPHY u uHatPrev uHatCand)
+          (noise r)))) = u := by
+  rw [ceHarqFallbackTransmitCodeword_of_le φAC φMAC φPHY hfb,
+    chaseCombineAvg_bpskAwgnChannelOutput hm, hPHY]
+  exact (ceHarqDecodeRound_compressedError_exact_recovery
+    φAC ψMAC ψAC u uHatPrev _ (by rw [hMAC]) hAC).1
 
 end FallbackMechanism
 
@@ -731,7 +944,7 @@ lemma ceHarqModeRound_def {K L N : ℕ} (mode : CeHarqMode)
       { encoder := fun u uHatPrev ↦
           ceHarqTransmitCodeword mode φAC φMAC φPHY u (ceHarqErrorVec u uHatPrev)
         decoder := fun y uHatPrev ↦
-          ceHarqDecodeRound mode ψMAC ψAC uHatPrev (ψPHY y) } := rfl
+          ceHarqDecodeRound mode ψMAC ψAC uHatPrev (ψPHY y) } := by rfl
 
 @[simp, grind =] lemma ceHarqModeRound_encoder {K L N : ℕ} (mode : CeHarqMode)
     (φAC : (Fin K → ZMod 2) → (Fin L → ZMod 2))
@@ -742,7 +955,7 @@ lemma ceHarqModeRound_def {K L N : ℕ} (mode : CeHarqMode)
     (ψAC : (Fin L → ZMod 2) → (Fin K → ZMod 2))
     (u uHatPrev : Fin K → ZMod 2) :
     (ceHarqModeRound mode φAC φMAC φPHY ψPHY ψMAC ψAC).encoder u uHatPrev =
-      ceHarqTransmitCodeword mode φAC φMAC φPHY u (ceHarqErrorVec u uHatPrev) := rfl
+      ceHarqTransmitCodeword mode φAC φMAC φPHY u (ceHarqErrorVec u uHatPrev) := by rfl
 
 @[simp, grind =] lemma ceHarqModeRound_decoder {K L N : ℕ} (mode : CeHarqMode)
     (φAC : (Fin K → ZMod 2) → (Fin L → ZMod 2))
@@ -753,7 +966,7 @@ lemma ceHarqModeRound_def {K L N : ℕ} (mode : CeHarqMode)
     (ψAC : (Fin L → ZMod 2) → (Fin K → ZMod 2))
     (y : Fin N → ℝ) (uHatPrev : Fin K → ZMod 2) :
     (ceHarqModeRound mode φAC φMAC φPHY ψPHY ψMAC ψAC).decoder y uHatPrev =
-      ceHarqDecodeRound mode ψMAC ψAC uHatPrev (ψPHY y) := rfl
+      ceHarqDecodeRound mode ψMAC ψAC uHatPrev (ψPHY y) := by rfl
 
 /-- Adaptive CE-HARQ `BlockFeedbackRound` instantiation combining the sparsity-selected encoder
 `φPHY ∘ ceHarqAdaptivePhyInput` (Section III-A–B) with the two-stage decoder `ceHarqDecodeRound`
@@ -785,7 +998,7 @@ lemma ceHarqAdaptiveRound_def {K L N : ℕ} (τStar : ℝ)
       { encoder := fun u uHatPrev ↦
           φPHY (ceHarqAdaptivePhyInput τStar φAC φMAC u uHatPrev)
         decoder := fun y uHatPrev ↦
-          ceHarqDecodeRound (rxMode y uHatPrev) ψMAC ψAC uHatPrev (ψPHY y) } := rfl
+          ceHarqDecodeRound (rxMode y uHatPrev) ψMAC ψAC uHatPrev (ψPHY y) } := by rfl
 
 @[simp, grind =] lemma ceHarqAdaptiveRound_encoder {K L N : ℕ} (τStar : ℝ)
     (φAC : (Fin K → ZMod 2) → (Fin L → ZMod 2))
@@ -797,7 +1010,7 @@ lemma ceHarqAdaptiveRound_def {K L N : ℕ} (τStar : ℝ)
     (rxMode : (Fin N → ℝ) → (Fin K → ZMod 2) → CeHarqMode)
     (u uHatPrev : Fin K → ZMod 2) :
     (ceHarqAdaptiveRound τStar φAC φMAC φPHY ψPHY ψMAC ψAC rxMode).encoder u uHatPrev =
-      φPHY (ceHarqAdaptivePhyInput τStar φAC φMAC u uHatPrev) := rfl
+      φPHY (ceHarqAdaptivePhyInput τStar φAC φMAC u uHatPrev) := by rfl
 
 @[simp, grind =] lemma ceHarqAdaptiveRound_decoder {K L N : ℕ} (τStar : ℝ)
     (φAC : (Fin K → ZMod 2) → (Fin L → ZMod 2))
@@ -809,7 +1022,7 @@ lemma ceHarqAdaptiveRound_def {K L N : ℕ} (τStar : ℝ)
     (rxMode : (Fin N → ℝ) → (Fin K → ZMod 2) → CeHarqMode)
     (y : Fin N → ℝ) (uHatPrev : Fin K → ZMod 2) :
     (ceHarqAdaptiveRound τStar φAC φMAC φPHY ψPHY ψMAC ψAC rxMode).decoder y uHatPrev =
-      ceHarqDecodeRound (rxMode y uHatPrev) ψMAC ψAC uHatPrev (ψPHY y) := rfl
+      ceHarqDecodeRound (rxMode y uHatPrev) ψMAC ψAC uHatPrev (ψPHY y) := by rfl
 
 /-- Single-step AWGN transition of `ceHarqModeRound` in `.compressedError` mode achieves exact
 message recovery $\hat{\mathbf{u}}^{(i)} = \mathbf{u}$ whenever the PHY, MAC, and entropy

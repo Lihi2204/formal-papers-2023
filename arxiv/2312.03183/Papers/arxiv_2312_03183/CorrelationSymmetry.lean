@@ -36,28 +36,28 @@ transverse-uniform ($z$-only), and $O(3)$-spherically symmetric states.
 ## Main declarations
 
 * `hardSphereIndicator`: $N$-particle hard-core exclusion indicator
-  $\Theta(\bm{X}_1, \dots, \bm{X}_N)$ (`\eqref{eq:A.4}`).
+  $\Theta(\bm{X}_1, \dots, \bm{X}_N)$ (Eq. (67d)).
 * `pairOmittedIndicator`: pair-omitted exclusion indicator
-  $\Theta_{(1,2)}(\bm{X}_1, \dots, \bm{X}_N)$ (`\eqref{eq:Theta12}`).
+  $\Theta_{(1,2)}(\bm{X}_1, \dots, \bm{X}_N)$ (Eq. (69b)).
 * `hardSphereIndicator_eq_mul_pairOmittedIndicator`: exact factorization
   $\Theta = \theta(\lVert\bm{X}_1 - \bm{X}_2\rVert - \sigma) \Theta_{(1,2)}$ for $N \ge 2$
-  (`\eqref{eq:A.7}`).
+  (Eq. (69c)).
 * `configY`, `partitionPhi`, `densityFromW`, `factorizedDist`, `modifiedPairCorr`: configuration
-  integrals $Y(\bm{X}_1)$ (`\eqref{eq:A.1}`), $\Phi$ (`\eqref{eq:A.2}`), macroscopic density
-  $\rho(\bm{X}_1)$ (`\eqref{eq:Y}`), factorized distribution $f(\bm{X}_1, \bm{\xi}_1)$
-  (`\eqref{eq:factorize}`), and pair correlation function $g_2(\bm{X}_1, \bm{X}_2)$
-  (`\eqref{eq:g2}`).
+  integrals $Y(\bm{X}_1)$ (Eq. (67a)), $\Phi$ (Eq. (67b)), macroscopic density
+  $\rho(\bm{X}_1)$ (Eq. (68)), factorized distribution $f(\bm{X}_1, \bm{\xi}_1)$
+  (Eq. (66)), and pair correlation function $g_2(\bm{X}_1, \bm{X}_2)$
+  (Eq. (69a)).
 * `massDensity_factorizedDist`: velocity integration of `factorizedDist` recovering
-  `densityFromW` (`\eqref{eq:Y}`).
+  `densityFromW` (Eq. (68)).
 * `modifiedPairCorr_symm`: symmetry $g_2(\bm{X}_1, \bm{X}_2) = g_2(\bm{X}_2, \bm{X}_1)$.
 * `configY_isometry`, `densityFromW_isometry`, `partitionPhi_isometry_map`,
   `modifiedPairCorr_isometry_map`, `modifiedPairCorr_isometry`,
   `modifiedPairCorr_densityFromW_isometry`: propagation of Euclidean isometry invariance from $D$
   and $w$ to $Y$, $\Phi$, $\rho$, and $g_2$.
 * `meridianReflect`, `modifiedPairCorr_meridianReflect`: azimuthal reflection across the meridian
-  plane spanned by $\bm{X}_1$ and $\bm{e}_z$ (`\eqref{eq:g2even}`).
+  plane spanned by $\bm{X}_1$ and $\bm{e}_z$ (Eq. (71)).
 * `axialReflect`, `modifiedPairCorr_axialReflect`: axial reflection across the plane $z = (X_1)_z$
-  normal to $\bm{e}_z$ (`\eqref{eq:g2zeven}`).
+  normal to $\bm{e}_z$ (Eq. (72)).
 * `centeredCylinder`, `partitionPhi_closedBall_pos`, `modifiedPairCorr_closedBall_pos`,
   `partitionPhi_centeredCylinder_pos`, `modifiedPairCorr_centeredCylinder_pos`: bounded-domain
   positivity and non-vacuity witnesses for $\Phi$ and $g_2$.
@@ -70,20 +70,20 @@ transverse-uniform ($z$-only), and $O(3)$-spherically symmetric states.
 ## Source correspondence
 
 * `Note20231128.tex` (`arXiv:2312.03183`):
-  - `\label{eq:factorize}`, `\label{eq:A.1}`–`\label{eq:A.4}`,
-    `\label{eq:Y}` (lines 1076–1092): `factorizedDist`, `configY`, `partitionPhi`,
+  - Eq. (66), Eq. (67a)–Eq. (67d),
+    Eq. (68) (lines 1076–1092): `factorizedDist`, `configY`, `partitionPhi`,
     `hardSphereIndicator`, `densityFromW`, `massDensity_factorizedDist`.
-  - `\label{eq:PairFunc}`, `\label{eq:A.7}`
+  - Eq. (69), Eq. (69c)
     (lines 1094–1108): `modifiedPairCorr`, `pairOmittedIndicator`,
     `hardSphereIndicator_eq_mul_pairOmittedIndicator`, `modifiedPairCorr_symm`.
-  - `\label{sec:appB}` (lines 1116–1121, 1145–1148): `configY_isometry`,
+  - Appendix B (lines 1116–1121, 1145–1148): `configY_isometry`,
     `densityFromW_isometry`, `partitionPhi_isometry_map`, `modifiedPairCorr_isometry_map`,
     `modifiedPairCorr_isometry`, `modifiedPairCorr_densityFromW_isometry`.
-  - `\label{sec:appB}` Case I, `\label{eq:g2even}` (lines 1114–1143): `meridianReflect`,
+  - Appendix B Case I, Eq. (71) (lines 1114–1143): `meridianReflect`,
     `modifiedPairCorr_meridianReflect`, `modifiedPairCorr_densityFromW_meridianReflect`.
-  - `\label{sec:appB}` Case II, `\label{eq:g2zeven}` (lines 1144–1155): `axialReflect`,
+  - Appendix B Case II, Eq. (72) (lines 1144–1155): `axialReflect`,
     `modifiedPairCorr_axialReflect`, `modifiedPairCorr_densityFromW_axialReflect`.
-  - `\label{sec:ubd}` Case 1 & Case 2a, `\label{sec:bdd}` Case 2b (lines 606–611, 655–661,
+  - Section 4.1 Case 1 & Case 2a, Section 4.2 Case 2b (lines 606–611, 655–661,
     928–936): `modifiedPairCorr_closedBall_of_const`, `modifiedPairCorr_tendsto_of_const`,
     `modifiedPairCorr_closedBall_ideal_tendsto_one`, `modifiedPairCorr_closedBall_of_z_only`,
     `modifiedPairCorr_centeredCylinder_of_z_only`, `modifiedPairCorr_tendsto_of_z_only`,
@@ -103,19 +103,19 @@ open scoped RealInnerProductSpace
 
 namespace Papers.arxiv_2312_03183
 
-/-! ### Hard-sphere exclusion indicators (`\eqref{eq:A.4}`–`\eqref{eq:A.7}`) -/
+/-! ### Hard-sphere exclusion indicators (Eq. (67d)–Eq. (69c)) -/
 
 /-- $N$-particle hard-sphere exclusion indicator
 $\Theta(\bm{X}_1, \dots, \bm{X}_N) =
 \prod_{1 \le i < j \le N} \theta(\lVert\bm{X}_i - \bm{X}_j\rVert - \sigma)$
-(`\eqref{eq:A.4}`). -/
+(Eq. (67d)). -/
 def hardSphereIndicator (σ : ℝ) {N : ℕ} (X : Fin N → Vec3) : ℝ :=
   ∏ i : Fin N, ∏ j ∈ Finset.Ioi i, heaviside (‖X i - X j‖ - σ)
 
 /-- Pair-omitted hard-sphere exclusion indicator
 $\Theta_{(1,2)}(\bm{X}_1, \dots, \bm{X}_N) =
 \prod_{1 \le i < j \le N,\, j > 2} \theta(\lVert\bm{X}_i - \bm{X}_j\rVert - \sigma)$
-(`\eqref{eq:Theta12}`). -/
+(Eq. (69b)). -/
 def pairOmittedIndicator (σ : ℝ) {N : ℕ} (X : Fin N → Vec3) : ℝ :=
   ∏ i : Fin N, ∏ j ∈ (Finset.Ioi i).filter (fun k : Fin N ↦ 1 < k.1),
     heaviside (‖X i - X j‖ - σ)
@@ -131,7 +131,7 @@ theorem pairOmittedIndicator_def (σ : ℝ) {N : ℕ} (X : Fin N → Vec3) :
       ∏ i : Fin N, ∏ j ∈ (Finset.Ioi i).filter (fun k : Fin N ↦ 1 < k.1),
         heaviside (‖X i - X j‖ - σ) := by rfl
 
-/-- Exact factorization `\eqref{eq:A.7}` for $N \ge 2$:
+/-- Exact factorization Eq. (69c) for $N \ge 2$:
 $\Theta(\bm{X}_1, \dots, \bm{X}_N) =
 \theta(\lVert\bm{X}_1 - \bm{X}_2\rVert - \sigma)\,\Theta_{(1,2)}(\bm{X}_1, \dots, \bm{X}_N)$. -/
 theorem hardSphereIndicator_eq_mul_pairOmittedIndicator (σ : ℝ) {N : ℕ} (hN : 2 ≤ N)
@@ -186,7 +186,7 @@ theorem pairOmittedIndicator_isometry (σ : ℝ) {N : ℕ} (T : Vec3 ≃ᵢ Vec3
 /-! ### Configuration integrals, factorized distribution, and pair correlation -/
 
 /-- Configuration integral $Y(\bm{X}_1)$ over $D^{N-1}$ for $N = M + 1$ particles
-(`\eqref{eq:A.1}`). -/
+(Eq. (67a)). -/
 def configY (D : Set Vec3) (σ : ℝ) (w : Vec3 → ℝ) (M : ℕ) (X₁ : Vec3) : ℝ :=
   ∫ Y : Fin M → Vec3,
     (∏ i : Fin M, D.indicator w (Y i)) * hardSphereIndicator σ (Fin.cons X₁ Y)
@@ -197,7 +197,7 @@ theorem configY_def (D : Set Vec3) (σ : ℝ) (w : Vec3 → ℝ) (M : ℕ) (X₁
       ∫ Y : Fin M → Vec3,
         (∏ i : Fin M, D.indicator w (Y i)) * hardSphereIndicator σ (Fin.cons X₁ Y) := by rfl
 
-/-- Partition function $\Phi$ over $D^N$ (`\eqref{eq:A.2}`). -/
+/-- Partition function $\Phi$ over $D^N$ (Eq. (67b)). -/
 def partitionPhi (D : Set Vec3) (σ : ℝ) (w : Vec3 → ℝ) (N : ℕ) : ℝ :=
   ∫ X : Fin N → Vec3,
     (∏ i : Fin N, D.indicator w (X i)) * hardSphereIndicator σ X
@@ -209,7 +209,7 @@ theorem partitionPhi_def (D : Set Vec3) (σ : ℝ) (w : Vec3 → ℝ) (N : ℕ) 
         (∏ i : Fin N, D.indicator w (X i)) * hardSphereIndicator σ X := by rfl
 
 /-- Macroscopic density $\rho(\bm{X}_1) = \frac{m N}{\Phi} w(\bm{X}_1) Y(\bm{X}_1)$ for
-$N = M + 1$ particles (`\eqref{eq:Y}`). -/
+$N = M + 1$ particles (Eq. (68)). -/
 def densityFromW (D : Set Vec3) (σ m : ℝ) (w : Vec3 → ℝ) (M : ℕ) (X₁ : Vec3) : ℝ :=
   (m * ((M + 1 : ℕ) : ℝ) / partitionPhi D σ w (M + 1)) * w X₁ * configY D σ w M X₁
 
@@ -221,7 +221,7 @@ theorem densityFromW_def (D : Set Vec3) (σ m : ℝ) (w : Vec3 → ℝ) (M : ℕ
 /-- Factorized one-particle velocity distribution function
 $f(\bm{X}_1, \bm{\xi}_1) = \frac{m N}{\Phi} W(\bm{X}_1, \bm{\xi}_1) Y(\bm{X}_1)$ for $N = M + 1$
 particles with $w(\bm{X}) = \int_{\mathbb{R}^3} W(\bm{X}, \bm{\xi})\,d\bm{\xi}$
-(`\eqref{eq:factorize}`, `\eqref{eq:A.3}`). -/
+(Eq. (66), Eq. (67c)). -/
 def factorizedDist (D : Set Vec3) (σ m : ℝ) (W : Vec3 → Vec3 → ℝ) (M : ℕ) (X₁ ξ₁ : Vec3) : ℝ :=
   (m * ((M + 1 : ℕ) : ℝ) / partitionPhi D σ (fun X ↦ ∫ ξ : Vec3, W X ξ) (M + 1)) *
     W X₁ ξ₁ * configY D σ (fun X ↦ ∫ ξ : Vec3, W X ξ) M X₁
@@ -233,8 +233,8 @@ theorem factorizedDist_def (D : Set Vec3) (σ m : ℝ) (W : Vec3 → Vec3 → �
       (m * ((M + 1 : ℕ) : ℝ) / partitionPhi D σ (fun X ↦ ∫ ξ : Vec3, W X ξ) (M + 1)) *
         W X₁ ξ₁ * configY D σ (fun X ↦ ∫ ξ : Vec3, W X ξ) M X₁ := by rfl
 
-/-- Velocity integration of the factorized distribution `\eqref{eq:factorize}` recovers the
-macroscopic density formula `\eqref{eq:Y}` via `\eqref{eq:A.3}`:
+/-- Velocity integration of the factorized distribution Eq. (66) recovers the
+macroscopic density formula Eq. (68) via Eq. (67c):
 $\int_{\mathbb{R}^3} f(\bm{X}_1, \bm{\xi}_1)\,d\bm{\xi}_1 = \rho(\bm{X}_1)$. -/
 theorem massDensity_factorizedDist (D : Set Vec3) (σ m : ℝ) (W : Vec3 → Vec3 → ℝ) (M : ℕ)
     (X₁ : Vec3) :
@@ -244,7 +244,7 @@ theorem massDensity_factorizedDist (D : Set Vec3) (σ m : ℝ) (W : Vec3 → Vec
   rw [integral_mul_const, integral_const_mul]
 
 /-- Modified Enskog pair correlation function $g_2(\bm{X}_1, \bm{X}_2)$ for $N = M + 2$ particles
-(`\eqref{eq:g2}`). -/
+(Eq. (69a)). -/
 def modifiedPairCorr (D : Set Vec3) (σ m : ℝ) (w ρ : Vec3 → ℝ) (M : ℕ) (X₁ X₂ : Vec3) : ℝ :=
   (m ^ 2 * ((M + 2 : ℕ) : ℝ) * ((M + 1 : ℕ) : ℝ) / partitionPhi D σ w (M + 2)) *
     ((w X₁ * w X₂) / (ρ X₁ * ρ X₂)) *
@@ -263,7 +263,7 @@ theorem modifiedPairCorr_def (D : Set Vec3) (σ m : ℝ) (w ρ : Vec3 → ℝ) (
             pairOmittedIndicator σ (Fin.cons X₁ (Fin.cons X₂ Y)) := by rfl
 
 /-- Symmetry $g_2(\bm{X}_1, \bm{X}_2) = g_2(\bm{X}_2, \bm{X}_1)$ of the modified Enskog pair
-correlation function (`\eqref{eq:g2}`). -/
+correlation function (Eq. (69a)). -/
 theorem modifiedPairCorr_symm (D : Set Vec3) (σ m : ℝ) (w ρ : Vec3 → ℝ) (M : ℕ)
     (X₁ X₂ : Vec3) :
     modifiedPairCorr D σ m w ρ M X₁ X₂ = modifiedPairCorr D σ m w ρ M X₂ X₁ := by
@@ -359,7 +359,7 @@ theorem configY_isometry {D : Set Vec3} {w : Vec3 → ℝ} (T : Vec3 ≃ᵢ Vec3
     exact hardSphereIndicator_isometry σ T (Fin.cons X₁ Y)
 
 /-- Any Euclidean isometry preserving $D$ and $w$ leaves the macroscopic density $\rho(\bm{X}_1)$
-defined by `\eqref{eq:Y}` invariant (`Note20231128.tex`, lines 1120–1121, 1147). -/
+defined by Eq. (68) invariant (`Note20231128.tex`, lines 1120–1121, 1147). -/
 theorem densityFromW_isometry {D : Set Vec3} {w : Vec3 → ℝ} (T : Vec3 ≃ᵢ Vec3)
     (hD : ∀ Y : Vec3, Y ∈ D ↔ T Y ∈ D) (hw : ∀ Y : Vec3, w (T Y) = w Y)
     (σ m : ℝ) (M : ℕ) (X₁ : Vec3) :
@@ -367,7 +367,7 @@ theorem densityFromW_isometry {D : Set Vec3} {w : Vec3 → ℝ} (T : Vec3 ≃ᵢ
   rw [densityFromW_def, densityFromW_def, hw X₁, configY_isometry T hD hw σ M X₁]
 
 /-- Any Euclidean isometry mapping $D_1$ onto $D_2$ and preserving $w$ leaves the partition
-function $\Phi$ invariant (`\eqref{eq:A.2}`). -/
+function $\Phi$ invariant (Eq. (67b)). -/
 theorem partitionPhi_isometry_map {D₁ D₂ : Set Vec3} {w : Vec3 → ℝ} (T : Vec3 ≃ᵢ Vec3)
     (hD : ∀ Y : Vec3, Y ∈ D₁ ↔ T Y ∈ D₂) (hw : ∀ Y : Vec3, w (T Y) = w Y) (σ : ℝ) (N : ℕ) :
     partitionPhi D₂ σ w N = partitionPhi D₁ σ w N := by
@@ -392,7 +392,7 @@ theorem partitionPhi_isometry_map {D₁ D₂ : Set Vec3} {w : Vec3 → ℝ} (T :
 
 /-- Any Euclidean isometry mapping $D_1$ onto $D_2$ and preserving $w$ and $\rho$ identifies
 $g_2$ on $D_2$ at $(T\bm{X}_1, T\bm{X}_2)$ with $g_2$ on $D_1$ at $(\bm{X}_1, \bm{X}_2)$
-(`\eqref{eq:g2}`). -/
+(Eq. (69a)). -/
 theorem modifiedPairCorr_isometry_map {D₁ D₂ : Set Vec3} {w ρ : Vec3 → ℝ} (T : Vec3 ≃ᵢ Vec3)
     (hD : ∀ Y : Vec3, Y ∈ D₁ ↔ T Y ∈ D₂) (hw : ∀ Y : Vec3, w (T Y) = w Y)
     (hρ : ∀ Y : Vec3, ρ (T Y) = ρ Y) (σ m : ℝ) (M : ℕ) (X₁ X₂ : Vec3) :
@@ -426,7 +426,7 @@ theorem modifiedPairCorr_isometry_map {D₁ D₂ : Set Vec3} {w ρ : Vec3 → �
     exact pairOmittedIndicator_isometry σ T (Fin.cons X₁ (Fin.cons X₂ Y))
 
 /-- Any Euclidean isometry preserving $D$, $w$, and $\rho$ leaves the modified Enskog pair
-correlation function $g_2(\bm{X}_1, \bm{X}_2)$ invariant (`\eqref{eq:g2}`). -/
+correlation function $g_2(\bm{X}_1, \bm{X}_2)$ invariant (Eq. (69a)). -/
 theorem modifiedPairCorr_isometry {D : Set Vec3} {w ρ : Vec3 → ℝ} (T : Vec3 ≃ᵢ Vec3)
     (hD : ∀ Y : Vec3, Y ∈ D ↔ T Y ∈ D) (hw : ∀ Y : Vec3, w (T Y) = w Y)
     (hρ : ∀ Y : Vec3, ρ (T Y) = ρ Y) (σ m : ℝ) (M : ℕ) (X₁ X₂ : Vec3) :
@@ -442,7 +442,7 @@ theorem modifiedPairCorr_densityFromW_isometry {D : Set Vec3} {w : Vec3 → ℝ}
       modifiedPairCorr D σ m w (densityFromW D σ m w K) M X₁ X₂ :=
   modifiedPairCorr_isometry T hD hw (densityFromW_isometry T hD hw σ m K) σ m M X₁ X₂
 
-/-! ### Householder reflection helper and Case I: Meridian plane reflection (`\eqref{eq:g2even}`) -/
+/-! ### Householder reflection helper and Case I: Meridian plane reflection (Eq. (71)) -/
 
 private def householderUnit (v : Vec3) (hv : ‖v‖ = 1) : Vec3 ≃ₗᵢ[ℝ] Vec3 where
   toLinearEquiv :=
@@ -572,7 +572,7 @@ theorem meridianReflect_of_xy {X₁ : Vec3} {P c s : ℝ} (hP : 0 < P) (hcs : c 
   rw [hnorm_eq]
 
 /-- Azimuthal reflection symmetry of the modified Enskog pair correlation function
-(`\eqref{eq:g2even}`): when $D$, $w$, and $\rho$ are invariant under meridian reflections,
+(Eq. (71)): when $D$, $w$, and $\rho$ are invariant under meridian reflections,
 $g_2(\bm{X}_1, \bm{X}_2) = g_2(\bm{X}_1, \mathrm{meridianReflect}\,\bm{X}_1\,\bm{X}_2)$. -/
 theorem modifiedPairCorr_meridianReflect {D : Set Vec3} {w ρ : Vec3 → ℝ}
     (hD : ∀ X₁ Y : Vec3, Y ∈ D ↔ meridianReflect X₁ Y ∈ D)
@@ -597,7 +597,7 @@ theorem modifiedPairCorr_densityFromW_meridianReflect {D : Set Vec3} {w : Vec3 �
     (fun X₁ ↦ densityFromW_isometry (meridianReflect X₁).toIsometryEquiv (hD X₁) (hw X₁) σ m K)
     σ m M X₁ X₂
 
-/-! ### Case II: Axial reflection symmetry (`\eqref{eq:g2zeven}`) -/
+/-! ### Case II: Axial reflection symmetry (Eq. (72)) -/
 
 /-- Isometric reflection across the plane $z = z_1$ normal to the $z$-axis:
 $(x, y, z) \mapsto (x, y, 2 z_1 - z)$. -/
@@ -634,7 +634,7 @@ theorem axialReflect_apply (z₁ : ℝ) (Y : Vec3) :
     ring
 
 /-- Axial reflection symmetry of the modified Enskog pair correlation function
-(`\eqref{eq:g2zeven}`): when $D$, $w$, and $\rho$ are invariant under reflection across the plane
+(Eq. (72)): when $D$, $w$, and $\rho$ are invariant under reflection across the plane
 $z = (X_1)_z$,
 $g_2(\bm{X}_1, \bm{X}_2) = g_2(\bm{X}_1, \mathrm{axialReflect}\,(X_1)_z\,\bm{X}_2)$. -/
 theorem modifiedPairCorr_axialReflect {D : Set Vec3} {w ρ : Vec3 → ℝ}

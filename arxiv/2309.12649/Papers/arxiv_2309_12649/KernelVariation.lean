@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 Stieltjes integration-by-parts density difference bound
 $|f^t_{N, n}(x) - \nu_N(x)| \le \log(N / (N - 1)) K_N \alpha^t_{N, n} \nu_N(x)$ and exponential
-decay $\varepsilon_{N, n} \le \log(N / (N - 1)) K_N \frac{1}{N - 1} \tilde{c}_N^{n - 2}$ for
+decay $\varepsilon_{N, n} \le \log(N / (N - 1)) K_N \frac{1}{N} \tilde{c}_N^{n - 2}$ for
 $n \ge 2$, together with $\varepsilon_{N, n + 1} < 1$ for $n \ge 1$:
 
 - `renyiKernelVariationSup`, `renyiKernelVariationSup_two`
@@ -33,18 +33,19 @@ $n \ge 2$, together with $\varepsilon_{N, n + 1} < 1$ for $n \ge 1$:
 ## Source correspondence
 
 In `arXiv:2309.12649v1`:
-- Section 4, `Proposition \ref{prop.4.1}` and eq. `(4.6)` (lines 927–1021):
+- Section 4, `Proposition 4.1` and eq. `(4.6)` (lines 927–1021):
   `renyiKernelVariationSup`, `renyiKernelVariationSup_two`,
   `abs_renyiIterateDensity_sub_renyiDensity_le`, `renyiFutureError_one_le_const`,
   `renyiFutureError_le`, `renyiFutureError_two_lt_one`, `renyiFutureError_succ_lt_one`.
 
 ## Formalization Notes
 
-In `arXiv:2309.12649v1`, Section 4, `Proposition \ref{prop.4.1}` (eq. `(4.6)`, lines 931–938)
-inherits the initial bound $\delta_N$ and contraction rate $c_N$ from `Theorem \ref{th.3.1}`
-(where $\alpha^t_{N, 1} \le 1 / (N - 1)$ and one-step contraction $\tilde{c}_N = \beta_N + 1 / N$
-hold on all of $I$). `renyiFutureError_le` uses the uniform factor $\frac{1}{N - 1}
-\tilde{c}_N^{n - 2}$.
+In `arXiv:2309.12649v1`, Section 4, `Proposition 4.1` (eq. `(4.6)`, lines 931–938) inherits the
+initial bound $\delta_N$ and contraction rate $c_N$ from `Theorem 3.1` (where $\alpha^t_{N, 1} \le
+1 / N$ and the sharp one-step contraction $\tilde{c}_N = \max(c_N, 1 / N)$ hold on all of $I$).
+`renyiFutureError_le` uses the uniform factor $\frac{1}{N} \tilde{c}_N^{n - 2}$ (agreeing with
+`c_N^{n - 2}` for $N \ge 7$, and correcting the `c_N^{n - 1}` exponent typo on line 935 to match
+the proof at line 1017).
 -/
 
 public section
@@ -65,7 +66,8 @@ private lemma Iic_one_eq_univ : Set.Iic (1 : I) = Set.univ := by
 /-! ### 2. Kernel Total Variation Bound and Proposition 4.1 -/
 
 /-- Constant $K_N := N + \frac{N^3}{(N - 1)^2} - (N - 1) \left[\frac{(2N - 1)N}{(N - 1)^2 + N^2} +
-\frac{2N + 1}{2N}\right]$ from `Proposition \ref{prop.4.1}` (eq. `(4.6)`, line 941). -/
+\frac{2N + 1}{2N}\right]$ from `Proposition 4.1` (eq. `(4.6)`, line 941). -/
+@[nolint defsWithUnderscore]
 def renyiKernelVariationSup (N : ℕ) : ℝ :=
   (N : ℝ) + (N : ℝ) ^ 3 / ((N : ℝ) - 1) ^ 2 -
     ((N : ℝ) - 1) * (((2 * (N : ℝ) - 1) * (N : ℝ)) / (((N : ℝ) - 1) ^ 2 + (N : ℝ) ^ 2) +
@@ -370,7 +372,7 @@ private lemma integral_abs_kernel_deriv_le {N : ℕ} (hN : 2 ≤ N) {x : ℝ}
         linarith
       linarith
 
-/-- Pointwise density difference bound (`Proposition \ref{prop.4.1}`, lines 962–1018):
+/-- Pointwise density difference bound (`Proposition 4.1`, lines 962–1018):
 for all $2 \le N$, $n \in \mathbb{N}$, and $t, x \in I$,
 $$\left|f^t_{N, n}(x) - \nu_N(x)\right| \le \log\left(\frac{N}{N - 1}\right) K_N \,
 \alpha^t_{N, n} \, \nu_N(x).$$ -/
@@ -507,7 +509,7 @@ private lemma renyiKernelVariationSup_pos {N : ℕ} (hN : 2 ≤ N) :
     0 < renyiKernelVariationSup N := by
   linarith [three_le_renyiKernelVariationSup hN]
 
-/-- First-step bound in `Proposition \ref{prop.4.1}` (line 928): for every $2 \le N$,
+/-- First-step bound in `Proposition 4.1` (line 928): for every $2 \le N$,
 $$\varepsilon_{N, 1} \le \log\left(\frac{N}{N - 1}\right) K_N.$$ -/
 theorem renyiFutureError_one_le_const {N : ℕ} (hN : 2 ≤ N) :
     renyiFutureError N 1 ≤ Real.log ((N : ℝ) / ((N : ℝ) - 1)) * renyiKernelVariationSup N := by
@@ -538,14 +540,14 @@ theorem renyiFutureError_one_le_const {N : ℕ} (hN : 2 ≤ N) :
     _ = Real.log ((N : ℝ) / ((N : ℝ) - 1)) * renyiKernelVariationSup N *
           renyiDensity N (x : ℝ) := by ring
 
-/-- Exponential error bound (`Proposition \ref{prop.4.1}`, eq. `(4.6)`, lines 930–939):
+/-- Exponential error bound (`Proposition 4.1`, eq. `(4.6)`, lines 930–939):
 for every $2 \le N$ and $2 \le n$,
 $$\varepsilon_{N, n} \le \log\left(\frac{N}{N - 1}\right) K_N \cdot
-\frac{1}{N - 1} \tilde{c}_N^{n - 2}.$$ -/
+\frac{1}{N} \tilde{c}_N^{n - 2}.$$ -/
 theorem renyiFutureError_le {N n : ℕ} (hN : 2 ≤ N) (hn : 2 ≤ n) :
     renyiFutureError N n ≤
       Real.log ((N : ℝ) / ((N : ℝ) - 1)) * renyiKernelVariationSup N *
-        ((1 / ((N : ℝ) - 1)) * (renyiUniformContractionRate N) ^ (n - 2)) := by
+        ((1 / (N : ℝ)) * (renyiUniformContractionRate N) ^ (n - 2)) := by
   have hN2 : (2 : ℝ) ≤ N := by exact_mod_cast hN
   have hN1_pos : (0 : ℝ) < (N : ℝ) - 1 := by linarith
   have hlog_pos : 0 < Real.log ((N : ℝ) / ((N : ℝ) - 1)) :=
@@ -566,7 +568,7 @@ theorem renyiFutureError_le {N n : ℕ} (hN : 2 ≤ N) (hn : 2 ≤ n) :
       ≤ Real.log ((N : ℝ) / ((N : ℝ) - 1)) * renyiKernelVariationSup N *
           renyiStateError N t (n - 1) * renyiDensity N (x : ℝ) := h1
     _ ≤ Real.log ((N : ℝ) / ((N : ℝ) - 1)) * renyiKernelVariationSup N *
-          ((1 / ((N : ℝ) - 1)) * (renyiUniformContractionRate N) ^ (n - 2)) *
+          ((1 / (N : ℝ)) * (renyiUniformContractionRate N) ^ (n - 2)) *
           renyiDensity N (x : ℝ) := by
         have hstep := mul_le_mul_of_nonneg_left hα hconst_nn
         exact mul_le_mul_of_nonneg_right hstep hν_pos.le

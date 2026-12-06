@@ -1,0 +1,15 @@
+Hint: Omit it from the simp argument list.
+  [apply] simp [ne_of_lt hnd, hn0]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2309_07204/AverageSBound.lean:762:23: This simp argument is unused:
+  hsum0
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hn0, ne_of_gt hgt, Polynomial.coeff_eq_zero_of_natDegree_lt (hdeg ▸ hgt)]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Some required targets logged failures:
+- Papers.arxiv_2309_07204.DihedralConductor
+- Papers.arxiv_2309_07204.AverageSBound
+error: build failed

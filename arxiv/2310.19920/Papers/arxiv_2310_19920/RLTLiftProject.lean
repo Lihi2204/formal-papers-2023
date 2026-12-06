@@ -39,7 +39,7 @@ Linear Programs via Machine Learning* (`arXiv:2310.19920`, INFORMS Journal on Co
 - `CGLP.tex` lines 611--623 (Definitions 1--2):
   `IsLPConsistent.hasPartialLPConsistency`, `HasPartialLPConsistency.mono_rank`,
   `isLPConsistent_of_forall_rank_one`.
-- `CGLP.tex` lines 628--639 and 701--703 (`\label{alg:partialLP-consistency}` and RLT bounds):
+- `CGLP.tex` lines 628--639 and 701--703 (Algorithm 1 and RLT bounds):
   `mem_rltLinearSet_iff_forall_row`, `mem_rltProjSet_of_mem_zeroOneSolSet`,
   `exists_binary_extension_of_mem_rltProjSet`, `nonneg_of_mem_rltLinearSet`.
 

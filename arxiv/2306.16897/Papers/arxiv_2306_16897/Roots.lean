@@ -56,14 +56,14 @@ under standard Lean axioms.
 ## Source correspondence
 
 All references are to `sn-article.tex`:
-- `\eqref{eq:gen_f}` and lines 143–146: `natPgf`, `stepGenFun`, `stepGenFun_eq_mul_natPgf`.
+- Eq. `(6)` and lines 143–146: `natPgf`, `stepGenFun`, `stepGenFun_eq_mul_natPgf`.
 - Lines 537–541 and 762: `clearedStepGenFun`, `clearedStepGenFun_eq_natPgf_add`, `natPgf_conj`.
-- Lemma 3 (`\ref{lem:roots_number}`, lines 515–542): `lem_roots_number_closedBall`,
-  `lem_roots_number_general`, `lem_roots_number_ball_of_aperiodic`.
+- Lemma 3 (lines 515–542): `lem_roots_number_closedBall`, `lem_roots_number_general`,
+  `lem_roots_number_ball_of_aperiodic`.
 
 ## Formalization Notes
 
-In `sn-article.tex` (`arXiv:2306.16897`), Lemma 3 (`\ref{lem:roots_number}`, lines 515–522) omits
+In `sn-article.tex` (`arXiv:2306.16897v1`), Lemma 3 (lines 515–522) omits
 the standing strict net-profit assumption `E[c θ - X] > 0` (used implicitly when citing
 `[Sec. 4]{GJ}` in line 524). Without `E[c θ - X] > 0`, Rouché's theorem on `G_W(s) - λ s^m` for
 `λ > 1` still gives `m` roots in `|s| < 1`, but none of those `m` roots approaches `s = 1` from
@@ -91,6 +91,7 @@ section GeneratingFunctions
 variable {Ω : Type*} [MeasurableSpace Ω]
 
 /-- Complex probability-generating function `∑' k : ℕ, P.real {ω | X ω = k} * s ^ k`. -/
+@[nolint defsWithUnderscore]
 def natPgf (P : Measure Ω) (X : Ω → ℕ) (s : ℂ) : ℂ :=
   ∑' k : ℕ, (P.real {ω | X ω = k} : ℂ) * s ^ k
 
@@ -231,6 +232,7 @@ theorem natPgf_conj (P : Measure Ω) (X : Ω → ℕ) (s : ℂ) :
   rw [natPgf_def, natPgf_def, Complex.conj_tsum]; exact tsum_congr fun k ↦ by simp
 
 /-- Laurent probability-generating function `∑' j : ℤ, (stepPmf P X Y j : ℂ) * s ^ j` of `X - Y`. -/
+@[nolint defsWithUnderscore]
 def stepGenFun (P : Measure Ω) (X Y : Ω → ℕ) (s : ℂ) : ℂ :=
   ∑' j : ℤ, (stepPmf P X Y j : ℂ) * s ^ j
 
@@ -240,6 +242,7 @@ theorem stepGenFun_def (P : Measure Ω) (X Y : Ω → ℕ) (s : ℂ) :
 
 /-- Cleared-denominator step generating function
 `natPgf P X s * ∑ k ∈ Finset.range (m + 1), P.real {ω | Y ω = k} * s ^ (m - k)`. -/
+@[nolint defsWithUnderscore]
 def clearedStepGenFun (P : Measure Ω) (X Y : Ω → ℕ) (m : ℕ) (s : ℂ) : ℂ :=
   natPgf P X s * ∑ k ∈ Finset.range (m + 1), (P.real {ω | Y ω = k} : ℂ) * s ^ (m - k)
 
@@ -732,6 +735,7 @@ variable {Ω : Type*} [MeasurableSpace Ω]
 
 /-- Greatest divisor of `m` dividing every atom location of `X + (m - Y)` of positive probability,
 governing the number `d - 1` of unit-circle root-of-unity solutions to the step equation. -/
+@[nolint defsWithUnderscore]
 def stepPeriod (P : Measure Ω) (X Y : Ω → ℕ) (m : ℕ) : ℕ :=
   sSup {d : ℕ | d ∈ m.divisors ∧ ∀ k : ℕ, P.real {ω | X ω + (m - Y ω) = k} ≠ 0 → d ∣ k}
 

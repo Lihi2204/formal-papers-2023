@@ -51,7 +51,7 @@ under single-sample updates, and `∀ᵐ` uniform bounds along `trajRollout`.
   every trajectory.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2308_00522
 
@@ -184,7 +184,7 @@ theorem measurable_roundLocalRollout {α : Type*} {d m : ℕ} {Ω : Type*} [Meas
     (st_fun : α → FedLADAGlobalState d)
     (hx0 : Measurable (fun a ↦ (st_fun a).x))
     (hv0 : Measurable (fun a ↦ (st_fun a).v))
-    (hga0 : Measurable (fun a ↦ (st_fun a).g_a))
+    (hga0 : Measurable (fun a ↦ (st_fun a).ga))
     (ξ_fun : α → RoundNoise m cfg.K Ω) (hξ : Measurable ξ_fun)
     (i : Fin m) (τ : ℕ) :
     Measurable (fun a ↦ (roundLocalRollout cfg (st_fun a) gradF_loc g_est (ξ_fun a) i τ).x) ∧
@@ -248,16 +248,16 @@ theorem measurable_roundLocalRollout {α : Type*} {d m : ℕ} {Ω : Type*} [Meas
       have hfun : (fun a ↦
           (roundLocalRollout cfg (st_fun a) gradF_loc g_est (ξ_fun a) i (k + 1)).x) =
           fun a ↦ (roundLocalRollout cfg (st_fun a) gradF_loc g_est (ξ_fun a) i k).x -
-            cfg.η_l •
+            cfg.ηl •
               (cfg.α • hadamard
                 (roundLocalRollout cfg (st_fun a) gradF_loc g_est (ξ_fun a) i (k + 1)).m
                 (roundLocalRollout cfg (st_fun a) gradF_loc g_est (ξ_fun a) i (k + 1)).vartheta +
-                (1 - cfg.α) • (st_fun a).g_a) :=
+                (1 - cfg.α) • (st_fun a).ga) :=
         funext fun a ↦ by
           rw [roundLocalRollout_succ, fedLADALocalStep_x]
       rw [hfun]
       exact ih_x.sub ((((measurable_hadamard hm hϑ).const_smul cfg.α).add
-        (hga0.const_smul (1 - cfg.α))).const_smul cfg.η_l)
+        (hga0.const_smul (1 - cfg.α))).const_smul cfg.ηl)
     exact ⟨hx, hm, hv, hvHat⟩
 
 theorem measurable_roundLocalGrad {α : Type*} {d m : ℕ} {Ω : Type*} [MeasurableSpace α]
@@ -269,7 +269,7 @@ theorem measurable_roundLocalGrad {α : Type*} {d m : ℕ} {Ω : Type*} [Measura
     (st_fun : α → FedLADAGlobalState d)
     (hx0 : Measurable (fun a ↦ (st_fun a).x))
     (hv0 : Measurable (fun a ↦ (st_fun a).v))
-    (hga0 : Measurable (fun a ↦ (st_fun a).g_a))
+    (hga0 : Measurable (fun a ↦ (st_fun a).ga))
     (ξ_fun : α → RoundNoise m cfg.K Ω) (hξ : Measurable ξ_fun)
     (i : Fin m) (τ : ℕ) :
     Measurable (fun a ↦ roundLocalGrad cfg (st_fun a) gradF_loc g_est (ξ_fun a) i τ) := by
@@ -292,7 +292,7 @@ theorem measurable_roundDetEMA {α : Type*} {d m : ℕ} {Ω : Type*} [Measurable
     (st_fun : α → FedLADAGlobalState d)
     (hx0 : Measurable (fun a ↦ (st_fun a).x))
     (hv0 : Measurable (fun a ↦ (st_fun a).v))
-    (hga0 : Measurable (fun a ↦ (st_fun a).g_a))
+    (hga0 : Measurable (fun a ↦ (st_fun a).ga))
     (ξ_fun : α → RoundNoise m cfg.K Ω) (hξ : Measurable ξ_fun)
     (i : Fin m) (τ : ℕ) :
     Measurable (fun a ↦ roundDetEMA cfg (st_fun a) gradF_loc g_est (ξ_fun a) i τ) := by
@@ -324,14 +324,14 @@ theorem measurable_roundStep {α : Type*} {d m : ℕ} {Ω : Type*} [MeasurableSp
     (st_fun : α → FedLADAGlobalState d)
     (hx0 : Measurable (fun a ↦ (st_fun a).x))
     (hv0 : Measurable (fun a ↦ (st_fun a).v))
-    (hga0 : Measurable (fun a ↦ (st_fun a).g_a))
+    (hga0 : Measurable (fun a ↦ (st_fun a).ga))
     (ξ_fun : α → RoundNoise m cfg.K Ω) (hξ : Measurable ξ_fun) :
     let step := fun a ↦
       fedLADARoundStep cfg (S_fun a) (st_fun a)
         (roundLocalGrad cfg (st_fun a) gradF_loc g_est (ξ_fun a))
     Measurable (fun a ↦ (step a).x) ∧
       Measurable (fun a ↦ (step a).v) ∧
-      Measurable (fun a ↦ (step a).g_a) ∧
+      Measurable (fun a ↦ (step a).ga) ∧
       Measurable (fun a ↦ (step a).xPrev) := by
   intro step
   have hloc : ∀ i : Fin m,
@@ -352,20 +352,20 @@ theorem measurable_roundStep {α : Type*} {d m : ℕ} {Ω : Type*} [MeasurableSp
     exact measurable_serverAverage S_fun hS _ fun i ↦ (hloc i).2
   have hx_next : Measurable (fun a ↦ (step a).x) := by
     have hrew : (fun a ↦ (step a).x) =
-        fun a ↦ (st_fun a).x - cfg.η_g • serverAverage (S_fun a) fun i ↦
+        fun a ↦ (st_fun a).x - cfg.ηg • serverAverage (S_fun a) fun i ↦
           (st_fun a).x -
             (roundLocalRollout cfg (st_fun a) gradF_loc g_est (ξ_fun a) i cfg.K).x := by
       ext a j
       simp [step, fedLADARoundStep_x, roundLocalRollout_eq_fedLADALocalRollout]
     rw [hrew]
     exact hx0.sub ((measurable_serverAverage S_fun hS _ fun i ↦ hx0.sub (hloc i).1).const_smul
-      cfg.η_g)
-  have hga_next : Measurable (fun a ↦ (step a).g_a) := by
-    have hrew : (fun a ↦ (step a).g_a) =
-        fun a ↦ (1 / (cfg.η_g * cfg.η_l * (cfg.K : ℝ))) • ((st_fun a).x - (step a).x) :=
+      cfg.ηg)
+  have hga_next : Measurable (fun a ↦ (step a).ga) := by
+    have hrew : (fun a ↦ (step a).ga) =
+        fun a ↦ (1 / (cfg.ηg * cfg.ηl * (cfg.K : ℝ))) • ((st_fun a).x - (step a).x) :=
       funext fun a ↦ by rw [fedLADARoundStep_g_a]
     rw [hrew]
-    exact (hx0.sub hx_next).const_smul (1 / (cfg.η_g * cfg.η_l * (cfg.K : ℝ)))
+    exact (hx0.sub hx_next).const_smul (1 / (cfg.ηg * cfg.ηl * (cfg.K : ℝ)))
   have hxPrev_next : Measurable (fun a ↦ (step a).xPrev) := by
     have hrew : (fun a ↦ (step a).xPrev) = fun a ↦ (st_fun a).x :=
       funext fun a ↦ by rw [fedLADARoundStep_xPrev]
@@ -383,7 +383,7 @@ theorem measurable_prefixRollout {d m : ℕ} {Ω : Type*} [MeasurableSpace Ω] (
     Measurable (fun h : Fin t → RoundSample m cfg.K Ω ↦
         (prefixRollout cfg gradF_loc g_est x₀ t h).x) ∧
       Measurable (fun h ↦ (prefixRollout cfg gradF_loc g_est x₀ t h).v) ∧
-      Measurable (fun h ↦ (prefixRollout cfg gradF_loc g_est x₀ t h).g_a) ∧
+      Measurable (fun h ↦ (prefixRollout cfg gradF_loc g_est x₀ t h).ga) ∧
       Measurable (fun h ↦ (prefixRollout cfg gradF_loc g_est x₀ t h).xPrev) := by
   induction t with
   | zero => exact ⟨measurable_const, measurable_const, measurable_const, measurable_const⟩
@@ -429,7 +429,7 @@ theorem measurable_trajRollout {d m : ℕ} {Ω : Type*} [MeasurableSpace Ω] (cf
     (x₀ : EuclideanSpace ℝ (Fin d)) (t : ℕ) :
     Measurable (fun ω : TrajSample m cfg.K Ω ↦ (trajRollout cfg gradF_loc g_est x₀ ω t).x) ∧
       Measurable (fun ω ↦ (trajRollout cfg gradF_loc g_est x₀ ω t).v) ∧
-      Measurable (fun ω ↦ (trajRollout cfg gradF_loc g_est x₀ ω t).g_a) ∧
+      Measurable (fun ω ↦ (trajRollout cfg gradF_loc g_est x₀ ω t).ga) ∧
       Measurable (fun ω ↦ (trajRollout cfg gradF_loc g_est x₀ ω t).xPrev) ∧
       Measurable (fun ω ↦ (trajRollout cfg gradF_loc g_est x₀ ω t).z cfg) := by
   have hm := measurable_prefixRollout cfg gradF_loc g_est hGrad_meas hGest_meas x₀ t
@@ -563,7 +563,7 @@ theorem ae_trajRollout_uniform_bounds {d m S : ℕ} {Ω : Type*} [MeasurableSpac
     (cfg : FedLADAParams) (hK : 0 < cfg.K)
     (hβ₁0 : 0 ≤ cfg.β₁) (hβ₁1 : cfg.β₁ ≤ 1)
     (hβ₂0 : 0 ≤ cfg.β₂) (hβ₂1 : cfg.β₂ ≤ 1)
-    {G_g G_ϑ : ℝ} (hε : 0 < cfg.ε_v) (hεG : cfg.ε_v ≤ G_g) (hGϑ : 1 / cfg.ε_v ≤ G_ϑ)
+    {G_g G_ϑ : ℝ} (hε : 0 < cfg.εv) (hεG : cfg.εv ≤ G_g) (hGϑ : 1 / cfg.εv ≤ G_ϑ)
     (gradF_loc : Fin m → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (g_est : Fin m → EuclideanSpace ℝ (Fin d) → Ω → EuclideanSpace ℝ (Fin d))
     (h2 : AssumptionBoundedStochGrad2 gradF_loc g_est G_g)
@@ -571,7 +571,7 @@ theorem ae_trajRollout_uniform_bounds {d m S : ℕ} {Ω : Type*} [MeasurableSpac
     ∀ᵐ ω ∂trajMeasure m S cfg.K μ, ∀ t : ℕ,
       let st := trajRollout cfg gradF_loc g_est x₀ ω t
       (trajActiveSet ω t).Nonempty ∧ (trajActiveSet ω t).card = S ∧
-      (∀ j : Fin d, cfg.ε_v ^ 2 ≤ st.v j ∧ st.v j ≤ G_g ^ 2) ∧
+      (∀ j : Fin d, cfg.εv ^ 2 ≤ st.v j ∧ st.v j ≤ G_g ^ 2) ∧
       (∀ i τ, linfNorm (roundLocalRollout cfg st gradF_loc g_est (ω t).2 i τ).m ≤ G_g) ∧
       (∀ i τ, linfNorm (roundLocalRollout cfg st gradF_loc g_est (ω t).2 i τ).vartheta ≤ G_ϑ) ∧
       ‖roundAdaptiveDirection cfg (trajActiveSet ω t) st
@@ -586,7 +586,7 @@ theorem ae_trajRollout_uniform_bounds {d m S : ℕ} {Ω : Type*} [MeasurableSpac
       fedLADARollout cfg (trajActiveSet ω) x₀ g_fb t' := fun t' ↦
     (fedLADARollout_closedLoopGlobalFeedback cfg (trajActiveSet ω) x₀
       (trajOracle cfg gradF_loc g_est ω) t').symm
-  have hv_low : ∀ j : Fin d, cfg.ε_v ^ 2 ≤ (trajRollout cfg gradF_loc g_est x₀ ω t).v j := by
+  have hv_low : ∀ j : Fin d, cfg.εv ^ 2 ≤ (trajRollout cfg gradF_loc g_est x₀ ω t).v j := by
     intro j
     rw [hroll_eq t]
     exact fedLADARollout_v_ge_eps_sq cfg (trajActiveSet ω) hS_ne x₀ g_fb t j
@@ -606,10 +606,10 @@ theorem ae_trajRollout_uniform_bounds {d m S : ℕ} {Ω : Type*} [MeasurableSpac
         gradF_loc g_est (ω t).2 i τ).vartheta ≤ G_ϑ := fun i τ ↦ by
     let loc := roundLocalRollout cfg (trajRollout cfg gradF_loc g_est x₀ ω t)
       gradF_loc g_est (ω t).2 i τ
-    have hlow : ∀ j : Fin d, cfg.ε_v ^ 2 ≤ loc.vHat j := fun j ↦ by
+    have hlow : ∀ j : Fin d, cfg.εv ^ 2 ≤ loc.vHat j := fun j ↦ by
       dsimp only [loc]
       rw [roundLocalRollout_eq_fedLADALocalRollout]
-      exact fedLADALocalRollout_vHat_ge_of_init cfg _ _ _ _ (cfg.ε_v ^ 2) (hv_low j) τ
+      exact fedLADALocalRollout_vHat_ge_of_init cfg _ _ _ _ (cfg.εv ^ 2) (hv_low j) τ
     have hhigh : ∀ j : Fin d, loc.vHat j ≤ G_g ^ 2 := fun j ↦ by
       dsimp only [loc]
       rw [roundLocalRollout_eq_fedLADALocalRollout]
@@ -626,9 +626,9 @@ theorem ae_trajRollout_uniform_bounds {d m S : ℕ} {Ω : Type*} [MeasurableSpac
     have hS_t := (hω t).1
     set hst := trajRollout cfg gradF_loc g_est x₀ ω t
     let f_avg := fun i τ ↦
-      hadamard (fedLADALocalRollout cfg hst.x hst.v hst.g_a
+      hadamard (fedLADALocalRollout cfg hst.x hst.v hst.ga
           (roundLocalGrad cfg hst gradF_loc g_est (ω t).2 i) τ).m
-        (fedLADALocalRollout cfg hst.x hst.v hst.g_a
+        (fedLADALocalRollout cfg hst.x hst.v hst.ga
           (roundLocalGrad cfg hst gradF_loc g_est (ω t).2 i) τ).vartheta
     have hterm : ∀ i ∈ trajActiveSet ω t, ∀ τ ∈ Finset.Icc 1 cfg.K,
         ‖f_avg i τ‖ ^ 2 ≤ (d : ℝ) * G_g ^ 2 * G_ϑ ^ 2 := fun i _ τ _ ↦ by

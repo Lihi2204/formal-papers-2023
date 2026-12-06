@@ -1,0 +1,49 @@
+✔ [33/72] Built Batteries.Tactic.Lint:c.o (103ms)
+✔ [40/72] Built Batteries.Tactic.Unreachable:c.o (182ms)
+✔ [41/72] Built Batteries.Lean.TagAttribute:c.o (110ms)
+✔ [46/72] Built Batteries.Util.LibraryNote:c.o (311ms)
+✔ [51/72] Built Batteries.Tactic.Lint.TypeClass:c.o (475ms)
+✔ [52/72] Built Batteries.Linter:c.o (108ms)
+✔ [53/72] Built Batteries.Tactic.Basic:c.o (111ms)
+✔ [54/72] Built Batteries.Classes.Order:c.o (94ms)
+✔ [55/72] Built Batteries.Lean.AttributeExtra:c.o (313ms)
+✔ [56/72] Built Batteries.Tactic.Init:c.o (413ms)
+✔ [57/72] Built Batteries.Data.UInt:c.o (98ms)
+✔ [58/72] Built Batteries.CodeAction.Deprecated:c.o (571ms)
+✔ [59/72] Built Batteries.Tactic.SeqFocus:c.o (478ms)
+✔ [60/72] Built Batteries.Tactic.Lint.Misc:c.o (744ms)
+✔ [61/72] Built Batteries.Tactic.Lint.Basic:c.o (955ms)
+✔ [62/72] Built Batteries.Linter.UnreachableTactic:c.o (838ms)
+✔ [63/72] Built Batteries.Linter.UnnecessarySeqFocus:c.o (674ms)
+✔ [64/72] Built Batteries.Data.Array.Basic:c.o (765ms)
+✔ [65/72] Built Batteries.Tactic.Lint.Simp:c.o (1.5s)
+✔ [66/72] Built Batteries.Tactic.Alias:c.o (2.3s)
+✔ [67/72] Built Batteries.Tactic.Lint.Frontend:c.o (2.5s)
+✔ [68/72] Built runLinter (2.6s)
+✔ [70/72] Built Batteries.Util.ProofWanted:c.o (3.2s)
+✔ [71/72] Built runLinter:c.o (2.2s)
+✔ [72/72] Built runLinter:exe (1.4s)
+[«arxiv-2302-10538»/Papers_arxiv_2302_10538:default] Axiom audit: 13030 declarations checked; axioms used: [Quot.sound, Classical.choice, _private.PaperLib.Combinatorics.StructuralDecomposition.StringGraph.0.SimpleGraph.schaeferSedgwickStefankovic_inNP.megatheoremAx, propext]
+-- Found 9 errors in 6293 declarations (plus 6737 automatically generated ones) in «arxiv-2302-10538»/Papers_arxiv_2302_10538:default with 15 linters
+
+/- The `defsWithUnderscore` linter reports:
+FOUND definitions with an underscore in their name.
+This linter can be disabled with `@[nolint defsWithUnderscore]`. -/
+-- Papers.arxiv_2302_10538.BilabelledMinors
+/work/paper/Papers/arxiv_2302_10538/BilabelledMinors.lean:498:1: error: @Papers.arxiv_2302_10538.iso_deleteLoops_of_isSimple The definition `Papers.arxiv_2302_10538.iso_deleteLoops_of_isSimple` contains an underscore. This almost surely violates mathlib's naming convention; use lowerCamelCase or UpperCamelCase instead.
+/work/paper/Papers/arxiv_2302_10538/BilabelledMinors.lean:623:1: error: @Papers.arxiv_2302_10538.parallel_comm_iso The definition `Papers.arxiv_2302_10538.parallel_comm_iso` contains an underscore. This almost surely violates mathlib's naming convention; use lowerCamelCase or UpperCamelCase instead.
+/work/paper/Papers/arxiv_2302_10538/BilabelledMinors.lean:663:1: error: @Papers.arxiv_2302_10538.series_swap_iso The definition `Papers.arxiv_2302_10538.series_swap_iso` contains an underscore. This almost surely violates mathlib's naming convention; use lowerCamelCase or UpperCamelCase instead.
+/work/paper/Papers/arxiv_2302_10538/BilabelledMinors.lean:673:1: error: @Papers.arxiv_2302_10538.parallel_iso_left The definition `Papers.arxiv_2302_10538.parallel_iso_left` contains an underscore. This almost surely violates mathlib's naming convention; use lowerCamelCase or UpperCamelCase instead.
+/work/paper/Papers/arxiv_2302_10538/BilabelledMinors.lean:689:1: error: @Papers.arxiv_2302_10538.series_iso_left The definition `Papers.arxiv_2302_10538.series_iso_left` contains an underscore. This almost surely violates mathlib's naming convention; use lowerCamelCase or UpperCamelCase instead.
+
+-- Papers.arxiv_2302_10538.Defs
+/work/paper/Papers/arxiv_2302_10538/Defs.lean:468:1: error: @Papers.arxiv_2302_10538.lasserreSol_to_sheraliAdamsSol The definition `Papers.arxiv_2302_10538.lasserreSol_to_sheraliAdamsSol` contains an underscore. This almost surely violates mathlib's naming convention; use lowerCamelCase or UpperCamelCase instead.
+
+-- Papers.arxiv_2302_10538.LasserreMinors
+/work/paper/Papers/arxiv_2302_10538/LasserreMinors.lean:830:1: error: @Papers.arxiv_2302_10538.permAct_one_iso The definition `Papers.arxiv_2302_10538.permAct_one_iso` contains an underscore. This almost surely violates mathlib's naming convention; use lowerCamelCase or UpperCamelCase instead.
+
+-- Papers.arxiv_2302_10538.OuterplanarClosure
+/work/paper/Papers/arxiv_2302_10538/OuterplanarClosure.lean:486:1: error: Papers.arxiv_2302_10538.parallel_atomicA_equiv The definition `Papers.arxiv_2302_10538.parallel_atomicA_equiv` contains an underscore. This almost surely violates mathlib's naming convention; use lowerCamelCase or UpperCamelCase instead.
+
+-- Papers.arxiv_2302_10538.TreewidthInclusions
+/work/paper/Papers/arxiv_2302_10538/TreewidthInclusions.lean:392:1: error: Papers.arxiv_2302_10538.atomicI_parallel_diagExcept_series_diagExcept_iso The definition `Papers.arxiv_2302_10538.atomicI_parallel_diagExcept_series_diagExcept_iso` contains an underscore. This almost surely violates mathlib's naming convention; use lowerCamelCase or UpperCamelCase instead.

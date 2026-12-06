@@ -49,7 +49,7 @@ invariance, and Carathéodory cardinality reduction to finite output alphabets
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -92,8 +92,8 @@ lemma pmfReal_map_snd_fiberCond {A B : Type*} (q : PMF (A × B)) (a : A)
   classical
   rw [pmfReal_def, PMF.map_apply, tsum_eq_single (a, b) fun ⟨a', b'⟩ hne ↦ ?_]
   · rw [ite_eq_left rfl, PMF.fiberCond_apply, Set.indicator_of_mem (by simp),
-      ENNReal.toReal_mul, ENNReal.toReal_inv, ← div_eq_mul_inv, ← pmfReal_def]
-    rfl
+      ENNReal.toReal_mul, ENNReal.toReal_inv, ← div_eq_mul_inv, pmfReal_def, pmfReal_def,
+      jointFst_def]
   · by_cases hb : b' = b
     · have ha' : a' ≠ a := fun h ↦ hne (Prod.ext h hb)
       have h0 : (q.fiberCond Prod.fst a (by simpa [jointFst_def] using ha)) (a', b') = 0 := by
@@ -108,75 +108,85 @@ section Mechanisms
 variable {X Y U V : Type*}
 
 /-- Full-data joint PMF on `(X × Y) × U` induced by `pXY` and `W : X × Y → PMF U`. -/
+@[nolint defsWithUnderscore]
 def fullJoint (pXY : PMF (X × Y)) (W : X × Y → PMF U) : PMF ((X × Y) × U) :=
   channelJoint pXY W
 
 /-- Definitional unfolding of `fullJoint`. -/
 lemma fullJoint_def (pXY : PMF (X × Y)) (W : X × Y → PMF U) :
-    fullJoint pXY W = channelJoint pXY W := rfl
+    fullJoint pXY W = channelJoint pXY W := by unfold fullJoint; rfl
 
 /-- Induced `(X, U)` joint PMF under a full-data mechanism `W : X × Y → PMF U`. -/
+@[nolint defsWithUnderscore]
 def fullXU (pXY : PMF (X × Y)) (W : X × Y → PMF U) : PMF (X × U) :=
   (fullJoint pXY W).map fun t ↦ (t.1.1, t.2)
 
 /-- Definitional unfolding of `fullXU`. -/
 lemma fullXU_def (pXY : PMF (X × Y)) (W : X × Y → PMF U) :
-    fullXU pXY W = (fullJoint pXY W).map fun t ↦ (t.1.1, t.2) := rfl
+    fullXU pXY W = (fullJoint pXY W).map fun t ↦ (t.1.1, t.2) := by unfold fullXU; rfl
 
 /-- Induced `(Y, U)` joint PMF under a full-data mechanism `W : X × Y → PMF U`. -/
+@[nolint defsWithUnderscore]
 def fullYU (pXY : PMF (X × Y)) (W : X × Y → PMF U) : PMF (Y × U) :=
   (fullJoint pXY W).map fun t ↦ (t.1.2, t.2)
 
 /-- Definitional unfolding of `fullYU`. -/
 lemma fullYU_def (pXY : PMF (X × Y)) (W : X × Y → PMF U) :
-    fullYU pXY W = (fullJoint pXY W).map fun t ↦ (t.1.2, t.2) := rfl
+    fullYU pXY W = (fullJoint pXY W).map fun t ↦ (t.1.2, t.2) := by unfold fullYU; rfl
 
 /-- Induced marginal PMF of `U` under a full-data mechanism `W : X × Y → PMF U`. -/
+@[nolint defsWithUnderscore]
 def fullU (pXY : PMF (X × Y)) (W : X × Y → PMF U) : PMF U :=
   (fullJoint pXY W).map Prod.snd
 
 /-- Definitional unfolding of `fullU`. -/
 lemma fullU_def (pXY : PMF (X × Y)) (W : X × Y → PMF U) :
-    fullU pXY W = (fullJoint pXY W).map Prod.snd := rfl
+    fullU pXY W = (fullJoint pXY W).map Prod.snd := by unfold fullU; rfl
 
 /-- Lift a public-data mechanism `W : Y → PMF U` to a full-data mechanism `(x, y) ↦ W y`. -/
+@[nolint defsWithUnderscore]
 def publicToFull (W : Y → PMF U) : X × Y → PMF U := fun z ↦ W z.2
 
 /-- Pointwise evaluation of `publicToFull`. -/
 @[simp] lemma publicToFull_apply (W : Y → PMF U) (x : X) (y : Y) :
-    publicToFull W (x, y) = W y := rfl
+    publicToFull W (x, y) = W y := by unfold publicToFull; rfl
 
 /-- Public-data `(X, Y, U)` triple PMF induced by `pXY` and `W : Y → PMF U`. -/
+@[nolint defsWithUnderscore]
 def publicXYZ (pXY : PMF (X × Y)) (W : Y → PMF U) : PMF (X × Y × U) :=
   (fullJoint pXY (publicToFull W)).map fun t ↦ (t.1.1, t.1.2, t.2)
 
 /-- Definitional unfolding of `publicXYZ`. -/
 lemma publicXYZ_def (pXY : PMF (X × Y)) (W : Y → PMF U) :
-    publicXYZ pXY W = (fullJoint pXY (publicToFull W)).map fun t ↦ (t.1.1, t.1.2, t.2) := rfl
+    publicXYZ pXY W = (fullJoint pXY (publicToFull W)).map fun t ↦ (t.1.1, t.1.2, t.2) := by
+  unfold publicXYZ; rfl
 
 /-- Induced `(X, U)` joint PMF under a public-data mechanism `W : Y → PMF U`. -/
+@[nolint defsWithUnderscore]
 def publicXU (pXY : PMF (X × Y)) (W : Y → PMF U) : PMF (X × U) :=
   fullXU pXY (publicToFull W)
 
 /-- Definitional unfolding of `publicXU`. -/
 lemma publicXU_def (pXY : PMF (X × Y)) (W : Y → PMF U) :
-    publicXU pXY W = fullXU pXY (publicToFull W) := rfl
+    publicXU pXY W = fullXU pXY (publicToFull W) := by unfold publicXU; rfl
 
 /-- Induced `(Y, U)` joint PMF under a public-data mechanism `W : Y → PMF U`. -/
+@[nolint defsWithUnderscore]
 def publicYU (pXY : PMF (X × Y)) (W : Y → PMF U) : PMF (Y × U) :=
   fullYU pXY (publicToFull W)
 
 /-- Definitional unfolding of `publicYU`. -/
 lemma publicYU_def (pXY : PMF (X × Y)) (W : Y → PMF U) :
-    publicYU pXY W = fullYU pXY (publicToFull W) := rfl
+    publicYU pXY W = fullYU pXY (publicToFull W) := by unfold publicYU; rfl
 
 /-- Induced marginal PMF of `U` under a public-data mechanism `W : Y → PMF U`. -/
+@[nolint defsWithUnderscore]
 def publicU (pXY : PMF (X × Y)) (W : Y → PMF U) : PMF U :=
   fullU pXY (publicToFull W)
 
 /-- Definitional unfolding of `publicU`. -/
 lemma publicU_def (pXY : PMF (X × Y)) (W : Y → PMF U) :
-    publicU pXY W = fullU pXY (publicToFull W) := rfl
+    publicU pXY W = fullU pXY (publicToFull W) := by unfold publicU; rfl
 
 /-- Pointwise real mass of `fullJoint pXY W`. -/
 @[simp, grind =] lemma pmfReal_fullJoint (pXY : PMF (X × Y)) (W : X × Y → PMF U)
@@ -224,7 +234,8 @@ lemma publicU_def (pXY : PMF (X × Y)) (W : Y → PMF U) :
     (x : X) (y : Y) (u : U) :
     pmfReal (publicXYZ pXY W) (x, y, u) = pmfReal pXY (x, y) * pmfReal (W y) u := by
   let e : (X × Y) × U ≃ X × Y × U := Equiv.prodAssoc X Y U
-  have hmap : publicXYZ pXY W = (fullJoint pXY (publicToFull W)).map e := rfl
+  have hmap : publicXYZ pXY W = (fullJoint pXY (publicToFull W)).map e := by
+    unfold publicXYZ; rfl
   rw [hmap, pmfReal_map_equiv]
   exact pmfReal_fullJoint pXY (publicToFull W) x y u
 
@@ -301,6 +312,7 @@ lemma publicU_def (pXY : PMF (X × Y)) (W : Y → PMF U) :
 /-- Any public-data mechanism `W : Y → PMF U` induces a Markov chain $X - Y - U$. -/
 lemma isMarkovChain_publicXYZ (pXY : PMF (X × Y)) (W : Y → PMF U) :
     IsMarkovChain (publicXYZ pXY W) := by
+  rw [isMarkovChain_def]
   intro x y u
   have hxy : tripleXY (publicXYZ pXY W) = pXY := by
     have h1 : tripleXY (publicXYZ pXY W) = jointFst (channelJoint pXY (publicToFull W)) := by
@@ -354,7 +366,7 @@ lemma exists_publicChannel_of_isMarkovChain [Finite X] [Finite Y] [Finite U] [No
   refine ⟨W, pmf_ext_real fun ⟨x, u⟩ ↦ ?_, pmf_ext_real fun ⟨y, u⟩ ↦ ?_⟩
   · rw [pmfReal_publicXU, pmfReal_tripleXZ]
     refine Finset.sum_congr rfl fun y _ ↦ ?_
-    have hmc' := hmc x y u
+    have hmc' := (isMarkovChain_def pXYU).1 hmc x y u
     by_cases hy : tripleY pXYU y = 0
     · have hxy0 : pmfReal (tripleXY pXYU) (x, y) = 0 :=
         pmfReal_eq_zero_of_jointSnd_eq_zero (tripleXY pXYU) (hsnd_xy ▸ hy) x

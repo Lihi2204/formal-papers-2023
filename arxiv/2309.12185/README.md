@@ -103,7 +103,7 @@ standard Lean axioms.
 - **Source**: https://arxiv.org/abs/2309.12185 (`arXiv:2309.12185v1`, version `arXiv:2309.12185v1`); arXiv math.OC (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
@@ -157,7 +157,6 @@ hypotheses, inside `namespace Papers.arxiv_2309_12185`:
 | Section 4 (Def. 12, Thms. 4–5, Cors. 7–8) | `Papers/arxiv_2309_12185/Optimization.lean` | `IsGlobalMin`, `IsGlobalMax`, `minCandidateVec`, `maxCandidateVec`, `isGlobalMin_minCandidateVec`, `isGlobalMax_maxCandidateVec`, `exists_admissibleTriple_isGlobalMin`, `exists_binary_isGlobalMin_zero`, `apply_eq_zero_or_one_of_isGlobalMin`, `apply_eq_zero_or_one_of_isGlobalMax` |
 | Section 4 (Algorithm 1) & Section 5 | `Papers/arxiv_2309_12185/VertexCover.lean` | `reducedAdmissibleTripleSet`, `exists_reducedAdmissibleTriple_isGlobalMin`, `isGlobalMax_adjMatrix_iff_isVertexCover_and_encard_eq`, `exists_eq_xUpper2_of_isGlobalMax`, `eq_zero_of_isGlobalMax_xUpper2_of_adjMatrix_eq_one`, `exists_eq_one_of_isGlobalMax_xUpper2`, `adjMatrix_eq_zero_of_isGlobalMax_xUpper2`, `exampleConnectedGraph` |
 | Section 6 (Example 1) | `Papers/arxiv_2309_12185/Example.lean` | `exampleA`, `exampleB`, `exampleC`, `ncard_reducedTripleSet_example`, `feasibleSet_example`, `isGlobalMin_exampleMaxSol`, `isGlobalMin_example_iff`, `dotProduct_exampleC_exampleMaxSol` |
-| Umbrella export | `Papers/arxiv_2309_12185.lean` | Re-exports all five modules above |
 
 ## Statement Notes
 

@@ -181,6 +181,7 @@ private theorem isControlFamily_gaussian_add
     (hmono : ∀ c p, MonotoneOn (h c p) (Ici 0)) (hnn : ∀ c p ε, 0 ≤ ε → 0 ≤ h c p ε) :
     IsControlFamily (fun t : ℝ ↦ Real.exp (-t ^ 2)) unitInterval1D
       (fun c p ε ↦ ε + h c p ε) := by
+  rw [isControlFamily_iff]
   intro c _ p _
   refine ⟨by simp [hzero], continuousOn_id.add (hcont c p),
     fun s hs t ht hst ↦ add_le_add hst (hmono c p hs ht hst), fun c' _ ↦ ?_, fun p' _ ↦ ?_⟩
@@ -449,7 +450,7 @@ theorem counterexample_upper_convergence :
     have hC₀_feas' := mem_mipUpperInterFeasible.mp hC₀_feas
     have h1 : x₀ ≤ potential f 0 C₀ := hC₀_feas'.2 0 (Finset.mem_insert_self _ _)
     have h2 : potential f 0 C₀ ≤ (C₀.card : ℝ) * f 0 := potential_le_card_mul_zero hf 0 C₀
-    rw [hC₀_feas'.1.1, Nat.cast_one, one_mul] at h2
+    rw [(mem_multisetConfig.1 hC₀_feas'.1).1, Nat.cast_one, one_mul] at h2
     exact h1.trans (h2.trans_eq (by simp [f]))
   have hinter_lt : mipUpperInterVal f A Γ 1 < xbar := by linarith [hxbar_mem.1.1]
   have hnot_feas : (xbar, multisetOfFn ωbar) ∉ mipUpperInterFeasible f A Γ 1 := fun hfeas ↦ by
@@ -496,9 +497,10 @@ theorem nonvacuity_main_theorems :
     isControlFamily_canonicalControl hf.continuousOn hf.antitoneOn A
   obtain ⟨Cstar, hCstar_mem, _, hCstar_max, hCstar_eq⟩ :=
     isGreatest_maxPolarization hf hAne hAcpt 3
-  have hloc : IsLocalOptimal f A Cstar := IsLocalOptimal.of_isGreatest hCstar_max hCstar_mem.1
+  have hloc : IsLocalOptimal f A Cstar :=
+    IsLocalOptimal.of_isGreatest hCstar_max (mem_multisetConfig.1 hCstar_mem).1
   have hCstar_ne : Cstar ≠ 0 := fun h0 ↦ by
-    have hcard := hCstar_mem.1; rw [h0] at hcard; simp at hcard
+    have hcard := (mem_multisetConfig.1 hCstar_mem).1; rw [h0] at hcard; simp at hcard
   have hnec := subset_convexHull_darkestPoints_of_isLocalOptimal hf hAne hAcpt hloc
   have hfront :=
     darkestPoints_inter_frontier_nonempty_of_isLocalOptimal hf hAne hAcpt hCstar_ne hloc
@@ -513,7 +515,8 @@ theorem nonvacuity_main_theorems :
     exists_isOrderEpsNet hAcpt.convexHull (convex_convexHull ℝ A) 3 (Or.inr htwo) hhalf
   have hΛeps : IsEpsNet (convexHull ℝ A) (1 / 2) Λ :=
     isEpsNet_iff_isOrderEpsNet_one.2
-      ⟨hΛord.1, fun p hp ↦ (by omega : 1 ≤ 3).trans (hΛord.2 p hp)⟩
+      (isOrderEpsNet_iff.2 ⟨(isOrderEpsNet_iff.1 hΛord).1,
+        fun p hp ↦ (by omega : 1 ≤ 3).trans ((isOrderEpsNet_iff.1 hΛord).2 p hp)⟩)
   obtain ⟨Γ, hΓ⟩ := exists_isEpsNet hAcpt hhalf
   have hbin_lo := mipLowerBinaryVal_le_mipLowerVal (f := f) (g := g) (εΓ := 1 / 2)
     (hΛord.le_card (hAne.mono (subset_convexHull ℝ A))) (hΓ.nonempty hAne)

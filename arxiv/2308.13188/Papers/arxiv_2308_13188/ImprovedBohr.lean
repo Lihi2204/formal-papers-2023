@@ -10,10 +10,12 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2308_13188.AnalyticBohr
+public import PaperLib.Analysis.Complex.BohrInequality.Basic
 public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 import PaperLib.Analysis.Complex.BohrInequality.KayumovPonnusamy
+import Papers.arxiv_2308_13188.AnalyticBohr
 import Papers.arxiv_2308_13188.AnalyticBounds
 
 /-!

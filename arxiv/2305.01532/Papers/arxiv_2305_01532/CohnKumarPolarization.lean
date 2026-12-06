@@ -17,9 +17,9 @@ public import PaperLib.Analysis.Fourier.UniversalOptimality
 /-!
 # Maximal Polarization via Cohn–Kumar Universal Optimality (`arXiv:2305.01532`)
 
-Formalization of Proposition `pro:Cohn-Kumar` (Section 1) and its proof in Section 4 of
-Faulhuber and Steinerberger (*Maximal polarization for
-periodic configurations on the real line*, IMRN 2024, `arXiv:2305.01532`).
+Formalization of Proposition 1.1 (`polarization_final_arxiv.tex:114-122`) and its proof in Section 4
+(`polarization_final_arxiv.tex:341-394`) of Faulhuber and Steinerberger (*Maximal polarization for
+periodic configurations on the real line*, IMRN 2024, `arXiv:2305.01532v2`).
 
 The argument combines three ingredients:
 1. **Universal optimality of equispaced points**: rewriting the periodic Gaussian interaction
@@ -34,7 +34,7 @@ The argument combines three ingredients:
 Scaling and Poisson duality then transfer the torus statement to periodic configurations
 `periodicConfig (n / δ) x` of fixed density `δ > 0` on `ℝ`.
 
-Note on axioms: All results in this module — including Proposition `pro:Cohn-Kumar`
+Note on axioms: All results in this module — including Proposition 1.1
 (`periodicThetaEnergy_equispaced_le`, `realGaussEnergy_equispaced_le`,
 `circleThetaSum_max_minimized_iff_isEquispaced`, `realGaussSum_max_minimized_iff_isEquispaced`,
 and `periodicConfig_max_minimized_iff_isEquispaced`) as well as the direct `n = 1` and `n = 2`
@@ -69,16 +69,17 @@ in `PaperLib.Analysis.Fourier.UniversalOptimality`.
 ## Source correspondence
 
 * `polarization_final_arxiv.tex`:
-  * Section 1, Proposition `\ref{pro:Cohn-Kumar}`:
+  * Section 1, Proposition 1.1 (`polarization_final_arxiv.tex:114-122`):
     `periodicConfig_max_minimized_iff_isEquispaced`,
     `realGaussSum_max_minimized_iff_isEquispaced`,
     `circleThetaSum_max_minimized_iff_isEquispaced`.
-  * Section 4:
-    * `\eqref{eq:energy_theta}`: `realGaussEnergy`, `realGaussEnergy_eq_periodicThetaEnergy`.
-    * `\eqref{eq:Cohn-Kumar}`: `realGaussEnergy_equispaced_le`,
+  * Section 4 (`polarization_final_arxiv.tex:341-394`):
+    * Eq. (4.2) (`polarization_final_arxiv.tex:356`): `realGaussEnergy`,
+      `realGaussEnergy_eq_periodicThetaEnergy`.
+    * Eq. (4.4) (`polarization_final_arxiv.tex:365`): `realGaussEnergy_equispaced_le`,
       `periodicThetaEnergy_equispaced_le`.
-    * `\eqref{eq:max-mean}`: `periodicThetaEnergy_le_maxCircleThetaSum`.
-    * `\eqref{eq:maximum_equispaced}`: `maxCircleThetaSum_equispaced_eq_energy`.
+    * Eq. (4.1) (`polarization_final_arxiv.tex:347`): `periodicThetaEnergy_le_maxCircleThetaSum`.
+    * Eq. (4.5) (`polarization_final_arxiv.tex:375`): `maxCircleThetaSum_equispaced_eq_energy`.
 
 ## Formalization Notes
 

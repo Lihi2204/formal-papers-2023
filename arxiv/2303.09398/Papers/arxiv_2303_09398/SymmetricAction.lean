@@ -44,7 +44,8 @@ theorem nonempty_cycleSetEquiv_iff_exists_mapEquiv {X : Type*} (c₁ c₂ : Cycl
     fun ⟨σ, hσ⟩ ↦ hσ ▸ ⟨@CycleSet.equivMapEquiv X X c₁ σ⟩⟩
 
 /-- Conjugation transport of a bundled `NondegenerateCycleSet X` along $e : X \simeq Y$. -/
-@[expose] def mapNondegenerateCycleSet {X Y : Type*} (cs : NondegenerateCycleSet X)
+@[expose, nolint defsWithUnderscore]
+def mapNondegenerateCycleSet {X Y : Type*} (cs : NondegenerateCycleSet X)
     (e : X ≃ Y) : NondegenerateCycleSet Y where
   toCycleSet := @CycleSet.mapEquiv X Y cs.toCycleSet e
   bijective_sqMap :=
@@ -64,6 +65,7 @@ section Action
 
 /-- Computable left action of `Equiv.Perm (Fin n)` on `CycleMatrix n` given by
 $(\sigma \bullet M)_{i,j} = \sigma(M_{\sigma^{-1}(i), \sigma^{-1}(j)})$. -/
+@[nolint defsWithUnderscore]
 instance instMulActionPerm (n : ℕ) : MulAction (Equiv.Perm (Fin n)) (CycleMatrix n) where
   smul σ M :=
     { toMatrix := Matrix.of fun i j ↦ σ (M (σ⁻¹ i) (σ⁻¹ j))
@@ -130,7 +132,8 @@ section BenchmarkSix
 
 /-- Introductory $3 \times 3$ cycle matrix $A$ on `Fin 3` with constant rows $[2, 3, 1]$
 ($0$-indexed `![1, 2, 0]`). -/
-@[expose] def exampleThreeActionA : CycleMatrix 3 where
+@[expose, nolint defsWithUnderscore]
+def exampleThreeActionA : CycleMatrix 3 where
   toMatrix := Matrix.of ![![1, 2, 0], ![1, 2, 0], ![1, 2, 0]]
   isCycleMatrix' := by decide
 lemma exampleThreeActionA_def :
@@ -138,7 +141,8 @@ lemma exampleThreeActionA_def :
 
 /-- Introductory $3 \times 3$ cycle matrix $B$ on `Fin 3` with constant rows $[3, 1, 2]$
 ($0$-indexed `![2, 0, 1]`). -/
-@[expose] def exampleThreeActionB : CycleMatrix 3 where
+@[expose, nolint defsWithUnderscore]
+def exampleThreeActionB : CycleMatrix 3 where
   toMatrix := Matrix.of ![![2, 0, 1], ![2, 0, 1], ![2, 0, 1]]
   isCycleMatrix' := by decide
 lemma exampleThreeActionB_def :
@@ -150,7 +154,8 @@ theorem swap_zero_one_smul_exampleThreeActionA :
 
 /-- Concrete $6 \times 6$ cycle matrix $A$ on `Fin 6` ($0$-indexed counterpart of the benchmark
 matrix on $U_6 = \{1, \ldots, 6\}$). -/
-@[expose] def exampleSixA : CycleMatrix 6 where
+@[expose, nolint defsWithUnderscore]
+def exampleSixA : CycleMatrix 6 where
   toMatrix := Matrix.of ![![0, 1, 2, 4, 3, 5], ![0, 1, 5, 4, 3, 2], ![3, 4, 2, 0, 1, 5],
     ![1, 0, 2, 3, 4, 5], ![1, 0, 5, 3, 4, 2], ![3, 4, 2, 0, 1, 5]]
   isCycleMatrix' := (isCycleMatrix_iff_explicit _).mpr
@@ -168,7 +173,8 @@ theorem exampleSixA_intMatrix_eq :
 
 /-- Concrete $6 \times 6$ cycle matrix $C$ on `Fin 6` obtained by transporting `exampleSixA` along
 `exampleSixSigma`. -/
-@[expose] def exampleSixC : CycleMatrix 6 where
+@[expose, nolint defsWithUnderscore]
+def exampleSixC : CycleMatrix 6 where
   toMatrix := Matrix.of ![![0, 1, 3, 2, 5, 4], ![0, 1, 3, 2, 4, 5], ![1, 0, 2, 3, 4, 5],
     ![1, 0, 2, 3, 5, 4], ![3, 2, 1, 0, 4, 5], ![3, 2, 1, 0, 4, 5]]
   isCycleMatrix' := (isCycleMatrix_iff_explicit _).mpr
@@ -186,7 +192,8 @@ theorem exampleSixC_intMatrix_eq :
 
 /-- The permutation $\sigma = (0\;2\;4)(1\;3) \in \mathrm{Sym}(\mathrm{Fin}\,6)$ ($1$-indexed
 $(1, 3, 5)(2, 4)$ on $U_6$). -/
-@[expose] def exampleSixSigma : Equiv.Perm (Fin 6) :=
+@[expose, nolint defsWithUnderscore]
+def exampleSixSigma : Equiv.Perm (Fin 6) :=
   Equiv.swap 0 2 * Equiv.swap 2 4 * Equiv.swap 1 3
 lemma exampleSixSigma_def :
     exampleSixSigma = Equiv.swap 0 2 * Equiv.swap 2 4 * Equiv.swap 1 3 := rfl
@@ -207,16 +214,19 @@ section OrbitStabilizer
 variable {n : ℕ}
 
 /-- Computable `DecidableRel` instance for `CycleMatrix.IsIsomorphic`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelIsIsomorphic : DecidableRel (@CycleMatrix.IsIsomorphic n) :=
   fun M₁ M₂ ↦ @decidable_of_iff _ _ (isIsomorphic_iff_exists_perm M₁ M₂).symm
     (@Fintype.decidableExistsFintype (Equiv.Perm (Fin n)) _ inferInstance inferInstance)
 
 /-- Computable `DecidableRel` instance for `CycleMatrix.isoSetoid`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelIsoSetoid : DecidableRel (CycleMatrix.isoSetoid n).r :=
   instDecidableRelIsIsomorphic
 
 /-- Computable `DecidableRel` instance for the `Equiv.Perm (Fin n)` orbit relation on
 `CycleMatrix n`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelOrbitRel :
     DecidableRel (MulAction.orbitRel (Equiv.Perm (Fin n)) (CycleMatrix n)).r :=
   fun _ _ ↦ @decidable_of_iff _ _ Iff.rfl
@@ -256,6 +266,7 @@ theorem mem_stabilizer_iff_isAutPerm (M : CycleMatrix n) (σ : Equiv.Perm (Fin n
 
 /-- Canonical group isomorphism between the stabilizer of `M` in `Equiv.Perm (Fin n)` and
 `M.Aut`. -/
+@[nolint defsWithUnderscore]
 noncomputable def stabilizerMulEquivAut (M : CycleMatrix n) :
     MulAction.stabilizer (Equiv.Perm (Fin n)) M ≃* M.Aut :=
   let _ : CycleSet (Fin n) := M.toCycleSet
@@ -285,7 +296,8 @@ end CycleMatrix
 section OrbitClassification
 
 /-- Isomorphism equivalence relation on bundled non-degenerate cycle sets on `X`. -/
-@[expose] def nondegenerateCycleSetIsoSetoid (X : Type*) :
+@[expose, nolint defsWithUnderscore]
+def nondegenerateCycleSetIsoSetoid (X : Type*) :
     Setoid (NondegenerateCycleSet X) where
   r c₁ c₂ := Nonempty (@CycleSetEquiv X X c₁.toCycleSet c₂.toCycleSet)
   iseqv := ⟨fun c ↦ ⟨@CycleSetEquiv.refl X c.toCycleSet⟩,
@@ -303,7 +315,8 @@ lemma nondegenerateCycleSetIsoSetoid_def (X : Type*) (c₁ c₂ : NondegenerateC
 
 /-- Isomorphism equivalence relation on bundled involutive non-degenerate braid solutions on `X`
 via `YangBaxter.SolEquiv`. -/
-@[expose] def ybeSolutionIsoSetoid (X : Type*) :
+@[expose, nolint defsWithUnderscore]
+def ybeSolutionIsoSetoid (X : Type*) :
     Setoid (InvolutiveNondegenerateYBESolution X) where
   r r₁ r₂ := Nonempty (SolEquiv r₁ r₂)
   iseqv := ⟨fun r ↦ ⟨SolEquiv.refl r⟩, fun h ↦ h.map SolEquiv.symm,
@@ -316,7 +329,8 @@ lemma ybeSolutionIsoSetoid_def (X : Type*) (r₁ r₂ : InvolutiveNondegenerateY
 
 /-- Every cycle set equivalence $e : X \simeq Y$ induces `SolEquiv (CycleSet.toYBE X)
 (CycleSet.toYBE Y)`. -/
-@[expose] def cycleSetEquivToSolEquiv {X Y : Type*} [CycleSet X] [CycleSet Y]
+@[expose, nolint defsWithUnderscore]
+def cycleSetEquivToSolEquiv {X Y : Type*} [CycleSet X] [CycleSet Y]
     (e : CycleSetEquiv X Y) : SolEquiv (CycleSet.toYBE X) (CycleSet.toYBE Y) where
   toEquiv := e.toEquiv
   map_sol x y := by
@@ -328,7 +342,8 @@ lemma cycleSetEquivToSolEquiv_def {X Y : Type*} [CycleSet X] [CycleSet Y]
     (e : CycleSetEquiv X Y) (x : X) : cycleSetEquivToSolEquiv e x = e x := rfl
 
 /-- Rump's correspondence induces a canonical bijection between `CycleSetEquiv` and `SolEquiv`. -/
-@[expose] def cycleSetEquivEquivSolEquiv {X Y : Type*}
+@[expose, nolint defsWithUnderscore]
+def cycleSetEquivEquivSolEquiv {X Y : Type*}
     (c₁ : NondegenerateCycleSet X) (c₂ : NondegenerateCycleSet Y) :
     @CycleSetEquiv X Y c₁.toCycleSet c₂.toCycleSet ≃
       SolEquiv c₁.toInvolutiveNondegenerateYBESolution c₂.toInvolutiveNondegenerateYBESolution :=
@@ -370,7 +385,8 @@ theorem nondegenerateCycleSet_isoSetoid_iff_ybe {X : Type*} (c₁ c₂ : Nondege
   (cycleSetEquivEquivSolEquiv c₁ c₂).nonempty_congr
 
 /-- Isomorphism equivalence relation on `UnitaryNondegenerateQYBESolution X` via `SolEquiv`. -/
-@[expose] def qybeSolutionIsoSetoid (X : Type*) :
+@[expose, nolint defsWithUnderscore]
+def qybeSolutionIsoSetoid (X : Type*) :
     Setoid (UnitaryNondegenerateQYBESolution X) where
   r q₁ q₂ := Nonempty (SolEquiv q₁ q₂)
   iseqv := ⟨fun r ↦ ⟨SolEquiv.refl r⟩, fun h ↦ h.map SolEquiv.symm,
@@ -383,7 +399,8 @@ lemma qybeSolutionIsoSetoid_def (X : Type*) (q₁ q₂ : UnitaryNondegenerateQYB
 
 /-- Coordinate twist $R \mapsto \tau_X \circ R$ sending an involutive left-right non-degenerate
 braid solution to a unitary right-left non-degenerate QYBE solution. -/
-@[expose] def ybeToQYBESolution {X : Type*} (R : InvolutiveNondegenerateYBESolution X) :
+@[expose, nolint defsWithUnderscore]
+def ybeToQYBESolution {X : Type*} (R : InvolutiveNondegenerateYBESolution X) :
     UnitaryNondegenerateQYBESolution X where
   toFun := Prod.swap ∘ R
   isQYBESolution' := (isYBESolution_iff_isQYBESolution_swap_comp R).mp R.isYBESolution
@@ -398,7 +415,8 @@ lemma ybeToQYBESolution_def {X : Type*} (R : InvolutiveNondegenerateYBESolution 
 
 /-- Coordinate twist $q \mapsto \tau_X \circ q$ sending a unitary right-left non-degenerate QYBE
 solution back to an involutive left-right non-degenerate braid solution. -/
-@[expose] def qybeToYBESolution {X : Type*} (q : UnitaryNondegenerateQYBESolution X) :
+@[expose, nolint defsWithUnderscore]
+def qybeToYBESolution {X : Type*} (q : UnitaryNondegenerateQYBESolution X) :
     InvolutiveNondegenerateYBESolution X :=
   have hs : Prod.swap ∘ (Prod.swap ∘ q) = (q : X × X → X × X) :=
     funext fun p ↦ Prod.swap_swap (q p)
@@ -418,7 +436,8 @@ lemma qybeToYBESolution_def {X : Type*} (q : UnitaryNondegenerateQYBESolution X)
 
 /-- Canonical coordinate-twist bijection $R \mapsto \tau_X \circ R$ between involutive left-right
 non-degenerate braid solutions and unitary right-left non-degenerate QYBE solutions on `X`. -/
-@[expose] def equivYBEQYBE (X : Type*) :
+@[expose, nolint defsWithUnderscore]
+def equivYBEQYBE (X : Type*) :
     InvolutiveNondegenerateYBESolution X ≃ UnitaryNondegenerateQYBESolution X where
   toFun := ybeToQYBESolution
   invFun := qybeToYBESolution
@@ -441,6 +460,7 @@ theorem ybe_isoSetoid_iff_qybe {X : Type*} (R₁ R₂ : InvolutiveNondegenerateY
 
 /-- Bundled unitary right-left non-degenerate QYBE solution on `Fin n` associated to `M` via
 coordinate twist $\tau \circ R_M$. -/
+@[nolint defsWithUnderscore]
 noncomputable def CycleMatrix.toQYBESolution {n : ℕ} (M : CycleMatrix n) :
     UnitaryNondegenerateQYBESolution (Fin n) :=
   ybeToQYBESolution M.toYBESolution
@@ -465,6 +485,7 @@ theorem exists_nontrivial_unitaryNondegenerateQYBESolution :
 
 /-- Canonical bijection between $\mathrm{Sym}_n$-orbits of $n \times n$ cycle matrices and
 isomorphism classes of non-degenerate cycle sets on `Fin n`. -/
+@[nolint defsWithUnderscore]
 noncomputable def orbitCycleMatrixEquivIsoCycleSet (n : ℕ) :
     Quotient (MulAction.orbitRel (Equiv.Perm (Fin n)) (CycleMatrix n)) ≃
       Quotient (nondegenerateCycleSetIsoSetoid (Fin n)) :=
@@ -486,6 +507,7 @@ lemma orbitCycleMatrixEquivIsoCycleSet_def (n : ℕ) (M : CycleMatrix n) :
 
 /-- Canonical bijection between $\mathrm{Sym}_n$-orbits of $n \times n$ cycle matrices and
 isomorphism classes of involutive left-right non-degenerate braid-equation solutions on `Fin n`. -/
+@[nolint defsWithUnderscore]
 noncomputable def orbitCycleMatrixEquivIsoYBE (n : ℕ) :
     Quotient (MulAction.orbitRel (Equiv.Perm (Fin n)) (CycleMatrix n)) ≃
       Quotient (ybeSolutionIsoSetoid (Fin n)) :=
@@ -510,6 +532,7 @@ lemma orbitCycleMatrixEquivIsoYBE_def (n : ℕ) (M : CycleMatrix n) :
 /-- Canonical bijection between $\mathrm{Sym}_n$-orbits of $n \times n$ cycle matrices and
 isomorphism classes of unitary right-left non-degenerate quantum Yang--Baxter solutions on
 `Fin n`. -/
+@[nolint defsWithUnderscore]
 noncomputable def orbitCycleMatrixEquivIsoQYBE (n : ℕ) :
     Quotient (MulAction.orbitRel (Equiv.Perm (Fin n)) (CycleMatrix n)) ≃
       Quotient (qybeSolutionIsoSetoid (Fin n)) :=
@@ -636,7 +659,8 @@ theorem isEmpty_orbitCycleMatrix_two_equiv_untwistedQYBE :
 
 /-- Isomorphism equivalence relation (`SolEquiv`) on untwisted involutive left-right
 non-degenerate QYBE solutions on `Fin 2`. -/
-@[expose] def untwistedQYBEFinTwoIsoSetoid :
+@[expose, nolint defsWithUnderscore]
+def untwistedQYBEFinTwoIsoSetoid :
     Setoid {R : Fin 2 × Fin 2 → Fin 2 × Fin 2 //
       IsQYBESolution R ∧ Function.Involutive R ∧ IsLeftRightNondegenerate R} where
   r R₁ R₂ := Nonempty (SolEquiv R₁.1 R₂.1)

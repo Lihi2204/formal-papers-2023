@@ -65,14 +65,18 @@ inductive Fig1Poset : Type
   | zero | a | b | c | d | e | f | one
   deriving DecidableEq
 
+attribute [nolint defsWithUnderscore] instDecidableEqFig1Poset
+
 namespace Fig1Poset
 
 /-- Finite enumeration of `Fig1Poset`. -/
+@[nolint defsWithUnderscore]
 instance instFintype : Fintype Fig1Poset where
   elems := {.zero, .a, .b, .c, .d, .e, .f, .one}
   complete x := by cases x <;> decide
 
 /-- Boolean decision procedure for the partial order on `Fig1Poset`. -/
+@[nolint defsWithUnderscore]
 def leBool : Fig1Poset → Fig1Poset → Bool
   | .zero, _ => true
   | _, .one => true
@@ -85,6 +89,7 @@ def leBool : Fig1Poset → Fig1Poset → Bool
   | _, _ => false
 
 /-- Partial order structure on `Fig1Poset`. -/
+@[nolint defsWithUnderscore]
 instance instPartialOrder : PartialOrder Fig1Poset where
   le x y := leBool x y = true
   le_refl x := by cases x <;> decide
@@ -94,10 +99,12 @@ instance instPartialOrder : PartialOrder Fig1Poset where
     cases x <;> cases y <;> simp_all [leBool]
 
 /-- Decidable order relation on `Fig1Poset`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableLE : DecidableRel ((· ≤ ·) : Fig1Poset → Fig1Poset → Prop) :=
   fun x y ↦ inferInstanceAs (Decidable (leBool x y = true))
 
 /-- Bounded poset structure on `Fig1Poset` with bottom `zero` and top `one`. -/
+@[nolint defsWithUnderscore]
 instance instBoundedOrder : BoundedOrder Fig1Poset where
   top := .one
   le_top x := by cases x <;> decide
@@ -233,14 +240,18 @@ inductive Fig2Poset : Type
   | zero | a | b | c | d | e | f | one
   deriving DecidableEq
 
+attribute [nolint defsWithUnderscore] instDecidableEqFig2Poset
+
 namespace Fig2Poset
 
 /-- Finite enumeration of `Fig2Poset`. -/
+@[nolint defsWithUnderscore]
 instance instFintype : Fintype Fig2Poset where
   elems := {.zero, .a, .b, .c, .d, .e, .f, .one}
   complete x := by cases x <;> decide
 
 /-- Boolean decision procedure for the partial order on `Fig2Poset`. -/
+@[nolint defsWithUnderscore]
 def leBool : Fig2Poset → Fig2Poset → Bool
   | .zero, _ => true
   | _, .one => true
@@ -253,6 +264,7 @@ def leBool : Fig2Poset → Fig2Poset → Bool
   | _, _ => false
 
 /-- Partial order structure on `Fig2Poset`. -/
+@[nolint defsWithUnderscore]
 instance instPartialOrder : PartialOrder Fig2Poset where
   le x y := leBool x y = true
   le_refl x := by cases x <;> decide
@@ -262,10 +274,12 @@ instance instPartialOrder : PartialOrder Fig2Poset where
     cases x <;> cases y <;> simp_all [leBool]
 
 /-- Decidable order relation on `Fig2Poset`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableLE : DecidableRel ((· ≤ ·) : Fig2Poset → Fig2Poset → Prop) :=
   fun x y ↦ inferInstanceAs (Decidable (leBool x y = true))
 
 /-- Bounded poset structure on `Fig2Poset` with bottom `zero` and top `one`. -/
+@[nolint defsWithUnderscore]
 instance instBoundedOrder : BoundedOrder Fig2Poset where
   top := .one
   le_top x := by cases x <;> decide

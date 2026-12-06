@@ -48,7 +48,7 @@ section Enumeration
 variable {V : Type*} [DecidableEq V]
 
 /-- Maximum cardinality of any bag appearing in a `NiceCliqueTree`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def maxBagCard : NiceCliqueTree V → ℕ
   | .leaf _ => 1
   | .introduce v c => max (insert v c.bag).card (maxBagCard c)
@@ -82,7 +82,7 @@ theorem maxBagCard_le_cliqueNum [Finite V] {G : SimpleGraph V} :
 
 /-- Upper bound `α(k)` on the number of `EMDData` tuples on a bag of size `k`
 (`arXiv:2303.10646`, `main.tex:791`, with `D_pair` closed on `Fin 4 × Fin 5`). -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def alphaBound (k : ℕ) : ℕ :=
   2 ^ k * 2 ^ (2 ^ k) * 2 ^ (2 ^ k) * 2 ^ (4 ^ k * 5 ^ k)
 
@@ -97,7 +97,7 @@ theorem alphaBound_mono {k₁ k₂ : ℕ} (h : k₁ ≤ k₂) : alphaBound k₁ 
   exact Nat.mul_le_mul (Nat.mul_le_mul (Nat.mul_le_mul h1 h2) h2) h6
 
 /-- Computable powerset list of a list of elements as `Finset`s. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def powersetList {α : Type*} [DecidableEq α] : List α → List (Finset α)
   | [] => [∅]
   | a :: rest =>
@@ -134,7 +134,7 @@ theorem mem_powersetList_of_subset {α : Type*} [DecidableEq α] :
       exact h.resolve_left fun hxa ↦ ha (hxa ▸ hx)
 
 /-- Enumerate all functions on a list of domain elements taking values in `vals`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def allFunList {α : Type*} (d : α) (vals : List α) : List V → List (V → α)
   | [] => [fun _ ↦ d]
   | u :: rest =>
@@ -170,7 +170,7 @@ section OrderedEnumeration
 variable {V : Type*} [LinearOrder V]
 
 /-- Computable list of all functions `K → α` taking values in `vals`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def allBagFunList {α : Type*} (K : Finset V) (d : α) (vals : List α) : List (K → α) :=
   (allFunList d vals (K.sort (· ≤ ·))).map fun f u ↦ f u.1
 
@@ -189,8 +189,8 @@ theorem mem_allBagFunList {α : Type*} (K : Finset V) (d : α) {vals : List α}
   have h1 := hfg u hmem
   simpa [g', hu] using h1
 
-/-- Computable list of all `EMDData K` tuples with `S_I ⊆ K`, of length `alphaBound K.card`. -/
-@[expose]
+/-- Computable list of all `EMDData K` tuples with `sI ⊆ K`, of length `alphaBound K.card`. -/
+@[expose, nolint defsWithUnderscore]
 def allEMDDataList (K : Finset V) : List (EMDData K) :=
   let allSI := powersetList (K.sort (· ≤ ·))
   let allTr := powersetList (allBagFunList K false [false, true])
@@ -237,7 +237,7 @@ theorem length_allEMDDataList (K : Finset V) :
         rw [List.length_map, hPr]), hTr]), hTr]), hSI]
   ring
 
-theorem mem_allEMDDataList_of_subset {K : Finset V} {I : EMDData K} (hSI : I.S_I ⊆ K) :
+theorem mem_allEMDDataList_of_subset {K : Finset V} {I : EMDData K} (hSI : I.sI ⊆ K) :
     I ∈ allEMDDataList K := by
   rcases I with ⟨sI, dInt, dExt, dPair⟩
   simp only [allEMDDataList, List.mem_flatMap, List.mem_map]
@@ -253,7 +253,7 @@ theorem mem_allEMDDataList_of_subset {K : Finset V} {I : EMDData K} (hSI : I.S_I
     rfl⟩
 
 /-- Computable list of all valid EMD instances at a bag `K` given precomputed `in3`, `out3`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def validEMDDataList {K : Finset V} (in3 out3 : Finset (K → Fin 5)) : List (EMDData K) :=
   (allEMDDataList K).filter fun I ↦ decide (IsValidEMDData in3 out3 I)
 
@@ -286,7 +286,7 @@ inductive InsideCache (V : Type*) [DecidableEq V] : NiceCliqueTree V → Type _ 
 variable {V : Type*} [DecidableEq V]
 
 /-- Cached `insideDist3` set at the root of `InsideCache V t`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def InsideCache.val : {t : NiceCliqueTree V} → InsideCache V t → Finset (t.bag → Fin 5)
   | _, .leaf _ s => s
   | _, .introduce _ _ s => s
@@ -294,7 +294,7 @@ def InsideCache.val : {t : NiceCliqueTree V} → InsideCache V t → Finset (t.b
   | _, .join _ _ s => s
 
 /-- Invariant asserting that every node in an `InsideCache V t` stores the exact `insideDist3`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def InsideCache.AllEq : {t : NiceCliqueTree V} → InsideCache V t → Prop
   | .leaf v, .leaf _ s => s = insideDist3 (.leaf v)
   | .introduce v c, .introduce _ hc s => hc.AllEq ∧ s = insideDist3 (.introduce v c)
@@ -309,7 +309,7 @@ theorem InsideCache.AllEq.val_eq :
   | .join _ _, .join _ _ _, h => h.2.2
 
 /-- Cost bound for one node of `buildInsideCacheM` on bags of size `≤ k`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def insideStepCost (k : ℕ) : ℕ := 2 * 5 ^ k * (k + 1) + 2
 
 theorem insideStepCost_mono {k₁ k₂ : ℕ} (h : k₁ ≤ k₂) :
@@ -321,7 +321,7 @@ theorem insideStepCost_mono {k₁ k₂ : ℕ} (h : k₁ ≤ k₂) :
 
 /-- Bottom-up computation of `InsideCache V t` in `TimeM ℕ`, charging per processed distance
 vector (`≤ t.size * insideStepCost (maxBagCard t)` ticks). -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def buildInsideCacheM : (t : NiceCliqueTree V) → TimeM ℕ (InsideCache V t)
   | .leaf v =>
     addTime 2 (TimeM.pure (.leaf v {fun _ ↦ ⟨0, by omega⟩}))
@@ -445,36 +445,37 @@ theorem buildInsideCacheM_spec :
     omega
 
 /-- Compute `insideDist2` directly from a cached `in3` set without re-traversing subtrees. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def insideDist2Of3 {K : Finset V} (in3 : Finset (K → Fin 5)) : Finset (K → Fin 4) :=
   (in3.filter fun p ↦ vecMin (toNat5 p) ≤ 2).image fin5ToFin4
 
 /-- Compute `insideDist2Strict` directly from `in2` without re-traversing subtrees. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def insideDist2StrictOf2 {K : Finset V} (in2 : Finset (K → Fin 4)) : Finset (K → Fin 4) :=
   in2.filter fun p ↦ 1 ≤ vecMin (toNat4 p)
 
-/-- Cached `JoinCompat` predicate taking precomputed `in2L`, `in2R`, `in2SL`, `in2SR`. -/
-@[expose]
+/-- Cached `JoinCompat` predicate taking precomputed `in2L`, `in2SL`, `in2R`, `in2SR`. -/
+@[expose, nolint defsWithUnderscore]
 def JoinCompatCached {Kl Kr : Finset V} (in2L in2SL : Finset (Kl → Fin 4))
     (in2R in2SR : Finset (Kr → Fin 4)) (hbag : Kl = Kr)
     (I I₁ : EMDData Kl) (I₂ : EMDData Kr) : Prop :=
   let I₂' := castEMDData hbag.symm I₂
-  I₁.S_I = I.S_I ∧ I₂'.S_I = I.S_I ∧
-  I₁.D_ext ⊆ I.D_ext ∪ I₂'.D_int ∧
-  I₂'.D_ext ⊆ I.D_ext ∪ I₁.D_int ∧
-  I.D_int ⊆ I₁.D_int ∪ I₂'.D_int ∧
-  (∀ pq ∈ I.D_pair,
-    (pq.1 ∉ in2L ∨ pq ∈ I₁.D_pair ∨
-      SetResolvesVec I₂'.D_int (toNat4 pq.1) (toNat5 pq.2)) ∧
-    (castVec hbag pq.1 ∉ in2R ∨ pq ∈ I₂'.D_pair ∨
-      SetResolvesVec I₁.D_int (toNat4 pq.1) (toNat5 pq.2))) ∧
+  I₁.sI = I.sI ∧ I₂'.sI = I.sI ∧
+  I₁.dExt ⊆ I.dExt ∪ I₂'.dInt ∧
+  I₂'.dExt ⊆ I.dExt ∪ I₁.dInt ∧
+  I.dInt ⊆ I₁.dInt ∪ I₂'.dInt ∧
+  (∀ pq ∈ I.dPair,
+    (pq.1 ∉ in2L ∨ pq ∈ I₁.dPair ∨
+      SetResolvesVec I₂'.dInt (toNat4 pq.1) (toNat5 pq.2)) ∧
+    (castVec hbag pq.1 ∉ in2R ∨ pq ∈ I₂'.dPair ∨
+      SetResolvesVec I₁.dInt (toNat4 pq.1) (toNat5 pq.2))) ∧
   (∀ p₁ ∈ in2SL, ∀ p₂ ∈ in2SR,
-    (p₁, fin4ToFin5 (castVec hbag.symm p₂)) ∈ I₁.D_pair ∨
-    (castVec hbag.symm p₂, fin4ToFin5 p₁) ∈ I₂'.D_pair ∨
-    SetResolvesVec I.D_ext (toNat4 p₁) (toNat4 (castVec hbag.symm p₂)))
+    (p₁, fin4ToFin5 (castVec hbag.symm p₂)) ∈ I₁.dPair ∨
+    (castVec hbag.symm p₂, fin4ToFin5 p₁) ∈ I₂'.dPair ∨
+    SetResolvesVec I.dExt (toNat4 p₁) (toNat4 (castVec hbag.symm p₂)))
 
-instance decidable_joinCompatCached {Kl Kr : Finset V} (in2L in2SL : Finset (Kl → Fin 4))
+@[nolint defsWithUnderscore]
+instance instDecidableJoinCompatCached {Kl Kr : Finset V} (in2L in2SL : Finset (Kl → Fin 4))
     (in2R in2SR : Finset (Kr → Fin 4)) (hbag : Kl = Kr)
     (I I₁ : EMDData Kl) (I₂ : EMDData Kr) :
     Decidable (JoinCompatCached in2L in2SL in2R in2SR hbag I I₁ I₂) := by
@@ -484,9 +485,9 @@ instance decidable_joinCompatCached {Kl Kr : Finset V} (in2L in2SL : Finset (Kl 
       (@instDecidableAnd _ _ inferInstance (@instDecidableAnd _ _ inferInstance ?_)))))
   let _ : ∀ p₁ ∈ in2SL,
       Decidable (∀ p₂ ∈ in2SR,
-        (p₁, fin4ToFin5 (castVec hbag.symm p₂)) ∈ I₁.D_pair ∨
-        (castVec hbag.symm p₂, fin4ToFin5 p₁) ∈ (castEMDData hbag.symm I₂).D_pair ∨
-        SetResolvesVec I.D_ext (toNat4 p₁) (toNat4 (castVec hbag.symm p₂))) :=
+        (p₁, fin4ToFin5 (castVec hbag.symm p₂)) ∈ I₁.dPair ∨
+        (castVec hbag.symm p₂, fin4ToFin5 p₁) ∈ (castEMDData hbag.symm I₂).dPair ∨
+        SetResolvesVec I.dExt (toNat4 p₁) (toNat4 (castVec hbag.symm p₂))) :=
     fun _ _ ↦ Finset.decidableDforallFinset
   exact Finset.decidableDforallFinset
 
@@ -499,31 +500,32 @@ theorem joinCompatCached_iff {l r : NiceCliqueTree V} (hbag : l.bag = r.bag)
       JoinCompat l r hbag I I₁ I₂ := Iff.rfl
 
 /-- Cached `IntroCompat1` predicate taking precomputed `in2C`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def IntroCompat1Cached (v : V) (c : NiceCliqueTree V) (in2C : Finset (c.bag → Fin 4))
     (I : EMDData (insert v c.bag)) (I₁ : EMDData c.bag) : Prop :=
-  v ∉ I.S_I ∧
-  I₁.S_I = I.S_I ∧
-  I₁.D_ext ⊆ I.D_ext.image (projTrace v c) ∧
-  I.D_int ⊆ I₁.D_int.image (fun r ↦ extendVec r v true) ∧
-  (∀ pq ∈ I.D_pair,
+  v ∉ I.sI ∧
+  I₁.sI = I.sI ∧
+  I₁.dExt ⊆ I.dExt.image (projTrace v c) ∧
+  I.dInt ⊆ I₁.dInt.image (fun r ↦ extendVec r v true) ∧
+  (∀ pq ∈ I.dPair,
     if (pq.1 ⟨v, Finset.mem_insert_self v c.bag⟩).1 = 0 then
-      SetResolvesVec I₁.D_int (fun _ ↦ 1)
+      SetResolvesVec I₁.dInt (fun _ ↦ 1)
         (restrictVec (Finset.subset_insert v c.bag) (toNat5 pq.2))
     else
       if vecMin (toNat5 (restrictVec (Finset.subset_insert v c.bag) pq.2)) ≤
           vecMin (toNat4 (restrictVec (Finset.subset_insert v c.bag) pq.1)) + 1 then
         (restrictVec (Finset.subset_insert v c.bag) pq.1,
-          restrictVec (Finset.subset_insert v c.bag) pq.2) ∈ I₁.D_pair
+          restrictVec (Finset.subset_insert v c.bag) pq.2) ∈ I₁.dPair
       else
-        I₁.D_int.Nonempty) ∧
+        I₁.dInt.Nonempty) ∧
   (∀ p ∈ in2C,
-    (p, fun _ ↦ ⟨1, by omega⟩) ∈ I₁.D_pair ∨
-    SetResolvesVec I.D_ext
+    (p, fun _ ↦ ⟨1, by omega⟩) ∈ I₁.dPair ∨
+    SetResolvesVec I.dExt
       (extendVec (fun _ ↦ 1) v 0)
       (extendVec (toNat4 p) v (vecMin (toNat4 p) + 1)))
 
-instance decidable_introCompat1Cached (v : V) (c : NiceCliqueTree V)
+@[nolint defsWithUnderscore]
+instance instDecidableIntroCompat1Cached (v : V) (c : NiceCliqueTree V)
     (in2C : Finset (c.bag → Fin 4)) (I : EMDData (insert v c.bag)) (I₁ : EMDData c.bag) :
     Decidable (IntroCompat1Cached v c in2C I I₁) := by
   dsimp only [IntroCompat1Cached]
@@ -536,45 +538,46 @@ instance decidable_introCompat1Cached (v : V) (c : NiceCliqueTree V)
 theorem introCompat1Cached_iff (v : V) (c : NiceCliqueTree V)
     (I : EMDData (insert v c.bag)) (I₁ : EMDData c.bag) :
     IntroCompat1Cached v c (insideDist2Of3 (insideDist3 c)) I I₁ ↔ IntroCompat1 v c I I₁ :=
-  Iff.rfl
+  by rfl
 
 /-- Cached `ForgetCompat` predicate taking precomputed `in2C`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def ForgetCompatCached (v : V) (c : NiceCliqueTree V) (in2C : Finset (c.bag → Fin 4))
     (I : EMDData (c.bag.erase v)) (I₁ : EMDData c.bag) : Prop :=
-  (I₁.S_I = I.S_I ∨ I₁.S_I = insert v I.S_I) ∧
-  I₁.D_ext ⊆ I.D_ext.image (fun r ↦ extendErase v r true) ∧
-  (∀ r ∈ I.D_int,
-    extendErase v r false ∈ I₁.D_int ∨
-    extendErase v r true ∈ I₁.D_int ∨
-    (r = (fun _ ↦ false) ∧ extendErase v (fun _ ↦ true) false ∈ I₁.D_int)) ∧
-  (∀ pq ∈ I.D_pair, ∀ p' ∈ in2C,
+  (I₁.sI = I.sI ∨ I₁.sI = insert v I.sI) ∧
+  I₁.dExt ⊆ I.dExt.image (fun r ↦ extendErase v r true) ∧
+  (∀ r ∈ I.dInt,
+    extendErase v r false ∈ I₁.dInt ∨
+    extendErase v r true ∈ I₁.dInt ∨
+    (r = (fun _ ↦ false) ∧ extendErase v (fun _ ↦ true) false ∈ I₁.dInt)) ∧
+  (∀ pq ∈ I.dPair, ∀ p' ∈ in2C,
     restrictVec (Finset.erase_subset v c.bag) p' = pq.1 →
       if vecMin (toNat5 (forgetExtendOuter v c pq.2)) ≤ vecMin (toNat4 p') + 1 then
-        (p', forgetExtendOuter v c pq.2) ∈ I₁.D_pair
+        (p', forgetExtendOuter v c pq.2) ∈ I₁.dPair
       else
-        I₁.D_int.Nonempty)
+        I₁.dInt.Nonempty)
 
-instance decidable_forgetCompatCached (v : V) (c : NiceCliqueTree V)
+@[nolint defsWithUnderscore]
+instance instDecidableForgetCompatCached (v : V) (c : NiceCliqueTree V)
     (in2C : Finset (c.bag → Fin 4)) (I : EMDData (c.bag.erase v)) (I₁ : EMDData c.bag) :
     Decidable (ForgetCompatCached v c in2C I I₁) := by
   dsimp only [ForgetCompatCached]
   refine @instDecidableAnd _ _ inferInstance (@instDecidableAnd _ _ inferInstance
     (@instDecidableAnd _ _ inferInstance ?_))
-  let _ : ∀ pq ∈ I.D_pair,
+  let _ : ∀ pq ∈ I.dPair,
       Decidable (∀ p' ∈ in2C,
         restrictVec (Finset.erase_subset v c.bag) p' = pq.1 →
           if vecMin (toNat5 (forgetExtendOuter v c pq.2)) ≤ vecMin (toNat4 p') + 1 then
-            (p', forgetExtendOuter v c pq.2) ∈ I₁.D_pair
+            (p', forgetExtendOuter v c pq.2) ∈ I₁.dPair
           else
-            I₁.D_int.Nonempty) :=
+            I₁.dInt.Nonempty) :=
     fun _ _ ↦ Finset.decidableDforallFinset
   exact Finset.decidableDforallFinset
 
 theorem forgetCompatCached_iff (v : V) (c : NiceCliqueTree V)
     (I : EMDData (c.bag.erase v)) (I₁ : EMDData c.bag) :
     ForgetCompatCached v c (insideDist2Of3 (insideDist3 c)) I I₁ ↔ ForgetCompat v c I I₁ :=
-  Iff.rfl
+  by rfl
 
 end InsideCacheSection
 
@@ -586,7 +589,7 @@ variable {V : Type*} [LinearOrder V]
 
 /-- Explicit computable upper bound on the time to test a single compatibility condition on bags of
 size `≤ k` and look up the child DP value(s). -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def compatCheckCost (k : ℕ) : ℕ :=
   (k + 1) ^ 2 * (4 ^ k * 5 ^ k + 2 ^ k + 1) + 2 * alphaBound k + 4
 
@@ -605,7 +608,7 @@ theorem compatCheckCost_mono {k₁ k₂ : ℕ} (h : k₁ ≤ k₂) :
 
 /-- Explicit computable bound `f_inst(k)` for **Lemma `complexity_instance`** (`main.tex:793`):
 time to compute `emdDim G t I` for a single instance `I` given the child DP table(s). -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def instanceTimeBound (k : ℕ) : ℕ :=
   (alphaBound k + 1) * (alphaBound k + 1) * (compatCheckCost k + 2) + 4
 
@@ -619,15 +622,15 @@ theorem instanceTimeBound_mono {k₁ k₂ : ℕ} (h : k₁ ≤ k₂) :
   omega
 
 /-- Per-instance DP transition at a leaf node (`Lemma calcul_leaf`). -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def solveLeafInstanceM (v : V) (I : EMDData (NiceCliqueTree.leaf v).bag) : TimeM ℕ ℕ∞ :=
   addTime 4 <|
-    if I.S_I = ∅ ∧ I.D_int = ∅ ∧ I.D_pair = ∅ then TimeM.pure 0
-    else if I.S_I = {v} ∧ I.D_int ⊆ {fun _ ↦ false} then TimeM.pure 1
+    if I.sI = ∅ ∧ I.dInt = ∅ ∧ I.dPair = ∅ then TimeM.pure 0
+    else if I.sI = {v} ∧ I.dInt ⊆ {fun _ ↦ false} then TimeM.pure 1
     else TimeM.pure ⊤
 
 /-- Per-instance DP transition at a join node (`Lemma node_pair_main`). -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def solveJoinInstanceM {l r : NiceCliqueTree V}
     (in2L in2SL : Finset (l.bag → Fin 4)) (in2R in2SR : Finset (r.bag → Fin 4))
     (hbag : l.bag = r.bag)
@@ -639,12 +642,12 @@ def solveJoinInstanceM {l r : NiceCliqueTree V}
     minOverListM valR fun I₂ ↦
       addTime (compatCheckCost k) <|
         if JoinCompatCached in2L in2SL in2R in2SR hbag I I₁ I₂ then
-          TimeM.pure (lookupTable tabL I₁ + lookupTable tabR I₂ - (I.S_I.card : ℕ∞))
+          TimeM.pure (lookupTable tabL I₁ + lookupTable tabR I₂ - (I.sI.card : ℕ∞))
         else
           TimeM.pure ⊤
 
 /-- Per-instance DP transition at an introduce node (`Lemma node_introduce_main`). -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def solveIntroduceInstanceM (v : V) (c : NiceCliqueTree V)
     (in2C : Finset (c.bag → Fin 4))
     (valC : List (EMDData c.bag)) (tabC : List (EMDData c.bag × ℕ∞))
@@ -661,7 +664,7 @@ def solveIntroduceInstanceM (v : V) (c : NiceCliqueTree V)
       addTime 1 (TimeM.pure (minENat v1 v2))
 
 /-- Per-instance DP transition at a forget node (`Lemma node_forget_main`). -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def solveForgetInstanceM (v : V) (c : NiceCliqueTree V)
     (in2C : Finset (c.bag → Fin 4))
     (valC : List (EMDData c.bag)) (tabC : List (EMDData c.bag × ℕ∞))
@@ -675,6 +678,7 @@ def solveForgetInstanceM (v : V) (c : NiceCliqueTree V)
 theorem solveLeafInstanceM_time_le (v : V) (I : EMDData (NiceCliqueTree.leaf v).bag) :
     (solveLeafInstanceM v I).time ≤ instanceTimeBound 1 := by
   unfold solveLeafInstanceM instanceTimeBound
+  rcases I with ⟨sI, dInt, dExt, dPair⟩
   split_ifs <;> simp only [addTime_time, timeM_pure_time] <;> omega
 
 /-- **Lemma `complexity_instance` (`arXiv:2303.10646`, `main.tex:793-804`)** — join case. -/
@@ -693,7 +697,7 @@ theorem solveJoinInstanceM_time_le {l r : NiceCliqueTree V}
       (minOverListM valR fun I₂ ↦
         addTime (compatCheckCost k) <|
           if JoinCompatCached in2L in2SL in2R in2SR hbag I I₁ I₂ then
-            TimeM.pure (lookupTable tabL I₁ + lookupTable tabR I₂ - (I.S_I.card : ℕ∞))
+            TimeM.pure (lookupTable tabL I₁ + lookupTable tabR I₂ - (I.sI.card : ℕ∞))
           else TimeM.pure ⊤).time ≤ alphaBound k * (compatCheckCost k + 1) := by
     intro I₁ _
     refine (minOverListM_time_le (B := compatCheckCost k) fun I₂ _ ↦ ?_).trans
@@ -769,7 +773,7 @@ theorem solveForgetInstanceM_time_le (v : V) (c : NiceCliqueTree V)
 
 /-- Explicit per-node DP time bound `f_node(k)` (valid-instance filtering + DP table build +
 top-down `outsideDist3` propagation). -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def nodeTimeBound (k : ℕ) : ℕ :=
   (alphaBound k + 1) * (instanceTimeBound k + compatCheckCost k + 2) + 4 * 5 ^ k * (k + 1) + 8
 
@@ -787,7 +791,7 @@ theorem nodeTimeBound_mono {k₁ k₂ : ℕ} (h : k₁ ≤ k₂) :
   omega
 
 /-- Cached left-child `outsideDist3` set at a join node. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def outsideDist3JoinLeftCached {l r : NiceCliqueTree V}
     (hrVal : Finset (r.bag → Fin 5)) (out3 : Finset (l.bag → Fin 5)) : Finset (l.bag → Fin 5) :=
   out3 ∪ if h : l.bag = r.bag then
@@ -795,7 +799,7 @@ def outsideDist3JoinLeftCached {l r : NiceCliqueTree V}
   else ∅
 
 /-- Cached right-child `outsideDist3` set at a join node. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def outsideDist3JoinRightCached {l r : NiceCliqueTree V}
     (hlVal : Finset (l.bag → Fin 5)) (out3 : Finset (l.bag → Fin 5)) : Finset (r.bag → Fin 5) :=
   if h : l.bag = r.bag then
@@ -804,7 +808,7 @@ def outsideDist3JoinRightCached {l r : NiceCliqueTree V}
 
 /-- Bottom-up dynamic programming pass on an `InsideCache V t` with propagated `out3` set,
 returning `(validList, materializedTable)` in `TimeM ℕ`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def dpSubtreeM : {t : NiceCliqueTree V} → InsideCache V t → Finset (t.bag → Fin 5) →
     TimeM ℕ (List (EMDData t.bag) × List (EMDData t.bag × ℕ∞))
   | .leaf v, .leaf _ in3, out3 =>
@@ -1205,7 +1209,7 @@ theorem dpSubtreeM_spec {G : SimpleGraph V} (hG : G.Connected) :
 
 /-- Computable per-node complexity factor `f_IMD(ω)` for **Corollary `complexiteIMD`**
 (`arXiv:2303.10646`, `main.tex:806-812`). -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def imdNodeFactor (ω : ℕ) : ℕ :=
   insideStepCost ω + nodeTimeBound ω + alphaBound 1 + 2
 
@@ -1219,7 +1223,7 @@ theorem imdNodeFactor_mono {ω₁ ω₂ : ℕ} (h : ω₁ ≤ ω₂) :
 /-- **Algorithm `IMD` (`arXiv:2303.10646`, Section 3.3, `main.tex:767-773`)**: given a nice clique
 tree `T` rooted at `{r}`, computes the minimum size of a resolving set containing `r` in time
 `O(T.size * f(ω))` via bottom-up `insideDist3` caching and bottom-up EMD dynamic programming. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def imdAlgorithmM (T : NiceCliqueTree V) (r : V) : TimeM ℕ ℕ :=
   TimeM.bind (buildInsideCacheM T) fun ic ↦
     TimeM.bind (dpSubtreeM ic ∅) fun res ↦
@@ -1294,19 +1298,19 @@ theorem metricDim_eq_sInf_minResolvingContaining {V : Type*} [Finite V] [Nontriv
 
 /-- Computable FPT factor `f_clique(ω)` for **Theorem `thm:main`** parameterized by clique number
 `ω = G.cliqueNum`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def mainFPTClique (ω : ℕ) : ℕ :=
   3 * ω * imdNodeFactor ω
 
 /-- Computable FPT factor `f_tw(tw)` for **Theorem `thm:main`** parameterized by treewidth
 `tw = G.treewidth`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def mainFPTTreewidth (tw : ℕ) : ℕ :=
   mainFPTClique (tw + 1)
 
 /-- Per-root step of `metricDimensionChordalM`: builds a nice clique tree rooted at `{r}` and runs
 `imdAlgorithmM`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def metricDimensionChordalStep {V : Type*} [Fintype V] [LinearOrder V]
     (σ : Fin (Fintype.card V) ≃ V) (adj : Fin (Fintype.card V) → List (Fin (Fintype.card V)))
     (bag : Fin (Fintype.card V) → Finset V) (r : V) : TimeM ℕ ℕ :=
@@ -1317,7 +1321,7 @@ dimension of any finite connected chordal graph `G` in `TimeM ℕ` time
 `O(n^3 + n^2 * f(tw))`. Handles `|V| ≤ 1` in `O(1)` (returning `0`), and for `|V| ≥ 2` computes a
 PEO once (`buildPEOM`), precomputes the PEO clique tree once (`precomputePEOTreeM`), and runs
 `buildNiceCliqueTreeAtM` + `imdAlgorithmM` for each vertex `r : V`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def metricDimensionChordalM {V : Type*} [Fintype V] [LinearOrder V]
     (G : SimpleGraph V) [DecidableRel G.Adj] : TimeM ℕ ℕ :=
   if Fintype.card V ≤ 1 then
@@ -1331,7 +1335,7 @@ def metricDimensionChordalM {V : Type*} [Fintype V] [LinearOrder V]
 /-- **Main FPT decision algorithm (`arXiv:2303.10646`, Theorem `thm:main`, `main.tex:128-130`)**:
 decides whether `G.metricDim ≤ k` on any finite connected chordal graph `G` in `TimeM ℕ` time
 `O(n^3 + n^2 * f(tw))`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def decideMetricDimensionChordalM {V : Type*} [Fintype V] [LinearOrder V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (k : ℕ) : TimeM ℕ Bool :=
   TimeM.bind (metricDimensionChordalM G) fun d ↦

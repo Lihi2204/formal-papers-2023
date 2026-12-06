@@ -96,7 +96,7 @@ Example 1 intercept formula and `1 ≤ N` condition:
   `Papers.arxiv_2307_11134.exists_oneStep_tight_fin3`.
 -/
 
-@[expose] public section
+public section
 
 open Set BigOperators Optimization
 open scoped InnerProductSpace
@@ -349,7 +349,7 @@ section LongStepConstruction
 
 /-- Recursive weight sequence `γ_k` for the long-step hard instance: `γ_0 = γ_1 = 1` and
 `γ_{k + 1} = γ_k * √(1 - 1 / s_{N + 1 - k} ^ 4)` for `1 ≤ k`. -/
-noncomputable def longStepGamma (N : ℕ) : ℕ → ℝ
+@[expose] noncomputable def longStepGamma (N : ℕ) : ℕ → ℝ
   | 0 => 1
   | 1 => 1
   | k + 2 => longStepGamma N (k + 1) * Real.sqrt (1 - 1 / (stdRecipStepSeq (N - k)) ^ 4)
@@ -436,7 +436,8 @@ theorem sum_longStepGamma_sq_div_pow_four_add (N : ℕ) {k : ℕ} (hk : 1 ≤ k)
       (longStepGamma N m) ^ 2 by ring, ih]
 
 /-- Slopes `ξ^k ∈ EuclideanSpace ℝ (Fin (N + 1))` of the long-step hard instance (`ξ^0 = 0`). -/
-noncomputable def longStepSlope (N : ℕ) (h : ℝ) (k : ℕ) : EuclideanSpace ℝ (Fin (N + 1)) :=
+@[expose] noncomputable def longStepSlope (N : ℕ) (h : ℝ) (k : ℕ) :
+    EuclideanSpace ℝ (Fin (N + 1)) :=
   if k = 0 then 0
   else WithLp.toLp 2 fun j : Fin (N + 1) ↦
     if j.1 = 0 then 1 / (h * (stdRecipStepSeq (N + 1)) ^ 2)
@@ -672,7 +673,7 @@ private lemma sum_longStep_gamma_sq_mul_eq {N m : ℕ} (hm1 : 1 ≤ m) (hmN : m 
 
 /-- Iterates `z^k ∈ EuclideanSpace ℝ (Fin (N + 1))` of the long-step hard instance (`z^0 = 0`,
 `z^1 = e_0`, `z^{k + 1} = z^k - h • ξ^k`). -/
-noncomputable def longStepIter (N : ℕ) (h : ℝ) (k : ℕ) : EuclideanSpace ℝ (Fin (N + 1)) :=
+@[expose] noncomputable def longStepIter (N : ℕ) (h : ℝ) (k : ℕ) : EuclideanSpace ℝ (Fin (N + 1)) :=
   if k = 0 then 0
   else EuclideanSpace.single 0 (1 : ℝ) - h • ∑ i ∈ Finset.Icc 1 (k - 1), longStepSlope N h i
 
@@ -704,7 +705,7 @@ theorem longStepIter_succ {N : ℕ} {h : ℝ} {k : ℕ} (hk : 1 ≤ k) :
 
 /-- Corrected intercept sequence `f^k := ⟪ξ^k, z^k⟫_ℝ` of the long-step max-affine instance
 (`f^0 = 0`). -/
-noncomputable def longStepIntercept (N : ℕ) (h : ℝ) (k : ℕ) : ℝ :=
+@[expose] noncomputable def longStepIntercept (N : ℕ) (h : ℝ) (k : ℕ) : ℝ :=
   if k = 0 then 0
   else 1 / (h * (stdRecipStepSeq (N + 1)) ^ 2) - ((k : ℝ) - 1) * h +
     h * (1 - 1 / (h ^ 2 * (stdRecipStepSeq (N + 1)) ^ 4)) *
@@ -888,7 +889,7 @@ theorem inner_longStepSlope_longStepIter_lt {N : ℕ} {h : ℝ} (hN : 1 ≤ N)
 
 /-- Support max-affine objective `longStepObj N h x = max_{0 ≤ j ≤ N + 1} ⟪ξ^j, x⟫_ℝ` of the
 long-step hard instance on `EuclideanSpace ℝ (Fin (N + 1))`. -/
-noncomputable def longStepObj (N : ℕ) (h : ℝ) : EuclideanSpace ℝ (Fin (N + 1)) → ℝ :=
+@[expose] noncomputable def longStepObj (N : ℕ) (h : ℝ) : EuclideanSpace ℝ (Fin (N + 1)) → ℝ :=
   TauCeti.maxAffineFun Finset.univ Finset.univ_nonempty (fun _ ↦ (0 : ℝ))
     (fun j : Fin (N + 2) ↦ longStepSlope N h j.1) (fun _ ↦ 0)
 

@@ -53,23 +53,23 @@ axioms.
 
 ## Source correspondence
 
-- `\label{def-plast}`: `isECPlasticSpace_iff_bijective_isNoncontractive`,
+- Definition 1.1 (`main.tex`, lines 100–101): `isECPlasticSpace_iff_bijective_isNoncontractive`,
   `isECPlasticSpace_iff_expand_contract`
-- `\label{def-str-plast}`: `isStronglyPlasticSpace_iff_expand_contract`,
+- Definition 1.2 (`main.tex`, lines 105–106): `isStronglyPlasticSpace_iff_expand_contract`,
   `isStronglyPlasticSpace_iff_isNoncontractive_isometry`,
   `self_expand_contract_iff_isNoncontractive_isometry`
-- `\label{example1-not-str-plast}`: `HilbertSeq`, `HilbertUnitBall`, `hilbertBallShift`,
+- Example 1.3 (`main.tex`, lines 112–123): `HilbertSeq`, `HilbertUnitBall`, `hilbertBallShift`,
   `isNoncontractive_hilbertBallShift`, `dist_hilbertZero_hilbertBasisZero`,
   `dist_hilbertBallShift_hilbertZero_hilbertBasisZero`, `isMetricExpansion_hilbertBallShift`,
   `not_isometry_hilbertBallShift`, `isECPlasticSpace_hilbertUnitBall`,
   `not_isStronglyPlasticSpace_hilbertUnitBall`,
   `hilbertUnitBall_ecPlastic_and_not_stronglyPlastic`
-- `\label{def-str-un-plast}`: `isUniformlyStronglyPlasticSpace_iff_forall_eps`,
+- Definition 1.4 (`main.tex`, lines 127–135): `isUniformlyStronglyPlasticSpace_iff_forall_eps`,
   `isUniformlyECPlasticSpace_iff_forall_eps`
-- `\label{def-plast-pair}`: `isECPlasticPair_iff_bijective_isNoncontractive`,
+- Definition 1.5 (`main.tex`, lines 139–140): `isECPlasticPair_iff_bijective_isNoncontractive`,
   `isECPlasticPair_iff_expand_contract`, `isStronglyPlasticPair_iff_isNoncontractive_isometry`,
   `isStronglyPlasticPair_iff_expand_contract`
-- `\label{def-str-un-plast-pairs}`: `plasticityModulus_eq_sSup_bijective_defects`,
+- Definition 1.6 (`main.tex`, lines 146–149): `plasticityModulus_eq_sSup_bijective_defects`,
   `strongPlasticityModulus_eq_sSup_map_defects`, `isUniformlyECPlasticPair_iff_modulus_pos`,
   `isUniformlyECPlasticPair_iff_forall_eps`, `isUniformlyStronglyPlasticPair_iff_modulus_pos`,
   `isUniformlyStronglyPlasticPair_iff_forall_eps`

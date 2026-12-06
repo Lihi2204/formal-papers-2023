@@ -62,7 +62,7 @@ See `README.md#formalization-notes` for full discussion and `PermutationInvarian
 (`repaired_prop1_*`, `repaired_prop2_*`) for the repaired theorems.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2305_02685
 
@@ -75,9 +75,10 @@ section CounterexampleModel
 
 /-- Finite sample space $\Omega = (\mathrm{Fin}\,2 \times \mathrm{Fin}\,2)^2$ for two i.i.d.
 trials of $(U, W) \in \mathrm{Fin}\,2 \times \mathrm{Fin}\,2$. -/
-abbrev CounterexampleSampleSpace := (Fin 2 × Fin 2) × (Fin 2 × Fin 2)
+@[nolint defsWithUnderscore] abbrev CounterexampleSampleSpace := (Fin 2 × Fin 2) × (Fin 2 × Fin 2)
 
 /-- Uniform probability measure $\mu$ on $\Omega = (\mathrm{Fin}\,2 \times \mathrm{Fin}\,2)^2$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def counterexampleMeasure : Measure CounterexampleSampleSpace :=
   uniformOn Set.univ
 
@@ -94,6 +95,7 @@ instance isProbabilityMeasure_counterexampleMeasure :
 
 /-- Single-trial transformation $(u, w) \mapsto (X(u, w), Y(u, w))$ with
 $X(u, w) = (u, u \oplus w)$ and $Y(u, w) = u \in \mathbb{R}$. -/
+@[expose, nolint defsWithUnderscore]
 def counterexampleTrial (uw : Fin 2 × Fin 2) : (Fin 2 × Fin 2) × ℝ :=
   ((uw.1, if uw.1 = uw.2 then (0 : Fin 2) else 1), (uw.1.val : ℝ))
 
@@ -104,6 +106,7 @@ lemma counterexampleTrial_def (uw : Fin 2 × Fin 2) :
 
 /-- Single-trial law $\nu$ of $(X, Y)$ obtained by pushing forward the uniform distribution on
 $\mathrm{Fin}\,2 \times \mathrm{Fin}\,2$ along `counterexampleTrial`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def counterexampleTrialLaw : Measure ((Fin 2 × Fin 2) × ℝ) :=
   (uniformOn (Set.univ : Set (Fin 2 × Fin 2))).map counterexampleTrial
 
@@ -123,6 +126,7 @@ instance isProbabilityMeasure_counterexampleTrialLaw :
 
 /-- Two-trial sample $Z : \mathrm{Fin}\,2 \to \Omega \to (\mathrm{Fin}\,2 \times \mathrm{Fin}\,2)
 \times \mathbb{R}$ applying `counterexampleTrial` to the two coordinates of $\omega \in \Omega$. -/
+@[expose, nolint defsWithUnderscore]
 def counterexampleSample (i : Fin 2) (ω : CounterexampleSampleSpace) :
     (Fin 2 × Fin 2) × ℝ :=
   counterexampleTrial (if i = 0 then ω.1 else ω.2)
@@ -132,6 +136,7 @@ lemma counterexampleSample_def (i : Fin 2) (ω : CounterexampleSampleSpace) :
   rfl
 
 /-- Predictor function $f_0(x_1, x_2) = (x_2 : \mathbb{R})$ extracting the XOR bit $u \oplus w$. -/
+@[expose, nolint defsWithUnderscore]
 def counterexamplePredictor (x : Fin 2 × Fin 2) : ℝ :=
   (x.2.val : ℝ)
 
@@ -140,6 +145,7 @@ lemma counterexamplePredictor_def (x : Fin 2 × Fin 2) :
   rfl
 
 /-- Singleton predictor class $\mathcal{F} = \{f_0\}$. -/
+@[expose, nolint defsWithUnderscore]
 def counterexampleClass : Set ((Fin 2 × Fin 2) → ℝ) :=
   {counterexamplePredictor}
 
@@ -330,10 +336,10 @@ end CounterexampleModel
 section CounterexampleProofs
 
 /-- First canonical sample configuration $\omega_1 = ((0, 0), (1, 0)) \in \Omega$. -/
-def omegaOne : CounterexampleSampleSpace := ((0, 0), (1, 0))
+@[expose, nolint defsWithUnderscore] def omegaOne : CounterexampleSampleSpace := ((0, 0), (1, 0))
 
 /-- Second canonical sample configuration $\omega_2 = ((1, 0), (0, 0)) \in \Omega$. -/
-def omegaTwo : CounterexampleSampleSpace := ((1, 0), (0, 0))
+@[expose, nolint defsWithUnderscore] def omegaTwo : CounterexampleSampleSpace := ((1, 0), (0, 0))
 
 instance instFiniteCounterexampleClass : Finite counterexampleClass :=
   Set.finite_singleton counterexamplePredictor
@@ -365,11 +371,13 @@ private lemma measurable_empiricalPredictorPair {Ω 𝒳 : Type*} [MeasurableSpa
 /-- Reference empirical predictor measure
 $P_2^X = \frac{1}{2}\delta_{(0,0)} + \frac{1}{2}\delta_{(1,1)}$ realized at
 $\omega_1 = ((0, 0), (1, 0))$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def counterexampleRefPredMeasure : ProbabilityMeasure (Fin 2 × Fin 2) :=
   empiricalPredictorMeasure (fun i ω ↦ (counterexampleSample i ω).1) omegaOne
 
 /-- Reference empirical response measure $P_2^Y = \frac{1}{2}\delta_0 + \frac{1}{2}\delta_1$
 realized at $\omega_1 = ((0, 0), (1, 0))$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def counterexampleRefRespMeasure : ProbabilityMeasure ℝ :=
   empiricalResponseMeasure (fun i ω ↦ (counterexampleSample i ω).2) omegaOne
 
@@ -686,7 +694,7 @@ private lemma not_condDistrib_ae_eq_of_refAtom_sep {γ : Type*} [MeasurableSpace
   rw [hlhs, hrhs, measure_empty] at heq
   exact hx₀ (by rw [empiricalPair_preimage_eq]; exact heq.symm)
 
-/-- **Refutation of Literal Proposition 1 (`\label{perminvariance}`, Predictor-Response Pair)**:
+/-- **Refutation of Literal Proposition 1 (`main.tex`, line 284, Predictor-Response Pair)**:
 Even though `counterexampleSample` is i.i.d. and $H_0$ holds, for $i = 0$ and
 $\tau = \mathrm{swap}(0, 1)$, the conditional distribution of $(f_0(X_0), Y_{\tau(0)})$ given
 $(P_2^X, P_2^Y)$ is NOT almost surely equal to that of $(f_0(X_0), Y_0)$. -/
@@ -717,7 +725,7 @@ theorem not_literal_prop1_condDistrib_pair :
         counterexamplePredictor]
 
 /-- **Refutation of Literal Proposition 1
-(`\label{perminvariance}`, Family Form `\eqref{eq:jointconddist}`)**:
+(`main.tex`, line 284, Family Form Eq. (2))**:
 The conditional distribution of the $\mathcal{F}$-indexed family
 $\big((f(X_0), Y_{\tau(0)})\big)_{f \in \mathcal{F}}$ given $(P_2^X, P_2^Y)$ differs between
 $\tau = \mathrm{swap}(0, 1)$ and $\tau = 1$ on a set of strictly positive pushforward measure. -/

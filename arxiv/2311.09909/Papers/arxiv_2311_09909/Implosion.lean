@@ -65,7 +65,7 @@ dynamics satisfying the inviscid Burgers equation in planar, cylindrical and sph
   in `isSonicPoint_implosionProfileCylindrical` and `isSonicPoint_implosionProfileSpherical`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2311_09909
 
@@ -122,7 +122,7 @@ lemma neg_half_dimIndex_spherical :
 
 /-- Closed-form spherical (`j = 2`, `\theta = -1`) self-similar implosion profile
 `\phi(\zeta) = 2 / \zeta`. -/
-noncomputable def implosionProfileSpherical (ζ : ℝ) : ℝ :=
+@[expose] noncomputable def implosionProfileSpherical (ζ : ℝ) : ℝ :=
   2 / ζ
 
 lemma implosionProfileSpherical_def :
@@ -148,7 +148,7 @@ theorem implosionProfileSpherical_isSimilarityODE {ζ : ℝ} (hζ : ζ ≠ 0) (h
       (hasDerivAt_const ζ (2 : ℝ)).div (hasDerivAt_id ζ) hζ
     convert h1 using 1
     ring
-  rw [isSimilarityODE_def, hd.deriv, similarityODE_rhs_apply, implosionProfileSpherical_apply]
+  rw [isSimilarityODE_def, hd.deriv, similarityODERhs_apply, implosionProfileSpherical_apply]
   have hsub : 2 / ζ - ζ ≠ 0 := by
     intro h0
     have hmul : (2 / ζ - ζ) * ζ = 0 := by rw [h0, zero_mul]
@@ -163,7 +163,7 @@ theorem implosionProfileSpherical_isSimilarityODE {ζ : ℝ} (hζ : ζ ≠ 0) (h
 
 /-- Closed-form cylindrical (`j = 1`, `\theta = -1/2`) self-similar implosion profile
 `\phi(\zeta) = 2 / \sqrt{\zeta}`. -/
-noncomputable def implosionProfileCylindrical (ζ : ℝ) : ℝ :=
+@[expose] noncomputable def implosionProfileCylindrical (ζ : ℝ) : ℝ :=
   2 / Real.sqrt ζ
 
 lemma implosionProfileCylindrical_def :
@@ -204,7 +204,7 @@ theorem implosionProfileCylindrical_isSimilarityODE {ζ : ℝ} (hζ : 0 < ζ)
   have hneg_exp : ζ ^ (-(1 / 2 : ℝ) - 1) = (ζ * Real.sqrt ζ)⁻¹ := by
     have heq : -(1 / 2 : ℝ) - 1 = -((3 : ℝ) / 2) := by norm_num
     rw [heq, Real.rpow_neg hζ.le, hrpow_three_halves]
-  rw [isSimilarityODE_def, hd.deriv, hneg_exp, similarityODE_rhs_apply,
+  rw [isSimilarityODE_def, hd.deriv, hneg_exp, similarityODERhs_apply,
     implosionProfileCylindrical_apply]
   have h2_ne : 2 - ζ * Real.sqrt ζ ≠ 0 := by
     intro h0
@@ -221,7 +221,7 @@ theorem implosionProfileCylindrical_isSimilarityODE {ζ : ℝ} (hζ : 0 < ζ)
 
 /-- Exact sonic / saddle-point similarity coordinate `\zeta^* = 2^{1/2}` for spherical implosion.
 -/
-noncomputable def sphericalSonicCoord : ℝ :=
+@[expose] noncomputable def sphericalSonicCoord : ℝ :=
   2 ^ ((1 : ℝ) / 2)
 
 lemma sphericalSonicCoord_def :
@@ -264,7 +264,7 @@ theorem isSonicPoint_implosionProfileSpherical :
 
 /-- Exact sonic / saddle-point similarity coordinate `\zeta^* = 2^{2/3}` for cylindrical
 implosion. -/
-noncomputable def cylindricalSonicCoord : ℝ :=
+@[expose] noncomputable def cylindricalSonicCoord : ℝ :=
   2 ^ ((2 : ℝ) / 3)
 
 lemma cylindricalSonicCoord_def :
@@ -390,6 +390,7 @@ theorem limitingCharacteristic_is_characteristic {X φ : ℝ → ℝ} {ζ t : �
 
 /-- Self-similar spherical (`j = 2`, `\theta = -1`, `N = 1/2`) imploding shock trajectory
 `X(t) = (-2B)^{1/2} (-t)^{1/2}` for `B < 0` and `t \le 0`. -/
+@[expose]
 noncomputable def sphericalImplosionTrajectory (B t : ℝ) : ℝ :=
   powerLawShockTrajectory ((-2 * B) ^ ((1 : ℝ) / 2)) ((1 : ℝ) / 2) (-t)
 
@@ -502,6 +503,7 @@ theorem isBurgersFickettSolution_sphericalImplosion {B t x : ℝ}
 
 /-- Spherical implosion characteristic curve `x_c(t) = \sqrt{x_0^2 + 4 B (t - t_0)}` through
 `(t_0, x_0)`. -/
+@[expose]
 noncomputable def sphericalImplosionCharacteristic (B x₀ t₀ t : ℝ) : ℝ :=
   Real.sqrt (x₀ ^ 2 + 4 * B * (t - t₀))
 
@@ -639,6 +641,7 @@ theorem sphericalImplosionCharacteristic_avoids_shock {B x₀ t₀ t : ℝ}
 
 /-- Self-similar cylindrical (`j = 1`, `\theta = -1/2`, `N = 2/3`) imploding shock trajectory
 `X(t) = (-(3/2) B)^{2/3} (-t)^{2/3}` for `B < 0` and `t \le 0`. -/
+@[expose]
 noncomputable def cylindricalImplosionTrajectory (B t : ℝ) : ℝ :=
   powerLawShockTrajectory ((-(3 / 2 : ℝ) * B) ^ ((2 : ℝ) / 3)) ((2 : ℝ) / 3) (-t)
 
@@ -756,6 +759,7 @@ theorem isBurgersFickettSolution_cylindricalImplosion {B t x : ℝ}
 
 /-- Cylindrical implosion characteristic curve
 `x_c(t) = (x_0^{3/2} + 3 B (t - t_0))^{2/3}` through `(t_0, x_0)`. -/
+@[expose]
 noncomputable def cylindricalImplosionCharacteristic (B x₀ t₀ t : ℝ) : ℝ :=
   (x₀ ^ ((3 : ℝ) / 2) + 3 * B * (t - t₀)) ^ ((2 : ℝ) / 3)
 

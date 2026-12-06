@@ -35,13 +35,13 @@ orthogonal symmetrizer `P_{\mathrm{sym}}`, and single- and multi-vector contract
 
 ## Main declarations
 
-- `Papers.«arxiv-2301.11678».Tensor`, `Papers.«arxiv-2301.11678».castOrder`,
-  `Papers.«arxiv-2301.11678».permAct`, `Papers.«arxiv-2301.11678».IsSymmetric`,
-  `Papers.«arxiv-2301.11678».symTensorSubmodule`, `Papers.«arxiv-2301.11678».symmetrize`,
-  `Papers.«arxiv-2301.11678».symmetrizeCLM`.
-- `Papers.«arxiv-2301.11678».applyVec`, `Papers.«arxiv-2301.11678».applyVecRight`,
-  `Papers.«arxiv-2301.11678».applyVecCLM`, `Papers.«arxiv-2301.11678».contractVecPow`,
-  `Papers.«arxiv-2301.11678».applyVec_castOrder_contractVecPow`.
+- `Papers.arxiv_2301_11678.Tensor`, `Papers.arxiv_2301_11678.castOrder`,
+  `Papers.arxiv_2301_11678.permAct`, `Papers.arxiv_2301_11678.IsSymmetric`,
+  `Papers.arxiv_2301_11678.symTensorSubmodule`, `Papers.arxiv_2301_11678.symmetrize`,
+  `Papers.arxiv_2301_11678.symmetrizeCLM`.
+- `Papers.arxiv_2301_11678.applyVec`, `Papers.arxiv_2301_11678.applyVecRight`,
+  `Papers.arxiv_2301_11678.applyVecCLM`, `Papers.arxiv_2301_11678.contractVecPow`,
+  `Papers.arxiv_2301_11678.applyVec_castOrder_contractVecPow`.
 
 ## Source correspondence
 

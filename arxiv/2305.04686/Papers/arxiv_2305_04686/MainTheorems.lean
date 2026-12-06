@@ -208,8 +208,10 @@ theorem aistleitner_weimar_star_discrepancy {Ω : Type*} [MeasurableSpace Ω]
 
 /-- **Main star discrepancy bound** (Section 1, Theorem 4): for an i.i.d. uniform
 double-infinite matrix `X` and `α, β > 1` with `(ζ(α) - 1)(ζ(β) - 1) < 1`, the simultaneous
-star discrepancy bound holds for all `s ≥ 1`, `N ≥ 2` with `B = 178` and `A_s = constAStar s`
-(`constAStar 2 ≤ 942`, uniformly `≤ 942` for `s ≥ 2`, strictly decreasing on `1 ≤ s ≤ 101`) with
+star discrepancy bound holds for all `s ≥ 1`, `N ≥ 2` (the natural domain where `ln(log₂ N)` is
+defined, matching Theorem 2 and the Section 2 dyadic proof; `main.tex` uses `ℕ = {1, 2, ...}`)
+with `B = 178` (`constB < 178`) and `A_s = constAStar s` (`constAStar 2 ≤ 942`, uniformly
+`≤ 942` for `s ≥ 2`, strictly decreasing on `1 ≤ s ≤ 101`, increasing at `101 → 102`) with
 probability strictly exceeding `1 - (ζ(α) - 1)(ζ(β) - 1)`. -/
 theorem star_discrepancy_double_infinite {Ω : Type*} [MeasurableSpace Ω]
     {X : ℕ → ℕ → Ω → ℝ} {P : Measure Ω} (hX : IsDoubleInfiniteUniform X P)
@@ -249,11 +251,13 @@ theorem star_discrepancy_double_infinite_monotone {Ω : Type*} [MeasurableSpace 
 
 /-! ### 5. Main Extreme Discrepancy Bound (Theorem 5) -/
 
-/-- **Main extreme discrepancy bound** (Section 1, Theorem 5): for an i.i.d.
-uniform double-infinite matrix `X` and `α, β > 1` with `(ζ(α) - 1)(ζ(β) - 1) < 1`, the
-simultaneous extreme discrepancy bound holds for all `s ≥ 1`, `N ≥ 2` with `B = 178` and
-`A_s = constAExt s` (`constAExt s ≤ 2548` for all `s ≥ 1`, strictly decreasing on `1 ≤ s ≤ 101`)
-with probability strictly exceeding `1 - (ζ(α) - 1)(ζ(β) - 1)`. -/
+/-- **Main extreme discrepancy bound** (Section 1, Theorem 5): for an i.i.d. uniform
+double-infinite matrix `X` and `α, β > 1` with `(ζ(α) - 1)(ζ(β) - 1) < 1`, the simultaneous
+extreme discrepancy bound holds for all `s ≥ 1`, `N ≥ 2` (the natural domain where `ln(log₂ N)`
+is defined, matching Theorem 2 and the Section 2 dyadic proof; `main.tex` uses `ℕ = {1, 2, ...}`)
+with `B = 178` (`constB < 178`) and `A_s = constAExt s` (`constAExt s ≤ 2548` for all `s ≥ 1`,
+strictly decreasing on `1 ≤ s ≤ 101`, increasing at `101 → 102`) with probability strictly
+exceeding `1 - (ζ(α) - 1)(ζ(β) - 1)`. -/
 theorem extreme_discrepancy_double_infinite {Ω : Type*} [MeasurableSpace Ω]
     {X : ℕ → ℕ → Ω → ℝ} {P : Measure Ω} (hX : IsDoubleInfiniteUniform X P)
     {α β : ℝ} (hα : 1 < α) (hβ : 1 < β)

@@ -89,7 +89,7 @@ theorem deltaMap_def (S : SigmaTauAlgebra K A I) (a : I) :
 /-- Evaluating `S.deltaMap a` at `f` yields `S.tau a f - S.sigma a f`. -/
 @[simp] theorem deltaMap_apply (S : SigmaTauAlgebra K A I) (a : I) (f : A) :
     S.deltaMap a f = S.tau a f - S.sigma a f := by
-  rw [deltaMap_def, Papers.arxiv_2304_08918.deltaMap_apply]
+  rw [S.deltaMap_def, Papers.arxiv_2304_08918.deltaMap_apply]
 
 end DeltaMap
 
@@ -120,7 +120,7 @@ theorem tangentVec_apply (S : SigmaTauAlgebra K A I) (a : I) (f : A) :
 /-- Membership in `S.tangentSpace` is membership in the `K`-span of `{S.der a}`. -/
 @[simp] theorem mem_tangentSpace_iff (S : SigmaTauAlgebra K A I) (φ : A →ₗ[K] A) :
     φ ∈ S.tangentSpace ↔ φ ∈ Submodule.span K (Set.range fun a : I ↦ (S.der a : A →ₗ[K] A)) :=
-  Iff.rfl
+  by rfl
 
 /-- Every generator `(S.der a : A →ₗ[K] A)` belongs to `S.tangentSpace`. -/
 theorem tangentVec_mem_tangentSpace (S : SigmaTauAlgebra K A I) (a : I) :
@@ -169,11 +169,11 @@ def IsRegular (S : SigmaTauAlgebra K A I) : Prop :=
 
 /-- Definitional characterization of `SigmaTauAlgebra.IsRegular`. -/
 theorem isRegular_def (S : SigmaTauAlgebra K A I) :
-    S.IsRegular ↔ ∀ a : I, IsRegularPair (S.sigma a) (S.tau a) := Iff.rfl
+    S.IsRegular ↔ ∀ a : I, IsRegularPair (S.sigma a) (S.tau a) := by rfl
 
 /-- Characterization of `SigmaTauAlgebra.IsRegular`. -/
 @[simp] theorem isRegular_iff (S : SigmaTauAlgebra K A I) :
-    S.IsRegular ↔ ∀ a : I, IsRegularPair (S.sigma a) (S.tau a) := Iff.rfl
+    S.IsRegular ↔ ∀ a : I, IsRegularPair (S.sigma a) (S.tau a) := by rfl
 
 /-- A $(\sigma,\tau)$-algebra is *strongly regular* if $(\sigma_a, \tau_a)$ is a strongly regular
 pair for every `a : I` (Definition 4.3). -/
@@ -182,11 +182,11 @@ def IsStronglyRegular (S : SigmaTauAlgebra K A I) : Prop :=
 
 /-- Definitional characterization of `SigmaTauAlgebra.IsStronglyRegular`. -/
 theorem isStronglyRegular_def (S : SigmaTauAlgebra K A I) :
-    S.IsStronglyRegular ↔ ∀ a : I, IsStronglyRegularPair (S.sigma a) (S.tau a) := Iff.rfl
+    S.IsStronglyRegular ↔ ∀ a : I, IsStronglyRegularPair (S.sigma a) (S.tau a) := by rfl
 
 /-- Characterization of `SigmaTauAlgebra.IsStronglyRegular`. -/
 @[simp] theorem isStronglyRegular_iff (S : SigmaTauAlgebra K A I) :
-    S.IsStronglyRegular ↔ ∀ a : I, IsStronglyRegularPair (S.sigma a) (S.tau a) := Iff.rfl
+    S.IsStronglyRegular ↔ ∀ a : I, IsStronglyRegularPair (S.sigma a) (S.tau a) := by rfl
 
 /-- Every strongly regular $(\sigma,\tau)$-algebra is regular. -/
 theorem IsStronglyRegular.isRegular {S : SigmaTauAlgebra K A I} (h : S.IsStronglyRegular) :
@@ -196,7 +196,8 @@ theorem IsStronglyRegular.isRegular {S : SigmaTauAlgebra K A I} (h : S.IsStrongl
 regular. -/
 theorem isRegular_of_ne_of_isDomain [IsDomain A] (S : SigmaTauAlgebra K A I)
     (hne : ∀ a : I, S.sigma a ≠ S.tau a) : S.IsRegular :=
-  fun a ↦ IsRegularPair.of_ne_of_isDomain (hne a)
+  show ∀ a : I, IsRegularPair (S.sigma a) (S.tau a) from
+    fun a ↦ IsRegularPair.of_ne_of_isDomain (hne a)
 
 end RingProps
 
@@ -209,11 +210,11 @@ def IsSymmetric (S : SigmaTauAlgebra K A I) : Prop := ∀ a : I, (S.der a).IsSym
 
 /-- Definitional characterization of `SigmaTauAlgebra.IsSymmetric`. -/
 theorem isSymmetric_def (S : SigmaTauAlgebra K A I) :
-    S.IsSymmetric ↔ ∀ a : I, (S.der a).IsSymmetric := Iff.rfl
+    S.IsSymmetric ↔ ∀ a : I, (S.der a).IsSymmetric := by rfl
 
 /-- Characterization of `SigmaTauAlgebra.IsSymmetric`. -/
 @[simp] theorem isSymmetric_iff (S : SigmaTauAlgebra K A I) :
-    S.IsSymmetric ↔ ∀ a : I, (S.der a).IsSymmetric := Iff.rfl
+    S.IsSymmetric ↔ ∀ a : I, (S.der a).IsSymmetric := by rfl
 
 end SemiringProps
 
@@ -828,6 +829,24 @@ theorem not_free_matrixProjModule {N : ℕ} (hN : 2 ≤ N) {v₀ : Fin N → ℂ
     ¬ Module.Free (Matrix (Fin N) (Fin N) ℂ)
       (matrixProjModule (Matrix.vecMulVec v₀ (star v₀))) := fun hfree ↦
   not_free_fin_complex hN (Module.Free.of_equiv' hfree (matrixProjModuleEquiv hv₀))
+
+/-- Sharpness of `2 ≤ N` in Example 4.7: for `N = 1`, `M_1(ℂ) p ≃ ℂ¹` is free of rank `1` over
+`M_1(ℂ)`. -/
+theorem free_matrixProjModule_one {v₀ : Fin 1 → ℂ} (hv₀ : v₀ ⬝ᵥ star v₀ = 1) :
+    Module.Free (Matrix (Fin 1) (Fin 1) ℂ)
+      (matrixProjModule (Matrix.vecMulVec v₀ (star v₀))) := by
+  let e : (Fin 1 → ℂ) ≃ₗ[Matrix (Fin 1) (Fin 1) ℂ] Matrix (Fin 1) (Fin 1) ℂ :=
+    { toFun := fun w ↦ Matrix.of fun _ _ ↦ w 0
+      invFun := fun A _ ↦ A 0 0
+      map_add' := fun _ _ ↦ by ext i j; rfl
+      map_smul' := fun A w ↦ by
+        ext i j; fin_cases i; fin_cases j
+        rw [RingHom.id_apply, smul_eq_mul, Matrix.mul_apply]
+        simp [Matrix.smul_eq_mulVec, Matrix.mulVec, dotProduct]
+      left_inv := fun w ↦ by ext i; fin_cases i; rfl
+      right_inv := fun A ↦ by ext i j; fin_cases i; fin_cases j; rfl }
+  exact Module.Free.of_equiv' (Module.Free.self (Matrix (Fin 1) (Fin 1) ℂ))
+    ((matrixProjModuleEquiv hv₀).trans e).symm
 
 end ComplexMatrices
 

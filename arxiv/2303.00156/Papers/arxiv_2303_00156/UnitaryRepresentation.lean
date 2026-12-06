@@ -154,8 +154,10 @@ theorem poincareActHilbertLIE_mul (Hhat Phat : ℝ) (g h : PoincareGroup) :
   funext u
   simp [poincareActVec_mul]
 
-/-- Unitary representation of `PoincareGroup` on `QuantumHilbertSpace 𝒱`
-(`ContRepresentation ℂ PoincareGroup (QuantumHilbertSpace 𝒱)`). -/
+/-- Algebraic unitary representation of `PoincareGroup` on `QuantumHilbertSpace 𝒱`
+(`ContRepresentation ℂ PoincareGroup (QuantumHilbertSpace 𝒱)`, i.e. a group homomorphism into
+bounded linear operators; as proved in `not_stronglyContinuous_unitaryRep`, it is not strongly
+or weakly continuous in the Lie-group topology whenever `𝒱` is nontrivial). -/
 def poincareUnitaryRep (Hhat Phat : ℝ) :
     ContRepresentation ℂ PoincareGroup (QuantumHilbertSpace 𝒱) where
   toMonoidHom :=
@@ -176,8 +178,9 @@ theorem poincareUnitaryRep_def (Hhat Phat : ℝ) :
           map_one' := by ext x; simp
           map_mul' := fun g h ↦ by ext x; simp [poincareActHilbertLIE_mul] } := by rfl
 
-/-- Unitary representation of `InhomogeneousSL2C` on `QuantumHilbertSpace 𝒱` obtained by
-restricting `poincareUnitaryRep` along `inhomSL2CToPoincare` (Eq. `e.u.4`). -/
+/-- Algebraic unitary representation of `InhomogeneousSL2C` on `QuantumHilbertSpace 𝒱` obtained
+by restricting `poincareUnitaryRep` along `inhomSL2CToPoincare` (Eq. `e.u.4`; not strongly or
+weakly continuous in the Lie-group topology whenever `𝒱` is nontrivial). -/
 def unitaryRep (Hhat Phat : ℝ) :
     ContRepresentation ℂ InhomogeneousSL2C (QuantumHilbertSpace 𝒱) :=
   (poincareUnitaryRep Hhat Phat).restrict inhomSL2CToPoincare
@@ -213,8 +216,8 @@ theorem poincareUnitaryRep_apply_ofSurfacePiece (Hhat Phat : ℝ) (g : PoincareG
     (s : SurfacePieceSection 𝒱) :
     poincareUnitaryRep Hhat Phat g (ofSurfacePiece s) =
       ofSurfacePiece (poincareActSection Hhat Phat g s) := by
-  rw [ofSurfacePiece_def, ofSurfacePiece_def, poincareUnitaryRep_apply_toHilbert,
-    poincareActVec_elemVector]
+  rw [ofSurfacePiece_def s, ofSurfacePiece_def (poincareActSection Hhat Phat g s),
+    poincareUnitaryRep_apply_toHilbert, poincareActVec_elemVector]
 
 /-- Eq. `e.u.4`: action of `unitaryRep Hhat Phat g` on an elementary surface piece section. -/
 @[simp]
@@ -223,14 +226,13 @@ theorem unitaryRep_apply_ofSurfacePiece (Hhat Phat : ℝ) (g : InhomogeneousSL2C
     unitaryRep Hhat Phat g (ofSurfacePiece s) =
       ofSurfacePiece (sl2ActSection Hhat Phat g s) := by
   rw [unitaryRep_def, ContRepresentation.restrict_apply_apply,
-    poincareUnitaryRep_apply_ofSurfacePiece, sl2ActSection_def]
+    poincareUnitaryRep_apply_ofSurfacePiece Hhat Phat _ s, sl2ActSection_def]
 
 theorem unitaryRep_mul_apply_ofSurfacePiece (Hhat Phat : ℝ) (g h : InhomogeneousSL2C)
     (s : SurfacePieceSection 𝒱) :
     unitaryRep Hhat Phat g (unitaryRep Hhat Phat h (ofSurfacePiece s)) =
-      unitaryRep Hhat Phat (g * h) (ofSurfacePiece s) := by
-  rw [map_mul]
-  rfl
+      unitaryRep Hhat Phat (g * h) (ofSurfacePiece s) :=
+  (congrArg (fun T ↦ T (ofSurfacePiece s)) (map_mul (unitaryRep Hhat Phat) g h)).symm
 
 /-- Equivariance of `poincareUnitaryRep` on arbitrary multi-piece `SurfaceSection 𝒱` families. -/
 @[simp]
@@ -578,6 +580,40 @@ theorem not_stronglyContinuous_unitaryRep {𝒱 : Type*} [NormedAddCommGroup �
       (continuous_id.smul continuous_const).prodMk continuous_const
     have hpoinc : (fun t : ℝ ↦ unitaryRep Hhat Phat (inhomSL2CMk (t • e₀) 1) v₀) =
         fun t : ℝ ↦ poincareUnitaryRep Hhat Phat (poincareMk (t • e₀) 1) v₀ := by
+      funext t
+      have hg : inhomSL2CToPoincare (inhomSL2CMk (t • e₀) 1) = poincareMk (t • e₀) 1 := by
+        rw [inhomSL2CToPoincare_mk, map_one, Subgroup.coe_one]
+      rw [unitaryRep_def, ContRepresentation.restrict_apply_apply, hg]
+    rw [hpoinc]
+    have hcomp := hcont.comp hcurve
+    simpa only [Function.comp_def] using hcomp
+
+/-- Counterexample (4) showing weak discontinuity of the Section 4 representation: neither
+`unitaryRep` nor `poincareUnitaryRep` is weakly continuous in the natural product topologies on
+`Spacetime × SL(2, ℂ)` and `Spacetime × L` whenever `𝒱` is nontrivial. -/
+theorem not_weaklyContinuous_unitaryRep {𝒱 : Type*} [NormedAddCommGroup 𝒱]
+    [InnerProductSpace ℝ 𝒱] [Nontrivial 𝒱] (Hhat Phat : ℝ) :
+    ∃ v₀ : QuantumHilbertSpace 𝒱,
+      ¬ Continuous (fun p : Spacetime × Matrix.SpecialLinearGroup (Fin 2) ℂ ↦
+        ⟪unitaryRep Hhat Phat (inhomSL2CMk p.1 p.2) v₀, v₀⟫_ℂ) ∧
+      ¬ Continuous (fun p : Spacetime × LorentzGroup4 ↦
+        ⟪poincareUnitaryRep Hhat Phat (poincareMk p.1 p.2) v₀, v₀⟫_ℂ) := by
+  obtain ⟨v₀, _, _, hnot_sl2⟩ := not_continuous_translation_unitaryRep (𝒱 := 𝒱) Hhat Phat
+  refine ⟨v₀, ?_, ?_⟩
+  · intro hcont
+    apply hnot_sl2
+    have hcurve : Continuous (fun t : ℝ ↦
+        (t • e₀, (1 : Matrix.SpecialLinearGroup (Fin 2) ℂ))) :=
+      (continuous_id.smul continuous_const).prodMk continuous_const
+    have hcomp := hcont.comp hcurve
+    simpa only [Function.comp_def] using hcomp
+  · intro hcont
+    apply hnot_sl2
+    have hcurve : Continuous (fun t : ℝ ↦ (t • e₀, (1 : LorentzGroup4))) :=
+      (continuous_id.smul continuous_const).prodMk continuous_const
+    have hpoinc :
+        (fun t : ℝ ↦ ⟪unitaryRep Hhat Phat (inhomSL2CMk (t • e₀) 1) v₀, v₀⟫_ℂ) =
+        fun t : ℝ ↦ ⟪poincareUnitaryRep Hhat Phat (poincareMk (t • e₀) 1) v₀, v₀⟫_ℂ := by
       funext t
       have hg : inhomSL2CToPoincare (inhomSL2CMk (t • e₀) 1) = poincareMk (t • e₀) 1 := by
         rw [inhomSL2CToPoincare_mk, map_one, Subgroup.coe_one]

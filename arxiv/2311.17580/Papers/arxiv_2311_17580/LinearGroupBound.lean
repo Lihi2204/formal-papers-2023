@@ -86,7 +86,7 @@ Coverage of `main.tex` (`arXiv:2311.17580v1`):
     `Matrix.SpecialLinearGroup.exists_injective_monoidHom_perm_of_pow_prime_eq_one`,
     `Equiv.Perm.sigmaZeroPerm`, `Equiv.Perm.sigmaOnePerm`, `Equiv.Perm.sigmaTwoPerm`,
     `Equiv.Perm.sigmaZeroFinitary`, `Equiv.Perm.sl2TauOne`, `Equiv.Perm.sl2TauTwo`.
-  - Proposition 8 (`\label{prop_sl2}`, lines 348–350):
+  - Proposition 10 (lines 348–350):
     `MeasureTheory.sl2EntropyConst`, `MeasureTheory.sl2_epsEntropy_ge_natCard`,
     `MeasureTheory.sl2_epsEntropy_ge`, `MeasureTheory.exists_const_sl2_epsEntropy_ge`.
   - Orbit-level symmetric group averaging, right-coset density, and double-logarithmic lower bound

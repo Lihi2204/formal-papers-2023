@@ -50,7 +50,7 @@ backwards through near-optimal internal covers of sizes $|\pi_k| \le N_k$ rather
 the fixed nets $\pi_k$ attain every entropy number simultaneously.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

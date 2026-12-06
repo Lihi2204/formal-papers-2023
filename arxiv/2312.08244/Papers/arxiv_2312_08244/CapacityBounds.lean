@@ -26,7 +26,7 @@ import Papers.arxiv_2312_08244.SingleNeuronLowerBound
 
 Supercritical memorization failure, Borel–Cantelli almost-sure asymptotic scaled capacity upper
 bounds (**Lemma 2** and **Theorem 2**), exact `d = 1` asymptotic capacity identity refuting the
-strict `<` inequality in `\label{eq:ta37}`, and a concrete intended-domain non-vacuity witness for
+strict `<` inequality in Eq. (47), and a concrete intended-domain non-vacuity witness for
 `d = 3`, all proved under standard Lean axioms.
 
 ## Main declarations
@@ -43,8 +43,8 @@ strict `<` inequality in `\label{eq:ta37}`, and a concrete intended-domain non-v
 ## Source correspondence
 
 * `nncapsph2lay.tex` (`arXiv:2312.08244v1`):
-  `\label{eq:ta30}`, `\label{eq:ta30a}`, `\label{lemma:lemma2}`,
-  `\label{eq:ta36}`, `\label{eq:ta37}`, `\label{theorem:thm2}`.
+  Eq. (39), Eq. (40), Lemma 2,
+  Eq. (46), Eq. (47), Theorem 2.
 -/
 
 public section
@@ -65,9 +65,9 @@ private lemma probReal_eq_one_of_ae {α : Type*} [MeasurableSpace α] (μ : Meas
   have hone : μ s = 1 := le_antisymm prob_le_one hge
   rw [Measure.real, hone, ENNReal.toReal_one]
 
-/-! ### 1. Supercritical memorization failure (`\label{eq:ta36}` and `\label{eq:ta30}`) -/
+/-! ### 1. Supercritical memorization failure (Eq. (46) and Eq. (39)) -/
 
-/-- Supercritical memorization failure for all-ones labels (`\label{eq:ta36}`): for any odd `d`
+/-- Supercritical memorization failure for all-ones labels (Eq. (46)): for any odd `d`
 and sample-size sequence `m δ` with `m δ / (d * δ) → α > rdtCapacityUpperBound d`, the Gaussian
 memorization failure probability converges to `1`. -/
 theorem tendsto_memorizesAllOnes_compl_of_gt {d : ℕ} (hd : Odd d) {m : ℕ → ℕ} {α : ℝ}
@@ -79,7 +79,7 @@ theorem tendsto_memorizesAllOnes_compl_of_gt {d : ℕ} (hd : Odd d) {m : ℕ →
   exact (theorem_one_random_dual hd (tendsto_integral_randomDual_of_pos hd hα_pos hlim)
     ((asymptoticDualLimit_pos_iff hd α).mpr hα)).2.2
 
-/-- Supercritical memorization failure for binary labels `y δ k ∈ {1, -1}` (`\label{eq:ta36}`). -/
+/-- Supercritical memorization failure for binary labels `y δ k ∈ {1, -1}` (Eq. (46)). -/
 theorem tendsto_memorizesData_compl_of_gt {d : ℕ} (hd : Odd d) {m : ℕ → ℕ}
     (y : (δ : ℕ) → Fin (m δ) → ℝ) (hy : ∀ δ k, y δ k = 1 ∨ y δ k = -1) {α : ℝ}
     (hα : rdtCapacityUpperBound d < α)
@@ -90,7 +90,7 @@ theorem tendsto_memorizesData_compl_of_gt {d : ℕ} (hd : Odd d) {m : ℕ → �
     (measureReal_memorizesData_eq_memorizesAllOnes (hy δ)).2.symm
 
 /-- Three-neuron specialization (`d = 3`) of supercritical all-ones memorization failure
-(`\label{eq:ta30}`, Lemma 2). -/
+(Eq. (39), Lemma 2). -/
 theorem tendsto_memorizesAllOnes_compl_three_of_gt {m : ℕ → ℕ} {α : ℝ}
     (hα : rdtCapacityUpperBoundThree < α)
     (hlim : Tendsto (fun δ : ℕ ↦ (m δ : ℝ) / (3 * δ : ℝ)) atTop (𝓝 α)) :
@@ -110,7 +110,7 @@ theorem tendsto_memorizesData_compl_three_of_gt {m : ℕ → ℕ}
   (tendsto_memorizesAllOnes_compl_three_of_gt hα hlim).congr fun δ ↦
     (measureReal_memorizesData_eq_memorizesAllOnes (hy δ)).2.symm
 
-/-! ### 2. Almost-sure asymptotic capacity upper bounds (`\label{eq:ta37}`, `\label{eq:ta30a}`) -/
+/-! ### 2. Almost-sure asymptotic capacity upper bounds (Eq. (47), Eq. (40)) -/
 
 private lemma ae_asymptoticScaledCapacity_le_of_gt {d : ℕ} (hd : Odd d) {α : ℝ}
     (hα : rdtCapacityUpperBound d < α) :
@@ -240,7 +240,7 @@ private lemma ae_asymptoticScaledCapacity_le_of_gt {d : ℕ} (hd : Odd d) {α : 
   rw [asymptoticScaledCapacity_def]
   exact Filter.limsup_le_of_le (by isBoundedDefault) hev_le
 
-/-- Almost-sure asymptotic scaled capacity upper bound (`\label{eq:ta37}`, Theorem 2): for every
+/-- Almost-sure asymptotic scaled capacity upper bound (Eq. (47), Theorem 2): for every
 odd `d`, `asymptoticScaledCapacity d ω ≤ ENNReal.ofReal (rdtCapacityUpperBound d)` almost surely
 under `stdGaussianScaleArray d`. -/
 theorem ae_asymptoticScaledCapacity_le {d : ℕ} (hd : Odd d) :
@@ -263,20 +263,20 @@ theorem ae_asymptoticScaledCapacity_le {d : ℕ} (hd : Odd d) :
   exact ge_of_tendsto hlim_seq (Eventually.of_forall hω)
 
 /-- Three-neuron specialization (`d = 3`) of the almost-sure asymptotic scaled capacity upper
-bound (`\label{eq:ta30a}`, Lemma 2). -/
+bound (Eq. (40), Lemma 2). -/
 theorem ae_asymptoticScaledCapacity_three_le :
     ∀ᵐ ω ∂stdGaussianScaleArray 3,
       asymptoticScaledCapacity 3 ω ≤ ENNReal.ofReal rdtCapacityUpperBoundThree := by
   simpa only [rdtCapacityUpperBound_three_eq] using
     ae_asymptoticScaledCapacity_le (by decide : Odd 3)
 
-/-- Probability-one form of `ae_asymptoticScaledCapacity_le` (`\label{eq:ta37}`). -/
+/-- Probability-one form of `ae_asymptoticScaledCapacity_le` (Eq. (47)). -/
 theorem measureReal_asymptoticScaledCapacity_le_eq_one {d : ℕ} (hd : Odd d) :
     (stdGaussianScaleArray d).real
       {ω | asymptoticScaledCapacity d ω ≤ ENNReal.ofReal (rdtCapacityUpperBound d)} = 1 :=
   probReal_eq_one_of_ae (stdGaussianScaleArray d) (ae_asymptoticScaledCapacity_le hd)
 
-/-- Probability-one form of `ae_asymptoticScaledCapacity_three_le` (`\label{eq:ta30a}`). -/
+/-- Probability-one form of `ae_asymptoticScaledCapacity_three_le` (Eq. (40)). -/
 theorem measureReal_asymptoticScaledCapacity_three_le_eq_one :
     (stdGaussianScaleArray 3).real
       {ω | asymptoticScaledCapacity 3 ω ≤ ENNReal.ofReal rdtCapacityUpperBoundThree} = 1 :=
@@ -293,7 +293,7 @@ theorem ae_asymptoticScaledCapacity_one_eq_two :
   rw [rdtCapacityUpperBound_one, show ENNReal.ofReal 2 = (2 : ℝ≥0∞) by norm_num] at hup
   exact le_antisymm hup hlow
 
-/-- Counterexample refuting strict `<` in `\label{eq:ta37}`: for `d = 1`, it is false that
+/-- Counterexample refuting strict `<` in Eq. (47): for `d = 1`, it is false that
 `asymptoticScaledCapacity 1 ω < ENNReal.ofReal (rdtCapacityUpperBound 1)` almost surely. -/
 theorem not_ae_asymptoticScaledCapacity_lt_one :
     ¬ (∀ᵐ ω ∂stdGaussianScaleArray 1,

@@ -39,7 +39,7 @@ For Hamiltonian Systems* (`arXiv:2310.04998v1`), under standard Lean axioms.
   Eq. 6).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2310_04998
 
@@ -175,7 +175,7 @@ private theorem corbinoDiv4_mulVec_monomial_interior {N : ℕ} (hN : 8 ≤ N)
   rw [hsum4]
   have g0 : gridNode N j0 = ((i.1 : ℝ) - 1) * gridStep N := by
     rw [gridNode_def]; simp only [j0, Nat.cast_sub hi0, Nat.cast_one]
-  have g1 : gridNode N j1 = (i.1 : ℝ) * gridStep N := rfl
+  have g1 : gridNode N j1 = (i.1 : ℝ) * gridStep N := by rw [gridNode_def]
   have g2 : gridNode N j2 = ((i.1 : ℝ) + 1) * gridStep N := by
     rw [gridNode_def]; simp only [j2, Nat.cast_add, Nat.cast_one]
   have g3 : gridNode N j3 = ((i.1 : ℝ) + 2) * gridStep N := by

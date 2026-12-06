@@ -36,12 +36,12 @@ structure for both the ROM (Algorithm 1) and FOM (Algorithm 2) of Coale and Anis
    consistent-grid equivalence `satisfiesROMTimeStepWithPhi_eq_consistent`, and exact FOM–ROM
    reproduction and uniqueness on $\mathrm{range}(\mathbf{U}_k)$
    (`independentGrid_rom_reproduces_fom_of_mem_podRange`).
-2. **Algorithm 1 Inner-Iteration State & Nested Fixed-Point Theory (`\label{alg:rom_alg}`,
+2. **Algorithm 1 Inner-Iteration State & Nested Fixed-Point Theory (Algorithm 1,
    lines 1278–1308)**: formalizes the inner-loop iterate `ROMInnerState`
    $(\boldsymbol{\varphi}_{h,g}^{n(p,s)}, \hat{\boldsymbol{\varphi}}_h^{n(p,s)}, T^{n(p,s)})$
    and single inner Picard/Newton step `IsROMInnerStep` (solving multigroup FV LOQD
-   `\eqref{mloqd-o-h}` at $T_{\mathrm{in}}$ for `state_out.fvUnknowns`, followed by coupled
-   effective grey FV LOQD `\eqref{gloqd-o-h}`, grey MEB `\eqref{eb-grey}`, and Stefan–Boltzmann
+   Eq. (102) at $T_{\mathrm{in}}$ for `state_out.fvUnknowns`, followed by coupled
+   effective grey FV LOQD Eq. (103), grey MEB Eq. (104), and Stefan–Boltzmann
    at `(state_out.fvUnknowns, state_out.temp)` for `(state_out.greyUnknowns, state_out.temp)`),
    proves `isROMInnerStep_consistentFixedPoint_iff_satisfiesLowOrderFVStep` and
    `satisfiesLowOrderFVStep_of_isROMInnerStep_fixedPoint_of_uniqueGrey`, and establishes
@@ -52,7 +52,7 @@ structure for both the ROM (Algorithm 1) and FOM (Algorithm 2) of Coale and Anis
    `fullPhiCellMoments` and `fullPhiFaceMoments`, history packer `packFullPhiHistory`, and
    `romNBTEUpdateWithPhi_fromFullPhi` showing how the outer NBTE solve extracts cell moments at
    `(n_prev, n_curr)`.
-4. **Algorithm 2 FOM Outer Iteration & Fixed-Point Theory (`\label{alg:fom_alg}`,
+4. **Algorithm 2 FOM Outer Iteration & Fixed-Point Theory (Algorithm 2,
    lines 1329–1366)**: formalizes `FOMOuterState`, outer iteration step `IsFOMOuterStep`, and
    fixed-point equivalences `satisfiesFOMTimeStep_iff_fixedPoint_isFOMOuterStep` and
    `satisfiesFOMTimeStep_of_fixedPoint_isROMInnerStep`.
@@ -68,8 +68,7 @@ structure for both the ROM (Algorithm 1) and FOM (Algorithm 2) of Coale and Anis
   `Papers.arxiv_2308_15375.satisfiesROMTimeStepWithPhi_eq_consistent`,
   `Papers.arxiv_2308_15375.independentGrid_rom_reproduces_fom_of_mem_podRange`.
 - Algorithm 1 inner iteration & nested fixed points:
-  `Papers.arxiv_2308_15375.ROMInnerState`,
-  `Papers.arxiv_2308_15375.IsROMInnerStep`,
+  `Papers.arxiv_2308_15375.ROMInnerState`, `Papers.arxiv_2308_15375.IsROMInnerStep`,
   `Papers.arxiv_2308_15375.isROMInnerStep_consistentFixedPoint_iff_satisfiesLowOrderFVStep`,
   `Papers.arxiv_2308_15375.satisfiesLowOrderFVStep_of_isROMInnerStep_fixedPoint_of_uniqueGrey`,
   `Papers.arxiv_2308_15375.satisfiesROMTimeStep_of_fixedPoint_isROMInnerStep`,
@@ -78,20 +77,16 @@ structure for both the ROM (Algorithm 1) and FOM (Algorithm 2) of Coale and Anis
   `Papers.arxiv_2308_15375.fullPhiSnapshotMatrix`,
   `Papers.arxiv_2308_15375.fullPhiSnapshotMatrix_def`,
   `Papers.arxiv_2308_15375.fullPhiSnapshotMatrix_apply`,
-  `Papers.arxiv_2308_15375.fullPhiCellMoments`,
-  `Papers.arxiv_2308_15375.fullPhiCellMoments_def`,
+  `Papers.arxiv_2308_15375.fullPhiCellMoments`, `Papers.arxiv_2308_15375.fullPhiCellMoments_def`,
   `Papers.arxiv_2308_15375.fullPhiCellMoments_apply`,
-  `Papers.arxiv_2308_15375.fullPhiFaceMoments`,
-  `Papers.arxiv_2308_15375.fullPhiFaceMoments_def`,
-  `Papers.arxiv_2308_15375.fullPhiFaceMoments_apply`,
-  `Papers.arxiv_2308_15375.packFullPhiHistory`,
+  `Papers.arxiv_2308_15375.fullPhiFaceMoments`, `Papers.arxiv_2308_15375.fullPhiFaceMoments_def`,
+  `Papers.arxiv_2308_15375.fullPhiFaceMoments_apply`, `Papers.arxiv_2308_15375.packFullPhiHistory`,
   `Papers.arxiv_2308_15375.fullPhiCellMoments_fullPhiSnapshotMatrix_pack`,
   `Papers.arxiv_2308_15375.fullPhiFaceMoments_fullPhiSnapshotMatrix_pack`,
   `Papers.arxiv_2308_15375.romNBTEUpdateWithPhi_fromFullPhi`,
   `Papers.arxiv_2308_15375.romNBTEUpdateWithPhi_fromPackedFullPhi`.
 - Algorithm 2 FOM outer iteration & fixed points:
-  `Papers.arxiv_2308_15375.FOMOuterState`,
-  `Papers.arxiv_2308_15375.IsFOMOuterStep`,
+  `Papers.arxiv_2308_15375.FOMOuterState`, `Papers.arxiv_2308_15375.IsFOMOuterStep`,
   `Papers.arxiv_2308_15375.satisfiesFOMTimeStep_iff_fixedPoint_isFOMOuterStep`,
   `Papers.arxiv_2308_15375.satisfiesFOMTimeStep_of_fixedPoint_isROMInnerStep`.
 - Non-degenerate intended-domain witness:
@@ -100,17 +95,17 @@ structure for both the ROM (Algorithm 1) and FOM (Algorithm 2) of Coale and Anis
 ## Source correspondence
 
 - `jmc-dya-nbte-podpg-Arxiv.tex` (`arXiv:2308.15375v1`):
-  - Section 6 (`\label{sec:nbte_proj}`, lines 875–878 and 1062–1084): independent-grid
+  - Section 6 (lines 875–878 and 1062–1084): independent-grid
     zeroth-moment normalization $\boldsymbol{\phi}_{ho}$ and full $p = (X + X_f) G$ snapshot
     matrix $\mathbf{\Phi} = [\boldsymbol{\phi}_h^1 \dots \boldsymbol{\phi}_h^N]$.
-  - Section 8 (`\label{sec:rom}`, lines 1278–1308): inner-iteration loop
-    $p \to p + 1$ inside outer step $s$ coupling multigroup FV LOQD (`\eqref{mloqd-o-h}`),
-    effective grey FV LOQD (`\eqref{gloqd-o-h}`), and effective grey MEB (`\eqref{eb-grey}`).
-  - Section 8 (`\label{alg:fom_alg}`, lines 1329–1366): full-order coupled outer–inner FOM
-    iteration solving unprojected discrete NBTE (`\eqref{eq:disc-nbte}`) and low-order FV system.
+  - Section 8 (lines 1278–1308): inner-iteration loop
+    $p \to p + 1$ inside outer step $s$ coupling multigroup FV LOQD (Eq. (102)),
+    effective grey FV LOQD (Eq. (103)), and effective grey MEB (Eq. (104)).
+  - Section 8 (Algorithm 2, lines 1329–1366): full-order coupled outer–inner FOM
+    iteration solving unprojected discrete NBTE (Eq. (67)) and low-order FV system.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 namespace Papers.arxiv_2308_15375
@@ -155,7 +150,8 @@ structure SatisfiesROMTimeStepWithPhi {G M Nx Ny k : ℕ} (mesh : CornerCellMesh
 
 /-- Closed-form Petrov–Galerkin NBTE outer solve driven by independent-grid zeroth moments
 `(φ_nbte_prev, φ_nbte_in)` and temperature estimate `T_in`. -/
-noncomputable def romNBTEUpdateWithPhi {G M Nx Ny k : ℕ} (mesh : CornerCellMesh (Nx * Ny) 4)
+@[expose] noncomputable def romNBTEUpdateWithPhi {G M Nx Ny k : ℕ}
+    (mesh : CornerCellMesh (Nx * Ny) 4)
     (c dt : ℝ) (Ω : Fin M → EuclideanSpace ℝ (Fin 3)) (κ_fn B_fn : Fin G → ℝ → ℝ)
     (I_inPlus I_inMinus : Fin G → Fin M → Fin (Nx * Ny) → Fin 4 → ℝ)
     (W : Matrix (Fin G × Fin M × Fin (Nx * Ny) × Fin 4)
@@ -192,7 +188,7 @@ theorem romNBTEUpdateWithPhi_def {G M Nx Ny k : ℕ} (mesh : CornerCellMesh (Nx 
         (nbteSourceVec mesh (fun m ↦ projDir2D (Ω m)) (fun g i ↦ κ_fn g (T_in i))
           (normCellPlanck φ_nbte_in (fun g i ↦ B_fn g (T_in i))) φ_nbte_in
           I_inPlus I_inMinus)
-        Ibar_prev U_k := rfl
+        Ibar_prev U_k := by rfl
 
 /-- When `φ_nbte_prev = c E_{fv,prev}` and `φ_nbte_in = c E_{fv,in}`, `romNBTEUpdateWithPhi`
 reduces identically to `romNBTEUpdate`. -/
@@ -210,7 +206,7 @@ theorem romNBTEUpdate_eq_romNBTEUpdateWithPhi {G M Nx Ny k : ℕ}
         U_fv_prev U_fv_in T_in =
       romNBTEUpdateWithPhi mesh c dt Ω κ_fn B_fn I_inPlus I_inMinus W U_k Ibar_prev
         (fun g i ↦ c * (U_fv_prev g i).energyCell)
-        (fun g i ↦ c * (U_fv_in g i).energyCell) T_in := rfl
+        (fun g i ↦ c * (U_fv_in g i).energyCell) T_in := by rfl
 
 /-- Outer iteration step `s` of **Algorithm 1** using independent-grid
 high-order zeroth moments `(φ_nbte_prev, φ_nbte_curr)` in the projected NBTE solve. -/
@@ -244,7 +240,7 @@ def IsROMOuterStepWithPhi {G M Nx Ny k : ℕ} (mesh : CornerCellMesh (Nx * Ny) 4
 
 /-- Inner-iteration state
 `(\boldsymbol{\varphi}_{h,g}^{n(p,s)}, \hat{\boldsymbol{\varphi}}_h^{n(p+1,s)}, T^{n(p+1,s)})`
-inside outer iteration `s` of **Algorithm 1 (`\label{alg:rom_alg}`, lines 1278–1308)**. -/
+inside outer iteration `s` of **Algorithm 1 (lines 1278–1308)**. -/
 @[ext]
 structure ROMInnerState (G Nx Ny : ℕ) where
   /-- Multigroup 2D FV radiation energy and flux grid unknowns
@@ -256,13 +252,13 @@ structure ROMInnerState (G Nx Ny : ℕ) where
   /-- Cell-average material temperature estimate `T^{n(p,s)}`. -/
   temp : Fin (Nx * Ny) → ℝ
 
-/-- One inner iteration `p → p + 1` of **Algorithm 1 (`\label{alg:rom_alg}`, lines 1286–1306)**
+/-- One inner iteration `p → p + 1` of **Algorithm 1 (lines 1286–1306)**
 for fixed outer Eddington tensor `F_ed_s`, boundary factor `β_s`, and inflow `F_in_fv`:
 1. Evaluates `\kappa(T_{\mathrm{in}})` and `B(T_{\mathrm{in}})` and solves the multigroup FV LOQD
-   system (`\eqref{mloqd-o-h}`) for `state_out.fvUnknowns`;
+   system (Eq. (102)) for `state_out.fvUnknowns`;
 2. Forms spectrum-averaged grey opacities and closures from `(state_out.fvUnknowns, state_out.temp)`
-   and solves the coupled effective grey FV LOQD (`\eqref{gloqd-o-h}`), effective grey MEB
-   (`\eqref{eb-grey}`), and Stefan–Boltzmann consistency for
+   and solves the coupled effective grey FV LOQD (Eq. (103)), effective grey MEB
+   (Eq. (104)), and Stefan–Boltzmann consistency for
    `(state_out.greyUnknowns, state_out.temp)`. -/
 def IsROMInnerStep {G Nx Ny : ℕ} (c aR dt dx dy : ℝ)
     (κ_fn B_fn : Fin G → ℝ → ℝ) (U_fv_prev : Fin G → Fin (Nx * Ny) → FVCellUnknowns)
@@ -394,8 +390,7 @@ theorem independentGrid_rom_reproduces_fom_of_mem_podRange {G M Nx Ny k : ℕ}
         (funext fun g ↦ funext fun i ↦ funext fun α ↦
           (podClosure_exact_of_mem_range w Ω nΓ U_k hmem g i α).1)
     have hbf_eq := fvBoundaryGridOfPod_eq_fvBoundaryGridOfHo_of_mem_range w Ω U_k hmem
-    rw [hed_eq, hbf_eq]
-    exact hfom_lo
+    rw [hed_eq, hbf_eq]; exact hfom_lo
   have huniq_proj : ∀ Λ' : Fin k → ℝ,
       SatisfiesProjectedNBTE W (pgTestMatrix T_h Lbar_h U_k)
         T_h Tbar_h Lbar_h Qbar_h Ibar_prev U_k Λ' → Λ' = Λ := fun Λ' hΛ' ↦
@@ -422,11 +417,8 @@ theorem isROMInnerStep_consistentFixedPoint_iff_satisfiesLowOrderFVStep {G Nx Ny
       SatisfiesLowOrderFVStep c aR dt dx dy κ_fn B_fn U_fv_prev inner.fvUnknowns
         F_ed_s β_s F_in_fv T_prev inner.temp ε := by
   constructor
-  · rintro ⟨hml, hsb, hglo, hmeb⟩
-    rw [hgrey] at hglo hmeb
-    exact ⟨hsb, hml, hglo, hmeb⟩
-  · intro h
-    refine ⟨h.fv_mloqd, h.planck_sb, ?_, ?_⟩
+  · rintro ⟨hml, hsb, hglo, hmeb⟩; rw [hgrey] at hglo hmeb; exact ⟨hsb, hml, hglo, hmeb⟩
+  · intro h; refine ⟨h.fv_mloqd, h.planck_sb, ?_, ?_⟩
     · rw [hgrey]; exact h.fv_gloqd
     · rw [hgrey]; exact h.grey_meb
 
@@ -617,13 +609,13 @@ def fullPhiSnapshotMatrix {G X X_f N : ℕ}
 /-- Definitional expansion of `Papers.arxiv_2308_15375.fullPhiSnapshotMatrix`. -/
 theorem fullPhiSnapshotMatrix_def {G X X_f N : ℕ}
     (φ_hist : Fin N → Fin (G * (X + X_f)) → ℝ) :
-    fullPhiSnapshotMatrix φ_hist = Matrix.of fun r n ↦ φ_hist n r := rfl
+    fullPhiSnapshotMatrix φ_hist = Matrix.of fun r n ↦ φ_hist n r := by rfl
 
 @[simp, grind =]
 theorem fullPhiSnapshotMatrix_apply {G X X_f N : ℕ}
     (φ_hist : Fin N → Fin (G * (X + X_f)) → ℝ)
     (r : Fin (G * (X + X_f))) (n : Fin N) :
-    fullPhiSnapshotMatrix φ_hist r n = φ_hist n r := rfl
+    fullPhiSnapshotMatrix φ_hist r n = φ_hist n r := by rfl
 
 /-- Extract the cell-average zeroth moments `\boldsymbol{\phi}_{h,c}^n : Fin G → Fin X → ℝ`
 at snapshot index `n` from the full `G * (X + X_f) × N` snapshot matrix `Φ`. -/
@@ -635,12 +627,12 @@ def fullPhiCellMoments {G X X_f N : ℕ}
 /-- Definitional expansion of `Papers.arxiv_2308_15375.fullPhiCellMoments`. -/
 theorem fullPhiCellMoments_def {G X X_f N : ℕ}
     (Φ : Matrix (Fin (G * (X + X_f))) (Fin N) ℝ) (n : Fin N) :
-    fullPhiCellMoments Φ n = fun g i ↦ Φ (finProdFinEquiv (g, Fin.castAdd X_f i)) n := rfl
+    fullPhiCellMoments Φ n = fun g i ↦ Φ (finProdFinEquiv (g, Fin.castAdd X_f i)) n := by rfl
 
 @[simp, grind =]
 theorem fullPhiCellMoments_apply {G X X_f N : ℕ}
     (Φ : Matrix (Fin (G * (X + X_f))) (Fin N) ℝ) (n : Fin N) (g : Fin G) (i : Fin X) :
-    fullPhiCellMoments Φ n g i = Φ (finProdFinEquiv (g, Fin.castAdd X_f i)) n := rfl
+    fullPhiCellMoments Φ n g i = Φ (finProdFinEquiv (g, Fin.castAdd X_f i)) n := by rfl
 
 /-- Extract the face-average zeroth moments `\boldsymbol{\phi}_{h,f}^n : Fin G → Fin X_f → ℝ`
 at snapshot index `n` from the full `G * (X + X_f) × N` snapshot matrix `Φ`. -/
@@ -652,12 +644,12 @@ def fullPhiFaceMoments {G X X_f N : ℕ}
 /-- Definitional expansion of `Papers.arxiv_2308_15375.fullPhiFaceMoments`. -/
 theorem fullPhiFaceMoments_def {G X X_f N : ℕ}
     (Φ : Matrix (Fin (G * (X + X_f))) (Fin N) ℝ) (n : Fin N) :
-    fullPhiFaceMoments Φ n = fun g f ↦ Φ (finProdFinEquiv (g, Fin.natAdd X f)) n := rfl
+    fullPhiFaceMoments Φ n = fun g f ↦ Φ (finProdFinEquiv (g, Fin.natAdd X f)) n := by rfl
 
 @[simp, grind =]
 theorem fullPhiFaceMoments_apply {G X X_f N : ℕ}
     (Φ : Matrix (Fin (G * (X + X_f))) (Fin N) ℝ) (n : Fin N) (g : Fin G) (f : Fin X_f) :
-    fullPhiFaceMoments Φ n g f = Φ (finProdFinEquiv (g, Fin.natAdd X f)) n := rfl
+    fullPhiFaceMoments Φ n g f = Φ (finProdFinEquiv (g, Fin.natAdd X f)) n := by rfl
 
 /-- Pack cell-average (`Fin X`) and face-average (`Fin X_f`) multigroup zeroth-moment
 histories into a flat snapshot history `Fin N → Fin (G * (X + X_f)) → ℝ`. -/
@@ -680,7 +672,7 @@ theorem fullPhiCellMoments_fullPhiSnapshotMatrix_pack {G X X_f N : ℕ}
   ext g i; rw [fullPhiCellMoments_apply, fullPhiSnapshotMatrix_apply, packFullPhiHistory]
   have hidx : finProdFinEquiv (g, Fin.castAdd X_f i) =
       ((Equiv.prodCongr (Equiv.refl (Fin G)) finSumFinEquiv).trans finProdFinEquiv)
-        (g, Sum.inl i) := rfl
+        (g, Sum.inl i) := by rfl
   rw [hidx, Equiv.symm_apply_apply]
 
 @[simp, grind =]
@@ -692,7 +684,7 @@ theorem fullPhiFaceMoments_fullPhiSnapshotMatrix_pack {G X X_f N : ℕ}
   ext g f; rw [fullPhiFaceMoments_apply, fullPhiSnapshotMatrix_apply, packFullPhiHistory]
   have hidx : finProdFinEquiv (g, Fin.natAdd X f) =
       ((Equiv.prodCongr (Equiv.refl (Fin G)) finSumFinEquiv).trans finProdFinEquiv)
-        (g, Sum.inr f) := rfl
+        (g, Sum.inr f) := by rfl
   rw [hidx, Equiv.symm_apply_apply]
 
 /-- **NBTE Outer Solve from Full `(X + X_f) * G` Snapshot Matrix**: given a full snapshot
@@ -757,8 +749,7 @@ end FullPhiSnapshotMatrix
 section FOMOuterIteration
 
 /-- Coupled online FOM outer-iteration state
-`(\bar{\mathbf{I}}_h^{n(s)}, U_{\mathrm{fv}}^{n(s)}, T^{n(s)})` in Algorithm 2
-(`\label{alg:fom_alg}`, lines 1329–1366). -/
+`(\bar{\mathbf{I}}_h^{n(s)}, U_{\mathrm{fv}}^{n(s)}, T^{n(s)})` in Algorithm 2 (lines 1329–1366). -/
 @[ext]
 structure FOMOuterState (G M Nx Ny : ℕ) where
   /-- Full-order corner normalized angular intensity `\bar{\mathbf{I}}_h^{n(s)}`. -/
@@ -768,10 +759,10 @@ structure FOMOuterState (G M Nx Ny : ℕ) where
   /-- Cell-average material temperature `T^{n(s)}`. -/
   temp : Fin (Nx * Ny) → ℝ
 
-/-- One full coupled outer-inner iteration step of **Algorithm 2 (`\label{alg:fom_alg}`,
-lines 1329–1366)** transforming `(Ibar, U_fv, T)` into `(Ibar', U_fv', T')`: for `s = 0` it
-holds `Ibar' = Ibar` and solves the coupled low-order FV LOQD + grey MEB system; for `s > 0`
-it solves the unprojected discrete NBTE (`\eqref{eq:disc-nbte}`) at `(U_fv, T)`, updates exact
+/-- One full coupled outer-inner iteration step of **Algorithm 2** (lines 1329–1366)
+transforming `(Ibar, U_fv, T)` into `(Ibar', U_fv', T')`: for `s = 0` it holds `Ibar' = Ibar` and
+solves the coupled low-order FV LOQD + grey MEB system; for `s > 0`
+it solves the unprojected discrete NBTE (Eq. (67)) at `(U_fv, T)`, updates exact
 FOM Eddington and boundary closures (`discreteEddingtonOp`, `discreteBoundaryFactorOp` via
 `fvBoundaryGridOfHo`) from `Ibar'`, and solves the coupled low-order FV LOQD + grey MEB system
 for `(U_fv', T')`. -/
@@ -859,7 +850,8 @@ private def witnessBFn : Fin 2 → ℝ → ℝ := fun g θ ↦ (((g : ℝ) + 1) 
 private def witnessT0 : Fin (1 * 1) → ℝ := fun _ ↦ (3 : ℝ) ^ (1 / 4 : ℝ)
 
 private def witnessInflow : Fin 2 → Fin 4 → Fin (1 * 1) → Fin 4 → ℝ :=
-  fun g _ _ _ ↦ (g : ℝ) + 1
+  fun g m _ _ ↦ if m.1 = 0 ∨ m.1 = 2 then (3 / 2 : ℝ) * ((g : ℝ) + 1)
+    else (1 / 2 : ℝ) * ((g : ℝ) + 1)
 
 private def witnessPhiPrev : Fin 2 → Fin (1 * 1) → ℝ :=
   fun g _ ↦ 4 * Real.pi * ((g : ℝ) + 1)
@@ -875,24 +867,50 @@ private abbrev witnessHasInflow (m α : Fin 4) : Prop :=
   (m.1 = 0 ∧ (α.1 = 2 ∨ α.1 = 3)) ∨ (m.1 = 1 ∧ (α.1 = 0 ∨ α.1 = 1)) ∨
   (m.1 = 2 ∧ (α.1 = 0 ∨ α.1 = 3)) ∨ (m.1 = 3 ∧ (α.1 = 1 ∨ α.1 = 2))
 
+private def witnessIRaw : (Fin 2 × Fin 4 × Fin (1 * 1) × Fin 4) → ℝ
+  | (g, m, _, α) =>
+      let B := (g : ℝ) + 1
+      let κ := (g : ℝ) + 1
+      let δ := ((g : ℝ) + 1) / 2
+      let denom := (1 + κ) ^ 2 + 1
+      let a := 2 * (1 + κ) / denom
+      let b := 2 / denom
+      if m.1 = 0 then B + (if α.1 = 2 ∨ α.1 = 3 then a else b) * δ
+      else if m.1 = 1 then B - (if α.1 = 0 ∨ α.1 = 1 then a else b) * δ
+      else if m.1 = 2 then B + (if α.1 = 0 ∨ α.1 = 3 then a else b) * δ
+      else B - (if α.1 = 1 ∨ α.1 = 2 then a else b) * δ
+
+private def witnessIRawPrev : (Fin 2 × Fin 4 × Fin (1 * 1) × Fin 4) → ℝ := fun p ↦
+  2 * witnessIRaw p + ((p.1 : ℝ) + 1) ^ 2 +
+    if witnessHasInflow p.2.1 p.2.2.2 then 2 * witnessInflow p.1 p.2.1 p.2.2.1 p.2.2.2 else 0
+
 private def witnessIbarPrev : (Fin 2 × Fin 4 × Fin (1 * 1) × Fin 4) → ℝ :=
-  normCornerIntensity witnessPhiPrev fun p ↦
-    if witnessHasInflow p.2.1 p.2.2.2 then ((p.1 : ℝ) + 5) * ((p.1 : ℝ) + 1)
-    else ((p.1 : ℝ) + 3) * ((p.1 : ℝ) + 1)
+  normCornerIntensity witnessPhiPrev witnessIRawPrev
 
 private def witnessIbar : (Fin 2 × Fin 4 × Fin (1 * 1) × Fin 4) → ℝ :=
-  fun _ ↦ (4 * Real.pi)⁻¹
+  normCornerIntensity witnessPhiPrev witnessIRaw
+
+private def witnessNormW : ℝ :=
+  Real.sqrt (Matrix.qNormSq
+    (scbWeightMatrix 2 witnessW (rectCornerCellMesh 1 1 1 1).area) witnessIbar)
 
 private def witnessU1 : Matrix (Fin 2 × Fin 4 × Fin (1 * 1) × Fin 4) (Fin 1) ℝ :=
-  fun _ _ ↦ (Real.sqrt (8 * Real.pi))⁻¹
+  fun p _ ↦ witnessIbar p / witnessNormW
 
-private def witnessLambda : Fin 1 → ℝ :=
-  fun _ ↦ (4 * Real.pi)⁻¹ / (Real.sqrt (8 * Real.pi))⁻¹
+private def witnessLambda : Fin 1 → ℝ := fun _ ↦ witnessNormW
 
 private def witnessUfv : Fin 2 → Fin (1 * 1) → FVCellUnknowns := fun g _ ↦
-  { energyCell := 4 * Real.pi * ((g : ℝ) + 1), energyL := 4 * Real.pi * ((g : ℝ) + 1),
-    energyR := 4 * Real.pi * ((g : ℝ) + 1), energyB := 4 * Real.pi * ((g : ℝ) + 1),
-    energyT := 4 * Real.pi * ((g : ℝ) + 1), fluxXL := 0, fluxXR := 0, fluxYB := 0, fluxYT := 0 }
+  if g.1 = 0 then
+    { energyCell := 4 * Real.pi, energyL := (140 / 33 : ℝ) * Real.pi,
+      energyR := (100 / 27 : ℝ) * Real.pi, energyB := (140 / 33 : ℝ) * Real.pi,
+      energyT := (100 / 27 : ℝ) * Real.pi, fluxXL := (2 / 3 : ℝ) * Real.pi,
+      fluxXR := (2 / 3 : ℝ) * Real.pi, fluxYB := (2 / 3 : ℝ) * Real.pi,
+      fluxYT := (2 / 3 : ℝ) * Real.pi }
+  else
+    { energyCell := 8 * Real.pi, energyL := (100 / 11 : ℝ) * Real.pi,
+      energyR := (20 / 3 : ℝ) * Real.pi, energyB := (100 / 11 : ℝ) * Real.pi,
+      energyT := (20 / 3 : ℝ) * Real.pi, fluxXL := Real.pi, fluxXR := Real.pi,
+      fluxYB := Real.pi, fluxYT := Real.pi }
 
 private lemma witnessT0_pow_four (i : Fin (1 * 1)) : witnessT0 i ^ 4 = 3 := by
   dsimp [witnessT0]; rw [← Real.rpow_natCast, ← Real.rpow_mul (by norm_num)]; norm_num
@@ -901,32 +919,45 @@ private lemma witnessB_eval (g : Fin 2) (i : Fin (1 * 1)) :
     witnessBFn g (witnessT0 i) = (g : ℝ) + 1 := by
   dsimp [witnessBFn]; rw [witnessT0_pow_four i]; ring
 
+private lemma witnessIRaw_pos (p : Fin 2 × Fin 4 × Fin (1 * 1) × Fin 4) : 0 < witnessIRaw p := by
+  rcases p with ⟨g, m, i, α⟩
+  fin_cases g <;> fin_cases m <;> fin_cases α <;> dsimp [witnessIRaw] <;> norm_num
+
+private lemma witnessIbar_pos (p : Fin 2 × Fin 4 × Fin (1 * 1) × Fin 4) : 0 < witnessIbar p := by
+  have hpi : 0 < Real.pi := Real.pi_pos
+  have hpos := witnessIRaw_pos p; rw [witnessIbar, normCornerIntensity_apply]
+  exact div_pos hpos (by dsimp [witnessPhiPrev]; positivity)
+
+private lemma witnessNormW_pos : 0 < witnessNormW := by
+  have hw_mesh := isWellFormed_rectCornerCellMesh 1 1 zero_lt_one zero_lt_one
+  have hW : (scbWeightMatrix 2 witnessW (rectCornerCellMesh 1 1 1 1).area).PosDef :=
+    posDef_scbWeightMatrix 2 (fun _ ↦ Real.pi_pos) hw_mesh.area_pos
+  have hne : witnessIbar ≠ 0 := fun h ↦
+    (witnessIbar_pos (0, 0, 0, 0)).ne' (congrFun h (0, 0, 0, 0))
+  exact Real.sqrt_pos.mpr (Matrix.qNormSq_pos hW hne)
+
 private lemma witness_isQOrthonormal :
     Matrix.IsQOrthonormal
       (scbWeightMatrix 2 witnessW (rectCornerCellMesh 1 1 1 1).area) witnessU1 := by
-  have hpi : 0 < Real.pi := Real.pi_pos
+  let W := scbWeightMatrix 2 witnessW (rectCornerCellMesh 1 1 1 1).area
+  have hW : W.PosDef :=
+    posDef_scbWeightMatrix 2 (fun _ ↦ Real.pi_pos)
+      (isWellFormed_rectCornerCellMesh 1 1 zero_lt_one zero_lt_one).area_pos
+  have hnorm_sq : Matrix.qNormSq W witnessIbar = witnessNormW ^ 2 :=
+    (Real.sq_sqrt (Matrix.qNormSq_nonneg hW.posSemidef witnessIbar)).symm
   rw [Matrix.isQOrthonormal_def]; ext a b
-  have hmul : (witnessU1ᵀ * scbWeightMatrix 2 witnessW (rectCornerCellMesh 1 1 1 1).area *
-      witnessU1) a b =
-      Matrix.qInner (scbWeightMatrix 2 witnessW (rectCornerCellMesh 1 1 1 1).area)
-        (fun p ↦ witnessU1 p a) (fun p ↦ witnessU1 p b) := by
+  have ha0 : a = 0 := Fin.ext (by omega)
+  have hb0 : b = 0 := Fin.ext (by omega)
+  subst ha0 hb0
+  have hmul : (witnessU1ᵀ * W * witnessU1) 0 0 =
+      Matrix.qInner W (witnessNormW⁻¹ • witnessIbar) (witnessNormW⁻¹ • witnessIbar) := by
     rw [Matrix.qInner_def, Matrix.mul_assoc, Matrix.mul_apply]
     refine Finset.sum_congr rfl fun p _ ↦ ?_
-    rw [Matrix.transpose_apply]; rfl
-  rw [hmul, qInner_scbWeightMatrix_eq_sum]
-  have harea : ∀ (i : Fin (1 * 1)) (α : Fin 4),
-      (rectCornerCellMesh 1 1 1 1).area i α = (1 / 4 : ℝ) := fun _ _ ↦ by
-    change (1 : ℝ) * 1 / 4 = 1 / 4; norm_num
-  fin_cases a; fin_cases b
-  simp only [witnessU1, witnessW, harea, Finset.sum_const, Finset.card_fin, nsmul_eq_mul]
-  have hsq : (Real.sqrt (8 * Real.pi))⁻¹ * (Real.sqrt (8 * Real.pi))⁻¹ = (8 * Real.pi)⁻¹ := by
-    rw [← mul_inv, Real.mul_self_sqrt (by positivity)]
-  push_cast
-  rw [Matrix.one_apply_eq _]
-  calc (2 : ℝ) * (4 * (Real.pi * (1 * (4 * ((Real.sqrt (8 * Real.pi))⁻¹ *
-          (Real.sqrt (8 * Real.pi))⁻¹ * (1 / 4))))))
-      = (8 * Real.pi) * ((Real.sqrt (8 * Real.pi))⁻¹ * (Real.sqrt (8 * Real.pi))⁻¹) := by ring
-    _ = 1 := by rw [hsq, mul_inv_cancel₀ (by positivity)]
+    simp [witnessU1, Matrix.mul_apply, Matrix.mulVec, dotProduct, div_eq_mul_inv, Finset.mul_sum,
+      mul_comm, mul_left_comm, mul_assoc]
+  rw [hmul, Matrix.qInner_smul_left, Matrix.qInner_smul_right, ← Matrix.qNormSq_def, hnorm_sq,
+    Matrix.one_apply_eq]
+  field_simp [witnessNormW_pos.ne']
 
 private def witnessNormalVal : Fin 4 → Fin 2 → ℝ
   | 0, 0 => 1 | 0, 1 => 0 | 1, 0 => 0 | 1, 1 => 1
@@ -955,67 +986,56 @@ private lemma witness_rectCornerVecs (α' : Fin 4) (j : Fin 2) :
     first | rfl | (change -(0 : ℝ) = 0; norm_num) |
       (change (1 / 2 : ℝ) * -(0 : ℝ) = 1 / 2 * 0; norm_num)
 
+private lemma rectMesh1_nextCorner (α' : Fin 4) :
+    (rectCornerCellMesh 1 1 1 1).nextCorner α' = ⟨(α'.1 + 1) % 4, by omega⟩ := by
+  fin_cases α' <;> rfl
+
+private lemma rectMesh1_prevCorner (α' : Fin 4) :
+    (rectCornerCellMesh 1 1 1 1).prevCorner α' = ⟨(α'.1 + 3) % 4, by omega⟩ := by
+  fin_cases α' <;> rfl
+
 private lemma witness_nbte_indep :
     SatisfiesDiscreteNBTEOp (rectCornerCellMesh 1 1 1 1) 1 1 (fun m ↦ projDir2D (witnessOmega m))
       (fun g i ↦ witnessKappaFn g (witnessT0 i))
       (normCellPlanck witnessPhiCurr (fun g i ↦ witnessBFn g (witnessT0 i)))
       witnessPhiPrev witnessPhiCurr witnessInflow witnessInflow witnessIbarPrev witnessIbar := by
   have h4pi : 0 < 4 * Real.pi := by positivity
-  let I_raw_prev : (Fin 2 × Fin 4 × Fin (1 * 1) × Fin 4) → ℝ := fun p ↦
-    if witnessHasInflow p.2.1 p.2.2.2 then ((p.1 : ℝ) + 5) * ((p.1 : ℝ) + 1)
-    else ((p.1 : ℝ) + 3) * ((p.1 : ℝ) + 1)
-  let I_raw_curr : (Fin 2 × Fin 4 × Fin (1 * 1) × Fin 4) → ℝ := fun p ↦ 2 * ((p.1 : ℝ) + 1)
-  have hφ_prev_ne : ∀ g i, witnessPhiPrev g i ≠ 0 := fun g i ↦ by
-    dsimp [witnessPhiPrev]; positivity
-  have hφ_curr_ne : ∀ g i, witnessPhiCurr g i ≠ 0 := fun g i ↦ by
-    dsimp [witnessPhiCurr]; positivity
+  let I_raw_curr : (Fin 2 × Fin 4 × Fin (1 * 1) × Fin 4) → ℝ := fun p ↦ 2 * witnessIRaw p
+  have hφ_prev_ne : ∀ g i, witnessPhiPrev g i ≠ 0 := fun g i ↦ by dsimp [witnessPhiPrev]; positivity
+  have hφ_curr_ne : ∀ g i, witnessPhiCurr g i ≠ 0 := fun g i ↦ by dsimp [witnessPhiCurr]; positivity
   have hIeq_curr : normCornerIntensity witnessPhiCurr I_raw_curr = witnessIbar := by
-    ext ⟨g, m, i, α⟩; rw [normCornerIntensity_apply]
+    ext ⟨g, m, i, α⟩; simp only [witnessIbar, normCornerIntensity_apply]
     have hg1 : ((g : ℝ) + 1) ≠ 0 := by positivity
-    dsimp [I_raw_curr, witnessPhiCurr, witnessIbar]
-    field_simp [h4pi.ne', hg1]; ring
+    dsimp [I_raw_curr, witnessPhiCurr, witnessPhiPrev]; field_simp [h4pi.ne', hg1]; ring
   have hB_eq : (fun g i ↦ witnessBFn g (witnessT0 i)) =
       (fun (g : Fin 2) (_ : Fin (1 * 1)) ↦ (g : ℝ) + 1) :=
     funext fun g ↦ funext fun i ↦ witnessB_eval g i
-  have hnbte_raw :
-      SatisfiesDiscreteNBTEOp (rectCornerCellMesh 1 1 1 1) 1 1
-        (fun m ↦ projDir2D (witnessOmega m)) (fun g i ↦ witnessKappaFn g (witnessT0 i))
-        (normCellPlanck witnessPhiCurr (fun (g : Fin 2) (_ : Fin (1 * 1)) ↦ (g : ℝ) + 1))
-        witnessPhiPrev witnessPhiCurr witnessInflow witnessInflow witnessIbarPrev
-        (normCornerIntensity witnessPhiCurr I_raw_curr) := by
-    change SatisfiesDiscreteNBTEOp (rectCornerCellMesh 1 1 1 1) 1 1
-      (fun m ↦ projDir2D (witnessOmega m)) (fun g i ↦ witnessKappaFn g (witnessT0 i))
-      (normCellPlanck witnessPhiCurr (fun (g : Fin 2) (_ : Fin (1 * 1)) ↦ (g : ℝ) + 1))
-      witnessPhiPrev witnessPhiCurr witnessInflow witnessInflow
-      (normCornerIntensity witnessPhiPrev I_raw_prev)
-      (normCornerIntensity witnessPhiCurr I_raw_curr)
-    rw [satisfiesDiscreteNBTEOp_normCornerIntensity_iff_satisfiesSCBScheme
+  rw [hB_eq, ← hIeq_curr, show witnessIbarPrev = normCornerIntensity witnessPhiPrev witnessIRawPrev
+      from rfl,
+    satisfiesDiscreteNBTEOp_normCornerIntensity_iff_satisfiesSCBScheme
       (rectCornerCellMesh 1 1 1 1) 1 1 (fun m ↦ projDir2D (witnessOmega m))
-      (fun g i ↦ witnessKappaFn g (witnessT0 i))
-      (fun (g : Fin 2) (_ : Fin (1 * 1)) ↦ (g : ℝ) + 1)
+      (fun g i ↦ witnessKappaFn g (witnessT0 i)) (fun (g : Fin 2) (_ : Fin (1 * 1)) ↦ (g : ℝ) + 1)
       witnessPhiPrev witnessPhiCurr witnessInflow witnessInflow
-      I_raw_prev I_raw_curr hφ_curr_ne hφ_prev_ne,
-      satisfiesSCBScheme_iff]
-    intro g m i α
-    have hi0 : i = 0 := Fin.ext (by omega)
-    subst hi0
-    rw [satisfiesSCBCornerEq_iff, scbUpstreamPlus_def, scbUpstreamMinus_def,
-      scbInternalHalfPlus_def, scbInternalHalfMinus_def,
-      rectCornerCellMesh_neighborPlus_singleCell 1 1 0 α,
-      rectCornerCellMesh_neighborMinus_singleCell 1 1 0 α]
-    simp only [I_raw_prev, I_raw_curr, witnessInflow, witnessKappaFn]
-    have harea0 : (rectCornerCellMesh 1 1 1 1).area 0 α = (1 / 4 : ℝ) := by
-      change (1 : ℝ) * 1 / 4 = 1 / 4; norm_num
-    rw [harea0]
-    simp only [PiLp.inner_apply, Fin.sum_univ_two, RCLike.inner_apply, witness_projDir2D,
-      fun α' j ↦ (witness_rectCornerVecs α' j).1, fun α' j ↦ (witness_rectCornerVecs α' j).2.1,
-      fun α' j ↦ (witness_rectCornerVecs α' j).2.2.1,
-      fun α' j ↦ (witness_rectCornerVecs α' j).2.2.2.1,
-      fun α' j ↦ (witness_rectCornerVecs α' j).2.2.2.2.1,
-      fun α' j ↦ (witness_rectCornerVecs α' j).2.2.2.2.2]
-    fin_cases m <;> fin_cases α <;>
-      dsimp only [witnessSwap12, witnessNormalVal, witnessHasInflow] <;> norm_num <;> ring
-  rw [hB_eq]; rwa [hIeq_curr] at hnbte_raw
+      witnessIRawPrev I_raw_curr hφ_curr_ne hφ_prev_ne,
+    satisfiesSCBScheme_iff]
+  intro g m i α; have hi0 : i = 0 := Fin.ext (by omega); subst hi0
+  rw [satisfiesSCBCornerEq_iff, scbUpstreamPlus_def, scbUpstreamMinus_def,
+    scbInternalHalfPlus_def, scbInternalHalfMinus_def,
+    rectCornerCellMesh_neighborPlus_singleCell 1 1 0 α,
+    rectCornerCellMesh_neighborMinus_singleCell 1 1 0 α]
+  have harea0 : (rectCornerCellMesh 1 1 1 1).area 0 α = (1 / 4 : ℝ) := by
+    change (1 : ℝ) * 1 / 4 = 1 / 4; norm_num
+  rw [harea0]
+  simp only [PiLp.inner_apply, Fin.sum_univ_two, RCLike.inner_apply, witness_projDir2D,
+    rectMesh1_nextCorner, rectMesh1_prevCorner,
+    fun α' j ↦ (witness_rectCornerVecs α' j).1, fun α' j ↦ (witness_rectCornerVecs α' j).2.1,
+    fun α' j ↦ (witness_rectCornerVecs α' j).2.2.1,
+    fun α' j ↦ (witness_rectCornerVecs α' j).2.2.2.1,
+    fun α' j ↦ (witness_rectCornerVecs α' j).2.2.2.2.1,
+    fun α' j ↦ (witness_rectCornerVecs α' j).2.2.2.2.2]
+  fin_cases g <;> fin_cases m <;> fin_cases α <;>
+    simp [I_raw_curr, witnessIRawPrev, witnessIRaw, witnessInflow, witnessKappaFn, witnessSwap12,
+      witnessNormalVal, witnessHasInflow] <;> norm_num
 
 private lemma witness_nbte_fom :
     SatisfiesDiscreteNBTEOp (rectCornerCellMesh 1 1 1 1) 1 1 (fun m ↦ projDir2D (witnessOmega m))
@@ -1025,17 +1045,10 @@ private lemma witness_nbte_fom :
       (fun g i ↦ 1 * (witnessUfv g i).energyCell)
       (fun g i ↦ 1 * (witnessUfv g i).energyCell)
       witnessInflow witnessInflow witnessIbar witnessIbar := by
-  have h4pi : 0 < 4 * Real.pi := by positivity
-  have hw_mesh : (rectCornerCellMesh 1 1 1 1).IsWellFormed :=
-    isWellFormed_rectCornerCellMesh 1 1 zero_lt_one zero_lt_one
-  let I_raw : (Fin 2 × Fin 4 × Fin (1 * 1) × Fin 4) → ℝ := fun p ↦ (p.1 : ℝ) + 1
   let φ_fv : Fin 2 → Fin (1 * 1) → ℝ := fun g i ↦ 1 * (witnessUfv g i).energyCell
-  have hφ_ne : ∀ g i, φ_fv g i ≠ 0 := fun g i ↦ by dsimp [φ_fv, witnessUfv]; positivity
-  have hIeq : normCornerIntensity φ_fv I_raw = witnessIbar := by
-    ext ⟨g, m, i, α⟩; rw [normCornerIntensity_apply]
-    have hg_ne : (g : ℝ) + 1 ≠ 0 := by positivity
-    change ((g : ℝ) + 1) / (1 * (4 * Real.pi * ((g : ℝ) + 1))) = (4 * Real.pi)⁻¹
-    field_simp [h4pi.ne', hg_ne]
+  have hφ_eq : φ_fv = witnessPhiPrev := funext fun g ↦ funext fun i ↦ by
+    fin_cases g <;> simp [φ_fv, witnessUfv, witnessPhiPrev]; ring
+  have hφ_ne : ∀ g i, φ_fv g i ≠ 0 := fun g i ↦ by rw [hφ_eq]; dsimp [witnessPhiPrev]; positivity
   have hB_eq : (fun g i ↦ witnessBFn g (witnessT0 i)) =
       (fun (g : Fin 2) (_ : Fin (1 * 1)) ↦ (g : ℝ) + 1) :=
     funext fun g ↦ funext fun i ↦ witnessB_eval g i
@@ -1043,110 +1056,199 @@ private lemma witness_nbte_fom :
     (fun m ↦ projDir2D (witnessOmega m)) (fun g i ↦ witnessKappaFn g (witnessT0 i))
     (normCellPlanck φ_fv (fun g i ↦ witnessBFn g (witnessT0 i)))
     φ_fv φ_fv witnessInflow witnessInflow witnessIbar witnessIbar
-  rw [hB_eq, ← hIeq, satisfiesDiscreteNBTEOp_normCornerIntensity_iff_satisfiesSCBScheme
-    (rectCornerCellMesh 1 1 1 1) 1 1 (fun m ↦ projDir2D (witnessOmega m))
-    (fun g i ↦ witnessKappaFn g (witnessT0 i))
-    (fun (g : Fin 2) (_ : Fin (1 * 1)) ↦ (g : ℝ) + 1)
-    φ_fv φ_fv witnessInflow witnessInflow I_raw I_raw hφ_ne hφ_ne, satisfiesSCBScheme_iff]
-  intro g m i α
-  have hi0 : i = 0 := Fin.ext (by omega)
-  subst hi0
+  rw [hB_eq, show witnessIbar = normCornerIntensity φ_fv witnessIRaw by rw [hφ_eq, witnessIbar],
+    satisfiesDiscreteNBTEOp_normCornerIntensity_iff_satisfiesSCBScheme
+      (rectCornerCellMesh 1 1 1 1) 1 1 (fun m ↦ projDir2D (witnessOmega m))
+      (fun g i ↦ witnessKappaFn g (witnessT0 i)) (fun (g : Fin 2) (_ : Fin (1 * 1)) ↦ (g : ℝ) + 1)
+      φ_fv φ_fv witnessInflow witnessInflow witnessIRaw witnessIRaw hφ_ne hφ_ne,
+    satisfiesSCBScheme_iff]
+  intro g m i α; have hi0 : i = 0 := Fin.ext (by omega); subst hi0
   rw [satisfiesSCBCornerEq_iff, scbUpstreamPlus_def, scbUpstreamMinus_def,
     scbInternalHalfPlus_def, scbInternalHalfMinus_def,
     rectCornerCellMesh_neighborPlus_singleCell 1 1 0 α,
     rectCornerCellMesh_neighborMinus_singleCell 1 1 0 α]
-  simp only [I_raw, witnessInflow, sub_self, mul_zero, zero_add, ite_self]
-  have hsum0 : ⟪projDir2D (witnessOmega m), (rectCornerCellMesh 1 1 1 1).edgeVecPlus 0 α +
-      (rectCornerCellMesh 1 1 1 1).edgeVecMinus 0 α +
-      (rectCornerCellMesh 1 1 1 1).edgeVecHalfPlus 0 α +
-      (rectCornerCellMesh 1 1 1 1).edgeVecHalfMinus 0 α⟫_ℝ = 0 := by
-    rw [hw_mesh.edgeVec_sum_zero 0 α, inner_zero_right]
-  simp only [inner_add_right] at hsum0; linarith [congrArg (· * ((g : ℝ) + 1)) hsum0]
+  have harea0 : (rectCornerCellMesh 1 1 1 1).area 0 α = (1 / 4 : ℝ) := by
+    change (1 : ℝ) * 1 / 4 = 1 / 4; norm_num
+  rw [harea0]
+  simp only [PiLp.inner_apply, Fin.sum_univ_two, RCLike.inner_apply, witness_projDir2D,
+    rectMesh1_nextCorner, rectMesh1_prevCorner,
+    fun α' j ↦ (witness_rectCornerVecs α' j).1, fun α' j ↦ (witness_rectCornerVecs α' j).2.1,
+    fun α' j ↦ (witness_rectCornerVecs α' j).2.2.1,
+    fun α' j ↦ (witness_rectCornerVecs α' j).2.2.2.1,
+    fun α' j ↦ (witness_rectCornerVecs α' j).2.2.2.2.1,
+    fun α' j ↦ (witness_rectCornerVecs α' j).2.2.2.2.2]
+  fin_cases g <;> fin_cases m <;> fin_cases α <;>
+    simp [witnessIRaw, witnessInflow, witnessKappaFn, witnessSwap12, witnessNormalVal] <;>
+    norm_num
 
 private lemma witness_eddington_boundary_inflow :
     fvEddingtonGridOfCorner
         (fun g i α ↦ discreteEddingtonOp witnessW witnessOmega witnessIbar g i α) =
       (fun _ _ ↦
-        { fxxCell := 1 / 2, fyyCell := 1 / 2, fxxL := 1 / 2, fxyL := 0,
-          fxxR := 1 / 2, fxyR := 0, fyyB := 1 / 2, fxyB := 0, fyyT := 1 / 2, fxyT := 0 }) ∧
+        { fxxCell := 1 / 2, fyyCell := 1 / 2, fxxL := 11 / 20, fxyL := 0,
+          fxxR := 9 / 20, fxyR := 0, fyyB := 11 / 20, fxyB := 0,
+          fyyT := 9 / 20, fxyT := 0 }) ∧
     fvBoundaryGridOfHo witnessW witnessOmega witnessIbar =
-      (fun _ _ ↦ { βL := 1 / 2, βR := 1 / 2, βB := 1 / 2, βT := 1 / 2 }) ∧
+      (fun _ _ ↦ { βL := 11 / 20, βR := 9 / 20, βB := 11 / 20, βT := 9 / 20 }) ∧
     fvInflowGridOfCorner witnessW witnessOmega witnessInflow witnessInflow =
       (fun g _ ↦
-        { inL := -Real.pi * ((g : ℝ) + 1), inR := -Real.pi * ((g : ℝ) + 1),
-          inB := -Real.pi * ((g : ℝ) + 1), inT := -Real.pi * ((g : ℝ) + 1) }) := by
+        { inL := -(3 / 2 : ℝ) * Real.pi * ((g : ℝ) + 1),
+          inR := -(1 / 2 : ℝ) * Real.pi * ((g : ℝ) + 1),
+          inB := -(3 / 2 : ℝ) * Real.pi * ((g : ℝ) + 1),
+          inT := -(1 / 2 : ℝ) * Real.pi * ((g : ℝ) + 1) }) := by
   have hpi : 0 < Real.pi := Real.pi_pos
-  let edIso : Matrix (Fin 3) (Fin 3) ℝ :=
-    Matrix.of fun μ ν : Fin 3 ↦ if μ = ν ∧ μ.1 < 2 then (1 / 2 : ℝ) else 0
-  have hed_eq : discreteEddingtonOp witnessW witnessOmega witnessIbar = fun _ _ _ ↦ edIso := by
-    ext g i α μ ν
-    rw [discreteEddingtonOp_apply, Fin.sum_univ_four]
-    fin_cases μ <;> fin_cases ν <;>
-      simp [witnessOmega, witnessW, witnessIbar, edIso] <;>
-      field_simp [hpi.ne'] <;> ring
+  have hed_val : ∀ g i α,
+      (discreteEddingtonOp witnessW witnessOmega witnessIbar g i α 0 0 =
+        (witnessIRaw (g, 0, i, α) + witnessIRaw (g, 1, i, α)) / (4 * ((g : ℝ) + 1))) ∧
+      (discreteEddingtonOp witnessW witnessOmega witnessIbar g i α 1 1 =
+        (witnessIRaw (g, 2, i, α) + witnessIRaw (g, 3, i, α)) / (4 * ((g : ℝ) + 1))) ∧
+      (discreteEddingtonOp witnessW witnessOmega witnessIbar g i α 0 1 = 0) ∧
+      (discreteEddingtonOp witnessW witnessOmega witnessIbar g i α 1 0 = 0) := by
+    intro g i α
+    have hφ : witnessPhiPrev g i ≠ 0 := by dsimp [witnessPhiPrev]; positivity
+    have hg1 : ((g : ℝ) + 1) ≠ 0 := by positivity
+    simp only [discreteEddingtonOp_apply, Fin.sum_univ_four, witnessOmega, witnessW, witnessIbar,
+      normCornerIntensity_apply]
+    refine ⟨?_, ?_, ?_, ?_⟩ <;> simp
+    · field_simp [hpi.ne', hφ, hg1]; dsimp only [witnessPhiPrev]; ring
+    · field_simp [hpi.ne', hφ, hg1]; dsimp only [witnessPhiPrev]; ring
+  have hed_num : ∀ g i,
+      discreteEddingtonOp witnessW witnessOmega witnessIbar g i 0 0 0 = 9 / 20 ∧
+      discreteEddingtonOp witnessW witnessOmega witnessIbar g i 1 0 0 = 9 / 20 ∧
+      discreteEddingtonOp witnessW witnessOmega witnessIbar g i 2 0 0 = 11 / 20 ∧
+      discreteEddingtonOp witnessW witnessOmega witnessIbar g i 3 0 0 = 11 / 20 ∧
+      discreteEddingtonOp witnessW witnessOmega witnessIbar g i 0 1 1 = 11 / 20 ∧
+      discreteEddingtonOp witnessW witnessOmega witnessIbar g i 1 1 1 = 9 / 20 ∧
+      discreteEddingtonOp witnessW witnessOmega witnessIbar g i 2 1 1 = 9 / 20 ∧
+      discreteEddingtonOp witnessW witnessOmega witnessIbar g i 3 1 1 = 11 / 20 := fun g i ↦ by
+    refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
+      (first | rw [(hed_val g i _).1] | rw [(hed_val g i _).2.1]) <;>
+      fin_cases g <;> simp [witnessIRaw] <;> norm_num
   have hed_grid_eq :
       fvEddingtonGridOfCorner
           (fun g i α ↦ discreteEddingtonOp witnessW witnessOmega witnessIbar g i α) =
         fun _ _ ↦
-          { fxxCell := 1 / 2, fyyCell := 1 / 2, fxxL := 1 / 2, fxyL := 0,
-            fxxR := 1 / 2, fxyR := 0, fyyB := 1 / 2, fxyB := 0, fyyT := 1 / 2, fxyT := 0 } := by
-    rw [hed_eq]
-    ext g i <;> rw [fvEddingtonGridOfCorner_def] <;> dsimp [edIso] <;>
-      (try rw [Fin.sum_univ_four]) <;> norm_num
-  have hbf_ho : ∀ (n_face : EuclideanSpace ℝ (Fin 3))
-      (_ : n_face = fvUnitX ∨ n_face = -fvUnitX ∨ n_face = fvUnitY ∨ n_face = -fvUnitY)
-      (g : Fin 2) (i : Fin (1 * 1)) (α : Fin 4),
-      discreteBoundaryFactorOp witnessW witnessOmega (fun _ _ ↦ n_face) witnessIbar g i α =
-        1 / 2 := by
-    intro n_face hn g i α
-    rw [discreteBoundaryFactorOp_def, Fin.sum_univ_four]
-    rcases hn with rfl | rfl | rfl | rfl <;>
-      simp [fvUnitX_def, fvUnitY_def, witnessOmega, witnessW, witnessIbar,
-        EuclideanSpace.inner_single_left] <;>
-      field_simp [hpi.ne'] <;> ring
+          { fxxCell := 1 / 2, fyyCell := 1 / 2, fxxL := 11 / 20, fxyL := 0,
+            fxxR := 9 / 20, fxyR := 0, fyyB := 11 / 20, fxyB := 0,
+            fyyT := 9 / 20, fxyT := 0 } := by
+    ext g i <;>
+      simp only [fvEddingtonGridOfCorner_fxxCell, fvEddingtonGridOfCorner_fyyCell,
+        fvEddingtonGridOfCorner_fxxL, fvEddingtonGridOfCorner_fxyL,
+        fvEddingtonGridOfCorner_fxxR, fvEddingtonGridOfCorner_fxyR,
+        fvEddingtonGridOfCorner_fyyB, fvEddingtonGridOfCorner_fxyB,
+        fvEddingtonGridOfCorner_fyyT, fvEddingtonGridOfCorner_fxyT,
+        Fin.sum_univ_four, Fin.isValue, (hed_num g i).1, (hed_num g i).2.1, (hed_num g i).2.2.1,
+        (hed_num g i).2.2.2.1, (hed_num g i).2.2.2.2.1, (hed_num g i).2.2.2.2.2.1,
+        (hed_num g i).2.2.2.2.2.2.1, (hed_num g i).2.2.2.2.2.2.2, (hed_val g i _).2.2.1] <;>
+      norm_num
+  have hbf_axis : ∀ (j : Fin 2) (n_f : EuclideanSpace ℝ (Fin 3)),
+      (∀ m, ‖witnessOmega m‖ = 1 → |⟪witnessOmega m, n_f⟫_ℝ| =
+        |(witnessOmega m).ofLp j.castSucc|) → ∀ g i α,
+      discreteBoundaryFactorOp witnessW witnessOmega (fun _ _ ↦ n_f) witnessIbar g i α =
+        discreteEddingtonOp witnessW witnessOmega witnessIbar g i α j.castSucc j.castSucc :=
+    fun j n_f hn g i α ↦ by
+    rw [discreteBoundaryFactorOp_def, discreteEddingtonOp_apply]
+    refine Finset.sum_congr rfl fun m _ ↦ ?_
+    have hnorm : ‖witnessOmega m‖ = 1 := by fin_cases m <;> simp [witnessOmega]
+    have hsq : |⟪n_f, witnessOmega m⟫_ℝ| =
+        (witnessOmega m).ofLp j.castSucc * (witnessOmega m).ofLp j.castSucc := by
+      rw [real_inner_comm, hn m hnorm]; fin_cases m <;> fin_cases j <;> simp [witnessOmega]
+    rw [hsq]; ring
+  have hbf_x : ∀ n_f, n_f = fvUnitX ∨ n_f = -fvUnitX → ∀ g i α,
+      discreteBoundaryFactorOp witnessW witnessOmega (fun _ _ ↦ n_f) witnessIbar g i α =
+        discreteEddingtonOp witnessW witnessOmega witnessIbar g i α 0 0 := fun n_f hn g i α ↦
+    hbf_axis 0 n_f (fun m _ ↦ by
+      rcases hn with rfl | rfl <;> fin_cases m <;>
+        simp [fvUnitX_def, witnessOmega, EuclideanSpace.inner_single_left]) g i α
+  have hbf_y : ∀ n_f, n_f = fvUnitY ∨ n_f = -fvUnitY → ∀ g i α,
+      discreteBoundaryFactorOp witnessW witnessOmega (fun _ _ ↦ n_f) witnessIbar g i α =
+        discreteEddingtonOp witnessW witnessOmega witnessIbar g i α 1 1 := fun n_f hn g i α ↦
+    hbf_axis 1 n_f (fun m _ ↦ by
+      rcases hn with rfl | rfl <;> fin_cases m <;>
+        simp [fvUnitY_def, witnessOmega, EuclideanSpace.inner_single_left]) g i α
   have hbf_grid_eq : fvBoundaryGridOfHo witnessW witnessOmega witnessIbar =
-      fun _ _ ↦ { βL := 1 / 2, βR := 1 / 2, βB := 1 / 2, βT := 1 / 2 } := by
+      fun _ _ ↦ { βL := 11 / 20, βR := 9 / 20, βB := 11 / 20, βT := 9 / 20 } := by
     ext g i <;> rw [fvBoundaryGridOfHo_def] <;> dsimp
-    · rw [hbf_ho (-fvUnitX) (Or.inr (Or.inl rfl)),
-        hbf_ho (-fvUnitX) (Or.inr (Or.inl rfl))]; norm_num
-    · rw [hbf_ho fvUnitX (Or.inl rfl), hbf_ho fvUnitX (Or.inl rfl)]; norm_num
-    · rw [hbf_ho (-fvUnitY) (Or.inr (Or.inr (Or.inr rfl))),
-        hbf_ho (-fvUnitY) (Or.inr (Or.inr (Or.inr rfl)))]; norm_num
-    · rw [hbf_ho fvUnitY (Or.inr (Or.inr (Or.inl rfl))),
-        hbf_ho fvUnitY (Or.inr (Or.inr (Or.inl rfl)))]; norm_num
-  have hin_op : ∀ (n_face : EuclideanSpace ℝ (Fin 3))
-      (_ : n_face = fvUnitX ∨ n_face = -fvUnitX ∨ n_face = fvUnitY ∨ n_face = -fvUnitY)
-      (g : Fin 2) (i : Fin (1 * 1)) (α : Fin 4),
-      discreteInflowFluxOp witnessW witnessOmega n_face witnessInflow g i α =
-        -Real.pi * ((g : ℝ) + 1) := by
-    intro n_face hn g i α
-    rw [discreteInflowFluxOp_def, Fin.sum_univ_four]
-    rcases hn with rfl | rfl | rfl | rfl <;>
-      simp [fvUnitX_def, fvUnitY_def, witnessOmega, witnessW, witnessInflow,
-        EuclideanSpace.inner_single_left]
+    · rw [hbf_x _ (Or.inr rfl), hbf_x _ (Or.inr rfl),
+        (hed_num g i).2.2.1, (hed_num g i).2.2.2.1]; norm_num
+    · rw [hbf_x _ (Or.inl rfl), hbf_x _ (Or.inl rfl),
+        (hed_num g i).1, (hed_num g i).2.1]; norm_num
+    · rw [hbf_y _ (Or.inr rfl), hbf_y _ (Or.inr rfl),
+        (hed_num g i).2.2.2.2.1, (hed_num g i).2.2.2.2.2.2.2]; norm_num
+    · rw [hbf_y _ (Or.inl rfl), hbf_y _ (Or.inl rfl),
+        (hed_num g i).2.2.2.2.2.1, (hed_num g i).2.2.2.2.2.2.1]; norm_num
   have hin_grid_eq : fvInflowGridOfCorner witnessW witnessOmega witnessInflow witnessInflow =
       fun g _ ↦
-        { inL := -Real.pi * ((g : ℝ) + 1), inR := -Real.pi * ((g : ℝ) + 1),
-          inB := -Real.pi * ((g : ℝ) + 1), inT := -Real.pi * ((g : ℝ) + 1) } := by
-    ext g i <;> rw [fvInflowGridOfCorner_def] <;> dsimp
-    · rw [hin_op (-fvUnitX) (Or.inr (Or.inl rfl)),
-        hin_op (-fvUnitX) (Or.inr (Or.inl rfl))]; ring
-    · rw [hin_op fvUnitX (Or.inl rfl), hin_op fvUnitX (Or.inl rfl)]; ring
-    · rw [hin_op (-fvUnitY) (Or.inr (Or.inr (Or.inr rfl))),
-        hin_op (-fvUnitY) (Or.inr (Or.inr (Or.inr rfl)))]; ring
-    · rw [hin_op fvUnitY (Or.inr (Or.inr (Or.inl rfl))),
-        hin_op fvUnitY (Or.inr (Or.inr (Or.inl rfl)))]; ring
+        { inL := -(3 / 2 : ℝ) * Real.pi * ((g : ℝ) + 1),
+          inR := -(1 / 2 : ℝ) * Real.pi * ((g : ℝ) + 1),
+          inB := -(3 / 2 : ℝ) * Real.pi * ((g : ℝ) + 1),
+          inT := -(1 / 2 : ℝ) * Real.pi * ((g : ℝ) + 1) } := by
+    ext g i <;> rw [fvInflowGridOfCorner_def] <;> dsimp <;>
+      simp [discreteInflowFluxOp_def, Fin.sum_univ_four, fvUnitX_def, fvUnitY_def,
+        witnessOmega, witnessW, witnessInflow, EuclideanSpace.inner_single_left] <;>
+      norm_num <;> ring
   exact ⟨hed_grid_eq, hbf_grid_eq, hin_grid_eq⟩
+
+private lemma sumFVCellUnknowns_fin2 (U : Fin 2 → FVCellUnknowns) :
+    sumFVCellUnknowns U =
+      { energyCell := (U 0).energyCell + (U 1).energyCell,
+        energyL := (U 0).energyL + (U 1).energyL, energyR := (U 0).energyR + (U 1).energyR,
+        energyB := (U 0).energyB + (U 1).energyB, energyT := (U 0).energyT + (U 1).energyT,
+        fluxXL := (U 0).fluxXL + (U 1).fluxXL, fluxXR := (U 0).fluxXR + (U 1).fluxXR,
+        fluxYB := (U 0).fluxYB + (U 1).fluxYB, fluxYT := (U 0).fluxYT + (U 1).fluxYT } :=
+  FVCellUnknowns.ext (Fin.sum_univ_two fun g ↦ (U g).energyCell)
+    (Fin.sum_univ_two fun g ↦ (U g).energyL) (Fin.sum_univ_two fun g ↦ (U g).energyR)
+    (Fin.sum_univ_two fun g ↦ (U g).energyB) (Fin.sum_univ_two fun g ↦ (U g).energyT)
+    (Fin.sum_univ_two fun g ↦ (U g).fluxXL) (Fin.sum_univ_two fun g ↦ (U g).fluxXR)
+    (Fin.sum_univ_two fun g ↦ (U g).fluxYB) (Fin.sum_univ_two fun g ↦ (U g).fluxYT)
+
+private lemma fvGreyEddingtonGrid_const {G X : ℕ} (U : Fin G → Fin X → FVCellUnknowns)
+    (F₀ : FVEddingtonGrid) (i : Fin X)
+    (hc : (sumFVCellUnknowns (fun g ↦ U g i)).energyCell ≠ 0)
+    (hL : (sumFVCellUnknowns (fun g ↦ U g i)).energyL ≠ 0)
+    (hR : (sumFVCellUnknowns (fun g ↦ U g i)).energyR ≠ 0)
+    (hB : (sumFVCellUnknowns (fun g ↦ U g i)).energyB ≠ 0)
+    (hT : (sumFVCellUnknowns (fun g ↦ U g i)).energyT ≠ 0) :
+    fvGreyEddingtonGrid U (fun _ _ ↦ F₀) i = F₀ := by
+  ext <;> refine (div_eq_iff ?_).mpr (Finset.mul_sum _ _ _).symm <;>
+    first | exact hc | exact hL | exact hR | exact hB | exact hT
+
+private lemma fvGreyBoundaryGrid_const {G X : ℕ} (U : Fin G → Fin X → FVCellUnknowns)
+    (β₀ : FVBoundaryGrid) (i : Fin X)
+    (hL : (sumFVCellUnknowns (fun g ↦ U g i)).energyL ≠ 0)
+    (hR : (sumFVCellUnknowns (fun g ↦ U g i)).energyR ≠ 0)
+    (hB : (sumFVCellUnknowns (fun g ↦ U g i)).energyB ≠ 0)
+    (hT : (sumFVCellUnknowns (fun g ↦ U g i)).energyT ≠ 0) :
+    fvGreyBoundaryGrid U (fun _ _ ↦ β₀) i = β₀ := by
+  ext <;> refine (div_eq_iff ?_).mpr (Finset.mul_sum _ _ _).symm <;>
+    first | exact hL | exact hR | exact hB | exact hT
+
+private lemma fvGreyInflowGrid_fin2 (F : Fin 2 → Fin 1 → FVInflowGrid) :
+    fvGreyInflowGrid F 0 =
+      { inL := (F 0 0).inL + (F 1 0).inL, inR := (F 0 0).inR + (F 1 0).inR,
+        inB := (F 0 0).inB + (F 1 0).inB, inT := (F 0 0).inT + (F 1 0).inT } :=
+  FVInflowGrid.ext (Fin.sum_univ_two fun g ↦ (F g 0).inL) (Fin.sum_univ_two fun g ↦ (F g 0).inR)
+    (Fin.sum_univ_two fun g ↦ (F g 0).inB) (Fin.sum_univ_two fun g ↦ (F g 0).inT)
 
 private lemma witnessUfv_sum (i : Fin (1 * 1)) :
     sumFVCellUnknowns (fun g ↦ witnessUfv g i) =
-      { energyCell := 12 * Real.pi, energyL := 12 * Real.pi, energyR := 12 * Real.pi,
-        energyB := 12 * Real.pi, energyT := 12 * Real.pi,
-        fluxXL := 0, fluxXR := 0, fluxYB := 0, fluxYT := 0 } := by
-  have hs : (∑ g : Fin 2, 4 * Real.pi * ((g : ℕ) + 1)) = 12 * Real.pi := by
-    rw [Fin.sum_univ_two]; norm_num; ring
-  have hz : (∑ _g : Fin 2, (0 : ℝ)) = 0 := by simp
-  ext <;> first | exact hs | exact hz
+      { energyCell := 12 * Real.pi, energyL := (40 / 3 : ℝ) * Real.pi,
+        energyR := (280 / 27 : ℝ) * Real.pi, energyB := (40 / 3 : ℝ) * Real.pi,
+        energyT := (280 / 27 : ℝ) * Real.pi, fluxXL := (5 / 3 : ℝ) * Real.pi,
+        fluxXR := (5 / 3 : ℝ) * Real.pi, fluxYB := (5 / 3 : ℝ) * Real.pi,
+        fluxYT := (5 / 3 : ℝ) * Real.pi } := by
+  rw [sumFVCellUnknowns_fin2]; ext <;> simp [witnessUfv] <;> ring
+
+private lemma witness_κEB (i : Fin (1 * 1)) :
+    fvGreyOpacityE (fun g i ↦ witnessKappaFn g (witnessT0 i)) witnessUfv i = 5 / 3 ∧
+    fvGreyOpacityB (fun g i ↦ witnessKappaFn g (witnessT0 i))
+      (fun g i ↦ witnessBFn g (witnessT0 i)) i = 5 / 3 := by
+  have hpi : 0 < Real.pi := Real.pi_pos
+  refine ⟨?_, ?_⟩
+  · rw [fvGreyOpacityE_def, witnessUfv_sum i, Fin.sum_univ_two]
+    simp [witnessUfv, witnessKappaFn]; field_simp [hpi.ne']; ring
+  · rw [fvGreyOpacityB_def, Fin.sum_univ_two, Fin.sum_univ_two,
+      witnessB_eval 0 i, witnessB_eval 1 i]; dsimp [witnessKappaFn]; norm_num
 
 private lemma witness_pod_grids :
     fvEddingtonGridOfCorner
@@ -1155,198 +1257,25 @@ private lemma witness_pod_grids :
         (fun g i α ↦ discreteEddingtonOp witnessW witnessOmega witnessIbar g i α) ∧
     fvBoundaryGridOfPod witnessW witnessOmega witnessU1 witnessLambda =
       fvBoundaryGridOfHo witnessW witnessOmega witnessIbar := by
-  have hc₁ : 0 < (Real.sqrt (8 * Real.pi))⁻¹ :=
-    inv_pos.mpr (Real.sqrt_pos.mpr (by positivity))
   have hΛ_mem : witnessIbar = witnessU1 *ᵥ witnessLambda := by
-    ext p
-    simp only [witnessIbar, witnessU1, witnessLambda, Matrix.mulVec, dotProduct,
-      Finset.univ_unique, Fin.default_eq_zero, Finset.sum_singleton, mul_div_cancel₀ _ hc₁.ne']
+    ext p; simp only [witnessU1, witnessLambda, Matrix.mulVec, dotProduct, Finset.univ_unique,
+      Fin.default_eq_zero, Finset.sum_singleton, div_mul_cancel₀ _ witnessNormW_pos.ne']
   let nΓ : Fin (1 * 1) → Fin 4 → EuclideanSpace ℝ (Fin 3) :=
     fun _ _ ↦ EuclideanSpace.single 0 1
   refine ⟨congrArg fvEddingtonGridOfCorner (funext fun g ↦ funext fun i ↦ funext fun α ↦
     (podClosure_exact_of_mem_range witnessW witnessOmega nΓ witnessU1 hΛ_mem g i α).1),
     fvBoundaryGridOfPod_eq_fvBoundaryGridOfHo_of_mem_range witnessW witnessOmega witnessU1 hΛ_mem⟩
 
-private lemma witness_loqd :
-    let κ := fun g i ↦ witnessKappaFn g (witnessT0 i)
-    let B := fun g i ↦ witnessBFn g (witnessT0 i)
-    let κFxL := fvGreyOpacityFlux κ (fun g i ↦ (witnessUfv g i).fluxXL)
-    let κFxR := fvGreyOpacityFlux κ (fun g i ↦ (witnessUfv g i).fluxXR)
-    let κFyB := fvGreyOpacityFlux κ (fun g i ↦ (witnessUfv g i).fluxYB)
-    let κFyT := fvGreyOpacityFlux κ (fun g i ↦ (witnessUfv g i).fluxYT)
-    let inner : ROMInnerState 2 1 1 :=
-      ⟨witnessUfv, fun i ↦ sumFVCellUnknowns (fun g ↦ witnessUfv g i), witnessT0⟩
-    IsROMInnerStep 1 (4 * Real.pi) 1 1 1 witnessKappaFn witnessBFn witnessUfv
-      (fvEddingtonGridOfCorner
-        (fun g i α ↦ podEddingtonExpansion witnessW witnessOmega witnessU1 witnessLambda g i α))
-      (fvBoundaryGridOfPod witnessW witnessOmega witnessU1 witnessLambda)
-      (fvInflowGridOfCorner witnessW witnessOmega witnessInflow witnessInflow)
-      witnessT0 id inner inner ∧
-    SatisfiesLowOrderFVStep 1 (4 * Real.pi) 1 1 1 witnessKappaFn witnessBFn witnessUfv witnessUfv
-      (fvEddingtonGridOfCorner
-        (fun g i α ↦ discreteEddingtonOp witnessW witnessOmega witnessIbar g i α))
-      (fvBoundaryGridOfHo witnessW witnessOmega witnessIbar)
-      (fvInflowGridOfCorner witnessW witnessOmega witnessInflow witnessInflow)
-      witnessT0 witnessT0 id ∧
-    SatisfiesGreyFVLOQD 1 1 1 1 1 1
-      (fvGreyOpacityE κ witnessUfv) (fvGreyOpacityB κ B) κFxL κFxR κFyB κFyT
-      (fvGreyCompensation κ κFxL (fun g i ↦ (witnessUfv g i).fluxXL) witnessUfv)
-      (fvGreyCompensation κ κFxR (fun g i ↦ (witnessUfv g i).fluxXR) witnessUfv)
-      (fvGreyCompensation κ κFyB (fun g i ↦ (witnessUfv g i).fluxYB) witnessUfv)
-      (fvGreyCompensation κ κFyT (fun g i ↦ (witnessUfv g i).fluxYT) witnessUfv)
-      (fun i ↦ sumFVCellUnknowns (fun g ↦ witnessUfv g i))
-      (fun i ↦ sumFVCellUnknowns (fun g ↦ witnessUfv g i))
-      (fvGreyEddingtonGrid witnessUfv
-        (fvEddingtonGridOfCorner
-          (fun g i α ↦ discreteEddingtonOp witnessW witnessOmega witnessIbar g i α)))
-      (fvGreyBoundaryGrid witnessUfv (fvBoundaryGridOfHo witnessW witnessOmega witnessIbar))
-      (fvGreyInflowGrid (fvInflowGridOfCorner witnessW witnessOmega witnessInflow witnessInflow))
-      (fun i ↦ ∑ g, B g i) := by
-  have hpi : 0 < Real.pi := Real.pi_pos
-  rcases witness_pod_grids with ⟨hed_pod_eq, hbf_pod_eq⟩
-  rcases witness_eddington_boundary_inflow with ⟨hed_grid_eq, hbf_grid_eq, hin_grid_eq⟩
-  let κ := fun g i ↦ witnessKappaFn g (witnessT0 i)
-  let B := fun g i ↦ witnessBFn g (witnessT0 i)
-  have hfv_mloqd : SatisfiesMultigroupFVLOQD 1 1 1 1 1 1 κ B witnessUfv witnessUfv
-      (fvEddingtonGridOfCorner
-        (fun g i α ↦ discreteEddingtonOp witnessW witnessOmega witnessIbar g i α))
-      (fvBoundaryGridOfHo witnessW witnessOmega witnessIbar)
-      (fvInflowGridOfCorner witnessW witnessOmega witnessInflow witnessInflow) := by
-    rw [hed_grid_eq, hbf_grid_eq, hin_grid_eq]
-    refine ⟨fun g i ↦ ?_, fun _ ↦ ⟨fun ix iy hx ↦ absurd hx (by omega),
-      fun ix iy hy ↦ absurd hy (by omega)⟩, fun g ix iy ↦ ?_⟩
-    · dsimp [witnessUfv, B]; rw [witnessB_eval g i]; refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> ring
-    · refine ⟨fun _ ↦ ?_, fun _ ↦ ?_, fun _ ↦ ?_, fun _ ↦ ?_⟩ <;> dsimp [witnessUfv] <;> ring
-  have hplanck_sb : ∀ i : Fin (1 * 1),
-      4 * Real.pi * ∑ g : Fin 2, witnessBFn g (witnessT0 i) =
-        1 * (4 * Real.pi) * witnessT0 i ^ 4 := fun i ↦ by
-    rw [Fin.sum_univ_two, witnessT0_pow_four i]; dsimp [witnessBFn]
-    rw [witnessT0_pow_four i]; ring
-  have hmeb : SatisfiesDiscreteGreyMEBOp 1 (fun T i ↦ id (T i))
-      (fun φ i ↦ 1 * fvGreyOpacityE κ witnessUfv i * φ (i, 0))
-      (fun i ↦ -(1 * fvGreyOpacityB κ B i * (4 * Real.pi) * witnessT0 i ^ 4))
-      witnessT0 witnessT0 (fvMomentState (fun i ↦ sumFVCellUnknowns (fun g ↦ witnessUfv g i))) := by
-    ext i
-    have hκE_eq : fvGreyOpacityE κ witnessUfv i = 5 / 3 := by
-      rw [fvGreyOpacityE_def, witnessUfv_sum i, Fin.sum_univ_two]
-      dsimp [witnessUfv, κ, witnessKappaFn]; field_simp [hpi.ne']; ring
-    have hκB_eq : fvGreyOpacityB κ B i = 5 / 3 := by
-      rw [fvGreyOpacityB_def, Fin.sum_univ_two, Fin.sum_univ_two]
-      dsimp [κ, B, witnessKappaFn]; rw [witnessB_eval 0 i, witnessB_eval 1 i]; norm_num
-    simp only [id_eq, Pi.smul_apply, smul_eq_mul, sub_self, Pi.zero_apply, Pi.add_apply,
-      fvMomentState_zero, witnessT0_pow_four i, hκE_eq, hκB_eq, witnessUfv_sum i]
-    ring
-  have hgloqd := satisfiesGreyFVLOQD_of_multigroup hfv_mloqd
-    (fun i ↦ by rw [witnessUfv_sum i]; positivity) (fun i ↦ by rw [witnessUfv_sum i]; positivity)
-    (fun i ↦ by rw [witnessUfv_sum i]; positivity) (fun i ↦ by rw [witnessUfv_sum i]; positivity)
-    (fun i ↦ by rw [witnessUfv_sum i]; positivity)
-    (fun i ↦ by
-      rw [Fin.sum_univ_two]; dsimp [B]; rw [witnessB_eval 0 i, witnessB_eval 1 i]; norm_num)
-    (fvGreyOpacityFlux κ (fun g i ↦ (witnessUfv g i).fluxXL))
-    (fvGreyOpacityFlux κ (fun g i ↦ (witnessUfv g i).fluxXR))
-    (fvGreyOpacityFlux κ (fun g i ↦ (witnessUfv g i).fluxYB))
-    (fvGreyOpacityFlux κ (fun g i ↦ (witnessUfv g i).fluxYT))
-  refine ⟨?_, ⟨hplanck_sb, hfv_mloqd, hgloqd, hmeb⟩, hgloqd⟩
-  rw [hed_pod_eq, hbf_pod_eq]
-  exact ⟨hfv_mloqd, hplanck_sb, hgloqd, hmeb⟩
-
-private lemma witness_uniqueGrey :
-    let F_ed := fvEddingtonGridOfCorner
-      (fun g i α ↦ podEddingtonExpansion witnessW witnessOmega witnessU1 witnessLambda g i α)
-    let β := fvBoundaryGridOfPod witnessW witnessOmega witnessU1 witnessLambda
-    let F_in := fvInflowGridOfCorner witnessW witnessOmega witnessInflow witnessInflow
-    let κ_out := fun g i ↦ witnessKappaFn g (witnessT0 i)
-    let B_out := fun g i ↦ witnessBFn g (witnessT0 i)
-    let U_grey_prev := fun i ↦ sumFVCellUnknowns (fun g ↦ witnessUfv g i)
-    let κFxL := fvGreyOpacityFlux κ_out (fun g i ↦ (witnessUfv g i).fluxXL)
-    let κFxR := fvGreyOpacityFlux κ_out (fun g i ↦ (witnessUfv g i).fluxXR)
-    let κFyB := fvGreyOpacityFlux κ_out (fun g i ↦ (witnessUfv g i).fluxYB)
-    let κFyT := fvGreyOpacityFlux κ_out (fun g i ↦ (witnessUfv g i).fluxYT)
-    ∃! U_grey : Fin (1 * 1) → FVCellUnknowns,
-      SatisfiesGreyFVLOQD 1 1 1 1 1 1
-        (fvGreyOpacityE κ_out witnessUfv) (fvGreyOpacityB κ_out B_out)
-        κFxL κFxR κFyB κFyT
-        (fvGreyCompensation κ_out κFxL (fun g i ↦ (witnessUfv g i).fluxXL) witnessUfv)
-        (fvGreyCompensation κ_out κFxR (fun g i ↦ (witnessUfv g i).fluxXR) witnessUfv)
-        (fvGreyCompensation κ_out κFyB (fun g i ↦ (witnessUfv g i).fluxYB) witnessUfv)
-        (fvGreyCompensation κ_out κFyT (fun g i ↦ (witnessUfv g i).fluxYT) witnessUfv)
-        U_grey_prev U_grey (fvGreyEddingtonGrid witnessUfv F_ed)
-        (fvGreyBoundaryGrid witnessUfv β) (fvGreyInflowGrid F_in)
-        (fun i ↦ ∑ g, B_out g i) := by
-  have hpi : 0 < Real.pi := Real.pi_pos
-  rcases witness_pod_grids with ⟨hed_pod_eq, hbf_pod_eq⟩
-  rcases witness_eddington_boundary_inflow with ⟨hed_grid_eq, hbf_grid_eq, hin_grid_eq⟩
-  rcases witness_loqd with ⟨_, _, hgloqd⟩
-  dsimp only; rw [hed_pod_eq, hbf_pod_eq]
-  refine ⟨fun i ↦ sumFVCellUnknowns (fun g ↦ witnessUfv g i), hgloqd, fun U_grey hU_grey ↦ ?_⟩
-  funext i; have hi0 : i = 0 := Fin.ext (by omega); subst hi0
-  have hcell := hU_grey.1 0; have hbc := hU_grey.2.2 0 0
-  have hκE_eq : fvGreyOpacityE (fun g i ↦ witnessKappaFn g (witnessT0 i)) witnessUfv 0 = 5 / 3 := by
-    rw [fvGreyOpacityE_def, witnessUfv_sum 0, Fin.sum_univ_two]
-    dsimp [witnessUfv, witnessKappaFn]; field_simp [hpi.ne']; ring
-  have hκB_eq : fvGreyOpacityB (fun g i ↦ witnessKappaFn g (witnessT0 i))
-      (fun g i ↦ witnessBFn g (witnessT0 i)) 0 = 5 / 3 := by
-    rw [fvGreyOpacityB_def, Fin.sum_univ_two, Fin.sum_univ_two,
-      witnessB_eval 0 0, witnessB_eval 1 0]
-    dsimp [witnessKappaFn]; norm_num
-  have hBsum_eq : ∑ g : Fin 2, witnessBFn g (witnessT0 0) = 3 := by
-    rw [Fin.sum_univ_two, witnessB_eval 0 0, witnessB_eval 1 0]; norm_num
-  have hκF_eq : ∀ fl : Fin 2 → Fin (1 * 1) → ℝ, (∀ g i, fl g i = 0) →
-      fvGreyOpacityFlux (fun g i ↦ witnessKappaFn g (witnessT0 i)) fl 0 = 0 := fun fl hfl ↦ by
-    change (∑ g : Fin 2, witnessKappaFn g (witnessT0 0) * |fl g 0|) / (∑ g : Fin 2, |fl g 0|) = 0
-    simp [hfl]
-  have hcomp_eq : ∀ (κF : Fin (1 * 1) → ℝ) (fl : Fin 2 → Fin (1 * 1) → ℝ),
-      (∀ g i, fl g i = 0) →
-        fvGreyCompensation (fun g i ↦ witnessKappaFn g (witnessT0 i)) κF fl witnessUfv 0 = 0 :=
-    fun κF fl hfl ↦ by
-      change (∑ g : Fin 2, (witnessKappaFn g (witnessT0 0) - κF 0) * fl g 0) /
-        (sumFVCellUnknowns (fun g ↦ witnessUfv g 0)).energyCell = 0
-      simp [hfl]
-  have havg : (∑ g : Fin 2, (1 / 2 : ℝ) * (4 * Real.pi * ((g : ℕ) + 1))) /
-      (∑ g : Fin 2, (4 * Real.pi * ((g : ℕ) + 1))) = 1 / 2 := by
-    rw [Fin.sum_univ_two, Fin.sum_univ_two]; field_simp [hpi.ne']
-  have hzero : (∑ g : Fin 2, (0 : ℝ) * (4 * Real.pi * ((g : ℕ) + 1))) /
-      (∑ g : Fin 2, (4 * Real.pi * ((g : ℕ) + 1))) = 0 := by simp
-  have hin : (∑ g : Fin 2, -Real.pi * ((g : ℕ) + 1)) = -3 * Real.pi := by
-    rw [Fin.sum_univ_two]; norm_num; ring
-  have hed_grey_eq : fvGreyEddingtonGrid witnessUfv
-      (fvEddingtonGridOfCorner
-        (fun g i α ↦ discreteEddingtonOp witnessW witnessOmega witnessIbar g i α)) 0 =
-      { fxxCell := 1 / 2, fyyCell := 1 / 2, fxxL := 1 / 2, fxyL := 0,
-        fxxR := 1 / 2, fxyR := 0, fyyB := 1 / 2, fxyB := 0, fyyT := 1 / 2, fxyT := 0 } := by
-    rw [hed_grid_eq]; ext <;> first | exact havg | exact hzero
-  have hbf_grey_eq :
-      fvGreyBoundaryGrid witnessUfv (fvBoundaryGridOfHo witnessW witnessOmega witnessIbar) 0 =
-      { βL := 1 / 2, βR := 1 / 2, βB := 1 / 2, βT := 1 / 2 } := by
-    rw [hbf_grid_eq]; ext <;> exact havg
-  have hin_grey_eq :
-      fvGreyInflowGrid (fvInflowGridOfCorner witnessW witnessOmega witnessInflow witnessInflow) 0 =
-      { inL := -3 * Real.pi, inR := -3 * Real.pi, inB := -3 * Real.pi, inT := -3 * Real.pi } := by
-    rw [hin_grid_eq]; ext <;> exact hin
-  dsimp only at hcell hbc ⊢
-  rw [hed_grey_eq, witnessUfv_sum 0] at hcell
-  rw [witnessUfv_sum 0]
-  dsimp only [witnessUfv] at hcell
-  rw [hκE_eq, hκB_eq, hBsum_eq, hκF_eq _ (fun _ _ ↦ rfl), hcomp_eq _ _ (fun _ _ ↦ rfl)] at hcell
-  have hi_prod : finProdFinEquiv (0, 0) = (0 : Fin (1 * 1)) := rfl
-  rw [hi_prod, hbf_grey_eq, hin_grey_eq] at hbc
-  dsimp only at hbc
-  rcases hcell with ⟨hc0, hc1, hc2, hc3, hc4⟩
-  rcases hbc with ⟨hbL, hbR, hbB, hbT⟩
-  specialize hbL rfl; specialize hbR rfl; specialize hbB rfl; specialize hbT rfl
-  rcases hU0 : U_grey 0 with ⟨eC, eL, eR, eB, eT, fXL, fXR, fYB, fYT⟩
-  simp only [hU0] at hc0 hc1 hc2 hc3 hc4 hbL hbR hbB hbT ⊢
-  ring_nf at hc0 hc1 hc2 hc3 hc4 hbL hbR hbB hbT
-  congr 1 <;> linarith
-
 /-- **Non-degenerate intended-domain witness** (`G = 2, M = 4, Nx = 1, Ny = 1, X_f = 4, N = 2,
 k = 1`): there exist distinct positive opacities `κ_fn 0 (T₀ 0) ≠ κ_fn 1 (T₀ 0)`, distinct
 Planckians `B_fn 0 (T₀ 0) ≠ B_fn 1 (T₀ 0)` obeying `4π ∑_g B_g(T₀) = c a_R T₀^4`, positive
-quadrature weights summing to `4π`, unit 3D directions `Ω m`, a `W`-orthonormal rank-1 POD basis
-`U_1`, a full `(Nx * Ny + X_f) * G × N` snapshot matrix `Φ` with independent-grid cell moments
-`fullPhiCellMoments Φ 1 g 0 ≠ c * (U_fv g 0).energyCell`, an Algorithm 1 inner fixed point
-`inner` with unique Stage-2 `SatisfiesGreyFVLOQD` solution, a coupled `SatisfiesROMTimeStepWithPhi`
-solution, and an Algorithm 2 `IsFOMOuterStep` fixed point solving `SatisfiesFOMTimeStep`. -/
+quadrature weights summing to `4π`, unit 3D directions `Ω m`, strictly positive anisotropic
+multigroup face fluxes `(fluxXL, fluxXR, fluxYB, fluxYT)` avoiding `0 / 0` in `fvGreyOpacityFlux`,
+a `W`-orthonormal rank-1 POD basis `U_1`, a full `(Nx * Ny + X_f) * G × N` snapshot matrix `Φ`
+with independent-grid cell moments `fullPhiCellMoments Φ 1 g 0 ≠ c * (U_fv g 0).energyCell`, an
+Algorithm 1 inner fixed point `inner` with unique Stage-2 `SatisfiesGreyFVLOQD` solution, a
+coupled `SatisfiesROMTimeStepWithPhi` solution, and an Algorithm 2 `IsFOMOuterStep` fixed point
+solving `SatisfiesFOMTimeStep`. -/
 theorem exists_nontrivial_independentGrid_rom_and_fom_witness :
     ∃ (w : Fin 4 → ℝ) (Ω : Fin 4 → EuclideanSpace ℝ (Fin 3))
       (κ_fn B_fn : Fin 2 → ℝ → ℝ)
@@ -1368,6 +1297,8 @@ theorem exists_nontrivial_independentGrid_rom_and_fom_witness :
       (∀ m, 0 < w m) ∧ (∑ m, w m = 4 * Real.pi) ∧ (∀ m, ‖Ω m‖ = 1) ∧
       κ_fn 0 (T₀ 0) ≠ κ_fn 1 (T₀ 0) ∧ B_fn 0 (T₀ 0) ≠ B_fn 1 (T₀ 0) ∧
       (∀ g i, 0 < κ_fn g (T₀ i)) ∧ (∀ p, 0 < Ibar_prev p) ∧ (∀ p, 0 < Ibar p) ∧
+      (∀ g i, 0 < (U_fv g i).fluxXL ∧ 0 < (U_fv g i).fluxXR ∧
+        0 < (U_fv g i).fluxYB ∧ 0 < (U_fv g i).fluxYT) ∧
       (∀ g, fullPhiCellMoments Φ 1 g 0 ≠ 1 * (U_fv g 0).energyCell) ∧
       Matrix.IsQOrthonormal W U_1 ∧ Λ ≠ 0 ∧
       IsROMInnerStep 1 (4 * Real.pi) 1 1 1 κ_fn B_fn U_fv F_ed β F_in T₀ ε inner inner ∧
@@ -1401,80 +1332,166 @@ theorem exists_nontrivial_independentGrid_rom_and_fom_witness :
       SatisfiesFOMTimeStep mesh 1 (4 * Real.pi) 1 1 1 w Ω κ_fn B_fn
         I_inPlus I_inMinus Ibar Ibar T₀ T₀ ε U_fv U_fv := by
   have hpi : 0 < Real.pi := Real.pi_pos
-  have hc₀ : 0 < (4 * Real.pi)⁻¹ := by positivity
-  have hc₁ : 0 < (Real.sqrt (8 * Real.pi))⁻¹ :=
-    inv_pos.mpr (Real.sqrt_pos.mpr (by positivity))
-  let mesh := rectCornerCellMesh 1 1 1 1
-  let Φ := fullPhiSnapshotMatrix witnessPhiHist
+  let mesh := rectCornerCellMesh 1 1 1 1; let Φ := fullPhiSnapshotMatrix witnessPhiHist
+  let κ := fun g i ↦ witnessKappaFn g (witnessT0 i); let B := fun g i ↦ witnessBFn g (witnessT0 i)
+  rcases witness_pod_grids with ⟨hed_pod_eq, hbf_pod_eq⟩
+  rcases witness_eddington_boundary_inflow with ⟨hed_grid_eq, hbf_grid_eq, hin_grid_eq⟩
   have hΦ_cell_0 : fullPhiCellMoments Φ 0 = witnessPhiPrev := by
     dsimp [Φ, witnessPhiHist]; rw [fullPhiCellMoments_fullPhiSnapshotMatrix_pack _ _ 0]; rfl
   have hΦ_cell_1 : fullPhiCellMoments Φ 1 = witnessPhiCurr := by
     dsimp [Φ, witnessPhiHist]; rw [fullPhiCellMoments_fullPhiSnapshotMatrix_pack _ _ 1]; rfl
-  have hΦ_ne_fv : ∀ g, fullPhiCellMoments Φ 1 g 0 ≠ 1 * (witnessUfv g 0).energyCell := by
-    intro g; rw [hΦ_cell_1]; dsimp [witnessPhiCurr, witnessUfv]
-    have hg : (0 : ℝ) < (g : ℝ) + 1 := by positivity
-    intro heq; linarith [mul_pos hpi hg]
+  have hΦ_ne_fv : ∀ g, fullPhiCellMoments Φ 1 g 0 ≠ 1 * (witnessUfv g 0).energyCell := fun g ↦ by
+    rw [hΦ_cell_1]; fin_cases g <;> simp [witnessPhiCurr, witnessUfv]
+  have hflux_pos : ∀ g i, 0 < (witnessUfv g i).fluxXL ∧ 0 < (witnessUfv g i).fluxXR ∧
+      0 < (witnessUfv g i).fluxYB ∧ 0 < (witnessUfv g i).fluxYT := fun g i ↦ by
+    refine ⟨?_, ?_, ?_, ?_⟩ <;> fin_cases g <;> (dsimp [witnessUfv]; positivity)
   have hΛ_mem : witnessIbar = witnessU1 *ᵥ witnessLambda := by
-    ext p
-    simp only [witnessIbar, witnessU1, witnessLambda, Matrix.mulVec, dotProduct,
-      Finset.univ_unique, Fin.default_eq_zero, Finset.sum_singleton, mul_div_cancel₀ _ hc₁.ne']
-  rcases witness_loqd with ⟨hinner, hlo_fom, _⟩
-  have hlo_pod :
-      SatisfiesLowOrderFVStep 1 (4 * Real.pi) 1 1 1 witnessKappaFn witnessBFn
-        witnessUfv witnessUfv
-        (fvEddingtonGridOfCorner
-          (fun g i α ↦ podEddingtonExpansion witnessW witnessOmega witnessU1 witnessLambda g i α))
-        (fvBoundaryGridOfPod witnessW witnessOmega witnessU1 witnessLambda)
-        (fvInflowGridOfCorner witnessW witnessOmega witnessInflow witnessInflow)
-        witnessT0 witnessT0 id := by
-    rcases witness_pod_grids with ⟨hed_pod_eq, hbf_pod_eq⟩
-    rw [hed_pod_eq, hbf_pod_eq]; exact hlo_fom
-  have hrom_phi :
-      SatisfiesROMTimeStepWithPhi mesh 1 (4 * Real.pi) 1 1 1 witnessW witnessOmega
-        witnessKappaFn witnessBFn witnessInflow witnessInflow
-        (scbWeightMatrix 2 witnessW mesh.area) witnessU1 witnessIbarPrev
-        (fullPhiCellMoments Φ 0) (fullPhiCellMoments Φ 1)
-        witnessT0 witnessT0 id witnessUfv witnessUfv witnessLambda := by
-    rw [hΦ_cell_0, hΦ_cell_1]
-    refine ⟨?_, hlo_pod⟩
-    rw [satisfiesProjectedNBTE_iff]
-    have hres0 :
-        nbteResidual (scbTimeMatrix (G := 2) (M := 4) mesh 1 1)
-          (nbteTimePrevMatrix (G := 2) (M := 4) mesh 1 1 witnessPhiPrev witnessPhiCurr)
-          (nbteTransportMatrix mesh (fun m ↦ projDir2D (witnessOmega m))
-            (fun g i ↦ witnessKappaFn g (witnessT0 i)) witnessPhiCurr)
-          (nbteSourceVec mesh (fun m ↦ projDir2D (witnessOmega m))
-            (fun g i ↦ witnessKappaFn g (witnessT0 i))
-            (normCellPlanck witnessPhiCurr (fun g i ↦ witnessBFn g (witnessT0 i)))
-            witnessPhiCurr witnessInflow witnessInflow)
-          witnessIbarPrev (witnessU1 *ᵥ witnessLambda) = 0 := by
+    ext p; simp only [witnessU1, witnessLambda, Matrix.mulVec, dotProduct, Finset.univ_unique,
+      Fin.default_eq_zero, Finset.sum_singleton, div_mul_cancel₀ _ witnessNormW_pos.ne']
+  have hfv_mloqd : SatisfiesMultigroupFVLOQD 1 1 1 1 1 1 κ B witnessUfv witnessUfv
+      (fvEddingtonGridOfCorner
+        (fun g i α ↦ discreteEddingtonOp witnessW witnessOmega witnessIbar g i α))
+      (fvBoundaryGridOfHo witnessW witnessOmega witnessIbar)
+      (fvInflowGridOfCorner witnessW witnessOmega witnessInflow witnessInflow) := by
+    rw [satisfiesMultigroupFVLOQD_def, hed_grid_eq, hbf_grid_eq, hin_grid_eq]
+    refine ⟨fun g i ↦ ?_, fun _ ↦ ⟨fun ix iy hx ↦ absurd hx (by omega),
+      fun ix iy hy ↦ absurd hy (by omega)⟩, fun g ix iy ↦ ?_⟩
+    · dsimp [B]; rw [witnessB_eval g i]
+      refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> fin_cases g <;> simp [witnessUfv, κ, witnessKappaFn] <;> ring
+    · refine ⟨fun _ ↦ ?_, fun _ ↦ ?_, fun _ ↦ ?_, fun _ ↦ ?_⟩ <;>
+        fin_cases g <;> simp [witnessUfv] <;> ring
+  have hplanck_sb : ∀ i : Fin (1 * 1),
+      4 * Real.pi * ∑ g : Fin 2, witnessBFn g (witnessT0 i) =
+        1 * (4 * Real.pi) * witnessT0 i ^ 4 := fun i ↦ by
+    rw [Fin.sum_univ_two, witnessT0_pow_four i]; dsimp [witnessBFn]; rw [witnessT0_pow_four i]; ring
+  have hmeb : SatisfiesDiscreteGreyMEBOp 1 (fun T i ↦ id (T i))
+      (fun φ i ↦ 1 * fvGreyOpacityE κ witnessUfv i * φ (i, 0))
+      (fun i ↦ -(1 * fvGreyOpacityB κ B i * (4 * Real.pi) * witnessT0 i ^ 4))
+      witnessT0 witnessT0 (fvMomentState (fun i ↦ sumFVCellUnknowns (fun g ↦ witnessUfv g i))) := by
+    ext i; dsimp only [κ, B]
+    simp only [id_eq, Pi.smul_apply, smul_eq_mul, sub_self, Pi.zero_apply, Pi.add_apply,
+      fvMomentState_zero, witnessT0_pow_four i, (witness_κEB i).1, (witness_κEB i).2,
+      witnessUfv_sum i]; ring
+  have hgloqd := satisfiesGreyFVLOQD_of_multigroup hfv_mloqd
+    (fun i ↦ by rw [witnessUfv_sum i]; positivity) (fun i ↦ by rw [witnessUfv_sum i]; positivity)
+    (fun i ↦ by rw [witnessUfv_sum i]; positivity) (fun i ↦ by rw [witnessUfv_sum i]; positivity)
+    (fun i ↦ by rw [witnessUfv_sum i]; positivity)
+    (fun i ↦ by
+      rw [Fin.sum_univ_two]; dsimp [B]; rw [witnessB_eval 0 i, witnessB_eval 1 i]; norm_num)
+    (fvGreyOpacityFlux κ (fun g i ↦ (witnessUfv g i).fluxXL))
+    (fvGreyOpacityFlux κ (fun g i ↦ (witnessUfv g i).fluxXR))
+    (fvGreyOpacityFlux κ (fun g i ↦ (witnessUfv g i).fluxYB))
+    (fvGreyOpacityFlux κ (fun g i ↦ (witnessUfv g i).fluxYT))
+  have hlo_fom : SatisfiesLowOrderFVStep 1 (4 * Real.pi) 1 1 1 witnessKappaFn witnessBFn
+      witnessUfv witnessUfv
+      (fvEddingtonGridOfCorner
+        (fun g i α ↦ discreteEddingtonOp witnessW witnessOmega witnessIbar g i α))
+      (fvBoundaryGridOfHo witnessW witnessOmega witnessIbar)
+      (fvInflowGridOfCorner witnessW witnessOmega witnessInflow witnessInflow)
+      witnessT0 witnessT0 id := ⟨hplanck_sb, hfv_mloqd, hgloqd, hmeb⟩
+  have hlo_pod : SatisfiesLowOrderFVStep 1 (4 * Real.pi) 1 1 1 witnessKappaFn witnessBFn
+      witnessUfv witnessUfv (fvEddingtonGridOfCorner
+        (fun g i α ↦ podEddingtonExpansion witnessW witnessOmega witnessU1 witnessLambda g i α))
+      (fvBoundaryGridOfPod witnessW witnessOmega witnessU1 witnessLambda)
+      (fvInflowGridOfCorner witnessW witnessOmega witnessInflow witnessInflow)
+      witnessT0 witnessT0 id := by rw [hed_pod_eq, hbf_pod_eq]; exact hlo_fom
+  have hrom_phi : SatisfiesROMTimeStepWithPhi mesh 1 (4 * Real.pi) 1 1 1 witnessW witnessOmega
+      witnessKappaFn witnessBFn witnessInflow witnessInflow
+      (scbWeightMatrix 2 witnessW mesh.area) witnessU1 witnessIbarPrev
+      (fullPhiCellMoments Φ 0) (fullPhiCellMoments Φ 1)
+      witnessT0 witnessT0 id witnessUfv witnessUfv witnessLambda := by
+    rw [hΦ_cell_0, hΦ_cell_1]; refine ⟨?_, hlo_pod⟩; rw [satisfiesProjectedNBTE_iff]
+    have hres0 : nbteResidual (scbTimeMatrix (G := 2) (M := 4) mesh 1 1)
+        (nbteTimePrevMatrix (G := 2) (M := 4) mesh 1 1 witnessPhiPrev witnessPhiCurr)
+        (nbteTransportMatrix mesh (fun m ↦ projDir2D (witnessOmega m))
+          (fun g i ↦ witnessKappaFn g (witnessT0 i)) witnessPhiCurr)
+        (nbteSourceVec mesh (fun m ↦ projDir2D (witnessOmega m))
+          (fun g i ↦ witnessKappaFn g (witnessT0 i))
+          (normCellPlanck witnessPhiCurr (fun g i ↦ witnessBFn g (witnessT0 i)))
+          witnessPhiCurr witnessInflow witnessInflow)
+        witnessIbarPrev (witnessU1 *ᵥ witnessLambda) = 0 := by
       rw [← hΛ_mem, nbteResidual_scb_eq_zero_iff]; exact witness_nbte_indep
     change ((pgTestMatrix _ _ witnessU1)ᵀ * scbWeightMatrix 2 witnessW mesh.area) *ᵥ _ = 0
     rw [hres0, Matrix.mulVec_zero]
-  have hfom :
-      SatisfiesFOMTimeStep mesh 1 (4 * Real.pi) 1 1 1 witnessW witnessOmega
-        witnessKappaFn witnessBFn witnessInflow witnessInflow
-        witnessIbar witnessIbar witnessT0 witnessT0 id witnessUfv witnessUfv :=
-    ⟨witness_nbte_fom, hlo_fom⟩
-  have hfom_step :
-      IsFOMOuterStep mesh 1 (4 * Real.pi) 1 1 1 witnessW witnessOmega
-        witnessKappaFn witnessBFn witnessInflow witnessInflow witnessIbar witnessT0 witnessUfv id 1
-        ⟨witnessIbar, witnessUfv, witnessT0⟩ ⟨witnessIbar, witnessUfv, witnessT0⟩ :=
-    (satisfiesFOMTimeStep_iff_fixedPoint_isFOMOuterStep mesh 1 (4 * Real.pi) 1 1 1
-      witnessW witnessOmega witnessKappaFn witnessBFn witnessInflow witnessInflow
-      witnessIbar witnessT0 witnessUfv id zero_lt_one ⟨witnessIbar, witnessUfv, witnessT0⟩).mp hfom
-  exact ⟨witnessW, witnessOmega, witnessKappaFn, witnessBFn, witnessInflow, witnessInflow,
+  have hfom : SatisfiesFOMTimeStep mesh 1 (4 * Real.pi) 1 1 1 witnessW witnessOmega witnessKappaFn
+      witnessBFn witnessInflow witnessInflow witnessIbar witnessIbar witnessT0 witnessT0 id
+      witnessUfv witnessUfv := ⟨witness_nbte_fom, hlo_fom⟩
+  have hfom_step := (satisfiesFOMTimeStep_iff_fixedPoint_isFOMOuterStep mesh 1 (4 * Real.pi) 1 1 1
+    witnessW witnessOmega witnessKappaFn witnessBFn witnessInflow witnessInflow witnessIbar
+    witnessT0 witnessUfv id zero_lt_one ⟨witnessIbar, witnessUfv, witnessT0⟩).mp hfom
+  refine ⟨witnessW, witnessOmega, witnessKappaFn, witnessBFn, witnessInflow, witnessInflow,
     witnessIbarPrev, witnessIbar, witnessT0, id, witnessU1, witnessPhiHist, witnessUfv,
     witnessLambda, (fun _ ↦ hpi), (by simp [witnessW]),
-    (fun m ↦ by fin_cases m <;> simp [witnessOmega]),
-    (by simp [witnessKappaFn]),
+    (fun m ↦ by fin_cases m <;> simp [witnessOmega]), (by simp [witnessKappaFn]),
     (by rw [witnessB_eval 0 0, witnessB_eval 1 0]; norm_num),
     (fun g _ ↦ by fin_cases g <;> simp [witnessKappaFn]),
-    (fun ⟨g, m, i, α⟩ ↦ by dsimp [witnessIbarPrev, witnessPhiPrev]; split_ifs <;> positivity),
-    (fun _ ↦ hc₀), hΦ_ne_fv, witness_isQOrthonormal,
-    (fun h0 ↦ (div_pos hc₀ hc₁).ne' (congrFun h0 0)),
-    hinner, witness_uniqueGrey, hrom_phi, hfom_step, hfom⟩
+    (fun ⟨g, m, i, α⟩ ↦ by
+      rw [witnessIbarPrev, normCornerIntensity_apply]
+      refine div_pos ?_ (by dsimp [witnessPhiPrev]; positivity)
+      have hpos := witnessIRaw_pos (g, m, i, α)
+      dsimp [witnessIRawPrev, witnessInflow]; split_ifs <;> positivity),
+    witnessIbar_pos, hflux_pos, hΦ_ne_fv, witness_isQOrthonormal,
+    (fun h0 ↦ witnessNormW_pos.ne' (congrFun h0 0)), ?_, ?_, hrom_phi, hfom_step, hfom⟩
+  · rw [hed_pod_eq, hbf_pod_eq]; exact ⟨hfv_mloqd, hplanck_sb, hgloqd, hmeb⟩
+  · dsimp only; rw [hed_pod_eq, hbf_pod_eq]
+    refine ⟨fun i ↦ sumFVCellUnknowns (fun g ↦ witnessUfv g i), hgloqd, fun U_grey hU_grey ↦ ?_⟩
+    funext i; have hi0 : i = 0 := Fin.ext (by omega); subst hi0
+    dsimp only at hU_grey
+    have hcell := hU_grey.1 0; have hbc := hU_grey.2.2 0 0
+    have hBsum_eq : ∑ g : Fin 2, witnessBFn g (witnessT0 0) = 3 := by
+      rw [Fin.sum_univ_two, witnessB_eval 0 0, witnessB_eval 1 0]; norm_num
+    let wf : Fin 2 → Fin (1 * 1) → ℝ := fun g _ ↦ if g.1 = 0 then (2 / 3 : ℝ) * Real.pi else Real.pi
+    have hκF : fvGreyOpacityFlux κ wf 0 = 8 / 5 := by
+      change (∑ g : Fin 2, witnessKappaFn g (witnessT0 0) * |wf g 0|) / (∑ g : Fin 2, |wf g 0|) = _
+      rw [Fin.sum_univ_two, Fin.sum_univ_two]
+      simp only [wf, Fin.val_zero, ↓reduceIte, Fin.val_one, one_ne_zero,
+        abs_of_pos (by positivity : 0 < (2 / 3 : ℝ) * Real.pi), abs_of_pos hpi, witnessKappaFn]
+      field_simp [hpi.ne']; ring
+    have hcomp : fvGreyCompensation κ (fvGreyOpacityFlux κ wf) wf witnessUfv 0 = 0 := by
+      change (∑ g : Fin 2, (witnessKappaFn g (witnessT0 0) - _) * wf g 0) /
+        (sumFVCellUnknowns (fun g ↦ witnessUfv g 0)).energyCell = 0
+      rw [hκF, Fin.sum_univ_two]; dsimp [wf, witnessKappaFn]; ring_nf
+    have hed_grey_eq : fvGreyEddingtonGrid witnessUfv (fvEddingtonGridOfCorner
+        (fun g i α ↦ discreteEddingtonOp witnessW witnessOmega witnessIbar g i α)) 0 =
+        { fxxCell := 1 / 2, fyyCell := 1 / 2, fxxL := 11 / 20, fxyL := 0,
+          fxxR := 9 / 20, fxyR := 0, fyyB := 11 / 20, fxyB := 0, fyyT := 9 / 20, fxyT := 0 } := by
+      rw [hed_grid_eq]
+      exact fvGreyEddingtonGrid_const witnessUfv _ 0 (by rw [witnessUfv_sum 0]; positivity)
+        (by rw [witnessUfv_sum 0]; positivity) (by rw [witnessUfv_sum 0]; positivity)
+        (by rw [witnessUfv_sum 0]; positivity) (by rw [witnessUfv_sum 0]; positivity)
+    have hbf_grey_eq :
+        fvGreyBoundaryGrid witnessUfv (fvBoundaryGridOfHo witnessW witnessOmega witnessIbar) 0 =
+        { βL := 11 / 20, βR := 9 / 20, βB := 11 / 20, βT := 9 / 20 } := by
+      rw [hbf_grid_eq]
+      exact fvGreyBoundaryGrid_const witnessUfv _ 0 (by rw [witnessUfv_sum 0]; positivity)
+        (by rw [witnessUfv_sum 0]; positivity) (by rw [witnessUfv_sum 0]; positivity)
+        (by rw [witnessUfv_sum 0]; positivity)
+    have hin_grey_eq :
+        fvGreyInflowGrid
+          (fvInflowGridOfCorner witnessW witnessOmega witnessInflow witnessInflow) 0 =
+        { inL := -(9 / 2 : ℝ) * Real.pi, inR := -(3 / 2 : ℝ) * Real.pi,
+          inB := -(9 / 2 : ℝ) * Real.pi, inT := -(3 / 2 : ℝ) * Real.pi } := by
+      rw [hin_grid_eq, fvGreyInflowGrid_fin2]; ext <;> (norm_num; ring)
+    have hflXL : (fun g i ↦ (witnessUfv g i).fluxXL) = wf := by ext g _; fin_cases g <;> rfl
+    have hflXR : (fun g i ↦ (witnessUfv g i).fluxXR) = wf := by ext g _; fin_cases g <;> rfl
+    have hflYB : (fun g i ↦ (witnessUfv g i).fluxYB) = wf := by ext g _; fin_cases g <;> rfl
+    have hflYT : (fun g i ↦ (witnessUfv g i).fluxYT) = wf := by ext g _; fin_cases g <;> rfl
+    dsimp only at hcell hbc ⊢; rw [hed_grey_eq, witnessUfv_sum 0] at hcell; rw [witnessUfv_sum 0]
+    rw [hflXL, hflXR, hflYB, hflYT, (witness_κEB 0).1, (witness_κEB 0).2, hBsum_eq, hκF, hcomp]
+      at hcell
+    rw [show finProdFinEquiv (0, 0) = (0 : Fin (1 * 1)) from rfl, hbf_grey_eq, hin_grey_eq] at hbc
+    rcases hcell with ⟨hc0, hc1, hc2, hc3, hc4⟩; rcases hbc with ⟨hbL, hbR, hbB, hbT⟩
+    have hb1 := hbL rfl; have hb2 := hbR rfl; have hb3 := hbB rfl; have hb4 := hbT rfl
+    rcases hU0 : U_grey 0 with ⟨eC, eL, eR, eB, eT, fXL, fXR, fYB, fYT⟩
+    simp only [hU0] at hc0 hc1 hc2 hc3 hc4 hb1 hb2 hb3 hb4 ⊢
+    ring_nf at hc0 hc1 hc2 hc3 hc4 hb1 hb2 hb3 hb4
+    congr 1 <;> linarith
 
 end NontrivialIndependentGridWitness
+
+attribute [nolint defsWithUnderscore] romNBTEUpdateWithPhi IsROMOuterStepWithPhi
+  ROMInnerState.fvUnknowns ROMInnerState.greyUnknowns ROMInnerState.temp IsROMInnerStep
+  fullPhiSnapshotMatrix fullPhiCellMoments fullPhiFaceMoments packFullPhiHistory
+  FOMOuterState.intensity FOMOuterState.fvUnknowns FOMOuterState.temp IsFOMOuterStep
 
 end Papers.arxiv_2308_15375

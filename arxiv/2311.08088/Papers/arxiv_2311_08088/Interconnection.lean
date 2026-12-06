@@ -31,26 +31,27 @@ Formalization in Lean 4 under standard Lean axioms of the network interconnectio
 discrete-time zero-state detectability and LaSalle stability engine, linear virtual-output
 passivity, and Theorem 1 (Section IV-A–B) of *Interconnection of (Q,S,R)-Dissipative Systems in
 Discrete Time* (`arXiv:2311.08088v3`). Decentralized primal/dual LMIs (Theorem 2, Proposition 2,
-Corollary 2) and microgrid witnesses live in `Papers/arxiv-2311.08088/DecentralizedLMIs.lean`.
+Corollary 2) and microgrid witnesses live in `Papers/arxiv_2311_08088/DecentralizedLMIs.lean`.
 
 ## Main declarations & source correspondence
 
-* **Section IV (`(10)–(12)`)**: `stackedOutput`, `coupledNetworkDynamics`,
+* **Section IV (`(12)–(15)`)**: `stackedOutput`, `coupledNetworkDynamics`,
   `laplacianCouplingMatrix`, `laplacianCoupling_apply`, `coupledLinearMatrix`,
   `coupledNetworkDynamics_linear_eq`, `isAdmissible_coupledNetworkDynamics`,
   `sum_qsrSupply_eq_quad`, `coupledNetwork_power_balance`.
-* **Section IV-A (`\label{lemmaAhmed}`, `\label{Lem passivity linear}`,
-  `\label{Fact local ineq}`)**: `lemma4_linear_virtual_strict_passivity`,
+* **Section IV-A (Lemmas 4–5, Eqs. `(16)–(17)`, Proposition 1)**:
+  `lemma4_linear_virtual_strict_passivity`,
   `lemma5_linear_virtual_output_strict_passivity`, `posDef_inv_blockDiagProd_sub_kronLap`,
   `prop1_decentralized_virtual_output_lmi` (without unused diagonal/upper bounds on `Qhat`).
-* **Section IV-B (`\label{lem:stabilitynonlinar}`, Def. 2, Cor. 1, Remarks 2–4)**:
+* **Section IV-B (Theorem 1, Def. 2, Cor. 1, Remarks 2–4)**:
   `IsZeroStateDetectable`, `isZeroStateDetectable_linear_of_isDetectable`, `IsRadiallyUnbounded`,
   `isDiscreteLyapunovStable_of_lyapunov`, `isDiscreteLocallyAsymptoticallyStable_of_lyapunov`,
   `isDiscreteGloballyAsymptoticallyStableIn_univ_of_lyapunov`,
   `isDiscreteGloballyAsymptoticallyStableIn_univ_and_isSchurStable_of_locallyAS_mulVec`,
   `thm1_network_lyapunov_stable`, `thm1_network_asymptotically_stable`,
   `cor1_network_globally_asymptotically_stable`, `thm1_network_conical_combination`,
-  `remark4_sublevel_roa_attraction`, `not_neg_posDef_qsrBlock_of_posSemidef_R`,
+  `remark4_sublevel_roa_attraction`, `remark4_without_invariance_counterexample`,
+  `not_neg_posDef_qsrBlock_of_posSemidef_R`,
   `qmi_necessary_cond_of_posDef_R`, `lmi_global_zero_coupling_iff`, `lmi_global_two_feedback_iff`,
   `literalPassivityKYP_fin2_nondegenerate_counterexample`,
   `qmi_literal_transpose_counterexample`, `dualization_swapped_inertia_counterexample`.
@@ -59,14 +60,18 @@ Corollary 2) and microgrid witnesses live in `Papers/arxiv-2311.08088/Decentrali
 
 * Section II-A (Eq. `(4)`, line 240): non-degenerate `Fin 2` Schur-stable, stabilizable, detectable
   counterexample `literalPassivityKYP_fin2_nondegenerate_counterexample` for the feedthrough sign.
+* Section IV-B, Remark 4 (line 666): discrete-time compactness of a sublevel set
+  `Θ = {x ∈ Π 𝒳ᵢ | ∑ᵢ Vᵢ(xᵢ) ≤ γ}` does not imply forward invariance;
+  `remark4_sublevel_roa_attraction` adds the necessary invariance hypothesis `hΘ_inv`, justified by
+  `remark4_without_invariance_counterexample`.
 * Section IV-C (line 770): text writes `Sᵀ R† S - Q ≻ 0`, which is dimensionally ill-typed when
   `m ≠ p` and reverses `S`; the exact condition for `R ≻ 0` is `(S * R⁻¹ * Sᵀ - Q).PosDef`
   (`qmi_necessary_cond_of_posDef_R`, counterexample `qmi_literal_transpose_counterexample`).
-* Appendix A, Fact 2 (line 1093): swapped inertia tuple `(p, 0, n)` vs `(n, 0, p)` refuted on
+* Appendix A, Fact 3 (line 1093): swapped inertia tuple `(p, 0, n)` vs `(n, 0, p)` refuted on
   `(Fin 1, Fin 2)` by `dualization_swapped_inertia_counterexample`.
 -/
 
-@[expose] public section
+public section
 
 open Matrix Set Filter
 open scoped Kronecker Matrix NNReal ENNReal Topology
@@ -80,6 +85,7 @@ section StackedAndCoupled
 variable {V : Type*} {n : V → Type*} {m p : Type*}
 
 /-- Stacked output vector `y = [y₁ᵀ ... y_Nᵀ]ᵀ` formed from node outputs `h i (x i)`. -/
+@[expose, nolint defsWithUnderscore]
 def stackedOutput (h : ∀ i : V, (n i → ℝ) → (p → ℝ)) (x : ∀ i : V, n i → ℝ) : V × p → ℝ :=
   Function.uncurry fun i ↦ h i (x i)
 
@@ -111,6 +117,7 @@ theorem locallyLipschitz_stackedOutput [Fintype V] [∀ i, Fintype (n i)] [Finty
     _ ≤ Finset.univ.sup K * edist y z := by gcongr; exact edist_le_pi_edist y z i
 
 /-- Coupled closed-loop network dynamics `x⁺ = f(x, H y)`. -/
+@[expose, nolint defsWithUnderscore]
 def coupledNetworkDynamics [Fintype V] [Fintype p]
     (f : ∀ i : V, (n i → ℝ) → (m → ℝ) → (n i → ℝ)) (h : ∀ i : V, (n i → ℝ) → (p → ℝ))
     (H : Matrix (V × m) (V × p) ℝ) (x : ∀ i : V, n i → ℝ) : ∀ i : V, n i → ℝ :=
@@ -229,6 +236,7 @@ end StackedAndCoupled
 variable {V : Type*} [Fintype V] {m p : Type*} [Fintype m] [Fintype p]
 
 /-- Laplacian coupling matrix `H = -(A.outLaplacian ⊗ₖ I_m)` on `V × m`. -/
+@[expose, nolint defsWithUnderscore]
 def laplacianCouplingMatrix [DecidableEq V] (A : Matrix V V ℝ) (m : Type*) [DecidableEq m] :
     Matrix (V × m) (V × m) ℝ := -(A.outLaplacian ⊗ₖ (1 : Matrix m m ℝ))
 
@@ -246,6 +254,7 @@ theorem laplacianCoupling_apply [DecidableEq V] [DecidableEq m] (A : Matrix V V 
     outWeight_def, Finset.sum_mul, mul_sub]; ring
 
 /-- Closed-loop state matrix `blockDiagProd A + blockDiagProd B * H * blockDiagProd C`. -/
+@[expose, nolint defsWithUnderscore]
 def coupledLinearMatrix {n₀ : Type*} [DecidableEq V] (A : V → Matrix n₀ n₀ ℝ)
     (B : V → Matrix n₀ m ℝ) (C : V → Matrix p n₀ ℝ) (H : Matrix (V × m) (V × p) ℝ) :
     Matrix (V × n₀) (V × n₀) ℝ := blockDiagProd A + blockDiagProd B * H * blockDiagProd C
@@ -342,6 +351,7 @@ section ZeroStateDetectableAndLaSalle
 
 /-- A discrete-time system `x⁺ = f(x, u)`, `y = h(x)` is zero-state detectable if every
 unforced trajectory remaining in `{x | h x = 0}` converges to `0`. -/
+@[expose, nolint defsWithUnderscore]
 def IsZeroStateDetectable {E : Type*} [TopologicalSpace E] [Zero E] {m p : Type*}
     (f : E → (m → ℝ) → E) (h : E → (p → ℝ)) : Prop :=
   ∀ x : ℕ → E, (∀ k, x (k + 1) = f (x k) 0) → (∀ k, h (x k) = 0) → Tendsto x atTop (𝓝 0)
@@ -398,6 +408,7 @@ theorem isZeroStateDetectable_coupled_zero_input {V : Type*} [Fintype V] {n : V 
     (fun k ↦ by ext a; exact congrFun (hy k) (i, a))
 
 /-- Radial unboundedness of `V : E → ℝ`: `‖x‖ → ∞` implies `V x → ∞`. -/
+@[expose, nolint defsWithUnderscore]
 def IsRadiallyUnbounded {E : Type*} [Norm E] (V : E → ℝ) : Prop :=
   ∀ C : ℝ, ∃ R : ℝ, ∀ x : E, R ≤ ‖x‖ → C ≤ V x
 
@@ -1143,9 +1154,10 @@ theorem literalPassivityKYP_fin2_nondegenerate_counterexample :
       (fun x u ↦ C *ᵥ x + D₁ *ᵥ u) := by
     have hle := (quadratic_passivity_iff_posSemidef_neg_linearPassivityKYP A G C D₁ isSymm_one).mpr
       hkyp₁.posSemidef
+    rw [isPassiveWithFeedthrough_iff]
     exact ⟨fun x ↦ x ⬝ᵥ x,
       by simpa only [one_mulVec] using (posDef_isPosDefFun_quad PosDef.one).isPosSemidefFun,
-      fun x _ u ↦ by simpa only [one_mulVec] using hle x u⟩
+      fun x u ↦ by simpa only [one_mulVec] using hle x u⟩
   have hnot_lit₁ : ∀ P : Matrix (Fin 2) (Fin 2) ℝ, P.PosSemidef →
       ¬ (-literalPassivityKYP A G C D₁ P).PosSemidef := fun P hP hlit ↦ by
     have hdiag := hlit.diag_nonneg (i := Sum.inr 0)
@@ -1165,8 +1177,9 @@ theorem literalPassivityKYP_fin2_nondegenerate_counterexample :
       by simpa using (PosDef.one : (1 : Matrix (Fin 2) (Fin 2) ℝ).PosDef).smul (by norm_num)⟩
   have hnot_pass₂ : ¬ IsPassiveWithFeedthrough (fun x u ↦ A *ᵥ x + G *ᵥ u)
       (fun x u ↦ C *ᵥ x + D₂ *ᵥ u) := by
+    rw [isPassiveWithFeedthrough_iff]
     rintro ⟨V, hVpsd, hle⟩
-    have h01 := hle 0 (mem_univ 0) ![1, 0]
+    have h01 := hle 0 ![1, 0]
     have hnn : 0 ≤ V ((A *ᵥ 0 + G *ᵥ ![1, 0])) := hVpsd.nonneg (mem_univ _)
     rw [hVpsd.map_zero, sub_zero] at h01
     have hdot : (C *ᵥ (0 : Fin 2 → ℝ) + D₂ *ᵥ ![1, 0]) ⬝ᵥ ![1, 0] = -2 := by
@@ -1262,6 +1275,184 @@ theorem dualization_swapped_inertia_counterexample :
   have h12 := matrixInertia_eq_of_dualization_lhs hA hC hP M hL
   rw [hinP] at h12
   simp at h12
+
+/-- Counterexample showing that compactness of a sublevel set `Θ = {x ∈ Π 𝒳ᵢ | ∑ᵢ Vᵢ(xᵢ) ≤ γ}`
+in Remark 4 (line 666) does not imply forward invariance or convergence to `0` in discrete time
+without an explicit invariance hypothesis `hΘ_inv`: with `N = 1`, `H = 0`, `Q = -1`, `S = 0`,
+`R = 0`, `𝒳 = closedBall 0 1`, `γ = 100`, all hypotheses of `remark4_sublevel_roa_attraction`
+except `hΘ_inv` hold, yet `x₀ = 1 ∈ Θ` jumps to `-2` in one step and remains at `-2` forever. -/
+theorem remark4_without_invariance_counterexample :
+    let ϕ : ℝ → ℝ := fun t ↦ max (-2) (min 0 (min (2 * t + 2) (2 - 4 * t)))
+    let f : ∀ _ : Fin 1, (Fin 1 → ℝ) → (Fin 1 → ℝ) → (Fin 1 → ℝ) :=
+      fun _ x _ _ ↦ ϕ (x 0)
+    let h : ∀ _ : Fin 1, (Fin 1 → ℝ) → (Fin 1 → ℝ) := fun _ x ↦ x
+    let H : Matrix (Fin 1 × Fin 1) (Fin 1 × Fin 1) ℝ := 0
+    let 𝒳 : ∀ _ : Fin 1, Set (Fin 1 → ℝ) := fun _ ↦ Metric.closedBall 0 1
+    let Q : ∀ _ : Fin 1, Matrix (Fin 1) (Fin 1) ℝ := fun _ ↦ -1
+    let S : ∀ _ : Fin 1, Matrix (Fin 1) (Fin 1) ℝ := fun _ ↦ 0
+    let R : ∀ _ : Fin 1, Matrix (Fin 1) (Fin 1) ℝ := fun _ ↦ 0
+    let V_store : ∀ _ : Fin 1, (Fin 1 → ℝ) → ℝ := fun _ x ↦
+      if 0 ≤ x 0 then 100 * (x 0) ^ 2
+      else if -1 ≤ x 0 then (x 0) ^ 2
+      else if -2 ≤ x 0 then (x 0 + 2) ^ 2
+      else 0
+    let Θ := {x ∈ Set.pi Set.univ 𝒳 | ∑ i, V_store i (x i) ≤ (100 : ℝ)}
+    (∀ i, IsAdmissibleDTSys (f i) (h i)) ∧
+      (∀ i, 𝒳 i ∈ 𝓝 (0 : Fin 1 → ℝ)) ∧
+      (∀ i, IsPosDefFun (𝒳 i) (V_store i)) ∧
+      (∀ i, ContinuousOn (V_store i) (𝒳 i)) ∧
+      (∀ i, ∀ xi ∈ 𝒳 i, ∀ ui,
+        V_store i (f i xi ui) - V_store i xi ≤ qsrSupply (Q i) (S i) (R i) (h i xi) ui) ∧
+      (-((fromRows (1 : Matrix (Fin 1 × Fin 1) (Fin 1 × Fin 1) ℝ) H)ᵀ *
+        fromBlocks (blockDiagProd Q) (blockDiagProd S) (blockDiagProd S)ᵀ (blockDiagProd R) *
+        fromRows (1 : Matrix (Fin 1 × Fin 1) (Fin 1 × Fin 1) ℝ) H)).PosDef ∧
+      (∀ i, IsZeroStateDetectable (f i) (h i)) ∧
+      IsCompact Θ ∧
+      (∃ x₀ ∈ Θ, ¬ Tendsto (fun k : ℕ ↦ (coupledNetworkDynamics f h H)^[k] x₀) atTop (𝓝 0)) := by
+  intro ϕ f h H 𝒳 Q S R V_store Θ
+  have hϕ_lip : LipschitzWith 4 ϕ := by
+    have h1 : LipschitzWith 4 (fun t : ℝ ↦ 2 * t + 2) :=
+      LipschitzWith.of_dist_le_mul fun a b ↦ by
+        rw [Real.dist_eq, Real.dist_eq]
+        have h2 : |2 * a + 2 - (2 * b + 2)| = 2 * |a - b| := by
+          rw [show 2 * a + 2 - (2 * b + 2) = 2 * (a - b) by ring, abs_mul, abs_of_pos (by norm_num)]
+        rw [h2]; norm_num; linarith [abs_nonneg (a - b)]
+    have h2 : LipschitzWith 4 (fun t : ℝ ↦ 2 - 4 * t) :=
+      LipschitzWith.of_dist_le_mul fun a b ↦ by
+        rw [Real.dist_eq, Real.dist_eq]
+        rw [show 2 - 4 * a - (2 - 4 * b) = (-4) * (a - b) by ring, abs_mul]
+        norm_num
+    have h3 : LipschitzWith 4 (fun t : ℝ ↦ min (2 * t + 2) (2 - 4 * t)) := by
+      simpa using h1.min h2
+    have h4 : LipschitzWith 4 (fun t : ℝ ↦ min 0 (min (2 * t + 2) (2 - 4 * t))) := by
+      simpa using (LipschitzWith.const 0).min h3
+    simpa [ϕ] using (LipschitzWith.const (-2)).max h4
+  have hSys : ∀ i, IsAdmissibleDTSys (f i) (h i) := fun _ ↦ by
+    rw [isAdmissibleDTSys_iff]
+    refine ⟨(LipschitzWith.of_dist_le_mul (K := 4) fun x y ↦ ?_).locallyLipschitz,
+      by dsimp [h]; exact continuous_id, ?_, rfl⟩
+    · rw [dist_pi_le_iff (mul_nonneg (by norm_num) dist_nonneg)]
+      intro _
+      have hdx := hϕ_lip.dist_le_mul (x.1 0) (y.1 0)
+      have h0 : dist (x.1 0) (y.1 0) ≤ dist x y := by
+        have h1 : dist (x.1 0) (y.1 0) ≤ dist x.1 y.1 := by
+          simpa [dist_eq_norm] using norm_le_pi_norm (x.1 - y.1) 0
+        exact h1.trans (by rw [Prod.dist_eq]; exact le_max_left _ _)
+      exact hdx.trans (mul_le_mul_of_nonneg_left h0 (by norm_num))
+    · ext k; simp [f, ϕ]
+  have h𝒳 : ∀ i, 𝒳 i ∈ 𝓝 (0 : Fin 1 → ℝ) := fun _ ↦ Metric.closedBall_mem_nhds 0 zero_lt_one
+  have hV_pd : ∀ i, IsPosDefFun (𝒳 i) (V_store i) := fun _ ↦ by
+    refine ⟨Metric.mem_closedBall_self zero_le_one, by simp [V_store], fun x hx hne ↦ ?_⟩
+    have hx0 : x 0 ≠ 0 := fun h0 ↦ hne (funext fun k ↦ by fin_cases k; exact h0)
+    have hle : |x 0| ≤ 1 := by
+      simpa [𝒳, Metric.mem_closedBall, dist_zero_right, Pi.norm_def] using hx
+    rcases le_or_gt 0 (x 0) with hpos | hneg
+    · simp only [V_store, hpos, ↓reduceIte]
+      exact mul_pos (by norm_num) (sq_pos_of_ne_zero hx0)
+    · have hge : -1 ≤ x 0 := (abs_le.mp hle).1
+      simp only [V_store, not_le.mpr hneg, ↓reduceIte, hge]
+      exact sq_pos_of_ne_zero hx0
+  have hV_cont : ∀ i, ContinuousOn (V_store i) (𝒳 i) := fun _ ↦ by
+    have hcont : Continuous (fun x : Fin 1 → ℝ ↦
+        if 0 ≤ x 0 then 100 * (x 0) ^ 2 else (x 0) ^ 2) :=
+      Continuous.if_le ((continuous_const.mul ((continuous_apply 0).pow 2)))
+        ((continuous_apply 0).pow 2) continuous_const (continuous_apply 0)
+        (fun x hx ↦ by simp [← hx])
+    refine hcont.continuousOn.congr fun x hx ↦ ?_
+    have hle : |x 0| ≤ 1 := by
+      simpa [𝒳, Metric.mem_closedBall, dist_zero_right, Pi.norm_def] using hx
+    by_cases h0 : 0 ≤ x 0
+    · simp [V_store, h0]
+    · simp [V_store, h0, (abs_le.mp hle).1]
+  have hDiss : ∀ i, ∀ xi ∈ 𝒳 i, ∀ ui,
+      V_store i (f i xi ui) - V_store i xi ≤ qsrSupply (Q i) (S i) (R i) (h i xi) ui := by
+    intro _ xi hxi ui
+    have hle : |xi 0| ≤ 1 := by
+      simpa [𝒳, Metric.mem_closedBall, dist_zero_right, Pi.norm_def] using hxi
+    have ⟨hlo, hhi⟩ := abs_le.mp hle
+    have hqsr : qsrSupply (Q 0) (S 0) (R 0) (h 0 xi) ui = -(xi 0) ^ 2 := by
+      simp [Q, S, R, h, qsrSupply_apply, dotProduct, mulVec, sq]
+    rw [hqsr]
+    simp only [f]
+    rcases le_total (xi 0) (1 / 2) with hhalf | hhalf
+    · have hϕ0 : ϕ (xi 0) = 0 := by
+        dsimp [ϕ]
+        have : 0 ≤ min (2 * xi 0 + 2) (2 - 4 * xi 0) := le_min (by linarith) (by linarith)
+        rw [min_eq_left this]; norm_num
+      rw [hϕ0]
+      simp only [V_store, le_refl, ↓reduceIte, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true,
+        zero_pow, mul_zero, zero_sub]
+      by_cases h0 : 0 ≤ xi 0
+      · simp only [h0, ↓reduceIte]; nlinarith [sq_nonneg (xi 0)]
+      · simp only [h0, ↓reduceIte, hlo]; nlinarith
+    · have hϕ_eq : ϕ (xi 0) = 2 - 4 * xi 0 := by
+        dsimp [ϕ]
+        have h1 : 2 - 4 * xi 0 ≤ 2 * xi 0 + 2 := by linarith
+        have h2 : 2 - 4 * xi 0 ≤ 0 := by linarith
+        have h3 : -2 ≤ 2 - 4 * xi 0 := by linarith
+        rw [min_eq_right h1, min_eq_right h2, max_eq_right h3]
+      have hϕ_lo : -2 ≤ ϕ (xi 0) := by linarith
+      have hϕ_hi : ϕ (xi 0) ≤ 0 := by linarith
+      have hV_post : V_store 0 (fun _ ↦ ϕ (xi 0)) ≤ 1 := by
+        simp only [V_store]
+        by_cases h0 : 0 ≤ ϕ (xi 0)
+        · have : ϕ (xi 0) = 0 := le_antisymm hϕ_hi h0
+          simp [this]
+        · by_cases h1 : -1 ≤ ϕ (xi 0)
+          · simp only [h0, ↓reduceIte, h1]; nlinarith
+          · simp only [h0, ↓reduceIte, h1, hϕ_lo]; nlinarith
+      have h0 : 0 ≤ xi 0 := by linarith
+      simp only [V_store, h0, ↓reduceIte] at hV_post ⊢
+      nlinarith
+  have hLMI : (-((fromRows (1 : Matrix (Fin 1 × Fin 1) (Fin 1 × Fin 1) ℝ) H)ᵀ *
+      fromBlocks (blockDiagProd Q) (blockDiagProd S) (blockDiagProd S)ᵀ (blockDiagProd R) *
+      fromRows (1 : Matrix (Fin 1 × Fin 1) (Fin 1 × Fin 1) ℝ) H)).PosDef := by
+    rw [fromRows_one_transpose_mul_fromBlocks]
+    have heq : -(blockDiagProd Q + blockDiagProd S * H + Hᵀ * (blockDiagProd S)ᵀ +
+        Hᵀ * blockDiagProd R * H) = 1 := by
+      ext ⟨i, a⟩ ⟨j, b⟩; fin_cases i; fin_cases j; fin_cases a; fin_cases b
+      simp [Q, S, R, H]
+    rw [heq]; exact PosDef.one
+  have hZSD : ∀ i, IsZeroStateDetectable (f i) (h i) := fun _ x _ hh ↦ by
+    have : x = 0 := funext fun k ↦ hh k
+    rw [this]; exact tendsto_const_nhds
+  have hΘ_eq : Θ = Set.pi Set.univ 𝒳 := by
+    ext x
+    simp only [Θ, Set.mem_sep_iff, and_iff_left_iff_imp, Finset.univ_unique,
+      Fin.default_eq_zero, Finset.sum_singleton]
+    intro hx
+    have hle : |x 0 0| ≤ 1 := by
+      have := hx 0 (mem_univ 0)
+      simpa [𝒳, Metric.mem_closedBall, dist_zero_right, Pi.norm_def] using this
+    have ⟨hlo, hhi⟩ := abs_le.mp hle
+    by_cases h0 : 0 ≤ x 0 0
+    · simp only [V_store, h0, ↓reduceIte]; nlinarith
+    · simp only [V_store, h0, ↓reduceIte, hlo]; nlinarith
+  have hΘ_cpt : IsCompact Θ := by
+    rw [hΘ_eq]; exact isCompact_univ_pi fun _ ↦ isCompact_closedBall 0 1
+  refine ⟨hSys, h𝒳, hV_pd, hV_cont, hDiss, hLMI, hZSD, hΘ_cpt, ?_⟩
+  let x₀ : Fin 1 → Fin 1 → ℝ := fun _ _ ↦ 1
+  have hx₀ : x₀ ∈ Θ := by
+    rw [hΘ_eq]; intro _ _; simp [𝒳, Metric.mem_closedBall, dist_zero_right, Pi.norm_def, x₀]
+  refine ⟨x₀, hx₀, fun htend ↦ ?_⟩
+  have hstep1 : coupledNetworkDynamics f h H x₀ = fun _ _ ↦ -2 := by
+    ext i a; fin_cases i; fin_cases a
+    simp [coupledNetworkDynamics_apply, f, ϕ, x₀]; norm_num
+  have hfix : coupledNetworkDynamics f h H (fun _ _ ↦ -2) = fun _ _ ↦ -2 := by
+    ext i a; fin_cases i; fin_cases a
+    simp [coupledNetworkDynamics_apply, f, ϕ]; norm_num
+  have hiter : ∀ k : ℕ, (coupledNetworkDynamics f h H)^[k + 1] x₀ = fun _ _ ↦ -2 := by
+    intro k; induction k with
+    | zero => simpa using hstep1
+    | succ k ih => rw [Function.iterate_succ_apply', ih, hfix]
+  have hlim : Tendsto (fun k : ℕ ↦ (coupledNetworkDynamics f h H)^[k + 1] x₀) atTop (𝓝 0) :=
+    htend.comp (tendsto_add_atTop_nat 1)
+  have hconst : Tendsto (fun _ : ℕ ↦ (fun _ _ : Fin 1 ↦ (-2 : ℝ))) atTop (𝓝 0) := by
+    simpa [hiter] using hlim
+  have h0eq : (0 : Fin 1 → Fin 1 → ℝ) = fun _ _ ↦ -2 :=
+    tendsto_nhds_unique hconst (tendsto_const_nhds (x := fun _ _ : Fin 1 ↦ (-2 : ℝ)))
+  have hval := congrFun (congrFun h0eq 0) 0
+  norm_num at hval
 
 end ErrataCounterexamples
 

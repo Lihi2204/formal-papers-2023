@@ -58,7 +58,7 @@ This module formalizes the second half of Section 5 of Romeo and Anju (`arXiv:23
   - Theorem 5.2 (lines 396–419): `boundedConeLLinearIsometryEquiv`, `boundedConeLMulEquiv`
   - Theorem 5.3 (lines 421–445): `boundedConeRConjLinearIsometryEquiv`, `boundedConeRMulEquiv`
 -/
-@[expose] public section
+public section
 namespace Papers.arxiv_2310_19613
 open CategoryTheory Semigroup ContinuousLinearMap
 section Definitions
@@ -67,11 +67,13 @@ variable {𝕜 H : Type*} [RCLike 𝕜] [NormedAddCommGroup H] [InnerProductSpac
 /-- **Definition 5.1 (bounded normal cone in $\mathscr{F}(H)$)**: A normal cone $\gamma$ in
 $\mathscr{F}(H)$ is bounded if there exists $\alpha_\gamma \in \mathbb{R}$ such that
 $\|\gamma(M)\| \le \alpha_\gamma$ for all $M \in \mathbf{v}\mathscr{F}(H)$. -/
+@[nolint defsWithUnderscore]
 def IsBoundedNormalConeF (γ : Cone (FinDimSubspace 𝕜 H)) : Prop :=
   ∃ α : ℝ, ∀ M : FinDimSubspace 𝕜 H, ‖γ.app M‖ ≤ α
 /-- **Definition 5.1 (bounded normal cone in $\mathscr{L}(\mathcal{S})$)**: A normal cone $\gamma$
 in $\mathscr{L}(\mathcal{S})$ is bounded if there exists $\alpha_\gamma \in \mathbb{R}$ such that
 $\|\gamma(\mathcal{S} P_M)\| \le \alpha_\gamma$ for all $M \in \mathbf{v}\mathscr{F}(H)$. -/
+@[nolint defsWithUnderscore]
 def IsBoundedNormalConeL (γ : Cone (LeftIdealCat (FiniteRankOp 𝕜 H))) : Prop :=
   ∃ α : ℝ, ∀ M : FinDimSubspace 𝕜 H,
     ‖(γ.app (leftIdealObj M.carrier) ≫
@@ -80,6 +82,7 @@ def IsBoundedNormalConeL (γ : Cone (LeftIdealCat (FiniteRankOp 𝕜 H))) : Prop
 /-- **Definition 5.1 (bounded normal cone in $\mathscr{R}(\mathcal{S})$)**: A normal cone $\gamma$
 in $\mathscr{R}(\mathcal{S})$ is bounded if there exists $\alpha_\gamma \in \mathbb{R}$ such that
 $\|\gamma(P_M \mathcal{S})\| \le \alpha_\gamma$ for all $M \in \mathbf{v}\mathscr{F}(H)$. -/
+@[nolint defsWithUnderscore]
 def IsBoundedNormalConeR (γ : Cone (RightIdealCat (FiniteRankOp 𝕜 H))) : Prop :=
   let _ : FiniteDimensional 𝕜 γ.vertex.gen.kerᗮ := finiteDimensional_ker_orthogonal γ.vertex.gen
   ∃ α : ℝ, ∀ M : FinDimSubspace 𝕜 H,
@@ -97,6 +100,8 @@ structure BoundedConeF (𝕜 H : Type*) [RCLike 𝕜] [NormedAddCommGroup H]
   /-- Uniform operator-norm bound across all finite-dimensional subspaces. -/
   isBounded : IsBoundedNormalConeF toCone
 
+attribute [nolint defsWithUnderscore] BoundedConeF.toCone
+
 /-- The type $B\mathscr{L}(\mathcal{S})$ of all bounded normal cones in $\mathscr{L}(\mathcal{S})$.
 -/
 @[ext]
@@ -107,6 +112,8 @@ structure BoundedConeL (𝕜 H : Type*) [RCLike 𝕜] [NormedAddCommGroup H]
   /-- Uniform operator-norm bound across all principal left ideals $\mathcal{S} P_M$. -/
   isBounded : IsBoundedNormalConeL toCone
 
+attribute [nolint defsWithUnderscore] BoundedConeL.toCone
+
 /-- The type $B\mathscr{R}(\mathcal{S})$ of all bounded normal cones in $\mathscr{R}(\mathcal{S})$.
 -/
 @[ext]
@@ -116,6 +123,8 @@ structure BoundedConeR (𝕜 H : Type*) [RCLike 𝕜] [NormedAddCommGroup H]
   toCone : Cone (RightIdealCat (FiniteRankOp 𝕜 H))
   /-- Uniform operator-norm bound across all principal right ideals $P_M \mathcal{S}$. -/
   isBounded : IsBoundedNormalConeR toCone
+
+attribute [nolint defsWithUnderscore] BoundedConeR.toCone
 section BoundedConeFCharacterization
 variable {𝕜 H : Type*} [RCLike 𝕜] [NormedAddCommGroup H] [InnerProductSpace 𝕜 H]
   [CompleteSpace H]
@@ -243,7 +252,7 @@ theorem opNorm_principalCone_app_eq (T : FiniteRankOp 𝕜 H) (M : FinDimSubspac
       eqToHom (leftIdealObj_range_gen (principalCone T).vertex).symm :
       leftIdealObj M.carrier ⟶ leftIdealObj (principalCone T).vertex.gen.range)‖ =
       ‖projOp M.carrier * T‖ := by
-  rw [leftIdealHom_norm_def, principalCone_app_symm_val]
+  rw [leftIdealHom_norm_def, principalCone_app_symm_val T M]
 
 theorem opNorm_principalCone_app_le (T : FiniteRankOp 𝕜 H) (M : FinDimSubspace 𝕜 H) :
     ‖((principalCone T).app (leftIdealObj M.carrier) ≫
@@ -257,6 +266,7 @@ theorem opNorm_principalCone_app_le (T : FiniteRankOp 𝕜 H) (M : FinDimSubspac
 
 /-- The principal normal cone $\rho^T \in B\mathscr{L}(\mathcal{S})$ associated to a bounded
 finite-rank operator $T \in \mathcal{S}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def principalConeL (T : FiniteRankOp 𝕜 H) : BoundedConeL 𝕜 H where
   toCone := principalCone T
   isBounded := ⟨‖T‖, opNorm_principalCone_app_le T⟩
@@ -299,17 +309,11 @@ private theorem mapCone_principalCone_eq (T : FiniteRankOp 𝕜 H) :
   rw [hgen_fix]
 
 theorem principalCone_injective :
-    Function.Injective
-      (principalCone : FiniteRankOp 𝕜 H → Cone (LeftIdealCat (FiniteRankOp 𝕜 H))) := by
+    Function.Injective (fun T : FiniteRankOp 𝕜 H ↦ principalCone T) := by
   intro T₁ T₂ hEq
   have h1 := congrArg leftIdealNormalCatIsoFinDimSubspace.coneMulEquiv hEq
   rw [mapCone_principalCone_eq, mapCone_principalCone_eq] at h1
-  have h2 := congrArg unboundedFiniteRankOpOfCone h1
-  change unboundedFiniteRankMulEquivCone.symm (unboundedFiniteRankMulEquivCone T₁.toUnbounded) =
-    unboundedFiniteRankMulEquivCone.symm (unboundedFiniteRankMulEquivCone T₂.toUnbounded) at h2
-  rw [unboundedFiniteRankMulEquivCone.symm_apply_apply,
-    unboundedFiniteRankMulEquivCone.symm_apply_apply] at h2
-  exact FiniteRankOp.toUnbounded_injective h2
+  exact FiniteRankOp.toUnbounded_injective (coneOfUnboundedFiniteRankOp_injective h1)
 
 private theorem norm_leftIdealToFinDimSubspace_map_eq
     (M : FinDimSubspace 𝕜 H) (I : LeftIdealCat (FiniteRankOp 𝕜 H))
@@ -443,6 +447,7 @@ theorem isBoundedNormalConeL_iff_exists_finiteRankOp
 
 /-- The canonical operator corresponding to a bounded normal cone in $\mathscr{L}(\mathcal{S})$.
 -/
+@[nolint defsWithUnderscore]
 noncomputable def boundedConeLToOp (γ : BoundedConeL 𝕜 H) : FiniteRankOp 𝕜 H :=
   Classical.choose ((isBoundedNormalConeL_iff_exists_finiteRankOp γ.toCone).mp γ.isBounded)
 
@@ -461,27 +466,34 @@ theorem boundedConeLToOp_principalConeL (T : FiniteRankOp 𝕜 H) :
 
 /-- Equivalence between $\mathcal{S}$ and $B\mathscr{L}(\mathcal{S})$ transporting the normed
 algebra structure of $\mathcal{S}$ onto $B\mathscr{L}(\mathcal{S})$. -/
+@[nolint defsWithUnderscore]
 noncomputable def boundedConeLEquiv : FiniteRankOp 𝕜 H ≃ BoundedConeL 𝕜 H where
   toFun := principalConeL
   invFun := boundedConeLToOp
   left_inv := boundedConeLToOp_principalConeL
   right_inv := principalConeL_boundedConeLToOp
 
+@[nolint defsWithUnderscore]
 noncomputable instance instZeroBoundedConeL : Zero (BoundedConeL 𝕜 H) where
   zero := principalConeL 0
 
+@[nolint defsWithUnderscore]
 noncomputable instance instAddBoundedConeL : Add (BoundedConeL 𝕜 H) where
   add γ₁ γ₂ := principalConeL (boundedConeLToOp γ₁ + boundedConeLToOp γ₂)
 
+@[nolint defsWithUnderscore]
 noncomputable instance instNegBoundedConeL : Neg (BoundedConeL 𝕜 H) where
   neg γ := principalConeL (-boundedConeLToOp γ)
 
+@[nolint defsWithUnderscore]
 noncomputable instance instSubBoundedConeL : Sub (BoundedConeL 𝕜 H) where
   sub γ₁ γ₂ := principalConeL (boundedConeLToOp γ₁ - boundedConeLToOp γ₂)
 
+@[nolint defsWithUnderscore]
 noncomputable instance instSMulBoundedConeL : SMul 𝕜 (BoundedConeL 𝕜 H) where
   smul c γ := principalConeL (c • boundedConeLToOp γ)
 
+@[nolint defsWithUnderscore]
 noncomputable instance instMulBoundedConeL : Mul (BoundedConeL 𝕜 H) where
   mul γ₁ γ₂ :=
     ⟨γ₁.toCone * γ₂.toCone, by
@@ -494,6 +506,7 @@ noncomputable instance instMulBoundedConeL : Mul (BoundedConeL 𝕜 H) where
 /-- The supremum operator norm function
 $\gamma \mapsto \sup_{M \in \mathbf{v}\mathscr{F}(H)} \|\gamma(\mathcal{S} P_M)\|$ on
 $B\mathscr{L}(\mathcal{S})$. -/
+@[nolint defsWithUnderscore]
 noncomputable def boundedConeLNormFn (γ : BoundedConeL 𝕜 H) : ℝ :=
   sSup (Set.range fun M : FinDimSubspace 𝕜 H ↦
     ‖(γ.toCone.app (leftIdealObj M.carrier) ≫
@@ -557,6 +570,7 @@ private theorem boundedConeLToOp_mul (x y : BoundedConeL 𝕜 H) :
     rw [hx, hy, principalCone_mul]
   rw [h1, boundedConeLToOp_principalConeL]
 
+@[nolint defsWithUnderscore]
 noncomputable instance instAddCommGroupBoundedConeL : AddCommGroup (BoundedConeL 𝕜 H) where
   add_assoc x y z := by
     apply boundedConeLEquiv.symm.injective
@@ -586,6 +600,7 @@ noncomputable instance instAddCommGroupBoundedConeL : AddCommGroup (BoundedConeL
 /-- The supremum operator norm
 $\|\gamma\| = \sup_{M \in \mathbf{v}\mathscr{F}(H)} \|\gamma(\mathcal{S} P_M)\|$ on
 $B\mathscr{L}(\mathcal{S})$, making $B\mathscr{L}(\mathcal{S})$ a normed abelian group. -/
+@[nolint defsWithUnderscore]
 noncomputable instance instNormedAddCommGroupBoundedConeL :
     NormedAddCommGroup (BoundedConeL 𝕜 H) :=
   AddGroupNorm.toNormedAddCommGroup
@@ -636,6 +651,7 @@ private theorem norm_boundedConeL_eq_op (x : BoundedConeL 𝕜 H) :
     ‖x‖ = ‖boundedConeLToOp x‖ := by
   rw [← norm_principalConeL_eq (boundedConeLToOp x), principalConeL_boundedConeLToOp]
 
+@[nolint defsWithUnderscore]
 noncomputable instance instNonUnitalNormedRingBoundedConeL :
     NonUnitalNormedRing (BoundedConeL 𝕜 H) where
   dist_eq _ _ := rfl
@@ -664,6 +680,7 @@ noncomputable instance instNonUnitalNormedRingBoundedConeL :
       norm_boundedConeL_eq_op x, norm_boundedConeL_eq_op y]
     exact norm_mul_le _ _
 
+@[nolint defsWithUnderscore]
 noncomputable instance instNormedSpaceBoundedConeL : NormedSpace 𝕜 (BoundedConeL 𝕜 H) where
   one_smul x := by
     apply boundedConeLEquiv.symm.injective
@@ -697,6 +714,7 @@ noncomputable instance instNormedSpaceBoundedConeL : NormedSpace 𝕜 (BoundedCo
 
 /-- **Theorem 5.2 (normed space isomorphism)**: The map $T \mapsto \rho^T$ is a `𝕜`-linear
 isometric isomorphism from $\mathcal{S}$ onto $B\mathscr{L}(\mathcal{S})$. -/
+@[nolint defsWithUnderscore]
 noncomputable def boundedConeLLinearIsometryEquiv :
     FiniteRankOp 𝕜 H ≃ₗᵢ[𝕜] BoundedConeL 𝕜 H where
   toFun := principalConeL
@@ -720,6 +738,7 @@ noncomputable def boundedConeLLinearIsometryEquiv :
 /-- **Theorem 5.2 (multiplicative isomorphism)**: The map $T \mapsto \rho^T$ preserves cone
 multiplication $\rho^{T_1 T_2} = \rho^{T_1} \cdot \rho^{T_2}$ and yields a multiplicative
 isomorphism $\mathcal{S} \simeq* B\mathscr{L}(\mathcal{S})$. -/
+@[nolint defsWithUnderscore]
 noncomputable def boundedConeLMulEquiv :
     FiniteRankOp 𝕜 H ≃* BoundedConeL 𝕜 H where
   toFun := principalConeL
@@ -855,16 +874,10 @@ theorem opNorm_principalRightCone_star_app_le (T : FiniteRankOp 𝕜 H)
 
 /-- The dual principal normal cone $\lambda^{T^*} \in B\mathscr{R}(\mathcal{S})$ associated to a
 bounded finite-rank operator $T \in \mathcal{S}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def principalRightConeR (T : FiniteRankOp 𝕜 H) : BoundedConeR 𝕜 H where
   toCone := principalRightCone (star T)
   isBounded := ⟨‖T‖, opNorm_principalRightCone_star_app_le T⟩
-
-private theorem leftIdealRightIdealHomEquiv_apply_toFun_coe' {M N : Submodule 𝕜 H}
-    [FiniteDimensional 𝕜 M] [FiniteDimensional 𝕜 N]
-    (φ : leftIdealObj M ⟶ leftIdealObj N) (x : (rightIdealObj M).carrier) :
-    ((leftIdealRightIdealHomEquiv M N φ).toFun x).1 =
-      star ((leftIdealHomEquiv M N).symm φ).1 * x.1 :=
-  rightIdealHomEquiv_apply_toFun_coe _ x
 
 private theorem mapCone_principalCone_eq_principalRightCone (T : FiniteRankOp 𝕜 H) :
     leftIdealNormalCatIsoRightIdeal.coneMulEquiv (principalCone T) =
@@ -894,7 +907,7 @@ private theorem mapCone_principalCone_eq_principalRightCone (T : FiniteRankOp �
       (principalCone T).app I0 ≫
       eqToHom (leftIdealObj_range_gen (principalCone T).vertex).symm)).toFun x0).1 =
     (((principalRightCone (star T)).app J).toFun x).1
-  rw [leftIdealRightIdealHomEquiv_apply_toFun_coe', principalRightCone_app_toFun_coe, hx0]
+  rw [leftIdealRightIdealHomEquiv_apply_toFun_coe, principalRightCone_app_toFun_coe, hx0]
   have hsymm :
       ((leftIdealHomEquiv I0.gen.range (principalCone T).vertex.gen.range).symm
         (eqToHom (leftIdealObj_range_gen I0) ≫
@@ -994,7 +1007,7 @@ private theorem norm_leftIdealRightIdealHomEquiv_symm_app
         (rightIdealObj M0.carrier).genMem).1 =
         star ((leftIdealHomEquiv M0.carrier N.carrier).symm φ').1 *
           (rightIdealObj M0.carrier).gen :=
-      leftIdealRightIdealHomEquiv_apply_toFun_coe' φ' (rightIdealObj M0.carrier).genMem
+      leftIdealRightIdealHomEquiv_apply_toFun_coe φ' (rightIdealObj M0.carrier).genMem
     have h2 : (ψ'.toFun (rightIdealObj M0.carrier).genMem).1 =
         ((rightIdealHomEquiv M0.carrier N.carrier).symm ψ').1 *
           (rightIdealObj M0.carrier).gen := by
@@ -1145,6 +1158,7 @@ theorem isBoundedNormalConeR_iff_exists_finiteRankOp
 
 /-- The canonical operator corresponding to a bounded normal cone in $\mathscr{R}(\mathcal{S})$.
 -/
+@[nolint defsWithUnderscore]
 noncomputable def boundedConeRToOp (γ : BoundedConeR 𝕜 H) : FiniteRankOp 𝕜 H :=
   Classical.choose ((isBoundedNormalConeR_iff_exists_finiteRankOp γ.toCone).mp γ.isBounded)
 
@@ -1163,22 +1177,29 @@ theorem boundedConeRToOp_principalRightConeR (T : FiniteRankOp 𝕜 H) :
 
 /-- Equivalence between $\mathcal{S}$ and $B\mathscr{R}(\mathcal{S})$ transporting the normed
 algebra structure of $\mathcal{S}$ onto $B\mathscr{R}(\mathcal{S})$. -/
+@[nolint defsWithUnderscore]
 noncomputable def boundedConeREquiv : FiniteRankOp 𝕜 H ≃ BoundedConeR 𝕜 H where
   toFun := principalRightConeR
   invFun := boundedConeRToOp
   left_inv := boundedConeRToOp_principalRightConeR
   right_inv := principalRightConeR_boundedConeRToOp
 
+@[nolint defsWithUnderscore]
 noncomputable instance instZeroBoundedConeR : Zero (BoundedConeR 𝕜 H) where
   zero := principalRightConeR 0
+@[nolint defsWithUnderscore]
 noncomputable instance instAddBoundedConeR : Add (BoundedConeR 𝕜 H) where
   add γ₁ γ₂ := principalRightConeR (boundedConeRToOp γ₁ + boundedConeRToOp γ₂)
+@[nolint defsWithUnderscore]
 noncomputable instance instNegBoundedConeR : Neg (BoundedConeR 𝕜 H) where
   neg γ := principalRightConeR (-boundedConeRToOp γ)
+@[nolint defsWithUnderscore]
 noncomputable instance instSubBoundedConeR : Sub (BoundedConeR 𝕜 H) where
   sub γ₁ γ₂ := principalRightConeR (boundedConeRToOp γ₁ - boundedConeRToOp γ₂)
+@[nolint defsWithUnderscore]
 noncomputable instance instSMulBoundedConeR : SMul 𝕜 (BoundedConeR 𝕜 H) where
   smul c γ := principalRightConeR ((starRingEnd 𝕜 c) • boundedConeRToOp γ)
+@[nolint defsWithUnderscore]
 noncomputable instance instMulBoundedConeR : Mul (BoundedConeR 𝕜 H) where
   mul γ₁ γ₂ :=
     ⟨γ₁.toCone * γ₂.toCone, by
@@ -1218,6 +1239,7 @@ private theorem boundedConeRToOp_mul (x y : BoundedConeR 𝕜 H) :
 /-- The supremum operator norm function
 $\gamma \mapsto \sup_{M \in \mathbf{v}\mathscr{F}(H)} \|\gamma(P_M \mathcal{S})\|$ on
 $B\mathscr{R}(\mathcal{S})$. -/
+@[nolint defsWithUnderscore]
 noncomputable def boundedConeRNormFn (γ : BoundedConeR 𝕜 H) : ℝ :=
   let _ : FiniteDimensional 𝕜 γ.toCone.vertex.gen.kerᗮ :=
     finiteDimensional_ker_orthogonal γ.toCone.vertex.gen
@@ -1263,6 +1285,7 @@ theorem boundedConeRNormFn_principalRightConeR (T : FiniteRankOp 𝕜 H) :
       _ ≤ ‖projOp M.carrier * T‖ * ‖x‖ := (projOp M.carrier * T).toOp.le_opNorm x
       _ ≤ _ * ‖x‖ := mul_le_mul_of_nonneg_right hM_le (norm_nonneg x)
 
+@[nolint defsWithUnderscore]
 noncomputable instance instAddCommGroupBoundedConeR : AddCommGroup (BoundedConeR 𝕜 H) where
   add_assoc x y z := by
     apply boundedConeREquiv.symm.injective
@@ -1292,6 +1315,7 @@ noncomputable instance instAddCommGroupBoundedConeR : AddCommGroup (BoundedConeR
 /-- The supremum operator norm
 $\|\gamma\| = \sup_{M \in \mathbf{v}\mathscr{F}(H)} \|\gamma(P_M \mathcal{S})\|$ on
 $B\mathscr{R}(\mathcal{S})$, making $B\mathscr{R}(\mathcal{S})$ a normed abelian group. -/
+@[nolint defsWithUnderscore]
 noncomputable instance instNormedAddCommGroupBoundedConeR :
     NormedAddCommGroup (BoundedConeR 𝕜 H) :=
   AddGroupNorm.toNormedAddCommGroup
@@ -1340,6 +1364,7 @@ theorem norm_principalRightConeR_eq (T : FiniteRankOp 𝕜 H) :
 private theorem norm_boundedConeR_eq_op (x : BoundedConeR 𝕜 H) :
     ‖x‖ = ‖boundedConeRToOp x‖ := by
   rw [← norm_principalRightConeR_eq (boundedConeRToOp x), principalRightConeR_boundedConeRToOp]
+@[nolint defsWithUnderscore]
 noncomputable instance instNonUnitalNormedRingBoundedConeR :
     NonUnitalNormedRing (BoundedConeR 𝕜 H) where
   dist_eq _ _ := rfl
@@ -1368,6 +1393,7 @@ noncomputable instance instNonUnitalNormedRingBoundedConeR :
       norm_boundedConeR_eq_op x, norm_boundedConeR_eq_op y]
     exact norm_mul_le _ _
 
+@[nolint defsWithUnderscore]
 noncomputable instance instNormedSpaceBoundedConeR : NormedSpace 𝕜 (BoundedConeR 𝕜 H) where
   one_smul x := by
     apply boundedConeREquiv.symm.injective
@@ -1401,6 +1427,7 @@ noncomputable instance instNormedSpaceBoundedConeR : NormedSpace 𝕜 (BoundedCo
 /-- **Theorem 5.3 (conjugate-linear isometric isomorphism)**: The map $T \mapsto \lambda^{T^*}$
 is a conjugate-linear isometric isomorphism from $\mathcal{S}$ onto $B\mathscr{R}(\mathcal{S})$,
 satisfying $\lambda^{(k T)^*} = \overline{k}\lambda^{T^*}$ and $\|\lambda^{T^*}\| = \|T\|$. -/
+@[nolint defsWithUnderscore]
 noncomputable def boundedConeRConjLinearIsometryEquiv :
     FiniteRankOp 𝕜 H ≃ₗᵢ⋆[𝕜] BoundedConeR 𝕜 H where
   toFun := principalRightConeR; invFun := boundedConeRToOp
@@ -1422,6 +1449,7 @@ noncomputable def boundedConeRConjLinearIsometryEquiv :
 /-- **Theorem 5.3 (multiplicative isomorphism)**: The map $T \mapsto \lambda^{T^*}$ preserves
 cone multiplication $\lambda^{(T_1 T_2)^*} = \lambda^{T_1^*} \cdot \lambda^{T_2^*}$ and yields a
 multiplicative isomorphism $\mathcal{S} \simeq* B\mathscr{R}(\mathcal{S})$. -/
+@[nolint defsWithUnderscore]
 noncomputable def boundedConeRMulEquiv : FiniteRankOp 𝕜 H ≃* BoundedConeR 𝕜 H where
   toFun := principalRightConeR; invFun := boundedConeRToOp
   left_inv := boundedConeRToOp_principalRightConeR
@@ -1462,23 +1490,8 @@ theorem infiniteDimensional_l2_bounded_and_unbounded_cones :
     exact (principalCone_injective (congrArg BoundedConeL.toCone hEq)).symm
   · refine ⟨⟨principalRightConeR 0, principalRightConeR P, fun hEq ↦ hP_ne ?_⟩⟩
     exact (principalRightCone_star_injective (congrArg BoundedConeR.toCone hEq)).symm
-  · obtain ⟨γ, ρ, lam, hγ_eq, _, _, _⟩ := example51NormalCones (𝕜 := ℂ)
-    refine ⟨γ, fun ⟨α, hα⟩ ↦ ?_⟩
-    obtain ⟨n, hn⟩ := exists_nat_gt α
-    let Mn : FinDimSubspace ℂ H := ⟨Submodule.span ℂ {l2BasisVec (𝕜 := ℂ) n}, inferInstance⟩
-    let en : Mn.carrier := ⟨l2BasisVec (𝕜 := ℂ) n, Submodule.mem_span_singleton_self _⟩
-    have hnorm_e0 : ‖l2BasisVec (𝕜 := ℂ) 0‖ = 1 := norm_l2BasisVec ℂ 0
-    have hnorm_en : ‖en‖ = 1 := norm_l2BasisVec ℂ n
-    have h1 : (n : ℝ) + 1 ≤ ‖γ.app Mn‖ := by
-      have hle1 := FinDimSubspace.le_opNorm_apply (γ.app Mn) en
-      rw [hnorm_en, mul_one] at hle1
-      change ‖(FinDimSubspace.lin (γ.app Mn) en : H)‖ ≤ ‖γ.app Mn‖ at hle1
-      rw [hγ_eq, coneOfUnboundedFiniteRankOp_app_coe,
-        example51UnboundedOp_apply_basis, norm_smul, hnorm_e0, mul_one] at hle1
-      have hnat : ((n + 1 : ℕ) : ℂ) = (n : ℂ) + 1 := Nat.cast_add_one n
-      rw [← hnat, RCLike.norm_natCast, Nat.cast_add_one] at hle1
-      rwa [← hγ_eq] at hle1
-    linarith [hα Mn]
+  · obtain ⟨_, _, _, _, _, _, hγ_unbdd, _, _⟩ := example51NormalCones (𝕜 := ℂ)
+    exact ⟨coneOfUnboundedFiniteRankOp (example51UnboundedOp ℂ), hγ_unbdd⟩
 
 end InfiniteDimensionalWitness
 

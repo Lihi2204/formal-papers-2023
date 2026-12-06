@@ -27,7 +27,7 @@ import TauCeti.Probability.Distributions.Gaussian.Independence
 # Simulation Scenarios and Pesarin's Linear Regression Permutation Test
 
 Formalizes the simulation scenarios, rank-correlation comparisons, and linear-regression
-permutation test comparison of Appendix A (`\label{sec:simstudy}`, `lines 518–812`) of
+permutation test comparison of Appendix A (`main.tex`, lines 518–812) of
 Ciszewski, Söhl, Leenen, van Trigt, and Jongbloed (`arXiv:2305.02685v1`), building on the
 hypothesis classes $\mathcal{F}_{\mathrm{LR}}$ (`linearRegressionClass`) and
 $\mathcal{F}_{\mathrm{NN}}$ (`feedforwardNetClass`) defined in `RegressionModels.lean`:
@@ -71,7 +71,7 @@ $\mathcal{F}_{\mathrm{NN}}$ (`feedforwardNetClass`) defined in `RegressionModels
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2305_02685
 
@@ -538,7 +538,7 @@ theorem scenario23_not_null_neuralNet
 
 /-- Bivariate normal covariance matrix $\Sigma(\rho) = \begin{pmatrix} 1 & \rho \\ \rho & 1
 \end{pmatrix}$ (Simulation Scenario 4, Appendix A, `lines 744–785`). -/
-def bivariateCorrMatrix (ρ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
+@[expose, nolint defsWithUnderscore] def bivariateCorrMatrix (ρ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦ if i = j then 1 else ρ
 
 lemma bivariateCorrMatrix_def (ρ : ℝ) :
@@ -649,7 +649,7 @@ section PesarinComparison
 /-- Pesarin's permutation test statistic for linear regression (Appendix A, `line 793` of
 `arXiv:2305.02685v1`):
 $$T^*_\beta(x, y) = \sum_{i=1}^n x_i y_i.$$ -/
-def pesarinTestStat {n : ℕ} (x y : Fin n → ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] def pesarinTestStat {n : ℕ} (x y : Fin n → ℝ) : ℝ :=
   ∑ i : Fin n, x i * y i
 
 lemma pesarinTestStat_def {n : ℕ} (x y : Fin n → ℝ) :
@@ -667,7 +667,8 @@ theorem pesarinTestStat_factors_through_evalFamily {n : ℕ} {ℱ : Set (ℝ →
 
 /-- Simple 1D affine predictor $u \mapsto \hat{\alpha} + \hat{\beta} u$ fitted by ordinary least
 squares on $(x, y) \in \mathbb{R}^n \times \mathbb{R}^n$. -/
-noncomputable def simpleLinearOLS {n : ℕ} (x y : Fin n → ℝ) (u : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def simpleLinearOLS {n : ℕ} (x y : Fin n → ℝ)
+    (u : ℝ) : ℝ :=
   let βHat := (∑ i : Fin n, (x i - Statistics.sampleMean x) * (y i - Statistics.sampleMean y)) /
     Statistics.totalSumSquares x
   let αHat := Statistics.sampleMean y - βHat * Statistics.sampleMean x

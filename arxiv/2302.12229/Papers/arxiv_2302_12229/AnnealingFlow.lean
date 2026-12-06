@@ -46,19 +46,16 @@ Appendix A of Domingo-Enrich and Pooladian (`arXiv:2302.12229v1`).
 
 ## Source correspondence
 
-* Section 2.2.2 in
-  `main.tex`.
-* Section 2.3 in
-  `main.tex`.
-* Appendix A Proposition 4 in
-  `main.tex`.
+* Section 2.2.2 (`main.tex:188-206`) in `main.tex`.
+* Section 2.3 (`main.tex:221-267`, Proposition 1) in `main.tex`.
+* Appendix A Proposition 4 (`main.tex:462-485`) in `main.tex`.
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory Real Set InformationTheory
 open scoped ENNReal NNReal
@@ -71,23 +68,27 @@ section SimulatedAnnealing
 
 /-- Linearly interpolated potential $V_\tau(x) = \tau (V_*(x) - V_0(x)) + V_0(x)$ along the
 simulated annealing path. -/
+@[expose]
 def annealedPotential {d : ℕ} (V₀ Vstar : EuclideanSpace ℝ (Fin d) → ℝ)
     (τ : ℝ) (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   τ * (Vstar x - V₀ x) + V₀ x
 
 /-- Partition function $Z_\tau = \int_{\mathbb{R}^d} e^{-V_\tau(x)} \, dx$ along the simulated
 annealing path. -/
+@[expose]
 noncomputable def annealedPartition {d : ℕ} (V₀ Vstar : EuclideanSpace ℝ (Fin d) → ℝ)
     (τ : ℝ) : ℝ :=
   gibbsPartition (annealedPotential V₀ Vstar τ)
 
 /-- Normalized probability density $\mu_\tau(x) = e^{-V_\tau(x)} / Z_\tau$ along the simulated
 annealing path. -/
+@[expose]
 noncomputable def annealedDensity {d : ℕ} (V₀ Vstar : EuclideanSpace ℝ (Fin d) → ℝ)
     (τ : ℝ) (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   gibbsDensity (annealedPotential V₀ Vstar τ) x
 
 /-- Simulated annealing probability measure $\mu_\tau \propto e^{-V_\tau}$ on $\mathbb{R}^d$. -/
+@[expose]
 noncomputable def annealedMeasure {d : ℕ} (V₀ Vstar : EuclideanSpace ℝ (Fin d) → ℝ)
     (τ : ℝ) : Measure (EuclideanSpace ℝ (Fin d)) :=
   gibbsMeasure (annealedPotential V₀ Vstar τ)
@@ -458,7 +459,7 @@ theorem hasDerivAt_log_annealedPartition {d : ℕ}
   convert (hasDerivAt_annealedPartition hV₀ hVstar hτ).log hZ using 1
   field_simp [hZ]
 
-/-- **Eq. (9)**: pointwise $\tau$-derivative of the annealed
+/-- **Eq. (16)** (`main.tex:234`): pointwise $\tau$-derivative of the annealed
 density for $\tau \in (0, 1)$,
 $\partial_\tau \mu_\tau(x) =
 -(V_*(x) - V_0(x) - \langle V_* - V_0 \rangle_{\mu_\tau}) \mu_\tau(x)$. -/
@@ -490,7 +491,8 @@ theorem hasDerivAt_annealedDensity {d : ℕ}
     field_simp [hZ_ne]
     ring
 
-/-- **Eq. (10)**: centered log-density identity along the simulated annealing path:
+/-- **Eq. (17)** (`main.tex:239-245`): centered log-density identity along the simulated
+annealing path:
 $\log \mu_\tau(x) + V_*(x) - \langle \log \mu_\tau + V_* \rangle_{\mu_\tau}
 = (1 - \tau)(V_*(x) - V_0(x) - \langle V_* - V_0 \rangle_{\mu_\tau})$. -/
 theorem log_annealedDensity_add_potential_sub_integral {d : ℕ}
@@ -518,7 +520,7 @@ theorem log_annealedDensity_add_potential_sub_integral {d : ℕ}
     log_annealedDensity hV₀ hVstar hτ_mem x]
   ring
 
-/-- **Eq. (11)**: Fisher–Rao-form $\tau$-derivative of the
+/-- **Eq. (18)** (`main.tex:248-249`): Fisher–Rao-form $\tau$-derivative of the
 annealed density for $\tau \in (0, 1)$:
 $\partial_\tau \mu_\tau(x) = -\frac{1}{1-\tau} (\log \mu_\tau(x) + V_*(x) -
 \langle \log \mu_\tau + V_* \rangle_{\mu_\tau}) \mu_\tau(x)$. -/
@@ -545,6 +547,7 @@ section FisherRaoFlow
 /-- Predicate expressing that a time-indexed family of densities `ρ : ℝ → ℝ^d → ℝ` is a
 solution of the Fisher–Rao gradient flow of the Kullback–Leibler divergence
 with initial density `ρ₀` and target potential `V_*`. -/
+@[expose]
 def IsFisherRaoKLFlow {d : ℕ} (Vstar ρ₀ : EuclideanSpace ℝ (Fin d) → ℝ)
     (ρ : ℝ → EuclideanSpace ℝ (Fin d) → ℝ) : Prop :=
   ρ 0 = ρ₀ ∧
@@ -694,7 +697,7 @@ private lemma klDiv_withDensity_gibbsMeasure_aux {d : ℕ}
   exact ⟨hμ_prob, hμ_ac_π, h_int_llr, hint_eq⟩
 
 /-- Finiteness of `klDiv (volume.withDensity (fun y ↦ ENNReal.ofReal (ρ y))) (gibbsMeasure Vstar)`
-under the regularity conditions of . -/
+under the regularity conditions of `IsFisherRaoKLFlow`. -/
 theorem klDiv_withDensity_gibbsMeasure_ne_top {d : ℕ}
     {Vstar ρ : EuclideanSpace ℝ (Fin d) → ℝ}
     (hVstar : Integrable (fun x ↦ Real.exp (-Vstar x)) volume)
@@ -710,7 +713,7 @@ theorem klDiv_withDensity_gibbsMeasure_ne_top {d : ℕ}
 /-- **Birth–Death / Fisher–Rao velocity-field equivalence**: the Birth–Death rate
 $\alpha_t(x) = \log(\rho_t(x)/\pi(x)) - \mathrm{KL}(\rho_t \Vert \pi)$ (Section 2.2.2) agrees
 pointwise with $\log(\rho_t(x)) + V_*(x) - \langle \log \rho_t + V_* \rangle_{\rho_t}$ in
-. -/
+Eq. (12) (`main.tex:201`). -/
 theorem log_div_gibbsDensity_sub_toReal_klDiv {d : ℕ}
     {Vstar ρ : EuclideanSpace ℝ (Fin d) → ℝ}
     (hVstar : Integrable (fun x ↦ Real.exp (-Vstar x)) volume)
@@ -749,11 +752,13 @@ theorem IsFisherRaoKLFlow.hasDerivAt_birthDeath {d : ℕ}
 
 /-- Explicit Fisher–Rao gradient flow density $\rho_t^{\mathrm{FR}}(x) = \mu_{1 - e^{-t}}(x)$
 from **Proposition 1**. -/
+@[expose]
 noncomputable def fisherRaoDensity {d : ℕ} (V₀ Vstar : EuclideanSpace ℝ (Fin d) → ℝ)
     (t : ℝ) (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   annealedDensity V₀ Vstar (1 - Real.exp (-t)) x
 
 /-- Explicit Fisher–Rao gradient flow probability measure $\mu_{1 - e^{-t}}$ on $\mathbb{R}^d$. -/
+@[expose]
 noncomputable def fisherRaoMeasure {d : ℕ} (V₀ Vstar : EuclideanSpace ℝ (Fin d) → ℝ)
     (t : ℝ) : Measure (EuclideanSpace ℝ (Fin d)) :=
   annealedMeasure V₀ Vstar (1 - Real.exp (-t))
@@ -865,7 +870,7 @@ theorem isFisherRaoKLFlow_fisherRaoDensity {d : ℕ}
       field_simp [hexp_ne]
 
 /-- **Proposition 4**: uniqueness of solutions to the Fisher–Rao
-gradient flow  for any `t ≥ 0`. -/
+gradient flow (Eq. (12), `main.tex:201`) for any `t ≥ 0`. -/
 theorem IsFisherRaoKLFlow.eq_of_nonneg {d : ℕ}
     {Vstar ρ₀ : EuclideanSpace ℝ (Fin d) → ℝ}
     {ρa ρb : ℝ → EuclideanSpace ℝ (Fin d) → ℝ}

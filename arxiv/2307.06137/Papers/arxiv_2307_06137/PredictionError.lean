@@ -22,22 +22,22 @@ import TauCeti.Probability.Distributions.Gaussian.Moments
 /-!
 # In-Sample Wasserstein Prediction Error Bounds for the Low-Rank Model
 
-Formalization of Section 5 (`\label{sec:prediction_error}`) and Appendix A.2 Theorem 2
-(`\label{thm:conv_rate_low}`, `draft_arXiv.tex:834-855, 1265-1306`) of `arXiv:2307.06137v1`
-under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), together with a joint
-non-degenerate non-vacuity witness for Theorems 1 and 2. See `PredictionErrorBasic` for the
-tangent-space embedding `xiEmbed`, Theorem 1 (`\label{thm:conv_rate_basic}`), and the
-counterexample refuting the norm-like claim for `‖·‖'''` in the original proof of Theorem 2.
+Formalization of Section 5 and Appendix A Theorem 2 (`draft_arXiv.tex:845-855, 1266-1306`) of
+`arXiv:2307.06137v1` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`),
+together with a joint non-degenerate non-vacuity witness for Theorems 1 and 2. See
+`PredictionErrorBasic` for the tangent-space embedding `xiEmbed`, Theorem 1
+(`draft_arXiv.tex:823-832`), and the counterexample refuting the norm-like claim for `‖·‖'''` in
+the original proof of Theorem 2.
 
 ## Main declarations
 
-- **Theorem 2 (`\label{thm:conv_rate_low}`)**: `thm_conv_rate_low_tail_le`,
+- **Theorem 2 (`draft_arXiv.tex:845-855`)**: `thm_conv_rate_low_tail_le`,
   `thm_conv_rate_low_uniform`, `thm_conv_rate_low`.
 - **Joint non-vacuity witness**: `exists_thm1_thm2_nonvacuity_witness`.
 
 ## Source correspondence
 
-- Section 5 & Appendix A.2 (`\label{thm:conv_rate_low}`, `draft_arXiv.tex:834-855, 1265-1306`):
+- Section 5 & Appendix A (Theorem 2, `draft_arXiv.tex:845-855, 1266-1306`):
   `thm_conv_rate_low_tail_le`, `thm_conv_rate_low_uniform`, `thm_conv_rate_low`.
 - Joint non-vacuity witness for Theorem 1 and Theorem 2: `exists_thm1_thm2_nonvacuity_witness`.
 -/
@@ -465,7 +465,7 @@ private lemma lowRank_covering_and_dudley {d₁ d₂ n K : ℕ} (hK : 1 ≤ K) (
       _ = 19 * Real.sqrt (n : ℝ) * δ ^ 2 := hprod_eq
   exact ⟨hA_tb, hgA_int, hdud_le⟩
 
-/-- **Theorem 2, Non-Asymptotic Tail Bound** (`\label{thm:conv_rate_low}`): for all `n ≥ 1`,
+/-- **Theorem 2, Non-Asymptotic Tail Bound** (`draft_arXiv.tex:845-855`): for all `n ≥ 1`,
 `d₁ ≥ 1`, `d₂ ≥ 1`, `K : ℕ`, and `M ≥ 1`, under independent centered Gaussian error matrices with
 trace bound `𝔼[‖E_i‖²] ≤ 1`, any empirical least-squares estimator `Btilde` over
 `IsLowRankTensor K` with predictions in `φ_{ν_{2⊕}}𝒢(ℝ^{d₂})` satisfies
@@ -654,7 +654,7 @@ theorem thm_conv_rate_low_tail_le {d₁ d₂ n K : ℕ} {Ω : Type*} [Measurable
           _ ≤ 3200 / M := div_le_div_of_nonneg_right hnum hM_pos.le
       exact (measureReal_mono hsub_ev (measure_ne_top μ _)).trans (hchain.trans hconst_le)
 
-/-- **Theorem 2, Uniform Rate** (`\label{thm:conv_rate_low}`): uniformly over any parameter
+/-- **Theorem 2, Uniform Rate** (`draft_arXiv.tex:845-855`): uniformly over any parameter
 family `ι` (without logarithmic factors), `inSampleWassersteinRisk` is
 `O_P(√(K * (d₁ + d₂)) / √n)`. -/
 theorem thm_conv_rate_low_uniform {ι : Type*} {Ω : ι → Type*}
@@ -721,7 +721,7 @@ theorem thm_conv_rate_low_uniform {ι : Type*} {Ω : ι → Type*}
   have hM2 : 3200 / ε_prob ≤ M := (le_add_of_nonneg_right zero_le_one).trans (le_max_right _ _)
   exact ((div_le_iff₀ hε_prob).mp hM2).trans_eq (mul_comm _ _)
 
-/-- **Theorem 2, Asymptotic Rate** (`\label{thm:conv_rate_low}`): at fixed dimensions `d₁, d₂ ≥ 1`
+/-- **Theorem 2, Asymptotic Rate** (`draft_arXiv.tex:845-855`): at fixed dimensions `d₁, d₂ ≥ 1`
 and rank `K`, as sample size `n k` grows, `inSampleWassersteinRisk` is
 `O_P(√(K * (d₁ + d₂)) / √(n k))`. -/
 theorem thm_conv_rate_low {d₁ d₂ : ℕ} (hd₁ : 1 ≤ d₁) (hd₂ : 1 ≤ d₂) (K : ℕ) (n : ℕ → ℕ)

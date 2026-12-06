@@ -581,7 +581,7 @@ theorem critInterval_le_iff_disjoint (D : TimeInterval I.horizon) (c : ℕ) :
 /-- `critInterval D` is at most `maxBusyCount (pltrSchedule I).busyPattern`. -/
 theorem critInterval_le_maxBusyCount (D : TimeInterval I.horizon) :
     C.critInterval D ≤ maxBusyCount (pltrSchedule I).busyPattern := by
-  unfold critInterval
+  change D.toFinset.sup C.crit ≤ maxBusyCount (pltrSchedule I).busyPattern
   exact Finset.sup_le fun t _ ↦ C.crit_le_maxBusyCount t
 
 /-- `critInterval (TimeInterval.full I.horizon)` equals `maxBusyCount (pltrSchedule I).busyPattern`
@@ -607,6 +607,10 @@ theorem critInterval_full (hstair : HasStairProperty (pltrSchedule I).busyPatter
     exact le_trans hle (C.crit_le_critInterval ht_full)
 
 end CriticalSetFamily
+
+attribute [nolint defsWithUnderscore]
+  maxBusyCount IsTightSet CriticalSetFamily.crit CriticalSetFamily.set
+  CriticalSetFamily.critInterval
 
 end Papers.arxiv_2307_00949
 

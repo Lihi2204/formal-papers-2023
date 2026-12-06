@@ -39,21 +39,25 @@ standard Lean axioms:
      `barrierDeriv_headwayBarrier_add_mul_ge`,
      `headwaySafeInput_sub_cccDesiredLaw_on_boundary_ge`,
      `headwaySafeInput_sub_cccDesiredLaw_speedWindow_ge`),
-   - Theorem 3 (`headway_nagumo_of_gain_eq_inv_th`, `ccc_headway_safe_of_gain_eq_inv_th`,
-     `headway_nagumo_of_gain_bound`, `ccc_headway_safe_of_gain_bound`,
-     `ccc_headway_safety_theorem`),
-   - closed-form time-headway safety filter (`headwaySafetyFilter`), local Lipschitz regularity
-     (`locallyLipschitz_cccDesiredLaw`, `locallyLipschitz_headwaySafeInput`,
-     `locallyLipschitz_headwaySafetyFilter`), and global closed-loop safety
-     (`ccc_headwaySafetyFilter_isSafeClosedLoop`).
+   - Theorem 3 (`ccc_headway_safety_theorem`, `ccc_headway_safety_theorem_time`):
+     `headway_nagumo_of_gain_eq_inv_th`, `ccc_headway_safe_of_gain_eq_inv_th`,
+     `ccc_headway_safe_of_gain_eq_inv_th_time`, `headway_nagumo_of_gain_bound`,
+     `ccc_headway_safe_of_gain_bound`, `ccc_headway_safe_of_gain_bound_time`,
+     `ccc_headway_safety_theorem`, `ccc_headway_safety_theorem_time`,
+   - closed-form time-headway safety filter (`headwaySafetyFilter`, `headwaySafetyFilterTime`),
+     local Lipschitz regularity (`locallyLipschitz_cccDesiredLaw`,
+     `locallyLipschitz_headwaySafeInput`, `locallyLipschitz_headwaySafetyFilter`), and global
+     closed-loop safety (`ccc_headwaySafetyFilter_isSafeClosedLoop`,
+     `ccc_headwaySafetyFilter_time_isSafeClosedLoop`).
 3. **Concrete Table I Parameters and Time-Headway Witnesses**:
    - exact Table I reciprocal time headway parameters (`tableIExactParams`, `tableIVBar`),
    - joint non-vacuity of Theorem 3 at Table I Point P (`tableIGainsP_satisfies_headway_bullet1`,
-     `tableIGainsP_satisfies_headway_bound`, `tableIGainsP_headway_safe`),
+     `tableIGainsP_satisfies_headway_bound`, `tableIGainsP_headway_safe`,
+     `tableIGainsP_headway_safe_time`),
    - violation of Theorem 3 and boundary Nagumo condition at Table I Point Q
      (`tableIGainsQ_violates_headway_bound`, `exists_tableIGainsQ_headway_boundary_violation`),
    - closed-loop safety of the time-headway safety filter on unsafe Point Q
-     (`tableIGainsQ_headwaySafetyFilter_safe`).
+     (`tableIGainsQ_headwaySafetyFilter_safe`, `tableIGainsQ_headwaySafetyFilter_safe_time`).
 
 ## Source correspondence
 
@@ -66,21 +70,23 @@ standard Lean axioms:
   - Eqs. (27)–(28): `headwaySafeInput`,
     `scalarSafeInput_headwayBarrier_eq`, `headway_cbf_condition_iff`,
     `headway_nagumo_condition_iff`.
-  - Theorem 3 (`\label{theo:nolag_TH}`, Eq. (29) `\label{eq:TH_safety_nolag}`) and Appendix
-    Eqs. (37)–(40):
+  - Theorem 3 (Eq. (29)) and Appendix Eqs. (37)–(40):
     `headwaySafeInput_sub_cccDesiredLaw_ge`, `barrierDeriv_headwayBarrier_add_mul_ge`,
     `headwaySafeInput_sub_cccDesiredLaw_on_boundary_ge`,
     `headwaySafeInput_sub_cccDesiredLaw_speedWindow_ge`, `headway_nagumo_of_gain_eq_inv_th`,
-    `ccc_headway_safe_of_gain_eq_inv_th`, `headway_nagumo_of_gain_bound`,
-    `ccc_headway_safe_of_gain_bound`, `ccc_headway_safety_theorem`.
-  - Eq. (30), Fig. 2: `headwaySafetyFilter`,
+    `ccc_headway_safe_of_gain_eq_inv_th`, `ccc_headway_safe_of_gain_eq_inv_th_time`,
+    `headway_nagumo_of_gain_bound`, `ccc_headway_safe_of_gain_bound`,
+    `ccc_headway_safe_of_gain_bound_time`, `ccc_headway_safety_theorem`,
+    `ccc_headway_safety_theorem_time`.
+  - Eq. (30), Fig. 2: `headwaySafetyFilter`, `headwaySafetyFilterTime`,
     `scalarSafetyFilter_headwayBarrier_eq`, `locallyLipschitz_headwaySafeInput`,
     `locallyLipschitz_headwaySafetyFilter`, `ccc_headwaySafetyFilter_isSafeClosedLoop`,
-    `tableIGainsQ_headwaySafetyFilter_safe`.
+    `ccc_headwaySafetyFilter_time_isSafeClosedLoop`,
+    `tableIGainsQ_headwaySafetyFilter_safe`, `tableIGainsQ_headwaySafetyFilter_safe_time`.
   - Table I: `tableIExactParams`, `tableIVBar`,
     `tableIGainsP_satisfies_headway_bullet1`, `tableIGainsP_satisfies_headway_bound`,
-    `tableIGainsP_headway_safe`, `tableIGainsQ_violates_headway_bound`,
-    `exists_tableIGainsQ_headway_boundary_violation`.
+    `tableIGainsP_headway_safe`, `tableIGainsP_headway_safe_time`,
+    `tableIGainsQ_violates_headway_bound`, `exists_tableIGainsQ_headway_boundary_violation`.
 
 ## Formalization Notes
 
@@ -259,20 +265,20 @@ theorem fderiv_headwayBarrier_ne_zero (P : CCCParams) (x : CCCState) :
     fderiv ℝ (headwayBarrier P) x ≠ 0 := by
   intro hz
   have h1 := DFunLike.congr_fun hz (mkCCCState 0 1 0)
-  rw [fderiv_headwayBarrier_apply, zero_apply] at h1
+  rw [fderiv_headwayBarrier_apply P, zero_apply] at h1
   simp at h1
 
 /-- Scalar control Lie derivative $L_g h_{\mathrm{TH}}(x) = -1$. -/
 @[grind =]
 theorem scalarLieDerivG_headwayBarrier (P : CCCParams) (x : CCCState) :
     scalarLieDerivG (headwayBarrier P) cccInputVec x = -1 := by
-  rw [scalarLieDerivG_apply, fderiv_headwayBarrier_apply, stateDist_cccInputVec,
+  rw [scalarLieDerivG_apply, fderiv_headwayBarrier_apply P, stateDist_cccInputVec,
     stateVel_cccInputVec]
   ring
 
 theorem scalarLieDerivG_headwayBarrier_neg (P : CCCParams) (x : CCCState) :
     scalarLieDerivG (headwayBarrier P) cccInputVec x < 0 := by
-  rw [scalarLieDerivG_headwayBarrier]; norm_num
+  rw [scalarLieDerivG_headwayBarrier P]; norm_num
 
 /-- Drift Lie derivative $L_f h_{\mathrm{TH}}(x) = T_{\mathrm{h}}^{-1} (v_{\mathrm{L}} - v) +
 p(v)$. -/
@@ -280,7 +286,7 @@ p(v)$. -/
 theorem lieDerivF_headwayBarrier (P : CCCParams) (p aL : ℝ → ℝ) (x : CCCState) :
     lieDerivF (headwayBarrier P) (cccDrift p aL) x =
       P.th⁻¹ * (stateLeadVel x - stateVel x) + p (stateVel x) := by
-  rw [lieDerivF_apply, fderiv_headwayBarrier_apply, stateDist_cccDrift, stateVel_cccDrift]
+  rw [lieDerivF_apply, fderiv_headwayBarrier_apply P, stateDist_cccDrift, stateVel_cccDrift]
   ring
 
 /-- Time derivative $\dot{h}_{\mathrm{TH}}(x, u) = T_{\mathrm{h}}^{-1}(v_{\mathrm{L}} - v) +
@@ -289,8 +295,8 @@ p(v) - u$. -/
 theorem barrierDeriv_headwayBarrier (P : CCCParams) (p aL : ℝ → ℝ) (x : CCCState) (u : ℝ) :
     barrierDeriv (headwayBarrier P) (cccDrift p aL) (scalarInputMap cccInputVec) x u =
       P.th⁻¹ * (stateLeadVel x - stateVel x) + p (stateVel x) - u := by
-  rw [barrierDeriv_apply, lieDerivF_headwayBarrier, lieDerivG_scalarInputMap,
-    scalarLieDerivG_headwayBarrier]
+  rw [barrierDeriv_apply, lieDerivF_headwayBarrier P, lieDerivG_scalarInputMap,
+    scalarLieDerivG_headwayBarrier P]
   ring
 
 /-- `headwayBarrier P` is a Control Barrier Function with any extended class-$\mathcal{K}_\infty$
@@ -333,8 +339,8 @@ theorem headwaySafeInput_apply (P : CCCParams) (p α : ℝ → ℝ) (x : CCCStat
 theorem scalarSafeInput_headwayBarrier_eq (P : CCCParams) (p aL α : ℝ → ℝ) (x : CCCState) :
     scalarSafeInput (headwayBarrier P) (cccDrift p aL) cccInputVec α x =
       headwaySafeInput P p α x := by
-  rw [scalarSafeInput_apply, lieDerivF_headwayBarrier, scalarLieDerivG_headwayBarrier,
-    headwaySafeInput_apply]
+  rw [scalarSafeInput_apply, lieDerivF_headwayBarrier P, scalarLieDerivG_headwayBarrier P,
+    headwaySafeInput_apply P]
   ring
 
 /-- Equivalence between the CBF inequality and `0 ≤ headwaySafeInput P p α x - u`. -/
@@ -468,6 +474,31 @@ theorem headway_nagumo_of_gain_eq_inv_th (P : CCCParams) (G : CCCGains) (p aL : 
   rw [hB_eq, sub_self, zero_mul, add_zero] at h1
   linarith
 
+private lemma headwayBarrier_comp_setup (P : CCCParams) {x₀ : CCCState}
+    (hx₀ : x₀ ∈ safeSet (headwayBarrier P)) {γ : ℝ → CCCState}
+    (hγ_cont : ContinuousOn γ (Ici 0)) (hγ0 : γ 0 = x₀) :
+    ContinuousOn (headwayBarrier P ∘ γ) (Ici 0) ∧ 0 ≤ (headwayBarrier P ∘ γ) 0 :=
+  ⟨(differentiable_headwayBarrier P).continuous.comp_continuousOn hγ_cont,
+    by simpa only [Function.comp_apply, hγ0] using mem_safeSet_iff.mp hx₀⟩
+
+private lemma hasDerivWithinAt_headwayBarrier_comp_time
+    (P : CCCParams) (p aL : ℝ → ℝ) (k : ℝ → CCCState → ℝ) {x₀ : CCCState} {γ : ℝ → CCCState}
+    (hγ : ODE.IsGlobalODESolutionIci
+      (fun t z ↦ cccDriftTime p aL t z + scalarInputMap cccInputVec z (k t z)) x₀ γ)
+    {s : ℝ} (hs : s ∈ Ici (0 : ℝ)) :
+    HasDerivWithinAt (headwayBarrier P ∘ γ)
+      (barrierDeriv (headwayBarrier P) (cccDrift p (fun _ ↦ aL s))
+        (scalarInputMap cccInputVec) (γ s) (k s (γ s)))
+      (Ici s) s := by
+  have hd := (differentiable_headwayBarrier P (γ s)).hasFDerivAt.comp_hasDerivWithinAt s
+    (hγ.hasDerivWithinAt_Ici hs)
+  have hfd : fderiv ℝ (headwayBarrier P) (γ s)
+      (cccDriftTime p aL s (γ s) + scalarInputMap cccInputVec (γ s) (k s (γ s))) =
+      barrierDeriv (headwayBarrier P) (cccDrift p (fun _ ↦ aL s))
+        (scalarInputMap cccInputVec) (γ s) (k s (γ s)) := by
+    rw [barrierDeriv_closedLoop, closedLoopField_apply, cccDriftTime_eq_cccDrift_const]
+  simpa only [hfd] using hd
+
 private lemma isSafeClosedLoopOn_headwaySafeSet_of_barrierDeriv_add_mul_nonneg
     (P : CCCParams) (G : CCCGains) (p aL : ℝ → ℝ) {Ω : Set CCCState}
     (hnonneg : ∀ x ∈ Ω,
@@ -477,10 +508,7 @@ private lemma isSafeClosedLoopOn_headwaySafeSet_of_barrierDeriv_add_mul_nonneg
       Ω (headwaySafeSet P) := by
   rw [headwaySafeSet_eq_safeSet, isSafeClosedLoopOn_iff]
   intro x₀ hx₀ γ hγ t ht
-  have hcont : ContinuousOn (headwayBarrier P ∘ γ) (Ici 0) :=
-    (differentiable_headwayBarrier P).continuous.comp_continuousOn hγ.continuousOn
-  have h0 : 0 ≤ (headwayBarrier P ∘ γ) 0 := by
-    simpa only [Function.comp_apply, hγ.apply_zero] using mem_safeSet_iff.mp hx₀
+  obtain ⟨hcont, h0⟩ := headwayBarrier_comp_setup P hx₀ hγ.continuousOn hγ.apply_zero
   have hderiv : ∀ s ∈ Ici (0 : ℝ), HasDerivWithinAt (headwayBarrier P ∘ γ)
       (barrierDeriv (headwayBarrier P) (cccDrift p aL) (scalarInputMap cccInputVec) (γ s)
         (cccDesiredLaw P G aL (γ s))) (Ici s) s :=
@@ -579,6 +607,142 @@ theorem ccc_headway_safety_theorem (P : CCCParams) (G : CCCGains) (p aL : ℝ �
     rw [hB_eq, sub_self, zero_mul, add_zero] at h1
     linarith
   · exact ccc_headway_safe_of_gain_bound P G p aL hA hB hC hd hκ hbound hp
+
+private lemma isSafeTimeClosedLoopOn_headwaySafeSet_of_barrierDeriv_add_mul_nonneg
+    (P : CCCParams) (G : CCCGains) (p aL : ℝ → ℝ) {Ω : Set CCCState}
+    (hnonneg : ∀ t ∈ Ici (0 : ℝ), ∀ x ∈ Ω,
+      0 ≤ barrierDeriv (headwayBarrier P) (cccDrift p (fun _ ↦ aL t))
+          (scalarInputMap cccInputVec) x (cccDesiredLawTime P G aL t x) +
+        (G.A * P.kappa * P.th) * headwayBarrier P x) :
+    IsSafeTimeClosedLoopOn (cccDriftTime p aL) (scalarInputMap cccInputVec)
+      (cccDesiredLawTime P G aL) Ω (headwaySafeSet P) := by
+  rw [headwaySafeSet_eq_safeSet, isSafeTimeClosedLoopOn_iff]
+  intro x₀ hx₀ γ hγ hΩ t ht
+  obtain ⟨hcont, h0⟩ := headwayBarrier_comp_setup P hx₀ hγ.continuousOn hγ.apply_zero
+  refine mem_safeSet_iff.mpr (nonneg_of_hasDerivWithinAt_ge_neg_mul
+    (c := G.A * P.kappa * P.th) hcont h0
+    (fun s hs ↦ hasDerivWithinAt_headwayBarrier_comp_time P p aL (cccDesiredLawTime P G aL) hγ hs)
+    (fun s hs _ ↦ ?_) t ht)
+  have h1 := hnonneg s hs (γ s) (hΩ s hs)
+  dsimp only [Function.comp_apply]
+  linarith
+
+/-- Time-varying closed-loop forward invariance of `headwaySafeSet P` on `nonnegVelDomain` for
+arbitrary exogenous lead-vehicle acceleration `aL : ℝ → ℝ` (`aL(t)`) when `G.B = P.th⁻¹`,
+`P.kappa ≤ P.th⁻¹`, `P.dSf ≤ P.dSt`, `0 ≤ G.A`, `G.C = 0`, and `0 ≤ p v` for `v ≥ 0`. -/
+theorem ccc_headway_safe_of_gain_eq_inv_th_time (P : CCCParams) (G : CCCGains) (p aL : ℝ → ℝ)
+    (hA : 0 ≤ G.A) (hC : G.C = 0) (hd : P.dSf ≤ P.dSt) (hκ : P.kappa ≤ P.th⁻¹)
+    (hB_eq : G.B = P.th⁻¹) (hp : ∀ v ≥ 0, 0 ≤ p v) :
+    IsSafeTimeClosedLoopOn (cccDriftTime p aL) (scalarInputMap cccInputVec)
+      (cccDesiredLawTime P G aL) nonnegVelDomain (headwaySafeSet P) := by
+  have hB : 0 ≤ G.B := by rw [hB_eq]; exact inv_nonneg.mpr P.th_pos.le
+  have h1_nonneg : 0 ≤ 1 - P.kappa * P.th := by
+    have hmul : P.kappa * P.th ≤ P.th⁻¹ * P.th := mul_le_mul_of_nonneg_right hκ P.th_pos.le
+    rw [inv_mul_cancel₀ P.th_pos.ne'] at hmul; linarith
+  have ht1 : 0 ≤ G.A * P.kappa * (P.dSt - P.dSf) :=
+    mul_nonneg (mul_nonneg hA P.kappa_pos.le) (sub_nonneg.mpr hd)
+  refine isSafeTimeClosedLoopOn_headwaySafeSet_of_barrierDeriv_add_mul_nonneg P G p aL
+    fun t _ x hx ↦ ?_
+  have h1 := barrierDeriv_headwayBarrier_add_mul_ge P G p (fun _ ↦ aL t) hA hB hC (hp _ hx)
+  have ht2 : 0 ≤ G.A * (1 - P.kappa * P.th) * stateVel x :=
+    mul_nonneg (mul_nonneg hA h1_nonneg) hx
+  rw [hB_eq, sub_self, zero_mul, add_zero] at h1
+  simpa only [cccDesiredLawTime_eq_cccDesiredLaw_const] using (by linarith :
+    0 ≤ barrierDeriv (headwayBarrier P) (cccDrift p (fun _ ↦ aL t)) (scalarInputMap cccInputVec)
+      x (cccDesiredLaw P G (fun _ ↦ aL t) x) + G.A * P.kappa * P.th * headwayBarrier P x)
+
+/-- Time-varying closed-loop forward invariance of `headwaySafeSet P` on `speedWindow vBar` for
+arbitrary exogenous lead-vehicle acceleration `aL : ℝ → ℝ` (`aL(t)`) under the gain lower bound
+`|P.th⁻¹ - G.B| * vBar / (P.kappa * (P.dSt - P.dSf)) ≤ G.A`. -/
+theorem ccc_headway_safe_of_gain_bound_time (P : CCCParams) (G : CCCGains) (p aL : ℝ → ℝ)
+    {vBar : ℝ} (hA : 0 ≤ G.A) (hB : 0 ≤ G.B) (hC : G.C = 0) (hd : P.dSf < P.dSt)
+    (hκ : P.kappa ≤ P.th⁻¹)
+    (hbound : |P.th⁻¹ - G.B| * vBar / (P.kappa * (P.dSt - P.dSf)) ≤ G.A)
+    (hp : ∀ v ∈ Icc 0 vBar, 0 ≤ p v) :
+    IsSafeTimeClosedLoopOn (cccDriftTime p aL) (scalarInputMap cccInputVec)
+      (cccDesiredLawTime P G aL) (speedWindow vBar) (headwaySafeSet P) := by
+  have h1_nonneg : 0 ≤ 1 - P.kappa * P.th := by
+    have hmul : P.kappa * P.th ≤ P.th⁻¹ * P.th := mul_le_mul_of_nonneg_right hκ P.th_pos.le
+    rw [inv_mul_cancel₀ P.th_pos.ne'] at hmul; linarith
+  have hdenom_pos : 0 < P.kappa * (P.dSt - P.dSf) := mul_pos P.kappa_pos (sub_pos.mpr hd)
+  have hmul := (div_le_iff₀ hdenom_pos).mp hbound
+  refine isSafeTimeClosedLoopOn_headwaySafeSet_of_barrierDeriv_add_mul_nonneg P G p aL
+    fun t _ x hx ↦ ?_
+  have h1 := barrierDeriv_headwayBarrier_add_mul_ge P G p (fun _ ↦ aL t) hA hB hC (hp _ hx.1)
+  have ht2 : 0 ≤ G.A * (1 - P.kappa * P.th) * stateVel x :=
+    mul_nonneg (mul_nonneg hA h1_nonneg) hx.1.1
+  have habs : -(|P.th⁻¹ - G.B| * vBar) ≤ (P.th⁻¹ - G.B) * (stateLeadVel x - stateVel x) := by
+    have hprod : |(P.th⁻¹ - G.B) * (stateLeadVel x - stateVel x)| ≤ |P.th⁻¹ - G.B| * vBar := by
+      rw [abs_mul]
+      exact mul_le_mul_of_nonneg_left (abs_stateLeadVel_sub_stateVel_le_of_mem_speedWindow hx)
+        (abs_nonneg _)
+    linarith [neg_abs_le ((P.th⁻¹ - G.B) * (stateLeadVel x - stateVel x))]
+  simpa only [cccDesiredLawTime_eq_cccDesiredLaw_const] using (by linarith :
+    0 ≤ barrierDeriv (headwayBarrier P) (cccDrift p (fun _ ↦ aL t)) (scalarInputMap cccInputVec)
+      x (cccDesiredLaw P G (fun _ ↦ aL t) x) + G.A * P.kappa * P.th * headwayBarrier P x)
+
+/-- Combined safe time-headway theorem on `speedWindow vBar` for arbitrary exogenous time-varying
+lead-vehicle acceleration `aL : ℝ → ℝ` (`aL(t)`). -/
+theorem ccc_headway_safety_theorem_time (P : CCCParams) (G : CCCGains) (p aL : ℝ → ℝ)
+    {vBar : ℝ} (hA : 0 ≤ G.A) (hB : 0 ≤ G.B) (hC : G.C = 0) (hκ : P.kappa ≤ P.th⁻¹)
+    (hp : ∀ v ∈ Icc 0 vBar, 0 ≤ p v)
+    (hcond : (P.dSf ≤ P.dSt ∧ G.B = P.th⁻¹) ∨
+      (P.dSf < P.dSt ∧ |P.th⁻¹ - G.B| * vBar / (P.kappa * (P.dSt - P.dSf)) ≤ G.A)) :
+    IsSafeTimeClosedLoopOn (cccDriftTime p aL) (scalarInputMap cccInputVec)
+      (cccDesiredLawTime P G aL) (speedWindow vBar) (headwaySafeSet P) := by
+  rcases hcond with ⟨hd, hB_eq⟩ | ⟨hd, hbound⟩
+  · have h1_nonneg : 0 ≤ 1 - P.kappa * P.th := by
+      have hmul : P.kappa * P.th ≤ P.th⁻¹ * P.th := mul_le_mul_of_nonneg_right hκ P.th_pos.le
+      rw [inv_mul_cancel₀ P.th_pos.ne'] at hmul; linarith
+    have ht1 : 0 ≤ G.A * P.kappa * (P.dSt - P.dSf) :=
+      mul_nonneg (mul_nonneg hA P.kappa_pos.le) (sub_nonneg.mpr hd)
+    refine isSafeTimeClosedLoopOn_headwaySafeSet_of_barrierDeriv_add_mul_nonneg P G p aL
+      fun t _ x hx ↦ ?_
+    have h1 := barrierDeriv_headwayBarrier_add_mul_ge P G p (fun _ ↦ aL t) hA hB hC (hp _ hx.1)
+    have ht2 : 0 ≤ G.A * (1 - P.kappa * P.th) * stateVel x :=
+      mul_nonneg (mul_nonneg hA h1_nonneg) hx.1.1
+    rw [hB_eq, sub_self, zero_mul, add_zero] at h1
+    simpa only [cccDesiredLawTime_eq_cccDesiredLaw_const] using (by linarith :
+      0 ≤ barrierDeriv (headwayBarrier P) (cccDrift p (fun _ ↦ aL t)) (scalarInputMap cccInputVec)
+        x (cccDesiredLaw P G (fun _ ↦ aL t) x) + G.A * P.kappa * P.th * headwayBarrier P x)
+  · exact ccc_headway_safe_of_gain_bound_time P G p aL hA hB hC hd hκ hbound hp
+
+/-- Closed-form time-headway safety filter
+$k(t, x) = \min\{k_{\mathrm{d}}(t, x), k_{\mathrm{s}}(x)\}$ for exogenous `aL(t)`. -/
+noncomputable def headwaySafetyFilterTime (P : CCCParams) (G : CCCGains) (p aL α : ℝ → ℝ)
+    (t : ℝ) (x : CCCState) : ℝ :=
+  min (cccDesiredLawTime P G aL t x) (headwaySafeInput P p α x)
+
+theorem headwaySafetyFilterTime_def (P : CCCParams) (G : CCCGains) (p aL α : ℝ → ℝ) :
+    headwaySafetyFilterTime P G p aL α = fun t : ℝ ↦ fun x : CCCState ↦
+      min (cccDesiredLawTime P G aL t x) (headwaySafeInput P p α x) := by rfl
+
+@[simp, grind =]
+theorem headwaySafetyFilterTime_apply (P : CCCParams) (G : CCCGains) (p aL α : ℝ → ℝ)
+    (t : ℝ) (x : CCCState) :
+    headwaySafetyFilterTime P G p aL α t x =
+      min (cccDesiredLawTime P G aL t x) (headwaySafeInput P p α x) := by rfl
+
+/-- Global closed-loop safety of `headwaySafetyFilterTime P G p aL α` for arbitrary feedback gains
+`G` and arbitrary exogenous time-varying lead acceleration `aL : ℝ → ℝ` whenever `α` is extended
+class $\mathcal{K}_\infty$. -/
+theorem ccc_headwaySafetyFilter_time_isSafeClosedLoop (P : CCCParams) (G : CCCGains)
+    (p aL : ℝ → ℝ) {α : ℝ → ℝ} (hα : ODE.IsExtendedClassKInf α) :
+    IsSafeTimeClosedLoop (cccDriftTime p aL) (scalarInputMap cccInputVec)
+      (headwaySafetyFilterTime P G p aL α) (headwaySafeSet P) := by
+  rw [headwaySafeSet_eq_safeSet, isSafeTimeClosedLoop_iff]
+  intro x₀ hx₀ γ hγ t ht
+  obtain ⟨hcont, h0⟩ := headwayBarrier_comp_setup P hx₀ hγ.continuousOn hγ.apply_zero
+  refine mem_safeSet_iff.mpr (ODE.nonneg_of_hasDerivWithinAt_ge_neg_extendedClassKInf hα hcont h0
+    (fun s hs ↦ hasDerivWithinAt_headwayBarrier_comp_time P p aL
+      (headwaySafetyFilterTime P G p aL α) hγ hs)
+    (fun s _ ↦ ?_) t ht)
+  rw [barrierDeriv_headwayBarrier, headwaySafetyFilterTime_apply]
+  have hmin : min (cccDesiredLawTime P G aL s (γ s)) (headwaySafeInput P p α (γ s)) ≤
+      headwaySafeInput P p α (γ s) := min_le_right _ _
+  rw [headwaySafeInput_apply] at hmin ⊢
+  dsimp only [Function.comp_apply]
+  linarith
 
 /-- Closed-form time-headway safety filter
 $k(x) = \min\{k_{\mathrm{d}}(x), k_{\mathrm{s}}(x)\}$. -/
@@ -887,6 +1051,33 @@ theorem tableIGainsQ_headwaySafetyFilter_safe (aL : ℝ → ℝ) (haL : LocallyL
   exact locallyLipschitz_cccClosedLoop hp0 haL
     (locallyLipschitz_headwaySafetyFilter tableIExactParams tableIGainsQ hp0 haL
       LipschitzWith.id.locallyLipschitz)
+
+/-- Non-vacuity witness for time-headway safety under an arbitrary exogenous time-varying
+lead-vehicle acceleration profile `aL : ℝ → ℝ` (`aL(t)`). -/
+theorem tableIGainsP_headway_safe_time (aL : ℝ → ℝ) :
+    IsSafeTimeClosedLoopOn (cccDriftTime (fun _ ↦ 0) aL) (scalarInputMap cccInputVec)
+        (cccDesiredLawTime tableIExactParams tableIGainsP aL) nonnegVelDomain
+        (headwaySafeSet tableIExactParams) ∧
+      IsSafeTimeClosedLoopOn (cccDriftTime (fun _ ↦ 0) aL) (scalarInputMap cccInputVec)
+        (cccDesiredLawTime tableIExactParams tableIGainsP aL) (speedWindow tableIVBar)
+        (headwaySafeSet tableIExactParams) := by
+  refine ⟨ccc_headway_safe_of_gain_eq_inv_th_time tableIExactParams tableIGainsP (fun _ ↦ 0) aL
+      (by simp; norm_num) (by simp) (by simp)
+      (by simp) (by simp)
+      (fun _ _ ↦ le_rfl),
+    ccc_headway_safe_of_gain_bound_time tableIExactParams tableIGainsP (fun _ ↦ 0) aL
+      (by simp; norm_num) (by simp; norm_num) (by simp)
+      (by simp) (by simp)
+      tableIGainsP_satisfies_headway_bound (fun _ _ ↦ le_rfl)⟩
+
+/-- Global time-varying safety of the time-headway safety filter applied to unsafe gain point Q
+for any exogenous lead-vehicle acceleration profile `aL : ℝ → ℝ` (`aL(t)`). -/
+theorem tableIGainsQ_headwaySafetyFilter_safe_time (aL : ℝ → ℝ) :
+    IsSafeTimeClosedLoop (cccDriftTime (fun _ ↦ 0) aL) (scalarInputMap cccInputVec)
+      (headwaySafetyFilterTime tableIExactParams tableIGainsQ (fun _ ↦ 0) aL id)
+      (headwaySafeSet tableIExactParams) :=
+  ccc_headwaySafetyFilter_time_isSafeClosedLoop tableIExactParams tableIGainsQ (fun _ ↦ 0) aL
+    ODE.isExtendedClassKInf_id
 
 end TableIVerification
 

@@ -69,13 +69,12 @@ of James Schmidt, "Open Maps Preserve Stability" (`arXiv:2304.07834`).
   `IsSystemMap.map_solutionMap_eq_const_of_isEquilibriumPoint`,
   `IsSystemMap.solutionMap_eq_of_isEquilibriumPoint`,
   `IsSystemMap.isEquilibriumPoint_of_trajectory`.
-* `\label{lemma:pushForwardContinuousAtBounded}` (`OpenMaps.tex:223-225`, proof `251-252`):
+* Lemma 4.1 (`OpenMaps.tex:223-225`, proof `251-252`):
   `continuousAt_integralCurveSpaceMap_of_hasPrecompactForwardOrbit`,
   `continuousAt_integralCurveSpaceMap_of_isBoundedCurve`,
   `continuousAt_integralCurveSpaceMap_of_hasPrecompactForwardOrbitWRT`,
   `continuousAt_integralCurveSpaceMap_of_isBoundedCurveWRT`.
-* `\label{prop:pushStableToStable}`, `\label{theorem:pushStableToStable}`
-  (`OpenMaps.tex:218-220`, proof `256-260`): `continuousAt_comp_of_isOpenMap`,
+* Theorem 2 (`OpenMaps.tex:218-220`, proof `256-260`): `continuousAt_comp_of_isOpenMap`,
   `isStablePoint_map_of_hasPrecompactForwardOrbitPoint`, `isStablePoint_map_of_openAt`,
   `isStablePoint_map_of_openAt_of_isBoundedPoint`, `isStablePoint_map_of_isBoundedPoint`,
   `isLyapunovStable_map`, `isStablePointWRT_map_of_hasPrecompactForwardOrbitPoint`,
@@ -86,13 +85,13 @@ of James Schmidt, "Open Maps Preserve Stability" (`arXiv:2304.07834`).
 
 ## Formalization Notes
 
-* In the proof of `\label{lemma:pushForwardContinuousAtBounded}` (`OpenMaps.tex:251`), the text
-  writes $x_* := \lim_{t \to \infty} \varphi(t) \in \mathcal{L}_\varphi$, although a trajectory with
+* In the proof of Lemma 4.1 (`OpenMaps.tex:251`), the text writes
+  $x_* := \lim_{t \to \infty} \varphi(t) \in \mathcal{L}_\varphi$, although a trajectory with
   compact forward orbit closure $\mathcal{L}_\varphi$ need not converge as $t \to \infty$ (for
   example, periodic orbits). Compactness of $\mathcal{L}_\varphi$ alone ensures that the positive
   continuous modulus $\delta_\varepsilon$ attains a positive minimum $\hat{\delta}$ on
   $\mathcal{L}_\varphi$.
-* As in `\label{remark:total-bounded}`, total boundedness of the forward orbit in $(M, d_M)$
+* As in Remark 3.6 (`OpenMaps.tex:195`), total boundedness of the forward orbit in $(M, d_M)$
   (`IsBoundedCurve` / `IsBoundedPoint`) implies compactness of $\mathcal{L}_\varphi$ when
   $(M, d_M)$ is complete; both the unconditional precompact-orbit formulations and the
   complete-metric bounded-orbit formulations are provided below.

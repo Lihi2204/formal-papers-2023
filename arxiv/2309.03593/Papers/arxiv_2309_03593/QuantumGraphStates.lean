@@ -51,7 +51,7 @@ directly on the `Cslib.Quantum` circuit and state API from `CslibFrontier`.
 * `Papers.arxiv_2309_03593.cz_nonadjacent_eq_swap`: `CZ(0, 2) = SWAP(1, 2) CZ(0, 1) SWAP(1, 2)`
   (`main.tex:329`).
 * `Papers.arxiv_2309_03593.fig1Circuit_eval`: exact intermediate and final states of Figure 1
-  (`\label{fig:circuit}`, `main.tex:338-368`).
+  (`main.tex:338-368`).
 * `Papers.arxiv_2309_03593.graphState_apply`: exact closed-form computational-basis amplitudes
   of `|G⟩`.
 * `Papers.arxiv_2309_03593.cz_eval_graphState`: applying `CZ_{u,v}` to `|G⟩` yields
@@ -362,7 +362,7 @@ theorem eval_place2_cz_apply {n : ℕ} {u v : Fin n} (h : u ≠ v) (ψ : Qubits 
     · simp only [eq_false hall, ↓reduceIte, zero_mul]
   · intro hy; exact (hy (Finset.mem_univ y)).elim
 
-/-! ### Section 2.1 Examples and Figure 1 (`\label{fig:circuit}`, `main.tex:250-368`) -/
+/-! ### Section 2.1 Examples and Figure 1 (`main.tex:250-368`) -/
 
 /-- **Section 2.1 (`main.tex:255`)**: the two-qubit Bell state `Cslib.Quantum.bell` is entangled
 (cannot be written as a product state `prodState φ ψ`). -/
@@ -440,13 +440,13 @@ theorem cz_nonadjacent_eq_swap :
     ext i; fin_cases i <;> rfl
   simp [hback]
 
-/-- **Figure 1 circuit (`\label{fig:circuit}`, `main.tex:338-368`)**: `H` on qubits `0, 1`, then
+/-- **Figure 1 circuit (`main.tex:338-368`)**: `H` on qubits `0, 1`, then
 `CZ(0, 1)`, then `H` on qubit `1`. -/
 noncomputable def fig1Circuit : Circuit 2 :=
   [place1 Gate.hadamard 0, place1 Gate.hadamard 1, place2 czGate (u := 0) (v := 1) (by decide),
     place1 Gate.hadamard 1]
 
-/-- **Figure 1 (`\label{fig:circuit}`, `main.tex:347-352`)**: running `fig1Circuit` on `|00⟩`
+/-- **Figure 1 (`main.tex:347-352`)**: running `fig1Circuit` on `|00⟩`
 produces the Bell state `(|00⟩ + |11⟩) / √2`, whose computational-basis measurement gives `00`
 and `11` each with probability `1 / 2`. -/
 theorem fig1Circuit_eval :
@@ -1307,7 +1307,7 @@ theorem vdCorrectionCircuit_eval_postMeasure {n : ℕ} (G : SimpleGraph (Fin n))
             (-1 : ℂ) ^ activeEdgeCount (vertexDelete G k) y := by
           rw [hcancel, hneg_sq, one_mul, one_mul]
 
-/-- **Figure 2a circuit (`\label{fig:example-circuit}`, `main.tex:388-396`)** prepares
+/-- **Figure 2a circuit (`main.tex:388-396`)** prepares
 `graphState fig2G2`, and `lcCircuit` transforms `|G₂⟩` to `|G₃⟩`. -/
 theorem fig2_quantum_example :
     (Circuit.run ([place1 Gate.hadamard (n := 4) 0, place1 Gate.hadamard 1,

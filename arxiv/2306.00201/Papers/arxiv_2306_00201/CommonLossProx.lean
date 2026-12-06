@@ -18,7 +18,7 @@ import Papers.arxiv_2306_00201.AProxUpdates
 /-!
 # Closed-Form Proximal Operators for Common Losses
 
-Formalization of Appendix A (`\label{sec:updates}`, `appendix.tex:1-10`) of Keyi Chen and
+Formalization of Appendix A (`appendix.tex:1-10`) of Keyi Chen and
 Francesco Orabona, *Generalized Implicit Follow-The-Regularized-Leader* (`arXiv:2306.00201v1`),
 establishing closed-form `euclideanProxSet` memberships and canonical `TauCeti.proximalMap`
 equalities for hinge loss, absolute loss, and squared loss, together with a counterexample refuting
@@ -38,8 +38,7 @@ the unsigned absolute-loss proximal formula in `appendix.tex:8`.
 
 ## Source correspondence
 
-Read against `appendix.tex` (`\label{sec:updates}`, Appendix A,
-lines 1–10):
+Read against `appendix.tex` (Appendix A, lines 1–10):
 - Hinge loss (`appendix.tex:7`): `mem_euclideanProxSet_hingeLoss`,
   `mem_euclideanProxSet_hingeLoss_of_sq_eq_one`, `proximalMap_hingeLoss`,
   `proximalMap_hingeLoss_of_sq_eq_one`.
@@ -50,7 +49,12 @@ lines 1–10):
 
 ## Source correspondence notes
 
-In `arXiv:2306.00201v1` (`appendix.tex`, Appendix A, line 8):
+In `arXiv:2306.00201v1` (`appendix.tex`, Appendix A, lines 7–8):
+- For `\ell_t(\bx) = \max(1 - y_t \langle \bs_t, \bx \rangle, 0)` (`appendix.tex:7`), the printed
+  denominator `\|\bs_t\|^2` assumes binary labels `y_t \in \{-1, +1\}` (`y_t^2 = 1`), formalized
+  by `mem_euclideanProxSet_hingeLoss_of_sq_eq_one` and `proximalMap_hingeLoss_of_sq_eq_one`;
+  the general nonzero-label formulas with `y_t^2 \|\bs_t\|^2` are proved in
+  `mem_euclideanProxSet_hingeLoss` and `proximalMap_hingeLoss`.
 - For `\ell_t(\bx) = |\langle \bs_t, \bx \rangle - y_t|`, `appendix.tex:8` writes
   `\Prox_{\ell_t / \lambda}(\bx) = \bx - \min(1/\lambda, |\langle \bs_t, \bx \rangle - y_t| /
   \|\bs_t\|^2)\bs_t`, omitting the sign of `\langle \bs_t, \bx \rangle - y_t` when

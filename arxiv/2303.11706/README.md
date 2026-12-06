@@ -61,10 +61,10 @@ verified in Lean under standard Lean axioms (`propext`, `Classical.choice`, `Quo
 * **Sections 1 and 5** (Motivation; Further extensions of the bias-variance trade-off) consist of
   expository context and literature surveys with no formal claims.
 * **Sections 2, 3, and 4** are formalized in full, including the Gaussian white noise path-space
-  model $P_{\sigma, f}$ on $C([0, 1], \mathbb{R})$ (`PaperLib.Probability.GaussianWhiteNoise`),
+  model $P_{\sigma, f}$ on $C([0, 1], \mathbb{R})$ (`PaperLib.Probability.Gaussian.WhiteNoise.CameronMartin`),
   its exact Cameron–Martin Hellinger distance formula (eq. (9)), the abstract Hellinger–MAD lower
   bounds, the rescaling Lemma B.1 in $\beta$-Hölder spaces, and a concrete local-average increment
-  estimator verifying joint satisfiability of the hypotheses of Theorem 4.1 (`thm.MAD_lb`).
+  estimator verifying joint satisfiability of the hypotheses of Theorem 4.1.
 * **Formalization note on eq. (7)**: In Section 3, eq. (7) (lines 495–500) and line 537 omit a
   factor of `2` in the singleton-indicator MAD, so constant `1` does not hold when
   $E_P[X^*] \ne E_Q[X^*]$. Both a `Bool` counterexample and the sharp universal constant-`2` repair
@@ -80,16 +80,34 @@ verified in Lean under standard Lean axioms (`propext`, `Classical.choice`, `Quo
 | Section 3 (lines 495–501, 537–550) | `FiniteSpaceMad.lean` | `finiteMaxRelRatio`, `integral_abs_indicator_singleton_sub`, `Bool` counterexample (`not_exists_bernoulli_mad_le_inv_finiteMaxRelRatio`) and sharp constant-`2` repair (`exists_mad_le_two_div_finiteMaxRelRatio`, `finiteMaxRelRatio_const_two_sharp`), conditional-mean MAD reduction (`condMean_replacement_mad_le`) |
 | Section 4 Hölder spaces (lines 580–582) | `HolderSmoothness.lean` | `holderFloor`, `HasHolderDerivsOn`, `eholderNormOn`, `holderNormOn`, `holderClass`, `holderBall`, bridge to `TauCeti.CkHolderSpace`, $L^2([0, 1])$ embedding |
 | Section 4 rescaling & kernel (lines 614–620) | `HolderRescaling.lean` | Rescaling Lemma B.1 (`eholderNormOn_rescale_le`, `rescale_mem_holderBall`), smooth compactly supported kernel (`bumpKernel`) |
-| Section 4 GWN trade-off (lines 554–642) | `GaussianWhiteNoiseTradeoff.lean` | `HasMedian` & quantile existence (`exists_hasMedian`), eqs. (9)–(10) (`gwn_ehellingerSq_eq`, `gwn_sqHellingerDist_eq`, `gwn_abs_sub_mad_lower_bound`), triangle-inequality $L^1$-risk comparison, Theorem 4.1 (`thm.MAD_lb`) for mean & median centering |
+| Section 4 GWN trade-off (lines 554–642) | `GaussianWhiteNoiseTradeoff.lean` | `HasMedian` & quantile existence (`exists_hasMedian`), eqs. (9)–(10) (`gwn_ehellingerSq_eq`, `gwn_sqHellingerDist_eq`, `gwn_abs_sub_mad_lower_bound`), triangle-inequality $L^1$-risk comparison, Theorem 4.1 for mean & median centering |
 | Section 4 witness (lines 584–596) | `LocalAverageEstimator.lean` | `localAvgEst`, Gaussian increment law, concrete estimator witness (`exists_localAvgEst_gwn_mad_lower_bound`) at $\beta = 1, R = 1, C = 1, x_0 = 1/2$ |
 
-Umbrella import: `Papers.arxiv_2303_11706` (`Papers/arxiv_2303_11706.lean`).
+Concrete leaf modules: `Papers.arxiv_2303_11706.*` (`Papers/arxiv_2303_11706/*.lean`, no umbrella `.lean`).
 
 ## Building & Checking
 
 ```bash
 lake build
-lake exe runLinter --no-build
-lake exe module-system 'Papers.arxiv_2303_11706'
-lake exe axioms --module 'Papers.arxiv_2303_11706'
+lake exe runLinter --no-build \
+  Papers.arxiv_2303_11706.BiasVarianceTradeoff \
+  Papers.arxiv_2303_11706.BiasMadTradeoff \
+  Papers.arxiv_2303_11706.LikelihoodRatioMad \
+  Papers.arxiv_2303_11706.FiniteSpaceMad \
+  Papers.arxiv_2303_11706.HolderSmoothness \
+  Papers.arxiv_2303_11706.HolderRescaling \
+  Papers.arxiv_2303_11706.GaussianWhiteNoiseTradeoff \
+  Papers.arxiv_2303_11706.LocalAverageEstimator
+lake exe module-system \
+  Papers.arxiv_2303_11706.BiasVarianceTradeoff \
+  Papers.arxiv_2303_11706.BiasMadTradeoff \
+  Papers.arxiv_2303_11706.LikelihoodRatioMad \
+  Papers.arxiv_2303_11706.FiniteSpaceMad \
+  Papers.arxiv_2303_11706.HolderSmoothness \
+  Papers.arxiv_2303_11706.HolderRescaling \
+  Papers.arxiv_2303_11706.GaussianWhiteNoiseTradeoff \
+  Papers.arxiv_2303_11706.LocalAverageEstimator
+lake exe axioms \
+  --module Papers.arxiv_2303_11706.FiniteSpaceMad \
+  --module Papers.arxiv_2303_11706.LocalAverageEstimator
 ```

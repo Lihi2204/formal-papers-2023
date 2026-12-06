@@ -32,7 +32,7 @@ and the unit-coercion preamble of Section 3 of Best, Birkbeck, Brasca, and Rodri
      sets of positive natural numbers $\mathbb{N}_+$.
    - `cyclotomicField_isCyclotomicExtension`: `CyclotomicField n K` is an $\{n\}$-cyclotomic
      extension of $K$ when $n \neq 0$ in $K$.
-   - `cyclotomicExtension_algEquiv`: any two $S$-cyclotomic extensions of a field $K$ are
+   - `cyclotomicExtensionAlgEquiv`: any two $S$-cyclotomic extensions of a field $K$ are
      $K$-algebra isomorphic.
    - `numberField_of_isCyclotomicExtension`: any finite-$S$ cyclotomic extension of a number
      field $K$ is again a number field.
@@ -58,7 +58,7 @@ and the unit-coercion preamble of Section 3 of Best, Birkbeck, Brasca, and Rodri
 - `Papers.arxiv_2305_08955.pow_add_pow_eq_prod_add_mul_zeta_pow`
 - `Papers.arxiv_2305_08955.isCyclotomicExtension_pnat_iff`
 - `Papers.arxiv_2305_08955.cyclotomicField_isCyclotomicExtension`
-- `Papers.arxiv_2305_08955.cyclotomicExtension_algEquiv`
+- `Papers.arxiv_2305_08955.cyclotomicExtensionAlgEquiv`
 - `Papers.arxiv_2305_08955.numberField_of_isCyclotomicExtension`
 - `Papers.arxiv_2305_08955.isIntegralClosure_adjoin_singleton_prime_pow`
 - `Papers.arxiv_2305_08955.cyclotomicRing_isIntegralClosure_prime_pow`
@@ -78,7 +78,7 @@ Citing `main.tex` (`arXiv:2305.08955v1`):
 - Section 2, `is_cyclotomic_extension` listing (lines 137–144):
   `isCyclotomicExtension_pnat_iff`.
 - Section 2, `cyclotomic_field` listing and properties (lines 148–157):
-  `cyclotomicField_isCyclotomicExtension`, `cyclotomicExtension_algEquiv`,
+  `cyclotomicField_isCyclotomicExtension`, `cyclotomicExtensionAlgEquiv`,
   `numberField_of_isCyclotomicExtension`.
 - Section 2, ring of integers of $\mathbb{Q}(\zeta_{p^k})$ (line 158):
   `isIntegralClosure_adjoin_singleton_prime_pow`,
@@ -185,7 +185,7 @@ theorem cyclotomicField_isCyclotomicExtension (n : ℕ) [NeZero n] (K : Type*) [
   CyclotomicField.isCyclotomicExtension n K
 
 /-- Any two $S$-cyclotomic extensions $L$ and $L'$ of a field $K$ are $K$-algebra isomorphic. -/
-noncomputable abbrev cyclotomicExtension_algEquiv (S : Set ℕ) (K L L' : Type*)
+noncomputable abbrev cyclotomicExtensionAlgEquiv (S : Set ℕ) (K L L' : Type*)
     [Field K] [Field L] [Algebra K L] [IsCyclotomicExtension S K L]
     [Field L'] [Algebra K L'] [IsCyclotomicExtension S K L'] :
     L ≃ₐ[K] L' :=

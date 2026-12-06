@@ -50,9 +50,9 @@ Euclidean Laplacian `laplacianOp` (`∂^2`), and establishes the injectivity of 
 
 ## Source correspondence
 
-- `main.tex`, Sections 1.3 (`\eqref{psi0}`, L354–363),
-  2.4 (`\eqref{Kradial}`, L767–775), 3.1 (`\eqref{phi}`, `\eqref{hn}`, L834–892),
-  3.2 (`\eqref{psik'}`, L1029–1065), and Appendix B (`\eqref{a}`, L1664–1691).
+- `main.tex`, Sections II.C (Eq. (13), L354–363),
+  III.D (Eq. (41), L767–775), IV.A (Eqs. (46), (50), L834–892),
+  IV.B (Eq. (62), L1029–1065), and Appendix B (Eq. (B1), L1664–1691).
 
 ## Formalization notes
 

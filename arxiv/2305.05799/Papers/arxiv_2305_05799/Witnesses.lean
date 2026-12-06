@@ -11,12 +11,12 @@ module
 -/
 
 public import PaperLib.Dynamics.Flow.EchoState
-public import Papers.arxiv_2305_05799.FloquetAndSymmetry
 public import Papers.arxiv_2305_05799.OrbitGeometry
 public import Papers.arxiv_2305_05799.RidgeAndRC
 public import Papers.arxiv_2305_05799.SeeingDouble
 
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import Papers.arxiv_2305_05799.FloquetAndSymmetry
 
 /-!
 # Non-Degenerate Seeing-Double Closed-Loop Bistable Witness
@@ -38,7 +38,7 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`) for Flynn, Tsachouridis, an
 
 ## Source correspondence (`MAIN_rev2_2.tex`)
 
-* `\label{sec:trainingMFRC}`, Definition 1, `\label{sec:SD_BoAs}`:
+* Sec. II.C (lines 241–269), Definition 1, Sec. IV.D (lines 534–559):
   `witness_bistable_multifunctional_finTwo`.
 
 ## Formalization notes
@@ -46,7 +46,7 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`) for Flynn, Tsachouridis, an
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2305_05799
 
@@ -62,16 +62,18 @@ noncomputable abbrev vec2 (x y : ℝ) : EuclideanSpace ℝ (Fin 2) := centerVec 
 
 /-- Definitional equality for `vec2`. -/
 lemma vec2_def (x y : ℝ) :
-    vec2 x y = (EuclideanSpace.equiv (Fin 2) ℝ).symm (fun i ↦ if i = 0 then x else y) := rfl
+    vec2 x y = (EuclideanSpace.equiv (Fin 2) ℝ).symm (fun i ↦ if i = 0 then x else y) :=
+  centerVec_def x y
 
 /-- First coordinate of `vec2 x y`. -/
-@[simp] lemma vec2_zero (x y : ℝ) : vec2 x y 0 = x := rfl
+lemma vec2_zero (x y : ℝ) : vec2 x y 0 = x := centerVec_zero x y
 
 /-- Second coordinate of `vec2 x y`. -/
-@[simp] lemma vec2_one (x y : ℝ) : vec2 x y 1 = y := rfl
+lemma vec2_one (x y : ℝ) : vec2 x y 1 = y := centerVec_one x y
 
 /-- Coordinatewise evaluation of `vec2 x y`. -/
-lemma vec2_apply (x y : ℝ) (i : Fin 2) : vec2 x y i = if i = 0 then x else y := rfl
+lemma vec2_apply (x y : ℝ) (i : Fin 2) : vec2 x y i = if i = 0 then x else y :=
+  centerVec_apply x y i
 
 /-- Negation formula for `vec2`. -/
 lemma vec2_neg (x y : ℝ) : -vec2 x y = vec2 (-x) (-y) := by
@@ -79,8 +81,8 @@ lemma vec2_neg (x y : ℝ) : -vec2 x y = vec2 (-x) (-y) := by
 
 /-- Equality characterization for `vec2`. -/
 lemma vec2_eq_iff {x₁ y₁ x₂ y₂ : ℝ} : vec2 x₁ y₁ = vec2 x₂ y₂ ↔ x₁ = x₂ ∧ y₁ = y₂ := by
-  refine ⟨fun h ↦ ⟨congrArg (fun v : EuclideanSpace ℝ (Fin 2) ↦ v 0) h,
-      congrArg (fun v : EuclideanSpace ℝ (Fin 2) ↦ v 1) h⟩,
+  refine ⟨fun h ↦ ⟨by simpa using congrArg (fun v : EuclideanSpace ℝ (Fin 2) ↦ v 0) h,
+      by simpa using congrArg (fun v : EuclideanSpace ℝ (Fin 2) ↦ v 1) h⟩,
     fun ⟨hx, hy⟩ ↦ by rw [hx, hy]⟩
 
 /-- Basis expansion of `vec2`. -/
@@ -101,9 +103,11 @@ lemma norm_sq_vec2 (x y : ℝ) : ‖vec2 x y‖ ^ 2 = x ^ 2 + y ^ 2 := by
   rw [EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_two]; simp
 
 /-- Continuity of `(x, y) ↦ vec2 x y`. -/
-theorem continuous_vec2 : Continuous (fun p : ℝ × ℝ ↦ vec2 p.1 p.2) :=
-  (EuclideanSpace.equiv (Fin 2) ℝ).symm.continuous.comp
-    (continuous_pi fun i ↦ by fin_cases i <;> [exact continuous_fst; exact continuous_snd])
+theorem continuous_vec2 : Continuous (fun p : ℝ × ℝ ↦ vec2 p.1 p.2) := by
+  have heq : (fun p : ℝ × ℝ ↦ vec2 p.1 p.2) = fun p ↦ p.1 • vec2 1 0 + p.2 • vec2 0 1 := by
+    funext p; exact vec2_eq_smul_add_smul p.1 p.2
+  rw [heq]
+  exact (continuous_fst.smul continuous_const).add (continuous_snd.smul continuous_const)
 
 /-- Agreement of `vec2` with `centerVec`. -/
 lemma vec2_eq_centerVec (x y : ℝ) : vec2 x y = centerVec x y := by
@@ -112,12 +116,14 @@ lemma vec2_eq_centerVec (x y : ℝ) : vec2 x y = centerVec x y := by
 /-- Membership characterization of `vec2 x y` in `unitCube 2`. -/
 lemma vec2_mem_unitCube_iff {x y : ℝ} : vec2 x y ∈ unitCube 2 ↔ |x| ≤ 1 ∧ |y| ≤ 1 := by
   rw [mem_unitCube]
-  exact ⟨fun h ↦ ⟨h 0, h 1⟩, fun ⟨hx, hy⟩ i ↦ by fin_cases i <;> simpa using ‹_›⟩
+  exact ⟨fun h ↦ ⟨by simpa using h 0, by simpa using h 1⟩,
+    fun ⟨hx, hy⟩ i ↦ by fin_cases i <;> simpa using ‹_›⟩
 
 /-- Membership characterization of `vec2 x y` in `openUnitCube 2`. -/
 lemma vec2_mem_openUnitCube_iff {x y : ℝ} : vec2 x y ∈ openUnitCube 2 ↔ |x| < 1 ∧ |y| < 1 := by
   rw [mem_openUnitCube]
-  exact ⟨fun h ↦ ⟨h 0, h 1⟩, fun ⟨hx, hy⟩ i ↦ by fin_cases i <;> simpa using ‹_›⟩
+  exact ⟨fun h ↦ ⟨by simpa using h 0, by simpa using h 1⟩,
+    fun ⟨hx, hy⟩ i ↦ by fin_cases i <;> simpa using ‹_›⟩
 
 end PlanarHelper
 
@@ -569,11 +575,12 @@ theorem witness_bistable_multifunctional_finTwo :
       (isOpen_lt (EuclideanSpace.proj (1 : Fin 2)).continuous continuous_const))
   have hU_sub : U ⊆ Dynamics.Semigroup.basinOfAttraction (fun t z ↦ φ t z) SPos := by
     intro z hz
-    have hz_eq : vec2 (z 0) (z 1) = z := by ext i; fin_cases i <;> rfl
+    have hz_eq : vec2 (z 0) (z 1) = z := by ext i; fin_cases i <;> simp
     rw [← hz_eq]
     exact hbasin_Ioc ⟨hz.1.1, hz.1.2.le⟩ ⟨hz.2.1, hz.2.2.le⟩
   have hrPos_mem_U : rPos ∈ U := by
-    dsimp [U, rPos]; exact ⟨⟨by linarith, hr_hi⟩, ⟨by linarith, hr_hi⟩⟩
+    dsimp [U, rPos]; simp only [vec2_zero, vec2_one]
+    exact ⟨⟨by linarith, hr_hi⟩, ⟨by linarith, hr_hi⟩⟩
   have hSPos : φ.IsAttractingSet SPos :=
     ⟨Set.singleton_nonempty _, isClosed_singleton, fun t z hz ↦ by
       rw [Set.mem_singleton_iff.mp hz, Set.mem_singleton_iff]; exact hstat_rPos t,
@@ -620,10 +627,12 @@ theorem witness_bistable_multifunctional_finTwo :
   have hMF : IsMultifunctionalRC rcDecayRate (1 / 5) M Win Wout
       ![psiHat Wout '' SPos, psiHat Wout '' SNeg] ![SPos, SNeg] ![rInitPos, -rInitPos] 0 := by
     rw [isMultifunctionalRC_fin_two_iff]
+    simp_rw [isAttractorReconstruction_iff]
     exact ⟨hdisj, ⟨hSPos, Set.singleton_subset_iff.mpr hrPos_cube, hrInit_basin,
         Set.Nonempty.image _ (Set.singleton_nonempty _),
         by rw [Set.image_singleton]; exact Bornology.isBounded_singleton, by simp⟩,
-      ⟨hSNeg, Set.singleton_subset_iff.mpr (fun i ↦ by simpa [abs_neg] using hrPos_cube i),
+      ⟨hSNeg, Set.singleton_subset_iff.mpr
+          (mem_unitCube.mpr fun i ↦ by simpa [abs_neg] using mem_unitCube.mp hrPos_cube i),
         hnegInit_basin, Set.Nonempty.image _ (Set.singleton_nonempty _),
         by rw [Set.image_singleton]; exact Bornology.isBounded_singleton, by simp⟩⟩
   have hpsi_val : psiHat Wout rPos 0 = 10 * rStar := by

@@ -5,10 +5,20 @@ Authors: The Formal Papers contributors
 -/
 module
 
-public import Mathlib.Analysis.Complex.PhragmenLindelof
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Sergii Favorov, "Generalized Fourier
+   quasicrystals and almost periodic sets", arXiv:2308.07585v1,
+   https://arxiv.org/abs/2308.07585. Public domain dedication under CC0 1.0
+   (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
+   https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
+   Lean 4; no endorsement by the original authors is implied. See README.md.
+-/
+
+public import Mathlib.Analysis.Calculus.DiffContOnCl
 public import Papers.arxiv_2308_07585.Defs
 
 import Mathlib.Analysis.Complex.CoveringMap
+import Mathlib.Analysis.Complex.PhragmenLindelof
 import Mathlib.Analysis.Convex.Contractible
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
@@ -21,7 +31,7 @@ import Mathlib.Topology.Order.IntermediateValue
 
 Complex-analytic almost periodicity results on horizontal strips used in Section 3 of
 S. Yu. Favorov, *"Generalized Fourier quasicrystals and almost periodic sets"*
-(`arXiv:2308.07585`):
+(`arXiv:2308.07585v1`):
 
 1. **Strip Phragmén–Lindelöf bound (`bounded_on_strip_of_exp_growth`)**:
    a function holomorphic on an open horizontal strip `{z : ℂ | a < z.im ∧ z.im < b}`, continuous
@@ -54,10 +64,9 @@ S. Yu. Favorov, *"Generalized Fourier quasicrystals and almost periodic sets"*
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2308.07585`): strip Phragmén–Lindelöf boundedness, Hadamard three-lines
-  line-to-strip almost
-  periodicity (`\cite{Le}`, Theorem 1.2.3), and Bohr's exponential representation (`\cite{Le}`,
-  Theorem 2.7.1).
+* `main.tex` (`arXiv:2308.07585v1`, `main.tex:519-522,547-550`): strip Phragmén–Lindelöf
+  boundedness, Hadamard three-lines line-to-strip almost periodicity (Levitan 1953, Theorem 1.2.3),
+  and Bohr's exponential representation (Levitan 1953, Theorem 2.7.1).
 
 ## Formalization Notes
 

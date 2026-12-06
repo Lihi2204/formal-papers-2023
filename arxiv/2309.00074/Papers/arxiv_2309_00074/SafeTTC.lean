@@ -42,24 +42,28 @@ standard Lean axioms:
      `isControlBarrierFunctionWith_ttcBarrier`, `isControlBarrierFunction_ttcBarrier`,
      `hasCornerInwardDirection_distBarrier_ttcBarrier`),
    - Proposition 1 (`ccc_dist_ttc_safe_of_extended_nagumo`, `ccc_dist_ttc_safe_of_extended_cbf`),
-   - safe input threshold (`ttcSafeInput`), extended Nagumo equivalence
+   - safe input threshold (`ttcSafeInput`, `ttcSafeInputTime`), extended Nagumo equivalence
      (`ttc_cbf_condition_iff`, `ttc_nagumo_extended_condition_iff`), closed-form TTC safety filter
-     (`ttcSafetyFilter`), local Lipschitz regularity (`locallyLipschitz_ttcSafeInput`,
-     `locallyLipschitz_ttcSafetyFilter`), and global closed-loop safety
-     (`ccc_ttcSafetyFilter_isSafeClosedLoop`).
+     (`ttcSafetyFilter`, `ttcSafetyFilterTime`), local Lipschitz regularity
+     (`locallyLipschitz_ttcSafeInput`, `locallyLipschitz_ttcSafetyFilter`), and global closed-loop
+     safety (`ccc_ttcSafetyFilter_isSafeClosedLoop`, `ccc_ttcSafetyFilter_time_isSafeClosedLoop`).
 3. **Theorem 4 and Appendix derivations**:
    - Appendix inequalities (`barrierDeriv_ttcBarrier_add_mul_ge`,
      `barrierDeriv_ttcBarrier_add_mul_speedWindow_ge`),
    - equivalence of the universal condition on $[0, \bar{v}]$ with the attained infimum
      (`ttc_safety_cond_iff_sInf`),
    - Theorem 4 (`ttc_nagumo_of_safety_condition`, `ccc_ttc_safety_theorem`,
-     `ccc_ttc_safety_theorem_of_sInf`) and the $C = 1$ specialization
+     `ccc_ttc_safety_theorem_of_sInf`, `ccc_ttc_safety_theorem_time`,
+     `ccc_ttc_safety_theorem_of_sInf_time`) and the $C = 1$ specialization
      (`ttc_safety_condition_of_C_eq_one`).
 4. **Concrete Table I and Fig. 5(b) witnesses**:
    - gain tuples `tableIGainsPC1` ($C = 1$) and `tableIGainsHalfC` ($C = 0.5$),
-   - Theorem 4 witnesses `tableI_ttc_safe_witness` and `tableI_ttc_safe_witness_halfC`,
+   - Theorem 4 witnesses `tableI_ttc_safe_witness`, `tableI_ttc_safe_witness_halfC`,
+     `tableI_ttc_safe_witness_time`, `tableI_ttc_safe_witness_halfC_time`, and the explicit
+     time-varying constant-jerk lead braking profile (`constantJerkAccel`, `constantJerkLeadVel`,
+     `constantJerkAccel_braking_bound`),
    - closed-loop safety of the TTC safety filter on unsafe Point Q
-     (`tableIGainsQ_ttcSafetyFilter_safe`).
+     (`tableIGainsQ_ttcSafetyFilter_safe`, `tableIGainsQ_ttcSafetyFilter_safe_time`).
 
 ## Source correspondence
 
@@ -77,20 +81,24 @@ standard Lean axioms:
     `isControlBarrierFunction_ttcBarrier`, `hasCornerInwardDirection_distBarrier_ttcBarrier`.
   - Proposition 1 (`2023_cdc.tex:696–702`): `ccc_dist_ttc_safe_of_extended_nagumo`,
     `ccc_dist_ttc_safe_of_extended_cbf`.
-  - Eqs. (34)–(35): `ttcSafeInput`,
+  - Eqs. (34)–(35): `ttcSafeInput`, `ttcSafeInputTime`,
     `extendedScalarSafeInput_distBarrier_eq`, `scalarSafeInput_ttcBarrier_eq`,
     `ttc_cbf_condition_iff`, `ttc_nagumo_extended_condition_iff`, `ttcSafetyFilter`,
-    `scalarSafetyFilter_ttcBarrier_eq`, `locallyLipschitz_ttcSafeInput`,
+    `ttcSafetyFilterTime`, `scalarSafetyFilter_ttcBarrier_eq`, `locallyLipschitz_ttcSafeInput`,
     `locallyLipschitz_ttcSafetyFilter`, `ccc_ttcSafetyFilter_isSafeClosedLoop`,
-    `tableIGainsQ_ttcSafetyFilter_safe`.
-  - Theorem 4 (`\label{theo:nolag_TTC}`, Eq. (36) `\label{eq:TTC_safety_nolag}`) & Appendix
-    Eqs. (41)–(43): `isClassK_sqrt_mul`, `leadVel_nonneg_of_braking_bound`,
-    `leadVel_nonneg_of_nonneg_on_neg`, `barrierDeriv_ttcBarrier_add_mul_ge`,
-    `barrierDeriv_ttcBarrier_add_mul_speedWindow_ge`, `ttc_safety_cond_iff_sInf`,
-    `ttc_nagumo_of_safety_condition`, `ccc_ttc_safety_theorem`, `ccc_ttc_safety_theorem_of_sInf`,
-    `ttc_safety_condition_of_C_eq_one`.
+    `ccc_ttcSafetyFilter_time_isSafeClosedLoop`,
+    `tableIGainsQ_ttcSafetyFilter_safe`, `tableIGainsQ_ttcSafetyFilter_safe_time`.
+  - Theorem 4 (Eq. (36)) & Appendix Eqs. (41)–(43): `isClassK_sqrt_mul`,
+    `leadVel_nonneg_of_braking_bound`, `leadVel_nonneg_of_nonneg_on_neg`,
+    `leadVel_nonneg_of_nonneg_on_neg_time`, `leadVel_nonneg_of_braking_bound_time`,
+    `barrierDeriv_ttcBarrier_add_mul_ge`, `barrierDeriv_ttcBarrier_add_mul_speedWindow_ge`,
+    `ttc_safety_cond_iff_sInf`, `ttc_nagumo_of_safety_condition`, `ccc_ttc_safety_theorem`,
+    `ccc_ttc_safety_theorem_of_sInf`, `ccc_ttc_safety_theorem_time`,
+    `ccc_ttc_safety_theorem_of_sInf_time`, `ttc_safety_condition_of_C_eq_one`.
   - Table I & Fig. 5(b): `tableIGainsPC1`, `tableIGainsHalfC`, `tableI_ttc_safe_witness`,
-    `tableI_ttc_safe_witness_halfC`.
+    `tableI_ttc_safe_witness_halfC`, `tableI_ttc_safe_witness_time`,
+    `tableI_ttc_safe_witness_halfC_time`, `constantJerkAccel`, `constantJerkLeadVel`,
+    `constantJerkAccel_braking_bound`.
 
 ## Formalization Notes
 
@@ -266,6 +274,51 @@ theorem leadVel_nonneg_of_nonneg_on_neg
     (fun t ht ↦ hasDerivWithinAt_stateLeadVel_comp hsol ht)
     (fun t _ hneg ↦ by simp only [neg_zero, zero_mul]; exact hnonneg _ hneg)
 
+private lemma hasDerivWithinAt_stateLeadVel_comp_time
+    {p aL : ℝ → ℝ} {k : ℝ → CCCState → ℝ} {x₀ : CCCState} {x : ℝ → CCCState}
+    (hsol : ODE.IsGlobalODESolutionIci
+      (fun t z ↦ cccDriftTime p aL t z + scalarInputMap cccInputVec z (k t z)) x₀ x)
+    {t : ℝ} (ht : t ∈ Ici (0 : ℝ)) :
+    HasDerivWithinAt (fun s ↦ stateLeadVel (x s)) (aL t) (Ici t) t := by
+  have hd := (hasFDerivAt_stateLeadVel (x t)).comp_hasDerivWithinAt t
+    (hsol.hasDerivWithinAt_Ici ht)
+  have hval : (EuclideanSpace.proj (𝕜 := ℝ) (2 : Fin 3) : CCCState →L[ℝ] ℝ)
+      (cccDriftTime p aL t (x t) + scalarInputMap cccInputVec (x t) (k t (x t))) = aL t := by
+    rw [PiLp.proj_apply, ← stateLeadVel_apply, stateLeadVel_add,
+      stateLeadVel_cccDriftTime, scalarInputMap_apply, stateLeadVel_smul,
+      stateLeadVel_cccInputVec, mul_zero, add_zero]
+  rwa [hval] at hd
+
+/-- Lead-vehicle non-reversing invariance for exogenous time-varying acceleration `aL : ℝ → ℝ`
+(`aL(t)`) when `aL t ≥ 0` whenever `stateLeadVel (x t) < 0`. -/
+theorem leadVel_nonneg_of_nonneg_on_neg_time
+    {p aL : ℝ → ℝ} {k : ℝ → CCCState → ℝ} {x₀ : CCCState} {x : ℝ → CCCState}
+    (hnonneg : ∀ t ∈ Ici (0 : ℝ), stateLeadVel (x t) < 0 → 0 ≤ aL t)
+    (hsol : ODE.IsGlobalODESolutionIci
+      (fun t z ↦ cccDriftTime p aL t z + scalarInputMap cccInputVec z (k t z)) x₀ x)
+    (hvL0 : 0 ≤ stateLeadVel x₀) :
+    ∀ t ≥ (0 : ℝ), 0 ≤ stateLeadVel (x t) := by
+  have hcont : ContinuousOn (fun s ↦ stateLeadVel (x s)) (Ici 0) :=
+    continuous_stateLeadVel.comp_continuousOn hsol.continuousOn
+  have h0 : 0 ≤ stateLeadVel (x 0) := by rwa [hsol.apply_zero]
+  exact nonneg_of_hasDerivWithinAt_ge_neg_mul (c := 0) hcont h0
+    (fun t ht ↦ hasDerivWithinAt_stateLeadVel_comp_time hsol ht)
+    (fun t ht hneg ↦ by simp only [neg_zero, zero_mul]; exact hnonneg t ht hneg)
+
+/-- Lead-vehicle non-reversing invariance for exogenous time-varying acceleration `aL : ℝ → ℝ`
+(`aL(t)`) under a class-$\mathcal{K}$ braking bound `-γ (max 0 (vL t)) ≤ aL t` along `x`. -/
+theorem leadVel_nonneg_of_braking_bound_time
+    {p aL γ : ℝ → ℝ} {k : ℝ → CCCState → ℝ} {x₀ : CCCState} {x : ℝ → CCCState}
+    (hγ : ODE.IsClassK γ)
+    (hbrake : ∀ t ∈ Ici (0 : ℝ), -γ (max 0 (stateLeadVel (x t))) ≤ aL t)
+    (hsol : ODE.IsGlobalODESolutionIci
+      (fun t z ↦ cccDriftTime p aL t z + scalarInputMap cccInputVec z (k t z)) x₀ x)
+    (hvL0 : 0 ≤ stateLeadVel x₀) :
+    ∀ t ≥ (0 : ℝ), 0 ≤ stateLeadVel (x t) := by
+  refine leadVel_nonneg_of_nonneg_on_neg_time (fun t ht hneg ↦ ?_) hsol hvL0
+  have hb := hbrake t ht
+  rwa [max_eq_left hneg.le, hγ.map_zero, neg_zero] at hb
+
 end LeadBrakingInvariance
 
 /-! ## 2. Distance Barrier, Extended CBF, Proposition 1, and TTC Safety Filter -/
@@ -284,14 +337,14 @@ theorem fderiv_distBarrier_ne_zero (P : CCCParams) (x : CCCState) :
     fderiv ℝ (distBarrier P) x ≠ 0 := by
   intro hz
   have h1 := DFunLike.congr_fun hz (mkCCCState 1 0 0)
-  rw [fderiv_distBarrier_apply, zero_apply, stateDist_mk] at h1
+  rw [fderiv_distBarrier_apply P, zero_apply, stateDist_mk] at h1
   norm_num at h1
 
 /-- Scalar control Lie derivative $L_g h_{\mathrm{D}}(x) = 0$. -/
 @[grind =]
 theorem scalarLieDerivG_distBarrier (P : CCCParams) (x : CCCState) :
     scalarLieDerivG (distBarrier P) cccInputVec x = 0 := by
-  rw [scalarLieDerivG_apply, fderiv_distBarrier_apply, stateDist_cccInputVec]
+  rw [scalarLieDerivG_apply, fderiv_distBarrier_apply P, stateDist_cccInputVec]
 
 /-- Control Lie derivative $L_g h_{\mathrm{D}}(x) = 0$. -/
 @[simp, grind =]
@@ -304,7 +357,7 @@ theorem lieDerivG_distBarrier (P : CCCParams) (x : CCCState) :
 @[grind =]
 theorem lieDerivF_distBarrier (P : CCCParams) (p aL : ℝ → ℝ) (x : CCCState) :
     lieDerivF (distBarrier P) (cccDrift p aL) x = stateLeadVel x - stateVel x := by
-  rw [lieDerivF_apply, fderiv_distBarrier_apply, stateDist_cccDrift]
+  rw [lieDerivF_apply, fderiv_distBarrier_apply P, stateDist_cccDrift]
 
 /-- Identity $h_{\mathrm{TTC}}(x) = L_f h_{\mathrm{D}}(x) + h_{\mathrm{D}}(x) / T_{\mathrm{c}}$.
 -/
@@ -690,6 +743,101 @@ theorem ccc_ttcSafetyFilter_isSafeClosedLoop (P : CCCParams) (G : CCCGains) (p a
   exact scalarSafetyFilter_satisfies_safety_condition fun hz ↦ by
     rw [scalarLieDerivG_ttcBarrier] at hz; norm_num at hz
 
+/-- Safe scalar input threshold for time to conflict with exogenous time-varying `aL : ℝ → ℝ`:
+$k_{\mathrm{s}}(t, x) = T_{\mathrm{c}}^{-1}(v_{\mathrm{L}} - v) + p(v) +
+\alpha_{\mathrm{e}}(h_{\mathrm{TTC}}(x)) + a_{\mathrm{L}}(t)$. -/
+noncomputable def ttcSafeInputTime (P : CCCParams) (p aL αe : ℝ → ℝ) (t : ℝ) (x : CCCState) : ℝ :=
+  P.ttc⁻¹ * (stateLeadVel x - stateVel x) + p (stateVel x) + αe (ttcBarrier P x) + aL t
+
+theorem ttcSafeInputTime_def (P : CCCParams) (p aL αe : ℝ → ℝ) :
+    ttcSafeInputTime P p aL αe = fun t : ℝ ↦ fun x : CCCState ↦
+      P.ttc⁻¹ * (stateLeadVel x - stateVel x) + p (stateVel x) + αe (ttcBarrier P x) + aL t :=
+  by rfl
+
+@[simp, grind =]
+theorem ttcSafeInputTime_apply (P : CCCParams) (p aL αe : ℝ → ℝ) (t : ℝ) (x : CCCState) :
+    ttcSafeInputTime P p aL αe t x =
+      P.ttc⁻¹ * (stateLeadVel x - stateVel x) + p (stateVel x) + αe (ttcBarrier P x) + aL t :=
+  by rfl
+
+/-- Closed-form TTC safety filter
+$k(t, x) = \min\{k_{\mathrm{d}}(t, x), k_{\mathrm{s}}(t, x)\}$ for exogenous `aL(t)`. -/
+noncomputable def ttcSafetyFilterTime (P : CCCParams) (G : CCCGains) (p aL αe : ℝ → ℝ)
+    (t : ℝ) (x : CCCState) : ℝ :=
+  min (cccDesiredLawTime P G aL t x) (ttcSafeInputTime P p aL αe t x)
+
+theorem ttcSafetyFilterTime_def (P : CCCParams) (G : CCCGains) (p aL αe : ℝ → ℝ) :
+    ttcSafetyFilterTime P G p aL αe = fun t : ℝ ↦ fun x : CCCState ↦
+      min (cccDesiredLawTime P G aL t x) (ttcSafeInputTime P p aL αe t x) := by rfl
+
+@[simp, grind =]
+theorem ttcSafetyFilterTime_apply (P : CCCParams) (G : CCCGains) (p aL αe : ℝ → ℝ)
+    (t : ℝ) (x : CCCState) :
+    ttcSafetyFilterTime P G p aL αe t x =
+      min (cccDesiredLawTime P G aL t x) (ttcSafeInputTime P p aL αe t x) := by rfl
+
+/-- Global closed-loop safety of `ttcSafetyFilterTime P G p aL αe` on
+`distSafeSet P ∩ ttcSafeSet P` for arbitrary feedback gains `G` and arbitrary exogenous
+time-varying lead acceleration `aL : ℝ → ℝ` whenever `αe` is extended class $\mathcal{K}_\infty$.
+-/
+theorem ccc_ttcSafetyFilter_time_isSafeClosedLoop (P : CCCParams) (G : CCCGains)
+    (p aL : ℝ → ℝ) {αe : ℝ → ℝ} (hαe : ODE.IsExtendedClassKInf αe) :
+    IsSafeTimeClosedLoop (cccDriftTime p aL) (scalarInputMap cccInputVec)
+      (ttcSafetyFilterTime P G p aL αe) (distSafeSet P ∩ ttcSafeSet P) := by
+  rw [distSafeSet_eq_safeSet, ttcSafeSet_eq_safeSet, isSafeTimeClosedLoop_iff]
+  intro x₀ hx₀ γ hγ t ht
+  have httc_cont : ContinuousOn (ttcBarrier P ∘ γ) (Ici 0) :=
+    (differentiable_ttcBarrier P).continuous.comp_continuousOn hγ.continuousOn
+  have httc_0 : 0 ≤ (ttcBarrier P ∘ γ) 0 := by
+    simpa only [Function.comp_apply, hγ.apply_zero] using mem_safeSet_iff.mp hx₀.2
+  have httc_deriv : ∀ s ∈ Ici (0 : ℝ), HasDerivWithinAt (ttcBarrier P ∘ γ)
+      (barrierDeriv (ttcBarrier P) (cccDrift p (fun _ ↦ aL s))
+        (scalarInputMap cccInputVec) (γ s) (ttcSafetyFilterTime P G p aL αe s (γ s)))
+      (Ici s) s := by
+    intro s hs
+    have hd := (differentiable_ttcBarrier P (γ s)).hasFDerivAt.comp_hasDerivWithinAt s
+      (hγ.hasDerivWithinAt_Ici hs)
+    have hfd : fderiv ℝ (ttcBarrier P) (γ s)
+        (cccDriftTime p aL s (γ s) + scalarInputMap cccInputVec (γ s)
+          (ttcSafetyFilterTime P G p aL αe s (γ s))) =
+        barrierDeriv (ttcBarrier P) (cccDrift p (fun _ ↦ aL s))
+          (scalarInputMap cccInputVec) (γ s) (ttcSafetyFilterTime P G p aL αe s (γ s)) := by
+      rw [barrierDeriv_closedLoop, closedLoopField_apply, cccDriftTime_eq_cccDrift_const]
+    simpa only [hfd] using hd
+  have httc_nn : ∀ s ≥ (0 : ℝ), 0 ≤ ttcBarrier P (γ s) := by
+    refine ODE.nonneg_of_hasDerivWithinAt_ge_neg_extendedClassKInf hαe httc_cont httc_0
+      httc_deriv fun s _ ↦ ?_
+    rw [barrierDeriv_ttcBarrier, ttcSafetyFilterTime_apply]
+    have hmin : min (cccDesiredLawTime P G aL s (γ s)) (ttcSafeInputTime P p aL αe s (γ s)) ≤
+        ttcSafeInputTime P p aL αe s (γ s) := min_le_right _ _
+    rw [ttcSafeInputTime_apply] at hmin ⊢
+    linarith
+  have hd_cont : ContinuousOn (distBarrier P ∘ γ) (Ici 0) :=
+    (differentiable_distBarrier P).continuous.comp_continuousOn hγ.continuousOn
+  have hd_0 : 0 ≤ (distBarrier P ∘ γ) 0 := by
+    simpa only [Function.comp_apply, hγ.apply_zero] using mem_safeSet_iff.mp hx₀.1
+  have hd_deriv : ∀ s ∈ Ici (0 : ℝ), HasDerivWithinAt (distBarrier P ∘ γ)
+      (stateLeadVel (γ s) - stateVel (γ s)) (Ici s) s := by
+    intro s hs
+    have hd := (differentiable_distBarrier P (γ s)).hasFDerivAt.comp_hasDerivWithinAt s
+      (hγ.hasDerivWithinAt_Ici hs)
+    have hfd : fderiv ℝ (distBarrier P) (γ s)
+        (cccDriftTime p aL s (γ s) + scalarInputMap cccInputVec (γ s)
+          (ttcSafetyFilterTime P G p aL αe s (γ s))) =
+        stateLeadVel (γ s) - stateVel (γ s) := by
+      rw [fderiv_distBarrier_apply, stateDist_add, stateDist_cccDriftTime, scalarInputMap_apply,
+        stateDist_smul, stateDist_cccInputVec, mul_zero, add_zero]
+    simpa only [hfd] using hd
+  have hd_nn : 0 ≤ distBarrier P (γ t) := by
+    refine ODE.nonneg_of_hasDerivWithinAt_ge_neg_extendedClassKInf (isExtendedClassKInf_div_ttc P)
+      hd_cont hd_0 hd_deriv (fun s hs ↦ ?_) t ht
+    have h1 := httc_nn s hs
+    dsimp only [Function.comp_apply]
+    rw [distBarrier_apply]
+    rw [ttcBarrier_apply] at h1
+    linarith
+  exact ⟨mem_safeSet_iff.mpr hd_nn, mem_safeSet_iff.mpr (httc_nn t ht)⟩
+
 end SafeDistanceAndTTC
 
 /-! ## 3. TTC Safety Criterion, Infimum Equivalence, and Closed-Loop Safety -/
@@ -851,6 +999,97 @@ theorem ccc_ttc_safety_theorem_of_sInf (P : CCCParams) (G : CCCGains) (p aL γ :
   ccc_ttc_safety_theorem P G p aL γ hA hB hC_le hκ hp hbrake
     ((ttc_safety_cond_iff_sInf P G γ hvBar hγ_cont).mpr hcond)
 
+/-- Closed-loop trajectory safety of `distSafeSet P ∩ ttcSafeSet P` on `speedWindow vBar` under
+the nominal CCC controller for arbitrary exogenous time-varying lead acceleration `aL : ℝ → ℝ`
+(`aL(t)`) satisfying `-γ (vL t) ≤ aL t` along the trajectory. -/
+theorem ccc_ttc_safety_theorem_time (P : CCCParams) (G : CCCGains) (p aL γ : ℝ → ℝ)
+    {vBar : ℝ} (hA : 0 ≤ G.A) (hB : 0 ≤ G.B) (hC_le : G.C ≤ 1) (hκ : P.kappa ≤ P.ttc⁻¹)
+    (hp : ∀ v ∈ Icc 0 vBar, 0 ≤ p v)
+    (hcond : ∀ vL ∈ Icc 0 vBar,
+      0 ≤ G.A * P.kappa * (P.dSt - P.dSf) + min 0 (G.B - P.ttc⁻¹) * vBar +
+        ((P.ttc⁻¹ - G.B + G.A) * vL - (1 - G.C) * γ vL))
+    {x₀ : CCCState} (hx₀ : x₀ ∈ distSafeSet P ∩ ttcSafeSet P) {traj : ℝ → CCCState}
+    (htraj : ODE.IsGlobalODESolutionIci
+      (fun t z ↦ cccDriftTime p aL t z +
+        scalarInputMap cccInputVec z (cccDesiredLawTime P G aL t z)) x₀ traj)
+    (hwin : ∀ t ∈ Ici (0 : ℝ), traj t ∈ speedWindow vBar)
+    (hbrake : ∀ t ∈ Ici (0 : ℝ), -γ (stateLeadVel (traj t)) ≤ aL t) :
+    ∀ t ≥ (0 : ℝ), traj t ∈ distSafeSet P ∩ ttcSafeSet P := by
+  rw [distSafeSet_eq_safeSet, ttcSafeSet_eq_safeSet] at hx₀ ⊢
+  have hy₁_cont : ContinuousOn (distBarrier P ∘ traj) (Ici 0) :=
+    (differentiable_distBarrier P).continuous.comp_continuousOn htraj.continuousOn
+  have hy₂_cont : ContinuousOn (ttcBarrier P ∘ traj) (Ici 0) :=
+    (differentiable_ttcBarrier P).continuous.comp_continuousOn htraj.continuousOn
+  have hy₁0 : 0 ≤ (distBarrier P ∘ traj) 0 := by
+    simpa only [Function.comp_apply, htraj.apply_zero] using mem_safeSet_iff.mp hx₀.1
+  have hy₂0 : 0 ≤ (ttcBarrier P ∘ traj) 0 := by
+    simpa only [Function.comp_apply, htraj.apply_zero] using mem_safeSet_iff.mp hx₀.2
+  have hd₁ : ∀ s ∈ Ici (0 : ℝ), HasDerivWithinAt (distBarrier P ∘ traj)
+      (barrierDeriv (distBarrier P) (cccDrift p (fun _ ↦ aL s)) (scalarInputMap cccInputVec)
+        (traj s) (cccDesiredLaw P G (fun _ ↦ aL s) (traj s))) (Ici s) s := by
+    intro s hs
+    have hd := (differentiable_distBarrier P (traj s)).hasFDerivAt.comp_hasDerivWithinAt s
+      (htraj.hasDerivWithinAt_Ici hs)
+    have hfd : fderiv ℝ (distBarrier P) (traj s)
+        (cccDriftTime p aL s (traj s) + scalarInputMap cccInputVec (traj s)
+          (cccDesiredLawTime P G aL s (traj s))) =
+        barrierDeriv (distBarrier P) (cccDrift p (fun _ ↦ aL s)) (scalarInputMap cccInputVec)
+          (traj s) (cccDesiredLaw P G (fun _ ↦ aL s) (traj s)) := by
+      rw [barrierDeriv_closedLoop, closedLoopField_apply, cccDriftTime_eq_cccDrift_const,
+        cccDesiredLawTime_eq_cccDesiredLaw_const]
+    simpa only [hfd] using hd
+  have hd₂ : ∀ s ∈ Ici (0 : ℝ), HasDerivWithinAt (ttcBarrier P ∘ traj)
+      (barrierDeriv (ttcBarrier P) (cccDrift p (fun _ ↦ aL s)) (scalarInputMap cccInputVec)
+        (traj s) (cccDesiredLaw P G (fun _ ↦ aL s) (traj s))) (Ici s) s := by
+    intro s hs
+    have hd := (differentiable_ttcBarrier P (traj s)).hasFDerivAt.comp_hasDerivWithinAt s
+      (htraj.hasDerivWithinAt_Ici hs)
+    have hfd : fderiv ℝ (ttcBarrier P) (traj s)
+        (cccDriftTime p aL s (traj s) + scalarInputMap cccInputVec (traj s)
+          (cccDesiredLawTime P G aL s (traj s))) =
+        barrierDeriv (ttcBarrier P) (cccDrift p (fun _ ↦ aL s)) (scalarInputMap cccInputVec)
+          (traj s) (cccDesiredLaw P G (fun _ ↦ aL s) (traj s)) := by
+      rw [barrierDeriv_closedLoop, closedLoopField_apply, cccDriftTime_eq_cccDrift_const,
+        cccDesiredLawTime_eq_cccDesiredLaw_const]
+    simpa only [hfd] using hd
+  have hb_nonneg : 0 ≤ G.A * (P.ttc⁻¹ - P.kappa) := mul_nonneg hA (sub_nonneg.mpr hκ)
+  intro t ht
+  have hpair := nonneg_pair_of_cooperative_hasDerivWithinAt
+    (a₁ := P.ttc⁻¹) (a₂ := G.A) (b := G.A * (P.ttc⁻¹ - P.kappa))
+    hy₁_cont hy₂_cont hy₁0 hy₂0 hb_nonneg hd₁ hd₂
+    (fun s _ ↦ by
+      dsimp only [Function.comp_apply]
+      rw [barrierDeriv_apply, lieDerivG_distBarrier, zero_apply, add_zero,
+        ttcBarrier_eq_lieDerivF_distBarrier_add P p (fun _ ↦ aL s) (traj s), div_eq_inv_mul]
+      linarith)
+    (fun s hs ↦ by
+      dsimp only [Function.comp_apply]
+      have hws : traj s ∈ speedWindow vBar := hwin s hs
+      have hws' := mem_speedWindow_iff.mp hws
+      have h1 := barrierDeriv_ttcBarrier_add_mul_speedWindow_ge P G p (fun _ ↦ aL s) γ hws hA hB
+        hC_le (hp _ hws'.1) (hbrake s hs)
+      have h2 := hcond (stateLeadVel (traj s)) hws'.2
+      linarith) t ht
+  exact ⟨mem_safeSet_iff.mpr hpair.1, mem_safeSet_iff.mpr hpair.2⟩
+
+/-- Closed-loop trajectory safety of `distSafeSet P ∩ ttcSafeSet P` on `speedWindow vBar`
+directly from the compact attained-minimum (`sInf`) inequality for exogenous `aL(t)`. -/
+theorem ccc_ttc_safety_theorem_of_sInf_time (P : CCCParams) (G : CCCGains) (p aL γ : ℝ → ℝ)
+    {vBar : ℝ} (hvBar : 0 ≤ vBar) (hγ_cont : ContinuousOn γ (Icc 0 vBar))
+    (hA : 0 ≤ G.A) (hB : 0 ≤ G.B) (hC_le : G.C ≤ 1) (hκ : P.kappa ≤ P.ttc⁻¹)
+    (hp : ∀ v ∈ Icc 0 vBar, 0 ≤ p v)
+    (hcond : 0 ≤ G.A * P.kappa * (P.dSt - P.dSf) + min 0 (G.B - P.ttc⁻¹) * vBar +
+      sInf ((fun vL ↦ (P.ttc⁻¹ - G.B + G.A) * vL - (1 - G.C) * γ vL) '' Icc 0 vBar))
+    {x₀ : CCCState} (hx₀ : x₀ ∈ distSafeSet P ∩ ttcSafeSet P) {traj : ℝ → CCCState}
+    (htraj : ODE.IsGlobalODESolutionIci
+      (fun t z ↦ cccDriftTime p aL t z +
+        scalarInputMap cccInputVec z (cccDesiredLawTime P G aL t z)) x₀ traj)
+    (hwin : ∀ t ∈ Ici (0 : ℝ), traj t ∈ speedWindow vBar)
+    (hbrake : ∀ t ∈ Ici (0 : ℝ), -γ (stateLeadVel (traj t)) ≤ aL t) :
+    ∀ t ≥ (0 : ℝ), traj t ∈ distSafeSet P ∩ ttcSafeSet P :=
+  ccc_ttc_safety_theorem_time P G p aL γ hA hB hC_le hκ hp
+    ((ttc_safety_cond_iff_sInf P G γ hvBar hγ_cont).mpr hcond) hx₀ htraj hwin hbrake
+
 /-- Specialization of the TTC safety condition to unit acceleration feedback `G.C = 1`, where
 the lead-braking term `(1 - G.C) * γ vL` vanishes identically. -/
 theorem ttc_safety_condition_of_C_eq_one (P : CCCParams) (G : CCCGains) (γ : ℝ → ℝ) {vBar : ℝ}
@@ -962,6 +1201,232 @@ theorem tableIGainsQ_ttcSafetyFilter_safe (aL : ℝ → ℝ) (haL : LocallyLipsc
   exact locallyLipschitz_cccClosedLoop hp0 haL
     (locallyLipschitz_ttcSafetyFilter tableIExactParams tableIGainsQ hp0 haL
       LipschitzWith.id.locallyLipschitz)
+
+/-- Concrete time-varying constant-jerk braking acceleration profile `aL : ℝ → ℝ`: cruises at
+`0` on `(-∞, 1]`, ramps linearly to `-10` on `[1, 5/2]` and back to `0` on `[5/2, 4]`, and stays
+at `0` on `[4, ∞)`. -/
+noncomputable def constantJerkAccel (t : ℝ) : ℝ :=
+  if t ≤ 1 then 0
+  else if t ≤ 5 / 2 then -(20 / 3) * (t - 1)
+  else if t ≤ 4 then -(20 / 3) * (4 - t)
+  else 0
+
+theorem constantJerkAccel_def (t : ℝ) :
+    constantJerkAccel t =
+      if t ≤ 1 then 0
+      else if t ≤ 5 / 2 then -(20 / 3) * (t - 1)
+      else if t ≤ 4 then -(20 / 3) * (4 - t)
+      else 0 := by rfl
+
+@[simp, grind =]
+theorem constantJerkAccel_apply (t : ℝ) :
+    constantJerkAccel t =
+      if t ≤ 1 then 0
+      else if t ≤ 5 / 2 then -(20 / 3) * (t - 1)
+      else if t ≤ 4 then -(20 / 3) * (4 - t)
+      else 0 := by rfl
+
+/-- Exact lead-vehicle speed curve associated with `constantJerkAccel`, starting from
+`vL(0) = 15` m/s and braking smoothly to a stop at `t = 4` s. -/
+noncomputable def constantJerkLeadVel (t : ℝ) : ℝ :=
+  if t ≤ 1 then 15
+  else if t ≤ 5 / 2 then 15 - (10 / 3) * (t - 1) ^ 2
+  else if t ≤ 4 then (10 / 3) * (4 - t) ^ 2
+  else 0
+
+theorem constantJerkLeadVel_def (t : ℝ) :
+    constantJerkLeadVel t =
+      if t ≤ 1 then 15
+      else if t ≤ 5 / 2 then 15 - (10 / 3) * (t - 1) ^ 2
+      else if t ≤ 4 then (10 / 3) * (4 - t) ^ 2
+      else 0 := by rfl
+
+@[simp, grind =]
+theorem constantJerkLeadVel_apply (t : ℝ) :
+    constantJerkLeadVel t =
+      if t ≤ 1 then 15
+      else if t ≤ 5 / 2 then 15 - (10 / 3) * (t - 1) ^ 2
+      else if t ≤ 4 then (10 / 3) * (4 - t) ^ 2
+      else 0 := by rfl
+
+theorem hasDerivAt_constantJerkLeadVel (t : ℝ) :
+    HasDerivAt constantJerkLeadVel (constantJerkAccel t) t := by
+  have hlt_one : ∀ s, s < 1 → constantJerkLeadVel s = 15 := fun s hs ↦ by
+    simp [constantJerkLeadVel, hs.le]
+  have hmid1 : ∀ s, 1 < s → s < 5 / 2 →
+      constantJerkLeadVel s = 15 - (10 / 3) * (s - 1) ^ 2 := fun s h1 h2 ↦ by
+    simp [constantJerkLeadVel, not_le.mpr h1, h2.le]
+  have hmid2 : ∀ s, 5 / 2 < s → s < 4 →
+      constantJerkLeadVel s = (10 / 3) * (4 - s) ^ 2 := fun s h1 h2 ↦ by
+    simp [constantJerkLeadVel, not_le.mpr (by linarith : 1 < s), not_le.mpr h1, h2.le]
+  have hgt_four : ∀ s, 4 < s → constantJerkLeadVel s = 0 := fun s hs ↦ by
+    simp [constantJerkLeadVel, not_le.mpr (by linarith : 1 < s),
+      not_le.mpr (by linarith : 5 / 2 < s), not_le.mpr hs]
+  have hd_mid1 : ∀ s, HasDerivAt (fun r : ℝ ↦ 15 - (10 / 3) * (r - 1) ^ 2)
+      (-(20 / 3) * (s - 1)) s := fun s ↦ by
+    have h1 := (((hasDerivAt_id s).sub_const 1).pow 2).const_mul (10 / 3)
+    exact ((hasDerivAt_const s 15).sub h1).congr_deriv (by simp; ring)
+  have hd_mid2 : ∀ s, HasDerivAt (fun r : ℝ ↦ (10 / 3) * (4 - r) ^ 2)
+      (-(20 / 3) * (4 - s)) s := fun s ↦ by
+    have h1 := (((hasDerivAt_const s 4).sub (hasDerivAt_id s)).pow 2).const_mul (10 / 3)
+    exact h1.congr_deriv (by simp; ring)
+  rcases lt_trichotomy t 1 with ht | rfl | ht
+  · rw [show constantJerkAccel t = 0 by simp [constantJerkAccel, ht.le]]
+    exact (hasDerivAt_const t 15).congr_of_eventuallyEq
+      (Filter.eventually_of_mem (Iio_mem_nhds ht) hlt_one)
+  · rw [show constantJerkAccel 1 = 0 by simp [constantJerkAccel]]
+    have hl : HasDerivWithinAt constantJerkLeadVel 0 (Iic 1) 1 :=
+      (hasDerivAt_const (1 : ℝ) 15).hasDerivWithinAt.congr
+        (fun s hs ↦ by simp [constantJerkLeadVel, mem_Iic.mp hs]) (by simp [constantJerkLeadVel])
+    have hr : HasDerivWithinAt constantJerkLeadVel 0 (Ici 1) 1 := by
+      have h0 : (-(20 / 3 : ℝ) * (1 - 1)) = 0 := by ring
+      have hd := h0 ▸ (hd_mid1 1).hasDerivWithinAt (s := Ici 1)
+      refine hd.congr_of_eventuallyEq ?_ (by simp [constantJerkLeadVel])
+      filter_upwards [inter_mem_nhdsWithin (Ici 1) (Iio_mem_nhds (by norm_num : (1 : ℝ) < 5 / 2))]
+        with s hs
+      rcases eq_or_lt_of_le (mem_Ici.mp hs.1) with rfl | h1s
+      · simp [constantJerkLeadVel]
+      · exact hmid1 s h1s hs.2
+    rw [← hasDerivWithinAt_univ, ← Iic_union_Ici (a := (1 : ℝ))]
+    exact hl.union hr
+  · rcases lt_trichotomy t (5 / 2) with ht2 | rfl | ht2
+    · rw [show constantJerkAccel t = -(20 / 3) * (t - 1) by
+        simp [constantJerkAccel, not_le.mpr ht, ht2.le]]
+      exact (hd_mid1 t).congr_of_eventuallyEq
+        (Filter.eventually_of_mem (Ioo_mem_nhds ht ht2) fun s hs ↦ hmid1 s hs.1 hs.2)
+    · rw [show constantJerkAccel (5 / 2) = -(20 / 3) * (5 / 2 - 1) by
+        simp [constantJerkAccel]; norm_num]
+      have hl : HasDerivWithinAt constantJerkLeadVel (-(20 / 3) * (5 / 2 - 1))
+          (Iic (5 / 2)) (5 / 2) := by
+        refine (hd_mid1 (5 / 2)).hasDerivWithinAt.congr_of_eventuallyEq ?_
+          (by simp [constantJerkLeadVel]; norm_num)
+        filter_upwards [inter_mem_nhdsWithin (Iic (5 / 2))
+            (Ioi_mem_nhds (by norm_num : (1 : ℝ) < 5 / 2))] with s hs
+        rcases eq_or_lt_of_le (mem_Iic.mp hs.1) with rfl | hs2
+        · simp [constantJerkLeadVel]; norm_num
+        · exact hmid1 s hs.2 hs2
+      have hr : HasDerivWithinAt constantJerkLeadVel (-(20 / 3) * (5 / 2 - 1))
+          (Ici (5 / 2)) (5 / 2) := by
+        have heq : -(20 / 3 : ℝ) * (4 - 5 / 2) = -(20 / 3) * (5 / 2 - 1) := by ring
+        refine (heq ▸ (hd_mid2 (5 / 2)).hasDerivWithinAt).congr_of_eventuallyEq ?_
+          (by simp [constantJerkLeadVel]; norm_num)
+        filter_upwards [inter_mem_nhdsWithin (Ici (5 / 2))
+            (Iio_mem_nhds (by norm_num : (5 / 2 : ℝ) < 4))] with s hs
+        rcases eq_or_lt_of_le (mem_Ici.mp hs.1) with rfl | hs2
+        · simp [constantJerkLeadVel]; norm_num
+        · exact hmid2 s hs2 hs.2
+      rw [← hasDerivWithinAt_univ, ← Iic_union_Ici (a := (5 / 2 : ℝ))]
+      exact hl.union hr
+    · rcases lt_trichotomy t 4 with ht4 | rfl | ht4
+      · rw [show constantJerkAccel t = -(20 / 3) * (4 - t) by
+          simp [constantJerkAccel, not_le.mpr (by linarith : 1 < t), not_le.mpr ht2, ht4.le]]
+        exact (hd_mid2 t).congr_of_eventuallyEq
+          (Filter.eventually_of_mem (Ioo_mem_nhds ht2 ht4) fun s hs ↦ hmid2 s hs.1 hs.2)
+      · rw [show constantJerkAccel 4 = 0 by simp [constantJerkAccel]; norm_num]
+        have hl : HasDerivWithinAt constantJerkLeadVel 0 (Iic 4) 4 := by
+          have h0 : -(20 / 3 : ℝ) * (4 - 4) = 0 := by ring
+          refine (h0 ▸ (hd_mid2 4).hasDerivWithinAt).congr_of_eventuallyEq ?_
+            (by simp [constantJerkLeadVel]; norm_num)
+          filter_upwards [inter_mem_nhdsWithin (Iic 4)
+              (Ioi_mem_nhds (by norm_num : (5 / 2 : ℝ) < 4))] with s hs
+          rcases eq_or_lt_of_le (mem_Iic.mp hs.1) with rfl | hs4
+          · simp [constantJerkLeadVel]; norm_num
+          · exact hmid2 s hs.2 hs4
+        have hr : HasDerivWithinAt constantJerkLeadVel 0 (Ici 4) 4 :=
+          (hasDerivAt_const (4 : ℝ) 0).hasDerivWithinAt.congr (fun s hs ↦ by
+            rcases eq_or_lt_of_le (mem_Ici.mp hs) with rfl | hs4
+            · simp [constantJerkLeadVel]; norm_num
+            · exact hgt_four s hs4) (by simp [constantJerkLeadVel]; norm_num)
+        rw [← hasDerivWithinAt_univ, ← Iic_union_Ici (a := (4 : ℝ))]
+        exact hl.union hr
+      · rw [show constantJerkAccel t = 0 by
+          simp [constantJerkAccel, not_le.mpr (by linarith : 1 < t),
+            not_le.mpr (by linarith : 5 / 2 < t), not_le.mpr ht4]]
+        exact (hasDerivAt_const t 0).congr_of_eventuallyEq
+          (Filter.eventually_of_mem (Ioi_mem_nhds ht4) hgt_four)
+
+theorem constantJerkLeadVel_mem_Icc (t : ℝ) : constantJerkLeadVel t ∈ Icc 0 tableIVBar := by
+  rw [mem_Icc, tableIVBar_eq]
+  unfold constantJerkLeadVel
+  split_ifs with h1 h2 h3
+  · norm_num
+  · have h1lt : 1 < t := not_le.mp h1
+    constructor <;> nlinarith [sq_nonneg (t - 1)]
+  · have h2lt : 5 / 2 < t := not_le.mp h2
+    constructor <;> nlinarith [sq_nonneg (4 - t)]
+  · norm_num
+
+/-- The exogenous time-varying constant-jerk profile satisfies the square-root braking envelope
+`aL(t) ≥ -√(20 vL(t))` for all `t : ℝ`. -/
+theorem constantJerkAccel_braking_bound (t : ℝ) :
+    -Real.sqrt (20 * constantJerkLeadVel t) ≤ constantJerkAccel t := by
+  unfold constantJerkAccel constantJerkLeadVel
+  split_ifs with h1 h2 h3
+  · exact neg_nonpos.mpr (Real.sqrt_nonneg _)
+  · have h1lt : 1 < t := not_le.mp h1
+    rw [neg_le]
+    refine Real.le_sqrt_of_sq_le ?_
+    nlinarith [sq_nonneg (t - 1)]
+  · have h2lt : 5 / 2 < t := not_le.mp h2
+    rw [neg_le]
+    refine Real.le_sqrt_of_sq_le ?_
+    nlinarith [sq_nonneg (4 - t)]
+  · norm_num
+
+/-- Concrete non-vacuity witness for joint distance and TTC safety with unit acceleration gain
+`C = 1` and square-root braking envelope `vL ↦ √(20 * vL)` under exogenous time-varying `aL(t)`.
+-/
+theorem tableI_ttc_safe_witness_time (aL : ℝ → ℝ)
+    {x₀ : CCCState} (hx₀ : x₀ ∈ distSafeSet tableIExactParams ∩ ttcSafeSet tableIExactParams)
+    {traj : ℝ → CCCState}
+    (htraj : ODE.IsGlobalODESolutionIci
+      (fun t z ↦ cccDriftTime (fun _ ↦ 0) aL t z +
+        scalarInputMap cccInputVec z (cccDesiredLawTime tableIExactParams tableIGainsPC1 aL t z))
+      x₀ traj)
+    (hwin : ∀ t ∈ Ici (0 : ℝ), traj t ∈ speedWindow tableIVBar)
+    (hbrake : ∀ t ∈ Ici (0 : ℝ), -Real.sqrt (20 * stateLeadVel (traj t)) ≤ aL t) :
+    ∀ t ≥ (0 : ℝ), traj t ∈ distSafeSet tableIExactParams ∩ ttcSafeSet tableIExactParams := by
+  refine ccc_ttc_safety_theorem_time tableIExactParams tableIGainsPC1 (fun _ ↦ 0) aL
+    (fun vL ↦ Real.sqrt (20 * vL))
+    (by simp; norm_num) (by simp; norm_num) (by simp) (by simp)
+    (fun _ _ ↦ le_rfl) ?_ hx₀ htraj hwin hbrake
+  refine ttc_safety_condition_of_C_eq_one tableIExactParams tableIGainsPC1
+    (fun vL ↦ Real.sqrt (20 * vL)) (by simp; norm_num) (by simp) (by simp) ?_
+  simp; norm_num
+
+/-- Concrete non-vacuity witness for joint distance and TTC safety with partial acceleration gain
+`C = 1/2` (`tableIGainsHalfC`) under exogenous time-varying `aL(t)`. -/
+theorem tableI_ttc_safe_witness_halfC_time (aL : ℝ → ℝ)
+    {x₀ : CCCState} (hx₀ : x₀ ∈ distSafeSet tableIExactParams ∩ ttcSafeSet tableIExactParams)
+    {traj : ℝ → CCCState}
+    (htraj : ODE.IsGlobalODESolutionIci
+      (fun t z ↦ cccDriftTime (fun _ ↦ 0) aL t z +
+        scalarInputMap cccInputVec z (cccDesiredLawTime tableIExactParams tableIGainsHalfC aL t z))
+      x₀ traj)
+    (hwin : ∀ t ∈ Ici (0 : ℝ), traj t ∈ speedWindow tableIVBar)
+    (hbrake : ∀ t ∈ Ici (0 : ℝ), -Real.sqrt (20 * stateLeadVel (traj t)) ≤ aL t) :
+    ∀ t ≥ (0 : ℝ), traj t ∈ distSafeSet tableIExactParams ∩ ttcSafeSet tableIExactParams := by
+  refine ccc_ttc_safety_theorem_time tableIExactParams tableIGainsHalfC (fun _ ↦ 0) aL
+    (fun vL ↦ Real.sqrt (20 * vL))
+    (by simp) (by simp; norm_num) (by simp; norm_num) (by simp)
+    (fun _ _ ↦ le_rfl) ?_ hx₀ htraj hwin hbrake
+  intro vL hvL
+  simp only [tableIGainsHalfC_A, tableIGainsHalfC_B, tableIGainsHalfC_C,
+    tableIExactParams_kappa, tableIExactParams_dSt, tableIExactParams_dSf,
+    tableIExactParams_ttc, tableIVBar_eq]
+  have hsq : Real.sqrt (20 * vL) ^ 2 = 20 * vL := Real.sq_sqrt (by linarith [hvL.1])
+  have hmin : min (0 : ℝ) ((3 : ℝ) / 5 - ((5 : ℝ) / 3)⁻¹) = 0 := by norm_num
+  rw [hmin]
+  nlinarith [sq_nonneg (Real.sqrt (20 * vL) - 5)]
+
+/-- Global time-varying safety of the TTC safety filter applied to unsafe gain point Q for any
+exogenous lead-vehicle acceleration profile `aL : ℝ → ℝ` (`aL(t)`). -/
+theorem tableIGainsQ_ttcSafetyFilter_safe_time (aL : ℝ → ℝ) :
+    IsSafeTimeClosedLoop (cccDriftTime (fun _ ↦ 0) aL) (scalarInputMap cccInputVec)
+      (ttcSafetyFilterTime tableIExactParams tableIGainsQ (fun _ ↦ 0) aL id)
+      (distSafeSet tableIExactParams ∩ ttcSafeSet tableIExactParams) :=
+  ccc_ttcSafetyFilter_time_isSafeClosedLoop tableIExactParams tableIGainsQ (fun _ ↦ 0) aL
+    ODE.isExtendedClassKInf_id
 
 end ConcreteTTCWitnesses
 

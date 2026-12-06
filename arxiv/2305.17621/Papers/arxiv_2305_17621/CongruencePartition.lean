@@ -17,7 +17,7 @@ import PaperLib.GroupTheory.Subgroup.CongruencePartition
 /-!
 # Section 3 (Part 4): Congruence Partition Theorem for $(n + 2)$-Centralizer $(n, 1)$-Groups
 
-Formalization of the concluding main theorem (Theorem `\label{b7}`) of S. J. Baishya,
+Formalization of the concluding main theorem (Theorem 3.19) of S. J. Baishya,
 *On groups with same number of centralizers* (`arXiv:2305.17621`),
 `main.tex` (lines 509–515).
 
@@ -35,7 +35,7 @@ canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers (`Group.HasCentralizerCo
 
 `main.tex` (`arXiv:2305.17621`):
 
-* `\label{b7}` (lines 509–515): `thm_conjugate_type_centralizer_count_ca_elem_abelian`.
+* Theorem 3.19 (`main.tex:509-515`): `thm_conjugate_type_centralizer_count_ca_elem_abelian`.
 
 ## Formalization Notes
 

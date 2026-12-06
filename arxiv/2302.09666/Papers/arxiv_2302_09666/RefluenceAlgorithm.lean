@@ -40,14 +40,14 @@ proved under standard Lean axioms.
 
 ## Source correspondence
 
-* `\label{sec:algorithms}` (lines 1237–1239): `exists_linearOrder_isLexConsistent`.
-* `\label{def:iseg}`, `\label{eq:example}` (Section 2.4, lines 837–856):
+* Section 4 (lines 1237–1239): `exists_linearOrder_isLexConsistent`.
+* Definition 5, Equation (1) (Section 2.4, lines 837–856):
   `isInitialSegment_iff_execSet_bind`, `isInitialSegment_exampleSetE_iff`,
   `properInitialSegment_exampleSetE_iff`.
-* `\label{alg:canonize}`, `\label{code:4}` (Section 4.3, lines 1409–1463): `stableSortCmdSeq`,
+* Algorithm 4, Code 4 (Section 4.3, lines 1409–1463): `stableSortCmdSeq`,
   `cmdsOnNode_stableSortCmdSeq`, `algCanonizeScan`, `algCanonize`, `algCanonize_eq_canonizeSet`,
   `sameNodeChainOk`, `breakingButCanonizableSeq`.
-* `\label{alg:refluent}`, `\label{code:6}` (Section 5.1, lines 1748–1815): `algIsRefluentScan`,
+* Algorithm 6, Code 6 (Section 5.1, lines 1748–1815): `algIsRefluentScan`,
   `algCheckRefluent`, `algIsRefluentScan_eq_true_iff`, `algCheckRefluent_eq_true_iff`,
   `cmdUpNode`, `cmdUpCount`.
 
@@ -468,7 +468,7 @@ def algCanonizeScan {N C : Type*} [DecidableEq N] [DecidableEq C] :
   | [] => ∅
   | σ :: rest => algCanonizeAux σ.node σ.input σ.output rest
 
-/-- Algorithm 4 (`\label{alg:canonize}`, Code 4): transform a command sequence `α` into its
+/-- Algorithm 4 (Section 4.3, Code 4): transform a command sequence `α` into its
 canonical command set by stable node sorting followed by a single left-to-right scan. -/
 def algCanonize {N C : Type*} [LinearOrder N] [DecidableEq N] [DecidableEq C]
     (α : List (Cmd N C)) : Finset (Cmd N C) :=
@@ -611,7 +611,7 @@ private lemma algCanonizeAux_eq {N C : Type*} [LinearOrder N] [DecidableEq N] [D
       rw [hfilt, canonizeSet_cons_sorted σ rest hhead hpw', ← hih]
       dsimp only; split_ifs <;> simp
 
-/-- Correctness of Algorithm 4 (`\label{alg:canonize}`, Code 4): `algCanonize α` computes
+/-- Correctness of Algorithm 4 (Section 4.3, Code 4): `algCanonize α` computes
 `canonizeSet α` for every command sequence `α`. -/
 theorem algCanonize_eq_canonizeSet {N C : Type*} [LinearOrder N] [DecidableEq N] [DecidableEq C]
     (α : List (Cmd N C)) : algCanonize α = canonizeSet α := by
@@ -853,7 +853,7 @@ end CanonizeAlgorithm
 section RefluenceCheckAlgorithm
 
 /-- Single-pass scan of a node-sorted union list `seq` with `algAddUp` pointers and node index sets
-`nodeIndexFinset A`, checking conditions (a)–(d) of Theorem 9 (`\label{alg:refluent}`, Code 6). -/
+`nodeIndexFinset A`, checking conditions (a)–(d) of Theorem 13 (Algorithm 6, Code 6). -/
 def algIsRefluentScan {ι N C : Type*} [ForestNamespace N] [DecidableEq N] [DecidableEq C]
     [Fintype ι] [DecidableEq ι] (A : ι → Finset (Cmd N C)) (seq : List (Cmd N C)) : Bool :=
   let up := algAddUp seq
@@ -889,7 +889,7 @@ theorem algIsRefluentScan_def {ι N C : Type*} [ForestNamespace N] [DecidableEq 
             decide (nodeIndexFinset A seq[u].node ⊆ nodeIndexFinset A seq[i].node) else true) := by
   unfold algIsRefluentScan; rfl
 
-/-- Algorithm 6 (`\label{alg:refluent}`, Code 6): sort `⋃ᵢ Aᵢ` lexicographically, attach `up`
+/-- Algorithm 6 (Section 5.1, Code 6): sort `⋃ᵢ Aᵢ` lexicographically, attach `up`
 pointers via `algAddUp`, compute node index sets, and run `algIsRefluentScan`. -/
 noncomputable def algCheckRefluent {ι N C : Type*} [ForestNamespace N] [LinearOrder N]
     [DecidableEq N] [DecidableEq C] [Fintype ι] [DecidableEq ι] (A : ι → Finset (Cmd N C)) :
@@ -1085,7 +1085,7 @@ theorem algIsRefluentScan_eq_true_iff {ι N C : Type*} [ForestNamespace N] [Line
       dsimp only
       rw [hpar_b, hc_b, hd_b]; rfl
 
-/-- Correctness of Algorithm 6 (`\label{alg:refluent}`, Code 6): on canonical command sets `Aᵢ`,
+/-- Correctness of Algorithm 6 (Section 5.1, Code 6): on canonical command sets `Aᵢ`,
 `algCheckRefluent A` returns `true` iff the sets `Aᵢ` are jointly refluent. -/
 theorem algCheckRefluent_eq_true_iff {ι N C : Type*} [ForestNamespace N] [LinearOrder N]
     [IsLexConsistent N] [DecidableEq N] [DecidableEq C] [Fintype ι] [DecidableEq ι]
@@ -1118,7 +1118,7 @@ theorem cmdUpNode_eq_some_parent_iff {N C : Type*} [ForestNamespace N] [Decidabl
     exact lowestProperAncestor_eq_some_of_parent_eq_some hp (Finset.mem_image_of_mem Cmd.node hσ)
 
 /-- Pointer-following and pointer-counting equivalences for checking $I_n \subseteq I_{\parent n}$
-and $I_{\parent n} \subseteq I_n$ in Algorithm 6 (`\label{alg:refluent}`, lines 1769–1773). -/
+and $I_{\parent n} \subseteq I_n$ in Algorithm 6 (`synchronizing-v2.tex`, lines 1769–1773). -/
 theorem nodeIndexFinset_subset_iff_cmdUpNode {ι N C : Type*} [ForestNamespace N] [DecidableEq N]
     [Fintype ι] (A : ι → Finset (Cmd N C)) {n p : N}
     (hp : ForestNamespace.parent n = some p) :

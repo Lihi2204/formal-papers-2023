@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted from: Clinton T. Conley, Jan Grebík, and Oleg Pikhurko,
-   "Local version of Vizing's theorem for multi-graphs", arXiv:2306.04173v1,
+   "Local version of Vizing's theorem for multi-graphs", arXiv:2306.04173v2,
    https://arxiv.org/abs/2306.04173 (J. Graph Theory, https://doi.org/10.1002/jgt.23155).
    Copyright (c) 2023-2024 Clinton T. Conley, Jan Grebík, and Oleg Pikhurko,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/,
@@ -24,7 +24,7 @@ Basic API for vertex maximum multiplicity $\pi(x)$, total and partial proper loc
 colourings, coloured degrees $d_\phi(z)$, missing and safe colour sets $\overline{\phi}(x)$ and
 $\widetilde{\phi}(x)$, and the potential function $\Phi(\phi)$ from Sections 1 and 2 of
 Clinton T. Conley, Jan Grebík, and Oleg Pikhurko, *"Local version of Vizing's theorem for
-multi-graphs"* (`arXiv:2306.04173v1`).
+multi-graphs"* (`arXiv:2306.04173v2`).
 
 ## Main declarations
 
@@ -47,13 +47,13 @@ multi-graphs"* (`arXiv:2306.04173v1`).
 
 ## Source correspondence
 
-- `eq:main`, `eq:Locality` (Sec. 1, lines 186–190; Sec. 2, lines 225–230):
+- `eq:main`, `eq:Locality` (Sec. 1, lines 105–108; Sec. 2, lines 144–150):
   `isLocalEdgeColoring_iff_exists_inc`, `isLocalEdgeColoring_iff_of_simple`,
   `isLocalPartialColoring_iff_isLink`, `IsProperLocalKColoring.update_some`,
   `IsProperLocalKColoring.isLocalEdgeColoring_toEdgeColoring`.
-- Sec. 2, lines 217–221: `edgeMultiplicity_le_maxMultiplicityAt`, `maxMultiplicityAt_le_iff`,
+- Sec. 2, lines 136–140: `edgeMultiplicity_le_maxMultiplicityAt`, `maxMultiplicityAt_le_iff`,
   `maxMultiplicityAt_le_degree`, `degree_eq_sum_edgeMultiplicity_erase`.
-- Sec. 2, lines 256–270 & Sec. 3, line 298: `coloredDegree_add_one_le_degree_of_none`,
+- Sec. 2, lines 168–180 & Sec. 3, line 220: `coloredDegree_add_one_le_degree_of_none`,
   `coe_mem_missingColors_iff`, `coe_mem_safeColors_iff`,
   `min_le_card_safeColors_add_coloredDegree`, `safeColors_nonempty_of_none`,
   `summable_card_safeColors`, `potential_lt_of_card_safeColors_lt`,
@@ -263,7 +263,7 @@ theorem IsProperPartialColoring.update_some [DecidableEq E(G)] {ϕ : E(G) → Op
     · exact h h₁ h₂ (by simpa [he₁] using hc₁) (by simpa [he₂] using hc₂)
 
 /-- Convert a total proper partial colouring `ϕ` (`∀ e, (ϕ e).isSome`) to `G.EdgeColoring ℕ+`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def IsProperPartialColoring.toEdgeColoring {ϕ : E(G) → Option ℕ+}
     (hproper : IsProperPartialColoring G ϕ) (htotal : ∀ e : E(G), (ϕ e).isSome) :
     G.EdgeColoring ℕ+ :=
@@ -330,7 +330,7 @@ theorem IsProperLocalKColoring.update_some [DecidableEq E(G)] {k : ℕ} {ϕ : E(
     exact h.le_of_eq_some (by simpa [he] using hd)⟩
 
 /-- Convert a total `IsProperLocalKColoring` (`∀ e, (ϕ e).isSome`) to `G.EdgeColoring ℕ+`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def IsProperLocalKColoring.toEdgeColoring {k : ℕ} {ϕ : E(G) → Option ℕ+}
     (h : IsProperLocalKColoring G k ϕ) (htotal : ∀ e : E(G), (ϕ e).isSome) :
     G.EdgeColoring ℕ+ :=

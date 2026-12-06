@@ -1394,6 +1394,10 @@ theorem theorem_running_time {J : Type*} [Fintype J] (I : Instance J)
     fun l u hlu hum ↦ compressedFlowNetwork_feasible_iff I hlu hum, ?_⟩
   exact Nat.mul_le_mul_right f (Nat.mul_le_mul_right (Nat.log 2 (I.horizon + 1) + 1) hcalls)
 
+attribute [nolint defsWithUnderscore]
+  ProcBounds.initRestricted IsPlateau binSearchMax binSearchQueries
+  pltrBoundsDownCalls pltrProcLoopCalls pltrTotalCalls
+
 end Papers.arxiv_2307_00949
 
 end

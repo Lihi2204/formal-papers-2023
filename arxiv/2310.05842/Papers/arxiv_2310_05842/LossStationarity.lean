@@ -34,28 +34,33 @@ Networks* (`arXiv:2310.05842v1`), under standard Lean axioms:
    right-ray affinity of `circleDist`, global directional differentiability of `circleDist`,
    `upsetLoss`, and `kUpsetLoss`, unconstrained and `[0, 2π]^n`-constrained directional
    stationarity of local minimizers (`prop_sol_*`), general-`k` extensions for `kUpsetLoss`,
-   `fixedCycleLoss`, and `kUpsetLoss + fixedCycleLoss` (`prop_sol_general_k_*`), and the concrete
-   `n = 2` counterexample `not_prop_sol_SI_mse_counterexample`.
+   `fixedCycleLoss`, and `kUpsetLoss + fixedCycleLoss` (`prop_sol_general_k_*`,
+   `prop_sol_fixedCycleLoss_*`, `prop_sol_kUpset_add_fixedCycleLoss_*`), and the concrete `n = 2`
+   counterexample `not_prop_sol_SI_mse_counterexample`. For the `r`-dependent cycle-loss
+   directional differentiability, stationarity theorems (`prop_sol_cycleLoss_*`,
+   `prop_sol_unweightedCycleLoss_*`, `prop_sol_reweightedFixedCycleLoss_*`), and tie-jump
+   counterexamples, see `Papers.arxiv_2310_05842.CycleStationarity` and
+   `Papers.arxiv_2310_05842.CycleWitnesses`.
 
 ## Main declarations
 
-- `Papers.«arxiv-2310.05842».modTwoPi_periodic`, `Papers.«arxiv-2310.05842».modTwoPi_add_modTwoPi`,
-  `Papers.«arxiv-2310.05842».circleDist_eq_pi_sub_abs`,
-  `Papers.«arxiv-2310.05842».lipschitzWith_one_circleDist`,
-  `Papers.«arxiv-2310.05842».sqCircleAux`.
-- `Papers.«arxiv-2310.05842».exists_ray_affine_circleDist`,
-  `Papers.«arxiv-2310.05842».isDirDifferentiable_circleDist`,
-  `Papers.«arxiv-2310.05842».isDirDifferentiable_upsetLoss`,
-  `Papers.«arxiv-2310.05842».isDirDifferentiable_kUpsetLoss`.
-- `Papers.«arxiv-2310.05842».prop_sol_unconstrained`,
-  `Papers.«arxiv-2310.05842».prop_sol_constrained`,
-  `Papers.«arxiv-2310.05842».prop_sol_general_k_unconstrained`,
-  `Papers.«arxiv-2310.05842».prop_sol_general_k_constrained`,
-  `Papers.«arxiv-2310.05842».prop_sol_fixedCycleLoss_unconstrained`,
-  `Papers.«arxiv-2310.05842».prop_sol_fixedCycleLoss_constrained`,
-  `Papers.«arxiv-2310.05842».prop_sol_kUpset_add_fixedCycleLoss_unconstrained`,
-  `Papers.«arxiv-2310.05842».prop_sol_kUpset_add_fixedCycleLoss_constrained`,
-  `Papers.«arxiv-2310.05842».not_prop_sol_SI_mse_counterexample`.
+- `Papers.arxiv_2310_05842.modTwoPi_periodic`, `Papers.arxiv_2310_05842.modTwoPi_add_modTwoPi`,
+  `Papers.arxiv_2310_05842.circleDist_eq_pi_sub_abs`,
+  `Papers.arxiv_2310_05842.lipschitzWith_one_circleDist`,
+  `Papers.arxiv_2310_05842.sqCircleAux`.
+- `Papers.arxiv_2310_05842.exists_ray_affine_circleDist`,
+  `Papers.arxiv_2310_05842.isDirDifferentiable_circleDist`,
+  `Papers.arxiv_2310_05842.isDirDifferentiable_upsetLoss`,
+  `Papers.arxiv_2310_05842.isDirDifferentiable_kUpsetLoss`.
+- `Papers.arxiv_2310_05842.prop_sol_unconstrained`,
+  `Papers.arxiv_2310_05842.prop_sol_constrained`,
+  `Papers.arxiv_2310_05842.prop_sol_general_k_unconstrained`,
+  `Papers.arxiv_2310_05842.prop_sol_general_k_constrained`,
+  `Papers.arxiv_2310_05842.prop_sol_fixedCycleLoss_unconstrained`,
+  `Papers.arxiv_2310_05842.prop_sol_fixedCycleLoss_constrained`,
+  `Papers.arxiv_2310_05842.prop_sol_kUpset_add_fixedCycleLoss_unconstrained`,
+  `Papers.arxiv_2310_05842.prop_sol_kUpset_add_fixedCycleLoss_constrained`,
+  `Papers.arxiv_2310_05842.not_prop_sol_SI_mse_counterexample`.
 
 ## Source correspondence
 
@@ -71,10 +76,10 @@ Anchored to `ICLR2024.tex` (`arXiv:2310.05842v1`):
   `kUpsetLoss_eq_zero_of_nonzeroCount_eq_zero`, `sqCircleAux`, `sqCircleAux_def`,
   `sqCircleAux_pi`, `isMaxOn_sqCircleAux_Icc`, `sqCircleAux_hasDerivAt_and_abs_le`,
   `lipschitzOnWith_sqCircleAux_Icc`, `isDirDifferentiable_sqCircleAux`.
-- `\label{prop:sol}` (`ICLR2024.tex:223-225`) and `\label{prop:sol_SI}` (`ICLR2024.tex:456-492`):
-  `exists_ray_affine_circleDist`, `isDirDifferentiable_circleDist`,
-  `isDirDifferentiable_upsetLoss`, `isDirDifferentiable_kUpsetLoss`, `prop_sol_unconstrained`,
-  `prop_sol_constrained`, `prop_sol_general_k_unconstrained`,
+- Proposition 1 (`ICLR2024.tex:223-225`) and Proposition 3 (`ICLR2024.tex:456-492`):
+  `exists_ray_affine_circleDist`, `isDirDifferentiable_circleDist`, `kResidualMatrix_ray_affine`,
+  `isDirDifferentiable_upsetLoss`, `isDirDifferentiable_kUpsetLoss`, `convex_kAngularBox`,
+  `prop_sol_unconstrained`, `prop_sol_constrained`, `prop_sol_general_k_unconstrained`,
   `prop_sol_general_k_add_const_unconstrained`, `prop_sol_general_k_constrained`,
   `prop_sol_general_k_add_const_constrained`, `prop_sol_fixedCycleLoss_unconstrained`,
   `prop_sol_fixedCycleLoss_constrained`, `prop_sol_kUpset_add_fixedCycleLoss_unconstrained`,
@@ -619,6 +624,17 @@ theorem isDirDifferentiable_upsetLoss {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
   convert hd.const_mul (1 / (nonzeroCount A : ℝ)) using 1
   ext x; rw [upsetLoss_def, one_div_mul_eq_div]
 
+/-- Right-ray local affinity of `kResidualMatrix A · i j` along any ray `t ↦ r + t • v`. -/
+theorem kResidualMatrix_ray_affine {n k : ℕ} [NeZero k] (A : Matrix (Fin n) (Fin n) ℝ)
+    (r v : Matrix (Fin n) (Fin k) ℝ) (i j : Fin n) :
+    ∃ a b δ : ℝ, 0 < δ ∧
+      ∀ t ∈ Set.Icc (0 : ℝ) δ, kResidualMatrix A (r + t • v) i j = a + b * t := by
+  obtain ⟨a, b, δ, hδ, hinf⟩ := exists_ray_affine_finset_inf' Finset.univ Finset.univ_nonempty
+    (fun l t ↦ kGroupResidualMatrix A (r + t • v) l i j) fun l _ ↦ by
+      obtain ⟨a, b, δ, hδ, h⟩ := residualMatrix_ray_affine A (r · l) (v · l) i j
+      exact ⟨a, b, δ, hδ, fun t ht ↦ by rw [kGroupResidualMatrix_apply]; exact h t ht⟩
+  exact ⟨a, b, δ, hδ, fun t ht ↦ by rw [kResidualMatrix_apply, hinf t ht]⟩
+
 /-- Global right-directional differentiability of `kUpsetLoss A` on `Matrix (Fin n) (Fin k) ℝ`
 equipped with the Frobenius norm. -/
 theorem isDirDifferentiable_kUpsetLoss {n k : ℕ} [NeZero k] (A : Matrix (Fin n) (Fin n) ℝ) :
@@ -626,12 +642,8 @@ theorem isDirDifferentiable_kUpsetLoss {n k : ℕ} [NeZero k] (A : Matrix (Fin n
   rw [VariationalAnalysis.isDirDifferentiable_iff]; intro r
   rw [VariationalAnalysis.isDirDifferentiableAt_iff]; intro v
   obtain ⟨d, hd⟩ := hasRightDirDerivAt_frobenius_of_ray_affine
-    (fun x : Matrix (Fin n) (Fin k) ℝ ↦ kResidualMatrix A x) r v fun i j ↦ by
-      obtain ⟨a, b, δ, hδ, hinf⟩ := exists_ray_affine_finset_inf' Finset.univ Finset.univ_nonempty
-        (fun l t ↦ kGroupResidualMatrix A (r + t • v) l i j) fun l _ ↦ by
-          obtain ⟨a, b, δ, hδ, h⟩ := residualMatrix_ray_affine A (r · l) (v · l) i j
-          exact ⟨a, b, δ, hδ, fun t ht ↦ by rw [kGroupResidualMatrix_apply]; exact h t ht⟩
-      exact ⟨a, b, δ, hδ, fun t ht ↦ by rw [kResidualMatrix_apply, hinf t ht]⟩
+    (fun x : Matrix (Fin n) (Fin k) ℝ ↦ kResidualMatrix A x) r v
+    (kResidualMatrix_ray_affine A r v)
   refine ⟨(1 / (nonzeroCount A : ℝ)) * d, ?_⟩
   convert hd.const_mul (1 / (nonzeroCount A : ℝ)) using 1
   ext x; rw [kUpsetLoss_def, one_div_mul_eq_div]
@@ -640,7 +652,8 @@ private lemma convex_angularBox (n : ℕ) : Convex ℝ (angularBox n) := by
   intro x hx y hy a b ha hb hab; rw [mem_angularBox_iff] at hx hy ⊢
   exact fun i ↦ convex_Icc (0 : ℝ) (2 * Real.pi) (hx i) (hy i) ha hb hab
 
-private lemma convex_kAngularBox (n k : ℕ) : Convex ℝ (kAngularBox n k) := by
+/-- Convexity of the `k`-synchronization box `kAngularBox n k = [0, 2π]^{n × k}`. -/
+theorem convex_kAngularBox (n k : ℕ) : Convex ℝ (kAngularBox n k) := by
   intro x hx y hy a b ha hb hab; rw [mem_kAngularBox_iff] at hx hy ⊢
   exact fun i l ↦ convex_Icc (0 : ℝ) (2 * Real.pi) (hx i l) (hy i l) ha hb hab
 

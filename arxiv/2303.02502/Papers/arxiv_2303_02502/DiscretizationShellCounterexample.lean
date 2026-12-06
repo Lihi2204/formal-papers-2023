@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Félix del Teso, María Medina, Pablo Ochoa,
    "Higher-order asymptotic expansions and finite difference schemes for the fractional
-   p-Laplacian", arXiv:2303.02502, https://arxiv.org/abs/2303.02502, DOI:
+   p-Laplacian", arXiv:2303.02502v1, https://arxiv.org/abs/2303.02502, DOI:
    https://doi.org/10.1007/s00208-023-02748-x. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -24,13 +24,13 @@ import TauCeti.MeasureTheory.Measure.Haar.NormedSpace
 Explicit one-dimensional counterexample `not_tailIntegral_sub_tilingTailIntegral_without_noncrit`
 demonstrating under standard Lean axioms that in the subquadratic regime `1 < p < 2` (exemplified
 by `d = 1`, `p = 3 / 2`, any `0 < s < 1`), the `O(h r^{p - 1 - s p})` bound on
-`|T_r^s(x) - \tilde{T}_r^s(x)|` claimed in `\label{estT1}` fails at critical points
+`|T_r^s(x) - \tilde{T}_r^s(x)|` claimed in Lemma 4.2 fails at critical points
 (`∇ φ x = 0`), even for globally smooth, bounded, globally Lipschitz `φ(z) = sin(z_0)^2`.
 
 ## Source correspondence
 
 * `2023-03-04-OrdersMVP.tex` (`arXiv:2303.02502v1`):
-  `\label{estT1}` (lines 1214–1257).
+  Lemma 4.2 (lines 1214–1257).
 -/
 
 public section
@@ -138,11 +138,11 @@ private lemma tilingBall_quarter_fin1_shell {r : ℝ} (hr : 0 < r) :
     have hgt4 : -4 < α 0 := by exact_mod_cast (abs_lt.mp hα_abs).1
     have h1 : (α 0 : ℝ) ≤ 3 := by exact_mod_cast (by omega : α 0 ≤ 3)
     have h2 : (-3 : ℝ) ≤ (α 0 : ℝ) := by exact_mod_cast (by omega : -3 ≤ α 0)
-    have hy0 := hyα 0; dsimp [h] at hy0; exact ⟨by nlinarith, by nlinarith⟩
+    have hy0 := mem_gridCube_iff.mp hyα 0; dsimp [h] at hy0; exact ⟨by nlinarith, by nlinarith⟩
   · rintro ⟨hlo, hhi⟩
     obtain ⟨α, hyα⟩ := mem_iUnion.mp ((iUnion_gridCube (d := 1) hh).symm ▸ mem_univ y)
     refine ⟨α, (mem_gridBallFinset_iff hh).mpr (mem_ball_zero_iff.mpr ?_), hyα⟩
-    have hy0 := hyα 0; dsimp [h] at hy0
+    have hy0 := mem_gridCube_iff.mp hyα 0; dsimp [h] at hy0
     have hlt4 : α 0 < 4 := by
       by_contra hge; push Not at hge
       have : (4 : ℝ) ≤ (α 0 : ℝ) := by exact_mod_cast hge

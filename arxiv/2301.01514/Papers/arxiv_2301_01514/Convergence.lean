@@ -11,10 +11,10 @@ module
    original authors is implied. See README.md.
 -/
 
-public import PaperLib.Optimization.Nonconvex.ProximalAlternating.Basic
 public import PaperLib.Optimization.BoxProjection.Basic
 public import Papers.arxiv_2301_01514.Algorithm
 
+import PaperLib.Optimization.Nonconvex.ProximalAlternating.Basic
 import Mathlib.Analysis.InnerProductSpace.Calculus
 
 /-!
@@ -40,8 +40,10 @@ Disentangling Additive Noise, Trend and Sparse Spikes* (`arXiv:2301.01514v1`).
   convex `(C₁, C₂)` of the quadratic majorants in Eqs. (14) and (18) satisfy the inexact
   subproblem conditions Eqs. (17) and (19) whenever `1 ≤ γ_s` / `1 ≤ γ_π`.
 * `Papers.arxiv_2301_01514.counterexample_unguarded_eq14_totalObj`,
-  `Papers.arxiv_2301_01514.counterexample_unbounded_theorem1`: sharpness counterexamples for
-  unguarded Eqs. (14)/(16) on `totalObj` and for unbounded trajectories in Theorem 1.
+  `Papers.arxiv_2301_01514.counterexample_unbounded_theorem1`,
+  `Papers.arxiv_2301_01514.counterexample_exact_majorant_minimizer_lt_one`: sharpness
+  counterexamples for unguarded Eqs. (14)/(16) on `totalObj`, unbounded trajectories in
+  Theorem 1, and exact majorant minimizers when `γ < 1`.
 * `Papers.arxiv_2301_01514.boxSet`, `Papers.arxiv_2301_01514.unitSimplexSet`,
   `Papers.arxiv_2301_01514.mem_unitSimplexSet_iff_nonneg_sum_one`,
   `Papers.arxiv_2301_01514.boxClampProj`,
@@ -49,39 +51,52 @@ Disentangling Additive Noise, Trend and Sparse Spikes* (`arXiv:2301.01514v1`).
   `Papers.arxiv_2301_01514.isKernelSubproblemSol_unitSimplexProj`,
   `Papers.arxiv_2301_01514.exists_intended_domain_pendantss_convergence_witness`: Section IV-B
   box/simplex constraint sets, closed-form projections (Section IV-B unnumbered display,
-  `main.tex` lines 378–385), and a non-degenerate intended-domain convergence witness.
+  `main.tex:378–385`), and a non-degenerate intended-domain convergence witness.
 
 ## Source correspondence
 
 Anchored to `main.tex` (`arXiv:2301.01514v1`) and
 `supplementary_final.tex`:
 
-* `main.tex`, Section `\label{Sec_Algorithm}`, Algorithm 1, Eqs. (14), (17), (18), (19), and
-  Theorem 1, and `supplementary_final.tex`, Section 1:
+* `main.tex`, Section III-B & Section III-C (`main.tex:297–361`), Algorithm 1, Eqs. (14), (17),
+  (18), (19), and Theorem 1, and `supplementary_final.tex`, Section 1 (`lines 126–179`):
   `tr_bc_vmfb_converges_to_critical`, `tr_bc_vmfb_converges_of_compact`,
   `tr_bc_vmfb_trend_converges`, `eventually_stopping_criterion_reached`,
   `isSignalSubproblemSol_of_isMinOn_majorant`, `isKernelSubproblemSol_of_isMinOn_majorant`,
-  `counterexample_unguarded_eq14_totalObj`.
-* `main.tex`, Section `\label{Sec_Results}`, Subsection IV-B (`main.tex` lines 376–390):
+  `counterexample_unguarded_eq14_totalObj`, `counterexample_unbounded_theorem1`,
+  `counterexample_exact_majorant_minimizer_lt_one`.
+* `main.tex`, Section IV-B (`main.tex:376–390`):
   `boxSet`, `unitSimplexSet`, `mem_unitSimplexSet_iff_nonneg_sum_one`, `boxClampProj`,
   `isSignalSubproblemSol_boxClampProj`, `isKernelSubproblemSol_unitSimplexProj`,
   `exists_intended_domain_pendantss_convergence_witness`.
 
 ## Formalization Notes
 
-* **Missing trajectory boundedness hypothesis in Theorem 1**:
-  `main.tex` Theorem 1 states convergence of `(s_k, π_k)` to a critical point assuming only
-  semialgebraicity of `(C₁, C₂)` and Lipschitz continuity of `∇f` on `dom(Ω)`, omitting
-  boundedness of `(s_k, π_k)_{k ∈ ℕ}` (which is used implicitly in `supplementary_final.tex`
-  Lemma 1 and [16, Theorem 3.1]). `counterexample_unbounded_theorem1` exhibits an instance on
-  `ℝ¹ × ℝ¹` where all stated hypotheses hold (`∇f` is globally Lipschitz, `C₁ = [2, ∞)` and
-  `C₂ = {1}` are closed, nonempty, convex, and semialgebraic, and Condition (9) holds) yet
-  `totalObj` has no critical point. Adding `Bornology.IsBounded (Set.range fun k ↦ (s k, π k))`
-  (automatic when `C₁, C₂` are compact, as in Section IV-B) restores Theorem 1
-  (`tr_bc_vmfb_converges_to_critical`).
+* **Missing trajectory boundedness hypothesis and positive lower safeguard in Lemma 1 and
+  Theorem 1**:
+  `main.tex` Theorem 1 (`main.tex:358–361`) states convergence of `(s_k, π_k)` to a critical
+  point assuming only semialgebraicity of `(C₁, C₂)` and Lipschitz continuity of `∇f` on
+  `dom(Ω)`, omitting boundedness of `(s_k, π_k)_{k ∈ ℕ}` (used implicitly in
+  `supplementary_final.tex` Lemma 1 and [16, Theorem 3.1]). `counterexample_unbounded_theorem1`
+  exhibits an instance on `ℝ¹ × ℝ¹` where all stated hypotheses hold (`∇f` is globally Lipschitz,
+  `C₁ = [2, ∞)` and `C₂ = {1}` are closed, nonempty, convex, and semialgebraic, and Condition (9)
+  holds) yet `totalObj` has no critical point. Adding
+  `Bornology.IsBounded (Set.range fun k ↦ (s k, π k))` (automatic when `C₁, C₂` are compact, as
+  in Section IV-B) restores Theorem 1 (`tr_bc_vmfb_converges_to_critical`). Moreover,
+  `counterexample_unguarded_lipConst2_zero` verifies that taking the unguarded norm-squared
+  Lipschitz constant `‖H ∘ convKernelOp s‖²` (`Λ_min = 0`) vanishes at `s = 0 ∈ [0, 100]¹`,
+  violating `0 < lam_lo ≤ Λ₂(s_k)` in `supplementary_final.tex` Lemma 1 (`line 136`), whereas
+  safeguarding with any `Λ_min > 0` yields valid Lipschitz constants satisfying Lemma 1.
+* **Step-size condition `1 ≤ γ_s` / `1 ≤ γ_π` for exact majorant minimizers (`main.tex:332,349`)**:
+  `main.tex` Algorithm 1 (`line 264`) allows step sizes `γ_{s,k}, γ_{π,k} ∈ [γ_min, 2 - γ_bar]`,
+  yet `main.tex:332` and `main.tex:349` assert that any exact minimizer over `C₁` (resp. `C₂`) of
+  the quadratic majorant in Eq. (14) (resp. Eq. (18)) satisfies the inexact subproblem
+  condition Eq. (17) (resp. Eq. (19)). This holds for `1 ≤ γ_s` and `1 ≤ γ_π` (including the
+  paper's choice `γ = 1.9` in Section IV-B) and fails when `γ < 1`
+  (`counterexample_exact_majorant_minimizer_lt_one`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -194,10 +209,10 @@ theorem tr_bc_vmfb_converges_to_critical {N L : ℕ}
       ∃ w ∈ VariationalAnalysis.limitingSubdiff φ (z (k + 1)), ‖w‖ ≤ b * ‖z (k + 1) - z k‖ := by
     refine ⟨|κ₁| * Real.sqrt lam_hi + M + |lam| * (K_spoq : ℝ) +
       |κ₂| * Real.sqrt lam_hi + M + 1, by positivity, fun k ↦ ?_⟩
-    rcases (hseq.2.2 k).1 with ⟨i, _, _, _, hs_sol⟩
-    have hπ_sol := (hseq.2.2 k).2
-    rcases hs_sol with ⟨hs1_mem, _, r₁, hr₁_cone, hr₁_norm⟩
-    rcases hπ_sol with ⟨hπ1_mem, _, r₂, hr₂_cone, hr₂_norm⟩
+    rcases ((isTRBCVMFBSeq_iff.mp hseq).2.2 k).1 with ⟨i, _, _, _, hs_sol⟩
+    have hπ_sol := ((isTRBCVMFBSeq_iff.mp hseq).2.2 k).2
+    rcases isSignalSubproblemSol_iff.mp hs_sol with ⟨hs1_mem, _, r₁, hr₁_cone, hr₁_norm⟩
+    rcases isKernelSubproblemSol_iff.mp hπ_sol with ⟨hπ1_mem, _, r₂, hr₂_cone, hr₂_norm⟩
     let w : EuclideanSpace ℝ (Fin N) × EuclideanSpace ℝ (Fin L) →L[ℝ] ℝ :=
       (innerSL ℝ (grad1SmoothObj H y lam p q α β η (s (k + 1)) (π (k + 1)) + r₁)).comp
           (ContinuousLinearMap.fst ℝ (EuclideanSpace ℝ (Fin N)) (EuclideanSpace ℝ (Fin L))) +
@@ -225,7 +240,9 @@ theorem tr_bc_vmfb_converges_to_critical {N L : ℕ}
       calc mmNorm (lipConst1 Λ_min H (π k)) lam p q α β η
             (trRadius I_max θ q (s k) i) (s k) (s (k + 1) - s k)
           = Real.sqrt (mmNormSq (lipConst1 Λ_min H (π k)) lam p q α β η
-              (trRadius I_max θ q (s k) i) (s k) (s (k + 1) - s k)) := rfl
+              (trRadius I_max θ q (s k) i) (s k) (s (k + 1) - s k)) := by
+            rw [← mmNorm_sq (lipConst1_pos hΛ_min H _) hlam hp hq hα hβ hη hρ_nn,
+              Real.sqrt_sq (mmNorm_nonneg _ _ _ _ _ _ _ _ _ _)]
         _ ≤ Real.sqrt (lam_hi * ‖s (k + 1) - s k‖ ^ 2) := Real.sqrt_le_sqrt hsq
         _ = Real.sqrt lam_hi * ‖s (k + 1) - s k‖ := by
             rw [Real.sqrt_mul hlam_hi_pos.le, Real.sqrt_sq (norm_nonneg _)]
@@ -512,11 +529,12 @@ theorem isSignalSubproblemSol_of_isMinOn_majorant {N L : ℕ}
     linarith
   have hsol1 := isSignalSubproblemSol_of_weighted_vi hΛ₁ hlam hp hq hα hβ hη hρ
     zero_lt_one hw_pos hC₁ hsk hw_le (by simpa using hκ) hs' hvi
-  refine ⟨hsol1.1, ?_, hsol1.2.2⟩
+  have hsol1' := isSignalSubproblemSol_iff.mp hsol1
+  refine isSignalSubproblemSol_iff.mpr ⟨hsol1'.1, ?_, hsol1'.2.2⟩
   have hinv_le : γ_s⁻¹ ≤ 1 := inv_le_one_of_one_le₀ hγ
   have hsq_nn : 0 ≤ mmNormSq Λ₁ lam p q α β η ρ sk (s' - sk) :=
     mmNormSq_nonneg hΛ₁ hlam hp hq hα hβ hη hρ sk (s' - sk)
-  have h1 := hsol1.2.1
+  have h1 := hsol1'.2.1
   rw [inv_one, one_mul] at h1
   nlinarith
 
@@ -588,10 +606,11 @@ theorem isKernelSubproblemSol_of_isMinOn_majorant {N L : ℕ}
     have hneg_quad : t * c + (1 / 2) * t ^ 2 * qv < 0 := by nlinarith
     linarith
   have hsol1 := isKernelSubproblemSol_of_vi hΛ₂ zero_lt_one (by simpa using hκ) hC₂ hπk hπ' hvi
-  refine ⟨hsol1.1, ?_, hsol1.2.2⟩
+  have hsol1' := isKernelSubproblemSol_iff.mp hsol1
+  refine isKernelSubproblemSol_iff.mpr ⟨hsol1'.1, ?_, hsol1'.2.2⟩
   have hinv_le : γ_π⁻¹ ≤ 1 := inv_le_one_of_one_le₀ hγ
   have hsq_nn : 0 ≤ Λ₂ * ‖π' - πk‖ ^ 2 := mul_nonneg hΛ₂.le (sq_nonneg _)
-  have h1 := hsol1.2.1
+  have h1 := hsol1'.2.1
   rw [inv_one, one_mul] at h1
   nlinarith
 
@@ -839,7 +858,7 @@ theorem counterexample_unbounded_theorem1 :
                 (WithLp.toLp 2 (fun _ : Fin 1 ↦ 1)))
               (trRadius 1 (1 / 2) 3 (s k) 1) 1 κ₁ {u | 2 ≤ u 0} (s k)
               (WithLp.toLp 2 (fun _ : Fin 1 ↦ 1)) s' :=
-          ⟨s', hs'_sol.1, hs'_tr, hs'_sol⟩
+          ⟨s', (isSignalSubproblemSol_iff.mp hs'_sol).1, hs'_tr, hs'_sol⟩
         change (if h : _ then Classical.choose h else s k) ∈ _
         split_ifs with h
         · exact (Classical.choose_spec h).1
@@ -857,7 +876,7 @@ theorem counterexample_unbounded_theorem1 :
       have hπ1 : π (k + 1) 0 = 1 := by simp [π]
       rw [PiLp.inner_apply, Fin.sum_univ_one]
       simp only [PiLp.sub_apply, hπ0, hπ1, hz0, sub_self, inner_zero_right, le_refl]
-    refine ⟨κ₁, κ₂, s, π, hκ₁, hκ₂, ⟨by simp [s], by simp [π], fun k ↦ ?_⟩,
+    refine ⟨κ₁, κ₂, s, π, hκ₁, hκ₂, isTRBCVMFBSeq_iff.mpr ⟨by simp [s], by simp [π], fun k ↦ ?_⟩,
       fun ⟨zHat, _, hcrit⟩ ↦ hno_crit zHat hcrit⟩
     refine ⟨⟨1, le_rfl, le_rfl, ?_⟩, hπ_sol k⟩
     obtain ⟨s', hs'_tr, hs'_sol⟩ := hex_step (s k) (hs_mem k)
@@ -867,14 +886,14 @@ theorem counterexample_unbounded_theorem1 :
           0 1 1 3 1 1 1
           (lipConst1 1 (0 : EuclideanSpace ℝ (Fin 1) →L[ℝ] EuclideanSpace ℝ (Fin 1)) (π k))
           (trRadius 1 (1 / 2) 3 (s k) 1) 1 κ₁ {u | 2 ≤ u 0} (s k) (π k) s' :=
-      ⟨s', hs'_sol.1, hs'_tr, hs'_sol⟩
+      ⟨s', (isSignalSubproblemSol_iff.mp hs'_sol).1, hs'_tr, hs'_sol⟩
     change (if h : _ then Classical.choose h else s k) ∈ _ ∧
       IsSignalSubproblemSol _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
         (if h : _ then Classical.choose h else s k)
     split_ifs with h
     · exact (Classical.choose_spec h).2
     · exact absurd hex h
-  exact ⟨Or.inl (by norm_num), hC₁_closed, hC₁_conv, hC₁_ne, hC₁_sa,
+  exact ⟨spoqCondition_iff.mpr (Or.inl (by norm_num)), hC₁_closed, hC₁_conv, hC₁_ne, hC₁_sa,
     hC₂_closed, hC₂_conv, hC₂_ne, hC₂_sa, hlip, hno_crit, hex_seq⟩
 
 end CounterexampleTheorem1
@@ -889,12 +908,12 @@ def boxSet (N : ℕ) (a b : ℝ) : Set (EuclideanSpace ℝ (Fin N)) :=
 
 /-- Definitional unfolding of `boxSet`. -/
 theorem boxSet_def (N : ℕ) (a b : ℝ) :
-    boxSet N a b = {s : EuclideanSpace ℝ (Fin N) | ∀ n : Fin N, a ≤ s n ∧ s n ≤ b} := rfl
+    boxSet N a b = {s : EuclideanSpace ℝ (Fin N) | ∀ n : Fin N, a ≤ s n ∧ s n ≤ b} := by rfl
 
 /-- Membership characterization for `boxSet`. -/
 @[simp, grind =]
 theorem mem_boxSet_iff {N : ℕ} {a b : ℝ} {s : EuclideanSpace ℝ (Fin N)} :
-    s ∈ boxSet N a b ↔ ∀ n : Fin N, a ≤ s n ∧ s n ≤ b := Iff.rfl
+    s ∈ boxSet N a b ↔ ∀ n : Fin N, a ≤ s n ∧ s n ≤ b := by exact Iff.rfl
 
 /-- Closedness of `boxSet N a b`. -/
 theorem isClosed_boxSet (N : ℕ) (a b : ℝ) : IsClosed (boxSet N a b) := by
@@ -962,12 +981,12 @@ def boxClampProj {N : ℕ} (a b : ℝ) (x : EuclideanSpace ℝ (Fin N)) :
 
 /-- Definitional unfolding of `boxClampProj`. -/
 theorem boxClampProj_def {N : ℕ} (a b : ℝ) (x : EuclideanSpace ℝ (Fin N)) :
-    boxClampProj a b x = WithLp.toLp 2 fun n : Fin N ↦ max a (min b (x n)) := rfl
+    boxClampProj a b x = WithLp.toLp 2 fun n : Fin N ↦ max a (min b (x n)) := by rfl
 
 /-- Coordinate evaluation of `boxClampProj`. -/
 @[simp, grind =]
 theorem boxClampProj_apply {N : ℕ} (a b : ℝ) (x : EuclideanSpace ℝ (Fin N)) (n : Fin N) :
-    boxClampProj a b x n = max a (min b (x n)) := rfl
+    boxClampProj a b x n = max a (min b (x n)) := by rfl
 
 /-- Feasibility of `boxClampProj a b x` in `boxSet N a b` whenever `a ≤ b`. -/
 theorem boxClampProj_mem {N : ℕ} {a b : ℝ} (hab : a ≤ b) (x : EuclideanSpace ℝ (Fin N)) :
@@ -1049,13 +1068,13 @@ def unitSimplexSet (L : ℕ) : Set (EuclideanSpace ℝ (Fin L)) :=
 
 /-- Definitional unfolding of `unitSimplexSet`. -/
 theorem unitSimplexSet_def (L : ℕ) :
-    unitSimplexSet L = BoxProjection.uniformBoxSimplexSet 0 1 1 := rfl
+    unitSimplexSet L = BoxProjection.uniformBoxSimplexSet 0 1 1 := by rfl
 
 /-- Membership characterization for `unitSimplexSet`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_unitSimplexSet_iff {L : ℕ} {π : EuclideanSpace ℝ (Fin L)} :
-    π ∈ unitSimplexSet L ↔ (∀ l : Fin L, 0 ≤ π l ∧ π l ≤ 1) ∧ ∑ l : Fin L, π l = 1 :=
-  Iff.rfl
+    π ∈ unitSimplexSet L ↔ (∀ l : Fin L, 0 ≤ π l ∧ π l ≤ 1) ∧ ∑ l : Fin L, π l = 1 := by
+  exact Iff.rfl
 
 /-- Equivalent `main.tex` Section IV-B characterization of the unit simplex
 `C₂ = {π ∈ [0, +∞)^L | ∑_ℓ π_ℓ = 1}` (the upper bound `π_ℓ ≤ 1` is redundant). -/
@@ -1303,5 +1322,173 @@ theorem exists_intended_domain_pendantss_convergence_witness :
     tr_bc_vmfb_trend_converges _ y hlim, hsHat, hpiHat, hcrit⟩
 
 end BoxAndSimplex
+
+/-! ### Section 4: Sharpness Counterexample for `1 ≤ γ_s` / `1 ≤ γ_π` -/
+
+section SafeguardCounterexamples
+
+/-- Sharpness counterexample for `1 ≤ γ_s` / `1 ≤ γ_π` in
+`isSignalSubproblemSol_of_isMinOn_majorant` and `isKernelSubproblemSol_of_isMinOn_majorant`
+(`main.tex:332,349`, Eqs. (14), (17), (18), (19)): on `C₁ = [0, 100]¹` and `C₂ = Δ₂`, with
+`H = Id₁`, `y = (1)`, SOOT parameters `(1, 2, 1/2, 1, 1)` satisfying `SpoqCondition`, and
+`γ_s = γ_π = 1/2 ∈ (0, 2)`:
+1. `s' = (1/4)` minimizes the Eq. (14) majorant over `C₁` at `s_k = (0)` with `Λ₁ = 1`, yet fails
+   Eq. (17) (`IsSignalSubproblemSol`) for every `κ₁ : ℝ`.
+2. `π' = (1/2, 1/2)` minimizes the Eq. (18) majorant over `C₂` at `s_next = (1)`, `π_k = (0, 1)`
+   with `Λ₂ = 1`, yet fails Eq. (19) (`IsKernelSubproblemSol`) for every `κ₂ : ℝ`. -/
+theorem counterexample_exact_majorant_minimizer_lt_one :
+    let H := ContinuousLinearMap.id ℝ (EuclideanSpace ℝ (Fin 1))
+    let y : EuclideanSpace ℝ (Fin 1) := WithLp.toLp 2 ![1]
+    let C₁ : Set (EuclideanSpace ℝ (Fin 1)) := boxSet 1 0 100
+    let sk : EuclideanSpace ℝ (Fin 1) := 0
+    let πk₁ : EuclideanSpace ℝ (Fin 1) := WithLp.toLp 2 ![1]
+    let s' : EuclideanSpace ℝ (Fin 1) := WithLp.toLp 2 ![1 / 4]
+    let Λ₁ : ℝ := lipConst1 1 H πk₁
+    let C₂ : Set (EuclideanSpace ℝ (Fin 2)) := unitSimplexSet 2
+    let s_next : EuclideanSpace ℝ (Fin 1) := WithLp.toLp 2 ![1]
+    let πk₂ : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![0, 1]
+    let π' : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![1 / 2, 1 / 2]
+    let Λ₂ : ℝ := lipConst2 2 1 H s_next
+    SpoqCondition 1 2 (1 / 2) 1 1 ∧
+      sk ∈ C₁ ∧ s' ∈ C₁ ∧ πk₁ ∈ unitSimplexSet 1 ∧ Λ₁ = 1 ∧
+      IsMinOn (fun s ↦ smoothObj H y 1 1 2 (1 / 2) 1 1 sk πk₁ +
+        inner ℝ (grad1SmoothObj H y 1 1 2 (1 / 2) 1 1 sk πk₁) (s - sk) +
+        (1 / 2) * mmNormSq Λ₁ 1 1 2 (1 / 2) 1 1 0 sk (s - sk)) C₁ s' ∧
+      (∀ κ₁ : ℝ, ¬ IsSignalSubproblemSol H y 1 1 2 (1 / 2) 1 1 Λ₁ 0 (1 / 2) κ₁ C₁ sk πk₁ s') ∧
+      πk₂ ∈ C₂ ∧ π' ∈ C₂ ∧ Λ₂ = 1 ∧
+      IsMinOn (fun π ↦ dataFidelity H y s_next πk₂ +
+        inner ℝ (grad2DataFidelity H y s_next πk₂) (π - πk₂) +
+        (Λ₂ / 2) * ‖π - πk₂‖ ^ 2) C₂ π' ∧
+      (∀ κ₂ : ℝ, ¬ IsKernelSubproblemSol H y Λ₂ (1 / 2) κ₂ C₂ s_next πk₂ π') := by
+  dsimp only
+  set H := ContinuousLinearMap.id ℝ (EuclideanSpace ℝ (Fin 1))
+  set y : EuclideanSpace ℝ (Fin 1) := WithLp.toLp 2 ![1]
+  set sk : EuclideanSpace ℝ (Fin 1) := 0
+  set πk₁ : EuclideanSpace ℝ (Fin 1) := WithLp.toLp 2 ![1]
+  set s' : EuclideanSpace ℝ (Fin 1) := WithLp.toLp 2 ![1 / 4]
+  set s_next : EuclideanSpace ℝ (Fin 1) := WithLp.toLp 2 ![1]
+  set πk₂ : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![0, 1]
+  set π' : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![1 / 2, 1 / 2]
+  have hcond : SpoqCondition 1 2 (1 / 2) 1 1 := spoqCondition_iff.mpr (Or.inr ⟨rfl, by
+    rw [Real.rpow_one, show (1 - 2 : ℝ) = -(1 : ℝ) by norm_num, Real.rpow_neg (by norm_num)]
+    norm_num⟩)
+  have hsk_mem : sk ∈ boxSet 1 0 100 := fun _ ↦ ⟨le_rfl, by simp [sk]⟩
+  have hs'_mem : s' ∈ boxSet 1 0 100 := fun n ↦ by
+    fin_cases n; simp only [s']; constructor <;> norm_num
+  have hπk₁_mem : πk₁ ∈ unitSimplexSet 1 := ⟨fun l ↦ by fin_cases l; simp [πk₁], by simp [πk₁]⟩
+  have hconv_id : convSignalOp πk₁ = H := by
+    ext x i; fin_cases i; simp [convSignalOp_apply, convZeroPad_apply, πk₁, H]
+  have hΛ₁_eq : lipConst1 1 H πk₁ = 1 := by
+    rw [lipConst1_def, hconv_id, ContinuousLinearMap.comp_id, ContinuousLinearMap.norm_id]; norm_num
+  have hgrad1_eq : grad1SmoothObj H y 1 1 2 (1 / 2) 1 1 sk πk₁ = WithLp.toLp 2 ![-1] := by
+    rw [grad1SmoothObj_def, gradSpoqPenalty_zero, smul_zero, add_zero, grad1DataFidelity_def,
+      hconv_id, ContinuousLinearMap.comp_id, ContinuousLinearMap.adjoint_id,
+      ContinuousLinearMap.id_apply, convZeroPad_zero_right, zero_sub, map_neg,
+      ContinuousLinearMap.id_apply]
+    ext i; fin_cases i; simp [y]
+  have hchi : chiQ 2 1 0 = 1 := by rw [chiQ_def]; norm_num
+  have hw0 : mmDiagWeight 1 1 1 2 (1 / 2) 1 1 0 sk 0 = 4 := by
+    rw [mmDiagWeight_def, hchi, show sk = (0 : EuclideanSpace ℝ (Fin 1)) from rfl,
+      ellPAlphaPow_zero 1 (1 / 2) (by norm_num)]
+    simp only [PiLp.zero_apply, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow,
+      zero_add, Real.rpow_one, one_mul, div_one]
+    rw [show ((1 / 2 : ℝ) ^ 2) ^ ((1 : ℝ) / 2 - 1) = 2 by
+      rw [show (1 : ℝ) / 2 - 1 = -(1 / 2 : ℝ) by norm_num, Real.rpow_neg (by positivity),
+        ← Real.sqrt_eq_rpow, Real.sqrt_sq (by norm_num)]; norm_num]
+    norm_num
+  have hsig_val : ∀ s : EuclideanSpace ℝ (Fin 1),
+      inner ℝ (grad1SmoothObj H y 1 1 2 (1 / 2) 1 1 sk πk₁) (s - sk) +
+        (1 / 2) * mmNormSq (lipConst1 1 H πk₁) 1 1 2 (1 / 2) 1 1 0 sk (s - sk) =
+      2 * (s 0) ^ 2 - s 0 := fun s ↦ by
+    rw [hΛ₁_eq, hgrad1_eq, mmNormSq_def, PiLp.inner_apply, Fin.sum_univ_one, Fin.sum_univ_one, hw0]
+    simp only [RCLike.inner_apply, conj_trivial, sk, sub_zero, Matrix.cons_val_zero]
+    ring
+  have hs'_min : IsMinOn (fun s ↦ smoothObj H y 1 1 2 (1 / 2) 1 1 sk πk₁ +
+      inner ℝ (grad1SmoothObj H y 1 1 2 (1 / 2) 1 1 sk πk₁) (s - sk) +
+      (1 / 2) * mmNormSq (lipConst1 1 H πk₁) 1 1 2 (1 / 2) 1 1 0 sk (s - sk))
+      (boxSet 1 0 100) s' := fun s _ ↦ by
+    rw [Set.mem_ofPred_eq]; dsimp only
+    rw [add_assoc, add_assoc, hsig_val s', hsig_val s]
+    have hsq : 0 ≤ 2 * (s 0 - 1 / 4) ^ 2 := by positivity
+    have hs'0 : s' 0 = 1 / 4 := rfl
+    rw [hs'0]; linarith
+  have hs'_not_sol : ∀ κ₁ : ℝ, ¬ IsSignalSubproblemSol H y 1 1 2 (1 / 2) 1 1
+      (lipConst1 1 H πk₁) 0 (1 / 2) κ₁ (boxSet 1 0 100) sk πk₁ s' := by
+    intro κ₁ hsol; have hdesc := (isSignalSubproblemSol_iff.mp hsol).2.1
+    rw [hΛ₁_eq, hgrad1_eq, mmNormSq_def, PiLp.inner_apply, Fin.sum_univ_one, Fin.sum_univ_one,
+      hw0] at hdesc
+    simp only [RCLike.inner_apply, conj_trivial, sk, sub_zero, Matrix.cons_val_zero] at hdesc
+    have hs'0 : s' 0 = 1 / 4 := rfl
+    rw [hs'0] at hdesc; norm_num at hdesc
+  have hπk₂_mem : πk₂ ∈ unitSimplexSet 2 :=
+    ⟨fun l ↦ by fin_cases l <;> simp [πk₂], by simp [Fin.sum_univ_two, πk₂]⟩
+  have hπ'_mem : π' ∈ unitSimplexSet 2 :=
+    ⟨fun l ↦ by fin_cases l <;> simp [π'] <;> norm_num, by simp [Fin.sum_univ_two, π']; norm_num⟩
+  have hconv_s_next : ∀ π : EuclideanSpace ℝ (Fin 2), convZeroPad π s_next = WithLp.toLp 2 ![π 0] :=
+    fun π ↦ by ext i; fin_cases i; simp [convZeroPad_apply, Fin.sum_univ_two, s_next]
+  have hΛ₂_eq : lipConst2 2 1 H s_next = 1 := by
+    have hop_le : ‖H.comp (convKernelOp (L := 2) s_next)‖ ≤ 1 :=
+      ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun π ↦ by
+        rw [one_mul, ContinuousLinearMap.comp_apply, ContinuousLinearMap.id_apply,
+          convKernelOp_apply, hconv_s_next]
+        refine le_of_sq_le_sq ?_ (norm_nonneg _)
+        rw [EuclideanSpace.real_norm_sq_eq, EuclideanSpace.real_norm_sq_eq,
+          Fin.sum_univ_one, Fin.sum_univ_two]
+        simp [sq_nonneg]
+    have hop_ge : 1 ≤ ‖H.comp (convKernelOp (L := 2) s_next)‖ := by
+      let e0 : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![1, 0]
+      have he0 : ‖e0‖ = 1 := by
+        rw [← Real.sqrt_sq (norm_nonneg _), EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_two]
+        simp [e0]
+      have himg : ‖(H.comp (convKernelOp (L := 2) s_next)) e0‖ = 1 := by
+        rw [ContinuousLinearMap.comp_apply, ContinuousLinearMap.id_apply, convKernelOp_apply,
+          hconv_s_next, ← Real.sqrt_sq (norm_nonneg _), EuclideanSpace.real_norm_sq_eq]
+        simp [e0]
+      have hle := (H.comp (convKernelOp (L := 2) s_next)).le_opNorm e0
+      rwa [he0, himg, mul_one] at hle
+    rw [lipConst2_def, le_antisymm hop_le hop_ge]; norm_num
+  have hgrad2_eq : grad2DataFidelity H y s_next πk₂ = WithLp.toLp 2 ![-1, 0] := by
+    ext i
+    let ei : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 (Pi.single i (1 : ℝ))
+    have hi : grad2DataFidelity H y s_next πk₂ i =
+        inner ℝ (grad2DataFidelity H y s_next πk₂) ei := by
+      simp [ei, PiLp.inner_apply]
+    rw [hi, grad2DataFidelity_def, ContinuousLinearMap.adjoint_inner_left,
+      ContinuousLinearMap.comp_apply, ContinuousLinearMap.id_apply, convKernelOp_apply,
+      hconv_s_next πk₂, hconv_s_next ei,
+      ContinuousLinearMap.id_apply, show πk₂ 0 = 0 from rfl]
+    fin_cases i <;> rw [PiLp.inner_apply, Fin.sum_univ_one] <;>
+      simp [ei, y]
+  have hker_val : ∀ π ∈ unitSimplexSet 2,
+      inner ℝ (grad2DataFidelity H y s_next πk₂) (π - πk₂) +
+        (lipConst2 2 1 H s_next / 2) * ‖π - πk₂‖ ^ 2 = (π 0) ^ 2 - π 0 := by
+    intro π hπ
+    have hsum1 : π 0 + π 1 = 1 := by have hs := hπ.2; rwa [Fin.sum_univ_two] at hs
+    rw [hΛ₂_eq, hgrad2_eq, PiLp.inner_apply, EuclideanSpace.real_norm_sq_eq,
+      Fin.sum_univ_two, Fin.sum_univ_two]
+    simp only [RCLike.inner_apply, conj_trivial, PiLp.sub_apply, πk₂,
+      Matrix.cons_val_zero, Matrix.cons_val_one]
+    have h1 : π 1 - 1 = -π 0 := by linarith
+    rw [h1]; ring
+  have hπ'_min : IsMinOn (fun π ↦ dataFidelity H y s_next πk₂ +
+      inner ℝ (grad2DataFidelity H y s_next πk₂) (π - πk₂) +
+      (lipConst2 2 1 H s_next / 2) * ‖π - πk₂‖ ^ 2) (unitSimplexSet 2) π' := fun π hπ ↦ by
+    rw [Set.mem_ofPred_eq]; dsimp only
+    rw [add_assoc, add_assoc, hker_val π' hπ'_mem, hker_val π hπ]
+    have hsq : 0 ≤ (π 0 - 1 / 2) ^ 2 := sq_nonneg _
+    have hπ'0 : π' 0 = 1 / 2 := rfl
+    rw [hπ'0]; linarith
+  have hπ'_not_sol : ∀ κ₂ : ℝ, ¬ IsKernelSubproblemSol H y (lipConst2 2 1 H s_next)
+      (1 / 2) κ₂ (unitSimplexSet 2) s_next πk₂ π' := by
+    intro κ₂ hsol; have hdesc := (isKernelSubproblemSol_iff.mp hsol).2.1
+    rw [hΛ₂_eq, hgrad2_eq, PiLp.inner_apply, EuclideanSpace.real_norm_sq_eq,
+      Fin.sum_univ_two, Fin.sum_univ_two] at hdesc
+    simp only [RCLike.inner_apply, conj_trivial, PiLp.sub_apply, πk₂, π',
+      Matrix.cons_val_zero, Matrix.cons_val_one] at hdesc
+    norm_num at hdesc
+  exact ⟨hcond, hsk_mem, hs'_mem, hπk₁_mem, hΛ₁_eq, hs'_min, hs'_not_sol,
+    hπk₂_mem, hπ'_mem, hΛ₂_eq, hπ'_min, hπ'_not_sol⟩
+
+end SafeguardCounterexamples
 
 end Papers.arxiv_2301_01514

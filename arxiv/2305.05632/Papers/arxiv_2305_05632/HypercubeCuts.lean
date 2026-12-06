@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Benedek Kovács, Zoltán Lóránt Nagy,
-   "Avoiding intersections of given size in finite affine spaces AG(n,2)", arXiv:2305.05632,
+   "Avoiding intersections of given size in finite affine spaces AG(n,2)", arXiv:2305.05632v3,
    https://arxiv.org/abs/2305.05632, DOI: https://doi.org/10.1016/j.jcta.2024.105959. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -56,19 +56,22 @@ used in the additive-energy analysis over $\mathbb{F}_2^n$ under standard Lean a
 
 ## Source correspondence
 
-* `arXiv:2305.05632` (`main.tex`):
-  * Graph edge and cut counts (`main.tex`, line 276) and hypercube graph $Q_n$:
+* `arXiv:2305.05632v3` (`main.tex`):
+  * Graph edge and cut counts (`main.tex`, lines 281, 724–726, 737) and hypercube graph $Q_n$:
     `graphEdgeCount`, `graphCutEdgeCount`, `hypercubeF2`,
     `hypercubeF2Iso`, `two_mul_edgeCount_add_cutEdgeCount`, `cutEdgeCount_hypercubeF2_eq_sum`.
-  * Cumulative binary digit sum $\Psi$: `psi`, `psi_two_pow`, `psi_two_pow_add`,
-    `two_mul_psi_le_mul`, `psi_add_le`, `sum_psi_le_psi_sum`.
-  * `\label{Hart1}`: `hart_edgeCount_le_psi`, `hart_edgeCount_initial_eq_psi`.
-  * `\label{Hart2}`: `hart_cutEdgeCount_ge`, `hart_cutEdgeCount_add_two_mul_psi_ge`,
-    `hart_cutEdgeCount_initial_eq`.
-  * `\label{cutcrossing_edges}`: `two_pow_mul_sub_le_sub_two_mul_psi`, `cutcrossing_edges`.
-  * `\label{cutcrossing_edges_2}`: `multiHypercubeF2`, `cutcrossing_edges_multi_sum`,
-    `cutcrossing_edges_2`.
-  * `\label{sumofsquaresbound}`: `sum_sq_le_of_bounded_and_large_count`.
+  * Cumulative binary digit sum $\Psi$ (Definition 5.6, `main.tex`, lines 728–730): `psi`,
+    `psi_two_pow`, `psi_two_pow_add`, `two_mul_psi_le_mul`, `psi_add_le`, `sum_psi_le_psi_sum`.
+  * Lemma 5.7 (`Hart1`, `main.tex`, lines 734–736):
+    `hart_edgeCount_le_psi`, `hart_edgeCount_initial_eq_psi`.
+  * Corollary 5.8 (`Hart2`, `main.tex`, lines 739–741): `hart_cutEdgeCount_ge`,
+    `hart_cutEdgeCount_add_two_mul_psi_ge`, `hart_cutEdgeCount_initial_eq`.
+  * Proposition 5.9 (`cutcrossing_edges`, `main.tex`, lines 745–760):
+    `two_pow_mul_sub_le_sub_two_mul_psi`, `cutcrossing_edges`.
+  * Proposition 5.10 (`cutcrossing_edges_2`, `main.tex`, lines 764–789): `multiHypercubeF2`,
+    `cutcrossing_edges_multi_sum`, `cutcrossing_edges_2`.
+  * Lemma 5.12 (`sumofsquaresbound`, `main.tex`, lines 813–822):
+    `sum_sq_le_of_bounded_and_large_count`.
 
 ## Formalization Notes
 

@@ -10,48 +10,56 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2310_17039.ChebyshevLaw
-public import Papers.arxiv_2310_17039.InvariantMeasure
-public import Papers.arxiv_2310_17039.ModeExpansion
 public import Mathlib.Analysis.Asymptotics.Defs
 public import Mathlib.MeasureTheory.Function.ConvergenceInDistribution
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import PaperLib.Probability.Distributions.EquilibriumArcsine
+public import Papers.arxiv_2310_17039.TransformedDensity
 
-import PaperLib.Probability.Distributions.Scheffe
 import Mathlib.Analysis.Asymptotics.Lemmas
 import Mathlib.Analysis.Normed.Group.FunctionSeries
 import Mathlib.Analysis.Normed.Group.Tannery
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.Topology.Algebra.Polynomial
+import PaperLib.Probability.Distributions.Scheffe
+import Papers.arxiv_2310_17039.ChebyshevLaw
+import Papers.arxiv_2310_17039.InvariantMeasure
+import Papers.arxiv_2310_17039.ModeExpansion
+import Papers.arxiv_2310_17039.Preliminaries
 import TauCeti.Probability.Density
 import TauCeti.Probability.Distributions.Arcsine.Basic
 
 /-!
 # Limiting Arcsine Distribution and Quadratic Convergence Rate of `T_k(X)`
 
-This module establishes the main convergence theorem (`\label{eq:cheb_series}`, Section 3,
-lines 86–97) and the quadratic asymptotic error bound (`\mathcal{O}(1/k^2)`, Section 3.1,
+This module establishes the main convergence theorem (Theorem 3.1, Eq. (3.1), Section 3,
+lines 86–97) and the two-term asymptotic error expansion (`O(1/k^2)`, Section 3.1,
 lines 122–132) of Javier Chico Vázquez and Andrew J. Horning, *The limiting distribution of a
 random variable transformed by Chebyshev Polynomials* (`arXiv:2310.17039`).
 
 ## Main declarations
 
-- `Papers.«arxiv-2310.17039».tendsto_chebyshevSumEven`: convergence $S_{2m}(z) \to \frac{1}{\pi}$
+- `Papers.arxiv_2310_17039.tendsto_chebyshevSumEven`: convergence $S_{2m}(z) \to \frac{1}{\pi}$
   as $m \to \infty$ for every $z \in (-1, 1)$ (Section 5, lines 191–227).
-- `Papers.«arxiv-2310.17039».tendsto_chebyshevSum`: convergence $S_k(z) \to \frac{1}{\pi}$ across
+- `Papers.arxiv_2310_17039.tendsto_chebyshevSum`: convergence $S_k(z) \to \frac{1}{\pi}$ across
   all $k \to \infty$ (both even and odd degrees) for every $z \in (-1, 1)$.
-- `Papers.«arxiv-2310.17039».tendsto_chebyshevTransformedPDFReal`: pointwise convergence of the
+- `Papers.arxiv_2310_17039.tendsto_chebyshevTransformedPDFReal`: pointwise convergence of the
   density $f_k(z) \to \mathrm{equilibriumArcsineDensity}(z)$ for all $z \in \mathbb{R}$.
-- `Papers.«arxiv-2310.17039».tendsto_probabilityMeasure_chebyshevT`: weak convergence of the
+- `Papers.arxiv_2310_17039.tendsto_probabilityMeasure_chebyshevT`: weak convergence of the
   pushforward laws $\mathbb{P}_{T_k(X)}$ to `ProbabilityTheory.equilibriumArcsineProbMeasure`
   via Scheffé's theorem.
-- `Papers.«arxiv-2310.17039».tendstoInDistribution_chebyshevT`: main theorem
-  (`\label{eq:cheb_series}`) that $T_k(X)$ converges in distribution to a random variable $\Gamma$
+- `Papers.arxiv_2310_17039.tendstoInDistribution_chebyshevT`: Theorem 3.1
+  (Eq. (3.1)) that $T_k(X)$ converges in distribution to a random variable $\Gamma$
   with law `ProbabilityTheory.equilibriumArcsineMeasure`.
-- `Papers.«arxiv-2310.17039».tendstoInDistribution_chebyshevT_shifted_beta`: specialization to
+- `Papers.arxiv_2310_17039.tendstoInDistribution_chebyshevT_shifted_beta`: specialization to
   $\Gamma = 2Y - 1$ for $Y \sim \mathrm{Beta}(1/2, 1/2)$ (Section 3, line 96).
-- `Papers.«arxiv-2310.17039».asymptotic_chebyshevSumEven`: quadratic asymptotic rate
+- `Papers.arxiv_2310_17039.asymptotic_chebyshevSumEven`: quadratic asymptotic rate
   $S_{2m}(z) - \frac{1}{\pi} = \mathcal{O}((2m)^{-2})$ under summable second Chebyshev moments
   (Section 3.1, lines 122–132).
+- `Papers.arxiv_2310_17039.asymptotic_chebyshevSumEven_two_term` and
+  `Papers.arxiv_2310_17039.asymptotic_chebyshevSumEven_two_term_cos_sq`: explicit two-term
+  asymptotic expansion for $S_{2m}(z)$ with $\mathcal{O}((2m)^{-4})$ remainder under summable
+  fourth Chebyshev moments (Section 3.1, lines 122–132).
 
 ## Source correspondence
 
@@ -87,6 +95,38 @@ private lemma abs_chebyshevLimitCoeff_le_two (l : ℕ) :
           div_le_div₀ (by norm_num) hnum zero_lt_one hden_pos
         _ = 2 := div_one 2
 
+private lemma tsum_mul_chebyshevLimitCoeff_eq {fX : ℝ → ℝ} {μ : ℕ → ℝ}
+    (hsum : Summable μ)
+    (hf_series : ∀ x ∈ Icc (-1 : ℝ) 1, fX x = ∑' l : ℕ, μ l * (T ℝ l).eval x)
+    (hf_int : ∫ x in (-1 : ℝ)..1, fX x = 1) :
+    ∑' l : ℕ,
+        μ l * ((1 / Real.pi) * (if l = 1 then 0 else ((-1 : ℝ) ^ l + 1) / (1 - (l : ℝ) ^ 2))) =
+      1 / Real.pi := by
+  let d : ℕ → ℝ := fun l ↦
+    μ l * (if l = 1 then 0 else ((-1 : ℝ) ^ l + 1) / (1 - (l : ℝ) ^ 2))
+  have hrew :
+      (fun l : ℕ ↦
+          μ l * ((1 / Real.pi) * (if l = 1 then 0 else ((-1 : ℝ) ^ l + 1) / (1 - (l : ℝ) ^ 2)))) =
+        fun l : ℕ ↦ (1 / Real.pi) * d l := by
+    ext l; dsimp [d]; ring
+  rw [hrew, tsum_mul_left]
+  have hsumm_d : Summable d := by
+    refine Summable.of_norm_bounded (g := fun l ↦ 2 * ‖μ l‖) (hsum.norm.mul_left 2) fun l ↦ ?_
+    dsimp [d]
+    rw [abs_mul, mul_comm 2]
+    exact mul_le_mul_of_nonneg_left (abs_chebyshevLimitCoeff_le_two l) (abs_nonneg _)
+  rw [← hsumm_d.sum_add_tsum_nat_add 2]
+  simp only [d, Finset.sum_range_succ, Finset.sum_range_zero, zero_add, Nat.cast_zero, ne_eq,
+    zero_ne_one, not_false_eq_true, ↓reduceIte, pow_zero, one_add_one_eq_two, zero_pow,
+    two_ne_zero, sub_zero, div_one, mul_zero, add_zero]
+  have htail : (∑' l : ℕ, μ (l + 2) *
+      (if l + 2 = 1 then 0 else ((-1 : ℝ) ^ (l + 2) + 1) / (1 - ((l + 2 : ℕ) : ℝ) ^ 2))) =
+      ∑' l : ℕ, μ (l + 2) * (((-1 : ℝ) ^ (l + 2) + 1) / (1 - ((l + 2 : ℕ) : ℝ) ^ 2)) := by
+    refine tsum_congr fun l ↦ ?_
+    have hne : l + 2 ≠ 1 := by omega
+    rw [ite_eq_right_iff.mpr (fun h ↦ absurd h hne)]
+  rw [htail, mul_comm (μ 0) 2, chebyshevNormalization_constraint hsum hf_series hf_int, mul_one]
+
 /-- Convergence of the even-degree branch sum `S_{2m}(z) → 1 / π` as `m → ∞` for every
 `z ∈ (-1, 1)` (Section 5, lines 191–227 of `arXiv:2310.17039`). -/
 theorem tendsto_chebyshevSumEven {fX : ℝ → ℝ} {μ : ℕ → ℝ}
@@ -108,28 +148,8 @@ theorem tendsto_chebyshevSumEven {fX : ℝ → ℝ} {μ : ℕ → ℝ}
       fun m : ℕ ↦ chebyshevSumEven fX m z := by
     filter_upwards [eventually_ge_atTop 1] with m hm
     exact (chebyshevSumEven_eq_tsum_modeSum hsum hf_series hm hz).symm
-  have htsum_val : ∑' l : ℕ, μ l * c l = 1 / Real.pi := by
-    let d : ℕ → ℝ := fun l ↦
-      μ l * (if l = 1 then 0 else ((-1 : ℝ) ^ l + 1) / (1 - (l : ℝ) ^ 2))
-    have hrew : (fun l : ℕ ↦ μ l * c l) = fun l : ℕ ↦ (1 / Real.pi) * d l := by
-      ext l; dsimp [c, d]; ring
-    rw [hrew, tsum_mul_left]
-    have hsumm_d : Summable d := by
-      refine Summable.of_norm_bounded (g := fun l ↦ 2 * ‖μ l‖) (hsum.norm.mul_left 2) fun l ↦ ?_
-      dsimp [d]
-      rw [abs_mul, mul_comm 2]
-      exact mul_le_mul_of_nonneg_left (abs_chebyshevLimitCoeff_le_two l) (abs_nonneg _)
-    rw [← hsumm_d.sum_add_tsum_nat_add 2]
-    simp only [d, Finset.sum_range_succ, Finset.sum_range_zero, zero_add, Nat.cast_zero, ne_eq,
-      zero_ne_one, not_false_eq_true, ↓reduceIte, pow_zero, one_add_one_eq_two, zero_pow,
-      two_ne_zero, sub_zero, div_one, mul_zero, add_zero]
-    have htail : (∑' l : ℕ, μ (l + 2) *
-        (if l + 2 = 1 then 0 else ((-1 : ℝ) ^ (l + 2) + 1) / (1 - ((l + 2 : ℕ) : ℝ) ^ 2))) =
-        ∑' l : ℕ, μ (l + 2) * (((-1 : ℝ) ^ (l + 2) + 1) / (1 - ((l + 2 : ℕ) : ℝ) ^ 2)) := by
-      refine tsum_congr fun l ↦ ?_
-      have hne : l + 2 ≠ 1 := by omega
-      rw [ite_eq_right_iff.mpr (fun h ↦ absurd h hne)]
-    rw [htail, mul_comm (μ 0) 2, chebyshevNormalization_constraint hsum hf_series hf_int, mul_one]
+  have htsum_val : ∑' l : ℕ, μ l * c l = 1 / Real.pi :=
+    tsum_mul_chebyshevLimitCoeff_eq hsum hf_series hf_int
   rw [← htsum_val]
   exact Tendsto.congr' hcongr hlim_tsum
 
@@ -397,7 +417,7 @@ private lemma tendsto_chebyshevSum_odd_sub_even {fX : ℝ → ℝ} {μ : ℕ →
     _ < ε := by linarith
 
 /-- Convergence of the full branch sum `S_k(z) → 1 / π` across all `k → ∞` (both even and odd
-degrees) for every `z ∈ (-1, 1)` (Main Theorem `\label{eq:cheb_series}`, lines 86–93). -/
+degrees) for every `z ∈ (-1, 1)` (Theorem 3.1, Eq. (3.1), lines 86–93). -/
 theorem tendsto_chebyshevSum {fX : ℝ → ℝ} {μ : ℕ → ℝ}
     (hsum : Summable μ)
     (hf_series : ∀ x ∈ Icc (-1 : ℝ) 1, fX x = ∑' l : ℕ, μ l * (T ℝ l).eval x)
@@ -558,9 +578,9 @@ theorem tendsto_probabilityMeasure_chebyshevT
   exact (hasLaw_chebyshevT_of_hasLaw_withDensity hf_meas hf_nn hf_supp hf_int hX
     (Nat.le_add_left 1 k)).map_eq.symm
 
-/-- **Main Theorem** (`\label{eq:cheb_series}`, Section 3, lines 86–93 of `arXiv:2310.17039`):
+/-- **Theorem 3.1** (Eq. (3.1), Section 3, lines 86–93 of `arXiv:2310.17039`):
 If $X$ is a random variable supported on $[-1, 1]$ with density $f_X(x) = \sum_{l=0}^\infty \mu_l
-T_l(x)$ (`\sum |\mu_l| < \infty`), then $T_k(X)$ converges in distribution as $k \to \infty$ to a
+T_l(x)$ (`∑ |\mu_l| < ∞`), then $T_k(X)$ converges in distribution as $k \to \infty$ to a
 random variable $\Gamma$ distributed according to `ProbabilityTheory.equilibriumArcsineMeasure`. -/
 theorem tendstoInDistribution_chebyshevT
     {Ω Ω' : Type*} [MeasurableSpace Ω] [MeasurableSpace Ω']
@@ -689,28 +709,8 @@ theorem asymptotic_chebyshevSumEven {fX : ℝ → ℝ} {μ : ℕ → ℝ}
   have hC₀_pos : 0 < C₀ := by positivity
   let c : ℕ → ℝ := fun l ↦
     (1 / Real.pi) * (if l = 1 then 0 else ((-1 : ℝ) ^ l + 1) / (1 - (l : ℝ) ^ 2))
-  have htsum_c : ∑' l : ℕ, μ l * c l = 1 / Real.pi := by
-    let d : ℕ → ℝ := fun l ↦
-      μ l * (if l = 1 then 0 else ((-1 : ℝ) ^ l + 1) / (1 - (l : ℝ) ^ 2))
-    have hrew : (fun l : ℕ ↦ μ l * c l) = fun l : ℕ ↦ (1 / Real.pi) * d l := by
-      ext l; dsimp [c, d]; ring
-    rw [hrew, tsum_mul_left]
-    have hsumm_d : Summable d := by
-      refine Summable.of_norm_bounded (g := fun l ↦ 2 * ‖μ l‖) (hsum.norm.mul_left 2) fun l ↦ ?_
-      dsimp [d]
-      rw [abs_mul, mul_comm 2]
-      exact mul_le_mul_of_nonneg_left (abs_chebyshevLimitCoeff_le_two l) (abs_nonneg _)
-    rw [← hsumm_d.sum_add_tsum_nat_add 2]
-    simp only [d, Finset.sum_range_succ, Finset.sum_range_zero, zero_add, Nat.cast_zero, ne_eq,
-      zero_ne_one, not_false_eq_true, ↓reduceIte, pow_zero, one_add_one_eq_two, zero_pow,
-      two_ne_zero, sub_zero, div_one, mul_zero, add_zero]
-    have htail : (∑' l : ℕ, μ (l + 2) *
-        (if l + 2 = 1 then 0 else ((-1 : ℝ) ^ (l + 2) + 1) / (1 - ((l + 2 : ℕ) : ℝ) ^ 2))) =
-        ∑' l : ℕ, μ (l + 2) * (((-1 : ℝ) ^ (l + 2) + 1) / (1 - ((l + 2 : ℕ) : ℝ) ^ 2)) := by
-      refine tsum_congr fun l ↦ ?_
-      have hne : l + 2 ≠ 1 := by omega
-      rw [ite_eq_right_iff.mpr (fun h ↦ absurd h hne)]
-    rw [htail, mul_comm (μ 0) 2, chebyshevNormalization_constraint hsum hf_series hf_int, mul_one]
+  have htsum_c : ∑' l : ℕ, μ l * c l = 1 / Real.pi :=
+    tsum_mul_chebyshevLimitCoeff_eq hsum hf_series hf_int
   let M : ℝ := ∑' l : ℕ, (4 * C₀ + 8) * ((1 + (l : ℝ) ^ 2) * ‖μ l‖)
   have hsumm_M : Summable (fun l : ℕ ↦ (4 * C₀ + 8) * ((1 + (l : ℝ) ^ 2) * ‖μ l‖)) := by
     have hrew : ∀ l : ℕ, (1 + (l : ℝ) ^ 2) * ‖μ l‖ = ‖μ l‖ + (l : ℝ) ^ 2 * ‖μ l‖ := fun l ↦ by ring
@@ -895,6 +895,535 @@ theorem asymptotic_chebyshevSumEven {fX : ℝ → ℝ} {μ : ℕ → ℝ}
   refine (norm_tsum_le_tsum_norm (hsumm1.sub hsumm2).norm).trans ?_
   rw [← tsum_mul_right]
   exact (hsumm1.sub hsumm2).norm.tsum_le_tsum hterm_le (hsumm_M.mul_right _)
+
+private lemma self_sub_cube_div_six_le_sin {x : ℝ} (hx : 0 ≤ x) :
+    x - x ^ 3 / 6 ≤ Real.sin x := by
+  let f : ℝ → ℝ := fun t ↦ Real.sin t - (t - t ^ 3 / 6)
+  have hf_mono : MonotoneOn f (Ici 0) := by
+    refine monotoneOn_of_deriv_nonneg (convex_Ici 0) (by fun_prop) (by fun_prop) fun t _ ↦ ?_
+    have h2 : HasDerivAt (fun u : ℝ ↦ u - u ^ 3 / 6) (1 - t ^ 2 / 2) t := by
+      convert (hasDerivAt_id' t).sub ((hasDerivAt_pow 3 t).div_const 6) using 1
+      norm_num
+      ring
+    have hd : HasDerivAt f (Real.cos t - (1 - t ^ 2 / 2)) t :=
+      (Real.hasDerivAt_sin t).sub h2
+    rw [hd.deriv]
+    exact sub_nonneg.mpr (Real.one_sub_sq_div_two_le_cos (x := t))
+  have h0 := hf_mono (by simp : (0 : ℝ) ∈ Ici 0) hx hx
+  dsimp [f] at h0
+  norm_num at h0
+  linarith
+
+private lemma cos_le_one_sub_sq_div_two_add_pow_four_div_24 (x : ℝ) :
+    Real.cos x ≤ 1 - x ^ 2 / 2 + x ^ 4 / 24 := by
+  suffices h : ∀ t : ℝ, 0 ≤ t → Real.cos t ≤ 1 - t ^ 2 / 2 + t ^ 4 / 24 by
+    rcases le_total 0 x with hx | hx
+    · exact h x hx
+    · have hneg := h (-x) (neg_nonneg.mpr hx)
+      rw [Real.cos_neg, (by decide : Even 2).neg_pow, (by decide : Even 4).neg_pow] at hneg
+      exact hneg
+  intro t ht
+  let g : ℝ → ℝ := fun s ↦ 1 - s ^ 2 / 2 + s ^ 4 / 24 - Real.cos s
+  have hg_mono : MonotoneOn g (Ici 0) := by
+    refine monotoneOn_of_deriv_nonneg (convex_Ici 0) (by fun_prop) (by fun_prop) fun s hs ↦ ?_
+    have hpoly : HasDerivAt (fun u : ℝ ↦ 1 - u ^ 2 / 2 + u ^ 4 / 24)
+        (-(s - s ^ 3 / 6)) s := by
+      have h2 := ((hasDerivAt_const s (1 : ℝ)).sub ((hasDerivAt_pow 2 s).div_const 2)).add
+        ((hasDerivAt_pow 4 s).div_const 24)
+      convert h2 using 1
+      norm_num
+      ring
+    have hd : HasDerivAt g (Real.sin s - (s - s ^ 3 / 6)) s := by
+      convert hpoly.sub (Real.hasDerivAt_cos s) using 1
+      ring
+    rw [hd.deriv]
+    exact sub_nonneg.mpr (self_sub_cube_div_six_le_sin (interior_subset hs))
+  have h0 := hg_mono (by simp : (0 : ℝ) ∈ Ici 0) ht ht
+  dsimp [g] at h0
+  norm_num at h0
+  linarith
+
+private lemma sin_le_self_sub_cube_div_six_add_pow_five_div_120 {x : ℝ} (hx : 0 ≤ x) :
+    Real.sin x ≤ x - x ^ 3 / 6 + x ^ 5 / 120 := by
+  let h : ℝ → ℝ := fun t ↦ (t - t ^ 3 / 6 + t ^ 5 / 120) - Real.sin t
+  have hh_mono : MonotoneOn h (Ici 0) := by
+    refine monotoneOn_of_deriv_nonneg (convex_Ici 0) (by fun_prop) (by fun_prop) fun t _ ↦ ?_
+    have hpoly : HasDerivAt (fun u : ℝ ↦ u - u ^ 3 / 6 + u ^ 5 / 120)
+        (1 - t ^ 2 / 2 + t ^ 4 / 24) t := by
+      have h2 := ((hasDerivAt_id' t).sub ((hasDerivAt_pow 3 t).div_const 6)).add
+        ((hasDerivAt_pow 5 t).div_const 120)
+      convert h2 using 1
+      norm_num
+      ring
+    have hd : HasDerivAt h (1 - t ^ 2 / 2 + t ^ 4 / 24 - Real.cos t) t :=
+      hpoly.sub (Real.hasDerivAt_sin t)
+    rw [hd.deriv]
+    exact sub_nonneg.mpr (cos_le_one_sub_sq_div_two_add_pow_four_div_24 t)
+  have h0 := hh_mono (by simp : (0 : ℝ) ∈ Ici 0) hx hx
+  dsimp [h] at h0
+  norm_num at h0
+  linarith
+
+private lemma abs_cos_div_mul_sin_sub_two_term_le {c a K : ℝ}
+    (hc : 0 < c) (ha0 : 0 ≤ a) (ha_pi : a ≤ Real.pi) (hK : 0 < K)
+    (hcu : c * Real.pi / K ≤ Real.pi / 2) :
+    |Real.cos (c * a / K) / (K * Real.sin (c * Real.pi / K)) - 1 / (c * Real.pi) -
+        c / K ^ 2 * (Real.pi / 6 - a ^ 2 / (2 * Real.pi))| ≤
+      (8 * Real.pi ^ 3 / 15) * c ^ 3 / K ^ 4 := by
+  set u := c * Real.pi / K
+  set α := a / Real.pi
+  have hu_pos : 0 < u := by positivity
+  have hα0 : 0 ≤ α := by positivity
+  have hα1 : α ≤ 1 := (div_le_one Real.pi_pos).mpr ha_pi
+  have hsin_ge : u / 4 ≤ Real.sin u := sin_ge_quarter_of_mem_Ioc hu_pos hcu
+  have hsin_pos : 0 < Real.sin u := lt_of_lt_of_le (by positivity) hsin_ge
+  set s := Real.sin u
+  have hs_ne : s ≠ 0 := hsin_pos.ne'
+  have hca_eq : c * a / K = α * u := by
+    dsimp [u, α]
+    field_simp
+  have hrew :
+      Real.cos (c * a / K) / (K * s) - 1 / (c * Real.pi) -
+          c / K ^ 2 * (Real.pi / 6 - a ^ 2 / (2 * Real.pi)) =
+        (u * (Real.cos (α * u) - (1 - (α * u) ^ 2 / 2)) -
+            (s - (u - u ^ 3 / 6)) -
+            (1 / 6 - α ^ 2 / 2) * u ^ 2 * (s - u)) /
+          (c * Real.pi * s) := by
+    rw [hca_eq]
+    dsimp [u, α]
+    field_simp
+    ring
+  change |Real.cos (c * a / K) / (K * s) - 1 / (c * Real.pi) -
+      c / K ^ 2 * (Real.pi / 6 - a ^ 2 / (2 * Real.pi))| ≤ _
+  rw [hrew, abs_div, abs_of_pos (by positivity : 0 < c * Real.pi * s)]
+  have hcos_err : |Real.cos (α * u) - (1 - (α * u) ^ 2 / 2)| ≤ u ^ 4 / 24 := by
+    have hlo := Real.one_sub_sq_div_two_le_cos (x := α * u)
+    have hhi := cos_le_one_sub_sq_div_two_add_pow_four_div_24 (α * u)
+    rw [abs_of_nonneg (sub_nonneg.mpr hlo)]
+    have hpow : (α * u) ^ 4 ≤ u ^ 4 := by
+      have hαu_le : α * u ≤ u := mul_le_of_le_one_left hu_pos.le hα1
+      exact pow_le_pow_left₀ (by positivity) hαu_le 4
+    linarith
+  have hsin_err5 : |s - (u - u ^ 3 / 6)| ≤ u ^ 5 / 120 := by
+    have hlo := self_sub_cube_div_six_le_sin hu_pos.le
+    have hhi := sin_le_self_sub_cube_div_six_add_pow_five_div_120 hu_pos.le
+    dsimp [s]
+    rw [abs_of_nonneg (sub_nonneg.mpr hlo)]
+    linarith
+  have hsin_err3 : |s - u| ≤ u ^ 3 / 6 := by
+    dsimp [s]
+    rw [abs_sub_comm]
+    simpa [abs_of_pos hu_pos] using Real.abs_sub_sin_le u
+  have hcoef_le : |1 / 6 - α ^ 2 / 2| ≤ (1 / 2 : ℝ) := by
+    have hα2_0 : 0 ≤ α ^ 2 := sq_nonneg α
+    have hα2_1 : α ^ 2 ≤ 1 := by nlinarith
+    rw [abs_le]
+    constructor <;> linarith
+  have hnum_le :
+      |u * (Real.cos (α * u) - (1 - (α * u) ^ 2 / 2)) - (s - (u - u ^ 3 / 6)) -
+          (1 / 6 - α ^ 2 / 2) * u ^ 2 * (s - u)| ≤
+        (2 / 15 : ℝ) * u ^ 5 := by
+    calc
+      _ ≤ |u * (Real.cos (α * u) - (1 - (α * u) ^ 2 / 2)) -
+            (s - (u - u ^ 3 / 6))| +
+          |(1 / 6 - α ^ 2 / 2) * u ^ 2 * (s - u)| := abs_sub _ _
+      _ ≤ (|u * (Real.cos (α * u) - (1 - (α * u) ^ 2 / 2))| +
+            |s - (u - u ^ 3 / 6)|) +
+          |(1 / 6 - α ^ 2 / 2) * u ^ 2 * (s - u)| :=
+          add_le_add (abs_sub _ _) le_rfl
+      _ = u * |Real.cos (α * u) - (1 - (α * u) ^ 2 / 2)| +
+            |s - (u - u ^ 3 / 6)| +
+          |1 / 6 - α ^ 2 / 2| * u ^ 2 * |s - u| := by
+          rw [abs_mul, abs_mul, abs_mul, abs_of_pos hu_pos, abs_of_nonneg (sq_nonneg u)]
+      _ ≤ u * (u ^ 4 / 24) + u ^ 5 / 120 + (1 / 2) * u ^ 2 * (u ^ 3 / 6) := by gcongr
+      _ = (2 / 15 : ℝ) * u ^ 5 := by ring
+  have hden_ge : c * Real.pi * (u / 4) ≤ c * Real.pi * s := by gcongr
+  calc
+    _ ≤ ((2 / 15 : ℝ) * u ^ 5) / (c * Real.pi * (u / 4)) :=
+        div_le_div₀ (by positivity) hnum_le (by positivity) hden_ge
+    _ = (8 * Real.pi ^ 3 / 15) * c ^ 3 / K ^ 4 := by
+        dsimp [u]
+        field_simp
+        ring
+
+private lemma tsum_if_even_mul {μ : ℕ → ℝ} (_hsum : Summable μ) (c₀ : ℝ) :
+    ∑' l : ℕ, μ l * (if Even l then c₀ else 0) = c₀ * ∑' r : ℕ, μ (2 * r) := by
+  have hinj : Function.Injective (fun r : ℕ ↦ 2 * r) :=
+    fun r₁ r₂ h ↦ Nat.mul_left_cancel two_pos h
+  have hsupp :
+      Function.support (fun l : ℕ ↦ μ l * (if Even l then c₀ else 0)) ⊆
+        Set.range (fun r : ℕ ↦ 2 * r) := by
+    intro l hl
+    by_contra hnot
+    have hnot_even : ¬ Even l := by
+      rintro ⟨r, rfl⟩
+      exact hnot ⟨r, by ring⟩
+    exact hl (by dsimp; rw [ite_eq_right_iff.mpr (fun h ↦ absurd h hnot_even), mul_zero])
+  rw [← hinj.tsum_eq hsupp]
+  have hrew : (fun r : ℕ ↦ μ (2 * r) * (if Even (2 * r) then c₀ else 0)) =
+      fun r : ℕ ↦ c₀ * μ (2 * r) := by
+    ext r
+    rw [ite_eq_left_iff.mpr (fun h ↦ absurd (even_two_mul r) h), mul_comm]
+  rw [hrew, tsum_mul_left]
+
+/-- **Section 3.1 Explicit Two-Term Asymptotic Expansion** (lines 122–132 of `arXiv:2310.17039`):
+When the Chebyshev expansion coefficients satisfy $\sum_{l=0}^\infty l^4 |\mu_l| < \infty$, the
+even-degree branch sum satisfies the explicit two-term expansion
+$$
+  S_{2m}(z) = \frac{1}{\pi} + \frac{1}{(2m)^2}
+    \left(\frac{\pi}{3} - \frac{(\pi - \arccos z)^2}{\pi}\right)
+    \sum_{l=0}^\infty \mu_{2l} + \mathcal{O}((2m)^{-4})
+$$
+as $m \to \infty$ for every $z \in (-1, 1)$. -/
+theorem asymptotic_chebyshevSumEven_two_term {fX : ℝ → ℝ} {μ : ℕ → ℝ}
+    (hsum : Summable μ)
+    (hsum_four : Summable (fun l : ℕ ↦ (l : ℝ) ^ 4 * ‖μ l‖))
+    (hf_series : ∀ x ∈ Icc (-1 : ℝ) 1, fX x = ∑' l : ℕ, μ l * (T ℝ l).eval x)
+    (hf_int : ∫ x in (-1 : ℝ)..1, fX x = 1)
+    {z : ℝ} (hz : z ∈ Ioo (-1 : ℝ) 1) :
+    (fun m : ℕ ↦ chebyshevSumEven fX m z -
+      (1 / Real.pi +
+        (1 / ((2 * (m : ℝ)) ^ 2)) *
+          (Real.pi / 3 - (Real.pi - Real.arccos z) ^ 2 / Real.pi) *
+          ∑' l : ℕ, μ (2 * l))) =O[atTop]
+      fun m : ℕ ↦ 1 / ((2 * (m : ℝ)) ^ 4) := by
+  let a := Real.pi - Real.arccos z
+  have harccos_pos : 0 < Real.arccos z := Real.arccos_pos.mpr hz.2
+  have harccos_lt : Real.arccos z < Real.pi := Real.arccos_lt_pi.mpr hz.1
+  have ha0 : 0 ≤ a := by dsimp [a]; linarith
+  have ha_pi : a ≤ Real.pi := by dsimp [a]; linarith
+  let c : ℕ → ℝ := fun l ↦
+    (1 / Real.pi) * (if l = 1 then 0 else ((-1 : ℝ) ^ l + 1) / (1 - (l : ℝ) ^ 2))
+  let d : ℕ → ℝ := fun l ↦
+    if Even l then Real.pi / 3 - a ^ 2 / Real.pi else 0
+  have htsum_c : ∑' l : ℕ, μ l * c l = 1 / Real.pi :=
+    tsum_mul_chebyshevLimitCoeff_eq hsum hf_series hf_int
+  have htsum_d : ∑' l : ℕ, μ l * d l = (Real.pi / 3 - a ^ 2 / Real.pi) * ∑' l : ℕ, μ (2 * l) :=
+    tsum_if_even_mul hsum (Real.pi / 3 - a ^ 2 / Real.pi)
+  let C₁ : ℝ := 8 * Real.pi ^ 3 / 15
+  let C₂ : ℝ := max (8 * C₁) 48
+  have hC₁_pos : 0 < C₁ := by positivity
+  have hC₂_pos : 0 < C₂ := by positivity
+  let M : ℝ := ∑' l : ℕ, C₂ * ((1 + (l : ℝ) ^ 4) * ‖μ l‖)
+  have hsumm_M : Summable (fun l : ℕ ↦ C₂ * ((1 + (l : ℝ) ^ 4) * ‖μ l‖)) := by
+    have hrew : ∀ l : ℕ, (1 + (l : ℝ) ^ 4) * ‖μ l‖ = ‖μ l‖ + (l : ℝ) ^ 4 * ‖μ l‖ := fun l ↦ by ring
+    simp_rw [hrew]
+    exact (hsum.norm.add hsum_four).mul_left C₂
+  refine IsBigO.of_bound M ?_
+  filter_upwards [eventually_ge_atTop 1] with m hm
+  have hm_ge1 : (1 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hm
+  have h2m_pos : (0 : ℝ) < 2 * (m : ℝ) := by positivity
+  rw [Real.norm_eq_abs, Real.norm_eq_abs,
+    abs_of_pos (by positivity : 0 < 1 / ((2 * (m : ℝ)) ^ 4)),
+    chebyshevSumEven_eq_tsum_modeSum hsum hf_series hm hz]
+  have hsumm1 : Summable (fun l : ℕ ↦ μ l * chebyshevModeSum m l z) := by
+    refine Summable.of_norm_bounded (g := fun l ↦ ‖μ l‖) hsum.norm fun l ↦ ?_
+    rw [norm_mul, Real.norm_eq_abs, Real.norm_eq_abs]
+    exact mul_le_of_le_one_right (abs_nonneg _) (abs_chebyshevModeSum_le_one hm l z)
+  have hsumm2 : Summable (fun l : ℕ ↦ μ l * c l) := by
+    refine Summable.of_norm_bounded (g := fun l ↦ (2 / Real.pi) * ‖μ l‖)
+      (hsum.norm.mul_left _) fun l ↦ ?_
+    dsimp [c]
+    rw [abs_mul, abs_mul, abs_of_pos (by positivity : 0 < 1 / Real.pi)]
+    calc
+      |μ l| * ((1 / Real.pi) * |if l = 1 then (0 : ℝ) else _|) ≤
+          |μ l| * ((1 / Real.pi) * 2) := by
+        gcongr
+        exact abs_chebyshevLimitCoeff_le_two l
+      _ = (2 / Real.pi) * |μ l| := by ring
+  have hsumm3 : Summable (fun l : ℕ ↦ (1 / ((2 * (m : ℝ)) ^ 2)) * (μ l * d l)) := by
+    have hd_bdd : ∀ l : ℕ, |d l| ≤ Real.pi := by
+      intro l
+      dsimp [d]
+      split_ifs
+      · have : 0 ≤ a ^ 2 / Real.pi := by positivity
+        have : a ^ 2 / Real.pi ≤ Real.pi := by
+          rw [div_le_iff₀ Real.pi_pos]
+          nlinarith
+        rw [abs_le]
+        constructor <;> linarith [Real.pi_pos]
+      · simp [Real.pi_pos.le]
+    refine Summable.of_norm_bounded
+      (g := fun l ↦ (Real.pi / ((2 * (m : ℝ)) ^ 2)) * ‖μ l‖)
+      (hsum.norm.mul_left _) fun l ↦ ?_
+    rw [Real.norm_eq_abs, abs_mul, abs_mul,
+      abs_of_pos (by positivity : 0 < 1 / ((2 * (m : ℝ)) ^ 2))]
+    calc
+      1 / (2 * (m : ℝ)) ^ 2 * (|μ l| * |d l|) ≤
+          1 / (2 * (m : ℝ)) ^ 2 * (|μ l| * Real.pi) := by gcongr; exact hd_bdd l
+      _ = Real.pi / (2 * (m : ℝ)) ^ 2 * ‖μ l‖ := by rw [Real.norm_eq_abs]; ring
+  have hsumm_diff :
+      Summable (fun l : ℕ ↦
+        μ l * (chebyshevModeSum m l z - c l - (1 / ((2 * (m : ℝ)) ^ 2)) * d l)) :=
+    ((hsumm1.sub hsumm2).sub hsumm3).congr fun l ↦ by ring
+  have hcomb :
+      (∑' l : ℕ, μ l * chebyshevModeSum m l z) -
+        (1 / Real.pi +
+          (1 / ((2 * (m : ℝ)) ^ 2)) *
+            (Real.pi / 3 - a ^ 2 / Real.pi) * ∑' l : ℕ, μ (2 * l)) =
+      ∑' l : ℕ, μ l * (chebyshevModeSum m l z - c l - (1 / ((2 * (m : ℝ)) ^ 2)) * d l) := by
+    rw [mul_assoc (1 / ((2 * (m : ℝ)) ^ 2)), ← htsum_c, ← htsum_d, ← tsum_mul_left,
+      sub_add_eq_sub_sub, ← hsumm1.tsum_sub hsumm2, ← (hsumm1.sub hsumm2).tsum_sub hsumm3]
+    refine tsum_congr fun l ↦ ?_
+    ring
+  change |(∑' l : ℕ, μ l * chebyshevModeSum m l z) -
+      (1 / Real.pi + (1 / ((2 * (m : ℝ)) ^ 2)) *
+        (Real.pi / 3 - a ^ 2 / Real.pi) * ∑' l : ℕ, μ (2 * l))| ≤ _
+  rw [hcomb, ← Real.norm_eq_abs]
+  have hterm_le : ∀ l : ℕ,
+      ‖μ l * (chebyshevModeSum m l z - c l - (1 / ((2 * (m : ℝ)) ^ 2)) * d l)‖ ≤
+        (C₂ * ((1 + (l : ℝ) ^ 4) * ‖μ l‖)) * (1 / ((2 * (m : ℝ)) ^ 4)) := by
+    intro l
+    rw [norm_mul, Real.norm_eq_abs, Real.norm_eq_abs]
+    have hmode_le :
+        |chebyshevModeSum m l z - c l - (1 / ((2 * (m : ℝ)) ^ 2)) * d l| ≤
+          C₂ * (1 + (l : ℝ) ^ 4) / ((2 * (m : ℝ)) ^ 4) := by
+      rcases eq_or_ne l 0 with rfl | hl0
+      · rw [chebyshevModeSum_zero hm z]
+        dsimp [c, d, a]
+        simp only [Nat.cast_zero, ne_eq, not_false_eq_true, pow_zero,
+          one_add_one_eq_two, zero_pow, two_ne_zero, sub_zero, div_one]
+        have hsin_pi_ne : Real.sin (Real.pi / (2 * (m : ℝ))) ≠ 0 :=
+          (Real.sin_pos_of_pos_of_lt_pi (by positivity)
+            ((div_lt_iff₀ h2m_pos).mpr (by nlinarith [Real.pi_pos]))).ne'
+        have hsin_1pi_ne : Real.sin (1 * Real.pi / (2 * (m : ℝ))) ≠ 0 := by
+          simpa [one_mul] using hsin_pi_ne
+        have hrew0 :
+            2 * Real.cos ((Real.pi - Real.arccos z) / (2 * (m : ℝ))) /
+                ((2 * (m : ℝ)) * Real.sin (Real.pi / (2 * (m : ℝ)))) -
+              (1 / Real.pi) * 2 -
+              1 / (2 * (m : ℝ)) ^ 2 *
+                (Real.pi / 3 - (Real.pi - Real.arccos z) ^ 2 / Real.pi) =
+            2 * (Real.cos (1 * a / (2 * (m : ℝ))) /
+                  ((2 * (m : ℝ)) * Real.sin (1 * Real.pi / (2 * (m : ℝ)))) -
+                1 / (1 * Real.pi) -
+                1 / (2 * (m : ℝ)) ^ 2 * (Real.pi / 6 - a ^ 2 / (2 * Real.pi))) := by
+          dsimp [a]
+          field_simp
+          ring
+        rw [hrew0, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
+        have hb0 := abs_cos_div_mul_sin_sub_two_term_le zero_lt_one ha0 ha_pi h2m_pos
+          (by
+            rw [one_mul]
+            exact div_le_div_of_nonneg_left Real.pi_pos.le zero_lt_two (by linarith))
+        have hC₁_le_C₂ : 2 * C₁ ≤ C₂ := by
+          have : 2 * C₁ ≤ 8 * C₁ := by linarith
+          exact this.trans (le_max_left _ _)
+        calc
+          2 * |_| ≤ 2 * ((8 * Real.pi ^ 3 / 15) * 1 ^ 3 / (2 * (m : ℝ)) ^ 4) := by gcongr
+          _ = 2 * C₁ / (2 * (m : ℝ)) ^ 4 := by dsimp [C₁]; ring
+          _ ≤ C₂ * (1 + (0 : ℝ) ^ 4) / (2 * (m : ℝ)) ^ 4 := by
+              apply div_le_div_of_nonneg_right _ (by positivity)
+              simpa using hC₁_le_C₂
+      · rcases Nat.even_or_odd l with heven | hodd
+        · have hl2 : 2 ≤ l := by obtain ⟨r, rfl⟩ := heven; omega
+          have hl_ne1 : l ≠ 1 := by omega
+          by_cases hlm : l + 1 ≤ m
+          · have hml2 : l + 1 < 2 * m := by omega
+            rw [chebyshevModeSum_even_two_term hm heven hl2 hml2 z]
+            dsimp [c, d, a]
+            rw [ite_eq_right_iff.mpr (fun h ↦ absurd h hl_ne1), heven.neg_one_pow,
+              ite_eq_left_iff.mpr (fun h ↦ absurd heven h)]
+            have hc1 : 0 < (l : ℝ) + 1 := by positivity
+            have hc2 : 0 < (l : ℝ) - 1 := by
+              have : (2 : ℝ) ≤ (l : ℝ) := by exact_mod_cast hl2
+              linarith
+            have hne1 : (l : ℝ) + 1 ≠ 0 := hc1.ne'
+            have hne2 : (l : ℝ) - 1 ≠ 0 := hc2.ne'
+            have hne2' : (-1 + (l : ℝ)) ≠ 0 := by linarith
+            have hrew_c : (1 / Real.pi) * ((1 + 1) / (1 - (l : ℝ) ^ 2)) =
+                1 / (((l : ℝ) + 1) * Real.pi) - 1 / (((l : ℝ) - 1) * Real.pi) := by
+              have hsq : 1 - (l : ℝ) ^ 2 = -(((l : ℝ) + 1) * ((l : ℝ) - 1)) := by ring
+              rw [hsq]
+              field_simp
+              ring
+            rw [hrew_c]
+            have hrew_d : (1 / (2 * (m : ℝ)) ^ 2) * (Real.pi / 3 - a ^ 2 / Real.pi) =
+                ((l : ℝ) + 1) / (2 * (m : ℝ)) ^ 2 * (Real.pi / 6 - a ^ 2 / (2 * Real.pi)) -
+                ((l : ℝ) - 1) / (2 * (m : ℝ)) ^ 2 * (Real.pi / 6 - a ^ 2 / (2 * Real.pi)) := by
+              ring
+            rw [hrew_d]
+            have hb1 := abs_cos_div_mul_sin_sub_two_term_le hc1 ha0 ha_pi h2m_pos
+              (by
+                have hle : (l : ℝ) + 1 ≤ (m : ℝ) := by exact_mod_cast hlm
+                rw [div_le_div_iff₀ h2m_pos zero_lt_two]
+                nlinarith [Real.pi_pos])
+            have hb2 := abs_cos_div_mul_sin_sub_two_term_le hc2 ha0 ha_pi h2m_pos
+              (by
+                have hle : (l : ℝ) - 1 ≤ (m : ℝ) := by
+                  have : (l : ℝ) + 1 ≤ (m : ℝ) := by exact_mod_cast hlm
+                  linarith
+                rw [div_le_div_iff₀ h2m_pos zero_lt_two]
+                nlinarith [Real.pi_pos])
+            have hdiff_split :
+                Real.cos (((l : ℝ) + 1) * a / (2 * (m : ℝ))) /
+                    ((2 * (m : ℝ)) * Real.sin (((l : ℝ) + 1) * Real.pi / (2 * (m : ℝ)))) -
+                  Real.cos (((l : ℝ) - 1) * a / (2 * (m : ℝ))) /
+                    ((2 * (m : ℝ)) * Real.sin (((l : ℝ) - 1) * Real.pi / (2 * (m : ℝ)))) -
+                  (1 / (((l : ℝ) + 1) * Real.pi) - 1 / (((l : ℝ) - 1) * Real.pi)) -
+                  (((l : ℝ) + 1) / (2 * (m : ℝ)) ^ 2 * (Real.pi / 6 - a ^ 2 / (2 * Real.pi)) -
+                    ((l : ℝ) - 1) / (2 * (m : ℝ)) ^ 2 * (Real.pi / 6 - a ^ 2 / (2 * Real.pi))) =
+                (Real.cos (((l : ℝ) + 1) * a / (2 * (m : ℝ))) /
+                    ((2 * (m : ℝ)) * Real.sin (((l : ℝ) + 1) * Real.pi / (2 * (m : ℝ)))) -
+                  1 / (((l : ℝ) + 1) * Real.pi) -
+                  ((l : ℝ) + 1) / (2 * (m : ℝ)) ^ 2 * (Real.pi / 6 - a ^ 2 / (2 * Real.pi))) -
+                (Real.cos (((l : ℝ) - 1) * a / (2 * (m : ℝ))) /
+                    ((2 * (m : ℝ)) * Real.sin (((l : ℝ) - 1) * Real.pi / (2 * (m : ℝ)))) -
+                  1 / (((l : ℝ) - 1) * Real.pi) -
+                  ((l : ℝ) - 1) / (2 * (m : ℝ)) ^ 2 * (Real.pi / 6 - a ^ 2 / (2 * Real.pi))) := by
+              ring
+            dsimp [a] at hdiff_split ⊢
+            rw [hdiff_split]
+            calc
+              _ ≤ |Real.cos (((l : ℝ) + 1) * a / (2 * (m : ℝ))) /
+                    ((2 * (m : ℝ)) * Real.sin (((l : ℝ) + 1) * Real.pi / (2 * (m : ℝ)))) -
+                  1 / (((l : ℝ) + 1) * Real.pi) -
+                  ((l : ℝ) + 1) / (2 * (m : ℝ)) ^ 2 * (Real.pi / 6 - a ^ 2 / (2 * Real.pi))| +
+                |Real.cos (((l : ℝ) - 1) * a / (2 * (m : ℝ))) /
+                    ((2 * (m : ℝ)) * Real.sin (((l : ℝ) - 1) * Real.pi / (2 * (m : ℝ)))) -
+                  1 / (((l : ℝ) - 1) * Real.pi) -
+                  ((l : ℝ) - 1) / (2 * (m : ℝ)) ^ 2 * (Real.pi / 6 - a ^ 2 / (2 * Real.pi))| :=
+                  abs_sub _ _
+              _ ≤ C₁ * ((l : ℝ) + 1) ^ 3 / (2 * (m : ℝ)) ^ 4 +
+                    C₁ * ((l : ℝ) - 1) ^ 3 / (2 * (m : ℝ)) ^ 4 :=
+                  add_le_add hb1 hb2
+              _ ≤ C₂ * (1 + (l : ℝ) ^ 4) / (2 * (m : ℝ)) ^ 4 := by
+                  have hl_cube : ((l : ℝ) + 1) ^ 3 + ((l : ℝ) - 1) ^ 3 ≤
+                      8 * (1 + (l : ℝ) ^ 4) := by
+                    have hl2r : (2 : ℝ) ≤ (l : ℝ) := by exact_mod_cast hl2
+                    nlinarith [sq_nonneg ((l : ℝ) - 2)]
+                  have hnum : C₁ * ((l : ℝ) + 1) ^ 3 + C₁ * ((l : ℝ) - 1) ^ 3 ≤
+                      C₂ * (1 + (l : ℝ) ^ 4) := by
+                    calc
+                      C₁ * ((l : ℝ) + 1) ^ 3 + C₁ * ((l : ℝ) - 1) ^ 3 =
+                          C₁ * (((l : ℝ) + 1) ^ 3 + ((l : ℝ) - 1) ^ 3) := by ring
+                      _ ≤ C₁ * (8 * (1 + (l : ℝ) ^ 4)) := by gcongr
+                      _ = (8 * C₁) * (1 + (l : ℝ) ^ 4) := by ring
+                      _ ≤ C₂ * (1 + (l : ℝ) ^ 4) := by
+                          gcongr; exact le_max_left _ _
+                  rw [← add_div]
+                  exact div_le_div_of_nonneg_right hnum (by positivity)
+          · push Not at hlm
+            have hm_le_l : (m : ℝ) ≤ (l : ℝ) := by exact_mod_cast (by omega : m ≤ l)
+            have hc_le : |c l| ≤ 1 := by
+              dsimp [c]
+              rw [abs_mul, abs_of_pos (by positivity : 0 < 1 / Real.pi)]
+              calc
+                1 / Real.pi * |if l = 1 then (0 : ℝ) else _| ≤ (1 / Real.pi) * 2 := by
+                  gcongr; exact abs_chebyshevLimitCoeff_le_two l
+                _ ≤ 1 := by
+                  rw [one_div_mul_eq_div, div_le_one Real.pi_pos]
+                  linarith [Real.two_le_pi]
+            have hd_le : |(1 / ((2 * (m : ℝ)) ^ 2)) * d l| ≤ 1 := by
+              dsimp [d]
+              rw [ite_eq_left_iff.mpr (fun h ↦ absurd heven h), abs_mul,
+                abs_of_pos (by positivity : 0 < 1 / ((2 * (m : ℝ)) ^ 2))]
+              have hda : |Real.pi / 3 - a ^ 2 / Real.pi| ≤ Real.pi := by
+                have ha2_0 : 0 ≤ a ^ 2 / Real.pi := by positivity
+                have ha2_le : a ^ 2 / Real.pi ≤ Real.pi := by
+                  rw [div_le_iff₀ Real.pi_pos]
+                  nlinarith
+                rw [abs_le]
+                constructor <;> linarith [Real.pi_pos]
+              have h2m_sq : (4 : ℝ) ≤ (2 * (m : ℝ)) ^ 2 := by nlinarith
+              calc
+                1 / (2 * (m : ℝ)) ^ 2 * |Real.pi / 3 - a ^ 2 / Real.pi| ≤
+                    1 / 4 * Real.pi := by
+                  gcongr
+                _ ≤ 1 := by linarith [Real.pi_le_four]
+            have hbase : |chebyshevModeSum m l z - c l - (1 / ((2 * (m : ℝ)) ^ 2)) * d l| ≤ 3 :=
+              calc
+                _ ≤ |chebyshevModeSum m l z - c l| + |(1 / ((2 * (m : ℝ)) ^ 2)) * d l| :=
+                    abs_sub _ _
+                _ ≤ (|chebyshevModeSum m l z| + |c l|) + |(1 / ((2 * (m : ℝ)) ^ 2)) * d l| :=
+                    add_le_add (abs_sub _ _) le_rfl
+                _ ≤ (1 + 1) + 1 :=
+                    add_le_add (add_le_add (abs_chebyshevModeSum_le_one hm l z) hc_le) hd_le
+                _ = 3 := by norm_num
+            have hscale : (3 : ℝ) ≤ C₂ * (1 + (l : ℝ) ^ 4) / ((2 * (m : ℝ)) ^ 4) := by
+              rw [le_div_iff₀ (by positivity)]
+              have h2m_le_2l : (2 * (m : ℝ)) ^ 4 ≤ 16 * (l : ℝ) ^ 4 := by
+                have hle : 2 * (m : ℝ) ≤ 2 * (l : ℝ) := by linarith
+                have hpow : (2 * (m : ℝ)) ^ 4 ≤ (2 * (l : ℝ)) ^ 4 :=
+                  pow_le_pow_left₀ (by positivity) hle 4
+                linarith [show (2 * (l : ℝ)) ^ 4 = 16 * (l : ℝ) ^ 4 by ring]
+              have h48 : (48 : ℝ) ≤ C₂ := le_max_right _ _
+              calc
+                3 * (2 * (m : ℝ)) ^ 4 ≤ 3 * (16 * (l : ℝ) ^ 4) := by gcongr
+                _ = 48 * (l : ℝ) ^ 4 := by ring
+                _ ≤ 48 * (1 + (l : ℝ) ^ 4) := by linarith
+                _ ≤ C₂ * (1 + (l : ℝ) ^ 4) := by gcongr
+            exact hbase.trans hscale
+        · rw [chebyshevModeSum_odd hm hodd z]
+          have hc0 : c l = 0 := by
+            dsimp [c]
+            split_ifs with h1
+            · simp
+            · rw [hodd.neg_one_pow]; ring
+          have hd0 : d l = 0 := by
+            dsimp [d]
+            exact ite_eq_right_iff.mpr (fun h ↦ absurd h (Nat.not_even_iff_odd.mpr hodd))
+          rw [hc0, hd0, mul_zero, sub_zero, sub_zero, abs_zero]
+          positivity
+    calc
+      |μ l| * |chebyshevModeSum m l z - c l - (1 / ((2 * (m : ℝ)) ^ 2)) * d l| ≤
+          |μ l| * (C₂ * (1 + (l : ℝ) ^ 4) / ((2 * (m : ℝ)) ^ 4)) :=
+        mul_le_mul_of_nonneg_left hmode_le (abs_nonneg _)
+      _ = (C₂ * ((1 + (l : ℝ) ^ 4) * |μ l|)) * (1 / ((2 * (m : ℝ)) ^ 4)) := by ring
+  refine (norm_tsum_le_tsum_norm hsumm_diff.norm).trans ?_
+  rw [← tsum_mul_right]
+  exact hsumm_diff.norm.tsum_le_tsum hterm_le (hsumm_M.mul_right _)
+
+private lemma tsum_even_eq_mu_zero_add_tsum_cos_sq {μ : ℕ → ℝ} (hsum : Summable μ) :
+    ∑' l : ℕ, μ (2 * l) =
+      μ 0 + ∑' l : ℕ, μ (l + 2) * Real.cos (((l + 2 : ℕ) : ℝ) * Real.pi / 2) ^ 2 := by
+  have hcos_eq : ∀ n : ℕ,
+      Real.cos ((n : ℝ) * Real.pi / 2) ^ 2 = if Even n then 1 else 0 := by
+    intro n
+    rcases Nat.even_or_odd n with ⟨r, rfl⟩ | ⟨r, rfl⟩
+    · have harg : ((r + r : ℕ) : ℝ) * Real.pi / 2 = (r : ℝ) * Real.pi := by
+        push_cast; ring
+      rw [ite_eq_left_iff.mpr (fun h ↦ absurd ⟨r, rfl⟩ h), harg, Real.cos_nat_mul_pi,
+        ← pow_mul, mul_comm r 2, pow_mul]
+      norm_num
+    · have harg : ((2 * r + 1 : ℕ) : ℝ) * Real.pi / 2 =
+          (r : ℝ) * Real.pi + Real.pi / 2 := by
+        push_cast; ring
+      rw [ite_eq_right_iff.mpr (fun h ↦ absurd h (Nat.not_even_iff_odd.mpr ⟨r, rfl⟩)), harg,
+        Real.cos_add_pi_div_two, neg_sq, Real.sin_nat_mul_pi, sq, mul_zero]
+  have htsum_cos :
+      (∑' l : ℕ, μ l * (if Even l then (1 : ℝ) else 0)) =
+        μ 0 + ∑' l : ℕ, μ (l + 2) * Real.cos (((l + 2 : ℕ) : ℝ) * Real.pi / 2) ^ 2 := by
+    have hsumm : Summable (fun l : ℕ ↦ μ l * (if Even l then (1 : ℝ) else 0)) := by
+      refine Summable.of_norm_bounded hsum.norm fun l ↦ ?_
+      rw [Real.norm_eq_abs, abs_mul]
+      split_ifs <;> simp [Real.norm_eq_abs]
+    rw [← hsumm.sum_add_tsum_nat_add 2]
+    simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, Even.zero, ↓reduceIte,
+      mul_one, show ¬ Even (1 : ℕ) by decide, mul_zero, add_zero]
+    congr 1
+    refine tsum_congr fun l ↦ ?_
+    rw [hcos_eq (l + 2)]
+  have hleft := tsum_if_even_mul hsum (1 : ℝ)
+  rw [one_mul] at hleft
+  exact hleft.symm.trans htsum_cos
+
+/-- Equivalent $\cos^2(l\pi/2)$ form of the **Section 3.1 Explicit Two-Term Asymptotic Expansion**
+(Section 3.1, line 126 of `arXiv:2310.17039`). -/
+theorem asymptotic_chebyshevSumEven_two_term_cos_sq {fX : ℝ → ℝ} {μ : ℕ → ℝ}
+    (hsum : Summable μ)
+    (hsum_four : Summable (fun l : ℕ ↦ (l : ℝ) ^ 4 * ‖μ l‖))
+    (hf_series : ∀ x ∈ Icc (-1 : ℝ) 1, fX x = ∑' l : ℕ, μ l * (T ℝ l).eval x)
+    (hf_int : ∫ x in (-1 : ℝ)..1, fX x = 1)
+    {z : ℝ} (hz : z ∈ Ioo (-1 : ℝ) 1) :
+    (fun m : ℕ ↦ chebyshevSumEven fX m z -
+      (1 / Real.pi +
+        (1 / ((2 * (m : ℝ)) ^ 2)) *
+          (Real.pi / 3 - (Real.pi - Real.arccos z) ^ 2 / Real.pi) *
+          (μ 0 + ∑' l : ℕ, μ (l + 2) * Real.cos (((l + 2 : ℕ) : ℝ) * Real.pi / 2) ^ 2))) =O[atTop]
+      fun m : ℕ ↦ 1 / ((2 * (m : ℝ)) ^ 4) := by
+  simpa only [tsum_even_eq_mu_zero_add_tsum_cos_sq hsum] using
+    asymptotic_chebyshevSumEven_two_term hsum hsum_four hf_series hf_int hz
 
 end
 

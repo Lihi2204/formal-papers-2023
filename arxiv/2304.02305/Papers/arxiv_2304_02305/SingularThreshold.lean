@@ -36,26 +36,36 @@ divergence estimates used for pasting traveling-wave subprofiles.
   `exists_beta_singularSubSol_iff`: threshold speed `c*(σ₁, σ₂)` and vanishing left-endpoint
   solutions.
 - `diffQuot_integral_le_singularThreshold`, `add_two_sqrt_le_singularThreshold`,
-  `bddAbove_singularThresholdSet_of_hasDerivWithinAt`, `singularThreshold_le_sup_add_two_sqrt`:
-  lower and upper estimates on `c*(σ₁, σ₂)` and finiteness when `Q` is right-differentiable at `σ₁`.
+  `bddAbove_singularThresholdSet_of_hasDerivWithinAt`, `singularThreshold_le_sup_add_two_sqrt`,
+  `lemma_0101_c_literal_counterexample`:
+  lower and upper estimates on `c*(σ₁, σ₂)`, finiteness when `Q` is right-differentiable at
+  `σ₁`, and counterexample showing that `\dot{Q}(0)` does not suffice when `σ₁ ≠ 0`.
 - `exists_bound_integral_div_neg_of_pos_left`, `exists_linear_bound_right`,
   `tendsto_integral_div_neg_atTop_of_pos_right`:
   boundary integrability at interior singular zeroes and non-integrability at equilibria.
 
 ## Source correspondence
 
-- `BCM5-arxiv-april2023.tex` (`arXiv:2304.02305`):
-  - `\label{lem:0101}` (b): `singularThreshold`, `exists_beta_singularSubSol_iff`.
-  - `\label{e:estimc12}`: `diffQuot_integral_le_singularThreshold`,
+- `BCM5-arxiv-april2023.tex` (`arXiv:2304.02305v1`):
+  - Lemma 3.1(b): `singularThreshold`, `exists_beta_singularSubSol_iff`.
+  - Eq. (3.15): `diffQuot_integral_le_singularThreshold`,
     `add_two_sqrt_le_singularThreshold`, `singularThreshold_le_sup_add_two_sqrt`.
-  - `\label{lem:0101}` (c): `bddAbove_singularThresholdSet_of_hasDerivWithinAt`.
-  - Pasting estimates in the proof of `\label{t:solvability}`:
+  - Lemma 3.1(c): `bddAbove_singularThresholdSet_of_hasDerivWithinAt`,
+    `lemma_0101_c_literal_counterexample`.
+  - Pasting estimates in the proof of Theorem 3.1:
     `exists_bound_integral_div_neg_of_pos_left`, `exists_linear_bound_right`,
     `tendsto_integral_div_neg_atTop_of_pos_right`.
 
 ## Formalization notes
 
-None.
+- In Lemma 3.1(c) (`BCM5-arxiv-april2023.tex:778`, `arXiv:2304.02305v1`), the
+  statement literally prints `\dot{Q}(0)` instead of `\dot{Q}(\sigma_1)` for `Q` on
+  `[\sigma_1, \sigma_2]`. Because `\dot{Q}(0)` does not control the behavior of `Q` at `\sigma_1`
+  when `\sigma_1 ≠ 0`, the literal condition fails in general (proved in
+  `lemma_0101_c_literal_counterexample` on `[1, 2]`), while
+  `bddAbove_singularThresholdSet_of_hasDerivWithinAt` and `singularThreshold_le_sup_add_two_sqrt`
+  repair this to the right-derivative `HasDerivWithinAt Q q' (Icc σ₁ σ₂) σ₁` at `\sigma_1`
+  (matching Eq. (3.15) and Proposition 3.1).
 -/
 
 public section
@@ -155,6 +165,7 @@ private lemma hasDerivAt_sqrt_sub_const {σ φ : ℝ} (hφ : σ < φ) :
 /-! ## Section 4: Threshold Speed, Boundary Solutions, and Speed Bounds -/
 
 /-- Set of speeds `c` for which the canonical solution `ζ_c` is strictly negative at `σ₁`. -/
+@[nolint defsWithUnderscore]
 def singularThresholdSet (σ₁ σ₂ : ℝ) (h Q : ℝ → ℝ) : Set ℝ :=
   {c | singularSubSol σ₁ σ₂ h Q c σ₁ < 0}
 
@@ -167,6 +178,7 @@ theorem mem_singularThresholdSet_iff {σ₁ σ₂ c : ℝ} {h Q : ℝ → ℝ} :
     c ∈ singularThresholdSet σ₁ σ₂ h Q ↔ singularSubSol σ₁ σ₂ h Q c σ₁ < 0 := Iff.rfl
 
 /-- Threshold speed `c*(σ₁, σ₂) = sup {c ∈ ℝ | ζ_c(σ₁) < 0}`. -/
+@[nolint defsWithUnderscore]
 def singularThreshold (σ₁ σ₂ : ℝ) (h Q : ℝ → ℝ) : ℝ :=
   sSup (singularThresholdSet σ₁ σ₂ h Q)
 
@@ -743,6 +755,132 @@ theorem singularThreshold_le_sup_add_two_sqrt {σ₁ σ₂ q' : ℝ} {h Q : ℝ 
   by_contra hgt; push Not at hgt
   have h0 := singularSubSol_left_eq_zero_of_ge_upperBound hσ hh hQ hQ_pos hQ1 hQ2 hQd hgt.le
   rw [mem_singularThresholdSet_iff, h0] at hc; exact lt_irrefl 0 hc
+
+/-- Counterexample showing that in Lemma 3.1(c), existence of `\dot{Q}(0)` does not
+suffice for finiteness of `c*(σ₁, σ₂)` when `σ₁ ≠ 0`: on `[1, 2]` with `h = 0` and
+`Q(φ) = √(φ - 1) (2 - φ)` on `[1, 2]` (extended by `0` on `(-∞, 1]`), `Q` is differentiable at
+`0` (`HasDerivAt Q 0 0`), yet `singularThresholdSet 1 2 h Q` is not bounded above
+(`c*(1, 2) = +∞`). -/
+theorem lemma_0101_c_literal_counterexample :
+    ∃ (σ₁ σ₂ : ℝ) (h Q : ℝ → ℝ),
+      σ₁ < σ₂ ∧ ContinuousOn h (Icc σ₁ σ₂) ∧ ContinuousOn Q (Icc σ₁ σ₂) ∧
+      (∀ φ ∈ Ioo σ₁ σ₂, 0 < Q φ) ∧ Q σ₁ = 0 ∧ Q σ₂ = 0 ∧
+      HasDerivAt Q 0 0 ∧
+      ¬ BddAbove (singularThresholdSet σ₁ σ₂ h Q) := by
+  let h : ℝ → ℝ := fun _ ↦ 0
+  let Q : ℝ → ℝ := fun φ ↦ if φ ≤ 1 then 0 else Real.sqrt (φ - 1) * (2 - φ)
+  have hσ : (1 : ℝ) < 2 := by norm_num
+  have hh : ContinuousOn h (Icc (1 : ℝ) 2) := continuousOn_const
+  have hQ_eq : EqOn Q (fun φ ↦ Real.sqrt (φ - 1) * (2 - φ)) (Icc (1 : ℝ) 2) := fun φ hφ ↦ by
+    dsimp [Q]
+    split_ifs with hle
+    · have h1 : φ = 1 := le_antisymm hle hφ.1
+      simp [h1]
+    · rfl
+  have hQ : ContinuousOn Q (Icc (1 : ℝ) 2) :=
+    (((continuous_id.sub continuous_const).sqrt.mul
+      (continuous_const.sub continuous_id)).continuousOn).congr hQ_eq
+  have hQ_pos : ∀ φ ∈ Ioo (1 : ℝ) 2, 0 < Q φ := fun φ hφ ↦ by
+    dsimp [Q]
+    simp only [not_le_of_gt hφ.1, ↓reduceIte]
+    exact mul_pos (Real.sqrt_pos.mpr (sub_pos.mpr hφ.1)) (sub_pos.mpr hφ.2)
+  have hQ1 : Q 1 = 0 := by dsimp [Q]; simp
+  have hQ2 : Q 2 = 0 := by dsimp [Q]; simp
+  have hQd0 : HasDerivAt Q 0 0 :=
+    (hasDerivAt_const (0 : ℝ) (0 : ℝ)).congr_of_eventuallyEq
+      (eventually_of_mem (Iio_mem_nhds (by norm_num : (0 : ℝ) < 1)) fun x hx ↦ by
+        simp [Q, hx.le])
+  refine ⟨1, 2, h, Q, hσ, hh, hQ, hQ_pos, hQ1, hQ2, hQd0, ?_⟩
+  rintro ⟨B, hB⟩
+  set c : ℝ := max B 0 + 1
+  have hc_pos : 0 < c := by dsimp [c]; linarith [le_max_right B 0]
+  have hc_not_mem : c ∉ singularThresholdSet 1 2 h Q := fun hc ↦ by
+    have hle := hB hc
+    dsimp [c] at hle
+    linarith [le_max_left B 0]
+  rw [mem_singularThresholdSet_iff] at hc_not_mem
+  let z : ℝ → ℝ := singularSubSol 1 2 h Q c
+  have hz : IsSingularSubSol 1 2 h Q c z :=
+    isSingularSubSol_singularSubSol hσ hh hQ hQ_pos hQ2
+  have hz1 : z 1 = 0 :=
+    le_antisymm (hz.nonpos_on_Icc hσ 1 (left_mem_Icc.mpr hσ.le)) (not_lt.mp hc_not_mem)
+  have hz_neg_le : ∀ φ ∈ Ioo (1 : ℝ) 2, -z φ ≤ c * (φ - 1) := fun φ hφ ↦ by
+    have hcont : ContinuousOn z (Icc 1 φ) := hz.continuousOn.mono (Icc_subset_Icc_right hφ.2.le)
+    have hdiff : ∀ t ∈ Ioo 1 φ,
+        HasDerivAt z (h t - c - Q t / z t) t := fun t ht ↦
+      (hz.mem_spec t ⟨ht.1, ht.2.trans hφ.2⟩).2
+    obtain ⟨t, ht, hslope⟩ := exists_hasDerivAt_eq_slope z _ hφ.1 hcont hdiff
+    have ht_ioo : t ∈ Ioo (1 : ℝ) 2 := ⟨ht.1, ht.2.trans hφ.2⟩
+    have hQt_pos : 0 < Q t := hQ_pos t ht_ioo
+    have hzt_neg : z t < 0 := (hz.mem_spec t ht_ioo).1
+    have hdiv_neg : Q t / z t < 0 := div_neg_of_pos_of_neg hQt_pos hzt_neg
+    have hderiv_ge : -c ≤ h t - c - Q t / z t := by dsimp [h]; linarith
+    have hslope_ge : -c ≤ (z φ - z 1) / (φ - 1) := hslope ▸ hderiv_ge
+    rw [hz1, sub_zero, le_div_iff₀ (sub_pos.mpr hφ.1)] at hslope_ge
+    linarith
+  set δ : ℝ := min (1 / 2) (1 / (4 * c ^ 2 * (c + 1) ^ 2))
+  have hδ_pos : 0 < δ := lt_min (by norm_num) (by positivity)
+  have hδ_half : δ ≤ 1 / 2 := min_le_left _ _
+  have hδ_sq : δ ≤ 1 / (4 * c ^ 2 * (c + 1) ^ 2) := min_le_right _ _
+  let b : ℝ := 1 + δ / 2
+  have hb_gt : 1 < b := by dsimp [b]; linarith
+  have hb_lt2 : b < 2 := by dsimp [b]; linarith
+  have hcont_b : ContinuousOn z (Icc 1 b) :=
+    hz.continuousOn.mono (Icc_subset_Icc_right hb_lt2.le)
+  have hderiv_pos : ∀ t ∈ Ioo 1 b,
+      HasDerivAt z (h t - c - Q t / z t) t ∧ 0 < h t - c - Q t / z t := fun t ht ↦ by
+    have ht_ioo : t ∈ Ioo (1 : ℝ) 2 := ⟨ht.1, ht.2.trans hb_lt2⟩
+    refine ⟨(hz.mem_spec t ht_ioo).2, ?_⟩
+    have ht_sub_pos : 0 < t - 1 := sub_pos.mpr ht.1
+    have ht_sub_lt : t - 1 < 1 / (4 * c ^ 2 * (c + 1) ^ 2) := by
+      have ht_lt : t < 1 + δ / 2 := ht.2
+      linarith
+    have hsqrt_lt : Real.sqrt (t - 1) < 1 / (2 * c * (c + 1)) := by
+      have hsq : t - 1 < (1 / (2 * c * (c + 1))) ^ 2 := by
+        calc
+          t - 1 < 1 / (4 * c ^ 2 * (c + 1) ^ 2) := ht_sub_lt
+          _ = (1 / (2 * c * (c + 1))) ^ 2 := by field_simp; ring
+      exact (Real.sqrt_lt' (by positivity)).mpr hsq
+    have hsqrt_pos : 0 < Real.sqrt (t - 1) := Real.sqrt_pos.mpr ht_sub_pos
+    have hden_pos : 0 < 2 * c * Real.sqrt (t - 1) := by positivity
+    have hden_lt : 2 * c * Real.sqrt (t - 1) < 1 / (c + 1) := by
+      calc
+        2 * c * Real.sqrt (t - 1) < 2 * c * (1 / (2 * c * (c + 1))) :=
+          mul_lt_mul_of_pos_left hsqrt_lt (by positivity)
+        _ = 1 / (c + 1) := by field_simp [hc_pos.ne']
+    have hinv_gt : c + 1 < 1 / (2 * c * Real.sqrt (t - 1)) := by
+      rw [lt_div_iff₀ hden_pos]
+      have hmul := mul_lt_mul_of_pos_left hden_lt (by positivity : 0 < c + 1)
+      rwa [mul_one_div_cancel (by positivity : c + 1 ≠ 0)] at hmul
+    have hQt_ge : Real.sqrt (t - 1) / 2 ≤ Q t := by
+      dsimp [Q]
+      simp only [not_le_of_gt ht.1, ↓reduceIte]
+      have h2t : 1 / 2 ≤ 2 - t := by dsimp [b] at ht; linarith [ht.2]
+      have := mul_le_mul_of_nonneg_left h2t hsqrt_pos.le
+      linarith
+    have hzt_neg_pos : 0 < -z t := neg_pos.mpr (hz.mem_spec t ht_ioo).1
+    have hzt_neg_le : -z t ≤ c * (t - 1) := hz_neg_le t ht_ioo
+    have hdiv_ge : 1 / (2 * c * Real.sqrt (t - 1)) ≤ -(Q t / z t) := by
+      rw [← div_neg]
+      have h1 : (Real.sqrt (t - 1) / 2) / (c * (t - 1)) ≤ Q t / (-z t) :=
+        (div_le_div_of_nonneg_left (by positivity) hzt_neg_pos hzt_neg_le).trans
+          (div_le_div_of_nonneg_right hQt_ge hzt_neg_pos.le)
+      have h2 : (Real.sqrt (t - 1) / 2) / (c * (t - 1)) = 1 / (2 * c * Real.sqrt (t - 1)) := by
+        have hsq : Real.sqrt (t - 1) * Real.sqrt (t - 1) = t - 1 :=
+          Real.mul_self_sqrt ht_sub_pos.le
+        field_simp [hc_pos.ne', hsqrt_pos.ne']
+        nlinarith [hsq]
+      linarith
+    dsimp [h]
+    linarith
+  obtain ⟨t₀, ht₀, hslope₀⟩ :=
+    exists_hasDerivAt_eq_slope z _ hb_gt hcont_b (fun t ht ↦ (hderiv_pos t ht).1)
+  have hpos_slope : 0 < (z b - z 1) / (b - 1) := by
+    rw [← hslope₀]
+    exact (hderiv_pos t₀ ht₀).2
+  rw [hz1, sub_zero, div_pos_iff_of_pos_right (sub_pos.mpr hb_gt)] at hpos_slope
+  have hzb_neg : z b < 0 := (hz.mem_spec b ⟨hb_gt, hb_lt2⟩).1
+  linarith
 
 /-! ## Section 5: Boundary Integrability and Divergence Estimates for Pasting -/
 

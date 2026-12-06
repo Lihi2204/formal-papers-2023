@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Nonlinear Contraction Well-Posedness for the KdV--KdV Time-Dependent Delay System
 
-This module formalizes Theorem 2.7 (`\label{th:NLinSol}`) from Capistrano-Filho, Chentouf,
+This module formalizes Theorem 2.7 from Capistrano-Filho, Chentouf,
 Gonzalez Martinez, and Muñoz (`arXiv:2305.15532v1`), proving local-in-time well-posedness and
 existence and uniqueness of mild solutions in a closed ball of `BourgainSpace L T` via Banach's
 contraction mapping theorem (`ContractingWith.exists_fixedPoint'`,
@@ -41,7 +41,7 @@ contraction mapping theorem (`ContractingWith.exists_fixedPoint'`,
   trajectory and the full Duhamel mild state, and a.e. `[H₀¹(0, L)]²` spatial regularity.
 * `norm_kdvPicardMap_le`, `norm_kdvPicardMap_sub_le`: ball-invariance and local Lipschitz estimates
   in `BourgainSpace L T`.
-* `kdv_nonlinear_contraction_wellPosed`: Theorem 2.7 (`\label{th:NLinSol}`) giving `δ > 0` such that
+* `kdv_nonlinear_contraction_wellPosed`: Theorem 2.7 giving `δ > 0` such that
   every `u₀ : PhaseSpace L` with `‖u₀‖ < δ` admits a closed ball `Metric.closedBall 0 R` on which
   `kdvPicardMap` is a self-contraction with contraction constant `θ = 1 / 2 < 1` and possesses a
   unique fixed point `w ∈ Metric.closedBall 0 R`, whose induced mild trajectory
@@ -50,7 +50,7 @@ contraction mapping theorem (`ContractingWith.exists_fixedPoint'`,
 ## Source correspondence
 
 * `KdV-KdV-Boundary-time-dep-delay.tex` (`arXiv:2305.15532v1`):
-  * Theorem 2.7 (`\label{th:NLinSol}`, lines 743--770): `kdvPicardMap`, `kdvPicardMildSol`,
+  * Theorem 2.7 (lines 743--770): `kdvPicardMap`, `kdvPicardMildSol`,
     `norm_kdvPicardMap_le`, `norm_kdvPicardMap_sub_le`, `kdv_nonlinear_contraction_wellPosed`.
 
 ## Formalization notes
@@ -91,7 +91,7 @@ private lemma norm_kdvNonlinBochnerL1_le {L T : ℝ} (hL : 0 < L) (hT : 0 < T)
   exact h.trans_eq (by ring)
 
 /-- Nonlinear Picard map `Φ(w) := kdvSourceBourgainSol hL hτ hgain hT u₀ (-kdvNonlinBochnerL1 hL w)`
-on `BourgainSpace L T` for the nonlinear KdV--KdV time-dependent delay system (`\label{eq:KdV-KdV}`,
+on `BourgainSpace L T` for the nonlinear KdV--KdV time-dependent delay system (Eq. (1.7),
 Theorem 2.7). -/
 def kdvPicardMap {L M d α β T : ℝ} {τ : ℝ → ℝ}
     (hL : 0 < L) (hτ : IsAdmissibleDelay M d τ) (hgain : IsFeedbackGain α β d) (hT : 0 < T)
@@ -123,7 +123,7 @@ theorem kdvPicardMildSol_zero {L M d α β T : ℝ} {τ : ℝ → ℝ}
     (hL : 0 < L) (hτ : IsAdmissibleDelay M d τ) (hgain : IsFeedbackGain α β d) (hT : 0 < T)
     (u₀ : PhaseSpace L) (w : BourgainSpace L T) :
     kdvPicardMildSol hL hτ hgain hT u₀ w ⟨0, left_mem_Icc.mpr hT.le⟩ = u₀ :=
-  kdvSourceMildSol_zero hL hτ hgain hT u₀ _
+  kdvSourceMildSol_zero hL hτ hgain hT u₀ (-kdvNonlinBochnerL1 hL w)
 
 /-- Compatibility between `contPart` of `kdvPicardMap` and the spatial component of
 `kdvPicardMildSol` on `[0, T]`. -/
@@ -145,7 +145,7 @@ theorem kdvPicardMap_h1Part_mem_h01 {L M d α β T : ℝ} {τ : ℝ → ℝ}
         ((kdvPicardMap hL hτ hgain hT u₀ w).h1Part t).snd ∈ SpatialH01Submodule L :=
   kdvSourceBourgainSol_h1Part_mem_h01 hL hτ hgain hT u₀ (-kdvNonlinBochnerL1 hL w)
 
-/-- Ball-invariance norm bound for `kdvPicardMap` in `BourgainSpace L T` (`\label{th:NLinSol}`). -/
+/-- Ball-invariance norm bound for `kdvPicardMap` in `BourgainSpace L T` (Theorem 2.7). -/
 theorem norm_kdvPicardMap_le {L M d α β T : ℝ} {τ : ℝ → ℝ}
     (hL : 0 < L) (hτ : IsAdmissibleDelay M d τ) (hgain : IsFeedbackGain α β d) (hT : 0 < T)
     (u₀ : PhaseSpace L) (w : BourgainSpace L T) :
@@ -160,7 +160,7 @@ theorem norm_kdvPicardMap_le {L M d α β T : ℝ} {τ : ℝ → ℝ}
     (add_le_add le_rfl (norm_kdvNonlinBochnerL1_le hL hT w)) hC_nn)
 
 /-- Local Lipschitz / contraction difference bound for `kdvPicardMap` in `BourgainSpace L T`
-(`\label{th:NLinSol}`). -/
+(Theorem 2.7). -/
 theorem norm_kdvPicardMap_sub_le {L M d α β T : ℝ} {τ : ℝ → ℝ}
     (hL : 0 < L) (hτ : IsAdmissibleDelay M d τ) (hgain : IsFeedbackGain α β d) (hT : 0 < T)
     (u₀ : PhaseSpace L) (w₁ w₂ : BourgainSpace L T) :
@@ -179,7 +179,7 @@ theorem norm_kdvPicardMap_sub_le {L M d α β T : ℝ} {τ : ℝ → ℝ}
     hC_nn).trans_eq ?_
   ring
 
-/-- **Theorem 2.7 (`\label{th:NLinSol}`)**: for every `0 < L`, `0 < T`, admissible time-varying
+/-- **Theorem 2.7**: for every `0 < L`, `0 < T`, admissible time-varying
 delay `IsAdmissibleDelay M d τ`, and feedback gain `IsFeedbackGain α β d` (including `β = 0`),
 there exists a small-data radius `δ > 0` such that for every initial datum `u₀ : PhaseSpace L` with
 `‖u₀‖ < δ`, there exist `R > 0` and contraction ratio `θ : ℝ≥0` (`θ < 1`) such that:

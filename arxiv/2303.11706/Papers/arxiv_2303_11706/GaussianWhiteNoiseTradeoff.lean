@@ -11,12 +11,12 @@ module
 -/
 
 public import PaperLib.Probability.Gaussian.WhiteNoise.CameronMartin
-public import Papers.arxiv_2303_11706.BiasMadTradeoff
 public import Papers.arxiv_2303_11706.HolderRescaling
 public import TauCeti.Probability.Quantile
 
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.Probability.Distributions.Gaussian.Real
+import Papers.arxiv_2303_11706.BiasMadTradeoff
 
 /-!
 # Pointwise Estimation Bias–MAD Trade-Off in the Gaussian White Noise Model (`arXiv:2303.11706`)
@@ -36,7 +36,7 @@ and rescaling lemma (`HolderSmoothness`, `HolderRescaling`), we establish:
 2. **Gaussian white noise Hellinger and MAD lower bounds (`gwn_ehellingerSq_eq`,
    `gwn_sqHellingerDist_eq`, `gwn_lintegral_abs_sub_mad_lower_bound`,
    `gwn_abs_sub_mad_lower_bound`, `gwn_abs_sub_mad_lower_bound_of_mem_holderBall`)**: eqs.
-   `\eqref{eq.Hell_GWN}` and `\eqref{eq.Hell_GWN_rewritten}` on $C([0, 1], \mathbb{R})$.
+   `(9)` and `(10)` on $C([0, 1], \mathbb{R})$.
 3. **Triangle-inequality comparison with minimax $L^1$ risk (`gwn_bias_risk_triangle`,
    `gwn_sSup_mad_ge_l1_risk_sub_bias`, `gwn_sSup_mad_ge_bias_sub_l1_risk`)**: comparison between
    worst-case MAD, worst-case $L^1$ risk, and worst-case bias (lines 598–610).
@@ -62,11 +62,11 @@ and rescaling lemma (`HolderSmoothness`, `HolderRescaling`), we establish:
 ## Source correspondence
 
 * `main_StatsAndProbLetters.tex` (Section 4, lines 554–642):
-  * Eq. `\eqref{eq.mod_GWN}` & `\eqref{eq.Hell_GWN}` (lines 557–572): `gwn_ehellingerSq_eq`,
+  * Eqs. `(8)` & `(9)` (lines 557–572): `gwn_ehellingerSq_eq`,
     `gwn_sqHellingerDist_eq`.
-  * Eq. `\eqref{eq.Hell_GWN_rewritten}` (lines 573–579): `gwn_lintegral_abs_sub_mad_lower_bound`,
+  * Eq. `(10)` (lines 573–579): `gwn_lintegral_abs_sub_mad_lower_bound`,
     `gwn_abs_sub_mad_lower_bound`, `gwn_abs_sub_mad_lower_bound_of_mem_holderBall`.
-  * Theorem `\ref{thm.MAD_lb}` (lines 584–596 & 613–641): `gwn_mad_lower_bound_centering_witness`,
+  * Theorem 4.1 (lines 584–596 & 613–641): `gwn_mad_lower_bound_centering_witness`,
     `gwn_mad_lower_bound_mean_witness`, `gwn_mad_lower_bound_mean_ennreal`,
     `gwn_mad_lower_bound_mean`, `gwn_mad_lower_bound_mean_of_sSup_bias`,
     `gwn_mad_lower_bound_median_witness`, `gwn_mad_lower_bound_median`,
@@ -95,6 +95,7 @@ section Medians
 
 /-- `HasMedian μ X m` holds when `m` splits the probability mass of `X` under `μ` so that
 `1 / 2 ≤ μ.real {ω | X ω ≤ m}` and `1 / 2 ≤ μ.real {ω | m ≤ X ω}`. -/
+@[nolint defsWithUnderscore]
 def HasMedian {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) (X : Ω → ℝ) (m : ℝ) : Prop :=
   1 / 2 ≤ μ.real {ω | X ω ≤ m} ∧ 1 / 2 ≤ μ.real {ω | m ≤ X ω}
 
@@ -383,6 +384,7 @@ section TheoremMadLowerBound
 
 /-- Explicit prefactor `c(β, C, R)` (positive whenever `0 < β`, `0 < R`, and `0 < C`) for the
 pointwise Gaussian white noise bias–MAD lower bound, built from `bumpKernel`. -/
+@[nolint defsWithUnderscore]
 def gwnMadConst (β C R : ℝ) : ℝ :=
   let V := R / holderNormOn β Set.univ bumpKernel
   (1 / 5 : ℝ) * Real.exp (-((2 / V) ^ (1 / β) * C * ∫ x : ℝ, bumpKernel x ^ 2)) *
@@ -397,6 +399,7 @@ theorem gwnMadConst_def (β C R : ℝ) :
 
 /-- Explicit threshold sample size `N(β, C, R) ≥ 1` ensuring the localized perturbation radius
 `r_n = (2 / V)^{1/β} (C / n)^{1/(2β+1)}` satisfies `r_n ≤ 1`. -/
+@[nolint defsWithUnderscore]
 def gwnMadThreshold (β C R : ℝ) : ℕ :=
   let V := R / holderNormOn β Set.univ bumpKernel
   max 1 (Nat.ceil (C * (2 / V) ^ ((2 * β + 1) / β)))

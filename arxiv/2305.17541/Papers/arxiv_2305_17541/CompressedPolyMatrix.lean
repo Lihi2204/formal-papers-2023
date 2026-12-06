@@ -88,12 +88,14 @@ section CompressedStepDigraph
 
 /-- The reduced vertex subtype `P' = compressedSpine M ∪ (Finset.univ \ M)`, matching the vertex
 type of `compressedDigraph M`. -/
+@[nolint defsWithUnderscore]
 abbrev CompressedVertex {P : Type*} [PartialOrder P] [Fintype P] (M : Finset P) : Type _ :=
   {u : P // u ∈ (let _ := Classical.decEq P; compressedSpine M ∪ (Finset.univ \ M))}
 
 /-- The repaired compressed weighted DAG on `CompressedVertex M`: arcs are either covering pairs
 `u.1 ⋖ v.1` or consecutive strictly increasing pairs `u.1 < v.1` in `compressedSpine M` with no
 intermediate element `z ∈ compressedSpine M` strictly between `u.1` and `v.1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def compressedStepDigraph {P : Type*} [PartialOrder P] [Fintype P] (M : Finset P) :
     Digraph (CompressedVertex M) where
   Adj u v :=
@@ -179,6 +181,7 @@ section CompressedPolyAdjMatrix
 /-- The polynomial weighted adjacency matrix `A` of `compressedStepDigraph M`, whose `(u, v)` entry
 is `X ^ (compressedEdgeWeight M u.1 v.1)` when `(compressedStepDigraph M).Adj u v` and `0`
 otherwise. -/
+@[nolint defsWithUnderscore]
 noncomputable def compressedPolyAdjMatrix {P : Type*} [PartialOrder P] [Fintype P]
     (M : Finset P) :
     Matrix (CompressedVertex M) (CompressedVertex M) (Polynomial ℕ) :=
@@ -216,6 +219,7 @@ theorem compressedPolyAdjMatrix_apply_of_not_adj {P : Type*} [PartialOrder P] [F
 
 /-- The literal polynomial weighted adjacency matrix of `compressedDigraph M` (including
 non-consecutive `compressedSpine M` shortcut arcs). -/
+@[nolint defsWithUnderscore]
 noncomputable def rawCompressedPolyAdjMatrix {P : Type*} [PartialOrder P] [Fintype P]
     (M : Finset P) :
     Matrix (CompressedVertex M) (CompressedVertex M) (Polynomial ℕ) :=
@@ -253,6 +257,7 @@ theorem rawCompressedPolyAdjMatrix_apply_of_not_adj {P : Type*} [PartialOrder P]
   exact ite_eq_right_iff.mpr fun hadj ↦ (hnadj hadj).elim
 
 /-- Total edge weight of a directed walk `p` in `compressedStepDigraph M`. -/
+@[nolint defsWithUnderscore]
 noncomputable def walkWeight {P : Type*} [PartialOrder P] [Fintype P] (M : Finset P) :
     {u v : CompressedVertex M} →
       TauCeti.ArrowWalk (compressedStepDigraph M).AdjHom u v → ℕ

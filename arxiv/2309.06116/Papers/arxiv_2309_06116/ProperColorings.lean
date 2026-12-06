@@ -482,7 +482,7 @@ theorem satisfiesG1ChromaticNumber_def (M : ZFClass.{u}) :
       ZFSet.IsZFBijection ZFSet.omega T T_fn → T ∩ (zfRange fam).sUnion = ∅ →
       HasChromaticNumber M (g1Verts fam T) (g1Edges fam T_fn)) := by rfl
 
-@[simp, grind =] theorem satisfiesG1ChromaticNumber_iff : SatisfiesG1ChromaticNumber M ↔
+@[grind =] theorem satisfiesG1ChromaticNumber_iff : SatisfiesG1ChromaticNumber M ↔
     ∀ U fam T T_fn : ZFSet.{u}, fam ∈ M → T ∈ M → T_fn ∈ M →
       ZFSet.IsFunc ZFSet.omega U fam →
       (∀ i ∈ ZFSet.omega, ∀ A, ZFSet.pair i A ∈ fam → A ≠ ∅ ∧ Finite ↥A) →
@@ -502,7 +502,7 @@ theorem satisfiesMinDegChromaticNumber_def (M : ZFClass.{u}) (k : ℕ) :
       IsZFLocallyFinite V E → IsZFConnected V E → k ≤ zfMinDegree V E →
       HasChromaticNumber M V E) := by rfl
 
-@[simp, grind =] theorem satisfiesMinDegChromaticNumber_iff :
+@[grind =] theorem satisfiesMinDegChromaticNumber_iff :
     SatisfiesMinDegChromaticNumber M k ↔ ∀ V ∈ M, ∀ E ∈ M, IsZFGraph V E → IsZFInfinite V →
       IsZFLocallyFinite V E → IsZFConnected V E → k ≤ zfMinDegree V E →
       HasChromaticNumber M V E := by rfl
@@ -516,7 +516,7 @@ theorem satisfiesILFCChromaticNumber_def (M : ZFClass.{u}) : SatisfiesILFCChroma
     (∀ V ∈ M, ∀ E ∈ M, IsZFGraph V E → IsZFInfinite V → IsZFLocallyFinite V E →
       IsZFConnected V E → HasChromaticNumber M V E) := by rfl
 
-@[simp, grind =] theorem satisfiesILFCChromaticNumber_iff : SatisfiesILFCChromaticNumber M ↔
+@[grind =] theorem satisfiesILFCChromaticNumber_iff : SatisfiesILFCChromaticNumber M ↔
     ∀ V ∈ M, ∀ E ∈ M, IsZFGraph V E → IsZFInfinite V → IsZFLocallyFinite V E →
       IsZFConnected V E → HasChromaticNumber M V E := by rfl
 
@@ -529,7 +529,7 @@ theorem satisfiesILFCChromaticIndex_def (M : ZFClass.{u}) : SatisfiesILFCChromat
     (∀ V ∈ M, ∀ E ∈ M, IsZFGraph V E → IsZFInfinite V → IsZFLocallyFinite V E →
       IsZFConnected V E → HasChromaticIndex M V E) := by rfl
 
-@[simp, grind =] theorem satisfiesILFCChromaticIndex_iff : SatisfiesILFCChromaticIndex M ↔
+@[grind =] theorem satisfiesILFCChromaticIndex_iff : SatisfiesILFCChromaticIndex M ↔
     ∀ V ∈ M, ∀ E ∈ M, IsZFGraph V E → IsZFInfinite V → IsZFLocallyFinite V E →
       IsZFConnected V E → HasChromaticIndex M V E := by rfl
 
@@ -543,7 +543,7 @@ theorem satisfiesILFCDistinguishingNumber_def (M : ZFClass.{u}) :
       IsZFInfinite V → IsZFLocallyFinite V E → IsZFConnected V E →
       HasDistinguishingNumber M V E) := by rfl
 
-@[simp, grind =] theorem satisfiesILFCDistinguishingNumber_iff :
+@[grind =] theorem satisfiesILFCDistinguishingNumber_iff :
     SatisfiesILFCDistinguishingNumber M ↔ ∀ V ∈ M, ∀ E ∈ M, IsZFGraph V E →
       IsZFInfinite V → IsZFLocallyFinite V E → IsZFConnected V E →
       HasDistinguishingNumber M V E := by rfl
@@ -558,7 +558,7 @@ theorem satisfiesILFCDistinguishingIndex_def (M : ZFClass.{u}) :
       IsZFInfinite V → IsZFLocallyFinite V E → IsZFConnected V E →
       HasDistinguishingIndex M V E) := by rfl
 
-@[simp, grind =] theorem satisfiesILFCDistinguishingIndex_iff :
+@[grind =] theorem satisfiesILFCDistinguishingIndex_iff :
     SatisfiesILFCDistinguishingIndex M ↔ ∀ V ∈ M, ∀ E ∈ M, IsZFGraph V E →
       IsZFInfinite V → IsZFLocallyFinite V E → IsZFConnected V E →
       HasDistinguishingIndex M V E := by rfl
@@ -1068,5 +1068,9 @@ chromatic index in `M`. -/
 theorem satisfiesKonigRayChoice_iff_satisfiesILFCChromaticIndex (hM : M.IsZFModel) :
     SatisfiesKonigRayChoice M ↔ SatisfiesILFCChromaticIndex M :=
   ⟨konig_implies_satisfiesILFCChromaticIndex hM, satisfiesILFCChromaticIndex_implies_konig hM⟩
+
+attribute [nolint defsWithUnderscore]
+  SatisfiesG1ChromaticNumber SatisfiesMinDegChromaticNumber SatisfiesILFCChromaticNumber
+  SatisfiesILFCChromaticIndex SatisfiesILFCDistinguishingNumber SatisfiesILFCDistinguishingIndex
 
 end Papers.arxiv_2309_06116

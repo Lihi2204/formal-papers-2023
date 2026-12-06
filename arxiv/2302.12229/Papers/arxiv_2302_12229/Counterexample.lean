@@ -23,7 +23,8 @@ public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 /-!
 # Counterexample to Proposition 3 Without a Subcritical Tail Condition
 
-In `arXiv:2302.12229v1` (Section 3,  and ),
+In `arXiv:2302.12229v1` (Section 3, Theorem 1 at `main.tex:297-303` and Proposition 3 at
+`main.tex:349-353`),
 it is stated that Assumptions **(A1)** ($V_* \in L^1(\pi)$) and **(A2)**
 ($\exists \alpha \ge 0,\; \inf_x \rho_0(x) / \pi(x)^{1+\alpha} > 0$) imply that the annealed
 partition function $F(t) = \int_{\mathbb{R}^d} e^{-t V_*(x)} \, dx$ is differentiable at $t = 1$
@@ -48,7 +49,7 @@ infinite.
 open MeasureTheory ProbabilityTheory InformationTheory Filter Real
 open scoped Topology ENNReal NNReal
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2302_12229
 
@@ -56,6 +57,7 @@ section Counterexample1D
 
 /-- One-dimensional profile $v(t) = t^2$ for $t \le e$ and $v(t) = \log t + 3 \log(\log t)$ for
 $t > e$. -/
+@[expose]
 noncomputable def counterexamplePotential1D (t : ℝ) : ℝ :=
   if t ≤ Real.exp 1 then t ^ 2 else Real.log t + 3 * Real.log (Real.log t)
 
@@ -277,11 +279,13 @@ private lemma not_integrable_potential1D_sq_mul_exp_neg :
 
 /-- One-dimensional potential $V_* : \mathbb{R}^1 \to \mathbb{R}$ defined by $V_*(x) = x^2$ for
 $x \le e$ and $V_*(x) = \log x + 3 \log(\log x)$ for $x > e$. -/
+@[expose]
 noncomputable def counterexampleVstar (x : EuclideanSpace ℝ (Fin 1)) : ℝ :=
   counterexamplePotential1D (x 0)
 
 /-- Initial potential $V_0(x) = 2 V_*(x)$ on $\mathbb{R}^1$, satisfying Assumption **(A2)** with
 exponent $\alpha = 1 > 0$. -/
+@[expose]
 noncomputable def counterexampleV₀ (x : EuclideanSpace ℝ (Fin 1)) : ℝ :=
   2 * counterexampleVstar x
 

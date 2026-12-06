@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Roberto Cominetti, Valerio Dose, Marco
-   Scarsini, "Monotonicity of Equilibria in Nonatomic Congestion Games", arXiv:2308.00434 (v1),
+   Scarsini, "Monotonicity of Equilibria in Nonatomic Congestion Games", arXiv:2308.00434 (v2),
    https://arxiv.org/abs/2308.00434, DOI: https://doi.org/10.1016/j.ejor.2024.01.050. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -17,30 +17,30 @@ import Papers.arxiv_2308_00434.CommonODReduction
 import Papers.arxiv_2308_00434.ProductUnionCongruence
 
 /-!
-# Series-Parallel Routing Characterization of Product-Union Games (Theorem 11)
+# Series-Parallel Routing Characterization of Product-Union Games (Theorem 27)
 
-Formalization of Theorem 11 forward and repaired single-commodity converse results from Section 5
+Formalization of Theorem 27 forward and repaired single-commodity converse results from Section 5
 of Roberto Cominetti, Valerio Dose, and Marco Scarsini, *"Monotonicity of Equilibria in Nonatomic
-Congestion Games"* (`arXiv:2308.00434v1`), under standard Lean axioms. The common-OD reduction and
-Remark 10 parallel-link characterization live in `Papers.arxiv_2308_00434.CommonODReduction`, and
+Congestion Games"* (`arXiv:2308.00434v2`), under standard Lean axioms. The common-OD reduction and
+Remark 29 parallel-link characterization live in `Papers.arxiv_2308_00434.CommonODReduction`, and
 game-equivalence transport and congruence under product and union live in
 `Papers.arxiv_2308_00434.ProductUnionCongruence`.
 
 ## Main declarations
 
-- Theorem 11 forward: `singletonCRG`, `seriesCRG`, `parallelCRG`,
+- Theorem 27 forward: `singletonCRG`, `seriesCRG`, `parallelCRG`,
   `exists_commonOD_routing_equiv_of_isProductUnionGame`,
   `exists_commonOD_routing_equiv_of_isCarrierProductUnionGame`.
-- Theorem 11 single-commodity converse: `isEquivalentGame_isProductUnionGame_of_subsingleton`,
+- Theorem 27 single-commodity converse: `isEquivalentGame_isProductUnionGame_of_subsingleton`,
   `hasMES_of_subsingleton_of_seriesParallel_of_fixed_and_exchange`.
 
 ## Source correspondence
 
-- Section 5, Theorem 11.
+- Section 5, Theorem 27.
 
 ## Formalization Notes
 
-- Theorem 11 states its routing converse without
+- Theorem 27 states its routing converse without
   restricting to a single commodity (`|H| = 1`); under `[Subsingleton H]` the converse holds
   (`isEquivalentGame_isProductUnionGame_of_subsingleton`), whereas the multi-commodity converse
   fails (`Theorem11Counterexample.lean`).
@@ -122,8 +122,13 @@ def singletonCRG {R : Type u} {H : Type v} [DecidableEq R]
   routes h := (G.singletonResources h).image (fun r ↦ [some r])
   routes_nonempty h := (_hSing.singletonResources_nonempty h).image _
   routes_isDirectedPath _ _ hp := by
+    rw [isDirectedPath_def]
     rcases Finset.mem_image.mp hp with ⟨_, _, rfl⟩
-    exact ⟨(isDirectedWalk_singleton_iff _ _ _ _).mpr ⟨rfl, rfl⟩, List.nodup_singleton _⟩
+    refine ⟨(isDirectedWalk_singleton_iff _ _ _ _).mpr ⟨rfl, rfl⟩, ?_⟩
+    simp [walkVertices_def]
+  routes_ne_nil _ _ hp := by
+    rcases Finset.mem_image.mp hp with ⟨_, _, rfl⟩
+    simp
   routes_toFinset_injOn _ _ hp₁ _ hp₂ hfin := by
     rcases Finset.mem_image.mp hp₁ with ⟨r₁, _, rfl⟩
     rcases Finset.mem_image.mp hp₂ with ⟨r₂, _, rfl⟩
@@ -249,17 +254,40 @@ noncomputable def seriesCRG {V₁ E₁ H₁ V₂ E₂ H₂ : Type*} [DecidableEq
   routes_nonempty p := ((R₁.routes_nonempty p.1).product (R₂.routes_nonempty p.2)).image _
   routes_isDirectedPath p _ hr := by
     rcases Finset.mem_image.mp hr with ⟨⟨q₁, q₂⟩, hq, rfl⟩; rw [Finset.mem_product] at hq
-    obtain ⟨hw₁, hnd₁⟩ := R₁.routes_isDirectedPath p.1 q₁ hq.1
-    obtain ⟨hw₂, hnd₂⟩ := R₂.routes_isDirectedPath p.2 q₂ hq.2
+    have hdp₁ := R₁.routes_isDirectedPath p.1 q₁ hq.1
+    have hdp₂ := R₂.routes_isDirectedPath p.2 q₂ hq.2
+    rw [isDirectedPath_def] at hdp₁ hdp₂ ⊢
+    rcases hdp₁ with ⟨hw₁, hnd₁⟩
+    rcases hdp₂ with ⟨hw₂, hnd₂⟩
     rw [hOD₁.origin_eq p.1, hOD₁.destination_eq p.1] at hw₁
     rw [hOD₂.origin_eq p.2, hOD₂.destination_eq p.2] at hw₂
     refine ⟨(seriesGlueL_self D₁ O₂ ▸ hw₁.map (G' := seriesGraph R₁.graph R₂.graph D₁ O₂)
         (seriesGlueL D₁ O₂) Sum.inl (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)).append
       (seriesGlueR_self D₁ O₂ ▸ hw₂.map (G' := seriesGraph R₁.graph R₂.graph D₁ O₂)
-        (seriesGlueR D₁ O₂) Sum.inr (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)),
-      (hnd₁.map Sum.inl_injective).append (hnd₂.map Sum.inr_injective) fun _ h₁ h₂ ↦ ?_⟩
-    rcases List.mem_map.mp h₁ with ⟨_, _, rfl⟩
-    rcases List.mem_map.mp h₂ with ⟨_, _, h⟩; exact Sum.inl_ne_inr h.symm
+        (seriesGlueR D₁ O₂) Sum.inr (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)), ?_⟩
+    rw [walkVertices_append]
+    have hwv₁ : walkVertices (seriesGraph R₁.graph R₂.graph D₁ O₂)
+        (seriesGlueL D₁ O₂ O₁) (q₁.map Sum.inl) =
+        (walkVertices R₁.graph (R₁.origin p.1) q₁).map (seriesGlueL D₁ O₂) := by
+      simp only [walkVertices_def, hOD₁.origin_eq p.1, List.map_cons, List.map_map]
+      rfl
+    have hwv₂ : (q₂.map Sum.inr).map (seriesGraph R₁.graph R₂.graph D₁ O₂).tgt =
+        (q₂.map R₂.graph.tgt).map (seriesGlueR D₁ O₂) := by
+      rw [List.map_map, List.map_map]
+      rfl
+    rw [hwv₁, hwv₂]
+    have hnd₂' := hnd₂
+    rw [walkVertices_def, List.nodup_cons, hOD₂.origin_eq p.2] at hnd₂'
+    refine (hnd₁.map (seriesGlueL_injective D₁ O₂)).append
+      (hnd₂'.2.map (seriesGlueR_injective D₁ O₂)) fun v hv₁ hv₂ ↦ ?_
+    rcases List.mem_map.mp hv₁ with ⟨v₁, _, rfl⟩
+    rcases List.mem_map.mp hv₂ with ⟨v₂, hv₂_mem, hv_eq⟩
+    exact hnd₂'.1 (((seriesGlueL_eq_seriesGlueR_iff D₁ O₂ v₁ v₂).mp hv_eq.symm).2 ▸ hv₂_mem)
+  routes_ne_nil p _ hr := by
+    rcases Finset.mem_image.mp hr with ⟨⟨q₁, q₂⟩, hq, rfl⟩
+    rw [Finset.mem_product] at hq
+    intro hnil
+    exact R₁.routes_ne_nil p.1 q₁ hq.1 (by simpa using (List.append_eq_nil_iff.mp hnil).1)
   routes_toFinset_injOn p _ hr₁ _ hr₂ hfin := by
     rcases Finset.mem_image.mp hr₁ with ⟨⟨q₁, q₂⟩, hq, rfl⟩
     rcases Finset.mem_image.mp hr₂ with ⟨⟨s₁, s₂⟩, hs, rfl⟩
@@ -468,18 +496,51 @@ noncomputable def parallelCRG {V₁ : Type u} {V₂ : Type w} {E₁ H₁ E₂ H�
   routes_isDirectedPath
     | Sum.inl h₁, _, hp => by
       rcases Finset.mem_image.mp hp with ⟨p₁, hp₁, rfl⟩
-      obtain ⟨hw₁, hnd₁⟩ := R₁.routes_isDirectedPath h₁ p₁ hp₁
+      have hdp₁ := R₁.routes_isDirectedPath h₁ p₁ hp₁
+      rw [isDirectedPath_def] at hdp₁ ⊢
+      rcases hdp₁ with ⟨hw₁, hnd₁⟩
       rw [hOD₁.origin_eq h₁, hOD₁.destination_eq h₁] at hw₁
-      refine ⟨?_, hnd₁.map Sum.inl_injective⟩
-      simpa [parGlueL_origin, parGlueL_destination O₂ D₂ hne₁] using
-        hw₁.map (parGlueL O₁ D₁ O₂ D₂) (Sum.inl : E₁ → E₁ ⊕ E₂) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+      refine ⟨?_, ?_⟩
+      · simpa [parGlueL_origin, parGlueL_destination O₂ D₂ hne₁] using
+          hw₁.map (parGlueL O₁ D₁ O₂ D₂) (Sum.inl : E₁ → E₁ ⊕ E₂) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+      · have hwv : walkVertices (Sum.elim (parGlueL O₁ D₁ O₂ D₂ ∘ R₁.graph.src)
+              (parGlueR O₁ D₁ O₂ D₂ ∘ R₂.graph.src) |> fun s ↦
+              ⟨s, Sum.elim (parGlueL O₁ D₁ O₂ D₂ ∘ R₁.graph.tgt)
+                (parGlueR O₁ D₁ O₂ D₂ ∘ R₂.graph.tgt)⟩)
+            parO (p₁.map Sum.inl) =
+            (walkVertices R₁.graph (R₁.origin h₁) p₁).map (parGlueL O₁ D₁ O₂ D₂) := by
+          simp only [walkVertices_def, hOD₁.origin_eq h₁, List.map_cons, List.map_map,
+            parGlueL_origin]
+          rfl
+        rw [hwv]
+        exact hnd₁.map (parGlueL_injective O₁ D₁ O₂ D₂)
     | Sum.inr h₂, _, hp => by
       rcases Finset.mem_image.mp hp with ⟨p₂, hp₂, rfl⟩
-      obtain ⟨hw₂, hnd₂⟩ := R₂.routes_isDirectedPath h₂ p₂ hp₂
+      have hdp₂ := R₂.routes_isDirectedPath h₂ p₂ hp₂
+      rw [isDirectedPath_def] at hdp₂ ⊢
+      rcases hdp₂ with ⟨hw₂, hnd₂⟩
       rw [hOD₂.origin_eq h₂, hOD₂.destination_eq h₂] at hw₂
-      refine ⟨?_, hnd₂.map Sum.inr_injective⟩
-      simpa [parGlueR_origin, parGlueR_destination O₁ D₁ hne₂] using
-        hw₂.map (parGlueR O₁ D₁ O₂ D₂) (Sum.inr : E₂ → E₁ ⊕ E₂) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+      refine ⟨?_, ?_⟩
+      · simpa [parGlueR_origin, parGlueR_destination O₁ D₁ hne₂] using
+          hw₂.map (parGlueR O₁ D₁ O₂ D₂) (Sum.inr : E₂ → E₁ ⊕ E₂) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+      · have hwv : walkVertices (Sum.elim (parGlueL O₁ D₁ O₂ D₂ ∘ R₁.graph.src)
+              (parGlueR O₁ D₁ O₂ D₂ ∘ R₂.graph.src) |> fun s ↦
+              ⟨s, Sum.elim (parGlueL O₁ D₁ O₂ D₂ ∘ R₁.graph.tgt)
+                (parGlueR O₁ D₁ O₂ D₂ ∘ R₂.graph.tgt)⟩)
+            parO (p₂.map Sum.inr) =
+            (walkVertices R₂.graph (R₂.origin h₂) p₂).map (parGlueR O₁ D₁ O₂ D₂) := by
+          simp only [walkVertices_def, hOD₂.origin_eq h₂, List.map_cons, List.map_map,
+            parGlueR_origin]
+          rfl
+        rw [hwv]
+        exact hnd₂.map (parGlueR_injective O₁ D₁ O₂ D₂)
+  routes_ne_nil
+    | Sum.inl h₁, _, hp => by
+      rcases Finset.mem_image.mp hp with ⟨p₁, hp₁, rfl⟩
+      simp [R₁.routes_ne_nil h₁ p₁ hp₁]
+    | Sum.inr h₂, _, hp => by
+      rcases Finset.mem_image.mp hp with ⟨p₂, hp₂, rfl⟩
+      simp [R₂.routes_ne_nil h₂ p₂ hp₂]
   routes_toFinset_injOn
     | Sum.inl h₁, _, hp, _, hq, hfin => by
       rcases Finset.mem_image.mp hp with ⟨p₁, hp₁, rfl⟩
@@ -637,6 +698,7 @@ private def reindexCRG {V E H H' : Type*} [DecidableEq E]
   origin h := R.origin (eH h); destination h := R.destination (eH h)
   routes h := R.routes (eH h); routes_nonempty h := R.routes_nonempty (eH h)
   routes_isDirectedPath h := R.routes_isDirectedPath (eH h)
+  routes_ne_nil h := R.routes_ne_nil (eH h)
   routes_toFinset_injOn h := R.routes_toFinset_injOn (eH h)
 
 /-- Every on-carrier product-union congestion game is equivalent to a common-OD constrained
@@ -669,7 +731,7 @@ theorem exists_commonOD_routing_equiv_of_isCarrierProductUnionGame
 
 end Theorem11Forward
 
-/-! ### Single-Commodity Converse of Theorem 11 (`[Subsingleton H]`) -/
+/-! ### Single-Commodity Converse of Theorem 27 (`[Subsingleton H]`) -/
 
 section Theorem11Converse
 
@@ -716,6 +778,9 @@ private def stageSingleton {V : Type u} {E : Type w} {H : Type v} [DecidableEq E
   strategies _ := (L i).attach.image fun e ↦ ({e} : Finset {e : E // e ∈ L i})
   strategies_nonempty _ :=
     let ⟨e, he⟩ := hi; ⟨{⟨e, he⟩}, Finset.mem_image_of_mem _ (Finset.mem_attach _ _)⟩
+  strategy_nonempty _ s hs := by
+    rcases Finset.mem_image.mp hs with ⟨e, _, rfl⟩
+    exact Finset.singleton_nonempty e
 
 private theorem stageSingleton_isSingleton {V : Type u} {E : Type w} {H : Type v} [DecidableEq E]
     (R : ConstrainedRoutingGame V E H) {n : ℕ} (L : Fin (n + 1) → Finset E)
@@ -904,7 +969,7 @@ private theorem subsingleton_converse_embedding {V : Type u} {E : Type w} {H : T
         rw [List.getElem_ofFn]; exact hg i⟩,
       by rw [hgt]; ext e; rw [List.mem_toFinset, List.mem_ofFn]; simp⟩
 
-/-- Repaired single-commodity (`[Subsingleton H]`) converse of Theorem 11: every common-OD
+/-- Repaired single-commodity (`[Subsingleton H]`) converse of Theorem 27: every common-OD
 constrained routing game over a two-terminal series-parallel network satisfying fixed vertex
 sequences and edge-exchange closure is equivalent to a product-union congestion game. -/
 theorem isEquivalentGame_isProductUnionGame_of_subsingleton
@@ -918,7 +983,7 @@ theorem isEquivalentGame_isProductUnionGame_of_subsingleton
   rcases isEmpty_or_nonempty H with hEmp | ⟨⟨h₀⟩⟩
   · exact ⟨PUnit.{w + 1}, H, inferInstance, inferInstance, inferInstance,
       ⟨fun _ _ ↦ 0, fun _ ↦ continuousOn_const, fun _ ↦ monotoneOn_const,
-        fun _ _ _ ↦ le_rfl, fun h ↦ hEmp.elim h, fun h ↦ hEmp.elim h⟩,
+        fun _ _ _ ↦ le_rfl, fun h ↦ hEmp.elim h, fun h ↦ hEmp.elim h, fun h ↦ hEmp.elim h⟩,
       IsProductUnionGame.singleton ((isSingletonGame_def _).mpr fun h ↦ hEmp.elim h),
       (isEquivalentGame_def _ _).mpr ⟨⟨Equiv.refl H, fun h ↦ hEmp.elim h, fun _ h ↦ hEmp.elim h⟩⟩⟩
   · obtain ⟨n, L, hLne, eH, ι, hcost, hstrat⟩ :=
@@ -949,5 +1014,8 @@ theorem hasMES_of_subsingleton_of_seriesParallel_of_fixed_and_exchange
       (iterGame_isProductUnionGame R L hLne n le_rfl).hasMES
 
 end Theorem11Converse
+
+attribute [nolint defsWithUnderscore] singletonCRG singletonCRGEquiv seriesGlueL seriesGlueR
+  seriesCRG seriesCRGEquiv parO parD parGlueL parGlueR parallelCRG parallelCRGEquiv
 
 end Papers.arxiv_2308_00434

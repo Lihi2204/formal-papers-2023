@@ -56,11 +56,11 @@ Formalization in Lean 4 under standard Lean axioms of Section III of
 
 ## Source correspondence
 
-* Equations `(7a)–(7b)` (`\label{closed-loop}`): `closedLoopDynamics`, `closedLoopOutput`,
+* Equations `(7a)–(7b)`: `closedLoopDynamics`, `closedLoopOutput`,
   `isAdmissibleDTSys_closedLoop`.
-* Lemma 2 (`\label{lem:primalLMI}`, Eq. `(8)` `\label{LMIprimal}`): `primalControlLMI` and its
+* Lemma 2 (Eq. `(8)`): `primalControlLMI` and its
   fixed-gain/synthesis equivalences and soundness theorem.
-* Lemma 3 (`\label{lem:dissipativecontroldual}`, Eq. `(9)` `\label{LMIdual}`, repaired `(2, 3)`
+* Lemma 3 (Eq. `(9)`, repaired `(2, 3)`
   block `G * 𝒮ᵀ`): `dualControlLMI` and its equivalences, soundness theorem, and counterexample.
 * Remark 1: `isSchurStable_of_posDef_primalControlLMI`,
   `isSchurStable_of_posSemidef_primalControlLMI_of_isDetectable`,
@@ -72,7 +72,7 @@ Formalization in Lean 4 under standard Lean axioms of Section III of
 
 ## Formalization notes
 
-* **Lemma 3 (`\label{lem:dissipativecontroldual}`, Eq. `(9)` `\label{LMIdual}`)**: the `(2, 3)`
+* **Lemma 3 (Eq. `(9)`)**: the `(2, 3)`
   block is written `G * 𝒮`, which is dimensionally ill-formed when `m ≠ p` and misses a transpose
   on `𝒮` even when `m = p` (`literalDualControlLMI_counterexample` exhibits a `Fin 2` plant
   satisfying `(9)` literally with `A` Schur stable, `(A, B)` stabilizable, `(A, C)` detectable,
@@ -85,7 +85,7 @@ Formalization in Lean 4 under standard Lean axioms of Section III of
   (`nonstrictPrimal_without_isStabilizable_witness`).
 -/
 
-@[expose] public section
+public section
 
 open Matrix Set Filter
 open scoped Topology
@@ -99,6 +99,7 @@ variable {n r m p : Type*} [Fintype n] [Fintype r] [Fintype m]
 
 /-- State-feedback closed-loop dynamics `x⁺ = (A + B * K) *ᵥ x + G *ᵥ u` for the linear
 discrete-time system `x⁺ = A *ᵥ x + B *ᵥ v + G *ᵥ u` with state feedback `v = K *ᵥ x`. -/
+@[expose, nolint defsWithUnderscore]
 def closedLoopDynamics (A : Matrix n n ℝ) (B : Matrix n r ℝ) (K : Matrix r n ℝ)
     (G : Matrix n m ℝ) (x : n → ℝ) (u : m → ℝ) : n → ℝ :=
   (A + B * K) *ᵥ x + G *ᵥ u
@@ -113,6 +114,7 @@ theorem closedLoopDynamics_apply (A : Matrix n n ℝ) (B : Matrix n r ℝ) (K : 
     closedLoopDynamics A B K G x u = (A + B * K) *ᵥ x + G *ᵥ u := rfl
 
 /-- Closed-loop output map `y = C *ᵥ x`. -/
+@[expose, nolint defsWithUnderscore]
 def closedLoopOutput (C : Matrix p n ℝ) (x : n → ℝ) : p → ℝ := C *ᵥ x
 
 theorem closedLoopOutput_def (C : Matrix p n ℝ) (x : n → ℝ) :
@@ -295,6 +297,7 @@ variable {n r m p : Type*} [Fintype n] [Fintype r] [Fintype p]
 
 /-- Symmetric `4 × 4` block LMI matrix for primal `(Q, S, R)`-dissipative state-feedback
 control synthesis, indexed on `(n ⊕ n) ⊕ (m ⊕ p)`. -/
+@[expose, nolint defsWithUnderscore]
 def primalControlLMI (A : Matrix n n ℝ) (B : Matrix n r ℝ) (G : Matrix n m ℝ)
     (C : Matrix p n ℝ) (S : Matrix p m ℝ) (R : Matrix m m ℝ) (Qinv : Matrix p p ℝ)
     (P : Matrix n n ℝ) (Z : Matrix r n ℝ) :
@@ -536,6 +539,7 @@ variable {n r m p : Type*} [Fintype n] [Fintype r] [Fintype m]
 
 /-- Symmetric `3 × 3` block LMI matrix for dual `(𝒬, 𝒮, ℛ)`-dissipative state-feedback control
 synthesis on `n ⊕ (n ⊕ p)`, with the repaired `(2, 3)` block `G * 𝒮ᵀ` (`n × p`). -/
+@[expose, nolint defsWithUnderscore]
 def dualControlLMI (A : Matrix n n ℝ) (B : Matrix n r ℝ) (G : Matrix n m ℝ)
     (C : Matrix p n ℝ) (𝒬 : Matrix p p ℝ) (𝒮 : Matrix p m ℝ) (ℛ : Matrix m m ℝ)
     (P : Matrix n n ℝ) (Z : Matrix r n ℝ) :
@@ -824,6 +828,7 @@ theorem dualControlLMI_soundness [Fintype p] [DecidableEq n] [DecidableEq m] [De
     (posDef_isPosDefFun_quad hP.inv).isPosSemidefFun, fun x _ u ↦ hle x u⟩
 
 /-- Literal dual LMI block matrix with untransposed `(2, 3)` block `G * 𝒮` when `m = p`. -/
+@[nolint defsWithUnderscore]
 def literalDualControlLMI
     (A : Matrix n n ℝ) (B : Matrix n r ℝ) (G : Matrix n m ℝ) (C : Matrix m n ℝ)
     (𝒬 𝒮 ℛ : Matrix m m ℝ) (P : Matrix n n ℝ) (Z : Matrix r n ℝ) :

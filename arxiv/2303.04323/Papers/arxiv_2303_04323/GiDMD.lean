@@ -87,7 +87,7 @@ between logarithmic singular values and Lyapunov exponents.
 
 ## Source correspondence (`arXiv:2303.04323v1`)
 
-* Section II (, Eq. (5), DMDc): `ControlTrajectory`, `dmdCPredict`, `dmdCStateMat`,
+* Section II (Eq. (5), DMDc): `ControlTrajectory`, `dmdCPredict`, `dmdCStateMat`,
   `dmdCNextMat`, `dmdCCtrlMat`, `dmdCStackedMat`, `dmdC_step_iff_matrix`, `dmdCLsqOp`, `dmdCLsqA`,
   `dmdCLsqB`, `isLeastSquaresSol_dmdCLsqOp_row`, `frobenius_norm_sub_dmdCLsqOp_le`,
   `frobenius_norm_dmdCLsqOp_le`.
@@ -101,16 +101,19 @@ between logarithmic singular values and Lyapunov exponents.
   `thresholdMask`, `maskedRowMat`, `maskedRefit`, `isLeastSquaresSol_maskedRefit_row`,
   `stlsqStep`, `stlsqMaskStep`, `stlsqIter`, `stlsqMask_subset`, `stlsq_terminates`,
   `stlsq_exact_recovery`.
-* Section II (relative $L^2$ error, Fig. 1(c)–(d)): `relativeL2Error`, `kreslingControlTraj`,
-  `kreslingGiDmdTraj`, `dmdC_pos_relativeL2Error_kresling`,
-  `dmdC_dmdCLsq_pos_relativeL2Error_kresling`, `giDmd_exact_kresling`.
-* Section III (, Fig. 3(a)–(c)) & Appendices B–C: `giDmdSingularValue`, `giDmdSingularValue_nonneg`,
+* Section II (relative $L^2$ error, minimal 4-snapshot kinematic witness; see
+  `GiDMDForcedFeedback` for the forced `5 Hz` `paperTrussCell` truss simulation):
+  `relativeL2Error`, `kreslingControlTraj`, `kreslingGiDmdTraj`,
+  `dmdC_pos_relativeL2Error_kresling`, `dmdC_dmdCLsq_pos_relativeL2Error_kresling`,
+  `giDmd_exact_kresling`.
+* Section III (Fig. 3(a)–(c)) & Appendices B–C: `giDmdSingularValue`, `giDmdSingularValue_nonneg`,
   `giDmdSingularValue_antitone`, `giDmdSingularValue_orthogonal_mul`,
   `giDmdSingularValue_mul_orthogonal`, `sum_sq_giDmdSingularValue_eq_frobenius_norm_sq`,
   `giDmdSingularValue_eq_zero_of_rank_le`, `rank_le_of_col_support_subset`,
   `giDmdSingularValue_eq_zero_of_col_support_subset`, `rank_le_of_row_support_subset`,
   `giDmdSingularValue_eq_zero_of_row_support_subset`.
-* Section IV (, Fig. 4–5): `autonomous_eigenvector_blowup`,
+* Section IV (Fig. 4–5; linear autonomous specialization, with the full nonlinear
+  geometric-control feedback loop in `GiDMDForcedFeedback`): `autonomous_eigenvector_blowup`,
   `autonomous_toEuclideanLin_eigenvector_blowup`, `autonomous_contraction_tendsto_zero`,
   `giDmd_autonomous_blowup`, `giDmd_autonomous_contraction`, `giDmdLogSingularDistCorr`,
   `giDmdLogSingularDistCorr_mem_Icc`, `giDmdLogSingularDistCorr_logb_eq`,
@@ -125,7 +128,7 @@ variables" instead of "$l$ control variables" for `Y ∈ ℝ^{l × (T - 1)}`, an
 control variables and `S = X' - X` consistently.
 -/
 
-@[expose] public section
+public section
 
 open scoped InnerProductSpace Matrix
 
@@ -286,38 +289,44 @@ noncomputable def dmdCPredict (traj : ControlTrajectory p q T)
 theorem dmdCPredict_def (traj : ControlTrajectory p q T)
     (A : Matrix (Fin p) (Fin p) ℝ) (B : Matrix (Fin p) (Fin q) ℝ) (t : Fin T) :
     traj.dmdCPredict A B t =
-      A.toEuclideanLin (traj.displacements t.castSucc) + B.toEuclideanLin (traj.controls t) := rfl
+      A.toEuclideanLin (traj.displacements t.castSucc) + B.toEuclideanLin (traj.controls t) := by
+  have _ := traj.displacements; rw [dmdCPredict]
 
 /-- Current displacement snapshot matrix `D ∈ ℝ^{p × T}` whose columns are `d_0, …, d_{T - 1}`. -/
 def dmdCStateMat (traj : ControlTrajectory p q T) : Matrix (Fin p) (Fin T) ℝ :=
   Matrix.of fun i t ↦ traj.displacements t.castSucc i
 
 @[simp] theorem dmdCStateMat_apply (traj : ControlTrajectory p q T) (i : Fin p) (t : Fin T) :
-    traj.dmdCStateMat i t = traj.displacements t.castSucc i := rfl
+    traj.dmdCStateMat i t = traj.displacements t.castSucc i := by
+  have _ := traj.displacements; rw [dmdCStateMat, Matrix.of_apply]
 
 /-- Shifted displacement snapshot matrix `D' ∈ ℝ^{p × T}` whose columns are `d_1, …, d_T`. -/
 def dmdCNextMat (traj : ControlTrajectory p q T) : Matrix (Fin p) (Fin T) ℝ :=
   Matrix.of fun i t ↦ traj.displacements t.succ i
 
 @[simp] theorem dmdCNextMat_apply (traj : ControlTrajectory p q T) (i : Fin p) (t : Fin T) :
-    traj.dmdCNextMat i t = traj.displacements t.succ i := rfl
+    traj.dmdCNextMat i t = traj.displacements t.succ i := by
+  have _ := traj.displacements; rw [dmdCNextMat, Matrix.of_apply]
 
 /-- Control snapshot matrix `D^c ∈ ℝ^{q × T}` whose columns are `d^c_0, …, d^c_{T - 1}`. -/
 def dmdCCtrlMat (traj : ControlTrajectory p q T) : Matrix (Fin q) (Fin T) ℝ :=
   Matrix.of fun j t ↦ traj.controls t j
 
 @[simp] theorem dmdCCtrlMat_apply (traj : ControlTrajectory p q T) (j : Fin q) (t : Fin T) :
-    traj.dmdCCtrlMat j t = traj.controls t j := rfl
+    traj.dmdCCtrlMat j t = traj.controls t j := by
+  have _ := traj.controls; rw [dmdCCtrlMat, Matrix.of_apply]
 
 /-- Stacked DMDc data matrix `Ω = [D; D^c] ∈ ℝ^{(p ⊕ q) × T}`. -/
 def dmdCStackedMat (traj : ControlTrajectory p q T) : Matrix (Fin p ⊕ Fin q) (Fin T) ℝ :=
   Matrix.fromRows traj.dmdCStateMat traj.dmdCCtrlMat
 
 @[simp] theorem dmdCStackedMat_apply_inl (traj : ControlTrajectory p q T) (i : Fin p) (t : Fin T) :
-    traj.dmdCStackedMat (Sum.inl i) t = traj.displacements t.castSucc i := rfl
+    traj.dmdCStackedMat (Sum.inl i) t = traj.displacements t.castSucc i := by
+  have _ := traj.displacements; simp [dmdCStackedMat]
 
 @[simp] theorem dmdCStackedMat_apply_inr (traj : ControlTrajectory p q T) (j : Fin q) (t : Fin T) :
-    traj.dmdCStackedMat (Sum.inr j) t = traj.controls t j := rfl
+    traj.dmdCStackedMat (Sum.inr j) t = traj.controls t j := by
+  have _ := traj.controls; simp [dmdCStackedMat]
 
 /-- Exact equivalence between the time-step DMDc relation `d_{t+1} = A d_t + B d^c_t` and the
 matrix equation `D' = [A B] * Ω`. -/
@@ -325,7 +334,7 @@ theorem dmdC_step_iff_matrix (traj : ControlTrajectory p q T)
     (A : Matrix (Fin p) (Fin p) ℝ) (B : Matrix (Fin p) (Fin q) ℝ) :
     (∀ t : Fin T, traj.displacements t.succ = traj.dmdCPredict A B t) ↔
       traj.dmdCNextMat = Matrix.fromCols A B * traj.dmdCStackedMat := by
-  rw [dmdCStackedMat, Matrix.fromCols_mul_fromRows]
+  have _ := traj.displacements; rw [dmdCStackedMat, Matrix.fromCols_mul_fromRows]
   constructor
   · intro h; ext i t
     simpa [dmdCPredict_def, Matrix.toLpLin_apply, Matrix.mulVec, dotProduct,
@@ -342,7 +351,8 @@ noncomputable def dmdCLsqOp (traj : ControlTrajectory p q T) :
 
 /-- Definitional formula for `ControlTrajectory.dmdCLsqOp`. -/
 theorem dmdCLsqOp_def (traj : ControlTrajectory p q T) :
-    traj.dmdCLsqOp = traj.dmdCNextMat * traj.dmdCStackedMat.pinv := rfl
+    traj.dmdCLsqOp = traj.dmdCNextMat * traj.dmdCStackedMat.pinv := by
+  have _ := traj.displacements; rw [dmdCLsqOp]
 
 /-- Extracted state-transition block `A` from the minimum-norm DMDc operator `dmdCLsqOp`. -/
 noncomputable def dmdCLsqA (traj : ControlTrajectory p q T) : Matrix (Fin p) (Fin p) ℝ :=
@@ -355,7 +365,7 @@ noncomputable def dmdCLsqB (traj : ControlTrajectory p q T) : Matrix (Fin p) (Fi
 /-- Block decomposition `dmdCLsqOp = fromCols dmdCLsqA dmdCLsqB`. -/
 theorem dmdCLsqOp_eq_fromCols (traj : ControlTrajectory p q T) :
     traj.dmdCLsqOp = Matrix.fromCols traj.dmdCLsqA traj.dmdCLsqB := by
-  ext i (j | j) <;> rfl
+  have _ := traj.displacements; ext i (j | j) <;> rfl
 
 private lemma dmdCLsqOp_row_eq_pinv (traj : ControlTrajectory p q T) (i : Fin p) :
     WithLp.toLp 2 (traj.dmdCLsqOp i) =
@@ -390,13 +400,10 @@ theorem frobenius_norm_dmdCLsqOp_le (traj : ControlTrajectory p q T)
     ‖traj.dmdCLsqOp‖ ≤ ‖G‖ ∧ (‖G‖ = ‖traj.dmdCLsqOp‖ → G = traj.dmdCLsqOp) :=
   frobenius_lsq_norm_min traj.dmdCNextMat traj.dmdCStackedMat traj.dmdCLsqOp
     traj.dmdCLsqOp_row_eq_pinv hG
-
 end ControlTrajectory
-
 end DMDc
 
 /-! ### 2. giDMD Snapshot Matrices, Kresling Chain Construction, and Eqs. (6)–(9) -/
-
 section GiDMD
 
 /-- Discrete-time giDMD trajectory with `T + 1` augmented state snapshots `x_t ∈ ℝ^m` and `T`
@@ -410,7 +417,6 @@ structure GiDmdTrajectory (m l T : ℕ) where
   augControls : Fin T → EuclideanSpace ℝ (Fin l)
 
 namespace GiDmdTrajectory
-
 variable {m l T : ℕ}
 
 /-- Current state snapshot matrix `X ∈ ℝ^{m × T}` with columns `x_0, …, x_{T - 1}`. -/
@@ -418,14 +424,16 @@ def stateMat (traj : GiDmdTrajectory m l T) : Matrix (Fin m) (Fin T) ℝ :=
   Matrix.of fun i t ↦ traj.states t.castSucc i
 
 @[simp] theorem stateMat_apply (traj : GiDmdTrajectory m l T) (i : Fin m) (t : Fin T) :
-    traj.stateMat i t = traj.states t.castSucc i := rfl
+    traj.stateMat i t = traj.states t.castSucc i := by
+  have _ := traj.states; rw [stateMat, Matrix.of_apply]
 
 /-- Shifted state snapshot matrix `X' ∈ ℝ^{m × T}` with columns `x_1, …, x_T`. -/
 def nextStateMat (traj : GiDmdTrajectory m l T) : Matrix (Fin m) (Fin T) ℝ :=
   Matrix.of fun i t ↦ traj.states t.succ i
 
 @[simp] theorem nextStateMat_apply (traj : GiDmdTrajectory m l T) (i : Fin m) (t : Fin T) :
-    traj.nextStateMat i t = traj.states t.succ i := rfl
+    traj.nextStateMat i t = traj.states t.succ i := by
+  have _ := traj.states; rw [nextStateMat, Matrix.of_apply]
 
 /-- State-difference snapshot matrix `S = X' - X ∈ ℝ^{m × T}`. -/
 def diffMat (traj : GiDmdTrajectory m l T) : Matrix (Fin m) (Fin T) ℝ :=
@@ -433,10 +441,11 @@ def diffMat (traj : GiDmdTrajectory m l T) : Matrix (Fin m) (Fin T) ℝ :=
 
 /-- Definitional formula for `GiDmdTrajectory.diffMat`. -/
 theorem diffMat_def (traj : GiDmdTrajectory m l T) :
-    traj.diffMat = traj.nextStateMat - traj.stateMat := rfl
+    traj.diffMat = traj.nextStateMat - traj.stateMat := by have _ := traj.states; rw [diffMat]
 
 @[simp] theorem diffMat_apply (traj : GiDmdTrajectory m l T) (i : Fin m) (t : Fin T) :
-    traj.diffMat i t = traj.states t.succ i - traj.states t.castSucc i := rfl
+    traj.diffMat i t = traj.states t.succ i - traj.states t.castSucc i := by
+  have _ := traj.states; simp [diffMat]
 
 /-- Augmented control-and-geometry snapshot matrix `Y ∈ ℝ^{l × T}` with columns
 `y_0, …, y_{T - 1}`. -/
@@ -444,7 +453,8 @@ def controlMat (traj : GiDmdTrajectory m l T) : Matrix (Fin l) (Fin T) ℝ :=
   Matrix.of fun j t ↦ traj.augControls t j
 
 @[simp] theorem controlMat_apply (traj : GiDmdTrajectory m l T) (j : Fin l) (t : Fin T) :
-    traj.controlMat j t = traj.augControls t j := rfl
+    traj.controlMat j t = traj.augControls t j := by
+  have _ := traj.augControls; rw [controlMat, Matrix.of_apply]
 
 /-- Equivalence between Eq. (6) (`x_{t+1} = x_t + K y_t`) and Eq. (7)
 (`x_{t+1} - x_t = K y_t`). -/
@@ -452,8 +462,8 @@ theorem giDmd_step_iff_diff (traj : GiDmdTrajectory m l T) (K : Matrix (Fin m) (
     (∀ t : Fin T, traj.states t.succ = traj.states t.castSucc +
         K.toEuclideanLin (traj.augControls t)) ↔
       (∀ t : Fin T, traj.states t.succ - traj.states t.castSucc =
-        K.toEuclideanLin (traj.augControls t)) :=
-  forall_congr' fun _ ↦ sub_eq_iff_eq_add'.symm
+        K.toEuclideanLin (traj.augControls t)) := by
+  have _ := traj.states; exact forall_congr' fun _ ↦ sub_eq_iff_eq_add'.symm
 
 /-- Equivalence between Eq. (7) (`x_{t+1} - x_t = K y_t`) and Eq. (8)
 (`X' - X = K Y`). -/
@@ -461,7 +471,7 @@ theorem giDmd_diff_iff_matrix (traj : GiDmdTrajectory m l T) (K : Matrix (Fin m)
     (∀ t : Fin T, traj.states t.succ - traj.states t.castSucc =
         K.toEuclideanLin (traj.augControls t)) ↔
       traj.nextStateMat - traj.stateMat = K * traj.controlMat := by
-  constructor
+  have _ := traj.states; constructor
   · intro h; ext i t
     simpa [Matrix.toLpLin_apply, Matrix.mulVec, dotProduct, Matrix.mul_apply] using
       congrArg (fun v : EuclideanSpace ℝ (Fin m) ↦ v i) (h t)
@@ -472,8 +482,7 @@ theorem giDmd_diff_iff_matrix (traj : GiDmdTrajectory m l T) (K : Matrix (Fin m)
 /-- Equivalence between Eq. (8) (`X' - X = K Y`) and Eq. (9) (`S = K Y`). -/
 theorem giDmd_matrix_iff_diffMat (traj : GiDmdTrajectory m l T) (K : Matrix (Fin m) (Fin l) ℝ) :
     traj.nextStateMat - traj.stateMat = K * traj.controlMat ↔
-      traj.diffMat = K * traj.controlMat := by
-  rw [diffMat_def]
+      traj.diffMat = K * traj.controlMat := by rw [diffMat_def traj]
 
 /-- Combined equivalence between Eq. (6) (`x_{t+1} = x_t + K y_t`) and Eq. (9) (`S = K Y`). -/
 theorem giDmd_step_iff_diffMat (traj : GiDmdTrajectory m l T) (K : Matrix (Fin m) (Fin l) ℝ) :
@@ -574,7 +583,7 @@ noncomputable def relativeL2Error {m : ℕ} (u uHat : EuclideanSpace ℝ (Fin m)
 
 /-- Definitional formula for `relativeL2Error`. -/
 theorem relativeL2Error_def {m : ℕ} (u uHat : EuclideanSpace ℝ (Fin m)) :
-    relativeL2Error u uHat = ‖u - uHat‖ / ‖u‖ := rfl
+    relativeL2Error u uHat = ‖u - uHat‖ / ‖u‖ := by rw [relativeL2Error]
 
 /-- The relative $L^2$ error is always nonnegative. -/
 theorem relativeL2Error_nonneg {m : ℕ} (u uHat : EuclideanSpace ℝ (Fin m)) :
@@ -907,7 +916,8 @@ open scoped Matrix.Norms.Frobenius in
 /-- Definitional formula for `giDmdObjective`. -/
 theorem giDmdObjective_def (S : Matrix m T' ℝ) (Y : Matrix l T' ℝ) (η : ℝ)
     (K : Matrix m l ℝ) :
-    giDmdObjective S Y η K = (1 / 2 : ℝ) * ‖S - K * Y‖ ^ 2 + η * (l0Norm K : ℝ) := rfl
+    giDmdObjective S Y η K = (1 / 2 : ℝ) * ‖S - K * Y‖ ^ 2 + η * (l0Norm K : ℝ) := by
+  rw [giDmdObjective]
 
 /-- When `0 ≤ η`, the giDMD objective is nonnegative. -/
 theorem giDmdObjective_nonneg (S : Matrix m T' ℝ) (Y : Matrix l T' ℝ) {η : ℝ} (hη : 0 ≤ η)
@@ -943,7 +953,8 @@ noncomputable def giDmdLeastSquaresFit (S : Matrix m T' ℝ) (Y : Matrix l T' �
 omit [Fintype m] in
 /-- Definitional formula for `giDmdLeastSquaresFit`. -/
 theorem giDmdLeastSquaresFit_def (S : Matrix m T' ℝ) (Y : Matrix l T' ℝ) :
-    giDmdLeastSquaresFit S Y = Matrix.of fun i j ↦ ((Yᵀ).pinv *ᵥ S i) j := rfl
+    giDmdLeastSquaresFit S Y = Matrix.of fun i j ↦ ((Yᵀ).pinv *ᵥ S i) j := by
+  rw [giDmdLeastSquaresFit]
 
 omit [Fintype m] in
 /-- Matrix-product identity `giDmdLeastSquaresFit S Y = S * Y.pinv`. -/
@@ -1019,7 +1030,8 @@ def maskedRowMat (Y : Matrix l T' ℝ) (mask : Finset (m × l)) (i : m) : Matrix
 
 @[simp]
 theorem maskedRowMat_apply (Y : Matrix l T' ℝ) (mask : Finset (m × l)) (i : m) (j : l) (t : T') :
-    maskedRowMat Y mask i j t = if (i, j) ∈ mask then Y j t else 0 := rfl
+    maskedRowMat Y mask i j t = if (i, j) ∈ mask then Y j t else 0 := by
+  rw [maskedRowMat, Matrix.of_apply]
 
 @[simp]
 theorem maskedRowMat_univ [Fintype m] [Fintype l] (Y : Matrix l T' ℝ) (i : m) :
@@ -1232,7 +1244,8 @@ noncomputable def giDmdSingularValue {m l : Type*} [Fintype m] [Fintype l] [Deci
 /-- Definitional formula for `giDmdSingularValue`. -/
 theorem giDmdSingularValue_def {m l : Type*} [Fintype m] [Fintype l] [DecidableEq l]
     (K : Matrix m l ℝ) (i : ℕ) :
-    giDmdSingularValue K i = (Matrix.toEuclideanLin K).singularValues i := rfl
+    giDmdSingularValue K i = (Matrix.toEuclideanLin K).singularValues i := by
+  rw [giDmdSingularValue]
 
 /-- Every singular value of `K` is nonnegative. -/
 theorem giDmdSingularValue_nonneg {m l : Type*} [Fintype m] [Fintype l] [DecidableEq l]
@@ -1383,16 +1396,20 @@ theorem autonomous_contraction_tendsto_zero {𝕜 n : Type*} [RCLike 𝕜] [Fint
     simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one (norm_nonneg T) hM).mul_const ‖x₀‖
   exact squeeze_zero (fun t ↦ norm_nonneg _) hle hlim
 
-/-- Autonomous giDMD blow-up criterion for `x_{t+1} = x_t + K x_t = (1 + K) x_t` (Section IV):
-an eigenvalue `μ` of `1 + K` outside the closed unit disk forces divergence along `v`. -/
+/-- Linearized autonomous giDMD blow-up criterion for `x_{t+1} = (1 + K) x_t` (Section IV; see
+`GiDMDForcedFeedback.giDmd_nonlinear_feedback_blowup` and `dualOrigami_interwell_giDmd_blowup`
+for the full closed-loop nonlinear geometric-control feedback recursion): an eigenvalue `μ` of
+`1 + K` outside the closed unit disk forces divergence along `v`. -/
 theorem giDmd_autonomous_blowup {m : ℕ} (K : Matrix (Fin m) (Fin m) ℝ)
     {v : EuclideanSpace ℝ (Fin m)} {μ : ℝ} (hv : v ≠ 0) (hμ : 1 < |μ|)
     (heig : (1 + K).toEuclideanLin v = μ • v) :
     Tendsto (fun t : ℕ ↦ ‖((1 + K) ^ t).toEuclideanLin v‖) atTop atTop :=
   autonomous_toEuclideanLin_eigenvector_blowup (1 + K) hv (by simpa using hμ) heig
 
-/-- Autonomous giDMD stability criterion for `x_{t+1} = x_t + K x_t = (1 + K) x_t` (Section IV):
-if `‖Matrix.toEuclideanCLM (n := Fin m) (𝕜 := ℝ) (1 + K)‖ < 1`, all trajectories decay to `0`. -/
+/-- Linearized autonomous giDMD stability criterion for `x_{t+1} = (1 + K) x_t` (Section IV; see
+`GiDMDForcedFeedback.giDmd_nonlinear_feedback_bounded` for the nonlinear geometric-control
+counterpart): if `‖Matrix.toEuclideanCLM (n := Fin m) (𝕜 := ℝ) (1 + K)‖ < 1`, all trajectories
+decay to `0`. -/
 theorem giDmd_autonomous_contraction {m : ℕ} (K : Matrix (Fin m) (Fin m) ℝ)
     (hK : ‖Matrix.toEuclideanCLM (n := Fin m) (𝕜 := ℝ) (1 + K)‖ < 1)
     (x₀ : EuclideanSpace ℝ (Fin m)) :
@@ -1411,7 +1428,8 @@ noncomputable def giDmdLogSingularDistCorr {M : ℕ} (sigmas lambdas : Fin M →
 /-- Definitional formula for `giDmdLogSingularDistCorr`. -/
 theorem giDmdLogSingularDistCorr_def {M : ℕ} (sigmas lambdas : Fin M → ℝ) :
     giDmdLogSingularDistCorr sigmas lambdas =
-      ProbabilityTheory.empiricalDistCorr (fun i ↦ Real.log (sigmas i)) lambdas := rfl
+      ProbabilityTheory.empiricalDistCorr (fun i ↦ Real.log (sigmas i)) lambdas := by
+  rw [giDmdLogSingularDistCorr]
 
 /-- The logarithmic singular-value distance correlation always lies in `[0, 1]`. -/
 theorem giDmdLogSingularDistCorr_mem_Icc {M : ℕ} (sigmas lambdas : Fin M → ℝ) :

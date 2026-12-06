@@ -43,21 +43,23 @@ the groups and kernel characterization in `Papers.arxiv_2307_07823.PoissonAutomo
 
 Cites `main.tex` (`arXiv:2307.07823v1`):
 
-- `\label{t1}` (`\label{h15}`–`\label{h18}`):
+- Theorem 1 (`main.tex:435`) and equations (11)–(15) (`main.tex:439,467,489,530`):
   `exists_modGraded_poissonAlgEquiv_veronese_extension`,
   `exists_modGraded_poissonAlgEquiv_veronese_extension_fin`, and counterexample
   `exists_not_veronese_poissonAlgEquiv_extension_char_two`.
-- `\label{c1}`: `normal_range_poissonScalarAutHom`, `veronesePoissonAlgEquivQuotientEquiv`.
+- Corollary 1 (`main.tex:560`): `normal_range_poissonScalarAutHom`,
+  `veronesePoissonAlgEquivQuotientEquiv`.
 
 ## Formalization Notes
 
-- Theorem 1 and Corollary 1 in `arXiv:2307.07823v1` omit the
-  hypothesis `char K ∤ d` (`(d : K) ≠ 0`), which is used in the proof at `\label{h18}` when
-  cancelling `d^2` from `{e_i^d, e_j^d}` and fails when `char K = 2` and `d = 2` (see
-  `exists_not_veronese_poissonAlgEquiv_extension_char_two` and `README.md#formalization-notes`).
+- Theorem 1 (`main.tex:435`) and Corollary 1 (`main.tex:560`) in `arXiv:2307.07823v1` omit the
+  hypothesis `char K ∤ d` (`(d : K) ≠ 0`), which is used in the proof of equation (15)
+  (`main.tex:535–543`) when cancelling `d^2` from `{e_i^d, e_j^d}` and fails when `char K = 2`
+  and `d = 2` (see `exists_not_veronese_poissonAlgEquiv_extension_char_two` and
+  `README.md#formalization-notes`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2307_07823
 

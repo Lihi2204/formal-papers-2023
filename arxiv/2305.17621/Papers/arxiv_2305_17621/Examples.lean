@@ -22,8 +22,8 @@ import Papers.arxiv_2305_17621.SmallCentralizer
 /-!
 # Section 3 (Sharpness Remarks): Concrete Counterexamples and Witnesses
 
-Formalization of the concrete sharpness examples accompanying Theorem `\label{c1}` and Proposition
-`\label{ppp1}` in Section 3 of S. J. Baishya, *On groups with same number of centralizers*
+Formalization of the concrete sharpness examples accompanying Theorem 3.9 and Proposition
+3.10 in Section 3 of S. J. Baishya, *On groups with same number of centralizers*
 (`arXiv:2305.17621`), `main.tex` (lines 384 and 401).
 
 All declarations live inside `namespace Papers.arxiv_2305_17621` and are stated directly on

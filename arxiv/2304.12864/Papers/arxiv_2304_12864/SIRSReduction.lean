@@ -46,9 +46,9 @@ $\mu_3 \mapsto \mu_3 + \rho$.
 ## Source correspondence
 
 * Source file: `Stability_Analysis_2023.tex` (`arXiv:2304.12864v1`).
-* Section 1 (line 116) and Section 7 (lines 324–341): three-dimensional SIRS system `\eqref{SIRS}`,
-  balanced-recruitment reduction `\eqref{reduitSIRS}`, and exact parameter-shift equivalence with
-  `\eqref{b}` upon replacing $\mu_3$ by $\mu_3 + \rho$ (line 341).
+* Section 1 (line 116) and Section 7 (lines 324–341): three-dimensional SIRS system Eq. (7.1),
+  balanced-recruitment reduction Eq. (7.2), and exact parameter-shift equivalence with
+  Eq. (2.3) upon replacing $\mu_3$ by $\mu_3 + \rho$ (line 341).
 
 ## Formalization Notes
 

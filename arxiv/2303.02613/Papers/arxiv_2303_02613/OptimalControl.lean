@@ -57,7 +57,8 @@ shrinking, and a two-state non-convexity counterexample from Section 3.2 of Chun
 
 ## Source correspondence
 
-- `\label{problem: drawdown control}` (Section 3.2): `totalReturn`, `totalReturn_eq_prod`,
+- Section 3.2, Problem (2) (`IFAC_drawdown_restart_submitted_ver.tex:369-376`):
+  `totalReturn`, `totalReturn_eq_prod`,
   `expectedTotalReturn`, `expectedTotalReturn_eq_integral_prod`,
   `exists_maximizer_expectedTotalReturn`, `exists_maximizer_expectedTotalReturn_cashFinanced`,
   `fractionalGain_mem_feasibleGainSet`, `maxPercentageDrawdown_modulationValue_le_fractional`.

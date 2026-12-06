@@ -46,11 +46,15 @@ main predicate and theorem family under standard Lean axioms:
 3. **Solution 2 — Repaired MPEC feasibility and objective linearization**: `threeBusISOAlt`,
    `threeBusMGAlt`, `threeBusDROAlt`, `threeBusMPECDualsAlt` satisfy `IsMPECKKTRepaired`,
    `IsCVaRRepaired`, `IsMPECFeasibleRepaired`, and `isoObjective = mpecObjectiveRepaired`.
-4. **Variational inequality, QP, and potential-game equilibria**: joint inhabitation of
-   `dispatchQuadFeasibleSet`, `coupledGameBoxFeasibleSet`, `dispatchBoxFeasibleSet`,
+4. **Variational inequality, QP, coupled-constraint GNE, and potential-game equilibria**: joint
+   inhabitation of `dispatchQuadFeasibleSet`, `coupledGameBoxFeasibleSet`,
+   `dispatchBoxFeasibleSet`, `dispatchCVaRBoxFeasibleSet`, `coupledGameCVaRBoxFeasibleSet`,
    `existsUnique_isVariationalInequalitySol_dispatchQuad`,
    `existsUnique_isQPPrimalOpt_dispatchQuad`, `exists_isVariationalInequalitySol_coupledGameBox`,
-   `exists_isNashEquilibriumOn_dispatch_of_compact`, and exact evaluation of
+   `exists_isVariationalInequalitySol_coupledGameCVaRBox`,
+   `exists_isNashEquilibriumOn_dispatch_of_compact`,
+   `exists_isGeneralizedNashEquilibriumOn_coupledDispatchCVaRBox`,
+   `exists_isGeneralizedNashEquilibriumOn_coupledGameCVaRBox`, and exact evaluation of
    `thetaIntegralRepaired_eq_thetaRepaired` and `coupledGameIntegral_eq_thetaRepaired`.
 5. **Bayesian optimization surrogate, loop, and grid search**: `threeBusBOState` with nonempty
    history and nonzero out-of-sample errors, `IsWellPosedGaussianSurrogate`, training-site
@@ -58,7 +62,7 @@ main predicate and theorem family under standard Lean axioms:
    `IsBOAcquisitionMaximizer`, `boRecordSample` loss decrease, and grid-search endpoints.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2306_12644
 
@@ -70,7 +74,7 @@ open scoped BigOperators InnerProductSpace Matrix
 section ThreeBusMarket
 
 /-- Non-diagonal invertible `2 × 2` reduced bus susceptance matrix for the 3-bus network. -/
-def threeBusBbus : Matrix (Fin 2) (Fin 2) ℝ :=
+@[expose] def threeBusBbus : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun a b ↦ if a = b then (2 : ℝ) else -1
 
 /-- Definitional unfolding of `threeBusBbus`. -/
@@ -78,7 +82,7 @@ theorem threeBusBbus_def :
     threeBusBbus = Matrix.of fun a b : Fin 2 ↦ if a = b then (2 : ℝ) else -1 := rfl
 
 /-- Explicit inverse of `threeBusBbus`. -/
-noncomputable def threeBusBbusInv : Matrix (Fin 2) (Fin 2) ℝ :=
+@[expose] noncomputable def threeBusBbusInv : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun a b ↦ if a = b then (2 / 3 : ℝ) else 1 / 3
 
 /-- Definitional unfolding of `threeBusBbusInv`. -/
@@ -110,7 +114,7 @@ theorem threeBusBbus_inv_eq : threeBusBbus⁻¹ = threeBusBbusInv :=
 
 /-- Concrete 3-bus, 2-line, 2-generator, 2-load, 2-microgrid, 2-period, 2-sample market
 specification with heterogeneous cost, VoLL, and forecast-error parameters. -/
-@[reducible] noncomputable def threeBusMarket : MarketSpec where
+@[expose, reducible] noncomputable def threeBusMarket : MarketSpec where
   nB := 3
   nLN := 2
   nK := 2
@@ -189,6 +193,7 @@ end ThreeBusMarket
 section SolutionOne
 
 /-- Upper-level ISO schedule for Solution 1 on `threeBusMarket`. -/
+@[expose]
 noncomputable def threeBusISO : ISODecision threeBusMarket.nK threeBusMarket.nMG threeBusMarket.nT
     where
   Pg t _ := if t = 0 then (22 / 5 : ℝ) else 4
@@ -199,7 +204,7 @@ noncomputable def threeBusISO : ISODecision threeBusMarket.nK threeBusMarket.nMG
   Pex _ t := if t = 0 then (3 / 5 : ℝ) else 1
 
 /-- Lower-level microgrid dispatch and bidding schedule for Solution 1 on `threeBusMarket`. -/
-noncomputable def threeBusMG : MGDecision threeBusMarket.nMG threeBusMarket.nT where
+@[expose] noncomputable def threeBusMG : MGDecision threeBusMarket.nMG threeBusMarket.nT where
   Ps _ t := if t = 0 then (12 / 5 : ℝ) else 2
   piR := threeBusISO.piR
   Rup := threeBusISO.Rup
@@ -207,19 +212,20 @@ noncomputable def threeBusMG : MGDecision threeBusMarket.nMG threeBusMarket.nT w
   Pex := threeBusISO.Pex
 
 /-- Uniform Bonferroni individual risk budget `0.1 = epsJot / 2`. -/
-noncomputable def threeBusEpsInd : Fin threeBusMarket.nMG → ℝ := fun _ ↦ 1 / 10
+@[expose] noncomputable def threeBusEpsInd : Fin threeBusMarket.nMG → ℝ := fun _ ↦ 1 / 10
 
 /-- CVaR auxiliary certificate for `threeBusISO.Rup` under `threeBusEpsInd`. -/
-noncomputable def threeBusCVaR : CVaRAux threeBusMarket.nMG threeBusMarket.nS where
+@[expose] noncomputable def threeBusCVaR : CVaRAux threeBusMarket.nMG threeBusMarket.nS where
   etaU _ := -1
   lU _ := 3 / 5
   Wu _ _ := 0
 
 /-- Exact linear-DRO dual-norm epigraph values `‖Δt R^{up}_i V_i‖_∞` for Solution 1. -/
-noncomputable def threeBusLinLL : Fin threeBusMarket.nMG → ℝ :=
+@[expose] noncomputable def threeBusLinLL : Fin threeBusMarket.nMG → ℝ :=
   fun i ↦ (3 / 5 : ℝ) * threeBusMarket.voll i
 
 /-- Linear-DRO KKT multipliers for Solution 1 on `threeBusMarket`. -/
+@[expose]
 noncomputable def threeBusLinDuals : LinearDRODuals threeBusMarket.nMG threeBusMarket.nT where
   muDroPos _ _ := 0
   muDroNeg _ t := if t = 0 then (1 / 10 : ℝ) else 0
@@ -424,7 +430,7 @@ end SolutionOne
 section SolutionTwo
 
 /-- Upper-level ISO schedule for Solution 2 on `threeBusMarket`. -/
-noncomputable def threeBusISOAlt :
+@[expose] noncomputable def threeBusISOAlt :
     ISODecision threeBusMarket.nK threeBusMarket.nMG threeBusMarket.nT where
   Pg t _ := if t = 0 then (79 / 20 : ℝ) else 4
   Rg _ _ := 1
@@ -434,7 +440,7 @@ noncomputable def threeBusISOAlt :
   Pex _ t := if t = 0 then (21 / 20 : ℝ) else 1
 
 /-- Lower-level microgrid dispatch and bidding schedule for Solution 2 on `threeBusMarket`. -/
-noncomputable def threeBusMGAlt : MGDecision threeBusMarket.nMG threeBusMarket.nT where
+@[expose] noncomputable def threeBusMGAlt : MGDecision threeBusMarket.nMG threeBusMarket.nT where
   Ps _ t := if t = 0 then (39 / 20 : ℝ) else 2
   piR := threeBusISOAlt.piR
   Rup := threeBusISOAlt.Rup
@@ -442,13 +448,13 @@ noncomputable def threeBusMGAlt : MGDecision threeBusMarket.nMG threeBusMarket.n
   Pex := threeBusISOAlt.Pex
 
 /-- Lower-level DRO auxiliary witness for Solution 2 (`etaL i = voll i`). -/
-noncomputable def threeBusDROAlt : DROAux threeBusMarket.nMG threeBusMarket.nS where
+@[expose] noncomputable def threeBusDROAlt : DROAux threeBusMarket.nMG threeBusMarket.nS where
   lL i := (29 / 100 : ℝ) * threeBusMarket.voll i
   etaL i := threeBusMarket.voll i
   WL _ _ := 0
 
 /-- Single-level MPEC dual multipliers for Solution 2 on `threeBusMarket`. -/
-noncomputable def threeBusMPECDualsAlt :
+@[expose] noncomputable def threeBusMPECDualsAlt :
     MPECDuals threeBusMarket.nMG threeBusMarket.nT threeBusMarket.nS where
   muDro1 _ _ := 0
   muDro2 _ _ := 1 / 2
@@ -573,20 +579,20 @@ end SolutionTwo
 section GameWitnesses
 
 /-- Physical dispatch vector `(P^g, P^s)` from Solution 1 on `threeBusMarket`. -/
-noncomputable def threeBusDispatchQuadPt :
+@[expose] noncomputable def threeBusDispatchQuadPt :
     EuclideanSpace ℝ (DispatchQuadVar threeBusMarket.nT threeBusMarket.nK threeBusMarket.nMG) :=
   dispatchQuadVec threeBusISO.Pg threeBusMG.Ps
 
 /-- Full primal dispatch-and-DRO vector `(P^g, R^g, P^{ex}, R^{up}, P^s, l^l)` from
 Solution 1. -/
-noncomputable def threeBusDispatchPt :
+@[expose] noncomputable def threeBusDispatchPt :
     EuclideanSpace ℝ (DispatchVar threeBusMarket.nT threeBusMarket.nK threeBusMarket.nMG) :=
   dispatchVec threeBusISO.Pg threeBusISO.Rg threeBusISO.Pex threeBusISO.Rup threeBusMG.Ps
     threeBusLinLL
 
 /-- Full coupled Stackelberg game vector `(P^g, R^g, P^{ex}, R^{up}, P^s, l^l, π^r, π^e)` from
 Solution 1. -/
-noncomputable def threeBusCoupledPt :
+@[expose] noncomputable def threeBusCoupledPt :
     EuclideanSpace ℝ (CoupledGameVar threeBusMarket.nT threeBusMarket.nK threeBusMarket.nMG) :=
   coupledVec threeBusISO.Pg threeBusISO.Rg threeBusISO.piR threeBusISO.Rup threeBusISO.piE
     threeBusISO.Pex threeBusMG.Ps threeBusLinLL
@@ -831,6 +837,74 @@ theorem coupledGameMap_eval_threeBusCoupledPt :
     dsimp [threeBusMarket, threeBusISO]
     norm_num
 
+/-- Membership of `threeBusDispatchPt` and `threeBusCoupledPt` in the Appendix A CVaR-constrained
+feasible boxes `dispatchCVaRBoxFeasibleSet` and `coupledGameCVaRBoxFeasibleSet`, together with
+coupled-game VI existence (`IsISOFeasible` + `IsDRCCCompliant`), primal coupled-constraint GNE
+existence, and full coupled Stackelberg/GNEP equilibrium existence on `threeBusMarket`. -/
+theorem cvarBox_and_coupledGNE_threeBus :
+    threeBusDispatchPt ∈ dispatchCVaRBoxFeasibleSet threeBusMarket threeBusEpsInd 2 ∧
+      threeBusCoupledPt ∈
+        coupledGameCVaRBoxFeasibleSet threeBusMarket threeBusEpsInd 2 0 10 0 10 ∧
+      (∃ xStar, GameTheory.IsVariationalInequalitySol
+          (coupledGameCVaRBoxFeasibleSet threeBusMarket threeBusEpsInd 2 0 10 0 10)
+          (coupledGameMap threeBusMarket) xStar ∧
+        IsISOFeasible threeBusMarket
+          ⟨fun t k ↦ xStar (Sum.inl (.pg t k)), fun t k ↦ xStar (Sum.inl (.rg t k)),
+           fun i ↦ xStar (Sum.inr (Sum.inl i)), fun i t ↦ xStar (Sum.inl (.rup i t)),
+           fun i ↦ xStar (Sum.inr (Sum.inr i)), fun i t ↦ xStar (Sum.inl (.pex i t))⟩ ∧
+        ∀ i : Fin threeBusMarket.nMG,
+          IsDRCCCompliant threeBusMarket i (fun t ↦ xStar (Sum.inl (.rup i t)))
+            (threeBusEpsInd i)) ∧
+      (∃ xGNE, IsGeneralizedNashEquilibriumOn
+        (coupledDispatchVec ⁻¹' dispatchCVaRBoxFeasibleSet threeBusMarket threeBusEpsInd 2)
+        (coupledDispatchPayoff threeBusMarket) xGNE) ∧
+      (∃ xFullGNE, IsGeneralizedNashEquilibriumOn
+        (fullGameToCoupledVec ⁻¹'
+          coupledGameCVaRBoxFeasibleSet threeBusMarket threeBusEpsInd 2 0 10 0 10)
+        (coupledGamePayoff threeBusMarket) xFullGNE) := by
+  have hBase := mem_dispatchBox_and_coupledGameBox_threeBus
+  have hMemD : threeBusDispatchPt ∈ dispatchCVaRBoxFeasibleSet threeBusMarket threeBusEpsInd 2 := by
+    rw [mem_dispatchCVaRBoxFeasibleSet_iff, mem_dispatchCVaRFeasibleSet_iff,
+      isDispatchCVaRFeasible_iff]
+    have hB := (mem_dispatchBoxFeasibleSet_iff threeBusMarket 2).mp hBase.1
+    refine ⟨⟨(mem_dispatchFeasibleSet_iff threeBusMarket).mp hB.1, threeBusCVaR, ?_⟩, hB.2⟩
+    simpa [threeBusDispatchPt] using isCVaRRepaired_threeBusISO
+  have hMemC :
+      threeBusCoupledPt ∈
+        coupledGameCVaRBoxFeasibleSet threeBusMarket threeBusEpsInd 2 0 10 0 10 := by
+    rw [mem_coupledGameCVaRBoxFeasibleSet_iff, mem_coupledGameCVaRFeasibleSet_iff]
+    have hB := (mem_coupledGameBoxFeasibleSet_iff threeBusMarket 2 0 10 0 10).mp hBase.2
+    have heq : coupledToDispatchLM threeBusMarket.nT threeBusMarket.nK threeBusMarket.nMG
+        threeBusCoupledPt = threeBusDispatchPt := by
+      ext d
+      simp only [coupledToDispatchLM_apply, threeBusCoupledPt, coupledVec_apply_dispatch,
+        threeBusDispatchPt]
+    rw [heq]
+    exact ⟨hMemD.1, hB.2.1, hB.2.2.1, hB.2.2.2⟩
+  have hepsIoc : ∀ i : Fin threeBusMarket.nMG, threeBusEpsInd i ∈ Set.Ioc (0 : ℝ) 1 :=
+    fun _ ↦ ⟨by norm_num [threeBusEpsInd], by norm_num [threeBusEpsInd]⟩
+  have hepsIoo : ∀ i : Fin threeBusMarket.nMG, threeBusEpsInd i ∈ Set.Ioo (0 : ℝ) 1 :=
+    fun _ ↦ ⟨by norm_num [threeBusEpsInd], by norm_num [threeBusEpsInd]⟩
+  have hsum : ∑ i : Fin threeBusMarket.nMG, threeBusEpsInd i ≤ threeBusMarket.epsJot := by
+    simp [threeBusEpsInd]
+    norm_num
+  obtain ⟨xStar, hxStar⟩ := exists_isVariationalInequalitySol_coupledGameCVaRBox threeBusMarket
+    (by norm_num) (by norm_num) hepsIoc (by norm_num) 2 0 10 0 10 ⟨threeBusCoupledPt, hMemC⟩
+  have hxIso := isISOFeasible_of_mem_coupledGameCVaRFeasibleSet threeBusMarket (by norm_num)
+    (by norm_num) hepsIoo hsum
+    ((mem_coupledGameCVaRBoxFeasibleSet_iff threeBusMarket threeBusEpsInd 2 0 10 0 10).mp
+      hxStar.1).1
+  have hgen : ∀ k : Fin threeBusMarket.nK, 0 ≤ threeBusMarket.genCostQuad k := fun k ↦ by
+    fin_cases k <;> norm_num [threeBusMarket]
+  have hmg : ∀ i : Fin threeBusMarket.nMG, 0 ≤ threeBusMarket.mgCostquad i := fun i ↦ by
+    fin_cases i <;> norm_num [threeBusMarket]
+  have hGNE := exists_isGeneralizedNashEquilibriumOn_coupledDispatchCVaRBox threeBusMarket
+    (by norm_num) (by norm_num) hepsIoc (by norm_num) 2 ⟨threeBusDispatchPt, hMemD⟩
+  have hFullGNE := exists_isGeneralizedNashEquilibriumOn_coupledGameCVaRBox threeBusMarket
+    (by norm_num) (by norm_num) hepsIoc (by norm_num) hgen hmg 2 0 10 0 10
+    ⟨threeBusCoupledPt, hMemC⟩
+  exact ⟨hMemD, hMemC, ⟨xStar, hxStar, hxIso⟩, hGNE, hFullGNE⟩
+
 end GameWitnesses
 
 /-! ### 5. Bayesian optimization state, GP surrogate, EI, and grid search on `threeBusMarket` -/
@@ -839,7 +913,7 @@ section BayesianOptWitness
 
 /-- Concrete `BayesianOptState` on `threeBusMarket` with nonempty exploration history, 5 nonzero
 out-of-sample forecast-error vectors, `nIT = 20`, and `nSch = 20`. -/
-noncomputable def threeBusBOState :
+@[expose] noncomputable def threeBusBOState :
     BayesianOptState threeBusMarket.nMG threeBusMarket.nT 5 where
   history :=
     [(fun i ↦ if i = 0 then (3 / 20 : ℝ) else 3 / 25, (1 / 5 : ℝ)),

@@ -4,11 +4,12 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dmitry A. Pasechnyuk, Michael Persiianov,
    Pavel Dvurechensky, Alexander Gasnikov, "Algorithms for Euclidean-regularised Optimal
-   Transport", arXiv:2307.00321, https://arxiv.org/abs/2307.00321. Original paper copyright (c)
-   2023 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
-   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
-   Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
-   endorsement by the original authors is implied. See README.md.
+   Transport", arXiv:2307.00321 (v1), https://arxiv.org/abs/2307.00321. Original paper copyright
+   (c) 2023 the author(s), licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
+   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
+   statements and proofs translated and formalized in Lean 4; no endorsement by the original
+   authors is implied. See README.md.
 -/
 
 public import Papers.arxiv_2307_00321.SinkhornOps
@@ -17,63 +18,66 @@ public import Papers.arxiv_2307_00321.SinkhornOps
 # Convergence Analysis of Euclidean Sinkhorn--Knopp and Approximate OT (Section 3.2)
 
 Formalizes the convergence analysis of Section 3.2 of Pasechnyuk–Persiianov–Dvurechensky–Gasnikov
-(`arXiv:2307.00321`): Lemma 1 (`lem:radius`), Lemma 2 (`lem:disttoopt`), Theorem 1
-(`thm:sinkhorn_it`), Algorithm 2 (`alg:approx_ot_sinkhorn`), and Theorem 2 (`thm:sinkhorn-main`),
+(`arXiv:2307.00321v1`): Lemma 1 (`main.tex:212-218`), Lemma 2 (`main.tex:243-247`), Theorem 3.1
+(`main.tex:261-262`), Algorithm 2 (`main.tex:309-323`), and Theorem 3.2 (`main.tex:302-306`),
 together with explicit `Fin 2` counterexamples documenting the source discrepancies in Lemma 1 and
-Theorem 1.
+Theorem 3.1.
 
 ## Main declarations
 
 * `Papers.arxiv_2307_00321.sinkhornUpdateLam_between`,
   `Papers.arxiv_2307_00321.sinkhornUpdateMu_between`,
-  `Papers.arxiv_2307_00321.sinkhornIter_span_le`:
+  `Papers.arxiv_2307_00321.sinkhornIter_span_le`,
+  `Papers.arxiv_2307_00321.exists_optimal_dual_span_le`:
   uniform coordinate-span bound `max_i λ_i - min_i λ_i ≤ R` and `max_j μ_j - min_j μ_j ≤ R`
-  along all iterates of Algorithm 1 with `R = infNorm C + γ` (corrected Lemma 1 `lem:radius`).
+  along all iterates of Algorithm 1 and for optimal dual multipliers `(λ^*, μ^*)` with
+  `R = infNorm C + γ` (corrected Lemma 1).
 * `Papers.arxiv_2307_00321.sinkhorn_dual_subopt_le`:
-  Lemma 2 (`lem:disttoopt`), bounding `φ(λ^*, μ^*) - φ(λ_k, μ_k)` by
+  Lemma 2, bounding `φ(λ^*, μ^*) - φ(λ_k, μ_k)` by
   `4 * R * √(n + m) * (‖X_k 1_m - a‖_2 + ‖X_k^T 1_n - b‖_2)`.
 * `Papers.arxiv_2307_00321.sinkhornIter_dual_progress`,
   `Papers.arxiv_2307_00321.sinkhorn_iteration_complexity`,
   `Papers.arxiv_2307_00321.sinkhornRun_stopCond_of_ge`:
-  corrected one-step dual ascent and Theorem 1 (`thm:sinkhorn_it`), proving Algorithm 1 reaches
-  `marginalL1Err ≤ ε` in at most `2 + 16 * √(max n m) * (n + m) * R / (γ * ε)` iterations.
-* `Papers.arxiv_2307_00321.approxOT_sinkhorn`,
+  corrected one-step dual ascent and Theorem 3.1, proving Algorithm 1 reaches
+  `marginalL1Err ≤ ε` in at most `2 + 24 * (n + m)^2 * R / (γ * ε)` iterations.
+* `Papers.arxiv_2307_00321.approxOTSinkhorn`,
   `Papers.arxiv_2307_00321.approxOT_sinkhorn_mem_transportPolytope`,
-  `Papers.arxiv_2307_00321.isEpsOTOptimal_approxOT_sinkhorn`:
-  Algorithm 2 (`alg:approx_ot_sinkhorn`) and Theorem 2 (`thm:sinkhorn-main`), returning an
-  `ε`-optimal feasible transport plan in `O((n + m)^2 ‖C‖_∞^2 / ε^2)` iterations.
+  `Papers.arxiv_2307_00321.isEpsOTOptimal_approxOT_sinkhorn`,
+  `Papers.arxiv_2307_00321.isEpsOTOptimal_approxOT_sinkhorn_infNorm`:
+  Algorithm 2 and Theorem 3.2, returning an `ε`-optimal feasible transport plan in
+  `O((n + m)^2 ‖C‖_∞^2 / ε^2)` iterations.
 * `Papers.arxiv_2307_00321.lem_radius_paper_counterexample`,
   `Papers.arxiv_2307_00321.thm_sinkhorn_it_step_counterexample`:
   explicit `2 × 2` (`Fin 2`) counterexamples to the unadjusted radius formula in Lemma 1 and the
-  single-step lower bound in Theorem 1 of `main.tex`.
+  single-step lower bound in Theorem 3.1 of `main.tex`.
 
 ## Source correspondence
 
-* Section 3.2: `sinkhornIter_span_le`, `lem_radius_paper_counterexample`.
-* Section 3.2: `sinkhorn_dual_subopt_le`.
-* Section 3.2: `sinkhornIter_dual_progress`,
+* Section 3.2 (`main.tex:212-218`): `sinkhornIter_span_le`, `exists_optimal_dual_span_le`,
+  `lem_radius_paper_counterexample`.
+* Section 3.2 (`main.tex:243-247`): `sinkhorn_dual_subopt_le`.
+* Section 3.2 (`main.tex:261-262`): `sinkhornIter_dual_progress`,
   `sinkhorn_iteration_complexity`, `sinkhornRun_stopCond_of_ge`,
   `thm_sinkhorn_it_step_counterexample`.
-* Section 3.2:
-  `approxOT_sinkhorn`, `approxOT_sinkhorn_mem_transportPolytope`,
-  `isEpsOTOptimal_approxOT_sinkhorn`.
+* Section 3.2 (`main.tex:302-323`):
+  `approxOTSinkhorn`, `approxOT_sinkhorn_mem_transportPolytope`,
+  `isEpsOTOptimal_approxOT_sinkhorn`, `isEpsOTOptimal_approxOT_sinkhorn_infNorm`.
 
 ## Formalization Notes
 
-1. **Lemma 1**: `main.tex` defines
+1. **Lemma 1 (`main.tex:212-241`)**: `main.tex` defines
    `R = ‖C‖_∞ + (γ / min{n, m}) (1 - max_{i,j} {a_i, b_j})` and claims `λ_i ≤ 0, μ_j ≤ 0` via
    an erroneous sum identity (`(n - 1) μ_j / γ + b_j = (1 / γ) ∑_i (-c_{ij} - λ_i - μ_j)`).
    For `n = m = 2`, `C = 0`, `γ = 1`, `a = (1, 0)`, `b = (1/2, 1/2)`, `main.tex` gives `R = 0`,
    whereas `max_i λ_1(i) - min_i λ_1(i) = 1/2 > 0` (`lem_radius_paper_counterexample`). Taking
-   `R = ‖C‖_∞ + γ` restores the uniform span bound across all iterations.
-2. **Theorem 1**: `main.tex` invokes an unspecified "small enough `γ`"
+   `R = ‖C‖_∞ + γ` restores the uniform span bound across all iterations and optimal duals.
+2. **Theorem 3.1 (`main.tex:261-293`)**: `main.tex` invokes an unspecified "small enough `γ`"
    hypothesis and claims `φ(λ_+, μ_+) - φ(λ, μ) ≥ (γ / n) ‖a - X 1_m‖_2^2` (and `(γ / n) ε^2` in
-   `\eqref{eq:stepprogress}`), which fails for `n = m = 2`, `C = 0`, `γ = 1`, `a = (1/2, 1/2)`,
+   Equation (7)), which fails for `n = m = 2`, `C = 0`, `γ = 1`, `a = (1/2, 1/2)`,
    `b = (1, 0)` where `φ(λ_1, 0) - φ(0, 0) = 1/8 < 1/4` (`thm_sinkhorn_it_step_counterexample`).
    Using coordinate block smoothness `m / γ` and `n / γ` yields unconditional per-step ascent
-   `(γ / (2 * max n m)) ‖∇φ(λ_k, μ_k)‖_2^2` and iteration bound
-   `2 + 16 * √(max n m) * (n + m) * R / (γ * ε)` (giving `O((n + m)^2 ‖C‖_∞^2 / ε^2)` in
-   Theorem 2).
+   `(γ / (2 * (n + m))) ‖∇φ(λ_k, μ_k)‖_2^2` and iteration bound
+   `2 + 24 * (n + m)^2 * R / (γ * ε)` (giving `O((n + m)^2 ‖C‖_∞^2 / ε^2)` in Theorem 3.2).
 -/
 
 public section
@@ -216,7 +220,7 @@ theorem sinkhornUpdateMu_between [Nonempty ι] {C : Matrix ι κ ℝ} (hC : ∀ 
       have hgbpos : 0 < γ * b j := mul_pos hγ hbjpos
       linarith
 
-/-- **Lemma 1 (`\label{lem:radius}`, uniform coordinate span bound)**: along every iteration `k`
+/-- **Lemma 1 (`main.tex:212-218`, uniform coordinate span bound)**: along every iteration `k`
 of Algorithm 1 with `R = infNorm C + γ`, both dual blocks have coordinate oscillation at most `R`,
 and every pairwise sum `|λ_k(i) + μ_k(j)|` is bounded by `2 * R`. -/
 theorem sinkhornIter_span_le {C : Matrix ι κ ℝ} (hC : ∀ i j, 0 ≤ C i j)
@@ -267,6 +271,59 @@ theorem sinkhornIter_span_le {C : Matrix ι κ ℝ} (hC : ∀ i j, 0 ≤ C i j)
         have hlam_diff : pk.1 i - Finset.univ.inf' Finset.univ_nonempty pk.1 ≤ R := by
           rw [hi₀]; exact ih_lam i i₀
         exact abs_le.2 ⟨by linarith [(hmu_bd j).1], by linarith [(hmu_bd j).2]⟩
+
+/-- **Lemma 1 (optimal dual oscillation bound)**: there exists an optimal dual pair
+`(lamStar, muStar)` achieving `primalFromDual C γ lamStar muStar = regOptPlan C γ a b` and
+`dualObj C γ a b lamStar muStar = regObj C γ (regOptPlan C γ a b)` whose coordinate oscillations
+both satisfy `max - min ≤ infNorm C + γ`. -/
+theorem exists_optimal_dual_span_le {C : Matrix ι κ ℝ} (hC : ∀ i j, 0 ≤ C i j)
+    {γ : ℝ} (hγ : 0 < γ) {a : ι → ℝ} {b : κ → ℝ}
+    (ha : isSimplexVec a) (hb : isSimplexVec b) :
+    ∃ (lamStar : ι → ℝ) (muStar : κ → ℝ),
+      primalFromDual C γ lamStar muStar = regOptPlan C γ a b ∧
+      dualObj C γ a b lamStar muStar = regObj C γ (regOptPlan C γ a b) ∧
+      (∀ i₁ i₂, lamStar i₁ - lamStar i₂ ≤ infNorm C + γ) ∧
+      (∀ j₁ j₂, muStar j₁ - muStar j₂ ≤ infNorm C + γ) := by
+  have : Nonempty ι := ha.nonempty
+  have : Nonempty κ := hb.nonempty
+  obtain ⟨lam0, mu0, _, hdeq0, _, _, _⟩ := exists_optimal_dual_bounded hC hγ ha hb
+  set lamStar : ι → ℝ := sinkhornUpdateLam C γ a mu0
+  set muStar : κ → ℝ := sinkhornUpdateMu C γ b lamStar
+  set XStar : Matrix ι κ ℝ := regOptPlan C γ a b
+  have hXStar_mem : XStar ∈ Matrix.transportPolytope a b :=
+    regOptPlan_mem_transportPolytope C hγ ha hb
+  have hle1 : dualObj C γ a b lam0 mu0 ≤ dualObj C γ a b lamStar mu0 :=
+    isMaxOn_dualObj_lam_sinkhornUpdateLam C hγ ha.nonneg b mu0 lam0
+  have hle2 : dualObj C γ a b lamStar mu0 ≤ dualObj C γ a b lamStar muStar :=
+    isMaxOn_dualObj_mu_sinkhornUpdateMu C hγ a hb.nonneg lamStar mu0
+  have hweak : dualObj C γ a b lamStar muStar ≤ regObj C γ XStar :=
+    weak_duality C hγ a b hXStar_mem lamStar muStar
+  have hdeq : dualObj C γ a b lamStar muStar = regObj C γ XStar := by linarith
+  have hsq : primalFromDual C γ lamStar muStar = XStar := by
+    have hsd := dualObj_add_half_mul_norm_sq_le_lagrangian C hγ a b
+      (Matrix.mem_transportPolytope.1 hXStar_mem).1 lamStar muStar
+    rw [lagrangian_eq_regObj_of_hasMarginals C γ
+      (Matrix.mem_transportPolytope.1 hXStar_mem).2, hdeq] at hsd
+    ext i j
+    have hterm : (XStar i j - primalFromDual C γ lamStar muStar i j) ^ 2 ≤ 0 := by
+      have hsum_le : ∑ i', ∑ j',
+          (XStar i' j' - primalFromDual C γ lamStar muStar i' j') ^ 2 ≤ 0 := by
+        nlinarith [hsd, half_pos hγ]
+      exact (Finset.single_le_sum (fun j' _ ↦
+          sq_nonneg (XStar i j' - primalFromDual C γ lamStar muStar i j'))
+          (Finset.mem_univ j)).trans
+        ((Finset.single_le_sum (fun i' _ ↦
+          Finset.sum_nonneg fun j' _ ↦
+            sq_nonneg (XStar i' j' - primalFromDual C γ lamStar muStar i' j'))
+          (Finset.mem_univ i)).trans hsum_le)
+    nlinarith [sq_nonneg (XStar i j - primalFromDual C γ lamStar muStar i j)]
+  refine ⟨lamStar, muStar, hsq, hdeq, fun i₁ i₂ ↦ ?_, fun j₁ j₂ ↦ ?_⟩
+  · have h1 := sinkhornUpdateLam_between hC hγ ha mu0 i₁
+    have h2 := sinkhornUpdateLam_between hC hγ ha mu0 i₂
+    linarith
+  · have h1 := sinkhornUpdateMu_between hC hγ hb lamStar j₁
+    have h2 := sinkhornUpdateMu_between hC hγ hb lamStar j₂
+    linarith
 
 end RadiusBound
 
@@ -804,7 +861,7 @@ theorem sinkhornIter_dual_progress [Nonempty ι] [Nonempty κ] (C : Matrix ι κ
     rw [add_assoc, hquad_rew] at hdesc
     linarith [hdesc, hmax, hneg_eq]
 
-/-- **Theorem 1**: for `0 ≤ C`, `0 < γ`, `0 < ε`, simplex marginals
+/-- **Theorem 3.1 (`main.tex:261-262`)**: for `0 ≤ C`, `0 < γ`, `0 < ε`, simplex marginals
 `(a, b)`, and `R = infNorm C + γ`, if `2 + 24 * (card ι + card κ)^2 * R / (γ * ε) ≤ K`, then
 there exists `1 ≤ k ≤ K` such that `marginalL1Err (sinkhornPlan C γ a b k) a b ≤ ε`. -/
 theorem sinkhorn_iteration_complexity {C : Matrix ι κ ℝ} (hC : ∀ i j, 0 ≤ C i j)
@@ -951,7 +1008,7 @@ theorem sinkhorn_iteration_complexity {C : Matrix ι κ ℝ} (hC : ∀ i j, 0 �
     exact div_le_div_of_nonneg_right hnum (mul_pos hγ heps).le
   linarith
 
-/-- Corollary for `sinkhornRun` (`alg:sinkhorn`): running Algorithm 1 for horizon
+/-- Corollary for `sinkhornRun` (Algorithm 1): running Algorithm 1 for horizon
 `K ≥ 2 + 24 * (card ι + card κ)^2 * (infNorm C + γ) / (γ * eps)` returns a dual pair whose
 primal plan `primalFromDual C γ p.1 p.2` satisfies `marginalL1Err ≤ eps`. -/
 theorem sinkhornRun_stopCond_of_ge {C : Matrix ι κ ℝ} (hC : ∀ i j, 0 ≤ C i j)
@@ -968,17 +1025,17 @@ theorem sinkhornRun_stopCond_of_ge {C : Matrix ι κ ℝ} (hC : ∀ i j, 0 ≤ C
 
 end Theorem1
 
-/-! ### Algorithm 2 and Theorem 2: `ε`-optimal feasible transport via Sinkhorn--Knopp -/
+/-! ### Algorithm 2 and Theorem 3.2: `ε`-optimal feasible transport via Sinkhorn--Knopp -/
 
 section Algorithm2AndTheorem2
 
 variable {ι κ : Type*} [Fintype ι] [Fintype κ]
 
-/-- **Algorithm 2**: runs Algorithm 1 with regularisation
+/-- **Algorithm 2 (`main.tex:309-323`)**: runs Algorithm 1 with regularisation
 parameter `γ = eps / 2` and target `ℓ_1` marginal tolerance `eps / (16 * (infNorm C + eps / 2))`
 for `K` iterations, then rounds the resulting primal matrix onto `Matrix.transportPolytope a b`
 via `roundPlan`. -/
-def approxOT_sinkhorn (C : Matrix ι κ ℝ) (a : ι → ℝ) (b : κ → ℝ)
+def approxOTSinkhorn (C : Matrix ι κ ℝ) (a : ι → ℝ) (b : κ → ℝ)
     (eps : ℝ) (K : ℕ) : Matrix ι κ ℝ :=
   let γ := eps / 2
   let eps' := eps / (16 * (infNorm C + γ))
@@ -987,18 +1044,18 @@ def approxOT_sinkhorn (C : Matrix ι κ ℝ) (a : ι → ℝ) (b : κ → ℝ)
 
 theorem approxOT_sinkhorn_def (C : Matrix ι κ ℝ) (a : ι → ℝ) (b : κ → ℝ)
     (eps : ℝ) (K : ℕ) :
-    approxOT_sinkhorn C a b eps K =
+    approxOTSinkhorn C a b eps K =
       let γ := eps / 2
       let eps' := eps / (16 * (infNorm C + γ))
       let p := sinkhornRun C γ a b eps' K
       roundPlan (primalFromDual C γ p.1 p.2) a b := (rfl)
 
-/-- Feasibility of Algorithm 2 (`approxOT_sinkhorn C a b eps K ∈ Matrix.transportPolytope a b`)
+/-- Feasibility of Algorithm 2 (`approxOTSinkhorn C a b eps K ∈ Matrix.transportPolytope a b`)
 whenever `0 < eps` and `(a, b)` are probability simplex vectors. -/
 theorem approxOT_sinkhorn_mem_transportPolytope (C : Matrix ι κ ℝ) {eps : ℝ}
     (heps : 0 < eps) {a : ι → ℝ} {b : κ → ℝ}
     (ha : isSimplexVec a) (hb : isSimplexVec b) (K : ℕ) :
-    approxOT_sinkhorn C a b eps K ∈ Matrix.transportPolytope a b := by
+    approxOTSinkhorn C a b eps K ∈ Matrix.transportPolytope a b := by
   rw [approxOT_sinkhorn_def]
   exact roundPlan_mem_transportPolytope
     (fun i j ↦ primalFromDual_nonneg (half_pos heps) _ _ i j) ha hb
@@ -1082,16 +1139,12 @@ theorem otCost_primalFromDual_sub_le_of_span {C : Matrix ι κ ℝ} {γ R : ℝ}
   rw [lagrangian_def] at hlag
   linarith
 
-/-- **Theorem 2**: for `0 ≤ C`, `0 < eps`, simplex marginals `(a, b)`,
-and `K ≥ 2 + 768 * (card ι + card κ)^2 * (infNorm C + eps)^2 / eps^2`
-(`O((n + m)^2 ‖C‖_∞^2 / ε^2)`), Algorithm 2 returns an `eps`-optimal feasible transport plan
-`IsEpsOTOptimal C a b eps (approxOT_sinkhorn C a b eps K)`. -/
-theorem isEpsOTOptimal_approxOT_sinkhorn {C : Matrix ι κ ℝ} (hC : ∀ i j, 0 ≤ C i j)
-    {eps : ℝ} (heps : 0 < eps) {a : ι → ℝ} {b : κ → ℝ}
+private lemma isEpsOTOptimal_approxOT_sinkhorn_of_R_bound {C : Matrix ι κ ℝ}
+    (hC : ∀ i j, 0 ≤ C i j) {eps : ℝ} (heps : 0 < eps) {a : ι → ℝ} {b : κ → ℝ}
     (ha : isSimplexVec a) (hb : isSimplexVec b) {K : ℕ}
     (hK : 2 + 768 * ((Fintype.card ι + Fintype.card κ : ℕ) : ℝ) ^ 2 *
-      (infNorm C + eps) ^ 2 / eps ^ 2 ≤ (K : ℝ)) :
-    IsEpsOTOptimal C a b eps (approxOT_sinkhorn C a b eps K) := by
+      (infNorm C + eps / 2) ^ 2 / eps ^ 2 ≤ (K : ℝ)) :
+    IsEpsOTOptimal C a b eps (approxOTSinkhorn C a b eps K) := by
   set N : ℝ := ((Fintype.card ι + Fintype.card κ : ℕ) : ℝ)
   set γ : ℝ := eps / 2
   have hγ : 0 < γ := half_pos heps
@@ -1102,12 +1155,6 @@ theorem isEpsOTOptimal_approxOT_sinkhorn {C : Matrix ι κ ℝ} (hC : ∀ i j, 0
   have hK_alg1 : 2 + 24 * N ^ 2 * R / (γ * eps') ≤ (K : ℝ) := by
     have hrew : 24 * N ^ 2 * R / (γ * eps') = 768 * N ^ 2 * R ^ 2 / eps ^ 2 := by
       dsimp [γ, eps']; field_simp [heps.ne', hR.ne']; ring
-    have hR_le : R ≤ infNorm C + eps := by dsimp [R, γ]; linarith
-    have hR_sq : R ^ 2 ≤ (infNorm C + eps) ^ 2 := pow_le_pow_left₀ hR.le hR_le 2
-    have hnum : 768 * N ^ 2 * R ^ 2 ≤ 768 * N ^ 2 * (infNorm C + eps) ^ 2 := by gcongr
-    have hdiv : 768 * N ^ 2 * R ^ 2 / eps ^ 2 ≤
-        768 * N ^ 2 * (infNorm C + eps) ^ 2 / eps ^ 2 :=
-      div_le_div_of_nonneg_right hnum (sq_nonneg eps)
     linarith
   have hstop : sinkhornStopCond C γ a b eps' (sinkhornRun C γ a b eps' K) :=
     sinkhornRun_stopCond_of_ge hC hγ heps' ha hb hK_alg1
@@ -1147,13 +1194,94 @@ theorem isEpsOTOptimal_approxOT_sinkhorn {C : Matrix ι κ ℝ} (hC : ∀ i j, 0
   change otCost C (roundPlan X' a b) - eps ≤ otCost C XStar
   linarith [htot]
 
+/-- **Theorem 3.2 (`main.tex:302-306`)**: for `0 ≤ C`, `0 < eps`, simplex marginals `(a, b)`,
+and `K ≥ 2 + 768 * (card ι + card κ)^2 * (infNorm C + eps)^2 / eps^2`
+(`O((n + m)^2 (‖C‖_∞ + ε)^2 / ε^2)`), Algorithm 2 returns an `eps`-optimal feasible transport plan
+`IsEpsOTOptimal C a b eps (approxOTSinkhorn C a b eps K)`. -/
+theorem isEpsOTOptimal_approxOT_sinkhorn {C : Matrix ι κ ℝ} (hC : ∀ i j, 0 ≤ C i j)
+    {eps : ℝ} (heps : 0 < eps) {a : ι → ℝ} {b : κ → ℝ}
+    (ha : isSimplexVec a) (hb : isSimplexVec b) {K : ℕ}
+    (hK : 2 + 768 * ((Fintype.card ι + Fintype.card κ : ℕ) : ℝ) ^ 2 *
+      (infNorm C + eps) ^ 2 / eps ^ 2 ≤ (K : ℝ)) :
+    IsEpsOTOptimal C a b eps (approxOTSinkhorn C a b eps K) := by
+  have hR_le : infNorm C + eps / 2 ≤ infNorm C + eps := by linarith
+  have hR_nn : 0 ≤ infNorm C + eps / 2 := add_nonneg (infNorm_nonneg C) (half_pos heps).le
+  have hR_sq : (infNorm C + eps / 2) ^ 2 ≤ (infNorm C + eps) ^ 2 :=
+    pow_le_pow_left₀ hR_nn hR_le 2
+  have hnum : 768 * ((Fintype.card ι + Fintype.card κ : ℕ) : ℝ) ^ 2 * (infNorm C + eps / 2) ^ 2 ≤
+      768 * ((Fintype.card ι + Fintype.card κ : ℕ) : ℝ) ^ 2 * (infNorm C + eps) ^ 2 := by
+    gcongr
+  have hdiv :
+      768 * ((Fintype.card ι + Fintype.card κ : ℕ) : ℝ) ^ 2 * (infNorm C + eps / 2) ^ 2 / eps ^ 2 ≤
+      768 * ((Fintype.card ι + Fintype.card κ : ℕ) : ℝ) ^ 2 * (infNorm C + eps) ^ 2 / eps ^ 2 :=
+    div_le_div_of_nonneg_right hnum (sq_nonneg eps)
+  exact isEpsOTOptimal_approxOT_sinkhorn_of_R_bound hC heps ha hb (by linarith)
+
+/-- **Theorem 3.2 (pure `‖C‖_∞` form matching `main.tex:302-306`)**: for `0 ≤ C`, `0 < eps`,
+simplex marginals `(a, b)`, and `K ≥ 1729 * (card ι + card κ)^2 * (infNorm C)^2 / eps^2`
+(`O((n + m)^2 ‖C‖_∞^2 / ε^2)`), Algorithm 2 returns an `eps`-optimal feasible transport plan
+`IsEpsOTOptimal C a b eps (approxOTSinkhorn C a b eps K)`. -/
+theorem isEpsOTOptimal_approxOT_sinkhorn_infNorm {C : Matrix ι κ ℝ} (hC : ∀ i j, 0 ≤ C i j)
+    {eps : ℝ} (heps : 0 < eps) {a : ι → ℝ} {b : κ → ℝ}
+    (ha : isSimplexVec a) (hb : isSimplexVec b) {K : ℕ}
+    (hK : 1729 * ((Fintype.card ι + Fintype.card κ : ℕ) : ℝ) ^ 2 *
+      (infNorm C) ^ 2 / eps ^ 2 ≤ (K : ℝ)) :
+    IsEpsOTOptimal C a b eps (approxOTSinkhorn C a b eps K) := by
+  by_cases hC_le : infNorm C ≤ eps
+  · refine isEpsOTOptimal_iff.2 ⟨approxOT_sinkhorn_mem_transportPolytope C heps ha hb K, ?_⟩
+    intro XStar hXStar
+    have hcost := otCost_sub_le_infNorm hC ha
+      (approxOT_sinkhorn_mem_transportPolytope C heps ha hb K) hXStar
+    linarith
+  · push Not at hC_le
+    have : Nonempty ι := ha.nonempty
+    have : Nonempty κ := hb.nonempty
+    set N : ℝ := ((Fintype.card ι + Fintype.card κ : ℕ) : ℝ)
+    have hN2 : (2 : ℝ) ≤ N := by
+      dsimp [N]
+      have h1 : 1 ≤ Fintype.card ι := Fintype.card_pos
+      have h2 : 1 ≤ Fintype.card κ := Fintype.card_pos
+      exact_mod_cast (by omega : 2 ≤ Fintype.card ι + Fintype.card κ)
+    have hNsq : (4 : ℝ) ≤ N ^ 2 := by nlinarith
+    have heps_sq : 0 < eps ^ 2 := sq_pos_of_pos heps
+    have hC_gt : 1 < infNorm C / eps := (one_lt_div heps).2 hC_le
+    have hratio : (1 : ℝ) ≤ (infNorm C / eps) ^ 2 := by nlinarith
+    have htwo_le : (2 : ℝ) ≤ N ^ 2 * (infNorm C) ^ 2 / eps ^ 2 := by
+      have h4 : (4 : ℝ) ≤ N ^ 2 * (infNorm C / eps) ^ 2 := by nlinarith
+      have heq : N ^ 2 * (infNorm C / eps) ^ 2 = N ^ 2 * (infNorm C) ^ 2 / eps ^ 2 := by
+        field_simp [heps.ne']
+      linarith
+    have hR_le : infNorm C + eps / 2 ≤ (3 / 2) * infNorm C := by linarith
+    have hR_nn : 0 ≤ infNorm C + eps / 2 := add_nonneg (infNorm_nonneg C) (half_pos heps).le
+    have hR_sq : (infNorm C + eps / 2) ^ 2 ≤ ((3 / 2 : ℝ) * infNorm C) ^ 2 :=
+      pow_le_pow_left₀ hR_nn hR_le 2
+    have h768 : 768 * N ^ 2 * (infNorm C + eps / 2) ^ 2 / eps ^ 2 ≤
+        1728 * N ^ 2 * (infNorm C) ^ 2 / eps ^ 2 := by
+      have hnum : 768 * N ^ 2 * (infNorm C + eps / 2) ^ 2 ≤ 1728 * N ^ 2 * (infNorm C) ^ 2 := by
+        have h94 : ((3 / 2 : ℝ) * infNorm C) ^ 2 = (9 / 4 : ℝ) * (infNorm C) ^ 2 := by ring
+        have hNsq_nn : 0 ≤ N ^ 2 := sq_nonneg N
+        calc 768 * N ^ 2 * (infNorm C + eps / 2) ^ 2
+            ≤ 768 * N ^ 2 * ((3 / 2 : ℝ) * infNorm C) ^ 2 := by gcongr
+          _ = 1728 * N ^ 2 * (infNorm C) ^ 2 := by rw [h94]; ring
+      exact div_le_div_of_nonneg_right hnum heps_sq.le
+    have hK' : 2 + 768 * N ^ 2 * (infNorm C + eps / 2) ^ 2 / eps ^ 2 ≤ (K : ℝ) := by
+      have h1729 : 2 + 768 * N ^ 2 * (infNorm C + eps / 2) ^ 2 / eps ^ 2 ≤
+          1729 * N ^ 2 * (infNorm C) ^ 2 / eps ^ 2 := by
+        have hadd :
+            N ^ 2 * (infNorm C) ^ 2 / eps ^ 2 + 1728 * N ^ 2 * (infNorm C) ^ 2 / eps ^ 2 =
+            1729 * N ^ 2 * (infNorm C) ^ 2 / eps ^ 2 := by
+          rw [← add_div]; ring_nf
+        linarith
+      exact h1729.trans hK
+    exact isEpsOTOptimal_approxOT_sinkhorn_of_R_bound hC heps ha hb hK'
+
 end Algorithm2AndTheorem2
 
 /-! ### Explicit `Fin 2` counterexamples for source discrepancies in Section 3.2 -/
 
-section SourceErrataCounterexamples
+section SourceDiscrepancyCounterexamples
 
-/-- Zero `2 × 2` cost matrix used in the Section 3.2 source-errata counterexamples. -/
+/-- Zero `2 × 2` cost matrix used in the Section 3.2 source-discrepancy counterexamples. -/
 def cxCostZero : Matrix (Fin 2) (Fin 2) ℝ := 0
 
 /-- Marginal vector `(1, 0)` on `Fin 2` for the Lemma 1 radius counterexample. -/
@@ -1229,12 +1357,12 @@ theorem lem_radius_paper_counterexample :
   rw [hl0, hl1]
   ring
 
-/-- Uniform marginal vector `(1/2, 1/2)` on `Fin 2` for the Theorem 1 step counterexample. -/
+/-- Uniform marginal vector `(1/2, 1/2)` on `Fin 2` for the Theorem 3.1 step counterexample. -/
 def cxMargA2 : Fin 2 → ℝ
   | 0 => 1 / 2
   | 1 => 1 / 2
 
-/-- Marginal vector `(1, 0)` on `Fin 2` for the Theorem 1 step counterexample. -/
+/-- Marginal vector `(1, 0)` on `Fin 2` for the Theorem 3.1 step counterexample. -/
 def cxMargB2 : Fin 2 → ℝ
   | 0 => 1
   | 1 => 0
@@ -1244,7 +1372,7 @@ private lemma cxMargA2_simplex : isSimplexVec cxMargA2 := by
   · fin_cases i <;> norm_num [cxMargA2]
   · simp [Fin.sum_univ_two, cxMargA2]; norm_num
 
-/-- **Counterexample to Theorem 1 intermediate step in `main.tex`**:
+/-- **Counterexample to Theorem 3.1 intermediate step in `main.tex:270-275`**:
 for `n = m = 2`, `C = 0`, `γ = 1`, `a = (1/2, 1/2)`, `b = (1, 0)`, at `(λ_0, μ_0) = (0, 0)`,
 `main.tex` claims `φ(λ_1, μ_1) - φ(0, 0) ≥ (γ / n) ‖X_0 1_m - a‖_2^2 = 1/4`, whereas the true
 dual ascent is `φ(λ_1, 0) - φ(0, 0) = 1/8 < 1/4`. -/
@@ -1298,7 +1426,7 @@ theorem thm_sinkhorn_it_step_counterexample :
       Matrix.zero_apply, Pi.zero_apply, sub_zero, neg_zero, max_self, zero_div]
     norm_num
 
-end SourceErrataCounterexamples
+end SourceDiscrepancyCounterexamples
 
 end Papers.arxiv_2307_00321
 

@@ -27,88 +27,88 @@ arXiv:2310.05671, dated 2023-10-09).
 ## Main declarations
 
 - **Kostadinova–Minkova specializations and order-$2$ closed forms**:
-  `ProbabilityTheory.poissonOrderScaledPMF_eq_kostadinovaMinkova`,
-  `ProbabilityTheory.poissonOrderPMF_eq_kostadinovaMinkova`,
-  `ProbabilityTheory.poissonOrderScaledPMF_eq_sum_of_le`,
-  `ProbabilityTheory.poissonOrderPMF_eq_sum_of_le`,
-  `ProbabilityTheory.poissonOrderScaledPMF_two_eq_sum`,
-  `ProbabilityTheory.poissonOrderPMF_two_eq_sum`.
+  `Papers.arxiv_2310_05671.poissonOrderScaledPMF_eq_kostadinovaMinkova`,
+  `Papers.arxiv_2310_05671.poissonOrderPMF_eq_kostadinovaMinkova`,
+  `Papers.arxiv_2310_05671.poissonOrderScaledPMF_eq_sum_of_le`,
+  `Papers.arxiv_2310_05671.poissonOrderPMF_eq_sum_of_le`,
+  `Papers.arxiv_2310_05671.poissonOrderScaledPMF_two_eq_sum`,
+  `Papers.arxiv_2310_05671.poissonOrderPMF_two_eq_sum`.
 - **Explicit low-order validations ($k = 2$, $1 \le n \le 8$)**:
-  `ProbabilityTheory.poissonOrderScaledPMF_two_validation_one`,
-  `ProbabilityTheory.poissonOrderScaledPMF_two_validation_two`,
-  `ProbabilityTheory.poissonOrderScaledPMF_two_validation_three`,
-  `ProbabilityTheory.poissonOrderScaledPMF_two_validation_four`,
-  `ProbabilityTheory.poissonOrderScaledPMF_two_validation_five`,
-  `ProbabilityTheory.poissonOrderScaledPMF_two_validation_six`,
-  `ProbabilityTheory.poissonOrderScaledPMF_two_validation_seven`,
-  `ProbabilityTheory.poissonOrderScaledPMF_two_validation_eight`,
-  `ProbabilityTheory.poissonOrderScaledPMF_two_eq_kostadinovaMinkova_le_eight`,
-  `ProbabilityTheory.poissonOrderPoly_two_eq_kostadinovaMinkova_le_eight`.
+  `Papers.arxiv_2310_05671.poissonOrderScaledPMF_two_validation_one`,
+  `Papers.arxiv_2310_05671.poissonOrderScaledPMF_two_validation_two`,
+  `Papers.arxiv_2310_05671.poissonOrderScaledPMF_two_validation_three`,
+  `Papers.arxiv_2310_05671.poissonOrderScaledPMF_two_validation_four`,
+  `Papers.arxiv_2310_05671.poissonOrderScaledPMF_two_validation_five`,
+  `Papers.arxiv_2310_05671.poissonOrderScaledPMF_two_validation_six`,
+  `Papers.arxiv_2310_05671.poissonOrderScaledPMF_two_validation_seven`,
+  `Papers.arxiv_2310_05671.poissonOrderScaledPMF_two_validation_eight`,
+  `Papers.arxiv_2310_05671.poissonOrderScaledPMF_two_eq_kostadinovaMinkova_le_eight`,
+  `Papers.arxiv_2310_05671.poissonOrderPoly_two_eq_kostadinovaMinkova_le_eight`.
 - **First-block backward finite differences ($1 \le n \le k$)**:
-  `ProbabilityTheory.poissonOrderBackwardDiff_one_firstBlock`,
-  `ProbabilityTheory.poissonOrderBackwardDiff_two_firstBlock`,
-  `ProbabilityTheory.poissonOrderBackwardDiff_firstBlock_eq_sum`,
-  `ProbabilityTheory.poissonOrderBackwardDiff_firstBlock_pos`,
-  `ProbabilityTheory.poissonOrderBackwardDiff_zero_firstBlock_pos`,
-  `ProbabilityTheory.fwdDiff_iter_poissonOrderScaledPMF_firstBlock_pos`.
+  `Papers.arxiv_2310_05671.poissonOrderBackwardDiff_one_firstBlock`,
+  `Papers.arxiv_2310_05671.poissonOrderBackwardDiff_two_firstBlock`,
+  `Papers.arxiv_2310_05671.poissonOrderBackwardDiff_firstBlock_eq_sum`,
+  `Papers.arxiv_2310_05671.poissonOrderBackwardDiff_firstBlock_pos`,
+  `Papers.arxiv_2310_05671.poissonOrderBackwardDiff_zero_firstBlock_pos`,
+  `Papers.arxiv_2310_05671.fwdDiff_iter_poissonOrderScaledPMF_firstBlock_pos`.
 - **Unscaled PMF first-block finite differences and strict monotonicity**:
-  `ProbabilityTheory.fwdDiff_iter_poissonOrderPMF_eq_exp_mul_backwardDiff`,
-  `ProbabilityTheory.poissonOrderPMF_backwardDiff_eq_exp_mul_backwardDiff`,
-  `ProbabilityTheory.fwdDiff_iter_poissonOrderPMF_firstBlock_pos`,
-  `ProbabilityTheory.poissonOrderPMF_backwardDiff_firstBlock_pos`,
-  `ProbabilityTheory.poissonOrderScaledPMF_one_eq_self`,
-  `ProbabilityTheory.poissonOrderScaledPMF_strictMonoOn_firstBlock`,
-  `ProbabilityTheory.poissonOrderPMF_strictMonoOn_firstBlock`.
+  `Papers.arxiv_2310_05671.fwdDiff_iter_poissonOrderPMF_eq_exp_mul_backwardDiff`,
+  `Papers.arxiv_2310_05671.poissonOrderPMF_backwardDiff_eq_exp_mul_backwardDiff`,
+  `Papers.arxiv_2310_05671.fwdDiff_iter_poissonOrderPMF_firstBlock_pos`,
+  `Papers.arxiv_2310_05671.poissonOrderPMF_backwardDiff_firstBlock_pos`,
+  `Papers.arxiv_2310_05671.poissonOrderScaledPMF_one_eq_self`,
+  `Papers.arxiv_2310_05671.poissonOrderScaledPMF_strictMonoOn_firstBlock`,
+  `Papers.arxiv_2310_05671.poissonOrderPMF_strictMonoOn_firstBlock`.
 
 ## Source correspondence
 
 - `CC23_8.tex` (arXiv:2310.05671, dated 2023-10-09):
-  - `\label{sec:validation}`, `\label{eq:poly_k2}`:
-    `ProbabilityTheory.poissonOrderScaledPMF_two_eq_sum`,
-    `ProbabilityTheory.poissonOrderPMF_two_eq_sum`,
-    `ProbabilityTheory.poissonOrderScaledPMF_two_validation_one` through
-    `ProbabilityTheory.poissonOrderScaledPMF_two_validation_eight`,
-    `ProbabilityTheory.poissonOrderScaledPMF_two_eq_kostadinovaMinkova_le_eight`,
-    `ProbabilityTheory.poissonOrderPoly_two_eq_kostadinovaMinkova_le_eight`.
-  - `\label{sec:block1k}`, `\label{eq:KP_incseq_pn}`:
-    `ProbabilityTheory.poissonOrderScaledPMF_one_eq_self`,
-    `ProbabilityTheory.poissonOrderScaledPMF_strictMonoOn_firstBlock`,
-    `ProbabilityTheory.poissonOrderPMF_strictMonoOn_firstBlock`,
-    `ProbabilityTheory.poissonOrderScaledPMF_eq_sum_of_le`,
-    `ProbabilityTheory.poissonOrderPMF_eq_sum_of_le`,
-    `ProbabilityTheory.poissonOrderBackwardDiff_one_firstBlock`,
-    `ProbabilityTheory.poissonOrderBackwardDiff_two_firstBlock`.
-  - `\label{prop:monotone_m}`, `\label{eq:monotone_m}`:
-    `ProbabilityTheory.poissonOrderBackwardDiff_firstBlock_eq_sum`,
-    `ProbabilityTheory.poissonOrderBackwardDiff_firstBlock_pos`,
-    `ProbabilityTheory.poissonOrderBackwardDiff_zero_firstBlock_pos`,
-    `ProbabilityTheory.fwdDiff_iter_poissonOrderScaledPMF_firstBlock_pos`.
-  - `\label{rem:absolute_monotone}`:
-    `ProbabilityTheory.fwdDiff_iter_poissonOrderPMF_eq_exp_mul_backwardDiff`,
-    `ProbabilityTheory.poissonOrderPMF_backwardDiff_eq_exp_mul_backwardDiff`,
-    `ProbabilityTheory.fwdDiff_iter_poissonOrderPMF_firstBlock_pos`,
-    `ProbabilityTheory.poissonOrderPMF_backwardDiff_firstBlock_pos`.
+  - Section 2.2 and eqs. (2.4a)–(2.4h) (`CC23_8.tex:255-425`):
+    `Papers.arxiv_2310_05671.poissonOrderScaledPMF_two_eq_sum`,
+    `Papers.arxiv_2310_05671.poissonOrderPMF_two_eq_sum`,
+    `Papers.arxiv_2310_05671.poissonOrderScaledPMF_two_validation_one` through
+    `Papers.arxiv_2310_05671.poissonOrderScaledPMF_two_validation_eight`,
+    `Papers.arxiv_2310_05671.poissonOrderScaledPMF_two_eq_kostadinovaMinkova_le_eight`,
+    `Papers.arxiv_2310_05671.poissonOrderPoly_two_eq_kostadinovaMinkova_le_eight`.
+  - Section 3 and eq. (3.1) (`CC23_8.tex:431-458`):
+    `Papers.arxiv_2310_05671.poissonOrderScaledPMF_one_eq_self`,
+    `Papers.arxiv_2310_05671.poissonOrderScaledPMF_strictMonoOn_firstBlock`,
+    `Papers.arxiv_2310_05671.poissonOrderPMF_strictMonoOn_firstBlock`,
+    `Papers.arxiv_2310_05671.poissonOrderScaledPMF_eq_sum_of_le`,
+    `Papers.arxiv_2310_05671.poissonOrderPMF_eq_sum_of_le`,
+    `Papers.arxiv_2310_05671.poissonOrderBackwardDiff_one_firstBlock`,
+    `Papers.arxiv_2310_05671.poissonOrderBackwardDiff_two_firstBlock`.
+  - Proposition 3.1 and eq. (3.7) (`CC23_8.tex:499-507`):
+    `Papers.arxiv_2310_05671.poissonOrderBackwardDiff_firstBlock_eq_sum`,
+    `Papers.arxiv_2310_05671.poissonOrderBackwardDiff_firstBlock_pos`,
+    `Papers.arxiv_2310_05671.poissonOrderBackwardDiff_zero_firstBlock_pos`,
+    `Papers.arxiv_2310_05671.fwdDiff_iter_poissonOrderScaledPMF_firstBlock_pos`.
+  - Remark 3.3 (`CC23_8.tex:549-553`):
+    `Papers.arxiv_2310_05671.fwdDiff_iter_poissonOrderPMF_eq_exp_mul_backwardDiff`,
+    `Papers.arxiv_2310_05671.poissonOrderPMF_backwardDiff_eq_exp_mul_backwardDiff`,
+    `Papers.arxiv_2310_05671.fwdDiff_iter_poissonOrderPMF_firstBlock_pos`,
+    `Papers.arxiv_2310_05671.poissonOrderPMF_backwardDiff_firstBlock_pos`.
 
 ## Formalization Notes
 
 - In `CC23_8.tex` (arXiv:2310.05671, dated 2023-10-09):
-  - Eq. `\label{eq:Delta_m_def}` and the induction display in Proposition
-    `\label{prop:monotone_m}` write `(-1)^{j-1}` in place of `(-1)^j`; the proofs and
-    `\label{eq:fd_1_2}` use the alternating factor `(-1)^j`, matching
-    `ProbabilityTheory.poissonOrderBackwardDiff`.
-  - Remark `\label{rem:absolute_monotone}` informally describes positivity of finite differences
+  - Eq. (3.2) (`CC23_8.tex:446`) and the induction display in Proposition 3.1
+    (`CC23_8.tex:514`) write `(-1)^{j-1}` in place of `(-1)^j`; the proofs and
+    eqs. (3.3a)–(3.3b) use the alternating factor `(-1)^j`, matching
+    `Papers.arxiv_2310_05671.poissonOrderBackwardDiff`.
+  - Remark 3.3 (`CC23_8.tex:549-553`) informally describes positivity of finite differences
     of orders `m = 1, ..., k - 1` on `{p_1, ..., p_k}` as "absolute monotonicity," noting
     that this differs from standard absolute monotonicity of real functions on an interval.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
 open MeasureTheory ProbabilityTheory Real
 open scoped BigOperators Nat NNReal
 
-namespace ProbabilityTheory
+namespace Papers.arxiv_2310_05671
 
 /-! ### Kostadinova–Minkova formulas and order-$2$ closed forms -/
 
@@ -599,4 +599,4 @@ theorem poissonOrderPMF_strictMonoOn_firstBlock {k : ℕ} (hk : 2 ≤ k) {r : �
     (poissonOrderScaledPMF_strictMonoOn_firstBlock hk (NNReal.coe_pos.mpr hr) ha hb hab)
     (Real.exp_pos _)
 
-end ProbabilityTheory
+end Papers.arxiv_2310_05671

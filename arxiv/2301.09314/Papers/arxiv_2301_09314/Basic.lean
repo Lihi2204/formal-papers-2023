@@ -423,13 +423,18 @@ theorem hookeEnergy_isNondegenerateCriticalPoint_centroid (A B C : Plane) :
     exact norm_eq_zero.mp (sq_eq_zero_iff.mp hsq)
   exact haniso.nondegenerate
 
+section
+open TauCeti (morseIndex_eq_zero_of_posDef)
+
 /-- The Morse index of `hookeEnergy A B C` at the centroid $z$ is $0$. -/
 theorem hookeEnergy_morseIndex_centroid (A B C : Plane) :
     TauCeti.morseIndex (hookeEnergy A B C) (centroid A B C) = 0 := by
-  apply TauCeti.morseIndex_eq_zero_of_posDef
+  apply morseIndex_eq_zero_of_posDef
   intro v hv
   rw [hessianQuadraticForm_hookeEnergy]
   exact mul_pos (by norm_num) (sq_pos_of_pos (norm_pos_iff.mpr hv))
+
+end
 
 /-- Weighted barycenter equilibrium identity:
 $\alpha(Z - A) + \beta(Z - B) + \gamma(Z - C) = 0$ when $\alpha + \beta + \gamma \ne 0$. -/
@@ -638,16 +643,21 @@ theorem weightedHookeEnergy_isNondegenerateCriticalPoint_barycenter (A B C : Pla
     exact norm_eq_zero.mp (sq_eq_zero_iff.mp hsq)
   exact haniso.nondegenerate
 
+section
+open TauCeti (morseIndex_eq_zero_of_posDef)
+
 /-- When $0 < \alpha + \beta + \gamma$, the Morse index of `weightedHookeEnergy A B C α β γ` at
 the weighted barycenter $Z_{\alpha,\beta,\gamma}$ is $0$. -/
 theorem weightedHookeEnergy_morseIndex_barycenter (A B C : Plane) {α β γ : ℝ}
     (hsum : 0 < α + β + γ) :
     TauCeti.morseIndex (weightedHookeEnergy A B C α β γ)
       (weightedBarycenter A B C α β γ) = 0 := by
-  apply TauCeti.morseIndex_eq_zero_of_posDef
+  apply morseIndex_eq_zero_of_posDef
   intro v hv
   rw [hessianQuadraticForm_weightedHookeEnergy A B C _ v hsum.ne']
   exact mul_pos (mul_pos two_pos hsum) (sq_pos_of_pos (norm_pos_iff.mpr hv))
+
+end
 
 /-- Equivalence between `Affine.Simplex.interior` of a planar `Affine.Triangle` and positive
 barycentric coordinates summing to $1$. -/

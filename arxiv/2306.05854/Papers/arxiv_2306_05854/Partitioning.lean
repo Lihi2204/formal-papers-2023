@@ -765,7 +765,7 @@ theorem satisfies_blockedFormula_iff (I : MSInterp.{u, v, w, r} S V)
     (φ : MSFormula S V) (emitted : List (MSFormula S V)) :
     Satisfies I (blockedFormula φ emitted) ↔
       Satisfies I φ ∧ ∀ p ∈ emitted, ¬ Satisfies I p := by
-  rw [blockedFormula, satisfies_and, satisfies_blockingLemmas_iff]
+  rw [blockedFormula, satisfies_and (I := I), satisfies_blockingLemmas_iff (I := I)]
 
 /-- **Blocking-lemma algebraic equivalence for scattering** (`main.tex:606`, `main.tex:696`):
 conjoining the negations `¬p₁ ∧ ⋯ ∧ ¬pₖ` of the emitted scattering partitioning formulas is

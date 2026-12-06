@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kirpa Garg, Sartaj Ul Hasan, Pantelimon
    Stanica, "The differential properties of certain permutation polynomials over finite fields",
-   arXiv:2310.20205 (v1), https://arxiv.org/abs/2310.20205, DOI:
+   arXiv:2310.20205 (v2), https://arxiv.org/abs/2310.20205, DOI:
    https://doi.org/10.1142/S012905412550008X. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -13,6 +13,7 @@ module
 
 public import Papers.arxiv_2310_20205.HalfSubfieldPowerOne
 
+import Papers.arxiv_2310_20205.WalshLemmas
 import Mathlib.FieldTheory.Finite.Trace
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
@@ -28,11 +29,11 @@ Lean axioms:
   `cDifferentialUniformity_le_four_permPolyT1_not_mem`: Theorem 3.1(2) for $\delta \in K
   \setminus \mathbb{F}_{2^m}$ with
   $\mathrm{Tr}_1^{2m}(\delta) = \mathrm{Tr}_1^m(1)$ and $p_m((\delta + \delta^{2^m})^{-1}) \neq 0$.
-* `Papers.arxiv_2310_20205.isPermutation_permPolyT1`: Lemma 2.2 (`\label{L02}`, all $m \ge 1$).
+* `Papers.arxiv_2310_20205.isPermutation_permPolyT1`: Lemma 2.2 (all $m \ge 1$).
 
 ## Source correspondence & formalization notes
-* Lemma 2.2 (`\label{L02}`, lines 162–171) and Theorem 3.1(2) (`\label{T1}`, lines 307–357,
-  464–600) in `main.tex` (Example 3.2 over $\mathbb{F}_{2^6}$ is
+* Lemma 2.2 (`main.tex`, lines 162–171) and Theorem 3.1(2) (`main.tex`, lines 307–357,
+  464–600) (Example 3.2 over $\mathbb{F}_{2^6}$ is
   in `Papers.arxiv_2310_20205.HalfSubfieldPowerOneExample`).
 * When $c \notin \mathbb{F}_{2^m}$ (`main.tex`, lines 556–569), dividing by $B'$ omits $B' = 0$; we
   close this gap via Williams's cubic criterion on $\mathrm{Tr}_m^{2m}(\delta^{2^{m-2}})^{-1}$, and

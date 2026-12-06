@@ -56,7 +56,7 @@ the infinite-product i.i.d. Rademacher sequence, and Dirac point masses outside 
   `rademacherProductProb`, `rademacherCoord`, `nonvacuous_lemma_one_one_and_stability`,
   `nonvacuous_contraction_and_clt_rademacher`.
 * Section 2 (`Q_2` and `d_2`): `rademacherQTwo`, `nonvacuous_qSpaceTwo_metric_rademacher`.
-* Section 3 (`\label{sec:conclusion}`, `ZetaMetric`):
+* Section 3 (`ZetaMetric`):
   `nonvacuous_fourierZetaMetricThree_rademacher`,
   `nonvacuous_fourierZetaMetricFiveHalves_rademacher`.
 
@@ -65,7 +65,7 @@ the infinite-product i.i.d. Rademacher sequence, and Dirac point masses outside 
 None in this module.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Real Set
 open scoped ENNReal NNReal Topology
@@ -90,24 +90,29 @@ noncomputable def rademacherQFiveHalves : QSpace (5 / 2) :=
   idealRademacherQSpace (5 / 2)
 
 /-- Underlying probability measure of `rademacherQThree`. -/
-theorem rademacherQThree_toProb : rademacherQThree.toProb = idealRademacherProb := rfl
+theorem rademacherQThree_toProb : rademacherQThree.toProb = idealRademacherProb := by
+  rw [rademacherQThree, idealRademacherQSpace_toProb]
 
 /-- Underlying probability measure of `rademacherQTwo`. -/
-theorem rademacherQTwo_toProb : rademacherQTwo.toProb = idealRademacherProb := rfl
+theorem rademacherQTwo_toProb : rademacherQTwo.toProb = idealRademacherProb := by
+  rw [rademacherQTwo, idealRademacherQSpace_toProb]
 
 /-- Underlying probability measure of `rademacherQFiveHalves`. -/
 theorem rademacherQFiveHalves_toProb :
-    rademacherQFiveHalves.toProb = idealRademacherProb := rfl
+    rademacherQFiveHalves.toProb = idealRademacherProb := by
+  rw [rademacherQFiveHalves, idealRademacherQSpace_toProb]
 
 /-- Coercing `rademacherQThree` from `QSpace 3` to `QSpace 2` yields `rademacherQTwo`. -/
-theorem rademacherQThree_toTwo : rademacherQThree.toTwo = rademacherQTwo := rfl
+theorem rademacherQThree_toTwo : rademacherQThree.toTwo = rademacherQTwo :=
+  QSpace.ext (by simp [rademacherQThree_toProb, rademacherQTwo_toProb])
 
 /-- For every `r ≥ 0`, the Rademacher inhabitant `idealRademacherQSpace r` is distinct from the
 standard normal distribution `stdGaussianQ r hr`. -/
 theorem idealRademacherQSpace_ne_stdGaussian (r : ℝ) (hr : 0 ≤ r) :
     idealRademacherQSpace r ≠ stdGaussianQ r hr := by
   intro heq
-  exact idealRademacherProb_ne_stdGaussian (congrArg QSpace.toProb heq)
+  apply idealRademacherProb_ne_stdGaussian
+  simpa [idealRademacherQSpace_toProb, stdGaussianQ_toProb] using congrArg QSpace.toProb heq
 
 /-- `rademacherQThree` is distinct from the standard normal law in `QSpace 3`. -/
 theorem rademacherQThree_ne_stdGaussian :
@@ -182,13 +187,15 @@ noncomputable def rademacherProductProb : ProbabilityMeasure (ℕ → ℝ) :=
 /-- Unfolding equation for `rademacherProductProb`. -/
 theorem rademacherProductProb_def :
     (rademacherProductProb : Measure (ℕ → ℝ)) =
-      Measure.infinitePi (fun _ : ℕ ↦ TauCeti.Probability.rademacherMeasure) := rfl
+      Measure.infinitePi (fun _ : ℕ ↦ TauCeti.Probability.rademacherMeasure) := by
+  rw [rademacherProductProb]; rfl
 
 /-- The `k`-th coordinate random variable on `ℕ → ℝ`. -/
 def rademacherCoord (k : ℕ) (ω : ℕ → ℝ) : ℝ := ω k
 
 @[simp]
-theorem rademacherCoord_def (k : ℕ) (ω : ℕ → ℝ) : rademacherCoord k ω = ω k := rfl
+theorem rademacherCoord_def (k : ℕ) (ω : ℕ → ℝ) : rademacherCoord k ω = ω k := by
+  rw [rademacherCoord]
 
 /-- The coordinate variables `rademacherCoord k` are mutually independent under
 `rademacherProductProb`. -/
@@ -214,8 +221,9 @@ theorem hasLaw_rademacherCoord (k : ℕ) :
 under `rademacherProductProb`. -/
 theorem hasLaw_rademacherCoord_two (k : ℕ) :
     HasLaw (rademacherCoord k) (rademacherQTwo.toProb : Measure ℝ)
-      (rademacherProductProb : Measure (ℕ → ℝ)) :=
-  hasLaw_rademacherCoord k
+      (rademacherProductProb : Measure (ℕ → ℝ)) := by
+  rw [rademacherQTwo_toProb, ← rademacherQThree_toProb]
+  exact hasLaw_rademacherCoord k
 
 /-- Every coordinate `rademacherCoord k` has mean `0` under `rademacherProductProb`. -/
 theorem integral_rademacherCoord (k : ℕ) :
@@ -331,7 +339,8 @@ theorem nonvacuous_lemma_one_one_and_stability :
         fourierDist 3 (rademacherQThree.toProb : Measure ℝ) (stdGaussian : Measure ℝ) := by
   refine ⟨rademacherQThree_ne_stdGaussian, renormQThree_rademacher_ne_rademacher,
     renormQThree_rademacher_ne_stdGaussian, fourierDist_three_rademacher_pos,
-    fourierEDist_three_lt_top rademacherQThree (stdGaussianQ 3 (by norm_num)),
+    by rw [← stdGaussianQ_toProb 3 (by norm_num)]
+       exact fourierEDist_three_lt_top rademacherQThree (stdGaussianQ 3 (by norm_num)),
     (renormQThree rademacherQThree).integral_id, (renormQThree rademacherQThree).integral_sq,
     ?_, fourierDist_three_renorm_rademacher_lt⟩
   have hle := renormQThree_integral_abs_pow_three_le rademacherQThree
@@ -424,15 +433,6 @@ theorem nonvacuous_qSpaceTwo_metric_rademacher :
 
 /-! ### 4. Section 3 `ZetaMetric` Non-Vacuity Benchmarks -/
 
-private lemma fourierZetaMetricThree_dist_eq (ν μ : ProbabilityMeasure ℝ) :
-    fourierZetaMetricThree.dist ν μ = fourierDist 3 (ν : Measure ℝ) (μ : Measure ℝ) :=
-  fourierZetaMetric_dist 3 (by norm_num) ν μ
-
-private lemma fourierZetaMetricFiveHalves_dist_eq (ν μ : ProbabilityMeasure ℝ) :
-    fourierZetaMetricFiveHalves.dist ν μ =
-      fourierDist (5 / 2 : ℝ) (ν : Measure ℝ) (μ : Measure ℝ) :=
-  fourierZetaMetric_dist (5 / 2 : ℝ) (by norm_num) ν μ
-
 /-- Joint non-vacuity benchmark for `fourierZetaMetricThree`: `idealRademacherProb` and
 `stdGaussian` both lie in `fourierZetaMetricThree.domain` at strictly positive finite distance, all
 ideal and weakly finer hypotheses hold, and `idealRenormProb^[n] idealRademacherProb` converges both
@@ -453,13 +453,14 @@ theorem nonvacuous_fourierZetaMetricThree_rademacher :
   have hconv := tendsto_iterate_idealRenormProb_fourierDist (s := (3 : ℝ)) (by norm_num)
     rademacherQThree
   rw [rademacherQThree_toProb] at hconv
-  refine ⟨hnt.1, hnt.2.1, hnt.2.2,
-    fourierZetaMetricThree.edist_lt_top _ hnt.1 _ hnt.2.1,
+  rw [fourierZetaMetricThree_def]
+  refine ⟨hnt.1, hnt.2.1, hnt.2.2, ?_,
     isIdealConvolution_fourierZetaMetric 3 (by norm_num),
     isSIdeal_fourierZetaMetric 3 (by norm_num),
     isWeaklyFiner_fourierZetaMetric 3 (by norm_num), ?_, hconv.2.2⟩
-  simp_rw [fourierZetaMetricThree_dist_eq]
-  exact hconv.2.1
+  · rw [ZetaMetric.edist_def]
+    exact (fourierZetaMetric 3 (by norm_num)).edist_lt_top _ hnt.1 _ hnt.2.1
+  · simpa only [fourierZetaMetric_dist] using hconv.2.1
 
 /-- Joint non-vacuity benchmark for `fourierZetaMetricFiveHalves` (`s = 5 / 2`):
 `idealRademacherProb` and `stdGaussian` both lie in `fourierZetaMetricFiveHalves.domain` at strictly
@@ -479,13 +480,14 @@ theorem nonvacuous_fourierZetaMetricFiveHalves_rademacher :
       Tendsto (fun n : ℕ ↦ idealRenormProb^[n] idealRademacherProb) atTop (𝓝 stdGaussian) := by
   have hnt := fourierZetaMetric_nontrivial_dist (s := (5 / 2 : ℝ)) (by norm_num)
   have hrad := tendsto_iterate_idealRenormProb_rademacher
-  refine ⟨hnt.1, hnt.2.1, hnt.2.2,
-    fourierZetaMetricFiveHalves.edist_lt_top _ hnt.1 _ hnt.2.1,
+  rw [fourierZetaMetricFiveHalves_def]
+  refine ⟨hnt.1, hnt.2.1, hnt.2.2, ?_,
     isIdealConvolution_fourierZetaMetric (5 / 2) (by norm_num),
     isSIdeal_fourierZetaMetric (5 / 2) (by norm_num),
     isWeaklyFiner_fourierZetaMetric (5 / 2) (by norm_num), ?_, hrad.2.2⟩
-  simp_rw [fourierZetaMetricFiveHalves_dist_eq]
-  exact hrad.2.1
+  · rw [ZetaMetric.edist_def]
+    exact (fourierZetaMetric (5 / 2) (by norm_num)).edist_lt_top _ hnt.1 _ hnt.2.1
+  · simpa only [fourierZetaMetric_dist] using hrad.2.1
 
 /-! ### 5. Negative Benchmarks: Sharpness Outside `QSpace r` -/
 
@@ -511,6 +513,7 @@ theorem no_qSpace_dirac_one (r : ℝ) :
 theorem dirac_zero_notMem_fourierZetaMetricThree_domain :
     (⟨Measure.dirac 0, inferInstance⟩ : ProbabilityMeasure ℝ) ∉
       fourierZetaMetricThree.domain := by
+  rw [fourierZetaMetricThree_def, fourierZetaMetric_domain, qSpaceSet_def]
   rintro ⟨q, hq⟩
   exact no_qSpace_dirac_zero 3 ⟨q, congrArg ProbabilityMeasure.toMeasure hq⟩
 
@@ -518,6 +521,7 @@ theorem dirac_zero_notMem_fourierZetaMetricThree_domain :
 theorem dirac_one_notMem_fourierZetaMetricThree_domain :
     (⟨Measure.dirac 1, inferInstance⟩ : ProbabilityMeasure ℝ) ∉
       fourierZetaMetricThree.domain := by
+  rw [fourierZetaMetricThree_def, fourierZetaMetric_domain, qSpaceSet_def]
   rintro ⟨q, hq⟩
   exact no_qSpace_dirac_one 3 ⟨q, congrArg ProbabilityMeasure.toMeasure hq⟩
 
@@ -530,8 +534,9 @@ private lemma fourierEDist_eq_top_of_unbounded {s : ℝ} {μ ν : Measure ℝ}
     (le_max_left _ _).trans_lt hgt
   have hpos : 0 < ‖charFun μ ξ - charFun ν ξ‖ / |ξ| ^ s :=
     (le_max_right _ _).trans_lt hgt
-  have hle : ENNReal.ofReal (‖charFun μ ξ - charFun ν ξ‖ / |ξ| ^ s) ≤ fourierEDist s μ ν :=
-    le_iSup (fun η : {x : ℝ // x ≠ 0} ↦
+  have hle : ENNReal.ofReal (‖charFun μ ξ - charFun ν ξ‖ / |ξ| ^ s) ≤ fourierEDist s μ ν := by
+    rw [fourierEDist_def]
+    exact le_iSup (fun η : {x : ℝ // x ≠ 0} ↦
       ENNReal.ofReal (‖charFun μ η.1 - charFun ν η.1‖ / |η.1| ^ s)) ⟨ξ, hξ⟩
   have hlt : fourierEDist s μ ν < ENNReal.ofReal (‖charFun μ ξ - charFun ν ξ‖ / |ξ| ^ s) := by
     rw [← ENNReal.ofReal_toReal hne]

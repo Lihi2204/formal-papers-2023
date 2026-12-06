@@ -50,17 +50,17 @@ equispaced grid. All results are proved unconditionally under standard Lean axio
 ## Source correspondence
 
 * `polarization_final_arxiv.tex`:
-  * Section 5.1 (, Proposition `\ref{pro:minimum_1/2}`):
+  * Section 5.1 (`polarization_final_arxiv.tex:448-450`, Proposition 5.1.1):
     `minCircleThetaSum_equispaced_eq_midpoint`, `circleThetaSum_equispaced_eq_min_iff`,
     `minCircleThetaSum_equispaced_eq_tsum`, `minCircleThetaSum_equispaced_asymptotic`.
-  * Section 5.2 (, Lemma `\ref{lem:basic}`, McGehee–Pigno–Smith and
-    referee inequalities, Lemma `\ref{lem:McGPS_estimate}`):
+  * Section 5.2 (`polarization_final_arxiv.tex:493-542`, Lemma 5.2.1, McGehee–Pigno–Smith and
+    referee inequalities, Lemma 5.2.2):
     `minCircleThetaSum_sub_le_neg_half_l1`, `truncCircleThetaSum`,
     `l1_lower_bound_circleThetaSum_mcGPS`, `l1_lower_bound_circleThetaSum_referee`.
-  * Section 5.3 (, Lemma and Remark):
+  * Section 5.3 (`polarization_final_arxiv.tex:544-572`, Lemma 5.3.1 and Remark):
     `fourier_coeff_small_of_max_min`, `expSum_small_of_max_min`,
     `fourier_coeff_stronger_of_large`.
-  * Section 5.4 (, Lemma `\ref{lem:regular_gaps}`):
+  * Section 5.4 (`polarization_final_arxiv.tex:575-617`, Lemma 5.4.1):
     `regular_gaps_of_expSum_small`, `regular_gaps_zero_sum_of_expSum_small`,
     `optimal_config_exp_close_to_equispaced`.
 

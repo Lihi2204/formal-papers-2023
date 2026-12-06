@@ -36,7 +36,7 @@ All line numbers and labels below refer to `main.tex` (`arXiv:2310.20205v2`, DOI
 
 ## Scope & Overview
 
-All paper-specific definitions, theorems, proofs, and concrete finite-field examples live inside `namespace Papers.arxiv_2310_20205` (re-exported by [Papers/arxiv_2310_20205.lean](Papers/arxiv_2310_20205/)), built on canonical finite-field, trace, cubic, and $c$-differential uniformity carriers from `Mathlib`, `TauCeti`, and `PaperLib.FieldTheory.Finite`:
+All paper-specific definitions, theorems, proofs, and concrete finite-field examples live inside `namespace Papers.arxiv_2310_20205`, built on canonical finite-field, trace, cubic, and $c$-differential uniformity carriers from `Mathlib`, `TauCeti`, and `PaperLib.FieldTheory.Finite`:
 
 - **Section 2 (`WalshLemmas.lean`)**:
   - **Lemma 2.1**: Williams's characteristic-$2$ cubic root-counting trichotomy for $X^3 + X + a = 0$ (`card_roots_cubic_eq_one_iff`, `card_roots_cubic_eq_three_iff`, `card_roots_cubic_eq_zero_iff`, `nodup_roots_cubic_add_X_add_C`), backed by `PaperLib.FieldTheory.Finite.WilliamsPolynomial` and `WilliamsCubic`.
@@ -56,8 +56,7 @@ All paper-specific definitions, theorems, proofs, and concrete finite-field exam
 
 | Module | Contents |
 | :--- | :--- |
-| [Papers/arxiv_2310_20205.lean](Papers/arxiv_2310_20205/) | Top-level umbrella importing all nine paper modules |
-| [WalshLemmas.lean](Papers/arxiv_2310_20205/WalshLemmas.lean) | Section 2: Lemma 2.1, Eq. (2.1), Lemmas 2.7–2.10, `L011` counterexamples & repairs, witnesses |
+| [WalshLemmas.lean](Papers/arxiv_2310_20205/WalshLemmas.lean) | Section 2: Lemma 2.1, Eq. (2.1), Lemmas 2.7–2.10, Lemma 2.8 counterexamples & repairs, witnesses |
 | [HalfSubfieldPowerOne.lean](Papers/arxiv_2310_20205/HalfSubfieldPowerOne.lean) | Theorem 3.1(1), Lemma 2.2 ($\delta \in \mathbb{F}_{2^m}$), $m = 1$ counterexample |
 | [HalfSubfieldPowerOneGeneral.lean](Papers/arxiv_2310_20205/HalfSubfieldPowerOneGeneral.lean) | Theorem 3.1(2) and Lemma 2.2 (general $\delta$) |
 | [HalfSubfieldPowerOneExample.lean](Papers/arxiv_2310_20205/HalfSubfieldPowerOneExample.lean) | Irreducibility of $X^6 + X^4 + X^3 + X + 1$ and Example 3.2 ($\mathbb{F}_{2^6}$) |

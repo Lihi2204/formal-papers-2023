@@ -107,7 +107,7 @@ Corresponds to `arXiv:2303.13185v1`, Section 3 (*Стохастичность*, 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2303_13185
 
@@ -161,7 +161,7 @@ if `x ∈ M` and its randomness deficiency $d(x \mid M) = \log_2 |M| - C(x \mid 
 def IsDeltaRandom (Δ : ℝ) (x : List Bool) (M : Finset (List Bool)) : Prop :=
   x ∈ M ∧ randDeficiency x M ≤ Δ
 lemma isDeltaRandom_def (Δ : ℝ) (x : List Bool) (M : Finset (List Bool)) :
-    IsDeltaRandom Δ x M = (x ∈ M ∧ randDeficiency x M ≤ Δ) := rfl
+    IsDeltaRandom Δ x M = (x ∈ M ∧ randDeficiency x M ≤ Δ) := by rfl
 @[simp, grind =] lemma isDeltaRandom_iff {Δ : ℝ} {x : List Bool} {M : Finset (List Bool)} :
     IsDeltaRandom Δ x M ↔ x ∈ M ∧ randDeficiency x M ≤ Δ := Iff.rfl
 /-- Classical decidability instance on `Papers.«arxiv-2303.13185».IsDeltaRandom`. -/
@@ -311,7 +311,7 @@ def IsUncondStochastic (α β : ℕ) (x : List Bool) : Prop :=
     x ∈ A ∧ plainComplexitySet A ≤ α ∧ Real.logb 2 A.card - (β : ℝ) ≤ (plainComplexity x : ℝ)
 lemma isUncondStochastic_def (α β : ℕ) (x : List Bool) :
     IsUncondStochastic α β x = (∃ A : Finset (List Bool), x ∈ A ∧ plainComplexitySet A ≤ α ∧
-      Real.logb 2 A.card - (β : ℝ) ≤ (plainComplexity x : ℝ)) := rfl
+      Real.logb 2 A.card - (β : ℝ) ≤ (plainComplexity x : ℝ)) := by rfl
 @[simp, grind =] lemma isUncondStochastic_iff {α β : ℕ} {x : List Bool} :
     IsUncondStochastic α β x ↔ ∃ A : Finset (List Bool), x ∈ A ∧ plainComplexitySet A ≤ α ∧
       Real.logb 2 A.card - (β : ℝ) ≤ (plainComplexity x : ℝ) := Iff.rfl
@@ -324,7 +324,7 @@ def IsStochastic (α β : ℕ) (x : List Bool) : Prop :=
 lemma isStochastic_def (α β : ℕ) (x : List Bool) :
     IsStochastic α β x =
       (∃ A : Finset (List Bool), x ∈ A ∧ plainComplexitySet A ≤ α ∧
-        randDeficiency x A ≤ (β : ℝ)) := rfl
+        randDeficiency x A ≤ (β : ℝ)) := by rfl
 @[simp, grind =] lemma isStochastic_iff {α β : ℕ} {x : List Bool} :
     IsStochastic α β x ↔
       ∃ A : Finset (List Bool), x ∈ A ∧ plainComplexitySet A ≤ α ∧
@@ -796,13 +796,13 @@ lemma selectSubword_def (sel x : List Bool) :
       | true :: s, b :: y => b :: selectSubword s y
       | false :: s, _ :: y => selectSubword s y := by
   rcases sel with _ | ⟨_ | _, s⟩ <;> rcases x with _ | ⟨b, y⟩ <;> rfl
-@[simp, grind =] lemma selectSubword_nil_left (x : List Bool) : selectSubword [] x = [] := rfl
+@[simp, grind =] lemma selectSubword_nil_left (x : List Bool) : selectSubword [] x = [] := by rfl
 @[simp, grind =] lemma selectSubword_nil_right (sel : List Bool) :
     selectSubword sel [] = [] := by cases sel <;> rfl
 @[simp, grind =] lemma selectSubword_true_cons (s : List Bool) (b : Bool) (x : List Bool) :
-    selectSubword (true :: s) (b :: x) = b :: selectSubword s x := rfl
+    selectSubword (true :: s) (b :: x) = b :: selectSubword s x := by rfl
 @[simp, grind =] lemma selectSubword_false_cons (s : List Bool) (b : Bool) (x : List Bool) :
-    selectSubword (false :: s) (b :: x) = selectSubword s x := rfl
+    selectSubword (false :: s) (b :: x) = selectSubword s x := by rfl
 
 /-- Complementary subword of `x` selected at coordinates where the boolean mask `sel` has
 `false`. -/
@@ -817,13 +817,13 @@ lemma rejectSubword_def (sel x : List Bool) :
       | true :: s, _ :: y => rejectSubword s y
       | false :: s, b :: y => b :: rejectSubword s y := by
   rcases sel with _ | ⟨_ | _, s⟩ <;> rcases x with _ | ⟨b, y⟩ <;> rfl
-@[simp, grind =] lemma rejectSubword_nil_left (x : List Bool) : rejectSubword [] x = [] := rfl
+@[simp, grind =] lemma rejectSubword_nil_left (x : List Bool) : rejectSubword [] x = [] := by rfl
 @[simp, grind =] lemma rejectSubword_nil_right (sel : List Bool) :
     rejectSubword sel [] = [] := by cases sel <;> rfl
 @[simp, grind =] lemma rejectSubword_true_cons (s : List Bool) (b : Bool) (x : List Bool) :
-    rejectSubword (true :: s) (b :: x) = rejectSubword s x := rfl
+    rejectSubword (true :: s) (b :: x) = rejectSubword s x := by rfl
 @[simp, grind =] lemma rejectSubword_false_cons (s : List Bool) (b : Bool) (x : List Bool) :
-    rejectSubword (false :: s) (b :: x) = b :: rejectSubword s x := rfl
+    rejectSubword (false :: s) (b :: x) = b :: rejectSubword s x := by rfl
 
 /-- Reconstructs a binary word from a boolean selection mask `sel`, the selected subword `u`, and
 the rejected subword `v`. -/
@@ -838,11 +838,11 @@ lemma interleaveSubwords_def (sel u v : List Bool) :
       | false :: s => v.headI :: interleaveSubwords s u v.tail := by
   rcases sel with _ | ⟨_ | _, s⟩ <;> rfl
 @[simp, grind =] lemma interleaveSubwords_nil (u v : List Bool) :
-    interleaveSubwords [] u v = [] := rfl
+    interleaveSubwords [] u v = [] := by rfl
 @[simp, grind =] lemma interleaveSubwords_true_cons (s u v : List Bool) :
-    interleaveSubwords (true :: s) u v = u.headI :: interleaveSubwords s u.tail v := rfl
+    interleaveSubwords (true :: s) u v = u.headI :: interleaveSubwords s u.tail v := by rfl
 @[simp, grind =] lemma interleaveSubwords_false_cons (s u v : List Bool) :
-    interleaveSubwords (false :: s) u v = v.headI :: interleaveSubwords s u v.tail := rfl
+    interleaveSubwords (false :: s) u v = v.headI :: interleaveSubwords s u v.tail := by rfl
 
 /-- When `sel.length = x.length`, `Papers.«arxiv-2303.13185».selectSubword sel x` has length
 `sel.count true`. -/

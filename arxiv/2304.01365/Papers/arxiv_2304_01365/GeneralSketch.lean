@@ -35,7 +35,7 @@ Milenkovic, *"Finding a Burst of Positives via Nonadaptive Semiquantitative Grou
   (`Nat.clog (s + 1) (((n - ℓ + 1) + ℓ - 1) / ℓ)`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2304_01365
 

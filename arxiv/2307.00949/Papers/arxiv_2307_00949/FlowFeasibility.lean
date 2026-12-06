@@ -467,7 +467,7 @@ theorem flowOfSchedule_value {J : Type*} [Fintype J] (I : Instance J)
     (flowOfSchedule I hS).value = (I.totalProcVol : ℤ) := by
   classical
   simp only [Network.Flow.value, Network.Flow.netOut]
-  rw [FlowVertex.sum_univ, FlowVertex.sum_univ, Instance.totalProcVol_eq_sum]
+  rw [FlowVertex.sum_univ, FlowVertex.sum_univ, Instance.totalProcVol_eq_sum (I := I)]
   simp [flowOfSchedule, schedFlowNetwork]
 
 /-- **Lemma `lemma:flow_feasibility`** (`main.tex:284–286, 782–812`): there exists a feasible
@@ -671,6 +671,10 @@ theorem lemma_feasibility {J : Type*} [Fintype J] (I : Instance J)
     have hle := flow_value_le_totalProcVol I l u f
     have hfval : f.value = (I.totalProcVol : ℤ) := by omega
     exact (lemma_flow_feasibility I hl_le_u hu_le_m hsum).mpr ⟨f, hfmax, hfval⟩
+
+attribute [nolint defsWithUnderscore]
+  instDecidableEqFlowVertex instDecidableEqFlowVertex.decEq FlowVertex.instFintype
+  schedFlowNetwork scheduleOfFlow flowOfSchedule
 
 end Papers.arxiv_2307_00949
 

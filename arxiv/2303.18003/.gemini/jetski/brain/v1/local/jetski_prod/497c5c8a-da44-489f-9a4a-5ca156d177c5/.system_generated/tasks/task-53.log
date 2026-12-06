@@ -1,0 +1,110 @@
+✔ [3119/3387] Built TauCeti.Combinatorics.Network.Basic (1.4s)
+✔ [3284/3625] Built TauCeti.Combinatorics.Quiver.Prefunctor (1.6s)
+✔ [4047/4161] Built TauCeti.Combinatorics.SimpleGraph.Paths (3.1s)
+✔ [5059/5227] Built TauCeti.Combinatorics.Network.Walk (4.3s)
+✔ [5095/5259] Built TauCeti.Data.Fin.Basic (5.6s)
+✔ [5097/5259] Built PaperLib.Combinatorics.StructuralDecomposition.Modular (5.8s)
+✔ [5874/6103] Built PaperLib.Combinatorics.GirthRamseyTheory.RamseyArrows (5.3s)
+✔ [5876/6103] Built PaperLib.GroupTheory.GeometricGroupTheory.GraphMinor (5.3s)
+✔ [5878/6103] Built PaperLib.Combinatorics.SimpleGraph.RootedTree (5.3s)
+✔ [5983/6215] Built TauCeti.Combinatorics.SimpleGraph.CycleGraph (3.4s)
+✔ [5999/6223] Built TauCeti.Combinatorics.SimpleGraph.Connectivity.ArrowWalk (3.6s)
+✔ [6085/6267] Built TauCeti.Algebra.Module.Equiv.Basic (5.7s)
+✔ [6095/6269] Built TauCeti.Data.List.OneDegenerateOrder (5.4s)
+✔ [6103/6269] Built TauCeti.Data.Sym.Sym2 (5.7s)
+✔ [6104/6269] Built TauCeti.Order.Lattice.Submodular (6.1s)
+✔ [6106/6276] Built TauCeti.Analysis.InnerProductSpace.BasisSpan (8.6s)
+✔ [6129/6276] Built TauCeti.Analysis.Normed.Module.Ball.Action (7.0s)
+✔ [6135/6276] Built TauCeti.Data.Finset.Laminar (6.8s)
+✔ [6137/6276] Built TauCeti.Data.Sym.Crosses (6.8s)
+✔ [6143/6276] Built TauCeti.Combinatorics.SimpleGraph.Connectivity.Connected (6.6s)
+✔ [6156/6276] Built TauCeti.Analysis.SpecificLimits.SqLeMulDoubling (7.7s)
+✔ [6168/6276] Built TauCeti.LinearAlgebra.Matrix.Block (7.9s)
+✔ [6170/6276] Built TauCeti.Analysis.InnerProductSpace.Orthonormal.Coordinates (10s)
+✔ [6172/6276] Built TauCeti.Combinatorics.SimpleGraph.Finite (6.8s)
+✔ [6174/6276] Built TauCeti.Analysis.Normed.Lp.PiLp (10s)
+✔ [6176/6276] Built PaperLib.Combinatorics.SimpleGraph.Chordal.Defs (8.6s)
+✔ [6178/6276] Built TauCeti.Combinatorics.SimpleGraph.Acyclic (5.4s)
+✔ [6180/6276] Built PaperLib.Meta.Megatheorem (8.5s)
+✔ [6182/6276] Built TauCeti.Combinatorics.SimpleGraph.Connectivity.EdgeSide (5.4s)
+✔ [6184/6276] Built TauCeti.Combinatorics.SimpleGraph.PathGraph (7.0s)
+✔ [6186/6276] Built TauCeti.LinearAlgebra.Dimension.Submodule (7.3s)
+✔ [6188/6276] Built PaperLib.Combinatorics.SimpleGraph.Chordal.Elimination (5.5s)
+✔ [6190/6276] Built PaperLib.Combinatorics.Matroid.Rank (7.6s)
+✔ [6192/6276] Built PaperLib.Combinatorics.GirthRamseyTheory.CycleGirth (3.5s)
+✔ [6194/6276] Built TauCeti.LinearAlgebra.Matrix.PosSemidef (8.1s)
+✔ [6196/6276] Built PaperLib.Combinatorics.SimpleGraph.Degeneracy (3.8s)
+✔ [6198/6276] Built PaperLib.Optimization.Combinatorial.Submodular (4.6s)
+✔ [6200/6276] Built TauCeti.Analysis.InnerProductSpace.CourantFischer (6.4s)
+✔ [6202/6276] Built TauCeti.Analysis.Matrix.PosSemidef.Basic (4.6s)
+✔ [6204/6276] Built PaperLib.Combinatorics.Ramsey.DiagonalBounds (21s)
+✔ [6206/6276] Built PaperLib.Combinatorics.SimpleGraph.Chordal.Perfection (7.1s)
+✔ [6208/6276] Built PaperLib.Combinatorics.GirthRamseyTheory.BernoulliGraph (6.5s)
+✔ [6210/6276] Built PaperLib.Optimization.Combinatorial.Greedy (3.9s)
+✔ [6212/6276] Built PaperLib.Combinatorics.GirthRamseyTheory.ErdosGirth (2.1s)
+✔ [6214/6276] Built PaperLib.Combinatorics.StructuralDecomposition.Cograph (3.2s)
+✔ [6216/6276] Built PaperLib.Combinatorics.GraphMinor.Treewidth (3.6s)
+✔ [6218/6276] Built TauCeti.Analysis.InnerProductSpace.Reflection (17s)
+✔ [6220/6276] Built PaperLib.Optimization.Combinatorial.SpanningTree (3.5s)
+✔ [6222/6276] Built PaperLib.NumberTheory.PseudoCographsPolar.Cograph (3.2s)
+✔ [6224/6276] Built PaperLib.Combinatorics.SimpleGraph.Chordal.JunctionTree (3.1s)
+✔ [6226/6276] Built TauCeti.Geometry.Sphere.LinearIsometry (3.8s)
+✔ [6228/6276] Built PaperLib.Combinatorics.SimpleGraph.CoTreeBridge (3.6s)
+✔ [6230/6276] Built PaperLib.Combinatorics.ErdosHajnal.Basic (6.2s)
+✔ [6232/6276] Built PaperLib.Combinatorics.SimpleGraph.Chordal.LineGraphTree (5.6s)
+✔ [6234/6276] Built PaperLib.Combinatorics.ErdosHajnal.KleitmanWinston (3.7s)
+✔ [6236/6276] Built PaperLib.Combinatorics.HereditaryGraph.Cochromatic (4.4s)
+✔ [6238/6276] Built PaperLib.Combinatorics.HereditaryGraph.ChiBounded (4.7s)
+✔ [6240/6276] Built PaperLib.Combinatorics.HereditaryGraph.Speed (4.6s)
+✔ [6242/6276] Built TauCeti.Analysis.Matrix.EuclideanLin (8.3s)
+✔ [6244/6276] Built PaperLib.Combinatorics.Domination.Basic (3.4s)
+✔ [6246/6276] Built PaperLib.Combinatorics.StructuralDecomposition.Split (5.3s)
+✔ [6248/6276] Built TauCeti.Analysis.Matrix.Eigenvalues.Interlacing (3.9s)
+✔ [6250/6276] Built PaperLib.Combinatorics.SimpleGraph.OddIndependence (4.5s)
+✔ [6252/6276] Built PaperLib.Combinatorics.StructuralDecomposition.PerfectGraph (3.9s)
+✔ [6254/6276] Built PaperLib.Combinatorics.SimpleGraph.VertexCritical (4.7s)
+✔ [6256/6276] Built PaperLib.Combinatorics.AssociationScheme.LovaszTheta (3.7s)
+✔ [6258/6276] Built Papers.arxiv_2303_18003.Antihole (3.0s)
+✔ [6260/6276] Built PaperLib.Combinatorics.HereditaryGraph.NearOptimal (5.4s)
+✖ [6262/6276] Building Papers.arxiv_2303_18003.C5Decomposition (7.0s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2303_18003/C5Decomposition.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2303_18003/C5Decomposition.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2303_18003/C5Decomposition.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2303_18003/C5Decomposition.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2303_18003/C5Decomposition.setup.json --json
+error: Papers/arxiv_2303_18003/C5Decomposition.lean:1082:55: Invalid field `IsBerge`: The environment does not contain `SimpleGraph.IsBerge`, so it is not possible to project the field `IsBerge` from an expression
+  G
+of type `SimpleGraph V`
+error: Papers/arxiv_2303_18003/C5Decomposition.lean:1084:2: No goals to be solved
+error: Papers/arxiv_2303_18003/C5Decomposition.lean:1279:7: failed to infer `have` declaration type
+error: Papers/arxiv_2303_18003/C5Decomposition.lean:1265:46: unsolved goals
+V : Type u_1
+G : SimpleGraph V
+inst✝ : Finite V
+n : ℕ
+h2k2 : G.IsInducedSubgraphFree twoK2Graph
+hp4k : G.IsInducedSubgraphFree (p4JoinClique n)
+hno_ah : ¬HasAntiholeGe G 6
+hno_comp : ∀ (x y : V), x ≠ y → ¬G.AreComparable x y
+q : cycleGraph 5 ↪g G
+hb0 : n + 1 ≤ (induce (partB q 0) G).cliqueNum
+hb1 : n + 1 ≤ (induce (partB q 1) G).cliqueNum
+homega1 :
+  (induce (partB q 0 ∪ partD q 1 ∪ partS q 1 ∪ partS q 4) G).cliqueNum = (induce (partB q 0 ∪ partD q 1) G).cliqueNum
+homega2 :
+  (induce (partB q 1 ∪ partD q 0 ∪ partS q 0 ∪ partS q 2) G).cliqueNum = (induce (partB q 1 ∪ partD q 0) G).cliqueNum
+h_homega :
+  (induce (partS q 3)ᶜ G).cliqueNum =
+    (induce (partB q 0 ∪ partD q 1) G).cliqueNum + (induce (partB q 1 ∪ partD q 0) G).cliqueNum +
+      (induce (partF q) G).cliqueNum
+h_gminus1 : (induce (partS q 3)ᶜ G).cliqueNum = G.cliqueNum - 1
+hc5_1 : (induce (partB q 0 ∪ partD q 1 ∪ partS q 1 ∪ partS q 4) G).IsInducedSubgraphFree (cycleGraph 5)
+hc5_2 : (induce (partB q 1 ∪ partD q 0 ∪ partS q 0 ∪ partS q 2) G).IsInducedSubgraphFree (cycleGraph 5)
+hc5_F : (induce (partF q) G).IsInducedSubgraphFree (cycleGraph 5)
+T₁ : Set V := partB q 0 ∪ partD q 1 ∪ partS q 1 ∪ partS q 4
+T₂ : Set V := partB q 1 ∪ partD q 0 ∪ partS q 0 ∪ partS q 2
+hb_T1 : sorry
+hb_T2 : sorry
+hb_F : sorry
+⊢ G.Colorable G.cliqueNum
+error: Papers/arxiv_2303_18003/C5Decomposition.lean:1257:8: (kernel) unknown constant 'Papers.arxiv_2303_18003.isBerge_of_twoK2_free_of_not_hasAntiholeGe_six_of_cycleGraph_five_free'
+✔ [6272/6276] Built Papers.arxiv_2303_18003.GraphFamilies (11s)
+Some required targets logged failures:
+- Papers.arxiv_2303_18003.C5Decomposition
+error: build failed

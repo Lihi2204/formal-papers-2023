@@ -40,8 +40,8 @@ Byzantine Agreement as a Distributed Quantum Algorithm*, Marcus Edwards,
   non-zero input and exceeds the neuron bias threshold, it is the **unique** strict maximizer
   of the associative measuring neuron's measurement probability (`main.tex:57, 88-97`).
 * `zero_coincidence_outputs_null_only`: when no inputs coincide and `b ≠ 0`, every non-zero
-  output has probability `0` and $|0^{\otimes l}\rangle$ carries the full probability mass
-  (`main.tex:57, 97, 193`).
+  output has probability `0` and $|0^{\otimes l}\rangle$ carries the entire squared norm
+  `b ^ 2 > 0` (`main.tex:57, 97, 193`).
 * `coincidenceMajorityProtocol_solves_honest`: in the honest regime (`t = 0`), single-round
   coincidence-majority satisfies `SolvesByzantineAgreement 0 1`; against `t` Byzantine faults
   with `2 * t < |P|`, validity holds unconditionally in 1 round.

@@ -50,22 +50,21 @@ dichotomies, and minimal periodic orbit properties from Flynn, Tsachouridis, and
 
 ## Source correspondence (`MAIN_rev2_2.tex`)
 
-* `\label{app:RCdesign}`, Table II, `\label{ssec:PredAnal}`: `rcNeurons`
+* Appendix A, Table II, Sec. IV.A.1 (lines 367, 933–936): `rcNeurons`
   through `rcEvalWindow`.
-* `\label{sec:SD_Experiment}`, Eq. (15),
-  Eqs. (13)–(14), `\label{sssec:RotateSameDir}`: `seeingDoubleInputA/B/BSameDir`,
-  `seeingDoubleOpenLoopA/B/BSameDir`, `seeingDoubleSampleTimes`,
+* Sec. III.A, Eq. (15), Eqs. (13)–(14), Sec. IV.A.3 (lines 261–312, 436):
+  `seeingDoubleInputA/B/BSameDir`, `seeingDoubleOpenLoopA/B/BSameDir`, `seeingDoubleSampleTimes`,
   `seeingDoubleReadoutTwo/SameDir`, `closedLoopFlowPrediction`, `seeingDoubleProjectedFlow`.
-* Definition 1, `\label{ssec:PredAnal}`:
+* Definition 1, Sec. IV.A.1 (lines 245, 367–401):
   `IsAttractorReconstruction`, `IsMultifunctionalRC`, `IsSeeingDoubleSolution`,
   `isSeeingDoubleSolution_of_isMultifunctionalRC`, `IsSeeingDoubleSolution.to_isMultifunctionalRC`.
-* `\label{sec:DisConc}`, `\label{sssec:SD_illus_overlap}`:
+* Sec. VI, Sec. III.B (lines 323–348, 879):
   `disjoint_basinOfAttraction_of_isCompact_isClosed`,
   `seeingDoubleOpenLoop_ne_of_disjoint_attractingSets`, `IsSeeingDoubleSolution.openLoop_ne`,
   `exists_time_seeingDoubleInputA_eq_seeingDoubleInputB`,
   `not_seeingDoubleSolution_of_openLoop_eq`, `IsMultifunctionalRC.openLoop_ne_of_ne`,
   `not_isMultifunctionalRC_of_openLoop_eq`.
-* `\label{sec:SD_BoAs}`, Eq. (10):
+* Sec. IV.D, Eq. (10) (lines 226, 534–556):
   `not_hasGlobalESP_restrict_closedLoopFlow_of_no_stationary`,
   `isHiddenAttractor_restrict_closedLoopFlow_of_no_stationary`,
   `not_hasGlobalESP_closedLoopFlow_of_isAttractingSet_zero_notMem`,
@@ -82,7 +81,7 @@ dichotomies, and minimal periodic orbit properties from Flynn, Tsachouridis, and
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2305_05799
 
@@ -116,17 +115,17 @@ def rcPredictTime : ℝ := 600
 /-- Evaluation window length subtracted from the prediction horizon. -/
 def rcEvalWindow : ℝ := 40
 
-lemma rcNeurons_def : rcNeurons = 1000 := rfl
-lemma rcSparsity_def : rcSparsity = 0.04 := rfl
-lemma rcSpectralRadiusMin_def : rcSpectralRadiusMin = 0.1 := rfl
-lemma rcSpectralRadiusMax_def : rcSpectralRadiusMax = 2.5 := rfl
-lemma rcInputStrength_def : rcInputStrength = 0.2 := rfl
-lemma rcDecayRate_def : rcDecayRate = 5 := rfl
-lemma rcRegParam_def : rcRegParam = (1e-2 : ℝ) := rfl
-lemma rcListenTime_def : rcListenTime = 200 := rfl
-lemma rcTrainTime_def : rcTrainTime = 400 := rfl
-lemma rcPredictTime_def : rcPredictTime = 600 := rfl
-lemma rcEvalWindow_def : rcEvalWindow = 40 := rfl
+lemma rcNeurons_def : rcNeurons = 1000 := by rfl
+lemma rcSparsity_def : rcSparsity = 0.04 := by rfl
+lemma rcSpectralRadiusMin_def : rcSpectralRadiusMin = 0.1 := by rfl
+lemma rcSpectralRadiusMax_def : rcSpectralRadiusMax = 2.5 := by rfl
+lemma rcInputStrength_def : rcInputStrength = 0.2 := by rfl
+lemma rcDecayRate_def : rcDecayRate = 5 := by rfl
+lemma rcRegParam_def : rcRegParam = (1e-2 : ℝ) := by rfl
+lemma rcListenTime_def : rcListenTime = 200 := by rfl
+lemma rcTrainTime_def : rcTrainTime = 400 := by rfl
+lemma rcPredictTime_def : rcPredictTime = 600 := by rfl
+lemma rcEvalWindow_def : rcEvalWindow = 40 := by rfl
 
 theorem rcNeurons_pos : 0 < rcNeurons := by norm_num [rcNeurons]
 theorem rcSparsity_pos : 0 < rcSparsity := by norm_num [rcSparsity]
@@ -161,13 +160,13 @@ noncomputable def seeingDoubleInputBSameDir (xcen t : ℝ) : EuclideanSpace ℝ 
   seeingDoubleInput 5 5 (-xcen) 0 t
 
 lemma seeingDoubleInputA_def (xcen t : ℝ) :
-    seeingDoubleInputA xcen t = seeingDoubleInput 5 5 xcen 0 t := rfl
+    seeingDoubleInputA xcen t = seeingDoubleInput 5 5 xcen 0 t := by rfl
 lemma seeingDoubleInputB_def (xcen t : ℝ) :
-    seeingDoubleInputB xcen t = seeingDoubleInput (-5) 5 (-xcen) 0 t := rfl
+    seeingDoubleInputB xcen t = seeingDoubleInput (-5) 5 (-xcen) 0 t := by rfl
 lemma seeingDoubleInputBSameDir_def (xcen t : ℝ) :
-    seeingDoubleInputBSameDir xcen t = seeingDoubleInput 5 5 (-xcen) 0 t := rfl
+    seeingDoubleInputBSameDir xcen t = seeingDoubleInput 5 5 (-xcen) 0 t := by rfl
 @[simp] lemma seeingDoubleInputA_zero (xcen t : ℝ) :
-    seeingDoubleInputA xcen t 0 = 5 * Real.cos t + xcen := rfl
+    seeingDoubleInputA xcen t 0 = 5 * Real.cos t + xcen := by simp [seeingDoubleInputA]
 @[simp] lemma seeingDoubleInputA_one (xcen t : ℝ) :
     seeingDoubleInputA xcen t 1 = 5 * Real.sin t := by simp [seeingDoubleInputA]
 @[simp] lemma seeingDoubleInputB_zero (xcen t : ℝ) :
@@ -226,12 +225,12 @@ noncomputable def seeingDoubleOpenLoopBSameDir (xcen t : ℝ) : EuclideanSpace �
   openLoopTrajectory γ σ M Win (seeingDoubleInputBSameDir xcen) t
 
 lemma seeingDoubleOpenLoopA_def (xcen t : ℝ) : seeingDoubleOpenLoopA γ σ M Win xcen t =
-    openLoopTrajectory γ σ M Win (seeingDoubleInputA xcen) t := rfl
+    openLoopTrajectory γ σ M Win (seeingDoubleInputA xcen) t := by rfl
 lemma seeingDoubleOpenLoopB_def (xcen t : ℝ) : seeingDoubleOpenLoopB γ σ M Win xcen t =
-    openLoopTrajectory γ σ M Win (seeingDoubleInputB xcen) t := rfl
+    openLoopTrajectory γ σ M Win (seeingDoubleInputB xcen) t := by rfl
 lemma seeingDoubleOpenLoopBSameDir_def (xcen t : ℝ) :
     seeingDoubleOpenLoopBSameDir γ σ M Win xcen t =
-      openLoopTrajectory γ σ M Win (seeingDoubleInputBSameDir xcen) t := rfl
+      openLoopTrajectory γ σ M Win (seeingDoubleInputBSameDir xcen) t := by rfl
 @[simp] theorem seeingDoubleOpenLoopA_zero (xcen : ℝ) :
     seeingDoubleOpenLoopA γ σ M Win xcen 0 = 0 :=
   openLoopTrajectory_zero γ σ M Win (seeingDoubleInputA xcen)
@@ -304,7 +303,7 @@ end OpenLoopInvariance
 /-- Discrete-time sampling schedule `k ↦ t₀ + k * τ` starting at `t₀` with step `τ`. -/
 def seeingDoubleSampleTimes (t₀ τ : ℝ) (k : ℕ) : ℝ := t₀ + (k : ℝ) * τ
 lemma seeingDoubleSampleTimes_def (t₀ τ : ℝ) (k : ℕ) :
-    seeingDoubleSampleTimes t₀ τ k = t₀ + (k : ℝ) * τ := rfl
+    seeingDoubleSampleTimes t₀ τ k = t₀ + (k : ℝ) * τ := by rfl
 @[simp] lemma seeingDoubleSampleTimes_zero (t₀ τ : ℝ) :
     seeingDoubleSampleTimes t₀ τ 0 = t₀ := by simp [seeingDoubleSampleTimes]
 lemma seeingDoubleSampleTimes_succ (t₀ τ : ℝ) (k : ℕ) :
@@ -337,7 +336,7 @@ lemma seeingDoubleReadoutTwo_def (γ σ : ℝ) (M : Matrix (Fin N) (Fin N) ℝ)
         (fun k : Fin K2 ↦
           qFeature (seeingDoubleOpenLoopB γ σ M Win xcen (seeingDoubleSampleTimes t₀ τ k))))
       (Fin.append (fun k : Fin K1 ↦ seeingDoubleInputA xcen (seeingDoubleSampleTimes t₀ τ k))
-        (fun k : Fin K2 ↦ seeingDoubleInputB xcen (seeingDoubleSampleTimes t₀ τ k))) β := rfl
+        (fun k : Fin K2 ↦ seeingDoubleInputB xcen (seeingDoubleSampleTimes t₀ τ k))) β := by rfl
 
 theorem isMinOn_seeingDoubleReadoutTwo_univ_iff {c : ℝ} (hc : 0 < c) (hK : 0 < K1 + K2)
     (γ σ : ℝ) (M : Matrix (Fin N) (Fin N) ℝ) (Win : Matrix (Fin N) (Fin 2) ℝ)
@@ -372,7 +371,7 @@ lemma seeingDoubleReadoutSameDir_def (γ σ : ℝ) (M : Matrix (Fin N) (Fin N) �
         (fun k : Fin K2 ↦ qFeature
           (seeingDoubleOpenLoopBSameDir γ σ M Win xcen (seeingDoubleSampleTimes t₀ τ k))))
       (Fin.append (fun k : Fin K1 ↦ seeingDoubleInputA xcen (seeingDoubleSampleTimes t₀ τ k))
-        (fun k : Fin K2 ↦ seeingDoubleInputBSameDir xcen (seeingDoubleSampleTimes t₀ τ k))) β :=
+        (fun k : Fin K2 ↦ seeingDoubleInputBSameDir xcen (seeingDoubleSampleTimes t₀ τ k))) β := by
   rfl
 
 theorem isMinOn_seeingDoubleReadoutSameDir_univ_iff {c : ℝ} (hc : 0 < c) (hK : 0 < K1 + K2)
@@ -403,10 +402,10 @@ noncomputable def seeingDoubleProjectedFlow (t : ℝ) (r₀ : EuclideanSpace ℝ
 
 lemma closedLoopFlowPrediction_def (t : ℝ) (r₀ : EuclideanSpace ℝ (Fin N)) :
     closedLoopFlowPrediction γ σ M Win Wout t r₀ =
-      psiHat Wout (closedLoopFlow γ σ M Win Wout t r₀) := rfl
+      psiHat Wout (closedLoopFlow γ σ M Win Wout t r₀) := by rfl
 lemma seeingDoubleProjectedFlow_def (t : ℝ) (r₀ : EuclideanSpace ℝ (Fin N)) :
     seeingDoubleProjectedFlow γ σ M Win Wout t r₀ =
-      psiHat Wout (closedLoopFlow γ σ M Win Wout t r₀) := rfl
+      psiHat Wout (closedLoopFlow γ σ M Win Wout t r₀) := by rfl
 @[simp] lemma closedLoopFlowPrediction_zero_time (r₀ : EuclideanSpace ℝ (Fin N)) :
     closedLoopFlowPrediction γ σ M Win Wout 0 r₀ = psiHat Wout r₀ := by
   simp [closedLoopFlowPrediction]
@@ -470,9 +469,10 @@ lemma isAttractorReconstruction_def {N D : ℕ} (γ σ : ℝ) (M : Matrix (Fin N
       ((closedLoopFlow γ σ M Win Wout).IsAttractingSet S ∧ S ⊆ unitCube N ∧
         rInit ∈ Dynamics.Semigroup.basinOfAttraction
           (fun t r ↦ closedLoopFlow γ σ M Win Wout t r) S ∧
-        A.Nonempty ∧ Bornology.IsBounded A ∧ Metric.hausdorffDist (psiHat Wout '' S) A ≤ ε) := rfl
+        A.Nonempty ∧ Bornology.IsBounded A ∧
+        Metric.hausdorffDist (psiHat Wout '' S) A ≤ ε) := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isAttractorReconstruction_iff {N D : ℕ} {γ σ : ℝ} {M : Matrix (Fin N) (Fin N) ℝ}
     {Win : Matrix (Fin N) (Fin D) ℝ} {Wout : Matrix (Fin D) (Fin N ⊕ Fin N) ℝ}
     {A : Set (EuclideanSpace ℝ (Fin D))} {S : Set (EuclideanSpace ℝ (Fin N))}
@@ -481,8 +481,8 @@ lemma isAttractorReconstruction_iff {N D : ℕ} {γ σ : ℝ} {M : Matrix (Fin N
       (closedLoopFlow γ σ M Win Wout).IsAttractingSet S ∧ S ⊆ unitCube N ∧
         rInit ∈ Dynamics.Semigroup.basinOfAttraction
           (fun t r ↦ closedLoopFlow γ σ M Win Wout t r) S ∧
-        A.Nonempty ∧ Bornology.IsBounded A ∧ Metric.hausdorffDist (psiHat Wout '' S) A ≤ ε :=
-  Iff.rfl
+        A.Nonempty ∧ Bornology.IsBounded A ∧ Metric.hausdorffDist (psiHat Wout '' S) A ≤ ε := by
+  exact Iff.rfl
 
 section AttrRecAPI
 variable {N D : ℕ} {γ σ : ℝ} {M : Matrix (Fin N) (Fin N) ℝ} {Win : Matrix (Fin N) (Fin D) ℝ}
@@ -541,22 +541,23 @@ lemma isMultifunctionalRC_def {N D n : ℕ} (γ σ : ℝ) (M : Matrix (Fin N) (F
     (rInit : Fin n → EuclideanSpace ℝ (Fin N)) (ε : ℝ) :
     IsMultifunctionalRC γ σ M Win Wout A S rInit ε =
       (Pairwise (Function.onFun Disjoint S) ∧
-        ∀ j : Fin n, IsAttractorReconstruction γ σ M Win Wout (A j) (S j) (rInit j) ε) := rfl
-@[simp, grind =]
+        ∀ j : Fin n, IsAttractorReconstruction γ σ M Win Wout (A j) (S j) (rInit j) ε) := by rfl
+@[grind =]
 lemma isMultifunctionalRC_iff {N D n : ℕ} {γ σ : ℝ} {M : Matrix (Fin N) (Fin N) ℝ}
     {Win : Matrix (Fin N) (Fin D) ℝ} {Wout : Matrix (Fin D) (Fin N ⊕ Fin N) ℝ}
     {A : Fin n → Set (EuclideanSpace ℝ (Fin D))} {S : Fin n → Set (EuclideanSpace ℝ (Fin N))}
     {rInit : Fin n → EuclideanSpace ℝ (Fin N)} {ε : ℝ} :
     IsMultifunctionalRC γ σ M Win Wout A S rInit ε ↔
       Pairwise (Function.onFun Disjoint S) ∧
-        ∀ j : Fin n, IsAttractorReconstruction γ σ M Win Wout (A j) (S j) (rInit j) ε := Iff.rfl
+        ∀ j : Fin n, IsAttractorReconstruction γ σ M Win Wout (A j) (S j) (rInit j) ε := by
+  exact Iff.rfl
 theorem isMultifunctionalRC_fin_one_iff {N D : ℕ} {γ σ : ℝ} {M : Matrix (Fin N) (Fin N) ℝ}
     {Win : Matrix (Fin N) (Fin D) ℝ} {Wout : Matrix (Fin D) (Fin N ⊕ Fin N) ℝ}
     {A : Set (EuclideanSpace ℝ (Fin D))} {S : Set (EuclideanSpace ℝ (Fin N))}
     {rInit : EuclideanSpace ℝ (Fin N)} {ε : ℝ} :
     IsMultifunctionalRC γ σ M Win Wout ![A] ![S] ![rInit] ε ↔
       IsAttractorReconstruction γ σ M Win Wout A S rInit ε := by
-  simp [Subsingleton.pairwise]
+  simp [isMultifunctionalRC_iff, Subsingleton.pairwise]
 theorem isMultifunctionalRC_fin_two_iff {N D : ℕ} {γ σ : ℝ} {M : Matrix (Fin N) (Fin N) ℝ}
     {Win : Matrix (Fin N) (Fin D) ℝ} {Wout : Matrix (Fin D) (Fin N ⊕ Fin N) ℝ}
     {A₀ A₁ : Set (EuclideanSpace ℝ (Fin D))} {S₀ S₁ : Set (EuclideanSpace ℝ (Fin N))}
@@ -613,9 +614,10 @@ theorem maxRelRoundness_lt_roundnessThreshold_of_hausdorffDist_lt {N : ℕ}
       (centerVec (-xcen) 0) (psiHat Wout '' SB) < roundnessThreshold := by
   rw [maxRelRoundness_lt_threshold_iff]
   exact ⟨relRoundness_lt_roundnessThreshold_of_hausdorffDist_lt (hSA_ne.image _) hSA_bdd
-      (orbitCA_nonempty xcen) (isCompact_orbitC 5 5 xcen 0) (by rw [orbitCA_eq_sphere]) hdistA hε,
+      (orbitCA_nonempty xcen) (by rw [orbitCA_def]; exact isCompact_orbitC 5 5 xcen 0)
+      (by rw [orbitCA_eq_sphere]) hdistA hε,
     relRoundness_lt_roundnessThreshold_of_hausdorffDist_lt (hSB_ne.image _) hSB_bdd
-      (orbitCB_nonempty xcen) (isCompact_orbitC (-5) 5 (-xcen) 0)
+      (orbitCB_nonempty xcen) (by rw [orbitCB_def]; exact isCompact_orbitC (-5) 5 (-xcen) 0)
       (by rw [orbitCB_eq_sphere]) hdistB hε⟩
 theorem disjoint_of_hausdorffDist_le_of_separated {X : Type*} [PseudoMetricSpace X]
     {X₀ X₁ A₀ A₁ : Set X} {ε δ : ℝ} (hX₀_ne : X₀.Nonempty) (hX₀_bdd : Bornology.IsBounded X₀)
@@ -675,7 +677,7 @@ lemma isSeeingDoubleSolution_def {N : ℕ} (γ σ : ℝ) (M : Matrix (Fin N) (Fi
         (∀ r ∈ SA, 0 < signedAngularMomentum2D (centerVec xcen 0) (psiHat Wout r)
           (fderiv ℝ (psiHat Wout) r (closedLoopField γ σ M Win Wout r))) ∧
         (∀ r ∈ SB, signedAngularMomentum2D (centerVec (-xcen) 0) (psiHat Wout r)
-          (fderiv ℝ (psiHat Wout) r (closedLoopField γ σ M Win Wout r)) < 0)) := rfl
+          (fderiv ℝ (psiHat Wout) r (closedLoopField γ σ M Win Wout r)) < 0)) := by rfl
 
 section SeeingDoubleAPI
 variable {N : ℕ} {γ σ : ℝ} {M : Matrix (Fin N) (Fin N) ℝ} {Win : Matrix (Fin N) (Fin 2) ℝ}
@@ -699,8 +701,10 @@ theorem isSeeingDoubleSolution_iff :
         (fderiv ℝ (psiHat Wout) r (closedLoopField γ σ M Win Wout r))) ∧
       (∀ r ∈ SB, signedAngularMomentum2D (centerVec (-xcen) 0) (psiHat Wout r)
         (fderiv ℝ (psiHat Wout) r (closedLoopField γ σ M Win Wout r)) < 0) := by
-  have hbA : Bornology.IsBounded (orbitCA xcen) := isBounded_orbitC 5 5 xcen 0
-  have hbB : Bornology.IsBounded (orbitCB xcen) := isBounded_orbitC (-5) 5 (-xcen) 0
+  have hbA : Bornology.IsBounded (orbitCA xcen) := by
+    rw [orbitCA_def]; exact isBounded_orbitC 5 5 xcen 0
+  have hbB : Bornology.IsBounded (orbitCB xcen) := by
+    rw [orbitCB_def]; exact isBounded_orbitC (-5) 5 (-xcen) 0
   rw [isSeeingDoubleSolution_def, isAttractorReconstruction_def, isAttractorReconstruction_def]
   simp only [orbitCA_nonempty, orbitCB_nonempty, hbA, hbB, true_and]
   tauto
@@ -736,14 +740,15 @@ theorem isSeeingDoubleSolution_of_isMultifunctionalRC (hγ : 0 < γ)
 theorem IsSeeingDoubleSolution.proj_eq_orbit_of_zero
     (h : IsSeeingDoubleSolution γ σ M Win Wout xcen SA SB rInitA rInitB 0) :
     psiHat Wout '' SA = orbitCA xcen ∧ psiHat Wout '' SB = orbitCB xcen :=
-  ⟨h.2.2.1.proj_eq_of_zero (isClosed_orbitC 5 5 xcen 0),
-    h.2.2.2.1.proj_eq_of_zero (isClosed_orbitC (-5) 5 (-xcen) 0)⟩
+  ⟨h.2.2.1.proj_eq_of_zero (by rw [orbitCA_def]; exact isClosed_orbitC 5 5 xcen 0),
+    h.2.2.2.1.proj_eq_of_zero (by rw [orbitCB_def]; exact isClosed_orbitC (-5) 5 (-xcen) 0)⟩
 theorem IsSeeingDoubleSolution.disjoint_proj_of_abs_gt_five
     (h : IsSeeingDoubleSolution γ σ M Win Wout xcen SA SB rInitA rInitB ε)
     (hsep : ε < |xcen| - 5) : Disjoint (psiHat Wout '' SA) (psiHat Wout '' SB) :=
   disjoint_of_hausdorffDist_le_of_separated h.2.2.1.nonempty_proj h.2.2.1.isBounded_proj
     h.2.2.2.1.nonempty_proj h.2.2.2.1.isBounded_proj (orbitCA_nonempty xcen)
-    (isBounded_orbitC 5 5 xcen 0) (orbitCB_nonempty xcen) (isBounded_orbitC (-5) 5 (-xcen) 0)
+    (by rw [orbitCA_def]; exact isBounded_orbitC 5 5 xcen 0) (orbitCB_nonempty xcen)
+    (by rw [orbitCB_def]; exact isBounded_orbitC (-5) 5 (-xcen) 0)
     h.2.2.1.2.2.2.2.2 h.2.2.2.1.2.2.2.2.2
     (fun _ hp _ hq ↦ two_mul_abs_sub_five_le_dist_orbitCA_orbitCB hp hq) (by linarith)
 
@@ -1083,7 +1088,7 @@ theorem mem_openUnitCube_of_closedLoopField_eq_zero {N D : ℕ} {γ : ℝ} (hγ 
     (M : Matrix (Fin N) (Fin N) ℝ) (Win : Matrix (Fin N) (Fin D) ℝ)
     (Wout : Matrix (Fin D) (Fin N ⊕ Fin N) ℝ) {e : EuclideanSpace ℝ (Fin N)}
     (he : closedLoopField γ σ M Win Wout e = 0) : e ∈ openUnitCube N := by
-  intro i
+  rw [mem_openUnitCube]; intro i
   have hi : γ * (-e i + Real.tanh ((M.toEuclideanLin e) i +
       σ * (Win.toEuclideanLin (psiHat Wout e)) i)) = 0 := by
     simpa [closedLoopField_apply] using congrArg (fun v ↦ v i) he

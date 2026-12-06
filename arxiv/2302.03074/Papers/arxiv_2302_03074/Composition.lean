@@ -18,20 +18,19 @@ import Mathlib.Tactic.Ring
 /-!
 # Syntactic Composition: Strictification, De-strictification, and Strict Composition
 
-This module formalizes Section 4 (`def:substitution`, `lem:fundamental adjunction`) and
-Section 5 (`lem:strictification correctness`, `lem:destrictification correctness`,
-`lem:strict comp correctness`) of Bhaskar, Chandlee, and Jardine,
+This module formalizes Section 4 (Definition 11, Lemma 1) and
+Section 5 (Lemma 2, Lemma 3, Lemma 4) of Bhaskar, Chandlee, and Jardine,
 *"Rational functions via recursive schemes"* (`arXiv:2302.03074`):
 
 - Blank-character alphabet extension `Option α` (`none = □`, `some σ = σ`) and deletion
   `deleteBlanks : List (Option α) → List α`.
-- Strictification (`strictify`) and Lemma `lem:strictification correctness`.
-- De-strictification (`destrictify`) and Lemma `lem:destrictification correctness`.
+- Strictification (`strictify`) and Lemma 2.
+- De-strictification (`destrictify`) and Lemma 3.
 - Compiling counterexamples showing that naive character-only substitution fails
-  `lem:fundamental adjunction` and `lem:strict comp correctness` when `m > 1`.
+  Lemma 1 and Lemma 4 when `m > 1`.
 - Copy-indexed normal-form substitution (`substTerm`, `substBMRS`), repaired
-  `lem:fundamental adjunction` (`eval_substBMRS_iff`), strict composition (`strictComp`),
-  and Lemma `lem:strict comp correctness` (`transduction_strictComp`).
+  Lemma 1 (`eval_substBMRS_iff`), strict composition (`strictComp`),
+  and Lemma 4 (`transduction_strictComp`).
 -/
 
 public section
@@ -76,7 +75,7 @@ theorem deleteBlanks_filterMap {α ι : Type*} (l : List ι) (f : ι → Option 
           | none => simpa [deleteBlanks] using ih
           | some x => simpa [deleteBlanks] using congrArg (x :: ·) ih
 
-/-! ## Section 5.2: Strictification (`lem:strictification correctness`) -/
+/-! ## Section 5.2: Strictification (Lemma 2) -/
 
 /-- Strictification `π' : Option α × m → β` of an interpretation `π : α × m → β`
 (Definition in Section 5.2): `π'(some σ, i) = π(σ, i)` and
@@ -89,7 +88,7 @@ noncomputable def strictify {α β F : Type*} {m : ℕ} [Fintype α]
     | none, i =>
         Term.bigAnd ((List.ofFn (Fintype.equivFin α).symm).map (fun σ ↦ (π.head σ i).not))
 
-/-- Lemma `lem:strictification correctness` (part 1): if `π` is well-defined, then
+/-- Lemma 2 (part 1): if `π` is well-defined, then
 `strictify π` is well-defined and strict. -/
 theorem strictify_strict {α β F : Type*} {m : ℕ} [Fintype α]
     {π : Interpretation α β m F} (hπ : π.WellDefined) :
@@ -128,7 +127,7 @@ theorem strictify_strict {α β F : Type*} {m : ℕ} [Fintype α]
       | none => exact absurd rfl hne
       | some σ' => exact hπ.eval_false_of_not_exists hex σ'
 
-/-- Lemma `lem:strictification correctness` (part 2): `d ∘ ⟦π'⟧ = ⟦π⟧`. -/
+/-- Lemma 2 (part 2): `d ∘ ⟦π'⟧ = ⟦π⟧`. -/
 theorem deleteBlanks_transduction_strictify {α β F : Type*} {m : ℕ} [Fintype α]
     {π : Interpretation α β m F} (hπ : π.WellDefined) (s : List β) :
     deleteBlanks ((strictify π).transduction s) = π.transduction s := by
@@ -161,7 +160,7 @@ theorem deleteBlanks_transduction_strictify {α β F : Type*} {m : ℕ} [Fintype
         (Interpretation.emitAt_eq_some_iff hstr.wellDefined).mpr hnot
       simp [h']
 
-/-! ## Section 5.3: De-strictification (`lem:destrictification correctness`) -/
+/-! ## Section 5.3: De-strictification (Lemma 3) -/
 
 /-- De-strictification `π† : α × m → β` of `π : Option α × m → β` (Definition in Section 5.3):
 forgets the blank head `π(none, i)`. -/
@@ -170,7 +169,7 @@ def destrictify {α β F : Type*} {m : ℕ} (π : Interpretation (Option α) β 
   toHeadlessBMRS := π.toHeadlessBMRS
   head σ i := π.head (some σ) i
 
-/-- Lemma `lem:destrictification correctness` (part 1): `π†` is well-defined whenever `π` is
+/-- Lemma 3 (part 1): `π†` is well-defined whenever `π` is
 well-defined (even without strictness, matching the remark in Section 5.3). -/
 theorem destrictify_wellDefined {α β F : Type*} {m : ℕ}
     {π : Interpretation (Option α) β m F} (hπ : π.WellDefined) :
@@ -180,7 +179,7 @@ theorem destrictify_wellDefined {α β F : Type*} {m : ℕ}
   refine ⟨fun σ₁ σ₂ h₁ h₂ ↦ Option.some.inj ((hπ s i x).1 (some σ₁) (some σ₂) h₁ h₂),
     fun τ ↦ (hπ s i x).2 (some τ)⟩
 
-/-- Lemma `lem:destrictification correctness` (part 2): `⟦π†⟧ = d ∘ ⟦π⟧`. -/
+/-- Lemma 3 (part 2): `⟦π†⟧ = d ∘ ⟦π⟧`. -/
 theorem transduction_destrictify {α β F : Type*} {m : ℕ}
     {π : Interpretation (Option α) β m F} (hπ : π.WellDefined) (s : List β) :
     (destrictify π).transduction s = deleteBlanks (π.transduction s) := by
@@ -220,7 +219,7 @@ theorem transduction_destrictify {α β F : Type*} {m : ℕ}
 /-! ## Source note: Counterexamples to naive substitution for `m > 1` -/
 
 /-- Literal character-only substitution of `π(·, r)` into a term `t`, leaving `min`, `max`,
-`S`, and `P` unchanged (Definition `def:substitution` / Section 5.4 for `m > 1`). -/
+`S`, and `P` unchanged (Definition 11 / Section 5.4 for `m > 1`). -/
 def naiveSubstTerm {α β F₁ F₂ : Type*} {m : ℕ} (π : Interpretation α β m F₂) (r : Fin m) :
     {τ : SortType} → Term α F₁ τ → Term β (F₁ ⊕ F₂) τ
   | _, .var => .var
@@ -235,7 +234,7 @@ def naiveSubstTerm {α β F₁ F₂ : Type*} {m : ℕ} (π : Interpretation α �
   | _, .ite c t₁ t₂ =>
       .ite (naiveSubstTerm π r c) (naiveSubstTerm π r t₁) (naiveSubstTerm π r t₂)
 
-/-- Naive substituted body `p^π_r` from Definition `def:substitution`. -/
+/-- Naive substituted body `p^π_r` from Definition 11. -/
 def naiveSubstBMRS {α β F₁ F₂ : Type*} {m : ℕ} (p : HeadlessBMRS α F₁)
     (π : Interpretation α β m F₂) (r : Fin m) : HeadlessBMRS β (F₁ ⊕ F₂) where
   defs
@@ -301,7 +300,7 @@ theorem counterexRho_strict : counterexRho.Strict := by
             have h1 : counterexRho.Eval s x (.isMax .var) (strMax s x) := .isMax (.var x)
             rw [h] at h1; exact h1
 
-/-- Counterexample to literal Lemma `lem:fundamental adjunction` for `m = 2`:
+/-- Counterexample to literal Lemma 1 for `m = 2`:
 at `s = [()]` and `x = 0` (`q = 0, r = 0`), `⟦π⟧(s), 0 ⊢ max(x) → false`
 while `s, 0 ⊢_{p^π_0} max(x) → true`. -/
 theorem naiveSubst_counterexample_fundamental_adjunction :
@@ -321,7 +320,7 @@ theorem naiveSubst_counterexample_fundamental_adjunction :
     exact hmax ▸ HeadlessBMRS.Eval.isMax (.var x0)
   · exact HeadlessBMRS.Eval.isMax (.var ⟨0, by decide⟩)
 
-/-- Counterexample to literal Definition 14 / Lemma `lem:strict comp correctness` for `m = 2`:
+/-- Counterexample to literal Definition 14 / Lemma 4 for `m = 2`:
 `⟦naiveStrictComp ρ π⟧([()]) = [true, true] ≠ [false, true] = ⟦ρ⟧(⟦π⟧([()]))`. -/
 theorem naiveStrictComp_counterexample :
     (naiveStrictComp (by decide : 0 < 1) counterexRho counterexPi).transduction [()] ≠
@@ -395,7 +394,7 @@ theorem naiveStrictComp_counterexample :
   rw [h0_lhs, h0_rhs] at hget
   cases hget
 
-/-! ## Repaired copy-indexed substitution (`lem:fundamental adjunction`) -/
+/-! ## Repaired copy-indexed substitution (Lemma 1) -/
 
 /-- Copy-indexed substitution of a strict `m`-fold interpretation `π` into a normal-form
 boolean `α`-term at remainder coordinate `r : Fin m`. -/
@@ -521,7 +520,7 @@ private theorem evalN_isMin_var {α F : Type*} {p : HeadlessBMRS α F} {s : List
     strMin s x = b :=
   (HeadlessBMRS.Eval.isMin (.var x)).deterministic (eval_iff_exists_evalN.mpr ⟨n, h⟩)
 
-/-- Repaired Lemma `lem:fundamental adjunction` for arbitrary `m > 0`:
+/-- Repaired Lemma 1 for arbitrary `m > 0`:
 for any strict `m`-fold interpretation `π`, normal-form headless BMRS `p`, normal-form
 boolean `p`-term `t`, string `s`, index `x < m |s|`, and boolean `b`,
 `⟦π⟧(s), x ⊢_p t → b ↔ s, (x / m) ⊢_{substBMRS p π} substTerm π (x % m) t → b`. -/
@@ -941,7 +940,7 @@ theorem eval_substBMRS_iff {α β F₁ F₂ : Type*} {m : ℕ}
                 exact .iteFalse (ih _ (by omega) x _ hc false hc') (ih _ (by omega) x _ h₂ b ht₂)
     exact hback n x t ht b hn
 
-/-! ## Section 5.4: Strict composition (`lem:strict comp correctness`) -/
+/-! ## Section 5.4: Strict composition (Lemma 4) -/
 
 /-- Recursive function-name type for `strictComp ρ π`. -/
 abbrev StrictCompFun {α γ F₁ : Type*} {m n : ℕ} [Fintype γ] [Fintype F₁]
@@ -1023,7 +1022,7 @@ theorem strictComp_strict {α β γ F₁ F₂ : Type*} {m n : ℕ} [Fintype γ] 
     · have hn : n = 0 := by omega
       simp [hn] at hi
 
-/-- Lemma `lem:strict comp correctness`: for any strict interpretations `ρ : γ × n → α` and
+/-- Lemma 4: for any strict interpretations `ρ : γ × n → α` and
 `π : α × m → β`, `⟦ρ ⊗ π⟧ = ⟦ρ⟧ ∘ ⟦π⟧`. -/
 theorem transduction_strictComp {α β γ F₁ F₂ : Type*} {m n : ℕ} [Fintype γ] [Fintype F₁]
     {ρ : Interpretation γ α n F₁} {π : Interpretation α β m F₂}

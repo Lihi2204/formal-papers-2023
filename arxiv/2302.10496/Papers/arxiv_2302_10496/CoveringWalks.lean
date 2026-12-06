@@ -10,17 +10,18 @@ module
    original authors is implied. See README.md.
 -/
 
-public import Mathlib.Data.Fintype.Perm
-public import Mathlib.Logic.Equiv.Sum
 public import Papers.arxiv_2302_10496.SignedWalks
 public import Papers.arxiv_2302_10496.SpanningTrees
+
+import Mathlib.Data.Fintype.Perm
+import Mathlib.Logic.Equiv.Sum
 
 /-!
 # Spectral Moment Coefficients and Parity-Closed Walk Formula (Section 4.3)
 
 This module completes Section 4 of `arXiv:2302.10496` (v1), proving:
 
-1. **Fiber cardinality and outdegree product** (eqs. (4.6)–(4.7)):
+1. **Fiber cardinality and outdegree product** (eqs. (4.10)–(4.11), `sp21feb.tex`:609–620):
    `card_rootedFamiliesWithArcMult_powerEulerian` and `prod_outdeg_powerEulerian`.
 2. **Power-hypergraph spectral moment coefficient formula** (Lemma 4.7):
    `hypergraphMomentCoeff_powerHypergraph_eq` and `motifHypergraphMomentCoeff_eq`.
@@ -30,18 +31,19 @@ This module completes Section 4 of `arXiv:2302.10496` (v1), proving:
    `powerSpectralMoment_eq_powerMomentFormula`, together with the `d = 0` boundary witness
    `powerSpectralMoment_zero_ne_powerMomentFormula`.
 
-Combinatorial theorems (eqs. (4.6)–(4.7), Lemmas 4.6–4.7) hold under standard Lean axioms;
-Proposition 4.8 invokes `Hypermatrix.exists_hypermatrixDetPoly` and
-`Hypermatrix.spectralMoment_eq_shaoQiHuTraceSum` via `powerSpectralMoment`.
+All results in this module hold under standard Lean axioms (`propext`, `Classical.choice`,
+`Quot.sound`), including Proposition 4.8 via `Hypermatrix.exists_hypermatrixDetPoly` and
+`Hypermatrix.spectralMoment_eq_shaoQiHuTraceSum` (both proved in
+`PaperLib.LinearAlgebra.NonnegativeTensor` under standard Lean axioms).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2302_10496
 
 open scoped BigOperators Finset
 
-/-! ### 1. Combinatorial Counting Helpers for Eq. (4.6) -/
+/-! ### 1. Combinatorial Counting Helpers for Eq. (4.10) -/
 
 /-- Product over `PowerVert H k` split across original and cored vertices. -/
 private lemma prod_powerVert {W M : Type*} [Fintype W] [CommMonoid M]
@@ -286,8 +288,8 @@ private noncomputable instance instFintypePowerRowValid {W : Type*} [Fintype W] 
     Fintype (PowerRowValid H k m r) :=
   Fintype.ofFinite (PowerRowValid H k m r)
 
-/-- Eq. (4.6): for `3 ≤ k` and `m ∈ 𝔇_{ℓk}(H^{(k)})`, the number of covering
-rooted tuple families in `ℱ_{ℓk}(H^{(k)})` with arc-multiplicity matrix `m` equals
+/-- Eq. (4.10) (`sp21feb.tex`:609–611): for `3 ≤ k` and `m ∈ 𝔇_{ℓk}(H^{(k)})`, the number of
+covering rooted tuple families in `ℱ_{ℓk}(H^{(k)})` with arc-multiplicity matrix `m` equals
 `((k - 1)!)^(ℓk) * (∏_{i ∈ W} d*_i!) / ∏_{i, j ∈ W} m*(i, j)!`. -/
 theorem card_rootedFamiliesWithArcMult_powerEulerian {W : Type*} [Fintype W] [DecidableEq W]
     {H : SimpleGraph W} {k ℓ : ℕ} (hk : 3 ≤ k)
@@ -304,13 +306,15 @@ theorem card_rootedFamiliesWithArcMult_powerEulerian {W : Type*} [Fintype W] [De
   have hlift : liftArcMult H k mStar = m := liftArcMult_restrictArcMult hk hm
   obtain ⟨hsupp, _⟩ := restrictArcMult_supp_and_even hk hm
   have hrow_div : ∀ r : PowerVert H k, ∑ u : PowerVert H k, m r u = rowLen m r * (k - 1) := by
-    rcases (mem_eulerianArcMults_iff (powerHypergraph H k) k (ℓ * k) m).mp hm with ⟨L₀, _, _, rfl⟩
+    rcases (mem_eulerianArcMults_iff (powerHypergraph H k) k (ℓ * k) m).mp
+        ((mem_powerEulerianArcMults_iff H k (ℓ * k) m).mp hm) with ⟨L₀, _, _, rfl⟩
     intro r
     have h := sum_rootedTupleArcMult_right L₀ r
     dsimp only [rowLen]
     rw [h, Nat.mul_div_cancel _ (by omega : 0 < k - 1)]
   have hlenR_sum : ∑ r : PowerVert H k, rowLen m r = ℓ * k := by
-    rcases (mem_eulerianArcMults_iff (powerHypergraph H k) k (ℓ * k) m).mp hm with
+    rcases (mem_eulerianArcMults_iff (powerHypergraph H k) k (ℓ * k) m).mp
+        ((mem_powerEulerianArcMults_iff H k (ℓ * k) m).mp hm) with
       ⟨L₀, _, _, hL₀m⟩
     have htot : ∑ r : PowerVert H k, ∑ u : PowerVert H k, m r u = (ℓ * k) * (k - 1) := by
       rw [← hL₀m]; exact sum_sum_rootedTupleArcMult L₀
@@ -364,7 +368,8 @@ theorem card_rootedFamiliesWithArcMult_powerEulerian {W : Type*} [Fintype W] [De
           dsimp only [rowLen]
           rw [h1, Nat.mul_div_cancel _ (by omega : 0 < k - 1)]
         ⟨fun s ↦ (L.1 r)[s.1]'(by have := s.2; omega),
-          fun s ↦ (mem_rootedFamiliesWithArcMult_iff _ _ _ _ L).mp hL |>.1.1 r _
+          fun s ↦ ((isCoveringRootedFamily_iff _ _ _ L).mp
+            ((mem_rootedFamiliesWithArcMult_iff _ _ _ _ L).mp hL).1).1 r _
             (List.getElem_mem _),
           fun u ↦ by
             have hLm := (mem_rootedFamiliesWithArcMult_iff _ _ _ _ L).mp hL |>.2
@@ -391,7 +396,8 @@ theorem card_rootedFamiliesWithArcMult_powerEulerian {W : Type*} [Fintype W] [De
       (fun F _ ↦ by
         let L : Hypermatrix.RootedTupleFamily (PowerVert H k) k (ℓ * k) :=
           ⟨fun r ↦ List.ofFn (F r).1, by simp [List.length_ofFn, ← hlenR_sum]⟩
-        refine ⟨L, (mem_rootedFamiliesWithArcMult_iff _ _ _ _ L).mpr ⟨⟨?_, ?_⟩, ?_⟩, ?_⟩
+        refine ⟨L, (mem_rootedFamiliesWithArcMult_iff _ _ _ _ L).mpr
+          ⟨(isCoveringRootedFamily_iff _ _ _ L).mpr ⟨?_, ?_⟩, ?_⟩, ?_⟩
         · intro r tail htail
           obtain ⟨s, rfl⟩ := List.mem_ofFn.mp htail
           exact (F r).2.1 s
@@ -695,9 +701,9 @@ theorem card_rootedFamiliesWithArcMult_powerEulerian {W : Type*} [Fintype W] [De
   rw [eq_div_iff hden_ne]
   exact_mod_cast hnat_eq
 
-/-! ### 2. Eq. (4.7), Lemma 4.7, Lemma 4.6, and Proposition 4.8 -/
+/-! ### 2. Eq. (4.11), Lemma 4.7, Lemma 4.6, and Proposition 4.8 -/
 
-/-- Eq. (4.7): product of outdegrees of `D = ofArcMult m` for any
+/-- Eq. (4.11) (`sp21feb.tex`:615–620): product of outdegrees of `D = ofArcMult m` for any
 `m ∈ 𝔇_d(H^{(k)})` (`3 ≤ k`). -/
 theorem prod_outdeg_powerEulerian {W : Type*} [Fintype W] [DecidableEq W]
     {H : SimpleGraph W} [DecidableRel H.Adj] {k d : ℕ} [DecidableEq (PowerVert H k)]
@@ -766,7 +772,7 @@ theorem prod_outdeg_powerEulerian {W : Type*} [Fintype W] [DecidableEq W]
   rw [hinl, hinr, pow_add]
   ring
 
-/-- Lemma 4.7 (`\label{pujuxishudingli}`, eq. `\eqref{shizi10}`): for any connected graph `H` with
+/-- Lemma 4.7 (`sp21feb.tex`:595–600, Eq. (4.8)): for any connected graph `H` with
 at least one edge, `3 ≤ k`, and `1 ≤ ℓ`, the `(ℓ * k)`-th spectral moment coefficient of `H^{(k)}`
 equals `powerMomentWeight |V(H)| |E(H)| k * p_{2ℓ}(H)`. -/
 theorem hypergraphMomentCoeff_powerHypergraph_eq {W : Type*} [Fintype W]
@@ -788,8 +794,8 @@ theorem hypergraphMomentCoeff_powerHypergraph_eq {W : Type*} [Fintype W]
   have hfact_ne : (((k - 1).factorial : ℝ) ^ (ℓ * k)) ≠ 0 :=
     pow_ne_zero _ (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _))
   rw [hypergraphMomentCoeff_eq_sum_eulerianArcMults (by omega : 2 ≤ k)
-    (powerHypergraph_vertex_covered hconn hedge_ne k), Finset.mul_sum]
-  change (∑ m ∈ powerEulerianArcMults H k (ℓ * k), _) = _
+    (powerHypergraph_vertex_covered hconn hedge_ne k), Finset.mul_sum,
+    ← powerEulerianArcMults_def H k (ℓ * k)]
   have hterm : ∀ m ∈ powerEulerianArcMults H k (ℓ * k),
       (((ℓ * k : ℕ) : ℝ) * ((k : ℝ) - 1) * (((k - 1).factorial : ℝ) ^ (ℓ * k))⁻¹ *
         (((#(rootedFamiliesWithArcMult (powerHypergraph H k) k (ℓ * k) m) : ℝ) *
@@ -914,7 +920,8 @@ theorem hypergraphMomentCoeff_powerHypergraph_tree {W : Type*} [Fintype W]
       classical
       rw [Finset.eq_empty_iff_forall_notMem]
       intro L hL
-      have hcov := (mem_coveringRootedFamilies_iff _ _ _ L).mp hL
+      have hcov := (isCoveringRootedFamily_iff _ _ _ L).mp
+        ((mem_coveringRootedFamilies_iff _ _ _ L).mp hL)
       have hsum_pos : 0 < ∑ r : PowerVert T k, (L.1 r).length := by
         rw [L.2]; exact Nat.mul_pos hℓ (by omega)
       obtain ⟨r, _, hr_ne⟩ := Finset.exists_ne_zero_of_sum_ne_zero hsum_pos.ne'

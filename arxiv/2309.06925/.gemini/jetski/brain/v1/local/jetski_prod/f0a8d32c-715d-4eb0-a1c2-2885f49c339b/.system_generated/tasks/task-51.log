@@ -1,0 +1,279 @@
+✔ [2614/2790] Built PaperLib.Meta.Megatheorem (3.5s)
+✔ [5230/5492] Built PaperLib.LinearAlgebra.TensorAlgebra.Shuffle (3.2s)
+✔ [7289/7577] Built PaperLib.NumberTheory.MultipleZeta.KanekoZagierRing (3.3s)
+✔ [7337/7587] Built TauCeti.Analysis.Complex.Annulus.Basic (3.5s)
+✔ [7347/7587] Built TauCeti.Analysis.SpecialFunctions.Log.TwoAdd (3.7s)
+✔ [7381/7597] Built PaperLib.NumberTheory.MultipleZeta.MultipleHarmonic (4.6s)
+✔ [7457/7647] Built TauCeti.Analysis.SpecialFunctions.Polylogarithm.Basic (4.7s)
+✔ [7459/7647] Built TauCeti.Analysis.Asymptotics.Lemmas (4.7s)
+✔ [7493/7673] Built TauCeti.Analysis.Complex.Circle (5.1s)
+✔ [7503/7673] Built PaperLib.NumberTheory.Harmonic.Defs (5.8s)
+✔ [7509/7681] Built TauCeti.Analysis.Calculus.RealCharts (5.4s)
+✔ [7515/7685] Built TauCeti.Analysis.Real.Sqrt (5.9s)
+✔ [7518/7685] Built TauCeti.Data.ENNReal.Inv (4.3s)
+✔ [7523/7685] Built TauCeti.LinearAlgebra.Matrix.Module (4.3s)
+✔ [7527/7687] Built PaperLib.NumberTheory.MultipleZeta.FiniteMultipleZeta (7.4s)
+✔ [7532/7693] Built TauCeti.Analysis.SpecialFunctions.Gamma.Basic (8.8s)
+✔ [7533/7693] Built TauCeti.Analysis.Complex.ClosedAnnulus (6.2s)
+✔ [7539/7701] Built TauCeti.Analysis.Analytic.OfScalars (9.4s)
+✔ [7542/7701] Built TauCeti.Analysis.SpecialFunctions.Pow.Asymptotics (7.1s)
+✔ [7546/7701] Built TauCeti.Analysis.Normed.Lp.PiLp (7.4s)
+✔ [7554/7701] Built TauCeti.Analysis.SpecialFunctions.Exp.Bounds (6.9s)
+✔ [7560/7713] Built TauCeti.Analysis.Calculus.FDeriv.Comp (7.8s)
+✔ [7585/7713] Built PaperLib.NumberTheory.MultipleZeta.Basic (12s)
+✔ [7589/7713] Built PaperLib.Analysis.SpecialFunctions.Racah (11s)
+✔ [7590/7715] Built TauCeti.Topology.Instances.AddCircle.UnitAddTorus (7.2s)
+✔ [7598/7715] Built TauCeti.MeasureTheory.Function.Lp.LinearIsometry (10s)
+✔ [7608/7733] Built TauCeti.MeasureTheory.Integral.Bochner.Star (7.4s)
+✔ [7647/7777] Built TauCeti.MeasureTheory.Function.LpSeminorm.AddMeasure (6.4s)
+✔ [7679/7791] Built TauCeti.Analysis.SpecialFunctions.Sqrt (14s)
+✔ [7683/7795] Built TauCeti.Topology.Algebra.Module.Matrix (8.7s)
+✔ [7687/7807] Built TauCeti.Analysis.Complex.GrowthOrder (6.6s)
+✔ [7689/7807] Built TauCeti.Analysis.Calculus.IteratedFDeriv.CompLinear (6.0s)
+✔ [7694/7809] Built PaperLib.Analysis.Complex.ThreeCircles (7.5s)
+✔ [7696/7809] Built TauCeti.Analysis.SpecialFunctions.RegularizedHypergeometric (8.2s)
+✔ [7699/7821] Built TauCeti.MeasureTheory.Function.AEEqOfIntegralContinuous (7.1s)
+✔ [7701/7825] Built PaperLib.NumberTheory.MultipleZeta.MultipleHarmonicUnit (8.6s)
+✔ [7703/7827] Built PaperLib.NumberTheory.MultipleZeta.ArakawaKaneko (8.7s)
+✔ [7705/7831] Built TauCeti.Analysis.SpecialFunctions.OrdinaryHypergeometric (11s)
+✔ [7707/7831] Built TauCeti.Topology.Separation.InvFunOn (7.4s)
+✔ [7709/7831] Built PaperLib.NumberTheory.MultipleZeta.EulerSum (10s)
+✔ [7711/7837] Built TauCeti.Topology.UnitInterval (6.9s)
+✔ [7713/7837] Built TauCeti.Analysis.Normed.Module.Convex (10s)
+✔ [7714/7837] Built TauCeti.Topology.Frontier (6.7s)
+✔ [7719/7837] Built TauCeti.Analysis.SpecialFunctions.Pow.Real (9.4s)
+✔ [7723/7839] Built PaperLib.NumberTheory.MultipleZeta.FiniteBernoulli (15s)
+✔ [7725/7839] Built TauCeti.Algebra.Order.Ring.Abs (6.6s)
+✔ [7731/7853] Built TauCeti.Analysis.Normed.Module.Ball.Exterior (6.9s)
+✔ [7735/7857] Built PaperLib.NumberTheory.MultipleZeta.HoffmanAlgebra (16s)
+✔ [7742/7861] Built TauCeti.Analysis.Complex.BranchLogRoot (9.3s)
+✔ [7745/7861] Built TauCeti.Analysis.Complex.FiniteOrder (8.0s)
+✔ [7747/7861] Built TauCeti.MeasureTheory.Function.Lp.Basic (13s)
+✔ [7750/7867] Built TauCeti.Analysis.SpecialFunctions.Gamma.Real (6.8s)
+✔ [7753/7867] Built TauCeti.Topology.Compactness.Compact (3.5s)
+✔ [7755/7867] Built TauCeti.Analysis.SpecificLimits.WeightedGeometric (5.8s)
+✔ [7757/7867] Built TauCeti.Analysis.SpecialFunctions.Complex.Log.Taylor (6.2s)
+✔ [7759/7869] Built TauCeti.Analysis.Normed.Module.RCLike.Real (3.5s)
+✔ [7763/7869] Built PaperLib.NumberTheory.MultipleZeta.Dilogarithm (8.7s)
+✔ [7766/7871] Built TauCeti.Analysis.Complex.SectorBounds (6.1s)
+✔ [7771/7871] Built TauCeti.Analysis.Complex.SlitPlane (6.3s)
+✔ [7773/7875] Built TauCeti.Analysis.Calculus.Deriv.Fract (6.8s)
+✔ [7775/7881] Built TauCeti.Analysis.SpecialFunctions.Trigonometric.HalfAngle (7.3s)
+✔ [7777/7887] Built TauCeti.Analysis.SpecialFunctions.Pow.Bounds (11s)
+✔ [7779/7889] Built TauCeti.Topology.Homotopy.Path (12s)
+✔ [7782/7920] Built TauCeti.MeasureTheory.Measure.OpenPos (4.0s)
+✔ [7784/7920] Built TauCeti.Analysis.SpecialFunctions.Beta.Basic (14s)
+✔ [7786/7920] Built TauCeti.MeasureTheory.Measure.Real (8.1s)
+✔ [7788/7920] Built TauCeti.MeasureTheory.Measure.Haar.Unique (7.0s)
+✔ [7792/7920] Built TauCeti.Analysis.SpecialFunctions.Complex.Log.Bounds (12s)
+✔ [7794/7920] Built TauCeti.Analysis.Normed.Module.Ball (11s)
+✔ [7796/7920] Built TauCeti.Analysis.SpecialFunctions.Gamma.GaussSeries (13s)
+✔ [7798/7920] Built PaperLib.NumberTheory.MultipleZeta.FiniteDoubleShuffle (16s)
+✔ [7800/7920] Built PaperLib.NumberTheory.MultipleZeta.EvenTwoProduct (17s)
+✔ [7802/7920] Built TauCeti.RingTheory.Norm.RCLike (6.2s)
+✔ [7804/7920] Built TauCeti.MeasureTheory.Function.Lp.Norm (16s)
+✔ [7806/7920] Built TauCeti.Analysis.SpecialFunctions.Integrals.Basic (15s)
+✔ [7808/7920] Built TauCeti.Topology.Algebra.InfiniteSum.Automorphize (7.3s)
+✔ [7810/7920] Built TauCeti.Topology.PathComponent (4.7s)
+✔ [7812/7920] Built PaperLib.Analysis.Complex.SectorPhragmenLindelof (19s)
+✔ [7814/7920] Built PaperLib.NumberTheory.MultipleZeta.MultiplePolylog (15s)
+✔ [7816/7920] Built TauCeti.Analysis.Calculus.ContDiff.Bounds (8.3s)
+✔ [7818/7920] Built TauCeti.MeasureTheory.Measure.Haar.NormedSpace (7.1s)
+✔ [7820/7920] Built PaperLib.NumberTheory.MultipleZeta.HarmonicRegularization (8.8s)
+✔ [7822/7920] Built TauCeti.Topology.ConnectedComponents (6.5s)
+✔ [7824/7920] Built TauCeti.Analysis.SpecialFunctions.Gamma.SectorialDigamma (7.7s)
+✔ [7826/7920] Built TauCeti.MeasureTheory.Function.Lp.PiLp (8.6s)
+✔ [7828/7920] Built PaperLib.Analysis.SpecialFunctions.Hypergeometric.Kummer (12s)
+✔ [7830/7920] Built PaperLib.NumberTheory.MultipleZeta.HoffmanSeries (10s)
+✔ [7832/7920] Built TauCeti.Topology.FilledHull (2.8s)
+✔ [7834/7920] Built TauCeti.Analysis.SpecialFunctions.Exp.Deriv (6.5s)
+✔ [7836/7920] Built TauCeti.MeasureTheory.Measure.WithDensity (4.1s)
+✔ [7838/7920] Built PaperLib.NumberTheory.MultipleZeta.Duality (10s)
+✔ [7840/7920] Built TauCeti.Analysis.Normed.Module.FilledHull (4.6s)
+✔ [7842/7920] Built TauCeti.Analysis.Fourier.Monomial (5.9s)
+✔ [7844/7920] Built TauCeti.MeasureTheory.Measure.AddCircle (4.0s)
+✔ [7846/7920] Built PaperLib.Analysis.Complex.GrowthToolkit.HadamardPhragmen (13s)
+✔ [7848/7920] Built PaperLib.Analysis.SpecialFunctions.Hypergeometric.Gauss (7.8s)
+✔ [7850/7920] Built TauCeti.Analysis.Complex.ContinuousLog.Basic (2.8s)
+✔ [7852/7920] Built PaperLib.NumberTheory.MultipleZeta.MotivicEulerSum (11s)
+✔ [7854/7920] Built TauCeti.Analysis.SpecialFunctions.Gamma.Log (2.4s)
+✔ [7856/7920] Built TauCeti.Analysis.Fourier.AddCircle (4.1s)
+✔ [7858/7920] Built TauCeti.Analysis.Fourier.Uniqueness (2.9s)
+✔ [7860/7920] Built TauCeti.Analysis.SpecialFunctions.Gamma.Stirling.Basic (3.2s)
+✔ [7862/7920] Built PaperLib.NumberTheory.MultipleZeta.Regularization (17s)
+✔ [7864/7920] Built PaperLib.NumberTheory.MultipleZeta.OneTwoRecurrence (43s)
+✔ [7866/7920] Built PaperLib.Analysis.SpecialFunctions.Hypergeometric.Balanced (8.6s)
+✔ [7868/7920] Built PaperLib.NumberTheory.MultipleZeta.AlternatingEvenBlock (22s)
+✔ [7870/7920] Built PaperLib.NumberTheory.MultipleZeta.CubicZetaProduct (6.5s)
+✔ [7872/7920] Built PaperLib.Analysis.SpecialFunctions.Hypergeometric.ComplexSummation (12s)
+✔ [7874/7920] Built PaperLib.Analysis.SpecialFunctions.Hypergeometric.Dougall (7.2s)
+✔ [7876/7920] Built PaperLib.NumberTheory.MultipleZeta.OneTwoZeros (23s)
+✔ [7878/7920] Built PaperLib.NumberTheory.MultipleZeta.OneTwoEval (5.7s)
+✔ [7880/7920] Built PaperLib.NumberTheory.MultipleZeta.RegularizedAsymptotics (14s)
+✔ [7882/7920] Built PaperLib.NumberTheory.MultipleZeta.MotivicDescent (10s)
+✖ [7884/7920] Building Papers.arxiv_2309_06925.Basic (2.7s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2309_06925/Basic.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2309_06925/Basic.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2309_06925/Basic.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2309_06925/Basic.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2309_06925/Basic.setup.json --json
+error: Papers/arxiv_2309_06925/Basic.lean:85:21: Unknown identifier `motivicLiePiece`
+
+Note: It is not possible to treat `motivicLiePiece` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2309_06925/Basic.lean:85:40: Unknown identifier `MotivicEulerSum`
+
+Note: It is not possible to treat `MotivicEulerSum` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2309_06925/Basic.lean:86:2: Unknown identifier `motivicProjLie`
+error: Papers/arxiv_2309_06925/Basic.lean:87:10: Unknown identifier `motivicIterInt`
+error: Papers/arxiv_2309_06925/Basic.lean:104:6: Unknown identifier `motivicProjLie`
+
+Note: It is not possible to treat `motivicProjLie` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2309_06925/Basic.lean:105:14: Unknown identifier `motivicIterInt`
+
+Note: It is not possible to treat `motivicIterInt` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2309_06925/Basic.lean:140:4: Unknown identifier `motivicDeriv`
+
+Note: It is not possible to treat `motivicDeriv` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2309_06925/Basic.lean:143:8: Unknown identifier `motivicDeriv_iterInt`
+error: Papers/arxiv_2309_06925/Basic.lean:153:4: Unknown identifier `motivicIterInt`
+
+Note: It is not possible to treat `motivicIterInt` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2309_06925/Basic.lean:155:13: Unknown identifier `motivicIterInt`
+error: Papers/arxiv_2309_06925/Basic.lean:156:4: Unknown identifier `motivicIterInt_replicate_eq_zero`
+error: Papers/arxiv_2309_06925/Basic.lean:162:10: Unknown identifier `motivicIterInt_self`
+error: Papers/arxiv_2309_06925/Basic.lean:164:8: Unknown identifier `motivicIterInt_zero_neg`
+error: Papers/arxiv_2309_06925/Basic.lean:165:8: Unknown identifier `motivicIterInt_pos_zero`
+error: Papers/arxiv_2309_06925/Basic.lean:166:10: Unknown identifier `motivicIterInt_self`
+error: Papers/arxiv_2309_06925/Basic.lean:167:10: Unknown identifier `motivicIterInt_antisymm_eq_zero`
+error: Papers/arxiv_2309_06925/Basic.lean:168:8: Unknown identifier `motivicIterInt_neg_zero`
+error: Papers/arxiv_2309_06925/Basic.lean:170:10: Unknown identifier `motivicIterInt_antisymm_eq_zero`
+error: Papers/arxiv_2309_06925/Basic.lean:171:10: Unknown identifier `motivicIterInt_self`
+error: Papers/arxiv_2309_06925/Basic.lean:178:2: Unused tactic linter: `rw [cutTerm_def, hend]` does not change the goal.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+error: Papers/arxiv_2309_06925/Basic.lean:179:2: Unused tactic linter: `have hne : cutSub w r p ≠ [] :=
+  by
+  intro hnil
+  have hlen := length_cutSub_of_add_le hp
+  rw [hnil, List.length_nil] at hlen
+  omega` is never executed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+error: Papers/arxiv_2309_06925/Basic.lean:184:2: Unused tactic linter: `rw [motivicIterInt_self _ hne, map_zero, zero_tmul]` is never executed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+error: Papers/arxiv_2309_06925/Basic.lean:192:2: don't know how to synthesize placeholder
+context:
+r : ℕ
+hr : Odd r
+a₀ : LevelTwoLetter
+w : List LevelTwoLetter
+a₁ : LevelTwoLetter
+p : ℕ
+hp : p + r ≤ w.length
+hz : ∀ c ∈ cutSub w r p, c = LevelTwoLetter.zero
+hsub : cutSub w r p = List.replicate r LevelTwoLetter.zero
+⊢ cutTerm r a₀ w a₁ p = 0
+error: Papers/arxiv_2309_06925/Basic.lean:202:2: don't know how to synthesize placeholder
+context:
+r : ℕ
+hr : Odd r
+a₀ : LevelTwoLetter
+w : List LevelTwoLetter
+a₁ : LevelTwoLetter
+p : ℕ
+hp : p + r ≤ w.length
+hend : cutRight a₀ w a₁ r p = (cutLeft a₀ w a₁ p).negate
+hsym : LevelTwoLetter.negateWord (cutSub w r p).reverse = cutSub w r p
+hodd : Odd (cutSub w r p).length
+⊢ cutTerm r a₀ w a₁ p = 0
+error: Papers/arxiv_2309_06925/Basic.lean:206:0: stuck at solving universe constraint
+  max (?u.30 + 1) (?u.31 + 1) =?= max (?u.32 + 1) (?u.33 + 1)
+while trying to unify
+  CoeT.{max (?u.33 + 1) (?u.32 + 1), max (?u.31 + 1) (?u.30 + 1)}
+    (sorryAx.{(max (?u.33 + 1) (?u.32 + 1)) + 1} (Unit → Type (max ?u.33 ?u.32)) true
+      (Function.const Lean.Name ()
+        `Papers.arxiv_2309_06925.Basic.85.4.85.55.4.55._sorry._@.Papers.arxiv_2309_06925.Basic.3474912615._hygCtx._hyg.22))
+    x
+    (sorryAx.{(max (?u.31 + 1) (?u.30 + 1)) + 1} (Unit → Type (max ?u.31 ?u.30)) true
+      (Function.const Lean.Name ()
+        `Papers.arxiv_2309_06925.Basic.85.4.85.55.4.55._sorry._@.Papers.arxiv_2309_06925.Basic.3474912615._hygCtx._hyg.22)) : Type
+    (max 0 ?u.31 ?u.30)
+with
+  CoeT.{max (?u.32 + 1) (?u.33 + 1), max (?u.32 + 1) (?u.33 + 1)}
+    (sorryAx.{(max (?u.33 + 1) (?u.32 + 1)) + 1} (Unit → Type (max ?u.33 ?u.32)) true
+      (Function.const Lean.Name ()
+        `Papers.arxiv_2309_06925.Basic.85.4.85.55.4.55._sorry._@.Papers.arxiv_2309_06925.Basic.3474912615._hygCtx._hyg.22))
+    x
+    (sorryAx.{(max (?u.33 + 1) (?u.32 + 1)) + 1} (Unit → Type (max ?u.33 ?u.32)) true
+      (Function.const Lean.Name ()
+        `Papers.arxiv_2309_06925.Basic.85.4.85.55.4.55._sorry._@.Papers.arxiv_2309_06925.Basic.3474912615._hygCtx._hyg.22)) : Type
+    (max 0 ?u.32 ?u.33)
+error: Papers/arxiv_2309_06925/Basic.lean:218:0: stuck at solving universe constraint
+  max (?u.30 + 1) (?u.31 + 1) =?= max (?u.32 + 1) (?u.33 + 1)
+while trying to unify
+  CoeT.{max (?u.33 + 1) (?u.32 + 1), max (?u.31 + 1) (?u.30 + 1)}
+    (sorryAx.{(max (?u.33 + 1) (?u.32 + 1)) + 1} (Unit → Type (max ?u.33 ?u.32)) true
+      (Function.const Lean.Name ()
+        `Papers.arxiv_2309_06925.Basic.85.4.85.55.4.55._sorry._@.Papers.arxiv_2309_06925.Basic.3474912615._hygCtx._hyg.22))
+    x
+    (sorryAx.{(max (?u.31 + 1) (?u.30 + 1)) + 1} (Unit → Type (max ?u.31 ?u.30)) true
+      (Function.const Lean.Name ()
+        `Papers.arxiv_2309_06925.Basic.85.4.85.55.4.55._sorry._@.Papers.arxiv_2309_06925.Basic.3474912615._hygCtx._hyg.22)) : Type
+    (max 0 ?u.31 ?u.30)
+with
+  CoeT.{max (?u.32 + 1) (?u.33 + 1), max (?u.32 + 1) (?u.33 + 1)}
+    (sorryAx.{(max (?u.33 + 1) (?u.32 + 1)) + 1} (Unit → Type (max ?u.33 ?u.32)) true
+      (Function.const Lean.Name ()
+        `Papers.arxiv_2309_06925.Basic.85.4.85.55.4.55._sorry._@.Papers.arxiv_2309_06925.Basic.3474912615._hygCtx._hyg.22))
+    x
+    (sorryAx.{(max (?u.33 + 1) (?u.32 + 1)) + 1} (Unit → Type (max ?u.33 ?u.32)) true
+      (Function.const Lean.Name ()
+        `Papers.arxiv_2309_06925.Basic.85.4.85.55.4.55._sorry._@.Papers.arxiv_2309_06925.Basic.3474912615._hygCtx._hyg.22)) : Type
+    (max 0 ?u.32 ?u.33)
+error: Papers/arxiv_2309_06925/Basic.lean:299:4: Unknown identifier `motivicIterInt`
+
+Note: It is not possible to treat `motivicIterInt` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2309_06925/Basic.lean:300:17: Unknown identifier `motivicIterInt`
+
+Note: It is not possible to treat `motivicIterInt` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2309_06925/Basic.lean:301:12: Unknown identifier `motivicIterInt`
+error: Papers/arxiv_2309_06925/Basic.lean:302:4: Unknown identifier `motivicIterInt_replicate_eq_zero`
+error: Papers/arxiv_2309_06925/Basic.lean:303:14: Unknown identifier `motivicIterInt_mul_eq_shuffle`
+error: Papers/arxiv_2309_06925/Basic.lean:300:64: unsolved goals
+x : LevelTwoLetter
+h0 : sorry = 0
+⊢ sorry = -2 • sorry
+error: Papers/arxiv_2309_06925/Basic.lean:319:4: Unknown identifier `motivicMZV`
+
+Note: It is not possible to treat `motivicMZV` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2309_06925/Basic.lean:319:37: Unknown identifier `motivicZeta`
+
+Note: It is not possible to treat `motivicZeta` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2309_06925/Basic.lean:320:6: Unknown identifier `motivicMZV_eq_eulerSum`
+error: Papers/arxiv_2309_06925/Basic.lean:319:54: unsolved goals
+hk : ∀ c ∈ [2], 1 ≤ c
+⊢ sorry = -2 • sorry
+error: Papers/arxiv_2309_06925/Basic.lean:335:4: Unknown identifier `motivicProjLie`
+
+Note: It is not possible to treat `motivicProjLie` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2309_06925/Basic.lean:335:56: Unknown identifier `motivicProjLie`
+
+Note: It is not possible to treat `motivicProjLie` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2309_06925/Basic.lean:336:6: Unknown identifier `motivicMZV_one_two_eq`
+error: Papers/arxiv_2309_06925/Basic.lean:335:92: unsolved goals
+hk : ∀ c ∈ [2], 1 ≤ c
+⊢ sorry = -2 • sorry
+error: Papers/arxiv_2309_06925/Basic.lean:341:4: Unknown identifier `motivicEulerSum`
+
+Note: It is not possible to treat `motivicEulerSum` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2309_06925/Basic.lean:341:44: Unknown identifier `motivicEulerSum`
+
+Note: It is not possible to treat `motivicEulerSum` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2309_06925/Basic.lean:342:6: Unknown identifier `motivicEulerSum_eq_iterInt`
+error: Papers/arxiv_2309_06925/Basic.lean:341:74: unsolved goals
+⊢ sorry = -2 • sorry
+error: Papers/arxiv_2309_06925/Basic.lean:359:4: Unknown identifier `motivicDeriv`
+
+Note: It is not possible to treat `motivicDeriv` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2309_06925/Basic.lean:360:2: Unknown identifier `motivicDeriv_one_eq_zero_of_not_mem_neg_one`
+✔ [7900/7920] Built PaperLib.NumberTheory.MultipleZeta.ShuffleRegularization (7.7s)
+Some required targets logged failures:
+- Papers.arxiv_2309_06925.Basic
+error: build failed

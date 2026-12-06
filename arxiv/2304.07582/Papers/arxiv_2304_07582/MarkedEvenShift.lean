@@ -25,7 +25,7 @@ Finite Type on Locally Finite Groups* (`main.tex`,
 
 1. **Refutation of strong irreducibility for `evenShift` in general**: using the arbitrary-radius
    forcing patterns on `ThreeInvGroup` $= (\mathbb{Z}/2\mathbb{Z})^{*3}$ from
-   `Papers.«arxiv-2304.07582».EvenShiftForcing`, we prove
+   `Papers.arxiv_2304_07582.EvenShiftForcing`, we prove
    `¬ (evenShift ThreeInvGroup threeInvGenSet).IsStronglyIrreducible` and exhibit in every universe
    `u` an infinite finitely generated group `H : Type u` with finite symmetric generating set `S`
    not containing `1` whose even shift is sofic and not of finite type yet fails strong
@@ -45,27 +45,27 @@ Finite Type on Locally Finite Groups* (`main.tex`,
 
 ## Main declarations
 
-* `Papers.«arxiv-2304.07582».not_isStronglyIrreducible_evenShift_threeInvGroup` and
-  `Papers.«arxiv-2304.07582».exists_fg_infinite_group_evenShift_not_isStronglyIrreducible`:
+* `Papers.arxiv_2304_07582.not_isStronglyIrreducible_evenShift_threeInvGroup` and
+  `Papers.arxiv_2304_07582.exists_fg_infinite_group_evenShift_not_isStronglyIrreducible`:
   refutation of strong irreducibility for `evenShift ThreeInvGroup threeInvGenSet` and
   universe-polymorphic infinite finitely generated counterexample.
-* `Papers.«arxiv-2304.07582».isClosed_markedEvenShift_carrier`,
-  `Papers.«arxiv-2304.07582».markedEvenShift`, `Papers.«arxiv-2304.07582».markedEvenShift_def`,
-  `Papers.«arxiv-2304.07582».mem_markedEvenShift_iff`,
-  `Papers.«arxiv-2304.07582».const_inl_mem_markedEvenShift`,
-  `Papers.«arxiv-2304.07582».markedEvenShift_nonempty`,
-  `Papers.«arxiv-2304.07582».inr_comp_mem_markedEvenShift_iff`, and
-  `Papers.«arxiv-2304.07582».markedEvenShift_eq_of_mulCayley_eq`: definition and API of
+* `Papers.arxiv_2304_07582.isClosed_markedEvenShift_carrier`,
+  `Papers.arxiv_2304_07582.markedEvenShift`, `Papers.arxiv_2304_07582.markedEvenShift_def`,
+  `Papers.arxiv_2304_07582.mem_markedEvenShift_iff`,
+  `Papers.arxiv_2304_07582.const_inl_mem_markedEvenShift`,
+  `Papers.arxiv_2304_07582.markedEvenShift_nonempty`,
+  `Papers.arxiv_2304_07582.inr_comp_mem_markedEvenShift_iff`, and
+  `Papers.arxiv_2304_07582.markedEvenShift_eq_of_mulCayley_eq`: definition and API of
   `markedEvenShift H S`.
-* `Papers.«arxiv-2304.07582».markedEvenShift_isStronglyIrreducible`,
-  `Papers.«arxiv-2304.07582».not_markedEvenShift_isOfFiniteType`, and
-  `Papers.«arxiv-2304.07582».exists_isStronglyIrreducible_not_isOfFiniteType_of_not_isLocallyFinite`
-  : strong irreducibility, failure of finite type, and unconditional separation on
+* `Papers.arxiv_2304_07582.markedEvenShift_isStronglyIrreducible`,
+  `Papers.arxiv_2304_07582.not_markedEvenShift_isOfFiniteType`, and
+  `Papers.arxiv_2304_07582.exists_isStronglyIrreducible_not_isOfFiniteType_of_not_isLocallyFinite`:
+  strong irreducibility, failure of finite type, and unconditional separation on
   non-locally-finite groups.
-* `Papers.«arxiv-2304.07582».not_isLocallyFinite_multiplicative_int`,
-  `Papers.«arxiv-2304.07582».markedEvenShift_multiplicative_int_witness`,
-  `Papers.«arxiv-2304.07582».exists_isStronglyIrreducible_not_isOfFiniteType_multiplicative_int`,
-  and `Papers.«arxiv-2304.07582».markedEvenShift_multiplicative_zmod2_witness`: concrete
+* `Papers.arxiv_2304_07582.not_isLocallyFinite_multiplicative_int`,
+  `Papers.arxiv_2304_07582.markedEvenShift_multiplicative_int_witness`,
+  `Papers.arxiv_2304_07582.exists_isStronglyIrreducible_not_isOfFiniteType_multiplicative_int`,
+  and `Papers.arxiv_2304_07582.markedEvenShift_multiplicative_zmod2_witness`: concrete
   intended-domain witnesses on `Multiplicative ℤ` and `Multiplicative (ZMod 2)`.
 
 ## Source correspondence
@@ -74,8 +74,8 @@ Finite Type on Locally Finite Groups* (`main.tex`,
   - Section 4.1.1, line 867 (strong-irreducibility claim for `S_{\mathrm{even}}`): refuted by
     `not_isStronglyIrreducible_evenShift_threeInvGroup` and
     `exists_fg_infinite_group_evenShift_not_isStronglyIrreducible`.
-  - Section 4.1.1, lines 869--874 (`\ref{thmI}\ref{I:ir2} \implies \ref{thmI}\ref{I:lf}`): proved
-    unconditionally via `markedEvenShift`, `markedEvenShift_isStronglyIrreducible`,
+  - Section 4.1.1, Lemma 4.9 (Theorem I(d) => I(a), lines 869--874): proved unconditionally via
+    `markedEvenShift`, `markedEvenShift_isStronglyIrreducible`,
     `not_markedEvenShift_isOfFiniteType`, and
     `exists_isStronglyIrreducible_not_isOfFiniteType_of_not_isLocallyFinite`.
 
@@ -547,8 +547,7 @@ theorem not_isLocallyFinite_multiplicative_int :
 irreducible, and not of finite type. -/
 theorem markedEvenShift_multiplicative_int_witness :
     Nontrivial (Multiplicative ℤ) ∧
-    (markedEvenShift (Multiplicative ℤ) {Multiplicative.ofAdd (1 : ℤ)} :
-      Set (Multiplicative ℤ → Unit ⊕ Bool)).Nonempty ∧
+    (SetLike.coe (markedEvenShift (Multiplicative ℤ) {Multiplicative.ofAdd (1 : ℤ)})).Nonempty ∧
     (markedEvenShift (Multiplicative ℤ) {Multiplicative.ofAdd (1 : ℤ)}).IsStronglyIrreducible ∧
     ¬ (markedEvenShift (Multiplicative ℤ) {Multiplicative.ofAdd (1 : ℤ)}).IsOfFiniteType := by
   have _ : Infinite (Multiplicative ℤ) := Multiplicative.toAdd.infinite_iff.mpr inferInstance
@@ -580,12 +579,12 @@ theorem markedEvenShift_multiplicative_zmod2_witness :
     TauCeti.Group.IsLocallyFinite (Multiplicative (ZMod 2)) ∧
     (markedEvenShift (Multiplicative (ZMod 2)) {g₁}).IsStronglyIrreducible ∧
     (markedEvenShift (Multiplicative (ZMod 2)) {g₁}).IsOfFiniteType ∧
-    (fun _ : Multiplicative (ZMod 2) ↦ (Sum.inr true : Unit ⊕ Bool)) ∈
+    (fun _ : Multiplicative (ZMod 2) ↦ Sum.inr true) ∈
       markedEvenShift (Multiplicative (ZMod 2)) {g₁} ∧
     (fun g : Multiplicative (ZMod 2) ↦ if g = 1 then Sum.inr true else Sum.inl ()) ∈
       markedEvenShift (Multiplicative (ZMod 2)) {g₁} ∧
-    (fun g : Multiplicative (ZMod 2) ↦ if g = 1 then (Sum.inr true : Unit ⊕ Bool)
-      else Sum.inr false) ∉ markedEvenShift (Multiplicative (ZMod 2)) {g₁} ∧
+    (fun g : Multiplicative (ZMod 2) ↦ if g = 1 then Sum.inr true else Sum.inr false) ∉
+      markedEvenShift (Multiplicative (ZMod 2)) {g₁} ∧
     markedEvenShift (Multiplicative (ZMod 2)) {g₁} < ⊤ := by
   let G₂ := Multiplicative (ZMod 2); let g₁ : G₂ := Multiplicative.ofAdd (1 : ZMod 2)
   have hg₁_ne : g₁ ≠ 1 := by decide
@@ -594,57 +593,59 @@ theorem markedEvenShift_multiplicative_zmod2_witness :
   have htwo : ∀ g : G₂, g = 1 ∨ g = g₁ := by decide
   have hsft : (markedEvenShift G₂ {g₁}).IsOfFiniteType :=
     MulSubshift.HasWindow.isOfFiniteType (W := Finset.univ)
-      ⟨forbiddenPatterns (markedEvenShift G₂ {g₁} : Set (G₂ → Unit ⊕ Bool)),
+      ⟨forbiddenPatterns (SetLike.coe (markedEvenShift G₂ {g₁})),
         fun _ _ ↦ Finset.subset_univ _,
         (markedEvenShift G₂ {g₁}).ofForbidden_forbiddenPatterns.symm⟩
-  have hall_true : (fun _ : G₂ ↦ (Sum.inr true : Unit ⊕ Bool)) ∈ markedEvenShift G₂ {g₁} := by
+  have hall_true : (fun _ : G₂ ↦ Sum.inr true) ∈ markedEvenShift G₂ {g₁} := by
     rw [mem_markedEvenShift_iff]; intro C _ _
-    have hadj_ind : ((SimpleGraph.mulCayley (({g₁} : Finset G₂) : Set G₂)).induce
-        {h : G₂ | (Sum.inr true : Unit ⊕ Bool) = Sum.inr true}).Adj ⟨1, rfl⟩ ⟨g₁, rfl⟩ := hadj1
-    have hreach1 : ∀ w : {h : G₂ | (Sum.inr true : Unit ⊕ Bool) = Sum.inr true},
-        ((SimpleGraph.mulCayley (({g₁} : Finset G₂) : Set G₂)).induce
-          {h : G₂ | (Sum.inr true : Unit ⊕ Bool) = Sum.inr true}).Reachable ⟨1, rfl⟩ w := fun w ↦
-      (htwo w.1).elim (fun hw ↦ (show w = ⟨1, rfl⟩ from Subtype.ext hw) ▸ .rfl)
-        fun hw ↦ (show w = ⟨g₁, rfl⟩ from Subtype.ext hw) ▸ hadj_ind.reachable
     have hsupp : C.supp = Set.univ := Set.eq_univ_of_forall fun u ↦ by
       obtain ⟨w, rfl⟩ := C.exists_rep
-      exact (SimpleGraph.ConnectedComponent.mem_supp_iff _ _).mpr
-        (SimpleGraph.ConnectedComponent.sound ((hreach1 u).symm.trans (hreach1 w)))
-    have heq : {h : G₂ | (Sum.inr true : Unit ⊕ Bool) = Sum.inr true} = Set.univ := by ext; simp
-    rw [hsupp, Set.ncard_univ, Nat.card_coe_set_eq, heq, Set.ncard_univ,
-      Nat.card_congr Multiplicative.toAdd, Nat.card_zmod]
+      refine (SimpleGraph.ConnectedComponent.mem_supp_iff _ _).mpr
+        (SimpleGraph.ConnectedComponent.sound ?_)
+      rcases htwo u.1 with hu | hu <;> rcases htwo w.1 with hw | hw
+      · exact (show u = w from Subtype.ext (hu.trans hw.symm)) ▸ .rfl
+      · exact (show u = ⟨1, rfl⟩ from Subtype.ext hu) ▸
+          (show w = ⟨g₁, rfl⟩ from Subtype.ext hw) ▸
+          (show ((SimpleGraph.mulCayley (({g₁} : Finset G₂) : Set G₂)).induce _).Adj
+            ⟨1, rfl⟩ ⟨g₁, rfl⟩ from hadj1).reachable
+      · exact (show u = ⟨g₁, rfl⟩ from Subtype.ext hu) ▸
+          (show w = ⟨1, rfl⟩ from Subtype.ext hw) ▸
+          (show ((SimpleGraph.mulCayley (({g₁} : Finset G₂) : Set G₂)).induce _).Adj
+            ⟨1, rfl⟩ ⟨g₁, rfl⟩ from hadj1).symm.reachable
+      · exact (show u = w from Subtype.ext (hu.trans hw.symm)) ▸ .rfl
+    rw [hsupp, Set.ncard_univ, Nat.card_coe_set_eq,
+      show {h : G₂ | _ = _} = Set.univ from Set.eq_univ_of_forall fun _ ↦ rfl,
+      Set.ncard_univ, Nat.card_congr Multiplicative.toAdd, Nat.card_zmod]
     exact ⟨1, rfl⟩
   have hfree_mem :
       (fun g : G₂ ↦ if g = 1 then Sum.inr true else Sum.inl ()) ∈ markedEvenShift G₂ {g₁} := by
     rw [mem_markedEvenShift_iff]; intro C _ hno_inl; obtain ⟨u, hu⟩ := C.nonempty_supp
     have hu1 : u.1 = 1 := by
       by_contra hne
-      have hval : (if u.1 = 1 then (Sum.inr true : Unit ⊕ Bool) else Sum.inl ()) = Sum.inr true :=
-        u.2
+      have hval : (if u.1 = 1 then Sum.inr true else Sum.inl ()) = Sum.inr true := u.2
       rw [ite_eq_right hne] at hval; nomatch hval
     have hadj_u : (SimpleGraph.mulCayley (({g₁} : Finset G₂) : Set G₂)).Adj u.1 g₁ := by
       rw [hu1]; exact hadj1
     exact (hno_inl u hu g₁ hadj_u (ite_eq_right hg₁_ne)).elim
   have hodd_notMem :
-      (fun g : G₂ ↦ if g = 1 then (Sum.inr true : Unit ⊕ Bool) else Sum.inr false) ∉
+      (fun g : G₂ ↦ if g = 1 then Sum.inr true else Sum.inr false) ∉
         markedEvenShift G₂ {g₁} := by
     rw [mem_markedEvenShift_iff, not_forall]
-    let x_odd : G₂ → Unit ⊕ Bool := fun g ↦ if g = 1 then Sum.inr true else Sum.inr false
-    let u₀ : {h : G₂ | x_odd h = Sum.inr true} := ⟨1, rfl⟩
-    let C₀ := ((SimpleGraph.mulCayley (({g₁} : Finset G₂) : Set G₂)).induce
-      {h : G₂ | x_odd h = Sum.inr true}).connectedComponentMk u₀
-    have hsub : ∀ u : {h : G₂ | x_odd h = Sum.inr true}, u = u₀ := fun u ↦ Subtype.ext <| by
+    refine ⟨SimpleGraph.connectedComponentMk _ ⟨1, rfl⟩, fun h ↦ ?_⟩
+    have hcard_one : ∀ {V : Type} {Γ : SimpleGraph V} {u₀ : V},
+        (∀ u ∈ (Γ.connectedComponentMk u₀).supp, u = u₀) →
+        (Γ.connectedComponentMk u₀).supp.ncard = 1 := by
+      intro V Γ u₀ huniq
+      have hsupp : (Γ.connectedComponentMk u₀).supp = {u₀} :=
+        Set.eq_singleton_iff_unique_mem.mpr
+          ⟨SimpleGraph.ConnectedComponent.connectedComponentMk_mem, huniq⟩
+      rw [hsupp, Set.ncard_singleton]
+    have hev := h (Set.toFinite _) fun _ _ w _ ↦ by by_cases hw : w = 1 <;> simp [hw]
+    rw [hcard_one fun u _ ↦ Subtype.ext <| by
       by_contra hne
-      have hval :
-          (if u.1 = 1 then (Sum.inr true : Unit ⊕ Bool) else Sum.inr false) = Sum.inr true := u.2
-      rw [ite_eq_right hne] at hval; nomatch hval
-    have hsupp : C₀.supp = {u₀} := by
-      ext u; rw [mem_singleton_iff, hsub u]
-      exact ⟨fun _ ↦ rfl, fun _ ↦ SimpleGraph.ConnectedComponent.connectedComponentMk_mem⟩
-    refine ⟨C₀, fun h ↦ Nat.not_even_one ?_⟩
-    have hev := h (hsupp ▸ Set.finite_singleton u₀) fun _ _ w _ ↦ by
-      by_cases hw : w = 1 <;> simp [hw]
-    rwa [hsupp, Set.ncard_singleton] at hev
+      have hval : (if u.1 = 1 then Sum.inr true else Sum.inr false) = Sum.inr true := u.2
+      rw [ite_eq_right hne] at hval; nomatch hval] at hev
+    exact Nat.not_even_one hev
   exact ⟨inferInstance, TauCeti.Group.IsLocallyFinite.of_finite,
     markedEvenShift_isStronglyIrreducible G₂ {g₁}, hsft, hall_true, hfree_mem, hodd_notMem,
     lt_top_iff_ne_top.mpr fun htop ↦ hodd_notMem (htop ▸ MulSubshift.mem_top _)⟩

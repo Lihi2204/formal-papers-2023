@@ -31,19 +31,21 @@ This module formalizes Section 4 of Butler, Sasao, and Nagayama (`arXiv:2306.144
   * `numNoOneSymmetric n` ($2 F_n = 2 \, C(n + 1, \hat{1})$, `numNoOneSymmetric_eq_two_fib`),
   * `numCompositions n` ($C(n) = 2^{n - 1}$, `numCompositions_eq`), and
   * `numCompositionsNoOne n` ($C(n, \hat{1})$).
-* **Equation (1) (`\label{e1}`, `TOC_Submitted.tex:194`)**:
+* **Equation (1) (`TOC_Submitted.tex:194`)**:
   $T(z) = \frac{4z}{1 - 2z} = \sum_{n \ge 1} 2^{n + 1} z^n$ (`eq_1_T_gf_hasSum`,
-  `eq_1_T_fps`).
-* **Equations (2) and (3) (`\label{eq3}`, `\label{eq4}`, `TOC_Submitted.tex:229, 237`)**:
+  `eq_1_T_fps`), together with the unshifted $n \ge 0$ series $2 + T(z)$
+  (`eq_1_T_gf_hasSum_from_zero`).
+* **Equations (2) and (3) (`TOC_Submitted.tex:229, 237`)**:
   Chinn and Heubach's recurrence $C(n, \hat{1}) = 2 C(n - 1, \hat{1}) - C(n - 1, \hat{1}) +
   C(n - 2, \hat{1}) = C(n - 1, \hat{1}) + C(n - 2, \hat{1})$ for $n \ge 2$.
-* **Table 2 (`\label{tb60}`, `TOC_Submitted.tex:245-257`) & Equation (4) (`\label{e3}`, line 290)**:
+* **Table 2 (`TOC_Submitted.tex:245-257`) & Equation (4) (`TOC_Submitted.tex:290`)**:
   functional equation $N_{\hat{1}}(z) = 2z N_{\hat{1}}(z) + z^2 N_{\hat{1}}(z) - z N_{\hat{1}}(z) +
-  2z$ and closed form $N_{\hat{1}}(z) = \frac{2z}{1 - z - z^2}$ (`table2_NNoOne_fps`,
-  `eq_4_NNoOne_gf_hasSum`).
-* **Equation (5) (`\label{e3333}`, `TOC_Submitted.tex:297`)**:
+  2z$ and closed form $N_{\hat{1}}(z) = \frac{2z}{1 - z - z^2}$ on its full disk of convergence
+  $|z| < (\sqrt{5} - 1) / 2$ (`table2_NNoOne_fps`, `eq_4_NNoOne_gf_hasSum`).
+* **Equation (5) (`TOC_Submitted.tex:297`)**:
   $A(z) = T(z) - N_{\hat{1}}(z) = \frac{4z}{1 - 2z} - \frac{2z}{1 - z - z^2}$
-  (`eq_5_A_gf_eq`, `eq_5_A_gf_hasSum`, `hasFPowerSeriesOnBall_A_gf`).
+  (`eq_5_A_gf_eq`, `eq_5_A_gf_hasSum`, `eq_5_A_gf_hasSum_from_zero`,
+  `hasFPowerSeriesOnBall_A_gf`).
 -/
 
 public section
@@ -95,7 +97,7 @@ theorem numCompositions_eq (n : ℕ) : numCompositions n = 2 ^ (n - 1) := by
   exact (Fintype.card_congr ((compositionEquiv n).trans (compositionAsSetEquiv n))).trans
     (by simp)
 
-/-- **Equation (2) (`\label{eq3}`, `TOC_Submitted.tex:229`, `\cite{chi03}`)**: inclusion-exclusion
+/-- **Equation (2) (`TOC_Submitted.tex:229`, Chinn–Heubach 2003)**: inclusion-exclusion
 recurrence $C(n, \hat{1}) = 2 C(n - 1, \hat{1}) - C(n - 1, \hat{1}) + C(n - 2, \hat{1})$ for all
 $n \ge 2$. -/
 theorem eq_2_chinn_heubach {n : ℕ} (hn : 2 ≤ n) :
@@ -106,7 +108,7 @@ theorem eq_2_chinn_heubach {n : ℕ} (hn : 2 ≤ n) :
   unfold numCompositionsNoOne
   omega
 
-/-- **Equation (3) (`\label{eq4}`, `TOC_Submitted.tex:237`)**: simplified Fibonacci recurrence
+/-- **Equation (3) (`TOC_Submitted.tex:237`)**: simplified Fibonacci recurrence
 $C(n, \hat{1}) = C(n - 1, \hat{1}) + C(n - 2, \hat{1})$ for all $n \ge 2$. -/
 theorem eq_3_chinn_heubach {n : ℕ} (hn : 2 ≤ n) :
     numCompositionsNoOne n =
@@ -157,24 +159,40 @@ theorem numMaxSensitivitySymmetric_add_numNoOneSymmetric (n : ℕ) :
   rw [numMaxSensitivitySymmetric_eq]
   omega
 
+/-- Zero-variable boundary counts: on $n = 0$ variables, both constant Boolean functions are
+symmetric with sensitivity $0 = n$, so `numSymmetric 0 = 2`, `numNoOneSymmetric 0 = 0`, and
+`numMaxSensitivitySymmetric 0 = 2` (whereas the $n \ge 1$ generating functions in Equations (1) and
+(5) have constant term $0$). -/
+theorem numSymmetric_zero : numSymmetric 0 = 2 := by
+  simp [numSymmetric_eq]
+
+/-- Zero-variable count for `numNoOneSymmetric`: `numNoOneSymmetric 0 = 0`. -/
+theorem numNoOneSymmetric_zero : numNoOneSymmetric 0 = 0 := by
+  simp [numNoOneSymmetric_eq_two_fib]
+
+/-- Zero-variable count for `numMaxSensitivitySymmetric`: `numMaxSensitivitySymmetric 0 = 2`. -/
+theorem numMaxSensitivitySymmetric_zero : numMaxSensitivitySymmetric 0 = 2 := by
+  simp [numMaxSensitivitySymmetric_eq]
+
 /-! ### 2. Formal Power Series Identities (`ℤ⟦X⟧`) -/
 
 /-- Formal power series $T_{\mathrm{fps}}(X) = \sum_{n \ge 1} 2^{n + 1} X^n \in \mathbb{Z}\llbracket
-X \rrbracket$. -/
+X \rrbracket$ (`TOC_Submitted.tex:194`), with constant term $0$ per the $n \ge 1$ convention
+$4z + 8z^2 + 16z^3 + \cdots$. -/
 def T_fps : PowerSeries ℤ :=
   PowerSeries.mk fun n ↦ if n = 0 then 0 else (2 ^ (n + 1) : ℤ)
 
 /-- Formal power series $N_{\hat{1}, \mathrm{fps}}(X) = \sum_{n \ge 0} 2 F_n X^n \in
-\mathbb{Z}\llbracket X \rrbracket$. -/
+\mathbb{Z}\llbracket X \rrbracket$ (with $2 F_0 = 0$). -/
 def NNoOne_fps : PowerSeries ℤ :=
   PowerSeries.mk fun n ↦ (2 * Nat.fib n : ℤ)
 
 /-- Formal power series $A_{\mathrm{fps}}(X) = T_{\mathrm{fps}}(X) - N_{\hat{1}, \mathrm{fps}}(X)
-\in \mathbb{Z}\llbracket X \rrbracket$. -/
+= \sum_{n \ge 1} a_n X^n \in \mathbb{Z}\llbracket X \rrbracket$ (`TOC_Submitted.tex:297`). -/
 def A_fps : PowerSeries ℤ :=
   T_fps - NNoOne_fps
 
-/-- **Equation (1) (`\label{e1}`, formal power series form)**:
+/-- **Equation (1) (`TOC_Submitted.tex:194`, formal power series form)**:
 $T_{\mathrm{fps}}(X) \cdot (1 - 2 X) = 4 X$ in $\mathbb{Z}\llbracket X \rrbracket$. -/
 theorem eq_1_T_fps :
     T_fps * (1 - 2 * PowerSeries.X) = 4 * PowerSeries.X := by
@@ -198,7 +216,7 @@ theorem eq_1_T_fps :
     have hp : (2 : ℤ) ^ (m + 2 + 1) = 2 * (2 : ℤ) ^ (m + 1 + 1) := by ring
     linarith
 
-/-- **Table 2 (`\label{tb60}`, `TOC_Submitted.tex:249-255`, formal power series form)**:
+/-- **Table 2 (`TOC_Submitted.tex:249-255`, formal power series form)**:
 $N_{\hat{1}}(X) = 2 X N_{\hat{1}}(X) + X^2 N_{\hat{1}}(X) - X N_{\hat{1}}(X) + 2 X$, including the
 initial condition at $n = 1$ (`NNoOne_fps` coefficient $2 F_1 = 2$). -/
 theorem table2_NNoOne_fps :
@@ -218,11 +236,26 @@ theorem table2_NNoOne_fps :
       _ = 2 * PowerSeries.X := by rw [hfib]
   linear_combination hmul
 
-/-- **Equation (4) (`\label{e3}`, formal power series form)**:
+/-- **Equation (4) (`TOC_Submitted.tex:290`, formal power series form)**:
 $N_{\hat{1}, \mathrm{fps}}(X) \cdot (1 - X - X^2) = 2 X$ in $\mathbb{Z}\llbracket X \rrbracket$. -/
 theorem eq_4_NNoOne_fps :
     NNoOne_fps * (1 - PowerSeries.X - PowerSeries.X ^ 2) = 2 * PowerSeries.X := by
   linear_combination table2_NNoOne_fps
+
+/-- Constant term of `T_fps` is $0$ (consistent with `T(z) = 4z / (1 - 2z)` at `z = 0`). -/
+theorem coeff_T_fps_zero : PowerSeries.coeff 0 T_fps = 0 := by
+  simp [T_fps]
+
+/-- Positive-index coefficients of `T_fps` equal `numSymmetric n` ($2^{n + 1}$). -/
+theorem coeff_T_fps_pos {n : ℕ} (hn : 1 ≤ n) :
+    PowerSeries.coeff n T_fps = (numSymmetric n : ℤ) := by
+  have hne : n ≠ 0 := by omega
+  simp [T_fps, hne, numSymmetric_eq]
+
+/-- Constant term of `A_fps` is $0$ (consistent with `A(z) = 4z/(1-2z) - 2z/(1-z-z^2)` at
+`z = 0`, whereas `numMaxSensitivitySymmetric 0 = 2`). -/
+theorem coeff_A_fps_zero : PowerSeries.coeff 0 A_fps = 0 := by
+  simp [A_fps, T_fps, NNoOne_fps]
 
 /-- Positive-index coefficients of `A_fps` equal `numMaxSensitivitySymmetric n` ($a_n$). -/
 theorem coeff_A_fps_pos {n : ℕ} (hn : 1 ≤ n) :
@@ -236,17 +269,20 @@ theorem coeff_A_fps_pos {n : ℕ} (hn : 1 ≤ n) :
   simp only [map_sub, PowerSeries.coeff_mk, hne, ↓reduceIte, numMaxSensitivitySymmetric_eq]
   rw [Nat.cast_sub hle, Nat.cast_pow, Nat.cast_ofNat, Nat.cast_mul, Nat.cast_ofNat]
 
-/-! ### 3. Analytic Generating Functions on $|z| < 1 / 2$ (Equations (1), (4), (5)) -/
+/-! ### 3. Analytic Generating Functions (Equations (1), (4), (5)) -/
 
-/-- Complex coefficient sequence of $T(z) = \sum_{n \ge 1} 2^{n + 1} z^n$. -/
+/-- Complex coefficient sequence of $T(z) = \sum_{n \ge 1} 2^{n + 1} z^n$
+(`TOC_Submitted.tex:194`), zeroing out $n = 0$ to match $4z / (1 - 2z)$ at $z = 0$. -/
 noncomputable def ogfCoeffT (n : ℕ) : ℂ :=
   if n = 0 then 0 else (numSymmetric n : ℂ)
 
-/-- Complex coefficient sequence of $N_{\hat{1}}(z) = \sum_{n \ge 0} 2 F_n z^n$. -/
+/-- Complex coefficient sequence of $N_{\hat{1}}(z) = \sum_{n \ge 0} 2 F_n z^n$
+(`TOC_Submitted.tex:290`). -/
 noncomputable def ogfCoeffNNoOne (n : ℕ) : ℂ :=
   (numNoOneSymmetric n : ℂ)
 
-/-- Complex coefficient sequence of $A(z) = \sum_{n \ge 1} a_n z^n$. -/
+/-- Complex coefficient sequence of $A(z) = \sum_{n \ge 1} a_n z^n$ (`TOC_Submitted.tex:297`),
+zeroing out $n = 0$ to match $4z / (1 - 2z) - 2z / (1 - z - z^2)$ at $z = 0$. -/
 noncomputable def ogfCoeffA (n : ℕ) : ℂ :=
   if n = 0 then 0 else (numMaxSensitivitySymmetric n : ℂ)
 
@@ -269,27 +305,41 @@ noncomputable def NNoOne_gf (z : ℂ) : ℂ :=
 noncomputable def A_gf (z : ℂ) : ℂ :=
   4 * z / (1 - 2 * z) - 2 * z / (1 - z - z ^ 2)
 
-/-- **Equation (5) (`\label{e3333}`, `TOC_Submitted.tex:200, 297`)**: $A(z) = T(z) -
-N_{\hat{1}}(z)$. -/
+/-- **Equation (5) (`TOC_Submitted.tex:200, 297`)**: $A(z) = T(z) - N_{\hat{1}}(z)$. -/
 theorem eq_5_A_gf_eq (z : ℂ) : A_gf z = T_gf z - NNoOne_gf z := by
   rfl
+
+/-- On the open disk $|z| < (\sqrt{5} - 1) / 2$, the denominator $1 - z - z^2$ of
+$N_{\hat{1}}(z)$ is nonzero (`|z + z^2| < 1`). -/
+theorem one_sub_sub_sq_ne_zero_of_norm_lt_inv_goldenRatio {z : ℂ}
+    (hz : ‖z‖ < (Real.sqrt 5 - 1) / 2) : 1 - z - z ^ 2 ≠ 0 := by
+  intro h0
+  have heq : z + z ^ 2 = 1 := by linear_combination -h0
+  let r : ℝ := (Real.sqrt 5 - 1) / 2
+  have hsq5 : Real.sqrt 5 ^ 2 = 5 := Real.sq_sqrt (by norm_num)
+  have hr_eq : r + r ^ 2 = 1 := by
+    dsimp [r]
+    nlinarith [hsq5]
+  have hz_lt : ‖z‖ < r := hz
+  have hnorm_sq : ‖z‖ ^ 2 < r ^ 2 := by nlinarith [norm_nonneg z]
+  have hnorm : ‖z + z ^ 2‖ < 1 := by
+    calc
+      ‖z + z ^ 2‖ ≤ ‖z‖ + ‖z ^ 2‖ := norm_add_le _ _
+      _ = ‖z‖ + ‖z‖ ^ 2 := by rw [norm_pow]
+      _ < r + r ^ 2 := by linarith
+      _ = 1 := hr_eq
+  rw [heq, norm_one] at hnorm
+  exact lt_irrefl 1 hnorm
 
 /-- On the closed disk $|z| \le 1 / 2$, the denominator $1 - z - z^2$ of $N_{\hat{1}}(z)$ is
 nonzero (`|z + z^2| ≤ 3 / 4 < 1`). -/
 theorem one_sub_sub_sq_ne_zero_of_norm_le_half {z : ℂ} (hz : ‖z‖ ≤ 1 / 2) :
     1 - z - z ^ 2 ≠ 0 := by
-  intro h0
-  have heq : z + z ^ 2 = 1 := by linear_combination -h0
-  have hnorm : ‖z + z ^ 2‖ ≤ 3 / 4 := by
-    calc
-      ‖z + z ^ 2‖ ≤ ‖z‖ + ‖z ^ 2‖ := norm_add_le _ _
-      _ = ‖z‖ + ‖z‖ ^ 2 := by rw [norm_pow]
-      _ ≤ 1 / 2 + (1 / 2) ^ 2 := by nlinarith [norm_nonneg z]
-      _ = 3 / 4 := by norm_num
-  rw [heq, norm_one] at hnorm
-  norm_num at hnorm
+  have hsq5 : Real.sqrt 5 ^ 2 = 5 := Real.sq_sqrt (by norm_num)
+  have hsqrt5_gt : 2 < Real.sqrt 5 := by nlinarith [Real.sqrt_nonneg 5]
+  exact one_sub_sub_sq_ne_zero_of_norm_lt_inv_goldenRatio (by linarith)
 
-/-- **Table 2 (`\label{tb60}`, analytic form)**: for every $z \in \mathbb{C}$ with
+/-- **Table 2 (`TOC_Submitted.tex:245-257`, analytic form)**: for every $z \in \mathbb{C}$ with
 $1 - z - z^2 \ne 0$, $N_{\hat{1}}(z) = 2z N_{\hat{1}}(z) + z^2 N_{\hat{1}}(z) - z N_{\hat{1}}(z) +
 2z$. -/
 theorem table2_NNoOne_gf {z : ℂ} (hz : 1 - z - z ^ 2 ≠ 0) :
@@ -298,7 +348,7 @@ theorem table2_NNoOne_gf {z : ℂ} (hz : 1 - z - z ^ 2 ≠ 0) :
   field_simp
   ring
 
-/-- **Equation (1) (`\label{e1}`, `TOC_Submitted.tex:194`)**: for every $z \in \mathbb{C}$ in the
+/-- **Equation (1) (`TOC_Submitted.tex:194`)**: for every $z \in \mathbb{C}$ in the
 disk $|z| < 1 / 2$, $\sum_{n = 0}^\infty \mathrm{ogfCoeffT}(n) \, z^n = \frac{4z}{1 - 2z}$. -/
 theorem eq_1_T_gf_hasSum {z : ℂ} (hz : ‖z‖ < 1 / 2) :
     HasSum (fun n : ℕ ↦ ogfCoeffT n * z ^ n) (T_gf z) := by
@@ -316,17 +366,42 @@ theorem eq_1_T_gf_hasSum {z : ℂ} (hz : ‖z‖ < 1 / 2) :
   rw [mul_pow]
   ring
 
-private lemma fib_le_two_pow (n : ℕ) : Nat.fib n ≤ 2 ^ n := by
+/-- Unshifted $n \ge 0$ version of Equation (1): including the two $0$-variable symmetric Boolean
+functions shifts the sum by $2$, giving $\sum_{n = 0}^\infty 2^{n + 1} z^n = 2 + T(z)$ on
+$|z| < 1 / 2$. -/
+theorem eq_1_T_gf_hasSum_from_zero {z : ℂ} (hz : ‖z‖ < 1 / 2) :
+    HasSum (fun n : ℕ ↦ (numSymmetric n : ℂ) * z ^ n) (2 + T_gf z) := by
+  have hsum := (hasSum_ite_eq 0 (2 : ℂ)).add (eq_1_T_gf_hasSum hz)
+  refine hsum.congr_fun fun n ↦ ?_
+  rcases eq_or_ne n 0 with rfl | hn0
+  · simp [numSymmetric_zero, ogfCoeffT]
+  · simp [ogfCoeffT, hn0]
+
+private lemma fib_le_goldenRatio_pow (n : ℕ) :
+    (Nat.fib n : ℝ) ≤ ((1 + Real.sqrt 5) / 2) ^ n := by
+  let φ : ℝ := (1 + Real.sqrt 5) / 2
+  have hsq5 : Real.sqrt 5 ^ 2 = 5 := Real.sq_sqrt (by norm_num)
+  have hsqrt5_gt1 : 1 < Real.sqrt 5 := by nlinarith [Real.sqrt_nonneg 5]
+  have hφ_ge1 : 1 ≤ φ := by
+    dsimp [φ]
+    linarith
+  have hφ_sq : φ ^ 2 = φ + 1 := by
+    dsimp [φ]
+    nlinarith [hsq5]
   induction n using Nat.strongRecOn with
   | ind n ih =>
     rcases n with _ | _ | m
     · simp
-    · simp
-    · rw [Nat.fib_add_two]
+    · simpa [φ] using hφ_ge1
+    · rw [Nat.fib_add_two, Nat.cast_add]
       have h0 := ih m (by omega)
       have h1 := ih (m + 1) (by omega)
-      have hp : 2 ^ m + 2 ^ (m + 1) ≤ 2 ^ (m + 2) := by ring_nf; omega
-      omega
+      calc
+        (Nat.fib m : ℝ) + (Nat.fib (m + 1) : ℝ)
+            ≤ φ ^ m + φ ^ (m + 1) := add_le_add h0 h1
+        _ = φ ^ m * (1 + φ) := by ring
+        _ = φ ^ m * φ ^ 2 := by rw [add_comm 1 φ, ← hφ_sq]
+        _ = φ ^ (m + 2) := by ring
 
 private lemma fib_partial_sum_telescoping (z : ℂ) (N : ℕ) :
     (1 - z - z ^ 2) * (∑ n ∈ Finset.range (N + 2), (Nat.fib n : ℂ) * z ^ n) =
@@ -342,16 +417,27 @@ private lemma fib_partial_sum_telescoping (z : ℂ) (N : ℕ) :
     rw [hfib]
     ring
 
-/-- **Equation (4) (`\label{e3}`, `TOC_Submitted.tex:290`)**: for every $z \in \mathbb{C}$ with
-$|z| < 1 / 2$, $\sum_{n = 0}^\infty \mathrm{ogfCoeffNNoOne}(n) \, z^n = \frac{2z}{1 - z - z^2}$. -/
-theorem eq_4_NNoOne_gf_hasSum {z : ℂ} (hz : ‖z‖ < 1 / 2) :
+/-- **Equation (4) (`TOC_Submitted.tex:290`)**: for every $z \in \mathbb{C}$ in the full open
+disk of convergence $|z| < (\sqrt{5} - 1) / 2$,
+$\sum_{n = 0}^\infty \mathrm{ogfCoeffNNoOne}(n) \, z^n = \frac{2z}{1 - z - z^2}$. -/
+theorem eq_4_NNoOne_gf_hasSum {z : ℂ} (hz : ‖z‖ < (Real.sqrt 5 - 1) / 2) :
     HasSum (fun n : ℕ ↦ ogfCoeffNNoOne n * z ^ n) (NNoOne_gf z) := by
-  have h2z : 2 * ‖z‖ < 1 := by linarith
+  let φ : ℝ := (1 + Real.sqrt 5) / 2
+  have hsq5 : Real.sqrt 5 ^ 2 = 5 := Real.sq_sqrt (by norm_num)
+  have hφ_pos : 0 < φ := by
+    dsimp [φ]
+    nlinarith [Real.sqrt_nonneg 5]
+  have hprod : φ * ((Real.sqrt 5 - 1) / 2) = 1 := by
+    dsimp [φ]
+    nlinarith [hsq5]
+  have hφz : φ * ‖z‖ < 1 := by
+    calc
+      φ * ‖z‖ < φ * ((Real.sqrt 5 - 1) / 2) := mul_lt_mul_of_pos_left hz hφ_pos
+      _ = 1 := hprod
   have hsumm_fib : Summable (fun n : ℕ ↦ (Nat.fib n : ℂ) * z ^ n) := by
-    refine Summable.of_norm_bounded (summable_geometric_of_lt_one (by positivity) h2z) fun n ↦ ?_
+    refine Summable.of_norm_bounded (summable_geometric_of_lt_one (by positivity) hφz) fun n ↦ ?_
     rw [norm_mul, RCLike.norm_natCast, norm_pow, mul_pow]
-    exact mul_le_mul_of_nonneg_right (by exact_mod_cast fib_le_two_pow n)
-      (pow_nonneg (norm_nonneg z) n)
+    exact mul_le_mul_of_nonneg_right (fib_le_goldenRatio_pow n) (pow_nonneg (norm_nonneg z) n)
   let S : ℂ := ∑' n : ℕ, (Nat.fib n : ℂ) * z ^ n
   have hS : HasSum (fun n : ℕ ↦ (Nat.fib n : ℂ) * z ^ n) S := hsumm_fib.hasSum
   have hterm0 : Tendsto (fun n : ℕ ↦ (Nat.fib n : ℂ) * z ^ n) atTop (𝓝 0) :=
@@ -382,7 +468,7 @@ theorem eq_4_NNoOne_gf_hasSum {z : ℂ} (hz : ‖z‖ < 1 / 2) :
       atTop (𝓝 z) :=
     hrhs.congr fun N ↦ (fib_partial_sum_telescoping z N).symm
   have hmul_eq : (1 - z - z ^ 2) * S = z := tendsto_nhds_unique hlhs htel
-  have hden_ne : 1 - z - z ^ 2 ≠ 0 := one_sub_sub_sq_ne_zero_of_norm_le_half hz.le
+  have hden_ne : 1 - z - z ^ 2 ≠ 0 := one_sub_sub_sq_ne_zero_of_norm_lt_inv_goldenRatio hz
   have h2S : 2 * S = NNoOne_gf z := by
     unfold NNoOne_gf
     rw [eq_div_iff hden_ne]
@@ -394,13 +480,16 @@ theorem eq_4_NNoOne_gf_hasSum {z : ℂ} (hz : ‖z‖ < 1 / 2) :
   push_cast
   ring
 
-/-- **Equation (5) (`\label{e3333}`, `TOC_Submitted.tex:297`)**: for every $z \in \mathbb{C}$ with
+/-- **Equation (5) (`TOC_Submitted.tex:297`)**: for every $z \in \mathbb{C}$ with
 $|z| < 1 / 2$, $\sum_{n = 0}^\infty \mathrm{ogfCoeffA}(n) \, z^n = \frac{4z}{1 - 2z} -
 \frac{2z}{1 - z - z^2}$. -/
 theorem eq_5_A_gf_hasSum {z : ℂ} (hz : ‖z‖ < 1 / 2) :
     HasSum (fun n : ℕ ↦ ogfCoeffA n * z ^ n) (A_gf z) := by
+  have hsq5 : Real.sqrt 5 ^ 2 = 5 := Real.sq_sqrt (by norm_num)
+  have hsqrt5_gt2 : 2 < Real.sqrt 5 := by nlinarith [Real.sqrt_nonneg 5]
+  have hz_phi : ‖z‖ < (Real.sqrt 5 - 1) / 2 := by linarith
   rw [eq_5_A_gf_eq]
-  refine ((eq_1_T_gf_hasSum hz).sub (eq_4_NNoOne_gf_hasSum hz)).congr_fun fun n ↦ ?_
+  refine ((eq_1_T_gf_hasSum hz).sub (eq_4_NNoOne_gf_hasSum hz_phi)).congr_fun fun n ↦ ?_
   rcases eq_or_ne n 0 with rfl | hn0
   · simp [ogfCoeffA, ogfCoeffT, ogfCoeffNNoOne, numNoOneSymmetric_eq_two_fib]
   · simp only [ogfCoeffA, ogfCoeffT, ogfCoeffNNoOne, hn0, ↓reduceIte]
@@ -411,6 +500,17 @@ theorem eq_5_A_gf_hasSum {z : ℂ} (hz : ‖z‖ < 1 / 2) :
           (numSymmetric n : ℂ) := by exact_mod_cast hpart
       linear_combination this
     rw [hcast, sub_mul]
+
+/-- Unshifted $n \ge 0$ version of Equation (5): including the two $0$-variable symmetric Boolean
+functions of sensitivity $0$ ($a_0 = 2$) shifts the sum by $2$, giving
+$\sum_{n = 0}^\infty a_n z^n = 2 + A(z)$ on $|z| < 1 / 2$. -/
+theorem eq_5_A_gf_hasSum_from_zero {z : ℂ} (hz : ‖z‖ < 1 / 2) :
+    HasSum (fun n : ℕ ↦ (numMaxSensitivitySymmetric n : ℂ) * z ^ n) (2 + A_gf z) := by
+  have hsum := (hasSum_ite_eq 0 (2 : ℂ)).add (eq_5_A_gf_hasSum hz)
+  refine hsum.congr_fun fun n ↦ ?_
+  rcases eq_or_ne n 0 with rfl | hn0
+  · simp [numMaxSensitivitySymmetric_zero, ogfCoeffA]
+  · simp [ogfCoeffA, hn0]
 
 private lemma hasFPowerSeriesOnBall_of_hasSum_ball {f : ℂ → ℂ} {c : ℕ → ℂ} {r : ℝ} (hr : 0 < r)
     (hsum : ∀ z : ℂ, ‖z‖ < r → HasSum (fun n : ℕ ↦ c n * z ^ n) (f z)) :
@@ -437,6 +537,15 @@ private lemma hasFPowerSeriesOnBall_of_hasSum_ball {f : ℂ → ℂ} {c : ℕ �
     rw [zero_add]
     refine (hsum y hy_lt).congr_fun fun n ↦ ?_
     simp [FormalMultilinearSeries.ofScalars]
+
+/-- `HasFPowerSeriesOnBall` representation of $N_{\hat{1}}(z)$ on its full disk of convergence
+$|z| < (\sqrt{5} - 1) / 2$. -/
+theorem hasFPowerSeriesOnBall_NNoOne_gf :
+    HasFPowerSeriesOnBall NNoOne_gf (.ofScalars ℂ ogfCoeffNNoOne) 0
+      (ENNReal.ofReal ((Real.sqrt 5 - 1) / 2)) := by
+  have hsq5 : Real.sqrt 5 ^ 2 = 5 := Real.sq_sqrt (by norm_num)
+  have hpos : 0 < (Real.sqrt 5 - 1) / 2 := by nlinarith [Real.sqrt_nonneg 5]
+  exact hasFPowerSeriesOnBall_of_hasSum_ball hpos fun _ hz ↦ eq_4_NNoOne_gf_hasSum hz
 
 /-- `HasFPowerSeriesOnBall` representation of $A(z)$ on $|z| < 1 / 2$, feeding directly into
 Section 5's algebraic singularity analysis. -/
@@ -482,5 +591,9 @@ theorem A_gf_eq_neg_NNoOne_add_pole (z : ℂ) :
   have hdiv : 1 - z / (1 / 2 : ℂ) = 1 - 2 * z := by ring
   rw [hdiv]
   ring
+
+attribute [nolint defsWithUnderscore]
+  numSymmetric numMaxSensitivitySymmetric numNoOneSymmetric numCompositions numCompositionsNoOne
+  T_fps NNoOne_fps A_fps ogfCoeffT ogfCoeffNNoOne ogfCoeffA T_gf NNoOne_gf A_gf
 
 end Papers.arxiv_2306_14401

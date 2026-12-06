@@ -70,6 +70,7 @@ theorem IsConstrainedFeasible.isRateFeasible {N activeCount : ℕ} {σSq pMax R 
 
 /-- Two-level slot power allocation (`pMax` on `0 .. nMax - 1`, `pMid` on
 `nMax .. nMax + nMid - 1`, and `0` elsewhere). -/
+@[nolint defsWithUnderscore]
 def twoLevelAlloc (N nMax nMid : ℕ) (pMax pMid : ℝ) : Fin N → ℝ :=
   fun n ↦ if n.1 < nMax then pMax else if n.1 < nMax + nMid then pMid else 0
 
@@ -191,6 +192,7 @@ theorem avgConsPower_clamped_eq_unconstrainedSlotCost {N nMax nRem k : ℕ}
 
 /-- Recursive loop for the iterative peak-clipping procedure, indexed by remaining un-clamped
 slot count `nRem`, returning `(nMax, kRem, qRem)`. -/
+@[nolint defsWithUnderscore]
 def algMaxLoop (T p0 γ σSq alpha pMax : ℝ) (eSleep : ℝ → ℝ) : ℕ → ℕ → ℝ → ℕ × ℕ × ℝ
   | 0, nMax, _ => (nMax, 0, 0)
   | nRem + 1, nMax, rRem =>
@@ -223,6 +225,7 @@ theorem algMaxLoop_succ_of_pos (T p0 γ σSq alpha pMax : ℝ) (eSleep : ℝ →
   dsimp only; rw [algMaxLoop, ite_eq_right_iff.mpr fun h ↦ absurd h (not_le.mpr hr)]
 
 /-- Output triple `(nMax, kRem, qRem)` of the iterative peak-clipping procedure at `(N, 0, R)`. -/
+@[nolint defsWithUnderscore]
 def algMaxResult (N : ℕ) (T p0 γ σSq alpha pMax R : ℝ) (eSleep : ℝ → ℝ) : ℕ × ℕ × ℝ :=
   algMaxLoop T p0 γ σSq alpha pMax eSleep N 0 R
 
@@ -232,6 +235,7 @@ theorem algMaxResult_def (N : ℕ) (T p0 γ σSq alpha pMax R : ℝ) (eSleep : �
       algMaxLoop T p0 γ σSq alpha pMax eSleep N 0 R := by rfl
 
 /-- Total active-slot count `kRem + nMax` produced by the iterative peak-clipping procedure. -/
+@[nolint defsWithUnderscore]
 def algMaxActiveCount (N : ℕ) (T p0 γ σSq alpha pMax R : ℝ) (eSleep : ℝ → ℝ) : ℕ :=
   (algMaxResult N T p0 γ σSq alpha pMax R eSleep).2.1 +
     (algMaxResult N T p0 γ σSq alpha pMax R eSleep).1
@@ -243,6 +247,7 @@ theorem algMaxActiveCount_def (N : ℕ) (T p0 γ σSq alpha pMax R : ℝ) (eSlee
         (algMaxResult N T p0 γ σSq alpha pMax R eSleep).1 := by rfl
 
 /-- Slot power vector produced by the iterative peak-clipping procedure. -/
+@[nolint defsWithUnderscore]
 def algMaxAlloc (N : ℕ) (T p0 γ σSq alpha pMax R : ℝ) (eSleep : ℝ → ℝ) : Fin N → ℝ :=
   let res := algMaxResult N T p0 γ σSq alpha pMax R eSleep
   twoLevelAlloc N res.2.1 res.1 res.2.2 pMax
@@ -254,6 +259,7 @@ theorem algMaxAlloc_def (N : ℕ) (T p0 γ σSq alpha pMax R : ℝ) (eSleep : �
       twoLevelAlloc N res.2.1 res.1 res.2.2 pMax := by rfl
 
 /-- Average consumed power achieved by `(algMaxActiveCount, algMaxAlloc)`. -/
+@[nolint defsWithUnderscore]
 def algMaxConsPower (N : ℕ) (T p0 γ σSq alpha pMax R : ℝ) (eSleep : ℝ → ℝ) : ℝ :=
   avgConsPower N T p0 γ alpha eSleep (algMaxActiveCount N T p0 γ σSq alpha pMax R eSleep)
     (algMaxAlloc N T p0 γ σSq alpha pMax R eSleep)
@@ -836,6 +842,7 @@ theorem exists_two_level_optimal {N : ℕ} (hN : 0 < N) {T p0 γ σSq alpha pMax
 
 /-- Mid-level slot power determined by residual rate `(N R - nMax R_max) / nMid` when `nMid > 0`,
 and `0` when `nMid = 0`. -/
+@[nolint defsWithUnderscore]
 def twoLevelMidPower (N nMax nMid : ℕ) (σSq pMax R : ℝ) : ℝ :=
   if nMid = 0 then 0
   else (2 ^ (((N : ℝ) * R - (nMax : ℝ) * maxSlotRate σSq pMax) / nMid) - 1) * σSq
@@ -846,6 +853,7 @@ theorem twoLevelMidPower_def (N nMax nMid : ℕ) (σSq pMax R : ℝ) :
       else (2 ^ (((N : ℝ) * R - (nMax : ℝ) * maxSlotRate σSq pMax) / nMid) - 1) * σSq := by rfl
 
 /-- Canonical two-level candidate allocation indexed by `(nMax, nMid)`. -/
+@[nolint defsWithUnderscore]
 def twoLevelGridAlloc (N nMax nMid : ℕ) (σSq pMax R : ℝ) : Fin N → ℝ :=
   twoLevelAlloc N nMax nMid pMax (twoLevelMidPower N nMax nMid σSq pMax R)
 

@@ -56,7 +56,7 @@ All concrete finite-dimensional table algebras are constructed using the canonic
   - `TableAs419`, `tableAs419_opposite_jordan_pair` (`As₄¹⁹` vs `(As₄¹⁹)ᵐᵒᵖ`, plus
     `¬ SatisfiesConditionB`).
 
-## Source correspondence and errata
+## Source correspondence
 
 - `main.tex` (`arXiv:2310.11519v1`): L154–166 (Example 4),
   L480–485 (`As₄¹⁹`), L1050–1077 (Table 1), L1085–1140 (Table 2).
@@ -185,6 +185,7 @@ end GenericCarrier
 section Table1
 
 /-- Bilinear multiplication map for the 2D nilpotent algebra `𝒜₂¹` (`n₁² = n₂`). -/
+@[nolint defsWithUnderscore]
 def mulA21 (F : Type*) [CommRing F] : (F × F) →ₗ[F] (F × F) →ₗ[F] (F × F) where
   toFun x :=
     { toFun := fun y ↦ (0, x.1 * y.1)
@@ -202,9 +203,11 @@ theorem mulA21_isAssociative (F : Type*) [CommRing F] : LinearMap.IsAssociative 
   intro _ _ _; ext <;> simp
 
 /-- Two-dimensional nilpotent algebra `𝒜₂¹` (`n₁² = n₂`). -/
+@[nolint defsWithUnderscore]
 abbrev TableA21 (F : Type*) [CommRing F] := LinearMap.BilinAlg (mulA21 F)
 
 /-- Associative ring structure on `TableA21 F`. -/
+@[nolint defsWithUnderscore]
 instance instNonUnitalRingTableA21 {F : Type*} [CommRing F] : NonUnitalRing (TableA21 F) :=
   LinearMap.BilinAlg.nonUnitalRing (mulA21_isAssociative F)
 
@@ -229,6 +232,7 @@ theorem tableA21_properties (F : Type*) [Field F] :
     Prod.snd_zero, one_ne_zero] at h
 
 /-- Indicator coefficient `0` or `1` in `F` for a Boolean parameter. -/
+@[nolint defsWithUnderscore]
 def boolCoeff (F : Type*) [Zero F] [One F] (b : Bool) : F := if b then 1 else 0
 
 /-- Simplification of `boolCoeff F true`. -/
@@ -241,6 +245,7 @@ private theorem boolCoeff_mul_self (F : Type*) [CommRing F] (b : Bool) :
 
 /-- Bilinear multiplication map for the 2D 1-idempotent family `𝒜₂²`, `𝒜₂³`, `𝒜₂⁴` on `F × F`
 (`e₁² = e₁`, `e₁ n₁ = l • n₁`, `n₁ e₁ = r • n₁`, `n₁² = 0`). -/
+@[nolint defsWithUnderscore]
 def mulOneIdem2D (F : Type*) [CommRing F] (l r : Bool) :
     (F × F) →ₗ[F] (F × F) →ₗ[F] (F × F) where
   toFun x :=
@@ -270,22 +275,28 @@ theorem mulOneIdem2D_isAssociative (F : Type*) [CommRing F] (l r : Bool) :
     linear_combination (a.1 * b.1 * c.2) * (-hl) + (a.2 * b.1 * c.1) * hr
 
 /-- Parameterized 2D 1-idempotent algebra covering `𝒜₂²`, `𝒜₂³`, `𝒜₂⁴`. -/
+@[nolint defsWithUnderscore]
 abbrev TableOneIdem2D (F : Type*) [CommRing F] (l r : Bool) :=
   LinearMap.BilinAlg (mulOneIdem2D F l r)
 
 /-- Associative ring structure on `TableOneIdem2D F l r`. -/
+@[nolint defsWithUnderscore]
 instance instNonUnitalRingTableOneIdem2D {F : Type*} [CommRing F] {l r : Bool} :
     NonUnitalRing (TableOneIdem2D F l r) :=
   LinearMap.BilinAlg.nonUnitalRing (mulOneIdem2D_isAssociative F l r)
 
 /-- Two-dimensional algebra `𝒜₂²` (`e₁² = e₁`, `e₁ n₁ = n₁`). -/
+@[nolint defsWithUnderscore]
 abbrev TableA22 (F : Type*) [CommRing F] := TableOneIdem2D F true false
 /-- Two-dimensional algebra `𝒜₂³` (`e₁² = e₁`, `n₁ e₁ = n₁`). -/
+@[nolint defsWithUnderscore]
 abbrev TableA23 (F : Type*) [CommRing F] := TableOneIdem2D F false true
 /-- Two-dimensional algebra `𝒜₂⁴` (`e₁² = e₁`, `e₁ n₁ = n₁`, `n₁ e₁ = n₁`). -/
+@[nolint defsWithUnderscore]
 abbrev TableA24 (F : Type*) [CommRing F] := TableOneIdem2D F true true
 
 /-- Semisimple subalgebra `F e₁` of `TableOneIdem2D F l r`. -/
+@[nolint defsWithUnderscore]
 def oneIdem2DSemisimple (F : Type*) [CommRing F] (l r : Bool) :
     NonUnitalSubalgebra F (TableOneIdem2D F l r) where
   carrier := {x | x.val.2 = 0}
@@ -300,6 +311,7 @@ def oneIdem2DSemisimple (F : Type*) [CommRing F] (l r : Bool) :
     simp [ha', hb']
 
 /-- Nilpotent ideal `F n₁` of `TableOneIdem2D F l r`. -/
+@[nolint defsWithUnderscore]
 def oneIdem2DNil (F : Type*) [CommRing F] (l r : Bool) :
     NonUnitalSubalgebra F (TableOneIdem2D F l r) where
   carrier := {x | x.val.1 = 0}
@@ -481,6 +493,7 @@ section Table2Nilpotent
 /-- Bilinear multiplication map for the 3D nilpotent family `𝒜₃²(α)`
 (`n₁ n₃ = n₂`, `n₃ n₁ = α • n₂`, specializing to `𝒜₃¹` at `α = 1`, `𝒜₃²(α)` for `α ≠ ±1`, and
 `𝒜₃²(-1)` at `α = -1`). -/
+@[nolint defsWithUnderscore]
 def mulA3NilParam {F : Type*} [CommRing F] (α : F) :
     (F × F × F) →ₗ[F] (F × F × F) →ₗ[F] (F × F × F) where
   toFun x :=
@@ -501,10 +514,12 @@ theorem mulA3NilParam_isAssociative {F : Type*} [CommRing F] (α : F) :
   intro _ _ _; ext <;> simp
 
 /-- Three-dimensional nilpotent family `𝒜₃²(α)` (and `𝒜₃¹` at `α = 1`). -/
+@[nolint defsWithUnderscore]
 abbrev TableA3NilParam {F : Type*} [CommRing F] (α : F) :=
   LinearMap.BilinAlg (mulA3NilParam α)
 
 /-- Associative ring structure on `TableA3NilParam α`. -/
+@[nolint defsWithUnderscore]
 instance instNonUnitalRingTableA3NilParam {F : Type*} [CommRing F] {α : F} :
     NonUnitalRing (TableA3NilParam α) :=
   LinearMap.BilinAlg.nonUnitalRing (mulA3NilParam_isAssociative α)
@@ -537,6 +552,7 @@ theorem tableA3NilParam_properties {F : Type*} [Field F] (α : F) :
 
 /-- Bilinear multiplication map for the 3D nilpotent algebra `𝒜₃³`
 (`n₁² = n₂`, `n₁ n₂ = n₂ n₁ = n₃`). -/
+@[nolint defsWithUnderscore]
 def mulA33 (F : Type*) [CommRing F] :
     (F × F × F) →ₗ[F] (F × F × F) →ₗ[F] (F × F × F) where
   toFun x :=
@@ -555,9 +571,11 @@ theorem mulA33_isAssociative (F : Type*) [CommRing F] : LinearMap.IsAssociative 
   intro _ _ _; ext <;> simp only [mulA33_apply, mul_zero, zero_mul, add_zero, zero_add]; ring
 
 /-- Three-dimensional nilpotent algebra `𝒜₃³` (`n₁² = n₂`, `n₁ n₂ = n₂ n₁ = n₃`). -/
+@[nolint defsWithUnderscore]
 abbrev TableA33 (F : Type*) [CommRing F] := LinearMap.BilinAlg (mulA33 F)
 
 /-- Associative ring structure on `TableA33 F`. -/
+@[nolint defsWithUnderscore]
 instance instNonUnitalRingTableA33 {F : Type*} [CommRing F] : NonUnitalRing (TableA33 F) :=
   LinearMap.BilinAlg.nonUnitalRing (mulA33_isAssociative F)
 
@@ -620,7 +638,11 @@ structure Bimodule2Data (F : Type*) [CommRing F] where
   /-- Commutativity `(L R)_{21} = (R L)_{21}`. -/
   hcomm : l21 * r11 + l22 * r21 = r21 * l11 + r22 * l21
 
+attribute [nolint defsWithUnderscore] Bimodule2Data.l11 Bimodule2Data.l21 Bimodule2Data.l22
+  Bimodule2Data.r11 Bimodule2Data.r21 Bimodule2Data.r22
+
 /-- Bilinear multiplication map for the 3D 1-idempotent bimodule algebra `TableOneIdem3D D`. -/
+@[nolint defsWithUnderscore]
 def mulOneIdem3D {F : Type*} [CommRing F] (D : Bimodule2Data F) :
     (F × F × F) →ₗ[F] (F × F × F) →ₗ[F] (F × F × F) where
   toFun x :=
@@ -668,15 +690,18 @@ theorem mulOneIdem3D_isAssociative {F : Type*} [CommRing F] (D : Bimodule2Data F
 
 /-- Unified 3D 1-idempotent algebra `F e₁ ⊕ (F n₁ ⊕ F n₂)` covering `𝒜₃⁴`, `𝒜₃⁵`, `𝒜₃⁶`, `𝒜₃⁸`,
 `𝒜₃⁹`, `𝒜₃¹⁰`, and `𝒜₃¹¹`. -/
+@[nolint defsWithUnderscore]
 abbrev TableOneIdem3D {F : Type*} [CommRing F] (D : Bimodule2Data F) :=
   LinearMap.BilinAlg (mulOneIdem3D D)
 
 /-- Associative ring structure on `TableOneIdem3D D`. -/
+@[nolint defsWithUnderscore]
 instance instNonUnitalRingTableOneIdem3D {F : Type*} [CommRing F] {D : Bimodule2Data F} :
     NonUnitalRing (TableOneIdem3D D) :=
   LinearMap.BilinAlg.nonUnitalRing (mulOneIdem3D_isAssociative D)
 
 /-- Semisimple subalgebra `F e₁` of `TableOneIdem3D D`. -/
+@[nolint defsWithUnderscore]
 def oneIdem3DSemisimple {F : Type*} [CommRing F] (D : Bimodule2Data F) :
     NonUnitalSubalgebra F (TableOneIdem3D D) where
   carrier := {x | x.val.2.1 = 0 ∧ x.val.2.2 = 0}
@@ -690,6 +715,7 @@ def oneIdem3DSemisimple {F : Type*} [CommRing F] (D : Bimodule2Data F) :
      by change (_ * _ : TableOneIdem3D D).val.2.2 = 0; simp [ha.1, ha.2, hb.1, hb.2]⟩
 
 /-- Nilpotent ideal `F n₁ ⊕ F n₂` of `TableOneIdem3D D`. -/
+@[nolint defsWithUnderscore]
 def oneIdem3DNil {F : Type*} [CommRing F] (D : Bimodule2Data F) :
     NonUnitalSubalgebra F (TableOneIdem3D D) where
   carrier := {x | x.val.1 = 0}
@@ -771,40 +797,47 @@ theorem tableOneIdem3D_properties {F : Type*} [Field F] (D : Bimodule2Data F) :
     hcompl, hS, hN2, hNcomm, hNnil, hEB, hEB.isAlmostInnerRickart⟩
 
 /-- Bimodule data for `𝒜₃⁴` (`n₁ e₁ = n₂`, `n₂ e₁ = n₂`). -/
-@[expose] def dataA34 (F : Type*) [CommRing F] : Bimodule2Data F :=
+@[expose, nolint defsWithUnderscore] def dataA34 (F : Type*) [CommRing F] : Bimodule2Data F :=
   ⟨0, 0, 0, 0, 1, 1, by simp, by simp, by simp, by simp, by simp, by simp, by simp⟩
 /-- Bimodule data for `𝒜₃⁵` (`e₁ n₁ = n₁`, `n₂ e₁ = n₂`). -/
-@[expose] def dataA35 (F : Type*) [CommRing F] : Bimodule2Data F :=
+@[expose, nolint defsWithUnderscore] def dataA35 (F : Type*) [CommRing F] : Bimodule2Data F :=
   ⟨1, 0, 0, 0, 0, 1, by simp, by simp, by simp, by simp, by simp, by simp, by simp⟩
 /-- Bimodule data for `𝒜₃⁶` (`e₁ n₁ = n₂`, `e₁ n₂ = n₂`). -/
-@[expose] def dataA36 (F : Type*) [CommRing F] : Bimodule2Data F :=
+@[expose, nolint defsWithUnderscore] def dataA36 (F : Type*) [CommRing F] : Bimodule2Data F :=
   ⟨0, 1, 1, 0, 0, 0, by simp, by simp, by simp, by simp, by simp, by simp, by simp⟩
 /-- Bimodule data for `𝒜₃⁸` (`n₁ e₁ = n₁`, `n₂ e₁ = n₂`, `e₁ n₁ = n₁`). -/
-@[expose] def dataA38 (F : Type*) [CommRing F] : Bimodule2Data F :=
+@[expose, nolint defsWithUnderscore] def dataA38 (F : Type*) [CommRing F] : Bimodule2Data F :=
   ⟨1, 0, 0, 1, 0, 1, by simp, by simp, by simp, by simp, by simp, by simp, by simp⟩
 /-- Bimodule data for `𝒜₃⁹` (`n₂ e₁ = n₂`, `e₁ n₁ = n₁`, `e₁ n₂ = n₂`). -/
-@[expose] def dataA39 (F : Type*) [CommRing F] : Bimodule2Data F :=
+@[expose, nolint defsWithUnderscore] def dataA39 (F : Type*) [CommRing F] : Bimodule2Data F :=
   ⟨1, 0, 1, 0, 0, 1, by simp, by simp, by simp, by simp, by simp, by simp, by simp⟩
 /-- Bimodule data for `𝒜₃¹⁰` (`n₁ e₁ = n₁`, `n₂ e₁ = n₂`, `e₁ n₁ = n₁`, `e₁ n₂ = n₂`). -/
-@[expose] def dataA310 (F : Type*) [CommRing F] : Bimodule2Data F :=
+@[expose, nolint defsWithUnderscore] def dataA310 (F : Type*) [CommRing F] : Bimodule2Data F :=
   ⟨1, 0, 1, 1, 0, 1, by simp, by simp, by simp, by simp, by simp, by simp, by simp⟩
 /-- Bimodule data for `𝒜₃¹¹` (`n₁ e₁ = n₂`, `n₂ e₁ = n₂`, `e₁ n₁ = n₂`, `e₁ n₂ = n₂`). -/
-@[expose] def dataA311 (F : Type*) [CommRing F] : Bimodule2Data F :=
+@[expose, nolint defsWithUnderscore] def dataA311 (F : Type*) [CommRing F] : Bimodule2Data F :=
   ⟨0, 1, 1, 0, 1, 1, by simp, by simp, by simp, by simp, by simp, by simp, by simp⟩
 
 /-- Three-dimensional algebra `𝒜₃⁴`. -/
+@[nolint defsWithUnderscore]
 abbrev TableA34 (F : Type*) [CommRing F] := TableOneIdem3D (dataA34 F)
 /-- Three-dimensional algebra `𝒜₃⁵`. -/
+@[nolint defsWithUnderscore]
 abbrev TableA35 (F : Type*) [CommRing F] := TableOneIdem3D (dataA35 F)
 /-- Three-dimensional algebra `𝒜₃⁶`. -/
+@[nolint defsWithUnderscore]
 abbrev TableA36 (F : Type*) [CommRing F] := TableOneIdem3D (dataA36 F)
 /-- Three-dimensional algebra `𝒜₃⁸`. -/
+@[nolint defsWithUnderscore]
 abbrev TableA38 (F : Type*) [CommRing F] := TableOneIdem3D (dataA38 F)
 /-- Three-dimensional algebra `𝒜₃⁹`. -/
+@[nolint defsWithUnderscore]
 abbrev TableA39 (F : Type*) [CommRing F] := TableOneIdem3D (dataA39 F)
 /-- Three-dimensional algebra `𝒜₃¹⁰`. -/
+@[nolint defsWithUnderscore]
 abbrev TableA310 (F : Type*) [CommRing F] := TableOneIdem3D (dataA310 F)
 /-- Three-dimensional algebra `𝒜₃¹¹`. -/
+@[nolint defsWithUnderscore]
 abbrev TableA311 (F : Type*) [CommRing F] := TableOneIdem3D (dataA311 F)
 
 /-- Explicit basis multiplication tables for `𝒜₃⁴`, `𝒜₃⁵`, `𝒜₃⁶`, `𝒜₃⁸`, `𝒜₃⁹`, `𝒜₃¹⁰`, and
@@ -852,6 +885,7 @@ section Table2A37AndA312
 
 /-- Bilinear multiplication map for the 3D upper-triangular algebra `𝒜₃⁷`
 (`e₁² = e₁`, `e₂² = e₂`, `n₁ e₁ = n₁`, `e₂ n₁ = n₁`). -/
+@[nolint defsWithUnderscore]
 def mulA37 (F : Type*) [CommRing F] :
     (F × F × F) →ₗ[F] (F × F × F) →ₗ[F] (F × F × F) where
   toFun x :=
@@ -870,13 +904,16 @@ theorem mulA37_isAssociative (F : Type*) [CommRing F] : LinearMap.IsAssociative 
   intro _ _ _; ext <;> simp only [mulA37_apply] <;> ring
 
 /-- Three-dimensional upper-triangular algebra `𝒜₃⁷`. -/
+@[nolint defsWithUnderscore]
 abbrev TableA37 (F : Type*) [CommRing F] := LinearMap.BilinAlg (mulA37 F)
 
 /-- Associative ring structure on `TableA37 F`. -/
+@[nolint defsWithUnderscore]
 instance instNonUnitalRingTableA37 {F : Type*} [CommRing F] : NonUnitalRing (TableA37 F) :=
   LinearMap.BilinAlg.nonUnitalRing (mulA37_isAssociative F)
 
 /-- Semisimple subalgebra `F e₁ ⊕ F e₂` of `TableA37 F`. -/
+@[nolint defsWithUnderscore]
 def tableA37Semisimple (F : Type*) [CommRing F] : NonUnitalSubalgebra F (TableA37 F) where
   carrier := {x | x.val.2.2 = 0}
   zero_mem' := rfl
@@ -889,6 +926,7 @@ def tableA37Semisimple (F : Type*) [CommRing F] : NonUnitalSubalgebra F (TableA3
     simp [ha', hb']
 
 /-- Nilpotent ideal `F n₁` of `TableA37 F`. -/
+@[nolint defsWithUnderscore]
 def tableA37Nil (F : Type*) [CommRing F] : NonUnitalSubalgebra F (TableA37 F) where
   carrier := {x | x.val.1 = 0 ∧ x.val.2.1 = 0}
   zero_mem' := ⟨rfl, rfl⟩
@@ -1021,6 +1059,7 @@ theorem not_satisfiesConditionB_tableA37 (F : Type*) [Field F] :
 
 /-- Bilinear multiplication map for the 3D commutative local algebra `𝒜₃¹² ≃ F[x]/(x³)`
 (`e₁² = e₁`, `e₁ nᵢ = nᵢ e₁ = nᵢ`, `n₁² = n₂`). -/
+@[nolint defsWithUnderscore]
 def mulA312 (F : Type*) [CommRing F] :
     (F × F × F) →ₗ[F] (F × F × F) →ₗ[F] (F × F × F) where
   toFun x :=
@@ -1042,13 +1081,16 @@ theorem mulA312_isAssociative (F : Type*) [CommRing F] : LinearMap.IsAssociative
   intro _ _ _; ext <;> simp only [mulA312_apply] <;> ring
 
 /-- Three-dimensional commutative local algebra `𝒜₃¹² ≃ F[x]/(x³)`. -/
+@[nolint defsWithUnderscore]
 abbrev TableA312 (F : Type*) [CommRing F] := LinearMap.BilinAlg (mulA312 F)
 
 /-- Associative ring structure on `TableA312 F`. -/
+@[nolint defsWithUnderscore]
 instance instNonUnitalRingTableA312 {F : Type*} [CommRing F] : NonUnitalRing (TableA312 F) :=
   LinearMap.BilinAlg.nonUnitalRing (mulA312_isAssociative F)
 
 /-- Semisimple subalgebra `F e₁` of `TableA312 F`. -/
+@[nolint defsWithUnderscore]
 def tableA312Semisimple (F : Type*) [CommRing F] : NonUnitalSubalgebra F (TableA312 F) where
   carrier := {x | x.val.2.1 = 0 ∧ x.val.2.2 = 0}
   zero_mem' := ⟨rfl, rfl⟩
@@ -1061,6 +1103,7 @@ def tableA312Semisimple (F : Type*) [CommRing F] : NonUnitalSubalgebra F (TableA
      by change (_ * _ : TableA312 F).val.2.2 = 0; simp [ha.1, ha.2, hb.1, hb.2]⟩
 
 /-- Nilpotent ideal `F n₁ ⊕ F n₂` of `TableA312 F`. -/
+@[nolint defsWithUnderscore]
 def tableA312Nil (F : Type*) [CommRing F] : NonUnitalSubalgebra F (TableA312 F) where
   carrier := {x | x.val.1 = 0}
   zero_mem' := rfl
@@ -1215,6 +1258,7 @@ end Table2A37AndA312
 section ConcreteJordanPairs
 
 /-- Explicit `F`-linear Jordan algebra isomorphism between `𝒜₂²` and `𝒜₂³`. -/
+@[nolint defsWithUnderscore]
 def tableA22A23JordanEquiv (F : Type*) [CommRing F] [Invertible (2 : F)] :
     NormSymAlg F (TableA22 F) ≃ₙₐ[F] NormSymAlg F (TableA23 F) where
   toFun x := NormSymAlg.toNormSym F ⟨(NormSymAlg.ofNormSym x).val⟩
@@ -1258,6 +1302,7 @@ theorem tableA22_tableA23_jordan_pair (F : Type*) [Field F] [Invertible (2 : F)]
     one_ne_zero] at h10
 
 /-- Explicit `F`-linear Jordan algebra isomorphism between `𝒜₃⁴` and `𝒜₃⁶`. -/
+@[nolint defsWithUnderscore]
 def tableA34A36JordanEquiv (F : Type*) [CommRing F] [Invertible (2 : F)] :
     NormSymAlg F (TableA34 F) ≃ₙₐ[F] NormSymAlg F (TableA36 F) where
   toFun x := NormSymAlg.toNormSym F ⟨(NormSymAlg.ofNormSym x).val⟩
@@ -1307,6 +1352,7 @@ theorem tableA34_tableA36_jordan_pair (F : Type*) [Field F] [Invertible (2 : F)]
 
 /-- Bilinear multiplication map for the 4D associative algebra `As₄¹⁹`
 (`e₁² = e₁`, `e₂² = e₂`, `n₁ e₁ = n₁`, `e₂ n₁ = n₁`, `n₂ e₁ = n₂`). -/
+@[nolint defsWithUnderscore]
 def mulAs419 (F : Type*) [CommRing F] :
     (F × F × F × F) →ₗ[F] (F × F × F × F) →ₗ[F] (F × F × F × F) where
   toFun x :=
@@ -1329,13 +1375,16 @@ theorem mulAs419_isAssociative (F : Type*) [CommRing F] :
 
 /-- Four-dimensional associative algebra `As₄¹⁹` (`𝒜₂` in the 4D Remark, whose opposite realizes
 `As₄²⁰`). -/
+@[nolint defsWithUnderscore]
 abbrev TableAs419 (F : Type*) [CommRing F] := LinearMap.BilinAlg (mulAs419 F)
 
 /-- Associative ring structure on `TableAs419 F`. -/
+@[nolint defsWithUnderscore]
 instance instNonUnitalRingTableAs419 {F : Type*} [CommRing F] : NonUnitalRing (TableAs419 F) :=
   LinearMap.BilinAlg.nonUnitalRing (mulAs419_isAssociative F)
 
 /-- Semisimple subalgebra `F e₁ ⊕ F e₂` of `TableAs419 F`. -/
+@[nolint defsWithUnderscore]
 def tableAs419Semisimple (F : Type*) [CommRing F] : NonUnitalSubalgebra F (TableAs419 F) where
   carrier := {x | x.val.2.2.1 = 0 ∧ x.val.2.2.2 = 0}
   zero_mem' := ⟨rfl, rfl⟩
@@ -1348,6 +1397,7 @@ def tableAs419Semisimple (F : Type*) [CommRing F] : NonUnitalSubalgebra F (Table
      by change (_ * _ : TableAs419 F).val.2.2.2 = 0; simp [ha.2]⟩
 
 /-- Nilpotent ideal `F n₁ ⊕ F n₂` of `TableAs419 F`. -/
+@[nolint defsWithUnderscore]
 def tableAs419Nil (F : Type*) [CommRing F] : NonUnitalSubalgebra F (TableAs419 F) where
   carrier := {x | x.val.1 = 0 ∧ x.val.2.1 = 0}
   zero_mem' := ⟨rfl, rfl⟩

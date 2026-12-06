@@ -57,11 +57,11 @@ divisibility hypothesis on intermediate coefficients.
 
 ## Source correspondence
 
-* `JSSK2023v4.tex`, Section 2, Lemma A (`\label{L1}`): `dvd_coeff_of_dvd_eval_zero_mul` and
+* `JSSK2023v4.tex`, Section 2, Lemma A: `dvd_coeff_of_dvd_eval_zero_mul` and
   `dvd_coeff_of_dvd_gcd_coeff_mul`.
-* `JSSK2023v4.tex`, Section 2, Lemma B (`\label{L2}`):
+* `JSSK2023v4.tex`, Section 2, Lemma B:
   `dvd_leadingCoeff_of_add_prime_pow_mul_eq_mul`.
-* `JSSK2023v4.tex`, Section 2, Lemma C (`\label{L3}`):
+* `JSSK2023v4.tex`, Section 2, Lemma C:
   `dvd_coeff_sub_of_dvd_leadingCoeff_mul` and `dvd_coeff_sub_of_dvd_gcd_coeff_mul`.
 * `JSSK2023v4.tex`, Section 2, Remark (equivalence of Lemmas A, B, and C via reciprocal
   polynomials): `reflect_eq_add_prime_pow_mul_of_not_dvd_coeff` and

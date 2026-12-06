@@ -32,6 +32,7 @@ Formalization of Subsection 6.5 (`Dual families`) of *A Survey of Fusion Frames 
 - Characterization of component-preserving `Q`-dual fusion frames via bounded left-inverses of
   `C_V` and `Q_{L, w}` (`leftInvDualBlocks`, `leftInvDualOp`,
   `bddAbove_leftInvDualBlocks_of_lowerBound`, `opNorm_leftInvDualOp_le`,
+  `isBesselFusionSeqWithBound_of_leftInverse_moorePenrose`,
   `isBesselFusionSeq_of_leftInverse_moorePenrose`,
   `subspace_eq_map_leftInverse_of_isCompPreservingDualFusionFrame`,
   `isCompPreservingDualFusionFrame_leftInvDualOp`,
@@ -51,12 +52,13 @@ Corresponds to `Main.tex:1840-2082` (Subsection 6.5) of `Main.tex`
 
 ## Formalization Notes
 
-- In Propositions `\ref{P L TW T fusion frame system dual}` (`Main.tex:2000-2053`) and
-  `\ref{P L TF T fusion frame system dual}` (`Main.tex:2058-2081`), Christensen's closed-range frame
-  image bound (`[ole1n, Proposition 5.3.1]`) applies to the `i`-th fiberwise block restriction `L_i`
-  (requiring closed range and `sup_i ‖L_i†‖ < ∞`, cf. Remark `\ref{R V Bessel Q acotada}`(b)(1))
-  with local lower frame bound `‖L_i†‖⁻² Ã_i / w_i²` (`L_i ≠ 0`) rather than `‖L†‖⁻² Ã_i / w_i²`
-  (`exists_leftInverse_ambient_moorePenrose_bound_strict_gt`).
+- In Propositions 10 (`Main.tex:2000-2053`) and 11 (`Main.tex:2058-2081`), Christensen's
+  closed-range frame image bound (`[ole1n, Proposition 5.3.1]`) applies to the `i`-th fiberwise
+  block restriction `L_i` (requiring closed range and `sup_i ‖L_i†‖ < ∞`, cf. Remark 9(b)(1)) with
+  local lower frame bound `‖L_i†‖⁻² Ã_i / w_i²` (`L_i ≠ 0`) rather than `‖L†‖⁻² Ã_i / w_i²`
+  (`exists_leftInverse_ambient_moorePenrose_bound_strict_gt`). Proposition 10 also assumes
+  `inf_i A_i > 0` for `φ^{(i)}` so that `(V, v, φ)` is a fusion frame system as required by
+  part (ii).
 -/
 
 public section
@@ -429,13 +431,13 @@ theorem opNorm_leftInvDualOp_le (L : AmbientDirectSum H I →L[𝕜] H) {w : I �
         L.le_opNorm (coordAdjointCLM 𝕜 (fun _ : I ↦ H) i x))
     (norm_nonneg _) (inv_nonneg.mpr hδ.le)
 
-/-- Sufficient Moore–Penrose / reduced-minimum-modulus condition for `(W, w)` with
-`W_i = (L ∘ C_{H, i}^*)(V_i)` to be a Bessel fusion sequence with bound `δ⁻¹ * ‖L‖ ^ 2 + 1` (and
-`δ⁻¹ * ‖L‖ ^ 2` when `L ≠ 0`). -/
-theorem isBesselFusionSeq_of_leftInverse_moorePenrose
+/-- Quantitative Moore–Penrose / reduced-minimum-modulus bound (Remark `9(b)(1)`): for `L ≠ 0`,
+`(W, w)` with `W_i = (L ∘ C_{H, i}^*)(V_i)` is a Bessel fusion sequence
+with explicit Bessel fusion bound `δ⁻¹ * ‖L‖ ^ 2`. -/
+theorem isBesselFusionSeqWithBound_of_leftInverse_moorePenrose
     {V : I → Submodule 𝕜 H} [∀ i, (V i).HasOrthogonalProjection]
     {W : I → Submodule 𝕜 H} [∀ i, (W i).HasOrthogonalProjection] {w : I → ℝ}
-    (hw : ∀ i, 0 < w i) (L : AmbientDirectSum H I →L[𝕜] H)
+    (hw : ∀ i, 0 < w i) (L : AmbientDirectSum H I →L[𝕜] H) (hL_ne : L ≠ 0)
     (hW_def : ∀ i, W i = Submodule.map (L.comp (coordAdjointCLM 𝕜 (fun _ : I ↦ H) i)).toLinearMap
       (V i))
     (hLi_closed : ∀ i,
@@ -446,25 +448,23 @@ theorem isBesselFusionSeq_of_leftInverse_moorePenrose
       w i ^ 2 *
         ‖(((L.comp (coordAdjointCLM 𝕜 (fun _ : I ↦ H) i)).comp (V i).subtypeL).moorePenrose
           (hLi_closed i))‖ ^ 2 ≤ δ⁻¹) :
-    IsBesselFusionSeq W w := by
+    IsBesselFusionSeqWithBound W w (δ⁻¹ * ‖L‖ ^ 2) := by
   have : Fact ((1 : ℝ≥0∞) ≤ 2) := ⟨by norm_num⟩
   have hVcomp : ∀ i, CompleteSpace ↥(V i) :=
     fun i ↦ completeSpace_of_hasOrthogonalProjection_df (V i)
   let Li (i : I) : ↥(V i) →L[𝕜] H :=
     (L.comp (coordAdjointCLM 𝕜 (fun _ : I ↦ H) i)).comp (V i).subtypeL
   have hLi_range (i : I) : (Li i).range = W i := by
-    rw [hW_def i]
-    ext y; simp [Li, LinearMap.mem_range, Submodule.mem_map]
-  let B : ℝ := max (δ⁻¹ * ‖L‖ ^ 2) 1
-  have hB_pos : 0 < B := lt_of_lt_of_le zero_lt_one (le_max_right _ _)
-  refine isBesselFusionSeq_iff.mpr ⟨B, isBesselFusionSeqWithBound_iff.mpr
-    ⟨hB_pos, hw, InnerProductSpace.isGBesselWithBound_iff.mpr ⟨hB_pos.le, fun g ↦ ?_⟩⟩⟩
+    rw [hW_def i]; ext y; simp [Li, LinearMap.mem_range, Submodule.mem_map]
+  have hB_pos : 0 < δ⁻¹ * ‖L‖ ^ 2 :=
+    mul_pos (inv_pos.mpr hδ) (sq_pos_of_pos (norm_pos_iff.mpr hL_ne))
+  refine isBesselFusionSeqWithBound_iff.mpr
+    ⟨hB_pos, hw, InnerProductSpace.isGBesselWithBound_iff.mpr ⟨hB_pos.le, fun g ↦ ?_⟩⟩
   have hterm_le : ∀ i : I,
       ‖FusionFrame.fusionGFamily W w i g‖ ^ 2 ≤ δ⁻¹ * ‖(L.adjoint g : I → H) i‖ ^ 2 := fun i ↦ by
     classical
     set yi : H := (W i).starProjection g
-    have hyi_mem : yi ∈ (Li i).range := by
-      rw [hLi_range i]; exact (W i).starProjection_apply_mem g
+    have hyi_mem : yi ∈ (Li i).range := by rw [hLi_range i]; exact (W i).starProjection_apply_mem g
     set xi : ↥(V i) := (Li i).moorePenrose (hLi_closed i) yi
     have hLi_xi : Li i xi = yi := (Li i).apply_moorePenrose_of_mem_range (hLi_closed i) hyi_mem
     have hxi_norm : ‖xi‖ ≤ ‖(Li i).moorePenrose (hLi_closed i)‖ * ‖yi‖ :=
@@ -489,22 +489,18 @@ theorem isBesselFusionSeq_of_leftInverse_moorePenrose
       have hprod := hcs.trans (mul_le_mul_of_nonneg_right hxi_norm (norm_nonneg _))
       nlinarith [sq_nonneg (‖yi‖ -
         ‖(Li i).moorePenrose (hLi_closed i)‖ * ‖(L.adjoint g : I → H) i‖)]
-    rw [FusionFrame.fusionGFamily_apply, norm_smul, RCLike.norm_ofReal, abs_of_pos (hw i),
-      mul_pow]
+    rw [FusionFrame.fusionGFamily_apply, norm_smul, RCLike.norm_ofReal, abs_of_pos (hw i), mul_pow]
     calc w i ^ 2 * ‖yi‖ ^ 2
-        ≤ w i ^ 2 *
-            (‖(Li i).moorePenrose (hLi_closed i)‖ * ‖(L.adjoint g : I → H) i‖) ^ 2 :=
+        ≤ w i ^ 2 * (‖(Li i).moorePenrose (hLi_closed i)‖ * ‖(L.adjoint g : I → H) i‖) ^ 2 :=
           mul_le_mul_of_nonneg_left hyi_sq (sq_nonneg _)
-      _ = (w i ^ 2 * ‖(Li i).moorePenrose (hLi_closed i)‖ ^ 2) *
-            ‖(L.adjoint g : I → H) i‖ ^ 2 := by ring
-      _ ≤ δ⁻¹ * ‖(L.adjoint g : I → H) i‖ ^ 2 :=
-          mul_le_mul_of_nonneg_right (hmod i) (sq_nonneg _)
+      _ = (w i ^ 2 * ‖(Li i).moorePenrose (hLi_closed i)‖ ^ 2) * ‖(L.adjoint g : I → H) i‖ ^ 2 :=
+          by ring
+      _ ≤ δ⁻¹ * ‖(L.adjoint g : I → H) i‖ ^ 2 := mul_le_mul_of_nonneg_right (hmod i) (sq_nonneg _)
   have hl2 := InnerProductSpace.memℓp_two_iff_summable_norm_sq.mp (L.adjoint g).2
   have h2 : ((2 : ℝ≥0∞).toReal : ℝ) = 2 := by norm_num
   have hnorm_adj : ‖L.adjoint g‖ ^ 2 = ∑' i : I, ‖(L.adjoint g : I → H) i‖ ^ 2 := by
     have hn := lp.norm_rpow_eq_tsum (p := 2) (by rw [h2]; positivity) (L.adjoint g)
-    rw [h2] at hn
-    simpa only [Real.rpow_two] using hn
+    rw [h2] at hn; simpa only [Real.rpow_two] using hn
   have hsum_fg : Summable (fun i ↦ ‖FusionFrame.fusionGFamily W w i g‖ ^ 2) :=
     Summable.of_nonneg_of_le (fun _ ↦ sq_nonneg _) hterm_le (hl2.mul_left δ⁻¹)
   refine ⟨hsum_fg, ?_⟩
@@ -516,7 +512,34 @@ theorem isBesselFusionSeq_of_leftInverse_moorePenrose
         mul_le_mul_of_nonneg_left
           (pow_le_pow_left₀ (norm_nonneg _) (L.adjoint.le_opNorm g) 2) (inv_nonneg.mpr hδ.le)
     _ = (δ⁻¹ * ‖L‖ ^ 2) * ‖g‖ ^ 2 := by rw [LinearIsometryEquiv.norm_map]; ring
-    _ ≤ B * ‖g‖ ^ 2 := mul_le_mul_of_nonneg_right (le_max_left _ _) (sq_nonneg _)
+
+/-- Sufficient Moore–Penrose / reduced-minimum-modulus condition for `(W, w)` with
+`W_i = (L ∘ C_{H, i}^*)(V_i)` to be a Bessel fusion sequence. -/
+theorem isBesselFusionSeq_of_leftInverse_moorePenrose
+    {V : I → Submodule 𝕜 H} [∀ i, (V i).HasOrthogonalProjection]
+    {W : I → Submodule 𝕜 H} [∀ i, (W i).HasOrthogonalProjection] {w : I → ℝ}
+    (hw : ∀ i, 0 < w i) (L : AmbientDirectSum H I →L[𝕜] H)
+    (hW_def : ∀ i, W i = Submodule.map (L.comp (coordAdjointCLM 𝕜 (fun _ : I ↦ H) i)).toLinearMap
+      (V i))
+    (hLi_closed : ∀ i,
+      IsClosed (((L.comp (coordAdjointCLM 𝕜 (fun _ : I ↦ H) i)).comp (V i).subtypeL).range :
+        Set H))
+    {δ : ℝ} (hδ : 0 < δ)
+    (hmod : ∀ i,
+      w i ^ 2 *
+        ‖(((L.comp (coordAdjointCLM 𝕜 (fun _ : I ↦ H) i)).comp (V i).subtypeL).moorePenrose
+          (hLi_closed i))‖ ^ 2 ≤ δ⁻¹) :
+    IsBesselFusionSeq W w := by
+  by_cases hL0 : L = 0
+  · refine isBesselFusionSeq_iff.mpr ⟨1, isBesselFusionSeqWithBound_iff.mpr
+      ⟨zero_lt_one, hw, InnerProductSpace.isGBesselWithBound_iff.mpr ⟨zero_le_one, fun g ↦ ?_⟩⟩⟩
+    have hW0 : ∀ i, W i = ⊥ := fun i ↦ by rw [hW_def i, hL0]; simp
+    have hzero : (fun i ↦ ‖FusionFrame.fusionGFamily W w i g‖ ^ 2) = fun _ ↦ 0 :=
+      funext fun i ↦ by simp [FusionFrame.fusionGFamily_apply, hW0 i]
+    rw [hzero]
+    exact ⟨summable_zero, by simp [one_mul]⟩
+  · exact isBesselFusionSeq_iff.mpr
+      ⟨_, isBesselFusionSeqWithBound_of_leftInverse_moorePenrose hw L hL0 hW_def hLi_closed hδ hmod⟩
 
 /-- Action of `D_W ∘ Q_{L, w}` on `subspaceDirectSumSubmodule V` agrees with `L` when
 `W_i = (L ∘ C_{H, i}^*)(V_i)`. -/
@@ -1443,33 +1466,17 @@ theorem exists_leftInverse_ambient_moorePenrose_bound_strict_gt :
     rw [sub_eq_zero.mp (inner_self_eq_zero.mp h0)]
   have hMP_norm : ‖L.moorePenrose hL_closed‖ = 1 := by
     rw [hMP_eq]
-    refine le_antisymm
-      (by simpa only [Real.sqrt_one] using
-        (isParsevalFusionFrame_iff.mp hPars).isBesselFusionSeqWithBound.opNorm_fusionAnalysisCLM_le)
-      ?_
-    have h2 : ((2 : ℝ≥0∞).toReal : ℝ) = 2 := by norm_num
-    have hn := lp.norm_rpow_eq_tsum (p := 2) (by rw [h2]; positivity)
-      (fusionAnalysisCLM V v (1 : ℝ))
-    rw [h2, tsum_fintype, Fin.sum_univ_two] at hn
-    have hC := isFusionAnalysisOp_iff.mp
-      hSysV.isFusionFrame.isBesselFusionSeq.isFusionAnalysisOp_fusionAnalysisCLM (1 : ℝ)
-    have hn1 : ‖fusionAnalysisCLM V v (1 : ℝ)‖ ^ 2 =
-        ‖(fusionAnalysisCLM V v (1 : ℝ) : Fin 2 → ℝ) 0‖ ^ 2 +
-          ‖(fusionAnalysisCLM V v (1 : ℝ) : Fin 2 → ℝ) 1‖ ^ 2 := by
-      simpa only [Real.rpow_two] using hn
-    have hv0 : ‖(fusionAnalysisCLM V v (1 : ℝ) : Fin 2 → ℝ) 0‖ ^ 2 = 1 / 2 := by
-      rw [hC 0]; dsimp only [V, v]
-      rw [Submodule.starProjection_top, ContinuousLinearMap.id_apply, RCLike.ofReal_real_eq_id,
-        id_eq, smul_eq_mul, mul_one, Real.norm_eq_abs, sq_abs, div_pow, one_pow,
-        Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
-    have hv1 : ‖(fusionAnalysisCLM V v (1 : ℝ) : Fin 2 → ℝ) 1‖ ^ 2 = 1 / 2 := by
-      rw [hC 1]; dsimp only [V, v]
-      rw [Submodule.starProjection_top, ContinuousLinearMap.id_apply, RCLike.ofReal_real_eq_id,
-        id_eq, smul_eq_mul, mul_one, Real.norm_eq_abs, sq_abs, div_pow, one_pow,
-        Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
-    have hnorm1 : ‖fusionAnalysisCLM V v (1 : ℝ)‖ = 1 := by
-      rw [hv0, hv1] at hn1; nlinarith [norm_nonneg (fusionAnalysisCLM V v (1 : ℝ))]
-    simpa only [hnorm1, norm_one, mul_one] using (fusionAnalysisCLM V v).le_opNorm (1 : ℝ)
+    have hC_le : ‖fusionAnalysisCLM V v‖ ≤ 1 := by
+      simpa only [Real.sqrt_one] using
+        (isParsevalFusionFrame_iff.mp hPars).isBesselFusionSeqWithBound.opNorm_fusionAnalysisCLM_le
+    have hL_le : ‖L‖ ≤ 1 := by
+      simpa only [Real.sqrt_one] using
+        (isParsevalFusionFrame_iff.mp hPars).isBesselFusionSeqWithBound.opNorm_fusionSynthesisCLM_le
+    have h1_le : 1 ≤ ‖L‖ * ‖fusionAnalysisCLM V v‖ := by
+      calc (1 : ℝ) = ‖(1 : ℝ →L[ℝ] ℝ)‖ := by simp
+        _ = ‖L.comp (fusionAnalysisCLM V v)‖ := by rw [hLC]
+        _ ≤ ‖L‖ * ‖fusionAnalysisCLM V v‖ := L.opNorm_comp_le _
+    exact le_antisymm hC_le (by nlinarith [norm_nonneg (fusionAnalysisCLM V v)])
   have hsum_half :
       (∑ j : Unit,
         ‖⟪(((w 0)⁻¹ : ℝ) • L (coordAdjointCLM ℝ (fun _ : Fin 2 ↦ ℝ) 0 (φ 0 j : ℝ))),

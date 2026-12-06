@@ -12,7 +12,7 @@ by Robert M. Polzin, Ilja Klebanov, Nikolas Nüsken, and Péter Koltai.
 - **Source**: https://arxiv.org/abs/2308.07663 (`arXiv:2308.07663v1`, submitted 2023-08-15)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2308_07663.lean` and `Papers/arxiv_2308_07663/*.lean`) and companion documentation (`Papers/arxiv_2308_07663/README.md`) are an AI-generated mathematical formalization adapted from `arXiv:2308.07663v1`. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2308_07663/*.lean`) and companion `README.md` are an AI-generated mathematical formalization adapted from `arXiv:2308.07663v1`. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
@@ -44,7 +44,6 @@ Four minor statement discrepancies in `arXiv:2308.07663v1` (in Equation (8) and 
 | Section 7 (Equation (35), Example 20 / Table 1 unperturbed values) | `Papers/arxiv_2308_07663/ExamplesDiscrete.lean` |
 | Section 7 (Example 21 / Remark 22 / Table 2 unperturbed values) | `Papers/arxiv_2308_07663/ExamplesTripling.lean` |
 | Section 7 (Example 23 periodically perturbed double-gyre flow and $64 \times 32$ grid) | `Papers/arxiv_2308_07663/ExamplesDoubleGyre.lean` |
-| Top-level umbrella export | `Papers/arxiv_2308_07663.lean` |
 
 ## Formalization Notes
 

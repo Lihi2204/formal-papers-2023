@@ -15,13 +15,14 @@ public import Papers.arxiv_2308_13308.Defs
 public import Papers.arxiv_2308_13308.FieldEquations
 public import Papers.arxiv_2308_13308.Minkowski
 
+import Papers.arxiv_2308_13308.AdaptedCalculus
 import TauCeti.Analysis.Calculus.ContDiff.Differentiable
 
 /-!
 # Auxiliary Separated Ansatz and Thermodynamic Metric Law
 
 Formalizes the auxiliary separated conformal-factor ansatz and thermodynamic metric law from
-Section 4 (`\label{secflat}`, lines 417--443 of `apssamp.tex`) under standard Lean axioms from
+Section 4 (lines 417--443 of `apssamp.tex`) under standard Lean axioms from
 *Anisotropic Conformal Dark Gravity on the Lorentz Tangent Bundle Spacetime*
 (`arXiv:2308.13308v1`).
 
@@ -30,17 +31,17 @@ Section 4 (`\label{secflat}`, lines 417--443 of `apssamp.tex`) under standard Le
 * **Logarithmic conformal-factor identities (`f = -2 ln F`)**: `contDiffAt_neg_two_log`,
   `horizPartial_neg_two_log`, `vertPartial_neg_two_log`, `horizPartial2_neg_two_log`,
   `vertPartial2_neg_two_log`.
-* **Additive separated ansatz (`\label{polynomialsol}`, lines 417--421)**:
+* **Additive separated ansatz (lines 417--421)**:
   `horizPartial2_separatedAnsatz`, `horizPartial2_separatedAnsatz_of_ne`,
   `vertPartial2_separatedAnsatz`, `vertPartial2_separatedAnsatz_of_ne`,
   `neg_two_log_separatedAnsatz_satisfies_offdiag`.
-* **Spatial difference reduction and ratio identity (`\label{man1}`--`\label{geq}`,
-  lines 422--438)**: `F_spatial_eq_of_spatial_diff`, `satisfiesBundleFieldEqs_F_spatial_eq`,
+* **Spatial difference reduction and ratio identity (lines 422--438)**:
+  `F_spatial_eq_of_spatial_diff`, `satisfiesBundleFieldEqs_F_spatial_eq`,
   `paperFlatFieldEquations_F_spatial_eq`, `paperFlatFieldEquations_F_diff_ratio`.
-* **Domain constancy and thermodynamic metric law (`\label{conffla}`, lines 439--443)**:
+* **Domain constancy and thermodynamic metric law (lines 439--443)**:
   `separatedAnsatz_secondDeriv_sub_eq_on`, `separatedAnsatz_secondDeriv_sub_const_on`,
-  `conformal_metric_thermodynamic_law`, and the global quadratic witness
-  `separated_ansatz_quadratic_witness`.
+  `conformal_metric_thermodynamic_law`, `separated_ansatz_quadratic_witness`, and
+  `eq441_thermodynamic_law_trueFieldEqs_counterexample`.
 
 See `README.md#formalization-notes` for discrepancies in the paper's stated diagonal flat-base
 field equations (`paperFlatFieldEquations`) used to derive the thermodynamic metric law.
@@ -512,7 +513,7 @@ theorem separatedAnsatz_secondDeriv_sub_const_on
   · exact ⟨horizPartial (horizPartial F 1) 1 q₀ - vertPartial (vertPartial F 1) 1 q₀,
       fun q hq ↦ separatedAnsatz_secondDeriv_sub_eq_on hI hJ hlam hmu h12 h56 q hq q₀ hq₀⟩
 
-/-- Conformal thermodynamic metric law (`\label{conffla}`, lines 439--443 of `apssamp.tex`):
+/-- Conformal thermodynamic metric law (Sec. 4.1, lines 439--443 of `apssamp.tex`):
 for an additive `C²` separated function `F(x, y) = ∑ i, λ_i(x^i) + ∑ j, μ_j(y^j) > 0` on an open
 product domain `U`, if `f = -2 ln F` satisfies the paper's stated diagonal flat-base field
 equations everywhere on `U` and `ρ q₀ ≠ φ q₀` at some `q₀ ∈ U`, then there is a positive constant
@@ -752,6 +753,224 @@ theorem separated_ansatz_quadratic_witness :
   have hq := hχ q (hmemU q)
   rw [hχ_eq] at hq
   exact hq
+
+/-- Counterexample showing that the thermodynamic metric law Eq. (441) (`g = χ (ρ - φ)² η`), which
+holds under `paperFlatFieldEquations` (`conformal_metric_thermodynamic_law`), fails under the
+true bundle Einstein field equations `SatisfiesBundleFieldEqs`: the separated ansatz
+`F(x, y) = 2 + (x¹)² + (x²)² + (x³)²` (`μ_j = 0`) with `f = -2 ln F` satisfies all standing
+separated-ansatz assumptions (`0 < F`, `C²`, `F_{11} = F_{22} = F_{33} = 2`,
+`F_{55} = F_{66} = F_{77} = 0`), `ρ(x), p(x) : M → ℝ` depending solely on base coordinates `x`,
+`ρ 0 ≠ φ 0`, and `SatisfiesBundleFieldEqs` globally on
+`EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4)` with exact diagonal fluid stress-energy
+tensors, yet `exp(f 0) / (ρ 0 - φ 0)² = 1/36 ≠ 1/4 = exp(f (e₁, 0)) / (ρ e₁ - φ (e₁, 0))²`,
+so no constant `χ : ℝ` satisfies `∀ q, exp (f q) = χ * (ρ q.1 - φ q) ^ 2`. -/
+theorem eq441_thermodynamic_law_trueFieldEqs_counterexample :
+    let lam : Fin 4 → ℝ → ℝ := fun i t ↦ if i = 0 then 2 else t ^ 2
+    let mu : Fin 4 → ℝ → ℝ := fun _ _ ↦ 0
+    let F : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) → ℝ :=
+      fun q ↦ ∑ i : Fin 4, lam i (q.1 i) + ∑ j : Fin 4, mu j (q.2 j)
+    let f : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) → ℝ :=
+      fun q ↦ -2 * Real.log (F q)
+    let X2 : EuclideanSpace ℝ (Fin 4) → ℝ := fun x ↦ x 1 ^ 2 + x 2 ^ 2 + x 3 ^ 2
+    let ρ : EuclideanSpace ℝ (Fin 4) → ℝ :=
+      fun x ↦ 12 / (2 + X2 x) - 12 * X2 x / (2 + X2 x) ^ 2
+    let pH : EuclideanSpace ℝ (Fin 4) → ℝ :=
+      fun x ↦ 8 * (2 + X2 x) - 12 * X2 x
+    let φ : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) → ℝ :=
+      fun q ↦ 18 / F q - 24 * X2 q.1 / F q ^ 2
+    let pV : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) → ℝ :=
+      fun q ↦ 18 * F q - 24 * X2 q.1
+    (∀ q, 0 < F q) ∧
+      (∀ q, ContDiffAt ℝ 2 F q) ∧
+      (∀ q, ContDiffAt ℝ 2 f q) ∧
+      (∀ q,
+        (horizPartial (horizPartial F 1) 1 q = horizPartial (horizPartial F 2) 2 q ∧
+          horizPartial (horizPartial F 2) 2 q = horizPartial (horizPartial F 3) 3 q) ∧
+        (vertPartial (vertPartial F 1) 1 q = vertPartial (vertPartial F 2) 2 q ∧
+          vertPartial (vertPartial F 2) 2 q = vertPartial (vertPartial F 3) 3 q)) ∧
+      (∀ q, SatisfiesBundleFieldEqs (fun _ ↦ minkowskiPlusMinus) (fun _ _ _ ↦ 0) f q
+        (diagFluidStress (ρ q.1) (-Real.exp (f q) * pH q.1))
+        (diagFluidStress (φ q) (-Real.exp (f q) * pV q))) ∧
+      ρ 0 ≠ φ 0 ∧
+      ¬ ∃ χ : ℝ, ∀ q, Real.exp (f q) = χ * (ρ q.1 - φ q) ^ 2 := by
+  intro lam mu F f X2 ρ pH φ pV
+  have hlam0 : lam 0 = fun _ ↦ 2 := funext fun t ↦ by simp [lam]
+  have hlam_ne {i : Fin 4} (hi : i ≠ 0) : lam i = fun t ↦ t ^ 2 :=
+    funext fun t ↦ by simp [lam, hi]
+  have hlam_cd : ∀ i, ContDiff ℝ 2 (lam i) := fun i ↦ by
+    by_cases hi : i = 0
+    · rw [hi, hlam0]; exact contDiff_const
+    · rw [hlam_ne hi]; exact contDiff_id.pow 2
+  have hmu_cd : ∀ j, ContDiff ℝ 2 (mu j) := fun _ ↦ contDiff_const
+  have hF_val (q : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4)) :
+      F q = 2 + X2 q.1 := by
+    simp only [F, X2, lam, mu, Fin.sum_univ_four, Fin.isValue]
+    norm_num; ring
+  have hF_pos (q : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4)) : 0 < F q := by
+    rw [hF_val q]; dsimp only [X2]; positivity
+  have hF_cd (q : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4)) : ContDiffAt ℝ 2 F q :=
+    contDiffAt_separatedAnsatz (fun i ↦ (hlam_cd i).contDiffAt)
+      (fun j ↦ (hmu_cd j).contDiffAt)
+  have hf_cd (q : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4)) : ContDiffAt ℝ 2 f q :=
+    contDiffAt_neg_two_log (hF_cd q) (hF_pos q)
+  have hoff (q : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4)) :=
+    neg_two_log_separatedAnsatz_satisfies_offdiag
+      (fun i ↦ (hlam_cd i).contDiffAt) (fun j ↦ (hmu_cd j).contDiffAt) (hF_pos q)
+  have hF_h1 (q : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4)) (a : Fin 4) :
+      horizPartial F a q = if a = 0 then 0 else 2 * q.1 a := by
+    have h_nhds := (horizPartial_separatedAnsatz_nhds (mu := mu)
+      (fun i ↦ (hlam_cd i).contDiffAt) (p := q) a).self_of_nhds
+    change horizPartial F a (q.1, q.2) = _
+    rw [show horizPartial F a (q.1, q.2) = deriv (lam a) (q.1 a) from h_nhds]
+    by_cases ha : a = 0
+    · rw [ha, hlam0, deriv_const']; simp
+    · rw [hlam_ne ha]; simp [ha, (hasDerivAt_pow 2 (q.1 a)).deriv]
+  have hF_v1 (q : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4)) (a : Fin 4) :
+      vertPartial F a q = 0 := by
+    have h_nhds := (vertPartial_separatedAnsatz_nhds (lam := lam)
+      (fun j ↦ (hmu_cd j).contDiffAt) (p := q) a).self_of_nhds
+    change vertPartial F a (q.1, q.2) = 0
+    rw [show vertPartial F a (q.1, q.2) = deriv (mu a) (q.2 a) from h_nhds]
+    simp [mu]
+  have h_d2_sq (t : ℝ) : deriv (deriv fun s : ℝ ↦ s ^ 2) t = 2 := by
+    have h1 : deriv (fun s : ℝ ↦ s ^ 2) = fun s : ℝ ↦ 2 * s := by
+      ext s; simp [(hasDerivAt_pow 2 s).deriv]
+    rw [h1]
+    exact (by simpa using (hasDerivAt_id t).const_mul 2 :
+      HasDerivAt (fun s : ℝ ↦ 2 * s) 2 t).deriv
+  have h_F_h2 (q : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4)) (a : Fin 4) :
+      horizPartial (horizPartial F a) a q = if a = 0 then 0 else 2 := by
+    rw [horizPartial2_separatedAnsatz (mu := mu) (fun i ↦ (hlam_cd i).contDiffAt) a a]
+    simp only [↓reduceIte]
+    by_cases ha : a = 0
+    · rw [ha, hlam0, deriv_const']; simp
+    · rw [hlam_ne ha, h_d2_sq]; simp [ha]
+  have h_F_v2 (q : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4)) (a : Fin 4) :
+      vertPartial (vertPartial F a) a q = 0 := by
+    rw [vertPartial2_separatedAnsatz (lam := lam) (fun j ↦ (hmu_cd j).contDiffAt) a a]
+    simp [mu]
+  have hf_h1 (q : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4)) (a : Fin 4) :
+      horizPartial f a q = if a = 0 then 0 else -4 * q.1 a / F q := by
+    dsimp only [f]
+    rw [horizPartial_neg_two_log ((hF_cd q).differentiableAt (by norm_num)) (hF_pos q) a,
+      hF_h1 q a]
+    by_cases ha : a = 0 <;> simp [ha]; ring
+  have hf_v1 (q : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4)) (a : Fin 4) :
+      vertPartial f a q = 0 := by
+    dsimp only [f]
+    rw [vertPartial_neg_two_log ((hF_cd q).differentiableAt (by norm_num)) (hF_pos q) a,
+      hF_v1 q a]
+    simp
+  have hf_h2 (q : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4)) (a : Fin 4) :
+      horizPartial (horizPartial f a) a q =
+        if a = 0 then 0 else -4 / F q + 8 * q.1 a ^ 2 / F q ^ 2 := by
+    have hFne := (hF_pos q).ne'
+    have h2 := horizPartial2_neg_two_log (hF_cd q) (hF_pos q) a a
+    change 2 * horizPartial (horizPartial f a) a q - horizPartial f a q * horizPartial f a q =
+      -4 * horizPartial (horizPartial F a) a q / F q at h2
+    rw [h_F_h2 q a, hf_h1 q a] at h2
+    by_cases ha : a = 0
+    · simp only [ha, ↓reduceIte, mul_zero, zero_div, sub_zero] at h2 ⊢; linarith
+    · simp only [ha, ↓reduceIte] at h2 ⊢; field_simp [hFne] at h2 ⊢; linarith
+  have hf_v2 (q : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4)) (a : Fin 4) :
+      vertPartial (vertPartial f a) a q = 0 := by
+    have h2 := vertPartial2_neg_two_log (hF_cd q) (hF_pos q) a a
+    change 2 * vertPartial (vertPartial f a) a q - vertPartial f a q * vertPartial f a q =
+      -4 * vertPartial (vertPartial F a) a q / F q at h2
+    rw [h_F_v2 q a, hf_v1 q a] at h2
+    simp only [mul_zero, zero_div, sub_zero] at h2
+    linarith
+  have hexp (q : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4)) :
+      Real.exp (f q) = (F q ^ 2)⁻¹ := by
+    have h1 : Real.exp (-2 * Real.log (F q)) = (Real.exp (Real.log (F q)) ^ 2)⁻¹ := by
+      rw [show (-2 * Real.log (F q) : ℝ) = -(2 * Real.log (F q)) by ring, Real.exp_neg,
+        show (2 * Real.log (F q) : ℝ) = Real.log (F q) + Real.log (F q) by ring,
+        Real.exp_add, sq]
+    change Real.exp (-2 * Real.log (F q)) = (F q ^ 2)⁻¹
+    rw [h1, Real.exp_log (hF_pos q)]
+  have hexp_neg (q : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4)) :
+      Real.exp (-f q) = F q ^ 2 := by
+    rw [Real.exp_neg, hexp q, inv_inv]
+  have hLapH (q : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4)) :
+      horizLaplacianF (fun _ ↦ minkowskiPlusMinus) (fun _ _ _ ↦ 0) f q =
+        12 / F q - 8 * X2 q.1 / F q ^ 2 := by
+    have hFne := (hF_pos q).ne'
+    rw [horizLaplacianF_minkowskiPlusMinus, hf_h2 q 0, hf_h2 q 1, hf_h2 q 2, hf_h2 q 3]
+    dsimp only [X2]; simp only [Fin.isValue, ↓reduceIte, Fin.reduceEq]
+    field_simp [hFne]; ring
+  have hGradH (q : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4)) :
+      horizGradSqF (fun _ ↦ minkowskiPlusMinus) (fun _ _ _ ↦ 0) f q =
+        -16 * X2 q.1 / F q ^ 2 := by
+    have hFne := (hF_pos q).ne'
+    rw [horizGradSqF_minkowskiPlusMinus, hf_h1 q 0, hf_h1 q 1, hf_h1 q 2, hf_h1 q 3]
+    dsimp only [X2]; simp only [Fin.isValue, ↓reduceIte, Fin.reduceEq]
+    field_simp [hFne]; ring
+  have hLapV (q : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4)) :
+      vertLaplacianF (fun _ ↦ minkowskiPlusMinus) f q = 0 := by
+    rw [vertLaplacianF_minkowskiPlusMinus, hf_v2 q 0, hf_v2 q 1, hf_v2 q 2, hf_v2 q 3]
+    ring
+  have hGradV (q : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4)) :
+      vertGradSqF (fun _ ↦ minkowskiPlusMinus) f q = 0 := by
+    rw [vertGradSqF_minkowskiPlusMinus, hf_v1 q 0, hf_v1 q 1, hf_v1 q 2, hf_v1 q 3]
+    ring
+  have hfe (q : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4)) :
+      SatisfiesBundleFieldEqs (fun _ ↦ minkowskiPlusMinus) (fun _ _ _ ↦ 0) f q
+        (diagFluidStress (ρ q.1) (-Real.exp (f q) * pH q.1))
+        (diagFluidStress (φ q) (-Real.exp (f q) * pV q)) := by
+    have hFne := (hF_pos q).ne'
+    refine (satisfiesBundleFieldEqs_iff _ _ _ _ _ _).mpr ⟨fun mu nu ↦ ?_, fun a b ↦ ?_⟩
+    · by_cases hne : mu = nu
+      · subst hne
+        dsimp only [ρ, pH]
+        rw [horizEinsteinTensor_def, horizRicci_minkowskiPlusMinus (hf_cd q) mu mu,
+          bundleScalarR_minkowskiPlusMinus (hf_cd q), hLapH q, hGradH q, hLapV q, hGradV q,
+          conformalMetricMatrix_apply, metricMatrix_minkowskiPlusMinus_apply,
+          hexp q, hexp_neg q, hf_h2 q mu, hf_h1 q mu, ← hF_val q]
+        fin_cases mu <;> simp [diagFluidStress_def] <;> field_simp [hFne] <;> ring
+      · rw [horizEinsteinTensor_minkowskiPlusMinus_of_ne (hf_cd q) hne,
+          diagFluidStress_of_ne _ _ hne]
+        linarith [(hoff q).1 hne]
+    · by_cases hne : a = b
+      · subst hne
+        rw [vertEinsteinTensor_def, vertRicci_minkowskiPlusMinus (hf_cd q) a a,
+          bundleScalarR_minkowskiPlusMinus (hf_cd q), hLapH q, hGradH q, hLapV q, hGradV q,
+          conformalMetricMatrix_apply, metricMatrix_minkowskiPlusMinus_apply,
+          hexp q, hexp_neg q, hf_v2 q a, hf_v1 q a]
+        fin_cases a <;> simp [diagFluidStress_def] <;> dsimp only [φ, pV] <;>
+          field_simp [hFne] <;> ring
+      · rw [vertEinsteinTensor_minkowskiPlusMinus_of_ne (hf_cd q) hne,
+          diagFluidStress_of_ne _ _ hne]
+        linarith [(hoff q).2 hne]
+  have hEq (q : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4)) :
+      (horizPartial (horizPartial F 1) 1 q = horizPartial (horizPartial F 2) 2 q ∧
+        horizPartial (horizPartial F 2) 2 q = horizPartial (horizPartial F 3) 3 q) ∧
+      (vertPartial (vertPartial F 1) 1 q = vertPartial (vertPartial F 2) 2 q ∧
+        vertPartial (vertPartial F 2) 2 q = vertPartial (vertPartial F 3) 3 q) := by
+    simp only [h_F_h2 q, h_F_v2 q]; norm_num
+  have hF0 : F 0 = 2 := by rw [hF_val 0]; simp [X2]
+  have hX0 : X2 0 = 0 := by simp [X2]
+  have hne0 : ρ 0 ≠ φ 0 := by
+    dsimp only [ρ, φ]; change 12 / (2 + X2 0) - 12 * X2 0 / (2 + X2 0) ^ 2 ≠
+      18 / F 0 - 24 * X2 0 / F 0 ^ 2
+    rw [hF0, hX0]; norm_num
+  have hno_law : ¬ ∃ χ : ℝ, ∀ q, Real.exp (f q) = χ * (ρ q.1 - φ q) ^ 2 := by
+    rintro ⟨χ, hχ⟩
+    let q₁ : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) :=
+      (EuclideanSpace.single (1 : Fin 4) 1, 0)
+    have hχ0 := hχ 0
+    have hχ1 := hχ q₁
+    have hX1 : X2 q₁.1 = 1 := by simp [X2, q₁]
+    have hF1 : F q₁ = 3 := by rw [hF_val q₁, hX1]; norm_num
+    dsimp only [ρ, φ] at hχ0 hχ1
+    change Real.exp (f 0) = χ * (12 / (2 + X2 0) - 12 * X2 0 / (2 + X2 0) ^ 2 -
+      (18 / F 0 - 24 * X2 0 / F 0 ^ 2)) ^ 2 at hχ0
+    change Real.exp (f q₁) = χ * (12 / (2 + X2 q₁.1) - 12 * X2 q₁.1 / (2 + X2 q₁.1) ^ 2 -
+      (18 / F q₁ - 24 * X2 q₁.1 / F q₁ ^ 2)) ^ 2 at hχ1
+    rw [hexp 0, hF0, hX0] at hχ0
+    rw [hexp q₁, hF1, hX1] at hχ1
+    norm_num at hχ0 hχ1
+    linarith
+  exact ⟨hF_pos, hF_cd, hf_cd, hEq, hfe, hne0, hno_law⟩
 
 end ThermodynamicMetricLaw
 

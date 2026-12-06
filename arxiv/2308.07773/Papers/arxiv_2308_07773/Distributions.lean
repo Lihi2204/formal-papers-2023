@@ -78,16 +78,16 @@ Kossovsky and Lawton, *A Mathematical Analysis of Benford's Law and its Generali
 * Section 4, Equations (16)--(18):
   `ksAsymptoticTail`, `ksAsymptoticTail_def`, `summable_ksAsymptoticTail_term`,
   `ksAsymptoticTail_first_term_bound`.
-* Section 5, Equation (20) (`\label{refGumbel}`, lines 499--506): `reflectedGumbelDensity`,
+* Section 5, Equation (20) (lines 499--506): `reflectedGumbelDensity`,
   `reflectedGumbelDensity_def`, `reflectedGumbelMeasure`, `reflectedGumbelMeasure_def`,
   `reflectedGumbelDensity_eq_gumbelPDFReal_neg`, `reflectedGumbelMeasure_eq_withDensity`,
   `integral_reflectedGumbelDensity_eq_one`, `variance_id_reflectedGumbelMeasure`,
   `stdDev_id_reflectedGumbelMeasure`, `integral_id_reflectedGumbelMeasure`,
   `integral_id_reflectedGumbelMeasure_neg_loc`, `counterexample_reflectedGumbel_mean_sign`.
-* Section 5, First Lemma (lines 536--545):
+* Section 5, Lemma 3 (lines 536--545):
   `reflectedGumbelDensity_eq_logPushforward_weibullPDFReal`,
   `map_exp_reflectedGumbelMeasure_eq_weibullMeasure`.
-* Section 6, Equation (24) (`\label{p}`, lines 585--589):
+* Section 6, Equation (26) (lines 585--589):
   `logPushforwardDensity`, `logPushforwardDensity_def`, `map_log_withDensity_Ioi`,
   `integral_Ico_logPushforwardDensity_eq`, `tendsto_prob_log_Ico_div`,
   `tendsto_logPushforwardDensity_Ico_div`.

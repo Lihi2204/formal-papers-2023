@@ -72,10 +72,10 @@ weighted colouring proofs of `arXiv:2301.05385`:
 
 ## Source correspondence
 
-Corresponds to Section 3 (`\label{sec_col}`) of `main.tex`:
-- `\label{conc_est_f}` (deviation estimate for sums of independent Bernoulli indicators, and its
-  induced-subgraph, vertex-degree, and total-edge-count applications in `\label{thm_col}`,
-  `\label{nei_est}`, and `\label{e_edge_est}`):
+Corresponds to Section 3 of `main.tex`:
+- Eq. (3.6) (deviation estimate for sums of independent Bernoulli indicators, and its
+  induced-subgraph, vertex-degree, and total-edge-count applications in Theorem 2,
+  Eq. (3.24), and Eq. (3.28)):
   `SimpleGraph.iIndepFun_edgeIndicator_inhomogeneousRandomMeasure`,
   `SimpleGraph.integral_edgeIndicator_inhomogeneousRandomMeasure`,
   `SimpleGraph.inhomogeneousRandomMeasure_real_card_inter_ge_le`,
@@ -84,21 +84,21 @@ Corresponds to Section 3 (`\label{sec_col}`) of `main.tex`:
   `SimpleGraph.inhomogeneousRandomMeasure_real_degree_ge_le`,
   `SimpleGraph.inhomogeneousRandomMeasure_real_degree_le_le`,
   `SimpleGraph.inhomogeneousRandomMeasure_real_card_edgeFinset_abs_sub_ge_le`.
-- `\label{f_tot_one}` (stable-set cylinder probability and exponential upper bound in the proof of
-  `\label{chi_h_bounds_low}` of `\label{thm_col}`):
+- Eq. (3.10) (stable-set cylinder probability and exponential upper bound in the proof of
+  Eq. (3.4) of Theorem 2):
   `SimpleGraph.isIndepSet_iff_disjoint_inducedPairs`,
   `SimpleGraph.inhomogeneousRandomMeasure_real_isIndepSet`,
   `SimpleGraph.inhomogeneousRandomMeasure_real_isIndepSet_le`.
-- `\label{thm_grl}`, `\label{legally_blonde}`, `\label{leg_blonde2}` (finite `2s`-th moment
-  integrability equivalence, incident-edge weight sum bridge, and `2s`-th centered moment tail
-  bound for sums of i.i.d. weights in the proof of `\label{thm_grl}`(a)):
+- Theorem 3, Eqs. (3.25)–(3.26) (finite `2s`-th moment integrability equivalence, incident-edge
+  weight sum bridge, and `2s`-th centered moment tail bound for sums of i.i.d. weights in the
+  proof of Theorem 3(a)):
   `SimpleGraph.sum_neighborFinset_eq_sum_edgeFinset_inter_incidentPairs`,
   `ProbabilityTheory.memLp_natCast_iff_integrable_pow`,
   `ProbabilityTheory.memLp_two_mul_iff_integrable_pow`,
   `ProbabilityTheory.exists_const_measureReal_sum_ge_two_mul_le_div_pow`.
-- `\label{w_tot_est}` (Chebyshev upper-tail bound for total edge weight in `\label{thm_grl}`(b)):
+- Eq. (3.29) (Chebyshev upper-tail bound for total edge weight in Theorem 3(b)):
   `ProbabilityTheory.measureReal_sum_ge_two_mul_le_variance_div`.
-- `\label{e_wt_est}` (`s`-th moment union bound for maximum edge weight in `\label{thm_grl}`(b)):
+- Eq. (3.30) (`s`-th moment union bound for maximum edge weight in Theorem 3(b)):
   `ProbabilityTheory.measureReal_exists_ge_le_card_mul_div_pow`.
 -/
 
@@ -120,6 +120,7 @@ section PairFinsets
 variable {V : Type*}
 
 /-- The finset of unordered pairs of distinct vertices in `V` both of whose endpoints lie in `U`. -/
+@[nolint defsWithUnderscore]
 def inducedPairs [Fintype V] [DecidableEq V] (U : Finset V) : Finset (Sym2 V) :=
   (nonDiagSym2Finset V).filter (fun e ↦ ∀ v ∈ e, v ∈ U)
 
@@ -216,6 +217,7 @@ theorem isIndepSet_iff_disjoint_inducedPairs [Fintype V] [DecidableEq V]
     · exact hv
 
 /-- The finset of unordered pairs of distinct vertices in `V` incident to `u`. -/
+@[nolint defsWithUnderscore]
 def incidentPairs [Fintype V] [DecidableEq V] (u : V) : Finset (Sym2 V) :=
   (nonDiagSym2Finset V).filter (fun e ↦ u ∈ e)
 
@@ -288,6 +290,7 @@ theorem card_edgeFinset_inter_incidentPairs [Fintype V] [DecidableEq V]
 
 /-- Real `{0, 1}`-valued indicator random variable of whether the unordered pair `e` belongs to
 `G.edgeSet`. -/
+@[nolint defsWithUnderscore]
 noncomputable def edgeIndicator (e : Sym2 V) (G : SimpleGraph V) : ℝ :=
   @ite ℝ (e ∈ G.edgeSet) (Classical.propDecidable (e ∈ G.edgeSet)) 1 0
 

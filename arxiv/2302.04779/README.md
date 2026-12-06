@@ -2,7 +2,7 @@
 
 - **Authors**: Sorin G. Gal and Constantin P. Niculescu
 - **Source**: `arXiv:2302.04779v1` (*Bollettino dell'Unione Matematica Italiana*, 2023, DOI `10.1007/s40574-023-00397-1`)
-- **Umbrella module**: [`Papers/arxiv_2302_04779.lean`](Papers/arxiv_2302_04779/)
+- **Modules**: [`Papers/arxiv_2302_04779/`](Papers/arxiv_2302_04779/)
 
 ## Source & Attribution
 
@@ -23,7 +23,8 @@ This directory formalizes every numbered theorem, lemma, remark, corollary, and 
 
 - **Section 1 (Introduction)**: Weakly nonlinear operators (sublinearity `(SL)` and translatability
   `(TR)`), unitality, strong translatability `(TR*)` (together with its equivalence to `(TR)` on
-  real vector spaces), comonotonicity and comonotonic additivity `(CA)`, monotonicity `(M)`, the
+  real vector spaces), comonotonicity and comonotonic additivity `(CA)` on abstract real-valued
+  function spaces (`[FunLike E X ℝ]` as well as `(X → ℝ) → F`), monotonicity `(M)`, the
   Yosida–Kakutani Cesàro-supremum truncations $YK_n$ and untruncated operator $YK$ (together with
   a concrete $L^p(\mu)$ counterexample for the unguarded $C > 1$ remark on `main.tex` lines
   154–166), and the qualitative nonlinear Korovkin theorem (Theorem 1) on arbitrary compact
@@ -31,7 +32,9 @@ This directory formalizes every numbered theorem, lemma, remark, corollary, and 
   variants left as an exercise to the reader in `main.tex` lines 216–221 is not a stated theorem.)
 - **Section 2 (Background on weakly nonlinear operators)**: Positivity of monotone positively
   homogeneous operators (Eq. (2.1)), equivalence of monotonicity and positivity for linear
-  operators, sublinear operator norm duality, $2\|T\|$-Lipschitz continuity of continuous sublinear
+  operators, infimum and closed-unit-ball supremum operator-norm characterizations
+  (`sublinear_opNorm_eq_sInf_pos_bound`, `sublinear_opNorm_eq_sSup_unitBall`,
+  `sublinear_sInf_pos_bound_eq_sSup_unitBall`), $2\|T\|$-Lipschitz continuity of continuous sublinear
   operators, a discontinuous sublinear operator witness, and Krein's automatic boundedness and
   $\|T\|$-Lipschitz continuity theorem (Lemma 1) for sublinear monotone operators on
   Banach lattices.
@@ -60,7 +63,7 @@ unboundedness counterexample for the untruncated Yosida–Kakutani remark in Sec
 
 | Paper section / item (`arXiv:2302.04779v1`) | Module | Principal Lean declarations (`Papers.arxiv_2302_04779.*`) |
 | :--- | :--- | :--- |
-| Section 1 (`(SL)`, `(TR)`, `(TR*)`, `(CA)`, `(M)`) and Section 2 (Eq. (2.1), norm duality, $2\|T\|$-Lipschitz, Lemma 1) | [`WeaklyNonlinear.lean`](Papers/arxiv_2302_04779/WeaklyNonlinear.lean) | `IsTranslatable`, `IsWeaklyNonlinear`, `IsUnital`, `IsStronglyTranslatable`, `AreComonotone`, `IsComonotonicAdditive`, `endpointMaxFunctional`, `linearMap_monotone_iff_apply_nonneg`, `sublinear_opNorm_eq_sInf_pos_bound`, `sublinear_norm_sub_le_two_mul_opNorm`, `exists_discontinuous_sublinearMap`, `krein_abs_sub_le`, `krein_norm_sub_le`, `krein_lipschitzWith`, `krein_opNorm_le_of_lipschitz` |
+| Section 1 (`(SL)`, `(TR)`, `(TR*)`, `(CA)`, `(M)`) and Section 2 (Eq. (2.1), norm duality, $2\|T\|$-Lipschitz, Lemma 1) | [`WeaklyNonlinear.lean`](Papers/arxiv_2302_04779/WeaklyNonlinear.lean) | `IsTranslatable`, `IsWeaklyNonlinear`, `IsUnital`, `IsStronglyTranslatable`, `AreComonotone`, `IsComonotonicAdditive`, `endpointMaxFunctional`, `linearMap_monotone_iff_apply_nonneg`, `sublinear_opNorm_eq_sInf_pos_bound`, `sublinear_opNorm_eq_sSup_closedBall`, `sublinear_opNorm_eq_sSup_unitBall`, `sublinear_sInf_pos_bound_eq_sSup_unitBall`, `sublinear_norm_sub_le_two_mul_opNorm`, `exists_discontinuous_sublinearMap`, `krein_abs_sub_le`, `krein_norm_sub_le`, `krein_lipschitzWith`, `krein_opNorm_le_of_lipschitz` |
 | Section 1, Yosida–Kakutani operators $YK_n$ and $YK$ + $L^p(\mu)$ counterexample | [`YosidaKakutani.lean`](Papers/arxiv_2302_04779/YosidaKakutani.lean) | `yosidaKakutaniCesaro`, `yosidaKakutaniTrunc`, `isWeaklyNonlinear_yosidaKakutaniTrunc`, `yosidaKakutaniOp`, `isWeaklyNonlinear_yosidaKakutaniOp`, `iSup_yosidaKakutaniTrunc_eq_yosidaKakutaniOp`, `exists_nonlinear_yosidaKakutaniOp`, `geometricProbMeasure`, `shiftOp`, `expGrowthFun`, `not_exists_ae_upperBound_yosidaKakutaniCesaro_expGrowthFun`, `not_bddAbove_yosidaKakutaniCesaro_lp` |
 | Section 3, Lemma 2 and Theorem 2 (Eqs. (3.1)–(3.4)) | [`KorovkinCore.lean`](Papers/arxiv_2302_04779/KorovkinCore.lean) | `coordProj`, `sumCoordProjSq`, `modulusOfContinuity_mul_le_one_add`, `abs_sub_le_one_add_norm_sq_mul_modulusOfContinuity`, `korovkinConst`, `korovkinQuadExpr`, `korovkinModulusScale`, `norm_sub_le_korovkin_quantitative`, `norm_sub_le_two_mul_modulusOfContinuity` |
 | Section 1, Theorem 1; Section 3, Remark 1 and Corollary 1 | [`MainResults.lean`](Papers/arxiv_2302_04779/MainResults.lean) | `korovkinQuadExpr_eq_decomp`, `tendsto_of_testSet_of_convex`, `forall_tendsto_norm_sub_zero_iff_testSet`, `forall_tendsto_iff_testSet`, `korovkinModulusScaleIcc01`, `norm_sub_le_korovkin_unitInterval`, `norm_sub_le_korovkin_unitInterval_of_map_one_eq`, `norm_sub_le_two_mul_modulusOfContinuity_unitInterval` |

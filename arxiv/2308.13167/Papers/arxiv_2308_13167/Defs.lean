@@ -69,10 +69,10 @@ Power Modulo Almost Every Prime"* (`arXiv:2308.13167v1`), formalized under stand
 - Section 1.1 (lines 112–123): `symmInterval`, `HasAdditiveDensity`, `intShift`, `mulBox`,
   `HasMultiplicativeDensity`, `intScale`, worked examples on $4\mathbb{Z}$,
   `HasRelativePrimeDensity`, `ContainsQthPowerMod`, and `ContainsQthPowerModAlmostAllPrimes`.
-- Section 1.2–1.3 (`\label{motivation}`, lines 125–154): `IsPerfectPow`, `qthPowerPoly`, `kSubsets`,
+- Section 1.2–1.3 (lines 125–154): `IsPerfectPow`, `qthPowerPoly`, `kSubsets`,
   `HasAdditiveSubsetDensity`, `HasMultiplicativeSubsetDensity`,
   `exists_pos_const_add_mul_le_of_tendsto_zero`, and `qthPowerAlmostAllSubsets`.
-- Section 2.1–2.1.1 (`\label{preliminary}`, lines 169–173): `radQ`,
+- Section 2.1–2.1.1 (lines 169–173): `radQ`,
   `IsLinearCovering`, `IsHyperplaneCovering`, `radQPrimeFactors`, `hyperplaneExp`,
   `associatedHyperplane`, and `associatedHyperplanes`.
 

@@ -42,10 +42,10 @@ concrete non-degenerate joint non-vacuity witnesses.
 ## Source correspondence
 
 * `main.tex` (`arXiv:2308.04165v1`, `2023-08-08`), Section 2.2:
-  - Theorem 1 (`L421-L428`, `\label{thm1eqn1}`) and Corollary (`L461-L468`).
-  - Theorem 2 (`L470-L478`, `\label{thm2eqn1}`) and Corollary (`L548-L556`).
-  - Theorem 3 (`L566-L575`, `\label{thm3eqn0}`) and Corollary (`L610-L619`).
-  - Theorem 4 (`L620-L630`, `\label{thm4eqn0}`) and Corollary (`L662-L672`).
+  - Theorem 1 (`L421-L428`, Eq. (10) `thm1eqn1`) and Corollary (`L461-L468`).
+  - Theorem 2 (`L470-L478`, Eq. (12) `thm2eqn1`) and Corollary (`L548-L556`).
+  - Theorem 3 (`L566-L575`, Eq. (14) `thm3eqn0`) and Corollary (`L610-L619`).
+  - Theorem 4 (`L620-L630`, Eq. (15) `thm4eqn0`) and Corollary (`L662-L672`).
 
 ## Formalization notes
 

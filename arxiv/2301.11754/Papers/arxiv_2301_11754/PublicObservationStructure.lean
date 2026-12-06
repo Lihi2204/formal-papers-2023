@@ -68,6 +68,7 @@ variable {X Y U V : Type*}
 /-- Conditional probability matrix $\mathbf{P}_{X \mid Y} \in
 \mathbb{R}^{\mathcal{X} \times \mathcal{Y}}$ with entries $p_{X \mid Y}(x \mid y)$ when
 $p_Y(y) > 0$ and $0$ when $p_Y(y) = 0$. -/
+@[nolint defsWithUnderscore]
 def condMatrixXY (pXY : PMF (X × Y)) : Matrix X Y ℝ :=
   Matrix.of fun x y ↦ if hy : jointSnd pXY y ≠ 0 then pmfReal (condPMF pXY y hy) x else 0
 

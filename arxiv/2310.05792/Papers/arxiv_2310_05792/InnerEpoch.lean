@@ -14,13 +14,15 @@ public import Mathlib.Probability.Kernel.IonescuTulcea.Traj
 public import TauCeti.Probability.Process.MarkovChain
 public import Papers.arxiv_2310_05792.Setup
 
+import Papers.arxiv_2310_05792.ProbTVBounds
+
 /-!
 # Within-Epoch Recursion, Trajectory Kernel, and Total-Variation Drift Bound
 
 This module formalizes the deterministic within-epoch parameter recursion and gradient-estimator
-accumulation of the two-timescale `DFO(λ)` algorithm (`alg:dfo_lambda`), constructs the
+accumulation of the two-timescale `DFO(λ)` algorithm (Algorithm 1), constructs the
 single-epoch controlled Markov trajectory kernel via Ionescu–Tulcea (`Kernel.traj`), and proves
-the total-variation drift summation bound (`lem:tv_summation_bound`, Appendix F Lemma F.5) from
+the total-variation drift summation bound (Appendix F Lemma F.4) from
 `arXiv:2310.05792v1` under standard Lean axioms.
 
 ## Main declarations
@@ -55,7 +57,7 @@ Read against `arXiv:2310.05792v1`:
   `epochGradSum`, `epochIterate_tau_eq_sub_smul_epochGradSum`, `innerTrajKernel`,
   `innerTrajKernel_map_eval_zero`, `innerTrajKernel_map_eval_succ`,
   `integral_innerTrajKernel_eval`.
-* `appendix.tex`, `\label{lem:tv_summation_bound}` (Lemma F.5):
+* `appendix.tex`, Lemma F.4 (lines 695–707):
   `probTvDist_innerMarginal_succ_le`, `probTvDist_innerMarginal_le_sum`,
   `probTvDist_innerMarginal_le`.
 

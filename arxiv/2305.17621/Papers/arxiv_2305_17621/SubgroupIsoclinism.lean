@@ -59,18 +59,20 @@ canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers (`Group.IsCAGroup`, `Gro
 
 `main.tex` (`arXiv:2305.17621`):
 
-* `\label{b011}` (lines 246–248): `prop_isCAGroup_iff_forall_nonabelian_center_eq`,
+* Proposition 3.1 (`main.tex:246-248`): `prop_isCAGroup_iff_forall_nonabelian_center_eq`,
   `prop_isCAGroup_quotient_center_mulEquiv`.
-* `\label{b3}` (lines 256–258): `cor_ca_group_center_commutator_eq_bot`.
-* `\label{p2}` (lines 270–277): `prop_dihedral_quotient_subgroup_isoclinism`.
-* `\label{bp4}` (lines 293–295): `prop_sup_center_eq_top_iff_isIsoclinic`.
-* `\label{b4}` (lines 303–305): `prop_centSet_eq_iff_isIsoclinic_of_quotient_center_mulEquiv`.
-* `\label{bs4}` (lines 316–318): `prop_quotient_center_mulEquiv_iff_isIsoclinic_of_isCAGroup`.
-* `\label{b57}` (lines 326–328): `thm_prime_mul_prime_quotient_subgroup_isIsoclinic`.
-* `\label{CG17}` (lines 337–339): `prop_frobenius_quotient_center_centralizer_count`.
-* `\label{p1}` (lines 467–469): `lem_maximal_nonabelian_subgroup_ca_group`,
+* Corollary 3.2 (`main.tex:256-258`): `cor_ca_group_center_commutator_eq_bot`.
+* Proposition 3.3 (`main.tex:270-277`): `prop_dihedral_quotient_subgroup_isoclinism`.
+* Proposition 3.4 (`main.tex:293-295`): `prop_sup_center_eq_top_iff_isIsoclinic`.
+* Proposition 3.5 (`main.tex:303-305`):
+  `prop_centSet_eq_iff_isIsoclinic_of_quotient_center_mulEquiv`.
+* Proposition 3.6 (`main.tex:316-318`):
+  `prop_quotient_center_mulEquiv_iff_isIsoclinic_of_isCAGroup`.
+* Theorem 3.7 (`main.tex:326-328`): `thm_prime_mul_prime_quotient_subgroup_isIsoclinic`.
+* Proposition 3.8 (`main.tex:337-339`): `prop_frobenius_quotient_center_centralizer_count`.
+* Lemma 3.16 (`main.tex:467-469`): `lem_maximal_nonabelian_subgroup_ca_group`,
   `lem_maximal_proper_nonabelian_subgroup_ca_group`.
-* `\label{ba567}` (lines 477–479): `prop_prime_cube_quotient_subgroup_isIsoclinic`,
+* Proposition 3.17 (`main.tex:477-479`): `prop_prime_cube_quotient_subgroup_isIsoclinic`,
   `prop_prime_cube_quotient_subgroup_isIsoclinic_ncard`.
 
 ## Formalization Notes

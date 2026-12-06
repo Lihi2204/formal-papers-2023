@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Conformal `sl(2, ℝ) ≅ so(1, 2)` Subalgebra and Casimir Identity
 
-Formalizes Section 2.4 of `arXiv:2306.17677v1` (L712–809, Eqs. `\eqref{Kpm3}`–`\eqref{cas-ang}`
+Formalizes Section III.D of `arXiv:2306.17677v1` (L712–809, Eqs. (37)–(43)
 and L804–808): the conformal `sl(2, ℝ)` generators `K_\pm, K_3` and `so(1, 2)` basis
 `K_1, K_2, K_3`, power-sum and radial expressions, `IsSl2Triple` certification for `1 ≤ N`,
 sharp repair and standard-axiom disproof of the L735 identity `\sum_i S_{ii}^2 = N - 2S`,
@@ -45,7 +45,7 @@ formal `L^2` adjoints, commutativity with Dunkl angular momentum `L_{ij}`, the C
 
 ## Source correspondence
 
-- `main.tex`, Section 2.4 (L712–809).
+- `main.tex`, Section III.D (L712–809).
 
 ## Formalization notes
 

@@ -45,7 +45,7 @@ Subsection 4.2 (lines 638–806):
   `tendsto_discrepancyVal_zero_right`, `tendsto_discrepancyVal_atTop`,
   `strictMonoOn_discrepancyVal`, `discrepancyVal_lt_norm`,
   `not_strictMonoOn_discrepancyVal_zero`.
-- Residual stability (`\eqref{apost_stability_est}`, `\eqref{est_apost_f_and_falpha_apost1}`)
+- Residual stability (equations (4.10) and (4.11))
   and discrepancy parameter bounds in Theorem 4.7:
   `existsUnique_discrepancyParam`, `discrepancyParam`,
   `mem_sourceSet_sub_qrmRegularizer`, `norm_sub_qrmRegularizer_apost_le`,
@@ -61,7 +61,7 @@ Subsection 4.2 (lines 638–806):
   $h^\delta = 0$, $\zeta \equiv 0$ (`not_strictMonoOn_discrepancyVal_zero`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2304_08035
 
@@ -106,8 +106,8 @@ theorem qrmDiscrepancyOp_def
     (b α : ℝ) (hα : 0 ≤ α) :
     qrmDiscrepancyOp basis κ hκ b α hα =
       basis.diagonalCLM (fun n ↦ (1 + α * (κ n) ^ b)⁻¹)
-        (bddAbove_abs_discrepancyCoeff hκ hα) :=
-  rfl
+        (bddAbove_abs_discrepancyCoeff hκ hα) := by
+  unfold qrmDiscrepancyOp; rfl
 
 /-- Modal coordinate formula for `qrmDiscrepancyOp`:
 $\langle \varphi_n, \mathbb{B}_\alpha h \rangle =
@@ -239,8 +239,8 @@ theorem discrepancyVal_def
     (basis : HilbertBasis ℕ ℝ (L2Space Ω)) (κ : ℕ → ℝ) (hκ : ∀ n, 0 ≤ κ n)
     (b : ℝ) (hNoisy : L2Space Ω) (α : ℝ) :
     discrepancyVal basis κ hκ b hNoisy α =
-      if hα : 0 ≤ α then ‖qrmDiscrepancyOp basis κ hκ b α hα hNoisy - hNoisy‖ else 0 :=
-  rfl
+      if hα : 0 ≤ α then ‖qrmDiscrepancyOp basis κ hκ b α hα hNoisy - hNoisy‖ else 0 := by
+  unfold discrepancyVal; rfl
 
 /-- On $[0, \infty)$, `discrepancyVal` agrees with $\|\mathbb{B}_\alpha h^\delta -
 h^\delta\|_{L^2(\Omega)}$. -/
@@ -600,8 +600,8 @@ theorem discrepancyParam_def
       if h : hNoisy ≠ 0 ∧ 0 < target ∧ target < ‖hNoisy‖ then
         Classical.choose
           (existsUnique_discrepancyParam basis hκ b h.1 h.2.1 h.2.2).exists
-      else 0 :=
-  rfl
+      else 0 := by
+  unfold discrepancyParam; rfl
 
 /-- Positivity of `discrepancyParam` whenever $h^\delta \ne 0$ and
 $0 < \mathrm{target} < \|h^\delta\|_{L^2(\Omega)}$. -/

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Roberto Cominetti, Valerio Dose, Marco
-   Scarsini, "Monotonicity of Equilibria in Nonatomic Congestion Games", arXiv:2308.00434 (v1),
+   Scarsini, "Monotonicity of Equilibria in Nonatomic Congestion Games", arXiv:2308.00434 (v2),
    https://arxiv.org/abs/2308.00434, DOI: https://doi.org/10.1016/j.ejor.2024.01.050. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -20,7 +20,7 @@ import Mathlib.SetTheory.Cardinal.Finite
 # Comonotonicity and Active Regimes in Singleton Congestion Games
 
 This module formalizes the core Section 4 theory of Roberto Cominetti, Valerio Dose, and Marco
-Scarsini, *"Monotonicity of Equilibria in Nonatomic Congestion Games"* (`arXiv:2308.00434v1`),
+Scarsini, *"Monotonicity of Equilibria in Nonatomic Congestion Games"* (`arXiv:2308.00434v2`),
 covering cost ranking regions, cost classes, restricted single-commodity singleton games,
 comonotonicity of equilibrium loads within cost classes, active-regime sub-regions, break
 points, and active-regime cardinality bounds. Concrete examples and counterexamples live in
@@ -59,21 +59,20 @@ points, and active-regime cardinality bounds. Concrete examples and counterexamp
   `Papers.arxiv_2308_00434.CongestionGame.ncard_range_activeRegime_le_prod`,
   `Papers.arxiv_2308_00434.CongestionGame.ncard_range_activeStrategies_le_two_of_card_two`,
   `Papers.arxiv_2308_00434.CongestionGame.ncard_range_activeRegime_le_two_of_two_strategies`:
-  active-regime sub-regions, break points, Theorem 6, and Remark 7 active-regime cardinality bounds.
+  active-regime sub-regions, break points, Theorem 12(c), and Remark 17 cardinality bounds.
 
 ## Source correspondence
 
-- Section 4: Equations `\label{eq:Gamma-prec}`; Definition 4; Remark 3; Theorem 5; Remark 4;
-  Remark 5; Theorem 6; and
-  Remark 7.
+- Section 4: Eqs. (4.1)–(4.2); Definitions 9–10; Theorem 12; Remark 14;
+  Remark 15; and Remark 17.
 
 ## Formalization Notes
 
-- In Remark 4, strict monotonicity of
+- In Remark 14, strict monotonicity of
   equilibrium loads as `∑_{h ∈ C} μ^h` strictly increases holds for all active resources of `G_C`
   (those with `c_r(0) ≤ eqCost μ₁ h₀`), whereas inactive resources in `R_C` can remain at zero
   load (`remark4_erratum_counterexample` in `RegimesExamples.lean`).
-- In Theorem 6, the compiled proof establishes the forward
+- In Theorem 12(c), the compiled proof establishes the forward
   inclusion (every relative boundary point between active-regime sub-regions inside `Γ^≾` has
   aggregate demand `∑_{h ∈ C} μ^h = m_bar` at a break point `m_bar` of `G_C` for some cost class
   `C`). The reverse inclusion requires local variation of `∑_{h ∈ C} μ'^h` inside `Γ^≾`;
@@ -307,15 +306,13 @@ def costOrderRegion [Fintype H] [DecidableEq R] (G : CongestionGame R H) (rel : 
 theorem costOrderRegion_def [Fintype H] [DecidableEq R] (G : CongestionGame R H)
     (rel : H → H → Prop) :
     G.costOrderRegion rel =
-      {μ | IsDemand μ ∧ ∀ h h' : H, G.eqCost μ h ≤ G.eqCost μ h' ↔ rel h h'} := by
-  rfl
+      {μ | IsDemand μ ∧ ∀ h h' : H, G.eqCost μ h ≤ G.eqCost μ h' ↔ rel h h'} := by rfl
 
 @[simp]
 theorem mem_costOrderRegion_iff [Fintype H] [DecidableEq R] (G : CongestionGame R H)
     (rel : H → H → Prop) (μ : H → ℝ) :
     μ ∈ G.costOrderRegion rel ↔
-      IsDemand μ ∧ ∀ h h' : H, G.eqCost μ h ≤ G.eqCost μ h' ↔ rel h h' :=
-  Iff.rfl
+      IsDemand μ ∧ ∀ h h' : H, G.eqCost μ h ≤ G.eqCost μ h' ↔ rel h h' := by rfl
 
 theorem eqCost_eq_iff_relEquiv_of_mem_costOrderRegion [Fintype H] [DecidableEq R]
     {G : CongestionGame R H} {rel : H → H → Prop} {μ : H → ℝ} (hμ : μ ∈ G.costOrderRegion rel)
@@ -335,7 +332,7 @@ theorem IsSingletonGame.eqCost_le_of_singletonResources_subset [Fintype H] [Deci
   rw [← heq]
   exact hG.eqCost_le_eqResourceCost μ (hsub hr)
 
-/-- Remark 3: If `G` is a singleton congestion game and `G.singletonResources h ⊆
+/-- Following Definition 10: if `G` is a singleton congestion game and `G.singletonResources h ⊆
 G.singletonResources h'` while `relStrict rel h h'`, then the cost ranking region
 `G.costOrderRegion rel` is empty. -/
 theorem costOrderRegion_eq_empty_of_singletonResources_subset [Fintype H] [DecidableEq R]
@@ -359,8 +356,7 @@ theorem costClassResources_def [Fintype H] [DecidableEq R] (G : CongestionGame R
     G.costClassResources rel C =
       (C.biUnion G.singletonResources) \
         ((Finset.univ.filter (fun h' : H ↦ ∀ h ∈ C, relStrict rel h h')).biUnion
-          G.singletonResources) := by
-  rfl
+          G.singletonResources) := by rfl
 
 @[simp]
 theorem mem_costClassResources_iff [Fintype H] [DecidableEq R] (G : CongestionGame R H)
@@ -430,22 +426,25 @@ def costClassGame [Fintype H] [DecidableEq R] (G : CongestionGame R H) (rel : H 
     rcases hne with ⟨r, hr⟩
     exact ⟨{⟨r, hr⟩}, Finset.mem_image_of_mem _
       (Finset.mem_univ (⟨r, hr⟩ : {r : R // r ∈ G.costClassResources rel C}))⟩
+  strategy_nonempty _ s hs := by
+    rw [Finset.mem_image] at hs
+    rcases hs with ⟨r, _, rfl⟩
+    exact Finset.singleton_nonempty r
 
 @[simp]
 theorem costClassGame_cost [Fintype H] [DecidableEq R] (G : CongestionGame R H)
     (rel : H → H → Prop) [DecidableRel rel] (C : Finset H)
     (hne : (G.costClassResources rel C).Nonempty)
     (r : {r : R // r ∈ G.costClassResources rel C}) (x : ℝ) :
-    (G.costClassGame rel C hne).cost r x = G.cost r.1 x := by
-  rfl
+    (G.costClassGame rel C hne).cost r x = G.cost r.1 x := by rfl
 
 @[simp]
 theorem costClassGame_strategies [Fintype H] [DecidableEq R] (G : CongestionGame R H)
     (rel : H → H → Prop) [DecidableRel rel] (C : Finset H)
     (hne : (G.costClassResources rel C).Nonempty) (u : Unit) :
     (G.costClassGame rel C hne).strategies u =
-      (Finset.univ : Finset {r : R // r ∈ G.costClassResources rel C}).image (fun r ↦ {r}) := by
-  rfl
+      (Finset.univ : Finset {r : R // r ∈ G.costClassResources rel C}).image
+        (fun r ↦ {r}) := by rfl
 
 theorem isSingletonGame_costClassGame [Fintype H] [DecidableEq R] (G : CongestionGame R H)
     (rel : H → H → Prop) [DecidableRel rel] (C : Finset H)
@@ -500,8 +499,7 @@ theorem IsFullSingletonSingleGame.singletonResources_eq_univ {R₀ : Type*} [Fin
 theorem isFullSingletonSingleGame_costClassGame [Fintype H] [DecidableEq R]
     (G : CongestionGame R H) (rel : H → H → Prop) [DecidableRel rel] (C : Finset H)
     (hne : (G.costClassResources rel C).Nonempty) :
-    (G.costClassGame rel C hne).IsFullSingletonSingleGame := by
-  rfl
+    (G.costClassGame rel C hne).IsFullSingletonSingleGame := by rfl
 
 /-- Characterization of equilibrium load profiles in a single-commodity full-singleton game `G₀`:
 a load vector `y : R₀ → ℝ` is an equilibrium load for demand `m` if and only if `y ≥ 0`,
@@ -670,7 +668,7 @@ theorem IsFullSingletonSingleGame.le_of_isEquilibriumLoad_of_unique {R₀ : Type
     exact ((Finset.sum_eq_sum_iff_of_le fun r' _ ↦ hle_all r').mp hsum_eq r
       (Finset.mem_univ r)).symm.le
 
-/-! ### Theorem 5: Single-Commodity Reduction and Comonotonicity on Cost Classes -/
+/-! ### Theorem 12(a)–(b): Single-Commodity Reduction and Comonotonicity on Cost Classes -/
 
 private theorem flow_vanishes_off_costClassResources [Finite R] [Fintype H] [DecidableEq R]
     {G : CongestionGame R H} (hG : G.IsSingletonGame) {rel : H → H → Prop} [DecidableRel rel]
@@ -734,7 +732,7 @@ theorem sum_costClassResources_eq_sum_demand [Finite R] [Fintype H] [DecidableEq
           hf.isFeasibleFlow.eq_zero_of_not_mem (by simpa [hG.singleton_mem_strategies_iff] using hr)
       exact h1.trans h2.symm
 
-/-- Theorem 5(a): For every `μ ∈ G.costOrderRegion rel` and every equilibrium load `x` of `(G, μ)`,
+/-- Theorem 12(a): For every `μ ∈ G.costOrderRegion rel` and every equilibrium load `x` of `(G, μ)`,
 the restriction `fun r ↦ x r.1` to `G.costClassResources rel C` is an equilibrium load of the
 single-commodity game `G.costClassGame rel C hne` with aggregate demand `costClassDemand C μ`. -/
 theorem isEquilibriumLoad_costClassGame [Finite R] [Fintype H] [DecidableEq R]
@@ -807,7 +805,7 @@ theorem costClassGame_eqCost_eq [Finite R] [Fintype H] [DecidableEq R]
       (hC.relEquiv_of_mem hrel hh hh')]
     exact hG.eqCost_le_eqResourceCost μ hr'
 
-/-- Theorem 5(b), functional form: If `G.costClassGame rel C hne` has a unique equilibrium load
+/-- Theorem 12(b), functional form: If `G.costClassGame rel C hne` has a unique equilibrium load
 for each nonnegative demand, then for any family of equilibrium loads `x μ` on
 `G.costOrderRegion rel`, the resource loads on `G.costClassResources rel C` are nondecreasing
 functions of the aggregate demand `∑ h ∈ C, μ h`. -/
@@ -850,7 +848,7 @@ theorem exists_monotone_of_unique_costClassGame [Finite R] [Fintype H] [Decidabl
     split_ifs
     exact heq
 
-/-- Theorem 5(b), comonotonicity form: If `G.costClassGame rel C hne` has a unique equilibrium
+/-- Theorem 12(b), comonotonicity form: If `G.costClassGame rel C hne` has a unique equilibrium
 load for each nonnegative demand, then for any family of equilibrium loads `x μ` on
 `G.costOrderRegion rel`, the resource loads on `G.costClassResources rel C` are comonotonic on
 `G.costOrderRegion rel`. -/
@@ -876,8 +874,8 @@ theorem isComonotonic_on_costOrderRegion_of_unique [Finite R] [Fintype H] [Decid
   rw [hsum]
   exact hFeq μ hμ r
 
-/-- Remark 4: When all resource cost functions are strictly increasing on `[0, ∞)`, the equilibrium
-loads on `G.costClassResources rel C` are comonotonic on `G.costOrderRegion rel`. -/
+/-- Remark 14: When all resource cost functions are strictly increasing on `[0, ∞)`, the
+equilibrium loads on `G.costClassResources rel C` are comonotonic on `G.costOrderRegion rel`. -/
 theorem isComonotonic_on_costOrderRegion_of_strictMonoOn [Finite R] [Fintype H] [DecidableEq R]
     {G : CongestionGame R H} (hG : G.IsSingletonGame)
     (hstrict : ∀ r, StrictMonoOn (G.cost r) (Set.Ici 0)) {rel : H → H → Prop} [DecidableRel rel]
@@ -893,7 +891,7 @@ theorem isComonotonic_on_costOrderRegion_of_strictMonoOn [Finite R] [Fintype H] 
         (fun r ↦ hstrict r.1) hy₁ hy₂)
     hx
 
-/-- Remark 4 (weakened uniqueness condition for full-singleton single-commodity games): if no two
+/-- Remark 14 (weakened uniqueness condition for full-singleton single-commodity games): if no two
 distinct resources have cost functions constant and equal on non-degenerate intervals in `[0, ∞)`,
 then every demand admits at most one equilibrium load profile. -/
 theorem IsFullSingletonSingleGame.eq_of_isEquilibriumLoad_of_no_shared_plateau
@@ -938,7 +936,7 @@ theorem IsFullSingletonSingleGame.eq_of_isEquilibriumLoad_of_no_shared_plateau
   · exact (G₀.cost_le_cost_of_le r₂ ((h₂.1 r₂).trans hx.1) hx.2).trans_eq hceq₂
   · exact hceq₂'.symm.trans_le (G₀.cost_le_cost_of_le r₂ (h₂.1 r₂) hx.1)
 
-/-- Remark 4 (weakened uniqueness for `G_C`): if no two distinct resources in
+/-- Remark 14 (weakened uniqueness for `G_C`): if no two distinct resources in
 `G.costClassResources rel C` have cost functions that are constant and equal on non-degenerate
 intervals in `[0, ∞)`, then `G.costClassGame rel C hne` has a unique equilibrium load for every
 demand. -/
@@ -961,7 +959,7 @@ theorem eq_of_isEquilibriumLoad_costClassGame_of_no_shared_plateau
   exact hno ⟨r₁, r₂, hr₁, hr₂, fun h ↦ hrne (Subtype.ext h),
     a₁, b₁, a₂, b₂, c, ha₁, hab₁, ha₂, hab₂, hc₁, hc₂⟩
 
-/-- Remark 4 (comonotonicity under no shared plateau): if no two distinct resources in
+/-- Remark 14 (comonotonicity under no shared plateau): if no two distinct resources in
 `G.costClassResources rel C` share a constant cost plateau on non-degenerate intervals, then the
 equilibrium loads on `G.costClassResources rel C` are comonotonic on `G.costOrderRegion rel`. -/
 theorem isComonotonic_on_costOrderRegion_of_no_shared_plateau
@@ -997,7 +995,7 @@ theorem mem_activeResources_costClassGame_iff_cost_zero_le
     (hμ.1.costClassDemand C) r, costClassGame_cost,
     G.costClassGame_eqCost_eq hG hrel hC hμ hne hh₀]
 
-/-- Remark 4 (repaired strict monotonicity on active resources): when all resource costs are
+/-- Remark 14 (repaired strict monotonicity on active resources): when all resource costs are
 strictly increasing on `[0, ∞)` and `μ₁, μ₂ ∈ G.costOrderRegion rel` satisfy
 `∑ h ∈ C, μ₁ h < ∑ h ∈ C, μ₂ h` with `h₀ ∈ C`, the equilibrium cost `G.eqCost · h₀` strictly
 increases and every resource `r ∈ G.costClassResources rel C` that is active for `G_C` at `μ₁`
@@ -1056,7 +1054,7 @@ theorem strictMono_eqCost_and_active_load_of_strictMonoOn
   by_contra! hle_load
   linarith [G.cost_le_cost_of_le r (G.eqLoad_nonneg μ₂ r) hle_load]
 
-/-- Remark 5 (same-direction cross-class monotonicity): if `G_C` and `G_{C'}` both have unique
+/-- Remark 15 (same-direction cross-class monotonicity): if `G_C` and `G_{C'}` both have unique
 equilibrium loads and `μ₁, μ₂ ∈ G.costOrderRegion rel` satisfy `∑ h ∈ C, μ₁ h ≤ ∑ h ∈ C, μ₂ h`
 and `∑ h ∈ C', μ₁ h ≤ ∑ h ∈ C', μ₂ h`, then every resource in `R_C ∪ R_{C'}` has nondecreasing
 equilibrium load from `μ₁` to `μ₂`. -/
@@ -1087,7 +1085,7 @@ theorem eqLoad_mono_on_costOrderRegion_pair [Finite R] [Fintype H] [DecidableEq 
 
 end CongestionGame
 
-/-! ### Active-Regime Sub-regions, Break Points, and Theorem 6 -/
+/-! ### Active-Regime Sub-regions, Break Points, and Theorem 12(c) -/
 
 /-- A demand `m_bar ≥ 0` is a break point of a single-commodity congestion game `G₀` if the set of
 active resources is not locally constant at `m_bar` within `[0, ∞)`. -/
@@ -1124,14 +1122,14 @@ def activeRegimeSubregion [Fintype H] [DecidableEq R] (G : CongestionGame R H)
 
 theorem activeRegimeSubregion_def [Fintype H] [DecidableEq R] (G : CongestionGame R H)
     (rel : H → H → Prop) (ρ : H → Finset R) :
-    G.activeRegimeSubregion rel ρ = {μ ∈ G.costOrderRegion rel | G.activeRegime μ = ρ} := by
-  rfl
+    G.activeRegimeSubregion rel ρ =
+      {μ ∈ G.costOrderRegion rel | G.activeRegime μ = ρ} := by rfl
 
 @[simp]
 theorem mem_activeRegimeSubregion_iff [Fintype H] [DecidableEq R] (G : CongestionGame R H)
     (rel : H → H → Prop) (ρ : H → Finset R) (μ : H → ℝ) :
-    μ ∈ G.activeRegimeSubregion rel ρ ↔ μ ∈ G.costOrderRegion rel ∧ G.activeRegime μ = ρ :=
-  Iff.rfl
+    μ ∈ G.activeRegimeSubregion rel ρ ↔
+      μ ∈ G.costOrderRegion rel ∧ G.activeRegime μ = ρ := by rfl
 
 /-- A demand `μ ∈ Γ^≾` is a boundary point between active-regime sub-regions inside `Γ^≾` if every
 relative neighborhood of `μ` in `Γ^≾` contains a demand `μ'` with a different active regime. -/
@@ -1145,8 +1143,7 @@ theorem isSubregionBoundaryPoint_def [Fintype H] [DecidableEq R] (G : Congestion
     G.IsSubregionBoundaryPoint rel μ ↔
       μ ∈ G.costOrderRegion rel ∧
         ∀ ε > 0, ∃ μ' ∈ G.costOrderRegion rel, dist μ' μ < ε ∧
-          G.activeRegime μ' ≠ G.activeRegime μ :=
-  Iff.rfl
+          G.activeRegime μ' ≠ G.activeRegime μ := by rfl
 
 theorem mem_activeResources_costClassGame_iff_eqResourceCost_eq [Finite R] [Fintype H]
     [DecidableEq R] {G : CongestionGame R H} (hG : G.IsSingletonGame) {rel : H → H → Prop}
@@ -1199,7 +1196,7 @@ theorem mem_activeResources_costClassGame_iff [Finite R] [Fintype H] [DecidableE
     rw [G.mem_activeResources_costClassGame_iff_eqResourceCost_eq hG hrel hC hμ hne hh]
     exact ((hG.mem_activeResources_iff μ h r.1).mp hr_act).2
 
-/-- Theorem 6 (forward direction): If `μ` is a relative boundary point between active-regime
+/-- Theorem 12(c) (forward direction): If `μ` is a relative boundary point between active-regime
 sub-regions inside `G.costOrderRegion rel`, then there exists a cost class `C` for `rel` such that
 `∑ h ∈ C, μ h` is a break point of the single-commodity game `G.costClassGame rel C hne`. -/
 theorem exists_isSingleBreakPoint_of_isSubregionBoundaryPoint [Finite R] [Fintype H]
@@ -1261,7 +1258,7 @@ theorem exists_isSingleBreakPoint_of_isSubregionBoundaryPoint [Finite R] [Fintyp
   rw [G.activeResources_eq_filter_costClassGame hG hrel (hC h) hμ' (hne h) hh_mem,
     G.activeResources_eq_filter_costClassGame hG hrel (hC h) hbd.1 (hne h) hh_mem, hact_eq]
 
-/-- Theorem 6 (reverse direction under local aggregate-demand variation): If `μ ∈ Γ^≾`,
+/-- Theorem 12(c) (reverse direction under local aggregate-demand variation): If `μ ∈ Γ^≾`,
 `∑ h ∈ C, μ h` is a break point of `G.costClassGame rel C hne`, and aggregate demands near
 `∑ h ∈ C, μ h` are realized by demands `μ' ∈ Γ^≾` arbitrarily close to `μ`, then `μ` is a
 relative boundary point between active-regime sub-regions inside `Γ^≾`. -/
@@ -1287,14 +1284,14 @@ theorem isSubregionBoundaryPoint_of_isSingleBreakPoint [Finite R] [Fintype H] [D
     fun h ↦ by simpa using congr_fun hreg_eq h
   simp [hact_eq]
 
-/-! ### Remark 7: Active-Regime Cardinality Bounds -/
+/-! ### Remark 17: Active-Regime Cardinality Bounds -/
 
 theorem IsSingletonGame.activeResources_subset_singletonResources
     [Fintype H] [DecidableEq R] {G : CongestionGame R H} (hG : G.IsSingletonGame)
     (μ : H → ℝ) (h : H) : G.activeResources μ h ⊆ G.singletonResources h := fun _ hr ↦
   ((hG.mem_activeResources_iff μ h _).mp hr).1
 
-/-- Remark 7 (multi-commodity upper bound): in any finite singleton congestion game `G`, the
+/-- Remark 17 (multi-commodity upper bound): in any finite singleton congestion game `G`, the
 number of distinct active regimes attained by `G.activeRegime` is at most
 `∏ h : H, (2 ^ (G.singletonResources h).card - 1)`. -/
 theorem ncard_range_activeRegime_le_prod [Finite R] [Fintype H] [DecidableEq R]
@@ -1324,7 +1321,7 @@ theorem ncard_range_activeRegime_le_prod [Finite R] [Fintype H] [DecidableEq R]
       Finset.card_powerset]
   exact (Nat.card_le_card_of_injective φ hφ).trans_eq hcardP
 
-/-- Remark 7 (demand-restricted multi-commodity upper bound): in any finite singleton congestion
+/-- Remark 17 (demand-restricted multi-commodity upper bound): in any finite singleton congestion
 game `G`, at most `∏ h : H, (2 ^ (G.singletonResources h).card - 1)` active regimes are attained
 over nonnegative demands `{m : H → ℝ // IsDemand m}`. -/
 theorem ncard_range_activeRegime_on_demand_le_prod [Finite R] [Fintype H] [DecidableEq R]
@@ -1414,7 +1411,7 @@ private theorem subset_pair_cases {α : Type*} [DecidableEq α] {S : Finset α}
     · exact ha hx
     · exact hb ((Finset.mem_singleton.mp hx') ▸ hx)
 
-/-- Remark 7 (two-strategy single-commodity active-strategies bound): for any single-commodity
+/-- Remark 17 (two-strategy single-commodity active-strategies bound): for any single-commodity
 congestion game `G₀` with two strategies, `G₀.activeStrategies · ()` attains at most two distinct
 values as the nonnegative demand varies. -/
 theorem ncard_range_activeStrategies_le_two_of_card_two {R₀ : Type*} [Finite R₀] [DecidableEq R₀]
@@ -1460,7 +1457,7 @@ theorem ncard_range_activeStrategies_le_two_of_card_two {R₀ : Type*} [Finite R
     · simp [h]
     · simp [h]
 
-/-- Remark 7 (two-strategy single-commodity active-regime bound): for any single-commodity
+/-- Remark 17 (two-strategy single-commodity active-regime bound): for any single-commodity
 congestion game `G₀` with two strategies, `G₀.activeRegime` attains at most two distinct regimes
 over nonnegative demands `{m : Unit → ℝ // IsDemand m}`. -/
 theorem ncard_range_activeRegime_le_two_of_two_strategies {R₀ : Type*} [Finite R₀] [DecidableEq R₀]
@@ -1480,5 +1477,11 @@ theorem ncard_range_activeRegime_le_two_of_two_strategies {R₀ : Type*} [Finite
     (ncard_range_activeStrategies_le_two_of_card_two hcard)
 
 end CongestionGame
+
+attribute [nolint defsWithUnderscore] IsWeakOrder relEquiv instDecidableRelRelEquiv relStrict
+  instDecidableRelRelStrict IsCostClass equivCostClass CongestionGame.costOrderRegion
+  CongestionGame.costClassResources costClassDemand CongestionGame.costClassGame
+  CongestionGame.IsFullSingletonSingleGame IsSingleBreakPoint
+  CongestionGame.activeRegimeSubregion CongestionGame.IsSubregionBoundaryPoint
 
 end Papers.arxiv_2308_00434

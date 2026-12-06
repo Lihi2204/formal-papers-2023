@@ -53,8 +53,8 @@ Theorems 1 and 3 for abstract parabolic systems.
 
 ## Source correspondence
 
-* Asserian, Luczak, and Rosen (2023), Section 6 (`\label{sec:6}`, lines 513–537): uniform
-  Galerkin trajectory convergence (`\ref{eq.x_k}`–`\ref{eq.y_k}`) and verification of **A1–A3**.
+* Asserian, Luczak, and Rosen (2023), Section 6 (lines 513–537): uniform
+  Galerkin trajectory convergence (Eqs. (19)–(20)) and verification of **A1–A3**.
 
 ## Formalization Notes
 
@@ -869,7 +869,7 @@ section ParabolicLikelihoodVerification
 
 /-- Subject-level observation density
 $f_i(\mathbf{v}; \mathbf{q}) = \prod_{k=1}^{n_i} \varphi(v_k - y_{k,i}(\mathbf{q}))$
-(`main.tex`, `\ref{eq.f}`, line 302) for an abstract parabolic system with sampling interval
+(`main.tex`, Eq. (8), line 302) for an abstract parabolic system with sampling interval
 $\tau > 0$, initial states $x_{0,i}$, and zero-order hold inputs $u_i$. -/
 def parabolicObsDensity {Q : Type*} [MetricSpace Q]
     {V H : Type*} [NormedAddCommGroup V] [InnerProductSpace ℂ V] [CompleteSpace V]
@@ -889,8 +889,8 @@ theorem parabolicObsDensity_def {Q : Type*} [MetricSpace Q]
     {m : ℕ} {n : Fin m → ℕ} (x₀ : Fin m → V) (u : Fin m → ℕ → Fin ν → ℝ) (φ : ℝ → ℝ)
     (i : Fin m) (v : Fin (n i) → ℝ) (q : Q) :
     parabolicObsDensity P τ x₀ u φ i v q =
-      ∏ k : Fin (n i), φ (v k - P.discreteOutput q τ (x₀ i) (u i) (k.1 + 1)) := by
-  simp only [parabolicObsDensity, obsDensity_apply]
+      ∏ k : Fin (n i), φ (v k - P.discreteOutput q τ (x₀ i) (u i) (k.1 + 1)) :=
+  obsDensity_apply φ (fun q k ↦ P.discreteOutput q τ (x₀ i) (u i) (k.1 + 1)) v q
 
 /-- Pointwise evaluation of `parabolicObsDensity`. -/
 @[simp, grind =]
@@ -902,12 +902,12 @@ theorem parabolicObsDensity_apply {Q : Type*} [MetricSpace Q]
     {m : ℕ} {n : Fin m → ℕ} (x₀ : Fin m → V) (u : Fin m → ℕ → Fin ν → ℝ) (φ : ℝ → ℝ)
     (i : Fin m) (v : Fin (n i) → ℝ) (q : Q) :
     parabolicObsDensity P τ x₀ u φ i v q =
-      ∏ k : Fin (n i), φ (v k - P.discreteOutput q τ (x₀ i) (u i) (k.1 + 1)) := by
-  simp only [parabolicObsDensity, obsDensity_apply]
+      ∏ k : Fin (n i), φ (v k - P.discreteOutput q τ (x₀ i) (u i) (k.1 + 1)) :=
+  obsDensity_apply φ (fun q k ↦ P.discreteOutput q τ (x₀ i) (u i) (k.1 + 1)) v q
 
 /-- Galerkin-approximated subject-level observation density
 $f_i^N(\mathbf{v}; \mathbf{q}) = \prod_{k=1}^{n_i} \varphi(v_k - y_{k,i}^N(\mathbf{q}))$
-(`main.tex`, `\ref{eq.PhatnmNM}`, line 343) on the approximating subspace sequence $V^N$. -/
+(`main.tex`, Eq. (13), line 343) on the approximating subspace sequence $V^N$. -/
 def galerkinObsDensity {Q : Type*} [MetricSpace Q]
     {V H : Type*} [NormedAddCommGroup V] [InnerProductSpace ℂ V] [CompleteSpace V]
     [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
@@ -927,8 +927,8 @@ theorem galerkinObsDensity_def {Q : Type*} [MetricSpace Q]
     (φ : ℝ → ℝ) (i : Fin m) (N : ℕ) (v : Fin (n i) → ℝ) (q : Q) :
     galerkinObsDensity P A τ x₀ u φ i N v q =
       ∏ k : Fin (n i),
-        φ (v k - P.galerkinOutput q τ (A.subspace N) (x₀ i) (u i) (k.1 + 1)) := by
-  simp only [galerkinObsDensity, obsDensity_apply]
+        φ (v k - P.galerkinOutput q τ (A.subspace N) (x₀ i) (u i) (k.1 + 1)) :=
+  obsDensity_apply φ (fun q k ↦ P.galerkinOutput q τ (A.subspace N) (x₀ i) (u i) (k.1 + 1)) v q
 
 /-- Pointwise evaluation of `galerkinObsDensity`. -/
 @[simp, grind =]
@@ -941,8 +941,8 @@ theorem galerkinObsDensity_apply {Q : Type*} [MetricSpace Q]
     (φ : ℝ → ℝ) (i : Fin m) (N : ℕ) (v : Fin (n i) → ℝ) (q : Q) :
     galerkinObsDensity P A τ x₀ u φ i N v q =
       ∏ k : Fin (n i),
-        φ (v k - P.galerkinOutput q τ (A.subspace N) (x₀ i) (u i) (k.1 + 1)) := by
-  simp only [galerkinObsDensity, obsDensity_apply]
+        φ (v k - P.galerkinOutput q τ (A.subspace N) (x₀ i) (u i) (k.1 + 1)) :=
+  obsDensity_apply φ (fun q k ↦ P.galerkinOutput q τ (A.subspace N) (x₀ i) (u i) (k.1 + 1)) v q
 
 private lemma exists_uniform_output_sub_bound {Q : Type*} [MetricSpace Q]
     {V H : Type*} [NormedAddCommGroup V] [InnerProductSpace ℂ V] [CompleteSpace V]

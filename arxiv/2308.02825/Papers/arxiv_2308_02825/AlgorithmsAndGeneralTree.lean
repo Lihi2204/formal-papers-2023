@@ -17,8 +17,8 @@ import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 # Burning Algorithms for FBTNP and General Tree Bounds (`arXiv:2308.02825`, Sections 5–6)
 
 Formalizes the burning number upper bounds for full binary trees that are not perfect (FBTNP) and
-general trees from Sections 5.1, 5.2, and 6 (`\label{firstalgo}`, `\label{secondalgo}`,
-`\label{generaltree}`) of Sandip Das, Sk Samim Islam, Ritam M Mitra, and Sanchita Paul, *Burning a
+general trees from Sections 5.1, 5.2, and 6 (`main.tex:389-839`) of Sandip Das, Sk Samim Islam,
+Ritam M Mitra, and Sanchita Paul, *Burning a
 binary tree and its generalization* (`arXiv:2308.02825v1`), proved under standard Lean axioms.
 
 ## Main declarations
@@ -29,7 +29,7 @@ binary tree and its generalization* (`arXiv:2308.02825v1`), proved under standar
   `Papers.«arxiv-2308.02825».degreeTwoCount_eq_one_of_isFullBinaryTree`: internal-vertex subtree
   reduction and degree-`2` handshaking inequality.
 - `Papers.«arxiv-2308.02825».burningNumber_le_ceil_sqrt_of_isFBTNP`,
-  `Papers.«arxiv-2308.02825».isWellBurnable_of_isFBTNP`: Theorem 5 (`\label{firstalgo}`).
+  `Papers.«arxiv-2308.02825».isWellBurnable_of_isFBTNP`: Theorem 5 (`main.tex:190-192`).
 - `Papers.«arxiv-2308.02825».isTree_exists_dist_cover_q1`,
   `Papers.«arxiv-2308.02825».dense_triple_cover`,
   `Papers.«arxiv-2308.02825».isTree_exists_dist_cover_with_top_bonus`: strengthened tree ball-cover
@@ -37,10 +37,10 @@ binary tree and its generalization* (`arXiv:2308.02825v1`), proved under standar
 - `Papers.«arxiv-2308.02825».burningNumber_le_of_card_add_degreeTwoCount_le`,
   `Papers.«arxiv-2308.02825».burningNumber_sq_lt_card_add_degreeTwoCount_add_eight`,
   `Papers.«arxiv-2308.02825».burningNumber_le_ceil_sqrt_card_add_degreeTwoCount_add_eight_sub_one`:
-  Theorem 7 (`\label{generaltree}`).
+  Theorem 7 (`main.tex:207-209`).
 - `Papers.«arxiv-2308.02825».burningNumber_sq_lt_card_add_nine_of_isFBTNP`,
   `Papers.«arxiv-2308.02825».burningNumber_le_ceil_sqrt_card_add_nine_sub_one_of_isFBTNP`:
-  Theorem 6 (`\label{secondalgo}`).
+  Theorem 6 (`main.tex:198-200`).
 - `Papers.«arxiv-2308.02825».degreeTwoCount_le_card_sub_two`,
   `Papers.«arxiv-2308.02825».burningNumber_le_ceil_sqrt_two_mul_card_add_six_sub_one`,
   `Papers.«arxiv-2308.02825».burningNumber_le_ceil_sqrt_four_thirds_card_add_eight_sub_one`,
@@ -379,7 +379,7 @@ theorem three_le_card_of_isFBTNP [Fintype V] (hT : T.IsTree) {o : V} (hfbtnp : I
 
 end InternalVerts
 
-/-! ### 2. Theorem 5 (`\label{firstalgo}`, Section 5.1) -/
+/-! ### 2. Theorem 5 (`main.tex:190-192, 486-528`, Section 5.1) -/
 
 section Theorem5
 
@@ -417,7 +417,7 @@ theorem burningNumber_le_of_card_le_sq_of_isFBTNP [Fintype V] (hT : T.IsTree) {o
   obtain ⟨x, hx, hux⟩ := Finset.mem_biUnion.mp hu
   exact ⟨x, hx, hTI.connected.mem_closedBallFinset_iff.mp hux⟩
 
-/-- **Theorem 5 (`\label{firstalgo}`, `IsWellBurnable` form)**: every FBTNP satisfies the Burning
+/-- **Theorem 5 (`IsWellBurnable` form)**: every FBTNP satisfies the Burning
 Number Conjecture (`main.tex:190-192, 486-528`). -/
 theorem isWellBurnable_of_isFBTNP [Fintype V] (hT : T.IsTree) {o : V} (hfbtnp : IsFBTNP hT o) :
     T.IsWellBurnable := by
@@ -431,7 +431,7 @@ theorem isWellBurnable_of_isFBTNP [Fintype V] (hT : T.IsTree) {o : V} (hfbtnp : 
     rwa [Real.sq_sqrt h0] at hsq'
   exact burningNumber_le_of_card_le_sq_of_isFBTNP hT hfbtnp (by exact_mod_cast hsq)
 
-/-- **Theorem 5 (`\label{firstalgo}`, real ceiling form)**: for any FBTNP `T` on `n` vertices,
+/-- **Theorem 5 (real ceiling form)**: for any FBTNP `T` on `n` vertices,
 `b(T) ≤ ⌈√n⌉` (`main.tex:190-192, 486-528`). -/
 theorem burningNumber_le_ceil_sqrt_of_isFBTNP [Fintype V] (hT : T.IsTree) {o : V}
     (hfbtnp : IsFBTNP hT o) :
@@ -445,7 +445,7 @@ theorem burningNumber_le_ceil_sqrt_of_isFBTNP [Fintype V] (hT : T.IsTree) {o : V
 
 end Theorem5
 
-/-! ### 3. Strengthened Tree Ball-Cover Theorem and Theorem 7 (`\label{generaltree}`) -/
+/-! ### 3. Strengthened Tree Ball-Cover Theorem and Theorem 7 (`main.tex:207-209, 830-835`) -/
 
 section StrengthenedTreeCover
 
@@ -1031,7 +1031,7 @@ theorem burningNumber_le_of_card_add_degreeTwoCount_le {V : Type*} [Fintype V] {
       exact cover_of_internalVerts_cover hT h3 hk
         (isTree_exists_dist_cover_with_top_bonus hTI ha hR (by rw [hband]; omega))
 
-/-- **Theorem 7 (`\label{generaltree}`, squared form)**: every finite tree `T` satisfies
+/-- **Theorem 7 (`main.tex:207-209`, squared form)**: every finite tree `T` satisfies
 `T.burningNumber ^ 2 < Fintype.card V + degreeTwoCount T + 8`. -/
 theorem burningNumber_sq_lt_card_add_degreeTwoCount_add_eight {V : Type*} [Fintype V]
     {T : SimpleGraph V} (hT : T.IsTree) :
@@ -1052,7 +1052,7 @@ private lemma le_ceil_sqrt_sub_one_of_sq_lt {b : ℕ} {x : ℝ} (h : (b : ℝ) ^
   have hz1 : (b : ℤ) ≤ ⌈Real.sqrt x⌉ - 1 := by omega
   exact_mod_cast hz1
 
-/-- **Theorem 7 (`\label{generaltree}`, real ceiling form)**: for any finite tree `T` of order `n`
+/-- **Theorem 7 (real ceiling form)**: for any finite tree `T` of order `n`
 with `n₂` vertices of degree `2`, `b(T) ≤ ⌈√(n + n₂ + 8)⌉ - 1` (`main.tex:207-209, 830-835`). -/
 theorem burningNumber_le_ceil_sqrt_card_add_degreeTwoCount_add_eight_sub_one {V : Type*} [Fintype V]
     {T : SimpleGraph V} (hT : T.IsTree) :
@@ -1062,13 +1062,13 @@ theorem burningNumber_le_ceil_sqrt_card_add_degreeTwoCount_add_eight_sub_one {V 
 
 end StrengthenedTreeCover
 
-/-! ### 4. Theorem 6 (`\label{secondalgo}`, Section 5.2) and Section 6 Corollaries -/
+/-! ### 4. Theorem 6 (`main.tex:198-200, 739-779`, Section 5.2) and Section 6 Corollaries -/
 
 section Theorem6AndCorollaries
 
 variable {V : Type*} {T G : SimpleGraph V}
 
-/-- **Theorem 6 (`\label{secondalgo}`, squared form)**: for any FBTNP `T` on `n` vertices,
+/-- **Theorem 6 (squared form)**: for any FBTNP `T` on `n` vertices,
 `b(T) ^ 2 < n + 9` (`main.tex:198-200, 739-779`). -/
 theorem burningNumber_sq_lt_card_add_nine_of_isFBTNP [Fintype V] (hT : T.IsTree) {o : V}
     (hfbtnp : IsFBTNP hT o) :
@@ -1078,7 +1078,7 @@ theorem burningNumber_sq_lt_card_add_nine_of_isFBTNP [Fintype V] (hT : T.IsTree)
   have h7 := burningNumber_sq_lt_card_add_degreeTwoCount_add_eight hT
   omega
 
-/-- **Theorem 6 (`\label{secondalgo}`, real ceiling form)**: for any FBTNP `T` on `n` vertices,
+/-- **Theorem 6 (real ceiling form)**: for any FBTNP `T` on `n` vertices,
 `b(T) ≤ ⌈√(n + 9)⌉ - 1` (`main.tex:198-200, 739-779`). -/
 theorem burningNumber_le_ceil_sqrt_card_add_nine_sub_one_of_isFBTNP [Fintype V] (hT : T.IsTree)
     {o : V} (hfbtnp : IsFBTNP hT o) :

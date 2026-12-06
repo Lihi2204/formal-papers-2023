@@ -18,28 +18,30 @@ public import Papers.arxiv_2307_15339.Scdt
 import PaperLib.Analysis.RadonTransform.RigidLine
 import Mathlib.Analysis.Fourier.Inversion
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+import Mathlib.MeasureTheory.Integral.Gamma
 
 /-!
 # Radon Signed Cumulative Distribution Transform (RSCDT)
 
-This module formalizes Section 3 (`\label{fig:rscdt_process}` through Corollary 3.5) and
+This module formalizes Section 3 (Definition 3.1 through Corollary 3.5) and
 Appendices A.2–A.3 of `arXiv:2307.15339v1` under standard Lean axioms:
 
 1. **RSCDT transform and inverse reconstruction**: `RscdtTransform` (angle-indexed family
    `[0, π] → ScdtTransform` with pointwise real vector space structure), `rscdtTransform`
    (Definition 3.1, eq. (3.1)), oracle-free slicewise reconstruction `rscdtInverseSlices`,
    `rscdtInverseSlices_rscdtTransform`, 2D Fourier ramp reconstruction
-   `rscdtTransform_fourier_ramp_inversion`, non-vacuity witness `rscdtInverseSlices_signed_witness`,
-   and $L^1(\mathbb{R}^2)$ injectivity `rscdtTransform_inj_ae` (noting that full Radon inversion
-   `\mathcal{R}^{-1}` requires sinograms in the range of `\mathcal{R}`, per
-   `exists_radon_range_obstruction`).
-2. **Composition property (Proposition 3.2, `\label{composition}`, Appendix A.2)**:
+   `rscdtTransform_fourier_ramp_inversion`, signed non-vacuity witness
+   `rscdtInverseSlices_signed_witness`, junk-free interior witness
+   `rscdtInverseSlices_interior_witness`, and $L^1(\mathbb{R}^2)$ injectivity
+   `rscdtTransform_inj_ae` (noting that full Radon inversion `\mathcal{R}^{-1}` requires sinograms
+   in the range of `\mathcal{R}`, per `exists_radon_range_obstruction`).
+2. **Composition property (Proposition 3.2, Appendix A.2)**:
    `rscdtTransform_comp_diffeo_piecewise` (unconditional slicewise piecewise formula) and
    `rscdtTransform_comp_diffeo` (repaired guarded identity when each Jordan part has positive
    slice mass or `g^θ(0) = 0`), plus Corollary 3.3 (`rscdtTransform_translate_piecewise`,
    `rscdtTransform_translate`, and `erratum1_rscdt_translate_counterexample` for single-signed
    images under nontrivial planar translations).
-3. **Convexification property (Proposition 3.4, `\label{convexification}`, Corollary 3.5,
+3. **Convexification property (Proposition 3.4, Corollary 3.5,
    Appendix A.3)**: `rscdtClassImage`, `rscdtImage_convex_of_inv_convex` (unconditionally handling
    zero-mass Jordan slices), `rscdtImage_convex_of_convexSubgroup`, and concrete instantiation for
    2D affine/translation deformations via `affineConvexSubgroup`.
@@ -52,7 +54,8 @@ Appendices A.2–A.3 of `arXiv:2307.15339v1` under standard Lean axioms:
   `Papers.«arxiv-2307.15339».rscdtInverseSlices`,
   `Papers.«arxiv-2307.15339».rscdtInverseSlices_rscdtTransform`,
   `Papers.«arxiv-2307.15339».rscdtTransform_fourier_ramp_inversion`,
-  `Papers.«arxiv-2307.15339».rscdtInverseSlices_signed_witness`
+  `Papers.«arxiv-2307.15339».rscdtInverseSlices_signed_witness`,
+  `Papers.«arxiv-2307.15339».rscdtInverseSlices_interior_witness`
 - `Papers.«arxiv-2307.15339».rscdtTransform_comp_diffeo_piecewise`,
   `Papers.«arxiv-2307.15339».rscdtTransform_comp_diffeo`,
   `Papers.«arxiv-2307.15339».rscdtTransform_translate`,
@@ -63,11 +66,11 @@ Appendices A.2–A.3 of `arXiv:2307.15339v1` under standard Lean axioms:
 
 ## Source correspondence
 
-- `arXiv:2307.15339v1`, Section 2 (Definition 2.6, Proposition 2.7, Corollary 2.8, Proposition 2.9,
-  Corollary 2.10), and Appendices A.2–A.3.
+- `arXiv:2307.15339v1`, Section 3 (`main.tex:587–712`: Definition 3.1, Proposition 3.2,
+  Corollary 3.3, Proposition 3.4, Corollary 3.5) and Appendices A.2–A.3.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set
 open scoped ENNReal NNReal Topology FourierTransform
@@ -78,39 +81,45 @@ section RscdtDefinition
 
 /-- Angle-indexed RSCDT space `([0, π] → ScdtTransform)` equipped with pointwise vector space
 operations. -/
+@[nolint defsWithUnderscore]
 abbrev RscdtTransform := Set.Icc (0 : ℝ) Real.pi → ScdtTransform
 
 /-- Radon Signed Cumulative Distribution Transform (RSCDT) of a signed image `s : ℝ × ℝ → ℝ`
 with respect to a reference image `r : ℝ × ℝ → ℝ` (Definition 3.1, eq. (3.1), `main.tex:598–606`):
 for each angle `θ ∈ [0, π]`, applies `scdtTransform` to the Radon slice `radon2D s θ.1` with
 reference `radon2D r θ.1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rscdtTransform (r s : ℝ × ℝ → ℝ) : RscdtTransform :=
   fun θ ↦ scdtTransform (radon2D r θ.1) (radon2D s θ.1)
 
 /-- Definitional unfolding of `rscdtTransform`. -/
 theorem rscdtTransform_def (r s : ℝ × ℝ → ℝ) :
-    rscdtTransform r s = fun θ ↦ scdtTransform (radon2D r θ.1) (radon2D s θ.1) := rfl
+    rscdtTransform r s = fun θ ↦ scdtTransform (radon2D r θ.1) (radon2D s θ.1) := by rfl
 
 /-- Pointwise slice evaluation of `rscdtTransform`. -/
 @[simp, grind =]
 theorem rscdtTransform_apply (r s : ℝ × ℝ → ℝ) (θ : Set.Icc (0 : ℝ) Real.pi) :
-    rscdtTransform r s θ = scdtTransform (radon2D r θ.1) (radon2D s θ.1) := rfl
+    rscdtTransform r s θ = scdtTransform (radon2D r θ.1) (radon2D s θ.1) := by rfl
 
 /-- Positive normalized CDT slice `(radon2D s θ)⁺⋆` in `rscdtTransform r s θ`. -/
 theorem rscdtTransform_posCdt (r s : ℝ × ℝ → ℝ) (θ : Set.Icc (0 : ℝ) Real.pi) :
-    (rscdtTransform r s θ).posCdt = cdt1D (posPart (radon2D s θ.1)) (radon2D r θ.1) := rfl
+    (rscdtTransform r s θ).posCdt = cdt1D (posPart (radon2D s θ.1)) (radon2D r θ.1) := by
+  rw [rscdtTransform_apply, scdtTransform_posCdt]
 
 /-- Positive Radon slice `L¹` mass `‖(radon2D s θ)⁺‖₁` in `rscdtTransform r s θ`. -/
 theorem rscdtTransform_posNorm (r s : ℝ × ℝ → ℝ) (θ : Set.Icc (0 : ℝ) Real.pi) :
-    (rscdtTransform r s θ).posNorm = ∫ u : ℝ, posPart (radon2D s θ.1) u := rfl
+    (rscdtTransform r s θ).posNorm = ∫ u : ℝ, posPart (radon2D s θ.1) u := by
+  rw [rscdtTransform_apply, scdtTransform_posNorm]
 
 /-- Negative normalized CDT slice `(radon2D s θ)⁻⋆` in `rscdtTransform r s θ`. -/
 theorem rscdtTransform_negCdt (r s : ℝ × ℝ → ℝ) (θ : Set.Icc (0 : ℝ) Real.pi) :
-    (rscdtTransform r s θ).negCdt = cdt1D (negPart (radon2D s θ.1)) (radon2D r θ.1) := rfl
+    (rscdtTransform r s θ).negCdt = cdt1D (negPart (radon2D s θ.1)) (radon2D r θ.1) := by
+  rw [rscdtTransform_apply, scdtTransform_negCdt]
 
 /-- Negative Radon slice `L¹` mass `‖(radon2D s θ)⁻‖₁` in `rscdtTransform r s θ`. -/
 theorem rscdtTransform_negNorm (r s : ℝ × ℝ → ℝ) (θ : Set.Icc (0 : ℝ) Real.pi) :
-    (rscdtTransform r s θ).negNorm = ∫ u : ℝ, negPart (radon2D s θ.1) u := rfl
+    (rscdtTransform r s θ).negNorm = ∫ u : ℝ, negPart (radon2D s θ.1) u := by
+  rw [rscdtTransform_apply, scdtTransform_negNorm]
 
 /-- Conservation of signed slice integral:
 `(rscdtTransform r s θ).posNorm - (rscdtTransform r s θ).negNorm = ∫ xy, s xy` for every angle
@@ -152,19 +161,27 @@ theorem rscdtTransform_zero {r : ℝ × ℝ → ℝ}
     rscdtTransform r 0 = 0 := by
   ext θ t
   · change (scdtTransform (radon2D r θ.1) (radon2D 0 θ.1)).posCdt t = 0
-    have h0 : radon2D 0 θ.1 = 0 := funext fun _ ↦ planarRadonTransform_zero _ _
+    have h0 : radon2D 0 θ.1 = 0 := funext fun u ↦ by
+      rw [radon2D_apply]
+      exact planarRadonTransform_zero _ u
     rw [h0, scdtTransform_zero (hr_pos θ.1 θ.2) (integrable_radon2D hr_int θ.1),
       ScdtTransform.zero_posCdt]
   · change (scdtTransform (radon2D r θ.1) (radon2D 0 θ.1)).posNorm = 0
-    have h0 : radon2D 0 θ.1 = 0 := funext fun _ ↦ planarRadonTransform_zero _ _
+    have h0 : radon2D 0 θ.1 = 0 := funext fun u ↦ by
+      rw [radon2D_apply]
+      exact planarRadonTransform_zero _ u
     rw [h0, scdtTransform_zero (hr_pos θ.1 θ.2) (integrable_radon2D hr_int θ.1),
       ScdtTransform.zero_posNorm]
   · change (scdtTransform (radon2D r θ.1) (radon2D 0 θ.1)).negCdt t = 0
-    have h0 : radon2D 0 θ.1 = 0 := funext fun _ ↦ planarRadonTransform_zero _ _
+    have h0 : radon2D 0 θ.1 = 0 := funext fun u ↦ by
+      rw [radon2D_apply]
+      exact planarRadonTransform_zero _ u
     rw [h0, scdtTransform_zero (hr_pos θ.1 θ.2) (integrable_radon2D hr_int θ.1),
       ScdtTransform.zero_negCdt]
   · change (scdtTransform (radon2D r θ.1) (radon2D 0 θ.1)).negNorm = 0
-    have h0 : radon2D 0 θ.1 = 0 := funext fun _ ↦ planarRadonTransform_zero _ _
+    have h0 : radon2D 0 θ.1 = 0 := funext fun u ↦ by
+      rw [radon2D_apply]
+      exact planarRadonTransform_zero _ u
     rw [h0, scdtTransform_zero (hr_pos θ.1 θ.2) (integrable_radon2D hr_int θ.1),
       ScdtTransform.zero_negNorm]
 
@@ -212,6 +229,7 @@ theorem rscdtTransform_inj_ae {r s₁ s₂ : ℝ × ℝ → ℝ}
 /-- Slicewise inverse RSCDT operator (`\mathbb{T}_{\tilde r(\cdot,\theta)}^{-1}` in
 `main.tex:633–636`): reconstructs the Radon sinogram slice at `θ ∈ [0, π]` directly from
 the generalized inverses `genInv (T θ).posCdt` and `genInv (T θ).negCdt`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rscdtInverseSlices (r : ℝ × ℝ → ℝ) (T : RscdtTransform)
     (θ : Set.Icc (0 : ℝ) Real.pi) (t : ℝ) : ℝ :=
   scdtInverse (radon2D r θ.1) (T θ) t
@@ -219,13 +237,13 @@ noncomputable def rscdtInverseSlices (r : ℝ × ℝ → ℝ) (T : RscdtTransfor
 /-- Definitional unfolding of `rscdtInverseSlices`. -/
 theorem rscdtInverseSlices_def (r : ℝ × ℝ → ℝ) (T : RscdtTransform)
     (θ : Set.Icc (0 : ℝ) Real.pi) :
-    rscdtInverseSlices r T θ = scdtInverse (radon2D r θ.1) (T θ) := rfl
+    rscdtInverseSlices r T θ = scdtInverse (radon2D r θ.1) (T θ) := by rfl
 
 /-- Pointwise evaluation of `rscdtInverseSlices`. -/
 @[simp, grind =]
 theorem rscdtInverseSlices_apply (r : ℝ × ℝ → ℝ) (T : RscdtTransform)
     (θ : Set.Icc (0 : ℝ) Real.pi) (t : ℝ) :
-    rscdtInverseSlices r T θ t = scdtInverse (radon2D r θ.1) (T θ) t := rfl
+    rscdtInverseSlices r T θ t = scdtInverse (radon2D r θ.1) (T θ) t := by rfl
 
 /-- Local slicewise inverse reconstruction for `rscdtTransform` (`main.tex:633–636`) assuming
 continuity of `genInv (rscdtTransform r s θ).posCdt` and `genInv (rscdtTransform r s θ).negCdt`
@@ -492,12 +510,279 @@ theorem rscdtInverseSlices_signed_witness :
     (fun φ _ u ↦ hr_sl_pos φ u) hr_int (fun φ _ ↦ hr_sl_cont φ) hs_int
     (hs_sl_cont θ.1 θ.2).continuousAt hpos_diff hneg_diff⟩
 
+private lemma integral_sq_mul_exp_neg_sq :
+    (∫ t : ℝ, t ^ 2 * Real.exp (-t ^ 2)) = Real.sqrt Real.pi / 2 := by
+  have hioi : (∫ t in Set.Ioi (0 : ℝ), t ^ 2 * Real.exp (-t ^ 2)) = Real.sqrt Real.pi / 4 := by
+    have hgam := integral_rpow_mul_exp_neg_rpow (p := 2) (q := 2) (by norm_num) (by norm_num)
+    have heq : (fun t : ℝ ↦ t ^ (2 : ℝ) * Real.exp (-t ^ (2 : ℝ))) =
+        fun t : ℝ ↦ t ^ 2 * Real.exp (-t ^ 2) := by
+      ext t; simp
+    rw [heq] at hgam
+    rw [hgam]
+    have hnorm : ((2 : ℝ) + 1) / 2 = (1 / 2 : ℝ) + 1 := by norm_num
+    rw [hnorm, Real.Gamma_add_one (by norm_num), Real.Gamma_one_half_eq]
+    ring
+  have hint : Integrable (fun t : ℝ ↦ t ^ 2 * Real.exp (-t ^ 2)) volume := by
+    simpa using integrable_rpow_mul_exp_neg_mul_sq (by norm_num : (0 : ℝ) < 1)
+      (by norm_num : (-1 : ℝ) < 2)
+  have hiic : (∫ t in Set.Iic (0 : ℝ), t ^ 2 * Real.exp (-t ^ 2)) =
+      ∫ t in Set.Ioi (0 : ℝ), t ^ 2 * Real.exp (-t ^ 2) := by
+    have hmp : MeasurePreserving (Neg.neg : ℝ → ℝ) volume volume :=
+      Measure.measurePreserving_neg (volume : Measure ℝ)
+    rw [← MeasureTheory.restrict_Iio_eq_restrict_Iic,
+      ← hmp.setIntegral_preimage_emb (Homeomorph.neg ℝ).measurableEmbedding
+      (fun t : ℝ ↦ t ^ 2 * Real.exp (-t ^ 2)) (Set.Ioi (0 : ℝ))]
+    simp only [Set.neg_preimage, Set.neg_Ioi, neg_zero]
+    refine setIntegral_congr_fun measurableSet_Iio fun t _ ↦ ?_
+    simp
+  rw [← integral_add_compl measurableSet_Ioi hint, compl_Ioi, hiic, hioi]
+  ring
+
+/-- **Interior non-vacuity witness on a genuinely signed radial 2D image (zero totalization)**:
+for the normalized Gaussian reference `r(x, y) = π⁻¹ exp(-(x² + y²))` and radial signed signal
+`s(x, y) = (x² + y² - 2) exp(-(x² + y²))` (`s(0, 0) < 0 < s(2, 0)`), every Radon slice
+`radon2D s θ t = √π (t² - 3/2) exp(-t²)` is independent of `θ` and changes sign across
+`t = ±√(3/2)`, so at every angle `θ ∈ [0, π]` and every `t ∈ (-1, 1)` BOTH Jordan slice CDFs
+lie strictly inside `(0, 1)` (completely independent of `Real.sInf ∅` or `Real.sInf Set.univ`
+totalization), yielding differentiability of `f†, g†` and exact slicewise recovery
+`rscdtInverseSlices r (rscdtTransform r s) θ t = radon2D s θ.1 t`. -/
+theorem rscdtInverseSlices_interior_witness :
+    let r : ℝ × ℝ → ℝ := fun xy ↦ Real.pi⁻¹ * planarGaussian 1 xy
+    let s : ℝ × ℝ → ℝ := fun xy ↦ (xy.1 ^ 2 + xy.2 ^ 2 - 2) * Real.exp (-(xy.1 ^ 2 + xy.2 ^ 2))
+    (∀ xy, 0 < r xy) ∧ Integrable r volume ∧ (∫ xy : ℝ × ℝ, r xy = 1) ∧
+      MemLp r 2 volume ∧
+      (∀ θ ∈ Set.Icc (0 : ℝ) Real.pi, Continuous (radon2D r θ)) ∧
+      (∀ θ ∈ Set.Icc (0 : ℝ) Real.pi, ∀ t : ℝ, 0 < radon2D r θ t) ∧
+      Integrable s volume ∧ MemLp s 2 volume ∧
+      (∀ θ ∈ Set.Icc (0 : ℝ) Real.pi, Continuous (radon2D s θ)) ∧
+      s (0, 0) < 0 ∧ 0 < s (2, 0) ∧
+      ∀ (θ : Set.Icc (0 : ℝ) Real.pi), ∀ t ∈ Set.Ioo (-1 : ℝ) 1,
+        cdf (normDensityMeasure (posPart (radon2D s θ.1))) t ∈ Set.Ioo (0 : ℝ) 1 ∧
+        cdf (normDensityMeasure (negPart (radon2D s θ.1))) t ∈ Set.Ioo (0 : ℝ) 1 ∧
+        DifferentiableAt ℝ (genInv (rscdtTransform r s θ).posCdt) t ∧
+        DifferentiableAt ℝ (genInv (rscdtTransform r s θ).negCdt) t ∧
+        rscdtInverseSlices r (rscdtTransform r s) θ t = radon2D s θ.1 t := by
+  obtain ⟨hr_pos, hr_int, hr_one, hr_l2, hr_sl_cont, _, hr_sl_pos⟩ :=
+    normalizedPlanarGaussian_props
+  let r : ℝ × ℝ → ℝ := fun xy ↦ Real.pi⁻¹ * planarGaussian 1 xy
+  let s : ℝ × ℝ → ℝ := fun xy ↦ (xy.1 ^ 2 + xy.2 ^ 2 - 2) * Real.exp (-(xy.1 ^ 2 + xy.2 ^ 2))
+  have hs_cont : Continuous s := by unfold s; fun_prop
+  have hs_int : Integrable s volume := by
+    have he1 : Integrable (fun x : ℝ ↦ Real.exp (-x ^ 2)) volume := by
+      simpa using integrable_exp_neg_mul_sq zero_lt_one
+    have hsq1 : Integrable (fun x : ℝ ↦ x ^ 2 * Real.exp (-x ^ 2)) volume := by
+      simpa using integrable_rpow_mul_exp_neg_mul_sq (by norm_num : (0 : ℝ) < 1)
+        (by norm_num : (-1 : ℝ) < 2)
+    have hcomb := ((hsq1.mul_prod he1).add (he1.mul_prod hsq1)).sub ((he1.mul_prod he1).const_mul 2)
+    refine hcomb.congr (Eventually.of_forall fun xy ↦ ?_)
+    dsimp only [s, Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
+    rw [neg_add, Real.exp_add]
+    ring
+  have hs_l2 : MemLp s 2 volume := by
+    refine (memLp_two_iff_integrable_sq hs_cont.aestronglyMeasurable).mpr ?_
+    have he2 : Integrable (fun x : ℝ ↦ Real.exp (-2 * x ^ 2)) volume := by
+      simpa using integrable_exp_neg_mul_sq (by norm_num : (0 : ℝ) < 2)
+    have he32 : Integrable (fun x : ℝ ↦ 64 * Real.exp (-(3 / 2 : ℝ) * x ^ 2)) volume :=
+      (integrable_exp_neg_mul_sq (by norm_num : (0 : ℝ) < 3 / 2)).const_mul 64
+    have hdom := ((he32.mul_prod he2).add (he2.mul_prod he32)).add ((he2.mul_prod he2).const_mul 8)
+    refine hdom.mono ((hs_cont.pow 2).aestronglyMeasurable) (Eventually.of_forall fun xy ↦ ?_)
+    dsimp only [s, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+    have hx4 : 4 * xy.1 ^ 4 ≤ 64 * Real.exp (xy.1 ^ 2 / 2) := by
+      have hx2 : xy.1 ^ 2 ≤ 4 * Real.exp (xy.1 ^ 2 / 4) := by
+        linarith [Real.add_one_le_exp (xy.1 ^ 2 / 4)]
+      calc 4 * xy.1 ^ 4 = 4 * (xy.1 ^ 2) ^ 2 := by ring
+        _ ≤ 4 * (4 * Real.exp (xy.1 ^ 2 / 4)) ^ 2 :=
+            mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (sq_nonneg _) hx2 2) (by norm_num)
+        _ = 64 * Real.exp (xy.1 ^ 2 / 2) := by
+            rw [mul_pow, ← Real.exp_nat_mul, ← mul_assoc]
+            congr 1
+            · norm_num
+            · congr 1; push_cast; ring
+    have hy4 : 4 * xy.2 ^ 4 ≤ 64 * Real.exp (xy.2 ^ 2 / 2) := by
+      have hy2 : xy.2 ^ 2 ≤ 4 * Real.exp (xy.2 ^ 2 / 4) := by
+        linarith [Real.add_one_le_exp (xy.2 ^ 2 / 4)]
+      calc 4 * xy.2 ^ 4 = 4 * (xy.2 ^ 2) ^ 2 := by ring
+        _ ≤ 4 * (4 * Real.exp (xy.2 ^ 2 / 4)) ^ 2 :=
+            mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (sq_nonneg _) hy2 2) (by norm_num)
+        _ = 64 * Real.exp (xy.2 ^ 2 / 2) := by
+            rw [mul_pow, ← Real.exp_nat_mul, ← mul_assoc]
+            congr 1
+            · norm_num
+            · congr 1; push_cast; ring
+    have hpoly : (xy.1 ^ 2 + xy.2 ^ 2 - 2) ^ 2 ≤ 4 * xy.1 ^ 4 + 4 * xy.2 ^ 4 + 8 := by
+      nlinarith [sq_nonneg (xy.1 ^ 2 + xy.2 ^ 2 + 2), sq_nonneg (xy.1 ^ 2 - xy.2 ^ 2)]
+    have hpoly_exp : (xy.1 ^ 2 + xy.2 ^ 2 - 2) ^ 2 ≤
+        64 * Real.exp (xy.1 ^ 2 / 2) + 64 * Real.exp (xy.2 ^ 2 / 2) + 8 := by linarith
+    have hLHS_nn : 0 ≤ ((xy.1 ^ 2 + xy.2 ^ 2 - 2) * Real.exp (-(xy.1 ^ 2 + xy.2 ^ 2))) ^ 2 :=
+      sq_nonneg _
+    have hRHS_nn : 0 ≤ 64 * Real.exp (-(3 / 2) * xy.1 ^ 2) * Real.exp (-2 * xy.2 ^ 2) +
+        Real.exp (-2 * xy.1 ^ 2) * (64 * Real.exp (-(3 / 2) * xy.2 ^ 2)) +
+        8 * (Real.exp (-2 * xy.1 ^ 2) * Real.exp (-2 * xy.2 ^ 2)) := by positivity
+    rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg hLHS_nn, abs_of_nonneg hRHS_nn,
+      mul_pow, ← Real.exp_nat_mul]
+    have hexp_split : Real.exp (↑(2 : ℕ) * -(xy.1 ^ 2 + xy.2 ^ 2)) =
+        Real.exp (-2 * xy.1 ^ 2) * Real.exp (-2 * xy.2 ^ 2) := by
+      rw [← Real.exp_add]; congr 1; norm_num; ring
+    have hexp1 : Real.exp (xy.1 ^ 2 / 2) * Real.exp (-2 * xy.1 ^ 2) =
+        Real.exp (-(3 / 2) * xy.1 ^ 2) := by
+      rw [← Real.exp_add]; congr 1; ring
+    have hexp2 : Real.exp (xy.2 ^ 2 / 2) * Real.exp (-2 * xy.2 ^ 2) =
+        Real.exp (-(3 / 2) * xy.2 ^ 2) := by
+      rw [← Real.exp_add]; congr 1; ring
+    rw [hexp_split]
+    calc (xy.1 ^ 2 + xy.2 ^ 2 - 2) ^ 2 * (Real.exp (-2 * xy.1 ^ 2) * Real.exp (-2 * xy.2 ^ 2))
+        ≤ (64 * Real.exp (xy.1 ^ 2 / 2) + 64 * Real.exp (xy.2 ^ 2 / 2) + 8) *
+            (Real.exp (-2 * xy.1 ^ 2) * Real.exp (-2 * xy.2 ^ 2)) :=
+          mul_le_mul_of_nonneg_right hpoly_exp (mul_nonneg (Real.exp_pos _).le (Real.exp_pos _).le)
+      _ = 64 * (Real.exp (xy.1 ^ 2 / 2) * Real.exp (-2 * xy.1 ^ 2)) * Real.exp (-2 * xy.2 ^ 2) +
+          Real.exp (-2 * xy.1 ^ 2) *
+            (64 * (Real.exp (xy.2 ^ 2 / 2) * Real.exp (-2 * xy.2 ^ 2))) +
+          8 * (Real.exp (-2 * xy.1 ^ 2) * Real.exp (-2 * xy.2 ^ 2)) := by ring
+      _ = 64 * Real.exp (-(3 / 2) * xy.1 ^ 2) * Real.exp (-2 * xy.2 ^ 2) +
+          Real.exp (-2 * xy.1 ^ 2) * (64 * Real.exp (-(3 / 2) * xy.2 ^ 2)) +
+          8 * (Real.exp (-2 * xy.1 ^ 2) * Real.exp (-2 * xy.2 ^ 2)) := by
+          rw [hexp1, hexp2]
+  have hrad_s : ∀ θ t : ℝ,
+      radon2D s θ t = Real.sqrt Real.pi * ((t ^ 2 - 3 / 2) * Real.exp (-t ^ 2)) := by
+    intro θ t
+    rw [radon2D_apply, planarRadonTransform_apply]
+    have hpt : ∀ u : ℝ, s (planarRadonLinePoint θ t u) =
+        Real.exp (-t ^ 2) * ((t ^ 2 - 2) * Real.exp (-u ^ 2) + u ^ 2 * Real.exp (-u ^ 2)) := by
+      intro u
+      dsimp only [s]
+      have hns : (planarRadonLinePoint θ t u).1 ^ 2 + (planarRadonLinePoint θ t u).2 ^ 2 =
+          t ^ 2 + u ^ 2 := by
+        rw [planarRadonLinePoint_fst, planarRadonLinePoint_snd, planarRadonLinePoint_norm_sq]
+      rw [hns, neg_add, Real.exp_add]
+      ring
+    simp_rw [hpt, integral_const_mul]
+    have hi1 : Integrable (fun u : ℝ ↦ (t ^ 2 - 2) * Real.exp (-u ^ 2)) volume :=
+      ((by simpa using integrable_exp_neg_mul_sq zero_lt_one :
+        Integrable (fun u : ℝ ↦ Real.exp (-u ^ 2)) volume)).const_mul _
+    have hi2 : Integrable (fun u : ℝ ↦ u ^ 2 * Real.exp (-u ^ 2)) volume := by
+      simpa using integrable_rpow_mul_exp_neg_mul_sq (by norm_num : (0 : ℝ) < 1)
+        (by norm_num : (-1 : ℝ) < 2)
+    rw [integral_add hi1 hi2, integral_const_mul]
+    have hg : (∫ u : ℝ, Real.exp (-u ^ 2)) = Real.sqrt Real.pi := by
+      simpa using integral_gaussian (1 : ℝ)
+    rw [hg, integral_sq_mul_exp_neg_sq]
+    ring
+  have hs_sl_cont : ∀ θ ∈ Set.Icc (0 : ℝ) Real.pi, Continuous (radon2D s θ) := fun θ _ ↦ by
+    have heq : radon2D s θ =
+        fun t : ℝ ↦ Real.sqrt Real.pi * ((t ^ 2 - 3 / 2) * Real.exp (-t ^ 2)) :=
+      funext (hrad_s θ)
+    rw [heq]
+    fun_prop
+  have hs_neg0 : s (0, 0) < 0 := by
+    dsimp only [s]; norm_num
+  have hs_pos2 : 0 < s (2, 0) := by
+    dsimp only [s]
+    exact mul_pos (by norm_num) (Real.exp_pos _)
+  refine ⟨hr_pos, hr_int, hr_one, hr_l2, fun θ _ ↦ hr_sl_cont θ, fun θ _ t ↦ hr_sl_pos θ t,
+    hs_int, hs_l2, hs_sl_cont, hs_neg0, hs_pos2, ?_⟩
+  intro θ t ht
+  let p : ℝ → ℝ := posPart (radon2D s θ.1)
+  let q : ℝ → ℝ := negPart (radon2D s θ.1)
+  have hp_nonneg : ∀ u, 0 ≤ p u := posPart_nonneg _
+  have hq_nonneg : ∀ u, 0 ≤ q u := negPart_nonneg _
+  have hp_int : Integrable p volume := integrable_posPart (integrable_radon2D hs_int θ.1)
+  have hq_int : Integrable q volume := integrable_negPart (integrable_radon2D hs_int θ.1)
+  have hrad_cont : Continuous (radon2D s θ.1) := hs_sl_cont θ.1 θ.2
+  have hp_cont : Continuous p := by
+    simp only [p, posPart_def]
+    exact continuous_zero.max hrad_cont
+  have hq_cont : Continuous q := by
+    simp only [q, negPart_def]
+    exact continuous_zero.max hrad_cont.neg
+  have hp_Iic_pos : 0 < ∫ u in Set.Iic t, p u := by
+    have hsub_pos : 0 < ∫ u in Set.Ioo (-3 : ℝ) (-2), p u := by
+      refine setIntegral_Ioo_pos_of_continuous_pos hp_nonneg hp_int (by norm_num) fun u hu ↦ ?_
+      have hrad_pos : 0 < radon2D s θ.1 u := by
+        rw [hrad_s θ.1 u]
+        have hpoly : (0 : ℝ) < u ^ 2 - 3 / 2 := by nlinarith [hu.2]
+        exact mul_pos (Real.sqrt_pos.mpr Real.pi_pos) (mul_pos hpoly (Real.exp_pos _))
+      dsimp only [p]
+      rw [posPart_apply]
+      exact hrad_pos.trans_le (le_max_right 0 _)
+    exact hsub_pos.trans_le (setIntegral_mono_set hp_int.integrableOn
+      (ae_of_all _ hp_nonneg)
+      (Eventually.of_forall fun u hu ↦ show u ≤ t by linarith [hu.2, ht.1]))
+  have hp_Ioi_pos : 0 < ∫ u in Set.Ioi t, p u := by
+    have hsub_pos : 0 < ∫ u in Set.Ioo (2 : ℝ) 3, p u := by
+      refine setIntegral_Ioo_pos_of_continuous_pos hp_nonneg hp_int (by norm_num) fun u hu ↦ ?_
+      have hrad_pos : 0 < radon2D s θ.1 u := by
+        rw [hrad_s θ.1 u]
+        have hpoly : (0 : ℝ) < u ^ 2 - 3 / 2 := by nlinarith [hu.1]
+        exact mul_pos (Real.sqrt_pos.mpr Real.pi_pos) (mul_pos hpoly (Real.exp_pos _))
+      dsimp only [p]
+      rw [posPart_apply]
+      exact hrad_pos.trans_le (le_max_right 0 _)
+    exact hsub_pos.trans_le (setIntegral_mono_set hp_int.integrableOn
+      (ae_of_all _ hp_nonneg)
+      (Eventually.of_forall fun u hu ↦ show t < u by linarith [hu.1, ht.2]))
+  have hp_split : (∫ u in Set.Iic t, p u) + (∫ u in Set.Ioi t, p u) = ∫ u : ℝ, p u := by
+    rw [← setIntegral_union (Set.Iic_disjoint_Ioi le_rfl) measurableSet_Ioi
+      hp_int.integrableOn hp_int.integrableOn, Set.Iic_union_Ioi, setIntegral_univ]
+  have hp_pos : 0 < ∫ u : ℝ, p u := by linarith
+  have hp_mem : cdf (normDensityMeasure p) t ∈ Set.Ioo (0 : ℝ) 1 := by
+    rw [cdf_normDensityMeasure_eq hp_nonneg hp_int hp_pos t]
+    exact ⟨div_pos hp_Iic_pos hp_pos, (div_lt_one hp_pos).mpr (by linarith)⟩
+  have hq_Iic_pos : 0 < ∫ u in Set.Iic t, q u := by
+    have hsub_pos : 0 < ∫ u in Set.Ioo (-1 : ℝ) t, q u := by
+      refine setIntegral_Ioo_pos_of_continuous_pos hq_nonneg hq_int ht.1 fun u hu ↦ ?_
+      have hrad_neg : 0 < -radon2D s θ.1 u := by
+        rw [hrad_s θ.1 u, ← mul_neg]
+        have hpoly : (0 : ℝ) < -(u ^ 2 - 3 / 2) := by
+          have hu1 : u < 1 := hu.2.trans ht.2
+          nlinarith [hu.1, hu1]
+        rw [← neg_mul]
+        exact mul_pos (Real.sqrt_pos.mpr Real.pi_pos) (mul_pos hpoly (Real.exp_pos _))
+      dsimp only [q]
+      rw [negPart_apply]
+      exact hrad_neg.trans_le (le_max_right 0 _)
+    exact hsub_pos.trans_le (setIntegral_mono_set hq_int.integrableOn
+      (ae_of_all _ hq_nonneg) (Eventually.of_forall fun u hu ↦ hu.2.le))
+  have hq_Ioi_pos : 0 < ∫ u in Set.Ioi t, q u := by
+    have hsub_pos : 0 < ∫ u in Set.Ioo t 1, q u := by
+      refine setIntegral_Ioo_pos_of_continuous_pos hq_nonneg hq_int ht.2 fun u hu ↦ ?_
+      have hrad_neg : 0 < -radon2D s θ.1 u := by
+        rw [hrad_s θ.1 u, ← mul_neg]
+        have hpoly : (0 : ℝ) < -(u ^ 2 - 3 / 2) := by
+          have hum1 : -1 < u := ht.1.trans hu.1
+          nlinarith [hum1, hu.2]
+        rw [← neg_mul]
+        exact mul_pos (Real.sqrt_pos.mpr Real.pi_pos) (mul_pos hpoly (Real.exp_pos _))
+      dsimp only [q]
+      rw [negPart_apply]
+      exact hrad_neg.trans_le (le_max_right 0 _)
+    exact hsub_pos.trans_le (setIntegral_mono_set hq_int.integrableOn
+      (ae_of_all _ hq_nonneg) (Eventually.of_forall fun u hu ↦ hu.1))
+  have hq_split : (∫ u in Set.Iic t, q u) + (∫ u in Set.Ioi t, q u) = ∫ u : ℝ, q u := by
+    rw [← setIntegral_union (Set.Iic_disjoint_Ioi le_rfl) measurableSet_Ioi
+      hq_int.integrableOn hq_int.integrableOn, Set.Iic_union_Ioi, setIntegral_univ]
+  have hq_pos : 0 < ∫ u : ℝ, q u := by linarith
+  have hq_mem : cdf (normDensityMeasure q) t ∈ Set.Ioo (0 : ℝ) 1 := by
+    rw [cdf_normDensityMeasure_eq hq_nonneg hq_int hq_pos t]
+    exact ⟨div_pos hq_Iic_pos hq_pos, (div_lt_one hq_pos).mpr (by linarith)⟩
+  have hr_sl_int : Integrable (radon2D r θ.1) volume := integrable_radon2D hr_int θ.1
+  have hp_diff : DifferentiableAt ℝ (genInv (rscdtTransform r s θ).posCdt) t := by
+    rw [rscdtTransform_posCdt]
+    exact differentiableAt_genInv_cdt1D_of_cdf_mem_Ioo hp_nonneg hp_int hp_pos
+      (hr_sl_pos θ.1) hr_sl_int hp_mem hp_cont.continuousAt (hr_sl_cont θ.1).continuousAt
+  have hq_diff : DifferentiableAt ℝ (genInv (rscdtTransform r s θ).negCdt) t := by
+    rw [rscdtTransform_negCdt]
+    exact differentiableAt_genInv_cdt1D_of_cdf_mem_Ioo hq_nonneg hq_int hq_pos
+      (hr_sl_pos θ.1) hr_sl_int hq_mem hq_cont.continuousAt (hr_sl_cont θ.1).continuousAt
+  exact ⟨hp_mem, hq_mem, hp_diff, hq_diff, rscdtInverseSlices_rscdtTransform
+    (fun φ _ u ↦ hr_sl_pos φ u) hr_int (fun φ _ ↦ hr_sl_cont φ) hs_int
+    hrad_cont.continuousAt hp_diff hq_diff⟩
+
 end RscdtDefinition
 
 section CompositionAndTranslation
 
-/-- Unconditional piecewise RSCDT composition property (Proposition 3.2, `\label{composition}`,
-Appendix A.2 `\label{compo_proof}`): for `s ∈ L¹(ℝ²)`, reference `r` with positive Radon slices,
+/-- Unconditional piecewise RSCDT composition property (Proposition 3.2,
+Appendix A.2): for `s ∈ L¹(ℝ²)`, reference `r` with positive Radon slices,
 `g : AngleDiffeoFamily`, and any `s_g` whose Radon transform satisfies
 `radon2D s_g θ.1 t = deriv (g.slice θ) t * radon2D s θ.1 (g.slice θ t)`, the Jordan norms are
 preserved at every angle and each normalized CDT transforms by `(g.slice θ).symm` whenever the
@@ -522,7 +807,7 @@ theorem rscdtTransform_comp_diffeo_piecewise {r s s_g : ℝ × ℝ → ℝ} (g :
   exact scdtTransform_comp_diffeo_piecewise (g.slice θ) (hr_pos θ.1 θ.2)
     (integrable_radon2D hr_int θ.1) (integrable_radon2D hs_int θ.1)
 
-/-- Repaired Proposition 3.2 (`\label{composition}`, Appendix A.2 `\label{compo_proof}`):
+/-- Repaired Proposition 3.2 (`main.tex:645–656`, Appendix A.2 `main.tex:1132–1168`):
 the verbatim composition identity holds at `θ ∈ [0, π]` whenever each Jordan part of the Radon
 slice `radon2D s θ` has strictly positive `L¹` mass or `g.slice θ 0 = 0` (and `s_g` lies in the
 Radon range as witnessed by `hsg`). -/
@@ -556,9 +841,11 @@ theorem radon2D_translate_eq_translationAngleFamily (s : ℝ × ℝ → ℝ) (x�
         radon2D s θ.1 ((translationAngleFamily x₀ y₀).slice θ t) := by
   have hrad := MeasureTheory.planarRadonTransform_translate s x₀ y₀ θ.1 t
   have hder : deriv ((translationAngleFamily x₀ y₀).slice θ) t = 1 := by
-    change deriv (affineAngleFamily 1 (-x₀) (-y₀) zero_lt_one |>.slice θ) t = 1
-    rw [affineAngleFamily_slice, deriv_affineDiffeo1D]
-  rw [hder, one_mul, translationAngleFamily_apply]
+    have hfun : ((translationAngleFamily x₀ y₀).slice θ : ℝ → ℝ) =
+        fun u ↦ u - (x₀ * Real.cos θ.1 + y₀ * Real.sin θ.1) := funext fun u ↦ by
+      rw [translationAngleFamily_apply]; ring
+    rw [hfun, deriv_sub_const, deriv_id'']
+  rw [hder, one_mul, translationAngleFamily_apply, radon2D_apply, radon2D_apply]
   exact hrad
 
 /-- Unconditional piecewise Corollary 3.3 (`main.tex:660–668`): for `s₁(x₁, x₂) = s(x₁ - x₀,
@@ -650,9 +937,10 @@ end CompositionAndTranslation
 
 section Convexification
 
-/-- Generative image class `S_{φ, H_R}` (eq. `\label{gen_model}`, `main.tex:694`):
+/-- Generative image class `S_{φ, H_R}` (`main.tex:693–694`):
 images `s ∈ L¹(ℝ²)` whose Radon transform equals `(g^θ)' * (radon2D φ θ) ∘ g^θ` for some
 `g ∈ H_R`. -/
+@[nolint defsWithUnderscore]
 def rscdtClassImage (φ : ℝ × ℝ → ℝ) (H : Set AngleDiffeoFamily) : Set (ℝ × ℝ → ℝ) :=
   {s | Integrable s volume ∧
     ∃ g ∈ H, ∀ (θ : Set.Icc (0 : ℝ) Real.pi) (t : ℝ),
@@ -663,9 +951,9 @@ theorem mem_rscdtClassImage_iff (φ : ℝ × ℝ → ℝ) (H : Set AngleDiffeoFa
     s ∈ rscdtClassImage φ H ↔
       Integrable s volume ∧
         ∃ g ∈ H, ∀ (θ : Set.Icc (0 : ℝ) Real.pi) (t : ℝ),
-          radon2D s θ.1 t = deriv (g.slice θ) t * radon2D φ θ.1 (g.slice θ t) := Iff.rfl
+          radon2D s θ.1 t = deriv (g.slice θ) t * radon2D φ θ.1 (g.slice θ t) := by rfl
 
-/-- Convexification Property (Proposition 3.4, `\label{convexification}`, Appendix A.3):
+/-- Convexification Property (Proposition 3.4, `main.tex:691–698`, Appendix A.3):
 for any `AngleDiffeoFamily` subset `H` whose image in `AngleBijectionFamily` has convex inverse
 image `(H_R)⁻¹` and whose members realize transported sinograms of `φ`,
 `rscdtTransform r '' rscdtClassImage φ H` is convex (unconditionally covering zero-mass Jordan
@@ -689,6 +977,7 @@ theorem rscdtImage_convex_of_inv_convex {r φ : ℝ × ℝ → ℝ} (H : Set Ang
   have hg₂_inv : g₂.toBijectionFamily⁻¹ ∈
       Inv.inv '' (AngleDiffeoFamily.toBijectionFamily '' H) :=
     ⟨g₂.toBijectionFamily, ⟨g₂, hg₂, rfl⟩, rfl⟩
+  rw [isConvexAngleSet_def] at hinv_conv
   rcases hinv_conv _ _ hg₁_inv hg₂_inv h0 h1 with ⟨p, ⟨g₃, hg₃_mem, rfl⟩, hp_eq⟩
   have hcb_eq : ∀ (θ : Set.Icc (0 : ℝ) Real.pi) (t : ℝ),
       (g₃.slice θ).symm t = lam * (g₁.slice θ).symm t + (1 - lam) * (g₂.slice θ).symm t := by

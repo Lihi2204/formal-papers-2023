@@ -121,7 +121,7 @@ Corresponds to `Dispersion_Entropy_Arxiv.tex` (`arXiv:2303.18079`):
 
 ## Formalization notes
 
-See `Papers/arxiv_2303_18079/README.md` (`## Formalization Notes`) for three literal indexing
+See `README.md` (`## Formalization Notes`) for three literal indexing
 discrepancies in the supplemental material of
 `Dispersion_Entropy_Arxiv.tex` (`arXiv:2303.18079`) at lines
 352–354, 397–403, and 408, witnessed by

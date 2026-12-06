@@ -42,7 +42,7 @@ All results are proved under standard Lean axioms.
 ## Source correspondence
 
 * `arXiv:2306.06478v1` (`main.tex`):
-  Section 11 (`\label{DEF2-CUP}`, well-definedness of the two-map relative cup product).
+  Section 11 (Definition 11.3, well-definedness of the two-map relative cup product).
 
 ## Formalization Notes
 

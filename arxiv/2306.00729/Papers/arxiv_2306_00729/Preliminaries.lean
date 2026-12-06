@@ -86,10 +86,12 @@ open-ball topology (`paperTopology`) and closure operator (`paperClosure`).
   `Papers.arxiv_2306_00729.thm114_isDislocatedMetric_compactSubsets`,
   `Papers.arxiv_2306_00729.thm114_isZeroComplete_compactSubsets`,
   `Papers.arxiv_2306_00729.thm114_isZeroComplete_compactSubsets_of_isSelfComplete`,
+  `Papers.arxiv_2306_00729.thm114_isSelfComplete_compactSubsets_of_self_eq_zero`,
   `Papers.arxiv_2306_00729.dyadicOptionDist`,
   `Papers.arxiv_2306_00729.isDislocatedMetric_dyadicOptionDist`,
   `Papers.arxiv_2306_00729.isSelfComplete_dyadicOptionDist`,
   `Papers.arxiv_2306_00729.thm114_isSelfComplete_compactSubsets_counterexample`,
+  `Papers.arxiv_2306_00729.erratum5_thm114_paperCompact_unbounded`,
   `Papers.arxiv_2306_00729.lem115_i_sigmaDist_mono_right`,
   `Papers.arxiv_2306_00729.lem115_ii_sigmaDist_union_left`,
   `Papers.arxiv_2306_00729.lem115_iii_hausdorffDist_union_le`,
@@ -122,8 +124,10 @@ Five Section 1 statement discrepancies (`erratum1_example13_two_four_isPartialMe
 `erratum1_example13_zero_zero_not_dislocated`, `erratum2_paperSeqConv_not_unique`,
 `erratum3_thm19_compact_not_closed`, `erratum3_thm19_paperCompact_not_bounded`,
 `not_isBoundedSet_of_isPaperCompact`, `erratum4_thm111_compact_not_seqCompact`,
-`erratum5_thm114_H1_counterexample`) and one formalization note on self-completeness transfer
-(`thm114_isSelfComplete_compactSubsets_counterexample`).
+`erratum5_thm114_H1_counterexample`, `erratum5_thm114_paperCompact_unbounded`, and
+`thm114_isSelfComplete_compactSubsets_counterexample`, paired with the sharp positive transfers
+`thm114_isZeroComplete_compactSubsets`, `thm114_isZeroComplete_compactSubsets_of_isSelfComplete`,
+and `thm114_isSelfComplete_compactSubsets_of_self_eq_zero`).
 -/
 
 public section
@@ -998,6 +1002,34 @@ theorem thm114_isZeroComplete_compactSubsets_of_isSelfComplete {X : Type*} {δ :
     IsZeroComplete (fun A B : CompactSubsets δ ↦ hausdorffDist δ A B) :=
   hd.isZeroComplete_hausdorffDist_compactSubsets (hcomp.isZeroComplete hd)
 
+/-- When all self-distances vanish ($\forall x,\; \delta(x, x) = 0$), self-completeness of
+$(X, \delta)$ transfers to self-completeness of $(\mathcal{C}(X), H_\delta)$. -/
+theorem thm114_isSelfComplete_compactSubsets_of_self_eq_zero {X : Type*} {δ : X → X → ℝ}
+    (hd : IsDislocatedMetric δ) (hcomp : IsSelfComplete δ) (hzero : ∀ x : X, δ x x = 0) :
+    IsSelfComplete (fun A B : CompactSubsets δ ↦ hausdorffDist δ A B) := by
+  rw [isSelfComplete_iff]
+  intro B L hlim
+  have hself0 : ∀ A : CompactSubsets δ, hausdorffDist δ A A = 0 := fun A ↦
+    (hd.hausdorffDist_self_eq_zero_iff (A.isClosedBoundedSet hd)).mpr fun a _ ↦ hzero a
+  have hL : L = 0 := eq_of_forall_dist_le fun ε hε ↦ by
+    rcases hlim ε hε with ⟨N, hN⟩
+    have hNN := hN N le_rfl N le_rfl
+    rw [hself0 (B N), zero_sub, abs_neg] at hNN
+    simpa [Real.dist_eq] using hNN.le
+  subst hL
+  have hzc : IsZeroCauchySeq (fun A C : CompactSubsets δ ↦ hausdorffDist δ A C) B := by
+    intro ε hε
+    rcases hlim ε hε with ⟨N, hN⟩
+    refine ⟨N, fun m hm n hn ↦ ?_⟩
+    have hlt := hN m hm n hn
+    rw [sub_zero, abs_of_nonneg (hd.isDislocatedMetric_hausdorffDist_compactSubsets.nonneg
+      (B m) (B n))] at hlt
+    exact hlt
+  rcases thm114_isZeroComplete_compactSubsets_of_isSelfComplete hd hcomp B hzc with ⟨K, hK⟩
+  refine ⟨K, ?_, hself0 K⟩
+  rw [convergesToSelf_iff, hself0 K]
+  exact convergesToZero_iff.mp hK
+
 /-- Dyadic dislocated metric on `Option ℕ` separating `IsSelfComplete` from completeness transfer
 to $\mathcal{C}(X)$: $1$ on the diagonal, $1 + (1/2)^n$ between `none` and `some n`, and
 $1 + (1/2)^{\min(m, n)}$ between distinct `some m` and `some n`. -/
@@ -1203,6 +1235,48 @@ theorem thm114_isSelfComplete_compactSubsets_counterexample :
   rw [hausdorffDist_dyadic_self_eq_one K, Real.dist_eq,
     abs_of_nonneg (by linarith [half_pow_pos n₀])] at hlt
   linarith
+
+/-- Under the literal Definition 1.4 topology `paperTopology`, Theorem 1.14's hyperspace
+construction fails even when $(X, \delta)$ is self-complete: on $(\mathbb{N},
+\mathrm{expSkewDist})$, `Set.univ` is `IsPaperCompact`, yet point-to-set distances
+$\delta(n + 1, \mathbb{N}) \ge 2^n$ are unbounded above, so $\sigma_\delta(\mathbb{N}, \mathbb{N})$
+is not finite-valued and the totalized real `hausdorffDist` returns `0` despite $\delta(0, 0) = 1
+> 0$. -/
+theorem erratum5_thm114_paperCompact_unbounded :
+    IsDislocatedMetric expSkewDist ∧ IsSelfComplete expSkewDist ∧
+      IsPaperCompact expSkewDist (Set.univ : Set ℕ) ∧
+      ¬ BddAbove ((fun x : ℕ ↦ ptSetDist expSkewDist x (Set.univ : Set ℕ)) '' Set.univ) ∧
+      hausdorffDist expSkewDist (Set.univ : Set ℕ) (Set.univ : Set ℕ) = 0 := by
+  have hd := isDislocatedMetric_expSkewDist
+  have hpt : ∀ n : ℕ, (2 : ℝ) ^ n ≤ ptSetDist expSkewDist (n + 1) (Set.univ : Set ℕ) := by
+    intro n
+    rw [hd.le_ptSetDist_iff Set.univ_nonempty]
+    intro y _
+    by_cases hy : n + 1 = y
+    · subst hy; rw [expSkewDist_self, pow_succ']
+      linarith [one_le_pow₀ (a := (2 : ℝ)) (n := n) (by norm_num)]
+    · rw [expSkewDist_of_ne hy]
+      have hnp1 : (2 : ℝ) ^ (n + 1) = 2 * (2 : ℝ) ^ n := pow_succ' 2 n
+      have h1 : (1 : ℝ) ≤ (2 : ℝ) ^ n := one_le_pow₀ (by norm_num)
+      rcases Nat.lt_or_gt_of_ne hy with hlt | hgt
+      · have hpow : (2 : ℝ) ^ (n + 2) ≤ (2 : ℝ) ^ y := pow_le_pow_right₀ (by norm_num) hlt
+        rw [pow_succ', pow_succ'] at hpow
+        rw [hnp1, abs_of_neg (by linarith)]
+        linarith
+      · have hle : y ≤ n := Nat.lt_succ_iff.mp hgt
+        have hpow : (2 : ℝ) ^ y ≤ (2 : ℝ) ^ n := pow_le_pow_right₀ (by norm_num) hle
+        rw [hnp1, abs_of_nonneg (by linarith)]
+        linarith
+  have hunbdd :
+      ¬ BddAbove ((fun x : ℕ ↦ ptSetDist expSkewDist x (Set.univ : Set ℕ)) '' Set.univ) := by
+    rintro ⟨B, hB⟩
+    have hnat : ∀ n : ℕ, (n : ℝ) ≤ B := fun n ↦ by
+      have h1 : (n : ℝ) ≤ (2 : ℝ) ^ n := by exact_mod_cast Nat.lt_two_pow_self.le
+      exact h1.trans ((hpt n).trans (hB ⟨n + 1, Set.mem_univ _, rfl⟩))
+    rcases exists_nat_gt B with ⟨N, hN⟩
+    linarith [hnat N]
+  refine ⟨hd, isSelfComplete_expSkewDist, erratum3_thm19_paperCompact_not_bounded.2.2.1, hunbdd, ?_⟩
+  rw [hausdorffDist_self_eq_sigmaDist, sigmaDist_def, Real.sSup_of_not_bddAbove hunbdd]
 
 /-- Monotonicity of $\sigma_\delta$ in its second argument on $\mathcal{B}(X)$. -/
 theorem lem115_i_sigmaDist_mono_right {X : Type*} {δ : X → X → ℝ} (hd : IsDislocatedMetric δ)

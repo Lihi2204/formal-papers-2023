@@ -89,13 +89,15 @@ def splitPoints {J : Type*} [Fintype J] (I : Instance J)
 
 /-- `0` is always a splitting point. -/
 theorem zero_mem_splitPoints {J : Type*} [Fintype J] (I : Instance J)
-    (l u : Fin (I.horizon + 1) → ℕ) : 0 ∈ splitPoints I l u := by
-  simp [splitPoints]
+    (l u : Fin (I.horizon + 1) → ℕ) : 0 ∈ splitPoints I l u :=
+  Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_union_left _
+    (Finset.mem_insert_self 0 {I.horizon + 1})))
 
 /-- `I.horizon + 1` is always a splitting point. -/
 theorem horizon_succ_mem_splitPoints {J : Type*} [Fintype J] (I : Instance J)
-    (l u : Fin (I.horizon + 1) → ℕ) : I.horizon + 1 ∈ splitPoints I l u := by
-  simp [splitPoints]
+    (l u : Fin (I.horizon + 1) → ℕ) : I.horizon + 1 ∈ splitPoints I l u :=
+  Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_union_left _
+    (Finset.mem_insert_of_mem (Finset.mem_singleton_self (I.horizon + 1)))))
 
 /-- Every splitting point is at most `I.horizon + 1`. -/
 theorem le_horizon_succ_of_mem_splitPoints {J : Type*} [Fintype J] (I : Instance J)
@@ -1156,6 +1158,11 @@ theorem compressedFlowNetwork_feasible_iff {J : Type*} [Fintype J] (I : Instance
       rw [hbc_eq, (bounds_const_on_interval I (slotIdx t) ht_mem).1,
         (bounds_const_on_interval I (slotIdx t) ht_mem).2]
       exact (hmc (slotIdx t)).2.2 _
+
+attribute [nolint defsWithUnderscore]
+  boundChangePoints splitPoints intervalCount splitPt intervalLo intervalEnd
+  intervalLen intervalRep intervalFinset instDecidableEqCompressedVertex
+  instDecidableEqCompressedVertex.decEq CompressedVertex.instFintype compressedFlowNetwork
 
 end Papers.arxiv_2307_00949
 

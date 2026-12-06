@@ -74,35 +74,37 @@ refutation of its literal printed statement under standard Lean axioms.
 ## Source correspondence
 
 * `RHvsGRH_II-v3.tex`, Section 2 (`Preliminaries`):
-  * `\label{lem:ConGhoGon}`: `Papers.arxiv_2303_09510.lem_conGhoGon_homogeneous`,
+  * Lemma 2.1 (`RHvsGRH_II-v3.tex:213-225`):
+    `Papers.arxiv_2303_09510.lem_conGhoGon_homogeneous`,
     `Papers.arxiv_2303_09510.lem_conGhoGon_extended`,
     `Papers.arxiv_2303_09510.lem_conGhoGon_literal_false`,
     `Papers.arxiv_2303_09510.lem_conGhoGon_literal_false_one_div_hundred`,
     `Papers.arxiv_2303_09510.lem_conGhoGon_literal_false_of_lt_half`.
-  * `\label{lem:ultraclean}`: `Papers.arxiv_2303_09510.lem_ultraclean`.
-  * `\label{lem:blue}`: `Papers.arxiv_2303_09510.lem_blue_of_rh`,
+  * Lemma 2.2 (`RHvsGRH_II-v3.tex:261-273`): `Papers.arxiv_2303_09510.lem_ultraclean`.
+  * Lemma 2.3 (`RHvsGRH_II-v3.tex:277-283`): `Papers.arxiv_2303_09510.lem_blue_of_rh`,
     `Papers.arxiv_2303_09510.lem_blue`.
-  * `\label{lem:green}`: `Papers.arxiv_2303_09510.lem_green_of_grh`,
+  * Lemma 2.4 (`RHvsGRH_II-v3.tex:326-335`): `Papers.arxiv_2303_09510.lem_green_of_grh`,
     `Papers.arxiv_2303_09510.lem_green`.
-* `RHvsGRH_II-v3.tex`, Section 4:
+* `RHvsGRH_II-v3.tex`, Section 4, eq. (4.4) (`RHvsGRH_II-v3.tex:631-635`):
   `Papers.arxiv_2303_09510.dirichletCharacter_apply_eq_sum_gaussSum`,
   `Papers.arxiv_2303_09510.eq_chi_basic_literal_false`.
 
 ## Formalization Notes
 
-* **Erratum 1 (`\label{lem:ConGhoGon}`, lines 213–225)**: The source lemma asserts the homogeneous
+* **Lemma 2.1 (`RHvsGRH_II-v3.tex:213-225`)**: The source lemma asserts the homogeneous
   error bound `E(r, c) ≪ T^{c - 1/2} + T^{c + 1/2} / (|T - 2π r| + T^{1/2})` uniformly on
-  `1 / 100 ≤ c ≤ 2`. For `c < 1 / 2`, `T^{c - 1/2} → 0` as `T → ∞`, whereas shifting the vertical
-  contour from `Re s = c` to `Re s = c₂ ∈ (c, 1 / 2)` leaves a nonzero bottom horizontal
-  contribution at `Im s = 1` decaying only like `O(r^{-c₂})` rather than `o(r^{-c})` as
-  `r = exp k → ∞`. Hence the literal homogeneous statement fails under standard Lean axioms for
+  `1 / 100 ≤ c ≤ 2`. For `c < 1 / 2`, `T^{c - 1/2} → 0` as `T → ∞`, so combining the
+  hypothesized homogeneous bound at `c` with the extended bound at `c₂ ∈ (c, 1 / 2)` and
+  shifting the contour from `Re s = c` to `Re s = c₂` forces the bottom horizontal integral at
+  `Im s = 1` to be `O(r^{-c₂})`, contradicting its true `Θ(r^{-c} / log r)` asymptotic size
+  (`|X(1 - c - i)| > 0`) as `r = exp k → ∞`. Hence the literal homogeneous statement fails under
   every `c ∈ [1 / 100, 1 / 2)` (`Papers.arxiv_2303_09510.lem_conGhoGon_literal_false`,
   `Papers.arxiv_2303_09510.lem_conGhoGon_literal_false_of_lt_half`). Adding `+ 1` yields the
   true uniform bound on `1 / 100 ≤ c ≤ 2` (`Papers.arxiv_2303_09510.lem_conGhoGon_extended`),
   while the homogeneous bound holds for `1 / 2 ≤ c ≤ 2`
   (`Papers.arxiv_2303_09510.lem_conGhoGon_homogeneous`), which suffices for the paper's only
   application in Section 3 (`c = 1 + 1 / log T > 1`).
-* **Minor inline proof typo (`\label{eq:chi-basic}`, lines 631–635, and lines 645, 647, 650)**:
+* **Section 4, eq. (4.4) (`RHvsGRH_II-v3.tex:631-635, 645, 647, 650`)**:
   The source states `χ(n) = (χ(-1) τ(χ) / q) ∑_{m mod q} conj(χ(m)) e(-n m / q)` (`n ∈ ℤ`) with a
   spurious `χ(-1)` factor. Since `τ(χ) * τ(conj χ) = χ(-1) q` (both Gauss sums using `e(· / q)`)
   and `∑_m conj(χ(m)) e(-n m / q) = χ(-n) τ(conj χ) = χ(-1) χ(n) τ(conj χ)`, the two `χ(-1)`
@@ -121,7 +123,7 @@ namespace Papers.arxiv_2303_09510
 open Complex Real Filter Set Finset MeasureTheory Asymptotics
 open scoped Topology ArithmeticFunction ContDiff
 
-/-! ### 1. Gonek's oscillatory integral (`lem:ConGhoGon`) -/
+/-! ### 1. Gonek's oscillatory integral (Lemma 2.1) -/
 
 /-- Gonek's homogeneous oscillatory integral asymptotic on `1 / 2 ≤ c ≤ 2`, `1 ≤ T`, and
 `0 < r`: `(2π i)⁻¹ ∫_{c+i}^{c+iT} r^{-s} X(1-s) ds` equals `1_{r ≤ T / (2π)} exp(-2π i r)` up to
@@ -188,7 +190,7 @@ theorem lem_conGhoGon_literal_false_of_lt_half {c : ℝ} (hc1 : (1 / 100 : ℝ) 
           (T ^ (c - 1 / 2) + T ^ (c + 1 / 2) / (|T - 2 * Real.pi * r| + Real.sqrt T)) :=
   RiemannZeta.not_exists_norm_gonekIntegral_sub_le_of_lt_half hc1 hc2
 
-/-! ### 2. Smoothed GRH equivalence (`lem:ultraclean`) -/
+/-! ### 2. Smoothed GRH equivalence (Lemma 2.2) -/
 
 /-- `GeneralizedRiemannHypothesis` is equivalent to `RiemannHypothesis` together with the
 `O_{q, B, ε}(X ^ (1 / 2 + ε))` smoothed twisted von Mangoldt estimate for all primitive
@@ -203,7 +205,7 @@ theorem lem_ultraclean :
               =O[Filter.atTop] (fun X : ℝ ↦ X ^ ((1 / 2 : ℝ) + ε)) :=
   GeneralizedRiemannHypothesis.iff_smoothed
 
-/-! ### 3. Smoothed Prime Number Theorem under RH (`lem:blue`) -/
+/-! ### 3. Smoothed Prime Number Theorem under RH (Lemma 2.3) -/
 
 private lemma eq_zero_at_left_endpoint {B : ℝ → ℂ} (hB : ContDiff ℝ ∞ B) {u₁ u₂ : ℝ}
     (hsupp : ∀ u : ℝ, u ∉ Set.Icc u₁ u₂ → B u = 0) : B u₁ = 0 := by
@@ -407,7 +409,7 @@ theorem lem_blue_of_rh (hRH : RiemannHypothesis) {B : ℝ → ℂ} (hB : ContDif
 
 /-- Unconditionalized headline form of `Papers.arxiv_2303_09510.lem_blue_of_rh` (Lemma 2.3,
 `"Assume RH."`), discharging the `RiemannHypothesis` assumption via the registered zeta `RH`
-pillar `RiemannZeta.riemannHypothesis`. -/
+pillar `PaperLib.RiemannZeta.riemannHypothesis`. -/
 theorem lem_blue {B : ℝ → ℂ} (hB : ContDiff ℝ ∞ B)
     (hcomp : HasCompactSupport B) (hsupp : tsupport B ⊆ Set.Ioi 0) :
     (fun X : ℝ ↦
@@ -416,7 +418,7 @@ theorem lem_blue {B : ℝ → ℂ} (hB : ContDiff ℝ ∞ B)
       =O[Filter.atTop] (fun X : ℝ ↦ X ^ (1 / 2 : ℝ) * (Real.log X) ^ 2) :=
   lem_blue_of_rh PaperLib.RiemannZeta.riemannHypothesis hB hcomp hsupp
 
-/-! ### 4. Twisted smoothed von Mangoldt asymptotic under GRH (`lem:green`) -/
+/-! ### 4. Twisted smoothed von Mangoldt asymptotic under GRH (Lemma 2.4) -/
 
 private lemma exp_neg_two_pi_mul_eq_stdAddChar {m q : ℕ} [NeZero q] (n : ℕ) :
     Complex.exp (-2 * Real.pi * I * ((n : ℝ) * ((m : ℝ) / (q : ℝ)) : ℂ)) =
@@ -882,7 +884,7 @@ theorem lem_green_of_grh (hGRH : GeneralizedRiemannHypothesis) {m q : ℕ}
 
 /-- Unconditionalized headline form of `Papers.arxiv_2303_09510.lem_green_of_grh` (Lemma 2.4,
 `"Assume GRH."`), discharging the `GeneralizedRiemannHypothesis` assumption via the registered
-Dirichlet `GRH` pillar `DirichletCharacter.generalizedRiemannHypothesis`. -/
+Dirichlet `GRH` pillar `PaperLib.DirichletCharacter.generalizedRiemannHypothesis`. -/
 theorem lem_green {m q : ℕ}
     (hm0 : 0 < m) (hmq : m < q) (hcop : m.Coprime q)
     {B : ℝ → ℂ} (hB : ContDiff ℝ ∞ B) (hcomp : HasCompactSupport B)
@@ -897,7 +899,7 @@ theorem lem_green {m q : ℕ}
   lem_green_of_grh PaperLib.DirichletCharacter.generalizedRiemannHypothesis
     hm0 hmq hcop hB hcomp hsupp hε
 
-/-! ### 5. Character Fourier identity (`eq:chi-basic`) -/
+/-! ### 5. Character Fourier identity (Section 4, eq. (4.4)) -/
 
 /-- Exact character Fourier identity for a primitive Dirichlet character `χ` modulo `q`:
 `χ n = (gaussSum χ ZMod.stdAddChar / q) * ∑ m : ZMod q, χ⁻¹ m * exp (-2π i n m.val / q)`

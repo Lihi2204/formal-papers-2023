@@ -1183,4 +1183,9 @@ theorem basisADPPolicy_coord_eq_linearADPPolicy (β : Fin inst.T → Fin inst.m 
 
 end LinearADPHeuristics
 
+attribute [nolint defsWithUnderscore]
+  posPart InCapRange IsDPFeasible dpObj dpLPVal linApproxVal nextTheta nextBeta IsADPFeasible
+  adpObj adpLPVal ADPVar ADPRow adpMatrix adpRHS adpCost IsLinRelaxFeasible linearADPPolicy
+  basisApproxVal nextBasisBeta basisADPPolicy
+
 end Papers.arxiv_2305_05829

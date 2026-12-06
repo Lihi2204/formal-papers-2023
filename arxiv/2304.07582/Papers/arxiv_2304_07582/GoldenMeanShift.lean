@@ -28,22 +28,22 @@ necessary conditions from `sftEntropySet G ⊆ ratLogSet`, and the strict inclus
 
 ## Main declarations
 
-* `Papers.«arxiv-2304.07582».mulIntGoldenMeanPattern`,
-  `Papers.«arxiv-2304.07582».mulIntGoldenMeanShift`,
-  `Papers.«arxiv-2304.07582».topEntropy_mulIntGoldenMeanShift`, and
-  `Papers.«arxiv-2304.07582».log_goldenRatio_mem_sftEntropySet_multiplicative_int`: the two-sided
+* `Papers.arxiv_2304_07582.mulIntGoldenMeanPattern`,
+  `Papers.arxiv_2304_07582.mulIntGoldenMeanShift`,
+  `Papers.arxiv_2304_07582.topEntropy_mulIntGoldenMeanShift`, and
+  `Papers.arxiv_2304_07582.log_goldenRatio_mem_sftEntropySet_multiplicative_int`: the two-sided
   golden mean SFT on `Multiplicative ℤ → Bool` and its topological entropy
   `Real.log Real.goldenRatio`.
-* `Papers.«arxiv-2304.07582».irrational_goldenRatio_pow`,
-  `Papers.«arxiv-2304.07582».log_goldenRatio_notMem_ratLogSet`,
-  `Papers.«arxiv-2304.07582».sftEntropySet_multiplicative_int_subset_of_not_isMulTorsion`,
-  `Papers.«arxiv-2304.07582».isMulTorsion_of_sftEntropySet_subset_ratLogSet`, and
-  `Papers.«arxiv-2304.07582».isLocallyFinite_of_isLocallyTypical_of_sftEntropySet_subset_ratLogSet`:
+* `Papers.arxiv_2304_07582.irrational_goldenRatio_pow`,
+  `Papers.arxiv_2304_07582.log_goldenRatio_notMem_ratLogSet`,
+  `Papers.arxiv_2304_07582.sftEntropySet_multiplicative_int_subset_of_not_isMulTorsion`,
+  `Papers.arxiv_2304_07582.isMulTorsion_of_sftEntropySet_subset_ratLogSet`, and
+  `Papers.arxiv_2304_07582.isLocallyFinite_of_isLocallyTypical_of_sftEntropySet_subset_ratLogSet`:
   irrationality of $\varphi^m$ ($m > 0$), non-membership $\log \varphi \notin \mathbb{Q}^+_{\log}$,
   torsion necessity from $\mathcal{E}(G) \subseteq \mathbb{Q}^+_{\log}$, and local finiteness for
   locally typical groups.
-* `Papers.«arxiv-2304.07582».ratLogSet_subset_sftEntropySet_multiplicative_int` and
-  `Papers.«arxiv-2304.07582».sftEntropySet_multiplicative_finsupp_zmod_two_ssubset`: realization of
+* `Papers.arxiv_2304_07582.ratLogSet_subset_sftEntropySet_multiplicative_int` and
+  `Papers.arxiv_2304_07582.sftEntropySet_multiplicative_finsupp_zmod_two_ssubset`: realization of
   `ratLogSet` via modular counter SFTs on `Multiplicative ℤ` and strict inclusion
   $\mathcal{E}(\bigoplus_{n \in \mathbb{N}} \mathbb{Z}/2\mathbb{Z}) \subsetneq
   \mathcal{E}(\mathbb{Z})$.
@@ -53,11 +53,11 @@ necessary conditions from `sftEntropySet G ⊆ ratLogSet`, and the strict inclus
 * `main.tex` (`arXiv:2304.07582`):
   - Section 1, lines 34--42: `ratLogSet_subset_sftEntropySet_multiplicative_int`,
     `sftEntropySet_multiplicative_finsupp_zmod_two_ssubset`.
-  - Section 4.2.3 (`\label{LF-sft_ent}`), `\label{LF:ent_imp_per}` (lines 1039--1053):
+  - Section 4.2.3, Lemma 4.17 and Lemma 4.18 (lines 1039--1053):
     `mulIntGoldenMeanShift`, `topEntropy_mulIntGoldenMeanShift`, `irrational_goldenRatio_pow`,
     `log_goldenRatio_notMem_ratLogSet`, `isMulTorsion_of_sftEntropySet_subset_ratLogSet`,
     `isLocallyFinite_of_isLocallyTypical_of_sftEntropySet_subset_ratLogSet`.
-  - Section 5 (`\label{FR}`), line 1129:
+  - Section 5 (Final Remarks), line 1129:
     `sftEntropySet_multiplicative_int_subset_of_not_isMulTorsion`.
 
 -/

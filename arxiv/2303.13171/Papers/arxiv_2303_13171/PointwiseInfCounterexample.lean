@@ -20,13 +20,13 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 This module provides concrete, genuine-carrier counterexamples (`not_asympLe_pointwise_inf_noneq`
 and `not_asympLe_pointwise_inf_eq`) under standard Lean axioms showing why the pointwise-in-$n$
-infimum statements `(20)` and `(21)` in Theorem 2 of
+infimum statements `(23)` and `(24)` in Theorem 2 of
 Łukasz Stępień, *Adaptive step-size control for global approximation of SDEs driven by countably
 dimensional Wiener process* (`arXiv:2303.13171v1`, lines 462–471) require either an individual
 method $\overline{X}$ (`proof_lower_bound_noneq`, `proof_lower_bound_eq`) or uniform step-window
 parameters `(Cbar₁, Cbar₂, n₀)` (`th_AC_noneq_uniform_inf`, `th_AC_eq_uniform_inf`):
 
-Because the definition of $\chi_{noneq}$ (`\label{eq:bar_kn}`, `main.tex:343`) allows the threshold
+Because the definition of $\chi_{noneq}$ (Eq. (13), `main.tex:343`) allows the threshold
 $n_0 = n_0(\overline{X})$ to depend on the algorithm $\overline{X}$, taking an unrestricted
 pointwise-in-$n$ infimum over all $\overline{X} \in \chi_{noneq}^{\bar{M}}$ (or
 $\chi_{eq}^{\bar{M}}$) permits choosing, at each fixed index $m$, an admissible equidistant method
@@ -576,12 +576,12 @@ private lemma isEquidistant_zeroOutputEquidistantAlg {Ω : Type*} [MeasurableSpa
   rw [AdmissibleMethod.isEquidistant_iff]
   exact ⟨0, fun _ _ _ _ ↦ by simp [zeroOutputEquidistantAlg]⟩
 
-/-- **Counterexample to unrestricted pointwise-in-$n$ infimum in Theorem 2 (`\label{th:AC_noneq}`,
+/-- **Counterexample to unrestricted pointwise-in-$n$ infimum in Theorem 2 (Eq. (23),
 `main.tex:465`)**: under standard Lean axioms, there exist a complete right-continuous filtered
 probability space carrying a countably dimensional Wiener process `W`, genuine coefficients
 `(a, σ, δ, x₀)` satisfying `(A1)`–`(A4)` and `(S1)`–`(S3)` with `σ ≢ 0`, and an admissible
 truncation sequence `M ∈ admissibleTruncations δ` such that the unrestricted pointwise-in-$n$
-infimum over all `alg ∈ \chi_{noneq}` with `alg.M = M` **fails** to satisfy `(20)`. -/
+infimum over all `alg ∈ \chi_{noneq}` with `alg.M = M` **fails** to satisfy `(23)`. -/
 theorem not_asympLe_pointwise_inf_noneq :
     ∃ (Ω : Type) (mΩ : MeasurableSpace Ω) (ℱ : Filtration ℝ≥0 mΩ)
       (W : ℕ → ℝ≥0 → Ω → ℝ) (P : @Measure Ω mΩ)
@@ -668,13 +668,13 @@ theorem not_asympLe_pointwise_inf_noneq :
     ((asympLe_iff_eventually_lt.mp hasymp).2 (9 / 8) (by norm_num))
   linarith [hu_gt m, hm m le_rfl]
 
-/-- **Counterexample to unrestricted pointwise-in-$n$ infimum in Theorem 2 (`\label{th:AC_eq}`,
+/-- **Counterexample to unrestricted pointwise-in-$n$ infimum in Theorem 2 (Eq. (24),
 `main.tex:469`)**: under standard Lean axioms, there exist a complete right-continuous filtered
 probability space carrying a countably dimensional Wiener process `W`, genuine coefficients
 `(a, σ, δ, x₀)` satisfying `(A1)`–`(A4)` and `(S1)`–`(S3)` with `σ ≢ 0`, and an admissible
 truncation sequence `M ∈ admissibleTruncations δ` such that the unrestricted pointwise-in-$n$
 infimum over all equidistant methods `alg ∈ \chi_{eq}` with `alg.M = M` **fails** to satisfy
-`(21)`. -/
+`(24)`. -/
 theorem not_asympLe_pointwise_inf_eq :
     ∃ (Ω : Type) (mΩ : MeasurableSpace Ω) (ℱ : Filtration ℝ≥0 mΩ)
       (W : ℕ → ℝ≥0 → Ω → ℝ) (P : @Measure Ω mΩ)

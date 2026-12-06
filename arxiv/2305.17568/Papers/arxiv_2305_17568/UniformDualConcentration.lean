@@ -38,7 +38,7 @@ Multi-Agent RL with General Utilities* (`arXiv:2305.17568v1`).
 
 ## Source correspondence
 
-Corresponds to `arXiv:2305.17568v1`, Appendix D (`app/appendix4.tex`, lines 294–563).
+Corresponds to `arXiv:2305.17568v1`, Appendix G (`app/appendix4.tex`, lines 294–563).
 
 ## Formalization Notes
 

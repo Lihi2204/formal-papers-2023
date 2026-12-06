@@ -372,7 +372,7 @@ theorem isCycleVertex_def {F : Type*} [Field F] (v : AdmissiblePair F) :
     isCycleVertex v = IsSquare (v.a ^ 2 - v.b ^ 2) := by rfl
 
 theorem isCycleVertex_iff {F : Type*} [Field F] (v : AdmissiblePair F) :
-    isCycleVertex v ↔ IsSquare (v.a ^ 2 - v.b ^ 2) := Iff.rfl
+    isCycleVertex v ↔ IsSquare (v.a ^ 2 - v.b ^ 2) := by rfl
 
 /-- Every AGM image `agmStep hnsq v` is a cycle vertex, since `(a')² - (b')² = ((a - b)/2)²`. -/
 theorem isCycleVertex_agmStep {F : Type*} [Field F] [Finite F] (hnsq : ¬ IsSquare (-1 : F))

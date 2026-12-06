@@ -52,14 +52,15 @@ This module proves the main smooth-regime results of Haitong Liu, Qiang Li, and 
 
 Read against `arXiv:2310.05792v1`:
 
-* `main_results.tex`, Theorem 3.1 (`\label{thm1}`, lines 45–66) and `appendix.tex` line 393:
+* `main_results.tex`, Theorem 3.1 (lines 45–66) and `appendix.tex` line 393:
   `dfoTheoremTau`, `dfo_convergence_of_lipschitzLoss`, `dfo_min_grad_norm_sq_le_of_lipschitzLoss`,
   `dfo_convergence_lam_zero`.
 * `main_results.tex`, Corollary 3.1 (lines 68–77): `dfo_eps_stationarity_of_lipschitzLoss`,
   `dfo_eps_stationarity_lam_zero`, `dfo_uniform_stop_eps_stationary`, `dfo_sample_complexity_eps`,
   `dfo_sample_complexity_eps_lam_zero`.
 * `main_results.tex`, lines 82: `dfo_optimal_lam_tradeoff`.
-* `appendix.tex`, lines 750–796 (Lemma F.7): `dfo_convergence_wasserstein_lam_zero`.
+* `appendix.tex`, lines 750–796 (Assumption F.1 & Lemma F.5):
+  `dfo_convergence_wasserstein_lam_zero`.
 -/
 
 public section
@@ -87,7 +88,6 @@ theorem dfoTheoremTau_def (ρ lam : ℝ) :
       max 1 ⌈(2 / Real.log (1 / max ρ lam)) * Real.log (1 + (k : ℝ))⌉₊ := by rfl
 
 /-- Evaluation formula for `dfoTheoremTau`. -/
-@[simp, grind =]
 theorem dfoTheoremTau_apply (ρ lam : ℝ) (k : ℕ) :
     dfoTheoremTau ρ lam k =
       max 1 ⌈(2 / Real.log (1 / max ρ lam)) * Real.log (1 + (k : ℝ))⌉₊ := by rfl
@@ -220,7 +220,6 @@ theorem dfoSmoothRateConst_def :
         (L * G ^ 2 / (2 * (1 / 6 : ℝ) - 2 / 3 + 1)) lam := by rfl
 
 /-- Evaluation formula for `dfoSmoothRateConst`. -/
-@[simp, grind =]
 theorem dfoSmoothRateConst_apply (L G lam : ℝ) :
     dfoSmoothRateConst L G lam =
       forgetObj (2 * G) (max (L ^ 2) (G ^ 2 * (1 - (1 / 6 : ℝ))) / (1 - 2 * (1 / 6 : ℝ)))
@@ -271,7 +270,7 @@ theorem exists_epoch_gradNormSq_le_avgGradNormSq
       _ = gradNormSqSum P ℓ D δ η lam τ T_hor := mul_div_cancel₀ _ hne
   linarith
 
-/-- **Theorem 3.1 (`\label{thm1}`, Lipschitz-loss regime)**: under `IsSmoothPerfRisk`,
+/-- **Theorem 3.1 (Lipschitz-loss regime)**: under `IsSmoothPerfRisk`,
 `HasBoundedLoss`, `HasGeometricMixing`, `HasSmoothKernel`, and `HasLipschitzLoss`, with
 `η_k = d ^ (-(2 / 3)) * (1 + k) ^ (-(2 / 3))`, `δ_k = d ^ (1 / 3) * (1 + k) ^ (-(1 / 6))`,
 `τ_k = dfoTheoremTau ρ lam k`, and `0 ≤ lam < 1`, there exists `t₀ : ℕ` such that for all
@@ -303,7 +302,6 @@ theorem dfo_convergence_of_lipschitzLoss [NeZero d]
     (by norm_num) hlam₀ hlam₁
     (fun k ↦ dfoTheoremTau_ge_log_inv hMix.rho_lt_one hlam₁ k)
     (dfoTheoremTau_ge_log_div hd_pos hMix.rho_lt_one hlam₁)
-    (dfoTheoremTau_le_add_one hMix.rho_nonneg hMix.rho_lt_one hlam₁)
   have hmin : -min (2 * (1 / 6 : ℝ)) (min (1 - 2 / 3) (2 / 3 - 2 * (1 / 6 : ℝ))) =
       -(1 / 3 : ℝ) := by norm_num
   simpa only [hmin] using hmaj
@@ -368,8 +366,8 @@ theorem dfo_convergence_lam_zero [NeZero d]
       -(1 / 3 : ℝ) := by norm_num
   simpa only [hmin, dfoSmoothRateConst_apply] using hmaj
 
-/-- **Theorem 3.1 under `1`-Wasserstein sensitivity at `λ = 0` (`appendix.tex`, Lemma F.7)**:
-derived from `lem_major_bound_wasserstein_lam_zero` without `HasLipschitzLoss` or
+/-- **Theorem 3.1 under `1`-Wasserstein sensitivity at `λ = 0` (`appendix.tex`, Assumption F.1 &
+Lemma F.5)**: derived from `lem_major_bound_wasserstein_lam_zero` without `HasLipschitzLoss` or
 `HasLipschitzDistMap`. -/
 theorem dfo_convergence_wasserstein_lam_zero [NeZero d] [PseudoMetricSpace Z]
     (μ₀ : Measure (EuclideanSpace ℝ (Fin d) × Z)) [IsProbabilityMeasure μ₀]
@@ -563,7 +561,7 @@ theorem dfo_uniform_stop_eps_stationary [NeZero d]
     (P := P) (ℓ := ℓ) (D := D) (δ := δ) (η := η) (lam := lam) (τ := τ) T_hor
   let s : Fin (T_hor + 1) := ⟨k, Finset.mem_range.mp hk_mem⟩
   obtain ⟨ω, hω⟩ := exists_le_of_integral_le P (hint s) (hk_le.trans havg)
-  exact ⟨hiter, hprod, ω, s, isEpsStationary_iff.mpr hω⟩
+  exact ⟨hiter, hprod, ω, s, isEpsStationary_iff.mpr ⟨hLip.differentiable _, hω⟩⟩
 
 private lemma sample_complexity_schedule_bound
     {d : ℕ} (hd : 0 < d) {A C_τ : ℝ} (hA : 0 < A) (hC_τ : 0 ≤ C_τ)
@@ -667,7 +665,7 @@ private lemma sample_complexity_schedule_bound
         mul_le_mul hT_le hfac_le hfac_nn (by positivity)
     _ = C_S * ((d : ℝ) ^ 2 / ε ^ 3) * Real.log (1 / ε) := by dsimp [C_S]; ring
 
-/-- **Sample complexity `O((d ^ 2 / ε ^ 3) * log (1 / ε))` (`\eqref{eq:sample-complex}`)**:
+/-- **Sample complexity `O((d ^ 2 / ε ^ 3) * log (1 / ε))`** (`main_results.tex`, line 75):
 under the assumptions of Theorem 3.1, there exist `ε₀ > 0` and `C_S > 0` such that for every
 `ε ∈ (0, ε₀)`, choosing `T_hor = ⌈(12 * dfoSmoothRateConst L G lam) ^ 3 * d ^ 2 / ε ^ 3⌉₊`
 gives `avgGradNormSq ... T_hor ≤ ε` and total inner-loop evaluations `∑ k ∈ Icc 1 T_hor, τ k ≤

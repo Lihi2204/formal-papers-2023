@@ -150,12 +150,13 @@ together with compiling Lean counterexamples and repaired formalized statements.
   $\theta \neq 0$, the affine base $(ax)/(1-\theta) + b$ vanishes at $x = -b(1 - \theta)/a < 0$
   and becomes negative for $x < -b(1 - \theta)/a$, where fractional powers $\theta$ cease to be
   monotone/concave on all of $\mathbb{R}$ (for instance, at $\theta = -1$, $a = 1$, $b = 1$,
-  $U(-3) = 2 > -2 = U(0)$).
-- **Compiling Lean counterexample:**
-  `Papers.arxiv_2303_02613.exists_haraUtility_not_monotone_on_univ` in
-  `Papers/arxiv_2303_02613/HaraUtility.lean` (establishing both that the literal formula with
-  $\theta = 0$ is identically $0$ under Lean division, and that at $a = 1, b = 1, \theta = -1$,
-  $-3 < 0$ yet $U(0) < U(-3)$).
+  $U(-3) = 4 > -2 = U(0)$).
+- **Compiling Lean counterexamples:**
+  - `Papers.arxiv_2303_02613.haraUtility_theta_zero` in `Papers/arxiv_2303_02613/HaraUtility.lean`
+    records that the literal formula with $\theta = 0$ degenerates to $0$ under Lean division.
+  - `Papers.arxiv_2303_02613.exists_haraUtility_not_monotone_on_univ` in
+    `Papers/arxiv_2303_02613/HaraUtility.lean` establishes that at $a = 1, b = 1, \theta = -1$,
+    $-3 < 0$ yet $U(0) < U(-3)$ and $U$ is not concave on $\mathbb{R}$.
 - **Repaired formalized statements:**
   - `Papers.arxiv_2303_02613.haraDomain a b θ = Set.Ioi (-b * (1 - θ) / a)` restricts $U$ to the
     open half-line where $\frac{ax}{1 - \theta} + b > 0$ (which contains $[0, \infty)$ by
@@ -183,11 +184,10 @@ together with compiling Lean counterexamples and repaired formalized statements.
   <https://creativecommons.org/licenses/by/4.0/legalcode>)
 - **Disclaimer of Warranties:** Provided without warranties of any kind (see Section 5 of the
   [CC BY 4.0 legal code](https://creativecommons.org/licenses/by/4.0/legalcode)).
-- **Modifications / Adaptation Notice:** The Lean 4 modules under `Papers/arxiv_2303_02613/`,
-  the umbrella file `Papers/arxiv_2303_02613.lean`, and the companion documentation
-  (`Papers/arxiv_2303_02613/README.md`) are an
-  AI-generated formalization adapted from the source preprint, translating and formalizing its
-  definitions, statements, and proofs in Lean 4 with explicit domain guards where required.
+- **Modifications / Adaptation Notice:** The Lean 4 modules under `Papers/arxiv_2303_02613/` and
+  the companion documentation (`README.md`) are an AI-generated formalization adapted from the
+  source preprint, translating and formalizing its definitions, statements, and proofs in Lean 4
+  with explicit domain guards where required.
 - **Non-Endorsement:** No endorsement by, or affiliation with, the original author or copyright
   holder is implied.
 
@@ -205,10 +205,10 @@ verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`
   expected total return and expected utility maximizer existence over compact feasible gain sets,
   a concrete two-state non-convexity counterexample, the restart feedback state machine with
   epoch-wise drawdown protection, post-restart gain/allocation bounds, global restart-count
-  drawdown bounds, cash-financing conditions, HARA utility calculus on its natural positivity
-  domain, Sharpe ratio / cumulative return metrics, proportional transaction-cost recursion, and
-  stylized crash-recovery trajectories illustrating stop-loss avoidance and transaction-cost
-  outperformance.
+  drawdown bounds, cash-financing conditions, wealth-reducing proportional consumption-investment
+  dynamics and HARA utility calculus on its natural positivity domain, Sharpe ratio / cumulative
+  return metrics, drift-adjusted proportional transaction-cost recursion, and stylized crash-recovery
+  trajectories illustrating stop-loss avoidance and transaction-cost outperformance.
 - **Omitted empirical artifacts:** Section 4's external historical price series (Vanguard Total
   World Stock Index Fund ETF `VT` and `BTC-USD` over 2019–2022) and the Monte-Carlo numerical
   simulation values in Tables 1–2 are not embedded as datasets; instead, the underlying metrics,
@@ -227,9 +227,8 @@ All declarations live in `namespace Papers.arxiv_2303_02613`:
 | Section 3.3 (Modulation with Restart), Inequality (3), Eq. (4), Remark 3.3(i) | `Papers/arxiv_2303_02613/RestartModulation.lean` | `forgettingFactor`, `restartState`, `restartValue`, `restartLocalMax`, `restartActiveGain`, `restartLocalDrawdown`, `restartGainCoeff`, `restartPolicy`, `IsRestartStage`, `restartValue_eq_modulationValue_of_no_restart` |
 | Section 3.3 (Remark 3.3(ii)), Section 4 (cash-financing) | `Papers/arxiv_2303_02613/RestartProtection.lean` | `restartValue_pos_and_local_protection`, `abs_restartGainCoeff_le_of_isRestartStage`, `abs_restartPolicy_le_of_isRestartStage`, `exists_counterexample_restart_policy_unscaled_bound`, `restartCount`, `percentageDrawdown_restartValue_le_of_restartCount`, `abs_modulationPolicy_le_of_abs_le_inv_dmax`, `abs_restartPolicy_le_of_abs_le_inv_dmax`, `exists_restart_strictly_outperforms_without_restart`, `exists_restart_global_drawdown_gt_dmax` |
 | Section 3.2 (Optimal Drawdown Control Problem), Problem (2), Remark 3.2 | `Papers/arxiv_2303_02613/OptimalControl.lean` | `totalReturn`, `expectedTotalReturn`, `cashFinancedGainSet`, `exists_maximizer_expectedTotalReturn`, `exists_maximizer_expectedTotalReturn_cashFinanced`, `fractionalGain_mem_feasibleGainSet`, `maxPercentageDrawdown_modulationValue_le_fractional`, `exists_expectedTotalReturn_not_concaveOn_and_not_convexOn` |
-| Section 5 (Concluding Remarks — consumption-investment and HARA utility) | `Papers/arxiv_2303_02613/HaraUtility.lean` | `consumptionInvestmentObjective`, `expectedConsumptionInvestment`, `exists_maximizer_expectedConsumptionInvestment`, `expectedUtility`, `exists_maximizer_expectedUtility`, `haraUtility`, `haraDomain`, `haraUtility_absRiskAversion`, `strictMonoOn_haraUtility`, `strictConcaveOn_haraUtility`, `exists_maximizer_expectedHaraUtility`, `exists_haraUtility_not_monotone_on_univ` |
-| Section 4 (Illustrative Examples, Tables 1–2, Section 4.2.1) | `Papers/arxiv_2303_02613/PerformanceMetrics.lean` | `cumulativeReturn`, `neg_dmax_le_cumulativeReturn`, `portfolioPeriodReturns`, `sharpeRatio`, `nPeriodSharpeRatio`, `accountValueWithCost`, `accountValueWithCost_zero_cost`, `accountValueWithCost_le_accountValue`, `exists_nontrivial_restart_higher_return_and_sharpe`, `exists_restart_outperforms_with_transaction_costs` |
-| Umbrella export | `Papers/arxiv_2303_02613.lean` | Re-exports all eight modules above |
+| Section 5 (Concluding Remarks — consumption-investment and HARA utility) | `Papers/arxiv_2303_02613/HaraUtility.lean` | `consumptionInvestmentObjective`, `accountValueWithConsumption`, `consumptionModulationValue`, `expectedConsumptionInvestment`, `exists_maximizer_expectedConsumptionInvestment`, `expectedUtility`, `exists_maximizer_expectedUtility`, `haraUtility`, `haraUtility_theta_zero`, `haraDomain`, `haraUtility_absRiskAversion`, `strictMonoOn_haraUtility`, `strictConcaveOn_haraUtility`, `exists_maximizer_expectedHaraUtility`, `exists_haraUtility_not_monotone_on_univ` |
+| Section 4 (Illustrative Examples, Tables 1–2, Section 4.2.1) | `Papers/arxiv_2303_02613/PerformanceMetrics.lean` | `cumulativeReturn`, `neg_dmax_le_cumulativeReturn`, `portfolioPeriodReturns`, `sharpeRatio`, `nPeriodSharpeRatio`, `accountValueWithCost`, `accountValueWithCost_zero_cost`, `accountValueWithCost_le_accountValue`, `accountValueWithCost_buyAndHold_succ`, `exists_nontrivial_restart_higher_return_and_sharpe`, `exists_restart_outperforms_with_transaction_costs` |
 
 See `## Formalization Notes` for compiled-source formalization notes and verified
 counterexamples for boundary and domain conditions.

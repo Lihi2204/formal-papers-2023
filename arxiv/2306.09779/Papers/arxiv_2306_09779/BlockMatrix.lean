@@ -9,10 +9,13 @@ https://creativecommons.org/licenses/by/4.0/legalcode), provided without warrant
 Modifications: mathematical statements and proofs translated and formalized in Lean 4;
 the original authors have not reviewed this adaptation (no endorsement implied). -/
 
-public import Papers.arxiv_2306_09779.AdditiveEP
-public import PaperLib.RingTheory.GeneralizedInverse.PolynomialIndex
+public import PaperLib.RingTheory.CoreInverse.EP
 public import Mathlib.Data.Matrix.Block
 
+import Papers.arxiv_2306_09779.PeirceLemmas
+import Papers.arxiv_2306_09779.KeyLemmas
+import Papers.arxiv_2306_09779.AdditiveEP
+import PaperLib.RingTheory.GeneralizedInverse.PolynomialIndex
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import Mathlib.Tactic.NoncommRing
@@ -42,10 +45,9 @@ universal refutations, and non-degenerate positive witnesses live in
   - `Papers.arxiv_2306_09779.isCoreInvertible_fromBlocks_of_ep`: sharp repair of the
     block-matrix theorem adding `IsEP (C * B)` and
     `IsCoreInvertible (fromBlocks A (A * A^# * B) (D * D^# * C) D)`.
-  - `Papers.arxiv_2306_09779.isCoreInvertible_fromBlocks_of_ep_of_mul_eq_zero`: specialization
-    when `A * B = 0` (discharging the core-invertibility of
-    `fromBlocks A 0 (D * D^# * C) D` via
-    `Papers.arxiv_2306_09779.isCoreInvertible_fromBlocks_lower`).
+  - `Papers.arxiv_2306_09779.isCoreInvertible_fromBlocks_of_ep_of_mul_eq_zero`: companion
+    criterion when `A * B = 0` (omitting `(B * C)^π * A = 0` and `(C * B)^π * D = 0`, which
+    would force `A = 0` and `D = 0`, so `P * P^# * Q + Q * Q^# * P = 0`).
   - `Papers.arxiv_2306_09779.isCoreInvertible_fromBlocks_of_ep_of_isUnit`: sharp repair of the
     invertible-product corollary adding `IsUnit (C * B)` (for rectangular off-diagonal blocks
     `m ≠ n`) and `IsCoreInvertible (fromBlocks A (A * A^# * B) (D * D^# * C) D)`.
@@ -74,7 +76,13 @@ Anchored to `main.tex` (`arXiv:2306.09779v1`), Section 4:
   other hypotheses when `m ≠ n`), and the proof miscomputes `P * P^# * Q` by dropping the
   `(1, 2)` block `A * A^# * B` (`main.tex:628–633`), leading to
   `P * P^# * Q + Q * Q^# * P = fromBlocks A 0 (D * D^# * C) D` at `main.tex:666`. Even when
-  `A, D, B * C, C * B` are all invertible, `M` need not be core invertible.
+  `A, D, B * C, C * B` are all invertible, `M` need not be core invertible. Moreover, assuming
+  `A * A^# * B = 0` (equivalently `A * B = 0`) together with all hypotheses of `Theorem 4.3`
+  algebraically forces `A = 0` and `D = 0` (proved in
+  `Papers.arxiv_2306_09779.theorem_4_3_mul_eq_zero_collapses`); dropping the collapsing
+  conditions `(B * C)^π * A = 0` and `(C * B)^π * D = 0` in
+  `Papers.arxiv_2306_09779.isCoreInvertible_fromBlocks_of_ep_of_mul_eq_zero` yields a genuine
+  non-degenerate `A * B = 0` criterion.
 - `Corollary 4.4` (`main.tex:679–681`): when `m ≠ n`, `IsUnit (B * C)` does not imply
   `IsUnit (C * B)`, and even when `m = n`, `M` can fail to have a core inverse.
 -/
@@ -448,30 +456,75 @@ theorem isCoreInvertible_fromBlocks_of_ep {K : Type*} [Field K] [StarRing K]
   rw [hM]
   exact isCoreInvertible_add_of_mul_eq_smul_swap hP_ep hQ_ep hl hPQ (by rwa [hsum])
 
-/-- Specialization of `Papers.arxiv_2306_09779.isCoreInvertible_fromBlocks_of_ep` when
-`A * B = 0`: the intermediate matrix `fromBlocks A 0 (D * D^# * C) D` is automatically core
-invertible by `Papers.arxiv_2306_09779.isCoreInvertible_fromBlocks_lower`. -/
+/-- Companion block-matrix core-invertibility criterion when `A * B = 0`: if `A, D, B * C, C * B`
+are EP, `C * (B * C)^π = 0`, `B * (C * B)^π = 0`, `A * B = l • (B * D)` and `D * C = l • (C * A)`
+for `l ≠ 0`, and `A * B = 0`, then `fromBlocks A B C D` is core invertible. Unlike
+`Papers.arxiv_2306_09779.isCoreInvertible_fromBlocks_of_ep`, the collapsing spectral-idempotent
+hypotheses `(B * C)^π * A = 0` and `(C * B)^π * D = 0` are omitted so that `A` and `D` need not
+vanish. -/
 theorem isCoreInvertible_fromBlocks_of_ep_of_mul_eq_zero {K : Type*} [Field K] [StarRing K]
     {m n : Type*} [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n]
     {A : Matrix m m K} {B : Matrix m n K} {C : Matrix n m K} {D : Matrix n n K} {l : K}
     (hA : IsEP A) (hD : IsEP D) (hBC : IsEP (B * C)) (hCB : IsEP (C * B))
-    (hBCA : drazinSpectralIdempotent (B * C) * A = 0)
     (hCBC : C * drazinSpectralIdempotent (B * C) = 0)
-    (hCBD : drazinSpectralIdempotent (C * B) * D = 0)
     (hBCB : B * drazinSpectralIdempotent (C * B) = 0)
     (hl : l ≠ 0) (hAB : A * B = l • (B * D)) (hDC : D * C = l • (C * A))
     (hAB_zero : A * B = 0) :
     IsCoreInvertible (fromBlocks A B C D) := by
+  set P : Matrix (m ⊕ n) (m ⊕ n) K := fromBlocks A 0 0 D
+  set Q : Matrix (m ⊕ n) (m ⊕ n) K := fromBlocks 0 B C 0
+  have hM : fromBlocks A B C D = P + Q := by
+    dsimp only [P, Q]; rw [fromBlocks_add]; simp
+  obtain ⟨hP_ep, hPd⟩ := isEP_fromBlocks_diag hA hD
+  obtain ⟨hQ_ep, _, hQQd⟩ := isEP_fromBlocks_offDiag hBC hCB hCBC hBCB
+  have hPQ : P * Q = l • (Q * P) := by
+    dsimp only [P, Q]
+    rw [fromBlocks_multiply, fromBlocks_multiply, fromBlocks_smul]
+    simp only [Matrix.mul_zero, Matrix.zero_mul, zero_add, add_zero, smul_zero, hAB, hDC]
   have h12 : A * drazinInverse A * B = 0 := by
     rw [(commute_drazinInverse A).eq, Matrix.mul_assoc, hAB_zero, Matrix.mul_zero]
-  have hDC_pi : drazinSpectralIdempotent D * (D * drazinInverse D * C) = 0 := by
-    rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, hD.drazinSpectralIdempotent_mul_eq_zero,
-      Matrix.zero_mul, Matrix.zero_mul]
-  have hcore_sum : IsCoreInvertible
-      (fromBlocks A (A * drazinInverse A * B) (D * drazinInverse D * C) D) := by
-    rw [h12]
-    exact isCoreInvertible_fromBlocks_lower hA.isCoreInvertible hD.isCoreInvertible hDC_pi
-  exact isCoreInvertible_fromBlocks_of_ep hA hD hBC hCB hBCA hCBC hCBD hBCB hl hAB hDC hcore_sum
+  have hBCA_mul : B * C * drazinInverse (B * C) * A = 0 := by
+    have hA_pBC : A * drazinInverse A * (B * C * drazinInverse (B * C)) = 0 := by
+      rw [(commute_drazinInverse A).eq, Matrix.mul_assoc,
+        ← Matrix.mul_assoc A (B * C) (drazinInverse (B * C)), ← Matrix.mul_assoc A B C,
+        hAB_zero, Matrix.zero_mul, Matrix.zero_mul, Matrix.mul_zero]
+    have h_star := congrArg star hA_pBC
+    rw [star_mul, star_zero, hA.isStarProjection_mul_drazinInverse.isSelfAdjoint.star_eq,
+      hBC.isStarProjection_mul_drazinInverse.isSelfAdjoint.star_eq] at h_star
+    have hA_idem : A * drazinInverse A * A = A := by
+      simpa only [pow_one] using hA.isDrazinInverseOf_drazinInverse.pow_mul_self
+    calc B * C * drazinInverse (B * C) * A
+        = B * C * drazinInverse (B * C) * (A * drazinInverse A * A) := by rw [hA_idem]
+      _ = (B * C * drazinInverse (B * C) * (A * drazinInverse A)) * A := by
+          simp only [Matrix.mul_assoc]
+      _ = 0 := by rw [h_star, Matrix.zero_mul]
+  have hCA_zero : C * A = 0 := by
+    have hC_eq : C * (B * C * drazinInverse (B * C)) = C := by
+      rw [drazinSpectralIdempotent_def, Matrix.mul_sub, Matrix.mul_one, sub_eq_zero] at hCBC
+      exact hCBC.symm
+    calc C * A = C * (B * C * drazinInverse (B * C)) * A := by rw [hC_eq]
+      _ = C * (B * C * drazinInverse (B * C) * A) := Matrix.mul_assoc _ _ _
+      _ = 0 := by rw [hBCA_mul, Matrix.mul_zero]
+  have h21 : D * drazinInverse D * C = 0 := by
+    rw [(commute_drazinInverse D).eq, Matrix.mul_assoc, hDC, hCA_zero, smul_zero, Matrix.mul_zero]
+  have hBD_zero : B * D = 0 := by
+    calc B * D = (l⁻¹ * l) • (B * D) := by rw [inv_mul_cancel₀ hl, one_smul]
+      _ = l⁻¹ • (l • (B * D)) := mul_smul _ _ _
+      _ = l⁻¹ • (A * B) := by rw [← hAB]
+      _ = 0 := by rw [hAB_zero, smul_zero]
+  have hCBD_mul : C * B * drazinInverse (C * B) * D = 0 := by
+    rw [(commute_drazinInverse (C * B)).eq]
+    simp only [Matrix.mul_assoc, hBD_zero, Matrix.mul_zero]
+  have hsum : P * drazinInverse P * Q + Q * drazinInverse Q * P = 0 := by
+    rw [hPd, hQQd]
+    dsimp only [P, Q]
+    rw [fromBlocks_multiply, fromBlocks_multiply, fromBlocks_multiply, fromBlocks_add]
+    simp only [Matrix.mul_zero, Matrix.zero_mul, zero_add, add_zero,
+      hBCA_mul, h12, h21, hCBD_mul, fromBlocks_zero]
+  rw [hM]
+  exact isCoreInvertible_add_of_mul_eq_smul_swap hP_ep hQ_ep hl hPQ
+    (by rw [hsum]; exact isEP_zero.isCoreInvertible)
+
 
 /-- Repaired invertible-product corollary for general block dimensions: if `A, D` are EP, both
 `B * C` and `C * B` are units, `A * B = l • (B * D)` and `D * C = l • (C * A)` for `l ≠ 0`, and

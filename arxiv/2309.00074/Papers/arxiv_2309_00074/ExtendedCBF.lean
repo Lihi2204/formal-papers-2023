@@ -39,7 +39,7 @@ Barrier Functions"* (`arXiv:2309.00074v1`), proved under standard Lean axioms us
 
 ## Formalization Notes
 
-- **Corollary 2 (`\label{cor:extendedNagumo}` in `2023_cdc.tex`, `arXiv:2309.00074v1`)**:
+- **Corollary 2 (`2023_cdc.tex`, `arXiv:2309.00074v1`)**:
   Omits a transversality hypothesis at $\partial\mathcal{S} \cap \partial\mathcal{S}_{\rm e}$
   and asserts invariance of $\mathcal{S} \cap \mathcal{S}_{\rm e}$ from
   `0 ≤ barrierDeriv he f g x (k x)` only on $\partial\mathcal{S}_{\rm e} \cap \mathcal{S}$.

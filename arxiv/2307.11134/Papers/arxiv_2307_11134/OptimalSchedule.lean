@@ -24,12 +24,12 @@ import PaperLib.Optimization.FirstOrder.ReciprocalStepSeq
 # Optimal Horizon-Dependent Subgradient Step-Size and Step-Length Schedules
 
 Formalization of Section 5 (Sections 5.1, 5.2, and 5.4) of Zamani and Glineur
-(`arXiv:2307.11134v1`), establishing the minimax lower bound `B * R / √(N + 1)` across arbitrary
-subgradient step-size and step-length schedules on `EuclideanSpace ℝ (Fin (N + 1))` together with
-the matching upper bounds and exact attainment on complete real inner product spaces for both the
-linear-decay projected subgradient step-size schedule (`Papers.arxiv_2307_11134.optSubgradStep`)
-and the linear-decay projected normalized subgradient step-length schedule
-(`Papers.arxiv_2307_11134.optSubgradLength`).
+(`arXiv:2307.11134v1`), establishing the minimax lower bound `B * R / √(N + 1)` across general
+linear-span black-box first-order methods (as well as arbitrary subgradient step-size and
+step-length schedules) on `EuclideanSpace ℝ (Fin (N + 1))` together with the matching upper bounds
+and exact attainment on complete real inner product spaces for both the linear-decay projected
+subgradient step-size schedule (`Papers.arxiv_2307_11134.optSubgradStep`) and the linear-decay
+projected normalized subgradient step-length schedule (`Papers.arxiv_2307_11134.optSubgradLength`).
 
 ## Main declarations
 
@@ -51,6 +51,9 @@ and the linear-decay projected normalized subgradient step-length schedule
   `Papers.arxiv_2307_11134.last_iterate_sub_le_optSubgradLength`,
   `Papers.arxiv_2307_11134.last_iterate_sub_le_optSubgradLength_of_isMinOn`.
 - **Minimax last-iterate lower bound & exactness**:
+  `Papers.arxiv_2307_11134.exists_linearSpan_last_iterate_ge_div_sqrt`,
+  `Papers.arxiv_2307_11134.exists_blackBox_linearSpan_last_iterate_ge_div_sqrt`,
+  `Papers.arxiv_2307_11134.exists_linearSpan_last_iterate_ge_nesterov`,
   `Papers.arxiv_2307_11134.exists_last_iterate_ge_div_sqrt`,
   `Papers.arxiv_2307_11134.exists_optSubgradStep_tight`,
   `Papers.arxiv_2307_11134.exists_norm_last_iterate_ge_div_sqrt`,
@@ -63,7 +66,10 @@ and the linear-decay projected normalized subgradient step-length schedule
 
 Read against Section 5 of `subgradient-last-arxiv.tex`; see `README.md#formalization-notes` for
 Hilbert-space domain and expository proof notes:
-- Section 5.1 lower bound (Eq. (5.1), lines 581–584):
+- Section 5.1 lower bound (Eq. (5.1), lines 575–584):
+  `Papers.arxiv_2307_11134.exists_linearSpan_last_iterate_ge_div_sqrt`,
+  `Papers.arxiv_2307_11134.exists_blackBox_linearSpan_last_iterate_ge_div_sqrt`,
+  `Papers.arxiv_2307_11134.exists_linearSpan_last_iterate_ge_nesterov`,
   `Papers.arxiv_2307_11134.exists_last_iterate_ge_div_sqrt`,
   `Papers.arxiv_2307_11134.exists_norm_last_iterate_ge_div_sqrt`,
   `Papers.arxiv_2307_11134.exists_optSubgradStep_tight`,
@@ -78,7 +84,7 @@ Hilbert-space domain and expository proof notes:
   `Papers.arxiv_2307_11134.last_iterate_sub_le_optSubgradLength_of_isMinOn`.
 -/
 
-@[expose] public section
+public section
 
 open Set BigOperators Optimization
 open scoped InnerProductSpace NNReal
@@ -223,7 +229,7 @@ section StepSizes
 /-- Horizon-dependent linear-decay step-size schedule
 `R * ((N : ℝ) + 1 - (k : ℝ)) / (B * √(((N : ℝ) + 1) ^ 3))` for optimal last-iterate projected
 subgradient descent over `N` steps. -/
-noncomputable def optSubgradStep (B R : ℝ) (N k : ℕ) : ℝ :=
+@[expose] noncomputable def optSubgradStep (B R : ℝ) (N k : ℕ) : ℝ :=
   R * ((N : ℝ) + 1 - (k : ℝ)) / (B * Real.sqrt (((N : ℝ) + 1) ^ 3))
 
 /-- Definitional unfolding of `optSubgradStep`. -/
@@ -505,7 +511,7 @@ section StepLengths
 /-- Horizon-dependent linear-decay step-length schedule
 `R * ((N : ℝ) + 1 - (k : ℝ)) / √(((N : ℝ) + 1) ^ 3)` for optimal last-iterate projected normalized
 subgradient descent over `N` steps. -/
-noncomputable def optSubgradLength (R : ℝ) (N k : ℕ) : ℝ :=
+@[expose] noncomputable def optSubgradLength (R : ℝ) (N k : ℕ) : ℝ :=
   R * ((N : ℝ) + 1 - (k : ℝ)) / Real.sqrt (((N : ℝ) + 1) ^ 3)
 
 /-- Definitional unfolding of `optSubgradLength`. -/
@@ -701,78 +707,260 @@ private lemma le_maxCoordIdx {N : ℕ} (z : EuclideanSpace ℝ (Fin (N + 1))) (j
   (Finset.exists_max_image Finset.univ (fun j : Fin (N + 1) ↦ z j)
     Finset.univ_nonempty).choose_spec.2 j (Finset.mem_univ j)
 
-private noncomputable def lowerRawIter (B R : ℝ) (N : ℕ)
-    (α : ℕ → EuclideanSpace ℝ (Fin (N + 1)) → ℝ) : ℕ → EuclideanSpace ℝ (Fin (N + 1))
-  | 0 => lowerInit R N
-  | m + 1 =>
-    let z := lowerRawIter B R N α m
-    let gk := B • EuclideanSpace.single (maxCoordIdx z) (1 : ℝ)
-    z - α (m + 1) gk • gk
+private noncomputable def shiftedLowerObj (B : ℝ) (N : ℕ)
+    (xStar : EuclideanSpace ℝ (Fin (N + 1))) : EuclideanSpace ℝ (Fin (N + 1)) → ℝ :=
+  TauCeti.maxAffineFun Finset.univ Finset.univ_nonempty 0 (lowerSlope B N) (fun _ ↦ xStar)
 
-private lemma lowerRawIter_coord_of_notMem (B R : ℝ) (N : ℕ)
-    (α : ℕ → EuclideanSpace ℝ (Fin (N + 1)) → ℝ) :
-    ∀ (m : ℕ) {i : Fin (N + 1)},
-      i ∉ (Finset.range m).image (fun r ↦ maxCoordIdx (lowerRawIter B R N α r)) →
-      lowerRawIter B R N α m i = R / Real.sqrt ((N : ℝ) + 1)
-  | 0, _, _ => rfl
-  | m + 1, i, hnot => by
-    have hnot_m : i ∉ (Finset.range m).image (fun r ↦ maxCoordIdx (lowerRawIter B R N α r)) :=
-      fun hm ↦ hnot (Finset.mem_image.mpr (by
-        obtain ⟨r, hr, rfl⟩ := Finset.mem_image.mp hm
-        exact ⟨r, Finset.mem_range.mpr (Nat.lt_succ_of_lt (Finset.mem_range.mp hr)), rfl⟩))
-    have hne : i ≠ maxCoordIdx (lowerRawIter B R N α m) := fun heq ↦
-      hnot (Finset.mem_image.mpr ⟨m, Finset.mem_range.mpr (Nat.lt_succ_self m), heq.symm⟩)
-    have hstep : lowerRawIter B R N α (m + 1) i = lowerRawIter B R N α m i := by
-      simp [lowerRawIter, EuclideanSpace.single, hne]
-    rw [hstep, lowerRawIter_coord_of_notMem B R N α m hnot_m]
+private lemma shiftedLowerObj_apply_self (B : ℝ) (N : ℕ)
+    (xStar : EuclideanSpace ℝ (Fin (N + 1))) :
+    shiftedLowerObj B N xStar xStar = 0 := by
+  simpa [shiftedLowerObj, lowerSlope] using
+    (maxAffineFun_eq_and_mem_activeMaxAffineSet Finset.univ_nonempty 0 (lowerSlope B N)
+      (fun _ ↦ xStar) (x := xStar) (i := none) (Finset.mem_univ none)
+      (fun idx _ ↦ by simp [lowerSlope])).1
 
-private lemma exists_coord_eq_init_of_le (B R : ℝ) {N : ℕ}
-    (α : ℕ → EuclideanSpace ℝ (Fin (N + 1)) → ℝ) {m : ℕ} (hm : m ≤ N) :
-    ∃ i₀ : Fin (N + 1), lowerRawIter B R N α m i₀ = R / Real.sqrt ((N : ℝ) + 1) := by
-  let s := (Finset.range m).image (fun r ↦ maxCoordIdx (lowerRawIter B R N α r))
+private lemma isMinOn_shiftedLowerObj (B : ℝ) (N : ℕ)
+    (xStar : EuclideanSpace ℝ (Fin (N + 1))) :
+    IsMinOn (shiftedLowerObj B N xStar) Set.univ xStar := fun y _ ↦ by
+  rw [shiftedLowerObj_apply_self]
+  simpa [shiftedLowerObj, lowerSlope] using TauCeti.le_maxAffineFun Finset.univ_nonempty 0
+    (lowerSlope B N) (fun _ ↦ xStar) (Finset.mem_univ (none : Option (Fin (N + 1)))) y
+
+private lemma lipschitzWith_shiftedLowerObj {B : ℝ} (hB : 0 ≤ B) (N : ℕ)
+    (xStar : EuclideanSpace ℝ (Fin (N + 1))) :
+    LipschitzWith B.toNNReal (shiftedLowerObj B N xStar) := by
+  have hL : (⟨B, hB⟩ : ℝ≥0) = B.toNNReal := by ext; simp [Real.coe_toNNReal B hB]
+  rw [← hL]
+  exact TauCeti.lipschitzWith_maxAffineFun (L := ⟨B, hB⟩) Finset.univ_nonempty 0
+    (lowerSlope B N) (fun _ ↦ xStar) fun idx _ ↦ norm_lowerSlope_le hB idx
+
+private noncomputable def lowerOracle (B : ℝ) (N : ℕ)
+    (xStar z : EuclideanSpace ℝ (Fin (N + 1))) : EuclideanSpace ℝ (Fin (N + 1)) :=
+  let y := z - xStar
+  if 0 ≤ y (maxCoordIdx y) then B • EuclideanSpace.single (maxCoordIdx y) (1 : ℝ) else 0
+
+private lemma lowerOracle_mem_hilbertSubdiff {B : ℝ} (hB : 0 ≤ B) (N : ℕ)
+    (xStar z : EuclideanSpace ℝ (Fin (N + 1))) :
+    lowerOracle B N xStar z ∈ hilbertSubdiff (shiftedLowerObj B N xStar) z := by
+  set y := z - xStar
+  by_cases hy : 0 ≤ y (maxCoordIdx y)
+  · set j₀ := maxCoordIdx y
+    have hact := maxAffineFun_eq_and_mem_activeMaxAffineSet Finset.univ_nonempty 0 (lowerSlope B N)
+      (fun _ ↦ xStar) (x := z) (i := some j₀) (Finset.mem_univ (some j₀)) fun idx _ ↦ by
+        cases idx with
+        | none =>
+          simp only [Pi.zero_apply, zero_add, inner_lowerSlope_none, inner_lowerSlope_some]
+          exact mul_nonneg hB hy
+        | some j =>
+          simp only [Pi.zero_apply, zero_add, inner_lowerSlope_some]
+          exact mul_le_mul_of_nonneg_left (le_maxCoordIdx y j) hB
+    have hmem := mem_hilbertSubdiff_maxAffineFun_of_mem_activeMaxAffineSet
+      Finset.univ_nonempty 0 (lowerSlope B N) (fun _ ↦ xStar) hact.2
+    change B • EuclideanSpace.single j₀ (1 : ℝ) ∈
+      hilbertSubdiff (shiftedLowerObj B N xStar) z at hmem
+    rwa [lowerOracle, show z - xStar = y from rfl, ite_eq_left hy]
+  · have hact := maxAffineFun_eq_and_mem_activeMaxAffineSet Finset.univ_nonempty 0 (lowerSlope B N)
+      (fun _ ↦ xStar) (x := z) (i := none) (Finset.mem_univ none) fun idx _ ↦ by
+        cases idx with
+        | none => simp [lowerSlope]
+        | some j =>
+          simp only [Pi.zero_apply, zero_add, inner_lowerSlope_none, inner_lowerSlope_some]
+          have hj_neg : y j ≤ 0 := (le_maxCoordIdx y j).trans (le_of_not_ge hy)
+          exact mul_nonpos_of_nonneg_of_nonpos hB hj_neg
+    have hmem := mem_hilbertSubdiff_maxAffineFun_of_mem_activeMaxAffineSet
+      Finset.univ_nonempty 0 (lowerSlope B N) (fun _ ↦ xStar) hact.2
+    change (0 : EuclideanSpace ℝ (Fin (N + 1))) ∈
+      hilbertSubdiff (shiftedLowerObj B N xStar) z at hmem
+    rwa [lowerOracle, show z - xStar = y from rfl, ite_eq_right hy]
+
+private lemma sub_init_mem_span_of_linearSpan {N : ℕ} {x₁ : EuclideanSpace ℝ (Fin (N + 1))}
+    {oracle : EuclideanSpace ℝ (Fin (N + 1)) → EuclideanSpace ℝ (Fin (N + 1))}
+    {x : ℕ → EuclideanSpace ℝ (Fin (N + 1))} (hx1 : x 1 = x₁)
+    (hspan : ∀ k ∈ Finset.Icc 1 N,
+      x (k + 1) - x k ∈ Submodule.span ℝ ((fun i ↦ oracle (x i)) '' Set.Icc 1 k)) :
+    ∀ m ≤ N,
+      x (m + 1) - x₁ ∈ Submodule.span ℝ ((fun i ↦ oracle (x i)) '' Set.Icc 1 m) := by
+  intro m
+  induction m with
+  | zero =>
+    intro _
+    simp [hx1]
+  | succ m ih =>
+    intro hm
+    have hm_le : m ≤ N := Nat.le_of_succ_le hm
+    have hprev := Submodule.span_mono
+      (Set.image_mono (Set.Icc_subset_Icc_right (Nat.le_succ m))) (ih hm_le)
+    have hstep := hspan (m + 1) (Finset.mem_Icc.mpr ⟨Nat.succ_pos m, hm⟩)
+    have hadd : x (m + 2) - x₁ = (x (m + 2) - x (m + 1)) + (x (m + 1) - x₁) := by abel
+    rw [hadd]
+    exact Submodule.add_mem _ hstep hprev
+
+/-- **Minimax last-iterate lower bound for general linear-span first-order trajectories
+(Section 5.1, Eq. (5.1))**: for every horizon `N : ℕ`, `0 ≤ B`, `0 ≤ R`, and every initial
+iterate `x₁ : EuclideanSpace ℝ (Fin (N + 1))`, there exist a convex `B`-Lipschitz globally
+subdifferentiable objective `f`, a global minimizer `xStar` with `‖x₁ - xStar‖ = R`, and a
+first-order subgradient oracle `oracle` (`∀ z, oracle z ∈ hilbertSubdiff f z`) such that **every**
+`N`-step sequence `x` starting at `x 1 = x₁` whose increments `x (k + 1) - x k` lie in
+`span {oracle (x 1), ..., oracle (x k)}` satisfies
+`B * R / √(N + 1) ≤ f (x (N + 1)) - f xStar`. -/
+theorem exists_linearSpan_last_iterate_ge_div_sqrt (N : ℕ) {B R : ℝ} (hB : 0 ≤ B) (hR : 0 ≤ R)
+    (x₁ : EuclideanSpace ℝ (Fin (N + 1))) :
+    ∃ (f : EuclideanSpace ℝ (Fin (N + 1)) → ℝ) (xStar : EuclideanSpace ℝ (Fin (N + 1)))
+      (oracle : EuclideanSpace ℝ (Fin (N + 1)) → EuclideanSpace ℝ (Fin (N + 1))),
+      ConvexOn ℝ Set.univ f ∧ LipschitzWith B.toNNReal f ∧
+        IsSubdifferentiableOn Set.univ f ∧ HasBoundedSubgradOn Set.univ f B ∧
+        IsMinOn f Set.univ xStar ∧ ‖x₁ - xStar‖ = R ∧
+        (∀ z, oracle z ∈ hilbertSubdiff f z) ∧
+        ∀ x : ℕ → EuclideanSpace ℝ (Fin (N + 1)),
+          x 1 = x₁ →
+          (∀ k ∈ Finset.Icc 1 N,
+            x (k + 1) - x k ∈ Submodule.span ℝ ((fun i ↦ oracle (x i)) '' Set.Icc 1 k)) →
+          B * R / Real.sqrt ((N : ℝ) + 1) ≤ f (x (N + 1)) - f xStar := by
+  let xStar : EuclideanSpace ℝ (Fin (N + 1)) := x₁ - lowerInit R N
+  let f : EuclideanSpace ℝ (Fin (N + 1)) → ℝ := shiftedLowerObj B N xStar
+  let oracle : EuclideanSpace ℝ (Fin (N + 1)) → EuclideanSpace ℝ (Fin (N + 1)) :=
+    lowerOracle B N xStar
+  have hdist : ‖x₁ - xStar‖ = R := by
+    rw [show x₁ - xStar = lowerInit R N - 0 by simp [xStar]]
+    exact norm_lowerInit hR N
+  refine ⟨f, xStar, oracle,
+    TauCeti.convexOn_maxAffineFun Finset.univ_nonempty 0 (lowerSlope B N) (fun _ ↦ xStar),
+    lipschitzWith_shiftedLowerObj hB N xStar,
+    isSubdifferentiableOn_maxAffineFun Finset.univ_nonempty 0 (lowerSlope B N)
+      (fun _ ↦ xStar) Set.univ,
+    hasBoundedSubgradOn_univ_maxAffineFun Finset.univ_nonempty 0 (lowerSlope B N)
+      (fun _ ↦ xStar) hB (fun idx _ ↦ norm_lowerSlope_le hB idx),
+    isMinOn_shiftedLowerObj B N xStar, hdist,
+    fun z ↦ lowerOracle_mem_hilbertSubdiff hB N xStar z, ?_⟩
+  intro x hx1 hspan
+  have hmem := sub_init_mem_span_of_linearSpan hx1 hspan N le_rfl
+  let s := (Finset.Icc 1 N).image (fun i ↦ maxCoordIdx (x i - xStar))
   have hex : ∃ i₀ : Fin (N + 1), i₀ ∉ s := by
     by_contra hall
     push Not at hall
     have heq : s = Finset.univ := Finset.eq_univ_iff_forall.mpr hall
-    have hcard := Finset.card_image_le (s := Finset.range m)
-      (f := fun r ↦ maxCoordIdx (lowerRawIter B R N α r))
-    change s.card ≤ (Finset.range m).card at hcard
-    rw [heq, Finset.card_univ, Fintype.card_fin, Finset.card_range] at hcard
+    have hcard : s.card ≤ (Finset.Icc 1 N).card := Finset.card_image_le
+    rw [heq, Finset.card_univ, Fintype.card_fin, Nat.card_Icc] at hcard
     omega
   obtain ⟨i₀, hi₀⟩ := hex
-  exact ⟨i₀, lowerRawIter_coord_of_notMem B R N α m hi₀⟩
-
-private lemma lowerSlope_mem_hilbertSubdiff_lowerRawIter {B R : ℝ} (hB : 0 ≤ B) (hR : 0 ≤ R)
-    {N : ℕ} (α : ℕ → EuclideanSpace ℝ (Fin (N + 1)) → ℝ) {m : ℕ} (hm : m ≤ N) :
-    B • EuclideanSpace.single (maxCoordIdx (lowerRawIter B R N α m)) (1 : ℝ) ∈
-      hilbertSubdiff (lowerObj B N) (lowerRawIter B R N α m) := by
-  set z := lowerRawIter B R N α m
-  set j₀ := maxCoordIdx z
-  obtain ⟨i₀, hi₀⟩ := exists_coord_eq_init_of_le B R α hm
-  have hz_nonneg : 0 ≤ z j₀ :=
-    (hi₀ ▸ div_nonneg hR (Real.sqrt_nonneg _)).trans (le_maxCoordIdx z i₀)
-  have hact := maxAffineFun_eq_and_mem_activeMaxAffineSet Finset.univ_nonempty 0 (lowerSlope B N) 0
-    (x := z) (i := some j₀) (Finset.mem_univ (some j₀)) fun idx _ ↦ by
-      cases idx with
-      | none =>
-        simp only [Pi.zero_apply, zero_add, sub_zero, inner_lowerSlope_none, inner_lowerSlope_some]
-        exact mul_nonneg hB hz_nonneg
-      | some j =>
-        simp only [Pi.zero_apply, zero_add, sub_zero, inner_lowerSlope_some]
-        exact mul_le_mul_of_nonneg_left (le_maxCoordIdx z j) hB
-  simpa [lowerObj, lowerSlope, z, j₀] using
-    mem_hilbertSubdiff_maxAffineFun_of_mem_activeMaxAffineSet
-      Finset.univ_nonempty 0 (lowerSlope B N) 0 hact.2
-
-private lemma lowerObj_lowerRawIter_ge (B R : ℝ) {N : ℕ}
-    (α : ℕ → EuclideanSpace ℝ (Fin (N + 1)) → ℝ) :
-    B * R / Real.sqrt ((N : ℝ) + 1) ≤ lowerObj B N (lowerRawIter B R N α N) - lowerObj B N 0 := by
-  obtain ⟨i₀, hi₀⟩ := exists_coord_eq_init_of_le B R α (le_rfl : N ≤ N)
-  have hle := TauCeti.le_maxAffineFun Finset.univ_nonempty 0 (lowerSlope B N) 0
-    (Finset.mem_univ (some i₀)) (lowerRawIter B R N α N)
-  rw [lowerObj_apply_zero, sub_zero]
-  simp only [Pi.zero_apply, zero_add, sub_zero, inner_lowerSlope_some, hi₀] at hle
+  have hcoord_zero : ∀ v ∈ Submodule.span ℝ ((fun i ↦ oracle (x i)) '' Set.Icc 1 N),
+      v i₀ = 0 := by
+    intro v hv
+    refine Submodule.span_induction (p := fun w _ ↦ w i₀ = 0) ?_ ?_ ?_ ?_ hv
+    · rintro _ ⟨i, hi, rfl⟩
+      have hne : i₀ ≠ maxCoordIdx (x i - xStar) := fun heq ↦
+        hi₀ (Finset.mem_image.mpr ⟨i, by simpa using hi, heq.symm⟩)
+      dsimp only [oracle, lowerOracle]
+      split_ifs <;> simp [EuclideanSpace.single, hne]
+    · simp
+    · intro u v _ _ hu hv; simp [hu, hv]
+    · intro a u _ hu; simp [hu]
+  have hxN1_coord : (x (N + 1) - x₁) i₀ = 0 := hcoord_zero _ hmem
+  have hdiff_coord : (x (N + 1) - xStar) i₀ = R / Real.sqrt ((N : ℝ) + 1) := by
+    have hsub : x (N + 1) - xStar = (x (N + 1) - x₁) + lowerInit R N := by
+      dsimp only [xStar]; abel
+    rw [hsub, PiLp.add_apply, hxN1_coord, zero_add]
+    rfl
+  have hle := TauCeti.le_maxAffineFun Finset.univ_nonempty 0 (lowerSlope B N) (fun _ ↦ xStar)
+    (Finset.mem_univ (some i₀)) (x (N + 1))
+  rw [show f (x (N + 1)) - f xStar =
+      shiftedLowerObj B N xStar (x (N + 1)) - shiftedLowerObj B N xStar xStar from rfl,
+    shiftedLowerObj_apply_self B N xStar, sub_zero]
+  simp only [Pi.zero_apply, zero_add, inner_lowerSlope_some, hdiff_coord] at hle
   rwa [← mul_div_assoc] at hle
+
+private noncomputable def blackBoxLinearSpanIter {H : Type*} [Add H] (f : H → ℝ) (oracle : H → H)
+    (x₁ : H) (step : (k : ℕ) → (Fin k → H × ℝ × H) → H) : ℕ → H
+  | 0 => x₁
+  | m + 1 =>
+    let z := blackBoxLinearSpanIter f oracle x₁ step m
+    z + step (m + 1) (fun i : Fin (m + 1) ↦
+      let xi := blackBoxLinearSpanIter f oracle x₁ step i.1
+      (xi, f xi, oracle xi))
+
+/-- **Minimax last-iterate lower bound for arbitrary adaptive linear-span black-box first-order
+methods (Section 5.1, Eq. (5.1))**: for every horizon `N : ℕ`, `0 ≤ B`, `0 ≤ R`, every initial
+iterate `x₁ : EuclideanSpace ℝ (Fin (N + 1))`, and every adaptive black-box update rule
+`step : (k : ℕ) → (Fin k → H × ℝ × H) → H` whose displacement at iteration `k ∈ [1, N]` given full
+history `(x i, f (x i), g i)_{1 ≤ i ≤ k}` lies in `span {g 1, ..., g k}`, there exist a convex
+`B`-Lipschitz globally subdifferentiable objective `f`, a global minimizer `xStar`, and an `N`-step
+first-order trajectory `(x, g)` starting at `x 1 = x₁` with `‖x 1 - xStar‖ = R` satisfying
+`B * R / √(N + 1) ≤ f (x (N + 1)) - f xStar`. -/
+theorem exists_blackBox_linearSpan_last_iterate_ge_div_sqrt (N : ℕ) {B R : ℝ} (hB : 0 ≤ B)
+    (hR : 0 ≤ R) (x₁ : EuclideanSpace ℝ (Fin (N + 1)))
+    (step : (k : ℕ) →
+      (Fin k → EuclideanSpace ℝ (Fin (N + 1)) × ℝ × EuclideanSpace ℝ (Fin (N + 1))) →
+      EuclideanSpace ℝ (Fin (N + 1)))
+    (hspan : ∀ k ∈ Finset.Icc 1 N, ∀ hist,
+      step k hist ∈ Submodule.span ℝ (Set.range (fun i : Fin k ↦ (hist i).2.2))) :
+    ∃ (f : EuclideanSpace ℝ (Fin (N + 1)) → ℝ) (xStar : EuclideanSpace ℝ (Fin (N + 1)))
+      (x g : ℕ → EuclideanSpace ℝ (Fin (N + 1))),
+      ConvexOn ℝ Set.univ f ∧ LipschitzWith B.toNNReal f ∧
+        IsSubdifferentiableOn Set.univ f ∧ HasBoundedSubgradOn Set.univ f B ∧
+        IsMinOn f Set.univ xStar ∧ x 1 = x₁ ∧ ‖x 1 - xStar‖ = R ∧
+        (∀ k ∈ Finset.Icc 1 N, g k ∈ hilbertSubdiff f (x k)) ∧
+        (∀ k ∈ Finset.Icc 1 N,
+          x (k + 1) = x k +
+            step k (fun i : Fin k ↦ (x (i.1 + 1), f (x (i.1 + 1)), g (i.1 + 1)))) ∧
+        B * R / Real.sqrt ((N : ℝ) + 1) ≤ f (x (N + 1)) - f xStar := by
+  obtain ⟨f, xStar, oracle, hcv, hlip, hsub, hb, hmin, hdist, horacle, hlow⟩ :=
+    exists_linearSpan_last_iterate_ge_div_sqrt N hB hR x₁
+  let x : ℕ → EuclideanSpace ℝ (Fin (N + 1)) := fun k ↦
+    blackBoxLinearSpanIter f oracle x₁ step (k - 1)
+  let g : ℕ → EuclideanSpace ℝ (Fin (N + 1)) := fun k ↦ oracle (x k)
+  have hx1 : x 1 = x₁ := by simp only [x, Nat.sub_self, blackBoxLinearSpanIter]
+  have hx_step : ∀ k ∈ Finset.Icc 1 N,
+      x (k + 1) = x k +
+        step k (fun i : Fin k ↦ (x (i.1 + 1), f (x (i.1 + 1)), g (i.1 + 1))) := by
+    intro k hk
+    obtain ⟨hk1, _⟩ := Finset.mem_Icc.mp hk
+    obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hk1
+    simp only [x, g, blackBoxLinearSpanIter, Nat.add_sub_cancel]
+  have hx_span : ∀ k ∈ Finset.Icc 1 N,
+      x (k + 1) - x k ∈ Submodule.span ℝ ((fun i ↦ oracle (x i)) '' Set.Icc 1 k) := by
+    intro k hk
+    rw [hx_step k hk, add_sub_cancel_left]
+    have hmem := hspan k hk (fun i : Fin k ↦ (x (i.1 + 1), f (x (i.1 + 1)), g (i.1 + 1)))
+    have hsub_set : Set.range (fun i : Fin k ↦ oracle (x (i.1 + 1))) ⊆
+        (fun i ↦ oracle (x i)) '' Set.Icc 1 k := by
+      rintro _ ⟨i, rfl⟩
+      exact ⟨i.1 + 1, ⟨Nat.succ_pos i.1, i.isLt⟩, rfl⟩
+    exact Submodule.span_mono hsub_set hmem
+  exact ⟨f, xStar, x, g, hcv, hlip, hsub, hb, hmin, hx1, hx1 ▸ hdist,
+    fun k _ ↦ horacle (x k), hx_step, hlow x hx1 hx_span⟩
+
+/-- **Nesterov linear-span lower bound (Section 5.1)**: immediate corollary of
+`exists_linearSpan_last_iterate_ge_div_sqrt` matching Nesterov's
+`B * R / (2 * (2 + √(N + 1)))` bound cited in Section 5.1 (`subgradient-last-arxiv.tex:577-580`). -/
+theorem exists_linearSpan_last_iterate_ge_nesterov (N : ℕ) {B R : ℝ} (hB : 0 ≤ B) (hR : 0 ≤ R)
+    (x₁ : EuclideanSpace ℝ (Fin (N + 1))) :
+    ∃ (f : EuclideanSpace ℝ (Fin (N + 1)) → ℝ) (xStar : EuclideanSpace ℝ (Fin (N + 1)))
+      (oracle : EuclideanSpace ℝ (Fin (N + 1)) → EuclideanSpace ℝ (Fin (N + 1))),
+      ConvexOn ℝ Set.univ f ∧ LipschitzWith B.toNNReal f ∧
+        IsSubdifferentiableOn Set.univ f ∧ HasBoundedSubgradOn Set.univ f B ∧
+        IsMinOn f Set.univ xStar ∧ ‖x₁ - xStar‖ = R ∧
+        (∀ z, oracle z ∈ hilbertSubdiff f z) ∧
+        ∀ x : ℕ → EuclideanSpace ℝ (Fin (N + 1)),
+          x 1 = x₁ →
+          (∀ k ∈ Finset.Icc 1 N,
+            x (k + 1) - x k ∈ Submodule.span ℝ ((fun i ↦ oracle (x i)) '' Set.Icc 1 k)) →
+          B * R / (2 * (2 + Real.sqrt ((N : ℝ) + 1))) ≤ f (x (N + 1)) - f xStar := by
+  obtain ⟨f, xStar, oracle, hcv, hlip, hsub, hb, hmin, hdist, horacle, hlow⟩ :=
+    exists_linearSpan_last_iterate_ge_div_sqrt N hB hR x₁
+  refine ⟨f, xStar, oracle, hcv, hlip, hsub, hb, hmin, hdist, horacle, fun x hx1 hx_span ↦ ?_⟩
+  have hsqrt_pos : 0 < Real.sqrt ((N : ℝ) + 1) := Real.sqrt_pos.mpr (by positivity)
+  have hle_den : Real.sqrt ((N : ℝ) + 1) ≤ 2 * (2 + Real.sqrt ((N : ℝ) + 1)) := by linarith
+  have hdiv_le : B * R / (2 * (2 + Real.sqrt ((N : ℝ) + 1))) ≤
+      B * R / Real.sqrt ((N : ℝ) + 1) :=
+    div_le_div_of_nonneg_left (mul_nonneg hB hR) hsqrt_pos hle_den
+  exact hdiv_le.trans (hlow x hx1 hx_span)
+
+private noncomputable def projStepIter {H : Type*} [Sub H] [SMul ℝ H] (oracle : H → H) (x₁ : H)
+    (α : ℕ → H → ℝ) : ℕ → H
+  | 0 => x₁
+  | m + 1 =>
+    let z := projStepIter oracle x₁ α m
+    z - α (m + 1) (oracle z) • oracle z
 
 /-- **Minimax last-iterate lower bound across arbitrary step-size schedules**: for every horizon
 `N : ℕ`, `0 ≤ B`, `0 ≤ R`, and every step-size sequence `h : ℕ → ℝ`, there exist a convex
@@ -788,26 +976,28 @@ theorem exists_last_iterate_ge_div_sqrt (N : ℕ) {B R : ℝ} (hB : 0 ≤ B) (hR
         IsMinOn f Set.univ xStar ∧ ‖x 1 - xStar‖ = R ∧
         IsProjSubgradTraj Set.univ f N h x g ∧
         B * R / Real.sqrt ((N : ℝ) + 1) ≤ f (x (N + 1)) - f xStar := by
-  let α : ℕ → EuclideanSpace ℝ (Fin (N + 1)) → ℝ := fun k _ ↦ h k
-  let x : ℕ → EuclideanSpace ℝ (Fin (N + 1)) := fun k ↦ lowerRawIter B R N α (k - 1)
-  let g : ℕ → EuclideanSpace ℝ (Fin (N + 1)) := fun k ↦
-    B • EuclideanSpace.single (maxCoordIdx (lowerRawIter B R N α (k - 1))) (1 : ℝ)
-  refine ⟨lowerObj B N, 0, x, g,
-    TauCeti.convexOn_maxAffineFun Finset.univ_nonempty 0 (lowerSlope B N) 0,
-    lipschitzWith_lowerObj hB N,
-    isSubdifferentiableOn_maxAffineFun Finset.univ_nonempty 0 (lowerSlope B N) 0 Set.univ,
-    hasBoundedSubgradOn_univ_maxAffineFun Finset.univ_nonempty 0 (lowerSlope B N) 0 hB
-      (fun idx _ ↦ norm_lowerSlope_le hB idx),
-    isMinOn_lowerObj_zero B N, norm_lowerInit hR N, ?_, ?_⟩
-  · refine isProjSubgradTraj_iff.mpr ⟨mem_univ _, fun k hk ↦ ?_, fun k hk ↦ ?_⟩
-    · have hk_sub : k - 1 ≤ N := by have := Finset.mem_Icc.mp hk; omega
-      exact lowerSlope_mem_hilbertSubdiff_lowerRawIter hB hR α hk_sub
-    · obtain ⟨hk1, _⟩ := Finset.mem_Icc.mp hk
-      rw [projSubgradStep_univ]
-      dsimp only [x, g]
-      rw [Nat.add_sub_cancel, show k = (k - 1) + 1 by omega]
-      simp only [lowerRawIter, α, Nat.sub_add_cancel hk1]
-  · simpa [x] using lowerObj_lowerRawIter_ge B R α
+  obtain ⟨f, xStar, oracle, hcv, hlip, hsub, hb, hmin, hdist, horacle, hlow⟩ :=
+    exists_linearSpan_last_iterate_ge_div_sqrt N hB hR (lowerInit R N)
+  let x : ℕ → EuclideanSpace ℝ (Fin (N + 1)) := fun k ↦
+    projStepIter oracle (lowerInit R N) (fun m _ ↦ h m) (k - 1)
+  let g : ℕ → EuclideanSpace ℝ (Fin (N + 1)) := fun k ↦ oracle (x k)
+  have hx1 : x 1 = lowerInit R N := rfl
+  have hx_step : ∀ k ∈ Finset.Icc 1 N, x (k + 1) = x k - h k • oracle (x k) := by
+    intro k hk
+    obtain ⟨hk1, _⟩ := Finset.mem_Icc.mp hk
+    obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hk1
+    simp only [x, projStepIter, Nat.add_sub_cancel]
+  have htraj : IsProjSubgradTraj Set.univ f N h x g := by
+    refine isProjSubgradTraj_iff.mpr ⟨mem_univ _, fun k _ ↦ horacle (x k), fun k hk ↦ ?_⟩
+    rw [projSubgradStep_univ]
+    exact hx_step k hk
+  have hx_span : ∀ k ∈ Finset.Icc 1 N,
+      x (k + 1) - x k ∈ Submodule.span ℝ ((fun i ↦ oracle (x i)) '' Set.Icc 1 k) := by
+    intro k hk
+    rw [hx_step k hk, sub_sub_cancel_left, ← neg_smul]
+    exact Submodule.smul_mem _ (-h k)
+      (Submodule.subset_span ⟨k, by simpa using (Finset.mem_Icc.mp hk).1, rfl⟩)
+  exact ⟨f, xStar, x, g, hcv, hlip, hsub, hb, hmin, hdist, htraj, hlow x hx1 hx_span⟩
 
 /-- **Exactness of `last_iterate_sub_le_optSubgradStep`**: for every horizon `N : ℕ`, `0 ≤ B`, and
 `0 ≤ R`, there exist a convex `B`-Lipschitz objective `f : EuclideanSpace ℝ (Fin (N + 1)) → ℝ`, a
@@ -841,26 +1031,29 @@ theorem exists_norm_last_iterate_ge_div_sqrt (N : ℕ) {B R : ℝ} (hB : 0 ≤ B
         IsMinOn f Set.univ xStar ∧ ‖x 1 - xStar‖ = R ∧
         IsProjNormSubgradTraj Set.univ f N t x g ∧
         B * R / Real.sqrt ((N : ℝ) + 1) ≤ f (x (N + 1)) - f xStar := by
-  let α : ℕ → EuclideanSpace ℝ (Fin (N + 1)) → ℝ := fun k gk ↦ t k / ‖gk‖
-  let x : ℕ → EuclideanSpace ℝ (Fin (N + 1)) := fun k ↦ lowerRawIter B R N α (k - 1)
-  let g : ℕ → EuclideanSpace ℝ (Fin (N + 1)) := fun k ↦
-    B • EuclideanSpace.single (maxCoordIdx (lowerRawIter B R N α (k - 1))) (1 : ℝ)
-  refine ⟨lowerObj B N, 0, x, g,
-    TauCeti.convexOn_maxAffineFun Finset.univ_nonempty 0 (lowerSlope B N) 0,
-    lipschitzWith_lowerObj hB N,
-    isSubdifferentiableOn_maxAffineFun Finset.univ_nonempty 0 (lowerSlope B N) 0 Set.univ,
-    hasBoundedSubgradOn_univ_maxAffineFun Finset.univ_nonempty 0 (lowerSlope B N) 0 hB
-      (fun idx _ ↦ norm_lowerSlope_le hB idx),
-    isMinOn_lowerObj_zero B N, norm_lowerInit hR N, ?_, ?_⟩
-  · refine isProjNormSubgradTraj_iff.mpr ⟨mem_univ _, fun k hk ↦ ?_, fun k hk ↦ ?_⟩
-    · have hk_sub : k - 1 ≤ N := by have := Finset.mem_Icc.mp hk; omega
-      exact lowerSlope_mem_hilbertSubdiff_lowerRawIter hB hR α hk_sub
-    · obtain ⟨hk1, _⟩ := Finset.mem_Icc.mp hk
-      rw [projNormSubgradStep_univ]
-      dsimp only [x, g]
-      rw [Nat.add_sub_cancel, show k = (k - 1) + 1 by omega]
-      simp only [lowerRawIter, α, Nat.sub_add_cancel hk1]
-  · simpa [x] using lowerObj_lowerRawIter_ge B R α
+  obtain ⟨f, xStar, oracle, hcv, hlip, hsub, hb, hmin, hdist, horacle, hlow⟩ :=
+    exists_linearSpan_last_iterate_ge_div_sqrt N hB hR (lowerInit R N)
+  let x : ℕ → EuclideanSpace ℝ (Fin (N + 1)) := fun k ↦
+    projStepIter oracle (lowerInit R N) (fun m gk ↦ t m / ‖gk‖) (k - 1)
+  let g : ℕ → EuclideanSpace ℝ (Fin (N + 1)) := fun k ↦ oracle (x k)
+  have hx1 : x 1 = lowerInit R N := rfl
+  have hx_step : ∀ k ∈ Finset.Icc 1 N,
+      x (k + 1) = x k - (t k / ‖oracle (x k)‖) • oracle (x k) := by
+    intro k hk
+    obtain ⟨hk1, _⟩ := Finset.mem_Icc.mp hk
+    obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hk1
+    simp only [x, projStepIter, Nat.add_sub_cancel]
+  have htraj : IsProjNormSubgradTraj Set.univ f N t x g := by
+    refine isProjNormSubgradTraj_iff.mpr ⟨mem_univ _, fun k _ ↦ horacle (x k), fun k hk ↦ ?_⟩
+    rw [projNormSubgradStep_univ]
+    exact hx_step k hk
+  have hx_span : ∀ k ∈ Finset.Icc 1 N,
+      x (k + 1) - x k ∈ Submodule.span ℝ ((fun i ↦ oracle (x i)) '' Set.Icc 1 k) := by
+    intro k hk
+    rw [hx_step k hk, sub_sub_cancel_left, ← neg_smul]
+    exact Submodule.smul_mem _ (-(t k / ‖oracle (x k)‖))
+      (Submodule.subset_span ⟨k, by simpa using (Finset.mem_Icc.mp hk).1, rfl⟩)
+  exact ⟨f, xStar, x, g, hcv, hlip, hsub, hb, hmin, hdist, htraj, hlow x hx1 hx_span⟩
 
 /-- **Exactness of `last_iterate_sub_le_optSubgradLength`**: for every horizon `N : ℕ`, `0 ≤ B`, and
 `0 ≤ R`, there exist a convex `B`-Lipschitz objective `f : EuclideanSpace ℝ (Fin (N + 1)) → ℝ`, a

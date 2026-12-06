@@ -20,8 +20,8 @@ import Mathlib.Analysis.Calculus.FDeriv.Mul
 # Linear Stability in the Nonzero Total Circulation Regime (`arXiv:2307.13478`, Section 2.2)
 
 This module formalizes the rescaled 2D vector field $F(x, y)$, Jacobian matrix $DF(x, y)$,
-Fréchet differentiability, collinear stability theorem (**Theorem 2.1**), and
-complete stagnation-point stability classification (**Table `tb:stag points`**) in the
+Fréchet differentiability, collinear stability theorem (**Theorem 1**), and
+complete stagnation-point stability classification (**Table 2**) in the
 co-rotating frame for two point vortices with nonzero total circulation $\Gamma_1 + \Gamma_2 \neq 0$
 from Section 2.2 of Gil M. Marques, Sílvio Gama, and Fernando L. Pereira, *"Analytic
 characterization of stability islands on two point vortex systems"*, `arXiv:2307.13478v1`, under
@@ -41,17 +41,16 @@ standard Lean axioms.
   `nonzeroSumJacobian_collinear_det`, `one_add_nonzeroSumPhi_eq`, and
   `one_sub_nonzeroSumPhi_eq`: Auxiliary collinear quantity $\varphi(\gamma, x)$ and identities
   for $1 \pm \varphi$ along the real axis.
-* `nonzeroSum_collinear_stability_sign` (**Theorem 2.1**): Sign of
+* `nonzeroSum_collinear_stability_sign` (**Theorem 1**): Sign of
   $(1 + \varphi)(1 - \varphi) = \det DF(\widetilde{x}, 0)$ at the collinear stagnation points
   $x_k$ ($\gamma \in (0, 1)$) and $\overline{x}_0$ ($\gamma \in \mathbb{R} \setminus [0, 1]$).
-* `nonzeroSumField_eq_zero_iff` and `nonzeroSum_stagnation_table` (Table `tb:stag points`):
+* `nonzeroSumField_eq_zero_iff` and `nonzeroSum_stagnation_table` (Table 2):
   Equivalence with the complex stagnation equation away from the vortices and full classification
   (count, coordinates, trace, and determinant sign) of all stagnation points across both regimes.
 
 ## Source correspondence
 
-* `RSPA_Author_tex.tex`, Section 2.2 (`\label{eq:plus_varphi}`, Theorem 2.1 `\label{T0.1}`, and
-  Table `tb:stag points`).
+* `RSPA_Author_tex.tex`, Section 2.2 (Eq. (37), Theorem 1, and Table 2).
 
 ## Formalization Notes
 
@@ -59,13 +58,13 @@ standard Lean axioms.
   $\ell_+^2$ in the denominator of the second term instead of $\ell_-^2$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2307_13478
 
 open Real
 
-/-! ### 5. Rescaled 2D vector field, Jacobian $DF(x, y)$, Theorem 2.1, and Table `tb:stag points` -/
+/-! ### 5. Rescaled 2D vector field, Jacobian $DF(x, y)$, Theorem 1, and Table 2 -/
 
 /-- Rescaled 2D autonomous vector field $F(x, y) = (\dot{x}, \dot{y})$ in the co-rotating frame:
 $$\dot{x} = -\frac{\gamma y}{(x - (1 - \gamma))^2 + y^2}
@@ -73,7 +72,7 @@ $$\dot{x} = -\frac{\gamma y}{(x - (1 - \gamma))^2 + y^2}
 $$\dot{y} = \frac{(x - (1 - \gamma))\gamma}{(x - (1 - \gamma))^2 + y^2} +
   \frac{(1 - \gamma)(x + \gamma)}{(x + \gamma)^2 + y^2} - x$$
 (Section 2.2). -/
-noncomputable def nonzeroSumField (γ : ℝ) (p : ℝ × ℝ) : ℝ × ℝ :=
+@[expose] noncomputable def nonzeroSumField (γ : ℝ) (p : ℝ × ℝ) : ℝ × ℝ :=
   (-γ * p.2 / ((p.1 - (1 - γ)) ^ 2 + p.2 ^ 2) -
       (1 - γ) * p.2 / ((p.1 + γ) ^ 2 + p.2 ^ 2) + p.2,
     (p.1 - (1 - γ)) * γ / ((p.1 - (1 - γ)) ^ 2 + p.2 ^ 2) +
@@ -89,7 +88,7 @@ lemma nonzeroSumField_def (γ : ℝ) (p : ℝ × ℝ) :
 
 /-- Jacobian matrix $DF(x, y)$ of `nonzeroSumField γ` with $\ell_+ = (x + \gamma)^2 + y^2$ and
 $\ell_- = (x - (1 - \gamma))^2 + y^2$ (Section 2.2). -/
-noncomputable def nonzeroSumJacobian (γ x y : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
+@[expose] noncomputable def nonzeroSumJacobian (γ x y : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   let lp := (x + γ) ^ 2 + y ^ 2
   let lm := (x - (1 - γ)) ^ 2 + y ^ 2
   Matrix.of fun i j : Fin 2 ↦
@@ -130,7 +129,7 @@ private lemma nonzeroSumJacobian_apply (γ x y : ℝ) (i j : Fin 2) :
 
 /-- Fréchet derivative continuous linear map of `nonzeroSumField γ` on
 $\mathbb{R} \times \mathbb{R}$ corresponding to `nonzeroSumJacobian γ x y`. -/
-noncomputable def nonzeroSumFDeriv (γ x y : ℝ) : ℝ × ℝ →L[ℝ] ℝ × ℝ :=
+@[expose] noncomputable def nonzeroSumFDeriv (γ x y : ℝ) : ℝ × ℝ →L[ℝ] ℝ × ℝ :=
   let J := nonzeroSumJacobian γ x y
   (J 0 0 • ContinuousLinearMap.fst ℝ ℝ ℝ + J 0 1 • ContinuousLinearMap.snd ℝ ℝ ℝ).prod
     (J 1 0 • ContinuousLinearMap.fst ℝ ℝ ℝ + J 1 1 • ContinuousLinearMap.snd ℝ ℝ ℝ)
@@ -230,9 +229,9 @@ theorem nonzeroSumJacobian_trace (γ x y : ℝ) :
 
 /-- The off-axis points $p_3$ and $p_4$ are equilibria of `nonzeroSumField γ`. -/
 theorem nonzeroSumField_offAxis_pos (γ : ℝ) :
-    nonzeroSumField γ (nonzeroSumOffAxisStagnation_pos γ) = (0, 0) := by
+    nonzeroSumField γ (nonzeroSumOffAxisStagnationPos γ) = (0, 0) := by
   have hsq3 : (√3) ^ 2 = 3 := Real.sq_sqrt (by norm_num)
-  rw [nonzeroSumOffAxisStagnation_pos_def, nonzeroSumField_def]
+  rw [nonzeroSumOffAxisStagnationPos_def, nonzeroSumField_def]
   have hlp : ((1 - 2 * γ) / 2 + γ) ^ 2 + (√3 / 2) ^ 2 = 1 := by
     calc
       ((1 - 2 * γ) / 2 + γ) ^ 2 + (√3 / 2) ^ 2 = 1 / 4 + (√3) ^ 2 / 4 := by ring
@@ -247,9 +246,9 @@ theorem nonzeroSumField_offAxis_pos (γ : ℝ) :
   · simp; ring
 
 theorem nonzeroSumField_offAxis_neg (γ : ℝ) :
-    nonzeroSumField γ (nonzeroSumOffAxisStagnation_neg γ) = (0, 0) := by
+    nonzeroSumField γ (nonzeroSumOffAxisStagnationNeg γ) = (0, 0) := by
   have hsq3 : (√3) ^ 2 = 3 := Real.sq_sqrt (by norm_num)
-  rw [nonzeroSumOffAxisStagnation_neg_def, nonzeroSumField_def]
+  rw [nonzeroSumOffAxisStagnationNeg_def, nonzeroSumField_def]
   have hlp : ((1 - 2 * γ) / 2 + γ) ^ 2 + (-(√3 / 2)) ^ 2 = 1 := by
     calc
       ((1 - 2 * γ) / 2 + γ) ^ 2 + (-(√3 / 2)) ^ 2 = 1 / 4 + (√3) ^ 2 / 4 := by ring
@@ -335,7 +334,7 @@ theorem nonzeroSumJacobian_offAxis_det (γ : ℝ) :
 /-- Auxiliary collinear parameter
 $$\varphi(\gamma, x) = \frac{1 - \gamma}{(x + \gamma)^2} + \frac{\gamma}{(x - (1 - \gamma))^2}$$
 (Section 2.2). -/
-noncomputable def nonzeroSumPhi (γ x : ℝ) : ℝ :=
+@[expose] noncomputable def nonzeroSumPhi (γ x : ℝ) : ℝ :=
   (1 - γ) / (x + γ) ^ 2 + γ / (x - (1 - γ)) ^ 2
 
 lemma nonzeroSumPhi_def (γ x : ℝ) :
@@ -386,7 +385,7 @@ theorem nonzeroSumJacobian_collinear_det (γ x : ℝ) :
   simp only [Matrix.of_apply]
   ring
 
-/-- Algebraic identity `\label{eq:plus_varphi}` for $1 + \varphi$ (Section 2.2). -/
+/-- Algebraic identity Eq. (37) for $1 + \varphi$ (Section 2.2). -/
 theorem one_add_nonzeroSumPhi_eq {γ x : ℝ} (hp : x + γ ≠ 0) (hm : x - (1 - γ) ≠ 0) :
     1 + nonzeroSumPhi γ x =
       1 + 1 / (x + γ) ^ 2 +
@@ -415,7 +414,7 @@ private lemma two_mul_sqrt_radicand_bounds {γ : ℝ} :
     _ = (5 - γ) ^ 2 - 4 * (γ ^ 2 - γ + 4) := by rw [hRsq]
     _ = 3 * (1 - γ) * (3 + γ) := by ring
 
-/-- **Theorem 2.1** (`\label{T0.1}`, Section 2.2): The determinant factor
+/-- **Theorem 1** (Section 2.2): The determinant factor
 $(1 + \varphi)(1 - \varphi) = \det DF(\widetilde{x}, 0)$ is strictly negative at each of the
 three collinear stagnation points $x_k$ ($k = 0, 1, 2$) when $\gamma \in (0, 1)$, and strictly
 positive at the unique collinear stagnation point $\overline{x}_0$ when
@@ -593,7 +592,7 @@ theorem nonzeroSumField_eq_zero_iff {γ x y : ℝ}
         ring
       linear_combination this
 
-/-- **Table `tb:stag points` Summary Theorem** (Section 2.2): Complete classification and
+/-- **Table 2 Summary Theorem** (Section 2.2): Complete classification and
 linear stability (center: $\mathrm{tr}\,DF = 0, \det DF > 0$; unstable saddle:
 $\mathrm{tr}\,DF = 0, \det DF < 0$) of all stagnation points in the co-rotating frame:
 1. For $\gamma \in (0, 1)$, there are 5 stagnation points: three distinct collinear saddles
@@ -608,32 +607,32 @@ theorem nonzeroSum_stagnation_table :
         Matrix.trace (nonzeroSumJacobian γ (nonzeroSumTrigRoot γ k) 0) = 0 ∧
         Matrix.det (nonzeroSumJacobian γ (nonzeroSumTrigRoot γ k) 0) < 0) ∧
       Function.Injective (nonzeroSumTrigRoot γ) ∧
-      (nonzeroSumField γ (nonzeroSumOffAxisStagnation_pos γ) = (0, 0) ∧
+      (nonzeroSumField γ (nonzeroSumOffAxisStagnationPos γ) = (0, 0) ∧
         Matrix.trace (nonzeroSumJacobian γ ((1 - 2 * γ) / 2) (√3 / 2)) = 0 ∧
         0 < Matrix.det (nonzeroSumJacobian γ ((1 - 2 * γ) / 2) (√3 / 2))) ∧
-      (nonzeroSumField γ (nonzeroSumOffAxisStagnation_neg γ) = (0, 0) ∧
+      (nonzeroSumField γ (nonzeroSumOffAxisStagnationNeg γ) = (0, 0) ∧
         Matrix.trace (nonzeroSumJacobian γ ((1 - 2 * γ) / 2) (-(√3 / 2))) = 0 ∧
         0 < Matrix.det (nonzeroSumJacobian γ ((1 - 2 * γ) / 2) (-(√3 / 2)))) ∧
       (∀ x y : ℝ, (x + γ) ^ 2 + y ^ 2 ≠ 0 → (x - (1 - γ)) ^ 2 + y ^ 2 ≠ 0 →
         nonzeroSumField γ (x, y) = (0, 0) →
           (∃ k : Fin 3, (x, y) = (nonzeroSumTrigRoot γ k, 0)) ∨
-          (x, y) = nonzeroSumOffAxisStagnation_pos γ ∨
-          (x, y) = nonzeroSumOffAxisStagnation_neg γ)) ∧
+          (x, y) = nonzeroSumOffAxisStagnationPos γ ∨
+          (x, y) = nonzeroSumOffAxisStagnationNeg γ)) ∧
     (∀ {γ : ℝ}, γ ∉ Set.Icc 0 1 →
       (nonzeroSumField γ (nonzeroSumHypRoot γ, 0) = (0, 0) ∧
         Matrix.trace (nonzeroSumJacobian γ (nonzeroSumHypRoot γ) 0) = 0 ∧
         0 < Matrix.det (nonzeroSumJacobian γ (nonzeroSumHypRoot γ) 0)) ∧
-      (nonzeroSumField γ (nonzeroSumOffAxisStagnation_pos γ) = (0, 0) ∧
+      (nonzeroSumField γ (nonzeroSumOffAxisStagnationPos γ) = (0, 0) ∧
         Matrix.trace (nonzeroSumJacobian γ ((1 - 2 * γ) / 2) (√3 / 2)) = 0 ∧
         Matrix.det (nonzeroSumJacobian γ ((1 - 2 * γ) / 2) (√3 / 2)) < 0) ∧
-      (nonzeroSumField γ (nonzeroSumOffAxisStagnation_neg γ) = (0, 0) ∧
+      (nonzeroSumField γ (nonzeroSumOffAxisStagnationNeg γ) = (0, 0) ∧
         Matrix.trace (nonzeroSumJacobian γ ((1 - 2 * γ) / 2) (-(√3 / 2))) = 0 ∧
         Matrix.det (nonzeroSumJacobian γ ((1 - 2 * γ) / 2) (-(√3 / 2))) < 0) ∧
       (∀ x y : ℝ, (x + γ) ^ 2 + y ^ 2 ≠ 0 → (x - (1 - γ)) ^ 2 + y ^ 2 ≠ 0 →
         nonzeroSumField γ (x, y) = (0, 0) →
           (x, y) = (nonzeroSumHypRoot γ, 0) ∨
-          (x, y) = nonzeroSumOffAxisStagnation_pos γ ∨
-          (x, y) = nonzeroSumOffAxisStagnation_neg γ)) := by
+          (x, y) = nonzeroSumOffAxisStagnationPos γ ∨
+          (x, y) = nonzeroSumOffAxisStagnationNeg γ)) := by
   refine ⟨?_, ?_⟩
   · intro γ hγ
     rcases hγ with ⟨hγ0, hγ1⟩

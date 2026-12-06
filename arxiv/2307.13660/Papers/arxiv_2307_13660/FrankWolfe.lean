@@ -162,7 +162,8 @@ attribute [-instance] instTopologicalSpaceMatrix in
 /-- Continuous linear functional $\mathbf{D} \mapsto \langle \mathbf{D},
 \nabla\sigma_c(\mathbf{S}) \rangle$ representing the Fréchet derivative of $\sigma_c$ at
 $\mathbf{S}$. -/
-@[expose] noncomputable def gradFrobCLM (X Y : Type*) [Fintype X] [Fintype Y]
+@[nolint defsWithUnderscore, expose]
+noncomputable def gradFrobCLM (X Y : Type*) [Fintype X] [Fintype Y]
     [PseudoMetricSpace X] [PseudoMetricSpace Y] (c : ℝ)
     (S : Matrix (X ⊕ Y) (Y ⊕ X) ℝ) :
     Matrix (X ⊕ Y) (Y ⊕ X) ℝ →L[ℝ] ℝ :=

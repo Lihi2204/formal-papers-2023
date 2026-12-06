@@ -18,7 +18,7 @@ import Mathlib.Data.Set.Card
 # Source Discrepancy Counterexamples and Non-Vacuity Witnesses (`arXiv:2303.10646`)
 
 This module provides compiling, standard-Lean-axiom counterexamples for the five literal source
-discrepancies documented in `Papers/arxiv_2303_10646/README.md` (`## Formalization Notes`),
+discrepancies documented in `README.md` (`## Formalization Notes`),
 together with concrete non-degenerate joint-hypothesis witnesses for the main theorems:
 
 1. **Nice clique tree size bounds (`tree_dec_inter`, `main.tex:188`, `≤ 4n`; `tree_dec`,
@@ -64,7 +64,7 @@ section SplitCounterexample
 /-- Connected chordal split graph on `Fin k ⊕ Fin k` (`2k` vertices): `Sum.inl '' univ` is a
 `k`-clique `K`, `Sum.inr '' univ` is an independent set, and `Sum.inr j` is adjacent to
 `Sum.inl i` iff `i ≠ j`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def splitCounterexample (k : ℕ) : SimpleGraph (Fin k ⊕ Fin k) where
   Adj u v :=
     match u, v with
@@ -77,6 +77,7 @@ def splitCounterexample (k : ℕ) : SimpleGraph (Fin k ⊕ Fin k) where
   loopless := ⟨fun u h ↦ by
     cases u <;> simp at h⟩
 
+@[nolint defsWithUnderscore]
 instance instDecidableRelSplitCounterexampleAdj (k : ℕ) :
     DecidableRel (splitCounterexample k).Adj := fun u v ↦ by
   cases u <;> cases v <;> unfold splitCounterexample <;> dsimp only <;> infer_instance
@@ -421,13 +422,13 @@ section JoinCounterexample
 
 /-- Literal condition `(J5)` of `arXiv:2303.10646` Definition `compatible_pair` (`main.tex:446`),
 quantifying over all distance-`≤ 2` vectors `insideDist2` (including distance-`0` bag vertices). -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def LiteralJ5 {V : Type*} [DecidableEq V] (l r : NiceCliqueTree V) (hbag : l.bag = r.bag)
     (I : EMDData (NiceCliqueTree.join l r).bag) (I₁ : EMDData l.bag) (I₂ : EMDData r.bag) : Prop :=
   ∀ p₁ ∈ insideDist2 l, ∀ p₂ ∈ insideDist2 r,
-    (p₁, fin4ToFin5 (castVec hbag.symm p₂)) ∈ I₁.D_pair ∨
-    (p₂, fin4ToFin5 (castVec hbag p₁)) ∈ I₂.D_pair ∨
-    ∃ t ∈ I.D_ext, ResolvesVec t (toNat4 p₁) (toNat4 (castVec hbag.symm p₂))
+    (p₁, fin4ToFin5 (castVec hbag.symm p₂)) ∈ I₁.dPair ∨
+    (p₂, fin4ToFin5 (castVec hbag p₁)) ∈ I₂.dPair ∨
+    ∃ t ∈ I.dExt, ResolvesVec t (toNat4 p₁) (toNat4 (castVec hbag.symm p₂))
 
 /-- General obstruction: at **every** valid join node `NiceCliqueTree.join l r`, NO valid child
 instances `(I₁, I₂)` can satisfy literal `(J5)`, because a bag vertex `v ∈ l.bag` has distance
@@ -482,7 +483,7 @@ theorem not_literalJ5_of_valid {V : Type*} [DecidableEq V] {G : SimpleGraph V} (
   · exact hres rfl
 
 /-- Nice clique tree for `P₃ = pathGraph 3` rooted at `{1}` whose root is a join node. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def p3JoinTree : NiceCliqueTree (Fin 3) :=
   .join (.forget 0 (.introduce 1 (.leaf 0))) (.forget 2 (.introduce 1 (.leaf 2)))
 
@@ -564,26 +565,26 @@ section IntroduceCounterexamples
 (`main.tex:543-553`): `(I1)` `S_I = insert v S_{I₂}`, `(I2)` reversed inclusion
 `∀ r ∈ D_ext(I), r⁻ ∈ D_ext(I₂) ∨ r = 0`, `(I3)` `∀ r ∈ D_int(I), r_v = 1 ∧ r⁻ ∈ D_int(I₂)` or
 `r = (1,…,1,0)`, `(I4)` `∀ (p, q) ∈ D_pair(I), (p⁻, q⁻) ∈ D_pair(I₂)`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def LiteralIntroCompat2 {V : Type*} [DecidableEq V] {v : V} {c : NiceCliqueTree V}
     (I : EMDData (NiceCliqueTree.introduce v c).bag) (I₂ : EMDData c.bag) : Prop :=
-  I.S_I = insert v I₂.S_I ∧
-  (∀ r ∈ I.D_ext,
-    restrictVec (Finset.subset_insert v c.bag) r ∈ I₂.D_ext ∨ r = fun _ ↦ false) ∧
-  (∀ r ∈ I.D_int,
+  I.sI = insert v I₂.sI ∧
+  (∀ r ∈ I.dExt,
+    restrictVec (Finset.subset_insert v c.bag) r ∈ I₂.dExt ∨ r = fun _ ↦ false) ∧
+  (∀ r ∈ I.dInt,
     (r ⟨v, Finset.mem_insert_self v c.bag⟩ = true ∧
-      restrictVec (Finset.subset_insert v c.bag) r ∈ I₂.D_int) ∨
+      restrictVec (Finset.subset_insert v c.bag) r ∈ I₂.dInt) ∨
     r = extendVec (fun _ ↦ true) v false) ∧
-  (∀ pq ∈ I.D_pair,
+  (∀ pq ∈ I.dPair,
     (restrictVec (Finset.subset_insert v c.bag) pq.1,
-      restrictVec (Finset.subset_insert v c.bag) pq.2) ∈ I₂.D_pair)
+      restrictVec (Finset.subset_insert v c.bag) pq.2) ∈ I₂.dPair)
 
 /-- **Disproof of literal Lemma `join_node2` (`arXiv:2303.10646`, `main.tex:596`, reversed
 `(I2)`)**: on `K₄ = completeGraph (Fin 4)` at
 `t = introduce 3 (introduce 2 (introduce 1 (leaf 0)))`,
 there exist valid instances `I` and `I₂` satisfying literal Type-2 compatibility and a solution
-`S = {0}` of `I₂` such that `insert 3 S = {0, 3}` is NOT a solution of `I` (because `I₂.D_ext`
-may include a vector not coming from `I.D_ext` that resolves `(1, 2)`). -/
+`S = {0}` of `I₂` such that `insert 3 S = {0, 3}` is NOT a solution of `I` (because `I₂.dExt`
+may include a vector not coming from `I.dExt` that resolves `(1, 2)`). -/
 theorem counterexample_literal_join_node2 :
     let G := completeGraph (Fin 4)
     let c : NiceCliqueTree (Fin 4) := .introduce 2 (.introduce 1 (.leaf 0))
@@ -680,7 +681,7 @@ child `c`, which is impossible for any valid instance `I₁` because no vertex o
 theorem counterexample_literal_join_node4 {V : Type*} [DecidableEq V] {G : SimpleGraph V}
     (hG : G.Connected) {v : V} {c : NiceCliqueTree V} (hSpec : SubtreeSpec G (.introduce v c))
     {I₁ : EMDData c.bag} (hI₁ : IsValidEMDInstance G c I₁) :
-    ¬ ∀ p ∈ insideDist2 c, (p, fun _ ↦ (0 : Fin 5)) ∈ I₁.D_pair := by
+    ¬ ∀ p ∈ insideDist2 c, (p, fun _ ↦ (0 : Fin 5)) ∈ I₁.dPair := by
   intro hI5
   have hSpec_c := hSpec.introduce_child
   obtain ⟨u₀, hu₀⟩ := hSpec_c.1.bag_nonempty
@@ -834,7 +835,7 @@ theorem counterexample_literal_join_node5 :
   refine ⟨hconn, hchord, hT, I, hvalid, hsol, hdim1, ?_⟩
   intro I₂ hcompat
   have hpair_mem : (restrictVec (Finset.subset_insert 2 c.bag) p0,
-      restrictVec (Finset.subset_insert 2 c.bag) q3) ∈ I₂.D_pair :=
+      restrictVec (Finset.subset_insert 2 c.bag) q3) ∈ I₂.dPair :=
     hcompat.2.2.2 (p0, q3) (Finset.mem_singleton_self _)
   have hne_sol : ∀ S₂ : Finset (Fin 4), IsEMDSolution G c I₂ S₂ → S₂.Nonempty := by
     intro S₂ hS₂
@@ -899,15 +900,15 @@ section ForgetCounterexamples
 `∀ r ∈ D_ext(I), extendErase v r true ∈ D_ext(I₁)`, `(F3)` `∀ r ∈ D_int(I), extendErase v r false
 ∈ D_int(I₁) ∨ extendErase v r true ∈ D_int(I₁)` (omitting `extendErase v (fun _ ↦ true) false`
 when `r = fun _ ↦ false`), and `(F4)` for `D_pair`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def LiteralForgetCompat {V : Type*} [DecidableEq V] (v : V) (c : NiceCliqueTree V)
     (I : EMDData (NiceCliqueTree.forget v c).bag) (I₁ : EMDData c.bag) : Prop :=
-  I.S_I = I₁.S_I.erase v ∧
-  (∀ r ∈ I.D_ext, extendErase v r true ∈ I₁.D_ext) ∧
-  (∀ r ∈ I.D_int, extendErase v r false ∈ I₁.D_int ∨ extendErase v r true ∈ I₁.D_int) ∧
-  (∀ pq ∈ I.D_pair, ∀ p' ∈ insideDist2 c,
+  I.sI = I₁.sI.erase v ∧
+  (∀ r ∈ I.dExt, extendErase v r true ∈ I₁.dExt) ∧
+  (∀ r ∈ I.dInt, extendErase v r false ∈ I₁.dInt ∨ extendErase v r true ∈ I₁.dInt) ∧
+  (∀ pq ∈ I.dPair, ∀ p' ∈ insideDist2 c,
     restrictVec (Finset.erase_subset v c.bag) p' = pq.1 →
-      (p', forgetExtendOuter v c pq.2) ∈ I₁.D_pair)
+      (p', forgetExtendOuter v c pq.2) ∈ I₁.dPair)
 
 /-- **Disproof of literal Lemma `resolved_outside2` (`arXiv:2303.10646`, `main.tex:712-715`)**:
 on `P₃ = pathGraph 3` at the forget node `t = forget 0 (introduce 1 (leaf 0))`, the all-ones
@@ -969,7 +970,7 @@ theorem counterexample_literal_resolved_outside2 :
 `(F2)`)**: on `K₃ = completeGraph (Fin 3)` at the forget node
 `t = forget 2 (forget 1 (introduce 2 (introduce 1 (leaf 0))))`, there exist valid instances
 `I` and `I₁` satisfying literal `compatible_forget` and a solution `S = {0}` of `I₁` that is NOT
-a solution of `I` (because `I₁.D_ext` contains a vector resolving `(1, 2)` while `I.D_ext = ∅`). -/
+a solution of `I` (because `I₁.dExt` contains a vector resolving `(1, 2)` while `I.dExt = ∅`). -/
 theorem counterexample_literal_calcul_forget1 :
     let G := completeGraph (Fin 3)
     let c : NiceCliqueTree (Fin 3) := .forget 1 (.introduce 2 (.introduce 1 (.leaf 0)))
@@ -1133,10 +1134,10 @@ theorem counterexample_literal_calcul_forget2 :
       exact_mod_cast this
   refine ⟨hconn, hchord, hT, I, hvalid, hsol, hdim1, ?_⟩
   intro I₁ hcompat
-  have hF1 : I₁.S_I.erase 0 = ∅ := hcompat.1.symm
-  have h1_not_SI : (1 : Fin 3) ∉ I₁.S_I := by
+  have hF1 : I₁.sI.erase 0 = ∅ := hcompat.1.symm
+  have h1_not_SI : (1 : Fin 3) ∉ I₁.sI := by
     intro h1
-    have : (1 : Fin 3) ∈ I₁.S_I.erase 0 := Finset.mem_erase.mpr ⟨by decide, h1⟩
+    have : (1 : Fin 3) ∈ I₁.sI.erase 0 := Finset.mem_erase.mpr ⟨by decide, h1⟩
     rw [hF1] at this; exact Finset.notMem_empty _ this
   have hF3 := hcompat.2.2.1 z (Finset.mem_singleton_self z)
   have hno_sol : ∀ S₁ : Finset (Fin 3), ¬ IsEMDSolution G c I₁ S₁ := by
@@ -1229,12 +1230,13 @@ section NonVacuityWitnesses
 /-- The 4-vertex diamond graph (`K₄` minus edge `{0, 3}`): finite, connected, chordal, non-tree
 (contains triangle `{0, 1, 2}`), non-complete (`¬ Adj 0 3`), with `ω = 3`, `tw = 2`, and
 `metricDim = 2`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def diamondGraph : SimpleGraph (Fin 4) where
   Adj u v := u ≠ v ∧ ¬ ((u = 0 ∧ v = 3) ∨ (u = 3 ∧ v = 0))
   symm := ⟨fun _ _ ⟨hne, h⟩ ↦ ⟨hne.symm, by tauto⟩⟩
   loopless := ⟨fun _ ⟨hne, _⟩ ↦ hne rfl⟩
 
+@[nolint defsWithUnderscore]
 instance instDecidableRelDiamondGraphAdj : DecidableRel diamondGraph.Adj := fun u v ↦ by
   unfold diamondGraph; dsimp only; infer_instance
 
@@ -1271,7 +1273,7 @@ theorem diamondGraph_properties :
 
 /-- Explicit nice clique tree of `diamondGraph` rooted at `{1}` containing all four node types
 (leaf, introduce, forget, join). -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def diamondNiceTree : NiceCliqueTree (Fin 4) :=
   .forget 2
     (.join

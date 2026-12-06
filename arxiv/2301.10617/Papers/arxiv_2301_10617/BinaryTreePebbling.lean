@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jan Krajíček, "Extended Nullstellensatz
-   proof systems", arXiv:2301.10617v1, https://arxiv.org/abs/2301.10617, DOI:
+   proof systems", arXiv:2301.10617v3, https://arxiv.org/abs/2301.10617, DOI:
    https://doi.org/10.1090/proc/16709. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -10,8 +10,9 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2301_10617.Systems
+public import PaperLib.Logic.ProofComplexity.ExtendedNullstellensatz
 
+import Papers.arxiv_2301_10617.Systems
 import Mathlib.Algebra.CharP.Lemmas
 import Mathlib.Algebra.MvPolynomial.NoZeroDivisors
 import Mathlib.Data.ZMod.Basic
@@ -43,14 +44,14 @@ This module supplies the two core ingredients for `SimulationObstruction`:
 
 ## Source correspondence
 
-- `main.tex` (Corollary `\label{21.1.23a}`, lines 347–351):
+- `main.tex` (Corollary 2.6, `main.tex:358–362`):
   supporting collapse and lower-bound constructions for `errata_ens_to_uens_requires_card_bound`
   in `SimulationObstruction.lean`.
 
 ## Formalization Notes
 
 - Supports `errata_ens_to_uens_requires_card_bound` (showing fixed-accuracy simulation at degree
-  $O(p d)$ in Corollary `\label{21.1.23a}` fails without $|\mathcal{E}| < e^{h / p}$).
+  $O(p d)$ in Corollary 2.6 fails without $|\mathcal{E}| < e^{h / p}$).
 -/
 
 public section
@@ -540,10 +541,11 @@ section BinaryTreeImplicationSystem
 
 /-- Nodes of a complete binary tree of height `H`, indexed by depth `d : Fin (H + 1)` and
 level index `j : Fin (2 ^ d)`. -/
+@[nolint defsWithUnderscore]
 abbrev BinNode (H : ℕ) : Type := Σ d : Fin (H + 1), Fin (2 ^ d.1)
 
 /-- Root node `(0, 0)` of the complete binary tree of height `H`. -/
-@[expose] def rootNode (H : ℕ) : BinNode H :=
+@[expose, nolint defsWithUnderscore] def rootNode (H : ℕ) : BinNode H :=
   ⟨⟨0, Nat.zero_lt_succ H⟩, ⟨0, by simp⟩⟩
 
 /-- Definitional expansion of `rootNode`. -/
@@ -551,7 +553,8 @@ lemma rootNode_def (H : ℕ) :
     rootNode H = ⟨⟨0, Nat.zero_lt_succ H⟩, ⟨0, by simp⟩⟩ := rfl
 
 /-- Left child of an internal node `u` (`u.1.1 < H`). -/
-@[expose] def leftChild {H : ℕ} (u : BinNode H) (hu : u.1.1 < H) : BinNode H :=
+@[expose, nolint defsWithUnderscore]
+def leftChild {H : ℕ} (u : BinNode H) (hu : u.1.1 < H) : BinNode H :=
   ⟨⟨u.1.1 + 1, Nat.succ_lt_succ hu⟩, ⟨2 * u.2.1, by rw [pow_succ']; have := u.2.isLt; omega⟩⟩
 
 /-- Definitional expansion of `leftChild`. -/
@@ -561,7 +564,8 @@ lemma leftChild_def {H : ℕ} (u : BinNode H) (hu : u.1.1 < H) :
         ⟨2 * u.2.1, by rw [pow_succ']; have := u.2.isLt; omega⟩⟩ := rfl
 
 /-- Right child of an internal node `u` (`u.1.1 < H`). -/
-@[expose] def rightChild {H : ℕ} (u : BinNode H) (hu : u.1.1 < H) : BinNode H :=
+@[expose, nolint defsWithUnderscore]
+def rightChild {H : ℕ} (u : BinNode H) (hu : u.1.1 < H) : BinNode H :=
   ⟨⟨u.1.1 + 1, Nat.succ_lt_succ hu⟩, ⟨2 * u.2.1 + 1, by rw [pow_succ']; have := u.2.isLt; omega⟩⟩
 
 /-- Definitional expansion of `rightChild`. -/
@@ -572,7 +576,7 @@ lemma rightChild_def {H : ℕ} (u : BinNode H) (hu : u.1.1 < H) :
 
 /-- Implication polynomial at node `u`: `1 - x_u` at leaves (`u.1.1 = H`) and
 `x_{left u} x_{right u} (1 - x_u)` at internal nodes (`u.1.1 < H`). -/
-@[expose] noncomputable def nodeAxiom {H : ℕ} (u : BinNode H) :
+@[expose, nolint defsWithUnderscore] noncomputable def nodeAxiom {H : ℕ} (u : BinNode H) :
     MvPolynomial (BinNode H) (ZMod 2) :=
   if hu : u.1.1 < H then
     MvPolynomial.X (leftChild u hu) * MvPolynomial.X (rightChild u hu) * (1 - MvPolynomial.X u)
@@ -589,6 +593,7 @@ lemma nodeAxiom_def {H : ℕ} (u : BinNode H) :
 
 /-- Complete binary-tree implication polynomial system over $\mathbb{F}_2$ of height `H`,
 combining `x_{root} = 0`, all Boolean axioms `x_u^2 - x_u`, and `nodeAxiom u` for all nodes. -/
+@[nolint defsWithUnderscore]
 noncomputable def binF (H : ℕ) : Finset (MvPolynomial (BinNode H) (ZMod 2)) :=
   {MvPolynomial.X (rootNode H)} ∪
     (Finset.univ.image booleanAxiom) ∪
@@ -1001,6 +1006,7 @@ private lemma X_mul_monomial {σ R : Type*} [CommSemiring R] (u : σ) (m : σ �
 /-- Paterson–Hewitt pebbling `Design` of degree `D < H + 1` over $\mathbb{F}_2$ for `binF H`,
 sending a monomial to `1` iff its support has size `≤ D` and is reachable from `∅` in the
 bounded-space black pebbling equivalence relation (`ReachableFromEmpty`). -/
+@[nolint defsWithUnderscore]
 noncomputable def patersonHewittDesign (H D : ℕ) (hDH : D < H + 1) :
     Design (ZMod 2) (binF H) D := by
   classical

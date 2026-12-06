@@ -40,13 +40,13 @@ Kyunghyun Park, *Feature-aligned N-BEATS with Sinkhorn divergence* (`arXiv:2305.
 ## Source correspondence
 
 From `iclr2024_final.tex` (`arXiv:2305.15196v1`):
-* `\label{pro:error_analy}` (lines 154–161): `exists_counterexample_domainRisk_hDivergence`,
+* Proposition 2.1 (lines 154–161): `exists_counterexample_domainRisk_hDivergence`,
   `exists_counterexample_domainRisk_unrealizable`.
 
 ## Formalization notes
 
-Documents and proves the two statement discrepancies in `\label{pro:error_analy}` (lines 155–160 of
-`iclr2024_final.tex`); see `Papers/arxiv_2305_15196/README.md` (`## Formalization Notes`) and
+Documents and proves the two statement discrepancies in Proposition 2.1
+(`iclr2024_final.tex:155–160`); see `README.md` (`## Formalization Notes`) and
 `Papers.arxiv_2305_15196.DomainRiskBound`.
 -/
 

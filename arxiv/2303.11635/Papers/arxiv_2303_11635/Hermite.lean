@@ -72,19 +72,19 @@ Starting from the normalized probabilists' Hermite polynomials
 
 * `main.tex`, Section 2, Definition 2.2 (lines 89–91) and Appendix
   (lines 267–273): `normHermite_eq_rodrigues`, `iteratedDeriv_gaussian_eq_normHermite`.
-* `main.tex`, Section 3, Theorem 3.1 (`\label{pro1}`, lines
-  103–105) and Appendix (lines 267–282): `hasSum_normHermite_generating`,
+* `main.tex`, Section 3, Theorem 3.1 (lines 103–105) and Appendix
+  (lines 267–282): `hasSum_normHermite_generating`,
   `summable_normHermite_generating`, `exp_eq_tsum_normHermite`,
   `hasSum_normHermite_scaled_generating`.
-* `main.tex`, Section 3, Theorem 3.2 (`\label{pro2}`, lines
-  107–109) and Appendix (lines 285–305): `scaledGaussianMeasure`, `scaledGaussianMeasure_def`,
+* `main.tex`, Section 3, Theorem 3.2 (lines 107–109) and Appendix
+  (lines 285–305): `scaledGaussianMeasure`, `scaledGaussianMeasure_def`,
   `scaledGaussianMeasure_eq_withDensity`, `scaledHermiteHilbertBasis`,
   `coeFn_scaledHermiteHilbertBasis`, `orthonormal_scaledHermiteHilbertBasis`,
   `integral_normHermite_div_mul_scaledGaussianMeasure`, `scaledHermiteHilbertBasis_repr_apply`,
   `scaledHermiteHilbertBasis_repr_zero`, `tsum_sq_scaledHermiteHilbertBasis_repr`,
   `hasSum_scaledHermiteHilbertBasis_expansion`.
-* `main.tex`, Section 3, Theorem 3.3 (`\label{pro3}`, lines
-  111–124) and Appendix (lines 307–309): `integral_normHermite_bivariate_of_hasGaussianLaw`,
+* `main.tex`, Section 3, Theorem 3.3 (lines 111–124) and Appendix
+  (lines 307–309): `integral_normHermite_bivariate_of_hasGaussianLaw`,
   `integral_normHermite_bivariate_multivariateGaussian`, `bivarCorrMatrix`,
   `posSemidef_bivarCorrMatrix`, `integral_normHermite_bivarCorrMatrix`.
 

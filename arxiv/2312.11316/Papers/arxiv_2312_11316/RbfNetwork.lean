@@ -63,32 +63,48 @@ displacement field `θ(x, t)` in one-dimensional linear peridynamic models.
   `RbfIpinnNet.evalSol`, `RbfIpinnNet.eval`, `RbfIpinnNet.paramCount`, `RbfIpinnNet.IsPaperArch`,
   `RbfIpinnNet.contDiff_evalSol_in_time`, `RbfIpinnNet.contDiff_evalSol`,
   `paperDefaultRbfIpinn`, `paperDefaultRbfIpinn_isPaperArch`, `paperDefaultRbfIpinn_paramCount`,
-  `paperDefaultRbfIpinn_evalKernel_pos`, `paperDefaultRbfIpinn_evalKernel_even`.
+  `paperDefaultRbfIpinn_evalKernel_pos`, `paperDefaultRbfIpinn_evalKernel_even`,
+  `paperNonnegRbfIpinn`, `paperNonnegRbfIpinn_isPaperArch`, `paperNonnegRbfIpinn_paramCount`,
+  `paperNonnegRbfIpinn_isNonneg`, `paperNonnegRbfIpinn_evalKernel_pos`,
+  `paperNonnegRbfIpinn_evalKernel_even_of_isRadialAbout`.
 
 ## Source correspondence
 
-From `peridynamicPinn.tex` (`arXiv:2312.11316`):
+From `peridynamicPinn.tex` (`arXiv:2312.11316v1`):
 
-- `\eqref{eq:NN}`: `LayerwiseChain`, `LayerwiseChain.length`, `LayerwiseChain.paramCount`,
+- Eq. (2.1): `LayerwiseChain`, `LayerwiseChain.length`, `LayerwiseChain.paramCount`,
   `LayerwiseChain.realize`, `LayerwiseChain.uniform`, `LayerwiseChain.realize_uniform_eq_annChain`.
-- `\eqref{eq:rbf_class}`: `IsRadialAbout`, `isRadialAbout_symm`, `even_of_isRadialAbout_zero`.
-- `\eqref{eq:rbfGauss}`: `invQuadRbf` and its positivity, upper bound, peak characterization,
+- Eq. (3.1): `IsRadialAbout`, `isRadialAbout_symm`, `even_of_isRadialAbout_zero`.
+- Eq. (3.2a): `invQuadRbf` and its positivity, upper bound, peak characterization,
   symmetry, radiality, $C^\infty$ smoothness, and decay to `0` at `±∞`.
-- `\eqref{eq:rbfV}`: `multiquadricRbf` and its lower bound, positivity, minimum characterization,
+- Eq. (3.2b): `multiquadricRbf` and its lower bound, positivity, minimum characterization,
   symmetry, radiality, $C^\infty$ smoothness, global convexity, V-cone bound, and slant asymptote.
-- `\ref{fig:influenceFunction}`: `fig1InvQuadRbf` and `fig1MultiquadricRbf`.
-- `\ref{fig:NNstructure}`: `RbfKernelBranch`, `RbfIpinnNet`, `RbfKernelBranch.IsPaperArch`,
+- Figure 1: `fig1InvQuadRbf` and `fig1MultiquadricRbf`.
+- Figure 2: `RbfKernelBranch`, `RbfIpinnNet`, `RbfKernelBranch.IsPaperArch`,
   `RbfIpinnNet.IsPaperArch`, `RbfKernelBranch.eval_nonneg`,
   `RbfKernelBranch.eval_even_of_zero_bias`, `RbfKernelBranch.eval_even_of_paired_centers`,
-  `RbfIpinnNet.contDiff_evalSol_in_time`, `RbfIpinnNet.contDiff_evalSol`, and
-  `paperDefaultRbfIpinn` (`6442` parameters).
+  `RbfKernelBranch.eval_even_of_radial_paired_biases`, `RbfIpinnNet.contDiff_evalSol_in_time`,
+  `RbfIpinnNet.contDiff_evalSol`, `paperDefaultRbfIpinn` (`6442` parameters), and
+  `paperNonnegRbfIpinn` (`6442` nonnegative parameters).
 
 ## Formalization notes
 
-None.
+1. **Section 3.2 prose vs. Figure 2 (`peridynamicPinn.tex`, lines 375 and 508–513)**: The prose
+   in Section 3.2 specifies a single RBF-activated first layer followed by 8 ReLU hidden layers of
+   width 20 for `C(x)`, whose output is concatenated with `t` and passed into 8 sigmoid hidden
+   layers of width 20 for `θ(x, t)`, whereas Figure 2 also labels the first hidden layer of the
+   second subnetwork as an RBF layer. `RbfIpinnNet` follows the Section 3.2 prose, matching the
+   time-smoothness (`contDiff_evalSol_in_time`) and sigmoid universal approximation properties.
+2. **Parameter nonnegativity and symmetry (`peridynamicPinn.tex`, line 299)**: Section 3 states
+   that nonnegativity of `C` is enforced by requiring all trainable parameters to be nonnegative.
+   `paperDefaultRbfIpinn` uses paired opposite-sign weights `±(j + 1)` in `paperRbfLayer` so that
+   `paperDefaultRbfIpinn_evalKernel_even` holds unconditionally for *every* `σRbf : ℝ → ℝ`, while
+   `paperNonnegRbfIpinn` (via `eval_even_of_radial_paired_biases`) realizes the all-nonnegative
+   parameter regime (`paperNonnegRbfIpinn_isNonneg`) for radial activations centered at `μ = 1`
+   (including `invQuadRbf ρ γ 1` and `multiquadricRbf ρ γ 1`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2312_11316
 
@@ -98,7 +114,7 @@ section RadialSymmetry
 
 /-- A real-valued function `φ` on a normed additive group `E` is *radial about `c`* if `φ x`
 depends only on the distance `‖x - c‖`. -/
-def IsRadialAbout {E : Type*} [NormedAddCommGroup E] (φ : E → ℝ) (c : E) : Prop :=
+@[expose] def IsRadialAbout {E : Type*} [NormedAddCommGroup E] (φ : E → ℝ) (c : E) : Prop :=
   ∀ x y : E, ‖x - c‖ = ‖y - c‖ → φ x = φ y
 
 lemma isRadialAbout_def {E : Type*} [NormedAddCommGroup E] (φ : E → ℝ) (c : E) :
@@ -123,7 +139,7 @@ end RadialSymmetry
 section InverseQuadraticRbf
 
 /-- Inverse quadratic radial basis activation `x ↦ ρ / (1 + γ * (x - μ)^2)`. -/
-noncomputable def invQuadRbf (ρ γ μ x : ℝ) : ℝ := ρ / (1 + γ * (x - μ) ^ 2)
+@[expose] noncomputable def invQuadRbf (ρ γ μ x : ℝ) : ℝ := ρ / (1 + γ * (x - μ) ^ 2)
 
 lemma invQuadRbf_def (ρ γ μ x : ℝ) : invQuadRbf ρ γ μ x = ρ / (1 + γ * (x - μ) ^ 2) := rfl
 
@@ -201,7 +217,7 @@ end InverseQuadraticRbf
 section MultiquadricRbf
 
 /-- Multiquadric radial basis activation `x ↦ ρ * √(1 + γ * (x - μ)^2)`. -/
-noncomputable def multiquadricRbf (ρ γ μ x : ℝ) : ℝ := ρ * Real.sqrt (1 + γ * (x - μ) ^ 2)
+@[expose] noncomputable def multiquadricRbf (ρ γ μ x : ℝ) : ℝ := ρ * Real.sqrt (1 + γ * (x - μ) ^ 2)
 
 lemma multiquadricRbf_def (ρ γ μ x : ℝ) :
     multiquadricRbf ρ γ μ x = ρ * Real.sqrt (1 + γ * (x - μ) ^ 2) := rfl
@@ -354,7 +370,7 @@ end MultiquadricRbf
 section Figure1Specializations
 
 /-- Canonical unit inverse quadratic RBF `x ↦ 1 / (1 + x^2)`. -/
-noncomputable def fig1InvQuadRbf (x : ℝ) : ℝ := invQuadRbf 1 1 0 x
+@[expose] noncomputable def fig1InvQuadRbf (x : ℝ) : ℝ := invQuadRbf 1 1 0 x
 
 lemma fig1InvQuadRbf_def (x : ℝ) : fig1InvQuadRbf x = invQuadRbf 1 1 0 x := rfl
 
@@ -393,7 +409,7 @@ theorem tendsto_fig1InvQuadRbf_atBot : Filter.Tendsto fig1InvQuadRbf Filter.atBo
   tendsto_invQuadRbf_atBot 1 one_pos 0
 
 /-- Canonical unit multiquadric RBF `x ↦ √(1 + x^2)`. -/
-noncomputable def fig1MultiquadricRbf (x : ℝ) : ℝ := multiquadricRbf 1 1 0 x
+@[expose] noncomputable def fig1MultiquadricRbf (x : ℝ) : ℝ := multiquadricRbf 1 1 0 x
 
 lemma fig1MultiquadricRbf_def (x : ℝ) : fig1MultiquadricRbf x = multiquadricRbf 1 1 0 x := rfl
 
@@ -461,7 +477,7 @@ inductive LayerwiseChain : ℕ → ℕ → Type
 namespace LayerwiseChain
 
 /-- Number of layers `L ≥ 1` in a `LayerwiseChain`. -/
-def length : {m n : ℕ} → LayerwiseChain m n → ℕ
+@[expose] def length : {m n : ℕ} → LayerwiseChain m n → ℕ
   | _, _, single _ _ => 1
   | _, _, cons _ _ tail => tail.length + 1
 
@@ -473,7 +489,7 @@ def length : {m n : ℕ} → LayerwiseChain m n → ℕ
   rfl
 
 /-- Total scalar parameter count `∑ l, outDim_l * (inDim_l + 1)` of a `LayerwiseChain`. -/
-def paramCount : {m n : ℕ} → LayerwiseChain m n → ℕ
+@[expose] def paramCount : {m n : ℕ} → LayerwiseChain m n → ℕ
   | _, _, single L _ => L.paramCount
   | _, _, cons head _ tail => head.paramCount + tail.paramCount
 
@@ -486,7 +502,7 @@ def paramCount : {m n : ℕ} → LayerwiseChain m n → ℕ
 
 /-- Realization `ℝ^m → ℝ^n` of a `LayerwiseChain`, applying each layer's affine transformation
 followed by its coordinatewise activation `NeuralNetwork.multidimAct act`. -/
-def realize : {m n : ℕ} → LayerwiseChain m n → (Fin m → ℝ) → (Fin n → ℝ)
+@[expose] def realize : {m n : ℕ} → LayerwiseChain m n → (Fin m → ℝ) → (Fin n → ℝ)
   | _, _, single L act, x => NeuralNetwork.multidimAct act (L.eval x)
   | _, _, cons head act tail, x => tail.realize (NeuralNetwork.multidimAct act (head.eval x))
 
@@ -501,7 +517,7 @@ def realize : {m n : ℕ} → LayerwiseChain m n → (Fin m → ℝ) → (Fin n 
 
 /-- Construct a `LayerwiseChain` from a `NeuralNetwork.ANNChain` by assigning the same scalar
 activation `a` to every layer (including the output layer). -/
-def uniform : {m n : ℕ} → NeuralNetwork.ANNChain m n → (ℝ → ℝ) → LayerwiseChain m n
+@[expose] def uniform : {m n : ℕ} → NeuralNetwork.ANNChain m n → (ℝ → ℝ) → LayerwiseChain m n
   | _, _, .single L, a => single L a
   | _, _, .cons head tail, a => cons head a (uniform tail a)
 
@@ -540,7 +556,7 @@ end LayerwiseChain
 section NonnegativityAndHelpers
 
 /-- Predicate asserting that every weight and bias entry of an affine layer is nonnegative. -/
-def IsNonnegAffineLayer {m n : ℕ} (L : NeuralNetwork.AffineLayer m n) : Prop :=
+@[expose] def IsNonnegAffineLayer {m n : ℕ} (L : NeuralNetwork.AffineLayer m n) : Prop :=
   (∀ i j, 0 ≤ L.weight i j) ∧ (∀ i, 0 ≤ L.bias i)
 
 lemma isNonnegAffineLayer_def {m n : ℕ} (L : NeuralNetwork.AffineLayer m n) :
@@ -549,7 +565,7 @@ lemma isNonnegAffineLayer_def {m n : ℕ} (L : NeuralNetwork.AffineLayer m n) :
 
 /-- Predicate asserting that every affine layer in an `ANNChain` has nonnegative weights and
 biases. -/
-def IsNonnegANNChain : {m n : ℕ} → NeuralNetwork.ANNChain m n → Prop
+@[expose] def IsNonnegANNChain : {m n : ℕ} → NeuralNetwork.ANNChain m n → Prop
   | _, _, .single L => IsNonnegAffineLayer L
   | _, _, .cons head tail => IsNonnegAffineLayer head ∧ IsNonnegANNChain tail
 
@@ -623,7 +639,7 @@ structure RbfKernelBranch where
 namespace RbfKernelBranch
 
 /-- Scalar evaluation `x ↦ C(x)` of an `RbfKernelBranch` with first-layer activation `σRbf`. -/
-def eval (net : RbfKernelBranch) (σRbf : ℝ → ℝ) (x : ℝ) : ℝ :=
+@[expose] def eval (net : RbfKernelBranch) (σRbf : ℝ → ℝ) (x : ℝ) : ℝ :=
   net.reluChain.realize NeuralNetwork.relu
     (NeuralNetwork.multidimAct σRbf (net.rbfLayer.eval fun _ ↦ x)) 0
 
@@ -633,7 +649,7 @@ lemma eval_def (net : RbfKernelBranch) (σRbf : ℝ → ℝ) (x : ℝ) :
         (NeuralNetwork.multidimAct σRbf (net.rbfLayer.eval fun _ ↦ x)) 0 := rfl
 
 /-- Total trainable scalar parameter count of `RbfKernelBranch`. -/
-def paramCount (net : RbfKernelBranch) : ℕ :=
+@[expose] def paramCount (net : RbfKernelBranch) : ℕ :=
   net.rbfLayer.paramCount + net.reluChain.paramCount
 
 @[simp, grind =] lemma paramCount_eq (net : RbfKernelBranch) :
@@ -641,20 +657,20 @@ def paramCount (net : RbfKernelBranch) : ℕ :=
 
 /-- Paper architectural specification for the kernel branch: width `20` in the RBF layer
 followed by `8` ReLU hidden layers of `20` neurons each. -/
-def IsPaperArch (net : RbfKernelBranch) : Prop :=
+@[expose] def IsPaperArch (net : RbfKernelBranch) : Prop :=
   net.width = 20 ∧ net.reluChain.hiddenLength = 8 ∧ ∀ d ∈ net.reluChain.hiddenDim, d = 20
 
 lemma isPaperArch_def (net : RbfKernelBranch) :
     net.IsPaperArch ↔
       net.width = 20 ∧ net.reluChain.hiddenLength = 8 ∧ ∀ d ∈ net.reluChain.hiddenDim, d = 20 :=
-  Iff.rfl
+  by rfl
 
 /-- Nonnegativity of the learned kernel `C(x) ≥ 0`: if `σRbf` is globally nonnegative and every
 affine layer in `net.reluChain` has nonnegative weights and biases, then `net.eval σRbf x ≥ 0`. -/
 theorem eval_nonneg (net : RbfKernelBranch) {σRbf : ℝ → ℝ} (hσ : ∀ z, 0 ≤ σRbf z)
     (hchain : IsNonnegANNChain net.reluChain) (x : ℝ) : 0 ≤ net.eval σRbf x := by
   rw [eval_def]
-  exact realize_relu_nonneg_of_isNonnegANNChain hchain (fun i ↦ hσ _) 0
+  exact realize_relu_nonneg_of_isNonnegANNChain (c := net.reluChain) hchain (fun i ↦ hσ _) 0
 
 /-- Symmetry of the learned kernel under zero RBF-layer bias: if `net.rbfLayer.bias = 0` and
 `σRbf` is an even function, then `net.eval σRbf` is an even function on `ℝ`. -/
@@ -775,21 +791,22 @@ structure RbfIpinnNet where
 namespace RbfIpinnNet
 
 /-- Evaluate the spatial kernel branch `x ↦ C(x)`. -/
-def evalKernel (net : RbfIpinnNet) (σRbf : ℝ → ℝ) (x : ℝ) : ℝ := net.kernelBranch.eval σRbf x
+@[expose] def evalKernel (net : RbfIpinnNet) (σRbf : ℝ → ℝ) (x : ℝ) : ℝ :=
+  net.kernelBranch.eval σRbf x
 
 @[simp, grind =] lemma evalKernel_eq (net : RbfIpinnNet) (σRbf : ℝ → ℝ) (x : ℝ) :
     net.evalKernel σRbf x = net.kernelBranch.eval σRbf x := rfl
 
 /-- Evaluate the spatiotemporal solution branch `(x, t) ↦ θ(x, t)` by concatenating
 `(net.evalKernel σRbf x, t)` into `net.solChain.realize Real.sigmoid`. -/
-noncomputable def evalSol (net : RbfIpinnNet) (σRbf : ℝ → ℝ) (x t : ℝ) : ℝ :=
+@[expose] noncomputable def evalSol (net : RbfIpinnNet) (σRbf : ℝ → ℝ) (x t : ℝ) : ℝ :=
   net.solChain.realize Real.sigmoid ![net.evalKernel σRbf x, t] 0
 
 lemma evalSol_def (net : RbfIpinnNet) (σRbf : ℝ → ℝ) (x t : ℝ) :
     net.evalSol σRbf x t = net.solChain.realize Real.sigmoid ![net.evalKernel σRbf x, t] 0 := rfl
 
 /-- Overall serialized RBF-iPINN output `(C(x), θ(x, t))`. -/
-noncomputable def eval (net : RbfIpinnNet) (σRbf : ℝ → ℝ) (x t : ℝ) : ℝ × ℝ :=
+@[expose] noncomputable def eval (net : RbfIpinnNet) (σRbf : ℝ → ℝ) (x t : ℝ) : ℝ × ℝ :=
   (net.evalKernel σRbf x, net.evalSol σRbf x t)
 
 @[simp, grind =] lemma eval_fst (net : RbfIpinnNet) (σRbf : ℝ → ℝ) (x t : ℝ) :
@@ -799,7 +816,8 @@ noncomputable def eval (net : RbfIpinnNet) (σRbf : ℝ → ℝ) (x t : ℝ) : �
     (net.eval σRbf x t).2 = net.evalSol σRbf x t := rfl
 
 /-- Total trainable scalar parameter count across both branches of `RbfIpinnNet`. -/
-def paramCount (net : RbfIpinnNet) : ℕ := net.kernelBranch.paramCount + net.solChain.paramCount
+@[expose] def paramCount (net : RbfIpinnNet) : ℕ :=
+  net.kernelBranch.paramCount + net.solChain.paramCount
 
 @[simp, grind =] lemma paramCount_eq (net : RbfIpinnNet) :
     net.paramCount = net.kernelBranch.paramCount + net.solChain.paramCount := rfl
@@ -807,14 +825,15 @@ def paramCount (net : RbfIpinnNet) : ℕ := net.kernelBranch.paramCount + net.so
 /-- Paper architectural specification for the full serialized RBF-iPINN: the kernel branch has
 RBF width `20` and `8` ReLU hidden layers of width `20`, and the solution branch has `8`
 sigmoid hidden layers of width `20`. -/
-def IsPaperArch (net : RbfIpinnNet) : Prop :=
+@[expose] def IsPaperArch (net : RbfIpinnNet) : Prop :=
   net.kernelBranch.IsPaperArch ∧
     net.solChain.hiddenLength = 8 ∧ ∀ d ∈ net.solChain.hiddenDim, d = 20
 
 lemma isPaperArch_def (net : RbfIpinnNet) :
     net.IsPaperArch ↔
       net.kernelBranch.IsPaperArch ∧
-        net.solChain.hiddenLength = 8 ∧ ∀ d ∈ net.solChain.hiddenDim, d = 20 := Iff.rfl
+        net.solChain.hiddenLength = 8 ∧ ∀ d ∈ net.solChain.hiddenDim, d = 20 :=
+  by rfl
 
 /-- For every fixed spatial coordinate `x`, the solution branch `t ↦ net.evalSol σRbf x t` is
 `ContDiff ℝ n` for every regularity order `n : WithTop ℕ∞` (including `n = ⊤`), because the
@@ -866,7 +885,7 @@ section PaperWitness
 
 /-- Construct an `ANNChain` with `k` identical hidden affine layers `L : AffineLayer d d`
 followed by output layer `outLayer : AffineLayer d outDim`. -/
-def uniformHiddenChain (d outDim : ℕ)
+@[expose] def uniformHiddenChain (d outDim : ℕ)
     (L : NeuralNetwork.AffineLayer d d) (outLayer : NeuralNetwork.AffineLayer d outDim) :
     ℕ → NeuralNetwork.ANNChain d outDim
   | 0 => NeuralNetwork.ANNChain.single outLayer
@@ -926,7 +945,7 @@ private lemma paramCount_uniformHiddenChain (d outDim : ℕ)
     ring
 
 /-- Constant-entry affine layer `m → n` with all weights equal to `w` and biases equal to `b`. -/
-def constLayer (m n : ℕ) (w b : ℝ) : NeuralNetwork.AffineLayer m n :=
+@[expose] def constLayer (m n : ℕ) (w b : ℝ) : NeuralNetwork.AffineLayer m n :=
   ⟨Matrix.of fun _ _ ↦ w, fun _ ↦ b⟩
 
 @[simp] lemma constLayer_weight (m n : ℕ) (w b : ℝ) (i : Fin n) (j : Fin m) :
@@ -936,7 +955,7 @@ def constLayer (m n : ℕ) (w b : ℝ) : NeuralNetwork.AffineLayer m n :=
     (constLayer m n w b).bias i = b := rfl
 
 /-- First-layer affine map `1 → 20` with paired opposite weights `±(j + 1)` and unit bias `1`. -/
-noncomputable def paperRbfLayer : NeuralNetwork.AffineLayer 1 20 where
+@[expose] noncomputable def paperRbfLayer : NeuralNetwork.AffineLayer 1 20 where
   weight := Matrix.of fun i _ ↦
     if i.val % 2 = 0 then ((i.val / 2 : ℕ) : ℝ) + 1 else -(((i.val / 2 : ℕ) : ℝ) + 1)
   bias := fun _ ↦ 1
@@ -972,7 +991,7 @@ private lemma realize_relu_pos_uniformHiddenChain (d : ℕ) [NeZero d] (k : ℕ)
 /-- Canonical non-degenerate intended-domain witness of the serialized RBF-iPINN matching the
 paper's exact dimensions (`1 → 20 → 20^8 → 1` concatenated with `t` into `2 → 20^8 → 1`),
 with paired neurons of weights `±(j + 1)` and center bias `μ = 1 > 0`. -/
-noncomputable def paperDefaultRbfIpinn : RbfIpinnNet where
+@[expose] noncomputable def paperDefaultRbfIpinn : RbfIpinnNet where
   kernelBranch :=
     { width := 20
       rbfLayer := paperRbfLayer
@@ -1034,6 +1053,80 @@ theorem paperDefaultRbfIpinn_evalKernel_even (σRbf : ℝ → ℝ) :
   have hdiv0 : (2 * j.val) / 2 = j.val := by omega
   simp only [paperDefaultRbfIpinn, paperRbfLayer, Matrix.of_apply]
   rw [hmod1, hmod0, hdiv1, hdiv0]; simp
+
+/-- All-positive first-layer affine map `1 → 20` with paired equal weights `(j + 1)` and unit
+bias `1`, realizing the nonnegative-parameter constraint of `peridynamicPinn.tex:299`. -/
+@[expose] noncomputable def paperNonnegRbfLayer : NeuralNetwork.AffineLayer 1 20 where
+  weight := Matrix.of fun i _ ↦ ((i.val / 2 : ℕ) : ℝ) + 1
+  bias := fun _ ↦ 1
+
+lemma paperNonnegRbfLayer_isNonneg : IsNonnegAffineLayer paperNonnegRbfLayer := by
+  refine ⟨fun i j ↦ ?_, fun i ↦ zero_le_one⟩
+  simp only [paperNonnegRbfLayer, Matrix.of_apply]
+  positivity
+
+/-- Canonical `6442`-parameter witness of `RbfIpinnNet` whose trainable weights and biases across
+*all* layers (including the RBF layer) are nonnegative, matching `peridynamicPinn.tex:299`. -/
+@[expose] noncomputable def paperNonnegRbfIpinn : RbfIpinnNet where
+  kernelBranch :=
+    { width := 20
+      rbfLayer := paperNonnegRbfLayer
+      reluChain := uniformHiddenChain 20 1 (constLayer 20 20 1 0) (constLayer 20 1 1 0) 8 }
+  solChain :=
+    NeuralNetwork.ANNChain.cons (constLayer 2 20 1 0)
+      (uniformHiddenChain 20 1 (constLayer 20 20 1 0) (constLayer 20 1 1 0) 7)
+
+/-- `paperNonnegRbfIpinn` satisfies `IsPaperArch`. -/
+theorem paperNonnegRbfIpinn_isPaperArch : paperNonnegRbfIpinn.IsPaperArch := by
+  refine ⟨⟨rfl, ?_, mem_hiddenDim_uniformHiddenChain 20 1 _ _ 8⟩, ?_,
+    mem_hiddenDim_uniformHiddenChain 20 1 (constLayer 20 20 1 0) (constLayer 20 1 1 0) 8⟩
+  · rw [NeuralNetwork.ANNChain.hiddenLength_def]
+    exact congrArg (· - 1) (length_uniformHiddenChain 20 1 _ _ 8)
+  · change (NeuralNetwork.ANNChain.cons (constLayer 2 20 1 0)
+      (uniformHiddenChain 20 1 (constLayer 20 20 1 0) (constLayer 20 1 1 0) 7)).hiddenLength = 8
+    rw [NeuralNetwork.ANNChain.hiddenLength_cons, length_uniformHiddenChain]
+
+/-- `paperNonnegRbfIpinn` has `6442` trainable parameters. -/
+theorem paperNonnegRbfIpinn_paramCount : paperNonnegRbfIpinn.paramCount = 6442 := by
+  rw [RbfIpinnNet.paramCount_eq, RbfKernelBranch.paramCount_eq]
+  change paperNonnegRbfLayer.paramCount +
+      (uniformHiddenChain 20 1 (constLayer 20 20 1 0) (constLayer 20 1 1 0) 8).paramCount +
+      (NeuralNetwork.ANNChain.cons (constLayer 2 20 1 0)
+        (uniformHiddenChain 20 1 (constLayer 20 20 1 0) (constLayer 20 1 1 0) 7)).paramCount =
+      6442
+  rw [NeuralNetwork.ANNChain.paramCount_cons, paramCount_uniformHiddenChain,
+    paramCount_uniformHiddenChain]
+  simp [paperNonnegRbfLayer, constLayer]
+
+/-- Every weight and bias across all layers of `paperNonnegRbfIpinn` is nonnegative. -/
+theorem paperNonnegRbfIpinn_isNonneg :
+    IsNonnegAffineLayer paperNonnegRbfIpinn.kernelBranch.rbfLayer ∧
+      IsNonnegANNChain paperNonnegRbfIpinn.kernelBranch.reluChain ∧
+      IsNonnegANNChain paperNonnegRbfIpinn.solChain :=
+  ⟨paperNonnegRbfLayer_isNonneg, isNonnegANNChain_uniformHiddenChain 20 8,
+    ⟨⟨fun _ _ ↦ zero_le_one, fun _ ↦ le_rfl⟩, isNonnegANNChain_uniformHiddenChain 20 7⟩⟩
+
+/-- For every strictly positive RBF activation `σRbf`, `paperNonnegRbfIpinn` produces a strictly
+positive kernel everywhere. -/
+theorem paperNonnegRbfIpinn_evalKernel_pos {σRbf : ℝ → ℝ} (hσ : ∀ z, 0 < σRbf z) (x : ℝ) :
+    0 < paperNonnegRbfIpinn.evalKernel σRbf x := by
+  rw [RbfIpinnNet.evalKernel_eq, RbfKernelBranch.eval_def]
+  exact realize_relu_pos_uniformHiddenChain 20 8 fun i ↦ hσ _
+
+/-- For every RBF activation radial about `μ = 1` (in particular `invQuadRbf ρ γ 1` and
+`multiquadricRbf ρ γ 1`), the all-nonnegative network `paperNonnegRbfIpinn` produces an exact even
+peridynamic kernel `C(-x) = C(x)`. -/
+theorem paperNonnegRbfIpinn_evalKernel_even_of_isRadialAbout {σRbf : ℝ → ℝ}
+    (hσ : IsRadialAbout σRbf 1) :
+    Function.Even (paperNonnegRbfIpinn.evalKernel σRbf) := by
+  refine paperNonnegRbfIpinn.kernelBranch.eval_even_of_radial_paired_biases hσ (k := 10) rfl
+    (fun j ↦ ?_) (fun _ ↦ ?_) (fun _ _ ↦ rfl)
+  · have hj : j.val < 10 := j.isLt
+    have hdiv1 : (2 * j.val + 1) / 2 = j.val := by omega
+    have hdiv0 : (2 * j.val) / 2 = j.val := by omega
+    simp only [paperNonnegRbfIpinn, paperNonnegRbfLayer, Matrix.of_apply]
+    rw [hdiv1, hdiv0]
+  · simp [paperNonnegRbfIpinn, paperNonnegRbfLayer]; ring
 
 end PaperWitness
 

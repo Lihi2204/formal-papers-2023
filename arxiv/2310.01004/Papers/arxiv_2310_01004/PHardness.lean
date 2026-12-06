@@ -314,8 +314,8 @@ private theorem compTerminatesAt_binaryGate (I : RecursiveArrivalInstance) (l : 
   obtain ⟨dv, hdv_val, htv⟩ := hv
   have hnum : rawNumNodes (I.comp l) = 3 := by rw [hc]; rfl
   have hblen : (rawBoxLabels (I.comp l)).length = 2 := by rw [hc]; rfl
-  let b0 : I.toGraph.Box l := ⟨0, by omega⟩
-  let b1 : I.toGraph.Box l := ⟨1, by omega⟩
+  let b0 : I.toGraph.Box l := ⟨0, show 0 < (rawBoxLabels (I.comp l)).length by omega⟩
+  let b1 : I.toGraph.Box l := ⟨1, show 1 < (rawBoxLabels (I.comp l)).length by omega⟩
   have hb0_lbl : I.toGraph.boxLabel l b0 = cu := by
     apply Fin.ext; change (rawBoxLabels (I.comp l))[0] = cu.val; simp [hc, binaryGateComp,
       mkRawComponent_apply, rawBoxLabels_apply]
@@ -559,7 +559,8 @@ theorem mcvpToRecArrival_mem_iff (x : MonotoneCircuitValueInstance) :
   have hc0 : I.comp 0 = wrapperComp (ow + 1) := by
     change (mcvpToRawRecInstance x).1[0]'h0_lt = _
     simp [mcvpToRawRecInstance, Circuit.code, Circuit.mapOp, ow]
-  let b0 : I.toGraph.Box 0 := ⟨0, by rw [hc0]; exact Nat.zero_lt_one⟩
+  let b0 : I.toGraph.Box 0 := ⟨0, show 0 < (rawBoxLabels (I.comp 0)).length by
+    rw [hc0]; exact Nat.zero_lt_one⟩
   have hb0_lbl : I.toGraph.boxLabel 0 b0 = ⟨ow + 1, by omega⟩ := by
     apply Fin.ext
     change (rawBoxLabels (I.comp 0))[0]'b0.isLt = ow + 1
@@ -594,9 +595,10 @@ theorem mcvpToRecArrival_mem_iff (x : MonotoneCircuitValueInstance) :
         (I.toGraph.step_iter_callPort_return .nil b0 q1 hcal_t).1]
   have hq1_r : q1 ⟨.retPort b0 (I.toGraph.exitOf hcal_t), trivial⟩ = false :=
     I.toGraph.flip_of_ne 0 (fun h => by cases Subtype.ext_iff.mp h) (I.toGraph.initSwitch 0)
-  let d0 : I.toGraph.Node 0 := ⟨boolExitNode outVal, by
-    rw [hc0]; cases outVal <;> simp [boolExitNode, wrapperComp, mkRawComponent_apply,
-      rawNumNodes_apply]⟩
+  let d0 : I.toGraph.Node 0 := ⟨boolExitNode outVal,
+    show boolExitNode outVal < rawNumNodes (I.comp 0) by
+      rw [hc0]; cases outVal <;> simp [boolExitNode, wrapperComp, mkRawComponent_apply,
+        rawNumNodes_apply]⟩
   have hd0_ex : d0 ∈ I.toGraph.exits 0 :=
     Finset.mem_filter.mpr ⟨Finset.mem_univ d0, by
       change boolExitNode outVal ∈ rawExits (I.comp 0); rw [hc0]; cases outVal <;>
@@ -1170,5 +1172,8 @@ theorem recursiveArrival_logSpaceHard :
 theorem recursiveArrival_polyTimeHard :
     PolyTimeHard @P encRecursiveArrival RecursiveArrival :=
   recursiveArrival_logSpaceHard.polyTimeHard
+
+attribute [nolint defsWithUnderscore] boolExitNode constBoolComp wrapperComp binaryGateRetRules
+  binaryGateComp gateToRawComp mcvpToRawRecInstance mcvpToRecArrival
 
 end Papers.arxiv_2310_01004

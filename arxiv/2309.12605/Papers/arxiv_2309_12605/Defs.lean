@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wen-Jie Liu, Yong Xu, James C. N. Yang,
    Wen-Bin Yu, Lian-Hua Chi, "Privacy-Preserving Quantum Two-Party Geometric Intersection",
-   arXiv:2309.12605, https://arxiv.org/abs/2309.12605, DOI:
+   arXiv:2309.12605v1, https://arxiv.org/abs/2309.12605, DOI:
    https://doi.org/10.32604/cmc.2019.03551. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,13 +20,15 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Data.Finset.Card
 
 /-!
-# Core Definitions for the PQGI Protocol (`arXiv:2309.12605`)
+# Core Definitions for the PQGI Protocol (`arXiv:2309.12605v1`)
 
 This module defines the geometric problems (Section 2.1, Problems 1–2), grid-set intersection
 counts, quantum registers, unitary oracle operators (`O_A`, `O_B`, `O_f`, and `O_A ⊗ I`), and
 protocol states (`|ψ_A⟩`, `|ψ_A'⟩`, `|ψ_AB⟩`, `|ψ_AB'⟩`) from Section 2 and Section 3 of
 Wen-Jie Liu, Yong Xu, James C. N. Yang, Wen-Bin Yu, and Lian-Hua Chi, *Privacy-Preserving
-Quantum Two-Party Geometric Intersection* (`arXiv:2309.12605`, `paper.md:31-130`).
+Quantum Two-Party Geometric Intersection* (`arXiv:2309.12605v1`, `paper.md:31-130`). Data
+labels are represented as `r`-bit strings `BitString r` (numbered `0, …, 2^r - 1` via
+`BitString.equivFin r`).
 
 ## Main definitions
 
@@ -94,6 +96,16 @@ theorem bitString_add_eq_zero_iff {r : ℕ} (x y : BitString r) : x + y = 0 ↔ 
       _ = y := zero_add y
   · rintro rfl
     exact BitString.add_self x
+
+/-- Any `r`-bit string with positive unsigned value (`≥ 1`, as in `paper.md:65, 222`) is
+nonzero (`≠ |0⟩^{⊗ r}`). -/
+theorem bitString_ne_zero_of_pos_val {r : ℕ} {x : BitString r}
+    (hx : 1 ≤ (BitString.equivFin r x : ℕ)) : x ≠ 0 := by
+  intro h0
+  rw [h0] at hx
+  change 1 ≤ (BitString.equivFin r (fun _ => false) : ℕ) at hx
+  rw [BitString.val_equivFin_false] at hx
+  omega
 
 /-- The number `t = ∑_{i=0}^{M-1} ∑_{j=0}^{N-1} 1_{a_i ⊕ b_j = 0}` of matching grid pairs
 between Alice's grid list `a` and Bob's grid list `b` (`paper.md:128`). -/

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Félix del Teso, María Medina, Pablo Ochoa,
    "Higher-order asymptotic expansions and finite difference schemes for the fractional
-   p-Laplacian", arXiv:2303.02502, https://arxiv.org/abs/2303.02502, DOI:
+   p-Laplacian", arXiv:2303.02502v1, https://arxiv.org/abs/2303.02502, DOI:
    https://doi.org/10.1007/s00208-023-02748-x. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -37,14 +37,13 @@ intended-domain witness under standard Lean axioms.
 
 ## Source correspondence
 * `2023-03-04-OrdersMVP.tex` (`arXiv:2303.02502v1`):
-  `\label{Solutionparabolic prob}` (lines 562–570) and its viscosity-passage proof
-  (lines 1625–1678).
+  Theorem 2.8 (lines 562–570) and its viscosity-passage proof (lines 1625–1678).
 
 ## Formalization notes
-* **Missing `r \to 0^+` hypothesis in `\label{Solutionparabolic prob}`**: Lines 563–568 state
-  viscosity convergence for all sequences `h, \tau \to 0^+` under `\eqref{as:cfl}`, without
-  requiring `r \to 0^+`. When `r = 1 / 4` is held fixed while `h_k, \tau_k \to 0^+`, the discrete
-  scheme converges to a solution driven by `\mathcal{M}_{1/4}^{s,p}` rather than `-(-\Delta)_p^s`
+* **Missing `r \to 0^+` hypothesis in Theorem 2.8**: Lines 563–568 state viscosity convergence for
+  all sequences `h, \tau \to 0^+` under `(A_{CFL})`, without requiring `r \to 0^+`. When
+  `r = 1 / 4` is held fixed while `h_k, \tau_k \to 0^+`, the discrete scheme converges to a
+  solution driven by `\mathcal{M}_{1/4}^{s,p}` rather than `-(-\Delta)_p^s`
   (`ParabolicFixedRadiusCounterexample.not_parabolic_convergence_fixed_radius`).
   Requiring `r_k \to 0^+` automatically forces `h_k \to 0^+` and `\tau_k \to 0^+`
   (`tendsto_h_and_tau_of_tendsto_r`) and restores full subsequence convergence
@@ -587,10 +586,11 @@ theorem isParabolicFracPLapViscSol_of_tendstoLocallyUniformly (hd : 1 ≤ d) {s 
       TendstoUniformlyOn
         (fun k q ↦ interpSchemeSol (ω k) p (h k) (τ k) (N k) u₀ f q.1 q.2) u atTop K) :
     IsParabolicFracPLapViscSol s p T u₀ f u :=
-  ⟨isParabolicFracPLapViscSupersol_of_tendstoLocallyUniformly hd hs₀ hs₁ hp ha hT hu₀ hf hadm
-      hr_zero hu_cont hu_bdd hu_init hunif,
-    isParabolicFracPLapViscSubsol_of_tendstoLocallyUniformly hd hs₀ hs₁ hp ha hT hu₀ hf hadm
-      hr_zero hu_cont hu_bdd hu_init hunif⟩
+  isParabolicFracPLapViscSol_iff.mpr
+    ⟨isParabolicFracPLapViscSupersol_of_tendstoLocallyUniformly hd hs₀ hs₁ hp ha hT hu₀ hf hadm
+        hr_zero hu_cont hu_bdd hu_init hunif,
+      isParabolicFracPLapViscSubsol_of_tendstoLocallyUniformly hd hs₀ hs₁ hp ha hT hu₀ hf hadm
+        hr_zero hu_cont hu_bdd hu_init hunif⟩
 
 end ViscosityLimitPassage
 
@@ -691,7 +691,7 @@ theorem exists_cflAdmissible_seq_tendsto_zero (hd : 1 ≤ d) (s : ℝ) {p a T : 
         (Nat.le_ceil _).trans (Nat.cast_le.mpr (le_max_right _ _))
       exact (div_le_iff₀' hcfl_pos).mp hceil
     exact ⟨hN1, hTN, isSchemeWeightFamily_mid s p (h k) (r k),
-      ⟨⟨hh_pos, hh_lt1⟩, hr_mem, hhr, hτ_pos, hτ_le⟩⟩
+      isCFLAdmissible_iff.mpr ⟨⟨hh_pos, hh_lt1⟩, hr_mem, hhr, hτ_pos, hτ_le⟩⟩
   · have h1 : Tendsto (fun k : ℕ ↦ Real.exp (-1) * (1 / (((k + 1 : ℕ) : ℝ) + 1)))
         atTop (𝓝 0) := by
       simpa using (tendsto_one_div_add_atTop_nhds_zero_nat.comp
@@ -741,13 +741,15 @@ theorem witness_exists_viscSol_parabolic_dim2 :
         IsParabolicFracPLapViscSol (1 / 2) 3 1 u₀ f u := by
   intro u₀ f
   have hu₀ : IsBoundedHolderData 1 u₀ := by
-    refine ⟨⟨1, by rintro _ ⟨z, _, rfl⟩; exact Real.abs_sin_le_one (z 0)⟩, 1, ?_⟩
+    refine isBoundedHolderData_iff.mpr
+      ⟨⟨1, by rintro _ ⟨z, _, rfl⟩; exact Real.abs_sin_le_one (z 0)⟩, 1, ?_⟩
     rw [Real.toNNReal_one, holderWith_one, lipschitzWith_iff_dist_le_mul]
     intro x y; rw [NNReal.coe_one, one_mul, Real.dist_eq, dist_eq_norm]
     exact (Real.abs_sin_sub_sin_le (x 0) (y 0)).trans
       (by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le (x - y) 0)
   have hf : IsBoundedHolderData 1 f := by
-    refine ⟨⟨1, by rintro _ ⟨z, _, rfl⟩; exact Real.abs_cos_le_one (z 1)⟩, 1, ?_⟩
+    refine isBoundedHolderData_iff.mpr
+      ⟨⟨1, by rintro _ ⟨z, _, rfl⟩; exact Real.abs_cos_le_one (z 1)⟩, 1, ?_⟩
     rw [Real.toNNReal_one, holderWith_one, lipschitzWith_iff_dist_le_mul]
     intro x y; rw [NNReal.coe_one, one_mul, Real.dist_eq, dist_eq_norm]
     exact (Real.abs_cos_sub_cos_le (x 1) (y 1)).trans

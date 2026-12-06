@@ -31,7 +31,7 @@ This file formalizes Appendix A (*Verification of walk-independence*) of Grasegg
 * `GraphOrientation`, `IsCirculation`, `circulationSubmodule`, `walkCirculation`, and
   `walkCirculation_isCirculation` (Definition A.2): orientations of simple graphs, the
   $\mathbb{Q}$-vector space of circulations, and the circulation associated to a closed walk.
-* `uniqueTreePath`, `fundamentalCycle`, `fundamentalCycle_basis`,
+* `uniqueTreePath`, `fundamentalCycle`, `fundamentalCycleBasis`,
   `card_nonTreeEdges_add_card_vertex`, and `finrank_circulationSubmodule_add_card_vertex`:
   fundamental cycles associated to a spanning tree $T$ form a basis of the circulation space of
   dimension $|E_G| - |V_G| + 1$.
@@ -56,18 +56,25 @@ variable {V : Type*}
 /-- An orientation $\vec{G} = (V_G, A)$ of a simple graph $G$: each undirected edge $\{u, v\}$
 of $G$ is assigned a unique direction $(u, v)$ or $(v, u)$. -/
 structure GraphOrientation (G : SimpleGraph V) where
-  /-- The directed arc relation $A \subseteq V \times V$. -/
-  arc : V → V → Prop
+  /-- The directed arc set $A \subseteq V \times V$. -/
+  arcSet : Set (V × V)
   /-- Every arc underlies an edge of $G$. -/
-  adj_of_arc : ∀ {u v : V}, arc u v → G.Adj u v
+  adj_of_arc : ∀ {u v : V}, (u, v) ∈ arcSet → G.Adj u v
   /-- Every edge of $G$ is oriented in at least one direction. -/
-  or_of_adj : ∀ {u v : V}, G.Adj u v → arc u v ∨ arc v u
+  or_of_adj : ∀ {u v : V}, G.Adj u v → (u, v) ∈ arcSet ∨ (v, u) ∈ arcSet
   /-- No edge is oriented in both directions. -/
-  not_both : ∀ {u v : V}, arc u v → ¬arc v u
+  not_both : ∀ {u v : V}, (u, v) ∈ arcSet → (v, u) ∉ arcSet
+
+attribute [nolint defsWithUnderscore] GraphOrientation.arcSet
+
+/-- The directed arc relation $A \subseteq V \times V$ of an orientation `O`. -/
+@[nolint defsWithUnderscore]
+abbrev GraphOrientation.arc {G : SimpleGraph V} (O : GraphOrientation G) (u v : V) : Prop :=
+  (u, v) ∈ O.arcSet
 
 /-- Every simple graph admits an orientation (via a well-ordering of its vertex set). -/
 theorem exists_graphOrientation (G : SimpleGraph V) : Nonempty (GraphOrientation G) := by
-  refine ⟨⟨fun u v ↦ G.Adj u v ∧ WellOrderingRel u v, ?_, ?_, ?_⟩⟩
+  refine ⟨⟨{ p : V × V | G.Adj p.1 p.2 ∧ WellOrderingRel p.1 p.2 }, ?_, ?_, ?_⟩⟩
   · intro u v h
     exact h.1
   · intro u v h
@@ -80,11 +87,13 @@ theorem exists_graphOrientation (G : SimpleGraph V) : Nonempty (GraphOrientation
     exact asymm_of WellOrderingRel h1.2 h2.2
 
 /-- The subtype of oriented arcs $A = \{(u, v) \in V \times V \mid \mathrm{arc}(u, v)\}$. -/
+@[nolint defsWithUnderscore]
 abbrev GraphOrientation.Arc {G : SimpleGraph V} (O : GraphOrientation G) : Type _ :=
   { p : V × V // O.arc p.1 p.2 }
 
 /-- Conservation law: a vector $c \in \mathbb{Q}^A$ is a circulation if at
 every vertex $v \in V_G$, the incoming sum equals the outgoing sum. -/
+@[nolint defsWithUnderscore]
 def IsCirculation {G : SimpleGraph V} (O : GraphOrientation G)
     [Fintype O.Arc] [DecidableEq V] (c : O.Arc → ℚ) : Prop :=
   ∀ v : V,
@@ -99,6 +108,7 @@ theorem isCirculation_def {G : SimpleGraph V} (O : GraphOrientation G)
           ∑ e ∈ Finset.univ.filter (fun e : O.Arc ↦ e.1.1 = v), c e) := by rfl
 
 /-- The $\mathbb{Q}$-subspace of all circulations on an oriented graph $\vec{G}$. -/
+@[nolint defsWithUnderscore]
 def circulationSubmodule {G : SimpleGraph V} (O : GraphOrientation G)
     [Fintype O.Arc] [DecidableEq V] : Submodule ℚ (O.Arc → ℚ) where
   carrier := { c | IsCirculation O c }
@@ -123,6 +133,7 @@ private def stepVec {G : SimpleGraph V} (O : GraphOrientation G) [DecidableEq V]
 
 /-- The signed traversal count $\mathbf{c}_W \in \mathbb{Q}^A$ of a walk $W$ in $G$: `+1` for
 each forward traversal of an arc and `-1` for each backward traversal. -/
+@[nolint defsWithUnderscore]
 def walkCirculation {G : SimpleGraph V} (O : GraphOrientation G) [DecidableEq V] :
     ∀ {u v : V}, G.Walk u v → (O.Arc → ℚ)
   | _, _, .nil => 0
@@ -144,7 +155,7 @@ theorem walkCirculation_cons {G : SimpleGraph V} (O : GraphOrientation G) [Decid
   induction W₁ with
   | nil =>
     ext e
-    simp
+    simp [walkCirculation_nil O]
   | cons h W ih =>
     ext e
     simp only [SimpleGraph.Walk.cons_append, walkCirculation_cons, Pi.add_apply]
@@ -299,6 +310,7 @@ section FundamentalCycleBasis
 variable {V : Type*}
 
 /-- The unique simple path between two vertices `u` and `v` in a tree `T`. -/
+@[nolint defsWithUnderscore]
 noncomputable def uniqueTreePath {T : SimpleGraph V} (hT : T.IsTree) (u v : V) : T.Walk u v :=
   (hT.existsUnique_path u v).choose
 
@@ -321,16 +333,19 @@ theorem uniqueTreePath_reverse {T : SimpleGraph V} (hT : T.IsTree) (u v : V) :
 
 /-- The fundamental cycle $C_e^T$ determined by a spanning tree $T \le G$ and an edge $u \sim v$
 of $G$: traverse $(u, v)$ followed by the unique path in $T$ from $v$ back to $u$. -/
+@[nolint defsWithUnderscore]
 noncomputable def fundamentalCycle {G T : SimpleGraph V} (hTG : T ≤ G) (hT : T.IsTree)
     {u v : V} (h : G.Adj u v) : G.Walk u u :=
   SimpleGraph.Walk.cons h ((uniqueTreePath hT v u).mapLe hTG)
 
 /-- The subtype of arcs of an orientation `O` of `G` that do not belong to the spanning tree `T`. -/
+@[nolint defsWithUnderscore]
 abbrev NonTreeArc {G : SimpleGraph V} (O : GraphOrientation G) (T : SimpleGraph V) : Type _ :=
   { e : O.Arc // ¬T.Adj e.1.1 e.1.2 }
 
 /-- The circulation vector $\mathbf{c}_{C_e^T}$ of the fundamental cycle associated to a
 non-tree arc $e \in A \setminus E_T$. -/
+@[nolint defsWithUnderscore]
 noncomputable def fundamentalCycleVec {G T : SimpleGraph V} (O : GraphOrientation G)
     [DecidableEq V] (hTG : T ≤ G) (hT : T.IsTree) (e : NonTreeArc O T) : O.Arc → ℚ :=
   walkCirculation O (fundamentalCycle hTG hT (O.adj_of_arc e.1.2))
@@ -646,7 +661,8 @@ theorem fundamentalCycleVec_span [Finite V] [DecidableEq V] {G T : SimpleGraph V
 
 /-- **Fundamental cycle basis**: the fundamental cycle circulations form a $\mathbb{Q}$-basis
 of the circulation space `circulationSubmodule O`. -/
-noncomputable def fundamentalCycle_basis [Finite V] [DecidableEq V] {G T : SimpleGraph V}
+@[nolint defsWithUnderscore]
+noncomputable def fundamentalCycleBasis [Finite V] [DecidableEq V] {G T : SimpleGraph V}
     (O : GraphOrientation G) [Fintype O.Arc] (hTG : T ≤ G) (hT : T.IsTree) :
     Module.Basis (NonTreeArc O T) ℚ (circulationSubmodule O) :=
   Module.Basis.mk (fundamentalCycleVec_linearIndependent O hTG hT)
@@ -705,7 +721,7 @@ theorem finrank_circulationSubmodule_add_card_vertex [Fintype V] [DecidableEq V]
     [DecidableRel G.Adj] (hTG : T ≤ G) (hT : T.IsTree) :
     Module.finrank ℚ (circulationSubmodule O) + Fintype.card V = G.edgeFinset.card + 1 := by
   classical
-  rw [Module.finrank_eq_card_basis (fundamentalCycle_basis O hTG hT),
+  rw [Module.finrank_eq_card_basis (fundamentalCycleBasis O hTG hT),
     card_nonTreeArc_eq O, card_nonTreeEdges_add_card_vertex hTG hT]
 
 end FundamentalCycleBasis
@@ -719,6 +735,7 @@ variable {V : Type*}
 /-- Evaluate a circulation $c \in \mathbb{Q}^A$ against the edge displacements of a single
 angle-preserving class $r$:
 $\sum_{(u, v) \in r \cap A} c(u, v) (\rho(v) - \rho(u))$. -/
+@[nolint defsWithUnderscore]
 noncomputable def circulationClassEval {G : SimpleGraph V} (O : GraphOrientation G)
     [Fintype O.Arc] (ρ : V → EuclideanSpace ℝ (Fin 2)) (r : APClass G)
     (c : O.Arc → ℚ) : EuclideanSpace ℝ (Fin 2) :=
@@ -861,14 +878,14 @@ theorem prop_zeroSumCheck [Finite V] {G T : SimpleGraph V}
     have := Fintype.ofFinite V
     classical
     obtain ⟨O⟩ := exists_graphOrientation G
-    let b := fundamentalCycle_basis O hTG hT
+    let b := fundamentalCycleBasis O hTG hT
     let cC : circulationSubmodule O :=
       ⟨walkCirculation O C, (mem_circulationSubmodule O).mpr (walkCirculation_isCirculation O C)⟩
     have hrepr : cC = ∑ e : NonTreeArc O T, (b.repr cC e) • b e := (b.sum_repr cC).symm
     have hval : walkCirculation O C =
         ∑ e : NonTreeArc O T, (b.repr cC e) • fundamentalCycleVec O hTG hT e := by
       have hcoe := congrArg Subtype.val hrepr
-      simpa only [cC, Submodule.coe_sum, Submodule.coe_smul_of_tower, b, fundamentalCycle_basis,
+      simpa only [cC, Submodule.coe_sum, Submodule.coe_smul_of_tower, b, fundamentalCycleBasis,
         Module.Basis.mk_apply] using hcoe
     rw [walkClassSum_eq_circulationClassEval O ρ r C, hval, circulationClassEval_sum]
     apply Finset.sum_eq_zero
@@ -889,6 +906,7 @@ variable {V : Type*}
 
 /-- The tree potential $z_r(v) = \sum_{(a, b) \in r \cap W} (\rho(b) - \rho(a))$ where $W$ is
 the unique path from the fixed root $w_0$ to $v$ in the spanning tree $T$. -/
+@[nolint defsWithUnderscore]
 noncomputable def treePotential {G T : SimpleGraph V} (hTG : T ≤ G) (hT : T.IsTree)
     (ρ : V → EuclideanSpace ℝ (Fin 2)) (w₀ : V) (r : APClass G) (v : V) :
     EuclideanSpace ℝ (Fin 2) :=

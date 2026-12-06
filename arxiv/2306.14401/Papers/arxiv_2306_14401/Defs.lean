@@ -30,10 +30,10 @@ This module formalizes Section 2 ("Notation") of Butler, Sasao, and Nagayama (`a
   (`isSymmetric_iff_isPermSymmetric`).
 * **Example 2.1 (`TOC_Submitted.tex:92-94`)**: the 2-variable AND function `and2` ($f_1 = x_1 x_2$)
   is symmetric (`isPermSymmetric_and2`, `isSymmetric_and2`).
-* **Definition 2.2 (`\label{sensitivity1}`, `TOC_Submitted.tex:96-101`)**: Hamming-distance-1
-  neighbors (`IsNeighbor`, `neighbors`), pointwise neighbor sensitivity `neighborSensitivityAt`
-  ($s(f, \vec x)$), global neighbor sensitivity `neighborSensitivity` ($s(f)$), and exact equality
-  with `Cslib.BitString.sensitivityAt` and `Cslib.BitString.sensitivity`.
+* **Definition 2.2 (`TOC_Submitted.tex:96-101`)**: Hamming-distance-1 neighbors (`IsNeighbor`,
+  `neighbors`), pointwise neighbor sensitivity `neighborSensitivityAt` ($s(f, \vec x)$), global
+  neighbor sensitivity `neighborSensitivity` ($s(f)$), and exact equality with
+  `Cslib.BitString.sensitivityAt` and `Cslib.BitString.sensitivity`.
 * **Example 2.2 (`TOC_Submitted.tex:103-105`)**: for `and2` at input `11` (`ones2`),
   $s(f_1, 11) = 2$ and $s(f_1) = 2$.
 -/
@@ -240,5 +240,10 @@ public abbrev compositionOf {n : ℕ} (f : Cslib.BooleanFunction n) : Compositio
 /-- Smallest summand of a composition of $n + 1$ (`TOC_Submitted.tex:162`). -/
 public abbrev minSummand {n : ℕ} (c : Composition (n + 1)) : ℕ :=
   PaperLib.Enumerative.Composition.minPart c
+
+attribute [nolint defsWithUnderscore]
+  InputVector BooleanFn IsPermSymmetric IsSymmetric and2 IsNeighbor neighbors
+  neighborSensitivityAt neighborSensitivity ones2 compactTruthTable ofCompactTruthTable
+  compositionOf minSummand
 
 end Papers.arxiv_2306_14401

@@ -26,42 +26,33 @@ Core mathematical definitions and operators for Giacomo Albi, Elisa Calzola, and
 
 ## Main declarations
 
-* `Papers.«arxiv-2307.00906».valueFun`, `rescaledValueFun`, `degenerateValueFun`:
+* `Papers.arxiv_2307_00906.valueFun`, `rescaledValueFun`, `degenerateValueFun`:
   prospect-theory value functions $\Psi_\delta(s)$, $\Psi_\delta^\epsilon(s)$, and
   $\Psi_0^\epsilon(s)$ governing social-contact acquisition and loss.
-* `Papers.«arxiv-2307.00906».contactPost`, `rescaledContactPost`, `contactNoiseBound`:
+* `Papers.arxiv_2307_00906.contactPost`, `rescaledContactPost`, `contactNoiseBound`:
   microscopic post-interaction contact count and uniform fluctuation bound.
-* `Papers.«arxiv-2307.00906».amorosoProfile`, `logNormalContactDensity`, `logNormalContactMeasure`:
+* `Papers.arxiv_2307_00906.amorosoProfile`, `logNormalContactDensity`, `logNormalContactMeasure`:
   stationary Amoroso ($\delta > 0$) and log-normal ($\delta = 0$) contact distributions on
   canonical `TauCeti.Probability` carriers.
-* `Papers.«arxiv-2307.00906».opinionPost`, `opinionPostPartner`, `propensitySup`, `propensityInf`,
+* `Papers.arxiv_2307_00906.opinionPost`, `opinionPostPartner`, `propensitySup`, `propensityInf`,
   `diffusionMargin`: microscopic binary opinion interaction rules and uniform bound quantities.
-* `Papers.«arxiv-2307.00906».nonlocalOpinionDrift`, `jointFokkerPlanckWeakMainRHS`,
+* `Papers.arxiv_2307_00906.nonlocalOpinionDrift`, `jointFokkerPlanckWeakMainRHS`,
   `jointFokkerPlanckStrongRHS`, `steadyOpinionDensity`: nonlocal drift, coupled Fokker–Planck
   operators, and exact stationary opinion density $g_\infty(v)$.
-* `Papers.«arxiv-2307.00906».factoredPropensity`, `boundedConfidenceIndicator`,
+* `Papers.arxiv_2307_00906.factoredPropensity`, `boundedConfidenceIndicator`,
   `quadraticContactWeight`, `heterogeneousConfidenceBound`, `sznajdOpinionFactor`,
   `sznajdContactWeight`, `parametricPropensity`, `parametricDiffusion`: social-media interaction
   kernels for bounded-confidence, heterogeneous, Sznajd-type, and calibrated dynamics.
-* `Papers.«arxiv-2307.00906».dsmcDensityStep`, `empiricalWassersteinDiscrepancy`,
+* `Papers.arxiv_2307_00906.dsmcDensityStep`, `empiricalWassersteinDiscrepancy`,
   `sortedSampleDiscrepancy`, `lpOpinionDiscrepancy`, `multiTimeCalibrationLoss`: asymptotic
   particle-scheme step and empirical Wasserstein / $L^p$ calibration functionals.
 
 ## Source correspondence
 
-* Section 2 (`\label{know5}`, `\label{kinetic_model}`): `\label{k1}`, `\label{eq:vf}`,
-  `\label{eq:psibounds}`, `\label{k1eps}`, `\label{eq:vfeps}`, `\label{eq:ble}`,
-  `\label{eq:boundeta}`, `\label{eq:ck}`, `\label{eq:fp}`, `\label{eq:fpstrong}`,
-  `\label{eq:stat_state}`, `\label{eq:equi}`, `\label{eq:vf0}`, `\label{eq:fpcon0}`,
-  `\label{eq:fpstrongcon0}`, `\label{eq:logn}`.
-* Section 3 (`\label{model}`, `\label{FPdes}`): `\label{eq.trules}`, `\label{kine-ww}`,
-  `\label{bounds}`, `\label{bounds2}`, `\label{eq:valuenew}`, `\label{eq:weakfp}`,
-  `\label{eq:phi}`, `\label{fpeq}`, `\label{eq:perg}`, `\label{eq:perh}`, `\label{eq:ginf}`.
-* Section 4 (`\label{nume}`): `\label{eq:kernel}`, `\label{eq:kernels}`, `\label{eq:hetconf}`,
-  `\label{eq:subkern}` (`\label{eq:kernel_par}`, `\label{eq:H}`, `\label{eq:delta}`,
-  `\label{eq:K}`).
-* Section 6 (`\label{sec:appendix}`): `\label{eq:dsmc}`, `\label{eq:wass_1db}`,
-  `\label{eq:wass_1d}`, `\label{eq:wass_1dc}`.
+* Section 2 (`arxiv_v2.tex:149-357`): Eqs. (2.1)–(2.22).
+* Section 3 (`arxiv_v2.tex:358-612`): Eqs. (3.23)–(3.44).
+* Section 4 (`arxiv_v2.tex:613-921`): social-network interaction kernels and test cases.
+* Section 6 (`arxiv_v2.tex:937-1035`): Appendix DSMC scheme and Wasserstein / $L^p$ metrics.
 -/
 
 public section

@@ -49,7 +49,7 @@ in Section 4 of Bakhyt Aitzhanova, Leonid Makar-Limanov, and Ualbai Umirbaev,
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2307_07823
 

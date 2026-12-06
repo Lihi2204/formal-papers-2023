@@ -37,7 +37,7 @@ Row 2 (`X ^ 3 - 2` magnified by `X ^ 3 - 3 * X - 1`) in M. Krithika and P. Vanch
 
 ## Main declarations
 
-- `Papers.«arxiv-2310.13880».linearDisjoint_iff_tower`: Lemma 1 (`\label{jacobson}`), Jacobson's
+- `Papers.«arxiv-2310.13880».linearDisjoint_iff_tower`: Lemma 1 (`lines 240–266`), Jacobson's
   tower characterization of linear disjointness.
 - `Papers.«arxiv-2310.13880».cluster_magnification_of_primitive_sum`,
   `Papers.«arxiv-2310.13880».exists_primitive_sum_cluster_magnification`: Section 3.1
@@ -45,7 +45,7 @@ Row 2 (`X ^ 3 - 2` magnified by `X ^ 3 - 3 * X - 1`) in M. Krithika and P. Vanch
   primitive sum generation, exact degree `n * d`, and exact cluster size `r * d`).
 - `Papers.«arxiv-2310.13880».exists_irreducible_cluster_magnification`,
   `Papers.«arxiv-2310.13880».exists_irreducible_cluster_magnification_of_splits`: Theorem 1
-  (`\label{algorithm}`), cluster magnification over an infinite perfect field.
+  (`lines 132–140`), cluster magnification over a perfect field.
 - `Papers.«arxiv-2310.13880».extensionClusterSize_sup_of_linearDisjoint`: Section 4 compositum
   cluster size formula `extensionClusterSize K ↥(L ⊔ F) = extensionClusterSize K L * [F : K]`.
 - `Papers.«arxiv-2310.13880».irreducible_X_pow_sub_C_prime`,
@@ -62,10 +62,10 @@ Row 2 (`X ^ 3 - 2` magnified by `X ^ 3 - 3 * X - 1`) in M. Krithika and P. Vanch
 - `main.tex` (`lines 1–626`):
   - Introduction benchmark (`lines 69–71`): `irreducible_X_pow_sub_C_prime`,
     `polyClusterSize_X_pow_sub_C_prime_of_odd`.
-  - Theorem 1 (`\label{algorithm}`, `lines 132–140`):
+  - Theorem 1 (`lines 132–140`):
     `exists_irreducible_cluster_magnification`,
     `exists_irreducible_cluster_magnification_of_splits`.
-  - Lemma 1 (`\label{jacobson}`, `lines 240–266`): `linearDisjoint_iff_tower`.
+  - Lemma 1 (`lines 240–266`): `linearDisjoint_iff_tower`.
   - Section 3.1 (`lines 309–401`): `cluster_magnification_of_primitive_sum`,
     `exists_primitive_sum_cluster_magnification`.
   - Section 4 (`lines 515–529`): `extensionClusterSize_sup_of_linearDisjoint`.
@@ -488,45 +488,6 @@ theorem exists_primitive_sum_cluster_magnification [PerfectField K] [Infinite K]
     cluster_magnification_of_primitive_sum hf hspl hα hLD hβ_adj hprim
   exact ⟨β, hβ_mem, hβ_adj, hprim, hdeg, hpoly⟩
 
-/-- Given an irreducible polynomial `f : K[X]` splitting in `E / K` over an infinite perfect
-field `K` and a finite Galois extension `L / K` inside `E` linearly disjoint from
-`K_f = K(rootSet f)`, there exists an irreducible `g : K[X]` of degree `f.natDegree * [L : K]`
-and polynomial cluster size `polyClusterSize K f * [L : K]`. -/
-theorem exists_irreducible_cluster_magnification_of_splits [PerfectField K] [Infinite K]
-    {f : K[X]} (hf : Irreducible f)
-    (hspl : (f.map (algebraMap K E)).Splits)
-    {L : IntermediateField K E} [FiniteDimensional K L] [IsGalois K L]
-    (hLD : (IntermediateField.adjoin K (f.rootSet E)).LinearDisjoint L) :
-    ∃ g : K[X], Irreducible g ∧ g.natDegree = f.natDegree * Module.finrank K L ∧
-      polyClusterSize K g = polyClusterSize K f * Module.finrank K L := by
-  have hpos : 0 < Fintype.card (f.rootSet E) := by
-    rw [Polynomial.card_rootSet_eq_natDegree (PerfectField.separable_of_irreducible hf) hspl]
-    exact hf.natDegree_pos
-  obtain ⟨⟨α, hα_root⟩⟩ := Fintype.card_pos_iff.mp hpos
-  have hα : aeval α f = 0 := (mem_rootSet.mp hα_root).2
-  obtain ⟨β, hβ_mem, _, hprim, hdeg, hpoly⟩ :=
-    exists_primitive_sum_cluster_magnification hf hspl hα hLD
-  have hα_int : IsIntegral K α := isAlgebraic_iff_isIntegral.mp ⟨f, hf.ne_zero, hα⟩
-  have hβ_int : IsIntegral K β := (IsGalois.integral K (⟨β, hβ_mem⟩ : L)).map L.val
-  exact ⟨minpoly K (α + β), minpoly.irreducible (hα_int.add hβ_int), hdeg, hpoly⟩
-
-/-- Given an irreducible polynomial `f : K[X]` over an infinite perfect field `K`, its splitting
-field `K_f ≤ E`, and a finite Galois extension `L / K` inside `E` linearly disjoint from `K_f`,
-there exists an irreducible `g : K[X]` of degree `f.natDegree * [L : K]` and polynomial cluster
-size `polyClusterSize K f * [L : K]`. -/
-theorem exists_irreducible_cluster_magnification [PerfectField K] [Infinite K]
-    {f : K[X]} (hf : Irreducible f)
-    {Kf L : IntermediateField K E} [IsSplittingField K Kf f]
-    [FiniteDimensional K L] [IsGalois K L] (hLD : Kf.LinearDisjoint L) :
-    ∃ g : K[X], Irreducible g ∧ g.natDegree = f.natDegree * Module.finrank K L ∧
-      polyClusterSize K g = polyClusterSize K f * Module.finrank K L := by
-  obtain ⟨hspl_Kf, hKf_eq⟩ := (IntermediateField.isSplittingField_iff (p := f) (K := K) (F := Kf)
-    (L := E)).mp inferInstance
-  have hspl_E : (f.map (algebraMap K E)).Splits := by
-    simpa [Polynomial.map_map] using hspl_Kf.map Kf.val.toRingHom
-  have hLD' : (IntermediateField.adjoin K (f.rootSet E)).LinearDisjoint L := hKf_eq ▸ hLD
-  exact exists_irreducible_cluster_magnification_of_splits hf hspl_E hLD'
-
 end Section31
 
 end ClusterMagnification
@@ -569,6 +530,16 @@ theorem finrank_sup_eq_mul_of_normalClosure_linearDisjoint {K E : Type*} [Field 
     Module.finrank K ↥(L ⊔ F) = Module.finrank K L * Module.finrank K F :=
   (hLD.of_le_left (IntermediateField.le_normalClosure L)).finrank_sup
 
+private def equivComap {K E : Type*} [Field K] [Field E] [Algebra K E]
+    {L M : IntermediateField K E} (hLM : L ≤ M) : L ≃ₐ[K] L.comap M.val where
+  toFun x := ⟨⟨x.1, hLM x.2⟩, x.2⟩
+  invFun x := ⟨x.1.1, x.2⟩
+  left_inv _ := rfl
+  right_inv _ := rfl
+  map_mul' _ _ := rfl
+  map_add' _ _ := rfl
+  commutes' _ := rfl
+
 /-- If `L / K` is a finite separable extension inside a normal extension `E / K` and `F / K` is a
 finite Galois extension linearly disjoint from the normal closure `normalClosure K L E`, then
 `extensionClusterSize K ↥(L ⊔ F) = extensionClusterSize K L * [F : K]`. -/
@@ -590,22 +561,8 @@ theorem extensionClusterSize_sup_of_linearDisjoint {K E : Type*} [Field K] [Fiel
   have hLFM_le : L ⊔ F ≤ M := sup_le (hLN_le.trans le_sup_left) le_sup_right
   let LN : IntermediateField K N := L.comap N.val
   let LFM : IntermediateField K M := (L ⊔ F).comap M.val
-  let eL : L ≃ₐ[K] LN :=
-    { toFun := fun x ↦ ⟨⟨x.1, hLN_le x.2⟩, x.2⟩
-      invFun := fun x ↦ ⟨x.1.1, x.2⟩
-      left_inv := fun _ ↦ rfl
-      right_inv := fun _ ↦ rfl
-      map_mul' := fun _ _ ↦ rfl
-      map_add' := fun _ _ ↦ rfl
-      commutes' := fun _ ↦ rfl }
-  let eLF : ↥(L ⊔ F) ≃ₐ[K] LFM :=
-    { toFun := fun x ↦ ⟨⟨x.1, hLFM_le x.2⟩, x.2⟩
-      invFun := fun x ↦ ⟨x.1.1, x.2⟩
-      left_inv := fun _ ↦ rfl
-      right_inv := fun _ ↦ rfl
-      map_mul' := fun _ _ ↦ rfl
-      map_add' := fun _ _ ↦ rfl
-      commutes' := fun _ ↦ rfl }
+  let eL : L ≃ₐ[K] LN := equivComap hLN_le
+  let eLF : ↥(L ⊔ F) ≃ₐ[K] LFM := equivComap hLFM_le
   have h_inf_bot : N ⊓ F = ⊥ := hLD.inf_eq_bot
   have h_top : galSupInfSubgroup N F = ⊤ := by
     rw [eq_top_iff]
@@ -697,6 +654,142 @@ theorem extensionClusterSize_sup_of_linearDisjoint {K E : Type*} [Field K] [Fiel
     IsGalois.card_aut_eq_finrank K F]
 
 end SectionFour
+
+section TheoremOne
+
+variable {K E : Type*} [Field K] [Field E] [Algebra K E]
+
+/-- Given an irreducible polynomial `f : K[X]` splitting in `E / K` over a perfect field `K` and
+a finite Galois extension `L / K` inside `E` linearly disjoint from `K_f = K(rootSet f)`, there
+exists an irreducible `g : K[X]` of degree `f.natDegree * [L : K]` and polynomial cluster size
+`polyClusterSize K f * [L : K]`. -/
+theorem exists_irreducible_cluster_magnification_of_splits [PerfectField K]
+    {f : K[X]} (hf : Irreducible f)
+    (hspl : (f.map (algebraMap K E)).Splits)
+    {L : IntermediateField K E} [FiniteDimensional K L] [IsGalois K L]
+    (hLD : (IntermediateField.adjoin K (f.rootSet E)).LinearDisjoint L) :
+    ∃ g : K[X], Irreducible g ∧ g.natDegree = f.natDegree * Module.finrank K L ∧
+      polyClusterSize K g = polyClusterSize K f * Module.finrank K L := by
+  classical
+  have hsep_f : f.Separable := PerfectField.separable_of_irreducible hf
+  have hpos : 0 < Fintype.card (f.rootSet E) := by
+    rw [Polynomial.card_rootSet_eq_natDegree hsep_f hspl]
+    exact hf.natDegree_pos
+  obtain ⟨⟨α, hα_root⟩⟩ := Fintype.card_pos_iff.mp hpos
+  have hα : aeval α f = 0 := (mem_rootSet.mp hα_root).2
+  have hα_int : IsIntegral K α := isAlgebraic_iff_isIntegral.mp ⟨f, hf.ne_zero, hα⟩
+  let Kf : IntermediateField K E := IntermediateField.adjoin K (f.rootSet E)
+  have : IsSplittingField K Kf f := IntermediateField.adjoin_rootSet_isSplittingField hspl
+  have : Normal K Kf := Normal.of_isSplittingField f
+  have : FiniteDimensional K Kf := Polynomial.IsSplittingField.finiteDimensional Kf f
+  have : Algebra.IsSeparable K Kf := Algebra.IsAlgebraic.isSeparable_of_perfectField
+  have : IsGalois K Kf := { }
+  let M : IntermediateField K E := Kf ⊔ L
+  have : Normal K M := IntermediateField.normal_sup K E Kf L
+  have : FiniteDimensional K M := IntermediateField.finiteDimensional_sup Kf L
+  have : Algebra.IsSeparable K M := IntermediateField.isSeparable_sup K E Kf L
+  have : IsGalois K M := { }
+  have hα_Kf : α ∈ Kf := subset_adjoin K (f.rootSet E) hα_root
+  let Kα : IntermediateField K E := K⟮α⟯
+  have hKα_Kf : Kα ≤ Kf := adjoin_simple_le_iff.mpr hα_Kf
+  have hKαM_le : Kα ≤ M := hKα_Kf.trans le_sup_left
+  let KαM : IntermediateField K M := Kα.comap M.val
+  let KfM : IntermediateField K M := Kf.comap M.val
+  let LM : IntermediateField K M := L.comap M.val
+  let eKα : Kα ≃ₐ[K] KαM := equivComap hKαM_le
+  let eKf : Kf ≃ₐ[K] KfM := equivComap (le_sup_left : Kf ≤ M)
+  let eL : L ≃ₐ[K] LM := equivComap (le_sup_right : L ≤ M)
+  have hNorm : Normal K KfM := Normal.of_algEquiv eKf
+  have : FiniteDimensional K Kα := adjoin.finiteDimensional hα_int
+  have : FiniteDimensional K KαM := eKα.toLinearEquiv.finiteDimensional
+  have : Algebra.IsSeparable K KαM := Algebra.IsAlgebraic.isSeparable_of_perfectField
+  have : FiniteDimensional K LM := eL.toLinearEquiv.finiteDimensional
+  have : IsGalois K LM := IsGalois.of_algEquiv eL
+  have hnorm_le : normalClosure K KαM M ≤ KfM := by
+    rw [normalClosure_def, iSup_le_iff]
+    rintro σ _ ⟨x, rfl⟩
+    have hxKf : (x : M) ∈ KfM := hKα_Kf x.2
+    let xKf : KfM := ⟨x.1, hxKf⟩
+    have hspl_KfM : ((minpoly K xKf).map (algebraMap K KfM)).Splits := hNorm.splits xKf
+    have hroot_M : σ x ∈ (minpoly K xKf).rootSet M := by
+      have hx_aeval : aeval x (minpoly K xKf) = 0 := by
+        apply KαM.val.injective
+        change KαM.val (aeval x (minpoly K xKf)) = KαM.val 0
+        rw [← aeval_algHom_apply KαM.val x, map_zero]
+        change aeval (KfM.val xKf) (minpoly K xKf) = 0
+        rw [aeval_algHom_apply KfM.val xKf, minpoly.aeval K xKf, map_zero]
+      rw [mem_rootSet_of_ne (minpoly.ne_zero (Algebra.IsIntegral.isIntegral xKf)),
+        aeval_algHom_apply σ x, hx_aeval, map_zero]
+    rw [← hspl_KfM.image_rootSet KfM.val] at hroot_M
+    obtain ⟨y, _, hy⟩ := hroot_M
+    exact hy ▸ y.2
+  have hLD_M : KfM.LinearDisjoint LM := by
+    let b := Basis.ofVectorSpace K LM
+    refine IntermediateField.LinearDisjoint.of_basis_right b ?_
+    have h_li_L : LinearIndependent K (eL.symm ∘ b) :=
+      (b.map eL.symm.toLinearEquiv).linearIndependent
+    have h_li_E := hLD.linearIndependent_right h_li_L
+    rw [linearIndependent_iff'] at h_li_E ⊢
+    intro s c hc i hi
+    have hc_E : ∑ j ∈ s, eKf.symm (c j) • ((L.val ∘ (eL.symm ∘ b)) j) = 0 := by
+      have hval := congrArg M.val hc
+      rw [map_sum, map_zero] at hval
+      simpa [Algebra.smul_def, eKf, eL, equivComap] using hval
+    have hzero := h_li_E s (fun j ↦ eKf.symm (c j)) hc_E i hi
+    exact eKf.symm.injective (hzero.trans (map_zero eKf.symm).symm)
+  have hLD_norm : (normalClosure K KαM M).LinearDisjoint LM := hLD_M.of_le_left hnorm_le
+  have : FiniteDimensional K ↥(KαM ⊔ LM) := IntermediateField.finiteDimensional_sup KαM LM
+  have : Algebra.IsSeparable K ↥(KαM ⊔ LM) := Algebra.IsAlgebraic.isSeparable_of_perfectField
+  obtain ⟨γ, hγ⟩ := Field.exists_primitive_element K ↥(KαM ⊔ LM)
+  let g : K[X] := minpoly K γ
+  have hg_irr : Irreducible g := minpoly.irreducible (Algebra.IsIntegral.isIntegral γ)
+  have hfin_α : Module.finrank K Kα = f.natDegree := by
+    rw [adjoin.finrank hα_int, natDegree_minpoly_eq_of_irreducible hf hα]
+  have hg_deg : g.natDegree = f.natDegree * Module.finrank K L := by
+    rw [← adjoin.finrank (Algebra.IsIntegral.isIntegral γ), hγ,
+      IntermediateField.topEquiv.toLinearEquiv.finrank_eq,
+      finrank_sup_eq_mul_of_normalClosure_linearDisjoint KαM LM hLD_norm,
+      ← eKα.toLinearEquiv.finrank_eq, hfin_α, ← eL.toLinearEquiv.finrank_eq]
+  have hα_Kα_prim : K⟮(⟨α, mem_adjoin_simple_self K α⟩ : Kα)⟯ = ⊤ := by
+    rw [eq_top_iff]
+    intro x _
+    have hx_mem : (x : E) ∈ K⟮α⟯ := x.2
+    have hmap : (K⟮(⟨α, mem_adjoin_simple_self K α⟩ : Kα)⟯).map Kα.val = K⟮α⟯ := by
+      rw [adjoin_map, Set.image_singleton]
+      rfl
+    have hx_in : (x : E) ∈ (K⟮(⟨α, mem_adjoin_simple_self K α⟩ : Kα)⟯).map Kα.val :=
+      hmap ▸ hx_mem
+    obtain ⟨y, hy, hyx⟩ := hx_in
+    exact Kα.val.injective hyx ▸ hy
+  have hmin_α : minpoly K (⟨α, mem_adjoin_simple_self K α⟩ : Kα) = minpoly K α :=
+    (minpoly.algHom_eq Kα.val Kα.val.injective ⟨α, mem_adjoin_simple_self K α⟩).symm
+  have hcs_Kα : extensionClusterSize K Kα = polyClusterSize K f := by
+    rw [extensionClusterSize_eq_polyClusterSize_minpoly hα_Kα_prim, hmin_α,
+      polyClusterSize_minpoly_eq_of_irreducible hf hα hspl]
+  have hg_pcs : polyClusterSize K g = polyClusterSize K f * Module.finrank K L := by
+    rw [← extensionClusterSize_eq_polyClusterSize_minpoly hγ,
+      extensionClusterSize_sup_of_linearDisjoint KαM LM hLD_norm,
+      ← extensionClusterSize_algEquiv eKα, hcs_Kα, ← eL.toLinearEquiv.finrank_eq]
+  exact ⟨g, hg_irr, hg_deg, hg_pcs⟩
+
+/-- Given an irreducible polynomial `f : K[X]` over a perfect field `K`, its splitting field
+`K_f ≤ E`, and a finite Galois extension `L / K` inside `E` linearly disjoint from `K_f`, there
+exists an irreducible `g : K[X]` of degree `f.natDegree * [L : K]` and polynomial cluster size
+`polyClusterSize K f * [L : K]`. -/
+theorem exists_irreducible_cluster_magnification [PerfectField K]
+    {f : K[X]} (hf : Irreducible f)
+    {Kf L : IntermediateField K E} [IsSplittingField K Kf f]
+    [FiniteDimensional K L] [IsGalois K L] (hLD : Kf.LinearDisjoint L) :
+    ∃ g : K[X], Irreducible g ∧ g.natDegree = f.natDegree * Module.finrank K L ∧
+      polyClusterSize K g = polyClusterSize K f * Module.finrank K L := by
+  obtain ⟨hspl_Kf, hKf_eq⟩ := (IntermediateField.isSplittingField_iff (p := f) (K := K) (F := Kf)
+    (L := E)).mp inferInstance
+  have hspl_E : (f.map (algebraMap K E)).Splits := by
+    simpa [Polynomial.map_map] using hspl_Kf.map Kf.val.toRingHom
+  have hLD' : (IntermediateField.adjoin K (f.rootSet E)).LinearDisjoint L := hKf_eq ▸ hLD
+  exact exists_irreducible_cluster_magnification_of_splits hf hspl_E hLD'
+
+end TheoremOne
 
 section Benchmarks
 
@@ -792,6 +885,7 @@ theorem polyClusterSize_X_pow_sub_C_prime_of_odd {n p : ℕ} (hn : Odd n) [hp : 
 
 /-- Explicit degree-9 polynomial `X ^ 9 - 9 * X ^ 7 - 9 * X ^ 6 + 27 * X ^ 5 - 54 * X ^ 3 -
 81 * X ^ 2 + 81 * X + 27 : ℚ[X]`, obtained by magnifying `X ^ 3 - 2` by `X ^ 3 - 3 * X - 1`. -/
+@[nolint defsWithUnderscore]
 def magnifiedCubicRow2Poly : ℚ[X] :=
   X ^ 9 - 9 * X ^ 7 - 9 * X ^ 6 + 27 * X ^ 5 - 54 * X ^ 3 - 81 * X ^ 2 + 81 * X + 27
 
@@ -881,14 +975,7 @@ private lemma linearDisjoint_cubic_row2 :
         IntermediateField.eq_of_le_of_finrank_le inf_le_left (by rw [h3, hfin_L])
       exact hinf_eq ▸ inf_le_right
     let L' : IntermediateField ℚ Kf := L.comap Kf.val
-    let eL : L ≃ₐ[ℚ] L' :=
-      { toFun := fun x ↦ ⟨⟨x.1, hL_le x.2⟩, x.2⟩
-        invFun := fun x ↦ ⟨x.1.1, x.2⟩
-        left_inv := fun _ ↦ rfl
-        right_inv := fun _ ↦ rfl
-        map_mul' := fun _ _ ↦ rfl
-        map_add' := fun _ _ ↦ rfl
-        commutes' := fun _ ↦ rfl }
+    let eL : L ≃ₐ[ℚ] L' := equivComap hL_le
     have : IsGalois ℚ L' := (AlgEquiv.transfer_galois eL).mp inferInstance
     have hfin_L' : Module.finrank ℚ L' = 3 := by
       rw [← eL.toLinearEquiv.finrank_eq, hfin_L]

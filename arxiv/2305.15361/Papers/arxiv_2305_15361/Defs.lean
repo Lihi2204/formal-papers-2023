@@ -21,8 +21,9 @@ Polanco's *Decomposition of Beatty and Complementary Sequences* (`arXiv:2305.153
 
 - Complementary subsets $A, B \subseteq \mathbb{N}$ partitioning $\mathbb{N}_{>0}$, together with
   open and half-open interval counting functions `countBetween` and `countHalfOpen`.
-- The positive-integer minimum excludant `mexPos` and the $k$-skipping minimum excludant
-  `mexPosK` (selecting the $(k + 1)$-st smallest positive integer excluded from a finite set).
+- The positive-integer minimum excludant `mexPos` / `mexPosSet` and the $k$-skipping minimum
+  excludant `mexPosK` / `mexPosKSet` (selecting the $(k + 1)$-st smallest positive integer
+  excluded from a `Finset ℕ` or arbitrary `Set ℕ`).
 - The Minimum Excluded (MEX) algorithm (`mexPair`, `mexSeqA`, `mexSeqB`) and verification of the
   first five Wythoff rows (`wythoff_mex_table_values`).
 - The Minimum Excluded with Skipping (MES) algorithm (`mesPair`, `mesSeqA`, `mesSeqB`, `mesSetA`,
@@ -39,6 +40,11 @@ Polanco's *Decomposition of Beatty and Complementary Sequences* (`arXiv:2305.153
   `Papers.arxiv_2305_15361.card_excluded_Ico_mexPosK`,
   `Papers.arxiv_2305_15361.mexPosK_eq_iff`,
   `Papers.arxiv_2305_15361.mexPosK_three_evens_witness`
+- `Papers.arxiv_2305_15361.mexPosSet`, `Papers.arxiv_2305_15361.mexPosKSet`,
+  `Papers.arxiv_2305_15361.mexPosSet_coe_finset`,
+  `Papers.arxiv_2305_15361.mexPosKSet_coe_finset`,
+  `Papers.arxiv_2305_15361.mexPosKSet_eq_iff_of_pos`,
+  `Papers.arxiv_2305_15361.mexPosKSet_three_evens_infinite_witness`
 - `Papers.arxiv_2305_15361.mexPair`, `Papers.arxiv_2305_15361.mexSeqA`,
   `Papers.arxiv_2305_15361.mexSeqB`, `Papers.arxiv_2305_15361.wythoff_mex_table_values`
 - `Papers.arxiv_2305_15361.mesPair`, `Papers.arxiv_2305_15361.mesSeqA`,
@@ -53,20 +59,26 @@ Polanco's *Decomposition of Beatty and Complementary Sequences* (`arXiv:2305.153
 
 - `main.tex` (Section 1, lines 127–129; Section 4, line 405):
   complementary sets of positive integers and interval counting functions.
-- Definition `\label{definitionmex}` and Section 3 (line 248, Example at line 251): `mexPos`,
-  `mexPosK`, and the witness $\mathrm{mex}_3(\{2, 4, 6, 8\}) = 7$.
-- Section 3 (line 219) and Table `\label{messtable4}`: MEX algorithm and Wythoff table values.
-- Section 3 (line 260) and Definition `\label{mescountingsequence}`: MES algorithm and auxiliary
-  sequence $R$.
-- Definitions `\label{sortjoin}` and Section 3 (line 381): $1$-indexed sortjoin
+- Definition 3.1 (Section 3, line 205), Definition 3.3 (line 247), and Example 1 (line 251):
+  `mexPos`, `mexPosK`, `mexPosSet`, `mexPosKSet`, the finite witness
+  $\mathrm{mex}_3(\{2, 4, 6, 8\}) = 7$, and the infinite witness
+  $\mathrm{mex}_3(\{2, 4, 6, 8, \dots\}) = 7$.
+- Definition 3.2 (line 219) and Table 1 (line 229): MEX algorithm and Wythoff table values.
+- Definition 3.4 (line 260) and Definition 3.7 (line 386): MES algorithm and
+  auxiliary sequence $R$.
+- Definition 3.5 (line 371) and Definition 3.6 (line 380): $1$-indexed sortjoin
   $D \star \mathbb{Z}_0^{k - 1}$ and defining sequences.
 
 ## Formalization Notes
 
-None in this definitions module.
+- `mexPosSet` and `mexPosKSet` formalize Definitions 3.1 and 3.3 directly on arbitrary sets
+  $S \subseteq \mathbb{N}$ (including infinite sets such as $\{2, 4, 6, 8, \dots\}$ in Example 1,
+  verified in `mexPosKSet_three_evens_infinite_witness`), while `mexPos` and `mexPosK` provide the
+  matching computable `Finset ℕ` definitions used by the MEX/MES algorithms and agree on coerced
+  finite sets (`mexPosSet_coe_finset`, `mexPosKSet_coe_finset`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2305_15361
 
@@ -83,21 +95,21 @@ section ComplementarySets
 
 /-- Two subsets $A, B \subseteq \mathbb{N}$ are complementary sets of positive integers if they are
 disjoint and their union is $\mathbb{N}_{>0} = \{n \in \mathbb{N} : n > 0\}$. -/
-def IsComplementarySets (A B : Set ℕ) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsComplementarySets (A B : Set ℕ) : Prop :=
   Disjoint A B ∧ A ∪ B = Set.Ioi 0
 
 theorem isComplementarySets_iff (A B : Set ℕ) :
     IsComplementarySets A B ↔ Disjoint A B ∧ A ∪ B = Set.Ioi 0 := Iff.rfl
 
 /-- Number of elements of $S \subseteq \mathbb{N}$ in the open integer interval $(u, v)$. -/
-noncomputable def countBetween (S : Set ℕ) (u v : ℕ) : ℕ :=
+@[expose, nolint defsWithUnderscore] noncomputable def countBetween (S : Set ℕ) (u v : ℕ) : ℕ :=
   Set.ncard (S ∩ Set.Ioo u v)
 
 theorem countBetween_def (S : Set ℕ) (u v : ℕ) :
     countBetween S u v = Set.ncard (S ∩ Set.Ioo u v) := rfl
 
 /-- Number of elements of $S \subseteq \mathbb{N}$ in the half-open integer interval $(u, v]$. -/
-noncomputable def countHalfOpen (S : Set ℕ) (u v : ℕ) : ℕ :=
+@[expose, nolint defsWithUnderscore] noncomputable def countHalfOpen (S : Set ℕ) (u v : ℕ) : ℕ :=
   Set.ncard (S ∩ Set.Ioc u v)
 
 theorem countHalfOpen_def (S : Set ℕ) (u v : ℕ) :
@@ -144,7 +156,7 @@ section MexPos
 
 /-- The positive-integer minimum excludant $\mathrm{mex}(S)$ of a finite set $S \subset \mathbb{N}$:
 the smallest positive integer not belonging to $S$. -/
-def mexPos (S : Finset ℕ) : ℕ :=
+@[expose, nolint defsWithUnderscore] def mexPos (S : Finset ℕ) : ℕ :=
   Nat.mexGap 1 (insert 0 S)
 
 theorem mexPos_def (S : Finset ℕ) : mexPos S = Nat.mexGap 1 (insert 0 S) := rfl
@@ -201,7 +213,7 @@ private lemma mexPos_eq_of_Ico_subset {S : Finset ℕ} {t : ℕ} (ht0 : 0 < t) (
 
 /-- The $k$-skipping positive-integer minimum excludant $\mathrm{mex}_k(S)$: the $(k + 1)$-st
 smallest positive integer not belonging to $S$. -/
-def mexPosK : ℕ → Finset ℕ → ℕ
+@[expose, nolint defsWithUnderscore] def mexPosK : ℕ → Finset ℕ → ℕ
   | 0, S => mexPos S
   | k + 1, S => mexPosK k (insert (mexPos S) S)
 
@@ -303,6 +315,266 @@ theorem mexPosK_three_evens_witness : mexPosK 3 {2, 4, 6, 8} = 7 := by
   rw [mexPosK_eq_iff]
   exact ⟨by omega, by decide, by decide⟩
 
+/-- The positive-integer minimum excludant $\mathrm{mex}(S)$ of an arbitrary set
+$S \subseteq \mathbb{N}$: the smallest positive integer not belonging to $S$ (totalized to $0$ when
+$\mathbb{N}_{>0} \subseteq S$). -/
+@[expose, nolint defsWithUnderscore] noncomputable def mexPosSet (S : Set ℕ) : ℕ :=
+  sInf (Set.Ioi 0 \ S)
+
+theorem mexPosSet_def (S : Set ℕ) : mexPosSet S = sInf (Set.Ioi 0 \ S) := rfl
+
+/-- When $\mathbb{N}_{>0} \setminus S$ is nonempty, `mexPosSet S` is strictly positive. -/
+theorem mexPosSet_pos {S : Set ℕ} (hS : (Set.Ioi 0 \ S).Nonempty) : 0 < mexPosSet S :=
+  (Nat.sInf_mem hS).1
+
+/-- When $\mathbb{N}_{>0} \setminus S$ is nonempty, `mexPosSet S` does not belong to $S$. -/
+theorem mexPosSet_notMem {S : Set ℕ} (hS : (Set.Ioi 0 \ S).Nonempty) : mexPosSet S ∉ S :=
+  (Nat.sInf_mem hS).2
+
+/-- Every positive integer strictly smaller than `mexPosSet S` belongs to $S$. -/
+theorem mem_of_lt_mexPosSet {S : Set ℕ} {m : ℕ} (hm0 : 0 < m) (hm : m < mexPosSet S) :
+    m ∈ S := by
+  by_contra hmS
+  have hle : mexPosSet S ≤ m := Nat.sInf_le ⟨hm0, hmS⟩
+  omega
+
+/-- Exact characterization of `mexPosSet S = t` for any positive $t > 0$. -/
+theorem mexPosSet_eq_iff_of_pos {S : Set ℕ} {t : ℕ} (ht0 : 0 < t) :
+    mexPosSet S = t ↔ t ∉ S ∧ ∀ m, 0 < m → m < t → m ∈ S := by
+  constructor
+  · rintro rfl
+    have hne : (Set.Ioi 0 \ S).Nonempty := by
+      by_contra hempty
+      rw [Set.not_nonempty_iff_eq_empty] at hempty
+      rw [mexPosSet_def, hempty, Nat.sInf_empty] at ht0
+      omega
+    exact ⟨mexPosSet_notMem hne, fun m hm0 hm ↦ mem_of_lt_mexPosSet hm0 hm⟩
+  · rintro ⟨htS, hlt⟩
+    refine le_antisymm (Nat.sInf_le ⟨ht0, htS⟩) ?_
+    refine le_csInf ⟨t, ht0, htS⟩ ?_
+    rintro m ⟨hm0, hmS⟩
+    by_contra hm
+    exact hmS (hlt m hm0 (by omega))
+
+/-- Monotonicity of `mexPosSet` under set inclusion when the larger set still excludes a positive
+integer. -/
+theorem mexPosSet_mono {S T : Set ℕ} (h : S ⊆ T) (hT : (Set.Ioi 0 \ T).Nonempty) :
+    mexPosSet S ≤ mexPosSet T := by
+  rw [mexPosSet_def, mexPosSet_def]
+  exact Nat.sInf_le (⟨(Nat.sInf_mem hT).1, fun hm ↦ (Nat.sInf_mem hT).2 (h hm)⟩)
+
+/-- For any finite set $S : \mathrm{Finset}\;\mathbb{N}$, `mexPosSet (S : Set ℕ)` agrees with
+`mexPos S`. -/
+theorem mexPosSet_coe_finset (S : Finset ℕ) : mexPosSet (S : Set ℕ) = mexPos S := by
+  rw [mexPosSet_eq_iff_of_pos (mexPos_pos S)]
+  exact ⟨mexPos_notMem S, fun m hm0 hm ↦ mem_of_lt_mexPos hm0 hm⟩
+
+/-- Every finite subset $S \subseteq \mathbb{N}$ has infinitely many excluded positive integers. -/
+theorem infinite_Ioi_sdiff_of_finite {S : Set ℕ} (hfin : S.Finite) :
+    (Set.Ioi (0 : ℕ) \ S).Infinite :=
+  (Set.infinite_of_injective_forall_mem Nat.succ_injective Nat.succ_pos).sdiff hfin
+
+/-- The $k$-skipping positive-integer minimum excludant $\mathrm{mex}_k(S)$ of an arbitrary set
+$S \subseteq \mathbb{N}$: the $(k + 1)$-st smallest positive integer not belonging to $S$
+(totalized to $0$ when fewer than $k + 1$ positive integers are excluded from $S$). -/
+@[expose, nolint defsWithUnderscore] noncomputable def mexPosKSet : ℕ → Set ℕ → ℕ
+  | 0, S => mexPosSet S
+  | k + 1, S => mexPosKSet k (insert (mexPosSet S) S)
+
+@[simp, grind =]
+theorem mexPosKSet_zero (S : Set ℕ) : mexPosKSet 0 S = mexPosSet S := rfl
+
+theorem mexPosKSet_succ_left (k : ℕ) (S : Set ℕ) :
+    mexPosKSet (k + 1) S = mexPosKSet k (insert (mexPosSet S) S) := rfl
+
+private lemma infinite_Ioi_sdiff_insert {S : Set ℕ} (hinf : (Set.Ioi (0 : ℕ) \ S).Infinite)
+    (x : ℕ) : (Set.Ioi 0 \ insert x S).Infinite := by
+  have hdiff : Set.Ioi 0 \ insert x S = (Set.Ioi 0 \ S) \ {x} := by
+    ext y
+    simp only [Set.mem_sdiff, Set.mem_insert_iff, Set.mem_singleton_iff, not_or]
+    tauto
+  rw [hdiff]
+  exact hinf.sdiff (Set.finite_singleton x)
+
+/-- When $\mathbb{N}_{>0} \setminus S$ is infinite, `mexPosKSet k S` is strictly positive. -/
+theorem mexPosKSet_pos_of_infinite {k : ℕ} {S : Set ℕ} (hinf : (Set.Ioi 0 \ S).Infinite) :
+    0 < mexPosKSet k S := by
+  induction k generalizing S with
+  | zero => exact mexPosSet_pos hinf.nonempty
+  | succ k ih => exact ih (infinite_Ioi_sdiff_insert hinf (mexPosSet S))
+
+/-- When $\mathbb{N}_{>0} \setminus S$ is infinite, `mexPosKSet k S` does not belong to $S$. -/
+theorem mexPosKSet_notMem_of_infinite {k : ℕ} {S : Set ℕ} (hinf : (Set.Ioi 0 \ S).Infinite) :
+    mexPosKSet k S ∉ S := by
+  induction k generalizing S with
+  | zero => exact mexPosSet_notMem hinf.nonempty
+  | succ k ih =>
+    exact fun hmem ↦
+      ih (infinite_Ioi_sdiff_insert hinf (mexPosSet S)) (Set.mem_insert_of_mem _ hmem)
+
+private lemma mexPosKSet_lt_succ_of_infinite {k : ℕ} {S : Set ℕ}
+    (hinf : (Set.Ioi 0 \ S).Infinite) : mexPosKSet k S < mexPosKSet (k + 1) S := by
+  induction k generalizing S with
+  | zero =>
+    have hinf' := infinite_Ioi_sdiff_insert hinf (mexPosSet S)
+    have hle := mexPosSet_mono (Set.subset_insert (mexPosSet S) S) hinf'.nonempty
+    have hne : mexPosSet (insert (mexPosSet S) S) ≠ mexPosSet S := by
+      intro heq
+      have hnot := mexPosSet_notMem hinf'.nonempty
+      rw [heq] at hnot
+      exact hnot (Set.mem_insert _ _)
+    exact lt_of_le_of_ne hle hne.symm
+  | succ k ih => exact ih (infinite_Ioi_sdiff_insert hinf (mexPosSet S))
+
+/-- When $\mathbb{N}_{>0} \setminus S$ is infinite, $k \mapsto \mathrm{mex}_k(S)$ is strictly
+increasing. -/
+theorem mexPosKSet_strictMono_of_infinite {S : Set ℕ} (hinf : (Set.Ioi 0 \ S).Infinite) :
+    StrictMono (fun k ↦ mexPosKSet k S) :=
+  strictMono_nat_of_lt_succ fun _ ↦ mexPosKSet_lt_succ_of_infinite hinf
+
+private lemma mexPosKSet_zero_of_not_nonempty {k : ℕ} {S : Set ℕ}
+    (hempty : ¬ (Set.Ioi 0 \ S).Nonempty) : mexPosKSet k S = 0 := by
+  induction k generalizing S with
+  | zero =>
+    rw [Set.not_nonempty_iff_eq_empty] at hempty
+    rw [mexPosKSet_zero, mexPosSet_def, hempty, Nat.sInf_empty]
+  | succ k ih =>
+    have hm0 : mexPosSet S = 0 := by
+      rw [Set.not_nonempty_iff_eq_empty] at hempty
+      rw [mexPosSet_def, hempty, Nat.sInf_empty]
+    rw [mexPosKSet_succ_left, hm0]
+    refine ih ?_
+    intro ⟨x, hx0, hxS⟩
+    exact hempty ⟨x, hx0, fun h ↦ hxS (Set.mem_insert_of_mem 0 h)⟩
+
+private lemma mexPosKSet_spec_of_pos {k : ℕ} {S : Set ℕ} {t : ℕ} (ht0 : 0 < t)
+    (heq : mexPosKSet k S = t) : t ∉ S ∧ (Set.Ico 1 t \ S).ncard = k := by
+  induction k generalizing S with
+  | zero =>
+    rw [mexPosKSet_zero] at heq
+    obtain ⟨htS, hlt⟩ := (mexPosSet_eq_iff_of_pos ht0).mp heq
+    refine ⟨htS, ?_⟩
+    have hempty : Set.Ico 1 t \ S = ∅ := by
+      ext m
+      simp only [Set.mem_sdiff, Set.mem_Ico, Set.mem_empty_iff_false, iff_false, not_and, not_not]
+      exact fun hm ↦ hlt m hm.1 hm.2
+    rw [hempty, Set.ncard_empty]
+  | succ k ih =>
+    have hne : (Set.Ioi 0 \ S).Nonempty := by
+      by_contra hempty
+      have hz := mexPosKSet_zero_of_not_nonempty (k := k + 1) hempty
+      omega
+    have hm_pos : 0 < mexPosSet S := mexPosSet_pos hne
+    have hm_not : mexPosSet S ∉ S := mexPosSet_notMem hne
+    rw [mexPosKSet_succ_left] at heq
+    obtain ⟨htS', hcard'⟩ := ih heq
+    have htS : t ∉ S := fun h ↦ htS' (Set.mem_insert_of_mem _ h)
+    have hmt : mexPosSet S < t := by
+      have hne_mt : mexPosSet S ≠ t := fun h ↦ htS' (h ▸ Set.mem_insert _ _)
+      have hle : mexPosSet S ≤ t := Nat.sInf_le ⟨ht0, htS⟩
+      omega
+    have heq_set : insert (mexPosSet S) (Set.Ico 1 t \ insert (mexPosSet S) S) =
+        Set.Ico 1 t \ S := by
+      ext m
+      simp only [Set.mem_insert_iff, Set.mem_sdiff, Set.mem_Ico, not_or]
+      constructor
+      · rintro (rfl | ⟨hm1, _, hm3⟩)
+        · exact ⟨⟨hm_pos, hmt⟩, hm_not⟩
+        · exact ⟨hm1, hm3⟩
+      · rintro ⟨hm1, hm2⟩
+        by_cases hmm : m = mexPosSet S
+        · exact Or.inl hmm
+        · exact Or.inr ⟨hm1, hmm, hm2⟩
+    have hfin : (Set.Ico 1 t \ insert (mexPosSet S) S).Finite :=
+      (Set.finite_Ico 1 t).sdiff
+    have hnot : mexPosSet S ∉ Set.Ico 1 t \ insert (mexPosSet S) S := by simp
+    refine ⟨htS, ?_⟩
+    rw [← heq_set, Set.ncard_insert_of_notMem hnot hfin, hcard']
+
+/-- Exact characterization of `mexPosKSet k S = t` for any positive $t > 0$ and arbitrary set
+$S \subseteq \mathbb{N}$: $t \notin S$ and exactly $k$ positive integers strictly below $t$ do not
+belong to $S$. -/
+theorem mexPosKSet_eq_iff_of_pos {k : ℕ} {S : Set ℕ} {t : ℕ} (ht0 : 0 < t) :
+    mexPosKSet k S = t ↔ t ∉ S ∧ (Set.Ico 1 t \ S).ncard = k := by
+  constructor
+  · exact mexPosKSet_spec_of_pos ht0
+  · rintro ⟨htS, hcard⟩
+    induction k generalizing S with
+    | zero =>
+      rw [mexPosKSet_zero, mexPosSet_eq_iff_of_pos ht0]
+      refine ⟨htS, fun m hm0 hmt ↦ ?_⟩
+      have hempty : Set.Ico 1 t \ S = ∅ :=
+        (Set.ncard_eq_zero ((Set.finite_Ico 1 t).sdiff)).mp hcard
+      by_contra hmS
+      have hmem : m ∈ Set.Ico 1 t \ S := ⟨⟨hm0, hmt⟩, hmS⟩
+      rw [hempty] at hmem
+      exact hmem
+    | succ k ih =>
+      have hne_sdiff : (Set.Ico 1 t \ S).Nonempty := by
+        rw [← Set.ncard_pos ((Set.finite_Ico 1 t).sdiff)]
+        omega
+      obtain ⟨m₀, ⟨hm₀1, hm₀t⟩, hm₀S⟩ := hne_sdiff
+      have hne : (Set.Ioi 0 \ S).Nonempty := ⟨m₀, hm₀1, hm₀S⟩
+      have hm_pos : 0 < mexPosSet S := mexPosSet_pos hne
+      have hm_not : mexPosSet S ∉ S := mexPosSet_notMem hne
+      have hm_lt : mexPosSet S < t := by
+        have hle : mexPosSet S ≤ m₀ := Nat.sInf_le ⟨hm₀1, hm₀S⟩
+        omega
+      have htS' : t ∉ insert (mexPosSet S) S := by
+        rw [Set.mem_insert_iff]
+        rintro (h | h)
+        · omega
+        · exact htS h
+      have heq_set : insert (mexPosSet S) (Set.Ico 1 t \ insert (mexPosSet S) S) =
+          Set.Ico 1 t \ S := by
+        ext m
+        simp only [Set.mem_insert_iff, Set.mem_sdiff, Set.mem_Ico, not_or]
+        constructor
+        · rintro (rfl | ⟨hm1, _, hm3⟩)
+          · exact ⟨⟨hm_pos, hm_lt⟩, hm_not⟩
+          · exact ⟨hm1, hm3⟩
+        · rintro ⟨hm1, hm2⟩
+          by_cases hmm : m = mexPosSet S
+          · exact Or.inl hmm
+          · exact Or.inr ⟨hm1, hmm, hm2⟩
+      have hfin : (Set.Ico 1 t \ insert (mexPosSet S) S).Finite :=
+        (Set.finite_Ico 1 t).sdiff
+      have hnot : mexPosSet S ∉ Set.Ico 1 t \ insert (mexPosSet S) S := by simp
+      have hcard' : (Set.Ico 1 t \ insert (mexPosSet S) S).ncard = k := by
+        rw [← heq_set, Set.ncard_insert_of_notMem hnot hfin] at hcard
+        omega
+      exact ih htS' hcard'
+
+/-- When $\mathbb{N}_{>0} \setminus S$ is infinite, there are exactly $k$ positive integers
+strictly below `mexPosKSet k S` excluded from $S$. -/
+theorem ncard_excluded_Ico_mexPosKSet_of_infinite {k : ℕ} {S : Set ℕ}
+    (hinf : (Set.Ioi 0 \ S).Infinite) :
+    (Set.Ico 1 (mexPosKSet k S) \ S).ncard = k :=
+  ((mexPosKSet_eq_iff_of_pos (mexPosKSet_pos_of_infinite hinf)).mp rfl).2
+
+/-- For any finite set $S : \mathrm{Finset}\;\mathbb{N}$, `mexPosKSet k (S : Set ℕ)` agrees with
+`mexPosK k S`. -/
+theorem mexPosKSet_coe_finset (k : ℕ) (S : Finset ℕ) :
+    mexPosKSet k (S : Set ℕ) = mexPosK k S := by
+  induction k generalizing S with
+  | zero => exact mexPosSet_coe_finset S
+  | succ k ih =>
+    rw [mexPosKSet_succ_left, mexPosSet_coe_finset S, ← Finset.coe_insert, ih, mexPosK_succ_left]
+
+/-- Exact formalization of Example 1 (`main.tex` line 251): for the infinite set of positive even
+integers $A = \{2, 4, 6, 8, \dots\}$, $\mathrm{mex}_3(A) = 7$. -/
+theorem mexPosKSet_three_evens_infinite_witness :
+    mexPosKSet 3 {n : ℕ | 0 < n ∧ Even n} = 7 := by
+  rw [mexPosKSet_eq_iff_of_pos (by omega)]
+  refine ⟨by decide, ?_⟩
+  have hset : (Set.Ico 1 7 \ {n : ℕ | 0 < n ∧ Even n}) = (({1, 3, 5} : Finset ℕ) : Set ℕ) := by
+    ext x
+    simp only [Set.mem_sdiff, Set.mem_Ico, Set.mem_ofPred_eq, Nat.even_iff, Finset.coe_insert,
+      Finset.coe_singleton, Set.mem_insert_iff, Set.mem_singleton_iff]
+    omega
+  rw [hset, Set.ncard_coe_finset]
+  decide
+
 end MexPos
 
 /-!
@@ -312,7 +584,7 @@ end MexPos
 section MexAlgorithm
 
 /-- Auxiliary state accumulating $(a_n, b_n)$ together with $A_n \cup B_n$ for the MEX algorithm. -/
-def mexState (h : ℕ → ℕ) : ℕ → (ℕ × ℕ) × Finset ℕ
+@[expose, nolint defsWithUnderscore] def mexState (h : ℕ → ℕ) : ℕ → (ℕ × ℕ) × Finset ℕ
   | 0 => ((0, 0), ∅)
   | n + 1 =>
     let st := mexState h n
@@ -322,7 +594,7 @@ def mexState (h : ℕ → ℕ) : ℕ → (ℕ × ℕ) × Finset ℕ
 
 /-- Pair $(a_n, b_n)$ produced at step $n \ge 1$ of the MEX algorithm with difference sequence $h$,
 with $(a_0, b_0) = (0, 0)$. -/
-def mexPair (h : ℕ → ℕ) (n : ℕ) : ℕ × ℕ :=
+@[expose, nolint defsWithUnderscore] def mexPair (h : ℕ → ℕ) (n : ℕ) : ℕ × ℕ :=
   (mexState h n).1
 
 private lemma mexState_snd (h : ℕ → ℕ) (n : ℕ) :
@@ -353,10 +625,10 @@ theorem mexPair_succ (h : ℕ → ℕ) (n : ℕ) :
   rw [mexState_snd]
 
 /-- First sequence $a_n$ generated by the MEX algorithm with difference sequence $h$. -/
-def mexSeqA (h : ℕ → ℕ) (n : ℕ) : ℕ := (mexPair h n).1
+@[expose, nolint defsWithUnderscore] def mexSeqA (h : ℕ → ℕ) (n : ℕ) : ℕ := (mexPair h n).1
 
 /-- Second sequence $b_n$ generated by the MEX algorithm with difference sequence $h$. -/
-def mexSeqB (h : ℕ → ℕ) (n : ℕ) : ℕ := (mexPair h n).2
+@[expose, nolint defsWithUnderscore] def mexSeqB (h : ℕ → ℕ) (n : ℕ) : ℕ := (mexPair h n).2
 
 theorem mexSeqA_def (h : ℕ → ℕ) (n : ℕ) : mexSeqA h n = (mexPair h n).1 := rfl
 
@@ -427,7 +699,7 @@ end MexAlgorithm
 section MesAlgorithm
 
 /-- Auxiliary state accumulating $(a_n, b_n)$ together with $(A_n, B_n)$ for the MES algorithm. -/
-def mesState (c : ℕ → ℕ) : ℕ → (ℕ × ℕ) × (Finset ℕ × Finset ℕ)
+@[expose, nolint defsWithUnderscore] def mesState (c : ℕ → ℕ) : ℕ → (ℕ × ℕ) × (Finset ℕ × Finset ℕ)
   | 0 => ((0, 0), (∅, ∅))
   | n + 1 =>
     let st := mesState c n
@@ -437,7 +709,7 @@ def mesState (c : ℕ → ℕ) : ℕ → (ℕ × ℕ) × (Finset ℕ × Finset �
 
 /-- Pair $(a_n, b_n)$ produced at step $n \ge 1$ of the MES algorithm with skipping sequence $c$,
 with $(a_0, b_0) = (0, 0)$. -/
-def mesPair (c : ℕ → ℕ) (n : ℕ) : ℕ × ℕ :=
+@[expose, nolint defsWithUnderscore] def mesPair (c : ℕ → ℕ) (n : ℕ) : ℕ × ℕ :=
   (mesState c n).1
 
 private lemma mesState_snd (c : ℕ → ℕ) (n : ℕ) :
@@ -475,16 +747,18 @@ theorem mesPair_succ (c : ℕ → ℕ) (n : ℕ) :
   rw [mesState_snd]
 
 /-- First sequence $a_n$ generated by the MES algorithm with skipping sequence $c$. -/
-def mesSeqA (c : ℕ → ℕ) (n : ℕ) : ℕ := (mesPair c n).1
+@[expose, nolint defsWithUnderscore] def mesSeqA (c : ℕ → ℕ) (n : ℕ) : ℕ := (mesPair c n).1
 
 /-- Second sequence $b_n$ generated by the MES algorithm with skipping sequence $c$. -/
-def mesSeqB (c : ℕ → ℕ) (n : ℕ) : ℕ := (mesPair c n).2
+@[expose, nolint defsWithUnderscore] def mesSeqB (c : ℕ → ℕ) (n : ℕ) : ℕ := (mesPair c n).2
 
 /-- Prefix image $A_n = \{a_k : 1 \le k \le n\}$ of the first MES sequence. -/
-def mesSetA (c : ℕ → ℕ) (n : ℕ) : Finset ℕ := (Finset.Icc 1 n).image (mesSeqA c)
+@[expose, nolint defsWithUnderscore] def mesSetA (c : ℕ → ℕ) (n : ℕ) : Finset ℕ :=
+  (Finset.Icc 1 n).image (mesSeqA c)
 
 /-- Prefix image $B_n = \{b_k : 1 \le k \le n\}$ of the second MES sequence. -/
-def mesSetB (c : ℕ → ℕ) (n : ℕ) : Finset ℕ := (Finset.Icc 1 n).image (mesSeqB c)
+@[expose, nolint defsWithUnderscore] def mesSetB (c : ℕ → ℕ) (n : ℕ) : Finset ℕ :=
+  (Finset.Icc 1 n).image (mesSeqB c)
 
 theorem mesSeqA_def (c : ℕ → ℕ) (n : ℕ) : mesSeqA c n = (mesPair c n).1 := rfl
 
@@ -540,13 +814,13 @@ theorem mesSeqB_succ (c : ℕ → ℕ) (n : ℕ) :
 
 /-- Auxiliary MES counting sequence $r_n = \#\{k \in B_{n - 1} : a_n < k \le b_{n - 1}\}$ for
 $n \ge 1$ (and $r_0 = 0$). -/
-def mesSeqR (c : ℕ → ℕ) (n : ℕ) : ℕ :=
+@[expose, nolint defsWithUnderscore] def mesSeqR (c : ℕ → ℕ) (n : ℕ) : ℕ :=
   if n = 0 then 0
   else ((mesSetB c (n - 1)).filter (fun k ↦ mesSeqA c n < k ∧ k ≤ mesSeqB c (n - 1))).card
 
 /-- Open-interval variant $r_n^{\mathrm{open}} = \#\{k \in B_{n - 1} : a_n < k < b_n\}$ for
 $n \ge 1$ (and $0$ at $n = 0$). -/
-def mesSeqROpen (c : ℕ → ℕ) (n : ℕ) : ℕ :=
+@[expose, nolint defsWithUnderscore] def mesSeqROpen (c : ℕ → ℕ) (n : ℕ) : ℕ :=
   if n = 0 then 0
   else ((mesSetB c (n - 1)).filter (fun k ↦ mesSeqA c n < k ∧ k < mesSeqB c n)).card
 
@@ -592,7 +866,8 @@ section SortJoinAndDefining
 
 /-- $1$-indexed sortjoin $D \star \mathbb{Z}_0^k$ of a sequence $d : \mathbb{N} \to \mathbb{N}$
 with $k$ copies of $\mathbb{N}$ (returning $0$ at index $0$). -/
-noncomputable def seqSortJoinNat (d : ℕ → ℕ) (k : ℕ) (n : ℕ) : ℕ :=
+@[expose, nolint defsWithUnderscore] noncomputable def seqSortJoinNat
+    (d : ℕ → ℕ) (k : ℕ) (n : ℕ) : ℕ :=
   if n = 0 then 0 else Beatty.sortJoinNat (fun m ↦ d (m + 1)) k (n - 1)
 
 theorem seqSortJoinNat_def (d : ℕ → ℕ) (k : ℕ) (n : ℕ) :
@@ -609,7 +884,7 @@ theorem seqSortJoinNat_succ (d : ℕ → ℕ) (k : ℕ) (m : ℕ) :
 
 /-- Multiplicity of $t \in \mathbb{N}$ among positive indices $n \ge 1$ of a sequence
 $c : \mathbb{N} \to \mathbb{N}$. -/
-noncomputable def seqFiberCount (c : ℕ → ℕ) (t : ℕ) : ℕ :=
+@[expose, nolint defsWithUnderscore] noncomputable def seqFiberCount (c : ℕ → ℕ) (t : ℕ) : ℕ :=
   Set.ncard {n : ℕ | 1 ≤ n ∧ c n = t}
 
 theorem seqFiberCount_def (c : ℕ → ℕ) (t : ℕ) :
@@ -634,7 +909,7 @@ theorem seqFiberCount_eq_fiberCountSeq (c : ℕ → ℕ) (t : ℕ) :
 /-- Predicate asserting that $d$ is a defining sequence for $c$ of frequency $k$: $d$ takes
 positive values on $n \ge 1$, is strictly increasing on $[1, \infty)$, and satisfies
 $c_n = (d \star \mathbb{Z}_0^{k - 1})_n$ for all $n \ge 1$. -/
-def IsDefiningSeq (c d : ℕ → ℕ) (k : ℕ) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsDefiningSeq (c d : ℕ → ℕ) (k : ℕ) : Prop :=
   (∀ n : ℕ, 1 ≤ n → 0 < d n) ∧
     StrictMonoOn d (Set.Ici 1) ∧
     ∀ n : ℕ, 1 ≤ n → c n = seqSortJoinNat d (k - 1) n

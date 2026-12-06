@@ -54,7 +54,7 @@ Semiquantitative Group Testing"* (`arXiv:2304.01365v1`), under standard Lean axi
     $([0, \dots, s, s, \dots, 0] \otimes \mathbf{1}^{c\ell + 1})^\infty$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2304_01365
 
@@ -64,8 +64,8 @@ namespace Papers.arxiv_2304_01365
 $\mathbf{O} = [\underline{\eta}(\mathbf{K}\mathbf{b}^0), \dots,
 \underline{\eta}(\mathbf{K}\mathbf{b}^{n-\ell})]$ collecting the quantized outcomes for all
 length-$\ell$ bursts $\mathbf{b}^i$ ($0 \le i \le n - \ell$). -/
-def outcomeMatrix (n ℓ : ℕ) {s h : ℕ} (T : Thresholds s n) (K : Fin h → Fin n → ℕ) :
-    Fin h → Fin (n - ℓ + 1) → ℕ :=
+@[expose] def outcomeMatrix (n ℓ : ℕ) {s h : ℕ} (T : Thresholds s n)
+    (K : Fin h → Fin n → ℕ) : Fin h → Fin (n - ℓ + 1) → ℕ :=
   fun r i ↦ measOutcome T K (fixedBurstVec n ℓ i.1) r
 
 @[simp] theorem outcomeMatrix_apply (n ℓ : ℕ) {s h : ℕ} (T : Thresholds s n)
@@ -74,7 +74,7 @@ def outcomeMatrix (n ℓ : ℕ) {s h : ℕ} (T : Thresholds s n) (K : Fin h → 
 
 /-- Building-block length-$\ell$ row vector $\vec{B}_\ell(x) := \mathbf{0}^{\ell - x}\mathbf{1}^x$,
 with $\ell - x$ leading zeros followed by $x$ ones. -/
-def rightOnesBlock (ℓ x : ℕ) : Fin 1 → Fin ℓ → ℕ :=
+@[expose] def rightOnesBlock (ℓ x : ℕ) : Fin 1 → Fin ℓ → ℕ :=
   fun _ j ↦ if ℓ - x ≤ j.1 then 1 else 0
 
 @[simp] theorem rightOnesBlock_apply (ℓ x : ℕ) (r : Fin 1) (j : Fin ℓ) :
@@ -86,7 +86,7 @@ theorem isBinaryMatrix_rightOnesBlock (ℓ x : ℕ) : IsBinaryMatrix (rightOnesB
 /-- Building-block length-$\ell$ row vector
 $\reflectbox{\vec{\reflectbox{B}}}_\ell(x) := \mathbf{1}^x\mathbf{0}^{\ell - x}$, with $x$ leading
 ones followed by $\ell - x$ zeros. -/
-def leftOnesBlock (ℓ x : ℕ) : Fin 1 → Fin ℓ → ℕ :=
+@[expose] def leftOnesBlock (ℓ x : ℕ) : Fin 1 → Fin ℓ → ℕ :=
   fun _ j ↦ if j.1 < x then 1 else 0
 
 @[simp] theorem leftOnesBlock_apply (ℓ x : ℕ) (r : Fin 1) (j : Fin ℓ) :
@@ -107,7 +107,7 @@ theorem isBinaryMatrix_leftOnesBlock (ℓ x : ℕ) : IsBinaryMatrix (leftOnesBlo
 /-- A binary measurement matrix $\mathbf{M}$ of size $m \times n$ distinguishes all fixed-length
 bursts of length $\ell$ at distance strictly greater than $d$ if all valid burst heads $i, j$ with
 $i + \ell \le n$, $j + \ell \le n$, and $|i - j| > d$ yield distinct quantized outcome vectors. -/
-def DistinguishesBurstsGt (d n ℓ : ℕ) {s m : ℕ} (T : Thresholds s n)
+@[expose] def DistinguishesBurstsGt (d n ℓ : ℕ) {s m : ℕ} (T : Thresholds s n)
     (M : Fin m → Fin n → ℕ) : Prop :=
   IsBinaryMatrix M ∧
     ∀ i j : ℕ, i + ℓ ≤ n → j + ℓ ≤ n → d < burstDist i j →
@@ -118,8 +118,8 @@ theorem DistinguishesBurstsGt_def (d n ℓ : ℕ) {s m : ℕ} (T : Thresholds s 
     DistinguishesBurstsGt d n ℓ T M ↔
       IsBinaryMatrix M ∧
         ∀ i j : ℕ, i + ℓ ≤ n → j + ℓ ≤ n → d < burstDist i j →
-          measOutcome T M (fixedBurstVec n ℓ i) ≠ measOutcome T M (fixedBurstVec n ℓ j) :=
-  Iff.rfl
+          measOutcome T M (fixedBurstVec n ℓ i) ≠ measOutcome T M (fixedBurstVec n ℓ j)
+  := by rfl
 
 theorem DistinguishesBurstsGt.mono {d₁ d₂ n ℓ s m : ℕ} {T : Thresholds s n}
     {M : Fin m → Fin n → ℕ} (hM : DistinguishesBurstsGt d₁ n ℓ T M) (hd : d₁ ≤ d₂) :
@@ -265,7 +265,8 @@ private theorem sum_split_three {ℓ m : ℕ} (f : Fin ℓ → ℕ) :
 
 /-- Base length-$\ell$ pattern of the $q$-th block ($0 \le q < 2(s + 1)$) in the single period of
 $\mathbf{m}(c)$. -/
-def repeatBlockBase (ℓ : ℕ) {s n : ℕ} (T : Thresholds s n) (q : ℕ) : Fin 1 → Fin ℓ → ℕ :=
+@[expose] def repeatBlockBase (ℓ : ℕ) {s n : ℕ} (T : Thresholds s n) (q : ℕ) :
+    Fin 1 → Fin ℓ → ℕ :=
   if q = 0 then rightOnesBlock ℓ 0
   else if hq1 : q - 1 < s then rightOnesBlock ℓ (T.η ⟨q - 1, hq1⟩)
   else if q = s + 1 then leftOnesBlock ℓ ℓ
@@ -274,14 +275,14 @@ def repeatBlockBase (ℓ : ℕ) {s n : ℕ} (T : Thresholds s n) (q : ℕ) : Fin
 
 /-- Separator bit at the end of the $q$-th block ($0 \le q < 2(s + 1)$) of $\mathbf{m}(c)$, equal
 to $1$ for $s \le q \le 2s$ and $0$ otherwise. -/
-def repeatBlockSep (s q : ℕ) : ℕ :=
+@[expose] def repeatBlockSep (s q : ℕ) : ℕ :=
   if s ≤ q ∧ q ≤ 2 * s then 1 else 0
 
 theorem repeatBlockSep_def (s q : ℕ) :
     repeatBlockSep s q = if s ≤ q ∧ q ≤ 2 * s then 1 else 0 := rfl
 
 /-- Single period of the measurement row $\mathbf{m}(c)$ of width $2(s + 1)(c\ell + 1)$. -/
-def repeatMeasPeriod (c ℓ : ℕ) {s n : ℕ} (T : Thresholds s n) :
+@[expose] def repeatMeasPeriod (c ℓ : ℕ) {s n : ℕ} (T : Thresholds s n) :
     Fin 1 → Fin (2 * (s + 1) * (c * ℓ + 1)) → ℕ :=
   fun r j ↦
     let L := c * ℓ + 1; let q := j.1 / L; let t := j.1 % L
@@ -307,12 +308,16 @@ theorem repeatMeasPeriod_apply (c ℓ : ℕ) {s n : ℕ} (T : Thresholds s n)
 
 /-- The periodic measurement row $\mathbf{m}(c)$ of width $n$, obtained by extending
 `repeatMeasPeriod c ℓ T` periodically to $n$ columns. -/
-def repeatMeas (n c ℓ : ℕ) {s : ℕ} (T : Thresholds s n) : Fin 1 → Fin n → ℕ :=
+@[expose] def repeatMeas (n c ℓ : ℕ) {s : ℕ} (T : Thresholds s n) : Fin 1 → Fin n → ℕ :=
   periodicCols n (repeatMeasPeriod c ℓ T)
 
 theorem isBinaryMatrix_repeatBlockBase (ℓ : ℕ) {s n : ℕ} (T : Thresholds s n) (q : ℕ) :
     IsBinaryMatrix (repeatBlockBase ℓ T q) := by
-  unfold repeatBlockBase
+  change IsBinaryMatrix (if q = 0 then rightOnesBlock ℓ 0
+    else if hq1 : q - 1 < s then rightOnesBlock ℓ (T.η ⟨q - 1, hq1⟩)
+    else if q = s + 1 then leftOnesBlock ℓ ℓ
+    else if hq2 : 2 * s + 1 - q < s then leftOnesBlock ℓ (T.η ⟨2 * s + 1 - q, hq2⟩ - 1)
+    else rightOnesBlock ℓ 0)
   split_ifs <;>
     first | exact isBinaryMatrix_rightOnesBlock ℓ _ | exact isBinaryMatrix_leftOnesBlock ℓ _
 
@@ -474,19 +479,23 @@ private theorem sum_repeatMeasPeriod_cross {c ℓ s n : ℕ} (T : Thresholds s n
     · simp [hk]
 
 theorem repeatBlockBase_zero (ℓ : ℕ) {s n : ℕ} (T : Thresholds s n) :
-    repeatBlockBase ℓ T 0 = rightOnesBlock ℓ 0 := by simp [repeatBlockBase]
+    repeatBlockBase ℓ T 0 = rightOnesBlock ℓ 0 := by
+  rcases T with ⟨_, _, _, _⟩; simp [repeatBlockBase]
 
 theorem repeatBlockBase_low (ℓ : ℕ) {s n : ℕ} (T : Thresholds s n)
     {q : ℕ} (hq1 : 1 ≤ q) (hqs : q ≤ s) :
     repeatBlockBase ℓ T q = rightOnesBlock ℓ (T.η ⟨q - 1, by omega⟩) := by
+  change repeatBlockBase ℓ T q = rightOnesBlock ℓ (T.η ⟨q - 1, by omega⟩)
   simp [repeatBlockBase, show q ≠ 0 by omega, show q - 1 < s by omega]
 
 theorem repeatBlockBase_mid (ℓ : ℕ) {s n : ℕ} (T : Thresholds s n) :
-    repeatBlockBase ℓ T (s + 1) = leftOnesBlock ℓ ℓ := by simp [repeatBlockBase]
+    repeatBlockBase ℓ T (s + 1) = leftOnesBlock ℓ ℓ := by
+  rcases T with ⟨_, _, _, _⟩; simp [repeatBlockBase]
 
 theorem repeatBlockBase_high (ℓ : ℕ) {s n : ℕ} (T : Thresholds s n)
     {q : ℕ} (hq1 : s + 2 ≤ q) (hq2 : q ≤ 2 * s + 1) :
     repeatBlockBase ℓ T q = leftOnesBlock ℓ (T.η ⟨2 * s + 1 - q, by omega⟩ - 1) := by
+  change repeatBlockBase ℓ T q = leftOnesBlock ℓ (T.η ⟨2 * s + 1 - q, by omega⟩ - 1)
   simp [repeatBlockBase, show q ≠ 0 by omega, show ¬ (q - 1 < s) by omega,
     show q ≠ s + 1 by omega, show 2 * s + 1 - q < s by omega]
 
@@ -671,5 +680,9 @@ theorem outcomeMatrix_repeatMeas {n c ℓ s : ℕ} (T : Thresholds s n)
     pairedGrayDigit (s + 1) ((i.1 % (2 * (s + 1) * L) / L) / (s + 1) ^ 0)
   rw [pow_zero, Nat.div_one, show 2 * (s + 1) * L = L * (2 * (s + 1) * 1) by ring,
     pairedGrayDigit_div_mod_mul (s + 1) L 1 i.1 hL]
+
+attribute [nolint defsWithUnderscore] outcomeMatrix rightOnesBlock leftOnesBlock
+  DistinguishesBurstsGt repeatBlockBase repeatBlockSep repeatMeasPeriod repeatMeas
+  exampleThresholdsOneTwoFour
 
 end Papers.arxiv_2304_01365

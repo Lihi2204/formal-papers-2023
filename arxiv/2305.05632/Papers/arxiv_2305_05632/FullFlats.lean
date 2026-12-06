@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Benedek Kovács, Zoltán Lóránt Nagy,
-   "Avoiding intersections of given size in finite affine spaces AG(n,2)", arXiv:2305.05632,
+   "Avoiding intersections of given size in finite affine spaces AG(n,2)", arXiv:2305.05632v3,
    https://arxiv.org/abs/2305.05632, DOI: https://doi.org/10.1016/j.jcta.2024.105959. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -27,8 +27,8 @@ import Mathlib.Topology.Order.MonotoneConvergence
 
 This module formalizes the quotient-lifting machinery, Lemma `seged`, Theorem `order2`, its
 accompanying threshold remark, and the resolved $\ell = 0$ case
-$\lim_{n \to \infty} \rho(n; k, 2^k) = 1$ of Conjecture `maincon` in `arXiv:2305.05632` under
-standard Lean axioms.
+$\lim_{n \to \infty} \rho(n; k, 2^k) = 1$ of Conjecture 1.11 (`maincon`) in `arXiv:2305.05632v3`
+under standard Lean axioms.
 
 ## Main declarations
 
@@ -49,12 +49,12 @@ standard Lean axioms.
 
 ## Source correspondence
 
-* Lemma `seged` (`main.tex`, lines 508–513):
+* Lemma 4.2 (`seged`, `main.tex`, lines 531–536):
   `exists_popular_diff_two_pow`.
-* Theorem `order2` and Remark (`main.tex`, lines 503–529):
+* Theorem 4.1 (`order2`) and Remark 4.3 (`main.tex`, lines 526–552):
   `order2Const`, `order2_rec`, `order2`, `tendsto_order2Const_one`, `order2_two_add_delta`.
-* Resolved $\ell = 0$ case of Conjecture `maincon` (`main.tex`,
-  line 202): `forcingSpectrumDensityConjecture_two_pow`.
+* Resolved $\ell = 0$ case of Conjecture 1.11 (`maincon`, `main.tex`,
+  lines 207, 227–229): `forcingSpectrumDensityConjecture_two_pow`.
 
 ## Formalization Notes
 
@@ -793,7 +793,7 @@ theorem spectrumDensity_le_one_of_one_le {n k t : ℕ} (ht : 1 ≤ t) :
       _ = 2 ^ n := by simp
   exact_mod_cast hcard
 
-/-- **Resolved $\ell = 0$ case of Conjecture `maincon`** (`main.tex`, line 202):
+/-- **Resolved $\ell = 0$ case of Conjecture 1.11 (`maincon`, `main.tex`, lines 207, 227–229)**:
 for every $k \ge 1$, $\lim_{n \to \infty} \rho(n; k, 2^k) = 1$. -/
 theorem forcingSpectrumDensityConjecture_two_pow {k : ℕ} (hk : 1 ≤ k) :
     forcingSpectrumDensityConjecture k (2 ^ k) := by

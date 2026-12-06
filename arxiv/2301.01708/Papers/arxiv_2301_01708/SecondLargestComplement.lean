@@ -63,18 +63,18 @@ under standard Lean axioms:
 
 ## Source correspondence
 
-- Section 4, Theorem 4.1 (`\label{comple-sec-ordering}`, `24-12-22.tex`, lines 364–377):
+- Section 4, Theorem 4.1 (`24-12-22.tex`, lines 364–377):
   `eccSecondEigenvalue_compl_treeT3_strictMono`, `eccSecondEigenvalue_compl_treeT3_zero_eq`,
   `eccSecondEigenvalue_compl_treeT3_balanced_eq`.
-- Section 4, Corollary 4.1 (`\label{min-second-diam3}`, `24-12-22.tex`, lines 381–388):
+- Section 4, Corollary 4.1 (`24-12-22.tex`, lines 381–388):
   `eccSecondEigenvalue_compl_ge_of_diam_eq_three`,
   `eccSecondEigenvalue_compl_eq_min_diam_three_iff`.
-- Section 4, Corollary 4.2 (`\label{max-second-diam3}`, `24-12-22.tex`, lines 390–410):
+- Section 4, Corollary 4.2 (`24-12-22.tex`, lines 390–410):
   `eccSecondEigenvalue_compl_le_of_diam_eq_three`,
   `eccSecondEigenvalue_compl_eq_max_diam_three_iff`.
-- Section 4, Theorem 4.2 (`\label{comple-sec-larg-min}`, `24-12-22.tex`, lines 414–423):
+- Section 4, Theorem 4.2 (`24-12-22.tex`, lines 414–423):
   `eccSecondEigenvalue_compl_ge_treeT3_zero`, `eccSecondEigenvalue_compl_eq_treeT3_zero_iff`.
-- Section 4, Theorem 4.3 (`\label{comple-sec-larg-max}`, `24-12-22.tex`, lines 427–445):
+- Section 4, Theorem 4.3 (`24-12-22.tex`, lines 427–445):
   `eccSecondEigenvalue_compl_le_sqrt_two_mul`, `eccSecondEigenvalue_compl_eq_sqrt_two_mul_iff`,
   `eccSecondEigenvalue_compl_endStarTree_five_eq_two_mul_hofmeisterRoot`,
   `eccSecondEigenvalue_compl_eq_two_mul_hofmeisterRoot_of_iso`.

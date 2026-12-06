@@ -205,7 +205,6 @@ Mathlib inner-product/matrix/spectral types and the reusable complex $\alpha$-ci
 
 | Paper section | Module | Main formalizations |
 |:--- |:--- |:--- |
-| Root umbrella | [`Papers/arxiv_2304_09235.lean`](Papers/arxiv_2304_09235/) | Re-exports all eight submodules of `Papers.arxiv_2304_09235` |
 | Sections 1 & 2 (`src/intro/`, `src/paraopt/`) | [`Defs.lean`](Papers/arxiv_2304_09235/Defs.lean) | `trackingObjective`, `terminalCostObjective`, `IsTrackingOptimalitySystem`, `IsTerminalCostOptimalitySystem`, first-variation theorems, Remark 2.1/Table 1 rescalings, `trackingQHat`/`terminalQHat`, `paraOptMatchingResidual`, `paraOptJacobianMatrix`, `IsParaOptInexactNewtonStep` |
 | Section 3.1 (Assumption 3.1, matching system) | [`AffineSetting.lean`](Papers/arxiv_2304_09235/AffineSetting.lean) | `IsAffineForwardPropagator`, `IsAffineAdjointPropagator`, `affineSystemMatrix`, `trackingSystemMatrix`, `terminalSystemMatrix`, Jacobian agreement, `paraOpt_error_step`, `paraOpt_error_pow` |
 | Section 3.1 (Assumptions 3.2–3.3, modal decoupling) | [`ModalDecomposition.lean`](Papers/arxiv_2304_09235/ModalDecomposition.lean) | `bidiagSub`, `trackingModalMatrix`, `terminalModalMatrix`, unconditional nonsingularity (`isUnit_trackingSystemMatrix`, `isUnit_terminalSystemMatrix`), `IsSimultaneousEigenbasis`, `IsAdmissibleModalPropagator`, `realSpectralRadius`, spectrum & spectral radius decomposition |
@@ -220,6 +219,12 @@ Mathlib inner-product/matrix/spectral types and the reusable complex $\alpha$-ci
 ## Verification
 
 ```bash
-lake build PaperLib.LinearAlgebra.Matrix.AlphaCirculant
-lake exe runLinter --no-build PaperLib.LinearAlgebra.Matrix.AlphaCirculant
+lake build
+lake exe runLinter --no-build Papers.arxiv_2304_09235.Defs \
+  Papers.arxiv_2304_09235.AffineSetting Papers.arxiv_2304_09235.ModalDecomposition \
+  Papers.arxiv_2304_09235.Propagators Papers.arxiv_2304_09235.TrackingConvergence \
+  Papers.arxiv_2304_09235.TerminalConvergence Papers.arxiv_2304_09235.SpecialCases \
+  Papers.arxiv_2304_09235.Preconditioner
+lake exe axioms --module Papers.arxiv_2304_09235.Preconditioner
+lake exe axioms --module Papers.arxiv_2304_09235.SpecialCases
 ```

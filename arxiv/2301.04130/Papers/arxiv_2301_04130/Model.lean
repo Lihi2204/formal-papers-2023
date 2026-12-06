@@ -54,20 +54,20 @@ two-player unlinkability model of Zolotavkin, Baryshev, Lukichov, Mähn, and Kö
 ## Source correspondence
 
 In `Main.tex` (`arXiv:2301.04130v1`):
-- `\label{dft:unlink_g1}` (Section 2.1): `stepUnlinkabilityEntropy`, `multiStepUnlinkability`.
+- Definition 2 (`Section 2.1`): `stepUnlinkabilityEntropy`, `multiStepUnlinkability`.
 - Section 2.2 & Section 3.2: `OriginLabel`, `labelledState`,
   `card_union_labelledStates_bounds`, `sqErrorDist`, `sqErrorDist_labelledState`,
   `euclidean_cam_sqErrorDist_labelledState`, `jointStepPMF`, `markovChainPMF`, `hmmJointPMF`.
-- `\label{eqn:PR_cond_01}`–`\label{eqn:PR_cond_05}` (Section 4.2): `jointLabelObsReal_rose`,
+- Eqs. (9)–(13) (`Section 4.2`): `jointLabelObsReal_rose`,
   `jointLabelObsReal_blue`, `obsMarginalReal_eq_add`, `posteriorRoseReal_eq_div`,
   `posteriorBlueReal_eq_div`.
-- `\label{lmm:unlk_entr}`, `\label{eqn:HMM_cond_01}`–`\label{eqn:HMM_cond_06}` (Section 4.1):
+- Lemma 1, Eqs. (1)–(6) (`Section 4.1`):
   `multiStepUnlinkability_eq_sub`, `multiStepUnlinkability_le_sum`,
   `multiStepUnlinkability_eq_sum_of_indep`, `twoStepUnlinkability_eq_sum_of_indep`.
 
 ## Formalization notes
 
-In `Main.tex` (`arXiv:2301.04130v1`), Lemma `\ref{lmm:unlk_entr}` (Eq. `\eqref{eqn:HMM_cond_01}`)
+In `Main.tex` (`arXiv:2301.04130v1`), Lemma 1 (Eq. (1))
 asserts $H(\ell_1, \dots, \ell_{N-1} \mid \mathbf{Y}_1, \dots, \mathbf{Y}_{N-1}, \pmb{\rho}) =
 \sum_{i=0}^{N-2} H(\ell_{i+1} \mid \mathbf{Y}_{i+1}, \{\rho_{i+1} \mid \rho_i\})$ for a general
 HMM by claiming $(\ell_i, \mathbf{Y}_i)$ does not affect $(\ell_{i+1}, \mathbf{Y}_{i+1})$. In an
@@ -76,14 +76,14 @@ given the hidden states $(\mathbf{X}_i, \mathbf{X}_{i+1})$, not unconditionally.
 the general inequality `multiStepUnlinkability_le_sum`, the exact equality
 `multiStepUnlinkability_eq_sum_of_indep` when the step pairs $(\ell_k, \mathbf{Y}_k)$ are
 mutually independent (in particular when hidden states are deterministic/independent as in
-`hmmJointPMF_pure_multiStepUnlinkability` and Corollary `\ref{cor:dist_dg_01}`), and a concrete
+`hmmJointPMF_pure_multiStepUnlinkability` and Corollary 1), and a concrete
 2-state, 2-step correlated HMM counterexample `correlatedHMMCounterexample_strict_lt` (realized
 as an explicit `hmmJointPMF` instance via `correlatedHMM_eq_hmmJointPMF` and
 `correlatedHMM_hmmJointPMF_strict_lt`) where $H(\ell_1, \ell_2 \mid \mathbf{Y}_1, \mathbf{Y}_2) =
 \log 2 < 2 \log 2 = H(\ell_1 \mid \mathbf{Y}_1) + H(\ell_2 \mid \mathbf{Y}_2)$.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -119,10 +119,10 @@ def equivBool : OriginLabel ≃ Bool where
     | true => rfl
     | false => rfl
 
-@[simp] lemma equivBool_rose : equivBool .rose = true := rfl
-@[simp] lemma equivBool_blue : equivBool .blue = false := rfl
-@[simp] lemma equivBool_symm_true : equivBool.symm true = .rose := rfl
-@[simp] lemma equivBool_symm_false : equivBool.symm false = .blue := rfl
+@[simp] lemma equivBool_rose : equivBool .rose = true := by unfold equivBool; rfl
+@[simp] lemma equivBool_blue : equivBool .blue = false := by unfold equivBool; rfl
+@[simp] lemma equivBool_symm_true : equivBool.symm true = .rose := by unfold equivBool; rfl
+@[simp] lemma equivBool_symm_false : equivBool.symm false = .blue := by unfold equivBool; rfl
 
 instance instFintype : Fintype OriginLabel := Fintype.ofEquiv Bool equivBool.symm
 
@@ -156,10 +156,10 @@ def labelledState {E : Type*} (ℓ : OriginLabel) (x : E × E) : E × E :=
   | .blue => (x.2, x.1)
 
 @[simp] lemma labelledState_rose {E : Type*} (x : E × E) :
-    labelledState .rose x = (x.1, x.2) := rfl
+    labelledState .rose x = (x.1, x.2) := by unfold labelledState; rfl
 
 @[simp] lemma labelledState_blue {E : Type*} (x : E × E) :
-    labelledState .blue x = (x.2, x.1) := rfl
+    labelledState .blue x = (x.2, x.1) := by unfold labelledState; rfl
 
 lemma labelledState_blue_labelledState_blue {E : Type*} (x : E × E) :
     labelledState .blue (labelledState .blue x) = x := by
@@ -172,7 +172,7 @@ def sqErrorDist {E : Type*} [NormedAddCommGroup E] (x y : E × E) : ℝ :=
   ‖x.1 - y.1‖ ^ 2 + ‖x.2 - y.2‖ ^ 2
 
 lemma sqErrorDist_def {E : Type*} [NormedAddCommGroup E] (x y : E × E) :
-    sqErrorDist x y = ‖x.1 - y.1‖ ^ 2 + ‖x.2 - y.2‖ ^ 2 := rfl
+    sqErrorDist x y = ‖x.1 - y.1‖ ^ 2 + ‖x.2 - y.2‖ ^ 2 := by unfold sqErrorDist; rfl
 
 lemma sqErrorDist_nonneg {E : Type*} [NormedAddCommGroup E] (x y : E × E) :
     0 ≤ sqErrorDist x y :=
@@ -220,12 +220,13 @@ theorem euclidean_cam_sqErrorDist_labelledState {z : ℕ}
 division by $\ln 2$. -/
 def natToBits (h : ℝ) : ℝ := h / Real.log 2
 
-lemma natToBits_def (h : ℝ) : natToBits h = h / Real.log 2 := rfl
+lemma natToBits_def (h : ℝ) : natToBits h = h / Real.log 2 := by unfold natToBits; rfl
 
 /-- Binary Shannon entropy in bits: $H_2(p) = \mathrm{binEntropy}(p) / \ln 2$. -/
 def binEntropyBits (p : ℝ) : ℝ := Real.binEntropy p / Real.log 2
 
-lemma binEntropyBits_def (p : ℝ) : binEntropyBits p = Real.binEntropy p / Real.log 2 := rfl
+lemma binEntropyBits_def (p : ℝ) : binEntropyBits p = Real.binEntropy p / Real.log 2 := by
+  unfold binEntropyBits; rfl
 
 @[simp] lemma binEntropyBits_zero : binEntropyBits 0 = 0 := by
   simp [binEntropyBits_def]
@@ -298,14 +299,16 @@ Eq. `(eqn:PR_cond_01)`. -/
 theorem jointLabelObsReal_rose (embed : X → E × E) (φ : ℝ) (ρ : PMF X) (emit : E × E → PMF Y)
     (y : Y) :
     jointLabelObsReal embed φ ρ emit .rose y =
-      ∑ x : X, (emit (labelledState .rose (embed x)) y).toReal * (φ * (ρ x).toReal) := rfl
+      ∑ x : X, (emit (labelledState .rose (embed x)) y).toReal * (φ * (ρ x).toReal) := by
+  unfold jointLabelObsReal; rfl
 
 /-- Expansion of $\Pr(\ell_{i+1} = \mathcal{B}, \mathbf{Y}_{i+1} = y)$, matching
 Eq. `(eqn:PR_cond_02)`. -/
 theorem jointLabelObsReal_blue (embed : X → E × E) (φ : ℝ) (ρ : PMF X) (emit : E × E → PMF Y)
     (y : Y) :
     jointLabelObsReal embed φ ρ emit .blue y =
-      ∑ x : X, (emit (labelledState .blue (embed x)) y).toReal * ((1 - φ) * (ρ x).toReal) := rfl
+      ∑ x : X, (emit (labelledState .blue (embed x)) y).toReal * ((1 - φ) * (ρ x).toReal) := by
+  unfold jointLabelObsReal; rfl
 
 lemma jointLabelObsReal_nonneg (embed : X → E × E) {φ : ℝ} (hφ0 : 0 ≤ φ) (hφ1 : φ ≤ 1)
     (ρ : PMF X) (emit : E × E → PMF Y) (ℓ : OriginLabel) (y : Y) :
@@ -323,7 +326,8 @@ def obsMarginalReal (embed : X → E × E) (φ : ℝ) (ρ : PMF X) (emit : E × 
 theorem obsMarginalReal_eq_add (embed : X → E × E) (φ : ℝ) (ρ : PMF X) (emit : E × E → PMF Y)
     (y : Y) :
     obsMarginalReal embed φ ρ emit y =
-      jointLabelObsReal embed φ ρ emit .rose y + jointLabelObsReal embed φ ρ emit .blue y := rfl
+      jointLabelObsReal embed φ ρ emit .rose y + jointLabelObsReal embed φ ρ emit .blue y := by
+  unfold obsMarginalReal; rfl
 
 lemma obsMarginalReal_nonneg (embed : X → E × E) {φ : ℝ} (hφ0 : 0 ≤ φ) (hφ1 : φ ≤ 1)
     (ρ : PMF X) (emit : E × E → PMF Y) (y : Y) :
@@ -344,12 +348,14 @@ def posteriorBlueReal (embed : X → E × E) (φ : ℝ) (ρ : PMF X) (emit : E �
 theorem posteriorRoseReal_eq_div (embed : X → E × E) (φ : ℝ) (ρ : PMF X) (emit : E × E → PMF Y)
     (y : Y) :
     posteriorRoseReal embed φ ρ emit y =
-      jointLabelObsReal embed φ ρ emit .rose y / obsMarginalReal embed φ ρ emit y := rfl
+      jointLabelObsReal embed φ ρ emit .rose y / obsMarginalReal embed φ ρ emit y := by
+  unfold posteriorRoseReal; rfl
 
 theorem posteriorBlueReal_eq_div (embed : X → E × E) (φ : ℝ) (ρ : PMF X) (emit : E × E → PMF Y)
     (y : Y) :
     posteriorBlueReal embed φ ρ emit y =
-      jointLabelObsReal embed φ ρ emit .blue y / obsMarginalReal embed φ ρ emit y := rfl
+      jointLabelObsReal embed φ ρ emit .blue y / obsMarginalReal embed φ ρ emit y := by
+  unfold posteriorBlueReal; rfl
 
 /-- When $\Pr(\mathbf{Y}_i = y) > 0$, the Bayes posterior probabilities of $\mathcal{R}$ and
 $\mathcal{B}$ sum to $1$. -/
@@ -416,7 +422,8 @@ lemma stepUnlinkabilityEntropy_def (embed : X → E × E) {φ : ℝ} (hφ0 : 0 �
     (ρ : PMF X) (emit : E × E → PMF Y) :
     stepUnlinkabilityEntropy embed hφ0 hφ1 ρ emit =
       InformationTheory.condEntropyRVReal (fun z : X × OriginLabel × Y ↦ z.2.1) (fun z ↦ z.2.2)
-        (jointStepPMF embed hφ0 hφ1 ρ emit).toMeasure := rfl
+        (jointStepPMF embed hφ0 hφ1 ρ emit).toMeasure := by
+  unfold stepUnlinkabilityEntropy; rfl
 
 /-- Closed-form expression for single-step unlinkability entropy as the observation-weighted
 average of binary entropies of the Bayes posteriors:
@@ -507,7 +514,8 @@ lemma multiStepUnlinkability_def {m : ℕ} (L : Fin m → Ω → OriginLabel) (Y
     (P : Measure Ω) :
     multiStepUnlinkability L Y P =
       InformationTheory.condEntropyRVReal (fun ω (k : Fin m) ↦ L k ω)
-        (fun ω (k : Fin m) ↦ Y k ω) P := rfl
+        (fun ω (k : Fin m) ↦ Y k ω) P := by
+  unfold multiStepUnlinkability; rfl
 
 /-- Chain-rule difference identity matching Eq. `(eqn:HMM_cond_02)`:
 $$H(\ell_1, \dots, \ell_m \mid \mathbf{Y}_1, \dots, \mathbf{Y}_m) =

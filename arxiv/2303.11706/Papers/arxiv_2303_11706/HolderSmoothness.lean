@@ -77,6 +77,7 @@ open scoped BoundedContinuousFunction ContDiff ENNReal NNReal Topology
 /-! ### Hölder floor and fractional exponent -/
 
 /-- The largest integer strictly smaller than `β` (for `β > 0`), defined as `⌈β⌉₊ - 1`. -/
+@[nolint defsWithUnderscore]
 def holderFloor (β : ℝ) : ℕ :=
   Nat.ceil β - 1
 
@@ -127,6 +128,7 @@ theorem toNNReal_beta_sub_holderFloor {β : ℝ} (hβ : 0 < β) :
 /-- Differentiability requirement for `f : ℝ → ℝ` to lie in the `β`-Hölder space on `D`:
 `0 < β` and every iterated derivative of order strictly below `holderFloor β` is differentiable on
 `D`. -/
+@[nolint defsWithUnderscore]
 def HasHolderDerivsOn (β : ℝ) (D : Set ℝ) (f : ℝ → ℝ) : Prop :=
   0 < β ∧ ∀ l < holderFloor β, DifferentiableOn ℝ (iteratedDerivWithin l f D) D
 
@@ -151,6 +153,7 @@ theorem HasHolderDerivsOn.differentiableOn {β : ℝ} {D : Set ℝ} {f : ℝ →
 /-- Extended real-valued `β`-Hölder norm `‖f‖_{\mathscr{C}^\beta(D)}` on a domain `D ⊆ ℝ`:
 the sum of supremum norms of iterated derivatives through order `holderFloor β`, plus the
 `(β - holderFloor β)`-Hölder seminorm of the `holderFloor β`-th derivative on `D`. -/
+@[nolint defsWithUnderscore]
 def eholderNormOn (β : ℝ) (D : Set ℝ) (f : ℝ → ℝ) : ℝ≥0∞ :=
   (∑ l ∈ Finset.range (holderFloor β + 1),
       ⨆ x ∈ D, ENNReal.ofReal |iteratedDerivWithin l f D x|) +
@@ -191,6 +194,7 @@ theorem eholderNormOn_eq_iSup_dist {β : ℝ} (hβ : 0 < β) (D : Set ℝ) (f : 
   rfl
 
 /-- Real-valued `β`-Hölder norm `‖f‖_{\mathscr{C}^\beta(D)}` on a domain `D ⊆ ℝ`. -/
+@[nolint defsWithUnderscore]
 def holderNormOn (β : ℝ) (D : Set ℝ) (f : ℝ → ℝ) : ℝ :=
   (eholderNormOn β D f).toReal
 
@@ -205,6 +209,7 @@ theorem holderNormOn_nonneg (β : ℝ) (D : Set ℝ) (f : ℝ → ℝ) : 0 ≤ h
 
 /-- The class `\mathscr{C}^\beta(D)` of functions `f : ℝ → ℝ` with differentiable derivatives
 below order `holderFloor β` on `D` and finite `β`-Hölder norm on `D`. -/
+@[nolint defsWithUnderscore]
 def holderClass (β : ℝ) (D : Set ℝ) : Set (ℝ → ℝ) :=
   {f | HasHolderDerivsOn β D f ∧ eholderNormOn β D f < ⊤}
 
@@ -214,6 +219,7 @@ theorem mem_holderClass_iff {β : ℝ} {D : Set ℝ} {f : ℝ → ℝ} :
   rfl
 
 /-- The `β`-Hölder ball `\mathscr{C}^\beta(R)` on `[0, 1]` of radius `R`. -/
+@[nolint defsWithUnderscore]
 def holderBall (β R : ℝ) : Set (ℝ → ℝ) :=
   {f | HasHolderDerivsOn β (Set.Icc (0 : ℝ) 1) f ∧
     eholderNormOn β (Set.Icc (0 : ℝ) 1) f ≤ ENNReal.ofReal R}

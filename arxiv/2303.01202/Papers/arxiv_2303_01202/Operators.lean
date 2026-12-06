@@ -41,22 +41,22 @@ Frames in Hilbert Spaces* (`arXiv:2303.01202v1`), proved under standard Lean axi
 
 Corresponds to the first half of Section 5 (`Fusion frames and operators`, `Main.tex:1164-1293`) of
 `Main.tex` (`arXiv:2303.01202v1`):
-- Lemma `\ref{fusionframeoplem}` and Eq. `\eqref{piTcomb}` (`starProjection_comp_adjoint_eq`)
-- Lemma `\ref{techlemma2}` (`map_topologicalClosure_span_le`,
+- Lemma 12 and Eq. (25) (`starProjection_comp_adjoint_eq`)
+- Lemma 13 (`map_topologicalClosure_span_le`,
   `map_topologicalClosure_span_eq_of_bijective`)
-- Example `\ref{techex}` (`example_map_topologicalClosure_span_strict_lt`)
-- Corollary `\ref{techlemma3}` (`isMinimalFamily_of_comp_clm`,
+- Example 2 (`example_map_topologicalClosure_span_strict_lt`)
+- Corollary 6 (`isMinimalFamily_of_comp_clm`,
   `isMinimalFamily_comp_clm_iff_of_bijective`, `dense_span_comp_clm_of_denseRange`,
   `dense_span_comp_clm_iff_of_bijective`)
-- Corollary `\ref{techlemma}` (`isClosed_map_of_bijective`,
+- Corollary 7 (`isClosed_map_of_bijective`,
   `hasOrthogonalProjection_map_of_bijective`)
-- Theorem `\ref{kate}` (`loewner_fusionFrameCLM_map_of_bijective`,
+- Theorem 17 (`loewner_fusionFrameCLM_map_of_bijective`,
   `isFusionFrameWithBounds_map_of_bijective`)
-- Corollary `\ref{3itemeq}` (`isFusionFrame_map_iff_of_bijective`)
-- Corollary `\ref{canonicaldualfusion}` (`isFusionFrameWithBounds_canonicalDualSubspaces`)
-- Corollary `\ref{surjappfu}` (`isFusionFrameWithBounds_map_unitary`,
+- Corollary 8 (`isFusionFrame_map_iff_of_bijective`)
+- Corollary 9 (`isFusionFrameWithBounds_canonicalDualSubspaces`)
+- Corollary 10 (`isFusionFrameWithBounds_map_unitary`,
   `fusionFrameCLM_map_unitary`)
-- Theorem `\ref{3itemeqri}` (`isFusionRieszBasis_map_iff_of_bijective`)
+- Theorem 18 (`isFusionRieszBasis_map_iff_of_bijective`)
 
 ## Formalization Notes
 
@@ -80,7 +80,7 @@ variable {𝕜 H I : Type*} [RCLike 𝕜] [NormedAddCommGroup H] [InnerProductSp
   [CompleteSpace H]
 
 /-- The topological closure of any submodule in a complete Hilbert space is complete. -/
-instance instCompleteSpaceTopologicalClosure (S : Submodule 𝕜 H) :
+local instance instCompleteSpaceTopologicalClosure (S : Submodule 𝕜 H) :
     CompleteSpace ↥S.topologicalClosure :=
   S.isClosed_topologicalClosure.completeSpace_coe
 

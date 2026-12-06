@@ -41,16 +41,18 @@ $\mathbf{a}^1$ and $\mathbf{a}^2$ (Appendix C), and adaptive $n_g$ and $\Delta t
 - `adaptiveGyroSamplesClamped_mem_Icc`, `adaptiveGyroSamplesClamped_eq_one_of_le`,
   `adaptiveLargeDt_le_bounds`, `adaptiveLargeDt_lt_restrictions`
 
-## Source correspondence & errata
+## Source correspondence
 
-`paperdraftFLR.tex`: Sec. 2.1, Sec. 3.4, Sec. 3.5,
-App. C.
-Errata: (1) Printed Eq. (72) (line 931) and Eq. (74) (line 940) write `+` instead of `-` before
-$(\mathbf{I} - 2 \widehat{\mathbf{v}}_\perp \widehat{\mathbf{v}}_\perp) \cdot (\nabla B)_\perp$;
-exact substitution of $\mathbf{G}^{n+1/2}$ into $\mathbf{F}_{\mathrm{eff}}$ yields `-`
-(`anomalousGradBDrift_eq`), leaving norms, rotation angles, and radius bounds unchanged.
-(2) Printed Eq. (73) (line 935) writes $\Omega_c^2 \Delta t^4 / 4$ in the denominator of
-$\tilde{\mu}$ instead of $\Omega_c^2 \Delta t^2 / 4$ (cf. Sec. 3.4 line 558).
+`paperdraftFLR.tex`: Sec. 2.1, Sec. 3.4, Sec. 3.5, App. C.
+
+## Formalization Notes
+
+1. Printed Eq. (72) (line 931) and Eq. (74) (line 940) write `+` instead of `-` before
+   $(\mathbf{I} - 2 \widehat{\mathbf{v}}_\perp \widehat{\mathbf{v}}_\perp) \cdot (\nabla B)_\perp$;
+   exact substitution of $\mathbf{G}^{n+1/2}$ into $\mathbf{F}_{\mathrm{eff}}$ yields `-`
+   (`anomalousGradBDrift_eq`), leaving norms, rotation angles, and radius bounds unchanged.
+2. Printed Eq. (73) (line 935) writes $\Omega_c^2 \Delta t^4 / 4$ in the denominator of
+   $\tilde{\mu}$ instead of $\Omega_c^2 \Delta t^2 / 4$ (cf. Sec. 3.4 line 558).
 -/
 
 public section
@@ -85,7 +87,7 @@ noncomputable def deltaE (vE Ωc normGradBPerp B : ℝ) : ℝ := vE / Ωc * (nor
 lemma deltaE_def (vE Ωc normGradBPerp B : ℝ) :
     deltaE vE Ωc normGradBPerp B = vE / Ωc * (normGradBPerp / B) := by rfl
 
-/-- Averaging time-scale constraint `\label{eq:timerestric}` (Eq. (39)). -/
+/-- Averaging time-scale constraint (Eq. (39)). -/
 theorem averagingTimeBound_iff {m Ωc : ℝ} (hm : 0 < m) (hΩ : 0 < Ωc) (dt δt τRes : ℝ) :
     m * ((dt + δt) / 2) < τRes ↔ Ωc * dt + Ωc * δt < (2 / m) * (Ωc * τRes) := by
   have hmΩ : 0 < 2 * Ωc / m := by positivity
@@ -93,7 +95,7 @@ theorem averagingTimeBound_iff {m Ωc : ℝ} (hm : 0 < m) (hΩ : 0 < Ωc) (dt δ
     show (2 / m) * (Ωc * τRes) = (2 * Ωc / m) * τRes by ring]
   exact (mul_lt_mul_iff_of_pos_left hmΩ).symm
 
-/-- Large-step averaging time-scale sufficiency `\label{eq:timerestricsimp}` (Eq. (40)). -/
+/-- Large-step averaging time-scale sufficiency (Eq. (40)). -/
 theorem averagingTimeBound_largeDt_imp {m Ωc dt δt τRes : ℝ} (hm : 0 < m) (hΩ : 0 < Ωc)
     (hdt : Ωc * dt < (2 / m) * (Ωc * τRes) - (2 / Real.pi) * m)
     (hδt : Ωc * δt ≤ (2 / Real.pi) * m) : m * ((dt + δt) / 2) < τRes :=
@@ -163,7 +165,7 @@ theorem tildeMuCN_eq_one_sub_cos (Ωc dt μ : ℝ) :
 
 /-- Bridge between Eq. (3)'s finite-difference effective magnetic moment `effectiveMu` and the
 Crank–Nicolson algebraic formula `tildeMuCN` whenever perpendicular velocity undergoes a rotation
-by `cnRotAngle (Ωc * dt)` (`\label{eq:CBFVdef}`, Eq. (3)). -/
+by `cnRotAngle (Ωc * dt)` (Eq. (3)). -/
 theorem effectiveMu_eq_tildeMuCN {b v₀ v₁ u₀ : E3} (hb : ‖b‖ = 1) (hu₀ : ⟪u₀, b⟫ = 0)
     (m Ωc dt Bmag : ℝ)
     (hdiff : perpPart b v₁ - perpPart b v₀ = rodriguesRotate b (cnRotAngle (Ωc * dt)) u₀ - u₀) :
@@ -215,9 +217,8 @@ theorem tildeMuCN_tendsto_atTop {ι : Type*} {l : Filter ι} {Ωc : ℝ} (hΩ : 
   exact ((tendsto_const_nhds.sub (tendsto_inv_atTop_zero.comp hscale)).mul_const μ).trans_eq
     (by ring)
 
-/-- **Large-step asymptotic limit of the BFV magnetic-gradient force**
-(`\label{eq:BFV_force_limits}`, Eq. (5)): $\mathbf{F}_B \to -\mu \nabla B$ as
-$\Delta t \to +\infty$ for $\Omega_c \ne 0$. -/
+/-- **Large-step asymptotic limit of the BFV magnetic-gradient force** (Eq. (5)):
+$\mathbf{F}_B \to -\mu \nabla B$ as $\Delta t \to +\infty$ for $\Omega_c \ne 0$. -/
 theorem cbfvForceFB_large_dt_limit {ι : Type*} {l : Filter ι} {Ωc : ℝ} (hΩ : Ωc ≠ 0) (μ : ℝ)
     (gradB : E3) (dt : ι → ℝ) (hdt : Tendsto dt l atTop) :
     Tendsto (fun i ↦ cbfvForceFB (tildeMuCN Ωc (dt i) μ) gradB) l (nhds (-μ • gradB)) := by
@@ -239,8 +240,7 @@ theorem tildeMuCN_nonneg_and_le {μ : ℝ} (hμ : 0 ≤ μ) (Ωc dt : ℝ) :
       (div_le_one hden_pos).mpr (by linarith)
     exact (mul_le_mul_of_nonneg_right hq hμ).trans_eq (one_mul μ)
 
-/-- **Small-step quadratic bound on the BFV magnetic-gradient force**
-(`\label{eq:BFV_force_limits}`, Eq. (5)):
+/-- **Small-step quadratic bound on the BFV magnetic-gradient force** (Eq. (5)):
 $\|\mathbf{F}_B\| \le (|\mu| \Omega_c^2 / 4 \, \|\nabla B\|) \Delta t^2$ (`O(Δt^2)`). -/
 theorem cbfvForceFB_small_dt_bound (Ωc dt μ : ℝ) (gradB : E3) :
     ‖cbfvForceFB (tildeMuCN Ωc dt μ) gradB‖ ≤ (|μ| * Ωc ^ 2 / 4 * ‖gradB‖) * dt ^ 2 := by
@@ -345,7 +345,7 @@ lemma anomDriftVel1_def (b vPerp gradB : E3) (tildeMu m Ωc vPar : ℝ) :
 /-- Perpendicular-reflection part $\Delta \mathbf{v}_{\nabla B}^2 =
 -\frac{\tilde{\mu}}{m \Omega_c} \mathbf{b} \times \left((\mathbf{I} - 2 \widehat{\mathbf{v}}_\perp
 \widehat{\mathbf{v}}_\perp) (\nabla B)_\perp \right)$ from Eq. (74)
-(`\label{eq:v_anom_parts}`, repairing the inherited `+` sign typo). -/
+(repairing the inherited `+` sign typo). -/
 noncomputable def anomDriftVel2 (b vPerp gradB : E3) (tildeMu m Ωc : ℝ) : E3 :=
   -(tildeMu / (m * Ωc)) • cross3 b (householderReflect (unitDir vPerp) (perpPart b gradB))
 
@@ -355,7 +355,7 @@ lemma anomDriftVel2_def (b vPerp gradB : E3) (tildeMu m Ωc : ℝ) :
       -(tildeMu / (m * Ωc)) • cross3 b (householderReflect (unitDir vPerp) (perpPart b gradB)) := by
   rfl
 
-/-- Exact Eq. (74) split `\label{eq:v_anom_parts}`: $\Delta \mathbf{v}_{\nabla B} =
+/-- Exact Eq. (74) split: $\Delta \mathbf{v}_{\nabla B} =
 \Delta \mathbf{v}_{\nabla B}^1 + \Delta \mathbf{v}_{\nabla B}^2$. -/
 theorem anomalousGradBDrift_eq_anomDriftVel1_add_anomDriftVel2 {b vPerp vE gradB : E3}
     (hb : ‖b‖ = 1) (hvPerp : ⟪vPerp, b⟫ = 0) (hne : vPerp ≠ 0)
@@ -500,7 +500,7 @@ theorem anomDisp2_radius_le {θ δθ m Ωc dt δt ρ δPerp ψ : ℝ}
   dsimp only [r₂]; rw [hsin_abs] at hr_le ⊢
   exact (hr_le.trans hdiv).trans_eq (by ring)
 
-/-- Spatial resolution bound `\label{eq:restric1}` (Appendix C, line 975):
+/-- Spatial resolution bound Eq. (81) (Appendix C, line 975):
 $2 r_2 < L_{\mathrm{res}}$. -/
 theorem anomDisp2_diameter_lt_of_bound {θ δθ m Ωc dt δt ρ δPerp ψ LRes : ℝ}
     (hm : 2 < m) (hΩ : 0 < Ωc) (hdt : 0 ≤ dt) (hδt : 0 ≤ δt)
@@ -604,7 +604,7 @@ theorem anomDisp1_radius_le {Δa₁ δa₁ m Ωc dt δt ρ δPar ψ : ℝ}
   dsimp only [r₁]; rw [hsin_abs] at hr_le ⊢
   exact (hr_le.trans hdiv).trans_eq (by ring)
 
-/-- Spatial resolution bound `\label{eq:restric2}` (Appendix C, line 994):
+/-- Spatial resolution bound Eq. (85) (Appendix C, line 994):
 $2 r_1 < L_{\mathrm{res}}$. -/
 theorem anomDisp1_diameter_lt_of_bound {Δa₁ δa₁ m Ωc dt δt ρ δPar ψ LRes : ℝ}
     (hm : 1 < m) (hΩ : 0 < Ωc) (hdt : 0 ≤ dt) (hδt : 0 ≤ δt)
@@ -627,7 +627,7 @@ theorem anomDisp1_diameter_lt_of_bound {Δa₁ δa₁ m Ωc dt δt ρ δPar ψ L
         mul_lt_mul_of_pos_left hsq_lt (by positivity)
     _ = LRes := by field_simp [hρ.ne', hδPar.ne', hsin_pos.ne']
 
-/-- Equivalence for the spatial step-size restriction `\label{eq:spacerestric}` (Eq. (44)). -/
+/-- Equivalence for the spatial step-size restriction (Eq. (44)). -/
 theorem spatial_step_restriction_iff {m Ωc dt δt ρ δPerp δPar LRes : ℝ}
     (hm : 2 < m) (hΩ : 0 < Ωc) (hdt : 0 ≤ dt) (hδt : 0 ≤ δt)
     (hρ : 0 < ρ) (hδPerp : 0 < δPerp) (hδPar : 0 < δPar) (hL : 0 < LRes) :
@@ -658,7 +658,7 @@ theorem spatial_step_restriction_iff {m Ωc dt δt ρ δPerp δPar LRes : ℝ}
         using mul_self_lt_mul_self (by positivity) h⟩
   simp only [hiff2, hiff1, lt_min_iff]
 
-/-- The spatial step-size restriction `\label{eq:spacerestric}` (Eq. (44)) implies both
+/-- The spatial step-size restriction (Eq. (44)) implies both
 $2 r_2 < L_{\mathrm{res}}$ and $2 r_1 < L_{\mathrm{res}}$. -/
 theorem spatial_step_restriction_diameters_lt
     {θ δθ Δa₁ δa₁ m Ωc dt δt ρ δPerp δPar ψ LRes : ℝ}
@@ -905,7 +905,7 @@ theorem appendixC_anomalousDisp_circles_lt
   · simpa only [hr₁_eq] using hdiam1
   · simpa only [hr₂_eq] using hdiam2
 
-/-- Large-step spatial sufficiency `\label{eq:spacerestricsimp}` (Eq. (45)). -/
+/-- Large-step spatial sufficiency (Eq. (45)). -/
 theorem spatial_step_restriction_largeDt_imp {Ωc dt δt m M : ℝ}
     (hdt : Ωc * dt < 2 * M - (2 / Real.pi) * m) (hδt : Ωc * δt ≤ (2 / Real.pi) * m) :
     Ωc * ((dt + δt) / 2) < M :=

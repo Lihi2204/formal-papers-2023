@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jan Krajíček, "Extended Nullstellensatz
-   proof systems", arXiv:2301.10617v1, https://arxiv.org/abs/2301.10617, DOI:
+   proof systems", arXiv:2301.10617v3, https://arxiv.org/abs/2301.10617, DOI:
    https://doi.org/10.1090/proc/16709. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -13,6 +13,7 @@ module
 public import PaperLib.Logic.ProofComplexity.FregeModP
 public import PaperLib.Logic.ProofComplexity.Nullstellensatz
 public import PaperLib.Logic.ProofComplexity.PigeonholeDesign
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 import Mathlib.Algebra.Field.IsField
@@ -27,9 +28,9 @@ import Mathlib.Tactic.Ring
 # Polynomial Pigeonhole Principle, Restrictions, Ensemble $\Omega_{n,\epsilon}$, and Conflict Trees
 
 This module formalizes Section 4 of Jan Krajíček, *"Extended Nullstellensatz
-proof systems"* (`arXiv:2301.10617v1`):
+proof systems"* (`arXiv:2301.10617v3`):
 
-1. **Polynomial pigeonhole system $\neg\mathcal{PHP}_n$ and Section 4 errata**
+1. **Polynomial pigeonhole system $\neg\mathcal{PHP}_n$ and Section 4 notes**
    (`negPHPSystem`, `negPHPSystem_isUnsolvable`, `negPHPSystem_hasBooleanAxioms`,
    `negPHPSystem_bounds`, `errata_negPHP_n1_violates_e2`,
    `errata_3_boolean_identity_sign_repair`, `errata_4_php_row_disjunction_typo`).
@@ -40,7 +41,7 @@ proof systems"* (`arXiv:2301.10617v1`):
    `mem_omegaEnsemble_iff`, `omegaEnsemble_nonempty`).
 4. **Refinement of conflict-pair decision trees to unassigned variable pairs**
    (`conflict_tree_to_free_pair`, `conflict_tree_to_free_pair_mem_omegaEnsemble`) and both
-   questions of **Open Problem `\label{25.1.23b}`** (`Problem_25_1_23b_weak`, `Problem_25_1_23b`).
+   questions of **Open Problem 4.4** (`Problem_25_1_23b_weak`, `Problem_25_1_23b`).
 
 ## Main declarations
 
@@ -69,35 +70,37 @@ proof systems"* (`arXiv:2301.10617v1`):
 ## Source correspondence
 
 - `main.tex`, Section 4:
-  - Lines 618–629: propositional pigeonhole formula $\mathrm{PHP}_n$ (`phpFormula` and
+  - Lines 637–648: propositional pigeonhole formula $\mathrm{PHP}_n$ (`phpFormula` and
     `errata_4_php_row_disjunction_typo`).
-  - Lines 646–670: polynomial system $\neg\mathcal{PHP}_n$, polynomial growth bounds
-    (Eq. `\label{e2}`), and linear-combination identity for $x_{i, j}^2 - x_{i, j}$
+  - Lines 665–689: polynomial system $\neg\mathcal{PHP}_n$, polynomial growth bounds
+    (Eq. (2)), and linear-combination identity for $x_{i, j}^2 - x_{i, j}$
     (`negPHPSystem`, `negPHPSystem_isUnsolvable`, `negPHPSystem_hasBooleanAxioms`,
     `negPHPSystem_bounds`, `errata_negPHP_n1_violates_e2`,
     `errata_3_boolean_identity_sign_repair`).
-  - Lemma `\label{10.7.21a}`, lines 675–677: Razborov–Buss degree-$\lfloor n / 2 \rfloor$
+  - Lemma 4.1 (`main.tex:694–696`): Razborov–Buss degree-$\lfloor n / 2 \rfloor$
     designs (`razborov_buss_php_design`).
-  - Lines 679–724: partial injective restrictions $\rho$, $(\neg\mathcal{PHP}_n)^\rho$, and
-    Definition of $\Omega_{n, \epsilon}$ (`restrictedNegPHP_structure`, `mkRestrictedPHPDesign`,
-    `IsOmegaDesign`, `omegaEnsemble`, `mem_omegaEnsemble_iff`, `omegaEnsemble_nonempty`).
-  - Unnumbered Lemma, lines 729–759: refinement of conflict-pair decision trees to free pairs
+  - Definition 4.2 (`main.tex:698–743`): partial injective restrictions $\rho$,
+    $(\neg\mathcal{PHP}_n)^\rho$, and $\Omega_{n, \epsilon}$ (`restrictedNegPHP_structure`,
+    `mkRestrictedPHPDesign`, `IsOmegaDesign`, `omegaEnsemble`, `mem_omegaEnsemble_iff`,
+    `omegaEnsemble_nonempty`).
+  - Lemma 4.3 (`main.tex:748–778`): refinement of conflict-pair decision trees to free pairs
     (`conflict_tree_to_free_pair`, `conflict_tree_to_free_pair_mem_omegaEnsemble`).
-  - Problem `\label{25.1.23b}`, lines 761–767: weak and strong pseudo-solution questions for
+  - Problem 4.4 (`main.tex:780–787`): weak and strong pseudo-solution questions for
     $\Omega_{n, \epsilon}$ (`Problem_25_1_23b_weak`, `Problem_25_1_23b`).
 
 ## Formalization Notes
 
-- **Eq. `\label{e2}` at $n = 1$** (`arXiv:2301.10617v1`, lines 169–173 & 646–666):
+- **Eq. (2) at $n = 1$** (`arXiv:2301.10617v3`, `main.tex:168–171, 666–680`):
   $\neg\mathcal{PHP}_1$ has $|\mathrm{Var}(\neg\mathcal{PHP}_1)| = 2 > 1^c$ and
   $|\neg\mathcal{PHP}_1| > 1^c$ for every $c \ge 1$ (`errata_negPHP_n1_violates_e2`), so
   `negPHPSystem_bounds` requires $n \ge 2$.
-- **Errata 3** (`arXiv:2301.10617v1`, Section 4, lines 667–670): the displayed expression
-  $x_{i, j}^2 - x_{i, j} = \sum_{k \ne j} Q_{i; j, k} - x_{i, j} Q_i$ omits the leading minus
-  sign on $\sum_{k \ne j} Q_{i; j, k}$ and fails over $\mathbb{Z}$ and over $\mathbb{F}_p$ for
-  every prime $p \ne 2$ and $n \ge 2$ (`errata_3_boolean_identity_sign_repair`).
-- **Errata 4** (`arXiv:2301.10617v1`, Section 4, line 622): the third disjunct of $\mathrm{PHP}_n$
-  is printed as $\bigwedge_{i, j_1 \ne j_2} (p_{i, j_1} \wedge p_{i, j_2})$ instead of
+- **Boolean-axiom identity sign** (`arXiv:2301.10617v3`, Section 4, `main.tex:686–689`): the
+  displayed expression $x_{i, j}^2 - x_{i, j} = \sum_{k \ne j} Q_{i; j, k} - x_{i, j} Q_i$ omits
+  the leading minus sign on $\sum_{k \ne j} Q_{i; j, k}$ and fails over $\mathbb{Z}$ and over
+  $\mathbb{F}_p$ for every prime $p \ne 2$ and $n \ge 2$ (`errata_3_boolean_identity_sign_repair`).
+- **Row-collision disjunction** (`arXiv:2301.10617v3`, Section 4, `main.tex:641`): the third
+  disjunct of $\mathrm{PHP}_n$ is printed as
+  $\bigwedge_{i, j_1 \ne j_2} (p_{i, j_1} \wedge p_{i, j_2})$ instead of
   $\bigvee_{i, j_1 \ne j_2} (p_{i, j_1} \wedge p_{i, j_2})$ (`errata_4_php_row_disjunction_typo`).
 -/
 
@@ -111,6 +114,7 @@ section NegPHPAndErrata
 
 /-- The polynomial pigeonhole system $\neg\mathcal{PHP}_n$ over $\mathbb{Z}/p\mathbb{Z}$ in
 variables $x_{i, j}$ for $i \in \mathrm{Fin}(n + 1)$ and $j \in \mathrm{Fin}\,n$. -/
+@[nolint defsWithUnderscore]
 noncomputable abbrev negPHPSystem (p n : ℕ) :
     Finset (MvPolynomial (Fin (n + 1) × Fin n) (ZMod p)) :=
   negPHP p n
@@ -151,8 +155,8 @@ theorem negPHPSystem_bounds (p n : ℕ) (hn : 2 ≤ n) :
     have h8 : 8 * n ^ 3 ≤ n ^ 3 * n ^ 3 := Nat.mul_le_mul_right _ hn3
     linarith
 
-/-- Errata witness for Eq. `\label{e2}` applied to $\neg\mathcal{PHP}_n$ at $n = 1$
-(`arXiv:2301.10617v1`, lines 169–173 & 646–666): although Eq. `\label{e2}` asks for polynomial
+/-- Witness for Eq. (2) applied to $\neg\mathcal{PHP}_n$ at $n = 1$
+(`arXiv:2301.10617v3`, `main.tex:168–171, 666–680`): although Eq. (2) asks for polynomial
 bounds across $n \ge 1$, for $n = 1$ we have $|\neg\mathcal{PHP}_1| > 1^6$ and
 $|\mathrm{Var}(\neg\mathcal{PHP}_1)| = 2 > 1^6$ for every $p : \mathbb{N}$ (when $p = 0$ or
 $p \ge 2$, and for $c = 6$ in general). Specifically, over any prime $p$ (and in fact any $p \ne 1$)
@@ -295,6 +299,7 @@ section RazborovBussAndEnsemble
 /-- Razborov–Buss design existence theorem: for $n \ge 2$ and any $p \in \mathbb{N}$,
 $\neg\mathcal{PHP}_n$ admits a degree-$\lfloor n / 2 \rfloor$ design over $\mathbb{Z}/p\mathbb{Z}$.
 -/
+@[nolint defsWithUnderscore]
 noncomputable def razborov_buss_php_design (p : ℕ) {n : ℕ} (hn : 2 ≤ n) :
     Design (ZMod p) (negPHPSystem p n) (n / 2) :=
   let h := exists_negPHP_half_design_linearMap (ZMod p) (le_trans (by decide : 1 ≤ 2) hn)
@@ -322,6 +327,7 @@ theorem restrictedNegPHP_structure (p n : ℕ) [Fact p.Prime] (ρ : PartialInjec
 /-- Construction of a degree-$d$ $\neg\mathcal{PHP}_n$-design $\omega = (\rho, L)$ from a partial
 injective restriction $\rho$ and a degree-$d_L$ design $L$ ($d \le d_L$) for
 $(\neg\mathcal{PHP}_n)^\rho$, defined on $\deg(g) \le d$ by $\omega(g) := L(g^\rho)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def mkRestrictedPHPDesign {p n d d_L : ℕ} (hd : d ≤ d_L)
     (ρ : PartialInjection n)
     (L : Design (ZMod p) (ρ.restrictedNegPHP (R := ZMod p)) d_L) :
@@ -398,7 +404,7 @@ L_\omega)$ belonging to Krajíček's ensemble $\Omega_{n, \epsilon}$ with residu
 $n_\rho = m$: $\rho$ is a partial injective restriction with $n_\rho = m$, $L$ is a
 degree-$\lfloor n_\rho / 2 \rfloor$ design for $(\neg\mathcal{PHP}_n)^\rho$ ($d \le \lfloor n_\rho /
 2 \rfloor$), and $\omega(g) = L(g^\rho)$ for all $\deg(g) \le d$. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def IsOmegaDesign (p n m d : ℕ) (ω : Design (ZMod p) (negPHPSystem p n) d) : Prop :=
   ∃ (ρ : PartialInjection n)
     (L : Design (ZMod p) (ρ.restrictedNegPHP (R := ZMod p)) (ρ.remSize / 2))
@@ -516,6 +522,7 @@ private lemma finite_design_negPHP (p : ℕ) [Fact p.Prime] (n d : ℕ) :
 and query degree $d$) consisting of all degree-$d$ $\neg\mathcal{PHP}_n$-designs over $\mathbb{F}_p$
 induced by a partial injection $\rho$ with $n_\rho = m$ and a degree-$\lfloor n_\rho / 2 \rfloor$
 design $L$ for $(\neg\mathcal{PHP}_n)^\rho$. -/
+@[nolint defsWithUnderscore]
 noncomputable def omegaEnsemble (p : ℕ) [Fact p.Prime] (n m d : ℕ) :
     Finset (Design (ZMod p) (negPHPSystem p n) d) :=
   let hsub : Finite {ω : Design (ZMod p) (negPHPSystem p n) d // IsOmegaDesign p n m d ω} :=
@@ -1051,19 +1058,19 @@ end ConflictTreeLemma
 
 section OpenProblem
 
-/-- First (polylogarithmic) question of Krajíček's open problem on $\Omega_{n, \epsilon}$: does
-there exist a fixed exponent $\epsilon > 0$ such that for every $r \ge 1$ and all
-sufficiently large $n \ge 2$, the finite ensemble
-`omegaEnsemble p n ⌊(n : ℝ) ^ ε⌋₊ ⌈(Real.log (n : ℝ)) ^ r⌉₊` is a
-$(\lceil (\log n)^r \rceil, \lceil r \log n \rceil, n^{-r})$-pseudo-solution of
+/-- First (polylogarithmic) question of Krajíček's open problem on $\Omega_{n, \epsilon}$
+(Problem 4.4, `main.tex:205, 780–787`): does there exist a fixed exponent $\epsilon > 0$ such
+that for every $r \ge 1$ and all sufficiently large $n \ge 2$, the finite ensemble
+`omegaEnsemble p n ⌊(n : ℝ) ^ ε⌋₊ ⌈(Real.logb 2 (n : ℝ)) ^ r⌉₊` is a
+$(\lceil (\log_2 n)^r \rceil, \lceil r \log_2 n \rceil, n^{-r})$-pseudo-solution of
 $\neg\mathcal{PHP}_n$ over $\mathbb{F}_p$? -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def Problem_25_1_23b_weak (p : ℕ) [Fact p.Prime] : Prop :=
   ∃ ε : ℝ, 0 < ε ∧
     ∀ r : ℝ, 1 ≤ r → ∃ n₀ : ℕ, 2 ≤ n₀ ∧ ∀ n : ℕ, n₀ ≤ n →
       IsPseudoSolution (negPHPSystem p n)
-        ⌈(Real.log (n : ℝ)) ^ r⌉₊ ⌈r * Real.log (n : ℝ)⌉₊ ((n : ℝ) ^ (-r))
-        (omegaEnsemble p n ⌊(n : ℝ) ^ ε⌋₊ ⌈(Real.log (n : ℝ)) ^ r⌉₊)
+        ⌈(Real.logb 2 (n : ℝ)) ^ r⌉₊ ⌈r * Real.logb 2 (n : ℝ)⌉₊ ((n : ℝ) ^ (-r))
+        (omegaEnsemble p n ⌊(n : ℝ) ^ ε⌋₊ ⌈(Real.logb 2 (n : ℝ)) ^ r⌉₊)
 
 /-- Unfolding characterization of `Problem_25_1_23b_weak`. -/
 theorem problem_25_1_23b_weak_iff (p : ℕ) [Fact p.Prime] :
@@ -1071,31 +1078,32 @@ theorem problem_25_1_23b_weak_iff (p : ℕ) [Fact p.Prime] :
       ∃ ε : ℝ, 0 < ε ∧
         ∀ r : ℝ, 1 ≤ r → ∃ n₀ : ℕ, 2 ≤ n₀ ∧ ∀ n : ℕ, n₀ ≤ n →
           IsPseudoSolution (negPHPSystem p n)
-            ⌈(Real.log (n : ℝ)) ^ r⌉₊ ⌈r * Real.log (n : ℝ)⌉₊ ((n : ℝ) ^ (-r))
-            (omegaEnsemble p n ⌊(n : ℝ) ^ ε⌋₊ ⌈(Real.log (n : ℝ)) ^ r⌉₊) :=
+            ⌈(Real.logb 2 (n : ℝ)) ^ r⌉₊ ⌈r * Real.logb 2 (n : ℝ)⌉₊ ((n : ℝ) ^ (-r))
+            (omegaEnsemble p n ⌊(n : ℝ) ^ ε⌋₊ ⌈(Real.logb 2 (n : ℝ)) ^ r⌉₊) :=
   Iff.rfl
 
-/-- Second (exponential-hardness) question of Krajíček's open problem on $\Omega_{n, \epsilon}$: do
-there exist fixed exponents $\epsilon > 0$ and $\delta > 0$ and a threshold $N_0 \ge 2$ such
-that for all $n \ge N_0$, the finite ensemble `omegaEnsemble p n ⌊(n : ℝ) ^ ε⌋₊ ⌊(n : ℝ) ^ δ⌋₊` is a
-$(\lfloor n^\delta \rfloor, \lfloor n^\delta \rfloor, 2^{-n^\delta})$-pseudo-solution of
-$\neg\mathcal{PHP}_n$ over $\mathbb{F}_p$? -/
-@[expose]
+/-- Second (exponential-hardness) question of Krajíček's open problem on $\Omega_{n, \epsilon}$
+(Problem 4.4, `main.tex:780–787`): do there exist fixed exponents $\epsilon, \delta_1, \delta_2,
+\delta_3 > 0$ and a threshold $N_0 \ge 2$ such that for all $n \ge N_0$, the finite ensemble
+`omegaEnsemble p n ⌊(n : ℝ) ^ ε⌋₊ ⌊(n : ℝ) ^ δ₁⌋₊` is a
+$(\lfloor n^{\delta_1} \rfloor, \lfloor n^{\delta_2} \rfloor, 2^{-n^{\delta_3}})$-pseudo-solution
+of $\neg\mathcal{PHP}_n$ over $\mathbb{F}_p$? -/
+@[expose, nolint defsWithUnderscore]
 def Problem_25_1_23b (p : ℕ) [Fact p.Prime] : Prop :=
-  ∃ (ε δ : ℝ) (N₀ : ℕ), 0 < ε ∧ 0 < δ ∧ 2 ≤ N₀ ∧
+  ∃ (ε δ₁ δ₂ δ₃ : ℝ) (N₀ : ℕ), 0 < ε ∧ 0 < δ₁ ∧ 0 < δ₂ ∧ 0 < δ₃ ∧ 2 ≤ N₀ ∧
     ∀ n : ℕ, N₀ ≤ n →
       IsPseudoSolution (negPHPSystem p n)
-        ⌊(n : ℝ) ^ δ⌋₊ ⌊(n : ℝ) ^ δ⌋₊ ((2 : ℝ) ^ (-((n : ℝ) ^ δ)))
-        (omegaEnsemble p n ⌊(n : ℝ) ^ ε⌋₊ ⌊(n : ℝ) ^ δ⌋₊)
+        ⌊(n : ℝ) ^ δ₁⌋₊ ⌊(n : ℝ) ^ δ₂⌋₊ ((2 : ℝ) ^ (-((n : ℝ) ^ δ₃)))
+        (omegaEnsemble p n ⌊(n : ℝ) ^ ε⌋₊ ⌊(n : ℝ) ^ δ₁⌋₊)
 
 /-- Unfolding characterization of `Problem_25_1_23b`. -/
 theorem problem_25_1_23b_iff (p : ℕ) [Fact p.Prime] :
     Problem_25_1_23b p ↔
-      ∃ (ε δ : ℝ) (N₀ : ℕ), 0 < ε ∧ 0 < δ ∧ 2 ≤ N₀ ∧
+      ∃ (ε δ₁ δ₂ δ₃ : ℝ) (N₀ : ℕ), 0 < ε ∧ 0 < δ₁ ∧ 0 < δ₂ ∧ 0 < δ₃ ∧ 2 ≤ N₀ ∧
         ∀ n : ℕ, N₀ ≤ n →
           IsPseudoSolution (negPHPSystem p n)
-            ⌊(n : ℝ) ^ δ⌋₊ ⌊(n : ℝ) ^ δ⌋₊ ((2 : ℝ) ^ (-((n : ℝ) ^ δ)))
-            (omegaEnsemble p n ⌊(n : ℝ) ^ ε⌋₊ ⌊(n : ℝ) ^ δ⌋₊) :=
+            ⌊(n : ℝ) ^ δ₁⌋₊ ⌊(n : ℝ) ^ δ₂⌋₊ ((2 : ℝ) ^ (-((n : ℝ) ^ δ₃)))
+            (omegaEnsemble p n ⌊(n : ℝ) ^ ε⌋₊ ⌊(n : ℝ) ^ δ₁⌋₊) :=
   Iff.rfl
 
 end OpenProblem

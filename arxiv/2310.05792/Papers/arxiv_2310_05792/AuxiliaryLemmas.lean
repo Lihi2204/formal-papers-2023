@@ -19,7 +19,7 @@ import TauCeti.MeasureTheory.OptimalTransport.Wasserstein.KantorovichRubinstein
 # Composite Lipschitzness, Ball Smoothing, and Decoupled Risk Lemmas
 
 This module proves the structural auxiliary lemmas (Appendix E Lemma E.1 and Appendix F Lemmas
-F.1–F.4 and F.7) from `arXiv:2310.05792v1`: composite Lipschitz continuity of the performative
+F.1–F.3 and F.5) from `arXiv:2310.05792v1`: composite Lipschitz continuity of the performative
 risk, unbiasedness and smoothness of randomized ball smoothing, bias bounds for the one-point
 gradient estimator, uniform gradient norm bounds, and decoupled risk perturbation bounds under both
 total variation and `1`-Wasserstein sensitivity.
@@ -46,22 +46,22 @@ total variation and `1`-Wasserstein sensitivity.
 
 Read against `arXiv:2310.05792v1`:
 
-* `appendix.tex`, `\label{lem:composite_lip}` (Lemma E.1): `abs_perfRisk_sub_perfRisk_le`,
+* `appendix.tex`, Lemma E.1 (lines 408–410): `abs_perfRisk_sub_perfRisk_le`,
   `lipschitzWith_perfRisk`.
-* `appendix.tex`, `\label{lem:UnbiasedGrad}` (Lemma F.1): `differentiable_smoothedPerfRisk`,
+* `appendix.tex`, Lemma F.1 (lines 583–588): `differentiable_smoothedPerfRisk`,
   `contDiff_smoothedPerfRisk`, `expected_onePointGradEst_eq_gradient_smoothedPerfRisk`,
   `expected_onePointGradEst_eq_gradient_smoothedPerfRisk_of_hasBoundedLoss`,
   `norm_gradient_smoothedPerfRisk_sub_le`, `norm_gradient_smoothedPerfRisk_le`,
   `abs_smoothedPerfRisk_sub_perfRisk_le`, `abs_smoothedPerfRisk_sub_smoothedPerfRisk_radius_le`,
   `smoothedPerfRisk_sub_le`.
-* `appendix.tex`, `\label{lem:BoundedBias}` (Lemma F.2):
+* `appendix.tex`, Lemma F.2 (lines 617–624):
   `norm_gradient_smoothedPerfRisk_sub_gradient_le`,
   `norm_expected_onePointGradEst_sub_gradient_le`,
   `norm_expected_onePointGradEst_sub_gradient_le_of_hasBoundedLoss`.
-* `appendix.tex`, `\label{cor:bdd_grad}` (Corollary F.3): `norm_gradient_perfRisk_le`.
-* `appendix.tex`, `\label{lem:lip_decoupled_risk}` (Lemma F.4):
+* `appendix.tex`, Corollary F.1 (lines 647–652): `norm_gradient_perfRisk_le`.
+* `appendix.tex`, Lemma F.3 (lines 657–662):
   `abs_decoupledPerfRisk_sub_perfRisk_le`, `abs_integral_loss_sub_le`.
-* `appendix.tex`, `\label{lem:lip_decoupled_risk_wasserstein}` (Lemma F.7):
+* `appendix.tex`, Lemma F.5 (lines 759–765):
   `abs_decoupledPerfRisk_sub_perfRisk_le_of_wasserstein`,
   `abs_integral_loss_sub_le_of_wasserstein`.
 

@@ -11,6 +11,7 @@ module
 
 public import Papers.arxiv_2303_10293.ConvexSubproblemCalculus
 public import Papers.arxiv_2303_10293.MomentPropagation
+public import PaperLib.Optimization.NonlinearProgramming.KarushKuhnTucker
 public import PaperLib.Optimization.VariationalAnalysis.PolyhedralOptimality
 
 /-!
@@ -35,7 +36,9 @@ instances over `DecisionVec N nx nu np`, formalizes Algorithm 1, and proves:
 - `Papers.arxiv_2303_10293.deterministicNLP`: deterministic nonconvex moment program as
   `Optimization.NonlinearProgram`.
 - `Papers.arxiv_2303_10293.convexSubproblem`: convexified sequential convex programming
-  subproblem as `Optimization.NonlinearProgram`.
+  subproblem with smooth squared proximal penalty as `Optimization.NonlinearProgram`.
+- `Papers.arxiv_2303_10293.convexSubproblemUnsquared`: literal Problem (21) with unsquared $\ell_2$
+  proximal penalty `convexCostUnsquared` as `Optimization.NonlinearProgram`.
 - `Papers.arxiv_2303_10293.isFeasible_deterministicNLP_iff`,
   `Papers.arxiv_2303_10293.isFeasible_convexSubproblem_iff`,
   `Papers.arxiv_2303_10293.convex_feasibleSet_convexSubproblem`,
@@ -59,9 +62,10 @@ instances over `DecisionVec N nx nu np`, formalizes Algorithm 1, and proves:
 ## Source correspondence
 
 Formalizes Section 3.2 of `single_column.tex` (`arXiv:2303.10293v1`):
-- Problem (16) (`\label{prob:det_prob}`, Eqs. 16a–16j): `deterministicNLP`,
+- Problem (16) (Eqs. 16a–16j, `single_column.tex:210-230`): `deterministicNLP`,
   `isFeasible_deterministicNLP_iff`.
-- Problem (21) (`\label{prob:convex_prob}`, Eqs. 21a–21j): `convexSubproblem`,
+- Problem (21) (Eqs. 21a–21j, `single_column.tex:275-299`): `convexSubproblemUnsquared` (literal
+  objective), `convexSubproblem` (smooth squared proximal penalty),
   `isFeasible_convexSubproblem_iff`, `convex_feasibleSet_convexSubproblem`,
   `isMinOn_convexSubproblem_of_isKKTPoint`, `exists_isKKTPoint_of_isLocalMinOn`.
 - Algorithm 1: `scpPolicyStepDiff`, `IsSCPStep`, `IsSCPIterateSequence`,
@@ -75,12 +79,12 @@ Formalizes Section 3.2 of `single_column.tex` (`arXiv:2303.10293v1`):
 ## Formalization Notes
 
 See `README.md#formalization-notes` (Section 1): Theorem 1 requires squared proximal
-regularization (`stageProxPenaltySq`) rather than the unsquared $\ell_2$ penalty in Eqs. (20) and
-(21a), and strictly positive reference variances `0 < stateChanceRefVar`, `0 < inputChanceRefVar`
-when chance constraints are present.
+regularization (`stageProxPenaltySq`, `convexSubproblem`) rather than the unsquared $\ell_2$
+penalty in Eqs. (20) and (21a) (`convexSubproblemUnsquared`), and strictly positive reference
+variances `0 < stateChanceRefVar`, `0 < inputChanceRefVar` when chance constraints are present.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped Topology BigOperators Matrix InnerProductSpace
@@ -105,17 +109,17 @@ def evalStageMoments {N nx np : ℕ} {t : Fin (N + 1)} (s : StageMoments N nx np
 @[simp, grind =]
 theorem evalStageMoments_mean {N nx np : ℕ} {t : Fin (N + 1)} (s : StageMoments N nx np t)
     (α : WordUpTo np (N - t.val)) (i : Fin nx) :
-    evalStageMoments s (Sum.inl (α, i)) = s.mean α i := rfl
+    evalStageMoments s (Sum.inl (α, i)) = s.mean α i := by rfl
 
 @[simp, grind =]
 theorem evalStageMoments_stateCov {N nx np : ℕ} {t : Fin (N + 1)} (s : StageMoments N nx np t)
     (α β : WordUpTo np (N - t.val)) (i j : Fin nx) :
-    evalStageMoments s (Sum.inr (Sum.inl (α, β, i, j))) = s.stateCov α β i j := rfl
+    evalStageMoments s (Sum.inr (Sum.inl (α, β, i, j))) = s.stateCov α β i j := by rfl
 
 @[simp, grind =]
 theorem evalStageMoments_paramCov {N nx np : ℕ} {t : Fin (N + 1)} (s : StageMoments N nx np t)
     (α β : WordUpTo np (N - t.val)) (i : Fin nx) :
-    evalStageMoments s (Sum.inr (Sum.inr (α, β, i))) = s.paramCov α β i := rfl
+    evalStageMoments s (Sum.inr (Sum.inr (α, β, i))) = s.paramCov α β i := by rfl
 
 /-- Injectivity of `evalStageMoments` on `StageMoments N nx np t`. -/
 theorem evalStageMoments_inj {N nx np : ℕ} {t : Fin (N + 1)}
@@ -136,9 +140,12 @@ private lemma isContinuousAffine_evalStageMoments_unpack {N nx nu np : ℕ} (t :
     IsContinuousAffine (fun z : DecisionVec N nx nu np ↦
       evalStageMoments ((unpackPyramid z).stage t) idx) := by
   rcases idx with ⟨α, i⟩ | ⟨α, β, i, j⟩ | ⟨α, β, i⟩
-  · exact isContinuousAffine_mean t α i
-  · exact isContinuousAffine_stateCov t α β i j
-  · exact isContinuousAffine_paramCov t α β i
+  · simpa only [evalStageMoments_mean, MomentPyramid.stage_mean] using
+      isContinuousAffine_mean t α i
+  · simpa only [evalStageMoments_stateCov, MomentPyramid.stage_stateCov] using
+      isContinuousAffine_stateCov t α β i j
+  · simpa only [evalStageMoments_paramCov, MomentPyramid.stage_paramCov] using
+      isContinuousAffine_paramCov t α β i
 
 private lemma isContinuousAffine_evalStageMoments {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] {N nx np : ℕ} {t : Fin (N + 1)} (s : E → StageMoments N nx np t)
@@ -212,6 +219,68 @@ noncomputable def deterministicNLP {Ω : Type*} [MeasurableSpace Ω] {N nx nu nw
     | Sum.inl (ix, k) => -stateChanceCon spec.chance pyr ix k
     | Sum.inr (iu, k) => -inputChanceCon spec.chance pol pyr iu k
 
+@[simp, grind =]
+theorem deterministicNLP_obj {Ω : Type*} [MeasurableSpace Ω] {N nx nu nw np Nx Nu : ℕ}
+    (spec : CovarianceSteeringProblem N nx nu nw np Nx Nu)
+    (ens : StochasticSteeringEnsemble Ω N nx nw np) (z : DecisionVec N nx nu np) :
+    (deterministicNLP spec ens).obj z =
+      deterministicCost spec.cost (unpackPolicy z) (unpackPyramid z) := by rfl
+
+@[simp, grind =]
+theorem deterministicNLP_eqCon_init {Ω : Type*} [MeasurableSpace Ω] {N nx nu nw np Nx Nu : ℕ}
+    (spec : CovarianceSteeringProblem N nx nu nw np Nx Nu)
+    (ens : StochasticSteeringEnsemble Ω N nx nw np)
+    (c : StageMomentCoord N nx np 0) (z : DecisionVec N nx nu np) :
+    (deterministicNLP spec ens).eqCon (Sum.inl c) z =
+      evalStageMoments ((unpackPyramid z).stage 0) c -
+        evalStageMoments (initStageMoments ens spec.mu0 spec.sigma0) c := by rfl
+
+@[simp, grind =]
+theorem deterministicNLP_eqCon_step {Ω : Type*} [MeasurableSpace Ω] {N nx nu nw np Nx Nu : ℕ}
+    (spec : CovarianceSteeringProblem N nx nu nw np Nx Nu)
+    (ens : StochasticSteeringEnsemble Ω N nx nw np)
+    (k : Fin N) (c : StageMomentCoord N nx np k.succ) (z : DecisionVec N nx nu np) :
+    (deterministicNLP spec ens).eqCon (Sum.inr (Sum.inl ⟨k, c⟩)) z =
+      evalStageMoments ((unpackPyramid z).stage k.succ) c -
+        evalStageMoments (stepStageMoments spec.dyn ens ((unpackPolicy z).gain k)
+          ((unpackPolicy z).feedforward k) k ((unpackPyramid z).stage k.castSucc)) c := by rfl
+
+@[simp, grind =]
+theorem deterministicNLP_eqCon_terminalMean {Ω : Type*} [MeasurableSpace Ω]
+    {N nx nu nw np Nx Nu : ℕ}
+    (spec : CovarianceSteeringProblem N nx nu nw np Nx Nu)
+    (ens : StochasticSteeringEnsemble Ω N nx nw np)
+    (i : Fin nx) (z : DecisionVec N nx nu np) :
+    (deterministicNLP spec ens).eqCon (Sum.inr (Sum.inr (Sum.inl i))) z =
+      (unpackPyramid z).terminalMean i - spec.muF i := by rfl
+
+@[simp, grind =]
+theorem deterministicNLP_eqCon_terminalCov {Ω : Type*} [MeasurableSpace Ω]
+    {N nx nu nw np Nx Nu : ℕ}
+    (spec : CovarianceSteeringProblem N nx nu nw np Nx Nu)
+    (ens : StochasticSteeringEnsemble Ω N nx nw np)
+    (i j : Fin nx) (z : DecisionVec N nx nu np) :
+    (deterministicNLP spec ens).eqCon (Sum.inr (Sum.inr (Sum.inr (i, j)))) z =
+      (unpackPyramid z).terminalCov i j - spec.sigmaF i j := by rfl
+
+@[simp, grind =]
+theorem deterministicNLP_ineqCon_state {Ω : Type*} [MeasurableSpace Ω]
+    {N nx nu nw np Nx Nu : ℕ}
+    (spec : CovarianceSteeringProblem N nx nu nw np Nx Nu)
+    (ens : StochasticSteeringEnsemble Ω N nx nw np)
+    (ix : Fin Nx) (k : Fin N) (z : DecisionVec N nx nu np) :
+    (deterministicNLP spec ens).ineqCon (Sum.inl (ix, k)) z =
+      -stateChanceCon spec.chance (unpackPyramid z) ix k := by rfl
+
+@[simp, grind =]
+theorem deterministicNLP_ineqCon_input {Ω : Type*} [MeasurableSpace Ω]
+    {N nx nu nw np Nx Nu : ℕ}
+    (spec : CovarianceSteeringProblem N nx nu nw np Nx Nu)
+    (ens : StochasticSteeringEnsemble Ω N nx nw np)
+    (iu : Fin Nu) (k : Fin N) (z : DecisionVec N nx nu np) :
+    (deterministicNLP spec ens).ineqCon (Sum.inr (iu, k)) z =
+      -inputChanceCon spec.chance (unpackPolicy z) (unpackPyramid z) iu k := by rfl
+
 /-- Convexified sequential convex programming subproblem around linearization point
 `(polHat, pyrHat)` with proximal regularization weight `ΔR`, in canonical
 `Optimization.NonlinearProgram` form over `DecisionVec N nx nu np`. -/
@@ -250,7 +319,39 @@ theorem convexSubproblem_obj {Ω : Type*} [MeasurableSpace Ω] {N nx nu nw np Nx
     (polHat : AffineFeedbackPolicy N nx nu) (pyrHat : MomentPyramid N nx np)
     (z : DecisionVec N nx nu np) :
     (convexSubproblem spec ens ΔR polHat pyrHat).obj z =
-      convexCost spec.cost ΔR polHat pyrHat (unpackPolicy z) (unpackPyramid z) := rfl
+      convexCost spec.cost ΔR polHat pyrHat (unpackPolicy z) (unpackPyramid z) := by rfl
+
+/-- Literal Problem (21) from Section 3.2 using the unsquared $\ell_2$ proximal penalty
+`convexCostUnsquared`. -/
+noncomputable def convexSubproblemUnsquared {Ω : Type*} [MeasurableSpace Ω]
+    {N nx nu nw np Nx Nu : ℕ} (spec : CovarianceSteeringProblem N nx nu nw np Nx Nu)
+    (ens : StochasticSteeringEnsemble Ω N nx nw np) (ΔR : ℝ)
+    (polHat : AffineFeedbackPolicy N nx nu) (pyrHat : MomentPyramid N nx np) :
+    Optimization.NonlinearProgram (DecisionVec N nx nu np)
+      (DeterministicEqIdx N nx np) (DeterministicIneqIdx N Nx Nu) where
+  obj z := convexCostUnsquared spec.cost ΔR polHat pyrHat (unpackPolicy z) (unpackPyramid z)
+  eqCon := (convexSubproblem spec ens ΔR polHat pyrHat).eqCon
+  ineqCon := (convexSubproblem spec ens ΔR polHat pyrHat).ineqCon
+
+@[simp, grind =]
+theorem convexSubproblemUnsquared_obj {Ω : Type*} [MeasurableSpace Ω] {N nx nu nw np Nx Nu : ℕ}
+    (spec : CovarianceSteeringProblem N nx nu nw np Nx Nu)
+    (ens : StochasticSteeringEnsemble Ω N nx nw np) (ΔR : ℝ)
+    (polHat : AffineFeedbackPolicy N nx nu) (pyrHat : MomentPyramid N nx np)
+    (z : DecisionVec N nx nu np) :
+    (convexSubproblemUnsquared spec ens ΔR polHat pyrHat).obj z =
+      convexCostUnsquared spec.cost ΔR polHat pyrHat (unpackPolicy z) (unpackPyramid z) := by rfl
+
+/-- Feasibility in `convexSubproblemUnsquared` coincides with feasibility in `convexSubproblem`. -/
+theorem isFeasible_convexSubproblemUnsquared_iff {Ω : Type*} [MeasurableSpace Ω]
+    {N nx nu nw np Nx Nu : ℕ} (spec : CovarianceSteeringProblem N nx nu nw np Nx Nu)
+    (ens : StochasticSteeringEnsemble Ω N nx nw np) (ΔR : ℝ)
+    (polHat : AffineFeedbackPolicy N nx nu) (pyrHat : MomentPyramid N nx np)
+    (z : DecisionVec N nx nu np) :
+    (convexSubproblemUnsquared spec ens ΔR polHat pyrHat).IsFeasible z ↔
+      (convexSubproblem spec ens ΔR polHat pyrHat).IsFeasible z :=
+  show (convexSubproblemUnsquared spec ens ΔR polHat pyrHat).IsFeasible z ↔
+      (convexSubproblem spec ens ΔR polHat pyrHat).IsFeasible z from Iff.rfl
 
 /-- Explicit structural characterization of feasibility in `convexSubproblem`. -/
 theorem isFeasible_convexSubproblem_iff {Ω : Type*} [MeasurableSpace Ω]
@@ -331,9 +432,13 @@ private lemma isContinuousAffine_convexSubproblem_eqCon {Ω : Type*} [Measurable
   · have hstep := isContinuousAffine_stepStageMomentsLin spec.dyn ens polHat pyrHat k
     exact (isContinuousAffine_evalStageMoments_unpack k.succ c).sub
       (isContinuousAffine_evalStageMoments _ hstep.1 hstep.2.1 hstep.2.2 c)
-  · exact (isContinuousAffine_mean (Fin.last N) (nilWordUpTo np (N - N)) i).sub
+  · change IsContinuousAffine (fun z ↦ (unpackPyramid z).terminalMean i - spec.muF i)
+    simp only [MomentPyramid.terminalMean_def]
+    exact (isContinuousAffine_mean (Fin.last N) (nilWordUpTo np (N - N)) i).sub
       (IsContinuousAffine.const _)
-  · exact (isContinuousAffine_stateCov (Fin.last N) (nilWordUpTo np (N - N))
+  · change IsContinuousAffine (fun z ↦ (unpackPyramid z).terminalCov i j - spec.sigmaF i j)
+    simp only [MomentPyramid.terminalCov_def]
+    exact (isContinuousAffine_stateCov (Fin.last N) (nilWordUpTo np (N - N))
       (nilWordUpTo np (N - N)) i j).sub (IsContinuousAffine.const _)
 
 private lemma isContinuousAffine_convexSubproblem_ineqCon {Ω : Type*} [MeasurableSpace Ω]
@@ -420,7 +525,8 @@ theorem isMinOn_convexSubproblem_of_isKKTPoint {Ω : Type*} [MeasurableSpace Ω]
       (convexSubproblem spec ens ΔR polHat pyrHat).feasibleSet z := by
   let P := convexSubproblem spec ens ΔR polHat pyrHat
   have hconv : ConvexOn ℝ Set.univ P.obj :=
-    convexOn_convexCost spec.cost hreg.2.2.1 hreg.2.2.2.1.posSemidef hΔ polHat pyrHat
+    convexOn_convexCost spec.cost (spec.isRegular_iff.mp hreg).2.2.1
+      (spec.isRegular_iff.mp hreg).2.2.2.1.posSemidef hΔ polHat pyrHat
   have hdiff : DifferentiableAt ℝ P.obj z :=
     differentiableAt_convexCost spec.cost ΔR polHat pyrHat z
   change ∀ y ∈ P.feasibleSet, P.obj z ≤ P.obj y
@@ -577,7 +683,7 @@ theorem scpPolicyStepDiff_def {N nx nu : ℕ}
     (pol polHat : AffineFeedbackPolicy N nx nu) :
     scpPolicyStepDiff pol polHat = ∑ k : Fin N,
       (√(∑ i : Fin nu, (pol.feedforward k i - polHat.feedforward k i) ^ 2) +
-        √(∑ i : Fin nu, ∑ j : Fin nx, (pol.gain k i j - polHat.gain k i j) ^ 2)) := rfl
+        √(∑ i : Fin nu, ∑ j : Fin nx, (pol.gain k i j - polHat.gain k i j) ^ 2)) := by rfl
 
 /-- `scpPolicyStepDiff` is always nonnegative. -/
 theorem scpPolicyStepDiff_nonneg {N nx nu : ℕ}
@@ -589,7 +695,7 @@ theorem scpPolicyStepDiff_nonneg {N nx nu : ℕ}
 @[simp, grind =]
 theorem scpPolicyStepDiff_self {N nx nu : ℕ} (pol : AffineFeedbackPolicy N nx nu) :
     scpPolicyStepDiff pol pol = 0 := by
-  simp [scpPolicyStepDiff_def]
+  simp [scpPolicyStepDiff_def pol pol]
 
 /-- `scpPolicyStepDiff pol polHat = 0` if and only if `pol = polHat`. -/
 theorem scpPolicyStepDiff_eq_zero_iff {N nx nu : ℕ}
@@ -647,9 +753,9 @@ theorem pyramid_eq_propagateMoments_of_feasible_same_policy {Ω : Type*} [Measur
     rw [hpol] at hsk
     rw [hsk, stepStageMomentsLin_eq_stepStageMoments_of_eq, ih, propagateMoments_stage_succ]
   exact MomentPyramid.ext
-    (fun t α ↦ congr_fun (congr_arg StageMoments.mean (hst t)) α)
-    (fun t α β ↦ congr_fun (congr_fun (congr_arg StageMoments.stateCov (hst t)) α) β)
-    (fun t α β ↦ congr_fun (congr_fun (congr_arg StageMoments.paramCov (hst t)) α) β)
+    (fun t α ↦ by rw [← MomentPyramid.stage_mean, ← MomentPyramid.stage_mean, hst t])
+    (fun t α β ↦ by rw [← MomentPyramid.stage_stateCov, ← MomentPyramid.stage_stateCov, hst t])
+    (fun t α β ↦ by rw [← MomentPyramid.stage_paramCov, ← MomentPyramid.stage_paramCov, hst t])
 
 /-- When `0 < ΔR` on a regular problem, any feasible global minimizer `z` of
 `convexSubproblem spec ens ΔR polStar (propagateMoments spec ens polStar)` at a fixed point
@@ -680,7 +786,8 @@ theorem eq_packDecision_of_isMinOn_fixedPoint {Ω : Type*} [MeasurableSpace Ω]
   let F0 : DecisionVec N nx nu np → ℝ := fun w ↦
     convexCost spec.cost 0 polStar pyrStar (unpackPolicy w) (unpackPyramid w)
   have hconvF0 : ConvexOn ℝ Set.univ F0 :=
-    convexOn_convexCost spec.cost hreg.2.2.1 hreg.2.2.2.1.posSemidef le_rfl polStar pyrStar
+    convexOn_convexCost spec.cost (spec.isRegular_iff.mp hreg).2.2.1
+      (spec.isRegular_iff.mp hreg).2.2.2.1.posSemidef le_rfl polStar pyrStar
   have hP_split : ∀ w, P.obj w = F0 w +
       ∑ k : Fin N, stageProxPenaltySq ΔR polStar (unpackPolicy w) k := by
     intro w
@@ -810,7 +917,7 @@ theorem isSCPStep_def {Ω : Type*} [MeasurableSpace Ω] {N nx nu nw np Nx Nu : �
         (convexSubproblem spec ens ΔR prev.1 prev.2).IsFeasible z ∧
         IsMinOn (convexSubproblem spec ens ΔR prev.1 prev.2).obj
           (convexSubproblem spec ens ΔR prev.1 prev.2).feasibleSet z ∧
-        next = (unpackPolicy z, propagateMoments spec ens (unpackPolicy z))) := rfl
+        next = (unpackPolicy z, propagateMoments spec ens (unpackPolicy z))) := by rfl
 
 /-- Outer iteration sequence predicate for Algorithm 1 with proximal weight
 `ΔR`, stopping tolerance `ε`, and initial policy `pol₀`: starts at `(pol₀, propagateMoments spec
@@ -897,7 +1004,7 @@ theorem scpIterate_zero {Ω : Type*} [MeasurableSpace Ω] {N nx nu nw np Nx Nu :
     (spec : CovarianceSteeringProblem N nx nu nw np Nx Nu)
     (ens : StochasticSteeringEnsemble Ω N nx nw np) (ΔR ε : ℝ)
     (pol₀ : AffineFeedbackPolicy N nx nu) :
-    scpIterate spec ens ΔR ε pol₀ 0 = some (pol₀, propagateMoments spec ens pol₀) := rfl
+    scpIterate spec ens ΔR ε pol₀ 0 = some (pol₀, propagateMoments spec ens pol₀) := by rfl
 
 private lemma scpIterateAux_moments {Ω : Type*} [MeasurableSpace Ω]
     {N nx nu nw np Nx Nu : ℕ} (spec : CovarianceSteeringProblem N nx nu nw np Nx Nu)
@@ -1192,10 +1299,16 @@ theorem isKKTPoint_convexSubproblem_iff_deterministicNLP {Ω : Type*} [Measurabl
       exact (FirstOrderAgree.of_isContinuousAffine
         (isContinuousAffine_evalStageMoments_unpack k.succ c)).sub
         (firstOrderAgree_evalStageMoments z₀ _ _ hstep.1 hstep.2.1 hstep.2.2 c)
-    · exact FirstOrderAgree.of_isContinuousAffine
+    · change FirstOrderAgree (fun z ↦ (unpackPyramid z).terminalMean i - spec.muF i)
+          (fun z ↦ (unpackPyramid z).terminalMean i - spec.muF i) z₀
+      simp only [MomentPyramid.terminalMean_def]
+      exact FirstOrderAgree.of_isContinuousAffine
         ((isContinuousAffine_mean (Fin.last N) (nilWordUpTo np (N - N)) i).sub
           (IsContinuousAffine.const _))
-    · exact FirstOrderAgree.of_isContinuousAffine
+    · change FirstOrderAgree (fun z ↦ (unpackPyramid z).terminalCov i j - spec.sigmaF i j)
+          (fun z ↦ (unpackPyramid z).terminalCov i j - spec.sigmaF i j) z₀
+      simp only [MomentPyramid.terminalCov_def]
+      exact FirstOrderAgree.of_isContinuousAffine
         ((isContinuousAffine_stateCov (Fin.last N) (nilWordUpTo np (N - N))
           (nilWordUpTo np (N - N)) i j).sub (IsContinuousAffine.const _))
   have hIneq : ∀ j, FirstOrderAgree (P.ineqCon j) (Q.ineqCon j) z₀ := by
@@ -1238,12 +1351,11 @@ theorem scp_fixedPoint_stationary_and_stochasticFeasible {Ω : Type*} [Measurabl
     (deterministicNLP spec ens).IsKKTPoint (packDecision polStar pyrStar) μ lam ∧
       pyrStar = propagateMoments spec ens polStar ∧
       IsFullDeterministicFeasible spec ens polStar pyrStar ∧
-      IsStochasticFeasible spec ens (closedLoopControl spec.dyn ens polStar) := by
-  have hkkt_det := (isKKTPoint_convexSubproblem_iff_deterministicNLP spec ens ΔR polStar pyrStar
-    hxRef huRef μ lam).mp hkkt
-  have hstoch := isStochasticFeasible_of_convexSubproblem_fixedPoint spec hreg hens ΔR polStar
-    pyrStar hxRef huRef hkkt.1
-  exact ⟨hkkt_det, hstoch⟩
+      IsStochasticFeasible spec ens (closedLoopControl spec.dyn ens polStar) :=
+  ⟨(isKKTPoint_convexSubproblem_iff_deterministicNLP spec ens ΔR polStar pyrStar
+      hxRef huRef μ lam).mp hkkt,
+    isStochasticFeasible_of_convexSubproblem_fixedPoint spec hreg hens ΔR polStar
+      pyrStar hxRef huRef hkkt.1⟩
 
 /-- If $z^* = (\gamma^*, \zeta^*, \chi^*, \xi^*)$ is feasible and a local minimizer of
 `convexSubproblem` linearized about itself (with positive reference variances
@@ -1318,12 +1430,10 @@ theorem scp_fixedPoint_of_isSCPStep {Ω : Type*} [MeasurableSpace Ω] {N nx nu n
   have hpyr_z : unpackPyramid z = propagateMoments spec ens polStar :=
     pyramid_eq_propagateMoments_of_feasible_same_policy spec ens ΔR polStar pyrStar hfeas hpol
   have hz_eq : z = packDecision polStar pyrStar := by
-    calc z
-        = packDecision (unpackPolicy z) (unpackPyramid z) := (packDecision_unpack z).symm
-      _ = packDecision polStar pyrStar := by rw [hpol, hpyr_z, ← hpyr_eq]
+    rw [← packDecision_unpack z, hpol, hpyr_z, ← hpyr_eq]
   rw [hz_eq] at hfeas hmin
-  refine ⟨scpPolicyStepDiff_self polStar, fun ε hε ↦ by simpa using hε, ?_⟩
-  exact scp_fixedPoint_of_isMinOn spec hreg hens ΔR polStar pyrStar hxRef huRef hfeas hmin
+  refine ⟨scpPolicyStepDiff_self polStar, fun ε hε ↦ by simpa using hε,
+    scp_fixedPoint_of_isMinOn spec hreg hens ΔR polStar pyrStar hxRef huRef hfeas hmin⟩
 
 /-- Theorem 1 along `IsSCPIterateSequence`: if an active Algorithm 1 iterate `seq n` before
 termination satisfies `(seq (n + 1)).1 = (seq n).1`, then `seq n` satisfies `IsSCPStep` to itself,
@@ -1347,12 +1457,10 @@ theorem scp_fixedPoint_of_isSCPIterateSequence {Ω : Type*} [MeasurableSpace Ω]
       (seq n).2 = propagateMoments spec ens (seq n).1 ∧
       IsFullDeterministicFeasible spec ens (seq n).1 (seq n).2 ∧
       IsStochasticFeasible spec ens (closedLoopControl spec.dyn ens (seq n).1) := by
-  have hstep := hseq.2 n
-  simp only [hactive, ↓reduceIte] at hstep
-  have hpair : seq (n + 1) = seq n := by
-    have hm1 := isSCPIterateSequence_moments_eq_propagateMoments spec ens ΔR ε pol₀ hseq n
-    have hm2 := isSCPIterateSequence_moments_eq_propagateMoments spec ens ΔR ε pol₀ hseq (n + 1)
-    exact Prod.ext hfix (by rw [hm2, hfix, hm1])
+  have hstep := hseq.2 n; simp only [hactive, ↓reduceIte] at hstep
+  have hm1 := isSCPIterateSequence_moments_eq_propagateMoments spec ens ΔR ε pol₀ hseq n
+  have hm2 := isSCPIterateSequence_moments_eq_propagateMoments spec ens ΔR ε pol₀ hseq (n + 1)
+  have hpair : seq (n + 1) = seq n := Prod.ext hfix (by rw [hm2, hfix, hm1])
   rw [hpair] at hstep
   rcases scp_fixedPoint_of_isSCPStep spec hreg hens ΔR (seq n).1 (seq n).2 hxRef huRef hstep with
     ⟨h0, hlt, hrest⟩
@@ -1376,9 +1484,7 @@ theorem scp_fixedPoint_of_scpStep {Ω : Type*} [MeasurableSpace Ω] {N nx nu nw 
       (packDecision polStar (propagateMoments spec ens polStar)) μ lam) ∧
       IsFullDeterministicFeasible spec ens polStar (propagateMoments spec ens polStar) ∧
       IsStochasticFeasible spec ens (closedLoopControl spec.dyn ens polStar) := by
-  have his : IsSCPStep spec ens ΔR (polStar, propagateMoments spec ens polStar)
-      (polStar, propagateMoments spec ens polStar) :=
-    isSCPStep_of_scpStep_eq_some spec ens ΔR rfl hstep
+  have his := isSCPStep_of_scpStep_eq_some spec ens ΔR rfl hstep
   rcases scp_fixedPoint_of_isSCPStep spec hreg hens ΔR polStar (propagateMoments spec ens polStar)
     hxRef huRef his with ⟨_, _, hkkt, _, hfull, hstoch⟩
   exact ⟨hkkt, hfull, hstoch⟩

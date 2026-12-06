@@ -47,15 +47,15 @@ This module formalizes Theorems 4.2, 4.3, and 4.4 of Section 4 of Romeo and Anju
 ## Source correspondence
 
 - `main.tex` (Section 4, lines 305–347):
-  - Theorem 4.2 (`\label{t51}`, lines 305–323): `finDimSubspaceNormalCatIsoDual`,
+  - Theorem 4.2 (lines 305–323): `finDimSubspaceNormalCatIsoDual`,
     `finDimSubspaceDualHomEquiv`
-  - Theorem 4.3 (`\label{t42}`, lines 326–337): `rightIdealNormalCatIsoDualFinDimSubspace`,
+  - Theorem 4.3 (lines 326–337): `rightIdealNormalCatIsoDualFinDimSubspace`,
     `rightIdealDualFinDimSubspaceHomEquiv`
-  - Theorem 4.4 (`\label{t44}`, lines 339–346): `leftIdealNormalCatIsoRightIdeal`,
+  - Theorem 4.4 (lines 339–346): `leftIdealNormalCatIsoRightIdeal`,
     `leftIdealRightIdealHomEquiv`
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2310_19613
 
@@ -67,17 +67,20 @@ variable {𝕜 H : Type*} [RCLike 𝕜] [NormedAddCommGroup H] [InnerProductSpac
   [CompleteSpace H]
 
 /-- Riesz representation semilinear map $H \to_{\overline{\mathrm{id}}} H'$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def rieszToSemilinear :
     H →ₛₗ[starRingEnd 𝕜] HilbertDual 𝕜 H :=
   (HilbertDual.toDualEquiv 𝕜 H).toLinearEquiv.toLinearMap
 
 /-- Inverse Riesz representation semilinear map $H' \to_{\overline{\mathrm{id}}} H$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def rieszFromSemilinear :
     HilbertDual 𝕜 H →ₛₗ[starRingEnd 𝕜] H :=
   (HilbertDual.toDualEquiv 𝕜 H).symm.toLinearEquiv.toLinearMap
 
 /-- Riesz-dual subspace $M' = \{f_m \in H' : m \in M\} \in \mathbf{v}\mathscr{F}(H')$ for
 $M \in \mathbf{v}\mathscr{F}(H)$, using `HilbertDual 𝕜 H` and `HilbertDual.toDualEquiv 𝕜 H`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def rieszDualSubspace (M : FinDimSubspace 𝕜 H) :
     FinDimSubspace 𝕜 (HilbertDual 𝕜 H) :=
   ⟨Submodule.map (rieszToSemilinear (𝕜 := 𝕜) (H := H)) M.carrier, by
@@ -88,6 +91,7 @@ noncomputable def rieszDualSubspace (M : FinDimSubspace 𝕜 H) :
 
 /-- Preimage subspace $e^{-1}(K) \in \mathbf{v}\mathscr{F}(H)$ for a finite-dimensional subspace
 $K \in \mathbf{v}\mathscr{F}(H')$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def rieszPreimageSubspace (K : FinDimSubspace 𝕜 (HilbertDual 𝕜 H)) :
     FinDimSubspace 𝕜 H :=
   ⟨Submodule.map (rieszFromSemilinear (𝕜 := 𝕜) (H := H)) K.carrier, by
@@ -142,6 +146,7 @@ theorem rieszDualSubspace_rieszPreimageSubspace (K : FinDimSubspace 𝕜 (Hilber
 
 /-- Restriction of the Riesz isometric anti-isomorphism $H \simeqₗᵢ⋆[\mathbf{K}] H'$ to
 $M \simeqₗᵢ⋆[\mathbf{K}] M'$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def rieszSubspaceEquiv (M : FinDimSubspace 𝕜 H) :
     M.carrier ≃ₗᵢ⋆[𝕜] (rieszDualSubspace M).carrier where
   toFun m := ⟨HilbertDual.toDualEquiv 𝕜 H m.1,
@@ -164,6 +169,7 @@ theorem rieszSubspaceEquiv_apply_coe (M : FinDimSubspace 𝕜 H) (m : M.carrier)
 
 /-- Conjugate-linear isometric transport of a linear map $T : M \to N$ to
 $F(T) : M' \to N'$ given by $f_m \mapsto f_{T(m)}$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def rieszDualMap {M N : FinDimSubspace 𝕜 H} (T : M ⟶ N) :
     rieszDualSubspace M ⟶ rieszDualSubspace N :=
   ((rieszSubspaceEquiv N).toLinearEquiv.toLinearMap.comp (FinDimSubspace.lin T)).comp
@@ -185,6 +191,7 @@ private theorem eqToHom_finDimSubspace_apply {E : Type*} [NormedAddCommGroup E]
 
 /-- **Theorem 4.2 (normal category isomorphism)**: $\mathscr{F}(H)$ is isomorphic to
 $\mathscr{F}(H')$ as a normal category via $M \mapsto M'$. -/
+@[nolint defsWithUnderscore]
 noncomputable def finDimSubspaceNormalCatIsoDual :
     NormalCatIso (FinDimSubspace 𝕜 H) (FinDimSubspace 𝕜 (HilbertDual 𝕜 H)) where
   functor :=
@@ -427,6 +434,7 @@ noncomputable def finDimSubspaceNormalCatIsoDual :
 /-- **Theorem 4.2 (conjugate-linear isometric hom-set isomorphism)**: For finite-dimensional
 subspaces $M, N \le H$, `rieszDualMap` is a conjugate-linear isometric equivalence
 $\mathscr{F}(H)(M, N) \simeqₗᵢ⋆[\mathbf{K}] \mathscr{F}(H')(M', N')$. -/
+@[nolint defsWithUnderscore]
 noncomputable def finDimSubspaceDualHomEquiv (M N : FinDimSubspace 𝕜 H) :
     (M ⟶ N) ≃ₗᵢ⋆[𝕜] (rieszDualSubspace M ⟶ rieszDualSubspace N) where
   toFun := rieszDualMap
@@ -515,11 +523,29 @@ theorem finiteDimensional_ker_orthogonal (T : FiniteRankOp 𝕜 H) :
     rw [hker_eq, Submodule.orthogonal_orthogonal]
   exact hMeq ▸ hM
 
+/-- The Hilbert-space adjoint $T^* \in P_N \mathcal{S} P_M$ of $T \in P_M \mathcal{S} P_N$. -/
+@[expose, nolint defsWithUnderscore]
+noncomputable def SubspaceHomOp.adjoint {M N : Submodule 𝕜 H}
+    [FiniteDimensional 𝕜 M] (T : SubspaceHomOp M N) :
+    SubspaceHomOp N M :=
+  ⟨star T.1, by
+    rw [mem_subspaceHomOp_iff, star_ker, star_range]
+    refine ⟨Submodule.orthogonal_le T.2.2, ?_⟩
+    have h1 : T.1.kerᗮ ≤ Mᗮᗮ := Submodule.orthogonal_le T.2.1
+    rwa [Submodule.orthogonal_orthogonal] at h1⟩
+
+@[simp, grind =]
+theorem SubspaceHomOp.coe_adjoint {M N : Submodule 𝕜 H}
+    [FiniteDimensional 𝕜 M] (T : SubspaceHomOp M N) :
+    (SubspaceHomOp.adjoint T).1 = star T.1 :=
+  rfl
+
 /-- **Theorem 4.4 (conjugate-linear isometric hom-set isomorphism)**: For finite-dimensional
 subspaces $M, N \le H$, $\rho(P_M, T, P_N) \mapsto \lambda(P_M, T^*, P_N)$ is a
 conjugate-linear isometric equivalence
 $\mathscr{L}(\mathcal{S})(\mathcal{S} P_M, \mathcal{S} P_N) \simeqₗᵢ⋆[\mathbf{K}]
 \mathscr{R}(\mathcal{S})(P_M \mathcal{S}, P_N \mathcal{S})$. -/
+@[nolint defsWithUnderscore]
 noncomputable def leftIdealRightIdealHomEquiv (M N : Submodule 𝕜 H)
     [FiniteDimensional 𝕜 M] [FiniteDimensional 𝕜 N] :
     (leftIdealObj M ⟶ leftIdealObj N) ≃ₗᵢ⋆[𝕜] (rightIdealObj M ⟶ rightIdealObj N) where
@@ -599,12 +625,22 @@ noncomputable def leftIdealRightIdealHomEquiv (M N : Submodule 𝕜 H)
       ‖((leftIdealHomEquiv M N).symm φ).1‖
     simp only [(rightIdealHomEquiv M N).symm_apply_apply, FiniteRankOp.norm_star]
 
-private theorem leftIdealRightIdealHomEquiv_apply_toFun_coe {M N : Submodule 𝕜 H}
+theorem leftIdealRightIdealHomEquiv_apply_toFun_coe {M N : Submodule 𝕜 H}
     [FiniteDimensional 𝕜 M] [FiniteDimensional 𝕜 N]
     (φ : leftIdealObj M ⟶ leftIdealObj N) (x : (rightIdealObj M).carrier) :
     ((leftIdealRightIdealHomEquiv M N φ).toFun x).1 =
       star ((leftIdealHomEquiv M N).symm φ).1 * x.1 := by
   exact rightIdealHomEquiv_apply_toFun_coe _ x
+
+@[simp]
+theorem leftIdealRightIdealHomEquiv_leftIdealHomEquiv {M N : Submodule 𝕜 H}
+    [FiniteDimensional 𝕜 M] [FiniteDimensional 𝕜 N] (T : SubspaceHomOp M N) :
+    leftIdealRightIdealHomEquiv M N (leftIdealHomEquiv M N T) =
+      rightIdealHomEquiv M N (SubspaceHomOp.adjoint T) := by
+  apply RightIdealCat.Hom.ext_val
+  intro x
+  rw [leftIdealRightIdealHomEquiv_apply_toFun_coe, (leftIdealHomEquiv M N).symm_apply_apply,
+    rightIdealHomEquiv_apply_toFun_coe, SubspaceHomOp.coe_adjoint]
 
 omit [CompleteSpace H] in
 private theorem leftIdeal_eqToHom_coe {I J : LeftIdealCat (FiniteRankOp 𝕜 H)}
@@ -624,7 +660,7 @@ theorem leftIdealObj_range_gen (I : LeftIdealCat (FiniteRankOp 𝕜 H)) :
   rw [I.carrier_eq_gen, leftIdealObj_carrier,
     leftPrincipalIdeal_eq_iff, projOp_range]
 
-private theorem rightIdealObj_gen_ker_orth (M : Submodule 𝕜 H) [FiniteDimensional 𝕜 M] :
+theorem rightIdealObj_gen_ker_orth (M : Submodule 𝕜 H) [FiniteDimensional 𝕜 M] :
     (rightIdealObj M).gen.kerᗮ = M := by
   have hker : IsClosed ((rightIdealObj M).gen.ker : Set H) :=
     (rightIdealObj M).gen.toOp.isClosed_ker
@@ -740,7 +776,7 @@ private theorem leftIdealRightIdealHomEquiv_congr
 isomorphic to $\mathscr{R}(\mathcal{S})$ as a normal category via
 $\mathcal{S} P_M \mapsto P_M \mathcal{S}$ and
 $\rho(P_M, T, P_N) \mapsto \lambda(P_M, T^*, P_N)$. -/
-noncomputable def leftIdealNormalCatIsoRightIdeal :
+@[expose, nolint defsWithUnderscore] noncomputable def leftIdealNormalCatIsoRightIdeal :
     NormalCatIso (LeftIdealCat (FiniteRankOp 𝕜 H)) (RightIdealCat (FiniteRankOp 𝕜 H)) where
   functor :=
     { obj := fun I ↦ rightIdealObj I.gen.range
@@ -988,7 +1024,7 @@ noncomputable def leftIdealNormalCatIsoRightIdeal :
 $\mathscr{F}(H')$ as a normal category via $P_M \mathcal{S} \mapsto M'$, obtained by composing
 $\mathscr{R}(\mathcal{S}) \cong \mathscr{L}(\mathcal{S}) \cong \mathscr{F}(H) \cong
 \mathscr{F}(H')$. -/
-noncomputable def rightIdealNormalCatIsoDualFinDimSubspace :
+@[nolint defsWithUnderscore] noncomputable def rightIdealNormalCatIsoDualFinDimSubspace :
     NormalCatIso (RightIdealCat (FiniteRankOp 𝕜 H)) (FinDimSubspace 𝕜 (HilbertDual 𝕜 H)) :=
   ((NormalCatIso.symm leftIdealNormalCatIsoRightIdeal).trans
     leftIdealNormalCatIsoFinDimSubspace).trans finDimSubspaceNormalCatIsoDual
@@ -997,6 +1033,7 @@ noncomputable def rightIdealNormalCatIsoDualFinDimSubspace :
 $M, N \le H$, $\mathscr{R}(\mathcal{S})(P_M \mathcal{S}, P_N \mathcal{S})$ is `𝕜`-linearly
 isometrically isomorphic to $\mathscr{F}(H')(M', N')$ via the composition of the
 conjugate-linear isometries in Theorems 4.4 and 4.2 with the `𝕜`-linear isometry in Theorem 4.1. -/
+@[nolint defsWithUnderscore]
 noncomputable def rightIdealDualFinDimSubspaceHomEquiv (M N : FinDimSubspace 𝕜 H) :
     (rightIdealObj M.carrier ⟶ rightIdealObj N.carrier) ≃ₗᵢ[𝕜]
       (rieszDualSubspace M ⟶ rieszDualSubspace N) where

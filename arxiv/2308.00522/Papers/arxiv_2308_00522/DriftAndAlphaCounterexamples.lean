@@ -29,12 +29,12 @@ additional literal discrepancies in `arXiv:2308.00522v1`:
    unrepaired `constC2 cfg.α a cfg.K G_ϑ` (`src/appendix.tex:364, 371, 453`, spurious `G_ϑ^2`
    factor) when `G_ϑ < 1` (`ε_v = G_g = 100`, `G_ϑ = 1/100`), violating no step-size bound.
 2. `theorem_3_5_C2_Gvartheta_lt_one_counterexample`: Refutes Theorem 3.5 itself (both literal
-   `constPsi_stated` and the `ϑ_min`-repaired bound when `constC2` retains `G_ϑ^2`) along a
+   `constPsiStated` and the `ϑ_min`-repaired bound when `constC2` retains `G_ϑ^2`) along a
    closed-loop Algorithm 3 trajectory on a scaled 1D Huber objective `c2HuberObj1D` when
    `G_ϑ = 1 / 10^6 < 1` (`ε_v = G_g = 10^6`), while the repaired statement using
-   `constC2_repaired` holds unconditionally.
+   `constC2Repaired` holds unconditionally.
 3. `remark_3_9_alpha_counterexample`: Refutes the unconditional interior-minimizer claim of
-   Remark 3.9 (`\label{alpha}`, `src/convergence_analysis.tex:68-71`) on a genuine Theorem 3.5
+   Remark 3.9 (`src/convergence_analysis.tex:68-71`) on a genuine Theorem 3.5
    `trigObj1D` configuration (`ε_v = 1/10`, `G_g = 1`, `G_ϑ = 10`, `σ_u = 1`, `σ_l = σ_g = 0`),
    where `0 < v ≤ u` forces `J(1) < J(α)` for all `α ∈ (0, 1)` and no minimizer exists in `(0, 1)`.
 
@@ -47,7 +47,7 @@ additional literal discrepancies in `arXiv:2308.00522v1`:
 - `Papers.arxiv_2308_00522.remark_3_9_alpha_counterexample`
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory
 open scoped BigOperators RealInnerProductSpace
@@ -68,10 +68,10 @@ standing and step-size hypotheses hold (`hη_drift` holds with `(a, γ)` from
 `constC2`-weighted right-hand side `4.8e-7`. -/
 theorem drift_bound_Gvartheta_lt_one_counterexample :
     let cfg : FedLADAParams :=
-      { η_l := 1 / 100
-        η_g := 1
+      { ηl := 1 / 100
+        ηg := 1
         K := 2
-        ε_v := 100
+        εv := 100
         α := 1 / 2
         β₁ := 1 / 2
         β₂ := 0 }
@@ -86,49 +86,49 @@ theorem drift_bound_Gvartheta_lt_one_counterexample :
     let gradF_loc : Fin 1 → EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) :=
       fun _ _ ↦ 0
     let g_i : Fin 1 → ℕ → EuclideanSpace ℝ (Fin 1) := fun _ _ ↦ 0
-    let loc := fun i τ ↦ fedLADALocalRollout cfg st.x st.v st.g_a (g_i i) τ
+    let loc := fun i τ ↦ fedLADALocalRollout cfg st.x st.v st.ga (g_i i) τ
     G_ϑ < 1 ∧
-      cfg.ε_v ≤ G_g ∧
-      1 / cfg.ε_v ≤ G_ϑ ∧
+      cfg.εv ≤ G_g ∧
+      1 / cfg.εv ≤ G_ϑ ∧
       (∀ i x, linfNorm (gradF_loc i x) ≤ G_g) ∧
       (∀ i x y, ‖gradF_loc i x - gradF_loc i y‖ ≤ L * ‖x - y‖) ∧
       (∀ i x, ‖gradF_loc i x - globalGrad gradF_loc x‖ ^ 2 ≤ σ_g ^ 2) ∧
       (∀ x, ‖globalGrad gradF_loc x‖ ^ 2 ≤ σ_u ^ 2) ∧
-      16 * cfg.α * (cfg.K : ℝ) ^ 2 * G_ϑ ^ 2 * L ^ 2 * cfg.η_l ^ 2 ≤ 1 ∧
+      16 * cfg.α * (cfg.K : ℝ) ^ 2 * G_ϑ ^ 2 * L ^ 2 * cfg.ηl ^ 2 ≤ 1 ∧
       (∃ γ ≥ 0,
-        conditionEquation cfg.β₁ G_ϑ L a cfg.α cfg.η_l γ ∧
+        conditionEquation cfg.β₁ G_ϑ L a cfg.α cfg.ηl γ ∧
           1 / 2 ≤ 1 - 4 * γ * (1 - cfg.β₁) * G_ϑ ^ 2 * L ^ 2 ∧
           (1 + a) / (1 - 4 * γ * (1 - cfg.β₁) * G_ϑ ^ 2 * L ^ 2) ≤
             1 + 1 / ((cfg.K : ℝ) - 1)) ∧
       (1 : ℝ) * (cfg.K : ℝ) *
-          (constC2 cfg.α a cfg.K G_ϑ * cfg.η_l ^ 2 * ‖st.g_a‖ ^ 2 +
-            constC3 cfg.α cfg.β₁ a cfg.K G_ϑ * cfg.η_l ^ 2 * constSigmaSq σ_l σ_g σ_u) <
+          (constC2 cfg.α a cfg.K G_ϑ * cfg.ηl ^ 2 * ‖st.ga‖ ^ 2 +
+            constC3 cfg.α cfg.β₁ a cfg.K G_ϑ * cfg.ηl ^ 2 * constSigmaSq σ_l σ_g σ_u) <
         ∑ i : Fin 1, ∑ n ∈ Finset.range 2, ‖(loc i (n + 1)).x - st.x‖ ^ 2 := by
   dsimp only
   let cfg : FedLADAParams :=
-    { η_l := 1 / 100
-      η_g := 1
+    { ηl := 1 / 100
+      ηg := 1
       K := 2
-      ε_v := 100
+      εv := 100
       α := 1 / 2
       β₁ := 1 / 2
       β₂ := 0 }
   have hdrift :
-      16 * cfg.α * (cfg.K : ℝ) ^ 2 * (1 / 100 : ℝ) ^ 2 * (1 : ℝ) ^ 2 * cfg.η_l ^ 2 ≤ 1 := by
+      16 * cfg.α * (cfg.K : ℝ) ^ 2 * (1 / 100 : ℝ) ^ 2 * (1 : ℝ) ^ 2 * cfg.ηl ^ 2 ≤ 1 := by
     norm_num [cfg]
   obtain ⟨_, γ, hγ_nn, hcond, hden, hp⟩ :=
     exists_a_gamma_of_eta_l_le cfg (by decide) (by norm_num [cfg]) (by norm_num [cfg])
       (by norm_num [cfg]) hdrift
   let st : FedLADAGlobalState 1 := ⟨0, constVec 1 (100 ^ 2), constVec 1 1, 0⟩
   let g0 : ℕ → EuclideanSpace ℝ (Fin 1) := fun _ ↦ 0
-  have hx1 : (fedLADALocalRollout cfg st.x st.v st.g_a g0 1).x =
+  have hx1 : (fedLADALocalRollout cfg st.x st.v st.ga g0 1).x =
       constVec 1 (-(1 / 200 : ℝ)) := by
     ext j
     simp only [fedLADALocalRollout_succ, fedLADALocalRollout_zero, fedLADALocalStep_x,
       fedLADALocalInit_x, fedLADALocalStep_m, fedLADALocalInit_m, PiLp.sub_apply, PiLp.add_apply,
       PiLp.smul_apply, smul_eq_mul, hadamard_apply, constVec_apply, PiLp.zero_apply, g0, st]
     norm_num [cfg]
-  have hx2 : (fedLADALocalRollout cfg st.x st.v st.g_a g0 2).x =
+  have hx2 : (fedLADALocalRollout cfg st.x st.v st.ga g0 2).x =
       constVec 1 (-(1 / 100 : ℝ)) := by
     ext j
     simp only [fedLADALocalRollout_succ, fedLADALocalRollout_zero, fedLADALocalStep_x,
@@ -137,17 +137,17 @@ theorem drift_bound_Gvartheta_lt_one_counterexample :
     norm_num [cfg]
   have hsum_lhs :
       ∑ i : Fin 1, ∑ n ∈ Finset.range 2,
-          ‖(fedLADALocalRollout cfg st.x st.v st.g_a
+          ‖(fedLADALocalRollout cfg st.x st.v st.ga
             ((fun _ _ ↦ (0 : EuclideanSpace ℝ (Fin 1))) i) (n + 1)).x - st.x‖ ^ 2 =
         5 / 40000 := by
     rw [Fin.sum_univ_one, Finset.sum_range_succ, Finset.sum_range_one]
-    change ‖(fedLADALocalRollout cfg st.x st.v st.g_a g0 1).x - st.x‖ ^ 2 +
-        ‖(fedLADALocalRollout cfg st.x st.v st.g_a g0 2).x - st.x‖ ^ 2 = 5 / 40000
+    change ‖(fedLADALocalRollout cfg st.x st.v st.ga g0 1).x - st.x‖ ^ 2 +
+        ‖(fedLADALocalRollout cfg st.x st.v st.ga g0 2).x - st.x‖ ^ 2 = 5 / 40000
     rw [hx1, hx2, norm_eq_abs_of_fin_one, norm_eq_abs_of_fin_one]
     have hstx : st.x.ofLp 0 = 0 := rfl
     simp only [PiLp.sub_apply, constVec_apply, hstx, sub_zero]
     norm_num
-  have hga_norm : ‖st.g_a‖ ^ 2 = 1 := by
+  have hga_norm : ‖st.ga‖ ^ 2 = 1 := by
     rw [norm_eq_abs_of_fin_one]
     change |((constVec 1 (1 : ℝ)).ofLp 0)| ^ 2 = 1
     simp
@@ -169,10 +169,12 @@ section SmallGvarthetaTheoremCounterexample
 /-- Rescaled symmetric 1D Huber objective `F(x) = 16 * 10^6 * huberScalar (x₀ / 4)`:
 has global minimum `f_* = 0` at `x = 0`, `L = 10^6`-Lipschitz gradient, and flat gradient `10^6`
 for `x₀ ≥ 1` (`-10^6` for `x₀ ≤ -1`). -/
+@[expose]
 def c2HuberObj1D (x : EuclideanSpace ℝ (Fin 1)) : ℝ :=
   (16 * (10 : ℝ) ^ 6) * huberScalar (x.ofLp 0 / 4)
 
 /-- Gradient `∇F(x) = (4 * 10^6 * huberDerivScalar (x₀ / 4))` of `c2HuberObj1D`. -/
+@[expose]
 def c2HuberGrad1D (x : EuclideanSpace ℝ (Fin 1)) : EuclideanSpace ℝ (Fin 1) :=
   constVec 1 ((4 * (10 : ℝ) ^ 6) * huberDerivScalar (x.ofLp 0 / 4))
 
@@ -258,28 +260,33 @@ theorem c2Huber1D_assumptionBoundedHeterogeneity :
 
 /-- Parameters for the small-`G_ϑ` `constC2` counterexample in Theorem 3.5:
 `K = 2, ε_v = 10^6, G_ϑ = 1 / 10^6 < 1, α = 10^-8, β₁ = β₂ = 0, η_l = 100, η_g = 5 * 10^-13`. -/
+@[expose]
 def c2Params : FedLADAParams where
-  η_l := 100
-  η_g := 5 / (10 : ℝ) ^ 13
+  ηl := 100
+  ηg := 5 / (10 : ℝ) ^ 13
   K := 2
-  ε_v := (10 : ℝ) ^ 6
+  εv := (10 : ℝ) ^ 6
   α := 1 / (10 : ℝ) ^ 8
   β₁ := 0
   β₂ := 0
 
 /-- Round count `T = 10^11` for the small-`G_ϑ` `constC2` counterexample. -/
+@[expose]
 def c2T : ℕ := 10 ^ 11
 
 /-- Initial parameter `x^0 = (2)` for the small-`G_ϑ` `constC2` counterexample. -/
+@[expose]
 def c2InitX : EuclideanSpace ℝ (Fin 1) :=
   constVec 1 2
 
 /-- Closed-loop feedback family for `c2Rollout` on `c2HuberGrad1D`. -/
+@[expose]
 def c2Feedback : ℕ → Fin 1 → ℕ → EuclideanSpace ℝ (Fin 1) :=
   closedLoopGlobalFeedback c2Params (fun _ ↦ ({0} : Finset (Fin 1))) c2InitX
     (fun _ _ _ x ↦ c2HuberGrad1D x)
 
 /-- Closed-loop trajectory of Algorithm 3 (`fedLADARollout`) on `c2HuberObj1D`. -/
+@[expose]
 def c2Rollout : ℕ → FedLADAGlobalState 1 :=
   fedLADARollout c2Params (fun _ ↦ ({0} : Finset (Fin 1))) c2InitX c2Feedback
 
@@ -293,9 +300,9 @@ private lemma huberDerivScalar_of_le_neg_quarter {s : ℝ} (hs : s ≤ -(1 / 4 :
 
 private lemma c2Rollout_inv (t : ℕ) (ht : t ≤ c2T) :
     (c2Rollout t).v.ofLp 0 = ((10 : ℝ) ^ 6) ^ 2 ∧
-      0 ≤ (c2Rollout t).g_a.ofLp 0 ∧
-      (c2Rollout t).g_a.ofLp 0 ≤ 301 / 10000 ∧
-      2 - (t : ℝ) * (c2Params.effLR * c2Params.η_l) * (301 / 10000) ≤ (c2Rollout t).x.ofLp 0 ∧
+      0 ≤ (c2Rollout t).ga.ofLp 0 ∧
+      (c2Rollout t).ga.ofLp 0 ≤ 301 / 10000 ∧
+      2 - (t : ℝ) * (c2Params.effLR * c2Params.ηl) * (301 / 10000) ≤ (c2Rollout t).x.ofLp 0 ∧
       (c2Rollout t).x.ofLp 0 ≤ 2 := by
   let cfg := c2Params
   let S_seq : ℕ → Finset (Fin 1) := fun _ ↦ {0}
@@ -303,16 +310,16 @@ private lemma c2Rollout_inv (t : ℕ) (ht : t ≤ c2T) :
   | zero =>
     have hv0 : (c2Rollout 0).v.ofLp 0 = ((10 : ℝ) ^ 6) ^ 2 := by
       simp [c2Rollout, c2Params]
-    have hga0 : (c2Rollout 0).g_a.ofLp 0 = 0 := rfl
+    have hga0 : (c2Rollout 0).ga.ofLp 0 = 0 := rfl
     have hx0 : (c2Rollout 0).x.ofLp 0 = 2 := rfl
     refine ⟨hv0, by linarith, by norm_num [hga0], by norm_num [hx0], by norm_num [hx0]⟩
   | succ k ih =>
     rcases ih (Nat.le_of_succ_le ht) with ⟨ihv, ihga0, ihga1, ihx_lo, ihx_hi⟩
     let st := c2Rollout k
-    let loc := fun τ ↦ fedLADALocalRollout cfg st.x st.v st.g_a (c2Feedback k 0) τ
+    let loc := fun τ ↦ fedLADALocalRollout cfg st.x st.v st.ga (c2Feedback k 0) τ
     have hk_le : (k : ℝ) ≤ (10 : ℝ) ^ 11 := by
       exact_mod_cast (Nat.le_of_succ_le ht : k ≤ c2T)
-    have hη_eff_val : cfg.effLR * cfg.η_l = 1 / (10 : ℝ) ^ 10 := by
+    have hη_eff_val : cfg.effLR * cfg.ηl = 1 / (10 : ℝ) ^ 10 := by
       norm_num [cfg, c2Params, FedLADAParams.effLR_def]
     have hx_ge_one : 1 ≤ st.x.ofLp 0 := by
       change 1 ≤ (c2Rollout k).x.ofLp 0
@@ -345,29 +352,29 @@ private lemma c2Rollout_inv (t : ℕ) (ht : t ≤ c2T) :
     have hϑ1 : (loc 1).vartheta.ofLp 0 = 1 / (10 : ℝ) ^ 6 := by
       rw [FedLADALocalState.vartheta_apply, hvHat1, Real.sqrt_sq (by positivity)]
     have hx1_eq : (loc 1).x.ofLp 0 =
-        st.x.ofLp 0 - 100 * (1 / (10 : ℝ) ^ 8 + (1 - 1 / (10 : ℝ) ^ 8) * st.g_a.ofLp 0) := by
+        st.x.ofLp 0 - 100 * (1 / (10 : ℝ) ^ 8 + (1 - 1 / (10 : ℝ) ^ 8) * st.ga.ofLp 0) := by
       simp only [loc, fedLADALocalRollout_succ, fedLADALocalRollout_zero, fedLADALocalStep_x,
         fedLADALocalInit_x, PiLp.sub_apply, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul,
         hadamard_apply]
-      change st.x.ofLp 0 - cfg.η_l * (cfg.α * ((loc 1).m.ofLp 0 * (loc 1).vartheta.ofLp 0) +
-        (1 - cfg.α) * st.g_a.ofLp 0) = _
+      change st.x.ofLp 0 - cfg.ηl * (cfg.α * ((loc 1).m.ofLp 0 * (loc 1).vartheta.ofLp 0) +
+        (1 - cfg.α) * st.ga.ofLp 0) = _
       rw [hm1, hϑ1]
       norm_num [cfg, c2Params]
     have hfb_eq :
-        closedLoopFeedback cfg st.x st.v st.g_a (fun _ x ↦ c2HuberGrad1D x) =
+        closedLoopFeedback cfg st.x st.v st.ga (fun _ x ↦ c2HuberGrad1D x) =
           c2Feedback k 0 := by
-      change closedLoopFeedback cfg st.x st.v st.g_a (fun _ x ↦ c2HuberGrad1D x) =
+      change closedLoopFeedback cfg st.x st.v st.ga (fun _ x ↦ c2HuberGrad1D x) =
         closedLoopFeedback cfg
           (closedLoopGlobalRollout cfg S_seq c2InitX (fun _ _ _ x ↦ c2HuberGrad1D x) k).x
           (closedLoopGlobalRollout cfg S_seq c2InitX (fun _ _ _ x ↦ c2HuberGrad1D x) k).v
-          (closedLoopGlobalRollout cfg S_seq c2InitX (fun _ _ _ x ↦ c2HuberGrad1D x) k).g_a
+          (closedLoopGlobalRollout cfg S_seq c2InitX (fun _ _ _ x ↦ c2HuberGrad1D x) k).ga
           (fun _ x ↦ c2HuberGrad1D x)
       rw [hcl]
     have hg2_val :
         (c2Feedback k 0 2).ofLp 0 =
           (4 * (10 : ℝ) ^ 6) * huberDerivScalar ((loc 1).x.ofLp 0 / 4) := by
       rw [← hfb_eq, closedLoopFeedback_def]
-      change (c2HuberGrad1D (closedLoopLocalRollout cfg st.x st.v st.g_a
+      change (c2HuberGrad1D (closedLoopLocalRollout cfg st.x st.v st.ga
         (fun _ x ↦ c2HuberGrad1D x) 1).x).ofLp 0 = _
       rw [← fedLADALocalRollout_closedLoopFeedback, hfb_eq, c2HuberGrad1D_apply]
     have hg2_bd : |huberDerivScalar ((loc 1).x.ofLp 0 / 4)| ≤ 1 / 4 := abs_huberDerivScalar_le _
@@ -401,20 +408,20 @@ private lemma c2Rollout_inv (t : ℕ) (ht : t ≤ c2T) :
       exact hvHat2
     have hx_sub_eq :
         st.x.ofLp 0 - (c2Rollout (k + 1)).x.ofLp 0 =
-          (cfg.effLR * cfg.η_l) * (c2Rollout (k + 1)).g_a.ofLp 0 := by
+          (cfg.effLR * cfg.ηl) * (c2Rollout (k + 1)).ga.ofLp 0 := by
       change st.x.ofLp 0 - (fedLADARoundStep cfg {0} st (c2Feedback k)).x.ofLp 0 =
-        (cfg.effLR * cfg.η_l) * (fedLADARoundStep cfg {0} st (c2Feedback k)).g_a.ofLp 0
+        (cfg.effLR * cfg.ηl) * (fedLADARoundStep cfg {0} st (c2Feedback k)).ga.ofLp 0
       rw [fedLADARoundStep_g_a, PiLp.smul_apply, PiLp.sub_apply, smul_eq_mul,
         FedLADAParams.effLR_def]
-      have hηg_ne : cfg.η_g ≠ 0 := by norm_num [cfg, c2Params]
-      have hηl_ne : cfg.η_l ≠ 0 := by norm_num [cfg, c2Params]
+      have hηg_ne : cfg.ηg ≠ 0 := by norm_num [cfg, c2Params]
+      have hηl_ne : cfg.ηl ≠ 0 := by norm_num [cfg, c2Params]
       have hK_ne : (cfg.K : ℝ) ≠ 0 := by norm_num [cfg, c2Params]
       field_simp [hηg_ne, hηl_ne, hK_ne]
     have hga_eq :
-        (c2Rollout (k + 1)).g_a.ofLp 0 =
+        (c2Rollout (k + 1)).ga.ofLp 0 =
           cfg.α * ((1 / 2 : ℝ) * (1 + 4 * huberDerivScalar ((loc 1).x.ofLp 0 / 4))) +
-            (1 - cfg.α) * st.g_a.ofLp 0 := by
-      change (fedLADARoundStep cfg {0} st (c2Feedback k)).g_a.ofLp 0 = _
+            (1 - cfg.α) * st.ga.ofLp 0 := by
+      change (fedLADARoundStep cfg {0} st (c2Feedback k)).ga.ofLp 0 = _
       have heq := fedLADARoundStep_g_a_eq cfg (by norm_num [cfg, c2Params])
         (by norm_num [cfg, c2Params]) (by decide) (Finset.singleton_nonempty 0) st (c2Feedback k)
       rw [heq, PiLp.add_apply, PiLp.smul_apply, PiLp.smul_apply, smul_eq_mul, smul_eq_mul]
@@ -425,7 +432,7 @@ private lemma c2Rollout_inv (t : ℕ) (ht : t ≤ c2T) :
         hadamard_apply, hadamard_apply, smul_eq_mul]
       change cfg.α * ((1 / (cfg.K : ℝ)) *
         ((loc 1).m.ofLp 0 * (loc 1).vartheta.ofLp 0 + (loc 2).m.ofLp 0 * (loc 2).vartheta.ofLp 0)) +
-        (1 - cfg.α) * st.g_a.ofLp 0 = _
+        (1 - cfg.α) * st.ga.ofLp 0 = _
       rw [hm1, hϑ1, hm2, hϑ2, hg2_val]
       norm_num [cfg, c2Params]
       ring
@@ -435,17 +442,17 @@ private lemma c2Rollout_inv (t : ℕ) (ht : t ≤ c2T) :
     have hd_le_one : (1 / 2 : ℝ) * (1 + 4 * huberDerivScalar ((loc 1).x.ofLp 0 / 4)) ≤ 1 := by
       have := (abs_le.mp hg2_bd).2
       linarith
-    have hga_nonneg : 0 ≤ (c2Rollout (k + 1)).g_a.ofLp 0 := by
+    have hga_nonneg : 0 ≤ (c2Rollout (k + 1)).ga.ofLp 0 := by
       rw [hga_eq]
       have hα0 : 0 ≤ cfg.α := by norm_num [cfg, c2Params]
       have hα1 : 0 ≤ 1 - cfg.α := by norm_num [cfg, c2Params]
       positivity
-    have hga_le : (c2Rollout (k + 1)).g_a.ofLp 0 ≤ 301 / 10000 := by
+    have hga_le : (c2Rollout (k + 1)).ga.ofLp 0 ≤ 301 / 10000 := by
       rw [hga_eq]
-      rcases le_or_gt (st.g_a.ofLp 0) (3005 / 100000) with hsmall | hbig
+      rcases le_or_gt (st.ga.ofLp 0) (3005 / 100000) with hsmall | hbig
       · have h1 : cfg.α * ((1 / 2 : ℝ) * (1 + 4 * huberDerivScalar ((loc 1).x.ofLp 0 / 4))) ≤
             cfg.α * 1 := mul_le_mul_of_nonneg_left hd_le_one (by norm_num [cfg, c2Params])
-        have h2 : (1 - cfg.α) * st.g_a.ofLp 0 ≤ (1 - cfg.α) * (3005 / 100000) :=
+        have h2 : (1 - cfg.α) * st.ga.ofLp 0 ≤ (1 - cfg.α) * (3005 / 100000) :=
           mul_le_mul_of_nonneg_left hsmall (by norm_num [cfg, c2Params])
         norm_num [cfg, c2Params] at h1 h2 ⊢
         linarith
@@ -458,14 +465,14 @@ private lemma c2Rollout_inv (t : ℕ) (ht : t ≤ c2T) :
         norm_num [cfg, c2Params] at ihga1 ⊢
         linarith
     have hx_hi : (c2Rollout (k + 1)).x.ofLp 0 ≤ 2 := by
-      have hpos : 0 ≤ (cfg.effLR * cfg.η_l) * (c2Rollout (k + 1)).g_a.ofLp 0 := by
+      have hpos : 0 ≤ (cfg.effLR * cfg.ηl) * (c2Rollout (k + 1)).ga.ofLp 0 := by
         rw [hη_eff_val]
         positivity
       linarith
-    have hx_lo : 2 - ((k + 1 : ℕ) : ℝ) * (cfg.effLR * cfg.η_l) * (301 / 10000) ≤
+    have hx_lo : 2 - ((k + 1 : ℕ) : ℝ) * (cfg.effLR * cfg.ηl) * (301 / 10000) ≤
         (c2Rollout (k + 1)).x.ofLp 0 := by
-      have hmul : (cfg.effLR * cfg.η_l) * (c2Rollout (k + 1)).g_a.ofLp 0 ≤
-          (cfg.effLR * cfg.η_l) * (301 / 10000) := by
+      have hmul : (cfg.effLR * cfg.ηl) * (c2Rollout (k + 1)).ga.ofLp 0 ≤
+          (cfg.effLR * cfg.ηl) * (301 / 10000) := by
         rw [hη_eff_val]
         linarith
       push_cast
@@ -476,7 +483,7 @@ private lemma c2Rollout_inv (t : ℕ) (ht : t ≤ c2T) :
 along `c2Rollout` (`m = 1, S = 1, K = 2, ε_v = G_g = 10^6, G_ϑ = ϑ_min = 1 / 10^6 < 1,
 α = 10^-8, β₁ = β₂ = 0, η_l = 100, η_g = 5 * 10^-13, T = 10^11`), every assumption and step-size
 condition of Theorem 3.5 holds on `c2HuberObj1D`, yet BOTH the literal printed RHS
-(`constPsi_stated`) and the `ϑ_min`-repaired RHS with `constC2` retaining `G_ϑ^2` are strictly
+(`constPsiStated`) and the `ϑ_min`-repaired RHS with `constC2` retaining `G_ϑ^2` are strictly
 smaller than `(1 / T) * ∑_{t < T} ‖∇F(z^t)‖^2 = (10^6)^2`. -/
 theorem theorem_3_5_C2_Gvartheta_lt_one_counterexample :
     let cfg := c2Params
@@ -498,22 +505,22 @@ theorem theorem_3_5_C2_Gvartheta_lt_one_counterexample :
     let C := constC cfg.β₁ cfg.K
     let C2_old := constC2 cfg.α a cfg.K G_ϑ
     let C3 := constC3 cfg.α cfg.β₁ a cfg.K G_ϑ
-    let Gc := constGc_repaired 1 1 cfg.K G_g cfg.ε_v G_ϑ σ_l σ_g σ_u
+    let Gc := constGcRepaired 1 1 cfg.K G_g cfg.εv G_ϑ σ_l σ_g σ_u
     let σ2 := constSigmaSq σ_l σ_g σ_u
     let rhs_old_C2 : ℝ :=
-      (globalObj F_loc (z 0) - f_star) / (cfg.effLR * cfg.η_l * C * ϑ_min * (T : ℝ)) +
-        ((cfg.effLR * cfg.η_l) *
+      (globalObj F_loc (z 0) - f_star) / (cfg.effLR * cfg.ηl * C * ϑ_min * (T : ℝ)) +
+        ((cfg.effLR * cfg.ηl) *
             (2 * G_ϑ ^ 2 * L * σ_l ^ 2 / (C * ϑ_min * 1 * (cfg.K : ℝ)) +
-              (1 : ℝ) * G_g ^ 4 * L / (cfg.ε_v ^ 4 * C * ϑ_min * (T : ℝ))) +
-          (1 : ℝ) * G_g ^ 4 / (2 * cfg.ε_v ^ 3 * C * ϑ_min * (T : ℝ)) +
-          cfg.η_l ^ 2 *
+              (1 : ℝ) * G_g ^ 4 * L / (cfg.εv ^ 4 * C * ϑ_min * (T : ℝ))) +
+          (1 : ℝ) * G_g ^ 4 / (2 * cfg.εv ^ 3 * C * ϑ_min * (T : ℝ)) +
+          cfg.ηl ^ 2 *
             ((1 + μ) * G_ϑ * L ^ 2 * C2_old * Gc / (2 * C * ϑ_min) +
               (1 + μ) * G_ϑ * L ^ 2 * C3 * σ2 / (2 * C * ϑ_min)) +
-          (cfg.effLR * cfg.η_l) ^ 2 *
+          (cfg.effLR * cfg.ηl) ^ 2 *
             ((1 + 1 / μ) * (1 - cfg.α) ^ 2 * G_ϑ * L ^ 2 * Gc / (2 * cfg.α ^ 2 * C * ϑ_min)))
     let rhs_stated : ℝ :=
-      (globalObj F_loc (z 0) - f_star) / (cfg.effLR * cfg.η_l * C * G_ϑ * (T : ℝ)) +
-        constPsi_stated cfg 1 1 T L G_g G_ϑ σ_l σ_g σ_u a
+      (globalObj F_loc (z 0) - f_star) / (cfg.effLR * cfg.ηl * C * G_ϑ * (T : ℝ)) +
+        constPsiStated cfg 1 1 T L G_g G_ϑ σ_l σ_g σ_u a
     G_ϑ < 1 ∧
       AssumptionSmoothness F_loc gradF_loc L ∧
       AssumptionBoundedStochGrad1 (Measure.dirac ()) gradF_loc
@@ -523,10 +530,10 @@ theorem theorem_3_5_C2_Gvartheta_lt_one_counterexample :
       AssumptionBoundedHeterogeneity gradF_loc σ_g ∧
       (∀ x, ‖globalGrad gradF_loc x‖ ^ 2 ≤ σ_u ^ 2) ∧
       (∀ x, f_star ≤ globalObj F_loc x) ∧
-      cfg.effLR * cfg.η_l ≤ 1 / (4 * L) ∧
-      4 * L * G_ϑ * (cfg.effLR * cfg.η_l) ≤ 1 ∧
-      cfg.η_l ≤ 1 / (2 * √(2 * cfg.α * (1 - cfg.β₁) * (cfg.K : ℝ)) * G_ϑ * L) ∧
-      16 * cfg.α * (cfg.K : ℝ) ^ 2 * G_ϑ ^ 2 * L ^ 2 * cfg.η_l ^ 2 ≤ 1 ∧
+      cfg.effLR * cfg.ηl ≤ 1 / (4 * L) ∧
+      4 * L * G_ϑ * (cfg.effLR * cfg.ηl) ≤ 1 ∧
+      cfg.ηl ≤ 1 / (2 * √(2 * cfg.α * (1 - cfg.β₁) * (cfg.K : ℝ)) * G_ϑ * L) ∧
+      16 * cfg.α * (cfg.K : ℝ) ^ 2 * G_ϑ ^ 2 * L ^ 2 * cfg.ηl ^ 2 ≤ 1 ∧
       rhs_stated < (1 / (T : ℝ)) * ∑ t ∈ Finset.range T, ‖globalGrad gradF_loc (z t)‖ ^ 2 ∧
       rhs_old_C2 < (1 / (T : ℝ)) * ∑ t ∈ Finset.range T, ‖globalGrad gradF_loc (z t)‖ ^ 2 := by
   dsimp only
@@ -542,32 +549,32 @@ theorem theorem_3_5_C2_Gvartheta_lt_one_counterexample :
       have ⟨_, hga0, hga1, hx_lo, _⟩ := c2Rollout_inv (k + 1) ht
       have hprev : (c2Rollout (k + 1)).xPrev = (c2Rollout k).x := rfl
       have hx_sub : (c2Rollout k).x.ofLp 0 - (c2Rollout (k + 1)).x.ofLp 0 =
-          (c2Params.effLR * c2Params.η_l) * (c2Rollout (k + 1)).g_a.ofLp 0 := by
+          (c2Params.effLR * c2Params.ηl) * (c2Rollout (k + 1)).ga.ofLp 0 := by
         change (c2Rollout k).x.ofLp 0 -
             (fedLADARoundStep c2Params {0} (c2Rollout k) (c2Feedback k)).x.ofLp 0 =
-          (c2Params.effLR * c2Params.η_l) *
-            (fedLADARoundStep c2Params {0} (c2Rollout k) (c2Feedback k)).g_a.ofLp 0
+          (c2Params.effLR * c2Params.ηl) *
+            (fedLADARoundStep c2Params {0} (c2Rollout k) (c2Feedback k)).ga.ofLp 0
         rw [fedLADARoundStep_g_a, PiLp.smul_apply, PiLp.sub_apply, smul_eq_mul,
           FedLADAParams.effLR_def]
-        have hηg_ne : c2Params.η_g ≠ 0 := by norm_num [c2Params]
-        have hηl_ne : c2Params.η_l ≠ 0 := by norm_num [c2Params]
+        have hηg_ne : c2Params.ηg ≠ 0 := by norm_num [c2Params]
+        have hηl_ne : c2Params.ηl ≠ 0 := by norm_num [c2Params]
         have hK_ne : (c2Params.K : ℝ) ≠ 0 := by norm_num [c2Params]
         field_simp [hηg_ne, hηl_ne, hK_ne]
       have hz_eq : ((c2Rollout (k + 1)).z c2Params).ofLp 0 =
           (c2Rollout (k + 1)).x.ofLp 0 -
             ((1 - c2Params.α) / c2Params.α) *
-              ((c2Params.effLR * c2Params.η_l) * (c2Rollout (k + 1)).g_a.ofLp 0) := by
+              ((c2Params.effLR * c2Params.ηl) * (c2Rollout (k + 1)).ga.ofLp 0) := by
         rw [FedLADAGlobalState.z_def, PiLp.sub_apply, PiLp.smul_apply, PiLp.smul_apply,
           smul_eq_mul, smul_eq_mul, hprev, ← hx_sub]
         have hα : c2Params.α ≠ 0 := by norm_num [c2Params]
         field_simp [hα]
         ring
       have hk_le : ((k + 1 : ℕ) : ℝ) ≤ (10 : ℝ) ^ 11 := by exact_mod_cast ht
-      have hη_eff_val : c2Params.effLR * c2Params.η_l = 1 / (10 : ℝ) ^ 10 := by
+      have hη_eff_val : c2Params.effLR * c2Params.ηl = 1 / (10 : ℝ) ^ 10 := by
         norm_num [c2Params, FedLADAParams.effLR_def]
       have hx_ge : (1699 / 1000 : ℝ) ≤ (c2Rollout (k + 1)).x.ofLp 0 := by
         have hstep_le :
-            ((k + 1 : ℕ) : ℝ) * (c2Params.effLR * c2Params.η_l) * (301 / 10000) ≤
+            ((k + 1 : ℕ) : ℝ) * (c2Params.effLR * c2Params.ηl) * (301 / 10000) ≤
               301 / 1000 := by
           rw [hη_eff_val]
           nlinarith
@@ -631,20 +638,19 @@ end SmallGvarthetaTheoremCounterexample
 
 section Remark39Counterexample
 
-/-- **Counterexample to Unconditional Remark 3.9 (`\label{alpha}`,
-`src/convergence_analysis.tex:68-71`)**:
+/-- **Counterexample to Unconditional Remark 3.9 (`src/convergence_analysis.tex:68-71`)**:
 on the genuine 2-client homogeneous `trigObj1D` configuration (`d = 1, m = S = K = 2, L = 1,
 G_g = 1, ε_v = 1/10, G_ϑ = 10, ϑ_min = 1, σ_l = σ_g = 0, σ_u = 1, β₁ = β₂ = 0,
 η_l = η_g = 1/100, a = 1/3, μ = 1`), all Theorem 3.5 hypotheses and step-size bounds hold
-for every `α ∈ Set.Ioc 0 1`, `constPsi_repaired` has the exact form `c₀ + J(α)` where
+for every `α ∈ Set.Ioc 0 1`, `constPsiRepaired` has the exact form `c₀ + J(α)` where
 `J(α) = u * (1 - α) + v * α + w * ((1 - α) / α) ^ 2` with `0 < v ≤ u` and `0 < w`, `J` is
 strictly larger on `(0, 1)` than at `α = 1`, and no minimizer exists in `Set.Ioo 0 1`. -/
 theorem remark_3_9_alpha_counterexample (T : ℕ) (hT : 0 < T) :
     let cfg : ℝ → FedLADAParams := fun α ↦
-      { η_l := 1 / 100
-        η_g := 1 / 100
+      { ηl := 1 / 100
+        ηg := 1 / 100
         K := 2
-        ε_v := 1 / 10
+        εv := 1 / 10
         α := α
         β₁ := 0
         β₂ := 0 }
@@ -675,9 +681,9 @@ theorem remark_3_9_alpha_counterexample (T : ℕ) (hT : 0 < T) :
       (∀ x, ‖globalGrad gradF_loc x‖ ^ 2 ≤ σ_u ^ 2) ∧
       (∀ x, (0 : ℝ) ≤ globalObj F_loc x) ∧
       (∀ α ∈ Set.Ioc (0 : ℝ) 1,
-        16 * (cfg α).α * ((cfg α).K : ℝ) ^ 2 * G_ϑ ^ 2 * L ^ 2 * (cfg α).η_l ^ 2 ≤ 1 ∧
-          4 * L * G_ϑ * ((cfg α).effLR * (cfg α).η_l) ≤ 1 ∧
-          constPsi_repaired (cfg α) 1 2 T L G_g G_ϑ ϑ_min σ_l σ_g σ_u a μ = c₀ + J α) ∧
+        16 * (cfg α).α * ((cfg α).K : ℝ) ^ 2 * G_ϑ ^ 2 * L ^ 2 * (cfg α).ηl ^ 2 ≤ 1 ∧
+          4 * L * G_ϑ * ((cfg α).effLR * (cfg α).ηl) ≤ 1 ∧
+          constPsiRepaired (cfg α) 1 2 T L G_g G_ϑ ϑ_min σ_l σ_g σ_u a μ = c₀ + J α) ∧
       (0 < v ∧ v ≤ u ∧ 0 < w) ∧
       (∀ α ∈ Set.Ioo (0 : ℝ) 1, J 1 < J α) ∧
       ¬ ∃ α_star ∈ Set.Ioo (0 : ℝ) 1, ∀ α ∈ Set.Ioo (0 : ℝ) 1, J α_star ≤ J α := by

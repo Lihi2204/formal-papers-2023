@@ -1,9 +1,9 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Nicolas L. Guidotti, Juan Acebrón, José
+   Adapted (AI-generated Lean 4 formalization) from: Nicolas L. Guidotti, Juan A. Acebrón, José
    Monteiro, "A Stochastic Method for Solving Time-Fractional Differential Equations",
-   arXiv:2303.15458, https://arxiv.org/abs/2303.15458, DOI:
+   arXiv:2303.15458v6, https://arxiv.org/abs/2303.15458, DOI:
    https://doi.org/10.1016/j.camwa.2024.02.020. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -31,25 +31,26 @@ import TauCeti.Analysis.CompletelyMonotone.Laplace.Representation
 # Monte Carlo Algorithms, Full-Vector Transpose Method, and Kozubowski Sampling
 
 Formalizes Sections 3.2, 3.3, and 3.4 of Guidotti, Acebrón, and Monteiro, *A Stochastic Method
-for Solving Time-Fractional Differential Equations* (`arXiv:2303.15458`):
+for Solving Time-Fractional Differential Equations* (`arXiv:2303.15458v6`):
 
 1. **Section 3.2 — Algorithm 1 and Monte Carlo sample-mean error analysis**
-   (`sections/method.tex:120-166`): defines the finite-sample
+   (`sections/method.tex:135-178`): defines the finite-sample
    arithmetic mean `mcMean`, proves unbiasedness (`integral_mcMean`), exact variance decay
    $\mathrm{Var}(\bar{\omega}_{N_p}) = \sigma^2 / N_p$ (`variance_mcMean`), standard deviation
    $\sigma N_p^{-1/2}$ (`sqrt_variance_mcMean`), Chebyshev concentration
-   (`meas_ge_abs_mcMean_sub_mean_le`), and documents the Algorithm 1 line-138 rate-index
-   discrepancy via `mittagLefflerMeasure_ne_of_ne_rate`.
+   (`meas_ge_abs_mcMean_sub_mean_le`), and documents the Algorithm 1 rate-index discrepancy
+   (`sections/method.tex:151`) via `mittagLefflerMeasure_ne_of_ne_rate`.
 2. **Section 3.3 — Algorithm 2 and full-vector transpose representation**
-   (`sections/method.tex:167-212`): defines the $\ell^1$-norm `vecL1Norm`, importance-sampling
+   (`sections/method.tex:180-224`): defines the $\ell^1$-norm `vecL1Norm`, importance-sampling
    initial distribution `initialStateProb`, and initial weight `initialStateWeight`, proves the
    exact transpose representation for arbitrary positive-support initial laws
    (`fractionalRateSolution_eq_sum_transpose_of_pos`) and for importance sampling
-   (`fractionalRateSolution_eq_sum_transpose`), analyzes the transpose generator decomposition,
-   and provides concrete witnesses for the two Algorithm 2 pseudocode discrepancies (line 186
-   non-stochasticity of $\mat{Q}^\intercal$ and line 193 accumulation into $y_{X_0}$).
+   (`fractionalRateSolution_eq_sum_transpose`, `repairedProbRep_eq_sum_transpose`), analyzes the
+   transpose generator decomposition, and witnesses non-stochasticity of $\mat{Q}^\intercal$
+   (`sections/method.tex:199`) as well as why accumulation must target $y_{X_k}$
+   (`sections/method.tex:206`) rather than $y_{X_0}$.
 3. **Section 3.4 — Kozubowski's Mittag-Leffler random variate formula**
-   (`sections/method.tex:213-223`): defines `kozubowskiFactor` and
+   (`sections/method.tex:226-235`): defines `kozubowskiFactor` and
    `kozubowskiSample`, proves the exponential reduction at $\alpha = 1$ (`kozubowskiSample_one`),
    strict positivity (`kozubowskiSample_pos`), the Stieltjes integral identity via contour
    integration (`stieltjes_integral_mittagLeffler`), the exact Laplace transform on the unit
@@ -69,9 +70,10 @@ for Solving Time-Fractional Differential Equations* (`arXiv:2303.15458`):
   `Papers.arxiv_2303_15458.initialStateWeight`,
   `Papers.arxiv_2303_15458.fractionalRateSolution_eq_sum_transpose`,
   `Papers.arxiv_2303_15458.fractionalRateSolution_eq_sum_transpose_of_pos`,
+  `Papers.arxiv_2303_15458.repairedProbRep_eq_sum_transpose`,
   `Papers.arxiv_2303_15458.exists_transpose_transitionMatrix_not_row_stochastic`,
   `Papers.arxiv_2303_15458.algorithm2_initial_state_accumulation_witness`: full-vector
-  transpose method and Algorithm 2 discrepancy witnesses.
+  transpose method and Algorithm 2 witnesses.
 - `Papers.arxiv_2303_15458.kozubowskiFactor`, `Papers.arxiv_2303_15458.kozubowskiSample`,
   `Papers.arxiv_2303_15458.unifSquare`, `Papers.arxiv_2303_15458.kozubowskiSample_one`,
   `Papers.arxiv_2303_15458.kozubowskiBracket_eq_sin_div_sin`,
@@ -85,18 +87,19 @@ for Solving Time-Fractional Differential Equations* (`arXiv:2303.15458`):
 
 ## Source correspondence
 
-- `sections/method.tex:120-166`:
+- `sections/method.tex:135-178`:
   `mcMean`, `integral_mcMean`, `variance_mcMean`, `sqrt_variance_mcMean`,
   `meas_ge_abs_mcMean_sub_mean_le`, `mittagLefflerMeasure_ne_of_ne_rate`.
-- `sections/method.tex:167-212`: `vecL1Norm`, `initialStateProb`,
+- `sections/method.tex:180-224`: `vecL1Norm`, `initialStateProb`,
   `initialStateWeight`, `initialStateWeight_eq_div_abs`,
   `initialStateProb_mul_initialStateWeight`, `fractionalRateSolution_eq_sum_transpose`,
-  `fractionalRateSolution_eq_sum_transpose_of_pos`, `diagPart_transpose`, `offDiagPart_transpose`,
-  `hasNegDiag_transpose_iff`, `transitionMatrix_transpose_eq_self_of_isSymm`,
+  `fractionalRateSolution_eq_sum_transpose_of_pos`, `repairedProbRep_eq_sum_transpose`,
+  `diagPart_transpose`, `offDiagPart_transpose`, `hasNegDiag_transpose_iff`,
+  `transitionMatrix_transpose_eq_self_of_isSymm`,
   `transitionMatrix_transpose_eq_transpose_of_const_offDiagRowSum`,
   `exists_transpose_transitionMatrix_not_row_stochastic`,
   `algorithm2_initial_state_accumulation_witness`.
-- `sections/method.tex:213-223`: `kozubowskiFactor`, `kozubowskiSample`,
+- `sections/method.tex:226-235`: `kozubowskiFactor`, `kozubowskiSample`,
   `unifSquare`, `kozubowskiSample_one`, `kozubowskiBracket_eq_sin_div_sin`,
   `kozubowskiSample_pos`, `stieltjes_integral_mittagLeffler`,
   `integral_exp_neg_mul_kozubowskiSample`, `map_kozubowskiSample_eq_mittagLefflerMeasure`,
@@ -104,14 +107,14 @@ for Solving Time-Fractional Differential Equations* (`arXiv:2303.15458`):
 
 ## Formalization Notes
 
-- Algorithm 1 (`sections/method.tex:138`) draws the sojourn time from $ML_\alpha(d_{X_k})$
-  before incrementing $k := k + 1$, using the previous state's rate instead of $d_{X_{k+1}}$
-  (`mittagLefflerMeasure_ne_of_ne_rate`).
-- Algorithm 2 (`sections/method.tex:186`) passes $\mat{Q}^\intercal$ as a Markov transition
+- Algorithm 1 (`sections/method.tex:151`) and Algorithm 2 (`sections/method.tex:201`) draw the
+  sojourn time from $ML_\alpha(d_{X_k})$ before incrementing $k := k + 1$, using the previous
+  state's rate instead of $d_{X_{k+1}}$ (`mittagLefflerMeasure_ne_of_ne_rate`).
+- Algorithm 2 (`sections/method.tex:199`) passes $\mat{Q}^\intercal$ as a Markov transition
   matrix, which need not be row-stochastic (`exists_transpose_transitionMatrix_not_row_stochastic`);
-  one must use `transitionMatrix Aᵀ`.
-- Algorithm 2 (`sections/method.tex:193`) accumulates $y_{X_0} \leftarrow y_{X_0} + \omega$
-  instead of into the terminal state $y_{X_k}$, forcing zero estimates on entries where $u_i = 0$
+  one must use `transitionMatrix Aᵀ` (`repairedProbRep_eq_sum_transpose`).
+- Algorithm 2 (`sections/method.tex:206`) must accumulate into the terminal state $y_{X_k}$ rather
+  than the initial state $y_{X_0}$, which would force zero estimates on entries where $u_i = 0$
   even when the exact solution is positive (`algorithm2_initial_state_accumulation_witness`).
 -/
 
@@ -129,7 +132,7 @@ section MonteCarlo
 variable {Ω : Type*}
 
 /-- Finite-sample Monte Carlo arithmetic mean $\frac{1}{N_p} \sum_{j=1}^{N_p} X_j(\omega)$
-(`sections/method.tex:160`). -/
+(`sections/method.tex:173`). -/
 noncomputable def mcMean (Np : ℕ) (X : Fin Np → Ω → ℝ) (ω : Ω) : ℝ :=
   (Np : ℝ)⁻¹ * ∑ j : Fin Np, X j ω
 
@@ -179,7 +182,7 @@ private lemma memLp_finset_sum_real [MeasurableSpace Ω] {μ : Measure Ω} {ι :
 
 /-- Unbiasedness of the finite-sample Monte Carlo estimator: for $N_p > 0$ and identically
 distributed integrable samples $X_j$, $\mathbb{E}[\bar{X}_{N_p}] = \mathbb{E}[X_0]$
-(`sections/method.tex:160-163`). -/
+(`sections/method.tex:173-176`). -/
 theorem integral_mcMean [MeasurableSpace Ω] {μ : Measure Ω}
     {Np : ℕ} (hNp : 0 < Np) {X : Fin Np → Ω → ℝ}
     (hint : ∀ j, Integrable (X j) μ)
@@ -193,7 +196,7 @@ theorem integral_mcMean [MeasurableSpace Ω] {μ : Measure Ω}
   rw [← mul_assoc, inv_mul_cancel₀ hNp_ne, one_mul]
 
 /-- Square-integrability of the Monte Carlo sample mean `mcMean Np X` when each sample is in $L^2$
-(`sections/method.tex:160-163`). -/
+(`sections/method.tex:173-176`). -/
 theorem memLp_mcMean [MeasurableSpace Ω] {μ : Measure Ω} {Np : ℕ} {X : Fin Np → Ω → ℝ}
     (hX : ∀ j, MemLp (X j) 2 μ) : MemLp (mcMean Np X) 2 μ := by
   have hsum : MemLp (fun ω ↦ ∑ j : Fin Np, X j ω) 2 μ :=
@@ -203,7 +206,7 @@ theorem memLp_mcMean [MeasurableSpace Ω] {μ : Measure Ω} {Np : ℕ} {X : Fin 
   exact hsum.const_mul (Np : ℝ)⁻¹
 
 /-- Exact variance decay $\mathrm{Var}(\bar{X}_{N_p}) = \mathrm{Var}(X_0) / N_p$ for $N_p$ i.i.d.
-square-integrable random paths (`sections/method.tex:163`). -/
+square-integrable random paths (`sections/method.tex:176`). -/
 theorem variance_mcMean [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
     {Np : ℕ} (hNp : 0 < Np) {X : Fin Np → Ω → ℝ}
     (hX : ∀ j, MemLp (X j) 2 μ) (hindep : iIndepFun X μ)
@@ -222,7 +225,7 @@ theorem variance_mcMean [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMea
   field_simp [hNp_ne]
 
 /-- Standard deviation scaling $\sqrt{\mathrm{Var}(\bar{X}_{N_p})} = \sigma N_p^{-1/2}$
-(`sections/method.tex:163`). -/
+(`sections/method.tex:176`). -/
 theorem sqrt_variance_mcMean [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
     {Np : ℕ} (hNp : 0 < Np) {X : Fin Np → Ω → ℝ}
     (hX : ∀ j, MemLp (X j) 2 μ) (hindep : iIndepFun X μ)
@@ -234,7 +237,7 @@ theorem sqrt_variance_mcMean [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabili
 
 /-- Chebyshev concentration bound for the finite-sample Monte Carlo estimator: for any
 $\varepsilon > 0$, $\mathbb{P}(|\bar{X}_{N_p} - \mathbb{E}[X_0]| \ge \varepsilon) \le
-\mathrm{Var}(X_0) / (N_p \varepsilon^2)$ (`sections/method.tex:160-163`). -/
+\mathrm{Var}(X_0) / (N_p \varepsilon^2)$ (`sections/method.tex:173-176`). -/
 theorem meas_ge_abs_mcMean_sub_mean_le [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
     {Np : ℕ} (hNp : 0 < Np) {X : Fin Np → Ω → ℝ}
     (hX : ∀ j, MemLp (X j) 2 μ) (hindep : iIndepFun X μ)
@@ -247,8 +250,8 @@ theorem meas_ge_abs_mcMean_sub_mean_le [MeasurableSpace Ω] {μ : Measure Ω} [I
     variance_mcMean hNp hX hindep hident, div_div] at hcheb
   exact hcheb
 
-/-- Discrepancy witness for Algorithm 1 line 138 (`sections/method.tex:138`): distinct negative
-diagonal rates $d_0 \ne d_1$ induce distinct Mittag-Leffler waiting-time laws
+/-- Discrepancy witness for Algorithm 1 and Algorithm 2 (`sections/method.tex:151, 201`):
+distinct negative diagonal rates $d_0 \ne d_1$ induce distinct Mittag-Leffler waiting-time laws
 $ML_\alpha(-d_0) \ne ML_\alpha(-d_1)$. -/
 theorem mittagLefflerMeasure_ne_of_ne_rate {α d₀ d₁ : ℝ} (hα : α ∈ Ioc 0 1)
     (hd₀ : d₀ < 0) (hd₁ : d₁ < 0) (hne : d₀ ≠ d₁) :
@@ -269,7 +272,7 @@ section FullVectorTranspose
 
 variable {n : Type*}
 
-/-- Vector $\ell^1$-norm $\|\vec{u}\|_1 = \sum_{j=1}^n |u_j|$ (`sections/method.tex:176, 181`). -/
+/-- Vector $\ell^1$-norm $\|\vec{u}\|_1 = \sum_{j=1}^n |u_j|$ (`sections/method.tex:189, 194`). -/
 def vecL1Norm [Fintype n] (u : n → ℝ) : ℝ := ∑ j : n, |u j|
 
 lemma vecL1Norm_def [Fintype n] (u : n → ℝ) : vecL1Norm u = ∑ j : n, |u j| := by
@@ -285,7 +288,7 @@ theorem vecL1Norm_pos_of_ne_zero [Fintype n] {u : n → ℝ} (hu : u ≠ 0) : 0 
     (Finset.single_le_sum (f := fun k ↦ |u k|) (fun _ _ ↦ abs_nonneg _) (Finset.mem_univ j))
 
 /-- Importance-sampling initial state distribution $p_j^{(0)} = |u_j| / \|\vec{u}\|_1$
-(`sections/method.tex:176`). -/
+(`sections/method.tex:189`). -/
 noncomputable def initialStateProb [Fintype n] (u : n → ℝ) (j : n) : ℝ := |u j| / vecL1Norm u
 
 lemma initialStateProb_def [Fintype n] (u : n → ℝ) (j : n) :
@@ -298,7 +301,7 @@ lemma initialStateProb_apply [Fintype n] (u : n → ℝ) (j : n) :
   rfl
 
 /-- Initial signed weight $\omega_0(j) = \mathrm{sgn}(u_j) \|\vec{u}\|_1$ in Algorithm 2
-(`sections/method.tex:181`). -/
+(`sections/method.tex:194`). -/
 noncomputable def initialStateWeight [Fintype n] (u : n → ℝ) (j : n) : ℝ :=
   (if 0 ≤ u j then (1 : ℝ) else -1) * vecL1Norm u
 
@@ -312,7 +315,7 @@ lemma initialStateWeight_apply [Fintype n] (u : n → ℝ) (j : n) :
   rfl
 
 /-- For every non-zero entry $u_j \ne 0$, `initialStateWeight u j` coincides with
-$(u_j / |u_j|) \|\vec{u}\|_1$ (`sections/method.tex:181`). -/
+$(u_j / |u_j|) \|\vec{u}\|_1$ (`sections/method.tex:194`). -/
 theorem initialStateWeight_eq_div_abs [Fintype n] (u : n → ℝ) {j : n} (hj : u j ≠ 0) :
     initialStateWeight u j = (u j / |u j|) * vecL1Norm u := by
   rw [initialStateWeight_apply]; congr 1
@@ -324,14 +327,14 @@ theorem initialStateProb_nonneg [Fintype n] (u : n → ℝ) (j : n) : 0 ≤ init
   div_nonneg (abs_nonneg _) (vecL1Norm_nonneg u)
 
 /-- For $\vec{u} \ne 0$, the importance-sampling probabilities sum to $1$
-(`sections/method.tex:176`). -/
+(`sections/method.tex:189`). -/
 theorem sum_initialStateProb_eq_one [Fintype n] {u : n → ℝ} (hu : u ≠ 0) :
     ∑ j : n, initialStateProb u j = 1 := by
   simp_rw [initialStateProb_apply, ← Finset.sum_div]
   exact div_self (vecL1Norm_pos_of_ne_zero hu).ne'
 
 /-- Pointwise importance-sampling cancellation $p_j^{(0)} \omega_0(j) = u_j$ for all $\vec{u}$
-and $j$ (`sections/method.tex:176-181`). -/
+and $j$ (`sections/method.tex:189-194`). -/
 theorem initialStateProb_mul_initialStateWeight [Fintype n] (u : n → ℝ) (j : n) :
     initialStateProb u j * initialStateWeight u j = u j := by
   by_cases hu : u = 0
@@ -347,7 +350,7 @@ theorem initialStateProb_mul_initialStateWeight [Fintype n] (u : n → ℝ) (j :
       _ = u j := by rw [hsgn, div_self hnorm, mul_one]
 
 /-- Duality between entries of $E_\alpha(\mat{A} t^\alpha)$ and the transpose action on a standard
-basis vector $\vec{e}_i$ (`sections/method.tex:202-209`). -/
+basis vector $\vec{e}_i$ (`sections/method.tex:215-222`). -/
 theorem fractionalRateSolution_transpose_single [Fintype n] [DecidableEq n]
     (α : ℝ) (A : Matrix n n ℝ) (t : ℝ) (i j : n) :
     fractionalRateSolution α Aᵀ (Pi.single i 1) t j =
@@ -356,7 +359,7 @@ theorem fractionalRateSolution_transpose_single [Fintype n] [DecidableEq n]
     Matrix.mulVec_single, MulOpposite.op_one, one_smul, Matrix.col_apply, Matrix.transpose_apply]
 
 /-- Full-vector transpose representation for an arbitrary initial distribution $p_j^{(0)}$
-supporting $\vec{u}$ (`sections/method.tex:202-211`). -/
+supporting $\vec{u}$ (`sections/method.tex:215-224`). -/
 theorem fractionalRateSolution_eq_sum_transpose_of_pos [Fintype n] [DecidableEq n]
     (α : ℝ) (A : Matrix n n ℝ) (u p₀ : n → ℝ) (hp₀ : ∀ j, u j ≠ 0 → p₀ j ≠ 0) (t : ℝ) (i : n) :
     fractionalRateSolution α A u t i =
@@ -368,7 +371,7 @@ theorem fractionalRateSolution_eq_sum_transpose_of_pos [Fintype n] [DecidableEq 
   · simp [huj]
   · rw [← mul_assoc, mul_div_cancel₀ _ (hp₀ j huj), mul_comm]
 
-/-- Full-vector importance-sampling transpose representation (`sections/method.tex:176-211`):
+/-- Full-vector importance-sampling transpose representation (`sections/method.tex:189-224`):
 $(E_\alpha(\mat{A} t^\alpha) \vec{u})_i = \sum_j p_j^{(0)} \omega_0(j)
 (E_\alpha(\mat{A}^\intercal t^\alpha) \vec{e}_i)_j$. -/
 theorem fractionalRateSolution_eq_sum_transpose [Fintype n] [DecidableEq n]
@@ -381,7 +384,7 @@ theorem fractionalRateSolution_eq_sum_transpose [Fintype n] [DecidableEq n]
   rw [← mul_assoc, initialStateProb_mul_initialStateWeight,
     fractionalRateSolution_transpose_single, mul_comm]
 
-/-- Full-vector importance-sampling probabilistic representation (`sections/method.tex:176-211`):
+/-- Full-vector importance-sampling probabilistic representation (`sections/method.tex:189-224`):
 for $0 < \alpha \le 1$, $t \ge 0$, and `HasNegDiag A`, the $i$-th entry of
 $E_\alpha(\mat{A} t^\alpha)\vec{u}$ equals the importance-sampled expectation over initial states
 $j$ of the repaired path-space representation `repairedProbRep` driven by $\mat{A}^\intercal$ with
@@ -420,7 +423,7 @@ theorem transitionMatrix_transpose_eq_self_of_isSymm [Fintype n] [DecidableEq n]
 
 /-- When $\mat{A}$ and $\mat{A}^\intercal$ share a common constant absolute off-diagonal row sum
 $c$, the transpose generator's transition matrix coincides with $\mat{Q}^\intercal$
-(`sections/method.tex:186, 202`). -/
+(`sections/method.tex:199, 215-222`). -/
 theorem transitionMatrix_transpose_eq_transpose_of_const_offDiagRowSum [Fintype n] [DecidableEq n]
     {A : Matrix n n ℝ} {c : ℝ}
     (hrow : ∀ i, offDiagRowSum A i = c) (hcol : ∀ i, offDiagRowSum Aᵀ i = c) :
@@ -430,7 +433,7 @@ theorem transitionMatrix_transpose_eq_transpose_of_const_offDiagRowSum [Fintype 
     transitionMatrix_eq_abs_offDiagPart_div, offDiagPart_transpose, Matrix.transpose_apply,
     hcol i, hrow j]
 
-/-- Discrepancy witness for Algorithm 2 line 186 (`sections/method.tex:186`): there exists a
+/-- Discrepancy witness for Algorithm 2 (`sections/method.tex:199`): there exists a
 $3 \times 3$ matrix $\mat{A}$ satisfying `HasNegDiag A`, `HasNonzeroOffDiag A`, and
 `HasNonzeroOffDiag Aᵀ` for which $\mat{Q}^\intercal$ is not row-stochastic (row 0 sums to
 $2/3 \ne 1$). -/
@@ -451,7 +454,8 @@ theorem exists_transpose_transitionMatrix_not_row_stochastic :
       rw [Fin.sum_univ_three]; simp [A, Matrix.transpose_apply, transitionMatrix_apply, hrow1]
     rw [hsum]; norm_num
 
-/-- Discrepancy witness for Algorithm 2 line 193 (`sections/method.tex:193`): for $\mat{A} =
+/-- Witness showing why Algorithm 2 must accumulate into the terminal state $y_{X_k}$
+(`sections/method.tex:206`) rather than $y_{X_0}$: for $\mat{A} =
 \begin{pmatrix} -1 & 1 \\ 1 & -1 \end{pmatrix}$ and $\vec{u} = (1, 0)^\intercal$,
 `initialStateProb u 1 = 0`, so accumulating into $y_{X_0}$ always yields $0$ at coordinate $1$,
 whereas the exact solution at $\alpha = 1, t = 1$ equals $(1 - e^{-2}) / 2 > 0$. -/
@@ -498,8 +502,8 @@ end FullVectorTranspose
 section KozubowskiSampling
 
 /-- Angular factor $[\sin(\alpha \pi) \cot(\alpha \pi v) - \cos(\alpha \pi)]^{1 / \alpha}$ in
-Kozubowski's Mittag-Leffler random variate formula (`\label{eq:ml_rand}`,
-`sections/method.tex:220`). -/
+Kozubowski's Mittag-Leffler random variate formula (Eq. (33),
+`sections/method.tex:233`). -/
 noncomputable def kozubowskiFactor (α v : ℝ) : ℝ :=
   (Real.sin (α * Real.pi) * (Real.cos (α * Real.pi * v) / Real.sin (α * Real.pi * v)) -
     Real.cos (α * Real.pi)) ^ (1 / α)
@@ -512,7 +516,7 @@ lemma kozubowskiFactor_def (α v : ℝ) :
 
 /-- Kozubowski's Mittag-Leffler random variate generator
 $Z_\alpha = -|\gamma|^{-1/\alpha} \ln(u) [\sin(\alpha \pi)\cot(\alpha \pi v) -
-\cos(\alpha \pi)]^{1/\alpha}$ (`\label{eq:ml_rand}`, `sections/method.tex:220`). -/
+\cos(\alpha \pi)]^{1/\alpha}$ (Eq. (33), `sections/method.tex:233`). -/
 noncomputable def kozubowskiSample (α γ u v : ℝ) : ℝ :=
   -(|γ| ^ (-(1 / α))) * Real.log u * kozubowskiFactor α v
 
@@ -521,7 +525,7 @@ lemma kozubowskiSample_def (α γ u v : ℝ) :
   rfl
 
 /-- Uniform probability measure on $(0, 1) \times (0, 1)$ supporting independent uniform variates
-$(U, V)$ (`sections/method.tex:220-222`). -/
+$(U, V)$ (`sections/method.tex:233-235`). -/
 noncomputable def unifSquare : Measure (ℝ × ℝ) :=
   (volume.restrict (Ioo (0 : ℝ) 1)).prod (volume.restrict (Ioo (0 : ℝ) 1))
 
@@ -539,7 +543,7 @@ theorem isProbabilityMeasure_unifSquare : IsProbabilityMeasure unifSquare := by
   have _ := isProbabilityMeasure_volume_Ioo; rw [unifSquare_def]; infer_instance
 
 /-- At $\alpha = 1$, Kozubowski's formula reduces to the exponential inversion formula
-$Z_1 = -|\gamma|^{-1} \ln(u)$ (`sections/method.tex:222`). -/
+$Z_1 = -|\gamma|^{-1} \ln(u)$ (`sections/method.tex:235`). -/
 theorem kozubowskiSample_one (γ u v : ℝ) :
     kozubowskiSample 1 γ u v = -|γ|⁻¹ * Real.log u := by
   rw [kozubowskiSample_def, kozubowskiFactor_def]
@@ -556,7 +560,7 @@ private lemma sin_alpha_pi_mul_pos {α t : ℝ} (hα0 : 0 < α) (hα1 : α < 1)
 /-- Trigonometric simplification of the bracket in Kozubowski's formula:
 $\sin(\alpha \pi)\cot(\alpha \pi v) - \cos(\alpha \pi) =
 \sin(\alpha \pi (1 - v)) / \sin(\alpha \pi v)$ for $\alpha \in (0, 1)$ and $v \in (0, 1)$
-(`sections/method.tex:220`). -/
+(`sections/method.tex:233`). -/
 theorem kozubowskiBracket_eq_sin_div_sin {α v : ℝ} (hα0 : 0 < α) (hα1 : α < 1)
     (hv : v ∈ Ioo (0 : ℝ) 1) :
     Real.sin (α * Real.pi) * (Real.cos (α * Real.pi * v) / Real.sin (α * Real.pi * v)) -
@@ -584,7 +588,7 @@ theorem kozubowskiFactor_pos {α v : ℝ} (hα : α ∈ Ioc 0 1) (hv : v ∈ Ioo
   · exact Real.rpow_pos_of_pos (kozubowskiBracket_pos hα.1 hα1 hv) _
 
 /-- Strict positivity of `kozubowskiSample α γ u v` for $\alpha \in (0, 1]$, $\gamma \ne 0$, and
-$u, v \in (0, 1)$ (`sections/method.tex:220-222`). -/
+$u, v \in (0, 1)$ (`sections/method.tex:233-235`). -/
 theorem kozubowskiSample_pos {α γ u v : ℝ} (hα : α ∈ Ioc 0 1) (hγ : γ ≠ 0)
     (hu : u ∈ Ioo (0 : ℝ) 1) (hv : v ∈ Ioo (0 : ℝ) 1) :
     0 < kozubowskiSample α γ u v := by
@@ -783,7 +787,7 @@ $\alpha \in (0, 1)$ and $s > 0$,
 $$\frac{\sin(\alpha \pi)}{\pi} \int_0^\infty
   \frac{u^{\alpha - 1}}{(u + s)(u^{2\alpha} + 2 u^\alpha \cos(\alpha \pi) + 1)}\,du
   = \frac{s^{\alpha - 1}}{s^\alpha + 1}$$
-(`sections/method.tex:217-222`). -/
+(`sections/method.tex:230-235`). -/
 theorem stieltjes_integral_mittagLeffler {α s : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hs : 0 < s) :
     (Real.sin (α * Real.pi) / Real.pi) *
         ∫ u in Ioi (0 : ℝ),
@@ -1125,7 +1129,7 @@ private lemma measurable_kozubowskiSample (α γ : ℝ) :
 $\alpha \in (0, 1]$, $\gamma \ne 0$, and $s \ge 0$,
 $$\mathbb{E}_{(U, V) \sim \mathrm{Unif}((0,1)^2)}\big[e^{-s Z_\alpha(U, V)}\big]
   = \frac{|\gamma|}{|\gamma| + s^\alpha}$$
-(`sections/method.tex:217-222`). -/
+(`sections/method.tex:230-235`). -/
 theorem integral_exp_neg_mul_kozubowskiSample {α γ s : ℝ} (hα : α ∈ Ioc 0 1) (hγ : γ ≠ 0)
     (hs : 0 ≤ s) :
     ∫ p, Real.exp (-s * kozubowskiSample α γ p.1 p.2) ∂unifSquare =
@@ -1247,8 +1251,8 @@ theorem integral_exp_neg_mul_kozubowskiSample {α γ s : ℝ} (hα : α ∈ Ioc 
     have hsα : 0 < s ^ α := Real.rpow_pos_of_pos hspos α
     field_simp [hγpos.ne', hsα.ne', (add_pos hγpos hsα).ne']
 
-/-- Exact distribution theorem for Kozubowski's Mittag-Leffler generator (`\label{eq:ml_rand}`,
-`sections/method.tex:217-222`): pushing forward the uniform distribution on $(0, 1)^2$ by
+/-- Exact distribution theorem for Kozubowski's Mittag-Leffler generator (Eq. (33),
+`sections/method.tex:230-235`): pushing forward the uniform distribution on $(0, 1)^2$ by
 `kozubowskiSample α γ` recovers `ProbabilityTheory.mittagLefflerMeasure α |γ|` for all
 $\alpha \in (0, 1]$ and $\gamma \ne 0$. -/
 theorem map_kozubowskiSample_eq_mittagLefflerMeasure {α γ : ℝ} (hα : α ∈ Ioc 0 1) (hγ : γ ≠ 0) :
@@ -1310,14 +1314,14 @@ theorem map_kozubowskiSample_eq_mittagLefflerMeasure {α γ : ℝ} (hα : α ∈
     (hback μ₂ hae₂))
 
 /-- Evaluation $E_2(-\pi^2) = \cos(\pi) = -1$ witnessing sign change and non-monotonicity of the
-Mittag-Leffler function for $\alpha > 1$ (`sections/method.tex:222`). -/
+Mittag-Leffler function for $\alpha > 1$ (`sections/method.tex:235`). -/
 theorem mittagLefflerOne_two_neg_pi_sq :
     Real.mittagLefflerOne 2 (-Real.pi ^ 2) = -1 := by
   rw [Real.mittagLefflerOne_def, Real.mittagLeffler_two_one_neg_sq, Real.cos_pi]
 
 /-- For $\alpha = 2 > 1$, the map $t \mapsto E_2(-t)$ is not antitone on $[0, \infty)$
 ($E_2(-\pi^2) = -1 < 1 = E_2(-(2\pi)^2)$) and therefore cannot serve as a survival function of a
-probability distribution (`sections/method.tex:222`). -/
+probability distribution (`sections/method.tex:235`). -/
 theorem not_antitoneOn_mittagLefflerOne_two_neg :
     ¬ AntitoneOn (fun t : ℝ ↦ Real.mittagLefflerOne 2 (-t)) (Ici 0) := by
   intro hanti

@@ -174,22 +174,22 @@ theorem oddUpper2D_def (c : AlternatingChainParams) (k : ℝ) :
 theorem kreslingEvenLowerVec_def (c : AlternatingChainParams) (k : ℝ) :
     kreslingEvenLowerVec c k =
       chiralBasisMat c k *ᵥ ![(evenLower2D c k).1, (evenLower2D c k).2, 0, 0] := by
-  unfold kreslingEvenLowerVec; rfl
+  have _ := c.m; rfl
 
 theorem kreslingOddLowerVec_def (c : AlternatingChainParams) (k : ℝ) :
     kreslingOddLowerVec c k =
       chiralBasisMat c k *ᵥ ![0, 0, (oddLower2D c k).1, (oddLower2D c k).2] := by
-  unfold kreslingOddLowerVec; rfl
+  have _ := c.m; rfl
 
 theorem kreslingEvenUpperVec_def (c : AlternatingChainParams) (k : ℝ) :
     kreslingEvenUpperVec c k =
       chiralBasisMat c k *ᵥ ![(evenUpper2D c k).1, (evenUpper2D c k).2, 0, 0] := by
-  unfold kreslingEvenUpperVec; rfl
+  have _ := c.m; rfl
 
 theorem kreslingOddUpperVec_def (c : AlternatingChainParams) (k : ℝ) :
     kreslingOddUpperVec c k =
       chiralBasisMat c k *ᵥ ![0, 0, (oddUpper2D c k).1, (oddUpper2D c k).2] := by
-  unfold kreslingOddUpperVec; rfl
+  have _ := c.m; rfl
 
 theorem kreslingLowerBlochFrameCont_def (c : AlternatingChainParams) (k : ℝ) :
     kreslingLowerBlochFrameCont c k =

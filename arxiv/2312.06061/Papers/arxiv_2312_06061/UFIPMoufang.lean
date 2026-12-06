@@ -15,18 +15,16 @@ public import Papers.arxiv_2312_06061.LeftSUF
 /-!
 # Universally Flexible IP Loops Are Moufang (Section 4)
 
-Section 4 results (`sec:basics`) and `Theorem~\ref{thm:main1}` from
+Section 4 results and `Theorem 2.2` from
 *Loops with universal and semi-universal flexibility* (`arXiv:2312.06061v1`):
-- Equations `\eqref{eq:IPhflex1}`, `\eqref{eq:IPhflex-t1}`, `\eqref{eq:IPhflex2}`, and
-  `\eqref{eq:IPhflex-t2}`.
-- Repaired `Lemma~\ref{lem:equiv1}` (`ipHFlex1_iff_isRightSUF_and_lip` and
+- Equations `(11)`, `(12)`, `(13)`, and `(14)`.
+- Repaired `Lemma 4.1` (`ipHFlex1_iff_isRightSUF_and_lip` and
   `ipHFlex2_iff_isLeftSUF_and_rip`), together with compiling counterexamples on `LeftSUFLoop6` and
   `MulOpposite LeftSUFLoop6` to the left/right swap in `arXiv:2312.06061v1`.
-- `Lemma~\ref{lem:sufip-alt}` (`suf_ip_isAlternative`): every SUF IP loop is alternative.
-- Equations `\eqref{eq:IPuflex}`, `\eqref{eq:IPuflex-t}`, `\eqref{eq:IPuflex2}`, and
-  `\eqref{eq:IPuflex-t2}`, and `Lemma~\ref{lem:equiv2}` (`ipUFlex_iff_isUniversallyFlexible_and_ip`
-  and `ipUFlex2_iff_isUniversallyFlexible_and_ip`).
-- `Theorem~\ref{thm:main1}` (`universallyFlexible_ip_isMoufang`): every universally flexible, IP
+- `Lemma 4.2` (`suf_ip_isAlternative`): every SUF IP loop is alternative.
+- Equations `(17)`, `(18)`, `(19)`, and `(20)`, and `Lemma 4.3`
+  (`ipUFlex_iff_isUniversallyFlexible_and_ip` and `ipUFlex2_iff_isUniversallyFlexible_and_ip`).
+- `Theorem 2.2` (`universallyFlexible_ip_isMoufang`): every universally flexible, IP
   loop is Moufang.
 
 ## Main declarations
@@ -34,16 +32,16 @@ Section 4 results (`sec:basics`) and `Theorem~\ref{thm:main1}` from
 - `Papers.arxiv_2312_06061.HasIPHFlex1`, `Papers.arxiv_2312_06061.HasIPHFlex2`,
   `Papers.arxiv_2312_06061.ipHFlex1_iff_isRightSUF_and_lip`,
   `Papers.arxiv_2312_06061.ipHFlex2_iff_isLeftSUF_and_rip`: inverse-property semi-universal
-  flexibility equations and repaired `Lemma~\ref{lem:equiv1}`.
+  flexibility equations and repaired `Lemma 4.1`.
 - `Papers.arxiv_2312_06061.leftSUFLoop6_counterexample_lem_equiv1_part1`,
   `Papers.arxiv_2312_06061.leftSUFLoop6_op_counterexample_lem_equiv1_part2`: compiling
-  counterexamples to the swapped left/right wording in `Lemma~\ref{lem:equiv1}` of
+  counterexamples to the swapped left/right wording in `Lemma 4.1` of
   `arXiv:2312.06061v1`.
-- `Papers.arxiv_2312_06061.suf_ip_isAlternative`: `Lemma~\ref{lem:sufip-alt}`.
+- `Papers.arxiv_2312_06061.suf_ip_isAlternative`: `Lemma 4.2`.
 - `Papers.arxiv_2312_06061.HasIPUFlex`, `Papers.arxiv_2312_06061.HasIPUFlex2`,
   `Papers.arxiv_2312_06061.ipUFlex_iff_isUniversallyFlexible_and_ip`,
-  `Papers.arxiv_2312_06061.ipUFlex2_iff_isUniversallyFlexible_and_ip`: `Lemma~\ref{lem:equiv2}`.
-- `Papers.arxiv_2312_06061.universallyFlexible_ip_isMoufang`: `Theorem~\ref{thm:main1}`.
+  `Papers.arxiv_2312_06061.ipUFlex2_iff_isUniversallyFlexible_and_ip`: `Lemma 4.3`.
+- `Papers.arxiv_2312_06061.universallyFlexible_ip_isMoufang`: `Theorem 2.2`.
 
 ## Source correspondence
 
@@ -51,14 +49,14 @@ Section 4 results (`sec:basics`) and `Theorem~\ref{thm:main1}` from
 
 ## Formalization Notes
 
-- `Lemma~\ref{lem:equiv1}` (`main.tex`, `arXiv:2312.06061v1`,
+- `Lemma 4.1` (`main.tex`, `arXiv:2312.06061v1`,
   lines 406--412) swaps "left SUF LIP" and "right SUF RIP" between parts (1) and (2): equation
-  `\eqref{eq:IPhflex1}` characterizes right SUF LIP loops, while `\eqref{eq:IPhflex2}`
+  `(11)` characterizes right SUF LIP loops, while `(13)`
   characterizes left SUF RIP loops (matching the prose immediately preceding the lemma). See
   `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2312_06061
 
@@ -66,14 +64,14 @@ open Loop
 
 section IPHFlex
 
-/-- Equation `\eqref{eq:IPhflex1}`: `x * (v * (y * (v * x))) = (x * (v * y)) * (v * x)` for all
+/-- Equation `(11)`: `x * (v * (y * (v * x))) = (x * (v * y)) * (v * x)` for all
 `v, x, y : L`. -/
-def HasIPHFlex1 (L : Type*) [Loop L] : Prop :=
+@[expose] def HasIPHFlex1 (L : Type*) [Loop L] : Prop :=
   ∀ v x y : L, x * (v * (y * (v * x))) = (x * (v * y)) * (v * x)
 
-/-- Equation `\eqref{eq:IPhflex2}`: `(x * u) * ((y * u) * x) = (((x * u) * y) * u) * x` for all
+/-- Equation `(13)`: `(x * u) * ((y * u) * x) = (((x * u) * y) * u) * x` for all
 `u, x, y : L`. -/
-def HasIPHFlex2 (L : Type*) [Loop L] : Prop :=
+@[expose] def HasIPHFlex2 (L : Type*) [Loop L] : Prop :=
   ∀ u x y : L, (x * u) * ((y * u) * x) = (((x * u) * y) * u) * x
 
 variable {L : Type*} [Loop L]
@@ -98,7 +96,7 @@ private theorem rdiv_eq_mul_rightInv (hrip : HasRightInverseProperty L) (a b : L
 @[simp, grind =] theorem hasIPHFlex2_iff :
     HasIPHFlex2 L ↔ ∀ u x y : L, (x * u) * ((y * u) * x) = (((x * u) * y) * u) * x := Iff.rfl
 
-/-- Permutation commutator form `\eqref{eq:IPhflex-t1}` of `\eqref{eq:IPhflex1}`:
+/-- Permutation commutator form `(12)` of `(11)`:
 `R(vx)` commutes with `L(x) * L(v)`. -/
 theorem hasIPHFlex1_iff_commute :
     HasIPHFlex1 L ↔ ∀ v x : L,
@@ -107,7 +105,7 @@ theorem hasIPHFlex1_iff_commute :
   refine ⟨fun h v x ↦ Equiv.ext fun y ↦ (h v x y).symm, fun h v x y ↦ ?_⟩
   exact (Equiv.congr_fun (h v x) y).symm
 
-/-- Permutation commutator form `\eqref{eq:IPhflex-t2}` of `\eqref{eq:IPhflex2}`:
+/-- Permutation commutator form `(14)` of `(13)`:
 `R(x) * R(u)` commutes with `L(xu)`. -/
 theorem hasIPHFlex2_iff_commute :
     HasIPHFlex2 L ↔ ∀ u x : L,
@@ -116,7 +114,7 @@ theorem hasIPHFlex2_iff_commute :
   refine ⟨fun h u x ↦ Equiv.ext fun y ↦ (h u x y).symm, fun h u x y ↦ ?_⟩
   exact (Equiv.congr_fun (h u x) y).symm
 
-/-- Repaired `Lemma~\ref{lem:equiv1}(1)`: a loop satisfies `\eqref{eq:IPhflex1}` if and only if
+/-- Repaired `Lemma 4.1(1)`: a loop satisfies `(11)` if and only if
 it is a right SUF LIP loop. -/
 theorem ipHFlex1_iff_isRightSUF_and_lip :
     HasIPHFlex1 L ↔ IsRightSUF L ∧ HasLeftInverseProperty L := by
@@ -141,7 +139,7 @@ theorem ipHFlex1_iff_isRightSUF_and_lip :
     have h1 := isRightSUF_iff_eq.mp hrsuf (leftInv v) x y
     rwa [hldiv, hldiv, hldiv] at h1
 
-/-- Repaired `Lemma~\ref{lem:equiv1}(2)`: a loop satisfies `\eqref{eq:IPhflex2}` if and only if
+/-- Repaired `Lemma 4.1(2)`: a loop satisfies `(13)` if and only if
 it is a left SUF RIP loop. -/
 theorem ipHFlex2_iff_isLeftSUF_and_rip :
     HasIPHFlex2 L ↔ IsLeftSUF L ∧ HasRightInverseProperty L := by
@@ -159,17 +157,17 @@ theorem ipHFlex2_iff_isLeftSUF_and_rip :
   rw [← hop, ipHFlex1_iff_isRightSUF_and_lip, isRightSUF_mulOpposite_iff,
     hasLeftInverseProperty_mulOpposite_iff]
 
-/-- Counterexample to the literal left/right swap in `Lemma~\ref{lem:equiv1}(1)` of
+/-- Counterexample to the literal left/right swap in `Lemma 4.1(1)` of
 `arXiv:2312.06061v1`: `LeftSUFLoop6` is a left SUF LIP loop, yet does not satisfy
-`\eqref{eq:IPhflex1}`. -/
+`(11)`. -/
 theorem leftSUFLoop6_counterexample_lem_equiv1_part1 :
     IsLeftSUF LeftSUFLoop6 ∧ HasLeftInverseProperty LeftSUFLoop6 ∧ ¬ HasIPHFlex1 LeftSUFLoop6 := by
   refine ⟨LeftSUFLoop6.isLeftSUF, LeftSUFLoop6.hasLeftInverseProperty, fun h ↦ ?_⟩
   exact LeftSUFLoop6.not_isRightSUF (ipHFlex1_iff_isRightSUF_and_lip.mp h).1
 
-/-- Counterexample to the literal left/right swap in `Lemma~\ref{lem:equiv1}(2)` of
+/-- Counterexample to the literal left/right swap in `Lemma 4.1(2)` of
 `arXiv:2312.06061v1`: `MulOpposite LeftSUFLoop6` is a right SUF RIP loop, yet does not satisfy
-`\eqref{eq:IPhflex2}`. -/
+`(13)`. -/
 theorem leftSUFLoop6_op_counterexample_lem_equiv1_part2 :
     IsRightSUF (MulOpposite LeftSUFLoop6) ∧
       HasRightInverseProperty (MulOpposite LeftSUFLoop6) ∧
@@ -181,12 +179,12 @@ theorem leftSUFLoop6_op_counterexample_lem_equiv1_part2 :
 
 end IPHFlex
 
-/-! ### `Lemma~\ref{lem:sufip-alt}`: SUF IP Loops Are Alternative -/
+/-! ### `Lemma 4.2`: SUF IP Loops Are Alternative -/
 
 section SUFIPAlternative
 variable {L : Type*} [Loop L]
 
-/-- `Lemma~\ref{lem:sufip-alt}`: every SUF IP loop is alternative. -/
+/-- `Lemma 4.2`: every SUF IP loop is alternative. -/
 theorem suf_ip_isAlternative (hsuf : IsSUF L) (hip : HasInverseProperty L) : IsAlternative L := by
   have hflex1 : HasIPHFlex1 L := ipHFlex1_iff_isRightSUF_and_lip.mpr ⟨hsuf.2, hip.1⟩
   have h2 : HasTwoSidedInverses L := hip.hasTwoSidedInverses
@@ -228,18 +226,18 @@ theorem suf_ip_isAlternative (hsuf : IsSUF L) (hip : HasInverseProperty L) : IsA
 
 end SUFIPAlternative
 
-/-! ### `Lemma~\ref{lem:equiv2}` and `Theorem~\ref{thm:main1}`: UF IP Loops Are Moufang -/
+/-! ### `Lemma 4.3` and `Theorem 2.2`: UF IP Loops Are Moufang -/
 
 section UFIPMoufang
 
-/-- Equation `\eqref{eq:IPuflex}`:
+/-- Equation `(17)`:
 `(x * u) * (v * ((y * u) * (v * x))) = (((x * u) * (v * y)) * u) * (v * x)` for all `u, v, x, y`. -/
-def HasIPUFlex (L : Type*) [Loop L] : Prop :=
+@[expose] def HasIPUFlex (L : Type*) [Loop L] : Prop :=
   ∀ u v x y : L, (x * u) * (v * ((y * u) * (v * x))) = (((x * u) * (v * y)) * u) * (v * x)
 
-/-- Equation `\eqref{eq:IPuflex2}`:
+/-- Equation `(19)`:
 `u * ((v * x) * ((y * (x * u)) * v)) = ((u * ((v * x) * y)) * (x * u)) * v` for all `u, v, x, y`. -/
-def HasIPUFlex2 (L : Type*) [Loop L] : Prop :=
+@[expose] def HasIPUFlex2 (L : Type*) [Loop L] : Prop :=
   ∀ u v x y : L, u * ((v * x) * ((y * (x * u)) * v)) = ((u * ((v * x) * y)) * (x * u)) * v
 
 variable {L : Type*} [Loop L]
@@ -252,7 +250,7 @@ variable {L : Type*} [Loop L]
     HasIPUFlex2 L ↔ ∀ u v x y : L,
       u * ((v * x) * ((y * (x * u)) * v)) = ((u * ((v * x) * y)) * (x * u)) * v := Iff.rfl
 
-/-- Permutation commutator form `\eqref{eq:IPuflex-t}` of `\eqref{eq:IPuflex}`. -/
+/-- Permutation commutator form `(18)` of `(17)`. -/
 theorem hasIPUFlex_iff_commute :
     HasIPUFlex L ↔ ∀ u v x : L,
       Commute (Quasigroup.rightMulPerm (v * x) * Quasigroup.rightMulPerm u)
@@ -260,7 +258,7 @@ theorem hasIPUFlex_iff_commute :
   refine ⟨fun h u v x ↦ Equiv.ext fun y ↦ (h u v x y).symm, fun h u v x y ↦ ?_⟩
   exact (Equiv.congr_fun (h u v x) y).symm
 
-/-- Permutation commutator form `\eqref{eq:IPuflex-t2}` of `\eqref{eq:IPuflex2}`. -/
+/-- Permutation commutator form `(20)` of `(19)`. -/
 theorem hasIPUFlex2_iff_commute :
     HasIPUFlex2 L ↔ ∀ u v x : L,
       Commute (Quasigroup.rightMulPerm v * Quasigroup.rightMulPerm (x * u))
@@ -268,7 +266,7 @@ theorem hasIPUFlex2_iff_commute :
   refine ⟨fun h u v x ↦ Equiv.ext fun y ↦ (h u v x y).symm, fun h u v x y ↦ ?_⟩
   exact (Equiv.congr_fun (h u v x) y).symm
 
-/-- Equivalence between `\eqref{eq:IPuflex}` and `\eqref{eq:IPuflex2}` in an IP loop. -/
+/-- Equivalence between `(17)` and `(19)` in an IP loop. -/
 private theorem hasIPUFlex_iff_hasIPUFlex2_of_ip (hip : HasInverseProperty L) :
     HasIPUFlex L ↔ HasIPUFlex2 L := by
   have h2 := hip.hasTwoSidedInverses
@@ -287,7 +285,7 @@ private theorem hasIPUFlex_iff_hasIPUFlex2_of_ip (hip : HasInverseProperty L) :
     simp only [hip.1 x u, hvx] at h1
     exact h1
 
-/-- `Lemma~\ref{lem:equiv2}`: a loop satisfies `\eqref{eq:IPuflex}` if and only if it is
+/-- `Lemma 4.3`: a loop satisfies `(17)` if and only if it is
 universally flexible and has the inverse property. -/
 theorem ipUFlex_iff_isUniversallyFlexible_and_ip :
     HasIPUFlex L ↔ IsUniversallyFlexible L ∧ HasInverseProperty L := by
@@ -319,7 +317,7 @@ theorem ipUFlex_iff_isUniversallyFlexible_and_ip :
       rw [ldiv_eq_leftInv_mul hip.1, h2.leftInv_leftInv]
     rwa [hr, hl, hr, hl, hr, hl] at h1
 
-/-- `Lemma~\ref{lem:equiv2}` (second equation): a loop satisfies `\eqref{eq:IPuflex2}` if and only
+/-- `Lemma 4.3` (second equation): a loop satisfies `(19)` if and only
 if it is universally flexible and has the inverse property. -/
 theorem ipUFlex2_iff_isUniversallyFlexible_and_ip :
     HasIPUFlex2 L ↔ IsUniversallyFlexible L ∧ HasInverseProperty L := by
@@ -341,7 +339,7 @@ theorem ipUFlex2_iff_isUniversallyFlexible_and_ip :
     exact (hasIPUFlex_iff_hasIPUFlex2_of_ip hip).mp
       (ipUFlex_iff_isUniversallyFlexible_and_ip.mpr ⟨huf, hip⟩)
 
-/-- `Theorem~\ref{thm:main1}`: every universally flexible, IP loop is Moufang. -/
+/-- `Theorem 2.2`: every universally flexible, IP loop is Moufang. -/
 theorem universallyFlexible_ip_isMoufang (huf : IsUniversallyFlexible L)
     (hip : HasInverseProperty L) : IsMoufang L := by
   have hipuf2 : HasIPUFlex2 L := ipUFlex2_iff_isUniversallyFlexible_and_ip.mpr ⟨huf, hip⟩

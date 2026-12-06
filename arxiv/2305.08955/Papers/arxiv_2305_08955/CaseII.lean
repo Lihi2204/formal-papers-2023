@@ -10,9 +10,12 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2305_08955.CaseI
-public import Papers.arxiv_2305_08955.CaseIIDescent
-public import Papers.arxiv_2305_08955.KummersLemma
+public import Mathlib.NumberTheory.FLT.Basic
+public import Papers.arxiv_2305_08955.Units
+import Papers.arxiv_2305_08955.CaseI
+import Papers.arxiv_2305_08955.CaseIFactors
+import Papers.arxiv_2305_08955.CaseIIDescent
+import Papers.arxiv_2305_08955.KummersLemma
 
 /-!
 # Case II and Kummer's Theorem for Regular Primes

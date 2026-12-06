@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wenxiong Chen, Lingwei Ma, "Gibbons'
-   conjecture for entire solutions of master equations", arXiv:2304.07888,
+   conjecture for entire solutions of master equations", arXiv:2304.07888 (v1),
    https://arxiv.org/abs/2304.07888, DOI: https://doi.org/10.1142/s0219199724500305. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -27,18 +27,18 @@ This module formalizes the dimension-reduction theorem for `FractionalHeat.maste
 cylindrical profiles `(x, t) ↦ g (lastCoord x)` in `ℝ^n × ℝ` (`[NeZero n]`) when `g` belongs
 only to the weighted space `TauCeti.RealFracSobolev.MemWeightedLs (E := ℝ) s g` (allowing
 polynomial/power-law growth at infinity), together with even-integrand reduction helpers used in
-Section 1 and Section 4 of `arXiv:2304.07888`, proved under standard Lean axioms.
+Section 1 and Section 4 of `arXiv:2304.07888v1`, proved under standard Lean axioms.
 
 ## Main declarations
 
-* `Papers.«arxiv-2304.07888».memSlowlyIncreasing_lastCoord_of_memWeightedLs`:
+* `Papers.arxiv_2304_07888.memSlowlyIncreasing_lastCoord_of_memWeightedLs`:
   lifts `g ∈ MemWeightedLs (E := ℝ) s g` (`s > 0`) to `FractionalHeat.MemSlowlyIncreasing s`
   for `(x, t) ↦ g (lastCoord x)` in any nonzero dimension `n`.
-* `Papers.«arxiv-2304.07888».masterOperator_lastCoord_eq_oneD`:
+* `Papers.arxiv_2304_07888.masterOperator_lastCoord_eq_oneD`:
   reduces `FractionalHeat.masterOperator s (fun p ↦ g (lastCoord p.1)) (x, t)` to the
   one-dimensional operator `FractionalHeat.masterOperator (E := ℝ) s (fun q ↦ g q.1)
   (lastCoord x, t)`.
-* `Papers.«arxiv-2304.07888».integral_univ_even_eq_two_mul_Ioi`:
+* `Papers.arxiv_2304_07888.integral_univ_even_eq_two_mul_Ioi`:
   symmetrizes Lebesgue integrals of even functions `ℝ → ℝ` onto `Set.Ioi 0`.
 
 ## Source correspondence

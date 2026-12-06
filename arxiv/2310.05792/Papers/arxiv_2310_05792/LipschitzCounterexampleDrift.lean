@@ -12,13 +12,14 @@ module
 
 public import Papers.arxiv_2310_05792.Setup
 public import Papers.arxiv_2310_05792.AuxiliaryLemmas
-public import Papers.arxiv_2310_05792.RateBounds
 public import Papers.arxiv_2310_05792.InnerEpoch
 public import Papers.arxiv_2310_05792.Algorithm
 public import Papers.arxiv_2310_05792.TermBounds
 public import Papers.arxiv_2310_05792.LipschitzCounterexampleTree
 public import PaperLib.Probability.Coupling.DoeblinMinorization
 
+import Papers.arxiv_2310_05792.ProbTVBounds
+import Papers.arxiv_2310_05792.RateBounds
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import TauCeti.Probability.Kernel.Composition.Power
 

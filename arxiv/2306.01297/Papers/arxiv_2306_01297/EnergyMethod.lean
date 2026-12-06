@@ -57,7 +57,7 @@ Euclidean domains `Ω ⊆ ℝᵏ` (`2 ≤ k`).
   `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -73,17 +73,17 @@ section ContinuousEnergy
 variable {k n : ℕ}
 
 /-- Temporal derivative `U_t(t, x)` of a space-time state `U : ℝ → ℝᵏ → ℝⁿ`. -/
-def timeDeriv (U : ℝ → EuclideanSpace ℝ (Fin k) → (Fin n → ℝ))
+@[expose] def timeDeriv (U : ℝ → EuclideanSpace ℝ (Fin k) → (Fin n → ℝ))
     (t : ℝ) (x : EuclideanSpace ℝ (Fin k)) : Fin n → ℝ :=
   deriv (fun s ↦ U s x) t
 
 /-- Spatial partial derivative `U_{x_i}(t, x)` along the `i`-th Euclidean coordinate. -/
-def spacePartial (i : Fin k) (u : EuclideanSpace ℝ (Fin k) → (Fin n → ℝ))
+@[expose] def spacePartial (i : Fin k) (u : EuclideanSpace ℝ (Fin k) → (Fin n → ℝ))
     (x : EuclideanSpace ℝ (Fin k)) : Fin n → ℝ :=
   fderiv ℝ u x (EuclideanSpace.single i 1)
 
 /-- Scalar spatial partial derivative `f_{x_i}(x)`. -/
-def scalarPartial (i : Fin k) (f : EuclideanSpace ℝ (Fin k) → ℝ)
+@[expose] def scalarPartial (i : Fin k) (f : EuclideanSpace ℝ (Fin k) → ℝ)
     (x : EuclideanSpace ℝ (Fin k)) : ℝ :=
   fderiv ℝ f x (EuclideanSpace.single i 1)
 
@@ -103,7 +103,7 @@ theorem scalarPartial_apply (i : Fin k) (f : EuclideanSpace ℝ (Fin k) → ℝ)
     scalarPartial i f x = fderiv ℝ f x (EuclideanSpace.single i 1) := rfl
 
 /-- Normal boundary matrix `∑ i, ν_i A_i(v)` along a normal vector `ν : ℝᵏ`. -/
-def normalCoeffMat (A : Fin k → (Fin n → ℝ) → Matrix (Fin n) (Fin n) ℝ)
+@[expose] def normalCoeffMat (A : Fin k → (Fin n → ℝ) → Matrix (Fin n) (Fin n) ℝ)
     (v : Fin n → ℝ) (ν : EuclideanSpace ℝ (Fin k)) : Matrix (Fin n) (Fin n) ℝ :=
   ∑ i : Fin k, ν i • A i v
 
@@ -112,7 +112,7 @@ theorem normalCoeffMat_def (A : Fin k → (Fin n → ℝ) → Matrix (Fin n) (Fi
     normalCoeffMat A v ν = ∑ i : Fin k, ν i • A i v := rfl
 
 /-- Energy norm squared `∫_Ω U(t, x)ᵀ P U(t, x) dx`. -/
-def energyNormSq (Ω : Set (EuclideanSpace ℝ (Fin k)))
+@[expose] def energyNormSq (Ω : Set (EuclideanSpace ℝ (Fin k)))
     (P : Matrix (Fin n) (Fin n) ℝ)
     (U : ℝ → EuclideanSpace ℝ (Fin k) → (Fin n → ℝ)) (t : ℝ) : ℝ :=
   ∫ x in Ω, U t x ⬝ᵥ (P *ᵥ U t x)
@@ -123,7 +123,7 @@ theorem energyNormSq_def (Ω : Set (EuclideanSpace ℝ (Fin k)))
     energyNormSq Ω P U t = ∫ x in Ω, U t x ⬝ᵥ (P *ᵥ U t x) := rfl
 
 /-- Energy norm squared of initial data `F : ℝᵏ → ℝⁿ`. -/
-def initialEnergyNormSq (Ω : Set (EuclideanSpace ℝ (Fin k)))
+@[expose] def initialEnergyNormSq (Ω : Set (EuclideanSpace ℝ (Fin k)))
     (P : Matrix (Fin n) (Fin n) ℝ)
     (F : EuclideanSpace ℝ (Fin k) → (Fin n → ℝ)) : ℝ :=
   ∫ x in Ω, F x ⬝ᵥ (P *ᵥ F x)
@@ -135,7 +135,7 @@ theorem initialEnergyNormSq_def (Ω : Set (EuclideanSpace ℝ (Fin k)))
 
 /-- Inviscid boundary surface integral `∮_{∂Ω} Uᵀ (n_i A_i(V)) U ds`, where the outward unit
 normal is `-∇ρ` for a global defining function `ρ` (`ρ > 0` on `Ω`). -/
-def boundaryEnergyFlux (Ω : Set (EuclideanSpace ℝ (Fin k)))
+@[expose] def boundaryEnergyFlux (Ω : Set (EuclideanSpace ℝ (Fin k)))
     (ρ : EuclideanSpace ℝ (Fin k) → ℝ)
     (A : Fin k → (Fin n → ℝ) → Matrix (Fin n) (Fin n) ℝ)
     (V U : ℝ → EuclideanSpace ℝ (Fin k) → (Fin n → ℝ)) (t : ℝ) : ℝ :=
@@ -150,7 +150,7 @@ theorem boundaryEnergyFlux_def (Ω : Set (EuclideanSpace ℝ (Fin k)))
         ∂(surfaceMeasure Ω) := rfl
 
 /-- Boundary data `L²` surface integral `∮_{∂Ω} Gᵀ G ds`. -/
-def boundaryDataNormSq {m : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin k)))
+@[expose] def boundaryDataNormSq {m : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin k)))
     (G : ℝ → EuclideanSpace ℝ (Fin k) → (Fin m → ℝ)) (t : ℝ) : ℝ :=
   ∫ x, G t x ⬝ᵥ G t x ∂(surfaceMeasure Ω)
 
@@ -160,7 +160,7 @@ theorem boundaryDataNormSq_def {m : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin k)))
 
 /-- Pointwise initial-boundary-value PDE system in first-order divergence/non-conservative form
 with viscosity parameter `ε`, viscous fluxes `D`, and state coefficients `V`. -/
-def SolvesSkewFormIBVP (Ω : Set (EuclideanSpace ℝ (Fin k)))
+@[expose] def SolvesSkewFormIBVP (Ω : Set (EuclideanSpace ℝ (Fin k)))
     (P : Matrix (Fin n) (Fin n) ℝ)
     (A B : Fin k → (Fin n → ℝ) → Matrix (Fin n) (Fin n) ℝ)
     (C : (Fin n → ℝ) → Matrix (Fin n) (Fin n) ℝ)
@@ -192,7 +192,7 @@ theorem solvesSkewFormIBVP_iff (Ω : Set (EuclideanSpace ℝ (Fin k)))
         ε • (∑ i : Fin k, spacePartial i (D i t) x) := Iff.rfl
 
 /-- Matrix skew-symmetry conditions `B_i(v) - A_i(v)ᵀ = 0` and `C(v) + C(v)ᵀ = 0` for all `v`. -/
-def IsSkewSymmetricSystem
+@[expose] def IsSkewSymmetricSystem
     (A B : Fin k → (Fin n → ℝ) → Matrix (Fin n) (Fin n) ℝ)
     (C : (Fin n → ℝ) → Matrix (Fin n) (Fin n) ℝ) : Prop :=
   (∀ i v, B i v - (A i v)ᵀ = 0) ∧ (∀ v, C v + (C v)ᵀ = 0)
@@ -206,7 +206,7 @@ theorem isSkewSymmetricSystem_iff
   simp [IsSkewSymmetricSystem, sub_eq_zero]
 
 /-- Energy conservation: `d/dt ‖U(t)‖_P^2 = -2 ∮_{∂Ω} Uᵀ (n_i A_i(V)) U ds` for all `t ≥ 0`. -/
-def IsEnergyConserving (Ω : Set (EuclideanSpace ℝ (Fin k)))
+@[expose] def IsEnergyConserving (Ω : Set (EuclideanSpace ℝ (Fin k)))
     (ρ : EuclideanSpace ℝ (Fin k) → ℝ)
     (P : Matrix (Fin n) (Fin n) ℝ)
     (A : Fin k → (Fin n → ℝ) → Matrix (Fin n) (Fin n) ℝ)
@@ -223,7 +223,7 @@ theorem isEnergyConserving_iff (Ω : Set (EuclideanSpace ℝ (Fin k)))
   Iff.rfl
 
 /-- Homogeneous energy boundedness: `‖U(t)‖_P^2 ≤ ‖F‖_P^2` for all `t ≥ 0`. -/
-def IsEnergyBounded (Ω : Set (EuclideanSpace ℝ (Fin k)))
+@[expose] def IsEnergyBounded (Ω : Set (EuclideanSpace ℝ (Fin k)))
     (P : Matrix (Fin n) (Fin n) ℝ)
     (U : ℝ → EuclideanSpace ℝ (Fin k) → (Fin n → ℝ))
     (F : EuclideanSpace ℝ (Fin k) → (Fin n → ℝ)) : Prop :=
@@ -238,7 +238,7 @@ theorem isEnergyBounded_iff (Ω : Set (EuclideanSpace ℝ (Fin k)))
 
 /-- Strong energy boundedness with inhomogeneous boundary data `G`, including the exact factor `2`
 from integrating `1/2 d/dt ‖U‖_P^2 ≤ ∮_{∂Ω} Gᵀ G ds`. -/
-def IsStronglyEnergyBounded {m : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin k)))
+@[expose] def IsStronglyEnergyBounded {m : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin k)))
     (P : Matrix (Fin n) (Fin n) ℝ)
     (U : ℝ → EuclideanSpace ℝ (Fin k) → (Fin n → ℝ))
     (F : EuclideanSpace ℝ (Fin k) → (Fin n → ℝ))
@@ -259,7 +259,7 @@ theorem isStronglyEnergyBounded_iff {m : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin
 
 /-- Unscaled energy bound with factor `1` instead of `2` in front of the boundary data integral,
 preserved for the erratum counterexample. -/
-def IsStronglyEnergyBoundedLiteral {m : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin k)))
+@[expose] def IsStronglyEnergyBoundedLiteral {m : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin k)))
     (P : Matrix (Fin n) (Fin n) ℝ)
     (U : ℝ → EuclideanSpace ℝ (Fin k) → (Fin n → ℝ))
     (F : EuclideanSpace ℝ (Fin k) → (Fin n → ℝ))

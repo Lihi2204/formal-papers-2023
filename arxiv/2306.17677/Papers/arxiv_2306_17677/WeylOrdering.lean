@@ -24,11 +24,11 @@ import Mathlib.Tactic.Ring
 /-!
 # Weyl-ordered noncommutative products
 
-This module formalizes Appendix A of `arXiv:2306.17677v1` (`app:weyl`): the totally symmetrized
+This module formalizes Appendix A of `arXiv:2306.17677v1` (L1616–1654): the totally symmetrized
 Weyl-ordered monomial `(a ^ l * b ^ k)_W` in an associative algebra over a characteristic-zero
 field, its small explicit examples, the noncommutative binomial theorem `(a + v • b)^n`, and
 the action of iterated inner derivations sending `a ↦ -b` and `b ↦ 0` on `a^n` (used for the
-Calogero–Moser descendant integrals `I_{n,l}` in Section 4).
+Calogero–Moser descendant integrals `I_{n,l}` in Section V).
 
 ## Main declarations
 
@@ -40,12 +40,12 @@ Calogero–Moser descendant integrals `I_{n,l}` in Section 4).
 
 ## Source correspondence
 
-- `main.tex`, Appendix A (`app:weyl`, `\eqref{albk}`,
-  `\eqref{weyl}`, L1616–1654), and Section 4.3 (`\eqref{IW}`, `\eqref{I1}`, L1392–1429).
+- `main.tex`, Appendix A (Eqs. (A1), (A2), L1616–1654), and Section V.C
+  (Eqs. (84), (85), L1392–1429).
 
 ## Formalization notes
 
-- None in Appendix A itself; Section 4.3 consequences appear in `IntegralsWeyl.lean`.
+- None in Appendix A itself; Section V.C consequences appear in `IntegralsWeyl.lean`.
 -/
 
 public section

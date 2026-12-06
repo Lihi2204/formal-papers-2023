@@ -106,14 +106,12 @@ $(\mathbf{D}_{s,t} f)(\varphi_{s,t} x / v) + \varphi'_{s,t}{}^{\alpha - 1} x
 (\mathbf{D}_{s,t} f)(x / \varphi'_{s,t}) = \{\alpha\}_{s,t} f(x)$. -/
 theorem deformedBinomSeries_gpfde {s t : ℂ} (ht : t ≠ 0) (hd : s ^ 2 + 4 * t ≠ 0)
     (hfk : ∀ k : ℕ, 1 ≤ k → genFib s t k ≠ 0)
-    {v x : ℂ} (hv : v ≠ 0) (hx : x ≠ 0) (α : ℂ)
-    (hsum_φ2v : Summable (fun k : ℕ =>
-      deformedBinomCoeff s t 1 v α k * (phi s t ^ 2 * x / v) ^ k))
-    (hsum_φ'v : Summable (fun k : ℕ =>
-      deformedBinomCoeff s t 1 v α k * (phi' s t * phi s t * x / v) ^ k))
-    (hsum_φφ' : Summable (fun k : ℕ =>
-      deformedBinomCoeff s t 1 v α k * (phi s t * x / phi' s t) ^ k))
-    (hsum_x : Summable (fun k : ℕ => deformedBinomCoeff s t 1 v α k * x ^ k))
+    {v : ℂ} (hv : v ≠ 0) (x α : ℂ) {R : ℝ}
+    (hR_φ2v : ‖phi s t ^ 2 * x / v‖ < R)
+    (hR_φ'v : ‖phi' s t * phi s t * x / v‖ < R)
+    (hR_φφ' : ‖phi s t * x / phi' s t‖ < R)
+    (hR_x : ‖x‖ < R)
+    (hsum_R : Summable (fun k : ℕ => deformedBinomCoeff s t 1 v α k * (R : ℂ) ^ k))
     (hsum_φx : Summable (fun k : ℕ =>
       deformedBinomCoeff s t 1 v (α - 1) k * (phi s t * x) ^ k))
     (hsum_φ'2 : Summable (fun k : ℕ =>
@@ -123,21 +121,17 @@ theorem deformedBinomSeries_gpfde {s t : ℂ} (ht : t ≠ 0) (hd : s ^ 2 + 4 * t
       phi' s t ^ (α - 1) * x * stDeriv s t f (x / phi' s t) =
         genFib s t α * f x := by
   intro f
-  have hφ := phi_ne_zero s ht
   have hφ' := phi'_ne_zero s ht
-  have hx1 : phi s t * x / v ≠ 0 := div_ne_zero (mul_ne_zero hφ hx) hv
-  have hx2 : x / phi' s t ≠ 0 := div_ne_zero hx hφ'
-  have hrew_sum : ∀ {w₁ w₂ : ℂ}, w₁ = w₂ →
-      Summable (fun k : ℕ => deformedBinomCoeff s t 1 v α k * w₁ ^ k) →
-      Summable (fun k : ℕ =>
-        fibonomial s t α k * (1 : ℂ) ^ chooseTwo (α - k) * v ^ chooseTwo k *
-          (1 : ℂ) ^ (α - k) * w₂ ^ k) := fun hw h => by
-    subst hw
-    simpa [deformedBinomCoeff_def] using h
-  have hd1 := stDeriv_deformedBinom_right hd hfk 1 v 1 hx1 α
-    (hrew_sum (by ring) hsum_φ2v) (hrew_sum (by ring) hsum_φ'v)
-  have hd2 := stDeriv_deformedBinom_right hd hfk 1 v 1 hx2 α
-    (hrew_sum (by ring) hsum_φφ') (hrew_sum (by rw [mul_div_cancel₀ _ hφ']) hsum_x)
+  have hsum_R' : Summable (fun k : ℕ =>
+      fibonomial s t α k * (1 : ℂ) ^ chooseTwo (α - k) * v ^ chooseTwo k *
+        (1 : ℂ) ^ (α - k) * (R : ℂ) ^ k) := by
+    simpa [deformedBinomCoeff_def] using hsum_R
+  have hd1 := stDeriv_deformedBinom_right hd hfk 1 v 1 (phi s t * x / v) α (R := R)
+    (by simpa [sq, mul_assoc, mul_div_assoc] using hR_φ2v)
+    (by simpa [mul_assoc, mul_div_assoc] using hR_φ'v) hsum_R'
+  have hd2 := stDeriv_deformedBinom_right hd hfk 1 v 1 (x / phi' s t) α (R := R)
+    (by simpa [mul_div_assoc] using hR_φφ')
+    (by simpa [mul_div_cancel₀ _ hφ'] using hR_x) hsum_R'
   have hv1 : v * (phi s t * x / v) = phi s t * x := mul_div_cancel₀ _ hv
   have hv2 : phi' s t * (v * (x / phi' s t)) = v * x := by
     rw [mul_left_comm, mul_div_cancel₀ _ hφ']
@@ -197,12 +191,11 @@ $(\mathbf{D}_{s,t} f)(x / \varphi'_{s,t}) =
 \frac{\{\alpha\}_{s,t} f(x)}{1 + \varphi'_{s,t}{}^{\alpha - 1} x}$. -/
 theorem deformedBinomSeries_ppfde {s t : ℂ} (ht : t ≠ 0) (hd : s ^ 2 + 4 * t ≠ 0)
     (hfk : ∀ k : ℕ, 1 ≤ k → genFib s t k ≠ 0)
-    {x : ℂ} (hx : x ≠ 0) (α : ℂ)
-    (hden : 1 + phi' s t ^ (α - 1) * x ≠ 0)
-    (hsum_φφ' : Summable (fun k : ℕ =>
-      deformedBinomCoeff s t 1 (phi s t * phi' s t) α k * (phi s t * x / phi' s t) ^ k))
-    (hsum_x : Summable (fun k : ℕ =>
-      deformedBinomCoeff s t 1 (phi s t * phi' s t) α k * x ^ k))
+    (x α : ℂ) (hden : 1 + phi' s t ^ (α - 1) * x ≠ 0) {R : ℝ}
+    (hR_φφ' : ‖phi s t * x / phi' s t‖ < R)
+    (hR_x : ‖x‖ < R)
+    (hsum_R : Summable (fun k : ℕ =>
+      deformedBinomCoeff s t 1 (phi s t * phi' s t) α k * (R : ℂ) ^ k))
     (hsum_φx : Summable (fun k : ℕ =>
       deformedBinomCoeff s t 1 (phi s t * phi' s t) (α - 1) k * (phi s t * x) ^ k)) :
     let v : ℂ := phi s t * phi' s t
@@ -224,25 +217,15 @@ theorem deformedBinomSeries_ppfde {s t : ℂ} (ht : t ≠ 0) (hd : s ^ 2 + 4 * t
   have hvxφ' : v * x / phi' s t = phi s t * x := by
     dsimp only [v]
     field_simp [hφ']
-  have hg := deformedBinomSeries_gpfde ht hd hfk hv hx α
-    (by simpa only [hφ2v] using hsum_φφ') (by simpa only [hφ'v] using hsum_x)
-    hsum_φφ' hsum_x hsum_φx (by simpa only [hvxφ'] using hsum_φx)
+  have hg := deformedBinomSeries_gpfde ht hd hfk hv x α
+    (by simpa only [hφ2v] using hR_φφ') (by simpa only [hφ'v] using hR_x)
+    hR_φφ' hR_x hsum_R hsum_φx (by simpa only [hvxφ'] using hsum_φx)
   dsimp only [f] at hg ⊢
   rw [harg_eq] at hg
   have hlin : (1 + phi' s t ^ (α - 1) * x) *
       stDeriv s t (fun z => deformedBinomSeries s t 1 v 1 z α) (x / phi' s t) =
       genFib s t α * deformedBinomSeries s t 1 v 1 x α := by linear_combination hg
   exact eq_div_of_mul_eq hden (by rw [mul_comm]; exact hlin)
-
-/-- The classical $(u,v)$-deformed binomial series
-$(1 \oplus_{u,v} x)^{(\alpha)} = \sum_{k=0}^\infty \binom{\alpha}{k} u^{\binom{\alpha-k}{2}}
-v^{\binom{k}{2}} x^k$ (line 562, limiting specialization $(s,t) = (2, -1)$). -/
-noncomputable def classicalBinomSeries (u v x α : ℂ) : ℂ :=
-  ∑' k : ℕ, classicalBinomCoeff u v α k * x ^ k
-
-lemma classicalBinomSeries_def (u v x α : ℂ) :
-    classicalBinomSeries u v x α = ∑' k : ℕ, classicalBinomCoeff u v α k * x ^ k := by
-  rfl
 
 /-- Term-by-term differentiability of `classicalBinomSeries 1 v · α` on any disk `Metric.ball 0 R`
 on which the differentiated majorant series converges. -/
@@ -484,10 +467,10 @@ theorem deformedBinomSeries_ppfde_sol_q_analog {q x : ℂ} (hq : ‖q‖ < 1) (�
 
 /-- Direct verification that the line 572 infinite-product quotient solves `eqn_ppfde` for
 complex exponent $\alpha \in \mathbb{C}$ in the $q$-analog regime $(s, t) = (1 + q, -q)$ with
-$q \ne 0$, $\lVert q \rVert < 1$, $x \ne 0$, $\lVert q^{\alpha - 1} x \rVert < 1$, and
+$q \ne 0$, $\lVert q \rVert < 1$, $\lVert q^{\alpha - 1} x \rVert < 1$, and
 $1 + q^{\alpha - 1} x \ne 0$. -/
-theorem deformedInfProd_q_analog_ppfde {q x : ℂ} (hq0 : q ≠ 0) (hq : ‖q‖ < 1)
-    (hx0 : x ≠ 0) (α : ℂ) (hx1 : ‖q ^ (α - 1) * x‖ < 1)
+theorem deformedInfProd_q_analog_ppfde {q : ℂ} (hq0 : q ≠ 0) (hq : ‖q‖ < 1)
+    (x α : ℂ) (hx1 : ‖q ^ (α - 1) * x‖ < 1)
     (hden : 1 + q ^ (α - 1) * x ≠ 0) :
     let g : ℂ → ℂ := fun z =>
       phi (1 + q) (-q) ^ (-chooseTwo α) *
@@ -536,23 +519,48 @@ theorem deformedInfProd_q_analog_ppfde {q x : ℂ} (hq0 : q ≠ 0) (hq : ‖q‖
     exact deformedBinom_summable_of_mul_eq_lt_one ht hd one_ne_zero hfk
       (by rw [hφ, hφ', div_one]; exact hq)
       (by rw [hφ, hφ', one_mul, one_mul, norm_neg]) β z hrad
-  have hpp := deformedBinomSeries_ppfde ht hd hfk hx0 α (by simpa [hφ'] using hden)
-    (hsum_fn (by simpa [hφ, hφ', one_mul] using hx_q))
-    (hsum_fn hx_α)
+  have hqα_pos : 0 < ‖q ^ α‖ := norm_pos_iff.mpr (Complex.cpow_ne_zero_iff.mpr (Or.inl hq0))
+  have hrad_xq : ‖x / q‖ < 1 / ‖q ^ α‖ := by
+    rw [lt_div_iff₀ hqα_pos, mul_comm, ← norm_mul]; exact hx_q
+  have hrad_x : ‖x‖ < 1 / ‖q ^ α‖ := by
+    rw [lt_div_iff₀ hqα_pos, mul_comm, ← norm_mul]; exact hx_α
+  set R : ℝ := (max ‖x / q‖ ‖x‖ + 1 / ‖q ^ α‖) / 2
+  have hmax_lt : max ‖x / q‖ ‖x‖ < 1 / ‖q ^ α‖ := max_lt hrad_xq hrad_x
+  have hR_xq : ‖x / q‖ < R := by
+    dsimp only [R]; linarith [le_max_left ‖x / q‖ ‖x‖]
+  have hR_x : ‖x‖ < R := by
+    dsimp only [R]; linarith [le_max_right ‖x / q‖ ‖x‖]
+  have hR_lt : R < 1 / ‖q ^ α‖ := by dsimp only [R]; linarith
+  have hR0 : 0 ≤ R := (norm_nonneg x).trans hR_x.le
+  have hqR : ‖q ^ α * (R : ℂ)‖ < 1 := by
+    rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg hR0, mul_comm, ← lt_div_iff₀ hqα_pos]
+    exact hR_lt
+  have hpp := deformedBinomSeries_ppfde ht hd hfk x α (by simpa [hφ'] using hden) (R := R)
+    (by simpa [hφ, hφ', one_mul] using hR_xq) hR_x (hsum_fn hqR)
     (hsum_fn (by simpa [hφ, one_mul] using hx1))
   have hg_eq : ∀ {z : ℂ}, ‖q ^ α * z‖ < 1 →
       g z = deformedBinomSeries (1 + q) (-q) 1 q 1 z α := fun hz =>
     (deformedBinomSeries_ppfde_sol_q_analog hq α hz).symm
-  have hxq_ne : x / phi' (1 + q) (-q) ≠ 0 := by rw [hφ']; exact div_ne_zero hx0 hq0
-  have harg_φ : phi (1 + q) (-q) * (x / phi' (1 + q) (-q)) = x / q := by
-    rw [hφ, hφ', one_mul]
-  have harg_φ' : phi' (1 + q) (-q) * (x / phi' (1 + q) (-q)) = x := by
-    rw [hφ', mul_div_cancel₀ _ hq0]
   have hst : stDeriv (1 + q) (-q) g (x / phi' (1 + q) (-q)) =
       stDeriv (1 + q) (-q) (fun z => deformedBinomSeries (1 + q) (-q) 1 q 1 z α)
         (x / phi' (1 + q) (-q)) := by
-    rw [stDeriv_of_disc_ne_zero hd _ hxq_ne, stDeriv_of_disc_ne_zero hd _ hxq_ne,
-      harg_φ, harg_φ', hg_eq hx_q, hg_eq hx_α]
+    by_cases hx0 : x = 0
+    · subst hx0
+      have hev : g =ᶠ[nhds 0] fun z => deformedBinomSeries (1 + q) (-q) 1 q 1 z α := by
+        refine Filter.eventually_of_mem
+          (Metric.ball_mem_nhds 0 (one_div_pos.mpr hqα_pos)) fun z hz => ?_
+        rw [Metric.mem_ball, dist_zero_right] at hz
+        refine hg_eq ?_
+        rw [norm_mul, mul_comm, ← lt_div_iff₀ hqα_pos]
+        exact hz
+      rw [zero_div, stDeriv_at_zero hd, stDeriv_at_zero hd, hev.deriv_eq]
+    · have hxq_ne : x / phi' (1 + q) (-q) ≠ 0 := by rw [hφ']; exact div_ne_zero hx0 hq0
+      have harg_φ : phi (1 + q) (-q) * (x / phi' (1 + q) (-q)) = x / q := by
+        rw [hφ, hφ', one_mul]
+      have harg_φ' : phi' (1 + q) (-q) * (x / phi' (1 + q) (-q)) = x := by
+        rw [hφ', mul_div_cancel₀ _ hq0]
+      rw [stDeriv_of_disc_ne_zero hd _ hxq_ne, stDeriv_of_disc_ne_zero hd _ hxq_ne,
+        harg_φ, harg_φ', hg_eq hx_q, hg_eq hx_α]
   rw [hst, hg_eq hx_α]
   simpa [hφ, hφ', one_mul] using hpp
 
@@ -626,7 +634,7 @@ private lemma classicalBinom_diff_majorant_summable {v : ℂ} (hv : ‖v‖ < 1)
 
 /-- Joint non-vacuity witness for `deformedBinomSeries_gpfde` at
 $(s, t, v, x, \alpha) = (3, -2, 1, 1, 1/2)$, where $\lvert uv \rvert = 1 < 2 = \lvert t \rvert$,
-discharging all six `Summable` hypotheses via `deformedBinom_summable_of_mul_lt`. -/
+discharging all `Summable` hypotheses at $R = 5$ via `deformedBinom_summable_of_mul_lt`. -/
 theorem deformedBinomSeries_gpfde_witness :
     let f : ℂ → ℂ := fun z => deformedBinomSeries 3 (-2) 1 1 1 z ((1 : ℂ) / 2)
     stDeriv 3 (-2) f (phi 3 (-2) * 1 / 1) +
@@ -640,13 +648,16 @@ theorem deformedBinomSeries_gpfde_witness :
     fun β w => deformedBinom_summable_of_mul_lt (by norm_num) hd one_ne_zero
       genFib_three_neg_two_nat_ne_zero hq (by norm_num) β w
   exact deformedBinomSeries_gpfde (by norm_num) hd genFib_three_neg_two_nat_ne_zero
-    one_ne_zero one_ne_zero ((1 : ℂ) / 2)
-    (hs _ _) (hs _ _) (hs _ _) (hs _ _) (hs _ _) (hs _ _)
+    one_ne_zero 1 ((1 : ℂ) / 2) (R := 5)
+    (by rw [phi_three_neg_two]; norm_num)
+    (by rw [phi_three_neg_two, phi'_three_neg_two]; norm_num)
+    (by rw [phi_three_neg_two, phi'_three_neg_two]; norm_num)
+    (by norm_num) (hs _ _) (hs _ _) (hs _ _)
 
 /-- Joint non-vacuity witness for `deformedBinomSeries_ppfde` at
 $(s, t, x, \alpha) = (3, -2, 1/4, 1/2)$, where $v = \varphi\varphi' = 2$,
 $\lvert 1 \cdot 2 \rvert = \lvert -2 \rvert$, $\lvert q \rvert = 1/2 < 1$, and radius $2$,
-discharging all three `Summable` hypotheses via `deformedBinom_summable_of_mul_eq_lt_one`. -/
+discharging the `Summable` hypotheses at $R = 1$ via `deformedBinom_summable_of_mul_eq_lt_one`. -/
 theorem deformedBinomSeries_ppfde_witness :
     let v : ℂ := phi 3 (-2) * phi' 3 (-2)
     let f : ℂ → ℂ := fun z => deformedBinomSeries 3 (-2) 1 v 1 z ((1 : ℂ) / 2)
@@ -671,8 +682,8 @@ theorem deformedBinomSeries_ppfde_witness :
         (by rw [phi_three_neg_two, phi'_three_neg_two]; norm_num)
         β w hrad
   refine ⟨hden, deformedBinomSeries_ppfde (by norm_num) hd genFib_three_neg_two_nat_ne_zero
-    (by norm_num) ((1 : ℂ) / 2) hden ?_ ?_ ?_⟩
-  · exact hs _ _ (by rw [phi_three_neg_two, phi'_three_neg_two]; norm_num)
+    (1 / 4) ((1 : ℂ) / 2) hden (R := 1)
+    (by rw [phi_three_neg_two, phi'_three_neg_two]; norm_num) (by norm_num) ?_ ?_⟩
   · exact hs _ _ (by norm_num)
   · exact hs _ _ (by rw [phi_three_neg_two]; norm_num)
 

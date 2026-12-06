@@ -39,10 +39,10 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`) on canonical `Mathlib`, `Ta
 
 Corresponds to `Main.tex:1066-1157` of `Main.tex`
 (`arXiv:2303.01202v1`):
-- Lemma `\ref{globalisfusion}` (`Main.tex:1068-1079`)
-- Theorem `\ref{minimalchaR}` (`Main.tex:1083-1129`)
-- Unnamed corollary (`Main.tex:1133-1142`)
-- Proposition `\ref{exactfusion}` (`Main.tex:1146-1156`)
+- Lemma 11 (`Main.tex:1068-1079`)
+- Theorem 16 (`Main.tex:1083-1129`)
+- Corollary 5 (`Main.tex:1133-1142`)
+- Proposition 5 (`Main.tex:1146-1156`)
 
 ## Formalization Notes
 
@@ -101,7 +101,7 @@ private lemma orthogonal_subspaceDirectSum_le_ker_synthesis_ms
 
 end PrivateHelpers
 
-/-! ### Parseval Frame Operator Equality (`Lemma \ref{globalisfusion}`) -/
+/-! ### Parseval Frame Operator Equality (`Lemma 11`) -/
 
 section GlobalIsFusion
 
@@ -150,7 +150,7 @@ theorem global_frameCLM_eq_fusionFrameCLM_of_parseval
 end GlobalIsFusion
 
 /-! ### Characterization of Fusion Riesz Bases Among Fusion Frame Systems
-(`Theorem \ref{minimalchaR}`, Commutation Corollary, and `Proposition \ref{exactfusion}`) -/
+(`Theorem 16`, Corollary 5, and `Proposition 5`) -/
 
 section MinimalChaRAndExact
 

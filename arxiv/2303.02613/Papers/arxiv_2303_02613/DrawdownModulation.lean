@@ -51,7 +51,8 @@ positions non-losing.
 
 ## Source correspondence
 
-- `\label{lemma: drawdown modulation}`: `drawdownControlLowerBound`, `drawdownControlUpperBound`,
+- Section 3, Lemma 3.1 (`IFAC_drawdown_restart_submitted_ver.tex:224-235`):
+  `drawdownControlLowerBound`, `drawdownControlUpperBound`,
   `drawdown_modulation_lemma_mul`, `drawdown_modulation_lemma`,
   `drawdown_modulation_lemma_of_rf_eq_Xmax`, `drawdown_modulation_lemma_fin`,
   `ae_percentageDrawdown_le_of_ae_bounds`, `ae_maxPercentageDrawdown_le_of_ae_bounds`.

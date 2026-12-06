@@ -26,8 +26,7 @@ incorporated into `Papers.arxiv_2307_13660.StationaryPoints`,
 `Papers.arxiv_2307_13660.Nonconvexity`, and `Papers.arxiv_2307_13660.ModelSpaces` are
 necessary for `arXiv:2307.13660v1`:
 
-1. **Unguarded Theorem 3 (`\label{thm:one_minimizer}`, `sections/3_minimization.tex`
-   lines 22--27)**:
+1. **Unguarded Theorem 3 (`sections/3_minimization.tex` lines 22--27)**:
    Without a non-degeneracy hypothesis such as `NonDegenerateGradDiff` on
    $(\mathbf{S}^*, \mathbf{Y}, c)$, the linear minimization subproblem
    $\min_{\mathbf{S} \in \mathcal{S}} \langle \mathbf{S}, \nabla\sigma_c(\mathbf{S}^*) \rangle$ can
@@ -40,18 +39,27 @@ necessary for `arXiv:2307.13660v1`:
    (`gradRelaxObj_centroid_finTwo_const_row`), so the set of linear minimizers over $\mathcal{S}$
    is never a subsingleton (`counterexample_thm_one_minimizer`).
 
-2. **Omitted factor of $2$ in Theorem 4 (`\label{thm:nonconvexity}`, `sections/3_minimization.tex`
-   line 60 vs. `sections/A_proofs.tex` line 195)**:
-   On $X = \mathrm{Fin}\,2$ and $Y = \mathrm{Fin}\,2$ with $d_X(0, 1) = d_Y(0, 1) = 1$, we have
-   $d_{\max} = 1$, $\|\mathbf{W}\|_1 = \|\mathbf{W}\|_2^2 = 4$, and $p_{\max} < 910$. At $c = 100$,
-   the un-doubled expression $16(n + m)^4 + (c^{d_{\max}} + c^{-d_{\max}} - 2)p_{\max} -
+2. **Omitted factor of $2$ in Theorem 4 (`sections/3_minimization.tex` line 60 vs.
+   `sections/A_proofs.tex` line 195)**:
+   On $X = \mathrm{Fin}\,2$ and $Y = \mathrm{Fin}\,2$ with $d_X(0, 1) = d_Y(0, 1) = 1$ at
+   $c = 100$, we have $d_{\max} = 1$, $\|\mathbf{W}\|_1 = \|\mathbf{W}\|_2^2 = 4$, and
+   $p_{\max} < 910$, making the un-doubled radicand
+   $16(n + m)^4 + (c^{d_{\max}} + c^{-d_{\max}} - 2)p_{\max} -
    \frac{16}{(n + m)^4}\|c^{\mathbf{W}}\|_1^2\|c^{-\mathbf{W}}\|_1^2$ from
-   `sections/3_minimization.tex` (line 60) is strictly negative, so the unique
-   $\alpha \in [0, 1/2)$ solving the stated equation is $\alpha = 0$, whereas
-   $\mathrm{nconv}(\sigma_{100}) > 1/4$ (`counterexample_thm_nonconvexity_undoubled`). With the
-   doubled exponent $2d_{\max}$ derived in `sections/A_proofs.tex` (line 195), the radicand is
-   strictly positive and yields a valid $\alpha \in [0, 1/2)$ satisfying
-   $\mathrm{nconv}(\sigma_{100}) \le \alpha$ (`corrected_thm_nonconvexity_finTwo_hundred`).
+   `sections/3_minimization.tex` (line 60) strictly negative
+   (`undoubledRadicand_finTwo_hundred_lt_zero`), so the real square root is not even defined
+   there, while $\mathrm{nconv}(\sigma_{100}) > 1/4$ (`nconv_finTwo_hundred_gt_quarter`).
+   Moreover, restricting strictly to parameters with nonnegative un-doubled radicand still
+   does not save the un-doubled bound: on $X = \mathrm{Fin}\,2$ (discrete $0$-$1$ metric) and
+   $Y = \mathrm{DiscreteQuarterFin6}$ (a $6$-point discrete metric space with distance $1/4$),
+   $d_{\max} = 1$, $p_{\max} > 5467$, and the un-doubled radicand is strictly positive at
+   $c = 16$ and strictly negative at $c = 256$; hence by continuity there exists $c \in [16, 256]$
+   where the un-doubled radicand equals $0 \ge 0$, giving the genuine real solution $\alpha = 0$
+   while $0 < \mathrm{nconv}(\sigma_c)$ (`counterexample_thm_nonconvexity_undoubled`). With the
+   doubled exponent $2d_{\max}$ derived in `sections/A_proofs.tex` (line 195), the radicand on
+   $X = \mathrm{Fin}\,2, Y = \mathrm{Fin}\,2$ at $c = 100$ is strictly positive and yields a
+   valid $\alpha \in [0, 1/2)$ satisfying $\mathrm{nconv}(\sigma_{100}) \le \alpha$
+   (`corrected_thm_nonconvexity_finTwo_hundred`).
 
 3. **Cosine-angle formula and covering-radius upper bound (`sections/4_numerical.tex`
    lines 71--79)**:
@@ -62,9 +70,9 @@ necessary for `arXiv:2307.13660v1`:
    (`inner_spherePoint_diff_eq`, refuted at $\theta = \pi / 4, \theta_i = \pi / 6, \varphi =
    \varphi_j = 0$ by `counterexample_hemisphere_inner_formula`). Substituting the resulting
    expression into line 79 introduces an extra factor of
-   $2\sqrt{1 - \cos(\delta/2)}\sqrt{1 - \cos(\delta/(2\sin\theta_i))}$ in the cross term, so the
-   stated upper bound on $\varepsilon^2$ fails at $\delta = \pi / 6$, $\theta_i = \pi / 4$,
-   $\theta = \pi / 3$, $\varphi = 0$, $\varphi_j = \delta / (2\sin\theta_i)$
+   $2\sin\theta_i\sqrt{1 - \cos(\delta/2)}\sqrt{1 - \cos(\delta/(2\sin\theta_i))}$ in the cross
+   term, so the stated upper bound on $\varepsilon^2$ fails at $\delta = \pi / 6$,
+   $\theta_i = \pi / 4$, $\theta = \pi / 3$, $\varphi = 0$, $\varphi_j = \delta / (2\sin\theta_i)$
    (`counterexample_hemisphere_net_bound`).
 
 ## Main declarations
@@ -78,9 +86,13 @@ necessary for `arXiv:2307.13660v1`:
 - `Papers.arxiv_2307_13660.not_nonDegenerateGradDiff_centroid_finTwo`,
   `Papers.arxiv_2307_13660.counterexample_thm_one_minimizer`: failure of `NonDegenerateGradDiff`
   and non-subsingleton linear minimizer set for every metric space $X$ with $2 \le |X|$.
-- `Papers.arxiv_2307_13660.counterexample_thm_nonconvexity_undoubled`,
-  `Papers.arxiv_2307_13660.corrected_thm_nonconvexity_finTwo_hundred`: explicit refutation of the
-  un-doubled exponent in Theorem 4 and verification of the corrected bound.
+- `Papers.arxiv_2307_13660.DiscreteQuarterFin6`,
+  `Papers.arxiv_2307_13660.undoubledRadicand_finTwo_hundred_lt_zero`,
+  `Papers.arxiv_2307_13660.counterexample_thm_nonconvexity_undoubled`,
+  `Papers.arxiv_2307_13660.corrected_thm_nonconvexity_finTwo_hundred`: explicit refutations of
+  the un-doubled exponent in Theorem 4 (negative radicand on `Fin 2 × Fin 2` at $c = 100$ and
+  non-totalized zero-radicand counterexample on `Fin 2 × DiscreteQuarterFin6`) and verification of
+  the corrected bound with strictly positive doubled radicand.
 - `Papers.arxiv_2307_13660.inner_spherePoint_diff_eq`,
   `Papers.arxiv_2307_13660.counterexample_hemisphere_inner_formula`,
   `Papers.arxiv_2307_13660.counterexample_hemisphere_net_bound`: explicit refutations of the
@@ -101,6 +113,7 @@ section CentroidAndDiscreteFinTwo
 variable {X Y : Type*}
 
 /-- Scoped discrete $0$-$1$ metric on `Fin 2` with `dist 0 1 = 1`. -/
+@[nolint defsWithUnderscore]
 scoped instance instMetricSpaceFin2 : MetricSpace (Fin 2) where
   dist i j := if i = j then 0 else 1
   dist_self i := by simp
@@ -116,7 +129,8 @@ private lemma discreteFin2_dist_one_zero : dist (1 : Fin 2) 0 = 1 := rfl
 
 /-- Centroid matrix $\mathbf{S}^* = \mathrm{diag}\big(\frac{1}{|Y|}\mathbf{1}_{X \times Y},\,
 \frac{1}{|X|}\mathbf{1}_{Y \times X}\big) \in \mathcal{S}$ of the bi-mapping polytope. -/
-@[expose] noncomputable def centroidBiMapping (X Y : Type*) [Fintype X] [Fintype Y] :
+@[nolint defsWithUnderscore, expose]
+noncomputable def centroidBiMapping (X Y : Type*) [Fintype X] [Fintype Y] :
     Matrix (X ⊕ Y) (Y ⊕ X) ℝ :=
   blockMatrixOfPair
     (Matrix.of fun _ _ ↦ (1 : ℝ) / Fintype.card Y)
@@ -288,8 +302,8 @@ theorem not_nonDegenerateGradDiff_centroid_finTwo (X : Type*) [Fintype X] [Nonem
     (Sum.inl.inj.mt (by decide))
   exact hne (gradRelaxObjOfDist_centroid_finTwo_const_row dX 2 x₀)
 
-/-- **Counterexample 1 to unguarded Theorem 3 (`\label{thm:one_minimizer}`,
-`sections/3_minimization.tex` lines 22--27)**: for **every** finite metric space $X$ with
+/-- **Counterexample 1 to unguarded Theorem 3 (`sections/3_minimization.tex`
+lines 22--27)**: for **every** finite metric space $X$ with
 $2 \le |X|$, $Y = \mathrm{Fin}\,2$ with $d_Y(0, 1) = 1$, $c = 2 > 1$, and
 $\mathbf{S}^* = \mathrm{centroidBiMapping}\,X\,(\mathrm{Fin}\,2) \in \mathcal{S}$, the set of
 linear minimizers $\argmin_{\mathbf{D} \in \mathcal{S}} \langle \mathbf{D},
@@ -433,39 +447,88 @@ private lemma entrywiseOneNorm_pow_neg_blockW_finTwo {c : ℝ} (hc : 0 < c) :
     Real.rpow_neg_one, abs_one, abs_of_nonneg hinv_nonneg]
   ring
 
-private noncomputable def negQuadTestMatrix : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) ℝ :=
+private noncomputable def negQuadTestMatrixOf {Y : Type*} [DecidableEq Y] (y₀ : Y) :
+    Matrix (Fin 2 ⊕ Y) (Y ⊕ Fin 2) ℝ :=
   Matrix.of fun i j ↦
-    if i = Sum.inl 0 ∧ j = Sum.inl 0 then 1
-    else if i = Sum.inl 1 ∧ j = Sum.inl 0 then -1
+    if i = Sum.inl 0 ∧ j = Sum.inl y₀ then 1
+    else if i = Sum.inl 1 ∧ j = Sum.inl y₀ then -1
     else 0
 
-private lemma relaxObj_negQuadTestMatrix (c : ℝ) :
-    relaxObj (Fin 2) (Fin 2) c negQuadTestMatrix = -2 * (c + c⁻¹ - 2) := by
+private lemma relaxObj_negQuadTestMatrixOf {Y : Type*} [Fintype Y] [DecidableEq Y]
+    [PseudoMetricSpace Y] (y₀ : Y) (c : ℝ) :
+    relaxObj (Fin 2) Y c (negQuadTestMatrixOf y₀) = -2 * (c + c⁻¹ - 2) := by
   have h10 : (1 : Fin 2) ≠ 0 := by decide
   have hquad :=
-    quadForm_relaxHessian_eq_two_relaxObj (X := Fin 2) (Y := Fin 2) c negQuadTestMatrix
+    quadForm_relaxHessian_eq_two_relaxObj (X := Fin 2) (Y := Y) c (negQuadTestMatrixOf y₀)
+  let p₀ : (Fin 2 ⊕ Y) × (Y ⊕ Fin 2) := (Sum.inl 0, Sum.inl y₀)
+  let p₁ : (Fin 2 ⊕ Y) × (Y ⊕ Fin 2) := (Sum.inl 1, Sum.inl y₀)
+  have hp01 : p₀ ≠ p₁ := by
+    intro h
+    have := congrArg Prod.fst h
+    simp [p₀, p₁] at this
+  have hM_eq : ∀ p : (Fin 2 ⊕ Y) × (Y ⊕ Fin 2),
+      negQuadTestMatrixOf y₀ p.1 p.2 =
+        if p = p₀ then 1 else if p = p₁ then -1 else 0 := by
+    intro ⟨i, j⟩
+    simp only [negQuadTestMatrixOf, Matrix.of_apply, Prod.mk.injEq, p₀, p₁]
+  have hsum_inner : ∀ p : (Fin 2 ⊕ Y) × (Y ⊕ Fin 2),
+      (∑ q : (Fin 2 ⊕ Y) × (Y ⊕ Fin 2),
+        relaxHessian (Fin 2) Y c p q * negQuadTestMatrixOf y₀ q.1 q.2) =
+        relaxHessian (Fin 2) Y c p p₀ - relaxHessian (Fin 2) Y c p p₁ := by
+    intro p
+    simp_rw [hM_eq]
+    rw [Finset.sum_eq_add p₀ p₁ hp01
+      (fun q _ ⟨hq0, hq1⟩ ↦ by simp [hq0, hq1])
+      (fun h ↦ absurd (Finset.mem_univ p₀) h)
+      (fun h ↦ absurd (Finset.mem_univ p₁) h)]
+    simp [hp01.symm, sub_eq_add_neg]
   have hcalc :
-      (∑ p : (Fin 2 ⊕ Fin 2) × (Fin 2 ⊕ Fin 2), ∑ q : (Fin 2 ⊕ Fin 2) × (Fin 2 ⊕ Fin 2),
-        negQuadTestMatrix p.1 p.2 * relaxHessian (Fin 2) (Fin 2) c p q *
-          negQuadTestMatrix q.1 q.2) = -4 * (c + c⁻¹ - 2) := by
-    simp only [Fintype.sum_prod_type, Fintype.sum_sum_type, Fin.sum_univ_two, negQuadTestMatrix,
-      Matrix.of_apply, Sum.inl.injEq, reduceCtorEq, h10, and_self, ↓reduceIte, false_and,
-      and_false, zero_mul, mul_zero, add_zero, relaxHessian_apply, blockV_inl_inl, blockU_inl_inl,
-      blockW_inl_inl, dist_self, discreteFin2_dist_zero_one, discreteFin2_dist_one_zero, neg_zero,
+      (∑ p : (Fin 2 ⊕ Y) × (Y ⊕ Fin 2), ∑ q : (Fin 2 ⊕ Y) × (Y ⊕ Fin 2),
+        negQuadTestMatrixOf y₀ p.1 p.2 * relaxHessian (Fin 2) Y c p q *
+          negQuadTestMatrixOf y₀ q.1 q.2) = -4 * (c + c⁻¹ - 2) := by
+    have hre :
+        (∑ p : (Fin 2 ⊕ Y) × (Y ⊕ Fin 2), ∑ q : (Fin 2 ⊕ Y) × (Y ⊕ Fin 2),
+          negQuadTestMatrixOf y₀ p.1 p.2 * relaxHessian (Fin 2) Y c p q *
+            negQuadTestMatrixOf y₀ q.1 q.2) =
+          ∑ p : (Fin 2 ⊕ Y) × (Y ⊕ Fin 2),
+            negQuadTestMatrixOf y₀ p.1 p.2 *
+              (relaxHessian (Fin 2) Y c p p₀ - relaxHessian (Fin 2) Y c p p₁) := by
+      refine Finset.sum_congr rfl fun p _ ↦ ?_
+      rw [← hsum_inner p, Finset.mul_sum]
+      refine Finset.sum_congr rfl fun q _ ↦ by ring
+    rw [hre]
+    simp_rw [hM_eq]
+    rw [Finset.sum_eq_add p₀ p₁ hp01
+      (fun p _ ⟨hp0, hp1⟩ ↦ by simp [hp0, hp1])
+      (fun h ↦ absurd (Finset.mem_univ p₀) h)
+      (fun h ↦ absurd (Finset.mem_univ p₁) h)]
+    simp only [↓reduceIte, hp01.symm, one_mul, neg_one_mul]
+    simp only [p₀, p₁, relaxHessian_apply, blockV_inl_inl, blockU_inl_inl, blockW_inl_inl,
+      dist_self, discreteFin2_dist_zero_one, discreteFin2_dist_one_zero, neg_zero,
       Real.rpow_zero, Real.rpow_one, Real.rpow_neg_one]
     ring
   linarith
 
-/-- Lower bound on the negative eigenvalue magnitude sum $\lambda^- \ge 2(c + c^{-1} - 2)$ on
-$X = \mathrm{Fin}\,2, Y = \mathrm{Fin}\,2$ for every $c \in \mathbb{R}$. -/
-theorem negEigSum_finTwo_ge (c : ℝ) :
-    2 * (c + c⁻¹ - 2) ≤ negEigSum (Fin 2) (Fin 2) c := by
-  let hH := isHermitian_relaxHessian (Fin 2) (Fin 2) c
-  let v : EuclideanSpace ℝ ((Fin 2 ⊕ Fin 2) × (Fin 2 ⊕ Fin 2)) :=
-    WithLp.toLp 2 fun p ↦ negQuadTestMatrix p.1 p.2
-  let coef : (Fin 2 ⊕ Fin 2) × (Fin 2 ⊕ Fin 2) → ℝ := fun r ↦ (hH.eigenvectorBasis.repr v).ofLp r
+private lemma negEigSum_finTwo_ge_of (Y : Type*) [Fintype Y] [Nonempty Y] [DecidableEq Y]
+    [PseudoMetricSpace Y] (c : ℝ) :
+    2 * (c + c⁻¹ - 2) ≤ negEigSum (Fin 2) Y c := by
+  let y₀ : Y := Classical.arbitrary Y
+  let M := negQuadTestMatrixOf y₀
+  let hH := isHermitian_relaxHessian (Fin 2) Y c
+  let v : EuclideanSpace ℝ ((Fin 2 ⊕ Y) × (Y ⊕ Fin 2)) := WithLp.toLp 2 fun p ↦ M p.1 p.2
+  let coef : (Fin 2 ⊕ Y) × (Y ⊕ Fin 2) → ℝ := fun r ↦ (hH.eigenvectorBasis.repr v).ofLp r
   have hv_repr : v = ∑ r, coef r • hH.eigenvectorBasis r :=
     (hH.eigenvectorBasis.sum_repr v).symm
+  let p₀ : (Fin 2 ⊕ Y) × (Y ⊕ Fin 2) := (Sum.inl 0, Sum.inl y₀)
+  let p₁ : (Fin 2 ⊕ Y) × (Y ⊕ Fin 2) := (Sum.inl 1, Sum.inl y₀)
+  have hp01 : p₀ ≠ p₁ := by
+    intro h
+    have := congrArg Prod.fst h
+    simp [p₀, p₁] at this
+  have hM_eq : ∀ p : (Fin 2 ⊕ Y) × (Y ⊕ Fin 2),
+      M p.1 p.2 = if p = p₀ then 1 else if p = p₁ then -1 else 0 := by
+    intro ⟨i, j⟩
+    simp only [M, negQuadTestMatrixOf, Matrix.of_apply, Prod.mk.injEq, p₀, p₁]
   have hnorm_v : ∑ r, ‖coef r‖ ^ 2 = 2 := by
     have hparseval : ‖v‖ ^ 2 = ∑ r, ‖coef r‖ ^ 2 := by
       have h1 : ⟪v, v⟫_ℝ = ∑ r, ‖coef r‖ ^ 2 := by
@@ -476,50 +539,63 @@ theorem negEigSum_finTwo_ge (c : ℝ) :
       rwa [real_inner_self_eq_norm_sq] at h1
     have hv_sq : ‖v‖ ^ 2 = 2 := by
       rw [← real_inner_self_eq_norm_sq, PiLp.inner_apply]
-      simp [v, Fintype.sum_prod_type, Fintype.sum_sum_type, Fin.sum_univ_two, negQuadTestMatrix]
-      norm_num
+      simp only [v, RCLike.inner_apply, conj_trivial]
+      have hsq : ∀ p : (Fin 2 ⊕ Y) × (Y ⊕ Fin 2),
+          M p.1 p.2 * M p.1 p.2 = if p = p₀ then 1 else if p = p₁ then 1 else 0 := by
+        intro p
+        rw [hM_eq p]
+        split_ifs <;> ring
+      simp_rw [hsq]
+      rw [Finset.sum_eq_add p₀ p₁ hp01
+        (fun p _ ⟨hp0, hp1⟩ ↦ by simp [hp0, hp1])
+        (fun h ↦ absurd (Finset.mem_univ p₀) h)
+        (fun h ↦ absurd (Finset.mem_univ p₁) h)]
+      simp [hp01.symm]; norm_num
     linarith
   have hquad_spec :
-      ⟪v, (relaxHessian (Fin 2) (Fin 2) c).toEuclideanLin v⟫_ℝ =
+      ⟪v, (relaxHessian (Fin 2) Y c).toEuclideanLin v⟫_ℝ =
         ∑ r, hH.eigenvalues r * ‖coef r‖ ^ 2 := by
     conv_lhs => rw [hv_repr]
     simpa using hH.inner_toEuclideanLin_sum_smul_eigenvectorBasis coef
   have hquad_val :
-      ⟪v, (relaxHessian (Fin 2) (Fin 2) c).toEuclideanLin v⟫_ℝ = -4 * (c + c⁻¹ - 2) := by
+      ⟪v, (relaxHessian (Fin 2) Y c).toEuclideanLin v⟫_ℝ = -4 * (c + c⁻¹ - 2) := by
     rw [PiLp.inner_apply]
     simp only [v, RCLike.inner_apply, conj_trivial, WithLp.ofLp_toLp,
       Matrix.toEuclideanLin, Matrix.toLpLin_apply, Matrix.mulVec, dotProduct]
-    have hq := quadForm_relaxHessian_eq_two_relaxObj (X := Fin 2) (Y := Fin 2) c negQuadTestMatrix
+    have hq := quadForm_relaxHessian_eq_two_relaxObj (X := Fin 2) (Y := Y) c M
     have heq :
-        (∑ x : (Fin 2 ⊕ Fin 2) × (Fin 2 ⊕ Fin 2),
-          (∑ x_1 : (Fin 2 ⊕ Fin 2) × (Fin 2 ⊕ Fin 2),
-            relaxHessian (Fin 2) (Fin 2) c x x_1 * negQuadTestMatrix x_1.1 x_1.2) *
-            negQuadTestMatrix x.1 x.2) =
-        ∑ p : (Fin 2 ⊕ Fin 2) × (Fin 2 ⊕ Fin 2),
-          ∑ q : (Fin 2 ⊕ Fin 2) × (Fin 2 ⊕ Fin 2),
-            negQuadTestMatrix p.1 p.2 * relaxHessian (Fin 2) (Fin 2) c p q *
-              negQuadTestMatrix q.1 q.2 := by
+        (∑ x : (Fin 2 ⊕ Y) × (Y ⊕ Fin 2),
+          (∑ x_1 : (Fin 2 ⊕ Y) × (Y ⊕ Fin 2),
+            relaxHessian (Fin 2) Y c x x_1 * M x_1.1 x_1.2) * M x.1 x.2) =
+        ∑ p : (Fin 2 ⊕ Y) × (Y ⊕ Fin 2), ∑ q : (Fin 2 ⊕ Y) × (Y ⊕ Fin 2),
+          M p.1 p.2 * relaxHessian (Fin 2) Y c p q * M q.1 q.2 := by
       refine Finset.sum_congr rfl fun p _ ↦ ?_
       rw [Finset.sum_mul]
       refine Finset.sum_congr rfl fun q _ ↦ by ring
-    rw [heq, hq, relaxObj_negQuadTestMatrix c]
+    rw [heq, hq, relaxObj_negQuadTestMatrixOf y₀ c]
     ring
-  have heig_ge : ∀ r, -negEigSum (Fin 2) (Fin 2) c ≤ hH.eigenvalues r := by
+  have heig_ge : ∀ r, -negEigSum (Fin 2) Y c ≤ hH.eigenvalues r := by
     intro r
     have hle1 : -hH.eigenvalues r ≤ max (-hH.eigenvalues r) 0 := le_max_left _ 0
-    have hle2 : max (-hH.eigenvalues r) 0 ≤ negEigSum (Fin 2) (Fin 2) c := by
+    have hle2 : max (-hH.eigenvalues r) 0 ≤ negEigSum (Fin 2) Y c := by
       rw [negEigSum_def]
       exact Finset.single_le_sum
-        (f := fun i ↦ max (-((isHermitian_relaxHessian (Fin 2) (Fin 2) c).eigenvalues i)) 0)
+        (f := fun i ↦ max (-((isHermitian_relaxHessian (Fin 2) Y c).eigenvalues i)) 0)
         (fun i _ ↦ le_max_right _ 0) (Finset.mem_univ r)
     linarith
   have hsum_ge :
-      (-negEigSum (Fin 2) (Fin 2) c) * ∑ r, ‖coef r‖ ^ 2 ≤
+      (-negEigSum (Fin 2) Y c) * ∑ r, ‖coef r‖ ^ 2 ≤
         ∑ r, hH.eigenvalues r * ‖coef r‖ ^ 2 := by
     rw [Finset.mul_sum]
     refine Finset.sum_le_sum fun r _ ↦ mul_le_mul_of_nonneg_right (heig_ge r) (sq_nonneg _)
   rw [hnorm_v, ← hquad_spec, hquad_val] at hsum_ge
   linarith
+
+/-- Lower bound on the negative eigenvalue magnitude sum $\lambda^- \ge 2(c + c^{-1} - 2)$ on
+$X = \mathrm{Fin}\,2, Y = \mathrm{Fin}\,2$ for every $c \in \mathbb{R}$. -/
+theorem negEigSum_finTwo_ge (c : ℝ) :
+    2 * (c + c⁻¹ - 2) ≤ negEigSum (Fin 2) (Fin 2) c :=
+  negEigSum_finTwo_ge_of (Fin 2) c
 
 /-- At $c = 100$, the normalized non-convexity measure on $X = \mathrm{Fin}\,2, Y = \mathrm{Fin}\,2$
 satisfies $\mathrm{nconv}(\sigma_{100}) > 1/4$. -/
@@ -534,59 +610,367 @@ theorem nconv_finTwo_hundred_gt_quarter :
   rw [lt_div_iff₀ hden]
   linarith
 
-/-- **Counterexample 2 to the omitted factor of $2$ in Theorem 4 (`\label{thm:nonconvexity}`,
-`sections/3_minimization.tex` line 60)**: on $X = \mathrm{Fin}\,2, Y = \mathrm{Fin}\,2$ with
-$d_X(0, 1) = d_Y(0, 1) = 1$ and $c = 100$, any $\alpha \in [0, 1/2)$ satisfying the un-doubled
-formula from `sections/3_minimization.tex` line 60 satisfies
-$\alpha < \mathrm{nconv}(\sigma_{100})$, refuting the conclusion
-$\mathrm{nconv}(\sigma_{100}) \le \alpha$. -/
-theorem counterexample_thm_nonconvexity_undoubled {α : ℝ} (hα : α ∈ Set.Ico (0 : ℝ) (1 / 2))
-    (heq : 2 * α / (1 / 2 - α) =
-      Real.sqrt (16 * ((Fintype.card (Fin 2 ⊕ Fin 2) : ℝ) ^ 4) +
-        ((100 : ℝ) ^ maxDiam (Fin 2) (Fin 2) +
-          (100 : ℝ) ^ (-maxDiam (Fin 2) (Fin 2)) - 2) *
-          nonconvCoeff (Fin 2) (Fin 2) -
-        (16 / ((Fintype.card (Fin 2 ⊕ Fin 2) : ℝ) ^ 4)) *
-          (entrywiseOneNorm (entrywisePow (100 : ℝ) (blockW (Fin 2) (Fin 2)))) ^ 2 *
-          (entrywiseOneNorm (entrywisePow (100 : ℝ) (-blockW (Fin 2) (Fin 2)))) ^ 2) /
-        (Fintype.card (Fin 2 ⊕ Fin 2) : ℝ)) :
-    α < nconv (Fin 2) (Fin 2) 100 := by
+/-- Direct refutation of real well-definedness of `sections/3_minimization.tex` line 60 on
+$X = \mathrm{Fin}\,2, Y = \mathrm{Fin}\,2$ at $c = 100$: the un-doubled radicand is strictly
+negative (in fact $< 0$, around $-1.46 \times 10^6$), so its real square root is undefined
+without totalization. -/
+theorem undoubledRadicand_finTwo_hundred_lt_zero :
+    16 * ((Fintype.card (Fin 2 ⊕ Fin 2) : ℝ) ^ 4) +
+      ((100 : ℝ) ^ maxDiam (Fin 2) (Fin 2) +
+        (100 : ℝ) ^ (-maxDiam (Fin 2) (Fin 2)) - 2) *
+        nonconvCoeff (Fin 2) (Fin 2) -
+      (16 / ((Fintype.card (Fin 2 ⊕ Fin 2) : ℝ) ^ 4)) *
+        (entrywiseOneNorm (entrywisePow (100 : ℝ) (blockW (Fin 2) (Fin 2)))) ^ 2 *
+        (entrywiseOneNorm (entrywisePow (100 : ℝ) (-blockW (Fin 2) (Fin 2)))) ^ 2 < 0 := by
   have hcard : (Fintype.card (Fin 2 ⊕ Fin 2) : ℝ) = 4 := by norm_num
   have hp_lt : nonconvCoeff (Fin 2) (Fin 2) < 910 := nonconvCoeff_finTwo_finTwo_bounds.2
-  have hrad_neg :
-      16 * ((Fintype.card (Fin 2 ⊕ Fin 2) : ℝ) ^ 4) +
-        ((100 : ℝ) ^ maxDiam (Fin 2) (Fin 2) +
-          (100 : ℝ) ^ (-maxDiam (Fin 2) (Fin 2)) - 2) *
-          nonconvCoeff (Fin 2) (Fin 2) -
-        (16 / ((Fintype.card (Fin 2 ⊕ Fin 2) : ℝ) ^ 4)) *
-          (entrywiseOneNorm (entrywisePow (100 : ℝ) (blockW (Fin 2) (Fin 2)))) ^ 2 *
-          (entrywiseOneNorm (entrywisePow (100 : ℝ) (-blockW (Fin 2) (Fin 2)))) ^ 2 < 0 := by
-    rw [hcard, maxDiam_finTwo_finTwo, entrywiseOneNorm_pow_blockW_finTwo (by norm_num),
-      entrywiseOneNorm_pow_neg_blockW_finTwo (by norm_num)]
-    simp only [Real.rpow_one, Real.rpow_neg_one]
+  rw [hcard, maxDiam_finTwo_finTwo, entrywiseOneNorm_pow_blockW_finTwo (by norm_num),
+    entrywiseOneNorm_pow_neg_blockW_finTwo (by norm_num)]
+  simp only [Real.rpow_one, Real.rpow_neg_one]
+  nlinarith
+
+/-- Six-point discrete metric space with pairwise distance $1/4$ between distinct points. -/
+@[ext]
+structure DiscreteQuarterFin6 where
+  /-- Underlying `Fin 6` index. -/
+  val : Fin 6
+
+attribute [nolint defsWithUnderscore] DiscreteQuarterFin6.val
+
+/-- Decidable equality on `DiscreteQuarterFin6` inherited from `Fin 6`. -/
+@[nolint defsWithUnderscore]
+scoped instance instDecidableEqDiscreteQuarterFin6 : DecidableEq DiscreteQuarterFin6 :=
+  fun x y ↦ decidable_of_iff (x.val = y.val) DiscreteQuarterFin6.ext_iff.symm
+
+/-- Nonemptiness of `DiscreteQuarterFin6`. -/
+scoped instance instNonemptyDiscreteQuarterFin6 : Nonempty DiscreteQuarterFin6 := ⟨⟨0⟩⟩
+
+/-- Finiteness of `DiscreteQuarterFin6` via equivalence with `Fin 6`. -/
+@[nolint defsWithUnderscore]
+scoped instance instFintypeDiscreteQuarterFin6 : Fintype DiscreteQuarterFin6 :=
+  Fintype.ofEquiv (Fin 6) ⟨fun i ↦ ⟨i⟩, fun y ↦ y.val, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
+/-- Discrete metric with pairwise distance $1/4$ on `DiscreteQuarterFin6`. -/
+@[nolint defsWithUnderscore]
+noncomputable scoped instance instMetricSpaceDiscreteQuarterFin6 :
+    MetricSpace DiscreteQuarterFin6 where
+  dist i j := if i = j then 0 else 1 / 4
+  dist_self i := by simp
+  dist_comm i j := by simp [eq_comm]
+  dist_triangle i j k := by
+    by_cases hij : i = j <;> by_cases hjk : j = k <;> by_cases hik : i = k <;>
+      simp_all
+  eq_of_dist_eq_zero {i j} h := by
+    by_contra hne
+    simp [hne] at h
+
+private lemma discreteQuarterFin6_dist_eq (y y' : DiscreteQuarterFin6) :
+    dist y y' = if y = y' then 0 else 1 / 4 :=
+  rfl
+
+private lemma card_discreteQuarterFin6 : Fintype.card DiscreteQuarterFin6 = 6 :=
+  (Fintype.card_congr
+    ⟨DiscreteQuarterFin6.val, DiscreteQuarterFin6.mk, fun ⟨_⟩ ↦ rfl, fun _ ↦ rfl⟩).trans
+    (Fintype.card_fin 6)
+
+private lemma diam_discreteQuarterFin6 :
+    Metric.diam (Set.univ : Set DiscreteQuarterFin6) = 1 / 4 := by
+  refine le_antisymm ?_ ?_
+  · refine Metric.diam_le_of_forall_dist_le (by norm_num) fun y _ y' _ ↦ ?_
+    rw [discreteQuarterFin6_dist_eq]
+    split_ifs <;> norm_num
+  · have h01 : (⟨0⟩ : DiscreteQuarterFin6) ≠ ⟨1⟩ := by decide
+    have hd : dist (⟨0⟩ : DiscreteQuarterFin6) ⟨1⟩ = 1 / 4 := by
+      simp [discreteQuarterFin6_dist_eq, h01]
+    simpa [hd] using
+      Metric.dist_le_diam_of_mem (Set.toFinite _).isBounded
+        (Set.mem_univ (⟨0⟩ : DiscreteQuarterFin6)) (Set.mem_univ (⟨1⟩ : DiscreteQuarterFin6))
+
+private lemma maxDiam_finTwo_quarterFin6 :
+    maxDiam (Fin 2) DiscreteQuarterFin6 = 1 := by
+  rw [maxDiam_def, diam_finTwo, diam_discreteQuarterFin6]
+  norm_num
+
+private lemma sum_discreteQuarterFin6_ite (a : ℝ) :
+    (∑ y : DiscreteQuarterFin6, ∑ y' : DiscreteQuarterFin6,
+      if y = y' then (0 : ℝ) else a) = 30 * a := by
+  have h1 : ∀ y : DiscreteQuarterFin6,
+      (∑ y' : DiscreteQuarterFin6, if y = y' then (0 : ℝ) else a) = 5 * a := by
+    intro y
+    have hite : ∀ y' : DiscreteQuarterFin6,
+        (if y = y' then (0 : ℝ) else a) = a - (if y' = y then a else 0) := by
+      intro y'
+      by_cases hy : y = y'
+      · subst hy; simp
+      · simp [hy, Ne.symm hy]
+    simp_rw [hite, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ,
+      card_discreteQuarterFin6, nsmul_eq_mul, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+    norm_num
+    ring
+  simp_rw [h1, Finset.sum_const, Finset.card_univ, card_discreteQuarterFin6, nsmul_eq_mul]
+  norm_num
+  ring
+
+private lemma sum_discreteQuarterFin6_ite_one (a : ℝ) :
+    (∑ y : DiscreteQuarterFin6, ∑ y' : DiscreteQuarterFin6,
+      if y = y' then (1 : ℝ) else a) = 30 * a + 6 := by
+  have h1 : ∀ y : DiscreteQuarterFin6,
+      (∑ y' : DiscreteQuarterFin6, if y = y' then (1 : ℝ) else a) = 5 * a + 1 := by
+    intro y
+    have hite : ∀ y' : DiscreteQuarterFin6,
+        (if y = y' then (1 : ℝ) else a) = a + (if y' = y then (1 - a) else 0) := by
+      intro y'
+      by_cases hy : y = y'
+      · subst hy; simp
+      · simp [hy, Ne.symm hy]
+    simp_rw [hite, Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ,
+      card_discreteQuarterFin6, nsmul_eq_mul, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+    norm_num
+    ring
+  simp_rw [h1, Finset.sum_const, Finset.card_univ, card_discreteQuarterFin6, nsmul_eq_mul]
+  norm_num
+  ring
+
+private lemma entrywiseOneNorm_blockW_quarterFin6 :
+    entrywiseOneNorm (blockW (Fin 2) DiscreteQuarterFin6) = 19 / 2 := by
+  simp only [entrywiseOneNorm_def, Fintype.sum_sum_type, blockW_inl_inl, blockW_inl_inr,
+    blockW_inr_inl, blockW_inr_inr, abs_zero, Finset.sum_const_zero, add_zero, zero_add]
+  have hX : (∑ x : Fin 2, ∑ x' : Fin 2, |dist x x'|) = 2 := by
+    simp [Fin.sum_univ_two, dist_self, discreteFin2_dist_zero_one, discreteFin2_dist_one_zero]
+    norm_num
+  have hY : (∑ y : DiscreteQuarterFin6, ∑ y' : DiscreteQuarterFin6, |dist y y'|) = 15 / 2 := by
+    have hite : ∀ y y' : DiscreteQuarterFin6,
+        |dist y y'| = if y = y' then (0 : ℝ) else 1 / 4 := by
+      intro y y'
+      rw [discreteQuarterFin6_dist_eq]
+      split_ifs <;> norm_num
+    simp_rw [hite]
+    rw [sum_discreteQuarterFin6_ite (1 / 4)]
+    norm_num
+  rw [hY, hX]
+  norm_num
+
+private lemma entrywiseFrobNormSq_blockW_quarterFin6 :
+    entrywiseFrobNormSq (blockW (Fin 2) DiscreteQuarterFin6) = 31 / 8 := by
+  simp only [entrywiseFrobNormSq_def, Fintype.sum_sum_type, blockW_inl_inl, blockW_inl_inr,
+    blockW_inr_inl, blockW_inr_inr, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow,
+    Finset.sum_const_zero, add_zero, zero_add]
+  have hX : (∑ x : Fin 2, ∑ x' : Fin 2, dist x x' ^ 2) = 2 := by
+    simp [Fin.sum_univ_two, dist_self, discreteFin2_dist_zero_one, discreteFin2_dist_one_zero]
+    norm_num
+  have hY : (∑ y : DiscreteQuarterFin6, ∑ y' : DiscreteQuarterFin6, dist y y' ^ 2) = 15 / 8 := by
+    have hite : ∀ y y' : DiscreteQuarterFin6,
+        dist y y' ^ 2 = if y = y' then (0 : ℝ) else 1 / 16 := by
+      intro y y'
+      rw [discreteQuarterFin6_dist_eq]
+      split_ifs <;> norm_num
+    simp_rw [hite]
+    rw [sum_discreteQuarterFin6_ite (1 / 16)]
+    norm_num
+  rw [hY, hX]
+  norm_num
+
+private lemma nonconvCoeff_quarterFin6_bounds :
+    5467 < nonconvCoeff (Fin 2) DiscreteQuarterFin6 ∧
+      nonconvCoeff (Fin 2) DiscreteQuarterFin6 < 6662 := by
+  have hcard : (Fintype.card (Fin 2 ⊕ DiscreteQuarterFin6) : ℝ) = 8 := by
+    simp [card_discreteQuarterFin6]
+  rw [nonconvCoeff_def, maxDiam_finTwo_quarterFin6, entrywiseFrobNormSq_blockW_quarterFin6,
+    entrywiseOneNorm_blockW_quarterFin6, hcard, div_one]
+  have hrad : (8 : ℝ) ^ 2 * (31 / 8) - (19 / 2) ^ 2 = 631 / 4 := by norm_num
+  rw [hrad, show (631 / 4 : ℝ) = 631 * (1 / 2) ^ 2 by norm_num,
+    Real.sqrt_mul (by norm_num), Real.sqrt_sq (by norm_num)]
+  have h2_gt : (14 / 10 : ℝ) < Real.sqrt 2 := by
+    rw [Real.lt_sqrt (by norm_num)]; norm_num
+  have h2_lt : Real.sqrt 2 < 2 := by
+    rw [Real.sqrt_lt' zero_lt_two]; norm_num
+  have h631_gt : (251 / 10 : ℝ) < Real.sqrt 631 := by
+    rw [Real.lt_sqrt (by norm_num)]; norm_num
+  have h631_lt : Real.sqrt 631 < 26 := by
+    rw [Real.sqrt_lt' (by norm_num)]; norm_num
+  constructor <;> nlinarith
+
+private lemma entrywiseOneNorm_pow_blockW_quarterFin6 {c : ℝ} (hc : 0 < c) :
+    entrywiseOneNorm (entrywisePow c (blockW (Fin 2) DiscreteQuarterFin6)) =
+      2 * c + 30 * c ^ (1 / 4 : ℝ) + 32 := by
+  have hc0 : 0 ≤ c := hc.le
+  simp only [entrywiseOneNorm_def, entrywisePow_apply, Fintype.sum_sum_type, blockW_inl_inl,
+    blockW_inl_inr, blockW_inr_inl, blockW_inr_inr, Real.rpow_zero, abs_one,
+    Finset.sum_add_distrib]
+  have hXY : (∑ _y : DiscreteQuarterFin6, ∑ _x : Fin 2, (1 : ℝ)) = 12 := by
+    simp [card_discreteQuarterFin6]; norm_num
+  have hYX : (∑ _x : Fin 2, ∑ _y : DiscreteQuarterFin6, (1 : ℝ)) = 12 := by
+    simp [card_discreteQuarterFin6]; norm_num
+  have hX : (∑ x : Fin 2, ∑ x' : Fin 2, |c ^ dist x x'|) = 2 * c + 2 := by
+    simp [Fin.sum_univ_two, dist_self, discreteFin2_dist_zero_one, discreteFin2_dist_one_zero,
+      Real.rpow_zero, Real.rpow_one, abs_one, abs_of_nonneg hc0]
+    ring
+  have hY : (∑ y : DiscreteQuarterFin6, ∑ y' : DiscreteQuarterFin6, |c ^ dist y y'|) =
+      30 * c ^ (1 / 4 : ℝ) + 6 := by
+    have hite : ∀ y y' : DiscreteQuarterFin6,
+        |c ^ dist y y'| = if y = y' then (1 : ℝ) else c ^ (1 / 4 : ℝ) := by
+      intro y y'
+      rw [discreteQuarterFin6_dist_eq]
+      by_cases hy : y = y'
+      · simp [hy]
+      · simp only [hy, ↓reduceIte, abs_of_nonneg (Real.rpow_nonneg hc0 _)]
+    simp_rw [hite]
+    exact sum_discreteQuarterFin6_ite_one _
+  rw [hXY, hY, hX, hYX]
+  ring
+
+private lemma entrywiseOneNorm_pow_neg_blockW_quarterFin6 {c : ℝ} (hc : 0 < c) :
+    entrywiseOneNorm (entrywisePow c (-blockW (Fin 2) DiscreteQuarterFin6)) =
+      2 * c⁻¹ + 30 * c ^ (-(1 / 4 : ℝ)) + 32 := by
+  have hinv0 : 0 ≤ c⁻¹ := inv_nonneg.mpr hc.le
+  simp only [entrywiseOneNorm_def, entrywisePow_apply, Matrix.neg_apply, Fintype.sum_sum_type,
+    blockW_inl_inl, blockW_inl_inr, blockW_inr_inl, blockW_inr_inr, neg_zero, Real.rpow_zero,
+    abs_one, Finset.sum_add_distrib]
+  have hXY : (∑ _y : DiscreteQuarterFin6, ∑ _x : Fin 2, (1 : ℝ)) = 12 := by
+    simp [card_discreteQuarterFin6]; norm_num
+  have hYX : (∑ _x : Fin 2, ∑ _y : DiscreteQuarterFin6, (1 : ℝ)) = 12 := by
+    simp [card_discreteQuarterFin6]; norm_num
+  have hX : (∑ x : Fin 2, ∑ x' : Fin 2, |c ^ (-dist x x')|) = 2 * c⁻¹ + 2 := by
+    simp [Fin.sum_univ_two, dist_self, discreteFin2_dist_zero_one, discreteFin2_dist_one_zero,
+      neg_zero, Real.rpow_zero, Real.rpow_neg_one, abs_one, abs_of_nonneg hinv0]
+    ring
+  have hY : (∑ y : DiscreteQuarterFin6, ∑ y' : DiscreteQuarterFin6, |c ^ (-dist y y')|) =
+      30 * c ^ (-(1 / 4 : ℝ)) + 6 := by
+    have hite : ∀ y y' : DiscreteQuarterFin6,
+        |c ^ (-dist y y')| = if y = y' then (1 : ℝ) else c ^ (-(1 / 4 : ℝ)) := by
+      intro y y'
+      rw [discreteQuarterFin6_dist_eq]
+      by_cases hy : y = y'
+      · simp [hy]
+      · simp only [hy, ↓reduceIte, abs_of_nonneg (Real.rpow_nonneg hc.le _)]
+    simp_rw [hite]
+    exact sum_discreteQuarterFin6_ite_one _
+  rw [hXY, hY, hX, hYX]
+  ring
+
+/-- **Counterexample 2 to the omitted factor of $2$ in Theorem 4
+(`sections/3_minimization.tex` line 60)** without square-root totalization: on
+$X = \mathrm{Fin}\,2$ (discrete $0$-$1$ metric) and $Y = \mathrm{DiscreteQuarterFin6}$
+(six-point discrete metric with pairwise distance $1/4$), $d_{\max} = 1 > 0$ and there exists
+$c \ge 1$ (in fact $c \in [16, 256]$) where the un-doubled radicand vanishes (hence is genuinely
+nonnegative), yielding the true real solution $\alpha = 0 \in [0, 1/2)$ to the un-doubled
+equation while $0 < \mathrm{nconv}(\sigma_c)$, refuting $\mathrm{nconv}(\sigma_c) \le \alpha$. -/
+theorem counterexample_thm_nonconvexity_undoubled :
+    ∃ (c : ℝ) (α : ℝ), 1 ≤ c ∧ 0 < maxDiam (Fin 2) DiscreteQuarterFin6 ∧
+      0 ≤ 16 * ((Fintype.card (Fin 2 ⊕ DiscreteQuarterFin6) : ℝ) ^ 4) +
+        (c ^ maxDiam (Fin 2) DiscreteQuarterFin6 +
+          c ^ (-maxDiam (Fin 2) DiscreteQuarterFin6) - 2) *
+          nonconvCoeff (Fin 2) DiscreteQuarterFin6 -
+        (16 / ((Fintype.card (Fin 2 ⊕ DiscreteQuarterFin6) : ℝ) ^ 4)) *
+          (entrywiseOneNorm (entrywisePow c (blockW (Fin 2) DiscreteQuarterFin6))) ^ 2 *
+          (entrywiseOneNorm (entrywisePow c (-blockW (Fin 2) DiscreteQuarterFin6))) ^ 2 ∧
+      α ∈ Set.Ico (0 : ℝ) (1 / 2) ∧
+      2 * α / (1 / 2 - α) =
+        Real.sqrt (16 * ((Fintype.card (Fin 2 ⊕ DiscreteQuarterFin6) : ℝ) ^ 4) +
+          (c ^ maxDiam (Fin 2) DiscreteQuarterFin6 +
+            c ^ (-maxDiam (Fin 2) DiscreteQuarterFin6) - 2) *
+            nonconvCoeff (Fin 2) DiscreteQuarterFin6 -
+          (16 / ((Fintype.card (Fin 2 ⊕ DiscreteQuarterFin6) : ℝ) ^ 4)) *
+            (entrywiseOneNorm (entrywisePow c (blockW (Fin 2) DiscreteQuarterFin6))) ^ 2 *
+            (entrywiseOneNorm (entrywisePow c (-blockW (Fin 2) DiscreteQuarterFin6))) ^ 2) /
+          (Fintype.card (Fin 2 ⊕ DiscreteQuarterFin6) : ℝ) ∧
+      α < nconv (Fin 2) DiscreteQuarterFin6 c := by
+  have hcard : (Fintype.card (Fin 2 ⊕ DiscreteQuarterFin6) : ℝ) = 8 := by
+    simp [card_discreteQuarterFin6]
+  let p : ℝ := nonconvCoeff (Fin 2) DiscreteQuarterFin6
+  have hp_gt : 5467 < p := nonconvCoeff_quarterFin6_bounds.1
+  have hp_lt : p < 6662 := nonconvCoeff_quarterFin6_bounds.2
+  let f : ℝ → ℝ := fun c ↦
+    16 * (8 : ℝ) ^ 4 + (c + c⁻¹ - 2) * p -
+      (16 / (8 : ℝ) ^ 4) *
+        (2 * c + 30 * c ^ (1 / 4 : ℝ) + 32) ^ 2 *
+        (2 * c⁻¹ + 30 * c ^ (-(1 / 4 : ℝ)) + 32) ^ 2
+  have hf_eq : ∀ {c : ℝ}, 0 < c →
+      16 * ((Fintype.card (Fin 2 ⊕ DiscreteQuarterFin6) : ℝ) ^ 4) +
+        (c ^ maxDiam (Fin 2) DiscreteQuarterFin6 +
+          c ^ (-maxDiam (Fin 2) DiscreteQuarterFin6) - 2) *
+          nonconvCoeff (Fin 2) DiscreteQuarterFin6 -
+        (16 / ((Fintype.card (Fin 2 ⊕ DiscreteQuarterFin6) : ℝ) ^ 4)) *
+          (entrywiseOneNorm (entrywisePow c (blockW (Fin 2) DiscreteQuarterFin6))) ^ 2 *
+          (entrywiseOneNorm (entrywisePow c (-blockW (Fin 2) DiscreteQuarterFin6))) ^ 2 =
+      f c := by
+    intro c hc
+    rw [hcard, maxDiam_finTwo_quarterFin6, entrywiseOneNorm_pow_blockW_quarterFin6 hc,
+      entrywiseOneNorm_pow_neg_blockW_quarterFin6 hc, Real.rpow_one, Real.rpow_neg hc.le,
+      Real.rpow_one]
+  have hf16 : 0 < f 16 := by
+    have h16_4 : (16 : ℝ) ^ (1 / 4 : ℝ) = 2 := by
+      rw [show (16 : ℝ) = (2 : ℝ) ^ (4 : ℕ) by norm_num, ← Real.rpow_natCast,
+        ← Real.rpow_mul zero_le_two]
+      norm_num
+    have h16_neg4 : (16 : ℝ) ^ (-(1 / 4 : ℝ)) = 2⁻¹ := by
+      rw [Real.rpow_neg (by norm_num), h16_4]
+    dsimp [f]
+    rw [h16_4, h16_neg4]
     nlinarith
-  have hsqrt_zero :
-      Real.sqrt (16 * ((Fintype.card (Fin 2 ⊕ Fin 2) : ℝ) ^ 4) +
-        ((100 : ℝ) ^ maxDiam (Fin 2) (Fin 2) +
-          (100 : ℝ) ^ (-maxDiam (Fin 2) (Fin 2)) - 2) *
-          nonconvCoeff (Fin 2) (Fin 2) -
-        (16 / ((Fintype.card (Fin 2 ⊕ Fin 2) : ℝ) ^ 4)) *
-          (entrywiseOneNorm (entrywisePow (100 : ℝ) (blockW (Fin 2) (Fin 2)))) ^ 2 *
-          (entrywiseOneNorm (entrywisePow (100 : ℝ) (-blockW (Fin 2) (Fin 2)))) ^ 2) = 0 :=
-    Real.sqrt_eq_zero_of_nonpos hrad_neg.le
-  rw [hsqrt_zero, zero_div] at heq
-  have hhalf_pos : 0 < 1 / 2 - α := sub_pos.mpr hα.2
-  have hα_zero : α = 0 := by
-    have hmul := (div_eq_zero_iff.mp heq).resolve_right hhalf_pos.ne'
-    linarith
-  rw [hα_zero]
-  linarith [nconv_finTwo_hundred_gt_quarter]
+  have hf256 : f 256 < 0 := by
+    have h256_4 : (256 : ℝ) ^ (1 / 4 : ℝ) = 4 := by
+      rw [show (256 : ℝ) = (4 : ℝ) ^ (4 : ℕ) by norm_num, ← Real.rpow_natCast,
+        ← Real.rpow_mul (by norm_num)]
+      norm_num
+    have h256_neg4 : (256 : ℝ) ^ (-(1 / 4 : ℝ)) = 4⁻¹ := by
+      rw [Real.rpow_neg (by norm_num), h256_4]
+    dsimp [f]
+    rw [h256_4, h256_neg4]
+    nlinarith
+  have hcont : ContinuousOn f (Set.Icc (16 : ℝ) 256) := by
+    have hne : ∀ c ∈ Set.Icc (16 : ℝ) 256, c ≠ 0 := fun c hc ↦ by linarith [hc.1]
+    refine ContinuousOn.sub ?_ ?_
+    · refine ContinuousOn.add continuousOn_const ?_
+      refine ContinuousOn.mul ?_ continuousOn_const
+      exact (continuousOn_id.add (continuousOn_id.inv₀ hne)).sub continuousOn_const
+    · refine ContinuousOn.mul (ContinuousOn.mul continuousOn_const ?_) ?_
+      · refine ContinuousOn.pow ?_ 2
+        refine ContinuousOn.add (ContinuousOn.add (continuousOn_const.mul continuousOn_id) ?_)
+          continuousOn_const
+        exact continuousOn_const.mul (continuousOn_id.rpow_const fun c hc ↦ Or.inl (hne c hc))
+      · refine ContinuousOn.pow ?_ 2
+        refine ContinuousOn.add
+          (ContinuousOn.add (continuousOn_const.mul (continuousOn_id.inv₀ hne)) ?_)
+          continuousOn_const
+        exact continuousOn_const.mul (continuousOn_id.rpow_const fun c hc ↦ Or.inl (hne c hc))
+  obtain ⟨c, hc_mem, hc_root⟩ :=
+    intermediate_value_Icc' (by norm_num : (16 : ℝ) ≤ 256) hcont ⟨hf256.le, hf16.le⟩
+  have hc_one : 1 ≤ c := by linarith [hc_mem.1]
+  have hc_pos : 0 < c := by linarith [hc_mem.1]
+  have hrad_zero := (hf_eq hc_pos).trans hc_root
+  refine ⟨c, 0, hc_one, by simp [maxDiam_finTwo_quarterFin6], hrad_zero.ge, ?_, ?_, ?_⟩
+  · exact ⟨le_rfl, by norm_num⟩
+  · rw [hrad_zero, Real.sqrt_zero, zero_div]
+    norm_num
+  · have hneg_pos : 0 < negEigSum (Fin 2) DiscreteQuarterFin6 c := by
+      have h := negEigSum_finTwo_ge_of DiscreteQuarterFin6 c
+      have hcc : 0 < c + c⁻¹ - 2 := by
+        have hsq : 0 < (c - 1) ^ 2 := sq_pos_of_pos (by linarith [hc_mem.1])
+        have hdiv : c + c⁻¹ - 2 = (c - 1) ^ 2 / c := by
+          field_simp [hc_pos.ne']
+          ring
+        rw [hdiv]
+        exact div_pos hsq hc_pos
+      linarith
+    rw [nconv_eq_negEigSum (X := Fin 2) (Y := DiscreteQuarterFin6) hc_pos]
+    have hden : 0 < 2 * negEigSum (Fin 2) DiscreteQuarterFin6 c +
+        8 * ((Fintype.card (Fin 2 ⊕ DiscreteQuarterFin6) : ℝ) ^ 2) := by
+      positivity
+    exact div_pos hneg_pos hden
 
 /-- **Corrected Theorem 4 (`sections/A_proofs.tex` line 195) on $X = \mathrm{Fin}\,2, Y =
 \mathrm{Fin}\,2$ at $c = 100$**: restoring the factor of $2$ in the exponent $2d_{\max}$ makes
 the radicand strictly positive and produces a valid $\alpha \in [0, 1/2)$ with
 $\mathrm{nconv}(\sigma_{100}) \le \alpha$. -/
 theorem corrected_thm_nonconvexity_finTwo_hundred :
+    0 < 16 * ((Fintype.card (Fin 2 ⊕ Fin 2) : ℝ) ^ 4) +
+      ((100 : ℝ) ^ (2 * maxDiam (Fin 2) (Fin 2)) +
+        (100 : ℝ) ^ (-(2 * maxDiam (Fin 2) (Fin 2))) - 2) *
+        nonconvCoeff (Fin 2) (Fin 2) -
+      (16 / ((Fintype.card (Fin 2 ⊕ Fin 2) : ℝ) ^ 4)) *
+        (entrywiseOneNorm (entrywisePow (100 : ℝ) (blockW (Fin 2) (Fin 2)))) ^ 2 *
+        (entrywiseOneNorm (entrywisePow (100 : ℝ) (-blockW (Fin 2) (Fin 2)))) ^ 2 ∧
     ∃ α ∈ Set.Ico (0 : ℝ) (1 / 2),
       (2 * α / (1 / 2 - α) =
         Real.sqrt (16 * ((Fintype.card (Fin 2 ⊕ Fin 2) : ℝ) ^ 4) +
@@ -637,7 +1021,7 @@ theorem corrected_thm_nonconvexity_finTwo_hundred :
     rw [h1, h2]
     dsimp [r]
     field_simp [hcard, show r + 2 ≠ 0 by linarith]
-  refine ⟨α, hα_mem, heq, ?_⟩
+  refine ⟨hD_pos, α, hα_mem, heq, ?_⟩
   exact nconv_le_of_eq (by simp [maxDiam_finTwo_finTwo]) hα_mem (by norm_num) heq
 
 end CentroidAndDiscreteFinTwo

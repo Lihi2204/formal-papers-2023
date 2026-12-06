@@ -64,15 +64,15 @@ Enrique Macías-Virgós and Reihaneh Mehrabi, *Relative De Rham cohomology in di
 ## Source correspondence
 
 * `arXiv:2306.06478v1` (`main.tex`):
-  Section 5, Section 6 (`\label{CUP1-DEF}`, well-definedness proposition),
-  Section 7, Section 9 (first half of the subduction vanishing theorem).
+  Section 5, Section 6 (Definition 6.1, well-definedness Proposition 6.2),
+  Section 7, Section 9 (first half of Theorem 9.7).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -89,7 +89,7 @@ variable {U X : Type*} [DiffeologicalSpace U] [DiffeologicalSpace X]
 
 /-- The submodule $\Omega^k(X, \alpha) = \ker \alpha^*$ of real differential `k`-forms on `X` whose
 pullback along a smooth map `α : U → X` vanishes. -/
-def firstRelForms (k : ℕ) (α : U → X) (hα : DSmooth α) :
+@[expose] def firstRelForms (k : ℕ) (α : U → X) (hα : DSmooth α) :
     Submodule ℝ (RealDifferentialForm k X) :=
   LinearMap.ker (DifferentialForm.pullback hα)
 
@@ -117,7 +117,7 @@ theorem castDeg_mem_firstRelForms {k l : ℕ} (h : k = l) {α : U → X} {hα : 
 
 /-- Canonical `ℝ`-linear equivalence transporting first relative forms across a degree equality
 `h : k = l`. -/
-def firstRelCastDeg {k l : ℕ} (h : k = l) (α : U → X) (hα : DSmooth α) :
+@[expose] def firstRelCastDeg {k l : ℕ} (h : k = l) (α : U → X) (hα : DSmooth α) :
     firstRelForms k α hα ≃ₗ[ℝ] firstRelForms l α hα :=
   h ▸ LinearEquiv.refl ℝ (firstRelForms k α hα)
 
@@ -144,7 +144,7 @@ def firstRelCastDeg {k l : ℕ} (h : k = l) (α : U → X) (hα : DSmooth α) :
 
 /-- Exterior derivative restricted to the first relative De Rham complex
 $\Omega^k(X, \alpha) \to_{\mathbb{R}} \Omega^{k+1}(X, \alpha)$. -/
-def firstRelExtDeriv (k : ℕ) (α : U → X) (hα : DSmooth α) :
+@[expose] def firstRelExtDeriv (k : ℕ) (α : U → X) (hα : DSmooth α) :
     firstRelForms k α hα →ₗ[ℝ] firstRelForms (k + 1) α hα :=
   LinearMap.codRestrict (firstRelForms (k + 1) α hα)
     (DifferentialForm.extDeriv.comp (firstRelForms k α hα).subtype)
@@ -176,14 +176,14 @@ theorem firstRelExtDeriv_firstRelCastDeg {k l : ℕ} (h : k = l) (α : U → X) 
 
 /-- Closed `k`-forms (relative `k`-cocycles) in the first relative De Rham complex
 $\Omega^\bullet(X, \alpha)$. -/
-def firstRelClosedForms (k : ℕ) (α : U → X) (hα : DSmooth α) :
+@[expose] def firstRelClosedForms (k : ℕ) (α : U → X) (hα : DSmooth α) :
     Submodule ℝ (firstRelForms k α hα) :=
   LinearMap.ker (firstRelExtDeriv k α hα)
 
 /-- Exact `k`-forms (relative `k`-coboundaries) in the first relative De Rham complex
 $\Omega^\bullet(X, \alpha)$: `⊥` in degree `0` and `range (firstRelExtDeriv k α hα)` in degree
 `k + 1`. -/
-def firstRelExactForms : (k : ℕ) → {U X : Type*} → [DiffeologicalSpace U] →
+@[expose] def firstRelExactForms : (k : ℕ) → {U X : Type*} → [DiffeologicalSpace U] →
     [DiffeologicalSpace X] → (α : U → X) → (hα : DSmooth α) →
     Submodule ℝ (firstRelForms k α hα)
   | 0, _, _, _, _, _, _ => ⊥
@@ -258,7 +258,7 @@ theorem firstRelCastDeg_mem_closedForms {k l : ℕ} (h : k = l) {α : U → X} {
 /-- The `k`-th first relative De Rham cohomology space $H^k(X, \alpha)$ of a smooth map
 $\alpha : U \to X$, defined as the cohomology of the kernel complex
 $(\Omega^\bullet(X, \alpha), d)$. -/
-def FirstRelCohomology (k : ℕ) (α : U → X) (hα : DSmooth α) : Type _ :=
+@[expose] def FirstRelCohomology (k : ℕ) (α : U → X) (hα : DSmooth α) : Type _ :=
   firstRelClosedForms k α hα ⧸
     (firstRelExactForms k α hα).comap (firstRelClosedForms k α hα).subtype
 
@@ -276,7 +276,7 @@ instance instModuleFirstRelCohomology {k : ℕ} {α : U → X} {hα : DSmooth α
 
 /-- Canonical quotient map sending a closed relative `k`-form to its class in
 `FirstRelCohomology k α hα`. -/
-def firstRelCohomMk (k : ℕ) (α : U → X) (hα : DSmooth α) :
+@[expose] def firstRelCohomMk (k : ℕ) (α : U → X) (hα : DSmooth α) :
     firstRelClosedForms k α hα →ₗ[ℝ] FirstRelCohomology k α hα :=
   Submodule.mkQ ((firstRelExactForms k α hα).comap (firstRelClosedForms k α hα).subtype)
 
@@ -300,7 +300,7 @@ theorem firstRelCohomMk_eq_mk_iff {k : ℕ} {α : U → X} {hα : DSmooth α}
 
 /-- Canonical `ℝ`-linear equivalence transporting first relative cohomology classes across a degree
 equality `h : k = l`. -/
-def firstRelCohomCastDeg {k l : ℕ} (h : k = l) (α : U → X) (hα : DSmooth α) :
+@[expose] def firstRelCohomCastDeg {k l : ℕ} (h : k = l) (α : U → X) (hα : DSmooth α) :
     FirstRelCohomology k α hα ≃ₗ[ℝ] FirstRelCohomology l α hα :=
   h ▸ LinearEquiv.refl ℝ (FirstRelCohomology k α hα)
 
@@ -329,7 +329,7 @@ def firstRelCohomCastDeg {k l : ℕ} (h : k = l) (α : U → X) (hα : DSmooth �
 
 /-- Canonical `ℝ`-linear map $H^k(X, \alpha) \to H^k_{\mathrm{dR}}(X)$ induced by the inclusion
 $\Omega^\bullet(X, \alpha) \hookrightarrow \Omega^\bullet(X)$. -/
-def firstRelToAbs (k : ℕ) (α : U → X) (hα : DSmooth α) :
+@[expose] def firstRelToAbs (k : ℕ) (α : U → X) (hα : DSmooth α) :
     FirstRelCohomology k α hα →ₗ[ℝ] RealDeRhamCohomology k X :=
   Submodule.mapQ
     ((firstRelExactForms k α hα).comap (firstRelClosedForms k α hα).subtype)
@@ -370,7 +370,7 @@ theorem firstRelForms_eq_of_diffeo {V : Type*} [DiffeologicalSpace V] {k : ℕ}
 
 /-- Canonical `ℝ`-linear equivalence `firstRelForms k α hα ≃ₗ[ℝ] firstRelForms k β hβ` induced by a
 diffeomorphism `e : U ≃ᵈ V` over `X`. -/
-def firstRelFormsEquivOfDiffeo {V : Type*} [DiffeologicalSpace V] {k : ℕ}
+@[expose] def firstRelFormsEquivOfDiffeo {V : Type*} [DiffeologicalSpace V] {k : ℕ}
     (e : U ≃ᵈ V) {α : U → X} {β : V → X} (hα : DSmooth α) (hβ : DSmooth β) (he : β ∘ e = α) :
     firstRelForms k α hα ≃ₗ[ℝ] firstRelForms k β hβ :=
   LinearEquiv.ofEq _ _ (firstRelForms_eq_of_diffeo e hα hβ he)
@@ -409,7 +409,7 @@ theorem firstRelFormsEquivOfDiffeo_mem_exact {V : Type*} [DiffeologicalSpace V] 
 
 /-- Canonical `ℝ`-linear equivalence `firstRelClosedForms k α hα ≃ₗ[ℝ] firstRelClosedForms k β hβ`
 induced by a diffeomorphism `e : U ≃ᵈ V` over `X`. -/
-def firstRelClosedEquivOfDiffeo {V : Type*} [DiffeologicalSpace V] {k : ℕ}
+@[expose] def firstRelClosedEquivOfDiffeo {V : Type*} [DiffeologicalSpace V] {k : ℕ}
     (e : U ≃ᵈ V) {α : U → X} {β : V → X} (hα : DSmooth α) (hβ : DSmooth β) (he : β ∘ e = α) :
     firstRelClosedForms k α hα ≃ₗ[ℝ] firstRelClosedForms k β hβ where
   toFun ω := ⟨firstRelFormsEquivOfDiffeo e hα hβ he ω.1,
@@ -424,7 +424,7 @@ def firstRelClosedEquivOfDiffeo {V : Type*} [DiffeologicalSpace V] {k : ℕ}
 
 /-- Diffeomorphism invariance of first relative De Rham cohomology over `X`: if `e : U ≃ᵈ V`
 satisfies `β ∘ e = α`, then `FirstRelCohomology k α hα ≃ₗ[ℝ] FirstRelCohomology k β hβ`. -/
-def firstRelCohomEquivOfDiffeo {V : Type*} [DiffeologicalSpace V] {k : ℕ}
+@[expose] def firstRelCohomEquivOfDiffeo {V : Type*} [DiffeologicalSpace V] {k : ℕ}
     (e : U ≃ᵈ V) {α : U → X} {β : V → X} (hα : DSmooth α) (hβ : DSmooth β) (he : β ∘ e = α) :
     FirstRelCohomology k α hα ≃ₗ[ℝ] FirstRelCohomology k β hβ :=
   { Submodule.mapQ
@@ -659,7 +659,7 @@ theorem wedge_mem_firstRelExactForms_right {r s : ℕ}
 /-- **First relative cup product**
 $\smile : H^r(X, \alpha) \to_{\mathbb{R}} H^s(X, \beta) \to_{\mathbb{R}} H^{r+s}(X, \alpha * \beta)$
 induced by the exterior product of differential forms on $X$. -/
-def firstRelCup (r s : ℕ) (α : U → X) (β : V → X) (hα : DSmooth α) (hβ : DSmooth β) :
+@[expose] def firstRelCup (r s : ℕ) (α : U → X) (β : V → X) (hα : DSmooth α) (hβ : DSmooth β) :
     FirstRelCohomology r α hα →ₗ[ℝ] FirstRelCohomology s β hβ →ₗ[ℝ]
       FirstRelCohomology (r + s) (joinMap α β) (dSmooth_joinMap hα hβ) :=
   Submodule.liftQ
@@ -795,7 +795,7 @@ theorem subsingleton_firstRelCohomology_iterJoin_of_isGeneratingFamily {n : ℕ}
 
 /-- Left-associated sum of `n + 1` degrees `deg : Fin (n + 1) → ℕ`, matching the recursive
 parenthesization of `IterJoin`. -/
-def iterDeg : ∀ {n : ℕ}, (Fin (n + 1) → ℕ) → ℕ
+@[expose] def iterDeg : ∀ {n : ℕ}, (Fin (n + 1) → ℕ) → ℕ
   | 0, d => d 0
   | n + 1, d => iterDeg (fun i : Fin (n + 1) ↦ d i.castSucc) + d (Fin.last (n + 1))
 
@@ -808,7 +808,7 @@ theorem iterDeg_eq_sum : ∀ {n : ℕ} (deg : Fin (n + 1) → ℕ), iterDeg deg 
 
 /-- Iterated left-associated absolute cup product of `n + 1` real De Rham cohomology classes on
 `X`. -/
-def iterAbsCup : ∀ {n : ℕ} {deg : Fin (n + 1) → ℕ},
+@[expose] def iterAbsCup : ∀ {n : ℕ} {deg : Fin (n + 1) → ℕ},
     (∀ i, RealDeRhamCohomology (deg i) X) → RealDeRhamCohomology (iterDeg deg) X
   | 0, _, c => c 0
   | n + 1, deg, c =>
@@ -818,7 +818,7 @@ def iterAbsCup : ∀ {n : ℕ} {deg : Fin (n + 1) → ℕ},
 
 /-- Iterated left-associated first relative cup product of `n + 1` relative classes, landing in the
 first relative cohomology of the iterated binary join `iterJoinMap α`. -/
-def iterFirstRelCup :
+@[expose] def iterFirstRelCup :
     ∀ {n : ℕ} {U : Fin (n + 1) → Type u} [∀ i, DiffeologicalSpace (U i)]
       {α : ∀ i, U i → X} (hα : ∀ i, DSmooth (α i)) {deg : Fin (n + 1) → ℕ},
       (∀ i, FirstRelCohomology (deg i) (α i) (hα i)) →

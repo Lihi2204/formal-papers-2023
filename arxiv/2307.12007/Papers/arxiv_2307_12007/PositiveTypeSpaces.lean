@@ -24,8 +24,8 @@ import Mathlib.Topology.MetricSpace.Equicontinuity
 /-!
 # Positive-Type Function Spaces $V(G)$, $V^1(G)$, and Riemann–Lebesgue Density
 
-This module formalizes the positive-type function spaces $V(G)$ and $V^1(G)$ entering Theorem 1
-(`\label{thm1}`, `main.tex` lines 278–283) of Subham De, *Meromorphic Continuation Of Global Zeta
+This module formalizes the positive-type function spaces $V(G)$ and $V^1(G)$ entering Theorem 1.3.3
+(`main.tex` lines 278–283) of Subham De, *Meromorphic Continuation Of Global Zeta
 Function For Number Fields* (`arXiv:2307.12007v1`), together with the Riemann–Lebesgue lemma and
 Stone–Weierstrass density of $\{ \hat{a} \mid a \in C_c(G_0, \mathbb{C}) \}$ in
 $C_0(\widehat{G_0}, \mathbb{C})$ used in `Papers.arxiv_2307_12007.FourierInversion`.
@@ -49,7 +49,7 @@ $C_0(\widehat{G_0}, \mathbb{C})$ used in `Papers.arxiv_2307_12007.FourierInversi
 ## Source correspondence
 
 * Section 1.3 (`arXiv:2307.12007v1`, lines 278–283):
-  - `\label{thm1}` (line 279): `positiveTypeSubmodule`, `positiveTypeL1Submodule`,
+  - Theorem 1.3.3 (line 279): `positiveTypeSubmodule`, `positiveTypeL1Submodule`,
     `continuous_of_mem_positiveTypeSubmodule`, `selfConv_mem_positiveTypeL1Submodule`.
 -/
 
@@ -69,8 +69,9 @@ attribute [local instance] Classical.propDecidable
 section PositiveTypeSpaces
 
 /-- The space $V(G_0)$ of complex linear combinations of continuous functions of positive type on
-a topological abelian group `G₀` (`\label{thm1}`, `main.tex` line 279). -/
-@[expose] def positiveTypeSubmodule (G₀ : Type*) [CommGroup G₀] [TopologicalSpace G₀] :
+a topological abelian group `G₀` (Theorem 1.3.3, `main.tex` line 279). -/
+@[expose, nolint defsWithUnderscore]
+def positiveTypeSubmodule (G₀ : Type*) [CommGroup G₀] [TopologicalSpace G₀] :
     Submodule ℂ (G₀ → ℂ) :=
   Submodule.span ℂ {φ : G₀ → ℂ | Continuous φ ∧ PontryaginDual.IsPositiveDefiniteMul φ}
 
@@ -86,8 +87,9 @@ theorem continuous_of_mem_positiveTypeSubmodule {G₀ : Type*} [CommGroup G₀] 
     (fun _ _ _ _ ha hb ↦ ha.add hb) (fun c _ _ ha ↦ continuous_const.mul ha) hf
 
 /-- The space $V^1(G_0) = V(G_0) \cap L^1(G_0, \mu_0)$ of integrable functions in the complex span
-of continuous functions of positive type (`\label{thm1}`, `main.tex` line 279). -/
-@[expose] def positiveTypeL1Submodule (G₀ : Type*) [CommGroup G₀] [TopologicalSpace G₀]
+of continuous functions of positive type (Theorem 1.3.3, `main.tex` line 279). -/
+@[expose, nolint defsWithUnderscore]
+def positiveTypeL1Submodule (G₀ : Type*) [CommGroup G₀] [TopologicalSpace G₀]
     [MeasurableSpace G₀] (μ₀ : Measure G₀) : Submodule ℂ (G₀ → ℂ) where
   carrier := {f : G₀ → ℂ | f ∈ positiveTypeSubmodule G₀ ∧ Integrable f μ₀}
   zero_mem' := ⟨(positiveTypeSubmodule G₀).zero_mem, integrable_zero G₀ ℂ μ₀⟩
@@ -336,6 +338,7 @@ private lemma tendsto_cocompact_l1FourierTransform_cc (μ₀ : Measure G₀) [μ
 
 /-- The $L^1$ Fourier transform of `a : CompactlySupportedContinuousMap G₀ ℂ` viewed as an element
 of `C₀(PontryaginDual G₀, ℂ)`. -/
+@[nolint defsWithUnderscore]
 def l1FourierTransformC0 (μ₀ : Measure G₀) [μ₀.IsHaarMeasure] [μ₀.Regular]
     (a : CompactlySupportedContinuousMap G₀ ℂ) : C₀(PontryaginDual G₀, ℂ) where
   toFun := l1FourierTransform μ₀ a
@@ -401,6 +404,7 @@ private lemma l1FourierTransform_ccStar (μ₀ : Measure G₀) [μ₀.IsHaarMeas
 
 /-- Compactly supported group convolution $(a * b)(x) = \int_{G_0} a(xy)\,b(y^{-1})\,d\mu_0(y)$
 for `a b : CompactlySupportedContinuousMap G₀ ℂ`. -/
+@[nolint defsWithUnderscore]
 def ccConv (μ₀ : Measure G₀) [μ₀.IsHaarMeasure]
     (a b : CompactlySupportedContinuousMap G₀ ℂ) : CompactlySupportedContinuousMap G₀ ℂ where
   toFun x := ∫ y : G₀, a (x * y) * star (ccStar b y) ∂μ₀

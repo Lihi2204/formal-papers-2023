@@ -154,12 +154,14 @@ end Helpers
 section ConstrainedLASSO
 
 /-- The LASSO objective `(1 / 2) * ‖A x - y‖₂² + ρ * ‖x‖₁` (Section 4.3). -/
+@[nolint defsWithUnderscore]
 noncomputable def lassoFun {p n : ℕ} (A : Matrix (Fin p) (Fin n) ℝ)
     (y : EuclideanSpace ℝ (Fin p)) (ρ : ℝ) (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   (1 / 2 : ℝ) * ‖euclidMulVec A x - y‖ ^ 2 + ρ * ∑ i : Fin n, |x i|
 
 /-- Explicit $C^d$ abs-smooth form on `EuclideanSpace ℝ (Fin n)` with `n + n` switching variables
 `z_{inl i} = x_i` and `z_{inr i} = |z_{inl i}|` representing `lassoFun A y ρ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def lassoForm (d : ℕ) {p n : ℕ} (A : Matrix (Fin p) (Fin n) ℝ)
     (y : EuclideanSpace ℝ (Fin p)) (ρ : ℝ) : AbsSmoothForm d n (n + n) where
   switchFun q :=
@@ -259,6 +261,7 @@ theorem isAbsSmooth_lassoFun {d p n : ℕ} (hd : 1 ≤ d) (A : Matrix (Fin p) (F
 
 /-- Closed-form incremental abs-linearization `Δf(x̄; Δx)` of the LASSO objective
 (Section 4.3). -/
+@[nolint defsWithUnderscore]
 noncomputable def lassoAbsLinearize {p n : ℕ} (A : Matrix (Fin p) (Fin n) ℝ)
     (y : EuclideanSpace ℝ (Fin p)) (ρ : ℝ)
     (xBar dx : EuclideanSpace ℝ (Fin n)) : ℝ :=
@@ -520,6 +523,7 @@ section NonVacuity
 
 /-- Symmetric bound-constrained hypercube `{x ∈ ℝ^n | ∀ i, -B ≤ x_i ≤ B}` (Section 4.3,
 line 1692). -/
+@[nolint defsWithUnderscore]
 def boxConstraint (n : ℕ) (B : ℝ) : Set (EuclideanSpace ℝ (Fin n)) :=
   {x | ∀ i : Fin n, x i ∈ Set.Icc (-B) B}
 

@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matilde Lalin, Anwesh Ray, "On the
-   distribution of eigenvalues in families of Cayley graphs", arXiv:2303.11822,
+   distribution of eigenvalues in families of Cayley graphs", arXiv:2303.11822v2,
    https://arxiv.org/abs/2303.11822, DOI: https://doi.org/10.1007/s40879-024-00763-z. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -69,7 +69,7 @@ Documents and refutes three Section 2.1 conventions on genuine Cayley graphs:
    has `λ_1 = λ_2 = -1`, set-spectrum size `2 ≠ 3`, and set-product `h_X` degree `4 ≠ 6`).
 -/
 
-@[expose] public section
+public section
 
 open Finset Function
 open scoped BigOperators Graph Matrix Polynomial
@@ -83,6 +83,7 @@ section CayleyMultigraph
 /-- The undirected Cayley multigraph on `ZMod n` associated to a symmetric subset `S`
 (`∀ s ∈ S, -s ∈ S`), with edges modeled as unordered pairs `Sym2 (ZMod n)` so that `0 ∈ S`
 yields one undirected self-loop at each vertex. -/
+@[expose, nolint defsWithUnderscore]
 def cayleyGraph (n : ℕ) (S : Finset (ZMod n)) (hS : ∀ s ∈ S, -s ∈ S) :
     Graph (ZMod n) (Sym2 (ZMod n)) where
   vertexSet := Set.univ
@@ -202,6 +203,7 @@ section AdjacencyAndSpectrum
 
 /-- The adjacency matrix of the Cayley graph `(ZMod n, S)` over `R`, with `(x, y)`-entry `1`
 if `x - y ∈ S` and `0` otherwise (counting each undirected loop at `x` once). -/
+@[expose, nolint defsWithUnderscore]
 def cayleyAdjMatrix (n : ℕ) (S : Finset (ZMod n)) (R : Type*) [Zero R] [One R] :
     Matrix (ZMod n) (ZMod n) R :=
   Matrix.of fun x y ↦ if x - y ∈ S then 1 else 0
@@ -241,6 +243,7 @@ theorem isHermitian_cayleyAdjMatrix (n : ℕ) (S : Finset (ZMod n)) (hS : ∀ s 
 
 /-- The spectrum multiset `Sp(X)` of the Cayley graph `(ZMod n, S)`, given by the roots of
 the characteristic polynomial of `cayleyAdjMatrix n S ℝ` counted with multiplicity. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def cayleySpectrum (n : ℕ) [NeZero n] (S : Finset (ZMod n)) : Multiset ℝ :=
   (cayleyAdjMatrix n S ℝ).charpoly.roots
 
@@ -249,6 +252,7 @@ lemma cayleySpectrum_def (n : ℕ) [NeZero n] (S : Finset (ZMod n)) :
     cayleySpectrum n S = (cayleyAdjMatrix n S ℝ).charpoly.roots := rfl
 
 /-- Complex additive character `χ_m : ZMod n → ℂ` sending `x` to `exp(2π i m x / n)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def cayleyChar (n : ℕ) [NeZero n] (m : ZMod n) : AddChar (ZMod n) ℂ :=
   AddChar.circleEquivComplex (AddChar.zmod n m)
 
@@ -280,6 +284,7 @@ theorem cayleyChar_re (n : ℕ) [NeZero n] (m x : ZMod n) :
   rw [harg, Complex.exp_ofReal_mul_I_re]
 
 /-- Character eigenvalue `λ_m(X) = ∑ s ∈ S, cos(2π m s / n)` associated to `cayleyChar n m`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def cayleyEig (n : ℕ) (S : Finset (ZMod n)) (m : ZMod n) : ℝ :=
   ∑ s ∈ S, Real.cos (2 * Real.pi * (m.val : ℝ) * (s.val : ℝ) / (n : ℝ))
 
@@ -573,7 +578,7 @@ section SlicesAndParameterization
 
 /-- The finite set `A_k(n)` of strictly increasing integer tuples
 `1 ≤ a₀ < ... < a_{k-1} ≤ (n - 1) / 2`. -/
-def orderedTuples (n k : ℕ) : Finset (Fin k → ℕ) :=
+@[expose, nolint defsWithUnderscore] def orderedTuples (n k : ℕ) : Finset (Fin k → ℕ) :=
   (Fintype.piFinset fun _ : Fin k ↦ Finset.Icc 1 ((n - 1) / 2)).filter StrictMono
 
 /-- Definitional unfolding of `orderedTuples`. -/
@@ -619,6 +624,7 @@ theorem card_orderedTuples (n k : ℕ) :
         exact ⟨i, congrArg Subtype.val hi⟩⟩
 
 /-- Symmetric `r`-element subsets of `ZMod n`. -/
+@[expose, nolint defsWithUnderscore]
 def symmSubsets (n r : ℕ) [NeZero n] : Finset (Finset (ZMod n)) :=
   Finset.univ.filter fun S ↦ S.card = r ∧ ∀ s ∈ S, -s ∈ S
 
@@ -634,6 +640,7 @@ theorem mem_symmSubsets_iff (n r : ℕ) [NeZero n] (S : Finset (ZMod n)) :
 
 /-- The symmetric generating set `S_{\vec{a}} \subseteq \mathbb{Z}/n\mathbb{Z}` of cardinality `r`
 associated to a tuple `a : Fin (r / 2) → ℕ` (including `0` iff `Odd r`). -/
+@[expose, nolint defsWithUnderscore]
 def symmSubsetOfTuple (n r : ℕ) (a : Fin (r / 2) → ℕ) : Finset (ZMod n) :=
   let base := (Finset.univ.image fun i ↦ (a i : ZMod n)) ∪
     (Finset.univ.image fun i ↦ -(a i : ZMod n))
@@ -899,7 +906,7 @@ theorem card_symmSubsets {n r : ℕ} [NeZero n] (hodd : Odd n) :
   exact ((bijOn_symmSubsetOfTuple hodd).finsetCard_eq).symm
 
 /-- The cosine half-eigenvalue sum `τ_m(a) = ∑ i, cos(2π m a_i / n)`. -/
-noncomputable def tauSum (n k m : ℕ) (a : Fin k → ℕ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def tauSum (n k m : ℕ) (a : Fin k → ℕ) : ℝ :=
   ∑ i : Fin k, Real.cos (2 * Real.pi * (m : ℝ) * (a i : ℝ) / (n : ℝ))
 
 /-- Definitional unfolding of `tauSum`. -/
@@ -907,6 +914,7 @@ lemma tauSum_def (n k m : ℕ) (a : Fin k → ℕ) :
     tauSum n k m a = ∑ i : Fin k, Real.cos (2 * Real.pi * (m : ℝ) * (a i : ℝ) / (n : ℝ)) := rfl
 
 /-- The Cayley graph eigenvalue `λ_m(a)` (`2 τ_m(a)` for even `r`, `1 + 2 τ_m(a)` for odd `r`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def lambdaEig (r n k m : ℕ) (a : Fin k → ℕ) : ℝ :=
   if Even r then 2 * tauSum n k m a else 1 + 2 * tauSum n k m a
 
@@ -1049,6 +1057,7 @@ theorem cayleyEig_symmSubsetOfTuple {n r : ℕ} [NeZero n] (hodd : Odd n)
 
 /-- The affine shift of `[a, b]` sending `λ_m` to `τ_m`: `[a / 2, b / 2]` when `r` is even and
 `[(a - 1) / 2, (b - 1) / 2]` when `r` is odd. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def halfShiftInterval (r : ℕ) (a b : ℝ) : Set ℝ :=
   if Even r then Set.Icc (a / 2) (b / 2) else Set.Icc ((a - 1) / 2) ((b - 1) / 2)
 
@@ -1064,20 +1073,21 @@ theorem lambdaEig_mem_Icc_iff (r n k m : ℕ) (t : Fin k → ℕ) (a b : ℝ) :
   split_ifs <;> simp only [Set.mem_Icc] <;> constructor <;> intro h <;> constructor <;> linarith
 
 /-- The `m`-slice `S(n, k, m)`, identified with `orderedTuples n k`. -/
-def sliceSet (n k _m : ℕ) : Finset (Fin k → ℕ) :=
+@[expose, nolint defsWithUnderscore] def sliceSet (n k _m : ℕ) : Finset (Fin k → ℕ) :=
   orderedTuples n k
 
 /-- Definitional unfolding of `sliceSet`. -/
 lemma sliceSet_def (n k m : ℕ) : sliceSet n k m = orderedTuples n k := rfl
 
 /-- The total parameter set `S(n, k) = A_k(n) × [0, n - 1]`. -/
-def allSlices (n k : ℕ) : Finset ((Fin k → ℕ) × ℕ) :=
+@[expose, nolint defsWithUnderscore] def allSlices (n k : ℕ) : Finset ((Fin k → ℕ) × ℕ) :=
   orderedTuples n k ×ˢ Finset.range n
 
 /-- Definitional unfolding of `allSlices`. -/
 lemma allSlices_def (n k : ℕ) : allSlices n k = orderedTuples n k ×ˢ Finset.range n := rfl
 
 /-- The `m`-slice subset `S_I(n, k, m)` where `tauSum n k m a ∈ I`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def sliceIntervalSet (n k m : ℕ) (I : Set ℝ) : Finset (Fin k → ℕ) :=
   let _ := Classical.decPred (· ∈ I)
   (orderedTuples n k).filter fun a ↦ tauSum n k m a ∈ I
@@ -1096,6 +1106,7 @@ theorem mem_sliceIntervalSet_iff (n k m : ℕ) (I : Set ℝ) (a : Fin k → ℕ)
   simp [sliceIntervalSet_def]
 
 /-- The union `S_I(n, k)` of all `m`-slices `S_I(n, k, m)` for `0 ≤ m < n`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def allSlicesIntervalSet (n k : ℕ) (I : Set ℝ) : Finset ((Fin k → ℕ) × ℕ) :=
   let _ := Classical.decPred (· ∈ I)
   (allSlices n k).filter fun p ↦ tauSum n k p.2 p.1 ∈ I
@@ -1145,7 +1156,7 @@ theorem card_allSlicesIntervalSet_eq_sum (n k : ℕ) (I : Set ℝ) :
       rfl⟩
 
 /-- The empirical probability `Prob_I(n, k) = #S_I(n, k) / #S(n, k)`. -/
-noncomputable def probInterval (n k : ℕ) (I : Set ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def probInterval (n k : ℕ) (I : Set ℝ) : ℝ :=
   ((allSlicesIntervalSet n k I).card : ℝ) / ((allSlices n k).card : ℝ)
 
 /-- Definitional unfolding of `probInterval`. -/
@@ -1154,7 +1165,7 @@ lemma probInterval_def (n k : ℕ) (I : Set ℝ) :
   rfl
 
 /-- The `m`-slice probability `Prob_I(n, k, m) = #S_I(n, k, m) / #S(n, k, m)`. -/
-noncomputable def probSlice (n k m : ℕ) (I : Set ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def probSlice (n k m : ℕ) (I : Set ℝ) : ℝ :=
   ((sliceIntervalSet n k m I).card : ℝ) / ((orderedTuples n k).card : ℝ)
 
 /-- Definitional unfolding of `probSlice`. -/
@@ -1247,6 +1258,7 @@ section Section2Errata
 
 /-- Adjacency matrix in which off-diagonal entries count edges between distinct vertices and
 diagonal entries are twice the number of undirected self-loops. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def cayleyDoubledLoopAdjMatrix (n : ℕ) (S : Finset (ZMod n)) (hS : ∀ s ∈ S, -s ∈ S)
     (R : Type*) [Mul R] [OfNat R 2] [NatCast R] :
     Matrix (ZMod n) (ZMod n) R :=

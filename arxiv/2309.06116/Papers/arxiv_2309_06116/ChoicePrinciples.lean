@@ -876,7 +876,7 @@ theorem satisfiesCountableUnionFinite_def (M : ZFClass.{u}) : SatisfiesCountable
     (∀ x ∈ M, CardLE M x ZFSet.omega.{u} → (∀ a ∈ x, Finite ↥a) →
       CardLE M (ZFSet.sUnion x) ZFSet.omega.{u}) := by rfl
 
-@[simp, grind =] theorem satisfiesCountableUnionFinite_iff : SatisfiesCountableUnionFinite M ↔
+@[grind =] theorem satisfiesCountableUnionFinite_iff : SatisfiesCountableUnionFinite M ↔
     ∀ x ∈ M, CardLE M x ZFSet.omega.{u} → (∀ a ∈ x, Finite ↥a) →
       CardLE M (ZFSet.sUnion x) ZFSet.omega.{u} := by rfl
 
@@ -1460,5 +1460,7 @@ theorem isZFDedekindFinite_zfRange_sUnion_of_not_exists_indexed_partial_choice
     IsZFDedekindFinite M (zfRange fam).sUnion :=
   isZFDedekindFinite_zfRange_sUnion_of_not_hasPartialChoiceFunc hM hfamM hfam hfin
     fun hp ↦ hno (indexed_partial_choice_of_hasPartialChoiceFunc hM hIM hfamM hfam hp)
+
+attribute [nolint defsWithUnderscore] SatisfiesCountableUnionFinite
 
 end Papers.arxiv_2309_06116

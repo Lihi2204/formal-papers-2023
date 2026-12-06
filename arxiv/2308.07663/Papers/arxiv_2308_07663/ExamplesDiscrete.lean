@@ -39,9 +39,8 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 ## Source correspondence
 
-- Equation (35) `\label{equ:perturbation_of_data}` (`bibliography.tex`, lines 1270–1276).
-- Example 20 `\label{example:1_three_coherent_sets}` & Table 1 `\label{Tab:sv_model_case}`
-  (`bibliography.tex`, lines 1390–1456).
+- Equation (35) (`bibliography.tex`, lines 1270–1276).
+- Example 20 & Table 1 (`bibliography.tex`, lines 1390–1456).
 -/
 
 public section

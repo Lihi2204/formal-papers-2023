@@ -135,8 +135,7 @@ noncomputable def metaAction {d N : ℕ} (η : Fin N → ℝ) (st : MetaExpertSt
 theorem metaAction_def {d N : ℕ} (η : Fin N → ℝ) (st : MetaExpertState d N) :
     metaAction η st =
       (∑ e : Fin N, st.metaWeight e * η e)⁻¹ •
-        ∑ e : Fin N, (st.metaWeight e * η e) • st.expertX e := by
-  rfl
+        ∑ e : Fin N, (st.metaWeight e * η e) • st.expertX e := by rfl
 
 /-- Diagonal preconditioning matrix `A = diag(v) + δ I = diag(fun j ↦ v j + δ)`. -/
 noncomputable def expertMatrix {d : ℕ} (δ : ℝ) (v : Fin d → ℝ) : Matrix (Fin d) (Fin d) ℝ :=

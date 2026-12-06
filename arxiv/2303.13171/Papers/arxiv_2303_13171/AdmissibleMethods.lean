@@ -22,7 +22,7 @@ This module formalizes the admissible path-independent algorithm classes $\chi_{
 $\chi_{eq}$, the informational cost functional, non-degeneracy characterizations of
 $\mathcal{C}_{noneq}$ and $\mathcal{C}_{eq}$, and the augmented partition construction
 $\widetilde{\Delta}_n = \bar{\Delta}_n \cup \Delta_{m_n}^{eq}$ from Section 3
-(`\label{sec:lower_bound}`, equations `(9)`–`(15)`) of Łukasz Stępień, *Adaptive step-size control
+(equations `(12)`–`(15)`) of Łukasz Stępień, *Adaptive step-size control
 for global approximation of SDEs driven by countably dimensional Wiener process*
 (`arXiv:2303.13171v1`, submitted 2023-03-23) under standard Lean axioms:
 
@@ -52,9 +52,9 @@ for global approximation of SDEs driven by countably dimensional Wiener process*
 ## Source correspondence
 
 * `main.tex` (`arXiv:2303.13171v1`, lines 331–426):
-  * `\label{arbitary_partition}`, `\label{def:chieq}`:
+  * Eqs. (12)–(14):
     `AdmissibleMethod`, `AdmissibleMethod.IsEquidistant`, `methodCost`.
-  * `\label{eq:bar_delta_partition}`: `unionPartition`, `refineWienerVec`.
+  * Eq. (15): `unionPartition`, `refineWienerVec`.
 
 ## Formalization Notes
 
@@ -214,7 +214,7 @@ theorem AdmissibleMethod.eval_apply {Ω : Type*} [MeasurableSpace Ω]
     alg.eval n t ω = alg.Φ n (gridWienerVec W (alg.M n) (alg.π n).steps (alg.π n).grid ω, t) := by
   rw [AdmissibleMethod.eval]
 
-/-- Equidistant-mesh subclass predicate $\overline{X} \in \chi_{eq}$ (`\label{def:chieq}`,
+/-- Equidistant-mesh subclass predicate $\overline{X} \in \chi_{eq}$ (Eq. (14),
 `main.tex:359`): eventually $\bar{\Delta}_n = \{j T / \bar{k}_n : j = 0, \dots, \bar{k}_n\}$. -/
 def AdmissibleMethod.IsEquidistant {Ω : Type*} [MeasurableSpace Ω]
     {W : ℕ → ℝ≥0 → Ω → ℝ} {P : Measure Ω} {T : ℝ} {δ : ℕ → ℝ}
@@ -223,7 +223,7 @@ def AdmissibleMethod.IsEquidistant {Ω : Type*} [MeasurableSpace Ω]
     (alg.π n).grid j = (equidistantPartition hT (alg.π n).steps (alg.π n).pos_steps).grid j
 
 /-- Characterization of `AdmissibleMethod.IsEquidistant`. -/
-@[simp, grind =]
+@[grind =]
 theorem AdmissibleMethod.isEquidistant_iff {Ω : Type*} [MeasurableSpace Ω]
     {W : ℕ → ℝ≥0 → Ω → ℝ} {P : Measure Ω} {T : ℝ} {δ : ℕ → ℝ}
     (hT : 0 < T) (alg : AdmissibleMethod W P T δ) :
@@ -248,7 +248,10 @@ theorem methodCost_of_exists_ne_zero {Ω : Type*} [MeasurableSpace Ω]
     (hσ_ne : ∃ t ∈ Icc 0 T, σ t ≠ 0) (alg : AdmissibleMethod W P T δ) (n : ℕ) :
     methodCost T σ alg n = (alg.M n : ℝ) * ((alg.π n).steps : ℝ) := by
   classical
-  rw [methodCost, ite_eq_left_iff.mpr fun h ↦ absurd hσ_ne h]
+  calc methodCost T σ alg n
+      = if ∃ t ∈ Icc 0 T, σ t ≠ 0 then (alg.M n : ℝ) * ((alg.π n).steps : ℝ) else 0 := by
+          rw [methodCost]
+    _ = (alg.M n : ℝ) * ((alg.π n).steps : ℝ) := ite_eq_left hσ_ne
 
 /-- When `∀ t ∈ Icc 0 T, σ t = 0`, `methodCost T σ alg n = 0`. -/
 theorem methodCost_of_forall_eq_zero {Ω : Type*} [MeasurableSpace Ω]
@@ -268,8 +271,8 @@ theorem methodCost_nonneg {Ω : Type*} [MeasurableSpace Ω]
   classical
   rw [methodCost]
   split_ifs
-  · positivity
-  · rfl
+  · exact mul_nonneg (Nat.cast_nonneg (alg.M n)) (Nat.cast_nonneg _)
+  · exact le_rfl
 
 /-- Step counts `(alg.π n).steps` of any `AdmissibleMethod` diverge to `+∞`. -/
 theorem AdmissibleMethod.tendsto_steps_atTop {Ω : Type*} [MeasurableSpace Ω]

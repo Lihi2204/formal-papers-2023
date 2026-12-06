@@ -48,7 +48,7 @@ and Pavlos Protopapas, *Residual-Based Error Bound for Physics-Informed Neural N
   `Papers.arxiv_2306_03786.abs_errFun_le_charGeneralBound_of_bcData`,
   `Papers.arxiv_2306_03786.abs_errFun_le_charGeneralBound_of_hasDerivAt_Ioo`: exact
   integrating-factor formula via `ODE.forwardIntegratingFactor` and repaired general characteristic
-  error bounds (Algorithm 6, `alg:linear-first-order-pde-general`), including literal Eq. (30)
+  error bounds (Algorithm 6, `alg:linear-first-order-pde-general`), including literal Eq. (29)
   boundary-data and interior-derivative variants.
 * `Papers.arxiv_2306_03786.charGeneralBound_le_constBound_sharp`,
   `Papers.arxiv_2306_03786.charGeneralBound_le_constBound`,
@@ -126,6 +126,7 @@ private lemma rexp_neg_mul_cancel (x : ℝ) : Real.exp (-x) * Real.exp x = 1 := 
 /-- First-order 2D linear partial differential operator
 $(\mathcal{L}v)(x, y) := a(x, y)\,\partial_x v(x, y) + b(x, y)\,\partial_y v(x, y) +
 c(x, y)\,v(x, y)$ (`eq:pde-master`). -/
+@[nolint defsWithUnderscore]
 noncomputable def firstOrderPdeOp (a b c : ℝ × ℝ → ℝ) (v : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
   a p * fderiv ℝ v p (1, 0) + b p * fderiv ℝ v p (0, 1) + c p * v p
 
@@ -184,6 +185,7 @@ theorem firstOrderPdeOp_err_eq_physicsResidual (a b c : ℝ × ℝ → ℝ) {u v
 
 /-- Autonomous characteristic vector field $V(s, (x, y)) := (a(x, y), b(x, y))$ associated to the
 principal part $a\,\partial_x + b\,\partial_y$ of a first-order 2D linear PDE. -/
+@[nolint defsWithUnderscore]
 def charVecField (a b : ℝ × ℝ → ℝ) : ℝ → (ℝ × ℝ) → (ℝ × ℝ) := fun _ p ↦ (a p, b p)
 
 /-- Function-level defining formula for `charVecField`. -/
@@ -269,6 +271,7 @@ theorem errFun_comp_char_ode {a b c : ℝ × ℝ → ℝ} {γ : ℝ → ℝ × �
 $$\mathcal{B}(\gamma(s^*)) := \int_0^{s^*} \exp\!\left(-\int_\tau^{s^*} c(\gamma(\xi))\,d\xi\right)
 |r(\gamma(\tau))|\,d\tau = \exp\!\left(-\int_0^{s^*} c(\gamma(\tau))\,d\tau\right)
 \int_0^{s^*} \exp\!\left(\int_0^s c(\gamma(\tau))\,d\tau\right) |r(\gamma(s))|\,ds.$$ -/
+@[nolint defsWithUnderscore]
 noncomputable def charGeneralBound (c r : ℝ × ℝ → ℝ) (γ : ℝ → ℝ × ℝ) (sStar : ℝ) : ℝ :=
   ODE.forwardIntegratingFactor 0 (fun s ↦ -c (γ s)) (fun s ↦ |r (γ s)|) 0 sStar
 
@@ -378,7 +381,8 @@ theorem abs_errFun_le_charGeneralBound {a b c : ℝ × ℝ → ℝ} {γ : ℝ �
     rw [abs_mul, abs_of_pos (Real.exp_pos _)]
   rwa [hfun] at habs
 
-/-- Literal Eq. (30) (`ms.tex:502`) boundary-data version of `abs_errFun_le_charGeneralBound`:
+/-- Literal Eq. (29) (`ms.tex:502`, `eq:pde-bc-master`) boundary-data version of
+`abs_errFun_le_charGeneralBound`:
 when both the exact solution $v$ and the candidate $u$ satisfy the Dirichlet boundary condition
 $v|_\Gamma = g$ and $u|_\Gamma = g$, $|\eta(\gamma(s^*))| \le \mathcal{B}(\gamma(s^*))$ for
 $s^* \ge 0$. -/
@@ -602,7 +606,7 @@ theorem abs_errFun_le_constBound_of_reach_or_eq {a b c : ℝ × ℝ → ℝ} {u 
       (fun s hs ↦ hc_pos _ (hγ_mem s hs))
       (fun s hs ↦ hB _ (hγ_mem s hs))
 
-/-- Literal Eq. (30) (`ms.tex:502`) boundary-data version of
+/-- Literal Eq. (29) (`ms.tex:502`, `eq:pde-bc-master`) boundary-data version of
 `abs_errFun_le_constBound_of_reach_or_eq` (Algorithm 5, `alg:linear-first-order-pde-constant`):
 when $v|_\Gamma = g$ and $u|_\Gamma = g$, $|\eta(p)| \le B$ for all $p \in \Omega$. -/
 theorem abs_errFun_le_constBound_of_bcData {a b c : ℝ × ℝ → ℝ} {u v f g r : ℝ × ℝ → ℝ}

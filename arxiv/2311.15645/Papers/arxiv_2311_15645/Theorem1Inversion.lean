@@ -311,19 +311,17 @@ theorem arePencilInvolutionPairs_of_inversion
   have hlX : lX ≠ 0 := pow_ne_zero 2 (div_ne_zero hR (dist_ne_zero.mpr hX))
   have hlY : lY ≠ 0 := pow_ne_zero 2 (div_ne_zero hR (dist_ne_zero.mpr hY))
   have hlZ : lZ ≠ 0 := pow_ne_zero 2 (div_ne_zero hR (dist_ne_zero.mpr hZ))
-  have hcoef : lU * lV * lW ^ 2 * lX * lY * lZ ^ 2 ≠ 0 :=
+  have hcoef : lU * lV * lW * lX * lY * lZ ≠ 0 :=
     mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero
-      hlU hlV) (pow_ne_zero 2 hlW)) hlX) hlY) (pow_ne_zero 2 hlZ)
+      hlU hlV) hlW) hlX) hlY) hlZ
   have hfac :
-      (lU * lV * lW ^ 2 * lX * lY * lZ ^ 2) *
-        (Matrix.det ![affineToProj D, affineToProj U, affineToProj W] *
+      (lU * lV * lW * lX * lY * lZ) *
+        (Matrix.det ![affineToProj D, affineToProj U, affineToProj Y] *
           Matrix.det ![affineToProj D, affineToProj V, affineToProj Z] *
-          (Matrix.det ![affineToProj D, affineToProj X, affineToProj W] *
-            Matrix.det ![affineToProj D, affineToProj Y, affineToProj Z]) -
-        Matrix.det ![affineToProj D, affineToProj U, affineToProj Z] *
-          Matrix.det ![affineToProj D, affineToProj V, affineToProj W] *
-          (Matrix.det ![affineToProj D, affineToProj X, affineToProj Z] *
-            Matrix.det ![affineToProj D, affineToProj Y, affineToProj W])) = 0 := by
+          Matrix.det ![affineToProj D, affineToProj W, affineToProj X] -
+        Matrix.det ![affineToProj D, affineToProj X, affineToProj V] *
+          Matrix.det ![affineToProj D, affineToProj Y, affineToProj W] *
+          Matrix.det ![affineToProj D, affineToProj U, affineToProj Z]) = 0 := by
     linear_combination hinv
   exact (mul_eq_zero.mp hfac).resolve_left hcoef
 

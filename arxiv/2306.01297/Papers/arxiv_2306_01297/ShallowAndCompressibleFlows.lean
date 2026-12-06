@@ -47,7 +47,7 @@ equations (SWEs) and 2D compressible Euler equations (CEEs), linked to
   Eq. (6.26) `contracted_CEE_BT`, Eq. (6.27) `IEE_outflow_ex`). See `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -87,26 +87,26 @@ section ShallowWater2D
 /-- Energy norm weight matrix `P = I₃` for the 2D shallow water equations. -/
 def sweP : Matrix (Fin 3) (Fin 3) ℝ := 1
 /-- Physical 2D shallow water state vector `U = (φ, √φ u, √φ v)`. -/
-def sweState (φ u v : ℝ) : Fin 3 → ℝ := ![φ, Real.sqrt φ * u, Real.sqrt φ * v]
+@[expose] def sweState (φ u v : ℝ) : Fin 3 → ℝ := ![φ, Real.sqrt φ * u, Real.sqrt φ * v]
 
 /-- First directional matrix `A(α, U)` of the skew-symmetric 2D shallow water system. -/
-def sweA (α : ℝ) (U : Fin 3 → ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
+@[expose] def sweA (α : ℝ) (U : Fin 3 → ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of
     ![![α * (U 1 / Real.sqrt (U 0)), (1 - 3 * α) * Real.sqrt (U 0), 0],
       ![2 * α * Real.sqrt (U 0), (1 / 2 : ℝ) * (U 1 / Real.sqrt (U 0)), 0],
       ![0, 0, (1 / 2 : ℝ) * (U 1 / Real.sqrt (U 0))]]
 
 /-- Second directional matrix `B(β, U)` of the skew-symmetric 2D shallow water system. -/
-def sweB (β : ℝ) (U : Fin 3 → ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
+@[expose] def sweB (β : ℝ) (U : Fin 3 → ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of
     ![![β * (U 2 / Real.sqrt (U 0)), 0, (1 - 3 * β) * Real.sqrt (U 0)],
       ![0, (1 / 2 : ℝ) * (U 2 / Real.sqrt (U 0)), 0],
       ![2 * β * Real.sqrt (U 0), 0, (1 / 2 : ℝ) * (U 2 / Real.sqrt (U 0))]]
 
 /-- Transpose flux matrix `A(α, U)ᵀ` multiplying `U_x`. -/
-def sweB_flux (α : ℝ) (U : Fin 3 → ℝ) : Matrix (Fin 3) (Fin 3) ℝ := (sweA α U)ᵀ
+def sweBFlux (α : ℝ) (U : Fin 3 → ℝ) : Matrix (Fin 3) (Fin 3) ℝ := (sweA α U)ᵀ
 /-- Transpose flux matrix `B(β, U)ᵀ` multiplying `U_y`. -/
-def sweB_flux_y (β : ℝ) (U : Fin 3 → ℝ) : Matrix (Fin 3) (Fin 3) ℝ := (sweB β U)ᵀ
+def sweBFluxY (β : ℝ) (U : Fin 3 → ℝ) : Matrix (Fin 3) (Fin 3) ℝ := (sweB β U)ᵀ
 /-- Coriolis zero-order skew matrix `C(f)` for the 2D shallow water equations. -/
 def sweC (f : ℝ) : Matrix (Fin 3) (Fin 3) ℝ := Matrix.of ![![0, 0, 0], ![0, 0, -f], ![0, f, 0]]
 /-- Positive definiteness of the shallow water energy matrix `sweP`. -/
@@ -131,7 +131,7 @@ theorem sweAB_symm_oneFifth (U : Fin 3 → ℝ) :
 
 /-- Exact symmetric part `(1 / 2)(M + Mᵀ)` of `M = n₁ A(α, U) + n₂ B(β, U)` (`(0, 0)` entry
 `α n₁ u + β n₂ v`). -/
-def sweExactSymmBoundaryMat (α β n₁ n₂ : ℝ) (U : Fin 3 → ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
+@[expose] def sweExactSymmBoundaryMat (α β n₁ n₂ : ℝ) (U : Fin 3 → ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   let u := U 1 / Real.sqrt (U 0); let v := U 2 / Real.sqrt (U 0); let u_n := n₁ * u + n₂ * v
   Matrix.of
     ![![α * n₁ * u + β * n₂ * v, ((1 - α) / 2) * n₁ * Real.sqrt (U 0),
@@ -334,7 +334,7 @@ end ShallowWater2D
 section CompressibleEuler2D
 
 /-- Skew-symmetric 2D compressible Euler variable vector `Φ = (√ρ, √ρ u, √ρ v, √p)`. -/
-def ceePhi (ρ u v p : ℝ) : Fin 4 → ℝ :=
+@[expose] def ceePhi (ρ u v p : ℝ) : Fin 4 → ℝ :=
   ![Real.sqrt ρ, Real.sqrt ρ * u, Real.sqrt ρ * v, Real.sqrt p]
 
 /-- Energy norm weight matrix `P = diag(1, (γ - 1)/2, (γ - 1)/2, 1)` for 2D Euler. -/
@@ -374,14 +374,14 @@ theorem cee_soundSpeed_eq {γ ρ u v p : ℝ}
     hc_eq.trans hφ_eq, hE⟩
 
 /-- First directional matrix `A(γ, Φ)` of the 2D skew-symmetric compressible Euler system. -/
-def ceeA (γ : ℝ) (Φ : Fin 4 → ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
+@[expose] def ceeA (γ : ℝ) (Φ : Fin 4 → ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
   let u := Φ 1 / Φ 0
   (1 / 2 : ℝ) • Matrix.of
     ![![u, 0, 0, 0], ![0, ((γ - 1) / 2) * u, 0, 0],
       ![0, 0, ((γ - 1) / 2) * u, 0], ![0, 2 * (γ - 1) * (Φ 3 / Φ 0), 0, (2 - γ) * u]]
 
 /-- Second directional matrix `B(γ, Φ)` of the 2D skew-symmetric compressible Euler system. -/
-def ceeB (γ : ℝ) (Φ : Fin 4 → ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
+@[expose] def ceeB (γ : ℝ) (Φ : Fin 4 → ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
   let v := Φ 2 / Φ 0
   (1 / 2 : ℝ) • Matrix.of
     ![![v, 0, 0, 0], ![0, ((γ - 1) / 2) * v, 0, 0],
@@ -395,7 +395,7 @@ theorem cee_isSkewSymmetricSystem (γ : ℝ) :
   exact ⟨fun i v ↦ by fin_cases i <;> rfl, fun _ ↦ by simp⟩
 
 /-- Symmetric rotated compressible Euler boundary matrix. -/
-def ceeRotatedBoundaryMat (γ φ₁ φ₄ u_n : ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
+@[expose] def ceeRotatedBoundaryMat (γ φ₁ φ₄ u_n : ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
   Matrix.of
     ![![u_n, 0, 0, 0], ![0, ((γ - 1) / 2) * u_n, 0, (γ - 1) * (φ₄ / φ₁)],
       ![0, 0, ((γ - 1) / 2) * u_n, 0], ![0, (γ - 1) * (φ₄ / φ₁), 0, (2 - γ) * u_n]]
@@ -443,7 +443,7 @@ theorem cee_outflow_unconstrained (γ n₁ n₂ : ℝ) {Φ : Fin 4 → ℝ}
   linarith
 
 /-- Normal Mach-number sign factor `Ψ(γ, M_n) = 1 - 2(γ - 1) / (γ(2 - γ) M_n²)`. -/
-def ceeMachPsi (γ Mn : ℝ) : ℝ := 1 - 2 * (γ - 1) / (γ * (2 - γ) * Mn ^ 2)
+@[expose] def ceeMachPsi (γ Mn : ℝ) : ℝ := 1 - 2 * (γ - 1) / (γ * (2 - γ) * Mn ^ 2)
 
 /-- Sign-switch characterization for `ceeMachPsi γ Mn` when `1 < γ < 2` and `Mn ≠ 0`. -/
 theorem ceeMachPsi_zero_iff {γ Mn : ℝ} (hγ1 : 1 < γ) (hγ2 : γ < 2) (hMn : Mn ≠ 0) :
@@ -496,13 +496,13 @@ theorem cee_characteristic_diagonal_identity {γ φ₁ φ₂ φ₃ φ₄ u_n : �
   field_simp [hφ₁_ne, hu, hγ_ne]; ring
 
 /-- Outgoing subcritical compressible Euler inflow variable `W⁺ = ![φ₄]`. -/
-def ceeInflowWPos (φ₄ : ℝ) : Fin 1 → ℝ := ![φ₄]
+@[expose] def ceeInflowWPos (φ₄ : ℝ) : Fin 1 → ℝ := ![φ₄]
 /-- Incoming subcritical compressible Euler inflow variables `W⁻ = ![φ₁, φ₂ + 2φ₄²/φ₂, φ₃]`. -/
-def ceeInflowWNeg (φ₁ φ₂ φ₃ φ₄ : ℝ) : Fin 3 → ℝ := ![φ₁, φ₂ + 2 * φ₄ ^ 2 / φ₂, φ₃]
+@[expose] def ceeInflowWNeg (φ₁ φ₂ φ₃ φ₄ : ℝ) : Fin 3 → ℝ := ![φ₁, φ₂ + 2 * φ₄ ^ 2 / φ₂, φ₃]
 /-- Positive subcritical compressible Euler inflow eigenvalue `Λ⁺ = ![(2 - γ) u_n Ψ(γ, M_n)]`. -/
-def ceeInflowLamPos (γ u_n Mn : ℝ) : Fin 1 → ℝ := ![(2 - γ) * u_n * ceeMachPsi γ Mn]
+@[expose] def ceeInflowLamPos (γ u_n Mn : ℝ) : Fin 1 → ℝ := ![(2 - γ) * u_n * ceeMachPsi γ Mn]
 /-- Negative subcritical Euler inflow eigenvalues `Λ⁻ = ![u_n, ((γ-1)/2) u_n, ((γ-1)/2) u_n]`. -/
-def ceeInflowLamNeg (γ u_n : ℝ) : Fin 3 → ℝ :=
+@[expose] def ceeInflowLamNeg (γ u_n : ℝ) : Fin 3 → ℝ :=
   ![u_n, ((γ - 1) / 2) * u_n, ((γ - 1) / 2) * u_n]
 
 /-- Nonnegativity of `ceeInflowLamPos` at subcritical inflow (`γ < 2`, `u_n < 0`, `Ψ < 0`). -/
@@ -551,10 +551,10 @@ private lemma cee_boundary_double_eq_inflow_split {γ n₁ n₂ : ℝ} {Φ : Fin
   rw [hsq]
 
 /-- Repaired Dirichlet inflow coupling coefficient `R₂ = (φ₄ / φ₂) √(2(γ - 1) / ((2 - γ) |Ψ|))`. -/
-def ceeDirichletR2 (γ φ₂ φ₄ Mn : ℝ) : ℝ :=
+@[expose] def ceeDirichletR2 (γ φ₂ φ₄ Mn : ℝ) : ℝ :=
   (φ₄ / φ₂) * Real.sqrt (2 * (γ - 1) / ((2 - γ) * |ceeMachPsi γ Mn|))
 /-- Repaired `3 × 1` Dirichlet inflow coupling matrix `R = ![0; R₂; 0]` for 2D Euler. -/
-def ceeDirichletR (γ φ₂ φ₄ Mn : ℝ) : Matrix (Fin 3) (Fin 1) ℝ :=
+@[expose] def ceeDirichletR (γ φ₂ φ₄ Mn : ℝ) : Matrix (Fin 3) (Fin 1) ℝ :=
   Matrix.of ![![0], ![ceeDirichletR2 γ φ₂ φ₄ Mn], ![0]]
 
 /-- Subcritical Dirichlet inflow cancellation and failure of `WeakRCondition`: `R₂` eliminates

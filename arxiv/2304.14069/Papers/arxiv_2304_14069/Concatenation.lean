@@ -42,27 +42,27 @@ Sarkar (`arXiv:2304.14069v1`).
 
 `main.tex` (`arXiv:2304.14069v1`):
 
-- Proposition 3 (`\label{fact_mono}`, `main.tex:356-358`): `monotone_concatFun_iff`.
-- Proposition 4 (`\label{fact_2}`, `main.tex:359-361`): `negFun_revInput_monotone`,
+- Proposition 3 (`main.tex:356-358`): `monotone_concatFun_iff`.
+- Proposition 4 (`main.tex:359-361`): `negFun_revInput_monotone`,
   `wt_negFun_revInput`, `negFun_revInput_involutive`.
-- Proposition 5 (`\label{unate_proposition}`, `main.tex:365-385`): `isUnate_concatFun_iff`,
+- Proposition 5 (`main.tex:365-385`): `isUnate_concatFun_iff`,
   `isMonoIncAt_concatFun_zero_iff`, `isMonoDecAt_concatFun_zero_iff`,
   `isMonoIncAt_concatFun_succ_iff`, `isMonoDecAt_concatFun_succ_iff`.
-- Proposition 6 (`\label{prop2}`, `main.tex:387-396`): `IsUnate.negFun`, `isUnate_negFun_iff`,
+- Proposition 6 (`main.tex:387-396`): `IsUnate.negFun`, `isUnate_negFun_iff`,
   `isMonoIncAt_negFun_iff_isMonoDecAt`, `isMonoDecAt_negFun_iff_isMonoIncAt`.
-- Proposition 7 (`\label{prop4}`, `main.tex:400-406`): `countMWeight_symm`.
-- Proposition 8 (`\label{prop3}`, `main.tex:408-414`): `countUWeight_symm`.
-- Section 3.1 (`\label{subsec-fn-cnt-monotone}`, `main.tex:481-509, 519-528`):
+- Proposition 7 (`main.tex:400-406`): `countMWeight_symm`.
+- Proposition 8 (`main.tex:408-414`): `countUWeight_symm`.
+- Section 3.1 (`main.tex:481-509, 519-528`):
   `genMonotone`, `mem_genMonotone_iff`, `genMonotone_nodup`, `genMonotone_length_eq_countM`,
   `countM_succ_le_countM_sq`, `isBalanced_concatFun_iff_wt`,
   `isBalanced_and_monotone_concatFun_iff`, `countBM_succ_eq_card_pairs`,
   `countBM_succ_eq_sum_pairs`, `sum_countMWeight_mul_symm`, `countBM_succ_le_sum_countMWeight_sq`,
   `sum_countMWeight_eq_countM`, `countBM_succ_le_countM_sq`, `countBM_one`, `ndCountBM_one`,
   `countBM_two`, `ndCountBM_two`.
-- Remark 3 (`\label{rem-nd-not}`, `main.tex:488-495`):
+- Remark 3 (`main.tex:488-495`):
   `isNonDegenerate_concatFun_of_ne_of_isNonDegenerate`, `remNdNotG`, `remNdNotH`,
   `remNdNot_witness`, `exists_degenerate_concatFun_monotone_isNonDegenerate`.
-- Remark 4 (`\label{rem-once}`, `main.tex:510-514`):
+- Remark 4 (`main.tex:510-514`):
   `propBalancedMonotone_ssubset_propMonotone`, `countBM_lt_countM`.
 
 ## Formalization Notes

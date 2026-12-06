@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xian Wu Lvzhou Li, "Asymptotically optimal
-   synthesis of reversible circuits", arXiv:2302.06074, https://arxiv.org/abs/2302.06074, DOI:
+   synthesis of reversible circuits", arXiv:2302.06074v1, https://arxiv.org/abs/2302.06074, DOI:
    https://doi.org/10.1016/j.ic.2024.105235. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,11 +25,11 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
 /-!
-# Core Definitions, Elementary Gate Libraries, and Basic Lemmas (`arXiv:2302.06074`)
+# Core Definitions, Elementary Gate Libraries, and Basic Lemmas (`arXiv:2302.06074v1`)
 
 This module formalizes the foundational definitions and Section 2 preliminaries of
 Xian Wu and Lvzhou Li, *Asymptotically Optimal Synthesis of Reversible Circuits*
-(`arXiv:2302.06074`), building directly on the quantum circuit infrastructure in
+(`arXiv:2302.06074v1`), building directly on the quantum circuit infrastructure in
 `CslibFrontier.Computability.Circuit.Quantum.Basic` and `PhaseGates`.
 
 ## Main definitions
@@ -56,7 +56,7 @@ Xian Wu and Lvzhou Li, *Asymptotically Optimal Synthesis of Reversible Circuits*
 * `Papers.arxiv_2302_06074.gateV_pow_two_pow`: `(gateV i) ^ (2 ^ i) = Gate.not`.
 * `Papers.arxiv_2302_06074.isLinearReversible_iff_exists_gl`: equivalence between linear
   reversible functions and invertible matrices over `ZMod 2`.
-* `Papers.arxiv_2302_06074.fix_zero_with_not_gates`: Lemma 1, mapping
+* `Papers.arxiv_2302_06074.fix_zero_with_not_gates`: Lemma 2, mapping
   `P |0⟩` back to `|0⟩` using at most `n` `NOT` gates.
 -/
 
@@ -99,6 +99,7 @@ private lemma exp_neg_I_mul_div_two_conj_self (θ : ℝ) :
   rwa [heq] at h
 
 /-- The single-qubit diagonal phase gate `diag(1, e^{i θ})`. -/
+@[nolint defsWithUnderscore]
 noncomputable def gatePhase (θ : ℝ) : Gate 1 :=
   ⟨Matrix.of fun y x ↦
       if y 0 = x 0 then (if x 0 then Complex.exp (Complex.I * θ) else 1) else 0, by
@@ -164,6 +165,7 @@ theorem gatePhase_pi_div_four : gatePhase (Real.pi / 4) = Gate.phaseT := by
   simp
 
 /-- The single-qubit `S` (`π / 2` phase) gate `diag(1, i)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def gateS : Gate 1 :=
   gatePhase (Real.pi / 2)
 
@@ -202,6 +204,7 @@ theorem hadamard_mul_pauliZ_mul_hadamard :
 
 /-- The `2^i`-th root of NOT gate `V_i = H · diag(1, e^{i π / 2^i}) · H`, satisfying
 `(gateV i) ^ (2 ^ i) = Gate.not` (Remark 1, `main.tex:95`). -/
+@[nolint defsWithUnderscore]
 noncomputable def gateV (i : ℕ) : Gate 1 :=
   Gate.hadamard * gatePhase (Real.pi / (2 : ℝ) ^ i) * Gate.hadamard
 
@@ -376,6 +379,7 @@ theorem gateV_one_apply (y x : Fin 1 → Bool) :
       _ = (Complex.I + 1) / 2 := by ring
 
 /-- Single-qubit Pauli-`Z` rotation `R_z(θ) = diag(e^{-i θ / 2}, e^{i θ / 2})`. -/
+@[nolint defsWithUnderscore]
 noncomputable def gateRz (θ : ℝ) : Gate 1 :=
   ⟨Matrix.of fun y x ↦
       if y 0 = x 0 then
@@ -424,6 +428,7 @@ theorem gateRz_two_pi_sub (θ : ℝ) :
   · simp [h]
 
 /-- Single-qubit Pauli-`X` rotation `R_x(θ) = H · R_z(θ) · H`. -/
+@[nolint defsWithUnderscore]
 noncomputable def gateRx (θ : ℝ) : Gate 1 :=
   Gate.hadamard * gateRz θ * Gate.hadamard
 
@@ -432,6 +437,7 @@ theorem gateRx_eq (θ : ℝ) : gateRx θ = Gate.hadamard * gateRz θ * Gate.hada
   rfl
 
 /-- Single-qubit Pauli-`Y` rotation `R_y(θ) = [[cos(θ/2), -sin(θ/2)], [sin(θ/2), cos(θ/2)]]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def gateRy (θ : ℝ) : Gate 1 :=
   ⟨Matrix.of fun y x ↦
       if y 0 = x 0 then ((Real.cos (θ / 2) : ℝ) : ℂ)
@@ -467,13 +473,15 @@ theorem gateRy_apply (θ : ℝ) (y x : Fin 1 → Bool) :
 
 /-- The angle set `{π} ∪ {± π / 2^k | 1 ≤ k ≤ n - 3}` for `controlled-R_x(θ)` in Remark 1
 (`main.tex:95`). -/
+@[nolint defsWithUnderscore]
 noncomputable def mainRxAngles (n : ℕ) : Set ℝ :=
   {Real.pi} ∪ {θ | ∃ k, 1 ≤ k ∧ k ≤ n - 3 ∧ (θ = Real.pi / (2 : ℝ) ^ k ∨
     θ = -(Real.pi / (2 : ℝ) ^ k))}
 
-/-- The elementary gate library of Remark 1 (`\label{gate_remark}`, `main.tex:94-99`):
+/-- The elementary gate library of Remark 1 (`main.tex:94-99`):
 `{NOT, S, T, H, CNOT, controlled-R_x(θ), controlled-V_i, controlled-V_i†}` with
 `i ∈ {1, ..., n - 2}` and `θ ∈ mainRxAngles n`. -/
+@[nolint defsWithUnderscore]
 noncomputable def mainGateLibrary (n : ℕ) : Set (Σ k, Gate k) :=
   {⟨1, Gate.not⟩, ⟨1, gateS⟩, ⟨1, Gate.phaseT⟩, ⟨1, Gate.hadamard⟩, ⟨2, Gate.cnot⟩} ∪
   {g | ∃ θ ∈ mainRxAngles n, g = ⟨2, Gate.controlled (gateRx θ)⟩} ∪
@@ -483,6 +491,7 @@ noncomputable def mainGateLibrary (n : ℕ) : Set (Σ k, Gate k) :=
 /-- The comparison gate library of Section 4 (`main.tex:656-659`):
 `{NOT, CNOT, H, controlled-V_1}` together with single-qubit rotations `R_a(θ)` for
 `a ∈ {x, y, z}` and `θ ∈ [0, 2π]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def sec4GateLibrary : Set (Σ k, Gate k) :=
   {⟨1, Gate.not⟩, ⟨1, Gate.hadamard⟩, ⟨2, Gate.cnot⟩, ⟨2, Gate.controlled (gateV 1)⟩} ∪
   {g | ∃ θ, 0 ≤ θ ∧ θ ≤ 2 * Real.pi ∧
@@ -579,6 +588,7 @@ theorem gateRz_mem_sec4GateLibrary {θ : ℝ} (h0 : 0 ≤ θ) (h1 : θ ≤ 2 * R
 /-! ### Circuit inversion and permutation semantics -/
 
 /-- Invert a single placed gate by replacing its unitary with its inverse. -/
+@[nolint defsWithUnderscore]
 noncomputable def invPlacedGate {n : ℕ} (g : PlacedGate n) : PlacedGate n :=
   ⟨g.arity, g.gate⁻¹, g.wires⟩
 
@@ -588,6 +598,7 @@ theorem invPlacedGate_matrix {n : ℕ} (g : PlacedGate n) :
   exact map_inv (place g.wires) g.gate
 
 /-- Invert a circuit by reversing gate order and inverting each gate. -/
+@[nolint defsWithUnderscore]
 noncomputable def invCircuit {n : ℕ} (C : Circuit n) : Circuit n :=
   C.reverse.map invPlacedGate
 
@@ -630,6 +641,7 @@ theorem invCircuit_isOver {n : ℕ} {B : Set (Σ k, Gate k)} {C : Circuit n}
 
 /-- A circuit `C` on `n` qubits (with zero ancillary bits) exactly computes an `n`-bit reversible
 function `f : Equiv.Perm (Fin n → Bool)`. -/
+@[nolint defsWithUnderscore]
 def ComputesPerm {n : ℕ} (C : Circuit n) (f : Equiv.Perm (Fin n → Bool)) : Prop :=
   ∀ x : Fin n → Bool, C.eval (ket x) = ket (f x)
 
@@ -649,6 +661,7 @@ theorem computesPerm_singleton {n : ℕ} {g : PlacedGate n} {f : Equiv.Perm (Fin
   fun x ↦ by simp [h x]
 
 /-- A circuit `C` on `n` qubits computes `f` up to a global phase `e^{i φ}`. -/
+@[nolint defsWithUnderscore]
 def ComputesPermUpToPhase {n : ℕ} (C : Circuit n) (f : Equiv.Perm (Fin n → Bool)) : Prop :=
   ∃ φ : ℝ, ∀ x : Fin n → Bool, C.eval (ket x) = Complex.exp (Complex.I * φ) • ket (f x)
 
@@ -766,8 +779,9 @@ theorem ComputesPermUpToPhase.unique {n : ℕ} {C : Circuit n} {f g : Equiv.Perm
 
 /-! ### Changed set `S_P`, binary/ZMod-2 vectors, and linear reversible functions -/
 
-/-- Definition 1 (`\label{def1}`, `main.tex:145-147`): the set `S_P = {i | P |i⟩ ≠ |i⟩}` of bit
+/-- Definition 1 (`main.tex:145-147`): the set `S_P = {i | P |i⟩ ≠ |i⟩}` of bit
 strings changed by the reversible function `f`, coinciding with `Equiv.Perm.support f`. -/
+@[nolint defsWithUnderscore]
 def changedSet {n : ℕ} (f : Equiv.Perm (Fin n → Bool)) : Finset (Fin n → Bool) :=
   f.support
 
@@ -797,6 +811,7 @@ theorem apply_mem_changedSet {n : ℕ} {f : Equiv.Perm (Fin n → Bool)} {x : Fi
   Equiv.Perm.apply_mem_support.mpr hx
 
 /-- Canonical equivalence between `Bool` and `ZMod 2` (`false ↦ 0`, `true ↦ 1`). -/
+@[nolint defsWithUnderscore]
 def boolEquivZMod2 : Bool ≃ ZMod 2 where
   toFun b := if b then 1 else 0
   invFun z := decide (z = 1)
@@ -813,6 +828,7 @@ theorem boolEquivZMod2_xor (a b : Bool) :
   cases a <;> cases b <;> decide
 
 /-- Canonical equivalence between `n`-bit strings and column vectors in `(Fin n → ZMod 2)`. -/
+@[nolint defsWithUnderscore]
 def bitVecEquiv (n : ℕ) : (Fin n → Bool) ≃ (Fin n → ZMod 2) :=
   Equiv.arrowCongr (Equiv.refl (Fin n)) boolEquivZMod2
 
@@ -844,6 +860,7 @@ theorem bitVecEquiv_zero {n : ℕ} : bitVecEquiv n (fun _ ↦ false) = 0 := by
   rfl
 
 /-- Standard basis bit string `e_t` having `true` only at position `t` (`main.tex:122-127`). -/
+@[nolint defsWithUnderscore]
 def stdBasisBitVec {n : ℕ} (t : Fin n) : Fin n → Bool :=
   fun i ↦ decide (i = t)
 
@@ -857,12 +874,14 @@ theorem bitVecEquiv_stdBasisBitVec {n : ℕ} (t : Fin n) :
 
 /-- Definition 2 (`main.tex:180-182`): a reversible function `f : {0, 1}^n → {0, 1}^n` is linear
 if `f (x ⊕ y) = f x ⊕ f y` for all `x, y`. -/
+@[nolint defsWithUnderscore]
 def IsLinearReversible {n : ℕ} (f : Equiv.Perm (Fin n → Bool)) : Prop :=
   ∀ x y : Fin n → Bool,
     f (fun i ↦ xor (x i) (y i)) = fun i ↦ xor (f x i) (f y i)
 
 /-- Every invertible `n × n` matrix `R` over `ZMod 2` induces a linear reversible permutation
 `f(x) = R x`. -/
+@[nolint defsWithUnderscore]
 noncomputable def permOfGL {n : ℕ} (R : Matrix.GeneralLinearGroup (Fin n) (ZMod 2)) :
     Equiv.Perm (Fin n → Bool) :=
   let glEquiv : Equiv.Perm (Fin n → ZMod 2) :=
@@ -972,16 +991,19 @@ theorem isLinearReversible_iff_exists_gl {n : ℕ} (f : Equiv.Perm (Fin n → Bo
 /-! ### Placed elementary gates and `C^m NOT` permutations -/
 
 /-- Helper embedding of 1 wire into `Fin n`. -/
+@[nolint defsWithUnderscore]
 def wire1 {n : ℕ} (t : Fin n) : Fin 1 ↪ Fin n :=
   ⟨fun _ ↦ t, fun i j _ ↦ by rw [Fin.eq_zero i, Fin.eq_zero j]⟩
 
 /-- Helper embedding of 2 distinct wires into `Fin n`. -/
+@[nolint defsWithUnderscore]
 def wire2 {n : ℕ} (c t : Fin n) (h : c ≠ t) : Fin 2 ↪ Fin n :=
   ⟨fun i ↦ if i = 0 then c else t, by
     intro i j hij
     fin_cases i <;> fin_cases j <;> simp_all⟩
 
 /-- Helper embedding of 3 pairwise distinct wires into `Fin n`. -/
+@[nolint defsWithUnderscore]
 def wire3 {n : ℕ} (c₁ c₂ t : Fin n) (h₁₂ : c₁ ≠ c₂) (h₁t : c₁ ≠ t) (h₂t : c₂ ≠ t) :
     Fin 3 ↪ Fin n :=
   ⟨fun i ↦ if i = 0 then c₁ else if i = 1 then c₂ else t, by
@@ -989,23 +1011,28 @@ def wire3 {n : ℕ} (c₁ c₂ t : Fin n) (h₁₂ : c₁ ≠ c₂) (h₁t : c�
     fin_cases i <;> fin_cases j <;> simp_all⟩
 
 /-- Place a single-qubit gate `U` on wire `t`. -/
+@[nolint defsWithUnderscore]
 noncomputable def placeSingle {n : ℕ} (U : Gate 1) (t : Fin n) : PlacedGate n :=
   ⟨1, U, wire1 t⟩
 
 /-- Place a `NOT` gate on wire `t`. -/
+@[nolint defsWithUnderscore]
 noncomputable def placeNot {n : ℕ} (t : Fin n) : PlacedGate n :=
   placeSingle Gate.not t
 
 /-- Place a `CNOT` gate with control `c` and target `t` (`c ≠ t`). -/
+@[nolint defsWithUnderscore]
 noncomputable def placeCnot {n : ℕ} (c t : Fin n) (h : c ≠ t) : PlacedGate n :=
   ⟨2, Gate.cnot, wire2 c t h⟩
 
 /-- Place a `Toffoli` gate with controls `c₁, c₂` and target `t`. -/
+@[nolint defsWithUnderscore]
 noncomputable def placeToffoli {n : ℕ} (c₁ c₂ t : Fin n)
     (h₁₂ : c₁ ≠ c₂) (h₁t : c₁ ≠ t) (h₂t : c₂ ≠ t) : PlacedGate n :=
   ⟨3, Gate.toffoli, wire3 c₁ c₂ t h₁₂ h₁t h₂t⟩
 
 /-- Place a two-qubit `controlled-U` gate with control `c` and target `t` (`c ≠ t`). -/
+@[nolint defsWithUnderscore]
 noncomputable def placeControlled {n : ℕ} (U : Gate 1) (c t : Fin n) (h : c ≠ t) : PlacedGate n :=
   ⟨2, Gate.controlled U, wire2 c t h⟩
 
@@ -1041,6 +1068,7 @@ theorem placeNot_eq_placeSingle {n : ℕ} (t : Fin n) : placeNot t = placeSingle
   rfl
 
 /-- Classical permutation for a single `NOT` gate on wire `t`. -/
+@[nolint defsWithUnderscore]
 def notPerm {n : ℕ} (t : Fin n) : Equiv.Perm (Fin n → Bool) :=
   Function.Involutive.toPerm (fun x ↦ Function.update x t (!x t)) fun x ↦ by
     ext i
@@ -1049,6 +1077,7 @@ def notPerm {n : ℕ} (t : Fin n) : Equiv.Perm (Fin n → Bool) :=
     · simp [hi]
 
 /-- Classical permutation for a `CNOT` gate with control `c` and target `t` (`c ≠ t`). -/
+@[nolint defsWithUnderscore]
 def cnotPerm {n : ℕ} (c t : Fin n) (h : c ≠ t) : Equiv.Perm (Fin n → Bool) :=
   Function.Involutive.toPerm (fun x ↦ Function.update x t (xor (x t) (x c))) fun x ↦ by
     ext i
@@ -1057,6 +1086,7 @@ def cnotPerm {n : ℕ} (c t : Fin n) (h : c ≠ t) : Equiv.Perm (Fin n → Bool)
     · simp [hi]
 
 /-- Classical permutation for a `Toffoli` gate with controls `c₁, c₂` and target `t`. -/
+@[nolint defsWithUnderscore]
 def toffoliPerm {n : ℕ} (c₁ c₂ t : Fin n) (h₁t : c₁ ≠ t) (h₂t : c₂ ≠ t) :
     Equiv.Perm (Fin n → Bool) :=
   Function.Involutive.toPerm (fun x ↦ Function.update x t (xor (x t) (x c₁ && x c₂))) fun x ↦ by
@@ -1081,9 +1111,10 @@ theorem toffoliPerm_apply {n : ℕ} (c₁ c₂ t : Fin n) (h₁t : c₁ ≠ t) (
     toffoliPerm c₁ c₂ t h₁t h₂t x = Function.update x t (xor (x t) (x c₁ && x c₂)) := by
   rfl
 
-/-- Definitions 3 and 4 (`\label{CNOT}`, `main.tex:193-195, 216-218`): general `C^m NOT`
+/-- Definitions 3 and 4 (`main.tex:193-195, 216-218`): general `C^m NOT`
 (MCT) permutation on target `t` with `m` control wires `cs` and polarities `pol`
 (`pol j = true` means active on `1`, `pol j = false` means active on `0`). -/
+@[nolint defsWithUnderscore]
 def generalMcnotPerm {n m : ℕ} (cs : Fin m ↪ Fin n) (pol : Fin m → Bool) (t : Fin n)
     (ht : t ∉ Set.range cs) : Equiv.Perm (Fin n → Bool) :=
   let cond : (Fin n → Bool) → Bool := fun x ↦ decide (∀ j : Fin m, x (cs j) = pol j)
@@ -1102,8 +1133,9 @@ def generalMcnotPerm {n m : ℕ} (cs : Fin m ↪ Fin n) (pol : Fin m → Bool) (
       simp [hcond]
     · simp [hi]
 
-/-- Definition 3 (`\label{CNOT}`, `main.tex:193-195`): positive `C^m NOT` permutation flipping
+/-- Definition 3 (`main.tex:193-195`): positive `C^m NOT` permutation flipping
 target `t` iff all `m` control bits `cs` equal `1`. -/
+@[nolint defsWithUnderscore]
 def mcnotPerm {n m : ℕ} (cs : Fin m ↪ Fin n) (t : Fin n) (ht : t ∉ Set.range cs) :
     Equiv.Perm (Fin n → Bool) :=
   generalMcnotPerm cs (fun _ ↦ true) t ht
@@ -1380,9 +1412,10 @@ theorem placeSingle_matrix_one {n : ℕ} (t : Fin n) :
   change place (wire1 t) 1 = 1
   exact map_one (place (wire1 t))
 
-/-! ### Lemma 1 (`\label{no0lemma}`, `main.tex:153-159`) -/
+/-! ### Lemma 2 (`main.tex:153-159`) -/
 
 /-- A circuit applying a `NOT` gate on every wire where `a i = true` computes bitwise XOR by `a`. -/
+@[nolint defsWithUnderscore]
 noncomputable def xorMaskCircuit {n : ℕ} (a : Fin n → Bool) : Circuit n :=
   ((List.finRange n).filter (fun i ↦ a i)).map placeNot
 
@@ -1429,7 +1462,7 @@ theorem eval_xorMaskCircuit_ket {n : ℕ} (a x : Fin n → Bool) :
   ext j
   simp [List.mem_finRange]
 
-/-- **Lemma 1 (`\label{no0lemma}`, `main.tex:153-159`)**: for any `n`-bit permutation `f`, there
+/-- **Lemma 2 (`main.tex:153-159`)**: for any `n`-bit permutation `f`, there
 exists a circuit `T` consisting of at most `n` `NOT` gates implementing a permutation `t` such
 that `(t * f) 0 = 0` (equivalently `T` maps `|f 0⟩` to `|0⟩`). -/
 theorem fix_zero_with_not_gates {n : ℕ} (f : Equiv.Perm (Fin n → Bool)) :

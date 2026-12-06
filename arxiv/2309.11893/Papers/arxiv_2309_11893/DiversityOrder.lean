@@ -19,6 +19,7 @@ public import Papers.arxiv_2309_11893.ErrorPerformance
 public import Papers.arxiv_2309_11893.RPSSNRStatistics
 public import Papers.arxiv_2309_11893.SystemModel
 public import TauCeti.Probability.Distributions.Nakagami.Basic
+public import TauCeti.Probability.Distributions.Uniform.Basic
 import Mathlib.MeasureTheory.Integral.Lebesgue.Basic
 import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 import Mathlib.MeasureTheory.Measure.WithDensity
@@ -50,6 +51,10 @@ counterexample refuting the paper's stated $\min\{\sum m_{h_n}, \sum m_{g_n}\}$ 
 - `opsDiversityOrder_erratum_counterexample`: Heterogeneous two-element `Measure.pi`
   counterexample with $(m_{h_1}, m_{g_1}) = (1, 3)$ and $(m_{h_2}, m_{g_2}) = (3, 1)$, proving
   true outage and BPSK BER diversity order $2$ while the paper's formula yields $4$.
+- `rpsSNR_singleton_noDirect_eq_opsSNR` & `rpsDiversityOrder_singleton_noDirect_ne_one`:
+  Pointwise equality $\gamma_R = \gamma_C$ for a single-element RIS without direct link and
+  `Measure.pi` witness with $m_h = m_g = 2$ showing diversity order $2 \ne 1$, establishing the
+  necessity of $2 \le |s|$ in `rpsDiversityOrder_noDirect_eq_one`.
 
 ## Source correspondence
 
@@ -887,6 +892,115 @@ theorem opsDiversityOrder_erratum_counterexample :
     (by norm_num : (0 : ℝ) < 1 / 2) zero_lt_one
   rw [hd_true] at hout hber
   exact ⟨hP_prob, hH, hG, hindepHG, hindep_elem, hd_true, hd_paper, by norm_num, hout, hber⟩
+
+/-! ### Necessity of $2 \le |s|$ Without Direct Link (`RISCOMMLsubmitted.tex:233, 336`) -/
+
+/-- For a single RIS element (`s = {n₀}`) without a direct link (`|h_d| = 0`), the random phase
+$\phi_{n_0}$ cancels in complex modulus, so `rpsSNR` coincides pointwise with `opsSNR`. -/
+theorem rpsSNR_singleton_noDirect_eq_opsSNR {ι : Type*} (n₀ : ι) (ρ : ℝ)
+    (absH absG phi : ι → ℝ) (phiD : ℝ) :
+    rpsSNR {n₀} ρ absH absG phi 0 phiD = opsSNR {n₀} ρ absH absG 0 := by
+  rw [rpsSNR_def, opsSNR_def]
+  simp only [Finset.sum_singleton, Complex.ofReal_zero, zero_mul, add_zero]
+  rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, mul_comm Complex.I (phi n₀ : ℂ),
+    Complex.norm_exp_ofReal_mul_I, mul_one, sq_abs]
+
+/-- Necessity witness for `hs : 2 ≤ s.card` in `rpsDiversityOrder_noDirect_eq_one`
+(`RISCOMMLsubmitted.tex:233, 336`): for $N = 1$ (`s = Finset.univ : Finset (Fin 1)`) without a
+direct link, independent Nakagami-$2$ amplitudes $H_0, G_0 \sim \mathrm{Nakagami}(2, 1)$ and
+uniform phase $\phi_0 \sim \mathrm{Unif}(0, 2\pi)$ on `Measure.pi`, `rpsSNR` coincides pointwise
+with `opsSNR`, and both the RPS outage probability and BPSK $(1/2, 1)$ average BER diversity
+orders equal $\min(2, 2) = 2 \ne 1$. -/
+theorem rpsDiversityOrder_singleton_noDirect_ne_one :
+    let μ : Fin 3 → Measure ℝ := fun i ↦
+      if i = 2 then TauCeti.Probability.uniformMeasure 0 (2 * π)
+      else TauCeti.Probability.nakagamiMeasure 2 1
+    let P : Measure (Fin 3 → ℝ) := Measure.pi μ
+    let s : Finset (Fin 1) := Finset.univ
+    let H : Fin 1 → (Fin 3 → ℝ) → ℝ := fun _ ω ↦ ω 0
+    let G : Fin 1 → (Fin 3 → ℝ) → ℝ := fun _ ω ↦ ω 1
+    let phi : Fin 1 → (Fin 3 → ℝ) → ℝ := fun _ ω ↦ ω 2
+    let phiD : (Fin 3 → ℝ) → ℝ := fun _ ↦ 0
+    IsProbabilityMeasure P ∧
+      HasLaw (H 0) (TauCeti.Probability.nakagamiMeasure 2 1) P ∧
+      HasLaw (G 0) (TauCeti.Probability.nakagamiMeasure 2 1) P ∧
+      HasLaw (phi 0) (TauCeti.Probability.uniformMeasure 0 (2 * π)) P ∧
+      IndepFun (H 0) (G 0) P ∧
+      IndepFun (fun ω ↦ H 0 ω * G 0 ω) (phi 0) P ∧
+      (∀ ρ : ℝ, ∀ ω : Fin 3 → ℝ,
+        rpsSNR s ρ (fun n ↦ H n ω) (fun n ↦ G n ω) (fun n ↦ phi n ω) 0 (phiD ω) =
+          opsSNR s ρ (fun n ↦ H n ω) (fun n ↦ G n ω) 0) ∧
+      (2 : ℝ) ≠ 1 ∧
+      Tendsto (fun ρ ↦ -Real.log (outageProb P (fun ω ↦
+          rpsSNR s ρ (fun n ↦ H n ω) (fun n ↦ G n ω) (fun n ↦ phi n ω) 0 (phiD ω)) 1) /
+        Real.log ρ) atTop (𝓝 2) ∧
+      Tendsto (fun ρ ↦ -Real.log (averageBERFromCDF (1 / 2) 1 (cdf (P.map (fun ω ↦
+          rpsSNR s ρ (fun n ↦ H n ω) (fun n ↦ G n ω) (fun n ↦ phi n ω) 0 (phiD ω))))) /
+        Real.log ρ) atTop (𝓝 2) := by
+  intro μ P s H G phi phiD
+  have : ∀ i : Fin 3, IsProbabilityMeasure (μ i) := fun i ↦ by
+    dsimp only [μ]
+    split_ifs
+    · exact TauCeti.Probability.isProbabilityMeasure_uniformMeasure (by positivity)
+    · exact TauCeti.Probability.isProbabilityMeasure_nakagamiMeasure (by norm_num) zero_lt_one
+  have hP_prob : IsProbabilityMeasure P := inferInstance
+  have hH0 : HasLaw (H 0) (TauCeti.Probability.nakagamiMeasure 2 1) P :=
+    (MeasureTheory.measurePreserving_eval μ 0).hasLaw
+  have hG0 : HasLaw (G 0) (TauCeti.Probability.nakagamiMeasure 2 1) P :=
+    (MeasureTheory.measurePreserving_eval μ 1).hasLaw
+  have hphi0 : HasLaw (phi 0) (TauCeti.Probability.uniformMeasure 0 (2 * π)) P :=
+    (MeasureTheory.measurePreserving_eval μ 2).hasLaw
+  have hindep_pi : iIndepFun (fun (i : Fin 3) (ω : Fin 3 → ℝ) ↦ ω i) P :=
+    ProbabilityTheory.iIndepFun_pi (fun _ ↦ aemeasurable_id)
+  have hindepHG0 : IndepFun (H 0) (G 0) P := hindep_pi.indepFun (by decide)
+  have hindepHGphi0 : IndepFun (fun ω ↦ H 0 ω * G 0 ω) (phi 0) P :=
+    hindep_pi.indepFun_mul_left (fun i ↦ measurable_pi_apply i) 0 1 2 (by decide) (by decide)
+  have hs_eq : s = {0} := Finset.univ_unique
+  have h_pt : ∀ ρ : ℝ, ∀ ω : Fin 3 → ℝ,
+      rpsSNR s ρ (fun n ↦ H n ω) (fun n ↦ G n ω) (fun n ↦ phi n ω) 0 (phiD ω) =
+        opsSNR s ρ (fun n ↦ H n ω) (fun n ↦ G n ω) 0 := fun ρ ω ↦ by
+    rw [hs_eq]
+    exact rpsSNR_singleton_noDirect_eq_opsSNR 0 ρ _ _ _ _
+  have hindep_elem : iIndepFun (fun n ω ↦ H n ω * G n ω) P := by
+    rw [iIndepFun_iff_measure_inter_preimage_eq_mul]
+    intro S sets _
+    let X : Fin 1 → (Fin 3 → ℝ) → ℝ := fun n ω ↦ H n ω * G n ω
+    by_cases h0 : (0 : Fin 1) ∈ S
+    · have hS : S = {0} := Finset.ext fun i ↦ by fin_cases i; simp [h0]
+      rw [hS]; simp
+    · have hS : S = ∅ := Finset.ext fun i ↦ by fin_cases i; simp [h0]
+      rw [hS]; simp [measure_univ]
+  have hs_ne : s.Nonempty := Finset.univ_nonempty
+  have hH_all : ∀ n ∈ s, HasLaw (H n) (TauCeti.Probability.nakagamiMeasure 2 1) P :=
+    fun n _ ↦ by fin_cases n; exact hH0
+  have hG_all : ∀ n ∈ s, HasLaw (G n) (TauCeti.Probability.nakagamiMeasure 2 1) P :=
+    fun n _ ↦ by fin_cases n; exact hG0
+  have hindepHG_all : ∀ n ∈ s, IndepFun (H n) (G n) P :=
+    fun n _ ↦ by fin_cases n; exact hindepHG0
+  have hd_val : opsDiversityOrder s (fun _ ↦ 2) (fun _ ↦ 2) = 2 := by
+    rw [opsDiversityOrder_def, hs_eq, Finset.sum_singleton]; norm_num
+  have hout := opsOutage_diversityOrder_tendsto hs_ne
+    (fun _ _ ↦ by norm_num : ∀ n ∈ s, (0 : ℝ) < 2)
+    (fun _ _ ↦ by norm_num : ∀ n ∈ s, (0 : ℝ) < 2)
+    (fun _ _ ↦ zero_lt_one) (fun _ _ ↦ zero_lt_one)
+    hH_all hG_all hindepHG_all hindep_elem zero_lt_one
+  have hber := opsBER_diversityOrder_tendsto hs_ne
+    (fun _ _ ↦ by norm_num : ∀ n ∈ s, (0 : ℝ) < 2)
+    (fun _ _ ↦ by norm_num : ∀ n ∈ s, (0 : ℝ) < 2)
+    (fun _ _ ↦ zero_lt_one) (fun _ _ ↦ zero_lt_one)
+    hH_all hG_all hindepHG_all hindep_elem (by norm_num : (0 : ℝ) < 1 / 2) zero_lt_one
+  rw [hd_val] at hout hber
+  have hout_rps : Tendsto (fun ρ ↦ -Real.log (outageProb P (fun ω ↦
+      rpsSNR s ρ (fun n ↦ H n ω) (fun n ↦ G n ω) (fun n ↦ phi n ω) 0 (phiD ω)) 1) /
+      Real.log ρ) atTop (𝓝 2) := by
+    refine hout.congr fun ρ ↦ ?_
+    simp_rw [h_pt ρ]
+  have hber_rps : Tendsto (fun ρ ↦ -Real.log (averageBERFromCDF (1 / 2) 1 (cdf (P.map (fun ω ↦
+      rpsSNR s ρ (fun n ↦ H n ω) (fun n ↦ G n ω) (fun n ↦ phi n ω) 0 (phiD ω))))) /
+      Real.log ρ) atTop (𝓝 2) := by
+    refine hber.congr fun ρ ↦ ?_
+    simp_rw [h_pt ρ]
+  exact ⟨hP_prob, hH0, hG0, hphi0, hindepHG0, hindepHGphi0, h_pt, by norm_num, hout_rps, hber_rps⟩
 
 end
 

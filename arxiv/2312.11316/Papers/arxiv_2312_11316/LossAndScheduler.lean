@@ -65,23 +65,22 @@ RBF-iPINN method of Difonzo, Lopez, and Pellegrino (`arXiv:2312.11316`).
 
 ## Source correspondence
 
-Formalized from `peridynamicPinn.tex` (`arXiv:2312.11316`):
+Formalized from `peridynamicPinn.tex` (`arXiv:2312.11316v1`):
 
-- Section 2.1, `\eqref{eq:lossPINN}`, and Section 3.3, `\eqref{eq:loss}`,
-  `\eqref{eq:loss_pde}`, `\eqref{eq:loss_data}`, `\eqref{eq:loss_sym}`, `\eqref{eq:PINNLoss}`:
+- Section 2.1, Eq. (2.2), and Section 3.3, Eqs. (3.3), (3.3a), (3.3b), (3.3c), (3.4):
   `RbfIpinnLossWeights`, `peridynamicWaveResidual`, `pdeLoss`, `dataLossL2`, `kernelSymLoss`,
   `solSymLoss`, `totalIpinnLoss`, architectural symmetry loss vanishing, and global optimality
   (`isMinOn_totalIpinnLoss_of_exact`).
 - Section 3.2 (`l1_l2` kernel regularizer with weights $l_1 = l_2 = 0.01$):
   `affineLayerL1Norm`, `affineLayerL2NormSq`, `annChainL1Norm`, `annChainL2NormSq`,
   `kernelL1L2Reg`, `sec3KernelReg`.
-- Section 3.4, `\label{subsec:lr}`, `\eqref{eq:lr}`: `quadLearningRate`,
+- Section 3.4, Eq. (3.5): `quadLearningRate`,
   `defaultQuadLearningRate`, `quadLearningRate_zero`, `quadLearningRate_self`,
   `quadLearningRate_mem_Icc`, `quadLearningRate_pos`, `quadLearningRate_strictAnti`,
   `quadLearningRate_step_diff`, `defaultQuadLearningRate_bounds`,
   `defaultQuadLearningRate_strictAnti`.
 - Section 4, Example 4.3 (`l1_l2` weights $0.01$ and $0.1$, sup-norm data loss in
-  `\eqref{eq:loss_data}`, and `\eqref{eq:lr}` scheduler with $\alpha_0 = 10^{-3}$):
+  Eq. (3.3b), and Eq. (3.5) scheduler with $\alpha_0 = 10^{-3}$):
   `dataLossSup`, `ex3KernelReg`, `ex3QuadLearningRate`, `ex3QuadLearningRate_bounds`,
   `ex3QuadLearningRate_strictAnti`.
 
@@ -91,7 +90,7 @@ None for Sections 3.2–3.4 and Example 4.3 (`peridynamicWaveResidual` uses the 
 equation `IsPeridynamicWaveSolution` from `Papers.arxiv-2312.11316.PeridynamicModel`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2312_11316
 
@@ -113,30 +112,30 @@ structure RbfIpinnLossWeights where
 namespace RbfIpinnLossWeights
 
 /-- Predicate asserting that all three composite loss weights are nonnegative. -/
-def IsNonneg (w : RbfIpinnLossWeights) : Prop :=
+@[expose] def IsNonneg (w : RbfIpinnLossWeights) : Prop :=
   0 ≤ w.pdeWeight ∧ 0 ≤ w.dataWeight ∧ 0 ≤ w.symWeight
 
 lemma isNonneg_def (w : RbfIpinnLossWeights) :
     w.IsNonneg ↔ 0 ≤ w.pdeWeight ∧ 0 ≤ w.dataWeight ∧ 0 ≤ w.symWeight :=
-  Iff.rfl
+  by rfl
 
 @[simp, grind =]
 lemma isNonneg_iff (w : RbfIpinnLossWeights) :
     w.IsNonneg ↔ 0 ≤ w.pdeWeight ∧ 0 ≤ w.dataWeight ∧ 0 ≤ w.symWeight :=
-  Iff.rfl
+  by rfl
 
 /-- Predicate asserting that all three composite loss weights are strictly positive. -/
-def IsPos (w : RbfIpinnLossWeights) : Prop :=
+@[expose] def IsPos (w : RbfIpinnLossWeights) : Prop :=
   0 < w.pdeWeight ∧ 0 < w.dataWeight ∧ 0 < w.symWeight
 
 lemma isPos_def (w : RbfIpinnLossWeights) :
     w.IsPos ↔ 0 < w.pdeWeight ∧ 0 < w.dataWeight ∧ 0 < w.symWeight :=
-  Iff.rfl
+  by rfl
 
 @[simp, grind =]
 lemma isPos_iff (w : RbfIpinnLossWeights) :
     w.IsPos ↔ 0 < w.pdeWeight ∧ 0 < w.dataWeight ∧ 0 < w.symWeight :=
-  Iff.rfl
+  by rfl
 
 /-- Strictly positive loss weights are in particular nonnegative. -/
 theorem IsPos.isNonneg {w : RbfIpinnLossWeights} (hw : w.IsPos) : w.IsNonneg :=
@@ -147,7 +146,7 @@ end RbfIpinnLossWeights
 /-- Pointwise peridynamic wave equation residual
 `∂_{tt} θ(x, t) + peridynamicOp C (θ · t) x = ∂_{tt} θ(x, t) - ∫ y, C |x - y| * (θ y t - θ x t)`.
 -/
-noncomputable def peridynamicWaveResidual (C : ℝ → ℝ) (θ : ℝ → ℝ → ℝ) (x t : ℝ) : ℝ :=
+@[expose] noncomputable def peridynamicWaveResidual (C : ℝ → ℝ) (θ : ℝ → ℝ → ℝ) (x t : ℝ) : ℝ :=
   iteratedDeriv 2 (fun τ ↦ θ x τ) t + peridynamicOp C (fun y ↦ θ y t) x
 
 lemma peridynamicWaveResidual_def (C : ℝ → ℝ) (θ : ℝ → ℝ → ℝ) (x t : ℝ) :
@@ -177,7 +176,7 @@ theorem peridynamicWaveResidual_eq_zero_of_solution {C : ℝ → ℝ} {θ : ℝ 
 
 /-- Discrete `ℓ₂` PDE residual loss `√(∑ i, (peridynamicWaveResidual C θ x_i t_i)^2)` on `n`
 collocation points. -/
-noncomputable def pdeLoss {n : ℕ} (C : ℝ → ℝ) (θ : ℝ → ℝ → ℝ) (pts : Fin n → ℝ × ℝ) : ℝ :=
+@[expose] noncomputable def pdeLoss {n : ℕ} (C : ℝ → ℝ) (θ : ℝ → ℝ → ℝ) (pts : Fin n → ℝ × ℝ) : ℝ :=
   Real.sqrt (∑ i : Fin n, (peridynamicWaveResidual C θ (pts i).1 (pts i).2) ^ 2)
 
 lemma pdeLoss_def {n : ℕ} (C : ℝ → ℝ) (θ : ℝ → ℝ → ℝ) (pts : Fin n → ℝ × ℝ) :
@@ -187,7 +186,7 @@ lemma pdeLoss_def {n : ℕ} (C : ℝ → ℝ) (θ : ℝ → ℝ → ℝ) (pts : 
 
 /-- Discrete `ℓ₂` observational data-fitting loss `√(∑ i, (θ(x_i, t_i) - θ*(x_i, t_i))^2)` on
 `m` sample points. -/
-noncomputable def dataLossL2 {m : ℕ} (θ θStar : ℝ → ℝ → ℝ) (pts : Fin m → ℝ × ℝ) : ℝ :=
+@[expose] noncomputable def dataLossL2 {m : ℕ} (θ θStar : ℝ → ℝ → ℝ) (pts : Fin m → ℝ × ℝ) : ℝ :=
   Real.sqrt (∑ i : Fin m, (θ (pts i).1 (pts i).2 - θStar (pts i).1 (pts i).2) ^ 2)
 
 lemma dataLossL2_def {m : ℕ} (θ θStar : ℝ → ℝ → ℝ) (pts : Fin m → ℝ × ℝ) :
@@ -197,7 +196,7 @@ lemma dataLossL2_def {m : ℕ} (θ θStar : ℝ → ℝ → ℝ) (pts : Fin m �
 
 /-- Discrete `ℓ_∞` (supremum) observational data-fitting loss
 `max_i |θ(x_i, t_i) - θ*(x_i, t_i)|` on a nonempty grid of `m` sample points. -/
-noncomputable def dataLossSup {m : ℕ} [NeZero m] (θ θStar : ℝ → ℝ → ℝ)
+@[expose] noncomputable def dataLossSup {m : ℕ} [NeZero m] (θ θStar : ℝ → ℝ → ℝ)
     (pts : Fin m → ℝ × ℝ) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty
     (fun i : Fin m ↦ |θ (pts i).1 (pts i).2 - θStar (pts i).1 (pts i).2|)
@@ -210,7 +209,7 @@ lemma dataLossSup_def {m : ℕ} [NeZero m] (θ θStar : ℝ → ℝ → ℝ) (pt
 
 /-- Discrete `ℓ₁` spatial kernel symmetry loss `∑ i, |C(x_i) - C(-x_i)|` on `p` spatial
 points. -/
-noncomputable def kernelSymLoss {p : ℕ} (C : ℝ → ℝ) (xPts : Fin p → ℝ) : ℝ :=
+@[expose] noncomputable def kernelSymLoss {p : ℕ} (C : ℝ → ℝ) (xPts : Fin p → ℝ) : ℝ :=
   ∑ i : Fin p, |C (xPts i) - C (-xPts i)|
 
 lemma kernelSymLoss_def {p : ℕ} (C : ℝ → ℝ) (xPts : Fin p → ℝ) :
@@ -219,7 +218,7 @@ lemma kernelSymLoss_def {p : ℕ} (C : ℝ → ℝ) (xPts : Fin p → ℝ) :
 
 /-- Discrete `ℓ₁` spatial reflection symmetry loss `∑ i, |θ(x_i, t_i) - θ(-x_i, t_i)|` for the
 displacement field on `q` spacetime points. -/
-noncomputable def solSymLoss {q : ℕ} (θ : ℝ → ℝ → ℝ) (pts : Fin q → ℝ × ℝ) : ℝ :=
+@[expose] noncomputable def solSymLoss {q : ℕ} (θ : ℝ → ℝ → ℝ) (pts : Fin q → ℝ × ℝ) : ℝ :=
   ∑ i : Fin q, |θ (pts i).1 (pts i).2 - θ (-(pts i).1) (pts i).2|
 
 lemma solSymLoss_def {q : ℕ} (θ : ℝ → ℝ → ℝ) (pts : Fin q → ℝ × ℝ) :
@@ -228,7 +227,7 @@ lemma solSymLoss_def {q : ℕ} (θ : ℝ → ℝ → ℝ) (pts : Fin q → ℝ �
 
 /-- Composite weighted RBF-iPINN loss functional
 `w.pdeWeight * pdeLoss + w.dataWeight * dataLossL2 + w.symWeight * kernelSymLoss`. -/
-noncomputable def totalIpinnLoss {n m p : ℕ} (w : RbfIpinnLossWeights)
+@[expose] noncomputable def totalIpinnLoss {n m p : ℕ} (w : RbfIpinnLossWeights)
     (C : ℝ → ℝ) (θ θStar : ℝ → ℝ → ℝ)
     (pdePts : Fin n → ℝ × ℝ) (dataPts : Fin m → ℝ × ℝ) (symPts : Fin p → ℝ) : ℝ :=
   w.pdeWeight * pdeLoss C θ pdePts +
@@ -449,8 +448,10 @@ theorem totalIpinnLoss_eq_zero_of_exact {n m p : ℕ} (w : RbfIpinnLossWeights)
     (dataLossL2_eq_zero_iff θ θStar dataPts).mpr hData
   have hsym : kernelSymLoss C symPts = 0 :=
     kernelSymLoss_eq_zero_of_even hEven symPts
-  rw [totalIpinnLoss_def, hpde, hdat, hsym]
-  ring
+  have h1 : w.pdeWeight * pdeLoss C θ pdePts = 0 := by rw [hpde, mul_zero]
+  have h2 : w.dataWeight * dataLossL2 θ θStar dataPts = 0 := by rw [hdat, mul_zero]
+  have h3 : w.symWeight * kernelSymLoss C symPts = 0 := by rw [hsym, mul_zero]
+  rw [totalIpinnLoss_def, h1, h2, h3, add_zero, add_zero]
 
 /-- Global optimality (`IsMinOn ... Set.univ`) of exact symmetric peridynamic wave solutions:
 under nonnegative weights `w.IsNonneg`, any exact symmetric solution `(C, θ)` fitting all data
@@ -541,7 +542,7 @@ end LossWeightsAndResiduals
 section KernelRegularizer
 
 /-- Sum of absolute values (`ℓ₁` weight norm) of all entries in `L.weight`. -/
-def affineLayerL1Norm {m n : ℕ} (L : NeuralNetwork.AffineLayer m n) : ℝ :=
+@[expose] def affineLayerL1Norm {m n : ℕ} (L : NeuralNetwork.AffineLayer m n) : ℝ :=
   ∑ i : Fin n, ∑ j : Fin m, |L.weight i j|
 
 lemma affineLayerL1Norm_def {m n : ℕ} (L : NeuralNetwork.AffineLayer m n) :
@@ -549,7 +550,7 @@ lemma affineLayerL1Norm_def {m n : ℕ} (L : NeuralNetwork.AffineLayer m n) :
   rfl
 
 /-- Sum of squared entries (`ℓ₂²` weight norm) of all entries in `L.weight`. -/
-def affineLayerL2NormSq {m n : ℕ} (L : NeuralNetwork.AffineLayer m n) : ℝ :=
+@[expose] def affineLayerL2NormSq {m n : ℕ} (L : NeuralNetwork.AffineLayer m n) : ℝ :=
   ∑ i : Fin n, ∑ j : Fin m, (L.weight i j) ^ 2
 
 lemma affineLayerL2NormSq_def {m n : ℕ} (L : NeuralNetwork.AffineLayer m n) :
@@ -599,7 +600,7 @@ theorem affineLayerL2NormSq_eq_zero_iff {m n : ℕ} (L : NeuralNetwork.AffineLay
     simp [hw]
 
 /-- Total `ℓ₁` weight norm summed across all affine layers in an `ANNChain`. -/
-def annChainL1Norm : {m n : ℕ} → NeuralNetwork.ANNChain m n → ℝ
+@[expose] def annChainL1Norm : {m n : ℕ} → NeuralNetwork.ANNChain m n → ℝ
   | _, _, .single L => affineLayerL1Norm L
   | _, _, .cons head tail => affineLayerL1Norm head + annChainL1Norm tail
 
@@ -616,7 +617,7 @@ lemma annChainL1Norm_cons {m k n : ℕ} (head : NeuralNetwork.AffineLayer m k)
   rfl
 
 /-- Total squared `ℓ₂` weight norm summed across all affine layers in an `ANNChain`. -/
-def annChainL2NormSq : {m n : ℕ} → NeuralNetwork.ANNChain m n → ℝ
+@[expose] def annChainL2NormSq : {m n : ℕ} → NeuralNetwork.ANNChain m n → ℝ
   | _, _, .single L => affineLayerL2NormSq L
   | _, _, .cons head tail => affineLayerL2NormSq head + annChainL2NormSq tail
 
@@ -678,7 +679,7 @@ theorem annChainL2NormSq_eq_zero_iff {m n : ℕ} (c : NeuralNetwork.ANNChain m n
 
 /-- Combined `ℓ₁ / ℓ₂` weight regularizer applied to all layers of the spatial kernel branch
 `net.kernelBranch` with regularization weights `l₁` and `l₂`. -/
-def kernelL1L2Reg (l₁ l₂ : ℝ) (net : RbfIpinnNet) : ℝ :=
+@[expose] def kernelL1L2Reg (l₁ l₂ : ℝ) (net : RbfIpinnNet) : ℝ :=
   l₁ * (affineLayerL1Norm net.kernelBranch.rbfLayer + annChainL1Norm net.kernelBranch.reluChain) +
     l₂ * (affineLayerL2NormSq net.kernelBranch.rbfLayer +
       annChainL2NormSq net.kernelBranch.reluChain)
@@ -692,7 +693,7 @@ lemma kernelL1L2Reg_def (l₁ l₂ : ℝ) (net : RbfIpinnNet) :
   rfl
 
 /-- Baseline `ℓ₁ / ℓ₂` kernel branch weight regularizer with `l₁ = 1 / 100` and `l₂ = 1 / 100`. -/
-noncomputable def sec3KernelReg (net : RbfIpinnNet) : ℝ :=
+@[expose] noncomputable def sec3KernelReg (net : RbfIpinnNet) : ℝ :=
   kernelL1L2Reg (1 / 100) (1 / 100) net
 
 lemma sec3KernelReg_def (net : RbfIpinnNet) :
@@ -700,7 +701,7 @@ lemma sec3KernelReg_def (net : RbfIpinnNet) :
   rfl
 
 /-- Tuned Gaussian-kernel `ℓ₁ / ℓ₂` weight regularizer with `l₁ = 1 / 100` and `l₂ = 1 / 10`. -/
-noncomputable def ex3KernelReg (net : RbfIpinnNet) : ℝ :=
+@[expose] noncomputable def ex3KernelReg (net : RbfIpinnNet) : ℝ :=
   kernelL1L2Reg (1 / 100) (1 / 10) net
 
 lemma ex3KernelReg_def (net : RbfIpinnNet) :
@@ -712,9 +713,11 @@ theorem kernelL1L2Reg_nonneg {l₁ l₂ : ℝ} (hl₁ : 0 ≤ l₁) (hl₂ : 0 �
     0 ≤ kernelL1L2Reg l₁ l₂ net :=
   add_nonneg
     (mul_nonneg hl₁
-      (add_nonneg (affineLayerL1Norm_nonneg _) (annChainL1Norm_nonneg _)))
+      (add_nonneg (affineLayerL1Norm_nonneg net.kernelBranch.rbfLayer)
+        (annChainL1Norm_nonneg net.kernelBranch.reluChain)))
     (mul_nonneg hl₂
-      (add_nonneg (affineLayerL2NormSq_nonneg _) (annChainL2NormSq_nonneg _)))
+      (add_nonneg (affineLayerL2NormSq_nonneg net.kernelBranch.rbfLayer)
+        (annChainL2NormSq_nonneg net.kernelBranch.reluChain)))
 
 /-- For strictly positive regularization weights `0 < l₁` and `0 < l₂`, `kernelL1L2Reg l₁ l₂ net`
 vanishes if and only if every weight matrix in `net.kernelBranch` is zero. -/
@@ -779,7 +782,7 @@ section QuadraticScheduler
 
 /-- Quadratic epoch learning rate scheduler interpolating between initial rate `α₀` and final
 rate `α₁` over `N` epochs: `α_i = (1 - (i / N)^2) * α₀ + (i / N)^2 * α₁`. -/
-noncomputable def quadLearningRate (α₀ α₁ : ℝ) (N i : ℕ) : ℝ :=
+@[expose] noncomputable def quadLearningRate (α₀ α₁ : ℝ) (N i : ℕ) : ℝ :=
   (1 - ((i : ℝ) / (N : ℝ)) ^ 2) * α₀ + ((i : ℝ) / (N : ℝ)) ^ 2 * α₁
 
 lemma quadLearningRate_def (α₀ α₁ : ℝ) (N i : ℕ) :
@@ -794,7 +797,7 @@ lemma quadLearningRate_apply (α₀ α₁ : ℝ) (N i : ℕ) :
   rfl
 
 /-- Default quadratic learning rate scheduler with `α₀ = 10⁻⁴` and `α₁ = 0.7 * 10⁻⁴`. -/
-noncomputable def defaultQuadLearningRate (N i : ℕ) : ℝ :=
+@[expose] noncomputable def defaultQuadLearningRate (N i : ℕ) : ℝ :=
   quadLearningRate (1e-4) (0.7 * 1e-4) N i
 
 lemma defaultQuadLearningRate_def (N i : ℕ) :
@@ -807,7 +810,7 @@ lemma defaultQuadLearningRate_apply (N i : ℕ) :
   rfl
 
 /-- Faster-descent quadratic learning rate scheduler with `α₀ = 10⁻³` and `α₁ = 0.7 * 10⁻³`. -/
-noncomputable def ex3QuadLearningRate (N i : ℕ) : ℝ :=
+@[expose] noncomputable def ex3QuadLearningRate (N i : ℕ) : ℝ :=
   quadLearningRate (1e-3) (0.7 * 1e-3) N i
 
 lemma ex3QuadLearningRate_def (N i : ℕ) :

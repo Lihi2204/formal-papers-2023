@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kirpa Garg, Sartaj Ul Hasan, Pantelimon
    Stanica, "The differential properties of certain permutation polynomials over finite fields",
-   arXiv:2310.20205 (v1), https://arxiv.org/abs/2310.20205, DOI:
+   arXiv:2310.20205 (v2), https://arxiv.org/abs/2310.20205, DOI:
    https://doi.org/10.1142/S012905412550008X. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -15,8 +15,8 @@ public import PaperLib.FieldTheory.Finite.CDiffUniformity
 public import PaperLib.FieldTheory.Finite.QuadraticWalsh
 public import PaperLib.FieldTheory.Finite.WilliamsCubic
 public import PaperLib.FieldTheory.Finite.GoldWalsh
-public import Papers.arxiv_2310_20205.WalshLemmas
 
+import Papers.arxiv_2310_20205.WalshLemmas
 import Mathlib.FieldTheory.Finite.GaloisField
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
@@ -36,8 +36,8 @@ genuine-carrier counterexample at $m = 1$, under standard Lean axioms.
 `counterexample_T1_one_m_one_galoisField_two_two` (in `Papers.arxiv_2310_20205`).
 
 ## Source correspondence & formalization notes
-* Lemma 2.2 (`\label{L02}`, lines 162–171, $\delta \in \mathbb{F}_{2^m}$):
-  `isPermutation_permPolyT1_of_mem`. Theorem 3.1(1) (`\label{T1}`, lines 307–461):
+* Lemma 2.2 (`main.tex`, lines 162–171, $\delta \in \mathbb{F}_{2^m}$):
+  `isPermutation_permPolyT1_of_mem`. Theorem 3.1(1) (`main.tex`, lines 307–461):
   `eval_permPolyT1_eq`, `eval_permPolyT1_of_mem_frobeniusPow`, `isPcN_permPolyT1_of_mem`,
   `isAPcN_permPolyT1_of_not_mem`, `cDifferentialUniformity_permPolyT1_of_mem_frobeniusPow`.
 * Boundary case at $m = 1$: literal Theorem 3.1(1) and Lemma 2.2 state $m \ge 1$, but at $m = 1$

@@ -873,6 +873,16 @@ theorem beta_seven (K : Type*) [Field K] [CharZero K] :
   norm_num at h hsc ⊢
   rw [h, ← hsc]
 
+theorem beta_eight (K : Type*) [Field K] [CharZero K] :
+    beta K 8 = 3 * rectOmega K 1 (2 / 3) 1 := by
+  rw [beta_eq_rectOmega]
+  have h : rectOmega K (2 : ℝ) 3 3 = rectOmega K 3 2 3 :=
+    rectOmega_swap12 K (by norm_num) (by norm_num) (by norm_num)
+  have hsc := rectOmega_smul K (c := (3 : ℝ)) (p := 1) (q := 2 / 3) (r := 1)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  norm_num at h hsc ⊢
+  rw [h, ← hsc]
+
 theorem beta_ten (K : Type*) [Field K] [CharZero K] :
     beta K 10 = 3 * rectOmega K 1 (4 / 3) 1 := by
   rw [beta_eq_rectOmega]

@@ -63,16 +63,16 @@ Bakhyt Aitzhanova, Leonid Makar-Limanov, and Ualbai Umirbaev,
 
 Cites `main.tex` (`arXiv:2307.07823v1`):
 
-- `\label{t1}`: polynomial core of Theorem 1 (`exists_weightedVeronese_algEquiv_extension`).
-- `\label{c4}`, `\label{c5}`: Corollaries 4 and 5
-  (`exists_isModGradedAlgEquiv_veronese_extension`, `veroneseAlgEquivQuotientEquiv`).
+- Theorem 1 (`main.tex:435`): polynomial core (`exists_weightedVeronese_algEquiv_extension`).
+- Corollary 4 (`main.tex:610`) and Corollary 5 (`main.tex:618`):
+  `exists_isModGradedAlgEquiv_veronese_extension`, `veroneseAlgEquivQuotientEquiv`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2307_07823
 
@@ -85,6 +85,7 @@ section ModGradedAlgEquiv
 
 /-- Restricting an `R`-algebra automorphism `β : B ≃ₐ[R] B` to an invariant `R`-subalgebra `A ≤ B`
 whose inverse also preserves `A`. -/
+@[expose]
 def algEquivRestrictSubalgebra {R B : Type*} [CommSemiring R] [Semiring B] [Algebra R B]
     (β : B ≃ₐ[R] B) (A : Subalgebra R B)
     (hβ : ∀ a ∈ A, β a ∈ A) (hβ_inv : ∀ a ∈ A, β.symm a ∈ A) : A ≃ₐ[R] A where
@@ -101,11 +102,12 @@ def algEquivRestrictSubalgebra {R B : Type*} [CommSemiring R] [Semiring B] [Alge
 theorem coe_algEquivRestrictSubalgebra_apply {R B : Type*} [CommSemiring R] [Semiring B]
     [Algebra R B] (β : B ≃ₐ[R] B) (A : Subalgebra R B)
     (hβ : ∀ a ∈ A, β a ∈ A) (hβ_inv : ∀ a ∈ A, β.symm a ∈ A) (a : A) :
-    (algEquivRestrictSubalgebra β A hβ hβ_inv a : B) = β a := rfl
+    (algEquivRestrictSubalgebra β A hβ hβ_inv a : B) = β a := by rfl
 
 /-- A `K`-algebra automorphism `β : MvPolynomial ι K ≃ₐ[K] MvPolynomial ι K` is `d`-graded
 (with respect to weights `w : ι → ℕ`) if it preserves each `ZMod d`-homogeneous submodule
 `weightedModSubmodule K w d r`. -/
+@[expose]
 def IsModGradedAlgEquiv {K : Type*} [Field K] {ι : Type*} (w : ι → ℕ) (d : ℕ)
     (β : MvPolynomial ι K ≃ₐ[K] MvPolynomial ι K) : Prop :=
   ∀ (r : ZMod d) (p : MvPolynomial ι K),
@@ -116,8 +118,8 @@ theorem isModGradedAlgEquiv_def {K : Type*} [Field K] {ι : Type*} (w : ι → �
     (β : MvPolynomial ι K ≃ₐ[K] MvPolynomial ι K) :
     IsModGradedAlgEquiv w d β ↔
       ∀ (r : ZMod d) (p : MvPolynomial ι K),
-        p ∈ weightedModSubmodule K w d r → β p ∈ weightedModSubmodule K w d r :=
-  Iff.rfl
+        p ∈ weightedModSubmodule K w d r → β p ∈ weightedModSubmodule K w d r := by
+  exact Iff.rfl
 
 /-- An algebra endomorphism `φ : MvPolynomial ι K →ₐ[K] MvPolynomial ι K` satisfies
 `φ (weightedModSubmodule K w d r) ≤ weightedModSubmodule K w d (u * r)` iff
@@ -228,6 +230,7 @@ theorem IsModGradedAlgEquiv.apply_mem_weightedVeroneseSubalgebra {K : Type*} [Fi
   exact h 0 f hf
 
 /-- The subgroup of `d`-graded `K`-algebra automorphisms of `MvPolynomial ι K`. -/
+@[expose]
 noncomputable def modGradedAlgEquivSubgroup (K : Type*) [Field K] {ι : Type*} (w : ι → ℕ)
     (d : ℕ) :
     Subgroup (MvPolynomial ι K ≃ₐ[K] MvPolynomial ι K) where
@@ -238,6 +241,7 @@ noncomputable def modGradedAlgEquivSubgroup (K : Type*) [Field K] {ι : Type*} (
 
 /-- Restricting `d`-graded automorphisms of `MvPolynomial ι K` to `weightedVeroneseSubalgebra K w d`
 defines a group homomorphism. -/
+@[expose]
 noncomputable def veroneseRestrictAlgEquivHom (K : Type*) [Field K] {ι : Type*} (w : ι → ℕ)
     (d : ℕ) :
     modGradedAlgEquivSubgroup K w d →*
@@ -255,6 +259,7 @@ end ModGradedAlgEquiv
 section KernelUniform
 
 /-- The subgroup of `d`-th roots of unity in `Kˣ`. -/
+@[expose]
 def rootUnitSubgroup (K : Type*) [Field K] (d : ℕ) : Subgroup Kˣ where
   carrier := { u | u ^ d = 1 }
   mul_mem' {u v} hu hv := show (u * v) ^ d = 1 by rw [mul_pow, hu, hv, one_mul]
@@ -291,6 +296,7 @@ theorem scalarMvAlgEquiv_isModGraded (K : Type*) [Field K] (ι : Type*) (d : ℕ
 
 /-- Group homomorphism embedding `rootUnitSubgroup K d` into
 `modGradedAlgEquivSubgroup K (fun _ : ι ↦ 1) d` via scalar dilations. -/
+@[expose]
 noncomputable def scalarAlgEquivHom (K : Type*) [Field K] (ι : Type*) (d : ℕ) :
     rootUnitSubgroup K d →* modGradedAlgEquivSubgroup K (fun _ : ι ↦ 1) d where
   toFun u := ⟨scalarMvAlgEquiv K ι u.1, scalarMvAlgEquiv_isModGraded K ι d u⟩

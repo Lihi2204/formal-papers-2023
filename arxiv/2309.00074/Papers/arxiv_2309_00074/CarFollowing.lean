@@ -92,13 +92,13 @@ theorem hasFDerivAt_stateLeadVel (x : CCCState) :
 /-- Upper bound of the range policy by its linear ramp. -/
 theorem rangePolicyV_le_linear (P : CCCParams) (D : ℝ) :
     rangePolicyV P D ≤ P.kappa * (D - P.dSt) := by
-  rw [rangePolicyV_apply]
+  rw [rangePolicyV_apply P]
   exact min_le_left _ _
 
 /-- Upper bound of the range policy by the speed limit `v_max`. -/
 theorem rangePolicyV_le_vMax (P : CCCParams) (D : ℝ) :
     rangePolicyV P D ≤ P.vMax := by
-  rw [rangePolicyV_apply]
+  rw [rangePolicyV_apply P]
   exact min_le_right _ _
 
 /-- Global Lipschitz bound with constant `κ` for the range policy `rangePolicyV P`. -/
@@ -115,13 +115,13 @@ theorem lipschitzWith_rangePolicyV (P : CCCParams) :
 /-- Upper bound of the speed policy by the lead vehicle speed. -/
 theorem speedPolicyW_le_self (P : CCCParams) (vL : ℝ) :
     speedPolicyW P vL ≤ vL := by
-  rw [speedPolicyW_apply]
+  rw [speedPolicyW_apply P]
   exact min_le_left _ _
 
 /-- Upper bound of the speed policy by the speed limit `v_max`. -/
 theorem speedPolicyW_le_vMax (P : CCCParams) (vL : ℝ) :
     speedPolicyW P vL ≤ P.vMax := by
-  rw [speedPolicyW_apply]
+  rw [speedPolicyW_apply P]
   exact min_le_right _ _
 
 /-- Global `1`-Lipschitz bound for the speed policy `speedPolicyW P`. -/

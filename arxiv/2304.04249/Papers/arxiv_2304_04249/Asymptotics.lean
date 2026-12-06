@@ -50,31 +50,34 @@ missing observations"* (`arXiv:2304.04249v1`), proved under standard Lean axioms
   `singleEpochVarianceRepaired_const_eq_zero`, `singleEpochVarianceRepaired_sub_paperEq43Formula`,
   `paperEq43Formula_counterexample`, `singleEpoch_leading_approx_eq`,
   `tendsto_N_mul_singleEpochVarianceRepaired`,
-  `tendsto_N_mul_variance_secondOrderTaylor_singleEpoch`, `eq38_correction_bounds`,
+  `tendsto_N_mul_variance_secondOrderTaylor_singleEpoch`,
+  `singleEpochVarianceRepaired_eq_mul_spatialVariance`,
+  `singleEpochVarianceRepaired_relError_le`, `eq38_correction_bounds`,
   `tendsto_eq38_correction_atTop`, `tendsto_eq38_correction_near_one`, and
   `asymptotics_four_site_witness`.
 
 ## Source correspondence
 
 - `manuscript_arXiv.tex` (`arXiv:2304.04249v1`, lines 432–454
-  and 938–1105): Table 2 large-$N$ column, Section 3.2 (–),
-  Section 3.3, Simplifications, and
-  Section 4 correction bounds.
+  and 938–1105): Table 2 large-$N$ column, Section 3.2 (Eqs. (38)–(41)),
+  Section 3.3 (Eq. (42)), Simplifications (Eqs. (43)–(50)), and
+  Section 4 single-epoch error and correction bounds.
 
 ## Formalization Notes
 
-- **Section 3.2,  (line 952)**: `paperEq33MiddleExpr` omits the leading factor $N$
+- **Section 3.2, Eq. (38) (line 952)**: `paperEq33MiddleExpr` omits the leading factor $N$
   in the numerator ($1/N$ times true term; $1/4 \ne 1/2$ at $N = 2, l = 2, \alpha = 1$; limit $0$).
-- **Section 3.3,  (line 997)**: `paperEq38Formula` misstates the $1/N^2, 1/N^3$
+- **Section 3.3, Eq. (42) (line 997)**: `paperEq38Formula` misstates the $1/N^2, 1/N^3$
   coefficients of $-(N^{-1}\sum_i \mathbf{E}[r_i])^2$ ($-3/32 \ne 0$ at $N = 2, \alpha = 2/3$,
   $r_i \equiv 1$).
-- **Simplifications, $\alpha \to 1$ (line 1037)**: `paperNearOneExpanded` writes $1/N$ instead of
-  $1/N^2$ on $\sum_i (\mathbf{E}[r_i])^2$ ($1/2 \ne 1/4$ at $N = 2, \alpha = 2/3, r_i \equiv 1$).
-- **Simplifications,  (lines 1048–1049)**: `paperEq43Formula` disagrees with
+- **Simplifications, $\alpha \to 1$ (Eq. (46), line 1037)**: `paperNearOneExpanded` writes $1/N$
+  instead of $1/N^2$ on $\sum_i (\mathbf{E}[r_i])^2$ ($1/2 \ne 1/4$ at $N = 2, \alpha = 2/3,
+  r_i \equiv 1$).
+- **Simplifications, Eq. (47) (lines 1047–1050)**: `paperEq43Formula` disagrees with
   `singleEpochVarianceRepaired` at $O(1/N^4)$ ($5/32 \ne 0$ at $N = 2, \alpha = 2/3, r_i \equiv 1$).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2304_04249
 
@@ -274,7 +277,7 @@ noncomputable def paperEq33MiddleExpr (N l : ℕ) (α : ℝ) : ℝ :=
 
 /-- Definitional equation for `paperEq33MiddleExpr`. -/
 theorem paperEq33MiddleExpr_def (N l : ℕ) (α : ℝ) :
-    paperEq33MiddleExpr N l α = ((∏ j ∈ Finset.Ico 1 l, ((N : ℝ) - j)) / (N : ℝ) ^ l) * α ^ l :=
+    paperEq33MiddleExpr N l α = ((∏ j ∈ Finset.Ico 1 l, ((N : ℝ) - j)) / (N : ℝ) ^ l) * α ^ l := by
   rfl
 
 /-- Exact discrepancy factor: the true leading term equals `N * paperEq33MiddleExpr N l α` for
@@ -765,7 +768,7 @@ theorem moderateNVarianceRepaired_def (N : ℕ) (α sumEr sumEr2 sumErOff : ℝ)
         (1 / (N : ℝ) ^ 2) * ((α - 1) / α) * ((6 * α - 4) / α)) * (1 / (N : ℝ) ^ 2) * sumErOff -
       (1 + (2 / (N : ℝ)) * ((α - 1) / α) + (3 / (N : ℝ) ^ 2) * ((α - 1) / α) ^ 2 +
         (1 / (N : ℝ) ^ 3) * ((1 - α) / α) * (6 * α ^ 2 - 6 * α + 1) / α ^ 2) *
-        ((1 / (N : ℝ)) * sumEr) ^ 2 := rfl
+        ((1 / (N : ℝ)) * sumEr) ^ 2 := by rfl
 
 /-- Literal moderate-`N` variance expression from Section 3.3 of the source manuscript. -/
 noncomputable def paperEq38Formula (N : ℕ) (α sumEr sumEr2 sumErOff : ℝ) : ℝ :=
@@ -788,7 +791,7 @@ theorem paperEq38Formula_def (N : ℕ) (α sumEr sumEr2 sumErOff : ℝ) :
       (1 + (2 / (N : ℝ)) * ((α - 1) / α) -
         (1 / (N : ℝ) ^ 2) * ((α - 1) / α) * ((3 * α - 1) / α) +
         (1 / (N : ℝ) ^ 3) * (6 * ((α - 1) / α) ^ 2 + (1 / α ^ 2) * ((α - 1) / α))) *
-        ((1 / (N : ℝ)) * sumEr) ^ 2 := rfl
+        ((1 / (N : ℝ)) * sumEr) ^ 2 := by rfl
 
 /-- Exact variance of `secondOrderTaylor` under uniform weights for any nonempty finite site set,
 reporting probability `α ≠ 0`, independent Bernoulli indicators `s`, and square-integrable field `r`
@@ -906,7 +909,7 @@ theorem standardized_deviation_sq_eq {ι Ω : Type*} [Fintype ι] [Nonempty ι] 
 
 end ModerateN
 
-/-! ### Simplifications (`α = 1`, `α → 1`, single epoch, Eq. ) and Section 4 -/
+/-! ### Simplifications (`α = 1`, `α → 1`, single epoch, Eq. (47)) and Section 4 -/
 
 section SimplificationsAndSection4
 
@@ -987,7 +990,7 @@ noncomputable def nearOneApprox (N : ℕ) (α sumEr sumEr2 sumErOff : ℝ) : ℝ
 theorem nearOneApprox_def (N : ℕ) (α sumEr sumEr2 sumErOff : ℝ) :
     nearOneApprox N α sumEr sumEr2 sumErOff =
       (1 / α) * (1 / (N : ℝ) ^ 2) * sumEr2 + (1 / (N : ℝ) ^ 2) * sumErOff -
-        ((1 / (N : ℝ)) * sumEr) ^ 2 := rfl
+        ((1 / (N : ℝ)) * sumEr) ^ 2 := by rfl
 
 /-- Literal expanded $\alpha \to 1$ formula stated in the source manuscript (writing $1/N$ instead
 of $1/N^2$ in the last term). -/
@@ -999,7 +1002,7 @@ noncomputable def paperNearOneExpanded (N : ℕ) (α sumVar sumCovOff sumMeanSq 
 theorem paperNearOneExpanded_def (N : ℕ) (α sumVar sumCovOff sumMeanSq : ℝ) :
     paperNearOneExpanded N α sumVar sumCovOff sumMeanSq =
       (1 / α) * (1 / (N : ℝ) ^ 2) * sumVar + (1 / (N : ℝ) ^ 2) * sumCovOff +
-        ((1 - α) / α) * (1 / (N : ℝ)) * sumMeanSq := rfl
+        ((1 - α) / α) * (1 / (N : ℝ)) * sumMeanSq := by rfl
 
 /-- Repaired expansion of `nearOneApprox` in terms of point-wise variances, off-diagonal
 covariances, and $\frac{1 - \alpha}{\alpha} \frac{1}{N^2} \sum_i (\mathbf{E}[r_i])^2$. -/
@@ -1067,7 +1070,7 @@ theorem singleEpochVarianceRepaired_def (N : ℕ) (α sumR2 sumROff : ℝ) :
         (1 / (N : ℝ) ^ 2) * ((3 * α ^ 2 - 5 * α + 1) / α ^ 2) -
         (1 / (N : ℝ) ^ 3) * ((6 * α ^ 2 - 6 * α + 1) / α ^ 2)) * sumR2 -
       ((1 - α) / α) * (1 / (N : ℝ) ^ 3) * (1 + (1 / (N : ℝ)) * ((3 * α - 1) / α) +
-        (1 / (N : ℝ) ^ 2) * ((6 * α ^ 2 - 6 * α + 1) / α ^ 2)) * sumROff := rfl
+        (1 / (N : ℝ) ^ 2) * ((6 * α ^ 2 - 6 * α + 1) / α ^ 2)) * sumROff := by rfl
 
 /-- Literal single-epoch variance expression from the Simplifications section of the manuscript. -/
 noncomputable def paperEq43Formula (N : ℕ) (α sumR2 sumROff : ℝ) : ℝ :=
@@ -1086,7 +1089,7 @@ theorem paperEq43Formula_def (N : ℕ) (α sumR2 sumROff : ℝ) :
         (1 / (N : ℝ) ^ 2) * ((α ^ 2 + α - 1) / α ^ 2) +
         (1 / (N : ℝ) ^ 3) * ((6 * α ^ 2 - 6 * α + 1) / α ^ 2)) * sumR2 -
       ((1 - α) / α) * (1 / (N : ℝ) ^ 3) * (1 + (1 / (N : ℝ)) * ((7 * α - 5) / α) -
-        (1 / (N : ℝ) ^ 2) * ((6 * α ^ 2 - 6 * α + 1) / α ^ 2)) * sumROff := rfl
+        (1 / (N : ℝ) ^ 2) * ((6 * α ^ 2 - 6 * α + 1) / α ^ 2)) * sumROff := by rfl
 
 private lemma moderateNVarianceRepaired_eq_singleEpochVarianceRepaired {N : ℕ} (hN : 1 ≤ N)
     {α : ℝ} (hα : α ≠ 0) {sumEr sumR2 sumROff : ℝ} (hsq : sumEr ^ 2 = sumR2 + sumROff) :
@@ -1188,6 +1191,61 @@ theorem singleEpoch_leading_approx_eq {ι : Type*} [Fintype ι] [Nonempty ι] (�
     rw [← Finset.sum_mul_sum, ← sq] at h; simp_rw [← sq] at h; linarith
   rw [hsplit, spatialVariance_def]; field_simp [hN0]; ring
 
+/-- Section 4 exact factorization of the single-epoch variance `singleEpochVarianceRepaired`
+around the Eq. (50) leading formula $\frac{1 - \alpha}{\alpha} \frac{1}{N} \sigma_s^2$:
+their ratio is $1 + \frac{1}{N}\frac{3\alpha - 1}{\alpha} +
+\frac{1}{N^2}\frac{6\alpha^2 - 6\alpha + 1}{\alpha^2}$ independently of the field $r$. -/
+theorem singleEpochVarianceRepaired_eq_mul_spatialVariance {ι : Type*} [Fintype ι] [Nonempty ι]
+    {α : ℝ} (hα : α ≠ 0) (r : ι → ℝ) :
+    singleEpochVarianceRepaired (Fintype.card ι) α (∑ i : ι, r i ^ 2)
+        (∑ p ∈ (Finset.univ : Finset ι).offDiag, r p.1 * r p.2) =
+      (1 + (1 / (Fintype.card ι : ℝ)) * ((3 * α - 1) / α) +
+          (1 / (Fintype.card ι : ℝ) ^ 2) * ((6 * α ^ 2 - 6 * α + 1) / α ^ 2)) *
+        (((1 - α) / α) * (1 / (Fintype.card ι : ℝ)) * spatialVariance r) := by
+  have hN0 : (Fintype.card ι : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero
+  have hsplit : ∑ p ∈ (Finset.univ : Finset ι).offDiag, r p.1 * r p.2 =
+      (∑ i : ι, r i) ^ 2 - ∑ i : ι, r i ^ 2 := by
+    have h := sum_split_diag_offDiag (Finset.univ : Finset ι) (fun i j ↦ r i * r j)
+    rw [← Finset.sum_mul_sum, ← sq] at h; simp_rw [← sq] at h; linarith
+  rw [singleEpochVarianceRepaired_def, hsplit, spatialVariance_def]
+  field_simp [hα, hN0]; ring
+
+/-- Section 4 relative-error bound for the Eq. (50) single-epoch approximation
+(`manuscript_arXiv.tex`, lines 1085–1094): for $0 < \alpha < 1$ and any non-constant spatial field
+($\sigma_s^2 > 0$), the relative error
+$|\mathrm{Var}(T_2) - \sigma_{\mathrm{Eq.(50)}}^2| / \sigma_{\mathrm{Eq.(50)}}^2$ is bounded by
+$\frac{2}{N \alpha} + \frac{1}{N^2 \alpha^2}$. -/
+theorem singleEpochVarianceRepaired_relError_le {ι : Type*} [Fintype ι] [Nonempty ι]
+    {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1) {r : ι → ℝ} (hr : 0 < spatialVariance r) :
+    let N : ℝ := Fintype.card ι
+    let eq50 : ℝ := ((1 - α) / α) * (1 / N) * spatialVariance r
+    |singleEpochVarianceRepaired (Fintype.card ι) α (∑ i : ι, r i ^ 2)
+          (∑ p ∈ (Finset.univ : Finset ι).offDiag, r p.1 * r p.2) - eq50| / eq50 ≤
+        2 / (N * α) + 1 / (N ^ 2 * α ^ 2) := by
+  intro N eq50
+  have hN0 : 0 < N := Nat.cast_pos.mpr Fintype.card_pos
+  have heq50_pos : 0 < eq50 :=
+    mul_pos (mul_pos (div_pos (sub_pos.mpr hα1) hα0) (one_div_pos.mpr hN0)) hr
+  rw [singleEpochVarianceRepaired_eq_mul_spatialVariance hα0.ne' r]
+  have hsub : (1 + (1 / N) * ((3 * α - 1) / α) +
+        (1 / N ^ 2) * ((6 * α ^ 2 - 6 * α + 1) / α ^ 2)) * eq50 - eq50 =
+      ((1 / N) * ((3 * α - 1) / α) + (1 / N ^ 2) * ((6 * α ^ 2 - 6 * α + 1) / α ^ 2)) * eq50 := by
+    ring
+  rw [hsub, abs_mul, abs_of_pos heq50_pos, mul_div_cancel_right₀ _ heq50_pos.ne']
+  have h3α : |3 * α - 1| ≤ 2 := abs_le.mpr ⟨by linarith, by linarith⟩
+  have h6α : |6 * α ^ 2 - 6 * α + 1| ≤ 1 :=
+    abs_le.mpr ⟨by nlinarith [sq_nonneg (α - 1 / 2)], by nlinarith⟩
+  calc |((1 / N) * ((3 * α - 1) / α) + (1 / N ^ 2) * ((6 * α ^ 2 - 6 * α + 1) / α ^ 2))|
+      ≤ |(1 / N) * ((3 * α - 1) / α)| + |(1 / N ^ 2) * ((6 * α ^ 2 - 6 * α + 1) / α ^ 2)| :=
+        abs_add_le _ _
+    _ = |3 * α - 1| / (N * α) + |6 * α ^ 2 - 6 * α + 1| / (N ^ 2 * α ^ 2) := by
+        rw [abs_mul, abs_mul, abs_of_pos (one_div_pos.mpr hN0),
+          abs_of_pos (one_div_pos.mpr (pow_pos hN0 2)), abs_div, abs_div, abs_of_pos hα0,
+          abs_of_pos (pow_pos hα0 2)]; ring
+    _ ≤ 2 / (N * α) + 1 / (N ^ 2 * α ^ 2) :=
+        add_le_add (div_le_div_of_nonneg_right h3α (by positivity))
+          (div_le_div_of_nonneg_right h6α (by positivity))
+
 /-- Large-`N` scaling of `singleEpochVarianceRepaired`: under uniform field bounds
 `|r N i| ≤ M`, `N * singleEpochVarianceRepaired N α ... - ((1 - α) / α) * spatialVariance (r N)`
 converges to `0`. -/
@@ -1198,57 +1256,36 @@ theorem tendsto_N_mul_singleEpochVarianceRepaired {α M : ℝ} (hα : α ≠ 0) 
             (∑ p ∈ (Finset.univ : Finset (Fin N)).offDiag, r N p.1 * r N p.2) -
           ((1 - α) / α) * spatialVariance (r N))
       atTop (𝓝 0) := by
-  let avgSq : ℕ → ℝ := fun N ↦ (1 / (N : ℝ)) * ∑ i : Fin N, r N i ^ 2
-  let sqAvg : ℕ → ℝ := fun N ↦ ((1 / (N : ℝ)) * ∑ i : Fin N, r N i) ^ 2
-  let corr1 : ℕ → ℝ := fun N ↦
-    ((1 - α) / α) * ((1 / (N : ℝ)) + (1 / (N : ℝ)) * ((2 * α - 1) / α) +
-      (1 / (N : ℝ) ^ 2) * ((3 * α ^ 2 - 5 * α + 1) / α ^ 2) -
-      (1 / (N : ℝ) ^ 3) * ((6 * α ^ 2 - 6 * α + 1) / α ^ 2) +
-      (1 / (N : ℝ) ^ 2) * ((3 * α - 1) / α) +
-      (1 / (N : ℝ) ^ 3) * ((6 * α ^ 2 - 6 * α + 1) / α ^ 2))
-  let corr2 : ℕ → ℝ := fun N ↦
-    -((1 - α) / α) * ((1 / (N : ℝ)) * ((3 * α - 1) / α) +
-      (1 / (N : ℝ) ^ 2) * ((6 * α ^ 2 - 6 * α + 1) / α ^ 2))
+  let corr : ℕ → ℝ := fun N ↦ ((1 - α) / α) *
+    ((1 / (N : ℝ)) * ((3 * α - 1) / α) + (1 / (N : ℝ) ^ 2) * ((6 * α ^ 2 - 6 * α + 1) / α ^ 2))
   have hev : (fun N : ℕ ↦
       (N : ℝ) * singleEpochVarianceRepaired N α (∑ i : Fin N, r N i ^ 2)
           (∑ p ∈ (Finset.univ : Finset (Fin N)).offDiag, r N p.1 * r N p.2) -
         ((1 - α) / α) * spatialVariance (r N)) =ᶠ[atTop]
-      fun N ↦ avgSq N * corr1 N + sqAvg N * corr2 N := by
+      fun N ↦ spatialVariance (r N) * corr N := by
     filter_upwards [eventually_ge_atTop 1] with N hN
+    have : Nonempty (Fin N) := ⟨⟨0, hN⟩⟩
     have hN0 : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-    have hsplit : ∑ p ∈ (Finset.univ : Finset (Fin N)).offDiag, r N p.1 * r N p.2 =
-        (∑ i : Fin N, r N i) ^ 2 - ∑ i : Fin N, r N i ^ 2 := by
-      have h := sum_split_diag_offDiag (Finset.univ : Finset (Fin N)) (fun i j ↦ r N i * r N j)
-      rw [← Finset.sum_mul_sum, ← sq] at h; simp_rw [← sq] at h; linarith
-    rw [singleEpochVarianceRepaired_def, hsplit, spatialVariance_def]
-    simp only [Fintype.card_fin, avgSq, sqAvg, corr1, corr2]; field_simp [hα, hN0]; ring
-  refine Tendsto.congr' hev.symm ?_
-  have havg_bdd : ∀ᶠ N : ℕ in atTop, |avgSq N| ≤ M ^ 2 := by
-    filter_upwards [eventually_ge_atTop 1] with N hN
+    have hse := singleEpochVarianceRepaired_eq_mul_spatialVariance hα (r N)
+    rw [Fintype.card_fin] at hse; rw [hse]
+    dsimp only [corr]; field_simp [hN0]; ring
+  refine Tendsto.congr' hev.symm (tendsto_zero_of_bdd_mul_tendsto_zero (C := M ^ 2) ?_ ?_)
+  · filter_upwards [eventually_ge_atTop 1] with N hN
     have hN0 : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-    rw [abs_of_nonneg (mul_nonneg (by positivity) (Finset.sum_nonneg fun i _ ↦ sq_nonneg _))]
-    calc
-      avgSq N ≤ (1 / (N : ℝ)) * ∑ _i : Fin N, M ^ 2 := by
-            refine mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun i _ ↦ ?_) (by positivity)
-            rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) (hbound N i) 2
+    rw [abs_of_nonneg (spatialVariance_nonneg _), spatialVariance_def, Fintype.card_fin]
+    calc (N : ℝ)⁻¹ * (∑ i : Fin N, r N i ^ 2) - ((N : ℝ)⁻¹ * ∑ i : Fin N, r N i) ^ 2
+        ≤ (N : ℝ)⁻¹ * (∑ i : Fin N, r N i ^ 2) := sub_le_self _ (sq_nonneg _)
+      _ ≤ (N : ℝ)⁻¹ * ∑ _i : Fin N, M ^ 2 :=
+          mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun i _ ↦ by
+            rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) (hbound N i) 2) (by positivity)
       _ = M ^ 2 := by
-            simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-            field_simp [hN0]
-  have hsqAvg_bdd : ∀ᶠ N : ℕ in atTop, |sqAvg N| ≤ M ^ 2 := by
-    filter_upwards [eventually_ge_atTop 1] with N hN
-    dsimp only [sqAvg]
-    rw [abs_of_nonneg (sq_nonneg _), ← sq_abs ((1 / (N : ℝ)) * ∑ i : Fin N, r N i)]
-    exact pow_le_pow_left₀ (abs_nonneg _) (abs_uniform_avg_le hN (hbound N)) 2
-  have h1 := tendsto_inv_pow_atTop_zero (d := 1) le_rfl
-  have h2 := tendsto_inv_pow_atTop_zero (d := 2) (by norm_num)
-  have h3 := tendsto_inv_pow_atTop_zero (d := 3) (by norm_num)
-  have hcorr1 : Tendsto corr1 atTop (𝓝 0) := by
-    simpa [corr1] using ((((((h1.add (h1.mul_const _)).add (h2.mul_const _)).sub
-      (h3.mul_const _)).add (h2.mul_const _)).add (h3.mul_const _))).const_mul ((1 - α) / α)
-  have hcorr2 : Tendsto corr2 atTop (𝓝 0) := by
-    simpa [corr2] using ((h1.mul_const _).add (h2.mul_const _)).const_mul (-((1 - α) / α))
-  simpa using (tendsto_zero_of_bdd_mul_tendsto_zero havg_bdd hcorr1).add
-    (tendsto_zero_of_bdd_mul_tendsto_zero hsqAvg_bdd hcorr2)
+          simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+          field_simp [hN0]
+  · have h1 := tendsto_inv_pow_atTop_zero (d := 1) le_rfl
+    have h2 := tendsto_inv_pow_atTop_zero (d := 2) (by norm_num)
+    simp only [pow_one, one_div] at h1 h2
+    simpa [corr] using ((h1.mul_const ((3 * α - 1) / α)).add
+      (h2.mul_const ((6 * α ^ 2 - 6 * α + 1) / α ^ 2))).const_mul ((1 - α) / α)
 
 /-- Large-`N` single-epoch spatial-variance limit on the canonical homogeneous Bernoulli product
 space: for any $p \in (0, 1]$ and uniformly bounded deterministic fields $|r_N(i)| \le M$,
@@ -1266,24 +1303,11 @@ theorem tendsto_N_mul_variance_secondOrderTaylor_singleEpoch (p : unitInterval)
           (bernoulliHomMeasure (Fin N) p) -
           ((1 - (p : ℝ)) / (p : ℝ)) * spatialVariance (r N))
       atTop (𝓝 0) := by
-  have hev : (fun N : ℕ ↦
-      (N : ℝ) * variance (fun ω ↦ secondOrderTaylor
-          (∫ ω', weightedNumerator (uniformWeight (Fin N)) boolIndicator (fun i _ ↦ r N i) ω'
-            ∂(bernoulliHomMeasure (Fin N) p))
-          (∫ ω', weightedDenominator (uniformWeight (Fin N)) boolIndicator ω'
-            ∂(bernoulliHomMeasure (Fin N) p))
-          (weightedNumerator (uniformWeight (Fin N)) boolIndicator (fun i _ ↦ r N i) ω)
-          (weightedDenominator (uniformWeight (Fin N)) boolIndicator ω))
-        (bernoulliHomMeasure (Fin N) p) -
-        ((1 - (p : ℝ)) / (p : ℝ)) * spatialVariance (r N)) =ᶠ[atTop]
-      fun N ↦ (N : ℝ) * singleEpochVarianceRepaired N (p : ℝ) (∑ i : Fin N, r N i ^ 2)
-          (∑ q ∈ (Finset.univ : Finset (Fin N)).offDiag, r N q.1 * r N q.2) -
-        ((1 - (p : ℝ)) / (p : ℝ)) * spatialVariance (r N) := by
-    filter_upwards [eventually_ge_atTop 1] with N hN
-    have : Nonempty (Fin N) := ⟨⟨0, hN⟩⟩
-    rw [variance_secondOrderTaylor_singleEpoch_eq hp0.ne' (iIndepFun_boolIndicator (Fin N) p)
-      (fun i ↦ isBernoulliIndicator_boolIndicator (Fin N) p i) (r N), Fintype.card_fin]
-  exact (Tendsto.congr' hev.symm (tendsto_N_mul_singleEpochVarianceRepaired hp0.ne' r hbound))
+  refine (tendsto_N_mul_singleEpochVarianceRepaired hp0.ne' r hbound).congr' ?_
+  filter_upwards [eventually_ge_atTop 1] with N hN
+  have : Nonempty (Fin N) := ⟨⟨0, hN⟩⟩
+  rw [variance_secondOrderTaylor_singleEpoch_eq hp0.ne' (iIndepFun_boolIndicator (Fin N) p)
+    (fun i ↦ isBernoulliIndicator_boolIndicator (Fin N) p i) (r N), Fintype.card_fin]
 
 /-- Explicit $O(1/N)$, $O(1/N^2)$, and $O(1/N^3)$ bounds on every correction term in
 `moderateNVarianceRepaired` for $N \ge 1$ and $0 < \alpha \le 1$. -/
@@ -1353,21 +1377,14 @@ theorem tendsto_eq38_correction_atTop (α : ℝ) :
   have hc : ∀ (d : ℕ) (_ : 1 ≤ d) (c : ℝ),
       Tendsto (fun N : ℕ ↦ (1 / (N : ℝ) ^ d) * c) atTop (𝓝 0) := fun d hd c ↦ by
     simpa only [zero_mul] using (tendsto_inv_pow_atTop_zero hd).mul_const c
-  refine ⟨by simpa only [pow_one] using hc 1 le_rfl ((α - 1) / α),
-    by simpa only [mul_assoc] using hc 2 (by norm_num) (((α - 1) / α) * ((2 * α - 1) / α)),
-    by simpa only [show ∀ N : ℕ, (3 / (N : ℝ)) * ((α - 1) / α) =
-        (1 / (N : ℝ) ^ 1) * (3 * ((α - 1) / α)) by intro N; ring] using
-      hc 1 le_rfl (3 * ((α - 1) / α)),
-    by simpa only [mul_assoc] using hc 2 (by norm_num) (((α - 1) / α) * ((6 * α - 4) / α)),
-    by simpa only [show ∀ N : ℕ, (2 / (N : ℝ)) * ((α - 1) / α) =
-        (1 / (N : ℝ) ^ 1) * (2 * ((α - 1) / α)) by intro N; ring] using
-      hc 1 le_rfl (2 * ((α - 1) / α)),
-    by simpa only [show ∀ N : ℕ, (3 / (N : ℝ) ^ 2) * ((α - 1) / α) ^ 2 =
-        (1 / (N : ℝ) ^ 2) * (3 * ((α - 1) / α) ^ 2) by intro N; ring] using
-      hc 2 (by norm_num) (3 * ((α - 1) / α) ^ 2), ?_⟩
-  simpa only [show ∀ N : ℕ, (1 / (N : ℝ) ^ 3) * ((1 - α) / α) * (6 * α ^ 2 - 6 * α + 1) / α ^ 2 =
-      (1 / (N : ℝ) ^ 3) * (((1 - α) / α) * (6 * α ^ 2 - 6 * α + 1) / α ^ 2) by intro N; ring]
-    using hc 3 (by norm_num) (((1 - α) / α) * (6 * α ^ 2 - 6 * α + 1) / α ^ 2)
+  refine ⟨by simpa only [pow_one] using hc 1 le_rfl _,
+    by simpa only [mul_assoc] using hc 2 (by norm_num) _,
+    (hc 1 le_rfl (3 * ((α - 1) / α))).congr (fun N ↦ by ring),
+    by simpa only [mul_assoc] using hc 2 (by norm_num) _,
+    (hc 1 le_rfl (2 * ((α - 1) / α))).congr (fun N ↦ by ring),
+    (hc 2 (by norm_num) (3 * ((α - 1) / α) ^ 2)).congr (fun N ↦ by ring),
+    (hc 3 (by norm_num) (((1 - α) / α) * (6 * α ^ 2 - 6 * α + 1) / α ^ 2)).congr
+      (fun N ↦ by ring)⟩
 
 /-- Every correction term in `moderateNVarianceRepaired` vanishes as `α → 1` for any fixed `N`. -/
 theorem tendsto_eq38_correction_near_one (N : ℕ) :
@@ -1381,31 +1398,17 @@ theorem tendsto_eq38_correction_near_one (N : ℕ) :
       Tendsto (fun α : ℝ ↦ (3 / (N : ℝ) ^ 2) * ((α - 1) / α) ^ 2) (𝓝 1) (𝓝 0) ∧
       Tendsto (fun α : ℝ ↦ (1 / (N : ℝ) ^ 3) * ((1 - α) / α) * (6 * α ^ 2 - 6 * α + 1) / α ^ 2)
         (𝓝 1) (𝓝 0) := by
-  have hq : Tendsto (fun α : ℝ ↦ (α - 1) / α) (𝓝 1) (𝓝 0) := by
-    convert (by fun_prop (discharger := norm_num) :
-      ContinuousAt (fun α : ℝ ↦ (α - 1) / α) 1).tendsto; norm_num
-  have h1q : Tendsto (fun α : ℝ ↦ (1 - α) / α) (𝓝 1) (𝓝 0) := by
-    convert (by fun_prop (discharger := norm_num) :
-      ContinuousAt (fun α : ℝ ↦ (1 - α) / α) 1).tendsto; norm_num
-  have h2 : Tendsto (fun α : ℝ ↦ (2 * α - 1) / α) (𝓝 1) (𝓝 1) := by
-    convert (by fun_prop (discharger := norm_num) :
-      ContinuousAt (fun α : ℝ ↦ (2 * α - 1) / α) 1).tendsto; norm_num
-  have h6 : Tendsto (fun α : ℝ ↦ (6 * α - 4) / α) (𝓝 1) (𝓝 2) := by
-    convert (by fun_prop (discharger := norm_num) :
-      ContinuousAt (fun α : ℝ ↦ (6 * α - 4) / α) 1).tendsto; norm_num
-  have hp : Tendsto (fun α : ℝ ↦ (6 * α ^ 2 - 6 * α + 1) / α ^ 2) (𝓝 1) (𝓝 1) := by
-    convert (by fun_prop (discharger := norm_num) :
-      ContinuousAt (fun α : ℝ ↦ (6 * α ^ 2 - 6 * α + 1) / α ^ 2) 1).tendsto; norm_num
-  refine ⟨by simpa only [mul_zero] using (tendsto_const_nhds (x := 1 / (N : ℝ))).mul hq,
-    by simpa only [mul_zero, zero_mul] using
-      ((tendsto_const_nhds (x := 1 / (N : ℝ) ^ 2)).mul hq).mul h2,
-    by simpa only [mul_zero] using (tendsto_const_nhds (x := 3 / (N : ℝ))).mul hq,
-    by simpa only [mul_zero, zero_mul] using
-      ((tendsto_const_nhds (x := 1 / (N : ℝ) ^ 2)).mul hq).mul h6,
-    by simpa only [mul_zero] using (tendsto_const_nhds (x := 2 / (N : ℝ))).mul hq,
-    by simpa using (tendsto_const_nhds (x := 3 / (N : ℝ) ^ 2)).mul (hq.pow 2), ?_⟩
-  simpa only [mul_div_assoc, mul_zero, zero_mul] using
-    ((tendsto_const_nhds (x := 1 / (N : ℝ) ^ 3)).mul h1q).mul hp
+  have hc : ∀ a b : ℝ, ContinuousAt (fun α : ℝ ↦ (a * α - b) / α) 1 := fun _ _ ↦ by
+    fun_prop (discharger := norm_num)
+  have h7 : ContinuousAt (fun α : ℝ ↦ ((1 - α) / α) * (6 * α ^ 2 - 6 * α + 1) / α ^ 2) 1 := by
+    fun_prop (discharger := norm_num)
+  exact ⟨by simpa using (hc 1 1).tendsto.const_mul (1 / (N : ℝ)),
+    by simpa [mul_assoc] using ((hc 1 1).mul (hc 2 1)).tendsto.const_mul ((N : ℝ) ^ 2)⁻¹,
+    by simpa using (hc 1 1).tendsto.const_mul (3 / (N : ℝ)),
+    by simpa [mul_assoc] using ((hc 1 1).mul (hc 6 4)).tendsto.const_mul ((N : ℝ) ^ 2)⁻¹,
+    by simpa using (hc 1 1).tendsto.const_mul (2 / (N : ℝ)),
+    by simpa using ((hc 1 1).pow 2).tendsto.const_mul (3 / (N : ℝ) ^ 2),
+    by simpa [mul_div_assoc, mul_assoc] using h7.tendsto.const_mul ((N : ℝ) ^ 3)⁻¹⟩
 
 /-- Intended-domain 4-site witness on `Fin 4 → Bool` with `p = 2 / 3 > 1 / 2` and non-constant
 deterministic field `r i = i + 1`: verifies all main asymptotic and moderate-`N` hypotheses,

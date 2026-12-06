@@ -24,15 +24,15 @@ import Papers.arxiv_2309_12277.Section2A
 # Metric Injectivity, Strong Regularity, and Global Inversion via Estimators
 
 Formalization of Section 2.2 (`Pall2.tex:613-1248`) of Amos Uderzo, *"On some generalizations of
-Hadamard's inversion theorem beyond differentiability"* (`arXiv:2309.12277`, `Pall2.tex`):
+Hadamard's inversion theorem beyond differentiability"* (`arXiv:2309.12277v1`, `Pall2.tex`):
 metric injectivity remarks, linear and positively homogeneous scalar examples, stability under
-Lipschitz perturbations (`pro:minjsta`, `ex:minjlinmap`, `cor:minjest`), global inversion
-(`pro:gloinvest`, `thm:gloinvest`, Corollary), strong regularity (`def:strreg`, `eq:lipreglop`,
-`pro:strrelchar`), and example `ex:gloinvnotlip`.
+Lipschitz perturbations (Proposition 2.9, Example 2.10, Corollary 2.11), global inversion
+(Proposition 2.12, Theorem 2.15, Corollary 2.16), strong regularity (Definition 2.13, Eq. (14),
+Proposition 2.14), and Example 2.17.
 
 ## Main declarations
 
-- `Papers.«arxiv-2309.12277».injBound_eq_liminf`, `linear_metricallyInjective_tfae`,
+- `Papers.arxiv_2309_12277.injBound_eq_liminf`, `linear_metricallyInjective_tfae`,
   `injBound_linear_eq_infEDist_sphere`, `lopBound_linear_eq_infEDist_adjoint_sphere`,
   `ker_orthogonal_eq_range_adjoint`, `phScalarFun`, `phScalarFun_metricallyInjective_tfae`,
   `injBound_phScalarFun_zero`, `isMetricallyInjectiveAround_add`,
@@ -47,7 +47,7 @@ Lipschitz perturbations (`pro:minjsta`, `ex:minjlinmap`, `cor:minjest`), global 
 
 ## Source correspondence
 
-Corresponds to `Pall2.tex:613-1248` (`arXiv:2309.12277`).
+Corresponds to `Pall2.tex:613-1248` (`arXiv:2309.12277v1`).
 -/
 
 public section
@@ -399,7 +399,7 @@ private lemma strictMono_phScalarFun_of_pos {θp θm : ℝ} (hm : 0 < θm) (hp :
   · rw [phScalarFun_of_neg hx₁, phScalarFun_of_neg hx₂]; gcongr
 
 /-- Five-way characterization of metric injectivity for `phScalarFun θp θm`
-(`Pall2.tex:724-730`, `\label{in:monotthetacond}`). -/
+(`Pall2.tex`, Example 2.8, Eq. (9), `Pall2.tex:724-730`). -/
 theorem phScalarFun_metricallyInjective_tfae (θp θm : ℝ) : List.TFAE
     [isMetricallyInjectiveAround (phScalarFun θp θm) 0,
      ∃ U ∈ 𝓝 (0 : ℝ), Set.InjOn (phScalarFun θp θm) U, Function.Injective (phScalarFun θp θm),
@@ -542,7 +542,7 @@ section MetricInjectivityStability
 variable {E F : Type*} [NormedAddCommGroup E] [NormedAddCommGroup F]
 
 /-- Stability of metric injectivity under additive locally Lipschitz perturbations
-(`Pall2.tex`, Proposition `\ref{pro:minjsta}`, `Pall2.tex:754-809`). -/
+(`Pall2.tex`, Proposition 2.9, `Pall2.tex:754-809`). -/
 theorem isMetricallyInjectiveAround_add {g h : E → F} {xBar : E}
     (hg : isMetricallyInjectiveAround g xBar) (hlip : lipBound h xBar < injBound g xBar) :
     isMetricallyInjectiveAround (g + h) xBar ∧
@@ -587,7 +587,7 @@ theorem isMetricallyInjectiveAround_add {g h : E → F} {xBar : E}
     (isLocallyLipschitzWithAt_of_lipBound_lt hℓ.le hℓ_lo)
 
 /-- Counterexample showing mere injectivity is not stable under arbitrarily small linear
-perturbations (`Pall2.tex`, Example `\ref{ex:minjlinmap}`, `Pall2.tex:815-833`). -/
+perturbations (`Pall2.tex`, Example 2.10, `Pall2.tex:815-833`). -/
 theorem cube_injective_not_metricallyInjective_around_zero :
     Function.Injective (fun x : ℝ ↦ x ^ 3) ∧
       ¬ isMetricallyInjectiveAround (fun x : ℝ ↦ x ^ 3) 0 ∧
@@ -620,8 +620,8 @@ theorem cube_injective_not_metricallyInjective_around_zero :
         rw [mul_zero, neg_zero, sub_zero, sub_zero, Real.norm_eq_abs, Real.norm_eq_abs,
           abs_neg, abs_mul, abs_of_nonneg (sq_nonneg ζ), abs_of_pos (half_pos hr)]⟩)⟩
 
-/-- Metric injectivity inherited from a strict `η`-estimator (`Pall2.tex`, Corollary
-`\ref{cor:minjest}`, `Pall2.tex:839-848`). -/
+/-- Metric injectivity inherited from a strict `η`-estimator (`Pall2.tex`, Corollary 2.11,
+`Pall2.tex:839-848`). -/
 theorem isMetricallyInjectiveAround_of_isStrictMuEstimator {η : ℝ} {f h : E → F} {xBar : E}
     (hest : isStrictMuEstimator η f h xBar) (hinj : ENNReal.ofReal η < injBound h xBar) :
     isMetricallyInjectiveAround f xBar ∧
@@ -746,7 +746,7 @@ section StrongRegularity
 
 variable {E F : Type*} [NormedAddCommGroup E] [NormedAddCommGroup F]
 
-/-- Exact modulus identity `\label{eq:lipreglop}` (`[DonRoc14, Prop. 3G.1]`, `Pall2.tex:931-939`):
+/-- Exact modulus identity Eq. (14) (`[DonRoc14, Prop. 3G.1]`, `Pall2.tex:931-939`):
 for any single-valued local inverse `fs` of `f` around `(f xBar, xBar)` where `f` is continuous
 at `xBar`, `lipBound fs (f xBar) = regBound f xBar`. -/
 theorem lipBound_eq_regBound_of_localInverse {f : E → F} {xBar : E} (hf : ContinuousAt f xBar)
@@ -820,7 +820,7 @@ theorem lipBound_eq_regBound_of_localInverse {f : E → F} {xBar : E} (hf : Cont
             ← ENNReal.ofReal_mul hc_pos.le]
           exact ENNReal.ofReal_le_ofReal (hlip (f x) hx.2.2 y hy.2)
 
-/-- **Equation `\label{eq:lipreglop}`** (`[DonRoc14, Prop. 3G.1]`, `Pall2.tex:931-939`):
+/-- **Eq. (14)** (`[DonRoc14, Prop. 3G.1]`, `Pall2.tex:931-939`):
 strong metric regularity around `xBar` is equivalent to existence of a locally Lipschitz
 single-valued local inverse around `(f xBar, xBar)`. -/
 theorem stronglyRegular_iff_exists_lipschitz_localInverse {f : E → F} {xBar : E}
@@ -907,7 +907,7 @@ theorem isStronglyRegularAround_iff_metricallyRegular_and_metricallyInjective
     exact sub_eq_zero.mp
       (norm_le_zero_iff.mp (by nlinarith [isMetricallyInjectiveWithAround_pos hβ]))
 
-/-- Quantitative inequality `\label{in:injloprel}` in `pro:strrelchar` (`Pall2.tex:950-953`):
+/-- Quantitative inequality Eq. (15) in Proposition 2.14 (`Pall2.tex:950-953`):
 `lopBound f xBar ≤ injBound f xBar`. -/
 theorem lopBound_le_injBound_of_isStronglyRegularAround {f : E → F} {xBar : E}
     (hf : ContinuousAt f xBar) (hstr : isStronglyRegularAround f xBar) :
@@ -982,7 +982,7 @@ theorem globallyInvertible_of_strictFirstOrderApprox {f : E → E} {a : E → E 
 end TheoremGloinvest
 
 /-- Continuous, non-locally-Lipschitz globally invertible example function (`Pall2.tex:1103-1118`,
-Example `\ref{ex:gloinvnotlip}`). -/
+Example 2.17). -/
 noncomputable def nonLipExampleFun (x : ℝ) : ℝ :=
   if |x| ≤ 1 then Real.sign x * Real.sqrt |x| else x
 
@@ -1406,8 +1406,8 @@ private lemma nonLipEstimator_pm_one_props :
   have hinv2 : (ENNReal.ofReal 2)⁻¹ = (1 / 2 : ℝ≥0∞) := by simp [ENNReal.ofReal_ofNat, one_div]
   exact ⟨⟨hstr1, hlop1.trans hinv2⟩, hm1.1, hm1.2.trans hinv2⟩
 
-/-- Strong regularity and quantitative linear openness bounds `\label{in:HLcond1}` to
-`\label{in:HLcond4}` for `nonLipEstimator x` (`Pall2.tex:1200-1244`). -/
+/-- Strong regularity and quantitative linear openness bounds Eqs. (22)–(25)
+for `nonLipEstimator x` (`Pall2.tex:1200-1244`). -/
 theorem isStronglyRegularAround_and_lopBound_nonLipEstimator (x : ℝ) :
     isStronglyRegularAround (nonLipEstimator x) x ∧
       (1 / 2 : ℝ≥0∞) ≤ lopBound (nonLipEstimator x) x ∧

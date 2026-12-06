@@ -20,7 +20,7 @@ Definitions of $\mathfrak{S}_k$-centeredness, $\mathfrak{S}_k$-circularity, and
 $\mathfrak{S}_k$-freeness, the pairing Wick expansion for
 centered $\mathfrak{S}_k$-circular elements, the vanishing-covariance freeness criterion,
 comparison with scalar semicircular systems and $*$-freeness
-(`\label{Lem:CompareFreeness}` under the repaired centering hypothesis), and the non-centered
+(Lemma 2.14 under the repaired centering hypothesis), and the non-centered
 counterexample on $\mathbb{C}[\mathfrak{S}_2]$.
 
 ## Main declarations
@@ -37,12 +37,12 @@ counterexample on $\mathbb{C}[\mathfrak{S}_2]$.
 
 ## Source correspondence
 
-Formalizes Definition `\label{def:CircularFreeness}`, Lemma `\label{Lem:NulCovToFree}`, and
-Lemma `\label{Lem:CompareFreeness}` of `arXiv:2307.11439v1`.
+Formalizes Definition 2.12, Lemma 2.13, and
+Lemma 2.14 of `arXiv:2307.11439v1`.
 
 ## Formalization Notes
 
-In `arXiv:2307.11439v1`, Lemma `\label{Lem:CompareFreeness}` omits centering of $\mathbf{m}$: when
+In `arXiv:2307.11439v1`, Lemma 2.14 omits centering of $\mathbf{m}$: when
 $\mathcal{E}(m_j) \notin \mathbb{C} u_1$, shifting by $\mathcal{E}(m_j)$ alters scalar free
 cumulants (`not_compareFreeness_without_centered` on $\mathbb{C}[\mathfrak{S}_2]$ at $u_{(0\,1)}$).
 -/
@@ -196,7 +196,8 @@ theorem ncExtension_opValCumulant_eq_zero_of_block {n : ℕ} (S : SkProbSpace k 
 def IsSkCentered (S : SkProbSpace k A) (m : J → A) : Prop := ∀ j : J, S.condExp (m j) = 0
 
 theorem isSkCentered_iff (S : SkProbSpace k A) (m : J → A) :
-    IsSkCentered S m ↔ ∀ j : J, S.condExp (m j) = 0 := by rw [IsSkCentered]
+    IsSkCentered S m ↔ ∀ j : J, S.condExp (m j) = 0 :=
+  by rfl
 
 /-- Centeredness extends to adjoints and bimodule products $\mathcal{E}(b_0 m_j^\varepsilon b_1)=0$.
 -/
@@ -206,18 +207,18 @@ theorem IsSkCentered.condExp_withStar_eq_zero {S : SkProbSpace k A} {m : J → A
   rw [S.bimodule]; obtain ⟨j, _ | _⟩ := x <;> simp [S.condExp_star, hc j]
 
 /-- A collection $m : J \to \mathcal{A}$ is *$\mathfrak{S}_k$-circular* if all $\mathfrak{S}_k$-free
-cumulants of order $L \ge 3$ vanish (`\label{def:CircularFreeness}` item 1). -/
+cumulants of order $L \ge 3$ vanish (Definition 2.12 item 1). -/
 def IsSkCircular (S : SkProbSpace k A) (m : J → A) : Prop :=
   ∀ (L : ℕ), 3 ≤ L → ∀ (x : Fin L → J × Bool) (b : Fin L → SkAlg k),
     opValCumulant S L (fun ℓ ↦ StarPolynomial.withStar m (x ℓ) * S.incl (b ℓ)) = 0
 
 theorem isSkCircular_iff (S : SkProbSpace k A) (m : J → A) :
     IsSkCircular S m ↔ ∀ (L : ℕ), 3 ≤ L → ∀ (x : Fin L → J × Bool) (b : Fin L → SkAlg k),
-      opValCumulant S L (fun ℓ ↦ StarPolynomial.withStar m (x ℓ) * S.incl (b ℓ)) = 0 := by
-  rw [IsSkCircular]
+      opValCumulant S L (fun ℓ ↦ StarPolynomial.withStar m (x ℓ) * S.incl (b ℓ)) = 0 :=
+  by rfl
 
 /-- Ensembles $F : I \to \mathrm{Set}\,\mathcal{A}$ are *free over $\mathfrak{S}_k$* if all mixed
-$\mathfrak{S}_k$-cumulants vanish (`\label{def:CircularFreeness}` item 2). -/
+$\mathfrak{S}_k$-cumulants vanish (Definition 2.12 item 2). -/
 def IsSkFree (S : SkProbSpace k A) (F : I → Set A) : Prop :=
   ∀ (L : ℕ) (a : Fin L → A) (idx : Fin L → I) (ε : Fin L → Bool) (b : Fin L → SkAlg k),
     (∀ ℓ, a ℓ ∈ F (idx ℓ)) → (∃ ℓ₁ ℓ₂ : Fin L, idx ℓ₁ ≠ idx ℓ₂) →
@@ -227,8 +228,8 @@ theorem isSkFree_iff (S : SkProbSpace k A) (F : I → Set A) :
     IsSkFree S F ↔
       ∀ (L : ℕ) (a : Fin L → A) (idx : Fin L → I) (ε : Fin L → Bool) (b : Fin L → SkAlg k),
         (∀ ℓ, a ℓ ∈ F (idx ℓ)) → (∃ ℓ₁ ℓ₂ : Fin L, idx ℓ₁ ≠ idx ℓ₂) →
-          opValCumulant S L (fun ℓ ↦ (if ε ℓ then star (a ℓ) else a ℓ) * S.incl (b ℓ)) = 0 := by
-  rw [IsSkFree]
+          opValCumulant S L (fun ℓ ↦ (if ε ℓ then star (a ℓ) else a ℓ) * S.incl (b ℓ)) = 0 :=
+  by rfl
 
 /-- Pairing moment formula for centered $\mathfrak{S}_k$-circular elements: only noncrossing
 pairings $\mathrm{NC}_2(n)$ contribute to $\mathcal{E}(\prod_\ell m_{j_\ell}^{\varepsilon_\ell}
@@ -417,7 +418,7 @@ theorem isSemicircularSystem_of_isSkCircular {S : SkProbSpace k A} {m : J → A}
   exact ⟨S.canonicalState_one, fun w ↦ hcum 2 Nat.two_pos w,
     fun hn₀ hn₂ w ↦ (hcum _ (Nat.pos_of_ne_zero hn₀) w).trans (hf_ne hn₂ w)⟩
 
-/-- Scalar $*$-freeness consequence of `\label{Lem:CompareFreeness}`: a centered
+/-- Scalar $*$-freeness consequence of Lemma 2.14: a centered
 $\mathfrak{S}_k$-circular family with scalar pairwise conditional expectations and vanishing
 off-diagonal covariances is $*$-freely independent in $(\mathcal{A}, \phi)$. -/
 theorem isStarFreelyIndependentElements_of_isSkCircular {S : SkProbSpace k A} {m : J → A}
@@ -511,7 +512,7 @@ private lemma opValCumulant_self_eq_ite {n : ℕ} (a : Fin n → SkAlg k) :
       hbot m hm w, Finset.sum_eq_zero fun ξ hξ ↦ hvan m ξ w (mem_erase.1 hξ).1, add_zero])
     n (Nat.pos_of_ne_zero hn0) a).symm
 
-/-- Counterexample showing that the centering hypothesis in `\label{Lem:CompareFreeness}` cannot be
+/-- Counterexample showing that the centering hypothesis in Lemma 2.14 cannot be
 omitted: in $\mathbb{C}[\mathfrak{S}_2]$, the singleton family $m = u_{(0\,1)}$ is
 $\mathfrak{S}_2$-circular with $\mathcal{E}(m^{\varepsilon_1} m^{\varepsilon_2}) = 1$, yet
 `StarPolynomial.withStar m` is not a semicircular system in $(\mathbb{C}[\mathfrak{S}_2], \phi)$

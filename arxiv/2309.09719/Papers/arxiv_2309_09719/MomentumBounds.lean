@@ -49,22 +49,18 @@ schedules `K : ℕ → ℕ`, both momentum strategies, and both second-moment sy
 ## Source correspondence
 
 - `6-Appendix.tex:642-672`: Lemmas 3–5.
-- `6-Appendix.tex:756-804` (`\label{lemma:l1-t-t-1}`–`\label{lemma:l2square-t-square}`):
-  Lemma 12 and Remarks 5–8.
-- `6-Appendix.tex:806-950` (`\label{lemma:a-abar}`–`\label{lemma:baseeq2-v}`):
-  Lemmas 13–17 and Remarks 9–10.
-- `6-Appendix.tex:1046-1132` (`\label{lemma:a-abar-square}`–`\label{lemma:l2-square-a-amin}`):
-  Lemmas 21–23.
+- `6-Appendix.tex:756-804` (Lemma 12 and Remarks 5–8).
+- `6-Appendix.tex:806-950` (Lemmas 13–17 and Remarks 9–10).
+- `6-Appendix.tex:1046-1132` (Lemmas 21–23).
 
 ## Formalization Notes
 
-- Lemma 4 (`\label{lemma:boundv}`, `6-Appendix.tex:657`) and Lemma 5 (`\label{lemma:boundeta}`,
-  `6-Appendix.tex:666`) require `ε ≤ G_inf` so that the initial stabilizer `ε ^ 2` satisfies
-  `ε ^ 2 ≤ G_inf ^ 2`; unconditional lower/upper bounds requiring only `0 < ε` are also provided
-  as `eps_sq_le_flatVHat` and `flatTheta_nonneg_and_le`.
+- Lemma 4 (`6-Appendix.tex:657`) and Lemma 5 (`6-Appendix.tex:666`) require `ε ≤ G_inf` so that
+  the initial stabilizer `ε ^ 2` satisfies `ε ^ 2 ≤ G_inf ^ 2`; unconditional lower/upper bounds
+  requiring only `0 < ε` are also provided as `eps_sq_le_flatVHat` and `flatTheta_nonneg_and_le`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2309_09719
 
@@ -97,6 +93,7 @@ section TrajectoryAPI
 variable {d N : ℕ}
 
 /-- Uniform `L^∞` bound `‖(g t k i).ofLp‖ ≤ G_inf` along a deterministic gradient trajectory. -/
+@[expose]
 def IsBoundedTrajectoryGrad (g : ℕ → ℕ → Fin N → EuclideanSpace ℝ (Fin d)) (G_inf : ℝ) : Prop :=
   ∀ (t k : ℕ) (i : Fin N), ‖(g t k i).ofLp‖ ≤ G_inf
 

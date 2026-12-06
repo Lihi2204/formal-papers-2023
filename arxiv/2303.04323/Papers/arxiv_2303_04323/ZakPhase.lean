@@ -31,7 +31,7 @@ This module formalizes the non-Abelian two-band discrete Wilson loop, periodic `
 invariance, reality, convergence `det 𝒲_loop → -1`, and quantized Zak phase
 `φ_{1,2} = φ_{3,4} = π` of the unmodified discrete Wilson loop on the exact orthonormal Bloch
 eigenframes of `blochDynamicalMat`, together with the literal Eq. (11) erratum counterexamples
-from Section III (, Eq. (11), Fig. 2(b)) of Li, Miyazawa, Yamaguchi, Kevrekidis,
+from Section III (Eq. (11), Fig. 2(b)) of Li, Miyazawa, Yamaguchi, Kevrekidis,
 and Yang (`arXiv:2303.04323v1`). The continuum non-Abelian Berry connection and parallel-transport
 Wilson-line ODE are formalized in `Papers.arxiv_2303_04323.ContinuumZakPhase`.
 
@@ -60,8 +60,9 @@ Wilson-line ODE are formalized in `Papers.arxiv_2303_04323.ContinuumZakPhase`.
   `Papers.arxiv_2303_04323.zakPhaseTwoBandSum_kreslingUpper_eq_lower`,
   `Papers.arxiv_2303_04323.zakPhaseTwoBandSum_kresling_eventually_eq_neg_pi`,
   `Papers.arxiv_2303_04323.zakPhaseTwoBandSum_paperChain_eq_neg_pi`: reality, `det → -1`
-  convergence, and quantized Zak phases `π` (loop product) and `-π` (corrected Eq. (11) stepwise
-  sum, `exp(i φ) = -1`) under standard Lean axioms.
+  convergence, and quantized Zak phases `+π` (principal `(-π, π]` loop-product branch) and `-π`
+  (unreduced corrected Eq. (11) stepwise sum, `≡ +π (mod 2π)`, `exp(i φ) = -1`) under standard
+  Lean axioms.
 * `Papers.arxiv_2303_04323.zakPhaseTwoBandLiteral_not_gauge_inv`,
   `Papers.arxiv_2303_04323.zakPhaseTwoBandLiteral_drops_first_band`,
   `Papers.arxiv_2303_04323.zakPhaseTwoBandLiteral_eq_zero_first_band_wind`: explicit theorems
@@ -116,10 +117,12 @@ def wilsonLoopProd {r N N_k : ℕ} [NeZero N_k] (U : Fin N_k → Fin r → Fin N
     wilsonLinkMat (U m) (U ⟨(m.val + 1) % N_k, Nat.mod_lt _ (NeZero.pos N_k)⟩)).foldl
     (· * ·) 1
 
-/-- Principal-branch two-band Zak phase `φ_{q, q+1} = -arg(det 𝒲_loop)` in `[-π, π)`. -/
+/-- Principal-branch two-band Zak phase `φ_{q, q+1} = arg(conj(det 𝒲_loop))` in `(-π, π]`
+(agreeing with `-arg(det 𝒲_loop)` away from the negative real axis and equal to `+π` when
+`det 𝒲_loop < 0`). -/
 noncomputable def zakPhaseTwoBand {N N_k : ℕ} [NeZero N_k]
     (U : Fin N_k → Fin 2 → Fin N → ℂ) : ℝ :=
-  -Complex.arg (wilsonLoopProd U).det
+  Complex.arg (star (wilsonLoopProd U).det)
 
 /-- Stepwise logarithmic two-band Wilson-loop sum
 `φ_{q, q+1} = -∑_{m = 0}^{N_k - 1} Im ln det 𝒲(U_m, U_{m+1})` (corrected Eq. (11)). -/
@@ -1144,8 +1147,8 @@ theorem tendsto_wilsonLoopProd_kresling_det (c : AlternatingChainParams) (hm : 0
 
 /-- **Exact Discrete Quantization `φ_{1,2} = φ_{3,4} = π`**: for any admissible Kresling chain
 with `γ ≠ 0`, for all sufficiently fine Brillouin-zone meshes `N_k + 1`, the unmodified discrete
-Wilson-loop determinant is strictly negative real, its principal argument is identically `π`, and
-`exp(i φ_{1,2}) = exp(i φ_{3,4}) = -1`. -/
+Wilson-loop determinant is strictly negative real, its principal argument and `zakPhaseTwoBand` are
+identically `π`, and `exp(i φ_{1,2}) = exp(i φ_{3,4}) = -1`. -/
 theorem zakPhaseTwoBand_kresling_eventually_eq_pi (c : AlternatingChainParams) (hm : 0 < c.m)
     (hj : 0 < c.j) (hh : c.h₀ ≠ 0) (hκ₁ : 0 < c.κ₁) (hκ₂ : 0 < c.κ₂) (hγ : c.γ ≠ 0)
     (hdet : c.γ ^ 2 < c.κ₁ * c.κ₂) :
@@ -1153,6 +1156,8 @@ theorem zakPhaseTwoBand_kresling_eventually_eq_pi (c : AlternatingChainParams) (
       (wilsonLoopProd (kreslingLowerBlochFrame c (N_k + 1))).det.re < 0 ∧
       Complex.arg (wilsonLoopProd (kreslingLowerBlochFrame c (N_k + 1))).det = Real.pi ∧
       Complex.arg (wilsonLoopProd (kreslingUpperBlochFrame c (N_k + 1))).det = Real.pi ∧
+      zakPhaseTwoBand (kreslingLowerBlochFrame c (N_k + 1)) = Real.pi ∧
+      zakPhaseTwoBand (kreslingUpperBlochFrame c (N_k + 1)) = Real.pi ∧
       Complex.exp (Complex.I * (zakPhaseTwoBand (kreslingLowerBlochFrame c (N_k + 1)) : ℂ)) = -1 ∧
       Complex.exp (Complex.I * (zakPhaseTwoBand (kreslingUpperBlochFrame c (N_k + 1)) : ℂ)) =
         -1 := by
@@ -1160,39 +1165,38 @@ theorem zakPhaseTwoBand_kresling_eventually_eq_pi (c : AlternatingChainParams) (
   have hre_lim : Filter.Tendsto
       (fun N_k : ℕ ↦ (wilsonLoopProd (kreslingLowerBlochFrame c (N_k + 1))).det.re)
       Filter.atTop (nhds (-1 : ℝ)) := by
-    have h : Filter.Tendsto
-        (fun N_k : ℕ ↦ (wilsonLoopProd (kreslingLowerBlochFrame c (N_k + 1))).det.re)
-        Filter.atTop (nhds (-1 : ℂ).re) :=
-      (Complex.continuous_re.tendsto (-1 : ℂ)).comp hlim
-    simpa only [Complex.neg_re, Complex.one_re] using h
+    simpa only [Function.comp_def, Complex.neg_re, Complex.one_re] using
+      ((Complex.continuous_re.tendsto (-1 : ℂ)).comp hlim)
   filter_upwards [hre_lim.eventually (gt_mem_nhds (by norm_num : (-1 : ℝ) < 0))] with N_k hre
   have him := wilsonLoopProd_kresling_det_im c (N_k + 1)
   have harg_lo : Complex.arg (wilsonLoopProd (kreslingLowerBlochFrame c (N_k + 1))).det =
-      Real.pi :=
-    Complex.arg_eq_pi_iff.mpr ⟨hre, him.1⟩
+      Real.pi := Complex.arg_eq_pi_iff.mpr ⟨hre, him.1⟩
   have harg_up : Complex.arg (wilsonLoopProd (kreslingUpperBlochFrame c (N_k + 1))).det =
-      Real.pi := by
-    rw [wilsonLoopProd_kreslingUpper_eq_lower]; exact harg_lo
-  refine ⟨hre, harg_lo, harg_up, ?_, ?_⟩
-  · simp only [zakPhaseTwoBand, harg_lo]; exact exp_I_mul_neg_pi
-  · simp only [zakPhaseTwoBand, harg_up]; exact exp_I_mul_neg_pi
+      Real.pi := by rw [wilsonLoopProd_kreslingUpper_eq_lower]; exact harg_lo
+  have hzak_lo : zakPhaseTwoBand (kreslingLowerBlochFrame c (N_k + 1)) = Real.pi := by
+    simp only [zakPhaseTwoBand, Complex.arg_eq_pi_iff] at harg_lo ⊢
+    exact ⟨by simpa using hre, by simpa using him.1⟩
+  have hzak_up : zakPhaseTwoBand (kreslingUpperBlochFrame c (N_k + 1)) = Real.pi := by
+    simpa only [zakPhaseTwoBand, wilsonLoopProd_kreslingUpper_eq_lower] using hzak_lo
+  have hexp_pi : Complex.exp (Complex.I * (Real.pi : ℂ)) = -1 :=
+    mul_comm Complex.I (Real.pi : ℂ) ▸ Complex.exp_pi_mul_I
+  exact ⟨hre, harg_lo, harg_up, hzak_lo, hzak_up,
+    by rw [hzak_lo]; exact hexp_pi, by rw [hzak_up]; exact hexp_pi⟩
 
 private lemma paperChain_zakParams :
     0 < paperChain.m ∧ 0 < paperChain.j ∧ paperChain.h₀ ≠ 0 ∧
       0 < paperChain.κ₁ ∧ 0 < paperChain.κ₂ ∧ paperChain.γ ≠ 0 ∧
       paperChain.γ ^ 2 < paperChain.κ₁ * paperChain.κ₂ := by
-  have h11 := stiffnessCoeff11_paperTrussCell_mem
-  have h12 := stiffnessCoeff12_paperTrussCell_mem
+  have h11 := stiffnessCoeff11_paperTrussCell_mem; have h12 := stiffnessCoeff12_paperTrussCell_mem
   have h22 := stiffnessCoeff22_paperTrussCell_mem
   refine ⟨by rw [paperChain_m]; norm_num, by rw [paperChain_j]; norm_num,
     by rw [paperChain_h₀]; norm_num, by rw [paperChain_κ₁]; linarith [h11.1],
     by rw [paperChain_κ₂]; linarith [h22.1], paperChain_gamma_ne_zero, ?_⟩
-  rw [paperChain_γ, paperChain_κ₁, paperChain_κ₂]
-  nlinarith [h11.1, h12.1, h12.2, h22.1]
+  rw [paperChain_γ, paperChain_κ₁, paperChain_κ₂]; nlinarith [h11.1, h12.1, h12.2, h22.1]
 
 /-- **Concrete Instantiation on `paperChain` (Tables I–II, Fig. 2(b))**: the Tables I–II Kresling
 origami chain satisfies both `det 𝒲_loop → -1` and exact discrete Zak-phase quantization
-`arg(det 𝒲_loop) = π`, `exp(i φ_{1,2}) = exp(i φ_{3,4}) = -1` for all sufficiently fine meshes. -/
+`zakPhaseTwoBand = π`, `exp(i φ_{1,2}) = exp(i φ_{3,4}) = -1` for all sufficiently fine meshes. -/
 theorem zakPhaseTwoBand_paperChain_eq_pi :
     (Filter.Tendsto
         (fun N_k : ℕ ↦ (wilsonLoopProd (kreslingLowerBlochFrame paperChain (N_k + 1))).det)
@@ -1204,6 +1208,8 @@ theorem zakPhaseTwoBand_paperChain_eq_pi :
       (wilsonLoopProd (kreslingLowerBlochFrame paperChain (N_k + 1))).det.re < 0 ∧
       Complex.arg (wilsonLoopProd (kreslingLowerBlochFrame paperChain (N_k + 1))).det = Real.pi ∧
       Complex.arg (wilsonLoopProd (kreslingUpperBlochFrame paperChain (N_k + 1))).det = Real.pi ∧
+      zakPhaseTwoBand (kreslingLowerBlochFrame paperChain (N_k + 1)) = Real.pi ∧
+      zakPhaseTwoBand (kreslingUpperBlochFrame paperChain (N_k + 1)) = Real.pi ∧
       Complex.exp
         (Complex.I * (zakPhaseTwoBand (kreslingLowerBlochFrame paperChain (N_k + 1)) : ℂ)) = -1 ∧
       Complex.exp
@@ -1428,7 +1434,7 @@ theorem zakPhaseTwoBandLiteral_drops_first_band {N N_k : ℕ} [NeZero N_k]
 
 /-- **Source Erratum Disproof 2 (Literal Eq. (11) Vanishes When Band `0` Winds by `π`)**:
 on an explicit orthonormal `3`-point two-band frame `U` with constant band `1` (`![0, 0, 1]`)
-whose band `0` winds by `π` (`arg(det 𝒲_loop) = π`, `zakPhaseTwoBand U = -π`,
+whose band `0` winds by `π` (`arg(det 𝒲_loop) = π`, `zakPhaseTwoBand U = π`,
 `zakPhaseTwoBandSum U = -π`, `exp(i φ) = -1`), literal Eq. (11) gives `0` (`exp(i φ_lit) = 1`). -/
 theorem zakPhaseTwoBandLiteral_eq_zero_first_band_wind :
     let U : Fin 3 → Fin 2 → Fin 3 → ℂ := ![
@@ -1436,7 +1442,7 @@ theorem zakPhaseTwoBandLiteral_eq_zero_first_band_wind :
       ![![3 / 5, 4 / 5, 0], ![0, 0, 1]],
       ![![-(3 / 5), 4 / 5, 0], ![0, 0, 1]]]
     (∀ m : Fin 3, wilsonLinkMat (U m) (U m) = 1) ∧ (∀ m : Fin 3, U m 1 = ![0, 0, 1]) ∧
-      Complex.arg (wilsonLoopProd U).det = Real.pi ∧ zakPhaseTwoBand U = -Real.pi ∧
+      Complex.arg (wilsonLoopProd U).det = Real.pi ∧ zakPhaseTwoBand U = Real.pi ∧
       Complex.exp (Complex.I * (zakPhaseTwoBand U : ℂ)) = -1 ∧ zakPhaseTwoBandSum U = -Real.pi ∧
       Complex.exp (Complex.I * (zakPhaseTwoBandSum U : ℂ)) = -1 ∧
       zakPhaseTwoBandLiteral U = 0 := by
@@ -1460,7 +1466,9 @@ theorem zakPhaseTwoBandLiteral_eq_zero_first_band_wind :
     norm_num
   have harg : Complex.arg (wilsonLoopProd U).det = Real.pi := by
     rw [hloop_det]; exact Complex.arg_ofReal_of_neg (by norm_num)
-  have hzak : zakPhaseTwoBand U = -Real.pi := by simp only [zakPhaseTwoBand, harg]
+  have hzak : zakPhaseTwoBand U = Real.pi := by
+    rw [zakPhaseTwoBand, hloop_det, Complex.star_def, Complex.conj_ofReal]
+    exact Complex.arg_ofReal_of_neg (by norm_num)
   have hsum : zakPhaseTwoBandSum U = -Real.pi := by
     simp only [zakPhaseTwoBandSum, Fin.sum_univ_three]
     rw [fin3_wrap.1, fin3_wrap.2.1, fin3_wrap.2.2, hw01, hw12, hw20]
@@ -1481,7 +1489,7 @@ theorem zakPhaseTwoBandLiteral_eq_zero_first_band_wind :
     have hband1 : ∀ m m' : Fin 3, ∑ i : Fin 3, star (U m 1 i) * U m' 1 i = 1 := fun m m' ↦ by
       rw [hU1 m, hU1 m']; simp [Fin.sum_univ_three]
     simp_rw [hband1]; simp
-  exact ⟨hU, hU1, harg, hzak, by rw [hzak]; exact exp_I_mul_neg_pi,
+  exact ⟨hU, hU1, harg, hzak, by rw [hzak, mul_comm]; exact Complex.exp_pi_mul_I,
     hsum, by rw [hsum]; exact exp_I_mul_neg_pi, hlit⟩
 
 end Papers.arxiv_2303_04323

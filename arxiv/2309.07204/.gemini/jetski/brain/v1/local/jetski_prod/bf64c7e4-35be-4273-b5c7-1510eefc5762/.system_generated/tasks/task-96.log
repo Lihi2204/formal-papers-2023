@@ -1,0 +1,159 @@
+/paperlib/PaperLib/NumberTheory/NumberField/SelmerResidue.lean:45:   yields explicit lower and upper bounds for $h_K R_K$ and `NumberField.dedekindZeta_residue K`,
+/paperlib/PaperLib/NumberTheory/NumberField/SelmerResidue.lean:75:  `PaperLib.NumberField.le_dedekindZeta_residue_of_regulatorLowerBound`,
+/paperlib/PaperLib/NumberTheory/NumberField/SelmerResidue.lean:76:  `PaperLib.NumberField.le_dedekindZeta_residue_of_finrank_sq`,
+/paperlib/PaperLib/NumberTheory/NumberField/SelmerResidue.lean:77:  `PaperLib.NumberField.dedekindZeta_residue_le_two_pi_pow_mul`,
+/paperlib/PaperLib/NumberTheory/NumberField/SelmerResidue.lean:78:  `PaperLib.NumberField.dedekindZeta_residue_le_eight_pi_pow_mul_prod_absLogHeight₁`,
+/paperlib/PaperLib/NumberTheory/NumberField/SelmerResidue.lean:79:  `PaperLib.NumberField.classNumber_eq_of_dedekindZeta_residue`,
+/paperlib/PaperLib/NumberTheory/NumberField/SelmerResidue.lean:80:  `PaperLib.NumberField.classNumber_le_of_dedekindZeta_residue`: two-sided envelopes for $h_K R_K$
+/paperlib/PaperLib/NumberTheory/NumberField/SelmerResidue.lean:82:* `PaperLib.NumberField.dedekindZeta_residue_rat_envelopes`,
+/paperlib/PaperLib/NumberTheory/NumberField/SelmerResidue.lean:422:/-- Explicit lower bound for `dedekindZeta_residue K` retaining the exact torsion order `w_K`. -/
+/paperlib/PaperLib/NumberTheory/NumberField/SelmerResidue.lean:423:theorem le_dedekindZeta_residue_of_regulatorLowerBound :
+/paperlib/PaperLib/NumberTheory/NumberField/SelmerResidue.lean:427:      dedekindZeta_residue K := by
+/paperlib/PaperLib/NumberTheory/NumberField/SelmerResidue.lean:428:  rw [dedekindZeta_residue_def]
+/paperlib/PaperLib/NumberTheory/NumberField/SelmerResidue.lean:441:/-- Explicit lower bound for `dedekindZeta_residue K` depending only on signature, degree, unit
+/paperlib/PaperLib/NumberTheory/NumberField/SelmerResidue.lean:443:theorem le_dedekindZeta_residue_of_finrank_sq :
+/paperlib/PaperLib/NumberTheory/NumberField/SelmerResidue.lean:447:      dedekindZeta_residue K := by
+/paperlib/PaperLib/NumberTheory/NumberField/SelmerResidue.lean:448:  refine le_trans ?_ (le_dedekindZeta_residue_of_regulatorLowerBound K)
+/paperlib/PaperLib/NumberTheory/NumberField/SelmerResidue.lean:459:/-- Signature-free upper bound on `dedekindZeta_residue K` in terms of `h_K * R_K`, `[K : ℚ]`,
+/paperlib/PaperLib/NumberTheory/NumberField/SelmerResidue.lean:461:`dedekindZeta_residue K ≤ (2 * π) ^ [K : ℚ] * h_K * R_K / (2 * √|d_K|)`. -/
+/paperlib/PaperLib/NumberTheory/NumberField/SelmerResidue.lean:462:theorem dedekindZeta_residue_le_two_pi_pow_mul :
+/paperlib/PaperLib/NumberTheory/NumberField/SelmerResidue.lean:463:    dedekindZeta_residue K ≤
+/paperlib/PaperLib/NumberTheory/NumberField/SelmerResidue.lean:466:  rw [dedekindZeta_residue_def]
+/paperlib/PaperLib/NumberTheory/NumberField/SelmerResidue.lean:489:/-- Explicit closed-form upper bound on `dedekindZeta_residue K` in terms of `[K : ℚ]`, `|d_K|`,
+/paperlib/PaperLib/NumberTheory/NumberField/SelmerResidue.lean:491:theorem dedekindZeta_residue_le_eight_pi_pow_mul_prod_absLogHeight₁
+/paperlib/PaperLib/NumberTheory/NumberField/SelmerResidue.lean:494:    dedekindZeta_residue K ≤
+/paperlib/PaperLib/NumberTheory/NumberField/SelmerResidue.lean:504:  calc dedekindZeta_residue K
+/paperlib/PaperLib/NumberTheory/NumberField/SelmerResidue.lean:507:        simpa only [mul_assoc] using dedekindZeta_residue_le_two_pi_pow_mul K
+/paperlib/PaperLib/NumberTheory/NumberField/SelmerResidue.lean:535:for `classNumber K` expresses `h_K` in terms of `dedekindZeta_residue K`, `w_K`, `√|d_K|`,
+/paperlib/PaperLib/NumberTheory/NumberField/SelmerResidue.lean:537:theorem classNumber_eq_of_dedekindZeta_residue :
+/paperlib/PaperLib/NumberTheory/NumberField/SelmerResidue.lean:539:      (Units.torsionOrder K : ℝ) * Real.sqrt |(discr K : ℝ)| * dedekindZeta_residue K /
+/paperlib/PaperLib/NumberTheory/NumberField/SelmerResidue.lean:541:  rw [dedekindZeta_residue_def]
+/paperlib/PaperLib/NumberTheory/NumberField/SelmerResidue.lean:549:/-- **Effective residue-to-class-number upper bound**: any upper bound on `dedekindZeta_residue K`
+/paperlib/PaperLib/NumberTheory/NumberField/SelmerResidue.lean:551:theorem classNumber_le_of_dedekindZeta_residue :
+/paperlib/PaperLib/NumberTheory/NumberField/SelmerResidue.lean:553:      2 * (finrank ℚ K : ℝ) ^ 2 * Real.sqrt |(discr K : ℝ)| * dedekindZeta_residue K /
+/paperlib/PaperLib/NumberTheory/NumberField/SelmerResidue.lean:556:  rw [classNumber_eq_of_dedekindZeta_residue K]
+/paperlib/PaperLib/NumberTheory/NumberField/SelmerResidue.lean:558:  have hres := dedekindZeta_residue_pos K
+/paperlib/PaperLib/NumberTheory/NumberField/SelmerResidue.lean:563:  have hnum : (Units.torsionOrder K : ℝ) * Real.sqrt |(discr K : ℝ)| * dedekindZeta_residue K ≤
+/paperlib/PaperLib/NumberTheory/NumberField/SelmerResidue.lean:564:      2 * (finrank ℚ K : ℝ) ^ 2 * Real.sqrt |(discr K : ℝ)| * dedekindZeta_residue K :=
+/paperlib/PaperLib/NumberTheory/NumberField/SelmerResidue.lean:590:`le_dedekindZeta_residue_of_regulatorLowerBound ℚ` and `le_dedekindZeta_residue_of_finrank_sq ℚ`
+/paperlib/PaperLib/NumberTheory/NumberField/SelmerResidue.lean:593:theorem dedekindZeta_residue_rat_envelopes :
+/paperlib/PaperLib/NumberTheory/NumberField/SelmerResidue.lean:634:`#K(∅, 4) = 4`, `#K(∅, 2) = 2`, and `dedekindZeta_residue = π / 4`. -/
+/paperlib/PaperLib/NumberTheory/NumberField/SelmerResidue.lean:643:      dedekindZeta_residue (CyclotomicField 4 ℚ) = Real.pi / 4 := by
+/paperlib/PaperLib/NumberTheory/NumberField/SelmerResidue.lean:670:  · rw [dedekindZeta_residue_def,
+/paperlib/PaperLib/NumberTheory/NumberField/SelmerResidue.lean:714:`dedekindZeta_residue = 2 * log goldenRatio / √5`, bounded between `regulatorLowerBound 2 1` and
+/paperlib/PaperLib/NumberTheory/NumberField/SelmerResidue.lean:722:      dedekindZeta_residue (AdjoinRoot goldenRatioPoly) =
+/paperlib/PaperLib/NumberTheory/NumberField/SelmerResidue.lean:766:    TauCeti.NumberField.Sqrt5.dedekindZeta_residue_eq hmin hgen, hrlb⟩
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/NumberField/WorkedExamples/Sqrt5/DedekindZeta.lean:20:number, the discriminant and the normalisation of Mathlib's `dedekindZeta_residue`.
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/NumberField/WorkedExamples/Sqrt5/DedekindZeta.lean:24:* `TauCeti.NumberField.Sqrt5.dedekindZeta_residue_eq`:
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/NumberField/WorkedExamples/Sqrt5/DedekindZeta.lean:25:  `dedekindZeta_residue K = 2 log((1 + √5)/2) / √5`.
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/NumberField/WorkedExamples/Sqrt5/DedekindZeta.lean:40:theorem dedekindZeta_residue_eq (hmin : minpoly ℤ θ = X ^ 2 - X - 1)
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/NumberField/WorkedExamples/Sqrt5/DedekindZeta.lean:42:    dedekindZeta_residue K = 2 * Real.log Real.goldenRatio / Real.sqrt 5 := by
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/NumberField/WorkedExamples/Sqrt5/DedekindZeta.lean:43:  rw [dedekindZeta_residue_def, nrRealPlaces_eq_two hmin hgen, nrComplexPlaces_eq_zero hmin hgen,
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/NumberField/Quadratic/DedekindZeta.lean:56:`ζ` has residue `1` and `L(s, χ_D)` is entire. Mathlib's `NumberField.dedekindZeta_residue`
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/NumberField/Quadratic/DedekindZeta.lean:73:* `TauCeti.NumberField.dedekindZeta_residue_eq_LFunction_one`: the residue of `ζ_K` at `1` is
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/NumberField/Quadratic/DedekindZeta.lean:250:`dedekindZeta_residue K`, the limit of `(s - 1) ζ_K(s)` as `s → 1⁺`, is the value at `1` of the
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/NumberField/Quadratic/DedekindZeta.lean:252:theorem dedekindZeta_residue_eq_LFunction_one :
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/NumberField/Quadratic/DedekindZeta.lean:253:    (dedekindZeta_residue K : ℂ) = DirichletCharacter.LFunction
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/NumberField/Quadratic/DedekindZeta.lean:311:  rw [← dedekindZeta_residue_eq_LFunction_one hK, dedekindZeta_residue_def,
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/NumberField/Quadratic/DedekindZeta.lean:459:  rw [← dedekindZeta_residue_eq_LFunction_one hK, dedekindZeta_residue_def,
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/NumberField/Global/RayClass/Count/TrivialModulus.lean:19:class counts, divided by `x`, tends to `dedekindZeta_residue K`, the value that each class count
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/NumberField/Global/RayClass/Count/TrivialModulus.lean:20:reaches in its share `rayClassIdealMainTerm (Modulus.one K) = dedekindZeta_residue K / h_K`.
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/NumberField/Global/RayClass/Count/TrivialModulus.lean:27:  the total count divided by `x` tends to `dedekindZeta_residue K`.
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/NumberField/Global/RayClass/Count/TrivialModulus.lean:78:      (𝓝 (dedekindZeta_residue K)) := by
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/NumberField/Global/RayClass/Count/TrivialModulus.lean:79:  rw [dedekindZeta_residue_def]
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/NumberField/Global/RayClass/MainTerm.lean:57:  dedekindZeta_residue K / (Nat.card (RayClassGroup 𝔪) : ℝ) *
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/NumberField/Global/RayClass/MainTerm.lean:63:    rayClassIdealMainTerm 𝔪 = dedekindZeta_residue K / (Nat.card (RayClassGroup 𝔪) : ℝ) *
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/NumberField/Global/RayClass/MainTerm.lean:73:      dedekindZeta_residue K / (Nat.card (ClassGroup (𝓞 K)) : ℝ) := by
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/NumberField/Global/RayClass/MainTerm.lean:80:  refine mul_pos (div_pos (dedekindZeta_residue_pos K) (mod_cast Nat.card_pos))
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/NumberField/Global/Counting/RayFundamentalDomain/MainTerm.lean:53:    dedekindZeta_residue_def, classNumber, ← Nat.card_eq_fintype_card]
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/NumberField/DedekindZeta.lean:23:of absolute norm at most `x` is `ρ x + O(x ^ (1 - 1 / d))`, where `ρ = dedekindZeta_residue K`:
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/NumberField/DedekindZeta.lean:108:absolute norm at most `x` is `dedekindZeta_residue K * x + O(x ^ (1 - 1 / [K : ℚ]))`. -/
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/NumberField/DedekindZeta.lean:110:    (fun x : ℝ ↦ ((idealsLE K x).card : ℝ) - dedekindZeta_residue K * x) =O[atTop]
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/NumberField/DedekindZeta.lean:115:      dedekindZeta_residue K := by
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/NumberField/DedekindZeta.lean:119:  have heq (x : ℝ) : ((idealsLE K x).card : ℝ) - dedekindZeta_residue K * x =
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/NumberField/DedekindZeta.lean:131:        (dedekindZeta_residue K : ℂ) * n) =O[atTop]
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/NumberField/DedekindZeta.lean:143:      (dedekindZeta_residue K : ℂ) * n =
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/NumberField/DedekindZeta.lean:144:      (((idealsLE K n).card : ℝ) - dedekindZeta_residue K * n : ℝ) := by
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/NumberField/DedekindZeta.lean:152:`ρ = dedekindZeta_residue K`. So `ζ_K` continues meromorphically to `Re s > 1 - 1 / [K : ℚ]`, with a
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/NumberField/DedekindZeta.lean:156:      ∀ s : ℂ, 1 < s.re → G s = dedekindZeta K s - dedekindZeta_residue K / (s - 1) := by
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/NumberField/DedekindZeta.lean:167:`ρ_S = dedekindZeta_residue K * ∏ 𝔭 ∈ S, (1 - N(𝔭) ^ (-1))` is its residue at `s = 1`. -/
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/NumberField/DedekindZeta.lean:173:        dedekindZeta_residue K * (∏ P ∈ S, (1 - (Ideal.absNorm P.asIdeal : ℂ) ^ (-1 : ℂ))) /
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/NumberField/DedekindZeta.lean:180:  refine ⟨fun s ↦ G s * E s + dedekindZeta_residue K * dslope E 1 s,
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/NumberField/DedekindZeta.lean:199:  set T : ℂ → ℂ := fun z ↦ G z + dedekindZeta_residue K / (z - 1)
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/NumberField/DedekindZeta.lean:230:  set ρ : ℂ := (dedekindZeta_residue K : ℂ)
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/NumberField/DedekindZeta.lean:246:    · simpa [H, ρ] using dedekindZeta_residue_ne_zero K
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/Mertens.lean:30:`ℚ`, where `dedekindZeta_residue ℚ = 1` (`TauCeti.dedekindZeta_residue_rat`) and height-one primes
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/Mertens.lean:143:  rw [LFunctions.mertensConstant_eq, dedekindZeta_residue_rat, Real.log_one, add_zero,
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/LFunctions/Mertens.lean:56:`O(x)`. Dividing by `κ_K x`, with `κ_K = dedekindZeta_residue K > 0`, gives the prime-power form
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/LFunctions/Mertens.lean:180:    ∃ C, 0 ≤ C ∧ ∀ y, 1 ≤ y → |((idealsLE K y).card : ℝ) - dedekindZeta_residue K * y| ≤
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/LFunctions/Mertens.lean:182:  have hκ := (dedekindZeta_residue_pos K).le
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/LFunctions/Mertens.lean:187:    fun Y ↦ ⟨(idealsLE K Y).card + dedekindZeta_residue K * Y, fun y hy ↦ by
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/LFunctions/Mertens.lean:217:    (hC : ∀ y, 1 ≤ y → |((idealsLE K y).card : ℝ) - dedekindZeta_residue K * y| ≤
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/LFunctions/Mertens.lean:220:        Real.log x * (idealsLE K x).card| ≤ (dedekindZeta_residue K + C) * x := by
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/LFunctions/Mertens.lean:221:  set ρ := dedekindZeta_residue K
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/LFunctions/Mertens.lean:249:  nlinarith [dedekindZeta_residue_pos K]
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/LFunctions/Mertens.lean:289:    (hC : ∀ y, 1 ≤ y → |((idealsLE K y).card : ℝ) - dedekindZeta_residue K * y| ≤
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/LFunctions/Mertens.lean:294:      dedekindZeta_residue K * x *
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/LFunctions/Mertens.lean:297:  set ρ := dedekindZeta_residue K
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/LFunctions/Mertens.lean:344:  set ρ := dedekindZeta_residue K
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/LFunctions/Mertens.lean:345:  have hρ : 0 < ρ := dedekindZeta_residue_pos K
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/LFunctions/Mertens.lean:748:`κ_K = dedekindZeta_residue K` the residue of `ζ_K` at `s = 1`. Over `ℚ` this is the classical
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/LFunctions/Mertens.lean:751:    mertensConstant K = Real.eulerMascheroniConstant + Real.log (dedekindZeta_residue K) +
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/LFunctions/Mertens.lean:781:`κ_K = dedekindZeta_residue K`. -/
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/LFunctions/Mertens.lean:785:      atTop (𝓝 (Real.eulerMascheroniConstant + Real.log (dedekindZeta_residue K))) := by
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/LFunctions/Mertens.lean:794:      Real.eulerMascheroniConstant + Real.log (dedekindZeta_residue K) := by
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/LFunctions/Mertens.lean:808:of absolute norm at most `x`, with `γ` Euler's constant and `κ_K = dedekindZeta_residue K` the
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/LFunctions/Mertens.lean:816:        (Real.exp Real.eulerMascheroniConstant * dedekindZeta_residue K * Real.log x))
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/LFunctions/Mertens.lean:819:    (Real.eulerMascheroniConstant + Real.log (dedekindZeta_residue K))
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/LFunctions/Mertens.lean:826:  have hκ := dedekindZeta_residue_pos K
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/LFunctions/DedekindZeta/PartialZeta.lean:50:`κ_𝔪 = ρ_K * finiteEulerCorrection 𝔪 1 / #Cl_𝔪`, where `ρ_K = dedekindZeta_residue K`.
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/LFunctions/DedekindZeta/PartialZeta.lean:299:      dedekindZeta_residue K * finiteEulerCorrection 𝔪 1 / Nat.card (RayClassGroup 𝔪) := by
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/Chebotarev/GaloisCharacter/Nonvanishing.lean:84:  set ρ := dedekindZeta_residue K *
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/Chebotarev/GaloisCharacter/Nonvanishing.lean:157:  refine absurd ?_ (dedekindZeta_residue_mul_prod_one_sub_absNorm_cpow_neg_one_ne_zero
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/ArithmeticDirichletSeries/Trivial.lean:32:its residue at `s = 1` is `1` (`TauCeti.dedekindZeta_residue_rat`).
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/ArithmeticDirichletSeries/Trivial.lean:192:theorem dedekindZeta_residue_rat : NumberField.dedekindZeta_residue ℚ = 1 := by
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/ArithmeticDirichletSeries/Prime/IdealZetaSum.lean:115:`NumberField.dedekindZeta_residue K`. This is the logarithm of Mathlib's class number formula
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/ArithmeticDirichletSeries/Prime/IdealZetaSum.lean:119:      (𝓝 (Real.log (dedekindZeta_residue K))) := by
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/ArithmeticDirichletSeries/Prime/IdealZetaSum.lean:121:      (𝓝 (dedekindZeta_residue K)) := by
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/ArithmeticDirichletSeries/Prime/IdealZetaSum.lean:123:    refine (Complex.ofReal_re (dedekindZeta_residue K) ▸ h).congr fun s ↦ ?_
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/ArithmeticDirichletSeries/Prime/IdealZetaSum.lean:126:  refine (hre.log (dedekindZeta_residue_ne_zero K)).congr' ?_
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/ArithmeticDirichletSeries/Prime/IdealZetaSum.lean:137:  refine ⟨|Real.log (dedekindZeta_residue K)| + 1 +
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/ArithmeticDirichletSeries/Prime/IdealZetaSum.lean:141:        |Real.log (dedekindZeta_residue K)| + 1 := by
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/ArithmeticDirichletSeries/EulerProduct/Restrict.lean:29:`(s - 1) L_S(s)` tends to `dedekindZeta_residue K` multiplied by the nonzero number
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/ArithmeticDirichletSeries/EulerProduct/Restrict.lean:49:* `TauCeti.dedekindZeta_residue_mul_prod_one_sub_absNorm_cpow_neg_one_ne_zero`: the corrected
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/ArithmeticDirichletSeries/EulerProduct/Restrict.lean:181:theorem dedekindZeta_residue_mul_prod_one_sub_absNorm_cpow_neg_one_ne_zero
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/ArithmeticDirichletSeries/EulerProduct/Restrict.lean:183:    (NumberField.dedekindZeta_residue K : ℂ) *
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/ArithmeticDirichletSeries/EulerProduct/Restrict.lean:185:  mul_ne_zero (by exact_mod_cast (NumberField.dedekindZeta_residue_pos K).ne')
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/ArithmeticDirichletSeries/EulerProduct/Restrict.lean:208:`(s - 1) L_S(s)` tends to `dedekindZeta_residue K` multiplied by
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/ArithmeticDirichletSeries/EulerProduct/Restrict.lean:215:      (𝓝 (NumberField.dedekindZeta_residue K *
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/ArithmeticDirichletSeries/EulerProduct/Restrict.lean:300:`NumberField.dedekindZeta_residue_pos`. -/
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/ArithmeticDirichletSeries/EulerProduct/Restrict.lean:306:      (𝓝[>] 1) (𝓝 (NumberField.dedekindZeta_residue K *
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/ArithmeticDirichletSeries/Estimates.lean:152:ideals of absolute norm at most `x`, where `r` is `NumberField.dedekindZeta_residue K`.
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/ArithmeticDirichletSeries/Estimates.lean:158:      NumberField.dedekindZeta_residue K / 2 * x ≤
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/ArithmeticDirichletSeries/Estimates.lean:161:          (NumberField.dedekindZeta_residue K + 1) * x := by
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/ArithmeticDirichletSeries/Estimates.lean:162:  set r : ℝ := NumberField.dedekindZeta_residue K with hr
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/ArithmeticDirichletSeries/Estimates.lean:163:  have hpos : 0 < r := NumberField.dedekindZeta_residue_pos K
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/ArithmeticDirichletSeries/Estimates.lean:167:    rw [hr, NumberField.dedekindZeta_residue_def]
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/ArithmeticDirichletSeries/Estimates.lean:190:whose limit is positive by `NumberField.dedekindZeta_residue_pos`; below the threshold produced by
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/ArithmeticDirichletSeries/Estimates.lean:193:  set r : ℝ := NumberField.dedekindZeta_residue K
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/ArithmeticDirichletSeries/Estimates.lean:194:  have hpos : 0 < r := NumberField.dedekindZeta_residue_pos K
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/ArithmeticDirichletSeries/Cancellation/Nonvanishing.lean:111:  set ρ : ℂ := dedekindZeta_residue K * ∏ P ∈ S, (1 - (Ideal.absNorm P.asIdeal : ℂ) ^ (-1 : ℂ))
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/ArithmeticDirichletSeries/Cancellation.lean:474:  have hne : (NumberField.dedekindZeta_residue K : ℂ) *
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/ArithmeticDirichletSeries/Cancellation.lean:476:    dedekindZeta_residue_mul_prod_one_sub_absNorm_cpow_neg_one_ne_zero S
+/paperlib/PaperLib/NumberTheory/ClassFieldHecke/SiegelLowerBound.lean:28:   (`exists_dedekindZeta_residue_le`, `exists_norm_dedekindZetaMulSubOne_le`):
+/paperlib/PaperLib/NumberTheory/ClassFieldHecke/SiegelLowerBound.lean:341:/-- **Unconditional upper bound on `dedekindZeta_residue K`**: there exists a universal constant
+/paperlib/PaperLib/NumberTheory/ClassFieldHecke/SiegelLowerBound.lean:343:`dedekindZeta_residue K ≤ 2 * |d_K|^(α / 2) * (2 * M₁ / α)^[K : ℚ]`. -/
+/paperlib/PaperLib/NumberTheory/ClassFieldHecke/SiegelLowerBound.lean:344:theorem exists_dedekindZeta_residue_le :
+/paperlib/PaperLib/NumberTheory/ClassFieldHecke/SiegelLowerBound.lean:347:        dedekindZeta_residue K ≤
+/paperlib/PaperLib/NumberTheory/ClassFieldHecke/SiegelLowerBound.lean:412:  have hres_eq : dedekindZeta_residue K =
+/paperlib/PaperLib/NumberTheory/ClassFieldHecke/SiegelLowerBound.lean:452:  calc dedekindZeta_residue K
+/paperlib/PaperLib/NumberTheory/ClassFieldHecke/SiegelLowerBound.lean:770:    ((1 - β) / (2 * Real.exp 1)) * (48 * B) ^ (-6 * (1 - β)) ≤ dedekindZeta_residue K := by
+/paperlib/PaperLib/NumberTheory/ClassFieldHecke/SiegelLowerBound.lean:774:  set κ : ℝ := dedekindZeta_residue K
+/paperlib/PaperLib/NumberTheory/ClassFieldHecke/SiegelLowerBound.lean:1095:    have hκ_pos : 0 < κ := dedekindZeta_residue_pos K
+/paperlib/PaperLib/NumberTheory/ClassFieldHecke/SiegelLowerBound.lean:1105:`((1 - β) / (2 * e)) * (C₂^[K : ℚ] * |d_K|²)^(-6 * (1 - β)) ≤ dedekindZeta_residue K`. -/
+/paperlib/PaperLib/NumberTheory/ClassFieldHecke/SiegelLowerBound.lean:1112:          dedekindZeta_residue K := by
+/paperlib/PaperLib/NumberTheory/ClassFieldHecke/HeckeIntegral.lean:98:/-- Relation between `2 * zetaKernelConst K` and `dedekindZeta_residue K`:
+/paperlib/PaperLib/NumberTheory/ClassFieldHecke/HeckeIntegral.lean:102:      Real.sqrt ((discr K).natAbs : ℝ) * dedekindZeta_residue K := by
+/paperlib/PaperLib/NumberTheory/ClassFieldHecke/HeckeIntegral.lean:117:  rw [zetaKernelConst, kernelConst_def, dedekindZeta_residue_def, habs, mul_pow]
+/paperlib/PaperLib/NumberTheory/ClassFieldHecke/HeckeIntegral.lean:613:/-- At `s = 1`, `dedekindZetaMulSubOne K 1 = dedekindZeta_residue K`. -/
+/paperlib/PaperLib/NumberTheory/ClassFieldHecke/HeckeIntegral.lean:616:    dedekindZetaMulSubOne K 1 = (dedekindZeta_residue K : ℂ) := by

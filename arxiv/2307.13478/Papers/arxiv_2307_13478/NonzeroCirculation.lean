@@ -36,17 +36,17 @@ Pereira, *"Analytic characterization of stability islands on two point vortex sy
   (`nonzeroSumVortex₂_def`): Center of vorticity $C_{\mathrm{vort}}$, angular velocity
   $\theta = \frac{\Gamma_1 + \Gamma_2}{2\pi \lvert d\rvert^2}$, circulation parameter
   $\gamma = \frac{\Gamma_1}{\Gamma_1 + \Gamma_2}$, and rotating circular vortex trajectories
-  solving `\label{eq:motion}`.
+  solving Eq. (1).
 * `nonzeroSumCorotatingCoord` (`nonzeroSumCorotatingCoord_def`) and
   `nonzeroSumCorotatingConjugateVelocity` (`nonzeroSumCorotatingConjugateVelocity_def`):
   Co-rotating coordinate frame $w = \frac{z - C_{\mathrm{vort}}}{d} e^{-i\theta t}$ fixing the
   vortices at $w_1 = 1 - \gamma$ and $w_2 = -\gamma$ and yielding the autonomous passive-particle
   ODE.
-* `nonzeroSum_stagnation_iff`, `nonzeroSumOffAxisStagnation_pos`,
-  `nonzeroSumOffAxisStagnation_neg`, `nonzeroSumCubic`, and `nonzeroSumCubicDiscriminant`:
+* `nonzeroSum_stagnation_iff`, `nonzeroSumOffAxisStagnationPos`,
+  `nonzeroSumOffAxisStagnationNeg`, `nonzeroSumCubic`, and `nonzeroSumCubicDiscriminant`:
   Algebraic characterization of stagnation points, off-axis equilateral points
   $p_{3,4} = \left(\frac{1 - 2\gamma}{2}, \pm\frac{\sqrt{3}}{2}\right)$, collinear cubic
-  `\label{eq:cubic}`, and discriminant $\Delta = -\gamma(\gamma - 1)(3\gamma^2 - 3\gamma + 32)$.
+  Eq. (26), and discriminant $\Delta = -\gamma(\gamma - 1)(3\gamma^2 - 3\gamma + 32)$.
 * `nonzeroSumTrigRoot` and `nonzeroSumHypRoot`: Closed-form
   trigonometric roots for $\gamma \in (0, 1)$ and unique hyperbolic root for
   $\gamma \in \mathbb{R} \setminus [0, 1]$.
@@ -54,7 +54,7 @@ Pereira, *"Analytic characterization of stability islands on two point vortex sy
 ## Source correspondence
 
 * `RSPA_Author_tex.tex`, Section 2.2.
-  Linear stability analysis (Theorem 2.1 `\label{T0.1}` and Table `tb:stag points`) continues in
+  Linear stability analysis (Theorem 1 and Table 2) continues in
   `Papers.arxiv_2307_13478.NonzeroCirculationStability`.
 
 ## Formalization Notes
@@ -65,7 +65,7 @@ Pereira, *"Analytic characterization of stability islands on two point vortex sy
   $\dot{w}^* = \frac{\dot{z}^*}{d^*} e^{i\theta t} + i\theta w^*$ on the same line.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2307_13478
 
@@ -76,7 +76,7 @@ open Complex Real
 /-- Center of vorticity
 $$C_{\mathrm{vort}} = \frac{\Gamma_1 z_1(0) + \Gamma_2 z_2(0)}{\Gamma_1 + \Gamma_2}$$
 for a two-vortex system with $\Gamma_1 + \Gamma_2 \neq 0$ (Section 2.2). -/
-noncomputable def centerOfVorticity (Γ₁ Γ₂ : ℝ) (z₁₀ z₂₀ : ℂ) : ℂ :=
+@[expose] noncomputable def centerOfVorticity (Γ₁ Γ₂ : ℝ) (z₁₀ z₂₀ : ℂ) : ℂ :=
   ((Γ₁ : ℂ) * z₁₀ + (Γ₂ : ℂ) * z₂₀) / ((Γ₁ + Γ₂ : ℝ) : ℂ)
 
 lemma centerOfVorticity_def (Γ₁ Γ₂ : ℝ) (z₁₀ z₂₀ : ℂ) :
@@ -87,7 +87,7 @@ lemma centerOfVorticity_def (Γ₁ Γ₂ : ℝ) (z₁₀ z₂₀ : ℂ) :
 /-- Angular rotation velocity
 $$\theta = \frac{\Gamma_1 + \Gamma_2}{2\pi \lvert d\rvert^2}$$
 of a two-vortex pair with initial separation $d = z_1(0) - z_2(0)$ (Section 2.2). -/
-noncomputable def vortexAngularVelocity (Γ₁ Γ₂ : ℝ) (d : ℂ) : ℝ :=
+@[expose] noncomputable def vortexAngularVelocity (Γ₁ Γ₂ : ℝ) (d : ℂ) : ℝ :=
   (Γ₁ + Γ₂) / (2 * Real.pi * Complex.normSq d)
 
 lemma vortexAngularVelocity_def (Γ₁ Γ₂ : ℝ) (d : ℂ) :
@@ -96,7 +96,7 @@ lemma vortexAngularVelocity_def (Γ₁ Γ₂ : ℝ) (d : ℂ) :
 
 /-- Dimensionless circulation ratio $\gamma = \frac{\Gamma_1}{\Gamma_1 + \Gamma_2}$
 (Section 2.2). -/
-noncomputable def circulationRatio (Γ₁ Γ₂ : ℝ) : ℝ :=
+@[expose] noncomputable def circulationRatio (Γ₁ Γ₂ : ℝ) : ℝ :=
   Γ₁ / (Γ₁ + Γ₂)
 
 lemma circulationRatio_def (Γ₁ Γ₂ : ℝ) :
@@ -111,7 +111,7 @@ lemma one_sub_circulationRatio {Γ₁ Γ₂ : ℝ} (hΓ : Γ₁ + Γ₂ ≠ 0) :
 
 /-- Circular trajectory $z_1(t) = C_{\mathrm{vort}} + (1 - \gamma) d e^{i\theta t}$ of the first
 vortex in a nonzero-total-circulation pair (Section 2.2). -/
-noncomputable def nonzeroSumVortex₁ (Γ₁ Γ₂ : ℝ) (z₁₀ z₂₀ : ℂ) (t : ℝ) : ℂ :=
+@[expose] noncomputable def nonzeroSumVortex₁ (Γ₁ Γ₂ : ℝ) (z₁₀ z₂₀ : ℂ) (t : ℝ) : ℂ :=
   centerOfVorticity Γ₁ Γ₂ z₁₀ z₂₀ +
     ((1 - circulationRatio Γ₁ Γ₂ : ℝ) : ℂ) * (z₁₀ - z₂₀) *
       Complex.exp ((vortexAngularVelocity Γ₁ Γ₂ (z₁₀ - z₂₀) * t : ℝ) * Complex.I)
@@ -125,7 +125,7 @@ lemma nonzeroSumVortex₁_def (Γ₁ Γ₂ : ℝ) (z₁₀ z₂₀ : ℂ) (t : �
 
 /-- Circular trajectory $z_2(t) = C_{\mathrm{vort}} - \gamma d e^{i\theta t}$ of the second vortex
 in a nonzero-total-circulation pair (Section 2.2). -/
-noncomputable def nonzeroSumVortex₂ (Γ₁ Γ₂ : ℝ) (z₁₀ z₂₀ : ℂ) (t : ℝ) : ℂ :=
+@[expose] noncomputable def nonzeroSumVortex₂ (Γ₁ Γ₂ : ℝ) (z₁₀ z₂₀ : ℂ) (t : ℝ) : ℂ :=
   centerOfVorticity Γ₁ Γ₂ z₁₀ z₂₀ -
     ((circulationRatio Γ₁ Γ₂ : ℝ) : ℂ) * (z₁₀ - z₂₀) *
       Complex.exp ((vortexAngularVelocity Γ₁ Γ₂ (z₁₀ - z₂₀) * t : ℝ) * Complex.I)
@@ -374,6 +374,7 @@ theorem circulationRatio_notMem_Icc_iff {Γ₁ Γ₂ : ℝ} (hΓ : Γ₁ + Γ₂
 /-- Co-rotating dimensionless coordinate
 $$w = \left(\frac{z - C_{\mathrm{vort}}}{d}\right) e^{-i\theta t}$$
 rotating with the two-vortex pair (Section 2.2). -/
+@[expose]
 noncomputable def nonzeroSumCorotatingCoord (Γ₁ Γ₂ : ℝ) (z₁₀ z₂₀ : ℂ) (t : ℝ) (z : ℂ) : ℂ :=
   ((z - centerOfVorticity Γ₁ Γ₂ z₁₀ z₂₀) / (z₁₀ - z₂₀)) *
     Complex.exp (-(vortexAngularVelocity Γ₁ Γ₂ (z₁₀ - z₂₀) * t : ℝ) * Complex.I)
@@ -388,7 +389,7 @@ lemma nonzeroSumCorotatingCoord_def (Γ₁ Γ₂ : ℝ) (z₁₀ z₂₀ : ℂ) 
 $$\dot{w}^* = \frac{\Gamma_1 + \Gamma_2}{2\pi \lvert d\rvert^2 i}
   \left[\frac{\gamma}{w - (1 - \gamma)} + \frac{1 - \gamma}{w + \gamma} - w^*\right]$$
 (Section 2.2). -/
-noncomputable def nonzeroSumCorotatingConjugateVelocity (Γ₁ Γ₂ : ℝ) (d w : ℂ) : ℂ :=
+@[expose] noncomputable def nonzeroSumCorotatingConjugateVelocity (Γ₁ Γ₂ : ℝ) (d w : ℂ) : ℂ :=
   let γ := circulationRatio Γ₁ Γ₂
   ((Γ₁ + Γ₂ : ℝ) : ℂ) / (2 * (Real.pi : ℂ) * ((Complex.normSq d : ℝ) : ℂ) * Complex.I) *
     ((γ : ℂ) / (w - ((1 - γ : ℝ) : ℂ)) + ((1 - γ : ℝ) : ℂ) / (w + (γ : ℂ)) - star w)
@@ -575,7 +576,7 @@ theorem hasDerivAt_nonzeroSumCorotatingCoord {Γ₁ Γ₂ : ℝ} (hΓ : Γ₁ + 
           rw [hrot_term, ← hterm_alg _ W₁, ← hterm_alg _ W₂]
           ring
 
-/-! ### 3. Stagnation points, off-axis points $p_{3,4}$, and collinear cubic `\label{eq:cubic}` -/
+/-! ### 3. Stagnation points, off-axis points $p_{3,4}$, and collinear cubic Eq. (26) -/
 
 /-- Algebraic characterization of stagnation points $\dot{w}^* = 0$ in the co-rotating frame:
 $$(1 - \lvert w\rvert^2) w + \gamma(1 - \gamma) w^* = (1 - 2\gamma)(1 - \lvert w\rvert^2)$$
@@ -652,20 +653,20 @@ theorem nonzeroSum_stagnation_re_im_iff (γ x y : ℝ) :
 
 /-- Positive off-axis equilateral stagnation point $p_3 = \left(\frac{1 - 2\gamma}{2},
 \frac{\sqrt{3}}{2}\right)$ (Section 2.2). -/
-noncomputable def nonzeroSumOffAxisStagnation_pos (γ : ℝ) : ℝ × ℝ :=
+@[expose] noncomputable def nonzeroSumOffAxisStagnationPos (γ : ℝ) : ℝ × ℝ :=
   ((1 - 2 * γ) / 2, √3 / 2)
 
-lemma nonzeroSumOffAxisStagnation_pos_def (γ : ℝ) :
-    nonzeroSumOffAxisStagnation_pos γ = ((1 - 2 * γ) / 2, √3 / 2) :=
+lemma nonzeroSumOffAxisStagnationPos_def (γ : ℝ) :
+    nonzeroSumOffAxisStagnationPos γ = ((1 - 2 * γ) / 2, √3 / 2) :=
   rfl
 
 /-- Negative off-axis equilateral stagnation point $p_4 = \left(\frac{1 - 2\gamma}{2},
 -\frac{\sqrt{3}}{2}\right)$ (Section 2.2). -/
-noncomputable def nonzeroSumOffAxisStagnation_neg (γ : ℝ) : ℝ × ℝ :=
+@[expose] noncomputable def nonzeroSumOffAxisStagnationNeg (γ : ℝ) : ℝ × ℝ :=
   ((1 - 2 * γ) / 2, -(√3 / 2))
 
-lemma nonzeroSumOffAxisStagnation_neg_def (γ : ℝ) :
-    nonzeroSumOffAxisStagnation_neg γ = ((1 - 2 * γ) / 2, -(√3 / 2)) :=
+lemma nonzeroSumOffAxisStagnationNeg_def (γ : ℝ) :
+    nonzeroSumOffAxisStagnationNeg γ = ((1 - 2 * γ) / 2, -(√3 / 2)) :=
   rfl
 
 /-- Off-axis stagnation points ($y \neq 0$) for $\gamma \notin \{0, 1\}$ are uniquely $p_3$ and
@@ -673,8 +674,8 @@ $p_4$ (Section 2.2). -/
 theorem nonzeroSum_offAxis_stagnation_iff {γ x y : ℝ} (hγ0 : γ ≠ 0) (hγ1 : γ ≠ 1) (hy : y ≠ 0) :
     ((1 - (x ^ 2 + y ^ 2)) * x + γ * (1 - γ) * x = (1 - 2 * γ) * (1 - (x ^ 2 + y ^ 2)) ∧
      (1 - (x ^ 2 + y ^ 2)) * y - γ * (1 - γ) * y = 0) ↔
-      ((x, y) = nonzeroSumOffAxisStagnation_pos γ ∨
-       (x, y) = nonzeroSumOffAxisStagnation_neg γ) := by
+      ((x, y) = nonzeroSumOffAxisStagnationPos γ ∨
+       (x, y) = nonzeroSumOffAxisStagnationNeg γ) := by
   have hsq3 : (√3) ^ 2 = 3 := Real.sq_sqrt (by norm_num)
   constructor
   · rintro ⟨hre, him⟩
@@ -698,13 +699,13 @@ theorem nonzeroSum_offAxis_stagnation_iff {γ x y : ℝ} (hγ0 : γ ≠ 0) (hγ1
         _ = (√3 / 2) ^ 2 := by ring
     rcases sq_eq_sq_iff_eq_or_eq_neg.mp hy_sq with hy_pos | hy_neg
     · left
-      rw [nonzeroSumOffAxisStagnation_pos_def, Prod.mk.injEq]
+      rw [nonzeroSumOffAxisStagnationPos_def, Prod.mk.injEq]
       exact ⟨hx, hy_pos⟩
     · right
-      rw [nonzeroSumOffAxisStagnation_neg_def, Prod.mk.injEq]
+      rw [nonzeroSumOffAxisStagnationNeg_def, Prod.mk.injEq]
       exact ⟨hx, hy_neg⟩
   · rintro (hpos | hneg)
-    · rw [nonzeroSumOffAxisStagnation_pos_def, Prod.mk.injEq] at hpos
+    · rw [nonzeroSumOffAxisStagnationPos_def, Prod.mk.injEq] at hpos
       rcases hpos with ⟨rfl, rfl⟩
       have hcirc : 1 - (((1 - 2 * γ) / 2) ^ 2 + (√3 / 2) ^ 2) = γ * (1 - γ) := by
         calc
@@ -714,7 +715,7 @@ theorem nonzeroSum_offAxis_stagnation_iff {γ x y : ℝ} (hγ0 : γ ≠ 0) (hγ1
           _ = γ * (1 - γ) := by ring
       rw [hcirc]
       constructor <;> ring
-    · rw [nonzeroSumOffAxisStagnation_neg_def, Prod.mk.injEq] at hneg
+    · rw [nonzeroSumOffAxisStagnationNeg_def, Prod.mk.injEq] at hneg
       rcases hneg with ⟨rfl, rfl⟩
       have hcirc : 1 - (((1 - 2 * γ) / 2) ^ 2 + (-(√3 / 2)) ^ 2) = γ * (1 - γ) := by
         calc
@@ -727,8 +728,8 @@ theorem nonzeroSum_offAxis_stagnation_iff {γ x y : ℝ} (hγ0 : γ ≠ 0) (hγ1
 
 /-- Cubic polynomial
 $$P_\gamma(x) = x^3 + (2\gamma - 1) x^2 + [\gamma(\gamma - 1) - 1] x + (1 - 2\gamma)$$
-governing collinear ($y = 0$) stagnation points (`\label{eq:cubic}`, Section 2.2). -/
-def nonzeroSumCubic (γ x : ℝ) : ℝ :=
+governing collinear ($y = 0$) stagnation points (Eq. (26), Section 2.2). -/
+@[expose] def nonzeroSumCubic (γ x : ℝ) : ℝ :=
   x ^ 3 + (2 * γ - 1) * x ^ 2 + (γ * (γ - 1) - 1) * x + (1 - 2 * γ)
 
 lemma nonzeroSumCubic_def (γ x : ℝ) :
@@ -745,7 +746,7 @@ lemma nonzeroSumCubic_neg (γ : ℝ) : nonzeroSumCubic γ (-γ) = 1 - γ := by
   ring
 
 /-- Along the real axis ($y = 0$), the stagnation condition is equivalent to
-`nonzeroSumCubic γ x = 0` (`\label{eq:cubic}`, Section 2.2). -/
+`nonzeroSumCubic γ x = 0` (Eq. (26), Section 2.2). -/
 theorem nonzeroSum_collinear_stagnation_iff (γ x : ℝ) :
     ((1 - (x ^ 2 + 0 ^ 2)) * x + γ * (1 - γ) * x = (1 - 2 * γ) * (1 - (x ^ 2 + 0 ^ 2)) ∧
      (1 - (x ^ 2 + 0 ^ 2)) * 0 - γ * (1 - γ) * 0 = 0) ↔
@@ -759,8 +760,8 @@ theorem nonzeroSum_collinear_stagnation_iff (γ x : ℝ) :
     linear_combination -hcub
 
 /-- Discriminant $\Delta(\gamma) = -\gamma(\gamma - 1)(3\gamma^2 - 3\gamma + 32)$ of the collinear
-stagnation cubic `\label{eq:cubic}` (Section 2.2). -/
-def nonzeroSumCubicDiscriminant (γ : ℝ) : ℝ :=
+stagnation cubic Eq. (26) (Section 2.2). -/
+@[expose] def nonzeroSumCubicDiscriminant (γ : ℝ) : ℝ :=
   -γ * (γ - 1) * (3 * γ ^ 2 - 3 * γ + 32)
 
 lemma nonzeroSumCubicDiscriminant_def (γ : ℝ) :
@@ -871,8 +872,8 @@ private lemma cosh_three_mul (u : ℝ) :
 $$x_k = -\frac{2\gamma - 1}{3} + \frac{2}{3}\sqrt{\gamma^2 - \gamma + 4}
   \cos\left[\frac{1}{3}\cos^{-1}\left(\frac{(2\gamma - 1)(\gamma^2 - \gamma + 16)}
   {2(\gamma^2 - \gamma + 4)^{3/2}}\right) - \frac{2k\pi}{3}\right]$$
-for $k \in \{0, 1, 2\}$ when $\gamma \in (0, 1)$ (`\label{eq:x_k}`, Section 2.2). -/
-noncomputable def nonzeroSumTrigRoot (γ : ℝ) (k : Fin 3) : ℝ :=
+for $k \in \{0, 1, 2\}$ when $\gamma \in (0, 1)$ (Eq. (29), Section 2.2). -/
+@[expose] noncomputable def nonzeroSumTrigRoot (γ : ℝ) (k : Fin 3) : ℝ :=
   -(2 * γ - 1) / 3 +
     (2 / 3) * √(γ ^ 2 - γ + 4) *
       Real.cos ((1 / 3) * Real.arccos
@@ -912,7 +913,7 @@ private lemma trig_arccos_arg_mem_Ioo {γ : ℝ} (hγ : γ ∈ Set.Ioo 0 1) :
   exact abs_lt_of_sq_lt_sq' hsq_lt hden.le
 
 /-- For $\gamma \in (0, 1)$, each `nonzeroSumTrigRoot γ k` ($k = 0, 1, 2$) is a real root of
-`nonzeroSumCubic γ` (`\label{eq:x_k}`, Section 2.2). -/
+`nonzeroSumCubic γ` (Eq. (29), Section 2.2). -/
 theorem nonzeroSumTrigRoot_isRoot {γ : ℝ} (hγ : γ ∈ Set.Ioo 0 1) (k : Fin 3) :
     nonzeroSumCubic γ (nonzeroSumTrigRoot γ k) = 0 := by
   set a := γ ^ 2 - γ + 4
@@ -1019,8 +1020,8 @@ $$\overline{x}_0 = -\frac{2\gamma - 1}{3} +
   \frac{2}{3}\,\mathrm{sgn}(\gamma)\sqrt{\gamma^2 - \gamma + 4}
   \cosh\left[\frac{1}{3}\cosh^{-1}\left(\mathrm{sgn}(\gamma)
   \frac{(2\gamma - 1)(\gamma^2 - \gamma + 16)}{2(\gamma^2 - \gamma + 4)^{3/2}}\right)\right]$$
-for $\gamma \in \mathbb{R} \setminus [0, 1]$ (`\label{eq:x_0}`, Section 2.2). -/
-noncomputable def nonzeroSumHypRoot (γ : ℝ) : ℝ :=
+for $\gamma \in \mathbb{R} \setminus [0, 1]$ (Eq. (30), Section 2.2). -/
+@[expose] noncomputable def nonzeroSumHypRoot (γ : ℝ) : ℝ :=
   -(2 * γ - 1) / 3 +
     (2 / 3) * (if 0 < γ then (1 : ℝ) else -1) * √(γ ^ 2 - γ + 4) *
       Real.cosh ((1 / 3) * Real.arcosh
@@ -1087,7 +1088,7 @@ private lemma hyp_arcosh_arg_gt_one {γ : ℝ} (hγ : γ ∉ Set.Icc 0 1) :
   exact hlt
 
 /-- For $\gamma \in \mathbb{R} \setminus [0, 1]$, `nonzeroSumHypRoot γ` is a real root of
-`nonzeroSumCubic γ` (`\label{eq:x_0}`, Section 2.2). -/
+`nonzeroSumCubic γ` (Eq. (30), Section 2.2). -/
 theorem nonzeroSumHypRoot_isRoot {γ : ℝ} (hγ : γ ∉ Set.Icc 0 1) :
     nonzeroSumCubic γ (nonzeroSumHypRoot γ) = 0 := by
   set a := γ ^ 2 - γ + 4

@@ -41,12 +41,12 @@ and Herzet (`arXiv:2302.14471v1`).
   `sections/bnb.tex`, `sections/peeling.tex`, `sections/app_proof.tex`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2302_14471
 
 /-- The positive-part function $[x]_+ = \max(x, 0)$ (`sections/notations.tex`). -/
-def posPart (r : ℝ) : ℝ := max r 0
+@[expose] def posPart (r : ℝ) : ℝ := max r 0
 
 lemma posPart_def (r : ℝ) : posPart r = max r 0 := rfl
 
@@ -121,7 +121,7 @@ variable {n : ℕ}
 
 /-- The undecided index set $\nu_\bullet = \llbracket 1, n \rrbracket \setminus (\nu_0 \cup \nu_1)$
 (`sections/bnb.tex`). -/
-def freeSet (nu : BnbNode n) : Finset (Fin n) :=
+@[expose] def freeSet (nu : BnbNode n) : Finset (Fin n) :=
   Finset.univ \ (nu.zeroSet ∪ nu.oneSet)
 
 lemma freeSet_def (nu : BnbNode n) :
@@ -136,7 +136,7 @@ lemma mem_freeSet {nu : BnbNode n} {i : Fin n} :
 $\mathcal{X}^\nu = \{ \mathbf{x} \in \mathbb{R}^n \mid
 \mathbf{x}_{\nu_0} = \mathbf{0},\ \mathbf{x}_{\nu_1} \neq \mathbf{0} \}$
 (`sections/bnb.tex`). -/
-def feasibleSet (nu : BnbNode n) : Set (EuclideanSpace ℝ (Fin n)) :=
+@[expose] def feasibleSet (nu : BnbNode n) : Set (EuclideanSpace ℝ (Fin n)) :=
   {x | (∀ i ∈ nu.zeroSet, x i = 0) ∧ (∀ i ∈ nu.oneSet, x i ≠ 0)}
 
 lemma mem_feasibleSet_iff {nu : BnbNode n} {x : EuclideanSpace ℝ (Fin n)} :
@@ -145,12 +145,12 @@ lemma mem_feasibleSet_iff {nu : BnbNode n} {x : EuclideanSpace ℝ (Fin n)} :
 
 /-- Descendant relation $\nu' \preceq \nu$ in the branch-and-bound tree ($\nu_0 \subseteq \nu'_0$
 and $\nu_1 \subseteq \nu'_1$). -/
-def IsDescendantOf (nu' nu : BnbNode n) : Prop :=
+@[expose] def IsDescendantOf (nu' nu : BnbNode n) : Prop :=
   nu.zeroSet ⊆ nu'.zeroSet ∧ nu.oneSet ⊆ nu'.oneSet
 
 /-- Child relation in the branch-and-bound tree obtained by branching on an undecided coordinate
 $b \in \nu_\bullet$ (`sections/peeling.tex`, `sections/app_proof.tex`). -/
-def IsChildOf (nu' nu : BnbNode n) : Prop :=
+@[expose] def IsChildOf (nu' nu : BnbNode n) : Prop :=
   ∃ b ∈ nu.freeSet,
     (nu'.zeroSet = insert b nu.zeroSet ∧ nu'.oneSet = nu.oneSet) ∨
     (nu'.zeroSet = nu.zeroSet ∧ nu'.oneSet = insert b nu.oneSet)
@@ -158,7 +158,7 @@ def IsChildOf (nu' nu : BnbNode n) : Prop :=
 end BnbNode
 
 /-- Matrix-vector product $\mathbf{A}\mathbf{x}$ on Euclidean spaces. -/
-noncomputable def mulVecEuclid {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
+@[expose] noncomputable def mulVecEuclid {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (x : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin m) :=
   WithLp.toLp 2 (A.mulVec x.ofLp)
 
@@ -173,7 +173,7 @@ lemma mulVecEuclid_apply {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
 
 /-- The $i$-th column $\mathbf{a}_i \in \mathbb{R}^m$ of a matrix
 $\mathbf{A} \in \mathbb{R}^{m \times n}$ (`sections/notations.tex`). -/
-noncomputable def colVec {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
+@[expose] noncomputable def colVec {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (i : Fin n) : EuclideanSpace ℝ (Fin m) :=
   WithLp.toLp 2 (fun r : Fin m ↦ A r i)
 
@@ -188,7 +188,7 @@ lemma colVec_apply {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (i : Fin n) (r :
 $\mathrm{P}(\mathbf{x}) =
 \frac{1}{2}\|\mathbf{y} - \mathbf{A}\mathbf{x}\|_2^2 + \lambda\|\mathbf{x}\|_0$
 (`sections/intro.tex`). -/
-noncomputable def primalObj {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
+@[expose] noncomputable def primalObj {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (y : EuclideanSpace ℝ (Fin m)) (lam : ℝ) (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   (1 / 2 : ℝ) * ‖y - mulVecEuclid A x‖ ^ 2 + lam * (EuclideanSpace.l0Norm x : ℝ)
 
@@ -199,20 +199,20 @@ lemma primalObj_def {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
 
 /-- The optimal value $p^\star = \inf_{\mathbf{x} \in \mathbb{R}^n} \mathrm{P}(\mathbf{x})$
 of the $\ell_0$-regularized least-squares problem. -/
-noncomputable def primalOptVal {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
+@[expose] noncomputable def primalOptVal {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (y : EuclideanSpace ℝ (Fin m)) (lam : ℝ) : EReal :=
   sInf (Set.range fun x : EuclideanSpace ℝ (Fin n) ↦ (primalObj A y lam x : EReal))
 
 /-- The set of global minimizers $\mathcal{X}^\star$ of $\mathrm{P}$ on $\mathbb{R}^n$
 (`sections/bnb.tex`). -/
-def minimizerSet {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
+@[expose] def minimizerSet {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (y : EuclideanSpace ℝ (Fin m)) (lam : ℝ) : Set (EuclideanSpace ℝ (Fin n)) :=
   {x | ∀ z : EuclideanSpace ℝ (Fin n), primalObj A y lam x ≤ primalObj A y lam z}
 
 /-- The node subproblem objective
 $\mathrm{P}^\nu(\mathbf{x}) = \mathrm{P}(\mathbf{x}) + \eta(\mathbf{x} \in \mathcal{X}^\nu)$
 (`sections/bnb.tex`). -/
-noncomputable def nodePrimalFun {m n : ℕ} (nu : BnbNode n) (A : Matrix (Fin m) (Fin n) ℝ)
+@[expose] noncomputable def nodePrimalFun {m n : ℕ} (nu : BnbNode n) (A : Matrix (Fin m) (Fin n) ℝ)
     (y : EuclideanSpace ℝ (Fin m)) (lam : ℝ) (x : EuclideanSpace ℝ (Fin n)) : EReal :=
   (primalObj A y lam x : EReal) + indicator (x ∈ nu.feasibleSet)
 
@@ -224,7 +224,7 @@ lemma nodePrimalFun_def {m n : ℕ} (nu : BnbNode n) (A : Matrix (Fin m) (Fin n)
 /-- The node subproblem infimum
 $p^\nu = \inf_{\mathbf{x} \in \mathbb{R}^n} \mathrm{P}^\nu(\mathbf{x})$
 (`sections/bnb.tex`). -/
-noncomputable def nodePrimalVal {m n : ℕ} (nu : BnbNode n) (A : Matrix (Fin m) (Fin n) ℝ)
+@[expose] noncomputable def nodePrimalVal {m n : ℕ} (nu : BnbNode n) (A : Matrix (Fin m) (Fin n) ℝ)
     (y : EuclideanSpace ℝ (Fin m)) (lam : ℝ) : EReal :=
   sInf (Set.range fun x : EuclideanSpace ℝ (Fin n) ↦ nodePrimalFun nu A y lam x)
 
@@ -232,6 +232,7 @@ noncomputable def nodePrimalVal {m n : ℕ} (nu : BnbNode n) (A : Matrix (Fin m)
 $\mathrm{P}^\nu(\mathbf{x}; \mathbf{l}, \mathbf{u}) =
 \mathrm{P}^\nu(\mathbf{x}) + \eta(\mathbf{x} \in [\mathbf{l}, \mathbf{u}])$
 (`sections/bnb.tex`). -/
+@[expose]
 noncomputable def nodeBoxPrimalFun {m n : ℕ} (nu : BnbNode n) (A : Matrix (Fin m) (Fin n) ℝ)
     (y : EuclideanSpace ℝ (Fin m)) (lam : ℝ)
     (l u x : EuclideanSpace ℝ (Fin n)) : EReal :=
@@ -247,6 +248,7 @@ lemma nodeBoxPrimalFun_def {m n : ℕ} (nu : BnbNode n) (A : Matrix (Fin m) (Fin
 $p^\nu(\mathbf{l}, \mathbf{u}) =
 \inf_{\mathbf{x} \in \mathbb{R}^n} \mathrm{P}^\nu(\mathbf{x}; \mathbf{l}, \mathbf{u})$
 (`sections/bnb.tex`). -/
+@[expose]
 noncomputable def nodeBoxPrimalVal {m n : ℕ} (nu : BnbNode n) (A : Matrix (Fin m) (Fin n) ℝ)
     (y : EuclideanSpace ℝ (Fin m)) (lam : ℝ)
     (l u : EuclideanSpace ℝ (Fin n)) : EReal :=
@@ -254,7 +256,7 @@ noncomputable def nodeBoxPrimalVal {m n : ℕ} (nu : BnbNode n) (A : Matrix (Fin
 
 /-- The convex-relaxed node objective $\mathrm{R}^\nu(\mathbf{x}; \mathbf{l}, \mathbf{u})$
 (`sections/bnb.tex`). -/
-noncomputable def nodeRelaxedFun {m n : ℕ} (nu : BnbNode n) (A : Matrix (Fin m) (Fin n) ℝ)
+@[expose] noncomputable def nodeRelaxedFun {m n : ℕ} (nu : BnbNode n) (A : Matrix (Fin m) (Fin n) ℝ)
     (y : EuclideanSpace ℝ (Fin m)) (lam : ℝ)
     (l u x : EuclideanSpace ℝ (Fin n)) : EReal :=
   (((1 / 2 : ℝ) * ‖y - mulVecEuclid A x‖ ^ 2 +
@@ -277,7 +279,7 @@ lemma nodeRelaxedFun_def {m n : ℕ} (nu : BnbNode n) (A : Matrix (Fin m) (Fin n
 $r^\nu(\mathbf{l}, \mathbf{u}) =
 \inf_{\mathbf{x} \in \mathbb{R}^n} \mathrm{R}^\nu(\mathbf{x}; \mathbf{l}, \mathbf{u})$
 (`sections/bnb.tex`). -/
-noncomputable def nodeRelaxedVal {m n : ℕ} (nu : BnbNode n) (A : Matrix (Fin m) (Fin n) ℝ)
+@[expose] noncomputable def nodeRelaxedVal {m n : ℕ} (nu : BnbNode n) (A : Matrix (Fin m) (Fin n) ℝ)
     (y : EuclideanSpace ℝ (Fin m)) (lam : ℝ)
     (l u : EuclideanSpace ℝ (Fin n)) : EReal :=
   sInf (Set.range fun x : EuclideanSpace ℝ (Fin n) ↦ nodeRelaxedFun nu A y lam l u x)
@@ -285,7 +287,7 @@ noncomputable def nodeRelaxedVal {m n : ℕ} (nu : BnbNode n) (A : Matrix (Fin m
 /-- Safe peeling validity of a tightened box $[\mathbf{l}', \mathbf{u}']$ relative to
 $[\mathbf{l}, \mathbf{u}]$ at node $\nu$ with upper bound $\bar{p}$
 (`sections/peeling.tex`). -/
-def IsSafePeeledInterval {m n : ℕ} (nu : BnbNode n) (A : Matrix (Fin m) (Fin n) ℝ)
+@[expose] def IsSafePeeledInterval {m n : ℕ} (nu : BnbNode n) (A : Matrix (Fin m) (Fin n) ℝ)
     (y : EuclideanSpace ℝ (Fin m)) (lam pBar : ℝ)
     (l u l' u' : EuclideanSpace ℝ (Fin n)) : Prop :=
   (∀ x ∈ Set.Icc l u \ Set.Icc l' u', nodeBoxPrimalFun nu A y lam l u x > (pBar : EReal)) ∧
@@ -297,13 +299,13 @@ lemma isSafePeeledInterval_iff {m n : ℕ} (nu : BnbNode n) (A : Matrix (Fin m) 
     IsSafePeeledInterval nu A y lam pBar l u l' u' ↔
       (∀ x ∈ Set.Icc l u \ Set.Icc l' u', nodeBoxPrimalFun nu A y lam l u x > (pBar : EReal)) ∧
         Set.Icc l' u' ⊆ Set.Icc l u :=
-  Iff.rfl
+  by rfl
 
 /-- Perturbed node problem value
 $p^\nu_\alpha(\mathbf{l}, \mathbf{u}) =
 \inf_{\mathbf{x} \in \mathbb{R}^n} (\mathrm{P}^\nu(\mathbf{x}; \mathbf{l}, \mathbf{u}) +
 \eta(x_j > \alpha))$ (`sections/peeling.tex`). -/
-noncomputable def perturbedNodeBoxPrimalVal {m n : ℕ} (nu : BnbNode n)
+@[expose] noncomputable def perturbedNodeBoxPrimalVal {m n : ℕ} (nu : BnbNode n)
     (A : Matrix (Fin m) (Fin n) ℝ) (y : EuclideanSpace ℝ (Fin m)) (lam : ℝ)
     (l u : EuclideanSpace ℝ (Fin n)) (j : Fin n) (α : ℝ) : EReal :=
   sInf (Set.range fun x : EuclideanSpace ℝ (Fin n) ↦
@@ -311,7 +313,7 @@ noncomputable def perturbedNodeBoxPrimalVal {m n : ℕ} (nu : BnbNode n)
 
 /-- Coordinate-wise peeled upper bound $\mathbf{u}'$ replacing $u_j$ by $\alpha$
 (`sections/peeling.tex`). -/
-noncomputable def peelUpperCoord {n : ℕ} (u : EuclideanSpace ℝ (Fin n))
+@[expose] noncomputable def peelUpperCoord {n : ℕ} (u : EuclideanSpace ℝ (Fin n))
     (j : Fin n) (α : ℝ) : EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 (Function.update u.ofLp j α)
 
@@ -332,7 +334,7 @@ lemma peelUpperCoord_apply_of_ne {n : ℕ} {u : EuclideanSpace ℝ (Fin n)}
 
 /-- Auxiliary piecewise-linear conjugate term
 $\mu_{\rho, i}(v) = [u_i v - \rho]_+ + [l_i v - \rho]_+$ (`sections/peeling.tex`). -/
-def peelSlopeTerm {n : ℕ} (l u : EuclideanSpace ℝ (Fin n))
+@[expose] def peelSlopeTerm {n : ℕ} (l u : EuclideanSpace ℝ (Fin n))
     (i : Fin n) (ρ v : ℝ) : ℝ :=
   posPart (u i * v - ρ) + posPart (l i * v - ρ)
 
@@ -342,7 +344,7 @@ lemma peelSlopeTerm_def {n : ℕ} (l u : EuclideanSpace ℝ (Fin n))
 
 /-- The dual lower-bound objective $\mathrm{D}^\nu(\mathbf{w}; \mathbf{l}, \mathbf{u})$
 (`sections/peeling.tex`). -/
-noncomputable def dualPeelObj {m n : ℕ} (nu : BnbNode n) (A : Matrix (Fin m) (Fin n) ℝ)
+@[expose] noncomputable def dualPeelObj {m n : ℕ} (nu : BnbNode n) (A : Matrix (Fin m) (Fin n) ℝ)
     (y : EuclideanSpace ℝ (Fin m)) (lam : ℝ)
     (l u : EuclideanSpace ℝ (Fin n)) (w : EuclideanSpace ℝ (Fin m)) : ℝ :=
   (1 / 2 : ℝ) * ‖y‖ ^ 2 - (1 / 2 : ℝ) * ‖y - w‖ ^ 2 + lam * (nu.oneSet.card : ℝ) -
@@ -359,7 +361,7 @@ lemma dualPeelObj_def {m n : ℕ} (nu : BnbNode n) (A : Matrix (Fin m) (Fin n) �
 
 /-- The peeling offset $\psi_j(\mathbf{w}; \mathbf{l}, \mathbf{u})$ for coordinate $j$
 (`sections/peeling.tex`). -/
-noncomputable def peelOffset {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
+@[expose] noncomputable def peelOffset {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (l u : EuclideanSpace ℝ (Fin n)) (lam : ℝ) (j : Fin n)
     (w : EuclideanSpace ℝ (Fin m)) : ℝ :=
   peelSlopeTerm l u j lam (inner ℝ (colVec A j) w) -
@@ -373,7 +375,7 @@ lemma peelOffset_def {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
         u j * posPart (inner ℝ (colVec A j) w) + lam := rfl
 
 /-- The critical peeling threshold $\bar{\alpha}$ (`sections/peeling.tex`). -/
-noncomputable def peelThreshold {m n : ℕ} (nu : BnbNode n) (A : Matrix (Fin m) (Fin n) ℝ)
+@[expose] noncomputable def peelThreshold {m n : ℕ} (nu : BnbNode n) (A : Matrix (Fin m) (Fin n) ℝ)
     (y : EuclideanSpace ℝ (Fin m)) (lam pBar : ℝ)
     (l u : EuclideanSpace ℝ (Fin n)) (j : Fin n) (w : EuclideanSpace ℝ (Fin m)) : ℝ :=
   (pBar - dualPeelObj nu A y lam l u w - peelOffset A l u lam j w) /
@@ -388,7 +390,7 @@ lemma peelThreshold_def {m n : ℕ} (nu : BnbNode n) (A : Matrix (Fin m) (Fin n)
 
 /-- One-dimensional Fenchel convex conjugate $g^\star(v) = \sup_{x \in \mathbb{R}} (v x - g(x))$
 (`sections/app_proof.tex`). -/
-noncomputable def scalarConj (g : ℝ → EReal) (v : ℝ) : EReal :=
+@[expose] noncomputable def scalarConj (g : ℝ → EReal) (v : ℝ) : EReal :=
   sSup (Set.range fun x : ℝ ↦ ((v * x : ℝ) : EReal) - g x)
 
 lemma scalarConj_def (g : ℝ → EReal) (v : ℝ) :

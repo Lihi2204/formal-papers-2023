@@ -52,14 +52,14 @@ on canonical `SimpleGraph` carriers under standard Lean axioms:
 
 ## Formalization Notes
 
-* Formalization notes: in the proof of `\label{lem:all-distances-in-Fk}`, minor index-boundary
+* Formalization notes: in the proof of Lemma 3.2 (`main.tex:419-446`), minor index-boundary
   slips appear in the intermediate partition $A_1 \cup A_2$ (writing $u_{2\lceil k/2 \rceil}$ in
   $A_1$ and $u_{2k - i}$ in Case 3); neither affects the lemma statement $\dim(F_k) = 2$ nor the
   claimed two-vertex metric basis $S = \{u_0, u_{2(\lceil k/2 \rceil - 1)}\}$, which resolves $F_k$
   for every $k \ge 3$ (`metricDim_triangleCrownGraph`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2309_15196
 
@@ -74,6 +74,7 @@ section DefinitionAndAPI
 \dots, v_{2k - 1}$) together with `k` pairwise non-adjacent apex vertices `Sum.inr i` ($u_{2i}$,
 `i : Fin k`), each adjacent to `Sum.inl a` when `a.1 = 2 * i.1` ($v_{2i}$) or
 `a.1 = if i.1 = 0 then 2 * k - 1 else 2 * i.1 - 1` ($v_{2i - 1} \bmod 2k$). -/
+@[expose, nolint defsWithUnderscore]
 def triangleCrownGraph (k : ℕ) : SimpleGraph (Fin (2 * k) ⊕ Fin k) where
   Adj x y :=
     match x, y with
@@ -115,6 +116,7 @@ theorem triangleCrownGraph_adj_inr_inr {k : ℕ} {i j : Fin k} :
     (triangleCrownGraph k).Adj (.inr i) (.inr j) ↔ False := Iff.rfl
 
 /-- Adjacency in `triangleCrownGraph k` is decidable for every `k : ℕ`. -/
+@[nolint defsWithUnderscore]
 scoped instance instDecidableRelTriangleCrownGraphAdj (k : ℕ) :
     DecidableRel (triangleCrownGraph k).Adj := fun x y ↦
   match x, y with

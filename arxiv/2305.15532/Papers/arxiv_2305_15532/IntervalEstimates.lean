@@ -67,9 +67,9 @@ standard Lean axioms.
     `integral_h3_sq_mul_deriv_eq_zero`.
   * Delay transport and dissipative energy identities (Section 2.1, Section 2.2):
     `inner_kdvLinear_symm_eq`, `inner_delayTransportMulL_self`.
-  * Morawetz multiplier identity (`\label{I_1}`, `\label{I_2}`, Section 2.2 & Section 3):
+  * Morawetz multiplier identity (Eqs. (3.4)--(3.5), Section 2.2 & Section 3):
     `coordMulL2L`, `inner_kdvLinear_coordMul_eq`.
-  * Delay Lyapunov derivative identity (`\label{V_2'}`, Section 3): `oneSubRhoMulL`,
+  * Delay Lyapunov derivative identity (Eq. (3.6), Section 3): `oneSubRhoMulL`,
     `inner_delayTransportMulL_oneSubRho`.
   * Sharp Poincaré--Wirtinger inequality on $H^1_0(0, L)$ (Section 3):
     `norm_sq_value_le_wirtinger`, `exists_mem_spatialH01_wirtinger_eq`.

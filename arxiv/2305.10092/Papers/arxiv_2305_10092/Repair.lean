@@ -643,7 +643,7 @@ theorem CoreSpecState.toSpec_fences {Var : Type u} {SortOf : Var → Type v} {Lo
 @[expose]
 def coreSpecInit {Var : Type u} {SortOf : Var → Type v} {Loc : Type w}
     (P : Program Var SortOf Loc) (c : CoreSpecState Var SortOf Loc) : Prop :=
-  ∃ s₀ : ProgramState Var SortOf Loc, P.init s₀ ∧ c.vars = s₀.vars ∧ c.pc = s₀.pc.toSpecPC ∧
+  ∃ s₀ : ProgramState Var SortOf Loc, s₀ ∈ P.init ∧ c.vars = s₀.vars ∧ c.pc = s₀.pc.toSpecPC ∧
     c.spec = 0
 
 /-- Bad-state predicate on `CoreSpecState` (`pc = ⊥`). -/
@@ -663,7 +663,7 @@ theorem coreSpecBad_iff {Var : Type u} {SortOf : Var → Type v} {Loc : Type w}
 def coreSpecTS {Var : Type u} {SortOf : Var → Type v} {Loc : Type w}
     (P : Program Var SortOf Loc) (vinst : Set Loc) (k : WithTop ℕ) (B : Set Loc) :
     TransitionSystem (CoreSpecState Var SortOf Loc) where
-  init := coreSpecInit P
+  init := { c | coreSpecInit P c }
   lts :=
     { Tr := fun c μ c' ↦ ∃ f : Loc → Bool, (∀ l, f l = true ↔ l ∈ B) ∧
         (specLTS P vinst k).Tr (c.toSpec f) μ (c'.toSpec f) }
@@ -730,7 +730,7 @@ theorem spacerInvariant_addFence {Var : Type u} {SortOf : Var → Type v} {Loc :
     (hsub : B₁ ⊆ B₂) {sp : SpacerState (CoreSpecState Var SortOf Loc)}
     (hinv : SpacerInvariant (coreSpecTS P vinst k B₁) coreSpecBad sp) :
     SpacerInvariant (coreSpecTS P vinst k B₂) coreSpecBad
-      { sp with queue := ∅, reach := coreSpecInit P } where
+      { sp with queue := ∅, reach := { c | coreSpecInit P c } } where
   init_le_frame0 := hinv.init_le_frame0
   frame0_le_init := hinv.frame0_le_init
   tail_stab := hinv.tail_stab
@@ -757,6 +757,7 @@ theorem liftSafeInductiveInvariant {Var : Type u} {SortOf : Var → Type v} {Loc
     (specTS P vinst k B).IsSafeInductiveInvariant specBad
       (fun s ↦ (∀ l, s.fences l = true ↔ l ∈ B) ∧ inv s.toCore) where
   init_imp s hs := by
+    change specInit P B s at hs
     rcases hs with ⟨s₀, h0, hv, hpc, hsp, hf⟩
     exact ⟨hf, hinv.init_imp s.toCore ⟨s₀, h0, hv, hpc, hsp⟩⟩
   tr_imp s s' h htr := by
@@ -799,8 +800,9 @@ theorem coreSpecTS_isUnsafe_iff {Var : Type u} {SortOf : Var → Type v} {Loc : 
         cases h₁ : f l <;> cases h₂ : fB l <;> simp_all
       subst hfeq
       simpa only [π', List.getElem_map] using ⟨μ, hμ⟩
-    have hinit' : specInit P B (π'.head hne') := by
+    have hinit' : π'.head hne' ∈ (specTS P vinst k B).init := by
       have hi := hex.head_init
+      change coreSpecInit P _ at hi
       rcases hi with ⟨s₀, h0, hv, hpc, hsp⟩
       have hhd : π'.head hne' = (π.head hex.ne_nil).toSpec fB := List.head_map _
       rw [hhd]
@@ -829,8 +831,10 @@ theorem coreSpecTS_isUnsafe_iff {Var : Type u} {SortOf : Var → Type v} {Loc : 
         simp [π', SpecState.toCore, CoreSpecState.toSpec, ← hfeq]
       rw [h1, h2]
       exact hμ
-    have hinit' : coreSpecInit P (π'.head hne') := by
-      rcases hex.head_init with ⟨s₀, h0, hv, hpc, hsp, _⟩
+    have hinit' : π'.head hne' ∈ (coreSpecTS P vinst k B).init := by
+      have hi := hex.head_init
+      change specInit P B _ at hi
+      rcases hi with ⟨s₀, h0, hv, hpc, hsp, _⟩
       have hhd : π'.head hne' = (π.head hex.ne_nil).toCore := List.head_map _
       rw [hhd]
       exact ⟨s₀, h0, hv, hpc, hsp⟩

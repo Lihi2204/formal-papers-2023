@@ -57,16 +57,17 @@ Prime"* (`arXiv:2308.13167v1`), formalized under standard Lean axioms.
   infinitude of `k`-element power-free modular `q`-th power sets for all `k ≥ q + 1`, together with
   concrete witnesses `{2, 3, 6}` (`q = 2, k = 3`) and `{2, 3, 6, 12}` (`q = 3, k = 4`).
 - `Papers.arxiv_2308_13167.erratum_prop2_2_two_four`,
-  `Papers.arxiv_2308_13167.erratum_prop2_2_integer_ratio`:
+  `Papers.arxiv_2308_13167.erratum_prop2_2_integer_ratio`,
+  `Papers.arxiv_2308_13167.erratum_prop2_2_weighted_integer_ratio`:
   counterexamples for the unweighted and integer-ratio readings of Proposition 2.2(2).
 
 ## Source correspondence (`arXiv:2308.13167v1`, `Mishra_Density.tex`)
 
-- Section 1.2 (`\label{motivation}`, line 134): `qthPowerAlmostAllSubsets_eq_of_le`,
+- Section 1.2 (line 134): `qthPowerAlmostAllSubsets_eq_of_le`,
   `hasAdditiveSubsetDensity_qthPowerAlmostAllSubsets_zero_of_le`, and
   `hasMultiplicativeSubsetDensity_qthPowerAlmostAllSubsets_zero_of_le`.
-- Section 1.2 (`\label{motivation}`, line 136) and Section 2.1.1, Remark 1 (`\label{remark}`,
-  lines 189–191): `remarkExampleSet`, `card_remarkExampleSet`,
+- Section 1.2 (line 136) and Section 2.1.1, Remark 1 (lines 189–191):
+  `remarkExampleSet`, `card_remarkExampleSet`,
   `forall_not_isPerfectPow_remarkExampleSet`,
   `containsQthPowerModAlmostAllPrimes_remarkExampleSet`,
   `containsQthPowerModAlmostAllPrimes_remarkExampleSet_of_prime`,
@@ -74,7 +75,7 @@ Prime"* (`arXiv:2308.13167v1`), formalized under standard Lean axioms.
   `infinite_qthPowerAlmostAllSubsets_two_noPerfectPow`,
   `infinite_qthPowerAlmostAllSubsets_noPerfectPow_of_prime`, and
   `infinite_qthPowerAlmostAllSubsets_of_prime`.
-- Section 2.1.1, Corollary 2.3 (`\label{FFAcorollary}`, lines 185–187):
+- Section 2.1.1, Corollary 2.3 (lines 185–187):
   `containsQthPowerModAlmostAllPrimes_iff_exists_isPerfectPow_of_card_le`,
   `forall_prime_containsQthPowerMod_iff_exists_isPerfectPow_of_card_le`,
   `containsQthPowerModAlmostAllPrimes_iff_exists_isPerfectPow_of_card_le_prime`, and
@@ -86,10 +87,10 @@ Prime"* (`arXiv:2308.13167v1`), formalized under standard Lean axioms.
   `(c_j)_{j=1}^ℓ ∈ ℤ^ℓ` but omits the exponents `c_j` in `∏_{j ∈ A} b_j = g^q ∏_{j ∈ B} b_j` and
   states `g ∈ ℤ \ {0}` rather than `g ∈ ℚˣ`. Here `erratum_prop2_2_two_four` shows that `B = {2, 4}`
   for `q = 3` satisfies the unweighted `c ≡ 1` relation (`2 · 4 = 2^3 · 1`) while failing to
-  contain a cube modulo almost every prime, and `erratum_prop2_2_integer_ratio` shows that
-  `B = {686, 6655, 21970, 98260}` for `q = 3` contains no perfect cube and contains a cube modulo
-  almost every prime while admitting no integer ratio `g ∈ ℤ \ {0}` at `c ≡ 1`. See
-  `README.md#formalization-notes`.
+  contain a cube modulo almost every prime, and `erratum_prop2_2_integer_ratio` (together with
+  `erratum_prop2_2_weighted_integer_ratio`) shows that `B = {686, 6655, 21970, 98260}` for `q = 3`
+  contains no perfect cube and contains a cube modulo almost every prime while admitting no integer
+  ratio `g ∈ ℤ \ {0}` even when weights `c_j` are included. See `README.md#formalization-notes`.
 -/
 
 public section
@@ -966,5 +967,22 @@ theorem erratum_prop2_2_integer_ratio :
   rw [hfac2_eq] at h2_mod
   rw [hfac5_eq] at h5_mod
   split_ifs at hS_mod h2_mod h5_mod <;> omega
+
+/-- Even with exponent weights `c : ℤ → ℤ` restored, `{686, 6655, 21970, 98260}` shows that
+requiring `g ∈ ℤ \ {0}` (rather than `g ∈ ℚˣ`) makes Proposition 2.2(2) false for `q = 3`. -/
+theorem erratum_prop2_2_weighted_integer_ratio :
+    let B : Finset ℤ := {686, 6655, 21970, 98260}
+    (∀ b ∈ B, ¬ IsPerfectPow 3 b) ∧
+      ContainsQthPowerModAlmostAllPrimes 3 (B : Set ℤ) ∧
+      ¬ (∀ c : ℤ → ℤ, ∃ A₁ ⊆ B, ∃ A₂ ⊆ B, ¬ (A₁.card ≡ A₂.card [MOD 3]) ∧
+        ∃ g : ℤ, g ≠ 0 ∧
+          (∏ a ∈ A₁, (a : ℚ) ^ (c a)) = (g : ℚ) ^ 3 * (∏ b ∈ A₂, (b : ℚ) ^ (c b))) := by
+  intro B
+  rcases erratum_prop2_2_integer_ratio with ⟨hno, hmod, hnot⟩
+  refine ⟨hno, hmod, fun hall ↦ hnot ?_⟩
+  obtain ⟨A₁, hA₁, A₂, hA₂, hcard, g, hg, hrat⟩ := hall (fun _ ↦ 1)
+  refine ⟨A₁, hA₁, A₂, hA₂, hcard, g, hg, ?_⟩
+  exact Int.cast_injective (α := ℚ)
+    (by simpa only [zpow_one, Int.cast_mul, Int.cast_pow, Int.cast_prod] using hrat)
 
 end Papers.arxiv_2308_13167

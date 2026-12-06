@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dennis Gramlich, Carsten W. Scherer, Hannah
    Häring, Christian Ebenbauer, "Synthesis of constrained robust feedback policies and model
-   predictive control", arXiv:2310.11404, https://arxiv.org/abs/2310.11404. Original paper
+   predictive control", arXiv:2310.11404v1, https://arxiv.org/abs/2310.11404. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,29 +17,29 @@ public import Papers.arxiv_2310_11404.InfiniteHorizonAndMPC
 
 Formalization of the Section 6 uncertain linear fractional transformation (LFT) benchmark
 (`main.tex:870-915`) and a concrete non-degenerate feasibility and asymptotic stability witness for
-the infinite-horizon relaxation `\eqref{eq:relaxedRobustInfiniteDP}` and receding-horizon controller
-`\pi_j^{\mathrm{MPC}}` (Theorem 7, `main.tex:854-868`).
+the infinite-horizon relaxation Eq. (24) and receding-horizon controller
+`\pi_j^{\mathrm{MPC}}` (Theorem 5.1, `main.tex:854-868`).
 
 ## Main declarations
 
-- `Papers.«arxiv-2310.11404».lftExampleStep`: the 2-state, 1-input uncertain LTI system
+- `Papers.arxiv_2310_11404.lftExampleStep`: the 2-state, 1-input uncertain LTI system
   `x_{k+1} = !![1 + ε₁, 0.15; 0.1, 1] x_k + !![0.1; 1.1 + ε₂] u_k` (`main.tex:874-885`)
   represented in LFT form with `|\varepsilon_1| \le \gamma`, `|\varepsilon_2| \le 0.1`, normalized
   box constraints `x_{k,0}^2 \le 8^2`, `x_{k,1}^2 \le 8^2`, `u_k^2 \le 4^2` (`main.tex:887-895`),
   and performance output `y_k = (x_{k,0}, x_{k,1}, u_k)^T` (`main.tex:866-868`).
-- `Papers.«arxiv-2310.11404».lftMultiplierCone`: the D-scaling multiplier cone
+- `Papers.arxiv_2310_11404.lftMultiplierCone`: the D-scaling multiplier cone
   `\{ \mathrm{diag}(d_1, d_2, -d_1, -d_2) \mid d_1 > 0, d_2 > 0 \}`, verified to satisfy
   `IsMultiplierBlock` and quadratic admissibility for all `|\delta_1| \le 1, |\delta_2| \le 1`.
-- `Papers.«arxiv-2310.11404».lftExample_feasible_for_all_horizons`: concrete certificate proving
+- `Papers.arxiv_2310_11404.lftExample_feasible_for_all_horizons`: concrete certificate proving
   `IsRelaxedInfiniteDPFeasible` at `\gamma = 1/20 \in [0.05, 0.45]` and initial state
   `\bar{x}_0 = ![1, 0]` for every prediction horizon `N \in \mathbb{N}`.
-- `Papers.«arxiv-2310.11404».lftExample_mpc_stability`: closed-loop recursive feasibility, box
+- `Papers.arxiv_2310_11404.lftExample_mpc_stability`: closed-loop recursive feasibility, box
   constraint satisfaction, and asymptotic state/input convergence `x_j \to 0, u_j \to 0` under
   arbitrary time-varying parametric uncertainty `|\varepsilon_1| \le 1/20` and
   `|\varepsilon_2| \le 1/10`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2310_11404
 
@@ -307,6 +307,7 @@ private lemma witness_robustCostLMI :
 
 private lemma witness_constraintLMI :
     constraintLMI (lftExampleStep (1 / 20)).toNominal witnessP witnessK 201 := by
+  rw [constraintLMI_def]
   intro i
   rw [Matrix.le_iff, Matrix.posSemidef_iff_dotProduct_mulVec]
   have hsym :
@@ -345,7 +346,7 @@ private lemma witness_constraintLMI :
 
 /-- **Non-Degenerate Infinite-Horizon Feasibility Witness (`main.tex:896-905`)**:
 For `\gamma = 1/20 \in [0.05, 0.45]`, initial state `\bar{x}_0 = ![1, 0]`, and every prediction
-horizon `N \in \mathbb{N}`, the infinite-horizon relaxation `\eqref{eq:relaxedRobustInfiniteDP}` is
+horizon `N \in \mathbb{N}`, the infinite-horizon relaxation Eq. (24) is
 feasible (`IsRelaxedInfiniteDPFeasible`) with certified cost upper bound `201`. -/
 theorem lftExample_feasible_for_all_horizons (N : ℕ) :
     IsRelaxedInfiniteDPFeasible lftMultiplierCone (fun _ ↦ lftExampleStep (1 / 20)) N ![1, 0] := by
@@ -424,10 +425,10 @@ theorem lftExample_feasible_for_all_horizons (N : ℕ) :
     rw [hq_x0]
     norm_num [ν_tilde]
   refine ⟨{
-    P_tilde := fun _ ↦ witnessPtilde
-    K_tilde := fun _ ↦ witnessKtilde
-    M_tilde := fun _ ↦ witnessMtilde
-    ν_tilde := ν_tilde
+    pTilde := fun _ ↦ witnessPtilde
+    kTilde := fun _ ↦ witnessKtilde
+    mTilde := fun _ ↦ witnessMtilde
+    νTilde := ν_tilde
     Z := Z
     hν_tilde := hν_pos
     hP_tilde := fun _ _ ↦ witnessPtilde_posDef

@@ -20,7 +20,7 @@ public import Papers.arxiv_2303_05931.MixedProducts
 
 This module formalizes:
 1. Concrete counterexamples to the unguarded `+ 2` constant in Corollary 3.2
-   (`\label{isomorphismqwen}`):
+   (`main.tex:539-579`):
    - `corollary_3_2_counterexample_four_zmod8`: `n = 4, m = 0, k = 0` on
      `(Fin 4 → ZMod 8) × (Fin 0 → ZMod 4) × (Fin 0 → ZMod 2)`, where
      `dim_M(PIS(R)) = 174 ≠ |A(R)^*| - 3 ^ 4 + 2 = 175`;
@@ -114,7 +114,7 @@ local instance : IsLocalRing (ZMod 4) := isLocalRing_zmod4
 
 local instance : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
 
-/-! ### Counterexamples to the unguarded Corollary 3.2 (`\label{isomorphismqwen}`) -/
+/-! ### Counterexamples to the unguarded Corollary 3.2 (`main.tex:539-579`) -/
 
 /-- Counterexample to the unguarded `+ 2` constant in Corollary 3.2 at `(n, m, k) = (4, 4, 4)`
 with all three factor blocks non-empty:

@@ -17,7 +17,6 @@ public import Papers.arxiv_2311_04065.GlobalUpper
 public import Papers.arxiv_2311_04065.UpperEnvelope
 public import Papers.arxiv_2311_04065.EnvelopesMinorant
 public import Papers.arxiv_2311_04065.EnvelopesMajorantIterates
-public import Papers.arxiv_2311_04065.Envelopes
 
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
@@ -25,6 +24,7 @@ import Mathlib.Analysis.Convex.Deriv
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Papers.arxiv_2311_04065.DeformedODE
+import Papers.arxiv_2311_04065.Envelopes
 import TauCeti.Analysis.SpecialFunctions.Artanh
 import TauCeti.Analysis.SpecialFunctions.Hyperbolic
 
@@ -51,8 +51,7 @@ Formalization of Section 6 of Halic (`arXiv:2311.04065`):
 
 ## Source correspondence
 
-* `heat-arxiv.tex`, Section 6 (`\label{sct:back-heat}`, lines
-  1286–1413), equations `\label{eq:Gamma}` and `\label{eq:w0}`.
+* `heat-arxiv.tex`, Section 6 (lines 1286–1413), Equations (6.1) and (6.2).
 
 ## Formalization Notes
 
@@ -153,9 +152,9 @@ theorem t_mul_yPartialMinus_le_uHeat_of_one_le_B {b t x : ℝ} (hb : 0 < b)
   t_mul_yPartialMinus_le_uHeat hb ht (one_lt_lambdaPartialMinus_of_one_le_B hB ht) hx hu
 
 /-- Partial boundary-layer upper envelope for `uHeat` when `1 ≤ scaledParam b t` and
-`t ∈ (0, 1 / 2)` on `uHeat b t x ∈ [√t, 1]`. -/
+`t ∈ (0, 2 / 3)` on `uHeat b t x ∈ [√t, 1]`. -/
 theorem uHeat_le_t_mul_yPartialPlus {b t x : ℝ} (hB : 1 ≤ scaledParam b t)
-    (ht : t ∈ Ioo (0 : ℝ) (1 / 2)) (hx : x ∈ Icc (0 : ℝ) 1)
+    (ht : t ∈ Ioo (0 : ℝ) (2 / 3)) (hx : x ∈ Icc (0 : ℝ) 1)
     (hu : uHeat b t x ∈ Icc (Real.sqrt t) 1) :
     uHeat b t x ≤ t * yPartialPlus (scaledParam b t) t (1 - x) := by
   rw [uHeat_mem_sqrt_iff_yHeat_mem ht.1] at hu
@@ -164,17 +163,16 @@ theorem uHeat_le_t_mul_yPartialPlus {b t x : ℝ} (hB : 1 ≤ scaledParam b t)
     ((yHeat_le_yPartialPlus hB ht).2 (1 - x) ⟨by linarith [hx.2], by linarith [hx.1]⟩ hu) ht.1.le
 
 /-- Combined two-sided partial boundary-layer enclosure for `uHeat` with error bound
-scaled by `t`, for `1 ≤ scaledParam b t` and `t ∈ (0, 1 / 2)` on `uHeat b t x ∈ [√t, 1]`. -/
+scaled by `t`, for `1 ≤ scaledParam b t` and `t ∈ (0, 2 / 3)` on `uHeat b t x ∈ [√t, 1]`. -/
 theorem uHeat_partial_enclosure {b t x : ℝ} (hb : 0 < b) (hB : 1 ≤ scaledParam b t)
-    (ht : t ∈ Ioo (0 : ℝ) (1 / 2)) (hx : x ∈ Icc (0 : ℝ) 1)
+    (ht : t ∈ Ioo (0 : ℝ) (2 / 3)) (hx : x ∈ Icc (0 : ℝ) 1)
     (hu : uHeat b t x ∈ Icc (Real.sqrt t) 1) :
     t * yPartialMinus (scaledParam b t) t (1 - x) ≤ uHeat b t x ∧
       uHeat b t x ≤ t * yPartialPlus (scaledParam b t) t (1 - x) ∧
       uHeat b t x - t * yPartialMinus (scaledParam b t) t (1 - x) ≤
         t * (yPartialPlus (scaledParam b t) t (1 - x) -
           yPartialMinus (scaledParam b t) t (1 - x)) := by
-  have ht_23 : t ∈ Ioo (0 : ℝ) (2 / 3) := ⟨ht.1, by linarith [ht.2]⟩
-  have hlo := t_mul_yPartialMinus_le_uHeat_of_one_le_B hb ht_23 hB hx hu
+  have hlo := t_mul_yPartialMinus_le_uHeat_of_one_le_B hb ht hB hx hu
   have hhi := uHeat_le_t_mul_yPartialPlus hB ht hx hu
   exact ⟨hlo, hhi, by linarith⟩
 
@@ -558,7 +556,7 @@ theorem uZeroPlus_sub_uZero_max_strictAntiOn_b :
 /-! ### 3. Asymptotic Shooting Constant `Γ` and Profile `w_{0,Γ}` -/
 
 /-- Asymptotic zero-ambient shooting constant `Γ(b) = (1 + (3 √2 / (2 √5)) b)^{-10/3}` in
-`\label{eq:Gamma}`. -/
+Equation (6.1). -/
 noncomputable def zeroGammaApprox (b : ℝ) : ℝ :=
   (1 + (3 * Real.sqrt 2 / (2 * Real.sqrt 5)) * b) ^ (-(10 : ℝ) / 3)
 
@@ -927,7 +925,7 @@ private lemma lt_of_tail_integral_eq {f g : ℝ → ℝ} {a b x : ℝ}
   linarith
 
 /-- Improved zero-ambient approximation `w_{0,Γ}(x) = zeroShootPos b (zeroGammaApprox b) x`
-defined in `\label{eq:w0}`. -/
+defined in Equation (6.2). -/
 noncomputable def wZeroGamma (b x : ℝ) : ℝ := zeroShootPos b (zeroGammaApprox b) x
 
 /-- Unfolding identity for `wZeroGamma`. -/

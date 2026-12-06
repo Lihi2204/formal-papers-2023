@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuan Sun, "Some remarks on selectively
-   star-ccc spaces", arXiv:2312.01626, https://arxiv.org/abs/2312.01626. Original paper
+   star-ccc spaces", arXiv:2312.01626 (v1), https://arxiv.org/abs/2312.01626. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,8 +21,8 @@ import Mathlib.SetTheory.Ordinal.Arithmetic
 
 Formalization of the Zorn maximal cellular family refinement lemma, the Zorn bridges from
 selectively star-ccc and ccc properties to star-Lindelöf and weakly Lindelöf properties, and the
-first half of Section 3 (Theorem 1, Proposition 2, Theorem 3, Corollary 4, and Corollary 5) of
-Yuan Sun, "Some remarks on selectively star-ccc spaces" (`arXiv:2312.01626`), proved under
+first half of Section 3 (Theorem 10, Proposition 11, Theorem 12, Corollary 13, and Corollary 14) of
+Yuan Sun, "Some remarks on selectively star-ccc spaces" (`arXiv:2312.01626v1`), proved under
 standard Lean axioms.
 
 ## Main declarations
@@ -30,39 +30,42 @@ standard Lean axioms.
 - `Papers.arxiv_2312_01626.exists_isMaximalCellularFamily_refining`,
   `Papers.arxiv_2312_01626.exists_isMaximalCellularFamily`: existence of maximal cellular
   families refining any open cover (and in arbitrary spaces) via Zorn's lemma.
-- `Papers.arxiv_2312_01626.not_isSelectivelyNStarCccSpace_empty`: non-satisfaction of
-  `IsSelectivelyNStarCccSpace k Empty`, explaining `[Nonempty X]` in Theorem 3 and Corollaries 4–5.
+- `Papers.arxiv_2312_01626.not_isSelectivelyNStarCccSpace_empty`,
+  `Papers.arxiv_2312_01626.not_isSelectivelyCccSpace_empty`,
+  `Papers.arxiv_2312_01626.not_isSelectivelyOmegaStarCccSpace_empty`: non-satisfaction of
+  selective ccc / star-ccc properties on `Empty`, explaining `[Nonempty X]` in Theorem 12 and
+  Corollaries 13–14.
 - `Papers.arxiv_2312_01626.isNStarLindelofSpace_of_isSelectivelyNStarCccSpace`,
   `Papers.arxiv_2312_01626.isOmegaStarLindelofSpace_of_isSelectivelyOmegaStarCccSpace`,
   `Papers.arxiv_2312_01626.isWeaklyLindelofSpace_of_hasSuslinProperty`: Zorn bridges.
 - `Papers.arxiv_2312_01626.isWeaklyStarLindelofSpace_of_isDcccSpace`: every DCCC space is weakly
-  star-Lindelöf (Theorem 1), plus `isWeaklyStronglyTwoStarLindelofSpace_of_isDcccSpace`.
+  star-Lindelöf (Theorem 10), plus `isWeaklyStronglyTwoStarLindelofSpace_of_isDcccSpace`.
 - `Papers.arxiv_2312_01626.IsWeaklyLindelofSpace.isStarLindelofSpace`,
   `Papers.arxiv_2312_01626.IsWeaklyStronglyNStarLindelofSpace.isStronglyNStarLindelofSpace_succ`,
   `Papers.arxiv_2312_01626.IsWeaklyNStarLindelofSpace.isNStarLindelofSpace_succ`,
   `Papers.arxiv_2312_01626.IsWeaklyStronglyStarLindelofSpace.isStronglyTwoStarLindelofSpace`,
-  `Papers.arxiv_2312_01626.IsWeaklyStarLindelofSpace.isTwoStarLindelofSpace`: Proposition 2.
+  `Papers.arxiv_2312_01626.IsWeaklyStarLindelofSpace.isTwoStarLindelofSpace`: Proposition 11.
 - `Papers.arxiv_2312_01626.IsNStarLindelofSpace.isSelectivelyNStarCccSpace_succ`,
-  `Papers.arxiv_2312_01626.isSelectivelyStarCccSpace_of_lindelofSpace`: Theorem 3.
+  `Papers.arxiv_2312_01626.isSelectivelyStarCccSpace_of_lindelofSpace`: Theorem 12.
 - `Papers.arxiv_2312_01626.isSelectivelyNStarCccSpace_two_of_hasSuslinProperty`,
-  `Papers.arxiv_2312_01626.isSelectivelyNStarCccSpace_three_of_isDcccSpace`: Corollaries 4 and 5.
+  `Papers.arxiv_2312_01626.isSelectivelyNStarCccSpace_three_of_isDcccSpace`: Corollaries 13 and 14.
 
 ## Source correspondence
 
 - `main.tex` lines 148–202 (`Section 3. general implications`:
-  Theorem 1, Proposition 2, Theorem 3, Corollary 4, and Corollary 5, `arXiv:2312.01626`).
+  Theorem 10, Proposition 11, Theorem 12, Corollary 13, and Corollary 14, `arXiv:2312.01626v1`).
 
 ## Formalization Notes
 
-- In Theorem 1 (`main.tex` lines 152–167), the printed proof writes
-  $\mathrm{St}(\bigcup \{U_\alpha : \alpha < \beta\}, \mathcal{U})$ before $U_\beta$ is
-  introduced; selecting $x_\beta \notin \overline{\mathrm{St}(\bigcup_{\alpha < \beta}
+- In Theorem 10 (referred to as Theorem 1 in Section 4; `main.tex` lines 152–167), the printed
+  proof writes $\mathrm{St}(\bigcup \{U_\alpha : \alpha < \beta\}, \mathcal{U})$ before $U_\beta$
+  is introduced; selecting $x_\beta \notin \overline{\mathrm{St}(\bigcup_{\alpha < \beta}
   U_\alpha, \mathcal{U})}$ and $U_\beta \in \mathcal{U}$ with $x_\beta \in U_\beta$ at each
   stage $\beta < \omega_1$ makes the argument completely rigorous.
-- Theorem 3 and Corollaries 4–5 (`main.tex` lines 175–201) require `[Nonempty X]`, since
+- Theorem 12 and Corollaries 13–14 (`main.tex` lines 175–201) require `[Nonempty X]`, since
   `Empty` is Lindelöf, CCC, and DCCC while `IsSelectivelyNStarCccSpace k Empty` fails for all $k$.
 - Note also that DCCC implies weakly star-Lindelöf (and weakly strongly $2$-star-Lindelöf),
-  not weakly strongly $1$-star-Lindelöf, as witnessed by Example 1 in Section 4.
+  not weakly strongly $1$-star-Lindelöf, as witnessed by Example 19 in Section 4.
 -/
 
 public section
@@ -133,6 +136,26 @@ theorem not_isSelectivelyNStarCccSpace_empty (k : ℕ) : ¬ IsSelectivelyNStarCc
   obtain ⟨A, hA, -⟩ := (isSelectivelyNStarCccSpace_iff.mp h) ∅ hcov (fun _ ↦ ∅) (fun _ ↦ hcell)
   exact hA 0
 
+/-- The empty space is not selectively ccc. -/
+theorem not_isSelectivelyCccSpace_empty : ¬ IsSelectivelyCccSpace Empty := by
+  intro h
+  have hcell : IsMaximalCellularFamily (∅ : Set (Set Empty)) :=
+    isMaximalCellularFamily_iff.mpr
+      ⟨TopologicalSpace.isCellularFamily_empty, fun _ _ ⟨x, _⟩ ↦ x.elim⟩
+  obtain ⟨A, hA, -⟩ := (isSelectivelyCccSpace_iff.mp h) (fun _ ↦ ∅) (fun _ ↦ hcell)
+  exact hA 0
+
+/-- The empty space is not selectively $\omega$-star-ccc. -/
+theorem not_isSelectivelyOmegaStarCccSpace_empty : ¬ IsSelectivelyOmegaStarCccSpace Empty := by
+  intro h
+  have hcov : Set.IsOpenCover (∅ : Set (Set Empty)) := ⟨by simp, by ext x; exact x.elim⟩
+  have hcell : IsMaximalCellularFamily (∅ : Set (Set Empty)) :=
+    isMaximalCellularFamily_iff.mpr
+      ⟨TopologicalSpace.isCellularFamily_empty, fun _ _ ⟨x, _⟩ ↦ x.elim⟩
+  obtain ⟨A, _, _, hA, -⟩ :=
+    (isSelectivelyOmegaStarCccSpace_iff.mp h) ∅ hcov (fun _ ↦ ∅) (fun _ ↦ hcell)
+  exact hA 0
+
 /-- Every selectively $k$-star-ccc space is $k$-star-Lindelöf. -/
 theorem isNStarLindelofSpace_of_isSelectivelyNStarCccSpace {k : ℕ} {X : Type*}
     [TopologicalSpace X] (h : IsSelectivelyNStarCccSpace k X) : IsNStarLindelofSpace k X := by
@@ -191,7 +214,7 @@ private lemma countable_Iio_lt_aleph1_ord {β : Ordinal.{0}}
   rw [Ordinal.cardinalMk_Iio, ← Cardinal.lift_aleph0.{1, 0}]
   exact Cardinal.lift_le.mpr hle
 
-/-- **Theorem 1** (`arXiv:2312.01626`, Section 3): every DCCC space is weakly star-Lindelöf. -/
+/-- **Theorem 10** (`arXiv:2312.01626v1`, Section 3): every DCCC space is weakly star-Lindelöf. -/
 theorem isWeaklyStarLindelofSpace_of_isDcccSpace {X : Type*} [TopologicalSpace X]
     (h : IsDcccSpace X) : IsWeaklyStarLindelofSpace X := by
   classical
@@ -301,7 +324,7 @@ theorem isWeaklyStarLindelofSpace_of_isDcccSpace {X : Type*} [TopologicalSpace X
     exact Cardinal.aleph_lt_aleph.mpr zero_lt_one
   exact not_lt_of_ge hle hlt
 
-/-- **Proposition 2** (`arXiv:2312.01626`, Section 3): every weakly strongly $k$-star-Lindelöf
+/-- **Proposition 11** (`arXiv:2312.01626v1`, Section 3): every weakly strongly $k$-star-Lindelöf
 space is strongly $(k+1)$-star-Lindelöf. -/
 theorem IsWeaklyStronglyNStarLindelofSpace.isStronglyNStarLindelofSpace_succ {k : ℕ}
     {X : Type*} [TopologicalSpace X] (h : IsWeaklyStronglyNStarLindelofSpace k X) :
@@ -315,7 +338,7 @@ theorem IsWeaklyStronglyNStarLindelofSpace.isStronglyNStarLindelofSpace_succ {k 
   rw [iteratedCoverStar_succ]
   exact mem_coverStar_iff.mpr ⟨U, hU𝒰, hxU, y, hyU, hy⟩
 
-/-- **Proposition 2** (`arXiv:2312.01626`, Section 3): every weakly $k$-star-Lindelöf space is
+/-- **Proposition 11** (`arXiv:2312.01626v1`, Section 3): every weakly $k$-star-Lindelöf space is
 $(k+1)$-star-Lindelöf. -/
 theorem IsWeaklyNStarLindelofSpace.isNStarLindelofSpace_succ {k : ℕ} {X : Type*}
     [TopologicalSpace X] (h : IsWeaklyNStarLindelofSpace k X) :
@@ -329,33 +352,33 @@ theorem IsWeaklyNStarLindelofSpace.isNStarLindelofSpace_succ {k : ℕ} {X : Type
   rw [iteratedCoverStar_succ]
   exact mem_coverStar_iff.mpr ⟨U, hU𝒰, hxU, y, hyU, hy⟩
 
-/-- **Proposition 2** (`arXiv:2312.01626`, Section 3): every weakly Lindelöf space is
+/-- **Proposition 11** (`arXiv:2312.01626v1`, Section 3): every weakly Lindelöf space is
 star-Lindelöf. -/
 theorem IsWeaklyLindelofSpace.isStarLindelofSpace {X : Type*} [TopologicalSpace X]
     (h : IsWeaklyLindelofSpace X) : IsStarLindelofSpace X :=
   isNStarLindelofSpace_one_iff.mp
     (isWeaklyNStarLindelofSpace_zero_iff.mpr h).isNStarLindelofSpace_succ
 
-/-- **Proposition 2** (`arXiv:2312.01626`, Section 3): every weakly strongly star-Lindelöf space
+/-- **Proposition 11** (`arXiv:2312.01626v1`, Section 3): every weakly strongly star-Lindelöf space
 is strongly $2$-star-Lindelöf. -/
 theorem IsWeaklyStronglyStarLindelofSpace.isStronglyTwoStarLindelofSpace {X : Type*}
     [TopologicalSpace X] (h : IsWeaklyStronglyStarLindelofSpace X) :
     IsStronglyNStarLindelofSpace 2 X :=
   h.isStronglyNStarLindelofSpace_succ
 
-/-- **Proposition 2** (`arXiv:2312.01626`, Section 3): every weakly star-Lindelöf space is
+/-- **Proposition 11** (`arXiv:2312.01626v1`, Section 3): every weakly star-Lindelöf space is
 $2$-star-Lindelöf. -/
 theorem IsWeaklyStarLindelofSpace.isTwoStarLindelofSpace {X : Type*} [TopologicalSpace X]
     (h : IsWeaklyStarLindelofSpace X) : IsNStarLindelofSpace 2 X :=
   h.isNStarLindelofSpace_succ
 
-/-- Every DCCC space is weakly strongly $2$-star-Lindelöf (combining Theorem 1 and Proposition 2).
--/
+/-- Every DCCC space is weakly strongly $2$-star-Lindelöf (combining Theorem 10 and
+Proposition 11). -/
 theorem isWeaklyStronglyTwoStarLindelofSpace_of_isDcccSpace {X : Type*} [TopologicalSpace X]
     (h : IsDcccSpace X) : IsWeaklyStronglyNStarLindelofSpace 2 X :=
   (isWeaklyStarLindelofSpace_of_isDcccSpace h).isWeaklyStronglyNStarLindelofSpace_succ
 
-/-- **Theorem 3** (`arXiv:2312.01626`, Section 3): every nonempty $k$-star-Lindelöf space is
+/-- **Theorem 12** (`arXiv:2312.01626v1`, Section 3): every nonempty $k$-star-Lindelöf space is
 selectively $(k+1)$-star-ccc. -/
 theorem IsNStarLindelofSpace.isSelectivelyNStarCccSpace_succ {k : ℕ} {X : Type*}
     [TopologicalSpace X] [Nonempty X] (h : IsNStarLindelofSpace k X) :
@@ -393,14 +416,14 @@ theorem IsNStarLindelofSpace.isSelectivelyNStarCccSpace_succ {k : ℕ} {X : Type
   exact mem_coverStar_iff.mpr
     ⟨U₀ n, hU₀𝒰 n, hxU₀, (hUA n).imp fun _ hy ↦ ⟨hy.1, mem_iUnion.mpr ⟨n, hy.2⟩⟩⟩
 
-/-- **Theorem 3** (`arXiv:2312.01626`, Section 3; originally Bal): every nonempty Lindelöf space
+/-- **Theorem 12** (`arXiv:2312.01626v1`, Section 3; originally Bal): every nonempty Lindelöf space
 is selectively star-ccc. -/
 theorem isSelectivelyStarCccSpace_of_lindelofSpace {X : Type*} [TopologicalSpace X]
     [Nonempty X] [LindelofSpace X] : IsSelectivelyStarCccSpace X :=
   IsNStarLindelofSpace.isSelectivelyNStarCccSpace_succ
     (isNStarLindelofSpace_zero_iff_lindelofSpace.mpr ‹_›)
 
-/-- **Corollary 4** (`arXiv:2312.01626`, Section 3; originally Xuan and Song): every nonempty
+/-- **Corollary 13** (`arXiv:2312.01626v1`, Section 3; originally Xuan and Song): every nonempty
 space with the countable chain condition is selectively $2$-star-ccc. -/
 theorem isSelectivelyNStarCccSpace_two_of_hasSuslinProperty {X : Type*} [TopologicalSpace X]
     [Nonempty X] (h : TopologicalSpace.HasSuslinProperty X) :
@@ -409,7 +432,7 @@ theorem isSelectivelyNStarCccSpace_two_of_hasSuslinProperty {X : Type*} [Topolog
     (isNStarLindelofSpace_one_iff.mpr
       (isWeaklyLindelofSpace_of_hasSuslinProperty h).isStarLindelofSpace)
 
-/-- **Corollary 5** (`arXiv:2312.01626`, Section 3): every nonempty DCCC space is selectively
+/-- **Corollary 14** (`arXiv:2312.01626v1`, Section 3): every nonempty DCCC space is selectively
 $3$-star-ccc. -/
 theorem isSelectivelyNStarCccSpace_three_of_isDcccSpace {X : Type*} [TopologicalSpace X]
     [Nonempty X] (h : IsDcccSpace X) : IsSelectivelyNStarCccSpace 3 X :=

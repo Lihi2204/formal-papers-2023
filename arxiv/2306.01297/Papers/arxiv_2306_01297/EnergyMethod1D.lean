@@ -11,7 +11,7 @@ module
    original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2306_01297.EnergyMethod
+import Papers.arxiv_2306_01297.EnergyMethod
 public import Papers.arxiv_2306_01297.ViscousEnergyMethod
 public import PaperLib.Analysis.NonlinearParabolicRegularity.SmoothDomainCharts
 public import PaperLib.Analysis.NonlinearParabolicRegularity.SmoothDomainGreen
@@ -44,7 +44,7 @@ for `EnergyMethod.lean`.
 * `arXiv:2306.01297v2` (`BC_CFD_NEW_VISC_V10.tex`): Section 3 (`sec:theory`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -60,30 +60,31 @@ section Energy1DDefinitions
 variable {n : ℕ}
 
 /-- Temporal derivative `U_t(t, x)` of a 1D space-time state `U : ℝ → ℝ → ℝⁿ`. -/
-def timeDeriv1D (U : ℝ → ℝ → Fin n → ℝ) (t x : ℝ) : Fin n → ℝ := deriv (fun s ↦ U s x) t
+@[expose] def timeDeriv1D (U : ℝ → ℝ → Fin n → ℝ) (t x : ℝ) : Fin n → ℝ := deriv (fun s ↦ U s x) t
 @[simp] theorem timeDeriv1D_apply (U : ℝ → ℝ → Fin n → ℝ) (t x : ℝ) :
     timeDeriv1D U t x = deriv (fun s ↦ U s x) t := rfl
 
 /-- Spatial derivative `u_x(x)` of a 1D state `u : ℝ → ℝⁿ`. -/
-def spaceDeriv1D (u : ℝ → Fin n → ℝ) (x : ℝ) : Fin n → ℝ := deriv u x
+@[expose] def spaceDeriv1D (u : ℝ → Fin n → ℝ) (x : ℝ) : Fin n → ℝ := deriv u x
 @[simp] theorem spaceDeriv1D_apply (u : ℝ → Fin n → ℝ) (x : ℝ) :
     spaceDeriv1D u x = deriv u x := rfl
 
 /-- 1D `P`-energy norm squared `∫_a^b U(t, x)ᵀ P U(t, x) dx`. -/
-def energyNormSq1D (a b : ℝ) (P : Matrix (Fin n) (Fin n) ℝ)
+@[expose] def energyNormSq1D (a b : ℝ) (P : Matrix (Fin n) (Fin n) ℝ)
     (U : ℝ → ℝ → Fin n → ℝ) (t : ℝ) : ℝ := ∫ x in a..b, U t x ⬝ᵥ (P *ᵥ U t x)
 theorem energyNormSq1D_def (a b : ℝ) (P : Matrix (Fin n) (Fin n) ℝ)
     (U : ℝ → ℝ → Fin n → ℝ) (t : ℝ) :
     energyNormSq1D a b P U t = ∫ x in a..b, U t x ⬝ᵥ (P *ᵥ U t x) := rfl
 
 /-- 1D `P`-energy norm squared of initial data `F : ℝ → ℝⁿ`. -/
+@[expose]
 def initialEnergyNormSq1D (a b : ℝ) (P : Matrix (Fin n) (Fin n) ℝ) (F : ℝ → Fin n → ℝ) : ℝ :=
   ∫ x in a..b, F x ⬝ᵥ (P *ᵥ F x)
 theorem initialEnergyNormSq1D_def (a b : ℝ) (P : Matrix (Fin n) (Fin n) ℝ) (F : ℝ → Fin n → ℝ) :
     initialEnergyNormSq1D a b P F = ∫ x in a..b, F x ⬝ᵥ (P *ᵥ F x) := rfl
 
 /-- 1D inviscid boundary flux `[Uᵀ A(V) U]_a^b`. -/
-def boundaryEnergyFlux1D (a b : ℝ) (A : (Fin n → ℝ) → Matrix (Fin n) (Fin n) ℝ)
+@[expose] def boundaryEnergyFlux1D (a b : ℝ) (A : (Fin n → ℝ) → Matrix (Fin n) (Fin n) ℝ)
     (V U : ℝ → ℝ → Fin n → ℝ) (t : ℝ) : ℝ :=
   U t b ⬝ᵥ (A (V t b) *ᵥ U t b) - U t a ⬝ᵥ (A (V t a) *ᵥ U t a)
 theorem boundaryEnergyFlux1D_def (a b : ℝ) (A : (Fin n → ℝ) → Matrix (Fin n) (Fin n) ℝ)
@@ -92,19 +93,19 @@ theorem boundaryEnergyFlux1D_def (a b : ℝ) (A : (Fin n → ℝ) → Matrix (Fi
       U t b ⬝ᵥ (A (V t b) *ᵥ U t b) - U t a ⬝ᵥ (A (V t a) *ᵥ U t a) := rfl
 
 /-- 1D viscous boundary flux `[Uᵀ D]_a^b = U(t,b)ᵀ D(t,b) - U(t,a)ᵀ D(t,a)`. -/
-def viscousBoundaryFlux1D (a b : ℝ) (D U : ℝ → ℝ → Fin n → ℝ) (t : ℝ) : ℝ :=
+@[expose] def viscousBoundaryFlux1D (a b : ℝ) (D U : ℝ → ℝ → Fin n → ℝ) (t : ℝ) : ℝ :=
   U t b ⬝ᵥ D t b - U t a ⬝ᵥ D t a
 theorem viscousBoundaryFlux1D_def (a b : ℝ) (D U : ℝ → ℝ → Fin n → ℝ) (t : ℝ) :
     viscousBoundaryFlux1D a b D U t = U t b ⬝ᵥ D t b - U t a ⬝ᵥ D t a := rfl
 
 /-- 1D boundary data squared norm `G(t,a)ᵀ G(t,a) + G(t,b)ᵀ G(t,b)`. -/
-def boundaryDataNormSq1D {m : ℕ} (a b : ℝ) (G : ℝ → ℝ → Fin m → ℝ) (t : ℝ) : ℝ :=
+@[expose] def boundaryDataNormSq1D {m : ℕ} (a b : ℝ) (G : ℝ → ℝ → Fin m → ℝ) (t : ℝ) : ℝ :=
   G t a ⬝ᵥ G t a + G t b ⬝ᵥ G t b
 theorem boundaryDataNormSq1D_def {m : ℕ} (a b : ℝ) (G : ℝ → ℝ → Fin m → ℝ) (t : ℝ) :
     boundaryDataNormSq1D a b G t = G t a ⬝ᵥ G t a + G t b ⬝ᵥ G t b := rfl
 
 /-- Pointwise 1D skew-form IBVP on `[a, b]` with viscosity `ε` and viscous flux `D`. -/
-def SolvesSkewFormIBVP1D (a b : ℝ) (P : Matrix (Fin n) (Fin n) ℝ)
+@[expose] def SolvesSkewFormIBVP1D (a b : ℝ) (P : Matrix (Fin n) (Fin n) ℝ)
     (A B C : (Fin n → ℝ) → Matrix (Fin n) (Fin n) ℝ)
     (ε : ℝ) (D V U : ℝ → ℝ → Fin n → ℝ) (F : ℝ → Fin n → ℝ) : Prop :=
   (∀ x ∈ Icc a b, U 0 x = F x) ∧ ∀ t ≥ (0 : ℝ), ∀ x ∈ Icc a b,
@@ -127,7 +128,7 @@ theorem isSkewSymmetricSystem1D_iff {A B C : (Fin n → ℝ) → Matrix (Fin n) 
   simp [IsSkewSymmetricSystem1D, sub_eq_zero]
 
 /-- 1D energy conservation: `d/dt ‖U(t)‖_P^2 = -2 [Uᵀ A(V) U]_a^b` for all `t ≥ 0`. -/
-def IsEnergyConserving1D (a b : ℝ) (P : Matrix (Fin n) (Fin n) ℝ)
+@[expose] def IsEnergyConserving1D (a b : ℝ) (P : Matrix (Fin n) (Fin n) ℝ)
     (A : (Fin n → ℝ) → Matrix (Fin n) (Fin n) ℝ) (V U : ℝ → ℝ → Fin n → ℝ) : Prop :=
   ∀ t ≥ (0 : ℝ), HasDerivAt (energyNormSq1D a b P U) (-2 * boundaryEnergyFlux1D a b A V U t) t
 theorem isEnergyConserving1D_iff (a b : ℝ) (P : Matrix (Fin n) (Fin n) ℝ)
@@ -136,7 +137,7 @@ theorem isEnergyConserving1D_iff (a b : ℝ) (P : Matrix (Fin n) (Fin n) ℝ)
       HasDerivAt (energyNormSq1D a b P U) (-2 * boundaryEnergyFlux1D a b A V U t) t := Iff.rfl
 
 /-- 1D homogeneous energy boundedness: `‖U(t)‖_P^2 ≤ ‖F‖_P^2` for all `t ≥ 0`. -/
-def IsEnergyBounded1D (a b : ℝ) (P : Matrix (Fin n) (Fin n) ℝ)
+@[expose] def IsEnergyBounded1D (a b : ℝ) (P : Matrix (Fin n) (Fin n) ℝ)
     (U : ℝ → ℝ → Fin n → ℝ) (F : ℝ → Fin n → ℝ) : Prop :=
   ∀ t ≥ (0 : ℝ), energyNormSq1D a b P U t ≤ initialEnergyNormSq1D a b P F
 theorem isEnergyBounded1D_iff (a b : ℝ) (P : Matrix (Fin n) (Fin n) ℝ)
@@ -145,7 +146,7 @@ theorem isEnergyBounded1D_iff (a b : ℝ) (P : Matrix (Fin n) (Fin n) ℝ)
       ∀ t ≥ (0 : ℝ), energyNormSq1D a b P U t ≤ initialEnergyNormSq1D a b P F := Iff.rfl
 
 /-- 1D strong energy boundedness with inhomogeneous boundary data `G` and exact factor `2`. -/
-def IsStronglyEnergyBounded1D {m : ℕ} (a b : ℝ) (P : Matrix (Fin n) (Fin n) ℝ)
+@[expose] def IsStronglyEnergyBounded1D {m : ℕ} (a b : ℝ) (P : Matrix (Fin n) (Fin n) ℝ)
     (U : ℝ → ℝ → Fin n → ℝ) (F : ℝ → Fin n → ℝ) (G : ℝ → ℝ → Fin m → ℝ) : Prop :=
   ∀ t ≥ (0 : ℝ), energyNormSq1D a b P U t ≤
     initialEnergyNormSq1D a b P F + 2 * ∫ τ in (0 : ℝ)..t, boundaryDataNormSq1D a b G τ

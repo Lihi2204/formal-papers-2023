@@ -22,7 +22,7 @@ import Mathlib.Tactic
 Formalization of the remaining Section 4 results of `arXiv:2301.05424v1`:
 1. Covariant Hughes--Kato--Marsden (HKM) definiteness (`IsHKMDefinite`, `IsHKMFluidDefinite`),
    their sharp algebraic characterizations `0 < σ ∧ 0 < 4 / 3 * η + tildeZeta` (and `χ < chiMaxHKM`
-   in the polytropic regime), and a concrete numerical erratum counterexample for `χ > chiMaxHKM`,
+   in the polytropic regime), and a concrete numerical counterexample for `χ > chiMaxHKM`,
    plus rest-frame HKM matrix definiteness.
 2. Causality (`IsCausalSymbol`, `IsCausalFluidSymbol`, equivalent to `η ≤ σ` / `χ ≤ chiStar`)
    and sharp causality (`σ = η` / `χ = chiStar`, null symbol vanishing, timelike/spacelike
@@ -466,7 +466,7 @@ theorem not_isHKMDefinite_of_sigma_le_zero {η tildeZeta σ χ μ θ : ℝ} {U :
       (Matrix.posDef_iff_dotProduct_mulVec.mp hNeg).2 (snoc_zero_ne_zero hv)
   linarith
 
-/-- Explicit numerical erratum counterexample: at `m = 1, γ = 3 / 2, θ = 1, n = 1, η = 1,
+/-- Explicit numerical counterexample: at `m = 1, γ = 3 / 2, θ = 1, n = 1, η = 1,
 ζ = 0, μ = 1`, taking `χ = 5 > chiMaxHKM (= 38 / 9)` violates HKM definiteness while
 satisfying every standing ideal polytropic and active dissipation hypothesis. -/
 theorem poly_chiMaxHKM_counterexample :
@@ -1481,6 +1481,9 @@ theorem all_charFluidSpeed_luminal_iff {η tildeZeta σ χ θ : ℝ} {U N : Fin 
   all_luminal_iff_of_spec hη hσ (charFluidSpeed_iff hU hUN hNN hθ hχ hσ hrel)
 
 end CharacteristicSpectrum
+
+attribute [nolint defsWithUnderscore] IsHKMDefinite IsHKMFluidDefinite
+  IsCausalSymbol IsCausalFluidSymbol CharSpeed CharFluidSpeed
 
 end Papers.arxiv_2301_05424
 

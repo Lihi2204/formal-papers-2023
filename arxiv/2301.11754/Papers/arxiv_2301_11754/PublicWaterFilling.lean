@@ -51,13 +51,18 @@ Water-filling perfect-privacy channel construction for binary private alphabets 
 
 ## Formalization Notes
 
-- In `Section IV, Proposition 2` (`arXiv:2301.11754v1`, p. 7), the intermediate inequality
-  $H(Y \mid U) \le (1 - \sum_{y \in \mathcal{B}} p(y)) H_b(f_{\max})$ implicitly treats $H_b$ as
-  monotone on $(0, 1)$ and fails when a step weight $f(y_0, y_0') < f_{\max}$ lies closer to $1/2$
-  than $f_{\max} > 1/2$ (`prop2_fMax_counterexample` on `Fin 2 × Fin 3`, $f_{\max} = 5/8$).
+- In `Section IV, Proposition 2` (`arXiv:2301.11754v1`, `main.tex:1303-1311`), the intermediate
+  inequality $H(Y \mid U) \le (1 - \sum_{y \in \mathcal{B}} p(y)) H_b(f_{\max})$ implicitly treats
+  $H_b$ as monotone on $(0, 1)$ and fails when a step weight $f(y_0, y_0') < f_{\max}$ lies closer
+  to $1/2$ than $f_{\max} > 1/2$ (`prop2_fMax_counterexample` on `Fin 2 × Fin 3`, $f_{\max} = 5/8$).
   Replacing $H_b(f_{\max})$ by $\max_{(y_0, y_0')} H_b(f(y_0, y_0'))$ (`alg3MaxCondEntropy`) or
   adding $f_{\max} \le 1/2$ (`condEntropy2_publicYU_alg3Channel_le_of_le_half`) restores the bound
   and preserves $(H(Y) - 1)^+ \le g_0(X, Y)$.
+- `alg3Steps_bounds`, `alg3Channel`, `mutualInfo2_publicXU_alg3Channel`,
+  `condEntropy2_publicYU_alg3Channel_le`, and `alg3_mutualInfo2_ge` state the section's standing
+  non-independence assumption `hI : mutualInfo2 pXY ≠ 0` (`main.tex:1294`) and full-support
+  assumption `hY : ∀ y : Y, jointSnd pXY y ≠ 0` (so $p(x_0 \mid y)$ and the divisions by
+  $p(y_0), p(y_0')$ in `Algorithm 3`, `main.tex:1325-1326`, are well-defined) explicitly.
 -/
 
 public section
@@ -79,6 +84,7 @@ variable {X Y : Type*}
 $$f(y, y') = \frac{\mathbf{P}_{X \mid Y}(x_0, y') - p_X(x_0)}{\mathbf{P}_{X \mid Y}(x_0, y') -
 \mathbf{P}_{X \mid Y}(x_0, y)}$$
 balancing a pair $(y, y') \in \mathcal{Y}_0 \times \mathcal{Y}_0'$ to mean $p_X(x_0)$. -/
+@[nolint defsWithUnderscore]
 def alg3PairWeight (pXY : PMF (X × Y)) (x₀ : X) (y y' : Y) : ℝ :=
   (condMatrixXY pXY x₀ y' - pmfReal (jointFst pXY) x₀) /
     (condMatrixXY pXY x₀ y' - condMatrixXY pXY x₀ y)
@@ -94,22 +100,26 @@ variable [Fintype Y]
 
 /-- Subset $\mathcal{B} \subseteq \mathcal{Y}$ of public realizations $y$ whose conditional mass
 satisfies $\mathbf{P}_{X \mid Y}(x_0, y) = p_X(x_0)$. -/
+@[nolint defsWithUnderscore]
 def alg3EqualSet (pXY : PMF (X × Y)) (x₀ : X) : Finset Y :=
   Finset.univ.filter fun y ↦ condMatrixXY pXY x₀ y = pmfReal (jointFst pXY) x₀
 
 /-- Subset $\mathcal{Y}_0 \subseteq \mathcal{Y}$ of public realizations $y$ satisfying
 $\mathbf{P}_{X \mid Y}(x_0, y) < p_X(x_0)$. -/
+@[nolint defsWithUnderscore]
 def alg3BelowSet (pXY : PMF (X × Y)) (x₀ : X) : Finset Y :=
   Finset.univ.filter fun y ↦ condMatrixXY pXY x₀ y < pmfReal (jointFst pXY) x₀
 
 /-- Subset $\mathcal{Y}_0' \subseteq \mathcal{Y}$ of public realizations $y$ satisfying
 $p_X(x_0) < \mathbf{P}_{X \mid Y}(x_0, y)$. -/
+@[nolint defsWithUnderscore]
 def alg3AboveSet (pXY : PMF (X × Y)) (x₀ : X) : Finset Y :=
   Finset.univ.filter fun y ↦ pmfReal (jointFst pXY) x₀ < condMatrixXY pXY x₀ y
 
 /-- Maximum pairwise backward weight
 $f_{\max} = \max_{(y, y') \in \mathcal{Y}_0 \times \mathcal{Y}_0'} f(y, y')$, totalized to $0$
 when $\mathcal{Y}_0 \times \mathcal{Y}_0'$ is empty. -/
+@[nolint defsWithUnderscore]
 def alg3MaxWeight (pXY : PMF (X × Y)) (x₀ : X) : ℝ :=
   if h : ((alg3BelowSet pXY x₀) ×ˢ (alg3AboveSet pXY x₀)).Nonempty then
     (((alg3BelowSet pXY x₀) ×ˢ (alg3AboveSet pXY x₀)).image
@@ -119,6 +129,7 @@ def alg3MaxWeight (pXY : PMF (X × Y)) (x₀ : X) : ℝ :=
 /-- Maximum pairwise binary entropy
 $\max_{(y, y') \in \mathcal{Y}_0 \times \mathcal{Y}_0'} H_b(f(y, y'))$, totalized to $0$ when
 $\mathcal{Y}_0 \times \mathcal{Y}_0'$ is empty. -/
+@[nolint defsWithUnderscore]
 def alg3MaxCondEntropy (pXY : PMF (X × Y)) (x₀ : X) : ℝ :=
   if h : ((alg3BelowSet pXY x₀) ×ˢ (alg3AboveSet pXY x₀)).Nonempty then
     (((alg3BelowSet pXY x₀) ×ˢ (alg3AboveSet pXY x₀)).image
@@ -302,6 +313,7 @@ private lemma alg3PosSet_eventually_empty [DecidableEq Y] (pXY : PMF (X × Y)) (
 
 /-- Number of greedy water-filling iterations $N$ executed until residual mass outside $\mathcal{B}$
 vanishes. -/
+@[nolint defsWithUnderscore]
 def alg3Steps [DecidableEq Y] (pXY : PMF (X × Y)) (x₀ : X) : ℕ :=
   Nat.find (alg3PosSet_eventually_empty pXY x₀)
 
@@ -599,6 +611,7 @@ variable [Fintype X]
 
 /-- Greedy water-filling perfect-privacy channel
 $p_{U \mid Y} : \mathcal{Y} \to \Delta([|\mathcal{Y}| - 1])$ for binary private data. -/
+@[nolint defsWithUnderscore]
 def alg3Channel [DecidableEq Y] (pXY : PMF (X × Y)) (x₀ : X)
     (hX : Fintype.card X = 2) (hY : ∀ y : Y, jointSnd pXY y ≠ 0) (hI : mutualInfo2 pXY ≠ 0) :
     Y → PMF (Fin (Fintype.card Y - 1)) :=

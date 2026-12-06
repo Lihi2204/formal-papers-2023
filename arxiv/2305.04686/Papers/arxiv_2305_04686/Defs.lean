@@ -54,6 +54,7 @@ open MeasureTheory ProbabilityTheory NumberTheory.BracketingCover
 /-! ### 1. Double-Infinite Random Matrices & Canonical Probability Space -/
 
 /-- The `n`-th row vector of length `s` extracted from a double-infinite random matrix `X`. -/
+@[nolint defsWithUnderscore]
 def rowVec {Ω : Type*} (X : ℕ → ℕ → Ω → ℝ) (n s : ℕ) (ω : Ω) : Fin s → ℝ :=
   fun j ↦ X n j.val ω
 
@@ -67,6 +68,7 @@ theorem rowVec_apply {Ω : Type*} (X : ℕ → ℕ → Ω → ℝ) (n s : ℕ) (
     rowVec X n s ω j = X n j.val ω := by rfl
 
 /-- The `N × s` upper-left prefix matrix of a double-infinite random matrix `X`. -/
+@[nolint defsWithUnderscore]
 def prefixMatrix {Ω : Type*} (X : ℕ → ℕ → Ω → ℝ) (N s : ℕ) (ω : Ω) : Fin N → Fin s → ℝ :=
   fun i j ↦ X i.val j.val ω
 
@@ -85,6 +87,7 @@ theorem prefixMatrix_row_eq {Ω : Type*} (X : ℕ → ℕ → Ω → ℝ) (N s :
 
 /-- The uniform probability measure on `[0, 1)`, given by Lebesgue measure restricted to
 `Set.Ico 0 1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def unitIntervalUniform : Measure ℝ :=
   volume.restrict (Set.Ico (0 : ℝ) 1)
 
@@ -119,6 +122,7 @@ theorem unitIntervalUniform_Icc : unitIntervalUniform (Set.Icc (0 : ℝ) 1) = 1 
 
 /-- A double-infinite array `X` of real random variables is i.i.d. uniform on `[0, 1)` under `P`
 when all entries are mutually independent, measurable, and distributed as `unitIntervalUniform`. -/
+@[nolint defsWithUnderscore]
 def IsDoubleInfiniteUniform {Ω : Type*} [MeasurableSpace Ω] (X : ℕ → ℕ → Ω → ℝ)
     (P : Measure Ω) : Prop :=
   ProbabilityTheory.iIndepFun (fun p : ℕ × ℕ ↦ X p.1 p.2) P ∧
@@ -332,6 +336,7 @@ theorem IsDoubleInfiniteUniform.ae_mem_unitCube_rowVec {Ω : Type*} [MeasurableS
 
 /-- The canonical infinite-product probability measure on `ℕ × ℕ → ℝ` with i.i.d. uniform `[0, 1)`
 marginals. -/
+@[nolint defsWithUnderscore]
 noncomputable def doubleInfiniteUniformMeasure : Measure (ℕ × ℕ → ℝ) :=
   Measure.infinitePi (fun _ : ℕ × ℕ ↦ unitIntervalUniform)
 
@@ -348,6 +353,7 @@ instance instIsProbabilityMeasureDoubleInfiniteUniformMeasure :
 
 /-- The `(n, s)`-th coordinate evaluation map on the canonical infinite-product space
 `ℕ × ℕ → ℝ`. -/
+@[nolint defsWithUnderscore]
 def doubleInfiniteUniformCoord (n s : ℕ) (ω : ℕ × ℕ → ℝ) : ℝ :=
   ω (n, s)
 
@@ -373,6 +379,7 @@ theorem isDoubleInfiniteUniform_doubleInfiniteUniformCoord :
 /-! ### 2. Dyadic Chaining Sequences & Discrepancy Constants -/
 
 /-- Sum of an integer-indexed sequence starting at `-1`: `f (-1) + ∑' k : ℕ, f k`. -/
+@[nolint defsWithUnderscore]
 noncomputable def sumFromNegOne (f : ℤ → ℝ) : ℝ :=
   f (-1) + ∑' k : ℕ, f (k : ℤ)
 
@@ -400,6 +407,7 @@ theorem partial_sum_le_sumFromNegOne {f : ℤ → ℝ} (hf : ∀ k : ℤ, 0 ≤ 
 
 /-- The universal weight sequence `b_k` for `k ≥ -1`: `b_{-1} = b_0 = 3` and
 `b_k = 2^{-k+3} (1 - 2^{-k})` for `k > 0`. -/
+@[nolint defsWithUnderscore]
 noncomputable def bSeq (k : ℤ) : ℝ :=
   if k ≤ 0 then 3 else (2 : ℝ) ^ (-k + 3) * (1 - (2 : ℝ) ^ (-k))
 
@@ -486,6 +494,7 @@ theorem bSeq_antitone_nat : Antitone (fun k : ℕ ↦ bSeq (k : ℤ)) :=
     linarith [four_mul_bSeq_succ_le_three_mul k, bSeq_pos (k : ℤ)]
 
 /-- Dimension-dependent sequence `a_{k,s}` for the extreme discrepancy bound. -/
+@[nolint defsWithUnderscore]
 noncomputable def aExt (k : ℤ) (s : ℕ) : ℝ :=
   bSeq k *
     (Real.log (gpwConstant s ^ 2 / Real.pi * (2 : ℝ) ^ (k.toNat + 2)) / (s : ℝ) +
@@ -502,6 +511,7 @@ theorem aExt_def (k : ℤ) (s : ℕ) :
 theorem aExt_neg_one (s : ℕ) : aExt (-1) s = aExt 0 s := by simp [aExt_def]
 
 /-- Dimension-dependent sequence `a_{k,s}^*` for the star discrepancy bound. -/
+@[nolint defsWithUnderscore]
 noncomputable def aStar (k : ℤ) (s : ℕ) : ℝ :=
   bSeq k *
     (Real.log (gpwConstant s * (2 : ℝ) ^ (k.toNat + 2) * Real.sqrt (2 / Real.pi)) / (s : ℝ) +
@@ -519,6 +529,7 @@ theorem aStar_neg_one (s : ℕ) : aStar (-1) s = aStar 0 s := by simp [aStar_def
 
 /-- Dimension-dependent sequence `a_{k,s}^{AW}` corresponding to the Aistleitner–Weimar scheme
 with explicit dimension dependence retained. -/
+@[nolint defsWithUnderscore]
 noncomputable def aAW (k : ℤ) (s : ℕ) : ℝ :=
   bSeq k *
     (Real.log ((2 : ℝ) ^ (k.toNat + 1) * Real.sqrt (2 / Real.pi)) / (s : ℝ) +
@@ -837,6 +848,7 @@ theorem aStar_antitone_nat {s : ℕ} (hs : 1 ≤ s) :
       nlinarith
 
 /-- The universal discrepancy constant `B = 2 (∑_{k=-1}^∞ √b_k)^2`. -/
+@[nolint defsWithUnderscore]
 noncomputable def constB : ℝ :=
   2 * (sumFromNegOne (fun k ↦ Real.sqrt (bSeq k))) ^ 2
 
@@ -845,6 +857,7 @@ theorem constB_def :
     constB = 2 * (sumFromNegOne (fun k ↦ Real.sqrt (bSeq k))) ^ 2 := by rfl
 
 /-- The dimension-dependent extreme discrepancy constant `A_s = 2 (∑_{k=-1}^∞ √a_{k,s})^2`. -/
+@[nolint defsWithUnderscore]
 noncomputable def constAExt (s : ℕ) : ℝ :=
   2 * (sumFromNegOne (fun k ↦ Real.sqrt (aExt k s))) ^ 2
 
@@ -853,6 +866,7 @@ theorem constAExt_def (s : ℕ) :
     constAExt s = 2 * (sumFromNegOne (fun k ↦ Real.sqrt (aExt k s))) ^ 2 := by rfl
 
 /-- The dimension-dependent star discrepancy constant `A_s^* = 2 (∑_{k=-1}^∞ √a_{k,s}^*)^2`. -/
+@[nolint defsWithUnderscore]
 noncomputable def constAStar (s : ℕ) : ℝ :=
   2 * (sumFromNegOne (fun k ↦ Real.sqrt (aStar k s))) ^ 2
 
@@ -862,6 +876,7 @@ theorem constAStar_def (s : ℕ) :
 
 /-- The dimension-dependent constant `A_s^{AW} = 2 (∑_{k=-1}^∞ √a_{k,s}^{AW})^2` for the
 Aistleitner–Weimar comparison sequence. -/
+@[nolint defsWithUnderscore]
 noncomputable def constAAW (s : ℕ) : ℝ :=
   2 * (sumFromNegOne (fun k ↦ Real.sqrt (aAW k s))) ^ 2
 
@@ -1043,6 +1058,7 @@ theorem constAAW_pos {s : ℕ} (hs : 1 ≤ s) : 0 < constAAW s := by
 /-! ### 3. Real Riemann Zeta Function & Base-2 Logarithm -/
 
 /-- The real-valued Riemann zeta function `α ↦ Re(ζ(α))`. -/
+@[nolint defsWithUnderscore]
 noncomputable def realZeta (α : ℝ) : ℝ :=
   (riemannZeta (α : ℂ)).re
 
@@ -1154,8 +1170,13 @@ theorem existsUnique_realZeta_eq_two : ∃! α ∈ Set.Ioi (1 : ℝ), realZeta �
   exact injOn_realZeta hβ_mem (hsub hα_mem) (hβ_eq.trans hα_eq.symm)
 
 /-- The unique real number `α > 1` with `realZeta α = 2` (denoted `ζ⁻¹(2)`). -/
+@[nolint defsWithUnderscore]
 noncomputable def zetaInvTwo : ℝ :=
   Classical.choose existsUnique_realZeta_eq_two
+
+/-- Definitional equation for `zetaInvTwo`. -/
+theorem zetaInvTwo_def :
+    zetaInvTwo = Classical.choose existsUnique_realZeta_eq_two := by rfl
 
 /-- `zetaInvTwo` lies in `(1, ∞)`. -/
 theorem one_lt_zetaInvTwo : 1 < zetaInvTwo :=
@@ -1176,6 +1197,7 @@ theorem zetaInvTwo_lt_two : zetaInvTwo < 2 :=
   (realZeta_lt_two_iff (by norm_num)).mp realZeta_two_lt_two
 
 /-- Base-2 logarithm `log2 x = log x / log 2`. -/
+@[nolint defsWithUnderscore]
 noncomputable def log2 (x : ℝ) : ℝ :=
   Real.log x / Real.log 2
 

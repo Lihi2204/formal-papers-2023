@@ -56,16 +56,16 @@ canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers (`Group.IsIsoclinic`,
 
 `main.tex` (`arXiv:2305.17621`):
 
-* `\label{p212}` (lines 408–411): `prop_conjugate_type_prime_isIsoclinic`.
-* `\label{p21}` (lines 419–422): `prop_extraspecial_subgroup_eq_top_of_centSet_eq`.
-* `\label{per}` (lines 431–433): `prop_quotient_center_zmod_sq_isIsoclinic_heisenberg`,
+* Proposition 3.11 (`main.tex:408-411`): `prop_conjugate_type_prime_isIsoclinic`.
+* Proposition 3.12 (`main.tex:419-422`): `prop_extraspecial_subgroup_eq_top_of_centSet_eq`.
+* Proposition 3.13 (`main.tex:431-433`): `prop_quotient_center_zmod_sq_isIsoclinic_heisenberg`,
   `prop_quotient_center_zmod_sq_isIsoclinic_extraspecial`.
-* `\label{cor444}` (lines 442–444): `cor_quotient_center_zmod_sq_isIsoclinic`.
-* `\label{corollary341}` (lines 457–459) and prose (line 455):
+* Corollary 3.14 (`main.tex:442-444`): `cor_quotient_center_zmod_sq_isIsoclinic`.
+* Proposition 3.15 (`main.tex:457-459`) and prose (`main.tex:455`):
   `prop_four_centralizer_isIsoclinic_quaternion`, `cor_four_centralizer_pairwise_isIsoclinic`.
-* Section 3 nilpotent remark (line 490; also Section 1 line 82):
+* Section 3 nilpotent remark (`main.tex:490`; also Section 1, `main.tex:82`):
   `rem_nilpotent_small_centralizer_isIsoclinic`.
-* `\label{corollary1}` (lines 493–495):
+* Proposition 3.18 (`main.tex:493-495`):
   `prop_five_centralizer_isIsoclinic_metacyclic_or_extraspecial`.
 
 ## Formalization Notes

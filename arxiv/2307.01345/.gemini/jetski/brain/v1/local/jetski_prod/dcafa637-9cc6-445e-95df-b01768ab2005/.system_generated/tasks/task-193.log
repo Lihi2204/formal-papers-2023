@@ -1,0 +1,3 @@
+[runLinter] --fast-no-workspace: library/package target `Papers_arxiv_2307_01345` requires Lake workspace facet discovery; falling back to Lake.loadWorkspace.
+[«arxiv-2307-01345»/Papers_arxiv_2307_01345:default] Axiom audit: 2385 declarations checked; axioms used: [Quot.sound, Classical.choice, propext]
+-- Linting passed for «arxiv-2307-01345»/Papers_arxiv_2307_01345:default.

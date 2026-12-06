@@ -64,6 +64,7 @@ section WalkToChain
 
 /-- The covering chain segment in `P` associated with an arc `(u, v)` of
 `compressedStepDigraph M`: `{u, v}` when `u ⋖ v`, and `{z ∈ M | u ≤ z ∧ z ≤ v}` otherwise. -/
+@[nolint defsWithUnderscore]
 noncomputable def compressedEdgeChain {P : Type*} [PartialOrder P] (M : Finset P)
     (u v : P) : Finset P :=
   let _ := Classical.decEq P
@@ -258,6 +259,7 @@ theorem compressedEdgeChain_spec {P : Type*} [PartialOrder P] [Fintype P]
 
 /-- Reconstruction of a covering chain in `P` from a directed walk in
 `compressedStepDigraph M`. -/
+@[nolint defsWithUnderscore]
 noncomputable def walkToChain {P : Type*} [PartialOrder P] [Fintype P] (M : Finset P) :
     {u v : CompressedVertex M} →
       TauCeti.ArrowWalk (compressedStepDigraph M).AdjHom u v → Finset P

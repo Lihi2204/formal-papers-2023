@@ -72,9 +72,10 @@ along with the partial-fraction Cauchy contour integral formulas for circulant s
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2306.14000v1`):
-* Section 2 (`\label{lm1}`): `matrixMulOpBCF`, `matrixMulOp`, `mat2C0StarAlgEquiv`,
+* Section 2 (Lemma 1, `main.tex:145-155`): `matrixMulOpBCF`, `matrixMulOp`, `mat2C0StarAlgEquiv`,
   `norm_matrixMulOpBCF`, `norm_matrixMulOp`.
-* Section 3 (proof of Theorem 3.4): `circulantMat`, `circulantBCF`, `circulantC₀`, `hadamardMat`,
+* Section 3 (proof of Theorem 4 / `"Theorem 3.4"` at `main.tex:136`): `circulantMat`,
+  `circulantBCF`, `circulantC₀`, `hadamardMat`,
   `hadamardMat_mul_self`, `hadamardMat_conjTranspose`,
   `hadamardMat_mul_circulantMat_mul_hadamardMat`, `norm_circulantMat`, `lpTwoFinTwoEquiv`,
   `hadamardLpEquiv`, `spectrum_multiplicationOperator_toLpTop`,

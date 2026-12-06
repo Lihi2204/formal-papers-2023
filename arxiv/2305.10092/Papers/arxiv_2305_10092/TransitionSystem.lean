@@ -44,7 +44,7 @@ and `Cslib.HasTau`.
   implies safety (`main.tex:437`).
 - `TransitionSystem.reachable_isSafeInductiveInvariant`: completeness of safe inductive
   invariants.
-- `SpacerInvariant.init`, `SpacerStep.preserves_invariant`: every SPACER rule preserves the
+- `SpacerInvariant.init`, `SpacerInvariant.step`: every SPACER rule preserves the
   PDR trace, reachability, invariant, and queue invariants.
 - `SpacerInvariant.frame_overapprox`: each frame `F_j` (`j ≤ N`) over-approximates states
   reachable in at most `j` steps (`main.tex:456`).
@@ -76,7 +76,7 @@ instance instHasTauStepLabel : Cslib.HasTau StepLabel where
 @[ext]
 structure TransitionSystem (State : Type u) where
   /-- Initial-state predicate `Init(X)`. -/
-  init : State → Prop
+  init : Set State
   /-- Underlying labelled transition system whose unlabelled projection is `Tr(X, X')`. -/
   lts : Cslib.LTS State StepLabel
 
@@ -92,18 +92,18 @@ def tr (M : TransitionSystem State) (s s' : State) : Prop :=
 /-- Construct a `TransitionSystem` from an initial predicate and an unlabelled transition relation
 by tagging every step with `StepLabel.step`. -/
 @[expose]
-def ofRel (init : State → Prop) (rel : State → State → Prop) : TransitionSystem State where
+def ofRel (init : Set State) (rel : State → State → Prop) : TransitionSystem State where
   init := init
   lts := { Tr := fun s μ s' ↦ μ = .step ∧ rel s s' }
 
 /-- For `TransitionSystem.ofRel`, `init` coincides with the given initial predicate. -/
 @[simp]
-theorem init_ofRel (init : State → Prop) (rel : State → State → Prop) :
+theorem init_ofRel (init : Set State) (rel : State → State → Prop) :
     (ofRel init rel).init = init := rfl
 
 /-- For `TransitionSystem.ofRel`, `tr` coincides with the underlying relation. -/
 @[simp]
-theorem tr_ofRel (init : State → Prop) (rel : State → State → Prop) (s s' : State) :
+theorem tr_ofRel (init : Set State) (rel : State → State → Prop) (s s' : State) :
     (ofRel init rel).tr s s' ↔ rel s s' := by
   constructor
   · rintro ⟨μ, _, h⟩
@@ -119,12 +119,12 @@ def IsPath (M : TransitionSystem State) (π : List State) : Prop :=
 
 /-- A finite sequence of states `π` is an execution of `M` if it is a path starting in `M.init`. -/
 def IsExecution (M : TransitionSystem State) (π : List State) : Prop :=
-  ∃ (hne : π ≠ []), M.init (π.head hne) ∧ M.IsPath π
+  ∃ (hne : π ≠ []), π.head hne ∈ M.init ∧ M.IsPath π
 
 /-- An infinite sequence of states `π : ℕ → State` is an infinite execution of `M` if `π 0` is
 initial and every consecutive step satisfies `M.tr`. -/
 def IsOmegaExecution (M : TransitionSystem State) (π : Cslib.ωSequence State) : Prop :=
-  M.init (π 0) ∧ ∃ μs : Cslib.ωSequence StepLabel, M.lts.OmegaExecution π μs
+  π 0 ∈ M.init ∧ ∃ μs : Cslib.ωSequence StepLabel, M.lts.OmegaExecution π μs
 
 /-- A path is nonempty. -/
 theorem IsPath.ne_nil {M : TransitionSystem State} {π : List State} (h : M.IsPath π) :
@@ -146,12 +146,12 @@ theorem IsExecution.isPath {M : TransitionSystem State} {π : List State} (h : M
 
 /-- Construct an execution from nonemptiness, an initial head state, and a valid path. -/
 theorem IsExecution.mk {M : TransitionSystem State} {π : List State} (hne : π ≠ [])
-    (hi : M.init (π.head hne)) (hp : M.IsPath π) : M.IsExecution π :=
+    (hi : π.head hne ∈ M.init) (hp : M.IsPath π) : M.IsExecution π :=
   ⟨hne, hi, hp⟩
 
 /-- The head of an execution satisfies `M.init`. -/
 theorem IsExecution.head_init {M : TransitionSystem State} {π : List State}
-    (h : M.IsExecution π) : M.init (π.head h.ne_nil) := by
+    (h : M.IsExecution π) : π.head h.ne_nil ∈ M.init := by
   rcases h with ⟨_, hi, _⟩
   exact hi
 
@@ -186,7 +186,7 @@ theorem isPath_singleton (M : TransitionSystem State) (s : State) : M.IsPath [s]
   ⟨List.cons_ne_nil s [], [], .refl s⟩
 
 /-- A single initial state forms a length-0 execution. -/
-theorem isExecution_singleton {M : TransitionSystem State} {s : State} (hs : M.init s) :
+theorem isExecution_singleton {M : TransitionSystem State} {s : State} (hs : s ∈ M.init) :
     M.IsExecution [s] :=
   ⟨List.cons_ne_nil s [], hs, M.isPath_singleton s⟩
 
@@ -282,7 +282,7 @@ theorem IsOmegaExecution.take_isExecution {M : TransitionSystem State}
 transitions. -/
 inductive ReachableIn (M : TransitionSystem State) : ℕ → State → Prop where
   /-- Any initial state is reachable in 0 steps. -/
-  | init {s : State} (h : M.init s) : ReachableIn M 0 s
+  | init {s : State} (h : s ∈ M.init) : ReachableIn M 0 s
   /-- Any state reachable in `j` steps is also reachable in `j + 1` steps. -/
   | mono {j : ℕ} {s : State} (h : ReachableIn M j s) : ReachableIn M (j + 1) s
   /-- One transition from a `j`-step reachable state reaches a `(j + 1)`-step reachable state. -/
@@ -299,10 +299,10 @@ theorem ReachableIn.le_mono {M : TransitionSystem State} {i j : ℕ} {s : State}
 /-- `Reachable M s` means state `s` is reachable from some initial state via a finite sequence
 of transitions (equivalently via `Cslib.LTS.CanReach`). -/
 def Reachable (M : TransitionSystem State) (s : State) : Prop :=
-  ∃ s₀, M.init s₀ ∧ M.lts.CanReach s₀ s
+  ∃ s₀, s₀ ∈ M.init ∧ M.lts.CanReach s₀ s
 
 /-- Every initial state is reachable. -/
-theorem Reachable.of_init {M : TransitionSystem State} {s : State} (h : M.init s) :
+theorem Reachable.of_init {M : TransitionSystem State} {s : State} (h : s ∈ M.init) :
     M.Reachable s :=
   ⟨s, h, Cslib.LTS.CanReach.refl M.lts s⟩
 
@@ -445,7 +445,7 @@ theorem isUnsafe_iff_exists_counterexample {M : TransitionSystem State} {bad : S
 structure IsSafeInductiveInvariant (M : TransitionSystem State) (bad : State → Prop)
     (inv : State → Prop) : Prop where
   /-- Initiation: every initial state satisfies `inv`. -/
-  init_imp : ∀ s, M.init s → inv s
+  init_imp : ∀ s, s ∈ M.init → inv s
   /-- Consecution: `inv` is preserved by every transition of `M`. -/
   tr_imp : ∀ s s', inv s → M.tr s s' → inv s'
   /-- Safety: no state satisfying `inv` is bad. -/
@@ -494,11 +494,11 @@ structure SpacerState (State : Type u) where
   /-- Current frame level `N`. -/
   level : ℕ
   /-- Trace of frame predicates `F_0, F_1, ...`. -/
-  frames : ℕ → State → Prop
+  frames : ℕ → Set State
   /-- Inductive invariant candidate `F_∞`. -/
-  inv : State → Prop
+  inv : Set State
   /-- Under-approximation `Reach` of reachable states. -/
-  reach : State → Prop
+  reach : Set State
 
 namespace SpacerState
 
@@ -511,18 +511,18 @@ def init (M : TransitionSystem State) : SpacerState State where
   level := 0
   frames := fun j ↦ match j with
     | 0 => M.init
-    | _ + 1 => fun _ ↦ True
-  inv := fun _ ↦ True
+    | _ + 1 => Set.univ
+  inv := Set.univ
   reach := M.init
 
 /-- Condition for the `Safe` return rule (`main.tex:493-494`): `F_∞ → ¬ Bad`. -/
 def CanReturnSafe (bad : State → Prop) (st : SpacerState State) : Prop :=
-  ∀ s, st.inv s → ¬ bad s
+  ∀ s, s ∈ st.inv → ¬ bad s
 
 /-- Condition for the `Cex` return rule (`main.tex:495-497`): some `⟨m, j⟩ ∈ 𝒬` intersects
 `Reach`. -/
 def CanReturnCex (st : SpacerState State) : Prop :=
-  ∃ m j s, (m, j) ∈ st.queue ∧ m s ∧ st.reach s
+  ∃ m j s, (m, j) ∈ st.queue ∧ m s ∧ s ∈ st.reach
 
 /-- Initial SPACER level is `0`. -/
 @[simp]
@@ -530,13 +530,13 @@ theorem level_init (M : TransitionSystem State) : (SpacerState.init M).level = 0
 
 /-- Initial SPACER frame `0` is `M.init`. -/
 @[simp]
-theorem frames_init_zero (M : TransitionSystem State) : (SpacerState.init M).frames 0 = M.init := by
-  rfl
+theorem frames_init_zero (M : TransitionSystem State) :
+    (SpacerState.init M).frames 0 = M.init := by rfl
 
 /-- Initial SPACER frames `m + 1` are universally true. -/
 @[simp]
 theorem frames_init_succ (M : TransitionSystem State) (m : ℕ) :
-    (SpacerState.init M).frames (m + 1) = fun _ ↦ True := by rfl
+    (SpacerState.init M).frames (m + 1) = Set.univ := by rfl
 
 /-- Initial SPACER reach set is `M.init`. -/
 @[simp]
@@ -544,12 +544,12 @@ theorem reach_init (M : TransitionSystem State) : (SpacerState.init M).reach = M
 
 /-- Characterization of `CanReturnSafe`. -/
 theorem canReturnSafe_iff {bad : State → Prop} {st : SpacerState State} :
-    st.CanReturnSafe bad ↔ ∀ s, st.inv s → ¬ bad s :=
+    st.CanReturnSafe bad ↔ ∀ s, s ∈ st.inv → ¬ bad s :=
   Iff.rfl
 
 /-- Characterization of `CanReturnCex`. -/
 theorem canReturnCex_iff {st : SpacerState State} :
-    st.CanReturnCex ↔ ∃ m j s, (m, j) ∈ st.queue ∧ m s ∧ st.reach s :=
+    st.CanReturnCex ↔ ∃ m j s, (m, j) ∈ st.queue ∧ m s ∧ s ∈ st.reach :=
   Iff.rfl
 
 end SpacerState
@@ -559,40 +559,41 @@ and `main.tex:472-536`). -/
 structure SpacerInvariant {State : Type u} (M : TransitionSystem State) (bad : State → Prop)
     (st : SpacerState State) : Prop where
   /-- `Init → F_0`. -/
-  init_le_frame0 : ∀ s, M.init s → st.frames 0 s
+  init_le_frame0 : ∀ s, s ∈ M.init → s ∈ st.frames 0
   /-- `F_0 → Init` (`main.tex:450`). -/
-  frame0_le_init : ∀ s, st.frames 0 s → M.init s
+  frame0_le_init : ∀ s, s ∈ st.frames 0 → s ∈ M.init
   /-- Tail stabilization: all frames from some index `K ≥ 1` onward coincide. -/
   tail_stab : ∃ K : ℕ, 1 ≤ K ∧ ∀ m, K ≤ m → st.frames m = st.frames K
   /-- Monotonicity: `F_j → F_{j+1}` for every `j`. -/
-  frame_mono : ∀ j s, st.frames j s → st.frames (j + 1) s
+  frame_mono : ∀ j s, s ∈ st.frames j → s ∈ st.frames (j + 1)
   /-- Relative inductiveness: `F_j ∧ Tr → F_{j+1}'` for every `j`. -/
-  frame_tr : ∀ j s s', st.frames j s → M.tr s s' → st.frames (j + 1) s'
+  frame_tr : ∀ j s s', s ∈ st.frames j → M.tr s s' → s' ∈ st.frames (j + 1)
   /-- Safety of frames below `N`: `∀ j < N, F_j → ¬ Bad`. -/
-  frame_safe : ∀ j, j < st.level → ∀ s, st.frames j s → ¬ bad s
+  frame_safe : ∀ j, j < st.level → ∀ s, s ∈ st.frames j → ¬ bad s
   /-- `F_∞` is an inductive invariant (`Init → F_∞` and `F_∞ ∧ Tr → F_∞'`). -/
-  inv_init : ∀ s, M.init s → st.inv s
+  inv_init : ∀ s, s ∈ M.init → s ∈ st.inv
   /-- Consecution of `F_∞`. -/
-  inv_tr : ∀ s s', st.inv s → M.tr s s' → st.inv s'
+  inv_tr : ∀ s s', s ∈ st.inv → M.tr s s' → s' ∈ st.inv
   /-- `Reach` is an under-approximation of reachable states containing `Init`. -/
-  init_le_reach : ∀ s, M.init s → st.reach s
+  init_le_reach : ∀ s, s ∈ M.init → s ∈ st.reach
   /-- Every state in `Reach` is genuinely reachable in `M`. -/
-  reach_le_reachable : ∀ s, st.reach s → M.Reachable s
+  reach_le_reachable : ∀ s, s ∈ st.reach → M.Reachable s
   /-- Every queued proof obligation `⟨m, j⟩ ∈ 𝒬` consists of states that can reach `bad`. -/
   queue_sound : ∀ m j, (m, j) ∈ st.queue → ∀ s, m s → ∃ s', M.lts.CanReach s s' ∧ bad s'
 
 /-- Single-step transition relation of SPACER's non-terminating rules (Algorithm 1,
-`main.tex:498-530`). Note that `maxIndSubset` uses the standard corrected index `j` (`F_∞ ← F_j`,
-`∀ k ≥ j, F_k ← F_j`). -/
+`main.tex:498-530`). Note that `maxIndSubset` uses the standard corrected index `j < N`
+(`F_∞ ← F_j`, `∀ k ≥ j, F_k ← F_j`). -/
 inductive SpacerStep {State : Type u} (M : TransitionSystem State) (bad : State → Prop) :
     SpacerState State → SpacerState State → Prop where
   /-- **Unfold**: if `F_N → ¬ Bad`, increment `N ← N + 1`. -/
   | unfold {st : SpacerState State}
-      (hsafe : ∀ s, st.frames st.level s → ¬ bad s) :
+      (hsafe : ∀ s, s ∈ st.frames st.level → ¬ bad s) :
       SpacerStep M bad st { st with level := st.level + 1 }
-  /-- **Candidate**: if `m → F_N ∧ Bad`, enqueue `⟨m, N⟩`. -/
+  /-- **Candidate**: for a satisfiable cube `m` with `m → F_N ∧ Bad`, enqueue `⟨m, N⟩`. -/
   | candidate {st : SpacerState State} {m : State → Prop}
-      (hm : ∀ s, m s → st.frames st.level s ∧ bad s) :
+      (hsat : ∃ s, m s)
+      (hm : ∀ s, m s → s ∈ st.frames st.level ∧ bad s) :
       SpacerStep M bad st { st with queue := insert (m, st.level) st.queue }
   /-- **Predecessor**: from `⟨m, j+1⟩ ∈ 𝒬`, if `m₀ ∧ m₁'` is satisfiable and
       `m₀ ∧ m₁' → F_j ∧ Tr ∧ m'`, enqueue `⟨m₀, j⟩`. -/
@@ -600,7 +601,7 @@ inductive SpacerStep {State : Type u} (M : TransitionSystem State) (bad : State 
       (hq : (m, j + 1) ∈ st.queue)
       (hm₁ : ∀ s, m₁ s → m s)
       (hsat : ∃ s₀ s₁, m₀ s₀ ∧ m₁ s₁)
-      (himp : ∀ s₀ s₁, m₀ s₀ → m₁ s₁ → st.frames j s₀ ∧ M.tr s₀ s₁ ∧ m s₁) :
+      (himp : ∀ s₀ s₁, m₀ s₀ → m₁ s₁ → s₀ ∈ st.frames j ∧ M.tr s₀ s₁ ∧ m s₁) :
       SpacerStep M bad st { st with queue := insert (m₀, j) st.queue }
   /-- **NewLemma**: for `j < N`, `⟨m, j+1⟩ ∈ 𝒬`, and `φ` with `φ → ¬ m`, `Reach → φ`,
       and `φ ∧ F_j ∧ Tr → φ'`, conjoin `φ` to `F_k` for all `k ≤ j + 1`. -/
@@ -608,29 +609,35 @@ inductive SpacerStep {State : Type u} (M : TransitionSystem State) (bad : State 
       (hj : j < st.level)
       (hq : (m, j + 1) ∈ st.queue)
       (hblock : ∀ s, φ s → ¬ m s)
-      (hreach : ∀ s, st.reach s → φ s)
-      (hind : ∀ s s', φ s → st.frames j s → M.tr s s' → φ s') :
+      (hreach : ∀ s, s ∈ st.reach → φ s)
+      (hind : ∀ s s', φ s → s ∈ st.frames j → M.tr s s' → φ s') :
       SpacerStep M bad st
-        { st with frames := fun k s ↦ if k ≤ j + 1 then st.frames k s ∧ φ s else st.frames k s }
+        { st with frames := fun k ↦
+            if k ≤ j + 1 then { s | s ∈ st.frames k ∧ φ s } else st.frames k }
   /-- **ReQueue**: if `⟨m, j⟩ ∈ 𝒬` with `0 < j` and `F_{j-1} ∧ Tr ∧ m'` is unsat,
       enqueue `⟨m, j+1⟩`. -/
   | reQueue {st : SpacerState State} {m : State → Prop} {j : ℕ}
       (hq : (m, j) ∈ st.queue)
       (hj : 0 < j)
-      (hunsat : ∀ s s', st.frames (j - 1) s → M.tr s s' → ¬ m s') :
+      (hunsat : ∀ s s', s ∈ st.frames (j - 1) → M.tr s s' → ¬ m s') :
       SpacerStep M bad st { st with queue := insert (m, j + 1) st.queue }
-  /-- **Push**: for `1 ≤ j` and `φ` with `Reach → φ` and `φ ∧ F_j ∧ Tr → φ'`,
-      conjoin `φ` to `F_k` for all `k ≤ j + 1`. -/
+  /-- **Push**: for `1 ≤ j` and `(φ ∨ ψ) ∈ F_j \ F_{j+1}` (i.e. `F_j → φ ∨ ψ` and
+      `¬(F_{j+1} → φ ∨ ψ)`) with `Reach → φ` and `φ ∧ F_j ∧ Tr → φ'`, conjoin `φ` to `F_k`
+      for all `k ≤ j + 1`. -/
   | push {st : SpacerState State} {φ ψ : State → Prop} {j : ℕ}
       (hj : 1 ≤ j)
-      (hclause : ∀ s, st.frames j s → φ s ∨ ψ s)
-      (hreach : ∀ s, st.reach s → φ s)
-      (hind : ∀ s s', φ s → st.frames j s → M.tr s s' → φ s') :
+      (hclause : ∀ s, s ∈ st.frames j → φ s ∨ ψ s)
+      (hnot : ¬ (∀ s, s ∈ st.frames (j + 1) → φ s ∨ ψ s))
+      (hreach : ∀ s, s ∈ st.reach → φ s)
+      (hind : ∀ s s', φ s → s ∈ st.frames j → M.tr s s' → φ s') :
       SpacerStep M bad st
-        { st with frames := fun k s ↦ if k ≤ j + 1 then st.frames k s ∧ φ s else st.frames k s }
-  /-- **MaxIndSubset**: if `F_{j+1} ⊆ F_j`, set `F_∞ ← F_j` and `F_k ← F_j` for all `k ≥ j`. -/
+        { st with frames := fun k ↦
+            if k ≤ j + 1 then { s | s ∈ st.frames k ∧ φ s } else st.frames k }
+  /-- **MaxIndSubset**: if `j < N` and `F_{j+1} ⊆ F_j`, set `F_∞ ← F_j` and `F_k ← F_j`
+      for all `k ≥ j`. -/
   | maxIndSubset {st : SpacerState State} {j : ℕ}
-      (hsub : ∀ s, st.frames (j + 1) s → st.frames j s) :
+      (hj : j < st.level)
+      (hsub : ∀ s, s ∈ st.frames (j + 1) → s ∈ st.frames j) :
       SpacerStep M bad st
         { st with
             inv := st.frames j
@@ -640,8 +647,8 @@ inductive SpacerStep {State : Type u} (M : TransitionSystem State) (bad : State 
   | successor {st : SpacerState State} {m m₀ m₁ : State → Prop} {j : ℕ}
       (hq : (m, j + 1) ∈ st.queue)
       (hsat : ∃ s₀ s₁, m₀ s₀ ∧ m₁ s₁)
-      (himp : ∀ s₀ s₁, m₀ s₀ → m₁ s₁ → st.reach s₀ ∧ M.tr s₀ s₁ ∧ m s₁) :
-      SpacerStep M bad st { st with reach := fun s ↦ st.reach s ∨ m₁ s }
+      (himp : ∀ s₀ s₁, m₀ s₀ → m₁ s₁ → s₀ ∈ st.reach ∧ M.tr s₀ s₁ ∧ m s₁) :
+      SpacerStep M bad st { st with reach := { s | s ∈ st.reach ∨ m₁ s } }
   /-- **ResetQ**: empty the obligation queue `𝒬 ← ∅`. -/
   | resetQ {st : SpacerState State} :
       SpacerStep M bad st { st with queue := ∅ }
@@ -674,7 +681,7 @@ theorem init (M : TransitionSystem State) (bad : State → Prop) :
 
 /-- Monotonicity of frames extends to arbitrary indices `i ≤ j`. -/
 theorem frame_le_mono {st : SpacerState State} (hinv : SpacerInvariant M bad st)
-    {i j : ℕ} (hij : i ≤ j) {s : State} (hs : st.frames i s) : st.frames j s := by
+    {i j : ℕ} (hij : i ≤ j) {s : State} (hs : s ∈ st.frames i) : s ∈ st.frames j := by
   induction hij with
   | refl => exact hs
   | step _ ih => exact hinv.frame_mono _ _ ih
@@ -682,7 +689,7 @@ theorem frame_le_mono {st : SpacerState State} (hinv : SpacerInvariant M bad st)
 /-- Every frame `F_j` over-approximates the states reachable in at most `j` steps
 (`main.tex:456`). -/
 theorem frame_overapprox {st : SpacerState State} (hinv : SpacerInvariant M bad st)
-    {j : ℕ} {s : State} (hr : M.ReachableIn j s) : st.frames j s := by
+    {j : ℕ} {s : State} (hr : M.ReachableIn j s) : s ∈ st.frames j := by
   induction hr with
   | init hi => exact hinv.init_le_frame0 _ hi
   | mono _ ih => exact hinv.frame_mono _ _ ih
@@ -691,32 +698,32 @@ theorem frame_overapprox {st : SpacerState State} (hinv : SpacerInvariant M bad 
 /-- Adding a relatively inductive lemma `φ` to frames `0 .. j + 1` preserves `SpacerInvariant`. -/
 private theorem add_lemma {st : SpacerState State} (hinv : SpacerInvariant M bad st)
     {j : ℕ} {φ : State → Prop}
-    (hreach : ∀ s, st.reach s → φ s)
-    (hind : ∀ s s', φ s → st.frames j s → M.tr s s' → φ s') :
+    (hreach : ∀ s, s ∈ st.reach → φ s)
+    (hind : ∀ s s', φ s → s ∈ st.frames j → M.tr s s' → φ s') :
     SpacerInvariant M bad
-      { st with frames := fun k s ↦ if k ≤ j + 1 then st.frames k s ∧ φ s else st.frames k s } where
+      { st with frames := fun k ↦
+          if k ≤ j + 1 then { s | s ∈ st.frames k ∧ φ s } else st.frames k } where
   init_le_frame0 s hi := by
-    simp only [Nat.zero_le, ↓reduceIte]
+    simp only [Nat.zero_le, ↓reduceIte, Set.mem_ofPred_eq]
     exact ⟨hinv.init_le_frame0 s hi, hreach s (hinv.init_le_reach s hi)⟩
   frame0_le_init s hs := by
-    simp only [Nat.zero_le, ↓reduceIte] at hs
+    simp only [Nat.zero_le, ↓reduceIte, Set.mem_ofPred_eq] at hs
     exact hinv.frame0_le_init s hs.1
   tail_stab := by
     rcases hinv.tail_stab with ⟨K, hK1, hKeq⟩
     refine ⟨max K (j + 2), le_trans hK1 (le_max_left _ _), fun m hm ↦ ?_⟩
     have hm1 : ¬ m ≤ j + 1 := by omega
     have hK'1 : ¬ max K (j + 2) ≤ j + 1 := by omega
-    funext s
     simp only [hm1, hK'1, ↓reduceIte]
     rw [hKeq m (le_trans (le_max_left _ _) hm), hKeq (max K (j + 2)) (le_max_left _ _)]
   frame_mono k s hk := by
     by_cases h1 : k + 1 ≤ j + 1
     · have h0 : k ≤ j + 1 := by omega
-      simp only [h0, h1, ↓reduceIte] at hk ⊢
+      simp only [h0, h1, ↓reduceIte, Set.mem_ofPred_eq] at hk ⊢
       exact ⟨hinv.frame_mono k s hk.1, hk.2⟩
     · simp only [h1, ↓reduceIte]
       by_cases h0 : k ≤ j + 1
-      · simp only [h0, ↓reduceIte] at hk
+      · simp only [h0, ↓reduceIte, Set.mem_ofPred_eq] at hk
         exact hinv.frame_mono k s hk.1
       · simp only [h0, ↓reduceIte] at hk
         exact hinv.frame_mono k s hk
@@ -724,18 +731,18 @@ private theorem add_lemma {st : SpacerState State} (hinv : SpacerInvariant M bad
     by_cases h1 : k + 1 ≤ j + 1
     · have h0 : k ≤ j + 1 := by omega
       have hkj : k ≤ j := by omega
-      simp only [h0, h1, ↓reduceIte] at hk ⊢
+      simp only [h0, h1, ↓reduceIte, Set.mem_ofPred_eq] at hk ⊢
       refine ⟨hinv.frame_tr k s s' hk.1 htr, ?_⟩
       exact hind s s' hk.2 (hinv.frame_le_mono hkj hk.1) htr
     · simp only [h1, ↓reduceIte]
       by_cases h0 : k ≤ j + 1
-      · simp only [h0, ↓reduceIte] at hk
+      · simp only [h0, ↓reduceIte, Set.mem_ofPred_eq] at hk
         exact hinv.frame_tr k s s' hk.1 htr
       · simp only [h0, ↓reduceIte] at hk
         exact hinv.frame_tr k s s' hk htr
   frame_safe k hk s hs := by
     by_cases h0 : k ≤ j + 1
-    · simp only [h0, ↓reduceIte] at hs
+    · simp only [h0, ↓reduceIte, Set.mem_ofPred_eq] at hs
       exact hinv.frame_safe k hk s hs.1
     · simp only [h0, ↓reduceIte] at hs
       exact hinv.frame_safe k hk s hs
@@ -769,7 +776,7 @@ theorem step {st st' : SpacerState State}
         init_le_reach := hinv.init_le_reach
         reach_le_reachable := hinv.reach_le_reachable
         queue_sound := hinv.queue_sound }
-  | candidate hm =>
+  | candidate _ hm =>
     exact
       { init_le_frame0 := hinv.init_le_frame0
         frame0_le_init := hinv.frame0_le_init
@@ -828,9 +835,9 @@ theorem step {st st' : SpacerState State}
             subst hm'
             exact hinv.queue_sound _ _ hq s hs
           · exact hinv.queue_sound m' j' hold s hs }
-  | push _ _ hreach hind =>
+  | push _ _ _ hreach hind =>
     exact hinv.add_lemma hreach hind
-  | @maxIndSubset j hsub =>
+  | @maxIndSubset j _ hsub =>
     refine
       { init_le_frame0 := ?_
         frame0_le_init := ?_
@@ -951,8 +958,8 @@ theorem rtc_step {st st' : SpacerState State}
 invariant and `⟨M, bad⟩` is SAFE. -/
 theorem safe_sound {st : SpacerState State} (hinv : SpacerInvariant M bad st)
     (hsafe : st.CanReturnSafe bad) :
-    M.IsSafeInductiveInvariant bad st.inv ∧ M.IsSafe bad := by
-  have hsi : M.IsSafeInductiveInvariant bad st.inv :=
+    M.IsSafeInductiveInvariant bad (· ∈ st.inv) ∧ M.IsSafe bad := by
+  have hsi : M.IsSafeInductiveInvariant bad (· ∈ st.inv) :=
     { init_imp := hinv.inv_init
       tr_imp := hinv.inv_tr
       safe_imp := hsafe }

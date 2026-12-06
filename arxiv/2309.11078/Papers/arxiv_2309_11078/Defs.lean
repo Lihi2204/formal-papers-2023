@@ -35,29 +35,29 @@ Core definitions and structural characterizations for *Assemblies as Semigroups*
 
 - Section 1 (strong assembly remark): `Assembly.IsStrongAssembly`,
   `Assembly.isStrongAssembly_iff_totalOrder_of_comm`.
-- Definition `\label{defassembley}`: `HasAssemblyA1`, `HasAssemblyA2`, `HasAssemblyA3`,
+- Definition 2.1: `HasAssemblyA1`, `HasAssemblyA2`, `HasAssemblyA3`,
   `IsAssembly`, `Assembly.e`, `Assembly.s`, `Assembly.e_unique`, `Assembly.s_unique`.
-- Lemma `\label{lemma1}`: `a1Id_mul_a1Id`, `a1Id_eq_self_of_idem`,
+- Lemma 2.3: `a1Id_mul_a1Id`, `a1Id_eq_self_of_idem`,
   `range_a1Id_eq_idempotents`, `hasAssemblyA1_iff_unique_absorbing`.
-- Lemma `\label{A3}`: `HasAssemblyA2.of_a2Prime`, `hasAssemblyA2_iff_unique_in_component`.
-- Proposition `\label{preAssembly}` & formulas `(F)`: `hasAssemblyA1_and_a2_iff_isUnionOfGroups`,
+- Lemma 2.5: `HasAssemblyA2.of_a2Prime`, `hasAssemblyA2_iff_unique_in_component`.
+- Proposition 2.6 & formulas `(F)`: `hasAssemblyA1_and_a2_iff_isUnionOfGroups`,
   `hasAssemblyA1_and_a2_iff_cliffordComponents`, `Assembly.mul_s`, `Assembly.s_mul`,
   `Assembly.s_s`, `Assembly.s_mul_of_e_eq`, `Assembly.s_mul_of_idem_central`.
-- Theorem `\label{cliffordlike}`: `isAssembly_of_isUnionOfGroups_of_idem_comm`.
-- Definition `\label{band}`: `IsBandOfGroups`, `IsOrthodoxBandOfGroups`, `IsSemilatticeOfGroups`.
-- Theorem `\label{assemb}`: `IsAssembly.isBandOfGroups`,
+- Theorem 2.7: `isAssembly_of_isUnionOfGroups_of_idem_comm`.
+- Definition 2.11: `IsBandOfGroups`, `IsOrthodoxBandOfGroups`, `IsSemilatticeOfGroups`.
+- Theorem 2.12: `IsAssembly.isBandOfGroups`,
   `isAssembly_iff_isOrthodoxBandOfGroups`.
-- Corollary `\label{assemb+}`: `semilatticeOfGroups_tfae`.
+- Corollary 2.13: `semilatticeOfGroups_tfae`.
 
 ## Formalization notes
 
 See `README.md#formalization-notes` and `ErrataCounterexamples.lean` for compiling
 counterexamples to the unamended statements of the Section 1 strong-assembly order remark, Lemma
-`\label{lemma1}` (`(A₁) ↔ (A₁')`), Lemma `\label{A3}` (`(A₂) ↔ (A₂')`), Proposition
-`\label{preAssembly}`(1), formula `(xy)⁻¹ = y⁻¹x⁻¹` in `(F)`, and Theorem `\label{assemb}`.
+2.3 (`(A₁) ↔ (A₁')`), Lemma 2.5 (`(A₂) ↔ (A₂')`), Proposition 2.6(1), formula
+`(xy)⁻¹ = y⁻¹x⁻¹` in `(F)`, and Theorem 2.12.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2309_11078
 
@@ -69,6 +69,7 @@ variable (S : Type*) [Semigroup S]
 
 /-- Condition $(A_1)$: every $x \in S$ admits a two-sided local identity $e \in S$ that absorbs
 every two-sided local identity $f \in S$ of $x$ via $ef = e = fe$. -/
+@[expose]
 def HasAssemblyA1 : Prop :=
   ∀ x : S, ∃ e : S,
     x * e = x ∧ e * x = x ∧ ∀ f : S, x * f = x → f * x = x → e * f = e ∧ f * e = e
@@ -76,10 +77,12 @@ def HasAssemblyA1 : Prop :=
 /-- Uniquely stated variant $(A_1')$: every $x \in S$ admits a unique idempotent two-sided local
 identity. (Note: inequivalent to `HasAssemblyA1` in general; see
 `README.md#formalization-notes`.) -/
+@[expose]
 def HasAssemblyA1Prime : Prop :=
   ∀ x : S, ∃! e : S, (x * e = x ∧ e * x = x) ∧ e * e = e
 
 /-- Set of idempotent elements $E(S) = \{e \in S \mid e^2 = e\}$ of a semigroup $S$. -/
+@[expose]
 def idempotents : Set S :=
   {e : S | e * e = e}
 
@@ -106,6 +109,7 @@ theorem hasAssemblyA1_unique {x e e' : S}
   exact h1.symm.trans h2
 
 /-- Under `HasAssemblyA1 S`, the canonical absorbing local identity `e(x)` of $x \in S$. -/
+@[expose]
 noncomputable def a1Id (h : HasAssemblyA1 S) (x : S) : S :=
   Classical.choose (h x)
 
@@ -172,12 +176,14 @@ theorem range_a1Id_eq_idempotents (h : HasAssemblyA1 S) :
 
 /-- Condition $(A_2)$ assuming `HasAssemblyA1`: every $x \in S$ admits $s \in S$ with
 $xs = sx = e(x)$ and $e(s) = e(x)$. -/
+@[expose]
 def HasAssemblyA2 (h : HasAssemblyA1 S) : Prop :=
   ∀ x : S, ∃ s : S, x * s = a1Id h x ∧ s * x = a1Id h x ∧ a1Id h s = a1Id h x
 
 /-- Variant $(A_2')$ assuming `HasAssemblyA1`: every $x \in S$ admits a unique $s \in S$ with
 $xs = sx = e(x)$. (Note: strictly stronger than `HasAssemblyA2` in general; see
 `README.md#formalization-notes`.) -/
+@[expose]
 def HasAssemblyA2Prime (h : HasAssemblyA1 S) : Prop :=
   ∀ x : S, ∃! s : S, x * s = a1Id h x ∧ s * x = a1Id h x
 
@@ -229,6 +235,7 @@ theorem HasAssemblyA2.of_a2Prime (h1 : HasAssemblyA1 S) (h2 : HasAssemblyA2Prime
   exact ⟨s, hxs, hsx, hes⟩
 
 /-- Under `HasAssemblyA1` and `HasAssemblyA2`, the canonical local inverse `a2Inv h1 h2 x`. -/
+@[expose]
 noncomputable def a2Inv (h1 : HasAssemblyA1 S) (h2 : HasAssemblyA2 h1) (x : S) : S :=
   Classical.choose (h2 x)
 
@@ -249,6 +256,7 @@ theorem a1Id_a2Inv (h1 : HasAssemblyA1 S) (h2 : HasAssemblyA2 h1) (x : S) :
 
 /-- Condition $(A_3)$: the local-identity map `a1Id h1` is multiplicative:
 $e(xy) = e(x)e(y)$ for all $x, y \in S$. -/
+@[expose]
 def HasAssemblyA3 (h1 : HasAssemblyA1 S) : Prop :=
   ∀ x y : S, a1Id h1 (x * y) = a1Id h1 x * a1Id h1 y
 
@@ -279,12 +287,14 @@ section Basic
 variable {S : Type*} [Semigroup S] [IsAssembly S]
 
 /-- The unique absorbing two-sided local identity $e(x) = x^0$ of $x$ in an assembly. -/
+@[expose]
 noncomputable def e (x : S) : S :=
   a1Id IsAssembly.a1' x
 
 lemma e_def (x : S) : e x = a1Id IsAssembly.a1' x := rfl
 
 /-- The unique two-sided local inverse $s(x) = x^{-1}$ of $x$ in an assembly. -/
+@[expose]
 noncomputable def s (x : S) : S :=
   a2Inv IsAssembly.a1' IsAssembly.a2' x
 
@@ -407,6 +417,7 @@ theorem s_mul_of_idem_central (hc : ∀ f ∈ idempotents S, ∀ x : S, f * x = 
   · rw [e_mul_eq, e_s, e_s, hc (e y) (e_mul_e y) (e x), e_mul_eq]
 
 /-- The **Clifford component** $S_f = \{a \in S \mid e(a) = f\}$ at $f \in S$. -/
+@[expose]
 def cliffordComponent (f : S) : Set S :=
   {a : S | e a = f}
 
@@ -433,6 +444,7 @@ theorem isSubgroupSet_cliffordComponent {f : S} (hf : f ∈ idempotents S) :
 end Basic
 
 /-- The local-identity map `e : S →ₙ* S` as a semigroup homomorphism (by $(A_3)$). -/
+@[expose]
 noncomputable def eHom (S : Type*) [Semigroup S] [IsAssembly S] : S →ₙ* S where
   toFun := e
   map_mul' := e_mul_eq
@@ -444,6 +456,7 @@ section StrongAssembly
 
 /-- A **strong assembly** is an assembly satisfying $e(xy) = e(x)$ or $e(xy) = e(y)$ for all
 $x, y \in S$. -/
+@[expose]
 def IsStrongAssembly (S : Type*) [Semigroup S] [IsAssembly S] : Prop :=
   ∀ x y : S, Assembly.e (x * y) = Assembly.e x ∨ Assembly.e (x * y) = Assembly.e y
 
@@ -680,6 +693,7 @@ universe u
 
 /-- A semigroup `S` is a **band of groups** if there exists a band `B` and a semigroup
 homomorphism `φ : S →ₙ* B` whose fibers `φ ⁻¹' {b}` are subgroup sets of `S`. -/
+@[expose]
 def IsBandOfGroups (S : Type u) [Semigroup S] : Prop :=
   ∃ (B : Type u) (_ : Semigroup B) (φ : S →ₙ* B),
     IsBand B ∧ ∀ b : B, IsSubgroupSet (φ ⁻¹' {b})
@@ -687,11 +701,13 @@ def IsBandOfGroups (S : Type u) [Semigroup S] : Prop :=
 /-- A semigroup `S` is an **orthodox band of groups** if it is a band of groups whose set of
 idempotents is closed under multiplication (equivalently, the fiber-identity map into `S` is a
 homomorphism). -/
+@[expose]
 def IsOrthodoxBandOfGroups (S : Type u) [Semigroup S] : Prop :=
   IsBandOfGroups S ∧ ∀ e f : S, e ∈ idempotents S → f ∈ idempotents S → e * f ∈ idempotents S
 
 /-- A semigroup `S` is a **semilattice of groups** if there exists a commutative band (semilattice)
 `B` and a semigroup homomorphism `φ : S →ₙ* B` whose fibers `φ ⁻¹' {b}` are subgroup sets of `S`. -/
+@[expose]
 def IsSemilatticeOfGroups (S : Type u) [Semigroup S] : Prop :=
   ∃ (B : Type u) (_ : CommSemigroup B) (φ : S →ₙ* B),
     IsBand B ∧ ∀ b : B, IsSubgroupSet (φ ⁻¹' {b})

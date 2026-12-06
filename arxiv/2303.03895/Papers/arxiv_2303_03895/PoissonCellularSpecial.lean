@@ -59,18 +59,19 @@ Poisson cellular networks under Frame Slotted ALOHA (FSA), proved under standard
   `cellularFullInvPrinted`, `cellular_full_inv_source_erratum_counterexample`: full-path-inversion
   (`ε = 1`) cellular average AoI and source-erratum counterexamples.
 
-## Source correspondence & errata
+## Source correspondence & Formalization Notes
 
-- `\label{equ:SA_ave}`, and the
-  unlabelled `F = 2` (Eq. (32)) and full-path-inversion (`ε = 1`, Eq. (34)) display equations in
-  Section V-B (lines 972–1034) of `arXiv:2303.03895v1`.
-- Specializing `\label{thm:Cellular_AveAoI}` at `ε = 0` retains the Voronoi factor `4 / 5` from
-  `gTheta`, whereas `\label{equ:NoPC_AveAoI}` omits `4 / 5` (matching `PoissonCellularApprox.lean`);
-  compared in `cellular_voronoi_vs_nearestBS_no_power_control_discrepancy`.
-- In the printed `ε = 1` display equation (lines 1030–1032), the denominators write `s ^ δ / θ`
-  instead of `1 / (θ * s ^ (α / 2))` (causing divergence to `⊤`) and the first exponential carries
-  `+ (4 / 5)` instead of `- (4 / 5)`; repaired in `cellular_full_inv_avg_aoi` and refuted in
-  `cellular_full_inv_source_erratum_counterexample`.
+- Section V-B.1 Eq. (30) (`FSA_final_1.tex` lines 972–978), Section V-B.2 Eq. (31)–(32)
+  (`FSA_final_1.tex` lines 985–997), and full-path-inversion (`ε = 1`) Section V-B.4 Eq. (34)
+  (`FSA_final_1.tex` lines 1029–1033) of `arXiv:2303.03895v1`.
+- Specializing Theorem 5 (`FSA_final_1.tex` lines 932–946) at `ε = 0` retains the Voronoi factor
+  `4 / 5` from `gTheta`, whereas Section V-B.3 Eq. (33) (`FSA_final_1.tex` lines 1007–1021) omits
+  `4 / 5` (matching `PoissonCellularApprox.lean`); compared in
+  `cellular_voronoi_vs_nearestBS_no_power_control_discrepancy`.
+- In the printed `ε = 1` display Eq. (34) (`FSA_final_1.tex` lines 1030–1032), the denominators
+  write `s ^ δ / θ` instead of `1 / (θ * s ^ (α / 2))` (causing divergence to `⊤`) and the first
+  exponential carries `+ (4 / 5)` instead of `- (4 / 5)`; repaired in `cellular_full_inv_avg_aoi`
+  and refuted in `cellular_full_inv_source_erratum_counterexample`.
 -/
 
 public section

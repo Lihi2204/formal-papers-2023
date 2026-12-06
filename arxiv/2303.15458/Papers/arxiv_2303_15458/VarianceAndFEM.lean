@@ -1,9 +1,9 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Nicolas L. Guidotti, Juan Acebrón, José
+   Adapted (AI-generated Lean 4 formalization) from: Nicolas L. Guidotti, Juan A. Acebrón, José
    Monteiro, "A Stochastic Method for Solving Time-Fractional Differential Equations",
-   arXiv:2303.15458, https://arxiv.org/abs/2303.15458, DOI:
+   arXiv:2303.15458v6, https://arxiv.org/abs/2303.15458, DOI:
    https://doi.org/10.1016/j.camwa.2024.02.020. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -26,20 +26,21 @@ import Mathlib.MeasureTheory.Integral.Prod
 # Fractional Poisson Mean Jump Count, Variance Asymptotics, and 3D FEM System
 
 Formalizes Sections 4.2 and 4.3 of Guidotti, Acebrón, and Monteiro, *A Stochastic Method for
-Solving Time-Fractional Differential Equations* (`arXiv:2303.15458`, `sections/results.tex:97-226`):
+Solving Time-Fractional Differential Equations* (`arXiv:2303.15458v6`,
+`sections/results.tex:99-228`):
 
-1. **Fractional Poisson jump-count mean** (`\label{eq:mean_num_states}`,
-   `sections/results.tex:103-107, 147`): `jumpCountProb`, `expectedJumpCount`, state-independence
+1. **Fractional Poisson jump-count mean** (Eq. (38),
+   `sections/results.tex:120-124, 164`): `jumpCountProb`, `expectedJumpCount`, state-independence
    and Laplace transform for constant negative diagonal generators, $\bar{n} = \lambda t^\alpha /
    \Gamma(\alpha + 1)$ (`expectedJumpCount_eq_const_diag`), and specialization to
    `diffusionMatrix m 1` (`expectedJumpCount_diffusionMatrix`).
 2. **2D return probability, digamma `xiApprox`, and Bernoulli variance**
-   (`\label{eq:variance_poisson}`, `sections/results.tex:97-128`): Stirling asymptotic for
+   (Eqs. (37)–(42), `sections/results.tex:99-145`): Stirling asymptotic for
    `walkReturnProb2D`, asymptotic of `noEventProb`, digamma sums, sharp logarithmic asymptotics
    and divergence witnesses for `xiApproxRepaired` and `xiApproxLiteral`, and concrete Bernoulli
    variance asymptotics for both `xiApproxRepaired` and `noEventProb`.
-3. **3D lumped-mass FEM system and Mittag-Leffler derivatives** (`\label{eq:fem}`,
-   `sections/results.tex:178-226`): mass inversion, Laplace-domain Caputo ODE for
+3. **3D lumped-mass FEM system and Mittag-Leffler derivatives** (Eqs. (45)–(47),
+   `sections/results.tex:179-228`): mass inversion, Laplace-domain Caputo ODE for
    `repairedFemSolution` with discrepancy witness against `literalFemSolution`, and Prabhakar /
    falling-factorial derivative series for $E_\alpha$.
 
@@ -64,19 +65,19 @@ Solving Time-Fractional Differential Equations* (`arXiv:2303.15458`, `sections/r
 
 ## Formalization Notes
 
-- `sections/results.tex:100`: prints $2n$ for $2^n$ (`literalReturnFormula_four_ne`,
+- `sections/results.tex:102`: Eq. (37) prints $2n$ for $2^n$ (`literalReturnFormula_four_ne`,
   `one_lt_literalReturnFormula_six`).
-- `sections/results.tex:109`: prints $E_\alpha(m^2 t^\alpha) > 1$ without the minus sign
+- `sections/results.tex:126`: prints $E_\alpha(m^2 t^\alpha) > 1$ without the minus sign
   (`one_lt_mittagLefflerOne_pos_arg`).
-- `sections/results.tex:122`: prints lower endpoint $\psi(5/2)$ instead of $\psi(3/2)$
+- `sections/results.tex:139`: Eq. (41) prints lower endpoint $\psi(5/2)$ instead of $\psi(3/2)$
   (`digamma_five_halves_sub_three_halves`).
-- `sections/results.tex:124-128`: states $\xi \sim [m^2 t^\alpha \Gamma(1 - \alpha)]^{-1}$ from
-  the digamma formula (36), omitting the $\frac{2}{\pi}\log m$ factor from
+- `sections/results.tex:141-145`: states $\xi \sim [m^2 t^\alpha \Gamma(1 - \alpha)]^{-1}$ from
+  Eq. (41), omitting the $\frac{2}{\pi}\log m$ factor from
   $\psi(3/2 + P_0^{-1}) \sim 2\log m$ (`not_tendsto_xiApproxRepaired_mul_scale_one`,
   `not_tendsto_xiApproxLiteral_mul_scale_one`, `tendsto_xiApproxRepaired_log_asymptotic`,
-  `tendsto_bernoulliOutcomeVariance_xiApprox_asymptotic`); the leading $P_0$ term obeys Eq. (37)
+  `tendsto_bernoulliOutcomeVariance_xiApprox_asymptotic`); the leading $P_0$ term obeys Eq. (42)
   (`tendsto_bernoulliOutcomeVariance_noEventProb_asymptotic`).
-- `sections/results.tex:186`: prints $E_\alpha$ instead of
+- `sections/results.tex:189`: Eq. (46) prints $E_\alpha$ instead of
   $E_{\alpha,\alpha}$ (`literalFemSolution_ne_repairedFemSolution_witness`).
 -/
 
@@ -94,22 +95,21 @@ section FractionalPoissonMean
 variable {n : Type*} [Fintype n] [DecidableEq n]
 
 /-- Probability $P_\eta(t) = \sum_j p_{ij}^{(\eta)}(t)$ that exactly $\eta$ jumps occur in
-$[0, t]$ starting from state $i$ (`sections/results.tex:103-107`). -/
+$[0, t]$ starting from state $i$ (`sections/results.tex:120-124`). -/
 noncomputable def jumpCountProb (α : ℝ) (A : Matrix n n ℝ) (η : ℕ) (t : ℝ) (i : n) : ℝ :=
   ∑ j : n, etaStepTransProb α A η t i j
 
 lemma jumpCountProb_def (α : ℝ) (A : Matrix n n ℝ) (η : ℕ) (t : ℝ) (i : n) :
     jumpCountProb α A η t i = ∑ j : n, etaStepTransProb α A η t i j := by rfl
 
-/-- Zero-jump probability $P_0(t) = E_\alpha(a_{ii} t^\alpha)$ (`sections/results.tex:109`). -/
+/-- Zero-jump probability $P_0(t) = E_\alpha(a_{ii} t^\alpha)$ (`sections/results.tex:126`). -/
 @[simp]
 theorem jumpCountProb_zero (α : ℝ) (A : Matrix n n ℝ) (t : ℝ) (i : n) :
     jumpCountProb α A 0 t i = mlSurvival α (A i i) t := by
   simp [jumpCountProb_def, etaStepTransProb_zero]
 
 /-- Expected number of jump events $\bar{n}(t) = \sum_{\eta=0}^\infty \eta P_\eta(t)$ in
-$[0, t]$ starting from state $i$ (`\label{eq:mean_num_states}`,
-`sections/results.tex:103-107`). -/
+$[0, t]$ starting from state $i$ (Eq. (38), `sections/results.tex:120-124`). -/
 noncomputable def expectedJumpCount (α : ℝ) (A : Matrix n n ℝ) (t : ℝ) (i : n) : ℝ :=
   ∑' η : ℕ, (η : ℝ) * jumpCountProb α A η t i
 
@@ -119,7 +119,7 @@ lemma expectedJumpCount_def (α : ℝ) (A : Matrix n n ℝ) (t : ℝ) (i : n) :
 /-- For a generator $\mat{A}$ with constant negative diagonal $a_{kk} = -\lambda < 0$ and
 non-zero off-diagonal rows, $P_\eta(t)$ is independent of the initial state $i$ and obeys the
 fractional Poisson convolution recursion $P_0(t) = E_\alpha(-\lambda t^\alpha)$ and
-$P_{\eta+1}(t) = \int_0^t f(s) P_\eta(t - s)\,ds$ (`sections/results.tex:103-107`). -/
+$P_{\eta+1}(t) = \int_0^t f(s) P_\eta(t - s)\,ds$ (`sections/results.tex:120-124`). -/
 theorem jumpCountProb_const_diag_indep {α lam : ℝ} (hα : α ∈ Ioc (0 : ℝ) 1) (hlam : 0 < lam)
     {A : Matrix n n ℝ} (hdiag : ∀ k : n, A k k = -lam) (hM : HasNonzeroOffDiag A) :
     (∀ η t (i₁ i₂ : n), jumpCountProb α A η t i₁ = jumpCountProb α A η t i₂) ∧
@@ -214,7 +214,7 @@ private lemma jumpCountProb_nonneg_le_one {α lam : ℝ} (hα : α ∈ Ioc (0 : 
 /-- Laplace transform of the $\eta$-jump probability for a constant-diagonal generator:
 $\mathscr{L}\{P_\eta\}(s) = \frac{s^{\alpha - 1}}{s^\alpha + \lambda}
 \left(\frac{\lambda}{s^\alpha + \lambda}\right)^\eta$ for all $s > 0$
-(`sections/results.tex:103-107`). -/
+(`sections/results.tex:120-124`). -/
 theorem realLaplaceTransform_jumpCountProb {α lam s : ℝ} (hα : α ∈ Ioc (0 : ℝ) 1) (hlam : 0 < lam)
     {A : Matrix n n ℝ} (hdiag : ∀ k : n, A k k = -lam) (hM : HasNonzeroOffDiag A) (hs : 0 < s)
     (η : ℕ) (i : n) :
@@ -265,7 +265,7 @@ private lemma jumpCountProb_le_geometric_exp {α lam : ℝ} (hα : α ∈ Ioc (0
 
 /-- Exact fractional Poisson mean jump count $\bar{n}(t) = \frac{\lambda t^\alpha}{\Gamma(\alpha +
 1)}$ for any generator $\mat{A}$ with constant negative diagonal $a_{kk} = -\lambda < 0$ and
-non-zero off-diagonal rows (`\label{eq:mean_num_states}`, `sections/results.tex:103-107`). -/
+non-zero off-diagonal rows (Eq. (38), `sections/results.tex:120-124`). -/
 theorem expectedJumpCount_eq_const_diag {α lam : ℝ} (hα : α ∈ Ioc (0 : ℝ) 1) (hlam : 0 < lam)
     {A : Matrix n n ℝ} (hdiag : ∀ k : n, A k k = -lam) (hM : HasNonzeroOffDiag A)
     {t : ℝ} (ht : 0 ≤ t) (i : n) :
@@ -406,7 +406,7 @@ theorem expectedJumpCount_eq_const_diag {α lam : ℝ} (hα : α ∈ Ioc (0 : �
 
 /-- Exact fractional Poisson mean jump count $\bar{n} = \frac{m^2 t^\alpha}{\Gamma(\alpha + 1)}$
 for the 2D unit-domain diffusion generator $\mat{A} = \frac{m^2}{4}\hat{\mat{L}}$ with $m \ge 2$
-(`\label{eq:mean_num_states}`, `sections/results.tex:105, 147`). -/
+(Eq. (38), `sections/results.tex:122, 164`). -/
 theorem expectedJumpCount_diffusionMatrix {α t : ℝ} (hα : α ∈ Ioc (0 : ℝ) 1) (ht : 0 ≤ t)
     {m : ℕ} (hm : 2 ≤ m) (p : Fin m × Fin m) :
     expectedJumpCount α (diffusionMatrix m 1) t p = (m : ℝ) ^ 2 * t ^ α / Real.Gamma (α + 1) :=
@@ -420,14 +420,14 @@ end FractionalPoissonMean
 section ReturnProbabilityAndVariance
 
 /-- Exact return probability $h_{2k} = \left(\binom{2k}{k} / 4^k\right)^2$ of a simple symmetric
-2D random walk after $2k$ steps (repaired form of `sections/results.tex:100`). -/
+2D random walk after $2k$ steps (repaired form of `sections/results.tex:102`). -/
 noncomputable def walkReturnProb2D (k : ℕ) : ℝ :=
   ((Nat.choose (2 * k) k : ℝ) / (4 : ℝ) ^ k) ^ 2
 
 lemma walkReturnProb2D_def (k : ℕ) :
     walkReturnProb2D k = ((Nat.choose (2 * k) k : ℝ) / (4 : ℝ) ^ k) ^ 2 := by rfl
 
-/-- Literal display formula $\left(\binom{n}{n/2} / (2n)\right)^2$ from `sections/results.tex:100`,
+/-- Literal display formula $\left(\binom{n}{n/2} / (2n)\right)^2$ from `sections/results.tex:102`,
 which prints $2n$ in place of $2^n$. -/
 noncomputable def literalReturnFormula (n : ℕ) : ℝ :=
   ((Nat.choose n (n / 2) : ℝ) / (2 * (n : ℝ))) ^ 2
@@ -436,7 +436,7 @@ lemma literalReturnFormula_def (n : ℕ) :
     literalReturnFormula n = ((Nat.choose n (n / 2) : ℝ) / (2 * (n : ℝ))) ^ 2 := by rfl
 
 /-- Discrepancy witness at $n = 4$ ($k = 2$): the literal formula gives $9/16$ while the true 2D
-random-walk return probability is $h_4 = 9/64$ (`sections/results.tex:100`). -/
+random-walk return probability is $h_4 = 9/64$ (`sections/results.tex:102`). -/
 theorem literalReturnFormula_four_ne :
     literalReturnFormula 4 = 9 / 16 ∧ walkReturnProb2D 2 = 9 / 64 ∧
       literalReturnFormula 4 ≠ walkReturnProb2D 2 := by
@@ -446,12 +446,12 @@ theorem literalReturnFormula_four_ne :
   exact ⟨h1, h2, by rw [h1, h2]; norm_num⟩
 
 /-- At $n = 6$, the literal formula evaluates to $25/9 > 1$, so it cannot be a probability
-(`sections/results.tex:100`). -/
+(`sections/results.tex:102`). -/
 theorem one_lt_literalReturnFormula_six : 1 < literalReturnFormula 6 := by
   rw [literalReturnFormula_def]; norm_num [Nat.choose]
 
 /-- Stirling asymptotic $h_{2k} \sim \frac{2}{\pi (2k + 1)}$ for the 2D simple symmetric random
-walk return probability (`sections/results.tex:103`). -/
+walk return probability (`sections/results.tex:120`). -/
 theorem tendsto_walkReturnProb2D_asymptotic :
     Tendsto (fun k : ℕ ↦ walkReturnProb2D k / (2 / (Real.pi * (2 * (k : ℝ) + 1))))
       atTop (𝓝 1) := by
@@ -509,7 +509,7 @@ theorem tendsto_walkReturnProb2D_asymptotic :
   field_simp [hk_pos.ne', Real.pi_ne_zero, (by positivity : 2 * (k : ℝ) + 1 ≠ 0)]
 
 /-- No-event probability $P_0 = E_\alpha(-m^2 t^\alpha)$ for the 2D unit-domain diffusion generator
-(repaired sign of `sections/results.tex:109`). -/
+(repaired sign of `sections/results.tex:126`). -/
 noncomputable def noEventProb (α t : ℝ) (m : ℕ) : ℝ :=
   Real.mittagLefflerOne α (-((m : ℝ) ^ 2 * t ^ α))
 
@@ -517,7 +517,7 @@ lemma noEventProb_def (α t : ℝ) (m : ℕ) :
     noEventProb α t m = Real.mittagLefflerOne α (-((m : ℝ) ^ 2 * t ^ α)) := by rfl
 
 /-- Asymptotic decay $P_0 = E_\alpha(-m^2 t^\alpha) \sim (m^2 t^\alpha \Gamma(1 - \alpha))^{-1}$
-of the Mittag-Leffler no-event probability as $m \to \infty$ (`sections/results.tex:124`). -/
+of the Mittag-Leffler no-event probability as $m \to \infty$ (`sections/results.tex:141`). -/
 theorem tendsto_noEventProb_asymptotic {α t : ℝ} (hα : α ∈ Ioo 0 1) (ht : 0 < t) :
     Tendsto
       (fun m : ℕ ↦ noEventProb α t m * ((m : ℝ) ^ 2 * t ^ α * Real.Gamma (1 - α)))
@@ -556,7 +556,7 @@ theorem tendsto_noEventProb_asymptotic {α t : ℝ} (hα : α ∈ Ioo 0 1) (ht :
   rw [Real.dist_eq]; exact lt_of_le_of_lt hdist hN_bound
 
 /-- Discrepancy witness for the positive-sign no-event expression $P_0 = E_\alpha(m^2 t^\alpha)$
-at `sections/results.tex:109`: for $\alpha > 0$, $m \ge 1$, and $t > 0$, $E_\alpha(m^2 t^\alpha) >
+at `sections/results.tex:126`: for $\alpha > 0$, $m \ge 1$, and $t > 0$, $E_\alpha(m^2 t^\alpha) >
 1$, so it cannot represent a probability. -/
 theorem one_lt_mittagLefflerOne_pos_arg {α t : ℝ} (hα : 0 < α) {m : ℕ} (hm : 1 ≤ m) (ht : 0 < t) :
     1 < Real.mittagLefflerOne α ((m : ℝ) ^ 2 * t ^ α) := by
@@ -572,7 +572,7 @@ theorem one_lt_mittagLefflerOne_pos_arg {α t : ℝ} (hα : 0 < α) {m : ℕ} (h
   linarith [div_pos hx_pos (Real.Gamma_pos_of_pos (by positivity : 0 < α + 1))]
 
 /-- Digamma difference equation $\sum_{k=0}^{N-1} (k + x)^{-1} = \psi(x + N) - \psi(x)$ for
-$x > 0$ (`sections/results.tex:120`). -/
+$x > 0$ (`sections/results.tex:137`). -/
 theorem sum_inv_add_eq_digamma_sub {x : ℝ} (hx : 0 < x) (N : ℕ) :
     ∑ k ∈ Finset.range N, ((k : ℝ) + x)⁻¹ = Real.digamma (x + N) - Real.digamma x := by
   have h := Real.digamma_apply_add_nat
@@ -582,7 +582,7 @@ theorem sum_inv_add_eq_digamma_sub {x : ℝ} (hx : 0 < x) (N : ℕ) :
   linarith
 
 /-- Exact harmonic sum of the asymptotic return probabilities in terms of the digamma function
-(`sections/results.tex:120-122`). -/
+(`sections/results.tex:137-139`). -/
 theorem sum_asympReturnProb_eq_digamma (N : ℕ) :
     ∑ k ∈ Finset.Icc 1 N, (2 / (Real.pi * (2 * (k : ℝ) + 1))) =
       (Real.digamma (3 / 2 + N) - Real.digamma (3 / 2)) / Real.pi := by
@@ -605,7 +605,7 @@ theorem sum_asympReturnProb_eq_digamma (N : ℕ) :
   rw [hshift, sum_inv_add_eq_digamma_sub (by norm_num : (0 : ℝ) < 3 / 2) N]
 
 /-- Exact shift $\psi(5/2) - \psi(3/2) = 2/3$ relative to the lower endpoint $\psi(5/2)$ printed
-in `sections/results.tex:122`. -/
+in `sections/results.tex:139`. -/
 theorem digamma_five_halves_sub_three_halves :
     Real.digamma (5 / 2) - Real.digamma (3 / 2) = 2 / 3 := by
   have h := Real.digamma_apply_add_one
@@ -614,7 +614,7 @@ theorem digamma_five_halves_sub_three_halves :
 
 /-- Repaired digamma return-probability approximation
 $\xi_{\mathrm{rep}} = P_0 + \frac{P_0}{\pi}\bigl[\psi(3/2 + P_0^{-1}) - \psi(3/2)\bigr]$
-(`sections/results.tex:122`). -/
+(`sections/results.tex:139`). -/
 noncomputable def xiApproxRepaired (α t : ℝ) (m : ℕ) : ℝ :=
   noEventProb α t m +
     (noEventProb α t m / Real.pi) *
@@ -628,7 +628,7 @@ lemma xiApproxRepaired_def (α t : ℝ) (m : ℕ) :
 
 /-- Literal digamma return-probability approximation
 $\xi_{\mathrm{lit}} = P_0 + \frac{P_0}{\pi}\bigl[\psi(3/2 + P_0^{-1}) - \psi(5/2)\bigr]$
-as printed in `sections/results.tex:122`. -/
+as printed in `sections/results.tex:139`. -/
 noncomputable def xiApproxLiteral (α t : ℝ) (m : ℕ) : ℝ :=
   noEventProb α t m +
     (noEventProb α t m / Real.pi) *
@@ -751,7 +751,7 @@ private lemma not_tendsto_nhds_one_of_tendsto_atTop {f : ℕ → ℝ} (htop : Te
 
 /-- Sharp logarithmic asymptotic
 $\xi_{\mathrm{rep}}(m) \sim \frac{2 \log m}{\pi m^2 t^\alpha \Gamma(1 - \alpha)}$ of the repaired
-digamma formula (`sections/results.tex:122-124`). -/
+digamma formula (`sections/results.tex:139-141`). -/
 theorem tendsto_xiApproxRepaired_log_asymptotic {α t : ℝ} (hα : α ∈ Ioo (0 : ℝ) 1) (ht : 0 < t) :
     Tendsto (fun m : ℕ ↦ xiApproxRepaired α t m /
         (2 * Real.log (m : ℝ) / (Real.pi * (m : ℝ) ^ 2 * t ^ α * Real.Gamma (1 - α))))
@@ -760,7 +760,7 @@ theorem tendsto_xiApproxRepaired_log_asymptotic {α t : ℝ} (hα : α ∈ Ioo (
 
 /-- Sharp logarithmic asymptotic
 $\xi_{\mathrm{lit}}(m) \sim \frac{2 \log m}{\pi m^2 t^\alpha \Gamma(1 - \alpha)}$ of the literal
-digamma formula from `sections/results.tex:122`. -/
+digamma formula from `sections/results.tex:139`. -/
 theorem tendsto_xiApproxLiteral_log_asymptotic {α t : ℝ} (hα : α ∈ Ioo (0 : ℝ) 1) (ht : 0 < t) :
     Tendsto (fun m : ℕ ↦ xiApproxLiteral α t m /
         (2 * Real.log (m : ℝ) / (Real.pi * (m : ℝ) ^ 2 * t ^ α * Real.Gamma (1 - α))))
@@ -768,13 +768,13 @@ theorem tendsto_xiApproxLiteral_log_asymptotic {α t : ℝ} (hα : α ∈ Ioo (0
   tendsto_xiGeneral_log_asymptotic hα ht (Real.digamma (5 / 2))
 
 /-- Divergence of $\xi_{\mathrm{rep}}(m) \cdot m^2 t^\alpha \Gamma(1 - \alpha) \to +\infty$ due to
-the $\frac{2}{\pi} \log m$ factor from $\psi(3/2 + P_0^{-1})$ (`sections/results.tex:124`). -/
+the $\frac{2}{\pi} \log m$ factor from $\psi(3/2 + P_0^{-1})$ (`sections/results.tex:141`). -/
 theorem tendsto_xiApproxRepaired_mul_scale_atTop {α t : ℝ} (hα : α ∈ Ioo (0 : ℝ) 1) (ht : 0 < t) :
     Tendsto (fun m : ℕ ↦ xiApproxRepaired α t m * ((m : ℝ) ^ 2 * t ^ α * Real.Gamma (1 - α)))
       atTop atTop :=
   tendsto_xiGeneral_mul_scale_atTop hα ht (Real.digamma (3 / 2))
 
-/-- Discrepancy witness for `sections/results.tex:124`: `xiApproxRepaired` does not satisfy
+/-- Discrepancy witness for `sections/results.tex:141`: `xiApproxRepaired` does not satisfy
 $\xi \sim [m^2 t^\alpha \Gamma(1 - \alpha)]^{-1}$. -/
 theorem not_tendsto_xiApproxRepaired_mul_scale_one {α t : ℝ} (hα : α ∈ Ioo (0 : ℝ) 1)
     (ht : 0 < t) :
@@ -783,13 +783,13 @@ theorem not_tendsto_xiApproxRepaired_mul_scale_one {α t : ℝ} (hα : α ∈ Io
   not_tendsto_nhds_one_of_tendsto_atTop (tendsto_xiApproxRepaired_mul_scale_atTop hα ht)
 
 /-- Divergence of $\xi_{\mathrm{lit}}(m) \cdot m^2 t^\alpha \Gamma(1 - \alpha) \to +\infty$ due to
-the $\frac{2}{\pi} \log m$ factor from $\psi(3/2 + P_0^{-1})$ (`sections/results.tex:124`). -/
+the $\frac{2}{\pi} \log m$ factor from $\psi(3/2 + P_0^{-1})$ (`sections/results.tex:141`). -/
 theorem tendsto_xiApproxLiteral_mul_scale_atTop {α t : ℝ} (hα : α ∈ Ioo (0 : ℝ) 1) (ht : 0 < t) :
     Tendsto (fun m : ℕ ↦ xiApproxLiteral α t m * ((m : ℝ) ^ 2 * t ^ α * Real.Gamma (1 - α)))
       atTop atTop :=
   tendsto_xiGeneral_mul_scale_atTop hα ht (Real.digamma (5 / 2))
 
-/-- Discrepancy witness for `sections/results.tex:124`: `xiApproxLiteral` does not satisfy
+/-- Discrepancy witness for `sections/results.tex:141`: `xiApproxLiteral` does not satisfy
 $\xi \sim [m^2 t^\alpha \Gamma(1 - \alpha)]^{-1}$. -/
 theorem not_tendsto_xiApproxLiteral_mul_scale_one {α t : ℝ} (hα : α ∈ Ioo (0 : ℝ) 1)
     (ht : 0 < t) :
@@ -799,7 +799,7 @@ theorem not_tendsto_xiApproxLiteral_mul_scale_one {α t : ℝ} (hα : α ∈ Ioo
 
 /-- Variance $\sigma^2 = (c m^2)^2 \xi (1 - \xi)$ of the two-valued Monte Carlo outcome taking
 value $c m^2$ with probability $\xi$ and $0$ with probability $1 - \xi$
-(`sections/results.tex:97, 126`). -/
+(`sections/results.tex:99, 143`). -/
 def bernoulliOutcomeVariance (c : ℝ) (m : ℕ) (ξ : ℝ) : ℝ :=
   (c * (m : ℝ) ^ 2) ^ 2 * ξ * (1 - ξ)
 
@@ -807,7 +807,7 @@ lemma bernoulliOutcomeVariance_def (c : ℝ) (m : ℕ) (ξ : ℝ) :
     bernoulliOutcomeVariance c m ξ = (c * (m : ℝ) ^ 2) ^ 2 * ξ * (1 - ξ) := by rfl
 
 /-- Elementary identity $\mathbb{E}[X^2] - (\mathbb{E}[X])^2 = (c m^2)^2 \xi (1 - \xi)$ for the
-two-point outcome (`sections/results.tex:97`). -/
+two-point outcome (`sections/results.tex:99`). -/
 theorem bernoulliOutcomeVariance_eq_secondMoment_sub_sq_mean (c : ℝ) (m : ℕ) (ξ : ℝ) :
     ξ * (c * (m : ℝ) ^ 2) ^ 2 - (ξ * (c * (m : ℝ) ^ 2)) ^ 2 =
       bernoulliOutcomeVariance c m ξ := by
@@ -815,7 +815,7 @@ theorem bernoulliOutcomeVariance_eq_secondMoment_sub_sq_mean (c : ℝ) (m : ℕ)
 
 /-- Sharp asymptotic variance scaling
 $\sigma^2 \sim \frac{2 c^2 m^2 \log m}{\pi t^\alpha \Gamma(1 - \alpha)}$ for the explicit digamma
-return-probability formula `xiApproxRepaired` (`sections/results.tex:122-128`). -/
+return-probability formula `xiApproxRepaired` (`sections/results.tex:139-145`). -/
 theorem tendsto_bernoulliOutcomeVariance_xiApprox_asymptotic {α t c : ℝ} (hα : α ∈ Ioo (0 : ℝ) 1)
     (ht : 0 < t) (hc : c ≠ 0) :
     Tendsto (fun m : ℕ ↦ bernoulliOutcomeVariance c m (xiApproxRepaired α t m) /
@@ -863,7 +863,7 @@ theorem tendsto_bernoulliOutcomeVariance_xiApprox_asymptotic {α t c : ℝ} (hα
   field_simp [hc, Real.pi_ne_zero, hm_ne, htα_pos.ne', hG_pos.ne', hlogm_ne]
 
 /-- Asymptotic variance scaling $\sigma^2 \sim c^2 m^2 \frac{t^{-\alpha}}{\Gamma(1 - \alpha)}$ of
-`\label{eq:variance_poisson}` (`sections/results.tex:126`) for the leading no-event probability
+Eq. (42) (`sections/results.tex:143`) for the leading no-event probability
 $P_0 = E_\alpha(-m^2 t^\alpha)$. -/
 theorem tendsto_bernoulliOutcomeVariance_noEventProb_asymptotic {α t c : ℝ}
     (hα : α ∈ Ioo (0 : ℝ) 1) (ht : 0 < t) (hc : c ≠ 0) :
@@ -900,7 +900,7 @@ variable {n : Type*} [Fintype n] [DecidableEq n]
 
 /-- Equivalence of the lumped-mass FEM system $\mat{B} D_t^\alpha \vec{u} = \mat{K} \vec{u} +
 \vec{h}$ with $D_t^\alpha \vec{u} = (\mat{B}^{-1}\mat{K})\vec{u} + \mat{B}^{-1}\vec{h}$ for any
-invertible mass matrix $\mat{B}$ (`\label{eq:fem}`, `sections/results.tex:178-188`). -/
+invertible mass matrix $\mat{B}$ (Eq. (45), `sections/results.tex:179-191`). -/
 theorem fem_lumped_system_iff {B : Matrix n n ℝ} (hB : IsUnit B.det) (K : Matrix n n ℝ)
     (du u h : n → ℝ) :
     B.mulVec du = K.mulVec u + h ↔ du = (B⁻¹ * K).mulVec u + B⁻¹.mulVec h := by
@@ -912,7 +912,7 @@ theorem fem_lumped_system_iff {B : Matrix n n ℝ} (hB : IsUnit B.det) (K : Matr
       Matrix.mul_nonsing_inv _ hB, Matrix.one_mul, Matrix.one_mulVec]
 
 /-- Specialization of `fem_lumped_system_iff` to a lumped diagonal mass matrix
-$\mat{B} = \mathrm{diag}(b_1, \dots, b_n)$ with $b_i \ne 0$ (`sections/results.tex:178-180`). -/
+$\mat{B} = \mathrm{diag}(b_1, \dots, b_n)$ with $b_i \ne 0$ (`sections/results.tex:179-183`). -/
 theorem fem_diagonal_mass_system_iff {b : n → ℝ} (hb : ∀ i, b i ≠ 0) (K : Matrix n n ℝ)
     (du u h : n → ℝ) :
     (Matrix.diagonal b).mulVec du = K.mulVec u + h ↔
@@ -924,8 +924,8 @@ theorem fem_diagonal_mass_system_iff {b : n → ℝ} (hb : ∀ i, b i ≠ 0) (K 
     K du u h
 
 /-- Repaired inhomogeneous FEM Duhamel formula using the two-parameter Mittag-Leffler matrix
-kernel $E_{\alpha,\alpha}(\mat{A}(t - s)^\alpha)$ (repaired form of `\label{eq:fem_solution}`,
-`sections/results.tex:186`). -/
+kernel $E_{\alpha,\alpha}(\mat{A}(t - s)^\alpha)$ (repaired form of Eq. (46),
+`sections/results.tex:189`). -/
 noncomputable def repairedFemSolution (α : ℝ) (A : Matrix n n ℝ) (u₀ v : n → ℝ) (t : ℝ) :
     n → ℝ :=
   (NormedSpace.mittagLefflerOne α (t ^ α • A)).mulVec u₀ +
@@ -945,7 +945,7 @@ lemma repairedFemSolution_apply (α : ℝ) (A : Matrix n n ℝ) (u₀ v : n → 
         ∫ s in Ioc 0 t, (t - s) ^ (α - 1) *
           ((NormedSpace.mittagLeffler α α ((t - s) ^ α • A)).mulVec v i) := by rfl
 
-/-- Literal inhomogeneous FEM formula from `\label{eq:fem_solution}` (`sections/results.tex:186`),
+/-- Literal inhomogeneous FEM formula from Eq. (46) (`sections/results.tex:189`),
 which prints the one-parameter kernel $E_\alpha$ instead of $E_{\alpha,\alpha}$. -/
 noncomputable def literalFemSolution (α : ℝ) (A : Matrix n n ℝ) (u₀ v : n → ℝ) (t : ℝ) :
     n → ℝ :=
@@ -967,7 +967,7 @@ lemma literalFemSolution_apply (α : ℝ) (A : Matrix n n ℝ) (u₀ v : n → �
           ((NormedSpace.mittagLefflerOne α ((t - s) ^ α • A)).mulVec v i) := by rfl
 
 /-- Under zero forcing $\vec{v} = 0$ ($\vec{h} = 0$), the FEM Duhamel formula reduces to the
-homogeneous Mittag-Leffler solution (`sections/results.tex:188`). -/
+homogeneous Mittag-Leffler solution (`sections/results.tex:191`). -/
 theorem repairedFemSolution_zero_forcing (α : ℝ) (A : Matrix n n ℝ) (u₀ : n → ℝ) (t : ℝ) :
     repairedFemSolution α A u₀ 0 t = fractionalRateSolution α A u₀ t := by
   ext i; simp [repairedFemSolution_apply, fractionalRateSolution_apply]
@@ -1195,7 +1195,7 @@ private lemma realLaplaceTransform_duhamel_of_integrable {s : ℝ} (hs : 0 < s) 
 /-- Exact Laplace-domain Caputo ODE identity
 $(s^\alpha \mat{I} - \mat{A}) \hat{\vec{u}}(s) = s^{\alpha - 1} \vec{u}_0 + s^{-1} \vec{v}$
 verified for `repairedFemSolution` at all sufficiently large $s > 0$
-(`\label{eq:fem_solution}`, `sections/results.tex:178-188`). -/
+(Eq. (46), `sections/results.tex:179-191`). -/
 theorem realLaplaceTransform_repairedFemSolution {α s : ℝ} (hα : 0 < α) (hs : 0 < s)
     (A : Matrix n n ℝ) (hMs : 1 + ∑ p : n, ∑ q : n, |A p q| < s ^ α) (u₀ v : n → ℝ) :
     ((s ^ α • (1 : Matrix n n ℝ) - A).mulVec
@@ -1279,7 +1279,7 @@ theorem realLaplaceTransform_repairedFemSolution {α s : ℝ} (hα : 0 < α) (hs
   rw [hU_eq, Matrix.mulVec_add, Matrix.mulVec_smul, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec,
     Matrix.mul_smul, hN_inv, Matrix.smul_mulVec, Matrix.one_mulVec, Matrix.one_mulVec]
 
-/-- Concrete discrepancy witness for `\label{eq:fem_solution}` (`sections/results.tex:186`):
+/-- Concrete discrepancy witness for Eq. (46) (`sections/results.tex:189`):
 for $n = 1$, $\alpha = 1/2$, $\mat{A} = 0$, $\vec{u}_0 = 0$, $\vec{v} = (1)$, and $t = 1$, the
 literal $E_\alpha$ kernel evaluates to $2$, whereas the repaired $E_{\alpha,\alpha}$ kernel
 evaluates to $2 / \sqrt{\pi} \ne 2$. -/
@@ -1343,7 +1343,7 @@ private lemma ascPochhammer_cast_mul_factorial {R : Type*} [CommSemiring R] (m k
   simpa only [Nat.cast_mul, hcast] using hR
 
 /-- Closed form $\frac{d^k}{dz^k} E_\alpha(z) = k! \, E_{\alpha, \alpha k + 1}^{k + 1}(z)$ in
-terms of the complex Prabhakar function (`sections/results.tex:224`). -/
+terms of the complex Prabhakar function (Eq. (47), `sections/results.tex:225-228`). -/
 theorem iteratedDeriv_complex_mittagLefflerOne {α : ℂ} (hα : 0 < α.re) (k : ℕ) (z : ℂ) :
     iteratedDeriv k (Complex.mittagLefflerOne α) z =
       (k.factorial : ℂ) * Complex.prabhakar α (α * (k : ℂ) + 1) ((k : ℂ) + 1) z := by
@@ -1359,8 +1359,8 @@ theorem iteratedDeriv_complex_mittagLefflerOne {α : ℂ} (hα : 0 < α.re) (k :
 
 /-- Power-series expansion
 $\frac{d^k}{dz^k} E_\alpha(z) = \sum_{m=0}^\infty \frac{(m + k)_k}{\Gamma(\alpha(m + k) + 1)} z^m$
-of the $k$-th complex derivative of $E_\alpha$ (`\label{eq:ml_derivative}`,
-`sections/results.tex:224`). -/
+of the $k$-th complex derivative of $E_\alpha$ (Eq. (47),
+`sections/results.tex:225-228`). -/
 theorem hasSum_iteratedDeriv_complex_mittagLefflerOne {α : ℂ} (hα : 0 < α.re) (k : ℕ) (z : ℂ) :
     HasSum
       (fun m : ℕ ↦
@@ -1379,7 +1379,7 @@ theorem hasSum_iteratedDeriv_complex_mittagLefflerOne {α : ℂ} (hα : 0 < α.r
   rw [h1, ascPochhammer_cast_mul_factorial, mul_div_mul_right _ _ hm_ne]
 
 /-- Closed form $\frac{d^k}{dx^k} E_\alpha(x) = k! \, E_{\alpha, \alpha k + 1}^{k + 1}(x)$ in
-terms of the real Prabhakar function (`sections/results.tex:224`). -/
+terms of the real Prabhakar function (Eq. (47), `sections/results.tex:225-228`). -/
 theorem iteratedDeriv_real_mittagLefflerOne {α : ℝ} (hα : 0 < α) (k : ℕ) (x : ℝ) :
     iteratedDeriv k (Real.mittagLefflerOne α) x =
       (k.factorial : ℝ) * Real.prabhakar α (α * (k : ℝ) + 1) ((k : ℝ) + 1) x := by
@@ -1395,8 +1395,8 @@ theorem iteratedDeriv_real_mittagLefflerOne {α : ℝ} (hα : 0 < α) (k : ℕ) 
 
 /-- Power-series expansion
 $\frac{d^k}{dx^k} E_\alpha(x) = \sum_{m=0}^\infty \frac{(m + k)_k}{\Gamma(\alpha(m + k) + 1)} x^m$
-of the $k$-th real derivative of $E_\alpha$ (`\label{eq:ml_derivative}`,
-`sections/results.tex:224`). -/
+of the $k$-th real derivative of $E_\alpha$ (Eq. (47),
+`sections/results.tex:225-228`). -/
 theorem hasSum_iteratedDeriv_real_mittagLefflerOne {α : ℝ} (hα : 0 < α) (k : ℕ) (x : ℝ) :
     HasSum
       (fun m : ℕ ↦

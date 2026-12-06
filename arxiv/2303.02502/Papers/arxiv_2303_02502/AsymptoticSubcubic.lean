@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Félix del Teso, María Medina, Pablo Ochoa,
    "Higher-order asymptotic expansions and finite difference schemes for the fractional
-   p-Laplacian", arXiv:2303.02502, https://arxiv.org/abs/2303.02502, DOI:
+   p-Laplacian", arXiv:2303.02502v1, https://arxiv.org/abs/2303.02502, DOI:
    https://doi.org/10.1007/s00208-023-02748-x. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -47,11 +47,11 @@ finite-dimensional real inner product space `E`.
 ## Source correspondence
 
 * `2023-03-04-OrdersMVP.tex` (`arXiv:2303.02502v1`):
-  * `\label{Approx p greater 2}`, `\label{teo_p23}`:
+  * Lemma 3.8 (lines 957–962), Lemma 3.9 (lines 985–992), and Theorem 3.10 (lines 1014–1024):
     `exists_abs_symmSecondDiffPLap_sub_hessian_le_of_two_le_three`,
     `exists_abs_symmSecondDiffPLap_sub_hessian_cone_le_of_two_lt_three`,
     `asympExp_pv_and_local_error_le_of_two_lt_three_noncrit`.
-  * `\label{approx p 1 2}`, `\label{teo_p12}`:
+  * Lemma 3.11 (lines 1038–1047) and Theorem 3.12 (lines 1073–1083):
     `exists_abs_symmSecondDiffPLap_sub_hessian_le_of_one_lt_two`,
     `asympExp_pv_and_local_error_le_of_one_lt_two`.
 
@@ -60,7 +60,7 @@ finite-dimensional real inner product space `E`.
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

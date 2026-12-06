@@ -43,7 +43,7 @@ finiteness of `α`-discounted expected rewards for all randomized history-depend
 ## Source correspondence
 
 * `mdp-arxiv.tex` (`arXiv:2309.03752v1`), Section 2.1
-  (`\label{S:Defs}`, lines 201–284): `poissonBirthMeasure`,
+  (lines 201–284): `poissonBirthMeasure`,
   `poissonBDGKernel`, `isMarkovKernel_poissonBDGKernel`, `lintegral_sum_poissonBDGKernel`,
   `lintegral_card_poissonBDGKernel`, `integral_sum_poissonBDGKernel`,
   `lintegral_card_trajLaw_poissonBDGKernel_le`, `poissonEnnrealPolicyValue_le`,

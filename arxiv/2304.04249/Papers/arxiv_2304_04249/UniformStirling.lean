@@ -51,14 +51,14 @@ row derivations and multi-site witnesses live in `Papers.arxiv_2304_04249.Unifor
 ## Source correspondence
 
 - `manuscript_arXiv.tex` (`arXiv:2304.04249v1`, lines 461–937):
-  Section 3.1 (–, Tables 3–7). Table 2's row derivations
-  (Section 3, –, lines 398–457) are formalized in
+  Section 3.1 (Eqs. (25)–(37), Tables 3–7). Table 2's row derivations
+  (Section 3, Eqs. (22)–(24), lines 398–457) are formalized in
   `Papers.arxiv_2304_04249.UniformMoments`.
 
 ## Formalization Notes
 
-- Equations – (lines 604–609) and
-  – (lines 704–711) in `arXiv:2304.04249v1` pull $\mathbf{E} s_i$
+- Equations (30)–(31) (lines 604–609) and
+  Equations (34)–(35) (lines 704–711) in `arXiv:2304.04249v1` pull $\mathbf{E} s_i$
   (resp. $\mathbf{E} s_i^2$ and $\mathbf{E} s_i \mathbf{E} s_j$) outside
   $\mathbf{E}[s_1^{l_1} \cdots s_N^{l_N} s_i]$ (resp.
   $\mathbf{E}[s_1^{l_1} \cdots s_N^{l_N} s_i^2]$ and
@@ -68,11 +68,11 @@ row derivations and multi-site witnesses live in `Papers.arxiv_2304_04249.Unifor
   `integral_uniform_weightedNumerator_mul_pow_eq_multinomial` and
   `integral_uniform_weightedNumerator_sq_mul_pow_eq_multinomial`, and the explicit counterexample
   `literal_eq_p25_p26_p29_p30_counterexample` lives in
-  `Papers.arxiv_2304_04249.UniformMoments`. The subsequent derivations ,
-  , , and  merge powers correctly.
+  `Papers.arxiv_2304_04249.UniformMoments`. The subsequent derivations in Eqs. (32),
+  (33), (36), and (37) merge powers correctly.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2304_04249
 
@@ -963,7 +963,7 @@ noncomputable def uniformDenomPowCoeff (N l m : ℕ) : ℝ :=
 /-- Definitional equation for `uniformDenomPowCoeff`. -/
 theorem uniformDenomPowCoeff_def (N l m : ℕ) :
     uniformDenomPowCoeff N l m =
-      (1 / (N : ℝ) ^ l) * (Nat.stirlingSecond l m : ℝ) * (N.descFactorial m : ℝ) := rfl
+      (1 / (N : ℝ) ^ l) * (Nat.stirlingSecond l m : ℝ) * (N.descFactorial m : ℝ) := by rfl
 
 /-- Factorial-quotient representation of `uniformDenomPowCoeff` for $m \le N$. -/
 theorem uniformDenomPowCoeff_eq_factorial_div {N l m : ℕ} (hmN : m ≤ N) :
@@ -980,7 +980,7 @@ noncomputable def uniformNumDenomCoeff (N l m : ℕ) : ℝ :=
 /-- Definitional equation for `uniformNumDenomCoeff`. -/
 theorem uniformNumDenomCoeff_def (N l m : ℕ) :
     uniformNumDenomCoeff N l m = (1 / (N : ℝ) ^ (l + 1)) * (Nat.stirlingSecond (l + 1) m : ℝ) *
-      ((N - 1).descFactorial (m - 1) : ℝ) := rfl
+      ((N - 1).descFactorial (m - 1) : ℝ) := by rfl
 
 /-- Factorial-quotient representation of `uniformNumDenomCoeff` for $1 \le m \le N$. -/
 theorem uniformNumDenomCoeff_eq_factorial_div {N l m : ℕ} (hm1 : 1 ≤ m) (hmN : m ≤ N) :
@@ -998,7 +998,7 @@ noncomputable def uniformDiagCoeff (N l m : ℕ) : ℝ :=
 /-- Definitional equation for `uniformDiagCoeff`. -/
 theorem uniformDiagCoeff_def (N l m : ℕ) :
     uniformDiagCoeff N l m = (1 / (N : ℝ) ^ (l + 2)) * (Nat.stirlingSecond (l + 1) m : ℝ) *
-      ((N - 1).descFactorial (m - 1) : ℝ) := rfl
+      ((N - 1).descFactorial (m - 1) : ℝ) := by rfl
 
 /-- Factorial-quotient representation of `uniformDiagCoeff` for $1 \le m \le N$. -/
 theorem uniformDiagCoeff_eq_factorial_div {N l m : ℕ} (hm1 : 1 ≤ m) (hmN : m ≤ N) :
@@ -1018,7 +1018,7 @@ noncomputable def uniformOffDiagCoeff (N l m : ℕ) : ℝ :=
 theorem uniformOffDiagCoeff_def (N l m : ℕ) :
     uniformOffDiagCoeff N l m = (1 / (N : ℝ) ^ (l + 2)) *
       ((Nat.stirlingSecond (l + 2) m : ℝ) - (Nat.stirlingSecond (l + 1) m : ℝ)) *
-      ((N - 2).descFactorial (m - 2) : ℝ) := rfl
+      ((N - 2).descFactorial (m - 2) : ℝ) := by rfl
 
 /-- `uniformOffDiagCoeff N l 0 = 0`. -/
 @[simp, grind =] theorem uniformOffDiagCoeff_zero (N l : ℕ) : uniformOffDiagCoeff N l 0 = 0 := by

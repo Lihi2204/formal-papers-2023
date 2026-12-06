@@ -18,6 +18,7 @@ import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Data.Set.Finite.Lattice
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Linter.Style
 import Mathlib.Tactic.NormNum
 
 /-!
@@ -1142,5 +1143,13 @@ theorem corollary8_counterexample :
 end BinaryGlobalOptima
 
 end BinaryOptimalityZeroRHS
+
+attribute [nolint defsWithUnderscore]
+  IsGlobalMin
+  IsGlobalMax
+  posObjSet
+  negObjSet
+  minCandidateVec
+  maxCandidateVec
 
 end Papers.arxiv_2309_12185

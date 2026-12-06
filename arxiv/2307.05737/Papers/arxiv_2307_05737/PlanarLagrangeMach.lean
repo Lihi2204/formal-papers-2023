@@ -55,16 +55,15 @@ weighted balancing condition from the D'Alembert-Lagrange virtual-work principle
 ## Source correspondence
 
 * `main.tex` (`arXiv:2307.05737v1`), Section 2 (lines 117–190):
-  geometric definitions (`A_{0', j}`, `A_{0', ij}`, `c_{i, j}`), Theorem 1
-  (`\label{DalembertLagrangeMachR2}` / `\label{sumweightedunitvectors}`), equations and, and
-  Corollary 1 (Lagrange-Mach three-weight construction).
+  geometric definitions (`A_{0', j}`, `A_{0', ij}`, `c_{i, j}`), Theorem 1 (`main.tex:142–147`),
+  Eqs. (2.1)–(2.3), and Corollary 1 (Lagrange-Mach three-weight construction, `main.tex:186–189`).
 
 ## Formalization Notes
 
 * In `main.tex:137, 165–180`, defining `α_{j0i}` as an unoriented angle in `(0, π)` makes
-  `sin α_{j0i} ≥ 0`, so equation, `∑ i, b i * sin α_{j0i} = 0`, fails on the
+  `sin α_{j0i} ≥ 0`, so Eq. (2.3), `∑ i, b i * sin α_{j0i} = 0`, fails on the
   equilateral triangle equilibrium (`equilateral_unoriented_sum_sin_ne_zero`). Replacing
-  unoriented angles with oriented angles in `Real.Angle` repairs angle addition and equation;
+  unoriented angles with oriented angles in `Real.Angle` repairs angle addition and Eq. (2.3);
   Theorem 1 itself holds unconditionally (`dalembertLagrangeMach_planar`).
 * In `main.tex:155`, the virtual-work sum contains a typographical index `δ ξ_i` for `δ ξ_j`.
 -/
@@ -85,6 +84,7 @@ section VirtualStep
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- Virtual displacement of `A₀` by signed distance `δ` toward `Aⱼ` along the ray `A₀ Aⱼ`. -/
+@[nolint defsWithUnderscore]
 def virtualStep (A₀ Aⱼ : E) (δ : ℝ) : E :=
   A₀ + δ • unitVec A₀ Aⱼ
 
@@ -130,6 +130,7 @@ section OrthogonalProjection
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 /-- Orthogonal projection of a point `P` onto the line through `A₀` and `Aᵢ`. -/
+@[nolint defsWithUnderscore]
 def orthProjOntoLine (A₀ Aᵢ P : E) : E :=
   A₀ + ⟪P - A₀, unitVec A₀ Aᵢ⟫ • unitVec A₀ Aᵢ
 
@@ -226,6 +227,7 @@ theorem orthProjOntoLine_virtualStep_mem_union {A₀ Aᵢ Aⱼ : E} {δ : ℝ}
 `-cos(angle (Aⱼ - A₀) (reflectPoint A₀ Aᵢ - A₀))` if the orthogonal projection of
 `virtualStep A₀ Aⱼ δ` onto line `A₀ Aᵢ` falls on `[A₀, reflectPoint A₀ Aᵢ]`, and
 `cos(angle (Aⱼ - A₀) (Aᵢ - A₀))` otherwise. -/
+@[nolint defsWithUnderscore]
 def planarProjCoeff (A₀ Aᵢ Aⱼ : E) (δ : ℝ) : ℝ :=
   @ite ℝ (orthProjOntoLine A₀ Aᵢ (virtualStep A₀ Aⱼ δ) ∈ segment ℝ A₀ (reflectPoint A₀ Aᵢ))
     (Classical.propDecidable _)
@@ -460,6 +462,7 @@ local instance instFactFinrankEuclideanSpaceFin2 :
   fact_finrank_euclideanSpace_fin2
 
 /-- The standard orientation of the Euclidean plane `EuclideanSpace ℝ (Fin 2)`. -/
+@[nolint defsWithUnderscore]
 def planarOrientation : Orientation ℝ (EuclideanSpace ℝ (Fin 2)) (Fin 2) :=
   (EuclideanSpace.basisFun (Fin 2) ℝ).toBasis.orientation
 
@@ -469,6 +472,7 @@ theorem planarOrientation_def :
   rw [planarOrientation]
 
 /-- Oriented angle in `EuclideanSpace ℝ (Fin 2)` from ray `A₀ Aᵢ` to ray `A₀ Aⱼ`. -/
+@[nolint defsWithUnderscore]
 def planarOangle (A₀ Aᵢ Aⱼ : EuclideanSpace ℝ (Fin 2)) : Real.Angle :=
   planarOrientation.oangle (Aᵢ - A₀) (Aⱼ - A₀)
 
@@ -573,6 +577,7 @@ theorem lagrangeMach_planar_unweighted_three {m : ℕ} (hm : 3 ≤ m) {b : Fin m
 
 /-- Three unit-circle vertices forming an equilateral triangle around the origin in
 `EuclideanSpace ℝ (Fin 2)` at polar angles `0`, `2π / 3`, and `4π / 3`. -/
+@[nolint defsWithUnderscore]
 def equilateralVertices (i : Fin 3) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![Real.cos (2 * (i : ℝ) * π / 3), Real.sin (2 * (i : ℝ) * π / 3)]
 
@@ -700,7 +705,7 @@ theorem equilateral_nonvacuity_witness :
 On the equilateral triangle equilibrium `equilateralVertices` around `A₀ = 0` with equal unit
 weights `b i = 1`, interpreting `α_{00i}` as the unoriented angle `InnerProductGeometry.angle`
 in `[0, π]` yields `∑ i : Fin 3, (1 : ℝ) * Real.sin (angle (A 0 - 0) (A i - 0)) = √3 ≠ 0`,
-refuting equation unless oriented angles (`Real.Angle`) are used. -/
+refuting Eq. (2.3) unless oriented angles (`Real.Angle`) are used. -/
 theorem equilateral_unoriented_sum_sin_ne_zero :
     ∑ i : Fin 3,
       (1 : ℝ) * Real.sin (angle (equilateralVertices 0 - 0) (equilateralVertices i - 0)) ≠ 0 := by

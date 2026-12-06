@@ -47,7 +47,7 @@ uniform cardinality and reward packing bounds for `arXiv:2309.03752v1` (Section 
 ## Source correspondence
 
 - `mdp-arxiv.tex` (`arXiv:2309.03752v1`), Section 3.1
-  (`\label{S:bounds}`, lines 528–539, 564–576, 683, 690–697): `IsHardCoreMarkedSet`,
+  (lines 528–539, 564–576, 683, 690–697): `IsHardCoreMarkedSet`,
   `HardCorePattern`, `standardBorelSpace_hardCorePattern`, `HardCorePattern.actions`,
   `HardCorePattern.exists_measurable_argmax_actions`,
   `HardCorePattern.exists_measurable_argmax_actions_real`, `hardCoreMarkReward`, `unionBall`,
@@ -58,7 +58,7 @@ uniform cardinality and reward packing bounds for `arXiv:2309.03752v1` (Section 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -73,6 +73,7 @@ open scoped ENNReal NNReal Topology
 /-- A subset `s ⊆ Plane × Mark K` is a hard-core marked set on `W` if all spatial locations lie in
 `W` and every pair of distinct marked points has spatial Euclidean distance strictly greater than
 `K`. -/
+@[expose]
 def IsHardCoreMarkedSet (W : Set Plane) (K : ℝ) (s : Set (Plane × Mark K)) : Prop :=
   s ⊆ W ×ˢ Set.univ ∧ ∀ ⦃p₁⦄, p₁ ∈ s → ∀ ⦃p₂⦄, p₂ ∈ s → p₁ ≠ p₂ → K < dist p₁.1 p₂.1
 
@@ -82,7 +83,7 @@ theorem isHardCoreMarkedSet_def (W : Set Plane) (K : ℝ) (s : Set (Plane × Mar
       (s ⊆ W ×ˢ Set.univ ∧
         ∀ ⦃p₁⦄, p₁ ∈ s → ∀ ⦃p₂⦄, p₂ ∈ s → p₁ ≠ p₂ → K < dist p₁.1 p₂.1) := (rfl)
 
-@[simp, grind =]
+@[grind =]
 theorem isHardCoreMarkedSet_iff {W : Set Plane} {K : ℝ} {s : Set (Plane × Mark K)} :
     IsHardCoreMarkedSet W K s ↔
       s ⊆ W ×ˢ Set.univ ∧ ∀ ⦃p₁⦄, p₁ ∈ s → ∀ ⦃p₂⦄, p₂ ∈ s → p₁ ≠ p₂ → K < dist p₁.1 p₂.1 :=
@@ -210,17 +211,18 @@ instance instStandardBorelSpaceHardCorePattern (W : Set Plane) [Fact (IsCompact 
 namespace HardCorePattern
 
 /-- Inclusion of `HardCorePattern W K` into `SimpleMarkedPattern W K` when `0 ≤ K`. -/
+@[expose]
 def toSimple {W : Set Plane} {K : ℝ} (hK : 0 ≤ K) (x : HardCorePattern W K) :
     SimpleMarkedPattern W K :=
   ⟨x.cfg, x.isHardCoreMarked.isSimpleMarkedSet hK⟩
 
 /-- Defining equation for `HardCorePattern.toSimple`. -/
 theorem toSimple_def {W : Set Plane} {K : ℝ} (hK : 0 ≤ K) (x : HardCorePattern W K) :
-    x.toSimple hK = ⟨x.cfg, x.isHardCoreMarked.isSimpleMarkedSet hK⟩ := (rfl)
+    x.toSimple hK = ⟨x.cfg, x.isHardCoreMarked.isSimpleMarkedSet hK⟩ := rfl
 
 @[simp, grind =]
 theorem cfg_toSimple {W : Set Plane} {K : ℝ} (hK : 0 ≤ K) (x : HardCorePattern W K) :
-    (x.toSimple hK).cfg = x.cfg := (rfl)
+    (x.toSimple hK).cfg = x.cfg := rfl
 
 /-- Injectivity of `HardCorePattern.toSimple`. -/
 theorem toSimple_injective {W : Set Plane} {K : ℝ} (hK : 0 ≤ K) :
@@ -247,13 +249,14 @@ theorem finite_pts {W : Set Plane} {K : ℝ} (hW : IsCompact W) (x : HardCorePat
     (subset_inter Subset.rfl x.isHardCoreMarked.1)
 
 /-- Conversion of a hard-core pattern on compact `W` to a `Finset (Plane × Mark K)`. -/
+@[expose]
 def toFinset {W : Set Plane} {K : ℝ} (hW : IsCompact W) (x : HardCorePattern W K) :
     Finset (Plane × Mark K) :=
   (x.finite_pts hW).toFinset
 
 /-- Defining equation for `HardCorePattern.toFinset`. -/
 theorem toFinset_def {W : Set Plane} {K : ℝ} (hW : IsCompact W) (x : HardCorePattern W K) :
-    x.toFinset hW = (x.finite_pts hW).toFinset := (rfl)
+    x.toFinset hW = (x.finite_pts hW).toFinset := rfl
 
 @[simp, grind =]
 theorem mem_toFinset {W : Set Plane} {K : ℝ} (hW : IsCompact W) (x : HardCorePattern W K)
@@ -268,9 +271,10 @@ theorem coe_toFinset {W : Set Plane} {K : ℝ} (hW : IsCompact W) (x : HardCoreP
 @[simp, grind =]
 theorem toFinset_toSimple {W : Set Plane} {K : ℝ} (hW : IsCompact W) (hK : 0 ≤ K)
     (x : HardCorePattern W K) : (x.toSimple hK).toFinset hW = x.toFinset hW := by
-  ext p; simp
+  ext p; rw [SimpleMarkedPattern.mem_toFinset, mem_toFinset (x := x)]; rfl
 
 /-- Construction of a `HardCorePattern W K` from a finite set satisfying `IsHardCoreMarkedSet`. -/
+@[expose]
 def ofFinset {W : Set Plane} {K : ℝ} (s : Finset (Plane × Mark K))
     (hs : IsHardCoreMarkedSet W K (s : Set (Plane × Mark K))) : HardCorePattern W K :=
   ⟨⟨(s : Set (Plane × Mark K)), IsLocallyFiniteSet.of_finite s.finite_toSet⟩, hs⟩
@@ -279,12 +283,12 @@ def ofFinset {W : Set Plane} {K : ℝ} (s : Finset (Plane × Mark K))
 theorem ofFinset_def {W : Set Plane} {K : ℝ} (s : Finset (Plane × Mark K))
     (hs : IsHardCoreMarkedSet W K (s : Set (Plane × Mark K))) :
     ofFinset s hs =
-      ⟨⟨(s : Set (Plane × Mark K)), IsLocallyFiniteSet.of_finite s.finite_toSet⟩, hs⟩ := (rfl)
+      ⟨⟨(s : Set (Plane × Mark K)), IsLocallyFiniteSet.of_finite s.finite_toSet⟩, hs⟩ := rfl
 
 @[simp, grind =]
 theorem pts_ofFinset {W : Set Plane} {K : ℝ} (s : Finset (Plane × Mark K))
     (hs : IsHardCoreMarkedSet W K (s : Set (Plane × Mark K))) :
-    (ofFinset s hs).cfg.pts = (s : Set (Plane × Mark K)) := (rfl)
+    (ofFinset s hs).cfg.pts = (s : Set (Plane × Mark K)) := rfl
 
 @[simp, grind =]
 theorem toFinset_ofFinset {W : Set Plane} {K : ℝ} (hW : IsCompact W)
@@ -293,21 +297,22 @@ theorem toFinset_ofFinset {W : Set Plane} {K : ℝ} (hW : IsCompact W)
   ext p; simp
 
 /-- Point count `n(x) = x.cfg.pts.ncard` of a hard-core pattern. -/
+@[expose]
 def card {W : Set Plane} {K : ℝ} (x : HardCorePattern W K) : ℕ :=
   x.cfg.pts.ncard
 
 /-- Defining equation for `HardCorePattern.card`. -/
 theorem card_def {W : Set Plane} {K : ℝ} (x : HardCorePattern W K) :
-    x.card = x.cfg.pts.ncard := (rfl)
+    x.card = x.cfg.pts.ncard := rfl
 
 @[simp, grind =]
 theorem card_toFinset {W : Set Plane} {K : ℝ} (hW : IsCompact W) (x : HardCorePattern W K) :
     (x.toFinset hW).card = x.card := by
-  rw [← Set.ncard_coe_finset, coe_toFinset, card_def]
+  rw [← Set.ncard_coe_finset, coe_toFinset hW x, card_def x]
 
 @[simp, grind =]
 theorem card_toSimple {W : Set Plane} {K : ℝ} (hK : 0 ≤ K) (x : HardCorePattern W K) :
-    (x.toSimple hK).card = x.card := (rfl)
+    (x.toSimple hK).card = x.card := rfl
 
 /-- Measurability of `HardCorePattern.card`. -/
 @[fun_prop]
@@ -319,30 +324,32 @@ theorem measurable_card {W : Set Plane} {K : ℝ} :
   exact (measurable_ncard_inter_pointConfig MeasurableSet.univ).comp measurable_cfg
 
 /-- Empty hard-core pattern `∅ ∈ 𝒳_K`. -/
+@[expose]
 def empty {W : Set Plane} {K : ℝ} : HardCorePattern W K :=
-  ⟨PointConfig.empty, by simp⟩
+  ⟨PointConfig.empty, by simp [isHardCoreMarkedSet_iff]⟩
 
 /-- Defining equation for `HardCorePattern.empty`. -/
 theorem empty_def {W : Set Plane} {K : ℝ} :
-    (empty : HardCorePattern W K) = ⟨PointConfig.empty, by simp⟩ := (rfl)
+    (HardCorePattern.empty : HardCorePattern W K) =
+      ⟨PointConfig.empty, by simp [isHardCoreMarkedSet_iff]⟩ := rfl
 
 @[simp, grind =]
 theorem cfg_empty {W : Set Plane} {K : ℝ} :
-    (empty : HardCorePattern W K).cfg = PointConfig.empty := (rfl)
+    (HardCorePattern.empty : HardCorePattern W K).cfg = PointConfig.empty := rfl
 
 @[simp, grind =]
 theorem toFinset_empty {W : Set Plane} {K : ℝ} (hW : IsCompact W) :
-    (empty : HardCorePattern W K).toFinset hW = ∅ := by
+    (HardCorePattern.empty : HardCorePattern W K).toFinset hW = ∅ := by
   ext p; simp
 
 @[simp, grind =]
 theorem card_empty {W : Set Plane} {K : ℝ} :
-    (empty : HardCorePattern W K).card = 0 := by
+    (HardCorePattern.empty : HardCorePattern W K).card = 0 := by
   simp [card_def]
 
 @[simp, grind =]
 theorem toSimple_empty {W : Set Plane} {K : ℝ} (hK : 0 ≤ K) :
-    (empty : HardCorePattern W K).toSimple hK = SimpleMarkedPattern.empty := (rfl)
+    (HardCorePattern.empty : HardCorePattern W K).toSimple hK = SimpleMarkedPattern.empty := rfl
 
 /-- `HardCorePattern W K` is inhabited by `empty`. -/
 instance instInhabited (W : Set Plane) (K : ℝ) : Inhabited (HardCorePattern W K) := ⟨empty⟩
@@ -365,9 +372,10 @@ theorem toFinset_subset_iff_le {W : Set Plane} {K : ℝ} (hW : IsCompact W)
   rw [← Finset.coe_subset, coe_toFinset, coe_toFinset, le_iff_subset]
 
 theorem empty_le {W : Set Plane} {K : ℝ} (x : HardCorePattern W K) : empty ≤ x := by
-  simp
+  rw [le_iff_subset (y := x)]; simp
 
 /-- Finite action space `A(x) = {y ∈ 𝒳_K | y ⊆ x}` of all sub-patterns of `x ∈ 𝒳_K`. -/
+@[expose]
 def actions {W : Set Plane} {K : ℝ} (hW : IsCompact W) (x : HardCorePattern W K) :
     Finset (HardCorePattern W K) :=
   (x.toFinset hW).powerset.attach.map
@@ -380,7 +388,7 @@ theorem actions_def {W : Set Plane} {K : ℝ} (hW : IsCompact W) (x : HardCorePa
     x.actions hW = (x.toFinset hW).powerset.attach.map
       ⟨fun t ↦ ofFinset t.1 (x.isHardCoreMarked.subset
         ((Finset.coe_subset.mpr (Finset.mem_powerset.mp t.2)).trans (coe_toFinset hW x).le)),
-       fun _ _ h ↦ Subtype.ext (Finset.coe_injective (congrArg (fun z ↦ z.cfg.pts) h))⟩ := (rfl)
+       fun _ _ h ↦ Subtype.ext (Finset.coe_injective (congrArg (fun z ↦ z.cfg.pts) h))⟩ := rfl
 
 @[simp, grind =]
 theorem mem_actions_iff {W : Set Plane} {K : ℝ} (hW : IsCompact W)
@@ -399,7 +407,7 @@ theorem empty_mem_actions {W : Set Plane} {K : ℝ} (hW : IsCompact W)
 
 theorem self_mem_actions {W : Set Plane} {K : ℝ} (hW : IsCompact W)
     (x : HardCorePattern W K) : x ∈ x.actions hW :=
-  (mem_actions_iff hW).mpr le_rfl
+  (mem_actions_iff hW (x := x) (a := x)).mpr le_rfl
 
 /-- Nonemptiness of the finite action set `A(x)` in `𝒳_K`. -/
 theorem actions_nonempty {W : Set Plane} {K : ℝ} (hW : IsCompact W)
@@ -410,6 +418,7 @@ theorem actions_nonempty {W : Set Plane} {K : ℝ} (hW : IsCompact W)
 
 /-- Sub-pattern of `x : HardCorePattern W K` selected by `mask : Fin m → Bool` along the
 strictly sorted enumeration of `x` when `x.cfg` has `m` points (returning `empty` otherwise). -/
+@[expose]
 def subOfMask {W : Set Plane} {K : ℝ} (m : ℕ) (mask : Fin m → Bool)
     (x : HardCorePattern W K) : HardCorePattern W K :=
   let _ := Classical.propDecidable
@@ -508,6 +517,7 @@ end HardCorePattern
 /-! ### 3. Hard-core reward, exclusion union `U_K(a)`, and uniform packing bounds -/
 
 /-- Stationary mark-sum reward `r(x, a)` on `HardCorePattern W K`. -/
+@[expose]
 def hardCoreMarkReward {W : Set Plane} {K : ℝ} (hW : IsCompact W) (R : ℝ)
     (x a : HardCorePattern W K) : ℝ := by
   classical
@@ -531,13 +541,13 @@ theorem hardCoreMarkReward_eq_markReward_toSimple {W : Set Plane} {K : ℝ} (hW 
 @[simp, grind =]
 theorem hardCoreMarkReward_self {W : Set Plane} {K : ℝ} (hW : IsCompact W) (R : ℝ)
     (x : HardCorePattern W K) : hardCoreMarkReward hW R x x = 0 := by
-  rw [hardCoreMarkReward_def]; simp
+  rw [hardCoreMarkReward_def hW R x x]; simp
 
 @[simp, grind =]
 theorem hardCoreMarkReward_empty_right {W : Set Plane} {K : ℝ} (hW : IsCompact W) (R : ℝ)
     (x : HardCorePattern W K) :
     hardCoreMarkReward hW R x HardCorePattern.empty = R * ∑ p ∈ x.toFinset hW, (p.2 : ℝ) := by
-  rw [hardCoreMarkReward_def]; simp
+  rw [hardCoreMarkReward_def hW R x]; simp
 
 /-- Nonnegativity of `hardCoreMarkReward` when `0 ≤ R`. -/
 theorem hardCoreMarkReward_nonneg {W : Set Plane} {K : ℝ} (hW : IsCompact W) {R : ℝ}
@@ -560,14 +570,15 @@ theorem measurable_hardCoreMarkReward {W : Set Plane} {K : ℝ} (hW : IsCompact 
 
 /-- Closed-ball exclusion union `U_K(a) = ⋃_{p ∈ a} closedBall p.1 K` around the retained points
 of `a : HardCorePattern W K`. -/
+@[expose]
 def unionBall {W : Set Plane} (hW : IsCompact W) (K : ℝ) (a : HardCorePattern W K) : Set Plane :=
   ⋃ p ∈ a.toFinset hW, Metric.closedBall p.1 K
 
 /-- Defining equation for `unionBall`. -/
 theorem unionBall_def {W : Set Plane} (hW : IsCompact W) (K : ℝ) (a : HardCorePattern W K) :
-    unionBall hW K a = ⋃ p ∈ a.toFinset hW, Metric.closedBall p.1 K := (rfl)
+    unionBall hW K a = ⋃ p ∈ a.toFinset hW, Metric.closedBall p.1 K := rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_unionBall_iff {W : Set Plane} (hW : IsCompact W) {K : ℝ} {a : HardCorePattern W K}
     {w : Plane} : w ∈ unionBall hW K a ↔ ∃ p ∈ a.cfg.pts, dist w p.1 ≤ K := by
   simp [unionBall_def, Metric.mem_closedBall]

@@ -5,17 +5,27 @@ Authors: The Formal Papers contributors
 -/
 module
 
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Sergii Favorov, "Generalized Fourier
+   quasicrystals and almost periodic sets", arXiv:2308.07585v1,
+   https://arxiv.org/abs/2308.07585. Public domain dedication under CC0 1.0
+   (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
+   https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
+   Lean 4; no endorsement by the original authors is implied. See README.md.
+-/
+
 public import Papers.arxiv_2308_07585.SmallFreq
 
 import Papers.arxiv_2308_07585.MeasureAP
 import Mathlib.Analysis.Calculus.SmoothSeries
+import Mathlib.Analysis.Complex.CauchyIntegral
 import Mathlib.Analysis.Normed.Group.Tannery
 
 /-!
 # Almost Periodicity of `F(z) = e^{g(z)} f(z)`
 
-Formalization of Theorem 2 (`\label{T2}`, `main.tex:451-523`) from Section 3 of S. Yu. Favorov,
-*"Generalized Fourier quasicrystals and almost periodic sets"* (`arXiv:2308.07585`):
+Formalization of Theorem 2 (`main.tex:451-523`) from Section 3 of S. Yu. Favorov,
+*"Generalized Fourier quasicrystals and almost periodic sets"* (`arXiv:2308.07585v1`):
 
 1. **Substrip uniform bounds (`canonicalEntireAP_substrip_bound`)**:
    `F(z) = e^{g(z)} f(z)` is uniformly bounded on every closed horizontal substrip `[α, β]` of
@@ -32,8 +42,8 @@ Formalization of Theorem 2 (`\label{T2}`, `main.tex:451-523`) from Section 3 of 
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2308.07585`, `\eqref{F}`,
-  `\eqref{g}`): Theorem 2.
+* `main.tex` (`arXiv:2308.07585v1`, Equations (19)–(20), `main.tex:453,457`):
+  Theorem 2 (`main.tex:451-460`).
 -/
 
 open Filter MeasureTheory Metric Set
@@ -649,7 +659,7 @@ private lemma canonicalEntireAP_line_one_isBohrAlmostPeriodic {a : ℤ → ℝ} 
 
 public section
 
-/-- **Theorem 2 (`\label{T2}`, almost periodic entire function with zero set `A`):** for every
+/-- **Theorem 2 (`main.tex:445`, almost periodic entire function with zero set `A`):** for every
 monotone almost periodic multiset `a : ℤ → ℝ` (`0 ∉ A`) whose counting measure `μ_A` has
 pure-point tempered Fourier transform `∑_{γ ∈ Γ} b_γ δ_γ`, `F(z) = e^{g(z)} f(z)` is an entire
 almost periodic function on `ℂ` whose zeros are precisely `{a_n : n ∈ ℤ}` with exact analytic

@@ -63,13 +63,13 @@ All results are proved under standard Lean axioms (`propext`, `Classical.choice`
 ## Source correspondence
 
 Corresponds to Section 4 (`eq:secondLegendreTransform` through `eq:mybeta-2-at-mya-1-is-0`,
-incorporating the Case-1 repairs for `alphaOfBeta` at L510 and for
+incorporating the repairs for `alphaOfBeta` at L510 and for
 `eq:second-inverse-derivative-11` and `eq:mybeta-2`) and Appendix A (`eq:inverseSecondDerivative4`
 through `eq:BSEfinalfinal`) of `Paper.tex` (arXiv:2305.16050v1).
 
 ## Formalization Notes
 
-See `README.md#formalization-notes` for the Case-1 repairs to `eq:alphaBetaSubstitution`
+See `README.md#formalization-notes` for the repairs to `eq:alphaBetaSubstitution`
 prose (L510), `eq:second-inverse-derivative-11`, and `eq:mybeta-2`.
 -/
 

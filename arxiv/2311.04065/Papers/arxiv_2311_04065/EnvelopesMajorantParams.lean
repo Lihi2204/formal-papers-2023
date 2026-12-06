@@ -8,13 +8,13 @@ warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifica
 statements and proofs translated and formalized in Lean 4; no endorsement by the original author is
 implied. See README.md. -/
 
-public import Papers.arxiv_2311_04065.DeformedODE
-public import Papers.arxiv_2311_04065.ExactSolutions
 public import Papers.arxiv_2311_04065.Residue
-public import Papers.arxiv_2311_04065.Transcendental
 public import Papers.arxiv_2311_04065.EnvelopesMajorantIterates
-public import Papers.arxiv_2311_04065.EnvelopesMajorantBounds
 import Mathlib.Tactic.FieldSimp
+import Papers.arxiv_2311_04065.DeformedODE
+import Papers.arxiv_2311_04065.ExactSolutions
+import Papers.arxiv_2311_04065.Transcendental
+import Papers.arxiv_2311_04065.EnvelopesMajorantBounds
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring

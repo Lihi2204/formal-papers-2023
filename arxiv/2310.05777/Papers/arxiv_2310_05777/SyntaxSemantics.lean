@@ -46,7 +46,7 @@ Unknowable Truths* (`arXiv:2310.05777v1`):
 ## Source correspondence
 
 - `Unknown_Truths_and_Unknowable_Truths.tex`
-  (`\label{sec.language}`, lines 153–214):
+  (Section 2, *Syntax and Semantics*, lines 153–214):
   - Definition 1 (lines 156–170): `Formula`, `Formula.imp`, `Formula.or`, `Formula.iff`,
     `Formula.bot`, `Formula.top`, `Formula.unknown`, `Formula.diaAnnounce`, `Formula.IsEL`,
     `Formula.IsPAL`.
@@ -61,7 +61,7 @@ Unknowable Truths* (`arXiv:2310.05777v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2310_05777
 
@@ -87,11 +87,14 @@ inductive Formula (P : Type u) (I : Type v) : Type (max u v)
   | unknowable (i : I) (φ : Formula P I) : Formula P I
   deriving DecidableEq
 
+attribute [nolint defsWithUnderscore] instDecidableEqFormula instDecidableEqFormula.decEq
+
 namespace Formula
 
 variable {P : Type u} {I : Type v}
 
 /-- Default formula `var default` when `P` is inhabited. -/
+@[nolint defsWithUnderscore]
 instance instInhabited [Inhabited P] : Inhabited (Formula P I) := ⟨var default⟩
 
 /-- `Formula P I` is nontrivial whenever `P` is nonempty. -/
@@ -100,12 +103,14 @@ instance instNontrivial [Nonempty P] : Nontrivial (Formula P I) :=
   ⟨⟨var p, (var p).neg, by rintro ⟨⟩⟩⟩
 
 /-- Material implication $\varphi \to \psi := \neg(\varphi \land \neg\psi)$. -/
+@[expose, nolint defsWithUnderscore]
 def imp (φ ψ : Formula P I) : Formula P I := (φ.and ψ.neg).neg
 
 /-- Definitional expansion of `Formula.imp`. -/
 lemma imp_def (φ ψ : Formula P I) : φ.imp ψ = (φ.and ψ.neg).neg := rfl
 
 /-- Disjunction $\varphi \lor \psi := \neg(\neg\varphi \land \neg\psi)$. -/
+@[expose, nolint defsWithUnderscore]
 def or (φ ψ : Formula P I) : Formula P I := (φ.neg.and ψ.neg).neg
 
 /-- Definitional expansion of `Formula.or`. -/
@@ -113,18 +118,21 @@ lemma or_def (φ ψ : Formula P I) : φ.or ψ = (φ.neg.and ψ.neg).neg := rfl
 
 /-- Material biconditional $\varphi \leftrightarrow \psi :=
 (\varphi \to \psi) \land (\psi \to \varphi)$. -/
+@[expose, nolint defsWithUnderscore]
 def iff (φ ψ : Formula P I) : Formula P I := (φ.imp ψ).and (ψ.imp φ)
 
 /-- Definitional expansion of `Formula.iff`. -/
 lemma iff_def (φ ψ : Formula P I) : φ.iff ψ = (φ.imp ψ).and (ψ.imp φ) := rfl
 
 /-- Falsum $\bot := p_0 \land \neg p_0$ over an inhabited variable type `P`. -/
+@[expose, nolint defsWithUnderscore]
 def bot [Inhabited P] : Formula P I := (var default).and (var default).neg
 
 /-- Definitional expansion of `Formula.bot`. -/
 lemma bot_def [Inhabited P] : (bot : Formula P I) = (var default).and (var default).neg := rfl
 
 /-- Verum $\top := \neg \bot$ over an inhabited variable type `P`. -/
+@[expose, nolint defsWithUnderscore]
 def top [Inhabited P] : Formula P I := bot.neg
 
 /-- Definitional expansion of `Formula.top`. -/
@@ -132,6 +140,7 @@ lemma top_def [Inhabited P] : (top : Formula P I) = (bot : Formula P I).neg := r
 
 /-- Unknown-truth abbreviation $\bullet_i \varphi := \varphi \land \neg \textit{K}_i \varphi$
 ("$\varphi$ is an unknown truth for agent $i$"). -/
+@[expose, nolint defsWithUnderscore]
 def unknown (i : I) (φ : Formula P I) : Formula P I := φ.and (know i φ).neg
 
 /-- Definitional expansion of `Formula.unknown`. -/
@@ -139,18 +148,21 @@ lemma unknown_def (i : I) (φ : Formula P I) : φ.unknown i = φ.and (know i φ)
 
 /-- Dual public announcement abbreviation $\langle \psi \rangle \varphi :=
 \neg [\psi]\neg \varphi$. -/
+@[expose, nolint defsWithUnderscore]
 def diaAnnounce (ψ φ : Formula P I) : Formula P I := (announce ψ φ.neg).neg
 
 /-- Definitional expansion of `Formula.diaAnnounce`. -/
 lemma diaAnnounce_def (ψ φ : Formula P I) : diaAnnounce ψ φ = (announce ψ φ.neg).neg := rfl
 
 /-- Epistemic possibility abbreviation $\Diamond_i \varphi := \neg \textit{K}_i \neg \varphi$. -/
+@[expose, nolint defsWithUnderscore]
 def poss (i : I) (φ : Formula P I) : Formula P I := (know i φ.neg).neg
 
 /-- Definitional expansion of `Formula.poss`. -/
 lemma poss_def (i : I) (φ : Formula P I) : φ.poss i = (know i φ.neg).neg := rfl
 
 /-- Leftmost propositional variable occurring in a formula $\varphi \in \mathbf{LUT}$. -/
+@[expose, nolint defsWithUnderscore]
 def firstVar : Formula P I → P
   | .var p => p
   | .neg φ => φ.firstVar
@@ -161,6 +173,7 @@ def firstVar : Formula P I → P
 
 /-- Formula-specific verum $p_\varphi \to p_\varphi \in \mathbf{EL}$, allowing any formula $\varphi$
 to supply an $\mathbf{EL}$-tautology without requiring an external `[Inhabited P]` instance. -/
+@[expose, nolint defsWithUnderscore]
 def verumOf (φ : Formula P I) : Formula P I :=
   (var φ.firstVar).imp (var φ.firstVar)
 
@@ -169,6 +182,7 @@ lemma verumOf_def (φ : Formula P I) : φ.verumOf = (var φ.firstVar).imp (var �
 
 /-- Predicate cutting out the epistemic logic sublanguage $\mathbf{EL}$ (formulas without
 $[\psi]\varphi$ and without $U_i \varphi$). -/
+@[expose, nolint defsWithUnderscore]
 def IsEL : Formula P I → Prop
   | .var _ => True
   | .neg φ => φ.IsEL
@@ -220,6 +234,7 @@ lemma isEL_def (φ : Formula P I) :
 
 /-- Predicate cutting out the public announcement logic sublanguage $\mathbf{PAL}$ (formulas
 without $U_i \varphi$). -/
+@[expose, nolint defsWithUnderscore]
 def IsPAL : Formula P I → Prop
   | .var _ => True
   | .neg φ => φ.IsPAL
@@ -317,9 +332,12 @@ structure Frame (S : Type w) (I : Type v) where
 
 namespace Frame
 
+attribute [nolint defsWithUnderscore] states rel
+
 variable {S : Type w} {I : Type v}
 
 /-- A frame is reflexive if every $R_i$ is reflexive on `F.states`. -/
+@[expose, nolint defsWithUnderscore]
 def IsReflexive (F : Frame S I) : Prop :=
   ∀ i : I, ∀ s ∈ F.states, (s, s) ∈ F.rel i
 
@@ -331,6 +349,7 @@ lemma isReflexive_def (F : Frame S I) :
     F.IsReflexive ↔ ∀ i : I, ∀ s ∈ F.states, (s, s) ∈ F.rel i := Iff.rfl
 
 /-- A frame is transitive if every $R_i$ is transitive on `F.states`. -/
+@[expose, nolint defsWithUnderscore]
 def IsTransitive (F : Frame S I) : Prop :=
   ∀ i : I, ∀ s ∈ F.states, ∀ t ∈ F.states, ∀ u ∈ F.states,
     (s, t) ∈ F.rel i → (t, u) ∈ F.rel i → (s, u) ∈ F.rel i
@@ -346,6 +365,7 @@ lemma isTransitive_def (F : Frame S I) :
 
 /-- A frame is Euclidean if for every agent $i$ and $s, t, u \in F.\mathrm{states}$,
 $s R_i t$ and $s R_i u$ imply $t R_i u$. -/
+@[expose, nolint defsWithUnderscore]
 def IsEuclidean (F : Frame S I) : Prop :=
   ∀ i : I, ∀ s ∈ F.states, ∀ t ∈ F.states, ∀ u ∈ F.states,
     (s, t) ∈ F.rel i → (s, u) ∈ F.rel i → (t, u) ∈ F.rel i
@@ -360,6 +380,7 @@ lemma isEuclidean_def (F : Frame S I) :
       (s, t) ∈ F.rel i → (s, u) ∈ F.rel i → (t, u) ∈ F.rel i := Iff.rfl
 
 /-- Restriction of a frame `F` to a state subset `U ⊆ S`. -/
+@[expose, nolint defsWithUnderscore]
 def restrictStates (F : Frame S I) (U : Set S) : Frame S I where
   states := F.states ∩ U
   rel := F.rel
@@ -400,9 +421,12 @@ structure Model (S : Type w) (P : Type u) (I : Type v) extends Frame S I where
 
 namespace Model
 
+attribute [nolint defsWithUnderscore] val
+
 variable {S : Type w} {P : Type u} {I : Type v}
 
 /-- A model is reflexive if its underlying frame is reflexive. -/
+@[expose, nolint defsWithUnderscore]
 def IsReflexive (M : Model S P I) : Prop := M.toFrame.IsReflexive
 
 /-- Definitional expansion of `Model.IsReflexive`. -/
@@ -412,6 +436,7 @@ lemma isReflexive_def (M : Model S P I) : M.IsReflexive = M.toFrame.IsReflexive 
     M.IsReflexive ↔ ∀ i : I, ∀ s ∈ M.states, (s, s) ∈ M.rel i := Iff.rfl
 
 /-- A model is transitive if its underlying frame is transitive. -/
+@[expose, nolint defsWithUnderscore]
 def IsTransitive (M : Model S P I) : Prop := M.toFrame.IsTransitive
 
 /-- Definitional expansion of `Model.IsTransitive`. -/
@@ -422,6 +447,7 @@ lemma isTransitive_def (M : Model S P I) : M.IsTransitive = M.toFrame.IsTransiti
       (s, t) ∈ M.rel i → (t, u) ∈ M.rel i → (s, u) ∈ M.rel i := Iff.rfl
 
 /-- A model is Euclidean if its underlying frame is Euclidean. -/
+@[expose, nolint defsWithUnderscore]
 def IsEuclidean (M : Model S P I) : Prop := M.toFrame.IsEuclidean
 
 /-- Definitional expansion of `Model.IsEuclidean`. -/
@@ -432,6 +458,7 @@ lemma isEuclidean_def (M : Model S P I) : M.IsEuclidean = M.toFrame.IsEuclidean 
       (s, t) ∈ M.rel i → (s, u) ∈ M.rel i → (t, u) ∈ M.rel i := Iff.rfl
 
 /-- Restriction of a model `M` to a state subset `U ⊆ S`. -/
+@[expose, nolint defsWithUnderscore]
 def restrictStates (M : Model S P I) (U : Set S) : Model S P I where
   toFrame := M.toFrame.restrictStates U
   val := M.val
@@ -477,6 +504,7 @@ theorem IsEuclidean.restrictStates {M : Model S P I} (hM : M.IsEuclidean) (U : S
 /-- Auxiliary satisfaction relation for the $\mathbf{EL}$ sublanguage, used to define the
 quantification over $\psi \in \mathbf{EL}$ in the semantics of $U_i \varphi$ by structural recursion
 without circularity. -/
+@[expose, nolint defsWithUnderscore]
 def SatisfiesEL (M : Model S P I) (s : S) : Formula P I → Prop
   | .var p => s ∈ M.val p
   | .neg φ => ¬ M.SatisfiesEL s φ
@@ -486,6 +514,7 @@ def SatisfiesEL (M : Model S P I) (s : S) : Formula P I → Prop
   | .unknowable _ _ => False
 
 /-- Tarskian satisfaction relation $\mathcal{M}, s \vDash \varphi$ for $\mathbf{LUT}$. -/
+@[expose, nolint defsWithUnderscore]
 def Satisfies (M : Model S P I) (s : S) : Formula P I → Prop
   | .var p => s ∈ M.val p
   | .neg φ => ¬ M.Satisfies s φ
@@ -531,6 +560,7 @@ theorem satisfiesEL_iff_satisfies {M : Model S P I} {s : S} {ψ : Formula P I} (
   | unknowable _ _ => exact False.elim hψ
 
 /-- Model restriction $\mathcal{M}|_\psi$ to $\psi$-states. -/
+@[expose, nolint defsWithUnderscore]
 def restrict (M : Model S P I) (ψ : Formula P I) : Model S P I :=
   M.restrictStates {t : S | M.Satisfies t ψ}
 
@@ -691,6 +721,7 @@ variable {S : Type w} {P : Type u} {I : Type v}
 
 /-- A formula $\varphi$ is *valid over a frame $F$* if for all models $\mathcal{M}$ based on $F$
 and all states $s \in F.\mathrm{states}$, $\mathcal{M}, s \vDash \varphi$. -/
+@[expose, nolint defsWithUnderscore]
 def ValidOnFrame (F : Frame S I) (φ : Formula P I) : Prop :=
   ∀ (V : P → Set S), ∀ s ∈ F.states, (Model.mk F V).Satisfies s φ
 
@@ -710,6 +741,7 @@ variable {P : Type u} {I : Type v}
 
 /-- A formula $\varphi$ is *valid*, denoted $\vDash \varphi$, if it is valid over all reflexive
 frames of carrier universe `max u v`. -/
+@[expose, nolint defsWithUnderscore]
 def Valid (φ : Formula P I) : Prop :=
   ∀ ⦃S : Type (max u v)⦄ (F : Frame S I), F.IsReflexive → F.ValidOnFrame φ
 
@@ -745,6 +777,7 @@ theorem Valid.satisfies {S : Type (max u v)} {φ : Formula P I} (h : φ.Valid)
 /-- A formula $\varphi$ is *satisfiable* if there exists a pointed reflexive model
 $(\mathcal{M}, s)$ with $s \in \mathcal{M}.\mathrm{states}$ such that
 $\mathcal{M}, s \vDash \varphi$. -/
+@[expose, nolint defsWithUnderscore]
 def Satisfiable (φ : Formula P I) : Prop :=
   ∃ (S : Type (max u v)) (M : Model S P I), M.IsReflexive ∧ ∃ s ∈ M.states, M.Satisfies s φ
 

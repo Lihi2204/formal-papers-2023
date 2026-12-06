@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bernhard Haeupler, D Ellis Hershkowitz,
-   Zihan Tan, "Parallel Greedy Spanners", arXiv:2304.08892, https://arxiv.org/abs/2304.08892.
+   Zihan Tan, "Parallel Greedy Spanners", arXiv:2304.08892v1, https://arxiv.org/abs/2304.08892.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,22 +21,20 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Nash–Williams Arboricity and Minimum-Degree Subgraphs (`arXiv:2304.08892`, Section 5.1)
+# Nash–Williams Arboricity and Minimum-Degree Subgraphs (`arXiv:2304.08892v1`, Section 5.1)
 
 This module formalizes Section 5.1 of Haeupler, Hershkowitz, and Tan, *Parallel Greedy Spanners*
-(`arXiv:2304.08892`):
+(`arXiv:2304.08892v1`):
 
 ## Main results
 
-* `Papers.«arxiv-2304.08892».arboricity_le_iff_forall_induce_edges_le`: Nash–Williams arboricity
-  characterization (`\label{lem:NW}`, `main.tex:640-645`), proved via Edmonds' matroid covering
+* `Papers.arxiv_2304_08892.arboricity_le_iff_forall_induce_edges_le`: Nash–Williams arboricity
+  characterization (Theorem 5, `main.tex:640-645`), proved via Edmonds' matroid covering
   theorem (`Cslib.Algorithms.Lean.Matroid.exists_partition_indep_const_iff`).
-* `Papers.«arxiv-2304.08892».connected_card_edges_add_one_ge`: Lemma 3 (`\label{lem:arbHelp}`,
-  `main.tex:647-649`).
-* `Papers.«arxiv-2304.08892».exists_induce_minDeg_ge_half_avg`: Lemma 4 (`\label{lem:minDeg}`,
-  `main.tex:653-655`).
-* `Papers.«arxiv-2304.08892».exists_induce_minDeg_ge_half_arboricity`: Lemma 2
-  (`\label{lem:highMinDeg}`, `main.tex:634-636`).
+* `Papers.arxiv_2304_08892.connected_card_edges_add_one_ge`: Lemma 3 (`main.tex:647-649`).
+* `Papers.arxiv_2304_08892.exists_induce_minDeg_ge_half_avg`: Lemma 4 (`main.tex:653-655`).
+* `Papers.arxiv_2304_08892.exists_induce_minDeg_ge_half_arboricity`: Lemma 2
+  (`main.tex:634-636`).
 -/
 
 public section
@@ -47,7 +45,7 @@ namespace Papers.arxiv_2304_08892
 
 variable {V : Type*}
 
-/-! ### 1. Nash–Williams Characterization (`\label{lem:NW}`) and Arboricity Helpers -/
+/-! ### 1. Nash–Williams Characterization (Theorem 5) and Arboricity Helpers -/
 
 /-- Every unordered pair `e : Sym2 V` contains at least one element. -/
 private lemma sym2_exists_mem (e : Sym2 V) : ∃ x : V, x ∈ e := by
@@ -445,7 +443,7 @@ lemma arboricity_le_iff_exists_acyclic_edgePartition [Finite V]
   rw [arboricity_eq_sInf]
   exact ⟨fun hle ↦ hup (Nat.sInf_mem hS_ne) hle, fun hk ↦ Nat.sInf_le hk⟩
 
-/-- **Nash–Williams Theorem (`\label{lem:NW}`, `main.tex:640-645`)**: a finite graph `G` has
+/-- **Nash–Williams Theorem (Theorem 5, `main.tex:640-645`)**: a finite graph `G` has
 arboricity at most `α` if and only if every vertex subset `U ⊆ V` spans at most `α * (|U| - 1)`
 edges. Proved via Edmonds' matroid covering theorem
 (`Cslib.Algorithms.Lean.Matroid.exists_partition_indep_const_iff`) on `graphicMatroid G`. -/
@@ -720,7 +718,7 @@ private lemma isAcyclic_fromEdgeSet_singleton (e : Sym2 V) :
       have hne : x ≠ y := (List.nodup_cons.mp hnodup).1 |> fun h hxy ↦ h (by simp [hxy])
       exact hne (hx.trans hy.symm)
 
-/-- **Lemma 3 (`\label{lem:arbHelp}`, `main.tex:647-649`)**: for every connected finite graph
+/-- **Lemma 3 (`main.tex:647-649`)**: for every connected finite graph
 `G = (V, E)`, `|V| - 1 + arboricity G ≤ |E| + 1`. -/
 theorem connected_card_edges_add_one_ge [Fintype V]
     {G : SimpleGraph V} (hconn : G.Connected) :
@@ -876,7 +874,7 @@ private lemma sum_induce_deg_erase [DecidableEq V]
         exact ⟨s(⟨a.1, ha⟩, ⟨b.1, hb⟩), SimpleGraph.mem_edgeFinset.mpr he.1, rfl⟩
   omega
 
-/-- **Lemma 4 (`\label{lem:minDeg}`, `main.tex:653-655`)**: every nonempty finite graph `G` with
+/-- **Lemma 4 (`main.tex:653-655`)**: every nonempty finite graph `G` with
 average degree `ρ` contains a nonempty induced subgraph `G[U]` of minimum degree at least `ρ / 2`.
 -/
 theorem exists_induce_minDeg_ge_half_avg [Fintype V] [Nonempty V]
@@ -969,7 +967,7 @@ theorem exists_induce_minDeg_ge_half_avg [Fintype V] [Nonempty V]
       linarith
     exact hind (Finset.univ : Finset V).card Finset.univ le_rfl Finset.univ_nonempty huniv_avg
 
-/-- **Lemma 2 (`\label{lem:highMinDeg}`, `main.tex:634-636`)**: every nonempty finite graph `G`
+/-- **Lemma 2 (`main.tex:634-636`)**: every nonempty finite graph `G`
 contains a nonempty induced subgraph `G[U]` with minimum degree at least `arboricity G / 2`. -/
 theorem exists_induce_minDeg_ge_half_arboricity [Finite V] [Nonempty V]
     (G : SimpleGraph V) :

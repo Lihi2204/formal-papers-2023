@@ -84,30 +84,30 @@ This module formalizes Section 2 of Gruica, Jany, and Ravagnani,
 
 * `GJR.tex`:
   * Section 2 unlabelled definitions (lines 267--283): `IsNondegenerate`, `IsTrivialCode`.
-  * Definition 2.3 (`\label{def:locality}`, lines 293--302): `IsRecoverySet`,
+  * Definition 2.3 (lines 293--302): `IsRecoverySet`,
     `hasLocality_iff_exists_isRecoverySet`.
-  * Example 2.4 (`\label{ex:simplex}`, lines 304--322, 347): `simplexGeneratorMatrix`,
+  * Example 2.4 (lines 304--322, 347): `simplexGeneratorMatrix`,
     `simplexCode`, `simplexCode_recoverySets_coord_zero`, `hasLocality_simplexCode`,
     `not_hasLocality_simplexCode_one`, `isOptimalLRC_simplexCode`.
-  * Proposition 2.5 (`\label{thm:linearfct}`, lines 324--332): `IsRecoveryFunction`,
+  * Proposition 2.5 (lines 324--332): `IsRecoveryFunction`,
     `isLinearMap_of_isRecoveryFunction`, `recoveryLinearMap`.
-  * Theorem 2.6 (`\label{thm:single}`, lines 339--347): `generalized_singleton_bound`,
+  * Theorem 2.6 (lines 339--347): `generalized_singleton_bound`,
     `generalized_singleton_bound_add`, `generalized_singleton_bound_of_finrank_eq`.
-  * Theorem 2.7 (`\label{thm:kopt}`, lines 356--362) and Remark 2.8(i) (`\label{rem:compdraw}`,
-    lines 366--370): `optimalCodeDim_le_singleton`, `finrank_le_shortening_bound`,
+  * Theorem 2.7 (lines 356--362) and Remark 2.8(i) (lines 366--370):
+    `optimalCodeDim_le_singleton`, `finrank_le_shortening_bound`,
     `finrank_le_iInf_shortening_bound`, `generalized_singleton_bound_of_shortening_bound`,
     `rem28_literal_t_fails_simplexCode`.
-  * Definition 2.9 (`\label{def:rdeltaloc}`, lines 386--399): `IsRDeltaRecoverySet`,
+  * Definition 2.9 (lines 386--399): `IsRDeltaRecoverySet`,
     `eq_on_of_isRDeltaRecoverySet`, `hasAllSymbolLocality_two_iff_hasLocality`,
     `singleParityCheckCode3_counterexample_literal_r_delta`.
-  * Equation (2.3) (`\label{eqt:Singlrdelta}`, line 404):
+  * Equation (2.3) (line 404):
     `hammingMinDist_le_r_delta_singleton_bound`.
-  * Equation (2.4) (`\label{eq:rdeltakopt}`, line 409): `finrank_le_r_delta_shortening_bound`,
+  * Equation (2.4) (line 409): `finrank_le_r_delta_shortening_bound`,
     `finrank_le_iInf_r_delta_shortening_bound`.
 
 ## Formalization Notes
 
-* In Remark 2.8(i) (`\label{rem:compdraw}`, line 369), the text states that setting
+* In Remark 2.8(i) (line 369), the text states that setting
   $t = \lceil k / r \rceil$ in Theorem 2.7 and applying the classical Singleton bound to
   $k_{\mathrm{opt}}^{(q)}(n - t(r + 1), d)$ recovers Theorem 2.6. Since
   $r \lceil k / r \rceil \ge k$, the substitution that leaves a positive residual dimension
@@ -115,7 +115,7 @@ This module formalizes Section 2 of Gruica, Jany, and Ravagnani,
   $k \le r t + (n - t(r + 1) - d + 1) = n - t - d + 1 = n - \lceil k / r \rceil - d + 2$ is
   $t = \lceil k / r \rceil - 1$; see `generalized_singleton_bound_of_shortening_bound` and the
   witness `rem28_literal_t_fails_simplexCode`.
-* In Definition 2.9 (`\label{def:rdeltaloc}`, line 390), item 2) writes $|S_i| \le r + \delta$ for
+* In Definition 2.9 (line 390), item 2) writes $|S_i| \le r + \delta$ for
   the punctured recovery set $S_i$ excluding $i$ ($i \notin S_i$), whereas the standard definition
   of $(r, \delta)$-locality (Prakash et al., cited on line 382) bounds the punctured block
   containing $i$ by $|S_i \cup \{i\}| \le r + \delta - 1$, i.e., $|S_i| \le r + \delta - 2$. Only
@@ -595,7 +595,7 @@ section GeneralizedSingletonBound
 
 variable {F ι : Type*} [Field F] [Fintype ι] [DecidableEq F]
 
-/-- **Theorem 2.6 (`\label{thm:single}`, Generalized Singleton Bound)**: For any nonzero linear code
+/-- **Theorem 2.6 (Generalized Singleton Bound)**: For any nonzero linear code
 `C : LinearCode F ι` with locality `r ≥ 1`, dimension `k = Module.finrank F C`, and minimum distance
 `d = (C : Set (ι → F)).hammingMinDist`,
 $$k + \left\lceil \frac{k}{r} \right\rceil \le n - d + 2.$$ -/
@@ -699,7 +699,7 @@ private lemma finrank_shorten_compl_le_of_vanish [Finite ι] [DecidableEq ι]
   rw [hdimU, hdimU']
   omega
 
-/-- **Theorem 2.7 (`\label{thm:kopt}`, Shortening Bound, pointwise form)**: For any linear code
+/-- **Theorem 2.7 (Shortening Bound, pointwise form)**: For any linear code
 `C : LinearCode F ι` with locality `r`, dimension `k = Module.finrank F C`, and minimum distance
 `d = (C : Set (ι → F)).hammingMinDist`, and for every `t : ℕ`,
 $$k \le r t + k_{\mathrm{opt}}^{(q)}(n - t(r + 1), d).$$ -/
@@ -815,7 +815,7 @@ theorem finrank_le_shortening_bound [Fintype ι] [DecidableEq F]
       dsimp only [s] at hkopt
       omega
 
-/-- **Theorem 2.7 (`\label{thm:kopt}`, Shortening Bound, infimum form)**:
+/-- **Theorem 2.7 (Shortening Bound, infimum form)**:
 $$k \le \inf_{t \in \mathbb{N}} \left(r t + k_{\mathrm{opt}}^{(q)}(n - t(r + 1), d)\right).$$ -/
 theorem finrank_le_iInf_shortening_bound [Fintype ι] [DecidableEq F]
     {C : LinearCode F ι} {r : ℕ} (hloc : HasLocality (C : Set (ι → F)) r) :
@@ -874,7 +874,7 @@ theorem generalized_singleton_bound_of_shortening_bound [Fintype ι] [DecidableE
   have hmul : t * (r + 1) = r * t + t := by ring
   omega
 
-/-- Witness for **Remark 2.8(i) (`\label{rem:compdraw}`, line 369)**: for the binary `[7, 3, 4]`
+/-- Witness for **Remark 2.8(i) (line 369)**: for the binary `[7, 3, 4]`
 simplex code (`simplexCode`, $r = 2$), substituting the literal value $t = \lceil k / r \rceil = 2$
 into Theorem 2.7 leaves block length $n - t(r + 1) = 1 < d = 4$, so
 $k_{\mathrm{opt}}^{(2)}(1, 4) = 0$ and the signed Singleton formula
@@ -1097,7 +1097,7 @@ theorem hasAllSymbolLocality_two_iff_hasLocality [Finite ι] [DecidableEq F]
     have hhj₀ : h j₀.1 ≠ 0 := mem_wordSupport.mp j₀.2
     exact mul_ne_zero hyj₀ hhj₀ hdot
 
-/-- **Equation (2.3) (`\label{eqt:Singlrdelta}`, `(r, δ)` Generalized Singleton Bound)**: For any
+/-- **Equation (2.3) (`(r, δ)` Generalized Singleton Bound)**: For any
 nonzero linear code `C : LinearCode F ι` with `(r, δ)`-locality (`HasAllSymbolLocality C r δ`,
 `1 ≤ r`, `1 ≤ δ`),
 $$d(\mathcal{C}) \le
@@ -1111,18 +1111,18 @@ theorem hammingMinDist_le_r_delta_singleton_bound [Fintype ι] [DecidableEq F]
   rw [← localityBound_def]
   exact hammingMinDist_le_localityBound_of_hasAllSymbolLocality hC hr hδ hloc
 
-/-- **Equation (2.4) (`\label{eq:rdeltakopt}`, `(r, δ)` Shortening Bound, pointwise form)**: For any
+/-- **Equation (2.4) (`(r, δ)` Shortening Bound, pointwise form)**: For any
 linear code `C : LinearCode F ι` with `(r, δ)`-locality (`HasAllSymbolLocality C r δ`) where
-`2 ≤ δ`, and for every `t : ℕ`,
+`1 ≤ δ`, and for every `t : ℕ`,
 $$k \le t r + k_{\mathrm{opt}}^{(q)}(n - t(r + \delta - 1), d).$$ -/
 theorem finrank_le_r_delta_shortening_bound [Fintype ι] [DecidableEq F]
-    {C : LinearCode F ι} {r δ : ℕ} (hδ : 2 ≤ δ) (hloc : HasAllSymbolLocality C r δ) (t : ℕ) :
+    {C : LinearCode F ι} {r δ : ℕ} (hδ : 1 ≤ δ) (hloc : HasAllSymbolLocality C r δ) (t : ℕ) :
     Module.finrank F C ≤
       t * r +
         optimalCodeDim F (Fintype.card ι - t * (r + δ - 1)) (C : Set (ι → F)).hammingMinDist := by
-  by_cases hmain : C ≠ ⊥ ∧ 1 ≤ r ∧ 1 ≤ t ∧ t * (r + δ - 1) ≤ Fintype.card ι
-  · rcases hmain with ⟨hC, hr, ht, hlen⟩
-    have hcm := finrank_le_generalizedCMBoundTerm hC hr hδ ht hlen hloc
+  by_cases hmain : C ≠ ⊥ ∧ 1 ≤ r ∧ 2 ≤ δ ∧ 1 ≤ t ∧ t * (r + δ - 1) ≤ Fintype.card ι
+  · rcases hmain with ⟨hC, hr, hδ2, ht, hlen⟩
+    have hcm := finrank_le_generalizedCMBoundTerm hC hr hδ2 ht hlen hloc
     rwa [generalizedCMBoundTerm_def] at hcm
   · classical
     have hloc' := hasAllSymbolLocality_iff.mp hloc
@@ -1268,18 +1268,18 @@ theorem finrank_le_r_delta_shortening_bound [Fintype ι] [DecidableEq F]
         dsimp only [s] at hkopt
         omega
 
-/-- **Equation (2.4) (`\label{eq:rdeltakopt}`, `(r, δ)` Shortening Bound, infimum form)**:
+/-- **Equation (2.4) (`(r, δ)` Shortening Bound, infimum form)**:
 $$k \le \inf_{t \in \mathbb{N}}
   \left(t r + k_{\mathrm{opt}}^{(q)}(n - t(r + \delta - 1), d)\right).$$ -/
 theorem finrank_le_iInf_r_delta_shortening_bound [Fintype ι] [DecidableEq F]
-    {C : LinearCode F ι} {r δ : ℕ} (hδ : 2 ≤ δ) (hloc : HasAllSymbolLocality C r δ) :
+    {C : LinearCode F ι} {r δ : ℕ} (hδ : 1 ≤ δ) (hloc : HasAllSymbolLocality C r δ) :
     Module.finrank F C ≤
       ⨅ t : ℕ,
         (t * r +
           optimalCodeDim F (Fintype.card ι - t * (r + δ - 1)) (C : Set (ι → F)).hammingMinDist) :=
   le_ciInf (finrank_le_r_delta_shortening_bound hδ hloc)
 
-/-- Witness for the typo in **Definition 2.9 (`\label{def:rdeltaloc}`, line 390)**: under the
+/-- Witness for the typo in **Definition 2.9 (line 390)**: under the
 literal condition $|S_i| \le r + \delta$ instead of $|S_i| \le r + \delta - 2$, the non-degenerate,
 non-trivial $[3, 2, 2]$ binary single-parity-check code `singleParityCheckCode (ZMod 2) (Fin 3)`
 would satisfy Definition 2.9 with $r = 1, \delta = 2$, yet it does not have $1$-locality (violating

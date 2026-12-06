@@ -9,9 +9,10 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2308_00477.Completeness
 public import Papers.arxiv_2308_00477.FrameEquivalence
 public import Papers.arxiv_2308_00477.KB4System
+public import Papers.arxiv_2308_00477.ProofSystem
+import Papers.arxiv_2308_00477.Completeness
 
 /-!
 # Translation from `KB4_n` to `2CH`, Conservative Extension, and Safe Knowledge
@@ -23,14 +24,14 @@ This module formalizes Section 4.2 of Éric Goubault, Roman Kniazev, and Jérém
    `WorldFormula A Ap ApE` (sending $K_a$ to $K_a^{\mathrm{unsafe}} = \mathsf{A}_a \mathsf{K}_a$),
    connective equations, and tautology preservation (`propEval_translateKB4`,
    `IsPropositionalTautology.translateKB4`).
-2. **Semantic equivalence (Proposition 26 & Corollary 27)**: satisfaction via $\eta$ and $\kappa$
+2. **Semantic equivalence (Proposition 27 & Corollary 28)**: satisfaction via $\eta$ and $\kappa$
    (`satisfies_iff_etaModel_satisfiesWorld_translateKB4`,
    `kappaModel_satisfies_iff_satisfiesWorld_translateKB4`), agent-valuation invariance
    (`satisfiesWorld_translateKB4_congr_valAgent`), and model/frame/global validity equivalences.
-3. **Conservative extension (Theorem 28 & Corollary)**: `2CH` rules for `unsafeKnowledge`
+3. **Conservative extension (Theorem 29 & Corollary)**: `2CH` rules for `unsafeKnowledge`
    ($\mathsf{Nec}$, $\mathsf{K}$, $\mathsf{B}$, $\mathsf{4}$, $\mathsf{NE}$),
    `KB4NEProvable.provableWorld_translateKB4`, and `kb4NEProvable_iff_provableWorld_translateKB4`.
-4. **Safe knowledge $K_a^{\mathrm{safe}} = \mathsf{E}_a \mathsf{K}_a$ (Remark 29, erratum)**:
+4. **Safe knowledge $K_a^{\mathrm{safe}} = \mathsf{E}_a \mathsf{K}_a$ (Remark 30)**:
    unconditional $\mathsf{K}$, $\mathsf{T}$, $\mathsf{4}$; alive-relativized and subsingleton
    $\mathsf{B}$; general disproofs when `a ≠ b`; and concrete witnesses on `exampleM1`.
 
@@ -49,22 +50,22 @@ This module formalizes Section 4.2 of Éric Goubault, Roman Kniazev, and Jérém
 ## Source correspondence
 - Sec. 4.2 translation ↔ `translateKB4`, `propEval_translateKB4`,
   `IsPropositionalTautology.translateKB4`
-- `\label{prop:translation-validity}` (Prop. 26) ↔
+- Section 4.2, Proposition 27 (`arxiv.tex:910–912`) ↔
   `satisfies_iff_etaModel_satisfiesWorld_translateKB4`,
   `kappaModel_satisfiesWorld_unsafeKnowledge_iff`,
   `kappaModel_satisfies_iff_satisfiesWorld_translateKB4`,
   `satisfiesWorld_translateKB4_congr_valAgent`
-- `\label{cor:translation-validity}` (Cor. 27) ↔
+- Section 4.2, Corollary 28 (`arxiv.tex:923–925`) ↔
   `validInModel_iff_etaModel_validWorldInModel_translateKB4`,
   `kappaModel_validInModel_iff_validWorldInModel_translateKB4`,
   `validOnFrame_iff_etaObj_validWorld_translateKB4`,
   `validOnFrame_iff_etaObj_validWorld_forall_valAgent_translateKB4`,
   `validInAllModels_iff_validWorld_translateKB4`
-- `\label{thm:conservative-extension}` (Thm. 28 & Cor.) ↔ `provableWorld_unsafeKnowledge_nec`,
+- Section 4.2, Theorem 29 & Cor. (`arxiv.tex:929–937`) ↔ `provableWorld_unsafeKnowledge_nec`,
   `provableWorld_unsafeKnowledge_K`, `provableWorld_unsafeKnowledge_B`,
   `provableWorld_unsafeKnowledge_four`, `provableWorld_unsafeKnowledge_ne`,
   `KB4NEProvable.provableWorld_translateKB4`, `kb4NEProvable_iff_provableWorld_translateKB4`
-- Sec. 4.2, Remark 29 ↔ `provableWorld_safeKnowledge_K`, `provableWorld_safeKnowledge_T`,
+- Sec. 4.2, Remark 30 ↔ `provableWorld_safeKnowledge_K`, `provableWorld_safeKnowledge_T`,
   `provableWorld_safeKnowledge_four`, `provableWorld_alive_imp_safeKnowledge_B`,
   `provableWorld_safeKnowledge_B_of_finite_subsingleton`,
   `not_provableWorld_safeKnowledge_top_of_ne`, `not_provableWorld_safeKnowledge_B_top_of_ne`,
@@ -74,7 +75,7 @@ This module formalizes Section 4.2 of Éric Goubault, Roman Kniazev, and Jérém
   `not_provableWorld_exampleM1_safeKnowledge_B_top`
 
 ## Formalization Notes
-- `arxiv.tex:944` (`arXiv:2308.00477v1`, Section 4.2, Remark 29): asserts that
+- `arxiv.tex:944` (`arXiv:2308.00477v1`, Section 4.2, Remark 30): asserts that
   $K_a^{\mathrm{safe}} = \mathsf{E}_a \mathsf{K}_a$ satisfies $\mathsf{K}$, $\mathsf{T}$, and
   $\mathsf{B}$ rather than $\mathsf{4}$. In fact, `2CH` proves $\mathsf{4}$ unconditionally
   (`provableWorld_safeKnowledge_four`), whereas unrelativized $\mathsf{B}$ fails whenever there
@@ -227,7 +228,7 @@ theorem IsPropositionalTautology.translateKB4 {Φ : MultiModal.Formula A ApE}
 
 end FormulaTranslation
 
-/-! ### Section 4.2: Semantic Equivalence (Proposition 26 and Corollary 27) -/
+/-! ### Section 4.2: Semantic Equivalence (Proposition 27 and Corollary 28) -/
 
 section SemanticTranslation
 
@@ -269,7 +270,7 @@ theorem kappaModel_satisfies_iff_satisfiesWorld_translateKB4
     (kappaModel H).satisfies e Φ ↔ H.satisfiesWorld e (translateKB4 (Ap := Ap) Φ) := by
   induction Φ generalizing e with
   | bot => simp
-  | var p => simp
+  | var p => simp [H.satisfiesWorld_var]
   | neg Φ ih => simp [ih]
   | and Φ Ψ ih₁ ih₂ => simp [ih₁, ih₂]
   | box a Φ ih =>
@@ -364,7 +365,7 @@ theorem validInAllModels_iff_validWorld_translateKB4 (Φ : MultiModal.Formula A 
 
 end SemanticTranslation
 
-/-! ### Section 4.2: Syntactic Embedding and Conservative Extension (Theorem 28) -/
+/-! ### Section 4.2: Syntactic Embedding and Conservative Extension (Theorem 29) -/
 
 section SyntacticEmbedding
 
@@ -514,7 +515,7 @@ theorem kb4NEProvable_iff_provableWorld_translateKB4 [Finite A]
 
 end SyntacticEmbedding
 
-/-! ### Section 4.2: Safe Knowledge $K_a^{\mathrm{safe}}$ and Case-1 Erratum Disproof & Repair -/
+/-! ### Section 4.2: Safe Knowledge $K_a^{\mathrm{safe}}$ Disproof and Repair -/
 
 section SafeKnowledgeProperties
 
@@ -700,10 +701,10 @@ theorem not_provableWorld_safeKnowledge_B_top_of_ne {a b : A} (hne : a ≠ b) :
   exact M.not_satisfiesWorld_safeKnowledge_of_isDead (deadAgentOneEdgeModel_proj_ne hne) _
     ((M.satisfiesWorld_imp ( () : M.Edge ) _ _).1 hsat htop)
 
-/-- In `exampleM1` at hyperedge `exampleH1_ab` (where agent `c` is dead), safe knowledge
+/-- In `exampleM1` at hyperedge `exampleH1Ab` (where agent `c` is dead), safe knowledge
 $K_c^{\mathrm{safe}} \top$ fails. -/
 theorem not_satisfiesWorld_exampleM1_safeKnowledge_top :
-    ¬ exampleM1.satisfiesWorld exampleH1_ab (.safeKnowledge ThreeAgent.c .top) :=
+    ¬ exampleM1.satisfiesWorld exampleH1Ab (.safeKnowledge ThreeAgent.c .top) :=
   exampleM1.not_satisfiesWorld_safeKnowledge_of_isDead (by decide) .top
 
 /-- Failure of necessitation for safe knowledge witnessed by `exampleM1`. -/
@@ -711,12 +712,12 @@ theorem not_provableWorld_exampleM1_safeKnowledge_top :
     ¬ ProvableWorld (A := ThreeAgent) (Ap := fun _ => Unit) (ApE := Unit)
         (.safeKnowledge ThreeAgent.c .top) :=
   fun h => not_satisfiesWorld_exampleM1_safeKnowledge_top
-    ((exampleM1.validWorldInModel_iff _).1 (h.sound (M := exampleM1)) exampleH1_ab)
+    ((exampleM1.validWorldInModel_iff _).1 (h.sound (M := exampleM1)) exampleH1Ab)
 
-/-- In `exampleM1` at hyperedge `exampleH1_ab`, unrelativized axiom $\mathsf{B}$ for safe
+/-- In `exampleM1` at hyperedge `exampleH1Ab`, unrelativized axiom $\mathsf{B}$ for safe
 knowledge fails for dead agent `c`. -/
 theorem not_satisfiesWorld_exampleM1_safeKnowledge_B_top :
-    ¬ exampleM1.satisfiesWorld exampleH1_ab
+    ¬ exampleM1.satisfiesWorld exampleH1Ab
         (WorldFormula.top.imp
           (.safeKnowledge ThreeAgent.c (.neg (.safeKnowledge ThreeAgent.c (.neg .top))))) := by
   rw [exampleM1.satisfiesWorld_imp, exampleM1.satisfiesWorld_top]
@@ -729,7 +730,7 @@ theorem not_provableWorld_exampleM1_safeKnowledge_B_top :
         (WorldFormula.top.imp
           (.safeKnowledge ThreeAgent.c (.neg (.safeKnowledge ThreeAgent.c (.neg .top))))) :=
   fun h => not_satisfiesWorld_exampleM1_safeKnowledge_B_top
-    ((exampleM1.validWorldInModel_iff _).1 (h.sound (M := exampleM1)) exampleH1_ab)
+    ((exampleM1.validWorldInModel_iff _).1 (h.sound (M := exampleM1)) exampleH1Ab)
 
 end SafeKnowledgeProperties
 

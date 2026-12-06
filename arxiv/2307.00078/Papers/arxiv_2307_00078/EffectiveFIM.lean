@@ -56,7 +56,7 @@ III–IV and Appendix A).
 
 ## Source correspondence
 
-- `main.tex` Section III Definition 2 (`\label{definition_EFIM_2}`, Eqs. `(9)`–`(10)`,
+- `main.tex` Section III Definition 2 (Eqs. `(9)`–`(10)`,
   lines 646–669), Definition 1 (`line 539`), and Section IV (`lines 670–710`):
   `efim`, `efim_eq_sub_mul_inv_mul`, `cramerRaoBoundHolds_efim`, `pebOfEFIM`, `oebOfEFIM`,
   `peb3x3OfEFIM`, `oeb3x3OfEFIM`, `pebOfEFIM_oebOfEFIM_le_trace_cov`,
@@ -65,8 +65,8 @@ III–IV and Appendix A).
   a `%`-commented draft line rather than in the compiled paper; `pebOfEFIM`, `oebOfEFIM`,
   `peb3x3OfEFIM`, and `oeb3x3OfEFIM` take the trace of $(\mathbf{J}^{\mathrm{e}})^{-1}$ per
   Definition 1 (`line 539`).
-- `main.tex` Appendix A (`\label{appendix_joint_estimation}`,
-  Eq. `(11)`, lines 714–737): `efim_eq_zero_of_complex_collinear`. In `main.tex` Eq. `(11)`
+- `main.tex` Appendix A (Eq. `(11)`, lines 714–737): `efim_eq_zero_of_complex_collinear`.
+  In `main.tex` Eq. `(11)`
   (line 732), parentheses are omitted around the sum of the two rank-1 nuisance terms in the EFIM
   expansion, and line 737 omits the transpose on the final
   $\mathbf{J}_{[\mathbf{\Phi}_B,\beta_{\mathrm{I}}]}$ factor; `efim_eq_zero_of_complex_collinear`

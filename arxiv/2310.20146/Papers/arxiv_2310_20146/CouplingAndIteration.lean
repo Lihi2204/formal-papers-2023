@@ -47,10 +47,10 @@ Lean axioms.
 
 Read against `fconvergence.tex`:
 
-* Section 3, Assumption 1 (`\label{assumption}`, lines 621–662):
+* Section 3, Assumption 1 (lines 621–662):
   `saddleObj`, `domPhi`, `domPhiProj`, `gradYPhi`, `IsOGAProxCoupling`, and structural domain
   lemmas.
-* Section 3, OGAProx (`\label{eq:OGAProx}`, lines 664–695):
+* Section 3, OGAProx (Eq. (3.4), lines 664–695):
   `prevIdx`, `ogaProxIter`, `ogaProxX`, `ogaProxY`, `ogaProxWeight`, `ogaProxGradDiff`, and domain
   preservation.
 * Section 3.1, Lyapunov definitions (`a_k`, `b_{k+1}`, `c_k`, lines 709–727): `ogaProxA`,
@@ -66,7 +66,7 @@ Read against `fconvergence.tex`:
   intended `ConcaveOn ℝ Set.univ (fun y ↦ (Φ x y).toReal)`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -78,6 +78,7 @@ namespace Papers.arxiv_2310_20146
 /-! ### 1. Coupling saddle-point objective, domains, and `IsOGAProxCoupling` -/
 
 /-- Coupling saddle-point objective `f(x, y) := Φ(x, y) - g(y)`. -/
+@[expose, nolint defsWithUnderscore]
 def saddleObj {H₁ H₂ : Type*} (Φ : H₁ → H₂ → EReal) (g : H₂ → EReal) (x : H₁) (y : H₂) : EReal :=
   Φ x y - g y
 
@@ -91,6 +92,7 @@ theorem saddleObj_apply {H₁ H₂ : Type*} (Φ : H₁ → H₂ → EReal) (g : 
     saddleObj Φ g x y = Φ x y - g y := rfl
 
 /-- Effective domain `{(x, y) | Φ x y ≠ ⊤}` of `Φ`. -/
+@[expose, nolint defsWithUnderscore]
 def domPhi {H₁ H₂ : Type*} (Φ : H₁ → H₂ → EReal) : Set (H₁ × H₂) := {p | Φ p.1 p.2 ≠ ⊤}
 
 /-- Definitional unfolding of `domPhi`. -/
@@ -102,6 +104,7 @@ theorem mem_domPhi {H₁ H₂ : Type*} {Φ : H₁ → H₂ → EReal} {p : H₁ 
     p ∈ domPhi Φ ↔ Φ p.1 p.2 ≠ ⊤ := Iff.rfl
 
 /-- First-coordinate projection `{u | ∃ y, Φ u y ≠ ⊤}` of `domPhi Φ`. -/
+@[expose, nolint defsWithUnderscore]
 def domPhiProj {H₁ H₂ : Type*} (Φ : H₁ → H₂ → EReal) : Set H₁ := {u | ∃ y : H₂, Φ u y ≠ ⊤}
 
 /-- Definitional unfolding of `domPhiProj`. -/
@@ -114,6 +117,7 @@ theorem mem_domPhiProj {H₁ H₂ : Type*} {Φ : H₁ → H₂ → EReal} {u : H
     u ∈ domPhiProj Φ ↔ ∃ y : H₂, Φ u y ≠ ⊤ := Iff.rfl
 
 /-- Partial `y`-gradient `∇_y Φ(x, y)` of the real-valued slice `z ↦ (Φ x z).toReal`. -/
+@[expose, nolint defsWithUnderscore]
 def gradYPhi {H₁ H₂ : Type*} [NormedAddCommGroup H₂] [InnerProductSpace ℝ H₂] [CompleteSpace H₂]
     (Φ : H₁ → H₂ → EReal) (x : H₁) (y : H₂) : H₂ :=
   gradient (fun z ↦ (Φ x z).toReal) y
@@ -124,7 +128,8 @@ theorem gradYPhi_def {H₁ H₂ : Type*} [NormedAddCommGroup H₂] [InnerProduct
     gradYPhi Φ x y = gradient (fun z ↦ (Φ x z).toReal) y := rfl
 
 /-- Convex-concave coupling regularity conditions for `f(x, y) = Φ(x, y) - g(y)` on real Hilbert
-spaces (`\label{assumption}`, with `y ↦ (Φ x y).toReal` concave on `H₂`). -/
+spaces (Assumption 1, with `y ↦ (Φ x y).toReal` concave on `H₂`). -/
+@[expose, nolint defsWithUnderscore]
 def IsOGAProxCoupling {H₁ H₂ : Type*} [NormedAddCommGroup H₁] [InnerProductSpace ℝ H₁]
     [NormedAddCommGroup H₂] [InnerProductSpace ℝ H₂] [CompleteSpace H₂]
     (Φ : H₁ → H₂ → EReal) (g : H₂ → EReal) (ν L_yx L_yy : ℝ) : Prop :=
@@ -450,6 +455,7 @@ end IsOGAProxCoupling
 
 /-- Shifted-back index sequence `(z^{-1}, z^0, z^1, …)` with `z^{-1} := z 0`, i.e.,
 `prevIdx z 0 = z 0` and `prevIdx z (k + 1) = z k`. -/
+@[expose, nolint defsWithUnderscore]
 def prevIdx {α : Type*} (z : ℕ → α) : ℕ → α
   | 0 => z 0
   | k + 1 => z k
@@ -463,6 +469,7 @@ theorem prevIdx_zero {α : Type*} (z : ℕ → α) : prevIdx z 0 = z 0 := rfl
 theorem prevIdx_succ {α : Type*} (z : ℕ → α) (k : ℕ) : prevIdx z (k + 1) = z k := rfl
 
 /-- Auxiliary `(k, (x^k, y^k), (x^{k-1}, y^{k-1}))` state recursion for OGAProx. -/
+@[expose, nolint defsWithUnderscore]
 def ogaProxState {H₁ H₂ : Type*} [NormedAddCommGroup H₁] [InnerProductSpace ℝ H₁]
     [NormedAddCommGroup H₂] [InnerProductSpace ℝ H₂] [CompleteSpace H₂]
     (Φ : H₁ → H₂ → EReal) (g : H₂ → EReal) (σ τ θ : ℕ → ℝ) (x0 : H₁) (y0 : H₂) :
@@ -479,6 +486,7 @@ def ogaProxState {H₁ H₂ : Type*} [NormedAddCommGroup H₁] [InnerProductSpac
 
 /-- Iterate sequence `k ↦ (x^k, y^k)` of the Optimistic Gradient Ascent-Proximal Point Algorithm
 (OGAProx). -/
+@[expose, nolint defsWithUnderscore]
 def ogaProxIter {H₁ H₂ : Type*} [NormedAddCommGroup H₁] [InnerProductSpace ℝ H₁]
     [NormedAddCommGroup H₂] [InnerProductSpace ℝ H₂] [CompleteSpace H₂]
     (Φ : H₁ → H₂ → EReal) (g : H₂ → EReal) (σ τ θ : ℕ → ℝ) (x0 : H₁) (y0 : H₂) (k : ℕ) :
@@ -486,12 +494,14 @@ def ogaProxIter {H₁ H₂ : Type*} [NormedAddCommGroup H₁] [InnerProductSpace
   (ogaProxState Φ g σ τ θ x0 y0 k).1
 
 /-- Primal `x^k` iterate of OGAProx. -/
+@[expose, nolint defsWithUnderscore]
 def ogaProxX {H₁ H₂ : Type*} [NormedAddCommGroup H₁] [InnerProductSpace ℝ H₁]
     [NormedAddCommGroup H₂] [InnerProductSpace ℝ H₂] [CompleteSpace H₂]
     (Φ : H₁ → H₂ → EReal) (g : H₂ → EReal) (σ τ θ : ℕ → ℝ) (x0 : H₁) (y0 : H₂) (k : ℕ) : H₁ :=
   (ogaProxIter Φ g σ τ θ x0 y0 k).1
 
 /-- Dual `y^k` iterate of OGAProx. -/
+@[expose, nolint defsWithUnderscore]
 def ogaProxY {H₁ H₂ : Type*} [NormedAddCommGroup H₁] [InnerProductSpace ℝ H₁]
     [NormedAddCommGroup H₂] [InnerProductSpace ℝ H₂] [CompleteSpace H₂]
     (Φ : H₁ → H₂ → EReal) (g : H₂ → EReal) (σ τ θ : ℕ → ℝ) (x0 : H₁) (y0 : H₂) (k : ℕ) : H₂ :=
@@ -689,6 +699,7 @@ theorem ogaProx_ergodic_sub_saddle_bounds {H₁ H₂ : Type*} [NormedAddCommGrou
       (fun j _ ↦ hc.saddleObj_ne_bot hx_hat (hxy j).2)⟩
 
 /-- Cumulative step weight `t_k := θ_0 / ∏_{i = 0}^k θ_i` (line 681). -/
+@[expose, nolint defsWithUnderscore]
 def ogaProxWeight (θ : ℕ → ℝ) (k : ℕ) : ℝ :=
   θ 0 / ∏ i ∈ Finset.range (k + 1), θ i
 
@@ -712,6 +723,7 @@ theorem ogaProxWeight_pos {θ : ℕ → ℝ} (hθ : ∀ i, 0 < θ i) (k : ℕ) :
   div_pos (hθ 0) (Finset.prod_pos fun i _ ↦ hθ i)
 
 /-- Partial-gradient difference `q_k := ∇_y Φ(x^k, y^k) - ∇_y Φ(x^{k-1}, y^{k-1})`. -/
+@[expose, nolint defsWithUnderscore]
 def ogaProxGradDiff {H₁ H₂ : Type*} [NormedAddCommGroup H₁] [InnerProductSpace ℝ H₁]
     [NormedAddCommGroup H₂] [InnerProductSpace ℝ H₂] [CompleteSpace H₂]
     (Φ : H₁ → H₂ → EReal) (g : H₂ → EReal) (σ τ θ : ℕ → ℝ) (x0 : H₁) (y0 : H₂) (k : ℕ) : H₂ :=
@@ -738,6 +750,7 @@ theorem ogaProxGradDiff_zero {H₁ H₂ : Type*} [NormedAddCommGroup H₁] [Inne
 /-! ### 3. Lyapunov terms, `q_k` Cauchy–Schwarz bound, and master one-step inequality -/
 
 /-- Energy quantity `a_k(x, y)` (lines 713–717). -/
+@[expose, nolint defsWithUnderscore]
 def ogaProxA {H₁ H₂ : Type*} [NormedAddCommGroup H₁] [InnerProductSpace ℝ H₁]
     [NormedAddCommGroup H₂] [InnerProductSpace ℝ H₂] [CompleteSpace H₂]
     (Φ : H₁ → H₂ → EReal) (g : H₂ → EReal) (L_yx L_yy : ℝ) (σ τ θ α : ℕ → ℝ)
@@ -753,6 +766,7 @@ def ogaProxA {H₁ H₂ : Type*} [NormedAddCommGroup H₁] [InnerProductSpace �
 
 /-- Energy quantity `b_{k+1}(x, y)` (lines 718–722; indexed by `k` so `ogaProxB ... k x y` denotes
 `b_{k+1}(x, y)`). -/
+@[expose, nolint defsWithUnderscore]
 def ogaProxB {H₁ H₂ : Type*} [NormedAddCommGroup H₁] [InnerProductSpace ℝ H₁]
     [NormedAddCommGroup H₂] [InnerProductSpace ℝ H₂] [CompleteSpace H₂]
     (Φ : H₁ → H₂ → EReal) (g : H₂ → EReal) (ν L_yx L_yy : ℝ) (σ τ θ α : ℕ → ℝ)
@@ -766,6 +780,7 @@ def ogaProxB {H₁ H₂ : Type*} [NormedAddCommGroup H₁] [InnerProductSpace �
     ⟪q1, y1 - y⟫_ℝ + (L_yx / (2 * α (k + 1))) * ‖x1 - xk‖ ^ 2 + (L_yy / 2) * ‖y1 - yk‖ ^ 2
 
 /-- Dissipation quantity `c_k` (lines 723–726). -/
+@[expose, nolint defsWithUnderscore]
 def ogaProxC {H₁ H₂ : Type*} [NormedAddCommGroup H₁] [InnerProductSpace ℝ H₁]
     [NormedAddCommGroup H₂] [InnerProductSpace ℝ H₂] [CompleteSpace H₂]
     (Φ : H₁ → H₂ → EReal) (g : H₂ → EReal) (L_yx L_yy : ℝ) (σ τ θ α : ℕ → ℝ)
@@ -826,7 +841,7 @@ theorem ogaProxA_zero {H₁ H₂ : Type*} [NormedAddCommGroup H₁] [InnerProduc
       (1 / (2 * τ 0)) * ‖x - x0‖ ^ 2 + (1 / (2 * σ 0)) * ‖y - y0‖ ^ 2 := by
   simp [ogaProxA]
 
-/-- **Gradient-difference inner-product bound** (`\label{fact:preliminaries:qk}` for general
+/-- **Gradient-difference inner-product bound** (Fact 3.2(iii) for general
 positive `α_k > 0`). -/
 theorem abs_inner_ogaProxGradDiff_le {H₁ H₂ : Type*} [NormedAddCommGroup H₁]
     [InnerProductSpace ℝ H₁] [CompleteSpace H₁] [NormedAddCommGroup H₂] [InnerProductSpace ℝ H₂]

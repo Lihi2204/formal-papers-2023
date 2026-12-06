@@ -9,9 +9,9 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2306_05371.BivariateHypergeom
 public import Papers.arxiv_2306_05371.RecurrencePolys
 
+import Papers.arxiv_2306_05371.BivariateHypergeom
 import PaperLib.Analysis.SpecialFunctions.Hypergeometric.Balanced
 import PaperLib.Analysis.SpecialFunctions.Hypergeometric.ComplexTransform
 import PaperLib.Analysis.SpecialFunctions.Hypergeometric.Gauss
@@ -59,7 +59,7 @@ polynomials* (`arXiv:2306.05371v1`):
 ## Source correspondence
 
 Source file: `main.tex` (`arXiv:2306.05371v1`):
-* Section 4 (`\eqref{LR_ALP-AMP}`, `\eqref{ALP_exp}`, Rahman's transformed `${}_3F_2(1)` formula,
+* Section 4 (`(4.2)`, `(4.3)`, Rahman's transformed `${}_3F_2(1)` formula,
   and Remark 4.1, lines 464–501 and 521–530).
 
 -/
@@ -95,10 +95,10 @@ private lemma complex_sin_ne_zero_of_ball {ϕ : ℂ} (hϕ0 : ϕ ≠ 0) (hϕ1 : �
 
 end LaguerreRepHelpers
 
-/-! ### Section 4.1: Limit Relations (`\eqref{LR_ALP-AMP}` & Remark 4.1) -/
+/-! ### Section 4.1: Limit Relations (`(4.2)` & Remark 4.1) -/
 
 /-- Limit relation from associated Meixner to associated Laguerre polynomials
-(`\eqref{LR_ALP-AMP}`): for $\alpha, \gamma, x \in \mathbb{R}$ and $n \in \mathbb{N}$ with
+(`(4.2)`): for $\alpha, \gamma, x \in \mathbb{R}$ and $n \in \mathbb{N}$ with
 $k + \gamma + 1 \ne 0$ for all $k < n$,
 $\lim_{c \to 1} (\gamma + 1)_n^{-1} \mathscr{M}_n(x / (1 - c); \alpha + 1, c, \gamma) =
 \mathscr{L}_n^{(\alpha)}(x; \gamma)$. -/
@@ -325,10 +325,11 @@ theorem tendsto_assocMeixnerPollaczekPoly_assocLaguerrePoly_real (α γ x : ℝ)
   rw [heval] at hcomp
   simpa only [Complex.ofReal_sin] using hcomp
 
-/-! ### Section 4.2: Pole-Free Double Sum and Explicit `${}_3F_2(1)` Formulas (`\eqref{ALP_exp}`) -/
+/-! ### Section 4.2: Pole-Free Double Sum and Explicit `${}_3F_2(1)` Formulas (`(4.3)`) -/
 
 /-- Pole-free bivariate hypergeometric summand for
 $(\gamma + 1)_n \mathscr{L}_n^{(\alpha)}(x; \gamma)$, supported on $k + j \le n$. -/
+@[nolint defsWithUnderscore]
 noncomputable def alpTerm (K : Type*) [Field K] (α γ : K) (n k j : ℕ) : K :=
   if k + j ≤ n then
     (-1 : K) ^ (k + j) / (((n - k - j)! : K) * (j ! : K)) *
@@ -697,7 +698,7 @@ theorem eval_assocLaguerrePoly_eq_doubleSum (K : Type*) [Field K] [CharZero K] (
     field_simp [hPr, hAr]
 
 /-- Explicit terminating `${}_3F_2(1)` representation of $\mathscr{L}_n^{(\alpha)}(x; \gamma)$
-(`\eqref{ALP_exp}`) via `Hypergeometric.terminatingGeneralized`. -/
+(`(4.3)`) via `Hypergeometric.terminatingGeneralized`. -/
 theorem eval_assocLaguerrePoly_eq_sum_terminatingGeneralized (K : Type*) [Field K] [CharZero K]
     (α γ x : K) (n : ℕ)
     (hγ1 : (ascPochhammer K n).eval (γ + 1) ≠ 0)
@@ -753,7 +754,7 @@ theorem eval_assocLaguerrePoly_eq_sum_terminatingGeneralized (K : Type*) [Field 
   field_simp [hγ1_k, hγ1_j, hγ1_rem, hγα1_k, hγα1_j, hnf, hnkf, hnkjf, hjf]
 
 /-- Topological-field `Hypergeometric.generalized` form of the explicit `${}_3F_2(1)`
-representation `\eqref{ALP_exp}` of $\mathscr{L}_n^{(\alpha)}(x; \gamma)$. -/
+representation `(4.3)` of $\mathscr{L}_n^{(\alpha)}(x; \gamma)$. -/
 theorem eval_assocLaguerrePoly_eq_sum_generalized (K : Type*) [Field K] [CharZero K]
     [TopologicalSpace K] (α γ x : K) (n : ℕ)
     (hγ1 : (ascPochhammer K n).eval (γ + 1) ≠ 0)
@@ -772,7 +773,7 @@ theorem eval_assocLaguerrePoly_eq_sum_generalized (K : Type*) [Field K] [CharZer
     show -((n - k : ℕ) : K) = (k : K) - (n : K) by
       rw [Nat.cast_sub (Nat.lt_succ_iff.mp (mem_range.mp hk))]; ring]
 
-/-- Real positivity-regime specialization of `\eqref{ALP_exp}` for $\alpha > -1$ and
+/-- Real positivity-regime specialization of `(4.3)` for $\alpha > -1$ and
 $\gamma \ge 0$. -/
 theorem eval_assocLaguerrePoly_real_eq_sum_terminatingGeneralized {α γ : ℝ} (x : ℝ) (n : ℕ)
     (hα : -1 < α) (hγ : 0 ≤ γ) :

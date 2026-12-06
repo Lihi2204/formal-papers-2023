@@ -13,9 +13,12 @@ module
 -/
 
 public import Papers.arxiv_2304_04499.Defs
-public import Papers.arxiv_2304_04499.LowerBoundBall
+public import Mathlib.MeasureTheory.Function.EssSup
 public import Mathlib.MeasureTheory.Function.LocallyIntegrable
 public import Mathlib.MeasureTheory.Integral.Average
+import Papers.arxiv_2304_04499.LowerBoundBall
+import Papers.arxiv_2304_04499.LocalClustering
+import PaperLib.Analysis.Sobolev.WeightedPoincareSobolev.Basic
 import PaperLib.MeasureTheory.Function.BoundedLowerOscillation.Basic
 import Mathlib.Analysis.MeanInequalitiesPow
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals

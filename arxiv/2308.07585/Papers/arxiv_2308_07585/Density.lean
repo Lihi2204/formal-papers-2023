@@ -5,6 +5,15 @@ Authors: The Formal Papers contributors
 -/
 module
 
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Sergii Favorov, "Generalized Fourier
+   quasicrystals and almost periodic sets", arXiv:2308.07585v1,
+   https://arxiv.org/abs/2308.07585. Public domain dedication under CC0 1.0
+   (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
+   https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
+   Lean 4; no endorsement by the original authors is implied. See README.md.
+-/
+
 public import Papers.arxiv_2308_07585.Defs
 
 /-!
@@ -12,7 +21,7 @@ public import Papers.arxiv_2308_07585.Defs
 
 Formalization of the local counting bounds and uniform asymptotic density for Krein–Levin almost
 periodic multisets `A = {a_n}_{n ∈ ℤ} ⊂ ℝ` from Section 2 of S. Yu. Favorov, *"Generalized
-Fourier quasicrystals and almost periodic sets"* (`arXiv:2308.07585`):
+Fourier quasicrystals and almost periodic sets"* (`arXiv:2308.07585v1`):
 
 1. **Uniform local counting bounds**:
    every closed unit interval `[x, x + 1]` contains at most `k₁` points of `A` (with multiplicity),
@@ -20,7 +29,7 @@ Fourier quasicrystals and almost periodic sets"* (`arXiv:2308.07585`):
    In particular, `A` is relatively dense in `ℝ` and `#(A ∩ [u, v]) = O(v - u + 1)`.
 2. **Translation and subdivision stability**:
    there exists `k₂ : ℕ` such that `|# (A ∩ [x₁, x₁ + h)) - # (A ∩ [x₂, x₂ + h))| ≤ k₂` for all
-   `x₁, x₂ ∈ ℝ` and `h ≥ 0`, and `|# (A ∩ [x, x + h)) - (1 / M) # (A ∩ [x, x + M h))| ≤ k₂` for
+   `x₁, x₂, h ∈ ℝ`, and `|# (A ∩ [x, x + h)) - (1 / M) # (A ∩ [x, x + M h))| ≤ k₂` for
    all `x ∈ ℝ`, `h > 0`, and `M ≥ 1`.
 3. **Uniform asymptotic density**:
    there exists a unique strictly positive real number `d = multisetDensity a > 0` such that
@@ -41,12 +50,14 @@ Fourier quasicrystals and almost periodic sets"* (`arXiv:2308.07585`):
   `Papers.arxiv_2308_07585.multisetDensity_spec`,
   `Papers.arxiv_2308_07585.multisetDensity_unique`,
   `Papers.arxiv_2308_07585.multisetDensity_comp_perm`,
-  `Papers.arxiv_2308_07585.multisetDensity_const_mul`.
+  `Papers.arxiv_2308_07585.multisetDensity_const_mul`,
+  `Papers.arxiv_2308_07585.IsAlmostPeriodicMultiset.exists_perm_monotone`.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2308.07585`, `\eqref{m}`, `\eqref{i}`): Proposition 1, Proposition 2, and
-  Proposition 3.
+* `main.tex` (`arXiv:2308.07585v1`, Equations (4)–(5), `main.tex:175,208`): Proposition 1
+  (`main.tex:165-167`), Proposition 2 (`main.tex:172-178`), and Proposition 3
+  (`main.tex:193-198`).
 
 ## Formalization Notes
 
@@ -221,10 +232,10 @@ theorem IsAlmostPeriodicMultiset.isRelativelyDense_range {a : ℤ → ℝ}
 
 /-- For any almost periodic multiset `A = {a_n}_{n ∈ ℤ}`, there exists `k₂ : ℕ` bounding the
 difference of counts `|# (A ∩ [x₁, x₁ + h)) - # (A ∩ [x₂, x₂ + h))|` uniformly over all
-`x₁, x₂ ∈ ℝ` and `h ≥ 0`. -/
+`x₁, x₂, h ∈ ℝ`. -/
 theorem IsAlmostPeriodicMultiset.exists_shift_diff_bound {a : ℤ → ℝ}
     (ha : IsAlmostPeriodicMultiset a) :
-    ∃ k₂ : ℕ, ∀ x₁ x₂ h : ℝ, 0 ≤ h →
+    ∃ k₂ : ℕ, ∀ x₁ x₂ h : ℝ,
       |(multisetCount a (Ico x₁ (x₁ + h)) : ℝ) - (multisetCount a (Ico x₂ (x₂ + h)) : ℝ)| ≤ k₂ := by
   obtain ⟨k₁, _, hunit, hinter⟩ := ha.exists_interval_bound
   obtain ⟨L₁, hL₁, hrel₁⟩ := isRelativelyDense_real_iff_Ioo.1 (ha.2 1 zero_lt_one)
@@ -265,19 +276,25 @@ theorem IsAlmostPeriodicMultiset.exists_shift_diff_bound {a : ℤ → ℝ}
       exact_mod_cast hnat
     have hleftR : (multisetCount a (Ico (u - 1) u) : ℝ) ≤ (k₁ : ℝ) := by exact_mod_cast hleft
     linarith
-  refine ⟨⌈(k₁ : ℝ) * (L₁ + 3)⌉₊, fun x₁ x₂ h hh ↦ ?_⟩
-  have hceil : (k₁ : ℝ) * (L₁ + 3) ≤ (⌈(k₁ : ℝ) * (L₁ + 3)⌉₊ : ℝ) := Nat.le_ceil _
-  exact abs_sub_le_iff.2 ⟨by linarith [one_sided x₂ x₁ h hh], by linarith [one_sided x₁ x₂ h hh]⟩
+  refine ⟨⌈(k₁ : ℝ) * (L₁ + 3)⌉₊, fun x₁ x₂ h ↦ ?_⟩
+  rcases le_or_gt 0 h with hh | hh
+  · have hceil : (k₁ : ℝ) * (L₁ + 3) ≤ (⌈(k₁ : ℝ) * (L₁ + 3)⌉₊ : ℝ) := Nat.le_ceil _
+    exact abs_sub_le_iff.2 ⟨by linarith [one_sided x₂ x₁ h hh], by linarith [one_sided x₁ x₂ h hh]⟩
+  · have he₁ : Ico x₁ (x₁ + h) = ∅ := Ico_eq_empty (by linarith)
+    have he₂ : Ico x₂ (x₂ + h) = ∅ := Ico_eq_empty (by linarith)
+    simp only [multisetCount_def, he₁, he₂, mem_empty_iff_false, ofPred_false, ncard_empty,
+      CharP.cast_eq_zero, sub_self, abs_zero]
+    positivity
 
 /-- For any almost periodic multiset `A = {a_n}_{n ∈ ℤ}`, there exists `k₂ : ℕ` bounding both
 `|(multisetCount a (Ico x₁ (x₁ + h)) : ℝ) - (multisetCount a (Ico x₂ (x₂ + h)) : ℝ)| ≤ k₂` for all
-`x₁, x₂ ∈ ℝ`, `h ≥ 0` and
+`x₁, x₂, h ∈ ℝ` and
 `|(multisetCount a (Ico x (x + h)) : ℝ) - (1 / M) * (multisetCount a (Ico x (x + M * h)) : ℝ)| ≤ k₂`
 for all `x ∈ ℝ`, `h > 0`, and `M ≥ 1`. -/
 theorem IsAlmostPeriodicMultiset.exists_subdivision_bound {a : ℤ → ℝ}
     (ha : IsAlmostPeriodicMultiset a) :
     ∃ k₂ : ℕ,
-      (∀ x₁ x₂ h : ℝ, 0 ≤ h →
+      (∀ x₁ x₂ h : ℝ,
         |(multisetCount a (Ico x₁ (x₁ + h)) : ℝ) - (multisetCount a (Ico x₂ (x₂ + h)) : ℝ)| ≤ k₂) ∧
       (∀ x h : ℝ, 0 < h → ∀ M : ℕ, 1 ≤ M →
         |(multisetCount a (Ico x (x + h)) : ℝ) -
@@ -309,7 +326,7 @@ theorem IsAlmostPeriodicMultiset.exists_subdivision_bound {a : ℤ → ℝ}
         have hsum_le : ∑ m ∈ Finset.range M,
             |c - (multisetCount a (Ico (x + (m : ℝ) * h) (x + (m : ℝ) * h + h)) : ℝ)| ≤
             ∑ _m ∈ Finset.range M, (k₂ : ℝ) :=
-          Finset.sum_le_sum fun m _ ↦ hshift x (x + (m : ℝ) * h) h hh.le
+          Finset.sum_le_sum fun m _ ↦ hshift x (x + (m : ℝ) * h) h
         exact mul_le_mul_of_nonneg_left hsum_le (one_div_nonneg.2 hMpos.le)
     _ = (k₂ : ℝ) := by
         rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
@@ -321,7 +338,7 @@ private noncomputable def densityRatio (a : ℤ → ℝ) (x h : ℝ) : ℝ :=
   (multisetCount a (Ico x (x + h)) : ℝ) / h
 
 private lemma densityRatio_rat_diff {a : ℤ → ℝ} {k₂ : ℕ}
-    (hshift : ∀ x₁ x₂ h : ℝ, 0 ≤ h →
+    (hshift : ∀ x₁ x₂ h : ℝ,
       |(multisetCount a (Ico x₁ (x₁ + h)) : ℝ) - (multisetCount a (Ico x₂ (x₂ + h)) : ℝ)| ≤ k₂)
     (hsubdiv : ∀ x h : ℝ, 0 < h → ∀ M : ℕ, 1 ≤ M →
       |(multisetCount a (Ico x (x + h)) : ℝ) -
@@ -351,7 +368,7 @@ private lemma densityRatio_rat_diff {a : ℤ → ℝ} {k₂ : ℕ}
     calc |(multisetCount a (Ico x₁ (x₁ + (q : ℝ) * h₁)) : ℝ) -
             (multisetCount a (Ico x₂ (x₂ + (q : ℝ) * h₁)) : ℝ)| / ((q : ℝ) * h₁)
         ≤ (k₂ : ℝ) / ((q : ℝ) * h₁) :=
-          div_le_div_of_nonneg_right (hshift x₁ x₂ ((q : ℝ) * h₁) hqh₁.le) hqh₁.le
+          div_le_div_of_nonneg_right (hshift x₁ x₂ ((q : ℝ) * h₁)) hqh₁.le
       _ ≤ (k₂ : ℝ) / h₁ :=
           div_le_div_of_nonneg_left (Nat.cast_nonneg k₂) hh₁ (by nlinarith)
   have hterm3 : |densityRatio a x₂ ((p : ℝ) * h₂) - densityRatio a x₂ h₂| ≤ (k₂ : ℝ) / h₂ := by
@@ -433,7 +450,7 @@ private lemma densityRatio_general_diff {a : ℤ → ℝ} (ha : IsAlmostPeriodic
     {k₁ k₂ : ℕ}
     (hunit : ∀ x : ℝ, multisetCount a (Icc x (x + 1)) ≤ k₁)
     (hinter : ∀ x h : ℝ, 0 ≤ h → (multisetCount a (Ico x (x + h)) : ℝ) ≤ (k₁ : ℝ) * (h + 1))
-    (hshift : ∀ x₁ x₂ h : ℝ, 0 ≤ h →
+    (hshift : ∀ x₁ x₂ h : ℝ,
       |(multisetCount a (Ico x₁ (x₁ + h)) : ℝ) - (multisetCount a (Ico x₂ (x₂ + h)) : ℝ)| ≤ k₂)
     (hsubdiv : ∀ x h : ℝ, 0 < h → ∀ M : ℕ, 1 ≤ M →
       |(multisetCount a (Ico x (x + h)) : ℝ) -
@@ -690,6 +707,230 @@ theorem multisetDensity_const_mul {a : ℤ → ℝ} (ha : IsAlmostPeriodicMultis
     field_simp [hc.ne']
   rw [hratio, abs_div, abs_of_pos hc, div_lt_iff₀ hc, mul_comm]
   exact hspec (x / c) (h / c) hh'
+
+end
+
+private lemma exists_equiv_nat_of_key {S : Set ℤ} (hS_inf : S.Infinite)
+    {α : Type*} [LinearOrder α] (key : ℤ → α) (hkey_inj : Function.Injective key)
+    (hfin : ∀ n ∈ S, {m : ℤ | m ∈ S ∧ key m < key n}.Finite) :
+    ∃ e : ↥S ≃ ℕ, ∀ x y : ↥S, e x ≤ e y → key x.1 ≤ key y.1 := by
+  classical
+  let pred : ↥S → Finset ℤ := fun n ↦ (hfin n.1 n.2).toFinset
+  let rank : ↥S → ℕ := fun n ↦ (pred n).card
+  have hmem_pred : ∀ (n : ↥S) (m : ℤ), m ∈ pred n ↔ m ∈ S ∧ key m < key n.1 := by
+    intro n m
+    simp [pred]
+  have hstrict : ∀ x y : ↥S, key x.1 < key y.1 → rank x < rank y := by
+    intro x y hxy
+    refine Finset.card_lt_card ⟨fun m hm ↦ ?_, fun hsub ↦ ?_⟩
+    · obtain ⟨hmS, hmx⟩ := (hmem_pred x m).1 hm
+      exact (hmem_pred y m).2 ⟨hmS, hmx.trans hxy⟩
+    · have hx_in : x.1 ∈ pred y := (hmem_pred y x.1).2 ⟨x.2, hxy⟩
+      have hx_not : x.1 ∉ pred x := fun h ↦ lt_irrefl _ ((hmem_pred x x.1).1 h).2
+      exact hx_not (hsub hx_in)
+  have hmono_rank : ∀ x y : ↥S, rank x ≤ rank y → key x.1 ≤ key y.1 := by
+    intro x y hle
+    by_contra hlt
+    exact (not_le_of_gt (hstrict y x (lt_of_not_ge hlt))) hle
+  have hrank_inj : Function.Injective rank := by
+    intro x y heq
+    have h1 : key x.1 ≤ key y.1 := hmono_rank x y heq.le
+    have h2 : key y.1 ≤ key x.1 := hmono_rank y x heq.ge
+    exact Subtype.ext (hkey_inj (le_antisymm h1 h2))
+  have hrank_surj : Function.Surjective rank := by
+    intro k
+    induction k using Nat.strong_induction_on with
+    | ind k ih =>
+      have hS_coe_inf : Infinite ↥S := Set.infinite_coe_iff.mpr hS_inf
+      have hex_ge : ∃ n₀ : ↥S, k ≤ rank n₀ := by
+        by_contra hlt
+        push Not at hlt
+        let f : ↥S → Fin k := fun x ↦ ⟨rank x, hlt x⟩
+        have hf : Function.Injective f := fun x y h ↦
+          hrank_inj (congrArg Fin.val h)
+        exact (Finite.of_injective f hf).false
+      obtain ⟨n₀, hn₀⟩ := hex_ge
+      let F : Finset ℤ := insert n₀.1
+        ((pred n₀).filter fun m ↦ ∃ hm : m ∈ S, k ≤ rank ⟨m, hm⟩)
+      have hF_ne : F.Nonempty := ⟨n₀.1, Finset.mem_insert_self _ _⟩
+      obtain ⟨m_star, hm_star_F, hm_star_min⟩ := F.exists_min_image key hF_ne
+      have hm_star_spec : ∃ hm : m_star ∈ S, k ≤ rank ⟨m_star, hm⟩ := by
+        rcases Finset.mem_insert.1 hm_star_F with rfl | hmem
+        · exact ⟨n₀.2, hn₀⟩
+        · exact (Finset.mem_filter.1 hmem).2
+      obtain ⟨hm_star_S, hrank_ge⟩ := hm_star_spec
+      let x_star : ↥S := ⟨m_star, hm_star_S⟩
+      have hx_star_le_n₀ : key x_star.1 ≤ key n₀.1 := hm_star_min n₀.1 (Finset.mem_insert_self _ _)
+      have hle_k : rank x_star ≤ k := by
+        let g : ℤ → ℕ := fun m ↦ if hm : m ∈ S then rank ⟨m, hm⟩ else 0
+        have hg_mem : ∀ m ∈ pred x_star, g m ∈ Finset.range k := by
+          intro m hm
+          obtain ⟨hmS, hmx⟩ := (hmem_pred x_star m).1 hm
+          have hmn₀ : m ∈ pred n₀ := (hmem_pred n₀ m).2 ⟨hmS, hmx.trans_le hx_star_le_n₀⟩
+          have hlt_k : rank ⟨m, hmS⟩ < k := by
+            by_contra hge
+            have hk_le : k ≤ rank ⟨m, hmS⟩ := not_lt.1 hge
+            have hmF : m ∈ F := Finset.mem_insert_of_mem
+              (Finset.mem_filter.2 ⟨hmn₀, hmS, hk_le⟩)
+            exact (not_le_of_gt hmx) (hm_star_min m hmF)
+          simp only [g, hmS, ↓reduceDIte, Finset.mem_range]
+          exact hlt_k
+        have hg_inj : Set.InjOn g (pred x_star : Set ℤ) := by
+          intro m₁ hm₁ m₂ hm₂ heq
+          have hm₁S : m₁ ∈ S := ((hmem_pred x_star m₁).1 hm₁).1
+          have hm₂S : m₂ ∈ S := ((hmem_pred x_star m₂).1 hm₂).1
+          simp only [g, hm₁S, hm₂S, ↓reduceDIte] at heq
+          exact congrArg Subtype.val (hrank_inj heq)
+        simpa [rank] using Finset.card_le_card_of_injOn g hg_mem hg_inj
+      have hk_le : k ≤ rank x_star := hrank_ge
+      exact ⟨x_star, le_antisymm hle_k hk_le⟩
+  let e : ↥S ≃ ℕ := Equiv.ofBijective rank ⟨hrank_inj, hrank_surj⟩
+  refine ⟨e, fun x y hle ↦ hmono_rank x y hle⟩
+
+public section
+
+/-- Every almost periodic multiset `a : ℤ → ℝ` admits a re-indexing permutation `π : Equiv.Perm ℤ`
+such that `a ∘ π` is monotone (`a (π n) ≤ a (π m)` for `n ≤ m`). -/
+theorem IsAlmostPeriodicMultiset.exists_perm_monotone {a : ℤ → ℝ}
+    (ha : IsAlmostPeriodicMultiset a) :
+    ∃ π : Equiv.Perm ℤ, Monotone (a ∘ π) := by
+  obtain ⟨P, hPpos, hP⟩ := ha.exists_Ico_one_le
+  let S_pos : Set ℤ := {n : ℤ | 0 ≤ a n}
+  let S_neg : Set ℤ := {n : ℤ | a n < 0}
+  have hS_pos_inf : S_pos.Infinite := by
+    by_contra hfin
+    rw [Set.not_infinite] at hfin
+    let R : ℝ := if hne : hfin.toFinset.Nonempty then max 0 (hfin.toFinset.sup' hne a) + 1 else 1
+    have hcount := hP R
+    have hne_ico : {n : ℤ | a n ∈ Ico R (R + P)}.Nonempty := by
+      by_contra hempty
+      rw [Set.not_nonempty_iff_eq_empty] at hempty
+      simp only [multisetCount_def, hempty, ncard_empty] at hcount
+      omega
+    obtain ⟨n, hnR, _⟩ := hne_ico
+    have hRpos : 0 < R := by
+      dsimp only [R]
+      split_ifs with hne
+      · linarith [le_max_left 0 (hfin.toFinset.sup' hne a)]
+      · norm_num
+    have hnS : n ∈ S_pos := le_trans hRpos.le hnR
+    have hn_mem : n ∈ hfin.toFinset := hfin.mem_toFinset.2 hnS
+    have hle_R : a n < R := by
+      dsimp only [R]
+      split_ifs with hne
+      · have hle_sup := Finset.le_sup' a hn_mem
+        linarith [le_max_right 0 (hfin.toFinset.sup' hne a)]
+      · exact False.elim (hne ⟨n, hn_mem⟩)
+    linarith
+  have hS_neg_inf : S_neg.Infinite := by
+    by_contra hfin
+    rw [Set.not_infinite] at hfin
+    let R : ℝ := if hne : hfin.toFinset.Nonempty then min 0 (hfin.toFinset.inf' hne a) - 1 else -1
+    have hcount := hP (R - P)
+    have hne_ico : {n : ℤ | a n ∈ Ico (R - P) ((R - P) + P)}.Nonempty := by
+      by_contra hempty
+      rw [Set.not_nonempty_iff_eq_empty] at hempty
+      simp only [multisetCount_def, hempty, ncard_empty] at hcount
+      omega
+    obtain ⟨n, _, hnR⟩ := hne_ico
+    have hnR' : a n < R := by linarith
+    have hRneg : R < 0 := by
+      dsimp only [R]
+      split_ifs with hne
+      · linarith [min_le_left 0 (hfin.toFinset.inf' hne a)]
+      · norm_num
+    have hnS : n ∈ S_neg := hnR'.trans hRneg
+    have hn_mem : n ∈ hfin.toFinset := hfin.mem_toFinset.2 hnS
+    have hge_R : R < a n := by
+      dsimp only [R]
+      split_ifs with hne
+      · have hinf_le := Finset.inf'_le a hn_mem
+        linarith [min_le_right 0 (hfin.toFinset.inf' hne a)]
+      · exact False.elim (hne ⟨n, hn_mem⟩)
+    linarith
+  let keyPos : ℤ → ℝ ×ₗ ℤ := fun n ↦ toLex (a n, n)
+  have hkeyPos_inj : Function.Injective keyPos := fun n₁ n₂ h ↦ by
+    have := congrArg (fun x : ℝ ×ₗ ℤ ↦ (ofLex x).2) h
+    simpa [keyPos] using this
+  have hfinPos : ∀ n ∈ S_pos, {m : ℤ | m ∈ S_pos ∧ keyPos m < keyPos n}.Finite := by
+    intro n _
+    refine (ha.1 0 (a n)).subset fun m ⟨hmS, hm_lt⟩ ↦ ?_
+    have hm_le : a m ≤ a n := by
+      rw [Prod.Lex.lt_iff] at hm_lt
+      rcases hm_lt with hlt | ⟨heq, _⟩
+      · exact hlt.le
+      · exact heq.le
+    exact ⟨hmS, hm_le⟩
+  obtain ⟨ePos, hePos⟩ := exists_equiv_nat_of_key hS_pos_inf keyPos hkeyPos_inj hfinPos
+  let keyNeg : ℤ → ℝ ×ₗ ℤ := fun n ↦ toLex (-a n, -n)
+  have hkeyNeg_inj : Function.Injective keyNeg := fun n₁ n₂ h ↦ by
+    have := congrArg (fun x : ℝ ×ₗ ℤ ↦ (ofLex x).2) h
+    simp only [keyNeg, ofLex_toLex, neg_inj] at this
+    exact this
+  have hfinNeg : ∀ n ∈ S_neg, {m : ℤ | m ∈ S_neg ∧ keyNeg m < keyNeg n}.Finite := by
+    intro n _
+    refine (ha.1 (a n) 0).subset fun m ⟨hmS, hm_lt⟩ ↦ ?_
+    have hn_le_m : a n ≤ a m := by
+      rw [Prod.Lex.lt_iff] at hm_lt
+      rcases hm_lt with hlt | ⟨heq, _⟩
+      · simp only [keyNeg, ofLex_toLex] at hlt; linarith
+      · simp only [keyNeg, ofLex_toLex] at heq; linarith
+    exact ⟨hn_le_m, (hmS : a m < 0).le⟩
+  obtain ⟨eNeg, heNeg⟩ := exists_equiv_nat_of_key hS_neg_inf keyNeg hkeyNeg_inj hfinNeg
+  let eSum : ℤ ≃ ↥S_pos ⊕ ↥S_neg :=
+    { toFun := fun n ↦ if h : 0 ≤ a n then Sum.inl ⟨n, h⟩ else Sum.inr ⟨n, lt_of_not_ge h⟩
+      invFun := Sum.elim Subtype.val Subtype.val
+      left_inv := fun n ↦ by by_cases h : 0 ≤ a n <;> simp [h]
+      right_inv := fun s ↦ by
+        rcases s with ⟨n, hn⟩ | ⟨n, hn⟩
+        · have h0 : 0 ≤ a n := hn
+          simp [h0]
+        · have h0 : ¬ 0 ≤ a n := not_le.2 hn
+          simp [h0] }
+  let eNatSum : ℕ ⊕ ℕ ≃ ℤ :=
+    { toFun := Sum.elim Int.ofNat Int.negSucc
+      invFun := fun n ↦ match n with
+        | Int.ofNat k => Sum.inl k
+        | Int.negSucc k => Sum.inr k
+      left_inv := fun s ↦ by rcases s with k | k <;> rfl
+      right_inv := fun n ↦ by cases n <;> rfl }
+  let π : Equiv.Perm ℤ := eNatSum.symm.trans ((ePos.symm.sumCongr eNeg.symm).trans eSum.symm)
+  refine ⟨π, fun n₁ n₂ hle ↦ ?_⟩
+  cases n₁ with
+  | ofNat k₁ =>
+    cases n₂ with
+    | ofNat k₂ =>
+      have hk : k₁ ≤ k₂ := by
+        simp only [Int.ofNat_eq_natCast] at hle
+        exact_mod_cast hle
+      have hkey := hePos (ePos.symm k₁) (ePos.symm k₂) (by simpa using hk)
+      rw [Prod.Lex.le_iff] at hkey
+      have hle' : a (ePos.symm k₁).1 ≤ a (ePos.symm k₂).1 := by
+        rcases hkey with hlt | ⟨heq, _⟩
+        · exact hlt.le
+        · exact heq.le
+      simpa [π, eNatSum, eSum, Int.ofNat_eq_natCast] using hle'
+    | negSucc k₂ =>
+      exfalso
+      simp only [Int.ofNat_eq_natCast, Int.negSucc_eq] at hle
+      omega
+  | negSucc k₁ =>
+    cases n₂ with
+    | ofNat k₂ =>
+      have h1 : a (eNeg.symm k₁).1 < 0 := (eNeg.symm k₁).2
+      have h2 : 0 ≤ a (ePos.symm k₂).1 := (ePos.symm k₂).2
+      simpa [π, eNatSum, eSum, Int.ofNat_eq_natCast] using (h1.trans_le h2).le
+    | negSucc k₂ =>
+      have hk : k₂ ≤ k₁ := by
+        simp only [Int.negSucc_eq] at hle
+        omega
+      have hkey := heNeg (eNeg.symm k₂) (eNeg.symm k₁) (by simpa using hk)
+      rw [Prod.Lex.le_iff] at hkey
+      have hle' : a (eNeg.symm k₁).1 ≤ a (eNeg.symm k₂).1 := by
+        rcases hkey with hlt | ⟨heq, _⟩
+        · simp only [keyNeg, ofLex_toLex] at hlt; linarith
+        · simp only [keyNeg, ofLex_toLex] at heq; linarith
+      simpa [π, eNatSum, eSum] using hle'
 
 end
 end Papers.arxiv_2308_07585

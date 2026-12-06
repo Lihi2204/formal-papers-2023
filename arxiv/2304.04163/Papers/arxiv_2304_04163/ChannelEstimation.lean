@@ -53,12 +53,12 @@ Appendix A of *Energy-Efficient URLLC Service Provision via a Near-Space Informa
 
 ## Source correspondence
 
-* Section III.A, Eqs. (12)–(13) (`\label{eq_offgrid_cha}`, lines 579–586):
+* Section III.A, Eqs. (12)–(13) (lines 579–586):
   `Papers.arxiv_2304_04163.offGridOffsetVec`, `Papers.arxiv_2304_04163.offGridSparseVec`,
   `Papers.arxiv_2304_04163.offGridSteeringMatrix`,
   `Papers.arxiv_2304_04163.offGridChannelVec`,
   `Papers.arxiv_2304_04163.exists_offGridChannelVec_eq_hapUavChannel`.
-* Section III.B–III.C, Eqs. (14)–(15) (`\label{eq_input_output_equ}`, lines 591–616):
+* Section III.B–III.C, Eqs. (14)–(15) (lines 591–616):
   `Papers.arxiv_2304_04163.bernoulliSupportPmf`, `Papers.arxiv_2304_04163.complexGaussianPdf`,
   `Papers.arxiv_2304_04163.vecComplexGaussianPdf`,
   `Papers.arxiv_2304_04163.vecComplexGaussianPdf_eq_properComplexGaussianPDFReal`,
@@ -70,8 +70,7 @@ Appendix A of *Energy-Efficient URLLC Service Provision via a Near-Space Informa
   `Papers.arxiv_2304_04163.pilotConjTranspose_mul_eq`,
   `Papers.arxiv_2304_04163.det_bsHapChannel_eq_zero`,
   `Papers.arxiv_2304_04163.det_bsHapChannel_mul_eq_zero`.
-* Section III.D, Eqs. (18)–(20) (`\label{eq_xapost_eq_vapost}`,
-  lines 672–687) & Algorithm 1 (`\label{alg2}`, lines 756–779):
+* Section III.D, Eqs. (18)–(20) (lines 672–687) & Algorithm 1 (lines 756–779):
   `Papers.arxiv_2304_04163.lmmsePostMean`, `Papers.arxiv_2304_04163.lmmsePostVar`,
   `Papers.arxiv_2304_04163.lmmsePostCov_trace_re`,
   `Papers.arxiv_2304_04163.extrinsicVar_lmmsePostVar`,
@@ -121,7 +120,7 @@ namespace Papers.arxiv_2304_04163
 /-- Off-grid angular offset vector $\Delta\bm{\phi} \in \mathbb{R}^N$ associated with true path
 angles `ω : Fin L → ℝ`, sampling grid angles `ωGrid : Fin N → ℝ`, and an injective grid assignment
 `idx : Fin L ↪ Fin N`. -/
-def offGridOffsetVec {N L : ℕ} (ω : Fin L → ℝ) (ωGrid : Fin N → ℝ)
+@[nolint defsWithUnderscore] def offGridOffsetVec {N L : ℕ} (ω : Fin L → ℝ) (ωGrid : Fin N → ℝ)
     (idx : Fin L ↪ Fin N) : Fin N → ℝ :=
   fun n ↦ ∑ l : Fin L, if n = idx l then ω l - ωGrid (idx l) else 0
 
@@ -150,7 +149,7 @@ lemma offGridOffsetVec_apply_of_notMem_range {N L : ℕ} (ω : Fin L → ℝ) (�
   · rfl
 
 /-- Sparse angular-domain channel vector $\bm{x} \in \mathbb{C}^N$ placing path gain `β l` at
-active grid index `idx l` and `0` at all inactive grid indices. -/
+active grid index `idx l` and `0` at all inactive grid indices. -/ @[nolint defsWithUnderscore]
 def offGridSparseVec {N L : ℕ} (β : Fin L → ℂ) (idx : Fin L ↪ Fin N) : Fin N → ℂ :=
   fun n ↦ ∑ l : Fin L, if n = idx l then β l else 0
 
@@ -178,6 +177,7 @@ lemma offGridSparseVec_apply_of_notMem_range {N L : ℕ} (β : Fin L → ℂ)
 /-- Off-grid array steering matrix
 $\bm{A}(\widehat{\bm{\omega}} + \Delta\bm{\phi}) \in \mathbb{C}^{N \times N}$, whose $n$-th
 column is the RIS ULA steering vector at angle $\widehat{\omega}_n + \Delta\phi_n$. -/
+@[nolint defsWithUnderscore]
 noncomputable def offGridSteeringMatrix {N : ℕ} (dBarRis : ℝ) (ωGrid Δφ : Fin N → ℝ) :
     Matrix (Fin N) (Fin N) ℂ :=
   fun m n ↦ ulaSteeringVec N dBarRis (ωGrid n + Δφ n) m
@@ -196,6 +196,7 @@ lemma offGridSteeringMatrix_apply {N : ℕ} (dBarRis : ℝ) (ωGrid Δφ : Fin N
 
 /-- Off-grid angular-domain channel representation
 $\bm{\bar{h}} = \bm{A}(\widehat{\bm{\omega}} + \Delta\bm{\phi})\bm{x} \in \mathbb{C}^N$. -/
+@[nolint defsWithUnderscore]
 noncomputable def offGridChannelVec {N : ℕ} (dBarRis : ℝ) (ωGrid Δφ : Fin N → ℝ)
     (x : Fin N → ℂ) : Fin N → ℂ :=
   (offGridSteeringMatrix dBarRis ωGrid Δφ).mulVec x
@@ -251,7 +252,7 @@ theorem exists_offGridChannelVec_eq_hapUavChannel {N L : ℕ} (β : Fin L → �
 
 /-- Bernoulli prior probability mass function $p(d_n) = (1 - \lambda)^{1 - d_n} \lambda^{d_n}$
 for a hidden path-support indicator $d_n \in \{0, 1\}$ with sparsity parameter $\lambda$. -/
-noncomputable def bernoulliSupportPmf (lam d : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def bernoulliSupportPmf (lam d : ℝ) : ℝ :=
   (1 - lam) ^ (1 - d) * lam ^ d
 
 /-- Definitional unfolding of `bernoulliSupportPmf`. -/
@@ -283,7 +284,7 @@ theorem bernoulliSupportPmf_nonneg {lam d : ℝ} (hlam : lam ∈ Set.Icc 0 1)
 
 /-- Scalar circularly symmetric complex Gaussian probability density function
 $\mathcal{CN}(z; \zeta, \rho) = \frac{1}{\pi \rho} \exp(-|z - \zeta|^2 / \rho)$. -/
-noncomputable def complexGaussianPdf (z ζ : ℂ) (ρ : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def complexGaussianPdf (z ζ : ℂ) (ρ : ℝ) : ℝ :=
   (1 / (Real.pi * ρ)) * Real.exp (-‖z - ζ‖ ^ 2 / ρ)
 
 /-- Definitional unfolding of `complexGaussianPdf`. -/
@@ -320,6 +321,7 @@ lemma measurable_complexGaussianPdf (ζ : ℂ) (ρ : ℝ) :
 
 /-- Vector isotropic circularly symmetric complex Gaussian PDF
 $\mathcal{CN}(\bm{x}; \bm{\mu}, v\bm{I}_D) = (\pi v)^{-D} \exp(-\|\bm{x} - \bm{\mu}\|^2 / v)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def vecComplexGaussianPdf {D : ℕ} (x μ : Fin D → ℂ) (v : ℝ) : ℝ :=
   (1 / (Real.pi * v)) ^ D * Real.exp (-(∑ n : Fin D, ‖x n - μ n‖ ^ 2) / v)
 
@@ -474,7 +476,7 @@ theorem integral_complexGaussianPdf_moments (ζ : ℂ) {v : ℝ} (hv : 0 < v) :
 $\bm{F}(\Delta\bm{\phi}) =
 \bm{U}_0^{\mathrm{H}} \bm{\bar{H}}^{\mathrm{H}} \bm{\Theta}^{\mathrm{H}} \bm{A}(\Delta\bm{\phi}) \in
 \mathbb{C}^{P \times N}$. -/
-def measurementMatrix {P M N : ℕ} (U0 : Matrix (Fin M) (Fin P) ℂ)
+@[nolint defsWithUnderscore] def measurementMatrix {P M N : ℕ} (U0 : Matrix (Fin M) (Fin P) ℂ)
     (Hbar : Matrix (Fin N) (Fin M) ℂ) (Θ : Matrix (Fin N) (Fin N) ℂ)
     (A : Matrix (Fin N) (Fin N) ℂ) : Matrix (Fin P) (Fin N) ℂ :=
   U0.conjTranspose * Hbar.conjTranspose * Θ.conjTranspose * A
@@ -495,7 +497,7 @@ theorem measurementMatrix_eq_conjTranspose_mul {P M N : ℕ} (U0 : Matrix (Fin M
   simp only [measurementMatrix_def, Matrix.conjTranspose_mul, Matrix.mul_assoc]
 
 /-- Compressed sensing observation vector $\bm{y} = \bm{F}(\Delta\bm{\phi})\bm{x} + \bm{n}_e \in
-\mathbb{C}^P$. -/
+\mathbb{C}^P$. -/ @[nolint defsWithUnderscore]
 def csObservationVec {P N : ℕ} (F : Matrix (Fin P) (Fin N) ℂ) (x : Fin N → ℂ)
     (ne : Fin P → ℂ) : Fin P → ℂ :=
   F.mulVec x + ne
@@ -507,6 +509,7 @@ theorem csObservationVec_def {P N : ℕ} (F : Matrix (Fin P) (Fin N) ℂ) (x : F
 
 /-- Row-selection matrix $\bm{S} \in \{0, 1\}^{P \times N}$ determined by an injective row-index
 map `sel : Fin P ↪ Fin N` selecting $P$ distinct rows of $\bm{I}_N$ in order. -/
+@[nolint defsWithUnderscore]
 def selectionMatrix {P N : ℕ} (sel : Fin P ↪ Fin N) : Matrix (Fin P) (Fin N) ℂ :=
   fun p n ↦ if sel p = n then 1 else 0
 
@@ -537,7 +540,7 @@ theorem selectionMatrix_mul_conjTranspose {P N : ℕ} (sel : Fin P ↪ Fin N) :
 $\bm{S}\bm{D}\bm{R} \in \mathbb{C}^{P \times N}$ using row selector `selectionMatrix sel`,
 unitary DFT matrix `Matrix.dftMatrix N`, and permutation unitary
 `Matrix.permutationUnitary perm`. -/
-noncomputable def pdftRpMatrix {P N : ℕ} (sel : Fin P ↪ Fin N)
+@[nolint defsWithUnderscore] noncomputable def pdftRpMatrix {P N : ℕ} (sel : Fin P ↪ Fin N)
     (perm : Equiv.Perm (Fin N)) : Matrix (Fin P) (Fin N) ℂ :=
   selectionMatrix sel * Matrix.dftMatrix N *
     (Matrix.permutationUnitary (R := ℂ) perm : Matrix (Fin N) (Fin N) ℂ)
@@ -573,6 +576,7 @@ $\bm{U}_0^{\mathrm{H}} = \bm{S}\bm{D}\bm{R}\bm{G}_0^{-1} \in \mathbb{C}^{P \time
 selection matrix $\bm{S}$, DFT matrix $\bm{D}$, permutation matrix $\bm{R}$, and on-grid
 channel-steering factor
 $\bm{G}_0 = \bm{\bar{H}}^{\mathrm{H}}\bm{\Theta}^{\mathrm{H}}\bm{A}(\bm{0})$. -/
+@[nolint defsWithUnderscore]
 noncomputable def pilotConjTranspose {P N : ℕ} (S : Matrix (Fin P) (Fin N) ℂ)
     (D R G0 : Matrix (Fin N) (Fin N) ℂ) : Matrix (Fin P) (Fin N) ℂ :=
   S * D * R * G0⁻¹
@@ -668,7 +672,7 @@ theorem not_isUnit_det_bsHapChannel_mul {N : ℕ} (hN : 2 ≤ N) (α : ℂ) (dBa
 /-- R-OAMP Module A linear MMSE (LMMSE) posterior mean estimate
 $\bm{x}_A^{\mathrm{post}} = \bm{x}_A^{\mathrm{pri}} +
 \frac{v_A^{\mathrm{pri}}}{v_A^{\mathrm{pri}} + \sigma_e^2}
-\bm{F}^{\mathrm{H}}(\bm{y} - \bm{F}\bm{x}_A^{\mathrm{pri}})$. -/
+\bm{F}^{\mathrm{H}}(\bm{y} - \bm{F}\bm{x}_A^{\mathrm{pri}})$. -/ @[nolint defsWithUnderscore]
 noncomputable def lmmsePostMean {P N : ℕ} (xPri : Fin N → ℂ) (vPri σeSq : ℝ)
     (F : Matrix (Fin P) (Fin N) ℂ) (y : Fin P → ℂ) : Fin N → ℂ :=
   xPri + ((vPri / (vPri + σeSq) : ℝ) : ℂ) • F.conjTranspose.mulVec (y - F.mulVec xPri)
@@ -690,7 +694,7 @@ theorem lmmsePostMean_of_eq {P N : ℕ} (xPri : Fin N → ℂ) (vPri σeSq : ℝ
 /-- R-OAMP Module A LMMSE posterior variance
 $v_A^{\mathrm{post}} = v_A^{\mathrm{pri}} -
 \frac{P}{N} \frac{(v_A^{\mathrm{pri}})^2}{v_A^{\mathrm{pri}} + \sigma_e^2}$. -/
-noncomputable def lmmsePostVar (P N : ℕ) (vPri σeSq : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def lmmsePostVar (P N : ℕ) (vPri σeSq : ℝ) : ℝ :=
   vPri - ((P : ℝ) / (N : ℝ)) * (vPri ^ 2 / (vPri + σeSq))
 
 /-- Definitional unfolding of `lmmsePostVar`. -/
@@ -773,7 +777,7 @@ theorem lmmsePostVar_lt_vPri {P N : ℕ} {vPri σeSq : ℝ} (hP : 0 < P) (hN : 0
 
 /-- R-OAMP extrinsic variance update
 $v^{\mathrm{ext}} = (1 / v^{\mathrm{post}} - 1 / v^{\mathrm{pri}})^{-1}$. -/
-noncomputable def extrinsicVar (vPost vPri : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def extrinsicVar (vPost vPri : ℝ) : ℝ :=
   (1 / vPost - 1 / vPri)⁻¹
 
 /-- Definitional unfolding of `extrinsicVar`. -/
@@ -822,7 +826,7 @@ theorem extrinsicVar_lmmsePostVar_pos {P N : ℕ} {vPri σeSq : ℝ} (hP : 0 < P
 
 /-- R-OAMP extrinsic mean vector update
 $\bm{x}^{\mathrm{ext}} = v^{\mathrm{ext}}(\bm{x}^{\mathrm{post}} / v^{\mathrm{post}} -
-\bm{x}^{\mathrm{pri}} / v^{\mathrm{pri}})$. -/
+\bm{x}^{\mathrm{pri}} / v^{\mathrm{pri}})$. -/ @[nolint defsWithUnderscore]
 noncomputable def extrinsicMean {N : ℕ} (xPost xPri : Fin N → ℂ) (vPost vPri : ℝ) :
     Fin N → ℂ :=
   ((extrinsicVar vPost vPri : ℝ) : ℂ) •
@@ -874,6 +878,7 @@ theorem norm_sq_div_extrinsic_identity (z zPost zPri : ℂ) {vPost vPri : ℝ}
 $\mathcal{CN}(\bm{x}; \bm{x}^{\mathrm{post}}, v^{\mathrm{post}}\bm{I}) =
 C\,\mathcal{CN}(\bm{x}; \bm{x}^{\mathrm{pri}}, v^{\mathrm{pri}}\bm{I})
 \mathcal{CN}(\bm{x}; \bm{x}^{\mathrm{ext}}, v^{\mathrm{ext}}\bm{I})$. -/
+@[nolint defsWithUnderscore]
 noncomputable def extrinsicGaussianScale {N : ℕ} (xPost xPri : Fin N → ℂ)
     (vPost vPri : ℝ) : ℝ :=
   vecComplexGaussianPdf 0 xPost vPost /
@@ -961,6 +966,7 @@ theorem exists_pos_vecComplexGaussianPdf_eq_mul {N : ℕ} (xPost xPri : Fin N �
 /-- R-OAMP Module B Bernoulli-Gaussian marginal posterior normalizing denominator
 $(1 - \lambda)\mathcal{CN}(0; x_{B,n}^{\mathrm{pri}}, v_B^{\mathrm{pri}}) +
 \lambda \mathcal{CN}(0; x_{B,n}^{\mathrm{pri}} - \zeta, v_B^{\mathrm{pri}} + \rho)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def bgPosteriorNorm (lam : ℝ) (xPri ζ : ℂ) (vPri ρ : ℝ) : ℝ :=
   (1 - lam) * complexGaussianPdf 0 xPri vPri +
     lam * complexGaussianPdf 0 (xPri - ζ) (vPri + ρ)
@@ -984,7 +990,7 @@ theorem bgPosteriorNorm_pos {lam vPri ρ : ℝ} (hlam0 : 0 < lam) (hlam1 : lam <
   positivity
 
 /-- Posterior active-path probability $\pi_n = P(d_n = 1 \mid x_{B,n}^{\mathrm{pri}})$ in
-Module B. -/
+Module B. -/ @[nolint defsWithUnderscore]
 noncomputable def bgActiveProb (lam : ℝ) (xPri ζ : ℂ) (vPri ρ : ℝ) : ℝ :=
   lam * complexGaussianPdf 0 (xPri - ζ) (vPri + ρ) / bgPosteriorNorm lam xPri ζ vPri ρ
 
@@ -1013,7 +1019,7 @@ theorem bgActiveProb_mem_Ioo {lam vPri ρ : ℝ} (hlam0 : 0 < lam) (hlam1 : lam 
 /-- Posterior mean
 $\frac{\rho x_{B,n}^{\mathrm{pri}} + v_B^{\mathrm{pri}} \zeta}{v_B^{\mathrm{pri}} + \rho}$
 of the active Gaussian component ($d_n = 1$) in R-OAMP Module B. -/
-noncomputable def bgActiveMean (xPri ζ : ℂ) (vPri ρ : ℝ) : ℂ :=
+@[nolint defsWithUnderscore] noncomputable def bgActiveMean (xPri ζ : ℂ) (vPri ρ : ℝ) : ℂ :=
   ((ρ / (vPri + ρ) : ℝ) : ℂ) * xPri + ((vPri / (vPri + ρ) : ℝ) : ℂ) * ζ
 
 /-- Definitional unfolding of `bgActiveMean`. -/
@@ -1062,6 +1068,7 @@ theorem complexGaussianPdf_mul_complexGaussianPdf (xPri q ζ : ℂ) {vPri ρ : �
           rw [Real.exp_add]; ring
 
 /-- R-OAMP Module B MMSE posterior mean vector $\bm{x}_B^{\mathrm{post}} \in \mathbb{C}^N$. -/
+@[nolint defsWithUnderscore]
 noncomputable def bgPostMean {N : ℕ} (lam : ℝ) (xPri : Fin N → ℂ) (ζ : ℂ) (vPri ρ : ℝ) :
     Fin N → ℂ :=
   fun n ↦ (bgActiveProb lam (xPri n) ζ vPri ρ : ℂ) * bgActiveMean (xPri n) ζ vPri ρ
@@ -1074,6 +1081,7 @@ theorem bgPostMean_def {N : ℕ} (lam : ℝ) (xPri : Fin N → ℂ) (ζ : ℂ) (
 
 /-- R-OAMP Module B average posterior variance
 $v_B^{\mathrm{post}} = \frac{1}{N} \sum_{n=1}^N \mathrm{Var}(x_n \mid \bm{x}_B^{\mathrm{pri}})$. -/
+@[nolint defsWithUnderscore]
 noncomputable def bgPostVar {N : ℕ} (lam : ℝ) (xPri : Fin N → ℂ) (ζ : ℂ) (vPri ρ : ℝ) : ℝ :=
   (1 / (N : ℝ)) * ∑ n : Fin N,
     bgActiveProb lam (xPri n) ζ vPri ρ *
@@ -1292,19 +1300,19 @@ theorem bgPostVar_pos {N : ℕ} (hN : 0 < N) {lam vPri ρ : ℝ} (hlam0 : 0 < la
     exact mul_pos hpi0 (by linarith)
 
 /-- Default maximum inner R-OAMP iterations $I_c^{\max} = 50$ from Algorithm 1. -/
-def roampDefaultMaxInner : ℕ := 50
+@[nolint defsWithUnderscore] def roampDefaultMaxInner : ℕ := 50
 
 /-- Definitional unfolding of `roampDefaultMaxInner`. -/
 theorem roampDefaultMaxInner_def : roampDefaultMaxInner = 50 := by rfl
 
 /-- Algorithm 1 line 1 initialization $\bm{x}_A^{\mathrm{pri}} = \bm{0}$. -/
-def roampInitXPriA (N : ℕ) : Fin N → ℂ := 0
+@[nolint defsWithUnderscore] def roampInitXPriA (N : ℕ) : Fin N → ℂ := 0
 
 /-- Definitional unfolding of `roampInitXPriA`. -/
 theorem roampInitXPriA_def (N : ℕ) : roampInitXPriA N = 0 := by rfl
 
 /-- Algorithm 1 line 1 initialization $v_A^{\mathrm{pri}} = \lambda \rho$. -/
-def roampInitVPriA (lam ρ : ℝ) : ℝ := lam * ρ
+@[nolint defsWithUnderscore] def roampInitVPriA (lam ρ : ℝ) : ℝ := lam * ρ
 
 /-- Definitional unfolding of `roampInitVPriA`. -/
 theorem roampInitVPriA_def (lam ρ : ℝ) : roampInitVPriA lam ρ = lam * ρ := by rfl
@@ -1315,14 +1323,14 @@ theorem roampInitVPriA_pos {lam ρ : ℝ} (hlam : 0 < lam) (hρ : 0 < ρ) :
   mul_pos hlam hρ
 
 /-- Algorithm 1 line 1 initialization $\Delta\bm{\phi} = \bm{0}$. -/
-def roampInitΔφ (N : ℕ) : Fin N → ℝ := 0
+@[nolint defsWithUnderscore] def roampInitΔφ (N : ℕ) : Fin N → ℝ := 0
 
 /-- Definitional unfolding of `roampInitΔφ`. -/
 theorem roampInitΔφ_def (N : ℕ) : roampInitΔφ N = 0 := by rfl
 
 /-- Module B posterior state $(\bm{x}_B^{\mathrm{post}}, v_B^{\mathrm{post}})$ produced by
 Algorithm 1 lines 4–8 (and output in line 11). -/
-noncomputable def roampModuleBState {P N : ℕ} (lam σeSq ρ : ℝ) (ζ : ℂ)
+@[nolint defsWithUnderscore] noncomputable def roampModuleBState {P N : ℕ} (lam σeSq ρ : ℝ) (ζ : ℂ)
     (F : Matrix (Fin P) (Fin N) ℂ) (y : Fin P → ℂ)
     (xPriA : Fin N → ℂ) (vPriA : ℝ) : (Fin N → ℂ) × ℝ :=
   let xPostA := lmmsePostMean xPriA vPriA σeSq F y
@@ -1354,7 +1362,7 @@ theorem roampModuleBState_snd_pos {P N : ℕ} (hP : 0 < P) (hPN : P ≤ N) {lam 
 
 /-- One inner R-OAMP cycle combining Module A (LMMSE + extrinsic message) and Module B
 (Bernoulli-Gaussian MMSE + extrinsic message back to Module A) as specified in Algorithm 1. -/
-noncomputable def roampInnerStep {P N : ℕ} (lam σeSq ρ : ℝ) (ζ : ℂ)
+@[nolint defsWithUnderscore] noncomputable def roampInnerStep {P N : ℕ} (lam σeSq ρ : ℝ) (ζ : ℂ)
     (F : Matrix (Fin P) (Fin N) ℂ) (y : Fin P → ℂ)
     (xPriA : Fin N → ℂ) (vPriA : ℝ) : (Fin N → ℂ) × ℝ :=
   let xPostA := lmmsePostMean xPriA vPriA σeSq F y
@@ -1379,7 +1387,7 @@ theorem roampInnerStep_def {P N : ℕ} (lam σeSq ρ : ℝ) (ζ : ℂ)
        (extrinsicMean xPostB xPriB vPostB vPriB, extrinsicVar vPostB vPriB)) := by rfl
 
 /-- Iterated Algorithm 1 inner R-OAMP loop (`nIter` steps, lines 3–10). -/
-noncomputable def roampInnerLoop {P N : ℕ} (lam σeSq ρ : ℝ) (ζ : ℂ)
+@[nolint defsWithUnderscore] noncomputable def roampInnerLoop {P N : ℕ} (lam σeSq ρ : ℝ) (ζ : ℂ)
     (F : Matrix (Fin P) (Fin N) ℂ) (y : Fin P → ℂ) (nIter : ℕ)
     (xPriA : Fin N → ℂ) (vPriA : ℝ) : (Fin N → ℂ) × ℝ :=
   (fun s ↦ roampInnerStep lam σeSq ρ ζ F y s.1 s.2)^[nIter] (xPriA, vPriA)
@@ -1428,7 +1436,7 @@ theorem roampInnerStep_snd_pos {P N : ℕ} (hP : 0 < P) (hPN : P ≤ N) {lam σe
 
 /-- Normalized mean square error (NMSE)
 $\mathrm{NMSE}(\hat{\bm{h}}) = \|\hat{\bm{h}} - \bm{h}\|^2 / \|\bm{h}\|^2$ (Eq. (43)). -/
-noncomputable def nmse {N : ℕ} (hHat h : Fin N → ℂ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def nmse {N : ℕ} (hHat h : Fin N → ℂ) : ℝ :=
   (∑ n : Fin N, ‖hHat n - h n‖ ^ 2) / (∑ n : Fin N, ‖h n‖ ^ 2)
 
 /-- Definitional unfolding of `nmse`. -/

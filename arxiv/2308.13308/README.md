@@ -42,7 +42,7 @@ the Lorentz Tangent Bundle Spacetime*, `arXiv:2308.13308v1` (Physical Review D 1
 
 ## Module Map
 
-Root import module: [Papers/arxiv_2308_13308.lean](Papers/arxiv_2308_13308/)
+Modules directory: [Papers/arxiv_2308_13308/](Papers/arxiv_2308_13308/) (concrete leaf modules are imported directly; no umbrella root `.lean` module).
 
 | Module | Source Section | Contents |
 | --- | --- | --- |
@@ -187,14 +187,21 @@ paper and by the corresponding repaired statement proved under standard Lean axi
    * *Repaired statements*: `diagFluidStress` and `satisfiesBundleFieldEqs_minkowski_diag` in
      [Minkowski.lean](Papers/arxiv_2308_13308/Minkowski.lean).
 
-9. **Diagonal flat-base field equations** (Sec. 4, `apssamp.tex` lines 406–415):
+9. **Diagonal flat-base field equations and thermodynamic metric law** (Sec. 4, `apssamp.tex` lines 406–443):
    * *Stated formula*: `paperFlatFieldEquations` is bidirectionally inequivalent to the true
      bundle Einstein field equations `SatisfiesBundleFieldEqs`: the separated quadratic witness
      `(f_sep, (0, 0))` satisfies `paperFlatFieldEquations` while violating `SatisfiesBundleFieldEqs`
      for all `(pH, pV)`, whereas `f_time(x, y) = (x⁰)²` satisfies `SatisfiesBundleFieldEqs` while
-     violating `paperFlatFieldEquations` for all `(pH, pV)`.
-   * *Counterexample*: `sec4_flatFieldEquations_counterexample` in
-     [ErrataCounterexamples.lean](Papers/arxiv_2308_13308/ErrataCounterexamples.lean).
+     violating `paperFlatFieldEquations` for all `(pH, pV)`. Moreover, the thermodynamic metric law
+     `g = χ (ρ - φ)² η` (lines 439–443) holds under `paperFlatFieldEquations`
+     (`conformal_metric_thermodynamic_law`), whereas taking the separated ansatz
+     `F(x, y) = 2 + (x¹)² + (x²)² + (x³)²` (`μ_j = 0`) with `f = -2 ln F` and strictly base-only
+     `ρ(x), p(x) : M → ℝ` solving `SatisfiesBundleFieldEqs` globally violates
+     `∃ χ, ∀ q, exp (f q) = χ (ρ q.1 - φ q)²` (`1/36 ≠ 1/4`).
+   * *Counterexamples*: `sec4_flatFieldEquations_counterexample` in
+     [ErrataCounterexamples.lean](Papers/arxiv_2308_13308/ErrataCounterexamples.lean), and
+     `eq441_thermodynamic_law_trueFieldEqs_counterexample` in
+     [MinkowskiAnsatz.lean](Papers/arxiv_2308_13308/MinkowskiAnsatz.lean).
    * *Repaired statements*: `satisfiesBundleFieldEqs_minkowski_diag` and
      `satisfiesBundleFieldEqs_minkowski_spatial_diff` in [Minkowski.lean](Papers/arxiv_2308_13308/Minkowski.lean).
 
@@ -202,13 +209,13 @@ paper and by the corresponding repaired statement proved under standard Lean axi
 
 10. **FLRW horizontal conformal Ricci perturbations `\mathcal{L}_{00..33}`, `M_{00..33}`, and
     `R_{00..33}`** (Sec. 5, `apssamp.tex` lines 457–460, 464–471):
-    * *Stated formula*: `paperFRW_L00` contains `2\kappa a² r/(1 - \kappa r²)²` instead of `-3` on
+    * *Stated formula*: `paperFRWL00` contains `2\kappa a² r/(1 - \kappa r²)²` instead of `-3` on
       `\delta_{00} f` and `(2 - \kappa r²)` instead of `(2 - 3\kappa r²)` on `\delta_1 f`;
-      `paperFRW_L11`–`33` omit `-3 \delta_{ii} f` and carry altered lower-order coefficients
+      `paperFRWL11`–`33` omit `-3 \delta_{ii} f` and carry altered lower-order coefficients
       (including the misprinted `- \cot\theta\,\delta_3 f` in line 468 for `-\cot\theta\,\delta_2 f`);
-      `paperFRW_M00`–`33` add a spurious `+2(\delta_i f)²` term and omit the overall factor of `-2`
-      relative to `repairedRicciM` (`repairedRicciM_flrw_ii = 0 ≠ 2 = paperFRW_Mii` on `f = x^i`);
-      and `paperFRW_R00`–`33` inherit the `\mathcal{L}_{ii}` and `M_{ii}` discrepancies.
+      `paperFRWM00`–`33` add a spurious `+2(\delta_i f)²` term and omit the overall factor of `-2`
+      relative to `repairedRicciM` (`repairedRicciM ... i i = 0 ≠ 2 = paperFRWM11`–`33` on `f = x^i`);
+      and `paperFRWR00`–`33` inherit the `\mathcal{L}_{ii}` and `M_{ii}` discrepancies.
     * *Counterexamples*: `sec5_eq457_465_L00_M00_counterexample` (`\kappa = 0` and `\kappa = 1`),
       `sec5_eq466_470_L11_L22_L33_counterexample`, and `sec5_eq458_471_R11_33_M11_33_counterexample`
       in [FLRWErrata.lean](Papers/arxiv_2308_13308/FLRWErrata.lean).
@@ -217,9 +224,9 @@ paper and by the corresponding repaired statement proved under standard Lean axi
 
 11. **FLRW vertical Ricci components `S_{00..33}` and off-diagonal `S_{bc}`** (Sec. 5,
     `apssamp.tex` lines 477–483):
-    * *Stated formula*: `paperFRW_S00` prints a cubic `(\bar{\partial}_3 f)³` typo, all four
-      diagonal components `paperFRW_S00`–`33` omit `-(3/2) \bar{\partial}_{ii} f` and print `-4⁻¹`
-      in place of `+2⁻¹` on the vertical gradient-squared terms, and `paperFRW_S_offdiag` inherits
+    * *Stated formula*: `paperFRWS00` prints a cubic `(\bar{\partial}_3 f)³` typo, all four
+      diagonal components `paperFRWS00`–`33` omit `-(3/2) \bar{\partial}_{ii} f` and print `-4⁻¹`
+      in place of `+2⁻¹` on the vertical gradient-squared terms, and `paperFRWSOffdiag` inherits
       the Section 2 dimensional mismatch.
     * *Counterexamples*: `sec5_eq477_478_S00_S11_counterexample`,
       `sec5_eq479_482_S22_S33_counterexample`, and `sec5_eq483_S_offdiag_counterexample` in
@@ -229,8 +236,8 @@ paper and by the corresponding repaired statement proved under standard Lean axi
 
 12. **FLRW conformal scalar curvatures `R`, `S`, `\mathcal{R}`, and `\tilde{S}`** (Sec. 5,
     `apssamp.tex` lines 488–497):
-    * *Stated formula*: `paperFRW_R`, `paperFRW_S`, and `paperFRW_bundleR` inherit the Section 2
-      and Section 5 preamble discrepancies, and `paperFRW_STilde` (line 497) flips the sign of
+    * *Stated formula*: `paperFRWR`, `paperFRWS`, and `paperFRWBundleR` inherit the Section 2
+      and Section 5 preamble discrepancies, and `paperFRWSTilde` (line 497) flips the sign of
       `\Delta_V f` relative to line 283 (`paperVertScalarSTilde`).
     * *Counterexample*: `sec5_eq488_497_scalars_counterexample` in
       [FLRWErrata.lean](Papers/arxiv_2308_13308/FLRWErrata.lean).
@@ -252,7 +259,7 @@ paper and by the corresponding repaired statement proved under standard Lean axi
 14. **Linear conformal model `f(x, y) = \beta t + \mu y⁰ + \nu y¹` and Friedmann-like equations**
     (Sec. 5.1, `apssamp.tex` lines 516–533, 564–590):
     * *Stated formula*: The printed Friedmann-like equations (`PaperPreHorizFriedmann`,
-      `PaperHorizFriedmann`, `paperFRW_rhoDE`, `paperFRW_pDE` in
+      `PaperHorizFriedmann`, `paperFRWRhoDE`, `paperFRWPDE` in
       [CosmologyPaperEqs.lean](Papers/arxiv_2308_13308/CosmologyPaperEqs.lean)) inherit the Section 2 and Section 5
       preamble Ricci/scalar discrepancies. In addition, line 579 states `X = -3\beta H` where
       substituting the linear ansatz into the definition of `X` (`apssamp.tex` line 521) yields

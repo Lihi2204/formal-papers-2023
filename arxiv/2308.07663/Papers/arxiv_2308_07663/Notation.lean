@@ -61,21 +61,20 @@ Klebanov, Nikolas Nüsken, and Péter Koltai) under standard Lean axioms:
 
 ## Source correspondence
 
-- `\label{section:Coherent_sets}` (`bibliography.tex`, lines 307–339), `\label{eq:coherence_set}`:
+- Section 3.1, Equation (2) (`bibliography.tex`, lines 307–339):
   `rvInputDist`, `rvOutputDist`, `rvTransitionMatrix`, `rvTransitionMatrix_mul_rvInputDist`,
   `isLeftStochastic_and_mulVec_rvTransitionMatrix`, `subsetProb`, `IsNontrivialPartition`,
   `coherentPairCondProb`, `coherentPartitionObjective`.
-- `\label{equ:correspondence_partition_affiliation_matrix}`, `\label{def:hard_affiliation_matrix}`
-  (`bibliography.tex`, lines 341–365): `IsHardAffiliation`, `affiliationOfAssignment`,
-  `IsHardAffiliation.assignment`, `assignmentEquivHardAffiliation`, `activeLatentStates`,
-  `clusterFiber`.
-- `\label{eq:N_and_pP_estimators}` (`bibliography.tex`, lines 366–380): `countMatrixOfSamples`,
+- Equation (3), Definition 1 (`bibliography.tex`, lines 341–365): `IsHardAffiliation`,
+  `affiliationOfAssignment`, `IsHardAffiliation.assignment`, `assignmentEquivHardAffiliation`,
+  `activeLatentStates`, `clusterFiber`.
+- Equation (4) (`bibliography.tex`, lines 366–380): `countMatrixOfSamples`,
   `sampleSize`, `colCount`, `rowCount`, `IsPosCountMatrix`, `empInputDist`, `empOutputDist`,
   `empTransitionMatrix`.
-- `\label{eq:lamda_hat}`, `\label{equ:DBMR_constraint_set}` (`bibliography.tex`, lines 635–705):
+- Equations (15) and (17) (`bibliography.tex`, lines 635–705):
   `dbmrLambda`, `dbmrConstraintSet`.
-- `\label{app:cont_discr}`, `\label{eq:qPp}` (`bibliography.tex`,
-  lines 1849–1880): `ulamTransitionMatrix`, `ulamInitialDist`, `ulamFinalDist`,
+- Appendix A, Equations (37)–(38) (`bibliography.tex`, lines 1849–1880):
+  `ulamTransitionMatrix`, `ulamInitialDist`, `ulamFinalDist`,
   `isLeftStochastic_ulamTransitionMatrix`, `isPosProbDist_ulamInitialDist`,
   `ulamTransitionMatrix_mulVec_ulamInitialDist`.
 

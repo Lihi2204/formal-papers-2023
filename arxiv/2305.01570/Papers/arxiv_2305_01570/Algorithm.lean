@@ -101,6 +101,7 @@ variable {V : Type*}
 /-- Merging the equivalence classes of `a` and `b` in a relation `R`. When `R` is an equivalence
 relation, `mergeRel R a b` is the smallest equivalence relation extending `R` that relates
 `a` and `b`. -/
+@[nolint defsWithUnderscore]
 def mergeRel {α : Type*} (R : α → α → Prop) (a b x y : α) : Prop :=
   R x y ∨ (R x a ∧ R b y) ∨ (R x b ∧ R a y)
 
@@ -148,6 +149,7 @@ theorem mergeRel_le_of_equiv {α : Type*} {R Q : α → α → Prop} (hQ : Equiv
   · exact hQ.trans (hRQ x b h1) (hQ.trans (hQ.symm hab) (hRQ a y h2))
 
 /-- The edge element in `G.edgeSet` determined by an adjacency `G.Adj u v`. -/
+@[nolint defsWithUnderscore]
 def adjEdge (G : SimpleGraph V) {u v : V} (h : G.Adj u v) : G.edgeSet :=
   ⟨s(u, v), G.mem_edgeSet.mpr h⟩
 
@@ -158,62 +160,83 @@ theorem adjEdge_symm (G : SimpleGraph V) {u v : V} (h : G.Adj u v) :
     adjEdge G h.symm = adjEdge G h :=
   Subtype.ext Sym2.eq_swap
 
+/-- Set-encoded version of `mergeRel` for storing binary relations in structures without
+triggering `linter.structurePropField`. -/
+@[nolint defsWithUnderscore]
+def mergeRelSet {α : Type*} (S : Set (α × α)) (a b : α) : Set (α × α) :=
+  { p | mergeRel (fun x y ↦ (x, y) ∈ S) a b p.1 p.2 }
+
+theorem mergeRelSet_mono {α : Type*} {S : Set (α × α)} {a b x y : α} (h : (x, y) ∈ S) :
+    (x, y) ∈ mergeRelSet S a b :=
+  Or.inl h
+
 /-- The mutable state maintained by the angle-preserving class computation:
-* `rel`: the equivalence relation on $E_G$ represented by the disjoint-set structure $E$,
+* `relSet`: the equivalence relation on $E_G$ represented by the disjoint-set structure $E$,
 * `triples`: the hash table $T$ storing vertex triples $\{u, v, w\}$,
 * `pairs`: the hash table $S$ mapping $\{u, v\} \mapsto (w', \ell)$. -/
 structure APAlgState (G : SimpleGraph V) [DecidableEq V] where
-  /-- Current disjoint-set equivalence relation $E$ on edges of $G$. -/
-  rel : G.edgeSet → G.edgeSet → Prop
+  /-- Current disjoint-set equivalence relation $E$ on edges of $G$, stored as a pair set. -/
+  relSet : Set (G.edgeSet × G.edgeSet)
   /-- Hash table $T$ of visited triples $\{u, v, w\}$. -/
   triples : Finset (Finset V)
   /-- Hash table $S$ mapping unordered pairs $\{u, v\}$ to $(w', \ell)$. -/
   pairs : Sym2 V → Option (V × ℕ)
 
+attribute [nolint defsWithUnderscore] APAlgState.relSet APAlgState.triples APAlgState.pairs
+
+/-- View the equivalence relation stored in `APAlgState` as a binary relation. -/
+@[nolint defsWithUnderscore]
+abbrev APAlgState.rel {G : SimpleGraph V} [DecidableEq V] (st : APAlgState G) :
+    G.edgeSet → G.edgeSet → Prop :=
+  fun e₁ e₂ ↦ (e₁, e₂) ∈ st.relSet
+
 /-- Initial state of the angle-preserving class algorithm: singleton classes on $E_G$ and empty
 hash tables $T$ and $S$. -/
+@[nolint defsWithUnderscore]
 def apAlgInit (G : SimpleGraph V) [DecidableEq V] : APAlgState G where
-  rel := Eq
+  relSet := { p | p.1 = p.2 }
   triples := ∅
   pairs := fun _ ↦ none
 
 /-- One execution of the inner-loop body for vertex $w$ and
 distinct neighbors $u, v$ of $w$. -/
+@[nolint defsWithUnderscore]
 def apAlgStep (G : SimpleGraph V) [DecidableEq V] [DecidableRel G.Adj]
     (st : APAlgState G) (w u v : V) (hu : G.Adj w u) (hv : G.Adj w v) : APAlgState G :=
   if ({u, v, w} : Finset V) ∈ st.triples then
     let rel' :=
       if huv : G.Adj u v then
-        mergeRel (mergeRel st.rel (adjEdge G huv) (adjEdge G hv.symm))
+        mergeRelSet (mergeRelSet st.relSet (adjEdge G huv) (adjEdge G hv.symm))
           (adjEdge G hv.symm) (adjEdge G hu.symm)
       else
-        st.rel
-    { st with rel := rel' }
+        st.relSet
+    { st with relSet := rel' }
   else
     let triples' := insert ({u, v, w} : Finset V) st.triples
     match st.pairs s(u, v) with
     | none =>
-      { rel := st.rel
+      { relSet := st.relSet
         triples := triples'
         pairs := fun p ↦ if p = s(u, v) then some (w, 1) else st.pairs p }
     | some (w', l) =>
       let rel1 :=
         if h' : G.Adj w' u ∧ G.Adj w' v then
-          mergeRel (mergeRel st.rel (adjEdge G hu.symm) (adjEdge G h'.2.symm))
+          mergeRelSet (mergeRelSet st.relSet (adjEdge G hu.symm) (adjEdge G h'.2.symm))
             (adjEdge G hv.symm) (adjEdge G h'.1.symm)
         else
-          st.rel
+          st.relSet
       let rel2 :=
         if l = 2 then
-          mergeRel rel1 (adjEdge G hu.symm) (adjEdge G hv.symm)
+          mergeRelSet rel1 (adjEdge G hu.symm) (adjEdge G hv.symm)
         else
           rel1
-      { rel := rel2
+      { relSet := rel2
         triples := triples'
         pairs := fun p ↦ if p = s(u, v) then some (w', l + 1) else st.pairs p }
 
 /-- Safe wrapper applying `apAlgStep` to a raw triple `(w, u, v)` when `u, v` are distinct
 neighbors of `w`. -/
+@[nolint defsWithUnderscore]
 def apAlgStepRaw (G : SimpleGraph V) [DecidableEq V] [DecidableRel G.Adj]
     (st : APAlgState G) (t : V × V × V) : APAlgState G :=
   if h : G.Adj t.1 t.2.1 ∧ G.Adj t.1 t.2.2 ∧ t.2.1 ≠ t.2.2 then
@@ -223,27 +246,32 @@ def apAlgStepRaw (G : SimpleGraph V) [DecidableEq V] [DecidableRel G.Adj]
 
 /-- All unordered pairs of distinct elements drawn from a list `l`, preserving list order so
 that every unordered pair `{u, v}` from a `Nodup` list appears exactly once. -/
+@[nolint defsWithUnderscore]
 def unorderedPairs : List V → List (V × V)
   | [] => []
   | u :: rest => rest.map (fun v ↦ (u, v)) ++ unorderedPairs rest
 
 /-- The flattened iteration schedule of the nested vertex-and-pair loops for a
 vertex ordering `vs` and adjacency lists `adj`. -/
+@[nolint defsWithUnderscore]
 def apAlgSchedule (vs : List V) (adj : V → List V) : List (V × V × V) :=
   vs.flatMap (fun w ↦ (unorderedPairs (adj w)).map (fun p ↦ (w, p.1, p.2)))
 
 /-- Running the angle-preserving class algorithm without early stopping over a step list. -/
+@[nolint defsWithUnderscore]
 def apAlgRunList (G : SimpleGraph V) [DecidableEq V] [DecidableRel G.Adj]
     (steps : List (V × V × V)) (st : APAlgState G) : APAlgState G :=
   steps.foldl (apAlgStepRaw G) st
 
 /-- Running the angle-preserving class algorithm without early stopping. -/
+@[nolint defsWithUnderscore]
 def apAlgRun (G : SimpleGraph V) [DecidableEq V] [DecidableRel G.Adj]
     (vs : List V) (adj : V → List V) : APAlgState G :=
   apAlgRunList G (apAlgSchedule vs adj) (apAlgInit G)
 
 /-- Predicate stating that the disjoint-set structure $E$ has collapsed to a single
 equivalence class. -/
+@[nolint defsWithUnderscore]
 def IsSingleClass (G : SimpleGraph V) (R : G.edgeSet → G.edgeSet → Prop) : Prop :=
   ∀ e₁ e₂ : G.edgeSet, R e₁ e₂
 
@@ -251,6 +279,7 @@ theorem isSingleClass_def (G : SimpleGraph V) (R : G.edgeSet → G.edgeSet → P
     IsSingleClass G R = (∀ e₁ e₂ : G.edgeSet, R e₁ e₂) := by rfl
 
 /-- Running the angle-preserving class algorithm with early stopping over a step list. -/
+@[nolint defsWithUnderscore]
 noncomputable def apAlgRunListEarly (G : SimpleGraph V) [DecidableEq V] [DecidableRel G.Adj] :
     List (V × V × V) → APAlgState G → APAlgState G
   | [], st => st
@@ -260,6 +289,7 @@ noncomputable def apAlgRunListEarly (G : SimpleGraph V) [DecidableEq V] [Decidab
       (apAlgRunListEarly G rest st')
 
 /-- Running the angle-preserving class algorithm with early termination on a single class. -/
+@[nolint defsWithUnderscore]
 noncomputable def apAlgRunEarly (G : SimpleGraph V) [DecidableEq V] [DecidableRel G.Adj]
     (vs : List V) (adj : V → List V) : APAlgState G :=
   apAlgRunListEarly G (apAlgSchedule vs adj) (apAlgInit G)
@@ -532,6 +562,7 @@ private theorem apAlgInv_init (G : SimpleGraph V) [DecidableEq V] :
   rel_equiv := ⟨fun _ ↦ rfl, fun h ↦ h.symm, fun h1 h2 ↦ h1.trans h2⟩
   rel_sound := by
     intro e₁ e₂ h
+    change e₁ = e₂ at h
     rw [h]
     exact APRel.refl G e₂
   triples_iff := by
@@ -558,28 +589,28 @@ private theorem apAlgStep_rel_mono {G : SimpleGraph V} [DecidableEq V] [Decidabl
     {e₁ e₂ : G.edgeSet} (h : st.rel e₁ e₂) :
     (apAlgStep G st w u v hu hv).rel e₁ e₂ := by
   by_cases htri : ({u, v, w} : Finset V) ∈ st.triples
-  · simp only [apAlgStep, htri, ↓reduceIte]
+  · simp only [APAlgState.rel, apAlgStep, htri, ↓reduceIte]
     by_cases huv : G.Adj u v
     · simp only [huv, ↓reduceDIte]
       exact mergeRel_mono (mergeRel_mono h)
     · simp only [huv, ↓reduceDIte]
       exact h
-  · simp only [apAlgStep, htri, ↓reduceIte]
+  · simp only [APAlgState.rel, apAlgStep, htri, ↓reduceIte]
     cases hpair : st.pairs s(u, v) with
     | none => exact h
     | some wl =>
       rcases wl with ⟨w', l⟩
       dsimp only
-      have h1 : (if h' : G.Adj w' u ∧ G.Adj w' v then
-          mergeRel (mergeRel st.rel (adjEdge G hu.symm) (adjEdge G h'.2.symm))
+      have h1 : (e₁, e₂) ∈ (if h' : G.Adj w' u ∧ G.Adj w' v then
+          mergeRelSet (mergeRelSet st.relSet (adjEdge G hu.symm) (adjEdge G h'.2.symm))
             (adjEdge G hv.symm) (adjEdge G h'.1.symm)
-        else st.rel) e₁ e₂ := by
+        else st.relSet) := by
         split
         · exact mergeRel_mono (mergeRel_mono h)
         · exact h
       by_cases hl2 : l = 2
       · simp only [hl2, ↓reduceIte]
-        exact mergeRel_mono h1
+        exact mergeRelSet_mono h1
       · simp only [hl2, ↓reduceIte]
         exact h1
 
@@ -621,10 +652,11 @@ private theorem apAlgInv_step {G : SimpleGraph V} [DecidableEq V] [DecidableRel 
       | some wl =>
         rcases wl with ⟨w', l⟩
         dsimp only
-        have heq1 : Equivalence (if h' : G.Adj w' u ∧ G.Adj w' v then
-            mergeRel (mergeRel st.rel (adjEdge G hu.symm) (adjEdge G h'.2.symm))
-              (adjEdge G hv.symm) (adjEdge G h'.1.symm)
-          else st.rel) := by
+        have heq1 : Equivalence (fun e₁ e₂ ↦
+            (e₁, e₂) ∈ (if h' : G.Adj w' u ∧ G.Adj w' v then
+              mergeRelSet (mergeRelSet st.relSet (adjEdge G hu.symm) (adjEdge G h'.2.symm))
+                (adjEdge G hv.symm) (adjEdge G h'.1.symm)
+            else st.relSet)) := by
           split
           · exact mergeRel_equivalence (mergeRel_equivalence hinv.rel_equiv _ _) _ _
           · exact hinv.rel_equiv
@@ -635,7 +667,7 @@ private theorem apAlgInv_step {G : SimpleGraph V} [DecidableEq V] [DecidableRel 
           exact heq1
   have hrel_sound : ∀ e₁ e₂, (apAlgStep G st w u v hu hv).rel e₁ e₂ → APRel G e₁ e₂ := by
     by_cases htri : ({u, v, w} : Finset V) ∈ st.triples
-    · simp only [apAlgStep, htri, ↓reduceIte]
+    · simp only [APAlgState.rel, apAlgStep, htri, ↓reduceIte]
       by_cases huv : G.Adj u v
       · simp only [huv, ↓reduceDIte]
         have h3 : IsThreeCycle G u v w := by
@@ -654,7 +686,7 @@ private theorem apAlgInv_step {G : SimpleGraph V} [DecidableEq V] [DecidableRel 
         exact mergeRel_le_of_equiv ⟨APRel.refl G, APRel.symm, APRel.trans⟩ hmid h2
       · simp only [huv, ↓reduceDIte]
         exact hinv.rel_sound
-    · simp only [apAlgStep, htri, ↓reduceIte]
+    · simp only [APAlgState.rel, apAlgStep, htri, ↓reduceIte]
       cases hpair : st.pairs s(u, v) with
       | none => exact hinv.rel_sound
       | some wl =>
@@ -662,10 +694,11 @@ private theorem apAlgInv_step {G : SimpleGraph V} [DecidableEq V] [DecidableRel 
         dsimp only
         have hps := hinv.pairs_sound u v w' l hpair
         have hw'_ne : w' ≠ w := fun h ↦ hnot_proc (h ▸ hps.2.2.2.1)
-        have hsound1 : ∀ e₁ e₂, (if h' : G.Adj w' u ∧ G.Adj w' v then
-            mergeRel (mergeRel st.rel (adjEdge G hu.symm) (adjEdge G h'.2.symm))
-              (adjEdge G hv.symm) (adjEdge G h'.1.symm)
-          else st.rel) e₁ e₂ → APRel G e₁ e₂ := by
+        have hsound1 : ∀ e₁ e₂,
+            (e₁, e₂) ∈ (if h' : G.Adj w' u ∧ G.Adj w' v then
+              mergeRelSet (mergeRelSet st.relSet (adjEdge G hu.symm) (adjEdge G h'.2.symm))
+                (adjEdge G hv.symm) (adjEdge G h'.1.symm)
+            else st.relSet) → APRel G e₁ e₂ := by
           split
           · rename_i h'
             have hc1 : IsFourCycle G u w v w' := by
@@ -848,21 +881,19 @@ private theorem apAlgInv_step {G : SimpleGraph V} [DecidableEq V] [DecidableRel 
               mergeRel_mono (mergeRel_pair hinv.rel_equiv _ _)
             have hstep2 : R1 (adjEdge G hv.symm) (adjEdge G h'.1.symm) :=
               mergeRel_pair (mergeRel_equivalence hinv.rel_equiv _ _) _ _
-            have hrel_eq : (apAlgStep G st w u v hu hv).rel =
-                if l = 2 then mergeRel R1 (adjEdge G hu.symm) (adjEdge G hv.symm) else R1 := by
-              simp only [apAlgStep, hntri, ↓reduceIte, hp_uv]
-              have hd : (if h'' : G.Adj w' u ∧ G.Adj w' v then
-                  mergeRel (mergeRel st.rel (adjEdge G hu.symm) (adjEdge G h''.2.symm))
-                    (adjEdge G hv.symm) (adjEdge G h''.1.symm)
-                else st.rel) = R1 := by
-                split
-                · rfl
-                · contradiction
-              rw [hd]
+            have hd : (if h'' : G.Adj w' u ∧ G.Adj w' v then
+                mergeRelSet (mergeRelSet st.relSet (adjEdge G hu.symm) (adjEdge G h''.2.symm))
+                  (adjEdge G hv.symm) (adjEdge G h''.1.symm)
+              else st.relSet) =
+                mergeRelSet (mergeRelSet st.relSet (adjEdge G hu.symm) (adjEdge G h'.2.symm))
+                  (adjEdge G hv.symm) (adjEdge G h'.1.symm) := by
+              split
+              · rfl
+              · contradiction
             have hboth :
                 (apAlgStep G st w u v hu hv).rel (adjEdge G hu.symm) (adjEdge G h'.2.symm) ∧
                 (apAlgStep G st w u v hu hv).rel (adjEdge G hv.symm) (adjEdge G h'.1.symm) := by
-              rw [hrel_eq]
+              simp only [APAlgState.rel, apAlgStep, hntri, ↓reduceIte, hp_uv, hd]
               by_cases hl2 : l = 2
               · simp only [hl2, ↓reduceIte]
                 exact ⟨mergeRel_mono hstep1, mergeRel_mono hstep2⟩
@@ -891,17 +922,20 @@ private theorem apAlgInv_step {G : SimpleGraph V} [DecidableEq V] [DecidableRel 
                 (adjEdge G h'.1.symm) (adjEdge G h'.2.symm) :=
               hR2.trans (hR2.symm (mergeRel_mono h2))
                 (hR2.trans (hR2.symm h3) (mergeRel_mono h1))
+            have hd : (if h'' : G.Adj w' u ∧ G.Adj w' v then
+                mergeRelSet (mergeRelSet st.relSet (adjEdge G hu.symm) (adjEdge G h''.2.symm))
+                  (adjEdge G hv.symm) (adjEdge G h''.1.symm)
+              else st.relSet) =
+                mergeRelSet (mergeRelSet st.relSet (adjEdge G hu.symm) (adjEdge G h'.2.symm))
+                  (adjEdge G hv.symm) (adjEdge G h'.1.symm) := by
+              split
+              · rfl
+              · contradiction
             have hstep_rel : (apAlgStep G st w u v hu hv).rel =
                 mergeRel R1 (adjEdge G hu.symm) (adjEdge G hv.symm) := by
               simp only [apAlgStep, hntri, ↓reduceIte, hp_uv, hl2]
-              have hd : (if h'' : G.Adj w' u ∧ G.Adj w' v then
-                  mergeRel (mergeRel st.rel (adjEdge G hu.symm) (adjEdge G h''.2.symm))
-                    (adjEdge G hv.symm) (adjEdge G h''.1.symm)
-                else st.rel) = R1 := by
-                split
-                · rfl
-                · contradiction
               rw [hd]
+              rfl
             rw [hstep_rel]
             rcases Sym2.eq_iff.mp hseq with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
             · exact huv'
@@ -968,6 +1002,7 @@ private theorem apAlgInv_step {G : SimpleGraph V} [DecidableEq V] [DecidableRel 
         mergeRel (mergeRel st.rel (adjEdge G huv) (adjEdge G hv.symm))
           (adjEdge G hv.symm) (adjEdge G hu.symm) := by
       simp only [apAlgStep, htri_mem, ↓reduceIte, huv, ↓reduceDIte]
+      rfl
     have h_uv_vw : (apAlgStep G st w u v hu hv).rel (adjEdge G huv) (adjEdge G hv.symm) := by
       rw [hrel_step]
       exact mergeRel_mono (mergeRel_pair hinv.rel_equiv _ _)

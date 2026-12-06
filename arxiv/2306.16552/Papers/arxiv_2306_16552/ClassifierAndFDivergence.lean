@@ -97,6 +97,7 @@ variable {α : Type*}
 probability map `c : α → ℝ` ($\pi(1 \mid x) = P(\hat{Y} = 1 \mid X = x)$), is valid when
 `c x ∈ [0, 1]` for every feature `x : α`. Notice that `c` takes only the feature `x : α` as input
 and does not use the sensitive attribute $Z$. -/
+@[nolint defsWithUnderscore]
 def IsProbClassifier (c : α → ℝ) : Prop :=
   ∀ x, c x ∈ Set.Icc (0 : ℝ) 1
 
@@ -128,6 +129,7 @@ theorem isProbClassifier_const {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
 
 /-- Conditional probability of predicting the positive label $\hat{Y} = 1$ given feature $X = x$,
 denoted $\pi(1 \mid x) = P(\hat{Y} = 1 \mid X = x)$ in Equation (1). -/
+@[nolint defsWithUnderscore]
 def predProbPos (c : α → ℝ) (x : α) : ℝ := c x
 
 /-- Definitional unfolding of `predProbPos`. -/
@@ -139,6 +141,7 @@ theorem predProbPos_apply (c : α → ℝ) (x : α) : predProbPos c x = c x := b
 
 /-- Conditional probability of predicting the negative label $\hat{Y} = 0$ given feature $X = x$,
 denoted $\pi(0 \mid x) = P(\hat{Y} = 0 \mid X = x) = 1 - \pi(1 \mid x)$ in Equation (1). -/
+@[nolint defsWithUnderscore]
 def predProbNeg (c : α → ℝ) (x : α) : ℝ := 1 - c x
 
 /-- Definitional unfolding of `predProbNeg`. -/
@@ -200,6 +203,7 @@ theorem isProbClassifier_sum {ι : Type*} (s : Finset ι) {β : ι → ℝ} {c :
 /-- Thresholded deterministic binary classifier obtained by comparing a score `score : α → ℝ`
 against a decision threshold `τ : ℝ` (such as `τ = 0.5` in Table I): predicts `1` when
 `τ ≤ score x` and `0` otherwise. -/
+@[nolint defsWithUnderscore]
 noncomputable def thresholdClassifier (score : α → ℝ) (τ : ℝ) (x : α) : ℝ :=
   @ite ℝ (τ ≤ score x) (Classical.propDecidable _) 1 0
 
@@ -258,6 +262,7 @@ section GroupEvents
 variable {Ω G : Type*}
 
 /-- The event `{ω : Ω | Z ω = i}` where the sensitive attribute `Z` takes value `i : G`. -/
+@[nolint defsWithUnderscore]
 def groupEvent (Z : Ω → G) (i : G) : Set Ω :=
   {ω | Z ω = i}
 
@@ -272,6 +277,7 @@ theorem mem_groupEvent_iff {Z : Ω → G} {i : G} {ω : Ω} :
 
 /-- The event `{ω : Ω | Z ω = i ∧ Y ω = y}` where the sensitive attribute `Z` takes value `i : G`
 and the true binary label `Y` takes value `y : Bool`. -/
+@[nolint defsWithUnderscore]
 def groupLabelEvent (Y : Ω → Bool) (Z : Ω → G) (i : G) (y : Bool) : Set Ω :=
   {ω | Z ω = i ∧ Y ω = y}
 
@@ -293,6 +299,7 @@ variable {Ω α G : Type*} [MeasurableSpace Ω]
 /-- Group-conditional positive prediction probability $\pi(1 \mid Z = i)$, defined as the
 measure-theoretic conditional expectation (set average) `⨍ ω in groupEvent Z i, c (X ω) ∂μ` of
 the classifier's positive prediction probability over sensitive group `i`. -/
+@[nolint defsWithUnderscore]
 noncomputable def condPosRate (μ : Measure Ω) (X : Ω → α) (Z : Ω → G) (c : α → ℝ) (i : G) : ℝ :=
   ⨍ ω in groupEvent Z i, c (X ω) ∂μ
 
@@ -302,6 +309,7 @@ theorem condPosRate_def (μ : Measure Ω) (X : Ω → α) (Z : Ω → G) (c : α
 
 /-- Group-and-label-conditional positive prediction probability $\pi(1 \mid Z = i, Y = y)$,
 defined as the measure-theoretic set average `⨍ ω in groupLabelEvent Y Z i y, c (X ω) ∂μ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def condLabelPosRate (μ : Measure Ω) (X : Ω → α) (Y : Ω → Bool) (Z : Ω → G)
     (c : α → ℝ) (i : G) (y : Bool) : ℝ :=
   ⨍ ω in groupLabelEvent Y Z i y, c (X ω) ∂μ
@@ -410,6 +418,7 @@ theorem condLabelPosRate_sum {ι : Type*} (s : Finset ι) (μ : Measure Ω) (X :
 /-- Group-conditional Bernoulli prediction distribution $\pi_i \sim \pi(\hat{Y} \mid Z = i)$ on
 `Bool`, assigning probability mass `condPosRate μ X Z c i` to `true` ($\hat{Y} = 1$) and
 `1 - condPosRate μ X Z c i` to `false` ($\hat{Y} = 0$). -/
+@[nolint defsWithUnderscore]
 noncomputable def condPredMeasure (μ : Measure Ω) (X : Ω → α) (Z : Ω → G) {c : α → ℝ}
     (hc : IsProbClassifier c) (i : G) : Measure Bool :=
   bernoulliMeasure true false ⟨condPosRate μ X Z c i, condPosRate_mem_Icc μ X Z hc i⟩
@@ -447,6 +456,7 @@ theorem condPredMeasure_real_false (μ : Measure Ω) (X : Ω → α) (Z : Ω →
 $\pi_{i, y} \sim \pi(\hat{Y} \mid Z = i, Y = y)$ on `Bool`, assigning probability mass
 `condLabelPosRate μ X Y Z c i y` to `true` ($\hat{Y} = 1$) and
 `1 - condLabelPosRate μ X Y Z c i y` to `false` ($\hat{Y} = 0$). -/
+@[nolint defsWithUnderscore]
 noncomputable def condLabelPredMeasure (μ : Measure Ω) (X : Ω → α) (Y : Ω → Bool) (Z : Ω → G)
     {c : α → ℝ} (hc : IsProbClassifier c) (i : G) (y : Bool) : Measure Bool :=
   bernoulliMeasure true false
@@ -616,6 +626,7 @@ theorem fDiv_toReal_eq_integral_of_lsc {f : ℝ → ℝ} (hf : ConvexOn ℝ (Set
     (tendsto_nhdsGT_zero_of_convexOn_lowerSemicontinuousOn hf hlsc hf1) hPQ hint
 
 /-- Kullback–Leibler generator function $f(x) = x \log x$. -/
+@[nolint defsWithUnderscore]
 noncomputable def klGen (x : ℝ) : ℝ := x * Real.log x
 
 /-- Definitional unfolding of `klGen`. -/
@@ -642,6 +653,7 @@ theorem fDiv_klGen_eq_klDiv (P Q : Measure α) [IsProbabilityMeasure P] [IsProba
   fDiv_mul_log P Q
 
 /-- Pearson $\chi^2$ generator function $f(x) = (x - 1)^2$. -/
+@[nolint defsWithUnderscore]
 def chiSqGen (x : ℝ) : ℝ := (x - 1) ^ 2
 
 /-- Definitional unfolding of `chiSqGen`. -/
@@ -673,6 +685,7 @@ theorem fDiv_chiSqGen_eq_chiSqDiv (P Q : Measure α)
   fDiv_sub_one_sq P Q
 
 /-- Squared Hellinger (SH) generator function $f(x) = (1 - \sqrt{x})^2$. -/
+@[nolint defsWithUnderscore]
 noncomputable def sqHellingerGen (x : ℝ) : ℝ := (1 - √x) ^ 2
 
 /-- Definitional unfolding of `sqHellingerGen`. -/
@@ -713,6 +726,7 @@ theorem fDiv_sqHellingerGen_eq_hellingerSq {P Q : Measure α}
   rw [hfun, fDiv_sqrt_sub_one_sq hPQ]
 
 /-- Normalized Total Variation generator function $f(x) = |x - 1| / 2$. -/
+@[nolint defsWithUnderscore]
 noncomputable def tvGen (x : ℝ) : ℝ := |x - 1| / 2
 
 /-- Definitional unfolding of `tvGen`. -/

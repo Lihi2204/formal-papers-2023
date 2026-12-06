@@ -120,7 +120,7 @@ from Section III-A of Byrne–Ong–Sadeghi–Vellambi, *Preferential Pliable In
 None in Section II.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2305_06577
 
@@ -152,12 +152,12 @@ def prefVector (i : Fin n) : Fin m → WithTop ℝ :=
   prob.P i
 
 /-- Definitional unfolding of `PPICODProblem.prefVector`. -/
-lemma prefVector_def (i : Fin n) : prob.prefVector i = prob.P i := rfl
+lemma prefVector_def (i : Fin n) : prob.prefVector i = prob.P i := by rw [prefVector]
 
 /-- Evaluation of `PPICODProblem.prefVector` at message `j`. -/
 @[simp, grind =]
 theorem prefVector_apply (i : Fin n) (j : Fin m) :
-    prob.prefVector i j = prob.P i j := rfl
+    prob.prefVector i j = prob.P i j := by rw [prefVector]
 
 /-- Receiver `i`'s **side information** set `H_i = {j ∈ [1:m] | P_{i,j} = ∞}`. -/
 noncomputable def sideInfo (i : Fin n) : Finset (Fin m) :=
@@ -221,7 +221,7 @@ noncomputable def prefRank (i : Fin n) (j : Fin m) : ℝ :=
 
 /-- Definitional unfolding of `PPICODProblem.prefRank`. -/
 lemma prefRank_def (i : Fin n) (j : Fin m) :
-    prob.prefRank i j = (prob.P i j).untopD 0 := rfl
+    prob.prefRank i j = (prob.P i j).untopD 0 := by rw [prefRank]
 
 /-- For any unknown message `j ∉ H_i`, coercing `prob.prefRank i j` to `WithTop ℝ` recovers
 `prob.P i j`. -/
@@ -237,7 +237,7 @@ theorem coe_prefRank_of_notMem_sideInfo {i : Fin n} {j : Fin m} (hj : j ∉ prob
 /-- A PPICOD problem has **positive preference ranks** if `P_{i,j} ∈ ℝ⁺` (`0 < P_{i,j}`) for all
 unknown messages `j ∈ [1:m] \ H_i` (as required by the bipartite edge weight function
 `w : E → ℝ⁺` in Section III-A). -/
-def HasPositiveRanks : Prop :=
+@[expose] def HasPositiveRanks : Prop :=
   ∀ (i : Fin n) (j : Fin m), j ∉ prob.sideInfo i → 0 < prob.prefRank i j
 
 /-- Definitional unfolding of `PPICODProblem.HasPositiveRanks`. -/
@@ -263,7 +263,8 @@ noncomputable def ofSideInfo (H : Fin n → Finset (Fin m)) (hH : ∀ i : Fin n,
 @[simp]
 theorem ofSideInfo_P (H : Fin n → Finset (Fin m)) (hH : ∀ i : Fin n, H i ⊂ univ)
     (rank : Fin n → Fin m → ℝ) (i : Fin n) (j : Fin m) :
-    (ofSideInfo H hH rank).P i j = if j ∈ H i then ⊤ else (rank i j : WithTop ℝ) := rfl
+    (ofSideInfo H hH rank).P i j = if j ∈ H i then ⊤ else (rank i j : WithTop ℝ) := by
+  simp [ofSideInfo]
 
 @[simp]
 theorem sideInfo_ofSideInfo (H : Fin n → Finset (Fin m)) (hH : ∀ i : Fin n, H i ⊂ univ)
@@ -289,7 +290,7 @@ theorem prefRank_ofSideInfo_of_notMem (H : Fin n → Finset (Fin m)) (hH : ∀ i
 
 /-- A decoding choice `D : Fin n → Fin m` is **valid** for `prob` (Equation 2) if every receiver
 `i` decodes an unknown message `D(i) ∈ [1:m] \ H_i`. -/
-def IsValidDecodingChoice (D : Fin n → Fin m) : Prop :=
+@[expose] def IsValidDecodingChoice (D : Fin n → Fin m) : Prop :=
   ∀ i : Fin n, D i ∉ prob.sideInfo i
 
 /-- Definitional unfolding of `PPICODProblem.IsValidDecodingChoice`. -/
@@ -307,7 +308,7 @@ theorem isValidDecodingChoice_iff_mem_unknownMessages {D : Fin n → Fin m} :
   simp
 
 /-- The type of all valid decoding choices `D : [1:n] → [1:m]` with `D(i) ∈ [1:m] \ H_i`. -/
-def ValidDecodingChoice : Type :=
+@[expose] def ValidDecodingChoice : Type :=
   {D : Fin n → Fin m // prob.IsValidDecodingChoice D}
 
 /-- Every PPICOD problem admits at least one valid decoding choice. -/
@@ -344,7 +345,7 @@ theorem card_validDecodingChoice :
 
 /-- Restriction of a message vector `x : Fin m → F` to receiver `i`'s side information `H_i`
 ($X_{H_i}$). -/
-def restrictSideInfo {F : Type*} (i : Fin n) (x : Fin m → F) : prob.sideInfo i → F :=
+@[expose] def restrictSideInfo {F : Type*} (i : Fin n) (x : Fin m → F) : prob.sideInfo i → F :=
   fun j ↦ x j.1
 
 /-- Evaluation of `PPICODProblem.restrictSideInfo`. -/
@@ -385,7 +386,7 @@ structure LinearPPICODCode (F : Type*) [Semiring F] (ℓ : ℕ) where
 
 /-- Every linear PPICOD code defines a general PPICOD code of the same length and decoding choice.
 -/
-def LinearPPICODCode.toGeneralCode {F : Type*} [Semiring F] {ℓ : ℕ}
+@[expose] def LinearPPICODCode.toGeneralCode {F : Type*} [Semiring F] {ℓ : ℕ}
     (C : prob.LinearPPICODCode F ℓ) : prob.GeneralCode F ℓ where
   encode := C.A.mulVec
   decodeChoice := C.decodeChoice
@@ -399,7 +400,7 @@ theorem LinearPPICODCode.toGeneralCode_decodeChoice {F : Type*} [Semiring F] {�
 
 /-- Receiver `i` **can decode** unknown message `j ∉ H_i` from the linear broadcast `A *ᵥ X` if
 there exists a decoding function `G : F^ℓ → F^{|H_i|} → F` recovering `X_j` for all `X ∈ F^m`. -/
-def CanDecodeMessage {F : Type*} [Semiring F] {ℓ : ℕ} (A : Matrix (Fin ℓ) (Fin m) F)
+@[expose] def CanDecodeMessage {F : Type*} [Semiring F] {ℓ : ℕ} (A : Matrix (Fin ℓ) (Fin m) F)
     (i : Fin n) (j : Fin m) : Prop :=
   j ∉ prob.sideInfo i ∧
     ∃ G : (Fin ℓ → F) → (prob.sideInfo i → F) → F,
@@ -422,7 +423,7 @@ theorem LinearPPICODCode.canDecodeMessage {F : Type*} [Semiring F] {ℓ : ℕ}
 
 /-- Conversely, an encoding matrix `A` and a family of decodable messages `D(i)` for each receiver
 `i` assemble into a `LinearPPICODCode`. -/
-noncomputable def LinearPPICODCode.ofCanDecode {F : Type*} [Semiring F] {ℓ : ℕ}
+@[expose] noncomputable def LinearPPICODCode.ofCanDecode {F : Type*} [Semiring F] {ℓ : ℕ}
     (A : Matrix (Fin ℓ) (Fin m) F) (D : Fin n → Fin m)
     (hD : ∀ i : Fin n, prob.CanDecodeMessage A i (D i)) :
     prob.LinearPPICODCode F ℓ where
@@ -541,12 +542,13 @@ theorem canDecodeMessage_iff_exists_vecMul {F : Type*} [Field F] {ℓ : ℕ}
 /-- The **overall satisfaction metric** `s = ∑_{i=1}^n P_{i, D(i)}` of a decoding choice `D`
 (Equation 4, ). Better overall satisfaction corresponds to smaller
 `s`. -/
-noncomputable def satisfactionMetric (D : Fin n → Fin m) : ℝ :=
+@[expose] noncomputable def satisfactionMetric (D : Fin n → Fin m) : ℝ :=
   ∑ i : Fin n, prob.prefRank i (D i)
 
 /-- Definitional unfolding of `PPICODProblem.satisfactionMetric`. -/
 lemma satisfactionMetric_def (D : Fin n → Fin m) :
-    prob.satisfactionMetric D = ∑ i : Fin n, prob.prefRank i (D i) := rfl
+    prob.satisfactionMetric D = ∑ i : Fin n, prob.prefRank i (D i) := by
+  rw [satisfactionMetric]
 
 /-- **Remark 1** (lines 233–235): if receiver `i₀` switches to a more preferred message with a
 strictly lower preference rank `P_{i₀, D₁(i₀)} < P_{i₀, D₂(i₀)}` while all other receivers have
@@ -575,7 +577,7 @@ theorem prefRank_le_maxSatisfactionMetric (D : Fin n → Fin m) (i : Fin n) :
 /-- A code length–satisfaction pair `(ℓ, s)` is **achievable** (via a linear code over `F`,
 Section II lines 254–261) if there exists a linear PPICOD code of length `ℓ` whose decoding choice
 achieves overall satisfaction metric `s`. -/
-def IsAchievable (F : Type*) [Semiring F] (ℓ : ℕ) (s : ℝ) : Prop :=
+@[expose] def IsAchievable (F : Type*) [Semiring F] (ℓ : ℕ) (s : ℝ) : Prop :=
   ∃ C : prob.LinearPPICODCode F ℓ, prob.satisfactionMetric C.decodeChoice = s
 
 /-- Definitional unfolding of `PPICODProblem.IsAchievable`. -/
@@ -586,7 +588,7 @@ lemma isAchievable_def (F : Type*) [Semiring F] (ℓ : ℕ) (s : ℝ) :
 /-- A code length–satisfaction pair `(ℓ, s)` is **generally achievable** (without restricting to
 linear encoding functions, Section III-B line 428) if there exists a `GeneralCode` of length `ℓ`
 with overall satisfaction metric `s`. -/
-def IsGenAchievable (F : Type*) (ℓ : ℕ) (s : ℝ) : Prop :=
+@[expose] def IsGenAchievable (F : Type*) (ℓ : ℕ) (s : ℝ) : Prop :=
   ∃ C : prob.GeneralCode F ℓ, prob.satisfactionMetric C.decodeChoice = s
 
 /-- Definitional unfolding of `PPICODProblem.IsGenAchievable`. -/
@@ -602,12 +604,12 @@ theorem IsAchievable.isGenAchievable {F : Type*} [Semiring F] {ℓ : ℕ} {s : �
 
 /-- A code length `ℓ` is **achievable** over `F` if `(ℓ, s)` is achievable for some `s`
 (Section II, line 262). -/
-def IsAchievableLength (F : Type*) [Semiring F] (ℓ : ℕ) : Prop :=
+@[expose] def IsAchievableLength (F : Type*) [Semiring F] (ℓ : ℕ) : Prop :=
   ∃ s : ℝ, prob.IsAchievable F ℓ s
 
 /-- A satisfaction metric `s` is **achievable** over `F` if `(ℓ, s)` is achievable for some code
 length `ℓ` (Section II, line 262). -/
-def IsAchievableSatisfaction (F : Type*) [Semiring F] (s : ℝ) : Prop :=
+@[expose] def IsAchievableSatisfaction (F : Type*) [Semiring F] (s : ℝ) : Prop :=
   ∃ ℓ : ℕ, prob.IsAchievable F ℓ s
 
 /-- A satisfaction metric `s` is achievable over `F` if and only if `s = prob.satisfactionMetric D`
@@ -625,7 +627,7 @@ theorem isAchievableSatisfaction_iff_exists_validDecodingChoice {F : Type*} [Sem
 
 /-- A satisfaction metric `s` is **generally achievable** over `F` if `(ℓ, s)` is generally
 achievable for some code length `ℓ` (Section III-B, line 428). -/
-def IsGenAchievableSatisfaction (F : Type*) (s : ℝ) : Prop :=
+@[expose] def IsGenAchievableSatisfaction (F : Type*) (s : ℝ) : Prop :=
   ∃ ℓ : ℕ, prob.IsGenAchievable F ℓ s
 
 /-- A satisfaction metric `s` is generally achievable over `F` if and only if
@@ -641,7 +643,7 @@ theorem isGenAchievableSatisfaction_iff_exists_validDecodingChoice {F : Type*} {
 
 /-- The **feasible region** `ℛ` (`feasibleRegion`), defined as the set of all achievable `(ℓ, s)`
 pairs over all linear codes (Section II, line 274). -/
-def feasibleRegion (F : Type*) [Semiring F] : Set (ℕ × ℝ) :=
+@[expose] def feasibleRegion (F : Type*) [Semiring F] : Set (ℕ × ℝ) :=
   {p : ℕ × ℝ | prob.IsAchievable F p.1 p.2}
 
 /-- Membership in `prob.feasibleRegion F`. -/
@@ -650,7 +652,7 @@ theorem mem_feasibleRegion_iff {F : Type*} [Semiring F] {p : ℕ × ℝ} :
     p ∈ prob.feasibleRegion F ↔ prob.IsAchievable F p.1 p.2 := .rfl
 
 /-- The **general feasible region** `ℛ_gen` over all (not necessarily linear) codes. -/
-def genFeasibleRegion (F : Type*) : Set (ℕ × ℝ) :=
+@[expose] def genFeasibleRegion (F : Type*) : Set (ℕ × ℝ) :=
   {p : ℕ × ℝ | prob.IsGenAchievable F p.1 p.2}
 
 /-- Membership in `prob.genFeasibleRegion F`. -/
@@ -692,7 +694,7 @@ end PPICODProblem
 
 /-- A point `p = (ℓ₁, s₁)` **dominates** `q = (ℓ₂, s₂)` (Equation 5, lines 262–266) if and only if
 `ℓ₁ ≤ ℓ₂` and `s₁ ≤ s₂` with at least one strict inequality. -/
-def Dominates (p q : ℕ × ℝ) : Prop :=
+@[expose] def Dominates (p q : ℕ × ℝ) : Prop :=
   p.1 ≤ q.1 ∧ p.2 ≤ q.2 ∧ (p.1 < q.1 ∨ p.2 < q.2)
 
 /-- Definitional unfolding of `Dominates`. -/
@@ -734,7 +736,7 @@ theorem Dominates.trans {p q r : ℕ × ℝ} (hpq : Dominates p q) (hqr : Domina
 
 /-- The **Pareto boundary** `𝒯^*` (`paretoBoundary T`) of a set `T ⊆ ℕ × ℝ` of code
 length–satisfaction pairs is the set of all non-dominated points in `T` (Section II, line 267). -/
-def paretoBoundary (T : Set (ℕ × ℝ)) : Set (ℕ × ℝ) :=
+@[expose] def paretoBoundary (T : Set (ℕ × ℝ)) : Set (ℕ × ℝ) :=
   {p ∈ T | ∀ q ∈ T, ¬ Dominates q p}
 
 /-- Definitional unfolding of `paretoBoundary`. -/
@@ -768,7 +770,7 @@ variable {n m : ℕ} (prob : PPICODProblem n m)
 
 /-- The **Pareto boundary** `ℛ^*` (`paretoRegion`) of the feasible region `ℛ` of `prob` over `F`
 (Section II, line 275). -/
-def paretoRegion (F : Type*) [Semiring F] : Set (ℕ × ℝ) :=
+@[expose] def paretoRegion (F : Type*) [Semiring F] : Set (ℕ × ℝ) :=
   paretoBoundary (prob.feasibleRegion F)
 
 /-- Definitional unfolding of `PPICODProblem.paretoRegion`. -/
@@ -776,15 +778,15 @@ lemma paretoRegion_def (F : Type*) [Semiring F] :
     prob.paretoRegion F = paretoBoundary (prob.feasibleRegion F) := rfl
 
 /-- The **Pareto boundary** `ℛ_gen^*` of the general feasible region `ℛ_gen` over `F`. -/
-def genParetoRegion (F : Type*) : Set (ℕ × ℝ) :=
+@[expose] def genParetoRegion (F : Type*) : Set (ℕ × ℝ) :=
   paretoBoundary (prob.genFeasibleRegion F)
 
 /-- Minimum achievable code length `ℓ^*` over `ℛ^*` (Section II, line 275). -/
-noncomputable def minAchievableLength (F : Type*) [Semiring F] : ℕ :=
+@[expose] noncomputable def minAchievableLength (F : Type*) [Semiring F] : ℕ :=
   sInf (Prod.fst '' prob.paretoRegion F)
 
 /-- Minimum achievable satisfaction metric `s^*` over `ℛ^*` (Section II, line 275). -/
-noncomputable def minAchievableSatisfaction (F : Type*) [Semiring F] : ℝ :=
+@[expose] noncomputable def minAchievableSatisfaction (F : Type*) [Semiring F] : ℝ :=
   sInf (Prod.snd '' prob.paretoRegion F)
 
 /-! ### 5. Remark 2: Specializations to Pliable Index Coding and Classical Index Coding -/
@@ -881,7 +883,7 @@ theorem satisfactionMetric_indexCodingProblem_eq_iff (H : Fin n → Finset (Fin 
 `InformationTheory.GenIndexCoding m n` instance
 (`PaperLib.InformationTheory.IndexCoding.Generalized`) with `m` message symbols and `n`
 receivers. -/
-noncomputable def toGenIndexCoding (D : Fin n → Fin m) :
+@[expose] noncomputable def toGenIndexCoding (D : Fin n → Fin m) :
     InformationTheory.GenIndexCoding m n where
   req := D
   side := prob.sideInfo
@@ -974,7 +976,7 @@ noncomputable def toBipartiteGraph : PPICODGraph n m where
 
 /-- Evaluation of the weight function `w(r_u, v) = P_{u, v}` on `prob.toBipartiteGraph`. -/
 @[simp, grind =] theorem weight_toBipartiteGraph (e : Fin n × Fin m) :
-    prob.toBipartiteGraph.weight e = prob.prefRank e.1 e.2 := rfl
+    prob.toBipartiteGraph.weight e = prob.prefRank e.1 e.2 := by simp [toBipartiteGraph]
 
 /-- When `prob.HasPositiveRanks` holds, every edge `e ∈ E` of `prob.toBipartiteGraph` has strictly
 positive weight `w(e) ∈ ℝ⁺` (Section III-A, line 357). -/

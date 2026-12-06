@@ -26,7 +26,7 @@ import Mathlib.Topology.MetricSpace.ProperSpace
 /-!
 # Sparse Kernel Flows and Minimum Description Length (`arXiv:2311.12624v1`, Section 4)
 
-This module formalizes Section 4 (`\label{sec:MDL_KFs}`, lines 369–403) of Boumediene Hamzi,
+This module formalizes Section 4 (lines 369–403) of Boumediene Hamzi,
 Marcus Hutter, and Houman Owhadi, *"Bridging Algorithmic Information Theory and Machine Learning: A
 New Approach to Kernel Learning"* (`arXiv:2311.12624v1`):
 
@@ -74,7 +74,7 @@ New Approach to Kernel Learning"* (`arXiv:2311.12624v1`):
 
 ## Source correspondence
 
-* `main_accepted_29032024_arxiv.tex` (`\label{sec:MDL_KFs}`,
+* `main_accepted_29032024_arxiv.tex` (Section 4,
   lines 369–403):
   - Lines 374–376: `combinedKernel`, `posSemidef_combinedKernel`,
     `isStrictlyPosDef_combinedKernel`, `combinedKernel_smul`.
@@ -85,16 +85,38 @@ New Approach to Kernel Learning"* (`arXiv:2311.12624v1`):
   - Lines 384–386 ($2^m - 1$ nonempty combinatorial support decomposition): `card_finset_fin`,
     `card_nonempty_finset_fin`, `combinatorialMdlKfLoss_eq_subproblem`,
     `bddBelow_combinatorialMdlKfLoss`, `half_log_le_sInf_combinatorialMdlKfLoss`,
-    `combinatorialMdlKfLoss_sInf_eq_iInf_support`.
+    `combinatorialMdlKfLoss_sInf_eq_iInf_support`,
+    `combinatorialMdlKfLoss_sInf_joint_eq_iInf_support`.
   - Lines 387–399: `sparseKfLoss`, `convexOn_mul_l1Norm`,
     `not_convexOn_l0Card`, `l1Norm_eq_one_iff_l0Norm_eq_one_of_norm_sq_eq_one`,
     `exists_isMinOn_sparseKfLoss_sphere`, `exists_isMinOn_sparseKfLoss_l1Sphere`,
-    `sparseKfLoss_eq_rmlObjective`, `sparseKfLoss_rescaled_sublevel`.
+    `sparseKfLoss_eq_rmlObjective`, `sparseKfLoss_rescaled_sublevel`,
+    `not_exists_isMinOn_sparseKfLoss_ne_zero`.
   - Concrete witness: `euclideanTwoSkfWitness`.
 
 ## Formalization Notes
 
-None.
+- **Joint vs. fixed-$\beta$ optimization in Eq. (13)**: TeX line 380 minimizes jointly over
+  $(\beta, \theta)$ with $\theta \ne 0$. Both the fixed-$\beta$ slice decomposition
+  (`combinatorialMdlKfLoss_sInf_eq_iInf_support`) and the joint $(\beta, \theta)$ decomposition
+  (`combinatorialMdlKfLoss_sInf_joint_eq_iInf_support`) over the $2^m - 1$ nonempty active-support
+  subsets are formalized.
+- **Unconstrained non-existence, formalization sphere constraint, and fixed-$\beta$ scope in
+  Eq. (14)**: TeX Eq. (14) (lines 387–391) writes an unconstrained $\arg\min_{\beta, \theta}$
+  with no unit-sphere constraint. However, because `kfRelativeLoss` is degree-0 scale-invariant
+  (`kfLoss_scale_invariant`) while `lam * Convex.l1Norm θ` is strictly positive and degree-1
+  positively homogeneous on $\theta \ne 0$, for fixed $\beta : B$ and `0 < lam` no unconstrained
+  minimizer of `sparseKfLoss` exists on `{θ | θ ≠ 0}` (`not_exists_isMinOn_sparseKfLoss_ne_zero`,
+  and scaling `c • θ` strictly decreases the objective for `0 < c < 1`,
+  `sparseKfLoss_rescaled_sublevel`). To obtain minimum attainment, the formalization introduces a
+  compact unit-sphere constraint on $\theta$, proved both on the Euclidean $L_2$ unit sphere
+  (`exists_isMinOn_sparseKfLoss_sphere`) and on the $L_1$ unit sphere
+  (`exists_isMinOn_sparseKfLoss_l1Sphere`). Unlike Eq. (13) (which also has the joint
+  $(\beta, \theta)$ theorem `combinatorialMdlKfLoss_sInf_joint_eq_iInf_support`), the Eq. (14)
+  attainment and non-existence theorems fix $\beta : B$ rather than optimizing jointly over
+  $(\beta, \theta)$; moreover, on the $L_1$ sphere `{θ | Convex.l1Norm θ = 1}`, the penalty
+  `lam * Convex.l1Norm θ = lam` is constant (`isMinOn_sparseKfLoss_l1Sphere_iff`), leaving the
+  $L_1$ penalty active only on the Euclidean $L_2$ unit sphere.
 -/
 
 public section
@@ -110,7 +132,8 @@ section ParameterizedKernel
 
 /-- Parameterized quadratic-weight kernel combination
 `combinedKernel k β θ x y = ∑ i : Fin m, θ i ^ 2 * k i β x y`. -/
-@[expose] def combinedKernel {B X : Type*} {m : ℕ} (k : Fin m → B → X → X → ℝ)
+@[expose, nolint defsWithUnderscore] def combinedKernel
+    {B X : Type*} {m : ℕ} (k : Fin m → B → X → X → ℝ)
     (β : B) (θ : Fin m → ℝ) (x y : X) : ℝ :=
   ∑ i : Fin m, θ i ^ 2 * k i β x y
 
@@ -226,7 +249,8 @@ end ParameterizedKernel
 section GramAndInterpolant
 
 /-- The inverse nodal Gram quadratic form `y ⬝ᵥ ((kernelGram K x)⁻¹ *ᵥ y)`. -/
-@[expose] noncomputable def skfQuadForm {X : Type*} {N : ℕ} (K : X → X → ℝ)
+@[expose, nolint defsWithUnderscore] noncomputable def skfQuadForm
+    {X : Type*} {N : ℕ} (K : X → X → ℝ)
     (x : Fin N → X) (y : Fin N → ℝ) : ℝ :=
   y ⬝ᵥ ((kernelGram K x)⁻¹ *ᵥ y)
 
@@ -297,7 +321,7 @@ theorem skf_pythagoras_and_relError_eq {H B X : Type*} {m N M : ℕ}
 /-- Kernel Flows relative error objective
 `kfRelativeLoss k x_b y_b ι β θ =
   1 - y_c^T K_{β,θ}(x_c, x_c)^{-1} y_c / (y_b^T K_{β,θ}(x_b, x_b)^{-1} y_b)`. -/
-@[expose] noncomputable def kfRelativeLoss {B X : Type*} {m N M : ℕ}
+@[expose, nolint defsWithUnderscore] noncomputable def kfRelativeLoss {B X : Type*} {m N M : ℕ}
     (k : Fin m → B → X → X → ℝ) (x_b : Fin N → X) (y_b : Fin N → ℝ)
     (ι : Fin M ↪ Fin N) (β : B) (θ : Fin m → ℝ) : ℝ :=
   1 - skfQuadForm (combinedKernel k β θ) (x_b ∘ ι) (y_b ∘ ι) /
@@ -391,7 +415,8 @@ end GramAndInterpolant
 section CombinatorialMdlKf
 
 /-- Active coordinate support `l0Support θ = Finset.univ.filter fun i ↦ θ i ≠ 0`. -/
-@[expose] noncomputable def l0Support {m : ℕ} (θ : Fin m → ℝ) : Finset (Fin m) :=
+@[expose, nolint defsWithUnderscore] noncomputable def l0Support
+    {m : ℕ} (θ : Fin m → ℝ) : Finset (Fin m) :=
   Finset.univ.filter fun i ↦ θ i ≠ 0
 
 /-- Definitional unfolding of `l0Support`. -/
@@ -432,7 +457,8 @@ theorem one_le_l0Card_of_ne_zero {m : ℕ} {θ : Fin m → ℝ} (hθ : θ ≠ 0)
 
 /-- Combinatorial MDL Kernel Flows objective combining the relative error `kfRelativeLoss` with the
 MDL complexity penalty `(Convex.l0Card θ : ℝ) / 2 * Real.log N`. -/
-@[expose] noncomputable def combinatorialMdlKfLoss {B X : Type*} {m N M : ℕ}
+@[expose, nolint defsWithUnderscore] noncomputable def combinatorialMdlKfLoss
+    {B X : Type*} {m N M : ℕ}
     (k : Fin m → B → X → X → ℝ) (x_b : Fin N → X) (y_b : Fin N → ℝ)
     (ι : Fin M ↪ Fin N) (β : B) (θ : Fin m → ℝ) : ℝ :=
   kfRelativeLoss k x_b y_b ι β θ + (Convex.l0Card θ : ℝ) / 2 * Real.log N
@@ -602,6 +628,64 @@ theorem combinatorialMdlKfLoss_sInf_eq_iInf_support {B X : Type*} {m N M : ℕ}
     exact (ciInf_le (Finite.bddBelow_range _) S).trans
       (csInf_le ((himg ▸ hbdd).mono (Set.subset_iUnion g S)) hS)
 
+/-- Joint `(β, θ)` $2^m - 1$ nonempty combinatorial support decomposition for Eq. (13):
+when `1 ≤ m`, `[Nonempty B]`, and the joint objective is bounded below over all `(β, θ)` with
+`θ ≠ 0`, `sInf {combinatorialMdlKfLoss k x_b y_b ι β θ | (β : B) (θ : Fin m → ℝ) (_ : θ ≠ 0)}`
+equals the minimum over all `2 ^ m - 1` nonempty subsets `S : {S : Finset (Fin m) // S.Nonempty}`
+of the joint subproblem infima over `(β, θ)` with `θ ≠ 0` and `l0Support θ ⊆ S.1`. -/
+theorem combinatorialMdlKfLoss_sInf_joint_eq_iInf_support {B X : Type*} {m N M : ℕ}
+    [Nonempty B] (hm : 1 ≤ m) (k : Fin m → B → X → X → ℝ) (x_b : Fin N → X)
+    (y_b : Fin N → ℝ) (ι : Fin M ↪ Fin N)
+    (hbdd : BddBelow {combinatorialMdlKfLoss k x_b y_b ι β θ |
+      (β : B) (θ : Fin m → ℝ) (_ : θ ≠ 0)}) :
+    sInf {combinatorialMdlKfLoss k x_b y_b ι β θ |
+        (β : B) (θ : Fin m → ℝ) (_ : θ ≠ 0)} =
+      ⨅ S : {S : Finset (Fin m) // S.Nonempty},
+        sInf {combinatorialMdlKfLoss k x_b y_b ι β θ |
+          (β : B) (θ : Fin m → ℝ) (_ : θ ≠ 0) (_ : l0Support θ ⊆ S.1)} := by
+  let T : Set ℝ :=
+    {combinatorialMdlKfLoss k x_b y_b ι β θ | (β : B) (θ : Fin m → ℝ) (_ : θ ≠ 0)}
+  let g : {S : Finset (Fin m) // S.Nonempty} → Set ℝ :=
+    fun S ↦ {combinatorialMdlKfLoss k x_b y_b ι β θ |
+      (β : B) (θ : Fin m → ℝ) (_ : θ ≠ 0) (_ : l0Support θ ⊆ S.1)}
+  have himg : T = ⋃ S : {S : Finset (Fin m) // S.Nonempty}, g S := by
+    ext y
+    simp only [Set.mem_ofPred_eq, Set.mem_iUnion, T, g]
+    constructor
+    · rintro ⟨β, θ, hθ, rfl⟩
+      exact ⟨⟨l0Support θ, l0Support_nonempty_of_ne_zero hθ⟩, β, θ, hθ, Finset.Subset.rfl, rfl⟩
+    · rintro ⟨_, β, θ, hθ, _, rfl⟩
+      exact ⟨β, θ, hθ, rfl⟩
+  have hne : ∀ S : {S : Finset (Fin m) // S.Nonempty}, (g S).Nonempty := by
+    rintro ⟨S, i₀, hi₀⟩
+    let β₀ : B := Classical.arbitrary B
+    let θ₀ : Fin m → ℝ := Pi.single i₀ (1 : ℝ)
+    have hθ₀ : θ₀ ≠ 0 := fun h0 ↦ by
+      have h := congrFun h0 i₀
+      simp [θ₀] at h
+    have hsub : l0Support θ₀ ⊆ S := by
+      intro i hi
+      have hne_i : θ₀ i ≠ 0 := (mem_l0Support θ₀ i).mp hi
+      have hi_eq : i = i₀ := by
+        by_contra hne'
+        simp [θ₀, hne'] at hne_i
+      exact hi_eq ▸ hi₀
+    exact ⟨combinatorialMdlKfLoss k x_b y_b ι β₀ θ₀, β₀, θ₀, hθ₀, hsub, rfl⟩
+  let S₀ : {S : Finset (Fin m) // S.Nonempty} := ⟨{⟨0, hm⟩}, Finset.singleton_nonempty _⟩
+  have : Nonempty {S : Finset (Fin m) // S.Nonempty} := ⟨S₀⟩
+  have hunion_ne : (⋃ S : {S : Finset (Fin m) // S.Nonempty}, g S).Nonempty := by
+    obtain ⟨y₀, hy₀⟩ := hne S₀
+    exact ⟨y₀, Set.mem_iUnion.mpr ⟨S₀, hy₀⟩⟩
+  have hbddT : BddBelow T := hbdd
+  change sInf T = ⨅ S : {S : Finset (Fin m) // S.Nonempty}, sInf (g S)
+  rw [himg]
+  refine le_antisymm ?_ ?_
+  · refine le_ciInf fun S ↦ csInf_le_csInf (himg ▸ hbddT) (hne S) (Set.subset_iUnion g S)
+  · refine le_csInf hunion_ne fun y hy ↦ ?_
+    obtain ⟨S, hS⟩ := Set.mem_iUnion.mp hy
+    exact (ciInf_le (Finite.bddBelow_range _) S).trans
+      (csInf_le ((himg ▸ hbddT).mono (Set.subset_iUnion g S)) hS)
+
 end CombinatorialMdlKf
 
 /-! ### 4. Sparse Kernel Flows $L_1$ Surrogate, Convexity, and Attainment -/
@@ -616,7 +700,7 @@ theorem continuous_convexL1Norm {m : ℕ} :
 
 /-- Sparse Kernel Flows `L₁`-regularized objective
 `sparseKfLoss k x_b y_b ι lam β θ = kfRelativeLoss k x_b y_b ι β θ + lam * Convex.l1Norm θ`. -/
-@[expose] noncomputable def sparseKfLoss {B X : Type*} {m N M : ℕ}
+@[expose, nolint defsWithUnderscore] noncomputable def sparseKfLoss {B X : Type*} {m N M : ℕ}
     (k : Fin m → B → X → X → ℝ) (x_b : Fin N → X) (y_b : Fin N → ℝ)
     (ι : Fin M ↪ Fin N) (lam : ℝ) (β : B) (θ : Fin m → ℝ) : ℝ :=
   kfRelativeLoss k x_b y_b ι β θ + lam * Convex.l1Norm θ
@@ -955,6 +1039,31 @@ theorem sparseKfLoss_rescaled_sublevel {B X : Type*} {m N M : ℕ}
   have hcr : lam * (c * r) < lam * r := mul_lt_mul_of_pos_left (mul_lt_of_lt_one_left hr hc1) hlam
   linarith
 
+/-- Non-existence of an unconstrained minimizer on `{θ : Fin m → ℝ | θ ≠ 0}` for `0 < lam`:
+because `kfRelativeLoss` is degree-0 scale-invariant (`kfLoss_scale_invariant`) while
+`Convex.l1Norm` is positively homogeneous of degree 1 and strictly positive on `θ ≠ 0`,
+halving `θ ↦ (1 / 2 : ℝ) • θ` strictly decreases `sparseKfLoss` at fixed `β`, motivating the
+compact unit-sphere constraint (`‖θ‖ = 1` or `Convex.l1Norm θ = 1`) added by the formalization
+for Eq. (14). -/
+theorem not_exists_isMinOn_sparseKfLoss_ne_zero {B X : Type*} {m N M : ℕ}
+    (k : Fin m → B → X → X → ℝ) (x_b : Fin N → X) (y_b : Fin N → ℝ)
+    (ι : Fin M ↪ Fin N) {lam : ℝ} (hlam : 0 < lam) (β : B) :
+    ¬ ∃ θ ∈ {θ : Fin m → ℝ | θ ≠ 0},
+      IsMinOn (sparseKfLoss k x_b y_b ι lam β) {θ : Fin m → ℝ | θ ≠ 0} θ := by
+  rintro ⟨θ, hθ : θ ≠ 0, hmin⟩
+  have hhalf_ne : ((1 / 2 : ℝ) • θ) ≠ 0 := smul_ne_zero (by norm_num) hθ
+  have hle : sparseKfLoss k x_b y_b ι lam β θ ≤
+      sparseKfLoss k x_b y_b ι lam β ((1 / 2 : ℝ) • θ) := hmin hhalf_ne
+  have hl1_pos : 0 < Convex.l1Norm θ :=
+    lt_of_le_of_ne (Convex.l1Norm_nonneg θ)
+      (Ne.symm ((convexL1Norm_eq_zero_iff θ).not.mpr hθ))
+  rw [sparseKfLoss_def, sparseKfLoss_def,
+    kfLoss_scale_invariant k x_b y_b ι β (by norm_num) θ,
+    Convex.l1Norm_smul, abs_of_pos (by norm_num)] at hle
+  have hlt : lam * ((1 / 2 : ℝ) * Convex.l1Norm θ) < lam * Convex.l1Norm θ :=
+    mul_lt_mul_of_pos_left (by linarith) hlam
+  linarith
+
 end SparseKfSurrogate
 
 /-! ### 5. Concrete Non-Degenerate Intended-Domain Witness -/
@@ -963,23 +1072,24 @@ section ConcreteWitness
 
 /-- Two-kernel family on `EuclideanSpace ℝ (Fin 2)` combining `gaussianKernel (β 0)` and
 `laplaceKernel (β 1)`. -/
-@[expose] noncomputable def euclideanTwoSkfKernels :
+@[expose, nolint defsWithUnderscore] noncomputable def euclideanTwoSkfKernels :
     Fin 2 → (Fin 2 → ℝ) → EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2) → ℝ :=
   ![fun β ↦ gaussianKernel (β 0), fun β ↦ laplaceKernel (β 1)]
 
 /-- Default unit bandwidth parameter vector `β = ![1, 1]` for `euclideanTwoSkfKernels`. -/
-@[expose] def euclideanTwoSkfBeta : Fin 2 → ℝ := ![1, 1]
+@[expose, nolint defsWithUnderscore] def euclideanTwoSkfBeta : Fin 2 → ℝ := ![1, 1]
 
 /-- Four non-collinear sample points `(0, 0), (1, 0), (0, 1), (1, 1)` in
 `EuclideanSpace ℝ (Fin 2)`. -/
-@[expose] noncomputable def euclideanTwoSkfPoints : Fin 4 → EuclideanSpace ℝ (Fin 2) :=
+@[expose, nolint defsWithUnderscore] noncomputable def euclideanTwoSkfPoints :
+    Fin 4 → EuclideanSpace ℝ (Fin 2) :=
   ![!₂[0, 0], !₂[1, 0], !₂[0, 1], !₂[1, 1]]
 
 /-- Sample target values `![1, 2, 0, 1]` on the four sample points. -/
-@[expose] def euclideanTwoSkfLabels : Fin 4 → ℝ := ![1, 2, 0, 1]
+@[expose, nolint defsWithUnderscore] def euclideanTwoSkfLabels : Fin 4 → ℝ := ![1, 2, 0, 1]
 
 /-- Two-point subsample embedding `Fin 2 ↪ Fin 4` selecting indices `0` and `1`. -/
-@[expose] def euclideanTwoSkfSubsample : Fin 2 ↪ Fin 4 :=
+@[expose, nolint defsWithUnderscore] def euclideanTwoSkfSubsample : Fin 2 ↪ Fin 4 :=
   ⟨![0, 1], fun i j hij ↦ by fin_cases i <;> fin_cases j <;> simp_all⟩
 
 /-- The four witness sample points `euclideanTwoSkfPoints` are pairwise distinct. -/

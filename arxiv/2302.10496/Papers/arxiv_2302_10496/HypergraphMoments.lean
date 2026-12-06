@@ -32,12 +32,13 @@ This module formalizes Sections 2.1–2.2 of `arXiv:2302.10496` on canonical `Hy
 3. **Power hypergraph subgraph decomposition**: eq. (2.3)
    (`powerSpectralMoment_eq_sum_connectedEdgeSubgraph`).
 
-Pure combinatorial identities hold under standard Lean axioms; statements invoking
-`Hypermatrix.spectralMoment` use `Hypermatrix.exists_hypermatrixDetPoly` and
-`Hypermatrix.spectralMoment_eq_shaoQiHuTraceSum`.
+All results in this module hold under standard Lean axioms (`propext`, `Classical.choice`,
+`Quot.sound`), including statements invoking `Hypermatrix.spectralMoment` via
+`Hypermatrix.exists_hypermatrixDetPoly` and `Hypermatrix.spectralMoment_eq_shaoQiHuTraceSum`
+(both proved in `PaperLib.LinearAlgebra.NonnegativeTensor` under standard Lean axioms).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2302_10496
 
@@ -171,7 +172,6 @@ theorem isCoveringRootedFamily_def {W : Type*} [Fintype W] (H : Hypergraph W) (k
   rfl
 
 /-- Characterization of `IsCoveringRootedFamily`. -/
-@[simp]
 theorem isCoveringRootedFamily_iff {W : Type*} [Fintype W] (H : Hypergraph W) (k d : ℕ)
     (L : Hypermatrix.RootedTupleFamily W k d) :
     IsCoveringRootedFamily H k d L ↔
@@ -274,7 +274,6 @@ theorem rootedFamiliesWithArcMult_def {W : Type*} [Fintype W] (H : Hypergraph W)
   rfl
 
 /-- Membership characterization for `rootedFamiliesWithArcMult`. -/
-@[simp]
 theorem mem_rootedFamiliesWithArcMult_iff {W : Type*} [Fintype W] (H : Hypergraph W) (k d : ℕ)
     (m : W → W → ℕ) (L : Hypermatrix.RootedTupleFamily W k d) :
     L ∈ rootedFamiliesWithArcMult H k d m ↔

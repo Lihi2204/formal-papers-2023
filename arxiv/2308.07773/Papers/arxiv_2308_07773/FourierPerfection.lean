@@ -76,8 +76,8 @@ Kossovsky and Lawton, *A Mathematical Analysis of Benford's Law and its Generali
 
 ## Source correspondence
 
-* Section 6, Lemma 7 (`\label{FTp1}`, Equation (34) `\label{FTp2}`,
-  lines 732--745): `integral_periodizedLogDensity_exp_eq_fourierTransformDensity`,
+* Section 6, Lemma 7 (Equation (36), lines 732--745):
+  `integral_periodizedLogDensity_exp_eq_fourierTransformDensity`,
   `periodizedLogDensity_ae_eq_inv_log_iff_fourierTransformDensity_eq_zero`,
   `periodizedLogDensity_eq_inv_log_iff_fourierTransformDensity_eq_zero`.
 * Section 6, Definition 3 ($F$-perfect random variables, lines 747--749):
@@ -85,11 +85,11 @@ Kossovsky and Lawton, *A Mathematical Analysis of Benford's Law and its Generali
   `isFPerfect_iff_isBenfordRV`, `IsFPerfectDensity`, `isFPerfectDensity_def`,
   `isFPerfectDensity_iff`, `isFPerfectDensity_iff_densityRankProb_eq_glorqProb`,
   `isFPerfect_iff_isFPerfectDensity`.
-* Section 6, Lemma 8 (`\label{perf}`, lines 753--756):
+* Section 6, Lemma 8 (lines 753--756):
   `isFPerfectDensity_iff_fourierTransformDensity_eq_zero`,
   `isFPerfect_iff_fourierTransformDensity_eq_zero`,
   `integral_exp_neg_mul_sq_sub_eq_zero_of_isFPerfectDensity`.
-* Section 6, Theorem 2 (`\label{nonexistence1}`, lines 758--792):
+* Section 6, Theorem 2 (lines 758--792):
   `not_forall_isFPerfect_of_tendsto_atTop_general`,
   `not_forall_isFPerfectDensity_of_tendsto_atTop`, `not_forall_isFPerfect_of_tendsto_atTop`,
   `isFPerfectDensity_fejerSincDensity`, `fejerLogMeasure`, `isProbabilityMeasure_fejerLogMeasure`,
@@ -99,7 +99,7 @@ Kossovsky and Lawton, *A Mathematical Analysis of Benford's Law and its Generali
   `not_isFPerfect_logReflectedGumbel`.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 namespace Papers.arxiv_2308_07773
 
@@ -392,10 +392,10 @@ theorem periodizedLogDensity_eq_inv_log_iff_fourierTransformDensity_eq_zero
 def IsFPerfect {Ω : Type*} [MeasurableSpace Ω] (F : ℝ) (X : Ω → ℝ) (P : Measure Ω) : Prop :=
   ∀ D : ℕ, 2 ≤ D → rvGlorqSSD F D X P = 0
 theorem isFPerfect_def {Ω : Type*} [MeasurableSpace Ω] (F : ℝ) (X : Ω → ℝ) (P : Measure Ω) :
-    IsFPerfect F X P = (∀ D : ℕ, 2 ≤ D → rvGlorqSSD F D X P = 0) := rfl
+    IsFPerfect F X P = (∀ D : ℕ, 2 ≤ D → rvGlorqSSD F D X P = 0) := by rfl
 @[simp, grind =]
 theorem isFPerfect_iff {Ω : Type*} [MeasurableSpace Ω] (F : ℝ) (X : Ω → ℝ) (P : Measure Ω) :
-    IsFPerfect F X P ↔ ∀ D : ℕ, 2 ≤ D → rvGlorqSSD F D X P = 0 := Iff.rfl
+    IsFPerfect F X P ↔ ∀ D : ℕ, 2 ≤ D → rvGlorqSSD F D X P = 0 := by rfl
 /-- A random variable $X$ is $F$-perfect if and only if its rank probabilities agree with the GLORQ
 probabilities $L_{F,D}(d)$ for every $D \ge 2$ and $d \in \{1, \dots, D\}$. -/
 theorem isFPerfect_iff_rvRankProb_eq_glorqProb {Ω : Type*} [MeasurableSpace Ω]
@@ -632,10 +632,10 @@ theorem isFPerfect_iff_isBenfordRV {Ω : Type*} [MeasurableSpace Ω] {P : Measur
 def IsFPerfectDensity (F : ℝ) (p : ℝ → ℝ) : Prop :=
   ∀ D : ℕ, 2 ≤ D → densityGlorqSSD F D p = 0
 theorem isFPerfectDensity_def (F : ℝ) (p : ℝ → ℝ) :
-    IsFPerfectDensity F p = (∀ D : ℕ, 2 ≤ D → densityGlorqSSD F D p = 0) := rfl
+    IsFPerfectDensity F p = (∀ D : ℕ, 2 ≤ D → densityGlorqSSD F D p = 0) := by rfl
 @[simp, grind =]
 theorem isFPerfectDensity_iff (F : ℝ) (p : ℝ → ℝ) :
-    IsFPerfectDensity F p ↔ ∀ D : ℕ, 2 ≤ D → densityGlorqSSD F D p = 0 := Iff.rfl
+    IsFPerfectDensity F p ↔ ∀ D : ℕ, 2 ≤ D → densityGlorqSSD F D p = 0 := by rfl
 /-- A log-density $p$ is $F$-perfect if and only if `densityRankProb F D p d = glorqProb F D d` for
 every $D \ge 2$ and $d \in \{1, \dots, D\}$. -/
 theorem isFPerfectDensity_iff_densityRankProb_eq_glorqProb (F : ℝ) (p : ℝ → ℝ) :
@@ -955,7 +955,7 @@ noncomputable def fejerLogMeasure (K : ℝ) : Measure ℝ :=
 
 theorem fejerLogMeasure_def (K : ℝ) :
     fejerLogMeasure K =
-      (volume.withDensity (fun x ↦ ENNReal.ofReal (fejerSincDensity K x))).map Real.exp := rfl
+      (volume.withDensity (fun x ↦ ENNReal.ofReal (fejerSincDensity K x))).map Real.exp := by rfl
 
 /-- For every $K > 0$, `fejerLogMeasure K` is a probability measure on $\mathbb{R}$. -/
 theorem isProbabilityMeasure_fejerLogMeasure {K : ℝ} (hK : 0 < K) :

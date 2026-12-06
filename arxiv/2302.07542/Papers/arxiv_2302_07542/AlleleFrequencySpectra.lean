@@ -46,7 +46,7 @@ boundary-layer asymptotics) of Kaj, Mugal, and Müller (`arXiv:2302.07542`).
   allele frequency spectra (Corollary 1 `cor:edgesum`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2302_07542
 
@@ -167,7 +167,7 @@ theorem foldedMinorDensity_interior_eq_of_detailedBalance
 omit [Fintype V] [DecidableEq V] in
 /-- Auxiliary edge selection factor $J_{uv}(y) = \frac{1 - e^{-2\gamma(1-y)}}{2\gamma(1-y)}$ for
 $\gamma \ne 0$, extended continuously at $\gamma = 0$ by $1$ (proof of Theorem 2, line 951). -/
-noncomputable def edgeSelectionKernel (gamma y : ℝ) : ℝ :=
+@[expose] noncomputable def edgeSelectionKernel (gamma y : ℝ) : ℝ :=
   if gamma = 0 then 1
   else (1 - Real.exp (-2 * gamma * (1 - y))) / (2 * gamma * (1 - y))
 
@@ -364,108 +364,216 @@ private lemma isBigO_one_div_one :
     (fun N : ℕ ↦ (1 : ℝ) / (N : ℝ)) =O[Filter.atTop] (fun _ : ℕ ↦ (1 : ℝ)) :=
   tendsto_one_div_atTop_nhds_zero_nat.isBigO_one ℝ
 
-/-- Sharp $O(1 / N)$ boundary-layer asymptotic at $0 < y_N < 1 / N$ (Corollary 1 `cor:edgesum`,
-line 666): since $e^{2\gamma_{uv}}\omega_{-\gamma_{uv}} = \omega_{\gamma_{uv}}$
-(`scaledFixationFactor_neg`), the $O(1)$ constant terms $-\omega_{\gamma_{uv}}$ and
-$+\omega_{\gamma_{uv}}$ cancel identically. -/
-theorem unorderedPairDensity_zero_layer_sub_isBigO_one_div
-    {lam gamma : V → V → ℝ} {eta : V → ℝ} {OmegaN : ℝ} {u v : V} {y : ℕ → ℝ}
+private lemma inv_approxNorm_isBigO_one {lam gamma : V → V → ℝ} {eta : V → ℝ}
+    (hlam : ∀ u v, 0 ≤ lam u v) (hdb : IsScaledBoundaryDetailedBalance lam gamma eta) :
+    (fun N : ℕ ↦ (approxNorm lam gamma eta (N : ℝ))⁻¹)
+      =O[Filter.atTop] (fun _ : ℕ ↦ (1 : ℝ)) := by
+  set c₀ : ℝ := 2 * ∑ u : V, ∑ v ∈ Finset.univ.erase u, eta u * lam u v
+  have hc₀_nn : 0 ≤ c₀ := mul_nonneg zero_le_two <|
+    Finset.sum_nonneg fun u _ ↦ Finset.sum_nonneg fun v _ ↦ mul_nonneg (hdb.1 u) (hlam u v)
+  rcases eq_or_lt_of_le hc₀_nn with hc₀_eq | hc₀_pos
+  · have hsum0 : ∑ u : V, ∑ v ∈ Finset.univ.erase u, eta u * lam u v = 0 := by linarith
+    have hterm0 : ∀ u : V, ∀ v ∈ Finset.univ.erase u, eta u * lam u v = 0 := by
+      rw [Finset.sum_eq_zero_iff_of_nonneg (fun u _ ↦ Finset.sum_nonneg fun v _ ↦
+        mul_nonneg (hdb.1 u) (hlam u v))] at hsum0
+      intro u v hv
+      exact (Finset.sum_eq_zero_iff_of_nonneg (fun w _ ↦
+        mul_nonneg (hdb.1 u) (hlam u w))).mp (hsum0 u (Finset.mem_univ u)) v hv
+    have hOmega_one : ∀ N : ℝ, approxNorm lam gamma eta N = 1 := fun N ↦ by
+      rw [approxNorm_def]
+      have hsum : (∑ u : V, ∑ v ∈ Finset.univ.erase u,
+          eta u * lam u v * (1 + Real.log N + selectionSkewIntegral (gamma u v))) = 0 :=
+        Finset.sum_eq_zero fun u _ ↦ Finset.sum_eq_zero fun v hv ↦ by
+          rw [hterm0 u v hv, zero_mul]
+      rw [hsum, mul_zero, add_zero]
+    rw [Asymptotics.isBigO_iff]
+    refine ⟨1, Filter.Eventually.of_forall fun N ↦ ?_⟩
+    rw [hOmega_one]; simp
+  · set c₁ : ℝ := 1 + 2 * ∑ u : V, ∑ v ∈ Finset.univ.erase u,
+      eta u * lam u v * (1 + selectionSkewIntegral (gamma u v))
+    have hdecomp : ∀ N : ℝ, approxNorm lam gamma eta N = c₀ * Real.log N + c₁ := fun N ↦ by
+      rw [approxNorm_def]; dsimp only [c₀, c₁]
+      have hsplit : (∑ u : V, ∑ v ∈ Finset.univ.erase u,
+            eta u * lam u v * (1 + Real.log N + selectionSkewIntegral (gamma u v))) =
+          (∑ u : V, ∑ v ∈ Finset.univ.erase u, eta u * lam u v) * Real.log N +
+            ∑ u : V, ∑ v ∈ Finset.univ.erase u,
+              eta u * lam u v * (1 + selectionSkewIntegral (gamma u v)) := by
+        rw [Finset.sum_mul, ← Finset.sum_add_distrib]
+        refine Finset.sum_congr rfl fun u _ ↦ ?_
+        rw [Finset.sum_mul, ← Finset.sum_add_distrib]
+        exact Finset.sum_congr rfl fun _ _ ↦ by ring
+      rw [hsplit]; ring
+    have hlog_top : Filter.Tendsto (fun N : ℕ ↦ Real.log (N : ℝ)) Filter.atTop Filter.atTop :=
+      Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
+    have hev : ∀ᶠ N : ℕ in Filter.atTop, 1 ≤ approxNorm lam gamma eta (N : ℝ) := by
+      filter_upwards [hlog_top.eventually (Filter.eventually_ge_atTop ((1 - c₁) / c₀))] with N hN
+      rw [hdecomp]
+      have h1 : 1 - c₁ ≤ c₀ * Real.log (N : ℝ) := (div_le_iff₀' hc₀_pos).mp hN
+      linarith
+    rw [Asymptotics.isBigO_iff]
+    refine ⟨1, ?_⟩
+    filter_upwards [hev] with N hN
+    have hpos : 0 < approxNorm lam gamma eta (N : ℝ) := lt_of_lt_of_le zero_lt_one hN
+    rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_pos (inv_pos.mpr hpos), abs_one, one_mul]
+    exact inv_le_one_of_one_le₀ hN
+
+/-- General $O(1 / N)$ boundary-layer asymptotic at $0 < y_N < 1 / N$ for any normalization
+sequence $\Omega_N$ with $\Omega_N^{-1} = O(1)$ (covering `approxNorm`, `stationaryNorm`, and
+constant $\Omega_N = 1$ as in the proof of Corollary 1 `cor:edgesum`, line 666). -/
+theorem unorderedPairDensity_zero_layer_sub_isBigO_one_div_of_inv_isBigO
+    {lam gamma : V → V → ℝ} {eta : V → ℝ} {OmegaN : ℕ → ℝ} {u v : V} {y : ℕ → ℝ}
     (huv : u ≠ v) (hanti : IsAntisymmetricSelection gamma)
     (hdb : IsScaledBoundaryDetailedBalance lam gamma eta)
+    (hOmega : (fun N : ℕ ↦ (OmegaN N)⁻¹) =O[Filter.atTop] (fun _ : ℕ ↦ (1 : ℝ)))
     (hy : ∀ᶠ N : ℕ in Filter.atTop, 0 < y N ∧ y N < 1 / (N : ℝ)) :
     (fun N : ℕ ↦
-      unorderedPairDensity lam gamma eta OmegaN N u v (y N) -
-        (2 * eta u * lam u v / OmegaN) * (N : ℝ))
+      unorderedPairDensity lam gamma eta (OmegaN N) N u v (y N) -
+        (2 * eta u * lam u v / OmegaN N) * (N : ℝ))
       =O[Filter.atTop] (fun N : ℕ ↦ (1 : ℝ) / (N : ℝ)) := by
-  refine ((edgeSelectionKernel_one_sub_div_sub_one_isBigO (-gamma u v) hy).const_mul_left
-    ((2 * eta u * lam u v / OmegaN) * scaledFixationFactor (gamma u v))).congr'
-    ?_ Filter.EventuallyEq.rfl
+  have hprod := hOmega.mul
+    ((edgeSelectionKernel_one_sub_div_sub_one_isBigO (-gamma u v) hy).const_mul_left
+      (2 * eta u * lam u v * scaledFixationFactor (gamma u v)))
+  refine hprod.congr' ?_ (Filter.Eventually.of_forall fun N ↦ one_mul _)
   filter_upwards [hy, Filter.eventually_ge_atTop 3] with N ⟨hy0, hy_hi⟩ hN
   have hN2 : (2 : ℝ) < (N : ℝ) := by exact_mod_cast (by omega : 2 < N)
   rw [unorderedPairDensity_zero_layer_eq huv hN2 hy0 hy_hi hanti hdb,
     exp_mul_scaledFixationFactor_neg]; ring
 
-/-- Unnormalized $O(1)$ boundary-layer remainder bound at $0 < y_N < 1 / N$ (Corollary 1
-`cor:edgesum`, line 666; after dividing by $\Omega_N \sim 2 c \ln N$, the remainder is
-$O(1 / \ln N)$ and in fact $O(1 / (N \ln N))$ by
-`unorderedPairDensity_zero_layer_sub_isBigO_one_div`). -/
-theorem unorderedPairDensity_zero_layer_sub_isBigO
-    {lam gamma : V → V → ℝ} {eta : V → ℝ} {OmegaN : ℝ} {u v : V} {y : ℕ → ℝ}
-    (huv : u ≠ v) (hanti : IsAntisymmetricSelection gamma)
+/-- Sharp $O(1 / N)$ boundary-layer asymptotic at $0 < y_N < 1 / N$ with the Proposition 1
+normalization $\Omega_N = \text{approxNorm}$ (Corollary 1 `cor:edgesum`, line 666): since
+$e^{2\gamma_{uv}}\omega_{-\gamma_{uv}} = \omega_{\gamma_{uv}}$ (`scaledFixationFactor_neg`),
+the $O(1)$ constant terms $-\omega_{\gamma_{uv}}$ and $+\omega_{\gamma_{uv}}$ cancel
+identically, and $\Omega_N^{-1} = O(1)$. -/
+theorem unorderedPairDensity_zero_layer_sub_isBigO_one_div
+    {lam gamma : V → V → ℝ} {eta : V → ℝ} {u v : V} {y : ℕ → ℝ}
+    (huv : u ≠ v) (hlam : ∀ a b, 0 ≤ lam a b) (hanti : IsAntisymmetricSelection gamma)
     (hdb : IsScaledBoundaryDetailedBalance lam gamma eta)
     (hy : ∀ᶠ N : ℕ in Filter.atTop, 0 < y N ∧ y N < 1 / (N : ℝ)) :
     (fun N : ℕ ↦
-      unorderedPairDensity lam gamma eta OmegaN N u v (y N) -
-        (2 * eta u * lam u v / OmegaN) * (N : ℝ))
-      =O[Filter.atTop] (fun _ : ℕ ↦ (1 : ℝ)) :=
-  (unorderedPairDensity_zero_layer_sub_isBigO_one_div huv hanti hdb hy).trans isBigO_one_div_one
+      unorderedPairDensity lam gamma eta (approxNorm lam gamma eta N) N u v (y N) -
+        (2 * eta u * lam u v / approxNorm lam gamma eta N) * (N : ℝ))
+      =O[Filter.atTop] (fun N : ℕ ↦ (1 : ℝ) / (N : ℝ)) :=
+  unorderedPairDensity_zero_layer_sub_isBigO_one_div_of_inv_isBigO huv hanti hdb
+    (inv_approxNorm_isBigO_one hlam hdb) hy
 
-/-- Sharp $O(1 / N)$ boundary-layer asymptotic at $1 - 1 / N < y_N < 1$ (Corollary 1 `cor:edgesum`,
-line 673): since $e^{2\gamma_{uv}}\omega_{-\gamma_{uv}} = \omega_{\gamma_{uv}}$, the $O(1)$
-constant terms cancel identically. -/
-theorem unorderedPairDensity_one_layer_sub_isBigO_one_div
-    {lam gamma : V → V → ℝ} {eta : V → ℝ} {OmegaN : ℝ} {u v : V} {y : ℕ → ℝ}
+/-- Boundary-layer $O(1)$ remainder bound at $0 < y_N < 1 / N$ with the Proposition 1
+normalization $\Omega_N = \text{approxNorm}$ (Corollary 1 `cor:edgesum`, line 666). -/
+theorem unorderedPairDensity_zero_layer_sub_isBigO
+    {lam gamma : V → V → ℝ} {eta : V → ℝ} {u v : V} {y : ℕ → ℝ}
+    (huv : u ≠ v) (hlam : ∀ a b, 0 ≤ lam a b) (hanti : IsAntisymmetricSelection gamma)
+    (hdb : IsScaledBoundaryDetailedBalance lam gamma eta)
+    (hy : ∀ᶠ N : ℕ in Filter.atTop, 0 < y N ∧ y N < 1 / (N : ℝ)) :
+    (fun N : ℕ ↦
+      unorderedPairDensity lam gamma eta (approxNorm lam gamma eta N) N u v (y N) -
+        (2 * eta u * lam u v / approxNorm lam gamma eta N) * (N : ℝ))
+      =O[Filter.atTop] (fun _ : ℕ ↦ (1 : ℝ)) :=
+  (unorderedPairDensity_zero_layer_sub_isBigO_one_div huv hlam hanti hdb hy).trans
+    isBigO_one_div_one
+
+/-- General $O(1 / N)$ boundary-layer asymptotic at $1 - 1 / N < y_N < 1$ for any normalization
+sequence $\Omega_N$ with $\Omega_N^{-1} = O(1)$ (Corollary 1 `cor:edgesum`, line 673). -/
+theorem unorderedPairDensity_one_layer_sub_isBigO_one_div_of_inv_isBigO
+    {lam gamma : V → V → ℝ} {eta : V → ℝ} {OmegaN : ℕ → ℝ} {u v : V} {y : ℕ → ℝ}
     (huv : u ≠ v) (hanti : IsAntisymmetricSelection gamma)
     (hdb : IsScaledBoundaryDetailedBalance lam gamma eta)
+    (hOmega : (fun N : ℕ ↦ (OmegaN N)⁻¹) =O[Filter.atTop] (fun _ : ℕ ↦ (1 : ℝ)))
     (hy : ∀ᶠ N : ℕ in Filter.atTop, 1 - 1 / (N : ℝ) < y N ∧ y N < 1) :
     (fun N : ℕ ↦
-      unorderedPairDensity lam gamma eta OmegaN N u v (y N) -
-        (2 * eta u * lam u v / OmegaN) * ((N : ℝ) * Real.exp (2 * gamma u v)))
+      unorderedPairDensity lam gamma eta (OmegaN N) N u v (y N) -
+        (2 * eta u * lam u v / OmegaN N) * ((N : ℝ) * Real.exp (2 * gamma u v)))
       =O[Filter.atTop] (fun N : ℕ ↦ (1 : ℝ) / (N : ℝ)) := by
   have ht : ∀ᶠ N : ℕ in Filter.atTop, 0 < 1 - y N ∧ 1 - y N < 1 / (N : ℝ) := by
     filter_upwards [hy] with N ⟨hy_lo, hy1⟩; exact ⟨sub_pos.mpr hy1, by linarith⟩
-  refine ((edgeSelectionKernel_one_sub_div_sub_one_isBigO (gamma u v) ht).const_mul_left
-    ((2 * eta u * lam u v / OmegaN) * scaledFixationFactor (gamma u v))).congr'
-    ?_ Filter.EventuallyEq.rfl
+  have hprod := hOmega.mul
+    ((edgeSelectionKernel_one_sub_div_sub_one_isBigO (gamma u v) ht).const_mul_left
+      (2 * eta u * lam u v * scaledFixationFactor (gamma u v)))
+  refine hprod.congr' ?_ (Filter.Eventually.of_forall fun N ↦ one_mul _)
   filter_upwards [hy, Filter.eventually_ge_atTop 3] with N ⟨hy_lo, hy1⟩ hN
   have hN2 : (2 : ℝ) < (N : ℝ) := by exact_mod_cast (by omega : 2 < N)
   rw [sub_sub_cancel, unorderedPairDensity_one_layer_eq huv hN2 hy_lo hy1 hanti hdb]
-  linear_combination (2 * eta u * lam u v / OmegaN) * exp_mul_scaledFixationFactor_neg (gamma u v)
+  linear_combination (2 * eta u * lam u v / OmegaN N) * exp_mul_scaledFixationFactor_neg (gamma u v)
 
-/-- Unnormalized $O(1)$ boundary-layer remainder bound at $1 - 1 / N < y_N < 1$ (Corollary 1
-`cor:edgesum`, line 673). -/
-theorem unorderedPairDensity_one_layer_sub_isBigO
-    {lam gamma : V → V → ℝ} {eta : V → ℝ} {OmegaN : ℝ} {u v : V} {y : ℕ → ℝ}
-    (huv : u ≠ v) (hanti : IsAntisymmetricSelection gamma)
+/-- Sharp $O(1 / N)$ boundary-layer asymptotic at $1 - 1 / N < y_N < 1$ with the Proposition 1
+normalization $\Omega_N = \text{approxNorm}$ (Corollary 1 `cor:edgesum`, line 673). -/
+theorem unorderedPairDensity_one_layer_sub_isBigO_one_div
+    {lam gamma : V → V → ℝ} {eta : V → ℝ} {u v : V} {y : ℕ → ℝ}
+    (huv : u ≠ v) (hlam : ∀ a b, 0 ≤ lam a b) (hanti : IsAntisymmetricSelection gamma)
     (hdb : IsScaledBoundaryDetailedBalance lam gamma eta)
     (hy : ∀ᶠ N : ℕ in Filter.atTop, 1 - 1 / (N : ℝ) < y N ∧ y N < 1) :
     (fun N : ℕ ↦
-      unorderedPairDensity lam gamma eta OmegaN N u v (y N) -
-        (2 * eta u * lam u v / OmegaN) * ((N : ℝ) * Real.exp (2 * gamma u v)))
-      =O[Filter.atTop] (fun _ : ℕ ↦ (1 : ℝ)) :=
-  (unorderedPairDensity_one_layer_sub_isBigO_one_div huv hanti hdb hy).trans isBigO_one_div_one
+      unorderedPairDensity lam gamma eta (approxNorm lam gamma eta N) N u v (y N) -
+        (2 * eta u * lam u v / approxNorm lam gamma eta N) *
+          ((N : ℝ) * Real.exp (2 * gamma u v)))
+      =O[Filter.atTop] (fun N : ℕ ↦ (1 : ℝ) / (N : ℝ)) :=
+  unorderedPairDensity_one_layer_sub_isBigO_one_div_of_inv_isBigO huv hanti hdb
+    (inv_approxNorm_isBigO_one hlam hdb) hy
 
-/-- Sharp $O(1 / N)$ folded minor-allele boundary-layer asymptotic at $0 < y_N < 1 / N$
-(Corollary 1 `cor:edgesum`, line 638). -/
-theorem foldedMinorDensity_zero_layer_sub_isBigO_one_div
-    {lam gamma : V → V → ℝ} {eta : V → ℝ} {OmegaN : ℝ} {u v : V} {y : ℕ → ℝ}
+/-- Boundary-layer $O(1)$ remainder bound at $1 - 1 / N < y_N < 1$ with the Proposition 1
+normalization $\Omega_N = \text{approxNorm}$ (Corollary 1 `cor:edgesum`, line 673). -/
+theorem unorderedPairDensity_one_layer_sub_isBigO
+    {lam gamma : V → V → ℝ} {eta : V → ℝ} {u v : V} {y : ℕ → ℝ}
+    (huv : u ≠ v) (hlam : ∀ a b, 0 ≤ lam a b) (hanti : IsAntisymmetricSelection gamma)
+    (hdb : IsScaledBoundaryDetailedBalance lam gamma eta)
+    (hy : ∀ᶠ N : ℕ in Filter.atTop, 1 - 1 / (N : ℝ) < y N ∧ y N < 1) :
+    (fun N : ℕ ↦
+      unorderedPairDensity lam gamma eta (approxNorm lam gamma eta N) N u v (y N) -
+        (2 * eta u * lam u v / approxNorm lam gamma eta N) *
+          ((N : ℝ) * Real.exp (2 * gamma u v)))
+      =O[Filter.atTop] (fun _ : ℕ ↦ (1 : ℝ)) :=
+  (unorderedPairDensity_one_layer_sub_isBigO_one_div huv hlam hanti hdb hy).trans
+    isBigO_one_div_one
+
+/-- General $O(1 / N)$ folded minor-allele boundary-layer asymptotic at $0 < y_N < 1 / N$ for any
+normalization sequence $\Omega_N$ with $\Omega_N^{-1} = O(1)$ (Corollary 1 `cor:edgesum`, line
+638). -/
+theorem foldedMinorDensity_zero_layer_sub_isBigO_one_div_of_inv_isBigO
+    {lam gamma : V → V → ℝ} {eta : V → ℝ} {OmegaN : ℕ → ℝ} {u v : V} {y : ℕ → ℝ}
     (huv : u ≠ v) (hanti : IsAntisymmetricSelection gamma)
     (hdb : IsScaledBoundaryDetailedBalance lam gamma eta)
+    (hOmega : (fun N : ℕ ↦ (OmegaN N)⁻¹) =O[Filter.atTop] (fun _ : ℕ ↦ (1 : ℝ)))
     (hy : ∀ᶠ N : ℕ in Filter.atTop, 0 < y N ∧ y N < 1 / (N : ℝ)) :
     (fun N : ℕ ↦
-      foldedMinorDensity lam gamma eta OmegaN N u v (y N) -
-        (2 * eta u * lam u v / OmegaN) * ((N : ℝ) * (1 + Real.exp (2 * gamma u v))))
+      foldedMinorDensity lam gamma eta (OmegaN N) N u v (y N) -
+        (2 * eta u * lam u v / OmegaN N) * ((N : ℝ) * (1 + Real.exp (2 * gamma u v))))
       =O[Filter.atTop] (fun N : ℕ ↦ (1 : ℝ) / (N : ℝ)) := by
-  refine ((unorderedPairDensity_zero_layer_sub_isBigO_one_div (OmegaN :=
-    OmegaN) huv hanti hdb hy).add
-    (unorderedPairDensity_zero_layer_sub_isBigO_one_div (OmegaN := OmegaN) huv.symm hanti hdb
-      hy)).congr' ?_ Filter.EventuallyEq.rfl
+  refine ((unorderedPairDensity_zero_layer_sub_isBigO_one_div_of_inv_isBigO huv hanti hdb
+    hOmega hy).add
+    (unorderedPairDensity_zero_layer_sub_isBigO_one_div_of_inv_isBigO huv.symm hanti hdb
+      hOmega hy)).congr' ?_ Filter.EventuallyEq.rfl
   filter_upwards with N
   dsimp only [foldedMinorDensity]
   rw [mul_assoc 2 (eta v), hdb.reverse_mul_eq hanti huv]; ring
 
-/-- Unnormalized $O(1)$ folded minor-allele boundary-layer remainder bound at $0 < y_N < 1 / N$
-(Corollary 1 `cor:edgesum`, line 638). -/
-theorem foldedMinorDensity_zero_layer_sub_isBigO
-    {lam gamma : V → V → ℝ} {eta : V → ℝ} {OmegaN : ℝ} {u v : V} {y : ℕ → ℝ}
-    (huv : u ≠ v) (hanti : IsAntisymmetricSelection gamma)
+/-- Sharp $O(1 / N)$ folded minor-allele boundary-layer asymptotic at $0 < y_N < 1 / N$ with the
+Proposition 1 normalization $\Omega_N = \text{approxNorm}$ (Corollary 1 `cor:edgesum`, line
+638). -/
+theorem foldedMinorDensity_zero_layer_sub_isBigO_one_div
+    {lam gamma : V → V → ℝ} {eta : V → ℝ} {u v : V} {y : ℕ → ℝ}
+    (huv : u ≠ v) (hlam : ∀ a b, 0 ≤ lam a b) (hanti : IsAntisymmetricSelection gamma)
     (hdb : IsScaledBoundaryDetailedBalance lam gamma eta)
     (hy : ∀ᶠ N : ℕ in Filter.atTop, 0 < y N ∧ y N < 1 / (N : ℝ)) :
     (fun N : ℕ ↦
-      foldedMinorDensity lam gamma eta OmegaN N u v (y N) -
-        (2 * eta u * lam u v / OmegaN) * ((N : ℝ) * (1 + Real.exp (2 * gamma u v))))
+      foldedMinorDensity lam gamma eta (approxNorm lam gamma eta N) N u v (y N) -
+        (2 * eta u * lam u v / approxNorm lam gamma eta N) *
+          ((N : ℝ) * (1 + Real.exp (2 * gamma u v))))
+      =O[Filter.atTop] (fun N : ℕ ↦ (1 : ℝ) / (N : ℝ)) :=
+  foldedMinorDensity_zero_layer_sub_isBigO_one_div_of_inv_isBigO huv hanti hdb
+    (inv_approxNorm_isBigO_one hlam hdb) hy
+
+/-- Folded minor-allele boundary-layer $O(1)$ remainder bound at $0 < y_N < 1 / N$ with the
+Proposition 1 normalization $\Omega_N = \text{approxNorm}$ (Corollary 1 `cor:edgesum`, line
+638). -/
+theorem foldedMinorDensity_zero_layer_sub_isBigO
+    {lam gamma : V → V → ℝ} {eta : V → ℝ} {u v : V} {y : ℕ → ℝ}
+    (huv : u ≠ v) (hlam : ∀ a b, 0 ≤ lam a b) (hanti : IsAntisymmetricSelection gamma)
+    (hdb : IsScaledBoundaryDetailedBalance lam gamma eta)
+    (hy : ∀ᶠ N : ℕ in Filter.atTop, 0 < y N ∧ y N < 1 / (N : ℝ)) :
+    (fun N : ℕ ↦
+      foldedMinorDensity lam gamma eta (approxNorm lam gamma eta N) N u v (y N) -
+        (2 * eta u * lam u v / approxNorm lam gamma eta N) *
+          ((N : ℝ) * (1 + Real.exp (2 * gamma u v))))
       =O[Filter.atTop] (fun _ : ℕ ↦ (1 : ℝ)) :=
-  (foldedMinorDensity_zero_layer_sub_isBigO_one_div (OmegaN := OmegaN) huv hanti hdb hy).trans
+  (foldedMinorDensity_zero_layer_sub_isBigO_one_div huv hlam hanti hdb hy).trans
     isBigO_one_div_one
 
 end UndirectedEdgeSpectra

@@ -76,7 +76,7 @@ Counterexamples and repairs correspond to the compiled source
 - Section VIII / Appendix A (`upper`–`objective3`, eqs. `(47)–(51)`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2306_12644
 
@@ -914,7 +914,7 @@ section Erratum5
 
 /-- As-written empirical joint violation expression summing `nOS + 1` indicator terms (`0..nOS`)
 and dividing by `nOS`. -/
-noncomputable def empiricalViolationAsWritten (M : MarketSpec) (nOS : ℕ)
+@[expose] noncomputable def empiricalViolationAsWritten (M : MarketSpec) (nOS : ℕ)
     (osSamples : Fin (nOS + 1) → PiLp 1 (fun _ : Fin M.nT ↦ ℝ))
     (Rup : Fin M.nMG → Fin M.nT → ℝ) : ℝ :=
   (∑ s : Fin (nOS + 1),
@@ -1001,7 +1001,7 @@ theorem erratum5_empirical_violation_gt_one_150 :
 
 /-- As-written Bayesian optimization acquisition functional putting `[·]^+` outside the Gaussian
 expectation: `max (∫ z, (hBest - (mean + std * z)) * φ(z) dz) 0` for `H ∼ N(mean, std^2)`. -/
-noncomputable def expectedImprovementAsWritten (hBest mean std : ℝ) : ℝ :=
+@[expose] noncomputable def expectedImprovementAsWritten (hBest mean std : ℝ) : ℝ :=
   max (∫ z : ℝ, (hBest - (mean + std * z)) * ProbabilityTheory.gaussianPDFReal 0 1 z) 0
 
 /-- Definitional unfolding of `expectedImprovementAsWritten`. -/
@@ -1107,7 +1107,7 @@ section Erratum6
 /-- Symmetric `6 × 6` Jacobian block `∇F` matching Appendix A over the ISO/microgrid variables
 `(P^g, R^g, π^r, R^{up}, π^e, P^{ex})`, with quadratic diagonal `qG` on `P^g`, `0` on `R^g`,
 off-diagonal `+tau` on `(π^r, R^{up})`, and off-diagonal `-tau` on `(π^e, P^{ex})`. -/
-def appendixAJacobian (qG tau : ℝ) : Matrix (Fin 6) (Fin 6) ℝ :=
+@[expose] def appendixAJacobian (qG tau : ℝ) : Matrix (Fin 6) (Fin 6) ℝ :=
   Matrix.of fun i j ↦
     if i.1 = 0 ∧ j.1 = 0 then qG
     else if (i.1 = 2 ∧ j.1 = 3) ∨ (i.1 = 3 ∧ j.1 = 2) then tau
@@ -1135,7 +1135,7 @@ theorem appendixAJacobian_apply (qG tau : ℝ) (i j : Fin 6) :
   rfl
 
 /-- Affine game gradient map `F(x) = J *ᵥ x + c` on `EuclideanSpace ℝ (Fin 6)`. -/
-noncomputable def appendixAGameMap (qG tau : ℝ) (c : Fin 6 → ℝ)
+@[expose] noncomputable def appendixAGameMap (qG tau : ℝ) (c : Fin 6 → ℝ)
     (x : EuclideanSpace ℝ (Fin 6)) : EuclideanSpace ℝ (Fin 6) :=
   WithLp.toLp 2 (appendixAJacobian qG tau *ᵥ x.ofLp + c)
 
@@ -1152,7 +1152,7 @@ theorem appendixAGameMap_apply (qG tau : ℝ) (c : Fin 6 → ℝ) (x : Euclidean
   rfl
 
 /-- Line-integral potential `θ(x) = (1/2) xᵀ J x + cᵀ x` for `appendixAGameMap`. -/
-noncomputable def appendixAPotential (qG tau : ℝ) (c : Fin 6 → ℝ)
+@[expose] noncomputable def appendixAPotential (qG tau : ℝ) (c : Fin 6 → ℝ)
     (x : EuclideanSpace ℝ (Fin 6)) : ℝ :=
   (1 / 2 : ℝ) * (x.ofLp ⬝ᵥ (appendixAJacobian qG tau *ᵥ x.ofLp)) + c ⬝ᵥ x.ofLp
 
@@ -1170,7 +1170,7 @@ theorem appendixAPotential_apply (qG tau : ℝ) (c : Fin 6 → ℝ) (x : Euclide
   rfl
 
 /-- Symmetric unit hypercube `[-1, 1]^6` in `EuclideanSpace ℝ (Fin 6)`. -/
-def appendixASymBox : Set (EuclideanSpace ℝ (Fin 6)) :=
+@[expose] def appendixASymBox : Set (EuclideanSpace ℝ (Fin 6)) :=
   {x | ∀ i : Fin 6, x i ∈ Set.Icc (-1 : ℝ) 1}
 
 /-- Definitional unfolding of `appendixASymBox`. -/
@@ -1179,14 +1179,14 @@ theorem appendixASymBox_def :
   rfl
 
 /-- Membership characterization for `appendixASymBox`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_appendixASymBox_iff (x : EuclideanSpace ℝ (Fin 6)) :
     x ∈ appendixASymBox ↔ ∀ i : Fin 6, x i ∈ Set.Icc (-1 : ℝ) 1 :=
   Iff.rfl
 
 /-- Compact convex nonnegative strategy box
 `[0, 2] × [0, 2] × [0, 10] × [0, 2] × [0, 10] × [0, 1]` in `EuclideanSpace ℝ (Fin 6)`. -/
-def appendixABox : Set (EuclideanSpace ℝ (Fin 6)) :=
+@[expose] def appendixABox : Set (EuclideanSpace ℝ (Fin 6)) :=
   {x | x 0 ∈ Set.Icc (0 : ℝ) 2 ∧ x 1 ∈ Set.Icc (0 : ℝ) 2 ∧ x 2 ∈ Set.Icc (0 : ℝ) 10 ∧
     x 3 ∈ Set.Icc (0 : ℝ) 2 ∧ x 4 ∈ Set.Icc (0 : ℝ) 10 ∧ x 5 ∈ Set.Icc (0 : ℝ) 1}
 
@@ -1199,7 +1199,7 @@ theorem appendixABox_def :
   rfl
 
 /-- Membership characterization for `appendixABox`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_appendixABox_iff (x : EuclideanSpace ℝ (Fin 6)) :
     x ∈ appendixABox ↔
       x 0 ∈ Set.Icc (0 : ℝ) 2 ∧ x 1 ∈ Set.Icc (0 : ℝ) 2 ∧ x 2 ∈ Set.Icc (0 : ℝ) 10 ∧

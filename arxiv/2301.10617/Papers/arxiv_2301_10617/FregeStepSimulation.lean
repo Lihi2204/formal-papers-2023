@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jan Krajíček, "Extended Nullstellensatz
-   proof systems", arXiv:2301.10617v1, https://arxiv.org/abs/2301.10617, DOI:
+   proof systems", arXiv:2301.10617v3, https://arxiv.org/abs/2301.10617, DOI:
    https://doi.org/10.1090/proc/16709. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,9 +24,9 @@ import Mathlib.Tactic.Ring
 # Section 5 (Part 4a): Single-Step Frege Line Translation in `InNSIdeal`
 
 This module formalizes the single-step bounded-degree Nullstellensatz ideal invariant
-(`Papers.arxiv_2301_10617.inNSIdeal_frege_step`) used in the proof of Theorem `\label{2.2}`
+(`Papers.arxiv_2301_10617.inNSIdeal_frege_step`) used in the proof of Theorem 5.2
 (`[BIKPRS, Thm. 6.7(1)]`) in Section 5 of Jan Krajíček, *"Extended Nullstellensatz proof
-systems"* (`arXiv:2301.10617v1`), together with subformula-closure helpers.
+systems"* (`arXiv:2301.10617v3`), together with subformula-closure helpers.
 
 ## Main declarations
 
@@ -39,7 +39,7 @@ systems"* (`arXiv:2301.10617v1`), together with subformula-closure helpers.
 
 ## Source correspondence
 
-- `main.tex` (Section 5, Theorem `\label{2.2}`, lines 831–850):
+- `main.tex` (Section 5, Theorem 5.2, lines 852–885):
   inductive bounded-degree Nullstellensatz derivation along proof lines of an
   $F_\ell(\mathrm{MOD}_p)$-refutation.
 

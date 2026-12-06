@@ -62,7 +62,7 @@ strictly negative or exceed $\Delta_n$; replacing $\Delta_n$ by `absCorrSum` ($\
 holds unconditionally and coincides with `signedCorrSum` when all $d_{ij} \ge 0$.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -85,7 +85,7 @@ theorem empiricalExpectation_fin_eq_sum_range {Ω : Type*} (X : ℕ → Ω → �
 def l2Dist (γ : Measure ℝ) (f g : ℝ → ℝ) : ℝ := MeasureTheory.lpNorm (f - g) 2 γ
 
 lemma l2Dist_def (γ : Measure ℝ) (f g : ℝ → ℝ) :
-    l2Dist γ f g = MeasureTheory.lpNorm (f - g) 2 γ := rfl
+    l2Dist γ f g = MeasureTheory.lpNorm (f - g) 2 γ := by unfold l2Dist; rfl
 
 @[simp, grind =] theorem l2Dist_self (γ : Measure ℝ) (f : ℝ → ℝ) : l2Dist γ f f = 0 := by
   simp [l2Dist_def]
@@ -228,14 +228,16 @@ def empiricalProcessSup (P : Measure Ω) (X : ℕ → Ω → ℝ) (n : ℕ) (F :
 lemma empiricalProcessSup_def (P : Measure Ω) (X : ℕ → Ω → ℝ) (n : ℕ) (F : Set (ℝ → ℝ)) (ω : Ω) :
     empiricalProcessSup P X n F ω =
       sSup ((fun f ↦ |empiricalExpectation (fun k : Fin n ↦ X k ω) f -
-        ∫ ω', empiricalExpectation (fun k : Fin n ↦ X k ω') f ∂P|) '' F) := rfl
+        ∫ ω', empiricalExpectation (fun k : Fin n ↦ X k ω') f ∂P|) '' F) := by
+  unfold empiricalProcessSup; rfl
 
 /-- Expected empirical process supremum (the empirical process *size*). -/
 def empiricalProcessSize (P : Measure Ω) (X : ℕ → Ω → ℝ) (n : ℕ) (F : Set (ℝ → ℝ)) : ℝ :=
   ∫ ω, empiricalProcessSup P X n F ω ∂P
 
 lemma empiricalProcessSize_def (P : Measure Ω) (X : ℕ → Ω → ℝ) (n : ℕ) (F : Set (ℝ → ℝ)) :
-    empiricalProcessSize P X n F = ∫ ω, empiricalProcessSup P X n F ω ∂P := rfl
+    empiricalProcessSize P X n F = ∫ ω, empiricalProcessSup P X n F ω ∂P := by
+  unfold empiricalProcessSize; rfl
 
 @[simp, grind =] theorem empiricalProcessSup_empty (P : Measure Ω) (X : ℕ → Ω → ℝ) (n : ℕ)
     (ω : Ω) : empiricalProcessSup P X n ∅ ω = 0 := by simp [empiricalProcessSup_def]

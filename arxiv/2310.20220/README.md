@@ -1,16 +1,16 @@
-# A Spectral Analysis of The Correlated Random Walk (`arXiv:2310.20220`)
+# A Spectral Analysis of The Correlated Random Walk (`arXiv:2310.20220v1`)
 
-Formalization in Lean 4 of Yusuke Ide and Akihiro Narimatsu, *A Spectral Analysis of The Correlated Random Walk* (`arXiv:2310.20220`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+Formalization in Lean 4 of Yusuke Ide and Akihiro Narimatsu, *A Spectral Analysis of The Correlated Random Walk* (`arXiv:2310.20220v1`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-The items below record minor mathematical discrepancies and tacit boundary hypotheses encountered while formalizing Yusuke Ide and Akihiro Narimatsu, *A Spectral Analysis of The Correlated Random Walk* (`arXiv:2310.20220`).
+The items below record minor mathematical discrepancies and tacit boundary hypotheses encountered while formalizing Yusuke Ide and Akihiro Narimatsu, *A Spectral Analysis of The Correlated Random Walk* (`arXiv:2310.20220v1`).
 
-### 1. Boundary irreducibility and non-vanishing denominators (`main.tex` lines 97, 167, 468–473, 494, 535–541)
+### 1. Path non-triviality, boundary irreducibility, and non-vanishing denominators (`main.tex` lines 80, 97, 140–150, 162, 167, 215–216, 468–473, 481–490, 494, 517–519, 535–541)
 
-- **Source statement**: Section 2 (`main.tex`, line 97) specifies $0 \le p_{x,J} \le 1$ ($J \in \{L, R\}$) and $0 < |p_{x,L} - p_{x,R}| < 1$ for $x = 0, \dots, n$, and Section 4.2 (`main.tex`, line 494) invokes the irreducibility of $U$ and divides by $\prod_{y=0}^{x-1}(-q_y(R))$ (`main.tex`, line 167) and $\prod_{y=1}^x p_{y,R}$ (`main.tex`, lines 468–473).
-- **Note**: Allowing $p_{x,R} = 0$ (for $x \ge 1$) or $p_{x,L} = 1$ (for $x \le n - 1$) satisfies $0 \le p_{x,J} \le 1$ and $0 < |p_{x,L} - p_{x,R}| < 1$, yet causes $-q_x(R) = 0$ and $p_{x,R} = 0$ in the denominators of $\pi(x)$ and $v_0(x)$ and renders $U$ reducible. For example, on $P_2$ ($n = 1$) with $(p_{0,L}, p_{0,R}) = (1, 1/2)$ and $(p_{1,L}, p_{1,R}) = (1/2, 0)$, both $|0, L\rangle$ and $|1, R\rangle$ are stationary probability distributions of $U$, so the eigenvalue $1$ is not simple and $\lim_{t \to \infty} \mathbb{P}_{|\varphi\rangle}(X_t = 0)$ depends on $|\varphi\rangle$ ($1$ versus $0$), contradicting `Corollary 4.5`.
-- **Formalization repair**: `CRWPath` (`Papers/arxiv_2310_20220/Basic.lean`) requires $0 \le p_{x,L} < 1$ and $0 < p_{x,R} \le 1$ for all $x \in \{0, \dots, n\}$. The two-state reducible counterexample is formalized in `Papers.arxiv_2310_20220.reducibleBoundary_two_stationary_dists` (`Papers/arxiv_2310_20220/Counterexamples.lean`).
+- **Source statement**: Section 2 (`main.tex`, lines 80, 97) defines the path $P_{n+1}$ with vertex set $V_{n+1} = \{0, 1, \dots, n\}$ and edge set $E_{n+1} = \{(x, x+1) : x = 0, \dots, n-1\}$, and specifies $0 \le p_{x,J} \le 1$ ($J \in \{L, R\}$) and $0 < |p_{x,L} - p_{x,R}| < 1$ for $x = 0, \dots, n$. Section 4.2 (`main.tex`, line 494) invokes the irreducibility of $U$ and divides by $\prod_{y=0}^{x-1}(-q_y(R))$ (`main.tex`, line 167) and $\prod_{y=1}^x p_{y,R}$ (`main.tex`, lines 468–473).
+- **Note**: Throughout Sections 3–4 (`main.tex`, lines 140–150, 162, 215–216, 481–490, 517–519), the matrices $B$ and $Q$ and eigenvectors $\mathbf{u}_{\pm m}$ treat $0$ and $n$ as distinct boundary vertices with $E_{n+1}$ non-empty, implicitly requiring $1 \le n$. Moreover, allowing $p_{x,R} = 0$ or $p_{x,L} = 1$ satisfies $0 \le p_{x,J} \le 1$ and $0 < |p_{x,L} - p_{x,R}| < 1$, yet causes $-q_x(R) = 0$ and $p_{x,R} = 0$ in the denominators of $\pi(x)$ and $v_0(x)$, causes $\pi(x) = 0$ (making $D_{\pi^{1/2}}$ singular in `Lemma 3.2`) when $p_{x,L} = 1$ ($x \ge 1$), and renders $U$ reducible (at any $x$, $p_{x,L} = 1$ traps the walk on $\{(y, J) : y < x\} \cup \{(x, L)\}$ and $p_{x,R} = 0$ traps it on $\{(y, J) : y > x\} \cup \{(x, R)\}$). For example, on $P_2$ ($n = 1$) with $(p_{0,L}, p_{0,R}) = (1, 1/2)$ and $(p_{1,L}, p_{1,R}) = (1/2, 0)$, both $|0, L\rangle$ and $|1, R\rangle$ are stationary probability distributions of $U$, so the eigenvalue $1$ is not simple and $\lim_{t \to \infty} \mathbb{P}_{|\varphi\rangle}(X_t = 0)$ depends on $|\varphi\rangle$ ($1$ versus $0$), contradicting `Corollary 4.5`.
+- **Formalization repair**: `CRWPath` (`Papers/arxiv_2310_20220/Basic.lean`) requires $1 \le n$, $0 \le p_{x,L} < 1$, and $0 < p_{x,R} \le 1$ for all $x \in \{0, \dots, n\}$. The two-state reducible counterexample is formalized in `Papers.arxiv_2310_20220.reducibleBoundary_two_stationary_dists` (`Papers/arxiv_2310_20220/Counterexamples.lean`).
 
 ### 2. Sign of inner products with $\langle q_{2,y}|$ (`main.tex` lines 155–158)
 
@@ -32,25 +32,24 @@ The items below record minor mathematical discrepancies and tacit boundary hypot
 - **Title**: *A Spectral Analysis of The Correlated Random Walk*
 - **Author(s)**: Yusuke Ide, Akihiro Narimatsu
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2310.20220 (`arXiv:2310.20220`); arXiv math.PR (2023)
+- **Source**: https://arxiv.org/abs/2310.20220 (`arXiv:2310.20220v1`); arXiv math.PR (2023)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Overview
 
-This formalization covers all definitions, constructions, lemmas, propositions, theorems, and corollaries in Sections 2–4 of `arXiv:2310.20220` under standard Lean axioms:
+This formalization covers all definitions, constructions, lemmas, propositions, theorems, and corollaries in Sections 2–4 of `arXiv:2310.20220v1` under standard Lean axioms:
 
 - **Correlated random walk on the path `P_{n+1}` (`1 ≤ n`)**: state space `𝒮_{n+1} = Fin (n + 1) × {L, R} → ℝ`, local `2 × 2` coin matrices `C_x`, global coin operator `C`, reflecting shift operator `S`, time evolution operator `U = S * C`, and local coin spectral decomposition.
 - **Jacobi matrix similarity and simple real spectrum**: induced `(n + 1) × (n + 1)` Jacobi matrix `B`, stationary weights `π(x)`, diagonal similarity `D_{π^{1/2}}`, real symmetric tridiagonal matrix `J = D_{π^{1/2}}^{-1} B D_{π^{1/2}}`, isospectrality of `B` and `J` (`Lemma 3.2`), and `n + 1` simple real eigenvalues `λ_0 > λ_1 > ... > λ_n` (`Proposition 3.1`).
 - **Invariant two-dimensional subspaces and root regimes**: isospectral coin assumption (`Assumption 4.1`), invariant subspaces `Span(a_m, b_m)`, `Lemma 4.2` characterizing linear dependence of `a_m` and `b_m` via `λ_m = -1`, quadratic eigenvalues `μ_{±m}`, discriminant condition (`Assumption 4.3`), and sharp open-interval localizations for both `ν_2 > 0` (`Figure 1`) and `ν_2 < 0` (`Figure 2`).
-- **Birth-death stationary distribution, complete spectrum, and limiting distribution**: stationary distribution `v_0` and birth-death transition matrix `Q` satisfying detailed balance, stationary eigenvector `u_0` of `U` for eigenvalue `1`, simplicity of all `2(n + 1)` eigenvalues of `U` (`Theorem 4.4`), spectral power expansion of `U^t`, and convergence of the position distribution `ℙ_{|φ⟩}(X_t = x)` to `p_{∞,n}(x) = v_0(x)` (`Corollary 4.5`) for every initial probability distribution `φ`.
+- **Birth-death stationary distribution, complete spectrum, and limiting distribution**: stationary distribution `v_0` and birth-death transition matrix `Q` satisfying detailed balance, stationary eigenvector `u_0` of `U` for eigenvalue `1`, simplicity of all `2(n + 1)` eigenvalues of `U` and explicit eigenvectors including the alternating mode `u_{n+1} = a_{n+1}` (`Theorem 4.4`), spectral power expansion of `U^t`, and convergence of the position distribution `ℙ_{|φ⟩}(X_t = x)` to `p_{∞,n}(x) = v_0(x)` (`Corollary 4.5`) for every initial probability distribution `φ`.
 
-See `## Formalization Notes` for minor statement clarifications (strict interior coin bounds `p_{x,L} < 1` and `0 < p_{x,R}` for irreducibility and non-vanishing denominators, sign convention in inner products with `⟨q_{2,y}|`, and index notation in `Lemma 4.2`).
+See `## Formalization Notes` for minor statement clarifications (path non-triviality `1 ≤ n` and strict interior coin bounds `p_{x,L} < 1` and `0 < p_{x,R}` for irreducibility and non-vanishing denominators, sign convention in inner products with `⟨q_{2,y}|`, and index notation in `Lemma 4.2`).
 
 ## Module Map
 
-- `Papers/arxiv_2310_20220.lean`: Root umbrella module re-exporting all submodules below.
 - `Papers/arxiv_2310_20220/Basic.lean`: Path CRW carrier `CRWPath`, state space `StateSpace`, coin/shift/evolution operators `C`, `S`, `U = S * C`, stochasticity, and local coin spectral decomposition.
 - `Papers/arxiv_2310_20220/Jacobi.lean`: Jacobi matrix `B`, inner-product identities with `S` and `U`, stationary weights `π`, symmetrized Jacobi matrix `J`, `Lemma 3.2`, and `Proposition 3.1`.
 - `Papers/arxiv_2310_20220/SubspaceSpectrum.lean`: Isospectral coin assumption (`Assumption 4.1`), mode vectors `a_m, b_m`, matrix action of `U` (`Eq. (2)`), bounds `-1 ≤ λ_m < 1` and `λ_n = -1`, and `Lemma 4.2`.

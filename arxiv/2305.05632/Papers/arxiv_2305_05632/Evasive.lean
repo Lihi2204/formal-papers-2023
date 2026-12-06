@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Benedek Kovács, Zoltán Lóránt Nagy,
-   "Avoiding intersections of given size in finite affine spaces AG(n,2)", arXiv:2305.05632,
+   "Avoiding intersections of given size in finite affine spaces AG(n,2)", arXiv:2305.05632v3,
    https://arxiv.org/abs/2305.05632, DOI: https://doi.org/10.1016/j.jcta.2024.105959. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -29,8 +29,9 @@ This module establishes existence and size bounds for $(k, c)$-subspace evasive 
 finite affine spaces $\mathrm{AG}(n, q)$:
 
 * Improved probabilistic alteration lower bounds for $(k, c)$-subspace evasive sets over
-  $\mathbb{F}_2$ and over general finite fields $\mathbb{F}_q$ ($c \ge k + 1$), together with an
-  explicit factorial-free lower bound over $\mathbb{F}_2$.
+  $\mathbb{F}_2$ and over general finite fields $\mathbb{F}_q$ ($k + 1 \le c < q^k$), together
+  with an explicit factorial-free lower bound over $\mathbb{F}_2$, a counterexample to the
+  unguarded Stirling bound at $c \ge 2^k$, and the trivial full-space regime $c \ge |F|^k$.
 * Sharpness of the threshold $c \le k$, where every $(k, c)$-subspace evasive subset of $F^n$
   ($k \le n$) has cardinality at most $c$.
 * Uniform positive-constant lower bounds over arbitrary finite fields, Guruswami's evasive-set
@@ -107,10 +108,13 @@ theorem evasiveConstFq_apply (q k c : ℕ) :
           (-(1 : ℝ) / (c : ℝ)) := by
   rfl
 
-/-- Positivity of `evasiveConstFq q k c` in the non-trivial regime $1 \le c < q^k$. -/
-theorem evasiveConstFq_pos {q k c : ℕ} (hc1 : 1 ≤ c) (hc2 : c < q ^ k) :
+/-- Positivity of `evasiveConstFq q k c` in the non-trivial regime $q > 2$ and $1 \le c < q^k$. -/
+theorem evasiveConstFq_pos {q k c : ℕ} (hq : 2 < q) (hc1 : 1 ≤ c) (hc2 : c < q ^ k) :
     0 < evasiveConstFq q k c := by
   rw [evasiveConstFq_apply]
+  have hq_sub : (0 : ℝ) < (q : ℝ) - 2 := by
+    have : (2 : ℝ) < q := by exact_mod_cast hq
+    linarith
   have hchoose : 0 < ((q ^ k).choose (c + 1) : ℝ) := by
     exact_mod_cast Nat.choose_pos (by omega : c + 1 ≤ q ^ k)
   positivity
@@ -121,7 +125,9 @@ private theorem isSubspaceEvasive_of_card_le {F : Type*} [Field F] {n k : ℕ} {
   isSubspaceEvasive_iff.mpr fun H _ ↦
     (Nat.cast_le.mpr (Finset.card_le_card (flatInter_subset S H))).trans h
 
-private theorem isSubspaceEvasive_univ {F : Type*} [Field F] [Fintype F] {n k c : ℕ}
+/-- In the trivial regime $c \ge |F|^k$, the full space $F^n$ is $(k, c)$-subspace evasive (of
+cardinality $|F|^n$), since every $k$-flat has cardinality $|F|^k$. -/
+theorem isSubspaceEvasive_univ {F : Type*} [Field F] [Fintype F] {n k c : ℕ}
     (hc : Fintype.card F ^ k ≤ c) :
     IsSubspaceEvasive F k c (Finset.univ : Finset (Fin n → F)) :=
   isSubspaceEvasive_iff.mpr fun _ hH ↦ by
@@ -547,30 +553,20 @@ private theorem exists_evasive_F2_lt_pow {n k c : ℕ} (hk : 1 ≤ k) (hc1 : k +
   simpa [evasiveConstF2_apply] using hbound
 
 /-- Improved alteration lower bound on $(k, c)$-subspace evasive sets in $\mathrm{AG}(n, 2)$:
-for $k \ge 1$, $c \ge k + 1$, and $n > k$, there exists a $(k, c)$-subspace evasive set in
+for $k \ge 1$, $k + 1 \le c < 2^k$, and $n > k$, there exists a $(k, c)$-subspace evasive set in
 $\mathbb{F}_2^n$ of size at least $\lfloor K(k, c) \cdot 2^{n(1 - k / c)} \rfloor - 1$. -/
-theorem exists_evasive_F2 {n k c : ℕ} (hk : 1 ≤ k) (hc : k + 1 ≤ c) (hn : k < n) :
+theorem exists_evasive_F2 {n k c : ℕ} (hk : 1 ≤ k) (hc : k + 1 ≤ c) (hc2 : c < 2 ^ k)
+    (hn : k < n) :
     ∃ S : Finset (Fin n → ZMod 2),
       IsSubspaceEvasive (ZMod 2) k c S ∧
         (⌊evasiveConstF2 k c * (2 : ℝ) ^ ((n : ℝ) * (1 - (k : ℝ) / (c : ℝ)))⌋ : ℝ) - 1 ≤
           (S.card : ℝ) := by
-  by_cases hc2 : c < 2 ^ k
-  · obtain ⟨S, hS, hgt⟩ := exists_evasive_F2_lt_pow hk hc hc2 hn
-    refine ⟨S, hS, ?_⟩
-    have hfl : (⌊evasiveConstF2 k c * (2 : ℝ) ^ ((n : ℝ) * (1 - (k : ℝ) / (c : ℝ)))⌋ : ℝ) ≤
-        evasiveConstF2 k c * (2 : ℝ) ^ ((n : ℝ) * (1 - (k : ℝ) / (c : ℝ))) :=
-      Int.floor_le _
-    linarith
-  · push Not at hc2
-    refine ⟨Finset.univ, isSubspaceEvasive_univ (by simpa [ZMod.card] using hc2), ?_⟩
-    have hch0 : (2 ^ k).choose (c + 1) = 0 := Nat.choose_eq_zero_of_lt (by omega)
-    have hexp_ne : -(1 : ℝ) / (c : ℝ) ≠ 0 :=
-      div_ne_zero (by norm_num) (Nat.cast_ne_zero.mpr (by omega))
-    have hK0 : evasiveConstF2 k c = 0 := by
-      rw [evasiveConstF2_apply, hch0, Nat.cast_zero, mul_zero, Real.zero_rpow hexp_ne, mul_zero]
-    rw [hK0, zero_mul, Int.floor_zero, Int.cast_zero]
-    have hpos : (0 : ℝ) ≤ ((Finset.univ : Finset (Fin n → ZMod 2)).card : ℝ) := by positivity
-    linarith
+  obtain ⟨S, hS, hgt⟩ := exists_evasive_F2_lt_pow hk hc hc2 hn
+  refine ⟨S, hS, ?_⟩
+  have hfl : (⌊evasiveConstF2 k c * (2 : ℝ) ^ ((n : ℝ) * (1 - (k : ℝ) / (c : ℝ)))⌋ : ℝ) ≤
+      evasiveConstF2 k c * (2 : ℝ) ^ ((n : ℝ) * (1 - (k : ℝ) / (c : ℝ))) :=
+    Int.floor_le _
+  linarith
 
 /-- Explicit factorial-free alteration lower bound for $(k, c)$-subspace evasive sets in
 $\mathrm{AG}(n, 2)$ ($k + 1 \le c < 2^k$, $n > k$): there exists a $(k, c)$-subspace evasive set of
@@ -674,6 +670,30 @@ theorem exists_evasive_F2_explicit {n k c : ℕ} (hk : 1 ≤ k) (hc : k + 1 ≤ 
             (mul_le_mul_of_nonneg_left hArpow (by positivity)) (by positivity)
   linarith
 
+/-- Counterexample to the unguarded Stirling lower bound (`main.tex:375`) when $c \ge 2^k$: for
+$(n, k, c) = (2, 1, 100)$ (satisfying $k \ge 1$, $c \ge k + 1 \ge 2$, and $n > k$), every subset
+$S \subseteq \mathbb{F}_2^2$ has $|S| \le 4$, whereas the unguarded lower bound
+$2^{(n - k)(1 - k / c)} \cdot \frac{c^2}{2e(c + 1)} - 1$ exceeds $15$. -/
+theorem exists_evasive_F2_explicit_counterexample :
+    1 ≤ (1 : ℕ) ∧ 1 + 1 ≤ (100 : ℕ) ∧ (1 : ℕ) < 2 ∧
+      ∀ S : Finset (Fin 2 → ZMod 2),
+        ¬ ((2 : ℝ) ^ (((2 - 1 : ℕ) : ℝ) * (1 - (1 : ℝ) / (100 : ℝ))) *
+          ((100 : ℝ) ^ 2 / (2 * Real.exp 1 * ((100 : ℝ) + 1))) - 1 ≤ (S.card : ℝ)) := by
+  refine ⟨le_rfl, by decide, by decide, fun S hS ↦ ?_⟩
+  have hcard : (S.card : ℝ) ≤ 4 := by
+    exact_mod_cast (Finset.card_le_univ S).trans_eq (by simp [ZMod.card])
+  have hexp1 : Real.exp 1 < 3 := by
+    have h := Real.exp_lt_two_add_div_two_sub (by norm_num : (0 : ℝ) < 1)
+      (by norm_num : (1 : ℝ) < 2)
+    norm_num at h; exact h
+  have hpow : (1 : ℝ) ≤ (2 : ℝ) ^ (((2 - 1 : ℕ) : ℝ) * (1 - (1 : ℝ) / (100 : ℝ))) :=
+    Real.one_le_rpow (by norm_num) (by norm_num)
+  have hfrac : (16 : ℝ) < (100 : ℝ) ^ 2 / (2 * Real.exp 1 * ((100 : ℝ) + 1)) := by
+    rw [lt_div_iff₀ (by positivity)]; linarith [hexp1]
+  have hprod : (16 : ℝ) < (2 : ℝ) ^ (((2 - 1 : ℕ) : ℝ) * (1 - (1 : ℝ) / (100 : ℝ))) *
+      ((100 : ℝ) ^ 2 / (2 * Real.exp 1 * ((100 : ℝ) + 1))) := by nlinarith
+  linarith
+
 /-- Every $(r + 1)$-element subset $B \subseteq F^m$ ($r \le k \le m$) is contained in some
 $k$-flat of $\mathrm{AG}(m, F)$. -/
 private theorem exists_isKFlat_superset_finset {F : Type*} [Field F] {m r k : ℕ}
@@ -713,58 +733,48 @@ theorem card_le_of_isSubspaceEvasive_of_le {F : Type*} [Field F] {n k c : ℕ}
   linarith
 
 /-- General improved alteration lower bound on $(k, c)$-subspace evasive sets in $\mathrm{AG}(n, q)$
-for $q > 2$: for $k \ge 1$, $c \ge k + 1$, and $n > k$, there exists a $(k, c)$-subspace evasive
-subset of $F^n$ ($|F| > 2$) of size at least
+for $q > 2$: for $k \ge 1$, $k + 1 \le c < |F|^k$, and $n > k$, there exists a $(k, c)$-subspace
+evasive subset of $F^n$ ($|F| > 2$) of size at least
 $\lfloor K(|F|, k, c) \cdot |F|^{n(1 - k / c)} \rfloor - 1$. -/
 theorem exists_evasive_Fq (F : Type*) [Field F] [Fintype F]
-    (hq : 2 < Fintype.card F) {n k c : ℕ} (hk : 1 ≤ k) (hc : k + 1 ≤ c) (hn : k < n) :
+    (hq : 2 < Fintype.card F) {n k c : ℕ} (hk : 1 ≤ k) (hc : k + 1 ≤ c)
+    (hc2 : c < Fintype.card F ^ k) (hn : k < n) :
     ∃ S : Finset (Fin n → F),
       IsSubspaceEvasive F k c S ∧
         (⌊evasiveConstFq (Fintype.card F) k c *
           (Fintype.card F : ℝ) ^ ((n : ℝ) * (1 - (k : ℝ) / (c : ℝ)))⌋ : ℝ) - 1 ≤
           (S.card : ℝ) := by
   let q := Fintype.card F
-  by_cases hc2 : c < q ^ k
-  · have hq_gt2 : (2 : ℝ) < (q : ℝ) := by exact_mod_cast hq
-    let α : ℝ := 2 * Real.exp (1 / ((q : ℝ) - 2))
-    have hα : 1 ≤ α := by
-      have : (1 : ℝ) ≤ Real.exp (1 / ((q : ℝ) - 2)) :=
-        Real.one_le_exp (div_nonneg zero_le_one (by linarith))
-      dsimp [α]; linarith
-    have hqb : ((qBinom q n k : ℕ) : ℝ) < (q : ℝ) ^ ((n - k) * k) * α := by
-      have h1 := qBinom_lt_of_two_lt hq n (by omega : 0 < k)
-      dsimp [α]
-      have hexp_pos : 0 < (q : ℝ) ^ ((n - k) * k) * Real.exp (1 / ((q : ℝ) - 2)) := by positivity
-      linarith
-    obtain ⟨S, hS, hgt⟩ := exists_evasive_alteration (F := F) hk hc hc2 hn hα hqb
-    refine ⟨S, hS, ?_⟩
-    have h2_le_q : (2 : ℝ) ^ (((k * (k + 1) : ℕ) : ℝ) / (c : ℝ)) ≤
-        (q : ℝ) ^ (((k * (k + 1) : ℕ) : ℝ) / (c : ℝ)) :=
-      Real.rpow_le_rpow (by positivity) hq_gt2.le (by positivity)
-    have hK_le : evasiveConstFq q k c ≤
-        ((c : ℝ) / ((c : ℝ) + 1)) * (q : ℝ) ^ (((k * (k + 1) : ℕ) : ℝ) / (c : ℝ)) *
-          (α * ((c : ℝ) + 1) * ((q ^ k).choose (c + 1) : ℝ)) ^ (-(1 : ℝ) / (c : ℝ)) := by
-      rw [evasiveConstFq_apply]
-      exact mul_le_mul_of_nonneg_right
-        (mul_le_mul_of_nonneg_left h2_le_q (by positivity)) (by positivity)
-    have hmul_le : evasiveConstFq q k c * (q : ℝ) ^ ((n : ℝ) * (1 - (k : ℝ) / (c : ℝ))) ≤
-        ((c : ℝ) / ((c : ℝ) + 1)) * (q : ℝ) ^ (((k * (k + 1) : ℕ) : ℝ) / (c : ℝ)) *
-          (α * ((c : ℝ) + 1) * ((q ^ k).choose (c + 1) : ℝ)) ^ (-(1 : ℝ) / (c : ℝ)) *
-          (q : ℝ) ^ ((n : ℝ) * (1 - (k : ℝ) / (c : ℝ))) :=
-      mul_le_mul_of_nonneg_right hK_le (by positivity)
-    have hfl := Int.floor_le
-      (evasiveConstFq q k c * (q : ℝ) ^ ((n : ℝ) * (1 - (k : ℝ) / (c : ℝ))))
+  have hq_gt2 : (2 : ℝ) < (q : ℝ) := by exact_mod_cast hq
+  let α : ℝ := 2 * Real.exp (1 / ((q : ℝ) - 2))
+  have hα : 1 ≤ α := by
+    have : (1 : ℝ) ≤ Real.exp (1 / ((q : ℝ) - 2)) :=
+      Real.one_le_exp (div_nonneg zero_le_one (by linarith))
+    dsimp [α]; linarith
+  have hqb : ((qBinom q n k : ℕ) : ℝ) < (q : ℝ) ^ ((n - k) * k) * α := by
+    have h1 := qBinom_lt_of_two_lt hq n (by omega : 0 < k)
+    dsimp [α]
+    have hexp_pos : 0 < (q : ℝ) ^ ((n - k) * k) * Real.exp (1 / ((q : ℝ) - 2)) := by positivity
     linarith
-  · push Not at hc2
-    refine ⟨Finset.univ, isSubspaceEvasive_univ hc2, ?_⟩
-    have hch0 : (q ^ k).choose (c + 1) = 0 := Nat.choose_eq_zero_of_lt (by omega)
-    have hexp_ne : -(1 : ℝ) / (c : ℝ) ≠ 0 :=
-      div_ne_zero (by norm_num) (Nat.cast_ne_zero.mpr (by omega))
-    have hK0 : evasiveConstFq q k c = 0 := by
-      rw [evasiveConstFq_apply, hch0, Nat.cast_zero, mul_zero, Real.zero_rpow hexp_ne, mul_zero]
-    rw [hK0, zero_mul, Int.floor_zero, Int.cast_zero]
-    have hpos : (0 : ℝ) ≤ ((Finset.univ : Finset (Fin n → F)).card : ℝ) := by positivity
-    linarith
+  obtain ⟨S, hS, hgt⟩ := exists_evasive_alteration (F := F) hk hc hc2 hn hα hqb
+  refine ⟨S, hS, ?_⟩
+  have h2_le_q : (2 : ℝ) ^ (((k * (k + 1) : ℕ) : ℝ) / (c : ℝ)) ≤
+      (q : ℝ) ^ (((k * (k + 1) : ℕ) : ℝ) / (c : ℝ)) :=
+    Real.rpow_le_rpow (by positivity) hq_gt2.le (by positivity)
+  have hK_le : evasiveConstFq q k c ≤
+      ((c : ℝ) / ((c : ℝ) + 1)) * (q : ℝ) ^ (((k * (k + 1) : ℕ) : ℝ) / (c : ℝ)) *
+        (α * ((c : ℝ) + 1) * ((q ^ k).choose (c + 1) : ℝ)) ^ (-(1 : ℝ) / (c : ℝ)) := by
+    rw [evasiveConstFq_apply]
+    exact mul_le_mul_of_nonneg_right
+      (mul_le_mul_of_nonneg_left h2_le_q (by positivity)) (by positivity)
+  have hmul_le : evasiveConstFq q k c * (q : ℝ) ^ ((n : ℝ) * (1 - (k : ℝ) / (c : ℝ))) ≤
+      ((c : ℝ) / ((c : ℝ) + 1)) * (q : ℝ) ^ (((k * (k + 1) : ℕ) : ℝ) / (c : ℝ)) *
+        (α * ((c : ℝ) + 1) * ((q ^ k).choose (c + 1) : ℝ)) ^ (-(1 : ℝ) / (c : ℝ)) *
+        (q : ℝ) ^ ((n : ℝ) * (1 - (k : ℝ) / (c : ℝ))) :=
+    mul_le_mul_of_nonneg_right hK_le (by positivity)
+  have hfl := Int.floor_le
+    (evasiveConstFq q k c * (q : ℝ) ^ ((n : ℝ) * (1 - (k : ℝ) / (c : ℝ))))
+  linarith
 
 /-! ### Uniform Positive-Constant Bounds and Guruswami's Theorem -/
 
@@ -1269,7 +1279,7 @@ private theorem exists_preimage_isKFlat {F : Type*} [Field F] {n d k : ℕ}
   change π (u - x) ∈ W'
   rwa [π.map_sub]
 
-/-- Theorem of Sudakov and Tomon (`main.tex`, lines 145–147): for $k \ge 1$, if $n$ is
+/-- Theorem 1.3 (Sudakov and Tomon, `main.tex`, lines 151–153): for $k \ge 1$, if $n$ is
 sufficiently large with respect to $k$, then for every finite field $F$, every
 $\varepsilon \in (0, 0.05)$, and every $S \subseteq F^n$ of size at least
 $|F|^{n(1 - \varepsilon)}$, $S$ is not
@@ -1404,7 +1414,7 @@ theorem sudakov_tomon_not_evasive {k : ℕ} (hk : 1 ≤ k) :
       exact_mod_cast hcard_inter
     linarith
 
-/-- **Remark after Sudakov–Tomon (full-flat boundary, `main.tex`, line 151)**: When
+/-- **Remark after Sudakov–Tomon (full-flat boundary, `main.tex`, line 156)**: When
 $c = |F|^k - 1$ (written $|F|^n - 1$ by a slip in `main.tex`), a subset $S \subseteq F^n$
 fails to be $(k, |F|^k - 1)$-subspace evasive if and only if some $k$-flat $H \subseteq F^n$
 meets $S$ in $|F|^k = c + 1$ points. -/
@@ -1426,7 +1436,7 @@ theorem not_isSubspaceEvasive_pow_sub_one_iff (F : Type*) [Field F] [Fintype F]
   · rintro ⟨H, hH, hcard⟩
     exact ⟨H, hH, by exact_mod_cast (by omega : Fintype.card F ^ k - 1 < (flatInter S H).card)⟩
 
-/-- **Remark after Sudakov–Tomon (non-implication of $[k, c + 1]$-flats, `main.tex`, line 151)**:
+/-- **Remark after Sudakov–Tomon (non-implication of $[k, c + 1]$-flats, `main.tex`, line 156)**:
 Whenever $k \le n$ and $c + 1 < |F|^k$, there exists a subset $S \subseteq F^n$ (namely
 $S = F^n$) that is not $(k, c)$-subspace evasive yet satisfies $|S \cap H| \ne c + 1$ for
 every $k$-flat $H$. -/
@@ -1443,7 +1453,7 @@ theorem exists_not_isSubspaceEvasive_and_no_flatInter_eq_succ (F : Type*) [Field
     exact_mod_cast (by omega : c < Fintype.card F ^ k)
   · rw [card_flatInter_univ_of_isKFlat hH] at hcard; omega
 
-/-- **Remark after Sudakov–Tomon (threshold upper bound, `main.tex`, line 151)**: For every
+/-- **Remark after Sudakov–Tomon (threshold upper bound, `main.tex`, line 156)**: For every
 $k \in \mathbb{N}$ and every $\varepsilon > 0$ (in particular $k \ge 1$ and
 $\varepsilon \in (0, 0.05)$), we have
 $\frac{k - \log_2(1 / \varepsilon)}{8 \varepsilon} < 2^{k - 3}$. -/

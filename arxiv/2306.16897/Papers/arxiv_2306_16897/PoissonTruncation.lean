@@ -47,9 +47,7 @@ Lean axioms.
 
 ## Source correspondence
 
-Example 4 (`\ref{ex:puas}`, `\eqref{trunc_10}`, `\eqref{trunc_15}`, `\eqref{eq:10}`,
-`\eqref{eq:15}`, `\eqref{ineq:est}`, lines 165–182 and 836–910) in
-`sn-article.tex`.
+Example 4 and Eqs. `(27)`–`(30)`, `(8)` (lines 165–182 and 836–910) in `sn-article.tex`.
 
 ## Formalization Notes
 
@@ -103,6 +101,7 @@ end PoissonPGF
 section CanonicalRealization
 /-- Canonical joint probability measure on `(ℕ → ℕ) × (ℕ → ℕ)` for independent i.i.d. claims
 `Po(1)` and inter-occurrence premiums `Po(101 / 100)`. -/
+@[nolint defsWithUnderscore]
 def poissonModelMeasure : Measure ((ℕ → ℕ) × (ℕ → ℕ)) :=
   (Measure.infinitePi fun _ : ℕ ↦ poissonMeasure 1).prod
     (Measure.infinitePi fun _ : ℕ ↦ poissonMeasure (101 / 100))
@@ -115,6 +114,7 @@ instance instIsProbabilityMeasurePoissonModelMeasure :
     IsProbabilityMeasure poissonModelMeasure := by rw [poissonModelMeasure_def]; infer_instance
 
 /-- Canonical claim coordinate sequence `X_n(ω) = ω.1 n` under `poissonModelMeasure`. -/
+@[nolint defsWithUnderscore]
 def poissonClaimSeq (n : ℕ) (ω : (ℕ → ℕ) × (ℕ → ℕ)) : ℕ := ω.1 n
 /-- Definitional expansion of `poissonClaimSeq`. -/
 theorem poissonClaimSeq_def :
@@ -123,6 +123,7 @@ theorem poissonClaimSeq_def :
 @[simp, grind =] theorem poissonClaimSeq_apply (n : ℕ) (ω : (ℕ → ℕ) × (ℕ → ℕ)) :
     poissonClaimSeq n ω = ω.1 n := by rfl
 /-- Canonical untruncated premium sequence `Y_n(ω) = ω.2 n` under `poissonModelMeasure`. -/
+@[nolint defsWithUnderscore]
 def poissonPremSeq (n : ℕ) (ω : (ℕ → ℕ) × (ℕ → ℕ)) : ℕ := ω.2 n
 /-- Definitional expansion of `poissonPremSeq`. -/
 theorem poissonPremSeq_def :
@@ -131,6 +132,7 @@ theorem poissonPremSeq_def :
 @[simp, grind =] theorem poissonPremSeq_apply (n : ℕ) (ω : (ℕ → ℕ) × (ℕ → ℕ)) :
     poissonPremSeq n ω = ω.2 n := by rfl
 /-- Truncated premium sequence `Y_{m,n}(ω) = min (ω.2 n) m` at threshold `m`. -/
+@[nolint defsWithUnderscore]
 def poissonPremTruncSeq (m n : ℕ) (ω : (ℕ → ℕ) × (ℕ → ℕ)) : ℕ := min (ω.2 n) m
 /-- Definitional expansion of `poissonPremTruncSeq`. -/
 theorem poissonPremTruncSeq_def (m : ℕ) :

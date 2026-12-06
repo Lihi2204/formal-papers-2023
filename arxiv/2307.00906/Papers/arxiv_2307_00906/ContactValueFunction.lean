@@ -34,14 +34,14 @@ dynamics with social network contacts"*, `arXiv:2307.00906v1` (*Eur. J. Appl. Ma
 
 ## Main results
 
-* `Papers.«arxiv-2307.00906».valueFun_denom_pos`, `valueFun_one`, `valueFun_neg_of_lt_one`,
+* `Papers.arxiv_2307_00906.valueFun_denom_pos`, `valueFun_one`, `valueFun_neg_of_lt_one`,
   `valueFun_pos_of_one_lt`, `strictMonoOn_valueFun`: positivity, sign, and strict monotonicity.
-* `Papers.«arxiv-2307.00906».hasDerivAt_valueFun`, `deriv_valueFun`, `deriv_valueFun_pos`,
+* `Papers.arxiv_2307_00906.hasDerivAt_valueFun`, `deriv_valueFun`, `deriv_valueFun_pos`,
   `tendsto_valueFun_nhdsGT_zero`, `tendsto_valueFun_atTop`, `tendsto_deriv_valueFun_nhdsGT_zero`,
   `tendsto_deriv_rescaledValueFun_nhds_zero`: derivatives and asymptotic limits.
-* `Papers.«arxiv-2307.00906».valueFun_strict_bounds`, `valueFun_bounds`,
+* `Papers.arxiv_2307_00906.valueFun_strict_bounds`, `valueFun_bounds`,
   `valueFun_loss_aversion_asymmetry`: two-sided bounds and Kahneman–Tversky loss aversion.
-* `Papers.«arxiv-2307.00906».existsUnique_inflectionPoint_valueFun`,
+* `Papers.arxiv_2307_00906.existsUnique_inflectionPoint_valueFun`,
   `existsUnique_inflectionPoint_Ioo`, `exists_deriv_valueFun_reversal`,
   `deriv_valueFun_counterexample`: unique inflection point $\bar s \in (0, 1)$, convexity/concavity
   splitting, repaired derivative asymmetry for $0 < \Delta s \le 1 - \bar s$, and reversal
@@ -49,9 +49,8 @@ dynamics with social network contacts"*, `arXiv:2307.00906v1` (*Eur. J. Appl. Ma
 
 ## Source correspondence
 
-* Section 2 (`\label{know5}`): `\label{k1}`, `\label{eq:p1}`, `\label{eq:pr2}`, `\label{eq:vf}`,
-  `\label{eq:psibounds}`, `\label{k1eps}`, `\label{eq:vfeps}`, and vanishing derivative at
-  $\epsilon \to 0$ on line 223.
+* Section 2 (`arxiv_v2.tex:120-210`): Eqs. (2.1)–(2.7) and vanishing derivative at
+  $\epsilon \to 0$ on `arxiv_v2.tex:223`.
 -/
 
 public section

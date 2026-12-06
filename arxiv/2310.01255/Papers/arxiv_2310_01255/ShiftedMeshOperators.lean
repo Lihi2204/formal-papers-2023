@@ -48,13 +48,13 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source correspondence
 
-- Section 4.5 (, lines 658–696): Operators $\mathcal{Q}$,
-  $\mathcal{M}$, $\mathcal{M}^{-1}$, Eq. (`\ref{eqn:shifted_mesh_operator}`), and commutation with
+- Section 4.5 (`main.tex:658-696`): Operators $\mathcal{Q}$,
+  $\mathcal{M}$, $\mathcal{M}^{-1}$, Eq. (38), and commutation with
   $\mathcal{A}_\rho$ and $\mathcal{I}_\rho$.
 
 ## Formalization Notes
 
-- Section 4.5, Eq. (`\ref{eqn:shifted_mesh_operator}`): `shiftedDensityOp` implements the repaired
+- Section 4.5, Eq. (38) (`main.tex:662-666`): `shiftedDensityOp` implements the repaired
   interior primary indexing $k - 1, k$ (replacing the literal printed $k, k + 1$ indexing, which
   is formally disproved in `Papers/arxiv_2310_01255/TestCasesAndErrata.lean`).
 -/
@@ -68,8 +68,8 @@ section ShiftedMeshOperators
 variable {ι : Type*}
 
 /-- Vertically-shifted density operator $\mathcal{Q} : \mathbb{V}_\rho \to
-\widetilde{\mathbb{V}}_\rho$ (, repaired Eq.
-`\ref{eqn:shifted_mesh_operator}` and lines 669–672), mapping primary-mesh densities on `Fin N_k`
+\widetilde{\mathbb{V}}_\rho$ (Section 4.5, repaired Eq. (38) and Eq. (39) at
+`main.tex:662-672`), mapping primary-mesh densities on `Fin N_k`
 layers (`V`) to shifted-mesh densities on `Fin (N_k + 1)` layers (`Vtilde`). -/
 noncomputable def shiftedDensityOp {N_k : ℕ} (V : ι → Fin N_k → ℝ)
     (Vtilde : ι → Fin (N_k + 1) → ℝ) :
@@ -247,7 +247,7 @@ theorem shiftedDensityOp_nonneg {N_k : ℕ} {V : ι → Fin N_k → ℝ}
       (by linarith [hVt i k])
 
 /-- Commutation of $\mathcal{Q}$ with horizontal density restriction $\mathcal{A}_\rho$
-(, Eqs. at lines 691–692):
+(Section 4.5, Eq. (41) at `main.tex:690-696`):
 $\mathcal{Q}[\mathcal{A}_\rho[\widehat{\rho}]] = \mathcal{A}_\rho[\mathcal{Q}[\widehat{\rho}]]$
 whenever coarse primary volumes `Vc`, coarse shifted volumes `VcTilde`, and fine shifted volumes
 `VfTilde` are nonzero. -/
@@ -304,7 +304,7 @@ theorem shiftedDensityOp_comm_densityRestriction {N_j N_k : ℕ}
         hVc i ⟨k.val, hkN_lt⟩, hVcT i k]
 
 /-- Commutation of $\mathcal{Q}$ with horizontal density identification $\mathcal{I}_\rho$
-(, Eqs. at lines 694–695):
+(Section 4.5, Eq. (41) at `main.tex:690-696`):
 $\mathcal{Q}[\mathcal{I}_\rho[\rho]] = \mathcal{I}_\rho[\mathcal{Q}[\rho]]$ whenever fine
 primary volumes `Vf` and coarse shifted volumes `VcTilde` are nonzero. -/
 theorem shiftedDensityOp_comm_densityIdentification {N_j N_k : ℕ}
@@ -349,7 +349,7 @@ theorem shiftedDensityOp_comm_densityIdentification {N_j N_k : ℕ}
             hVf i ⟨k.val, hkN_lt⟩ j, hVcT i k, hVfTk]
 
 /-- Vertical mixing-ratio shift operator $\mathcal{M} : \mathbb{V}_\theta \to
-\widetilde{\mathbb{V}}_\rho$ (, lines 676–683). -/
+\widetilde{\mathbb{V}}_\rho$ (Section 4.5, Eq. (40) at `main.tex:675-683`). -/
 noncomputable def shiftMixingRatioOp (N_k : ℕ) :
     (ι → Fin (N_k + 1) → ℝ) →ₗ[ℝ] (ι → Fin (N_k + 1) → ℝ) where
   toFun m i k :=
@@ -408,7 +408,7 @@ theorem shiftMixingRatioOp_int_k {N_k : ℕ} (m : ι → Fin (N_k + 1) → ℝ) 
   simp [shiftMixingRatioOp_apply, h1, Nat.ne_of_gt hk0, Nat.ne_of_lt hkN]
 
 /-- Inverse vertical mixing-ratio shift operator $\mathcal{M}^{-1} :
-\widetilde{\mathbb{V}}_\rho \to \mathbb{V}_\theta$ (, lines 684–686),
+\widetilde{\mathbb{V}}_\rho \to \mathbb{V}_\theta$ (Section 4.5, lines 684–686),
 recovering boundary values by linear extrapolation when $2 \le N_k$. -/
 noncomputable def unShiftMixingRatioOp (N_k : ℕ) :
     (ι → Fin (N_k + 1) → ℝ) →ₗ[ℝ] (ι → Fin (N_k + 1) → ℝ) where
@@ -490,7 +490,7 @@ theorem shiftMixingRatioOp_nonneg {N_k : ℕ} {m : ι → Fin (N_k + 1) → ℝ}
   · exact hm i k
 
 /-- Left inversion $\mathcal{M}^{-1}[\mathcal{M}[m]] = m$ for $2 \le N_k$
-(, lines 684–686). -/
+(Section 4.5, lines 684–686). -/
 theorem unShiftMixingRatioOp_shiftMixingRatioOp {N_k : ℕ} (hN : 2 ≤ N_k)
     (m : ι → Fin (N_k + 1) → ℝ) :
     unShiftMixingRatioOp N_k (shiftMixingRatioOp N_k m) = m := by
@@ -511,7 +511,7 @@ theorem unShiftMixingRatioOp_shiftMixingRatioOp {N_k : ℕ} (hN : 2 ≤ N_k)
         shiftMixingRatioOp_int_k _ i hk0_pos hkN_lt]
 
 /-- Right inversion $\mathcal{M}[\mathcal{M}^{-1}[\widetilde{m}]] = \widetilde{m}$ for
-$2 \le N_k$ (, lines 684–686). -/
+$2 \le N_k$ (Section 4.5, lines 684–686). -/
 theorem shiftMixingRatioOp_unShiftMixingRatioOp {N_k : ℕ} (hN : 2 ≤ N_k)
     (mt : ι → Fin (N_k + 1) → ℝ) :
     shiftMixingRatioOp N_k (unShiftMixingRatioOp N_k mt) = mt := by

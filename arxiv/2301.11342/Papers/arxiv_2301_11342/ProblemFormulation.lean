@@ -64,7 +64,7 @@ repair (CGR).
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2301_11342
 
@@ -167,10 +167,10 @@ theorem robustFeasibleSet_subset_scenarioFeasibleSet {Θ X : Type*} (P : RobustP
 /-! ### Section 3.2: Neural Networks -/
 
 /-- The scalar Rectified Linear Unit (ReLU) activation `z ↦ max 0 z`. -/
-def reluScalar (z : ℝ) : ℝ := max 0 z
+@[expose] def reluScalar (z : ℝ) : ℝ := max 0 z
 
 /-- Unfolding lemma for `reluScalar`. -/
-theorem reluScalar_def (z : ℝ) : reluScalar z = max 0 z := rfl
+theorem reluScalar_def (z : ℝ) : reluScalar z = max 0 z := by rfl
 
 /-- ReLU is always non-negative. -/
 @[simp]
@@ -196,7 +196,7 @@ theorem continuous_reluScalar : Continuous reluScalar :=
 noncomputable def sigmoidScalar (z : ℝ) : ℝ := Real.sigmoid z
 
 /-- Unfolding lemma for `sigmoidScalar`. -/
-theorem sigmoidScalar_def (z : ℝ) : sigmoidScalar z = Real.sigmoid z := rfl
+theorem sigmoidScalar_def (z : ℝ) : sigmoidScalar z = Real.sigmoid z := by rfl
 
 /-- Sigmoid is strictly positive everywhere. -/
 theorem sigmoidScalar_pos (z : ℝ) : 0 < sigmoidScalar z := Real.sigmoid_pos z
@@ -215,7 +215,7 @@ theorem continuous_sigmoidScalar : Continuous sigmoidScalar := _root_.continuous
 
 /-- Realization of a fully-connected neural network `A : TauCeti.Neuromanifold.MLPSpec ℝ (L + 1)`
 with `L` hidden layers, input dimension `n`, and output dimension `m`. -/
-def fcnnRealize {L n m : ℕ} (A : TauCeti.Neuromanifold.MLPSpec ℝ (L + 1))
+@[expose] def fcnnRealize {L n m : ℕ} (A : TauCeti.Neuromanifold.MLPSpec ℝ (L + 1))
     (hn : A.width 0 = n) (hm : A.width (Fin.last (L + 1)) = m)
     (θ : A.Parameters) (x : Fin n → ℝ) : Fin m → ℝ :=
   fun j => A.realize θ (fun i => x (i.cast hn)) (j.cast hm.symm)
@@ -225,7 +225,7 @@ def fcnnRealize {L n m : ℕ} (A : TauCeti.Neuromanifold.MLPSpec ℝ (L + 1))
 @[simp]
 theorem fcnnRealize_rfl {L : ℕ} (A : TauCeti.Neuromanifold.MLPSpec ℝ (L + 1))
     (θ : A.Parameters) (x : Fin (A.width 0) → ℝ) :
-    fcnnRealize A rfl rfl θ x = A.realize θ x := rfl
+    fcnnRealize A rfl rfl θ x = A.realize θ x := by rfl
 
 /-! ### Section 3.3: Neural Network Verification -/
 
@@ -279,7 +279,7 @@ theorem not_modelsProperty_iff_exists_counterexample {n m : ℕ}
 
 /-- A function `fSat : ℝ^m → ℝ` is a satisfaction function of `φ = (X_φ, Y_φ)` if
 `y ∈ Y_φ ↔ 0 ≤ fSat y` for all `y ∈ ℝ^m`. -/
-def IsSatisfactionFunction {n m : ℕ} (φ : Property n m) (fSat : (Fin m → ℝ) → ℝ) : Prop :=
+@[expose] def IsSatisfactionFunction {n m : ℕ} (φ : Property n m) (fSat : (Fin m → ℝ) → ℝ) : Prop :=
   ∀ y : Fin m → ℝ, y ∈ φ.outputSet ↔ 0 ≤ fSat y
 
 /-- Unfolding lemma for `IsSatisfactionFunction`. -/
@@ -324,7 +324,7 @@ theorem IsAffineReal.const {E : Type*} [AddCommGroup E] [Module ℝ E] (c : ℝ)
 
 /-- A property `φ` with satisfaction function `fSat` is a linear property when `φ.inputSet` is a
 convex polyhedron and `fSat` is affine. -/
-def IsLinearProperty {n m : ℕ} (φ : Property n m) (fSat : (Fin m → ℝ) → ℝ) : Prop :=
+@[expose] def IsLinearProperty {n m : ℕ} (φ : Property n m) (fSat : (Fin m → ℝ) → ℝ) : Prop :=
   IsSatisfactionFunction φ fSat ∧ TauCeti.IsConvexPolyhedron φ.inputSet ∧ IsAffineReal fSat
 
 /-- Unfolding lemma for `IsLinearProperty`. -/
@@ -338,6 +338,12 @@ property in `Φ` is linear. -/
 def IsLinearSpecification {n m : ℕ} (Φ : Specification n m)
     (fSat : Property n m → (Fin m → ℝ) → ℝ) : Prop :=
   ∀ φ ∈ Φ, IsLinearProperty φ (fSat φ)
+
+/-- Unfolding lemma for `IsLinearSpecification`. -/
+theorem isLinearSpecification_iff {n m : ℕ} {Φ : Specification n m}
+    {fSat : Property n m → (Fin m → ℝ) → ℝ} :
+    IsLinearSpecification Φ fSat ↔ ∀ φ ∈ Φ, IsLinearProperty φ (fSat φ) := by
+  rfl
 
 /-- A global minimiser `x*` of the verification problem `V` (`min_{x ∈ X_φ} fSat (net x)`). -/
 def IsGlobalMinV {n m : ℕ} (net : (Fin n → ℝ) → (Fin m → ℝ))
@@ -359,8 +365,7 @@ noncomputable def verificationOptimalValue {n m : ℕ} (net : (Fin n → ℝ) �
 /-- Unfolding lemma for `verificationOptimalValue`. -/
 theorem verificationOptimalValue_def {n m : ℕ} (net : (Fin n → ℝ) → (Fin m → ℝ))
     (φ : Property n m) (fSat : (Fin m → ℝ) → ℝ) :
-    verificationOptimalValue net φ fSat = sInf ((fun x => fSat (net x)) '' φ.inputSet) :=
-  rfl
+    verificationOptimalValue net φ fSat = sInf ((fun x => fSat (net x)) '' φ.inputSet) := by rfl
 
 /-- Attained-minimum characterization of property satisfaction: when `x*` is a global minimiser of
 the verification problem `V`, `net ⊨ φ` holds if and only if `fSat (net x*) ≥ 0`. -/
@@ -558,7 +563,10 @@ theorem mem_repairFeasibleSet_iff {Θ : Type*} {n m : ℕ} {R : RepairProblem Θ
 theorem repairFeasibleSet_eq_robustFeasibleSet {Θ : Type*} {n m : ℕ} (R : RepairProblem Θ n m) :
     repairFeasibleSet R = robustFeasibleSet R.toRobustProblem := by
   ext θ
-  simp [repairFeasibleSet, robustFeasibleSet, RepairProblem.toRobustProblem]
+  rw [mem_repairFeasibleSet_iff, mem_robustFeasibleSet_iff]
+  change (∀ x ∈ R.property.inputSet, 0 ≤ R.fSat (R.net θ x)) ↔
+    θ ∈ Set.univ ∧ ∀ x ∈ R.property.inputSet, 0 ≤ R.fSat (R.net θ x)
+  simp
 
 /-- Under a satisfaction function `fSat`, `θ` is feasible for `R` iff `R.net θ ⊨ R.property`. -/
 theorem mem_repairFeasibleSet_iff_modelsProperty {Θ : Type*} {n m : ℕ}
@@ -632,15 +640,19 @@ theorem crFeasibleSet_zero {Θ : Type*} {n m : ℕ} (R : RepairProblem Θ n m)
     (xs : Fin 0 → (Fin n → ℝ)) :
     crFeasibleSet R xs = Set.univ := by
   ext θ
-  simp [crFeasibleSet]
+  rw [mem_crFeasibleSet_iff (R := R)]
+  simp
 
 /-- The repair feasible set is contained in `crFeasibleSet R xs` whenever every `xs i` lies in
 `R.property.inputSet`. -/
 theorem repairFeasibleSet_subset_crFeasibleSet {Θ : Type*} {n m : ℕ}
     (R : RepairProblem Θ n m) {N : ℕ} {xs : Fin N → (Fin n → ℝ)}
     (hxs : ∀ i : Fin N, xs i ∈ R.property.inputSet) :
-    repairFeasibleSet R ⊆ crFeasibleSet R xs :=
-  fun _ hθ i => hθ (xs i) (hxs i)
+    repairFeasibleSet R ⊆ crFeasibleSet R xs := by
+  intro θ hθ
+  rw [mem_crFeasibleSet_iff (R := R)]
+  intro i
+  exact mem_repairFeasibleSet_iff.1 hθ (xs i) (hxs i)
 
 /-- A global minimiser of the counterexample-removal problem `CR_N`. -/
 def IsGlobalMinCR {Θ : Type*} {n m : ℕ} (R : RepairProblem Θ n m)
@@ -673,7 +685,7 @@ theorem IsGlobalMinCR.isLocalMinCR {Θ : Type*} [TopologicalSpace Θ] {n m : ℕ
 
 /-- A `K`-step prefix of Algorithm 1 (local-minimiser `CR_k` and global-minimiser `V_{k+1}`),
 where `θ k` represents `θ^{(k)}` (`k ≥ 0`) and `x k` represents `x^{(k+1)}` (`k + 1 ≥ 1`). -/
-def IsCgrStepSequence {Θ : Type*} [TopologicalSpace Θ] {n m : ℕ}
+@[expose] def IsCgrStepSequence {Θ : Type*} [TopologicalSpace Θ] {n m : ℕ}
     (R : RepairProblem Θ n m) (θ : ℕ → Θ) (x : ℕ → (Fin n → ℝ)) (K : ℕ) : Prop :=
   ∀ k < K, IsLocalMinCR R (fun i : Fin k => x i.1) (θ k) ∧
     IsGlobalMinV (R.net (θ k)) R.property R.fSat (x k)
@@ -688,7 +700,7 @@ theorem isCgrStepSequence_iff {Θ : Type*} [TopologicalSpace Θ] {n m : ℕ}
 
 /-- A terminating execution of Algorithm 1 after `nBar ≥ 1` repair steps: the stopping condition
 fails at steps `0, ..., nBar - 2` and holds at step `nBar - 1`, returning `θ (nBar - 1)`. -/
-def IsCgrTerminatingRun {Θ : Type*} [TopologicalSpace Θ] {n m : ℕ}
+@[expose] def IsCgrTerminatingRun {Θ : Type*} [TopologicalSpace Θ] {n m : ℕ}
     (R : RepairProblem Θ n m) (θ : ℕ → Θ) (x : ℕ → (Fin n → ℝ)) (nBar : ℕ) : Prop :=
   1 ≤ nBar ∧ IsCgrStepSequence R θ x nBar ∧
     (∀ k : ℕ, k + 1 < nBar → R.fSat (R.net (θ k) (x k)) < 0) ∧
@@ -705,7 +717,7 @@ theorem isCgrTerminatingRun_iff {Θ : Type*} [TopologicalSpace Θ] {n m : ℕ}
 
 /-- A non-terminating (infinite) execution of Algorithm 1: every repair step `k : ℕ` produces a
 local minimiser of `CR_k` and a global minimiser of `V_{k+1}` with strictly negative value. -/
-def IsCgrInfiniteRun {Θ : Type*} [TopologicalSpace Θ] {n m : ℕ}
+@[expose] def IsCgrInfiniteRun {Θ : Type*} [TopologicalSpace Θ] {n m : ℕ}
     (R : RepairProblem Θ n m) (θ : ℕ → Θ) (x : ℕ → (Fin n → ℝ)) : Prop :=
   ∀ k : ℕ, IsLocalMinCR R (fun i : Fin k => x i.1) (θ k) ∧
     IsGlobalMinV (R.net (θ k)) R.property R.fSat (x k) ∧
@@ -727,7 +739,7 @@ theorem IsCgrInfiniteRun.isCgrStepSequence {Θ : Type*} [TopologicalSpace Θ] {n
   fun k _ => ⟨(h k).1, (h k).2.1⟩
 
 /-- A `K`-step prefix of Algorithm 1 using global minimisers of `CR_k`. -/
-def IsCgrGlobalStepSequence {Θ : Type*} {n m : ℕ}
+@[expose] def IsCgrGlobalStepSequence {Θ : Type*} {n m : ℕ}
     (R : RepairProblem Θ n m) (θ : ℕ → Θ) (x : ℕ → (Fin n → ℝ)) (K : ℕ) : Prop :=
   ∀ k < K, IsGlobalMinCR R (fun i : Fin k => x i.1) (θ k) ∧
     IsGlobalMinV (R.net (θ k)) R.property R.fSat (x k)
@@ -739,7 +751,7 @@ theorem IsCgrGlobalStepSequence.isCgrStepSequence {Θ : Type*} [TopologicalSpace
   fun k hk => ⟨(h k hk).1.isLocalMinCR, (h k hk).2⟩
 
 /-- A terminating execution of Algorithm 1 using global minimisers of `CR_k`. -/
-def IsCgrGlobalTerminatingRun {Θ : Type*} {n m : ℕ}
+@[expose] def IsCgrGlobalTerminatingRun {Θ : Type*} {n m : ℕ}
     (R : RepairProblem Θ n m) (θ : ℕ → Θ) (x : ℕ → (Fin n → ℝ)) (nBar : ℕ) : Prop :=
   1 ≤ nBar ∧ IsCgrGlobalStepSequence R θ x nBar ∧
     (∀ k : ℕ, k + 1 < nBar → R.fSat (R.net (θ k) (x k)) < 0) ∧
@@ -752,7 +764,7 @@ theorem IsCgrGlobalTerminatingRun.isCgrTerminatingRun {Θ : Type*} [TopologicalS
   ⟨h.1, h.2.1.isCgrStepSequence, h.2.2⟩
 
 /-- A non-terminating execution of Algorithm 1 using global minimisers of `CR_k`. -/
-def IsCgrGlobalInfiniteRun {Θ : Type*} {n m : ℕ}
+@[expose] def IsCgrGlobalInfiniteRun {Θ : Type*} {n m : ℕ}
     (R : RepairProblem Θ n m) (θ : ℕ → Θ) (x : ℕ → (Fin n → ℝ)) : Prop :=
   ∀ k : ℕ, IsGlobalMinCR R (fun i : Fin k => x i.1) (θ k) ∧
     IsGlobalMinV (R.net (θ k)) R.property R.fSat (x k) ∧

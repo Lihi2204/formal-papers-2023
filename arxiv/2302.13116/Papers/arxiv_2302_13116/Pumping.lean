@@ -895,7 +895,7 @@ theorem pow_mem_subsemigroup {M : Type*} [Monoid M] {P : Set M}
 theorem context_pow_delta {α : Type*} {V : VPAlphabet α} (c : Context V) (k : ℕ) :
     (c ^ k).delta = (k : ℤ) * c.delta := by
   induction k with
-  | zero => simp [Context.delta_eq]
+  | zero => simp [Context.delta_eq c]
   | succ k ih =>
     rw [pow_succ', Context.delta_mul, ih]
     push_cast; ring

@@ -66,7 +66,7 @@ localized affine 1-jet perturbations against the supercritical multi-jet strata 
 
 - `main.tex`:
   - Section 3, end of STEP 3 (normal crossings avoidance used in the final contradiction of
-    `\label{thm:main_a}`): `exists_mem_nhds_not_hasDistinctTopCriticalFiber_of_diffeomorph`.
+    Theorem 2.2): `exists_mem_nhds_not_hasDistinctTopCriticalFiber_of_diffeomorph`.
 -/
 
 public section

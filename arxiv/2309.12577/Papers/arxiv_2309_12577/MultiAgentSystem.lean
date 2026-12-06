@@ -32,10 +32,10 @@ over directed communication graphs in `Optimal-Consensus0922.tex` (`arXiv:2309.1
 - Multi-agent state dynamics `agentTrajectory A B x₀ u` and consensus predicate
   `AchievesConsensus`.
 - Infinite-horizon quadratic consensus cost (`consensusStageCost`, `consensusCost`).
-- Global neighbor-error lifting (`errorVector`, `tildeA_err`, `barB_agent`, `barB`, `tildeQ_err`,
-  `R_diag`, `errFeedbackBlock`, `neighborErrorMeas`) and equivalence with
+- Global neighbor-error lifting (`errorVector`, `tildeAErr`, `barBAgent`, `barB`, `tildeQErr`,
+  `rDiag`, `errFeedbackBlock`, `neighborErrorMeas`) and equivalence with
   `Matrix.controlTrajectory`.
-- Global stacked-state lifting (`stackState`, `unstackState`, `tildeA_state`, `tildeB_agent`,
+- Global stacked-state lifting (`stackState`, `unstackState`, `tildeAState`, `tildeBAgent`,
   `tildeB`, `neighborStateMeas`, `completeLaplacianCost`) and exact Laplacian quadratic-form
   comparison for the unweighted neighbor-error stage cost.
 
@@ -44,15 +44,16 @@ over directed communication graphs in `Optimal-Consensus0922.tex` (`arXiv:2309.1
 - `Papers.arxiv_2309_12577.ErrorEdge`, `Papers.arxiv_2309_12577.agentTrajectory`,
   `Papers.arxiv_2309_12577.AchievesConsensus`, `Papers.arxiv_2309_12577.consensusStageCost`,
   `Papers.arxiv_2309_12577.consensusCost`.
-- `Papers.arxiv_2309_12577.errorVector`, `Papers.arxiv_2309_12577.tildeA_err`,
-  `Papers.arxiv_2309_12577.barB_agent`, `Papers.arxiv_2309_12577.barB`,
-  `Papers.arxiv_2309_12577.tildeQ_err`, `Papers.arxiv_2309_12577.R_diag`,
+- `Papers.arxiv_2309_12577.errorVector`, `Papers.arxiv_2309_12577.tildeAErr`,
+  `Papers.arxiv_2309_12577.barBAgent`, `Papers.arxiv_2309_12577.barB`,
+  `Papers.arxiv_2309_12577.tildeQErr`, `Papers.arxiv_2309_12577.rDiag`,
   `Papers.arxiv_2309_12577.errFeedbackBlock`, `Papers.arxiv_2309_12577.neighborErrorMeas`.
 - `Papers.arxiv_2309_12577.stackState`, `Papers.arxiv_2309_12577.unstackState`,
-  `Papers.arxiv_2309_12577.tildeA_state`, `Papers.arxiv_2309_12577.tildeB_agent`,
+  `Papers.arxiv_2309_12577.tildeAState`, `Papers.arxiv_2309_12577.tildeBAgent`,
   `Papers.arxiv_2309_12577.tildeB`, `Papers.arxiv_2309_12577.neighborStateMeas`,
   `Papers.arxiv_2309_12577.completeLaplacianCost`,
-  `Papers.arxiv_2309_12577.unweightedAdj`, `Papers.arxiv_2309_12577.unweightedGraphStateCost`.
+  `Papers.arxiv_2309_12577.unweightedAdj`, `Papers.arxiv_2309_12577.unweightedGraphStateCost`,
+  `Papers.arxiv_2309_12577.posSemidef_unweightedGraphStateCost`.
 
 ## Source correspondence
 
@@ -61,18 +62,17 @@ over directed communication graphs in `Optimal-Consensus0922.tex` (`arXiv:2309.1
 
 ## Formalization Notes
 
-- Equation `\eqref{gloabl-error-system}` (L678) writes `I_N ⊗ A` for the global error state matrix;
+- Eq. (6) (L678) writes `I_N ⊗ A` for the global error state matrix;
   because the error vector stacks `|E|` neighbor errors, the dimensionally consistent matrix is
-  `I_{|E|} ⊗ A` (`tildeA_err`).
-- Equation `\eqref{cost-function-special-case}` (L1218–1227) writes `Xᵀ Q_c X` with
+  `I_{|E|} ⊗ A` (`tildeAErr`).
+- Eq. (32) (L1218–1227) writes `Xᵀ Q_c X` with
   `Q_c = (⊤ : SimpleGraph V).lapMatrix ℝ ⊗ₖ Q`; the true neighbor-error sum `∑ᵢ ∑_{j ∈ Nᵢ} ...`
   equals `Xᵀ ((diagonal (outWeight + inWeight) - (A₀ + A₀ᵀ)) ⊗ₖ Q) X`
   (`unweightedGraphStateCost`), which equals `2 • completeLaplacianCost` on the complete graph.
-- Equation `\eqref{compact-system-homogeneous}` (L1267) writes `Bᵀ` instead of `B_iᵀ` inside
-  `\tilde{B}_i`; `tildeB_agent` uses `B i`.
+- Eq. (37) (L1267) writes `Bᵀ` instead of `B_iᵀ` inside `\tilde{B}_i`; `tildeBAgent` uses `B i`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Matrix
 open scoped Kronecker Topology
@@ -87,10 +87,12 @@ variable {V n : Type*} {m : V → Type*}
 
 /-- Directed communication edges `(i, j)` with `G.Adj j i` (i.e., `j ∈ N_i` is an in-neighbor
 of agent `i`), indexing the neighbor error blocks `e_{ij}(k) = x_i(k) - x_j(k)`. -/
+@[nolint defsWithUnderscore]
 abbrev ErrorEdge (G : Digraph V) : Type _ :=
   { p : V × V // G.Adj p.2 p.1 }
 
 /-- Discrete-time heterogeneous multi-agent trajectory `x_i(k+1) = A x_i(k) + B_i u_i(k)`. -/
+@[expose, nolint defsWithUnderscore]
 def agentTrajectory [Fintype n] [∀ i, Fintype (m i)]
     (A : Matrix n n ℝ) (B : ∀ i : V, Matrix n (m i) ℝ)
     (x₀ : V → n → ℝ) (u : ℕ → ∀ i : V, m i → ℝ) : ℕ → V → n → ℝ
@@ -113,7 +115,7 @@ theorem agentTrajectory_def [Fintype n] [∀ i, Fintype (m i)]
 lemma agentTrajectory_zero [Fintype n] [∀ i, Fintype (m i)]
     (A : Matrix n n ℝ) (B : ∀ i : V, Matrix n (m i) ℝ)
     (x₀ : V → n → ℝ) (u : ℕ → ∀ i : V, m i → ℝ) :
-    agentTrajectory A B x₀ u 0 = x₀ := rfl
+    agentTrajectory A B x₀ u 0 = x₀ := by rfl
 
 /-- One-step update of `agentTrajectory`. -/
 @[simp]
@@ -121,15 +123,16 @@ lemma agentTrajectory_succ [Fintype n] [∀ i, Fintype (m i)]
     (A : Matrix n n ℝ) (B : ∀ i : V, Matrix n (m i) ℝ)
     (x₀ : V → n → ℝ) (u : ℕ → ∀ i : V, m i → ℝ) (k : ℕ) (i : V) :
     agentTrajectory A B x₀ u (k + 1) i =
-      A *ᵥ agentTrajectory A B x₀ u k i + B i *ᵥ u k i := rfl
+      A *ᵥ agentTrajectory A B x₀ u k i + B i *ᵥ u k i := by rfl
 
 /-- Pairwise consensus: `lim_{k → ∞} (x_i(k) - x_j(k)) = 0` for all agents `i, j : V`. -/
+@[expose, nolint defsWithUnderscore]
 def AchievesConsensus (x : ℕ → V → n → ℝ) : Prop :=
   ∀ i j : V, Tendsto (fun k ↦ x k i - x k j) atTop (𝓝 0)
 
 /-- Definitional unfolding of `AchievesConsensus`. -/
 theorem achievesConsensus_def (x : ℕ → V → n → ℝ) :
-    AchievesConsensus x = ∀ i j : V, Tendsto (fun k ↦ x k i - x k j) atTop (𝓝 0) := rfl
+    AchievesConsensus x = ∀ i j : V, Tendsto (fun k ↦ x k i - x k j) atTop (𝓝 0) := by rfl
 
 /-- Characterization of `AchievesConsensus` in terms of Euclidean `ℓ²` norms when `n` is finite. -/
 theorem achievesConsensus_iff_tendsto_norm [Fintype n] (x : ℕ → V → n → ℝ) :
@@ -178,6 +181,7 @@ variable {V n : Type*} {m : V → Type*}
 
 /-- Stage consensus cost at step `k`:
 `∑_{i} ∑_{j ∈ N_i} (x_i(k) - x_j(k))ᵀ Q (x_i(k) - x_j(k)) + ∑_i u_i(k)ᵀ R_i u_i(k)`. -/
+@[nolint defsWithUnderscore]
 def consensusStageCost [Fintype V] [Fintype n] [∀ i, Fintype (m i)]
     (G : Digraph V) [DecidableRel G.Adj]
     (Q : Matrix n n ℝ) (R : ∀ i : V, Matrix (m i) (m i) ℝ)
@@ -194,7 +198,7 @@ theorem consensusStageCost_def [Fintype V] [Fintype n] [∀ i, Fintype (m i)]
     consensusStageCost G Q R x u =
       (∑ e : ErrorEdge G,
           (x e.1.1 - x e.1.2) ⬝ᵥ (Q *ᵥ (x e.1.1 - x e.1.2))) +
-        ∑ i : V, u i ⬝ᵥ (R i *ᵥ u i) := rfl
+        ∑ i : V, u i ⬝ᵥ (R i *ᵥ u i) := by rfl
 
 /-- Nested sum characterization of `consensusStageCost` matching `(x_i - x_j)ᵀ Q (x_i - x_j)` over
 `i : V` and `j ∈ N_i`. -/
@@ -220,6 +224,7 @@ theorem consensusStageCost_eq_nested_sum [Fintype V] [Fintype n]
   rw [Finset.sum_filter]
 
 /-- Infinite-horizon consensus cost `J(s, ∞)` starting at discrete time `s`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def consensusCost [Fintype V] [Fintype n] [∀ i, Fintype (m i)]
     (G : Digraph V) [DecidableRel G.Adj]
     (Q : Matrix n n ℝ) (R : ∀ i : V, Matrix (m i) (m i) ℝ)
@@ -232,7 +237,7 @@ theorem consensusCost_def [Fintype V] [Fintype n] [∀ i, Fintype (m i)]
     (Q : Matrix n n ℝ) (R : ∀ i : V, Matrix (m i) (m i) ℝ)
     (x : ℕ → V → n → ℝ) (u : ℕ → ∀ i : V, m i → ℝ) (s : ℕ) :
     consensusCost G Q R x u s =
-      ∑' k : ℕ, consensusStageCost G Q R (x (s + k)) (u (s + k)) := rfl
+      ∑' k : ℕ, consensusStageCost G Q R (x (s + k)) (u (s + k)) := by rfl
 
 /-- Nonnegativity of `consensusStageCost` when `Q ⪰ 0` and each `R_i ⪰ 0`. -/
 theorem consensusStageCost_nonneg [Fintype V] [Fintype n] [∀ i, Fintype (m i)]
@@ -255,27 +260,29 @@ section ErrorSystemLifting
 variable {V n : Type*} {m : V → Type*}
 
 /-- Stack per-agent inputs `u : ∀ i : V, m i → ℝ` into a single vector indexed by `Σ i : V, m i`. -/
+@[expose, nolint defsWithUnderscore]
 def stackInput (u : ∀ i : V, m i → ℝ) : (Σ i : V, m i) → ℝ :=
   fun p ↦ u p.1 p.2
 
 /-- Evaluative characterization of `stackInput`. -/
 @[simp]
 lemma stackInput_apply (u : ∀ i : V, m i → ℝ) (i : V) (β : m i) :
-    stackInput u ⟨i, β⟩ = u i β := rfl
+    stackInput u ⟨i, β⟩ = u i β := by rfl
 
 /-- Unstack a global input vector `U : (Σ i : V, m i) → ℝ` into per-agent components. -/
+@[expose, nolint defsWithUnderscore]
 def unstackInput (U : (Σ i : V, m i) → ℝ) (i : V) : m i → ℝ :=
   fun β ↦ U ⟨i, β⟩
 
 /-- Evaluative characterization of `unstackInput`. -/
 @[simp]
 lemma unstackInput_apply (U : (Σ i : V, m i) → ℝ) (i : V) (β : m i) :
-    unstackInput U i β = U ⟨i, β⟩ := rfl
+    unstackInput U i β = U ⟨i, β⟩ := by rfl
 
 /-- Round-trip `unstackInput (stackInput u) = u`. -/
 @[simp]
 lemma unstackInput_stackInput (u : ∀ i : V, m i → ℝ) :
-    unstackInput (stackInput u) = u := rfl
+    unstackInput (stackInput u) = u := by rfl
 
 /-- Round-trip `stackInput (unstackInput U) = U`. -/
 @[simp]
@@ -285,30 +292,32 @@ lemma stackInput_unstackInput (U : (Σ i : V, m i) → ℝ) :
 
 /-- Global neighbor-error vector `e(k)` stacking `e_{ij}(k) = x_i(k) - x_j(k)` over `ErrorEdge G`.
 -/
+@[expose, nolint defsWithUnderscore]
 def errorVector (G : Digraph V) (x : V → n → ℝ) : ErrorEdge G × n → ℝ :=
   fun p ↦ x p.1.1.1 p.2 - x p.1.1.2 p.2
 
 /-- Evaluative characterization of `errorVector`. -/
 @[simp]
 lemma errorVector_apply (G : Digraph V) (x : V → n → ℝ) (e : ErrorEdge G) (α : n) :
-    errorVector G x (e, α) = x e.1.1 α - x e.1.2 α := rfl
+    errorVector G x (e, α) = x e.1.1 α - x e.1.2 α := by rfl
 
 /-- Global error state matrix `I_{|E|} ⊗ A` (dimensionally corrected from `I_N ⊗ A`). -/
-def tildeA_err [DecidableEq V] (G : Digraph V) (A : Matrix n n ℝ) :
+@[nolint defsWithUnderscore]
+def tildeAErr [DecidableEq V] (G : Digraph V) (A : Matrix n n ℝ) :
     Matrix (ErrorEdge G × n) (ErrorEdge G × n) ℝ :=
   (1 : Matrix (ErrorEdge G) (ErrorEdge G) ℝ) ⊗ₖ A
 
-/-- Definitional formula for `tildeA_err`. -/
+/-- Definitional formula for `tildeAErr`. -/
 theorem tildeA_err_def [DecidableEq V] (G : Digraph V) (A : Matrix n n ℝ) :
-    tildeA_err G A = (1 : Matrix (ErrorEdge G) (ErrorEdge G) ℝ) ⊗ₖ A := rfl
+    tildeAErr G A = (1 : Matrix (ErrorEdge G) (ErrorEdge G) ℝ) ⊗ₖ A := by rfl
 
-/-- Blockwise action of `tildeA_err G A` on an error vector. -/
+/-- Blockwise action of `tildeAErr G A` on an error vector. -/
 @[simp]
 lemma tildeA_err_mulVec_apply [Fintype V] [DecidableEq V] [Fintype n]
     (G : Digraph V) [DecidableRel G.Adj] (A : Matrix n n ℝ)
     (v : ErrorEdge G × n → ℝ) (e : ErrorEdge G) (α : n) :
-    (tildeA_err G A *ᵥ v) (e, α) = (A *ᵥ fun β ↦ v (e, β)) α := by
-  simp only [tildeA_err, Matrix.mulVec, dotProduct, Fintype.sum_prod_type,
+    (tildeAErr G A *ᵥ v) (e, α) = (A *ᵥ fun β ↦ v (e, β)) α := by
+  simp only [tildeAErr, Matrix.mulVec, dotProduct, Fintype.sum_prod_type,
     Matrix.kronecker_apply, Matrix.one_apply]
   rw [Finset.sum_eq_single e]
   · simp
@@ -318,33 +327,35 @@ lemma tildeA_err_mulVec_apply [Fintype V] [DecidableEq V] [Fintype n]
 
 /-- Per-agent input matrix `barB_i` in the global error dynamics: `+B_i` on edges `(i, j)` and
 `-B_i` on edges `(j, i)`. -/
-def barB_agent [DecidableEq V] (G : Digraph V) (B : ∀ i : V, Matrix n (m i) ℝ) (i : V) :
+@[nolint defsWithUnderscore]
+def barBAgent [DecidableEq V] (G : Digraph V) (B : ∀ i : V, Matrix n (m i) ℝ) (i : V) :
     Matrix (ErrorEdge G × n) (m i) ℝ :=
   Matrix.of fun r β ↦
     (if r.1.1.1 = i then B i r.2 β else 0) - (if r.1.1.2 = i then B i r.2 β else 0)
 
-/-- Entrywise characterization of `barB_agent`. -/
+/-- Entrywise characterization of `barBAgent`. -/
 @[simp]
 lemma barB_agent_apply [DecidableEq V] (G : Digraph V) (B : ∀ i : V, Matrix n (m i) ℝ)
     (i : V) (e : ErrorEdge G) (α : n) (β : m i) :
-    barB_agent G B i (e, α) β =
-      (if e.1.1 = i then B i α β else 0) - (if e.1.2 = i then B i α β else 0) := rfl
+    barBAgent G B i (e, α) β =
+      (if e.1.1 = i then B i α β else 0) - (if e.1.2 = i then B i α β else 0) := by rfl
 
 /-- Stacked input matrix `barB = [barB_1 ⋯ barB_N]` in the global error dynamics. -/
+@[nolint defsWithUnderscore]
 def barB [DecidableEq V] (G : Digraph V) (B : ∀ i : V, Matrix n (m i) ℝ) :
     Matrix (ErrorEdge G × n) (Σ i : V, m i) ℝ :=
-  Matrix.of fun r p ↦ barB_agent G B p.1 r p.2
+  Matrix.of fun r p ↦ barBAgent G B p.1 r p.2
 
 /-- Entrywise characterization of `barB`. -/
 @[simp]
 lemma barB_apply [DecidableEq V] (G : Digraph V) (B : ∀ i : V, Matrix n (m i) ℝ)
     (e : ErrorEdge G) (α : n) (i : V) (β : m i) :
-    barB G B (e, α) ⟨i, β⟩ = barB_agent G B i (e, α) β := rfl
+    barB G B (e, α) ⟨i, β⟩ = barBAgent G B i (e, α) β := by rfl
 
-/-- Action of `barB` on a stacked input vector equals the sum of per-agent actions `barB_agent`. -/
+/-- Action of `barB` on a stacked input vector equals the sum of per-agent actions `barBAgent`. -/
 theorem barB_mulVec_stackInput [Fintype V] [DecidableEq V] [∀ i, Fintype (m i)]
     (G : Digraph V) (B : ∀ i : V, Matrix n (m i) ℝ) (u : ∀ i : V, m i → ℝ) :
-    barB G B *ᵥ stackInput u = ∑ i : V, barB_agent G B i *ᵥ u i := by
+    barB G B *ᵥ stackInput u = ∑ i : V, barBAgent G B i *ᵥ u i := by
   ext ⟨e, α⟩
   simp [Matrix.mulVec, dotProduct, Fintype.sum_sigma]
 
@@ -355,7 +366,7 @@ theorem barB_mulVec_stackInput_apply [Fintype V] [DecidableEq V] [∀ i, Fintype
     (barB G B *ᵥ stackInput u) (e, α) =
       (B e.1.1 *ᵥ u e.1.1) α - (B e.1.2 *ᵥ u e.1.2) α := by
   rw [barB_mulVec_stackInput, Finset.sum_apply]
-  have hterm : ∀ i : V, (barB_agent G B i *ᵥ u i) (e, α) =
+  have hterm : ∀ i : V, (barBAgent G B i *ᵥ u i) (e, α) =
       (if e.1.1 = i then (B i *ᵥ u i) α else 0) -
         (if e.1.2 = i then (B i *ᵥ u i) α else 0) := fun i ↦ by
     simp only [Matrix.mulVec, dotProduct, barB_agent_apply]
@@ -363,14 +374,14 @@ theorem barB_mulVec_stackInput_apply [Fintype V] [DecidableEq V] [∀ i, Fintype
   simp_rw [hterm, Finset.sum_sub_distrib]
   simp
 
-/-- Global error trajectory coincides with `Matrix.controlTrajectory tildeA_err barB`. -/
+/-- Global error trajectory coincides with `Matrix.controlTrajectory tildeAErr barB`. -/
 theorem errorVector_agentTrajectory_eq_controlTrajectory
     [Fintype V] [DecidableEq V] (G : Digraph V) [DecidableRel G.Adj]
     [Fintype n] [∀ i, Fintype (m i)]
     (A : Matrix n n ℝ) (B : ∀ i : V, Matrix n (m i) ℝ)
     (x₀ : V → n → ℝ) (u : ℕ → ∀ i : V, m i → ℝ) (k : ℕ) :
     errorVector G (agentTrajectory A B x₀ u k) =
-      Matrix.controlTrajectory (tildeA_err G A) (barB G B)
+      Matrix.controlTrajectory (tildeAErr G A) (barB G B)
         (errorVector G x₀) (fun j ↦ stackInput (u j)) k := by
   induction k with
   | zero => rfl
@@ -378,7 +389,7 @@ theorem errorVector_agentTrajectory_eq_controlTrajectory
     ext ⟨e, α⟩
     rw [Matrix.controlTrajectory_succ, ← ih]
     change errorVector G (agentTrajectory A B x₀ u (k + 1)) (e, α) =
-      (tildeA_err G A *ᵥ errorVector G (agentTrajectory A B x₀ u k)) (e, α) +
+      (tildeAErr G A *ᵥ errorVector G (agentTrajectory A B x₀ u k)) (e, α) +
         (barB G B *ᵥ stackInput (u k)) (e, α)
     rw [tildeA_err_mulVec_apply, barB_mulVec_stackInput_apply, errorVector_apply,
       agentTrajectory_succ, agentTrajectory_succ]
@@ -387,52 +398,54 @@ theorem errorVector_agentTrajectory_eq_controlTrajectory
     ring
 
 /-- Block-diagonal state weight `tildeQ = I_{|E|} ⊗ Q` for the error-form LQR cost. -/
-def tildeQ_err [DecidableEq V] (G : Digraph V) (Q : Matrix n n ℝ) :
+@[nolint defsWithUnderscore]
+def tildeQErr [DecidableEq V] (G : Digraph V) (Q : Matrix n n ℝ) :
     Matrix (ErrorEdge G × n) (ErrorEdge G × n) ℝ :=
   (1 : Matrix (ErrorEdge G) (ErrorEdge G) ℝ) ⊗ₖ Q
 
-/-- Definitional formula for `tildeQ_err`. -/
+/-- Definitional formula for `tildeQErr`. -/
 theorem tildeQ_err_def [DecidableEq V] (G : Digraph V) (Q : Matrix n n ℝ) :
-    tildeQ_err G Q = (1 : Matrix (ErrorEdge G) (ErrorEdge G) ℝ) ⊗ₖ Q := rfl
+    tildeQErr G Q = (1 : Matrix (ErrorEdge G) (ErrorEdge G) ℝ) ⊗ₖ Q := by rfl
 
-/-- Positivity preservation for `tildeQ_err`. -/
+/-- Positivity preservation for `tildeQErr`. -/
 theorem posSemidef_tildeQ_err [Finite V] [DecidableEq V] (G : Digraph V) [Finite n]
-    {Q : Matrix n n ℝ} (hQ : Q.PosSemidef) : (tildeQ_err G Q).PosSemidef := by
+    {Q : Matrix n n ℝ} (hQ : Q.PosSemidef) : (tildeQErr G Q).PosSemidef := by
   classical
   have := Fintype.ofFinite V
   have := Fintype.ofFinite n
   rw [tildeQ_err_def]
   exact PosDef.one.posSemidef.kronecker hQ
 
-/-- Strict positivity preservation for `tildeQ_err`. -/
+/-- Strict positivity preservation for `tildeQErr`. -/
 theorem posDef_tildeQ_err [Finite V] [DecidableEq V] (G : Digraph V) [Finite n]
-    {Q : Matrix n n ℝ} (hQ : Q.PosDef) : (tildeQ_err G Q).PosDef := by
+    {Q : Matrix n n ℝ} (hQ : Q.PosDef) : (tildeQErr G Q).PosDef := by
   classical
   have := Fintype.ofFinite V
   have := Fintype.ofFinite n
   rw [tildeQ_err_def]
   exact PosDef.one.kronecker hQ
 
-/-- Block-diagonal input weight matrix `R_diag = blockDiagonal' R`. -/
-def R_diag [DecidableEq V] (R : ∀ i : V, Matrix (m i) (m i) ℝ) :
+/-- Block-diagonal input weight matrix `rDiag = blockDiagonal' R`. -/
+@[nolint defsWithUnderscore]
+def rDiag [DecidableEq V] (R : ∀ i : V, Matrix (m i) (m i) ℝ) :
     Matrix (Σ i : V, m i) (Σ i : V, m i) ℝ :=
   Matrix.blockDiagonal' R
 
-/-- Definitional formula for `R_diag`. -/
+/-- Definitional formula for `rDiag`. -/
 theorem R_diag_def [DecidableEq V] (R : ∀ i : V, Matrix (m i) (m i) ℝ) :
-    R_diag R = Matrix.blockDiagonal' R := rfl
+    rDiag R = Matrix.blockDiagonal' R := by rfl
 
-/-- Entrywise characterization of `R_diag`. -/
+/-- Entrywise characterization of `rDiag`. -/
 @[simp]
 lemma R_diag_apply [DecidableEq V] (R : ∀ i : V, Matrix (m i) (m i) ℝ)
     (i j : V) (α : m i) (β : m j) :
-    R_diag R ⟨i, α⟩ ⟨j, β⟩ = Matrix.blockDiagonal' R ⟨i, α⟩ ⟨j, β⟩ := rfl
+    rDiag R ⟨i, α⟩ ⟨j, β⟩ = Matrix.blockDiagonal' R ⟨i, α⟩ ⟨j, β⟩ := by rfl
 
-/-- Quadratic-form expansion for the block-diagonal weight `R_diag R`. -/
+/-- Quadratic-form expansion for the block-diagonal weight `rDiag R`. -/
 theorem dotProduct_R_diag_mulVec [Fintype V] [DecidableEq V] [∀ i, Fintype (m i)]
     (R : ∀ i : V, Matrix (m i) (m i) ℝ) (U : (Σ i : V, m i) → ℝ) :
-    U ⬝ᵥ (R_diag R *ᵥ U) = ∑ i : V, unstackInput U i ⬝ᵥ (R i *ᵥ unstackInput U i) := by
-  simp only [R_diag, dotProduct, Matrix.mulVec, Fintype.sum_sigma, Matrix.blockDiagonal'_apply]
+    U ⬝ᵥ (rDiag R *ᵥ U) = ∑ i : V, unstackInput U i ⬝ᵥ (R i *ᵥ unstackInput U i) := by
+  simp only [rDiag, dotProduct, Matrix.mulVec, Fintype.sum_sigma, Matrix.blockDiagonal'_apply]
   refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun α _ ↦ ?_
   congr 1
   rw [Finset.sum_eq_single i]
@@ -441,13 +454,13 @@ theorem dotProduct_R_diag_mulVec [Fintype V] [DecidableEq V] [∀ i, Fintype (m 
     simp [hji.symm]
   · intro hi; exact absurd (Finset.mem_univ i) hi
 
-/-- Positive definiteness of `R_diag R` when each `R i` is positive definite. -/
+/-- Positive definiteness of `rDiag R` when each `R i` is positive definite. -/
 theorem posDef_R_diag [Finite V] [DecidableEq V] [∀ i, Finite (m i)]
     {R : ∀ i : V, Matrix (m i) (m i) ℝ} (hR : ∀ i, (R i).PosDef) :
-    (R_diag R).PosDef := by
+    (rDiag R).PosDef := by
   have := Fintype.ofFinite V
   have : ∀ i, Fintype (m i) := fun i ↦ Fintype.ofFinite (m i)
-  have hsymm : (R_diag R).IsHermitian := by
+  have hsymm : (rDiag R).IsHermitian := by
     rw [Matrix.isHermitian_iff_isSymm, Matrix.IsSymm]
     ext ⟨i, α⟩ ⟨j, β⟩
     simp only [Matrix.transpose_apply, R_diag_apply, Matrix.blockDiagonal'_apply]
@@ -469,19 +482,19 @@ theorem posDef_R_diag [Finite V] [DecidableEq V] [∀ i, Finite (m i)]
   · simpa only [star_trivial] using (hR i₀).dotProduct_mulVec_pos hi₀
 
 /-- Equivalence between `consensusStageCost` and the lifted error-form LQR stage cost
-`eᵀ tildeQ e + uᵀ R u` (`\eqref{cost-function-error}`). -/
+`eᵀ tildeQ e + uᵀ R u` (Eq. (8)). -/
 theorem consensusStageCost_eq_error_lqrStageCost
     [Fintype V] [DecidableEq V] [Fintype n] [∀ i, Fintype (m i)]
     (G : Digraph V) [DecidableRel G.Adj]
     (Q : Matrix n n ℝ) (R : ∀ i : V, Matrix (m i) (m i) ℝ)
     (x : V → n → ℝ) (u : ∀ i : V, m i → ℝ) :
     consensusStageCost G Q R x u =
-      errorVector G x ⬝ᵥ (tildeQ_err G Q *ᵥ errorVector G x) +
-        stackInput u ⬝ᵥ (R_diag R *ᵥ stackInput u) := by
+      errorVector G x ⬝ᵥ (tildeQErr G Q *ᵥ errorVector G x) +
+        stackInput u ⬝ᵥ (rDiag R *ᵥ stackInput u) := by
   rw [consensusStageCost_def, dotProduct_R_diag_mulVec]
   simp only [unstackInput_stackInput]
   congr 1
-  simp only [dotProduct, Matrix.mulVec, tildeQ_err, Matrix.kronecker_apply, Matrix.one_apply,
+  simp only [dotProduct, Matrix.mulVec, tildeQErr, Matrix.kronecker_apply, Matrix.one_apply,
     Fintype.sum_prod_type]
   refine Finset.sum_congr rfl fun e _ ↦ Finset.sum_congr rfl fun α _ ↦ ?_
   congr 1
@@ -493,6 +506,7 @@ theorem consensusStageCost_eq_error_lqrStageCost
 
 /-- Extract the `i`-th agent's feedback block `K_{ei} = [0 ⋯ I ⋯ 0] K_e` from a global
 feedback matrix `K_e`. -/
+@[nolint defsWithUnderscore]
 def errFeedbackBlock {row : V → Type*} {col : Type*}
     (Ke : Matrix (Σ i : V, row i) col ℝ) (i : V) : Matrix (row i) col ℝ :=
   Matrix.of fun β c ↦ Ke ⟨i, β⟩ c
@@ -501,7 +515,7 @@ def errFeedbackBlock {row : V → Type*} {col : Type*}
 @[simp]
 lemma errFeedbackBlock_apply {row : V → Type*} {col : Type*}
     (Ke : Matrix (Σ i : V, row i) col ℝ) (i : V) (β : row i) (c : col) :
-    errFeedbackBlock Ke i β c = Ke ⟨i, β⟩ c := rfl
+    errFeedbackBlock Ke i β c = Ke ⟨i, β⟩ c := by rfl
 
 /-- Unstacking `Ke *ᵥ v` gives per-agent multiplication `errFeedbackBlock Ke i *ᵥ v`. -/
 theorem unstackInput_mulVec {col : Type*} [Fintype col]
@@ -510,11 +524,11 @@ theorem unstackInput_mulVec {col : Type*} [Fintype col]
   ext β
   simp [unstackInput, Matrix.mulVec, dotProduct]
 
-/-- Block-diagonal Gram identity `Kᵀ R_diag R K = ∑ i, Kᵢᵀ Rᵢ Kᵢ`. -/
+/-- Block-diagonal Gram identity `Kᵀ rDiag R K = ∑ i, Kᵢᵀ Rᵢ Kᵢ`. -/
 theorem transpose_mul_R_diag_mul [Fintype V] [DecidableEq V] [∀ i, Fintype (m i)]
     {col : Type*} (R : ∀ i : V, Matrix (m i) (m i) ℝ)
     (Ke : Matrix (Σ i : V, m i) col ℝ) :
-    Keᵀ * R_diag R * Ke = ∑ i : V, (errFeedbackBlock Ke i)ᵀ * R i * errFeedbackBlock Ke i := by
+    Keᵀ * rDiag R * Ke = ∑ i : V, (errFeedbackBlock Ke i)ᵀ * R i * errFeedbackBlock Ke i := by
   ext c₁ c₂
   simp only [Matrix.mul_apply, Matrix.transpose_apply, R_diag_apply, Matrix.blockDiagonal'_apply,
     errFeedbackBlock_apply, Matrix.sum_apply, Fintype.sum_sigma]
@@ -525,16 +539,17 @@ theorem transpose_mul_R_diag_mul [Fintype V] [DecidableEq V] [∀ i, Fintype (m 
   · intro j _ hji; simp [hji]
   · intro hi; exact absurd (Finset.mem_univ i) hi
 
-/-- Decomposition `barB * K_e = ∑ i, barB_agent i * K_{ei}`. -/
+/-- Decomposition `barB * K_e = ∑ i, barBAgent i * K_{ei}`. -/
 theorem barB_mul_eq_sum [Fintype V] [DecidableEq V] [∀ i, Fintype (m i)]
     {col : Type*} (G : Digraph V) (B : ∀ i : V, Matrix n (m i) ℝ)
     (Ke : Matrix (Σ i : V, m i) col ℝ) :
-    barB G B * Ke = ∑ i : V, barB_agent G B i * errFeedbackBlock Ke i := by
+    barB G B * Ke = ∑ i : V, barBAgent G B i * errFeedbackBlock Ke i := by
   ext ⟨e, α⟩ c
   simp [Matrix.mul_apply, Fintype.sum_sigma, Matrix.sum_apply]
 
 /-- Canonical neighbor-error measurement matrix `H_i` selecting the neighbor-error blocks
 `(e_{ij})_{j ∈ N_i}` of agent `i`. -/
+@[nolint defsWithUnderscore]
 def neighborErrorMeas [DecidableEq V] [DecidableEq n] (G : Digraph V) (i : V) :
     Matrix ({ j : V // G.Adj j i } × n) (ErrorEdge G × n) ℝ :=
   Matrix.of fun r c ↦
@@ -568,27 +583,29 @@ section StateSystemLifting
 variable {V n : Type*} {m : V → Type*}
 
 /-- Stack per-agent states `x : V → n → ℝ` into a global state vector `X : V × n → ℝ`. -/
+@[expose, nolint defsWithUnderscore]
 def stackState (x : V → n → ℝ) : V × n → ℝ :=
   fun p ↦ x p.1 p.2
 
 /-- Evaluative characterization of `stackState`. -/
 @[simp]
 lemma stackState_apply (x : V → n → ℝ) (i : V) (α : n) :
-    stackState x (i, α) = x i α := rfl
+    stackState x (i, α) = x i α := by rfl
 
 /-- Unstack a global state vector `X : V × n → ℝ` into per-agent states `V → n → ℝ`. -/
+@[expose, nolint defsWithUnderscore]
 def unstackState (X : V × n → ℝ) (i : V) : n → ℝ :=
   fun α ↦ X (i, α)
 
 /-- Evaluative characterization of `unstackState`. -/
 @[simp]
 lemma unstackState_apply (X : V × n → ℝ) (i : V) (α : n) :
-    unstackState X i α = X (i, α) := rfl
+    unstackState X i α = X (i, α) := by rfl
 
 /-- Round-trip `unstackState (stackState x) = x`. -/
 @[simp]
 lemma unstackState_stackState (x : V → n → ℝ) :
-    unstackState (stackState x) = x := rfl
+    unstackState (stackState x) = x := by rfl
 
 /-- Round-trip `stackState (unstackState X) = X`. -/
 @[simp]
@@ -596,20 +613,21 @@ lemma stackState_unstackState (X : V × n → ℝ) :
     stackState (unstackState X) = X := by
   ext ⟨i, α⟩; rfl
 
-/-- Global state matrix `tildeA = I_N ⊗ A` (`\eqref{compact-system-homogeneous-1}`). -/
-def tildeA_state [DecidableEq V] (A : Matrix n n ℝ) : Matrix (V × n) (V × n) ℝ :=
+/-- Global state matrix `tildeA = I_N ⊗ A` (Eq. (31)). -/
+@[nolint defsWithUnderscore]
+def tildeAState [DecidableEq V] (A : Matrix n n ℝ) : Matrix (V × n) (V × n) ℝ :=
   (1 : Matrix V V ℝ) ⊗ₖ A
 
-/-- Definitional formula for `tildeA_state`. -/
+/-- Definitional formula for `tildeAState`. -/
 theorem tildeA_state_def [DecidableEq V] (A : Matrix n n ℝ) :
-    tildeA_state (V := V) A = (1 : Matrix V V ℝ) ⊗ₖ A := rfl
+    tildeAState (V := V) A = (1 : Matrix V V ℝ) ⊗ₖ A := by rfl
 
-/-- Blockwise action of `tildeA_state` on `X : V × n → ℝ`. -/
+/-- Blockwise action of `tildeAState` on `X : V × n → ℝ`. -/
 @[simp]
 lemma tildeA_state_mulVec_apply [Fintype V] [DecidableEq V] [Fintype n]
     (A : Matrix n n ℝ) (X : V × n → ℝ) (i : V) (α : n) :
-    (tildeA_state A *ᵥ X) (i, α) = (A *ᵥ unstackState X i) α := by
-  simp only [tildeA_state, Matrix.mulVec, dotProduct, Fintype.sum_prod_type,
+    (tildeAState A *ᵥ X) (i, α) = (A *ᵥ unstackState X i) α := by
+  simp only [tildeAState, Matrix.mulVec, dotProduct, Fintype.sum_prod_type,
     Matrix.kronecker_apply, Matrix.one_apply, unstackState]
   rw [Finset.sum_eq_single i]
   · simp
@@ -618,32 +636,33 @@ lemma tildeA_state_mulVec_apply [Fintype V] [DecidableEq V] [Fintype n]
   · intro hi; exact absurd (Finset.mem_univ i) hi
 
 /-- Per-agent input column block `tildeB_i = [0 ⋯ B_iᵀ ⋯ 0]ᵀ`. -/
-def tildeB_agent [DecidableEq V] (B : ∀ i : V, Matrix n (m i) ℝ) (i : V) :
+@[nolint defsWithUnderscore]
+def tildeBAgent [DecidableEq V] (B : ∀ i : V, Matrix n (m i) ℝ) (i : V) :
     Matrix (V × n) (m i) ℝ :=
   Matrix.of fun r β ↦ if r.1 = i then B i r.2 β else 0
 
-/-- Entrywise characterization of `tildeB_agent`. -/
+/-- Entrywise characterization of `tildeBAgent`. -/
 @[simp]
 lemma tildeB_agent_apply [DecidableEq V] (B : ∀ i : V, Matrix n (m i) ℝ)
     (i j : V) (α : n) (β : m i) :
-    tildeB_agent B i (j, α) β = if j = i then B i α β else 0 := rfl
+    tildeBAgent B i (j, α) β = if j = i then B i α β else 0 := by rfl
 
-/-- Global input matrix `tildeB = blockDiag(B_1, ..., B_N)`
-(`\eqref{compact-system-homogeneous-1}`). -/
+/-- Global input matrix `tildeB = blockDiag(B_1, ..., B_N)` (Eq. (31)). -/
+@[nolint defsWithUnderscore]
 def tildeB [DecidableEq V] (B : ∀ i : V, Matrix n (m i) ℝ) :
     Matrix (V × n) (Σ i : V, m i) ℝ :=
-  Matrix.of fun r p ↦ tildeB_agent B p.1 r p.2
+  Matrix.of fun r p ↦ tildeBAgent B p.1 r p.2
 
 /-- Entrywise characterization of `tildeB`. -/
 @[simp]
 lemma tildeB_apply [DecidableEq V] (B : ∀ i : V, Matrix n (m i) ℝ)
     (j : V) (α : n) (i : V) (β : m i) :
-    tildeB B (j, α) ⟨i, β⟩ = tildeB_agent B i (j, α) β := rfl
+    tildeB B (j, α) ⟨i, β⟩ = tildeBAgent B i (j, α) β := by rfl
 
-/-- Action of `tildeB` on stacked inputs decomposes as `∑ i, tildeB_agent i *ᵥ u_i`. -/
+/-- Action of `tildeB` on stacked inputs decomposes as `∑ i, tildeBAgent i *ᵥ u_i`. -/
 theorem tildeB_mulVec_stackInput [Fintype V] [DecidableEq V] [∀ i, Fintype (m i)]
     (B : ∀ i : V, Matrix n (m i) ℝ) (u : ∀ i : V, m i → ℝ) :
-    tildeB B *ᵥ stackInput u = ∑ i : V, tildeB_agent B i *ᵥ u i := by
+    tildeB B *ᵥ stackInput u = ∑ i : V, tildeBAgent B i *ᵥ u i := by
   ext ⟨j, α⟩
   simp [Matrix.mulVec, dotProduct, Fintype.sum_sigma]
 
@@ -653,21 +672,21 @@ lemma tildeB_mulVec_stackInput_apply [Fintype V] [DecidableEq V] [∀ i, Fintype
     (B : ∀ i : V, Matrix n (m i) ℝ) (u : ∀ i : V, m i → ℝ) (j : V) (α : n) :
     (tildeB B *ᵥ stackInput u) (j, α) = (B j *ᵥ u j) α := by
   rw [tildeB_mulVec_stackInput, Finset.sum_apply]
-  have hterm : ∀ i : V, (tildeB_agent B i *ᵥ u i) (j, α) =
+  have hterm : ∀ i : V, (tildeBAgent B i *ᵥ u i) (j, α) =
       if j = i then (B i *ᵥ u i) α else 0 := fun i ↦ by
     simp only [Matrix.mulVec, dotProduct, tildeB_agent_apply]
     split_ifs <;> simp
   simp_rw [hterm]
   simp
 
-/-- Global stacked-state trajectory coincides with `Matrix.controlTrajectory tildeA_state tildeB`.
+/-- Global stacked-state trajectory coincides with `Matrix.controlTrajectory tildeAState tildeB`.
 -/
 theorem stackState_agentTrajectory_eq_controlTrajectory
     [Fintype V] [DecidableEq V] [Fintype n] [∀ i, Fintype (m i)]
     (A : Matrix n n ℝ) (B : ∀ i : V, Matrix n (m i) ℝ)
     (x₀ : V → n → ℝ) (u : ℕ → ∀ i : V, m i → ℝ) (k : ℕ) :
     stackState (agentTrajectory A B x₀ u k) =
-      Matrix.controlTrajectory (tildeA_state A) (tildeB B)
+      Matrix.controlTrajectory (tildeAState A) (tildeB B)
         (stackState x₀) (fun j ↦ stackInput (u j)) k := by
   induction k with
   | zero => rfl
@@ -675,22 +694,23 @@ theorem stackState_agentTrajectory_eq_controlTrajectory
     ext ⟨j, α⟩
     rw [Matrix.controlTrajectory_succ, ← ih]
     change stackState (agentTrajectory A B x₀ u (k + 1)) (j, α) =
-      (tildeA_state A *ᵥ stackState (agentTrajectory A B x₀ u k)) (j, α) +
+      (tildeAState A *ᵥ stackState (agentTrajectory A B x₀ u k)) (j, α) +
         (tildeB B *ᵥ stackInput (u k)) (j, α)
     rw [tildeA_state_mulVec_apply, tildeB_mulVec_stackInput_apply, stackState_apply,
       agentTrajectory_succ]
     simp [unstackState_stackState]
 
-/-- Decomposition `tildeB * K = ∑ i, tildeB_agent i * K_i`. -/
+/-- Decomposition `tildeB * K = ∑ i, tildeBAgent i * K_i`. -/
 theorem tildeB_mul_eq_sum [Fintype V] [DecidableEq V] [∀ i, Fintype (m i)]
     {col : Type*} (B : ∀ i : V, Matrix n (m i) ℝ)
     (K : Matrix (Σ i : V, m i) col ℝ) :
-    tildeB B * K = ∑ i : V, tildeB_agent B i * errFeedbackBlock K i := by
+    tildeB B * K = ∑ i : V, tildeBAgent B i * errFeedbackBlock K i := by
   ext ⟨j, α⟩ c
   simp [Matrix.mul_apply, Fintype.sum_sigma, Matrix.sum_apply]
 
 /-- Canonical neighbor-state measurement matrix `C_i` selecting `x_i` and all `x_j` with `j ∈ N_i`.
 -/
+@[expose, nolint defsWithUnderscore]
 def neighborStateMeas [DecidableEq V] [DecidableEq n] (G : Digraph V) (i : V) :
     Matrix ({ j : V // j = i ∨ G.Adj j i } × n) (V × n) ℝ :=
   Matrix.of fun r c ↦ if c.1 = r.1.1 ∧ r.2 = c.2 then 1 else 0
@@ -714,14 +734,15 @@ lemma neighborStateMeas_mulVec_apply [Fintype V] [DecidableEq V]
   · intro hmem; exact absurd (Finset.mem_univ _) hmem
 
 /-- The Section 3.3 block cost matrix `mathcalQ = L_{K_N} ⊗ Q`, with diagonal blocks `(N - 1) Q`
-and off-diagonal blocks `-Q` (`\eqref{cost-function-special-case}`). -/
+and off-diagonal blocks `-Q` (Eq. (32)). -/
+@[nolint defsWithUnderscore]
 def completeLaplacianCost [Fintype V] [DecidableEq V] (Q : Matrix n n ℝ) :
     Matrix (V × n) (V × n) ℝ :=
   ((⊤ : SimpleGraph V).lapMatrix ℝ) ⊗ₖ Q
 
 /-- Definitional formula for `completeLaplacianCost`. -/
 theorem completeLaplacianCost_def [Fintype V] [DecidableEq V] (Q : Matrix n n ℝ) :
-    completeLaplacianCost (V := V) Q = ((⊤ : SimpleGraph V).lapMatrix ℝ) ⊗ₖ Q := rfl
+    completeLaplacianCost (V := V) Q = ((⊤ : SimpleGraph V).lapMatrix ℝ) ⊗ₖ Q := by rfl
 
 /-- Diagonal and off-diagonal block entries of `completeLaplacianCost Q`. -/
 theorem completeLaplacianCost_apply [Fintype V] [DecidableEq V] (Q : Matrix n n ℝ)
@@ -745,17 +766,19 @@ theorem posSemidef_completeLaplacianCost [Fintype V] [DecidableEq V] [Finite n]
   exact (SimpleGraph.posSemidef_lapMatrix (R := ℝ) (⊤ : SimpleGraph V)).kronecker hQ
 
 /-- Exact unweighted 0-1 in-adjacency matrix of `G` with `A₀ i j = 1` iff `G.Adj j i`. -/
+@[nolint defsWithUnderscore]
 def unweightedAdj (G : Digraph V) [DecidableRel G.Adj] : Matrix V V ℝ :=
   Matrix.of fun i j ↦ if G.Adj j i then 1 else 0
 
 /-- Entrywise characterization of `unweightedAdj`. -/
 @[simp]
 lemma unweightedAdj_apply (G : Digraph V) [DecidableRel G.Adj] (i j : V) :
-    unweightedAdj G i j = if G.Adj j i then 1 else 0 := rfl
+    unweightedAdj G i j = if G.Adj j i then 1 else 0 := by rfl
 
 /-- Exact symmetrized graph-Laplacian state-cost matrix
 `(diagonal (outWeight + inWeight) - (A₀ + A₀ᵀ)) ⊗ Q` matching
 `∑ i, ∑ j ∈ N_i, (x_i - x_j)ᵀ Q (x_i - x_j)`. -/
+@[nolint defsWithUnderscore]
 def unweightedGraphStateCost [Fintype V] [DecidableEq V] (G : Digraph V) [DecidableRel G.Adj]
     (Q : Matrix n n ℝ) : Matrix (V × n) (V × n) ℝ :=
   (Matrix.diagonal ((unweightedAdj G).outWeight + (unweightedAdj G).inWeight) -
@@ -766,11 +789,11 @@ theorem unweightedGraphStateCost_def [Fintype V] [DecidableEq V] (G : Digraph V)
     [DecidableRel G.Adj] (Q : Matrix n n ℝ) :
     unweightedGraphStateCost G Q =
       (Matrix.diagonal ((unweightedAdj G).outWeight + (unweightedAdj G).inWeight) -
-        (unweightedAdj G + (unweightedAdj G)ᵀ)) ⊗ₖ Q := rfl
+        (unweightedAdj G + (unweightedAdj G)ᵀ)) ⊗ₖ Q := by rfl
 
 /-- On the complete loopless digraph, `unweightedGraphStateCost` equals
 `2 • completeLaplacianCost Q`, showing the factor-of-2 discrepancy with
-`\eqref{cost-function-special-case}`. -/
+Eq. (32). -/
 theorem unweightedGraphStateCost_complete_loopless [Fintype V] [DecidableEq V]
     (Q : Matrix n n ℝ) (G : Digraph V) [DecidableRel G.Adj]
     (hG : ∀ i j : V, G.Adj j i ↔ i ≠ j) :
@@ -809,7 +832,7 @@ theorem unweightedGraphStateCost_complete_loopless [Fintype V] [DecidableEq V]
       smul_eq_mul]
     ring
 
-/-- Exact quadratic-form identity: the neighbor-error state cost in `\eqref{cost-function}`
+/-- Exact quadratic-form identity: the neighbor-error state cost in Eq. (2)
 equals `Xᵀ unweightedGraphStateCost(G, Q) X` whenever `Q` is symmetric. -/
 theorem sum_neighbor_error_quad_eq_unweightedGraphStateCost
     [Fintype V] [DecidableEq V] [Fintype n] (G : Digraph V) [DecidableRel G.Adj]
@@ -897,6 +920,31 @@ theorem sum_neighbor_error_quad_eq_unweightedGraphStateCost
       rw [hQ_comm (x j) (x i)]
     simp_rw [hswap, two_mul]
   rw [hlhs, hrhs, hrhs_expand]
+
+/-- `unweightedGraphStateCost G Q` is positive semidefinite whenever `Q` is positive semidefinite.
+-/
+theorem posSemidef_unweightedGraphStateCost [Fintype V] [DecidableEq V] (G : Digraph V)
+    [DecidableRel G.Adj] [Finite n] {Q : Matrix n n ℝ} (hQ : Q.PosSemidef) :
+    (unweightedGraphStateCost G Q).PosSemidef := by
+  have := Fintype.ofFinite n
+  have hQsymm : Q.IsSymm := hQ.isHermitian
+  have hsymm : (unweightedGraphStateCost G Q).IsHermitian := by
+    rw [Matrix.isHermitian_iff_isSymm, Matrix.IsSymm]
+    ext ⟨i, α⟩ ⟨j, β⟩
+    simp only [Matrix.transpose_apply, unweightedGraphStateCost_def, Matrix.kronecker_apply,
+      Matrix.sub_apply, Matrix.diagonal_apply, Pi.add_apply, Matrix.add_apply]
+    by_cases hij : i = j
+    · subst hij; simp [hQsymm.apply β α]
+    · simp only [hij, Ne.symm hij, ↓reduceIte, zero_sub]
+      rw [hQsymm.apply β α, add_comm (unweightedAdj G j i)]
+  refine Matrix.PosSemidef.of_dotProduct_mulVec_nonneg hsymm fun X ↦ ?_
+  simp only [star_trivial]
+  have hid := sum_neighbor_error_quad_eq_unweightedGraphStateCost G hQsymm (unstackState X)
+  rw [stackState_unstackState] at hid
+  rw [← hid]
+  refine Finset.sum_nonneg fun i _ ↦ Finset.sum_nonneg fun j _ ↦ ?_
+  simpa only [star_trivial] using
+    hQ.dotProduct_mulVec_nonneg (unstackState X i - unstackState X j)
 
 end StateSystemLifting
 

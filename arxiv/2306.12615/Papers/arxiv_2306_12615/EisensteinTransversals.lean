@@ -30,7 +30,8 @@ reduction `modThree` with unit rigidity, and Hermite Normal Form canonical resid
 * `Papers.arxiv_2306_12615.EisensteinInt.equivOmegaNegThree`,
   `Papers.arxiv_2306_12615.EisensteinInt.instEuclideanDomain`,
   `Papers.arxiv_2306_12615.EisensteinInt.unitFinset`,
-  `Papers.arxiv_2306_12615.EisensteinInt.mem_unitFinset_iff_isUnit`: ring isomorphism to
+  `Papers.arxiv_2306_12615.EisensteinInt.mem_unitFinset_iff_isUnit`,
+  `Papers.arxiv_2306_12615.EisensteinInt.isUnit_iff_eq_six_units`: ring isomorphism to
   `QuadraticAlgebra.OmegaOrder 1 (-3)`, Euclidean domain structure, and classification of the six
   units of $\mathbb{Z}[\omega]$.
 * `Papers.arxiv_2306_12615.EisensteinInt.IsSectorRep`,
@@ -52,10 +53,10 @@ reduction `modThree` with unit rigidity, and Hermite Normal Form canonical resid
 
 * Section 1 (Example 1.1, lines 168–254): Euclidean domain structure, six units, and canonical
   sector representatives -> `EisensteinInt.instEuclideanDomain`, `EisensteinInt.unitFinset`,
-  `EisensteinInt.IsSectorRep`, `EisensteinInt.sectorRep`,
+  `EisensteinInt.isUnit_iff_eq_six_units`, `EisensteinInt.IsSectorRep`, `EisensteinInt.sectorRep`,
   `EisensteinInt.existsUnique_unit_mul_sectorRep`, `EisensteinInt.IsCanonicalResidue`,
   `EisensteinInt.canonicalResidue`.
-* Subsection 2.2 (`\label{equation: Mod 3 Map}`, lines 808–816): `EisensteinInt.IsModThreeRep`,
+* Subsection 2.2 (Eq. (2.16), lines 808–816): `EisensteinInt.IsModThreeRep`,
   `EisensteinInt.modThree`.
 
 ## Formalization Notes
@@ -63,7 +64,7 @@ reduction `modThree` with unit rigidity, and Hermite Normal Form canonical resid
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2306_12615
 
@@ -72,6 +73,7 @@ open _root_.EisensteinInt
 
 /-! ### Euclidean domain, units, and canonical sector transversal -/
 /-- Ring isomorphism $\mathbb{Z}[\omega] \simeq \mathbb{Z}[\omega_{-3}]$ via $b \mapsto -b$. -/
+@[expose, nolint defsWithUnderscore]
 def equivOmegaNegThree : EisensteinInt ≃+* PaperLib.QuadraticAlgebra.OmegaOrder 1 (-3) where
   toFun z := ⟨z.re, -z.im⟩
   invFun w := ⟨w.re, -w.im⟩
@@ -89,7 +91,7 @@ theorem equivOmegaNegThree_def (z : EisensteinInt) : equivOmegaNegThree z = ⟨z
 @[simp, grind =] theorem equivOmegaNegThree_symm_apply (a b : ℤ) :
     equivOmegaNegThree.symm ⟨a, b⟩ = ⟨a, -b⟩ := rfl
 /-- Euclidean domain structure on $\mathbb{Z}[\omega]$, transported from `OmegaOrder 1 (-3)`. -/
-@[instance_reducible]
+@[expose, instance_reducible, nolint defsWithUnderscore]
 def instEuclideanDomain : EuclideanDomain EisensteinInt :=
   let _ : EuclideanDomain (PaperLib.QuadraticAlgebra.OmegaOrder 1 (-3)) :=
     QuadraticAlgebra.OmegaOrder.euclideanDomainOfGeNegEleven (d := -3)
@@ -104,7 +106,7 @@ theorem isUnit_iff_eisensteinNorm_eq_one (z : EisensteinInt) :
   exact PaperLib.QuadraticAlgebra.isUnit_iff_norm_eq_one_of_discr_nonpos (a := -1) (b := -1)
     (by rw [QuadraticAlgebra.discr_def]; norm_num) z
 /-- The finset $\{\pm 1, \pm \omega, \pm \omega^2\}$ of all six units in $\mathbb{Z}[\omega]$. -/
-def unitFinset : Finset EisensteinInt :=
+@[expose, nolint defsWithUnderscore] def unitFinset : Finset EisensteinInt :=
   {1, -1, QuadraticAlgebra.omega, -QuadraticAlgebra.omega,
     QuadraticAlgebra.omega ^ 2, -(QuadraticAlgebra.omega ^ 2)}
 /-- Definitional formula for `EisensteinInt.unitFinset`. -/
@@ -143,28 +145,31 @@ theorem isUnit_iff_eq_six_units (z : EisensteinInt) :
       z = QuadraticAlgebra.omega ^ 2 ∨ z = -(QuadraticAlgebra.omega ^ 2) := by
   rw [← mem_unitFinset_iff_isUnit, unitFinset_def]; simp
 /-- Canonical sector predicate `0 ≤ z.im ∧ z.im < z.re` representing $0 \le \arg(z) < \pi / 3$. -/
-def IsSectorRep (z : EisensteinInt) : Prop := 0 ≤ z.im ∧ z.im < z.re
+@[nolint defsWithUnderscore] def IsSectorRep (z : EisensteinInt) : Prop := 0 ≤ z.im ∧ z.im < z.re
 /-- Definitional equation for `EisensteinInt.IsSectorRep`. -/
-theorem isSectorRep_def (z : EisensteinInt) : IsSectorRep z = (0 ≤ z.im ∧ z.im < z.re) := rfl
+theorem isSectorRep_def (z : EisensteinInt) : IsSectorRep z = (0 ≤ z.im ∧ z.im < z.re) := by rfl
 /-- Coordinate characterization of `EisensteinInt.IsSectorRep`. -/
-@[simp, grind =] theorem isSectorRep_iff (z : EisensteinInt) :
-    IsSectorRep z ↔ 0 ≤ z.im ∧ z.im < z.re := Iff.rfl
+@[grind =] theorem isSectorRep_iff (z : EisensteinInt) :
+    IsSectorRep z ↔ 0 ≤ z.im ∧ z.im < z.re := by rfl
 /-- Every element in the canonical sector is nonzero. -/
 theorem IsSectorRep.ne_zero {z : EisensteinInt} (hz : IsSectorRep z) : z ≠ 0 := by
-  rintro rfl; simp [IsSectorRep] at hz
+  rintro rfl; simp [isSectorRep_iff] at hz
 /-- $1 \in \mathbb{Z}[\omega]$ lies in the canonical sector. -/
 theorem isSectorRep_one : IsSectorRep 1 := by
-  simp [QuadraticAlgebra.re_one, QuadraticAlgebra.im_one]
+  simp [isSectorRep_iff, QuadraticAlgebra.re_one, QuadraticAlgebra.im_one]
 /-- $0 \in \mathbb{Z}[\omega]$ does not lie in the canonical sector. -/
-theorem not_isSectorRep_zero : ¬ IsSectorRep 0 := by simp
+theorem not_isSectorRep_zero : ¬ IsSectorRep 0 := by simp [isSectorRep_iff]
 /-- The boundary unit $-\omega^2 = 1 + \omega$ ($\arg(-\omega^2) = \pi / 3$) is excluded. -/
-theorem not_isSectorRep_neg_omega_sq : ¬ IsSectorRep (-(QuadraticAlgebra.omega ^ 2)) := by simp [sq]
+theorem not_isSectorRep_neg_omega_sq : ¬ IsSectorRep (-(QuadraticAlgebra.omega ^ 2)) := by
+  simp [isSectorRep_iff, sq]
 /-- Every positive natural number cast into $\mathbb{Z}[\omega]$ lies in the canonical sector. -/
-theorem isSectorRep_natCast {n : ℕ} (hn : 0 < n) : IsSectorRep (n : EisensteinInt) := by simp [hn]
+theorem isSectorRep_natCast {n : ℕ} (hn : 0 < n) : IsSectorRep (n : EisensteinInt) := by
+  simp [isSectorRep_iff, hn]
 /-- Every positive integer cast into $\mathbb{Z}[\omega]$ lies in the canonical sector. -/
-theorem isSectorRep_intCast {n : ℤ} (hn : 0 < n) : IsSectorRep (n : EisensteinInt) := by simp [hn]
+theorem isSectorRep_intCast {n : ℤ} (hn : 0 < n) : IsSectorRep (n : EisensteinInt) := by
+  simp [isSectorRep_iff, hn]
 /-- The unique unit rotating $z \ne 0$ into `IsSectorRep` (defaulting to $1$ at $z = 0$). -/
-def sectorUnit (z : EisensteinInt) : EisensteinInt :=
+@[nolint defsWithUnderscore] def sectorUnit (z : EisensteinInt) : EisensteinInt :=
   if z = 0 then 1 else if 0 ≤ z.im ∧ z.im < z.re then 1
   else if z.im < 0 ∧ 0 ≤ z.re then -(QuadraticAlgebra.omega ^ 2)
   else if z.im ≤ z.re ∧ z.re < 0 then QuadraticAlgebra.omega
@@ -177,22 +182,23 @@ theorem sectorUnit_def (z : EisensteinInt) :
       else if z.im ≤ z.re ∧ z.re < 0 then QuadraticAlgebra.omega
       else if z.re < z.im ∧ z.im ≤ 0 then -1
       else if z.re ≤ 0 ∧ 0 < z.im then QuadraticAlgebra.omega ^ 2
-      else -QuadraticAlgebra.omega := rfl
+      else -QuadraticAlgebra.omega := by rfl
 /-- Canonical sector representative `sectorUnit z * z` of the unit orbit of $z$. -/
-def sectorRep (z : EisensteinInt) : EisensteinInt := sectorUnit z * z
+@[nolint defsWithUnderscore] def sectorRep (z : EisensteinInt) : EisensteinInt := sectorUnit z * z
 /-- Definitional formula for `EisensteinInt.sectorRep`. -/
-theorem sectorRep_def (z : EisensteinInt) : sectorRep z = sectorUnit z * z := rfl
+theorem sectorRep_def (z : EisensteinInt) : sectorRep z = sectorUnit z * z := by rfl
 /-- `sectorRep` maps $0$ to $0$. -/
-@[simp] theorem sectorRep_zero : sectorRep 0 = 0 := mul_zero _
+@[simp] theorem sectorRep_zero : sectorRep 0 = 0 := by rw [sectorRep_def, mul_zero]
 /-- `EisensteinInt.sectorUnit z` is a unit for every $z \in \mathbb{Z}[\omega]$. -/
 theorem isUnit_sectorUnit (z : EisensteinInt) : IsUnit (sectorUnit z) := by
   rw [sectorUnit_def]; split_ifs <;> rw [isUnit_iff_eq_six_units] <;> simp
 /-- Multiplying $z$ on the left by `sectorUnit z` produces `sectorRep z`. -/
-theorem sectorUnit_mul_eq_sectorRep (z : EisensteinInt) : sectorUnit z * z = sectorRep z := rfl
+theorem sectorUnit_mul_eq_sectorRep (z : EisensteinInt) : sectorUnit z * z = sectorRep z := by rfl
 /-- For every nonzero $z \in \mathbb{Z}[\omega]$, `sectorRep z` lies in the canonical sector. -/
 theorem isSectorRep_sectorRep {z : EisensteinInt} (hz : z ≠ 0) : IsSectorRep (sectorRep z) := by
   have hne : z.re ≠ 0 ∨ z.im ≠ 0 := by by_contra! h; exact hz (QuadraticAlgebra.ext h.1 h.2)
   rw [sectorRep_def, sectorUnit_def]; simp only [hz, ↓reduceIte]
+  rw [isSectorRep_iff]
   split_ifs with h1 h2 h3 h4 h5
   · simpa using h1
   · simp [sq, QuadraticAlgebra.re_mul, QuadraticAlgebra.im_mul]; omega
@@ -252,9 +258,11 @@ theorem existsUnique_unit_mul_sectorRep {z : EisensteinInt} (hz : z ≠ 0) :
 
 /-! ### Canonical sector-normalized GCDs (`gcdTwo`, `gcdThree`) -/
 /-- Canonical sector-normalized GCD of two Eisenstein integers (`0` at `(0, 0)`). -/
+@[nolint defsWithUnderscore]
 def gcdTwo (a b : EisensteinInt) : EisensteinInt := sectorRep (EuclideanDomain.gcd a b)
 /-- Definitional formula for `EisensteinInt.gcdTwo`. -/
-theorem gcdTwo_def (a b : EisensteinInt) : gcdTwo a b = sectorRep (EuclideanDomain.gcd a b) := rfl
+theorem gcdTwo_def (a b : EisensteinInt) : gcdTwo a b = sectorRep (EuclideanDomain.gcd a b) :=
+  by rfl
 /-- `gcdTwo 0 0 = 0`. -/
 @[simp] theorem gcdTwo_zero_zero : gcdTwo 0 0 = 0 := by
   rw [gcdTwo_def, EuclideanDomain.gcd_zero_left, sectorRep_zero]
@@ -312,9 +320,10 @@ theorem gcdTwo_eq_one_iff (a b : EisensteinInt) : gcdTwo a b = 1 ↔ IsCoprime a
     by_contra! h0; rw [h0.1, h0.2, mul_zero, mul_zero, add_zero] at huv; exact zero_ne_one huv
   exact isUnit_and_isSectorRep_iff_eq_one.mp ⟨isUnit_of_dvd_one hdvd, isSectorRep_gcdTwo hab⟩
 /-- Canonical sector-normalized GCD of three Eisenstein integers. -/
+@[nolint defsWithUnderscore]
 def gcdThree (a b c : EisensteinInt) : EisensteinInt := gcdTwo (gcdTwo a b) c
 /-- Definitional formula for `EisensteinInt.gcdThree`. -/
-theorem gcdThree_def (a b c : EisensteinInt) : gcdThree a b c = gcdTwo (gcdTwo a b) c := rfl
+theorem gcdThree_def (a b c : EisensteinInt) : gcdThree a b c = gcdTwo (gcdTwo a b) c := by rfl
 /-- `gcdThree a b c` divides `a`. -/
 theorem gcdThree_dvd_first (a b c : EisensteinInt) : gcdThree a b c ∣ a :=
   (gcdTwo_dvd_left (gcdTwo a b) c).trans (gcdTwo_dvd_left a b)
@@ -371,14 +380,17 @@ theorem gcdThree_eq_one_of_bezout {a b c x y z : EisensteinInt}
 
 /-! ### Mod-3 residue map $(-)_3$ and Hermite Normal Form canonical residues -/
 /-- Canonical mod-$3$ coordinate representative $\{0, 1, 2\} + \{0, 1, 2\}\omega$. -/
+@[nolint defsWithUnderscore]
 def IsModThreeRep (z : EisensteinInt) : Prop := 0 ≤ z.re ∧ z.re < 3 ∧ 0 ≤ z.im ∧ z.im < 3
 /-- Definitional equation for `EisensteinInt.IsModThreeRep`. -/
 theorem isModThreeRep_def (z : EisensteinInt) :
-    IsModThreeRep z = (0 ≤ z.re ∧ z.re < 3 ∧ 0 ≤ z.im ∧ z.im < 3) := rfl
+    IsModThreeRep z = (0 ≤ z.re ∧ z.re < 3 ∧ 0 ≤ z.im ∧ z.im < 3) := by rfl
 /-- Coordinate characterization of `EisensteinInt.IsModThreeRep`. -/
-@[simp, grind =] theorem isModThreeRep_iff (z : EisensteinInt) :
-    IsModThreeRep z ↔ 0 ≤ z.re ∧ z.re < 3 ∧ 0 ≤ z.im ∧ z.im < 3 := Iff.rfl
+@[grind =] theorem isModThreeRep_iff (z : EisensteinInt) :
+    IsModThreeRep z ↔ 0 ≤ z.re ∧ z.re < 3 ∧ 0 ≤ z.im ∧ z.im < 3 := by rfl
 /-- The canonical mod-$3$ reduction map $(a + b\omega)_3 = (a \bmod 3) + (b \bmod 3)\omega$. -/
+@[expose,
+  nolint defsWithUnderscore]
 def modThree (z : EisensteinInt) : EisensteinInt := ⟨z.re % 3, z.im % 3⟩
 /-- Definitional formula for `EisensteinInt.modThree`. -/
 theorem modThree_def (z : EisensteinInt) : modThree z = ⟨z.re % 3, z.im % 3⟩ := rfl
@@ -388,13 +400,14 @@ theorem modThree_def (z : EisensteinInt) : modThree z = ⟨z.re % 3, z.im % 3⟩
 @[simp] theorem modThree_one : modThree 1 = 1 := by
   ext <;> simp [modThree_def, QuadraticAlgebra.re_one, QuadraticAlgebra.im_one]
 /-- $0$ is a canonical mod-$3$ representative. -/
-theorem isModThreeRep_zero : IsModThreeRep 0 := by simp
+theorem isModThreeRep_zero : IsModThreeRep 0 := by simp [isModThreeRep_iff]
 /-- $1$ is a canonical mod-$3$ representative. -/
 theorem isModThreeRep_one : IsModThreeRep 1 := by
-  simp [QuadraticAlgebra.re_one, QuadraticAlgebra.im_one]
+  simp [isModThreeRep_iff, QuadraticAlgebra.re_one, QuadraticAlgebra.im_one]
 /-- For every $z \in \mathbb{Z}[\omega]$, `modThree z` satisfies `IsModThreeRep`. -/
-theorem isModThreeRep_modThree (z : EisensteinInt) : IsModThreeRep (modThree z) :=
-  ⟨Int.emod_nonneg _ (by omega), Int.emod_lt_of_pos _ (by omega),
+theorem isModThreeRep_modThree (z : EisensteinInt) : IsModThreeRep (modThree z) := by
+  rw [isModThreeRep_iff]
+  exact ⟨Int.emod_nonneg _ (by omega), Int.emod_lt_of_pos _ (by omega),
     Int.emod_nonneg _ (by omega), Int.emod_lt_of_pos _ (by omega)⟩
 /-- Divisibility by $3 \in \mathbb{Z}[\omega]$ holds iff $3$ divides both integer coordinates. -/
 theorem three_dvd_iff (z : EisensteinInt) : (3 : EisensteinInt) ∣ z ↔ 3 ∣ z.re ∧ 3 ∣ z.im := by
@@ -444,22 +457,23 @@ theorem eq_one_of_isUnit_of_three_dvd_sub_one {u : EisensteinInt}
   rcases (isUnit_iff_eq_six_units u).mp hu with rfl | rfl | rfl | rfl | rfl | rfl <;>
     first | rfl | (exfalso; simp [sq, QuadraticAlgebra.re_one, QuadraticAlgebra.im_one] at h3)
 /-- Vertical HNF lattice step $\gcd(\mathrm{re}(c), \mathrm{im}(c))$ of $c\mathfrak{o}$. -/
-def hnfImStep (c : EisensteinInt) : ℤ := ↑(Int.gcd c.re c.im)
+@[expose, nolint defsWithUnderscore] def hnfImStep (c : EisensteinInt) : ℤ := ↑(Int.gcd c.re c.im)
 /-- Definitional formula for `EisensteinInt.hnfImStep`. -/
 theorem hnfImStep_def (c : EisensteinInt) : hnfImStep c = ↑(Int.gcd c.re c.im) := rfl
 /-- Horizontal HNF lattice step $N_{\mathbb{Z}[\omega]}(c) / \mathrm{hnfImStep}(c)$. -/
-def hnfReStep (c : EisensteinInt) : ℤ := c.eisensteinNorm / hnfImStep c
+@[expose,
+  nolint defsWithUnderscore] def hnfReStep (c : EisensteinInt) : ℤ := c.eisensteinNorm / hnfImStep c
 /-- Definitional formula for `EisensteinInt.hnfReStep`. -/
 theorem hnfReStep_def (c : EisensteinInt) : hnfReStep c = c.eisensteinNorm / hnfImStep c := rfl
 /-- Canonical Hermite Normal Form residue box for $\mathfrak{o} / c\mathfrak{o}$ ($c \ne 0$). -/
-def IsCanonicalResidue (c w : EisensteinInt) : Prop :=
+@[nolint defsWithUnderscore] def IsCanonicalResidue (c w : EisensteinInt) : Prop :=
   c ≠ 0 ∧ 0 ≤ w.im ∧ w.im < hnfImStep c ∧ 0 ≤ w.re ∧ w.re < hnfReStep c
 /-- Definitional equation for `EisensteinInt.IsCanonicalResidue`. -/
 theorem isCanonicalResidue_def (c w : EisensteinInt) : IsCanonicalResidue c w =
-    (c ≠ 0 ∧ 0 ≤ w.im ∧ w.im < hnfImStep c ∧ 0 ≤ w.re ∧ w.re < hnfReStep c) := rfl
+    (c ≠ 0 ∧ 0 ≤ w.im ∧ w.im < hnfImStep c ∧ 0 ≤ w.re ∧ w.re < hnfReStep c) := by rfl
 /-- Coordinate characterization of `EisensteinInt.IsCanonicalResidue`. -/
-@[simp, grind =] theorem isCanonicalResidue_iff (c w : EisensteinInt) : IsCanonicalResidue c w ↔
-    c ≠ 0 ∧ 0 ≤ w.im ∧ w.im < hnfImStep c ∧ 0 ≤ w.re ∧ w.re < hnfReStep c := Iff.rfl
+@[grind =] theorem isCanonicalResidue_iff (c w : EisensteinInt) : IsCanonicalResidue c w ↔
+    c ≠ 0 ∧ 0 ≤ w.im ∧ w.im < hnfImStep c ∧ 0 ≤ w.re ∧ w.re < hnfReStep c := by rfl
 /-- For $c \ne 0$, `hnfImStep c` is strictly positive. -/
 theorem hnfImStep_pos {c : EisensteinInt} (hc : c ≠ 0) : 0 < hnfImStep c := by
   rw [hnfImStep_def]
@@ -483,11 +497,12 @@ theorem hnfReStep_pos {c : EisensteinInt} (hc : c ≠ 0) : 0 < hnfReStep c := by
   nlinarith [hnfImStep_mul_hnfReStep c, hnfImStep_pos hc]
 /-- Explicit Bézout multiplier $q$ satisfying $\mathrm{im}(c \cdot q) = m \cdot
 \mathrm{hnfImStep}(c)$. -/
-def hnfImLift (c : EisensteinInt) (m : ℤ) : EisensteinInt :=
+@[nolint defsWithUnderscore] def hnfImLift (c : EisensteinInt) (m : ℤ) : EisensteinInt :=
   ⟨m * (Int.gcdA c.re c.im + Int.gcdB c.re c.im), m * Int.gcdA c.re c.im⟩
 /-- Definitional formula for `EisensteinInt.hnfImLift`. -/
 theorem hnfImLift_def (c : EisensteinInt) (m : ℤ) :
-    hnfImLift c m = ⟨m * (Int.gcdA c.re c.im + Int.gcdB c.re c.im), m * Int.gcdA c.re c.im⟩ := rfl
+    hnfImLift c m = ⟨m * (Int.gcdA c.re c.im + Int.gcdB c.re c.im), m * Int.gcdA c.re c.im⟩ :=
+  by rfl
 private theorem im_mul_hnfImLift (c : EisensteinInt) (m : ℤ) :
     (c * hnfImLift c m).im = m * hnfImStep c := by
   rw [hnfImLift_def, hnfImStep_def, QuadraticAlgebra.im_mul]
@@ -548,13 +563,13 @@ theorem dvd_intCast_iff (c : EisensteinInt) (n : ℤ) :
             QuadraticAlgebra.im_intCast, mul_zero, zero_mul, add_zero]; rw [ha₁, hb₁]; ring
       exact ⟨⟨a₁ - b₁, -b₁⟩ * (k : EisensteinInt), by rw [← mul_assoc, hmul]; push_cast; rfl⟩
 /-- Computable Hermite Normal Form canonical residue of $x$ modulo $c\mathfrak{o}$. -/
-def canonicalResidue (c x : EisensteinInt) : EisensteinInt :=
+@[nolint defsWithUnderscore] def canonicalResidue (c x : EisensteinInt) : EisensteinInt :=
   if c = 0 then 0 else ⟨(x - c * hnfImLift c (x.im / hnfImStep c)).re % hnfReStep c,
     x.im % hnfImStep c⟩
 /-- Definitional formula for `EisensteinInt.canonicalResidue`. -/
 theorem canonicalResidue_def (c x : EisensteinInt) : canonicalResidue c x =
     if c = 0 then 0 else ⟨(x - c * hnfImLift c (x.im / hnfImStep c)).re % hnfReStep c,
-      x.im % hnfImStep c⟩ := rfl
+      x.im % hnfImStep c⟩ := by rfl
 /-- For $c \ne 0$, `canonicalResidue c x` satisfies `IsCanonicalResidue c`. -/
 theorem isCanonicalResidue_canonicalResidue {c : EisensteinInt} (hc : c ≠ 0)
     (x : EisensteinInt) : IsCanonicalResidue c (canonicalResidue c x) := by

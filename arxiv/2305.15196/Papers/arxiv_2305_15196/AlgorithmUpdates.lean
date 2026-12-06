@@ -39,7 +39,13 @@ N-BEATS with Sinkhorn divergence* (`arXiv:2305.15196v1`), Section 3.3 and Append
 
 ## Formalization notes
 
-None.
+* `algNbeatsAccumulatedForecast` exposes the literal per-stack single-block accumulation
+  `∑_m ξ^m_↓(g^m(x))` of Algorithm 1 (`iclr2024_final.tex:318`), bridged to
+  `parameterizedNbeatsForecast 1` at `L = 1` by
+  `parameterizedNbeatsForecast_one_eq_sum_stackFeatureMap`, whereas `algNbeatsForecastUpdate`
+  uses the full `L`-block predictor `parameterizedNbeatsForecast L` from Eq. (2.2)–(2.3).
+* `algAlignmentUpdate` and `algForecastUpdate` preserve the literal `+ η • gradient` update sign
+  written in Algorithm 1 (`iclr2024_final.tex:323,325`).
 -/
 
 public section
@@ -53,7 +59,8 @@ open scoped ENNReal NNReal InnerProductSpace Topology
 
 /-- Layer width at position `j : Fin (hidden.length + 2)` (`0 ↦ α`, `k + 1 ↦ hidden[k]`,
 `hidden.length + 1 ↦ γ`). -/
-@[expose] def stackLayerDim (α γ : ℕ) (hidden : List ℕ) (j : Fin (hidden.length + 2)) : ℕ :=
+@[expose, nolint defsWithUnderscore]
+def stackLayerDim (α γ : ℕ) (hidden : List ℕ) (j : Fin (hidden.length + 2)) : ℕ :=
   (α :: hidden).getD j.val γ
 
 @[simp] theorem stackLayerDim_zero (α γ : ℕ) (hidden : List ℕ) :
@@ -67,28 +74,34 @@ open scoped ENNReal NNReal InnerProductSpace Topology
     stackLayerDim α γ hidden (Fin.last (hidden.length + 1)) = γ := by simp [stackLayerDim]
 
 /-- Index type for affine weights and biases in a single extractor `ANNChain α γ`. -/
+@[nolint defsWithUnderscore]
 abbrev ExtractorStackIdx (α γ : ℕ) (hidden : List ℕ) : Type :=
   Σ j : Fin (hidden.length + 1),
     (Fin (stackLayerDim α γ hidden j.succ) × Fin (stackLayerDim α γ hidden j.castSucc)) ⊕
       Fin (stackLayerDim α γ hidden j.succ)
 
 /-- Canonical Euclidean parameter space for a single extractor stack `ϕ_m`. -/
+@[nolint defsWithUnderscore]
 abbrev ExtractorStackParams (α γ : ℕ) (hidden : List ℕ) : Type :=
   EuclideanSpace ℝ (ExtractorStackIdx α γ hidden)
 
 /-- Canonical `PiLp 2` product parameter space for all `M` extractor stacks `Φ = {ϕ_m}`. -/
+@[nolint defsWithUnderscore]
 abbrev ExtractorParams (α γ M : ℕ) (hidden : Fin M → List ℕ) : Type :=
   PiLp 2 (fun m : Fin M ↦ ExtractorStackParams α γ (hidden m))
 
 /-- Canonical Euclidean parameter space for a single stack `(ϕ_m, θ_{m,↓}, θ_{m,↑})`. -/
+@[nolint defsWithUnderscore]
 abbrev JointStackParams (α γ γDown γUp : ℕ) (hidden : List ℕ) : Type :=
   EuclideanSpace ℝ (ExtractorStackIdx α γ hidden ⊕ (Fin γDown × Fin γ) ⊕ (Fin γUp × Fin γ))
 
 /-- Canonical `PiLp 2` joint parameter space `(Φ, Θ_↓, Θ_↑)` across `M` stacks. -/
+@[nolint defsWithUnderscore]
 abbrev NbeatsJointParams (α γ M : ℕ) (γDown γUp : Fin M → ℕ) (hidden : Fin M → List ℕ) : Type :=
   PiLp 2 (fun m : Fin M ↦ JointStackParams α γ (γDown m) (γUp m) (hidden m))
 
 /-- Drop the first affine layer from a single-stack parameter vector. -/
+@[nolint defsWithUnderscore]
 def extractorStackTail {α d γ : ℕ} {rest : List ℕ}
     (p : ExtractorStackParams α γ (d :: rest)) : ExtractorStackParams d γ rest :=
   WithLp.toLp 2 fun idx ↦ match idx with
@@ -112,6 +125,7 @@ theorem extractorStackTail_def {α d γ : ℕ} {rest : List ℕ}
     extractorStackTail p ⟨j, Sum.inr r⟩ = p ⟨j.succ, Sum.inr r⟩ := by rfl
 
 /-- Decode a single-stack Euclidean parameter vector `p` into a `NeuralNetwork.ANNChain α γ`. -/
+@[nolint defsWithUnderscore]
 def extractorStackToANNChain {α γ : ℕ} :
     {hidden : List ℕ} → ExtractorStackParams α γ hidden → NeuralNetwork.ANNChain α γ
   | [], p => NeuralNetwork.ANNChain.single
@@ -140,6 +154,7 @@ section ParamMaps
 variable {α γ M : ℕ} {γDown γUp : Fin M → ℕ} {hidden : Fin M → List ℕ}
 
 /-- Decode stack-wise extractor parameters `Φ : ExtractorParams α γ M hidden` into `ANNChain`s. -/
+@[nolint defsWithUnderscore]
 def extractorToANNChain (Φ : ExtractorParams α γ M hidden) (m : Fin M) :
     NeuralNetwork.ANNChain α γ := extractorStackToANNChain (Φ.ofLp m)
 
@@ -150,6 +165,7 @@ theorem extractorToANNChain_def (Φ : ExtractorParams α γ M hidden) :
     extractorToANNChain Φ m = extractorStackToANNChain (Φ.ofLp m) := by rfl
 
 /-- Project joint parameters `(Φ, Θ_↓, Θ_↑)` onto the extractor component `Φ`. -/
+@[nolint defsWithUnderscore]
 def jointToExtractor (p : NbeatsJointParams α γ M γDown γUp hidden) :
     ExtractorParams α γ M hidden :=
   WithLp.toLp 2 fun m ↦ WithLp.toLp 2 fun i ↦ (p.ofLp m) (Sum.inl i)
@@ -163,6 +179,7 @@ theorem jointToExtractor_def (p : NbeatsJointParams α γ M γDown γUp hidden) 
     ((jointToExtractor p).ofLp m) i = (p.ofLp m) (Sum.inl i) := by rfl
 
 /-- Project joint parameters `(Φ, Θ_↓, Θ_↑)` onto forecast basis matrices `Θ_↓`. -/
+@[nolint defsWithUnderscore]
 def jointToWDown (p : NbeatsJointParams α γ M γDown γUp hidden) (m : Fin M) :
     Matrix (Fin (γDown m)) (Fin γ) ℝ :=
   Matrix.of fun i j ↦ (p.ofLp m) (Sum.inr (Sum.inl (i, j)))
@@ -176,6 +193,7 @@ theorem jointToWDown_def (p : NbeatsJointParams α γ M γDown γUp hidden) :
     jointToWDown p m i j = (p.ofLp m) (Sum.inr (Sum.inl (i, j))) := by rfl
 
 /-- Project joint parameters `(Φ, Θ_↓, Θ_↑)` onto backcast basis matrices `Θ_↑`. -/
+@[nolint defsWithUnderscore]
 def jointToWUp (p : NbeatsJointParams α γ M γDown γUp hidden) (m : Fin M) :
     Matrix (Fin (γUp m)) (Fin γ) ℝ :=
   Matrix.of fun i j ↦ (p.ofLp m) (Sum.inr (Sum.inr (i, j)))
@@ -189,6 +207,7 @@ theorem jointToWUp_def (p : NbeatsJointParams α γ M γDown γUp hidden) :
     jointToWUp p m i j = (p.ofLp m) (Sum.inr (Sum.inr (i, j))) := by rfl
 
 /-- Replace the extractor parameters of `p` with `Φ` while keeping `Θ_↓` and `Θ_↑` fixed. -/
+@[nolint defsWithUnderscore]
 def jointWithExtractor (p : NbeatsJointParams α γ M γDown γUp hidden)
     (Φ : ExtractorParams α γ M hidden) : NbeatsJointParams α γ M γDown γUp hidden :=
   WithLp.toLp 2 fun m ↦
@@ -287,6 +306,7 @@ theorem gradient_ofLp_eq {ι : Type*} [Fintype ι] [DecidableEq ι] {E : ι → 
 /-! ### Algorithm 1: generic and N-BEATS gradient updates -/
 
 /-- Stage-1 extractor gradient update `Φ ← Φ + η ∇_Φ (λ · alignObj Φ)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def algAlignmentUpdate {ParamΦ : Type*} [NormedAddCommGroup ParamΦ]
     [InnerProductSpace ℝ ParamΦ] [CompleteSpace ParamΦ]
     (η lam : ℝ) (alignObj : ParamΦ → ℝ) (Φ : ParamΦ) : ParamΦ :=
@@ -327,6 +347,7 @@ private theorem gradient_finset_sum {ι F : Type*} [NormedAddCommGroup F]
 
 /-- Stage-2 joint parameter gradient update
 `params ← params + η ∇_params ((K · B)⁻¹ ∑_{k,b} sampleLoss k b params)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def algForecastUpdate {K B : ℕ} {ParamJoint : Type*}
     [NormedAddCommGroup ParamJoint] [InnerProductSpace ℝ ParamJoint] [CompleteSpace ParamJoint]
     (η : ℝ) (sampleLoss : Fin K → Fin B → ParamJoint → ℝ) (params : ParamJoint) : ParamJoint :=
@@ -378,7 +399,8 @@ theorem algForecastUpdate_eq_gradient_forecastingRisk {α β K B : ℕ} {ParamJo
   rw [hfun]
 
 /-- Per-stack accumulated forecast `∑ m, basisLinearOp (VDown m) (WDown m) (g^m_{Φ, Θ_↑}(x))`
-from Algorithm 1 line 318. -/
+from Algorithm 1 (`iclr2024_final.tex:318`). -/
+@[nolint defsWithUnderscore]
 noncomputable def algNbeatsAccumulatedForecast {α β γ M : ℕ} {γDown γUp : Fin M → ℕ} (L : ℕ)
     (net : Fin M → NeuralNetwork.ANNChain α γ)
     (VDown : ∀ m : Fin M, Matrix (Fin β) (Fin (γDown m)) ℝ)
@@ -400,7 +422,7 @@ theorem algNbeatsAccumulatedForecast_def {α β γ M : ℕ} {γDown γUp : Fin M
         (parameterizedStackFeatureMap L net VUp WUp m x) := by rfl
 
 /-- For single-block stacks (`L = 1`), `parameterizedNbeatsForecast` coincides with
-`algNbeatsAccumulatedForecast`, matching Algorithm 1 line 318. -/
+`algNbeatsAccumulatedForecast`, matching Algorithm 1 (`iclr2024_final.tex:318`). -/
 theorem parameterizedNbeatsForecast_one_eq_sum_stackFeatureMap {α β γ M : ℕ}
     {γDown γUp : Fin M → ℕ} (net : Fin M → NeuralNetwork.ANNChain α γ)
     (VDown : ∀ m : Fin M, Matrix (Fin β) (Fin (γDown m)) ℝ)
@@ -419,6 +441,7 @@ variable {α β γ M K B : ℕ} {γDown γUp : Fin M → ℕ} {hidden : Fin M �
   {Ztilde : Set (EuclideanSpace ℝ (Fin γ))}
 
 /-- N-BEATS empirical alignment objective evaluated on `Φ : ExtractorParams α γ M hidden`. -/
+@[nolint defsWithUnderscore]
 noncomputable def nbeatsAlignmentObj (hK : 2 ≤ K) (L : ℕ) (ε : ℝ≥0)
     (σ : EuclideanSpace ℝ (Fin γ) → Ztilde) (VUp : ∀ m : Fin M, Matrix (Fin α) (Fin (γUp m)) ℝ)
     (WUp : ∀ m : Fin M, Matrix (Fin (γUp m)) (Fin γ) ℝ)
@@ -437,6 +460,7 @@ theorem nbeatsAlignmentObj_def (hK : 2 ≤ K) (L : ℕ) (ε : ℝ≥0)
         (fun m ↦ basisLinearOp (VUp m) (WUp m)) batches := by rfl
 
 /-- Stage-1 N-BEATS extractor parameter update in Algorithm 1. -/
+@[nolint defsWithUnderscore]
 noncomputable def algNbeatsAlignmentUpdate (hK : 2 ≤ K) (L : ℕ) (ε : ℝ≥0) (η lam : ℝ)
     (σ : EuclideanSpace ℝ (Fin γ) → Ztilde) (VUp : ∀ m : Fin M, Matrix (Fin α) (Fin (γUp m)) ℝ)
     (WUp : ∀ m : Fin M, Matrix (Fin (γUp m)) (Fin γ) ℝ)
@@ -452,7 +476,7 @@ theorem algNbeatsAlignmentUpdate_def (hK : 2 ≤ K) (L : ℕ) (ε : ℝ≥0) (η
     algNbeatsAlignmentUpdate hK L ε η lam σ VUp WUp batches Φ =
       algAlignmentUpdate η lam (nbeatsAlignmentObj hK L ε σ VUp WUp batches) Φ := by rfl
 
-/-- Stack-wise Stage-1 update rule matching line 323 of Algorithm 1. -/
+/-- Stack-wise Stage-1 update rule matching Algorithm 1 (`iclr2024_final.tex:323`). -/
 theorem algNbeatsAlignmentUpdate_stack (hK : 2 ≤ K) (L : ℕ) (ε : ℝ≥0) (η lam : ℝ)
     (σ : EuclideanSpace ℝ (Fin γ) → Ztilde) (VUp : ∀ m : Fin M, Matrix (Fin α) (Fin (γUp m)) ℝ)
     (WUp : ∀ m : Fin M, Matrix (Fin (γUp m)) (Fin γ) ℝ)
@@ -467,6 +491,7 @@ theorem algNbeatsAlignmentUpdate_stack (hK : 2 ≤ K) (L : ℕ) (ε : ℝ≥0) (
     gradient_ofLp_eq hdiff m]
 
 /-- Pointwise sample forecasting loss `l(𝔉(x_b^{(k)}; p), y_b^{(k)})` for joint parameter `p`. -/
+@[nolint defsWithUnderscore]
 noncomputable def nbeatsSampleForecastLoss (L : ℕ)
     (VDown : ∀ m : Fin M, Matrix (Fin β) (Fin (γDown m)) ℝ)
     (VUp : ∀ m : Fin M, Matrix (Fin α) (Fin (γUp m)) ℝ)
@@ -487,6 +512,7 @@ theorem nbeatsSampleForecastLoss_def (L : ℕ)
           VDown (jointToWDown p) VUp (jointToWUp p) (batches k b).1) (batches k b).2 := by rfl
 
 /-- Stage-2 N-BEATS joint parameter update in Algorithm 1. -/
+@[nolint defsWithUnderscore]
 noncomputable def algNbeatsForecastUpdate (L : ℕ) (η : ℝ)
     (VDown : ∀ m : Fin M, Matrix (Fin β) (Fin (γDown m)) ℝ)
     (VUp : ∀ m : Fin M, Matrix (Fin α) (Fin (γUp m)) ℝ)
@@ -504,7 +530,7 @@ theorem algNbeatsForecastUpdate_def (L : ℕ) (η : ℝ)
     algNbeatsForecastUpdate L η VDown VUp batches l p =
       algForecastUpdate η (nbeatsSampleForecastLoss L VDown VUp batches l) p := by rfl
 
-/-- Stack-wise Stage-2 update rule matching line 325 of Algorithm 1. -/
+/-- Stack-wise Stage-2 update rule matching Algorithm 1 (`iclr2024_final.tex:325`). -/
 theorem algNbeatsForecastUpdate_stack (L : ℕ) (η : ℝ)
     (VDown : ∀ m : Fin M, Matrix (Fin β) (Fin (γDown m)) ℝ)
     (VUp : ∀ m : Fin M, Matrix (Fin α) (Fin (γUp m)) ℝ)
@@ -545,6 +571,7 @@ theorem algNbeatsForecastUpdate_eq_gradient_forecastingRisk (hK : 1 ≤ K) (hB :
     (nbeatsSampleForecastLoss L VDown VUp batches l) (fun _ _ _ ↦ rfl) p
 
 /-- Full two-stage alternating Algorithm 1 step. -/
+@[nolint defsWithUnderscore]
 noncomputable def algNbeatsStep (hK : 2 ≤ K) (L : ℕ) (ε : ℝ≥0) (η lam : ℝ)
     (σ : EuclideanSpace ℝ (Fin γ) → Ztilde)
     (VDown : ∀ m : Fin M, Matrix (Fin β) (Fin (γDown m)) ℝ)

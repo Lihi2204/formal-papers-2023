@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Evgenii Reznichenko, "Almost
-   paratopological groups", arXiv:2306.06241 (v1), https://arxiv.org/abs/2306.06241. Original
-   paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
+   paratopological groups", arXiv:2306.06241v1, https://arxiv.org/abs/2306.06241. Original paper
+   copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -24,10 +24,10 @@ import Mathlib.Topology.Instances.Real.Lemmas
 import Mathlib.Topology.Separation.Regular
 
 /-!
-# Counterexample Without $T_1$ and Intended-Domain Non-Vacuity Witnesses
+# Counterexamples and Intended-Domain Non-Vacuity Witnesses
 
-This module provides two families of concrete topological-group examples accompanying the
-formalization of Evgenii Reznichenko, *Almost paratopological groups* (`arXiv:2306.06241`):
+This module provides concrete topological-group examples accompanying the formalization of
+Evgenii Reznichenko, *Almost paratopological groups* (`arXiv:2306.06241v1`):
 
 1. **Non-$T_1$ topological-group counterexample** (`CounterexampleRealPerm2Group`,
    `counterexample_without_t1`): the product $G = (\mathbb{R}, +, \bot) \times (S_2, \top)$ of the
@@ -37,8 +37,7 @@ formalization of Evgenii Reznichenko, *Almost paratopological groups* (`arXiv:23
    $\Sigma$-spaces with countable extent, yet $G$ admits no countable network modulo closed
    countably compact sets, fails property $\mathrm{(U_s)}$, and fails to be $\omega$-cellular.
    This demonstrates that the $T_1$ hypothesis cannot be dropped from the forward direction of
-   Statement `\ref{a:maltcev:cel:1}`, Proposition `\ref{p:maltcev:cel:1}`, Theorem
-   `\ref{t:maltcev:cel:1}`, Theorem `\ref{t:ccc:1}`, or Theorem `\ref{t:ccc:2}`.
+   Statement 1, Proposition 8, Theorem 7, Theorem 8, or Theorem 9.
 
 2. **Intended-domain non-vacuity witnesses**:
    - `nonvacuity_compact_almostParatopological`: the unit circle `Circle` as a nontrivial compact
@@ -51,17 +50,27 @@ formalization of Evgenii Reznichenko, *Almost paratopological groups* (`arXiv:23
      `Circle × WithTopology (Equiv.Perm (Fin 2)) ⊤ →* Circle` as a non-injective topology-preserving
      group homomorphism with nontrivial kernel.
 
+3. **Basis-generated symmetrized topology counterexample** (`UpperIntGroup`,
+   `upperIntGroup_paratopological_t0_not_topological`, `symBasis_not_closed_under_union`):
+   the additive group $\mathbb{Z}$ with the upper-set topology $\tau_{\mathrm{upper}}$ is a $T_0$
+   paratopological group (not a topological group) for which the literal family
+   $\{U \cap V^{-1} : U, V \in \tau\}$ (`apt.tex:103`) is not closed under binary unions, so
+   `symTopology` genuinely requires `TopologicalSpace.generateFrom`.
+
 ## Main declarations
 
 - `CounterexampleRealPerm2Group`, `counterexample_without_t1`
 - `nonvacuity_compact_almostParatopological`
 - `nonvacuity_sigma_maltsev_group`
 - `nonvacuity_topologyPreserving_hom`
+- `UpperIntGroup`, `upperIntGroup_paratopological_t0_not_topological`,
+  `symBasis_not_closed_under_union`
 -/
 
 public section
 
 open Filter Set Topology
+open scoped Pointwise
 
 namespace Papers.arxiv_2306_06241
 
@@ -464,6 +473,7 @@ theorem nonvacuity_sigma_maltsev_group :
     IsTopologicalGroup ℝˣ ∧
     TopologicalSpace.IsLindelofSigma ℝˣ ∧
     IsCloselySigmaCountablyCompact ℝˣ ∧
+    IsSigmaCountablyCompact ℝˣ ∧
     IsSigmaSpace ℝˣ ∧
     HasCountableExtent ℝˣ ∧
     IsAlmostParatopologicalGroup ℝˣ ∧
@@ -507,6 +517,7 @@ theorem nonvacuity_sigma_maltsev_group :
     rw [isCloselySigmaCountablyCompact_iff]
     obtain ⟨K, hKc, hKcov⟩ := SigmaCompactSpace.exists_compact_covering (X := ℝˣ)
     exact ⟨K, fun n ↦ ⟨(hKc n).isClosed, (hKc n).isCountablyCompact⟩, hKcov⟩
+  have hSCC : IsSigmaCountablyCompact ℝˣ := hCSCC.isSigmaCountablyCompact
   obtain ⟨hSigma, hExt⟩ :=
     SigmaCompactSpace.isSigmaSpace_and_hasCountableExtent_of_regularSpace ℝˣ
   obtain ⟨hSigma2, hExt2⟩ :=
@@ -519,7 +530,7 @@ theorem nonvacuity_sigma_maltsev_group :
   have hOm : IsOmegaCellular ℝˣ :=
     IsOmegaCellular.of_quasitopologicalGroup_sigmaCompactSpace ℝˣ
   exact ⟨hNontriv, hNotComp, inferInstance, inferInstance, inferInstance, inferInstance,
-    hLS, hCSCC, hSigma, hExt, hApt, hMalt, hUs, hOm, hSigma2, hExt2⟩
+    hLS, hCSCC, hSCC, hSigma, hExt, hApt, hMalt, hUs, hOm, hSigma2, hExt2⟩
 
 /-- Non-vacuity witness for topology-preserving group homomorphisms: the first projection
 `Circle × WithTopology (Equiv.Perm (Fin 2)) ⊤ →* Circle` preserves the topology while failing to be
@@ -560,5 +571,186 @@ theorem nonvacuity_topologyPreserving_hom :
   have hKerNontriv : Nontrivial (MonoidHom.ker φ) :=
     ⟨⟨(1, b₁), rfl⟩, ⟨(1, b₂), rfl⟩, fun h ↦ hb (congrArg (fun p : MonoidHom.ker φ ↦ p.1.2) h)⟩
   exact ⟨hTP, hNotInj, hKerNontriv⟩
+
+/-! ### Section 3: Basis-generated symmetrized topology counterexample -/
+
+/-- The upper-set subbasis generating the upper-set topology on `Multiplicative ℤ`. -/
+def upperIntSubbasis : Set (Set (Multiplicative ℤ)) :=
+  {U : Set (Multiplicative ℤ) |
+    ∃ k : ℤ, U = {x : Multiplicative ℤ | k ≤ Multiplicative.toAdd x}}
+
+/-- The additive group of integers equipped with the upper-set topology $\tau_{\mathrm{upper}}$,
+generated by $\{x \in \mathbb{Z} : k \le x\}$ for $k \in \mathbb{Z}$. -/
+abbrev UpperIntGroup :=
+  WithTopology (Multiplicative ℤ) (TopologicalSpace.generateFrom upperIntSubbasis)
+
+/-- Group instance on `UpperIntGroup` transported along `WithTopology.equiv`. -/
+scoped instance instGroupUpperIntGroup : Group UpperIntGroup :=
+  (WithTopology.equiv (X := Multiplicative ℤ)
+    (t := TopologicalSpace.generateFrom upperIntSubbasis)).group
+
+private def upperIntMulEquiv : UpperIntGroup ≃* Multiplicative ℤ :=
+  (WithTopology.equiv (X := Multiplicative ℤ)
+    (t := TopologicalSpace.generateFrom upperIntSubbasis)).mulEquiv
+
+private lemma isOpen_upperInt_ge (k : ℤ) :
+    IsOpen {x : UpperIntGroup | k ≤ Multiplicative.toAdd (upperIntMulEquiv x)} := by
+  rw [WithTopology.isOpen_iff]
+  exact TopologicalSpace.GenerateOpen.basic
+    (s := {x : Multiplicative ℤ | k ≤ Multiplicative.toAdd x}) ⟨k, rfl⟩
+
+private lemma upperInt_upward_closed {U : Set UpperIntGroup} (hUo : IsOpen U)
+    {x y : UpperIntGroup} (hx : x ∈ U)
+    (hle : Multiplicative.toAdd (upperIntMulEquiv x) ≤
+      Multiplicative.toAdd (upperIntMulEquiv y)) :
+    y ∈ U := by
+  have hgen : (TopologicalSpace.generateFrom upperIntSubbasis).IsOpen
+      (WithTopology.toTopology (TopologicalSpace.generateFrom upperIntSubbasis) ⁻¹' U) :=
+    (WithTopology.isOpen_iff (TopologicalSpace.generateFrom upperIntSubbasis)).1 hUo
+  have haux : ∀ W : Set (Multiplicative ℤ),
+      (TopologicalSpace.generateFrom upperIntSubbasis).IsOpen W →
+      ∀ a b : Multiplicative ℤ, a ∈ W →
+      Multiplicative.toAdd a ≤ Multiplicative.toAdd b → b ∈ W := by
+    intro W hW
+    induction hW with
+    | basic s hs =>
+      rcases hs with ⟨k, rfl⟩
+      exact fun a b ha hab ↦ le_trans ha hab
+    | univ =>
+      exact fun _ _ _ _ ↦ Set.mem_univ _
+    | inter s t _ _ ihs iht =>
+      exact fun a b ⟨has, hat⟩ hab ↦ ⟨ihs a b has hab, iht a b hat hab⟩
+    | sUnion S _ ih =>
+      exact fun a b ⟨s, hsS, has⟩ hab ↦ ⟨s, hsS, ih s hsS a b has hab⟩
+  exact haux _ hgen (upperIntMulEquiv x) (upperIntMulEquiv y) hx hle
+
+/-- `UpperIntGroup` is a $T_0$ paratopological (hence almost paratopological) group that is not a
+topological group. -/
+theorem upperIntGroup_paratopological_t0_not_topological :
+    ContinuousMul UpperIntGroup ∧
+    T0Space UpperIntGroup ∧
+    IsAlmostParatopologicalGroup UpperIntGroup ∧
+    ¬ ContinuousInv UpperIntGroup := by
+  have hmul : ContinuousMul UpperIntGroup := by
+    refine ⟨?_⟩
+    rw [continuous_def]
+    intro U hUo
+    rw [isOpen_prod_iff]
+    intro a b hab
+    let U₁ : Set UpperIntGroup :=
+      {x : UpperIntGroup | Multiplicative.toAdd (upperIntMulEquiv a) ≤
+        Multiplicative.toAdd (upperIntMulEquiv x)}
+    let U₂ : Set UpperIntGroup :=
+      {y : UpperIntGroup | Multiplicative.toAdd (upperIntMulEquiv b) ≤
+        Multiplicative.toAdd (upperIntMulEquiv y)}
+    refine ⟨U₁, U₂, isOpen_upperInt_ge _, isOpen_upperInt_ge _,
+      by dsimp [U₁]; exact le_rfl, by dsimp [U₂]; exact le_rfl, ?_⟩
+    rintro ⟨x, y⟩ ⟨hxU₁, hyU₂⟩
+    refine upperInt_upward_closed hUo hab ?_
+    change Multiplicative.toAdd (upperIntMulEquiv a * upperIntMulEquiv b) ≤
+      Multiplicative.toAdd (upperIntMulEquiv x * upperIntMulEquiv y)
+    simp only [toAdd_mul]
+    exact add_le_add hxU₁ hyU₂
+  have ht0 : T0Space UpperIntGroup := by
+    refine ⟨fun {x y} hxy ↦ ?_⟩
+    by_contra hne
+    rcases lt_or_gt_of_ne (fun heq ↦
+      hne (upperIntMulEquiv.injective (Multiplicative.toAdd.injective heq))) with hlt | hlt
+    · let Uy : Set UpperIntGroup :=
+        {z : UpperIntGroup | Multiplicative.toAdd (upperIntMulEquiv y) ≤
+          Multiplicative.toAdd (upperIntMulEquiv z)}
+      have hU : IsOpen Uy := isOpen_upperInt_ge _
+      have hyU : y ∈ Uy := by dsimp [Uy]; exact le_rfl
+      have hxU : x ∈ Uy := (hxy.mem_open_iff hU).2 hyU
+      exact (not_le_of_gt hlt) hxU
+    · let Ux : Set UpperIntGroup :=
+        {z : UpperIntGroup | Multiplicative.toAdd (upperIntMulEquiv x) ≤
+          Multiplicative.toAdd (upperIntMulEquiv z)}
+      have hU : IsOpen Ux := isOpen_upperInt_ge _
+      have hxU : x ∈ Ux := by dsimp [Ux]; exact le_rfl
+      have hyU : y ∈ Ux := (hxy.mem_open_iff hU).1 hxU
+      exact (not_le_of_gt hlt) hyU
+  have hapt : IsAlmostParatopologicalGroup UpperIntGroup :=
+    IsAlmostParatopologicalGroup.of_continuousMul
+  have hnotInv : ¬ ContinuousInv UpperIntGroup := by
+    intro hinv
+    let U : Set UpperIntGroup :=
+      {z : UpperIntGroup | (0 : ℤ) ≤ Multiplicative.toAdd (upperIntMulEquiv z)}
+    have hUo : IsOpen (U⁻¹) := (isOpen_upperInt_ge 0).preimage continuous_inv
+    have h0 : (1 : UpperIntGroup) ∈ U⁻¹ := by
+      change (0 : ℤ) ≤ Multiplicative.toAdd (upperIntMulEquiv (1 : UpperIntGroup)⁻¹)
+      simp
+    have h1 : upperIntMulEquiv.symm (Multiplicative.ofAdd (1 : ℤ)) ∈ U⁻¹ :=
+      upperInt_upward_closed hUo h0 (by simp)
+    change (0 : ℤ) ≤ Multiplicative.toAdd
+      (upperIntMulEquiv (upperIntMulEquiv.symm (Multiplicative.ofAdd (1 : ℤ)))⁻¹) at h1
+    simp only [map_inv, MulEquiv.apply_symm_apply, toAdd_inv, toAdd_ofAdd,
+      Left.nonneg_neg_iff] at h1
+    omega
+  exact ⟨hmul, ht0, hapt, hnotInv⟩
+
+/-- Counterexample to the literal family in `apt.tex:103` being a topology: on the $T_0$
+paratopological group `UpperIntGroup`, $\{0\}$ and $\{2\}$ belong to
+$\{U \cap V^{-1} : U, V \in \tau\}$, whereas $\{0\} \cup \{2\}$ does not. -/
+theorem symBasis_not_closed_under_union :
+    let ℬ : Set (Set UpperIntGroup) :=
+      {W : Set UpperIntGroup |
+        ∃ U V : Set UpperIntGroup, IsOpen U ∧ IsOpen V ∧ W = U ∩ V⁻¹}
+    ∃ W₁ ∈ ℬ, ∃ W₂ ∈ ℬ, W₁ ∪ W₂ ∉ ℬ := by
+  intro ℬ
+  let e := upperIntMulEquiv
+  let p0 : UpperIntGroup := e.symm (Multiplicative.ofAdd 0)
+  let p1 : UpperIntGroup := e.symm (Multiplicative.ofAdd 1)
+  let p2 : UpperIntGroup := e.symm (Multiplicative.ofAdd 2)
+  let W₁ : Set UpperIntGroup := {p0}
+  let W₂ : Set UpperIntGroup := {p2}
+  refine ⟨W₁, ?_, W₂, ?_, ?_⟩
+  · refine ⟨{z | (0 : ℤ) ≤ Multiplicative.toAdd (e z)},
+      {z | (0 : ℤ) ≤ Multiplicative.toAdd (e z)},
+      isOpen_upperInt_ge 0, isOpen_upperInt_ge 0, ?_⟩
+    ext z
+    simp only [W₁, Set.mem_singleton_iff, Set.mem_inter_iff, Set.mem_inv,
+      Set.mem_ofPred_eq, map_inv, toAdd_inv]
+    constructor
+    · rintro rfl
+      simp [p0, e]
+    · rintro ⟨h0, hle⟩
+      apply e.injective
+      apply Multiplicative.toAdd.injective
+      simp only [p0, MulEquiv.apply_symm_apply, toAdd_ofAdd]
+      omega
+  · refine ⟨{z | (2 : ℤ) ≤ Multiplicative.toAdd (e z)},
+      {z | (-2 : ℤ) ≤ Multiplicative.toAdd (e z)},
+      isOpen_upperInt_ge 2, isOpen_upperInt_ge (-2), ?_⟩
+    ext z
+    simp only [W₂, Set.mem_singleton_iff, Set.mem_inter_iff, Set.mem_inv,
+      Set.mem_ofPred_eq, map_inv, toAdd_inv]
+    constructor
+    · rintro rfl
+      simp [p2, e]
+    · rintro ⟨h2, hle⟩
+      apply e.injective
+      apply Multiplicative.toAdd.injective
+      simp only [p2, MulEquiv.apply_symm_apply, toAdd_ofAdd]
+      omega
+  · rintro ⟨U, V, hUo, hVo, hEq⟩
+    have hp0_mem : p0 ∈ W₁ ∪ W₂ := Or.inl rfl
+    have hp2_mem : p2 ∈ W₁ ∪ W₂ := Or.inr rfl
+    rw [hEq] at hp0_mem hp2_mem
+    have hp1U : p1 ∈ U :=
+      upperInt_upward_closed hUo hp0_mem.1 (by simp [p0, p1, e])
+    have hp1V : p1⁻¹ ∈ V := by
+      have hp2V : p2⁻¹ ∈ V := hp2_mem.2
+      refine upperInt_upward_closed hVo hp2V ?_
+      simp [p1, p2, e]
+    have hp1_mem : p1 ∈ U ∩ V⁻¹ := ⟨hp1U, hp1V⟩
+    rw [← hEq] at hp1_mem
+    rcases hp1_mem with h0 | h2
+    · have : (1 : ℤ) = 0 := by
+        simpa [p0, p1, e] using congrArg (fun z ↦ Multiplicative.toAdd (e z)) h0
+      omega
+    · have : (1 : ℤ) = 2 := by
+        simpa [p1, p2, e] using congrArg (fun z ↦ Multiplicative.toAdd (e z)) h2
+      omega
 
 end Papers.arxiv_2306_06241

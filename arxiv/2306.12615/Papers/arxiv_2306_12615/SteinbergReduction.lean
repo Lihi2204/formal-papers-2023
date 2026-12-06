@@ -10,7 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import Mathlib.LinearAlgebra.Matrix.Block
+import Mathlib.LinearAlgebra.Matrix.Block
 public import Papers.arxiv_2306_12615.EisensteinTransversals
 
 /-!
@@ -19,11 +19,13 @@ public import Papers.arxiv_2306_12615.EisensteinTransversals
 This module formalizes Section 1 and Lemma 2.8 of Yao Ming Chan, *Wedge product matrices and
 orbits of principal congruence subgroups* (`arXiv:2306.12615`,
 `main.tex`): general $(n + 1) \times 1$ and $2 \times 1$ Steinberg
-column reduction over arbitrary principal ideal domains, the canonical complex embedding
-$\mathbb{Z}[\omega] \hookrightarrow \mathbb{C}$ ($\omega \mapsto e^{2\pi i / 3}$) identifying
-`EisensteinInt.IsSectorRep` with $0 \le \arg(z) < \pi / 3$, the Steinberg transversal
-$Y(\mathfrak{o}) \subseteq \mathrm{SL}_2(\mathbb{Z}[\omega])$, bottom-row determinant rigidity, and
-the canonical column reduction operator `steinbergReducer`.
+column reduction over arbitrary principal ideal domains, the general PID Steinberg transversal
+$Y(R) \subseteq \mathrm{SL}_2(R)$ (`steinbergYOver`) with reduction and bottom-row rigidity, the
+canonical complex embedding $\mathbb{Z}[\omega] \hookrightarrow \mathbb{C}$
+($\omega \mapsto e^{2\pi i / 3}$) identifying `EisensteinInt.IsSectorRep` with
+$0 \le \arg(z) < \pi / 3$, the specialization $Y(\mathfrak{o}) \subseteq
+\mathrm{SL}_2(\mathbb{Z}[\omega])$ (`steinbergY`), and the canonical column reduction operator
+`steinbergReducer`.
 
 ## Main declarations
 
@@ -31,6 +33,13 @@ the canonical column reduction operator `steinbergReducer`.
   `Papers.arxiv_2306_12615.Matrix.GeneralLinearGroup.exists_gl_mulVec_eq_single_gcd`,
   `Papers.arxiv_2306_12615.Matrix.SpecialLinearGroup.exists_sl2_mulVec_eq_gcd_zero`: general
   $(n + 1) \times 1$ and $2 \times 1$ PID Steinberg column reduction.
+* `Papers.arxiv_2306_12615.Matrix.SpecialLinearGroup.steinbergYOver`,
+  `Papers.arxiv_2306_12615.Matrix.SpecialLinearGroup.existsUnique_steinbergYOver_of_bottom_row`,
+  `Papers.arxiv_2306_12615.Matrix.SpecialLinearGroup.steinbergYOver_eq_of_det_bottom_eq_zero`,
+  `Papers.arxiv_2306_12615.Matrix.SpecialLinearGroup.exists_steinbergYOver_mulVec_eq_gcd_zero`,
+  `Matrix.SpecialLinearGroup.existsUnique_steinbergYOver_mulVec_snd_eq_zero`:
+  general PID Steinberg transversal $Y(R)$ (Eq. (1.1)), $2 \times 1$ column reduction into $Y(R)$
+  (Eq. (1.2)), and bottom-row determinant rigidity (Lemma 2.8).
 * `Papers.arxiv_2306_12615.EisensteinInt.toComplex`,
   `Papers.arxiv_2306_12615.EisensteinInt.arg_toComplex_neg_omega_sq`,
   `Papers.arxiv_2306_12615.EisensteinInt.isSectorRep_iff_complex_arg`: complex embedding
@@ -40,7 +49,7 @@ the canonical column reduction operator `steinbergReducer`.
   `Papers.arxiv_2306_12615.Matrix.SpecialLinearGroup.existsUnique_steinbergY_of_bottom_row`,
   `Papers.arxiv_2306_12615.Matrix.SpecialLinearGroup.steinbergY_eq_of_det_bottom_eq_zero`,
   `Papers.arxiv_2306_12615.Matrix.SpecialLinearGroup.existsUnique_steinbergY_mulVec_snd_eq_zero`,
-  `Papers.arxiv_2306_12615.Matrix.SpecialLinearGroup.steinbergReducer`: Steinberg transversal
+  `Papers.arxiv_2306_12615.Matrix.SpecialLinearGroup.steinbergReducer`: Eisenstein specialization
   $Y(\mathfrak{o})$, bottom-row determinant rigidity, and unique canonical column reduction.
 
 ## Source correspondence
@@ -48,11 +57,15 @@ the canonical column reduction operator `steinbergReducer`.
 * Section 1 (Eqs. (1.1)–(1.2) & Example 1.1, lines 134–355) ->
   `Matrix.SpecialLinearGroup.exists_sl_mulVec_eq_single_gcd`,
   `Matrix.GeneralLinearGroup.exists_gl_mulVec_eq_single_gcd`,
+  `Matrix.SpecialLinearGroup.steinbergYOver`,
+  `Matrix.SpecialLinearGroup.exists_steinbergYOver_mulVec_eq_gcd_zero`,
+  `Matrix.SpecialLinearGroup.existsUnique_steinbergYOver_mulVec_snd_eq_zero`,
   `EisensteinInt.toComplex`, `EisensteinInt.isSectorRep_iff_complex_arg`,
   `Matrix.SpecialLinearGroup.steinbergY`,
   `Matrix.SpecialLinearGroup.existsUnique_steinbergY_mulVec_snd_eq_zero`,
   `Matrix.SpecialLinearGroup.steinbergReducer`.
 * Subsection 2.3 (Lemma 2.8, lines 965–994):
+  `Matrix.SpecialLinearGroup.steinbergYOver_eq_of_det_bottom_eq_zero`,
   `Matrix.SpecialLinearGroup.steinbergY_eq_of_det_bottom_eq_zero`.
 
 ## Formalization Notes
@@ -60,7 +73,7 @@ the canonical column reduction operator `steinbergReducer`.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2306_12615
 
@@ -71,7 +84,7 @@ open _root_.Matrix
 namespace SpecialLinearGroup
 open _root_.Matrix.SpecialLinearGroup
 
-/-! ### General PID Steinberg column reduction and the Steinberg transversal `steinbergY` -/
+/-! ### General PID Steinberg column reduction and the transversal $Y(R)$ -/
 /-- **General PID Bézout/Steinberg column reduction.** Over any principal ideal domain $R$, every
 $(a, b)^{\mathsf{T}} \in R^2$ can be reduced by $y \in \mathrm{SL}_2(R)$ to $(g, 0)^{\mathsf{T}}$
 with $gR = aR + bR$. -/
@@ -107,139 +120,13 @@ theorem exists_sl2_mulVec_eq_gcd_zero {R : Type*} [CommRing R] [IsDomain R]
     funext i; fin_cases i
     · simp [mulVec, dotProduct, Fin.sum_univ_two, hpq]
     · simp [mulVec, dotProduct, Fin.sum_univ_two, hs, hb_eq]; ring
-/-- **The Steinberg transversal $Y(\mathfrak{o}) \subseteq \mathrm{SL}_2(\mathbb{Z}[\omega])$.** -/
-def steinbergY : Set (SpecialLinearGroup (Fin 2) EisensteinInt) :=
-  {y | y = 1 ∨ (EisensteinInt.IsSectorRep ((y : Matrix (Fin 2) (Fin 2) EisensteinInt) 1 0) ∧
-    EisensteinInt.IsCanonicalResidue ((y : Matrix (Fin 2) (Fin 2) EisensteinInt) 1 0)
-      ((y : Matrix (Fin 2) (Fin 2) EisensteinInt) 0 0))}
-/-- Definitional formula for `Matrix.SpecialLinearGroup.steinbergY`. -/
-theorem steinbergY_def : steinbergY =
-    {y : SpecialLinearGroup (Fin 2) EisensteinInt | y = 1 ∨
-      (EisensteinInt.IsSectorRep ((y : Matrix (Fin 2) (Fin 2) EisensteinInt) 1 0) ∧
-        EisensteinInt.IsCanonicalResidue ((y : Matrix (Fin 2) (Fin 2) EisensteinInt) 1 0)
-          ((y : Matrix (Fin 2) (Fin 2) EisensteinInt) 0 0))} := rfl
-/-- $I_2$ belongs to `steinbergY`. -/
-theorem one_mem_steinbergY : (1 : SpecialLinearGroup (Fin 2) EisensteinInt) ∈ steinbergY :=
-  Or.inl rfl
-/-- Membership criterion for `Matrix.SpecialLinearGroup.steinbergY`. -/
-@[simp, grind =] theorem mem_steinbergY_iff (y : SpecialLinearGroup (Fin 2) EisensteinInt) :
-    y ∈ steinbergY ↔ y = 1 ∨
-      (EisensteinInt.IsSectorRep ((y : Matrix (Fin 2) (Fin 2) EisensteinInt) 1 0) ∧
-        EisensteinInt.IsCanonicalResidue ((y : Matrix (Fin 2) (Fin 2) EisensteinInt) 1 0)
-          ((y : Matrix (Fin 2) (Fin 2) EisensteinInt) 0 0)) := Iff.rfl
-/-- Membership in $Y(\mathfrak{o}) \setminus \{I_2\}$ via sector and residue predicates. -/
-theorem mem_steinbergY_and_ne_one_iff {y : SpecialLinearGroup (Fin 2) EisensteinInt} :
-    y ∈ steinbergY ∧ y ≠ 1 ↔
-      EisensteinInt.IsSectorRep ((y : Matrix (Fin 2) (Fin 2) EisensteinInt) 1 0) ∧
-        EisensteinInt.IsCanonicalResidue ((y : Matrix (Fin 2) (Fin 2) EisensteinInt) 1 0)
-          ((y : Matrix (Fin 2) (Fin 2) EisensteinInt) 0 0) := by
-  refine ⟨fun ⟨hy, hne⟩ ↦ hy.resolve_left hne, fun ⟨hsec, hres⟩ ↦ ⟨Or.inr ⟨hsec, hres⟩, ?_⟩⟩
-  rintro rfl; exact hsec.ne_zero rfl
-/-- Within `steinbergY`, the $(1, 0)$ entry vanishes iff the matrix is $I_2$. -/
-theorem entry_one_zero_eq_zero_iff_of_mem_steinbergY
-    {y : SpecialLinearGroup (Fin 2) EisensteinInt} (hy : y ∈ steinbergY) :
-    (y : Matrix (Fin 2) (Fin 2) EisensteinInt) 1 0 = 0 ↔ y = 1 :=
-  ⟨fun h0 ↦ hy.elim id fun ⟨hs, _⟩ ↦ absurd h0 hs.ne_zero, fun h1 ↦ h1 ▸ rfl⟩
-/-- For nonzero coprime $r, s \in \mathbb{Z}[\omega]$, there exists a unique top-row pair $(p, q)$
-satisfying `IsCanonicalResidue r p` and $p s - q r = 1$. -/
-theorem existsUnique_top_row_of_isCoprime {r s : EisensteinInt} (hr : r ≠ 0)
-    (hrs : IsCoprime r s) :
-    ∃! pq : EisensteinInt × EisensteinInt,
-      EisensteinInt.IsCanonicalResidue r pq.1 ∧ pq.1 * s - pq.2 * r = 1 := by
-  rcases hrs with ⟨u, p₀, hup⟩
-  let p := EisensteinInt.canonicalResidue r p₀
-  obtain ⟨v, hv⟩ := EisensteinInt.dvd_sub_canonicalResidue hr p₀
-  let q := -u - s * v
-  have hpq_det : p * s - q * r = 1 := by
-    have hp_eq : p = p₀ - r * v := by linear_combination -hv
-    rw [hp_eq]; dsimp [q]; linear_combination hup
-  refine ⟨(p, q), ⟨EisensteinInt.isCanonicalResidue_canonicalResidue hr p₀, hpq_det⟩, ?_⟩
-  rintro ⟨p₁, q₁⟩ ⟨hp₁, hdet₁⟩
-  have hcop : IsCoprime r s := ⟨u, p₀, hup⟩
-  have hrel : (p₁ - p) * s = (q₁ - q) * r := by linear_combination hdet₁ - hpq_det
-  have hp_eq : p₁ = p :=
-    EisensteinInt.eq_of_isCanonicalResidue_of_dvd_sub hp₁
-      (EisensteinInt.isCanonicalResidue_canonicalResidue hr p₀)
-      (hcop.dvd_of_dvd_mul_right ⟨q₁ - q, by linear_combination hrel⟩)
-  subst hp_eq
-  have hq_eq : q₁ = q := sub_eq_zero.mp
-    ((mul_eq_zero.mp (by linear_combination -hrel : (q₁ - q) * r = 0)).resolve_right hr)
-  exact Prod.ext rfl hq_eq
-/-- Every coprime bottom row $(r, s)$ with `IsSectorRep r` extends uniquely to an element of
-$Y(\mathfrak{o}) \setminus \{I_2\}$. -/
-theorem existsUnique_steinbergY_of_bottom_row {r s : EisensteinInt}
-    (hr : EisensteinInt.IsSectorRep r) (hrs : IsCoprime r s) :
-    ∃! y : SpecialLinearGroup (Fin 2) EisensteinInt,
-      y ∈ steinbergY ∧ y ≠ 1 ∧
-        (y : Matrix (Fin 2) (Fin 2) EisensteinInt) 1 0 = r ∧
-        (y : Matrix (Fin 2) (Fin 2) EisensteinInt) 1 1 = s := by
-  obtain ⟨⟨p, q⟩, ⟨hp, hdet⟩, huniq⟩ := existsUnique_top_row_of_isCoprime hr.ne_zero hrs
-  let y₀ : SpecialLinearGroup (Fin 2) EisensteinInt :=
-    ⟨Matrix.of ![![p, q], ![r, s]], by simp [det_fin_two, hdet]⟩
-  have hy₀ : y₀ ∈ steinbergY ∧ y₀ ≠ 1 := mem_steinbergY_and_ne_one_iff.mpr ⟨hr, hp⟩
-  refine ⟨y₀, ⟨hy₀.1, hy₀.2, rfl, rfl⟩, fun y ⟨hy, hy1, hy10, hy11⟩ ↦ ?_⟩
-  let M : Matrix (Fin 2) (Fin 2) EisensteinInt := y
-  have ⟨_, hy_res⟩ := mem_steinbergY_and_ne_one_iff.mp ⟨hy, hy1⟩
-  rw [hy10] at hy_res
-  have hy_det : M 0 0 * s - M 0 1 * r = 1 := by
-    have hd : M.det = 1 := y.det_coe; rw [det_fin_two] at hd
-    have h10 : M 1 0 = r := hy10; have h11 : M 1 1 = s := hy11
-    rwa [h10, h11] at hd
-  have hpq_eq := huniq (M 0 0, M 0 1) ⟨hy_res, hy_det⟩
-  apply Subtype.ext; refine Matrix.ext fun i j ↦ ?_
-  change M i j = (Matrix.of ![![p, q], ![r, s]] : Matrix (Fin 2) (Fin 2) EisensteinInt) i j
-  match i, j with
-  | 0, 0 => exact congrArg Prod.fst hpq_eq | 0, 1 => exact congrArg Prod.snd hpq_eq
-  | 1, 0 => exact hy10 | 1, 1 => exact hy11
-/-- **Bottom-row determinant rigidity on $Y(\mathfrak{o}) \setminus \{I_2\}$.** If
-$A, B \in Y(\mathfrak{o}) \setminus \{I_2\}$ satisfy $A_{1,0} B_{1,1} - B_{1,0} A_{1,1} = 0$, then
-$A = B$. -/
-theorem steinbergY_eq_of_det_bottom_eq_zero
-    {A B : SpecialLinearGroup (Fin 2) EisensteinInt}
-    (hA : A ∈ steinbergY) (hA1 : A ≠ 1)
-    (hB : B ∈ steinbergY) (hB1 : B ≠ 1)
-    (hdet : (A : Matrix (Fin 2) (Fin 2) EisensteinInt) 1 0 *
-        (B : Matrix (Fin 2) (Fin 2) EisensteinInt) 1 1 -
-      (B : Matrix (Fin 2) (Fin 2) EisensteinInt) 1 0 *
-        (A : Matrix (Fin 2) (Fin 2) EisensteinInt) 1 1 = 0) :
-    A = B := by
-  let MA : Matrix (Fin 2) (Fin 2) EisensteinInt := A
-  let MB : Matrix (Fin 2) (Fin 2) EisensteinInt := B
-  obtain ⟨hr, _⟩ := mem_steinbergY_and_ne_one_iff.mp ⟨hA, hA1⟩
-  obtain ⟨hr', _⟩ := mem_steinbergY_and_ne_one_iff.mp ⟨hB, hB1⟩
-  have hrs : IsCoprime (MA 1 0) (MA 1 1) :=
-    ⟨-(MA 0 1), MA 0 0, by have hd : MA.det = 1 := A.det_coe; rw [det_fin_two] at hd
-                           linear_combination hd⟩
-  have hrs' : IsCoprime (MB 1 0) (MB 1 1) :=
-    ⟨-(MB 0 1), MB 0 0, by have hd : MB.det = 1 := B.det_coe; rw [det_fin_two] at hd
-                           linear_combination hd⟩
-  have heq : MA 1 0 * MB 1 1 = MB 1 0 * MA 1 1 := sub_eq_zero.mp hdet
-  have hr_eq : MA 1 0 = MB 1 0 :=
-    EisensteinInt.eq_of_isSectorRep_of_associated hr hr'
-      (associated_of_dvd_dvd (hrs.dvd_of_dvd_mul_right ⟨MB 1 1, heq.symm⟩)
-        (hrs'.dvd_of_dvd_mul_right ⟨MA 1 1, heq⟩))
-  have hs_eq : MA 1 1 = MB 1 1 :=
-    mul_left_cancel₀ hr.ne_zero (by linear_combination -heq + hr_eq * MA 1 1)
-  obtain ⟨_, _, huniq⟩ := existsUnique_steinbergY_of_bottom_row hr hrs
-  exact (huniq A ⟨hA, hA1, rfl, rfl⟩).trans (huniq B ⟨hB, hB1, hr_eq.symm, hs_eq.symm⟩).symm
-/-- Canonical swap matrix $\begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix} \in Y(\mathfrak{o})$. -/
-def steinbergSwap : SpecialLinearGroup (Fin 2) EisensteinInt :=
-  ⟨Matrix.of ![![0, -1], ![1, 0]], by simp [det_fin_two]⟩
-/-- Definitional formula for `Matrix.SpecialLinearGroup.steinbergSwap`. -/
-theorem steinbergSwap_def :
-    (steinbergSwap : Matrix (Fin 2) (Fin 2) EisensteinInt) = Matrix.of ![![0, -1], ![1, 0]] := rfl
-/-- `steinbergSwap` belongs to `steinbergY`. -/
-theorem steinbergSwap_mem_steinbergY : steinbergSwap ∈ steinbergY :=
-  Or.inr ⟨EisensteinInt.isSectorRep_one, (EisensteinInt.isCanonicalResidue_one_iff 0).mpr rfl⟩
-/-- Multiplying $(0, b)^{\mathsf{T}}$ by `steinbergSwap` yields $(-b, 0)^{\mathsf{T}}$. -/
-@[simp] theorem steinbergSwap_mulVec_zero_left (b : EisensteinInt) :
-    (steinbergSwap : Matrix (Fin 2) (Fin 2) EisensteinInt) *ᵥ ![0, b] = ![-b, 0] := by
-  funext i; fin_cases i <;> simp [steinbergSwap_def, mulVec, dotProduct, Fin.sum_univ_two]
+
 private theorem sl2_inv_mulVec_eq {R : Type*} [CommRing R]
     (y : SpecialLinearGroup (Fin 2) R) (a b g : R)
     (hy : (y : Matrix (Fin 2) (Fin 2) R) *ᵥ ![a, b] = ![g, 0]) :
     ((y⁻¹ : SpecialLinearGroup (Fin 2) R) : Matrix (Fin 2) (Fin 2) R) *ᵥ ![g, 0] = ![a, b] := by
   rw [← hy, mulVec_mulVec, ← coe_mul, inv_mul_cancel, coe_one, one_mulVec]
+
 private theorem span_singleton_eq_of_sl2_mulVec {R : Type*} [CommRing R]
     (y : SpecialLinearGroup (Fin 2) R) (a b g : R)
     (hy : (y : Matrix (Fin 2) (Fin 2) R) *ᵥ ![a, b] = ![g, 0]) :
@@ -256,72 +143,260 @@ private theorem span_singleton_eq_of_sl2_mulVec {R : Type*} [CommRing R]
     · exact Ideal.mem_span_singleton.mpr
         ⟨((y⁻¹ : SpecialLinearGroup (Fin 2) R) : Matrix (Fin 2) (Fin 2) R) 1 0,
           by simpa [mulVec, dotProduct, Fin.sum_univ_two, mul_comm] using (congr_fun hinv 1).symm⟩
-/-- **Canonical Steinberg column reduction over $\mathbb{Z}[\omega]$.** -/
-theorem exists_steinbergY_mulVec_eq_gcd_zero (a b : EisensteinInt) :
-    ∃ (g : EisensteinInt) (y : SpecialLinearGroup (Fin 2) EisensteinInt),
-      y ∈ steinbergY ∧ Ideal.span {g} = Ideal.span {a, b} ∧
-        Associated g (EisensteinInt.gcdTwo a b) ∧
-        (y : Matrix (Fin 2) (Fin 2) EisensteinInt) *ᵥ ![a, b] = ![g, 0] := by
+
+section GeneralTransversal
+
+variable {R : Type*} [CommRing R]
+
+/-- **The general Steinberg transversal $Y(R) \subseteq \mathrm{SL}_2(R)$ (Section 1, Eq. (1.1)).**
+Given a transversal predicate `IsUnitRep : R → Prop` for $(R \setminus \{0\}) / R^\times$ and a
+residue transversal predicate `IsModRep : R → R → Prop` for $R / cR$, `steinbergYOver` consists of
+$I_2$ together with all $\begin{pmatrix} a & b \\ c & d \end{pmatrix} \in \mathrm{SL}_2(R)$ such
+that `IsUnitRep c` and `IsModRep c a`. -/
+@[nolint defsWithUnderscore] def steinbergYOver (IsUnitRep : R → Prop) (IsModRep : R → R → Prop) :
+    Set (SpecialLinearGroup (Fin 2) R) :=
+  {y | y = 1 ∨ (IsUnitRep ((y : Matrix (Fin 2) (Fin 2) R) 1 0) ∧
+    IsModRep ((y : Matrix (Fin 2) (Fin 2) R) 1 0) ((y : Matrix (Fin 2) (Fin 2) R) 0 0))}
+
+/-- Definitional formula for `Matrix.SpecialLinearGroup.steinbergYOver`. -/
+theorem steinbergYOver_def (IsUnitRep : R → Prop) (IsModRep : R → R → Prop) :
+    steinbergYOver IsUnitRep IsModRep =
+      {y : SpecialLinearGroup (Fin 2) R | y = 1 ∨
+        (IsUnitRep ((y : Matrix (Fin 2) (Fin 2) R) 1 0) ∧
+          IsModRep ((y : Matrix (Fin 2) (Fin 2) R) 1 0)
+            ((y : Matrix (Fin 2) (Fin 2) R) 0 0))} := by rfl
+
+/-- $I_2$ belongs to `steinbergYOver IsUnitRep IsModRep`. -/
+theorem one_mem_steinbergYOver (IsUnitRep : R → Prop) (IsModRep : R → R → Prop) :
+    (1 : SpecialLinearGroup (Fin 2) R) ∈ steinbergYOver IsUnitRep IsModRep := by
+  exact Or.inl rfl
+
+/-- Membership criterion for `Matrix.SpecialLinearGroup.steinbergYOver`. -/
+@[grind =] theorem mem_steinbergYOver_iff (IsUnitRep : R → Prop)
+    (IsModRep : R → R → Prop) (y : SpecialLinearGroup (Fin 2) R) :
+    y ∈ steinbergYOver IsUnitRep IsModRep ↔ y = 1 ∨
+      (IsUnitRep ((y : Matrix (Fin 2) (Fin 2) R) 1 0) ∧
+        IsModRep ((y : Matrix (Fin 2) (Fin 2) R) 1 0)
+          ((y : Matrix (Fin 2) (Fin 2) R) 0 0)) := by rfl
+
+/-- Membership in $Y(R) \setminus \{I_2\}$ via transversal predicates. -/
+theorem mem_steinbergYOver_and_ne_one_iff {IsUnitRep : R → Prop} {IsModRep : R → R → Prop}
+    (hunit_ne : ∀ {c : R}, IsUnitRep c → c ≠ 0) {y : SpecialLinearGroup (Fin 2) R} :
+    y ∈ steinbergYOver IsUnitRep IsModRep ∧ y ≠ 1 ↔
+      IsUnitRep ((y : Matrix (Fin 2) (Fin 2) R) 1 0) ∧
+        IsModRep ((y : Matrix (Fin 2) (Fin 2) R) 1 0)
+          ((y : Matrix (Fin 2) (Fin 2) R) 0 0) := by
+  rw [mem_steinbergYOver_iff]
+  refine ⟨fun ⟨hy, hne⟩ ↦ hy.resolve_left hne, fun ⟨hsec, hres⟩ ↦ ⟨Or.inr ⟨hsec, hres⟩, ?_⟩⟩
+  rintro rfl; exact hunit_ne hsec rfl
+
+/-- Within `steinbergYOver`, the $(1, 0)$ entry vanishes iff the matrix is $I_2$. -/
+theorem entry_one_zero_eq_zero_iff_of_mem_steinbergYOver {IsUnitRep : R → Prop}
+    {IsModRep : R → R → Prop} (hunit_ne : ∀ {c : R}, IsUnitRep c → c ≠ 0)
+    {y : SpecialLinearGroup (Fin 2) R} (hy : y ∈ steinbergYOver IsUnitRep IsModRep) :
+    (y : Matrix (Fin 2) (Fin 2) R) 1 0 = 0 ↔ y = 1 :=
+  ⟨fun h0 ↦ ((mem_steinbergYOver_iff _ _ _).mp hy).elim id fun ⟨hs, _⟩ ↦
+      absurd h0 (hunit_ne hs),
+    fun h1 ↦ h1 ▸ rfl⟩
+
+/-- Over any integral domain, nonzero coprime $r, s \in R$ admit a unique top row $(p, q)$ in a
+complete residue transversal for $R / rR$ with $p s - q r = 1$. -/
+theorem existsUnique_top_row_of_isCoprime_over [IsDomain R] {IsModRep : R → R → Prop}
+    {r s : R} (hr : r ≠ 0) (hrs : IsCoprime r s)
+    (hmod_ex : ∀ x : R, ∃ a : R, IsModRep r a ∧ r ∣ x - a)
+    (hmod_uniq : ∀ {a₁ a₂ : R}, IsModRep r a₁ → IsModRep r a₂ → r ∣ a₁ - a₂ → a₁ = a₂) :
+    ∃! pq : R × R, IsModRep r pq.1 ∧ pq.1 * s - pq.2 * r = 1 := by
+  rcases hrs with ⟨u, p₀, hup⟩
+  obtain ⟨p, hp, v, hv⟩ := hmod_ex p₀
+  let q := -u - s * v
+  have hpq_det : p * s - q * r = 1 := by
+    have hp_eq : p = p₀ - r * v := by linear_combination -hv
+    rw [hp_eq]; dsimp [q]; linear_combination hup
+  refine ⟨(p, q), ⟨hp, hpq_det⟩, ?_⟩
+  rintro ⟨p₁, q₁⟩ ⟨hp₁, hdet₁⟩
+  have hcop : IsCoprime r s := ⟨u, p₀, hup⟩
+  have hrel : (p₁ - p) * s = (q₁ - q) * r := by linear_combination hdet₁ - hpq_det
+  have hp_eq : p₁ = p :=
+    hmod_uniq hp₁ hp (hcop.dvd_of_dvd_mul_right ⟨q₁ - q, by linear_combination hrel⟩)
+  subst hp_eq
+  have hq_eq : q₁ = q := sub_eq_zero.mp
+    ((mul_eq_zero.mp (by linear_combination -hrel : (q₁ - q) * r = 0)).resolve_right hr)
+  exact Prod.ext rfl hq_eq
+
+/-- Every coprime bottom row $(r, s)$ with `IsUnitRep r` extends uniquely to
+$Y(R) \setminus \{I_2\}$ given a complete residue transversal for $R / rR$. -/
+theorem existsUnique_steinbergYOver_of_bottom_row [IsDomain R] {IsUnitRep : R → Prop}
+    {IsModRep : R → R → Prop} (hunit_ne : ∀ {c : R}, IsUnitRep c → c ≠ 0)
+    {r s : R} (hr : IsUnitRep r) (hrs : IsCoprime r s)
+    (hmod_ex : ∀ x : R, ∃ a : R, IsModRep r a ∧ r ∣ x - a)
+    (hmod_uniq : ∀ {a₁ a₂ : R}, IsModRep r a₁ → IsModRep r a₂ → r ∣ a₁ - a₂ → a₁ = a₂) :
+    ∃! y : SpecialLinearGroup (Fin 2) R,
+      y ∈ steinbergYOver IsUnitRep IsModRep ∧ y ≠ 1 ∧
+        (y : Matrix (Fin 2) (Fin 2) R) 1 0 = r ∧
+        (y : Matrix (Fin 2) (Fin 2) R) 1 1 = s := by
+  obtain ⟨⟨p, q⟩, ⟨hp, hdet⟩, huniq⟩ :=
+    existsUnique_top_row_of_isCoprime_over (hunit_ne hr) hrs hmod_ex hmod_uniq
+  let y₀ : SpecialLinearGroup (Fin 2) R :=
+    ⟨Matrix.of ![![p, q], ![r, s]], by simp [det_fin_two, hdet]⟩
+  have hy₀ : y₀ ∈ steinbergYOver IsUnitRep IsModRep ∧ y₀ ≠ 1 :=
+    (mem_steinbergYOver_and_ne_one_iff hunit_ne).mpr ⟨hr, hp⟩
+  refine ⟨y₀, ⟨hy₀.1, hy₀.2, rfl, rfl⟩, fun y ⟨hy, hy1, hy10, hy11⟩ ↦ ?_⟩
+  let M : Matrix (Fin 2) (Fin 2) R := y
+  have ⟨_, hy_res⟩ := (mem_steinbergYOver_and_ne_one_iff hunit_ne).mp ⟨hy, hy1⟩
+  rw [hy10] at hy_res
+  have hy_det : M 0 0 * s - M 0 1 * r = 1 := by
+    have hd : M.det = 1 := y.det_coe; rw [det_fin_two] at hd
+    have h10 : M 1 0 = r := hy10; have h11 : M 1 1 = s := hy11
+    rwa [h10, h11] at hd
+  have hpq_eq := huniq (M 0 0, M 0 1) ⟨hy_res, hy_det⟩
+  apply Subtype.ext; refine Matrix.ext fun i j ↦ ?_
+  change M i j = (Matrix.of ![![p, q], ![r, s]] : Matrix (Fin 2) (Fin 2) R) i j
+  match i, j with
+  | 0, 0 => exact congrArg Prod.fst hpq_eq | 0, 1 => exact congrArg Prod.snd hpq_eq
+  | 1, 0 => exact hy10 | 1, 1 => exact hy11
+
+/-- **General bottom-row determinant rigidity on $Y(R) \setminus \{I_2\}$ (Lemma 2.8).** Over any
+integral domain $R$ with unique unit-orbit and residue transversals, if
+$A, B \in Y(R) \setminus \{I_2\}$ satisfy $A_{1,0} B_{1,1} - B_{1,0} A_{1,1} = 0$, then $A = B$. -/
+theorem steinbergYOver_eq_of_det_bottom_eq_zero [IsDomain R] {IsUnitRep : R → Prop}
+    {IsModRep : R → R → Prop} (hunit_ne : ∀ {c : R}, IsUnitRep c → c ≠ 0)
+    (hunit_uniq : ∀ {c₁ c₂ : R}, IsUnitRep c₁ → IsUnitRep c₂ → Associated c₁ c₂ → c₁ = c₂)
+    (hmod_uniq : ∀ {c a₁ a₂ : R}, IsUnitRep c → IsModRep c a₁ → IsModRep c a₂ →
+      c ∣ a₁ - a₂ → a₁ = a₂)
+    {A B : SpecialLinearGroup (Fin 2) R}
+    (hA : A ∈ steinbergYOver IsUnitRep IsModRep) (hA1 : A ≠ 1)
+    (hB : B ∈ steinbergYOver IsUnitRep IsModRep) (hB1 : B ≠ 1)
+    (hdet : (A : Matrix (Fin 2) (Fin 2) R) 1 0 * (B : Matrix (Fin 2) (Fin 2) R) 1 1 -
+      (B : Matrix (Fin 2) (Fin 2) R) 1 0 * (A : Matrix (Fin 2) (Fin 2) R) 1 1 = 0) :
+    A = B := by
+  let MA : Matrix (Fin 2) (Fin 2) R := A
+  let MB : Matrix (Fin 2) (Fin 2) R := B
+  obtain ⟨hr, hp⟩ := (mem_steinbergYOver_and_ne_one_iff hunit_ne).mp ⟨hA, hA1⟩
+  obtain ⟨hr', hp'⟩ := (mem_steinbergYOver_and_ne_one_iff hunit_ne).mp ⟨hB, hB1⟩
+  have hrs : IsCoprime (MA 1 0) (MA 1 1) :=
+    ⟨-(MA 0 1), MA 0 0, by have hd : MA.det = 1 := A.det_coe; rw [det_fin_two] at hd
+                           linear_combination hd⟩
+  have hrs' : IsCoprime (MB 1 0) (MB 1 1) :=
+    ⟨-(MB 0 1), MB 0 0, by have hd : MB.det = 1 := B.det_coe; rw [det_fin_two] at hd
+                           linear_combination hd⟩
+  have heq : MA 1 0 * MB 1 1 = MB 1 0 * MA 1 1 := sub_eq_zero.mp hdet
+  have hr_eq : MA 1 0 = MB 1 0 :=
+    hunit_uniq hr hr' (associated_of_dvd_dvd (hrs.dvd_of_dvd_mul_right ⟨MB 1 1, heq.symm⟩)
+      (hrs'.dvd_of_dvd_mul_right ⟨MA 1 1, heq⟩))
+  have hs_eq : MA 1 1 = MB 1 1 :=
+    mul_left_cancel₀ (hunit_ne hr) (by linear_combination -heq + hr_eq * MA 1 1)
+  have hdetA : MA 0 0 * MA 1 1 - MA 0 1 * MA 1 0 = 1 := by
+    have hd : MA.det = 1 := A.det_coe; rwa [det_fin_two] at hd
+  have hdetB : MB 0 0 * MA 1 1 - MB 0 1 * MA 1 0 = 1 := by
+    have hd : MB.det = 1 := B.det_coe
+    rw [det_fin_two] at hd
+    rw [hr_eq, hs_eq]
+    exact hd
+  have hrel : (MA 0 0 - MB 0 0) * MA 1 1 = (MA 0 1 - MB 0 1) * MA 1 0 := by
+    linear_combination hdetA - hdetB
+  have hp_eq : MA 0 0 = MB 0 0 :=
+    hmod_uniq hr hp (by change IsModRep (MA 1 0) (MB 0 0); rw [hr_eq]; exact hp')
+      (hrs.dvd_of_dvd_mul_right ⟨MA 0 1 - MB 0 1, by linear_combination hrel⟩)
+  have h00 : MA 0 0 - MB 0 0 = 0 := sub_eq_zero.mpr hp_eq
+  have hq_eq : MA 0 1 = MB 0 1 := sub_eq_zero.mp
+    ((mul_eq_zero.mp (by linear_combination -hrel + h00 * MA 1 1 :
+      (MA 0 1 - MB 0 1) * MA 1 0 = 0)).resolve_right (hunit_ne hr))
+  apply Subtype.ext; refine Matrix.ext fun i j ↦ ?_
+  match i, j with
+  | 0, 0 => exact hp_eq | 0, 1 => exact hq_eq | 1, 0 => exact hr_eq | 1, 1 => exact hs_eq
+
+/-- **General PID Steinberg $2 \times 1$ column reduction into $Y(R)$ (Section 1, Eq. (1.2)).**
+Over any principal ideal domain $R$ equipped with a unit-orbit transversal `IsUnitRep` and residue
+transversals `IsModRep`, every $(a, b)^{\mathsf{T}} \in R^2$ is reduced by some $y \in Y(R)$ to
+$(g, 0)^{\mathsf{T}}$ with $gR = aR + bR$. -/
+theorem exists_steinbergYOver_mulVec_eq_gcd_zero [IsDomain R] [IsPrincipalIdealRing R]
+    {IsUnitRep : R → Prop} {IsModRep : R → R → Prop}
+    (hunit_ex : ∀ {z : R}, z ≠ 0 → ∃ (u : Rˣ) (c : R), IsUnitRep c ∧ z = (u : R) * c)
+    (hmod_ex : ∀ {c : R}, IsUnitRep c → ∀ x : R, ∃ a : R, IsModRep c a ∧ c ∣ x - a)
+    (a b : R) :
+    ∃ (g : R) (y : SpecialLinearGroup (Fin 2) R),
+      y ∈ steinbergYOver IsUnitRep IsModRep ∧ Ideal.span {g} = Ideal.span {a, b} ∧
+        (y : Matrix (Fin 2) (Fin 2) R) *ᵥ ![a, b] = ![g, 0] := by
+  classical
   by_cases hb : b = 0
   · subst hb
-    have hspan : Ideal.span {a} = Ideal.span {a, (0 : EisensteinInt)} := by simp
-    have hassoc : Associated a (EisensteinInt.gcdTwo a 0) := by
-      rw [← Ideal.span_singleton_eq_span_singleton, EisensteinInt.span_singleton_gcdTwo, hspan]
-    refine ⟨a, 1, one_mem_steinbergY, hspan, hassoc, ?_⟩
+    refine ⟨a, 1, one_mem_steinbergYOver _ _, by simp, ?_⟩
     funext i; fin_cases i <;> simp
-  · let d₀ := EisensteinInt.gcdTwo a b
-    have hd₀_ne : d₀ ≠ 0 := (EisensteinInt.isSectorRep_gcdTwo (Or.inr hb)).ne_zero
-    obtain ⟨s₀, hs₀⟩ := EisensteinInt.gcdTwo_dvd_left a b
-    obtain ⟨b₀, hb₀⟩ := EisensteinInt.gcdTwo_dvd_right a b
+  · let I : Ideal R := Ideal.span {a, b}
+    let d₀ : R := Submodule.IsPrincipal.generator I
+    have hd₀_span : Ideal.span {d₀} = Ideal.span {a, b} := Ideal.span_singleton_generator I
+    have hd₀_ne : d₀ ≠ 0 := by
+      intro hd0
+      exact hb (by simpa [hd0] using (hd₀_span ▸ Ideal.subset_span (by simp) :
+        b ∈ Ideal.span {d₀}))
+    obtain ⟨s₀, hs₀⟩ : d₀ ∣ a :=
+      Ideal.mem_span_singleton.mp (hd₀_span.symm ▸ Ideal.subset_span (by simp))
+    obtain ⟨b₀, hb₀⟩ : d₀ ∣ b :=
+      Ideal.mem_span_singleton.mp (hd₀_span.symm ▸ Ideal.subset_span (by simp))
     have hb₀_ne : -b₀ ≠ 0 := neg_ne_zero.mpr fun h0 ↦ hb (by rw [hb₀, h0, mul_zero])
-    obtain ⟨⟨_, r⟩, ⟨⟨u, rfl⟩, hr, hb₀_eq⟩, _⟩ :=
-      EisensteinInt.existsUnique_unit_mul_sectorRep hb₀_ne
-    dsimp only at hr hb₀_eq
-    let g := d₀ * (u : EisensteinInt)
-    let s := (↑u⁻¹ : EisensteinInt) * s₀
+    obtain ⟨u, r, hr, hb₀_eq⟩ := hunit_ex hb₀_ne
+    let g : R := d₀ * (u : R)
+    let s : R := (↑u⁻¹ : R) * s₀
     have hgs : a = g * s := by
       dsimp [g, s]; rw [hs₀]
       calc
-        d₀ * s₀ = d₀ * ((u : EisensteinInt) * (↑u⁻¹ : EisensteinInt)) * s₀ := by simp
-        _ = (d₀ * (u : EisensteinInt)) * ((↑u⁻¹ : EisensteinInt) * s₀) := by ring
+        d₀ * s₀ = d₀ * ((u : R) * (↑u⁻¹ : R)) * s₀ := by simp
+        _ = (d₀ * (u : R)) * ((↑u⁻¹ : R) * s₀) := by ring
     have hgr : b = -g * r := by
       dsimp [g]; rw [hb₀]; linear_combination -d₀ * hb₀_eq
-    have hrs : IsCoprime r s := by
-      obtain ⟨x, y_bez, hbez⟩ := EisensteinInt.exists_bezout_gcdTwo a b
-      refine ⟨-(u : EisensteinInt) * y_bez, (u : EisensteinInt) * x, ?_⟩
+    obtain ⟨x, y_bez, hbez⟩ : ∃ x y_bez : R, x * a + y_bez * b = d₀ :=
+      Ideal.mem_span_pair.mp (hd₀_span ▸ Ideal.mem_span_singleton_self d₀)
+    have hbez_rs : ((u : R) * x) * s - ((u : R) * y_bez) * r = 1 := by
       apply mul_left_cancel₀ hd₀_ne
       calc
-        d₀ * (-(u : EisensteinInt) * y_bez * r + (u : EisensteinInt) * x * s)
+        d₀ * (((u : R) * x) * s - ((u : R) * y_bez) * r)
           = x * (g * s) + y_bez * (-g * r) := by dsimp [g]; ring
         _ = d₀ * 1 := by rw [← hgs, ← hgr, hbez, mul_one]
-    obtain ⟨y, ⟨hy, _, hy10, hy11⟩, _⟩ := existsUnique_steinbergY_of_bottom_row hr hrs
-    let Y : Matrix (Fin 2) (Fin 2) EisensteinInt := y
-    have h10 : Y 1 0 = r := hy10; have h11 : Y 1 1 = s := hy11
-    have hmul0 : (Y *ᵥ ![a, b]) 0 = g := by
-      have hd : Y 0 0 * s - Y 0 1 * r = 1 := by
-        have h : Y.det = 1 := y.det_coe; rw [det_fin_two, h10, h11] at h; exact h
-      simp only [mulVec, dotProduct, Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one]
-      rw [hgs, hgr]; linear_combination g * hd
-    have hmul1 : (Y *ᵥ ![a, b]) 1 = 0 := by
-      simp only [mulVec, dotProduct, Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one]
-      rw [h10, h11, hgs, hgr]; ring
-    have hmul : (y : Matrix (Fin 2) (Fin 2) EisensteinInt) *ᵥ ![a, b] = ![g, 0] := by
-      funext i; match i with | 0 => exact hmul0 | 1 => exact hmul1
-    have hspan := span_singleton_eq_of_sl2_mulVec y a b g hmul
-    have hassoc : Associated g d₀ := by
-      rw [← Ideal.span_singleton_eq_span_singleton, hspan, EisensteinInt.span_singleton_gcdTwo]
-    exact ⟨g, y, hy, hspan, hassoc, hmul⟩
-/-- **Uniqueness of Steinberg reduction over $\mathbb{Z}[\omega]$.** For $(a, b) \ne (0, 0)$, there
-exists a unique $y \in Y(\mathfrak{o})$ with $(y (a, b)^{\mathsf{T}})_1 = 0$. -/
-theorem existsUnique_steinbergY_mulVec_snd_eq_zero {a b : EisensteinInt}
-    (hab : a ≠ 0 ∨ b ≠ 0) :
-    ∃! y : SpecialLinearGroup (Fin 2) EisensteinInt,
-      y ∈ steinbergY ∧ ((y : Matrix (Fin 2) (Fin 2) EisensteinInt) *ᵥ ![a, b]) 1 = 0 := by
-  obtain ⟨g, y, hy, _, hassoc, hmul⟩ := exists_steinbergY_mulVec_eq_gcd_zero a b
-  have hy_snd : ((y : Matrix (Fin 2) (Fin 2) EisensteinInt) *ᵥ ![a, b]) 1 = 0 := by rw [hmul]; rfl
+    obtain ⟨p, hp, v, hv⟩ := hmod_ex hr ((u : R) * x)
+    let q : R := (u : R) * y_bez - s * v
+    have hdet : p * s - q * r = 1 := by
+      have hp_eq : p = (u : R) * x - r * v := by linear_combination -hv
+      rw [hp_eq]; dsimp [q]; linear_combination hbez_rs
+    let y : SpecialLinearGroup (Fin 2) R :=
+      ⟨Matrix.of ![![p, q], ![r, s]], by simp [det_fin_two, hdet]⟩
+    have hy : y ∈ steinbergYOver IsUnitRep IsModRep := Or.inr ⟨hr, hp⟩
+    have hy00 : (y : Matrix (Fin 2) (Fin 2) R) 0 0 = p := rfl
+    have hy01 : (y : Matrix (Fin 2) (Fin 2) R) 0 1 = q := rfl
+    have hy10 : (y : Matrix (Fin 2) (Fin 2) R) 1 0 = r := rfl
+    have hy11 : (y : Matrix (Fin 2) (Fin 2) R) 1 1 = s := rfl
+    have hmul : (y : Matrix (Fin 2) (Fin 2) R) *ᵥ ![a, b] = ![g, 0] := by
+      funext i
+      match i with
+      | 0 =>
+        simp only [mulVec, dotProduct, Fin.sum_univ_two, Matrix.cons_val_zero,
+          Matrix.cons_val_one, hy00, hy01]
+        rw [hgs, hgr]; linear_combination g * hdet
+      | 1 =>
+        simp only [mulVec, dotProduct, Fin.sum_univ_two, Matrix.cons_val_zero,
+          Matrix.cons_val_one, hy10, hy11]
+        rw [hgs, hgr]; ring
+    exact ⟨g, y, hy, span_singleton_eq_of_sl2_mulVec y a b g hmul, hmul⟩
+
+/-- **Uniqueness of general PID Steinberg reduction into $Y(R)$.** Over any PID $R$ with unique
+unit-orbit and residue transversals, for $(a, b) \ne (0, 0)$ there exists a unique $y \in Y(R)$
+satisfying $(y (a, b)^{\mathsf{T}})_1 = 0$. -/
+theorem existsUnique_steinbergYOver_mulVec_snd_eq_zero [IsDomain R] [IsPrincipalIdealRing R]
+    {IsUnitRep : R → Prop} {IsModRep : R → R → Prop}
+    (hunit_ne : ∀ {c : R}, IsUnitRep c → c ≠ 0)
+    (hunit_ex : ∀ {z : R}, z ≠ 0 → ∃ (u : Rˣ) (c : R), IsUnitRep c ∧ z = (u : R) * c)
+    (hunit_uniq : ∀ {c₁ c₂ : R}, IsUnitRep c₁ → IsUnitRep c₂ → Associated c₁ c₂ → c₁ = c₂)
+    (hmod_ex : ∀ {c : R}, IsUnitRep c → ∀ x : R, ∃ a : R, IsModRep c a ∧ c ∣ x - a)
+    (hmod_uniq : ∀ {c a₁ a₂ : R}, IsUnitRep c → IsModRep c a₁ → IsModRep c a₂ →
+      c ∣ a₁ - a₂ → a₁ = a₂)
+    {a b : R} (hab : a ≠ 0 ∨ b ≠ 0) :
+    ∃! y : SpecialLinearGroup (Fin 2) R,
+      y ∈ steinbergYOver IsUnitRep IsModRep ∧
+        ((y : Matrix (Fin 2) (Fin 2) R) *ᵥ ![a, b]) 1 = 0 := by
+  obtain ⟨g, y, hy, hspan, hmul⟩ := exists_steinbergYOver_mulVec_eq_gcd_zero hunit_ex hmod_ex a b
+  have hy_snd : ((y : Matrix (Fin 2) (Fin 2) R) *ᵥ ![a, b]) 1 = 0 := by rw [hmul]; rfl
   refine ⟨y, ⟨hy, hy_snd⟩, fun y' ⟨hy', hy'_snd⟩ ↦ ?_⟩
-  let Y : Matrix (Fin 2) (Fin 2) EisensteinInt := y
-  let Y' : Matrix (Fin 2) (Fin 2) EisensteinInt := y'
+  let Y : Matrix (Fin 2) (Fin 2) R := y
+  let Y' : Matrix (Fin 2) (Fin 2) R := y'
   by_cases hb : b = 0
   · subst hb
     have ha : a ≠ 0 := hab.resolve_right (by simp)
@@ -329,13 +404,14 @@ theorem existsUnique_steinbergY_mulVec_snd_eq_zero {a b : EisensteinInt}
       (by simpa [mulVec, dotProduct, Fin.sum_univ_two] using hy'_snd)).resolve_right ha
     have hy0 : Y 1 0 = 0 := (mul_eq_zero.mp
       (by simpa [mulVec, dotProduct, Fin.sum_univ_two] using hy_snd)).resolve_right ha
-    rw [(entry_one_zero_eq_zero_iff_of_mem_steinbergY hy').mp h10,
-      (entry_one_zero_eq_zero_iff_of_mem_steinbergY hy).mp hy0]
+    rw [(entry_one_zero_eq_zero_iff_of_mem_steinbergYOver hunit_ne hy').mp h10,
+      (entry_one_zero_eq_zero_iff_of_mem_steinbergYOver hunit_ne hy).mp hy0]
   · have hy1 : y ≠ 1 := by rintro rfl; simp [hb] at hy_snd
     have hy'1 : y' ≠ 1 := by rintro rfl; simp [hb] at hy'_snd
     have hg_ne : g ≠ 0 := by
-      rintro rfl; rcases hassoc with ⟨v, hv⟩; rw [zero_mul] at hv
-      exact (EisensteinInt.isSectorRep_gcdTwo hab).ne_zero hv.symm
+      intro hg0
+      exact hb (by simpa [hg0] using (hspan ▸ Ideal.subset_span (by simp) :
+        b ∈ Ideal.span {g}))
     have hinv := sl2_inv_mulVec_eq y a b g hmul
     have ha_eq : a = Y 1 1 * g := by
       have h0 := congr_fun hinv 0
@@ -347,12 +423,138 @@ theorem existsUnique_steinbergY_mulVec_snd_eq_zero {a b : EisensteinInt}
         Fin.sum_univ_two] using h1.symm
     have hy'_eq : Y' 1 0 * a + Y' 1 1 * b = 0 := by
       simpa [mulVec, dotProduct, Fin.sum_univ_two] using hy'_snd
-    refine steinbergY_eq_of_det_bottom_eq_zero hy' hy'1 hy hy1 (mul_right_cancel₀ hg_ne ?_)
+    refine steinbergYOver_eq_of_det_bottom_eq_zero hunit_ne hunit_uniq hmod_uniq
+      hy' hy'1 hy hy1 (mul_right_cancel₀ hg_ne ?_)
     change (Y' 1 0 * Y 1 1 - Y 1 0 * Y' 1 1) * g = 0 * g
     rw [ha_eq, hb_eq] at hy'_eq; linear_combination hy'_eq
+
+end GeneralTransversal
+
+/-- **The Steinberg transversal $Y(\mathfrak{o}) \subseteq \mathrm{SL}_2(\mathbb{Z}[\omega])$.** -/
+@[nolint defsWithUnderscore] def steinbergY : Set (SpecialLinearGroup (Fin 2) EisensteinInt) :=
+  steinbergYOver EisensteinInt.IsSectorRep EisensteinInt.IsCanonicalResidue
+/-- Definitional formula for `Matrix.SpecialLinearGroup.steinbergY`. -/
+theorem steinbergY_def : steinbergY =
+    {y : SpecialLinearGroup (Fin 2) EisensteinInt | y = 1 ∨
+      (EisensteinInt.IsSectorRep ((y : Matrix (Fin 2) (Fin 2) EisensteinInt) 1 0) ∧
+        EisensteinInt.IsCanonicalResidue ((y : Matrix (Fin 2) (Fin 2) EisensteinInt) 1 0)
+          ((y : Matrix (Fin 2) (Fin 2) EisensteinInt) 0 0))} := by rfl
+/-- $I_2$ belongs to `steinbergY`. -/
+theorem one_mem_steinbergY : (1 : SpecialLinearGroup (Fin 2) EisensteinInt) ∈ steinbergY :=
+  one_mem_steinbergYOver _ _
+/-- Membership criterion for `Matrix.SpecialLinearGroup.steinbergY`. -/
+@[grind =] theorem mem_steinbergY_iff (y : SpecialLinearGroup (Fin 2) EisensteinInt) :
+    y ∈ steinbergY ↔ y = 1 ∨
+      (EisensteinInt.IsSectorRep ((y : Matrix (Fin 2) (Fin 2) EisensteinInt) 1 0) ∧
+        EisensteinInt.IsCanonicalResidue ((y : Matrix (Fin 2) (Fin 2) EisensteinInt) 1 0)
+          ((y : Matrix (Fin 2) (Fin 2) EisensteinInt) 0 0)) := by rfl
+/-- Membership in $Y(\mathfrak{o}) \setminus \{I_2\}$ via sector and residue predicates. -/
+theorem mem_steinbergY_and_ne_one_iff {y : SpecialLinearGroup (Fin 2) EisensteinInt} :
+    y ∈ steinbergY ∧ y ≠ 1 ↔
+      EisensteinInt.IsSectorRep ((y : Matrix (Fin 2) (Fin 2) EisensteinInt) 1 0) ∧
+        EisensteinInt.IsCanonicalResidue ((y : Matrix (Fin 2) (Fin 2) EisensteinInt) 1 0)
+          ((y : Matrix (Fin 2) (Fin 2) EisensteinInt) 0 0) :=
+  mem_steinbergYOver_and_ne_one_iff fun h ↦ h.ne_zero
+/-- Within `steinbergY`, the $(1, 0)$ entry vanishes iff the matrix is $I_2$. -/
+theorem entry_one_zero_eq_zero_iff_of_mem_steinbergY
+    {y : SpecialLinearGroup (Fin 2) EisensteinInt} (hy : y ∈ steinbergY) :
+    (y : Matrix (Fin 2) (Fin 2) EisensteinInt) 1 0 = 0 ↔ y = 1 :=
+  entry_one_zero_eq_zero_iff_of_mem_steinbergYOver (fun h ↦ h.ne_zero) hy
+/-- For nonzero coprime $r, s \in \mathbb{Z}[\omega]$, there exists a unique top-row pair $(p, q)$
+satisfying `IsCanonicalResidue r p` and $p s - q r = 1$. -/
+theorem existsUnique_top_row_of_isCoprime {r s : EisensteinInt} (hr : r ≠ 0)
+    (hrs : IsCoprime r s) :
+    ∃! pq : EisensteinInt × EisensteinInt,
+      EisensteinInt.IsCanonicalResidue r pq.1 ∧ pq.1 * s - pq.2 * r = 1 :=
+  existsUnique_top_row_of_isCoprime_over hr hrs
+    (fun x ↦ ⟨EisensteinInt.canonicalResidue r x,
+      EisensteinInt.isCanonicalResidue_canonicalResidue hr x,
+      EisensteinInt.dvd_sub_canonicalResidue hr x⟩)
+    (fun h₁ h₂ hdvd ↦ EisensteinInt.eq_of_isCanonicalResidue_of_dvd_sub h₁ h₂ hdvd)
+/-- Every coprime bottom row $(r, s)$ with `IsSectorRep r` extends uniquely to an element of
+$Y(\mathfrak{o}) \setminus \{I_2\}$. -/
+theorem existsUnique_steinbergY_of_bottom_row {r s : EisensteinInt}
+    (hr : EisensteinInt.IsSectorRep r) (hrs : IsCoprime r s) :
+    ∃! y : SpecialLinearGroup (Fin 2) EisensteinInt,
+      y ∈ steinbergY ∧ y ≠ 1 ∧
+        (y : Matrix (Fin 2) (Fin 2) EisensteinInt) 1 0 = r ∧
+        (y : Matrix (Fin 2) (Fin 2) EisensteinInt) 1 1 = s :=
+  existsUnique_steinbergYOver_of_bottom_row (fun h ↦ h.ne_zero) hr hrs
+    (fun x ↦ ⟨EisensteinInt.canonicalResidue r x,
+      EisensteinInt.isCanonicalResidue_canonicalResidue hr.ne_zero x,
+      EisensteinInt.dvd_sub_canonicalResidue hr.ne_zero x⟩)
+    (fun h₁ h₂ hdvd ↦ EisensteinInt.eq_of_isCanonicalResidue_of_dvd_sub h₁ h₂ hdvd)
+/-- **Bottom-row determinant rigidity on $Y(\mathfrak{o}) \setminus \{I_2\}$.** If
+$A, B \in Y(\mathfrak{o}) \setminus \{I_2\}$ satisfy $A_{1,0} B_{1,1} - B_{1,0} A_{1,1} = 0$, then
+$A = B$. -/
+theorem steinbergY_eq_of_det_bottom_eq_zero
+    {A B : SpecialLinearGroup (Fin 2) EisensteinInt}
+    (hA : A ∈ steinbergY) (hA1 : A ≠ 1)
+    (hB : B ∈ steinbergY) (hB1 : B ≠ 1)
+    (hdet : (A : Matrix (Fin 2) (Fin 2) EisensteinInt) 1 0 *
+        (B : Matrix (Fin 2) (Fin 2) EisensteinInt) 1 1 -
+      (B : Matrix (Fin 2) (Fin 2) EisensteinInt) 1 0 *
+        (A : Matrix (Fin 2) (Fin 2) EisensteinInt) 1 1 = 0) :
+    A = B :=
+  steinbergYOver_eq_of_det_bottom_eq_zero
+    (IsUnitRep := EisensteinInt.IsSectorRep) (IsModRep := EisensteinInt.IsCanonicalResidue)
+    (fun h ↦ h.ne_zero)
+    (fun h₁ h₂ hass ↦ EisensteinInt.eq_of_isSectorRep_of_associated h₁ h₂ hass)
+    (fun _ h₁ h₂ hdvd ↦ EisensteinInt.eq_of_isCanonicalResidue_of_dvd_sub h₁ h₂ hdvd)
+    hA hA1 hB hB1 hdet
+/-- Canonical swap matrix $\begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix} \in Y(\mathfrak{o})$. -/
+@[expose, nolint defsWithUnderscore] def steinbergSwap : SpecialLinearGroup (Fin 2) EisensteinInt :=
+  ⟨Matrix.of ![![0, -1], ![1, 0]], by simp [det_fin_two]⟩
+/-- Definitional formula for `Matrix.SpecialLinearGroup.steinbergSwap`. -/
+theorem steinbergSwap_def :
+    (steinbergSwap : Matrix (Fin 2) (Fin 2) EisensteinInt) = Matrix.of ![![0, -1], ![1, 0]] := rfl
+/-- `steinbergSwap` belongs to `steinbergY`. -/
+theorem steinbergSwap_mem_steinbergY : steinbergSwap ∈ steinbergY := by
+  rw [mem_steinbergY_iff]
+  exact Or.inr ⟨EisensteinInt.isSectorRep_one, (EisensteinInt.isCanonicalResidue_one_iff 0).mpr rfl⟩
+/-- Multiplying $(0, b)^{\mathsf{T}}$ by `steinbergSwap` yields $(-b, 0)^{\mathsf{T}}$. -/
+@[simp] theorem steinbergSwap_mulVec_zero_left (b : EisensteinInt) :
+    (steinbergSwap : Matrix (Fin 2) (Fin 2) EisensteinInt) *ᵥ ![0, b] = ![-b, 0] := by
+  funext i; fin_cases i <;> simp [steinbergSwap_def, mulVec, dotProduct, Fin.sum_univ_two]
+/-- **Canonical Steinberg column reduction over $\mathbb{Z}[\omega]$.** -/
+theorem exists_steinbergY_mulVec_eq_gcd_zero (a b : EisensteinInt) :
+    ∃ (g : EisensteinInt) (y : SpecialLinearGroup (Fin 2) EisensteinInt),
+      y ∈ steinbergY ∧ Ideal.span {g} = Ideal.span {a, b} ∧
+        Associated g (EisensteinInt.gcdTwo a b) ∧
+        (y : Matrix (Fin 2) (Fin 2) EisensteinInt) *ᵥ ![a, b] = ![g, 0] := by
+  obtain ⟨g, y, hy, hspan, hmul⟩ := exists_steinbergYOver_mulVec_eq_gcd_zero
+    (IsUnitRep := EisensteinInt.IsSectorRep) (IsModRep := EisensteinInt.IsCanonicalResidue)
+    (fun {z} hz ↦ by
+      obtain ⟨⟨u, r⟩, ⟨⟨u', rfl⟩, hr, hzr⟩, _⟩ := EisensteinInt.existsUnique_unit_mul_sectorRep hz
+      exact ⟨u', r, hr, hzr⟩)
+    (fun {c} hc x ↦ ⟨EisensteinInt.canonicalResidue c x,
+      EisensteinInt.isCanonicalResidue_canonicalResidue hc.ne_zero x,
+      EisensteinInt.dvd_sub_canonicalResidue hc.ne_zero x⟩)
+    a b
+  have hassoc : Associated g (EisensteinInt.gcdTwo a b) := by
+    rw [← Ideal.span_singleton_eq_span_singleton, hspan, EisensteinInt.span_singleton_gcdTwo]
+  exact ⟨g, y, hy, hspan, hassoc, hmul⟩
+/-- **Uniqueness of Steinberg reduction over $\mathbb{Z}[\omega]$.** For $(a, b) \ne (0, 0)$, there
+exists a unique $y \in Y(\mathfrak{o})$ with $(y (a, b)^{\mathsf{T}})_1 = 0$. -/
+theorem existsUnique_steinbergY_mulVec_snd_eq_zero {a b : EisensteinInt}
+    (hab : a ≠ 0 ∨ b ≠ 0) :
+    ∃! y : SpecialLinearGroup (Fin 2) EisensteinInt,
+      y ∈ steinbergY ∧ ((y : Matrix (Fin 2) (Fin 2) EisensteinInt) *ᵥ ![a, b]) 1 = 0 :=
+  existsUnique_steinbergYOver_mulVec_snd_eq_zero
+    (IsUnitRep := EisensteinInt.IsSectorRep) (IsModRep := EisensteinInt.IsCanonicalResidue)
+    (fun h ↦ h.ne_zero)
+    (fun {z} hz ↦ by
+      obtain ⟨⟨u, r⟩, ⟨⟨u', rfl⟩, hr, hzr⟩, _⟩ := EisensteinInt.existsUnique_unit_mul_sectorRep hz
+      exact ⟨u', r, hr, hzr⟩)
+    (fun h₁ h₂ hass ↦ EisensteinInt.eq_of_isSectorRep_of_associated h₁ h₂ hass)
+    (fun {c} hc x ↦ ⟨EisensteinInt.canonicalResidue c x,
+      EisensteinInt.isCanonicalResidue_canonicalResidue hc.ne_zero x,
+      EisensteinInt.dvd_sub_canonicalResidue hc.ne_zero x⟩)
+    (fun _ h₁ h₂ hdvd ↦ EisensteinInt.eq_of_isCanonicalResidue_of_dvd_sub h₁ h₂ hdvd)
+    hab
 /-- Canonical Steinberg reduction operator sending $(a, b) \in \mathbb{Z}[\omega]^2$ to the unique
 $y \in Y(\mathfrak{o})$ annihilating $(y (a, b)^{\mathsf{T}})_1$ ($I_2$ at $(0, 0)$). -/
-noncomputable def steinbergReducer (a b : EisensteinInt) :
+@[nolint defsWithUnderscore] noncomputable def steinbergReducer (a b : EisensteinInt) :
     SpecialLinearGroup (Fin 2) EisensteinInt :=
   if hab : a ≠ 0 ∨ b ≠ 0 then (existsUnique_steinbergY_mulVec_snd_eq_zero hab).choose else 1
 /-- `steinbergReducer a b` always belongs to `steinbergY`. -/
@@ -579,7 +781,7 @@ private theorem exp_two_pi_I_div_three_re_im :
 
 /-- Canonical ring homomorphism $\mathbb{Z}[\omega] \to \mathbb{C}$ sending
 $\omega \mapsto e^{2\pi i / 3}$, constructed via `QuadraticAlgebra.lift`. -/
-noncomputable def toComplex : EisensteinInt →+* ℂ :=
+@[nolint defsWithUnderscore] noncomputable def toComplex : EisensteinInt →+* ℂ :=
   (QuadraticAlgebra.lift
     ⟨Complex.exp (2 * ↑Real.pi * Complex.I / 3), by
       have harg : (2 * ↑Real.pi * Complex.I / 3 : ℂ) = ↑(2 * Real.pi / 3) * Complex.I := by
@@ -602,7 +804,7 @@ noncomputable def toComplex : EisensteinInt →+* ℂ :=
 
 /-- Definitional formula for `EisensteinInt.toComplex`. -/
 theorem toComplex_def (z : EisensteinInt) :
-    toComplex z = z.re • (1 : ℂ) + z.im • Complex.exp (2 * ↑Real.pi * Complex.I / 3) := rfl
+    toComplex z = z.re • (1 : ℂ) + z.im • Complex.exp (2 * ↑Real.pi * Complex.I / 3) := by rfl
 
 /-- `EisensteinInt.toComplex` sends $\omega$ to $e^{2\pi i / 3}$. -/
 @[simp] theorem toComplex_omega :

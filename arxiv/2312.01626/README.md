@@ -1,10 +1,10 @@
-# Some Remarks on Selectively Star-CCC Spaces (`arXiv:2312.01626`)
+# Some Remarks on Selectively Star-CCC Spaces (`arXiv:2312.01626v1`)
 
-Lean 4 formalization of Yuan Sun, *"Some remarks on selectively star-ccc spaces"* (`arXiv:2312.01626`, submitted `2023-12-04`). All definitions, theorems, propositions, corollaries, and Section 4 counterexamples are formalized and verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+Lean 4 formalization of Yuan Sun, *"Some remarks on selectively star-ccc spaces"* (`arXiv:2312.01626v1`, submitted `2023-12-04`). All definitions, theorems, propositions, corollaries, and Section 4 counterexamples are formalized and verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-The notes below record mathematical discrepancies and proof-level gaps identified while formalizing Yuan Sun, *"Some remarks on selectively star-ccc spaces"* (`main.tex`, `arXiv:2312.01626`, submitted `2023-12-04`).
+The notes below record mathematical discrepancies and proof-level gaps identified while formalizing Yuan Sun, *"Some remarks on selectively star-ccc spaces"* (`main.tex`, `arXiv:2312.01626v1`, submitted `2023-12-04`).
 
 ### 1. Section 4 Counterexample Claims (`main.tex`, lines 246–274)
 
@@ -29,31 +29,30 @@ the paper states three claims (with the second mislabeled `Claim 1`):
 
 - **Theorem 10 (referred to as Theorem 1 in Section 4; `main.tex`, lines 156–167)**: The printed transfinite recursion forms $\mathrm{St}(\bigcup \{U_\alpha : \alpha < \beta\}, \mathcal{U})$ before $U_\beta \in \mathcal{U}$ is selected. Selecting $x_\beta \notin \overline{\mathrm{St}(\bigcup_{\alpha < \beta} U_\alpha, \mathcal{U})}$ and then $U_\beta \in \mathcal{U}$ with $x_\beta \in U_\beta$ at each stage $\beta < \omega_1$ makes the induction well-defined (`Papers.arxiv_2312_01626.isWeaklyStarLindelofSpace_of_isDcccSpace`).
 - **Theorem 15 (`main.tex`, lines 209–213)**: The printed cover $\mathcal{V} = \{U_\alpha : \alpha \in S\} \cup \{X - \overline{V_\alpha}\}$ uses single regular shrinking and omits the union over $\alpha \in S$ in the complement. Double regular shrinking $x_\alpha \in W_\alpha \subseteq \overline{W_\alpha} \subseteq V_\alpha \subseteq \overline{V_\alpha} \subseteq U_\alpha$ with cover $\{V_\alpha : \alpha \in S\} \cup \{U_\alpha \setminus \overline{W_\alpha} : \alpha \in S\} \cup \{X \setminus \bigcup_{\alpha \in S} \overline{V_\alpha}\}$ repairs the proof (`Papers.arxiv_2312_01626.isDcccSpace_of_regularSpace_isWeaklyStarLindelofSpace`).
-- **Standing nonemptiness and regularity hypotheses (`main.tex`, lines 175–229)**: `IsSelectivelyNStarCccSpace k Empty` is false for every $k \in \mathbb{N}$ (`not_isSelectivelyNStarCccSpace_empty`), so Theorem 12 and Corollaries 13, 14, 16, 17, and 18 take `[Nonempty X]`. Similarly, Corollary 17 pairs `[NormalSpace X]` with `[RegularSpace X]` (equivalently `[T4Space X]`) because Mathlib's `NormalSpace` does not include $T_1$ or regularity.
+- **Standing nonemptiness and regularity hypotheses (`main.tex`, lines 175–231)**: Consistent with Section 4's $\mathcal{A}_n = \{\{x\} : x \in I(\omega_1) \times I(\omega_1)\}$, a maximal cellular family excludes $\emptyset$, so the empty space is not selectively ccc, selectively $k$-star-ccc for any $k \in \mathbb{N}$, or selectively $\omega$-star-ccc (`not_isSelectivelyCccSpace_empty`, `not_isSelectivelyNStarCccSpace_empty`, `not_isSelectivelyOmegaStarCccSpace_empty`), while `Empty` is Lindelöf, CCC, DCCC, and perfectly normal. Consequently, Theorem 12 and Corollaries 13, 14, 16, 17, and 18 require `[Nonempty X]`, whereas Question 4.10's negative existential (`not_exists_normalRegular_selThreeStarCcc_not_weaklyStarLindelof`) holds without `Nonempty X`. Similarly, van Douwen's normality theorem and Corollary 17 pair `[NormalSpace X]` with `[RegularSpace X]` (and provide `[T4Space X]` specializations) because Mathlib's `NormalSpace` does not include $T_1$ or regularity.
 
 ## Source & Attribution
 
 - **Title**: *Some remarks on selectively star-ccc spaces*
 - **Author(s)**: Yuan Sun
 - **Copyright**: Copyright © 2023 Yuan Sun (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2312.01626 (`arXiv:2312.01626`); arXiv math.GN (2023)
+- **Source**: https://arxiv.org/abs/2312.01626 (`arXiv:2312.01626v1`); arXiv math.GN (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope & Summary
 
 - **Section 2 (`Defs.lean`)**: Formalizes chain conditions (`TopologicalSpace.HasSuslinProperty` and `IsDcccSpace`), weakly (strongly) $k$-star-Lindelöf and $\omega$-star-Lindelöf spaces, maximal cellular families (`IsMaximalCellularFamily`), and selectively (iterated / $\omega$-) star-ccc spaces (`IsSelectivelyCccSpace`, `IsSelectivelyNStarCccSpace`, `IsSelectivelyStarCccSpace`, `IsSelectivelyOmegaStarCccSpace`), together with the inline hierarchy and $\omega$-star equivalences.
 - **Section 3 (`Implications.lean` & `RegularNormal.lean`)**:
   - Proves the Zorn maximal cellular refinement bridges (`exists_isMaximalCellularFamily_refining`, `isNStarLindelofSpace_of_isSelectivelyNStarCccSpace`, `isWeaklyLindelofSpace_of_hasSuslinProperty`), **Theorem 10** (`isWeaklyStarLindelofSpace_of_isDcccSpace`), **Proposition 11** (`IsWeaklyStronglyNStarLindelofSpace.isStronglyNStarLindelofSpace_succ`, `IsWeaklyNStarLindelofSpace.isNStarLindelofSpace_succ`), **Theorem 12** (`IsNStarLindelofSpace.isSelectivelyNStarCccSpace_succ`, `isSelectivelyStarCccSpace_of_lindelofSpace`), **Corollary 13** (`isSelectivelyNStarCccSpace_two_of_hasSuslinProperty`), and **Corollary 14** (`isSelectivelyNStarCccSpace_three_of_isDcccSpace`).
-  - Proves **Theorem 15** (`isDcccSpace_of_regularSpace_isWeaklyStarLindelofSpace` and its $\omega$-star generalization `isDcccSpace_of_regularSpace_isWeaklyOmegaStarLindelofSpace`), van Douwen's normality theorem (`isWeaklyStronglyStarLindelofSpace_of_normalRegular_isDcccSpace`), **Corollary 16** (`regularSpace_starCovering_tfae` and `regularSpace_starCovering_indexed_iff`), **Corollary 17** (`normalSpace_regularSpace_starCovering_tfae` and `t4Space_starCovering_tfae`, yielding the negative answer `not_exists_normalRegular_selThreeStarCcc_not_weaklyStarLindelof` to Xuan and Song's Question 4.10), and **Corollary 18** (`perfectlyNormalSpace_starCovering_tfae`).
+  - Proves **Theorem 15** (`isDcccSpace_of_regularSpace_isWeaklyStarLindelofSpace` and its $\omega$-star generalization `isDcccSpace_of_regularSpace_isWeaklyOmegaStarLindelofSpace`), van Douwen's normality theorem (`isWeaklyStronglyStarLindelofSpace_of_normalRegular_isDcccSpace`), **Corollary 16** (`regularSpace_starCovering_tfae` and `regularSpace_starCovering_indexed_iff`), **Corollary 17** (`normalSpace_regularSpace_starCovering_tfae`, `normalSpace_regularSpace_starCovering_indexed_iff`, and `t4Space_starCovering_tfae`, yielding the negative answer `not_exists_normalRegular_selThreeStarCcc_not_weaklyStarLindelof` to Xuan and Song's Question 4.10), and **Corollary 18** (`perfectlyNormalSpace_starCovering_tfae`, `perfectlyNormalSpace_starCovering_indexed_iff`).
 - **Section 4 (`Counterexample.lean`)**: Formalizes the Xuan–Song Tychonoff DCCC space $X = ([0, \omega_1] \times [0, \omega_1)) \cup (I(\omega_1) \times \{\omega_1\})$ (`XuanSongExample`), proves its positive properties (weakly strongly star-Lindelöf, strongly $2$-star-Lindelöf, and selectively $2$-star-ccc via Fodor's pressing-down lemma) and sharp negative bounds (not star-Lindelöf and not selectively star-ccc), and provides compiling counterexamples refuting the paper's false Section 4 Claims 1–3.
 
 ## Module Map
 
 | File | Coverage | Key Declarations |
 |:--- |:--- |:--- |
-| `Papers/arxiv_2312_01626.lean` | Umbrella export | Imports all four submodules |
 | `Papers/arxiv_2312_01626/Defs.lean` | Section 2 (`main.tex:78–146`) | `IsDcccSpace`, `IsWeaklyLindelofSpace`, `IsWeaklyNStarLindelofSpace`, `IsWeaklyStronglyNStarLindelofSpace`, `IsOmegaStarLindelofSpace`, `IsStronglyOmegaStarLindelofSpace`, `IsWeaklyOmegaStarLindelofSpace`, `IsWeaklyStronglyOmegaStarLindelofSpace`, `IsMaximalCellularFamily`, `IsSelectivelyCccSpace`, `IsSelectivelyNStarCccSpace`, `IsSelectivelyOmegaStarCccSpace` |
 | `Papers/arxiv_2312_01626/Implications.lean` | Section 3, Part I (`main.tex:148–202`) | `exists_isMaximalCellularFamily_refining`, `isWeaklyStarLindelofSpace_of_isDcccSpace`, `IsWeaklyNStarLindelofSpace.isNStarLindelofSpace_succ`, `IsNStarLindelofSpace.isSelectivelyNStarCccSpace_succ`, `isSelectivelyNStarCccSpace_two_of_hasSuslinProperty`, `isSelectivelyNStarCccSpace_three_of_isDcccSpace` |
 | `Papers/arxiv_2312_01626/RegularNormal.lean` | Section 3, Part II (`main.tex:203–233`) | `isDcccSpace_of_regularSpace_isWeaklyStarLindelofSpace`, `isWeaklyStronglyStarLindelofSpace_of_normalRegular_isDcccSpace`, `regularSpace_starCovering_tfae`, `normalSpace_regularSpace_starCovering_tfae`, `t4Space_starCovering_tfae`, `not_exists_normalRegular_selThreeStarCcc_not_weaklyStarLindelof`, `perfectlyNormalSpace_starCovering_tfae` |

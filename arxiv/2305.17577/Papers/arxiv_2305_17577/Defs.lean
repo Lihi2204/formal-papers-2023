@@ -48,6 +48,7 @@ namespace Papers.arxiv_2305_17577
 
 /-- Admissible holdings set `X_i` in Eq. `(2.3)` for a set `J` of essential goods: nonnegative
 holdings with strictly positive coordinates on `J`. -/
+@[nolint defsWithUnderscore]
 def essentialOrthant {n : ℕ} (J : Set (Fin (n + 1))) :
     Set (EuclideanSpace ℝ (Fin (n + 1))) :=
   {x | (∀ j, 0 ≤ x.ofLp j) ∧ ∀ j ∈ J, 0 < x.ofLp j}
@@ -61,6 +62,7 @@ theorem mem_essentialOrthant_iff {n : ℕ} {J : Set (Fin (n + 1))}
     x ∈ essentialOrthant J ↔ (∀ j, 0 ≤ x.ofLp j) ∧ ∀ j ∈ J, 0 < x.ofLp j := by exact Iff.rfl
 
 /-- Strictly positive goods orthant `ℝ^{n+1}_{++}` in Eq. `(4.1)` when all goods are essential. -/
+@[nolint defsWithUnderscore]
 def positiveOrthant (n : ℕ) : Set (EuclideanSpace ℝ (Fin (n + 1))) :=
   {x | ∀ j, 0 < x.ofLp j}
 
@@ -73,6 +75,7 @@ theorem mem_positiveOrthant_iff {n : ℕ} {x : EuclideanSpace ℝ (Fin (n + 1))}
 
 /-- Extended admissible holdings set `X_i` in Eq. `(4.13)` with essential goods `J` and zero-held
 inessential goods `J₀`. -/
+@[nolint defsWithUnderscore]
 def restrictedEssentialOrthant {n : ℕ} (J J₀ : Set (Fin (n + 1))) :
     Set (EuclideanSpace ℝ (Fin (n + 1))) :=
   {x | (∀ j, 0 ≤ x.ofLp j) ∧ (∀ j ∈ J, 0 < x.ofLp j) ∧ (∀ j ∈ J₀, x.ofLp j = 0)}
@@ -88,6 +91,7 @@ theorem mem_restrictedEssentialOrthant_iff {n : ℕ} {J J₀ : Set (Fin (n + 1))
       (∀ j, 0 ≤ x.ofLp j) ∧ (∀ j ∈ J, 0 < x.ofLp j) ∧ (∀ j ∈ J₀, x.ofLp j = 0) := by exact Iff.rfl
 
 /-- Coordinate partial derivative `∂u/∂x_j(x)` along the `j`-th standard basis vector. -/
+@[nolint defsWithUnderscore]
 noncomputable def partialDeriv {n : ℕ} (u : EuclideanSpace ℝ (Fin (n + 1)) → ℝ)
     (x : EuclideanSpace ℝ (Fin (n + 1))) (j : Fin (n + 1)) : ℝ :=
   fderiv ℝ u x (EuclideanSpace.single j (1 : ℝ))
@@ -100,6 +104,7 @@ theorem partialDeriv_def {n : ℕ} (u : EuclideanSpace ℝ (Fin (n + 1)) → ℝ
 essential, `u` is concave on `X_i`, `C^2` on an open neighborhood of `X_i` (capturing boundary
 limits in Footnote 1), has strictly positive partial derivatives on `X_i`, has negative-definite
 second derivative on `(∇u(x))^⊥`, and has ambient-closed upper level sets `(2.5)`. -/
+@[nolint defsWithUnderscore]
 def IsAdmissibleUtility {n : ℕ} (u : EuclideanSpace ℝ (Fin (n + 1)) → ℝ)
     (J : Set (Fin (n + 1))) : Prop :=
   (0 : Fin (n + 1)) ∈ J ∧
@@ -139,6 +144,7 @@ theorem isAdmissibleUtility_iff {n : ℕ} {u : EuclideanSpace ℝ (Fin (n + 1)) 
 /-! ### 2. Price Thresholds and Seller/Buyer Optimization (Section 2) -/
 
 /-- Money price threshold `p_{ij}(x_i) = (∂u_i/∂x_{ij})(x_i) / (∂u_i/∂x_{i0})(x_i)` in `(2.8)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def priceThreshold {n : ℕ} (u : EuclideanSpace ℝ (Fin (n + 1)) → ℝ)
     (x : EuclideanSpace ℝ (Fin (n + 1))) (j : Fin (n + 1)) : ℝ :=
   partialDeriv u x j / partialDeriv u x 0
@@ -149,6 +155,7 @@ theorem priceThreshold_def {n : ℕ} (u : EuclideanSpace ℝ (Fin (n + 1)) → �
 
 /-- Bilateral trade direction `[π_j, -1]` in Eq. `(2.9)`: `+π_j` in money (`0`) and `-1` in good
 `j` (for `j ≠ 0`). -/
+@[nolint defsWithUnderscore]
 noncomputable def tradeStep {n : ℕ} (j : Fin (n + 1)) (π : ℝ) :
     EuclideanSpace ℝ (Fin (n + 1)) :=
   EuclideanSpace.single 0 π - EuclideanSpace.single j (1 : ℝ)
@@ -172,6 +179,7 @@ theorem tradeStep_apply_of_ne {n : ℕ} {j k : Fin (n + 1)} (hk0 : k ≠ 0) (hkj
   simp [tradeStep_def, hk0, hkj]
 
 /-- Seller utility `θ_+(ξ_j) = u_i(x_i + ξ_j [π_j, -1])` in Eq. `(2.10)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def sellUtility {n : ℕ} (u : EuclideanSpace ℝ (Fin (n + 1)) → ℝ)
     (x : EuclideanSpace ℝ (Fin (n + 1))) (j : Fin (n + 1)) (π ξ : ℝ) : ℝ :=
   u (x + ξ • tradeStep j π)
@@ -186,6 +194,7 @@ theorem sellUtility_apply {n : ℕ} (u : EuclideanSpace ℝ (Fin (n + 1)) → �
     sellUtility u x j π ξ = u (x + ξ • tradeStep j π) := by rfl
 
 /-- Buyer utility `θ_-(ξ_j) = u_i(x_i - ξ_j [π_j, -1])` in Eq. `(2.16)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def buyUtility {n : ℕ} (u : EuclideanSpace ℝ (Fin (n + 1)) → ℝ)
     (x : EuclideanSpace ℝ (Fin (n + 1))) (j : Fin (n + 1)) (π ξ : ℝ) : ℝ :=
   u (x - ξ • tradeStep j π)
@@ -201,6 +210,7 @@ theorem buyUtility_apply {n : ℕ} (u : EuclideanSpace ℝ (Fin (n + 1)) → ℝ
 
 /-- Optimality predicate for the seller's problem `(2.14)` over `ξ ≥ 0` with
 `x + ξ [π, -1] ∈ essentialOrthant J`. -/
+@[nolint defsWithUnderscore]
 def IsSellerOptimalQty {n : ℕ} (u : EuclideanSpace ℝ (Fin (n + 1)) → ℝ)
     (J : Set (Fin (n + 1))) (x : EuclideanSpace ℝ (Fin (n + 1)))
     (j : Fin (n + 1)) (π ξ : ℝ) : Prop :=
@@ -225,6 +235,7 @@ theorem isSellerOptimalQty_iff {n : ℕ} {u : EuclideanSpace ℝ (Fin (n + 1)) �
           sellUtility u x j π ξ' ≤ sellUtility u x j π ξ := by exact Iff.rfl
 
 /-- Seller optimal sale quantity `ξ_j^+(x_i, π_j)` in Eq. `(2.14)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def sellerOptimalQty {n : ℕ} (u : EuclideanSpace ℝ (Fin (n + 1)) → ℝ)
     (J : Set (Fin (n + 1))) (x : EuclideanSpace ℝ (Fin (n + 1)))
     (j : Fin (n + 1)) (π : ℝ) : ℝ := by
@@ -242,6 +253,7 @@ theorem sellerOptimalQty_def {n : ℕ} (u : EuclideanSpace ℝ (Fin (n + 1)) →
 
 /-- Optimality predicate for the buyer's problem `(2.20)` over `ξ ≥ 0` with
 `x - ξ [π, -1] ∈ essentialOrthant J`. -/
+@[nolint defsWithUnderscore]
 def IsBuyerOptimalQty {n : ℕ} (u : EuclideanSpace ℝ (Fin (n + 1)) → ℝ)
     (J : Set (Fin (n + 1))) (x : EuclideanSpace ℝ (Fin (n + 1)))
     (j : Fin (n + 1)) (π ξ : ℝ) : Prop :=
@@ -266,6 +278,7 @@ theorem isBuyerOptimalQty_iff {n : ℕ} {u : EuclideanSpace ℝ (Fin (n + 1)) �
           buyUtility u x j π ξ' ≤ buyUtility u x j π ξ := by exact Iff.rfl
 
 /-- Buyer optimal purchase quantity `ξ_j^-(x_i, π_j)` in Eq. `(2.20)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def buyerOptimalQty {n : ℕ} (u : EuclideanSpace ℝ (Fin (n + 1)) → ℝ)
     (J : Set (Fin (n + 1))) (x : EuclideanSpace ℝ (Fin (n + 1)))
     (j : Fin (n + 1)) (π : ℝ) : ℝ := by
@@ -284,6 +297,7 @@ theorem buyerOptimalQty_def {n : ℕ} (u : EuclideanSpace ℝ (Fin (n + 1)) → 
 /-! ### 3. Bid-Ask Spreads, Bilateral Trades, and Equilibrium (Section 3) -/
 
 /-- Seller ask price `p_{ij}^+(x_i) = p_{ij}(x_i) + δ_{ij}` in Eq. `(3.1)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def askPrice {n : ℕ} (u : EuclideanSpace ℝ (Fin (n + 1)) → ℝ)
     (x : EuclideanSpace ℝ (Fin (n + 1))) (j : Fin (n + 1)) (δ : ℝ) : ℝ :=
   priceThreshold u x j + δ
@@ -293,6 +307,7 @@ theorem askPrice_def {n : ℕ} (u : EuclideanSpace ℝ (Fin (n + 1)) → ℝ)
     askPrice u x j δ = priceThreshold u x j + δ := by rfl
 
 /-- Buyer bid price `p_{ij}^-(x_i) = p_{ij}(x_i) - δ_{ij}` in Eq. `(3.1)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def bidPrice {n : ℕ} (u : EuclideanSpace ℝ (Fin (n + 1)) → ℝ)
     (x : EuclideanSpace ℝ (Fin (n + 1))) (j : Fin (n + 1)) (δ : ℝ) : ℝ :=
   priceThreshold u x j - δ
@@ -303,6 +318,7 @@ theorem bidPrice_def {n : ℕ} (u : EuclideanSpace ℝ (Fin (n + 1)) → ℝ)
 
 /-- Availability of a bilateral trade in good `j ≠ 0` between seller `i₁` and buyer `i₂` at
 price `π` under premiums `δ` in Eq. `(3.2)`. -/
+@[nolint defsWithUnderscore]
 def IsTradeAvailable {m n : ℕ}
     (u : Fin m → EuclideanSpace ℝ (Fin (n + 1)) → ℝ)
     (x : Fin m → EuclideanSpace ℝ (Fin (n + 1)))
@@ -337,6 +353,7 @@ theorem isTradeAvailable_iff {m n : ℕ}
 
 /-- Executed bilateral trade quantity `ξ_j = min {ξ_j^+(x_{i₁}, π_j), ξ_j^-(x_{i₂}, π_j)}` in
 Eq. `(3.3)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def tradeQuantity {m n : ℕ}
     (u : Fin m → EuclideanSpace ℝ (Fin (n + 1)) → ℝ)
     (J : Fin m → Set (Fin (n + 1)))
@@ -356,6 +373,7 @@ theorem tradeQuantity_def {m n : ℕ}
 
 /-- Post-trade holdings profile `x'` after executing a bilateral trade of quantity
 `tradeQuantity u J x i₁ i₂ j π` of good `j` at price `π` from seller `i₁` to buyer `i₂`. -/
+@[nolint defsWithUnderscore]
 noncomputable def executeTrade {m n : ℕ} [DecidableEq (Fin m)]
     (u : Fin m → EuclideanSpace ℝ (Fin (n + 1)) → ℝ)
     (J : Fin m → Set (Fin (n + 1)))
@@ -410,6 +428,7 @@ theorem executeTrade_apply_other {m n : ℕ} [DecidableEq (Fin m)]
   simp [executeTrade_def, h₁, h₂]
 
 /-- Absence of any available bilateral trade at fixed premium levels `δ`. -/
+@[nolint defsWithUnderscore]
 def IsNoTradeState {m n : ℕ}
     (u : Fin m → EuclideanSpace ℝ (Fin (n + 1)) → ℝ)
     (x : Fin m → EuclideanSpace ℝ (Fin (n + 1)))
@@ -426,6 +445,7 @@ theorem isNoTradeState_def {m n : ℕ}
 
 /-- Absence of any bilateral trade opportunity in any good `j ≠ 0` at any positive premiums
 `δ_{ij} > 0`, as stated in Theorem 1. -/
+@[nolint defsWithUnderscore]
 def IsUnblockedState {m n : ℕ}
     (u : Fin m → EuclideanSpace ℝ (Fin (n + 1)) → ℝ)
     (x : Fin m → EuclideanSpace ℝ (Fin (n + 1))) : Prop :=
@@ -438,6 +458,7 @@ theorem isUnblockedState_def {m n : ℕ}
       (∀ δ : Fin m → Fin (n + 1) → ℝ, (∀ i j, 0 < δ i j) → IsNoTradeState u x δ) := by rfl
 
 /-- Budget functional `l(x) = ∑_{j=0}^n p_j x_j` in Eq. `(3.8)` (with `p 0 = 1`). -/
+@[nolint defsWithUnderscore]
 def budgetValue {n : ℕ} (p : Fin (n + 1) → ℝ)
     (x : EuclideanSpace ℝ (Fin (n + 1))) : ℝ :=
   ∑ j : Fin (n + 1), p j * x.ofLp j
@@ -448,6 +469,7 @@ theorem budgetValue_def {n : ℕ} (p : Fin (n + 1) → ℝ)
 
 /-- Equilibrium of prices and holdings `(x̄, p̄)` in Eq. `(3.6)`: `p̄_0 = 1`, `p̄_j > 0` for
 `j ≠ 0`, `x̄_i ∈ X_i`, and `x̄_i` maximizes `u_i(x_i)` over `x_i ∈ X_i` on its budget hyperplane. -/
+@[nolint defsWithUnderscore]
 def IsPriceHoldingsEquilibrium {m n : ℕ}
     (u : Fin m → EuclideanSpace ℝ (Fin (n + 1)) → ℝ)
     (J : Fin m → Set (Fin (n + 1)))
@@ -471,6 +493,7 @@ theorem isPriceHoldingsEquilibrium_def {m n : ℕ}
   rfl
 
 /-- Total aggregate holdings `∑_{i=1}^m x_{ij}` of good `j` across all agents in Eq. `(3.12)`. -/
+@[nolint defsWithUnderscore]
 def totalSupply {m n : ℕ} (x : Fin m → EuclideanSpace ℝ (Fin (n + 1)))
     (j : Fin (n + 1)) : ℝ :=
   ∑ i : Fin m, (x i).ofLp j
@@ -481,6 +504,7 @@ theorem totalSupply_def {m n : ℕ} (x : Fin m → EuclideanSpace ℝ (Fin (n + 
 
 /-- Pareto optimality of an admissible allocation `x`: no feasible reallocation `y` with the same
 total supply weakly improves all agents while strictly improving at least one agent. -/
+@[nolint defsWithUnderscore]
 def IsParetoOptimal {m n : ℕ}
     (u : Fin m → EuclideanSpace ℝ (Fin (n + 1)) → ℝ)
     (J : Fin m → Set (Fin (n + 1)))
@@ -508,6 +532,7 @@ theorem isParetoOptimal_def {m n : ℕ}
 
 /-- Agent `i`'s invariant holding set `C_i = {x_i ∈ X_i | u_i(x_i) ≥ u_i(x_i^0), x_i ≤ s}` in
 Eq. `(4.3)`. -/
+@[nolint defsWithUnderscore]
 def holdingInvariantSet {n : ℕ} (u : EuclideanSpace ℝ (Fin (n + 1)) → ℝ)
     (J : Set (Fin (n + 1))) (x₀ : EuclideanSpace ℝ (Fin (n + 1)))
     (s : Fin (n + 1) → ℝ) : Set (EuclideanSpace ℝ (Fin (n + 1))) :=
@@ -531,6 +556,7 @@ theorem mem_holdingInvariantSet_iff {n : ℕ} {u : EuclideanSpace ℝ (Fin (n + 
 strictly positive, and either an available bilateral trade is executed while keeping premiums fixed,
 or no trade is available at `δ_k` (`IsNoTradeState u (x k) (δ k)`) and premiums are lowered
 (`δ_{k+1} ≤ δ_k`) while holding `x_{k+1} = x_k`. -/
+@[nolint defsWithUnderscore]
 def IsTradingTrajectory {m n : ℕ} [DecidableEq (Fin m)]
     (u : Fin m → EuclideanSpace ℝ (Fin (n + 1)) → ℝ)
     (J : Fin m → Set (Fin (n + 1)))

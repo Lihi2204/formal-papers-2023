@@ -16,6 +16,7 @@ public import Papers.arxiv_2309_12185.FeasibleRegion
 
 import Mathlib.SetTheory.Cardinal.Finite
 import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.Linter.Style
 
 /-!
 # Simplification Rules and Matrix Reductions for Max-Min Fuzzy Relational Equalities
@@ -1413,5 +1414,29 @@ theorem feasibleSet_eq_empty_of_reducedMatNLow_all_bot [NeZero n] {A : Matrix (F
   exact fun j ↦ (reducedMatNLow_eq_bot_iff_notMem j).mp (hi'' j.1 j.2)
 
 end Rules6And7AndReduction
+
+attribute [nolint defsWithUnderscore]
+  upperMatM1
+  upperMatM2
+  upperMatM
+  upperMatN1
+  upperMatN2
+  upperMatN
+  lowerMatN
+  rule1Dom
+  reducedMatM1Rule1
+  reducedMatM2Rule1
+  rule2Dom
+  reducedMatN1Rule2
+  reducedMatN2Rule2
+  rule3Dom
+  reducedMatNLowRule3
+  reducedDom2
+  reducedMatM2
+  reducedDom3
+  reducedMatN2
+  reducedLowerDom3
+  reducedMatNLow
+  reducedTripleSet
 
 end Papers.arxiv_2309_12185

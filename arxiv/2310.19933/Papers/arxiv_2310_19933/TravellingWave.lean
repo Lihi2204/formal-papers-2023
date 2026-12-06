@@ -55,9 +55,9 @@ witnesses, under standard Lean axioms.
 
 ## Formalization Notes
 
-In `arXiv:2310.19933v2` (Section 4.3, lines 429, 434, 450–460), `\eqref{eq:TWbaryori}` and
-`\eqref{eq:TWbary}` omit the factor `α` (`tw_dominantPhenotype_ode_unscaled_counterexample`), while
-`\eqref{eq:TWbaryincrhodec}` and `\eqref{eq:lotMETWred}` omit `0 < yBar` on `Supp(ρ)` and uniform
+In `arXiv:2310.19933v2` (Section 4.3, lines 429, 434, 450–460), Eq. (4.13) and
+Eq. (4.14) omit the factor `α` (`tw_dominantPhenotype_ode_unscaled_counterexample`), while
+Eq. (4.17) and Eq. (4.18) omit `0 < yBar` on `Supp(ρ)` and uniform
 non-degeneracy ahead of the bulk (`tw_stationary_bulk_counterexample`,
 `tw_strictMono_infinite_support_counterexample`).
 -/
@@ -467,7 +467,7 @@ nonlinear Hamilton–Jacobi PDE `IsTravellingWaveHJSolution` with strict concavi
 hypotheses and conclusions of `tw_density_eq_rhoMax_mul_shape`,
 `tw_dominantPhenotype_ode_with_ecm`, `tw_dominantPhenotype_ode`, and
 `tw_yBar_deriv_pos_and_rho_deriv_neg` at `z = 0`, while refuting the unscaled (`α`-omitted)
-right-hand sides of `\eqref{eq:TWbaryori}` and `\eqref{eq:TWbary}`. -/
+right-hand sides of Eq. (4.13) and Eq. (4.14). -/
 theorem tw_dominantPhenotype_ode_unscaled_counterexample {ρMax κ_M EMax pMin ζ : ℝ}
     (hρMax : 0 < ρMax) (hκ : 0 < κ_M) (hEMax : 0 < EMax) (hpMin : 0 < pMin) (hζ : 0 < ζ) :
     ∃ (r μ p yBarP ρP : ℝ → ℝ) (U : ℝ → ℝ → ℝ),

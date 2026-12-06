@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Félix del Teso, María Medina, Pablo Ochoa,
    "Higher-order asymptotic expansions and finite difference schemes for the fractional
-   p-Laplacian", arXiv:2303.02502, https://arxiv.org/abs/2303.02502, DOI:
+   p-Laplacian", arXiv:2303.02502v1, https://arxiv.org/abs/2303.02502, DOI:
    https://doi.org/10.1007/s00208-023-02748-x. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -21,11 +21,11 @@ import TauCeti.Topology.ContinuousMap.Ascoli
 /-!
 # Continuous-in-Time Interpolation, Arzelà–Ascoli Compactness, and Viscosity Solutions
 
-Piecewise-linear temporal interpolation `\eqref{scheme11}` and Euler form `\eqref{eq-interp}` of
-the spatially continuous explicit parabolic scheme `\eqref{scheme8}`, uniform space-time `L^\infty`
+Piecewise-linear temporal interpolation Eq. (5.13) and Euler form Eq. (5.14) of
+the spatially continuous explicit parabolic scheme Eq. (5.7), uniform space-time `L^\infty`
 and continuity-modulus bounds, Arzelà–Ascoli extraction of a locally uniformly convergent
 subsequence, and the parabolic fractional `p`-Laplacian viscosity solution predicates
-`\label{def:visc}` with exact subsolution/supersolution duality, verbatim-local discrepancy
+(Definition 5.1) with exact subsolution/supersolution duality, verbatim-local discrepancy
 counterexamples, and `[Nontrivial]` witnesses.
 
 ## Main declarations
@@ -50,12 +50,12 @@ counterexamples, and `[Nontrivial]` witnesses.
 
 ## Source correspondence
 * `2023-03-04-OrdersMVP.tex` (`arXiv:2303.02502v1`):
-  `\label{scheme11}`, space-time `L^\infty` and equicontinuity bounds
-  (lines 1604–1610), Arzelà–Ascoli Corollary (lines 1611–1613), and `\label{def:visc}`
+  Eq. (5.13) (line 1598), Eq. (5.14) (line 1601), space-time `L^\infty` and equicontinuity
+  bounds (lines 1604–1610), Arzelà–Ascoli Corollary 5.6 (lines 1611–1613), and Definition 5.1
   (lines 1617–1623).
 
 ## Formalization notes
-* **Nonlocal global touching in `\label{def:visc}`**: Line 1621 states `\varphi(x, t) \le u(x, t)`
+* **Nonlocal global touching in Definition 5.1**: Line 1621 states `\varphi(x, t) \le u(x, t)`
   only locally on `B_R(x_0) \times (t_0 - R, t_0)`, whereas `(-\Delta)_p^s \varphi(x_0, t_0)` is
   nonlocal and depends on `\varphi(\cdot, t_0)` across all of `\mathbb{R}^d`. Under the verbatim
   local-only touching condition, even `u \equiv 0` fails to be a viscosity supersolution for
@@ -65,11 +65,11 @@ counterexamples, and `[Nontrivial]` witnesses.
   `IsParabolicFracPLapViscSubsol` repair this with global-in-space touching on
   `\mathbb{R}^d \times (\max(0, t_0 - R), t_0)` and
   `ContinuousOn \varphi (\mathbb{R}^d \times [0, T])`.
-* **Index range typo in `\eqref{scheme11}`**: Line 1598 writes `j = 0, \dots, N` where the upper
+* **Index range typo in Eq. (5.13)**: Line 1598 writes `j = 0, \dots, N` where the upper
   endpoint `t_{j+1}` requires `j = 0, \dots, N - 1` (`j : Fin N`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Function MeasureTheory Metric Set
 open scoped ENNReal Gradient NNReal RealInnerProductSpace Topology
@@ -80,7 +80,7 @@ namespace Papers.arxiv_2303_02502
 
 open PDE TauCeti TauCeti.PDE
 
-/-! ### Section 1: Continuous-in-Time Interpolation (`\eqref{scheme11}`, `\eqref{eq-interp}`) -/
+/-! ### Section 1: Continuous-in-Time Interpolation (Eq. (5.13), Eq. (5.14)) -/
 
 section TimeInterpolation
 
@@ -91,7 +91,7 @@ def interpTimeIndex (τ : ℝ) (N : ℕ) (t : ℝ) : ℕ := min (N - 1) ⌊t / �
 
 /-- Definitional unfolding of `interpTimeIndex`. -/
 theorem interpTimeIndex_def (τ : ℝ) (N : ℕ) (t : ℝ) :
-    interpTimeIndex τ N t = min (N - 1) ⌊t / τ⌋₊ := rfl
+    interpTimeIndex τ N t = min (N - 1) ⌊t / τ⌋₊ := by rfl
 
 /-- When `1 ≤ N`, `interpTimeIndex τ N t < N`. -/
 theorem interpTimeIndex_lt {τ : ℝ} {N : ℕ} (hN : 1 ≤ N) (t : ℝ) :
@@ -119,7 +119,7 @@ theorem le_timeGridPoint_interpTimeIndex_succ {τ : ℝ} (hτ : 0 < τ) {N : ℕ
       simpa [Nat.cast_add, Nat.cast_one] using Nat.lt_floor_add_one (t / τ)
     exact (mul_div_cancel₀ t hτ.ne').symm.le.trans (mul_le_mul_of_nonneg_left hlt.le hτ.le)
 
-/-- Piecewise-linear continuous-in-time interpolation `\eqref{scheme11}` of `spaceSchemeSol`. -/
+/-- Piecewise-linear continuous-in-time interpolation Eq. (5.13) of `spaceSchemeSol`. -/
 def interpSchemeSol (ω : (Fin d → ℤ) → ℝ) (p h τ : ℝ) (N : ℕ)
     (u₀ f : EuclideanSpace ℝ (Fin d) → ℝ) (x : EuclideanSpace ℝ (Fin d)) (t : ℝ) : ℝ :=
   if hN : 1 ≤ N then
@@ -140,7 +140,7 @@ theorem interpSchemeSol_def (ω : (Fin d → ℤ) → ℝ) (p h τ : ℝ) (N : �
             spaceSchemeSol ω p h τ N u₀ f ⟨j, Nat.lt_succ_of_lt (interpTimeIndex_lt hN t)⟩ x +
           ((t - timeGridPoint τ j) / τ) *
             spaceSchemeSol ω p h τ N u₀ f ⟨j + 1, Nat.succ_lt_succ (interpTimeIndex_lt hN t)⟩ x
-      else u₀ x := rfl
+      else u₀ x := by rfl
 
 private lemma interpSchemeSol_of_idx {ω : (Fin d → ℤ) → ℝ} {p h τ : ℝ} {N : ℕ} (hN : 1 ≤ N)
     {u₀ f : EuclideanSpace ℝ (Fin d) → ℝ} {x : EuclideanSpace ℝ (Fin d)} {t : ℝ}
@@ -157,7 +157,7 @@ private lemma interpSchemeSol_of_idx {ω : (Fin d → ℤ) → ℝ} {p h τ : �
       Fin (N + 1)) = ⟨m + 1, Nat.succ_lt_succ hm⟩ := Fin.ext (by simp [hidx])
   dsimp only; rw [hfin1, hfin2, hidx]
 
-/-- Exact piecewise-linear formula `\eqref{scheme11}` on every subinterval `[t_j, t_{j+1}]`
+/-- Exact piecewise-linear formula Eq. (5.13) on every subinterval `[t_j, t_{j+1}]`
 (`j : Fin N`) for `0 < τ`. -/
 theorem interpSchemeSol_eq_linear (ω : (Fin d → ℤ) → ℝ) (p h : ℝ) {τ : ℝ} (hτ : 0 < τ)
     {N : ℕ} (u₀ f : EuclideanSpace ℝ (Fin d) → ℝ) (x : EuclideanSpace ℝ (Fin d))
@@ -225,7 +225,7 @@ theorem interpSchemeSol_zero (ω : (Fin d → ℤ) → ℝ) (p h : ℝ) {τ : �
       interpSchemeSol_timeGridPoint ω p h hτ hN u₀ f x 0, spaceSchemeSol_zero]
   · rw [interpSchemeSol_def, dite_eq_right hN]
 
-/-- Euler representation `\eqref{eq-interp}` of `interpSchemeSol` on every subinterval
+/-- Euler representation Eq. (5.14) of `interpSchemeSol` on every subinterval
 `[t_j, t_{j+1}]` (`j : Fin N`). -/
 theorem interpSchemeSol_eq_euler (ω : (Fin d → ℤ) → ℝ) (p h : ℝ) {τ : ℝ} (hτ : 0 < τ)
     {N : ℕ} (u₀ f : EuclideanSpace ℝ (Fin d) → ℝ) (x : EuclideanSpace ℝ (Fin d))
@@ -315,8 +315,8 @@ theorem abs_interpSchemeSol_le (hd : 1 ≤ d) {s p h r τ a T : ℝ}
       (add_le_add le_rfl (mul_le_mul_of_nonneg_right ht_j1_le_T (supNorm_nonneg f))))
 
 /-- Temporal continuity modulus `\overline{\Lambda}_{u_0, f}(\delta)` from
-`\label{lem: holder comb}`: `K * L_{u_0}^{p / E} * \delta^{a / E} + \|f\|_\infty \delta`
-where `E = 2 + (1 - a)(p - 2)`. -/
+Lemma 5.5 (`2023-03-04-OrdersMVP.tex:1529-1539`):
+`K * L_{u_0}^{p / E} * \delta^{a / E} + \|f\|_\infty \delta` where `E = 2 + (1 - a)(p - 2)`. -/
 def timeHolderModulus (K a p : ℝ) (u₀ f : EuclideanSpace ℝ (Fin d) → ℝ) (δ : ℝ) : ℝ :=
   K * dataConst a u₀ ^ (p / (2 + (1 - a) * (p - 2))) *
       δ ^ (a / (2 + (1 - a) * (p - 2))) +
@@ -327,7 +327,7 @@ theorem timeHolderModulus_def (K a p : ℝ) (u₀ f : EuclideanSpace ℝ (Fin d)
     timeHolderModulus K a p u₀ f δ =
       K * dataConst a u₀ ^ (p / (2 + (1 - a) * (p - 2))) *
           δ ^ (a / (2 + (1 - a) * (p - 2))) +
-        supNorm f * δ := rfl
+        supNorm f * δ := by rfl
 
 /-- `timeHolderModulus` vanishes at `δ = 0` when `0 < a ≤ 1` and `2 ≤ p`. -/
 @[simp, grind =]
@@ -461,8 +461,9 @@ theorem exists_interpSchemeSol_spaceTime_modulus (hd : 1 ≤ d) {s p a : ℝ}
       le_timeGridPoint_interpTimeIndex_succ hcfl.tau_pos hN (hTN.symm ▸ ht.2)
     rw [interpSchemeSol_eq_linear ω p h hcfl.tau_pos u₀ f x ⟨j, hj_lt⟩ ⟨htj_le, ht_le_succ⟩,
       interpSchemeSol_eq_linear ω p h hcfl.tau_pos u₀ f z ⟨j, hj_lt⟩ ⟨htj_le, ht_le_succ⟩]
-    have hf_nn : 0 ≤ holderModulus a f ‖x - z‖ :=
-      mul_nonneg (dataConst_nonneg a f) (Real.rpow_nonneg (norm_nonneg _) _)
+    have hf_nn : 0 ≤ holderModulus a f ‖x - z‖ := by
+      rw [holderModulus_def]
+      exact mul_nonneg (dataConst_nonneg a f) (Real.rpow_nonneg (norm_nonneg _) _)
     have ht_j1_le_T : timeGridPoint τ (j + 1) ≤ T := hTN ▸ by
       rw [timeGridPoint_def, timeGridPoint_def]
       exact mul_le_mul_of_nonneg_left (Nat.cast_le.mpr (Nat.succ_le_of_lt hj_lt)) hcfl.tau_pos.le
@@ -756,7 +757,7 @@ def posFracPLaplacianPV (s p : ℝ) (φ : E → ℝ) (x : E) : ℝ := -negFracPL
 
 /-- Definitional unfolding of `posFracPLaplacianPV`. -/
 theorem posFracPLaplacianPV_def (s p : ℝ) (φ : E → ℝ) (x : E) :
-    posFracPLaplacianPV s p φ x = -negFracPLaplacianPV s p φ x := rfl
+    posFracPLaplacianPV s p φ x = -negFracPLaplacianPV s p φ x := by rfl
 
 /-- Agreement with `fracPLaplacianPV` from `FractionalSphereMoments`. -/
 theorem posFracPLaplacianPV_eq_fracPLaplacianPV (s p : ℝ) (φ : E → ℝ) (x : E) :
@@ -790,7 +791,7 @@ section ViscDefs
 variable {d : ℕ}
 
 /-- **Viscosity supersolution** of `\partial_t u + (-\Delta)_p^s u = f` on `ℝ^d × (0, T)` with
-initial datum `u_0` (`\label{def:visc}`, repaired with global-in-space touching). -/
+initial datum `u_0` (Definition 5.1, repaired with global-in-space touching). -/
 def IsParabolicFracPLapViscSupersol (s p T : ℝ) (u₀ f : EuclideanSpace ℝ (Fin d) → ℝ)
     (u : EuclideanSpace ℝ (Fin d) × ℝ → ℝ) : Prop :=
   BddAbove ((fun q ↦ |u q|) '' (Set.univ ×ˢ Set.Icc (0 : ℝ) T)) ∧
@@ -818,10 +819,10 @@ theorem isParabolicFracPLapViscSupersol_def (s p T : ℝ) (u₀ f : EuclideanSpa
             φ (x₀, t₀) = u (x₀, t₀) →
             (∀ x, ∀ t ∈ Set.Ioo (max 0 (t₀ - R)) t₀, φ (x, t) ≤ u (x, t)) →
             f x₀ ≤ deriv (fun t ↦ φ (x₀, t)) t₀ +
-              posFracPLaplacianPV s p (fun x ↦ φ (x, t₀)) x₀)) := rfl
+              posFracPLaplacianPV s p (fun x ↦ φ (x, t₀)) x₀)) := by rfl
 
 /-- Characterization of `IsParabolicFracPLapViscSupersol`. -/
-@[simp, grind =]
+@[grind =]
 theorem isParabolicFracPLapViscSupersol_iff {s p T : ℝ} {u₀ f : EuclideanSpace ℝ (Fin d) → ℝ}
     {u : EuclideanSpace ℝ (Fin d) × ℝ → ℝ} :
     IsParabolicFracPLapViscSupersol s p T u₀ f u ↔
@@ -835,10 +836,10 @@ theorem isParabolicFracPLapViscSupersol_iff {s p T : ℝ} {u₀ f : EuclideanSpa
             φ (x₀, t₀) = u (x₀, t₀) →
             (∀ x, ∀ t ∈ Set.Ioo (max 0 (t₀ - R)) t₀, φ (x, t) ≤ u (x, t)) →
             f x₀ ≤ deriv (fun t ↦ φ (x₀, t)) t₀ +
-              posFracPLaplacianPV s p (fun x ↦ φ (x, t₀)) x₀) := Iff.rfl
+              posFracPLaplacianPV s p (fun x ↦ φ (x, t₀)) x₀) := by rfl
 
 /-- **Viscosity subsolution** of `\partial_t u + (-\Delta)_p^s u = f` on `ℝ^d × (0, T)` with
-initial datum `u_0` (`\label{def:visc}`, exact dual of `IsParabolicFracPLapViscSupersol`). -/
+initial datum `u_0` (Definition 5.1, exact dual of `IsParabolicFracPLapViscSupersol`). -/
 def IsParabolicFracPLapViscSubsol (s p T : ℝ) (u₀ f : EuclideanSpace ℝ (Fin d) → ℝ)
     (u : EuclideanSpace ℝ (Fin d) × ℝ → ℝ) : Prop :=
   BddAbove ((fun q ↦ |u q|) '' (Set.univ ×ˢ Set.Icc (0 : ℝ) T)) ∧
@@ -866,10 +867,10 @@ theorem isParabolicFracPLapViscSubsol_def (s p T : ℝ) (u₀ f : EuclideanSpace
             φ (x₀, t₀) = u (x₀, t₀) →
             (∀ x, ∀ t ∈ Set.Ioo (max 0 (t₀ - R)) t₀, u (x, t) ≤ φ (x, t)) →
             deriv (fun t ↦ φ (x₀, t)) t₀ +
-              posFracPLaplacianPV s p (fun x ↦ φ (x, t₀)) x₀ ≤ f x₀)) := rfl
+              posFracPLaplacianPV s p (fun x ↦ φ (x, t₀)) x₀ ≤ f x₀)) := by rfl
 
 /-- Characterization of `IsParabolicFracPLapViscSubsol`. -/
-@[simp, grind =]
+@[grind =]
 theorem isParabolicFracPLapViscSubsol_iff {s p T : ℝ} {u₀ f : EuclideanSpace ℝ (Fin d) → ℝ}
     {u : EuclideanSpace ℝ (Fin d) × ℝ → ℝ} :
     IsParabolicFracPLapViscSubsol s p T u₀ f u ↔
@@ -883,7 +884,7 @@ theorem isParabolicFracPLapViscSubsol_iff {s p T : ℝ} {u₀ f : EuclideanSpace
             φ (x₀, t₀) = u (x₀, t₀) →
             (∀ x, ∀ t ∈ Set.Ioo (max 0 (t₀ - R)) t₀, u (x, t) ≤ φ (x, t)) →
             deriv (fun t ↦ φ (x₀, t)) t₀ +
-              posFracPLaplacianPV s p (fun x ↦ φ (x, t₀)) x₀ ≤ f x₀) := Iff.rfl
+              posFracPLaplacianPV s p (fun x ↦ φ (x, t₀)) x₀ ≤ f x₀) := by rfl
 
 /-- **Viscosity solution** of `\partial_t u + (-\Delta)_p^s u = f` on `ℝ^d × (0, T)` with
 initial datum `u_0`. -/
@@ -896,15 +897,15 @@ theorem isParabolicFracPLapViscSol_def (s p T : ℝ) (u₀ f : EuclideanSpace �
     (u : EuclideanSpace ℝ (Fin d) × ℝ → ℝ) :
     IsParabolicFracPLapViscSol s p T u₀ f u =
       (IsParabolicFracPLapViscSupersol s p T u₀ f u ∧
-        IsParabolicFracPLapViscSubsol s p T u₀ f u) := rfl
+        IsParabolicFracPLapViscSubsol s p T u₀ f u) := by rfl
 
 /-- Characterization of `IsParabolicFracPLapViscSol`. -/
-@[simp, grind =]
+@[grind =]
 theorem isParabolicFracPLapViscSol_iff {s p T : ℝ} {u₀ f : EuclideanSpace ℝ (Fin d) → ℝ}
     {u : EuclideanSpace ℝ (Fin d) × ℝ → ℝ} :
     IsParabolicFracPLapViscSol s p T u₀ f u ↔
       IsParabolicFracPLapViscSupersol s p T u₀ f u ∧
-        IsParabolicFracPLapViscSubsol s p T u₀ f u := Iff.rfl
+        IsParabolicFracPLapViscSubsol s p T u₀ f u := by rfl
 
 /-- Spatial slice regularity: restricting a `C_b^k` space-time test function on
 `ball x₀ R ×ˢ Ioo (t₀ - R) (t₀ + R)` to time `t₀` yields a `C_b^k(ball x₀ R)` spatial function. -/
@@ -920,7 +921,7 @@ theorem isBoundedContDiffOn_spatial_slice {k : ℕ} {x₀ : EuclideanSpace ℝ (
     rw [one_mul]; change ‖(v, (0 : ℝ))‖ ≤ ‖v‖
     rw [Prod.norm_def, norm_zero, max_eq_left (norm_nonneg v)]
   have hslice_eq : (fun x ↦ φ (x, t₀)) = (fun q ↦ φ (q + (0, t₀))) ∘ ι := by ext x; simp [ι]
-  refine ⟨hφ.contDiffOn.comp (contDiffOn_id.prodMk contDiffOn_const)
+  refine isBoundedContDiffOn_iff.mpr ⟨hφ.contDiffOn.comp (contDiffOn_id.prodMk contDiffOn_const)
       fun x hx ↦ ⟨hx, by linarith, by linarith⟩, fun j hj ↦ ?_⟩
   obtain ⟨M, hM⟩ := hφ.bddAbove hj
   refine ⟨M, ?_⟩
@@ -1253,7 +1254,8 @@ private lemma posFracPLaplacianPV_rampTest_neg (hd : 1 ≤ d) {s p R : ℝ}
     (fun x hx ↦ by dsimp [rampTest]; rw [min_eq_left (by linarith), max_eq_right zero_le_one])
     hint_symm hball_nn
 
-/-- **Counterexample for verbatim local-only `\label{def:visc}`:**
+/-- **Counterexample for verbatim local-only Definition 5.1
+(`2023-03-04-OrdersMVP.tex:1617-1623`):**
 under the verbatim local touching condition (`φ ≤ u` only on `B_R(x₀) × (t₀ - R, t₀)`), for every
 `1 ≤ d`, `0 < s < 1`, `1 < p`, and `0 < T`, even `u ≡ 0` with `u₀ = 0, f = 0` FAILS the verbatim
 supersolution inequality, witnessed by the continuous bounded radially ramping test function
@@ -1454,7 +1456,8 @@ theorem isParabolicFracPLapViscSol_linear_time (hd : 1 ≤ d) {s p T : ℝ}
               (Real.rpow_nonneg (norm_nonneg y) _))
         rw [posFracPLaplacianPV_def, negFracPLaplacianPV_def, hL.limUnder_eq]; linarith
       linarith
-  refine ⟨hsuper c₀ c, (isParabolicFracPLapViscSubsol_iff_neg_supersol hd hs₀ hs₁ hp).mpr ?_⟩
+  refine isParabolicFracPLapViscSol_iff.mpr
+    ⟨hsuper c₀ c, (isParabolicFracPLapViscSubsol_iff_neg_supersol hd hs₀ hs₁ hp).mpr ?_⟩
   rw [show -(fun q : EuclideanSpace ℝ (Fin d) × ℝ ↦ c₀ + c * q.2) =
         fun q ↦ (-c₀) + (-c) * q.2 by ext q; simp; ring,
     show -(fun _ : EuclideanSpace ℝ (Fin d) ↦ c₀) = fun _ ↦ -c₀ from rfl,

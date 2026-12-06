@@ -50,20 +50,20 @@ variable-rigidity Euler--Bernoulli beam with boundary springs and dampers (`arXi
 ## Source correspondence
 
 * `Bound-control_paper_F_2_.tex`:
-  * `\label{Proposition-1}`, `\label{5}`:
+  * `Proposition 1`, eqs. `(3)`–`(5)` (`ll. 108-126`):
     `beamTotalEnergy_zero_eq`,
     `beamTotalEnergy_add_viscousDissipation_eq_initial`,
     `beamTotalEnergy_add_viscousDissipation_eq`.
-  * `\label{Proposition-2}`, `\label{7}`: `hasWeakLineDerivOn_beamTotalEnergy`,
+  * `Proposition 2`, eq. `(7)` (`ll. 150-155`): `hasWeakLineDerivOn_beamTotalEnergy`,
     `absolutelyContinuousOnInterval_beamTotalEnergy`,
     `ae_hasDerivAt_beamTotalEnergy`, `ae_hasDerivAt_beamTotalEnergy_beamTip`,
     `hasDerivAt_beamTotalEnergy_of_continuousOn`.
-  * `\label{Corollary-1}`, `\label{10}`:
+  * `Corollary 1`, eqs. `(9)`–`(10)` (`ll. 174-192`):
     `beamTotalEnergy_zero_sub_eq_dissipation_sum`, `viscousDissipation_nonneg`,
     `rotationalDissipation_nonneg`, `translationalDissipation_nonneg`,
     `beamTotalEnergy_le_initial`, `beamTotalEnergy_le_stateEnergy`,
     `beamStateEnergy_nonneg`, `beamTotalEnergy_nonneg`.
-  * `\label{11}`, `\label{12}`: `hasWeakLineDerivOn_beamAuxFunctional`,
+  * Eqs. `(11)`–`(12)` (`ll. 199-209`): `hasWeakLineDerivOn_beamAuxFunctional`,
     `absolutelyContinuousOnInterval_beamAuxFunctional`,
     `ae_hasDerivAt_beamAuxFunctional`, `beamAuxFunctional_sub_eq_integral`,
     `hasDerivAt_beamAuxFunctional_of_continuousOn`.

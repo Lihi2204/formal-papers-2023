@@ -333,11 +333,11 @@ public theorem ext_get? {s t : LazyStream α} (hget : ∀ n, s.get? n = t.get? n
   LazyStream.ext (Stream'.Seq.ext hget) (Bool.eq_iff_iff.mpr hfin)
 
 /-- `get?` on `div`. -/
-@[simp] public theorem get?_div (n : ℕ) : (div : LazyStream α).get? n = none :=
+@[simp] public theorem get?_div (n : ℕ) : (@div α).get? n = none :=
   Stream'.Seq.get?_nil n
 
 /-- `get?` on `nil`. -/
-@[simp] public theorem get?_nil (n : ℕ) : (nil : LazyStream α).get? n = none :=
+@[simp] public theorem get?_nil (n : ℕ) : (@nil α).get? n = none :=
   Stream'.Seq.get?_nil n
 
 /-- `get?` at 0 on `cons`. -/
@@ -900,7 +900,7 @@ public theorem finLength_append {s₁ s₂ : LazyStream α} (h₁ : s₁.finishe
 /-- `nil` is a left unit for `append`. -/
 @[simp] public theorem nil_append (s : LazyStream α) : append nil s = s := by
   apply ext_get?
-  · intro n; rw [get?_append_of_finished finished_nil]; simp
+  · intro n; rw [get?_append_of_finished (s₂ := s) finished_nil]; simp
   · simp
 
 /-- `nil` is a right unit for `append`. -/
@@ -939,7 +939,7 @@ public theorem finLength_append {s₁ s₂ : LazyStream α} (h₁ : s₁.finishe
 /-- `singleton` followed by `append` is `cons`. -/
 @[simp] public theorem singleton_append (a : α) (s : LazyStream α) :
     append (singleton a) s = cons a s := by
-  simp [singleton]
+  rw [singleton, cons_append, nil_append s]
 
 /-- Associativity of `LazyStream.append`. -/
 public theorem append_assoc (s₁ s₂ s₃ : LazyStream α) :
@@ -1067,20 +1067,21 @@ public noncomputable def takePrefix : ℕ → LazyStream α → PartialStream α
 
 /-- `takePrefix` at `k + 1` on `div`. -/
 @[simp] public theorem takePrefix_succ_div (k : ℕ) :
-    takePrefix (k + 1) (div : LazyStream α) = .div := by
+    takePrefix (k + 1) (@div α) = .div := by
   simp only [takePrefix, get?_div]
   rfl
 
 /-- `takePrefix` at `k + 1` on `nil`. -/
 @[simp] public theorem takePrefix_succ_nil (k : ℕ) :
-    takePrefix (k + 1) (nil : LazyStream α) = .nil := by
+    takePrefix (k + 1) (@nil α) = .nil := by
   simp only [takePrefix, get?_nil]
   rfl
 
 /-- `takePrefix` at `k + 1` on `cons`. -/
 @[simp] public theorem takePrefix_succ_cons (k : ℕ) (a : α) (s : LazyStream α) :
     takePrefix (k + 1) (cons a s) = .cons a (takePrefix k s) := by
-  simp [takePrefix]
+  rw [takePrefix]
+  simp [tail_cons a s]
 
 /-- `takePrefix` is monotone in `k : ℕ`. -/
 public theorem takePrefix_mono_nat {k₁ k₂ : ℕ} (hk : k₁ ≤ k₂) (s : LazyStream α) :

@@ -85,7 +85,7 @@ Todd Bichoupan, *"Minimal Posets with Prescribed Maximal Chain Cardinalities"*
   (`mem_maximalChains_iff_exists_covBy_seq`) holds unconditionally as stated.
 -/
 
-@[expose] public section
+public section
 
 open Finset Function Relation
 
@@ -136,21 +136,22 @@ theorem le_iff_exists_covBy_seq {P : Type*} [PartialOrder P] [Finite P] {x y : P
 
 /-- The covering digraph (Hasse digraph) of a preorder `P`, with a directed arc from `x` to `y`
 precisely when `x ⋖ y`. -/
-def coveringDigraph (P : Type*) [Preorder P] : Digraph P where
+@[nolint defsWithUnderscore, expose] def coveringDigraph (P : Type*) [Preorder P] : Digraph P where
   Adj x y := x ⋖ y
 
 /-- Definitional unfolding of `coveringDigraph`. -/
-lemma coveringDigraph_def (P : Type*) [Preorder P] : coveringDigraph P = ⟨(· ⋖ ·)⟩ :=
+lemma coveringDigraph_def (P : Type*) [Preorder P] : coveringDigraph P = ⟨(· ⋖ ·)⟩ := by
   rfl
 
 /-- Adjacency in `coveringDigraph P` is the covering relation `x ⋖ y`. -/
 @[simp, grind =]
 theorem coveringDigraph_adj {P : Type*} [Preorder P] {x y : P} :
-    (coveringDigraph P).Adj x y ↔ x ⋖ y :=
-  .rfl
+    (coveringDigraph P).Adj x y ↔ x ⋖ y := by
+  rfl
 
 /-- An order isomorphism `e : P ≃o Q` induces a digraph isomorphism between `coveringDigraph P` and
 `coveringDigraph Q`. -/
+@[nolint defsWithUnderscore]
 def orderIsoCoveringDigraphIso {P Q : Type*} [Preorder P] [Preorder Q] (e : P ≃o Q) :
     (coveringDigraph P).Iso (coveringDigraph Q) where
   toEquiv := e.toEquiv
@@ -304,24 +305,25 @@ section CoveringChains
 /-- A subset `C : Set P` of a preorder `P` is a covering (or suborder-saturated) chain if `C` is a
 chain in `P` and every covering relation in the induced suborder `(C, ≤)` is a covering relation in
 `P`. -/
+@[nolint defsWithUnderscore, expose]
 def IsCoveringChainSet (P : Type*) [Preorder P] (C : Set P) : Prop :=
   IsChain (· ≤ ·) C ∧ ∀ x : C, ∀ y : C, x ⋖ y → (x : P) ⋖ (y : P)
 
 /-- Definitional unfolding of `IsCoveringChainSet`. -/
 lemma isCoveringChainSet_def (P : Type*) [Preorder P] (C : Set P) :
-    IsCoveringChainSet P C = (IsChain (· ≤ ·) C ∧ ∀ x : C, ∀ y : C, x ⋖ y → (x : P) ⋖ (y : P)) :=
+    IsCoveringChainSet P C = (IsChain (· ≤ ·) C ∧ ∀ x : C, ∀ y : C, x ⋖ y → (x : P) ⋖ (y : P)) := by
   rfl
 
 /-- Characterization of `IsCoveringChainSet`. -/
 @[simp, grind =]
 theorem isCoveringChainSet_iff {P : Type*} [Preorder P] {C : Set P} :
-    IsCoveringChainSet P C ↔ IsChain (· ≤ ·) C ∧ ∀ x : C, ∀ y : C, x ⋖ y → (x : P) ⋖ (y : P) :=
-  .rfl
+    IsCoveringChainSet P C ↔ IsChain (· ≤ ·) C ∧ ∀ x : C, ∀ y : C, x ⋖ y → (x : P) ⋖ (y : P) := by
+  rfl
 
 /-- Every covering chain is a chain. -/
 theorem IsCoveringChainSet.isChain {P : Type*} [Preorder P] {C : Set P}
-    (hC : IsCoveringChainSet P C) : IsChain (· ≤ ·) C :=
-  hC.1
+    (hC : IsCoveringChainSet P C) : IsChain (· ≤ ·) C := by
+  exact hC.1
 
 /-- Every maximal chain in a partial order is automatically a covering chain. -/
 theorem isCoveringChainSet_of_isMaxChain {P : Type*} [PartialOrder P] {C : Set P}

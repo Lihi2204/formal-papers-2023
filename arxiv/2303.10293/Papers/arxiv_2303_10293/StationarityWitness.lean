@@ -136,10 +136,10 @@ private noncomputable def examplePolicy : AffineFeedbackPolicy 2 2 1 where
 private lemma exampleProblem_dyn : exampleProblem.dyn = exampleDyn := rfl
 
 private lemma castSuccWord_one_nil :
-    castSuccWord (1 : Fin 2) (nilWordUpTo 1 0) = nilWordUpTo 1 1 := rfl
+    castSuccWord (1 : Fin 2) (nilWordUpTo 1 0) = nilWordUpTo 1 1 := by ext1; simp
 
 private lemma snocWord_one_nil :
-    snocWord (1 : Fin 2) (nilWordUpTo 1 0) 0 = ⟨[0], by decide⟩ := rfl
+    snocWord (1 : Fin 2) (nilWordUpTo 1 0) 0 = ⟨[0], by decide⟩ := by ext1; simp
 
 private lemma exampleEns_isWellPosed :
     IsWellPosedEnsemble exampleEns exampleProblem.mu0 exampleProblem.sigma0 := by
@@ -199,6 +199,7 @@ private lemma exampleEns_isWellPosed :
         (fun idx ↦ (measurable_of_countable (exampleAtom idx)).aemeasurable)
     convert hcomp using 1
     funext idx ω
+    rw [ensembleRandomFamily_def]
     rcases idx with ⟨⟩ | k | j <;> rfl
 
 private lemma exampleProblem_isRegular : exampleProblem.IsRegular := by
@@ -421,7 +422,8 @@ private lemma example_propagateMoments_feasible :
     simp only [coe_nilWordUpTo, List.nil_append, Finset.univ_unique, Fin.default_eq_zero,
       Finset.sum_singleton, paramRawMoment_exampleEns_nil, paramRawMoment_exampleEns_one,
       castSuccWord_one_nil, snocWord_one_nil]
-    have hmean10 : (pyr.stage 1).mean (nilWordUpTo 1 1) = ![0, 0] := hm1
+    have hmean10 : (pyr.stage 1).mean (nilWordUpTo 1 1) = ![0, 0] := by
+      rw [MomentPyramid.stage_mean]; have h := hm1; rw [MomentPyramid.stageMean_def] at h; exact h
     have hmean11 : (pyr.stage 1).mean ⟨[0], by decide⟩ = ![0, 1] := hs1_eq ▸ hs1.2.1
     rw [hmean10, hmean11]
     ext i; fin_cases i <;>
@@ -435,25 +437,27 @@ private lemma example_propagateMoments_feasible :
     change (pyr.stage 2).stateCov (nilWordUpTo 1 0) (nilWordUpTo 1 0) = exampleProblem.sigmaF
     rw [hs2_eq, stepStageMoments_stateCov, stateCovStep_def]
     have hsc00 : (pyr.stage 1).stateCov (nilWordUpTo 1 1) (nilWordUpTo 1 1) =
-        Matrix.diagonal ![1, 3] := hc1
+        Matrix.diagonal ![1, 3] := by
+      rw [MomentPyramid.stage_stateCov]
+      have h := hc1; rw [MomentPyramid.stageCov_def] at h; exact h
     have hsc01 : (pyr.stage 1).stateCov (nilWordUpTo 1 1) ⟨[0], by decide⟩ =
         (Matrix.of fun i j ↦ if i = 0 ∧ j = 1 then 1 else if i = 1 ∧ j = 0 then 1 else 0) := by
-      have h := hs1.2.2.2.1
+      have h := hs1_eq ▸ hs1.2.2.2.1
       simp only [examplePolicy, ↓reduceIte, Matrix.of_apply, Fin.isValue,
         Matrix.cons_val_zero] at h
-      norm_num at h; exact hs1_eq ▸ h
+      norm_num at h; rw [MomentPyramid.stage_stateCov]; exact h
     have hsc10 : (pyr.stage 1).stateCov ⟨[0], by decide⟩ (nilWordUpTo 1 1) =
         (Matrix.of fun i j ↦ if i = 0 ∧ j = 1 then 1 else if i = 1 ∧ j = 0 then 1 else 0) := by
-      have h := hs1.2.2.2.2.1
+      have h := hs1_eq ▸ hs1.2.2.2.2.1
       simp only [examplePolicy, ↓reduceIte, Matrix.of_apply, Fin.isValue,
         Matrix.cons_val_zero] at h
-      norm_num at h; exact hs1_eq ▸ h
+      norm_num at h; rw [MomentPyramid.stage_stateCov]; exact h
     have hsc11 : (pyr.stage 1).stateCov ⟨[0], by decide⟩ ⟨[0], by decide⟩ =
         Matrix.diagonal ![1, 2] := by
-      have h := hs1.2.2.2.2.2.1
+      have h := hs1_eq ▸ hs1.2.2.2.2.2.1
       simp only [examplePolicy, ↓reduceIte, Matrix.of_apply, Fin.isValue,
         Matrix.cons_val_zero] at h
-      norm_num at h; exact hs1_eq ▸ h
+      norm_num at h; rw [MomentPyramid.stage_stateCov]; exact h
     have hpc00 : (pyr.stage 1).paramCov (nilWordUpTo 1 1) (nilWordUpTo 1 1) = 0 :=
       hs1_eq ▸ hs1.2.2.2.2.2.2.1
     have hpc01 : (pyr.stage 1).paramCov (nilWordUpTo 1 1) ⟨[0], by decide⟩ = ![0, 1] :=
@@ -461,10 +465,10 @@ private lemma example_propagateMoments_feasible :
     have hpc10 : (pyr.stage 1).paramCov ⟨[0], by decide⟩ (nilWordUpTo 1 1) = 0 :=
       hs1_eq ▸ hs1.2.2.2.2.2.2.2.2.1
     have hpc11 : (pyr.stage 1).paramCov ⟨[0], by decide⟩ ⟨[0], by decide⟩ = ![0, 0] := by
-      have h := hs1.2.2.2.2.2.2.2.2.2
+      have h := hs1_eq ▸ hs1.2.2.2.2.2.2.2.2.2
       simp only [examplePolicy, ↓reduceIte, Matrix.of_apply, Fin.isValue,
         Matrix.cons_val_zero] at h
-      norm_num at h; exact hs1_eq ▸ h
+      norm_num at h; rw [MomentPyramid.stage_paramCov]; exact h
     simp only [coe_nilWordUpTo, List.nil_append, List.append_nil, Finset.univ_unique,
       Fin.default_eq_zero, Finset.sum_singleton, paramRawMoment_exampleEns_nil,
       paramRawMoment_exampleEns_one, paramCrossCov_exampleEns_nil_left,
@@ -478,6 +482,7 @@ private lemma example_propagateMoments_feasible :
         Matrix.mulVec, dotProduct, Fin.sum_univ_two, Fin.sum_univ_one, ↓reduceIte,
         Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one, Pi.zero_apply,
         one_ne_zero, zero_ne_one, and_self, and_false, false_and] <;> norm_num
+  rw [isDeterministicFeasible_def]
   refine ⟨⟨fun ix k ↦ ?_, fun iu k ↦ ?_, hm2, hc2⟩, fun ix k ↦ ?_, fun iu k ↦ ?_⟩
   · rw [stateChanceCon_def]
     have hκ : ChanceConstrained.cantelliReliabilityIndex (exampleProblem.chance.deltaX ix) = 1 :=
@@ -598,8 +603,9 @@ private lemma example_subproblem_stage1_eq {z : DecisionVec 2 2 1 1}
     simp only [coe_nilWordUpTo, List.nil_append, Finset.univ_unique, Fin.default_eq_zero,
       Finset.sum_singleton, paramRawMoment_exampleEns_nil, paramRawMoment_exampleEns_one,
       linBilinear_def, h0]
-    rw [show castSuccWord (0 : Fin 2) (nilWordUpTo 1 1) = nilWordUpTo 1 2 from rfl,
-      show snocWord (0 : Fin 2) (nilWordUpTo 1 1) 0 = ⟨[0], by decide⟩ from rfl, h0_m0, h0_m1]
+    rw [show castSuccWord (0 : Fin 2) (nilWordUpTo 1 1) = nilWordUpTo 1 2 from by ext1; simp,
+      show snocWord (0 : Fin 2) (nilWordUpTo 1 1) 0 = ⟨[0], by decide⟩ from by ext1; simp,
+      h0_m0, h0_m1]
     ext i; fin_cases i <;>
       simp only [Fin.zero_eta, Fin.mk_one, Fin.isValue, exampleDyn, examplePolicy, Matrix.mulVec,
         dotProduct, Fin.sum_univ_two, Fin.sum_univ_one, Matrix.sub_apply, Matrix.zero_apply,
@@ -614,8 +620,8 @@ private lemma example_subproblem_stage1_eq {z : DecisionVec 2 2 1 1}
       Finset.sum_singleton, paramRawMoment_exampleEns_nil, paramRawMoment_exampleEns_one,
       paramCrossCov_exampleEns_nil_left, paramCrossCov_exampleEns_nil_right,
       paramCrossCov_exampleEns_one_one, h0]
-    rw [show castSuccWord (0 : Fin 2) (nilWordUpTo 1 1) = nilWordUpTo 1 2 from rfl,
-      show snocWord (0 : Fin 2) (nilWordUpTo 1 1) 0 = ⟨[0], by decide⟩ from rfl,
+    rw [show castSuccWord (0 : Fin 2) (nilWordUpTo 1 1) = nilWordUpTo 1 2 from by ext1; simp,
+      show snocWord (0 : Fin 2) (nilWordUpTo 1 1) 0 = ⟨[0], by decide⟩ from by ext1; simp,
       h0_sc00, h0_sc11, h0_sc01, h0_sc10, h0_pc00, h0_pc01, h0_pc10, h0_pc11]
     ext i j; fin_cases i <;> fin_cases j <;>
       simp only [Fin.zero_eta, Fin.mk_one, Fin.isValue, quadCovBlockLin_def, linBilinear_def,
@@ -636,9 +642,10 @@ private lemma example_subproblem_stage1_eq {z : DecisionVec 2 2 1 1}
       List.singleton_append, paramRawMoment_exampleEns_two, paramRawMoment_exampleEns_three,
       paramCrossCov_exampleEns_one_one, paramCrossCov_exampleEns_one_two,
       paramCrossCov_exampleEns_two_one, paramCrossCov_exampleEns_two_two, h0]
-    rw [show castSuccWord (0 : Fin 2) (⟨[0], by decide⟩ : WordUpTo 1 1) = ⟨[0], by decide⟩ from
-        rfl,
-      show snocWord (0 : Fin 2) (⟨[0], by decide⟩ : WordUpTo 1 1) 0 = ⟨[0, 0], by decide⟩ from rfl,
+    rw [show castSuccWord (0 : Fin 2) (⟨[0], by decide⟩ : WordUpTo 1 1) = ⟨[0], by decide⟩ from by
+        ext1; simp,
+      show snocWord (0 : Fin 2) (⟨[0], by decide⟩ : WordUpTo 1 1) 0 = ⟨[0, 0], by decide⟩ from by
+        ext1; simp,
       h0_sc11, h0_sc12, h0_sc21, h0_pc11, h0_pc12, h0_pc21]
     simp only [Fin.isValue, quadCovBlockLin_def, linBilinear_def, linTrilinear_def, exampleDyn,
       examplePolicy, Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul,
@@ -650,8 +657,8 @@ private lemma example_subproblem_stage1_eq {z : DecisionVec 2 2 1 1}
   · rw [hst1, stepStageMomentsLin_paramCov, paramCovStepLin_def]
     simp only [coe_nilWordUpTo, List.nil_append, Finset.univ_unique, Fin.default_eq_zero,
       Finset.sum_singleton, paramCrossCov_exampleEns_nil_left, linBilinear_def, h0]
-    rw [show castSuccWord (0 : Fin 2) (nilWordUpTo 1 1) = nilWordUpTo 1 2 from rfl,
-      show snocWord (0 : Fin 2) (nilWordUpTo 1 1) 0 = ⟨[0], by decide⟩ from rfl,
+    rw [show castSuccWord (0 : Fin 2) (nilWordUpTo 1 1) = nilWordUpTo 1 2 from by ext1; simp,
+      show snocWord (0 : Fin 2) (nilWordUpTo 1 1) 0 = ⟨[0], by decide⟩ from by ext1; simp,
       h0_pc00, h0_pc10]
     simp [exampleDyn]
 
@@ -713,9 +720,13 @@ private lemma example_subproblem_terminal_relations {z : DecisionVec 2 2 1 1}
       Finset.sum_singleton, paramRawMoment_exampleEns_nil, paramRawMoment_exampleEns_one,
       linBilinear_def, castSuccWord_one_nil, snocWord_one_nil, exampleProblem] at heq2
     have h1 : (pyr.stage 1).mean (nilWordUpTo 1 1) =
-        ![pol.gain 0 0 0 + pol.feedforward 0 0, 0] := hm1_val
-    have h1Star : (pyrStar.stage 1).mean (nilWordUpTo 1 1) = ![0, 0] :=
-      example_pyrStar_stageMeanCov.2.2.1
+        ![pol.gain 0 0 0 + pol.feedforward 0 0, 0] := by
+      rw [MomentPyramid.stage_mean]
+      have h := hm1_val; rw [MomentPyramid.stageMean_def] at h; exact h
+    have h1Star : (pyrStar.stage 1).mean (nilWordUpTo 1 1) = ![0, 0] := by
+      rw [MomentPyramid.stage_mean]
+      have h := example_pyrStar_stageMeanCov.2.2.1
+      rw [MomentPyramid.stageMean_def] at h; exact h
     have h2Star : (pyrStar.stage 1).mean ⟨[0], by decide⟩ = ![0, 1] := hs1_eq ▸ hs1.2.1
     rw [h1, h1Star, h2Star] at heq2
     simp only [exampleDyn, examplePolicy, Matrix.mulVec, dotProduct, Fin.sum_univ_two,
@@ -743,8 +754,8 @@ private lemma example_subproblem_terminal_relations {z : DecisionVec 2 2 1 1}
       Finset.sum_const_zero, zero_add, add_zero, hpc1_00, hpc1_00Star, linBilinear_def,
       Matrix.sub_apply, Pi.sub_apply, Matrix.vecMulVec_apply, Pi.zero_apply, sub_zero, one_mul,
       mul_one, Fin.isValue] at heq2
-    rw [MomentPyramid.stageCov_def, MomentPyramid.stageCov_def, ← MomentPyramid.stage_stateCov,
-      ← MomentPyramid.stage_stateCov]
+    rw [linTrilinear_def, MomentPyramid.stageCov_def, MomentPyramid.stageCov_def,
+      ← MomentPyramid.stage_stateCov, ← MomentPyramid.stage_stateCov]
     simp only [linTrilinear_def, sub_self, Matrix.zero_vecMulVec, Matrix.mul_zero,
       Matrix.add_apply, Matrix.mul_apply, Matrix.vecMulVec_apply, Pi.zero_apply, mul_zero,
       zero_mul, Finset.sum_const_zero, add_zero, Matrix.zero_apply] at heq2
@@ -833,7 +844,7 @@ private lemma example_closedLoop_state_param_correlated :
     simp only [exampleEns, Fin.isValue, Matrix.cons_val_one, Matrix.cons_val_fin_one]
     ring
   have hp0 : (∫ ω, exampleEns.p 0 ω ∂exampleEns.prob) = 0 :=
-    exampleEns_isWellPosed.2.2.2.2.2.2.2.2.2.2.2.1 0
+    exampleEns_isWellPosed.integral_p 0
   have hpi : iIndepFun (fun idx (ω : ExampleSample) ↦ ω idx) exampleProb :=
     iIndepFun_pi (μ := fun _ : Unit ⊕ Fin 2 ⊕ Fin 1 ↦ coinMeasure) (X := fun _ b ↦ b)
       (fun _ ↦ measurable_id.aemeasurable)
@@ -909,6 +920,7 @@ theorem exists_stationary_fixedPoint_and_stochasticFeasible :
       IsStochasticFeasible prob ens (closedLoopControl prob.dyn ens polStar) := by
   let pyrStar := propagateMoments exampleProblem exampleEns examplePolicy
   rcases example_propagateMoments_feasible with ⟨hdet, hxRef, huRef⟩
+  rw [isDeterministicFeasible_def] at hdet
   have hfeas : (convexSubproblem exampleProblem exampleEns 1 examplePolicy pyrStar).IsFeasible
       (packDecision examplePolicy pyrStar) := by
     rw [isFeasible_convexSubproblem_iff]

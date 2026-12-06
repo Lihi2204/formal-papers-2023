@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Talat Nazir, Sergei Silvestrov, "Unique
    common fixed point results for four weakly commuting maps in $G$-metric spaces",
-   arXiv:2307.11265, https://arxiv.org/abs/2307.11265. Original paper copyright (c) 2023 the
+   arXiv:2307.11265v1, https://arxiv.org/abs/2307.11265. Original paper copyright (c) 2023 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,47 +17,45 @@ import Mathlib.Tactic
 /-!
 # Common Fixed Point Theorems for Kannan-Type Sum Contractions
 
-This module formalizes Theorem 2.7 and Corollaries 2.8, 2.9, and 2.10
-(`\label{CorolNaSeG:2.8}`–`\label{CorolNaSeG:2.10}`) from Section 2 of Talat Nazir and Sergei
-Silvestrov, *"Unique common fixed point results for four weakly commuting maps in $G$-metric
-spaces"* (`arXiv:2307.11265`), together with a non-symmetric intended-domain instantiation on
-`(Bool, GMetric.asymMustafaSims)`.
+This module formalizes Theorem 2 (`main.tex:687-705`) and Corollaries 6, 7, and 8
+(`main.tex:865-917`) from Section 2 of Talat Nazir and Sergei Silvestrov, *"Unique common fixed
+point results for four weakly commuting maps in $G$-metric spaces"* (`arXiv:2307.11265v1`),
+together with a non-symmetric intended-domain instantiation on `(Bool, GMetric.asymMustafaSims)`.
 
 ## Main declarations
 
 - `Papers.arxiv_2307_11265.theorem_2_7`: unique common fixed point for four mappings
-  $A, B, S, T : X \to X$ satisfying the Kannan-type sum $G$-contractions (`\eqref{tGeq2.14}`,
-  `\eqref{tGeq2.15}`) with $\kappa \in [0, 1/2)$ in an arbitrary (possibly non-symmetric) complete
+  $A, B, S, T : X \to X$ satisfying the Kannan-type sum $G$-contractions (equations (8)–(9),
+  `main.tex:692-694`) with $\kappa \in [0, 1/2)$ in an arbitrary (possibly non-symmetric) complete
   $G$-metric space.
 - `Papers.arxiv_2307_11265.corollary_2_8_repaired`,
   `Papers.arxiv_2307_11265.corollary_2_9`,
-  `Papers.arxiv_2307_11265.corollary_2_10`: the three specializations of Theorem 2.7.
+  `Papers.arxiv_2307_11265.corollary_2_10`: the three specializations of Theorem 2.
 - `Papers.arxiv_2307_11265.asym_sum_unique_common_fixed_point`: non-symmetric complete
-  $G$-metric instantiation of Theorem 2.7 on `(Bool, GMetric.asymMustafaSims)`.
+  $G$-metric instantiation of Theorem 2 on `(Bool, GMetric.asymMustafaSims)`.
 
 ## Formalization Notes
 
-- In Corollary 2.8 (`\label{CorolNaSeG:2.8}`, `main.tex:876`), the paper prints
-  $SX \subseteq AX \cup BX$ instead of $SX \subseteq AX \cap BX$; `corollary_2_8_repaired`
-  states the sound intersection hypothesis (and `ErrataCounterexamples.lean` refutes the union
-  statement).
+- In Corollary 6 (`main.tex:876`), the paper prints $SX \subseteq AX \cup BX$ instead of
+  $SX \subseteq AX \cap BX$; `corollary_2_8_repaired` states the sound intersection hypothesis
+  (and `ErrataCounterexamples.lean` refutes the union statement).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2307_11265
 
 open Filter Set PaperLib PaperLib.GMetric
 open scoped Topology
 
-/-! ### Induced-Metric Inequalities for Theorem 2.7 -/
+/-! ### Induced-Metric Inequalities for Theorem 2 -/
 
 section SumMetricBounds
 
 variable {X : Type*}
 
-/-- Symmetric case of Theorem 2.7 (`main.tex:706-717`): when $G$ is symmetric, summing
-`\eqref{tGeq2.14}` and `\eqref{tGeq2.15}` yields Sessa's metric Kannan-type contraction with
+/-- Symmetric case of Theorem 2 (`main.tex:706-717`): when $G$ is symmetric, summing
+equations (8) and (9) (`main.tex:692-694`) yields Sessa's metric Kannan-type contraction with
 factor $\kappa$. -/
 theorem theorem_2_7_symmetric_metric_contraction {G : X → X → X → ℝ}
     (_ : IsMustafaSimsGMetric G) (hsym : IsSymmetricGMetric G)
@@ -82,8 +80,8 @@ theorem theorem_2_7_symmetric_metric_contraction {G : X → X → X → ℝ}
   rw [hd (S x) (T y), hd (S x) (A x), hd (T y) (B y)]
   linarith
 
-/-- Non-symmetric metric bound in Theorem 2.7 (`main.tex:719-729`): for general $G$, summing
-`\eqref{tGeq2.14}` and `\eqref{tGeq2.15}` yields only factor $4\kappa/3$, which need not be
+/-- Non-symmetric metric bound in Theorem 2 (`main.tex:719-729`): for general $G$, summing
+equations (8) and (9) (`main.tex:692-694`) yields only factor $4\kappa/3$, which need not be
 $< 1/2$. -/
 theorem theorem_2_7_general_metric_bound {G : X → X → X → ℝ}
     (hG : IsMustafaSimsGMetric G) {A B S T : X → X} {κ : ℝ} (hκ0 : 0 ≤ κ)
@@ -123,7 +121,7 @@ theorem theorem_2_7_general_metric_bound {G : X → X → X → ℝ}
 
 end SumMetricBounds
 
-/-! ### Theorem 2.7 and Corollaries 2.8, 2.9, 2.10 -/
+/-! ### Theorem 2 and Corollaries 6, 7, and 8 -/
 
 section TheoremTwoSevenAndCorollaries
 
@@ -148,8 +146,8 @@ private lemma le_div_of_self_add {u A κ : ℝ} (hκ1 : κ < 1 / 2) (hu : u ≤ 
   rw [div_mul_eq_mul_div, le_div_iff₀ h1κ]
   nlinarith
 
-/-- **Theorem 2.7**: let $(X, G)$ be a complete $G$-metric space and
-$A, B, S, T : X \to X$ satisfy `\eqref{tGeq2.14}` and `\eqref{tGeq2.15}` with
+/-- **Theorem 2** (`main.tex:687-705`): let $(X, G)$ be a complete $G$-metric space and
+$A, B, S, T : X \to X$ satisfy equations (8) and (9) (`main.tex:692-694`) with
 $\kappa \in [0, 1/2)$, $TX \subseteq AX$ and $SX \subseteq BX$, $A$ and $B$ sequentially
 continuous, and $\{A, S\}$ and $\{B, T\}$ weakly commuting. Then $A, B, S, T$ have a unique
 common fixed point. -/
@@ -429,7 +427,7 @@ theorem theorem_2_7 [Nonempty X] {G : X → X → X → ℝ}
     exact hG.pos_of_ne hwz
   linarith
 
-/-- **Corollary 2.8 (repaired)**: setting $T = S$ in Theorem 2.7
+/-- **Corollary 6 (repaired)** (`main.tex:865-881`): setting $T = S$ in Theorem 2
 under the repaired range condition $SX \subseteq AX \cap BX$ (the source text prints
 $SX \subseteq AX \cup BX$, which is refuted in `ErrataCounterexamples.lean`). -/
 theorem corollary_2_8_repaired [Nonempty X] {G : X → X → X → ℝ}
@@ -451,7 +449,7 @@ theorem corollary_2_8_repaired [Nonempty X] {G : X → X → X → ℝ}
       hAcont hBcont hAS hBS
   exact ⟨z, ⟨hAz, hBz, hSz⟩, fun w ⟨hAw, hBw, hSw⟩ ↦ huniq w ⟨hAw, hBw, hSw, hSw⟩⟩
 
-/-- **Corollary 2.9**: setting $B = A$ and $S = T$ in Theorem 2.7
+/-- **Corollary 7** (`main.tex:884-905`): setting $B = A$ and $S = T$ in Theorem 2
 yields a unique common fixed point for $A, T : X \to X$. -/
 theorem corollary_2_9 [Nonempty X] {G : X → X → X → ℝ}
     (hG : IsMustafaSimsGMetric G) (hcomp : IsMustafaSimsComplete G)
@@ -468,8 +466,8 @@ theorem corollary_2_9 [Nonempty X] {G : X → X → X → ℝ}
     theorem_2_7 hG hcomp hκ0 hκ1 hcontr₁ hcontr₂ hTA hTA hAcont hAcont hAT hAT
   exact ⟨z, ⟨hAz, hTz⟩, fun w ⟨hAw, hTw⟩ ↦ huniq w ⟨hAw, hAw, hTw, hTw⟩⟩
 
-/-- **Corollary 2.10**: setting $A = \mathrm{id}$,
-$B = \mathrm{id}$, and $T = S$ in Theorem 2.7 yields a unique fixed point for $S : X \to X$. -/
+/-- **Corollary 8** (`main.tex:907-917`): setting $A = \mathrm{id}$,
+$B = \mathrm{id}$, and $T = S$ in Theorem 2 yields a unique fixed point for $S : X \to X$. -/
 theorem corollary_2_10 [Nonempty X] {G : X → X → X → ℝ}
     (hG : IsMustafaSimsGMetric G) (hcomp : IsMustafaSimsComplete G)
     {S : X → X} {κ : ℝ} (hκ0 : 0 ≤ κ) (hκ1 : κ < 1 / 2)
@@ -484,8 +482,8 @@ theorem corollary_2_10 [Nonempty X] {G : X → X → X → ℝ}
         simpa [hG.self] using hG.nonneg x (S x) (S x))
   exact ⟨z, hSz, fun w hSw ↦ huniq w ⟨rfl, hSw⟩⟩
 
-/-- Intended-domain witness of `theorem_2_7` on the genuinely non-symmetric complete $G$-metric
-space `(Bool, GMetric.asymMustafaSims)`. -/
+/-- Intended-domain witness of `theorem_2_7` (Theorem 2) on the genuinely non-symmetric complete
+$G$-metric space `(Bool, GMetric.asymMustafaSims)`. -/
 theorem asym_sum_unique_common_fixed_point :
     ∃! z : Bool,
       id z = z ∧ id z = z ∧ (fun _ : Bool ↦ false) z = z ∧ (fun _ : Bool ↦ false) z = z :=

@@ -21,17 +21,17 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # One-Dimensional Cumulative Distribution Transform (CDT)
 
-This module formalizes Section 2.2 (`\label{prelim_b}`) and the quantile formulation of the
-one-dimensional Cumulative Distribution Transform (eqs. (2.8)–(2.9)) from `arXiv:2307.15339v1`
+This module formalizes Section 2.2 and the quantile formulation of the
+one-dimensional Cumulative Distribution Transform (eqs. (2.13)–(2.14)) from `arXiv:2307.15339v1`
 under standard Lean axioms:
 
 1. **Normalized 1D density measures**: `normDensityMeasure` (with `Measure.dirac 0` convention
-   at nonpositive mass) and uniform reference densities `uniformRef1D` (eq. (2.3)).
+   at nonpositive mass) and uniform reference densities `uniformRef1D` (eq. (2.2)).
 2. **One-dimensional CDT**: `cdt1D` (`F_s† ∘ F_r`), generalized inverse `genInv`, defining
    integral equation (eq. (2.1)), mutual inverse and local/global derivative reconstruction
-   (eq. (2.2)), $L^1$ density uniqueness (`ae_eq_of_cdt1D_ae_eq`), diffeomorphism composition
-   (Property II-B.1), and quadratic 2-Wasserstein isometric embedding (Property II-B.2,
-   eq. `\label{eq: cdtembedding}`, in both normalized-measure and weighted Lebesgue forms).
+   (`main.tex:319`), $L^1$ density uniqueness (`ae_eq_of_cdt1D_ae_eq`), diffeomorphism composition
+   (Property II-B.1, eq. (2.3)), and quadratic 2-Wasserstein isometric embedding (Property II-B.2,
+   eq. (2.4), in both normalized-measure and weighted Lebesgue forms).
 
 ## Main declarations
 
@@ -49,12 +49,11 @@ under standard Lean axioms:
 
 ## Source correspondence
 
-- `arXiv:2307.15339v1`, Section 2.2 (`\label{prelim_b}`, eqs. `\label{CDT_integral}`, (2.2),
-  (2.3), Property II-B.1, Property II-B.2 `\label{eq: cdtembedding}`) and Section 2.5
-  eqs. `\label{cumulation}`–`\label{CDT_probs}`.
+- `arXiv:2307.15339v1`, Section 2.2 (eqs. (2.1)–(2.3),
+  Property II-B.1, Property II-B.2 eq. (2.4)) and Section 2.5 eqs. (2.13)–(2.14).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set
 open scoped ENNReal NNReal Topology
@@ -65,6 +64,7 @@ section NormDensityAndCdt
 
 /-- Probability measure on `ℝ` obtained by normalizing a nonnegative density `p : ℝ → ℝ` by its
 total integral when positive, and defaulting to `Measure.dirac 0` when `∫ u, p u ≤ 0`. -/
+@[nolint defsWithUnderscore]
 noncomputable def normDensityMeasure (p : ℝ → ℝ) : Measure ℝ :=
   if 0 < ∫ u : ℝ, p u then
     volume.withDensity (fun t ↦ ENNReal.ofReal (p t / ∫ u : ℝ, p u))
@@ -77,7 +77,7 @@ theorem normDensityMeasure_def (p : ℝ → ℝ) :
       if 0 < ∫ u : ℝ, p u then
         volume.withDensity (fun t ↦ ENNReal.ofReal (p t / ∫ u : ℝ, p u))
       else
-        Measure.dirac 0 := rfl
+        Measure.dirac 0 := by rfl
 
 /-- When `0 < ∫ u, p u`, `normDensityMeasure p` has Lebesgue density `p t / ∫ u, p u`. -/
 theorem normDensityMeasure_of_pos {p : ℝ → ℝ} (hp : 0 < ∫ u : ℝ, p u) :
@@ -210,13 +210,14 @@ theorem cdf_normDensityMeasure_mem_Ioo {r : ℝ → ℝ} (hr_pos : ∀ t, 0 < r 
   ⟨(isCdf_cdf _).pos_of_strictMono (strictMono_cdf_normDensityMeasure hr_pos hr_int) x,
     (isCdf_cdf _).lt_one_of_strictMono (strictMono_cdf_normDensityMeasure hr_pos hr_int) x⟩
 
-/-- Normalized uniform reference density `(b - a)⁻¹` on `(a, b)` (eq. (2.3) when `b - a = 1`). -/
+/-- Normalized uniform reference density `(b - a)⁻¹` on `(a, b)` (eq. (2.2) when `b - a = 1`). -/
+@[nolint defsWithUnderscore]
 noncomputable def uniformRef1D (a b : ℝ) (x : ℝ) : ℝ :=
   Set.indicator (Set.Ioo a b) (fun _ ↦ (b - a)⁻¹) x
 
 /-- Definitional unfolding of `uniformRef1D`. -/
 theorem uniformRef1D_def (a b : ℝ) :
-    uniformRef1D a b = Set.indicator (Set.Ioo a b) (fun _ ↦ (b - a)⁻¹) := rfl
+    uniformRef1D a b = Set.indicator (Set.Ioo a b) (fun _ ↦ (b - a)⁻¹) := by rfl
 
 /-- Nonnegativity of `uniformRef1D a b` for `a < b`. -/
 theorem uniformRef1D_nonneg {a b : ℝ} (hab : a < b) (x : ℝ) : 0 ≤ uniformRef1D a b x :=
@@ -236,17 +237,19 @@ theorem integral_uniformRef1D {a b : ℝ} (hab : a < b) : (∫ x : ℝ, uniformR
 /-- One-dimensional Cumulative Distribution Transform (CDT) of `s` with respect to reference
 density `r`, defined via the upper quantile `F_s†(F_r(x))` of their normalized probability
 measures (eq. `CDT_probs`, `main.tex:486`). -/
+@[nolint defsWithUnderscore]
 noncomputable def cdt1D (s r : ℝ → ℝ) (x : ℝ) : ℝ :=
   (normDensityMeasure s).upperQuantile (cdf (normDensityMeasure r) x)
 
 /-- Function-level unfolding of `cdt1D`. -/
 theorem cdt1D_def (s r : ℝ → ℝ) :
-    cdt1D s r = fun x ↦ (normDensityMeasure s).upperQuantile (cdf (normDensityMeasure r) x) := rfl
+    cdt1D s r = fun x ↦ (normDensityMeasure s).upperQuantile (cdf (normDensityMeasure r) x) := by
+  rfl
 
 /-- Pointwise evaluation of `cdt1D`. -/
 @[simp, grind =]
 theorem cdt1D_apply (s r : ℝ → ℝ) (x : ℝ) :
-    cdt1D s r x = (normDensityMeasure s).upperQuantile (cdf (normDensityMeasure r) x) := rfl
+    cdt1D s r x = (normDensityMeasure s).upperQuantile (cdf (normDensityMeasure r) x) := by rfl
 
 /-- Rescaling the signal `s` by `c > 0` leaves `cdt1D s r` unchanged. -/
 theorem cdt1D_const_mul_left {c : ℝ} (hc : 0 < c) (s r : ℝ → ℝ) (x : ℝ) :
@@ -403,7 +406,7 @@ private theorem continuousAt_upperQuantile_of_pos {r : ℝ → ℝ} (hr_pos : �
   exact ⟨by linarith, by linarith⟩
 
 /-- Inverse CDT derivative reconstruction `(cdt1D r s)'(y) * r(cdt1D r s y) = s(y)` for
-continuous positive normalized densities `s` and `r` (eq. (2.2), `main.tex:319`). -/
+continuous positive normalized densities `s` and `r` (`main.tex:319`). -/
 theorem deriv_cdt1D_inv_mul {s r : ℝ → ℝ} (hs_pos : ∀ t, 0 < s t) (hs_int : Integrable s)
     (hs_one : ∫ u : ℝ, s u = 1) (hr_pos : ∀ t, 0 < r t) (hr_int : Integrable r)
     (hr_one : ∫ u : ℝ, r u = 1) {y : ℝ} (hsy : ContinuousAt s y)
@@ -456,8 +459,10 @@ theorem cdt1D_comp_diffeo_of_mem_Ioo (g : IncreasingDiffeo1D) {s r : ℝ → ℝ
       g.toBijection.symm '' {z : ℝ | u < cdf (normDensityMeasure s) z} := by
     ext y
     simp only [Set.mem_ofPred_eq, Set.mem_image, hcdf_eq]
-    exact ⟨fun hy ↦ ⟨g y, hy, g.toBijection.symm_apply_apply y⟩,
-      fun ⟨z, hz, hy⟩ ↦ hy ▸ (g.toBijection.apply_symm_apply z).symm ▸ hz⟩
+    exact ⟨fun hy ↦ ⟨g y, hy, by rw [g.toBijection_symm_apply, g.symm_apply_apply]⟩,
+      fun ⟨z, hz, hy⟩ ↦ by
+        rw [← hy, g.toBijection_symm_apply, g.apply_symm_apply]
+        exact hz⟩
   rw [cdt1D_apply, Measure.upperQuantile_def, hset, ← g.toBijection.symm_csInf
     (Measure.nonempty_setOf_lt_cdf _ hx.2) (Measure.bddBelow_setOf_lt_cdf _ hx.1)]
   rw [← Measure.upperQuantile_def, IncreasingDiffeo1D.toBijection_symm_apply]
@@ -485,8 +490,8 @@ theorem cdt1D_comp_diffeo_of_nonpos (g : IncreasingDiffeo1D) (hg0 : g 0 = 0) {s 
   have hsg_zero : cdt1D (fun t ↦ deriv g t * s (g t)) r x = 0 := by
     rw [cdt1D_apply, normDensityMeasure_of_nonpos hsg_nonpos]
     exact upperQuantile_dirac_zero hu0 hu1
-  rw [hsg_zero, hs_zero, ← IncreasingDiffeo1D.toBijection_symm_apply]
-  exact (g.toBijection.eq_iff_eq_symm 0 0).mp hg0
+  rw [hsg_zero, hs_zero]
+  conv_rhs => rw [← hg0, g.symm_apply_apply]
 
 /-- Piecewise CDT composition formula at any `x` with `F_r(x) ∈ (0, 1)`. -/
 theorem cdt1D_comp_diffeo_ite_of_mem_Ioo (g : IncreasingDiffeo1D) {s r : ℝ → ℝ}
@@ -669,7 +674,7 @@ theorem integral_normDensityMeasure_eq_mul {r : ℝ → ℝ} (hr_nonneg : ∀ t,
   dsimp only
   rw [ENNReal.toReal_ofReal (hr_nonneg x), smul_eq_mul, mul_comm]
 
-/-- Weighted Lebesgue integral form of Property II-B.2 (`\label{eq: cdtembedding}`,
+/-- Weighted Lebesgue integral form of Property II-B.2 (eq. (2.4),
 `main.tex:353`): for a normalized reference probability density `r` (`∫ r = 1`),
 `W_2^2(μ₁, μ₂) = ∫ x, ((cdt1D s₁ r x - cdt1D s₂ r x) * √(r x))^2`. -/
 theorem wassersteinEDist_sq_eq_weighted_integral_cdt1D {s₁ s₂ r : ℝ → ℝ}
@@ -752,15 +757,16 @@ theorem ae_eq_of_cdt1D_ae_eq {p₁ p₂ r : ℝ → ℝ} (hp₁_nonneg : ∀ t, 
 
 /-- Generalized inverse `f†(y) = inf {x : y < f x}` (`main.tex:490`, matching
 `ProbabilityTheory.upperInvCdf` on CDFs via `IsCdf.upperInvCdf_eq_sInf_lt`). -/
+@[nolint defsWithUnderscore]
 noncomputable def genInv (f : ℝ → ℝ) (y : ℝ) : ℝ :=
   sInf {x : ℝ | y < f x}
 
 /-- Function-level unfolding of `genInv`. -/
-theorem genInv_def (f : ℝ → ℝ) : genInv f = fun y ↦ sInf {x : ℝ | y < f x} := rfl
+theorem genInv_def (f : ℝ → ℝ) : genInv f = fun y ↦ sInf {x : ℝ | y < f x} := by rfl
 
 /-- Pointwise evaluation of `genInv`. -/
 @[simp, grind =]
-theorem genInv_apply (f : ℝ → ℝ) (y : ℝ) : genInv f y = sInf {x : ℝ | y < f x} := rfl
+theorem genInv_apply (f : ℝ → ℝ) (y : ℝ) : genInv f y = sInf {x : ℝ | y < f x} := by rfl
 
 /-- The generalized inverse of the zero function vanishes identically. -/
 theorem genInv_zero_apply (y : ℝ) : genInv (0 : ℝ → ℝ) y = 0 := by

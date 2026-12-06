@@ -12,6 +12,7 @@ module
 
 public import Papers.arxiv_2301_12115.CircleGeometry
 public import Papers.arxiv_2301_12115.PointProcess
+public import PaperLib.Probability.PointProcess.EuclideanPointConfig
 
 import Mathlib.Algebra.BigOperators.Ring.Finset
 
@@ -34,19 +35,20 @@ evaluated on unit-circle disk centres `circleVec y = Q(y) (1, 0)ᵀ`.
   conditioned version `F(a, b ∣ Y₁ = y)`, and the centre of mass
   `((1, 0)ᵀ + F(1, 6)) / (1 + K(1, 6))`.
 * `Papers.arxiv_2301_12115.renyiVectorSumCond_splitting`: conditional splitting identity
-  `F(a, b ∣ Y₁ = y) = F(a, y) + F(y + 1, b) + v(y)`.
+  `F(a, b ∣ Y₁ = y) = F_L + F_R + v(y)`, where `F_L` and `F_R` are the left and right
+  conditional vector sums (independent copies of `F(a, y)` and `F(y + 1, b)`).
 * `Papers.arxiv_2301_12115.renyiVectorSum_add_const`,
   `Papers.arxiv_2301_12115.renyiVectorSum_add_right`: translational covariance
   `F(a + t, b + t) = Q(t) F(a, b)`.
 * `Papers.arxiv_2301_12115.circleRot_one_renyiVectorSum_zero_five_mirrorSample_zero`,
-  `Papers.arxiv_2301_12115.circleRot_one_renyiVectorSum_zero_five_mirrorSample_one`: coordinate
-  reflection symmetries of `Q(1) F(0, 5)` under `renyiMirrorSample`.
+  `Papers.arxiv_2301_12115.circleRot_one_renyiVectorSum_zero_five_mirrorSample_one`: almost-sure
+  coordinate reflection symmetries of `Q(1) F(0, 5)` under `renyiMirrorSample`.
 * `Papers.arxiv_2301_12115.renyiNormSq`, `Papers.arxiv_2301_12115.renyiPairCosSum`,
   `Papers.arxiv_2301_12115.renyiPairCosSumCond`: second-degree features `L²(a, b) = ‖F(a, b)‖²`
   and `E₂(a, b) = ∑_{Yᵢ < Yⱼ} v(Yᵢ)ᵀ v(Yⱼ)`.
-* `Papers.arxiv_2301_12115.renyiPairCosSumCond_splitting`: Proposition 3 splitting identity for
+* `Papers.arxiv_2301_12115.renyiPairCosSumCond_splitting`: Proposition 1 splitting identity for
   `E₂(a, b ∣ Y₁ = y)`.
-* `Papers.arxiv_2301_12115.renyiNormSq_eq_count_add_two_mul_pairCosSum`: Proposition 4 quadratic
+* `Papers.arxiv_2301_12115.renyiNormSq_eq_count_add_two_mul_pairCosSum`: Proposition 2 quadratic
   identity `L²(a, b) = K(a, b) + 2 E₂(a, b)`.
 
 ## Source correspondence
@@ -54,20 +56,20 @@ evaluated on unit-circle disk centres `circleVec y = Q(y) (1, 0)ᵀ`.
 * `main.tex` (arXiv:2301.12115v1, Section 2.2, lines 183–235):
   - Permutation invariance of circular features (lines 183–187):
     `finsetCircleVecSum_comp_equiv`, `finsetCirclePairCosSum_comp_equiv`.
-  - Vector sum `F(a, b)` and centre of mass (`\label{Fab}`, lines 188–190):
+  - Vector sum `F(a, b)` and centre of mass (Equation (5), lines 188–190):
     `finsetCircleVecSum`, `renyiVectorSum`, `circleCenterOfMass`.
-  - Splitting of `F(a, b)` (`\label{eqn:Fsplitting}`, lines 191–194):
+  - Splitting of `F(a, b)` (Equation (6), lines 191–194):
     `renyiVectorSumCond`, `renyiVectorSumCond_splitting`.
-  - Translation law `F(a + t, b + t) = Q(t) F(a, b)` (`\label{eqn:Ftranslate}`, lines 195–196):
+  - Translation law `F(a + t, b + t) = Q(t) F(a, b)` (Equation (7), lines 195–196):
     `renyiVectorSum_add_const`, `renyiVectorSum_add_right`.
-  - Second-degree features `L²(a, b)` and `E₂(a, b)` (`\label{LsqDef}`,
+  - Second-degree features `L²(a, b)` and `E₂(a, b)` (Equations (8)–(9),
     lines 197–206): `renyiNormSq`, `finsetCirclePairCosSum`, `renyiPairCosSum`,
     `renyiPairCosSum_eq_sum_cos`, `renyiPairCosSum_add_const`, `renyiPairCosSum_add_right`.
-  - Proposition 3 (`\label{eqn:E2splitting}`, lines 208–220):
+  - Proposition 1 (Equation (10), lines 208–220):
     `renyiPairCosSumCond`, `renyiPairCosSumCond_splitting`.
-  - Proposition 4 (`\label{prop4}`, lines 224–235):
+  - Proposition 2 (lines 224–235):
     `norm_finsetCircleVecSum_sq`, `renyiNormSq_eq_count_add_two_mul_pairCosSum`.
-* `main.tex` (Section 5, lines 376–383): mirror reflection symmetry
+* `main.tex` (Section 5, lines 376–383): almost-sure mirror reflection symmetry
   of `Q(1) F(0, 5)` (`circleRot_one_renyiVectorSum_zero_five_mirrorSample_zero`,
   `circleRot_one_renyiVectorSum_zero_five_mirrorSample_one`).
 
@@ -80,7 +82,7 @@ public section
 
 namespace Papers.arxiv_2301_12115
 
-open MeasureTheory Set
+open MeasureTheory ProbabilityTheory Set
 
 /-! ### 1. Finite-Set Circular Features and Deterministic Identities -/
 
@@ -380,42 +382,42 @@ theorem finsetCirclePairCosSum_insert_union {s₁ s₂ : Finset ℝ} {y : ℝ}
 /-! ### 2. Rényi Vector Sum `F(a, b)`, Centre of Mass, Splitting, and Symmetries -/
 
 /-- The 2-component vector-valued feature `F(a, b)(ω) = ∑_{y ∈ α(a, b)(ω)} v(y)`. -/
-noncomputable def renyiVectorSum (a b : ℝ) (ω : List Bool → ℝ) : EuclideanSpace ℝ (Fin 2) :=
+noncomputable def renyiVectorSum (a b : ℝ) (ω : ℕ → ℝ) : EuclideanSpace ℝ (Fin 2) :=
   ∑ y ∈ renyiFinset a b ω, circleVec y
 
 /-- Definitional unfolding of `renyiVectorSum` as a sum over `renyiFinset`. -/
-theorem renyiVectorSum_def (a b : ℝ) (ω : List Bool → ℝ) :
+theorem renyiVectorSum_def (a b : ℝ) (ω : ℕ → ℝ) :
     renyiVectorSum a b ω = ∑ y ∈ renyiFinset a b ω, circleVec y := (rfl)
 
 /-- Identification of `renyiVectorSum a b ω` with `finsetCircleVecSum (renyiFinset a b ω)`. -/
-theorem renyiVectorSum_eq_finsetCircleVecSum (a b : ℝ) (ω : List Bool → ℝ) :
+theorem renyiVectorSum_eq_finsetCircleVecSum (a b : ℝ) (ω : ℕ → ℝ) :
     renyiVectorSum a b ω = finsetCircleVecSum (renyiFinset a b ω) := (rfl)
 
 @[simp]
-theorem renyiVectorSum_of_lt {a b : ℝ} (h : b - a < 1) (ω : List Bool → ℝ) :
+theorem renyiVectorSum_of_lt {a b : ℝ} (h : b - a < 1) (ω : ℕ → ℝ) :
     renyiVectorSum a b ω = 0 := by
   rw [renyiVectorSum_def, renyiFinset_of_lt h, Finset.sum_empty]
 
 @[simp]
-theorem renyiVectorSum_self_add_one (a : ℝ) (ω : List Bool → ℝ) :
+theorem renyiVectorSum_self_add_one (a : ℝ) (ω : ℕ → ℝ) :
     renyiVectorSum a (a + 1) ω = circleVec a := by
   rw [renyiVectorSum_def, renyiFinset_self_add_one, Finset.sum_singleton]
 
 /-- Norm upper bound `‖F(a, b)(ω)‖ ≤ K(a, b)(ω)`. -/
-theorem norm_renyiVectorSum_le_count (a b : ℝ) (ω : List Bool → ℝ) :
+theorem norm_renyiVectorSum_le_count (a b : ℝ) (ω : ℕ → ℝ) :
     ‖renyiVectorSum a b ω‖ ≤ (renyiCount a b ω : ℝ) := by
   rw [renyiVectorSum_eq_finsetCircleVecSum, renyiCount_def]
   exact norm_finsetCircleVecSum_le (renyiFinset a b ω)
 
 /-- Deterministic floor bound `‖F(a, b)(ω)‖ ≤ ⌊b - a⌋₊`. -/
-theorem norm_renyiVectorSum_le_floor (a b : ℝ) (ω : List Bool → ℝ) :
+theorem norm_renyiVectorSum_le_floor (a b : ℝ) (ω : ℕ → ℝ) :
     ‖renyiVectorSum a b ω‖ ≤ Nat.floor (b - a) :=
   (norm_renyiVectorSum_le_count a b ω).trans (Nat.cast_le.mpr (renyiCount_le_floor a b ω))
 
 /-- Joint measurability of `(a, b, ω) ↦ renyiVectorSum a b ω`. -/
 @[fun_prop]
 theorem measurable_renyiVectorSum_uncurry :
-    Measurable fun p : ℝ × ℝ × (List Bool → ℝ) ↦ renyiVectorSum p.1 p.2.1 p.2.2 :=
+    Measurable fun p : ℝ × ℝ × (ℕ → ℝ) ↦ renyiVectorSum p.1 p.2.1 p.2.2 :=
   measurable_sum_renyiFinset_uncurry measurable_circleVec
 
 /-- Measurability of `renyiVectorSum a b` for fixed endpoints `a, b : ℝ`. -/
@@ -431,28 +433,28 @@ theorem integrable_renyiVectorSum (a b : ℝ) :
     (Nat.floor (b - a) : ℝ) (.of_forall fun ω ↦ norm_renyiVectorSum_le_floor a b ω)
 
 /-- Conditional vector sum `F(a, b ∣ Y₁ = y)(ω)` given `Y₁ = y`. -/
-noncomputable def renyiVectorSumCond (a b y : ℝ) (ω : List Bool → ℝ) :
+noncomputable def renyiVectorSumCond (a b y : ℝ) (ω : ℕ → ℝ) :
     EuclideanSpace ℝ (Fin 2) :=
   renyiVectorSum a b (renyiConditionRoot a b y ω)
 
 /-- Definitional unfolding of `renyiVectorSumCond`. -/
-theorem renyiVectorSumCond_def (a b y : ℝ) (ω : List Bool → ℝ) :
+theorem renyiVectorSumCond_def (a b y : ℝ) (ω : ℕ → ℝ) :
     renyiVectorSumCond a b y ω = renyiVectorSum a b (renyiConditionRoot a b y ω) := (rfl)
 
 /-- Centre of mass `((1, 0)ᵀ + F(1, 6)) / (1 + K(1, 6))` of the parked disk centres on the unit
 circle, conditioned on the initial disk at `v(0) = (1, 0)ᵀ`. -/
-noncomputable def circleCenterOfMass (ω : List Bool → ℝ) : EuclideanSpace ℝ (Fin 2) :=
+noncomputable def circleCenterOfMass (ω : ℕ → ℝ) : EuclideanSpace ℝ (Fin 2) :=
   (1 / (1 + (renyiCount 1 6 ω : ℝ))) • (circleBaseVec + renyiVectorSum 1 6 ω)
 
 /-- Definitional unfolding of `circleCenterOfMass`. -/
-theorem circleCenterOfMass_def (ω : List Bool → ℝ) :
+theorem circleCenterOfMass_def (ω : ℕ → ℝ) :
     circleCenterOfMass ω =
       (1 / (1 + (renyiCount 1 6 ω : ℝ))) • (circleBaseVec + renyiVectorSum 1 6 ω) := (rfl)
 
 /-- Measurability of `circleCenterOfMass`. -/
 @[fun_prop]
 theorem measurable_circleCenterOfMass : Measurable circleCenterOfMass := by
-  have heq : circleCenterOfMass = fun ω : List Bool → ℝ ↦
+  have heq : circleCenterOfMass = fun ω : ℕ → ℝ ↦
       (1 / (1 + (renyiCount 1 6 ω : ℝ))) • (circleBaseVec + renyiVectorSum 1 6 ω) := rfl
   rw [heq]
   exact ((measurable_const (a := (1 : ℝ))).div
@@ -461,7 +463,7 @@ theorem measurable_circleCenterOfMass : Measurable circleCenterOfMass := by
     ((measurable_const (a := circleBaseVec)).add (measurable_renyiVectorSum 1 6))
 
 /-- Every centre of mass `circleCenterOfMass ω` lies inside the closed unit disk `‖c‖ ≤ 1`. -/
-theorem norm_circleCenterOfMass_le_one (ω : List Bool → ℝ) :
+theorem norm_circleCenterOfMass_le_one (ω : ℕ → ℝ) :
     ‖circleCenterOfMass ω‖ ≤ 1 := by
   rw [circleCenterOfMass_def, norm_smul]
   have hden : 0 < 1 + (renyiCount 1 6 ω : ℝ) := by positivity
@@ -476,25 +478,80 @@ theorem norm_circleCenterOfMass_le_one (ω : List Bool → ℝ) :
       mul_le_mul_of_nonneg_left hnum (by positivity)
     _ = 1 := one_div_mul_cancel hden.ne'
 
-/-- Conditional splitting `F(a, b ∣ Y₁ = y) = F(a, y) + F(y + 1, b) + v(y)` for `y ∈ [a, b - 1]`. -/
-theorem renyiVectorSumCond_splitting {a b y : ℝ} (hy : y ∈ Set.Icc a (b - 1))
-    (ω : List Bool → ℝ) :
+private lemma measurable_circleVec_coord (i : Fin 2) :
+    Measurable fun y : ℝ ↦ circleVec y i := by
+  fin_cases i
+  · simp only [Fin.zero_eta, Fin.isValue, circleVec_apply_zero]
+    exact Real.measurable_cos.comp ((measurable_const.mul measurable_id).div_const 3)
+  · simp only [Fin.mk_one, Fin.isValue, circleVec_apply_one]
+    exact Real.measurable_sin.comp ((measurable_const.mul measurable_id).div_const 3)
+
+private lemma finset_sum_circleVec_apply (s : Finset ℝ) (i : Fin 2) :
+    (∑ y ∈ s, circleVec y) i = ∑ y ∈ s, circleVec y i := by
+  induction s using Finset.induction_on with
+  | empty => simp
+  | insert y s hy ih =>
+    rw [Finset.sum_insert hy, Finset.sum_insert hy, PiLp.add_apply, ih]
+
+/-- Vector-sum functional on `PointConfig ℝ` over `[a, b]`. -/
+noncomputable def pointConfigCircleVecSum (a b : ℝ) (ξ : PointConfig ℝ) :
+    EuclideanSpace ℝ (Fin 2) :=
+  pointConfigSum a b (fun y ↦ circleVec y 0) ξ • EuclideanSpace.single 0 (1 : ℝ) +
+    pointConfigSum a b (fun y ↦ circleVec y 1) ξ • EuclideanSpace.single 1 (1 : ℝ)
+
+@[fun_prop]
+theorem measurable_pointConfigCircleVecSum (a b : ℝ) :
+    Measurable (pointConfigCircleVecSum a b) := by
+  have h0 : Measurable (pointConfigSum a b fun y ↦ circleVec y 0) :=
+    measurable_pointConfigSum a b (measurable_circleVec_coord 0)
+  have h1 : Measurable (pointConfigSum a b fun y ↦ circleVec y 1) :=
+    measurable_pointConfigSum a b (measurable_circleVec_coord 1)
+  exact (h0.smul measurable_const).add (h1.smul measurable_const)
+
+theorem pointConfigCircleVecSum_ofFinset_subset {a b : ℝ} {S : Finset ℝ}
+    (hS : (S : Set ℝ) ⊆ Set.Icc a (b - 1)) :
+    pointConfigCircleVecSum a b (PointConfig.ofFinset S) = finsetCircleVecSum S := by
+  ext i
+  fin_cases i
+  · simp [pointConfigCircleVecSum, pointConfigSum_ofFinset_subset _ hS, finsetCircleVecSum,
+      finset_sum_circleVec_apply, EuclideanSpace.single]
+  · simp [pointConfigCircleVecSum, pointConfigSum_ofFinset_subset _ hS, finsetCircleVecSum,
+      finset_sum_circleVec_apply, EuclideanSpace.single]
+
+theorem renyiVectorSum_eq_pointConfigCircleVecSum (a b : ℝ) (ω : ℕ → ℝ) :
+    renyiVectorSum a b ω = pointConfigCircleVecSum a b (renyiPointConfig a b ω) := by
+  rw [renyiPointConfig_def, pointConfigCircleVecSum_ofFinset_subset (renyiFinset_subset_Icc a b ω),
+    renyiVectorSum_eq_finsetCircleVecSum]
+
+theorem renyiVectorSumCond_eq_pointConfigCircleVecSum (a b y : ℝ) (ω : ℕ → ℝ) :
+    renyiVectorSumCond a b y ω = pointConfigCircleVecSum a b (renyiPointConfigCond a b y ω) := by
+  rw [renyiVectorSumCond_def, renyiPointConfigCond_def]
+  exact renyiVectorSum_eq_pointConfigCircleVecSum a b _
+
+/-- Conditional splitting `F(a, b ∣ Y₁ = y) = F_L + F_R + v(y)` for `y ∈ [a, b - 1]`. -/
+theorem renyiVectorSumCond_splitting {a b y : ℝ} (hy : y ∈ Set.Icc a (b - 1)) (ω : ℕ → ℝ) :
     renyiVectorSumCond a b y ω =
-      renyiVectorSum a y (renyiLeftSample ω) +
-        renyiVectorSum (y + 1) b (renyiRightSample ω) + circleVec y := by
-  rw [renyiVectorSumCond_def, renyiVectorSum_def, ← renyiFinsetCond_def,
-    renyiFinsetCond_splitting hy, sum_insert_union_renyiFinset,
-    ← renyiVectorSum_def, ← renyiVectorSum_def]
+      finsetCircleVecSum (renyiFinsetCondLeft a b y ω) +
+        finsetCircleVecSum (renyiFinsetCondRight a b y ω) + circleVec y := by
+  rw [renyiVectorSumCond_def, renyiVectorSum_eq_finsetCircleVecSum, ← renyiFinsetCond_def,
+    renyiFinsetCond_splitting hy]
+  have hL := (isValidCarSet_def _ _ _).mp (isValidCarSet_renyiFinsetCondLeft hy ω)
+  have hR := (isValidCarSet_def _ _ _).mp (isValidCarSet_renyiFinsetCondRight hy ω)
+  have hyL : y ∉ renyiFinsetCondLeft a b y ω := fun h ↦ by linarith [(hL.1 h).2]
+  have hyR : y ∉ renyiFinsetCondRight a b y ω := fun h ↦ by linarith [(hR.1 h).1]
+  have hdisj : Disjoint (renyiFinsetCondLeft a b y ω) (renyiFinsetCondRight a b y ω) :=
+    Finset.disjoint_left.mpr fun z hzL hzR ↦ by linarith [(hL.1 hzL).2, (hR.1 hzR).1]
+  rw [finsetCircleVecSum_insert (by simp [hyL, hyR]), finsetCircleVecSum_union hdisj]
   abel
 
 /-- Translational covariance `F(a + t, b + t) = Q(t) F(a, b)` of `renyiVectorSum`. -/
-theorem renyiVectorSum_add_const (a b t : ℝ) (ω : List Bool → ℝ) :
+theorem renyiVectorSum_add_const (a b t : ℝ) (ω : ℕ → ℝ) :
     renyiVectorSum (a + t) (b + t) ω = circleRot t (renyiVectorSum a b ω) := by
   rw [renyiVectorSum_eq_finsetCircleVecSum, renyiVectorSum_eq_finsetCircleVecSum,
     renyiFinset_add_const, finsetCircleVecSum_add_const]
 
 /-- Reduction `F(a, a + x) = Q(a) F(0, x)` for all `a, x : ℝ`. -/
-theorem renyiVectorSum_add_right (a x : ℝ) (ω : List Bool → ℝ) :
+theorem renyiVectorSum_add_right (a x : ℝ) (ω : ℕ → ℝ) :
     renyiVectorSum a (a + x) ω = circleRot a (renyiVectorSum 0 x ω) := by
   simpa [add_comm] using renyiVectorSum_add_const 0 x a ω
 
@@ -506,22 +563,26 @@ private lemma circleRot_sum_apply (t : ℝ) (s : Finset ℝ) (i : Fin 2) :
   | insert y s hy ih =>
     rw [Finset.sum_insert hy, Finset.sum_insert hy, PiLp.add_apply, ih]
 
-/-- Horizontal component invariance of `Q(1) F(0, 5)` under `renyiMirrorSample`. -/
-theorem circleRot_one_renyiVectorSum_zero_five_mirrorSample_zero (ω : List Bool → ℝ) :
-    (circleRot 1 (renyiVectorSum 0 5 (renyiMirrorSample ω))) 0 =
-      (circleRot 1 (renyiVectorSum 0 5 ω)) 0 := by
-  rw [renyiVectorSum_def, renyiVectorSum_def, renyiFinset_mirrorSample,
-    circleRot_sum_apply, circleRot_sum_apply, Finset.sum_map]
+/-- Almost-sure horizontal component invariance of `Q(1) F(0, 5)` under `renyiMirrorSample`. -/
+theorem circleRot_one_renyiVectorSum_zero_five_mirrorSample_zero :
+    ∀ᵐ ω ∂renyiSampleMeasure,
+      (circleRot 1 (renyiVectorSum 0 5 (renyiMirrorSample ω))) 0 =
+        (circleRot 1 (renyiVectorSum 0 5 ω)) 0 := by
+  filter_upwards [renyiFinset_mirrorSample 0 5] with ω hω
+  rw [renyiVectorSum_def, renyiVectorSum_def, hω, circleRot_sum_apply, circleRot_sum_apply,
+    Finset.sum_map]
   refine Finset.sum_congr rfl fun y _ ↦ ?_
   rw [← circleRot_one_circleVec_four_sub_zero y]
   exact congrArg (fun z ↦ (circleRot 1 (circleVec z)) 0) (by change 0 + 5 - 1 - y = 4 - y; ring)
 
-/-- Vertical component sign-reversal of `Q(1) F(0, 5)` under `renyiMirrorSample`. -/
-theorem circleRot_one_renyiVectorSum_zero_five_mirrorSample_one (ω : List Bool → ℝ) :
-    (circleRot 1 (renyiVectorSum 0 5 (renyiMirrorSample ω))) 1 =
-      -(circleRot 1 (renyiVectorSum 0 5 ω)) 1 := by
-  rw [renyiVectorSum_def, renyiVectorSum_def, renyiFinset_mirrorSample,
-    circleRot_sum_apply, circleRot_sum_apply, Finset.sum_map, ← Finset.sum_neg_distrib]
+/-- Almost-sure vertical component sign-reversal of `Q(1) F(0, 5)` under `renyiMirrorSample`. -/
+theorem circleRot_one_renyiVectorSum_zero_five_mirrorSample_one :
+    ∀ᵐ ω ∂renyiSampleMeasure,
+      (circleRot 1 (renyiVectorSum 0 5 (renyiMirrorSample ω))) 1 =
+        -(circleRot 1 (renyiVectorSum 0 5 ω)) 1 := by
+  filter_upwards [renyiFinset_mirrorSample 0 5] with ω hω
+  rw [renyiVectorSum_def, renyiVectorSum_def, hω, circleRot_sum_apply, circleRot_sum_apply,
+    Finset.sum_map, ← Finset.sum_neg_distrib]
   refine Finset.sum_congr rfl fun y _ ↦ ?_
   rw [← circleRot_one_circleVec_four_sub_one y]
   exact congrArg (fun z ↦ (circleRot 1 (circleVec z)) 1) (by change 0 + 5 - 1 - y = 4 - y; ring)
@@ -531,55 +592,40 @@ theorem integral_renyiVectorSum_eq_intervalIntegral {a b : ℝ} (hab : a + 1 < b
     ∫ ω, renyiVectorSum a b ω ∂renyiSampleMeasure =
       (1 / (b - 1 - a)) • ∫ y in a..(b - 1),
         ∫ ω, renyiVectorSumCond a b y ω ∂renyiSampleMeasure := by
-  have hmeas : StronglyMeasurable fun p : ℝ × (List Bool → ℝ) × (List Bool → ℝ) ↦
-      finsetCircleVecSum
-        (insert p.1 (renyiFinset a p.1 p.2.1 ∪ renyiFinset (p.1 + 1) b p.2.2)) :=
-    (measurable_sum_insert_union_renyiFinset measurable_circleVec a b).stronglyMeasurable
-  have hbdd : ∀ y ∈ Set.Icc a (b - 1), ∀ ω₁ ω₂ : List Bool → ℝ,
-      ‖finsetCircleVecSum
-        (insert y (renyiFinset a y ω₁ ∪ renyiFinset (y + 1) b ω₂))‖ ≤
-        (Nat.floor (b - a) : ℝ) := by
-    intro y hy ω₁ ω₂
-    refine (norm_finsetCircleVecSum_le _).trans ?_
-    rw [card_insert_union_renyiFinset]
-    have hfloor : Nat.floor (y - a) + Nat.floor (b - (y + 1)) + 1 ≤ Nat.floor (b - a) :=
-      Nat.le_floor <| by
-        push_cast
-        linarith [Nat.floor_le (by linarith [hy.1] : 0 ≤ y - a),
-          Nat.floor_le (by linarith [hy.2] : 0 ≤ b - (y + 1))]
-    exact Nat.cast_le.mpr ((Nat.add_le_add_right
-      (Nat.add_le_add (card_renyiFinset_le_floor a y ω₁)
-        (card_renyiFinset_le_floor (y + 1) b ω₂)) 1).trans hfloor)
-  simp_rw [renyiVectorSum_eq_finsetCircleVecSum, renyiVectorSumCond_def,
-    renyiVectorSum_eq_finsetCircleVecSum, ← renyiFinsetCond_def]
-  exact integral_renyiFinset_eq_intervalIntegral (Φ := finsetCircleVecSum) hab hmeas hbdd
+  simp_rw [renyiVectorSum_eq_pointConfigCircleVecSum,
+    renyiVectorSumCond_eq_pointConfigCircleVecSum]
+  exact integral_renyiPointConfig_eq_intervalIntegral hab
+    (measurable_pointConfigCircleVecSum a b) fun S hS ↦ by
+      rw [pointConfigCircleVecSum_ofFinset_subset ((isValidCarSet_def _ _ _).mp hS).1]
+      exact (norm_finsetCircleVecSum_le S).trans
+        (Nat.cast_le.mpr (card_le_floor_of_isValidCarSet hS))
 
 /-! ### 3. Second-Degree Features `L²(a, b)` and `E₂(a, b)` -/
 
 /-- Squared Euclidean norm feature `L²(a, b)(ω) = ‖F(a, b)(ω)‖²`. -/
-noncomputable def renyiNormSq (a b : ℝ) (ω : List Bool → ℝ) : ℝ :=
+noncomputable def renyiNormSq (a b : ℝ) (ω : ℕ → ℝ) : ℝ :=
   ‖renyiVectorSum a b ω‖ ^ 2
 
 /-- Definitional unfolding of `renyiNormSq`. -/
-theorem renyiNormSq_def (a b : ℝ) (ω : List Bool → ℝ) :
+theorem renyiNormSq_def (a b : ℝ) (ω : ℕ → ℝ) :
     renyiNormSq a b ω = ‖renyiVectorSum a b ω‖ ^ 2 := (rfl)
 
 @[simp]
-theorem renyiNormSq_of_lt {a b : ℝ} (h : b - a < 1) (ω : List Bool → ℝ) :
+theorem renyiNormSq_of_lt {a b : ℝ} (h : b - a < 1) (ω : ℕ → ℝ) :
     renyiNormSq a b ω = 0 := by
   rw [renyiNormSq_def, renyiVectorSum_of_lt h, norm_zero, sq, mul_zero]
 
 @[simp]
-theorem renyiNormSq_self_add_one (a : ℝ) (ω : List Bool → ℝ) :
+theorem renyiNormSq_self_add_one (a : ℝ) (ω : ℕ → ℝ) :
     renyiNormSq a (a + 1) ω = 1 := by
   rw [renyiNormSq_def, renyiVectorSum_self_add_one, norm_circleVec, one_pow]
 
 /-- Nonnegativity of `renyiNormSq a b ω`. -/
-theorem renyiNormSq_nonneg (a b : ℝ) (ω : List Bool → ℝ) : 0 ≤ renyiNormSq a b ω :=
+theorem renyiNormSq_nonneg (a b : ℝ) (ω : ℕ → ℝ) : 0 ≤ renyiNormSq a b ω :=
   sq_nonneg _
 
 /-- Deterministic floor bound `L²(a, b)(ω) ≤ ⌊b - a⌋₊²`. -/
-theorem renyiNormSq_le (a b : ℝ) (ω : List Bool → ℝ) :
+theorem renyiNormSq_le (a b : ℝ) (ω : ℕ → ℝ) :
     renyiNormSq a b ω ≤ (Nat.floor (b - a) : ℝ) ^ 2 := by
   rw [renyiNormSq_def]
   exact sq_le_sq.mpr (by
@@ -587,12 +633,12 @@ theorem renyiNormSq_le (a b : ℝ) (ω : List Bool → ℝ) :
     exact norm_renyiVectorSum_le_floor a b ω)
 
 /-- Translational invariance `L²(a + t, b + t) = L²(a, b)`. -/
-theorem renyiNormSq_add_const (a b t : ℝ) (ω : List Bool → ℝ) :
+theorem renyiNormSq_add_const (a b t : ℝ) (ω : ℕ → ℝ) :
     renyiNormSq (a + t) (b + t) ω = renyiNormSq a b ω := by
   rw [renyiNormSq_def, renyiNormSq_def, renyiVectorSum_add_const, norm_circleRot]
 
 /-- Reduction `L²(a, a + x) = L²(0, x)` for all `a, x : ℝ`. -/
-theorem renyiNormSq_add_right (a x : ℝ) (ω : List Bool → ℝ) :
+theorem renyiNormSq_add_right (a x : ℝ) (ω : ℕ → ℝ) :
     renyiNormSq a (a + x) ω = renyiNormSq 0 x ω := by
   simpa [add_comm] using renyiNormSq_add_const 0 x a ω
 
@@ -600,21 +646,6 @@ private lemma norm_sq_fin_two (u : EuclideanSpace ℝ (Fin 2)) :
     ‖u‖ ^ 2 = u 0 ^ 2 + u 1 ^ 2 := by
   rw [← real_inner_self_eq_norm_sq, PiLp.inner_apply, Fin.sum_univ_two]
   simp [sq]
-
-private lemma finset_sum_circleVec_apply (s : Finset ℝ) (i : Fin 2) :
-    (∑ y ∈ s, circleVec y) i = ∑ y ∈ s, circleVec y i := by
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert y s hy ih =>
-    rw [Finset.sum_insert hy, Finset.sum_insert hy, PiLp.add_apply, ih]
-
-private lemma measurable_circleVec_coord (i : Fin 2) :
-    Measurable fun y : ℝ ↦ circleVec y i := by
-  fin_cases i
-  · simp only [Fin.zero_eta, Fin.isValue, circleVec_apply_zero]
-    exact Real.measurable_cos.comp ((measurable_const.mul measurable_id).div_const 3)
-  · simp only [Fin.mk_one, Fin.isValue, circleVec_apply_one]
-    exact Real.measurable_sin.comp ((measurable_const.mul measurable_id).div_const 3)
 
 private lemma measurable_sq {α : Type*} [MeasurableSpace α] {f : α → ℝ}
     (hf : Measurable f) : Measurable fun x ↦ f x ^ 2 :=
@@ -634,7 +665,7 @@ private lemma measurable_of_eq {α β : Type*} [MeasurableSpace α] [MeasurableS
 
 /-- Joint measurability of `(a, b, ω) ↦ renyiNormSq a b ω`. -/
 theorem measurable_renyiNormSq_uncurry :
-    Measurable fun p : ℝ × ℝ × (List Bool → ℝ) ↦ renyiNormSq p.1 p.2.1 p.2.2 :=
+    Measurable fun p : ℝ × ℝ × (ℕ → ℝ) ↦ renyiNormSq p.1 p.2.1 p.2.2 :=
   measurable_of_eq
     (measurable_add_apply
       (measurable_sq (measurable_sum_renyiFinset_uncurry (measurable_circleVec_coord 0)))
@@ -661,7 +692,7 @@ theorem integrable_renyiNormSq (a b : ℝ) :
 
 /-- Expansion of `‖circleCenterOfMass ω‖²` in terms of `K(1, 6)`, `v(0)ᵀ F(1, 6)`,
 and `L²(1, 6)`. -/
-theorem norm_circleCenterOfMass_sq (ω : List Bool → ℝ) :
+theorem norm_circleCenterOfMass_sq (ω : ℕ → ℝ) :
     ‖circleCenterOfMass ω‖ ^ 2 =
       (1 + 2 * inner ℝ circleBaseVec (renyiVectorSum 1 6 ω) + renyiNormSq 1 6 ω) /
         (1 + (renyiCount 1 6 ω : ℝ)) ^ 2 := by
@@ -673,54 +704,54 @@ theorem norm_circleCenterOfMass_sq (ω : List Bool → ℝ) :
   ring
 
 /-- Second-degree pairwise inner-product feature `E₂(a, b)(ω) = ∑_{y₁ < y₂} v(y₁)ᵀ v(y₂)`. -/
-noncomputable def renyiPairCosSum (a b : ℝ) (ω : List Bool → ℝ) : ℝ :=
+noncomputable def renyiPairCosSum (a b : ℝ) (ω : ℕ → ℝ) : ℝ :=
   finsetCirclePairCosSum (renyiFinset a b ω)
 
 /-- Definitional unfolding of `renyiPairCosSum`. -/
-theorem renyiPairCosSum_def (a b : ℝ) (ω : List Bool → ℝ) :
+theorem renyiPairCosSum_def (a b : ℝ) (ω : ℕ → ℝ) :
     renyiPairCosSum a b ω = finsetCirclePairCosSum (renyiFinset a b ω) := (rfl)
 
 /-- Trigonometric expansion `E₂(a, b)(ω) = ∑_{y₁ < y₂} cos(π (y₁ - y₂) / 3)`. -/
-theorem renyiPairCosSum_eq_sum_cos (a b : ℝ) (ω : List Bool → ℝ) :
+theorem renyiPairCosSum_eq_sum_cos (a b : ℝ) (ω : ℕ → ℝ) :
     renyiPairCosSum a b ω =
       ∑ p ∈ (renyiFinset a b ω).offDiag with p.1 < p.2,
         Real.cos (Real.pi * (p.1 - p.2) / 3) :=
   finsetCirclePairCosSum_eq_sum_cos (renyiFinset a b ω)
 
 @[simp]
-theorem renyiPairCosSum_of_lt {a b : ℝ} (h : b - a < 1) (ω : List Bool → ℝ) :
+theorem renyiPairCosSum_of_lt {a b : ℝ} (h : b - a < 1) (ω : ℕ → ℝ) :
     renyiPairCosSum a b ω = 0 := by
   rw [renyiPairCosSum_def, renyiFinset_of_lt h, finsetCirclePairCosSum_empty]
 
 @[simp]
-theorem renyiPairCosSum_self_add_one (a : ℝ) (ω : List Bool → ℝ) :
+theorem renyiPairCosSum_self_add_one (a : ℝ) (ω : ℕ → ℝ) :
     renyiPairCosSum a (a + 1) ω = 0 := by
   rw [renyiPairCosSum_def, renyiFinset_self_add_one, finsetCirclePairCosSum_singleton]
 
 /-- Deterministic floor bound `|E₂(a, b)(ω)| ≤ ⌊b - a⌋₊²`. -/
-theorem abs_renyiPairCosSum_le (a b : ℝ) (ω : List Bool → ℝ) :
+theorem abs_renyiPairCosSum_le (a b : ℝ) (ω : ℕ → ℝ) :
     |renyiPairCosSum a b ω| ≤ (Nat.floor (b - a) : ℝ) ^ 2 := by
   rw [renyiPairCosSum_def]
   refine (abs_finsetCirclePairCosSum_le (renyiFinset a b ω)).trans ?_
   have hle : ((renyiFinset a b ω).card : ℝ) ≤ (Nat.floor (b - a) : ℝ) :=
-    Nat.cast_le.mpr (card_renyiFinset_le_floor a b ω)
+    Nat.cast_le.mpr (by rw [← renyiCount_def]; exact renyiCount_le_floor a b ω)
   exact sq_le_sq.mpr (by
     rw [abs_of_nonneg (Nat.cast_nonneg _), abs_of_nonneg (Nat.cast_nonneg _)]
     exact hle)
 
 /-- Translational invariance `E₂(a + t, b + t) = E₂(a, b)`. -/
-theorem renyiPairCosSum_add_const (a b t : ℝ) (ω : List Bool → ℝ) :
+theorem renyiPairCosSum_add_const (a b t : ℝ) (ω : ℕ → ℝ) :
     renyiPairCosSum (a + t) (b + t) ω = renyiPairCosSum a b ω := by
   rw [renyiPairCosSum_def, renyiPairCosSum_def, renyiFinset_add_const,
     finsetCirclePairCosSum_add_const]
 
 /-- Reduction `E₂(a, a + x) = E₂(0, x)` for all `a, x : ℝ`. -/
-theorem renyiPairCosSum_add_right (a x : ℝ) (ω : List Bool → ℝ) :
+theorem renyiPairCosSum_add_right (a x : ℝ) (ω : ℕ → ℝ) :
     renyiPairCosSum a (a + x) ω = renyiPairCosSum 0 x ω := by
   simpa [add_comm] using renyiPairCosSum_add_const 0 x a ω
 
 /-- **Proposition 4**: quadratic relation `L²(a, b) = K(a, b) + 2 E₂(a, b)`. -/
-theorem renyiNormSq_eq_count_add_two_mul_pairCosSum (a b : ℝ) (ω : List Bool → ℝ) :
+theorem renyiNormSq_eq_count_add_two_mul_pairCosSum (a b : ℝ) (ω : ℕ → ℝ) :
     renyiNormSq a b ω = (renyiCount a b ω : ℝ) + 2 * renyiPairCosSum a b ω := by
   rw [renyiNormSq_def, renyiVectorSum_eq_finsetCircleVecSum, norm_finsetCircleVecSum_sq,
     renyiCount_def, renyiPairCosSum_def]
@@ -728,8 +759,8 @@ theorem renyiNormSq_eq_count_add_two_mul_pairCosSum (a b : ℝ) (ω : List Bool 
 /-- Joint measurability of `(a, b, ω) ↦ renyiPairCosSum a b ω`. -/
 @[fun_prop]
 theorem measurable_renyiPairCosSum_uncurry :
-    Measurable fun p : ℝ × ℝ × (List Bool → ℝ) ↦ renyiPairCosSum p.1 p.2.1 p.2.2 := by
-  have heq : (fun p : ℝ × ℝ × (List Bool → ℝ) ↦ renyiPairCosSum p.1 p.2.1 p.2.2) =
+    Measurable fun p : ℝ × ℝ × (ℕ → ℝ) ↦ renyiPairCosSum p.1 p.2.1 p.2.2 := by
+  have heq : (fun p : ℝ × ℝ × (ℕ → ℝ) ↦ renyiPairCosSum p.1 p.2.1 p.2.2) =
       fun p ↦ (renyiNormSq p.1 p.2.1 p.2.2 - (renyiCount p.1 p.2.1 p.2.2 : ℝ)) / 2 :=
     funext fun p ↦ by
       rw [renyiNormSq_eq_count_add_two_mul_pairCosSum]
@@ -753,100 +784,75 @@ theorem integrable_renyiPairCosSum (a b : ℝ) :
       exact abs_renyiPairCosSum_le a b ω)
 
 /-- Conditional second-degree feature `E₂(a, b ∣ Y₁ = y)(ω)` given `Y₁ = y`. -/
-noncomputable def renyiPairCosSumCond (a b y : ℝ) (ω : List Bool → ℝ) : ℝ :=
+noncomputable def renyiPairCosSumCond (a b y : ℝ) (ω : ℕ → ℝ) : ℝ :=
   renyiPairCosSum a b (renyiConditionRoot a b y ω)
 
 /-- Definitional unfolding of `renyiPairCosSumCond`. -/
-theorem renyiPairCosSumCond_def (a b y : ℝ) (ω : List Bool → ℝ) :
+theorem renyiPairCosSumCond_def (a b y : ℝ) (ω : ℕ → ℝ) :
     renyiPairCosSumCond a b y ω = renyiPairCosSum a b (renyiConditionRoot a b y ω) := (rfl)
 
+/-- Pairwise inner-product functional `E₂` on `PointConfig ℝ` over `[a, b]`. -/
+noncomputable def pointConfigPairCosSum (a b : ℝ) (ξ : PointConfig ℝ) : ℝ :=
+  (‖pointConfigCircleVecSum a b ξ‖ ^ 2 - (pointConfigCount a b ξ : ℝ)) / 2
+
+@[fun_prop]
+theorem measurable_pointConfigPairCosSum (a b : ℝ) :
+    Measurable (pointConfigPairCosSum a b) :=
+  ((((measurable_pointConfigCircleVecSum a b).norm.pow_const 2).sub
+    (measurable_from_nat.comp (measurable_pointConfigCount a b)))).div_const 2
+
+theorem pointConfigPairCosSum_ofFinset_subset {a b : ℝ} {S : Finset ℝ}
+    (hS : (S : Set ℝ) ⊆ Set.Icc a (b - 1)) :
+    pointConfigPairCosSum a b (PointConfig.ofFinset S) = finsetCirclePairCosSum S := by
+  rw [pointConfigPairCosSum, pointConfigCircleVecSum_ofFinset_subset hS,
+    pointConfigCount_ofFinset_subset hS, norm_finsetCircleVecSum_sq]
+  ring
+
+theorem renyiPairCosSum_eq_pointConfigPairCosSum (a b : ℝ) (ω : ℕ → ℝ) :
+    renyiPairCosSum a b ω = pointConfigPairCosSum a b (renyiPointConfig a b ω) := by
+  rw [renyiPointConfig_def, pointConfigPairCosSum_ofFinset_subset (renyiFinset_subset_Icc a b ω),
+    renyiPairCosSum_def]
+
+theorem renyiPairCosSumCond_eq_pointConfigPairCosSum (a b y : ℝ) (ω : ℕ → ℝ) :
+    renyiPairCosSumCond a b y ω = pointConfigPairCosSum a b (renyiPointConfigCond a b y ω) := by
+  rw [renyiPairCosSumCond_def, renyiPointConfigCond_def]
+  exact renyiPairCosSum_eq_pointConfigPairCosSum a b _
+
 /-- **Proposition 3**: splitting identity
-`E₂(a, b ∣ Y₁ = y) = E₂(a, y) + E₂(y + 1, b) + F(a, y)ᵀ F(y + 1, b) + v(y)ᵀ (F(a, y) + F(y + 1, b))`
+`E₂(a, b ∣ Y₁ = y) = E₂(S_L) + E₂(S_R) + F(S_L)ᵀ F(S_R) + v(y)ᵀ (F(S_L) + F(S_R))`
 for `y ∈ [a, b - 1]`. -/
 theorem renyiPairCosSumCond_splitting {a b y : ℝ} (hy : y ∈ Set.Icc a (b - 1))
-    (ω : List Bool → ℝ) :
+    (ω : ℕ → ℝ) :
     renyiPairCosSumCond a b y ω =
-      renyiPairCosSum a y (renyiLeftSample ω) +
-        renyiPairCosSum (y + 1) b (renyiRightSample ω) +
-        inner ℝ (renyiVectorSum a y (renyiLeftSample ω))
-          (renyiVectorSum (y + 1) b (renyiRightSample ω)) +
+      finsetCirclePairCosSum (renyiFinsetCondLeft a b y ω) +
+        finsetCirclePairCosSum (renyiFinsetCondRight a b y ω) +
+        inner ℝ (finsetCircleVecSum (renyiFinsetCondLeft a b y ω))
+          (finsetCircleVecSum (renyiFinsetCondRight a b y ω)) +
         inner ℝ (circleVec y)
-          (renyiVectorSum a y (renyiLeftSample ω) +
-            renyiVectorSum (y + 1) b (renyiRightSample ω)) := by
+          (finsetCircleVecSum (renyiFinsetCondLeft a b y ω) +
+            finsetCircleVecSum (renyiFinsetCondRight a b y ω)) := by
   rw [renyiPairCosSumCond_def, renyiPairCosSum_def, ← renyiFinsetCond_def,
-    renyiFinsetCond_splitting hy,
-    finsetCirclePairCosSum_insert_union
-      (fun _ hx ↦ lt_of_mem_renyiFinset_left hx)
-      (fun _ hz ↦ lt_of_mem_renyiFinset_right hz),
-    ← renyiPairCosSum_def, ← renyiPairCosSum_def,
-    ← renyiVectorSum_eq_finsetCircleVecSum, ← renyiVectorSum_eq_finsetCircleVecSum]
+    renyiFinsetCond_splitting hy]
+  exact finsetCirclePairCosSum_insert_union
+    (fun _ hx ↦ lt_of_mem_renyiFinsetCondLeft hx)
+    (fun _ hz ↦ lt_of_mem_renyiFinsetCondRight hz)
 
 /-- Disintegration of `∫ ω, E₂(a, b)(ω)` with respect to `Y₁ ∈ [a, b - 1]`. -/
 theorem integral_renyiPairCosSum_eq_intervalIntegral {a b : ℝ} (hab : a + 1 < b) :
     ∫ ω, renyiPairCosSum a b ω ∂renyiSampleMeasure =
       (1 / (b - 1 - a)) • ∫ y in a..(b - 1),
         ∫ ω, renyiPairCosSumCond a b y ω ∂renyiSampleMeasure := by
-  have heq : (fun p : ℝ × (List Bool → ℝ) × (List Bool → ℝ) ↦
-      finsetCirclePairCosSum
-        (insert p.1 (renyiFinset a p.1 p.2.1 ∪ renyiFinset (p.1 + 1) b p.2.2))) =
-      fun p ↦ renyiPairCosSum a p.1 p.2.1 + renyiPairCosSum (p.1 + 1) b p.2.2 +
-        inner ℝ (renyiVectorSum a p.1 p.2.1) (renyiVectorSum (p.1 + 1) b p.2.2) +
-        inner ℝ (circleVec p.1)
-          (renyiVectorSum a p.1 p.2.1 + renyiVectorSum (p.1 + 1) b p.2.2) :=
-    funext fun p ↦ by
-      rw [finsetCirclePairCosSum_insert_union
-        (fun _ hx ↦ lt_of_mem_renyiFinset_left hx)
-        (fun _ hz ↦ lt_of_mem_renyiFinset_right hz),
-        ← renyiPairCosSum_def, ← renyiPairCosSum_def,
-        ← renyiVectorSum_eq_finsetCircleVecSum, ← renyiVectorSum_eq_finsetCircleVecSum]
-  have hmeas_L : Measurable fun p : ℝ × (List Bool → ℝ) × (List Bool → ℝ) ↦
-      renyiVectorSum a p.1 p.2.1 :=
-    measurable_renyiVectorSum_uncurry.comp
-      (measurable_const.prodMk (measurable_fst.prodMk (measurable_fst.comp measurable_snd)))
-  have hmeas_R : Measurable fun p : ℝ × (List Bool → ℝ) × (List Bool → ℝ) ↦
-      renyiVectorSum (p.1 + 1) b p.2.2 :=
-    measurable_renyiVectorSum_uncurry.comp
-      ((measurable_fst.add measurable_const).prodMk
-        (measurable_const.prodMk (measurable_snd.comp measurable_snd)))
-  have hmeas : StronglyMeasurable fun p : ℝ × (List Bool → ℝ) × (List Bool → ℝ) ↦
-      finsetCirclePairCosSum
-        (insert p.1 (renyiFinset a p.1 p.2.1 ∪ renyiFinset (p.1 + 1) b p.2.2)) := by
-    rw [heq]
-    have hE2_L : Measurable fun p : ℝ × (List Bool → ℝ) × (List Bool → ℝ) ↦
-        renyiPairCosSum a p.1 p.2.1 :=
-      measurable_renyiPairCosSum_uncurry.comp
-        (measurable_const.prodMk (measurable_fst.prodMk (measurable_fst.comp measurable_snd)))
-    have hE2_R : Measurable fun p : ℝ × (List Bool → ℝ) × (List Bool → ℝ) ↦
-        renyiPairCosSum (p.1 + 1) b p.2.2 :=
-      measurable_renyiPairCosSum_uncurry.comp
-        ((measurable_fst.add measurable_const).prodMk
-          (measurable_const.prodMk (measurable_snd.comp measurable_snd)))
-    exact (((hE2_L.add hE2_R).add (continuous_inner.measurable.comp (hmeas_L.prodMk hmeas_R))).add
-      (continuous_inner.measurable.comp
-        ((measurable_circleVec.comp measurable_fst).prodMk
-          (hmeas_L.add hmeas_R)))).stronglyMeasurable
-  have hbdd : ∀ y ∈ Set.Icc a (b - 1), ∀ ω₁ ω₂ : List Bool → ℝ,
-      ‖finsetCirclePairCosSum
-        (insert y (renyiFinset a y ω₁ ∪ renyiFinset (y + 1) b ω₂))‖ ≤
-        (Nat.floor (b - a) : ℝ) ^ 2 := by
-    intro y hy ω₁ ω₂
-    rw [Real.norm_eq_abs]
-    refine (abs_finsetCirclePairCosSum_le _).trans ?_
-    rw [card_insert_union_renyiFinset]
-    have hfloor : Nat.floor (y - a) + Nat.floor (b - (y + 1)) + 1 ≤ Nat.floor (b - a) :=
-      Nat.le_floor <| by
-        push_cast
-        linarith [Nat.floor_le (by linarith [hy.1] : 0 ≤ y - a),
-          Nat.floor_le (by linarith [hy.2] : 0 ≤ b - (y + 1))]
-    have hle : ((renyiFinset a y ω₁).card + (renyiFinset (y + 1) b ω₂).card + 1 : ℕ) ≤
-        Nat.floor (b - a) :=
-      (Nat.add_le_add_right
-        (Nat.add_le_add (card_renyiFinset_le_floor a y ω₁)
-          (card_renyiFinset_le_floor (y + 1) b ω₂)) 1).trans hfloor
-    exact sq_le_sq.mpr (by
-      rw [abs_of_nonneg (Nat.cast_nonneg _), abs_of_nonneg (Nat.cast_nonneg _)]
-      exact Nat.cast_le.mpr hle)
-  simp_rw [renyiPairCosSum_def, renyiPairCosSumCond_def, renyiPairCosSum_def, ← renyiFinsetCond_def]
-  exact integral_renyiFinset_eq_intervalIntegral (Φ := finsetCirclePairCosSum) hab hmeas hbdd
+  simp_rw [renyiPairCosSum_eq_pointConfigPairCosSum,
+    renyiPairCosSumCond_eq_pointConfigPairCosSum]
+  exact integral_renyiPointConfig_eq_intervalIntegral hab
+    (measurable_pointConfigPairCosSum a b) (C := (Nat.floor (b - a) : ℝ) ^ 2) fun S hS ↦ by
+      rw [pointConfigPairCosSum_ofFinset_subset ((isValidCarSet_def _ _ _).mp hS).1,
+        Real.norm_eq_abs]
+      refine (abs_finsetCirclePairCosSum_le S).trans ?_
+      have hle : (S.card : ℝ) ≤ (Nat.floor (b - a) : ℝ) :=
+        Nat.cast_le.mpr (card_le_floor_of_isValidCarSet hS)
+      exact sq_le_sq.mpr (by
+        rw [abs_of_nonneg (Nat.cast_nonneg _), abs_of_nonneg (Nat.cast_nonneg _)]
+        exact hle)
 
 end Papers.arxiv_2301_12115

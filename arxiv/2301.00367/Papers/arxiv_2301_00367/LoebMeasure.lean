@@ -267,7 +267,7 @@ theorem loebCyl_congr {U : Ultrafilter I} {M : InternalFinAddMeasure O I} {X Y :
 theorem loebCyl_inter (U : Ultrafilter I) (M : InternalFinAddMeasure O I) (X₁ X₂ : I → Set O) :
     loebCyl U M (fun i ↦ X₁ i ∩ X₂ i) = loebCyl U M X₁ ∩ loebCyl U M X₂ := by
   ext x; induction x using loebCarrier.inductionOn with
-  | h f _ => simp only [mem_loebCyl_mk_iff, Set.mem_inter_iff]; exact Filter.eventually_and
+  | h f _ => simp only [mem_loebCyl_mk_iff (M := M), Set.mem_inter_iff]; exact Filter.eventually_and
 
 /-- Cylinder sets commute with complement in `M.Ω`. -/
 theorem loebCyl_sdiff (U : Ultrafilter I) (M : InternalFinAddMeasure O I) (X : I → Set O) :
@@ -281,20 +281,22 @@ theorem loebCyl_sdiff (U : Ultrafilter I) (M : InternalFinAddMeasure O I) (X : I
 theorem loebCyl_union (U : Ultrafilter I) (M : InternalFinAddMeasure O I) (X₁ X₂ : I → Set O) :
     loebCyl U M (fun i ↦ X₁ i ∪ X₂ i) = loebCyl U M X₁ ∪ loebCyl U M X₂ := by
   ext x; induction x using loebCarrier.inductionOn with
-  | h f _ => simp only [mem_loebCyl_mk_iff, Set.mem_union]; exact Ultrafilter.eventually_or
+  | h f _ => simp only [mem_loebCyl_mk_iff (M := M), Set.mem_union]; exact Ultrafilter.eventually_or
 
 /-- The cylinder of the constant empty family is empty. -/
 @[simp]
 theorem loebCyl_empty (U : Ultrafilter I) (M : InternalFinAddMeasure O I) :
     loebCyl U M (fun _ ↦ ∅) = ∅ := by
   ext x; induction x using loebCarrier.inductionOn with
-  | h f _ => simp [(Filter.NeBot.ne inferInstance : (U : Filter I) ≠ ⊥)]
+  | h f _ =>
+    simp [mem_loebCyl_mk_iff (M := M), (Filter.NeBot.ne inferInstance : (U : Filter I) ≠ ⊥)]
 
 /-- The cylinder of `M.Ω` is `Set.univ`. -/
 @[simp]
 theorem loebCyl_univ (U : Ultrafilter I) (M : InternalFinAddMeasure O I) :
     loebCyl U M M.Ω = Set.univ := by
-  ext x; induction x using loebCarrier.inductionOn with | h f hf => simpa using hf
+  ext x; induction x using loebCarrier.inductionOn with
+  | h f hf => simpa [mem_loebCyl_mk_iff (M := M)] using hf
 
 /-- Inclusion of cylinders `[X₁] ⊆ [X₂]` is equivalent to $U$-a.e. inclusion when
 `X₁ i ⊆ M.Ω i` $U$-almost everywhere. -/
@@ -503,6 +505,10 @@ theorem loebAddContent_isSigmaSubadditive {U : Ultrafilter I} {M : InternalFinAd
 @[instance_reducible]
 def loebSigmaAlgebra (U : Ultrafilter I) (M : InternalFinAddMeasure O I) :
     MeasurableSpace (loebCarrier U M) := MeasurableSpace.generateFrom (loebAlgebra U M)
+
+/-- Definitional unfolding of `loebSigmaAlgebra`. -/
+theorem loebSigmaAlgebra_def (U : Ultrafilter I) (M : InternalFinAddMeasure O I) :
+    loebSigmaAlgebra U M = MeasurableSpace.generateFrom (loebAlgebra U M) := by rfl
 
 /-- Scoped measurable-space instance on `loebCarrier U M` given by `loebSigmaAlgebra U M`. -/
 scoped instance instMeasurableSpaceLoebCarrier (U : Ultrafilter I)
@@ -969,7 +975,9 @@ noncomputable def truthTable (U : Ultrafilter I) (M : InternalFinAddMeasure O I)
 @[simp]
 theorem truthTable_eq_true_iff (U : Ultrafilter I) (M : InternalFinAddMeasure O I)
     (X : ℕ → I → Set O) (x : loebCarrier U M) (k : ℕ) :
-    truthTable U M X x k = true ↔ x ∈ loebCyl U M (X k) := by classical simp [truthTable]
+    truthTable U M X x k = true ↔ x ∈ loebCyl U M (X k) := by
+  classical
+  exact (@decide_eq_true_eq (x ∈ loebCyl U M (X k)) (Classical.propDecidable _)).to_iff
 
 /-- `truthTable U M X` is measurable for `loebSigmaAlgebra U M` whenever each `X k` is eventually
 in `M.algebra`. -/

@@ -68,7 +68,7 @@ In `namespace Papers.arxiv_2305_16050`:
 Connects Section 2 (`eq:action`–`eq:defAlphaN` / Eq. 5), Section 3 (Eqs. 14–18), Section 4
 (`eq:mybeta-4`–`eq:parquet-equation`, Eqs. 31–33), and Appendix A/B (`eq:BSEfinalfinal`, Eq. 41,
 and Eqs. 42–46) of `Paper.tex` (`arXiv:2305.16050v1`) on the genuine
-$\Phi^4$ integral model. See `README.md#formalization-notes` for the Case-1 repairs.
+$\Phi^4$ integral model. See `README.md#formalization-notes` for the source-discrepancy repairs.
 -/
 
 public section

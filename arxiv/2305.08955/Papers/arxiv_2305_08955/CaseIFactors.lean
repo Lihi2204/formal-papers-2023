@@ -10,10 +10,11 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
+public import Mathlib.NumberTheory.NumberField.Cyclotomic.Basic
 public import Mathlib.RingTheory.ClassGroup.Basic
 public import Mathlib.RingTheory.Coprime.Lemmas
-public import Papers.arxiv_2305_08955.Units
 import Mathlib.RingTheory.RootsOfUnity.CyclotomicUnits
+import Papers.arxiv_2305_08955.Units
 
 /-!
 # Ideal Factorization and Power-Basis Congruence Helpers for Case I

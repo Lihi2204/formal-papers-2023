@@ -61,28 +61,26 @@ Chaichenko, and A. L. Shidlich, *Extremal problems of weighted approximation on 
 
 In `main.tex` (`arXiv:2310.13531v1`, Section 1):
 
-* Eq. `\label{Phi-system}` — `blaschkeChi`, `blaschkeProd`, `takenakaMalmquistReal`.
+* Eq. `(1.1)` — `blaschkeChi`, `blaschkeProd`, `takenakaMalmquistReal`.
 * Unnumbered orthonormality display (lines 110–115) — `takenakaMalmquistReal_orthonormal`.
-* Lemma 1.1 (`\label{L-Dzhrbsh-ident}`, Eq. `\label{Dzhrbashyan-identity}`) —
-  `dzhrbashyan_identity`, `dzhrbashyan_identity_of_im_nonneg`.
-* Eq. `\label{Coushy-form}` — `IsInUpperHalfPlaneHardy`, `cauchy_integral_upperHalfPlaneHardy`.
-* Theorem 1.1 (`\label{T-represent-f}`, Eq. `\label{represent-f}`) —
-  `takenakaMalmquistFourierCoeff`, `takenakaMalmquistPartialSum`,
+* Lemma 1.1 (Eq. `(1.2)`) — `dzhrbashyan_identity`, `dzhrbashyan_identity_of_im_nonneg`.
+* Eq. `(1.3)` — `IsInUpperHalfPlaneHardy`, `cauchy_integral_upperHalfPlaneHardy`.
+* Theorem 1.1 (Eq. `(1.4)`) — `takenakaMalmquistFourierCoeff`, `takenakaMalmquistPartialSum`,
   `takenakaMalmquist_representation`.
 
 ## Formalization Notes
 
-1. In Eq. `\label{Phi-system}`, $B_n$ is written with product index $1 \le k \le n - 1$ (which is
+1. In Eq. `(1.1)`, $B_n$ is written with product index $1 \le k \le n - 1$ (which is
    $B_{n-1}$), whereas the accompanying text ("$n$-th Blaschke product with zeros at $a_k$,
-   $k = 1, \ldots, n$"), Dzhrbashyan's identity `\label{Dzhrbashyan-identity}`, Theorem 1.1
-   `\label{represent-f}`, and Eq. `\label{I_1_12}` all use the $n$-factor Blaschke product
-   `blaschkeProd a n`.
-2. In Eq. `\label{Phi-system}`, $\chi_k = |1 + a_k^2|/(1 + a_k^2)$ has $1 + a_k^2 = 0$ at
-   $a_k = \mathrm{i}$; `blaschkeChi` extends $\chi_k$ continuously by `1` at $1 + a_k^2 = 0$.
+   $k = 1, \ldots, n$"), Dzhrbashyan's identity (Eq. `(1.2)`), Theorem 1.1 (Eq. `(1.4)`), and
+   Eq. `(1.18)` all use the $n$-factor Blaschke product `blaschkeProd a n`.
+2. In Eq. `(1.1)`, $\chi_k = |1 + a_k^2|/(1 + a_k^2)$ has $1 + a_k^2 = 0$ at
+   $a_k = \mathrm{i}$; `blaschkeChi` extends $\chi_k$ as a unimodular constant `1` at
+   $1 + a_k^2 = 0$.
 See `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -98,7 +96,7 @@ section UpperHalfPlaneHardy
 /-- Membership of `f : ℂ → ℂ` in the upper half-plane Hardy space $H_2(\mathbb{C}_+)$, defined via
 quarter-turn rotation $s \mapsto \mathrm{i} s$ into `Complex.IsInHalfPlaneHardy` on the open right
 half-plane. -/
-def IsInUpperHalfPlaneHardy (f : ℂ → ℂ) : Prop :=
+@[expose] def IsInUpperHalfPlaneHardy (f : ℂ → ℂ) : Prop :=
   Complex.IsInHalfPlaneHardy (fun s ↦ f (I * s))
 
 /-- Definitional unfolding of `IsInUpperHalfPlaneHardy`. -/
@@ -524,8 +522,8 @@ end UpperHalfPlaneHardy
 section TakenakaMalmquistDefs
 
 /-- The unimodular Blaschke phase factor $\chi_k = \frac{|1 + a_k^2|}{1 + a_k^2}$ (Eq. `(1.1)`),
-extended continuously by `1` at $a_k = \mathrm{i}$ where $1 + a_k^2 = 0$. -/
-def blaschkeChi (a : ℕ → ℂ) (k : ℕ) : ℂ :=
+extended as a unimodular constant `1` at $a_k = \mathrm{i}$ where $1 + a_k^2 = 0$. -/
+@[expose] def blaschkeChi (a : ℕ → ℂ) (k : ℕ) : ℂ :=
   if 1 + a k ^ 2 = 0 then 1 else ((‖1 + a k ^ 2‖ : ℝ) : ℂ) / (1 + a k ^ 2)
 
 /-- Definitional unfolding of `blaschkeChi`. -/
@@ -537,7 +535,7 @@ theorem blaschkeChi_def (a : ℕ → ℂ) (k : ℕ) :
 /-- The $n$-factor upper half-plane Blaschke product
 $B_n(z) = \prod_{k < n} \chi_k \frac{z - a_k}{z - \overline{a_k}}$
 with zeros at $a_0, \ldots, a_{n-1}$. -/
-def blaschkeProd (a : ℕ → ℂ) (n : ℕ) (z : ℂ) : ℂ :=
+@[expose] def blaschkeProd (a : ℕ → ℂ) (n : ℕ) (z : ℂ) : ℂ :=
   ∏ k ∈ Finset.range n, blaschkeChi a k * ((z - a k) / (z - star (a k)))
 
 /-- Definitional unfolding of `blaschkeProd`. -/
@@ -548,7 +546,7 @@ theorem blaschkeProd_def (a : ℕ → ℂ) (n : ℕ) (z : ℂ) :
 
 /-- The $n$-th Takenaka–Malmquist / Dzhrbashyan rational function on the real axis:
 $\Phi_n(z) = \frac{\sqrt{\mathrm{Im}\, a_n}}{z - \overline{a_n}} B_n(z)$ (Eq. `(1.1)`). -/
-def takenakaMalmquistReal (a : ℕ → ℂ) (n : ℕ) (z : ℂ) : ℂ :=
+@[expose] def takenakaMalmquistReal (a : ℕ → ℂ) (n : ℕ) (z : ℂ) : ℂ :=
   ((Real.sqrt (a n).im : ℝ) : ℂ) / (z - star (a n)) * blaschkeProd a n z
 
 /-- Definitional unfolding of `takenakaMalmquistReal`. -/
@@ -560,7 +558,7 @@ theorem takenakaMalmquistReal_def (a : ℕ → ℂ) (n : ℕ) (z : ℂ) :
 /-- The $k$-th Fourier coefficient
 $c_k(f) = \frac{1}{\pi} \int_{-\infty}^\infty f(t) \overline{\Phi_k(t)}\,\mathrm{d}t$
 with respect to the Takenaka–Malmquist system (Eq. `(1.4)`). -/
-def takenakaMalmquistFourierCoeff (a : ℕ → ℂ) (f : ℝ → ℂ) (k : ℕ) : ℂ :=
+@[expose] def takenakaMalmquistFourierCoeff (a : ℕ → ℂ) (f : ℝ → ℂ) (k : ℕ) : ℂ :=
   ((Real.pi : ℂ)⁻¹) * ∫ t : ℝ, f t * star (takenakaMalmquistReal a k t)
 
 /-- Definitional unfolding of `takenakaMalmquistFourierCoeff`. -/
@@ -571,7 +569,7 @@ theorem takenakaMalmquistFourierCoeff_def (a : ℕ → ℂ) (f : ℝ → ℂ) (k
 
 /-- The $n$-th partial Fourier sum $S_n(z; f) = \sum_{k < n} c_k(f) \Phi_k(z)$ with respect to
 the Takenaka–Malmquist system. -/
-def takenakaMalmquistPartialSum (a : ℕ → ℂ) (f : ℝ → ℂ) (n : ℕ) (z : ℂ) : ℂ :=
+@[expose] def takenakaMalmquistPartialSum (a : ℕ → ℂ) (f : ℝ → ℂ) (n : ℕ) (z : ℂ) : ℂ :=
   ∑ k ∈ Finset.range n, takenakaMalmquistFourierCoeff a f k * takenakaMalmquistReal a k z
 
 /-- Definitional unfolding of `takenakaMalmquistPartialSum`. -/

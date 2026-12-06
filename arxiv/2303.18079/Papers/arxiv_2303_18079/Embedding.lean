@@ -110,7 +110,7 @@ Corresponds to `Dispersion_Entropy_Arxiv.tex` (`arXiv:2303.18079`):
   `Papers.arxiv_2303_18079.laplacianSmoothness_eq_sum_edgeFinset`,
   `Papers.arxiv_2303_18079.laplacianSmoothness_eq_zero_iff_forall_reachable`,
   `Papers.arxiv_2303_18079.laplacianSmoothness_of_mulVec_eq_smul`.
-- Lines 333–344 and 363–370 (`\label{eq:directedset}`, active vertices `V*` for directed and
+- Lines 333–344 and 363–370 (active vertices `V*` for directed and
   weighted graphs, and `V* = V` for connected non-trivial undirected graphs):
   `Papers.arxiv_2303_18079.activeVertices`, `Papers.arxiv_2303_18079.mem_activeVertices_iff`,
   `Papers.arxiv_2303_18079.activeVertices_reindex`,

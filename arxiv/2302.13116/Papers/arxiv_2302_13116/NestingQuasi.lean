@@ -545,6 +545,7 @@ noncomputable def nestingDepth {α : Type*} {V : VPAlphabet α} (w : WellMatched
 @[simp]
 theorem nestingDepth_one {α : Type*} {V : VPAlphabet α} :
     nestingDepth (1 : WellMatchedWord V) = 0 := by
+  have _ : (1 : WellMatchedWord V).val = [] := rfl
   simp [nestingDepth, WMBlock.ofWellMatched_one, WMBlock.listDepth_nil]
 
 @[simp]
@@ -598,12 +599,12 @@ theorem nestingDepth_wrap {α : Type*} {V : VPAlphabet α} {a b : α}
 theorem nestingDepth_wrap_ge {α : Type*} {V : VPAlphabet α} {a b : α}
     (ha : V.IsCall a) (hb : V.IsRet b) (w : WellMatchedWord V) :
     nestingDepth w ≤ nestingDepth ((Context.ofCallRet ha hb).apply w) := by
-  rw [nestingDepth_wrap]; split_ifs <;> omega
+  rw [nestingDepth_wrap ha hb w]; split_ifs <;> omega
 
 theorem nestingDepth_wrap_le_succ {α : Type*} {V : VPAlphabet α} {a b : α}
     (ha : V.IsCall a) (hb : V.IsRet b) (w : WellMatchedWord V) :
     nestingDepth ((Context.ofCallRet ha hb).apply w) ≤ nestingDepth w + 1 := by
-  rw [nestingDepth_wrap]; split_ifs <;> omega
+  rw [nestingDepth_wrap ha hb w]; split_ifs <;> omega
 
 theorem nestingDepth_wrap_pos {α : Type*} {V : VPAlphabet α} {a b : α}
     (ha : V.IsCall a) (hb : V.IsRet b) (w : WellMatchedWord V) :

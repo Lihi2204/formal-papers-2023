@@ -47,13 +47,13 @@ to the unsymmetrized `eigMax`-log expression.
 
 ## Source correspondence
 
-- `\label{eq:Thompson metric def}`: `thompsonRatio`, `thompsonMetric`,
+- Eq. (5) (Section 3.1): `thompsonRatio`, `thompsonMetric`,
   `thompsonMetric_eq_max_eigMax_neg_eigMin_log`, `thompsonMetric_eq_l2_opNorm_log`,
   `not_thompsonMetric_eq_eigMax_log_fin_two`.
 
 ## Formalization Notes
 
-In `\label{eq:Thompson metric def}` (Eq. 3, `arXiv:2308.06478v1`), the first expression writes
+In Eq. (5) (Section 3.1, `arXiv:2308.06478v1`), the first expression writes
 $\lambda_{\max}(\log(\mathcal{X}^{-1/2} \star_N \mathcal{Y} \star_N \mathcal{X}^{-1/2}))$ while
 the second writes $\log \max\{\alpha(\mathcal{X}/\mathcal{Y}), \alpha(\mathcal{Y}/\mathcal{X})\}$.
 When $\mathcal{Y} \prec \mathcal{X}$, the first is negative whereas the Thompson distance is
@@ -175,6 +175,7 @@ section ThompsonMetric
 variable {n : Type*}
 
 /-- One-sided Loewner dominance ratio $\alpha(X / Y) = \inf\{\alpha > 0 \mid X \le \alpha Y\}$. -/
+@[nolint defsWithUnderscore]
 def thompsonRatio (X Y : Matrix n n ℂ) : ℝ := sInf {α : ℝ | 0 < α ∧ X ≤ α • Y}
 
 lemma thompsonRatio_def (X Y : Matrix n n ℂ) :
@@ -191,6 +192,7 @@ theorem thompsonRatio_smul {c : ℝ} (hc : 0 < c) (X Y : Matrix n n ℂ) :
 
 /-- The Thompson metric $d_T(X, Y) = \log \max\{\alpha(X / Y), \alpha(Y / X)\}$ on `Matrix n n ℂ`.
 -/
+@[nolint defsWithUnderscore]
 def thompsonMetric (X Y : Matrix n n ℂ) : ℝ :=
   Real.log (max (thompsonRatio X Y) (thompsonRatio Y X))
 

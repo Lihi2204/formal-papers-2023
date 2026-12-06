@@ -89,24 +89,24 @@ Equations and POD-Petrov-Galerkin Projection of the Normalized Boltzmann Transpo
 ## Source correspondence
 
 - `jmc-dya-nbte-podpg-Arxiv.tex` (`arXiv:2308.15375v1`):
-  - Section 6: `\label{eq:nbte_R_exp}` (`nbteResidual`,
+  - Section 6: Eq. (88) (`nbteResidual`,
     `nbteResidual_eq_affine`, `nbteResidual_eq_zero_iff`, `nbteResidual_scb_eq_zero_iff`,
-    `nbteResidual_scb_pod_eq_zero_iff`), `\label{eq:nbte_R_proj}` (`SatisfiesProjectedNBTE`,
+    `nbteResidual_scb_pod_eq_zero_iff`), Eq. (90) (`SatisfiesProjectedNBTE`,
     `pgReducedMatrix`, `pgReducedRHS`, `satisfiesProjectedNBTE_iff_pgReducedMatrix_mulVec`,
     `SatisfiesProjectedNBTEIC`, `podExpansion_ic_eq_qOrthProj_of_isQOrthonormal`,
-    `podExpansion_ic_eq_obliqueProj`), `\label{eq:pg_min}`
+    `podExpansion_ic_eq_obliqueProj`), Eq. (92)
     (`satisfiesProjectedNBTE_iff_forall_qNormSq_le`,
-    `satisfiesProjectedNBTE_one_iff_forall_norm_sq_le`), `\label{eq:pg_basis}` (`pgTestMatrix`,
+    `satisfiesProjectedNBTE_one_iff_forall_norm_sq_le`), Eq. (93) (`pgTestMatrix`,
     `pgTestCol`, `hasDerivAt_nbteResidual_mode`, `deriv_nbteResidual_mode`).
   - Section 8: `SatisfiesProjectedNBTE`,
     `SatisfiesProjectedNBTEIC`, `existsUnique_projectedNBTE_singleCell`,
     `existsUnique_projectedNBTE_rectSingleCell`,
     `existsUnique_projectedNBTE_rectSingleCell_fromSnapshots`.
-  - Appendix A: `\label{thm:ch3:pg_opt}` and `\label{eq:ch3:wmin}`
+  - Appendix A: Theorem 1 and Eq. (111)
     (`satisfiesProjectedNBTE_iff_forall_qNormSq_le`, `satisfiesProjectedNBTE_iff_isMinOn_qNormSq`,
     `satisfiesProjectedNBTE_iff_forall_qNorm_le`, `exists_satisfiesProjectedNBTE`,
     `pythagorean_qNormSq_nbteResidual`, `nbteResidual_eq_of_satisfiesProjectedNBTE`,
-    `existsUnique_satisfiesProjectedNBTE`), `\label{eq:ch3:drdl_eq}` (`pgTestCLM`,
+    `existsUnique_satisfiesProjectedNBTE`), Eq. (114) (`pgTestCLM`,
     `hasFDerivAt_nbteResidual_pod`, `qNormSqResidualPodFDeriv`,
     `hasFDerivAt_qNormSq_nbteResidual_pod`, `fderiv_qNormSq_nbteResidual_pod_eq_zero_iff`,
     `satisfiesProjectedNBTE_pgTestMatrix_iff_fderiv_eq_zero`).
@@ -116,7 +116,7 @@ Equations and POD-Petrov-Galerkin Projection of the Normalized Boltzmann Transpo
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2308_15375
 
@@ -147,11 +147,11 @@ def nbteResidual (T_h Tbar_h Lbar_h : Matrix ι ι ℝ) (Qbar_h prev v : ι → 
 /-- Definitional expansion of `Papers.arxiv_2308_15375.nbteResidual`. -/
 theorem nbteResidual_def (T_h Tbar_h Lbar_h : Matrix ι ι ℝ) (Qbar_h prev v : ι → ℝ) :
     nbteResidual T_h Tbar_h Lbar_h Qbar_h prev v =
-      (T_h *ᵥ v - Tbar_h *ᵥ prev) + Lbar_h *ᵥ v - Qbar_h := rfl
+      (T_h *ᵥ v - Tbar_h *ᵥ prev) + Lbar_h *ᵥ v - Qbar_h := by rfl
 @[simp, grind =] theorem nbteResidual_apply (T_h Tbar_h Lbar_h : Matrix ι ι ℝ)
     (Qbar_h prev v : ι → ℝ) (i : ι) :
     nbteResidual T_h Tbar_h Lbar_h Qbar_h prev v i =
-      ((T_h *ᵥ v) i - (Tbar_h *ᵥ prev) i) + (Lbar_h *ᵥ v) i - Qbar_h i := rfl
+      ((T_h *ᵥ v) i - (Tbar_h *ᵥ prev) i) + (Lbar_h *ᵥ v) i - Qbar_h i := by rfl
 
 /-- Affine operator-source decomposition $\mathcal{R}_h^n(v) = (\mathcal{T}_h^n +
 \bar{\mathcal{L}}_h) v - (\bar{\mathcal{T}}_h^n v_{\mathrm{prev}} + \bar{\mathbf{Q}}_h^n)$. -/
@@ -206,7 +206,7 @@ def pgTestMatrix {k : ℕ} (T_h Lbar_h : Matrix ι ι ℝ) (U_k : Matrix ι (Fin
     Matrix ι (Fin k) ℝ := (T_h + Lbar_h) * U_k
 /-- Definitional expansion of `Papers.arxiv_2308_15375.pgTestMatrix`. -/
 theorem pgTestMatrix_def {k : ℕ} (T_h Lbar_h : Matrix ι ι ℝ) (U_k : Matrix ι (Fin k) ℝ) :
-    pgTestMatrix T_h Lbar_h U_k = (T_h + Lbar_h) * U_k := rfl
+    pgTestMatrix T_h Lbar_h U_k = (T_h + Lbar_h) * U_k := by rfl
 @[simp, grind =] theorem pgTestMatrix_apply {k : ℕ} (T_h Lbar_h : Matrix ι ι ℝ)
     (U_k : Matrix ι (Fin k) ℝ) (i : ι) (l : Fin k) :
     pgTestMatrix T_h Lbar_h U_k i l = ∑ j : ι, (T_h i j + Lbar_h i j) * U_k j l := by
@@ -230,10 +230,10 @@ def pgTestCol {k : ℕ} (T_h Lbar_h : Matrix ι ι ℝ) (U_k : Matrix ι (Fin k)
     ι → ℝ := fun i ↦ pgTestMatrix T_h Lbar_h U_k i l
 /-- Definitional expansion of `Papers.arxiv_2308_15375.pgTestCol`. -/
 theorem pgTestCol_def {k : ℕ} (T_h Lbar_h : Matrix ι ι ℝ) (U_k : Matrix ι (Fin k) ℝ)
-    (l : Fin k) : pgTestCol T_h Lbar_h U_k l = fun i ↦ pgTestMatrix T_h Lbar_h U_k i l := rfl
+    (l : Fin k) : pgTestCol T_h Lbar_h U_k l = fun i ↦ pgTestMatrix T_h Lbar_h U_k i l := by rfl
 @[simp, grind =] theorem pgTestCol_apply {k : ℕ} (T_h Lbar_h : Matrix ι ι ℝ)
     (U_k : Matrix ι (Fin k) ℝ) (l : Fin k) (i : ι) :
-    pgTestCol T_h Lbar_h U_k l i = pgTestMatrix T_h Lbar_h U_k i l := rfl
+    pgTestCol T_h Lbar_h U_k l i = pgTestMatrix T_h Lbar_h U_k i l := by rfl
 
 /-- Column representation $\boldsymbol{\psi}_\ell = (\mathcal{T}_h^n + \bar{\mathcal{L}}_h)
 \boldsymbol{u}_\ell$ of `pgTestCol`. -/
@@ -319,7 +319,7 @@ def pgTestCLM {k : ℕ} (T_h Lbar_h : Matrix ι ι ℝ) (U_k : Matrix ι (Fin k)
 /-- Definitional expansion of `Papers.arxiv_2308_15375.pgTestCLM`. -/
 theorem pgTestCLM_def {k : ℕ} (T_h Lbar_h : Matrix ι ι ℝ) (U_k : Matrix ι (Fin k) ℝ) :
     pgTestCLM T_h Lbar_h U_k = ContinuousLinearMap.pi fun i ↦
-      ∑ l : Fin k, pgTestMatrix T_h Lbar_h U_k i l • ContinuousLinearMap.proj (R := ℝ) l := rfl
+      ∑ l : Fin k, pgTestMatrix T_h Lbar_h U_k i l • ContinuousLinearMap.proj (R := ℝ) l := by rfl
 @[simp, grind =] theorem pgTestCLM_apply {k : ℕ} (T_h Lbar_h : Matrix ι ι ℝ)
     (U_k : Matrix ι (Fin k) ℝ) (δ : Fin k → ℝ) :
     pgTestCLM T_h Lbar_h U_k δ = pgTestMatrix T_h Lbar_h U_k *ᵥ δ := by
@@ -354,7 +354,7 @@ theorem qNormSqResidualPodFDeriv_def {k : ℕ} (W T_h Tbar_h Lbar_h : Matrix ι 
     (Qbar_h prev : ι → ℝ) (U_k : Matrix ι (Fin k) ℝ) (Λ : Fin k → ℝ) :
     qNormSqResidualPodFDeriv W T_h Tbar_h Lbar_h Qbar_h prev U_k Λ =
       (qNormSqFDeriv W (nbteResidual T_h Tbar_h Lbar_h Qbar_h prev (U_k *ᵥ Λ))).comp
-        (pgTestCLM T_h Lbar_h U_k) := rfl
+        (pgTestCLM T_h Lbar_h U_k) := by rfl
 @[simp, grind =] theorem qNormSqResidualPodFDeriv_apply {k : ℕ} (W T_h Tbar_h Lbar_h : Matrix ι ι ℝ)
     (Qbar_h prev : ι → ℝ) (U_k : Matrix ι (Fin k) ℝ) (Λ δ : Fin k → ℝ) :
     qNormSqResidualPodFDeriv W T_h Tbar_h Lbar_h Qbar_h prev U_k Λ δ =
@@ -440,7 +440,7 @@ theorem nbteResidual_scb_eq_zero_iff (mesh : CornerCellMesh X C) (c dt : ℝ)
         (nbteSourceVec mesh Ω₂ κ B_bar φ_cell_curr I_inPlus I_inMinus) Ibar_prev Ibar_curr = 0 ↔
       SatisfiesDiscreteNBTEOp mesh c dt Ω₂ κ B_bar φ_cell_prev φ_cell_curr I_inPlus I_inMinus
         Ibar_prev Ibar_curr := by
-  rw [nbteResidual_eq_zero_iff, satisfiesDiscreteNBTEOp_iff]
+  rw [nbteResidual_eq_zero_iff, satisfiesDiscreteNBTEOp_iff mesh]
 
 /-- POD-expanded SCB zero-residual equation $\mathcal{R}_h^n(\mathbf{U}_k \boldsymbol{\Lambda}^n)
 = 0$ in terms of `SatisfiesDiscreteNBTEOp`. -/
@@ -590,10 +590,10 @@ def pgReducedMatrix (W : Matrix ι ι ℝ) (Ψ : Matrix ι (Fin k) ℝ)
 /-- Definitional expansion of `Papers.arxiv_2308_15375.pgReducedMatrix`. -/
 theorem pgReducedMatrix_def (W : Matrix ι ι ℝ) (Ψ : Matrix ι (Fin k) ℝ)
     (T_h Lbar_h : Matrix ι ι ℝ) (U_k : Matrix ι (Fin k) ℝ) :
-    pgReducedMatrix W Ψ T_h Lbar_h U_k = Ψᵀ * W * (T_h + Lbar_h) * U_k := rfl
+    pgReducedMatrix W Ψ T_h Lbar_h U_k = Ψᵀ * W * (T_h + Lbar_h) * U_k := by rfl
 @[simp, grind =] theorem pgReducedMatrix_apply (W : Matrix ι ι ℝ) (Ψ : Matrix ι (Fin k) ℝ)
     (T_h Lbar_h : Matrix ι ι ℝ) (U_k : Matrix ι (Fin k) ℝ) (a b : Fin k) :
-    pgReducedMatrix W Ψ T_h Lbar_h U_k a b = ((Ψᵀ * W * (T_h + Lbar_h)) * U_k) a b := rfl
+    pgReducedMatrix W Ψ T_h Lbar_h U_k a b = ((Ψᵀ * W * (T_h + Lbar_h)) * U_k) a b := by rfl
 
 /-- When `Ψ = pgTestMatrix T_h Lbar_h U_k`, `pgReducedMatrix` equals $\mathbf{\Psi}^\top \mathbf{W}
 \mathbf{\Psi}$. -/
@@ -628,10 +628,10 @@ def pgReducedRHS (W : Matrix ι ι ℝ) (Ψ : Matrix ι (Fin k) ℝ)
 /-- Definitional expansion of `Papers.arxiv_2308_15375.pgReducedRHS`. -/
 theorem pgReducedRHS_def (W : Matrix ι ι ℝ) (Ψ : Matrix ι (Fin k) ℝ)
     (Tbar_h : Matrix ι ι ℝ) (Qbar_h prev : ι → ℝ) :
-    pgReducedRHS W Ψ Tbar_h Qbar_h prev = (Ψᵀ * W) *ᵥ (Tbar_h *ᵥ prev + Qbar_h) := rfl
+    pgReducedRHS W Ψ Tbar_h Qbar_h prev = (Ψᵀ * W) *ᵥ (Tbar_h *ᵥ prev + Qbar_h) := by rfl
 @[simp, grind =] theorem pgReducedRHS_apply (W : Matrix ι ι ℝ) (Ψ : Matrix ι (Fin k) ℝ)
     (Tbar_h : Matrix ι ι ℝ) (Qbar_h prev : ι → ℝ) (l : Fin k) :
-    pgReducedRHS W Ψ Tbar_h Qbar_h prev l = ((Ψᵀ * W) *ᵥ (Tbar_h *ᵥ prev + Qbar_h)) l := rfl
+    pgReducedRHS W Ψ Tbar_h Qbar_h prev l = ((Ψᵀ * W) *ᵥ (Tbar_h *ᵥ prev + Qbar_h)) l := by rfl
 
 /-- Equivalent $k \times k$ linear-system formulation of `SatisfiesProjectedNBTE`. -/
 theorem satisfiesProjectedNBTE_iff_pgReducedMatrix_mulVec (W : Matrix ι ι ℝ)
@@ -1022,7 +1022,7 @@ theorem pgOptimalCoords_def (W T_h Tbar_h Lbar_h : Matrix ι ι ℝ)
     (Qbar_h prev : ι → ℝ) (U_k : Matrix ι (Fin k) ℝ) :
     pgOptimalCoords W T_h Tbar_h Lbar_h Qbar_h prev U_k =
       (pgReducedMatrix W (pgTestMatrix T_h Lbar_h U_k) T_h Lbar_h U_k)⁻¹ *ᵥ
-        pgReducedRHS W (pgTestMatrix T_h Lbar_h U_k) Tbar_h Qbar_h prev := rfl
+        pgReducedRHS W (pgTestMatrix T_h Lbar_h U_k) Tbar_h Qbar_h prev := by rfl
 
 /-- When the reduced Petrov–Galerkin matrix is invertible (`IsUnit`), `SatisfiesProjectedNBTE`
 holds at `Λ` iff `Λ = pgOptimalCoords W T_h Tbar_h Lbar_h Qbar_h prev U_k`. -/
@@ -1147,7 +1147,7 @@ noncomputable def scbPodBasisMatrix (G : ℕ) {M X C r : ℕ} (w : Fin M → ℝ
 theorem scbPodBasisMatrix_def (G : ℕ) {M X C r : ℕ} (w : Fin M → ℝ)
     (S : Fin X → Fin C → ℝ) (Uhat : Matrix (Fin (G * M * X * C)) (Fin r) ℝ) :
     scbPodBasisMatrix G w S Uhat =
-      (podBasisMatrix (scbWeightDiagFlat G w S) Uhat).submatrix (phaseFinEquiv G M X C) id := rfl
+      (podBasisMatrix (scbWeightDiagFlat G w S) Uhat).submatrix (phaseFinEquiv G M X C) id := by rfl
 @[simp, grind =] theorem scbPodBasisMatrix_apply (G : ℕ) {M X C r : ℕ} (w : Fin M → ℝ)
     (S : Fin X → Fin C → ℝ) (Uhat : Matrix (Fin (G * M * X * C)) (Fin r) ℝ)
     (idx : Fin G × Fin M × Fin X × Fin C) (l : Fin r) :
@@ -1163,7 +1163,7 @@ theorem isQOrthonormal_scbPodBasisMatrix {G M X C N r : ℕ} {w : Fin M → ℝ}
     {D : Matrix.CompactSVD (G * M * X * C) N r} (hD : D.IsCompactSVD Ahat) :
     Matrix.IsQOrthonormal (scbWeightMatrix G w S) (scbPodBasisMatrix G w S D.U) := by
   have hdx : ∀ p : Fin (G * M * X * C), 0 < scbWeightDiagFlat G w S p := fun p ↦ by
-    rw [scbWeightDiagFlat_apply]; exact mul_pos (hw _) (hS _ _)
+    rw [scbWeightDiagFlat_apply, scbWeightDiag_apply]; exact mul_pos (hw _) (hS _ _)
   rw [← scbWeightMatrixFlat_submatrix_phaseFinEquiv G w S, scbPodBasisMatrix_def,
     isQOrthonormal_submatrix_equiv, scbWeightMatrixFlat_def]
   exact isQOrthonormal_podBasisMatrix hdx hD
@@ -1177,7 +1177,7 @@ theorem isQOrthonormal_scbPodBasisMatrix_trunc {G M X C N r k : ℕ} {w : Fin M 
     Matrix.IsQOrthonormal (scbWeightMatrix G w S)
       (scbPodBasisMatrix G w S (D.U.submatrix id (Fin.castLE hk))) := by
   have hdx : ∀ p : Fin (G * M * X * C), 0 < scbWeightDiagFlat G w S p := fun p ↦ by
-    rw [scbWeightDiagFlat_apply]; exact mul_pos (hw _) (hS _ _)
+    rw [scbWeightDiagFlat_apply, scbWeightDiag_apply]; exact mul_pos (hw _) (hS _ _)
   rw [← scbWeightMatrixFlat_submatrix_phaseFinEquiv G w S, scbPodBasisMatrix_def,
     isQOrthonormal_submatrix_equiv, scbWeightMatrixFlat_def]
   exact isQOrthonormal_podBasisMatrix_trunc hdx hD hk
@@ -1251,7 +1251,7 @@ theorem existsUnique_projectedNBTE_rectSingleCell {G M N r k : ℕ}
     hw hc hdt Ω₂ κ hκ B_bar φ_cell_prev φ_cell_curr I_inPlus I_inMinus Ibar_prev hD hk
 
 /-- **End-to-end snapshot-to-ROM well-posedness on `rectCornerCellMesh 1 1 dx dy`** via
-`Matrix.canonicalThinSVD` of `weightedSnapshotMatrix`. -/
+`Matrix.canonicalThinSVD` of `weightedSnapshotMatrix`, including weighted snapshot optimality. -/
 theorem existsUnique_projectedNBTE_rectSingleCell_fromSnapshots {G M N k : ℕ}
     {dx dy c dt : ℝ} (hdx : 0 < dx) (hdy : 0 < dy) (hc : 0 < c) (hdt : 0 < dt)
     {w : Fin M → ℝ} (hw : ∀ m, 0 < w m)
@@ -1259,34 +1259,51 @@ theorem existsUnique_projectedNBTE_rectSingleCell_fromSnapshots {G M N k : ℕ}
     (B_bar φ_cell_prev φ_cell_curr : Fin G → Fin 1 → ℝ)
     (I_inPlus I_inMinus : Fin G → Fin M → Fin 1 → Fin 4 → ℝ)
     (Ibar_prev : (Fin G × Fin M × Fin 1 × Fin 4) → ℝ)
-    (dt_snap : Fin N → ℝ) (A : Matrix (Fin (G * M * 1 * 4)) (Fin N) ℝ)
+    (dt_snap : Fin N → ℝ) (hdt_snap : ∀ n, 0 < dt_snap n)
+    (A : Matrix (Fin (G * M * 1 * 4)) (Fin N) ℝ)
     (hk : k ≤ min (G * M * 1 * 4) N) :
     (let mesh : CornerCellMesh 1 4 := rectCornerCellMesh 1 1 dx dy;
       let W := scbWeightMatrix G w mesh.area
+      let W_flat := scbWeightMatrixFlat G w mesh.area
       let Ahat := weightedSnapshotMatrix (scbWeightDiagFlat G w mesh.area) dt_snap A
       let D := Matrix.canonicalThinSVD Ahat
       let T_h := scbTimeMatrix (G := G) (M := M) mesh c dt
       let Tbar_h := nbteTimePrevMatrix (G := G) (M := M) mesh c dt φ_cell_prev φ_cell_curr
       let Lbar_h := nbteTransportMatrix mesh Ω₂ κ φ_cell_curr
       let Qbar_h := nbteSourceVec mesh Ω₂ κ B_bar φ_cell_curr I_inPlus I_inMinus
+      let Uk_flat := podBasisMatrix (scbWeightDiagFlat G w mesh.area)
+        (D.U.submatrix id (Fin.castLE hk))
       let U_k := scbPodBasisMatrix G w mesh.area (D.U.submatrix id (Fin.castLE hk))
       let Ψ := pgTestMatrix T_h Lbar_h U_k
       D.IsOrderedThinSVD Ahat ∧ W.PosDef ∧ Matrix.IsQOrthonormal W U_k ∧
+        ((∑ n : Fin N, dt_snap n * Matrix.qNormSq W_flat
+            ((fun p ↦ A p n) - Matrix.qOrthProj W_flat Uk_flat *ᵥ (fun p ↦ A p n))) =
+          (∑ l : Fin (min (G * M * 1 * 4) N) with k ≤ l.1, D.s l ^ 2) ∧
+          ∀ (B_cand : Matrix (Fin (G * M * 1 * 4)) (Fin k) ℝ) (Λ_cand : Fin N → Fin k → ℝ),
+            (∑ l : Fin (min (G * M * 1 * 4) N) with k ≤ l.1, D.s l ^ 2) ≤
+              ∑ n : Fin N, dt_snap n * Matrix.qNormSq W_flat
+                ((fun p ↦ A p n) - B_cand *ᵥ Λ_cand n)) ∧
         (pgReducedMatrix W Ψ T_h Lbar_h U_k).PosDef ∧
         ∃! Λ : Fin k → ℝ, SatisfiesProjectedNBTE W Ψ T_h Tbar_h Lbar_h Qbar_h Ibar_prev U_k Λ ∧
           ∀ ζ : Fin k → ℝ,
             Matrix.qNormSq W (nbteResidual T_h Tbar_h Lbar_h Qbar_h Ibar_prev (U_k *ᵥ Λ)) ≤
               Matrix.qNormSq W (nbteResidual T_h Tbar_h Lbar_h Qbar_h Ibar_prev (U_k *ᵥ ζ))) := by
-  intro mesh W Ahat D T_h Tbar_h Lbar_h Qbar_h U_k Ψ
+  intro mesh W W_flat Ahat D T_h Tbar_h Lbar_h Qbar_h Uk_flat U_k Ψ
+  have hw_mesh := isWellFormed_rectCornerCellMesh 1 1 hdx hdy
+  have hdx_flat : ∀ p, 0 < scbWeightDiagFlat G w mesh.area p := fun p ↦ by
+    rw [scbWeightDiagFlat_apply, scbWeightDiag_apply]; exact mul_pos (hw _) (hw_mesh.area_pos _ _)
   have hthin : D.IsOrderedThinSVD Ahat := Matrix.isOrderedThinSVD_canonicalThinSVD Ahat
+  have hopt := podSnapshotOptimality hdx_flat hdt_snap A hthin hk
+  rw [← scbWeightMatrixFlat_def] at hopt
   obtain ⟨hW, hU, hGpd, _, hex⟩ := existsUnique_projectedNBTE_rectSingleCell
     hdx hdy hc hdt hw Ω₂ κ hκ B_bar φ_cell_prev φ_cell_curr I_inPlus I_inMinus Ibar_prev
     ((Matrix.CompactSVD.isOrderedThinSVD_iff D Ahat).mp hthin).1 hk
-  exact ⟨hthin, hW, hU, hGpd, hex⟩
+  exact ⟨hthin, hW, hU, hopt, hGpd, hex⟩
 
 /-- **Non-vacuity witness on the 2D rectangular SCB phase space**: `16` phase-space unknowns
 reduced to rank `k = 2` with unit-norm 2D directions `Ω₂`, quadrature weights summing to `4π`,
-angle-normalized positive snapshots, and unique nonzero solution `Λ ≠ 0` achieving zero residual. -/
+positive zeroth moments and temporal snapshot weights, angle-normalized positive snapshots, and
+unique nonzero solution `Λ ≠ 0` achieving zero residual. -/
 theorem exists_nontrivial_projectedNBTE_rectSingleCell :
     ∃ (w : Fin 4 → ℝ) (Ω₂ : Fin 4 → EuclideanSpace ℝ (Fin 2))
       (κ B_bar φ_prev φ_curr : Fin 1 → Fin 1 → ℝ)
@@ -1305,7 +1322,8 @@ theorem exists_nontrivial_projectedNBTE_rectSingleCell :
         let U_k := scbPodBasisMatrix 1 w mesh.area (D.U.submatrix id (Fin.castLE hk))
         let Ψ := pgTestMatrix T_h Lbar_h U_k
         (∀ m, 0 < w m) ∧ (∑ m, w m = 4 * Real.pi) ∧ (∀ m, ‖Ω₂ m‖ = 1) ∧
-        (∀ g i, 0 < κ g i) ∧ (∀ p n, 0 < A p n) ∧
+        (∀ g i, 0 < κ g i) ∧ (∀ g i, 0 < φ_prev g i) ∧ (∀ g i, 0 < φ_curr g i) ∧
+        (∀ n, 0 < dt_snap n) ∧ (∀ p n, 0 < A p n) ∧
         (∀ g i α n, ∑ m : Fin 4, w m * A (phaseFinEquiv 1 4 1 4 (g, m, i, α)) n = 1) ∧
         W.PosDef ∧ Matrix.IsQOrthonormal W U_k ∧ (pgReducedMatrix W Ψ T_h Lbar_h U_k).PosDef ∧
         Λ ≠ 0 ∧ SatisfiesProjectedNBTE W Ψ T_h Tbar_h Lbar_h Qbar_h Ibar_prev U_k Λ ∧
@@ -1348,10 +1366,10 @@ theorem exists_nontrivial_projectedNBTE_rectSingleCell :
   let Qbar_h := nbteSourceVec mesh Ω₂ κ B_bar φ_curr I_inPlus I_inMinus
   let U_k := scbPodBasisMatrix 1 w mesh.area (D.U.submatrix id (Fin.castLE hk))
   let Ψ := pgTestMatrix T_h Lbar_h U_k
-  obtain ⟨hthin, hW, hU, hGpd, ⟨Λ, ⟨hproj, hmin⟩, _⟩⟩ :=
+  obtain ⟨hthin, hW, hU, _, hGpd, ⟨Λ, ⟨hproj, hmin⟩, _⟩⟩ :=
     existsUnique_projectedNBTE_rectSingleCell_fromSnapshots
       zero_lt_one zero_lt_one zero_lt_one zero_lt_one hw Ω₂ κ hκ_nn
-      B_bar φ_prev φ_curr I_inPlus I_inMinus v_eq dt_snap A hk
+      B_bar φ_prev φ_curr I_inPlus I_inMinus v_eq dt_snap (fun _ ↦ zero_lt_one) A hk
   have hveq_res : nbteResidual T_h Tbar_h Lbar_h Qbar_h v_eq v_eq = 0 := by
     have hnorm_vc : normCornerIntensity φ_curr v_eq = v_eq := by ext ⟨g, m, i, α⟩; simp [φ_curr]
     have hnorm_vp : normCornerIntensity φ_prev v_eq = v_eq := by ext ⟨g, m, i, α⟩; simp [φ_prev]
@@ -1417,9 +1435,14 @@ theorem exists_nontrivial_projectedNBTE_rectSingleCell :
     exact hc₀_pos.ne' (congrFun hv0 (0, 0, 0, 0))
   have hΛ_ne : Λ ≠ 0 := fun h0 ↦ hres0_ne (by simpa only [h0, Matrix.mulVec_zero] using hres_Λ)
   refine ⟨w, Ω₂, κ, B_bar, φ_prev, φ_curr, I_inPlus, I_inMinus, v_eq, dt_snap, A, Λ,
-    hw, hw_sum, hΩ_norm, hκ_pos, hA_pos, hA_norm, hW, hU, hGpd, hΛ_ne, hproj, hres_Λ, ?_⟩
+    hw, hw_sum, hΩ_norm, hκ_pos, (fun _ _ ↦ zero_lt_one), (fun _ _ ↦ zero_lt_one),
+    (fun _ ↦ zero_lt_one), hA_pos, hA_norm, hW, hU, hGpd, hΛ_ne, hproj, hres_Λ, ?_⟩
   rw [hres_Λ, Matrix.qNormSq_zero]; exact Matrix.qNormSq_pos hW hres0_ne
 
 end SCBPhaseSpaceInstantiation
+
+attribute [nolint defsWithUnderscore] nbteResidual pgTestMatrix pgTestCol pgTestCLM
+  qNormSqResidualPodFDeriv SatisfiesProjectedNBTE pgReducedMatrix pgReducedRHS
+  SatisfiesProjectedNBTEIC pgOptimalCoords scbPodBasisMatrix
 
 end Papers.arxiv_2308_15375

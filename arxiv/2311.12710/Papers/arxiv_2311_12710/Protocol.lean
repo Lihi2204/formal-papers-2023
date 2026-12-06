@@ -276,8 +276,7 @@ theorem VoterSetup.honestSetupInv_iff
       setup.ballot = mergePartialBallots params.ptc0 setup.partials ∧
       setup.hCA = params.hash setup.ballot.ca ∧
       ∀ c : Code, setup.ctE c ∈
-        (ProbComp.eval (params.encScheme.encrypt encPk (setup.ballot.ptc.symm c))).support := by
-  rfl
+        (ProbComp.eval (params.encScheme.encrypt encPk (setup.ballot.ptc.symm c))).support := by rfl
 
 /-- Exact support characterization of Protocol 1 (`setupVoterProg`). -/
 theorem mem_support_setupVoterProg_iff
@@ -440,8 +439,8 @@ theorem ccConfirm_eq_some_iff
   cases hcast : st.cCast id with
   | none => simp
   | some e =>
-    split_ifs with hhca
-    · simp only [Option.some.injEq, Prod.mk.injEq, exists_eq_left', hhca, true_and]
+    by_cases hhca : params.hash ca = hCA id
+    · simp only [hhca, ↓reduceIte, Option.some.injEq, Prod.mk.injEq, exists_eq_left', true_and]
       tauto
     · simp [hhca]
 
@@ -496,8 +495,8 @@ theorem validTallyProof_iff
       proof.voter ∈ params.eligible ∧
       params.hash proof.ca = hCA proof.voter ∧
       ∀ i : Fin m,
-        params.sigScheme.verify (pk i) (proof.voter, proof.ciphertext) (proof.sigs i) = true := by
-  rfl
+        params.sigScheme.verify (pk i) (proof.voter, proof.ciphertext)
+          (proof.sigs i) = true := by rfl
 
 /-- Per-voter membership in `C_Agre`: `(id, e)` has an eligible voter `id`, a known preimage `CA`
 of `hCA id`, and a valid signature from every control component `i ∈ [1, m]`. -/
@@ -593,8 +592,8 @@ theorem card_votesAgreFromProofs_le
     (votesAgreFromProofs params pk hCA proofs).card ≤
       (agreedEntriesFromProofs params pk hCA proofs).card := by
   classical
-  unfold votesAgreFromProofs
-  exact Finset.card_image_le
+  simpa [votesAgreFromProofs] using
+    Finset.card_image_le (s := agreedEntriesFromProofs params pk hCA proofs) (f := Prod.snd)
 
 /-! ### Honest execution completeness (`§3.1–§3.3`) -/
 
@@ -687,9 +686,15 @@ inductive CCAction (Id Code Sig : Type) (m na : ℕ) where
   /-- Confirm vote for `id` with confirmation secret `ca` (Protocol 3, L521-526). -/
   | confirm (id : Id) (ca : ZMod na)
 
+/-- Voter identifier targeted by a `CCAction`. -/
+@[expose]
+def CCAction.voter {Id Code Sig : Type} {m na : ℕ} : CCAction Id Code Sig m na → Id
+  | .castSign id _ => id
+  | .castFinalize id _ _ => id
+  | .confirm id _ => id
+
 /-- Deterministic state-transition component of an honest control component on one `CCAction`
-(ignoring the private share output `vv^(i)` / `cv^(i)` and signature generation, which do not
-affect `cSync`, `cCast`, `cConf`, `castSigs`, or `confAuth`). -/
+(matching `ccCastSign`, `ccCastFinalize`, `ccConfirm` on the shared public state). -/
 def ccStateStep
     {Id Plain Code Ciphertext Digest SigPK SigSK Sig EncPK EncSK : Type} {m na nv : ℕ}
     [DecidableEq Id] [DecidableEq Digest]
@@ -720,6 +725,31 @@ def ccStateStep
           confAuth := Function.update st.confAuth id (some ca) }
       else st
 
+/-- Stateful execution step of an honest control component calling `ccCastSign`,
+`ccCastFinalize`, and `ccConfirm` with its own private signing key `sk` and private partial
+ballots `partialBallot`, leaving the state unchanged if a step's assertions fail. -/
+noncomputable def ccExecStep
+    {Id Plain Code Ciphertext Digest SigPK SigSK Sig EncPK EncSK : Type} {m na nv : ℕ}
+    [DecidableEq Id] [DecidableEq Digest]
+    (params : ProtocolParams Id Plain Code Ciphertext Digest SigPK SigSK Sig EncPK EncSK m na nv)
+    (pk : Fin m → SigPK) (hCA : Id → Digest) (ctE : Id → Code → Ciphertext)
+    (sk : SigSK) (partialBallot : Id → PartialBallot Code na nv)
+    (st : CCState Id Ciphertext Sig m na) (act : CCAction Id Code Sig m na) :
+    CCState Id Ciphertext Sig m na :=
+  match act with
+  | .castSign id c =>
+    match ccCastSign params ctE sk st id c with
+    | some (st', _) => st'
+    | none => st
+  | .castFinalize id c sigs =>
+    match ccCastFinalize params pk partialBallot ctE st id c sigs with
+    | some (st', _) => st'
+    | none => st
+  | .confirm id ca =>
+    match ccConfirm params hCA partialBallot st id ca with
+    | some (st', _) => st'
+    | none => st
+
 /-- Evaluating `ccStateStep` on `.confirm id ca` when `st.cCast id = some e` and
 `params.hash ca = hCA id`. -/
 theorem ccStateStep_confirm_eq
@@ -733,7 +763,8 @@ theorem ccStateStep_confirm_eq
       { st with
         cConf := Function.update st.cConf id (some e)
         confAuth := Function.update st.confAuth id (some ca) } := by
-  simp [ccStateStep, hcast, hhca]
+  have hh : params.hash ca = hCA id := hhca
+  simp [ccStateStep, hcast, hh]
 
 /-- Run a trace of actions on an initial `CCState`. -/
 def ccRunTrace
@@ -744,6 +775,61 @@ def ccRunTrace
     (st : CCState Id Ciphertext Sig m na) (trace : List (CCAction Id Code Sig m na)) :
     CCState Id Ciphertext Sig m na :=
   trace.foldl (ccStateStep params pk hCA ctE) st
+
+/-- Execute a trace of protocol actions on an honest control component parameterized by its private
+signing key `sk` and private partial ballots `partialBallot`. -/
+noncomputable def ccExecTrace
+    {Id Plain Code Ciphertext Digest SigPK SigSK Sig EncPK EncSK : Type} {m na nv : ℕ}
+    [DecidableEq Id] [DecidableEq Digest]
+    (params : ProtocolParams Id Plain Code Ciphertext Digest SigPK SigSK Sig EncPK EncSK m na nv)
+    (pk : Fin m → SigPK) (hCA : Id → Digest) (ctE : Id → Code → Ciphertext)
+    (sk : SigSK) (partialBallot : Id → PartialBallot Code na nv)
+    (st : CCState Id Ciphertext Sig m na) (trace : List (CCAction Id Code Sig m na)) :
+    CCState Id Ciphertext Sig m na :=
+  trace.foldl (ccExecStep params pk hCA ctE sk partialBallot) st
+
+/-- An honest control component's state transition `ccExecStep` is independent of its private
+signing key `sk` and private `partialBallot`, coinciding with `ccStateStep`. -/
+theorem ccExecStep_eq_ccStateStep
+    {Id Plain Code Ciphertext Digest SigPK SigSK Sig EncPK EncSK : Type} {m na nv : ℕ}
+    [DecidableEq Id] [DecidableEq Digest]
+    (params : ProtocolParams Id Plain Code Ciphertext Digest SigPK SigSK Sig EncPK EncSK m na nv)
+    (pk : Fin m → SigPK) (hCA : Id → Digest) (ctE : Id → Code → Ciphertext)
+    (sk : SigSK) (partialBallot : Id → PartialBallot Code na nv)
+    (st : CCState Id Ciphertext Sig m na) (act : CCAction Id Code Sig m na) :
+    ccExecStep params pk hCA ctE sk partialBallot st act =
+      ccStateStep params pk hCA ctE st act := by
+  cases act with
+  | castSign id c =>
+    by_cases hcond : id ∈ params.eligible ∧ id ∉ st.cSync <;>
+      simp [ccExecStep, ccCastSign, ccStateStep, hcond]
+  | castFinalize id c sigs =>
+    simp only [ccExecStep, ccCastFinalize, ccStateStep]
+    split_ifs <;> rfl
+  | confirm id ca =>
+    simp only [ccExecStep, ccConfirm, ccStateStep]
+    cases st.cCast id with
+    | none => rfl
+    | some e =>
+      split_ifs <;> rfl
+
+/-- Executing a trace via `ccExecTrace` with any private `(sk, partialBallot)` produces the same
+`CCState` as `ccRunTrace`. -/
+theorem ccExecTrace_eq_ccRunTrace
+    {Id Plain Code Ciphertext Digest SigPK SigSK Sig EncPK EncSK : Type} {m na nv : ℕ}
+    [DecidableEq Id] [DecidableEq Digest]
+    (params : ProtocolParams Id Plain Code Ciphertext Digest SigPK SigSK Sig EncPK EncSK m na nv)
+    (pk : Fin m → SigPK) (hCA : Id → Digest) (ctE : Id → Code → Ciphertext)
+    (sk : SigSK) (partialBallot : Id → PartialBallot Code na nv)
+    (st : CCState Id Ciphertext Sig m na) (trace : List (CCAction Id Code Sig m na)) :
+    ccExecTrace params pk hCA ctE sk partialBallot st trace =
+      ccRunTrace params pk hCA ctE st trace := by
+  unfold ccExecTrace ccRunTrace
+  induction trace generalizing st with
+  | nil => rfl
+  | cons a rest ih =>
+    simp only [List.foldl_cons, ccExecStep_eq_ccStateStep params pk hCA ctE sk partialBallot]
+    exact ih _
 
 /-- State invariant preserved by every honest control component step: every cast or confirmed
 entry is backed by an eligible voter, valid signatures from all `m` CCs, and (when confirmed)
@@ -850,19 +936,300 @@ theorem ccRunTrace_validInv
     rw [List.foldl_concat]
     exact ccStateStep_preserves_validInv params pk hCA ctE ih x
 
-/-- **Honest CC state agreement (`main.tex:541`)**: two honest control components executing the
-same trace of cast/confirm messages reach identical `cSync`, `cCast`, and `cConf` (indeed, the
-entire `CCState` depends only on public inputs and verified messages, not on private shares). -/
+private theorem ccStateStep_castSign_fields
+    {Id Plain Code Ciphertext Digest SigPK SigSK Sig EncPK EncSK : Type} {m na nv : ℕ}
+    [DecidableEq Id] [DecidableEq Digest]
+    (params : ProtocolParams Id Plain Code Ciphertext Digest SigPK SigSK Sig EncPK EncSK m na nv)
+    (pk : Fin m → SigPK) (hCA : Id → Digest) (ctE : Id → Code → Ciphertext)
+    (st : CCState Id Ciphertext Sig m na) (id : Id) (c : Code) :
+    (ccStateStep params pk hCA ctE st (.castSign id c)).cCast = st.cCast ∧
+    (ccStateStep params pk hCA ctE st (.castSign id c)).cConf = st.cConf ∧
+    (ccStateStep params pk hCA ctE st (.castSign id c)).castSigs = st.castSigs ∧
+    (ccStateStep params pk hCA ctE st (.castSign id c)).confAuth = st.confAuth := by
+  simp only [ccStateStep]
+  split_ifs <;> exact ⟨rfl, rfl, rfl, rfl⟩
+
+private theorem ccStateStep_confirm_none
+    {Id Plain Code Ciphertext Digest SigPK SigSK Sig EncPK EncSK : Type} {m na nv : ℕ}
+    [DecidableEq Id] [DecidableEq Digest]
+    (params : ProtocolParams Id Plain Code Ciphertext Digest SigPK SigSK Sig EncPK EncSK m na nv)
+    (pk : Fin m → SigPK) (hCA : Id → Digest) (ctE : Id → Code → Ciphertext)
+    (st : CCState Id Ciphertext Sig m na) (id : Id) (ca : ZMod na)
+    (h : st.cCast id = none) :
+    ccStateStep params pk hCA ctE st (.confirm id ca) = st := by
+  simp [ccStateStep, h]
+
+private theorem ccStateStep_confirm_some
+    {Id Plain Code Ciphertext Digest SigPK SigSK Sig EncPK EncSK : Type} {m na nv : ℕ}
+    [DecidableEq Id] [DecidableEq Digest]
+    (params : ProtocolParams Id Plain Code Ciphertext Digest SigPK SigSK Sig EncPK EncSK m na nv)
+    (pk : Fin m → SigPK) (hCA : Id → Digest) (ctE : Id → Code → Ciphertext)
+    (st : CCState Id Ciphertext Sig m na) (id : Id) (ca : ZMod na) (e : Ciphertext)
+    (h : st.cCast id = some e) :
+    ccStateStep params pk hCA ctE st (.confirm id ca) =
+      if params.hash ca = hCA id then
+        { st with
+          cConf := Function.update st.cConf id (some e)
+          confAuth := Function.update st.confAuth id (some ca) }
+      else st := by
+  simp [ccStateStep, h]
+
+private theorem ccStateStep_comm_of_ne
+    {Id Plain Code Ciphertext Digest SigPK SigSK Sig EncPK EncSK : Type} {m na nv : ℕ}
+    [DecidableEq Id] [DecidableEq Digest]
+    (params : ProtocolParams Id Plain Code Ciphertext Digest SigPK SigSK Sig EncPK EncSK m na nv)
+    (pk : Fin m → SigPK) (hCA : Id → Digest) (ctE : Id → Code → Ciphertext)
+    (st : CCState Id Ciphertext Sig m na)
+    {a b : CCAction Id Code Sig m na} (hne : a.voter ≠ b.voter) :
+    ccStateStep params pk hCA ctE (ccStateStep params pk hCA ctE st a) b =
+      ccStateStep params pk hCA ctE (ccStateStep params pk hCA ctE st b) a := by
+  cases a with
+  | castSign id₁ c₁ =>
+    cases b with
+    | castSign id₂ c₂ =>
+      simp only [CCAction.voter] at hne
+      by_cases h1 : id₁ ∈ params.eligible ∧ id₁ ∉ st.cSync <;>
+        by_cases h2 : id₂ ∈ params.eligible ∧ id₂ ∉ st.cSync <;>
+        simp [ccStateStep, h1, h2, hne, hne.symm, Finset.insert_comm]
+    | castFinalize id₂ c₂ sigs₂ =>
+      simp only [CCAction.voter] at hne
+      by_cases h1 : id₁ ∈ params.eligible ∧ id₁ ∉ st.cSync <;>
+        by_cases h2 : id₂ ∈ params.eligible ∧ id₂ ∈ st.cSync ∧ st.cCast id₂ = none ∧
+          ∀ j : Fin m, params.sigScheme.verify (pk j) (id₂, ctE id₂ c₂) (sigs₂ j) = true <;>
+        simp [ccStateStep, h1, h2, hne.symm]
+    | confirm id₂ ca₂ =>
+      have hcs := (ccStateStep_castSign_fields params pk hCA ctE st id₁ c₁).1
+      cases hcast : st.cCast id₂ with
+      | none =>
+        rw [ccStateStep_confirm_none params pk hCA ctE _ id₂ ca₂ (hcs ▸ hcast),
+          ccStateStep_confirm_none params pk hCA ctE st id₂ ca₂ hcast]
+      | some e₂ =>
+        rw [ccStateStep_confirm_some params pk hCA ctE _ id₂ ca₂ e₂ (hcs ▸ hcast),
+          ccStateStep_confirm_some params pk hCA ctE st id₂ ca₂ e₂ hcast]
+        by_cases h1 : id₁ ∈ params.eligible ∧ id₁ ∉ st.cSync <;>
+          by_cases h2 : params.hash ca₂ = hCA id₂ <;>
+          simp [ccStateStep, h1, h2]
+  | castFinalize id₁ c₁ sigs₁ =>
+    cases b with
+    | castSign id₂ c₂ =>
+      simp only [CCAction.voter] at hne
+      by_cases h1 : id₁ ∈ params.eligible ∧ id₁ ∈ st.cSync ∧ st.cCast id₁ = none ∧
+          ∀ j : Fin m, params.sigScheme.verify (pk j) (id₁, ctE id₁ c₁) (sigs₁ j) = true <;>
+        by_cases h2 : id₂ ∈ params.eligible ∧ id₂ ∉ st.cSync <;>
+        simp [ccStateStep, h1, h2, hne]
+    | castFinalize id₂ c₂ sigs₂ =>
+      simp only [CCAction.voter] at hne
+      by_cases h1 : id₁ ∈ params.eligible ∧ id₁ ∈ st.cSync ∧ st.cCast id₁ = none ∧
+          ∀ j : Fin m, params.sigScheme.verify (pk j) (id₁, ctE id₁ c₁) (sigs₁ j) = true <;>
+        by_cases h2 : id₂ ∈ params.eligible ∧ id₂ ∈ st.cSync ∧ st.cCast id₂ = none ∧
+          ∀ j : Fin m, params.sigScheme.verify (pk j) (id₂, ctE id₂ c₂) (sigs₂ j) = true <;>
+        simp [ccStateStep, h1, h2, hne, hne.symm, Function.update_comm hne]
+    | confirm id₂ ca₂ =>
+      simp only [CCAction.voter] at hne
+      have hcf_cast :
+          (ccStateStep params pk hCA ctE st (.castFinalize id₁ c₁ sigs₁)).cCast id₂ =
+            st.cCast id₂ := by
+        simp only [ccStateStep]
+        split_ifs <;> simp [hne.symm]
+      cases hcast : st.cCast id₂ with
+      | none =>
+        rw [ccStateStep_confirm_none params pk hCA ctE _ id₂ ca₂ (hcf_cast ▸ hcast),
+          ccStateStep_confirm_none params pk hCA ctE st id₂ ca₂ hcast]
+      | some e₂ =>
+        rw [ccStateStep_confirm_some params pk hCA ctE _ id₂ ca₂ e₂ (hcf_cast ▸ hcast),
+          ccStateStep_confirm_some params pk hCA ctE st id₂ ca₂ e₂ hcast]
+        by_cases h1 : id₁ ∈ params.eligible ∧ id₁ ∈ st.cSync ∧ st.cCast id₁ = none ∧
+            ∀ j : Fin m, params.sigScheme.verify (pk j) (id₁, ctE id₁ c₁) (sigs₁ j) = true <;>
+          by_cases h2 : params.hash ca₂ = hCA id₂ <;>
+          simp [ccStateStep, h1, h2]
+  | confirm id₁ ca₁ =>
+    cases b with
+    | castSign id₂ c₂ =>
+      have hcs := (ccStateStep_castSign_fields params pk hCA ctE st id₂ c₂).1
+      cases hcast : st.cCast id₁ with
+      | none =>
+        rw [ccStateStep_confirm_none params pk hCA ctE st id₁ ca₁ hcast,
+          ccStateStep_confirm_none params pk hCA ctE _ id₁ ca₁ (hcs ▸ hcast)]
+      | some e₁ =>
+        rw [ccStateStep_confirm_some params pk hCA ctE st id₁ ca₁ e₁ hcast,
+          ccStateStep_confirm_some params pk hCA ctE _ id₁ ca₁ e₁ (hcs ▸ hcast)]
+        by_cases h1 : params.hash ca₁ = hCA id₁ <;>
+          by_cases h2 : id₂ ∈ params.eligible ∧ id₂ ∉ st.cSync <;>
+          simp [ccStateStep, h1, h2]
+    | castFinalize id₂ c₂ sigs₂ =>
+      simp only [CCAction.voter] at hne
+      have hcf_cast :
+          (ccStateStep params pk hCA ctE st (.castFinalize id₂ c₂ sigs₂)).cCast id₁ =
+            st.cCast id₁ := by
+        simp only [ccStateStep]
+        split_ifs <;> simp [hne]
+      cases hcast : st.cCast id₁ with
+      | none =>
+        rw [ccStateStep_confirm_none params pk hCA ctE st id₁ ca₁ hcast,
+          ccStateStep_confirm_none params pk hCA ctE _ id₁ ca₁ (hcf_cast ▸ hcast)]
+      | some e₁ =>
+        rw [ccStateStep_confirm_some params pk hCA ctE st id₁ ca₁ e₁ hcast,
+          ccStateStep_confirm_some params pk hCA ctE _ id₁ ca₁ e₁ (hcf_cast ▸ hcast)]
+        by_cases h1 : params.hash ca₁ = hCA id₁ <;>
+          by_cases h2 : id₂ ∈ params.eligible ∧ id₂ ∈ st.cSync ∧ st.cCast id₂ = none ∧
+            ∀ j : Fin m, params.sigScheme.verify (pk j) (id₂, ctE id₂ c₂) (sigs₂ j) = true <;>
+          simp [ccStateStep, h1, h2]
+    | confirm id₂ ca₂ =>
+      simp only [CCAction.voter] at hne
+      cases hcast1 : st.cCast id₁ with
+      | none =>
+        cases hcast2 : st.cCast id₂ with
+        | none =>
+          rw [ccStateStep_confirm_none params pk hCA ctE st id₁ ca₁ hcast1,
+            ccStateStep_confirm_none params pk hCA ctE st id₂ ca₂ hcast2,
+            ccStateStep_confirm_none params pk hCA ctE st id₁ ca₁ hcast1]
+        | some e₂ =>
+          rw [ccStateStep_confirm_none params pk hCA ctE st id₁ ca₁ hcast1,
+            ccStateStep_confirm_some params pk hCA ctE st id₂ ca₂ e₂ hcast2]
+          by_cases h2 : params.hash ca₂ = hCA id₂
+          · simp only [h2, ↓reduceIte]
+            rw [ccStateStep_confirm_none params pk hCA ctE _ id₁ ca₁ (by simpa using hcast1)]
+          · simp [h2, ccStateStep_confirm_none params pk hCA ctE st id₁ ca₁ hcast1]
+      | some e₁ =>
+        cases hcast2 : st.cCast id₂ with
+        | none =>
+          rw [ccStateStep_confirm_some params pk hCA ctE st id₁ ca₁ e₁ hcast1,
+            ccStateStep_confirm_none params pk hCA ctE st id₂ ca₂ hcast2]
+          by_cases h1 : params.hash ca₁ = hCA id₁
+          · simp only [h1, ↓reduceIte]
+            rw [ccStateStep_confirm_none params pk hCA ctE _ id₂ ca₂ (by simpa using hcast2),
+              ccStateStep_confirm_some params pk hCA ctE st id₁ ca₁ e₁ hcast1]
+            simp [h1]
+          · simp [h1, ccStateStep_confirm_none params pk hCA ctE st id₂ ca₂ hcast2,
+              ccStateStep_confirm_some params pk hCA ctE st id₁ ca₁ e₁ hcast1]
+        | some e₂ =>
+          rw [ccStateStep_confirm_some params pk hCA ctE st id₁ ca₁ e₁ hcast1,
+            ccStateStep_confirm_some params pk hCA ctE st id₂ ca₂ e₂ hcast2]
+          by_cases h1 : params.hash ca₁ = hCA id₁ <;>
+            by_cases h2 : params.hash ca₂ = hCA id₂
+          · simp only [h1, h2, ↓reduceIte]
+            rw [ccStateStep_confirm_some params pk hCA ctE _ id₂ ca₂ e₂ (by simpa using hcast2),
+              ccStateStep_confirm_some params pk hCA ctE _ id₁ ca₁ e₁ (by simpa using hcast1)]
+            simp [h1, h2, Function.update_comm hne]
+          · simp only [h1, h2, ↓reduceIte]
+            rw [ccStateStep_confirm_some params pk hCA ctE _ id₂ ca₂ e₂ (by simpa using hcast2),
+              ccStateStep_confirm_some params pk hCA ctE st id₁ ca₁ e₁ hcast1]
+            simp [h1, h2]
+          · simp only [h1, h2, ↓reduceIte]
+            rw [ccStateStep_confirm_some params pk hCA ctE st id₂ ca₂ e₂ hcast2,
+              ccStateStep_confirm_some params pk hCA ctE _ id₁ ca₁ e₁ (by simpa using hcast1)]
+            simp [h1, h2]
+          · simp only [h1, h2, ↓reduceIte]
+            rw [ccStateStep_confirm_some params pk hCA ctE st id₂ ca₂ e₂ hcast2,
+              ccStateStep_confirm_some params pk hCA ctE st id₁ ca₁ e₁ hcast1]
+            simp [h1, h2]
+
+private theorem list_filter_eq_cons {α : Type*} (p : α → Bool) :
+    ∀ (l : List α) {a : α} {t : List α},
+      l.filter p = a :: t →
+      ∃ pref suf, l = pref ++ a :: suf ∧ (∀ x ∈ pref, p x = false) ∧ t = suf.filter p
+  | [], _, _, h => by simp at h
+  | x :: xs, a, t, h => by
+    by_cases hx : p x = true
+    · simp only [List.filter_cons, hx, ↓reduceIte, List.cons.injEq] at h
+      rcases h with ⟨rfl, rfl⟩
+      exact ⟨[], xs, rfl, fun _ hmem => by simp at hmem, rfl⟩
+    · have hxf : p x = false := Bool.eq_false_iff.mpr hx
+      simp only [List.filter_cons, hxf, Bool.false_eq_true, ↓reduceIte] at h
+      obtain ⟨pref, suf, rfl, hpref, ht⟩ := list_filter_eq_cons p xs h
+      refine ⟨x :: pref, suf, rfl, ?_, ht⟩
+      intro y hy
+      rcases List.mem_cons.mp hy with rfl | hy'
+      · exact hxf
+      · exact hpref y hy'
+
+private theorem ccRunTrace_append_cons_comm
+    {Id Plain Code Ciphertext Digest SigPK SigSK Sig EncPK EncSK : Type} {m na nv : ℕ}
+    [DecidableEq Id] [DecidableEq Digest]
+    (params : ProtocolParams Id Plain Code Ciphertext Digest SigPK SigSK Sig EncPK EncSK m na nv)
+    (pk : Fin m → SigPK) (hCA : Id → Digest) (ctE : Id → Code → Ciphertext)
+    (st : CCState Id Ciphertext Sig m na)
+    (pref suf : List (CCAction Id Code Sig m na)) (a : CCAction Id Code Sig m na)
+    (hne : ∀ x ∈ pref, x.voter ≠ a.voter) :
+    ccRunTrace params pk hCA ctE st (pref ++ a :: suf) =
+      ccRunTrace params pk hCA ctE (ccStateStep params pk hCA ctE st a) (pref ++ suf) := by
+  induction pref generalizing st with
+  | nil => rfl
+  | cons x xs ih =>
+    simp only [List.cons_append, ccRunTrace, List.foldl_cons] at ih ⊢
+    have hxne : x.voter ≠ a.voter := hne x (by simp)
+    rw [← ccStateStep_comm_of_ne params pk hCA ctE st hxne]
+    exact ih (ccStateStep params pk hCA ctE st x) fun y hy => hne y (by simp [hy])
+
+private theorem ccRunTrace_eq_of_filter_voter_eq
+    {Id Plain Code Ciphertext Digest SigPK SigSK Sig EncPK EncSK : Type} {m na nv : ℕ}
+    [DecidableEq Id] [DecidableEq Digest]
+    (params : ProtocolParams Id Plain Code Ciphertext Digest SigPK SigSK Sig EncPK EncSK m na nv)
+    (pk : Fin m → SigPK) (hCA : Id → Digest) (ctE : Id → Code → Ciphertext) :
+    ∀ (trace₁ : List (CCAction Id Code Sig m na))
+      (st : CCState Id Ciphertext Sig m na)
+      (trace₂ : List (CCAction Id Code Sig m na)),
+      (∀ id : Id,
+        trace₁.filter (fun a => decide (a.voter = id)) =
+          trace₂.filter (fun a => decide (a.voter = id))) →
+      ccRunTrace params pk hCA ctE st trace₁ = ccRunTrace params pk hCA ctE st trace₂
+  | [], st, [], _ => rfl
+  | [], st, b :: bs, h => by
+    have hb := h b.voter
+    simp at hb
+  | a :: rest₁, st, trace₂, h => by
+    have ha := h a.voter
+    simp only [List.filter_cons, decide_true, ↓reduceIte] at ha
+    obtain ⟨pref, suf, rfl, hpref, hsuf⟩ :=
+      list_filter_eq_cons (fun x => decide (x.voter = a.voter)) trace₂ ha.symm
+    have hrest : ∀ id : Id,
+        rest₁.filter (fun x => decide (x.voter = id)) =
+          (pref ++ suf).filter (fun x => decide (x.voter = id)) := by
+      intro id
+      by_cases hid : a.voter = id
+      · subst hid
+        have hprefEmpty : pref.filter (fun x => decide (x.voter = a.voter)) = [] := by
+          rw [List.filter_eq_nil_iff]
+          intro x hx
+          simp [hpref x hx]
+        rw [List.filter_append, hprefEmpty, List.nil_append]
+        exact hsuf
+      · have hid' := h id
+        have hne1 : decide (a.voter = id) = false := decide_eq_false hid
+        simp only [List.filter_cons, hne1, Bool.false_eq_true, ↓reduceIte,
+          List.filter_append] at hid' ⊢
+        exact hid'
+    rw [ccRunTrace_append_cons_comm params pk hCA ctE st pref suf a
+      (fun x hx => by simpa using hpref x hx)]
+    simpa [ccRunTrace] using
+      ccRunTrace_eq_of_filter_voter_eq params pk hCA ctE rest₁
+        (ccStateStep params pk hCA ctE st a) (pref ++ suf) hrest
+
+/-- **Honest CC state agreement (`main.tex:541`)**: two honest control components starting from
+`CCState.empty` with (possibly distinct) private signing keys `sk₁, sk₂` and private partial
+ballots `pb₁, pb₂`, executing Protocols 2 and 3 (`ccExecTrace`) on traces `trace₁, trace₂` that
+preserve per-voter action order (allowing arbitrary interleaving across distinct voters), reach the
+exact same `cSync`, `cCast`, and `cConf` (indeed, identical `CCState`). -/
 theorem ccState_agreement_of_trace
     {Id Plain Code Ciphertext Digest SigPK SigSK Sig EncPK EncSK : Type} {m na nv : ℕ}
     [DecidableEq Id] [DecidableEq Digest]
     (params : ProtocolParams Id Plain Code Ciphertext Digest SigPK SigSK Sig EncPK EncSK m na nv)
     (pk : Fin m → SigPK) (hCA : Id → Digest) (ctE : Id → Code → Ciphertext)
-    (st₁ st₂ : CCState Id Ciphertext Sig m na) (hst : st₁ = st₂)
-    (trace : List (CCAction Id Code Sig m na)) :
-    (ccRunTrace params pk hCA ctE st₁ trace).cConf =
-      (ccRunTrace params pk hCA ctE st₂ trace).cConf := by
-  rw [hst]
+    (sk₁ sk₂ : SigSK) (pb₁ pb₂ : Id → PartialBallot Code na nv)
+    (trace₁ trace₂ : List (CCAction Id Code Sig m na))
+    (hOrder : ∀ id : Id,
+      trace₁.filter (fun a => decide (a.voter = id)) =
+        trace₂.filter (fun a => decide (a.voter = id))) :
+    let st₁ := ccExecTrace params pk hCA ctE sk₁ pb₁ (CCState.empty Id Ciphertext Sig m na) trace₁
+    let st₂ := ccExecTrace params pk hCA ctE sk₂ pb₂ (CCState.empty Id Ciphertext Sig m na) trace₂
+    st₁ = st₂ ∧ st₁.cSync = st₂.cSync ∧ st₁.cCast = st₂.cCast ∧ st₁.cConf = st₂.cConf := by
+  have heq :
+      ccExecTrace params pk hCA ctE sk₁ pb₁ (CCState.empty Id Ciphertext Sig m na) trace₁ =
+        ccExecTrace params pk hCA ctE sk₂ pb₂ (CCState.empty Id Ciphertext Sig m na) trace₂ := by
+    rw [ccExecTrace_eq_ccRunTrace, ccExecTrace_eq_ccRunTrace]
+    exact ccRunTrace_eq_of_filter_voter_eq params pk hCA ctE trace₁
+      (CCState.empty Id Ciphertext Sig m na) trace₂ hOrder
+  exact ⟨heq, congrArg CCState.cSync heq, congrArg CCState.cCast heq, congrArg CCState.cConf heq⟩
 
 /-- Every confirmed entry `(id, e)` in an honest control component satisfying `ValidInv` yields a
 `ValidTallyProof` via `extractProof`, hence satisfies `InVotesAgreForVoter` and `InVotesAgre`. -/

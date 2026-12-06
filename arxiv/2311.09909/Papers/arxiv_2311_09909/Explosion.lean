@@ -51,7 +51,7 @@ dynamics satisfying the inviscid Burgers equation in planar, cylindrical and sph
 - Verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2311_09909
 
@@ -59,6 +59,7 @@ namespace Papers.arxiv_2311_09909
 
 /-- Total mass engulfed behind the shock front `X(t)` at time `t`:
 `\int_0^{X(t)} \rho(t, x) k_j x^j \, \mathrm{d}x`. -/
+@[expose]
 noncomputable def engulfedMass (g : Geometry) (ρ : ℝ → ℝ → ℝ) (X : ℝ → ℝ) (t : ℝ) : ℝ :=
   ∫ x in (0 : ℝ)..(X t), ρ t x * g.solidAngleFactor * x ^ g.dimIndex
 
@@ -73,6 +74,7 @@ lemma engulfedMass_apply (g : Geometry) (ρ : ℝ → ℝ → ℝ) (X : ℝ → 
 
 /-- Dimensionless similarity mass integral
 `I_j = \int_0^1 \phi(\zeta) k_j \zeta^j \, \mathrm{d}\zeta`. -/
+@[expose]
 noncomputable def similarityMassIntegral (g : Geometry) (φ : ℝ → ℝ) : ℝ :=
   ∫ ζ in (0 : ℝ)..(1 : ℝ), φ ζ * g.solidAngleFactor * ζ ^ g.dimIndex
 
@@ -198,6 +200,7 @@ theorem engulfedMass_eq_mul_similarityMassIntegral {g : Geometry} {B m : ℝ} {X
 
 /-- Similarity shock-growth exponent `N = 1 / (1 - \theta) = 1 / (2 + j)` for point/line/plane
 explosions. -/
+@[expose]
 noncomputable def explosionExponent (g : Geometry) : ℝ := 1 / (2 + (g.dimIndex : ℝ))
 
 lemma explosionExponent_def : explosionExponent = fun g ↦ 1 / (2 + (g.dimIndex : ℝ)) := rfl
@@ -226,6 +229,7 @@ lemma explosionExponent_spherical : explosionExponent .spherical = 1 / 4 := by
 
 /-- Self-similar explosion shock trajectory
 `X(t) = (B (2 + j))^{1 / (2 + j)} t^{1 / (2 + j)}`. -/
+@[expose]
 noncomputable def explosionShockTrajectory (g : Geometry) (B t : ℝ) : ℝ :=
   powerLawShockTrajectory ((B * (2 + (g.dimIndex : ℝ))) ^ (1 / (2 + (g.dimIndex : ℝ))))
     (1 / (2 + (g.dimIndex : ℝ))) t
@@ -309,6 +313,7 @@ theorem shockDecayCoeff_explosionShockTrajectory {g : Geometry} {B t : ℝ} (hB 
 
 /-- Rankine–Hugoniot shock speed `([q(\rho)]_0^s) / ([\rho]_0^s)` for Burgers flux
 `q(\rho) = \rho^2 / 2` (reusing `TauCeti.PDE.rankineHugoniotSpeed`). -/
+@[expose]
 noncomputable def rankineHugoniotSpeed (ρ₀ ρs : ℝ) : ℝ :=
   TauCeti.PDE.rankineHugoniotSpeed TauCeti.PDE.burgersFlux ρ₀ ρs
 
@@ -344,7 +349,7 @@ theorem boundary_eq_two_of_rankineHugoniot {X φ : ℝ → ℝ} {t : ℝ}
   exact mul_left_cancel₀ hdX h1
 
 /-- Linear self-similar explosion profile `\phi(\zeta) = 2\zeta`. -/
-def explosionProfile (ζ : ℝ) : ℝ := 2 * ζ
+@[expose] def explosionProfile (ζ : ℝ) : ℝ := 2 * ζ
 
 lemma explosionProfile_def : explosionProfile = fun ζ ↦ 2 * ζ := rfl
 
@@ -361,7 +366,7 @@ theorem explosionProfile_isSimilarityODE (g : Geometry) {ζ : ℝ} (hζ : ζ ≠
   have hd : HasDerivAt explosionProfile 2 ζ := by
     have h2 : HasDerivAt (fun x : ℝ ↦ 2 * x) (2 * 1) ζ := (hasDerivAt_id ζ).const_mul 2
     simpa [explosionProfile_def] using h2
-  rw [isSimilarityODE_def, hd.deriv, similarityODE_rhs_apply, explosionProfile_apply]
+  rw [isSimilarityODE_def, hd.deriv, similarityODERhs_apply, explosionProfile_apply]
   have hsub : 2 * ζ - ζ ≠ 0 := by
     have : 2 * ζ - ζ = ζ := by ring
     rwa [this]
@@ -415,7 +420,7 @@ lemma similarityMassIntegral_explosionProfile_spherical :
 
 /-- Shock-speed scale constant `B = m / I_j = m (j + 2) / (2 k_j)` determined by the released
 mass `m`. -/
-noncomputable def explosionScaleB (g : Geometry) (m : ℝ) : ℝ :=
+@[expose] noncomputable def explosionScaleB (g : Geometry) (m : ℝ) : ℝ :=
   m / (2 * g.solidAngleFactor / ((g.dimIndex : ℝ) + 2))
 
 lemma explosionScaleB_def :
@@ -566,6 +571,7 @@ theorem isBurgersFickettSolution_explosion {g : Geometry} {B t x : ℝ}
 
 /-- Interior characteristic curve `x_c(t) = x₀ (t / t₀)^{2 / (2 + j)}` passing through
 `(t₀, x₀)`. -/
+@[expose]
 noncomputable def explosionCharacteristic (g : Geometry) (x₀ t₀ t : ℝ) : ℝ :=
   x₀ * (t / t₀) ^ (2 / (2 + (g.dimIndex : ℝ)))
 
@@ -631,6 +637,7 @@ theorem similarityCoord_explosionCharacteristic {g : Geometry} {B x₀ t₀ t : 
 
 /-- Finite catch-up time `t_shock = t₀ (X(t₀) / x₀)^{2 + j}` at which an interior characteristic
 through `(t₀, x₀)` overtakes the lead shock. -/
+@[expose]
 noncomputable def explosionCatchUpTime (g : Geometry) (B x₀ t₀ : ℝ) : ℝ :=
   t₀ * (explosionShockTrajectory g B t₀ / x₀) ^ (2 + (g.dimIndex : ℝ))
 

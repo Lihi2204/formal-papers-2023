@@ -39,35 +39,43 @@ the Floquet variational and symmetry results from Flynn, Tsachouridis, and Amann
    antiperiodic pairs, and mirror pairs.
 4. **`±xcen` parity laws**: ridge-regression parity `rcRidgeSolution_flip_eq` giving
    `readoutLinear W⁻ = readoutLinear W⁺` and `readoutSquare W⁻ = -readoutSquare W⁺`, open-loop
-   `π`-shift transient bounds, steady-state periodic anti-synchronization, and seeing-double parity.
+   `π`-shift transient bounds, steady-state periodic anti-synchronization (both under
+   fading-memory / single-time matching for arbitrary `M`, and unconditionally under
+   `‖M‖_{op,2} < 1`), and seeing-double parity.
 
 ## Source correspondence (`MAIN_rev2_2.tex`)
 
-* `\label{sssec:SD_Floq_anal}`, Eq. (16): `closedLoopJacobian`,
+* Sec. V.A.4 (lines 704–727), Eq. (16): `closedLoopJacobian`,
   `hasFDerivAt_closedLoopField`, `closedLoopMonodromy`, `closedLoopMonodromyAt`,
   `hasDerivAt_closedLoopMonodromy`, `det_closedLoopMonodromy`, `charpoly_closedLoopMonodromyAt`,
   `exists_unit_floquetMultiplier_of_periodic`, `exists_unit_floquetMultiplier_closedLoopFlow`.
-* `\label{ssec:SD_symm}`, Eqs. (B1)–(B3): `openLoopField_neg`, `openLoopTrajectory_neg`,
+* Appendix B.1 (lines 950–982), Eqs. (B1)–(B3): `openLoopField_neg`, `openLoopTrajectory_neg`,
   `closedLoopField_neg_of_readoutSquare_eq_zero`, `closedLoopFlow_neg_of_readoutSquare_eq_zero`,
   `isAttractingSet_neg_image_closedLoopFlow`, `basinOfAttraction_neg_image_closedLoopFlow`,
   `blockFlipMatrix`, `readoutSquare_rcRidgeSolution_eq_zero_of_perm_anti`,
   `readoutSquare_rcReadoutMatrix_eq_zero_of_antiperiodic`,
   `readoutSquare_rcRidgeSolution_append_eq_zero_of_self_antiperiodic`,
   `readoutSquare_rcRidgeSolution_append_eq_zero_of_mirror_pair`.
-* `\label{sssec:W1W2pmxcen}`, Eqs. (B4)–(B9):
+* Appendix B.3 (lines 1030–1060), Eqs. (B4)–(B9):
   `rcRidgeSolution_flip_eq`, `readoutLinear_flip_eq`, `readoutSquare_flip_eq`,
-  `norm_openLoopTrajectory_add_shift_neg_le`, `periodic_openLoop_neg_shift_eq_of_opNorm_lt_one`,
+  `norm_openLoopTrajectory_add_shift_neg_le`, `periodic_openLoop_neg_shift_eq_of_tendsto`,
+  `periodic_openLoop_neg_shift_eq_of_at`, `periodic_openLoop_neg_shift_eq_of_opNorm_lt_one`,
   `readoutLinear_seeingDouble_neg_xcen_eq`, `readoutSquare_seeingDouble_neg_xcen_eq`,
   `readoutLinear_seeingDouble_uniform_sample_eq`, `readoutSquare_seeingDouble_uniform_sample_eq`.
 
 ## Formalization notes
 
-* `\label{ssec:SD_symm}`, Eq. (B3) (`\label{eq:rpmCA}` in `MAIN_rev2_2.tex`, `arXiv:2305.05799`):
+* Appendix B.1 (lines 970–979), Eq. (B3) in `MAIN_rev2_2.tex` (`arXiv:2305.05799`):
   The text states at equal times `t` that `u_{(C_A^-)}(t) = -u_{(C_A)}(t)` and
   `r_{(C_A^-)}(t) = -r_{(C_A)}(t)`. This negation requires a `π`-shift `t + π`, and open-loop
-  trajectories from `r(0) = 0` satisfy `r⁻(t + π) + r⁺(t) → 0` exponentially only in the
-  contracting steady-state limit (`norm_openLoopTrajectory_add_shift_neg_le`).
-* `\label{sssec:W1W2pmxcen}`, Eqs. (B4)–(B9):
+  trajectories from `r(0) = 0` satisfy `r⁻(t + π) + r⁺(t) → 0` exponentially in the contracting
+  steady-state limit (`norm_openLoopTrajectory_add_shift_neg_le`). Note that for general
+  non-normal `M`, `M.realSpectralRadius < 1` does not imply `‖M‖_{op,2} < 1` or global periodic
+  uniqueness (see `ProjectedBasins.lean`), whereas `‖M‖_{op,2} < 1` (or `M.IsSymm` with
+  `M.realSpectralRadius < 1`, in `ProjectedBasins.lean`) is sufficient, and
+  `periodic_openLoop_neg_shift_eq_of_tendsto` / `periodic_openLoop_neg_shift_eq_of_at` cover
+  arbitrary `M` (including `ρ > 1`) under fading-memory synchronization or single-time matching.
+* Appendix B.3 (lines 1030–1060), Eqs. (B4)–(B9):
   The text equates `Y_{x_cen} = -Y_{-x_cen}` and `r_{(C_A)}(t) = -r_{(C_A^-)}(t)` at equal sample
   times `t` and infers the readout-block laws from a pointwise trajectory identity. Pairing holds
   up to a `π` shift (and sample permutation `σ`) after transient decay, and pointwise equality
@@ -75,7 +83,7 @@ the Floquet variational and symmetry results from Flynn, Tsachouridis, and Amann
   ridge regression (`rcRidgeSolution_flip_eq`) proves both parity laws directly for all `β > 0`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2305_05799
 
@@ -104,14 +112,14 @@ lemma closedLoopJacobian_def (r : EuclideanSpace ℝ (Fin N)) :
     closedLoopJacobian γ σ M Win Wout r = Matrix.of fun i j ↦ γ * (-(if i = j then (1 : ℝ) else 0) +
       (1 / Real.cosh ((M.toEuclideanLin r) i + σ * (Win.toEuclideanLin (psiHat Wout r)) i) ^ 2) *
         (M i j + σ * ∑ d : Fin D,
-          Win i d * (readoutLinear Wout d j + 2 * r j * readoutSquare Wout d j))) := rfl
+          Win i d * (readoutLinear Wout d j + 2 * r j * readoutSquare Wout d j))) := by rfl
 
 /-- Entrywise evaluation of `closedLoopJacobian`. -/
 @[simp] lemma closedLoopJacobian_apply (r : EuclideanSpace ℝ (Fin N)) (i j : Fin N) :
     closedLoopJacobian γ σ M Win Wout r i j = γ * (-(if i = j then (1 : ℝ) else 0) +
       (1 / Real.cosh ((M.toEuclideanLin r) i + σ * (Win.toEuclideanLin (psiHat Wout r)) i) ^ 2) *
         (M i j + σ * ∑ d : Fin D,
-          Win i d * (readoutLinear Wout d j + 2 * r j * readoutSquare Wout d j))) := rfl
+          Win i d * (readoutLinear Wout d j + 2 * r j * readoutSquare Wout d j))) := by rfl
 
 /-- Continuity of `r ↦ closedLoopJacobian γ σ M Win Wout r`. -/
 theorem continuous_closedLoopJacobian : Continuous (closedLoopJacobian γ σ M Win Wout) := by
@@ -233,6 +241,10 @@ theorem hasFDerivAt_closedLoopField (r : EuclideanSpace ℝ (Fin N)) :
     have htanh := (Real.hasDerivAt_tanh ((M.toEuclideanLin r) i +
       σ * (Win.toEuclideanLin (psiHat Wout r)) i)).comp_hasFDerivAt r (hM.add (hW.const_mul σ))
     exact (((coordProj i).hasFDerivAt (x := r)).neg.add htanh).const_mul γ
+  rw [show closedLoopField γ σ M Win Wout =
+      ((EuclideanSpace.equiv (Fin N) ℝ).symm : (Fin N → ℝ) → EuclideanSpace ℝ (Fin N)) ∘
+        fun x i ↦ γ * (-x i + Real.tanh ((M.toEuclideanLin x) i +
+          σ * (Win.toEuclideanLin (psiHat Wout x)) i)) by funext x; rw [closedLoopField_def]; rfl]
   refine ((EuclideanSpace.equiv (Fin N) ℝ).symm.toContinuousLinearMap.hasFDerivAt.comp r
     hpi).congr_fderiv ?_
   ext h i
@@ -283,7 +295,7 @@ noncomputable def closedLoopMonodromy (r_orbit : ℝ → EuclideanSpace ℝ (Fin
 /-- Definitional equality for `closedLoopMonodromy`. -/
 lemma closedLoopMonodromy_def (r_orbit : ℝ → EuclideanSpace ℝ (Fin N)) (T : ℝ) :
     closedLoopMonodromy γ σ M Win Wout r_orbit T =
-      TauCeti.dysonSeriesLeft (fun t ↦ closedLoopJacobian γ σ M Win Wout (r_orbit t)) T := rfl
+      TauCeti.dysonSeriesLeft (fun t ↦ closedLoopJacobian γ σ M Win Wout (r_orbit t)) T := by rfl
 
 /-- At `T = 0`, `closedLoopMonodromy` equals `1`. -/
 @[simp] lemma closedLoopMonodromy_zero (r_orbit : ℝ → EuclideanSpace ℝ (Fin N)) :
@@ -297,7 +309,7 @@ noncomputable def closedLoopMonodromyAt (r_orbit : ℝ → EuclideanSpace ℝ (F
 /-- Definitional equality for `closedLoopMonodromyAt`. -/
 lemma closedLoopMonodromyAt_def (r_orbit : ℝ → EuclideanSpace ℝ (Fin N)) (T t₀ : ℝ) :
     closedLoopMonodromyAt γ σ M Win Wout r_orbit T t₀ =
-      TauCeti.monodromyOp (fun t ↦ closedLoopJacobian γ σ M Win Wout (r_orbit t)) T t₀ := rfl
+      TauCeti.monodromyOp (fun t ↦ closedLoopJacobian γ σ M Win Wout (r_orbit t)) T t₀ := by rfl
 
 /-- Anchoring `closedLoopMonodromyAt` at `t₀ = 0` recovers `closedLoopMonodromy`. -/
 @[simp] lemma closedLoopMonodromyAt_zero_right (r_orbit : ℝ → EuclideanSpace ℝ (Fin N)) (T : ℝ) :
@@ -800,7 +812,7 @@ include hγ h2 hr₀ ht
 /-- Forward mirror symmetry of `closedLoopTrajectory` on `unitCube N`. -/
 theorem closedLoopTrajectory_neg_of_readoutSquare_eq_zero :
     closedLoopTrajectory γ σ M Win Wout (-r₀) t = -closedLoopTrajectory γ σ M Win Wout r₀ t := by
-  have hr₀_neg : -r₀ ∈ unitCube N := fun i ↦ by simpa using hr₀ i
+  have hr₀_neg : -r₀ ∈ unitCube N := mem_unitCube.mpr fun i ↦ by simpa using mem_unitCube.mp hr₀ i
   rw [← closedLoopFlow_eq_closedLoopTrajectory hγ σ M Win Wout hr₀_neg ht,
     ← closedLoopFlow_eq_closedLoopTrajectory hγ σ M Win Wout hr₀ ht,
     closedLoopFlow_neg_of_readoutSquare_eq_zero γ σ M Win h2 r₀ t]
@@ -820,7 +832,7 @@ def blockFlipMatrix (N : ℕ) : Matrix (Fin N ⊕ Fin N) (Fin N ⊕ Fin N) ℝ :
 
 /-- Definitional equality for `blockFlipMatrix`. -/
 lemma blockFlipMatrix_def (N : ℕ) :
-    blockFlipMatrix N = Matrix.diagonal (Sum.elim (fun _ ↦ (-1 : ℝ)) (fun _ ↦ 1)) := rfl
+    blockFlipMatrix N = Matrix.diagonal (Sum.elim (fun _ ↦ (-1 : ℝ)) (fun _ ↦ 1)) := by rfl
 
 /-- Entrywise evaluation of `blockFlipMatrix`. -/
 @[simp] lemma blockFlipMatrix_apply (N : ℕ) (s t : Fin N ⊕ Fin N) :
@@ -1090,8 +1102,9 @@ theorem readoutSquare_rcReadoutMatrix_eq_zero_of_antiperiodic {m D N : ℕ}
     (r : Fin (2 * m) → EuclideanSpace ℝ (Fin N)) (u : Fin (2 * m) → EuclideanSpace ℝ (Fin D))
     (hr : ∀ k : Fin (2 * m), r (halfShiftPerm m k) = -r k)
     (hu : ∀ k : Fin (2 * m), u (halfShiftPerm m k) = -u k) {β : ℝ} (hβ : 0 < β) :
-    readoutSquare (rcReadoutMatrix r u β) = 0 :=
-  readoutSquare_rcRidgeSolution_eq_zero_of_perm_anti (halfShiftPerm m)
+    readoutSquare (rcReadoutMatrix r u β) = 0 := by
+  rw [rcReadoutMatrix_def]
+  exact readoutSquare_rcRidgeSolution_eq_zero_of_perm_anti (halfShiftPerm m)
     (fun k ↦ by simp [hr k, qFeature_neg_eq_toEuclideanLin]) hu hβ
 
 /-- Variant of `readoutSquare_rcReadoutMatrix_eq_zero_of_antiperiodic` using `k + ⟨m, _⟩`. -/
@@ -1279,6 +1292,41 @@ theorem tendsto_norm_openLoopTrajectory_add_shift_neg_zero {N D : ℕ} {γ : ℝ
     ((eventually_ge_atTop (0 : ℝ)).mono fun t ht ↦
       norm_openLoopTrajectory_add_shift_neg_le hγ σ M Win hp hm c hu_shift ht)
 
+/-- Steady-state periodic anti-synchronization `r⁻ (t + c) = -r⁺ t` for arbitrary `M`
+(including `ρ(M) > 1`) under fading-memory synchronization `‖r⁻(t + c) + r⁺(t)‖ → 0`. -/
+theorem periodic_openLoop_neg_shift_eq_of_tendsto {N : ℕ} {c T : ℝ} (hT : 0 < T)
+    {r_pos r_neg : ℝ → EuclideanSpace ℝ (Fin N)}
+    (hp_pos : Function.Periodic r_pos T) (hp_neg : Function.Periodic r_neg T)
+    (htend : Tendsto (fun t : ℝ ↦ ‖r_neg (t + c) + r_pos t‖) atTop (𝓝 0)) (t : ℝ) :
+    r_neg (t + c) = -r_pos t := by
+  have hseq := htend.comp
+    (tendsto_atTop_add_const_left atTop t (tendsto_natCast_atTop_atTop.atTop_mul_const hT))
+  have hconst : (fun n : ℕ ↦ ‖r_neg (t + (n : ℝ) * T + c) + r_pos (t + (n : ℝ) * T)‖) =
+      fun _ ↦ ‖r_neg (t + c) + r_pos t‖ := by
+    ext n; rw [show t + (n : ℝ) * T + c = (t + c) + (n : ℝ) * T by ring, ← nsmul_eq_mul,
+      hp_neg.nsmul n (t + c), hp_pos.nsmul n t]
+  rw [Function.comp_def, hconst] at hseq
+  exact eq_neg_of_add_eq_zero_left (norm_eq_zero.mp (tendsto_const_nhds_iff.mp hseq))
+
+/-- Steady-state periodic anti-synchronization `r⁻ (t + c) = -r⁺ t` for arbitrary `M` when
+`r⁻ (t₀ + c) = -r⁺ t₀` holds at a single time `t₀`. -/
+theorem periodic_openLoop_neg_shift_eq_of_at {N D : ℕ} (γ σ : ℝ)
+    (M : Matrix (Fin N) (Fin N) ℝ) (Win : Matrix (Fin N) (Fin D) ℝ)
+    {u_pos u_neg : ℝ → EuclideanSpace ℝ (Fin D)} (hp : Continuous u_pos)
+    (c : ℝ) (hu_shift : ∀ t : ℝ, u_neg (t + c) = -u_pos t)
+    {r_pos r_neg : ℝ → EuclideanSpace ℝ (Fin N)}
+    (hr_pos : ∀ t : ℝ, HasDerivAt r_pos (openLoopField γ σ M Win u_pos t (r_pos t)) t)
+    (hr_neg : ∀ t : ℝ, HasDerivAt r_neg (openLoopField γ σ M Win u_neg t (r_neg t)) t)
+    {t₀ : ℝ} (ht₀ : r_neg (t₀ + c) = -r_pos t₀) (t : ℝ) :
+    r_neg (t + c) = -r_pos t := by
+  let r' : ℝ → EuclideanSpace ℝ (Fin N) := fun s ↦ -r_neg (s + c)
+  have h1 := ODE.eq_nonautFlowGlobal_of_hasDerivAt (continuous_uncurry_openLoopField γ σ M Win hp)
+    (lipschitz_openLoopField γ σ M Win u_pos) (t₀ := t₀) (x₀ := r_pos t₀) rfl hr_pos t
+  have h2 := ODE.eq_nonautFlowGlobal_of_hasDerivAt (continuous_uncurry_openLoopField γ σ M Win hp)
+    (lipschitz_openLoopField γ σ M Win u_pos) (t₀ := t₀) (x₀ := r_pos t₀) (γ := r')
+    (by simp [r', ht₀]) (hasDerivAt_neg_shift_openLoopField γ σ M Win c hu_shift hr_neg) t
+  exact neg_eq_iff_eq_neg.mp (by simpa [r'] using h2.trans h1.symm)
+
 /-- Steady-state periodic anti-synchronization `r⁻ (t + c) = -r⁺ t` for `γ > 0`,
 `‖M‖_{op,2} < 1`. -/
 theorem periodic_openLoop_neg_shift_eq_of_opNorm_lt_one {N D : ℕ} {γ : ℝ} (hγ : 0 < γ) (σ : ℝ)
@@ -1324,14 +1372,16 @@ include r_pos r_neg u_pos u_neg σ hr hu hβ
 /-- Single-orbit `±xcen` parity for `readoutLinear (rcReadoutMatrix r u β)`. -/
 theorem readoutLinear_rcReadoutMatrix_flip_eq :
     readoutLinear (rcReadoutMatrix r_neg u_neg β) =
-      readoutLinear (rcReadoutMatrix r_pos u_pos β) :=
-  readoutLinear_flip_eq σ (fun k ↦ by simp [hr k, qFeature_neg_eq_toEuclideanLin]) hu hβ
+      readoutLinear (rcReadoutMatrix r_pos u_pos β) := by
+  rw [rcReadoutMatrix_def, rcReadoutMatrix_def]
+  exact readoutLinear_flip_eq σ (fun k ↦ by simp [hr k, qFeature_neg_eq_toEuclideanLin]) hu hβ
 
 /-- Single-orbit `±xcen` parity for `readoutSquare (rcReadoutMatrix r u β)`. -/
 theorem readoutSquare_rcReadoutMatrix_flip_eq :
     readoutSquare (rcReadoutMatrix r_neg u_neg β) =
-      -readoutSquare (rcReadoutMatrix r_pos u_pos β) :=
-  readoutSquare_flip_eq σ (fun k ↦ by simp [hr k, qFeature_neg_eq_toEuclideanLin]) hu hβ
+      -readoutSquare (rcReadoutMatrix r_pos u_pos β) := by
+  rw [rcReadoutMatrix_def, rcReadoutMatrix_def]
+  exact readoutSquare_flip_eq σ (fun k ↦ by simp [hr k, qFeature_neg_eq_toEuclideanLin]) hu hβ
 
 end SingleOrbitFlip
 
@@ -1399,7 +1449,6 @@ private lemma periodic_neg_sample_halfShift {E : Type*} [Neg E] {m : ℕ} (hm : 
     rw [← hf_per, heq]; exact hf_shift _
 
 section UniformSampleParity
-
 variable {m D N : ℕ} (hm : 0 < m) (t₀ : ℝ)
   {rA_pos rA_neg rB_pos rB_neg : ℝ → EuclideanSpace ℝ (Fin N)}
   {uA_pos uA_neg uB_pos uB_neg : ℝ → EuclideanSpace ℝ (Fin D)}
@@ -1444,9 +1493,6 @@ theorem readoutSquare_seeingDouble_uniform_sample_eq :
     (periodic_neg_sample_halfShift hm t₀ huA_per huA_shift)
     (periodic_neg_sample_halfShift hm t₀ hrB_per hrB_shift)
     (periodic_neg_sample_halfShift hm t₀ huB_per huB_shift) hβ
-
 end UniformSampleParity
-
 end PlusMinusXcenParity
-
 end Papers.arxiv_2305_05799

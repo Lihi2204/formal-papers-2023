@@ -29,15 +29,15 @@ and concrete uniformly linearly independent step sequences for `arXiv:2301.11678
 
 ## Main declarations
 
-- `Papers.«arxiv-2301.11678».IsUniformlyLinearlyIndependent`,
-  `Papers.«arxiv-2301.11678».isUniformlyLinearlyIndependent_toEuclideanLin_iff`,
-  `Papers.«arxiv-2301.11678».isUniformlyLinearlyIndependent_iff_windowMatProd_contraction`.
-- `Papers.«arxiv-2301.11678».tendsto_l2CondNumber_inv_mul`,
-  `Papers.«arxiv-2301.11678».summable_l2CondNumber_sub_one`,
-  `Papers.«arxiv-2301.11678».norm_windowMatProd_conjStepProj_le_exp`,
-  `Papers.«arxiv-2301.11678».cyclicBasisSteps`,
-  `Papers.«arxiv-2301.11678».cyclicBasisIterates`,
-  `Papers.«arxiv-2301.11678».isUniformlyLinearlyIndependent_cyclicBasisSteps`.
+- `Papers.arxiv_2301_11678.IsUniformlyLinearlyIndependent`,
+  `Papers.arxiv_2301_11678.isUniformlyLinearlyIndependent_toEuclideanLin_iff`,
+  `Papers.arxiv_2301_11678.isUniformlyLinearlyIndependent_iff_windowMatProd_contraction`.
+- `Papers.arxiv_2301_11678.tendsto_l2CondNumber_inv_mul`,
+  `Papers.arxiv_2301_11678.summable_l2CondNumber_sub_one`,
+  `Papers.arxiv_2301_11678.norm_windowMatProd_conjStepProj_le_exp`,
+  `Papers.arxiv_2301_11678.cyclicBasisSteps`,
+  `Papers.arxiv_2301_11678.cyclicBasisIterates`,
+  `Papers.arxiv_2301_11678.isUniformlyLinearlyIndependent_cyclicBasisSteps`.
 
 ## Source correspondence
 

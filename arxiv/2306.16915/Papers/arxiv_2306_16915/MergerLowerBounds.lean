@@ -21,16 +21,16 @@ import Papers.arxiv_2306_16915.MergerUpperBounds
 
 Formalization of Section 4 (`mergerlowerbound.tex`) of Kopparty and
 Vishvajeet N, *Extracting Mergers and Projections of Partitions* (`arXiv:2306.16915v1`):
-1. **Abnormal conductors** (`\label{sec41}`): `totallyMisses`, `mostlyMisses`,
+1. **Abnormal conductors** (Section 4.1): `totallyMisses`, `mostlyMisses`,
    `IsAbnormalConductorWithSize`, and `IsAbnormalConductor` (measuring subset size
    `Nat.ceil (λ * M)` in `\binom{[M]}{k}`), together with `exists_slice_isAbnormalConductor` and
-   `exists_slice_isAbnormalConductor_of_strong` (`\label{lem:findabnormal}`).
-2. **Structure of abnormal conductors** (`\label{sec42}`): pruning high-degree right vertices,
+   `exists_slice_isAbnormalConductor_of_strong` (Lemma 1).
+2. **Structure of abnormal conductors** (Section 4.2): pruning high-degree right vertices,
    second-moment lower bound via disjoint-neighborhood negative correlation, and
-   `conductor_seed_lower_bound_of_isAbnormalConductor` (`\label{lem:abnormalstructure}`) yielding
+   `conductor_seed_lower_bound_of_isAbnormalConductor` (Lemma 2) yielding
    `D ≥ min ((1 / (40 * λ)) * logb 2 (λ * γ * M)) ((1 / 7) * (λ * γ * M) ^ (1 / 4 : ℝ))` (and
    the natural-logarithm form with `1 / (20 * λ)`).
-3. **Seed-length lower bound** (`\label{sec43}`, `\label{thm:mergerlowerbound}`): both weak and
+3. **Seed-length lower bound** (Section 4.3, Theorem 4): both weak and
    strong `ε`-extracting mergers (`0 < ε < 1 / 40`) on `2` or `t ≥ 2` sources satisfy
    `d ≥ Real.logb 2 m + Real.logb 2 (1 / ε) - 10` for `ε ≥ 2 ^ (-(m : ℝ) / 10)` and
    `d ≥ (1 / 100 : ℝ) * m` for `ε < 2 ^ (-(m : ℝ) / 10)`.
@@ -51,35 +51,36 @@ Vishvajeet N, *Extracting Mergers and Projections of Partitions* (`arXiv:2306.16
 - **Main lower bounds**: `alphabet_merger_lower_bound_weak`, `merger_lower_bound_weak`,
   `merger_lower_bound_strong`, `merger_lower_bound_weak_of_two_le`,
   `merger_lower_bound_strong_of_two_le`.
-- **Errata & witnesses**: `not_footnote_one_sub_lt_exp_neg_two`, `not_footnote_exp_lt_exp`,
+- **Counterexamples & witnesses**: `not_footnote_one_sub_lt_exp_neg_two`, `not_footnote_exp_lt_exp`,
   `exists_abnormal_conductor_prob_miss_lt_exp`, `exists_nontrivial_isAbnormalConductor_and_not`,
   `exists_nontrivial_merger_lower_bound_witness`.
 
 ## Source correspondence
 
 - `mergerlowerbound.tex`:
-  - `\label{sec41}` (lines 53–107): `totallyMisses`, `mostlyMisses`,
+  - Section 4.1 (lines 53–107): `totallyMisses`, `mostlyMisses`,
     `IsAbnormalConductorWithSize`, `IsAbnormalConductor`, `exists_slice_isAbnormalConductor`
-    (`\label{lem:findabnormal}`), `exists_slice_isAbnormalConductor_of_strong`.
-  - `\label{sec42}` (lines 113–217): `conductor_seed_lower_bound_of_isAbnormalConductor_log`,
-    `conductor_seed_lower_bound_of_isAbnormalConductor` (`\label{lem:abnormalstructure}`).
-  - `\label{sec43}`, `\label{thm:mergerlowerbound}` (lines 10–39, 219–239):
+    (Lemma 1), `exists_slice_isAbnormalConductor_of_strong`.
+  - Section 4.2 (lines 113–217): `conductor_seed_lower_bound_of_isAbnormalConductor_log`,
+    `conductor_seed_lower_bound_of_isAbnormalConductor` (Lemma 2).
+  - Section 4.3, Theorem 4 (lines 10–39, 219–239):
     `alphabet_merger_lower_bound_weak`, `merger_lower_bound_weak`, `merger_lower_bound_strong`,
     `merger_lower_bound_weak_of_two_le`, `merger_lower_bound_strong_of_two_le`.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators ENNReal
 
 namespace Papers.arxiv_2306_16915
 
-/-! ### Conductors and abnormality (`\label{sec41}`) -/
+/-! ### Conductors and abnormality (Section 4.1) -/
 
 section Conductors
 
 /-- A vertex `x : Fin N` totally misses `S : Finset (Fin M)` under `C : Fin N → Fin D → Fin M`
 if zero edges from `x` land in `S`. -/
+@[expose, nolint defsWithUnderscore]
 def totallyMisses {N D M : ℕ} (C : Fin N → Fin D → Fin M) (S : Finset (Fin M)) (x : Fin N) :
     Prop :=
   (Finset.univ.filter fun j : Fin D ↦ C x j ∈ S).card = 0
@@ -97,6 +98,7 @@ theorem totallyMisses_def {N D M : ℕ} (C : Fin N → Fin D → Fin M) (S : Fin
 
 /-- A vertex `x : Fin N` mostly misses `S : Finset (Fin M)` under `C : Fin N → Fin D → Fin M`
 if fewer than `(1 / 2) * (|S| / M) * D` edges from `x` land in `S`. -/
+@[expose, nolint defsWithUnderscore]
 def mostlyMisses {N D M : ℕ} (C : Fin N → Fin D → Fin M) (S : Finset (Fin M)) (x : Fin N) :
     Prop :=
   ((Finset.univ.filter fun j : Fin D ↦ C x j ∈ S).card : ℝ) <
@@ -117,6 +119,7 @@ theorem mostlyMisses_def {N D M : ℕ} (C : Fin N → Fin D → Fin M) (S : Fins
 /-- A conductor `C : Fin N → Fin D → Fin M` is `(γ, k)`-abnormal with subset size `k` if fewer
 than `(1 - γ)` fraction of `k`-element subsets `S ⊆ Fin M` have a left vertex `x` that mostly
 misses `S`. -/
+@[expose, nolint defsWithUnderscore]
 def IsAbnormalConductorWithSize {N D M : ℕ} (γ : ℝ) (k : ℕ) (C : Fin N → Fin D → Fin M) :
     Prop := by
   classical
@@ -170,6 +173,7 @@ theorem isAbnormalConductorWithSize_iff_measureReal {N D M : ℕ} {γ : ℝ} {k 
 /-- A conductor `C : Fin N → Fin D → Fin M` is `(γ, lam)`-abnormal if it is
 `(γ, ⌈lam * M⌉₊)`-abnormal over uniform subsets of size `⌈lam * M⌉₊` (equal to `lam * M`
 whenever `lam * M ∈ ℕ`). -/
+@[expose, nolint defsWithUnderscore]
 def IsAbnormalConductor {N D M : ℕ} (γ lam : ℝ) (C : Fin N → Fin D → Fin M) : Prop :=
   IsAbnormalConductorWithSize γ (Nat.ceil (lam * (M : ℝ))) C
 
@@ -303,9 +307,9 @@ theorem IsStrongExtractingMerger.mono {n t d m : ℕ} {ε₁ ε₂ : ℝ} (hle :
   exact ⟨S, (mul_le_mul_of_nonneg_right (sub_le_sub_left hle 1) h2d).trans hSc,
     fun j hj ↦ (hSd j hj).trans hle⟩
 
-/-- **Lemma `\label{lem:findabnormal}` (weak extracting mergers contain abnormal conductors)**:
-if `0 < γ < λ / 2 - ε`, `λ ≤ 1`, and `E : (Fin 2 → Fin N) → Fin D → Fin M` is a weak
-`ε`-extracting merger, then some slice `E_y x j := E ![x, y] j` is `(γ, λ)`-abnormal. -/
+/-- **Lemma 1 (`mergerlowerbound.tex`, lines 80–85, weak extracting mergers contain abnormal
+conductors)**: if `0 < γ < λ / 2 - ε`, `λ ≤ 1`, and `E : (Fin 2 → Fin N) → Fin D → Fin M` is a
+weak `ε`-extracting merger, then some slice `E_y x j := E ![x, y] j` is `(γ, λ)`-abnormal. -/
 theorem exists_slice_isAbnormalConductor {N D M : ℕ} [NeZero N] [NeZero D] [NeZero M]
     {ε γ lam : ℝ} (hγ : 0 < γ) (hlamε : γ < lam / 2 - ε) (hlam1 : lam ≤ 1)
     {E : (Fin 2 → Fin N) → Fin D → Fin M} (hE : IsWeakExtractingMergerOn ε E) :
@@ -418,8 +422,9 @@ theorem exists_slice_isAbnormalConductor {N D M : ℕ} [NeZero N] [NeZero D] [Ne
     (div_lt_iff₀ (mul_pos hNpos hDpos)).mpr hprob_lt
   linarith [(abs_le.mp hbound).1]
 
-/-- Strong-merger variant of `\label{lem:findabnormal}`: if `ε ≤ 1`, `0 < γ < λ / 2 - (2ε - ε^2)`,
-`λ ≤ 1`, and `E` is a strong `ε`-extracting merger, then some slice `E_y` is `(γ, λ)`-abnormal. -/
+/-- Strong-merger variant of Lemma 1 (`mergerlowerbound.tex`, lines 80–85): if `ε ≤ 1`,
+`0 < γ < λ / 2 - (2ε - ε^2)`, `λ ≤ 1`, and `E` is a strong `ε`-extracting merger, then some slice
+`E_y` is `(γ, λ)`-abnormal. -/
 theorem exists_slice_isAbnormalConductor_of_strong {N D M : ℕ} [NeZero N] [NeZero D] [NeZero M]
     {ε γ lam : ℝ} (hε1 : ε ≤ 1) (hγ : 0 < γ) (hlamε : γ < lam / 2 - (2 * ε - ε ^ 2))
     (hlam1 : lam ≤ 1) {E : (Fin 2 → Fin N) → Fin D → Fin M} (hE : IsStrongExtractingMergerOn ε E) :
@@ -428,7 +433,7 @@ theorem exists_slice_isAbnormalConductor_of_strong {N D M : ℕ} [NeZero N] [NeZ
 
 end FindAbnormal
 
-/-! ### Structure of abnormal conductors (`\label{sec42}`) -/
+/-! ### Structure of abnormal conductors (Section 4.2, `mergerlowerbound.tex`) -/
 
 section AbnormalStructure
 
@@ -943,7 +948,7 @@ private lemma abnormal_min_of_exp_bound {D M : ℕ} (hDpos : (0 : ℝ) < D) {γ 
       field_simp [hlam0.ne']; ring]
     exact (div_le_iff₀ (by positivity : 0 < 10 * lam)).mpr (by linarith)
 
-/-- **Lemma `\label{lem:abnormalstructure}` (natural-logarithm form)**: if
+/-- **Lemma 2 (`mergerlowerbound.tex`, lines 120–128, natural-logarithm form)**: if
 `C : Fin N → Fin D → Fin M` is `(γ, λ)`-abnormal (`0 < γ`, `10 * ε < λ < 1 / 2`) and `C(X, J)`
 is `ε`-close to uniform on `Fin M`, then
 `D ≥ min ((1 / (20 * λ)) * Real.log (λ * γ * M)) ((1 / 7) * (λ * γ * M) ^ (1 / 4 : ℝ))`. -/
@@ -993,8 +998,8 @@ theorem conductor_seed_lower_bound_of_isAbnormalConductor_log
         (abnormal_exp_bound_of_pruned hε0 hε hlam hγ (by nlinarith) hDbig C B G hG_ge hB_deg
           hpr_zero_gt)
 
-/-- **Lemma `\label{lem:abnormalstructure}` (base-2 logarithm form)**: under the hypotheses of
-`conductor_seed_lower_bound_of_isAbnormalConductor_log`,
+/-- **Lemma 2 (`mergerlowerbound.tex`, lines 120–128, base-2 logarithm form)**: under the
+hypotheses of `conductor_seed_lower_bound_of_isAbnormalConductor_log`,
 `D ≥ min ((1 / (40 * λ)) * Real.logb 2 (λ * γ * M)) ((1 / 7) * (λ * γ * M) ^ (1 / 4 : ℝ))`. -/
 theorem conductor_seed_lower_bound_of_isAbnormalConductor
     {N D M : ℕ} [NeZero N] [NeZero D] [NeZero M] {ε γ lam : ℝ}
@@ -1031,7 +1036,7 @@ theorem conductor_seed_lower_bound_of_isAbnormalConductor
 
 end AbnormalStructure
 
-/-! ### Main seed-length lower bounds (`\label{sec43}`, `\label{thm:mergerlowerbound}`) -/
+/-! ### Main seed-length lower bounds (Section 4.3, Theorem 4, `mergerlowerbound.tex`) -/
 
 section MergerLowerBoundTheorem
 
@@ -1116,8 +1121,8 @@ private lemma alphabet_merger_lower_bound_of_ge {N D M : ℕ} [NeZero N] [NeZero
     (1 / 40 : ℝ) * x ^ 2 ≤ (1 / 7 : ℝ) * (20 * ε ^ 2 * (M : ℝ)) ^ (1 / 4 : ℝ)))
   linarith
 
-/-- **Theorem `\label{thm:mergerlowerbound}` (weak alphabet form, `ε ≥ M ^ (-1 / 10)`)**: for any
-`0 < ε < 1 / 40` and weak `ε`-extracting merger `E : (Fin 2 → Fin N) → Fin D → Fin M`, if
+/-- **Theorem 4 (`mergerlowerbound.tex`, lines 10–20, weak alphabet form, `ε ≥ M ^ (-1 / 10)`)**:
+for any `0 < ε < 1 / 40` and weak `ε`-extracting merger `E : (Fin 2 → Fin N) → Fin D → Fin M`, if
 `ε ≥ M ^ (-1 / 10)`, then `D ≥ (1 / (400 * ε)) * Real.log (20 * ε ^ 2 * M)`. -/
 theorem alphabet_merger_lower_bound_weak {N D M : ℕ} [NeZero N] [NeZero D] [NeZero M]
     {ε : ℝ} (hε0 : 0 < ε) (hε : ε < 1 / 40)
@@ -1256,8 +1261,9 @@ private lemma bitstring_lower_bound_all {n d m : ℕ} {ε ε_w : ℝ} (hε0 : 0 
       have hmR : (54 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hm54
       rw [hlog1] at hε'_ge; linarith
 
-/-- **Theorem `\label{thm:mergerlowerbound}` (weak extracting mergers)**: for `0 < ε < 1 / 40` and
-any weak `ε`-extracting merger `E : (Fin 2 → Fin n → Bool) → (Fin d → Bool) → (Fin m → Bool)`,
+/-- **Theorem 4 (`mergerlowerbound.tex`, lines 10–20, weak extracting mergers)**: for
+`0 < ε < 1 / 40` and any weak `ε`-extracting merger
+`E : (Fin 2 → Fin n → Bool) → (Fin d → Bool) → (Fin m → Bool)`,
 - if `ε ≥ 2 ^ (-(m : ℝ) / 10)`, then `d ≥ Real.logb 2 m + Real.logb 2 (1 / ε) - 10`;
 - if `ε < 2 ^ (-(m : ℝ) / 10)`, then `d ≥ (1 / 100 : ℝ) * m`. -/
 theorem merger_lower_bound_weak {n d m : ℕ} {ε : ℝ} (hε0 : 0 < ε) (hε : ε < 1 / 40)
@@ -1270,8 +1276,9 @@ theorem merger_lower_bound_weak {n d m : ℕ} {ε : ℝ} (hε0 : 0 < ε) (hε : 
     (fun ε' hε'0 hε'_lt hbig hle ↦ bitstring_lower_bound_large_eps hε'0 hε'_lt
       (by linarith) (hE.mono hle) hbig)
 
-/-- **Theorem `\label{thm:mergerlowerbound}` (strong extracting mergers)**: for `0 < ε < 1 / 40` and
-any strong `ε`-extracting merger `E : (Fin 2 → Fin n → Bool) → (Fin d → Bool) → (Fin m → Bool)`,
+/-- **Theorem 4 (`mergerlowerbound.tex`, lines 10–20, strong extracting mergers)**: for
+`0 < ε < 1 / 40` and any strong `ε`-extracting merger
+`E : (Fin 2 → Fin n → Bool) → (Fin d → Bool) → (Fin m → Bool)`,
 - if `ε ≥ 2 ^ (-(m : ℝ) / 10)`, then `d ≥ Real.logb 2 m + Real.logb 2 (1 / ε) - 10`;
 - if `ε < 2 ^ (-(m : ℝ) / 10)`, then `d ≥ (1 / 100 : ℝ) * m`. -/
 theorem merger_lower_bound_strong {n d m : ℕ} {ε : ℝ} (hε0 : 0 < ε) (hε : ε < 1 / 40)
@@ -1335,7 +1342,7 @@ theorem merger_lower_bound_strong_of_two_le {n t d m : ℕ} (ht : 2 ≤ t) {ε :
 
 end MergerLowerBoundTheorem
 
-/-! ### Section 4 errata counterexamples and nontrivial witnesses -/
+/-! ### Section 4 counterexamples and nontrivial witnesses -/
 
 section ErrataAndWitnesses
 

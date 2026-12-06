@@ -11,21 +11,21 @@ Lean 4 formalization of Andrei Comăneci, *Tropical convexity in location proble
 
 ### Paper Formalization (`Papers/arxiv_2307_04465/`)
 
-- [`Papers/arxiv_2307_04465.lean`](Papers/arxiv_2307_04465/): Top-level module re-exporting all eight paper modules below.
 - [`StarConvex.lean`](Papers/arxiv_2307_04465/StarConvex.lean): Geodesic segment $\min$-tropical vertices (`Remark 2`), strict $\min$-tropical convexity (`Definition 4`, `Remark 5`, `Proposition 6`), and (strict) $\triangle$-star-convex sets (`Definition 7`, `Proposition 8`, `Example 9`, `Proposition 10`, `Remark 11`, `Lemma 12`).
 - [`Quasiconvex.lean`](Papers/arxiv_2307_04465/Quasiconvex.lean): Canonical lifts and (strictly) $\triangle$-star-quasiconvex functions (`Definition 13`, `Example 14`), monotone and continuous boundary extensions (`Remark 15`, `Lemma 16`), sublevel-set characterizations (`Theorem 17`, `Remark 18`), and Euclidean convexity of canonical lifts (`Lemma 19`).
 - [`LocationProblems.lean`](Papers/arxiv_2307_04465/LocationProblems.lean): General tropically convex location problems (`Theorem 20`), regularization inside the $\max$-tropical convex hull (`Corollary 27`), and strict convexity / uniqueness criteria (`Lemma 22`).
-- [`LocationExamples.lean`](Papers/arxiv_2307_04465/LocationExamples.lean): Tropical Fermat–Weber and Fréchet mean problems (`Example 23`), tropical center linear programs (`Example 24`), weighted simplex transportation problems (`Example 25`), locating tropical hyperplanes via tropical PCA and tropical linear regression (`Example 26`), and the concrete $3 \times 4$ matrix benchmark (`V`).
+- [`LocationExamples.lean`](Papers/arxiv_2307_04465/LocationExamples.lean): Tropical Fermat–Weber and Fréchet mean problems (`Example 23`), tropical center linear programs (`Example 24`), weighted simplex transportation problems (`Example 25`), locating tropical hyperplanes with distance attainment via tropical PCA and tropical linear regression (`Example 26`), and the concrete $3 \times 4$ matrix benchmark (`V`, including unique tropical PCA minimizer $(0,0,0)$ and linear regression ray $(\lambda,\lambda,0)$ for $\lambda \le 1$).
 - [`PolyhedralReg.lean`](Papers/arxiv_2307_04465/PolyhedralReg.lean): Polyhedral convex functions, gauge-linear growth, subdifferential optimality, exact regularization thresholds, and dual gauges (`Proposition 28`, `Proposition 37`, `Remark 38`).
 - [`FermatWeberReg.lean`](Papers/arxiv_2307_04465/FermatWeberReg.lean): Euclidean zero-sum hyperplane transport on the tropical projective torus, dual $L^1$ gauge integrality, counterexample on $(1/2, 1)$, and sharp exact regularization threshold $\lambda \in (0, 1/(n - 1))$ for the symmetric tropical Fermat–Weber problem (`Proposition 28` and Appendix A).
-- [`SetSites.lean`](Papers/arxiv_2307_04465/SetSites.lean): Uniform orthant set dissimilarities, tropical projection optimality (`Lemma 29`), and hull containment for location problems with closed $\max$-tropically convex sites (`Theorem 31`).
+- [`TropicalProjection.lean`](Papers/arxiv_2307_04465/TropicalProjection.lean): Uniform orthant dissimilarities, tropical projection $\pi_A(x)$, explicit coordinate formula, closest-point attainment, and uniqueness for strictly increasing $\gamma$ (`Lemma 29`), bridging to `PaperLib.Geometry.Convex.TropicalConvexity.Projection`.
+- [`SetSites.lean`](Papers/arxiv_2307_04465/SetSites.lean): Hull containment for location problems with closed $\max$-tropically convex sites (`Theorem 31`).
 - [`ConsensusTrees.lean`](Papers/arxiv_2307_04465/ConsensusTrees.lean): Ultrametric phylogenetic tree space, tropically convex consensus methods (`Definition 32`), Pareto and co-Pareto properties on nestings (`Remark 33`, `Proposition 34`), and the tropical median supermajority/minority rule (`Proposition 35`).
 
-### Reusable Library Modules (`PaperLib/Geometry/TropicalConvexity/`)
+### Reusable Library Modules (`PaperLib/Geometry/Convex/TropicalConvexity/`)
 
-- `PaperLib.Geometry.TropicalConvexity.ProjectiveTorus`: The tropical projective torus $\mathbb{R}^\iota / \mathbb{R}\mathbf{1}$, canonical boundary coordinates, symmetric tropical distance $d_{\mathrm{trop}}$, asymmetric distance $d_\triangle$, tropical $L^p$ gauges, and simplex gauges.
-- `PaperLib.Geometry.TropicalConvexity.ConvexHull`: $\min$- and $\max$-tropical cones, convex hulls, tropical segments, sectors, exposed points, tropical hyperplanes, box polytropes, and geodesic segments $[a, b]_\triangle$.
-- `PaperLib.Geometry.TropicalConvexity.Projection`: Nearest-point tropical projection $\pi_A$ onto closed $\max$-tropically convex sets and uniform orthant set dissimilarities $d_\gamma(A, x)$.
+- `PaperLib.Geometry.Convex.TropicalConvexity.ProjectiveTorus`: The tropical projective torus $\mathbb{R}^\iota / \mathbb{R}\mathbf{1}$, canonical boundary coordinates, symmetric tropical distance $d_{\mathrm{trop}}$, asymmetric distance $d_\triangle$, tropical $L^p$ gauges, and simplex gauges.
+- `PaperLib.Geometry.Convex.TropicalConvexity.ConvexHull`: $\min$- and $\max$-tropical cones, convex hulls, tropical segments, sectors, exposed points, tropical hyperplanes, box polytropes, and geodesic segments $[a, b]_\triangle$.
+- `PaperLib.Geometry.Convex.TropicalConvexity.Projection`: Nearest-point tropical projection $\pi_A$ onto closed $\max$-tropically convex sets, explicit coordinate formula, closest-point attainment, uniqueness, and uniform orthant set dissimilarities $d_\gamma(A, x)$.
 
 ## Formalization Notes
 

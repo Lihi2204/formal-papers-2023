@@ -80,6 +80,7 @@ namespace Papers.arxiv_2307_03429
 
 /-- The `j`-th order statistic `y_{(j)}` of a sample `y : Fin n → ℝ`, sorted in nondecreasing
 order via `Tuple.sort y`. -/
+@[nolint defsWithUnderscore]
 noncomputable def orderStat {n : ℕ} (y : Fin n → ℝ) (j : Fin n) : ℝ :=
   y (Tuple.sort y j)
 
@@ -140,6 +141,7 @@ theorem measurable_orderStat {n : ℕ} (j : Fin n) :
 
 /-- Exponential probability-integral transform `Z_{(j)} = 1 - \exp(-y_{(j)})` of the order
 statistics (Section 4, line 324). -/
+@[nolint defsWithUnderscore]
 noncomputable def expTransformOrderStat {n : ℕ} (y : Fin n → ℝ) (j : Fin n) : ℝ :=
   1 - Real.exp (-orderStat y j)
 
@@ -172,6 +174,7 @@ theorem expTransformOrderStat_mem_Ioo {n : ℕ} {y : Fin n → ℝ}
 /-- The Anderson–Darling statistic for unit exponentiality (Section 4, lines 321–324):
 `\mathrm{AD}_n(y) = -n - \frac{1}{n} \sum_{j=1}^n (2j - 1)(\log Z_{(j)} +
 \log(1 - Z_{(n+1-j)}))`. -/
+@[nolint defsWithUnderscore]
 noncomputable def andersonDarlingExpStat {n : ℕ} (y : Fin n → ℝ) : ℝ :=
   -(n : ℝ) - (1 / (n : ℝ)) *
     ∑ j : Fin n, ((2 * (j.1 + 1) - 1 : ℕ) : ℝ) *
@@ -206,6 +209,7 @@ theorem measurable_andersonDarlingExpStat {n : ℕ} :
 /-- The Anderson–Darling Weibull test statistic `\mathrm{AD}_n(\widehat{Y}_1, …, \widehat{Y}_n)`
 evaluated on standardized observations
 `\widehat{Y}_j = (X_j / \widehat{c}_n)^{\widehat{\kappa}_n}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def andersonDarlingWeibullTest {n : ℕ}
     (cHat kappaHat : (Fin n → ℝ) → ℝ) (x : Fin n → ℝ) : ℝ :=
   andersonDarlingExpStat (scaleShapeStandardize cHat kappaHat x)
@@ -235,6 +239,7 @@ theorem isRootTransformInvariantTest_andersonDarlingWeibullTest {n : ℕ}
 /-- The Henze–Meintanis test statistic for unit exponentiality (Section 4, lines 331–334):
 `\mathrm{HM}_n(y) = \frac{1}{n} \sum_{j,k=1}^n \frac{1 + (y_j + y_k + 2)^2}{(y_j + y_k + 1)^3}
 - 2 \sum_{j=1}^n \frac{y_j + 2}{(y_j + 1)^2} + n`. -/
+@[nolint defsWithUnderscore]
 noncomputable def henzeMeintanisExpStat {n : ℕ} (y : Fin n → ℝ) : ℝ :=
   (1 / (n : ℝ)) *
       ∑ j : Fin n, ∑ k : Fin n, (1 + (y j + y k + 2) ^ 2) / (y j + y k + 1) ^ 3 -
@@ -530,6 +535,7 @@ theorem henzeMeintanisExpStat_nonneg {n : ℕ} (hn : 1 ≤ n) {y : Fin n → ℝ
 
 /-- The Henze–Meintanis Weibull test statistic
 `\mathrm{HM}_n(\widehat{Y}_1, …, \widehat{Y}_n)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def henzeMeintanisWeibullTest {n : ℕ}
     (cHat kappaHat : (Fin n → ℝ) → ℝ) (x : Fin n → ℝ) : ℝ :=
   henzeMeintanisExpStat (scaleShapeStandardize cHat kappaHat x)
@@ -557,6 +563,7 @@ theorem isRootTransformInvariantTest_henzeMeintanisWeibullTest {n : ℕ}
 /-! ### 3. Rayner–Best Smooth Laguerre Test Statistic (`\mathrm{RB}_n`) -/
 
 /-- Laguerre polynomial of order 2: `L_2(z) = 1 - 2z + z^2 / 2` (Section 4, line 343). -/
+@[nolint defsWithUnderscore]
 noncomputable def laguerreTwo (z : ℝ) : ℝ :=
   1 - 2 * z + z ^ 2 / 2
 
@@ -572,6 +579,7 @@ theorem measurable_laguerreTwo : Measurable laguerreTwo := by
     ((measurable_id.pow_const 2).div_const 2)
 
 /-- Laguerre polynomial of order 3: `L_3(z) = 1 - 3z + 3z^2 / 2 - z^3 / 6` (Section 4, line 343). -/
+@[nolint defsWithUnderscore]
 noncomputable def laguerreThree (z : ℝ) : ℝ :=
   1 - 3 * z + 3 * z ^ 2 / 2 - z ^ 3 / 6
 
@@ -591,6 +599,7 @@ theorem measurable_laguerreThree : Measurable laguerreThree := by
 /-- The Rayner–Best smooth test statistic for unit exponentiality (Section 4, lines 339–340):
 `\mathrm{RB}_n(y) = \frac{1}{n} (\sum_{j=1}^n L_2(y_j))^2 +
 \frac{1}{n} (\sum_{j=1}^n L_3(y_j))^2`. -/
+@[nolint defsWithUnderscore]
 noncomputable def raynerBestExpStat {n : ℕ} (y : Fin n → ℝ) : ℝ :=
   (1 / (n : ℝ)) * (∑ j : Fin n, laguerreTwo (y j)) ^ 2 +
     (1 / (n : ℝ)) * (∑ j : Fin n, laguerreThree (y j)) ^ 2
@@ -624,6 +633,7 @@ theorem raynerBestExpStat_nonneg {n : ℕ} (y : Fin n → ℝ) :
 
 /-- The Rayner–Best smooth Weibull test statistic
 `\mathrm{RB}_n(\widehat{Y}_1, …, \widehat{Y}_n)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def raynerBestWeibullTest {n : ℕ}
     (cHat kappaHat : (Fin n → ℝ) → ℝ) (x : Fin n → ℝ) : ℝ :=
   raynerBestExpStat (scaleShapeStandardize cHat kappaHat x)

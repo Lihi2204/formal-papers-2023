@@ -70,7 +70,7 @@ boundaryless Riemannian manifolds.
 ## Source correspondence
 
 * `main.tex` (`arXiv:2307.05737v1`), Section 2 (lines 191–210),
-  Theorem 2 (`\label{DalembertLagrangeMachM}`, equation `\label{sumweightedunitvectorssurface}`).
+  Theorem 2 (`main.tex:199–204`, Eq. (2.4)).
 
 ## Formalization Notes
 
@@ -384,6 +384,7 @@ variable {M ι : Type*} [PseudoMetricSpace M]
 
 /-- Intrinsic pulley potential energy on a metric manifold: weighted sum of intrinsic distances
 from `x` to fixed pulley anchor points `A i`, `f(x) = ∑ i ∈ s, b i * dist x (A i)`. -/
+@[nolint defsWithUnderscore]
 def surfacePulleyPotential (s : Finset ι) (b : ι → ℝ) (A : ι → M) (x : M) : ℝ :=
   ∑ i ∈ s, b i * dist x (A i)
 
@@ -404,6 +405,7 @@ variable
 /-- **D'Alembert-Lagrange static virtual-work equilibrium on a smooth manifold**: the intrinsic
 pulley potential is differentiable at `A₀` and its differential (virtual work) vanishes on every
 tangent variation `ξ : TangentSpace I A₀`. -/
+@[nolint defsWithUnderscore]
 def IsSurfaceDALEquilibrium (I : ModelWithCorners ℝ E H)
     (s : Finset ι) (b : ι → ℝ) (A : ι → M) (A₀ : M) : Prop :=
   MDifferentiableAt I 𝓘(ℝ) (surfacePulleyPotential s b A) A₀ ∧
@@ -619,8 +621,7 @@ theorem dalembertLagrangeMach_manifold
   simpa only [unitVec_def, sub_zero] using
     sum_smul_unitVec_eq_zero_of_isDALEquilibrium hsep_tan htan
 
-/-- **Theorem 2 on a smooth embedded 2-dimensional surface `M ⊂ ℝ³`
-(`\label{DalembertLagrangeMachM}`, `main.tex:199–209`).**
+/-- **Theorem 2 on a smooth embedded 2-dimensional surface `M ⊂ ℝ³` (`main.tex:199–209`).**
 Let `M` be a complete smooth 2D Riemannian manifold (`Module.finrank ℝ E = 2`) isometrically
 embedded in `ℝ³ := EuclideanSpace ℝ (Fin 3)` via `φ`. Suppose `D ⊆ Metric.ball X R` with
 `2 * R ≤ I_rad` and `ENNReal.ofReal I_rad ≤ injectivityRadius I M`, and `A₀ ∈ D`,
@@ -780,7 +781,7 @@ theorem injectivityRadius_sphere_two :
 /-- **Concrete `S² ⊂ ℝ³` non-vacuity witness for Theorem 2 (`dalembertLagrangeMach_surface`).**
 On the round unit 2-sphere `S²` equipped with its intrinsic Riemannian metric
 `TauCeti.MetricSpace.ofRiemannianMetric (𝓡 2) S²` and isometric embedding `S² ↪ ℝ³`, place `A₀`
-at the North pole `(0, 0, 1)` and 3 equally spaced points `A₀, A₁, A₂` at colatitude `π / 6`
+at the North pole `(0, 0, 1)` and 3 equally spaced points `A 0, A 1, A 2` at colatitude `π / 6`
 inside `D := Metric.ball A₀ (π / 4)` (`2 * (π / 4) = π / 2 ≤ π = inj(S²)`). With equal unit
 weights `b i = 1`, all hypotheses of `dalembertLagrangeMach_surface` jointly hold, the pulley
 system is in D'Alembert-Lagrange equilibrium at `A₀`, and the weighted unit logarithmic sum

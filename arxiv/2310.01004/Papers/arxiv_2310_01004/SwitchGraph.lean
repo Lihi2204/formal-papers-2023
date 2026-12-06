@@ -38,14 +38,14 @@ verification algorithms on `Cslib.Complexity` multi-tape Turing machines:
 * `def:sim:edge-switching-flow` (`IsSimSwitchingFlow`): switching flows (Dohrau et al., 2017,
   Definition 2), current-vertex uniqueness, run profiles `run(o, t)`, run-like switching flows, and
   last-used-edge graphs `G*_x = (V, E*_x)`.
-* `thm:sim:switch-flow-witness` (`sim_switch_flow_witness`): Proposition 2.2 characterizing both
+* `thm:sim:switch-flow-witness` (`sim_switch_flow_witness`): Proposition 2.3 characterizing both
   termination at `d ∈ DE` (`o ≠ d`) and non-termination via polynomially bit-bounded run-like
   switching flows (`log₂(x_e) ≤ p(|G|)` and `x_{e'} = 2^{p(|G|)} + 1`).
 * `sim:run-like-ver` (`sim_run_like_ver`, `computableInPolyTime_checkSimRunLikeLue`): Proposition
-  2.3 characterizing unique run-profile realizability via `G*_x` and certifying polynomial-time
+  2.4 characterizing unique run-profile realizability via `G*_x` and certifying polynomial-time
   verification.
 * `sim:last-used-edge-well-def` (`sim_last_used_edge_well_def`,
-  `computableInPolyTime_computeSimLue`): Proposition 2.4 characterizing and computing in
+  `computableInPolyTime_computeSimLue`): Proposition 2.5 characterizing and computing in
   polynomial time the unique last-used edge `LUE(G, run(o, t))` traversed at step `t ≥ 1`.
 -/
 
@@ -76,7 +76,7 @@ private theorem sg_step_iff {V : Type*} (next : V → Option V) (u v : V) :
 
 open Cslib.Complexity Turing.MultiTapeTM Turing.MultiTapeTM.ComputableInPolyTime
 
-/-! ### 1. Switch Graphs, Switching Flows, and Propositions 2.2–2.4 -/
+/-! ### 1. Switch Graphs, Switching Flows, and Propositions 2.3–2.5 -/
 
 /-- **Definition 2.1 (`def:sim:arrival-graph`, `arrival-introduction.tex:4-6`):** a switch graph
 `G = (V, s⁰, s¹)` with transition maps `s0, s1 : V → V`. -/
@@ -116,7 +116,7 @@ theorem real_logb_two_natCast_le_iff (m k : ℕ) :
       Real.rpow_natCast]
     exact_mod_cast Iff.rfl
 
-/-- **Proposition 2.2 (`thm:sim:switch-flow-witness`, `arrival-introduction.tex:44-55`):** there
+/-- **Proposition 2.3 (`thm:sim:switch-flow-witness`, `arrival-introduction.tex:44-55`):** there
 exists a polynomial `p ∈ ℕ[X]` (specifically `p(n) = 2n`) such that for every finite switch graph
 `G = (V, s⁰, s¹)` and all vertices `o, d ∈ V` with `o ≠ d` and `d ∈ DE`:
 1. the run from `(o, q⁰)` terminates at `d` iff there exists a run-like switching flow `x` on `G`
@@ -146,7 +146,7 @@ theorem sim_switch_flow_witness :
     refine exists_congr fun d' => exists_congr fun x => exists_congr fun u => ?_
     tauto
 
-/-- **Proposition 2.3 (`sim:run-like-ver`, `arrival-introduction.tex:73-81`, combinatorial
+/-- **Proposition 2.4 (`sim:run-like-ver`, `arrival-introduction.tex:73-81`, combinatorial
 characterization):** for a switching flow `x` on a finite switch graph `G` from `o` to `d`, there
 exists a unique `t ∈ ℕ` with `x = run(o, t)` if and only if either `G*_x` is acyclic or `G*_x`
 contains a unique simple directed cycle and `d` lies on that cycle (two mutually exclusive
@@ -164,11 +164,13 @@ theorem sim_run_like_ver {V : Type*} [Fintype V] [DecidableEq V] (G : SimSwitchG
   exact ⟨SwitchGraph.existsUnique_runProfile_eq_iff hx,
     FuncDigraph.not_isAcyclic_and_hasUniqueCycleThrough (G.lueNext x) d⟩
 
-/-- **Proposition 2.4 (`sim:last-used-edge-well-def`, `arrival-introduction.tex:83-91`,
+/-- **Proposition 2.5 (`sim:last-used-edge-well-def`, `arrival-introduction.tex:83-91`,
 combinatorial characterization):** for any switch graph `G`, initial vertex `o`, and step `t ≥ 1`,
 letting `x = run(o, t)`, `u = v_{t-1}`, and `d = v_t`, the edge `(u, d)` traversed at step `t` lies
 in `E*_x` and is uniquely determined as either the unique incoming edge to `d` in `G*_x` or the
-unique edge incoming to `d` on the unique simple directed cycle of `G*_x`. -/
+unique edge incoming to `d` on the unique simple directed cycle of `G*_x`.
+The guard `1 ≤ t` makes explicit the implicit assumption needed for `v_{t-1}` to exist and
+`E*_{run(o,t)}` to be nonempty (see `sim_last_used_edge_well_def_zero_counterexample`). -/
 theorem sim_last_used_edge_well_def {V : Type*} [Finite V] [DecidableEq V] (G : SimSwitchGraph V)
     (o : V) {t : ℕ} (ht : 1 ≤ t) :
     let x := G.runProfile o t
@@ -191,7 +193,57 @@ theorem sim_last_used_edge_well_def {V : Type*} [Finite V] [DecidableEq V] (G : 
     obtain ⟨-, -, hCsc⟩ := hC
     exact hcyc_uniq u' (hCsc u' hu'C u' hu'C) hu'e
 
-/-! ### 2. Polynomial-Time Algorithms for Propositions 2.3 and 2.4 -/
+/-- Counterexample at `t = 0` showing why `1 ≤ t` is required in Proposition 2.5
+(`sim:last-used-edge-well-def`, `arrival-introduction.tex:83-91`): on a non-degenerate `Fin 2`
+switch graph, `x = run(0, 0)` is a switching flow from `0` to `0`, yet `E*_x = ∅`, so neither
+the unique-incoming-edge condition nor the simple-cycle condition holds. -/
+theorem sim_last_used_edge_well_def_zero_counterexample :
+    let G : SimSwitchGraph (Fin 2) := ⟨fun v => if v = 0 then 1 else 0, fun v => v⟩
+    let x := G.runProfile 0 0
+    G.s0 ≠ G.s1 ∧
+    G.IsSwitchingFlow 0 0 x ∧
+    G.lueEdges x = ∅ ∧
+    ¬(∃ u : Fin 2, (u, 0) ∈ G.lueEdges x) ∧
+    ¬(∃ C : Set (Fin 2), FuncDigraph.IsSimpleCycle (G.lueNext x) C ∧ 0 ∈ C) := by
+  intro G x
+  have hne : G.s0 ≠ G.s1 := fun h => by
+    have := congrFun h 0
+    simp only [G, ↓reduceIte] at this
+    exact one_ne_zero this
+  have hd0 : (G.runFrom 0 0).1 = 0 := by
+    by_contra hne0
+    have hc := (G.runProfile_isSwitchingFlow 0 0).flow_conservation 0
+    have hout : G.outFlow x 0 = 0 := by
+      rw [SwitchGraph.outFlow_eq, show x = fun _ => 0 from SwitchGraph.runProfile_zero G 0]
+      simp only [add_zero, ite_self]
+    simp only [x] at hout
+    rw [hout] at hc
+    simp only [SwitchGraph.indicator, ↓reduceIte, show (0 : Fin 2) ≠ (G.runFrom 0 0).1 from
+      Ne.symm hne0, Nat.cast_zero, sub_zero] at hc
+    omega
+  have hsf : G.IsSwitchingFlow 0 0 x := by
+    have h := G.runProfile_isSwitchingFlow 0 0
+    rwa [hd0] at h
+  have hlue : G.lueEdges x = ∅ := by
+    ext ⟨u, v⟩
+    simp only [SwitchGraph.mem_lueEdges_iff_step, sg_step_iff, sg_lueNext_eq,
+      x, SwitchGraph.runProfile_zero, ↓reduceIte, lt_self_iff_false,
+      Set.mem_empty_iff_false, iff_false]
+    intro h; cases h
+  refine ⟨hne, hsf, hlue, ?_, ?_⟩
+  · rintro ⟨u, hu⟩; rw [hlue] at hu; exact hu
+  · rintro ⟨C, hC, h0C⟩
+    have hex : ∀ b, Relation.TransGen (FuncDigraph.Step (G.lueNext x)) 0 b →
+        ∃ w, FuncDigraph.Step (G.lueNext x) 0 w := by
+      intro b hb
+      induction hb with
+      | single h => exact ⟨_, h⟩
+      | tail _ _ ih => exact ih
+    obtain ⟨w, hw⟩ := hex 0 (hC.2.2 0 h0C 0 h0C)
+    have hw' : (0, w) ∈ G.lueEdges x := SwitchGraph.mem_lueEdges_iff_step.mpr hw
+    rw [hlue] at hw'; exact hw'
+
+/-! ### 2. Polynomial-Time Algorithms for Propositions 2.4 and 2.5 -/
 
 /-- Concrete finite representation of a switch graph with `n` vertices `{0, …, n - 1}` and
 outgoing pairs `succs = [(s⁰(0), s¹(0)), …, (s⁰(n-1), s¹(n-1))]`, together with a current vertex
@@ -233,7 +285,7 @@ def simOnCycleBool (n : ℕ) (succs : List (ℕ × ℕ)) (flow : List ((ℕ × �
   decide (v < n) &&
     (List.range n).any fun j => decide (simLueIterNat n succs flow (j + 1) v = v)
 
-/-- Computable Boolean decider for Proposition 2.3 (`IsLueValid`): `G*_x` is either acyclic or has
+/-- Computable Boolean decider for Proposition 2.4 (`IsLueValid`): `G*_x` is either acyclic or has
 a unique cycle containing `d`. -/
 def checkSimRunLikeLue (inp : SimGraphFlowInput) : Bool :=
   let n := inp.1.1
@@ -247,7 +299,7 @@ def checkSimRunLikeLue (inp : SimGraphFlowInput) : Bool :=
         (List.range (n + 1)).any fun k => decide (simLueIterNat n succs flow k d = v)
   acyclic || uniqCyc
 
-/-- Computable last-used-edge finder `LUE` for Proposition 2.4: returns `(u, d)` where `u < n` has
+/-- Computable last-used-edge finder `LUE` for Proposition 2.5: returns `(u, d)` where `u < n` has
 `lueNext u = some d`, restricted to cycle vertices when `d` lies on a cycle. -/
 def computeSimLue (inp : SimGraphFlowInput) : ℕ × ℕ :=
   let n := inp.1.1
@@ -316,7 +368,7 @@ private theorem simLueIterNat_eq {n : ℕ} {succs : List (ℕ × ℕ)} {flow : L
     | none => exact hnone
     | some u => exact hone u
 
-/-- Soundness of `checkSimRunLikeLue` for Proposition 2.3: agrees exactly with `IsLueValid`. -/
+/-- Soundness of `checkSimRunLikeLue` for Proposition 2.4: agrees exactly with `IsLueValid`. -/
 theorem checkSimRunLikeLue_eq_true_iff {n : ℕ} {succs : List (ℕ × ℕ)} {d : Fin n}
     {flow : List ((ℕ × ℕ) × ℕ)}
     (h : ∀ v : Fin n, (succs.getD v.val (0, 0)).1 < n ∧ (succs.getD v.val (0, 0)).2 < n) :
@@ -367,7 +419,7 @@ theorem checkSimRunLikeLue_eq_true_iff {n : ℕ} {succs : List (ℕ × ℕ)} {d 
       · exact .inr ((hreach ⟨m, hm⟩).mpr (ha ⟨m, hm⟩ hc))
       · exact .inl fun h' => hc ((hon ⟨m, hm⟩).mp h')
 
-/-- Soundness of `computeSimLue` for Proposition 2.4: on any non-empty run profile `run(o, t)`
+/-- Soundness of `computeSimLue` for Proposition 2.5: on any non-empty run profile `run(o, t)`
 (`1 ≤ t`), returns the exact edge `(v_{t-1}, v_t)` traversed at time `t`. -/
 theorem computeSimLue_eq {n : ℕ} {succs : List (ℕ × ℕ)} {flow : List ((ℕ × ℕ) × ℕ)}
     (h : ∀ v : Fin n, (succs.getD v.val (0, 0)).1 < n ∧ (succs.getD v.val (0, 0)).2 < n)
@@ -576,7 +628,7 @@ private theorem computableInPolyTime_simOnCycleBool :
   unfold simOnCycleBool
   exact bool_and' (binary_lt' hv hn_b) (anyWith hpred id' hlist)
 
-/-- **Proposition 2.3 (`sim:run-like-ver`, `arrival-introduction.tex:80`, polynomial-time
+/-- **Proposition 2.4 (`sim:run-like-ver`, `arrival-introduction.tex:80`, polynomial-time
 verification):** checking whether the last-used-edge graph `G*_x` is acyclic or contains a unique
 cycle passing through `d` is computable in polynomial time. -/
 theorem computableInPolyTime_checkSimRunLikeLue :
@@ -619,7 +671,7 @@ theorem computableInPolyTime_checkSimRunLikeLue :
   unfold checkSimRunLikeLue
   exact bool_or' hacyc (bool_and' hcycD (allWith hreach_pred id' hrn))
 
-/-- **Proposition 2.4 (`sim:last-used-edge-well-def`, `arrival-introduction.tex:90-93`,
+/-- **Proposition 2.5 (`sim:last-used-edge-well-def`, `arrival-introduction.tex:90-93`,
 polynomial-time `LUE` computation):** computing the unique last-used edge `LUE(G, run(o, t))` is
 polynomial-time in the encoded sizes of `G` and `run(o, t)`. -/
 theorem computableInPolyTime_computeSimLue :
@@ -694,5 +746,11 @@ def encSimArrival : SimArrivalInstance ↪ List Bool where
 the run of switch graph `G` from initial state `(o, q⁰)` terminates at target vertex `d`. -/
 def SimArrival : Set SimArrivalInstance :=
   {I | I.toGraph.TerminatesAt (I.origin, SwitchGraph.initSwitch) I.target}
+
+attribute [nolint defsWithUnderscore] SimSwitchGraph IsSimSwitchingFlow SimGraphFlowInput
+  encSimGraphFlowInput lookupSimFlow simLueSuccNat simLueIterNat simOnCycleBool
+  checkSimRunLikeLue computeSimLue decodeSimGraph decodeSimFlow SimArrivalInstance.numVerts
+  SimArrivalInstance.succs SimArrivalInstance.origin SimArrivalInstance.target
+  SimArrivalInstance.toGraph encSimArrival SimArrival
 
 end Papers.arxiv_2310_01004

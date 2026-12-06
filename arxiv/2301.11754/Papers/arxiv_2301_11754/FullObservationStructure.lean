@@ -61,8 +61,8 @@ namespace Papers.arxiv_2301_11754
 /-- Second marginal of `fullJoint pXY W` equals `fullU pXY W`. -/
 @[simp] lemma jointSnd_fullJoint {X Y U : Type*}
     (pXY : PMF (X × Y)) (W : X × Y → PMF U) :
-    jointSnd (fullJoint pXY W) = fullU pXY W :=
-  rfl
+    jointSnd (fullJoint pXY W) = fullU pXY W := by
+  rw [jointSnd_def, fullU_def]
 
 /-- Second marginal of `pXY.map Prod.swap` equals `jointFst pXY`. -/
 @[simp] lemma jointSnd_map_swap {X Y : Type*} (pXY : PMF (X × Y)) :
@@ -71,6 +71,7 @@ namespace Papers.arxiv_2301_11754
   rfl
 
 /-- Construct a finite-alphabet `PMF` from nonnegative real weights summing to `1`. -/
+@[nolint defsWithUnderscore]
 def pmfOfReal {α : Type*} [Fintype α] (v : α → ℝ) (hv0 : ∀ a, 0 ≤ v a)
     (hv1 : ∑ a : α, v a = 1) : PMF α :=
   PMF.ofFintype (fun a ↦ ENNReal.ofReal (v a)) (by
@@ -104,7 +105,7 @@ lemma fullU_ne_zero_of_fullJoint_pos {X Y U : Type*}
   have hle : pmfReal (fullJoint pXY W) ((x, y), u) ≤ pmfReal (fullU pXY W) u := by
     rw [pmfReal_def, pmfReal_def]
     refine ENNReal.toReal_mono ((fullU pXY W).apply_ne_top u) ?_
-    have hdef : fullU pXY W = (fullJoint pXY W).map Prod.snd := rfl
+    have hdef : fullU pXY W = (fullJoint pXY W).map Prod.snd := fullU_def pXY W
     rw [hdef, PMF.map_apply]
     exact (ite_eq_left rfl).symm.trans_le
       (le_tsum (fun a : (X × Y) × U ↦ if u = a.2 then (fullJoint pXY W) a else 0)
@@ -627,7 +628,8 @@ section PolytopeVertices
 variable {X Y : Type*}
 
 /-- Extreme-point joint PMF on `X × Y` assigning $p_X(x)$ to $(x, f(x))$ and $0$ elsewhere. -/
-@[expose] def fullVertexPMF (pXY : PMF (X × Y)) (f : X → Y) : PMF (X × Y) :=
+@[expose, nolint defsWithUnderscore]
+def fullVertexPMF (pXY : PMF (X × Y)) (f : X → Y) : PMF (X × Y) :=
   (jointFst pXY).map fun x ↦ (x, f x)
 
 /-- Definitional unfolding of `fullVertexPMF`. -/

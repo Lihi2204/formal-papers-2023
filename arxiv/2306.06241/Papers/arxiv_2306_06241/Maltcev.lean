@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Evgenii Reznichenko, "Almost
-   paratopological groups", arXiv:2306.06241, https://arxiv.org/abs/2306.06241. Original paper
+   paratopological groups", arXiv:2306.06241v1, https://arxiv.org/abs/2306.06241. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,60 +22,54 @@ import Mathlib.Topology.Separation.Regular
 # $\omega$-Cellularity of Spaces with a Separately Continuous Mal'tsev Operation
 
 This module formalizes Section 5 (`maltcev.tex`) of Evgenii Reznichenko, *Almost paratopological
-groups* (`arXiv:2306.06241`):
+groups* (`arXiv:2306.06241v1`):
 
 - Property $\mathrm{(U_s)}$ (`HasPropertyUs`) for uncountable families of points and countable
   collections of closed sets indexed by $\omega_1$;
 - `hasPropertyUs_of_countable_network`: every regular space admitting a countable network modulo a
   cover by closed countably compact sets satisfies $\mathrm{(U_s)}$ (without requiring $T_1$);
-- Proposition `\ref{p:maltcev:cel:1}` (`IsSigmaSpace.hasPropertyUs`): every regular $T_1$
-  $\Sigma$-space with countable extent (`HasCountableExtent`) satisfies
-  $\mathrm{(U_s)}$;
-- Proposition `\ref{p:maltcev:cel:2}`: every regular space with a separately continuous Mal'tsev
-  operation satisfying $\mathrm{(U_s)}$ is $\omega$-cellular;
-- Theorem `\ref{t:maltcev:cel:1}`: every regular $T_1$ $\Sigma$-space with countable extent
-  admitting a separately continuous Mal'tsev operation is $\omega$-cellular;
-- Corollary `\ref{c:maltcev:cel:1}`: every regular closely $\sigma$-countably compact or
-  countably compact space admitting a separately continuous Mal'tsev operation is
-  $\omega$-cellular (without requiring $T_1$).
+- Proposition 8 (`IsSigmaSpace.hasPropertyUs`): every regular $T_1$ $\Sigma$-space with countable
+  extent (`HasCountableExtent`) satisfies $\mathrm{(U_s)}$;
+- Proposition 9: every regular space with a separately continuous Mal'tsev operation satisfying
+  $\mathrm{(U_s)}$ is $\omega$-cellular;
+- Theorem 7: every regular $T_1$ $\Sigma$-space with countable extent admitting a separately
+  continuous Mal'tsev operation is $\omega$-cellular;
+- Corollary 2: every regular closely $\sigma$-countably compact or countably compact space
+  admitting a separately continuous Mal'tsev operation is $\omega$-cellular (without requiring
+  $T_1$).
 
 ## Main declarations
 
 - `HasPropertyUs`, `hasPropertyUs_iff`: property $\mathrm{(U_s)}$ on topological spaces.
 - `hasPropertyUs_of_countable_network`: $\mathrm{(U_s)}$ from a countable network modulo closed
   countably compact sets (for arbitrary regular spaces).
-- `IsSigmaSpace.hasPropertyUs`: Proposition `\ref{p:maltcev:cel:1}`.
-- `IsSeparatelyContinuousMaltsevOp.isOmegaCellular_of_hasPropertyUs`: Proposition
-  `\ref{p:maltcev:cel:2}`.
-- `IsSeparatelyContinuousMaltsevOp.isOmegaCellular_of_isSigmaSpace`:
-  Theorem `\ref{t:maltcev:cel:1}`.
+- `IsSigmaSpace.hasPropertyUs`: Proposition 8.
+- `IsSeparatelyContinuousMaltsevOp.isOmegaCellular_of_hasPropertyUs`: Proposition 9.
+- `IsSeparatelyContinuousMaltsevOp.isOmegaCellular_of_isSigmaSpace`: Theorem 7.
 - `IsSeparatelyContinuousMaltsevOp.isOmegaCellular_of_isCloselySigmaCountablyCompact`,
-  `IsSeparatelyContinuousMaltsevOp.isOmegaCellular_of_countablyCompactSpace`: Corollary
-  `\ref{c:maltcev:cel:1}`.
+  `IsSeparatelyContinuousMaltsevOp.isOmegaCellular_of_countablyCompactSpace`: Corollary 2.
 
 ## Source correspondence
 
 - `maltcev.tex`:
-  - Lines 1--10 (`\pUs/`): `HasPropertyUs`, `hasPropertyUs_iff`.
-  - Lines 16--18 (`\label{p:maltcev:cel:1}`): `IsSigmaSpace.hasPropertyUs` (via
+  - Lines 1--10 (property $\mathrm{(U_s)}$): `HasPropertyUs`, `hasPropertyUs_iff`.
+  - Lines 16--18 (Proposition 8): `IsSigmaSpace.hasPropertyUs` (via
     `hasPropertyUs_of_countable_network`).
-  - Lines 79--82 (`\label{p:maltcev:cel:2}`):
+  - Lines 79--82 (Proposition 9):
     `IsSeparatelyContinuousMaltsevOp.isOmegaCellular_of_hasPropertyUs`.
-  - Lines 186--189 (`\label{t:maltcev:cel:1}`):
+  - Lines 186--189 (Theorem 7):
     `IsSeparatelyContinuousMaltsevOp.isOmegaCellular_of_isSigmaSpace`.
-  - Lines 191--194 (`\label{c:maltcev:cel:1}`):
+  - Lines 191--194 (Corollary 2):
     `IsSeparatelyContinuousMaltsevOp.isOmegaCellular_of_isCloselySigmaCountablyCompact`,
     `IsSeparatelyContinuousMaltsevOp.isOmegaCellular_of_countablyCompactSpace`.
 
 ## Formalization notes
 
-- Only Proposition `\ref{p:maltcev:cel:1}` and Theorem `\ref{t:maltcev:cel:1}`
-  (`maltcev.tex:16-18, 186-189`) require the Russian-school $T_1$ convention inherited from
-  Statement `\ref{a:maltcev:cel:1}` (since a closely $\sigma$-countably compact or countably
+- Only Proposition 8 and Theorem 7 (`maltcev.tex:16-18, 186-189`) require the Russian-school $T_1$
+  convention inherited from Statement 1 (since a closely $\sigma$-countably compact or countably
   compact space admits a countable network modulo closed countably compact sets directly without
-  $T_1$, Corollary `\ref{c:maltcev:cel:1}` holds for all `RegularSpace` without `[T1Space X]`);
-  counterexamples without $T_1$ and non-vacuity witnesses are documented in
-  `Papers/arxiv-2306.06241/README.md` and `Examples.lean`.
+  $T_1$, Corollary 2 holds for all `RegularSpace` without `[T1Space X]`); counterexamples without
+  $T_1$ and non-vacuity witnesses are documented in `README.md` and `Examples.lean`.
 -/
 
 public section
@@ -465,8 +459,8 @@ theorem hasPropertyUs_of_countable_network {X : Type*} [TopologicalSpace X] [Reg
     rw [isClosed_iff_clusterPt] at hF_cl
     exact hF_cl y (hy_cl.clusterPt.mono (tendsto_principal.2 hmem_map))
 
-/-- **Proposition `\ref{p:maltcev:cel:1}`**: every regular $T_1$ $\Sigma$-space with countable
-extent satisfies property $\mathrm{(U_s)}$. -/
+/-- **Proposition 8**: every regular $T_1$ $\Sigma$-space with countable extent satisfies property
+$\mathrm{(U_s)}$. -/
 theorem IsSigmaSpace.hasPropertyUs {X : Type*} [TopologicalSpace X] [RegularSpace X] [T1Space X]
     (hSigma : IsSigmaSpace X) (hExt : HasCountableExtent X) :
     HasPropertyUs X := by
@@ -482,8 +476,8 @@ private lemma exists_open_nhds_closure_subset_of_regularSpace {X : Type*} [Topol
       (hUo.mem_nhdsSet.2 (Set.singleton_subset_iff.2 hxU))
   exact ⟨V, hVo, hxV (Set.mem_singleton x), hVcl⟩
 
-/-- **Proposition `\ref{p:maltcev:cel:2}`**: every regular space admitting a separately continuous
-Mal'tsev operation and satisfying property $\mathrm{(U_s)}$ is $\omega$-cellular. -/
+/-- **Proposition 9**: every regular space admitting a separately continuous Mal'tsev operation and
+satisfying property $\mathrm{(U_s)}$ is $\omega$-cellular. -/
 theorem IsSeparatelyContinuousMaltsevOp.isOmegaCellular_of_hasPropertyUs {X : Type*}
     [TopologicalSpace X] [RegularSpace X] {M : X → X → X → X}
     (hM : IsSeparatelyContinuousMaltsevOp M) (hUs : HasPropertyUs X) :
@@ -646,16 +640,16 @@ theorem IsSeparatelyContinuousMaltsevOp.isOmegaCellular_of_hasPropertyUs {X : Ty
     exact Set.mem_iUnion₂.2 ⟨γ, hγβ, hyγ_mem γ hγβ⟩
   exact hxnotK β (hsub_cl himg_mem)
 
-/-- **Theorem `\ref{t:maltcev:cel:1}`**: every regular $T_1$ $\Sigma$-space with countable extent
-admitting a separately continuous Mal'tsev operation is $\omega$-cellular. -/
+/-- **Theorem 7**: every regular $T_1$ $\Sigma$-space with countable extent admitting a separately
+continuous Mal'tsev operation is $\omega$-cellular. -/
 theorem IsSeparatelyContinuousMaltsevOp.isOmegaCellular_of_isSigmaSpace {X : Type*}
     [TopologicalSpace X] [RegularSpace X] [T1Space X] {M : X → X → X → X}
     (hM : IsSeparatelyContinuousMaltsevOp M) (hSigma : IsSigmaSpace X)
     (hExt : HasCountableExtent X) : IsOmegaCellular X :=
   hM.isOmegaCellular_of_hasPropertyUs (hSigma.hasPropertyUs hExt)
 
-/-- **Corollary `\ref{c:maltcev:cel:1}` (closely $\sigma$-countably compact case)**: every regular
-closely $\sigma$-countably compact space admitting a separately continuous Mal'tsev operation is
+/-- **Corollary 2 (closely $\sigma$-countably compact case)**: every regular closely
+$\sigma$-countably compact space admitting a separately continuous Mal'tsev operation is
 $\omega$-cellular (without requiring $T_1$). -/
 theorem IsSeparatelyContinuousMaltsevOp.isOmegaCellular_of_isCloselySigmaCountablyCompact
     {X : Type*} [TopologicalSpace X] [RegularSpace X] {M : X → X → X → X}
@@ -665,9 +659,8 @@ theorem IsSeparatelyContinuousMaltsevOp.isOmegaCellular_of_isCloselySigmaCountab
   exact hM.isOmegaCellular_of_hasPropertyUs
     (hasPropertyUs_of_countable_network h𝒞 hcov h𝒩₀cnt hnet₀)
 
-/-- **Corollary `\ref{c:maltcev:cel:1}` (countably compact case)**: every regular countably compact
-space admitting a separately continuous Mal'tsev operation is $\omega$-cellular (without requiring
-$T_1$). -/
+/-- **Corollary 2 (countably compact case)**: every regular countably compact space admitting a
+separately continuous Mal'tsev operation is $\omega$-cellular (without requiring $T_1$). -/
 theorem IsSeparatelyContinuousMaltsevOp.isOmegaCellular_of_countablyCompactSpace
     {X : Type*} [TopologicalSpace X] [RegularSpace X] [CountablyCompactSpace X]
     {M : X → X → X → X} (hM : IsSeparatelyContinuousMaltsevOp M) : IsOmegaCellular X :=

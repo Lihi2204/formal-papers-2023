@@ -45,30 +45,30 @@ Results") of Aigner et al. (*Data-driven Distributionally Robust Optimization ov
 
 ## Main declarations
 
-- `Papers.«arxiv-2304.05377».miqpObj`, `Papers.«arxiv-2304.05377».miqpObj_zero_matrix`,
-  `Papers.«arxiv-2304.05377».exists_uniform_bound_miqpObj_of_isCompact`,
-  `Papers.«arxiv-2304.05377».exists_miqp_witness_fin_two`
-- `Papers.«arxiv-2304.05377».NetworkDesignProblem`,
-  `Papers.«arxiv-2304.05377».IsNetworkDesignFeasible`,
-  `Papers.«arxiv-2304.05377».netDesignEdgeCost`,
-  `Papers.«arxiv-2304.05377».netDesignObj`, `Papers.«arxiv-2304.05377».netDesignCost`,
-  `Papers.«arxiv-2304.05377».finite_isNetworkDesignFeasible`,
-  `Papers.«arxiv-2304.05377».isCompact_netDesignRealSet`,
-  `Papers.«arxiv-2304.05377».exists_networkDesign_witness_fin_four`
-- `Papers.«arxiv-2304.05377».DigraphArc`, `Papers.«arxiv-2304.05377».IsRouteChoiceVector`,
-  `Papers.«arxiv-2304.05377».routeChoiceSet`, `Papers.«arxiv-2304.05377».routeObj`,
-  `Papers.«arxiv-2304.05377».pathIndicator`,
-  `Papers.«arxiv-2304.05377».isRouteChoiceVector_pathIndicator`,
-  `Papers.«arxiv-2304.05377».finite_routeChoiceSet`,
-  `Papers.«arxiv-2304.05377».isCompact_routeChoiceSet`,
-  `Papers.«arxiv-2304.05377».exists_routeChoice_dro_witness`
+- `Papers.arxiv_2304_05377.miqpObj`, `Papers.arxiv_2304_05377.miqpObj_zero_matrix`,
+  `Papers.arxiv_2304_05377.exists_uniform_bound_miqpObj_of_isCompact`,
+  `Papers.arxiv_2304_05377.exists_miqp_witness_fin_two`
+- `Papers.arxiv_2304_05377.NetworkDesignProblem`,
+  `Papers.arxiv_2304_05377.IsNetworkDesignFeasible`,
+  `Papers.arxiv_2304_05377.netDesignEdgeCost`,
+  `Papers.arxiv_2304_05377.netDesignObj`, `Papers.arxiv_2304_05377.netDesignCost`,
+  `Papers.arxiv_2304_05377.finite_isNetworkDesignFeasible`,
+  `Papers.arxiv_2304_05377.isCompact_netDesignRealSet`,
+  `Papers.arxiv_2304_05377.exists_networkDesign_witness_fin_four`
+- `Papers.arxiv_2304_05377.DigraphArc`, `Papers.arxiv_2304_05377.IsRouteChoiceVector`,
+  `Papers.arxiv_2304_05377.routeChoiceSet`, `Papers.arxiv_2304_05377.routeObj`,
+  `Papers.arxiv_2304_05377.pathIndicator`,
+  `Papers.arxiv_2304_05377.isRouteChoiceVector_pathIndicator`,
+  `Papers.arxiv_2304_05377.finite_routeChoiceSet`,
+  `Papers.arxiv_2304_05377.isCompact_routeChoiceSet`,
+  `Papers.arxiv_2304_05377.exists_routeChoice_dro_witness`
 
 ## Source correspondence
 
 Anchored to `numerical_results.tex` (lines 1–537), formalized in
 standard Lean axioms:
 
-- Section 4.1 (`Sec:benchmark_instances`, lines 40–49): `miqpObj`, `miqpObj_zero_matrix`,
+- Section 4.1 (`numerical_results.tex`, lines 40–49): `miqpObj`, `miqpObj_zero_matrix`,
   `continuousOn_miqpObj`, `exists_uniform_bound_miqpObj_of_isCompact`,
   `exists_miqp_witness_fin_two`.
 - Section 4.2 (lines 268–306): `NetworkDesignProblem`, `IsNetworkDesignFeasible`,
@@ -225,6 +225,7 @@ structure NetworkDesignProblem (V S : Type*) [Fintype V] [Fintype S] (G : Simple
   /-- Integral vertex demand `b_{i, s}` at vertex `i` in scenario `s`. -/
   demand : V → S → ℤ
 
+
 /-- Integral multi-scenario flow feasibility predicate for `NetworkDesignProblem`:
 flows vanish off edges of `G`, satisfy nodal flow conservation, obey coupling capacities across
 scenarios, and obey per-scenario edge capacities. -/
@@ -332,9 +333,9 @@ theorem netDesignCost_eq_expectedObj {V S : Type*} [Fintype V] [Fintype S] {G : 
     [DecidableRel G.Adj] (P : NetworkDesignProblem V S G)
     (f : V → V → S → ℕ) (p : S → ℝ) :
     netDesignCost P f p = expectedObj (netDesignObj P) (natFlowToReal f) p := by
-  rw [netDesignCost_def, expectedObj_def]
+  rw [netDesignCost_def P, expectedObj_def]
   refine Finset.sum_congr rfl fun s _ ↦ ?_
-  rw [netDesignObj_def, Finset.sum_mul]
+  rw [netDesignObj_def P, Finset.sum_mul]
 
 /-- The set of feasible integral network design flows is finite because every coordinate is bounded
 by the maximum scenario edge capacity (and vanishes off edges). -/
@@ -421,8 +422,14 @@ def netDesignCycle4 : SimpleGraph (Fin 4) :=
   SimpleGraph.fromRel fun i j : Fin 4 ↦
     (i = 0 ∧ j = 1) ∨ (i = 0 ∧ j = 2) ∨ (i = 1 ∧ j = 3) ∨ (i = 2 ∧ j = 3)
 
+/-- Definitional equation for `netDesignCycle4`. -/
+theorem netDesignCycle4_def :
+    netDesignCycle4 =
+      SimpleGraph.fromRel fun i j : Fin 4 ↦
+        (i = 0 ∧ j = 1) ∨ (i = 0 ∧ j = 2) ∨ (i = 1 ∧ j = 3) ∨ (i = 2 ∧ j = 3) := by rfl
+
 /-- Decidable adjacency instance for `netDesignCycle4`. -/
-instance instDecidableRelNetDesignCycle4Adj : DecidableRel netDesignCycle4.Adj :=
+scoped instance instDecidableRelNetDesignCycle4Adj : DecidableRel netDesignCycle4.Adj :=
   inferInstanceAs <| DecidableRel (SimpleGraph.fromRel fun i j : Fin 4 ↦
     (i = 0 ∧ j = 1) ∨ (i = 0 ∧ j = 2) ∨ (i = 1 ∧ j = 3) ∨ (i = 2 ∧ j = 3)).Adj
 
@@ -757,8 +764,14 @@ theorem continuousOn_routeObj {V S : Type*} [Fintype V] [DecidableEq V] {D : Dig
 def diamondDigraph : Digraph (Fin 4) where
   Adj i j := (i = 0 ∧ j = 1) ∨ (i = 0 ∧ j = 2) ∨ (i = 1 ∧ j = 3) ∨ (i = 2 ∧ j = 3)
 
+/-- Definitional equation for `diamondDigraph`. -/
+theorem diamondDigraph_def :
+    diamondDigraph =
+      { Adj := fun i j : Fin 4 ↦
+          (i = 0 ∧ j = 1) ∨ (i = 0 ∧ j = 2) ∨ (i = 1 ∧ j = 3) ∨ (i = 2 ∧ j = 3) } := by rfl
+
 /-- Decidable adjacency instance for `diamondDigraph`. -/
-instance instDecidableRelDiamondDigraphAdj : DecidableRel diamondDigraph.Adj :=
+scoped instance instDecidableRelDiamondDigraphAdj : DecidableRel diamondDigraph.Adj :=
   inferInstanceAs <| DecidableRel fun i j : Fin 4 ↦
     (i = 0 ∧ j = 1) ∨ (i = 0 ∧ j = 2) ∨ (i = 1 ∧ j = 3) ∨ (i = 2 ∧ j = 3)
 
@@ -895,11 +908,18 @@ theorem exists_routeChoice_dro_witness :
       (c : Fin 2 → DigraphArc diamondDigraph → ℝ) (Xset : Set (DigraphArc diamondDigraph → ℝ))
       (pTop pBot : ArrowWalk diamondDigraph.AdjHom 0 3)
       (xDro : ℕ → Ω → (DigraphArc diamondDigraph → ℝ)),
+      (∀ k, Measurable (Xobs k)) ∧
+      iIndepFun Xobs μ ∧
+      pStar ∈ probSimplex (Fin 2) ∧
+      (∀ k s, μ.real {ω | Xobs k ω = s} = pStar s) ∧
       pStar = ![1 / 2, 1 / 2] ∧
       Xset = routeChoiceSet diamondDigraph 0 3 ∧
       P = l2AmbiguitySetSeq Xobs (1 / 2) ∧
       pTop.IsPath ∧ pBot.IsPath ∧
       pathIndicator pTop ∈ Xset ∧ pathIndicator pBot ∈ Xset ∧
+      pathIndicator pTop ≠ pathIndicator pBot ∧
+      expectedObj (routeObj c) (pathIndicator pBot) pStar <
+        expectedObj (routeObj c) (pathIndicator pTop) pStar ∧
       IsCompact Xset ∧
       droOptVal (routeObj c) Xset (boxAmbiguitySet ![1 / 4, 1 / 4] ![3 / 4, 3 / 4]) =
         boxDualOptVal (routeObj c) Xset ![1 / 4, 1 / 4] ![3 / 4, 3 / 4] ∧
@@ -1014,10 +1034,18 @@ theorem exists_routeChoice_dro_witness :
       sum_diamondArc, sum_diamondArc]
     simp only [pathIndicator_diamondBotPath, c, pStar]
     norm_num [diamondArc01, diamondArc02, diamondArc13, diamondArc23]
+  have hne_paths : pathIndicator diamondTopPath ≠ pathIndicator diamondBotPath := by
+    intro h
+    have hval := congrArg (fun f ↦ f diamondArc01) h
+    rw [pathIndicator_diamondTopPath, pathIndicator_diamondBotPath] at hval
+    simp [diamondArc01, diamondArc02, diamondArc13, diamondArc23] at hval
+  have hlt_exp : expectedObj (routeObj c) (pathIndicator diamondBotPath) pStar <
+      expectedObj (routeObj c) (pathIndicator diamondTopPath) pStar := by
+    linarith [hexp_top, hexp_bot]
   refine ⟨ℕ → Fin 2, inferInstance, μ, inferInstance, Xobs, pStar, P, c, Xset,
-    diamondTopPath, diamondBotPath, xDro, rfl, rfl, rfl, isPath_diamondTopPath,
-    isPath_diamondBotPath, hpTop_mem, hpBot_mem, hX_comp, hbox_dual, hl2_dual, honline, hSeq,
-    hfin, hconsis, ?_⟩
+    diamondTopPath, diamondBotPath, xDro, hXobs_meas, h_indep, hpStar, hlaw,
+    rfl, rfl, rfl, isPath_diamondTopPath, isPath_diamondBotPath, hpTop_mem, hpBot_mem,
+    hne_paths, hlt_exp, hX_comp, hbox_dual, hl2_dual, honline, hSeq, hfin, hconsis, ?_⟩
   filter_upwards [hsoln, hex_cl] with ω hω_sol ⟨xEx, hxEx_mem, hxEx_cl, _⟩
   refine ⟨⟨xEx, hxEx_mem, hxEx_cl⟩, fun xStar hxStar ↦ ?_⟩
   obtain ⟨hxStar_mem, hxStar_min⟩ := hω_sol xStar hxStar

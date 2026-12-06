@@ -18,7 +18,6 @@ Several statement and sign discrepancies in the source preprint are formalized w
 
 ## Module Structure
 
-- [`Papers/arxiv_2308_00601.lean`](Papers/arxiv_2308_00601/) — root export module importing all seven paper modules.
 - [`Defs.lean`](Papers/arxiv_2308_00601/Defs.lean) — orthogonal, symplectic, and orthosymplectic automorphism groups (`orthogonalEndGroup`, `symplecticEndGroup`, `orthosymplecticEndGroup`), `ℝ^{2n}` coordinate equivalences (`darbouxSumEquiv`, `stdCoordEquiv`, `matrixSymplecticForm`, `stdComplexStructure`), associated bilinear form `assocForm`, skew-adjoint quadratic-form operators (`skewEnd`, `hamEnd`), complexification bridges (`complexSymplectic`, `complexAssoc`, `complexSkewEnd`), and Darboux-basis splitting (`joinDarbouxBasis`).
 - [`Williamson.lean`](Papers/arxiv_2308_00601/Williamson.lean) — Section 1 and Section 2 preliminaries (`lem1`–`lem3`), sign-discrepancy witnesses (`re1_matrix_sign_discrepancy`, `will_sign_discrepancy`), positive-definite Williamson's theorem (`williamson_posDef`, `williamson_posDef_hamEnd`, `williamson_posDef_matrix`), symplectic eigenspace direct sum (`williamson_eigenspace_directSum`, Eq. 1), and quadratic Hamiltonian flows in `Sp(ℝ^{2n})` (`hamiltonian_flow_mem_symplecticGroup`).
 - [`PosSemidefHormander.lean`](Papers/arxiv_2308_00601/PosSemidefHormander.lean) — Section 2 positive-semidefinite Hörmander results (`lem9`, `prop1`, `lem7`, `lem6`, `lem8`), counterexample `horm1_k_ge_one_counterexample` and repaired theorem `hormander_posSemidef` / `hormander_posSemidef_matrix`, Corollary `semi` (`hormander_posSemidef_of_isSymplectic_ker`), and Appendix 6.1 (`posSemidef_matrix_williamson_of_isSymplectic_ker`).
@@ -48,12 +47,12 @@ Several statement and sign discrepancies in the source preprint are formalized w
 
 During formalization of Rudra Kamat, *"On Simultaneous Symplectic Diagonalization in the sense of Williamson's Theorem"* (`arXiv:2308.00601v1`, `main.tex`), several minor literal-text statement and sign discrepancies were identified. Each literal discrepancy is witnessed by a compiling standard-Lean-axioms counterexample theorem in `Papers.arxiv_2308_00601`, paired with a sharp repaired theorem and all downstream results.
 
-### 1. Sign Convention for `F` (`re1`, `will`, `simul`)
+### 1. Sign Convention for `F` (`re1`, `will`, `simul`, `simul2`)
 
-- **Source location**: `main.tex:82-84` (Remark `re1`), `main.tex:130-145` (Theorem `will`), `main.tex:532-540` (Theorem `simul`).
+- **Source location**: `main.tex:82-84` (Remark `re1`), `main.tex:130-145` (Theorem `will`), `main.tex:532-540` (Theorem `simul`), `main.tex:546-554` (Theorem `simul2`).
 - **Discrepancy**: With the paper's conventions $\omega(x, y) = x^T J_{2n} y$ (`main.tex:29`, $J_{2n}^2 = -I_{2n}$), $\omega(x_j, y_j) = 1$ (`main.tex:58-60`), and $A(v, w) = \omega(v, F w)$ (`main.tex:80`), the matrix representing $F$ is $-J_{2n} M_A$ rather than $+J_{2n} M_A$. Correspondingly, for a positive-definite quadratic form $f(v) = \sum_{j=1}^n \mu_j (s_j^2 + t_j^2)$ with $\mu_j > 0$, positivity requires $F x_j = \mu_j y_j$ and $F y_j = -\mu_j x_j$, whereas the negated operator $-F = \mathrm{hamEnd}\,\omega\,f$ has matrix $+J_{2n} M_A$ and satisfies $(-F) x_j = -\mu_j y_j$ and $(-F) y_j = \mu_j x_j$. (In the proof of `will` at `main.tex:134`, choosing $x_1 = c x, y_1 = c y$ with $c = \omega(y, x)^{-1/2}$ gives $\omega(y_1, x_1) = 1$ rather than $\omega(x_1, y_1) = 1$.)
 - **Counterexamples**: `Papers.arxiv_2308_00601.re1_matrix_sign_discrepancy`, `Papers.arxiv_2308_00601.will_sign_discrepancy` (`Williamson.lean`), and `Papers.arxiv_2308_00601.simul_sign_discrepancy` (`SimultaneousDiagonalization.lean`).
-- **Repaired statements**: `Papers.arxiv_2308_00601.skewEnd_toMatrix_eq`, `Papers.arxiv_2308_00601.hamEnd_toMatrix_eq` (`Defs.lean`), `Papers.arxiv_2308_00601.williamson_posDef`, `Papers.arxiv_2308_00601.williamson_posDef_hamEnd` (`Williamson.lean`), `Papers.arxiv_2308_00601.simultaneous_williamson_posDef`, and `Papers.arxiv_2308_00601.simultaneous_williamson_posDef_hamEnd` (`SimultaneousDiagonalization.lean`).
+- **Repaired statements**: `Papers.arxiv_2308_00601.skewEnd_toMatrix_eq`, `Papers.arxiv_2308_00601.hamEnd_toMatrix_eq` (`Defs.lean`), `Papers.arxiv_2308_00601.williamson_posDef`, `Papers.arxiv_2308_00601.williamson_posDef_hamEnd` (`Williamson.lean`), `Papers.arxiv_2308_00601.simultaneous_williamson_posDef`, `Papers.arxiv_2308_00601.simultaneous_williamson_posDef_hamEnd` (`SimultaneousDiagonalization.lean`), and `Papers.arxiv_2308_00601.simultaneous_williamson_posSemidef` (`SimultaneousCorollaries.lean`).
 
 ### 2. Lower Bound `1 ≤ k` in Positive-Semidefinite Results (`horm1`, `constr`)
 

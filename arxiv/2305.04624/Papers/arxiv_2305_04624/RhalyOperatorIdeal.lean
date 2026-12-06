@@ -44,7 +44,7 @@ This module formalizes the $s$-type operator ideal theory of Patra, Rani, and Ma
 
 ## Source correspondence
 
-* `Manuscript.tex:774-811` (Section 5 definitions and `\label{lemma12}`):
+* `Manuscript.tex:774-811` (Section 5 definitions and Lemma 5.6):
   `TauCeti.SNumbers.IsSNumberSequence`, `OperatorIdeal.IsAdditiveSNumberSequence`,
   `OperatorIdeal.BanachOperatorIdeal`, `OperatorIdeal.BanachIdealQuasiNorm`,
   `OperatorIdeal.IsClosedBanachIdeal`, `TauCeti.SNumbers.IsSNumberSequence.abs_sub_le`, and

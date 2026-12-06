@@ -83,6 +83,7 @@ open scoped ContDiff Matrix Topology
 
 /-- First-order initial-condition trial parametrization
 $u(t) := (1 - e^{-t})\,\mathrm{Net}(t) + v_0$ (`ms.tex:129`, Section 2.1). -/
+@[nolint defsWithUnderscore]
 noncomputable def icParametrization1D (net : ℝ → ℝ) (v₀ t : ℝ) : ℝ :=
   (1 - Real.exp (-t)) * net t + v₀
 
@@ -237,6 +238,7 @@ theorem norm_intOpWithIC_le (lam delta : ℂ) (psi : ℝ → ℂ) {t : ℝ} (ht 
 
 /-- Manufactured exact solution $v(t) = t^2 + t + 1$ used for all three second-order equations in
 Section 7.1 (`ms.tex:599`). -/
+@[nolint defsWithUnderscore]
 def sec71ManufacturedSol (t : ℝ) : ℝ := t ^ 2 + t + 1
 
 /-- Function-level defining formula for `sec71ManufacturedSol`. -/
@@ -289,7 +291,7 @@ theorem sec71_eq1_verification {u r : ℝ → ℝ} {Rmax : ℝ}
     (hr_cont : ContinuousOn r (Icc 0 1))
     (hr_le : ∀ tau ∈ Icc 0 1, |r tau| ≤ Rmax)
     (hu_eq : ∀ t ∈ Icc (0 : ℝ) 1,
-      ODE.realPolyDiffOp (X ^ 2 + 3 * X + 2) u t = (2 * t ^ 2 + 8 * t + 7) + r t) :
+      PaperLib.ODE.realPolyDiffOp (X ^ 2 + 3 * X + 2) u t = (2 * t ^ 2 + 8 * t + 7) + r t) :
     let roots : Fin 2 → ℂ := ![(-1 : ℂ), (-2 : ℂ)]
     zeroRealPartCount roots = 0 ∧
       looseConstCoeff roots = 1 / 2 ∧
@@ -322,13 +324,14 @@ theorem sec71_eq1_verification {u r : ℝ → ℝ} {Rmax : ℝ}
       Complex.neg_re, Complex.one_re]
     norm_num
   have hv_eq : ∀ t ∈ Icc (0 : ℝ) 1,
-      ODE.realPolyDiffOp P sec71ManufacturedSol t = 2 * t ^ 2 + 8 * t + 7 := by
+      PaperLib.ODE.realPolyDiffOp P sec71ManufacturedSol t = 2 * t ^ 2 + 8 * t + 7 := by
     intro t _
     have hP_eq : P = X ^ 2 + C 3 * X + C 2 := by simp [P, map_ofNat]
     rw [hP_eq]
-    simp only [ODE.realPolyDiffOp_add_left, ODE.realPolyDiffOp_X_pow 2,
-      ODE.realPolyDiffOp_C_mul, ODE.realPolyDiffOp_X, ODE.realPolyDiffOp_C,
-      sec71ManufacturedSol_deriv2, sec71ManufacturedSol_deriv1, sec71ManufacturedSol_apply]
+    simp only [PaperLib.ODE.realPolyDiffOp_add_left, PaperLib.ODE.realPolyDiffOp_X_pow 2,
+      PaperLib.ODE.realPolyDiffOp_C_mul, PaperLib.ODE.realPolyDiffOp_X,
+      PaperLib.ODE.realPolyDiffOp_C, sec71ManufacturedSol_deriv2,
+      sec71ManufacturedSol_deriv1, sec71ManufacturedSol_apply]
     ring
   have hic' : ∀ k < 2, iteratedDeriv k u 0 = iteratedDeriv k sec71ManufacturedSol 0 := by
     intro k hk
@@ -352,7 +355,7 @@ theorem sec71_eq2_verification {u r : ℝ → ℝ} {Rmax : ℝ}
     (hr_cont : ContinuousOn r (Icc 0 1))
     (hr_le : ∀ tau ∈ Icc 0 1, |r tau| ≤ Rmax)
     (hu_eq : ∀ t ∈ Icc (0 : ℝ) 1,
-      ODE.realPolyDiffOp (X ^ 2 + 1) u t = (t ^ 2 + t + 3) + r t) :
+      PaperLib.ODE.realPolyDiffOp (X ^ 2 + 1) u t = (t ^ 2 + t + 3) + r t) :
     let roots : Fin 2 → ℂ := ![Complex.I, -Complex.I]
     zeroRealPartCount roots = 2 ∧
       looseConstCoeff roots = 1 / 2 ∧
@@ -388,10 +391,10 @@ theorem sec71_eq2_verification {u r : ℝ → ℝ} {Rmax : ℝ}
     simp only [looseConstCoeff_apply, hz, hemp, Finset.prod_empty, mul_one]
     norm_num
   have hv_eq : ∀ t ∈ Icc (0 : ℝ) 1,
-      ODE.realPolyDiffOp P sec71ManufacturedSol t = t ^ 2 + t + 3 := by
+      PaperLib.ODE.realPolyDiffOp P sec71ManufacturedSol t = t ^ 2 + t + 3 := by
     intro t _
-    simp only [P, ODE.realPolyDiffOp_add_left, ODE.realPolyDiffOp_X_pow 2,
-      ODE.realPolyDiffOp_one, sec71ManufacturedSol_deriv2, sec71ManufacturedSol_apply]
+    simp only [P, PaperLib.ODE.realPolyDiffOp_add_left, PaperLib.ODE.realPolyDiffOp_X_pow 2,
+      PaperLib.ODE.realPolyDiffOp_one, sec71ManufacturedSol_deriv2, sec71ManufacturedSol_apply]
     ring
   have hic' : ∀ k < 2, iteratedDeriv k u 0 = iteratedDeriv k sec71ManufacturedSol 0 := by
     intro k hk
@@ -414,7 +417,7 @@ theorem sec71_eq3_verification {u r : ℝ → ℝ}
     (hic : u 0 = 1 ∧ iteratedDeriv 1 u 0 = 1)
     (hr_cont : ContinuousOn r (Icc 0 1))
     (hu_eq : ∀ t ∈ Icc (0 : ℝ) 1,
-      ODE.realPolyDiffOp (X ^ 2 - X) u t = (1 - 2 * t) + r t) :
+      PaperLib.ODE.realPolyDiffOp (X ^ 2 - X) u t = (1 - 2 * t) + r t) :
     let roots : Fin 2 → ℂ := ![(0 : ℂ), (1 : ℂ)]
     ¬ (∀ j : Fin 2, (roots j).re ≤ 0) ∧
       ∀ t ∈ Icc (0 : ℝ) 1, |errFun u sec71ManufacturedSol t| ≤ realTightConstBound roots r t := by
@@ -430,10 +433,10 @@ theorem sec71_eq3_verification {u r : ℝ → ℝ}
     have h1 := hsemi 1
     norm_num [roots] at h1
   have hv_eq : ∀ t ∈ Icc (0 : ℝ) 1,
-      ODE.realPolyDiffOp P sec71ManufacturedSol t = 1 - 2 * t := by
+      PaperLib.ODE.realPolyDiffOp P sec71ManufacturedSol t = 1 - 2 * t := by
     intro t _
-    simp only [P, ODE.realPolyDiffOp_sub_left, ODE.realPolyDiffOp_X_pow 2,
-      ODE.realPolyDiffOp_X, sec71ManufacturedSol_deriv2, sec71ManufacturedSol_deriv1]
+    simp only [P, PaperLib.ODE.realPolyDiffOp_sub_left, PaperLib.ODE.realPolyDiffOp_X_pow 2,
+      PaperLib.ODE.realPolyDiffOp_X, sec71ManufacturedSol_deriv2, sec71ManufacturedSol_deriv1]
     ring
   have hic' : ∀ k < 2, iteratedDeriv k u 0 = iteratedDeriv k sec71ManufacturedSol 0 := by
     intro k hk
@@ -460,11 +463,11 @@ theorem sec71_verification_witness :
       (∀ tau ∈ Icc (0 : ℝ) 1, |r₁ tau| ≤ Rmax) ∧
       (∀ tau ∈ Icc (0 : ℝ) 1, |r₂ tau| ≤ Rmax) ∧
       (∀ t ∈ Icc (0 : ℝ) 1,
-        ODE.realPolyDiffOp (X ^ 2 + 3 * X + 2) u t = (2 * t ^ 2 + 8 * t + 7) + r₁ t) ∧
+        PaperLib.ODE.realPolyDiffOp (X ^ 2 + 3 * X + 2) u t = (2 * t ^ 2 + 8 * t + 7) + r₁ t) ∧
       (∀ t ∈ Icc (0 : ℝ) 1,
-        ODE.realPolyDiffOp (X ^ 2 + 1) u t = (t ^ 2 + t + 3) + r₂ t) ∧
+        PaperLib.ODE.realPolyDiffOp (X ^ 2 + 1) u t = (t ^ 2 + t + 3) + r₂ t) ∧
       (∀ t ∈ Icc (0 : ℝ) 1,
-        ODE.realPolyDiffOp (X ^ 2 - X) u t = (1 - 2 * t) + r₃ t) ∧
+        PaperLib.ODE.realPolyDiffOp (X ^ 2 - X) u t = (1 - 2 * t) + r₃ t) ∧
       (∀ t ∈ Icc (0 : ℝ) 1,
         |errFun u sec71ManufacturedSol t| ≤ realTightConstBound ![(-1 : ℂ), (-2 : ℂ)] r₁ t ∧
           realTightConstBound ![(-1 : ℂ), (-2 : ℂ)] r₁ t ≤
@@ -500,42 +503,43 @@ theorem sec71_verification_witness :
     have h := ((hasDerivAt_id' t).const_mul 2).deriv
     simp at h ⊢
   have hadd_op : ∀ (P : ℝ[X]) (t : ℝ), P.natDegree ≤ 2 →
-      ODE.realPolyDiffOp P u t =
-        ODE.realPolyDiffOp P sec71ManufacturedSol t +
-          ODE.realPolyDiffOp P (fun s : ℝ ↦ s ^ 2) t := fun P t hdeg ↦ by
+      PaperLib.ODE.realPolyDiffOp P u t =
+        PaperLib.ODE.realPolyDiffOp P sec71ManufacturedSol t +
+          PaperLib.ODE.realPolyDiffOp P (fun s : ℝ ↦ s ^ 2) t := fun P t hdeg ↦ by
     have h1 : ContDiffAt ℝ P.natDegree sec71ManufacturedSol t :=
       (sec71ManufacturedSol_contDiff 2).contDiffAt.of_le (by exact_mod_cast hdeg)
     have h2 : ContDiffAt ℝ P.natDegree (fun s : ℝ ↦ s ^ 2) t :=
       (contDiff_id.pow 2).contDiffAt
-    exact ODE.realPolyDiffOp_add P h1 h2
+    exact PaperLib.ODE.realPolyDiffOp_add P h1 h2
   have hu_eq1 : ∀ t ∈ Icc (0 : ℝ) 1,
-      ODE.realPolyDiffOp (X ^ 2 + 3 * X + 2) u t = (2 * t ^ 2 + 8 * t + 7) + r₁ t := by
+      PaperLib.ODE.realPolyDiffOp (X ^ 2 + 3 * X + 2) u t = (2 * t ^ 2 + 8 * t + 7) + r₁ t := by
     intro t _
     have hP_eq : (X ^ 2 + 3 * X + 2 : ℝ[X]) = X ^ 2 + C 3 * X + C 2 := by simp [map_ofNat]
     have hdeg : (X ^ 2 + 3 * X + 2 : ℝ[X]).natDegree ≤ 2 := by compute_degree!
     rw [hadd_op _ t hdeg, hP_eq]
-    simp only [ODE.realPolyDiffOp_add_left, ODE.realPolyDiffOp_X_pow 2,
-      ODE.realPolyDiffOp_C_mul, ODE.realPolyDiffOp_X, ODE.realPolyDiffOp_C,
-      sec71ManufacturedSol_deriv2, sec71ManufacturedSol_deriv1, sec71ManufacturedSol_apply,
-      hsq_d2, hsq_d1]
+    simp only [PaperLib.ODE.realPolyDiffOp_add_left, PaperLib.ODE.realPolyDiffOp_X_pow 2,
+      PaperLib.ODE.realPolyDiffOp_C_mul, PaperLib.ODE.realPolyDiffOp_X,
+      PaperLib.ODE.realPolyDiffOp_C, sec71ManufacturedSol_deriv2, sec71ManufacturedSol_deriv1,
+      sec71ManufacturedSol_apply, hsq_d2, hsq_d1]
     dsimp only [r₁]
     ring
   have hu_eq2 : ∀ t ∈ Icc (0 : ℝ) 1,
-      ODE.realPolyDiffOp (X ^ 2 + 1) u t = (t ^ 2 + t + 3) + r₂ t := by
+      PaperLib.ODE.realPolyDiffOp (X ^ 2 + 1) u t = (t ^ 2 + t + 3) + r₂ t := by
     intro t _
     have hdeg : (X ^ 2 + 1 : ℝ[X]).natDegree ≤ 2 := by compute_degree!
     rw [hadd_op _ t hdeg]
-    simp only [ODE.realPolyDiffOp_add_left, ODE.realPolyDiffOp_X_pow 2,
-      ODE.realPolyDiffOp_one, sec71ManufacturedSol_deriv2, sec71ManufacturedSol_apply, hsq_d2]
+    simp only [PaperLib.ODE.realPolyDiffOp_add_left, PaperLib.ODE.realPolyDiffOp_X_pow 2,
+      PaperLib.ODE.realPolyDiffOp_one, sec71ManufacturedSol_deriv2, sec71ManufacturedSol_apply,
+      hsq_d2]
     dsimp only [r₂]
     ring
   have hu_eq3 : ∀ t ∈ Icc (0 : ℝ) 1,
-      ODE.realPolyDiffOp (X ^ 2 - X) u t = (1 - 2 * t) + r₃ t := by
+      PaperLib.ODE.realPolyDiffOp (X ^ 2 - X) u t = (1 - 2 * t) + r₃ t := by
     intro t _
     have hdeg : (X ^ 2 - X : ℝ[X]).natDegree ≤ 2 := by compute_degree!
     rw [hadd_op _ t hdeg]
-    simp only [ODE.realPolyDiffOp_sub_left, ODE.realPolyDiffOp_X_pow 2,
-      ODE.realPolyDiffOp_X, sec71ManufacturedSol_deriv2, sec71ManufacturedSol_deriv1,
+    simp only [PaperLib.ODE.realPolyDiffOp_sub_left, PaperLib.ODE.realPolyDiffOp_X_pow 2,
+      PaperLib.ODE.realPolyDiffOp_X, sec71ManufacturedSol_deriv2, sec71ManufacturedSol_deriv1,
       hsq_d2, hsq_d1]
     dsimp only [r₃]
     ring

@@ -17,9 +17,9 @@ public import PaperLib.Optimization.GameTheory.VariationalInequality
 /-!
 # Online Gradient Descent and Dynamic Regret Bounds for DRO over Time
 
-This module formalizes Algorithm 2 (`Alg:DRO_via_adversarial`) and the dynamic regret analysis of
+This module formalizes Algorithm 2 and the dynamic regret analysis of
 Aigner et al. (*Data-driven Distributionally Robust Optimization over Time*, `arXiv:2304.05377v1`,
-Section 3.1 and Appendix Theorem A.2):
+Section 3.1 and Appendix A.2):
 
 1. **Euclidean lifting and Online Gradient Descent step**: `toEuclSet` embeds ambiguity sets
    `P : Set (S → ℝ)` into `EuclideanSpace ℝ S`, transferring nonemptiness, convexity, closedness,
@@ -32,38 +32,38 @@ Section 3.1 and Appendix Theorem A.2):
    compact decision sets (`exists_isOnlineRobustSeq_of_isCompact`).
 3. **One-step inequality and average dynamic regret**: `ogd_one_step_ineq`, `norm_toLp_f_sq_le`,
    `avgDynamicRegret`, and nonnegativity of average dynamic regret.
-4. **Dynamic regret bounds (`Th:Regret_bound`, `Th:Regret_bound3`) and convergence
-   (`thm:regret_conv`)**: deterministic and high-probability dynamic regret bounds under both
+4. **Dynamic regret bounds (Theorem 3.1, Theorem 6.10) and convergence
+   (Corollary 3.2)**: deterministic and high-probability dynamic regret bounds under both
    quadratic ($\frac{1}{2}\sum_{t=1}^T \|p_t - q_t\|^2 \le h(T)$) and linear
    ($\sum_{t=2}^T \|p_t - q_t\| \le h'(T)$) path-length bounds, and asymptotic convergence
    $\lim_{T \to \infty} \mathrm{Regret}_T = 0$ whenever $h(T)/T \to 0$.
 
 ## Main declarations
 
-- `Papers.«arxiv-2304.05377».toEuclSet`, `Papers.«arxiv-2304.05377».ogdStep`,
-  `Papers.«arxiv-2304.05377».ogdStep_boxAmbiguitySet_eq_boxSimplexProj`
-- `Papers.«arxiv-2304.05377».IsOnlineRobustSeq`,
-  `Papers.«arxiv-2304.05377».isOnlineRobustSeq_of_ogdStep`,
-  `Papers.«arxiv-2304.05377».exists_isOnlineRobustSeq_of_isCompact`
-- `Papers.«arxiv-2304.05377».ogd_one_step_ineq`, `Papers.«arxiv-2304.05377».norm_toLp_f_sq_le`,
-  `Papers.«arxiv-2304.05377».avgDynamicRegret`, `Papers.«arxiv-2304.05377».avgDynamicRegret_nonneg`
-- `Papers.«arxiv-2304.05377».regretBound_deterministic`,
-  `Papers.«arxiv-2304.05377».th_regret_bound`
-- `Papers.«arxiv-2304.05377».regretBound3_deterministic`,
-  `Papers.«arxiv-2304.05377».th_regret_bound3`
-- `Papers.«arxiv-2304.05377».regretConv_deterministic`,
-  `Papers.«arxiv-2304.05377».thm_regret_conv`
+- `Papers.arxiv_2304_05377.toEuclSet`, `Papers.arxiv_2304_05377.ogdStep`,
+  `Papers.arxiv_2304_05377.ogdStep_boxAmbiguitySet_eq_boxSimplexProj`
+- `Papers.arxiv_2304_05377.IsOnlineRobustSeq`,
+  `Papers.arxiv_2304_05377.isOnlineRobustSeq_of_ogdStep`,
+  `Papers.arxiv_2304_05377.exists_isOnlineRobustSeq_of_isCompact`
+- `Papers.arxiv_2304_05377.ogd_one_step_ineq`, `Papers.arxiv_2304_05377.norm_toLp_f_sq_le`,
+  `Papers.arxiv_2304_05377.avgDynamicRegret`, `Papers.arxiv_2304_05377.avgDynamicRegret_nonneg`
+- `Papers.arxiv_2304_05377.regretBound_deterministic`,
+  `Papers.arxiv_2304_05377.th_regret_bound`
+- `Papers.arxiv_2304_05377.regretBound3_deterministic`,
+  `Papers.arxiv_2304_05377.th_regret_bound3`
+- `Papers.arxiv_2304_05377.regretConv_deterministic`,
+  `Papers.arxiv_2304_05377.thm_regret_conv`
 
 ## Source correspondence
 
 Anchored to `dro_via_online_learning.tex` and `extension.tex`
 (all theorems formalized under standard Lean axioms):
 
-- `Alg:DRO_via_adversarial`: `ogdStep`, `ogdStep_boxAmbiguitySet_eq_boxSimplexProj`,
+- Algorithm 2: `ogdStep`, `ogdStep_boxAmbiguitySet_eq_boxSimplexProj`,
   `IsOnlineRobustSeq`, `isOnlineRobustSeq_of_ogdStep`, `exists_isOnlineRobustSeq_of_isCompact`.
-- `Th:Regret_bound`: `ogd_one_step_ineq`, `regretBound_deterministic`, `th_regret_bound`.
-- `Th:Regret_bound3`: `regretBound3_deterministic`, `th_regret_bound3`.
-- `thm:regret_conv`: `regretConv_deterministic`, `thm_regret_conv`.
+- Theorem 3.1: `ogd_one_step_ineq`, `regretBound_deterministic`, `th_regret_bound`.
+- Theorem 6.10: `regretBound3_deterministic`, `th_regret_bound3`.
+- Corollary 3.2: `regretConv_deterministic`, `thm_regret_conv`.
 -/
 
 public section
@@ -506,7 +506,7 @@ private lemma sum_droInnerVal_sub_droOptVal_le {χ S : Type*} [Fintype S]
 
 end RegretHelpers
 
-/-! ### 4. Quadratic Path-Length Dynamic Regret Bound (`Th:Regret_bound`) -/
+/-! ### 4. Quadratic Path-Length Dynamic Regret Bound (Theorem 3.1) -/
 
 section RegretBoundQuadratic
 
@@ -677,7 +677,7 @@ theorem th_regret_bound {Ω χ S : Type*} [MeasurableSpace Ω] [Fintype S]
 
 end RegretBoundQuadratic
 
-/-! ### 5. Linear Path-Length Dynamic Regret Bound (`Th:Regret_bound3`) -/
+/-! ### 5. Linear Path-Length Dynamic Regret Bound (Theorem 6.10) -/
 
 section RegretBoundLinear
 
@@ -909,7 +909,7 @@ theorem th_regret_bound3 {Ω χ S : Type*} [MeasurableSpace Ω] [Fintype S]
 
 end RegretBoundLinear
 
-/-! ### 6. Convergence of Dynamic Regret (`thm:regret_conv`) -/
+/-! ### 6. Convergence of Dynamic Regret (Corollary 3.2) -/
 
 section RegretConvergence
 

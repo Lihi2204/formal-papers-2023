@@ -69,6 +69,7 @@ namespace Papers.arxiv_2305_17577
 /-! ### 1. Cobb-Douglas Utility Family (`Eq. (5.2)`) -/
 
 /-- Cobb-Douglas utility function `u(x) = ∏_{j=0}^n x_j^{β_j}` in Eq. `(5.2)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def cobbDouglasUtility {n : ℕ} (β : Fin (n + 1) → ℝ)
     (x : EuclideanSpace ℝ (Fin (n + 1))) : ℝ :=
   ∏ j : Fin (n + 1), (x.ofLp j) ^ (β j)
@@ -98,6 +99,7 @@ private lemma essentialOrthant_univ (n : ℕ) :
 
 /-- Logarithmic-linear derivative functional `v ↦ ∑_{j=0}^n (β_j / x_j) v_j` for Cobb-Douglas
 utilities on `ℝ^{n+1}_{++}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def cobbDouglasLogLin {n : ℕ} (β : Fin (n + 1) → ℝ)
     (x : EuclideanSpace ℝ (Fin (n + 1))) : EuclideanSpace ℝ (Fin (n + 1)) →L[ℝ] ℝ :=
   ∑ j : Fin (n + 1), (β j / x.ofLp j) • (PiLp.proj 2 (fun _ : Fin (n + 1) ↦ ℝ) j)
@@ -476,6 +478,7 @@ theorem cobbDouglasUtility_isAdmissibleUtility {n : ℕ} {β : Fin (n + 1) → �
 /-! ### 2. Walrasian Cobb-Douglas Linear System (`Eq. (5.3)`) -/
 
 /-- Normalized Cobb-Douglas exponents `β̃_{ij} = β_{ij} / ∑_{k=0}^n β_{ik}` in Eq. `(5.3)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def walrasNormalizedExponents {m n : ℕ} (β : Fin m → Fin (n + 1) → ℝ)
     (i : Fin m) (j : Fin (n + 1)) : ℝ :=
   β i j / ∑ k : Fin (n + 1), β i k
@@ -489,6 +492,7 @@ theorem walrasNormalizedExponents_def {m n : ℕ} (β : Fin m → Fin (n + 1) �
 - expenditure variables `x̃_{ij} = β̃_{ij} ∑_{k=0}^n p̃_k x^0_{ik}`,
 - aggregate balance `p̃_j ∑_{i=1}^m x^0_{ij} = ∑_{i=1}^m β̃_{ij} ∑_{k=0}^n p̃_k x^0_{ik}`,
 - money-denominated prices `p̄^W_j = p̃_j / p̃_0`. -/
+@[nolint defsWithUnderscore]
 def IsWalrasCobbDouglasSolution {m n : ℕ}
     (β : Fin m → Fin (n + 1) → ℝ)
     (x₀ xTilde : Fin m → EuclideanSpace ℝ (Fin (n + 1)))
@@ -541,6 +545,7 @@ theorem isWalrasCobbDouglasSolution_iff {m n : ℕ}
 
 /-- Walrasian physical holdings `x^W_{ij} = x̃_{ij} / p̃_j` recovered from a solution `(x̃, p̃)` to
 the linearized system `(5.3)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def walrasEquilibriumHoldings {m n : ℕ}
     (xTilde : Fin m → EuclideanSpace ℝ (Fin (n + 1)))
     (pTilde : Fin (n + 1) → ℝ) :
@@ -715,6 +720,7 @@ theorem walrasCobbDouglas_isPriceHoldingsEquilibrium {m n : ℕ}
 /-! ### 3. Concrete Instantiations of Example 1 (Table 1) and Example 2 (Table 3) -/
 
 /-- Cobb-Douglas exponents `β_{ij}` for the `m = 5`, `n = 9` economy in Table 1 of Example 1. -/
+@[nolint defsWithUnderscore]
 noncomputable def example1Exponents : Fin 5 → Fin 10 → ℝ :=
   ![![9 / 100, 9 / 100, 9 / 100, 9 / 100, 9 / 100,
       9 / 100, 9 / 100, 9 / 100, 9 / 100, 9 / 100],
@@ -743,6 +749,7 @@ theorem example1Exponents_def :
 
 /-- Initial holdings `x^0_i ∈ ℝ^{10}_{++}` for the `m = 5`, `n = 9` economy in Table 1 of
 Example 1. -/
+@[nolint defsWithUnderscore]
 noncomputable def example1InitHoldings : Fin 5 → EuclideanSpace ℝ (Fin 10) :=
   ![WithLp.toLp 2 ![59, 76, 10, 37, 54, 99, 73, 30, 25, 20],
     WithLp.toLp 2 ![14, 40, 63, 57, 69, 39, 34, 86, 10, 56],
@@ -792,6 +799,7 @@ theorem example1_joint_hypotheses :
 
 /-- Cobb-Douglas exponents `β_{ij}` for the unbalanced `m = 3`, `n = 2` economy in Table 3 of
 Example 2. -/
+@[nolint defsWithUnderscore]
 noncomputable def example2Exponents : Fin 3 → Fin 3 → ℝ :=
   ![![60 / 100, 15 / 100, 15 / 100],
     ![1 / 100, 85 / 100, 4 / 100],
@@ -805,6 +813,7 @@ theorem example2Exponents_def :
 
 /-- Initial holdings `x^0_i ∈ ℝ^3_{++}` for the unbalanced `m = 3`, `n = 2` economy in Table 3 of
 Example 2. -/
+@[nolint defsWithUnderscore]
 noncomputable def example2InitHoldings : Fin 3 → EuclideanSpace ℝ (Fin 3) :=
   ![WithLp.toLp 2 ![10, 10, 10],
     WithLp.toLp 2 ![2, 8, 80],
@@ -1098,6 +1107,7 @@ theorem theorem2_unamended_counterexample :
 
 /-- Separable utility function `u(x) = x_0^α + ∑_{j=1}^2 (a_j x_j - (1/2) b_j x_j^2)` in
 Eqs. `(5.4)–(5.5)` of Example 3. -/
+@[nolint defsWithUnderscore]
 noncomputable def separableQuadUtility (α : ℝ) (a b : Fin 2 → ℝ)
     (x : EuclideanSpace ℝ (Fin 3)) : ℝ :=
   (x.ofLp 0) ^ α + ∑ j : Fin 2, (a j * x.ofLp j.succ - (1 / 2 : ℝ) * b j * (x.ofLp j.succ) ^ 2)

@@ -9,10 +9,10 @@ module
    no endorsement by the original author is implied.
 -/
 
-public import Papers.arxiv_2312_05182.Asymptotics
 public import Papers.arxiv_2312_05182.Radius
 
 import Mathlib.Probability.BorelCantelli
+import Papers.arxiv_2312_05182.Asymptotics
 import TauCeti.Probability.Distributions.Exponential.Basic
 import TauCeti.Probability.Independence.InfinitePi
 
@@ -50,11 +50,10 @@ tree embedded in $\mathbb{R}^{\mathfrak{D}}$* (`arXiv:2312.05182`), building on
 ## Source correspondence
 
 - `random_tree_mprf_revised.tex` (`arXiv:2312.05182`):
-  Section 4.1 (`\label{sec:radius}`, lines 355–444) and Theorem 1.1 (`\label{thm:main_result}`,
-  lines 132–138).
+  Section 4.1 (lines 355–444) and Theorem 1.1 (lines 132–138).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -68,7 +67,7 @@ namespace Papers.arxiv_2312_05182
 section SubtreeConditioning
 
 /-- Residual waiting-time shift subtracting `ENNReal.ofReal s` from `(ω []).1`. -/
-def remShift {D : ℕ} (s : ℝ) (ω : YuleSampleSpace D) : YuleSampleSpace D
+@[expose] def remShift {D : ℕ} (s : ℝ) (ω : YuleSampleSpace D) : YuleSampleSpace D
   | [] => ((ω []).1 - ENNReal.ofReal s, (ω []).2)
   | b :: v => ω (b :: v)
 

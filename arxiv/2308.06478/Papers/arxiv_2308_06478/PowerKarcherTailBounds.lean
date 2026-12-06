@@ -33,7 +33,7 @@ import TauCeti.Topology.Instances.Matrix
 Sections 5–7 (Theorem 3, Corollary 1, Theorem 4, and Theorem 5) of Shih-Yu Chang,
 *Tail bounds for Multivariate Random Tensor Means* (`arXiv:2308.06478v1`), covering:
 
-1. **Section 5 (Theorem 3, `\label{thm:cor:3.3}` and Corollary 1)**:
+1. **Section 5 (Theorem 3 and Corollary 1)**:
    Extremal-eigenvalue Loewner power bounds and random-tensor Markov tail bounds for the
    multivariate weighted power mean $\mathfrak{P}_{\bm{w}, \pm q}$ ($0 < q \le 1$) and, by passing
    to the limit $q \to 0^+$, for the Karcher mean $\mathfrak{G}_{\bm{w}}$.
@@ -42,11 +42,11 @@ Sections 5–7 (Theorem 3, Corollary 1, Theorem 4, and Theorem 5) of Shih-Yu Cha
    for $\mathfrak{P}_{\bm{w}, q}$ across all $q \in [-1, 1]$ (relating $q$ to $q/p$ for $p \ge 1$
    and $qp$ to $q$ for $0 < p \le 1$), together with a sharp `2 × 2` counterexample to the stray
    extra factor $\mathfrak{P}_{\bm{w}, q}(\mathcal{X}_1, \dots, \mathcal{X}_k)$ printed in
-   Eq. `\label{eq3:thm:cor:4.4}`.
+   Eq. (128).
 3. **Section 7 (Theorem 5)**:
    Reverse Kantorovich Loewner bounds and random-tensor Markov tail bounds for
    $\mathfrak{P}_{\bm{w}, q}$ ($q \in (0, 1]$ and $q \in [-1, 0)$), together with sharp `2 × 2`
-   counterexamples to both unrepairs Eqs. `\label{eq1:thm:5.2}` and `\label{eq2:thm:5.2}` at
+   counterexamples to both unrepaired Eqs. (141) and (142) at
    $r = 1$ caused by the swapped $\lambda_{\min}$ / $\lambda_{\max}$ factors.
 4. **Intended-domain witness**:
    Concrete non-commuting `2 × 2` positive definite complex matrices satisfying all hypotheses of
@@ -54,26 +54,24 @@ Sections 5–7 (Theorem 3, Corollary 1, Theorem 4, and Theorem 5) of Shih-Yu Cha
 
 ## Main declarations and source correspondence
 
-- **Section 5 — Theorem 3 (`\label{thm:cor:3.3}`,
-  Eqs. `\label{eq1:thm:cor:3.3}`–`\label{eq4:thm:cor:3.3}`)**:
+- **Section 5 — Theorem 3 (Eqs. 98–101)**:
   `eigMin_rpow_sub_one_smul_weightedPowerMean_le`,
   `weightedPowerMean_neg_rpow_le_eigMax_rpow_sub_one_smul`,
   `weightedPowerMean_rpow_le_eigMin_rpow_sub_one_smul`,
   `eigMax_rpow_sub_one_smul_weightedPowerMean_neg_le`,
   `probReal_weightedPowerMean_ge_one_lower`, `probReal_weightedPowerMean_neg_ge_one_upper`,
   `probReal_weightedPowerMean_le_one_upper`, `probReal_weightedPowerMean_neg_le_one_lower`.
-- **Section 5 — Corollary 1 (`\label{cor:3.4}`, Eqs. `\label{eq1:cor:3.4}`–`\label{eq8:cor:3.4}`)**:
+- **Section 5 — Corollary 1 (Eqs. 104–111)**:
   `eigMin_rpow_sub_one_smul_karcherMean_le`, `karcherMean_rpow_le_eigMax_rpow_sub_one_smul`,
   `eigMax_rpow_sub_one_smul_karcherMean_le`, `karcherMean_rpow_le_eigMin_rpow_sub_one_smul`,
   `probReal_karcherMean_ge_one_lower`, `probReal_karcherMean_ge_one_upper`,
   `probReal_karcherMean_le_one_lower`, `probReal_karcherMean_le_one_upper`.
-- **Section 6 — Theorem 4 (`\label{thm:cor:4.4}`,
-  Eqs. `\label{eq1:thm:cor:4.4}`–`\label{eq8:thm:cor:4.4}`)**:
+- **Section 6 — Theorem 4 (Eqs. 126–131)**:
   `weightedPowerMean_div_bounds`, `weightedPowerMean_mul_bounds`,
   `probReal_weightedPowerMean_div_lower`, `probReal_weightedPowerMean_div_upper`,
   `probReal_weightedPowerMean_mul_lower`, `probReal_weightedPowerMean_mul_upper`,
   `not_probReal_weightedPowerMean_mul_lower_stray_factor_fin_two`.
-- **Section 7 — Theorem 5 (`\label{thm:5.2}`, Eqs. `\label{eq1:thm:5.2}`–`\label{eq9:thm:5.2}`)**:
+- **Section 7 — Theorem 5 (Eqs. 141–149)**:
   `not_weightedPowerMean_rpow_le_kantorovich_eigMin_fin_two`,
   `not_kantorovich_inv_eigMax_le_weightedPowerMean_neg_rpow_fin_two`,
   `weightedPowerMean_rpow_le_kantorovich_eigMax`,
@@ -85,21 +83,21 @@ Sections 5–7 (Theorem 3, Corollary 1, Theorem 4, and Theorem 5) of Shih-Yu Cha
 
 ## Formalization Notes
 
-1. **Threshold exponent $\mathcal{C}^{-1}$ vs. $\mathcal{C}^{-r}$ in `\label{thm:cor:3.3}`, and
-`\label{thm:5.2}` (`arXiv:2308.06478v1`)**:
+1. **Threshold exponent $\mathcal{C}^{-1}$ vs. $\mathcal{C}^{-r}$ in Theorem 3 and Theorem 5
+   (`arXiv:2308.06478v1`)**:
    As in `Papers/arxiv_2308_06478/TensorPreliminaries.lean`, homogeneity for $r > 1$ requires
    $\mathcal{C}^{-r}$ rather than $\mathcal{C}^{-1}$ on the right-hand side.
-2. **Stray extra factor in `\label{eq3:thm:cor:4.4}` (Theorem 4, `arXiv:2308.06478v1`)**:
-   Eq. `\label{eq3:thm:cor:4.4}` inserts an extra factor
+2. **Stray extra factor in Eq. (128) (Theorem 4, `arXiv:2308.06478v1`)**:
+   Eq. (128) inserts an extra factor
    $\mathfrak{P}_{\bm{w}, q}(\mathcal{X}_1, \dots, \mathcal{X}_k)$ inside the $r$-th power on the
-   right-hand side (which does not follow from Eq. `\label{eq8:cor:4.4}` and fails even at
+   right-hand side (which does not follow from Eq. (131) and fails even at
    $r = 1$, `not_probReal_weightedPowerMean_mul_lower_stray_factor_fin_two`); omitting that stray
    factor yields `probReal_weightedPowerMean_mul_lower`.
-3. **Swapped extremal eigenvalues in `\label{thm:5.2}` (Theorem 5, Eqs. `\label{eq1:thm:5.2}`,
-and `\label{eq9:thm:5.2}`, `arXiv:2308.06478v1`)**:
+3. **Swapped extremal eigenvalues in Theorem 5 (Eqs. 141, 142, and 149,
+   `arXiv:2308.06478v1`)**:
    As in Theorem 6, applying Lemma 10 to a contraction instead of an
-   expansion swapped $\lambda_{\min}$ and $\lambda_{\max}$, causing Eqs. `\label{eq9:thm:5.2}`,
-   and `\label{eq2:thm:5.2}` to fail even at $r = 1$
+   expansion swapped $\lambda_{\min}$ and $\lambda_{\max}$, causing Eqs. (149), (141),
+   and (142) to fail even at $r = 1$
    (`not_weightedPowerMean_rpow_le_kantorovich_eigMin_fin_two`,
    `not_kantorovich_inv_eigMax_le_weightedPowerMean_neg_rpow_fin_two`). Pairing $K_1 K_2^{1/q}$
    with $\lambda_{\max}^{p-1}$ for $q \in (0, 1]$ and $K_1^{-1} (K'_2)^{1/q}$ with
@@ -215,19 +213,43 @@ private lemma aemeasurable_weightedPowerMean {Ω : Type*} [MeasurableSpace Ω] {
   filter_upwards [hB_pd] with ω hω; simp [hω]
 end
 
+private lemma measurable_kantorovichConst {Ω : Type*} [MeasurableSpace Ω] {f g : Ω → ℝ}
+    (hf : Measurable f) (hg : Measurable g) (p : ℝ) :
+    Measurable (fun ω ↦ kantorovichConst (f ω) (g ω) p) := by
+  by_cases hp1 : p = 1
+  · simp [hp1, kantorovichConst_one_right, measurable_const]
+  · simp only [kantorovichConst_def, hp1, false_or]
+    have hS : MeasurableSet {ω | f ω = g ω} := by
+      convert (hf.sub hg) (measurableSet_singleton 0) using 1; ext ω; simp [sub_eq_zero]
+    exact Measurable.ite hS measurable_const
+      ((((hg.mul (hf.pow_const p)).sub (hf.mul (hg.pow_const p))).div
+        (measurable_const.mul (hf.sub hg))).mul
+        (((measurable_const.mul ((hf.pow_const p).sub (hg.pow_const p))).div
+          (measurable_const.mul ((hg.mul (hf.pow_const p)).sub
+            (hf.mul (hg.pow_const p))))).pow_const p))
+
+private lemma le_of_smul_one_le_le_smul_one {n : Type*} [Finite n] [DecidableEq n] [Nonempty n]
+    {A : Matrix n n ℂ} (hA : A.PosDef) {m U : ℝ} (hAm : m • (1 : Matrix n n ℂ) ≤ A)
+    (hAU : A ≤ U • (1 : Matrix n n ℂ)) : m ≤ U := by
+  cases nonempty_fintype n; exact ((le_eigMin_iff hA.isHermitian m).mpr hAm).trans
+    ((eigMin_le_eigMax hA.isHermitian).trans ((eigMax_le_iff hA.isHermitian U).mpr hAU))
+
 private lemma kantorovichConst_le_of_mem_Icc {a₀ b₀ M' m' p : ℝ}
-    (ha₀ : 0 < a₀) (ham : a₀ ≤ m') (hmM : m' < M') (hMb : M' ≤ b₀) (hp : 1 < p) :
-    kantorovichConst M' m' p ≤ b₀ ^ 2 * max (a₀ ^ (p - 2)) (b₀ ^ (p - 2)) * (a₀⁻¹) ^ p := by
-  have hm : 0 < m' := ha₀.trans_le ham; have hM : 0 < M' := hm.trans hmM
-  have hb₀ : 0 < b₀ := hM.trans_le hMb; have hp0 : 0 < p := zero_lt_one.trans hp
-  have hp1 : 0 < p - 1 := sub_pos.mpr hp; have hMm : 0 < M' - m' := sub_pos.mpr hmM
+    (ha₀ : 0 < a₀) (ham : a₀ ≤ m') (hmM : m' ≤ M') (hMb : M' ≤ b₀) (hp : 1 ≤ p) :
+    kantorovichConst M' m' p ≤
+      max 1 (b₀ ^ 2 * max (a₀ ^ (p - 2)) (b₀ ^ (p - 2)) * (a₀⁻¹) ^ p) := by
+  rcases eq_or_lt_of_le hp with rfl | hp_lt; · simp
+  rcases eq_or_lt_of_le hmM with rfl | hmM_lt; · simp
+  have hm : 0 < m' := ha₀.trans_le ham; have hM : 0 < M' := hm.trans hmM_lt
+  have hb₀ : 0 < b₀ := hM.trans_le hMb; have hp0 : 0 < p := zero_lt_one.trans hp_lt
+  have hp1 : 0 < p - 1 := sub_pos.mpr hp_lt; have hMm : 0 < M' - m' := sub_pos.mpr hmM_lt
   have rpow_succ_sub : ∀ {x : ℝ}, 0 < x → ∀ q : ℝ, x ^ q = x * x ^ (q - 1) := fun hx q ↦ by
     conv_lhs => rw [show q = 1 + (q - 1) by ring]
     rw [Real.rpow_add hx, Real.rpow_one]
   have hden_eq : m' * M' ^ p - M' * m' ^ p = m' * M' * (M' ^ (p - 1) - m' ^ (p - 1)) := by
     rw [rpow_succ_sub hM p, rpow_succ_sub hm p]; ring
   have hden_pos : 0 < m' * M' ^ p - M' * m' ^ p :=
-    hden_eq ▸ mul_pos (mul_pos hm hM) (sub_pos.mpr (Real.rpow_lt_rpow hm.le hmM hp1))
+    hden_eq ▸ mul_pos (mul_pos hm hM) (sub_pos.mpr (Real.rpow_lt_rpow hm.le hmM_lt hp1))
   have hdiff_le : M' ^ (p - 1) - m' ^ (p - 1) ≤
       (p - 1) * max (a₀ ^ (p - 2)) (b₀ ^ (p - 2)) * (M' - m') := by
     rcases le_or_gt 2 p with hp2 | hp2
@@ -265,12 +287,13 @@ private lemma kantorovichConst_le_of_mem_Icc {a₀ b₀ M' m' p : ℝ}
   have hfirst : (m' * M' ^ p - M' * m' ^ p) / ((p - 1) * (M' - m')) ≤
       b₀ ^ 2 * max (a₀ ^ (p - 2)) (b₀ ^ (p - 2)) := by
     rw [hden_eq, div_le_iff₀ (mul_pos hp1 hMm)]
-    exact (mul_le_mul (by nlinarith [hmM]) hdiff_le
-      (sub_nonneg.mpr (Real.rpow_le_rpow hm.le hmM.le hp1.le)) (sq_nonneg b₀)).trans_eq (by ring)
+    exact (mul_le_mul (by nlinarith [hmM_lt]) hdiff_le
+      (sub_nonneg.mpr (Real.rpow_le_rpow hm.le hmM_lt.le hp1.le)) (sq_nonneg b₀)).trans_eq
+      (by ring)
   have hbase : ((p - 1) * (M' ^ p - m' ^ p)) / (p * (m' * M' ^ p - M' * m' ^ p)) ≤ a₀⁻¹ := by
     have hnum_lt : (p - 1) * (M' ^ p - m' ^ p) * m' ≤ p * (m' * M' ^ p - M' * m' ^ p) := by
       have hbern := one_add_mul_self_le_rpow_one_add (s := M' / m' - 1)
-        (by have : 0 ≤ M' / m' := div_nonneg hM.le hm.le; linarith) hp.le
+        (by have : 0 ≤ M' / m' := div_nonneg hM.le hm.le; linarith) hp_lt.le
       rw [show 1 + (M' / m' - 1) = M' / m' by ring, Real.div_rpow hM.le hm.le] at hbern
       have hmp : 0 < m' ^ p := Real.rpow_pos_of_pos hm p
       have hmul := mul_le_mul_of_nonneg_right hbern (mul_pos hm hmp).le
@@ -281,11 +304,12 @@ private lemma kantorovichConst_le_of_mem_Icc {a₀ b₀ M' m' p : ℝ}
     exact ((div_le_iff₀ (mul_pos hp0 hden_pos)).mpr
       ((le_inv_mul_iff₀ hm).mpr (by linarith))).trans (inv_anti₀ ha₀ ham)
   have hq_nn : 0 ≤ ((p - 1) * (M' ^ p - m' ^ p)) / (p * (m' * M' ^ p - M' * m' ^ p)) :=
-    div_nonneg (mul_nonneg hp1.le (sub_nonneg.mpr (Real.rpow_le_rpow hm.le hmM.le hp0.le)))
+    div_nonneg (mul_nonneg hp1.le (sub_nonneg.mpr (Real.rpow_le_rpow hm.le hmM_lt.le hp0.le)))
       (mul_pos hp0 hden_pos).le
-  rw [kantorovichConst_def]
-  exact mul_le_mul hfirst (Real.rpow_le_rpow hq_nn hbase hp0.le) (Real.rpow_nonneg hq_nn p)
-    (mul_nonneg (sq_nonneg b₀) ((Real.rpow_nonneg ha₀.le _).trans (le_max_left _ _)))
+  rw [kantorovichConst_eq hp_lt.ne' hmM_lt.ne']
+  exact (mul_le_mul hfirst (Real.rpow_le_rpow hq_nn hbase hp0.le) (Real.rpow_nonneg hq_nn p)
+    (mul_nonneg (sq_nonneg b₀) ((Real.rpow_nonneg ha₀.le _).trans (le_max_left _ _)))).trans
+    (le_max_right _ _)
 end Helpers
 
 /-! ### Section 5: Theorem 3 and Corollary 1 -/
@@ -720,7 +744,7 @@ theorem probReal_weightedPowerMean_div_upper {w : Fin k → ℝ}
     ⟨hM.smul (Real.rpow_pos_of_pos (eigMax_pos hM) (p - 1)),
       (weightedPowerMean_div_bounds hw hq hp hXω).2⟩).1
 
-/-- **Theorem 4 (`\label{eq3:thm:cor:4.4}`, repaired)**: lower tail bound for
+/-- **Theorem 4 (Eq. 128, repaired)**: lower tail bound for
 `weightedPowerMean w (q * p)` with `0 < p ≤ 1`, `q ∈ [-1, 1]`, `1 ≤ r`, and threshold power
 `C ^ (-r)` (without the stray extra factor `weightedPowerMean w q X`). -/
 theorem probReal_weightedPowerMean_mul_lower {w : Fin k → ℝ}
@@ -759,7 +783,7 @@ end Probabilistic
 section StrayFactorCounterexample
 open scoped Matrix.Norms.L2Operator
 
-/-- **Sharp `2 × 2` counterexample to the stray extra factor in Eq. `\label{eq3:thm:cor:4.4}`**:
+/-- **Sharp `2 × 2` counterexample to the stray extra factor in Eq. (128)**:
 for `k = 1`, `w = fun _ ↦ 1`, `p = 1 / 2`, `q = 1`, `r = 1`, `μ = Measure.dirac ()`,
 `X _ _ = (1 / 4 : ℝ) • 1`, and `C = (2 / 5 : ℝ) • 1`, the left-hand side probability equals `1`
 while the printed right-hand side containing the extra factor `weightedPowerMean w q X` equals
@@ -877,7 +901,7 @@ private lemma fin_two_diag_one_two_props :
       (by simpa [A₀, Complex.real_smul] using
         diag_re_le_of_le_fin_two (le_eigMax_smul_one hA₀.isHermitian) 1)⟩
 
-/-- **Counterexample 1 to Theorem 5 (`\label{eq9:thm:5.2}` and `\label{eq1:thm:5.2}`)**:
+/-- **Counterexample 1 to Theorem 5 (Eqs. 149 and 141)**:
 at `k = 1`, `w = fun _ ↦ 1`, `q = 1`, `p = 2`, `r = 1`, `m = 1`, `U = 2`,
 `A _ _ = diagonal ![1, 2]`, `C = diagonal ![100, 39 / 10]`, and `μ = Measure.dirac ()`,
 pairing `K₁ * K₂ ^ (1 / q)` with `eigMin (X ()) ^ (p - 1)` fails both in the Loewner order
@@ -916,7 +940,7 @@ theorem not_weightedPowerMean_rpow_le_kantorovich_eigMin_fin_two :
   have hY_eq : Y () = Matrix.diagonal ![(1 : ℂ), 4] := by
     dsimp [Y]; rw [weightedPowerMean_one hw (fun _ ↦ hA₀.rpow_posDef 2), weightedArithMean_apply]
     simp [w, hA₀_sq]
-  have hK₁ : K₁ = 9 / 8 := by dsimp [K₁]; rw [kantorovichConst_two zero_lt_one one_lt_two]; norm_num
+  have hK₁ : K₁ = 9 / 8 := by dsimp [K₁]; rw [kantorovichConst_two zero_lt_one one_le_two]; norm_num
   have hK₂ : K₂ () = 25 / 16 := by
     dsimp [K₂]; rw [hX_eq, heigMin, heigMax]; norm_num
     rw [kantorovichConst_two (by norm_num) (by norm_num)]; norm_num
@@ -940,7 +964,7 @@ theorem not_weightedPowerMean_rpow_le_kantorovich_eigMin_fin_two :
   exact ⟨inferInstance, hw, hC, Eventually.of_forall fun _ _ ↦ ⟨hA₀, hAm, hAU⟩,
     hnot_loewner, hprob, htrace, by rw [hprob, htrace]; norm_num⟩
 
-/-- **Counterexample 2 to Theorem 5 (`q < 0` reverse bound and Eq. `\label{eq2:thm:5.2}`)**:
+/-- **Counterexample 2 to Theorem 5 (`q < 0` reverse bound and Eq. 142)**:
 at `k = 1`, `w = fun _ ↦ 1`, `q = -1`, `p = 2`, `r = 1`, `m = 1`, `U = 2`,
 `A _ _ = diagonal ![1, 2]`, `C = diagonal ![11 / 10, 100]`, and `μ = Measure.dirac ()`,
 pairing `K₁⁻¹ * (K'₂) ^ (1 / q)` with `eigMax (X ()) ^ (p - 1)` fails both in the Loewner order
@@ -983,7 +1007,7 @@ theorem not_kantorovich_inv_eigMax_le_weightedPowerMean_neg_rpow_fin_two :
   have hcoeff :
       eigMax (X ()) ^ ((2 : ℝ) - 1) * K₁⁻¹ * K'₂ () ^ ((1 : ℝ) / (-1 : ℝ)) = 256 / 225 := by
     have hK₁ : K₁ = 9 / 8 := by
-      dsimp [K₁]; rw [kantorovichConst_two zero_lt_one one_lt_two]; norm_num
+      dsimp [K₁]; rw [kantorovichConst_two zero_lt_one one_le_two]; norm_num
     have hK'₂ : K'₂ () = 25 / 16 := by
       dsimp [K'₂]; rw [hX_eq, heigMin, heigMax]; norm_num
       rw [kantorovichConst_comm, kantorovichConst_two (by norm_num) (by norm_num)]; norm_num
@@ -1037,13 +1061,13 @@ private lemma weightedPowerMean_eig_bounds_of_mem_Icc [Nonempty n] {w : Fin k �
           hM.mono hA (fun _ ↦ PosDef.one.smul hU) hAU
       _ = U • (1 : Matrix n n ℂ) := hM.idempotent (PosDef.one.smul hU)
 
-/-- **Theorem 5 repaired deterministic upper bound (`q ∈ (0, 1]`, `1 < p`)**:
+/-- **Theorem 5 repaired deterministic upper bound (`q ∈ (0, 1]`, `1 ≤ p`)**:
 `weightedPowerMean w q (fun i ↦ (A i) ^ p) ≤ (eigMax X ^ (p - 1) * K₁ * K₂ ^ (1 / q)) • X`
 where `X = weightedPowerMean w q A`, `K₁ = kantorovichConst U m p`, and
 `K₂ = kantorovichConst (U ^ q / eigMin X ^ q) (m ^ q / eigMax X ^ q) p`. -/
 theorem weightedPowerMean_rpow_le_kantorovich_eigMax {w : Fin k → ℝ}
     (hw : IsProbabilityWeights w) {q U m p : ℝ} (hq : q ∈ Ioc (0 : ℝ) 1)
-    (hm : 0 < m) (hmU : m < U) (hp : 1 < p)
+    (hm : 0 < m) (hp : 1 ≤ p)
     {A : Fin k → Matrix n n ℂ} (hA : ∀ i, (A i).PosDef)
     (hAm : ∀ i, m • (1 : Matrix n n ℂ) ≤ A i) (hAU : ∀ i, A i ≤ U • (1 : Matrix n n ℂ)) :
     weightedPowerMean w q (fun i ↦ (A i) ^ p) ≤
@@ -1054,7 +1078,9 @@ theorem weightedPowerMean_rpow_le_kantorovich_eigMax {w : Fin k → ℝ}
         weightedPowerMean w q A := by
   rcases isEmpty_or_nonempty n with hE | hNE; · exact le_of_eq (Subsingleton.elim _ _)
   have _ : NeZero k := hw.neZero
-  have hU : 0 < U := hm.trans hmU
+  let i₀ : Fin k := ⟨0, NeZero.pos k⟩
+  have hmU : m ≤ U := le_of_smul_one_le_le_smul_one (hA i₀) (hAm i₀) (hAU i₀)
+  have hU : 0 < U := hm.trans_le hmU
   have hg : IsKuboAndoRepFun (fun x : ℝ ↦ x ^ q) := isKuboAndoRepFun_rpow ⟨hq.1.le, hq.2⟩
   have hg_nc : IsNonConstantRepFun (fun x : ℝ ↦ x ^ q) := isNonConstantRepFun_rpow hq.1.ne'
   set X : Matrix n n ℂ := weightedPowerMean w q A
@@ -1064,11 +1090,11 @@ theorem weightedPowerMean_rpow_le_kantorovich_eigMax {w : Fin k → ℝ}
   have hlmin_le_lmax : lmin ≤ lmax := eigMin_le_eigMax hX.isHermitian
   set m₂ : ℝ := m ^ q / lmax ^ q; set M₂ : ℝ := U ^ q / lmin ^ q
   have hm₂ : 0 < m₂ := div_pos (Real.rpow_pos_of_pos hm q) (Real.rpow_pos_of_pos hlmax q)
-  have hm₂M₂ : m₂ < M₂ := by
-    have hdiv_lt : m / lmax < U / lmin :=
-      (div_lt_div_of_pos_right hmU hlmax).trans_le
+  have hm₂M₂ : m₂ ≤ M₂ := by
+    have hdiv_le : m / lmax ≤ U / lmin :=
+      (div_le_div_of_nonneg_right hmU hlmax.le).trans
         (div_le_div_of_nonneg_left hU.le hlmin hlmin_le_lmax)
-    have hrpow := Real.rpow_lt_rpow (div_nonneg hm.le hlmax.le) hdiv_lt hq.1
+    have hrpow := Real.rpow_le_rpow (div_nonneg hm.le hlmax.le) hdiv_le hq.1.le
     rwa [Real.div_rpow hm.le hlmax.le, Real.div_rpow hU.le hlmin.le] at hrpow
   set K₁ : ℝ := kantorovichConst U m p; have hK₁ : 0 < K₁ := kantorovichConst_pos hm hmU hp
   set K₂ : ℝ := kantorovichConst M₂ m₂ p; have hK₂ : 0 < K₂ := kantorovichConst_pos hm₂ hm₂M₂ hp
@@ -1159,13 +1185,13 @@ theorem weightedPowerMean_rpow_le_kantorovich_eigMax {w : Fin k → ℝ}
   exact hsum_le.trans ((real_smul_le_smul_mat (inv_nonneg.mpr hK₂.le) hmp).trans_eq
     (by rw [smul_smul, inv_mul_cancel₀ hK₂.ne', one_smul]))
 
-/-- **Theorem 5 repaired deterministic lower bound (`q ∈ [-1, 0)`, `1 < p`)**:
+/-- **Theorem 5 repaired deterministic lower bound (`q ∈ [-1, 0)`, `1 ≤ p`)**:
 `(eigMin X ^ (p - 1) * K₁⁻¹ * K'₂ ^ (1 / q)) • X ≤ weightedPowerMean w q (fun i ↦ (A i) ^ p)`
 where `X = weightedPowerMean w q A`, `K₁ = kantorovichConst U m p`, and
 `K'₂ = kantorovichConst (eigMax X ^ q / m ^ q) (eigMin X ^ q / U ^ q) p`. -/
 theorem kantorovich_inv_eigMin_le_weightedPowerMean_neg_rpow {w : Fin k → ℝ}
     (hw : IsProbabilityWeights w) {q U m p : ℝ} (hq : q ∈ Ico (-1 : ℝ) 0)
-    (hm : 0 < m) (hmU : m < U) (hp : 1 < p)
+    (hm : 0 < m) (hp : 1 ≤ p)
     {A : Fin k → Matrix n n ℂ} (hA : ∀ i, (A i).PosDef)
     (hAm : ∀ i, m • (1 : Matrix n n ℂ) ≤ A i) (hAU : ∀ i, A i ≤ U • (1 : Matrix n n ℂ)) :
     (eigMin (weightedPowerMean w q A) ^ (p - 1) * (kantorovichConst U m p)⁻¹ *
@@ -1176,7 +1202,9 @@ theorem kantorovich_inv_eigMin_le_weightedPowerMean_neg_rpow {w : Fin k → ℝ}
       weightedPowerMean w q (fun i ↦ (A i) ^ p) := by
   rcases isEmpty_or_nonempty n with hE | hNE; · exact le_of_eq (Subsingleton.elim _ _)
   have _ : NeZero k := hw.neZero
-  have hU : 0 < U := hm.trans hmU
+  let i₀ : Fin k := ⟨0, NeZero.pos k⟩
+  have hmU : m ≤ U := le_of_smul_one_le_le_smul_one (hA i₀) (hAm i₀) (hAU i₀)
+  have hU : 0 < U := hm.trans_le hmU
   have hnq_mem : -q ∈ Ioc (0 : ℝ) 1 := ⟨neg_pos.mpr hq.2, by linarith [hq.1]⟩
   set X : Matrix n n ℂ := weightedPowerMean w q A
   set Y : Matrix n n ℂ := weightedPowerMean w q (fun i ↦ (A i) ^ p)
@@ -1189,7 +1217,7 @@ theorem kantorovich_inv_eigMin_le_weightedPowerMean_neg_rpow {w : Fin k → ℝ}
     have hinv := (PosDef.one.smul hm).inv_le_inv (hAm i)
     rwa [inv_pos_smul hm PosDef.one, inv_one] at hinv
   have hdual := weightedPowerMean_rpow_le_kantorovich_eigMax hw hnq_mem
-    (inv_pos.mpr hU) ((inv_lt_inv₀ hU hm).mpr hmU) hp hB hBm hBU
+    (inv_pos.mpr hU) hp hB hBm hBU
   have hX_inv : weightedPowerMean w (-q) (fun i ↦ (A i)⁻¹) = X⁻¹ := by
     have h1 := weightedPowerMean_neg_eq_adjointMean hw hnq_mem.1 hnq_mem.2 hA
     rw [neg_neg, adjointMean_apply] at h1
@@ -1217,14 +1245,14 @@ theorem kantorovich_inv_eigMin_le_weightedPowerMean_neg_rpow {w : Fin k → ℝ}
       inv_div, div_eq_mul_inv]
   have hlo' : 0 < eigMax X ^ q / m ^ q :=
     div_pos (Real.rpow_pos_of_pos (eigMax_pos hX) q) (Real.rpow_pos_of_pos hm q)
-  have hlt' : eigMax X ^ q / m ^ q < eigMin X ^ q / U ^ q := by
-    have hdiv_lt : m / eigMax X < U / eigMin X :=
-      (div_lt_div_of_pos_right hmU (eigMax_pos hX)).trans_le
+  have hlt' : eigMax X ^ q / m ^ q ≤ eigMin X ^ q / U ^ q := by
+    have hdiv_le : m / eigMax X ≤ U / eigMin X :=
+      (div_le_div_of_nonneg_right hmU (eigMax_pos hX).le).trans
         (div_le_div_of_nonneg_left hU.le (eigMin_pos hX) (eigMin_le_eigMax hX.isHermitian))
-    have hdiv_inv : (U / eigMin X)⁻¹ < (m / eigMax X)⁻¹ :=
-      inv_strictAnti₀ (div_pos hm (eigMax_pos hX)) hdiv_lt
+    have hdiv_inv : (U / eigMin X)⁻¹ ≤ (m / eigMax X)⁻¹ :=
+      inv_anti₀ (div_pos hm (eigMax_pos hX)) hdiv_le
     rw [inv_div, inv_div] at hdiv_inv
-    have hrpow := Real.rpow_lt_rpow_of_neg (div_pos (eigMin_pos hX) hU) hdiv_inv hq.2
+    have hrpow := Real.rpow_le_rpow_of_nonpos (div_pos (eigMin_pos hX) hU) hdiv_inv hq.2.le
     rwa [Real.div_rpow (eigMin_pos hX).le hU.le, Real.div_rpow (eigMax_pos hX).le hm.le] at hrpow
   have hKc : kantorovichConst (eigMin X ^ q / U ^ q) (eigMax X ^ q / m ^ q) p =
       kantorovichConst (eigMax X ^ q / m ^ q) (eigMin X ^ q / U ^ q) p :=
@@ -1248,11 +1276,11 @@ theorem kantorovich_inv_eigMin_le_weightedPowerMean_neg_rpow {w : Fin k → ℝ}
 section Probabilistic
 open scoped Matrix.Norms.L2Operator
 variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
-/-- **Theorem 5 repaired upper tail bound (`q ∈ (0, 1]`, `1 < p`, `1 ≤ r`)** with `eigMax` and
+/-- **Theorem 5 repaired upper tail bound (`q ∈ (0, 1]`, `1 ≤ p`, `1 ≤ r`)** with `eigMax` and
 threshold power `C ^ (-r)`. -/
 theorem probReal_weightedPowerMean_rpow_not_le_le_kantorovich {w : Fin k → ℝ}
     (hw : IsProbabilityWeights w) {q U m p r : ℝ} (hq : q ∈ Ioc (0 : ℝ) 1)
-    (hm : 0 < m) (hmU : m < U) (hp : 1 < p) (hr : 1 ≤ r)
+    (hm : 0 < m) (hp : 1 ≤ p) (hr : 1 ≤ r)
     {A : Fin k → Ω → Matrix n n ℂ} (hA_meas : ∀ i, AEMeasurable (A i) μ)
     (hA_bounds : ∀ᵐ ω ∂μ, ∀ i, (A i ω).PosDef ∧
       m • (1 : Matrix n n ℂ) ≤ A i ω ∧ A i ω ≤ U • (1 : Matrix n n ℂ))
@@ -1266,9 +1294,11 @@ theorem probReal_weightedPowerMean_rpow_not_le_le_kantorovich {w : Fin k → ℝ
               (m ^ q / eigMax (weightedPowerMean w q (fun i ↦ A i ω)) ^ q) p ^ (1 / q)) •
           weightedPowerMean w q (fun i ↦ A i ω)) ^ r) ∂μ) * C ^ (-r)).trace) := by
   rcases isEmpty_or_nonempty n with hE | hNE; · exact probReal_not_le_le_of_isEmpty _ C _
-  have _ : NeZero k := hw.neZero
-  have hU : 0 < U := hm.trans hmU
-  set K₁ : ℝ := kantorovichConst U m p; have hK₁ : 0 < K₁ := kantorovichConst_pos hm hmU hp
+  have _ : NeZero k := hw.neZero; obtain ⟨ω₀, hω₀⟩ := hA_bounds.exists
+  let i₀ : Fin k := ⟨0, NeZero.pos k⟩
+  have hmU : m ≤ U := le_of_smul_one_le_le_smul_one (hω₀ i₀).1 (hω₀ i₀).2.1 (hω₀ i₀).2.2
+  have hU : 0 < U := hm.trans_le hmU; set K₁ : ℝ := kantorovichConst U m p
+  have hK₁ : 0 < K₁ := kantorovichConst_pos hm hmU hp
   have hq_Icc : q ∈ Icc (-1 : ℝ) 1 := ⟨by linarith [hq.1], hq.2⟩
   let X : Ω → Matrix n n ℂ := fun ω ↦ weightedPowerMean w q (fun i ↦ A i ω)
   let K₂ : Ω → ℝ := fun ω ↦
@@ -1276,45 +1306,24 @@ theorem probReal_weightedPowerMean_rpow_not_le_le_kantorovich {w : Fin k → ℝ
   let V : Ω → Matrix n n ℂ := fun ω ↦ (eigMax (X ω) ^ (p - 1) * K₁ * K₂ ω ^ (1 / q)) • X ω
   have hX_meas : AEMeasurable X μ := aemeasurable_weightedPowerMean hw hq_Icc hA_meas
     (by filter_upwards [hA_bounds] with ω hω i using (hω i).1)
-  have hlmin_meas : AEMeasurable (fun ω ↦ eigMin (X ω)) μ :=
-    measurable_eigMin.comp_aemeasurable hX_meas
-  have hlmax_meas : AEMeasurable (fun ω ↦ eigMax (X ω)) μ :=
-    measurable_eigMax.comp_aemeasurable hX_meas
   have hK₂_pow_meas : AEMeasurable (fun ω ↦ K₂ ω ^ (1 / q)) μ := by
-    have hm1 : AEMeasurable (fun ω ↦ U ^ q / eigMin (X ω) ^ q) μ :=
-      measurable_const.aemeasurable.div
-        ((Real.continuous_rpow_const hq.1.le).measurable.comp_aemeasurable hlmin_meas)
-    have hm2 : AEMeasurable (fun ω ↦ m ^ q / eigMax (X ω) ^ q) μ :=
-      measurable_const.aemeasurable.div
-        ((Real.continuous_rpow_const hq.1.le).measurable.comp_aemeasurable hlmax_meas)
-    have hp0 : 0 ≤ p := (zero_lt_one.trans hp).le
-    have hnum1 : AEMeasurable (fun ω ↦
-        (m ^ q / eigMax (X ω) ^ q) * (U ^ q / eigMin (X ω) ^ q) ^ p -
-          (U ^ q / eigMin (X ω) ^ q) * (m ^ q / eigMax (X ω) ^ q) ^ p) μ :=
-      (hm2.mul ((Real.continuous_rpow_const hp0).measurable.comp_aemeasurable hm1)).sub
-        (hm1.mul ((Real.continuous_rpow_const hp0).measurable.comp_aemeasurable hm2))
-    have hden1 : AEMeasurable (fun ω ↦
-        (p - 1) * (U ^ q / eigMin (X ω) ^ q - m ^ q / eigMax (X ω) ^ q)) μ :=
-      measurable_const.aemeasurable.mul (hm1.sub hm2)
-    have hnum2 : AEMeasurable (fun ω ↦
-        (p - 1) * ((U ^ q / eigMin (X ω) ^ q) ^ p - (m ^ q / eigMax (X ω) ^ q) ^ p)) μ :=
-      measurable_const.aemeasurable.mul
-        (((Real.continuous_rpow_const hp0).measurable.comp_aemeasurable hm1).sub
-          ((Real.continuous_rpow_const hp0).measurable.comp_aemeasurable hm2))
-    have hK2_m : AEMeasurable K₂ μ := by
-      dsimp only [K₂]; simp only [kantorovichConst_def]
-      exact (hnum1.div hden1).mul ((Real.continuous_rpow_const hp0).measurable.comp_aemeasurable
-        (hnum2.div (measurable_const.aemeasurable.mul hnum1)))
-    exact (Real.continuous_rpow_const (one_div_pos.mpr hq.1).le).measurable.comp_aemeasurable hK2_m
+    obtain ⟨X', hX'_m, hX_ae⟩ := hX_meas
+    have hm1' : Measurable (fun ω ↦ U ^ q / eigMin (X' ω) ^ q) :=
+      measurable_const.div ((Real.continuous_rpow_const hq.1.le).measurable.comp
+        (measurable_eigMin.comp hX'_m))
+    have hm2' : Measurable (fun ω ↦ m ^ q / eigMax (X' ω) ^ q) :=
+      measurable_const.div ((Real.continuous_rpow_const hq.1.le).measurable.comp
+        (measurable_eigMax.comp hX'_m))
+    refine (((Real.continuous_rpow_const (one_div_pos.mpr hq.1).le).measurable.comp
+      (measurable_kantorovichConst hm1' hm2' p)).aemeasurable).congr ?_
+    filter_upwards [hX_ae] with ω hω; dsimp [K₂]; rw [hω]
   have hV_meas : AEMeasurable V μ :=
-    (((((Real.continuous_rpow_const (sub_nonneg.mpr hp.le)).measurable.comp_aemeasurable
-      hlmax_meas).mul_const K₁).mul hK₂_pow_meas)).smul hX_meas
+    (((((Real.continuous_rpow_const (sub_nonneg.mpr hp)).measurable.comp
+      measurable_eigMax).comp_aemeasurable hX_meas).mul_const K₁).mul hK₂_pow_meas).smul hX_meas
   set a₀ : ℝ := m ^ q / U ^ q; set b₀ : ℝ := U ^ q / m ^ q
   have ha₀ : 0 < a₀ := div_pos (Real.rpow_pos_of_pos hm q) (Real.rpow_pos_of_pos hU q)
-  set CK : ℝ := b₀ ^ 2 * max (a₀ ^ (p - 2)) (b₀ ^ (p - 2)) * (a₀⁻¹) ^ p
-  have hCK : 0 ≤ CK := mul_nonneg
-    (mul_nonneg (sq_nonneg b₀) ((Real.rpow_nonneg ha₀.le _).trans (le_max_left _ _)))
-    (Real.rpow_nonneg (inv_nonneg.mpr ha₀.le) p)
+  set CK : ℝ := max 1 (b₀ ^ 2 * max (a₀ ^ (p - 2)) (b₀ ^ (p - 2)) * (a₀⁻¹) ^ p)
+  have hCK : 0 ≤ CK := zero_le_one.trans (le_max_left _ _)
   have hV_ae : ∀ᵐ ω ∂μ, (V ω).PosDef ∧
       V ω ≤ (U ^ (p - 1) * K₁ * CK ^ (1 / q) * U) • (1 : Matrix n n ℂ) := by
     filter_upwards [hA_bounds] with ω hω
@@ -1324,11 +1333,11 @@ theorem probReal_weightedPowerMean_rpow_not_le_le_kantorovich {w : Fin k → ℝ
       (fun i ↦ (hω i).2.1) (fun i ↦ (hω i).2.2)
     have hm₂ : 0 < m ^ q / eigMax (X ω) ^ q :=
       div_pos (Real.rpow_pos_of_pos hm q) (Real.rpow_pos_of_pos (eigMax_pos hXω) q)
-    have hm₂M₂ : m ^ q / eigMax (X ω) ^ q < U ^ q / eigMin (X ω) ^ q := by
-      have hdiv_lt : m / eigMax (X ω) < U / eigMin (X ω) :=
-        (div_lt_div_of_pos_right hmU (eigMax_pos hXω)).trans_le
+    have hm₂M₂ : m ^ q / eigMax (X ω) ^ q ≤ U ^ q / eigMin (X ω) ^ q := by
+      have hdiv_le : m / eigMax (X ω) ≤ U / eigMin (X ω) :=
+        (div_le_div_of_nonneg_right hmU (eigMax_pos hXω).le).trans
           (div_le_div_of_nonneg_left hU.le (eigMin_pos hXω) (eigMin_le_eigMax hXω.isHermitian))
-      have hrpow := Real.rpow_lt_rpow (div_nonneg hm.le (eigMax_pos hXω).le) hdiv_lt hq.1
+      have hrpow := Real.rpow_le_rpow (div_nonneg hm.le (eigMax_pos hXω).le) hdiv_le hq.1.le
       rwa [Real.div_rpow hm.le (eigMax_pos hXω).le,
         Real.div_rpow hU.le (eigMin_pos hXω).le] at hrpow
     have hK₂_pos : 0 < K₂ ω := kantorovichConst_pos hm₂ hm₂M₂ hp
@@ -1345,7 +1354,7 @@ theorem probReal_weightedPowerMean_rpow_not_le_le_kantorovich {w : Fin k → ℝ
     have hscal_le : eigMax (X ω) ^ (p - 1) * K₁ * K₂ ω ^ (1 / q) ≤
         U ^ (p - 1) * K₁ * CK ^ (1 / q) :=
       mul_le_mul (mul_le_mul_of_nonneg_right
-        (Real.rpow_le_rpow (eigMax_pos hXω).le heig.2 (sub_nonneg.mpr hp.le)) hK₁.le)
+        (Real.rpow_le_rpow (eigMax_pos hXω).le heig.2 (sub_nonneg.mpr hp)) hK₁.le)
         (Real.rpow_le_rpow hK₂_pos.le hK₂_le (one_div_pos.mpr hq.1).le)
         (Real.rpow_nonneg hK₂_pos.le (1 / q))
         (mul_nonneg (Real.rpow_nonneg hU.le (p - 1)) hK₁.le)
@@ -1358,14 +1367,14 @@ theorem probReal_weightedPowerMean_rpow_not_le_le_kantorovich {w : Fin k → ℝ
     integrable_rpow_of_ae_posDef_le_smul_one hV_meas (by positivity) (zero_le_one.trans hr) hV_ae
   refine (probReal_not_le_le_re_trace_integral_rpow_mul_rpow_neg hr hC hV_int ?_).1
   filter_upwards [hV_ae, hA_bounds] with ω hVω hω
-  exact ⟨hVω.1, weightedPowerMean_rpow_le_kantorovich_eigMax hw hq hm hmU hp
+  exact ⟨hVω.1, weightedPowerMean_rpow_le_kantorovich_eigMax hw hq hm hp
     (fun i ↦ (hω i).1) (fun i ↦ (hω i).2.1) (fun i ↦ (hω i).2.2)⟩
 
-/-- **Theorem 5 repaired lower tail bound (`q ∈ [-1, 0)`, `1 < p`, `1 ≤ r`)** with `eigMin` and
+/-- **Theorem 5 repaired lower tail bound (`q ∈ [-1, 0)`, `1 ≤ p`, `1 ≤ r`)** with `eigMin` and
 threshold power `C ^ (-r)`. -/
 theorem probReal_kantorovich_inv_weightedPowerMean_neg_not_le_le {w : Fin k → ℝ}
     (hw : IsProbabilityWeights w) {q U m p r : ℝ} (hq : q ∈ Ico (-1 : ℝ) 0)
-    (hm : 0 < m) (hmU : m < U) (hp : 1 < p) (hr : 1 ≤ r)
+    (hm : 0 < m) (hp : 1 ≤ p) (hr : 1 ≤ r)
     {A : Fin k → Ω → Matrix n n ℂ} (hA_meas : ∀ i, AEMeasurable (A i) μ)
     (hA_bounds : ∀ᵐ ω ∂μ, ∀ i, (A i ω).PosDef ∧
       m • (1 : Matrix n n ℂ) ≤ A i ω ∧ A i ω ≤ U • (1 : Matrix n n ℂ))
@@ -1379,9 +1388,10 @@ theorem probReal_kantorovich_inv_weightedPowerMean_neg_not_le_le {w : Fin k → 
       RCLike.re (((∫ ω,
         (weightedPowerMean w q (fun i ↦ (A i ω) ^ p)) ^ r ∂μ) * C ^ (-r)).trace) := by
   rcases isEmpty_or_nonempty n with hE | hNE; · exact probReal_not_le_le_of_isEmpty _ C _
-  have _ : NeZero k := hw.neZero
-  have hp_pos : 0 < p := zero_lt_one.trans hp
-  have hU : 0 < U := hm.trans hmU
+  have _ : NeZero k := hw.neZero; obtain ⟨ω₀, hω₀⟩ := hA_bounds.exists
+  let i₀ : Fin k := ⟨0, NeZero.pos k⟩
+  have hmU : m ≤ U := le_of_smul_one_le_le_smul_one (hω₀ i₀).1 (hω₀ i₀).2.1 (hω₀ i₀).2.2
+  have hp_pos : 0 < p := zero_lt_one.trans_le hp; have hU : 0 < U := hm.trans_le hmU
   have hq_Icc : q ∈ Icc (-1 : ℝ) 1 := ⟨hq.1, hq.2.le.trans zero_le_one⟩
   let W : Ω → Matrix n n ℂ := fun ω ↦ weightedPowerMean w q (fun i ↦ (A i ω) ^ p)
   have hAp_meas : ∀ i, AEMeasurable (fun ω ↦ (A i ω) ^ p) μ := fun i ↦ by
@@ -1408,7 +1418,7 @@ theorem probReal_kantorovich_inv_weightedPowerMean_neg_not_le_le {w : Fin k → 
       (zero_le_one.trans hr) hW_ae
   refine (probReal_not_le_le_re_trace_integral_rpow_mul_rpow_neg hr hC hW_int ?_).1
   filter_upwards [hW_ae, hA_bounds] with ω hWω hω
-  exact ⟨hWω.1, kantorovich_inv_eigMin_le_weightedPowerMean_neg_rpow hw hq hm hmU hp
+  exact ⟨hWω.1, kantorovich_inv_eigMin_le_weightedPowerMean_neg_rpow hw hq hm hp
     (fun i ↦ (hω i).1) (fun i ↦ (hω i).2.1) (fun i ↦ (hω i).2.2)⟩
 end Probabilistic
 end Section7Theorem5Repaired
@@ -1438,7 +1448,7 @@ theorem exists_noncomm_power_karcher_witness_fin_two :
           weightedPowerMean w (q / p) (fun i ↦ (A i) ^ p) ∧
         weightedPowerMean w (q / p) (fun i ↦ (A i) ^ p) ≤
           eigMax (weightedPowerMean w q A) ^ (p - 1) • weightedPowerMean w q A) ∧
-      (∀ {q p : ℝ}, q ∈ Ioc (0 : ℝ) 1 → 1 < p →
+      (∀ {q p : ℝ}, q ∈ Ioc (0 : ℝ) 1 → 1 ≤ p →
         weightedPowerMean w q (fun i ↦ (A i) ^ p) ≤
           (eigMax (weightedPowerMean w q A) ^ (p - 1) * kantorovichConst 3 1 p *
             kantorovichConst
@@ -1479,8 +1489,7 @@ theorem exists_noncomm_power_karcher_witness_fin_two :
     fun hq0 hq1 hp ↦ eigMin_rpow_sub_one_smul_weightedPowerMean_le hw hq0 hq1 hp hA,
     fun hp ↦ eigMin_rpow_sub_one_smul_karcherMean_le hw hp hA,
     fun hq hp ↦ weightedPowerMean_div_bounds hw hq hp hA,
-    fun hq hp ↦ weightedPowerMean_rpow_le_kantorovich_eigMax hw hq
-      zero_lt_one (by norm_num) hp hA hAm hAU⟩
+    fun hq hp ↦ weightedPowerMean_rpow_le_kantorovich_eigMax hw hq zero_lt_one hp hA hAm hAU⟩
 end NonCommWitness
 
 end Papers.arxiv_2308_06478

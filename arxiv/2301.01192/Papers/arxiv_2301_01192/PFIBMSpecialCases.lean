@@ -46,12 +46,12 @@ From `TFS-2022-0362R1.tex` (`arXiv:2301.01192v1`), Section 4
 special cases following Remark 2:
 
 - Item (1), algebraic product $T_{\mathrm{P}}$ (L657–712): `pfibm_product_formula`,
-  `pfibm_product_formula_of_eta_zero` (eq. `\eqref{eq-Tp}`).
+  `pfibm_product_formula_of_eta_zero` (Eq. (11)).
 - Item (2), Schweizer--Sklar $T_\gamma^{\mathrm{SS}}$ (L714–748): `pfibm_schweizerSklar_formula`.
 - Item (3), Hamacher $T_\gamma^{\mathrm{H}}$ (L750–785): `pfibm_hamacherParam_formula`.
 - Item (4), Frank $T_\gamma^{\mathrm{F}}$ (L787–823): `pfibm_frank_formula`.
 - Item (5), Dombi $T_\gamma^{\mathrm{D}}$ (L825–887): `pfibm_dombi_formula`,
-  `pfibm_dombi_formula_of_eta_zero` (eq. `\eqref{eq-Dom}`).
+  `pfibm_dombi_formula_of_eta_zero` (Eq. (12)).
 - Item (6), Aczél--Alsina $T_\gamma^{\mathrm{AA}}$ (L890–916): `pfibm_aczelAlsina_formula`.
 
 ## Formalization Notes

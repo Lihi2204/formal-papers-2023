@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tomoyuki Yamakami, "Power of Counting by
-   Nonuniform Families of Polynomial-Size Finite Automata", arXiv:2310.18965,
+   Nonuniform Families of Polynomial-Size Finite Automata", arXiv:2310.18965v1,
    https://arxiv.org/abs/2310.18965, DOI: https://doi.org/10.1016/j.ic.2025.105372. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -26,7 +26,7 @@ import Papers.arxiv_2310_18965.UniqueDisjointnessSep
 /-!
 # Section 3: Counting Functions, Gap Functions, and Closure Properties
 
-This module formalizes core results from Section 3 of `arXiv:2310.18965` (Example 3.1 and
+This module formalizes core results from Section 3 of `arXiv:2310.18965v1` (Example 3.1 and
 Lemma 3.4 are formalized in `HomomorphismAndExamples.lean`):
 
 * **Lemma 3.2 (`lemma_3_2_inclusion_1F_to_1sharp`)**:
@@ -436,8 +436,8 @@ lemma OneNFA.acceptCount_constNat (Sym : Type*) (c : ℕ) (x : List Sym) :
 
 /-! ### 2. Lemma 3.5: Closure of `1#` and `1Gap` under Addition and Multiplication -/
 
-/-- **Lemma 3.5 (`\label{closure-onesharp}`, line 812) — `1#` closure**: `1#` is closed under
-pointwise addition and multiplication. -/
+/-- **Lemma 3.5 (`counting-nfa-2023-web-posting-ver01.tex:812`) — `1#` closure**: `1#` is closed
+under pointwise addition and multiplication. -/
 theorem lemma_3_5_closure_onesharp_add_mul {Sym : Type*} :
     (∀ F ∈ OneSharp Sym, ∀ G ∈ OneSharp Sym, addFamily F G ∈ OneSharp Sym) ∧
     (∀ F ∈ OneSharp Sym, ∀ G ∈ OneSharp Sym, mulFamily F G ∈ OneSharp Sym) := by
@@ -528,8 +528,8 @@ theorem oneGap_eq_sub_oneSharp {Sym : Type*} :
             OneNFA.gap_dropReject, OneNFA.gap_flip, OneNFA.gap_dropReject]
           ring
 
-/-- **Lemma 3.5 (`\label{closure-onesharp}`, line 812) — `1Gap` closure**: `1Gap` is closed under
-pointwise addition and multiplication. -/
+/-- **Lemma 3.5 (`counting-nfa-2023-web-posting-ver01.tex:812`) — `1Gap` closure**: `1Gap` is
+closed under pointwise addition and multiplication. -/
 theorem lemma_3_5_closure_onegap_add_mul {Sym : Type*} :
     (∀ F ∈ OneGap Sym, ∀ G ∈ OneGap Sym, addFamily F G ∈ OneGap Sym) ∧
     (∀ F ∈ OneGap Sym, ∀ G ∈ OneGap Sym, mulFamily F G ∈ OneGap Sym) := by
@@ -1038,7 +1038,7 @@ private lemma OneDFT.toGapOneNFA_eval {Sym : Type*} [Fintype Sym] (M : OneDFT Sy
       rw [h0.1, h0.2]
       omega
 
-/-- **Lemma 3.2 (`\label{inclusion-1F-to-1sharp}`, line 743)**:
+/-- **Lemma 3.2 (`counting-nfa-2023-web-posting-ver01.tex:743`)**:
 `(1) 1F_ℕ ⊊ 1# ⊆ 1Gap_{≥ 0}` and `(2) 1F_ℤ ⊈ 1Gap_{≥ 0}` and `1F_ℤ ⊆ 1Gap`. -/
 theorem lemma_3_2_inclusion_1F_to_1sharp :
     (∀ (Sym : Type) [Fintype Sym] [Nonempty Sym],
@@ -1311,7 +1311,7 @@ private lemma powTwoDFT_outputSize_le (Sym : Type*) [Fintype Sym] (k : ℕ) :
   rw [hsz_eq, one_mul]
   omega
 
-/-- **Lemma 3.3 (`\label{one-gap-character}`, line 767)**:
+/-- **Lemma 3.3 (`counting-nfa-2023-web-posting-ver01.tex:767`)**:
 `(1) 1Gap = 1# - 1# = 1# - 1F_ℕ = 1F_ℕ - 1#` and `(2) 1Gap = 1Gap - 1Gap`. -/
 theorem lemma_3_3_one_gap_character {Sym : Type*} [Fintype Sym] :
     (OneGap Sym = subClass (OneSharp Sym) (OneSharp Sym) ∧

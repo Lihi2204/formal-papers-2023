@@ -57,7 +57,7 @@ This module develops the structural distance, connectivity, bridge, and tree pro
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2309_15196
 

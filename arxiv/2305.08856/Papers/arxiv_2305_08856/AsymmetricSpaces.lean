@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: L. Benítez-Babilonia, R. Felipe, L. Rubio,
    "Some results of fixed point of non-expansive mappings on asymmetric spaces",
-   arXiv:2305.08856, https://arxiv.org/abs/2305.08856. Public domain dedication under CC0 1.0
+   arXiv:2305.08856v1, https://arxiv.org/abs/2305.08856. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -23,30 +23,29 @@ on top of the canonical shared carrier `Metric.IsT0QuasiMetric` from
 
 ## Main definitions and results
 
-- `IsAsymmetricDistance` (`\label{def1}`, `main.tex:195–204`): Asymmetric distance axioms AD1–AD3
+- `IsAsymmetricDistance` (**Definition 1**, `main.tex:195–204`): Asymmetric distance axioms AD1–AD3
   and their equivalence with `Metric.IsT0QuasiMetric`.
 - `forwardOpenBall`, `backwardOpenBall`, `forwardTopology`, `backwardTopology`, `IsForwardOpen`,
   `IsBackwardOpen`, `ForwardConvergesTo`, `BackwardConvergesTo`, `ForwardImpBackwardConvergence`,
   `IsForwardForwardContinuous`, `IsForwardContinuous` (`main.tex:206–214`): Open $f$- and $b$-balls,
   forward and backward topologies $\tau^f$ and $\tau^b$, sequential $f$- and $b$-convergence, and
   equivalence of topological and sequential continuity.
-- `exampleUpperDistance` (`main.tex:216–226`): Example 2.2 ($d(x, y) = y - x$ for $y > x$ and $0$
-  for $y \le x$), its identification with `Metric.upperQuasiMetric`, and strict asymmetry for
+- `exampleUpperDistance` (**Example 1**, `main.tex:216–226`): $d(x, y) = y - x$ for $y > x$ and $0$
+  for $y \le x$, its identification with `Metric.upperQuasiMetric`, and strict asymmetry for
   $x < y$.
 - `IsForwardCauchy`, `IsBackwardCauchy`, `forwardConvergesTo_of_isBackwardCauchy_of_subseq`
-  (`\label{cauchy}`, `main.tex:230–251`): $f$- and $b$-Cauchy sequences and
-  Proposition 2.4 showing that a $b$-Cauchy sequence with an $f$-convergent subsequence is
+  (**Definition 2**, **Proposition 1**, `main.tex:230–251`): $f$- and $b$-Cauchy sequences and
+  Proposition 1 showing that a $b$-Cauchy sequence with an $f$-convergent subsequence is
   $f$-convergent.
 - `IsForwardCompact`, `IsBackwardCompact`, `IsRelativelyForwardCompact`,
   `IsRelativelyBackwardCompact`, `IsSeqForwardCompact`, `IsSeqBackwardCompact`,
   `IsForwardComplete`, `IsBackwardComplete`, `IsTotallyForwardBounded`,
-  `IsTotallyBackwardBounded` (`\label{comp}`, `main.tex:255–262`): Forward and backward
+  `IsTotallyBackwardBounded` (**Definitions 3–4**, `main.tex:255–262`): Forward and backward
   compactness, relative compactness, sequential compactness, completeness, total boundedness, and
   completeness of sequentially $f$-compact spaces and $f$-closed subsets.
 - `isCompact_image_of_isForwardCompact`, `isCompact_range_of_isForwardCompact`,
-  `exists_eq_sSup_and_sInf_of_isForwardCompact` (`\label{prop4}`,
-  `main.tex:267–286`): Proposition 2.7 and Proposition 2.8 (asymmetric Weierstrass extreme value
-  theorem).
+  `exists_eq_sSup_and_sInf_of_isForwardCompact` (**Propositions 2–3**, `main.tex:267–286`):
+  Proposition 2 and Proposition 3 (asymmetric Weierstrass extreme value theorem).
 -/
 
 public section
@@ -61,7 +60,7 @@ variable {X Y : Type*}
 
 /-! ### Section 2: Asymmetric distances, balls, topologies, and sequential convergence -/
 
-/-- **Definition 2.1** (`\label{def1}`, `main.tex:195–204`): A function $p : X \to X \to \mathbb{R}$
+/-- **Definition 1** (`main.tex:195–204`): A function $p : X \to X \to \mathbb{R}$
 is an *asymmetric distance* on $X$ if it satisfies:
 - AD1: $p(x, y) \ge 0$ for all $x, y \in X$;
 - AD2: $p(x, y) = 0 \wedge p(y, x) = 0 \iff x = y$ for all $x, y \in X$;
@@ -349,7 +348,7 @@ theorem isForwardContinuous_iff_seq {p : X → X → ℝ} [Metric.IsT0QuasiMetri
   simp only [IsForwardContinuous, forwardConvergesTo_iff_tendsto_forwardTopology]
   exact ⟨fun hf x x₀ hx ↦ (hf.tendsto x₀).comp hx, SeqContinuous.continuous⟩
 
-/-- **Example 2.2** (`main.tex:216–226`): The asymmetric distance $d : \mathbb{R} \to \mathbb{R} \to
+/-- **Example 1** (`main.tex:216–226`): The asymmetric distance $d : \mathbb{R} \to \mathbb{R} \to
 \mathbb{R}$ defined by $d(x, y) = y - x$ if $y > x$ and $0$ if $y \le x$. -/
 def exampleUpperDistance (x y : ℝ) : ℝ :=
   if x < y then y - x else 0
@@ -366,9 +365,9 @@ theorem exampleUpperDistance_eq_upperQuasiMetric (x y : ℝ) :
   · push Not at h
     exact (max_eq_right (sub_nonpos.mpr h)).symm
 
-/-- **Example 2.2** (`main.tex:216–226`): `exampleUpperDistance` is an asymmetric distance on
+/-- **Example 1** (`main.tex:216–226`): `exampleUpperDistance` is an asymmetric distance on
 $\mathbb{R}$, and if $x < y$ then $d(x, y) > 0$ and $d(y, x) = 0$. -/
-instance instIsT0QuasiMetricExampleUpperDistance :
+scoped instance instIsT0QuasiMetricExampleUpperDistance :
     Metric.IsT0QuasiMetric exampleUpperDistance := by
   have heq : exampleUpperDistance = Metric.upperQuasiMetric := by
     ext x y; exact exampleUpperDistance_eq_upperQuasiMetric x y
@@ -384,9 +383,9 @@ theorem exampleUpperDistance_pos_and_symm_zero_of_lt {x y : ℝ} (hxy : x < y) :
   have hnot : ¬ y < x := not_lt_of_gt hxy
   simp [exampleUpperDistance, hxy, hnot]
 
-/-! ### Cauchy sequences, Proposition 2.4, compactness, and completeness -/
+/-! ### Cauchy sequences, Proposition 1, compactness, and completeness -/
 
-/-- **Definition 2.3** (`\label{cauchy}`, `main.tex:230–232`): A sequence $x : \mathbb{N} \to X$ is
+/-- **Definition 2** (`main.tex:230–232`): A sequence $x : \mathbb{N} \to X$ is
 *$f$-Cauchy* if for all $\varepsilon > 0$ there exists $N \in \mathbb{N}$ such that for all
 $m \ge n \ge N$, $p(x_n, x_m) < \varepsilon$. -/
 def IsForwardCauchy (p : X → X → ℝ) (x : ℕ → X) : Prop :=
@@ -400,7 +399,7 @@ theorem isForwardCauchy_iff {p : X → X → ℝ} {x : ℕ → X} :
     IsForwardCauchy p x ↔ ∀ ε > 0, ∃ N : ℕ, ∀ n m : ℕ, N ≤ n → n ≤ m → p (x n) (x m) < ε := by
   exact Iff.rfl
 
-/-- **Definition 2.3** (`\label{cauchy}`, `main.tex:230–232`): A sequence $x : \mathbb{N} \to X$ is
+/-- **Definition 2** (`main.tex:230–232`): A sequence $x : \mathbb{N} \to X$ is
 *$b$-Cauchy* if for all $\varepsilon > 0$ there exists $N \in \mathbb{N}$ such that for all
 $m \ge n \ge N$, $p(x_m, x_n) < \varepsilon$. -/
 def IsBackwardCauchy (p : X → X → ℝ) (x : ℕ → X) : Prop :=
@@ -414,7 +413,7 @@ theorem isBackwardCauchy_iff {p : X → X → ℝ} {x : ℕ → X} :
     IsBackwardCauchy p x ↔ ∀ ε > 0, ∃ N : ℕ, ∀ n m : ℕ, N ≤ n → n ≤ m → p (x m) (x n) < ε := by
   exact Iff.rfl
 
-/-- **Proposition 2.4** (`\label{k12}`, `main.tex:235–251`): Let $(X, p)$ be an asymmetric space
+/-- **Proposition 1** (`main.tex:235–251`): Let $(X, p)$ be an asymmetric space
 and $\{x_n\}$ be a $b$-Cauchy sequence on $X$. If $\{x_n\}$ has an $f$-convergent subsequence
 $x_{n_k} \xrightarrow{f} x_0$, then $\{x_n\}$ is $f$-convergent to $x_0$. -/
 theorem forwardConvergesTo_of_isBackwardCauchy_of_subseq {p : X → X → ℝ}
@@ -434,7 +433,7 @@ theorem forwardConvergesTo_of_isBackwardCauchy_of_subseq {p : X → X → ℝ}
     Metric.IsT0QuasiMetric.triangle p x₀ (x (φ n)) (x n)
   linarith
 
-/-- Symmetric companion to Proposition 2.4 (Collins-Zimmer [6], Proposition 4.8, cited at
+/-- Symmetric companion to Proposition 1 (Collins-Zimmer [6], Proposition 4.8, cited at
 `main.tex:598`): an $f$-Cauchy sequence with an $f$-convergent subsequence $x_{n_k}
 \xrightarrow{f} x_0$ is $f$-convergent to $x_0$. -/
 theorem forwardConvergesTo_of_isForwardCauchy_of_subseq {p : X → X → ℝ}
@@ -454,7 +453,7 @@ theorem forwardConvergesTo_of_isForwardCauchy_of_subseq {p : X → X → ℝ}
     Metric.IsT0QuasiMetric.triangle p x₀ (x (φ k)) (x n)
   linarith
 
-/-- **Definition 2.5** (`\label{comp}`, `main.tex:255–257`): A subset $K \subseteq X$ is
+/-- **Definition 3** (`main.tex:255–257`): A subset $K \subseteq X$ is
 *$f$-compact* if every open cover of $K$ in $\tau^f$ has a finite subcover. -/
 def IsForwardCompact (p : X → X → ℝ) (K : Set X) : Prop :=
   @IsCompact X (forwardTopology p) K
@@ -466,7 +465,7 @@ theorem isForwardCompact_def (p : X → X → ℝ) (K : Set X) :
 theorem isForwardCompact_iff {p : X → X → ℝ} {K : Set X} :
     IsForwardCompact p K ↔ @IsCompact X (forwardTopology p) K := by exact Iff.rfl
 
-/-- **Definition 2.5** (`\label{comp}`, `main.tex:255–257`): A subset $K \subseteq X$ is
+/-- **Definition 3** (`main.tex:255–257`): A subset $K \subseteq X$ is
 *$b$-compact* if every open cover of $K$ in $\tau^b$ has a finite subcover. -/
 def IsBackwardCompact (p : X → X → ℝ) (K : Set X) : Prop :=
   @IsCompact X (backwardTopology p) K
@@ -478,7 +477,7 @@ theorem isBackwardCompact_def (p : X → X → ℝ) (K : Set X) :
 theorem isBackwardCompact_iff {p : X → X → ℝ} {K : Set X} :
     IsBackwardCompact p K ↔ @IsCompact X (backwardTopology p) K := by exact Iff.rfl
 
-/-- **Definition 2.5** (`\label{comp}`, `main.tex:255–257`): A subset $K \subseteq X$ is
+/-- **Definition 3** (`main.tex:255–257`): A subset $K \subseteq X$ is
 *relatively $f$-compact* if $\mathrm{cl}^f(K)$ is $f$-compact. -/
 def IsRelativelyForwardCompact (p : X → X → ℝ) (K : Set X) : Prop :=
   IsForwardCompact p (forwardClosure p K)
@@ -486,7 +485,7 @@ def IsRelativelyForwardCompact (p : X → X → ℝ) (K : Set X) : Prop :=
 theorem isRelativelyForwardCompact_def (p : X → X → ℝ) (K : Set X) :
     IsRelativelyForwardCompact p K = IsForwardCompact p (forwardClosure p K) := by rfl
 
-/-- **Definition 2.5** (`\label{comp}`, `main.tex:255–257`): A subset $K \subseteq X$ is
+/-- **Definition 3** (`main.tex:255–257`): A subset $K \subseteq X$ is
 *relatively $b$-compact* if $\mathrm{cl}^b(K)$ is $b$-compact. -/
 def IsRelativelyBackwardCompact (p : X → X → ℝ) (K : Set X) : Prop :=
   IsBackwardCompact p (backwardClosure p K)
@@ -494,7 +493,7 @@ def IsRelativelyBackwardCompact (p : X → X → ℝ) (K : Set X) : Prop :=
 theorem isRelativelyBackwardCompact_def (p : X → X → ℝ) (K : Set X) :
     IsRelativelyBackwardCompact p K = IsBackwardCompact p (backwardClosure p K) := by rfl
 
-/-- **Definition 2.5** (`\label{comp}`, `main.tex:255–257`): A subset $K \subseteq X$ is
+/-- **Definition 3** (`main.tex:255–257`): A subset $K \subseteq X$ is
 *sequentially $f$-compact* if every sequence in $K$ has an $f$-convergent subsequence with limit
 in $K$. -/
 def IsSeqForwardCompact (p : X → X → ℝ) (K : Set X) : Prop :=
@@ -519,7 +518,7 @@ theorem IsForwardCompact.isSeqForwardCompact {p : X → X → ℝ} [Metric.IsT0Q
   have _ : FirstCountableTopology X := Metric.firstCountableTopology_weakMetricTopology p
   exact isSeqForwardCompact_iff.mpr hK.isSeqCompact
 
-/-- **Definition 2.5** (`\label{comp}`, `main.tex:255–257`): A subset $K \subseteq X$ is
+/-- **Definition 3** (`main.tex:255–257`): A subset $K \subseteq X$ is
 *sequentially $b$-compact* if every sequence in $K$ has a $b$-convergent subsequence with limit
 in $K$. -/
 def IsSeqBackwardCompact (p : X → X → ℝ) (K : Set X) : Prop :=
@@ -531,7 +530,7 @@ theorem isSeqBackwardCompact_def (p : X → X → ℝ) (K : Set X) :
       (∀ u : ℕ → X, (∀ n, u n ∈ K) →
         ∃ x ∈ K, ∃ φ : ℕ → ℕ, StrictMono φ ∧ BackwardConvergesTo p (u ∘ φ) x) := by rfl
 
-/-- **Definition 2.6** (`main.tex:260–262`): An asymmetric space $(X, p)$ is *$f$-complete* if every
+/-- **Definition 4** (`main.tex:260–262`): An asymmetric space $(X, p)$ is *$f$-complete* if every
 $f$-Cauchy sequence is $f$-convergent on $X$. -/
 def IsForwardComplete (p : X → X → ℝ) : Prop :=
   Metric.IsWeakComplete p
@@ -587,7 +586,7 @@ theorem IsForwardCompact.isForwardCompleteSet {p : X → X → ℝ} [Metric.IsT0
     {K : Set X} (hK : IsForwardCompact p K) : IsForwardCompleteSet p K :=
   hK.isSeqForwardCompact.isForwardCompleteSet
 
-/-- **Definition 2.6** (`main.tex:260–262`): An asymmetric space $(X, p)$ is *$b$-complete* if every
+/-- **Definition 4** (`main.tex:260–262`): An asymmetric space $(X, p)$ is *$b$-complete* if every
 $b$-Cauchy sequence is $b$-convergent on $X$. -/
 def IsBackwardComplete (p : X → X → ℝ) : Prop :=
   Metric.IsWeakComplete (QuasiUniformity.dualPremetric p)
@@ -600,7 +599,7 @@ theorem isBackwardComplete_iff {p : X → X → ℝ} :
     IsBackwardComplete p ↔
       ∀ u : ℕ → X, IsBackwardCauchy p u → ∃ x : X, BackwardConvergesTo p u x := by exact Iff.rfl
 
-/-- **Definition 2.6** (`main.tex:260–262`): A subset $K \subseteq X$ is *totally $f$-bounded* if
+/-- **Definition 4** (`main.tex:260–262`): A subset $K \subseteq X$ is *totally $f$-bounded* if
 for every $\varepsilon > 0$, $K$ can be covered by a finite number of $f$-open balls of radius
 $\varepsilon$. -/
 def IsTotallyForwardBounded (p : X → X → ℝ) (K : Set X) : Prop :=
@@ -610,7 +609,7 @@ theorem isTotallyForwardBounded_def (p : X → X → ℝ) (K : Set X) :
     IsTotallyForwardBounded p K =
       (∀ ε > 0, ∃ t : Finset X, K ⊆ ⋃ x ∈ t, forwardOpenBall p x ε) := by rfl
 
-/-- **Definition 2.6** (`main.tex:260–262`): A subset $K \subseteq X$ is *totally $b$-bounded* if
+/-- **Definition 4** (`main.tex:260–262`): A subset $K \subseteq X$ is *totally $b$-bounded* if
 for every $\varepsilon > 0$, $K$ can be covered by a finite number of $b$-open balls of radius
 $\varepsilon$. -/
 def IsTotallyBackwardBounded (p : X → X → ℝ) (K : Set X) : Prop :=
@@ -620,7 +619,7 @@ theorem isTotallyBackwardBounded_def (p : X → X → ℝ) (K : Set X) :
     IsTotallyBackwardBounded p K =
       (∀ ε > 0, ∃ t : Finset X, K ⊆ ⋃ x ∈ t, backwardOpenBall p x ε) := by rfl
 
-/-- **Proposition 2.7** (`\label{prop4}`, `main.tex:267–269`): If $K \subseteq X$ is an $f$-compact
+/-- **Proposition 2** (`main.tex:267–269`): If $K \subseteq X$ is an $f$-compact
 subset of an asymmetric space $(X, p)$ and $f : X \to \mathbb{R}$ is $f$-continuous, then $f(K)$ is
 compact in $\mathbb{R}$. -/
 theorem isCompact_image_of_isForwardCompact {p : X → X → ℝ} {K : Set X}
@@ -629,7 +628,7 @@ theorem isCompact_image_of_isForwardCompact {p : X → X → ℝ} {K : Set X}
   let _ : TopologicalSpace X := forwardTopology p
   exact hK.image hf
 
-/-- Whole-space form of **Proposition 2.7** (`\label{prop4}`, `main.tex:267–269`): if $(X, p)$ is
+/-- Whole-space form of **Proposition 2** (`main.tex:267–269`): if $(X, p)$ is
 $f$-compact (`IsForwardCompact p Set.univ`) and $f : X \to \mathbb{R}$ is $f$-continuous, then
 $f(X) = \mathrm{range}\,f$ is compact in $\mathbb{R}$. -/
 theorem isCompact_range_of_isForwardCompact {p : X → X → ℝ}
@@ -638,7 +637,7 @@ theorem isCompact_range_of_isForwardCompact {p : X → X → ℝ}
   rw [← image_univ]
   exact isCompact_image_of_isForwardCompact hX hf
 
-/-- **Proposition 2.8** (`\label{prop6}`, `main.tex:277–286`, Weierstrass extreme value theorem for
+/-- **Proposition 3** (`main.tex:277–286`, Weierstrass extreme value theorem for
 $f$-compact asymmetric spaces): Let $(X, p)$ be a non-empty $f$-compact asymmetric space and
 $f : X \to \mathbb{R}$ be $f$-continuous on $X$, with $M = \sup_{x \in X} f(x)$ (`sSup (range f)`)
 and $m = \inf_{x \in X} f(x)$ (`sInf (range f)`). Then there exist $x_1, x_2 \in X$ such that

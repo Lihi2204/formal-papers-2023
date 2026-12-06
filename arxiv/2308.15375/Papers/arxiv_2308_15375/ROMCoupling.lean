@@ -24,7 +24,7 @@ import Mathlib.Analysis.InnerProductSpace.PiL2
 # Discrete Moment Closures, Multilevel ROM Coupling, and Offline–Online Algorithms
 
 This module formalizes under standard Lean axioms Section 8 and the zeroth
-moment snapshot construction from Section 6 (`\label{sec:nbte_proj}`, lines 1058–1084) of Coale
+moment snapshot construction from Section 6 (lines 1058–1084) of Coale
 and Anistratov (`arXiv:2308.15375v1`):
 
 1. **Zeroth-Moment Snapshot Matrix & Discrete Closure Operators**: snapshot matrix
@@ -40,8 +40,8 @@ and Anistratov (`arXiv:2308.15375v1`):
    expansions `podEddingtonExpansion` and `podBoundaryExpansion`, exact linearity
    `discreteEddingtonOp_podExpansion` and `discreteBoundaryFactorOp_podExpansion`, weighted
    $\mathbf{W}$-norm Lipschitz error bounds, and `erratum3_constCoeff_podClosure_ne_exactMoment`
-   disproving the constant-index coefficient $\lambda_k^n$ printed in `\label{et-pod}` and
-   `\label{bf-pod}`.
+   disproving the constant-index coefficient $\lambda_k^n$ printed in Eq. (98) and
+   Eq. (99).
 3. **Discrete Multilevel Operator Equations & Coupled ROM System**: operator-form predicates
    `SatisfiesDiscreteMultigroupLOQDOp`, `SatisfiesDiscreteGreyLOQDOp`, and
    `SatisfiesDiscreteGreyMEBOp`, two-way equivalences with 2D FV LOQD (`CornerBalance`), discrete
@@ -98,14 +98,14 @@ and Anistratov (`arXiv:2308.15375v1`):
 ## Source correspondence
 
 - `jmc-dya-nbte-podpg-Arxiv.tex` (`arXiv:2308.15375v1`):
-  - Section 6 (`\label{sec:nbte_proj}`, lines 1058–1084): `phiSnapshotMatrix`,
+  - Section 6 (lines 1058–1084): `phiSnapshotMatrix`,
     `discreteQuadSumOp` integration with Section 8.
-  - Section 8 (`\label{sec:rom}`, lines 1167–1383): `\label{podpg-nbte}`–`\label{eb-grey}`, and
-    `\label{alg:offline_alg}`.
+  - Section 8 (lines 1167–1383): Eq. (97)–Eq. (104), and
+    Algorithm 3.
 
 ## Source notes
 
-- Section 8 (`\label{et-pod}` and `\label{bf-pod}`, lines 1187 and 1190): the printed expansions
+- Section 8 (Eq. (98) and Eq. (99), lines 1187 and 1190): the printed expansions
   use fixed coefficient $\lambda_k^n$ instead of the summation index $\lambda_\ell^n$.
   `erratum3_constCoeff_podClosure_ne_exactMoment` constructs an explicit normalized `G = 1, M = 4,
   k = 2` counterexample on a `W`-orthonormal basis, while `discreteEddingtonOp_podExpansion` and
@@ -113,7 +113,7 @@ and Anistratov (`arXiv:2308.15375v1`):
   expansions.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 namespace Papers.arxiv_2308_15375
@@ -128,17 +128,17 @@ variable {G M X C N : ℕ}
 
 /-- Data matrix `\Phi \in \mathbb{R}^{p \times N}` of multigroup zeroth-moment snapshots across `N`
 time steps (Section 6, line 1079). -/
-def phiSnapshotMatrix {p : ℕ} (φ_hist : Fin N → Fin p → ℝ) : Matrix (Fin p) (Fin N) ℝ :=
+@[expose] def phiSnapshotMatrix {p : ℕ} (φ_hist : Fin N → Fin p → ℝ) : Matrix (Fin p) (Fin N) ℝ :=
   Matrix.of fun r n ↦ φ_hist n r
 
 theorem phiSnapshotMatrix_def {p : ℕ} (φ_hist : Fin N → Fin p → ℝ) :
-    phiSnapshotMatrix φ_hist = Matrix.of fun r n ↦ φ_hist n r := rfl
+    phiSnapshotMatrix φ_hist = Matrix.of fun r n ↦ φ_hist n r := by rfl
 
 @[simp, grind =]
 theorem phiSnapshotMatrix_apply {p : ℕ} (φ_hist : Fin N → Fin p → ℝ) (r : Fin p) (n : Fin N) :
-    phiSnapshotMatrix φ_hist r n = φ_hist n r := rfl
+    phiSnapshotMatrix φ_hist r n = φ_hist n r := by rfl
 
-/-- Discrete Eddington tensor moment operator `\mathcal{H}_h` (`\eqref{et-pod}`, line 1200):
+/-- Discrete Eddington tensor moment operator `\mathcal{H}_h` (Eq. (98), line 1200):
 component `(g, i, \alpha, \mu, \nu)` is
 `\sum_{m=1}^M w_m \Omega_{m,\mu} \Omega_{m,\nu} u_{g,m,i,\alpha}`. -/
 def discreteEddingtonOp (w : Fin M → ℝ) (Ω : Fin M → EuclideanSpace ℝ (Fin 3))
@@ -150,16 +150,16 @@ theorem discreteEddingtonOp_def (w : Fin M → ℝ) (Ω : Fin M → EuclideanSpa
     (u : (Fin G × Fin M × Fin X × Fin C) → ℝ) (g : Fin G) (i : Fin X) (α : Fin C) :
     discreteEddingtonOp w Ω u g i α =
       Matrix.of fun μ ν ↦ ∑ m : Fin M, w m * (Ω m).ofLp μ * (Ω m).ofLp ν * u (g, m, i, α) :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 theorem discreteEddingtonOp_apply (w : Fin M → ℝ) (Ω : Fin M → EuclideanSpace ℝ (Fin 3))
     (u : (Fin G × Fin M × Fin X × Fin C) → ℝ) (g : Fin G) (i : Fin X) (α : Fin C)
     (μ ν : Fin 3) :
     discreteEddingtonOp w Ω u g i α μ ν =
-      ∑ m : Fin M, w m * (Ω m).ofLp μ * (Ω m).ofLp ν * u (g, m, i, α) := rfl
+      ∑ m : Fin M, w m * (Ω m).ofLp μ * (Ω m).ofLp ν * u (g, m, i, α) := by rfl
 
-/-- Discrete boundary-factor moment operator `\mathcal{B}_h` (`\eqref{bf-pod}`, line 1201):
+/-- Discrete boundary-factor moment operator `\mathcal{B}_h` (Eq. (99), line 1201):
 component `(g, i, \alpha)` equals
 `\sum_{m=1}^M w_m |n_{\Gamma,i,\alpha} \cdot \Omega_m| u_{g,m,i,\alpha}`. -/
 def discreteBoundaryFactorOp (w : Fin M → ℝ) (Ω : Fin M → EuclideanSpace ℝ (Fin 3))
@@ -171,7 +171,7 @@ theorem discreteBoundaryFactorOp_def (w : Fin M → ℝ) (Ω : Fin M → Euclide
     (nΓ : Fin X → Fin C → EuclideanSpace ℝ (Fin 3))
     (u : (Fin G × Fin M × Fin X × Fin C) → ℝ) (g : Fin G) (i : Fin X) (α : Fin C) :
     discreteBoundaryFactorOp w Ω nΓ u g i α =
-      ∑ m : Fin M, w m * |⟪nΓ i α, Ω m⟫_ℝ| * u (g, m, i, α) := rfl
+      ∑ m : Fin M, w m * |⟪nΓ i α, Ω m⟫_ℝ| * u (g, m, i, α) := by rfl
 
 @[simp, grind =] theorem discreteBoundaryFactorOp_zero (w : Fin M → ℝ)
     (Ω : Fin M → EuclideanSpace ℝ (Fin 3)) (nΓ : Fin X → Fin C → EuclideanSpace ℝ (Fin 3))
@@ -338,50 +338,50 @@ theorem fvEddingtonGridOfCorner_def (f : Fin G → Fin X → Fin 4 → Matrix (F
         fyyB := (1 / 2 : ℝ) * (f g i 0 1 1 + f g i 3 1 1)
         fxyB := (1 / 2 : ℝ) * (f g i 0 0 1 + f g i 3 0 1)
         fyyT := (1 / 2 : ℝ) * (f g i 1 1 1 + f g i 2 1 1)
-        fxyT := (1 / 2 : ℝ) * (f g i 1 0 1 + f g i 2 0 1) } := rfl
+        fxyT := (1 / 2 : ℝ) * (f g i 1 0 1 + f g i 2 0 1) } := by rfl
 
 @[simp, grind =] theorem fvEddingtonGridOfCorner_fxxCell
     (f : Fin G → Fin X → Fin 4 → Matrix (Fin 3) (Fin 3) ℝ) (g : Fin G) (i : Fin X) :
-    (fvEddingtonGridOfCorner f g i).fxxCell = (1 / 4 : ℝ) * ∑ α : Fin 4, f g i α 0 0 := rfl
+    (fvEddingtonGridOfCorner f g i).fxxCell = (1 / 4 : ℝ) * ∑ α : Fin 4, f g i α 0 0 := by rfl
 @[simp, grind =] theorem fvEddingtonGridOfCorner_fyyCell
     (f : Fin G → Fin X → Fin 4 → Matrix (Fin 3) (Fin 3) ℝ) (g : Fin G) (i : Fin X) :
-    (fvEddingtonGridOfCorner f g i).fyyCell = (1 / 4 : ℝ) * ∑ α : Fin 4, f g i α 1 1 := rfl
+    (fvEddingtonGridOfCorner f g i).fyyCell = (1 / 4 : ℝ) * ∑ α : Fin 4, f g i α 1 1 := by rfl
 @[simp, grind =] theorem fvEddingtonGridOfCorner_fxxL
     (f : Fin G → Fin X → Fin 4 → Matrix (Fin 3) (Fin 3) ℝ) (g : Fin G) (i : Fin X) :
-    (fvEddingtonGridOfCorner f g i).fxxL = (1 / 2 : ℝ) * (f g i 2 0 0 + f g i 3 0 0) := rfl
+    (fvEddingtonGridOfCorner f g i).fxxL = (1 / 2 : ℝ) * (f g i 2 0 0 + f g i 3 0 0) := by rfl
 @[simp, grind =] theorem fvEddingtonGridOfCorner_fxyL
     (f : Fin G → Fin X → Fin 4 → Matrix (Fin 3) (Fin 3) ℝ) (g : Fin G) (i : Fin X) :
-    (fvEddingtonGridOfCorner f g i).fxyL = (1 / 2 : ℝ) * (f g i 2 0 1 + f g i 3 0 1) := rfl
+    (fvEddingtonGridOfCorner f g i).fxyL = (1 / 2 : ℝ) * (f g i 2 0 1 + f g i 3 0 1) := by rfl
 @[simp, grind =] theorem fvEddingtonGridOfCorner_fxxR
     (f : Fin G → Fin X → Fin 4 → Matrix (Fin 3) (Fin 3) ℝ) (g : Fin G) (i : Fin X) :
-    (fvEddingtonGridOfCorner f g i).fxxR = (1 / 2 : ℝ) * (f g i 0 0 0 + f g i 1 0 0) := rfl
+    (fvEddingtonGridOfCorner f g i).fxxR = (1 / 2 : ℝ) * (f g i 0 0 0 + f g i 1 0 0) := by rfl
 @[simp, grind =] theorem fvEddingtonGridOfCorner_fxyR
     (f : Fin G → Fin X → Fin 4 → Matrix (Fin 3) (Fin 3) ℝ) (g : Fin G) (i : Fin X) :
-    (fvEddingtonGridOfCorner f g i).fxyR = (1 / 2 : ℝ) * (f g i 0 0 1 + f g i 1 0 1) := rfl
+    (fvEddingtonGridOfCorner f g i).fxyR = (1 / 2 : ℝ) * (f g i 0 0 1 + f g i 1 0 1) := by rfl
 @[simp, grind =] theorem fvEddingtonGridOfCorner_fyyB
     (f : Fin G → Fin X → Fin 4 → Matrix (Fin 3) (Fin 3) ℝ) (g : Fin G) (i : Fin X) :
-    (fvEddingtonGridOfCorner f g i).fyyB = (1 / 2 : ℝ) * (f g i 0 1 1 + f g i 3 1 1) := rfl
+    (fvEddingtonGridOfCorner f g i).fyyB = (1 / 2 : ℝ) * (f g i 0 1 1 + f g i 3 1 1) := by rfl
 @[simp, grind =] theorem fvEddingtonGridOfCorner_fxyB
     (f : Fin G → Fin X → Fin 4 → Matrix (Fin 3) (Fin 3) ℝ) (g : Fin G) (i : Fin X) :
-    (fvEddingtonGridOfCorner f g i).fxyB = (1 / 2 : ℝ) * (f g i 0 0 1 + f g i 3 0 1) := rfl
+    (fvEddingtonGridOfCorner f g i).fxyB = (1 / 2 : ℝ) * (f g i 0 0 1 + f g i 3 0 1) := by rfl
 @[simp, grind =] theorem fvEddingtonGridOfCorner_fyyT
     (f : Fin G → Fin X → Fin 4 → Matrix (Fin 3) (Fin 3) ℝ) (g : Fin G) (i : Fin X) :
-    (fvEddingtonGridOfCorner f g i).fyyT = (1 / 2 : ℝ) * (f g i 1 1 1 + f g i 2 1 1) := rfl
+    (fvEddingtonGridOfCorner f g i).fyyT = (1 / 2 : ℝ) * (f g i 1 1 1 + f g i 2 1 1) := by rfl
 @[simp, grind =] theorem fvEddingtonGridOfCorner_fxyT
     (f : Fin G → Fin X → Fin 4 → Matrix (Fin 3) (Fin 3) ℝ) (g : Fin G) (i : Fin X) :
-    (fvEddingtonGridOfCorner f g i).fxyT = (1 / 2 : ℝ) * (f g i 1 0 1 + f g i 2 0 1) := rfl
+    (fvEddingtonGridOfCorner f g i).fxyT = (1 / 2 : ℝ) * (f g i 1 0 1 + f g i 2 0 1) := by rfl
 
 /-- Canonical 3D Cartesian `x`-direction unit normal `e_x = (1, 0, 0)`. -/
 def fvUnitX : EuclideanSpace ℝ (Fin 3) := EuclideanSpace.single 0 1
 
 /-- Definitional expansion of `Papers.arxiv_2308_15375.fvUnitX`. -/
-theorem fvUnitX_def : fvUnitX = EuclideanSpace.single 0 1 := rfl
+theorem fvUnitX_def : fvUnitX = EuclideanSpace.single 0 1 := by rfl
 
 /-- Canonical 3D Cartesian `y`-direction unit normal `e_y = (0, 1, 0)`. -/
 def fvUnitY : EuclideanSpace ℝ (Fin 3) := EuclideanSpace.single 1 1
 
 /-- Definitional expansion of `Papers.arxiv_2308_15375.fvUnitY`. -/
-theorem fvUnitY_def : fvUnitY = EuclideanSpace.single 1 1 := rfl
+theorem fvUnitY_def : fvUnitY = EuclideanSpace.single 1 1 := by rfl
 
 /-- Discrete quadrature incoming half-range boundary flux
 `F_{g,i,\alpha}^{\mathrm{in}}(n) = \sum_{\langle n, \Omega_m \rangle < 0}
@@ -397,7 +397,7 @@ theorem discreteInflowFluxOp_def (w : Fin M → ℝ) (Ω : Fin M → EuclideanSp
     (g : Fin G) (i : Fin X) (α : Fin C) :
     discreteInflowFluxOp w Ω n_face I_in g i α =
       ∑ m : Fin M, if ⟪n_face, Ω m⟫_ℝ < 0 then w m * ⟪n_face, Ω m⟫_ℝ * I_in g m i α else 0 :=
-  rfl
+  by rfl
 
 /-- Corner-to-FV incoming boundary flux grid averaged over the two corners forming each face,
 separating outer `+` (`{2: L, 0: R, 3: B, 1: T}`) and `-` (`{3: L, 1: R, 0: B, 2: T}`) edges. -/
@@ -424,7 +424,7 @@ theorem fvInflowGridOfCorner_def (w : Fin M → ℝ) (Ω : Fin M → EuclideanSp
         inB := (1 / 2 : ℝ) * (discreteInflowFluxOp w Ω (-fvUnitY) I_inMinus g i 0 +
           discreteInflowFluxOp w Ω (-fvUnitY) I_inPlus g i 3)
         inT := (1 / 2 : ℝ) * (discreteInflowFluxOp w Ω fvUnitY I_inPlus g i 1 +
-          discreteInflowFluxOp w Ω fvUnitY I_inMinus g i 2) } := rfl
+          discreteInflowFluxOp w Ω fvUnitY I_inMinus g i 2) } := by rfl
 
 end DiscreteMomentOperators
 
@@ -440,7 +440,7 @@ def podModeVec (U_k : Matrix (Fin G × Fin M × Fin X × Fin C) (Fin k) ℝ) (l 
 
 @[simp, grind =]
 theorem podModeVec_apply (U_k : Matrix (Fin G × Fin M × Fin X × Fin C) (Fin k) ℝ)
-    (l : Fin k) (p : Fin G × Fin M × Fin X × Fin C) : podModeVec U_k l p = U_k p l := rfl
+    (l : Fin k) (p : Fin G × Fin M × Fin X × Fin C) : podModeVec U_k l p = U_k p l := by rfl
 
 /-- Offline POD Eddington tensor mode `\mathfrak{h}_\ell = \mathcal{H}_h u_\ell`
 (Section 8, line 1194). -/
@@ -457,14 +457,14 @@ def podBoundaryMode (w : Fin M → ℝ) (Ω : Fin M → EuclideanSpace ℝ (Fin 
   discreteBoundaryFactorOp w Ω nΓ (podModeVec U_k l) g i α
 
 /-- Repaired rank-`k` POD expansion of the discrete Eddington tensor
-`\sum_{\ell=1}^k \lambda_\ell^n \mathfrak{h}_\ell` (repairing `\eqref{et-pod}`). -/
+`\sum_{\ell=1}^k \lambda_\ell^n \mathfrak{h}_\ell` (repairing Eq. (98)). -/
 def podEddingtonExpansion (w : Fin M → ℝ) (Ω : Fin M → EuclideanSpace ℝ (Fin 3))
     (U_k : Matrix (Fin G × Fin M × Fin X × Fin C) (Fin k) ℝ) (Λ : Fin k → ℝ)
     (g : Fin G) (i : Fin X) (α : Fin C) : Matrix (Fin 3) (Fin 3) ℝ :=
   ∑ l : Fin k, Λ l • podEddingtonMode w Ω U_k l g i α
 
 /-- Repaired rank-`k` POD expansion of the discrete boundary factor
-`\sum_{\ell=1}^k \lambda_\ell^n b_\ell` (repairing `\eqref{bf-pod}`). -/
+`\sum_{\ell=1}^k \lambda_\ell^n b_\ell` (repairing Eq. (99)). -/
 def podBoundaryExpansion (w : Fin M → ℝ) (Ω : Fin M → EuclideanSpace ℝ (Fin 3))
     (nΓ : Fin X → Fin C → EuclideanSpace ℝ (Fin 3))
     (U_k : Matrix (Fin G × Fin M × Fin X × Fin C) (Fin k) ℝ) (Λ : Fin k → ℝ)
@@ -472,14 +472,14 @@ def podBoundaryExpansion (w : Fin M → ℝ) (Ω : Fin M → EuclideanSpace ℝ 
   ∑ l : Fin k, Λ l * podBoundaryMode w Ω nΓ U_k l g i α
 
 /-- Printed constant-coefficient formula `\sum_{\ell=1}^k \lambda_k^n \mathfrak{h}_\ell` in
-`\eqref{et-pod}` (line 1187 of `arXiv:2308.15375v1`). -/
+Eq. (98) (line 1187 of `arXiv:2308.15375v1`). -/
 def paperConstCoeffEddingtonExpansion (w : Fin M → ℝ) (Ω : Fin M → EuclideanSpace ℝ (Fin 3))
     (U_k : Matrix (Fin G × Fin M × Fin X × Fin C) (Fin k) ℝ) (Λ : Fin k → ℝ)
     (hk : 0 < k) (g : Fin G) (i : Fin X) (α : Fin C) : Matrix (Fin 3) (Fin 3) ℝ :=
   ∑ l : Fin k, Λ ⟨k - 1, Nat.sub_lt hk Nat.zero_lt_one⟩ • podEddingtonMode w Ω U_k l g i α
 
 /-- Printed constant-coefficient formula `\sum_{\ell=1}^k \lambda_k^n b_\ell` in
-`\eqref{bf-pod}` (line 1190 of `arXiv:2308.15375v1`). -/
+Eq. (99) (line 1190 of `arXiv:2308.15375v1`). -/
 def paperConstCoeffBoundaryExpansion (w : Fin M → ℝ) (Ω : Fin M → EuclideanSpace ℝ (Fin 3))
     (nΓ : Fin X → Fin C → EuclideanSpace ℝ (Fin 3))
     (U_k : Matrix (Fin G × Fin M × Fin X × Fin C) (Fin k) ℝ) (Λ : Fin k → ℝ)
@@ -528,11 +528,11 @@ theorem podClosure_exact_of_mem_range (w : Fin M → ℝ) (Ω : Fin M → Euclid
     (discreteBoundaryFactorOp_podExpansion w Ω nΓ U_k Λ g i α).symm⟩
 
 /-- Canonical 3D outer `+`-edge unit normals `(e_x, e_y, -e_x, -e_y)` on rectangular corners. -/
-def rectNormalPlus3D : Fin X → Fin 4 → EuclideanSpace ℝ (Fin 3)
+@[expose] def rectNormalPlus3D : Fin X → Fin 4 → EuclideanSpace ℝ (Fin 3)
   | _, 0 => fvUnitX | _, 1 => fvUnitY | _, 2 => -fvUnitX | _, 3 => -fvUnitY
 
 /-- Canonical 3D outer `-`-edge unit normals `(-e_y, e_x, e_y, -e_x)` on rectangular corners. -/
-def rectNormalMinus3D : Fin X → Fin 4 → EuclideanSpace ℝ (Fin 3)
+@[expose] def rectNormalMinus3D : Fin X → Fin 4 → EuclideanSpace ℝ (Fin 3)
   | _, 0 => -fvUnitY | _, 1 => fvUnitX | _, 2 => fvUnitY | _, 3 => -fvUnitX
 
 /-- Reconstruct an FV boundary factor grid directly from precomputed `+`/`-` boundary mode tables
@@ -592,7 +592,7 @@ theorem fvBoundaryGridOfHo_def (w : Fin M → ℝ) (Ω : Fin M → EuclideanSpac
         βB := (1 / 2 : ℝ) * (discreteBoundaryFactorOp w Ω (fun _ _ ↦ -fvUnitY) Ibar g i 0 +
           discreteBoundaryFactorOp w Ω (fun _ _ ↦ -fvUnitY) Ibar g i 3)
         βT := (1 / 2 : ℝ) * (discreteBoundaryFactorOp w Ω (fun _ _ ↦ fvUnitY) Ibar g i 1 +
-          discreteBoundaryFactorOp w Ω (fun _ _ ↦ fvUnitY) Ibar g i 2) } := rfl
+          discreteBoundaryFactorOp w Ω (fun _ _ ↦ fvUnitY) Ibar g i 2) } := by rfl
 
 /-- Whenever `Ibar = U_k *ᵥ Λ`, `fvBoundaryGridOfPod` matches `fvBoundaryGridOfHo` identically. -/
 theorem fvBoundaryGridOfPod_eq_fvBoundaryGridOfHo_of_mem_range (w : Fin M → ℝ)
@@ -730,7 +730,7 @@ theorem abs_discreteBoundaryFactorOp_sub_le_qNorm {w : Fin M → ℝ} (hw : ∀ 
     simpa only [one_pow] using pow_le_pow_left₀ (abs_nonneg _) hin 2
   exact (mul_le_mul_of_nonneg_left hsq (hw m).le).trans_eq (mul_one _)
 
-/-- **Counterexample to the printed `\lambda_k^n` closure expansions (`\label{et-pod}`, Section 8
+/-- **Counterexample to the printed `\lambda_k^n` closure expansions (Eqs. (98)–(99), Section 8
 lines 1187 and 1190)**: on a concrete `G = 1, M = 4, X = 1, C = 4, k = 2` rectangular SCB phase
 space with positive weights `∑ m, w m = 4π`, unit 3D directions `‖Ω m‖ = 1`, unit normal
 `‖nΓ 0 α‖ = 1`, `W`-orthonormal basis `U_2`, and strictly positive normalized state
@@ -851,24 +851,24 @@ section MultilevelROMCoupling
 
 variable {G M X C k : ℕ}
 
-/-- Discretized multigroup LOQD operator equation (`\label{mloqd-o-h}`, Section 8 line 1208):
+/-- Discretized multigroup LOQD operator equation (Eq. (102), Section 8 line 1208):
 `(\Delta t^n)^{-1} (\varphi_{h,g}^n - \varphi_{h,g}^{n-1}) + \mathcal{M}_{h,g}^n` applied to
 `\varphi_{h,g}^n` equals `q_{h,g}^n`. -/
 def SatisfiesDiscreteMultigroupLOQDOp {ι : Type*} (dt : ℝ)
     (M_h : Fin G → (ι → ℝ) → (ι → ℝ)) (q_h φ_prev φ_curr : Fin G → ι → ℝ) : Prop :=
   ∀ g : Fin G, (1 / dt) • (φ_curr g - φ_prev g) + M_h g (φ_curr g) = q_h g
 
-/-- Discretized effective grey LOQD operator equation (`\label{gloqd-o-h}`, Section 8 line 1214):
+/-- Discretized effective grey LOQD operator equation (Eq. (103), Section 8 line 1214):
 `(\Delta t^n)^{-1} (\hat{\varphi}_h^n - \hat{\varphi}_h^{n-1}) + \hat{\mathcal{M}}_h^n` applied
 to `\hat{\varphi}_h^n` equals `\hat{q}_h^n`. -/
 def SatisfiesDiscreteGreyLOQDOp {ι : Type*} (dt : ℝ)
     (Mhat_h : (ι → ℝ) → (ι → ℝ)) (qhat_h φHat_prev φHat_curr : ι → ℝ) : Prop :=
   (1 / dt) • (φHat_curr - φHat_prev) + Mhat_h φHat_curr = qhat_h
 
-/-- Discretized effective grey MEB operator equation (`\label{eb-grey}`, Section 8 line 1219):
+/-- Discretized effective grey MEB operator equation (Eq. (104), Section 8 line 1219):
 `(\Delta t^n)^{-1} (\varepsilon_h(T^n) - \varepsilon_h(T^{n-1}))` equals
 `\mathcal{P}_h^n \hat{\varphi}_h^n + \tilde{q}_h^n`. -/
-def SatisfiesDiscreteGreyMEBOp {ι : Type*} (dt : ℝ) (ε_h : (Fin X → ℝ) → (Fin X → ℝ))
+@[expose] def SatisfiesDiscreteGreyMEBOp {ι : Type*} (dt : ℝ) (ε_h : (Fin X → ℝ) → (Fin X → ℝ))
     (P_h : (ι → ℝ) → (Fin X → ℝ)) (qtilde_h T_prev T_curr : Fin X → ℝ)
     (φHat_curr : ι → ℝ) : Prop :=
   (1 / dt) • (ε_h T_curr - ε_h T_prev) = P_h φHat_curr + qtilde_h
@@ -881,18 +881,18 @@ def fvMomentState (U : Fin X → FVCellUnknowns) : (Fin X × Fin 5) → ℝ :=
 
 theorem fvMomentState_def (U : Fin X → FVCellUnknowns) :
     fvMomentState U = fun p ↦ ![ (U p.1).energyCell, (U p.1).fluxXR, (U p.1).fluxXL,
-      (U p.1).fluxYT, (U p.1).fluxYB ] p.2 := rfl
+      (U p.1).fluxYT, (U p.1).fluxYB ] p.2 := by rfl
 
 @[simp, grind =] theorem fvMomentState_zero (U : Fin X → FVCellUnknowns) (i : Fin X) :
-    fvMomentState U (i, 0) = (U i).energyCell := rfl
+    fvMomentState U (i, 0) = (U i).energyCell := by rfl
 @[simp, grind =] theorem fvMomentState_one (U : Fin X → FVCellUnknowns) (i : Fin X) :
-    fvMomentState U (i, 1) = (U i).fluxXR := rfl
+    fvMomentState U (i, 1) = (U i).fluxXR := by rfl
 @[simp, grind =] theorem fvMomentState_two (U : Fin X → FVCellUnknowns) (i : Fin X) :
-    fvMomentState U (i, 2) = (U i).fluxXL := rfl
+    fvMomentState U (i, 2) = (U i).fluxXL := by rfl
 @[simp, grind =] theorem fvMomentState_three (U : Fin X → FVCellUnknowns) (i : Fin X) :
-    fvMomentState U (i, 3) = (U i).fluxYT := rfl
+    fvMomentState U (i, 3) = (U i).fluxYT := by rfl
 @[simp, grind =] theorem fvMomentState_four (U : Fin X → FVCellUnknowns) (i : Fin X) :
-    fvMomentState U (i, 4) = (U i).fluxYB := rfl
+    fvMomentState U (i, 4) = (U i).fluxYB := by rfl
 
 /-- 2D FV multigroup spatial-absorption operator `\mathcal{M}_{h,g}^n` compatible with
 `SatisfiesMultigroupFVLOQD`. -/
@@ -921,7 +921,7 @@ def fvMultigroupLOQDOp (c dx dy : ℝ) (κ_g : Fin X → ℝ) (F_ed_g : Fin X �
       (F_ed_g i).fyyB * (U_curr i).energyB) / (dy / 2)) +
       c * κ_g i * (U_curr i).fluxYB
 
-/-- 2D FV multigroup source vector `\mathbf{q}_{h,g}^n` in `\eqref{mloqd-o-h}`. -/
+/-- 2D FV multigroup source vector `\mathbf{q}_{h,g}^n` in Eq. (102). -/
 def fvMultigroupLOQDSource (κ_g B_g : Fin X → ℝ) (x : Fin X × Fin 5) : ℝ :=
   if x.2 = 0 then 4 * Real.pi * κ_g x.1 * B_g x.1 else 0
 
@@ -929,7 +929,7 @@ private lemma forall_fin_five_iff (P : Fin 5 → Prop) :
     (∀ j : Fin 5, P j) ↔ P 0 ∧ P 1 ∧ P 2 ∧ P 3 ∧ P 4 :=
   ⟨fun h ↦ ⟨h 0, h 1, h 2, h 3, h 4⟩, fun ⟨h0, h1, h2, h3, h4⟩ j ↦ by fin_cases j <;> assumption⟩
 
-/-- **Two-way equivalence (`\label{mloqd-o-h}` ↔ `SatisfiesMultigroupFVLOQD`)** for `c ≠ 0`,
+/-- **Two-way equivalence (Eq. (102) ↔ `SatisfiesMultigroupFVLOQD`)** for `c ≠ 0`,
 `dt ≠ 0`. -/
 theorem satisfiesMultigroupFVLOQD_iff_operator_form {G Nx Ny : ℕ} {c dt dx dy : ℝ}
     (hc : c ≠ 0) (hdt : dt ≠ 0) (κ B : Fin G → Fin (Nx * Ny) → ℝ)
@@ -995,11 +995,11 @@ def fvGreyLOQDOp (c dx dy : ℝ) (κE κFxL κFxR κFyB κFyT ηxL ηxR ηyB ηy
       (F_ed i).fyyB * (U_curr i).energyB) / (dy / 2)) +
       c * κFyB i * (U_curr i).fluxYB + c * ηyB i * (U_curr i).energyCell
 
-/-- 2D FV effective grey LOQD source `\hat{\mathbf{q}}_h^n` in `\eqref{gloqd-o-h}`. -/
+/-- 2D FV effective grey LOQD source `\hat{\mathbf{q}}_h^n` in Eq. (103). -/
 def fvGreyLOQDSource (κB srcB : Fin X → ℝ) (x : Fin X × Fin 5) : ℝ :=
   if x.2 = 0 then 4 * Real.pi * κB x.1 * srcB x.1 else 0
 
-/-- **Two-way equivalence (`\label{gloqd-o-h}` ↔ `SatisfiesGreyFVLOQD`)** for `c ≠ 0`, `dt ≠ 0`. -/
+/-- **Two-way equivalence (Eq. (103) ↔ `SatisfiesGreyFVLOQD`)** for `c ≠ 0`, `dt ≠ 0`. -/
 theorem satisfiesGreyFVLOQD_iff_operator_form {Nx Ny : ℕ} {c dt dx dy : ℝ}
     (hc : c ≠ 0) (hdt : dt ≠ 0)
     (κE κB κFxL κFxR κFyB κFyT ηxL ηxR ηyB ηyT : Fin (Nx * Ny) → ℝ)
@@ -1039,8 +1039,8 @@ theorem satisfiesGreyFVLOQD_iff_operator_form {Nx Ny : ℕ} {c dt dx dy : ℝ}
   · have := congrArg (· / c) h3; field_simp [hc, hdt] at this ⊢; linarith
   · have := congrArg (· / c) h4; field_simp [hc, hdt] at this ⊢; linarith
 
-/-- **Discrete cellwise total energy conservation** combining `\label{gloqd-o-h}` and
-`\label{eb-grey}` when `4π srcB i = c aR T_curr i ^ 4`. -/
+/-- **Discrete cellwise total energy conservation** combining Eq. (103) and
+Eq. (104) when `4π srcB i = c aR T_curr i ^ 4`. -/
 theorem discrete_fv_total_energy_conservation {Nx Ny : ℕ} {c aR dt dx dy : ℝ} (hdt : dt ≠ 0)
     {κE κB κFxL κFxR κFyB κFyT ηxL ηxR ηyB ηyT : Fin (Nx * Ny) → ℝ}
     {U_prev U_curr : Fin (Nx * Ny) → FVCellUnknowns}
@@ -1056,6 +1056,7 @@ theorem discrete_fv_total_energy_conservation {Nx Ny : ℕ} {c aR dt dx dy : ℝ
     (ε (T_curr i) - ε (T_prev i)) / dt + ((U_curr i).energyCell - (U_prev i).energyCell) / dt +
       (((U_curr i).fluxXR - (U_curr i).fluxXL) / dx +
         ((U_curr i).fluxYT - (U_curr i).fluxYB) / dy) = 0 := by
+  rw [satisfiesGreyFVLOQD_def] at hloqd
   have he := (hloqd.1 i).1; have hm := congrFun hmeb i
   simp only [Pi.smul_apply, smul_eq_mul, Pi.sub_apply, Pi.add_apply, fvMomentState_zero] at hm
   have he_div : ((U_curr i).energyCell - (U_prev i).energyCell) / dt +
@@ -1115,7 +1116,7 @@ structure SatisfiesLowOrderFVStep {G Nx Ny : ℕ} (c aR dt dx dy : ℝ)
       T_prev T_curr (fvMomentState (fun i ↦ sumFVCellUnknowns (fun g ↦ U_fv_curr g i)))
 
 /-- Full coupled discrete ROM time-step hierarchy on a 2D `Nx × Ny` rectangular `4`-corner SCB/FV
-grid (Section 8, `\label{podpg-nbte}`–`\label{eb-grey}`), coupling temperature-dependent opacities,
+grid (Section 8, Eq. (97)–Eq. (104)), coupling temperature-dependent opacities,
 Planckians, `φ_h = c E_h`, POD Eddington and boundary closures, and Stage-2 grey moments.
 (High-order snapshot matrix `Φ` for independent-grid discretization is stored in `OfflineRomData`.)
 -/
@@ -1151,7 +1152,7 @@ structure SatisfiesROMTimeStep {G M Nx Ny k : ℕ} (mesh : CornerCellMesh (Nx * 
       T_prev T_curr ε
 
 /-- Full-order discrete FOM time-step hierarchy on a 2D `Nx × Ny` rectangular `4`-corner SCB/FV
-grid (Algorithm 2 `\label{alg:fom_alg}`). -/
+grid (Algorithm 2). -/
 structure SatisfiesFOMTimeStep {G M Nx Ny : ℕ} (mesh : CornerCellMesh (Nx * Ny) 4)
     (c aR dt dx dy : ℝ) (w : Fin M → ℝ) (Ω : Fin M → EuclideanSpace ℝ (Fin 3))
     (κ_fn B_fn : Fin G → ℝ → ℝ)
@@ -1175,7 +1176,7 @@ structure SatisfiesFOMTimeStep {G M Nx Ny : ℕ} (mesh : CornerCellMesh (Nx * Ny
       (fvBoundaryGridOfHo w Ω Ibar_curr) (fvInflowGridOfCorner w Ω I_inPlus I_inMinus)
       T_prev T_curr ε
 
-/-- Offline ROM artifact package generated by Algorithm 3 (`\label{alg:offline_alg}` Steps 3–9),
+/-- Offline ROM artifact package generated by Algorithm 3 (Steps 3–9),
 storing `Φ ∈ ℝ^{G(X + X_f) × N}`, thin SVD, `U_k`, `eddModes`, and `+`/`-` `bndModes`. -/
 structure OfflineRomData (G M X X_f C N : ℕ) where
   /-- Truncation rank `k` selected for tolerance `ξ`. -/
@@ -1195,11 +1196,11 @@ structure OfflineRomData (G M X X_f C N : ℕ) where
   /-- Precomputed offline POD outer `-`-edge boundary factor modes `b_ℓ^- = ℬ_h^- u_ℓ`. -/
   bndModesMinus : Fin rank → Fin G → Fin X → Fin C → ℝ
 
-/-- Repaired **Algorithm 3 (`\label{alg:offline_alg}`, Steps 3–9)** using Volkwein's
+/-- Repaired **Algorithm 3 (Steps 3–9)** using Volkwein's
 `\mathbf{W}^{1/2}\mathbf{A}\mathbf{H}^{1/2}` scaling and `\mathbf{W}^{-1/2}\hat{\mathbf{U}}_k`
 basis transformation, together with `Φ` and precomputed `+`/`-` POD moment closure modes. -/
-noncomputable def computeOfflineRom {G M X X_f C N : ℕ} (w : Fin M → ℝ) (S : Fin X → Fin C → ℝ)
-    (Ω : Fin M → EuclideanSpace ℝ (Fin 3))
+@[expose] noncomputable def computeOfflineRom {G M X X_f C N : ℕ} (w : Fin M → ℝ)
+    (S : Fin X → Fin C → ℝ) (Ω : Fin M → EuclideanSpace ℝ (Fin 3))
     (nΓPlus nΓMinus : Fin X → Fin C → EuclideanSpace ℝ (Fin 3))
     (dt_snap : Fin N → ℝ) (A : Matrix (Fin (G * M * X * C)) (Fin N) ℝ)
     (φ_hist : Fin N → Fin (G * (X + X_f)) → ℝ) (ξ : ℝ) : OfflineRomData G M X X_f C N :=
@@ -1267,9 +1268,10 @@ structure ROMOuterState (G Nx Ny k : ℕ) where
   /-- Cell-average material temperature `T^{n(s)}`. -/
   temp : Fin (Nx * Ny) → ℝ
 
-/-- Closed-form Petrov–Galerkin NBTE outer solve (`\label{alg:rom_alg}`, lines 1269–1272) driven
+/-- Closed-form Petrov–Galerkin NBTE outer solve (Algorithm 1, lines 1269–1272) driven
 by the current temperature estimate `T_in` and normalized moment `c E_{\mathrm{fv,in}}`. -/
-noncomputable def romNBTEUpdate {G M Nx Ny k : ℕ} (mesh : CornerCellMesh (Nx * Ny) 4)
+@[expose] noncomputable def romNBTEUpdate {G M Nx Ny k : ℕ}
+    (mesh : CornerCellMesh (Nx * Ny) 4)
     (c dt : ℝ) (Ω : Fin M → EuclideanSpace ℝ (Fin 3)) (κ_fn B_fn : Fin G → ℝ → ℝ)
     (I_inPlus I_inMinus : Fin G → Fin M → Fin (Nx * Ny) → Fin 4 → ℝ)
     (W : Matrix (Fin G × Fin M × Fin (Nx * Ny) × Fin 4)
@@ -1348,8 +1350,8 @@ theorem isROMOuterStep_coords_eq_romNBTEUpdate {G M Nx Ny k : ℕ}
   exact (satisfiesProjectedNBTE_iff_eq_pgOptimalCoords _ _ _
     (isUnit_pgReducedMatrix_of_isUnit_of_isQOrthonormal hW hTL hU) _).mp hproj
 
-/-- For `s ≥ 1` (`s_max = 1`) on a single-cell 4-corner SCB mesh with nonzero incoming energy
-densities, `romNBTEUpdate` together with any converged `(U_fv_out, T_out)` forms a valid step. -/
+/-- For `s ≥ 1` (`s_max = 1`) on a single-cell 4-corner SCB mesh, `romNBTEUpdate` together with
+any converged `(U_fv_out, T_out)` forms a valid step. -/
 theorem romOuterStep_single_outer_iter {G M Nx Ny k : ℕ}
     (mesh : CornerCellMesh (Nx * Ny) 4) (hw_mesh : mesh.IsWellFormed)
     (hnp : ∀ i α, mesh.neighborPlus i α = none) (hnm : ∀ i α, mesh.neighborMinus i α = none)
@@ -1362,7 +1364,6 @@ theorem romOuterStep_single_outer_iter {G M Nx Ny k : ℕ}
     (T_prev : Fin (Nx * Ny) → ℝ) (U_fv_prev : Fin G → Fin (Nx * Ny) → FVCellUnknowns)
     (ε : ℝ → ℝ) {s : ℕ} (hs : 0 < s) (state_in : ROMOuterState G Nx Ny k)
     (hκ : ∀ g i, 0 ≤ κ_fn g (state_in.temp i))
-    (_hφ_in : ∀ g i, (state_in.fvUnknowns g i).energyCell ≠ 0)
     {U_fv_out : Fin G → Fin (Nx * Ny) → FVCellUnknowns} {T_out : Fin (Nx * Ny) → ℝ}
     (hlo :
       let Λ_next := romNBTEUpdate mesh c dt Ω κ_fn B_fn I_inPlus I_inMinus
@@ -1480,5 +1481,16 @@ theorem rom_reproduces_fom_of_mem_podRange {G M Nx Ny k : ℕ}
     huniq_proj, fun Λ' hΛ' ↦ huniq_proj Λ' hΛ'.nbte_proj⟩
 
 end MultilevelROMCoupling
+
+attribute [nolint defsWithUnderscore] phiSnapshotMatrix discreteEddingtonOp discreteBoundaryFactorOp
+  fvEddingtonGridOfCorner fvUnitX fvUnitY discreteInflowFluxOp fvInflowGridOfCorner podModeVec
+  podEddingtonMode podBoundaryMode podEddingtonExpansion podBoundaryExpansion
+  paperConstCoeffEddingtonExpansion paperConstCoeffBoundaryExpansion rectNormalPlus3D
+  rectNormalMinus3D fvBoundaryGridOfModes fvBoundaryGridOfPod fvBoundaryGridOfHo
+  SatisfiesDiscreteMultigroupLOQDOp SatisfiesDiscreteGreyLOQDOp SatisfiesDiscreteGreyMEBOp
+  fvMomentState fvMultigroupLOQDOp fvMultigroupLOQDSource fvGreyLOQDOp fvGreyLOQDSource
+  OfflineRomData.rank OfflineRomData.phiSnapshots OfflineRomData.svd OfflineRomData.basis
+  OfflineRomData.eddModes OfflineRomData.bndModesPlus OfflineRomData.bndModesMinus computeOfflineRom
+  ROMOuterState.coords ROMOuterState.fvUnknowns ROMOuterState.temp romNBTEUpdate IsROMOuterStep
 
 end Papers.arxiv_2308_15375

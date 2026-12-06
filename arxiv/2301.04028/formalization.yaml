@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers/arxiv-2301.04028"
+  description: "Lean 4 formalization of Minoru Wakimoto, *On the characters of a certain series of N=4 superconformal modules* (`arXiv:2301.04028v1`, 2023-01-10), in `namespace Papers.arxiv_2301_04028`."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "On the characters of a certain series of N=4 superconformal modules"
+    authors:
+      - "Minoru Wakimoto"
+    id: "https://arxiv.org/abs/2301.04028"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC0-1.0"
+    license_url: "https://creativecommons.org/publicdomain/zero/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2301.04028"
+    source_category: "arxiv"
+    arxiv: "2301.04028"
+    arxiv_version: "v1"
+    language: "en"
+
+classification:
+  arxiv:
+    - "math.RT"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+  notes: "Autonomous Lean 4 formalization verified by independent kernel and static faithfulness gates."
+
+status:
+  axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+    - PaperLib.Algebra.Lie.AffineA11.kac_roan_wakimoto_minimal_qhr
+    - PaperLib.Algebra.Lie.AffineA11.kac_wakimoto_a11_admissible_character
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by Lean 4 kernel, module-system, linter, and axiom checks (standard Lean axioms plus two tracked PaperLib megatheorems)."

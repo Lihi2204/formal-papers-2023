@@ -43,8 +43,7 @@ cumulative `L¹` and `L²` bounds on `flatMomentumDiff`, under standard Lean axi
 - `6-Appendix.tex:953-1042`: Lemmas 18–20.
 - `6-Appendix.tex:1136-1184`: Lemmas 24–25.
 - `6-Appendix-2.tex:119-184`: Lemmas 30–31 (`sync = .maximize`).
-- `6-Appendix-3.tex:164-310` (`\label{lemma:l1-v-vbar-adap}`–
-  `\label{lemma:sumt-l2-square-v-t-1-adap}`): Adaptive-interval variation lemmas.
+- `6-Appendix-3.tex:164-310` (Lemmas 32–35): Adaptive-interval variation lemmas.
 
 ## Formalization Notes
 
@@ -52,7 +51,7 @@ cumulative `L¹` and `L²` bounds on `flatMomentumDiff`, under standard Lean axi
   (or an explicit upper bound `∀ t < T, K t ≤ K_max`); both forms are proved here.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2309_09719
 
@@ -542,6 +541,7 @@ theorem sum_sum_norm_sq_flatVHat_diff_le (T : ℕ) :
 end
 
 /-- Momentum-difference vector `Ũ_r` appearing in the one-step decomposition of `flatZ`. -/
+@[expose]
 noncomputable def flatMomentumDiff (mom : MomentumStrategy) (sync : SecondMomentSync)
     (x0 : EuclideanSpace ℝ (Fin d)) (α β₁ β₂ ε : ℝ) (K : ℕ → ℕ)
     (g : ℕ → ℕ → Fin N → EuclideanSpace ℝ (Fin d)) (r : ℕ) : EuclideanSpace ℝ (Fin d) :=

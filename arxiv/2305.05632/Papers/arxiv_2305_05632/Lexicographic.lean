@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Benedek Kovács, Zoltán Lóránt Nagy,
-   "Avoiding intersections of given size in finite affine spaces AG(n,2)", arXiv:2305.05632,
+   "Avoiding intersections of given size in finite affine spaces AG(n,2)", arXiv:2305.05632v3,
    https://arxiv.org/abs/2305.05632, DOI: https://doi.org/10.1016/j.jcta.2024.105959. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -53,29 +53,29 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-* `lexico` (`main.tex`, lines 385–389): `binVal`, `lexico`,
+* `lexico` (`main.tex`, lines 392–396): `binVal`, `lexico`,
   `card_lexico`, `mem_lexico_iff`.
-* `binalak` (`main.tex`, lines 396–410):
+* `binalak` (`main.tex`, lines 403–417):
   `lexico_eq_biUnion_dyadicFlat`, `flatProfile_lexico_popcount_le`, `binalak_not_isForcing`,
   `binalak_profile_card_le`.
-* `binalak_intro` (`main.tex`, lines 172–174): `binalak_intro`.
-* `bin_nonadjacent_alak` (`main.tex`, lines 437–444):
+* `binalak_intro` (`main.tex`, lines 177–179): `binalak_intro`.
+* `bin_nonadjacent_alak` (`main.tex`, lines 459–466):
   `flatProfile_lexico_csdWeight_le`, `bin_nonadjacent_alak`.
-* `th_signed` (`main.tex`, lines 446–452): `th_signed`,
+* `th_signed` (`main.tex`, lines 468–474): `th_signed`,
   `th_signed_counterexample`.
 * `combination_addition`, `combin_diff`, `combination_final`
-  (`main.tex`, lines 460–490, 191–194): `combination_addition`,
+  (`main.tex`, lines 482–513, 196–199): `combination_addition`,
   `combin_diff`, `combination_final`.
 
 ## Formalization Notes
 
-* Proposition `th_signed` (`main.tex`, lines 446–452): the
+* Proposition 3.10 (`th_signed`, `main.tex`, lines 468–474): the
   missing-value lower bound $n + 2 + \frac{1}{2} \sum_{i = 2}^{s_2^*(t) - 1}
   [\binom{n + 1 - i}{i} 2^i + \binom{n + 1 - i}{i - 1} 2^{i - 1}]$ fails when $s_2^*(t) = 1$
   (since $i = 1$ contributes $0$ rather than $n + 1$ values in $[1, 2^n]$); for
   $(n, k, t) = (3, 2, 2)$, $\mathrm{Sp}(3; 2, 2) = [2, 6]$ omits only $4 < 5$ values
-  (`th_signed_counterexample`). Repaired in `th_signed` by requiring $2 \le s_2^*(t)$ (for any
-  $t > 0$).
+  (`th_signed_counterexample`). Repaired in `th_signed` by placing the guard $2 \le s_2^*(t)$
+  on the missing-value bound while keeping the first exclusion conjunct unconditional for $t > 0$.
 -/
 
 public section
@@ -683,18 +683,18 @@ private theorem two_pow_notMem_forcingSpectrum {n k t : ℕ} (htk : t < 2 ^ k) :
     simpa [ZMod.card] using card_flatInter_univ_of_isKFlat hH
   omega
 
-/-- Theorem `binalak_intro`: for $0 < t < 2^k$, no positive $m \le 2^n$ with
+/-- Theorem 1.5 (`binalak_intro`, `main.tex:177–179`): for $0 < t < 2^k$, no $m \le 2^n$ with
 $s_2(m) < s_2(t)$ lies in $\mathrm{Sp}(n; k, t)$, and at least
 $1 + \sum_{i = 0}^{s_2(t) - 1} \binom{n}{i}$ values in $[0, 2^n]$ are missing from
 $\mathrm{Sp}(n; k, t)$. -/
 theorem binalak_intro {n k t : ℕ} (ht0 : 0 < t) (htk : t < 2 ^ k) :
-    (∀ m : ℕ, 0 < m → m ≤ 2 ^ n → m.popcount < t.popcount →
+    (∀ m : ℕ, m ≤ 2 ^ n → m.popcount < t.popcount →
       m ∉ forcingSpectrum (ZMod 2) n k t) ∧
     1 + ∑ i ∈ Finset.range t.popcount, n.choose i ≤
       (Finset.Icc 0 (2 ^ n) \ forcingSpectrum (ZMod 2) n k t).card := by
-  have hexcl : ∀ m : ℕ, 0 < m → m ≤ 2 ^ n → m.popcount < t.popcount →
+  have hexcl : ∀ m : ℕ, m ≤ 2 ^ n → m.popcount < t.popcount →
       m ∉ forcingSpectrum (ZMod 2) n k t := by
-    intro m _ hm hpop hmem
+    intro m hm hpop hmem
     exact binalak_not_isForcing hm hpop (mem_forcingSpectrum_iff.mp hmem).2
   refine ⟨hexcl, ?_⟩
   let M : Finset ℕ :=
@@ -706,9 +706,9 @@ theorem binalak_intro {n k t : ℕ} (ht0 : 0 < t) (htk : t < 2 ^ k) :
     · exact ⟨⟨Nat.zero_le _, le_rfl⟩, two_pow_notMem_forcingSpectrum htk⟩
     · rw [Finset.mem_filter, Finset.mem_range] at hm'
       refine ⟨⟨Nat.zero_le _, hm'.1.le⟩, ?_⟩
-      rcases Nat.eq_zero_or_pos m with rfl | hm_pos
+      rcases Nat.eq_zero_or_pos m with rfl | _
       · exact zero_notMem_forcingSpectrum ht0
-      · exact hexcl m hm_pos hm'.1.le hm'.2
+      · exact hexcl m hm'.1.le hm'.2
   have hnot : 2 ^ n ∉ (Finset.range (2 ^ n)).filter (fun m ↦ m.popcount < t.popcount) := by
     simp
   have hpart : (Finset.range (2 ^ n)).filter (fun m ↦ m.popcount < t.popcount) =
@@ -852,23 +852,24 @@ theorem bin_nonadjacent_alak {n m k t : ℕ} (hm : m ≤ 2 ^ n)
   have hle := flatProfile_lexico_csdWeight_le hm hmem
   omega
 
-/-- Repaired Proposition `th_signed`: for $t > 0$ with $s_2^*(t) \ge 2$, no $m \in (0, 2^n]$
-with $s_2^*(m) < s_2^*(t)$ belongs to $\mathrm{Sp}(n; k, t)$, and at least
-$n + 2 + \frac{1}{2} \sum_{i = 2}^{s_2^*(t) - 1} \left[\binom{n + 1 - i}{i} 2^i +
+/-- Repaired Proposition 3.10 (`th_signed`, `main.tex:468–474`): for $t > 0$, no $m \in (0, 2^n]$
+with $s_2^*(m) < s_2^*(t)$ belongs to $\mathrm{Sp}(n; k, t)$; and provided $s_2^*(t) \ge 2$,
+at least $n + 2 + \frac{1}{2} \sum_{i = 2}^{s_2^*(t) - 1} \left[\binom{n + 1 - i}{i} 2^i +
 \binom{n + 1 - i}{i - 1} 2^{i - 1}\right]$ values in $[0, 2^n]$ are missing from
 $\mathrm{Sp}(n; k, t)$. -/
-theorem th_signed {n k t : ℕ} (ht0 : 0 < t) (htw : 2 ≤ csdWeight (t : ℤ)) :
+theorem th_signed {n k t : ℕ} (ht0 : 0 < t) :
     (∀ m : ℕ, 0 < m → m ≤ 2 ^ n → csdWeight (m : ℤ) < csdWeight (t : ℤ) →
       m ∉ forcingSpectrum (ZMod 2) n k t) ∧
-    ((n : ℝ) + 2 + (1 / 2 : ℝ) * ∑ i ∈ Finset.Icc 2 (csdWeight (t : ℤ) - 1),
-        (((n + 1 - i).choose i : ℝ) * (2 : ℝ) ^ i +
-          ((n + 1 - i).choose (i - 1) : ℝ) * (2 : ℝ) ^ (i - 1)) ≤
-      ((Finset.Icc 0 (2 ^ n) \ forcingSpectrum (ZMod 2) n k t).card : ℝ)) := by
+    (2 ≤ csdWeight (t : ℤ) →
+      (n : ℝ) + 2 + (1 / 2 : ℝ) * ∑ i ∈ Finset.Icc 2 (csdWeight (t : ℤ) - 1),
+          (((n + 1 - i).choose i : ℝ) * (2 : ℝ) ^ i +
+            ((n + 1 - i).choose (i - 1) : ℝ) * (2 : ℝ) ^ (i - 1)) ≤
+        ((Finset.Icc 0 (2 ^ n) \ forcingSpectrum (ZMod 2) n k t).card : ℝ)) := by
   have hexcl : ∀ m : ℕ, 0 < m → m ≤ 2 ^ n → csdWeight (m : ℤ) < csdWeight (t : ℤ) →
       m ∉ forcingSpectrum (ZMod 2) n k t := by
     intro m _ hm hlt hmem
     exact bin_nonadjacent_alak hm hlt (mem_forcingSpectrum_iff.mp hmem).2
-  refine ⟨hexcl, ?_⟩
+  refine ⟨hexcl, fun htw ↦ ?_⟩
   let A : Finset ℕ :=
     (Finset.Icc 0 (2 ^ n)).filter (fun m : ℕ ↦ csdWeight (m : ℤ) < csdWeight (t : ℤ))
   have hsub : A ⊆ Finset.Icc 0 (2 ^ n) \ forcingSpectrum (ZMod 2) n k t := by

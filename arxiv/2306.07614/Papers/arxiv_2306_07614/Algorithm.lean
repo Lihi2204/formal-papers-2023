@@ -47,16 +47,20 @@ open scoped ENNReal InnerProductSpace NNReal
 /-! ### Section 1 (1.1): Two-block Euclidean carrier, objective, and partial gradients -/
 
 /-- Euclidean two-block product space `X × Y` with `ℓ²` product norm and inner product. -/
+@[nolint defsWithUnderscore]
 abbrev TwoBlockSpace (X Y : Type*) := WithLp 2 (X × Y)
 
 /-- Constructor packing `(x, y)` into `TwoBlockSpace X Y`. -/
+@[nolint defsWithUnderscore]
 def twoBlockMk {X Y : Type*} (x : X) (y : Y) : TwoBlockSpace X Y := WithLp.toLp 2 (x, y)
 theorem twoBlockMk_def {X Y : Type*} (x : X) (y : Y) :
     twoBlockMk x y = WithLp.toLp 2 (x, y) := by rfl
 
 /-- First block coordinate projection on `TwoBlockSpace X Y`. -/
+@[nolint defsWithUnderscore]
 def twoBlockFst {X Y : Type*} (z : TwoBlockSpace X Y) : X := (WithLp.ofLp z).1
 /-- Second block coordinate projection on `TwoBlockSpace X Y`. -/
+@[nolint defsWithUnderscore]
 def twoBlockSnd {X Y : Type*} (z : TwoBlockSpace X Y) : Y := (WithLp.ofLp z).2
 theorem twoBlockFst_def {X Y : Type*} (z : TwoBlockSpace X Y) :
     twoBlockFst z = (WithLp.ofLp z).1 := by rfl
@@ -119,6 +123,7 @@ theorem inner_twoBlockMk {X Y : Type*} [NormedAddCommGroup X] [InnerProductSpace
     ⟪twoBlockMk x₁ y₁, twoBlockMk x₂ y₂⟫_ℝ = ⟪x₁, x₂⟫_ℝ + ⟪y₁, y₂⟫_ℝ := by
   rw [twoBlockMk_def, twoBlockMk_def, WithLp.prod_inner_apply]
 /-- Coupled two-block objective `L(x, y) = f(x) + Q(x, y) + g(y)` from problem (1.1). -/
+@[nolint defsWithUnderscore]
 def twoBlockObj {X Y : Type*} (f : X → EReal) (Q : TwoBlockSpace X Y → ℝ) (g : Y → EReal)
     (z : TwoBlockSpace X Y) : EReal := f (twoBlockFst z) + (Q z : EReal) + g (twoBlockSnd z)
 theorem twoBlockObj_def {X Y : Type*} (f : X → EReal) (Q : TwoBlockSpace X Y → ℝ) (g : Y → EReal)
@@ -131,6 +136,7 @@ theorem twoBlockObj_mk {X Y : Type*} (f : X → EReal) (Q : TwoBlockSpace X Y �
     (x : X) (y : Y) :
     twoBlockObj f Q g (twoBlockMk x y) = f x + (Q (twoBlockMk x y) : EReal) + g y := by rfl
 /-- Partial gradient `∇_x Q(x, y)` of a smooth coupling `Q : TwoBlockSpace X Y → ℝ`. -/
+@[nolint defsWithUnderscore]
 def blockGradX {X Y : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X] [CompleteSpace X]
     (Q : TwoBlockSpace X Y → ℝ) (x : X) (y : Y) : X := gradient (fun x' ↦ Q (twoBlockMk x' y)) x
 theorem blockGradX_def {X Y : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
@@ -140,6 +146,7 @@ theorem blockGradX_def {X Y : Type*} [NormedAddCommGroup X] [InnerProductSpace �
     [InnerProductSpace ℝ X] [CompleteSpace X] (Q : TwoBlockSpace X Y → ℝ) (x : X) (y : Y) :
     blockGradX Q x y = gradient (fun x' ↦ Q (twoBlockMk x' y)) x := by rfl
 /-- Partial gradient `∇_y Q(x, y)` of a smooth coupling `Q : TwoBlockSpace X Y → ℝ`. -/
+@[nolint defsWithUnderscore]
 def blockGradY {X Y : Type*} [NormedAddCommGroup Y] [InnerProductSpace ℝ Y] [CompleteSpace Y]
     (Q : TwoBlockSpace X Y → ℝ) (x : X) (y : Y) : Y := gradient (fun y' ↦ Q (twoBlockMk x y')) y
 theorem blockGradY_def {X Y : Type*} [NormedAddCommGroup Y] [InnerProductSpace ℝ Y]
@@ -230,6 +237,7 @@ end BlockGradients
 /-! ### Section 3: Algorithm 3.1 (TiBPALM), Eq. (3.1), and iterate existence -/
 
 /-- First-block subproblem objective in Algorithm 3.1 Eq. (3.1). -/
+@[nolint defsWithUnderscore]
 def tiBPALMXSubObj {X Y : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X] [CompleteSpace X]
     (f : X → EReal) (Q : TwoBlockSpace X Y → ℝ) (φ₁ : X → ℝ)
     (α₁k α₂k : ℝ) (xk xPrev xPrev2 : X) (yk : Y) (x : X) : EReal :=
@@ -249,6 +257,7 @@ theorem tiBPALMXSubObj_def {X Y : Type*} [NormedAddCommGroup X] [InnerProductSpa
       α₂k * ⟪x, xPrev2 - xPrev⟫_ℝ : ℝ) : EReal) := by rfl
 
 /-- Second-block subproblem objective in Algorithm 3.1 Eq. (3.1). -/
+@[nolint defsWithUnderscore]
 def tiBPALMYSubObj {X Y : Type*} [NormedAddCommGroup Y] [InnerProductSpace ℝ Y] [CompleteSpace Y]
     (g : Y → EReal) (Q : TwoBlockSpace X Y → ℝ) (φ₂ : Y → ℝ)
     (β₁k β₂k : ℝ) (xNext : X) (yk yPrev yPrev2 : Y) (y : Y) : EReal :=
@@ -273,6 +282,7 @@ variable {X Y : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X] [Complet
 
 /-- Sequence predicate for Algorithm 3.1 (TiBPALM), Eq. (3.1), with initial history
 `(x_{-2}, y_{-2}) = (x_{-1}, y_{-1}) = (x_0, y_0)` and inertial weights in `[0, α₁]`, `[0, α₂]`. -/
+@[nolint defsWithUnderscore]
 def IsTiBPALMSeq (f : X → EReal) (Q : TwoBlockSpace X Y → ℝ) (g : Y → EReal)
     (φ₁ : X → ℝ) (φ₂ : Y → ℝ) (α₁ α₂ : ℝ) (α₁k β₁k α₂k β₂k : ℕ → ℝ)
     (x : ℕ → X) (y : ℕ → Y) : Prop :=
@@ -604,6 +614,7 @@ theorem remark31_iii_bPALM_iff {f : X → EReal} {Q : TwoBlockSpace X Y → ℝ}
 
 /-- Assumption 3.1(i): partial gradients `∇_x Q(·, y)` and `∇_y Q(x, ·)` are globally Lipschitz
 with moduli `L₁ y` and `L₂ x`, respectively. -/
+@[nolint defsWithUnderscore]
 def HasBlockLipschitzGrad (Q : TwoBlockSpace X Y → ℝ) (L₁ : Y → ℝ) (L₂ : X → ℝ) : Prop :=
   (∀ y x₁ x₂, ‖blockGradX Q x₁ y - blockGradX Q x₂ y‖ ≤ L₁ y * ‖x₁ - x₂‖) ∧
     (∀ x y₁ y₂, ‖blockGradY Q x y₁ - blockGradY Q x y₂‖ ≤ L₂ x * ‖y₁ - y₂‖)
@@ -619,6 +630,7 @@ end SpecialCases
 
 /-- Verbatim compiled Assumption 3.1(ii) Eq. (2.5): lower bounds `L₁⁻ ≤ L₁(y_k)`,
 `L₂⁻ ≤ L₂(x_k)` together with unconstrained positive constants `L₁⁺ < θ₁`, `L₂⁺ < θ₂`. -/
+@[nolint defsWithUnderscore]
 def HasPaperModulusBounds {X Y : Type*} (L₁ : Y → ℝ) (L₂ : X → ℝ) (x : ℕ → X) (y : ℕ → Y)
     (L₁_minus L₂_minus L₁_plus L₂_plus θ₁ θ₂ : ℝ) : Prop :=
   0 < L₁_plus ∧ 0 < L₂_plus ∧ (∀ k : ℕ, L₁_minus ≤ L₁ (y k)) ∧
@@ -636,6 +648,7 @@ theorem hasPaperModulusBounds_def {X Y : Type*} (L₁ : Y → ℝ) (L₂ : X →
 
 /-- Repaired Assumption 3.1(ii): both lower and upper bounds `L₁⁻ ≤ L₁(y_k) ≤ L₁⁺ < θ₁` and
 `L₂⁻ ≤ L₂(x_k) ≤ L₂⁺ < θ₂` along the iterates (needed for Eq. (3.9)–(3.10)). -/
+@[nolint defsWithUnderscore]
 def HasBoundedModuli {X Y : Type*} (L₁ : Y → ℝ) (L₂ : X → ℝ) (x : ℕ → X) (y : ℕ → Y)
     (L₁_minus L₂_minus L₁_plus L₂_plus θ₁ θ₂ : ℝ) : Prop :=
   0 < L₁_plus ∧ 0 < L₂_plus ∧ (∀ k : ℕ, L₁_minus ≤ L₁ (y k) ∧ L₁ (y k) ≤ L₁_plus) ∧

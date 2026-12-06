@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anthony Christiana, Huizheng Guo, Jozef H.
    Przytycki, "Using Fibonacci Numbers and Chebyshev Polynomials to Express Fox Coloring Groups
-   and Alexander-Burau-Fox Modules of Diagrams of Wheel Graphs", arXiv:2310.19979,
+   and Alexander-Burau-Fox Modules of Diagrams of Wheel Graphs", arXiv:2310.19979v2,
    https://arxiv.org/abs/2310.19979. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -40,20 +40,20 @@ reductions for Lickorish's Chebyshev polynomials of the second kind `Polynomial.
 
 ## Source correspondence
 
-- `ArXiv-Cheb-Fib.tex` (`arXiv:2310.19979`):
-  - `\label{chebdef}`: `chebS`, `chebS_zero`, `chebS_one`, `chebS_neg_one`, `chebS_add_two`.
-  - `\label{recursion}`: `linear_recurrence_eq_chebS_sum`.
-  - `\label{chebident}` (1)–(5): `chebC_mul_chebC`, `chebS_mul_chebC`, `chebS_mul_chebS_nat`,
+- `ArXiv-Cheb-Fib.tex` (`arXiv:2310.19979v2`):
+  - Definition 3.7: `chebS`, `chebS_zero`, `chebS_one`, `chebS_neg_one`, `chebS_add_two`.
+  - Theorem 3.8: `linear_recurrence_eq_chebS_sum`.
+  - Proposition 3.10 (1)–(5): `chebC_mul_chebC`, `chebS_mul_chebC`, `chebS_mul_chebS_nat`,
     `chebS_mul_self_add_pred`, `chebS_mul_self_add_succ`.
-  - `\label{sumtoprod}`: `sum_range_chebS_even`, `sum_range_chebS_odd` (Corollary 3.11 states
-    `\sum_{j=0}^{n-2} S_j = S_k(S_k + S_{k-1})` for `n = 2k`; the index is shifted by one and
+  - Corollary 3.11: `sum_range_chebS_even`, `sum_range_chebS_odd` (Corollary 3.11 states
+    `∑_{j=0}^{n-2} S_j = S_k(S_k + S_{k-1})` for `n = 2k`; the index is shifted by one and
     should be `S_{k-1}(S_{k-1} + S_{k-2})`, as used on line 923 and recorded in
     `sum_range_chebS_even` and `sum_range_chebS_even_counterexample`).
-  - `\label{2kstuff}` (1)–(2): `chebS_two_mul`, `chebS_two_mul_add_one`.
-  - `\label{Lemma 25.2}` (1)–(2): `chebS_pair_sl2_reduce`, `chebS_consecutive_sum_pair_sl2_reduce`.
+  - Corollary 3.12 (1)–(2): `chebS_two_mul`, `chebS_two_mul_add_one`.
+  - Lemma 3.15 (1)–(2): `chebS_pair_sl2_reduce`, `chebS_consecutive_sum_pair_sl2_reduce`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2310_19979
 
@@ -70,7 +70,7 @@ noncomputable def chebS (n : ℤ) : R :=
   (Polynomial.Chebyshev.S R n).eval z
 
 /-- Definitional unfolding of `chebS`. -/
-theorem chebS_def (n : ℤ) : chebS z n = (Polynomial.Chebyshev.S R n).eval z := rfl
+theorem chebS_def (n : ℤ) : chebS z n = (Polynomial.Chebyshev.S R n).eval z := by rfl
 
 /-- Lickorish's `n`-th rescaled Chebyshev polynomial of the first kind evaluated at `z : R`,
 defined via Mathlib's `Polynomial.Chebyshev.C R n` (`C_0(z) = 2`, `C_1(z) = z`,
@@ -79,7 +79,7 @@ noncomputable def chebC (n : ℤ) : R :=
   (Polynomial.Chebyshev.C R n).eval z
 
 /-- Definitional unfolding of `chebC`. -/
-theorem chebC_def (n : ℤ) : chebC z n = (Polynomial.Chebyshev.C R n).eval z := rfl
+theorem chebC_def (n : ℤ) : chebC z n = (Polynomial.Chebyshev.C R n).eval z := by rfl
 
 @[simp]
 theorem chebS_zero : chebS z 0 = 1 := by
@@ -438,7 +438,7 @@ def chebStepSL2 : Matrix.SpecialLinearGroup (Fin 2) R :=
 
 @[simp]
 theorem chebStepSL2_apply :
-    (chebStepSL2 z : Matrix (Fin 2) (Fin 2) R) = !![0, -1; 1, z] := rfl
+    (chebStepSL2 z : Matrix (Fin 2) (Fin 2) R) = !![0, -1; 1, z] := by rfl
 
 private theorem vecMul_chebStepSL2 (a b : R) :
     ![a, b] ᵥ* ((chebStepSL2 z : Matrix.SpecialLinearGroup (Fin 2) R) : Matrix (Fin 2) (Fin 2) R) =

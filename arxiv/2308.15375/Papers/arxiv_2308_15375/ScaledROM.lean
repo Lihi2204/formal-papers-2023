@@ -79,11 +79,11 @@ Coale and Anistratov (`arXiv:2308.15375v1`, Sections 5, 6, and 8):
 ## Source correspondence
 
 - `jmc-dya-nbte-podpg-Arxiv.tex` (`arXiv:2308.15375v1`):
-  - Section 5 (`\label{sec:nbte_disc}`, lines 844–856): opacity-scaled
-    discrete NBTE system obtained by left-multiplying `\eqref{scb-norm}` by `1 / \varkappa_{g,i}^n`.
-  - Section 6 (`\label{sec:nbte_proj}`, lines 987–1084): Petrov–Galerkin projection of the
+  - Section 5 (lines 844–856): opacity-scaled
+    discrete NBTE system obtained by left-multiplying Eq. (60) by `1 / \varkappa_{g,i}^n`.
+  - Section 6 (lines 987–1084): Petrov–Galerkin projection of the
     opacity-scaled NBTE and independent-grid zeroth-moment normalization `\boldsymbol{\phi}_{ho}`.
-  - Section 8 (`\label{sec:rom}`, lines 1181–1205): POD closure expansions and exact reproduction
+  - Section 8 (lines 1181–1205): POD closure expansions and exact reproduction
     of discrete Eddington tensors and boundary factors on `\mathrm{range}(\mathbf{U}_k)`.
 
 ## Source notes
@@ -91,7 +91,7 @@ Coale and Anistratov (`arXiv:2308.15375v1`, Sections 5, 6, and 8):
 None.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 namespace Papers.arxiv_2308_15375
@@ -105,13 +105,13 @@ section OpacityScaledNBTE
 variable {G M X C : ℕ}
 
 /-- Diagonal cellwise opacity scaling matrix `\mathrm{diag}(1 / \varkappa_{g,i}^n)` matching
-`\eqref{scb-norm-scaled}` (Section 5, lines 844–856). -/
+Eq. (66) (Section 5, lines 844–856). -/
 noncomputable def opacityScaleMatrix (κ : Fin G → Fin X → ℝ) :
     Matrix (Fin G × Fin M × Fin X × Fin C) (Fin G × Fin M × Fin X × Fin C) ℝ :=
   Matrix.diagonal fun p ↦ (κ p.1 p.2.2.1)⁻¹
 
 theorem opacityScaleMatrix_def (κ : Fin G → Fin X → ℝ) :
-    opacityScaleMatrix (M := M) (C := C) κ = Matrix.diagonal fun p ↦ (κ p.1 p.2.2.1)⁻¹ := rfl
+    opacityScaleMatrix (M := M) (C := C) κ = Matrix.diagonal fun p ↦ (κ p.1 p.2.2.1)⁻¹ := by rfl
 
 @[simp, grind =]
 theorem opacityScaleMatrix_mulVec (κ : Fin G → Fin X → ℝ)
@@ -143,7 +143,7 @@ noncomputable def scaledNbteTimeMatrix (mesh : CornerCellMesh X C) (c dt : ℝ)
 
 theorem scaledNbteTimeMatrix_def (mesh : CornerCellMesh X C) (c dt : ℝ) (κ : Fin G → Fin X → ℝ) :
     scaledNbteTimeMatrix (G := G) (M := M) mesh c dt κ =
-      opacityScaleMatrix (M := M) (C := C) κ * scbTimeMatrix mesh c dt := rfl
+      opacityScaleMatrix (M := M) (C := C) κ * scbTimeMatrix mesh c dt := by rfl
 
 @[simp, grind =]
 theorem scaledNbteTimeMatrix_mulVec (mesh : CornerCellMesh X C) (c dt : ℝ)
@@ -164,7 +164,7 @@ theorem scaledNbteTimePrevMatrix_def (mesh : CornerCellMesh X C) (c dt : ℝ)
     (κ φ_cell_prev φ_cell_curr : Fin G → Fin X → ℝ) :
     scaledNbteTimePrevMatrix (G := G) (M := M) mesh c dt κ φ_cell_prev φ_cell_curr =
       opacityScaleMatrix (M := M) (C := C) κ *
-        nbteTimePrevMatrix mesh c dt φ_cell_prev φ_cell_curr := rfl
+        nbteTimePrevMatrix mesh c dt φ_cell_prev φ_cell_curr := by rfl
 
 @[simp, grind =]
 theorem scaledNbteTimePrevMatrix_mulVec (mesh : CornerCellMesh X C) (c dt : ℝ)
@@ -185,7 +185,7 @@ noncomputable def scaledNbteTransportMatrix (mesh : CornerCellMesh X C)
 theorem scaledNbteTransportMatrix_def (mesh : CornerCellMesh X C)
     (Ω₂ : Fin M → EuclideanSpace ℝ (Fin 2)) (κ φ_cell_curr : Fin G → Fin X → ℝ) :
     scaledNbteTransportMatrix mesh Ω₂ κ φ_cell_curr =
-      opacityScaleMatrix (M := M) (C := C) κ * nbteTransportMatrix mesh Ω₂ κ φ_cell_curr := rfl
+      opacityScaleMatrix (M := M) (C := C) κ * nbteTransportMatrix mesh Ω₂ κ φ_cell_curr := by rfl
 
 @[simp, grind =]
 theorem scaledNbteTransportMatrix_mulVec (mesh : CornerCellMesh X C)
@@ -193,7 +193,7 @@ theorem scaledNbteTransportMatrix_mulVec (mesh : CornerCellMesh X C)
     (v : (Fin G × Fin M × Fin X × Fin C) → ℝ) (p : Fin G × Fin M × Fin X × Fin C) :
     (scaledNbteTransportMatrix mesh Ω₂ κ φ_cell_curr *ᵥ v) p =
       (κ p.1 p.2.2.1)⁻¹ * (nbteTransportMatrix mesh Ω₂ κ φ_cell_curr *ᵥ v) p := by
-  rw [scaledNbteTransportMatrix_def, ← Matrix.mulVec_mulVec, opacityScaleMatrix_mulVec]
+  rw [scaledNbteTransportMatrix_def mesh, ← Matrix.mulVec_mulVec, opacityScaleMatrix_mulVec]
 
 /-- Opacity-scaled NBTE right-hand side source vector `S_κ *ᵥ \bar{\mathbf{Q}}_h^n`. -/
 noncomputable def scaledNbteSourceVec (mesh : CornerCellMesh X C)
@@ -208,7 +208,7 @@ theorem scaledNbteSourceVec_def (mesh : CornerCellMesh X C)
     (I_inPlus I_inMinus : Fin G → Fin M → Fin X → Fin C → ℝ) :
     scaledNbteSourceVec mesh Ω₂ κ B_bar φ_cell_curr I_inPlus I_inMinus =
       opacityScaleMatrix (M := M) (C := C) κ *ᵥ
-        nbteSourceVec mesh Ω₂ κ B_bar φ_cell_curr I_inPlus I_inMinus := rfl
+        nbteSourceVec mesh Ω₂ κ B_bar φ_cell_curr I_inPlus I_inMinus := by rfl
 
 @[simp, grind =]
 theorem scaledNbteSourceVec_apply (mesh : CornerCellMesh X C)
@@ -217,9 +217,9 @@ theorem scaledNbteSourceVec_apply (mesh : CornerCellMesh X C)
     scaledNbteSourceVec mesh Ω₂ κ B_bar φ_cell_curr I_inPlus I_inMinus p =
       (κ p.1 p.2.2.1)⁻¹ *
         nbteSourceVec mesh Ω₂ κ B_bar φ_cell_curr I_inPlus I_inMinus p := by
-  rw [scaledNbteSourceVec_def, opacityScaleMatrix_mulVec]
+  rw [scaledNbteSourceVec_def mesh, opacityScaleMatrix_mulVec]
 
-/-- Opacity-scaled discrete NBTE residual vector corresponding to `\eqref{scb-norm-scaled}`. -/
+/-- Opacity-scaled discrete NBTE residual vector corresponding to Eq. (66). -/
 noncomputable def scaledNbteResidual (mesh : CornerCellMesh X C) (c dt : ℝ)
     (Ω₂ : Fin M → EuclideanSpace ℝ (Fin 2)) (κ B_bar φ_cell_prev φ_cell_curr : Fin G → Fin X → ℝ)
     (I_inPlus I_inMinus : Fin G → Fin M → Fin X → Fin C → ℝ)
@@ -241,7 +241,7 @@ theorem scaledNbteResidual_def (mesh : CornerCellMesh X C) (c dt : ℝ)
         (scaledNbteTimePrevMatrix mesh c dt κ φ_cell_prev φ_cell_curr)
         (scaledNbteTransportMatrix mesh Ω₂ κ φ_cell_curr)
         (scaledNbteSourceVec mesh Ω₂ κ B_bar φ_cell_curr I_inPlus I_inMinus)
-        Ibar_prev Ibar_curr := rfl
+        Ibar_prev Ibar_curr := by rfl
 
 /-- Exact scaling identity relating `scaledNbteResidual` to `opacityScaleMatrix κ *ᵥ
 nbteResidual ...`. -/
@@ -263,8 +263,8 @@ theorem scaledNbteResidual_eq_mulVec (mesh : CornerCellMesh X C) (c dt : ℝ)
     opacityScaleMatrix_mulVec, scbTimeMatrix_mulVec, nbteTimePrevMatrix_mulVec]
   ring
 
-/-- Full phase-space cornerwise opacity-scaled normalized SCB scheme (`\eqref{scb-norm-scaled}` with
-`\eqref{scb-norm-aux}`). -/
+/-- Full phase-space cornerwise opacity-scaled normalized SCB scheme (Eq. (66) with
+Eq. (61)). -/
 def SatisfiesScaledNormSCBScheme (mesh : CornerCellMesh X C) (c dt : ℝ)
     (Ω₂ : Fin M → EuclideanSpace ℝ (Fin 2)) (κ B_bar φ_cell_prev φ_cell_curr : Fin G → Fin X → ℝ)
     (φ_face : Fin G → Fin X → Fin C → ℝ)
@@ -278,27 +278,29 @@ def SatisfiesScaledNormSCBScheme (mesh : CornerCellMesh X C) (c dt : ℝ)
       (scbInternalHalfPlus mesh Ibar_curr) (scbInternalHalfMinus mesh Ibar_curr) g m i α
 
 /-- **Vanishing of `scaledNbteResidual` is equivalent to `SatisfiesScaledNormSCBScheme`**
-(`\eqref{scb-norm-scaled}`) whenever `κ g i ≠ 0` and `φ_cell_curr g i ≠ 0`. -/
+(Eq. (66)) for every everywhere-nonzero face-moment normalization `φ_face`,
+whenever `κ g i ≠ 0` and `φ_cell_curr g i ≠ 0`. -/
 theorem scaledNbteResidual_eq_zero_iff_satisfiesScaledNormSCB (mesh : CornerCellMesh X C)
     (c dt : ℝ) (Ω₂ : Fin M → EuclideanSpace ℝ (Fin 2))
     (κ B_bar φ_cell_prev φ_cell_curr : Fin G → Fin X → ℝ)
+    (φ_face : Fin G → Fin X → Fin C → ℝ)
     (I_inPlus I_inMinus : Fin G → Fin M → Fin X → Fin C → ℝ)
     (Ibar_prev Ibar_curr : (Fin G × Fin M × Fin X × Fin C) → ℝ)
-    (hκ : ∀ g i, κ g i ≠ 0) (hφ : ∀ g i, φ_cell_curr g i ≠ 0) :
+    (hκ : ∀ g i, κ g i ≠ 0) (hφ : ∀ g i, φ_cell_curr g i ≠ 0)
+    (hφf : ∀ g i α, φ_face g i α ≠ 0) :
     scaledNbteResidual mesh c dt Ω₂ κ B_bar φ_cell_prev φ_cell_curr I_inPlus I_inMinus
         Ibar_prev Ibar_curr = 0 ↔
       SatisfiesScaledNormSCBScheme mesh c dt Ω₂ κ B_bar φ_cell_prev φ_cell_curr
-        (fun _ _ _ ↦ 1) I_inPlus I_inMinus Ibar_prev Ibar_curr := by
+        φ_face I_inPlus I_inMinus Ibar_prev Ibar_curr := by
   have hunit : IsUnit (opacityScaleMatrix (M := M) (C := C) κ) := isUnit_opacityScaleMatrix hκ
   rw [scaledNbteResidual_eq_mulVec, ← Matrix.mulVec_zero (opacityScaleMatrix (M := M) (C := C) κ),
     (Matrix.mulVec_injective_iff_isUnit.mpr hunit).eq_iff, nbteResidual_scb_eq_zero_iff,
     ← satisfiesNormSCBScheme_iff_satisfiesDiscreteNBTEOp mesh c dt Ω₂ κ B_bar φ_cell_prev
-      φ_cell_curr (fun _ _ _ ↦ 1) I_inPlus I_inMinus Ibar_prev Ibar_curr hφ
-      (fun _ _ _ ↦ one_ne_zero),
+      φ_cell_curr φ_face I_inPlus I_inMinus Ibar_prev Ibar_curr hφ hφf,
     satisfiesNormSCBScheme_iff, SatisfiesScaledNormSCBScheme]
   exact forall₄_congr fun g m i α ↦
     (satisfiesScaledNormSCBCornerEq_iff mesh c dt Ω₂ κ B_bar φ_cell_prev φ_cell_curr
-      (fun _ _ _ ↦ 1) _ _ _ _ _ _ g m i α (hκ g i)).symm
+      φ_face _ _ _ _ _ _ g m i α (hκ g i)).symm
 
 /-- **Unconditional Invertibility of the Opacity-Scaled NBTE Operator** on any well-formed
 conforming polygonal mesh (`0 < c`, `0 < dt`, `0 < κ g i`, `φ_cell_curr g i ≠ 0`). -/
@@ -524,7 +526,7 @@ theorem existsUnique_projectedScaledNBTE_rect {G M Nx Ny k : ℕ}
     hc hdt Ω₂ κ hκ B_bar φ_cell_prev φ_cell_curr hφ I_inPlus I_inMinus Ibar_prev hW hU
 
 /-- Full coupled opacity-scaled discrete ROM time-step hierarchy on a 2D `Nx × Ny` rectangular
-`4`-corner SCB/FV grid (`\label{scb-norm-scaled}` + `\label{podpg-nbte}`–`\label{eb-grey}`). -/
+`4`-corner SCB/FV grid (Eq. (66) + Eq. (97)–Eq. (104)). -/
 structure SatisfiesScaledROMTimeStep {G M Nx Ny k : ℕ} (mesh : CornerCellMesh (Nx * Ny) 4)
     (c aR dt dx dy : ℝ) (w : Fin M → ℝ) (Ω : Fin M → EuclideanSpace ℝ (Fin 3))
     (κ_fn B_fn : Fin G → ℝ → ℝ)
@@ -1167,5 +1169,9 @@ theorem exists_nontrivial_scaledROM_rect :
     hed_rep, hbf_repPlus, hbf_repMinus⟩
 
 end MultiCellScaledWitness
+
+attribute [nolint defsWithUnderscore] opacityScaleMatrix scaledNbteTimeMatrix
+  scaledNbteTimePrevMatrix scaledNbteTransportMatrix scaledNbteSourceVec scaledNbteResidual
+  SatisfiesScaledNormSCBScheme
 
 end Papers.arxiv_2308_15375

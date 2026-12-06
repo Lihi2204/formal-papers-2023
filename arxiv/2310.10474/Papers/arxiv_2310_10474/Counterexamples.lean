@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Owusu Adu, Daniel Keliher, "Optimal
-   transport for some symmetric, multidimensional integer partitions", arXiv:2310.10474,
+   transport for some symmetric, multidimensional integer partitions", arXiv:2310.10474v1,
    https://arxiv.org/abs/2310.10474. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -12,17 +12,15 @@ module
 
 public import Papers.arxiv_2310_10474.MainResults
 
-import TauCeti.MeasureTheory.OptimalTransport.Wasserstein.KantorovichRubinstein
-
 /-!
 # Counterexamples for Theorem 4.1 and Figure 1 Euclidean Optimality
 
 This module provides compiling Lean 4 counterexamples showing why the unamended optimality and
-transport-map claims of Theorem 4.1 (`\label{thm:main}`) in Daniel Owusu Adu and Daniel
-Keliher, *"Optimal transport for some symmetric, multidimensional integer partitions"*
-(`arXiv:2310.10474`), require the involution and unit-band hypotheses proved in `MainResults.lean`,
-together with a positive proof of `1`-Wasserstein (Euclidean distance) optimality on Figure 1
-(`\label{fig:young1D}`).
+transport-map claims of Theorem 4.1 in Daniel Owusu Adu and Daniel Keliher,
+*"Optimal transport for some symmetric, multidimensional integer partitions"*
+(`arXiv:2310.10474v1`), require the involution and unit-band hypotheses proved in
+`MainResults.lean`, together with a positive proof of `1`-Wasserstein (Euclidean distance)
+optimality on Figure 1.
 
 ## Main declarations
 
@@ -44,17 +42,17 @@ together with a positive proof of `1`-Wasserstein (Euclidean distance) optimalit
 2. **Positive `1`-Wasserstein optimality on Figure 1**:
    - `fig1_piecewiseSymmMap_optimal_euclid`: contrasting with
      `erratum_thmMain_piecewiseMap_not_optimal_fig1`, on Figure 1 (`fig1Partition`) the
-     piecewise map IS optimal for `euclidCost 2` (`W₁ = 5√2 / 6`), certified via the
-     `1`-Lipschitz Kantorovich potential `(y - x) / √2`.
+     piecewise map IS optimal for `euclidCost 2` (`W₁ = 5√2 / 6`), proved as an instance of
+     the general one-sided transposition theorem `MainResults.lean`.
 
 ## Source correspondence
 
-- Section 1 & Figure 1 (`\label{fig:young1D}`): `fig1_piecewiseSymmMap_optimal_euclid`,
+- Section 1 & Figure 1: `fig1_piecewiseSymmMap_optimal_euclid`,
   `erratum_thmMain_piecewiseMap_not_optimal_fig1`.
-- Section 4 (`\label{sec:proof}`), Theorem 4.1 (`\label{thm:main}`): `erratum_thmMain_*`.
+- Section 4, Theorem 4.1: `erratum_thmMain_*`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -781,7 +779,7 @@ theorem erratum_thmMain_piecewiseMap_not_optimal_l2_dim1 :
 /-- Contrasting with `erratum_thmMain_piecewiseMap_not_optimal_fig1` (which disproves squared
 `2`-Wasserstein optimality on Figure 1), on `fig1Partition` (`(4, 2) ∈ P₁(6)`) with
 `σ = Equiv.swap 0 1`, `piecewiseSymmMap` IS optimal for Euclidean distance `euclidCost 2` (`W₁`),
-certified via the `1`-Lipschitz Kantorovich potential `(x₁ - x₀) / √2` giving
+proved as an immediate instance of the general one-sided transposition theorem with
 `W₁ = 5√2 / 6`. -/
 theorem fig1_piecewiseSymmMap_optimal_euclid :
     TauCeti.IsOptimalCoupling (euclidCost 2)
@@ -797,19 +795,30 @@ theorem fig1_piecewiseSymmMap_optimal_euclid :
           (partitionMeasure (symmPartition (Equiv.swap 0 1) fig1Partition)) =
         ENNReal.ofReal (5 * Real.sqrt 2 / 6) := by
   let σ : Equiv.Perm (Fin 2) := Equiv.swap 0 1
-  have hσ : σ * σ = 1 := Equiv.swap_mul_self 0 1
-  have hcost :
-      ∫⁻ z, euclidCost 2 z
-          ∂(TauCeti.graphPlan (piecewiseSymmMap σ fig1Partition)
-            (partitionMeasure fig1Partition)) =
-        ENNReal.ofReal (5 * Real.sqrt 2 / 6) := by
-    rw [lintegral_euclidCost_piecewiseSymmMap σ hσ fig1Partition]
-    have hsdiff :
-        fig1Partition.diagram.cells \ (symmPartition σ fig1Partition).diagram.cells =
-          {![0, 2], ![0, 3]} := by
-      dsimp only [σ]
-      rw [symmPartition_fig1, cells_fig1Partition, cells_fig1SymmPartition]
-      decide
+  have hsdiff :
+      fig1Partition.diagram.cells \ (symmPartition σ fig1Partition).diagram.cells =
+        {![0, 2], ![0, 3]} := by
+    dsimp only [σ]
+    rw [symmPartition_fig1, cells_fig1Partition, cells_fig1SymmPartition]
+    decide
+  have hside :
+      (∀ c ∈ fig1Partition.diagram.cells \ (symmPartition σ fig1Partition).diagram.cells,
+        c 0 ≤ c 1) ∨
+      (∀ c ∈ fig1Partition.diagram.cells \ (symmPartition σ fig1Partition).diagram.cells,
+        c 1 ≤ c 0) := by
+    left
+    intro c hc
+    rw [hsdiff, Finset.mem_insert, Finset.mem_singleton] at hc
+    rcases hc with rfl | rfl <;> decide
+  have hopt :=
+    isOptimalCoupling_euclid_piecewiseSymmMap_of_swap_oneSided 0 1 fig1Partition hside
+  have hmonge :=
+    isKantorovichOptimalTransportMap_euclid_piecewiseSymmMap_of_swap_oneSided 0 1 fig1Partition
+      hside
+  have hw1 : TauCeti.wassersteinEDist 1 (partitionMeasure fig1Partition)
+      (partitionMeasure (symmPartition σ fig1Partition)) =
+      ENNReal.ofReal (5 * Real.sqrt 2 / 6) := by
+    rw [wassersteinEDist_one_eq_of_swap_oneSided 0 1 fig1Partition hside, hsdiff]
     have hne : (![0, 2] : Fin 2 → ℕ) ≠ ![0, 3] := by decide
     have hd1 : dist (cellPoint ![0, 2]) (symmLinearIso 1 σ (cellPoint ![0, 2])) =
         2 * Real.sqrt 2 := by
@@ -823,107 +832,9 @@ theorem fig1_piecewiseSymmMap_optimal_euclid :
       have h18 : (2 * (((![0, 3] : Fin 2 → ℕ) 0 : ℝ) -
           ((![0, 3] : Fin 2 → ℕ) 1 : ℝ)) ^ 2 : ℝ) = 3 ^ 2 * 2 := by norm_num
       rw [h18, Real.sqrt_mul (by norm_num), Real.sqrt_sq (by norm_num)]
-    rw [hsdiff, Finset.sum_insert (by simp [hne]), Finset.sum_singleton, hd1, hd2]
+    rw [Finset.sum_insert (by simp [hne]), Finset.sum_singleton, hd1, hd2]
     congr 1
     ring
-  let φ : EuclideanSpace ℝ (Fin 2) → ℝ := fun x ↦ (x 1 - x 0) / Real.sqrt 2
-  have hLip : LipschitzWith 1 φ := by
-    rw [lipschitzWith_iff_dist_le_mul]
-    intro x y
-    rw [NNReal.coe_one, one_mul, Real.dist_eq]
-    have hsq_le : (φ x - φ y) ^ 2 ≤ dist x y ^ 2 := by
-      rw [EuclideanSpace.dist_sq_eq, Fin.sum_univ_two, Real.dist_eq, sq_abs, Real.dist_eq, sq_abs]
-      have hdiv : φ x - φ y = ((x 1 - y 1) - (x 0 - y 0)) / Real.sqrt 2 := by
-        simp only [φ]
-        ring
-      rw [hdiv, div_pow, Real.sq_sqrt (by norm_num)]
-      have hcross : ((x 1 - y 1) - (x 0 - y 0)) ^ 2 ≤
-          2 * ((x 0 - y 0) ^ 2 + (x 1 - y 1) ^ 2) := by
-        nlinarith [sq_nonneg ((x 0 - y 0) + (x 1 - y 1))]
-      linarith
-    exact abs_le.2 (abs_le_of_sq_le_sq' hsq_le dist_nonneg)
-  have hint1 : Integrable φ (partitionMeasure fig1Partition) := by
-    rw [partitionMeasure_def, MeasureTheory.uniformProbMeasure_def]
-    exact MeasureTheory.integrable_finiteProbMeasure _ _ φ
-  have hint2 : Integrable φ (partitionMeasure (symmPartition σ fig1Partition)) := by
-    rw [partitionMeasure_def, MeasureTheory.uniformProbMeasure_def]
-    exact MeasureTheory.integrable_finiteProbMeasure _ _ φ
-  have hI1 : ∫ x, φ x ∂partitionMeasure fig1Partition = 5 / (6 * Real.sqrt 2) := by
-    rw [partitionMeasure_def, MeasureTheory.integral_uniformProbMeasure,
-      Fintype.card_coe, ← MultidimYoungDiagram.volume_def, fig1Partition.volume_eq,
-      Finset.sum_coe_sort fig1Partition.diagram.cells (fun c ↦ φ (cellPoint c)),
-      cells_fig1Partition, smul_eq_mul]
-    have hsum : (∑ c ∈ ({![0, 0], ![0, 1], ![0, 2], ![0, 3], ![1, 0], ![1, 1]} :
-        Finset (Fin 2 → ℕ)), φ (cellPoint c)) = 5 / Real.sqrt 2 := by
-      simp only [φ, cellPoint_apply]
-      rw [Finset.sum_insert (by decide), Finset.sum_insert (by decide),
-        Finset.sum_insert (by decide), Finset.sum_insert (by decide),
-        Finset.sum_insert (by decide), Finset.sum_singleton]
-      simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
-      have hsqrt_ne : Real.sqrt 2 ≠ 0 := (Real.sqrt_pos.2 (by norm_num)).ne'
-      field_simp [hsqrt_ne]
-      norm_num
-    rw [hsum]
-    ring
-  have hI2 : ∫ x, φ x ∂partitionMeasure (symmPartition σ fig1Partition) =
-      -(5 / (6 * Real.sqrt 2)) := by
-    rw [partitionMeasure_def, MeasureTheory.integral_uniformProbMeasure,
-      Fintype.card_coe, ← MultidimYoungDiagram.volume_def,
-      (symmPartition σ fig1Partition).volume_eq,
-      Finset.sum_coe_sort (symmPartition σ fig1Partition).diagram.cells (fun c ↦ φ (cellPoint c)),
-      show (symmPartition σ fig1Partition).diagram.cells =
-          {![0, 0], ![0, 1], ![1, 0], ![1, 1], ![2, 0], ![3, 0]} by
-        dsimp only [σ]; rw [symmPartition_fig1, cells_fig1SymmPartition], smul_eq_mul]
-    have hsum : (∑ c ∈ ({![0, 0], ![0, 1], ![1, 0], ![1, 1], ![2, 0], ![3, 0]} :
-        Finset (Fin 2 → ℕ)), φ (cellPoint c)) = -(5 / Real.sqrt 2) := by
-      simp only [φ, cellPoint_apply]
-      rw [Finset.sum_insert (by decide), Finset.sum_insert (by decide),
-        Finset.sum_insert (by decide), Finset.sum_insert (by decide),
-        Finset.sum_insert (by decide), Finset.sum_singleton]
-      simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
-      have hsqrt_ne : Real.sqrt 2 ≠ 0 := (Real.sqrt_pos.2 (by norm_num)).ne'
-      field_simp [hsqrt_ne]
-      norm_num
-    rw [hsum]
-    ring
-  have hdual := TauCeti.ofReal_integral_sub_integral_le_wassersteinEDist_one hLip hint1 hint2
-  have hdiff : ∫ x, φ x ∂partitionMeasure fig1Partition -
-      ∫ x, φ x ∂partitionMeasure (symmPartition σ fig1Partition) =
-      5 * Real.sqrt 2 / 6 := by
-    rw [hI1, hI2]
-    have hsqrt_ne : Real.sqrt 2 ≠ 0 := (Real.sqrt_pos.2 (by norm_num)).ne'
-    field_simp [hsqrt_ne]
-    norm_num
-  rw [hdiff] at hdual
-  have hcoup :
-      TauCeti.IsCoupling (TauCeti.graphPlan (piecewiseSymmMap σ fig1Partition)
-          (partitionMeasure fig1Partition))
-        (partitionMeasure fig1Partition) (partitionMeasure (symmPartition σ fig1Partition)) := by
-    rw [← inducedBijectionCoupling_piecewiseSymmEquiv σ hσ fig1Partition]
-    exact isCoupling_inducedBijectionCoupling fig1Partition _
-      (piecewiseSymmEquiv σ hσ fig1Partition)
-  have hupper :
-      TauCeti.wassersteinEDist 1 (partitionMeasure fig1Partition)
-          (partitionMeasure (symmPartition σ fig1Partition)) ≤
-        ENNReal.ofReal (5 * Real.sqrt 2 / 6) := by
-    rw [← hcost, ← transportCost_euclidCost_eq]
-    exact TauCeti.transportCost_le_lintegral hcoup (euclidCost 2)
-  have hw1 : TauCeti.wassersteinEDist 1 (partitionMeasure fig1Partition)
-      (partitionMeasure (symmPartition σ fig1Partition)) = ENNReal.ofReal (5 * Real.sqrt 2 / 6) :=
-    le_antisymm hupper hdual
-  have hopt :
-      TauCeti.IsOptimalCoupling (euclidCost 2)
-        (TauCeti.graphPlan (piecewiseSymmMap σ fig1Partition) (partitionMeasure fig1Partition))
-        (partitionMeasure fig1Partition) (partitionMeasure (symmPartition σ fig1Partition)) := by
-    refine ⟨hcoup, le_antisymm ?_ (TauCeti.transportCost_le_lintegral hcoup (euclidCost 2))⟩
-    rw [hcost, transportCost_euclidCost_eq, hw1]
-  have hmonge :
-      TauCeti.IsKantorovichOptimalTransportMap (euclidCost 2)
-        (partitionMeasure fig1Partition) (partitionMeasure (symmPartition σ fig1Partition))
-        (piecewiseSymmMap σ fig1Partition) :=
-    (TauCeti.isKantorovichOptimalTransportMap_iff_isOptimalCoupling_graphPlan
-      (hasLaw_piecewiseSymmMap_of_involution σ hσ fig1Partition)
-      (continuous_euclidCost 2).measurable.aemeasurable).mpr hopt
   exact ⟨hopt, hmonge, hw1⟩
 
 end Papers.arxiv_2310_10474

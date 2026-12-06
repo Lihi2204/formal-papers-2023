@@ -48,7 +48,7 @@ Formalizes `single_column.tex` (`arXiv:2303.10293v1`):
 - Equation (12): `closedLoopState_succ_eq`.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory
 open scoped BigOperators ENNReal Matrix
@@ -195,7 +195,7 @@ theorem stageSigma_def {Ω : Type*} [MeasurableSpace Ω] {N nx nw np : ℕ}
     (ens : StochasticSteeringEnsemble Ω N nx nw np) (t : ℕ) : stageSigma ens t =
       MeasurableSpace.comap ens.x0 inferInstance ⊔
         (⨆ k : {k : Fin N // k.val < t}, MeasurableSpace.comap (ens.w k.1) inferInstance) ⊔
-        (⨆ j : Fin np, MeasurableSpace.comap (ens.p j) inferInstance) := rfl
+        (⨆ j : Fin np, MeasurableSpace.comap (ens.p j) inferInstance) := by rfl
 
 /-- For a well-posed ensemble, `stageSigma ens t` is a sub-$\sigma$-algebra of the ambient
 measurable space on $\Omega$. -/
@@ -242,7 +242,7 @@ theorem closedLoopState_succ_eq {Ω : Type*} [MeasurableSpace Ω] {N nx nu nw np
         dyn.bBar *ᵥ pol.feedforward k + dyn.dBar *ᵥ ens.w k ω + ∑ j : Fin np, ens.p j ω •
           ((dyn.aTilde j + dyn.bTilde j * pol.gain k) *ᵥ closedLoopState dyn ens pol k.castSucc ω +
             dyn.bTilde j *ᵥ pol.feedforward k + dyn.dTilde j *ᵥ ens.w k ω) := by
-  rw [closedLoopState_succ, LinearParametricDynamics.openLoopStep_def,
+  rw [closedLoopState_succ dyn ens pol, LinearParametricDynamics.openLoopStep_def,
     LinearParametricDynamics.realizedA_def, LinearParametricDynamics.realizedB_def,
     LinearParametricDynamics.realizedD_def, AffineFeedbackPolicy.eval_def]
   simp only [Matrix.add_mulVec, Matrix.sum_mulVec, Matrix.smul_mulVec, Matrix.mulVec_add,
@@ -306,7 +306,10 @@ private lemma iIndep_compSigma {Ω : Type*} [MeasurableSpace Ω] {N nx nw np : �
     iIndep (compSigma ens) ens.prob := by
   have hind := (hens.iIndepFun_family).iIndep
   have hcomp : (fun idx ↦ MeasurableSpace.comap (ensembleRandomFamily ens idx) inferInstance) =
-      compSigma ens := by ext idx s; rcases idx with ⟨⟨⟩⟩ | k | j <;> rfl
+      compSigma ens := by
+    ext idx s
+    rw [ensembleRandomFamily_def]
+    rcases idx with ⟨⟨⟩⟩ | k | j <;> rfl
   rwa [hcomp] at hind
 
 private lemma stageSigma_eq_biSup {Ω : Type*} [MeasurableSpace Ω] {N nx nw np : ℕ}
@@ -366,8 +369,8 @@ theorem integral_w_mul_w_of_ne {Ω : Type*} [MeasurableSpace Ω] {N nx nw np : �
   have hind : (fun ω ↦ ens.w k₁ ω s) ⟂ᵢ[ens.prob] (fun ω ↦ ens.w k₂ ω t) := by
     have h := (hens.iIndepFun_family).indepFun (by simp [hne] : (Sum.inr (Sum.inl k₁) :
       Unit ⊕ Fin N ⊕ Fin np) ≠ Sum.inr (Sum.inl k₂))
-    exact ((h : ens.w k₁ ⟂ᵢ[ens.prob] ens.w k₂)).comp
-      (measurable_pi_apply s) (measurable_pi_apply t)
+    simp only [ensembleRandomFamily_def] at h
+    exact h.comp (measurable_pi_apply s) (measurable_pi_apply t)
   have hw0 : ∫ ω, ens.w k₁ ω s ∂ens.prob = 0 := by
     simpa [vecMean_apply] using congr_fun (hens.vecMean_w k₁) s
   rw [hind.integral_fun_mul_eq_mul_integral
@@ -381,9 +384,11 @@ theorem integral_p_mul_p_of_ne {Ω : Type*} [MeasurableSpace Ω] {N nx nw np : �
     {sigma0 : Matrix (Fin nx) (Fin nx) ℝ} (hens : IsWellPosedEnsemble ens mu0 sigma0)
     {j₁ j₂ : Fin np} (hne : j₁ ≠ j₂) :
     ∫ ω, ens.p j₁ ω * ens.p j₂ ω ∂ens.prob = 0 := by
-  have hind : ens.p j₁ ⟂ᵢ[ens.prob] ens.p j₂ :=
-    (hens.iIndepFun_family).indepFun (by simp [hne] : (Sum.inr (Sum.inr j₁) :
+  have hind : ens.p j₁ ⟂ᵢ[ens.prob] ens.p j₂ := by
+    have h := (hens.iIndepFun_family).indepFun (by simp [hne] : (Sum.inr (Sum.inr j₁) :
       Unit ⊕ Fin N ⊕ Fin np) ≠ Sum.inr (Sum.inr j₂))
+    simp only [ensembleRandomFamily_def] at h
+    exact h
   rw [hind.integral_fun_mul_eq_mul_integral (hens.measurable_p j₁).aestronglyMeasurable
     (hens.measurable_p j₂).aestronglyMeasurable, hens.integral_p j₁, zero_mul]
 

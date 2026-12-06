@@ -78,8 +78,8 @@ its unconditional refutation under standard Lean axioms
 
 In Theorem 1.1(ii) (eq. `(1.1)`), the test argument `B(γ / (2π X))` appears alongside the main
 term `(μ(q) / φ(q)) C_B X`, whereas Section 4 (eq. `(4.2)`) uses the scaled test argument
-`B(γ / (2π ξ X))` with `ξ = m / q ∈ (0, 1)`. Substituting `X = Y / ξ` scales the linear main term
-by `ξ⁻¹ ≠ 1`, while `cor_vonMangoldt_twist` forces the true main term at `Y` to have coefficient
+`B(γ / (2π ξ X))` with `ξ = m / q ∈ (0, 1)`. Substituting `X = ξ Y` scales the linear main term
+by `ξ ≠ 1`, while `cor_vonMangoldt_twist` forces the true main term at `Y` to have coefficient
 `μ(q) / φ(q)`. Specializing at `m = 1, q = 3` (`ξ = 1 / 3`, `μ(3) / φ(3) = -1 / 2`) with a
 nonnegative bump `B` of positive integral yields `(-1 / 3) C_B Y = O(Y^{3/4})` under
 `RiemannHypothesis`, refuting `Papers.arxiv_2303_09510.LiteralStatementII` unconditionally under

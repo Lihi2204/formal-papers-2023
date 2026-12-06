@@ -19,8 +19,8 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 /-!
 # Entropy-Distortion Tradeoff Curve and Two-Point Optimal Obfuscation
 
-Formalizes the second half of Section 4.3 (`\label{cor:lmbd_02}`,
-`\label{eqn:maxmin_entr}`–`\label{eqn:cor_concl}`) of Zolotavkin, Baryshev, Lukichov, Mähn,
+Formalizes the second half of Section 4.3 (Corollary 3,
+Eqs. (19)–(25)) of Zolotavkin, Baryshev, Lukichov, Mähn,
 and Köpsell (`arXiv:2301.04130v1`), establishing:
 - optimal minor posterior probability $p_\Delta(x)$ and concave entropy-distortion tradeoff
   curve $F_\Delta(x) = \mathrm{binEntropy}(p_\Delta(x))$ (`optimalMinorPosterior`,
@@ -30,7 +30,7 @@ and Köpsell (`arXiv:2301.04130v1`), establishing:
   (`hasDerivAt_entropyDistortionCurve`, `deriv2_entropyDistortionCurve_eq_and_neg`,
   `strictConcaveOn_entropyDistortionCurve`, `concaveOn_entropyDistortionCurve_Ici`,
   `entropyDistortionCurve_twoPoint_concavity`);
-- Corollary `\ref{cor:lmbd_02}`: universal upper bound `stepUnlinkabilityEntropy_le_maxmin`
+- Corollary 3: universal upper bound `stepUnlinkabilityEntropy_le_maxmin`
   under expected squared-error distortion $\mathbb{E}[D_i] \le \tilde{D}_i$, exact
   achievability via the two-point symmetric obfuscation mechanism (`optMixingAlpha`,
   `optTransRose`, `optTransBlue`, `optTwoPointEmit`, `optTwoPointEmbed`,
@@ -51,12 +51,12 @@ and Köpsell (`arXiv:2301.04130v1`), establishing:
 ## Source correspondence
 
 In `Main.tex` (`arXiv:2301.04130v1`, Section 4.3):
-- `\label{eqn:maxmin_entr}`: `optimalMinorPosterior`, `entropyDistortionCurve`,
+- Eq. (19): `optimalMinorPosterior`, `entropyDistortionCurve`,
   `entropyDistortionCurveBits`, `cor_lmbd_02_maxmin_bits`.
-- `Main.tex` first & second derivative equations and `\label{eqn:cond_04}`:
+- `Main.tex` first & second derivative equations and Eq. (23):
   `hasDerivAt_entropyDistortionCurve`, `deriv2_entropyDistortionCurve_eq_and_neg`,
   `strictConcaveOn_entropyDistortionCurve`, `entropyDistortionCurve_twoPoint_concavity`.
-- `\label{cor:lmbd_02}`, `\label{eqn:cor_concl}`:
+- Corollary 3, Eq. (25):
   `stepUnlinkabilityEntropy_le_maxmin`, `optMixingAlpha`, `optTransRose`, `optTransBlue`,
   `optTwoPointEmit`, `optTwoPointEmbed`, `optTwoPoint_expectedDistortion`,
   `optTwoPoint_stepUnlinkabilityEntropy`, `cor_lmbd_02_maxmin_bits`.
@@ -699,7 +699,7 @@ def optTwoPointEmit {E : Type*} [DecidableEq E] (x : E × E) (φ ν : ℝ) : E �
     else bernoulliFin2 (1 / 2)
 
 /-- Embedding of the two canonical observable states (`0 ↦ y_1^{(i)}`, `1 ↦ y_2^{(i)}`) into
-$E \times E$, matching Fig. `\ref{fig:obser_st}`. -/
+$E \times E$, matching Figure 3. -/
 def optTwoPointEmbed {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (x : E × E) (ν : ℝ) :
     Fin 2 → E × E
   | 0 => optObsPoint1 x ν
@@ -734,7 +734,9 @@ lemma optTwoPointEmit_blue_zero {E : Type*} [DecidableEq E] {x : E × E} (hne : 
     (optTwoPointEmit x φ ν (labelledState .blue x) 0).toReal = optTransBlue φ ν := by
   have hne_state : labelledState .blue x ≠ labelledState .rose x := by
     intro h
-    exact hne (congrArg Prod.fst h).symm
+    have hfst := congrArg Prod.fst h
+    rw [labelledState_blue, labelledState_rose] at hfst
+    exact hne hfst.symm
   simp only [optTwoPointEmit, hne_state, ↓reduceIte]
   exact bernoulliFin2_zero (optTransBlue_nonneg hφ_half hνφ)
     (optTransBlue_le_one hφ_half hν0 hνφ)
@@ -744,7 +746,9 @@ lemma optTwoPointEmit_blue_one {E : Type*} [DecidableEq E] {x : E × E} (hne : x
     (optTwoPointEmit x φ ν (labelledState .blue x) 1).toReal = 1 - optTransBlue φ ν := by
   have hne_state : labelledState .blue x ≠ labelledState .rose x := by
     intro h
-    exact hne (congrArg Prod.fst h).symm
+    have hfst := congrArg Prod.fst h
+    rw [labelledState_blue, labelledState_rose] at hfst
+    exact hne hfst.symm
   simp only [optTwoPointEmit, hne_state, ↓reduceIte]
   exact bernoulliFin2_one (optTransBlue_nonneg hφ_half hνφ)
     (optTransBlue_le_one hφ_half hν0 hνφ)

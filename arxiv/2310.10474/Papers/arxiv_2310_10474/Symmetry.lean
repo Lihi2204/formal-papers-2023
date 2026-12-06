@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Owusu Adu, Daniel Keliher, "Optimal
-   transport for some symmetric, multidimensional integer partitions", arXiv:2310.10474,
+   transport for some symmetric, multidimensional integer partitions", arXiv:2310.10474v1,
    https://arxiv.org/abs/2310.10474. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
 This module formalizes the geometric Young diagram properties, empirical Dirac measures,
 coordinate-permutation covariance, and concrete Figure 1 and Figure 3 partition witnesses of
 Sections 1–2 of Daniel Owusu Adu and Daniel Keliher, *"Optimal transport for some symmetric,
-multidimensional integer partitions"* (`arXiv:2310.10474`).
+multidimensional integer partitions"* (`arXiv:2310.10474v1`).
 
 ## Main declarations
 
@@ -39,20 +39,20 @@ multidimensional integer partitions"* (`arXiv:2310.10474`).
 
 ## Source correspondence
 
-- Section 1 & Figure 1 (`\label{fig:young1D}`): `fig1Partition`, `fig1SymmPartition`,
+- Section 1 & Figure 1: `fig1Partition`, `fig1SymmPartition`,
   `symmPartition_fig1`, `fig1Partition_eq_oneDim`.
-- Section 2, Definition 2.3 (`\label{def:YD}`, `\eqref{eq:YDdef}`): `youngDiagram_nonempty`,
+- Section 2, Definition 2.3, Eq. (2.2): `youngDiagram_nonempty`,
   `isCompact_youngDiagram`, `mem_youngDiagram_iff_array`, `youngDiagram_injective`.
-- Section 2, Equation `\eqref{eq:YDmeaure}`: `norm_cellPoint_le_of_mem_cube`,
+- Section 2, Eq. (2.3): `norm_cellPoint_le_of_mem_cube`,
   `isProbabilityMeasure_partitionMeasure`, `partitionMeasure_univ`, `partitionMeasure_eq_sum_dirac`,
   `support_partitionMeasure`, `partitionMeasure_injective`, `partitionMeasureUpper_eq_map_add_ones`.
-- Section 2, Definition 2.4 (`\label{def:selfsym}`) & Figure 3 (`\label{fig:sigmaselfsym}`):
+- Section 2, Definition 2.4 & Figure 3:
   `youngDiagram_symmPartition_eq`, `partitionMeasure_symmPartition_eq`,
   `isSelfSymmetric_iff_youngDiagram`, `isSelfSymmetric_iff_partitionMeasure`, `fig3Partition`,
   `fig3SymmPartition`, `symmPartition_fig3`, `card_inter_fig3_cells`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2310_10474
 
@@ -78,7 +78,7 @@ theorem isCompact_youngDiagram {m n : ℕ} (π : MultiDimPartition m n) :
       ⋃ c ∈ π.diagram.cells, {x : EuclideanSpace ℝ (Fin (m + 1)) |
         ∀ i : Fin (m + 1), (c i : ℝ) ≤ x i ∧ x i ≤ (c i : ℝ) + 1} := by
     ext x
-    simp
+    simp [mem_youngDiagram_iff]
   rw [hunion]
   refine π.diagram.cells.isCompact_biUnion fun c _ ↦ ?_
   have hbox : {x : EuclideanSpace ℝ (Fin (m + 1)) |
@@ -320,6 +320,7 @@ theorem isSelfSymmetric_iff_partitionMeasure {m n : ℕ} [NeZero n]
 
 /-- The $1$-dimensional partition $\pi = (4, 2) \in \mathcal{P}_1(6)$ represented in
 $\mathbb{N}^2$. -/
+@[expose]
 def fig1Partition : MultiDimPartition 1 6 :=
   ofProdFinset2 {(0, 0), (0, 1), (0, 2), (0, 3), (1, 0), (1, 1)} (by decide) (by decide)
 
@@ -334,6 +335,7 @@ theorem cells_fig1Partition :
 
 /-- The reflected $1$-dimensional partition $(2, 2, 1, 1) \in \mathcal{P}_1(6)$ represented in
 $\mathbb{N}^2$. -/
+@[expose]
 def fig1SymmPartition : MultiDimPartition 1 6 :=
   ofProdFinset2 {(0, 0), (0, 1), (1, 0), (1, 1), (2, 0), (3, 0)} (by decide) (by decide)
 
@@ -393,6 +395,7 @@ theorem fig1Partition_eq_oneDim :
 
 /-- The $2$-dimensional partition $\pi \in \mathcal{P}_2(6)$ with cells
 `{(0,0,0), (0,1,0), (1,0,0), (0,0,1), (0,0,2), (0,1,1)}`. -/
+@[expose]
 def fig3Partition : MultiDimPartition 2 6 :=
   ofProdFinset3 {(0, 0, 0), (0, 1, 0), (1, 0, 0), (0, 0, 1), (0, 0, 2), (0, 1, 1)}
     (by decide) (by decide)
@@ -408,6 +411,7 @@ theorem cells_fig3Partition :
 
 /-- The $\sigma$-symmetric partition of `fig3Partition` with cells
 `{(0,0,0), (0,1,0), (1,0,0), (0,0,1), (0,0,2), (1,0,1)}`. -/
+@[expose]
 def fig3SymmPartition : MultiDimPartition 2 6 :=
   ofProdFinset3 {(0, 0, 0), (0, 1, 0), (1, 0, 0), (0, 0, 1), (0, 0, 2), (1, 0, 1)}
     (by decide) (by decide)

@@ -9,16 +9,17 @@ module
    Lean 4; no endorsement by the original authors is implied. See README.md.
 -/
 
-public import Mathlib.Analysis.InnerProductSpace.PiL2
+import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Data.Matrix.Basic
-public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import Mathlib.LinearAlgebra.Matrix.Symmetric
+import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
 /-!
 # Correlated Random Walk on the Path: State Space, Operators, and Coin Eigenvectors
 
 This module formalizes Section 2 and the local coin spectral decomposition
-from the opening of Section 3 of Ide and Narimatsu (`arXiv:2310.20220`).
+from the opening of Section 3 of Ide and Narimatsu (`arXiv:2310.20220v1`).
 
 ## Main declarations
 
@@ -37,14 +38,14 @@ from the opening of Section 3 of Ide and Narimatsu (`arXiv:2310.20220`).
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`\label{defini}` and `\label{eigensofc}`):
-- `\label{defini}` (lines 79–105): `CoinDir`, `StateSpace`, `CRWPath`, `coinOp`, `shiftOp`,
+Corresponds to `main.tex` (Section 2 and Section 3, `Eq. (1)`):
+- Section 2 (lines 79–105): `CoinDir`, `StateSpace`, `CRWPath`, `coinOp`, `shiftOp`,
   `evolOp`, `posProb`, `IsProbDist`.
-- `\label{eigensofc}` (lines 108–136): `CRWPath.nu2`, `rightEig1`, `leftEig1`, `rightEig2`,
+- `Eq. (1)` (lines 108–136): `CRWPath.nu2`, `rightEig1`, `leftEig1`, `rightEig2`,
   `CRWPath.leftEig2`, `CRWPath.qL`, `CRWPath.qR`, and `CRWPath.coinMat_eq_rankOne_add_one`.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators Matrix
 
@@ -61,7 +62,7 @@ inductive CoinDir : Type
   deriving DecidableEq, Repr
 
 /-- Equivalence between `CoinDir` and `Fin 2` (`L ↦ 0`, `R ↦ 1`). -/
-def coinDirEquivFin2 : CoinDir ≃ Fin 2 where
+private def coinDirEquivFin2 : CoinDir ≃ Fin 2 where
   toFun
     | .L => 0
     | .R => 1
@@ -69,8 +70,9 @@ def coinDirEquivFin2 : CoinDir ≃ Fin 2 where
   left_inv j := by cases j <;> rfl
   right_inv i := by fin_cases i <;> rfl
 
-instance : Fintype CoinDir :=
-  Fintype.ofEquiv (Fin 2) coinDirEquivFin2.symm
+instance : Fintype CoinDir where
+  elems := {.L, .R}
+  complete j := by cases j <;> simp
 
 @[simp]
 theorem card_coinDir : Fintype.card CoinDir = 2 := by
@@ -91,7 +93,7 @@ def basisState {n : ℕ} (x : Fin (n + 1)) (j : CoinDir) : StateSpace n :=
 
 /-- Definitional expansion of `basisState`. -/
 theorem basisState_def {n : ℕ} (x : Fin (n + 1)) (j : CoinDir) :
-    basisState x j = Pi.single (x, j) 1 := rfl
+    basisState x j = Pi.single (x, j) 1 := by rfl
 
 @[simp]
 theorem basisState_apply_self {n : ℕ} (x : Fin (n + 1)) (j : CoinDir) :
@@ -109,7 +111,7 @@ def posProb {n : ℕ} (ψ : StateSpace n) (x : Fin (n + 1)) : ℝ :=
 
 /-- Definitional expansion of `posProb`. -/
 theorem posProb_def {n : ℕ} (ψ : StateSpace n) (x : Fin (n + 1)) :
-    posProb ψ x = ψ (x, .L) + ψ (x, .R) := rfl
+    posProb ψ x = ψ (x, .L) + ψ (x, .R) := by rfl
 
 @[simp]
 theorem posProb_add {n : ℕ} (ψ φ : StateSpace n) (x : Fin (n + 1)) :
@@ -134,7 +136,7 @@ def IsProbDist {n : ℕ} (ψ : StateSpace n) : Prop :=
 
 /-- Definitional expansion of `IsProbDist`. -/
 theorem isProbDist_def {n : ℕ} (ψ : StateSpace n) :
-    IsProbDist ψ ↔ (∀ s, 0 ≤ ψ s) ∧ ∑ s, ψ s = 1 := Iff.rfl
+    IsProbDist ψ ↔ (∀ s, 0 ≤ ψ s) ∧ ∑ s, ψ s = 1 := by rfl
 
 theorem IsProbDist.sum_posProb_eq_one {n : ℕ} {ψ : StateSpace n} (hψ : IsProbDist ψ) :
     ∑ x : Fin (n + 1), posProb ψ x = 1 := by
@@ -172,7 +174,7 @@ variable {n : ℕ} (w : CRWPath n)
 def nu2 (x : Fin (n + 1)) : ℝ := w.pL x - w.pR x
 
 /-- Definitional expansion of `CRWPath.nu2`. -/
-theorem nu2_def (x : Fin (n + 1)) : w.nu2 x = w.pL x - w.pR x := rfl
+theorem nu2_def (x : Fin (n + 1)) : w.nu2 x = w.pL x - w.pR x := by rfl
 
 theorem nu2_ne_zero (x : Fin (n + 1)) : w.nu2 x ≠ 0 :=
   abs_pos.mp (w.abs_diff_pos x)
@@ -209,19 +211,19 @@ theorem coinMat_def (x : Fin (n + 1)) :
       | .L, .L => w.pL x
       | .L, .R => w.pR x
       | .R, .L => 1 - w.pL x
-      | .R, .R => 1 - w.pR x := rfl
+      | .R, .R => 1 - w.pR x := by rfl
 
 @[simp]
-theorem coinMat_L_L (x : Fin (n + 1)) : w.coinMat x .L .L = w.pL x := rfl
+theorem coinMat_L_L (x : Fin (n + 1)) : w.coinMat x .L .L = w.pL x := by rfl
 
 @[simp]
-theorem coinMat_L_R (x : Fin (n + 1)) : w.coinMat x .L .R = w.pR x := rfl
+theorem coinMat_L_R (x : Fin (n + 1)) : w.coinMat x .L .R = w.pR x := by rfl
 
 @[simp]
-theorem coinMat_R_L (x : Fin (n + 1)) : w.coinMat x .R .L = 1 - w.pL x := rfl
+theorem coinMat_R_L (x : Fin (n + 1)) : w.coinMat x .R .L = 1 - w.pL x := by rfl
 
 @[simp]
-theorem coinMat_R_R (x : Fin (n + 1)) : w.coinMat x .R .R = 1 - w.pR x := rfl
+theorem coinMat_R_R (x : Fin (n + 1)) : w.coinMat x .R .R = 1 - w.pR x := by rfl
 
 theorem coinMat_nonneg (x : Fin (n + 1)) (j k : CoinDir) : 0 ≤ w.coinMat x j k := by
   cases j <;> cases k
@@ -241,7 +243,7 @@ def coinOp : Matrix (Fin (n + 1) × CoinDir) (Fin (n + 1) × CoinDir) ℝ :=
 
 /-- Definitional expansion of `CRWPath.coinOp`. -/
 theorem coinOp_def :
-    w.coinOp = Matrix.of fun s t ↦ if s.1 = t.1 then w.coinMat s.1 s.2 t.2 else 0 := rfl
+    w.coinOp = Matrix.of fun s t ↦ if s.1 = t.1 then w.coinMat s.1 s.2 t.2 else 0 := by rfl
 
 @[simp]
 theorem coinOp_apply_same (x : Fin (n + 1)) (j k : CoinDir) :
@@ -279,7 +281,7 @@ def shiftStep (n : ℕ) (s : Fin (n + 1) × CoinDir) : Fin (n + 1) × CoinDir :=
 theorem shiftStep_def (n : ℕ) (s : Fin (n + 1) × CoinDir) :
     shiftStep n s = match s with
       | (x, .R) => if h : x.1 < n then (⟨x.1 + 1, by omega⟩, .L) else (x, .R)
-      | (x, .L) => if h : 0 < x.1 then (⟨x.1 - 1, by omega⟩, .R) else (x, .L) := rfl
+      | (x, .L) => if h : 0 < x.1 then (⟨x.1 - 1, by omega⟩, .R) else (x, .L) := by rfl
 
 @[simp]
 theorem shiftStep_R_of_lt {n : ℕ} (x : Fin (n + 1)) (h : x.1 < n) :
@@ -324,7 +326,7 @@ def shiftOp (n : ℕ) : Matrix (Fin (n + 1) × CoinDir) (Fin (n + 1) × CoinDir)
 
 /-- Definitional expansion of `shiftOp`. -/
 theorem shiftOp_def (n : ℕ) :
-    shiftOp n = Matrix.of fun s t ↦ if shiftStep n t = s then 1 else 0 := rfl
+    shiftOp n = Matrix.of fun s t ↦ if shiftStep n t = s then 1 else 0 := by rfl
 
 @[simp]
 theorem shiftOp_mulVec (n : ℕ) (ψ : StateSpace n) (s : Fin (n + 1) × CoinDir) :
@@ -378,7 +380,7 @@ def evolOp : Matrix (Fin (n + 1) × CoinDir) (Fin (n + 1) × CoinDir) ℝ :=
   shiftOp n * w.coinOp
 
 /-- Definitional expansion of `CRWPath.evolOp`. -/
-theorem evolOp_def : w.evolOp = shiftOp n * w.coinOp := rfl
+theorem evolOp_def : w.evolOp = shiftOp n * w.coinOp := by rfl
 
 theorem evolOp_mulVec (ψ : StateSpace n) :
     w.evolOp *ᵥ ψ = shiftOp n *ᵥ (w.coinOp *ᵥ ψ) := by
@@ -444,6 +446,10 @@ def leftEig1 : CoinDir → ℝ
   | .L => 1
   | .R => 1
 
+/-- Definitional expansion of `leftEig1`. -/
+theorem leftEig1_def : leftEig1 = fun (_ : CoinDir) ↦ (1 : ℝ) := by
+  ext j; cases j <;> rfl
+
 @[simp]
 theorem leftEig1_apply (j : CoinDir) : leftEig1 j = 1 := by
   cases j <;> rfl
@@ -453,11 +459,17 @@ def rightEig2 : CoinDir → ℝ
   | .L => 1 / Real.sqrt 2
   | .R => -1 / Real.sqrt 2
 
-@[simp]
-theorem rightEig2_L : rightEig2 .L = 1 / Real.sqrt 2 := rfl
+/-- Definitional expansion of `rightEig2`. -/
+theorem rightEig2_def :
+    rightEig2 =
+      fun j : CoinDir ↦ match j with | .L => 1 / Real.sqrt 2 | .R => -1 / Real.sqrt 2 := by
+  rfl
 
 @[simp]
-theorem rightEig2_R : rightEig2 .R = -1 / Real.sqrt 2 := rfl
+theorem rightEig2_L : rightEig2 .L = 1 / Real.sqrt 2 := by rfl
+
+@[simp]
+theorem rightEig2_R : rightEig2 .R = -1 / Real.sqrt 2 := by rfl
 
 namespace CRWPath
 
@@ -469,12 +481,19 @@ def rightEig1 (x : Fin (n + 1)) : CoinDir → ℝ
   | .L => w.pR x / (1 - w.nu2 x)
   | .R => (1 - w.pL x) / (1 - w.nu2 x)
 
+/-- Definitional expansion of `CRWPath.rightEig1`. -/
+theorem rightEig1_def (x : Fin (n + 1)) :
+    w.rightEig1 x = fun j : CoinDir ↦
+      match j with
+      | .L => w.pR x / (1 - w.nu2 x)
+      | .R => (1 - w.pL x) / (1 - w.nu2 x) := by rfl
+
 @[simp]
-theorem rightEig1_L (x : Fin (n + 1)) : w.rightEig1 x .L = w.pR x / (1 - w.nu2 x) := rfl
+theorem rightEig1_L (x : Fin (n + 1)) : w.rightEig1 x .L = w.pR x / (1 - w.nu2 x) := by rfl
 
 @[simp]
 theorem rightEig1_R (x : Fin (n + 1)) :
-    w.rightEig1 x .R = (1 - w.pL x) / (1 - w.nu2 x) := rfl
+    w.rightEig1 x .R = (1 - w.pL x) / (1 - w.nu2 x) := by rfl
 
 /-- Left eigenvector coordinate `q_x(L) = √2 (1 - p_{x,L}) / (1 - ν_{2,x})`. -/
 def qL (x : Fin (n + 1)) : ℝ :=
@@ -482,7 +501,7 @@ def qL (x : Fin (n + 1)) : ℝ :=
 
 /-- Definitional expansion of `CRWPath.qL`. -/
 theorem qL_def (x : Fin (n + 1)) :
-    w.qL x = Real.sqrt 2 * (1 - w.pL x) / (1 - w.nu2 x) := rfl
+    w.qL x = Real.sqrt 2 * (1 - w.pL x) / (1 - w.nu2 x) := by rfl
 
 /-- Left eigenvector coordinate `q_x(R) = -√2 p_{x,R} / (1 - ν_{2,x})`. -/
 def qR (x : Fin (n + 1)) : ℝ :=
@@ -490,18 +509,22 @@ def qR (x : Fin (n + 1)) : ℝ :=
 
 /-- Definitional expansion of `CRWPath.qR`. -/
 theorem qR_def (x : Fin (n + 1)) :
-    w.qR x = -Real.sqrt 2 * w.pR x / (1 - w.nu2 x) := rfl
+    w.qR x = -Real.sqrt 2 * w.pR x / (1 - w.nu2 x) := by rfl
 
 /-- Left eigenvector `⟨q_{2,x}| = [q_x(L), q_x(R)]` of `C_x` for eigenvalue `ν_{2,x}`. -/
 def leftEig2 (x : Fin (n + 1)) : CoinDir → ℝ
   | .L => w.qL x
   | .R => w.qR x
 
-@[simp]
-theorem leftEig2_L (x : Fin (n + 1)) : w.leftEig2 x .L = w.qL x := rfl
+/-- Definitional expansion of `CRWPath.leftEig2`. -/
+theorem leftEig2_def (x : Fin (n + 1)) :
+    w.leftEig2 x = fun j : CoinDir ↦ match j with | .L => w.qL x | .R => w.qR x := by rfl
 
 @[simp]
-theorem leftEig2_R (x : Fin (n + 1)) : w.leftEig2 x .R = w.qR x := rfl
+theorem leftEig2_L (x : Fin (n + 1)) : w.leftEig2 x .L = w.qL x := by rfl
+
+@[simp]
+theorem leftEig2_R (x : Fin (n + 1)) : w.leftEig2 x .R = w.qR x := by rfl
 
 theorem qL_pos (x : Fin (n + 1)) : 0 < w.qL x := by
   rw [qL_def]

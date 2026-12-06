@@ -449,6 +449,19 @@ private theorem cost_constOracleFormula {n : ℕ} (b : Bool) (r : ℕ) :
     (constOracleFormula (n := n) b).cost (overQueryArity r) = 0 := by
   cases b <;> simp [constOracleFormula, overQueryArity_eq]
 
+private theorem depthWith_liftFormulaToOracle {n : ℕ} (F : Formula Unbounded.signature n) :
+    (liftFormulaToOracle F).depthWith UnboundedOracleOp.queryWeight = 0 := by
+  induction F with
+  | input _ => rfl
+  | gate op args ih =>
+    simp only [liftFormulaToOracle, Formula.depthWith_gate, UnboundedOracleOp.queryWeight_base,
+      add_zero]
+    exact Nat.eq_zero_of_le_zero (Finset.sup_le fun j _ => (ih j).le)
+
+private theorem depthWith_constOracleFormula {n : ℕ} (b : Bool) :
+    (constOracleFormula (n := n) b).depthWith UnboundedOracleOp.queryWeight = 0 := by
+  cases b <;> simp [constOracleFormula, Formula.depthWith_gate]
+
 /-- Single output bit formula for `compileOracleQuery`. -/
 private noncomputable def compileOracleQueryBit {α ι : Type*} (Eα : AlphabetEncoding α)
     (Esum : AlphabetEncoding (ι ⊕ Option α)) (ℓ : ℕ) (tag : ι) (ix ix' iy' iy : Fin ℓ)
@@ -717,6 +730,27 @@ private theorem cost_compileOracleQuery {α ι : Type*} (Eα : AlphabetEncoding 
     simp [hsum, overQueryArity_eq, hq]
   · exact cost_constOracleFormula _ _
 
+private theorem depthWith_compileOracleQuery_le {α ι : Type*} (Eα : AlphabetEncoding α)
+    (Esum : AlphabetEncoding (ι ⊕ Option α)) (ℓ : ℕ) (tag : ι) (ix ix' iy' iy : Fin ℓ) :
+    (compileOracleQuery Eα Esum ℓ tag ix ix' iy' iy).depthWith
+      UnboundedOracleOp.queryWeight ≤ 1 := by
+  classical
+  unfold compileOracleQuery
+  split_ifs with hord
+  · rw [Formula.depthWith_gate]
+    have hsup : (Finset.univ.sup fun p =>
+        (compileOracleQueryBit Eα Esum ℓ tag ix ix' iy' iy hord p).depthWith
+          UnboundedOracleOp.queryWeight) = 0 :=
+      Nat.eq_zero_of_le_zero <| Finset.sup_le fun p _ => by
+        unfold compileOracleQueryBit; dsimp only
+        split_ifs
+        · exact (depthWith_constOracleFormula _).le
+        · exact (depthWith_liftFormulaToOracle _).le
+        · exact (depthWith_constOracleFormula _).le
+        · exact (depthWith_liftFormulaToOracle _).le
+    rw [hsup, zero_add, UnboundedOracleOp.queryWeight_query]
+  · rw [depthWith_constOracleFormula false]; exact Nat.zero_le 1
+
 /-- Quantifier depth of an `OracleFOFormula`. -/
 private def quantDepth {α ι : Type*} : {m : ℕ} → OracleFOFormula α ι m → ℕ
   | _, .imp φ ψ => max (quantDepth φ) (quantDepth ψ)
@@ -926,6 +960,33 @@ private theorem cost_compileOracleFO {α ι : Type*} (Eα : AlphabetEncoding α)
     exact Finset.sum_eq_zero fun i _ => ih (Fin.snoc v i)
   | _ => exact cost_constOracleFormula _ _
 
+private theorem depthWith_compileOracleFO_le {α ι : Type*} (Eα : AlphabetEncoding α)
+    (Esum : AlphabetEncoding (ι ⊕ Option α)) {ℓ m : ℕ} (φ : OracleFOFormula α ι m)
+    (v : Fin m → Fin ℓ) :
+    (compileOracleFO Eα Esum ℓ φ v).depthWith UnboundedOracleOp.queryWeight ≤ 1 := by
+  induction φ with
+  | letter _ _ =>
+    dsimp only [compileOracleFO]; rw [depthWith_liftFormulaToOracle]; exact Nat.zero_le 1
+  | oracle4 _ _ _ _ _ => exact depthWith_compileOracleQuery_le Eα Esum ℓ _ _ _ _ _
+  | imp φ ψ ih1 ih2 =>
+    simp only [compileOracleFO, Formula.depthWith_gate, UnboundedOracleOp.queryWeight_base,
+      add_zero]
+    refine Finset.sup_le fun j _ => ?_
+    rcases j with ⟨_ | k, hj⟩
+    · change (Formula.gate (σ := unboundedOracleSignature) (.base .not)
+        ![compileOracleFO Eα Esum ℓ φ v]).depthWith UnboundedOracleOp.queryWeight ≤ 1
+      rw [Formula.depthWith_gate, UnboundedOracleOp.queryWeight_base, add_zero]
+      exact Finset.sup_le fun t _ => by fin_cases t; exact ih1 v
+    · have hk : k = 0 := by change _ < 2 at hj; omega
+      subst hk
+      exact ih2 v
+  | ex φ ih =>
+    simp only [compileOracleFO, Formula.depthWith_gate, UnboundedOracleOp.queryWeight_base,
+      add_zero]
+    exact Finset.sup_le fun i _ => ih (Fin.snoc v i)
+  | _ =>
+    dsimp only [compileOracleFO]; rw [depthWith_constOracleFormula]; exact Nat.zero_le 1
+
 private theorem realize_congr_length {α ι : Type*} {ℓ₁ ℓ₂ : ℕ} (h : ℓ₁ = ℓ₂)
     (w₁ : Fin ℓ₁ → α) (w₂ : Fin ℓ₂ → α) (hw : ∀ i : Fin ℓ₁, w₁ i = w₂ (Fin.cast h i))
     (O : ι → _root_.Language (Option α)) (φ : OracleFOFormula α ι 0) :
@@ -960,7 +1021,7 @@ theorem cdReduces_of_oracleFO {α ι : Type*} (Eα : AlphabetEncoding α)
       (compileOracleFO Eα Esum ℓ φ Fin.elim0).toCircuit.comp wmap
     let fullC : Circuit unboundedOracleSignature n 1 :=
       Unbounded.binCircuit toUnboundedOracle (.and 2) rfl validC phiC
-    refine ⟨fullC, fun x => ?_, ?_, ?_, ?_⟩
+    refine ⟨fullC, fun x => ?_, ?_, ?_, ?_, ?_⟩
     · funext o; rw [Subsingleton.elim o 0, single_apply]
       apply Bool.eq_iff_iff.mpr
       rw [Language.slice_eq_true_iff, mem_encodeLang_iff]
@@ -1035,12 +1096,19 @@ theorem cdReduces_of_oracleFO {α ι : Type*} (Eα : AlphabetEncoding α)
         exact cost_compileOracleFO Eα Esum φ Fin.elim0
       exact oracleArityAtMost_comp (oracleArityAtMost_mapOp _ _)
         (oracleArityAtMost_append hvalid_ar hphi_ar)
+    · have hvalid_no : NoOracleToOraclePath validC :=
+        (oracleFree_comp (oracleFree_mapOp _) (oracleFree_wiring _)).noOracleToOraclePath
+      have hphi_no : NoOracleToOraclePath phiC :=
+        noOracleToOraclePath_comp_left
+          (noOracleToOraclePath_toCircuit _ (depthWith_compileOracleFO_le Eα Esum φ Fin.elim0))
+          (oracleFree_wiring _)
+      exact noOracleToOraclePath_binCircuit (.and 2) rfl hvalid_no hphi_no
   · refine ⟨(Unbounded.constCircuit (Signature.Hom.id _) false).mapOp toUnboundedOracle,
       fun x => ?_,
       by rw [Circuit.depth_mapOp]
          exact (Unbounded.depth_constCircuit_le false).trans (by dsimp only [D]; omega),
       by rw [Circuit.size_mapOp, Unbounded.size_constCircuit]; dsimp only; omega,
-      oracleArityAtMost_mapOp _ _⟩
+      oracleArityAtMost_mapOp _ _, noOracleToOraclePath_mapOp _⟩
     funext o
     rw [Subsingleton.elim o 0, single_apply, Circuit.eval_mapOp (I := Unbounded.interpretation),
       Unbounded.eval_constCircuit]

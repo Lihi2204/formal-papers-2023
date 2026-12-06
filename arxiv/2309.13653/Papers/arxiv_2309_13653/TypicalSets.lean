@@ -19,7 +19,7 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 Formalization of the probability properties, encoder error identities, base-$2$ Shannon entropy
 properties via canonical `InformationTheory.pmfEntropyBase 2`, variance factorization, weak-LLN
-probability bounds, and cardinality estimates of Section 2 (`\label{sec_dep_code}`) of
+probability bounds, and cardinality estimates of Section 2 (`msast_prob_bds_str.tex:181-271`) of
 Ghurumuruhan Ganesan, *"Probabilistic Bounds for Data Storage with Feature Selection and
 Undersampling"* (`arXiv:2309.13653v1`), building on `Papers.«arxiv-2309.13653».Defs`.
 
@@ -36,8 +36,8 @@ Undersampling"* (`arXiv:2309.13653v1`), building on `Papers.«arxiv-2309.13653»
   `Papers.«arxiv-2309.13653».encodingErrorProb_eq_one_sub_indicator`,
   `Papers.«arxiv-2309.13653».encodingErrorProb_eq_one_sub`,
   `Papers.«arxiv-2309.13653».encodingErrorProb_eq_toOuterMeasure`:
-  encoding error probability bounds, complement identities (`\label{dec_err2}`), and outer-measure
-  bridge to `jointTuplePMF`.
+  encoding error probability bounds, complement identities (`msast_prob_bds_str.tex:186`), and
+  outer-measure bridge to `jointTuplePMF`.
 - `Papers.«arxiv-2309.13653».pmfEntropyBase_two_eq`,
   `Papers.«arxiv-2309.13653».jointEntropyBase2_nonneg`,
   `Papers.«arxiv-2309.13653».firstMarginalEntropyBase2_nonneg`,
@@ -46,7 +46,8 @@ Undersampling"* (`arXiv:2309.13653v1`), building on `Papers.«arxiv-2309.13653»
   `Papers.«arxiv-2309.13653».firstMarginalEntropyBase2_le_logb_card`,
   `Papers.«arxiv-2309.13653».secondMarginalEntropyBase2_le_logb_card`,
   `Papers.«arxiv-2309.13653».jointEntropyBase2_le_add`:
-  base-$2$ Shannon entropy evaluations, cardinality bounds, and subadditivity (`\label{ent_def}`).
+  base-$2$ Shannon entropy evaluations, cardinality bounds, and subadditivity
+  (`msast_prob_bds_str.tex:201`).
 - `Papers.«arxiv-2309.13653».tupleCenteredLogSq_expectation_eq`,
   `Papers.«arxiv-2309.13653».secondTupleCenteredLogSq_expectation_eq`,
   `Papers.«arxiv-2309.13653».secondTupleLogMeanSq_le`,
@@ -58,9 +59,9 @@ Undersampling"* (`arXiv:2309.13653v1`), building on `Papers.«arxiv-2309.13653»
   `Papers.«arxiv-2309.13653».le_card_typicalSetY`,
   `Papers.«arxiv-2309.13653».card_typicalSetXY_le`,
   `Papers.«arxiv-2309.13653».le_card_typicalSetXY`:
-  variance factorization (`\label{thmulp}`), mean-square bound (`\label{entrop_mean}`), weak-LLN
-  typical-set bounds (`\label{ey_prob}`, `\label{e_tot_est2}`), and typical-set cardinality bounds
-  (`\label{ey_size_est}`, `\label{exy_size_est}`).
+  variance factorization (`msast_prob_bds_str.tex:238`), mean-square bound
+  (`msast_prob_bds_str.tex:242`), weak-LLN typical-set bounds (`msast_prob_bds_str.tex:247,257`),
+  and typical-set cardinality bounds (`msast_prob_bds_str.tex:265,269`).
 -/
 
 public section
@@ -151,7 +152,7 @@ theorem sum_jointTupleProb_eq_one [Fintype X] [Fintype Y] (p : ℕ → PMF (X ×
 theorem encodingErrorProb_nonneg [Fintype X] [Fintype Y]
     (p : ℕ → PMF (X × Y)) {n : ℕ} {C : Finset (Fin n → Bool)}
     (f : DependentEncoder X Y n C) : 0 ≤ encodingErrorProb p f := by
-  rw [encodingErrorProb_def]
+  rw [encodingErrorProb_def p f]
   exact Finset.sum_nonneg (fun v _ ↦ Finset.sum_nonneg (fun u _ ↦
     Set.indicator_nonneg (fun x _ ↦ jointTupleProb_nonneg p n x v) u))
 
@@ -170,7 +171,7 @@ theorem encodingErrorProb_le_one [Fintype X] [Fintype Y]
     _ = 1 := by simp_rw [sum_jointTupleProb_fst_eq_secondTupleProb, sum_secondTupleProb_eq_one]
 
 /-- Complement identity `q(f, \mathcal{C}) = 1 - \mathbb{P}(U \in f_V(\mathcal{C}))` in
-indicator form (`\label{dec_err2}`). -/
+indicator form (`msast_prob_bds_str.tex:186`). -/
 theorem encodingErrorProb_eq_one_sub_indicator [Fintype X] [Fintype Y]
     (p : ℕ → PMF (X × Y)) {n : ℕ} {C : Finset (Fin n → Bool)}
     (f : DependentEncoder X Y n C) :
@@ -550,7 +551,8 @@ theorem tupleCenteredLogSq_expectation_eq [Fintype α] (q : ℕ → PMF α) (n :
     (fun i a ↦ -Real.logb 2 (q i.1 a).toReal - InformationTheory.pmfEntropyBase 2 (q i.1))
     (fun i ↦ sum_centered_logb_eq_zero (q i.1))]
 
-/-- Variance factorization for the side-information sample log-likelihood (`\label{thmulp}`). -/
+/-- Variance factorization for the side-information sample log-likelihood
+(`msast_prob_bds_str.tex:238`). -/
 theorem secondTupleCenteredLogSq_expectation_eq [Fintype Y] (p : ℕ → PMF (X × Y)) (n : ℕ) :
     ∑ v : Fin n → Y,
       secondTupleProb p n v *
@@ -639,7 +641,7 @@ private lemma tupleCenteredLogSq_expectation_le [Fintype α] (q : ℕ → PMF α
           rw [sq (n : ℝ), mul_div_mul_left _ _ (ne_of_gt hn_pos)]
 
 /-- Under `HasUniformProbBounds` with `ε₁ > 0`, the mean-square deviation of the second-marginal
-sample log-likelihood is at most `(log_2 ε₁)^2 / n` (`\label{entrop_mean}`). -/
+sample log-likelihood is at most `(log_2 ε₁)^2 / n` (`msast_prob_bds_str.tex:242`). -/
 theorem secondTupleLogMeanSq_le [Fintype Y] (p : ℕ → PMF (X × Y)) (n : ℕ)
     {ε₁ ε₂ : ℝ} (hε₁ : 0 < ε₁) (hprob : HasUniformProbBounds p ε₁ ε₂) :
     ∑ v : Fin n → Y,
@@ -740,7 +742,8 @@ private lemma eventually_generalTypicalSet_prob_ge [Fintype α]
   have htot := tupleSetProb_compl_add_self q n (generalTypicalSet q H ε n)
   linarith
 
-/-- For any `ε > 0`, `E_Y` eventually has probability at least `1 - ε` (`\label{ey_prob}`). -/
+/-- For any `ε > 0`, `E_Y` eventually has probability at least `1 - ε`
+(`msast_prob_bds_str.tex:247`). -/
 theorem eventually_typicalSetY_prob_ge [Fintype X] [Fintype Y]
     (p : ℕ → PMF (X × Y)) {ε₁ ε₂ H_XY H_Y ε : ℝ}
     (hε₁ : 0 < ε₁) (hprob : HasUniformProbBounds p ε₁ ε₂)
@@ -826,7 +829,7 @@ theorem typicalSetXY_inter_typicalSetY_prob_ge [Fintype X] [Fintype Y]
   linarith
 
 /-- For any `ε > 0`, `{(U, V) ∈ E_{XY} ∧ V ∈ E_Y}` eventually has probability `≥ 1 - 2ε`
-(`\label{e_tot_est2}`). -/
+(`msast_prob_bds_str.tex:257`). -/
 theorem eventually_typicalSetXY_inter_typicalSetY_prob_ge [Fintype X] [Fintype Y]
     (p : ℕ → PMF (X × Y)) {ε₁ ε₂ H_XY H_Y ε : ℝ}
     (hε₁ : 0 < ε₁) (hprob : HasUniformProbBounds p ε₁ ε₂)
@@ -842,7 +845,7 @@ theorem eventually_typicalSetXY_inter_typicalSetY_prob_ge [Fintype X] [Fintype Y
 private lemma mul_rpow_neg_cancel (a : ℝ) : (2 : ℝ) ^ (-a) * (2 : ℝ) ^ a = 1 := by
   rw [← Real.rpow_add zero_lt_two, neg_add_cancel, Real.rpow_zero]
 
-/-- Upper bound `#E_Y ≤ 2^{n(H_Y + ε)}` (`\label{ey_size_est}`). -/
+/-- Upper bound `#E_Y ≤ 2^{n(H_Y + ε)}` (`msast_prob_bds_str.tex:265`). -/
 theorem card_typicalSetY_le [Finite Y] (p : ℕ → PMF (X × Y)) (H_Y ε : ℝ) (n : ℕ) :
     (Nat.card (typicalSetY p H_Y ε n) : ℝ) ≤ (2 : ℝ) ^ ((n : ℝ) * (H_Y + ε)) := by
   cases nonempty_fintype Y
@@ -863,7 +866,7 @@ theorem card_typicalSetY_le [Finite Y] (p : ℕ → PMF (X × Y)) (H_Y ε : ℝ)
     simpa [neg_mul] using mul_rpow_neg_cancel ((n : ℝ) * (H_Y + ε))
   rwa [mul_assoc, hcancel, mul_one, one_mul] at hmul
 
-/-- Lower bound `(1 - ε) * 2^{n(H_Y - ε)} ≤ #E_Y` (`\label{ey_size_est}`). -/
+/-- Lower bound `(1 - ε) * 2^{n(H_Y - ε)} ≤ #E_Y` (`msast_prob_bds_str.tex:265`). -/
 theorem le_card_typicalSetY [Fintype Y]
     (p : ℕ → PMF (X × Y)) {H_Y ε : ℝ} {n : ℕ}
     (hprob : 1 - ε ≤ secondTupleSetProb p n (typicalSetY p H_Y ε n)) :
@@ -881,7 +884,7 @@ theorem le_card_typicalSetY [Fintype Y]
     simpa [neg_mul] using mul_rpow_neg_cancel ((n : ℝ) * (H_Y - ε))
   rwa [mul_assoc, hcancel, mul_one] at hmul
 
-/-- Upper bound `#E_{XY} ≤ 2^{n(H_{XY} + ε)}` (`\label{exy_size_est}`). -/
+/-- Upper bound `#E_{XY} ≤ 2^{n(H_{XY} + ε)}` (`msast_prob_bds_str.tex:269`). -/
 theorem card_typicalSetXY_le [Finite X] [Finite Y]
     (p : ℕ → PMF (X × Y)) (H_XY ε : ℝ) (n : ℕ) :
     (Nat.card (typicalSetXY p H_XY ε n) : ℝ) ≤ (2 : ℝ) ^ ((n : ℝ) * (H_XY + ε)) := by
@@ -903,7 +906,7 @@ theorem card_typicalSetXY_le [Finite X] [Finite Y]
     simpa [neg_mul] using mul_rpow_neg_cancel ((n : ℝ) * (H_XY + ε))
   rwa [mul_assoc, hcancel, mul_one, one_mul] at hmul
 
-/-- Lower bound `(1 - ε) * 2^{n(H_{XY} - ε)} ≤ #E_{XY}` (`\label{exy_size_est}`). -/
+/-- Lower bound `(1 - ε) * 2^{n(H_{XY} - ε)} ≤ #E_{XY}` (`msast_prob_bds_str.tex:269`). -/
 theorem le_card_typicalSetXY [Fintype X] [Fintype Y]
     (p : ℕ → PMF (X × Y)) {H_XY ε : ℝ} {n : ℕ}
     (hprob : 1 - ε ≤ jointTupleSetProb p n (typicalSetXY p H_XY ε n)) :

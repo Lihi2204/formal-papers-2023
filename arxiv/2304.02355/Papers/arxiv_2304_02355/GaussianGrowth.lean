@@ -42,24 +42,32 @@ Tatarenko and Kamgarpour (`arXiv:2304.02355v2`).
 * `Papers.arxiv_2304_02355.exists_bound_integral_exp_tail_stdGaussian`: uniform expectation and
   exponentially decaying tail bounds on `{z | 1 ≤ ‖σ • z‖}` for
   `‖z‖ ^ p * Real.exp (C * ‖μ + σ • z‖ ^ α)`.
-* `Papers.arxiv_2304_02355.aux_bounded_sigma` and `Papers.arxiv_2304_02355.aux_tendsto_zero`:
-  uniform bounds on `∫ z, f (μ + θ • σ • z) ∂(stdGaussian E)` for nonnegative continuous
-  `O(exp (‖x‖ ^ α))` functions (`α < 2`) over compact `A`.
+* `Papers.arxiv_2304_02355.aux_bounded_sigma`, `Papers.arxiv_2304_02355.aux_tendsto_zero`,
+  `Papers.arxiv_2304_02355.aux_tendsto_zero_uniform_dim`, and
+  `Papers.arxiv_2304_02355.aux_tendsto_zero_uniform_jointAction`: uniform and
+  dimension-independent bounds on `∫ z, f (μ + θ • σ • z) ∂(stdGaussian E)` for nonnegative
+  continuous `O(exp (‖x‖ ^ α))` functions (`α < 2`) over compact `A`.
 * `Papers.arxiv_2304_02355.integral_indicator_norm_le_linear_eq_zero`: vanishing of the integral
   of any linear functional over a centered ball under `stdGaussian E`.
 
 ## Source correspondence
 
-* `ECC2024_Arxiv.tex` (`arXiv:2304.02355v2`), Appendix A
-  (`\label{lem:aux}`, lines 673–677): `Papers.arxiv_2304_02355.aux_bounded_sigma` and
-  `Papers.arxiv_2304_02355.aux_tendsto_zero`.
+* `ECC2024_Arxiv.tex` (`arXiv:2304.02355v2`), Appendix A, Lemma 3 (lines 673–679):
+  `Papers.arxiv_2304_02355.aux_bounded_sigma`,
+  `Papers.arxiv_2304_02355.aux_tendsto_zero`,
+  `Papers.arxiv_2304_02355.aux_tendsto_zero_uniform_dim`, and
+  `Papers.arxiv_2304_02355.aux_tendsto_zero_uniform_jointAction`.
 
 ## Formalization notes
 
-None.
+- Appendix A Lemma 3 (`ECC2024_Arxiv.tex:678`) remarks that when $\sigma_t \to 0$, the asymptotic
+  bound $c > 0$ is independent of $d$ and $N$. `aux_tendsto_zero` holds for any fixed space `E`,
+  while `aux_tendsto_zero_uniform_dim` and `aux_tendsto_zero_uniform_jointAction` formalize the
+  dimension-independent quantifier order (`∃ c > 0` before `∀ N d` / `∀ E`) whenever the growth
+  parameters `(K, α, R_A)` do not depend on dimension.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Filter Asymptotics ProbabilityTheory
 open scoped BigOperators RealInnerProductSpace Topology
@@ -681,6 +689,186 @@ theorem aux_tendsto_zero {f : E → ℝ} (hf_cont : Continuous f) (hf_nonneg : �
   filter_upwards [hev] with t ht μ hμ θ hθ
   exact hC (σ t) ⟨hσ_pos t, ht⟩ μ hμ θ hθ
 
+end GaussianGrowth
+
+section UniformDimGaussianGrowth
+
+/-- Dimension-independent form of Appendix A Lemma 3 (`ECC2024_Arxiv.tex:678`): given uniform
+sub-quadratic exponential growth constants `K ≥ 0`, `0 ≤ α < 2`, and a uniform radius bound
+`R_A ≥ 0`, there exists `c > 0` depending **only** on `(K, α, R_A)`—independent of the ambient
+finite-dimensional real inner product space `E` (and hence of `N` and `d`), of `f`, and of
+`A`—such that for any nonnegative continuous `f : E → ℝ` with
+`∀ x, f x ≤ K * Real.exp (‖x‖ ^ α)`, any `A ⊆ Metric.closedBall (0 : E) R_A`, and any positive
+sequence `σ t → 0`, eventually `∫ z, f (μ + θ • σ t • z) ∂(stdGaussian E) ≤ c` uniformly over
+`μ ∈ A` and `θ ∈ [0, 1]`. -/
+theorem aux_tendsto_zero_uniform_dim.{u}
+    {K α R_A : ℝ} (hK : 0 ≤ K) (hα0 : 0 ≤ α) (hα2 : α < 2) (_hR_A : 0 ≤ R_A) :
+    ∃ c > 0, ∀ {E : Type u} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+      [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+      {f : E → ℝ}, Continuous f → (∀ x, 0 ≤ f x) →
+      (∀ x, f x ≤ K * Real.exp (‖x‖ ^ α)) →
+      ∀ {A : Set E}, A ⊆ Metric.closedBall (0 : E) R_A →
+      ∀ {σ : ℕ → ℝ}, (∀ t, 0 < σ t) → Tendsto σ atTop (𝓝 0) →
+      ∀ᶠ t in atTop, ∀ μ ∈ A, ∀ θ ∈ Set.Icc (0 : ℝ) 1,
+        ∫ z, f (μ + θ • σ t • z) ∂(stdGaussian E) ≤ c := by
+  let c : ℝ := K * Real.exp ((R_A + 1) ^ α) + 1
+  refine ⟨c, by positivity, fun {E} _ _ _ _ _ {f} hf_cont hf_nonneg hf_le {A} hA_sub
+      {σ} hσ_pos hσ_tendsto ↦ ?_⟩
+  obtain ⟨K₀, _, hK₀⟩ :=
+    exists_nonneg_mul_rpow_le_add_mul_sq (C := (1 : ℝ)) zero_le_one hα0 hα2
+      (by norm_num : (0 : ℝ) < 1 / 8)
+  let K₁ : ℝ := K₀ + R_A ^ 2 / 4
+  let A₀ : ℝ := K * Real.exp K₁
+  have hint_quarter :
+      Integrable (fun z : E ↦ Real.exp ((1 / 4 : ℝ) * ‖z‖ ^ 2)) (stdGaussian E) :=
+    integrable_exp_mul_norm_sq_stdGaussian (by norm_num)
+  have hint_three_eighths :
+      Integrable (fun z : E ↦ Real.exp ((3 / 8 : ℝ) * ‖z‖ ^ 2)) (stdGaussian E) :=
+    integrable_exp_mul_norm_sq_stdGaussian (by norm_num)
+  let M_tail : ℝ := A₀ * ∫ z : E, Real.exp ((3 / 8 : ℝ) * ‖z‖ ^ 2) ∂(stdGaussian E)
+  have hM_tail_nn : 0 ≤ M_tail :=
+    mul_nonneg (by positivity) (integral_nonneg fun _ ↦ (Real.exp_pos _).le)
+  have h_exp_tendsto :
+      Tendsto (fun t : ℕ ↦ M_tail * Real.exp (-(1 / (8 * σ t ^ 2)))) atTop (𝓝 0) := by
+    have h_inv_sq : Tendsto (fun t : ℕ ↦ -(1 / (8 * σ t ^ 2))) atTop atBot := by
+      have h_sq_zero : Tendsto (fun t : ℕ ↦ 8 * σ t ^ 2) atTop (𝓝[>] 0) := by
+        rw [tendsto_nhdsWithin_iff]
+        refine ⟨by simpa using (hσ_tendsto.pow 2).const_mul 8,
+          Eventually.of_forall fun t ↦ mul_pos (by norm_num) (sq_pos_of_pos (hσ_pos t))⟩
+      exact (Filter.tendsto_neg_atTop_atBot.comp (tendsto_inv_nhdsGT_zero.comp h_sq_zero)).congr
+        fun t ↦ by simp [one_div]
+    simpa using (Real.tendsto_exp_atBot.comp h_inv_sq).const_mul M_tail
+  have hev_le1 : ∀ᶠ t in atTop, σ t ≤ 1 := hσ_tendsto.eventually (Iic_mem_nhds one_pos)
+  have hev_tail : ∀ᶠ t in atTop, M_tail * Real.exp (-(1 / (8 * σ t ^ 2))) ≤ 1 :=
+    h_exp_tendsto.eventually (Iic_mem_nhds one_pos)
+  filter_upwards [hev_le1, hev_tail] with t ht_le1 ht_tail μ hμ θ hθ
+  have hμ_norm : ‖μ‖ ≤ R_A := by
+    simpa [Metric.mem_closedBall, dist_zero_right] using hA_sub hμ
+  have h_pt_dom (z : E) : f (μ + θ • σ t • z) ≤ A₀ * Real.exp ((1 / 4 : ℝ) * ‖z‖ ^ 2) := by
+    have htri : ‖μ + θ • σ t • z‖ ≤ R_A + ‖z‖ := by
+      have hmul : θ * (σ t * ‖z‖) ≤ 1 * ‖z‖ :=
+        mul_le_mul hθ.2 (mul_le_of_le_one_left (norm_nonneg z) ht_le1)
+          (mul_nonneg (hσ_pos t).le (norm_nonneg z)) zero_le_one
+      calc ‖μ + θ • σ t • z‖
+          ≤ ‖μ‖ + ‖θ • σ t • z‖ := norm_add_le _ _
+        _ = ‖μ‖ + |θ| * (|σ t| * ‖z‖) := by
+            rw [norm_smul, norm_smul, Real.norm_eq_abs, Real.norm_eq_abs]
+        _ = ‖μ‖ + θ * (σ t * ‖z‖) := by rw [abs_of_nonneg hθ.1, abs_of_pos (hσ_pos t)]
+        _ ≤ R_A + 1 * ‖z‖ := add_le_add hμ_norm hmul
+        _ = R_A + ‖z‖ := by ring
+    have hsq : ‖μ + θ • σ t • z‖ ^ 2 ≤ 2 * R_A ^ 2 + 2 * ‖z‖ ^ 2 := by
+      have h1 : ‖μ + θ • σ t • z‖ ^ 2 ≤ (R_A + ‖z‖) ^ 2 :=
+        pow_le_pow_left₀ (norm_nonneg _) htri 2
+      nlinarith [sq_nonneg (R_A - ‖z‖)]
+    have hexp : ‖μ + θ • σ t • z‖ ^ α ≤ K₁ + (1 / 4 : ℝ) * ‖z‖ ^ 2 := by
+      have hk := hK₀ ‖μ + θ • σ t • z‖ (norm_nonneg _)
+      rw [one_mul] at hk
+      calc ‖μ + θ • σ t • z‖ ^ α
+          ≤ K₀ + (1 / 8 : ℝ) * ‖μ + θ • σ t • z‖ ^ 2 := hk
+        _ ≤ K₀ + (1 / 8 : ℝ) * (2 * R_A ^ 2 + 2 * ‖z‖ ^ 2) := by gcongr
+        _ = K₁ + (1 / 4 : ℝ) * ‖z‖ ^ 2 := by dsimp [K₁]; ring
+    calc f (μ + θ • σ t • z)
+        ≤ K * Real.exp (‖μ + θ • σ t • z‖ ^ α) := hf_le _
+      _ ≤ K * Real.exp (K₁ + (1 / 4 : ℝ) * ‖z‖ ^ 2) :=
+          mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr hexp) hK
+      _ = A₀ * Real.exp ((1 / 4 : ℝ) * ‖z‖ ^ 2) := by
+          rw [Real.exp_add]; dsimp [A₀]; ring
+  have hint_f : Integrable (fun z : E ↦ f (μ + θ • σ t • z)) (stdGaussian E) := by
+    refine (hint_quarter.const_mul A₀).mono' (by fun_prop) (.of_forall fun z ↦ ?_)
+    rw [Real.norm_eq_abs, abs_of_nonneg (hf_nonneg _)]
+    exact h_pt_dom z
+  let S : Set E := {z : E | 1 ≤ ‖σ t • z‖}
+  have hS : MeasurableSet S := measurableSet_le measurable_const (by fun_prop)
+  have h_split := integral_add_compl hS hint_f
+  have h_in : ∫ z in Sᶜ, f (μ + θ • σ t • z) ∂(stdGaussian E) ≤ K * Real.exp ((R_A + 1) ^ α) := by
+    have hconst_int : Integrable (fun _ : E ↦ K * Real.exp ((R_A + 1) ^ α)) (stdGaussian E) :=
+      integrable_const _
+    calc ∫ z in Sᶜ, f (μ + θ • σ t • z) ∂(stdGaussian E)
+        ≤ ∫ _ in Sᶜ, K * Real.exp ((R_A + 1) ^ α) ∂(stdGaussian E) := by
+          refine setIntegral_mono_on hint_f.integrableOn hconst_int.integrableOn hS.compl
+            fun z hz ↦ ?_
+          simp only [S, Set.mem_compl_iff, Set.mem_ofPred_eq, not_le] at hz
+          have hnorm_in : ‖μ + θ • σ t • z‖ ≤ R_A + 1 := by
+            have hmul : θ * ‖σ t • z‖ ≤ 1 * 1 := mul_le_mul hθ.2 hz.le (norm_nonneg _) zero_le_one
+            calc ‖μ + θ • σ t • z‖
+                ≤ ‖μ‖ + ‖θ • σ t • z‖ := norm_add_le _ _
+              _ = ‖μ‖ + θ * ‖σ t • z‖ := by rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg hθ.1]
+              _ ≤ R_A + 1 * 1 := add_le_add hμ_norm hmul
+              _ = R_A + 1 := by ring
+          have hrpow : ‖μ + θ • σ t • z‖ ^ α ≤ (R_A + 1) ^ α :=
+            Real.rpow_le_rpow (norm_nonneg _) hnorm_in hα0
+          exact (hf_le _).trans (mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr hrpow) hK)
+      _ = (stdGaussian E).real Sᶜ * (K * Real.exp ((R_A + 1) ^ α)) := by
+          rw [setIntegral_const, smul_eq_mul]
+      _ ≤ 1 * (K * Real.exp ((R_A + 1) ^ α)) := by
+          gcongr
+          exact measureReal_le_one
+      _ = K * Real.exp ((R_A + 1) ^ α) := one_mul _
+  have h_out : ∫ z in S, f (μ + θ • σ t • z) ∂(stdGaussian E) ≤
+      M_tail * Real.exp (-(1 / (8 * σ t ^ 2))) := by
+    have hdom_tail : Integrable
+        (fun z : E ↦ A₀ * Real.exp ((3 / 8 : ℝ) * ‖z‖ ^ 2) * Real.exp (-(1 / (8 * σ t ^ 2))))
+        (stdGaussian E) :=
+      (hint_three_eighths.const_mul A₀).mul_const _
+    calc ∫ z in S, f (μ + θ • σ t • z) ∂(stdGaussian E)
+        ≤ ∫ z in S, A₀ * Real.exp ((3 / 8 : ℝ) * ‖z‖ ^ 2) * Real.exp (-(1 / (8 * σ t ^ 2)))
+            ∂(stdGaussian E) := by
+          refine setIntegral_mono_on hint_f.integrableOn hdom_tail.integrableOn hS fun z hz ↦ ?_
+          rw [Set.mem_ofPred_eq, norm_smul, Real.norm_eq_abs, abs_of_pos (hσ_pos t)] at hz
+          have hsq : 1 / σ t ^ 2 ≤ ‖z‖ ^ 2 := by
+            rw [div_le_iff₀ (sq_pos_of_pos (hσ_pos t))]
+            have hsq' : (1 : ℝ) ^ 2 ≤ (σ t * ‖z‖) ^ 2 := pow_le_pow_left₀ zero_le_one hz 2
+            nlinarith
+          have hexp_tail : (1 : ℝ) ≤ Real.exp ((1 / 8 : ℝ) * ‖z‖ ^ 2 - 1 / (8 * σ t ^ 2)) := by
+            refine Real.one_le_exp ?_
+            have h8 : 1 / (8 * σ t ^ 2) ≤ (1 / 8 : ℝ) * ‖z‖ ^ 2 := by
+              calc 1 / (8 * σ t ^ 2)
+                  = (1 / 8 : ℝ) * (1 / σ t ^ 2) := by ring
+                _ ≤ (1 / 8 : ℝ) * ‖z‖ ^ 2 := by gcongr
+            linarith
+          calc f (μ + θ • σ t • z)
+              ≤ A₀ * Real.exp ((1 / 4 : ℝ) * ‖z‖ ^ 2) := h_pt_dom z
+            _ ≤ (A₀ * Real.exp ((1 / 4 : ℝ) * ‖z‖ ^ 2)) *
+                  Real.exp ((1 / 8 : ℝ) * ‖z‖ ^ 2 - 1 / (8 * σ t ^ 2)) :=
+                le_mul_of_one_le_right (by positivity) hexp_tail
+            _ = A₀ * Real.exp ((3 / 8 : ℝ) * ‖z‖ ^ 2) * Real.exp (-(1 / (8 * σ t ^ 2))) := by
+                rw [mul_assoc, ← Real.exp_add,
+                  show (1 / 4 : ℝ) * ‖z‖ ^ 2 + ((1 / 8 : ℝ) * ‖z‖ ^ 2 - 1 / (8 * σ t ^ 2)) =
+                    (3 / 8 : ℝ) * ‖z‖ ^ 2 + -(1 / (8 * σ t ^ 2)) by ring,
+                  Real.exp_add]
+                ring
+      _ ≤ ∫ z : E, A₀ * Real.exp ((3 / 8 : ℝ) * ‖z‖ ^ 2) * Real.exp (-(1 / (8 * σ t ^ 2)))
+            ∂(stdGaussian E) :=
+          setIntegral_le_integral hdom_tail (.of_forall fun _ ↦ by positivity)
+      _ = M_tail * Real.exp (-(1 / (8 * σ t ^ 2))) := by
+          rw [integral_mul_const, integral_const_mul]
+  linarith [h_split, h_in, h_out, ht_tail]
+
+/-- Specialization of `aux_tendsto_zero_uniform_dim` to the game-theoretic product spaces
+`PiLp 2 (fun _ : Fin N ↦ EuclideanSpace ℝ (Fin d))`: the constant `c > 0` is explicitly quantified
+before `N` and `d`. -/
+theorem aux_tendsto_zero_uniform_jointAction
+    {K α R_A : ℝ} (hK : 0 ≤ K) (hα0 : 0 ≤ α) (hα2 : α < 2) (hR_A : 0 ≤ R_A) :
+    ∃ c > 0, ∀ (N d : ℕ)
+      {f : PiLp 2 (fun _ : Fin N ↦ EuclideanSpace ℝ (Fin d)) → ℝ},
+      Continuous f → (∀ x, 0 ≤ f x) → (∀ x, f x ≤ K * Real.exp (‖x‖ ^ α)) →
+      ∀ {A : Set (PiLp 2 (fun _ : Fin N ↦ EuclideanSpace ℝ (Fin d)))},
+      A ⊆ Metric.closedBall 0 R_A →
+      ∀ {σ : ℕ → ℝ}, (∀ t, 0 < σ t) → Tendsto σ atTop (𝓝 0) →
+      ∀ᶠ t in atTop, ∀ μ ∈ A, ∀ θ ∈ Set.Icc (0 : ℝ) 1,
+        ∫ z, f (μ + θ • σ t • z)
+          ∂(stdGaussian (PiLp 2 (fun _ : Fin N ↦ EuclideanSpace ℝ (Fin d)))) ≤ c := by
+  obtain ⟨c, hc_pos, hc⟩ := aux_tendsto_zero_uniform_dim hK hα0 hα2 hR_A
+  exact ⟨c, hc_pos, fun N d {f} hf_cont hf_nn hf_le {A} hA_sub {σ} hσ_pos hσ_lim ↦
+    hc hf_cont hf_nn hf_le hA_sub hσ_pos hσ_lim⟩
+
+end UniformDimGaussianGrowth
+
+section GaussianGrowthTail
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+  [MeasurableSpace E] [BorelSpace E]
+
 /-- The integral of any linear functional `L : E →ₗ[ℝ] ℝ` over a centered closed ball
 `{z : E | ‖z‖ ≤ r}` against `stdGaussian E` is zero. -/
 theorem integral_indicator_norm_le_linear_eq_zero (L : E →ₗ[ℝ] ℝ) (r : ℝ) :
@@ -701,6 +889,6 @@ theorem integral_indicator_norm_le_linear_eq_zero (L : E →ₗ[ℝ] ℝ) (r : �
     ⟨IsGaussian.map_neg_eq_self (stdGaussian E) integral_id_stdGaussian⟩
   exact MeasureTheory.integral_eq_zero_of_odd hodd
 
-end GaussianGrowth
+end GaussianGrowthTail
 
 end Papers.arxiv_2304_02355

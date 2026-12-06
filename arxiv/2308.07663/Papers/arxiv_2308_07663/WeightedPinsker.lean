@@ -62,18 +62,17 @@ Klebanov, Nikolas Nüsken, and Péter Koltai) under standard Lean axioms:
 
 ## Source correspondence
 
-- Definition 15 (`\label{def:balancedness}`, `bibliography.tex`, lines 1040–1060):
+- Definition 15 (`bibliography.tex`, lines 1040–1060):
   `vecBalancedness`, `qBalancedness`, `one_div_card_le_vecBalancedness`, `vecBalancedness_le_one`,
   `inf_le_qBalancedness`, `qBalancedness_le_one`.
 - Remark 16 (`bibliography.tex`, lines 1062–1064): `qBalancedness_uniform_eq_vecBalancedness`.
-- Remark 18(b) (`\label{rem:Frob_DBMR_bound}`, `bibliography.tex`, lines 1176–1204):
+- Remark 18(b) (`bibliography.tex`, lines 1176–1204):
   `card_mul_inf_mul_vecBalancedness_le_qBalancedness`.
-- Equation (40) (`\label{equ:ell_1_Pinsker}`, `bibliography.tex`, line 1990):
+- Equation (40) (`bibliography.tex`, line 1990):
   `ofReal_l1Norm_sub_sq_le_two_mul_discreteKLDivENNReal`,
   `l1Norm_sub_sq_le_two_mul_discreteKLDiv`.
-- Lemma 25 (`\label{lemma:technical_inequality_log_Taylor}`, `bibliography.tex`, lines 2003–2025):
-  `log_one_add_le_cubic`.
-- Proposition 26 (`\label{prop:l2_Pinsker}`, `bibliography.tex`, lines 2029–2122):
+- Lemma 25 (`bibliography.tex`, lines 2003–2025): `log_one_add_le_cubic`.
+- Proposition 26 (`bibliography.tex`, lines 2029–2122):
   `pinskerAlpha` and the eight $\ell^2$ / weighted $\ell^2$ Pinsker theorems.
 
 ## Formalization Notes

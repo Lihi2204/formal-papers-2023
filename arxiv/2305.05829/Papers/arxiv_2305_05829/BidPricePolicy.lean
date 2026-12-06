@@ -1164,4 +1164,7 @@ theorem exists_nondegenerate_approxRatio_witness :
 
 end CompetitiveRatio
 
+attribute [nolint defsWithUnderscore]
+  bidPrice bidThreshold bidPricePolicy hatBeta hatTheta basisPsi
+
 end Papers.arxiv_2305_05829

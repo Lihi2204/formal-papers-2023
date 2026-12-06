@@ -23,7 +23,8 @@ standard Lean axioms.
 ## Main declarations
 * `execSet`, `execSet_eq_execSeq_of_isCanonicalSeq`, `execSet_eq_some_iff`,
   `execSet_image_inv_of_execSet_eq_some`, `execSet_eq_bind_of_isInitialSegment`.
-* `updateDetector`, `updateDetectorFintype`, `isCanonicalSet_updateDetector`,
+* `IsCanonicalCmdSet`, `updateDetectorSet`, `isCanonicalCmdSet_updateDetectorSet`,
+  `updateDetector`, `updateDetectorFintype`, `isCanonicalSet_updateDetector`,
   `setApplicable_updateDetector`, `execSet_updateDetector`,
   `eq_updateDetector_of_execSet_eq_some`.
 * `cmdsOnNode`, `netCmdOnNode`, `canonizeSet`, `canonizeSet_eq_updateDetector_of_execSeq_eq_some`,
@@ -36,13 +37,20 @@ standard Lean axioms.
   `checkRefluentCond_iff_nodeIndexFinset`.
 
 ## Source correspondence
-* `\label{sec:defs}` (819–846), `\label{thm:basic}` part c (792–795), `\label{alg:canonize}`
-  (1409–1462), `\label{thm:state-based}` (Theorem 5, 921–929), `\label{claim:2}` (Claim 6,
-  1609–1641), `\label{prop:refluent}` (Proposition 7, 1643–1661), `\label{claim:forward}`
-  (Claim 8, 1663–1674), and `\label{claim:check-refluent}` (Theorem 9, 1679–1742).
+* Section 2.4 (lines 819–846), Theorem 4 part c (lines 792–795), Algorithm 4 / Code 4
+  (lines 1409–1462), Theorem 6 (`synchronizing-v2.tex`, lines 921–929), Claim 10
+  (lines 1609–1641), Proposition 11 (lines 1643–1661), Claim 12 (lines 1663–1674), and
+  Theorem 13 (lines 1679–1742).
 
 ## Formalization Notes
-None.
+* Theorem 6 (`synchronizing-v2.tex`, lines 921–929): on an arbitrary (possibly infinite)
+  `ForestNamespace N`, two filesystems `Φ` and `Ψ` may differ at infinitely many nodes. The
+  unrestricted set-valued detector `updateDetectorSet Φ Ψ : Set (Cmd N C)` satisfies
+  `IsCanonicalCmdSet` unconditionally (`isCanonicalCmdSet_updateDetectorSet`). Packaging the
+  commands as a `Finset (Cmd N C)` for finite-sequence execution (`execSet`) requires the sharp
+  hypothesis `hfin : {n : N | Φ n ≠ Ψ n}.Finite` (`updateDetector`), which is necessary for any
+  `Finset` execution (`finite_diff_of_execSet_eq_some`) and automatic on finite namespaces
+  (`updateDetectorFintype`).
 -/
 
 public section
@@ -166,6 +174,156 @@ end ExecSet
 section UpdateDetector
 variable {N C : Type*} [ForestNamespace N]
 
+/-- Unrestricted (`Set`-level) canonical command-set predicate matching Definition 3 on arbitrary
+(possibly infinite) namespaces. -/
+def IsCanonicalCmdSet (A : Set (Cmd N C)) : Prop :=
+  (∀ σ ∈ A, ¬ σ.IsNull) ∧ (∀ ⦃σ τ : Cmd N C⦄, σ ∈ A → τ ∈ A → σ.node = τ.node → σ = τ) ∧
+    ∀ ⦃σ τ : Cmd N C⦄, σ ∈ A → τ ∈ A → σ.node ≠ τ.node → Comparable σ.node τ.node →
+      Relation.TransGen (fun a b ↦ a ∈ A ∧ b ∈ A ∧ ExecOrder a b) σ τ ∨
+        Relation.TransGen (fun a b ↦ a ∈ A ∧ b ∈ A ∧ ExecOrder a b) τ σ
+
+theorem isCanonicalCmdSet_iff {A : Set (Cmd N C)} :
+    IsCanonicalCmdSet A ↔
+      (∀ σ ∈ A, ¬ σ.IsNull) ∧ (∀ ⦃σ τ : Cmd N C⦄, σ ∈ A → τ ∈ A → σ.node = τ.node → σ = τ) ∧
+        ∀ ⦃σ τ : Cmd N C⦄, σ ∈ A → τ ∈ A → σ.node ≠ τ.node → Comparable σ.node τ.node →
+          Relation.TransGen (fun a b ↦ a ∈ A ∧ b ∈ A ∧ ExecOrder a b) σ τ ∨
+            Relation.TransGen (fun a b ↦ a ∈ A ∧ b ∈ A ∧ ExecOrder a b) τ σ := Iff.rfl
+
+theorem isCanonicalCmdSet_coe_iff {A : Finset (Cmd N C)} :
+    IsCanonicalCmdSet (A : Set (Cmd N C)) ↔ IsCanonicalSet A := by
+  simp only [IsCanonicalCmdSet, isCanonicalSet_iff, isExecConnected_iff, execChain_iff,
+    execPath_iff, Finset.mem_coe]
+
+/-- Unrestricted state-based update detector command set
+$A_{\Phi \to \Psi} = \{\langle n, \Phi(n), \Psi(n)\rangle \mid \Phi(n) \neq \Psi(n)\}$
+on an arbitrary (possibly infinite) namespace. -/
+def updateDetectorSet (Φ Ψ : Filesystem N C) : Set (Cmd N C) :=
+  {σ : Cmd N C | σ.input = Φ σ.node ∧ σ.output = Ψ σ.node ∧ Φ σ.node ≠ Ψ σ.node}
+
+theorem updateDetectorSet_def (Φ Ψ : Filesystem N C) :
+    updateDetectorSet Φ Ψ =
+      {σ : Cmd N C | σ.input = Φ σ.node ∧ σ.output = Ψ σ.node ∧ Φ σ.node ≠ Ψ σ.node} := by
+  unfold updateDetectorSet; rfl
+
+@[simp] theorem mem_updateDetectorSet_iff {Φ Ψ : Filesystem N C} {σ : Cmd N C} :
+    σ ∈ updateDetectorSet Φ Ψ ↔
+      σ.input = Φ σ.node ∧ σ.output = Ψ σ.node ∧ Φ σ.node ≠ Ψ σ.node := Iff.rfl
+
+private lemma updateDetectorSet_pair_of_parent {Φ Ψ : Filesystem N C} {p n : N}
+    (hp : ForestNamespace.parent n = some p) (hpm : Φ p ≠ Ψ p) (hnm : Φ n ≠ Ψ n) :
+    (IsConstructorPair ⟨p, Φ p, Ψ p⟩ ⟨n, Φ n, Ψ n⟩ ∧ Φ n = .empty) ∨
+      (IsDestructorPair ⟨n, Φ n, Ψ n⟩ ⟨p, Φ p, Ψ p⟩ ∧ Ψ n = .empty) := by
+  by_cases hn_emp : Φ n = .empty
+  · have hΨn : Ψ n ≠ .empty := fun h ↦ hnm (hn_emp.trans h.symm)
+    have hΨp : Ψ p = .dir := Ψ.parent_eq_dir_of_ne_empty hp hΨn
+    exact Or.inl ⟨isConstructorPair_iff.mpr
+      ⟨hp, fun h ↦ hpm (h.trans hΨp.symm), hΨp, hn_emp, hΨn⟩, hn_emp⟩
+  · have hΦp : Φ p = .dir := Φ.parent_eq_dir_of_ne_empty hp hn_emp
+    have hΨp : Ψ p ≠ .dir := fun h ↦ hpm (hΦp.trans h.symm)
+    have hΨn := Ψ.descendant_eq_empty_of_ne_dir (isProperAncestor_of_parent_eq_some hp) hΨp
+    exact Or.inr ⟨isDestructorPair_iff.mpr ⟨hp, hn_emp, hΨn, hΦp, hΨp⟩, hΨn⟩
+
+private lemma updateDetectorSet_chain_of_parentIter {Φ Ψ : Filesystem N C} :
+    ∀ k : ℕ, ∀ {m n : N}, parentIter (k + 1) n = some m → Φ m ≠ Ψ m → Φ n ≠ Ψ n →
+      Relation.TransGen
+        (fun a b : Cmd N C ↦ a ∈ updateDetectorSet Φ Ψ ∧
+          b ∈ updateDetectorSet Φ Ψ ∧ IsConstructorPair a b)
+        ⟨m, Φ m, Ψ m⟩ ⟨n, Φ n, Ψ n⟩ ∨
+      Relation.TransGen
+        (fun a b : Cmd N C ↦ a ∈ updateDetectorSet Φ Ψ ∧
+          b ∈ updateDetectorSet Φ Ψ ∧ IsDestructorPair a b)
+        ⟨n, Φ n, Ψ n⟩ ⟨m, Φ m, Ψ m⟩ := by
+  intro k
+  induction k with
+  | zero =>
+    intro m n hiter hm hn
+    rw [parentIter_one] at hiter
+    have hmemM : (⟨m, Φ m, Ψ m⟩ : Cmd N C) ∈ updateDetectorSet Φ Ψ := ⟨rfl, rfl, hm⟩
+    have hmemN : (⟨n, Φ n, Ψ n⟩ : Cmd N C) ∈ updateDetectorSet Φ Ψ := ⟨rfl, rfl, hn⟩
+    rcases updateDetectorSet_pair_of_parent hiter hm hn with ⟨hc, _⟩ | ⟨hd, _⟩
+    · exact Or.inl (Relation.TransGen.single ⟨hmemM, hmemN, hc⟩)
+    · exact Or.inr (Relation.TransGen.single ⟨hmemN, hmemM, hd⟩)
+  | succ k ih =>
+    intro m n hiter hm hn
+    rw [parentIter_succ_apply] at hiter
+    cases hp : ForestNamespace.parent n with
+    | none => simp [hp] at hiter
+    | some p =>
+      rw [hp, Option.bind_some] at hiter
+      have hpm : Φ p ≠ Ψ p := by
+        intro hpeq
+        have hmp : IsProperAncestor m p :=
+          isProperAncestor_iff.mpr ⟨k + 1, Nat.zero_lt_succ k, hiter⟩
+        by_cases hpdir : Φ p = .dir
+        · exact hm ((Φ.ancestor_eq_dir_of_ne_empty hmp (by simp [hpdir])).trans
+            (Ψ.ancestor_eq_dir_of_ne_empty hmp (by simp [← hpeq, hpdir])).symm)
+        · have hpn := isProperAncestor_of_parent_eq_some hp
+          exact hn ((Φ.descendant_eq_empty_of_ne_dir hpn hpdir).trans
+            (Ψ.descendant_eq_empty_of_ne_dir hpn (hpeq ▸ hpdir)).symm)
+      have hmemP : (⟨p, Φ p, Ψ p⟩ : Cmd N C) ∈ updateDetectorSet Φ Ψ := ⟨rfl, rfl, hpm⟩
+      have hmemN : (⟨n, Φ n, Ψ n⟩ : Cmd N C) ∈ updateDetectorSet Φ Ψ := ⟨rfl, rfl, hn⟩
+      rcases ih hiter hm hpm with hcons | hdest
+      · have hp_emp : Φ p = .empty := by
+          cases hcons with
+          | single hs => exact (isConstructorPair_iff.mp hs.2.2).2.2.2.1
+          | tail _ hs => exact (isConstructorPair_iff.mp hs.2.2).2.2.2.1
+        rcases updateDetectorSet_pair_of_parent hp hpm hn with ⟨hc, _⟩ | ⟨hd, _⟩
+        · exact Or.inl (hcons.tail ⟨hmemP, hmemN, hc⟩)
+        · have hdir : Φ p = .dir := (isDestructorPair_iff.mp hd).2.2.2.1
+          exact absurd (hp_emp.symm.trans hdir) (by simp)
+      · have hΨp_emp : Ψ p = .empty := by
+          cases hdest using Relation.TransGen.head_induction_on with
+          | single hs => exact (isDestructorPair_iff.mp hs.2.2).2.2.1
+          | head hs _ => exact (isDestructorPair_iff.mp hs.2.2).2.2.1
+        rcases updateDetectorSet_pair_of_parent hp hpm hn with ⟨hc, _⟩ | ⟨hd, _⟩
+        · have hdir : Ψ p = .dir := (isConstructorPair_iff.mp hc).2.2.1
+          exact absurd (hΨp_emp.symm.trans hdir) (by simp)
+        · exact Or.inr (Relation.TransGen.head ⟨hmemN, hmemP, hd⟩ hdest)
+
+private lemma transGen_lift_execOrder {Φ Ψ : Filesystem N C}
+    {r : Cmd N C → Cmd N C → Prop} (hr : ∀ a b, r a b → ExecOrder a b) {x y : Cmd N C}
+    (h : Relation.TransGen (fun a b ↦ a ∈ updateDetectorSet Φ Ψ ∧
+      b ∈ updateDetectorSet Φ Ψ ∧ r a b) x y) :
+    Relation.TransGen (fun a b ↦ a ∈ updateDetectorSet Φ Ψ ∧
+      b ∈ updateDetectorSet Φ Ψ ∧ ExecOrder a b) x y := by
+  induction h with
+  | single h1 => exact .single ⟨h1.1, h1.2.1, hr _ _ h1.2.2⟩
+  | tail _ h1 ih => exact ih.tail ⟨h1.1, h1.2.1, hr _ _ h1.2.2⟩
+
+/-- The unrestricted state-based update detector set `updateDetectorSet Φ Ψ` is canonical on any
+(possibly infinite) `ForestNamespace`. -/
+theorem isCanonicalCmdSet_updateDetectorSet (Φ Ψ : Filesystem N C) :
+    IsCanonicalCmdSet (updateDetectorSet Φ Ψ) := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro σ hσ; rcases hσ with ⟨hin, hout, hne⟩; rwa [Cmd.isNull_iff, hin, hout]
+  · intro σ τ hσ hτ hn
+    exact Cmd.ext hn (hσ.1.trans (hn ▸ hτ.1.symm)) (hσ.2.1.trans (hn ▸ hτ.2.1.symm))
+  · intro σ τ hσ hτ hne hcomp
+    have helper : ∀ {a b : Cmd N C}, a ∈ updateDetectorSet Φ Ψ → b ∈ updateDetectorSet Φ Ψ →
+        IsProperAncestor a.node b.node →
+        Relation.TransGen (fun x y ↦ x ∈ updateDetectorSet Φ Ψ ∧
+          y ∈ updateDetectorSet Φ Ψ ∧ ExecOrder x y) a b ∨
+        Relation.TransGen (fun x y ↦ x ∈ updateDetectorSet Φ Ψ ∧
+          y ∈ updateDetectorSet Φ Ψ ∧ ExecOrder x y) b a := by
+      intro a b ha hb hab
+      rcases isProperAncestor_iff.mp hab with ⟨i, hi, hiter⟩
+      obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hi
+      rw [Nat.add_comm 1 k] at hiter
+      have ha_eq : (⟨a.node, Φ a.node, Ψ a.node⟩ : Cmd N C) = a :=
+        Cmd.ext rfl ha.1.symm ha.2.1.symm
+      have hb_eq : (⟨b.node, Φ b.node, Ψ b.node⟩ : Cmd N C) = b :=
+        Cmd.ext rfl hb.1.symm hb.2.1.symm
+      rcases updateDetectorSet_chain_of_parentIter k hiter ha.2.2 hb.2.2 with hcons | hdest
+      · refine Or.inl (ha_eq ▸ hb_eq ▸
+          transGen_lift_execOrder (fun _ _ h ↦ execOrder_iff.mpr (Or.inr h)) hcons)
+      · refine Or.inr (ha_eq ▸ hb_eq ▸
+          transGen_lift_execOrder (fun _ _ h ↦ execOrder_iff.mpr (Or.inl h)) hdest)
+    rcases comparable_iff_isProperAncestor_or_eq_or_isProperAncestor.mp hcomp with
+      hσ_anc | heq | hτ_anc
+    · exact helper hσ hτ hσ_anc
+    · exact absurd heq hne
+    · exact (helper hτ hσ hτ_anc).symm
+
 /-- State-based update detector command set
 $A_{\Phi \to \Psi} = \{\langle n, \Phi(n), \Psi(n)\rangle \mid \Phi(n) \neq \Psi(n)\}$. -/
 noncomputable def updateDetector (Φ Ψ : Filesystem N C)
@@ -184,42 +342,16 @@ theorem updateDetector_def (Φ Ψ : Filesystem N C) (hfin : {n : N | Φ n ≠ Ψ
   exact ⟨fun ⟨_, hne, h⟩ ↦ h ▸ ⟨rfl, rfl, hne⟩,
     fun ⟨hin, hout, hne⟩ ↦ ⟨σ.node, hne, Cmd.ext rfl hin.symm hout.symm⟩⟩
 
+@[simp] theorem coe_updateDetector_eq (Φ Ψ : Filesystem N C)
+    (hfin : {n : N | Φ n ≠ Ψ n}.Finite) :
+    (updateDetector Φ Ψ hfin : Set (Cmd N C)) = updateDetectorSet Φ Ψ := by
+  ext σ; simp [mem_updateDetector_iff, mem_updateDetectorSet_iff]
+
 /-- The state-based update detector command set between any two filesystems is canonical. -/
 theorem isCanonicalSet_updateDetector (Φ Ψ : Filesystem N C)
     (hfin : {n : N | Φ n ≠ Ψ n}.Finite) : IsCanonicalSet (updateDetector Φ Ψ hfin) := by
-  refine isCanonicalSet_iff_parent_connected.mpr ⟨?_, ?_, ?_, ?_⟩
-  · intro σ hσ; rcases mem_updateDetector_iff.mp hσ with ⟨hin, hout, hne⟩
-    rwa [Cmd.isNull_iff, hin, hout]
-  · intro σ τ hσ hτ hn
-    rcases mem_updateDetector_iff.mp hσ with ⟨hσi, hσo, _⟩
-    rcases mem_updateDetector_iff.mp hτ with ⟨hτi, hτo, _⟩
-    exact Cmd.ext hn (hσi.trans (hn ▸ hτi.symm)) (hσo.trans (hn ▸ hτo.symm))
-  · intro σ τ p hσ hτ hστ hp
-    rcases mem_updateDetector_iff.mp hσ with ⟨_, _, hσne⟩
-    rcases mem_updateDetector_iff.mp hτ with ⟨_, _, hτne⟩
-    refine ⟨⟨p, Φ p, Ψ p⟩, mem_updateDetector_iff.mpr ⟨rfl, rfl, fun hpeq ↦ ?_⟩, rfl⟩
-    rcases isAncestor_iff_isProperAncestor_or_eq.mp
-        (isAncestor_parent_of_isProperAncestor hστ hp) with hσp | rfl
-    · by_cases hpdir : Φ p = .dir
-      · exact hσne ((Φ.ancestor_eq_dir_of_ne_empty hσp (by simp [hpdir])).trans
-          (Ψ.ancestor_eq_dir_of_ne_empty hσp (by simp [← hpeq, hpdir])).symm)
-      · have hpt := isProperAncestor_of_parent_eq_some hp
-        exact hτne ((Φ.descendant_eq_empty_of_ne_dir hpt hpdir).trans
-          (Ψ.descendant_eq_empty_of_ne_dir hpt (hpeq ▸ hpdir)).symm)
-    · exact hσne hpeq
-  · intro σ τ hσ hτ hp
-    rcases mem_updateDetector_iff.mp hσ with ⟨hσi, hσo, hσne⟩
-    rcases mem_updateDetector_iff.mp hτ with ⟨hτi, hτo, hτne⟩
-    by_cases hτemp : Φ τ.node = .empty
-    · have hΨτ : Ψ τ.node ≠ .empty := fun h ↦ hτne (hτemp.trans h.symm)
-      have hΨσ : Ψ σ.node = .dir := Ψ.parent_eq_dir_of_ne_empty hp hΨτ
-      exact Or.inl (execOrder_iff.mpr (Or.inr (isConstructorPair_iff.mpr
-        ⟨hp, hσi ▸ fun h ↦ hσne (h.trans hΨσ.symm), hσo.trans hΨσ, hτi.trans hτemp, hτo ▸ hΨτ⟩)))
-    · have hΦσ : Φ σ.node = .dir := Φ.parent_eq_dir_of_ne_empty hp hτemp
-      have hΨσ : Ψ σ.node ≠ .dir := fun h ↦ hσne (hΦσ.trans h.symm)
-      have hΨτ := Ψ.descendant_eq_empty_of_ne_dir (isProperAncestor_of_parent_eq_some hp) hΨσ
-      exact Or.inr (execOrder_iff.mpr (Or.inl (isDestructorPair_iff.mpr
-        ⟨hp, hτi ▸ hτemp, hτo.trans hΨτ, hσi.trans hΦσ, hσo ▸ hΨσ⟩)))
+  rw [← isCanonicalCmdSet_coe_iff, coe_updateDetector_eq]
+  exact isCanonicalCmdSet_updateDetectorSet Φ Ψ
 
 section UpdateDetectorExec
 variable [DecidableEq N] [DecidableEq C]

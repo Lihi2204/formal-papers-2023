@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Evgenii Reznichenko, "Almost
-   paratopological groups", arXiv:2306.06241, https://arxiv.org/abs/2306.06241. Original paper
+   paratopological groups", arXiv:2306.06241v1, https://arxiv.org/abs/2306.06241. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Topology.Separation.Regular
 # Definitions, Extent, $\omega$-Cellularity, $\Sigma$-Spaces, and Mal'tsev Operations
 
 This module formalizes Section 2 (`defs.tex`) and the Mal'tsev operation definitions from Section 1
-(`intro.tex`) of Evgenii Reznichenko, *Almost paratopological groups* (`arXiv:2306.06241`):
+(`intro.tex`) of Evgenii Reznichenko, *Almost paratopological groups* (`arXiv:2306.06241v1`):
 
 - Topological indistinguishability (`Inseparable`) and $T_0$ separation quotients
   (`SeparationQuotient`);
@@ -36,8 +36,7 @@ This module formalizes Section 2 (`defs.tex`) and the Mal'tsev operation definit
 - $\Sigma$-spaces (`IsSigmaSpace`), $\sigma$-countably compact spaces (`IsSigmaCountablyCompact`),
   and closely $\sigma$-countably compact spaces (`IsCloselySigmaCountablyCompact`), together with
   the bridge `TopologicalSpace.IsSigmaSpace.toReznichenkoSigmaSpace` from closed point-network
-  $\Sigma$-spaces and Statement `\ref{a:maltcev:cel:1}` characterizing $\Sigma$-spaces with
-  countable extent;
+  $\Sigma$-spaces and Statement 1 characterizing $\Sigma$-spaces with countable extent;
 - Separately continuous Mal'tsev operations (`IsMaltsevOp`, `IsSeparatelyContinuousMaltsevOp`),
   the canonical group Mal'tsev operation $M_G(x, y, z) = x y^{-1} z$, and retraction stability.
 
@@ -51,6 +50,7 @@ This module formalizes Section 2 (`defs.tex`) and the Mal'tsev operation definit
   `Homeomorph.isOmegaCellular_iff`: $\omega$-cellular spaces and their ccc property.
 - `IsSigmaSpace`, `isSigmaSpace_iff`, `TopologicalSpace.IsSigmaSpace.toReznichenkoSigmaSpace`,
   `IsSigmaCountablyCompact`, `IsCloselySigmaCountablyCompact`,
+  `IsCloselySigmaCountablyCompact.isSigmaCountablyCompact`,
   `isSigmaSpace_and_hasCountableExtent_of_countable_network`,
   `isSigmaSpace_and_hasCountableExtent_iff_countable_network`,
   `IsCloselySigmaCountablyCompact.exists_countable_network`,
@@ -59,7 +59,7 @@ This module formalizes Section 2 (`defs.tex`) and the Mal'tsev operation definit
   `TopologicalSpace.IsLindelofSigma.exists_countable_network_of_regularSpace`,
   `IsLindelofSigma.isSigmaSpace_and_hasCountableExtent_of_regularSpace`,
   `SigmaCompactSpace.isSigmaSpace_and_hasCountableExtent_of_regularSpace`,
-  `IsSigmaSpace.of_isClosed`: $\Sigma$-spaces and Statement `\ref{a:maltcev:cel:1}`.
+  `IsSigmaSpace.of_isClosed`: $\Sigma$-spaces and Statement 1.
 - `IsMaltsevOp`, `IsSeparatelyContinuousMaltsevOp`, `groupMaltsevOp`,
   `isMaltsevOp_groupMaltsevOp`, `isSeparatelyContinuousMaltsevOp_groupMaltsevOp`,
   `isMaltsevOp_retract`: Mal'tsev operations on spaces, quasitopological groups, and retracts.
@@ -79,7 +79,7 @@ This module formalizes Section 2 (`defs.tex`) and the Mal'tsev operation definit
     `IsSigmaSpace`, `TopologicalSpace.IsSigmaSpace.toReznichenkoSigmaSpace`,
     `IsLindelofSigma.isSigmaSpace_and_hasCountableExtent_of_regularSpace`,
     `SigmaCompactSpace.isSigmaSpace_and_hasCountableExtent_of_regularSpace`.
-  - Lines 39--48 (`\label{a:maltcev:cel:1}`):
+  - Lines 39--48 (Statement 1):
     `isSigmaSpace_and_hasCountableExtent_iff_countable_network` (and unconditional converse
     `isSigmaSpace_and_hasCountableExtent_of_countable_network`).
   - Lines 51--54 ($\sigma$-countably compact and closely $\sigma$-countably compact):
@@ -88,10 +88,9 @@ This module formalizes Section 2 (`defs.tex`) and the Mal'tsev operation definit
 
 ## Formalization notes
 
-- Statement `\ref{a:maltcev:cel:1}` (`defs.tex:39-48`) requires `[T1Space X]` for the forward
-  direction; without $T_1$, the forward direction fails even for regular topological groups
-  (documented with a machine-checked counterexample in `Papers/arxiv-2306.06241/README.md` and
-  `Examples.lean`).
+- Statement 1 (`defs.tex:39-48`) requires `[T1Space X]` for the forward direction; without $T_1$,
+  the forward direction fails even for regular topological groups (documented with a
+  machine-checked counterexample in `README.md` and `Examples.lean`).
 - `HasCountableExtent` is defined directly here rather than imported from
   `PaperLib.Topology.ContinuousMap.FunctionallyCountable`, because that module collides with
   `PaperLib.Topology.Compactness.Pseudocompact` (a transitive dependency of
@@ -417,9 +416,8 @@ theorem isCloselySigmaCountablyCompact_iff {X : Type*} [TopologicalSpace X] :
         (⋃ n, C n) = Set.univ :=
   Iff.rfl
 
-/-- Unconditional converse of Statement `\ref{a:maltcev:cel:1}`: any space admitting a countable
-network modulo a cover by closed countably compact sets is a $\Sigma$-space with countable
-extent. -/
+/-- Unconditional converse of Statement 1: any space admitting a countable network modulo a cover
+by closed countably compact sets is a $\Sigma$-space with countable extent. -/
 theorem isSigmaSpace_and_hasCountableExtent_of_countable_network {X : Type*} [TopologicalSpace X]
     {𝒞 𝒩 : Set (Set X)} (h𝒞 : ∀ C ∈ 𝒞, IsClosed C ∧ IsCountablyCompact C)
     (hcov : ⋃₀ 𝒞 = Set.univ) (h𝒩cnt : 𝒩.Countable)
@@ -522,10 +520,10 @@ theorem isSigmaSpace_and_hasCountableExtent_of_countable_network {X : Type*} [To
       exact ((hfin x).subset hsubN).countable
     exact hcnt_union.mono hsub_union
 
-/-- **Statement `\ref{a:maltcev:cel:1}`** (`defs.tex:39-48`): a $T_1$ topological space $X$ is a
-$\Sigma$-space with countable extent if and only if there exist a countable family $\mathcal{S}$ and
-a cover $\mathcal{C}$ of $X$ by closed countably compact sets such that $\mathcal{S}$ is a network
-modulo $\mathcal{C}$. -/
+/-- **Statement 1** (`defs.tex:39-48`): a $T_1$ topological space $X$ is a $\Sigma$-space with
+countable extent if and only if there exist a countable family $\mathcal{S}$ and a cover
+$\mathcal{C}$ of $X$ by closed countably compact sets such that $\mathcal{S}$ is a network modulo
+$\mathcal{C}$. -/
 theorem isSigmaSpace_and_hasCountableExtent_iff_countable_network {X : Type*}
     [TopologicalSpace X] [T1Space X] :
     (IsSigmaSpace X ∧ HasCountableExtent X) ↔
@@ -655,6 +653,12 @@ theorem CountablyCompactSpace.isCloselySigmaCountablyCompact (X : Type*) [Topolo
     [CountablyCompactSpace X] : IsCloselySigmaCountablyCompact X :=
   ⟨fun _ ↦ Set.univ, fun _ ↦ ⟨isClosed_univ, CountablyCompactSpace.isCountablyCompact_univ⟩,
     Set.iUnion_const _⟩
+
+/-- Every closely $\sigma$-countably compact space is $\sigma$-countably compact. -/
+theorem IsCloselySigmaCountablyCompact.isSigmaCountablyCompact {X : Type*} [TopologicalSpace X]
+    (hX : IsCloselySigmaCountablyCompact X) : IsSigmaCountablyCompact X :=
+  let ⟨C, hC, hcov⟩ := hX
+  ⟨C, fun n ↦ (hC n).2, hcov⟩
 
 /-- Every regular Lindelöf $\Sigma$-space admits a countable network modulo a cover by closed
 countably compact sets. -/

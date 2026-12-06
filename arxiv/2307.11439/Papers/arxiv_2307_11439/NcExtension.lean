@@ -31,8 +31,8 @@ multilinearity.
 
 ## Source correspondence
 
-Formalizes Definition-Proposition `\label{NotationNC}`, Remark `\label{TrivialFacto}`, and the
-bimodule-linearity step of Definition-Proposition `\label{Def:Cumulants}` of `arXiv:2307.11439v1`.
+Formalizes Definition-Proposition 2.9, Remark 2.10, and the
+bimodule-linearity step of Definition-Proposition 2.11 of `arXiv:2307.11439v1`.
 
 ## Formalization Notes
 

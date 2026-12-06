@@ -62,21 +62,19 @@ Naumann, and Martin Stoll):
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2306.12736v1`):
-* `\label{sec:the_thermo_elastic_problem}`, `\label{eq:WLG:ACW}`, `\label{eq:mass_matrix}`,
-  `\label{eq:DGL}`: `ThermalComponent`, `ThermalInterface`, `ThermalGalerkin`,
-  `ThermalComponent.massMatrix`, `ThermalComponent.physMassMatrix`, `ThermalGalerkin.massMatrix`,
-  `ThermalGalerkin.physMassMatrix`, `ThermalGalerkin.coupledForm`,
-  `ThermalGalerkin.stiffnessMatrix`.
-* `\label{eq:parameter_to_observables:continous}`, `\label{eq:sensitivity}`: `mInner`,
-  `forwardStateHomog`, `forwardTrajectory`, `paramToObsMap`, `linearParamToObs`,
-  `forcedObsOffset`, `adjointSensitivityMatrix`.
-* `\label{eq:map}`, `\label{eq:post_covar}`, `\label{eq:post_variance}`,
-  `\label{eq:gammaPostInverse}`, `\label{sec:prior_selection}`, `\label{eq:prior:discretePDE}`:
+* Section 2 (*Coupled Thermal Models*), eqs. `(2.1)`, `(2.4)`, `(2.5)`: `ThermalComponent`,
+  `ThermalInterface`, `ThermalGalerkin`, `ThermalComponent.massMatrix`,
+  `ThermalComponent.physMassMatrix`, `ThermalGalerkin.massMatrix`, `ThermalGalerkin.physMassMatrix`,
+  `ThermalGalerkin.coupledForm`, `ThermalGalerkin.stiffnessMatrix`.
+* Section 2, eq. `(2.6)` & Section 4.1, eq. `(4.1)`: `mInner`, `forwardStateHomog`,
+  `forwardTrajectory`, `paramToObsMap`, `linearParamToObs`, `forcedObsOffset`,
+  `adjointSensitivityMatrix`.
+* Section 3, eqs. `(3.7)`–`(3.9)`, Section 3.1, eq. `(3.13)`, Section 3.2, eq. `(3.19)`:
   `misfitHessian`, `postPrecision`, `postCov`, `mapEstimator`, `nodalVariance`,
   `lowRankPostApprox`, `laplacianEllipticOp`, `laplacianPriorCov`, `laplacianPriorSqrt`.
-* `\label{eq:kronecker}`, `\label{eq:TT_representation}`, `\label{eq:energy}`,
-  `\label{eq:local:system}`: `bidiagTimeMat`, `e00Mat`, `allAtOnceStiffness`, `allAtOnceObs`,
-  `allAtOnceInit`, `allAtOnceInput`, `twoModeTT`, `alsEnergy`, `alsReducedMatrix`, `alsReducedRHS`.
+* Section 4.2, eqs. `(4.8)`–`(4.10)`, `(4.13)`: `bidiagTimeMat`, `e00Mat`, `allAtOnceStiffness`,
+  `allAtOnceObs`, `allAtOnceInit`, `allAtOnceInput`, `twoModeTT`, `alsEnergy`, `alsReducedMatrix`,
+  `alsReducedRHS`.
 -/
 
 public section
@@ -254,13 +252,13 @@ theorem massMatrix_def (g : ThermalGalerkin) :
 @[simp, grind =]
 theorem massMatrix_apply_same (g : ThermalGalerkin) (i : Fin g.nComp) (k l : Fin (g.comp i).dof) :
     g.massMatrix ⟨i, k⟩ ⟨i, l⟩ = (g.comp i).massMatrix k l := by
-  rw [massMatrix_def, Matrix.blockDiagonal'_apply_eq]
+  rw [g.massMatrix_def, Matrix.blockDiagonal'_apply_eq]
 
 @[simp, grind =]
 theorem massMatrix_apply_ne (g : ThermalGalerkin) {i j : Fin g.nComp} (hij : i ≠ j)
     (k : Fin (g.comp i).dof) (l : Fin (g.comp j).dof) :
     g.massMatrix ⟨i, k⟩ ⟨j, l⟩ = 0 := by
-  rw [massMatrix_def, Matrix.blockDiagonal'_apply_ne _ _ _ hij]
+  rw [g.massMatrix_def, Matrix.blockDiagonal'_apply_ne _ _ _ hij]
 
 /-- Global block-diagonal physical heat-capacity mass matrix
 $\mathcal{M} = \mathrm{blockDiag}(\mathcal{M}^{(i)})$. -/
@@ -275,13 +273,13 @@ theorem physMassMatrix_def (g : ThermalGalerkin) :
 theorem physMassMatrix_apply_same (g : ThermalGalerkin) (i : Fin g.nComp)
     (k l : Fin (g.comp i).dof) :
     g.physMassMatrix ⟨i, k⟩ ⟨i, l⟩ = (g.comp i).physMassMatrix k l := by
-  rw [physMassMatrix_def, Matrix.blockDiagonal'_apply_eq]
+  rw [g.physMassMatrix_def, Matrix.blockDiagonal'_apply_eq]
 
 @[simp, grind =]
 theorem physMassMatrix_apply_ne (g : ThermalGalerkin) {i j : Fin g.nComp} (hij : i ≠ j)
     (k : Fin (g.comp i).dof) (l : Fin (g.comp j).dof) :
     g.physMassMatrix ⟨i, k⟩ ⟨j, l⟩ = 0 := by
-  rw [physMassMatrix_def, Matrix.blockDiagonal'_apply_ne _ _ _ hij]
+  rw [g.physMassMatrix_def, Matrix.blockDiagonal'_apply_ne _ _ _ hij]
 
 private lemma isSymm_blockDiagonal' {ι : Type*} {n : ι → Type*} [DecidableEq ι]
     {A : ∀ i, Matrix (n i) (n i) ℝ} (hA : ∀ i, (A i).IsSymm) :
@@ -348,13 +346,13 @@ theorem globalBasis_def (g : ThermalGalerkin) (idx : g.Dof) :
 @[simp, grind =]
 theorem globalBasis_apply_same (g : ThermalGalerkin) (i : Fin g.nComp) (k : Fin (g.comp i).dof) :
     g.globalBasis ⟨i, k⟩ i = (g.comp i).Φ k := by
-  rw [globalBasis_def, Pi.single_eq_same]
+  rw [g.globalBasis_def, Pi.single_eq_same]
 
 @[simp, grind =]
 theorem globalBasis_apply_ne (g : ThermalGalerkin) {i j : Fin g.nComp} (hij : j ≠ i)
     (k : Fin (g.comp i).dof) :
     g.globalBasis ⟨i, k⟩ j = 0 := by
-  rw [globalBasis_def, Pi.single_eq_of_ne hij]
+  rw [g.globalBasis_def, Pi.single_eq_of_ne hij]
 
 /-- Linear independence of the global finite-element basis `ThermalGalerkin.globalBasis`. -/
 theorem linearIndependent_globalBasis (g : ThermalGalerkin) :

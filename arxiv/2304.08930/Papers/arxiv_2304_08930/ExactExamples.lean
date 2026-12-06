@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Geanina Zaharia, Diana-Rodica Munteanu, "A Method for Solving quadratic Equations in Real
-Quaternion Algebra by using Scilab software", arXiv:2304.08930,
+Quaternion Algebra by using Scilab software", arXiv:2304.08930v2,
 https://arxiv.org/abs/2304.08930. Original paper copyright (c) 2023 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -17,7 +17,7 @@ public import PaperLib.Algebra.Quaternion.QuadraticEquation
 This module formalizes the exact rational and integer worked examples from Section 5 of
 Geanina Zaharia and Diana-Rodica Munteanu, *A Method for Solving quadratic Equations in Real
 Quaternion Algebra by using Scilab software* (`main.tex`,
-`arXiv:2304.08930`), together with exact counterexample witnesses for multiplication-order and
+`arXiv:2304.08930v2`), together with exact counterexample witnesses for multiplication-order and
 printed-output discrepancies.
 
 ## Main declarations

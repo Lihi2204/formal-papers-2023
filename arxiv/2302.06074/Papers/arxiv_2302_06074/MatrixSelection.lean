@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xian Wu Lvzhou Li, "Asymptotically optimal
-   synthesis of reversible circuits", arXiv:2302.06074, https://arxiv.org/abs/2302.06074, DOI:
+   synthesis of reversible circuits", arXiv:2302.06074v1, https://arxiv.org/abs/2302.06074, DOI:
    https://doi.org/10.1016/j.ic.2024.105235. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,29 +21,26 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Pair Selection, Linear Reduction, and `P_e` Construction (Lemmas 6–9)
+# Pair Selection, Linear Reduction, and `P_e` Construction (Lemmas 7–10)
 
-This module formalizes Lemmas 6, 7, 8, and 9 of arXiv:2302.06074 ("Asymptotically optimal synthesis
-of reversible circuits" by Xian Wu Lvzhou Li), constructing the `O(n^2 / log n)` encoder `P_e`
-that maps `2^{m-1}` selected pairs `(i_t, f i_t)` from `S_P` onto standard basis states
+This module formalizes Lemmas 7, 8, 9, and 10 of arXiv:2302.06074v1 ("Asymptotically optimal
+synthesis of reversible circuits" by Xian Wu Lvzhou Li), constructing the `O(n^2 / log n)` encoder
+`P_e` that maps `2^{m-1}` selected pairs `(i_t, f i_t)` from `S_P` onto standard basis states
 `(e_{2t-1}, e_{2t})` (0-indexed `(e_{2t}, e_{2t+1})`).
 
 ## Main definitions
 
 * `Papers.arxiv_2302_06074.mainCoreGateLibrary`: the inverse-closed core
   `{NOT, CNOT, controlled-V_1, controlled-V_1†} ⊆ mainGateLibrary n` (`n ≥ 3`).
-* `Papers.arxiv_2302_06074.IsVPrimeMatrix`: the upper-triangular structural invariant of Lemma 7.
+* `Papers.arxiv_2302_06074.IsVPrimeMatrix`: the `V'`-only upper-triangular structural invariant of
+  Lemma 8 used downstream by Lemma 9.
 
 ## Main results
 
-* `Papers.arxiv_2302_06074.select_uv_matrices`: **Lemma 6** (`\label{lemma-matrix}`,
-  `main.tex:301-358`).
-* `Papers.arxiv_2302_06074.construct_R1_upper_triangular`: **Lemma 7** (`\label{lemmaUV}`,
-  `main.tex:363-383`).
-* `Papers.arxiv_2302_06074.transform_V'_to_identity`: **Lemma 8** (`\label{id-lemma}`,
-  `main.tex:385-404`).
-* `Papers.arxiv_2302_06074.construct_Pe_circuit`: **Lemma 9** (`\label{Pelemma}`,
-  `main.tex:408-414`).
+* `Papers.arxiv_2302_06074.select_uv_matrices`: **Lemma 7** (`main.tex:301-358`).
+* `Papers.arxiv_2302_06074.construct_R1_upper_triangular`: **Lemma 8** (`main.tex:363-383`).
+* `Papers.arxiv_2302_06074.transform_V'_to_identity`: **Lemma 9** (`main.tex:385-404`).
+* `Papers.arxiv_2302_06074.construct_Pe_circuit`: **Lemma 10** (`main.tex:408-414`).
 -/
 
 namespace Papers.arxiv_2302_06074
@@ -57,6 +54,7 @@ public section
 
 /-- The inverse-closed core sublibrary `{NOT, CNOT, controlled-V_1, controlled-V_1†}`, contained in
 `mainGateLibrary n` whenever `n ≥ 3`. -/
+@[nolint defsWithUnderscore]
 noncomputable def mainCoreGateLibrary : Set (Σ k, Gate k) :=
   {⟨1, Gate.not⟩, ⟨2, Gate.cnot⟩, ⟨2, Gate.controlled (gateV 1)⟩,
    ⟨2, Gate.controlled (gateV 1)⁻¹⟩}
@@ -327,7 +325,7 @@ private lemma unitUpperTri_toGL {n : ℕ} (M : Matrix (Fin n) (Fin n) (ZMod 2))
     rw [hc, LinearMap.toMatrix'_id]
   exact ⟨⟨M, N, hMN, hNM⟩, rfl⟩
 
-/-! ### Lemma 6 (`\label{lemma-matrix}`, `main.tex:301-358`) -/
+/-! ### Lemma 7 (`main.tex:301-358`) -/
 
 private lemma select_uv_step {n : ℕ} (f : Equiv.Perm (Fin n → Bool))
     (k : ℕ) (hk_lt : 2 * k + 1 ≤ n / 2 - 1) (hcard : 2 ^ (n / 2 - 1) < (changedSet f).card)
@@ -423,7 +421,7 @@ private lemma select_uv_step {n : ℕ} (f : Equiv.Perm (Fin n → Bool))
       linearIndependent_snoc_zmod2 hu1 hfa_in
     exact ⟨a, bitVecEquiv n (f a), ha_mem, ha_not, hfa_not, hu2, fun _ ↦ rfl, Or.inl rfl⟩
 
-/-- **Lemma 6 (`\label{lemma-matrix}`, `main.tex:301-358`)**: for `n ≥ 4`, `m = Nat.log 2 n - 1`,
+/-- **Lemma 7 (`main.tex:301-358`)**: for `n ≥ 4`, `m = Nat.log 2 n - 1`,
 and any permutation `f` with `|S_P| > 2^{n/2 - 1}`, we can select `2^{m-1}` pairs `(i_t, f i_t)`
 from `S_P` and `2^m` vectors `U, V : Fin (2^m) → (Fin n → ZMod 2)` satisfying linear independence
 of `U`, `z_1 = x_{i_1}` (`U 1 = V 1`), non-membership of `V (2t)` and `V (2t+1)` in
@@ -689,10 +687,11 @@ theorem select_uv_matrices {n : ℕ} (hn : 4 ≤ n) (f : Equiv.Perm (Fin n → B
   · exact Or.inl heq
   · exact Or.inr ⟨coeff, hnz, hcomb⟩
 
-/-! ### Lemma 7 (`\label{lemmaUV}`, `main.tex:363-383`) -/
+/-! ### Lemma 8 (`main.tex:363-383`) -/
 
-/-- Structural invariant of the upper-triangular matrix `V' = R_1 V` produced by Lemma 7
-(`\label{lemmaUV}`, `main.tex:365-370`). -/
+/-- `V'`-only structural invariant of the upper-triangular matrix `V' = R₁ V` produced by Lemma 8
+(`main.tex:365-370`) and consumed downstream by Lemma 9 (`transform_V'_to_identity`). -/
+@[nolint defsWithUnderscore]
 def IsVPrimeMatrix {n : ℕ} (M : ℕ) (V' : Matrix (Fin n) (Fin n) (ZMod 2)) : Prop :=
   (∀ i j : Fin n, j < i → V' i j = 0) ∧
   (∀ j : Fin n, (M ≤ j.val ∨ j.val % 2 = 0 ∨ j.val = 1) →
@@ -702,10 +701,11 @@ def IsVPrimeMatrix {n : ℕ} (M : ℕ) (V' : Matrix (Fin n) (Fin n) (ZMod 2)) : 
       (V' j j = 0 ∧ V' ⟨j.val - 1, by omega⟩ j = 1 ∧
         ∃ r : Fin n, r.val < j.val - 1 ∧ V' r j = 1))
 
-/-- **Lemma 7 (`\label{lemmaUV}`, `main.tex:363-383`)**: augmenting linearly independent `U` (`M`
-columns, `M ≤ n`) and `V` satisfying Properties (1)–(2) to `n × n` matrices and setting `R₁ = U⁻¹`
-produces an upper-triangular matrix `V' = R₁ V` satisfying `IsVPrimeMatrix M V'` and mapping each
-original column `V j` (`j < M`) to column `j` of `V'`. -/
+/-- **Lemma 8 (`main.tex:363-383`)**: augmenting linearly independent `U` (`M` columns, `M ≤ n`)
+and `V` satisfying Properties (1)–(2) with the same `n - M` columns to `n × n` matrices `Uaug`
+and `Vaug`, and setting `R₁ = Uaug⁻¹`, produces `R₁ * Uaug = 1` (in particular `R₁ *ᵥ U j = e_j`)
+and an upper-triangular matrix `V' = R₁ * Vaug` satisfying `IsVPrimeMatrix M V'` and Property (2)
+conditioned explicitly on `V j = U j` vs `V j ≠ U j`. -/
 theorem construct_R1_upper_triangular {n M : ℕ} (hM : M ≤ n)
     (U V : Fin M → (Fin n → ZMod 2))
     (hUli : LinearIndependent (ZMod 2) U)
@@ -715,31 +715,78 @@ theorem construct_R1_upper_triangular {n M : ℕ} (hM : M ≤ n)
         V j = U ⟨j.val - 1, by omega⟩ +
           ∑ r : Fin (j.val - 1), coeff r • U ⟨r.val, by omega⟩) :
     ∃ (R₁ : Matrix.GeneralLinearGroup (Fin n) (ZMod 2))
-      (V' : Matrix (Fin n) (Fin n) (ZMod 2)),
+      (Uaug Vaug V' : Matrix (Fin n) (Fin n) (ZMod 2)),
+      (∀ j : Fin M, (fun i ↦ Uaug i ⟨j.val, by omega⟩) = U j) ∧
+      (∀ j : Fin M, (fun i ↦ Vaug i ⟨j.val, by omega⟩) = V j) ∧
+      (∀ j : Fin n, M ≤ j.val → (fun i ↦ Vaug i j) = fun i ↦ Uaug i j) ∧
+      (R₁ : Matrix (Fin n) (Fin n) (ZMod 2)) * Uaug = 1 ∧
+      V' = (R₁ : Matrix (Fin n) (Fin n) (ZMod 2)) * Vaug ∧
+      (∀ j : Fin M, (R₁ : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ U j =
+        Pi.single ⟨j.val, by omega⟩ (1 : ZMod 2)) ∧
+      (∀ j : Fin M, (R₁ : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ V j =
+        fun i ↦ V' i ⟨j.val, by omega⟩) ∧
       IsVPrimeMatrix M V' ∧
-      ∀ j : Fin M, (R₁ : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ V j =
-        fun i ↦ V' i ⟨j.val, by omega⟩ := by
+      (∀ j : Fin M, j.val % 2 = 1 → 3 ≤ j.val →
+        if V j = U j then
+          (fun i ↦ V' i ⟨j.val, by omega⟩) = Pi.single ⟨j.val, by omega⟩ (1 : ZMod 2)
+        else
+          ∃ coeff : Fin (j.val - 1) → ZMod 2, (∃ r, coeff r = 1) ∧
+            (fun i ↦ V' i ⟨j.val, by omega⟩) =
+              Pi.single ⟨j.val - 1, by omega⟩ (1 : ZMod 2) +
+                ∑ r : Fin (j.val - 1), coeff r • Pi.single ⟨r.val, by omega⟩ (1 : ZMod 2)) := by
   rcases extend_linearIndependent_to_gl (n - M) M (by omega) U hUli with ⟨Ufull, hUcol⟩
   let R₁ : Matrix.GeneralLinearGroup (Fin n) (ZMod 2) := Ufull⁻¹
+  let Uaug : Matrix (Fin n) (Fin n) (ZMod 2) := Ufull.val
+  let Vaug : Matrix (Fin n) (Fin n) (ZMod 2) :=
+    Matrix.of fun i j ↦ if hj : j.val < M then V ⟨j.val, hj⟩ i else Uaug i j
+  let V' : Matrix (Fin n) (Fin n) (ZMod 2) := (R₁ : Matrix (Fin n) (Fin n) (ZMod 2)) * Vaug
+  have hUaug_col : ∀ j : Fin M, (fun i ↦ Uaug i ⟨j.val, by omega⟩) = U j := by
+    intro j
+    ext i
+    rw [← hUcol j, Matrix.mulVec_single_one]
+    rfl
+  have hVaug_lt : ∀ j : Fin M, (fun i ↦ Vaug i ⟨j.val, by omega⟩) = V j := by
+    intro j
+    ext i
+    simp [Vaug, j.isLt]
+  have hVaug_ge : ∀ j : Fin n, M ≤ j.val → (fun i ↦ Vaug i j) = fun i ↦ Uaug i j := by
+    intro j hj
+    have hnot : ¬j.val < M := by omega
+    ext i
+    simp [Vaug, hnot]
+  have hR₁_Uaug : (R₁ : Matrix (Fin n) (Fin n) (ZMod 2)) * Uaug = 1 := by
+    change (Ufull.inv : Matrix _ _ _) * Ufull.val = 1
+    exact Ufull.inv_val
   have hR₁U : ∀ j : Fin M, (R₁ : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ U j =
       Pi.single ⟨j.val, by omega⟩ (1 : ZMod 2) := by
     intro j
     rw [← hUcol j, Matrix.mulVec_mulVec]
     change ((Ufull.inv : Matrix _ _ _) * Ufull.val) *ᵥ _ = _
     rw [Ufull.inv_val, Matrix.one_mulVec]
-  let V' : Matrix (Fin n) (Fin n) (ZMod 2) :=
-    Matrix.of fun i j ↦
-      if hj : j.val < M then ((R₁ : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ V ⟨j.val, hj⟩) i
-      else (Pi.single j (1 : ZMod 2) : Fin n → ZMod 2) i
   have hV'col_lt : ∀ (j : Fin n) (hj : j.val < M),
       (fun i ↦ V' i j) = (R₁ : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ V ⟨j.val, hj⟩ := by
     intro j hj
-    ext i; simp [V', hj]
+    ext i
+    change ((R₁ : Matrix (Fin n) (Fin n) (ZMod 2)) * Vaug) i j = _
+    rw [Matrix.mul_apply]
+    simp [Matrix.mulVec, dotProduct, Vaug, hj]
   have hV'col_ge : ∀ (j : Fin n), M ≤ j.val →
       (fun i ↦ V' i j) = Pi.single j (1 : ZMod 2) := by
     intro j hj
-    have hnot : ¬j.val < M := by omega
-    ext i; simp [V', hnot]
+    have hcol : (fun i ↦ V' i j) =
+        (R₁ : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ (fun k ↦ Uaug k j) := by
+      ext i
+      change ((R₁ : Matrix (Fin n) (Fin n) (ZMod 2)) * Vaug) i j = _
+      rw [Matrix.mul_apply]
+      have := hVaug_ge j hj
+      simp only [Matrix.mulVec, dotProduct]
+      refine Finset.sum_congr rfl fun k _ ↦ ?_
+      rw [congrFun this k]
+    have hUcol_j : (fun k ↦ Uaug k j) = Uaug *ᵥ Pi.single j (1 : ZMod 2) := by
+      ext k
+      rw [Matrix.mulVec_single_one]
+      rfl
+    rw [hcol, hUcol_j, Matrix.mulVec_mulVec, hR₁_Uaug, Matrix.one_mulVec]
   have hprop1 : ∀ j : Fin n, (M ≤ j.val ∨ j.val % 2 = 0 ∨ j.val = 1) →
       (fun i ↦ V' i j) = Pi.single j (1 : ZMod 2) := by
     intro j hcond
@@ -774,8 +821,8 @@ theorem construct_R1_upper_triangular {n M : ℕ} (hM : M ≤ n)
                 (Pi.single (⟨r.val, by omega⟩ : Fin n) (1 : ZMod 2) : Fin n → ZMod 2) i := by
         intro i
         have hi := congrFun hvec i
-        have hv : V' i j = ((R₁ : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ V ⟨j.val, hj⟩) i := by
-          simp [V', hj]
+        have hv : V' i j = ((R₁ : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ V ⟨j.val, hj⟩) i :=
+          congrFun (hV'col_lt j hj) i
         rw [hv, hi, Pi.add_apply, Finset.sum_apply]
         rfl
       refine ⟨?_, ?_, ⟨r0.val, by omega⟩, r0.isLt, ?_⟩
@@ -823,8 +870,8 @@ theorem construct_R1_upper_triangular {n M : ℕ} (hM : M ≤ n)
           rw [heq, hR₁U ⟨j.val, hj⟩] at h1
           exact h1
         rw [hc, Pi.single_eq_of_ne (ne_of_gt hji)]
-      · have hv : V' i j = ((R₁ : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ V ⟨j.val, hj⟩) i := by
-          simp [V', hj]
+      · have hv : V' i j = ((R₁ : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ V ⟨j.val, hj⟩) i :=
+          congrFun (hV'col_lt j hj) i
         rw [hv, hcomb, Matrix.mulVec_add, hR₁U ⟨j.val - 1, by omega⟩, Pi.add_apply]
         have hne1 : i ≠ ⟨j.val - 1, by omega⟩ := fun h ↦ by
           have := congrArg Fin.val h; dsimp at this; omega
@@ -845,10 +892,32 @@ theorem construct_R1_upper_triangular {n M : ℕ} (hM : M ≤ n)
         have hner : i ≠ ⟨r.val, by omega⟩ := fun h ↦ by
           have := congrArg Fin.val h; dsimp at this; omega
         rw [Pi.single_eq_of_ne hner, mul_zero]
-  refine ⟨R₁, V', ⟨hupper, hprop1, hprop2⟩, fun j ↦ ?_⟩
-  exact (hV'col_lt ⟨j.val, by omega⟩ j.isLt).symm
+  have hprop2_cond : ∀ j : Fin M, j.val % 2 = 1 → 3 ≤ j.val →
+      if V j = U j then
+        (fun i ↦ V' i ⟨j.val, by omega⟩) = Pi.single ⟨j.val, by omega⟩ (1 : ZMod 2)
+      else
+        ∃ coeff : Fin (j.val - 1) → ZMod 2, (∃ r, coeff r = 1) ∧
+          (fun i ↦ V' i ⟨j.val, by omega⟩) =
+            Pi.single ⟨j.val - 1, by omega⟩ (1 : ZMod 2) +
+              ∑ r : Fin (j.val - 1), coeff r • Pi.single ⟨r.val, by omega⟩ (1 : ZMod 2) := by
+    intro j hodd h3
+    split_ifs with heq
+    · rw [hV'col_lt ⟨j.val, by omega⟩ j.isLt, heq, hR₁U j]
+    · rcases hP2 j hodd h3 with hvu | ⟨coeff, hnz, hcomb⟩
+      · exact False.elim (heq hvu)
+      · refine ⟨coeff, hnz, ?_⟩
+        rw [hV'col_lt ⟨j.val, by omega⟩ j.isLt, hcomb, Matrix.mulVec_add,
+          hR₁U ⟨j.val - 1, by omega⟩]
+        congr 1
+        change Matrix.mulVecLin (R₁ : Matrix (Fin n) (Fin n) (ZMod 2)) _ = _
+        rw [map_sum]
+        refine Finset.sum_congr rfl fun r _ ↦ ?_
+        rw [map_smul]
+        exact congrArg (coeff r • ·) (hR₁U ⟨r.val, by omega⟩)
+  refine ⟨R₁, Uaug, Vaug, V', hUaug_col, hVaug_lt, hVaug_ge, hR₁_Uaug, rfl, hR₁U,
+    fun j ↦ (hV'col_lt ⟨j.val, by omega⟩ j.isLt).symm, ⟨hupper, hprop1, hprop2⟩, hprop2_cond⟩
 
-/-! ### Lemma 8 (`\label{id-lemma}`, `main.tex:385-404`) -/
+/-! ### Lemma 9 (`main.tex:385-404`) -/
 
 private lemma toffoli_sweep_V' {n M : ℕ} (hM : M ≤ n) (V' : Matrix (Fin n) (Fin n) (ZMod 2))
     (hV' : IsVPrimeMatrix M V') :
@@ -1046,7 +1115,7 @@ private lemma toffoli_sweep_V' {n M : ℕ} (hM : M ≤ n) (V' : Matrix (Fin n) (
               change (if r' = t then _ else W r' j) = 1
               simp only [hrt', ↓reduceIte, hWr'1]
 
-/-- **Lemma 8 (`\label{id-lemma}`, `main.tex:385-404`)**: there exists a universal constant `C > 0`
+/-- **Lemma 9 (`main.tex:385-404`)**: there exists a universal constant `C > 0`
 such that for all `n ≥ 2`, `M ≤ n`, and any `V'` satisfying `IsVPrimeMatrix M V'`, there is a
 circuit over `mainCoreGateLibrary` of length at most `C * (n ^ 2 / Real.log n)` transforming each
 column `j` of `V'` into `stdBasisBitVec j`. -/
@@ -1102,9 +1171,9 @@ theorem transform_V'_to_identity :
     change ((Wgl.inv : Matrix _ _ _) * Wgl.val) *ᵥ Pi.single j 1 = Pi.single j 1
     rw [Wgl.inv_val, Matrix.one_mulVec]
 
-/-! ### Lemma 9 (`\label{Pelemma}`, `main.tex:408-414`) -/
+/-! ### Lemma 10 (`main.tex:408-414`) -/
 
-/-- **Lemma 9 (`\label{Pelemma}`, `main.tex:408-414`)**: there exists a universal constant `C > 0`
+/-- **Lemma 10 (`main.tex:408-414`)**: there exists a universal constant `C > 0`
 such that for all `n ≥ 4`, `m = Nat.log 2 n - 1`, and any `n`-bit permutation `f` with
 `|S_P| > 2^{n/2 - 1}`, we can select `2^{m-1}` pairs `(i_t, f i_t)` from `S_P` (all `2^m` elements
 pairwise distinct) and construct a circuit `Pe` over `mainCoreGateLibrary` of length at most
@@ -1170,7 +1239,7 @@ theorem construct_Pe_circuit :
   rcases select_uv_matrices hn f hcard with
     ⟨pairs, U, V, hmem, hVe, hVo, hUli, hVinj, hP1, hP2⟩
   rcases construct_R1_upper_triangular (by omega : 2 ^ (Nat.log 2 n - 1) ≤ n) U V hUli hP1 hP2
-    with ⟨R₁, V', hV', hR₁V⟩
+    with ⟨R₁, _, _, V', _, _, _, _, _, _, hR₁V, hV', _⟩
   rcases hpmh n (by omega) R₁ with ⟨C1, hL1, hcomp1, hlen1⟩
   rcases hlem8 n (2 ^ (Nat.log 2 n - 1)) (by omega) (by omega) V' hV' with
     ⟨C2, p2, hL2, hlen2, hcomp2, hp2⟩

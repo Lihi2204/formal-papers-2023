@@ -53,11 +53,11 @@ non-vacuous existence for all $0 < \beta \le (\pi K^2 e)^{-1}$, including both s
 ## Source correspondence
 
 - `mdp-arxiv.tex` (`arXiv:2309.03752v1`):
-  - Section 1 (p. 2, line 136, `\cite{Mate86}`) & Section 3.1 (`\label{S:bounds}`, pp. 9–11,
+  - Section 1 (p. 2, line 136, Matérn 1986) & Section 3.1 (pp. 9–11,
     lines 528–562, 680–685): `IsHardCoreGroundSet`, `hardCoreClean`, `IsHardCoreBirthLaw`,
     `lintegral_tsum_isHardCoreBirthLaw`, `integral_sum_isHardCoreBirthLaw`, `maternOneThin`,
     `maternOneBirthLaw`, `isHardCoreBirthLaw_maternOneBirthLaw`, `exists_isHardCoreBirthLaw_of_le`.
-  - Section 3.2 (`\label{S:simu}`, p. 12, lines 776–788):
+  - Section 3.2 (p. 12, lines 776–788):
     `exists_isHardCoreBirthLaw_sparse_sim`, `exists_isHardCoreBirthLaw_dense_sim`.
 
 ## Formalization Notes
@@ -65,7 +65,7 @@ non-vacuous existence for all $0 < \beta \le (\pi K^2 e)^{-1}$, including both s
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -92,6 +92,7 @@ section HardCoreGroundSet
 
 /-- A subset `s` of `ℝ²` is a `K`-hard-core ground set on window `W` if `s ⊆ W` and all distinct
 points `x, y ∈ s` satisfy `K < dist x y`. -/
+@[expose]
 def IsHardCoreGroundSet (W : Set (EuclideanSpace ℝ (Fin 2))) (K : ℝ)
     (s : Set (EuclideanSpace ℝ (Fin 2))) : Prop :=
   s ⊆ W ∧ ∀ ⦃x⦄, x ∈ s → ∀ ⦃y⦄, y ∈ s → x ≠ y → K < dist x y
@@ -102,7 +103,7 @@ theorem isHardCoreGroundSet_def (W : Set (EuclideanSpace ℝ (Fin 2))) (K : ℝ)
 
 variable {W s s₁ s₂ : Set (EuclideanSpace ℝ (Fin 2))} {K : ℝ}
 
-@[simp, grind =] theorem isHardCoreGroundSet_iff :
+@[grind =] theorem isHardCoreGroundSet_iff :
     IsHardCoreGroundSet W K s ↔
       s ⊆ W ∧ ∀ ⦃x⦄, x ∈ s → ∀ ⦃y⦄, y ∈ s → x ≠ y → K < dist x y := Iff.rfl
 
@@ -135,6 +136,7 @@ section MaternOneThinning
 
 /-- Matérn Type I hard-core thinning of `ω` on window `W` with distance `K`, retaining points
 `x ∈ ω.pts ∩ W` with `(ω.erasePt x).pts ∩ Metric.closedBall x K = ∅`. -/
+@[expose]
 def maternOneThin (W : Set (EuclideanSpace ℝ (Fin 2))) (K : ℝ)
     (ω : PointConfig (EuclideanSpace ℝ (Fin 2))) : PointConfig (EuclideanSpace ℝ (Fin 2)) where
   pts := {x ∈ ω.pts ∩ W | (ω.erasePt x).pts ∩ Metric.closedBall x K = ∅}
@@ -246,6 +248,7 @@ theorem measurableSet_isHardCoreGroundSet_pts (hW : MeasurableSet W) (K : ℝ) :
 
 /-- Canonical hard-core projection fixing `K`-hard-core configurations on `W` and mapping all
 non-hard-core configurations to `PointConfig.empty`. -/
+@[expose]
 def hardCoreClean (W : Set (EuclideanSpace ℝ (Fin 2))) (K : ℝ)
     (ω : PointConfig (EuclideanSpace ℝ (Fin 2))) : PointConfig (EuclideanSpace ℝ (Fin 2)) := by
   classical exact if IsHardCoreGroundSet W K ω.pts then ω else PointConfig.empty
@@ -313,7 +316,7 @@ structure IsHardCoreBirthLaw (W : Set (EuclideanSpace ℝ (Fin 2))) (K β : ℝ)
 variable {W : Set (EuclideanSpace ℝ (Fin 2))} {K β : ℝ}
   {P : Measure (PointConfig (EuclideanSpace ℝ (Fin 2)))}
 
-@[simp, grind =] theorem isHardCoreBirthLaw_iff :
+@[grind =] theorem isHardCoreBirthLaw_iff :
     IsHardCoreBirthLaw W K β P ↔
       IsProbabilityMeasure P ∧ (∀ᵐ ω ∂P, IsHardCoreGroundSet W K ω.pts) ∧
       (∀ ⦃A : Set (EuclideanSpace ℝ (Fin 2))⦄, MeasurableSet A → A ⊆ W →
@@ -524,6 +527,7 @@ section MaternOneBirthLaw
 /-- The Matérn Type I hard-core birth law on `W ⊆ ℝ²` with distance `K` and proposal Poisson rate
 `lam0`, pushing `poissonConfigMeasure (Real.toNNReal lam0) volume` forward by
 `maternOneThin W K`. -/
+@[expose]
 def maternOneBirthLaw (W : Set (EuclideanSpace ℝ (Fin 2))) (K lam0 : ℝ) :
     Measure (PointConfig (EuclideanSpace ℝ (Fin 2))) :=
   (poissonConfigMeasure (Real.toNNReal lam0) volume).map (maternOneThin W K)

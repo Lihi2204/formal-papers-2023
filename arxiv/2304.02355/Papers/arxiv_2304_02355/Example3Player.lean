@@ -84,13 +84,13 @@ and fails monotonicity on `[-1, 2]^3` with an indefinite symmetric Jacobian at `
 
 Anchored to `ECC2024_Arxiv.tex` (`arXiv:2304.02355v2`):
 
-- Section II, Example 1 (`\label{example:3player}`, lines 291–298): 3-player game on `[-1, 2]^3`
+- Section II, Example 1 (lines 291–298): 3-player game on `[-1, 2]^3`
   and boundary restriction to `[-1, 0]^3`, pseudo-gradient computation, global `1 / 2`-SVS
   equilibrium at `0`, uniqueness, and non-monotonicity via the Jacobian at `(2, 1, 2)`.
 - Section IV, potential-game remark (line 490): symmetry of the Jacobian `threePlayerJacobian`,
   potential function `threePlayerPotential`, gradient equality with `costPseudoGradient`, unique
   minimization at `0` on `[-1, 2]^3`, and non-convexity of `threePlayerPotential` on `[-1, 2]^3`.
-- Section V (`\label{sec:simulation}`, lines 637–638): standing-assumption verification on
+- Section V (lines 637–638): standing-assumption verification on
   `[-1, 2]^3` and `[0, 1]^3` (`isStronglyVariationallyStableOn_threePlayerUnit_zero`).
 
 ## Formalization notes
@@ -98,7 +98,7 @@ Anchored to `ECC2024_Arxiv.tex` (`arXiv:2304.02355v2`):
 None.
 -/
 
-@[expose] public section
+public section
 
 open Metric Set GameTheory
 open scoped Matrix Topology
@@ -116,41 +116,41 @@ def threePlayerBoxSet (lo hi : ℝ) : Fin 3 → Set (EuclideanSpace ℝ (Fin 1))
 
 /-- Definitional equality for `Papers.arxiv_2304_02355.threePlayerBoxSet`. -/
 theorem threePlayerBoxSet_def (lo hi : ℝ) :
-    threePlayerBoxSet lo hi = fun _ ↦ {x | x 0 ∈ Set.Icc lo hi} := rfl
+    threePlayerBoxSet lo hi = fun _ ↦ {x | x 0 ∈ Set.Icc lo hi} := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_threePlayerBoxSet_iff {lo hi : ℝ} {i : Fin 3} {x : EuclideanSpace ℝ (Fin 1)} :
-    x ∈ threePlayerBoxSet lo hi i ↔ lo ≤ x 0 ∧ x 0 ≤ hi := Iff.rfl
+    x ∈ threePlayerBoxSet lo hi i ↔ lo ≤ x 0 ∧ x 0 ≤ hi := by exact Iff.rfl
 
 /-- Primary action sets `[-1, 2]` for the three-player game. -/
 def threePlayerActionSet : Fin 3 → Set (EuclideanSpace ℝ (Fin 1)) := threePlayerBoxSet (-1) 2
 
 /-- Definitional equality for `Papers.arxiv_2304_02355.threePlayerActionSet`. -/
-theorem threePlayerActionSet_def : threePlayerActionSet = threePlayerBoxSet (-1) 2 := rfl
+theorem threePlayerActionSet_def : threePlayerActionSet = threePlayerBoxSet (-1) 2 := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_threePlayerActionSet_iff {i : Fin 3} {x : EuclideanSpace ℝ (Fin 1)} :
-    x ∈ threePlayerActionSet i ↔ (-1 : ℝ) ≤ x 0 ∧ x 0 ≤ 2 := Iff.rfl
+    x ∈ threePlayerActionSet i ↔ (-1 : ℝ) ≤ x 0 ∧ x 0 ≤ 2 := by exact Iff.rfl
 
 /-- Boundary-equilibrium action sets `[-1, 0]` for the three-player game. -/
 def threePlayerBoundarySet : Fin 3 → Set (EuclideanSpace ℝ (Fin 1)) := threePlayerBoxSet (-1) 0
 
 /-- Definitional equality for `Papers.arxiv_2304_02355.threePlayerBoundarySet`. -/
-theorem threePlayerBoundarySet_def : threePlayerBoundarySet = threePlayerBoxSet (-1) 0 := rfl
+theorem threePlayerBoundarySet_def : threePlayerBoundarySet = threePlayerBoxSet (-1) 0 := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_threePlayerBoundarySet_iff {i : Fin 3} {x : EuclideanSpace ℝ (Fin 1)} :
-    x ∈ threePlayerBoundarySet i ↔ (-1 : ℝ) ≤ x 0 ∧ x 0 ≤ 0 := Iff.rfl
+    x ∈ threePlayerBoundarySet i ↔ (-1 : ℝ) ≤ x 0 ∧ x 0 ≤ 0 := by exact Iff.rfl
 
 /-- Unit-cube action sets `[0, 1]` used in the numerical simulation setup. -/
 def threePlayerUnitSet : Fin 3 → Set (EuclideanSpace ℝ (Fin 1)) := threePlayerBoxSet 0 1
 
 /-- Definitional equality for `Papers.arxiv_2304_02355.threePlayerUnitSet`. -/
-theorem threePlayerUnitSet_def : threePlayerUnitSet = threePlayerBoxSet 0 1 := rfl
+theorem threePlayerUnitSet_def : threePlayerUnitSet = threePlayerBoxSet 0 1 := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_threePlayerUnitSet_iff {i : Fin 3} {x : EuclideanSpace ℝ (Fin 1)} :
-    x ∈ threePlayerUnitSet i ↔ (0 : ℝ) ≤ x 0 ∧ x 0 ≤ 1 := Iff.rfl
+    x ∈ threePlayerUnitSet i ↔ (0 : ℝ) ≤ x 0 ∧ x 0 ≤ 1 := by exact Iff.rfl
 
 /-- Cost function `J_i(a) = a_0 a_1 a_2 + a_i^2` of player `i : Fin 3`. -/
 def threePlayerCost (i : Fin 3) (a : Fin 3 → EuclideanSpace ℝ (Fin 1)) : ℝ :=
@@ -158,11 +158,11 @@ def threePlayerCost (i : Fin 3) (a : Fin 3 → EuclideanSpace ℝ (Fin 1)) : ℝ
 
 /-- Definitional equality for `Papers.arxiv_2304_02355.threePlayerCost`. -/
 theorem threePlayerCost_def (i : Fin 3) (a : Fin 3 → EuclideanSpace ℝ (Fin 1)) :
-    threePlayerCost i a = a 0 0 * a 1 0 * a 2 0 + a i 0 ^ 2 := rfl
+    threePlayerCost i a = a 0 0 * a 1 0 * a 2 0 + a i 0 ^ 2 := by rfl
 
 @[simp, grind =]
 theorem threePlayerCost_apply (i : Fin 3) (a : Fin 3 → EuclideanSpace ℝ (Fin 1)) :
-    threePlayerCost i a = a 0 0 * a 1 0 * a 2 0 + a i 0 ^ 2 := rfl
+    threePlayerCost i a = a 0 0 * a 1 0 * a 2 0 + a i 0 ^ 2 := by rfl
 
 /-- Explicit closed-form pseudo-gradient vector
 `(a_1 a_2 + 2 a_0, a_0 a_2 + 2 a_1, a_0 a_1 + 2 a_2)` on `JointAction 3 1`. -/
@@ -177,19 +177,19 @@ theorem threePlayerPseudoGradExplicit_def (a : JointAction 3 1) :
     threePlayerPseudoGradExplicit a = WithLp.toLp 2 ![
       WithLp.toLp 2 (fun _ : Fin 1 ↦ a 1 0 * a 2 0 + 2 * a 0 0),
       WithLp.toLp 2 (fun _ : Fin 1 ↦ a 0 0 * a 2 0 + 2 * a 1 0),
-      WithLp.toLp 2 (fun _ : Fin 1 ↦ a 0 0 * a 1 0 + 2 * a 2 0)] := rfl
+      WithLp.toLp 2 (fun _ : Fin 1 ↦ a 0 0 * a 1 0 + 2 * a 2 0)] := by rfl
 
 @[simp, grind =]
 theorem threePlayerPseudoGradExplicit_apply_zero (a : JointAction 3 1) :
-    threePlayerPseudoGradExplicit a 0 0 = a 1 0 * a 2 0 + 2 * a 0 0 := rfl
+    threePlayerPseudoGradExplicit a 0 0 = a 1 0 * a 2 0 + 2 * a 0 0 := by rfl
 
 @[simp, grind =]
 theorem threePlayerPseudoGradExplicit_apply_one (a : JointAction 3 1) :
-    threePlayerPseudoGradExplicit a 1 0 = a 0 0 * a 2 0 + 2 * a 1 0 := rfl
+    threePlayerPseudoGradExplicit a 1 0 = a 0 0 * a 2 0 + 2 * a 1 0 := by rfl
 
 @[simp, grind =]
 theorem threePlayerPseudoGradExplicit_apply_two (a : JointAction 3 1) :
-    threePlayerPseudoGradExplicit a 2 0 = a 0 0 * a 1 0 + 2 * a 2 0 := rfl
+    threePlayerPseudoGradExplicit a 2 0 = a 0 0 * a 1 0 + 2 * a 2 0 := by rfl
 
 private lemma threePlayerCost_update_zero (x : JointAction 3 1) :
     (fun y : EuclideanSpace ℝ (Fin 1) ↦
@@ -303,7 +303,7 @@ theorem isCompactConvexGame_threePlayerBox {lo hi : ℝ} (hle : lo ≤ hi) :
     IsCompactConvexGame (threePlayerBoxSet lo hi) threePlayerCost := by
   rw [isCompactConvexGame_iff, isConvexGame_iff]
   refine ⟨⟨fun i ↦ ⟨?_, ?_, ?_⟩, fun i ↦ ?_, fun i x ↦ ?_⟩, fun i ↦ ?_⟩
-  · exact ⟨WithLp.toLp 2 (fun _ : Fin 1 ↦ lo), by simp [hle]⟩
+  · exact ⟨WithLp.toLp 2 (fun _ : Fin 1 ↦ lo), by simp [mem_threePlayerBoxSet_iff, hle]⟩
   · intro u hu v hv a b ha hb hab
     simp only [mem_threePlayerBoxSet_iff, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul] at hu hv ⊢
     have hlo_eq : lo = a * lo + b * lo := by rw [← add_mul, hab, one_mul]
@@ -551,16 +551,16 @@ def threePlayerPoint212 : JointAction 3 1 :=
 /-- Definitional equality for `Papers.arxiv_2304_02355.threePlayerPoint212`. -/
 theorem threePlayerPoint212_def :
     threePlayerPoint212 =
-      WithLp.toLp 2 (fun i : Fin 3 ↦ WithLp.toLp 2 (fun _ : Fin 1 ↦ ![2, 1, 2] i)) := rfl
+      WithLp.toLp 2 (fun i : Fin 3 ↦ WithLp.toLp 2 (fun _ : Fin 1 ↦ ![2, 1, 2] i)) := by rfl
 
 @[simp, grind =]
-theorem threePlayerPoint212_apply_zero : threePlayerPoint212 0 0 = 2 := rfl
+theorem threePlayerPoint212_apply_zero : threePlayerPoint212 0 0 = 2 := by rfl
 
 @[simp, grind =]
-theorem threePlayerPoint212_apply_one : threePlayerPoint212 1 0 = 1 := rfl
+theorem threePlayerPoint212_apply_one : threePlayerPoint212 1 0 = 1 := by rfl
 
 @[simp, grind =]
-theorem threePlayerPoint212_apply_two : threePlayerPoint212 2 0 = 2 := rfl
+theorem threePlayerPoint212_apply_two : threePlayerPoint212 2 0 = 2 := by rfl
 
 /-- Standard `j`-th unit basis vector in `JointAction 3 1`. -/
 noncomputable def threePlayerBasisVec (j : Fin 3) : JointAction 3 1 :=
@@ -568,7 +568,7 @@ noncomputable def threePlayerBasisVec (j : Fin 3) : JointAction 3 1 :=
 
 /-- Definitional equality for `Papers.arxiv_2304_02355.threePlayerBasisVec`. -/
 theorem threePlayerBasisVec_def (j : Fin 3) :
-    threePlayerBasisVec j = WithLp.toLp 2 (Pi.single j (EuclideanSpace.single 0 1)) := rfl
+    threePlayerBasisVec j = WithLp.toLp 2 (Pi.single j (EuclideanSpace.single 0 1)) := by rfl
 
 @[simp, grind =]
 theorem threePlayerBasisVec_apply (j i : Fin 3) :
@@ -585,13 +585,13 @@ def threePlayerJacobian (a : JointAction 3 1) : Matrix (Fin 3) (Fin 3) ℝ :=
 theorem threePlayerJacobian_def (a : JointAction 3 1) :
     threePlayerJacobian a = Matrix.of fun (i j : Fin 3) ↦ if i = j then 2
       else if (i : ℕ) + (j : ℕ) = 1 then a 2 0
-      else if (i : ℕ) + (j : ℕ) = 2 then a 1 0 else a 0 0 := rfl
+      else if (i : ℕ) + (j : ℕ) = 2 then a 1 0 else a 0 0 := by rfl
 
 @[simp, grind =]
 theorem threePlayerJacobian_apply (a : JointAction 3 1) (i j : Fin 3) :
     threePlayerJacobian a i j = if i = j then 2
       else if (i : ℕ) + (j : ℕ) = 1 then a 2 0
-      else if (i : ℕ) + (j : ℕ) = 2 then a 1 0 else a 0 0 := rfl
+      else if (i : ℕ) + (j : ℕ) = 2 then a 1 0 else a 0 0 := by rfl
 
 /-- Explicit Jacobian matrix `∇ M(2, 1, 2)` with entries `[[2, 2, 1], [2, 2, 2], [1, 2, 2]]`. -/
 def threePlayerJacobianAt212 : Matrix (Fin 3) (Fin 3) ℝ :=
@@ -600,12 +600,12 @@ def threePlayerJacobianAt212 : Matrix (Fin 3) (Fin 3) ℝ :=
 /-- Definitional equality for `Papers.arxiv_2304_02355.threePlayerJacobianAt212`. -/
 theorem threePlayerJacobianAt212_def :
     threePlayerJacobianAt212 = Matrix.of fun (i j : Fin 3) ↦
-      if i = j then 2 else if (i : ℕ) + (j : ℕ) = 2 then 1 else 2 := rfl
+      if i = j then 2 else if (i : ℕ) + (j : ℕ) = 2 then 1 else 2 := by rfl
 
 @[simp, grind =]
 theorem threePlayerJacobianAt212_apply (i j : Fin 3) :
     threePlayerJacobianAt212 i j =
-      if i = j then 2 else if (i : ℕ) + (j : ℕ) = 2 then 1 else 2 := rfl
+      if i = j then 2 else if (i : ℕ) + (j : ℕ) = 2 then 1 else 2 := by rfl
 
 /-- Specialization of `threePlayerJacobian` at `(2, 1, 2)` equals `threePlayerJacobianAt212`. -/
 theorem threePlayerJacobian_threePlayerPoint212 :
@@ -777,11 +777,12 @@ def threePlayerPotential (a : JointAction 3 1) : ℝ :=
 /-- Definitional equality for `Papers.arxiv_2304_02355.threePlayerPotential`. -/
 theorem threePlayerPotential_def :
     threePlayerPotential = fun a : JointAction 3 1 ↦
-      a 0 0 * a 1 0 * a 2 0 + a 0 0 ^ 2 + a 1 0 ^ 2 + a 2 0 ^ 2 := rfl
+      a 0 0 * a 1 0 * a 2 0 + a 0 0 ^ 2 + a 1 0 ^ 2 + a 2 0 ^ 2 := by rfl
 
 @[simp, grind =]
 theorem threePlayerPotential_apply (a : JointAction 3 1) :
-    threePlayerPotential a = a 0 0 * a 1 0 * a 2 0 + a 0 0 ^ 2 + a 1 0 ^ 2 + a 2 0 ^ 2 := rfl
+    threePlayerPotential a =
+      a 0 0 * a 1 0 * a 2 0 + a 0 0 ^ 2 + a 1 0 ^ 2 + a 2 0 ^ 2 := by rfl
 
 /-- `costPseudoGradient threePlayerCost a` is the exact gradient of `threePlayerPotential` at
 every `a : JointAction 3 1`. -/

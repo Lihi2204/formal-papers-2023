@@ -32,12 +32,12 @@ a canonical `Measure.infinitePi` counterexample refuting the printed reversed bo
 ## Source correspondence
 
 All references are to `sn-article.tex`:
-- Estimate `\eqref{ineq:est}` (lines 178–182): `sInf_intSurvProb_Ici`, `ineq_est_repaired`,
+- Estimate Eq. `(8)` (lines 178–182): `sInf_intSurvProb_Ici`, `ineq_est_repaired`,
   `ineq_est_repaired_sInf`, `ineq_est_counterexample`.
 
 ## Formalization Notes
 
-1. In `\eqref{ineq:est}` (`sn-article.tex`, line 180), the lower and upper bounds use
+1. In Eq. `(8)` (`sn-article.tex`, line 180), the lower and upper bounds use
    `\mathbb{P}(X - c\theta \geqslant -m - 1)` instead of
    `\mathbb{P}(X - c\theta \leqslant -m - 1)`. Repaired in `ineq_est_repaired` and
    `ineq_est_repaired_sInf`, and refuted as printed in `ineq_est_counterexample`.

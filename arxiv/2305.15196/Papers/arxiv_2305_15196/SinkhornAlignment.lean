@@ -51,32 +51,37 @@ contraction and pullback invariance API of
   `Papers.arxiv_2305_15196.entropicTransportCost_marginalFeature_le_ennreal`: intermediate
   inequalities, dual pullback identities, and unconditional `ℝ≥0∞` Lipschitz contraction from
   Appendix B.2.
-* `Papers.arxiv_2305_15196.sinkhornAlignmentLoss_le_max_quadEntropicWasserstein`,
+* `Papers.arxiv_2305_15196.sum_sup_entropicTransportCost_marginalFeature_le`,
+  `Papers.arxiv_2305_15196.ennreal_ofReal_sinkhornAlignmentLoss_le`,
+  `Papers.arxiv_2305_15196.sinkhornAlignmentLoss_le_max_quadEntropicWasserstein`,
   `Papers.arxiv_2305_15196.sinkhornAlignmentLoss_le_of_memLp_two`,
   `Papers.arxiv_2305_15196.sinkhornAlignmentLoss_softmax_le`,
   `Papers.arxiv_2305_15196.sinkhornAlignmentLoss_tanh_le`,
   `Papers.arxiv_2305_15196.parameterizedSinkhornAlignmentLoss_softmax_le`,
-  `Papers.arxiv_2305_15196.parameterizedSinkhornAlignmentLoss_tanh_le`: stack-wise Sinkhorn
-  alignment representation learning bound and concrete `softmax` / `tanh` N-BEATS specializations
-  on `NeuralNetwork.ANNChain`.
+  `Papers.arxiv_2305_15196.parameterizedSinkhornAlignmentLoss_tanh_le`: unconditional
+  `ℝ≥0∞`-valued and finite-cost / finite-second-moment real-valued Sinkhorn alignment
+  representation bounds, and concrete `softmax` / `tanh` N-BEATS specializations on
+  `NeuralNetwork.ANNChain`.
 
 ## Source correspondence
 
 From `iclr2024_final.tex` (`arXiv:2305.15196v1`):
-* `\label{eq:regularizer}` (lines 221–224): `stackwiseDivergenceRegularizer`.
-* `\label{eq:wasser}` (lines 236–239): `quadTransportCost`, `quadEntropicWasserstein`,
+* Eq. (3.3) (lines 221–224): `stackwiseDivergenceRegularizer`.
+* Eq. (3.4) (lines 236–239): `quadTransportCost`, `quadEntropicWasserstein`,
   `entropicTransportCost_quadTransportCost_ne_top`.
-* `\label{dfn:sinkhorn}`, `\label{eq:sinkhorn}` (lines 243–248): `quadSinkhornDivergence`,
+* Definition 3.5, Eq. (3.5) (lines 243–248): `quadSinkhornDivergence`,
   `quadSinkhornDivergence_eq_sub_half_add`.
-* `\label{eq:Entro_NBEATS_reg}` (lines 271–274): `sinkhornAlignmentLoss`,
+* Section 3.3, Eq. (3.6) (lines 271–274): `sinkhornAlignmentLoss`,
   `parameterizedSinkhornAlignmentLoss`.
-* `\label{thm:sinkhorn_div}` (lines 253–259) and `\label{apen:sinkhorn_div}` (lines 541–608):
+* Theorem 3.6 (lines 253–259) and Appendix B (lines 541–608):
   `quadSinkhornDivergence_le_quadEntropicWasserstein`, `pullbackContinuousSet`,
   `iSup_entropicDualValue_continuousMap_eq_pullback`,
   `iSup_entropicDualValue_pullbackContinuousSet_eq`,
   `entropicTransportCost_marginalFeature_le_pullback`,
   `entropicTransportCost_marginalFeature_eq_pullback`,
   `entropicTransportCost_marginalFeature_le_ennreal`,
+  `sum_sup_entropicTransportCost_marginalFeature_le`,
+  `ennreal_ofReal_sinkhornAlignmentLoss_le`,
   `quadSinkhornDivergence_marginalFeatureMeasure_le`, `stackAlignmentBoundConst`,
   `sinkhornAlignmentLoss_le_max_quadEntropicWasserstein`,
   `sinkhornAlignmentLoss_le_of_memLp_two`, `sinkhornAlignmentLoss_softmax_le`,
@@ -85,12 +90,12 @@ From `iclr2024_final.tex` (`arXiv:2305.15196v1`):
 
 ## Formalization notes
 
-No statement discrepancies. The `ℝ≥0∞`-valued contraction
-`entropicTransportCost_marginalFeature_le_ennreal` holds without any finite-cost hypothesis; the
-finiteness hypothesis `hfin` (implied by finite second moments `MemLp id 2`) in
-`quadSinkhornDivergence_marginalFeatureMeasure_le` and the real-valued Sinkhorn alignment theorems
-is included solely to prevent `ENNReal.toReal ⊤ = 0` under subtraction in the debiased Sinkhorn
-divergence.
+The `ℝ≥0∞`-valued contractions `entropicTransportCost_marginalFeature_le_ennreal`,
+`sum_sup_entropicTransportCost_marginalFeature_le`, and `ennreal_ofReal_sinkhornAlignmentLoss_le`
+hold unconditionally without any finite-cost hypothesis; the finiteness hypothesis `hfin` (implied
+by finite second moments `MemLp id 2`) in `quadSinkhornDivergence_marginalFeatureMeasure_le` and
+the real-valued Sinkhorn alignment theorems is included solely to prevent `ENNReal.toReal ⊤ = 0`
+under subtraction in the debiased Sinkhorn divergence.
 -/
 
 public section
@@ -104,6 +109,7 @@ open scoped ENNReal NNReal
 
 /-- Finset of ordered pairs `(i, j) ∈ Fin K × Fin K` with `i ≠ j` indexing pairwise cross-domain
 divergences across `K` source domains. -/
+@[nolint defsWithUnderscore]
 def distinctDomainPairs (K : ℕ) : Finset (Fin K × Fin K) :=
   Finset.univ.filter fun p ↦ p.1 ≠ p.2
 
@@ -124,6 +130,7 @@ theorem distinctDomainPairs_nonempty {K : ℕ} (hK : 2 ≤ K) :
 /-! ### Regularized quadratic Wasserstein-2 cost and Sinkhorn divergence -/
 
 /-- Squared-distance ground transport cost `c(x, y) = dist(x, y)²` valued in `ℝ≥0∞`. -/
+@[nolint defsWithUnderscore]
 noncomputable def quadTransportCost {E : Type*} [PseudoMetricSpace E] (z : E × E) : ℝ≥0∞ :=
   ENNReal.ofReal (dist z.1 z.2 ^ 2)
 
@@ -164,6 +171,7 @@ theorem measurable_quadTransportCost {E : Type*} [PseudoMetricSpace E] [Measurab
   continuous_quadTransportCost.measurable
 
 /-- Real-valued entropic regularized quadratic Wasserstein-2 cost `𝒲_{ε,E}(μ, ν)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def quadEntropicWasserstein {E : Type*} [MeasurableSpace E] [PseudoMetricSpace E]
     (ε : ℝ≥0) (μ ν : Measure E) : ℝ :=
   (entropicTransportCost quadTransportCost ε μ ν).toReal
@@ -208,6 +216,7 @@ theorem entropicTransportCost_quadTransportCost_ne_top {F : Type*}
 /-- Debiased Sinkhorn divergence
 `Ŵ_{ε,E}(μ, ν) = 𝒲_{ε,E}(μ, ν) - (1 / 2) (𝒲_{ε,E}(ν, ν) + 𝒲_{ε,E}(μ, μ))` under quadratic ground
 cost. -/
+@[nolint defsWithUnderscore]
 noncomputable def quadSinkhornDivergence {E : Type*} [MeasurableSpace E] [PseudoMetricSpace E]
     (ε : ℝ≥0) (μ ν : Measure E) : ℝ :=
   sinkhornDivergence quadTransportCost ε μ ν
@@ -239,6 +248,7 @@ theorem quadSinkhornDivergence_self {E : Type*} [MeasurableSpace E] [PseudoMetri
 /-- General stack-wise pairwise divergence regularizer
 `∑_{m=1}^M max_{i ≠ j} d((σ ∘ g^m)_# ℙ^i_𝒳, (σ ∘ g^m)_# ℙ^j_𝒳)` across `M` stacks and `K ≥ 2`
 source domains. -/
+@[nolint defsWithUnderscore]
 noncomputable def stackwiseDivergenceRegularizer {α β γ M K : ℕ}
     {Ztilde : Set (EuclideanSpace ℝ (Fin γ))} (hK : 2 ≤ K) (L : ℕ)
     (d : Measure Ztilde → Measure Ztilde → ℝ)
@@ -267,6 +277,7 @@ theorem stackwiseDivergenceRegularizer_def {α β γ M K : ℕ}
 
 /-- Stack-wise Sinkhorn alignment loss
 `ℒ_align(Ψ, Ξ_↑) = ∑_{m=1}^M max_{i ≠ j} Ŵ_{ε,Z̃}((σ ∘ g^m)_# ℙ^i_𝒳, (σ ∘ g^m)_# ℙ^j_𝒳)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def sinkhornAlignmentLoss {α β γ M K : ℕ}
     {Ztilde : Set (EuclideanSpace ℝ (Fin γ))} (hK : 2 ≤ K) (L : ℕ) (ε : ℝ≥0)
     (σ : EuclideanSpace ℝ (Fin γ) → Ztilde)
@@ -293,6 +304,7 @@ theorem sinkhornAlignmentLoss_def {α β γ M K : ℕ}
 `sinkhornAlignmentLoss` with multilayer ReLU extractors `annChainReluEval (net m)` and linear
 basis-expansion backcast branches `basisLinearOp (VUp m) (WUp m)` with per-stack basis dimension
 `γUp m`. -/
+@[nolint defsWithUnderscore]
 noncomputable def parameterizedSinkhornAlignmentLoss {α β γ M K : ℕ} {γUp : Fin M → ℕ}
     {Ztilde : Set (EuclideanSpace ℝ (Fin γ))} (hK : 2 ≤ K) (L : ℕ) (ε : ℝ≥0)
     (σ : EuclideanSpace ℝ (Fin γ) → Ztilde)
@@ -324,6 +336,7 @@ theorem quadSinkhornDivergence_le_quadEntropicWasserstein {E : Type*} [Measurabl
   MeasureTheory.sinkhornDivergence_le_toReal_entropicTransportCost quadTransportCost ε μ ν
 
 /-- Pullback continuous function space `𝒞(X; T) := {f : X → ℝ | ∃ f̃ ∈ C(Y, ℝ), f = f̃ ∘ T}`. -/
+@[nolint defsWithUnderscore]
 def pullbackContinuousSet {X Y : Type*} [TopologicalSpace Y] (T : X → Y) : Set (X → ℝ) :=
   {f | ∃ ftilde : C(Y, ℝ), f = ftilde ∘ T}
 
@@ -526,6 +539,7 @@ theorem quadSinkhornDivergence_marginalFeatureMeasure_le {α β γ M K : ℕ}
     (lipschitzWith_normalizedStackFeature L hσ hψ hξ m) hfin
 
 /-- Total multi-stack scaling constant `C := ∑_{m=1}^M max{(C_{σ ∘ g^m})², 1}`. -/
+@[nolint defsWithUnderscore]
 def stackAlignmentBoundConst {M : ℕ} (L : ℕ) (Cσ : ℝ≥0) (Cm CmUp : Fin M → ℝ≥0) : ℝ :=
   ∑ m : Fin M, max (((stackFeatureLipConst L Cσ Cm CmUp m : ℝ≥0) : ℝ) ^ 2) 1
 
@@ -581,6 +595,105 @@ theorem sinkhornAlignmentLoss_le_max_quadEntropicWasserstein {α β γ M K : ℕ
     Finset.le_sup' (f := fun q : Fin K × Fin K ↦
       quadEntropicWasserstein ε (P q.1).fst (P q.2).fst) hp
   exact hsingle.trans (mul_le_mul_of_nonneg_left hsup_le hmax_nonneg)
+
+/-- Unconditional `ℝ≥0∞`-valued multi-stack entropic quadratic Wasserstein representation bound:
+for all `ε ≥ 0`, `K ≥ 2` source probability measures, and Lipschitz maps `σ, ψ, ξUp`,
+`∑_{m=1}^M max_{i ≠ j} 𝒲_{ε,Z̃}((σ ∘ g^m)_# ℙ^i_𝒳, (σ ∘ g^m)_# ℙ^j_𝒳) ≤`
+`ENNReal.ofReal (stackAlignmentBoundConst L Cσ Cm CmUp) * max_{i ≠ j} 𝒲_{ε,𝒳}(ℙ^i_𝒳, ℙ^j_𝒳)`
+without any finite-cost assumption. -/
+theorem sum_sup_entropicTransportCost_marginalFeature_le {α β γ M K : ℕ}
+    {Ztilde : Set (EuclideanSpace ℝ (Fin γ))} (hK : 2 ≤ K) (L : ℕ) (ε : ℝ≥0)
+    {Cσ : ℝ≥0} {Cm CmUp : Fin M → ℝ≥0}
+    {σ : EuclideanSpace ℝ (Fin γ) → Ztilde}
+    {ψ : Fin M → EuclideanSpace ℝ (Fin α) → EuclideanSpace ℝ (Fin γ)}
+    {ξUp : Fin M → EuclideanSpace ℝ (Fin γ) → EuclideanSpace ℝ (Fin α)}
+    (P : Fin K → Measure (EuclideanSpace ℝ (Fin α) × EuclideanSpace ℝ (Fin β)))
+    [∀ k, IsProbabilityMeasure (P k)]
+    (hσ : LipschitzWith Cσ σ)
+    (hψ : ∀ m, LipschitzWith (Cm m) (ψ m))
+    (hξ : ∀ m, LipschitzWith (CmUp m) (ξUp m)) :
+    ∑ m : Fin M,
+        (distinctDomainPairs K).sup' (distinctDomainPairs_nonempty hK) (fun p ↦
+          entropicTransportCost quadTransportCost ε
+            (marginalFeatureMeasure L σ ψ ξUp P m p.1)
+            (marginalFeatureMeasure L σ ψ ξUp P m p.2)) ≤
+      ENNReal.ofReal (stackAlignmentBoundConst L Cσ Cm CmUp) *
+        (distinctDomainPairs K).sup' (distinctDomainPairs_nonempty hK) fun p ↦
+          entropicTransportCost quadTransportCost ε (P p.1).fst (P p.2).fst := by
+  rw [stackAlignmentBoundConst_def, ENNReal.ofReal_sum_of_nonneg fun m _ ↦
+    zero_le_one.trans (le_max_right _ 1), Finset.sum_mul]
+  refine Finset.sum_le_sum fun m _ ↦ ?_
+  rw [Finset.sup'_le_iff]
+  intro p hp
+  have hsingle := entropicTransportCost_marginalFeature_le_ennreal L ε P hσ hψ hξ m p.1 p.2
+  have hsup_le :
+      entropicTransportCost quadTransportCost ε (P p.1).fst (P p.2).fst ≤
+        (distinctDomainPairs K).sup' (distinctDomainPairs_nonempty hK) fun q ↦
+          entropicTransportCost quadTransportCost ε (P q.1).fst (P q.2).fst :=
+    Finset.le_sup' (f := fun q : Fin K × Fin K ↦
+      entropicTransportCost quadTransportCost ε (P q.1).fst (P q.2).fst) hp
+  exact hsingle.trans (mul_le_mul_right hsup_le _)
+
+/-- Unconditional `ℝ≥0∞`-valued Sinkhorn alignment representation bound without any finite-cost
+or second-moment assumption: `ENNReal.ofReal (sinkhornAlignmentLoss ...)` is bounded above by
+`ENNReal.ofReal (stackAlignmentBoundConst ...) * max_{i ≠ j} 𝒲_{ε,𝒳}(ℙ^i_𝒳, ℙ^j_𝒳)`. -/
+theorem ennreal_ofReal_sinkhornAlignmentLoss_le {α β γ M K : ℕ}
+    {Ztilde : Set (EuclideanSpace ℝ (Fin γ))} (hK : 2 ≤ K) (L : ℕ) (ε : ℝ≥0)
+    {Cσ : ℝ≥0} {Cm CmUp : Fin M → ℝ≥0}
+    {σ : EuclideanSpace ℝ (Fin γ) → Ztilde}
+    {ψ : Fin M → EuclideanSpace ℝ (Fin α) → EuclideanSpace ℝ (Fin γ)}
+    {ξUp : Fin M → EuclideanSpace ℝ (Fin γ) → EuclideanSpace ℝ (Fin α)}
+    (P : Fin K → Measure (EuclideanSpace ℝ (Fin α) × EuclideanSpace ℝ (Fin β)))
+    [∀ k, IsProbabilityMeasure (P k)]
+    (hσ : LipschitzWith Cσ σ)
+    (hψ : ∀ m, LipschitzWith (Cm m) (ψ m))
+    (hξ : ∀ m, LipschitzWith (CmUp m) (ξUp m)) :
+    ENNReal.ofReal (sinkhornAlignmentLoss hK L ε σ ψ ξUp P) ≤
+      ENNReal.ofReal (stackAlignmentBoundConst L Cσ Cm CmUp) *
+        (distinctDomainPairs K).sup' (distinctDomainPairs_nonempty hK) fun p ↦
+          entropicTransportCost quadTransportCost ε (P p.1).fst (P p.2).fst := by
+  by_cases htop :
+      (∀ p ∈ distinctDomainPairs K,
+        entropicTransportCost quadTransportCost ε (P p.1).fst (P p.2).fst ≠ ∞)
+  · have hreal := sinkhornAlignmentLoss_le_max_quadEntropicWasserstein hK L ε P hσ hψ hξ htop
+    have hsup_ne_top :
+        ((distinctDomainPairs K).sup' (distinctDomainPairs_nonempty hK) fun p ↦
+          entropicTransportCost quadTransportCost ε (P p.1).fst (P p.2).fst) ≠ ∞ := by
+      intro hEq
+      obtain ⟨p, hp, hpEq⟩ := Finset.exists_mem_eq_sup' (distinctDomainPairs_nonempty hK)
+        (fun p ↦ entropicTransportCost quadTransportCost ε (P p.1).fst (P p.2).fst)
+      exact htop p hp (hpEq.symm.trans hEq)
+    have hsup_le :
+        ((distinctDomainPairs K).sup' (distinctDomainPairs_nonempty hK) fun p ↦
+          quadEntropicWasserstein ε (P p.1).fst (P p.2).fst) ≤
+          ((distinctDomainPairs K).sup' (distinctDomainPairs_nonempty hK) fun p ↦
+            entropicTransportCost quadTransportCost ε (P p.1).fst (P p.2).fst).toReal := by
+      rw [Finset.sup'_le_iff]
+      intro p hp
+      rw [quadEntropicWasserstein_def]
+      exact ENNReal.toReal_mono hsup_ne_top
+        (Finset.le_sup' (f := fun q : Fin K × Fin K ↦
+          entropicTransportCost quadTransportCost ε (P q.1).fst (P q.2).fst) hp)
+    have hC_nonneg : 0 ≤ stackAlignmentBoundConst L Cσ Cm CmUp :=
+      (Nat.cast_nonneg M).trans (natCast_le_stackAlignmentBoundConst L Cσ Cm CmUp)
+    refine (ENNReal.ofReal_le_ofReal
+      (hreal.trans (mul_le_mul_of_nonneg_left hsup_le hC_nonneg))).trans ?_
+    rw [ENNReal.ofReal_mul hC_nonneg, ENNReal.ofReal_toReal hsup_ne_top]
+  · push Not at htop
+    obtain ⟨p, hp, hpTop⟩ := htop
+    have hsup_top :
+        ((distinctDomainPairs K).sup' (distinctDomainPairs_nonempty hK) fun q ↦
+          entropicTransportCost quadTransportCost ε (P q.1).fst (P q.2).fst) = ∞ :=
+      top_le_iff.mp (hpTop ▸ Finset.le_sup' (f := fun q : Fin K × Fin K ↦
+        entropicTransportCost quadTransportCost ε (P q.1).fst (P q.2).fst) hp)
+    rcases Nat.eq_zero_or_pos M with rfl | hM
+    · simp [sinkhornAlignmentLoss_def]
+    · have hC_pos : 0 < ENNReal.ofReal (stackAlignmentBoundConst L Cσ Cm CmUp) := by
+        rw [ENNReal.ofReal_pos]
+        have hMpos : (0 : ℝ) < M := Nat.cast_pos.mpr hM
+        exact hMpos.trans_le (natCast_le_stackAlignmentBoundConst L Cσ Cm CmUp)
+      rw [hsup_top, ENNReal.mul_top hC_pos.ne']
+      exact le_top
 
 /-- **Stack-wise Sinkhorn alignment bound under finite second marginal moments**: whenever each
 source input marginal `ℙ^k_𝒳` has finite second moment (`MemLp id 2 (P k).fst`), pairwise input

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Benedek Kovács, Zoltán Lóránt Nagy,
-   "Avoiding intersections of given size in finite affine spaces AG(n,2)", arXiv:2305.05632,
+   "Avoiding intersections of given size in finite affine spaces AG(n,2)", arXiv:2305.05632v3,
    https://arxiv.org/abs/2305.05632, DOI: https://doi.org/10.1016/j.jcta.2024.105959. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -26,11 +26,12 @@ import Mathlib.Topology.Order.MonotoneConvergence
 /-!
 # Forcing Power-of-Two Flat Intersections in $\mathrm{AG}(n, 2)$
 
-This module formalizes the remaining Section 4 results of `arXiv:2305.05632` on forcing
+This module formalizes the remaining Section 4 results of `arXiv:2305.05632v3` on forcing
 $[k, 2^{k - \ell}]$-flats in $\mathrm{AG}(n, 2)$ for $\ell \ge 1$: Theorem `halfflat`, iterative
 subspace extension, Euler-function positivity, Theorems `induced_power2_flat` and `2hatvany`,
 sharpness at $D = 1 / 2^{\ell - 1}$, and the resolved $\ell = 1$ case
-$\lim_{n \to \infty} \rho(n; k, 2^{k - 1}) = 1$ of Conjecture `maincon` under standard Lean axioms.
+$\lim_{n \to \infty} \rho(n; k, 2^{k - 1}) = 1$ of Conjecture 1.11 (`maincon`) under standard Lean
+axioms.
 
 ## Main declarations
 
@@ -53,14 +54,14 @@ $\lim_{n \to \infty} \rho(n; k, 2^{k - 1}) = 1$ of Conjecture `maincon` under st
 
 ## Source correspondence
 
-* Theorem `halfflat` (`main.tex`, lines 204–206, 545–568):
+* Theorem 1.9 (`halfflat`, `main.tex`, lines 209–211, 568–591):
   `exists_popular_compl_diff`, `halfflat`.
-* Theorems `induced_power2_flat` and `2hatvany` and Remark
-  (`main.tex`, lines 198–200, 572–614):
+* Theorems 4.5 (`induced_power2_flat`), 1.8 (`2hatvany`), and Remark 4.6
+  (`main.tex`, lines 203–205, 595–637):
   `exists_subspace_parallelFlatCount_one_ge`, `induced_power2_flat`, `two_pow_sub_flat`,
   `induced_power2_flat_sharpness`.
-* Resolved $\ell = 1$ case of Conjecture `maincon` (`main.tex`,
-  line 202): `forcingSpectrumDensityConjecture_two_pow_pred`.
+* Resolved $\ell = 1$ case of Conjecture 1.11 (`maincon`, `main.tex`,
+  lines 207, 227–229): `forcingSpectrumDensityConjecture_two_pow_pred`.
 
 ## Formalization Notes
 
@@ -806,7 +807,7 @@ theorem induced_power2_flat_sharpness {n k ℓ : ℕ} (hℓ : 1 ≤ ℓ) (hℓk 
     Nat.pow_lt_pow_right (by omega) (by omega)
   omega
 
-/-- **Resolved $\ell = 1$ case of Conjecture `maincon`** (`main.tex`, line 202):
+/-- **Resolved $\ell = 1$ case of Conjecture 1.11 (`maincon`, `main.tex`, lines 207, 227–229)**:
 for every $k \ge 2$, $\lim_{n \to \infty} \rho(n; k, 2^{k - 1}) = 1$. -/
 theorem forcingSpectrumDensityConjecture_two_pow_pred {k : ℕ} (hk : 2 ≤ k) :
     forcingSpectrumDensityConjecture k (2 ^ (k - 1)) := by

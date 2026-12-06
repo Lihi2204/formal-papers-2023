@@ -58,8 +58,8 @@ sequences `u : ℕ → ℝ` satisfying the harmonic contraction recurrence
 
 ## Source correspondence
 
-* `\label{app:Ch}` in `ECC2024_Arxiv.tex` (`arXiv:2304.02355v2`,
-  Appendix B, lines 705–716, citing Polyak, Chapter 2.2, Lemma 4).
+* `ECC2024_Arxiv.tex` (`arXiv:2304.02355v2`, Appendix B, lines 705–716, citing Polyak,
+  Chapter 2.2, Lemma 4).
 
 ## Formalization notes
 

@@ -139,7 +139,7 @@ section GMIHistory
 theorem GMIHistoryState.isNormalized_def {n : Type*} (st : GMIHistoryState n) :
     st.IsNormalized =
       ((∀ i, st.lastNormEff i ∈ Icc 0 1) ∧ ∀ i, i ∉ st.initialized → st.lastNormEff i = 0) :=
-  propext GMIHistoryState.isNormalized_iff
+  propext (GMIHistoryState.isNormalized_iff (st := st))
 
 /-- The empty GMI history state satisfies `GMIHistoryState.IsNormalized`. -/
 theorem GMIHistoryState.isNormalized_empty (n : Type*) :
@@ -151,7 +151,7 @@ theorem SeparationRoundObs.isSound_def {n : Type*} (obs : SeparationRoundObs n) 
     obs.IsSound =
       ((∀ i ∈ obs.activeBasicFrac, 0 ≤ obs.rawEff i ∧ obs.rawEff i ≤ obs.roundMaxEff) ∧
         0 ≤ obs.roundMaxEff) :=
-  propext SeparationRoundObs.isSound_iff
+  propext (SeparationRoundObs.isSound_iff (obs := obs))
 
 /-- Every active variable in `ofTableauCuts` has raw efficacy bounded by `roundMaxEff`. -/
 theorem SeparationRoundObs.rawEff_le_roundMaxEff_ofTableauCuts {n m : Type*} [Fintype m]
@@ -220,7 +220,7 @@ theorem SeparationRoundObs.roundMaxEff_ofSimplexBasis_pos {m n : Type*} [Fintype
 theorem SeparationRoundObs.qualifiesSet_def {n : Type*} (ε : ℝ) (obs : SeparationRoundObs n) :
     obs.qualifiesSet ε =
       {i | i ∈ obs.activeBasicFrac ∧ ε < obs.rawEff i ∧ 0 < obs.roundMaxEff} := by
-  ext i; exact SeparationRoundObs.mem_qualifiesSet_iff
+  ext i; exact SeparationRoundObs.mem_qualifiesSet_iff (obs := obs)
 
 /-- Under `0 ≤ ε` and `obs.IsSound`, `i ∈ obs.qualifiesSet ε` drops the `0 < roundMaxEff` guard. -/
 theorem SeparationRoundObs.mem_qualifiesSet_iff_of_isSound {n : Type*} {ε : ℝ} (hε : 0 ≤ ε)
@@ -235,13 +235,13 @@ theorem lastNormEff_updateGMIHistoryRound_of_mem {n : Type*} {ε : ℝ} (st : GM
     {obs : SeparationRoundObs n} {i : n} (hi : i ∈ obs.qualifiesSet ε) :
     (updateGMIHistoryRound ε st obs).lastNormEff i =
       normalizedCutEfficacy (obs.rawEff i) obs.roundMaxEff := by
-  classical rw [updateGMIHistoryRound_def]; simp [hi]
+  classical rw [updateGMIHistoryRound_def ε st]; simp [hi]
 
 /-- When `i ∉ obs.qualifiesSet ε`, `updateGMIHistoryRound` preserves `st.lastNormEff i`. -/
 theorem lastNormEff_updateGMIHistoryRound_of_notMem {n : Type*} {ε : ℝ} (st : GMIHistoryState n)
     {obs : SeparationRoundObs n} {i : n} (hi : i ∉ obs.qualifiesSet ε) :
     (updateGMIHistoryRound ε st obs).lastNormEff i = st.lastNormEff i := by
-  classical rw [updateGMIHistoryRound_def]; simp [hi]
+  classical rw [updateGMIHistoryRound_def ε st]; simp [hi]
 
 /-- Zero-overhead congruence: `updateGMIHistoryRound` depends solely on `obs.qualifiesSet ε` and
 the round-normalised efficacies on qualifying variables. -/
@@ -277,7 +277,7 @@ theorem updateGMIHistoryRound_eq_self_of_disjoint {n : Type*} {ε : ℝ} (st : G
 theorem initialized_subset_updateGMIHistoryRound {n : Type*} (ε : ℝ) (st : GMIHistoryState n)
     (obs : SeparationRoundObs n) :
     st.initialized ⊆ (updateGMIHistoryRound ε st obs).initialized := by
-  rw [initialized_updateGMIHistoryRound]; exact subset_union_left
+  rw [initialized_updateGMIHistoryRound ε st obs]; exact subset_union_left
 
 /-- `updateGMIHistoryRound` preserves `GMIHistoryState.IsNormalized` whenever `0 ≤ ε` and every
 qualifying variable satisfies `obs.rawEff i ≤ obs.roundMaxEff`. -/
@@ -378,7 +378,7 @@ theorem lastNormEff_foldGMIHistory_append_cons {n : Type*} {ε : ℝ}
       normalizedCutEfficacy (obsStar.rawEff i) obsStar.roundMaxEff := by
   rw [foldGMIHistory_def, List.foldl_append, List.foldl_cons,
     lastNormEff_foldl_eq_of_forall_notMem ε suffixRounds _ hlast,
-    lastNormEff_updateGMIHistoryRound_of_mem _ hq]
+    lastNormEff_updateGMIHistoryRound_of_mem _ (obs := obsStar) hq]
 
 /-- Historical arithmetic mean of normalised efficacies across all qualifying separation rounds for
 variable `i` (`0` when no round qualifies). -/

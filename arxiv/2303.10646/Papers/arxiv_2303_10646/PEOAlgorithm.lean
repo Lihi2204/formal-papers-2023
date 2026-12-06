@@ -20,7 +20,7 @@ import Mathlib.Tactic.Ring
 (`arXiv:2303.10646`, Sections 2.1 & 4)
 
 This module provides:
-- Universe-polymorphic `Cslib.Algorithms.Lean.TimeM ℕ` combinators (`addTime`, `mapM_time`,
+- Universe-polymorphic `Cslib.Algorithms.Lean.TimeM ℕ` combinators (`addTime`, `mapMTime`,
   `buildTableM`, `lookupTable`, `minOverListM`, `minNatListM`) and computable `minENat`.
 - `buildPEOM`: an executable `O(n^3)` simplicial-elimination algorithm computing a perfect
   elimination ordering `Fin n ≃ V` on any finite chordal graph (`buildPEOM_spec`).
@@ -41,7 +41,7 @@ section TimeMHelpers
 variable {α β : Type*}
 
 /-- Universe-polymorphic time charge on a `TimeM ℕ` computation. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def addTime (c : ℕ) (m : TimeM ℕ α) : TimeM ℕ α :=
   ⟨m.ret, c + m.time⟩
 
@@ -58,7 +58,7 @@ def addTime (c : ℕ) (m : TimeM ℕ α) : TimeM ℕ α :=
 @[simp] theorem timeM_pure_time (a : α) : (TimeM.pure a : TimeM ℕ α).time = 0 := rfl
 
 /-- Computable minimum on `ℕ∞` (avoids the noncomputable `CompleteLinearOrder.toMin` instance). -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def minENat (a b : ℕ∞) : ℕ∞ :=
   if a ≤ b then a else b
 
@@ -66,31 +66,31 @@ theorem minENat_eq_min (a b : ℕ∞) : minENat a b = min a b :=
   (min_def a b).symm
 
 /-- Map a `TimeM ℕ`-valued function over a list, charging `1` tick per element plus each call. -/
-@[expose]
-def mapM_time : List α → (α → TimeM ℕ β) → TimeM ℕ (List β)
+@[expose, nolint defsWithUnderscore]
+def mapMTime : List α → (α → TimeM ℕ β) → TimeM ℕ (List β)
   | [], _ => TimeM.pure []
   | a :: as, f =>
     TimeM.bind (f a) fun b ↦
-      TimeM.bind (mapM_time as f) fun bs ↦
+      TimeM.bind (mapMTime as f) fun bs ↦
         addTime 1 (TimeM.pure (b :: bs))
 
 theorem mapM_time_ret (l : List α) (f : α → TimeM ℕ β) :
-    (mapM_time l f).ret = l.map (fun a ↦ (f a).ret) := by
+    (mapMTime l f).ret = l.map (fun a ↦ (f a).ret) := by
   induction l with
   | nil => rfl
-  | cons a as ih => simp [mapM_time, ih]
+  | cons a as ih => simp [mapMTime, ih]
 
 theorem mapM_time_time (l : List α) (f : α → TimeM ℕ β) :
-    (mapM_time l f).time = (l.map fun a ↦ (f a).time + 1).sum := by
+    (mapMTime l f).time = (l.map fun a ↦ (f a).time + 1).sum := by
   induction l with
   | nil => rfl
   | cons a as ih =>
-    simp only [mapM_time, timeM_bind_time, addTime_time, timeM_pure_time, ih,
+    simp only [mapMTime, timeM_bind_time, addTime_time, timeM_pure_time, ih,
       List.map_cons, List.sum_cons]
     omega
 
 /-- Materialize a DP table `List (α × ℕ∞)` by evaluating `step` on each key in `xs`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def buildTableM (xs : List α) (step : α → TimeM ℕ ℕ∞) : TimeM ℕ (List (α × ℕ∞)) :=
   match xs with
   | [] => TimeM.pure []
@@ -128,7 +128,7 @@ theorem buildTableM_time_le {xs : List α} {step : α → TimeM ℕ ℕ∞} {B :
     omega
 
 /-- Linear-scan lookup in a materialized `List (α × ℕ∞)` DP table, defaulting to `⊤`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def lookupTable [DecidableEq α] : List (α × ℕ∞) → α → ℕ∞
   | [], _ => ⊤
   | (k, v) :: rest, x => if x = k then v else lookupTable rest x
@@ -151,7 +151,7 @@ theorem lookupTable_eq_of_mem [DecidableEq α] {tbl : List (α × ℕ∞)} {f : 
       · exact ⟨w, hrest⟩
 
 /-- Computable minimum of a `TimeM ℕ ℕ∞` function over a list, charging `1` tick per step. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def minOverListM (xs : List α) (step : α → TimeM ℕ ℕ∞) : TimeM ℕ ℕ∞ :=
   match xs with
   | [] => TimeM.pure ⊤
@@ -188,7 +188,7 @@ theorem minOverListM_time_le {xs : List α} {step : α → TimeM ℕ ℕ∞} {B 
     omega
 
 /-- Computable minimum of a `TimeM ℕ ℕ` function over a nonempty list. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def minNatListM (step : α → TimeM ℕ ℕ) : List α → TimeM ℕ ℕ
   | [] => TimeM.pure 0
   | [x] => step x
@@ -244,7 +244,7 @@ section NonEdgesCount
 variable {V : Type*}
 
 /-- Number of ordered non-adjacent pairs among active neighbors of `u` in `G`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def nonEdgesCount (G : SimpleGraph V) [DecidableRel G.Adj] (active : Finset V) (u : V) : ℕ :=
   ((active.filter (G.Adj u)).offDiag.filter fun p ↦ ¬ G.Adj p.1 p.2).card
 
@@ -350,7 +350,7 @@ variable {V : Type*} [LinearOrder V]
 /-- Incremental simplicial elimination loop in `TimeM ℕ`: picks a vertex with `nonEdges v = 0` at
 each step and updates `nonEdges` for active neighbors of `v` in `O(k^2)` per step (`O(k^3)`
 total). -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def peoLoopM (G : SimpleGraph V) [DecidableRel G.Adj] :
     ℕ → Finset V → (V → ℕ) → TimeM ℕ (List V)
   | 0, _, _ => TimeM.pure []
@@ -556,7 +556,7 @@ private lemma peoLoopM_simplicial {G : SimpleGraph V} [DecidableRel G.Adj]
       exact hih ⟨i', hi_rest⟩ ⟨j - 1, hj_rest⟩ ⟨l - 1, hl_rest⟩ hij' hil' hjl' hadj_ij hadj_il
 
 /-- Computable bijection `Fin (Fintype.card V) ≃ V` from a duplicate-free list covering `V`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def equivOfNodupList [Fintype V] (L : List V) (hlen : L.length = Fintype.card V)
     (hnod : L.Nodup) (hmem : ∀ x : V, x ∈ L) : Fin (Fintype.card V) ≃ V where
   toFun i := L.get ⟨i.1, hlen.symm ▸ i.2⟩
@@ -575,7 +575,7 @@ def equivOfNodupList [Fintype V] (L : List V) (hlen : L.length = Fintype.card V)
 
 /-- `O(n^3)` executable PEO construction in `TimeM ℕ`: computes a vertex ordering `Fin n ≃ V`
 which is a valid perfect elimination ordering whenever `G.IsChordal`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def buildPEOM [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] :
     TimeM ℕ (Fin (Fintype.card V) ≃ V) :=
   let n := Fintype.card V
@@ -635,7 +635,7 @@ section BuildNiceTreeM
 variable {V : Type*} [DecidableEq V]
 
 /-- Precompute the PEO clique tree adjacency lists and bags once in `O(n^2)` ticks. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def precomputePEOTreeM [Fintype V] {n : ℕ} (G : SimpleGraph V) [DecidableRel G.Adj]
     (σ : Fin n ≃ V) :
     TimeM ℕ ((Fin n → List (Fin n)) × (Fin n → Finset V)) :=
@@ -651,7 +651,7 @@ theorem precomputePEOTreeM_time [Fintype V] {n : ℕ} (G : SimpleGraph V) [Decid
 
 /-- Timed recursive conversion of a rooted clique tree into a `NiceCliqueTree V`, matching
 `buildNiceSubtree` identically on `.ret`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def buildNiceSubtreeM {n : ℕ} (σ : Fin n ≃ V) (adj : Fin n → List (Fin n))
     (bag : Fin n → Finset V) : ℕ → Fin n → Option (Fin n) → TimeM ℕ (NiceCliqueTree V)
   | 0, u, _ => addTime 1 (TimeM.pure (.leaf (σ u)))
@@ -669,7 +669,7 @@ def buildNiceSubtreeM {n : ℕ} (σ : Fin n ≃ V) (adj : Fin n → List (Fin n)
           TimeM.bind (buildNiceSubtreeM σ adj bag fuel w (some u)) fun sub ↦
             addTime (2 * n + 2) (TimeM.pure (transitionBag σ (bag w) (bag u) sub))
         TimeM.bind (mkChildM c) fun t0 ↦
-          TimeM.bind (mapM_time rest mkChildM) fun ts ↦
+          TimeM.bind (mapMTime rest mkChildM) fun ts ↦
             TimeM.pure (joinList t0 ts)
 
 theorem buildNiceSubtreeM_ret {n : ℕ} (σ : Fin n ≃ V) (adj : Fin n → List (Fin n))
@@ -825,7 +825,7 @@ private lemma buildNiceSubtreeM_time_le {n : ℕ} (σ : Fin n ≃ V)
           (4 * n + 5) * ∑ w ∈ cs.toFinset, (sec w).card := by
         rw [hcs_eq, ← Finset.mul_sum]
       simp only [List.map_cons, List.sum_cons, hsum_eq] at hsum_all
-      have hmap : (mapM_time rest (fun w ↦
+      have hmap : (mapMTime rest (fun w ↦
             TimeM.bind (buildNiceSubtreeM σ adj bag fuel w (some u)) fun sub ↦
               addTime (2 * n + 2) (TimeM.pure (transitionBag σ (bag w) (bag u) sub)))).time =
           (rest.map fun w ↦
@@ -833,13 +833,13 @@ private lemma buildNiceSubtreeM_time_le {n : ℕ} (σ : Fin n ≃ V)
         simp [mapM_time_time]
       change (adj u).length + 1 +
           (((buildNiceSubtreeM σ adj bag fuel c (some u)).time + (2 * n + 2 + 0)) +
-            ((mapM_time rest _).time + 0)) + (2 * n + 3) ≤ (4 * n + 5) * (sec u).card
+            ((mapMTime rest _).time + 0)) + (2 * n + 3) ≤ (4 * n + 5) * (sec u).card
       rw [hmap, hsec_card, mul_add, mul_one]
       omega
 
 /-- Build a nice clique tree rooted at `{r}` from precomputed `(peoAdj, peoBag)` in `O(n^2)`
 ticks. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def buildNiceCliqueTreeAtM {n : ℕ} (σ : Fin n ≃ V) (adj : Fin n → List (Fin n))
     (bag : Fin n → Finset V) (r : V) : TimeM ℕ (NiceCliqueTree V) :=
   let root₀ := σ.symm r

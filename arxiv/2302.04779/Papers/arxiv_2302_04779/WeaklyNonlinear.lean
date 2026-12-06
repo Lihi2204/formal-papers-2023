@@ -53,7 +53,9 @@ axioms only and reuse the canonical Banach-lattice and sublinear-operator predic
 - **Comonotonicity and comonotonic additivity `(CA)` (Section 1)**:
   - `Papers.arxiv_2302_04779.AreComonotone`,
     `Papers.arxiv_2302_04779.IsComonotonicAdditive`: comonotonicity and comonotonic additivity on
-    $C(K, \mathbb{R})$, plus derivation of `(TR*)` and weak nonlinearity.
+    an abstract real-valued function space `E` over `X` (`[FunLike E X ℝ]`) as well as
+    `(X → ℝ) → F` via `BanachLattice.IsComonotoneAdditive`, plus derivation of `(TR*)` and weak
+    nonlinearity.
   - `Papers.arxiv_2302_04779.endpointMaxFunctional` (`_def`, `_apply`),
     `Papers.arxiv_2302_04779.isComonotonicAdditive_endpointMaxFunctional`,
     `Papers.arxiv_2302_04779.isWeaklyNonlinear_endpointMaxFunctional`,
@@ -66,12 +68,16 @@ axioms only and reuse the canonical Banach-lattice and sublinear-operator predic
     `Papers.arxiv_2302_04779.IsWeaklyNonlinear.apply_nonneg`,
     `Papers.arxiv_2302_04779.IsWeaklyNonlinear.apply_nonpos`,
     `Papers.arxiv_2302_04779.linearMap_monotone_iff_apply_nonneg`: order consequences and
-    `\label{pos-op}`.
+    Eq. (2.1).
   - `Papers.arxiv_2302_04779.sublinear_opNorm_eq_sInf_pos_bound`,
+    `Papers.arxiv_2302_04779.sublinear_opNorm_eq_sSup_closedBall`,
+    `Papers.arxiv_2302_04779.sublinear_opNorm_eq_sSup_unitBall`,
+    `Papers.arxiv_2302_04779.sublinear_sInf_pos_bound_eq_sSup_unitBall`,
     `Papers.arxiv_2302_04779.sublinear_norm_sub_le_two_mul_opNorm`,
     `Papers.arxiv_2302_04779.sublinear_lipschitzWith_two_mul_opNorm`,
-    `Papers.arxiv_2302_04779.exists_discontinuous_sublinearMap`: norm duality, $2\|T\|$-Lipschitz
-    continuity of continuous sublinear operators, and existence of a discontinuous sublinear map.
+    `Papers.arxiv_2302_04779.exists_discontinuous_sublinearMap`: infimum–supremum norm
+    characterization, $2\|T\|$-Lipschitz continuity of continuous sublinear operators, and
+    existence of a discontinuous sublinear map.
   - `Papers.arxiv_2302_04779.krein_abs_sub_le`, `Papers.arxiv_2302_04779.krein_norm_sub_le`,
     `Papers.arxiv_2302_04779.krein_lipschitzWith`,
     `Papers.arxiv_2302_04779.krein_opNorm_le_of_lipschitz`,
@@ -88,16 +94,19 @@ operator extensions of Korovkin's theorems* (`arXiv:2302.04779v1`):
   `Papers.arxiv_2302_04779`.
 - Section 1, `(CA)` (lines 119–130): `AreComonotone`, `IsComonotonicAdditive`,
   `IsComonotonicAdditive.isStronglyTranslatable`, `IsComonotonicAdditive.isWeaklyNonlinear`,
+  `isStronglyTranslatable_of_isComonotoneAdditive`, `isWeaklyNonlinear_of_isComonotoneAdditive`,
   and the nonlinear witness `endpointMaxFunctional` (`isComonotonicAdditive_endpointMaxFunctional`,
   `isWeaklyNonlinear_endpointMaxFunctional`, `monotone_endpointMaxFunctional`,
   `isUnital_endpointMaxFunctional`, `exists_endpointMaxFunctional_add_ne`).
-- Section 2, `\label{pos-op}` (lines 232–245): `IsWeaklyNonlinear.neg_apply_neg_le`,
+- Section 2, Eq. (2.1) (lines 232–245): `IsWeaklyNonlinear.neg_apply_neg_le`,
   `IsWeaklyNonlinear.apply_nonneg`, `IsWeaklyNonlinear.apply_nonpos`,
   `linearMap_monotone_iff_apply_nonneg`.
 - Section 2, sublinear operator norm and $2\|T\|$-Lipschitz bound (lines 247–263):
-  `sublinear_opNorm_eq_sInf_pos_bound`, `sublinear_norm_sub_le_two_mul_opNorm`,
-  `sublinear_lipschitzWith_two_mul_opNorm`, `exists_discontinuous_sublinearMap`.
-- Section 2, Lemma 1 (`\label{thmKrein}`, lines 267–281): `krein_abs_sub_le`,
+  `sublinear_opNorm_eq_sInf_pos_bound`, `sublinear_opNorm_eq_sSup_closedBall`,
+  `sublinear_opNorm_eq_sSup_unitBall`, `sublinear_sInf_pos_bound_eq_sSup_unitBall`,
+  `sublinear_norm_sub_le_two_mul_opNorm`, `sublinear_lipschitzWith_two_mul_opNorm`,
+  `exists_discontinuous_sublinearMap`.
+- Section 2, Lemma 1 (lines 267–281): `krein_abs_sub_le`,
   `krein_norm_sub_le`, `krein_lipschitzWith`, `krein_opNorm_le_of_lipschitz`,
   `krein_continuous`, `krein_abs_sub_le_continuousMap`, `krein_norm_sub_le_continuousMap`,
   `krein_lipschitzWith_continuousMap`, `krein_continuous_continuousMap`,
@@ -109,6 +118,8 @@ None.
 -/
 
 public section
+
+namespace Papers.arxiv_2302_04779
 
 namespace Subadditive
 
@@ -210,17 +221,19 @@ noncomputable def instWithLpTopNormedAddCommGroup :
   NormedAddCommGroup.induced (WithLp ⊤ (ℕ →₀ ℝ)) (BoundedContinuousFunction ℕ ℝ)
     withLpTopToBoundedLin.toAddMonoidHom withLpTopToBoundedLin_injective
 
+section
+attribute [local instance] instWithLpTopNormedAddCommGroup
+
 /-- Real normed space structure on `WithLp ⊤ (ℕ →₀ ℝ)`. -/
 @[instance_reducible]
 noncomputable def instWithLpTopNormedSpace :
     @NormedSpace ℝ (WithLp ⊤ (ℕ →₀ ℝ)) _
       instWithLpTopNormedAddCommGroup.toSeminormedAddCommGroup :=
-  letI := instWithLpTopNormedAddCommGroup
   NormedSpace.induced ℝ (WithLp ⊤ (ℕ →₀ ℝ)) (BoundedContinuousFunction ℕ ℝ) withLpTopToBoundedLin
 
-end Finsupp
+end
 
-namespace Papers.arxiv_2302_04779
+end Finsupp
 
 open scoped NNReal
 
@@ -647,64 +660,124 @@ theorem areComonotone_const_left {X : Type*} (c : ℝ) (g : X → ℝ) :
     AreComonotone (fun _ ↦ c) g :=
   BanachLattice.isComonotone_const_left c g
 
-/-- Condition `(CA)` (*comonotonic additivity*): $T(f + g) = T(f) + T(g)$ whenever $f, g \in
-C(K, \mathbb{R})$ are comonotone. -/
-@[expose] def IsComonotonicAdditive {K F : Type*} [TopologicalSpace K] [Add F] (T : C(K, ℝ) → F) :
-    Prop :=
-  ∀ ⦃f g : C(K, ℝ)⦄, AreComonotone f g → T (f + g) = T f + T g
+/-- Condition `(CA)` (*comonotonic additivity*) on an abstract function space `E` of real-valued
+functions on `X`: $T(f + g) = T(f) + T(g)$ whenever $f, g \in E$ are comonotone on $X$. -/
+@[expose] def IsComonotonicAdditive {X E F : Type*} [FunLike E X ℝ] [Add E] [Add F]
+    (T : E → F) : Prop :=
+  ∀ ⦃f g : E⦄, AreComonotone (f : X → ℝ) (g : X → ℝ) → T (f + g) = T f + T g
 
 /-- Definitional equality expanding `Papers.arxiv_2302_04779.IsComonotonicAdditive`. -/
-theorem isComonotonicAdditive_def {K F : Type*} [TopologicalSpace K] [Add F]
-    (T : C(K, ℝ) → F) :
-    IsComonotonicAdditive T = (∀ ⦃f g : C(K, ℝ)⦄, AreComonotone f g → T (f + g) = T f + T g) :=
+theorem isComonotonicAdditive_def {X E F : Type*} [FunLike E X ℝ] [Add E] [Add F]
+    (T : E → F) :
+    IsComonotonicAdditive T =
+      (∀ ⦃f g : E⦄, AreComonotone (f : X → ℝ) (g : X → ℝ) → T (f + g) = T f + T g) :=
   rfl
 
 /-- Unfolding equivalence for `Papers.arxiv_2302_04779.IsComonotonicAdditive`. -/
 @[simp, grind =]
-theorem isComonotonicAdditive_iff {K F : Type*} [TopologicalSpace K] [Add F]
-    {T : C(K, ℝ) → F} :
-    IsComonotonicAdditive T ↔ ∀ ⦃f g : C(K, ℝ)⦄, AreComonotone f g → T (f + g) = T f + T g :=
+theorem isComonotonicAdditive_iff {X E F : Type*} [FunLike E X ℝ] [Add E] [Add F]
+    {T : E → F} :
+    IsComonotonicAdditive T ↔
+      ∀ ⦃f g : E⦄, AreComonotone (f : X → ℝ) (g : X → ℝ) → T (f + g) = T f + T g :=
   Iff.rfl
 
 /-- Additivity of a comonotonically additive operator on a comonotone pair. -/
-theorem IsComonotonicAdditive.map_add_of_areComonotone {K F : Type*} [TopologicalSpace K] [Add F]
-    {T : C(K, ℝ) → F} (hT : IsComonotonicAdditive T) {f g : C(K, ℝ)} (hfg : AreComonotone f g) :
+theorem IsComonotonicAdditive.map_add_of_areComonotone {X E F : Type*} [FunLike E X ℝ]
+    [Add E] [Add F] {T : E → F} (hT : IsComonotonicAdditive T) {f g : E}
+    (hfg : AreComonotone (f : X → ℝ) (g : X → ℝ)) :
     T (f + g) = T f + T g :=
   hT hfg
 
-/-- Every comonotonically additive and positively homogeneous operator $T : C(K, \mathbb{R}) \to F$
-into a real vector space is strongly translatable (`(TR*)`). -/
-theorem IsComonotonicAdditive.isStronglyTranslatable {K F : Type*} [TopologicalSpace K]
-    [AddCommGroup F] [Module ℝ F] {T : C(K, ℝ) → F} (hca : IsComonotonicAdditive T)
-    (hhom : Subadditive.IsPosHomogeneousMap T) : IsStronglyTranslatable T := by
-  have hneg_one : T (-1 : C(K, ℝ)) = -T 1 := by
-    have hcom : AreComonotone (1 : C(K, ℝ)) (-1 : C(K, ℝ)) := fun _ _ ↦ by simp
-    have hsum : T ((1 : C(K, ℝ)) + (-1 : C(K, ℝ))) = T 1 + T (-1) := hca hcom
+/-- Every comonotonically additive and positively homogeneous operator $T : E \to F$ on a function
+space `E` of real-valued functions on `X` (whose constant multiples $\alpha \cdot 1$ are
+pointwise constant on `X`) into a real vector space is strongly translatable (`(TR*)`). -/
+theorem IsComonotonicAdditive.isStronglyTranslatable {X E F : Type*} [FunLike E X ℝ]
+    [AddCommGroup E] [One E] [Module ℝ E] [AddCommGroup F] [Module ℝ F] {T : E → F}
+    (hca : IsComonotonicAdditive T) (hhom : Subadditive.IsPosHomogeneousMap T)
+    (hconst : ∀ (α : ℝ) (s t : X), (α • (1 : E)) s = (α • (1 : E)) t) :
+    IsStronglyTranslatable T := by
+  have hneg_one : T (-1 : E) = -T 1 := by
+    have hcom : AreComonotone ⇑(1 : E) ⇑(-1 : E) := fun s t ↦ by
+      have h1 : (1 : E) s = (1 : E) t := by
+        simpa only [one_smul] using hconst 1 s t
+      simp [h1]
+    have hsum : T ((1 : E) + (-1 : E)) = T 1 + T (-1) := hca hcom
     rw [add_neg_cancel, hhom.map_zero] at hsum
     exact eq_neg_of_add_eq_zero_right hsum.symm
   intro f α
-  have hcom_const : AreComonotone f (α • (1 : C(K, ℝ))) := fun _ _ ↦ by simp
+  have hcom_const : AreComonotone ⇑f ⇑(α • (1 : E)) := fun s t ↦ by
+    have h : (α • (1 : E)) s - (α • (1 : E)) t = 0 := sub_eq_zero.mpr (hconst α s t)
+    simp [h]
   rw [hca hcom_const]
   rcases le_or_gt 0 α with hα | hα
   · rw [hhom hα 1]
   · have hα' : 0 ≤ -α := neg_nonneg.mpr hα.le
-    have hrewrite : α • (1 : C(K, ℝ)) = (-α) • (-1 : C(K, ℝ)) := by
+    have hrewrite : α • (1 : E) = (-α) • (-1 : E) := by
       rw [smul_neg, neg_smul, neg_neg]
     rw [hrewrite, hhom hα' (-1), hneg_one, smul_neg, neg_smul, neg_neg]
 
+/-- Specialization of `IsComonotonicAdditive.isStronglyTranslatable` to $C(K, \mathbb{R}) \to F$.
+-/
+theorem IsComonotonicAdditive.isStronglyTranslatable_continuousMap {K F : Type*}
+    [TopologicalSpace K] [AddCommGroup F] [Module ℝ F] {T : C(K, ℝ) → F}
+    (hca : IsComonotonicAdditive T) (hhom : Subadditive.IsPosHomogeneousMap T) :
+    IsStronglyTranslatable T :=
+  hca.isStronglyTranslatable hhom fun _ _ _ ↦ by simp
+
 /-- Every subadditive, positively homogeneous, and comonotonically additive operator
-$T : C(K, \mathbb{R}) \to F$ into a preordered real vector space is weakly nonlinear. -/
-theorem IsComonotonicAdditive.isWeaklyNonlinear {K F : Type*} [TopologicalSpace K]
-    [AddCommGroup F] [Preorder F] [Module ℝ F] {T : C(K, ℝ) → F} (hca : IsComonotonicAdditive T)
-    (hsub : Subadditive T) (hhom : Subadditive.IsPosHomogeneousMap T) : IsWeaklyNonlinear T :=
-  isWeaklyNonlinear_iff.mpr ⟨⟨hsub, hhom⟩, (hca.isStronglyTranslatable hhom).isTranslatable⟩
+$T : E \to F$ into a preordered real vector space is weakly nonlinear. -/
+theorem IsComonotonicAdditive.isWeaklyNonlinear {X E F : Type*} [FunLike E X ℝ]
+    [AddCommGroup E] [One E] [Module ℝ E] [AddCommGroup F] [Preorder F] [Module ℝ F]
+    {T : E → F} (hca : IsComonotonicAdditive T) (hsub : Subadditive T)
+    (hhom : Subadditive.IsPosHomogeneousMap T)
+    (hconst : ∀ (α : ℝ) (s t : X), (α • (1 : E)) s = (α • (1 : E)) t) :
+    IsWeaklyNonlinear T :=
+  isWeaklyNonlinear_iff.mpr
+    ⟨⟨hsub, hhom⟩, (hca.isStronglyTranslatable hhom hconst).isTranslatable⟩
+
+/-- Specialization of `IsComonotonicAdditive.isWeaklyNonlinear` to $C(K, \mathbb{R}) \to F$. -/
+theorem IsComonotonicAdditive.isWeaklyNonlinear_continuousMap {K F : Type*} [TopologicalSpace K]
+    [AddCommGroup F] [Preorder F] [Module ℝ F] {T : C(K, ℝ) → F}
+    (hca : IsComonotonicAdditive T) (hsub : Subadditive T)
+    (hhom : Subadditive.IsPosHomogeneousMap T) : IsWeaklyNonlinear T :=
+  hca.isWeaklyNonlinear hsub hhom fun _ _ _ ↦ by simp
 
 /-- Variant of `IsComonotonicAdditive.isWeaklyNonlinear` accepting `Subadditive.IsSublinearMap`. -/
-theorem IsComonotonicAdditive.isWeaklyNonlinear_of_isSublinearMap {K F : Type*}
-    [TopologicalSpace K] [AddCommGroup F] [Preorder F] [Module ℝ F] {T : C(K, ℝ) → F}
-    (hca : IsComonotonicAdditive T) (hsl : Subadditive.IsSublinearMap T) :
+theorem IsComonotonicAdditive.isWeaklyNonlinear_of_isSublinearMap {X E F : Type*} [FunLike E X ℝ]
+    [AddCommGroup E] [One E] [Module ℝ E] [AddCommGroup F] [Preorder F] [Module ℝ F]
+    {T : E → F} (hca : IsComonotonicAdditive T) (hsl : Subadditive.IsSublinearMap T)
+    (hconst : ∀ (α : ℝ) (s t : X), (α • (1 : E)) s = (α • (1 : E)) t) :
     IsWeaklyNonlinear T :=
-  hca.isWeaklyNonlinear hsl.subadditive hsl.isPosHomogeneousMap
+  hca.isWeaklyNonlinear hsl.subadditive hsl.isPosHomogeneousMap hconst
+
+/-- Every `BanachLattice.IsComonotoneAdditive` and positively homogeneous operator
+$T : (X \to \mathbb{R}) \to F$ on the full real function space is strongly translatable (`(TR*)`).
+-/
+theorem isStronglyTranslatable_of_isComonotoneAdditive {X F : Type*} [AddCommGroup F]
+    [Module ℝ F] {T : (X → ℝ) → F} (hca : BanachLattice.IsComonotoneAdditive T)
+    (hhom : Subadditive.IsPosHomogeneousMap T) : IsStronglyTranslatable T := by
+  have hneg_one : T (-1 : X → ℝ) = -T 1 := by
+    have hcom : BanachLattice.IsComonotone (1 : X → ℝ) (-1 : X → ℝ) := fun _ _ ↦ by simp
+    have hsum : T ((1 : X → ℝ) + (-1 : X → ℝ)) = T 1 + T (-1) := hca 1 (-1) hcom
+    rw [add_neg_cancel, hhom.map_zero] at hsum
+    exact eq_neg_of_add_eq_zero_right hsum.symm
+  intro f α
+  have hcom_const : BanachLattice.IsComonotone f (α • (1 : X → ℝ)) := fun _ _ ↦ by simp
+  rw [hca f (α • (1 : X → ℝ)) hcom_const]
+  rcases le_or_gt 0 α with hα | hα
+  · rw [hhom hα 1]
+  · have hα' : 0 ≤ -α := neg_nonneg.mpr hα.le
+    have hrewrite : α • (1 : X → ℝ) = (-α) • (-1 : X → ℝ) := by
+      rw [smul_neg, neg_smul, neg_neg]
+    rw [hrewrite, hhom hα' (-1), hneg_one, smul_neg, neg_smul, neg_neg]
+
+/-- Every subadditive, positively homogeneous, and `BanachLattice.IsComonotoneAdditive` operator
+$T : (X \to \mathbb{R}) \to F$ is weakly nonlinear. -/
+theorem isWeaklyNonlinear_of_isComonotoneAdditive {X F : Type*} [AddCommGroup F] [Preorder F]
+    [Module ℝ F] {T : (X → ℝ) → F} (hca : BanachLattice.IsComonotoneAdditive T)
+    (hsub : Subadditive T) (hhom : Subadditive.IsPosHomogeneousMap T) : IsWeaklyNonlinear T :=
+  isWeaklyNonlinear_iff.mpr
+    ⟨⟨hsub, hhom⟩, (isStronglyTranslatable_of_isComonotoneAdditive hca hhom).isTranslatable⟩
 
 /-- The nonlinear endpoint-maximum functional $T(f) = \max\{f(0), f(1)\}$ on
 $C([0, 1], \mathbb{R})$. -/
@@ -763,7 +836,7 @@ theorem isComonotonicAdditive_endpointMaxFunctional :
 $C([0, 1], \mathbb{R})$. -/
 theorem isWeaklyNonlinear_endpointMaxFunctional :
     IsWeaklyNonlinear endpointMaxFunctional := by
-  refine isComonotonicAdditive_endpointMaxFunctional.isWeaklyNonlinear ?_ ?_
+  refine isComonotonicAdditive_endpointMaxFunctional.isWeaklyNonlinear_continuousMap ?_ ?_
   · intro f g
     simp only [endpointMaxFunctional_apply, ContinuousMap.add_apply]
     exact max_le (add_le_add (le_max_left _ _) (le_max_left _ _))
@@ -834,42 +907,46 @@ theorem linearMap_monotone_iff_apply_nonneg {E F : Type*} [AddCommGroup E] [Part
   rw [L.map_sub] at hsub
   exact sub_nonneg.mp hsub
 
-/-- Infimum–supremum norm duality for continuous positively homogeneous (in particular, continuous
-sublinear) operators: the infimum of all positive linear growth bounds equals
-`Subadditive.opNorm T`. -/
-theorem sublinear_opNorm_eq_sInf_pos_bound {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    [SeminormedAddCommGroup F] [NormedSpace ℝ F] {T : E → F}
-    (hT : Subadditive.IsPosHomogeneousMap T) (hc : Continuous T) :
-    sInf {c : ℝ | 0 < c ∧ ∀ x : E, ‖T x‖ ≤ c * ‖x‖} = Subadditive.opNorm T := by
+private lemma exists_pos_bound_of_isPosHomogeneous_continuous {E F : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℝ E] [SeminormedAddCommGroup F] [NormedSpace ℝ F]
+    {T : E → F} (hT : Subadditive.IsPosHomogeneousMap T) (hc : Continuous T) :
+    ∃ C : ℝ, 0 < C ∧ ∀ x : E, ‖T x‖ ≤ C * ‖x‖ := by
   have hmem : T ⁻¹' Metric.closedBall (0 : F) 1 ∈ nhds (0 : E) := by
     have h0 : Metric.closedBall (0 : F) 1 ∈ nhds (T 0) := by
       rw [hT.map_zero]
       exact Metric.closedBall_mem_nhds (0 : F) zero_lt_one
     exact hc.continuousAt.preimage_mem_nhds h0
   obtain ⟨δ, hδpos, hδ⟩ := Metric.mem_nhds_iff.mp hmem
-  have hC : ∃ C : ℝ, 0 < C ∧ ∀ x : E, ‖T x‖ ≤ C * ‖x‖ := by
-    refine ⟨2 / δ, by positivity, fun x ↦ ?_⟩
-    by_cases hx : ‖x‖ = 0
-    · rw [hx, mul_zero, norm_eq_zero.mp hx, hT.map_zero, norm_zero]
-    · have hxpos : 0 < ‖x‖ := (norm_nonneg x).lt_of_ne' hx
-      let α : ℝ := δ / (2 * ‖x‖)
-      have hαpos : 0 < α := by positivity
-      have hball : α • x ∈ Metric.ball (0 : E) δ := by
-        rw [Metric.mem_ball, dist_zero_right, norm_smul, Real.norm_eq_abs, abs_of_pos hαpos]
-        dsimp [α]
-        have hcalc : δ / (2 * ‖x‖) * ‖x‖ = δ / 2 := by field_simp [hx]
-        rw [hcalc]
-        linarith
-      have hle1 : ‖T (α • x)‖ ≤ 1 := by
-        simpa only [Set.mem_preimage, Metric.mem_closedBall, dist_zero_right] using hδ hball
-      rw [hT hαpos.le x, norm_smul, Real.norm_eq_abs, abs_of_pos hαpos] at hle1
-      have hmul : α * ‖T x‖ ≤ α * (2 / δ * ‖x‖) := by
-        refine hle1.trans ?_
-        dsimp [α]
-        have heq : δ / (2 * ‖x‖) * (2 / δ * ‖x‖) = 1 := by field_simp [hx, hδpos.ne']
-        linarith
-      exact le_of_mul_le_mul_left hmul hαpos
-  obtain ⟨C, hCpos, hC⟩ := hC
+  refine ⟨2 / δ, by positivity, fun x ↦ ?_⟩
+  by_cases hx : ‖x‖ = 0
+  · rw [hx, mul_zero, norm_eq_zero.mp hx, hT.map_zero, norm_zero]
+  · have hxpos : 0 < ‖x‖ := (norm_nonneg x).lt_of_ne' hx
+    let α : ℝ := δ / (2 * ‖x‖)
+    have hαpos : 0 < α := by positivity
+    have hball : α • x ∈ Metric.ball (0 : E) δ := by
+      rw [Metric.mem_ball, dist_zero_right, norm_smul, Real.norm_eq_abs, abs_of_pos hαpos]
+      dsimp [α]
+      have hcalc : δ / (2 * ‖x‖) * ‖x‖ = δ / 2 := by field_simp [hx]
+      rw [hcalc]
+      linarith
+    have hle1 : ‖T (α • x)‖ ≤ 1 := by
+      simpa only [Set.mem_preimage, Metric.mem_closedBall, dist_zero_right] using hδ hball
+    rw [hT hαpos.le x, norm_smul, Real.norm_eq_abs, abs_of_pos hαpos] at hle1
+    have hmul : α * ‖T x‖ ≤ α * (2 / δ * ‖x‖) := by
+      refine hle1.trans ?_
+      dsimp [α]
+      have heq : δ / (2 * ‖x‖) * (2 / δ * ‖x‖) = 1 := by field_simp [hx, hδpos.ne']
+      linarith
+    exact le_of_mul_le_mul_left hmul hαpos
+
+/-- Infimum norm formula for continuous positively homogeneous (in particular, continuous
+sublinear) operators: the infimum of all positive linear growth bounds equals
+`Subadditive.opNorm T`. -/
+theorem sublinear_opNorm_eq_sInf_pos_bound {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [SeminormedAddCommGroup F] [NormedSpace ℝ F] {T : E → F}
+    (hT : Subadditive.IsPosHomogeneousMap T) (hc : Continuous T) :
+    sInf {c : ℝ | 0 < c ∧ ∀ x : E, ‖T x‖ ≤ c * ‖x‖} = Subadditive.opNorm T := by
+  obtain ⟨C, hCpos, hC⟩ := exists_pos_bound_of_isPosHomogeneous_continuous hT hc
   let S₀ : Set ℝ := {c : ℝ | 0 ≤ c ∧ ∀ x : E, ‖T x‖ ≤ c * ‖x‖}
   let Spos : Set ℝ := {c : ℝ | 0 < c ∧ ∀ x : E, ‖T x‖ ≤ c * ‖x‖}
   have hSpos_ne : Spos.Nonempty := ⟨C, hCpos, hC⟩
@@ -888,6 +965,68 @@ theorem sublinear_opNorm_eq_sInf_pos_bound {E F : Type*} [NormedAddCommGroup E] 
     have := csInf_le hSpos_bdd hmem'
     linarith
   linarith
+
+/-- Closed-unit-ball supremum characterization of `Subadditive.opNorm` for continuous positively
+homogeneous (in particular, continuous sublinear) operators:
+$\|T\| = \sup\{\|T(f)\| : f \in E, \|f\| \le 1\}$. -/
+theorem sublinear_opNorm_eq_sSup_closedBall {E F : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] [SeminormedAddCommGroup F] [NormedSpace ℝ F] {T : E → F}
+    (hT : Subadditive.IsPosHomogeneousMap T) (hc : Continuous T) :
+    Subadditive.opNorm T = sSup ((fun f : E ↦ ‖T f‖) '' Metric.closedBall (0 : E) 1) := by
+  obtain ⟨C, hCpos, hC⟩ := exists_pos_bound_of_isPosHomogeneous_continuous hT hc
+  have hbdd : ∃ C₀ : ℝ, 0 ≤ C₀ ∧ ∀ x : E, ‖T x‖ ≤ C₀ * ‖x‖ := ⟨C, hCpos.le, hC⟩
+  have hne : ((fun f : E ↦ ‖T f‖) '' Metric.closedBall (0 : E) 1).Nonempty :=
+    ⟨‖T 0‖, 0, Metric.mem_closedBall_self zero_le_one, rfl⟩
+  have hba : BddAbove ((fun f : E ↦ ‖T f‖) '' Metric.closedBall (0 : E) 1) := by
+    refine ⟨Subadditive.opNorm T, ?_⟩
+    rintro _ ⟨f, hf, rfl⟩
+    rw [Metric.mem_closedBall, dist_zero_right] at hf
+    exact (BanachLattice.norm_apply_le_sublinearOpNorm_mul hbdd f).trans
+      (mul_le_of_le_one_right (Subadditive.opNorm_nonneg T) hf)
+  refine le_antisymm ?_ (csSup_le hne ?_)
+  · refine BanachLattice.sublinearOpNorm_le_of_bound (Real.sSup_nonneg ?_) fun x ↦ ?_
+    · rintro _ ⟨f, _, rfl⟩
+      exact norm_nonneg (T f)
+    · by_cases hx : ‖x‖ = 0
+      · rw [hx, mul_zero, norm_eq_zero.mp hx, hT.map_zero, norm_zero]
+      · have hxpos : 0 < ‖x‖ := (norm_nonneg x).lt_of_ne' hx
+        let u : E := ‖x‖⁻¹ • x
+        have hu : u ∈ Metric.closedBall (0 : E) 1 := by
+          rw [Metric.mem_closedBall, dist_zero_right]
+          dsimp [u]
+          rw [norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.mpr hxpos), inv_mul_cancel₀ hx]
+        have hle : ‖T u‖ ≤ sSup ((fun f : E ↦ ‖T f‖) '' Metric.closedBall (0 : E) 1) :=
+          le_csSup hba ⟨u, hu, rfl⟩
+        dsimp [u] at hle
+        rw [hT (inv_nonneg.mpr hxpos.le) x, norm_smul, Real.norm_eq_abs,
+          abs_of_pos (inv_pos.mpr hxpos), inv_mul_le_iff₀ hxpos, mul_comm] at hle
+        exact hle
+  · rintro _ ⟨f, hf, rfl⟩
+    rw [Metric.mem_closedBall, dist_zero_right] at hf
+    exact (BanachLattice.norm_apply_le_sublinearOpNorm_mul hbdd f).trans
+      (mul_le_of_le_one_right (Subadditive.opNorm_nonneg T) hf)
+
+/-- Unit-ball supremum formula for continuous positively homogeneous (in particular, continuous
+sublinear) operators:
+$\|T\| = \sup\{\|T(f)\| : f \in E, \|f\| \le 1\}$. -/
+theorem sublinear_opNorm_eq_sSup_unitBall {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [SeminormedAddCommGroup F] [NormedSpace ℝ F] {T : E → F}
+    (hT : Subadditive.IsPosHomogeneousMap T) (hc : Continuous T) :
+    Subadditive.opNorm T = sSup {r : ℝ | ∃ f : E, ‖f‖ ≤ 1 ∧ ‖T f‖ = r} := by
+  rw [sublinear_opNorm_eq_sSup_closedBall hT hc]
+  congr 1
+  ext r
+  simp [Metric.mem_closedBall, dist_zero_right]
+
+/-- Equivalence of the positive-growth infimum and closed-unit-ball supremum formulas for the
+operator norm of a continuous positively homogeneous (in particular, continuous sublinear)
+operator. -/
+theorem sublinear_sInf_pos_bound_eq_sSup_unitBall {E F : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] [SeminormedAddCommGroup F] [NormedSpace ℝ F] {T : E → F}
+    (hT : Subadditive.IsPosHomogeneousMap T) (hc : Continuous T) :
+    sInf {c : ℝ | 0 < c ∧ ∀ x : E, ‖T x‖ ≤ c * ‖x‖} =
+      sSup {r : ℝ | ∃ f : E, ‖f‖ ≤ 1 ∧ ‖T f‖ = r} :=
+  (sublinear_opNorm_eq_sInf_pos_bound hT hc).trans (sublinear_opNorm_eq_sSup_unitBall hT hc)
 
 /-- Every continuous sublinear operator $T : E \to F$ from a real normed space into a normed Riesz
 space satisfies $\|T(f) - T(g)\| \le 2 \|T\| \|f - g\|$ for all $f, g \in E$. -/
@@ -1103,5 +1242,11 @@ theorem IsWeaklyNonlinear.abs_apply_sub_smul_apply_one_le {E F : Type*} [AddComm
   exact krein_abs_sub_le hT.isSublinearMap hm f (α • (1 : E))
 
 end Section2Background
+
+attribute [nolint defsWithUnderscore]
+  Subadditive.IsPosHomogeneousMap Subadditive.IsSublinearMap Subadditive.opNorm
+  Finsupp.instWithLpTopNormedAddCommGroup Finsupp.instWithLpTopNormedSpace
+  IsTranslatable IsWeaklyNonlinear IsUnital IsStronglyTranslatable
+  AreComonotone IsComonotonicAdditive endpointMaxFunctional
 
 end Papers.arxiv_2302_04779

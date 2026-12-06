@@ -50,11 +50,11 @@ Appendix I), and the coherent received-power upper bound with phase-alignment op
 ## Source correspondence
 
 * `main.tex` (`arXiv:2303.09476v1`):
-  Section II (`main.tex:418-433`, `\eqref{FSPL,total}`), Section III-A (`main.tex:485-515`,
-  `P^k_{r,m}`, `\eqref{Prmn}`, `P^k_{rx,mn}`, `\eqref{Total Received Power Initial Exp}`,
-  `\eqref{Total Received Power}`), phase alignment (`main.tex:538-542`, `\eqref{Solve_for_Phases}`),
-  Proposition I (`main.tex:683-690`), Section IV-A (`main.tex:726`,
-  `\eqref{eq:SNR-Upperbound}` numerator), and Appendix I (`main.tex:1333-1440`).
+  Section II (`main.tex:418-433`, total FSPL), Section III-A (`main.tex:485-515`,
+  per-RU reflected/captured powers $P^k_{r,m}$, $P^k_{r,mn}$, $P^k_{rx,mn}$, and total received
+  power displays), phase alignment (`main.tex:538-542`, phase-alignment system), Proposition I
+  (`main.tex:683-690`), Section IV-A (`main.tex:726`, upper-bound SNR numerator), and Appendix I
+  (`main.tex:1333-1440`).
 
 ## Formalization Notes
 
@@ -316,6 +316,7 @@ section CoherentUpperBound
 
 /-- Coherent power upper bound $L P_t (\sum_m \sum_n |h_{t,m}| |H_{mn}| |h_{rn}|)^2$ achieved
 when all cascaded paths add constructively in phase under unit-modulus reflections. -/
+@[nolint defsWithUnderscore]
 def coherentPowerUpperBound {M N : ℕ} (L Pt : ℝ)
     (ht : Matrix (Fin 1) (Fin M) ℂ) (H : Matrix (Fin M) (Fin N) ℂ)
     (hr : Matrix (Fin N) (Fin 1) ℂ) : ℝ :=

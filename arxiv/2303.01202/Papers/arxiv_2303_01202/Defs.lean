@@ -54,9 +54,7 @@ Canonical definitions and basic API for the survey *A Survey of Fusion Frames in
 
 ## Source correspondence
 
-Corresponds to Definitions `\ref{framenotions}`, `\ref{fusionframedef}`,
-`\ref{def:fusionframeseystem}`, `\ref{DefFRB}`, `\ref{D dual fusion frame}`,
-`\ref{D bd and cp dual fusion frame}`, `\ref{D dual fusion frame system}`, and the operator and
+Corresponds to Definitions 1, 2, 3, 4, 5, 6, 7, and the operator and
 direct-sum definitions in Sections 2–6 of `Main.tex`
 (`arXiv:2303.01202v1`).
 
@@ -70,6 +68,8 @@ public section
 noncomputable section
 
 open scoped InnerProductSpace ENNReal NNReal lp
+
+namespace Papers.arxiv_2303_01202
 
 namespace FusionFrame
 
@@ -93,8 +93,6 @@ theorem fusionGFamily_def {𝕜 H I : Type*} [RCLike 𝕜] [NormedAddCommGroup H
     fusionGFamily V v i x = (v i : 𝕜) • (V i).starProjection x := by rfl
 
 end FusionFrame
-
-namespace Papers.arxiv_2303_01202
 
 /-! ### Hilbert Direct Sums -/
 

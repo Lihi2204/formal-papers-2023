@@ -47,7 +47,7 @@ explicit strictly feasible `Fin 2` strong-duality witness.
 
 From `arxiv_version.tex` (`arXiv:2310.02015`, Section 4.2):
 
-- Extension to broader sets of algorithms, `\label{eq:constraints_grouping}`:
+- Extension to broader sets of algorithms, Eq. `(9)`:
   `pep_extension_to_grouped_algorithm`, `gfom_orthogonality`,
   `gfom_grouped_sum_eq_zero_of_explicit_update`,
   `gfom_grouped_inner_eq_zero_of_explicit_update`.
@@ -60,7 +60,7 @@ From `arxiv_version.tex` (`arXiv:2310.02015`, Section 4.2):
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped RealInnerProductSpace
 
@@ -88,6 +88,7 @@ theorem pep_extension_to_grouped_algorithm {p n κ ι : Type*}
     (hA_agg : ∑ l, lamA l * pepEval (vA l) (MA l) F G ≤ 0) :
     pepEval vP MP F G ≤ τ * Rsq := by
   have hgen := pep_generic_proof_le hdual F hG
+  rw [pepDualFeasible_iff] at hdual
   have hF_sum : ∑ k, lamF k * pepEval (vF k) (MF k) F G ≤ 0 :=
     Finset.sum_nonpos fun k _ ↦ mul_nonpos_of_nonneg_of_nonpos (hdual.2.1 k) (hF k)
   have hI_le : τ * pepEval vI MI F G ≤ τ * Rsq := mul_le_mul_of_nonneg_left hI hdual.1
@@ -194,6 +195,7 @@ theorem pep_extension_to_broader_class {p n κ ι : Type*}
     (hA : ∀ l, pepEval (vA l) (MA l) F G ≤ 0) :
     pepEval vP MP F G ≤ τ * Rsq := by
   have hgen := pep_generic_proof_le hdual F hG
+  rw [pepDualFeasible_iff] at hdual
   have hF_sum : ∑ k, lamF k * pepEval (vF k) (MF k) F G ≤ 0 := by
     refine Finset.sum_nonpos fun k _ ↦ ?_
     rcases eq_or_ne (lamF k) 0 with hk | hk
@@ -226,6 +228,7 @@ theorem pep_backtracking_surrogate {p n κ ι : Type*}
     pepEval (vP Lhat) (MP Lhat) F G ≤ τ Lhat * pepEval (vI Lhat) (MI Lhat) F G := by
   have hd := hdual Lhat hLhat
   have hgen := pep_generic_proof_le hd F hG
+  rw [pepDualFeasible_iff] at hd
   have hF_sum : ∑ k, lamF Lhat k * pepEval (vF Lhat k) (MF Lhat k) F G ≤ 0 := by
     refine Finset.sum_nonpos fun k _ ↦ ?_
     rcases eq_or_ne (lamF Lhat k) 0 with hk | hk
@@ -277,6 +280,7 @@ theorem exists_slater_strong_duality_witness_fin_two :
     rw [← hgram, posDef_toMatrix_gramSymm_iff_linearIndependent]
     exact (EuclideanSpace.basisFun (Fin 2) ℝ).toBasis.linearIndependent
   have hSlater : PepHasPrimalSlater vI MI vF MF vA MA Rsq := by
+    rw [pepHasPrimalSlater_iff]
     refine ⟨!₂[0, -2], I₂, hI₂_pd, ?_, fun _ ↦ ?_, fun _ ↦ ?_⟩
     · simp only [pepEval_def, vI, MI, I₂, Matrix.SymmFrobenius.inner_symmSingle_self_right,
         Matrix.SymmFrobenius.toMatrix_ofIsSymm, Matrix.one_apply_eq, PiLp.inner_apply,
@@ -299,6 +303,7 @@ theorem exists_slater_strong_duality_witness_fin_two :
   have hGstar_psd : Gstar ∈ ProperCone.psdCone (Fin 2) :=
     (ProperCone.psdCone (Fin 2)).smul_mem (ProperCone.outerSelf_mem_psdCone !₂[1, 1]) (by norm_num)
   have hP_feas : pepPrimalFeasible vI MI vF MF vA MA Rsq Fstar Gstar := by
+    rw [pepPrimalFeasible_iff]
     refine ⟨hGstar_psd, ?_, fun _ ↦ ?_, fun _ ↦ ?_⟩
     · simp only [pepEval_def, vI, MI, Fstar, Gstar, Rsq,
         Matrix.SymmFrobenius.inner_symmSingle_self_right, map_smul, Matrix.smul_apply,
@@ -323,6 +328,7 @@ theorem exists_slater_strong_duality_witness_fin_two :
       RCLike.inner_apply, conj_trivial, Matrix.cons_val_zero, Matrix.cons_val_one, smul_eq_mul]
     norm_num
   have hD_feas : pepDualFeasible vP MP vI MI vF MF vA MA 1 (fun _ ↦ 1) (fun _ ↦ 1) := by
+    rw [pepDualFeasible_iff]
     refine ⟨by norm_num, fun _ ↦ by norm_num, fun _ ↦ by norm_num, ?_, ?_⟩
     · ext i
       fin_cases i <;> simp [vP, vI, vF, vA]; norm_num
@@ -346,6 +352,70 @@ theorem exists_slater_strong_duality_witness_fin_two :
     rwa [htwo] at h
   have hweak := pepPrimalOptVal_le_pepDualOptVal vP MP vI MI vF MF vA MA Rsq
   refine ⟨hSlater, le_antisymm (hweak.trans hD_le) hle_P, le_antisymm hD_le (hle_P.trans hweak)⟩
+
+/-- Concrete `Fin 2` PEP instance with an affine equality constraint `F₀ = 0` encoded as two
+opposite inequalities (`pepEval !₂[1, 0] 0 F G ≤ 0` and `pepEval !₂[-1, 0] 0 F G ≤ 0`), so no
+strict affine interior exists, yet the refined Slater condition `PepHasPrimalSlater` (`G₀ = I₂ ≻ 0`
+with non-strict affine feasibility) holds and achieves zero duality gap
+`pepPrimalOptVal = pepDualOptVal`. -/
+theorem exists_slater_tight_eq_strong_duality_witness_fin_two :
+    let vP : EuclideanSpace ℝ (Fin 2) := !₂[0, 1]
+    let MP : Matrix.SymmFrobenius (Fin 2) := 0
+    let vI : EuclideanSpace ℝ (Fin 2) := !₂[0, 0]
+    let MI : Matrix.SymmFrobenius (Fin 2) := Matrix.SymmFrobenius.symmSingle 0 0
+    let vF : Fin 1 → EuclideanSpace ℝ (Fin 2) := fun _ ↦ !₂[0, 1]
+    let MF : Fin 1 → Matrix.SymmFrobenius (Fin 2) :=
+      fun _ ↦ -(Matrix.SymmFrobenius.symmSingle 1 1)
+    let vA : Fin 2 → EuclideanSpace ℝ (Fin 2)
+      | 0 => !₂[1, 0]
+      | 1 => !₂[-1, 0]
+    let MA : Fin 2 → Matrix.SymmFrobenius (Fin 2) := fun _ ↦ 0
+    let Rsq : ℝ := 1
+    (¬ ∃ F G, pepEval vI MI F G < Rsq ∧
+        (∀ k, pepEval (vF k) (MF k) F G < 0) ∧ (∀ l, pepEval (vA l) (MA l) F G < 0)) ∧
+      PepHasPrimalSlater vI MI vF MF vA MA Rsq ∧
+      pepPrimalOptVal vP MP vI MI vF MF vA MA Rsq =
+        pepDualOptVal vP MP vI MI vF MF vA MA Rsq := by
+  intro vP MP vI MI vF MF vA MA Rsq
+  let I₂ : Matrix.SymmFrobenius (Fin 2) :=
+    Matrix.SymmFrobenius.ofIsSymm (1 : Matrix (Fin 2) (Fin 2) ℝ) Matrix.isSymm_one
+  have hI₂_pd : I₂.toMatrix.PosDef := by
+    have hgram : gramSymm (EuclideanSpace.basisFun (Fin 2) ℝ) = I₂ := by
+      ext i j
+      rw [toMatrix_gramSymm, Matrix.gram_apply]
+      simp only [I₂, Matrix.SymmFrobenius.toMatrix_ofIsSymm, Matrix.one_apply,
+        EuclideanSpace.basisFun_apply]
+      rw [PiLp.inner_apply]
+      fin_cases i <;> fin_cases j <;> simp
+    rw [← hgram, posDef_toMatrix_gramSymm_iff_linearIndependent]
+    exact (EuclideanSpace.basisFun (Fin 2) ℝ).toBasis.linearIndependent
+  have hno_strict : ¬ ∃ F G, pepEval vI MI F G < Rsq ∧
+      (∀ k, pepEval (vF k) (MF k) F G < 0) ∧ (∀ l, pepEval (vA l) (MA l) F G < 0) := by
+    rintro ⟨F, G, -, -, hA⟩
+    have h0 := hA 0
+    have h1 := hA 1
+    simp only [pepEval_def, vA, MA, inner_zero_right, add_zero, PiLp.inner_apply,
+      Fin.sum_univ_two, RCLike.inner_apply, conj_trivial, Matrix.cons_val_zero,
+      Matrix.cons_val_one] at h0 h1
+    linarith
+  have hSlater : PepHasPrimalSlater vI MI vF MF vA MA Rsq := by
+    rw [pepHasPrimalSlater_iff]
+    refine ⟨!₂[0, 1], I₂, hI₂_pd, ?_, fun _ ↦ ?_, fun l ↦ ?_⟩
+    · simp only [pepEval_def, vI, MI, I₂,
+        Matrix.SymmFrobenius.inner_symmSingle_self_right,
+        Matrix.SymmFrobenius.toMatrix_ofIsSymm, Matrix.one_apply_eq, Rsq,
+        PiLp.inner_apply, Fin.sum_univ_two, RCLike.inner_apply, conj_trivial,
+        Matrix.cons_val_zero, Matrix.cons_val_one]
+      norm_num
+    · simp only [pepEval_def, vF, MF, I₂, inner_neg_right,
+        Matrix.SymmFrobenius.inner_symmSingle_self_right,
+        Matrix.SymmFrobenius.toMatrix_ofIsSymm, Matrix.one_apply_eq, PiLp.inner_apply,
+        Fin.sum_univ_two, RCLike.inner_apply, conj_trivial, Matrix.cons_val_zero,
+        Matrix.cons_val_one]
+      norm_num
+    · fin_cases l <;>
+        simp [pepEval_def, vA, MA, PiLp.inner_apply, Fin.sum_univ_two]
+  exact ⟨hno_strict, hSlater, pepPrimalOptVal_eq_pepDualOptVal_of_slater hSlater⟩
 
 end ConcreteWitness
 

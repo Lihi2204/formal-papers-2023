@@ -13,10 +13,8 @@ module
 
 public import PaperLib.Analysis.LocallyConvex.AlexiewiczNorm.Basic
 public import PaperLib.Analysis.LocallyConvex.AlexiewiczNorm.Decomposition
-public import PaperLib.Analysis.LocallyConvex.AlexiewiczNorm.Continuum
 public import Mathlib.Analysis.Asymptotics.Defs
 public import Papers.arxiv_2305_05772.LIF
-public import Papers.arxiv_2305_05772.ContinuousLIF
 
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
@@ -60,34 +58,30 @@ earlier grid-discretization placeholders.
   `Papers.arxiv_2305_05772.lif_scaled_unit_decomposition`,
   `Papers.arxiv_2305_05772.decomposition_four_spike_witness`,
   `Papers.arxiv_2305_05772.decomposition_twelve_spike_witness`: unit-norm and `ϑ`-scaled
-  spike-train decomposition (, Appendix D ).
+  spike-train decomposition (Theorem 2, Appendix D).
 * `Papers.arxiv_2305_05772.unitBall_alexiewicz_zero_eq_bidiagonal_image`: bidiagonal hypercube
-  characterization of the `‖·‖_{A, 0}` unit ball (Appendix B , ).
+  characterization of the `‖·‖_{A, 0}` unit ball (Appendix B, Eq. (40)).
 
 ## Source correspondence
 
-* `AlexSNN.tex` (,
-  , Appendices A, B, C, D, E):
-  - , : `lif_preimage_zero_eq`,
-    `closure_lif_preimage_zero_mem_iff`.
+* `AlexSNN.tex` (Sections 3.1–3.2, Appendices A, B, C, D, E):
+  - Lemma 1, Appendix A: `lif_preimage_zero_eq`, `closure_lif_preimage_zero_mem_iff`.
   - `AlexSNN.tex:442`: `alexiewicz_discrepancy_equiv`.
-  - : `alexiewiczNorm_eq_sInf_lif_eq_zero`, `alexiewiczNorm_lif_time_scale`.
-  - , : `lif_resetToMod_quantization`,
-    `lif_resetToMod_amplitudes_int_mul`, `lif_resetToMod_sub_self_eq_zero`,
-    `lif_resetToMod_idempotent`.
-  - : `lif_quasi_isometry`, `lif_asymptotic_isometry`.
-  - : `lif_lag_bound`, `lif_lag_bound_asymp`.
-  - : `lif_threshold_perturbation_bound`,
+  - Eq. (11)–(12): `alexiewiczNorm_eq_sInf_lif_eq_zero`, `alexiewiczNorm_lif_time_scale`.
+  - Theorem 5, Eq. (13): `lif_resetToMod_quantization`, `lif_resetToMod_amplitudes_int_mul`,
+    `lif_resetToMod_sub_self_eq_zero`, `lif_resetToMod_idempotent`.
+  - Corollary 1, Eq. (16)–(17): `lif_quasi_isometry`, `lif_asymptotic_isometry`.
+  - Corollary 2, Appendix E: `lif_lag_bound`, `lif_lag_bound_asymp`.
+  - Corollary 3, Eq. (18): `lif_threshold_perturbation_bound`,
     `iSup_lif_threshold_perturbation_bound`.
-  - , , ,
-    : `spike_train_decomposition_nonunit_counterexample`,
+  - Theorem 2, Algorithm 2, Appendix D: `spike_train_decomposition_nonunit_counterexample`,
     `lif_unit_decomposition_one`, `lif_scaled_unit_decomposition`,
     `decomposition_four_spike_witness`, `decomposition_twelve_spike_witness`.
-  - , : `unitBall_alexiewicz_zero_eq_bidiagonal_image`.
+  - Appendix B, Eq. (40): `unitBall_alexiewicz_zero_eq_bidiagonal_image`.
 
 ## Formalization notes
 
-* In  (`AlexSNN.tex:590-602`), decomposing `ψ = LIF_{ϑ, α}(η)` into
+* In Theorem 2 (`AlexSNN.tex:590-602`), decomposing `ψ = LIF_{ϑ, α}(η)` into
   `a = ‖ψ‖_{A, 0}` trains `Δη_r` with amplitudes in `ϑ ℤ` and `‖Δη_r‖_{A, 0} = 1` requires `ϑ = 1`
   (`spike_train_decomposition_nonunit_counterexample`, exhibiting both `ϑ = 2` where no `2 ℤ`-valued
   train has unit norm and `ϑ = 1 / 2` where `‖ψ‖_{A, 0} = 1 / 2 ∉ ℕ`); for general `ϑ > 0`, `ψ`
@@ -180,7 +174,7 @@ theorem alexiewicz_discrepancy_equiv (α : ℝ≥0∞) (η : ℝ →₀ ℝ) :
   ⟨alexiewiczNorm_le_discrepancyNorm α η, discrepancyNorm_le_two_mul_alexiewiczNorm α η⟩
 
 /-- Unit ball of `‖·‖_{A, 0}` as the bidiagonal image of the hypercube `[-1, 1]^N`
-(Appendix B, , ). -/
+(Appendix B, Eq. (40)). -/
 theorem unitBall_alexiewicz_zero_eq_bidiagonal_image {N : ℕ} {t : Fin N → ℝ} (ht : StrictMono t) :
     {x : Fin N → ℝ | alexiewiczNorm 0 (finVecToSpikeTrain t x) ≤ 1} =
       {x : Fin N → ℝ | ∃ y : Fin N → ℝ, (∀ i, y i ∈ Set.Icc (-1) 1) ∧
@@ -206,7 +200,7 @@ theorem alexiewiczNorm_eq_sInf_lif_eq_zero (mode : ResetMode) (α : ℝ≥0∞) 
 /-- Time-dilation norm identity: for `α, β ∈ (0, ∞)` and `ϑ > 0`,
 `‖LIF_{ϑ, α}(η)‖_{A, α} = ‖LIF_{ϑ, β}(η((α/β) ·))‖_{A, β}`, where
 `η.mapDomain ((α.toReal / β.toReal) * ·)` rescales spike timestamps by `α / β` (matching the
-distribution pullback `t ↦ (β / α) t` written `η((α/β) ·)` in ). -/
+distribution pullback `t ↦ (β / α) t` written `η((α/β) ·)` in Eq. (12)). -/
 theorem alexiewiczNorm_lif_time_scale (mode : ResetMode) (ϑ : ℝ) {α β : ℝ≥0∞}
     (hα0 : α ≠ 0) (hα_top : α ≠ ⊤) (hβ0 : β ≠ 0) (hβ_top : β ≠ ⊤) (η : ℝ →₀ ℝ) :
     alexiewiczNorm α (lif mode ϑ α η) =
@@ -505,7 +499,7 @@ theorem iSup_lif_threshold_perturbation_bound {ϑ ε : ℝ} (hϑ : 0 < ϑ) (hε 
       2 * ϑ + ε :=
   ciSup_le fun η ↦ lif_threshold_perturbation_bound hϑ hε α η
 
-/-- Counterexample showing that  (`AlexSNN.tex:590-602`) cannot
+/-- Counterexample showing that Theorem 2 (`AlexSNN.tex:590-602`) cannot
 simultaneously require `‖Δη_r‖_{A, 0} = 1`, spike amplitudes in `ϑ ℤ`, and `a := ‖ψ‖_{A, 0} ∈ ℕ`
 when `ϑ ≠ 1`:
 1. For `ϑ = 2` and `η = 2 δ_0`, `ψ = LIF_{2, 0}(η) = 2 δ_0` satisfies `‖ψ‖_{A, 0} = 2`, yet any
@@ -558,7 +552,7 @@ theorem spike_train_decomposition_nonunit_counterexample :
     have h2_int : (1 : ℤ) = 2 * (n : ℤ) := by exact_mod_cast h2
     omega
 
-/-- Theorem (, unit-threshold case `ϑ = 1`): every `η : ℝ →₀ ℝ`
+/-- Theorem 2 (`AlexSNN.tex:590-602`, unit-threshold case `ϑ = 1`): every `η : ℝ →₀ ℝ`
 decomposes as `η = ψ + ρ` with `ψ = lif .resetToMod 1 α η` integer-valued, `‖ρ‖_{A, α} < 1`,
 and `ψ = ∑ r : Fin m, Δ r` where `(m : ℝ) = ‖ψ‖_{A, 0}` and `‖Δ r‖_{A, 0} = 1`. -/
 theorem lif_unit_decomposition_one (α : ℝ≥0∞) (η : ℝ →₀ ℝ) :
@@ -583,7 +577,7 @@ theorem lif_unit_decomposition_one (α : ℝ≥0∞) (η : ℝ →₀ ℝ) :
   have hint : IsIntValued ψ := (isIntValued_iff ψ).mpr hint_mul
   exact ⟨heq, hint_mul, hq, exists_unitNorm_decomposition_of_isIntValued hint⟩
 
-/-- Theorem (, general threshold `ϑ > 0`): every `η : ℝ →₀ ℝ`
+/-- Theorem 2 (`AlexSNN.tex:590-602`, general threshold `ϑ > 0`): every `η : ℝ →₀ ℝ`
 decomposes as `η = ψ + ρ` with `ψ = lif .resetToMod ϑ α η` having amplitudes in `ϑ ℤ`,
 `‖ρ‖_{A, α} < ϑ`, and `ψ = ∑ r : Fin m, ϑ • Δ r` where `(m : ℝ) = ‖ψ‖_{A, 0} / ϑ` and
 `‖Δ r‖_{A, 0} = 1`. -/
@@ -730,8 +724,8 @@ theorem decomposition_four_spike_witness :
     rw [← hsub, alexiewiczNorm_zero_sub_unitNormLayer hψ_int hne, hnorm_ψ]; norm_num
   exact ⟨hψ_int, hΔ₁_int, hΔ₂_int, hnorm_ψ, hlayer, hsub, hnorm_Δ₁, hnorm_Δ₂, hsum⟩
 
-/-- Exact twelve-spike unit-norm decomposition witness from Fig.
-(Appendix D, ): `η₀ = (1, 1, -1, -2, 1, 1, -1, 1, 1, -1, -1, -2)` at
+/-- Exact twelve-spike unit-norm decomposition witness from Fig. 17
+(Appendix D, Algorithm 2): `η₀ = (1, 1, -1, -2, 1, 1, -1, 1, 1, -1, -1, -2)` at
 timestamps `0, 1, ..., 11` decomposes as `η₀ = Δη₁ + η₁` with `‖η₀‖_{A, 0} = 2` and
 `‖Δη₁‖_{A, 0} = ‖η₁‖_{A, 0} = 1`. -/
 theorem decomposition_twelve_spike_witness :

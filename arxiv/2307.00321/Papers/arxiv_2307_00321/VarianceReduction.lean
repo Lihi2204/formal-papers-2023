@@ -1,11 +1,14 @@
-
 module
 
 /- Source paper attribution (adapted work):
-   Adapted from Dmitry A. Pasechnyuk et al. (https://arxiv.org/abs/2307.00321); copyright (c)
-   2023 the author(s), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
-   without warranties. Modifications: formalized in Lean 4; no endorsement implied. See
-   README.md.
+   Adapted (AI-generated Lean 4 formalization) from: Dmitry A. Pasechnyuk, Michael Persiianov,
+   Pavel Dvurechensky, Alexander Gasnikov, "Algorithms for Euclidean-regularised Optimal
+   Transport", arXiv:2307.00321 (v1), https://arxiv.org/abs/2307.00321. Original paper copyright
+   (c) 2023 the author(s), licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
+   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
+   statements and proofs translated and formalized in Lean 4; no endorsement by the original
+   authors is implied. See README.md.
 -/
 
 public import Papers.arxiv_2307_00321.Rounding
@@ -13,24 +16,24 @@ public import Papers.arxiv_2307_00321.Rounding
 /-!
 # Coordinate Linear Variance Reduction for Euclidean-Regularised Optimal Transport
 
-Formalizes Section 3.5 of Pasechnyuk–Persiianov–Dvurechensky–Gasnikov
-(`arXiv:2307.00321`): repaired Coordinate Linear Variance Reduction, a direct
-proof of Theorem 7 (`\label{thm:vr}`, Song et al. 2022 Corollary 1 for `b = 2`), and Theorem 8
-for expected `ε`-optimal unregularised optimal transport.
+Formalizes Section 3.5 (`main.tex:478-530`) of Pasechnyuk–Persiianov–Dvurechensky–Gasnikov
+(`arXiv:2307.00321v1`): repaired Algorithm 6, a direct proof of Theorem 3.7 (`main.tex:515-519`,
+Song et al. 2022 Corollary 1 for `b = 2`), and Theorem 3.8 (`main.tex:522-528`) for expected
+`ε`-optimal unregularised optimal transport.
 
 ## Main declarations
 
 * `clvrExpect`, `clvrCumWeight`, `clvrStepWeight`, `clvrWeight`, `clvrCumWeight_ge_quadratic`:
   finite Bernoulli(1/2) expectation and CLVR weight sequence.
 * `CLVRIterate`, `clvrStep`, `clvrIter`, `clvrAvgPlan`: repaired Algorithm 6.
-* `clvr_convergence_general`, `clvr_convergence`: Theorem 7.
-* `approxOT_clvr`, `approxOT_clvr_mem_transportPolytope`, `clvr_expected_eps_optimal`,
-  `clvr_expected_eps_optimal_min`: rounded CLVR plan and Theorem 8.
+* `clvr_convergence_general`, `clvr_convergence`: Theorem 3.7 (`main.tex:515-519`).
+* `approxOTClvr`, `approxOT_clvr_mem_transportPolytope`, `clvr_expected_eps_optimal`,
+  `clvr_expected_eps_optimal_min`: rounded CLVR plan and Theorem 3.8 (`main.tex:522-528`).
 
 ## Formalization Notes
 
-Algorithm 6 in `main.tex` has two indexing and
-scaling typos relative to Song–Lin–Wright–Diakonikolas (2022): (1) lines 1 and 3–16 set
+Algorithm 6 in `main.tex:482-512` has two indexing and scaling typos relative to
+Song–Lin–Wright–Diakonikolas (2022, Algorithm 1): (1) lines 1 and 3–16 set
 `A_0 = a_0 = 1 / (2 √(n + m))`, `q_{-1} = a_0 C`, compute `X_{k+1}` from `q_{k-1}` before
 updating `q_k`, and write `A_{k+1} = A_k + a_k`; repaired here to `a_0 = 0`, `A_0 = 0`,
 `q_{-1} = 0`, updating `q_k` with `a_{k+1} (C + A^T v_k) + 2 a_k (A^T v_k - A^T v_{k-1})` before
@@ -39,13 +42,9 @@ updating `q_k`, and write `A_{k+1} = A_k + a_k`; repaired here to `a_0 = 0`, `A_
 -/
 
 public section
-
 noncomputable section
-
 namespace Papers.arxiv_2307_00321
-
 open scoped BigOperators Matrix.Norms.Frobenius RealInnerProductSpace
-
 section Helpers
 
 private lemma matrix_norm_sq_eq {ι κ : Type*} [Fintype ι] [Fintype κ] (M : Matrix ι κ ℝ) :
@@ -1261,10 +1260,10 @@ theorem clvr_convergence_general (C : Matrix ι κ ℝ) {γ α : ℝ} (hγ : 0 <
       div_le_div₀ (by positivity) (by linarith) hc_pos hAK_quad
     exact hres_bd.trans (h1.trans_eq (by dsimp [c]; field_simp [hγ.ne', hα.ne', hNpos.ne']))
 
-/-- **Theorem 7 (Song et al. 2022, Corollary 1 for `b = 2`)**: for `α = √(n + m) (‖C‖_∞ + γ)` and
-uniform initialization `X_0 = clvrInitPlan`, repaired Algorithm 6 achieves
-`O((n + m)^2 R^2 / (γ K^2))` regularised objective suboptimality and `O((n + m)^{3/2} R / (γ K^2))`
-marginal residual. -/
+/-- **Theorem 3.7 (`main.tex:515-519`, Song et al. 2022 Corollary 1 for `b = 2`)**: for
+`α = √(n + m) (‖C‖_∞ + γ)` and uniform initialization `X_0 = clvrInitPlan`, repaired Algorithm 6
+achieves `O((n + m)^2 R^2 / (γ K^2))` regularised objective suboptimality and
+`O((n + m)^{3/2} R / (γ K^2))` marginal residual. -/
 theorem clvr_convergence {C : Matrix ι κ ℝ} (hC : ∀ i j, 0 ≤ C i j)
     {γ : ℝ} (hγ : 0 < γ) {a : ι → ℝ} {b : κ → ℝ} (ha : isSimplexVec a) (hb : isSimplexVec b)
     {K : ℕ} (hK : 0 < K) :
@@ -1316,16 +1315,16 @@ theorem clvr_convergence {C : Matrix ι κ ℝ} (hC : ∀ i j, 0 ≤ C i j)
 
 end Convergence
 
-/-! ### Rounded CLVR algorithm and expected `ε`-optimal OT (Theorem 8) -/
+/-! ### Rounded CLVR algorithm and expected `ε`-optimal OT (Theorem 3.8) -/
 
 section ApproxOT
 
 variable {ι κ : Type*} [Fintype ι] [Fintype κ]
 
-/-- Rounded CLVR transportation plan (`\label{alg:approx_ot_apdagd}` instantiated with Algorithm 6):
+/-- Rounded CLVR transportation plan (Algorithm 4 instantiated with Algorithm 6):
 runs `K` steps of Algorithm 6 with `γ = eps / 3`, `α = √(n + m) (‖C‖_∞ + γ)` and projects onto
 `Matrix.transportPolytope a b` via `roundPlan`. -/
-def approxOT_clvr (C : Matrix ι κ ℝ) (a : ι → ℝ) (b : κ → ℝ) (eps : ℝ)
+def approxOTClvr (C : Matrix ι κ ℝ) (a : ι → ℝ) (b : κ → ℝ) (eps : ℝ)
     (K : ℕ) (ω : Fin K → Bool) : Matrix ι κ ℝ :=
   let γ := eps / 3
   let α := Real.sqrt ((Fintype.card ι + Fintype.card κ : ℕ) : ℝ) * (infNorm C + γ)
@@ -1333,16 +1332,16 @@ def approxOT_clvr (C : Matrix ι κ ℝ) (a : ι → ℝ) (b : κ → ℝ) (eps 
 
 theorem approxOT_clvr_def (C : Matrix ι κ ℝ) (a : ι → ℝ) (b : κ → ℝ) (eps : ℝ)
     (K : ℕ) (ω : Fin K → Bool) :
-    approxOT_clvr C a b eps K ω =
+    approxOTClvr C a b eps K ω =
       roundPlan (clvrAvgPlan C (eps / 3)
         (Real.sqrt ((Fintype.card ι + Fintype.card κ : ℕ) : ℝ) * (infNorm C + eps / 3))
         a b (clvrInitPlan ι κ) K ω) a b := (rfl)
 
-/-- Feasibility of `approxOT_clvr` in `Matrix.transportPolytope a b` for every trajectory `ω`. -/
+/-- Feasibility of `approxOTClvr` in `Matrix.transportPolytope a b` for every trajectory `ω`. -/
 theorem approxOT_clvr_mem_transportPolytope (C : Matrix ι κ ℝ) {a : ι → ℝ} {b : κ → ℝ}
     (ha : isSimplexVec a) (hb : isSimplexVec b) {eps : ℝ} (heps : 0 < eps)
     (K : ℕ) (ω : Fin K → Bool) :
-    approxOT_clvr C a b eps K ω ∈ Matrix.transportPolytope a b := by
+    approxOTClvr C a b eps K ω ∈ Matrix.transportPolytope a b := by
   have : Nonempty ι := ha.nonempty; have : Nonempty κ := hb.nonempty
   have hγ : 0 < eps / 3 := by positivity
   have hα : 0 < Real.sqrt ((Fintype.card ι + Fintype.card κ : ℕ) : ℝ) * (infNorm C + eps / 3) :=
@@ -1357,7 +1356,7 @@ private lemma clvr_expected_eps_optimal_of_bound {C : Matrix ι κ ℝ} (hC : �
     (hK : 96 * ((Fintype.card ι + Fintype.card κ : ℕ) : ℝ) * (infNorm C + eps / 3) ≤
       eps * (K : ℝ)) :
     ∀ XStar ∈ Matrix.transportPolytope a b,
-      clvrExpect (fun ω ↦ otCost C (approxOT_clvr C a b eps K ω)) - eps ≤ otCost C XStar := by
+      clvrExpect (fun ω ↦ otCost C (approxOTClvr C a b eps K ω)) - eps ≤ otCost C XStar := by
   intro XStar hXStar
   have : Nonempty ι := ha.nonempty; have : Nonempty κ := hb.nonempty
   set N : ℝ := ((Fintype.card ι + Fintype.card κ : ℕ) : ℝ)
@@ -1376,14 +1375,14 @@ private lemma clvr_expected_eps_optimal_of_bound {C : Matrix ι κ ℝ} (hC : �
     have hsq := sum_sq_le_one_of_mem_transportPolytope ha hXStar
     simp only [regObj_def] at hmin ⊢; nlinarith [half_pos hγ]
   have hpath : ∀ ω : Fin K → Bool,
-      otCost C (approxOT_clvr C a b eps K ω) - otCost C XStar ≤
+      otCost C (approxOTClvr C a b eps K ω) - otCost C XStar ≤
         γ / 2 + (regObj C γ (clvrAvgPlan C γ α a b (clvrInitPlan ι κ) K ω) - regObj C γ XReg) +
           2 * Real.sqrt N * infNorm C *
             ‖margOp (clvrAvgPlan C γ α a b (clvrInitPlan ι κ) K ω) - pairToVec a b‖ := fun ω ↦ by
     set Xavg := clvrAvgPlan C γ α a b (clvrInitPlan ι κ) K ω
     have hround := otCost_roundPlan_sub_le C
       (clvrAvgPlan_nonneg C hγ.le hα a b (clvrInitPlan ι κ) K ω) ha hb
-    have hround_norm : otCost C (approxOT_clvr C a b eps K ω) - otCost C Xavg ≤
+    have hround_norm : otCost C (approxOTClvr C a b eps K ω) - otCost C Xavg ≤
         2 * Real.sqrt N * infNorm C * ‖margOp Xavg - pairToVec a b‖ :=
       (hround.trans (mul_le_mul_of_nonneg_left (l1_marginal_err_le_sqrt_mul_norm Xavg a b)
         (mul_nonneg zero_le_two (infNorm_nonneg C)))).trans_eq (by ring)
@@ -1432,20 +1431,21 @@ private lemma clvr_expected_eps_optimal_of_bound {C : Matrix ι κ ℝ} (hC : �
         7296 * N ^ 2 * R ^ 2 / (eps * (K : ℝ) ^ 2) by ring]
   rw [clvrExpect_sub, clvrExpect_const] at hex; linarith [show γ / 2 = eps / 6 by dsimp [γ]; ring]
 
-/-- **Theorem 8**: running Algorithm 6 for `K` iterations of order `(n + m) (‖C‖_∞ + ε) / ε`
-and rounding via `roundPlan` yields an expected `ε`-optimal feasible transportation plan. -/
+/-- **Theorem 3.8 (`main.tex:522-528`)**: running Algorithm 6 for `K` iterations of order
+`(n + m) (‖C‖_∞ + ε) / ε` and rounding via `roundPlan` yields an expected `ε`-optimal feasible
+transportation plan. -/
 theorem clvr_expected_eps_optimal {C : Matrix ι κ ℝ} (hC : ∀ i j, 0 ≤ C i j)
     {a : ι → ℝ} {b : κ → ℝ} (ha : isSimplexVec a) (hb : isSimplexVec b)
     {eps : ℝ} (heps : 0 < eps) {K : ℕ}
     (hK : 96 * ((Fintype.card ι + Fintype.card κ : ℕ) : ℝ) * (infNorm C + eps) ≤ eps * (K : ℝ)) :
     ∀ XStar ∈ Matrix.transportPolytope a b,
-      clvrExpect (fun ω ↦ otCost C (approxOT_clvr C a b eps K ω)) - eps ≤ otCost C XStar := by
+      clvrExpect (fun ω ↦ otCost C (approxOTClvr C a b eps K ω)) - eps ≤ otCost C XStar := by
   have hK' : 96 * ((Fintype.card ι + Fintype.card κ : ℕ) : ℝ) * (infNorm C + eps / 3) ≤
       eps * (K : ℝ) := by
     nlinarith [show (0 : ℝ) ≤ (Fintype.card ι + Fintype.card κ : ℕ) from Nat.cast_nonneg _]
   exact clvr_expected_eps_optimal_of_bound hC ha hb heps hK'
 
-/-- **Theorem 8 (min-complexity form matching `\label{thm:vr-main}`)**: `approxOT_clvr` returns
+/-- **Theorem 3.8 (min-complexity form matching `main.tex:522-528`)**: `approxOTClvr` returns
 an expected `ε`-optimal feasible transport plan whenever
 `K ≥ min (128 (n + m)^{3/2} ‖C‖_∞^2 / ε^2, 128 (n + m) ‖C‖_∞ / ε)`. -/
 theorem clvr_expected_eps_optimal_min {C : Matrix ι κ ℝ} (hC : ∀ i j, 0 ≤ C i j)
@@ -1456,11 +1456,11 @@ theorem clvr_expected_eps_optimal_min {C : Matrix ι κ ℝ} (hC : ∀ i j, 0 �
         (infNorm C) ^ 2 / eps ^ 2)
       (128 * ((Fintype.card ι + Fintype.card κ : ℕ) : ℝ) * infNorm C / eps) ≤ (K : ℝ)) :
     ∀ XStar ∈ Matrix.transportPolytope a b,
-      clvrExpect (fun ω ↦ otCost C (approxOT_clvr C a b eps K ω)) - eps ≤ otCost C XStar := by
+      clvrExpect (fun ω ↦ otCost C (approxOTClvr C a b eps K ω)) - eps ≤ otCost C XStar := by
   intro XStar hXStar
   by_cases hC_le : infNorm C ≤ eps
   · have hpath : ∀ ω : Fin K → Bool,
-        otCost C (approxOT_clvr C a b eps K ω) - eps ≤ otCost C XStar := fun ω ↦ by
+        otCost C (approxOTClvr C a b eps K ω) - eps ≤ otCost C XStar := fun ω ↦ by
       linarith [otCost_sub_le_infNorm hC ha
         (approxOT_clvr_mem_transportPolytope C ha hb heps K ω) hXStar]
     have hex := clvrExpect_mono hpath

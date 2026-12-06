@@ -21,16 +21,16 @@ This module formalizes Section IV.C.1 and Theorem 2 of Lei, Tang, and Wang,
 *Achieving Scalable Capacity in Wireless Mesh Networks* (`arXiv:2310.20227v1`), under standard
 Lean axioms:
 1. Adjacent-tier cell area ratios `tierCellRatio` and optimal $D$-hop routing thresholds
-   `tierHopThreshold` (Eq. (16)), including `(tierHopThreshold k l)^2 = tierCellRatio k l`,
+   `tierHopThreshold` (Eq. (23)), including `(tierHopThreshold k l)^2 = tierCellRatio k l`,
    `Real.sqrt (tierCellRatio k l) = tierHopThreshold k l`, and two-sided bounds on `(1, 2^(k/2)]`.
-2. Hop conservation across tier nodes and flows (Eq. (14)), exact evaluation of the expected
+2. Hop conservation across tier nodes and flows (Eq. (22)), exact evaluation of the expected
    spatial-multiplexing relay load `expectedTierRelayLoadSM` at `D_l = tierHopThreshold k l`, and
-   its asymptotic order `Θ(l^k)` (Eqs. (15)–(17)).
+   its asymptotic order `Θ(l^k)` (Eqs. (22)–(24)).
 3. Same-tier and inter-tier MIMO degrees of freedom, link transmission rate scaling
-   `Θ(M₁ * W₁ * l^(ψ + υ))` (Eq. (19)), and tier-$l$ end-to-end rate scaling `Θ(l^(ψ + υ - k))`
-   under `O(1)` interfering cells (Eqs. (18)–(20)).
+   `Θ(M₁ * W₁ * l^(ψ + υ))` (Eq. (26)), and tier-`l` end-to-end rate scaling `Θ(l^(ψ + υ - k))`
+   under `O(1)` interfering cells (Eqs. (25)–(27)).
 4. Uniform two-sided bounds and asymptotic equivalence for the multi-tier per-node throughput
-   `multiTierThroughput` under spatial multiplexing (Theorem 2, Eq. (21)).
+   `multiTierThroughput` under spatial multiplexing (Theorem 2, Eq. (28)).
 
 ## Main declarations
 
@@ -48,12 +48,10 @@ Lean axioms:
 ## Source correspondence
 
 * `main.tex` (`arXiv:2310.20227v1`):
-  * Section IV.C (`Achievable Per-Node Throughput`, Theorem 2 `\label{thm:R(n)_SM}`):
+  * Section IV.C (`Achievable Per-Node Throughput`, Theorem 2):
     `multiTierThroughput_SM_bounds`, `thm_multiTier_spatialMultiplexing_throughput`,
     `thm_multiTier_spatialMultiplexing_throughput_of_architecture`.
-  * Section IV.C.1 (`Spatial Multiplexing`, `\ref{equ:E_H_j,l^SM}`, `\ref{equ:EZ_EH}`,
-    `\ref{equ:E(Z_l,i^SM)}`, `\ref{equ:D_l}`, `\ref{equ:Z_l_U^SM}`, `\ref{equ:Delta_c_l^SM}`,
-    `\ref{equ:R_l^SM}`, `\ref{equ:R_l(n)^SM}`, `\ref{equ:R^SM(n)}`):
+  * Section IV.C.1 (`Spatial Multiplexing`, Eqs. (21)–(28)):
     `tierCellRatio_eq_div_area`, `tierHopThreshold_sq`, `sqrt_tierCellRatio`,
     `hop_conservation_sum`, `expectedTierRelayLoadSM_at_optThreshold`,
     `expectedTierRelayLoadSM_isTheta`, `mimoDoF_sameTier`, `mimoDoF_interTier`,
@@ -66,7 +64,7 @@ namespace Papers.arxiv_2310_20227
 
 open Filter Asymptotics
 
-/-! ### 1. Cell Area Ratio & Optimal $D$-Hop Threshold (Eq. (16)) -/
+/-! ### 1. Cell Area Ratio & Optimal $D$-Hop Threshold (Eq. (23)) -/
 
 /-- For every tier `l ≥ 1`, the adjacent-tier cell ratio `tierCellRatio k l` is strictly
 positive. -/
@@ -118,7 +116,7 @@ theorem tierHopThreshold_pos (k : ℝ) {l : ℕ} (hl : 1 ≤ l) : 0 < tierHopThr
   exact Real.rpow_pos_of_pos (by positivity) _
 
 /-- Squared optimal $D$-hop threshold identity `(tierHopThreshold k l)^2 = tierCellRatio k l`
-for `l ≥ 1` (Eq. (16)). -/
+for `l ≥ 1` (Eq. (23)). -/
 theorem tierHopThreshold_sq (k : ℝ) {l : ℕ} (hl : 1 ≤ l) :
     (tierHopThreshold k l) ^ 2 = tierCellRatio k l := by
   rw [tierHopThreshold_def, tierCellRatio_def]
@@ -131,7 +129,7 @@ theorem tierHopThreshold_sq (k : ℝ) {l : ℕ} (hl : 1 ≤ l) :
     _ = (1 + 1 / (l : ℝ)) ^ k := by push_cast; ring_nf
 
 /-- Square-root characterization `Real.sqrt (tierCellRatio k l) = tierHopThreshold k l`
-for `l ≥ 1` (Eq. (16)). -/
+for `l ≥ 1` (Eq. (23)). -/
 theorem sqrt_tierCellRatio (k : ℝ) {l : ℕ} (hl : 1 ≤ l) :
     Real.sqrt (tierCellRatio k l) = tierHopThreshold k l := by
   rw [← tierHopThreshold_sq k hl, Real.sqrt_sq (tierHopThreshold_nonneg k l)]
@@ -173,7 +171,7 @@ theorem rpow_mul_tierHopThreshold (k : ℝ) {l : ℕ} (hl : 1 ≤ l) :
 
 /-! ### 2. Hop Conservation & Expected Relay Load under Spatial Multiplexing -/
 
-/-- Hop-conservation sum identity across tier-`l` relay nodes and active flows (Eq. (14)):
+/-- Hop-conservation sum identity across tier-`l` relay nodes and active flows (Eq. (22)):
 if `∑ i, Z i = ∑ j, H j` and `1 ≤ n_l`, then `(n_l : ℝ) * ((1 / (n_l : ℝ)) * ∑ i, Z i) = ∑ j, H j`.
 -/
 theorem hop_conservation_sum {n_l N_l : ℕ} (hn : 1 ≤ n_l)
@@ -256,7 +254,7 @@ theorem expectedTierRelayLoadSM_bounds {k q_min q_max ζ_min ζ_max : ℝ}
       _ = ((2 : ℝ) ^ (k / 2) * q_max * ζ_max) * (l : ℝ) ^ k := by ring
 
 /-- Asymptotic order `E[Z_{l,i}^{(SM)}] = Θ(l^k)` for the expected per-node relay load at the
-optimal $D$-hop threshold (Eq. (17)). -/
+optimal $D$-hop threshold (Eq. (24)). -/
 theorem expectedTierRelayLoadSM_isTheta {k q_min q_max ζ_min ζ_max : ℝ}
     {Q ξ ζ_u ζ_s : ℕ → ℝ}
     (hk : 0 < k) (hq_min : 0 < q_min) (hq : q_min ≤ q_max)
@@ -331,7 +329,7 @@ theorem tierAntennaCount_mul_tierBandwidth (M₁ W₁ υ ψ : ℝ) {l : ℕ} (hl
     _ = M₁ * W₁ * (l : ℝ) ^ (ψ + υ) := by rw [← Real.rpow_add hl']
 
 /-- Achievable spatial-multiplexing link rate scaling `R_l^{(L,SM)} = Θ(M₁ * W₁ * l^(ψ + υ))`
-(Eq. (19)). -/
+(Eq. (26)). -/
 theorem spatialMultiplexingLinkRate_isTheta (M₁ W₁ ψ υ : ℝ) {R_L : ℕ → ℝ}
     (hR : R_L =Θ[atTop] fun l : ℕ ↦ tierAntennaCount M₁ υ l * tierBandwidth W₁ ψ l) :
     R_L =Θ[atTop] fun l : ℕ ↦ M₁ * W₁ * (l : ℝ) ^ (ψ + υ) := by
@@ -340,7 +338,7 @@ theorem spatialMultiplexingLinkRate_isTheta (M₁ W₁ ψ υ : ℝ) {R_L : ℕ �
   exact tierAntennaCount_mul_tierBandwidth M₁ W₁ υ ψ hl
 
 /-- Tier-`l` end-to-end throughput scaling `R_l^{(SM)}(n) = Θ(l^(ψ + υ - k))` under `O(1)`
-interfering cells and `Θ(l^k)` relay load (Eq. (20)). -/
+interfering cells and `Θ(l^k)` relay load (Eq. (27)). -/
 theorem tierEndToEndRate_SM_isTheta {M₁ W₁ ψ υ k : ℝ} {c_max : ℕ}
     {R_L Z_U : ℕ → ℝ} {Δc : ℕ → ℕ}
     (hM : 0 < M₁) (hW : 0 < W₁)
@@ -385,7 +383,7 @@ theorem tierEndToEndRate_SM_isTheta {M₁ W₁ ψ υ k : ℝ} {c_max : ℕ}
   have hl' : (0 : ℝ) < (l : ℝ) := Nat.cast_pos.mpr (by omega)
   exact (Real.rpow_sub hl' (ψ + υ) k).symm
 
-/-! ### 4. Multi-Tier Per-Node Throughput (Theorem 2, Eq. (21)) -/
+/-! ### 4. Multi-Tier Per-Node Throughput (Theorem 2, Eq. (28)) -/
 
 /-- Monotonicity of `multiTierThroughput` on `Finset.Icc 1 L`. -/
 theorem multiTierThroughput_mono {L : ℕ} (hL : 1 ≤ L) {f g : ℕ → ℝ}
@@ -418,7 +416,7 @@ theorem multiTierThroughput_pos {L : ℕ} (hL : 1 ≤ L) {g : ℕ → ℝ}
   exact hg
 
 /-- Uniform two-sided bounds for the multi-tier per-node throughput under spatial multiplexing
-across every tier count `L ≥ 1` (Eq. (21)). -/
+across every tier count `L ≥ 1` (Eq. (28)). -/
 theorem multiTierThroughput_SM_bounds {ψ υ k c₁ c₂ : ℝ}
     {R_L Z_U : ℕ → ℝ} {Δc : ℕ → ℕ}
     (hc₁ : 0 < c₁) (hc : c₁ ≤ c₂)
@@ -447,7 +445,7 @@ theorem multiTierThroughput_SM_bounds {ψ υ k c₁ c₂ : ℝ}
       _ = c₂ * multiTierThroughput hL (fun l ↦ (l : ℝ) ^ (ψ + υ - k)) :=
             multiTierThroughput_const_mul hL hc₂ _
 
-/-- **Theorem 2 (`thm:R(n)_SM`, Spatial Multiplexing)**: Under uniform `Θ(l^(ψ + υ - k))`
+/-- **Theorem 2 (Spatial Multiplexing)**: Under uniform `Θ(l^(ψ + υ - k))`
 per-tier end-to-end rate bounds, the multi-tier per-node throughput `multiTierThroughput` scales
 as `Θ(min_{1 ≤ l ≤ L(n)} l^(ψ + υ - k))` for any tier-count schedule `L(n) ≥ 1`. -/
 theorem thm_multiTier_spatialMultiplexing_throughput {ψ υ k c₁ c₂ : ℝ}
@@ -492,7 +490,7 @@ theorem thm_multiTier_spatialMultiplexing_throughput {ψ υ k c₁ c₂ : ℝ}
             (fun l ↦ tierEndToEndRate (R_L l) (Δc l) (Z_U l)) :=
           mul_le_mul_of_nonneg_left hlo (inv_nonneg.mpr hc₁.le)
 
-/-- End-to-end derivation of Theorem 2 (`thm:R(n)_SM`) directly from the Table I scaling laws,
+/-- End-to-end derivation of Theorem 2 directly from the Table I scaling laws,
 positive per-tier link rates, `O(1)` interfering cells, and `Θ(l^k)` relay loads. -/
 theorem thm_multiTier_spatialMultiplexing_throughput_of_architecture
     {M₁ W₁ ψ υ k : ℝ} {c_max : ℕ}

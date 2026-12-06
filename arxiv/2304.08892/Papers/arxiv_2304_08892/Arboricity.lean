@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bernhard Haeupler, D Ellis Hershkowitz,
-   Zihan Tan, "Parallel Greedy Spanners", arXiv:2304.08892, https://arxiv.org/abs/2304.08892.
+   Zihan Tan, "Parallel Greedy Spanners", arXiv:2304.08892v1, https://arxiv.org/abs/2304.08892.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,19 +23,17 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Bounding the Arboricity of Parallel Greedy Graphs (`arXiv:2304.08892`, Section 5.2)
+# Bounding the Arboricity of Parallel Greedy Graphs (`arXiv:2304.08892v1`, Section 5.2)
 
 This module formalizes Section 5.2 of Haeupler, Hershkowitz, and Tan, *Parallel Greedy Spanners*
-(`arXiv:2304.08892`):
+(`arXiv:2304.08892v1`):
 
 ## Main results
 
-* `Papers.«arxiv-2304.08892».IsPGGraph.subgraph`, `Papers.«arxiv-2304.08892».IsPGGraph.induce`,
-  `Papers.«arxiv-2304.08892».IsPGGraph.of_le`: Lemma 5 (`\label{lem: pg subgraph}`,
-  `main.tex:694-697`).
-* `Papers.«arxiv-2304.08892».pgArboricityConst`,
-  `Papers.«arxiv-2304.08892».t_pg_arboricity_bound`: Theorem 4 (`\label{thm: main}`,
-  `main.tex:621-623`).
+* `Papers.arxiv_2304_08892.IsPGGraph.subgraph`, `Papers.arxiv_2304_08892.IsPGGraph.induce`,
+  `Papers.arxiv_2304_08892.IsPGGraph.of_le`: Lemma 5 (`main.tex:694-697`).
+* `Papers.arxiv_2304_08892.pgArboricityConst`,
+  `Papers.arxiv_2304_08892.t_pg_arboricity_bound`: Theorem 4 (`main.tex:621-623`).
 -/
 
 public section
@@ -46,9 +44,9 @@ namespace Papers.arxiv_2304_08892
 
 variable {V : Type*}
 
-/-! ### 2. Subgraph Closure of `t`-`pg` Graphs (`\label{lem: pg subgraph}`) -/
+/-! ### 2. Subgraph Closure of `t`-`pg` Graphs (Lemma 5, `main.tex:694-697`) -/
 
-/-- **Lemma 5 (`\label{lem: pg subgraph}`, `main.tex:694-697`)**: every subgraph `H` of a `t`-`pg`
+/-- **Lemma 5 (`main.tex:694-697`)**: every subgraph `H` of a `t`-`pg`
 graph `G` is also a `t`-`pg` graph. -/
 theorem IsPGGraph.subgraph {t : ℕ} {G : SimpleGraph V} (hG : IsPGGraph t G) (H : G.Subgraph) :
     IsPGGraph t H.coe := by
@@ -193,10 +191,11 @@ theorem IsPGGraph.of_le {t : ℕ} {H G : SimpleGraph V} (hG : IsPGGraph t G) (hH
       rw [hgetj]
       exact ⟨hj, huv⟩
 
-/-! ### 3. Arboricity Bound for `t`-`pg` Graphs (`\label{thm: main}`, `main.tex:621-623`) -/
+/-! ### 3. Arboricity Bound for `t`-`pg` Graphs (Theorem 4, `main.tex:621-623`) -/
 
-/-- Universal exponent constant `C = 200000000` for Theorem 4 (`\label{thm: main}`, `main.tex:622`)
-and Theorem 1 (`\label{thm:main}`, `main.tex:229`). -/
+/-- Universal exponent constant `C = 200000000` for Theorem 4 (`main.tex:622`)
+and Theorem 1 (`main.tex:229`). -/
+@[nolint defsWithUnderscore]
 def pgArboricityConst : ℝ := 200000000
 
 /-- Exact value of `pgArboricityConst`. -/
@@ -480,7 +479,7 @@ private lemma arboricity_le_two_delta [Fintype V]
   have hMfin_pos_r : (0 : ℝ) < (Mfin.card : ℝ) := by exact_mod_cast hMfin_pos
   nlinarith
 
-/-- **Theorem 4 (`\label{thm: main}`, `main.tex:621-623`)**: every `t`-`pg` graph (`t ≥ 2`) on
+/-- **Theorem 4 (`main.tex:621-623`)**: every `t`-`pg` graph (`t ≥ 2`) on
 `n ≥ 2` vertices has arboricity at most `t ^ 3 * (log n) ^ 3 * n ^ (pgArboricityConst / t)`. -/
 theorem t_pg_arboricity_bound [Fintype V]
     (G : SimpleGraph V) (hn : 2 ≤ Fintype.card V) {t : ℕ} (ht : 2 ≤ t)

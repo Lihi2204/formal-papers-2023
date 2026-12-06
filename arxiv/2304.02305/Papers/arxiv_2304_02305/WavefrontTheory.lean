@@ -51,21 +51,19 @@ sufficient conditions for wavefront existence, and sign criteria for admissible 
 
 ## Source correspondence
 
-Formalizes the main theorems of Section 3 (`\label{s:tools}`) of `BCM5-arxiv-april2023.tex`
-(`arXiv:2304.02305`):
-- Theorem `\ref{t:solvability}` and slope-cone remark: `mem_admissibleSpeeds_of_mem_Ioo`,
+Formalizes the main theorems of Section 3 of `BCM5-arxiv-april2023.tex` (`arXiv:2304.02305v1`):
+- Theorem 3.1 and slope-cone remark: `mem_admissibleSpeeds_of_mem_Ioo`,
   `exists_wavefront_family_of_mem_Ioo`, `admissibleSpeeds_subset_Icc`,
   `admissibleSpeeds_eq_empty_of_gt`.
-- Remark `\ref{r:exw-fconcave}`: `piecewiseLinearConcave`,
+- Remark 3.3: `piecewiseLinearConcave`,
   `sInf_diffQuot_piecewiseLinearConcave`, `sSup_diffQuot_piecewiseLinearConcave`,
   `exists_wavefronts_of_strictConcaveOn_mul`.
-- Corollary `\ref{nec}` (`\eqref{nec0}`, `\eqref{nec1}`, `\eqref{nec2}`):
+- Corollary 3.1 (Eqs. (3.5), (3.6), (3.7)):
   `necessary_condition_wavefronts`, `necessary_condition_deriv_gap`,
   `necessary_condition_diffQuot_gap`.
-- Corollary `\ref{t:CS}` (`\eqref{e:ssigma}`, `\eqref{e:positive speeds}`,
-  `\eqref{e:negative speeds}`): `sufficient_condition_wavefronts`,
+- Corollary 3.2 (Eqs. (3.10), (3.11), (3.12)): `sufficient_condition_wavefronts`,
   `admissibleSpeeds_subset_Ioi_of_cond`, `admissibleSpeeds_subset_Iio_of_cond`.
-- Lemma `\ref{l:sooof}` (`\eqref{e:c>0}`): `admissibleSpeeds_eq_empty_or_pos_of_cond`.
+- Lemma 3.3 (Eq. (3.30)): `admissibleSpeeds_eq_empty_or_pos_of_cond`.
 
 ## Formalization notes
 
@@ -228,6 +226,7 @@ theorem admissibleSpeeds_eq_empty_or_pos_of_cond {α γ β : ℝ} {f D g : ℝ �
 /-- Piecewise-linear concave convection prototype `f_λ(u) = λ u` for `u ≤ γ` and
 `f_λ(u) = -λ (u - 2 γ)` for `u > γ`, shifting lower threshold bounds by `+λ` and upper threshold
 bounds by `-λ`. -/
+@[nolint defsWithUnderscore]
 def piecewiseLinearConcave (γ lam u : ℝ) : ℝ :=
   if u ≤ γ then lam * u else -lam * (u - 2 * γ)
 

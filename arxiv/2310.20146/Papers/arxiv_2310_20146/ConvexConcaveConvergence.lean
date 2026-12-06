@@ -49,12 +49,12 @@ with standard Lean axioms.
 
 Read against `fconvergence.tex`:
 
-* Section 3.1, Proposition 3.3 (`\label{prop:finequalities}`, lines 821–959):
+* Section 3.1, Proposition 3.3 (lines 821–959):
   `proposition_finequalities_fxy_toReal`, `proposition_finequalities_fxy_ereal`,
   `proposition_finequalities_fhatxy`.
-* Section 3.1, Theorem 3.4 (`\label{theorem:convexconcave}`, lines 969–1031):
+* Section 3.1, Theorem 3.4 (lines 969–1031):
   `theorem_convexconcave_bound`, `theorem_convexconcave`.
-* Section 3.1, Theorem 3.5 (`\label{theorem:convexstronglyconcave}`, lines 1042–1181):
+* Section 3.1, Theorem 3.5 (lines 1042–1181):
   `IsOGAProxConvexStronglyConcaveParams`, `theorem_convexstronglyconcave_bounded`,
   `theorem_convexstronglyconcave_bound`, `theorem_convexstronglyconcave`.
 
@@ -63,19 +63,19 @@ Read against `fconvergence.tex`:
 * In Assumption 1(iii) (line 652), `arXiv:2310.20146v1` writes that `Φ(x, ·)` is "convex" rather
   than concave; `errata_assumption_convex_y_not_saddle` shows that `Φ(x, y) = (1/2) y^2`,
   `g(y) = 0` on `ℝ × ℝ` is convex in `y` and admits no global saddle point.
-* In Fact 3.2(vi) (`\label{fact:preliminaries:bc}`, line 814), the paper prints `\sigma` instead of
+* In Fact 3.2(vi) (line 814), the paper prints `\sigma` instead of
   the margin constant `\delta` (line 757); `errata_fact_preliminaries_bc_sigma_ne_delta`
   exhibits admissible parameters where `ogaProxSigma ≠ ogaProxDelta`, and
   `errata_fact_preliminaries_bc_printed_ineq_false` exhibits a concrete bilinear instance where
   all standing hypotheses hold, `c_0 = 37/64`, and the printed RHS with `σ_0` equals `147/64`.
-* In Theorem 3.5(ii) (`\label{theorem:convexstronglyconcave:convergence}`, lines 1067–1069 and
+* In Theorem 3.5(ii) (lines 1067–1069 and
   1170–1172), the paper prints `-(6 / (ν σ_0 k^2)) ((1 / τ_0) ‖x̂_k - x^0‖^2 - (1 / σ_0)
   ‖y^* - y^0‖^2)` with a minus sign before `(1 / σ_0) ‖y^* - y^0‖^2` instead of `+` (line 1163);
   `errata_theorem_convexstronglyconcave_minus_sign` exhibits a concrete instance where the printed
   lower bound equals `6` while `f(x̂_1, ŷ_1) - f(x^*, y^*) = -1/8 < 6`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -104,7 +104,7 @@ private lemma one_div_sigma_sub_nonneg {ν L_yx L_yy cAlpha τ0 σ0 : ℝ}
     div_le_div_of_nonneg_right (by linarith) hσk.le
   linarith
 
-/-- **Proposition 3.3(i)** (`\label{prop:finequalities:fxy}`, `.toReal` form): telescoping
+/-- **Proposition 3.3(i)** (`.toReal` form): telescoping
 weighted saddle-gap upper bound on `domPhiProj Φ × {y | g y ≠ ⊤}` for every `k : ℕ`. -/
 theorem proposition_finequalities_fxy_toReal {H₁ H₂ : Type*} [NormedAddCommGroup H₁]
     [InnerProductSpace ℝ H₁] [CompleteSpace H₁] [NormedAddCommGroup H₂] [InnerProductSpace ℝ H₂]
@@ -147,7 +147,7 @@ theorem proposition_finequalities_fxy_toReal {H₁ H₂ : Type*} [NormedAddCommG
     mul_nonneg hcoeff2 (sq_nonneg _)
   linarith
 
-/-- **Proposition 3.3(i)** (`\label{prop:finequalities:fxy}`, `EReal` form) for ALL
+/-- **Proposition 3.3(i)** (`EReal` form) for ALL
 `(x, y) ∈ H₁ × H₂` and every `k : ℕ`. -/
 theorem proposition_finequalities_fxy_ereal {H₁ H₂ : Type*} [NormedAddCommGroup H₁]
     [InnerProductSpace ℝ H₁] [CompleteSpace H₁] [NormedAddCommGroup H₂] [InnerProductSpace ℝ H₂]
@@ -736,6 +736,7 @@ theorem theorem_convexconcave {H₁ H₂ : Type*} [NormedAddCommGroup H₁]
 /-- Parameter admissibility predicate for Theorem 3.5:
 `0 < ν`, `IsOGAProxScheduleParams ν L_yx L_yy cAlpha τ0 σ0`, and
 `σ0 ≤ (9 + 3 * √13) / (2 * ν)`. -/
+@[expose, nolint defsWithUnderscore]
 def IsOGAProxConvexStronglyConcaveParams (ν L_yx L_yy cAlpha τ0 σ0 : ℝ) : Prop :=
   0 < ν ∧ IsOGAProxScheduleParams ν L_yx L_yy cAlpha τ0 σ0 ∧
     σ0 ≤ (9 + 3 * Real.sqrt 13) / (2 * ν)

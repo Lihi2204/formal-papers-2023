@@ -44,7 +44,7 @@ splittings, the additive stair preconditioner, and the symmetric stair precondit
   `RingHom.map` equivariance (`tex/{4_stair,5_symstair}.tex`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2309_06427
 
@@ -61,21 +61,21 @@ def blockMatrix (B : Fin n → Fin n → Matrix (Fin m) (Fin m) R) :
     Matrix (Fin n × Fin m) (Fin n × Fin m) R :=
   Matrix.comp (Fin n) (Fin n) (Fin m) (Fin m) R (Matrix.of B)
 theorem blockMatrix_def (B : Fin n → Fin n → Matrix (Fin m) (Fin m) R) :
-    blockMatrix B = Matrix.comp (Fin n) (Fin n) (Fin m) (Fin m) R (Matrix.of B) := rfl
+    blockMatrix B = Matrix.comp (Fin n) (Fin n) (Fin m) (Fin m) R (Matrix.of B) := by rfl
 @[simp, grind =] theorem blockMatrix_apply (B : Fin n → Fin n → Matrix (Fin m) (Fin m) R)
-    (p q : Fin n × Fin m) : blockMatrix B p q = B p.1 q.1 p.2 q.2 := rfl
+    (p q : Fin n × Fin m) : blockMatrix B p q = B p.1 q.1 p.2 q.2 := by rfl
 
 /-- Extract the `(i, j)` block of size `m × m` from a matrix on `Fin n × Fin m`. -/
 def block (M : Matrix (Fin n × Fin m) (Fin n × Fin m) R) (i j : Fin n) :
     Matrix (Fin m) (Fin m) R := (Matrix.comp (Fin n) (Fin n) (Fin m) (Fin m) R).symm M i j
 theorem block_def (M : Matrix (Fin n × Fin m) (Fin n × Fin m) R) (i j : Fin n) :
-    block M i j = (Matrix.comp (Fin n) (Fin n) (Fin m) (Fin m) R).symm M i j := rfl
+    block M i j = (Matrix.comp (Fin n) (Fin n) (Fin m) (Fin m) R).symm M i j := by rfl
 @[simp, grind =] theorem block_apply (M : Matrix (Fin n × Fin m) (Fin n × Fin m) R)
-    (i j : Fin n) (a b : Fin m) : block M i j a b = M (i, a) (j, b) := rfl
+    (i j : Fin n) (a b : Fin m) : block M i j a b = M (i, a) (j, b) := by rfl
 @[simp, grind =] theorem block_blockMatrix (B : Fin n → Fin n → Matrix (Fin m) (Fin m) R)
-    (i j : Fin n) : block (blockMatrix B) i j = B i j := rfl
+    (i j : Fin n) : block (blockMatrix B) i j = B i j := by rfl
 @[simp, grind =] theorem blockMatrix_block (M : Matrix (Fin n × Fin m) (Fin n × Fin m) R) :
-    blockMatrix (block M) = M := rfl
+    blockMatrix (block M) = M := by rfl
 @[simp, grind =] theorem blockMatrix_eq_iff {B₁ B₂ : Fin n → Fin n → Matrix (Fin m) (Fin m) R} :
     blockMatrix B₁ = blockMatrix B₂ ↔ B₁ = B₂ :=
   ⟨fun h ↦ funext₂ fun i j ↦ by rw [← block_blockMatrix B₁ i j, h, block_blockMatrix], (· ▸ rfl)⟩
@@ -87,7 +87,7 @@ theorem block_ext_iff {M N : Matrix (Fin n × Fin m) (Fin n × Fin m) R} :
 theorem block_ext {M N : Matrix (Fin n × Fin m) (Fin n × Fin m) R}
     (h : ∀ i j : Fin n, block M i j = block N i j) : M = N := block_ext_iff.mpr h
 @[simp, grind =] theorem block_zero [Zero R] (i j : Fin n) :
-    block (0 : Matrix (Fin n × Fin m) (Fin n × Fin m) R) i j = 0 := rfl
+    block (0 : Matrix (Fin n × Fin m) (Fin n × Fin m) R) i j = 0 := by rfl
 @[simp, grind =] theorem block_one [Zero R] [One R] (i j : Fin n) :
     block (1 : Matrix (Fin n × Fin m) (Fin n × Fin m) R) i j = if i = j then 1 else 0 := by
   ext a b; by_cases hij : i = j <;> simp [hij, Matrix.one_apply]
@@ -96,18 +96,18 @@ theorem blockMatrix_one [Zero R] [One R] :
     blockMatrix (fun i j : Fin n ↦ if i = j then (1 : Matrix (Fin m) (Fin m) R) else 0) = 1 :=
   block_ext fun _ _ ↦ by simp
 @[simp, grind =] theorem block_add [Add R] (M N : Matrix (Fin n × Fin m) (Fin n × Fin m) R)
-    (i j : Fin n) : block (M + N) i j = block M i j + block N i j := rfl
+    (i j : Fin n) : block (M + N) i j = block M i j + block N i j := by rfl
 @[simp, grind =] theorem block_sub [Sub R] (M N : Matrix (Fin n × Fin m) (Fin n × Fin m) R)
-    (i j : Fin n) : block (M - N) i j = block M i j - block N i j := rfl
+    (i j : Fin n) : block (M - N) i j = block M i j - block N i j := by rfl
 @[simp, grind =] theorem block_neg [Neg R] (M : Matrix (Fin n × Fin m) (Fin n × Fin m) R)
-    (i j : Fin n) : block (-M) i j = -block M i j := rfl
+    (i j : Fin n) : block (-M) i j = -block M i j := by rfl
 @[simp, grind =] theorem block_smul {S : Type*} [SMul S R] (c : S)
     (M : Matrix (Fin n × Fin m) (Fin n × Fin m) R) (i j : Fin n) :
-    block (c • M) i j = c • block M i j := rfl
+    block (c • M) i j = c • block M i j := by rfl
 @[simp, grind =] theorem block_transpose (M : Matrix (Fin n × Fin m) (Fin n × Fin m) R)
-    (i j : Fin n) : block Mᵀ i j = (block M j i)ᵀ := rfl
+    (i j : Fin n) : block Mᵀ i j = (block M j i)ᵀ := by rfl
 @[simp, grind =] theorem block_map (M : Matrix (Fin n × Fin m) (Fin n × Fin m) R)
-    (f : R → R') (i j : Fin n) : block (M.map f) i j = (block M i j).map f := rfl
+    (f : R → R') (i j : Fin n) : block (M.map f) i j = (block M i j).map f := by rfl
 @[simp, grind =] theorem block_mul [AddCommMonoid R] [Mul R]
     (M N : Matrix (Fin n × Fin m) (Fin n × Fin m) R) (i j : Fin n) :
     block (M * N) i j = ∑ k : Fin n, block M i k * block N k j := by
@@ -124,18 +124,18 @@ private lemma blockMatrix_diag_mul [NonUnitalNonAssocSemiring R]
 
 /-- Extract the `i`-th `m`-vector block from a vector on `Fin n × Fin m`. -/
 def blockVec (v : Fin n × Fin m → R) (i : Fin n) : Fin m → R := fun a ↦ v (i, a)
-theorem blockVec_def (v : Fin n × Fin m → R) (i : Fin n) : blockVec v i = fun a ↦ v (i, a) := rfl
+theorem blockVec_def (v : Fin n × Fin m → R) (i : Fin n) : blockVec v i = fun a ↦ v (i, a) := by rfl
 @[simp, grind =] theorem blockVec_apply (v : Fin n × Fin m → R) (i : Fin n) (a : Fin m) :
-    blockVec v i a = v (i, a) := rfl
+    blockVec v i a = v (i, a) := by rfl
 /-- Assemble a family of `n` vectors of length `m` into a vector on `Fin n × Fin m`. -/
-def fromBlockVec (w : Fin n → Fin m → R) : Fin n × Fin m → R := fun p ↦ w p.1 p.2
-theorem fromBlockVec_def (w : Fin n → Fin m → R) : fromBlockVec w = fun p ↦ w p.1 p.2 := rfl
+@[expose] def fromBlockVec (w : Fin n → Fin m → R) : Fin n × Fin m → R := fun p ↦ w p.1 p.2
+theorem fromBlockVec_def (w : Fin n → Fin m → R) : fromBlockVec w = fun p ↦ w p.1 p.2 := by rfl
 @[simp, grind =] theorem fromBlockVec_apply (w : Fin n → Fin m → R) (p : Fin n × Fin m) :
-    fromBlockVec w p = w p.1 p.2 := rfl
+    fromBlockVec w p = w p.1 p.2 := by rfl
 @[simp, grind =] theorem blockVec_fromBlockVec (w : Fin n → Fin m → R) (i : Fin n) :
-    blockVec (fromBlockVec w) i = w i := rfl
+    blockVec (fromBlockVec w) i = w i := by rfl
 @[simp, grind =] theorem fromBlockVec_blockVec (v : Fin n × Fin m → R) :
-    fromBlockVec (blockVec v) = v := rfl
+    fromBlockVec (blockVec v) = v := by rfl
 @[simp, grind =] theorem fromBlockVec_eq_iff {w₁ w₂ : Fin n → Fin m → R} :
     fromBlockVec w₁ = fromBlockVec w₂ ↔ w₁ = w₂ :=
   ⟨fun h ↦ funext fun i ↦ by rw [← blockVec_fromBlockVec w₁ i, h, blockVec_fromBlockVec], (· ▸ rfl)⟩
@@ -147,13 +147,13 @@ theorem blockVec_ext_iff {u v : Fin n × Fin m → R} :
 @[simp, grind =] theorem blockVec_eq_zero_iff [Zero R] {v : Fin n × Fin m → R} :
     blockVec v = 0 ↔ v = 0 := ⟨fun h ↦ blockVec_ext_iff.mpr fun i ↦ congrFun h i, (· ▸ rfl)⟩
 @[simp, grind =] theorem blockVec_zero [Zero R] (i : Fin n) :
-    blockVec (0 : Fin n × Fin m → R) i = 0 := rfl
+    blockVec (0 : Fin n × Fin m → R) i = 0 := by rfl
 @[simp, grind =] theorem blockVec_add [Add R] (u v : Fin n × Fin m → R) (i : Fin n) :
-    blockVec (u + v) i = blockVec u i + blockVec v i := rfl
+    blockVec (u + v) i = blockVec u i + blockVec v i := by rfl
 @[simp, grind =] theorem blockVec_neg [Neg R] (v : Fin n × Fin m → R) (i : Fin n) :
-    blockVec (-v) i = -blockVec v i := rfl
+    blockVec (-v) i = -blockVec v i := by rfl
 @[simp, grind =] theorem blockVec_smul {S : Type*} [SMul S R] (c : S)
-    (v : Fin n × Fin m → R) (i : Fin n) : blockVec (c • v) i = c • blockVec v i := rfl
+    (v : Fin n × Fin m → R) (i : Fin n) : blockVec (c • v) i = c • blockVec v i := by rfl
 @[simp, grind =] theorem blockVec_mulVec [NonUnitalNonAssocSemiring R]
     (M : Matrix (Fin n × Fin m) (Fin n × Fin m) R) (v : Fin n × Fin m → R) (i : Fin n) :
     blockVec (M *ᵥ v) i = ∑ j : Fin n, block M i j *ᵥ blockVec v j := by
@@ -186,15 +186,15 @@ section BlockTridiagonal
 variable {n m : ℕ} {R R' : Type*}
 
 /-- A matrix on `Fin n × Fin m` is block tridiagonal if blocks with `|i - j| > 1` vanish. -/
-def IsBlockTridiagonal [Zero R] (S : Matrix (Fin n × Fin m) (Fin n × Fin m) R) : Prop :=
+@[expose] def IsBlockTridiagonal [Zero R] (S : Matrix (Fin n × Fin m) (Fin n × Fin m) R) : Prop :=
   ∀ i j : Fin n, 1 < Int.natAbs ((i : ℤ) - j) → block S i j = 0
 theorem isBlockTridiagonal_def [Zero R] (S : Matrix (Fin n × Fin m) (Fin n × Fin m) R) :
     IsBlockTridiagonal S ↔
-      ∀ i j : Fin n, 1 < Int.natAbs ((i : ℤ) - j) → block S i j = 0 := Iff.rfl
+      ∀ i j : Fin n, 1 < Int.natAbs ((i : ℤ) - j) → block S i j = 0 := by exact Iff.rfl
 @[simp, grind =] theorem isBlockTridiagonal_iff [Zero R]
     {S : Matrix (Fin n × Fin m) (Fin n × Fin m) R} :
     IsBlockTridiagonal S ↔
-      ∀ i j : Fin n, 1 < Int.natAbs ((i : ℤ) - j) → block S i j = 0 := Iff.rfl
+      ∀ i j : Fin n, 1 < Int.natAbs ((i : ℤ) - j) → block S i j = 0 := by exact Iff.rfl
 /-- Negation preserves `Papers.«arxiv-2309.06427».IsBlockTridiagonal`. -/
 theorem IsBlockTridiagonal.neg [NegZeroClass R] {S : Matrix (Fin n × Fin m) (Fin n × Fin m) R}
     (hS : IsBlockTridiagonal S) : IsBlockTridiagonal (-S) := fun i j hij ↦ by
@@ -222,13 +222,13 @@ theorem symBlockTridiag_def [Zero R] (D : Fin n → Matrix (Fin m) (Fin m) R)
     (O : Fin (n - 1) → Matrix (Fin m) (Fin m) R) :
     symBlockTridiag D O = blockMatrix fun i j : Fin n ↦
       if i = j then D i else if hij : i.1 + 1 = j.1 then O ⟨i.1, by have := j.isLt; omega⟩
-      else if hji : j.1 + 1 = i.1 then (O ⟨j.1, by have := i.isLt; omega⟩)ᵀ else 0 := rfl
+      else if hji : j.1 + 1 = i.1 then (O ⟨j.1, by have := i.isLt; omega⟩)ᵀ else 0 := by rfl
 /-- Block formula for `Papers.«arxiv-2309.06427».symBlockTridiag`. -/
 theorem block_symBlockTridiag [Zero R] (D : Fin n → Matrix (Fin m) (Fin m) R)
     (O : Fin (n - 1) → Matrix (Fin m) (Fin m) R) (i j : Fin n) :
     block (symBlockTridiag D O) i j =
       if i = j then D i else if hij : i.1 + 1 = j.1 then O ⟨i.1, by have := j.isLt; omega⟩
-      else if hji : j.1 + 1 = i.1 then (O ⟨j.1, by have := i.isLt; omega⟩)ᵀ else 0 := rfl
+      else if hji : j.1 + 1 = i.1 then (O ⟨j.1, by have := i.isLt; omega⟩)ᵀ else 0 := by rfl
 @[simp, grind =] theorem block_symBlockTridiag_self [Zero R]
     (D : Fin n → Matrix (Fin m) (Fin m) R) (O : Fin (n - 1) → Matrix (Fin m) (Fin m) R)
     (i : Fin n) : block (symBlockTridiag D O) i i = D i := by simp [block_symBlockTridiag]
@@ -300,10 +300,10 @@ def blockDiagPart [Zero R] (S : Matrix (Fin n × Fin m) (Fin n × Fin m) R) :
     Matrix (Fin n × Fin m) (Fin n × Fin m) R :=
   blockMatrix fun i j ↦ if i = j then block S i i else 0
 theorem blockDiagPart_def [Zero R] (S : Matrix (Fin n × Fin m) (Fin n × Fin m) R) :
-    blockDiagPart S = blockMatrix fun i j ↦ if i = j then block S i i else 0 := rfl
+    blockDiagPart S = blockMatrix fun i j ↦ if i = j then block S i i else 0 := by rfl
 @[simp, grind =] theorem block_blockDiagPart [Zero R]
     (S : Matrix (Fin n × Fin m) (Fin n × Fin m) R) (i j : Fin n) :
-    block (blockDiagPart S) i j = if i = j then block S i i else 0 := rfl
+    block (blockDiagPart S) i j = if i = j then block S i i else 0 := by rfl
 
 private def stairMatrixBy [Zero R] (p : ℕ → Prop) [DecidablePred p]
     (S : Matrix (Fin n × Fin m) (Fin n × Fin m) R) : Matrix (Fin n × Fin m) (Fin n × Fin m) R :=
@@ -317,11 +317,11 @@ def stairLeftMatrix [Zero R] (S : Matrix (Fin n × Fin m) (Fin n × Fin m) R) :
     if i = j ∨ (Odd i.1 ∧ Int.natAbs ((i : ℤ) - j) = 1) then block S i j else 0
 theorem stairLeftMatrix_def [Zero R] (S : Matrix (Fin n × Fin m) (Fin n × Fin m) R) :
     stairLeftMatrix S = blockMatrix fun i j ↦
-      if i = j ∨ (Odd i.1 ∧ Int.natAbs ((i : ℤ) - j) = 1) then block S i j else 0 := rfl
+      if i = j ∨ (Odd i.1 ∧ Int.natAbs ((i : ℤ) - j) = 1) then block S i j else 0 := by rfl
 @[simp, grind =] theorem block_stairLeftMatrix [Zero R]
     (S : Matrix (Fin n × Fin m) (Fin n × Fin m) R) (i j : Fin n) :
     block (stairLeftMatrix S) i j =
-      if i = j ∨ (Odd i.1 ∧ Int.natAbs ((i : ℤ) - j) = 1) then block S i j else 0 := rfl
+      if i = j ∨ (Odd i.1 ∧ Int.natAbs ((i : ℤ) - j) = 1) then block S i j else 0 := by rfl
 
 /-- Right stair matrix `\Psi_r` (diagonal blocks and tridiagonal blocks with `Even i.1`). -/
 def stairRightMatrix [Zero R] (S : Matrix (Fin n × Fin m) (Fin n × Fin m) R) :
@@ -330,40 +330,40 @@ def stairRightMatrix [Zero R] (S : Matrix (Fin n × Fin m) (Fin n × Fin m) R) :
     if i = j ∨ (Even i.1 ∧ Int.natAbs ((i : ℤ) - j) = 1) then block S i j else 0
 theorem stairRightMatrix_def [Zero R] (S : Matrix (Fin n × Fin m) (Fin n × Fin m) R) :
     stairRightMatrix S = blockMatrix fun i j ↦
-      if i = j ∨ (Even i.1 ∧ Int.natAbs ((i : ℤ) - j) = 1) then block S i j else 0 := rfl
+      if i = j ∨ (Even i.1 ∧ Int.natAbs ((i : ℤ) - j) = 1) then block S i j else 0 := by rfl
 @[simp, grind =] theorem block_stairRightMatrix [Zero R]
     (S : Matrix (Fin n × Fin m) (Fin n × Fin m) R) (i j : Fin n) :
     block (stairRightMatrix S) i j =
-      if i = j ∨ (Even i.1 ∧ Int.natAbs ((i : ℤ) - j) = 1) then block S i j else 0 := rfl
+      if i = j ∨ (Even i.1 ∧ Int.natAbs ((i : ℤ) - j) = 1) then block S i j else 0 := by rfl
 
 /-- Left stair splitting remainder `P_l = \Psi_l - S`. -/
 def stairLeftSplit [Zero R] [Sub R] (S : Matrix (Fin n × Fin m) (Fin n × Fin m) R) :
     Matrix (Fin n × Fin m) (Fin n × Fin m) R := stairLeftMatrix S - S
 theorem stairLeftSplit_def [Zero R] [Sub R] (S : Matrix (Fin n × Fin m) (Fin n × Fin m) R) :
-    stairLeftSplit S = stairLeftMatrix S - S := rfl
+    stairLeftSplit S = stairLeftMatrix S - S := by rfl
 @[simp, grind =] theorem block_stairLeftSplit [Zero R] [Sub R]
     (S : Matrix (Fin n × Fin m) (Fin n × Fin m) R) (i j : Fin n) :
-    block (stairLeftSplit S) i j = block (stairLeftMatrix S) i j - block S i j := rfl
+    block (stairLeftSplit S) i j = block (stairLeftMatrix S) i j - block S i j := by rfl
 
 /-- Right stair splitting remainder `P_r = \Psi_r - S`. -/
 def stairRightSplit [Zero R] [Sub R] (S : Matrix (Fin n × Fin m) (Fin n × Fin m) R) :
     Matrix (Fin n × Fin m) (Fin n × Fin m) R := stairRightMatrix S - S
 theorem stairRightSplit_def [Zero R] [Sub R] (S : Matrix (Fin n × Fin m) (Fin n × Fin m) R) :
-    stairRightSplit S = stairRightMatrix S - S := rfl
+    stairRightSplit S = stairRightMatrix S - S := by rfl
 @[simp, grind =] theorem block_stairRightSplit [Zero R] [Sub R]
     (S : Matrix (Fin n × Fin m) (Fin n × Fin m) R) (i j : Fin n) :
-    block (stairRightSplit S) i j = block (stairRightMatrix S) i j - block S i j := rfl
+    block (stairRightSplit S) i j = block (stairRightMatrix S) i j - block S i j := by rfl
 
 /-- Left stair iteration matrix `\Psi_l^{-1} P_l`. -/
 noncomputable def stairLeftIter [CommRing R] (S : Matrix (Fin n × Fin m) (Fin n × Fin m) R) :
     Matrix (Fin n × Fin m) (Fin n × Fin m) R := (stairLeftMatrix S)⁻¹ * stairLeftSplit S
 theorem stairLeftIter_def [CommRing R] (S : Matrix (Fin n × Fin m) (Fin n × Fin m) R) :
-    stairLeftIter S = (stairLeftMatrix S)⁻¹ * stairLeftSplit S := rfl
+    stairLeftIter S = (stairLeftMatrix S)⁻¹ * stairLeftSplit S := by rfl
 /-- Right stair iteration matrix `\Psi_r^{-1} P_r`. -/
 noncomputable def stairRightIter [CommRing R] (S : Matrix (Fin n × Fin m) (Fin n × Fin m) R) :
     Matrix (Fin n × Fin m) (Fin n × Fin m) R := (stairRightMatrix S)⁻¹ * stairRightSplit S
 theorem stairRightIter_def [CommRing R] (S : Matrix (Fin n × Fin m) (Fin n × Fin m) R) :
-    stairRightIter S = (stairRightMatrix S)⁻¹ * stairRightSplit S := rfl
+    stairRightIter S = (stairRightMatrix S)⁻¹ * stairRightSplit S := by rfl
 
 /-- Additive stair preconditioner inverse `\Phi_{add}^{-1} = (\Psi_l^{-1} + \Psi_r^{-1}) / 2`. -/
 noncomputable def addStairPrecondInv {K : Type*} [Field K]
@@ -371,7 +371,7 @@ noncomputable def addStairPrecondInv {K : Type*} [Field K]
   ((2 : K)⁻¹) • ((stairLeftMatrix S)⁻¹ + (stairRightMatrix S)⁻¹)
 theorem addStairPrecondInv_def {K : Type*} [Field K]
     (S : Matrix (Fin n × Fin m) (Fin n × Fin m) K) :
-    addStairPrecondInv S = ((2 : K)⁻¹) • ((stairLeftMatrix S)⁻¹ + (stairRightMatrix S)⁻¹) := rfl
+    addStairPrecondInv S = ((2 : K)⁻¹) • ((stairLeftMatrix S)⁻¹ + (stairRightMatrix S)⁻¹) := by rfl
 
 /-- Symmetric stair preconditioner inverse `\Phi_{sym}^{-1} = \Psi_l^{-1} + \Psi_r^{-1} - D^{-1}`.
 -/
@@ -379,32 +379,33 @@ noncomputable def symStairPrecondInv [CommRing R] (S : Matrix (Fin n × Fin m) (
     Matrix (Fin n × Fin m) (Fin n × Fin m) R :=
   (stairLeftMatrix S)⁻¹ + (stairRightMatrix S)⁻¹ - (blockDiagPart S)⁻¹
 theorem symStairPrecondInv_def [CommRing R] (S : Matrix (Fin n × Fin m) (Fin n × Fin m) R) :
-    symStairPrecondInv S = (stairLeftMatrix S)⁻¹ + (stairRightMatrix S)⁻¹ - (blockDiagPart S)⁻¹ :=
+    symStairPrecondInv S =
+      (stairLeftMatrix S)⁻¹ + (stairRightMatrix S)⁻¹ - (blockDiagPart S)⁻¹ := by
   rfl
 
 /-- Symmetric stair splitting error matrix `\Phi_{sym}^{-1} P = I - \Phi_{sym}^{-1} S`. -/
 noncomputable def symStairSplit [CommRing R] (S : Matrix (Fin n × Fin m) (Fin n × Fin m) R) :
     Matrix (Fin n × Fin m) (Fin n × Fin m) R := 1 - symStairPrecondInv S * S
 theorem symStairSplit_def [CommRing R] (S : Matrix (Fin n × Fin m) (Fin n × Fin m) R) :
-    symStairSplit S = 1 - symStairPrecondInv S * S := rfl
+    symStairSplit S = 1 - symStairPrecondInv S * S := by rfl
 
 /-- Alternating block-sign matrix `J` (`+I` on `Even i.1`, `-I` on `Odd i.1`). -/
 def stairAlternatingSign [Zero R] [One R] [Neg R] : Matrix (Fin n × Fin m) (Fin n × Fin m) R :=
   blockMatrix fun i j ↦ if i = j then (if Even i.1 then 1 else -1) else 0
 theorem stairAlternatingSign_def [Zero R] [One R] [Neg R] :
     (stairAlternatingSign : Matrix (Fin n × Fin m) (Fin n × Fin m) R) =
-      blockMatrix fun i j ↦ if i = j then (if Even i.1 then 1 else -1) else 0 := rfl
+      blockMatrix fun i j ↦ if i = j then (if Even i.1 then 1 else -1) else 0 := by rfl
 @[simp, grind =] theorem block_stairAlternatingSign [Zero R] [One R] [Neg R] (i j : Fin n) :
     block (stairAlternatingSign : Matrix (Fin n × Fin m) (Fin n × Fin m) R) i j =
-      if i = j then (if Even i.1 then 1 else -1) else 0 := rfl
+      if i = j then (if Even i.1 then 1 else -1) else 0 := by rfl
 
 /-- Projection `v_e` retaining 1-based even blocks (`Odd p.1.1`). -/
 def evenBlockVec [Zero R] (v : Fin n × Fin m → R) : Fin n × Fin m → R :=
   fun p ↦ if Odd p.1.1 then v p else 0
 theorem evenBlockVec_def [Zero R] (v : Fin n × Fin m → R) :
-    evenBlockVec v = fun p ↦ if Odd p.1.1 then v p else 0 := rfl
+    evenBlockVec v = fun p ↦ if Odd p.1.1 then v p else 0 := by rfl
 @[simp, grind =] theorem evenBlockVec_apply [Zero R] (v : Fin n × Fin m → R) (p : Fin n × Fin m) :
-    evenBlockVec v p = if Odd p.1.1 then v p else 0 := rfl
+    evenBlockVec v p = if Odd p.1.1 then v p else 0 := by rfl
 @[simp, grind =] theorem blockVec_evenBlockVec [Zero R] (v : Fin n × Fin m → R) (i : Fin n) :
     blockVec (evenBlockVec v) i = if Odd i.1 then blockVec v i else 0 := by
   ext a; simp only [blockVec_apply, evenBlockVec_apply]; split_ifs <;> rfl
@@ -413,9 +414,9 @@ theorem evenBlockVec_def [Zero R] (v : Fin n × Fin m → R) :
 def oddBlockVec [Zero R] (v : Fin n × Fin m → R) : Fin n × Fin m → R :=
   fun p ↦ if Even p.1.1 then v p else 0
 theorem oddBlockVec_def [Zero R] (v : Fin n × Fin m → R) :
-    oddBlockVec v = fun p ↦ if Even p.1.1 then v p else 0 := rfl
+    oddBlockVec v = fun p ↦ if Even p.1.1 then v p else 0 := by rfl
 @[simp, grind =] theorem oddBlockVec_apply [Zero R] (v : Fin n × Fin m → R) (p : Fin n × Fin m) :
-    oddBlockVec v p = if Even p.1.1 then v p else 0 := rfl
+    oddBlockVec v p = if Even p.1.1 then v p else 0 := by rfl
 @[simp, grind =] theorem blockVec_oddBlockVec [Zero R] (v : Fin n × Fin m → R) (i : Fin n) :
     blockVec (oddBlockVec v) i = if Even i.1 then blockVec v i else 0 := by
   ext a; simp only [blockVec_apply, oddBlockVec_apply]; split_ifs <;> rfl
@@ -426,14 +427,14 @@ section Eigenpair
 variable {ι R : Type*}
 
 /-- Predicate expressing that `(μ, v)` is an eigenpair of `A` (`v ≠ 0` and `A *ᵥ v = μ • v`). -/
-def IsEigenpair [Fintype ι] [NonUnitalNonAssocSemiring R]
+@[expose] def IsEigenpair [Fintype ι] [NonUnitalNonAssocSemiring R]
     (A : Matrix ι ι R) (μ : R) (v : ι → R) : Prop := v ≠ 0 ∧ A *ᵥ v = μ • v
 theorem isEigenpair_def [Fintype ι] [NonUnitalNonAssocSemiring R]
     (A : Matrix ι ι R) (μ : R) (v : ι → R) :
-    IsEigenpair A μ v ↔ v ≠ 0 ∧ A *ᵥ v = μ • v := Iff.rfl
+    IsEigenpair A μ v ↔ v ≠ 0 ∧ A *ᵥ v = μ • v := by exact Iff.rfl
 @[simp, grind =] theorem isEigenpair_iff [Fintype ι] [NonUnitalNonAssocSemiring R]
     {A : Matrix ι ι R} {μ : R} {v : ι → R} :
-    IsEigenpair A μ v ↔ v ≠ 0 ∧ A *ᵥ v = μ • v := Iff.rfl
+    IsEigenpair A μ v ↔ v ≠ 0 ∧ A *ᵥ v = μ • v := by exact Iff.rfl
 /-- The eigenvector of an eigenpair is nonzero. -/
 theorem IsEigenpair.ne_zero [Fintype ι] [NonUnitalNonAssocSemiring R]
     {A : Matrix ι ι R} {μ : R} {v : ι → R} (h : IsEigenpair A μ v) : v ≠ 0 := h.1
@@ -1037,16 +1038,20 @@ theorem map_blockDiagPart [Semiring R] [Semiring R'] (f : R →+* R')
 private lemma map_stairMatrixBy [Semiring R] [Semiring R'] (p : ℕ → Prop) [DecidablePred p]
     (f : R →+* R') (S : Matrix (Fin n × Fin m) (Fin n × Fin m) R) :
     (stairMatrixBy p S).map f = stairMatrixBy p (S.map f) := block_ext fun i j ↦ by
-  rw [block_map]; dsimp [stairMatrixBy]
+  rw [block_map, stairMatrixBy, block_blockMatrix, stairMatrixBy, block_blockMatrix, block_map]
   split_ifs <;> first | rfl | exact Matrix.map_zero f (map_zero f)
 /-- Applying a ring homomorphism commutes with `stairLeftMatrix`. -/
 theorem map_stairLeftMatrix [Semiring R] [Semiring R'] (f : R →+* R')
     (S : Matrix (Fin n × Fin m) (Fin n × Fin m) R) :
-    (stairLeftMatrix S).map f = stairLeftMatrix (S.map f) := map_stairMatrixBy Odd f S
+    (stairLeftMatrix S).map f = stairLeftMatrix (S.map f) := by
+  rw [stairLeftMatrix_def, stairLeftMatrix_def]
+  exact map_stairMatrixBy Odd f S
 /-- Applying a ring homomorphism commutes with `stairRightMatrix`. -/
 theorem map_stairRightMatrix [Semiring R] [Semiring R'] (f : R →+* R')
     (S : Matrix (Fin n × Fin m) (Fin n × Fin m) R) :
-    (stairRightMatrix S).map f = stairRightMatrix (S.map f) := map_stairMatrixBy Even f S
+    (stairRightMatrix S).map f = stairRightMatrix (S.map f) := by
+  rw [stairRightMatrix_def, stairRightMatrix_def]
+  exact map_stairMatrixBy Even f S
 /-- Applying a ring homomorphism commutes with `stairLeftSplit`. -/
 theorem map_stairLeftSplit [Ring R] [Ring R'] (f : R →+* R')
     (S : Matrix (Fin n × Fin m) (Fin n × Fin m) R) :

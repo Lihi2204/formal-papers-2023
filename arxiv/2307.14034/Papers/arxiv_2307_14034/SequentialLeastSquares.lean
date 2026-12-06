@@ -69,7 +69,7 @@ separation benchmark.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2307_14034
 
@@ -84,6 +84,7 @@ variable {𝕜 m n : Type*} [RCLike 𝕜] [Fintype m] [Fintype n] [DecidableEq n
 
 /-- The set of Euclidean least-squares minimizers of `A.toEuclideanLin w - b` constrained to a
 subset `S : Set (EuclideanSpace 𝕜 n)`. -/
+@[nolint defsWithUnderscore]
 def leastSquaresOn (A : Matrix m n 𝕜) (S : Set (EuclideanSpace 𝕜 n))
     (b : EuclideanSpace 𝕜 m) : Set (EuclideanSpace 𝕜 n) :=
   {w ∈ S | ∀ y ∈ S, ‖A.toEuclideanLin w - b‖ ≤ ‖A.toEuclideanLin y - b‖}
@@ -92,7 +93,7 @@ def leastSquaresOn (A : Matrix m n 𝕜) (S : Set (EuclideanSpace 𝕜 n))
 theorem leastSquaresOn_def (A : Matrix m n 𝕜) (S : Set (EuclideanSpace 𝕜 n))
     (b : EuclideanSpace 𝕜 m) :
     leastSquaresOn A S b =
-      {w ∈ S | ∀ y ∈ S, ‖A.toEuclideanLin w - b‖ ≤ ‖A.toEuclideanLin y - b‖} := rfl
+      {w ∈ S | ∀ y ∈ S, ‖A.toEuclideanLin w - b‖ ≤ ‖A.toEuclideanLin y - b‖} := by rfl
 
 /-- Membership characterization for `leastSquaresOn`. -/
 @[simp, grind =]
@@ -116,6 +117,7 @@ theorem leastSquaresOn_subset {A : Matrix m n 𝕜} {S : Set (EuclideanSpace �
 
 /-- The sequential (lexicographic) Euclidean least-squares solution set obtained by folding
 `leastSquaresOn` along a list `stages` starting from `Set.univ`. -/
+@[nolint defsWithUnderscore]
 def seqLeastSquaresSet (stages : List (Matrix m n 𝕜 × EuclideanSpace 𝕜 m)) :
     Set (EuclideanSpace 𝕜 n) :=
   stages.foldl (fun S stage ↦ leastSquaresOn stage.1 S stage.2) Set.univ
@@ -123,12 +125,12 @@ def seqLeastSquaresSet (stages : List (Matrix m n 𝕜 × EuclideanSpace 𝕜 m)
 /-- Definitional formula for `seqLeastSquaresSet`. -/
 theorem seqLeastSquaresSet_def (stages : List (Matrix m n 𝕜 × EuclideanSpace 𝕜 m)) :
     seqLeastSquaresSet stages =
-      stages.foldl (fun S stage ↦ leastSquaresOn stage.1 S stage.2) Set.univ := rfl
+      stages.foldl (fun S stage ↦ leastSquaresOn stage.1 S stage.2) Set.univ := by rfl
 
 /-- The empty list of least-squares stages leaves all of `EuclideanSpace 𝕜 n` admissible. -/
 @[simp, grind =]
 theorem seqLeastSquaresSet_nil :
-    seqLeastSquaresSet ([] : List (Matrix m n 𝕜 × EuclideanSpace 𝕜 m)) = Set.univ := rfl
+    seqLeastSquaresSet ([] : List (Matrix m n 𝕜 × EuclideanSpace 𝕜 m)) = Set.univ := by rfl
 
 /-- Appending one stage `(A, b)` restricts the sequential least-squares solution set via
 `leastSquaresOn`. -/
@@ -143,7 +145,7 @@ theorem seqLeastSquaresSet_append_singleton
 /-- A single-stage sequential least-squares set equals `leastSquaresOn stage.1 Set.univ stage.2`.
 -/
 theorem seqLeastSquaresSet_singleton (stage : Matrix m n 𝕜 × EuclideanSpace 𝕜 m) :
-    seqLeastSquaresSet [stage] = leastSquaresOn stage.1 Set.univ stage.2 := rfl
+    seqLeastSquaresSet [stage] = leastSquaresOn stage.1 Set.univ stage.2 := by rfl
 
 /-- Explicit variational characterization of membership in a three-stage sequential least-squares
 problem `[s₁, s₂, s₃]`: `w` minimizes `s₁` globally, minimizes `s₂` among `s₁`-minimizers, and
@@ -237,6 +239,7 @@ variable {𝕜 m n : Type*} [RCLike 𝕜] [Fintype m] [DecidableEq m] [Fintype n
 /-- Single-stage update of the constructive nullspace-projected Moore–Penrose sequential
 least-squares solver on `(w, P)` for `stage = (A, b)`, forming `M = A * P` and updating
 `w ↦ w + P (M⁺ (b - A w))` and `P ↦ P * (1 - M⁺ * M)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def seqLeastSquaresStep (state : EuclideanSpace 𝕜 n × Matrix n n 𝕜)
     (stage : Matrix m n 𝕜 × EuclideanSpace 𝕜 m) :
     EuclideanSpace 𝕜 n × Matrix n n 𝕜 :=
@@ -252,10 +255,11 @@ theorem seqLeastSquaresStep_def (state : EuclideanSpace 𝕜 n × Matrix n n �
       let M := stage.1 * state.2
       (state.1 + state.2.toEuclideanLin
           (M.pinv.toEuclideanLin (stage.2 - stage.1.toEuclideanLin state.1)),
-        state.2 * (1 - M.pinv * M)) := rfl
+        state.2 * (1 - M.pinv * M)) := by rfl
 
 /-- Constructive pair `(w, P)` produced by folding `Matrix.seqLeastSquaresStep` along `stages`
 from initial state `(0, 1)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def seqLeastSquaresState (stages : List (Matrix m n 𝕜 × EuclideanSpace 𝕜 m)) :
     EuclideanSpace 𝕜 n × Matrix n n 𝕜 :=
   stages.foldl seqLeastSquaresStep (0, (1 : Matrix n n 𝕜))
@@ -263,13 +267,13 @@ noncomputable def seqLeastSquaresState (stages : List (Matrix m n 𝕜 × Euclid
 /-- Definitional formula for `Matrix.seqLeastSquaresState`. -/
 theorem seqLeastSquaresState_def (stages : List (Matrix m n 𝕜 × EuclideanSpace 𝕜 m)) :
     seqLeastSquaresState stages =
-      stages.foldl seqLeastSquaresStep (0, (1 : Matrix n n 𝕜)) := rfl
+      stages.foldl seqLeastSquaresStep (0, (1 : Matrix n n 𝕜)) := by rfl
 
 /-- The empty list of stages yields the initial state `(0, 1)`. -/
 @[simp, grind =]
 theorem seqLeastSquaresState_nil :
     seqLeastSquaresState ([] : List (Matrix m n 𝕜 × EuclideanSpace 𝕜 m)) =
-      (0, (1 : Matrix n n 𝕜)) := rfl
+      (0, (1 : Matrix n n 𝕜)) := by rfl
 
 /-- Appending one stage updates `Matrix.seqLeastSquaresState` by one application of
 `Matrix.seqLeastSquaresStep`. -/
@@ -283,18 +287,19 @@ theorem seqLeastSquaresState_append_singleton
 
 /-- The joint-nullspace projector matrix produced by the constructive sequential least-squares
 solver along `stages`. -/
+@[nolint defsWithUnderscore]
 noncomputable def seqLeastSquaresProj (stages : List (Matrix m n 𝕜 × EuclideanSpace 𝕜 m)) :
     Matrix n n 𝕜 :=
   (seqLeastSquaresState stages).2
 
 /-- Definitional formula for `Matrix.seqLeastSquaresProj`. -/
 theorem seqLeastSquaresProj_def (stages : List (Matrix m n 𝕜 × EuclideanSpace 𝕜 m)) :
-    seqLeastSquaresProj stages = (seqLeastSquaresState stages).2 := rfl
+    seqLeastSquaresProj stages = (seqLeastSquaresState stages).2 := by rfl
 
 /-- The empty list of stages yields the identity projector `1`. -/
 @[simp, grind =]
 theorem seqLeastSquaresProj_nil :
-    seqLeastSquaresProj ([] : List (Matrix m n 𝕜 × EuclideanSpace 𝕜 m)) = 1 := rfl
+    seqLeastSquaresProj ([] : List (Matrix m n 𝕜 × EuclideanSpace 𝕜 m)) = 1 := by rfl
 
 /-- Appending one stage `(A, b)` updates `Matrix.seqLeastSquaresProj` to
 `P * (1 - (A * P).pinv * (A * P))`. -/
@@ -309,18 +314,19 @@ theorem seqLeastSquaresProj_append_singleton
 
 /-- The constructive sequential least-squares solution vector produced by the nullspace-projected
 Moore–Penrose solver along `stages`. -/
+@[nolint defsWithUnderscore]
 noncomputable def seqLeastSquaresVec (stages : List (Matrix m n 𝕜 × EuclideanSpace 𝕜 m)) :
     EuclideanSpace 𝕜 n :=
   (seqLeastSquaresState stages).1
 
 /-- Definitional formula for `Matrix.seqLeastSquaresVec`. -/
 theorem seqLeastSquaresVec_def (stages : List (Matrix m n 𝕜 × EuclideanSpace 𝕜 m)) :
-    seqLeastSquaresVec stages = (seqLeastSquaresState stages).1 := rfl
+    seqLeastSquaresVec stages = (seqLeastSquaresState stages).1 := by rfl
 
 /-- The empty list of stages produces the zero vector `0`. -/
 @[simp, grind =]
 theorem seqLeastSquaresVec_nil :
-    seqLeastSquaresVec ([] : List (Matrix m n 𝕜 × EuclideanSpace 𝕜 m)) = 0 := rfl
+    seqLeastSquaresVec ([] : List (Matrix m n 𝕜 × EuclideanSpace 𝕜 m)) = 0 := by rfl
 
 /-- Appending one stage `(A, b)` updates `Matrix.seqLeastSquaresVec` via the nullspace projector
 `P` and `(A * P).pinv`. -/
@@ -516,6 +522,7 @@ theorem eq_seqLeastSquaresVec_of_mem {stages : List (Matrix m n 𝕜 × Euclidea
 /-- The minimum-Euclidean-norm representative in `Matrix.seqLeastSquaresSet stages`, obtained by
 projecting `Matrix.seqLeastSquaresVec stages` orthogonally off the range of
 `Matrix.seqLeastSquaresProj stages`. -/
+@[nolint defsWithUnderscore]
 noncomputable def seqLeastSquaresMinNorm (stages : List (Matrix m n 𝕜 × EuclideanSpace 𝕜 m)) :
     EuclideanSpace 𝕜 n :=
   let st := seqLeastSquaresState stages
@@ -526,7 +533,7 @@ theorem seqLeastSquaresMinNorm_def (stages : List (Matrix m n 𝕜 × EuclideanS
     seqLeastSquaresMinNorm stages =
       seqLeastSquaresVec stages -
         (seqLeastSquaresProj stages).toEuclideanLin
-          ((seqLeastSquaresProj stages).pinv.toEuclideanLin (seqLeastSquaresVec stages)) := rfl
+          ((seqLeastSquaresProj stages).pinv.toEuclideanLin (seqLeastSquaresVec stages)) := by rfl
 
 /-- `Matrix.seqLeastSquaresMinNorm stages` belongs to `Matrix.seqLeastSquaresSet stages`. -/
 theorem seqLeastSquaresMinNorm_mem (stages : List (Matrix m n 𝕜 × EuclideanSpace 𝕜 m)) :

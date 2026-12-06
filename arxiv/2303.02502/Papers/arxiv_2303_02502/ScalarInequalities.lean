@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Félix del Teso, María Medina, Pablo Ochoa,
    "Higher-order asymptotic expansions and finite difference schemes for the fractional
-   p-Laplacian", arXiv:2303.02502, https://arxiv.org/abs/2303.02502, DOI:
+   p-Laplacian", arXiv:2303.02502v1, https://arxiv.org/abs/2303.02502, DOI:
    https://doi.org/10.1007/s00208-023-02748-x. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -38,7 +38,8 @@ Analytic and scalar infrastructure for asymptotic mean-value expansions:
 * `cubicTerm`, `abs_sub_firstOrderTaylor_le`,
   `abs_sub_secondOrderTaylor_le`, `abs_sub_thirdOrderTaylor_le`,
   `abs_symmSecondDiff_sub_hessian_le`.
-* `pLaplaceVec_add_eq_mul_div`, `abs_pLaplaceVec_sub_le_of_le_two`,
+* `pLaplaceVec_real_eq`, `pLaplaceVec_real_mul`, `pLaplaceVec_add_eq_mul_div`,
+  `abs_pLaplaceVec_sub_le_of_le_two`,
   `abs_pLaplaceVec_sub_le_add_rpow_mul`, `abs_pLaplaceVec_sub_le_of_two_le`,
   `abs_pLaplaceVec_secondTaylor_le_of_four_le`,
   `abs_pLaplaceVec_secondTaylor_le_of_three_le_four`,
@@ -53,15 +54,15 @@ Analytic and scalar infrastructure for asymptotic mean-value expansions:
 
 ## Source correspondence
 * `2023-03-04-OrdersMVP.tex` (`arXiv:2303.02502v1`):
-  * Notation `C_b^k(\Omega)`, `\|\phi\|_{C_b^k(\Omega)}`,
-    and `\label{asympExp}`.
-  * Scalar `J_p` Taylor and Hölder expansions (`\label{Approx p greater 4}`–`\label{1d}`).
+  * Notation `C_b^k(\Omega)`, `\|\phi\|_{C_b^k(\Omega)}` (lines 353–356),
+    and Eq. (2.7) in Theorem 2.3 (lines 424–428).
+  * Scalar `J_p` Taylor and Hölder expansions (Lemmas 3.3–3.13, lines 696–1148).
 
 ## Formalization notes
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter InnerProductSpace MeasureTheory Metric Set Topology
 open scoped Gradient RealInnerProductSpace
@@ -85,13 +86,13 @@ def IsBoundedContDiffOn (k : ℕ) (Ω : Set E) (φ : E → ℝ) : Prop :=
 /-- Unfolding lemma for `IsBoundedContDiffOn`. -/
 theorem isBoundedContDiffOn_def (k : ℕ) (Ω : Set E) (φ : E → ℝ) :
     IsBoundedContDiffOn k Ω φ =
-      (ContDiffOn ℝ k φ Ω ∧ ∀ j ≤ k, BddAbove ((fun z ↦ ‖iteratedFDeriv ℝ j φ z‖) '' Ω)) := rfl
+      (ContDiffOn ℝ k φ Ω ∧ ∀ j ≤ k, BddAbove ((fun z ↦ ‖iteratedFDeriv ℝ j φ z‖) '' Ω)) := by rfl
 
 /-- Characterization of `IsBoundedContDiffOn`. -/
-@[simp, grind =]
+@[grind =]
 theorem isBoundedContDiffOn_iff {k : ℕ} {Ω : Set E} {φ : E → ℝ} :
     IsBoundedContDiffOn k Ω φ ↔
-      ContDiffOn ℝ k φ Ω ∧ ∀ j ≤ k, BddAbove ((fun z ↦ ‖iteratedFDeriv ℝ j φ z‖) '' Ω) := Iff.rfl
+      ContDiffOn ℝ k φ Ω ∧ ∀ j ≤ k, BddAbove ((fun z ↦ ‖iteratedFDeriv ℝ j φ z‖) '' Ω) := by rfl
 
 /-- Underlying `ContDiffOn ℝ k` regularity from `IsBoundedContDiffOn`. -/
 theorem IsBoundedContDiffOn.contDiffOn {k : ℕ} {Ω : Set E} {φ : E → ℝ}
@@ -207,7 +208,7 @@ def iteratedFDerivSupNorm (j : ℕ) (Ω : Set E) (φ : E → ℝ) : ℝ :=
 
 /-- Unfolding lemma for `iteratedFDerivSupNorm`. -/
 theorem iteratedFDerivSupNorm_def (j : ℕ) (Ω : Set E) (φ : E → ℝ) :
-    iteratedFDerivSupNorm j Ω φ = sSup ((fun z ↦ ‖iteratedFDeriv ℝ j φ z‖) '' Ω) := rfl
+    iteratedFDerivSupNorm j Ω φ = sSup ((fun z ↦ ‖iteratedFDeriv ℝ j φ z‖) '' Ω) := by rfl
 
 /-- `iteratedFDerivSupNorm` is always nonnegative. -/
 theorem iteratedFDerivSupNorm_nonneg (j : ℕ) (Ω : Set E) (φ : E → ℝ) :
@@ -235,7 +236,7 @@ def boundedContDiffNorm (k : ℕ) (Ω : Set E) (φ : E → ℝ) : ℝ :=
 
 /-- Unfolding lemma for `boundedContDiffNorm`. -/
 theorem boundedContDiffNorm_def (k : ℕ) (Ω : Set E) (φ : E → ℝ) :
-    boundedContDiffNorm k Ω φ = ∑ j ∈ Finset.range (k + 1), iteratedFDerivSupNorm j Ω φ := rfl
+    boundedContDiffNorm k Ω φ = ∑ j ∈ Finset.range (k + 1), iteratedFDerivSupNorm j Ω φ := by rfl
 
 /-- `boundedContDiffNorm` is always nonnegative. -/
 theorem boundedContDiffNorm_nonneg (k : ℕ) (Ω : Set E) (φ : E → ℝ) :
@@ -302,7 +303,7 @@ def gradInfNorm (Ω : Set E) (φ : E → ℝ) : ℝ := sInf ((fun z ↦ ‖∇ �
 
 /-- Unfolding lemma for `gradInfNorm`. -/
 theorem gradInfNorm_def (Ω : Set E) (φ : E → ℝ) :
-    gradInfNorm Ω φ = sInf ((fun z ↦ ‖∇ φ z‖) '' Ω) := rfl
+    gradInfNorm Ω φ = sInf ((fun z ↦ ‖∇ φ z‖) '' Ω) := by rfl
 
 /-- `gradInfNorm` is always nonnegative. -/
 theorem gradInfNorm_nonneg (Ω : Set E) (φ : E → ℝ) : 0 ≤ gradInfNorm Ω φ :=
@@ -345,7 +346,7 @@ theorem noncritRadius_def (x : E) (R : ℝ) (φ : E → ℝ) :
       if iteratedFDerivSupNorm 2 (ball x R) φ = 0 then R / 2
       else min
         (gradInfNorm (ball x R) φ / (Real.sqrt 2 * iteratedFDerivSupNorm 2 (ball x R) φ))
-        (R / 2) := rfl
+        (R / 2) := by rfl
 
 /-- Positivity of `noncritRadius` when `R > 0` and `gradInfNorm (ball x R) φ > 0`. -/
 theorem noncritRadius_pos {x : E} {R : ℝ} (hR : 0 < R) {φ : E → ℝ}
@@ -406,7 +407,7 @@ def cubicTerm (φ : E → ℝ) (x y : E) : ℝ :=
 
 /-- Unfolding lemma for `cubicTerm`. -/
 theorem cubicTerm_def (φ : E → ℝ) (x y : E) :
-    cubicTerm φ x y = (1 / 6 : ℝ) * iteratedFDeriv ℝ 3 φ x (fun _ ↦ y) := rfl
+    cubicTerm φ x y = (1 / 6 : ℝ) * iteratedFDeriv ℝ 3 φ x (fun _ ↦ y) := by rfl
 
 /-- Oddness of `cubicTerm φ x` in the increment `y`. -/
 @[simp, grind =]

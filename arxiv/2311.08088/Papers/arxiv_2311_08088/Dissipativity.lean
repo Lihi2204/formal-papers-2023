@@ -61,26 +61,25 @@ Formalization in Lean 4 under standard Lean axioms of Section II of
 * Notation (Section I): `IsPosSemidefFun`, `IsPosDefFun`,
   `isPosSemidefFun_quad_iff_posSemidef`, `isPosDefFun_quad_iff_posDef`.
 * Equations `(1a)–(1b)`: `IsAdmissibleDTSys`.
-* Definition 1 (`\label{def:dissipativity}`), Eqs. `(2)–(3)` (`\label{dissipation rate}`,
-  `\label{powerbalance}`): `dissipationRate`, `HasLocalStorage`, `IsLocallyDissipative`,
-  `IsDissipative`, `qsrSupply`, `IsLocallyQSRDissipative`, `IsQSRDissipative`, `IsPassive`,
-  `IsStrictlyPassive`, `IsOutputStrictlyPassive`, `isPassive_iff_isQSRDissipative`.
-* Section II-A, Eq. `(4)` (`\label{LMIpassivitylinear}`, repaired sign on `D`) and Eq. `(5)`
-  (`\label{LMIdissipativitylinear}`): `linearPassivityKYP`,
+* Definition 1, Eqs. `(2)–(3)` (dissipation rate and power balance): `dissipationRate`,
+  `HasLocalStorage`, `IsLocallyDissipative`, `IsDissipative`, `qsrSupply`,
+  `IsLocallyQSRDissipative`, `IsQSRDissipative`, `IsPassive`, `IsStrictlyPassive`,
+  `IsOutputStrictlyPassive`, `isPassive_iff_isQSRDissipative`.
+* Section II-A, Eq. `(4)` (linear passivity LMI, repaired sign on `D`) and Eq. `(5)`
+  (linear QSR LMI): `linearPassivityKYP`,
   `quadratic_passivity_iff_posSemidef_neg_linearPassivityKYP`,
   `posSemidef_neg_linearPassivityKYP_zero_feedthrough_imp`, `linearQSRKYP`,
   `quadratic_qsr_iff_posSemidef_neg_linearQSRKYP`, `HasPDQuadraticQSRStorage`,
   `HasPDQuadraticQSRStorage.posSemidef_R`.
-* Lemma 1 (`\label{corollary:R}`): `IsQSRDissipative.posSemidef_R` (regularity-free global
-  generalization), `IsLocallyQSRDissipative.posSemidef_R`, and `lemma1_secondDeriv_ineq_at_origin`.
-* Section II-B, Eq. `(6)` (`\label{virtualoutput}`) and Observation 1
-  (`\label{Prop virtual output}`): `virtualOutput`,
+* Lemma 1: `IsQSRDissipative.posSemidef_R` (regularity-free global generalization),
+  `IsLocallyQSRDissipative.posSemidef_R`, and `lemma1_secondDeriv_ineq_at_origin`.
+* Section II-B, Eq. `(6)` (virtual output) and Observation 1: `virtualOutput`,
   `isPassiveWithFeedthrough_virtualOutput_iff_isQSRDissipative`,
   `isVirtualOutputStrictlyPassive_quad_iff_isQSRDissipative`.
 
 ## Formalization notes
 
-* Equation `(4)` (`\label{LMIpassivitylinear}`, line 240) and line 244: the `(2, 2)` block is
+* Equation `(4)` (line 240) and line 244: the `(2, 2)` block is
   written `D + Gᵀ P G` (with consequence `D ⪯ -Gᵀ P G ⪯ 0`), reversing the sign of the
   feedthrough term `-(1/2)(D + Dᵀ)`. Scalar witnesses `D = 1` and `D = -1` show both
   directions fail with `+ D` (`literalPassivityKYP_counterexample_passive_infeasible`,
@@ -90,7 +89,7 @@ Formalization in Lean 4 under standard Lean axioms of Section II of
   (`posSemidef_neg_linearPassivityKYP_zero_feedthrough_imp`).
 -/
 
-@[expose] public section
+public section
 
 open Matrix Set Filter
 open scoped Topology
@@ -104,6 +103,7 @@ variable {E : Type*} [Zero E]
 
 /-- A function `V : E → ℝ` is positive semidefinite on `𝒳` when `0 ∈ 𝒳`, `V 0 = 0`, and
 `0 ≤ V x` for all `x ∈ 𝒳`. -/
+@[expose, nolint defsWithUnderscore]
 def IsPosSemidefFun (𝒳 : Set E) (V : E → ℝ) : Prop :=
   0 ∈ 𝒳 ∧ V 0 = 0 ∧ ∀ x ∈ 𝒳, 0 ≤ V x
 
@@ -137,6 +137,7 @@ theorem IsPosSemidefFun.smul_nonneg {𝒳 : Set E} {V : E → ℝ} (hV : IsPosSe
 
 /-- A function `V : E → ℝ` is positive definite on `𝒳` when `0 ∈ 𝒳`, `V 0 = 0`, and
 `0 < V x` for every nonzero `x ∈ 𝒳`. -/
+@[expose, nolint defsWithUnderscore]
 def IsPosDefFun (𝒳 : Set E) (V : E → ℝ) : Prop :=
   0 ∈ 𝒳 ∧ V 0 = 0 ∧ ∀ x ∈ 𝒳, x ≠ 0 → 0 < V x
 
@@ -237,6 +238,7 @@ variable {n m p : Type*} [Fintype n] [Fintype m]
 
 /-- Standing admissibility conditions for `x⁺ = f x u`, `y = h x`: `f` is locally Lipschitz in
 `(x, u)`, `h` is continuous, and the origin is an equilibrium (`f 0 0 = 0`, `h 0 = 0`). -/
+@[expose, nolint defsWithUnderscore]
 def IsAdmissibleDTSys (f : (n → ℝ) → (m → ℝ) → (n → ℝ)) (h : (n → ℝ) → (p → ℝ)) : Prop :=
   LocallyLipschitz (Function.uncurry f) ∧ Continuous h ∧ f 0 0 = 0 ∧ h 0 = 0
 
@@ -257,6 +259,7 @@ theorem IsAdmissibleDTSys.continuousAt_input_zero {f : (n → ℝ) → (m → �
   (hSys.1.continuous.comp (Continuous.prodMk continuous_const continuous_id)).continuousAt
 
 /-- Standing admissibility conditions for a feedthrough system `x⁺ = f x u`, `y = h x u`. -/
+@[nolint defsWithUnderscore]
 def IsAdmissibleDTSysWithFeedthrough (f : (n → ℝ) → (m → ℝ) → (n → ℝ))
     (h : (n → ℝ) → (m → ℝ) → (p → ℝ)) : Prop :=
   LocallyLipschitz (Function.uncurry f) ∧ Continuous (Function.uncurry h) ∧
@@ -311,6 +314,7 @@ section Dissipativity
 variable {n m p : Type*}
 
 /-- Dissipation rate `φ(x, u) = s(h x, u) - V(f x u) + V x`. -/
+@[expose, nolint defsWithUnderscore]
 def dissipationRate (f : (n → ℝ) → (m → ℝ) → (n → ℝ)) (h : (n → ℝ) → (p → ℝ))
     (s : (p → ℝ) → (m → ℝ) → ℝ) (V : (n → ℝ) → ℝ) (x : n → ℝ) (u : m → ℝ) : ℝ :=
   s (h x) u - V (f x u) + V x
@@ -324,6 +328,7 @@ theorem dissipationRate_apply (f : (n → ℝ) → (m → ℝ) → (n → ℝ)) 
     dissipationRate f h s V x u = s (h x) u - V (f x u) + V x := rfl
 
 /-- Storage certificate on `𝒳`: `IsPosSemidefFun 𝒳 V` and `V(f x u) - V x ≤ s(h x) u`. -/
+@[expose, nolint defsWithUnderscore]
 def HasLocalStorage (f : (n → ℝ) → (m → ℝ) → (n → ℝ)) (h : (n → ℝ) → (p → ℝ))
     (𝒳 : Set (n → ℝ)) (s : (p → ℝ) → (m → ℝ) → ℝ) (V : (n → ℝ) → ℝ) : Prop :=
   IsPosSemidefFun 𝒳 V ∧ ∀ x ∈ 𝒳, ∀ u : m → ℝ, V (f x u) - V x ≤ s (h x) u
@@ -354,6 +359,7 @@ theorem HasLocalStorage.mono {f : (n → ℝ) → (m → ℝ) → (n → ℝ)} {
   ⟨hS.1.mono h0 hsub, fun x hx u ↦ hS.2 x (hsub hx) u⟩
 
 /-- Local dissipativity of `(f, h)` on `𝒳` with respect to supply rate `s`. -/
+@[expose, nolint defsWithUnderscore]
 def IsLocallyDissipative (f : (n → ℝ) → (m → ℝ) → (n → ℝ)) (h : (n → ℝ) → (p → ℝ))
     (𝒳 : Set (n → ℝ)) (s : (p → ℝ) → (m → ℝ) → ℝ) : Prop :=
   s 0 0 = 0 ∧ ∃ V, HasLocalStorage f h 𝒳 s V
@@ -372,6 +378,7 @@ theorem IsLocallyDissipative.mono {f : (n → ℝ) → (m → ℝ) → (n → �
   let ⟨hs, V, hV⟩ := hD; ⟨hs, V, hV.mono h0 hsub⟩
 
 /-- Global dissipativity of `(f, h)` with respect to supply rate `s`. -/
+@[expose, nolint defsWithUnderscore]
 def IsDissipative (f : (n → ℝ) → (m → ℝ) → (n → ℝ)) (h : (n → ℝ) → (p → ℝ))
     (s : (p → ℝ) → (m → ℝ) → ℝ) : Prop :=
   IsLocallyDissipative f h Set.univ s
@@ -394,6 +401,7 @@ section QSRSupply
 variable {m p : Type*} [Fintype m] [Fintype p]
 
 /-- Quadratic `(Q, S, R)` supply rate `s(y, u) = yᵀ Q y + 2 yᵀ S u + uᵀ R u`. -/
+@[expose, nolint defsWithUnderscore]
 def qsrSupply (Q : Matrix p p ℝ) (S : Matrix p m ℝ) (R : Matrix m m ℝ)
     (y : p → ℝ) (u : m → ℝ) : ℝ :=
   y ⬝ᵥ (Q *ᵥ y) + 2 * (y ⬝ᵥ (S *ᵥ u)) + u ⬝ᵥ (R *ᵥ u)
@@ -445,6 +453,7 @@ section QSRDissipativity
 variable {n m p : Type*} [Fintype m] [Fintype p]
 
 /-- Local `(Q, S, R)`-dissipativity of `(f, h)` on `𝒳` with symmetric `Q` and `R`. -/
+@[expose, nolint defsWithUnderscore]
 def IsLocallyQSRDissipative (f : (n → ℝ) → (m → ℝ) → (n → ℝ)) (h : (n → ℝ) → (p → ℝ))
     (𝒳 : Set (n → ℝ)) (Q : Matrix p p ℝ) (S : Matrix p m ℝ) (R : Matrix m m ℝ) : Prop :=
   Q.IsSymm ∧ R.IsSymm ∧ ∃ V, HasLocalStorage f h 𝒳 (qsrSupply Q S R) V
@@ -471,6 +480,7 @@ theorem IsLocallyQSRDissipative.mono {f : (n → ℝ) → (m → ℝ) → (n →
   let ⟨hQ, hR, V, hV⟩ := hD; ⟨hQ, hR, V, hV.mono h0 hsub⟩
 
 /-- Global `(Q, S, R)`-dissipativity of `(f, h)`. -/
+@[expose, nolint defsWithUnderscore]
 def IsQSRDissipative (f : (n → ℝ) → (m → ℝ) → (n → ℝ)) (h : (n → ℝ) → (p → ℝ))
     (Q : Matrix p p ℝ) (S : Matrix p m ℝ) (R : Matrix m m ℝ) : Prop :=
   IsLocallyQSRDissipative f h Set.univ Q S R
@@ -499,6 +509,7 @@ section Passivity
 variable {n m : Type*} [Fintype m]
 
 /-- Passivity of `(f, h)` without feedthrough (`m = p`): `V(f x u) - V x ≤ h x ⬝ᵥ u`. -/
+@[expose, nolint defsWithUnderscore]
 def IsPassive (f : (n → ℝ) → (m → ℝ) → (n → ℝ)) (h : (n → ℝ) → (m → ℝ)) : Prop :=
   ∃ V, HasLocalStorage f h Set.univ (fun y u ↦ y ⬝ᵥ u) V
 
@@ -546,6 +557,7 @@ theorem eq_zero_of_isPassive_of_surjective {f : (n → ℝ) → (m → ℝ) → 
   exact dotProduct_self_eq_zero.mp hsq
 
 /-- Strict passivity of `(f, h)`: `V(f x u) - V x ≤ h x ⬝ᵥ u - ω x` for some PD `ω`. -/
+@[nolint defsWithUnderscore]
 def IsStrictlyPassive (f : (n → ℝ) → (m → ℝ) → (n → ℝ)) (h : (n → ℝ) → (m → ℝ))
     (ω : (n → ℝ) → ℝ) : Prop :=
   IsPosDefFun Set.univ ω ∧
@@ -565,6 +577,7 @@ theorem IsStrictlyPassive.isPassive {f : (n → ℝ) → (m → ℝ) → (n → 
   linarith [hle x u, hω.isPosSemidefFun.nonneg (mem_univ x)]
 
 /-- Output strict passivity of `(f, h)`: `V(f x u) - V x ≤ h x ⬝ᵥ u - ρ(h x)` for PD `ρ`. -/
+@[nolint defsWithUnderscore]
 def IsOutputStrictlyPassive (f : (n → ℝ) → (m → ℝ) → (n → ℝ)) (h : (n → ℝ) → (m → ℝ))
     (ρ : (m → ℝ) → ℝ) : Prop :=
   IsPosDefFun Set.univ ρ ∧ ∃ V, HasLocalStorage f h Set.univ (fun y u ↦ y ⬝ᵥ u - ρ y) V
@@ -601,6 +614,7 @@ theorem isOutputStrictlyPassive_quad_iff_isQSRDissipative [DecidableEq m]
     posDef_isPosDefFun_quad hQhat, hQsymm.eq, Matrix.IsSymm, transpose_zero, hsup, true_and]
 
 /-- Local passivity for a system with feedthrough `y = h_ft x u`. -/
+@[nolint defsWithUnderscore]
 def IsLocallyPassiveWithFeedthrough (f : (n → ℝ) → (m → ℝ) → (n → ℝ))
     (h_ft : (n → ℝ) → (m → ℝ) → (m → ℝ)) (𝒳 : Set (n → ℝ)) : Prop :=
   ∃ V, IsPosSemidefFun 𝒳 V ∧ ∀ x ∈ 𝒳, ∀ u : m → ℝ, V (f x u) - V x ≤ h_ft x u ⬝ᵥ u
@@ -613,6 +627,7 @@ theorem isLocallyPassiveWithFeedthrough_iff {f : (n → ℝ) → (m → ℝ) →
   Iff.rfl
 
 /-- Global passivity for a system with feedthrough `y = h_ft x u`. -/
+@[nolint defsWithUnderscore]
 def IsPassiveWithFeedthrough (f : (n → ℝ) → (m → ℝ) → (n → ℝ))
     (h_ft : (n → ℝ) → (m → ℝ) → (m → ℝ)) : Prop :=
   IsLocallyPassiveWithFeedthrough f h_ft Set.univ
@@ -625,6 +640,7 @@ theorem isPassiveWithFeedthrough_iff {f : (n → ℝ) → (m → ℝ) → (n →
   simp [IsPassiveWithFeedthrough]
 
 /-- Output strict passivity for a system with feedthrough `y = h_ft x u`. -/
+@[nolint defsWithUnderscore]
 def IsOutputStrictlyPassiveWithFeedthrough (f : (n → ℝ) → (m → ℝ) → (n → ℝ))
     (h_ft : (n → ℝ) → (m → ℝ) → (m → ℝ)) (ρ : (m → ℝ) → ℝ) : Prop :=
   IsPosDefFun Set.univ ρ ∧
@@ -651,6 +667,7 @@ section LinearKYP
 /-- KYP block matrix for passivity of `x⁺ = A x + G u`, `y = C x + D u` with storage
 `V(x) = xᵀ P x`:
 `[[Aᵀ P A - P, Aᵀ P G - (1/2) Cᵀ], [Gᵀ P A - (1/2) C, Gᵀ P G - (1/2) (D + Dᵀ)]]`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def linearPassivityKYP {n m : Type*} [Fintype n] (A : Matrix n n ℝ)
     (G : Matrix n m ℝ) (C : Matrix m n ℝ) (D : Matrix m m ℝ) (P : Matrix n n ℝ) :
     Matrix (n ⊕ m) (n ⊕ m) ℝ :=
@@ -798,6 +815,7 @@ theorem not_quadratic_passivity_zero_feedthrough {n m : Type*} [Fintype n] [Fint
 
 /-- Literal passivity block matrix with `+ D` in the `(2, 2)` block rather than
 `-(1/2) • (D + Dᵀ)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def literalPassivityKYP {n m : Type*} [Fintype n] (A : Matrix n n ℝ)
     (G : Matrix n m ℝ) (C : Matrix m n ℝ) (D : Matrix m m ℝ) (P : Matrix n n ℝ) :
     Matrix (n ⊕ m) (n ⊕ m) ℝ :=
@@ -870,6 +888,7 @@ theorem literalPassivityKYP_counterexample_feasible_nonpassive :
 /-- KYP block matrix for `(Q, S, R)`-dissipativity of `x⁺ = A x + G u`, `y = C x` with
 storage `V(x) = xᵀ P x`:
 `[[Aᵀ P A - P - Cᵀ Q C, Aᵀ P G - Cᵀ S], [Gᵀ P A - Sᵀ C, Gᵀ P G - R]]`. -/
+@[expose, nolint defsWithUnderscore]
 def linearQSRKYP {n m p : Type*} [Fintype n] [Fintype p] (A : Matrix n n ℝ) (G : Matrix n m ℝ)
     (C : Matrix p n ℝ) (Q : Matrix p p ℝ) (S : Matrix p m ℝ) (R : Matrix m m ℝ)
     (P : Matrix n n ℝ) : Matrix (n ⊕ m) (n ⊕ m) ℝ :=
@@ -944,6 +963,7 @@ theorem quadratic_qsr_iff_posSemidef_neg_linearQSRKYP {n m p : Type*} [Fintype n
 
 /-- Existence of a positive definite quadratic storage `V(x) = xᵀ P x` certifying
 `(Q, S, R)`-dissipativity of `x⁺ = A x + G u`, `y = C x`. -/
+@[expose, nolint defsWithUnderscore]
 def HasPDQuadraticQSRStorage {n m p : Type*} [Fintype n] [Fintype p] (A : Matrix n n ℝ)
     (G : Matrix n m ℝ) (C : Matrix p n ℝ) (Q : Matrix p p ℝ) (S : Matrix p m ℝ)
     (R : Matrix m m ℝ) : Prop :=
@@ -1234,6 +1254,7 @@ section VirtualOutput
 variable {n m : Type*} [Fintype m]
 
 /-- Virtual output `z = h x + Rhat *ᵥ u` obtained by adding a direct linear feedthrough `Rhat`. -/
+@[expose, nolint defsWithUnderscore]
 def virtualOutput (h : (n → ℝ) → (m → ℝ)) (Rhat : Matrix m m ℝ) (x : n → ℝ) (u : m → ℝ) :
     m → ℝ :=
   h x + Rhat *ᵥ u
@@ -1297,6 +1318,7 @@ theorem dotProduct_fromBlocks_virtual_outputStrict [DecidableEq m] (Qhat Rhat : 
 
 /-- Local output strict passivity with respect to virtual output `z = h x + Rhat u` and
 true-output dissipation penalty `ρ(h x)`. -/
+@[expose, nolint defsWithUnderscore]
 def IsLocallyVirtualOutputStrictlyPassive (f : (n → ℝ) → (m → ℝ) → (n → ℝ))
     (h : (n → ℝ) → (m → ℝ)) (𝒳 : Set (n → ℝ)) (Rhat : Matrix m m ℝ)
     (ρ : (m → ℝ) → ℝ) : Prop :=
@@ -1317,6 +1339,7 @@ theorem isLocallyVirtualOutputStrictlyPassive_iff {f : (n → ℝ) → (m → �
 
 /-- Global output strict passivity with respect to virtual output `z = h x + Rhat u` and
 true-output penalty `ρ(h x)`. -/
+@[expose, nolint defsWithUnderscore]
 def IsVirtualOutputStrictlyPassive (f : (n → ℝ) → (m → ℝ) → (n → ℝ))
     (h : (n → ℝ) → (m → ℝ)) (Rhat : Matrix m m ℝ) (ρ : (m → ℝ) → ℝ) : Prop :=
   IsLocallyVirtualOutputStrictlyPassive f h Set.univ Rhat ρ
@@ -1383,10 +1406,12 @@ end VirtualOutput
 section Witnesses
 
 /-- Two-state discrete-time linear dynamics without feedthrough: `x⁺ = (1/2) x + u`. -/
+@[nolint defsWithUnderscore]
 noncomputable def witnessDrift (x u : Fin 2 → ℝ) : Fin 2 → ℝ :=
   ((1 / 2 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)) *ᵥ x + (1 : Matrix (Fin 2) (Fin 2) ℝ) *ᵥ u
 
 /-- Identity output map `y = x` on `Fin 2 → ℝ`. -/
+@[nolint defsWithUnderscore]
 def witnessOutput (x : Fin 2 → ℝ) : Fin 2 → ℝ :=
   (1 : Matrix (Fin 2) (Fin 2) ℝ) *ᵥ x
 

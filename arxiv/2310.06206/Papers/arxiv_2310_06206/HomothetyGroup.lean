@@ -67,7 +67,7 @@ and orthogonal decomposition lemmas and an explicit witness in `EuclideanSpace �
   - Theorem 4 (lines 237–239): `helly_int_cosets`.
 -/
 
-@[expose] public section
+public section
 
 open scoped Pointwise
 
@@ -114,13 +114,13 @@ def homothetySubgroup (K : Set V) : Subgroup Circle where
       _ = K := inv_smul_smul z K
 
 lemma homothetySubgroup_def (K : Set V) :
-    (homothetySubgroup K : Set Circle) = {z : Circle | z • K = K} :=
+    (homothetySubgroup K : Set Circle) = {z : Circle | z • K = K} := by
   rfl
 
 @[simp, grind =]
 theorem mem_homothetySubgroup_iff {K : Set V} {z : Circle} :
-    z ∈ homothetySubgroup K ↔ z • K = K :=
-  Iff.rfl
+    z ∈ homothetySubgroup K ↔ z • K = K := by
+  rfl
 
 @[simp]
 theorem homothetySubgroup_empty : homothetySubgroup (∅ : Set V) = ⊤ := by
@@ -174,17 +174,17 @@ def homothetySet (K₁ K₂ : Set V) : Set Circle :=
   {z : Circle | z • K₁ = K₂}
 
 lemma homothetySet_def (K₁ K₂ : Set V) :
-    homothetySet K₁ K₂ = {z : Circle | z • K₁ = K₂} :=
+    homothetySet K₁ K₂ = {z : Circle | z • K₁ = K₂} := by
   rfl
 
 @[simp, grind =]
 theorem mem_homothetySet_iff {K₁ K₂ : Set V} {z : Circle} :
-    z ∈ homothetySet K₁ K₂ ↔ z • K₁ = K₂ :=
-  Iff.rfl
+    z ∈ homothetySet K₁ K₂ ↔ z • K₁ = K₂ := by
+  rfl
 
 @[simp]
 theorem homothetySet_self (K : Set V) :
-    homothetySet K K = (homothetySubgroup K : Set Circle) :=
+    homothetySet K K = (homothetySubgroup K : Set Circle) := by
   rfl
 
 /-- If `K₂` is nonempty, no homothety maps `∅` onto `K₂`. -/
@@ -295,12 +295,12 @@ def closedHomothetySubgroup {K : Set V} (hK : IsClosed K) : ClosedSubgroup Circl
 
 lemma closedHomothetySubgroup_def {K : Set V} (hK : IsClosed K) :
     closedHomothetySubgroup hK =
-      ⟨homothetySubgroup K, isClosed_homothetySubgroup hK⟩ :=
+      ⟨homothetySubgroup K, isClosed_homothetySubgroup hK⟩ := by
   rfl
 
 @[simp]
 lemma coe_closedHomothetySubgroup {K : Set V} (hK : IsClosed K) :
-    (closedHomothetySubgroup hK : Subgroup Circle) = homothetySubgroup K :=
+    (closedHomothetySubgroup hK : Subgroup Circle) = homothetySubgroup K := by
   rfl
 
 /-- If `K₁` and `K₂` are closed subsets and `homothetySet K₁ K₂` is nonempty, then
@@ -627,7 +627,7 @@ def witnessICircle : Circle :=
   ⟨Complex.I, mem_sphere_zero_iff_norm.mpr Complex.norm_I⟩
 
 @[simp]
-lemma coe_witnessICircle : (witnessICircle : ℂ) = Complex.I :=
+lemma coe_witnessICircle : (witnessICircle : ℂ) = Complex.I := by
   rfl
 
 /-- Standard basis vector `eᵢ` in `EuclideanSpace ℂ (Fin 3)`. -/

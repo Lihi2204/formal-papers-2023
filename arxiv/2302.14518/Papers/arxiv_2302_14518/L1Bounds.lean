@@ -32,14 +32,14 @@ Leakage*:
   $\mu = 0$, variance $2 b^2$ (so $b = \sigma / \sqrt{2}$ has variance $\sigma^2$), and product
   density formula in terms of $\|\cdot\|_1$.
 * Coordinatewise truncation and the exact $L_1$-distance infimum to $\mathcal{B}_1^d(0, R)$ in the
-  positive octant (`iInf_lpNorm_one_sub_eq`, Lemma 2).
+  positive octant (`iInf_lpNorm_one_sub_eq`, Lemma 12).
 * The dimensional recurrence and closed-form sum for the Laplace outer-ball leakage integral
   $h(d, 1, f_t, r)$ (`ballLeakageIntegral_laplace_eq_div_sqrt_two`), the single-step bound identity
-  (`l1LaplaceStepTerm_eq`, Theorem 5), and its finite asymptotic limit as $d \to \infty$
+  (`l1LaplaceStepTerm_eq`, Theorem 8), and its finite asymptotic limit as $d \to \infty$
   (`tendsto_l1LaplaceBound_atTop`).
 * The Euclidean projection lower bound on the positive-octant face of $\mathcal{B}_1^d(0, R)$, the
   standard simplex slice volume $s^m / m!$, and the semi-closed-form Gaussian $L_1$ step bound
-  (`l1GaussianStepTerm_le`, Theorem 6).
+  (`l1GaussianStepTerm_le`, Theorem 9).
 
 All results are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 -/
@@ -169,7 +169,7 @@ theorem productDensity_laplacePDFReal_div_sqrt_two_zero (d : ℕ) {σ : ℝ} (h�
     2 * (σ / Real.sqrt 2) = Real.sqrt 2 * Real.sqrt 2 * (σ / Real.sqrt 2) := by rw [← h2]
     _ = σ * Real.sqrt 2 := by field_simp [ne_of_gt (Real.sqrt_pos.mpr zero_lt_two)]
 
-/-! ### 2. $L_1$-Ball Projection and Lemma 2 -/
+/-! ### 2. $L_1$-Ball Projection and Lemma 12 -/
 
 /-- Coordinatewise truncation $x'_i = \min(x_i, w_i)$ for $w \in A_d$ stays inside
 $\mathcal{B}_1^d(0, R)$ and does not increase $\|w - x\|_1$ (`main.tex:800-803`). -/
@@ -224,7 +224,7 @@ private lemma exists_l1_proj_dist {d : ℕ} {R : ℝ} (hR : 0 ≤ R) {w : Fin d 
     rw [hsum_x]
   exact ⟨xstar, hxstar_mem, hdist⟩
 
-/-- **Lemma 2 (`\label{lem:l1-l1-minimizer}`, `main.tex:790-811`)**:
+/-- **Lemma 12 (`main.tex:790-811`)**:
 For $R \ge 0$ and $w \in \overline{\mathcal{B}_1^d}(0, R) \cap A_d$,
 $\inf_{x \in \mathcal{B}_1^d(0, R)} \|w - x\|_1 = \sum_{i=1}^d w_i - R$. -/
 theorem iInf_lpNorm_one_sub_eq {d : ℕ} {R : ℝ} (hR : 0 ≤ R) {w : Fin d → ℝ}
@@ -274,7 +274,7 @@ theorem ballSup_laplace_eq {d : ℕ} {b R : ℝ} (hb : 0 < b) (hR : 0 ≤ R) {w 
       rw [productDensity_laplacePDFReal d hb, hdist]
     rw [← hval]; exact le_ciSup hbdd ⟨xstar, hxstar_mem⟩
 
-/-! ### 3. Simplex Slice Volume, Laplace Recurrence, and Theorem 5 -/
+/-! ### 3. Simplex Slice Volume, Laplace Recurrence, and Theorem 8 -/
 
 private def signFlip {d : ℕ} (s : Fin d → Bool) (w : Fin d → ℝ) : Fin d → ℝ :=
   fun i => if s i then w i else -w i
@@ -421,7 +421,7 @@ theorem volume_lpBall_one_inter_positiveOctant (m : ℕ) {s : ℝ} (hs : 0 ≤ s
       _ = ((2 : ℝ) ^ m * s ^ m / (Nat.factorial m : ℝ)) / (2 : ℝ) ^ m := by rw [← h_tot]
       _ = s ^ m / (Nat.factorial m : ℝ) := by field_simp
 
-/-- **Simplex slice volume (`eq:873`, `main.tex:873`)**: for $m \in \mathbb{N}$ and $s \ge 0$,
+/-- **Simplex slice volume (`main.tex:873`)**: for $m \in \mathbb{N}$ and $s \ge 0$,
 $\mathrm{vol}(\{w \in \mathbb{R}^m : \forall i,\, 0 \le w_i \text{ and } \sum_{i=1}^m w_i \le s\})
 = s^m / m!$. -/
 theorem volume_simplex_le (m : ℕ) {s : ℝ} (hs : 0 ≤ s) :
@@ -836,7 +836,7 @@ theorem ballLeakageIntegral_laplace_eq_div_sqrt_two {d : ℕ} (hd : 1 ≤ d) {σ
   | succ k hk ih =>
     rw [ballLeakageIntegral_laplace_succ_div_sqrt_two hk hσ hr, ih, Finset.sum_range_succ]
 
-/-- **Theorem 5 step bound identity (`eq:thm-l1-laplace`, `main.tex:528`)**:
+/-- **Theorem 8 step bound identity (Eq. (42), `main.tex:528`)**:
 $f_0(0) V_1(d, r) + h(d, 1, f_0, r) = \frac{V_1(d, r)}{(\sigma\sqrt{2})^d} +
 \sum_{i=0}^{d-1} \frac{(\sqrt{2} r / \sigma)^i}{i!}$ for $d \ge 1$. -/
 theorem l1LaplaceStepTerm_eq {d : ℕ} (hd : 1 ≤ d) {σ r : ℝ} (hσ : 0 < σ) (hr : 0 ≤ r) :
@@ -860,7 +860,7 @@ private lemma tendsto_finset_sum_atTop {ι : Type*} (s : Finset ι) {f : ι → 
     exact (hf x (Finset.mem_insert_self x s)).add
       (ih fun i hi => hf i (Finset.mem_insert_of_mem hi))
 
-/-- **Theorem 5 asymptotic limit (`eq:thm-l1-laplace-limit`, `main.tex:532`)**:
+/-- **Theorem 8 asymptotic limit (Eq. (43), `main.tex:532`)**:
 As $d \to \infty$, the Laplace $L_1$ leakage bound converges to
 $\sum_{t=1}^T \frac{\sqrt{2}\eta_t L}{\sigma_t}$. -/
 theorem tendsto_l1LaplaceBound_atTop {T : ℕ} {η σ : Fin T → ℝ} {L : ℝ}
@@ -912,10 +912,10 @@ theorem tendsto_l1LaplaceBound_atTop {T : ℕ} {η σ : Fin T → ℝ} {L : ℝ}
     Filter.atTop (nhds a)
   simpa [Real.log_exp] using hlog
 
-/-! ### 4. Euclidean $L_1$-Ball Distance Lower Bound and Theorem 6 (Gaussian Noise) -/
+/-! ### 4. Euclidean $L_1$-Ball Distance Lower Bound and Theorem 9 (Gaussian Noise) -/
 
 /-- **Euclidean projection lower bound on the positive-octant face of $\mathcal{B}_1^d(0, R)$
-(`eq:861`, `main.tex:861`)**: for $d \ge 1$, $R \ge 0$,
+(`main.tex:861`)**: for $d \ge 1$, $R \ge 0$,
 $w \in \overline{\mathcal{B}_1^d}(0, R) \cap A_d$, and $x \in \mathcal{B}_1^d(0, R)$,
 $\frac{\sum_{i=1}^d w_i - R}{\sqrt{d}} \le \|w - x\|_2$. -/
 theorem div_sqrt_le_lpNorm_two_sub {d : ℕ} (hd : 1 ≤ d) {R : ℝ} {w x : Fin d → ℝ}
@@ -1009,8 +1009,8 @@ private lemma integral_range_sum_Ioi (n : ℕ) (f : ℕ → ℝ → ℝ)
     simp only [Finset.sum_range_succ]
     exact ⟨hint_k.add hfk_self, by rw [integral_add hint_k hfk_self, heq_k]⟩
 
-/-- **1D Gaussian-polynomial tail integral (`eq:874` / `eq:innermost-integral-gaussian`,
-`main.tex:689-694`, `874`)**: for $m \in \mathbb{N}$, $R \ge 0$, and $\tau > 0$,
+/-- **1D Gaussian-polynomial tail integral (`main.tex:689-694, 874`)**:
+for $m \in \mathbb{N}$, $R \ge 0$, and $\tau > 0$,
 $\int_R^\infty s^m \exp(-(s - R)^2 / (2\tau^2))\,ds =
 (\tau\sqrt{2}) \sum_{i=0}^m \binom{m}{i} R^{m-i} (\tau\sqrt{2})^i \frac{\Gamma((i+1)/2)}{2}$. -/
 theorem integral_Ioi_pow_mul_exp_neg_sub_sq (m : ℕ) {R τ : ℝ} (hτ : 0 < τ) :
@@ -1082,7 +1082,7 @@ private lemma measurePreserving_shear (m : ℕ) :
   rw [hsec, (measurePreserving_add_right volume (∑ j, v j)).measure_preimage
     (measurable_prodMk_right hE).nullMeasurableSet]
 
-/-- **Change of variables $\tilde{w}_d = \sum_{i=1}^d w_i$ (`eq:871-873`, `main.tex:869-873`)**:
+/-- **Change of variables $\tilde{w}_d = \sum_{i=1}^d w_i$ (`main.tex:869-873`)**:
 for $d \ge 1$, $R \ge 0$, and $\tau > 0$,
 $\int_{\overline{\mathcal{B}_1^d}(0, R) \cap A_d} \exp(-(\sum_{i=1}^d w_i - R)^2 / (2\tau^2))\,dw =
 \frac{1}{(d-1)!} \int_R^\infty s^{d-1} \exp(-(s - R)^2 / (2\tau^2))\,ds$. -/
@@ -1285,7 +1285,7 @@ theorem integrableOn_ballSup_gaussian_l1_compl {d : ℕ} (hd : 1 ≤ d) {R σ : 
     rw [mul_pow, Real.sq_sqrt (Nat.cast_nonneg d)]; ring
   rwa [hsq]
 
-/-- Positive-octant Gaussian $L_1$ leakage integral bound (`eq:874`, `main.tex:874`). -/
+/-- Positive-octant Gaussian $L_1$ leakage integral bound (`main.tex:874`). -/
 theorem posOctantBallLeakageIntegral_gaussian_l1_le {d : ℕ} (hd : 1 ≤ d) {R σ : ℝ}
     (hR : 0 ≤ R) (hσ : 0 < σ) :
     posOctantBallLeakageIntegral d 1 (isotropicGaussianDensity d σ) R ≤
@@ -1382,7 +1382,7 @@ theorem ballLeakageIntegral_gaussian_l1_le {d : ℕ} (hd : 1 ≤ d) {R σ : ℝ}
     rw [← pow_add, Nat.sub_add_cancel hi_le]
   rw [hR_split, div_pow]; field_simp [hR.ne']
 
-/-- **Theorem 6 step bound for $R \ge 0$ (`eq:thm-l1-gaussian`, `main.tex:553`)**:
+/-- **Theorem 9 step bound for $R \ge 0$ (Eq. (45), `main.tex:553`)**:
 generalizes the Gaussian $L_1$ single-step bound to all $R \ge 0$ without division by $R$. -/
 theorem l1GaussianStepTerm_le_of_nonneg {d : ℕ} (hd : 1 ≤ d) {R σ : ℝ}
     (hR : 0 ≤ R) (hσ : 0 < σ) :
@@ -1397,7 +1397,7 @@ theorem l1GaussianStepTerm_le_of_nonneg {d : ℕ} (hd : 1 ≤ d) {R σ : ℝ}
   rw [isotropicGaussianDensity_zero, neg_div, Real.rpow_neg (by positivity), inv_mul_eq_div]
   gcongr; exact ballLeakageIntegral_gaussian_l1_le_of_nonneg hd hR hσ
 
-/-- **Theorem 6 step bound (`eq:thm-l1-gaussian`, `main.tex:553`)**:
+/-- **Theorem 9 step bound (Eq. (45), `main.tex:553`)**:
 $g_\sigma(0) V_1(d, R) + h(d, 1, g_\sigma, R) \le \frac{V_1(d, R)}{(2\pi\sigma^2)^{d/2}} +
 \frac{(2R)^{d-1}(\sigma\sqrt{2d})}{(2\pi\sigma^2)^{d/2}(d-1)!}
 \sum_{i=0}^{d-1} \binom{d-1}{i} \left(\frac{\sigma\sqrt{2d}}{R}\right)^i

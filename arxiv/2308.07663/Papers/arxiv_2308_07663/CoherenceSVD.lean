@@ -64,11 +64,11 @@ Klebanov, Nikolas Nüsken, and Péter Koltai) under standard Lean axioms:
 
 ## Source correspondence
 
-- `\label{eq:P_tilde}`, `\label{def:coherence}` (`bibliography.tex`, lines 396–440):
+- Equation (5), Definition 2 (`bibliography.tex`, lines 396–440):
   `densityTransitionMatrix`, `rescaledTransitionMatrix`, `densityTransitionMatrix_mulVec_one`,
   `degreeOfCoherence`, `degreeOfCoherenceWithOutput`.
-- `\label{sec:coh_svd}`, `\label{alg:classical_approach_coherence}` (`bibliography.tex`,
-  lines 443–545): `coherentPairCondProb_eq_dotProduct_div`,
+- Section 3.2, Algorithm 1 (`bibliography.tex`, lines 443–545):
+  `coherentPairCondProb_eq_dotProduct_div`,
   `coherentPairCondProb_eq_weightedInner_densityTransitionMatrix_div_sq`,
   `weightedNorm_densityTransitionMatrix_mulVec_diagInvSqrt`,
   `weightedInner_densityTransitionMatrix_le_weightedNorm`,
@@ -80,8 +80,7 @@ Klebanov, Nikolas Nüsken, and Péter Koltai) under standard Lean axioms:
 
 ## Formalization Notes
 
-- In `\label{eq:coherence_relax2}` and Appendix D
-  `\label{equ:min_max_thm_singular_values_our_version}` (`arXiv:2308.07663v1`), the unsquared
+- In Equation (8) and Appendix D Theorem 27, Equation (42) (`arXiv:2308.07663v1`), the unsquared
   single-family orthonormal sum $\max_{(\tilde{e}_k)} \sum_{k=1}^r \|\widetilde{P} \tilde{e}_k\|_2$
   is equated to $\sum_{k=1}^r \sigma_k(\widetilde{P})$. For the positive count matrix
   $N = \begin{pmatrix} 3 & 1 \\ 1 & 3 \end{pmatrix}$ (`erratumCountMatrix`),

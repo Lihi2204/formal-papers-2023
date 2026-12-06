@@ -26,11 +26,10 @@ import TauCeti.Analysis.Matrix.Sqrt
 # Spectral Conditioning Comparison Between `\Phi_{sym}` and `\Phi_{add}` and Trajectory Witness
 
 Formalization of the Section 4 (`tex/5_symstair.tex`) spectral
-range comparison and condition-number inequalities `\eqref{eq:max}`, `\eqref{eq:min}`, and
-`\eqref{eq:finalVals}`, together with a concrete `N = 2, nx = 2, nu = 1` Euler-discretized
-trajectory-optimization non-vacuity witness:
+range comparison and condition-number inequalities (Eqs. (42)–(44)), together with a concrete
+`N = 2, nx = 2, nu = 1` Euler-discretized trajectory-optimization non-vacuity witness:
 
-1. **Stair and additive preconditioner eigenvalue intervals** (`\eqref{eq:finalVals}`):
+1. **Stair and additive preconditioner eigenvalue intervals** (Eq. (44)):
    - `Papers.«arxiv-2309.06427».mem_Ico_of_isEigenpair_stairLeftIter` (`\lambda ∈ [0, 1)` for
      `\Psi_l^{-1} P_l`),
    - `Papers.«arxiv-2309.06427».isReal_and_mem_Ioc_of_isEigenpair_addStairPrecondInv_mul`
@@ -39,22 +38,21 @@ trajectory-optimization non-vacuity witness:
 2. **Symmetric preconditioned operators**:
    - `Papers.«arxiv-2309.06427».posDef_symPrecond_symStair` (`S^{1/2} \Phi_{sym}^{-1} S^{1/2}`),
    - `Papers.«arxiv-2309.06427».posDef_symPrecond_addStair` (`S^{1/2} \Phi_{add}^{-1} S^{1/2}`).
-3. **Maximal, minimal, and condition-number comparisons** (`\eqref{eq:max}`, `\eqref{eq:min}`,
-   `\eqref{eq:finalVals}`):
+3. **Maximal, minimal, and condition-number comparisons** (Eqs. (42)–(44)):
    - `Papers.«arxiv-2309.06427».isSymm_one_sub_symPrecond_symStair`,
    - `Papers.«arxiv-2309.06427».symStair_maxEigenvalue_le_addStair`
      (`\lambda_max(\Phi_{sym}^{-1} S) ≤ 1 ≤ \lambda_max(\Phi_{add}^{-1} S) ≤ 9/8`),
    - `Papers.«arxiv-2309.06427».symStair_maxEigenvalue_chain_of_isEigenpair_stairLeftIter` (full
-     `\eqref{eq:max}` chain for every nonzero eigenvalue `\lambda` of `\Psi_l^{-1} P_l`),
+     Eq. (42) chain for every nonzero eigenvalue `\lambda` of `\Psi_l^{-1} P_l`),
    - `Papers.«arxiv-2309.06427».addStair_minEigenvalue_le_symStair`
      (`0 < \lambda_min(\Phi_{add}^{-1} S) ≤ \lambda_min(\Phi_{sym}^{-1} S)`),
    - `Papers.«arxiv-2309.06427».symStair_minEigenvalue_chain_of_ne_blockDiagPart` (full
-     `\eqref{eq:min}` chain and exact formula `1 - (\lambda_{\max}^+ + \sqrt{\lambda_{\max}^+})/2`),
+     Eq. (43) chain and exact formula `1 - (\lambda_{\max}^+ + \sqrt{\lambda_{\max}^+})/2`),
    - `Papers.«arxiv-2309.06427».exists_nonzero_isEigenpair_stairLeftIter_of_ne_blockDiagPart`,
    - `Papers.«arxiv-2309.06427».symStair_spectralCond_le_addStair`
      (`\kappa(\Phi_{sym}) ≤ \kappa(\Phi_{add})`),
    - `Papers.«arxiv-2309.06427».symStair_lt_addStair_of_ne_blockDiagPart`: strict inequalities in
-     `\eqref{eq:max}`, `\eqref{eq:min}`, and condition number whenever `S ≠ blockDiagPart S`.
+     Eqs. (42)–(43) and condition number whenever `S ≠ blockDiagPart S`.
 4. **Domain-authentic trajectory-optimization non-vacuity witness**:
    - `Papers.«arxiv-2309.06427».trajOpt_symStair_nonvacuity_witness`: concrete
      `N = 2, nx = 2, nu = 1` discrete-time trajectory optimization Schur complement
@@ -80,11 +78,10 @@ trajectory-optimization non-vacuity witness:
 
 ## Source correspondence
 
-- `tex/5_symstair.tex`: `\label{eq:max}`, `\label{eq:min}`,
-  `\label{eq:finalVals}`.
+- `tex/5_symstair.tex`: Section 4, Eqs. (42), (43), and (44).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2309_06427
 
@@ -404,7 +401,7 @@ private lemma isEigenpair_symmK_neg {S : Matrix (Fin n × Fin m) (Fin n × Fin m
 end PrecondSymm
 
 /-! ### 2. Spectrum intervals for `\Psi_l^{-1} P_l` and `\Phi_{add}^{-1} S`
-(`\eqref{eq:finalVals}`) -/
+(Eq. (44)) -/
 
 section SpectrumIntervals
 variable {n m : ℕ}
@@ -537,7 +534,7 @@ theorem mem_Ioc_of_real_isEigenpair_addStairPrecondInv_mul
 end SpectrumIntervals
 
 /-! ### 3. Extremal eigenvalue comparisons and condition-number reduction
-(`\eqref{eq:max}`, `\eqref{eq:min}`) -/
+(Eqs. (42)–(43)) -/
 
 section Comparison
 variable {n m : ℕ}

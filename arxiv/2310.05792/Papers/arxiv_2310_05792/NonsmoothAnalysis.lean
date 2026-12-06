@@ -12,13 +12,13 @@ module
 
 public import Papers.arxiv_2310_05792.Setup
 public import Papers.arxiv_2310_05792.AuxiliaryLemmas
-public import Papers.arxiv_2310_05792.RateBounds
 public import Papers.arxiv_2310_05792.InnerEpoch
 public import Papers.arxiv_2310_05792.Algorithm
 
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Papers.arxiv_2310_05792.ProbTVBounds
+import Papers.arxiv_2310_05792.RateBounds
 
 /-!
 # Non-Smooth Performative Risk Optimization Decomposition and Term Bounds
@@ -963,21 +963,20 @@ private lemma sum_mul_le_sqrt_mul_sqrt {ι : Type*} (s : Finset ι) {a b : ι �
 
 /-- **Bound on `I₆(t)`** (`appendix.tex`, lines 520–550): under the assumptions of Theorem E.1
 with polynomial schedules `η k = η₀ * (1 + k) ^ (-α)` and `δ k = δ₀ * (1 + k) ^ (-β)`,
-`0 < 3 * β < α < 1`, and logarithmic epoch-length control `τ k ≤ C_τ * log (1 + k) + 1`,
+`0 < 3 * β < α < 1`, and mixing-time epoch-length lower bound `τ k`,
 `termI6 P ℓ D δ η lam τ t ≤ C₆ * √(smoothedGradNormSqSum ...) * (1 + t) ^ ((1 + p) / 2)` where
 `p = max (4 * β - 2 * α) (-(1 - β)) < -(α - 3 * β) < 0`. -/
 theorem termI6_le
     [NeZero d] (μ₀ : Measure (EuclideanSpace ℝ (Fin d) × Z)) [IsProbabilityMeasure μ₀]
     {T : EuclideanSpace ℝ (Fin d) → Kernel Z Z} {L₂ : ℝ} (hT : HasSmoothKernel T L₂)
     [∀ θ, IsMarkovKernel (T θ)] {ℓ : EuclideanSpace ℝ (Fin d) → Z → ℝ}
-    {D : EuclideanSpace ℝ (Fin d) → Measure Z} {L₀ G L₁ ρ M η₀ δ₀ α β lam C_τ : ℝ} {τ : ℕ → ℕ}
+    {D : EuclideanSpace ℝ (Fin d) → Measure Z} {L₀ G L₁ ρ M η₀ δ₀ α β lam : ℝ} {τ : ℕ → ℕ}
     [∀ θ, IsProbabilityMeasure (D θ)]
     (hLipLoss : HasLipschitzLoss ℓ L₀) (hG : HasBoundedLoss ℓ G) (hD : HasLipschitzDistMap D L₁)
     (hMix : HasGeometricMixing T D ρ M) (hη₀ : 0 < η₀) (hδ₀ : 0 < δ₀)
     (hβ : 0 < β) (h3β : 3 * β < α) (hα₁ : α < 1) (hlam₀ : 0 ≤ lam) (hlam₁ : lam < 1)
     (hτ : ∀ k, 1 ≤ τ k ∧
-      (0 < max ρ lam → Real.log (1 + (k : ℝ)) / Real.log (1 / max ρ lam) ≤ (τ k : ℝ)))
-    (hC_τ : 0 ≤ C_τ) (hτ_ub : ∀ k, (τ k : ℝ) ≤ C_τ * Real.log (1 + (k : ℝ)) + 1) :
+      (0 < max ρ lam → Real.log (1 + (k : ℝ)) / Real.log (1 / max ρ lam) ≤ (τ k : ℝ))) :
     let δ : ℕ → ℝ := fun k ↦ δ₀ * (1 + (k : ℝ)) ^ (-β)
     let η : ℕ → ℝ := fun k ↦ η₀ * (1 + (k : ℝ)) ^ (-α)
     let P := dfoTrajectoryMeasureOfLaw μ₀ hT ℓ hG.measurable_uncurry δ η lam τ
@@ -1002,17 +1001,32 @@ theorem termI6_le
   have h1p_pos : 0 < 1 + p := by linarith
   obtain ⟨C_log, hC_log_pos, hC_log⟩ :=
     exists_const_sum_log_sq_mul_rpow_le (q := 2 * (β - 1)) (by linarith)
+  let C_τ : ℝ := if 0 < max ρ lam then 1 / Real.log (1 / max ρ lam) else 0
+  let C₀ : ℝ := if 0 < max ρ lam then 4 / (Real.log (1 / max ρ lam) * Real.exp 1) else 0
+  have hC_τ : 0 ≤ C_τ := by
+    dsimp [C_τ]; split_ifs with hpos
+    · have hlog := Real.log_pos (one_lt_one_div hpos (max_lt hMix.rho_lt_one hlam₁))
+      positivity
+    · exact le_rfl
+  have hC₀ : 0 ≤ C₀ := by
+    dsimp [C₀]; split_ifs with hpos
+    · have hlog := Real.log_pos (one_lt_one_div hpos (max_lt hMix.rho_lt_one hlam₁))
+      positivity
+    · exact le_rfl
+  let τ_eff : ℕ → ℝ := fun k ↦ C_τ * Real.log (1 + (k : ℝ)) + C₀
+  have hτ_eff_nn (k : ℕ) : 0 ≤ τ_eff k :=
+    add_nonneg (mul_nonneg hC_τ (Real.log_nonneg (by linarith [Nat.cast_nonneg (α := ℝ) k]))) hC₀
   let c_dr : ℝ :=
     (d : ℝ) ^ 2 * L₀ * G * lam / (1 - lam) + 2 * (d : ℝ) ^ 2 * L₂ * G ^ 2 * lam / (1 - lam) ^ 2
   let c_mx : ℝ := 2 * (d : ℝ) * G * M * (1 - lam)
   have hc_dr_nonneg : 0 ≤ c_dr := by dsimp [c_dr]; positivity
   have hc_mx_nonneg : 0 ≤ c_mx := by dsimp [c_mx]; positivity
   let A_dr : ℝ := (c_dr * η₀ / δ₀ ^ 2) ^ 2 / (1 + p)
-  let A_mx : ℝ := (c_mx / δ₀) ^ 2 * (2 * C_τ ^ 2 * C_log + 2 * (2 * (1 - β) / (1 - 2 * β)))
+  let A_mx : ℝ := (c_mx / δ₀) ^ 2 * (2 * C_τ ^ 2 * C_log + 2 * C₀ ^ 2 * (2 * (1 - β) / (1 - 2 * β)))
   refine ⟨Real.sqrt A_dr + Real.sqrt A_mx + 1, by positivity, fun t ↦ ?_⟩
   let wk : ℕ → ℝ := fun k ↦
     (c_dr * η₀ / δ₀ ^ 2) * (1 + (k : ℝ)) ^ (2 * β - α) +
-      (c_mx / δ₀) * (τ k : ℝ) * (1 + (k : ℝ)) ^ (β - 1)
+      (c_mx / δ₀) * τ_eff k * (1 + (k : ℝ)) ^ (β - 1)
   have hstep_k (k : ℕ) :
       (1 - lam) * ∫ ω, ⟪gradient (smoothedPerfRisk ℓ D (δ k)) (dfoTheta ℓ δ η lam τ k ω),
           ∑ m ∈ Finset.Icc 1 (τ k), lam ^ (τ k - m) •
@@ -1070,7 +1084,7 @@ theorem termI6_le
           ← Real.rpow_neg hbase.le]; ring_nf
       have hsum_Bk : ‖Bk ω‖ ≤
           (c_dr / (1 - lam)) * (η k / (δ k) ^ 2) +
-            (2 * (d : ℝ) * G * M / δ k) * ((τ k : ℝ) * (1 / (1 + (k : ℝ)))) := by
+            (2 * (d : ℝ) * G * M / δ k) * (τ_eff k * (1 / (1 + (k : ℝ)))) := by
         calc
           ‖Bk ω‖ ≤ ∑ m ∈ Finset.Icc 1 (τ k),
               (lam ^ (τ k - m) * (c_dr * (η k / (δ k) ^ 2)) +
@@ -1111,22 +1125,21 @@ theorem termI6_le
               linarith
             exact (mul_le_mul_of_nonneg_left hbd' (pow_nonneg hlam₀ _)).trans_eq (by ring)
           _ ≤ (c_dr / (1 - lam)) * (η k / (δ k) ^ 2) +
-                (2 * (d : ℝ) * G * M / δ k) * ((τ k : ℝ) * (1 / (1 + (k : ℝ)))) := by
+                (2 * (d : ℝ) * G * M / δ k) * (τ_eff k * (1 / (1 + (k : ℝ)))) := by
             rw [Finset.sum_add_distrib, ← Finset.sum_mul, ← Finset.mul_sum]
             have hgeom := sum_Icc_lam_pow_le hlam₀ hlam₁ (τ k)
             have hconv : ∑ m ∈ Finset.Icc 1 (τ k), lam ^ (τ k - m) * ρ ^ m ≤
-                (τ k : ℝ) * (1 / (1 + (k : ℝ))) :=
+                τ_eff k * (1 / (1 + (k : ℝ))) :=
               (sum_Icc_lam_mul_rho_le hMix.rho_nonneg hlam₀ (τ k)).trans
-                (mul_le_mul_of_nonneg_left
-                  (max_pow_tau_le_inv_of_imp hMix.rho_nonneg hMix.rho_lt_one hlam₁
-                    (hτ k).1 (hτ k).2) (Nat.cast_nonneg _))
+                (tau_mul_max_pow_tau_le_of_imp hMix.rho_nonneg hMix.rho_lt_one hlam₁
+                  (hτ k).1 (hτ k).2)
             refine add_le_add ?_ (mul_le_mul_of_nonneg_left hconv (by positivity))
             exact (mul_le_mul_of_nonneg_right hgeom (by positivity)).trans_eq (by ring)
       calc
         (1 - lam) * ‖Bk ω‖ ≤ (1 - lam) * ((c_dr / (1 - lam)) * (η k / (δ k) ^ 2) +
-            (2 * (d : ℝ) * G * M / δ k) * ((τ k : ℝ) * (1 / (1 + (k : ℝ))))) :=
+            (2 * (d : ℝ) * G * M / δ k) * (τ_eff k * (1 / (1 + (k : ℝ))))) :=
           mul_le_mul_of_nonneg_left hsum_Bk h1m.le
-        _ = c_dr * (η k / (δ k) ^ 2) + c_mx * (τ k : ℝ) * (1 / ((1 + (k : ℝ)) * δ k)) := by
+        _ = c_dr * (η k / (δ k) ^ 2) + c_mx * τ_eff k * (1 / ((1 + (k : ℝ)) * δ k)) := by
           dsimp [c_mx]; field_simp [h1m.ne', hδk_pos.ne', hbase.ne']
         _ = wk k := by rw [hηδ2, hδ_inv]; dsimp [wk]; ring
     have hV_comp_meas : Measurable fun ω ↦ Vk (dfoTheta ℓ δ η lam τ k ω) :=
@@ -1181,7 +1194,7 @@ theorem termI6_le
           exact pow_le_pow_left₀ (norm_nonneg _)
             (norm_gradient_smoothedPerfRisk_le hLip (δ k) _) 2))
   let w_dr : ℕ → ℝ := fun k ↦ (c_dr * η₀ / δ₀ ^ 2) * (1 + (k : ℝ)) ^ (2 * β - α)
-  let w_mx : ℕ → ℝ := fun k ↦ (c_mx / δ₀) * (τ k : ℝ) * (1 + (k : ℝ)) ^ (β - 1)
+  let w_mx : ℕ → ℝ := fun k ↦ (c_mx / δ₀) * τ_eff k * (1 + (k : ℝ)) ^ (β - 1)
   have hw_dr_sq : ∑ k ∈ Finset.range (t + 1), (w_dr k) ^ 2 ≤ A_dr * (1 + (t : ℝ)) ^ (1 + p) := by
     have hle_k (k : ℕ) : (w_dr k) ^ 2 ≤ (c_dr * η₀ / δ₀ ^ 2) ^ 2 * (1 + (k : ℝ)) ^ p := by
       have hbase : (0 : ℝ) < 1 + (k : ℝ) := by positivity
@@ -1204,14 +1217,11 @@ theorem termI6_le
     have hle_k (k : ℕ) : (w_mx k) ^ 2 ≤
         (c_mx / δ₀) ^ 2 * ((2 * C_τ ^ 2) * ((Real.log (1 + (k : ℝ))) ^ 2 *
             (1 + (k : ℝ)) ^ (2 * (β - 1))) +
-          2 * (1 + (k : ℝ)) ^ (2 * (β - 1))) := by
+          (2 * C₀ ^ 2) * (1 + (k : ℝ)) ^ (2 * (β - 1))) := by
       have hbase : (0 : ℝ) < 1 + (k : ℝ) := by positivity
-      have hge1 : (1 : ℝ) ≤ 1 + (k : ℝ) := by linarith [Nat.cast_nonneg (α := ℝ) k]
-      have hτ_sq : ((τ k : ℝ)) ^ 2 ≤ 2 * C_τ ^ 2 * (Real.log (1 + (k : ℝ))) ^ 2 + 2 := by
-        have h1 := hτ_ub k; have h2 : 0 ≤ (τ k : ℝ) := Nat.cast_nonneg _
-        have h3 : 0 ≤ C_τ * Real.log (1 + (k : ℝ)) + 1 :=
-          add_nonneg (mul_nonneg hC_τ (Real.log_nonneg hge1)) zero_le_one
-        nlinarith [sq_nonneg (C_τ * Real.log (1 + (k : ℝ)) - 1)]
+      have hτ_sq : (τ_eff k) ^ 2 ≤ 2 * C_τ ^ 2 * (Real.log (1 + (k : ℝ))) ^ 2 + 2 * C₀ ^ 2 := by
+        dsimp [τ_eff]
+        nlinarith [sq_nonneg (C_τ * Real.log (1 + (k : ℝ)) - C₀)]
       dsimp [w_mx]
       have hr2 : ((1 + (k : ℝ)) ^ (β - 1)) ^ 2 = (1 + (k : ℝ)) ^ (2 * (β - 1)) := by
         rw [← Real.rpow_natCast ((1 + (k : ℝ)) ^ (β - 1)) 2, ← Real.rpow_mul hbase.le]
@@ -1223,18 +1233,19 @@ theorem termI6_le
       ∑ k ∈ Finset.range (t + 1), (w_mx k) ^ 2
           ≤ ∑ k ∈ Finset.range (t + 1), (c_mx / δ₀) ^ 2 *
               ((2 * C_τ ^ 2) * ((Real.log (1 + (k : ℝ))) ^ 2 * (1 + (k : ℝ)) ^ (2 * (β - 1))) +
-                2 * (1 + (k : ℝ)) ^ (2 * (β - 1))) := Finset.sum_le_sum fun k _ ↦ hle_k k
+                (2 * C₀ ^ 2) * (1 + (k : ℝ)) ^ (2 * (β - 1))) :=
+            Finset.sum_le_sum fun k _ ↦ hle_k k
       _ = (c_mx / δ₀) ^ 2 *
             ((2 * C_τ ^ 2) * (∑ k ∈ Finset.range (t + 1),
                 (Real.log (1 + (k : ℝ))) ^ 2 * (1 + (k : ℝ)) ^ (2 * (β - 1))) +
-              2 * ∑ k ∈ Finset.range (t + 1), (1 + (k : ℝ)) ^ (2 * (β - 1))) := by
+              (2 * C₀ ^ 2) * ∑ k ∈ Finset.range (t + 1), (1 + (k : ℝ)) ^ (2 * (β - 1))) := by
             rw [← Finset.mul_sum, Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum]
       _ ≤ A_mx := by
             dsimp [A_mx]
             exact mul_le_mul_of_nonneg_left (add_le_add
               (mul_le_mul_of_nonneg_left (hC_log t) (by positivity))
               (mul_le_mul_of_nonneg_left (sum_nat_add_one_rpow_tail_le (by linarith) t)
-                zero_le_two)) (sq_nonneg _)
+                (by positivity))) (sq_nonneg _)
   have htermI6_sum : termI6 P ℓ D δ η lam τ t ≤
       (∑ k ∈ Finset.range (t + 1), gn k * w_dr k) + ∑ k ∈ Finset.range (t + 1), gn k * w_mx k := by
     rw [termI6_def, Finset.mul_sum, ← Finset.sum_add_distrib]
@@ -1243,7 +1254,7 @@ theorem termI6_le
   have hw_dr_nn (k : ℕ) : 0 ≤ w_dr k :=
     mul_nonneg (div_nonneg (mul_nonneg hc_dr_nonneg hη₀.le) (sq_nonneg _)) (by positivity)
   have hw_mx_nn (k : ℕ) : 0 ≤ w_mx k :=
-    mul_nonneg (mul_nonneg (div_nonneg hc_mx_nonneg hδ₀.le) (Nat.cast_nonneg _)) (by positivity)
+    mul_nonneg (mul_nonneg (div_nonneg hc_mx_nonneg hδ₀.le) (hτ_eff_nn k)) (by positivity)
   have hcs_dr := sum_mul_le_sqrt_mul_sqrt (Finset.range (t + 1))
     (fun k _ ↦ hgn_nonneg k) (fun k _ ↦ hw_dr_nn k)
   have hcs_mx := sum_mul_le_sqrt_mul_sqrt (Finset.range (t + 1))
@@ -1288,6 +1299,27 @@ theorem termI6_le
           Real.sqrt (smoothedGradNormSqSum P ℓ D δ η lam τ t) *
           (1 + (t : ℝ)) ^ ((1 + p) / 2) := by ring
 
+private lemma integral_norm_gradient_smoothedPerfRisk_sq_le
+    {P : Measure (Π n, OuterX d Z n)} [IsProbabilityMeasure P]
+    {ℓ : EuclideanSpace ℝ (Fin d) → Z → ℝ} {D : EuclideanSpace ℝ (Fin d) → Measure Z}
+    {L₀ G L₁ : ℝ} [∀ θ, IsProbabilityMeasure (D θ)]
+    (hLipLoss : HasLipschitzLoss ℓ L₀) (hG : HasBoundedLoss ℓ G) (hD : HasLipschitzDistMap D L₁)
+    {δ η : ℕ → ℝ} {lam : ℝ} {τ : ℕ → ℕ} {k : ℕ} (hδk : 0 < δ k) :
+    ∫ ω, ‖gradient (smoothedPerfRisk ℓ D (δ k)) (dfoTheta ℓ δ η lam τ k ω)‖ ^ 2 ∂P ≤
+      (L₀ + 2 * L₁ * G) ^ 2 := by
+  have hLip := lipschitzWith_perfRisk hLipLoss hG hD
+  have hm := (continuous_gradient_smoothedPerfRisk' hLip.continuous hδk).measurable.comp
+    (dfoTheta_measurable hG.measurable_uncurry δ η lam τ k)
+  have hint : Integrable (fun ω ↦ ‖gradient (smoothedPerfRisk ℓ D (δ k))
+      (dfoTheta ℓ δ η lam τ k ω)‖ ^ 2) P :=
+    Integrable.of_bound (hm.norm.pow_const 2).aestronglyMeasurable ((L₀ + 2 * L₁ * G) ^ 2)
+      (Filter.Eventually.of_forall fun _ ↦ by
+        rw [Real.norm_of_nonneg (sq_nonneg _)]
+        exact pow_le_pow_left₀ (norm_nonneg _) (norm_gradient_smoothedPerfRisk_le hLip (δ k) _) 2)
+  exact (integral_mono hint (integrable_const ((L₀ + 2 * L₁ * G) ^ 2)) fun _ ↦
+    pow_le_pow_left₀ (norm_nonneg _)
+      (norm_gradient_smoothedPerfRisk_le hLip (δ k) _) 2).trans_eq (by simp)
+
 /-- **Logarithmic bound on `I₇(t)`** (`appendix.tex`, lines 552–555): under the mixing-time epoch
 schedule `τ k`, `termI7 P ℓ D δ η lam τ t ≤ (L₀ + 2 * L₁ * G) ^ 2 * (1 + log (1 + t))`. -/
 theorem termI7_le_log
@@ -1299,11 +1331,11 @@ theorem termI7_le_log
     (hMix : HasGeometricMixing T D ρ M) (hlam₀ : 0 ≤ lam) (hlam₁ : lam < 1)
     (hτ : ∀ k, 1 ≤ τ k ∧
       (0 < max ρ lam → Real.log (1 + (k : ℝ)) / Real.log (1 / max ρ lam) ≤ (τ k : ℝ)))
-    (t : ℕ) :
+    (t : ℕ) (hδ : ∀ k ≤ t, 0 < δ k) :
     termI7 P ℓ D δ η lam τ t ≤ (L₀ + 2 * L₁ * G) ^ 2 * (1 + Real.log (1 + (t : ℝ))) := by
-  have hLip := lipschitzWith_perfRisk hLipLoss hG hD
   let Lbar : ℝ := L₀ + 2 * L₁ * G
   have hsum_inv : ∑ k ∈ Finset.range (t + 1), 1 / (1 + (k : ℝ)) ≤ 1 + Real.log (1 + (t : ℝ)) := by
+    clear hδ
     induction t with
     | zero => simp
     | succ t ih =>
@@ -1324,19 +1356,14 @@ theorem termI7_le_log
     termI7 P ℓ D δ η lam τ t
         ≤ ∑ k ∈ Finset.range (t + 1), (1 / (1 + (k : ℝ))) * Lbar ^ 2 := by
           rw [termI7_def]
-          refine Finset.sum_le_sum fun k _ ↦ ?_
+          refine Finset.sum_le_sum fun k hk ↦ ?_
+          have hkt : k ≤ t := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
           have hlam_pow : lam ^ (τ k) ≤ 1 / (1 + (k : ℝ)) :=
             (pow_le_pow_left₀ hlam₀ (le_max_right ρ lam) (τ k)).trans
               (max_pow_tau_le_inv_of_imp hMix.rho_nonneg hMix.rho_lt_one hlam₁ (hτ k).1 (hτ k).2)
-          have hint_le : ∫ ω, ‖gradient (smoothedPerfRisk ℓ D (δ k))
-              (dfoTheta ℓ δ η lam τ k ω)‖ ^ 2 ∂P ≤ Lbar ^ 2 := by
-            by_cases hint : Integrable (fun ω ↦ ‖gradient (smoothedPerfRisk ℓ D (δ k))
-                (dfoTheta ℓ δ η lam τ k ω)‖ ^ 2) P
-            · refine (integral_mono hint (integrable_const (Lbar ^ 2)) fun ω ↦ ?_).trans_eq
-                (by simp)
-              exact pow_le_pow_left₀ (norm_nonneg _)
-                (norm_gradient_smoothedPerfRisk_le hLip (δ k) _) 2
-            · rw [integral_undef hint]; exact sq_nonneg Lbar
+          have hint_le :=
+            integral_norm_gradient_smoothedPerfRisk_sq_le (P := P) (η := η) (lam := lam) (τ := τ)
+              hLipLoss hG hD (hδ k hkt)
           exact mul_le_mul hlam_pow hint_le
             (integral_nonneg fun _ ↦ sq_nonneg _) (by positivity)
     _ = Lbar ^ 2 * ∑ k ∈ Finset.range (t + 1), 1 / (1 + (k : ℝ)) := by
@@ -1356,16 +1383,16 @@ theorem termI7_le
     (hα₀ : 0 < α) (hα₁ : α < 1)
     (hτ : ∀ k, 1 ≤ τ k ∧
       (0 < max ρ lam → Real.log (1 + (k : ℝ)) / Real.log (1 / max ρ lam) ≤ (τ k : ℝ)))
-    (t : ℕ) :
+    (t : ℕ) (hδ : ∀ k ≤ t, 0 < δ k) :
     termI7 P ℓ D δ η lam τ t ≤
       (L₀ + 2 * L₁ * G) ^ 2 * (2 / α) * (1 + (t : ℝ)) ^ (α / 2) := by
-  have hLip := lipschitzWith_perfRisk hLipLoss hG hD
   let Lbar : ℝ := L₀ + 2 * L₁ * G
   calc
     termI7 P ℓ D δ η lam τ t
         ≤ ∑ k ∈ Finset.range (t + 1), Lbar ^ 2 * (1 + (k : ℝ)) ^ (-(1 - α / 2)) := by
           rw [termI7_def]
-          refine Finset.sum_le_sum fun k _ ↦ ?_
+          refine Finset.sum_le_sum fun k hk ↦ ?_
+          have hkt : k ≤ t := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
           have hlam_pow : lam ^ (τ k) ≤ (1 + (k : ℝ)) ^ (-(1 - α / 2)) := by
             refine ((pow_le_pow_left₀ hlam₀ (le_max_right ρ lam) (τ k)).trans
               (max_pow_tau_le_inv_of_imp hMix.rho_nonneg hMix.rho_lt_one hlam₁
@@ -1373,15 +1400,9 @@ theorem termI7_le
             rw [one_div, ← Real.rpow_neg_one]
             exact Real.rpow_le_rpow_of_exponent_le
               (by linarith [Nat.cast_nonneg (α := ℝ) k]) (by linarith)
-          have hint_le : ∫ ω, ‖gradient (smoothedPerfRisk ℓ D (δ k))
-              (dfoTheta ℓ δ η lam τ k ω)‖ ^ 2 ∂P ≤ Lbar ^ 2 := by
-            by_cases hint : Integrable (fun ω ↦ ‖gradient (smoothedPerfRisk ℓ D (δ k))
-                (dfoTheta ℓ δ η lam τ k ω)‖ ^ 2) P
-            · refine (integral_mono hint (integrable_const (Lbar ^ 2)) fun ω ↦ ?_).trans_eq
-                (by simp)
-              exact pow_le_pow_left₀ (norm_nonneg _)
-                (norm_gradient_smoothedPerfRisk_le hLip (δ k) _) 2
-            · rw [integral_undef hint]; exact sq_nonneg Lbar
+          have hint_le :=
+            integral_norm_gradient_smoothedPerfRisk_sq_le (P := P) (η := η) (lam := lam) (τ := τ)
+              hLipLoss hG hD (hδ k hkt)
           exact (mul_le_mul hlam_pow hint_le
             (integral_nonneg fun _ ↦ sq_nonneg _) (by positivity)).trans_eq (mul_comm _ _)
     _ = Lbar ^ 2 * ∑ k ∈ Finset.range (t + 1), (1 + (k : ℝ)) ^ (-(1 - α / 2)) :=

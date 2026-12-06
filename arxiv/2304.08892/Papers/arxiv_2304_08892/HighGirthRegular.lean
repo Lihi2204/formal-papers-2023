@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bernhard Haeupler, D Ellis Hershkowitz,
-   Zihan Tan, "Parallel Greedy Spanners", arXiv:2304.08892, https://arxiv.org/abs/2304.08892.
+   Zihan Tan, "Parallel Greedy Spanners", arXiv:2304.08892v1, https://arxiv.org/abs/2304.08892.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,15 +27,15 @@ import Papers.arxiv_2304_08892.Defs
 # High-Girth Regular Bipartite Graphs and Matching Decompositions
 
 Combinatorial helper constructions supporting the counterexample to the literal statement of
-Theorem 3 (`\label{thm: linked ED}`, `main.tex:404-409`) in `Counterexample.lean`:
+Theorem 3 (`main.tex:404-409`) in `Counterexample.lean`:
 
 ## Main results
 
-* `Papers.«arxiv-2304.08892».exists_k_disjoint_d_regular_high_girth`: via a bipartite Erdős–Sachs
+* `Papers.arxiv_2304_08892.exists_k_disjoint_d_regular_high_girth`: via a bipartite Erdős–Sachs
   extremal construction and Hall's marriage decomposition, produces `k` pairwise edge-disjoint
   `d`-regular bipartite graphs on `Fin M ⊕ Fin M` (`M = 4 * (k * d + 1)^(s + 1)`) whose union has
   girth at least `s + 2`.
-* `Papers.«arxiv-2304.08892».card_filter_mod_add_lt`: exact degree `r` of the modular bipartite
+* `Papers.arxiv_2304_08892.card_filter_mod_add_lt`: exact degree `r` of the modular bipartite
   relation `(a + b) % B < r` on `Fin B`.
 -/
 
@@ -46,6 +46,7 @@ open scoped Finset SimpleGraph
 namespace Papers.arxiv_2304_08892
 
 /-- A simple graph on `Fin M ⊕ Fin M` is bipartite across the two summands. -/
+@[nolint defsWithUnderscore]
 def IsSumBipartite {M : ℕ} (H : SimpleGraph (Fin M ⊕ Fin M)) : Prop :=
   ∀ x y, H.Adj x y → (x.isLeft ∧ y.isRight) ∨ (x.isRight ∧ y.isLeft)
 

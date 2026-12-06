@@ -8,7 +8,7 @@ All references below are to the compiled text of `main.tex` (`arXiv:2303.12523v1
 
 ### 1. Positive-Characteristic Counterexamples to Lemma 3 and Complement (i) → (iii), (ii) → (iii)
 
-- **Source location**: *The variation*, **Complement** (`main.tex:275–288`) and **Lemma 3** (`main.tex:300–327`), under the standing assumption *"Let $K$ be a commutative field"* (`main.tex:138`).
+- **Source location**: *The variation*, **Complement** (`main.tex:275–287`) and **Lemma 3** (`main.tex:300–326`), under the standing assumption *"Let $K$ be a commutative field"* (`main.tex:138`).
 - **Note**: In positive characteristic $\operatorname{char}(K) = \ell > 0$, the additive translation $p(x, z) = z + 1$ has $q = 1$ and $r = 1 \ne 0$. Its iterates satisfy $p_k(x, z) = z + k$, so $p_\ell(x, z) = z + \ell = z$ and $T^\ell = \operatorname{id}_A$. Moreover, $z^\ell - z \in B \setminus K[x] = C$, so $C$ is nonempty and condition (ii) holds for $m = \ell \ge 2$. However, $p(x, z) = z + 1$ is not $1$-adequate (since $p \ne z$) and not $m$-adequate for any $m > 1$ (since $q = 1$ is not a primitive $m$-th root of unity). Note that this occurs even if $K$ is algebraically closed (e.g., $\overline{\mathbb{F}_2}$), so it is not resolved merely by assuming $K$ contains roots of unity.
 - **Formalization & Counterexample**:
   - In [`AffineCyclicInvariants.lean`](Papers/arxiv_2303_12523/AffineCyclicInvariants.lean) and [`MultivariateVariation.lean`](Papers/arxiv_2303_12523/MultivariateVariation.lean), the equivalence $(i) \iff (ii)$ (`properInvariants_nonempty_iff_exists_iterate_eq_id` and `mvProperInvariants_nonempty_iff_exists_iterate_eq_id`) is proved over arbitrary integral domains of any characteristic, while Lemma 3 (`isAdequate_of_properInvariants_nonempty` and `mvIsAdequate_of_mvProperInvariants_nonempty`) and the full three-way equivalence (`tfae_invariant_conditions` and `mv_tfae_invariant_conditions`) are proved under `[CharZero R]`.
@@ -54,7 +54,7 @@ All references below are to the compiled text of `main.tex` (`arXiv:2303.12523v1
 - **Source**: https://arxiv.org/abs/2303.12523 (`arXiv:2303.12523v1`); arXiv math.HO (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
@@ -64,7 +64,6 @@ Where the source text omits hypotheses needed in positive characteristic or drop
 
 ## Module Map
 
-- [`Papers/arxiv_2303_12523.lean`](Papers/arxiv_2303_12523/) — Root umbrella importing all modules of the formalization.
 - [`Papers/arxiv_2303_12523/AffineCyclicInvariants.lean`](Papers/arxiv_2303_12523/AffineCyclicInvariants.lean) — Core one-variable variation theory over an integral domain $R$ (`varTransform`, `invariantSubalgebra`, `properInvariants`, `IsAlaGranville`, `IsAdequateOfOrder`, `IsAdequate`, Remark 2, Lemma 1, Theorem 3, Lemma 2, Lemma 3, Lemma 4, and the Complement).
 - [`Papers/arxiv_2303_12523/MultivariateVariation.lean`](Papers/arxiv_2303_12523/MultivariateVariation.lean) — Multivariate formulation in $K[x_1, \dots, x_n, z]$ via `MvPolynomial.finSuccEquiv'`, root-of-unity constancy in polynomial rings, all multivariate results of *The variation*, and Andrew Granville's 2004 theorem for $\varphi : z \mapsto -(x + y + z)$ in $R[x, y, z]$ (including characteristic $2$).
 - [`Papers/arxiv_2303_12523/CatalanIdentity.lean`](Papers/arxiv_2303_12523/CatalanIdentity.lean) — Catalan's 1861/1885 identity expressing $\frac{(x+y+z)^n - x^n - y^n - z^n}{(x+y)(y+z)(z+x)}$ for odd $n \ge 3$ in terms of complete homogeneous symmetric polynomials $H_m(x, y, z)$ and $H_{(n-3)/2}(x^2, y^2, z^2)$.

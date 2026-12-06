@@ -16,7 +16,7 @@ public import Papers.arxiv_2302_09666.OperationalSync
 /-!
 # Greedy Merger Generation, Non-Universality, and Extending a Canonical Subset
 
-Section 4.4 (`\label{subsec:merger}`, lines 1467–1567) of `arXiv:2302.09666v1`, under standard
+Section 4.4 (`synchronizing-v2.tex`, lines 1467–1567) of `arXiv:2302.09666v1`, under standard
 Lean axioms: Algorithm 5 (`algMerger`, `isMerger_of_algMerger`), non-universality on `ex3A`
 (`AlgMergerWithChoice`, `eq_ex3M₁_of_algMergerWithChoice`, `algMergerWithChoice_ex3A_ne`), and the
 two-pass `C`-extending variant (`algMarkUp`, `algConflictsUp`, `algConflictsUpSteps_le`,

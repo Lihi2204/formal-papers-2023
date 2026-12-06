@@ -39,8 +39,6 @@ bounds in this formalization are proved **under standard Lean axioms** (`propext
 
 ## Module Map
 
-- [`Papers/arxiv_2302_09666.lean`](Papers/arxiv_2302_09666/) — Root export module importing all
-  12 formalization submodules.
 - [`Papers/arxiv_2302_09666/Defs.lean`](Papers/arxiv_2302_09666/Defs.lean) — Core definitions:
   `ForestNamespace`, `PathNode`, `ValType`, `NodeVal`, `HasTreeProperty`, `Filesystem`, `Cmd`,
   `execCmd`, `execSeq`, `SemEquiv`, `SemLe`, `ExecOrder`, `IsCanonicalSet`, `IsCanonicalSeq`,
@@ -52,9 +50,10 @@ bounds in this formalization are proved **under standard Lean axioms** (`propext
   `exists_isCanonicalSeq_of_isCanonicalSet`), Claim 9 (`setApplicable_iff_claim1Cond`), and
   initial-segment characterizations (`isInitialSegment_iff_semEquiv`).
 - [`Papers/arxiv_2302_09666/UpdateAndRefluence.lean`](Papers/arxiv_2302_09666/UpdateAndRefluence.lean) —
-  Set execution (`execSet`), state-based update detector (Theorem 6, `updateDetector`),
-  operation-based canonization (`canonizeSet`, Theorem 4(c)), pairwise/joint refluence (Claim 10,
-  Proposition 11, Claim 12, Theorem 13).
+  Set execution (`execSet`), unrestricted and finite-difference state-based update detectors
+  (Theorem 6, `updateDetectorSet`, `isCanonicalCmdSet_updateDetectorSet`, `updateDetector`,
+  `updateDetectorFintype`), operation-based canonization (`canonizeSet`, Theorem 4(c)),
+  pairwise/joint refluence (Claim 10, Proposition 11, Claim 12, Theorem 13).
 - [`Papers/arxiv_2302_09666/BasicAlgorithms.lean`](Papers/arxiv_2302_09666/BasicAlgorithms.lean) —
   Parent-consistent lexicographic orders (`IsLexConsistent`), lowest proper ancestors, Tardos's
   linear `up`-pointer algorithm (Algorithm 1, `algAddUp`, `algAddUpTotalSteps_le`), canonical
@@ -159,3 +158,25 @@ and sharp repairs proved under standard Lean axioms (`propext`, `Classical.choic
     command equivalence under the sharp hypotheses (while `Papers.arxiv_2302_09666.dagCmdFinsetEquiv`
     and `Papers.arxiv_2302_09666.execSet_liftDagCmds_spec` apply directly whenever each
     `endEquiv` class is finite).
+
+### 2. Theorem 6 (State-Based Update Detector): Finite-Difference Guard on Infinite Namespaces (`synchronizing-v2.tex:921-929`)
+
+- **Source location**: Section 3.1 (*Update detector*), Theorem 6 (`synchronizing-v2.tex:921-929`,
+  `arXiv:2302.09666v1`): defines
+  $A_{\Phi \to \Psi} = \{\langle n, \Phi(n), \Psi(n)\rangle : n \in \mathbb{N} \text{ and } \Phi(n) \neq \Psi(n)\}$
+  and states that $A_{\Phi \to \Psi}$ is canonical and $A_{\Phi \to \Psi}\Phi = \Psi$.
+- **Mathematical scope on infinite namespaces**: Because `Papers.arxiv_2302_09666.ForestNamespace`
+  permits infinite namespaces (such as `Papers.arxiv_2302_09666.PathNode`), two arbitrary
+  filesystems `Φ, Ψ : Filesystem N C` may differ at infinitely many nodes.
+  - `Papers.arxiv_2302_09666.updateDetectorSet` and
+    `Papers.arxiv_2302_09666.isCanonicalCmdSet_updateDetectorSet` formalize the unrestricted command
+    set $A_{\Phi \to \Psi} \subseteq \mathrm{Cmd}(N, C)$ and prove its canonicity
+    (`Papers.arxiv_2302_09666.IsCanonicalCmdSet`) on any `ForestNamespace N` with no finiteness
+    hypothesis.
+  - Finite-sequence execution (`execSet`, `SetApplicable`) acts on `Finset (Cmd N C)`.
+    `Papers.arxiv_2302_09666.updateDetector` packages $A_{\Phi \to \Psi}$ as a `Finset (Cmd N C)`
+    under the sharp guard `hfin : {n : N | Φ n ≠ Ψ n}.Finite` and proves
+    `execSet (updateDetector Φ Ψ hfin) Φ = some Ψ` (`Papers.arxiv_2302_09666.execSet_updateDetector`).
+    Conversely, `Papers.arxiv_2302_09666.finite_diff_of_execSet_eq_some` proves this finiteness
+    guard is necessary whenever any `Finset` command set transforms `Φ` to `Ψ`, and
+    `Papers.arxiv_2302_09666.updateDetectorFintype` discharges it automatically when `[Fintype N]`.

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anthony Christiana, Huizheng Guo, Jozef H.
    Przytycki, "Using Fibonacci Numbers and Chebyshev Polynomials to Express Fox Coloring Groups
-   and Alexander-Burau-Fox Modules of Diagrams of Wheel Graphs", arXiv:2310.19979,
+   and Alexander-Burau-Fox Modules of Diagrams of Wheel Graphs", arXiv:2310.19979v2,
    https://arxiv.org/abs/2310.19979. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ equivalence, and provides unimodular row/column cokernel isomorphisms over arbit
 rings `R`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -87,10 +87,10 @@ def tauAbfQa (n : ℕ) : R := tauAbfQ t tInv n 1 0
 /-- Coefficient polynomial `Q̃_n^c = Q̃_n(0, 1)`. -/
 def tauAbfQc (n : ℕ) : R := tauAbfQ t tInv n 0 1
 
-theorem tauAbfPa_def (n : ℕ) : tauAbfPa t tInv n = tauAbfP t tInv n 1 0 := rfl
-theorem tauAbfPc_def (n : ℕ) : tauAbfPc t tInv n = tauAbfP t tInv n 0 1 := rfl
-theorem tauAbfQa_def (n : ℕ) : tauAbfQa t tInv n = tauAbfQ t tInv n 1 0 := rfl
-theorem tauAbfQc_def (n : ℕ) : tauAbfQc t tInv n = tauAbfQ t tInv n 0 1 := rfl
+theorem tauAbfPa_def (n : ℕ) : tauAbfPa t tInv n = tauAbfP t tInv n 1 0 := by rfl
+theorem tauAbfPc_def (n : ℕ) : tauAbfPc t tInv n = tauAbfP t tInv n 0 1 := by rfl
+theorem tauAbfQa_def (n : ℕ) : tauAbfQa t tInv n = tauAbfQ t tInv n 1 0 := by rfl
+theorem tauAbfQc_def (n : ℕ) : tauAbfQc t tInv n = tauAbfQ t tInv n 0 1 := by rfl
 
 /-- `2 × 2` presentation matrix `Ã_n` arising from `TauCeti.OrientedPDCode`'s crossing
 convention. -/
@@ -99,7 +99,7 @@ def tauAbfMatrix (n : ℕ) : Matrix (Fin 2) (Fin 2) R :=
 
 theorem tauAbfMatrix_def (n : ℕ) :
     tauAbfMatrix t tInv n =
-      !![tauAbfPa t tInv n, tauAbfPc t tInv n; tauAbfQa t tInv n, tauAbfQc t tInv n] := rfl
+      !![tauAbfPa t tInv n, tauAbfPc t tInv n; tauAbfQa t tInv n, tauAbfQc t tInv n] := by rfl
 
 theorem tauAbfMatrix_zero : tauAbfMatrix t tInv 0 = 0 := by
   ext i j
@@ -322,6 +322,7 @@ end TauCetiABFAux
 section CokernelTools
 
 /-- Row space of a `2 × 2` matrix over a commutative ring `R`. -/
+@[expose]
 def matRowSpaceR {R : Type*} [CommRing R] (M : Matrix (Fin 2) (Fin 2) R) :
     Submodule R (Fin 2 → R) :=
   Submodule.span R (Set.range fun i ↦ M i)

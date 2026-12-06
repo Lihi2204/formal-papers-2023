@@ -14,6 +14,7 @@ module
 public import PaperLib.Analysis.FormalizedPaper.BregmanDivergence
 public import PaperLib.Analysis.InnerProductSpace.WeightedProjection
 public import PaperLib.Analysis.Matrix.WeightedNorm
+public import PaperLib.Optimization.Nonconvex.ProximalAlternating.Basic
 public import TauCeti.Analysis.GradientFlow.MoreauYosida.Basic
 public import PaperLib.Optimization.FirstOrder.Smoothness
 public import PaperLib.Optimization.VariationalAnalysis.HorizonClarke
@@ -56,14 +57,6 @@ public section
 
 noncomputable section
 
-namespace TauCeti
-
-/-- The ω-limit set (cluster points as `k → ∞`) of a sequence `xSeq : ℕ → X`. -/
-@[expose] def omegaLimitSet {X : Type*} [TopologicalSpace X] (xSeq : ℕ → X) : Set X :=
-  {x | MapClusterPt x Filter.atTop xSeq}
-
-end TauCeti
-
 namespace Papers.arxiv_2306_07614
 
 open Filter Set Topology
@@ -73,6 +66,7 @@ open scoped ENNReal InnerProductSpace NNReal
 (`Definition 2.1`; `Remark 2.1(a)–(d)`) -/
 
 /-- Effective domain `{x | f x < ⊤}` of an extended-real-valued functional `f : E → EReal`. -/
+@[nolint defsWithUnderscore]
 def effectiveDom {E : Type*} (f : E → EReal) : Set E := {x | f x < ⊤}
 theorem effectiveDom_def {E : Type*} (f : E → EReal) : effectiveDom f = {x | f x < ⊤} := by rfl
 @[simp, grind =] theorem mem_effectiveDom_iff {E : Type*} {f : E → EReal} {x : E} :
@@ -82,40 +76,13 @@ theorem effectiveDom_def {E : Type*} (f : E → EReal) : effectiveDom f = {x | f
 theorem mem_effectiveDom_iff_ne_top {E : Type*} {f : E → EReal} {x : E} :
     x ∈ effectiveDom f ↔ f x ≠ ⊤ := by rw [mem_effectiveDom_iff, lt_top_iff_ne_top]
 
-/-- Sequential characterization of `TauCeti.omegaLimitSet` in a first-countable space. -/
+/-- Sequential characterization of `PaperLib.Optimization.omegaLimitSet` in a first-countable
+space. -/
 theorem mem_omegaLimitSet_iff_subseq {X : Type*} [TopologicalSpace X] [FirstCountableTopology X]
     {xSeq : ℕ → X} {x : X} :
-    x ∈ TauCeti.omegaLimitSet xSeq ↔
-      ∃ σ : ℕ → ℕ, StrictMono σ ∧ Tendsto (fun j ↦ xSeq (σ j)) atTop (𝓝 x) := by
-  constructor
-  · intro hx
-    obtain ⟨U, hU_basis⟩ := Filter.exists_antitone_basis (𝓝 x)
-    have hfreq : ∀ n : ℕ, ∃ᶠ k in atTop, xSeq k ∈ U n := fun n ↦
-      mapClusterPt_iff_frequently.1 hx _ (hU_basis.mem n)
-    have hstep : ∀ n m : ℕ, ∃ k : ℕ, m < k ∧ xSeq k ∈ U n := fun n m ↦ by
-      obtain ⟨k, hk, hmem⟩ := (Filter.frequently_atTop.1 (hfreq n)) (m + 1)
-      exact ⟨k, Nat.lt_of_succ_le hk, hmem⟩
-    choose next hnext_gt hnext_mem using hstep
-    let σ : ℕ → ℕ := Nat.rec (next 0 0) (fun n prev ↦ next (n + 1) prev)
-    have hσ_mono : StrictMono σ :=
-      strictMono_nat_of_lt_succ fun n ↦ hnext_gt (n + 1) (σ n)
-    have hσ_mem : ∀ n : ℕ, xSeq (σ n) ∈ U n := fun n ↦ by
-      cases n with
-      | zero => exact hnext_mem 0 0
-      | succ n => exact hnext_mem (n + 1) (σ n)
-    refine ⟨σ, hσ_mono, hU_basis.tendsto_right_iff.2 fun n _ ↦ ?_⟩
-    filter_upwards [Filter.eventually_ge_atTop n] with j hj
-    exact hU_basis.antitone hj (hσ_mem j)
-  · rintro ⟨σ, hσ, hlim⟩
-    change MapClusterPt x atTop xSeq
-    rw [mapClusterPt_iff_frequently]
-    intro s hs
-    have hev : ∀ᶠ j in atTop, xSeq (σ j) ∈ s := hlim.eventually hs
-    rw [Filter.eventually_atTop] at hev
-    obtain ⟨N, hN⟩ := hev
-    rw [Filter.frequently_atTop]
-    intro m
-    exact ⟨σ (max N m), le_trans (le_max_right N m) (hσ.id_le _), hN _ (le_max_left N m)⟩
+    x ∈ PaperLib.Optimization.omegaLimitSet xSeq ↔
+      ∃ σ : ℕ → ℕ, StrictMono σ ∧ Tendsto (fun j ↦ xSeq (σ j)) atTop (𝓝 x) :=
+  PaperLib.Optimization.mem_omegaLimitSet_iff_exists_subseq
 
 /-- Properness `IsProperPotential f` is equivalent to nonemptiness of `effectiveDom f` when
 `∀ x, f x ≠ ⊥`. -/
@@ -276,6 +243,7 @@ theorem mem_innerLimitingSubdiff_of_seq_tendsto_ereal {f : E → EReal} {x v : E
     hv_lim
 
 /-- Set of limiting-critical points `{x | 0 ∈ innerLimitingSubdiff f x}` of `f : E → EReal`. -/
+@[nolint defsWithUnderscore]
 def criticalSet (f : E → EReal) : Set E :=
   {x | (0 : E) ∈ VariationalAnalysis.innerLimitingSubdiff f x}
 theorem criticalSet_def (f : E → EReal) :
@@ -362,6 +330,7 @@ end SubdiffHilbert
 /-! ### Section 2.2: The Kurdyka–Łojasiewicz property (`Definition 2.2`) -/
 
 /-- Strict level slice `[η₁ < f < η₂] := {x | η₁ < f x ∧ f x < η₂}` of `f : E → EReal`. -/
+@[nolint defsWithUnderscore]
 def erealSlice {E : Type*} (f : E → EReal) (η₁ η₂ : EReal) : Set E := {x | η₁ < f x ∧ f x < η₂}
 theorem erealSlice_def {E : Type*} (f : E → EReal) (η₁ η₂ : EReal) :
     erealSlice f η₁ η₂ = {x | η₁ < f x ∧ f x < η₂} := by rfl
@@ -378,6 +347,7 @@ section KLDefs
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 /-- Pointwise Kurdyka–Łojasiewicz property of `f : E → EReal` at `xStar ∈ effectiveDom f`. -/
+@[nolint defsWithUnderscore]
 def HasKLPropertyAt (f : E → EReal) (xStar : E) : Prop :=
   f xStar ≠ ⊥ ∧ xStar ∈ effectiveDom f ∧
     ∃ η : EReal, 0 < η ∧ ∃ U ∈ 𝓝 xStar, ∃ φ : ℝ → ℝ,
@@ -428,6 +398,7 @@ theorem forall_norm_innerLimitingSubdiff_iff_infDist {f : E → EReal} {x : E} {
   simpa [dist_zero_left] using Metric.infDist_le_dist_of_mem (x := (0 : E)) hv
 
 /-- Proper lower semicontinuous functional satisfying `HasKLPropertyAt` on `effectiveDom f`. -/
+@[nolint defsWithUnderscore]
 def IsKLFunction (f : E → EReal) : Prop :=
   VariationalAnalysis.IsProperPotential f ∧ LowerSemicontinuous f ∧
     ∀ x ∈ effectiveDom f, HasKLPropertyAt f x
@@ -528,6 +499,7 @@ end KLHilbert
 (`Definition 2.4`, Eq. (2.2)) -/
 
 /-- Extended-real convexity of `f : E → EReal` taking values in `(-∞, +∞]`. -/
+@[nolint defsWithUnderscore]
 def IsConvexEReal {E : Type*} [AddCommGroup E] [Module ℝ E] (f : E → EReal) : Prop :=
   (∀ z, f z ≠ ⊥) ∧ Convex ℝ (effectiveDom f) ∧
     ∀ x ∈ effectiveDom f, ∀ y ∈ effectiveDom f, ∀ α ∈ Set.Icc (0 : ℝ) 1,
@@ -542,6 +514,7 @@ theorem isConvexEReal_def {E : Type*} [AddCommGroup E] [Module ℝ E] (f : E →
         f (α • x + (1 - α) • y) ≤ (α : EReal) * f x + ((1 - α : ℝ) : EReal) * f y := by rfl
 
 /-- Extended-real `θ`-strong convexity: `0 < θ` and `x ↦ f x - (θ / 2) * ‖x‖^2` is convex. -/
+@[nolint defsWithUnderscore]
 def IsStronglyConvexEReal {E : Type*} [SeminormedAddCommGroup E] [NormedSpace ℝ E]
     (θ : ℝ) (f : E → EReal) : Prop :=
   0 < θ ∧ IsConvexEReal (fun x ↦ f x - ((θ / 2 * ‖x‖ ^ 2 : ℝ) : EReal))

@@ -462,8 +462,7 @@ theorem coe_threeHoleWorkspaceHomotopyEquiv_apply {A B C Z : Plane}
     {R_A R_B R_C r_A r_B r_C : ℝ}
     (hH : ThreeHoleHypothesis A B C Z R_A R_B R_C r_A r_B r_C)
     (x : ↥(threeHoleWorkspace A B C R_A R_B R_C r_A r_B r_C)) :
-    (threeHoleWorkspaceHomotopyEquiv hH x : Plane) = x := by
-  rfl
+    (threeHoleWorkspaceHomotopyEquiv hH x : Plane) = x := by rfl
 
 /-! ### Section 4: Path Connectedness and Inductive Mayer–Vietoris Puncturing -/
 

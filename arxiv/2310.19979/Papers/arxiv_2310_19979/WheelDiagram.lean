@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anthony Christiana, Huizheng Guo, Jozef H.
    Przytycki, "Using Fibonacci Numbers and Chebyshev Polynomials to Express Fox Coloring Groups
-   and Alexander-Burau-Fox Modules of Diagrams of Wheel Graphs", arXiv:2310.19979,
+   and Alexander-Burau-Fox Modules of Diagrams of Wheel Graphs", arXiv:2310.19979v2,
    https://arxiv.org/abs/2310.19979. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,8 +26,9 @@ import Mathlib.Tactic.Ring
 
 Formalizes the braid closure presentation `D_n = D(W_n)` of the Tait diagram of the `n`-spoked
 wheel graph `SimpleGraph.wheelGraph n` as the closure of `(σ₁ σ₂⁻¹)^n` in `TauCeti.BraidGroup 3`,
-together with the Fox `n`-coloring group `Col_n(D)`, the universal Fox coloring group `Col(D)`,
-and the reduced Fox coloring groups `Col_n^{red}(D)` and `Col^{red}(D)`.
+together with the Fox `n`-coloring group `Col_n(D)`, the set of diagram arcs `PDArc D`
+(`arcs(D)`), the universal Fox coloring group `Col(D)`, and the reduced Fox coloring groups
+`Col_n^{red}(D)` and `Col^{red}(D)`.
 
 ## Main definitions
 
@@ -37,24 +38,26 @@ and the reduced Fox coloring groups `Col_n^{red}(D)` and `Col^{red}(D)`.
 - `Papers.arxiv_2310_19979.FoxColoringMod`,
   `Papers.arxiv_2310_19979.ReducedFoxColoringGroupMod`: the group `Col_n(D)` of Fox
   `n`-colorings and its quotient `Col_n^{red}(D)` modulo trivial colorings (Definition 1.2).
+- `Papers.arxiv_2310_19979.PDArc`: the arcs `arcs(D)` of a PD-code `D` (Definition 1.3).
 - `Papers.arxiv_2310_19979.FoxColoringGroup`,
   `Papers.arxiv_2310_19979.ReducedFoxColoringGroup`: the universal abelian group `Col(D)` and
   the reduced group `Col(D) / ⟨a_s⟩` (Definitions 1.4–1.5).
 
 ## Source correspondence
 
-- `ArXiv-Cheb-Fib.tex` (`arXiv:2310.19979`):
+- `ArXiv-Cheb-Fib.tex` (`arXiv:2310.19979v2`):
   - Definition 1.1: `wheelBraidWord`, `wheelDiagram`,
     `length_wheelBraidWord_eq_card_edgeFinset_wheelGraph`.
   - Definition 1.2: `FoxColoringMod`, `trivialFoxColoringMod`,
     `ReducedFoxColoringGroupMod`.
+  - Definition 1.3: `PDArc`, `pdArcMk`, `foxColoringArcGenerator`.
   - Definition 1.4: `FoxColoringGroup`, `foxColoringGenerator`,
     `foxColoringLift`.
   - Definition 1.5: `ReducedFoxColoringGroup`,
     `reducedFoxColoringGroupEquivOfBase`, `sumZeroReducedFoxColoringGroup`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2310_19979
 
@@ -63,12 +66,14 @@ open TauCeti TauCeti.BraidGroup TauCeti.PDCode
 /-! ### Wheel Graph Tait Diagrams as Closures of `(σ₁ σ₂⁻¹)^n` -/
 
 /-- The fundamental 2-crossing 3-braid word `σ₁ σ₂⁻¹` (`(0, 1)` followed by `(1, -1)`). -/
+@[expose]
 def wheelStepWord : BraidWord 3 :=
   [(0, 1), (1, -1)]
 
-theorem wheelStepWord_def : wheelStepWord = [(0, 1), (1, -1)] := rfl
+theorem wheelStepWord_def : wheelStepWord = [(0, 1), (1, -1)] := by rfl
 
 /-- The 3-braid word `(σ₁ σ₂⁻¹)^n` of length `2 * n`. -/
+@[expose]
 def wheelBraidWord (n : ℕ) : BraidWord 3 :=
   List.flatten (List.replicate n wheelStepWord)
 
@@ -77,17 +82,18 @@ def wheelBraid (n : ℕ) : BraidGroup 3 :=
   (sigma (0 : Fin 2) * (sigma (1 : Fin 2))⁻¹) ^ n
 
 theorem wheelBraid_def (n : ℕ) :
-    wheelBraid n = (sigma (0 : Fin 2) * (sigma (1 : Fin 2))⁻¹) ^ n := rfl
+    wheelBraid n = (sigma (0 : Fin 2) * (sigma (1 : Fin 2))⁻¹) ^ n := by rfl
 
 /-- The oriented link diagram `D_n = D(W_n)` obtained as the closure of `(σ₁ σ₂⁻¹)^n`. -/
+@[expose]
 def wheelDiagram (n : ℕ) : OrientedPDCode (wheelBraidWord n).length :=
   (wheelBraidWord n).closure
 
 @[simp]
-theorem wheelBraidWord_zero : wheelBraidWord 0 = [] := rfl
+theorem wheelBraidWord_zero : wheelBraidWord 0 = [] := by rfl
 
 theorem wheelBraidWord_succ (n : ℕ) :
-    wheelBraidWord (n + 1) = wheelStepWord ++ wheelBraidWord n := rfl
+    wheelBraidWord (n + 1) = wheelStepWord ++ wheelBraidWord n := by rfl
 
 @[simp]
 theorem length_wheelBraidWord (n : ℕ) : (wheelBraidWord n).length = 2 * n := by
@@ -286,6 +292,7 @@ def foxRelation {m : ℕ} (D : PDCode m) :
           Pi.single (.inl (D.crossing i (slot + 2))) 1
 
 /-- The universal Fox coloring group `Col(D)` of a PD-code `D` (Definition 1.4). -/
+@[expose]
 def FoxColoringGroup {m : ℕ} (D : PDCode m) : Type :=
   (FoxGen D → ℤ) ⧸ Submodule.span ℤ (Set.range (foxRelation D))
 
@@ -302,6 +309,10 @@ def foxColoringMk {m : ℕ} (D : PDCode m) : (FoxGen D → ℤ) →ₗ[ℤ] FoxC
 /-- Generator of `FoxColoringGroup D` corresponding to a half-edge or crossing-free component. -/
 def foxColoringGenerator {m : ℕ} (D : PDCode m) (g : FoxGen D) : FoxColoringGroup D :=
   foxColoringMk D (Pi.single g 1)
+
+theorem foxColoringGenerator_def {m : ℕ} (D : PDCode m) (g : FoxGen D) :
+    foxColoringGenerator D g =
+      (Submodule.span ℤ (Set.range (foxRelation D))).mkQ (Pi.single g 1) := by rfl
 
 theorem span_range_foxColoringGenerator {m : ℕ} (D : PDCode m) :
     Submodule.span ℤ (Set.range (foxColoringGenerator D)) = ⊤ := by
@@ -534,7 +545,7 @@ def addMonoidHomToZModLinear {M : Type*} [AddCommGroup M] [Module ℤ M] (n : �
 @[simp]
 theorem addMonoidHomToZModLinear_apply {M : Type*} [AddCommGroup M] [Module ℤ M] (n : ℕ)
     (φ : M →+ ZMod n) (x : M) :
-    addMonoidHomToZModLinear n φ x = φ x := rfl
+    addMonoidHomToZModLinear n φ x = φ x := by rfl
 
 /-- Forward `ℤ`-linear map from `ReducedFoxColoringGroupMod D n` to
 `ReducedFoxColoringGroup D base →+ ZMod n`. -/
@@ -649,12 +660,61 @@ def reducedFoxColoringGroupModEquivHom {m : ℕ} (D : PDCode m) (n : ℕ) (base 
       rfl
   map_add' := (reducedFoxColoringGroupModToHomLinear D n base).toAddMonoidHom.map_add
 
-/-- The sum-all-generators quotient of Definition 1.5.
-Note: on `D_2 = wheelDiagram 2`, the augmentation of the sum of all generators is `16` (and the
-augmentation of the sum of the `4` distinct arcs is `4`), so this quotient has `4`-torsion and
-is not isomorphic to `Col(D_2) / ⟨a_s⟩ ≃ ℤ / 5ℤ`. -/
-def sumZeroReducedFoxColoringGroup {m : ℕ} (D : PDCode m) : Type :=
-  FoxColoringGroup D ⧸ Submodule.span ℤ {∑ g : FoxGen D, foxColoringGenerator D g}
+/-- One step identifying half-edges belonging to the same diagram arc (Definition 1.3):
+either paired by `D.edgePair` or continuing along an over-strand at a crossing. -/
+inductive ArcStep {m : ℕ} (D : PDCode m) : FoxGen D → FoxGen D → Prop
+  | edgePair (h : Fin (4 * m)) : ArcStep D (.inl h) (.inl (D.edgePair.val h))
+  | over (i : Fin m) (slot : Fin 4) (hs : D.isOver i slot = true) :
+      ArcStep D (.inl (D.crossing i slot)) (.inl (D.crossing i (slot + 2)))
+
+/-- The arcs `arcs(D)` of a PD-code `D` (Definition 1.3): equivalence classes of half-edges
+(under `D.edgePair` and over-strand continuation across crossings) together with crossing-free
+circle components. -/
+@[expose]
+def PDArc {m : ℕ} (D : PDCode m) : Type :=
+  Quotient (Relation.EqvGen.setoid (ArcStep D))
+
+noncomputable instance {m : ℕ} (D : PDCode m) : Fintype (PDArc D) := by
+  classical
+  exact @Quotient.fintype _ _ _ (Classical.decRel _)
+
+/-- Canonical projection from `FoxGen D` to `PDArc D`. -/
+@[expose]
+def pdArcMk {m : ℕ} (D : PDCode m) : FoxGen D → PDArc D :=
+  Quotient.mk (Relation.EqvGen.setoid (ArcStep D))
+
+@[simp]
+theorem pdArcMk_edgePair {m : ℕ} (D : PDCode m) (h : Fin (4 * m)) :
+    pdArcMk D (.inl (D.edgePair.val h)) = pdArcMk D (.inl h) :=
+  (Quotient.sound (Relation.EqvGen.rel _ _ (ArcStep.edgePair h))).symm
+
+theorem pdArcMk_crossing_of_isOver {m : ℕ} (D : PDCode m) (i : Fin m) (slot : Fin 4)
+    (hs : D.isOver i slot = true) :
+    pdArcMk D (.inl (D.crossing i (slot + 2))) = pdArcMk D (.inl (D.crossing i slot)) :=
+  (Quotient.sound (Relation.EqvGen.rel _ _ (ArcStep.over i slot hs))).symm
+
+/-- The generator of `FoxColoringGroup D` indexed by an arc `a : PDArc D`. -/
+def foxColoringArcGenerator {m : ℕ} (D : PDCode m) : PDArc D → FoxColoringGroup D :=
+  Quotient.lift (foxColoringGenerator D) fun _ _ h ↦ by
+    induction h with
+    | rel _ _ hr =>
+      cases hr with
+      | edgePair h => exact (foxColoringGenerator_edgePair D h).symm
+      | over i slot hs => exact (foxColoringGenerator_crossing_of_isOver D i slot hs).symm
+    | refl _ => rfl
+    | symm _ _ _ ih => exact ih.symm
+    | trans _ _ _ _ _ ih1 ih2 => exact ih1.trans ih2
+
+@[simp]
+theorem foxColoringArcGenerator_pdArcMk {m : ℕ} (D : PDCode m) (g : FoxGen D) :
+    foxColoringArcGenerator D (pdArcMk D g) = foxColoringGenerator D g := by rfl
+
+/-- The literal sum-of-all-arcs quotient `Col(D) / ⟨∑_{a ∈ arcs(D)} a⟩` of Definition 1.5.
+Note: on `D_2 = wheelDiagram 2`, there are `4` distinct arcs (`card (PDArc D_2) = 4`), so the
+augmentation of the sum of all arcs is `4`, giving a quotient of order `20` that surjects onto
+`ZMod 4` and is not isomorphic to `Col(D_2) / ⟨a_s⟩ ≃ ℤ / 5ℤ`. -/
+noncomputable abbrev sumZeroReducedFoxColoringGroup {m : ℕ} (D : PDCode m) : Type :=
+  FoxColoringGroup D ⧸ Submodule.span ℤ {∑ a : PDArc D, foxColoringArcGenerator D a}
 
 /-- The augmentation of the sum of all `16` half-edge generators of `wheelDiagram 2` is `16`. -/
 theorem foxColoringAugmentation_sum_all_wheelDiagram_two :

@@ -80,7 +80,7 @@ This module formalizes Section IV-B ("The Saturation SQGT Model for $B(n, \le \e
   `minMeasBounded_saturation_le_four_mul_max`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2304_01365
 
@@ -93,7 +93,7 @@ def indexMatrix (n : ℕ) : Fin (Nat.clog 2 n) → Fin n → ℕ :=
 
 @[simp]
 theorem indexMatrix_apply (n : ℕ) (r : Fin (Nat.clog 2 n)) (j : Fin n) :
-    indexMatrix n r j = (j.1 / 2 ^ r.1) % 2 :=
+    indexMatrix n r j = (j.1 / 2 ^ r.1) % 2 := by
   rfl
 
 theorem isBinaryMatrix_indexMatrix (n : ℕ) : IsBinaryMatrix (indexMatrix n) := by
@@ -105,7 +105,7 @@ def allOnesRow (n : ℕ) : Fin 1 → Fin n → ℕ :=
 
 @[simp]
 theorem allOnesRow_apply (n : ℕ) (r : Fin 1) (j : Fin n) :
-    allOnesRow n r j = 1 :=
+    allOnesRow n r j = 1 := by
   rfl
 
 theorem isBinaryMatrix_allOnesRow (n : ℕ) : IsBinaryMatrix (allOnesRow n) :=
@@ -117,7 +117,7 @@ def integerCodeMatrix (n : ℕ) : Fin (Nat.clog 2 n + 1) → Fin n → ℕ :=
   vcat (indexMatrix n) (allOnesRow n)
 
 theorem integerCodeMatrix_def (n : ℕ) :
-    integerCodeMatrix n = vcat (indexMatrix n) (allOnesRow n) :=
+    integerCodeMatrix n = vcat (indexMatrix n) (allOnesRow n) := by
   rfl
 
 theorem isBinaryMatrix_integerCodeMatrix (n : ℕ) : IsBinaryMatrix (integerCodeMatrix n) :=
@@ -176,7 +176,7 @@ theorem measDot_toVec {n : ℕ} (m : Fin n → ℕ) (b : Burst n) :
     measDot m b.toVec = ∑ j : Fin n with b.head ≤ j.1 ∧ j.1 ≤ b.tail, m j := by
   rw [measDot_def, Finset.sum_filter]
   refine Finset.sum_congr rfl fun j _ ↦ ?_
-  simp only [Burst.toVec_apply]; split_ifs <;> ring
+  simp only [b.toVec_apply]; split_ifs <;> ring
 
 /-- The number of active indices $j \in \text{Fin } n$ in a burst $\mathbf{b}$ is
 $\ell_{\mathbf{b}}$. -/
@@ -563,7 +563,7 @@ def cyclicBlockMatrix (n ℓ s : ℕ) : Fin ((2 * ℓ + s - 1) / s) → Fin n �
 @[simp]
 theorem cyclicBlockMatrix_apply (n ℓ s : ℕ) (r : Fin ((2 * ℓ + s - 1) / s)) (j : Fin n) :
     cyclicBlockMatrix n ℓ s r j =
-      if (j.1 / s) % ((2 * ℓ + s - 1) / s) = r.1 then 1 else 0 :=
+      if (j.1 / s) % ((2 * ℓ + s - 1) / s) = r.1 then 1 else 0 := by
   rfl
 
 theorem isBinaryMatrix_cyclicBlockMatrix (n ℓ s : ℕ) :
@@ -1254,5 +1254,8 @@ theorem minMeasBounded_saturation_le_four_mul_max
       4 * max (Nat.clog 2 n) ((ℓ + s - 1) / s) :=
   (minMeasBounded_saturation_le_of_lt hs hsl hℓn).trans
     (colbournSaturationMatrix_rows_le_four_mul_max hs hsl hℓn)
+
+attribute [nolint defsWithUnderscore] indexMatrix allOnesRow integerCodeMatrix
+  colbournPhase1Matrix cyclicBlockMatrix colbournSaturationMatrix
 
 end Papers.arxiv_2304_01365

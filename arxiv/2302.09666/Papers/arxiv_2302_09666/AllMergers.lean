@@ -15,7 +15,7 @@ public import Papers.arxiv_2302_09666.RefluenceAlgorithm
 /-!
 # Special Conflict Classification and Four-Pass All-Mergers Algorithm
 
-Formalization of Section 6 (`\label{sec:all-mergers}`, lines 1921–2017) of `arXiv:2302.09666v1`:
+Formalization of Section 6 (`synchronizing-v2.tex`, lines 1921–2017) of `arXiv:2302.09666v1`:
 the four special conflict classes on jointly refluent canonical sets, the four-pass
 nondeterministic merger-generation algorithm, and its soundness and
 completeness equivalence with `IsMerger`, proved under standard Lean axioms.
@@ -33,9 +33,9 @@ completeness equivalence with `IsMerger`, proved under standard Lean axioms.
 
 ## Source correspondence
 
-* `\label{sec:all-mergers}` (Section 6, lines 1927–1941): `HasType1Conflict`–`HasType4Conflict`,
+* Section 6 (lines 1927–1941): `HasType1Conflict`–`HasType4Conflict`,
   `exists_specialConflict_of_not_isConflictFree_biUnion`.
-* `\label{alg:xxx}` (Section 6, Algorithm 7, lines 1942–2017): `Pass1Step`–`Pass4Step`,
+* Section 6, Algorithm 7 (lines 1942–2017): `Pass1Step`–`Pass4Step`,
   `Pass1Rel`–`Pass4Rel`, `AlgAllMergers`, `isMerger_of_algAllMergers`, `algAllMergers_of_isMerger`,
   `algAllMergers_iff_isMerger`.
 

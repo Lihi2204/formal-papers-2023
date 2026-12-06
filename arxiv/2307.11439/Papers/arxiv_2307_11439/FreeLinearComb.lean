@@ -17,8 +17,8 @@ import Mathlib.Tactic.Ring
 # Linear Combinations Within a Right $\mathfrak{S}_{k,k}$-Coset
 
 Linear combinations of tensor flattenings within a single right $\mathfrak{S}_{k,k}$-coset and
-the exact $\mathfrak{S}_k$-freeness characterization of Lemma `\label{lem:free-with-coeff-SN}`
-(`\eqref{ConditionLinearComb}`).
+the exact $\mathfrak{S}_k$-freeness characterization of Lemma 2.21
+(Eq. (2.13)).
 
 ## Main declarations
 
@@ -32,19 +32,19 @@ the exact $\mathfrak{S}_k$-freeness characterization of Lemma `\label{lem:free-w
   `condExp_limitLinearComb_same_bool_eq_zero`, `condExp_limitLinearComb_off_diag_eq_zero`:
   exact $\mathfrak{S}_k$-covariance formulas.
 - `isSkFree_linearComb_of_forall`, `isSkFree_pair_linearComb_iff`: general and pairwise
-  $\mathfrak{S}_k$-freeness criteria (`\label{lem:free-with-coeff-SN}`, item 1).
+  $\mathfrak{S}_k$-freeness criteria (Lemma 2.21, item 1).
 
 ## Source correspondence
 
 Formalizes the definitions, $\mathfrak{S}_k$-circularity, convergence, and $\mathfrak{S}_k$-freeness
-characterization of Lemma `\label{lem:free-with-coeff-SN}` (`\eqref{ConditionLinearComb}`) of
+characterization of Lemma 2.21 (Eq. (2.13)) of
 `arXiv:2307.11439v1`. The scalar-circularity counterexample and two-sided shift repairs appear in
 `Papers.arxiv_2307_11439.FreeLinearCombRepairs`.
 
 ## Formalization Notes
 
 See `Papers.arxiv_2307_11439.FreeLinearCombRepairs` for the standard-Lean-axioms refutation of
-the scalar circularity claim in `\label{lem:free-with-coeff-SN}` without right-shift vanishing.
+the scalar circularity claim in Lemma 2.21 without right-shift vanishing.
 -/
 
 public section
@@ -486,7 +486,7 @@ theorem isSkFree_linearComb_of_forall
   exact condExp_limitLinearComb_off_diag_eq_zero hk hM hc' σ (a i₁) (a i₂)
     (hoff hij) ε₁ ε₂ b
 
-/-- Lemma `\label{lem:free-with-coeff-SN}` (item 1, `\eqref{ConditionLinearComb}`): for $c' = 0$,
+/-- Lemma 2.21 (item 1, Eq. (2.13)): for $c' = 0$,
 two linear combinations within the same right $\mathfrak{S}_{k,k}$-coset are $\mathfrak{S}_k$-free
 if and only if their shifted cross-convolutions vanish identically. -/
 theorem isSkFree_pair_linearComb_iff

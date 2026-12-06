@@ -11,10 +11,10 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2306_07614.BregmanGenerators
 public import Papers.arxiv_2306_07614.Convergence
 public import Papers.arxiv_2306_07614.SignalRecovery
 
+import Papers.arxiv_2306_07614.BregmanGenerators
 import PaperLib.Optimization.FirstOrder.BregmanProximal
 import Mathlib.Analysis.Calculus.ContDiff.Basic
 import Mathlib.Analysis.InnerProductSpace.Calculus
@@ -421,10 +421,10 @@ theorem exists_signalRecovery_tiBPALM_converges {n m : ℕ}
         (twoBlockMk x₀ y₀) (twoBlockMk x₀ y₀) (fun k ↦ twoBlockMk (x k) (y k)) ∧
       (∃ bH : ℝ, SatisfiesH2 H bH
         (twoBlockMk x₀ y₀) (twoBlockMk x₀ y₀) (fun k ↦ twoBlockMk (x k) (y k))) ∧
-      (∀ zTilde ∈ TauCeti.omegaLimitSet (fun k ↦ twoBlockMk (x k) (y k)),
+      (∀ zTilde ∈ PaperLib.Optimization.omegaLimitSet (fun k ↦ twoBlockMk (x k) (y k)),
         SatisfiesH3 H (threeStepMk zTilde zTilde zTilde)
           (twoBlockMk x₀ y₀) (twoBlockMk x₀ y₀) (fun k ↦ twoBlockMk (x k) (y k))) ∧
-      zStar ∈ TauCeti.omegaLimitSet (fun k ↦ twoBlockMk (x k) (y k)) ∧
+      zStar ∈ PaperLib.Optimization.omegaLimitSet (fun k ↦ twoBlockMk (x k) (y k)) ∧
       Summable (fun k : ℕ ↦ ‖twoBlockMk (x (k + 1)) (y (k + 1)) - twoBlockMk (x k) (y k)‖) ∧
       Tendsto (fun k : ℕ ↦ twoBlockMk (x k) (y k)) atTop (𝓝 zStar) ∧
       threeStepMk zStar zStar zStar ∈ criticalSet H ∧

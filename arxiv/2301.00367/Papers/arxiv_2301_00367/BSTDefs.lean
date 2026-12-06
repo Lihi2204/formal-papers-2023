@@ -474,6 +474,10 @@ lemma e_pair (e : ZFSet.{u} ↪ₑ[Language.set] M) (a b : ZFSet.{u}) :
 def pairMemM (e : ZFSet.{u} ↪ₑ[Language.set] M) (a b f : M) : Prop :=
   memM (pairM e a b) f
 
+/-- Definitional unfolding of `pairMemM`. -/
+lemma pairMemM_def (e : ZFSet.{u} ↪ₑ[Language.set] M) (a b f : M) :
+    pairMemM e a b f = memM (pairM e a b) f := by rfl
+
 /-- First-order formula asserting `⟨a, b⟩ ∈ f`. -/
 def pairMemSetFormula {α : Type*} {n : ℕ}
     (a b f : Language.set.Term (α ⊕ Fin n)) : Language.set.BoundedFormula α n :=
@@ -910,5 +914,339 @@ theorem monad_continuity_iff (U : Ultrafilter I) (f : X → X) (a : X) :
     exact (hmem (f a) (x.map f)).mpr (h x ((hmem a x).mp hx))
 
 end MonadContinuity
+
+section MonadContinuityBST
+
+variable {M : Type w} [Language.set.Structure M]
+
+/-- Standard `(1 / n)`-entourage relation `{(x, y) ∈ A × A | dist x y < 1 / n}` in `ZFSet.{u}`
+for a standard metric space `(A : ZFSet.{u})`. -/
+noncomputable def metricEntourageZF (A : ZFSet.{u}) [MetricSpace A] (n : ℕ) : ZFSet.{u} :=
+  (ZFSet.prod A A).sep fun p ↦
+    ∃ x y : A, p = ZFSet.pair x.1 y.1 ∧ dist x y < 1 / (n : ℝ)
+
+@[simp]
+lemma pair_mem_metricEntourageZF_iff {A : ZFSet.{u}} [MetricSpace A] {n : ℕ} {x y : A} :
+    ZFSet.pair x.1 y.1 ∈ metricEntourageZF A n ↔ dist x y < 1 / (n : ℝ) := by
+  simp only [metricEntourageZF, ZFSet.mem_sep, ZFSet.pair_mem_prod, x.2, y.2, and_self,
+    true_and]
+  constructor
+  · rintro ⟨x', y', hpair, hdist⟩
+    obtain ⟨hx, hy⟩ := ZFSet.pair_inj.mp hpair
+    have hx' : x' = x := Subtype.ext hx.symm
+    have hy' : y' = y := Subtype.ext hy.symm
+    simpa [hx', hy'] using hdist
+  · intro hdist
+    exact ⟨x, y, rfl, hdist⟩
+
+/-- Internal infinitesimal-closeness predicate `d(x, y) ≃ 0` in a standard metric space
+`(A : ZFSet.{u})` inside a `BST` extension `e : ZFSet.{u} ↪ₑ[Language.set] M`. -/
+def infCloseBST (e : ZFSet.{u} ↪ₑ[Language.set] M) (A : ZFSet.{u}) [MetricSpace A]
+    (x y : M) : Prop :=
+  memM x (e A) ∧ memM y (e A) ∧
+    ∀ n : ℕ, 0 < n → pairMemM e x y (e (metricEntourageZF A n))
+
+/-- Logical equivalence unfolding `infCloseBST`. -/
+theorem infCloseBST_iff (e : ZFSet.{u} ↪ₑ[Language.set] M) (A : ZFSet.{u}) [MetricSpace A]
+    (x y : M) :
+    infCloseBST e A x y ↔
+      memM x (e A) ∧ memM y (e A) ∧
+        ∀ n : ℕ, 0 < n → pairMemM e x y (e (metricEntourageZF A n)) := by
+  rfl
+
+/-- External monad $\mathbb{M}(a) = \{x \in A \mid d(x, a) \simeq 0\}$ of a standard point
+`a : A` inside `e : ZFSet.{u} ↪ₑ[Language.set] M`. -/
+def monadBST (e : ZFSet.{u} ↪ₑ[Language.set] M) (A : ZFSet.{u}) [MetricSpace A]
+    (a : A) : Set M :=
+  { x : M | infCloseBST e A x (e a.1) }
+
+/-- Internal application of a standard function `f : A → A` to an internal point `x : M`. -/
+noncomputable def internalApp (e : ZFSet.{u} ↪ₑ[Language.set] M) (A : ZFSet.{u})
+    (f : A → A) (x : M) : M :=
+  appM e (e (zfFun A (fun a ↦ (f a).1))) x
+
+/-- Definitional unfolding of `internalApp`. -/
+theorem internalApp_def (e : ZFSet.{u} ↪ₑ[Language.set] M) (A : ZFSet.{u})
+    (f : A → A) (x : M) :
+    internalApp e A f x = appM e (e (zfFun A (fun a ↦ (f a).1))) x := by
+  rfl
+
+/-- Applying `internalApp e A f` to a standard point `e a.1` returns `e (f a).1`. -/
+@[simp]
+theorem internalApp_std (e : ZFSet.{u} ↪ₑ[Language.set] M) (A : ZFSet.{u})
+    (f : A → A) (a : A) :
+    internalApp e A f (e a.1) = e (f a).1 := by
+  rw [internalApp_def, ← evalAt_def, evalAt_std]
+
+@[simp]
+lemma mem_monadBST_iff (e : ZFSet.{u} ↪ₑ[Language.set] M) (A : ZFSet.{u}) [MetricSpace A]
+    (a : A) (x : M) :
+    x ∈ monadBST e A a ↔ infCloseBST e A x (e a.1) := by
+  rfl
+
+/-- **Example 2.1 (`classuse`, `BST` formulation)**: For a standard metric space `A : ZFSet.{u}`,
+standard `f : A → A`, and standard `a : A` in a `BST` extension `e`, the external monad
+inclusion `f[M(a)] ⊆ M(f(a))` is equivalent to `∀ x, d(x, a) ≃ 0 → d(f(x), f(a)) ≃ 0`. -/
+theorem monad_continuity_bst_iff (e : ZFSet.{u} ↪ₑ[Language.set] M)
+    (A : ZFSet.{u}) [MetricSpace A] (f : A → A) (a : A) :
+    (internalApp e A f) '' monadBST e A a ⊆ monadBST e A (f a) ↔
+      ∀ x : M, infCloseBST e A x (e a.1) →
+        infCloseBST e A (internalApp e A f x) (e (f a).1) := by
+  constructor
+  · intro h x hx
+    exact h ⟨x, hx, rfl⟩
+  · rintro h _ ⟨x, hx, rfl⟩
+    exact h x hx
+
+private lemma memM_internalApp (e : ZFSet.{u} ↪ₑ[Language.set] M) (A : ZFSet.{u})
+    (f : A → A) {x : M} (hx : memM x (e A)) :
+    memM (internalApp e A f x) (e A) := by
+  let graph : ZFSet.{u} := zfFun A (fun a ↦ (f a).1)
+  let φ : Language.set.Formula (Fin 2) :=
+    ((Term.var (Sum.inr (0 : Fin 1))).bdMem (Term.var (Sum.inl 0)) |>.imp
+      ((pairMemSetFormula (Term.var (Sum.inr (0 : Fin 2))) (Term.var (Sum.inr (1 : Fin 2)))
+          (Term.var (Sum.inl 1))).imp
+        ((Term.var (Sum.inr (1 : Fin 2))).bdMem (Term.var (Sum.inl 0)))).all).all
+  have hzf : φ.Realize ![A, graph] := by
+    simp only [Formula.Realize, φ, BoundedFormula.realize_all, BoundedFormula.realize_imp,
+      Term.realize_bdMem, realize_pairMemSetFormula_zfSet, Term.realize_var, Sum.elim_inl,
+      Sum.elim_inr, ZFSet.relMap_memSymb]
+    intro u hu y hy
+    have huA : u ∈ A := by simpa [Fin.snoc] using hu
+    have hy' : ZFSet.pair u y ∈ graph := by simpa [Fin.snoc] using hy
+    obtain ⟨_, hfu⟩ := pair_mem_zfFun_iff.mp hy'
+    simp [Fin.snoc, ← hfu]
+  have hM := (e.map_formula φ ![A, graph]).mpr hzf
+  simp only [Formula.Realize, φ, BoundedFormula.realize_all, BoundedFormula.realize_imp,
+    Term.realize_bdMem, realize_pairMemSetFormula e, Term.realize_var, Sum.elim_inl,
+    Sum.elim_inr, Function.comp_apply] at hM
+  have hpair : pairMemM e x (internalApp e A f x) (e graph) :=
+    pairMemM_appM e ((isFuncM_e_zfFun e A (fun a ↦ (f a).1)).2 x hx).exists
+  have hres := hM x (by simpa [Fin.snoc] using memM_iff.mp hx) (internalApp e A f x)
+    (by simpa [Fin.snoc] using hpair)
+  simpa [Fin.snoc, memM_iff] using hres
+
+private lemma infCloseBST_continuousAt_aux (e : ZFSet.{u} ↪ₑ[Language.set] M)
+    (A : ZFSet.{u}) [MetricSpace A] (f : A → A) (a : A) {m n : ℕ}
+    (hcont : ∀ b : A, dist b a < 1 / (m : ℝ) → dist (f b) (f a) < 1 / (n : ℝ))
+    {x : M} (hxA : memM x (e A)) (hxm : pairMemM e x (e a.1) (e (metricEntourageZF A m))) :
+    pairMemM e (internalApp e A f x) (e (f a).1) (e (metricEntourageZF A n)) := by
+  let graph : ZFSet.{u} := zfFun A (fun c ↦ (f c).1)
+  let Em : ZFSet.{u} := metricEntourageZF A m
+  let En : ZFSet.{u} := metricEntourageZF A n
+  let φ : Language.set.Formula (Fin 6) :=
+    ((Term.var (Sum.inr (0 : Fin 1))).bdMem (Term.var (Sum.inl 0)) |>.imp
+      ((pairMemSetFormula (Term.var (Sum.inr (0 : Fin 1))) (Term.var (Sum.inl 1))
+          (Term.var (Sum.inl 2))).imp
+        ((pairMemSetFormula (Term.var (Sum.inr (0 : Fin 2))) (Term.var (Sum.inr (1 : Fin 2)))
+            (Term.var (Sum.inl 3))).imp
+          (pairMemSetFormula (Term.var (Sum.inr (1 : Fin 2))) (Term.var (Sum.inl 4))
+            (Term.var (Sum.inl 5)))).all)).all
+  have hzf : φ.Realize ![A, a.1, Em, graph, (f a).1, En] := by
+    simp only [Formula.Realize, φ, BoundedFormula.realize_all, BoundedFormula.realize_imp,
+      Term.realize_bdMem, realize_pairMemSetFormula_zfSet, Term.realize_var, Sum.elim_inl,
+      Sum.elim_inr, ZFSet.relMap_memSymb]
+    intro u hu hum y hy
+    have huA : u ∈ A := by simpa [Fin.snoc] using hu
+    have hum' : ZFSet.pair u a.1 ∈ Em := by simpa [Fin.snoc] using hum
+    have hy' : ZFSet.pair u y ∈ graph := by simpa [Fin.snoc] using hy
+    obtain ⟨_, hfu⟩ := pair_mem_zfFun_iff.mp hy'
+    have hd_m : dist (⟨u, huA⟩ : A) a < 1 / (m : ℝ) :=
+      pair_mem_metricEntourageZF_iff.mp hum'
+    have hd_n : dist (f ⟨u, huA⟩) (f a) < 1 / (n : ℝ) := hcont ⟨u, huA⟩ hd_m
+    simpa [Fin.snoc, En, ← hfu] using pair_mem_metricEntourageZF_iff.mpr hd_n
+  have hM := (e.map_formula φ ![A, a.1, Em, graph, (f a).1, En]).mpr hzf
+  simp only [Formula.Realize, φ, BoundedFormula.realize_all, BoundedFormula.realize_imp,
+    Term.realize_bdMem, realize_pairMemSetFormula e, Term.realize_var, Sum.elim_inl,
+    Sum.elim_inr, Function.comp_apply] at hM
+  have hpair : pairMemM e x (internalApp e A f x) (e graph) :=
+    pairMemM_appM e ((isFuncM_e_zfFun e A (fun c ↦ (f c).1)).2 x hxA).exists
+  have hres := hM x (by simpa [Fin.snoc] using memM_iff.mp hxA)
+    (by simpa [Fin.snoc] using hxm) (internalApp e A f x) (by simpa [Fin.snoc] using hpair)
+  simpa [Fin.snoc] using hres
+
+private lemma mem_omega_iff_nat {x : ZFSet.{u}} :
+    x ∈ ZFSet.omega.{u} ↔ ∃ n : ℕ, x = (n : Ordinal.{u}).toZFSet := by
+  rw [ZFSet.omega_eq_toZFSet_omega0, Ordinal.mem_toZFSet_iff]
+  constructor
+  · rintro ⟨α, hα, rfl⟩
+    obtain ⟨n, rfl⟩ := Ordinal.lt_omega0.mp hα
+    exact ⟨n, rfl⟩
+  · rintro ⟨n, rfl⟩
+    exact ⟨n, Ordinal.lt_omega0.mpr ⟨n, rfl⟩, rfl⟩
+
+private noncomputable def omegaToNat (m : ↥ZFSet.omega.{u}) : ℕ :=
+  Classical.choose (p := fun n : ℕ ↦ m.1 = (n : Ordinal.{u}).toZFSet) (mem_omega_iff_nat.mp m.2)
+
+private lemma omegaToNat_spec (m : ↥ZFSet.omega.{u}) :
+    m.1 = (omegaToNat m : Ordinal.{u}).toZFSet :=
+  Classical.choose_spec (p := fun n : ℕ ↦ m.1 = (n : Ordinal.{u}).toZFSet)
+    (mem_omega_iff_nat.mp m.2)
+
+/-- **Example 2.1 (`classuse`, equivalence with standard continuity)**: In any `BST` extension
+`e : ZFSet.{u} ↪ₑ[Language.set] M`, a standard function `f : A → A` on a standard metric space
+`A : ZFSet.{u}` is continuous at `a : A` if and only if `f[M(a)] ⊆ M(f(a))` inside `M`. -/
+theorem continuousAt_iff_monad_continuity_bst (e : ZFSet.{u} ↪ₑ[Language.set] M)
+    [IsBSTExtension e] (A : ZFSet.{u}) [MetricSpace A] (f : A → A) (a : A) :
+    ContinuousAt f a ↔
+      (internalApp e A f) '' monadBST e A a ⊆ monadBST e A (f a) := by
+  rw [monad_continuity_bst_iff]
+  constructor
+  · intro hcont x ⟨hxA, _, hxm⟩
+    refine ⟨memM_internalApp e A f hxA, by simp [(f a).2], fun n hn ↦ ?_⟩
+    rw [Metric.continuousAt_iff] at hcont
+    obtain ⟨δ, hδpos, hδ⟩ := hcont (1 / (n : ℝ)) (one_div_pos.mpr (Nat.cast_pos.mpr hn))
+    obtain ⟨m, hm⟩ := exists_nat_one_div_lt hδpos
+    have hm' : 1 / ((m + 1 : ℕ) : ℝ) < δ := by
+      simpa [Nat.cast_add, Nat.cast_one] using hm
+    exact infCloseBST_continuousAt_aux e A f a
+      (fun b hb ↦ hδ (hb.trans hm')) hxA (hxm (m + 1) (Nat.succ_pos m))
+  · intro hmon
+    rw [Metric.continuousAt_iff]
+    by_contra! hnot
+    obtain ⟨ε, hεpos, hno⟩ := hnot
+    obtain ⟨n, hn⟩ := exists_nat_one_div_lt hεpos
+    let entRel : ZFSet.{u} :=
+      (ZFSet.prod ZFSet.omega.{u} A).sep fun p ↦
+        ∃ (k : ℕ) (b : A), p = ZFSet.pair (k : Ordinal.{u}).toZFSet b.1 ∧
+          dist b a < 1 / ((k : ℝ) + 1)
+    let badSet : ZFSet.{u} :=
+      A.sep fun b ↦ ∃ hb : b ∈ A, 1 / ((n : ℝ) + 1) ≤ dist (f ⟨b, hb⟩) (f a)
+    have hpair_entRel : ∀ (k : ℕ) (b : A),
+        ZFSet.pair (k : Ordinal.{u}).toZFSet b.1 ∈ entRel ↔
+          dist b a < 1 / ((k : ℝ) + 1) := by
+      intro k b
+      have hk_mem : (k : Ordinal.{u}).toZFSet ∈ ZFSet.omega.{u} :=
+        mem_omega_iff_nat.mpr ⟨k, rfl⟩
+      simp only [entRel, ZFSet.mem_sep, ZFSet.pair_mem_prod, hk_mem, b.2, and_self, true_and]
+      constructor
+      · rintro ⟨k', b', hpair, hdist⟩
+        obtain ⟨hk', hb'⟩ := ZFSet.pair_inj.mp hpair
+        have hk_eq : k' = k :=
+          Nat.cast_injective (Ordinal.toZFSet_injective (by simpa using hk'.symm))
+        have hb_eq : b' = b := Subtype.ext hb'.symm
+        simpa [hk_eq, hb_eq] using hdist
+      · intro hdist
+        exact ⟨k, b, rfl, hdist⟩
+    let φ : Language.set.Formula (Fin 2 ⊕ Fin 2) :=
+      (Term.var (Sum.inl (Sum.inr 1))).bdMem (Term.var (Sum.inl (Sum.inl 0))) ⊓
+        pairMemSetFormula (Term.var (Sum.inl (Sum.inr 0)))
+          (Term.var (Sum.inl (Sum.inr 1))) (Term.var (Sum.inl (Sum.inl 1)))
+    have hfin : ∀ s : Finset ZFSet.omega.{u},
+        ∃ y : M, ∀ m ∈ s, φ.Realize (Sum.elim ![e badSet, e entRel] ![e m.1, y]) := by
+      intro s
+      let K : ℕ := s.sup omegaToNat
+      obtain ⟨b, hb1, hb2⟩ := hno (1 / ((K : ℝ) + 1)) (one_div_pos.mpr (by positivity))
+      refine ⟨e b.1, fun m hm ↦ ?_⟩
+      have hm_nat : m.1 = (omegaToNat m : Ordinal.{u}).toZFSet := omegaToNat_spec m
+      have hkm : omegaToNat m ≤ K := Finset.le_sup (f := omegaToNat) hm
+      have hdiv : 1 / ((K : ℝ) + 1) ≤ 1 / ((omegaToNat m : ℝ) + 1) :=
+        one_div_le_one_div_of_le (by positivity) (by exact_mod_cast Nat.succ_le_succ hkm)
+      have hb_bad : b.1 ∈ badSet :=
+        ZFSet.mem_sep.mpr ⟨b.2, b.2, (hn.le.trans hb2)⟩
+      have hb_ent : ZFSet.pair m.1 b.1 ∈ entRel := by
+        rw [hm_nat]
+        exact (hpair_entRel _ b).mpr (hb1.trans_le hdiv)
+      simp only [Formula.Realize, φ, BoundedFormula.realize_inf, Term.realize_bdMem,
+        realize_pairMemSetFormula e, Term.realize_var, Sum.elim_inl, Sum.elim_inr,
+        Matrix.cons_val_zero, Matrix.cons_val_one]
+      refine ⟨?_, ?_⟩
+      · simpa [memM_iff] using (memM_e_iff e).mpr hb_bad
+      · rw [pairMemM, ← e_pair, memM_e_iff]
+        exact hb_ent
+    obtain ⟨x, hx⟩ := (IsBSTExtension.bounded_idealization φ ![e badSet, e entRel]
+      ZFSet.omega.{u}).mp hfin
+    have hx_bad : memM x (e badSet) := by
+      have h0 := hx ⟨∅, mem_omega_iff_nat.mpr ⟨0, by simp⟩⟩
+      simp only [Formula.Realize, φ, BoundedFormula.realize_inf, Term.realize_bdMem,
+        Term.realize_var, Sum.elim_inl, Sum.elim_inr, Matrix.cons_val_zero,
+        Matrix.cons_val_one] at h0
+      exact memM_iff.mpr h0.1
+    have hxA : memM x (e A) := by
+      let ψ : Language.set.Formula (Fin 2) :=
+        ((Term.var (Sum.inr 0)).bdMem (Term.var (Sum.inl 0)) |>.imp
+          ((Term.var (Sum.inr 0)).bdMem (Term.var (Sum.inl 1)))).all
+      have hzf : ψ.Realize ![badSet, A] := by
+        simp only [Formula.Realize, ψ, BoundedFormula.realize_all, BoundedFormula.realize_imp,
+          Term.realize_bdMem, Term.realize_var, Sum.elim_inl, Sum.elim_inr, ZFSet.relMap_memSymb]
+        intro u hu
+        have hu' : u ∈ badSet := by simpa [Fin.snoc] using hu
+        simpa [Fin.snoc] using (ZFSet.mem_sep.mp hu').1
+      have hM := (e.map_formula ψ ![badSet, A]).mpr hzf
+      simp only [Formula.Realize, ψ, BoundedFormula.realize_all, BoundedFormula.realize_imp,
+        Term.realize_bdMem, Term.realize_var, Sum.elim_inl, Sum.elim_inr,
+        Function.comp_apply] at hM
+      simpa [Fin.snoc, memM_iff] using hM x (by simpa [Fin.snoc] using memM_iff.mp hx_bad)
+    have hx_monad : infCloseBST e A x (e a.1) := by
+      refine ⟨hxA, (memM_e_iff e).mpr a.2, fun k hk ↦ ?_⟩
+      let km : ZFSet.omega.{u} :=
+        ⟨((k - 1 : ℕ) : Ordinal.{u}).toZFSet, mem_omega_iff_nat.mpr ⟨k - 1, rfl⟩⟩
+      have hkm_ent : pairMemM e (e km.1) x (e entRel) := by
+        have hk0 := hx km
+        simp only [Formula.Realize, φ, BoundedFormula.realize_inf, realize_pairMemSetFormula e,
+          Term.realize_var, Sum.elim_inl, Sum.elim_inr, Matrix.cons_val_zero,
+          Matrix.cons_val_one] at hk0
+        exact hk0.2
+      let ψ : Language.set.Formula (Fin 5) :=
+        ((Term.var (Sum.inr 0)).bdMem (Term.var (Sum.inl 0)) |>.imp
+          ((pairMemSetFormula (Term.var (Sum.inl 1)) (Term.var (Sum.inr 0))
+              (Term.var (Sum.inl 2))).imp
+            (pairMemSetFormula (Term.var (Sum.inr 0)) (Term.var (Sum.inl 3))
+              (Term.var (Sum.inl 4))))).all
+      have hzf : ψ.Realize ![A, km.1, entRel, a.1, metricEntourageZF A k] := by
+        simp only [Formula.Realize, ψ, BoundedFormula.realize_all, BoundedFormula.realize_imp,
+          Term.realize_bdMem, realize_pairMemSetFormula_zfSet, Term.realize_var, Sum.elim_inl,
+          Sum.elim_inr, ZFSet.relMap_memSymb]
+        intro u hu hpair
+        have huA : u ∈ A := by simpa [Fin.snoc] using hu
+        have hp' : ZFSet.pair km.1 u ∈ entRel := by simpa [Fin.snoc] using hpair
+        have hd : dist (⟨u, huA⟩ : A) a < 1 / (((k - 1 : ℕ) : ℝ) + 1) :=
+          (hpair_entRel (k - 1) ⟨u, huA⟩).mp hp'
+        have hk_cast : ((k - 1 : ℕ) : ℝ) + 1 = (k : ℝ) := by
+          have : k - 1 + 1 = k := Nat.sub_add_cancel hk
+          exact_mod_cast this
+        rw [hk_cast] at hd
+        simpa [Fin.snoc] using pair_mem_metricEntourageZF_iff.mpr hd
+      have hM := (e.map_formula ψ ![A, km.1, entRel, a.1, metricEntourageZF A k]).mpr hzf
+      simp only [Formula.Realize, ψ, BoundedFormula.realize_all, BoundedFormula.realize_imp,
+        Term.realize_bdMem, realize_pairMemSetFormula e, Term.realize_var, Sum.elim_inl,
+        Sum.elim_inr, Function.comp_apply] at hM
+      simpa [Fin.snoc] using
+        hM x (by simpa [Fin.snoc] using memM_iff.mp hxA) (by simpa [Fin.snoc] using hkm_ent)
+    have hfa := (hmon x hx_monad).2.2 (n + 1) (Nat.succ_pos n)
+    let graph : ZFSet.{u} := zfFun A (fun c ↦ (f c).1)
+    let ψ : Language.set.Formula (Fin 4) :=
+      ((Term.var (Sum.inr (0 : Fin 1))).bdMem (Term.var (Sum.inl 0)) |>.imp
+        ((pairMemSetFormula (Term.var (Sum.inr (0 : Fin 2))) (Term.var (Sum.inr (1 : Fin 2)))
+            (Term.var (Sum.inl 1))).imp
+          (pairMemSetFormula (Term.var (Sum.inr (1 : Fin 2))) (Term.var (Sum.inl 2))
+            (Term.var (Sum.inl 3))).not).all).all
+    have hzf : ψ.Realize ![badSet, graph, (f a).1, metricEntourageZF A (n + 1)] := by
+      simp only [Formula.Realize, ψ, BoundedFormula.realize_all, BoundedFormula.realize_imp,
+        BoundedFormula.realize_not, Term.realize_bdMem, realize_pairMemSetFormula_zfSet,
+        Term.realize_var, Sum.elim_inl, Sum.elim_inr, ZFSet.relMap_memSymb]
+      intro u hu y hy hmem
+      have hu' : u ∈ badSet := by simpa [Fin.snoc] using hu
+      obtain ⟨huA, huA', hbad_le⟩ := ZFSet.mem_sep.mp hu'
+      have hy' : ZFSet.pair u y ∈ zfFun A (fun c ↦ (f c).1) := by
+        simpa [Fin.snoc, graph] using hy
+      obtain ⟨huA'', hfy⟩ := pair_mem_zfFun_iff.mp hy'
+      have hmem' : ZFSet.pair (f ⟨u, huA''⟩).1 (f a).1 ∈ metricEntourageZF A (n + 1) := by
+        simpa [Fin.snoc, ← hfy] using hmem
+      have hlt : dist (f ⟨u, huA''⟩) (f a) < 1 / ((n + 1 : ℕ) : ℝ) :=
+        pair_mem_metricEntourageZF_iff.mp hmem'
+      have hlt' : dist (f ⟨u, huA'⟩) (f a) < 1 / ((n : ℝ) + 1) := by
+        simpa [Nat.cast_add, Nat.cast_one] using hlt
+      linarith
+    have hM := (e.map_formula ψ ![badSet, graph, (f a).1, metricEntourageZF A (n + 1)]).mpr hzf
+    simp only [Formula.Realize, ψ, BoundedFormula.realize_all, BoundedFormula.realize_imp,
+      BoundedFormula.realize_not, Term.realize_bdMem, realize_pairMemSetFormula e,
+      Term.realize_var, Sum.elim_inl, Sum.elim_inr, Function.comp_apply] at hM
+    have hpair : pairMemM e x (internalApp e A f x) (e graph) :=
+      pairMemM_appM e ((isFuncM_e_zfFun e A (fun c ↦ (f c).1)).2 x hxA).exists
+    exact hM x (by simpa [Fin.snoc] using memM_iff.mp hx_bad) (internalApp e A f x)
+      (by simpa [Fin.snoc] using hpair) (by simpa [Fin.snoc] using hfa)
+
+end MonadContinuityBST
 
 end Papers.arxiv_2301_00367

@@ -44,9 +44,10 @@ Fotopoulos–Karachalios–Koukouloyannis–Kyriazopoulos–Vetas (`arXiv:2312.0
   printed `F₁` is strictly negative for all `t ≥ 0`) and
   `theorem_5_1_est1_missing_h_counterexample` (showing missing lattice-spacing factors `h` break
   the literal bound even with the corrected `F₁`);
-- the repaired Estimate I (`theorem_5_1_estimate_I_repaired` and its `h = k = 1` specialization)
-  and Estimate II (`theorem_5_1_estimate_II_gen` and its `k = 1` specialization), plus a concrete
-  non-vacuity witness `theorem_5_1_nonvacuous`;
+- the repaired Estimate I (`theorem_5_1_estimate_I_repaired`, its `h = k = 1` specialization, and
+  the `u 0 = 0` boundary case `theorem_5_1_estimate_I_of_u0_eq_zero`) and Estimate II
+  (`theorem_5_1_estimate_II_gen` and its `k = 1` specialization), plus a concrete non-vacuity
+  witness `theorem_5_1_nonvacuous`;
 - the spatially averaged distance `avgDist`, its Estimate II corollary, the smallness-regime
   inequalities `proxAlpha_smallness_terms_lt_one`, and the localized averaged distance
   `localAvgDist` with monotonicity bounds.
@@ -1207,6 +1208,38 @@ theorem theorem_5_1_estimate_I_h_one_k_one {N : ℕ} [NeZero N] {γ δ : ℝ}
   have hrep := theorem_5_1_estimate_I_repaired zero_lt_one hγ hδ zero_lt_one hu hφ hu0 hlt ht
   simpa only [mul_one, inv_one, one_mul, Real.one_rpow, Real.sqrt_one] using hrep
 
+/-- Boundary case `u 0 = 0` of Theorem 5.1 Estimate I: since `u(t) = 0` for all `t ≥ 0`,
+`F₁` and `F₂` vanish and the distance bound reduces directly to the Ablowitz–Ladik term. -/
+theorem theorem_5_1_estimate_I_of_u0_eq_zero {N : ℕ} [NeZero N] {k γ δ h : ℝ}
+    (hk : 0 < k) (hγ : 0 < γ) (hδ : δ < 0) (hh : 0 < h)
+    {u φ : ℝ → PerSpace N}
+    (hu : ∀ t ∈ Ici (0 : ℝ), HasDerivWithinAt u (perDNLSVF k γ δ (u t)) (Ici 0) t)
+    (hφ : ∀ t ∈ Ici (0 : ℝ), HasDerivWithinAt φ (perALVF k (φ t)) (Ici 0) t)
+    (hu0 : u 0 = 0) {t : ℝ} (ht : 0 ≤ t) :
+    perL2Norm h (u t - φ t) ≤
+      perL2Norm h (u 0 - φ 0) +
+        2 * k ^ (3 / 2 : ℝ) * Real.sqrt h *
+          (Real.exp (h⁻¹ * alConservedN h k (φ 0)) - 1) ^ (3 / 2 : ℝ) * t := by
+  have hP0 : avgPower (u t) = 0 :=
+    avgPower_eq_zero_of_zero hδ ht (fun s hs ↦ (hu s hs.1).mono fun _ h ↦ h.1) hu0
+  have hut : u t = 0 := norm_eq_zero.mp (sq_eq_zero_iff.mp ((div_eq_zero_iff.mp
+    (by simpa [avgPower_eq_norm_sq_div] using hP0)).resolve_right
+    (Nat.cast_ne_zero.mpr (NeZero.ne N))))
+  have h0_vf : perDNLSVF (N := N) k γ δ 0 = 0 := by
+    ext n; simp [perDNLSVF_apply, perLaplacian_apply, cubicNL_zero]
+  set C : ℝ := 2 * k ^ (3 / 2 : ℝ) * Real.sqrt h *
+    (Real.exp (h⁻¹ * alConservedN h k (φ 0)) - 1) ^ (3 / 2 : ℝ)
+  have hcomp := perL2Norm_diff_le_integral (δ := δ) (u := fun _ : ℝ ↦ (0 : PerSpace N)) (φ := φ)
+    hγ.le hh ht
+    (fun s _ ↦ by simpa [h0_vf] using hasDerivWithinAt_const s (Icc 0 t) (0 : PerSpace N))
+    (fun s hs ↦ (hφ s hs.1).mono fun _ h ↦ h.1) continuousOn_const
+    (fun s hs ↦ by
+      have hn0 : perL2Norm h (0 : PerSpace N) = 0 := by
+        rw [perL2Norm_eq_sqrt_mul_norm hh.le, norm_zero, mul_zero]
+      simpa [hn0, C] using al_cube_bound_of_sol hh hk hφ hs.1)
+  rw [intervalIntegral.integral_const, smul_eq_mul, sub_zero, mul_comm t C] at hcomp
+  simpa [hu0, hut, perL2Norm_def] using hcomp
+
 /-- Linear growth rate `α` from Estimate II (valid for `k = 1` and general `h > 0`). -/
 noncomputable def proxAlpha (γ δ : ℝ) (N : ℕ) [NeZero N] (h : ℝ) (φ₀ : PerSpace N) : ℝ :=
   γ * criticalAmp γ δ * Real.sqrt ((N : ℝ) * h) +
@@ -1328,41 +1361,25 @@ theorem theorem_5_1_nonvacuous :
   have hk : 0 < k := by norm_num [k]
   have hγ : 0 < γ := by norm_num [γ]
   have hδ : δ < 0 := by norm_num [δ]
-  have hu0 : u₀ ≠ 0 := by
-    intro heq
-    have h0 := congr_fun (congr_arg WithLp.ofLp heq) (0 : ZMod 4)
-    simp [u₀] at h0
-  have hφ0 : φ₀ ≠ 0 := by
-    intro heq
-    have h1 := congr_fun (congr_arg WithLp.ofLp heq) (1 : ZMod 4)
-    simp [φ₀] at h1
+  have hu0 : u₀ ≠ 0 := fun h ↦ by
+    simpa [u₀] using congr_fun (congr_arg WithLp.ofLp h) (0 : ZMod 4)
+  have hφ0 : φ₀ ≠ 0 := fun h ↦ by
+    simpa [φ₀] using congr_fun (congr_arg WithLp.ofLp h) (1 : ZMod 4)
   have havg : avgPower u₀ = 1 / 16 := by
-    rw [avgPower_def]
     have hsum : ∑ n : ZMod 4, ‖u₀ n‖ ^ 2 = (1 / 4 : ℝ) := by
-      have h10 : (1 : ZMod 4) ≠ 0 := by decide
-      have h20 : (2 : ZMod 4) ≠ 0 := by decide
-      have h30 : (3 : ZMod 4) ≠ 0 := by decide
-      change ∑ n : Fin 4, ‖u₀ n‖ ^ 2 = (1 / 4 : ℝ)
-      rw [Fin.sum_univ_four]
-      change ‖u₀ (0 : ZMod 4)‖ ^ 2 + ‖u₀ (1 : ZMod 4)‖ ^ 2 +
-          ‖u₀ (2 : ZMod 4)‖ ^ 2 + ‖u₀ (3 : ZMod 4)‖ ^ 2 = 1 / 4
-      simp [u₀, h10, h20, h30]
-      norm_num
-    rw [hsum]
-    norm_num
-  have hcrit : criticalAmp γ δ ^ 2 = 1 / 4 := by
-    rw [criticalAmp_sq hγ hδ]
-    norm_num [γ, δ]
+      rw [Finset.sum_eq_single (0 : ZMod 4) (fun n _ hn ↦ by simp [u₀, hn]) (by simp)]
+      simp [u₀]; norm_num
+    rw [avgPower_def, hsum]; norm_num
+  have hcrit : criticalAmp γ δ ^ 2 = 1 / 4 := by rw [criticalAmp_sq hγ hδ]; norm_num [γ, δ]
   have hlt : avgPower u₀ < criticalAmp γ δ ^ 2 := by linarith
   refine ⟨hh, hk, hγ, hδ, hu0, hφ0, hlt, fun t ht ↦ ?_⟩
   let u : ℝ → PerSpace 4 := fun s ↦ perDNLSFlow (N := 4) k γ δ hγ hδ s u₀
   let φ : ℝ → PerSpace 4 := fun s ↦ perALFlow (N := 4) k hk s φ₀
-  have hII := theorem_5_1_estimate_II_k_one hγ hδ hh
+  simpa [u, φ, perDNLSFlow_zero, perALFlow_zero] using theorem_5_1_estimate_II_k_one hγ hδ hh
     (u := u) (φ := φ)
     (fun s hs ↦ (perDNLSFlow_hasDerivAt k γ δ hγ hδ u₀ hs).hasDerivWithinAt)
     (fun s hs ↦ (perALFlow_hasDerivAt k hk φ₀ hs).hasDerivWithinAt)
     (by simpa [u, perDNLSFlow_zero] using hlt) ht
-  simpa [u, φ, perDNLSFlow_zero, perALFlow_zero] using hII
 
 /-! ### Subsection 5.4: Spatially Averaged Distances and Smallness Regime -/
 
@@ -1387,10 +1404,8 @@ theorem avgDist_le_estimate_II {N : ℕ} [NeZero N] {γ δ h : ℝ}
     avgDist h (u t) (φ t) ≤
       avgDist h (u 0) (φ 0) + (Real.sqrt ((N : ℝ) * h))⁻¹ * proxAlpha γ δ N h (φ 0) * t := by
   rw [avgDist_def, avgDist_def]
-  have hN : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr (NeZero.pos N)
   have hfac : 0 ≤ (Real.sqrt ((N : ℝ) * h))⁻¹ := inv_nonneg.mpr (Real.sqrt_nonneg _)
-  have hII := theorem_5_1_estimate_II_k_one hγ hδ hh hu hφ hlt ht
-  have hmul := mul_le_mul_of_nonneg_left hII hfac
+  have hmul := mul_le_mul_of_nonneg_left (theorem_5_1_estimate_II_k_one hγ hδ hh hu hφ hlt ht) hfac
   linarith
 
 /-- Smallness condition from Section 5.4: when
@@ -1413,34 +1428,24 @@ theorem proxAlpha_smallness_terms_lt_one {N : ℕ} [NeZero N] {γ δ h : ℝ}
     have hT1_nn : 0 ≤ T₁ := by positivity
     have hT1_sq : T₁ ^ 2 < 1 := by
       have heq : T₁ ^ 2 = γ ^ 3 * ((N : ℝ) * h) / (-δ) := by
-        dsimp only [T₁]
-        rw [mul_pow, mul_pow, hA_sq, Real.sq_sqrt hNh.le]
-        have hδne : δ ≠ 0 := hδ.ne
-        field_simp [hδne]
-      rw [heq, div_lt_one (neg_pos.mpr hδ)]
-      exact (lt_div_iff₀ hNh).mp h1_lt
+        dsimp only [T₁]; rw [mul_pow, mul_pow, hA_sq, Real.sq_sqrt hNh.le]; field_simp [hδ.ne]
+      rw [heq, div_lt_one (neg_pos.mpr hδ)]; exact (lt_div_iff₀ hNh).mp h1_lt
     nlinarith [sq_nonneg (1 - T₁)]
   · set T₂ : ℝ :=
       Real.sqrt (δ ^ 2 + 1) * Real.sqrt h * criticalAmp γ δ ^ 3 * (N : ℝ) ^ (3 / 2 : ℝ)
     have hT2_nn : 0 ≤ T₂ := by positivity
     have hT2_sq : T₂ ^ 2 < 1 := by
       have hN3 : ((N : ℝ) ^ (3 / 2 : ℝ)) ^ 2 = (N : ℝ) ^ 3 := by
-        rw [← Real.rpow_natCast _ 2, ← Real.rpow_mul hN.le]
-        norm_num
+        rw [← Real.rpow_natCast _ 2, ← Real.rpow_mul hN.le]; norm_num
       have hA6 : (criticalAmp γ δ ^ 3) ^ 2 = (-γ / δ) ^ 3 := by
         rw [← pow_mul, show 3 * 2 = 2 * 3 by rfl, pow_mul, hA_sq]
       have hden_pos : 0 < (δ ^ 2 + 1) * h * (N : ℝ) ^ 3 := by positivity
-      have hnegδ3 : 0 < -δ ^ 3 := by
-        have : δ ^ 3 < 0 := by nlinarith [sq_pos_of_neg hδ]
-        linarith
+      have hnegδ3 : 0 < -δ ^ 3 := by nlinarith [sq_pos_of_neg hδ]
       have heq : T₂ ^ 2 = γ ^ 3 * ((δ ^ 2 + 1) * h * (N : ℝ) ^ 3) / (-δ ^ 3) := by
         dsimp only [T₂]
-        rw [mul_pow, mul_pow, mul_pow, Real.sq_sqrt (by positivity), Real.sq_sqrt hh.le,
-          hA6, hN3]
-        have hδne : δ ≠ 0 := hδ.ne
-        field_simp [hδne]
-      rw [heq, div_lt_one hnegδ3]
-      exact (lt_div_iff₀ hden_pos).mp h2_lt
+        rw [mul_pow, mul_pow, mul_pow, Real.sq_sqrt (by positivity), Real.sq_sqrt hh.le, hA6, hN3]
+        field_simp [hδ.ne]
+      rw [heq, div_lt_one hnegδ3]; exact (lt_div_iff₀ hden_pos).mp h2_lt
     nlinarith [sq_nonneg (1 - T₂)]
 
 /-- Localized spatially averaged distance `D_{a,r}(S; u, φ)` over a subset `S : Finset (ZMod N)`
@@ -1469,16 +1474,12 @@ for `h > 0` and nonempty `S`, `D_{a,r}(S; u, φ) ≤ √(N / |S|) D_a(u, φ)`. -
 theorem localAvgDist_le_avgDist {N : ℕ} [NeZero N] {h : ℝ} (hh : 0 < h)
     {S : Finset (ZMod N)} (hS : S.Nonempty) (u φ : PerSpace N) :
     localAvgDist h S u φ ≤ Real.sqrt ((N : ℝ) / (S.card : ℝ)) * avgDist h u φ := by
-  have hmono := localAvgDist_le_perL2Norm hh.le S u φ
-  refine hmono.trans_eq ?_
-  rw [avgDist_def, ← mul_assoc]
-  congr 1
+  refine (localAvgDist_le_perL2Norm hh.le S u φ).trans_eq ?_
+  rw [avgDist_def, ← mul_assoc]; congr 1
   have hN : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr (NeZero.pos N)
   have hScard : (0 : ℝ) < (S.card : ℝ) := Nat.cast_pos.mpr hS.card_pos
   rw [Real.sqrt_div hN.le, Real.sqrt_mul hh.le, Real.sqrt_mul hN.le]
-  have hNs : Real.sqrt (N : ℝ) ≠ 0 := (Real.sqrt_pos.mpr hN).ne'
-  have hhs : Real.sqrt h ≠ 0 := (Real.sqrt_pos.mpr hh).ne'
-  have hSs : Real.sqrt (S.card : ℝ) ≠ 0 := (Real.sqrt_pos.mpr hScard).ne'
-  field_simp [hNs, hhs, hSs]
+  field_simp [(Real.sqrt_pos.mpr hN).ne', (Real.sqrt_pos.mpr hh).ne',
+    (Real.sqrt_pos.mpr hScard).ne']
 
 end Papers.arxiv_2312_03683

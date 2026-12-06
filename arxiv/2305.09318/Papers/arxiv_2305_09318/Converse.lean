@@ -16,32 +16,31 @@ public import Papers.arxiv_2305_09318.SupportReduction
 import TauCeti.Probability.ProbabilityMassFunction.Finite
 
 /-!
-# Section V Converse Theorem (Theorem 2), Operational-Informational RDP Equalities (Theorems 3–4),
-# and Section VI Unconstrained Reductions
+# Section V Converse Theorem (Theorem 2.2), Operational-Informational RDP Equalities
+# (Theorems 2.3–2.4), and Section VI Unconstrained Reductions
 
-Formalization of Theorem 2 (`\label{thm:converse}`, Section V, lines 296–299 & 538–604),
-Theorems 3 & 4 (`\label{eq:s-rdp}`, Section II, lines 320–335), Section VI unconstrained
-distortion and perception reductions (`\label{sec:discussion}`, lines 609–621), and a strict
-`Bool × Unit` rate-distortion-perception trade-off witness from Niu–Gündüz–Bai–Han
-(`arXiv:2305.09318v1`).
+Formalization of Theorem 2.2 (Section V, lines 296–299 & 538–604),
+Theorems 2.3 & 2.4 (Section II, lines 320–335), Section VI unconstrained
+distortion and perception reductions (lines 609–621), and concrete non-vacuity and
+strict trade-off witnesses from Niu–Gündüz–Bai–Han (`arXiv:2305.09318v1`).
 
 ## Main declarations
 
 - `Papers.arxiv_2305_09318.IsAchievableEmpirical.mem_closure_empiricalRegion`:
-  Theorem 2 for empirical perception.
+  Theorem 2.2 for empirical perception.
 - `Papers.arxiv_2305_09318.IsAchievableStrongIID.mem_closure_strongFullRegion`,
   `Papers.arxiv_2305_09318.IsAchievableStrongIID.mem_closure_strongRegion`:
-  Theorem 2 for strong perception under i.i.d. $(Y^n, Z^n)$.
+  Theorem 2.2 for strong perception under i.i.d. $(Y^n, Z^n)$.
 - `Papers.arxiv_2305_09318.operationalEmpiricalRDP_le_infoEmpiricalRDP`,
   `Papers.arxiv_2305_09318.infoEmpiricalRDP_le_operationalEmpiricalRDP`,
   `Papers.arxiv_2305_09318.operationalEmpiricalRDP_eq_infoEmpiricalRDP`,
   `Papers.arxiv_2305_09318.sInf_empiricalRegion_eq_infoEmpiricalRDP`:
-  Theorem 3 (`\label{eq:s-rdp}` empirical characterization).
+  Theorem 2.3 (empirical characterization).
 - `Papers.arxiv_2305_09318.operationalStrongRDP_le_infoStrongRDP`,
   `Papers.arxiv_2305_09318.operationalStrongRDP_le_operationalStrongIIDRDP`,
   `Papers.arxiv_2305_09318.infoStrongRDP_le_operationalStrongIIDRDP`,
   `Papers.arxiv_2305_09318.sInf_strongFullRegion_eq_infoStrongRDP`:
-  Theorem 4 (`\label{eq:s-rdp}` strong characterization with $R_0 = \infty$).
+  Theorem 2.4 (strong characterization with $R_0 = \infty$).
 - `Papers.arxiv_2305_09318.infoEmpiricalRDP_eq_condRateDistortion_of_one_le`,
   `Papers.arxiv_2305_09318.infoStrongRDP_eq_condRateDistortion_of_one_le`,
   `Papers.arxiv_2305_09318.infoEmpiricalRDP_eq_condRateDistortion_of_perceptionThreshold_le`,
@@ -49,28 +48,39 @@ distortion and perception reductions (`\label{sec:discussion}`, lines 609–621)
   `Papers.arxiv_2305_09318.condRateDistortion_eq_zero_of_unconstrained_distortion`,
   `Papers.arxiv_2305_09318.infoEmpiricalRDP_eq_zero_of_unconstrained_distortion`,
   `Papers.arxiv_2305_09318.infoStrongRDP_eq_zero_of_unconstrained_distortion`,
-  `Papers.arxiv_2305_09318.exists_bool_infoRDP_strict_tradeoff`:
-  Section VI unconstrained perception and distortion reductions and strict trade-off witness.
+  `Papers.arxiv_2305_09318.exists_bool_infoRDP_strict_tradeoff`,
+  `Papers.arxiv_2305_09318.exists_bool_mem_strongMinusRegionGamma`,
+  `Papers.arxiv_2305_09318.exists_bool_isAchievableStrongIID`:
+  Section VI unconstrained perception and distortion reductions, strict trade-off witness,
+  and non-vacuity witnesses.
 
 ## Source correspondence
 
 In `main.tex`:
-- Theorem 2 (`\label{thm:converse}`, lines 296–299 & 538–604):
+- Theorem 2.2 (lines 296–299 & 538–604):
   `IsAchievableEmpirical.mem_closure_empiricalRegion`,
   `IsAchievableStrongIID.mem_closure_strongFullRegion`,
   `IsAchievableStrongIID.mem_closure_strongRegion`.
-- Theorem 3 (lines 320–325): `operationalEmpiricalRDP_eq_infoEmpiricalRDP`,
+- Theorem 2.3 (lines 320–325): `operationalEmpiricalRDP_eq_infoEmpiricalRDP`,
   `sInf_empiricalRegion_eq_infoEmpiricalRDP`.
-- Theorem 4 (`\label{eq:s-rdp}`, lines 328–335): `operationalStrongRDP_le_infoStrongRDP`,
+- Theorem 2.4 (lines 328–335): `operationalStrongRDP_le_infoStrongRDP`,
   `operationalStrongRDP_le_operationalStrongIIDRDP`,
   `infoStrongRDP_le_operationalStrongIIDRDP`, `sInf_strongFullRegion_eq_infoStrongRDP`.
-- Section VI (`\label{sec:discussion}`, lines 609–621):
-  `infoEmpiricalRDP_eq_condRateDistortion_of_one_le` through `exists_bool_infoRDP_strict_tradeoff`.
+- Section VI (lines 609–621):
+  `infoEmpiricalRDP_eq_condRateDistortion_of_one_le` through
+  `exists_bool_isAchievableStrongIID`.
 
 ## Formalization Notes
 
-None in this module (see `ConverseChannels.lean` for the $U = (T, M, K, Z^n)$ conditioning
-note in Section V, line 554).
+- Under Lean's `Real.sInf ∅ = 0` convention (where extended-real $\inf \emptyset = +\infty$),
+  `operationalStrongRDP_le_infoStrongRDP` and `operationalStrongRDP_le_operationalStrongIIDRDP`
+  (Theorem 2.4, lines 328–335) carry explicit constraint-set nonemptiness hypotheses `hne`
+  (as do the auxiliary one-sided bounds `operationalEmpiricalRDP_le_infoEmpiricalRDP` and
+  `infoEmpiricalRDP_le_operationalEmpiricalRDP` before their unconditional combination
+  `operationalEmpiricalRDP_eq_infoEmpiricalRDP`). By contrast,
+  `infoStrongRDP_le_operationalStrongIIDRDP` holds unconditionally for all
+  $\Delta, \Pi \in \mathbb{R}$. See `ConverseChannels.lean` for the $U = (T, M, K, Z^n)$
+  conditioning note in Section V, line 554.
 -/
 
 public section
@@ -80,7 +90,7 @@ open Filter InformationTheory MeasureTheory ProbabilityTheory Set
 
 namespace Papers.arxiv_2305_09318
 
-/-! ### Section V Converse Theorem (Theorem 2) -/
+/-! ### Section V Converse Theorem (Theorem 2.2) -/
 
 section ConverseTheorem2
 variable {X Z : Type*}
@@ -136,7 +146,7 @@ private lemma codeOutputPMF_eq_pi_of_iid {n M M₀ : ℕ} [NeZero M₀] [Finite 
   rw [hfst, h_iid, PMF.map_comp]
   exact pi_map_coord n (channelJointPMF (P_XZ.map Prod.snd) W_YZ) Prod.snd
 
-/-- **Theorem 2 (`\label{thm:converse}`, empirical perception)**:
+/-- **Theorem 2.2 (empirical perception, lines 296–299)**:
 if $(R, R_0, \Delta, \Pi)$ is operationally achievable under empirical perception, then
 $(R, R_0, \Delta, \Pi) \in \mathrm{cl}(\mathcal{R}^{(e)})$. -/
 theorem IsAchievableEmpirical.mem_closure_empiricalRegion [Fintype X] [Fintype Z]
@@ -294,6 +304,7 @@ private lemma IsAchievableStrongIID.exists_ball_strongFullRegionGamma [Fintype X
         exists_limit_auxChannels_of_seq P_XZ D W_U W_Y hIU_seq hIY_seq hΔ_seq hTV_tendsto
       have hPi0 : 0 ≤ «Π» + ε / 2 := by
         obtain ⟨_, _, _, _, C₀, _, _, _, _, _, hPi₀⟩ := hN₀ (N₀ + 1) (by omega)
+        rw [codeStrongPerception_def] at hPi₀
         exact (pmfTVDist_nonneg _ _).trans hPi₀
       refine ⟨W_U', W_Y', by linarith, by linarith, by linarith, ?_⟩
       rw [hout', asympProductTV_self]
@@ -304,7 +315,7 @@ private lemma IsAchievableStrongIID.exists_ball_strongFullRegionGamma [Fintype X
   simp only [Prod.dist_eq, Real.dist_eq, sub_add_cancel_left, abs_neg, abs_of_pos hε, max_self]
   linarith
 
-/-- **Theorem 2 (`\label{thm:converse}`, unsplit strong perception under i.i.d. $(Y^n, Z^n)$)**:
+/-- **Theorem 2.2 (unsplit strong perception under i.i.d. $(Y^n, Z^n)$, lines 296–299)**:
 if $(R, R_0, \Delta, \Pi)$ is operationally achievable under strong perception with jointly i.i.d.
 $(Y^n, Z^n)$, then $(R, R_0, \Delta, \Pi) \in \mathrm{cl}(\mathcal{R}^{(s),\mathrm{full}})$. -/
 theorem IsAchievableStrongIID.mem_closure_strongFullRegion [Fintype X] [Fintype Z]
@@ -318,7 +329,7 @@ theorem IsAchievableStrongIID.mem_closure_strongFullRegion [Fintype X] [Fintype 
   rw [strongFullRegion_def, Set.mem_iUnion₂]
   exact ⟨γ, hγ, ht⟩
 
-/-- **Theorem 2 (`\label{thm:converse}`, split strong perception under i.i.d. $(Y^n, Z^n)$)**:
+/-- **Theorem 2.2 (split strong perception under i.i.d. $(Y^n, Z^n)$, lines 296–299)**:
 if $(R, R_0, \Delta, \Pi)$ is operationally achievable under strong perception with jointly i.i.d.
 $(Y^n, Z^n)$, then $(R, R_0, \Delta, \Pi) \in \mathrm{cl}(\mathcal{R}^{(s)})$. -/
 theorem IsAchievableStrongIID.mem_closure_strongRegion [Fintype X] [Fintype Z]
@@ -334,12 +345,12 @@ theorem IsAchievableStrongIID.mem_closure_strongRegion [Fintype X] [Fintype Z]
 
 end ConverseTheorem2
 
-/-! ### Theorems 3 & 4: Operational-Informational RDP Characterizations -/
+/-! ### Theorems 2.3 & 2.4: Operational-Informational RDP Characterizations -/
 
 section Theorems3And4
 variable {X Z : Type*}
 
-/-- **Theorem 3 (achievability direction, lines 320–325)**: under bounded distortion,
+/-- **Theorem 2.3 (achievability direction, lines 320–325)**: under bounded distortion,
 $R_{\mathrm{op}}^{(e)}(\Delta, \Pi) \le R^{(e)}(\Delta, \Pi)$ whenever the informational
 constraint set is nonempty. -/
 theorem operationalEmpiricalRDP_le_infoEmpiricalRDP [Fintype X] [Fintype Z]
@@ -363,7 +374,7 @@ theorem operationalEmpiricalRDP_le_infoEmpiricalRDP [Fintype X] [Fintype Z]
   rw [operationalEmpiricalRDP_def]
   exact csInf_le ⟨0, fun _ ⟨_, hR, _, _⟩ ↦ hR⟩ ⟨0, hach⟩
 
-/-- **Theorem 3 (converse direction, lines 320–325)**:
+/-- **Theorem 2.3 (converse direction, lines 320–325)**:
 $R^{(e)}(\Delta, \Pi) \le R_{\mathrm{op}}^{(e)}(\Delta, \Pi)$ whenever the operational
 constraint set is nonempty. -/
 theorem infoEmpiricalRDP_le_operationalEmpiricalRDP [Fintype X] [Fintype Z]
@@ -463,7 +474,7 @@ private lemma exists_feasible_infoEmpirical_of_isAchievableEmpirical [Fintype X]
       (Eventually.of_forall fun m ↦ by dsimp [wSeq]; rw [hTV_eq]; exact hWPi (φ m))
     rwa [← hwLim_fn, hTV_eq] at hlim
 
-/-- **Theorem 3 (lines 320–325)**: under bounded distortion, the operational empirical
+/-- **Theorem 2.3 (lines 320–325)**: under bounded distortion, the operational empirical
 rate-distortion-perception function equals the informational conditional RDP function,
 $R_{\mathrm{op}}^{(e)}(\Delta, \Pi) = R^{(e)}(\Delta, \Pi)$. -/
 theorem operationalEmpiricalRDP_eq_infoEmpiricalRDP [Fintype X] [Fintype Z]
@@ -543,7 +554,7 @@ theorem sInf_empiricalRegion_eq_infoEmpiricalRDP [Fintype X] [Fintype Z]
       exact hne ⟨W_Y, hΔW, hPiW⟩
     rw [hemp1, infoEmpiricalRDP_def, hemp2]
 
-/-- **Theorem 4 (achievability bound with $R_0 = \infty$, lines 328–335)**:
+/-- **Theorem 2.4 (achievability bound with $R_0 = \infty$, lines 328–335)**:
 under bounded distortion, $R_{\mathrm{op}}^{(s)}(\Delta, \Pi) \le R^{(s)}(\Delta, \Pi)$ whenever
 the strong informational constraint set is nonempty. -/
 theorem operationalStrongRDP_le_infoStrongRDP [Fintype X] [Fintype Z]
@@ -600,31 +611,233 @@ theorem operationalStrongRDP_le_operationalStrongIIDRDP [Fintype X]
     ⟨R₀', R₀'', hach₀⟩
     (fun _ ⟨R₀, hach⟩ ↦ ⟨R₀, hach.isAchievableStrong⟩)
 
-/-- **Theorem 4 (tightness under i.i.d. $(Y^n, Z^n)$, lines 330–335)**:
-for $0 \le \Pi$, $R^{(s)}(\Delta, \Pi) \le R_{\mathrm{op}}^{(s),\mathrm{iid}}(\Delta, \Pi)$
-whenever the i.i.d.-output operational constraint set is nonempty. -/
+private lemma exists_isAchievableStrongIID_of_feasible [Fintype X] [Fintype Z]
+    {P_XZ : PMF (X × Z)} {D : X → X → ℝ} {Δ «Π» : ℝ}
+    (hne : ∃ W_Y : X × Z → PMF X,
+      singleLetterDistortion P_XZ D W_Y ≤ Δ ∧
+      asympProductTV (P_XZ.map Prod.fst) (singleLetterOutputPMF P_XZ W_Y) ≤ «Π») :
+    ∃ R R₀ : ℝ, IsAchievableStrongIID P_XZ D R R₀ Δ «Π» := by
+  rcases P_XZ.support_nonempty with ⟨⟨x₀, z₀⟩, _⟩
+  have _ : Nonempty X := ⟨x₀⟩
+  rcases hne with ⟨W_Y, hΔW, hPiW⟩
+  let R : ℝ := Real.logb 2 (Fintype.card X : ℝ)
+  have hX_pos : (0 : ℝ) < (Fintype.card X : ℝ) :=
+    Nat.cast_pos.mpr (Fintype.card_pos_iff.mpr ⟨x₀⟩)
+  have hX_one_le : (1 : ℝ) ≤ (Fintype.card X : ℝ) :=
+    Nat.one_le_cast.mpr (Nat.succ_le_of_lt (Fintype.card_pos_iff.mpr ⟨x₀⟩))
+  have hR_nn : 0 ≤ R := Real.logb_nonneg (by norm_num) hX_one_le
+  let W_YZ : Z → PMF X := fun z ↦ (condSourceGivenZ P_XZ z).bind (fun x ↦ W_Y (x, z))
+  have hW_YZ_joint : ∀ z y,
+      channelJointPMF (P_XZ.map Prod.snd) W_YZ (z, y) =
+        ∑ x : X, P_XZ (x, z) * W_Y (x, z) y := fun z y ↦ by
+    rw [channelJointPMF_apply]
+    dsimp [W_YZ]
+    rw [tsum_fintype, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun x _ ↦ ?_
+    rw [← mul_assoc, map_snd_mul_condSourceGivenZ_apply]
+  refine ⟨R, 0, hR_nn, le_rfl, fun ε hε ↦ Filter.eventually_atTop.mpr ⟨1, fun n hn ↦ ?_⟩⟩
+  have hn_pos : 0 < n := by omega
+  let _ : NeZero n := ⟨Nat.pos_iff_ne_zero.mp hn_pos⟩
+  let M : ℕ := (Fintype.card X) ^ n
+  have hM_pos : 0 < M := pow_pos (Fintype.card_pos_iff.mpr ⟨x₀⟩) n
+  let _ : NeZero M := ⟨Nat.pos_iff_ne_zero.mp hM_pos⟩
+  let e : (Fin n → X) ≃ Fin M := Fintype.equivFinOfCardEq (by simp [M])
+  let C : CondRDPCode X Z n M 1 :=
+    { enc := fun x _ _ ↦ PMF.pure (e x)
+      dec := fun m z _ ↦ PMF.pi fun i ↦ W_Y (e.symm m i, z i) }
+  have hM_le : (M : ℝ) ≤ (2 : ℝ) ^ ((n : ℝ) * (R + ε)) := by
+    have hpow : (M : ℝ) = (2 : ℝ) ^ ((n : ℝ) * R) := by
+      dsimp [M, R]
+      rw [Nat.cast_pow, ← Real.rpow_natCast, mul_comm, Real.rpow_mul (by norm_num),
+        Real.rpow_logb (by norm_num) (by norm_num) hX_pos]
+    rw [hpow]
+    exact Real.rpow_le_rpow_of_exponent_le (by norm_num)
+      (mul_le_mul_of_nonneg_left (by linarith) (Nat.cast_nonneg n))
+  have hM₀_le : ((1 : ℕ) : ℝ) ≤ (2 : ℝ) ^ ((n : ℝ) * (0 + ε)) := by
+    rw [Nat.cast_one]
+    exact Real.one_le_rpow (by norm_num) (by positivity)
+  have hmap_joint :
+      (codeJointPMF P_XZ C).map (fun w ↦ (w.1, w.2.1, w.2.2.2.2)) =
+        (PMF.pi fun _ : Fin n ↦ P_XZ).bind fun xz ↦
+          (PMF.pi fun i ↦ W_Y (xz i)).map fun y ↦
+            (fun i ↦ (xz i).1, fun i ↦ (xz i).2, y) := by
+    rw [codeJointPMF_def, PMF.map_bind]
+    congr 1; funext xz
+    dsimp only [C]
+    simp only [PMF.map_bind, PMF.pure_bind, Equiv.symm_apply_apply, PMF.map_comp,
+      Function.comp_def, PMF.bind_const]
+  have hsrc_out : codeSourceOutputPMF P_XZ C =
+      (PMF.pi fun _ : Fin n ↦ singleLetterSourceOutputPMF P_XZ W_Y).map
+        (fun w ↦ (fun i ↦ (w i).1, fun i ↦ (w i).2)) := by
+    ext ⟨x, y⟩
+    have hlhs : codeSourceOutputPMF P_XZ C (x, y) =
+        ∑ z : Fin n → Z, ∏ i : Fin n, P_XZ (x i, z i) * W_Y (x i, z i) (y i) := by
+      have hcomp : codeSourceOutputPMF P_XZ C =
+          ((codeJointPMF P_XZ C).map (fun w ↦ (w.1, w.2.1, w.2.2.2.2))).map
+            (fun p ↦ (p.1, p.2.2)) := by
+        rw [codeSourceOutputPMF_def, PMF.map_comp]; rfl
+      rw [hcomp, hmap_joint, PMF.map_bind, PMF.bind_apply, tsum_fintype]
+      let eXZ : (Fin n → X × Z) ≃ ((Fin n → X) × (Fin n → Z)) :=
+        ⟨fun xz ↦ (fun i ↦ (xz i).1, fun i ↦ (xz i).2), fun p i ↦ (p.1 i, p.2 i),
+          fun _ ↦ rfl, fun ⟨_, _⟩ ↦ rfl⟩
+      have heq := Fintype.sum_equiv eXZ
+        (fun xz ↦ (PMF.pi fun _ : Fin n ↦ P_XZ) xz *
+          (((PMF.pi fun i ↦ W_Y (xz i)).map fun y' ↦
+            (fun i ↦ (xz i).1, fun i ↦ (xz i).2, y')).map fun p ↦ (p.1, p.2.2)) (x, y))
+        (fun p ↦ (PMF.pi fun _ : Fin n ↦ P_XZ) (eXZ.symm p) *
+          (((PMF.pi fun i ↦ W_Y (eXZ.symm p i)).map fun y' ↦
+            (p.1, p.2, y')).map fun p' ↦ (p'.1, p'.2.2)) (x, y)) fun _ ↦ rfl
+      rw [heq, Fintype.sum_prod_type, Finset.sum_eq_single x]
+      · refine Finset.sum_congr rfl fun z _ ↦ ?_
+        rw [PMF.map_comp, PMF.map_apply, tsum_eq_single y]
+        · simp [eXZ, PMF.pi_apply, Finset.prod_mul_distrib]
+        · intro y' hy'; simp [hy'.symm]
+      · intro x' _ hx'
+        refine Finset.sum_eq_zero fun z _ ↦ mul_eq_zero_of_right _ ?_
+        rw [PMF.map_comp, PMF.map_apply, tsum_fintype]
+        exact Finset.sum_eq_zero fun y' _ ↦ by simp [hx'.symm]
+      · intro h; exact False.elim (h (Finset.mem_univ _))
+    rw [hlhs, ← Fintype.prod_sum fun i z ↦ P_XZ (x i, z) * W_Y (x i, z) (y i)]
+    let eW : ((Fin n → X) × (Fin n → X)) ≃ (Fin n → X × X) :=
+      ⟨fun p i ↦ (p.1 i, p.2 i), fun w ↦ (fun i ↦ (w i).1, fun i ↦ (w i).2),
+        fun ⟨_, _⟩ ↦ rfl, fun _ ↦ rfl⟩
+    rw [PMF.map_apply, tsum_eq_single (eW (x, y))]
+    · split_ifs with hxy; swap; · exact absurd rfl hxy
+      rw [PMF.pi_apply]
+      refine Finset.prod_congr rfl fun i _ ↦ ?_
+      rw [singleLetterSourceOutputPMF_def, PMF.map_apply, tsum_fintype, Fintype.sum_prod_type]
+      simp_rw [Fintype.sum_prod_type, channelJointPMF_apply]
+      rw [Finset.sum_eq_single (x i)]
+      · refine Finset.sum_congr rfl fun z _ ↦ ?_
+        rw [Finset.sum_eq_single (y i)]
+        · simp [eW]
+        · intro y' _ hy'; simp [eW, hy'.symm]
+        · intro hy; exact False.elim (hy (Finset.mem_univ _))
+      · intro x' _ hx'
+        exact Finset.sum_eq_zero fun z _ ↦ Finset.sum_eq_zero fun y' _ ↦ by simp [eW, hx'.symm]
+      · intro hx; exact False.elim (hx (Finset.mem_univ _))
+    · intro w hw
+      simp [show (x, y) ≠ (fun i ↦ (w i).1, fun i ↦ (w i).2) from fun h ↦
+        hw (eW.symm.injective h.symm)]
+  have hout_side : codeOutputSideInfoPMF P_XZ C =
+      (PMF.pi fun _ : Fin n ↦ channelJointPMF (P_XZ.map Prod.snd) W_YZ).map
+        (fun zy ↦ (fun i ↦ (zy i).2, fun i ↦ (zy i).1)) := by
+    ext ⟨y, z⟩
+    have hlhs : codeOutputSideInfoPMF P_XZ C (y, z) =
+        ∑ x : Fin n → X, ∏ i : Fin n, P_XZ (x i, z i) * W_Y (x i, z i) (y i) := by
+      have hcomp : codeOutputSideInfoPMF P_XZ C =
+          ((codeJointPMF P_XZ C).map (fun w ↦ (w.1, w.2.1, w.2.2.2.2))).map
+            (fun p ↦ (p.2.2, p.2.1)) := by rw [codeOutputSideInfoPMF_def, PMF.map_comp]; rfl
+      rw [hcomp, hmap_joint, PMF.map_bind, PMF.bind_apply, tsum_fintype]
+      let eXZ : (Fin n → X × Z) ≃ ((Fin n → X) × (Fin n → Z)) :=
+        ⟨fun xz ↦ (fun i ↦ (xz i).1, fun i ↦ (xz i).2), fun p i ↦ (p.1 i, p.2 i),
+          fun _ ↦ rfl, fun ⟨_, _⟩ ↦ rfl⟩
+      have heq := Fintype.sum_equiv eXZ
+        (fun xz ↦ (PMF.pi fun _ : Fin n ↦ P_XZ) xz *
+          (((PMF.pi fun i ↦ W_Y (xz i)).map fun y' ↦
+            (fun i ↦ (xz i).1, fun i ↦ (xz i).2, y')).map fun p ↦ (p.2.2, p.2.1)) (y, z))
+        (fun p ↦ (PMF.pi fun _ : Fin n ↦ P_XZ) (eXZ.symm p) *
+          (((PMF.pi fun i ↦ W_Y (eXZ.symm p i)).map fun y' ↦
+            (p.1, p.2, y')).map fun p' ↦ (p'.2.2, p'.2.1)) (y, z)) fun _ ↦ rfl
+      rw [heq, Fintype.sum_prod_type]
+      refine Finset.sum_congr rfl fun x _ ↦ ?_
+      rw [Finset.sum_eq_single z]
+      · rw [PMF.map_comp, PMF.map_apply, tsum_eq_single y]
+        · simp [eXZ, PMF.pi_apply, Finset.prod_mul_distrib]
+        · intro y' hy'; simp [hy'.symm]
+      · intro z' _ hz'
+        refine mul_eq_zero_of_right _ ?_
+        rw [PMF.map_comp, PMF.map_apply, tsum_fintype]
+        exact Finset.sum_eq_zero fun y' _ ↦ by simp [hz'.symm]
+      · intro h; exact False.elim (h (Finset.mem_univ _))
+    rw [hlhs, ← Fintype.prod_sum fun i x ↦ P_XZ (x, z i) * W_Y (x, z i) (y i)]
+    let eZY : ((Fin n → X) × (Fin n → Z)) ≃ (Fin n → Z × X) :=
+      ⟨fun p i ↦ (p.2 i, p.1 i), fun zy ↦ (fun i ↦ (zy i).2, fun i ↦ (zy i).1),
+        fun ⟨_, _⟩ ↦ rfl, fun _ ↦ rfl⟩
+    rw [PMF.map_apply, tsum_eq_single (eZY (y, z))]
+    · split_ifs with hyz; swap; · exact absurd rfl hyz
+      rw [PMF.pi_apply]
+      exact Finset.prod_congr rfl fun i _ ↦ (hW_YZ_joint (z i) (y i)).symm
+    · intro zy hzy
+      simp [show (y, z) ≠ (fun i ↦ (zy i).2, fun i ↦ (zy i).1) from fun h ↦
+        hzy (eZY.symm.injective h.symm)]
+  have hΔ_le : codeExpectedDistortion P_XZ D C ≤ Δ + ε := by
+    rw [codeExpectedDistortion_def, hsrc_out]
+    let W_id : X × Z → PMF X := fun xz ↦ PMF.pure xz.1
+    have hind : auxInducedChannel W_id W_Y = W_Y := by
+      funext xz; rw [auxInducedChannel_def]; simp [W_id]
+    have hprod_dist := prod_target_expected_distortion (n := n) P_XZ D W_id W_Y
+    rw [hind] at hprod_dist
+    linarith
+  have hPi_le : codeStrongPerception P_XZ C ≤ «Π» + ε := by
+    classical
+    have hout_eq : codeOutputPMF P_XZ C =
+        PMF.pi fun _ : Fin n ↦ singleLetterOutputPMF P_XZ W_Y := by
+      rw [← map_fst_codeOutputSideInfoPMF, hout_side, PMF.map_comp]
+      change (PMF.pi fun _ : Fin n ↦ channelJointPMF (P_XZ.map Prod.snd) W_YZ).map
+          (fun zy i ↦ (zy i).2) = _
+      rw [pi_map_coord]
+      congr 1; funext _
+      ext y
+      rw [PMF.map_apply, tsum_fintype, singleLetterOutputPMF_def, channelOutputPMF_def,
+        PMF.bind_apply, tsum_fintype]
+      have hlhs :
+          (∑ a : Z × X, if y = a.2 then channelJointPMF (P_XZ.map Prod.snd) W_YZ a else 0) =
+          ∑ z : Z, channelJointPMF (P_XZ.map Prod.snd) W_YZ (z, y) := by
+        rw [Fintype.sum_prod_type]
+        refine Finset.sum_congr rfl fun z _ ↦ ?_
+        rw [Finset.sum_eq_single y]
+        · simp
+        · intro y' _ hy'; simp [hy'.symm]
+        · intro hy; exact False.elim (hy (Finset.mem_univ _))
+      rw [hlhs]
+      simp_rw [hW_YZ_joint]
+      rw [Fintype.sum_prod_type, Finset.sum_comm]
+    rw [codeStrongPerception_def, codeSourcePMF_def, pi_map_coord, hout_eq]
+    exact (pmfTVDist_pi_le_asympProductTV _ _).trans (by linarith)
+  exact ⟨‹NeZero n›, M, 1, inferInstance, C, W_YZ, hM_le, hM₀_le, hout_side, hΔ_le, hPi_le⟩
+
+/-- **Theorem 2.4 (tightness under i.i.d. $(Y^n, Z^n)$, lines 330–335)**:
+$R^{(s)}(\Delta, \Pi) \le R_{\mathrm{op}}^{(s),\mathrm{iid}}(\Delta, \Pi)$. -/
 theorem infoStrongRDP_le_operationalStrongIIDRDP [Fintype X] [Fintype Z]
-    (P_XZ : PMF (X × Z)) (D : X → X → ℝ) {Δ «Π» : ℝ} (hPi0 : 0 ≤ «Π»)
-    (hne : ∃ R R₀ : ℝ, IsAchievableStrongIID P_XZ D R R₀ Δ «Π») :
+    (P_XZ : PMF (X × Z)) (D : X → X → ℝ) (Δ «Π» : ℝ) :
     infoStrongRDP P_XZ D Δ «Π» ≤ operationalStrongIIDRDP P_XZ D Δ «Π» := by
-  rw [operationalStrongIIDRDP_def]
-  rcases hne with ⟨R₀', R₀'', hach₀⟩
-  refine le_csInf ⟨R₀', R₀'', hach₀⟩ ?_
-  rintro R ⟨R₀, hach⟩
-  refine infoStrongRDP_le_of_tendsto P_XZ D hPi0 fun ε hε ↦ ?_
-  have hcl := hach.mem_closure_strongFullRegion
-  rw [Metric.mem_closure_iff] at hcl
-  obtain ⟨t, ht_mem, hdist⟩ := hcl ε hε
-  rw [strongFullRegion_def, Set.mem_iUnion₂] at ht_mem
-  rcases ht_mem with ⟨γ, hγ, k, W_U, W_dec, _, hI_U, _, hΔ_le, hPi_le⟩
-  have hdist' : |R - t.1| < ε ∧ |R₀ - t.2.1| < ε ∧ |Δ - t.2.2.1| < ε ∧ |«Π» - t.2.2.2| < ε := by
-    simpa [Prod.dist_eq, Real.dist_eq, max_lt_iff] using hdist
-  rcases hdist' with ⟨hR_near, _, hΔ_near, hPi_near⟩
-  rw [abs_sub_lt_iff] at hR_near hΔ_near hPi_near
-  let W_Y := auxInducedChannel W_U W_dec
-  have hIY_le : singleLetterCondMutualInfo P_XZ W_Y ≤ singleLetterCondMutualInfo P_XZ W_U :=
-    singleLetterCondMutualInfo_auxInducedChannel_le P_XZ W_U W_dec
-  exact ⟨W_Y, by linarith, by linarith, by linarith⟩
+  by_cases hne : ∃ R R₀ : ℝ, IsAchievableStrongIID P_XZ D R R₀ Δ «Π»
+  · rcases hne with ⟨R₀', R₀'', hach₀⟩
+    have hPi0 : 0 ≤ «Π» := by
+      refine le_of_forall_pos_le_add fun ε hε ↦ ?_
+      obtain ⟨n, _, M, M₀, hM₀, C, W_YZ, _, _, _, _, hPi_le⟩ := (hach₀.2.2 ε hε).exists
+      have h0 : 0 ≤ codeStrongPerception P_XZ C := by
+        rw [codeStrongPerception_def]; exact pmfTVDist_nonneg _ _
+      linarith
+    rw [operationalStrongIIDRDP_def]
+    refine le_csInf ⟨R₀', R₀'', hach₀⟩ ?_
+    rintro R ⟨R₀, hach⟩
+    refine infoStrongRDP_le_of_tendsto P_XZ D hPi0 fun ε hε ↦ ?_
+    have hcl := hach.mem_closure_strongFullRegion
+    rw [Metric.mem_closure_iff] at hcl
+    obtain ⟨t, ht_mem, hdist⟩ := hcl ε hε
+    rw [strongFullRegion_def, Set.mem_iUnion₂] at ht_mem
+    rcases ht_mem with ⟨γ, hγ, k, W_U, W_dec, _, hI_U, _, hΔ_le, hPi_le⟩
+    have hdist' : |R - t.1| < ε ∧ |R₀ - t.2.1| < ε ∧ |Δ - t.2.2.1| < ε ∧ |«Π» - t.2.2.2| < ε := by
+      simpa [Prod.dist_eq, Real.dist_eq, max_lt_iff] using hdist
+    rcases hdist' with ⟨hR_near, _, hΔ_near, hPi_near⟩
+    rw [abs_sub_lt_iff] at hR_near hΔ_near hPi_near
+    let W_Y := auxInducedChannel W_U W_dec
+    have hIY_le : singleLetterCondMutualInfo P_XZ W_Y ≤ singleLetterCondMutualInfo P_XZ W_U :=
+      singleLetterCondMutualInfo_auxInducedChannel_le P_XZ W_U W_dec
+    exact ⟨W_Y, by linarith, by linarith, by linarith⟩
+  · have hemp_op : {R : ℝ | ∃ R₀ : ℝ, IsAchievableStrongIID P_XZ D R R₀ Δ «Π»} = ∅ := by
+      ext R; simp only [Set.mem_empty_iff_false, iff_false]
+      rintro ⟨R₀, hach⟩; exact hne ⟨R, R₀, hach⟩
+    have hemp_info : {r : ℝ | ∃ W_Y : X × Z → PMF X,
+        singleLetterDistortion P_XZ D W_Y ≤ Δ ∧
+        asympProductTV (P_XZ.map Prod.fst) (singleLetterOutputPMF P_XZ W_Y) ≤ «Π» ∧
+        singleLetterCondMutualInfo P_XZ W_Y = r} = ∅ := by
+      ext r; simp only [Set.mem_empty_iff_false, iff_false]
+      rintro ⟨W_Y, hΔW, hPiW, _⟩
+      exact hne (exists_isAchievableStrongIID_of_feasible ⟨W_Y, hΔW, hPiW⟩)
+    rw [infoStrongRDP_def, operationalStrongIIDRDP_def, hemp_info, hemp_op]
 
 /-- Infimum characterization of `infoStrongRDP` over `strongFullRegion` when $R_0 = \infty$. -/
 theorem sInf_strongFullRegion_eq_infoStrongRDP [Fintype X] [Fintype Z]
@@ -716,7 +929,7 @@ end Theorems3And4
 section UnconstrainedReductions
 variable {X Z : Type*}
 
-/-- **Section VI (`\label{sec:discussion}`, line 611)**: when $1 \le \Pi$, the empirical
+/-- **Section VI (line 611)**: when $1 \le \Pi$, the empirical
 perceptual constraint is inactive and $R^{(e)}(\Delta, \Pi) = R(\Delta)$. -/
 theorem infoEmpiricalRDP_eq_condRateDistortion_of_one_le [Fintype X] [Fintype Z]
     (P_XZ : PMF (X × Z)) (D : X → X → ℝ) (Δ : ℝ) {«Π» : ℝ} (hPi : 1 ≤ «Π») :
@@ -726,7 +939,7 @@ theorem infoEmpiricalRDP_eq_condRateDistortion_of_one_le [Fintype X] [Fintype Z]
   exact ⟨fun ⟨W, hΔ, _, hr⟩ ↦ ⟨W, hΔ, hr⟩,
     fun ⟨W, hΔ, hr⟩ ↦ ⟨W, hΔ, (pmfTVDist_le_one _ _).trans hPi, hr⟩⟩
 
-/-- **Section VI (`\label{sec:discussion}`, line 611)**: when $1 \le \Pi$, the strong
+/-- **Section VI (line 611)**: when $1 \le \Pi$, the strong
 perceptual constraint is inactive and $R^{(s)}(\Delta, \Pi) = R(\Delta)$. -/
 theorem infoStrongRDP_eq_condRateDistortion_of_one_le [Fintype X] [Fintype Z]
     (P_XZ : PMF (X × Z)) (D : X → X → ℝ) (Δ : ℝ) {«Π» : ℝ} (hPi : 1 ≤ «Π») :
@@ -736,7 +949,7 @@ theorem infoStrongRDP_eq_condRateDistortion_of_one_le [Fintype X] [Fintype Z]
   exact ⟨fun ⟨W, hΔ, _, hr⟩ ↦ ⟨W, hΔ, hr⟩,
     fun ⟨W, hΔ, hr⟩ ↦ ⟨W, hΔ, (asympProductTV_le_one _ _).trans hPi, hr⟩⟩
 
-/-- **Section VI (`\label{sec:discussion}`, line 611)**: whenever $f(\Delta) \le \Pi$, the
+/-- **Section VI (line 611)**: whenever $f(\Delta) \le \Pi$, the
 empirical perceptual constraint is inactive and $R^{(e)}(\Delta, \Pi) = R(\Delta)$. -/
 theorem infoEmpiricalRDP_eq_condRateDistortion_of_perceptionThreshold_le [Fintype X] [Fintype Z]
     (P_XZ : PMF (X × Z)) (D : X → X → ℝ) (Δ : ℝ) {«Π» : ℝ}
@@ -789,7 +1002,7 @@ theorem infoEmpiricalRDP_eq_condRateDistortion_of_perceptionThreshold_le [Fintyp
       rintro ⟨W, hΔW, _⟩; exact hne ⟨W, hΔW⟩
     rw [infoEmpiricalRDP_def, condRateDistortion_def, hemp_emp, hemp_rd]
 
-/-- **Section VI (`\label{sec:discussion}`, line 611)**: whenever $f(\Delta) \le \Pi$, the
+/-- **Section VI (line 611)**: whenever $f(\Delta) \le \Pi$, the
 strong perceptual constraint is inactive and $R^{(s)}(\Delta, \Pi) = R(\Delta)$. -/
 theorem infoStrongRDP_eq_condRateDistortion_of_perceptionThreshold_le [Fintype X] [Fintype Z]
     (P_XZ : PMF (X × Z)) (D : X → X → ℝ) (Δ : ℝ) {«Π» : ℝ}
@@ -964,7 +1177,7 @@ private lemma singleLetterCondMutualInfo_const [Fintype X] [Fintype Z]
     ENNReal.toReal_sum fun x' _ ↦ P_XZ.apply_ne_top (x', z)]
   ring
 
-/-- **Section VI (`\label{sec:discussion}`, line 614)**: when distortion is unconstrained
+/-- **Section VI (line 614)**: when distortion is unconstrained
 ($d_{\max} \le \Delta$), the conditional rate-distortion function vanishes: $R(\Delta) = 0$. -/
 theorem condRateDistortion_eq_zero_of_unconstrained_distortion [Fintype X] [Fintype Z]
     (P_XZ : PMF (X × Z)) {D : X → X → ℝ} {dMax Δ : ℝ}
@@ -980,7 +1193,7 @@ theorem condRateDistortion_eq_zero_of_unconstrained_distortion [Fintype X] [Fint
       singleLetterCondMutualInfo_const P_XZ _⟩
       fun _ ⟨W, _, hr⟩ ↦ hr ▸ singleLetterCondMutualInfo_nonneg P_XZ W)
 
-/-- **Section VI (`\label{sec:discussion}`, line 614)**: when distortion is unconstrained
+/-- **Section VI (line 614)**: when distortion is unconstrained
 ($d_{\max} \le \Delta$) and $0 \le \Pi$, $R^{(e)}(\Delta, \Pi) = 0$. -/
 theorem infoEmpiricalRDP_eq_zero_of_unconstrained_distortion [Fintype X] [Fintype Z]
     (P_XZ : PMF (X × Z)) {D : X → X → ℝ} {dMax Δ «Π» : ℝ}
@@ -998,7 +1211,7 @@ theorem infoEmpiricalRDP_eq_zero_of_unconstrained_distortion [Fintype X] [Fintyp
       singleLetterCondMutualInfo_const P_XZ _⟩
       fun _ ⟨W, _, _, hr⟩ ↦ hr ▸ singleLetterCondMutualInfo_nonneg P_XZ W)
 
-/-- **Section VI (`\label{sec:discussion}`, line 614)**: when distortion is unconstrained
+/-- **Section VI (line 614)**: when distortion is unconstrained
 ($d_{\max} \le \Delta$) and $0 \le \Pi$, $R^{(s)}(\Delta, \Pi) = 0$. -/
 theorem infoStrongRDP_eq_zero_of_unconstrained_distortion [Fintype X] [Fintype Z]
     (P_XZ : PMF (X × Z)) {D : X → X → ℝ} {dMax Δ «Π» : ℝ}
@@ -1028,36 +1241,29 @@ theorem exists_bool_infoRDP_strict_tradeoff :
       0 < infoEmpiricalRDP P_XZ D (1 / 4) 0 ∧
       infoEmpiricalRDP P_XZ D (1 / 4) 0 ≤ infoStrongRDP P_XZ D (1 / 4) 0 := by
   let pX : PMF Bool :=
-    PMF.ofFintype
-      (fun b : Bool ↦ if b then ENNReal.ofReal (1 / 4) else ENNReal.ofReal (3 / 4)) (by
-        rw [Fintype.sum_bool]
-        simp only [↓reduceIte, Bool.false_eq_true]
-        rw [← ENNReal.ofReal_add (by positivity) (by positivity)]
-        norm_num)
+    PMF.ofFintype (fun b : Bool ↦ if b then ENNReal.ofReal (1 / 4) else ENNReal.ofReal (3 / 4))
+      (by
+        rw [Fintype.sum_bool]; simp only [↓reduceIte, Bool.false_eq_true]
+        rw [← ENNReal.ofReal_add (by positivity) (by positivity)]; norm_num)
   let P_XZ : PMF (Bool × Unit) := pX.map (fun b ↦ (b, ()))
   let D : Bool → Bool → ℝ := fun x y ↦ if x = y then 0 else 1
   have hD : IsBoundedDistortion D 1 :=
     ⟨fun x y ↦ by dsimp [D]; split_ifs <;> norm_num,
       fun x y ↦ by dsimp [D]; split_ifs <;> norm_num⟩
   have hP_true : (P_XZ (true, ())).toReal = 1 / 4 := by
-    dsimp [P_XZ, pX]
-    rw [PMF.map_apply, tsum_eq_single true]
+    dsimp [P_XZ, pX]; rw [PMF.map_apply, tsum_eq_single true]
     · simp
     · intro b hb; simp [hb]
   have hP_false : (P_XZ (false, ())).toReal = 3 / 4 := by
-    dsimp [P_XZ, pX]
-    rw [PMF.map_apply, tsum_eq_single false]
+    dsimp [P_XZ, pX]; rw [PMF.map_apply, tsum_eq_single false]
     · simp [ENNReal.toReal_ofReal (by positivity : (0 : ℝ) ≤ 3 / 4)]
     · intro b hb; simp [hb]
   have hW_const_dist : singleLetterDistortion P_XZ D (fun _ ↦ PMF.pure false) ≤ 1 / 4 := by
     rw [singleLetterDistortion_def, Fintype.sum_prod_type]
     simp only [Fintype.sum_unique, Fintype.sum_bool, PMF.pure_apply]
-    dsimp [D]
-    rw [hP_true, hP_false]
-    norm_num
+    dsimp [D]; rw [hP_true, hP_false]; norm_num
   have hRD_zero : condRateDistortion P_XZ D (1 / 4) = 0 := by
-    rw [condRateDistortion_def]
-    refine le_antisymm
+    rw [condRateDistortion_def]; exact le_antisymm
       (csInf_le ⟨0, fun _ ⟨W, _, hr⟩ ↦ hr ▸ singleLetterCondMutualInfo_nonneg P_XZ W⟩
         ⟨fun _ ↦ PMF.pure false, hW_const_dist, singleLetterCondMutualInfo_const P_XZ _⟩)
       (le_csInf ⟨0, fun _ ↦ PMF.pure false, hW_const_dist, singleLetterCondMutualInfo_const P_XZ _⟩
@@ -1068,15 +1274,11 @@ theorem exists_bool_infoRDP_strict_tradeoff :
     rw [infoStrongRDP_eq_condRateDistortion_of_one_le P_XZ D (1 / 4) le_rfl, hRD_zero]
   have hout_id : singleLetterOutputPMF P_XZ (fun xz : Bool × Unit ↦ PMF.pure xz.1) =
       P_XZ.map Prod.fst := by
-    ext b
-    rw [singleLetterOutputPMF_def, channelOutputPMF_def, PMF.bind_apply, PMF.map_apply]
-    refine tsum_congr fun xz ↦ ?_
-    by_cases h : b = xz.1 <;> simp [h]
+    ext b; rw [singleLetterOutputPMF_def, channelOutputPMF_def, PMF.bind_apply, PMF.map_apply]
+    exact tsum_congr fun xz ↦ by by_cases h : b = xz.1 <;> simp [h]
   have hId_dist : singleLetterDistortion P_XZ D (fun xz ↦ PMF.pure xz.1) ≤ 1 / 4 := by
     rw [singleLetterDistortion_def, Fintype.sum_prod_type]
-    simp only [Fintype.sum_unique, Fintype.sum_bool, PMF.pure_apply]
-    dsimp [D]
-    norm_num
+    simp only [Fintype.sum_unique, Fintype.sum_bool, PMF.pure_apply]; dsimp [D]; norm_num
   have hId_tv : pmfTVDist (P_XZ.map Prod.fst)
       (singleLetterOutputPMF P_XZ (fun xz : Bool × Unit ↦ PMF.pure xz.1)) ≤ 0 := by
     rw [hout_id, pmfTVDist_self]
@@ -1094,13 +1296,11 @@ theorem exists_bool_infoRDP_strict_tradeoff :
     have hout₀ : singleLetterOutputPMF P_XZ W₀ = P_XZ.map Prod.fst :=
       (pmfTVDist_eq_zero_iff.mp (le_antisymm hPi₀ (pmfTVDist_nonneg _ _))).symm
     have hp_z1 : ((P_XZ.map Prod.snd) ()).toReal = 1 := by
-      have h1 := (P_XZ.map Prod.snd).sum_toReal_eq_one
-      rwa [Fintype.sum_unique] at h1
+      have h1 := (P_XZ.map Prod.snd).sum_toReal_eq_one; rwa [Fintype.sum_unique] at h1
     have hfact : ∀ x y : Bool,
         (P_XZ (x, ())).toReal * (W₀ (x, ()) y).toReal =
           ((P_XZ.map Prod.fst) x).toReal * ((P_XZ.map Prod.fst) y).toReal := fun x y ↦ by
-      have hc := hI₀ x y ()
-      rw [hp_z1, mul_one] at hc
+      have hc := hI₀ x y (); rw [hp_z1, mul_one] at hc
       have hout_y := congrArg (fun q : PMF Bool ↦ (q y).toReal) hout₀
       rw [singleLetterOutputPMF_def, toReal_channelOutputPMF_apply,
         Fintype.sum_prod_type] at hout_y
@@ -1115,9 +1315,7 @@ theorem exists_bool_infoRDP_strict_tradeoff :
     rw [singleLetterDistortion_def, Fintype.sum_prod_type] at hΔ₀
     simp only [Fintype.sum_unique, Fintype.sum_bool] at hΔ₀
     rw [hfact true true, hfact true false, hfact false true, hfact false false,
-      hpx_t, hpx_f] at hΔ₀
-    dsimp [D] at hΔ₀
-    norm_num at hΔ₀
+      hpx_t, hpx_f] at hΔ₀; dsimp [D] at hΔ₀; norm_num at hΔ₀
   have hEmp_le_Str : infoEmpiricalRDP P_XZ D (1 / 4) 0 ≤ infoStrongRDP P_XZ D (1 / 4) 0 := by
     rw [infoEmpiricalRDP_def, infoStrongRDP_def]
     refine le_csInf ⟨singleLetterCondMutualInfo P_XZ (fun xz ↦ PMF.pure xz.1),
@@ -1127,6 +1325,166 @@ theorem exists_bool_infoRDP_strict_tradeoff :
       exact csInf_le ⟨0, fun _ ⟨W', _, _, hr⟩ ↦ hr ▸ singleLetterCondMutualInfo_nonneg P_XZ W'⟩
         ⟨W, hΔW, (pmfTVDist_le_asympProductTV _ _).trans hPiW, rfl⟩
   exact ⟨P_XZ, D, hD, hEmp1, hStr1, hEmp0_pos, hEmp_le_Str⟩
+
+/-- **Non-vacuity witness on `Bool × Bool`**: for $X \sim \mathrm{Bern}(1/4)$ independent of
+$Z \sim \mathrm{Bern}(1/2)$, Hamming distortion, $\Delta = 1/4$, $\Pi = 0$, and $\gamma = 1/10$,
+we have $0 < f(1/4)$ and $(5, 1, 1/4, 0) \in \mathcal{R}_{1/10}^{(s)-}(P_{XZ}, D)$,
+yielding non-degenerate joint witnesses for `strongMinusRegionGamma`, `strongFullRegionGamma`,
+`empiricalRegionGamma`, `IsAchievableStrong`, and `IsAchievableEmpirical`. -/
+theorem exists_bool_mem_strongMinusRegionGamma :
+    ∃ (P_XZ : PMF (Bool × Bool)) (D : Bool → Bool → ℝ),
+      IsBoundedDistortion D 1 ∧
+      0 < perceptionThreshold P_XZ D (1 / 4) ∧
+      ((5 : ℝ), (1 : ℝ), (1 / 4 : ℝ), (0 : ℝ)) ∈
+        strongMinusRegionGamma P_XZ D (1 / 10) ∧
+      IsAchievableStrong P_XZ D 5 1 (1 / 4) 0 ∧
+      IsAchievableEmpirical P_XZ D 5 1 (1 / 4) 0 := by
+  let pX : PMF Bool :=
+    PMF.ofFintype (fun b : Bool ↦ if b then ENNReal.ofReal (1 / 4) else ENNReal.ofReal (3 / 4))
+      (by
+        rw [Fintype.sum_bool]; simp only [↓reduceIte, Bool.false_eq_true]
+        rw [← ENNReal.ofReal_add (by positivity) (by positivity)]; norm_num)
+  let pZ : PMF Bool := PMF.uniformFintype Bool
+  let P_XZ : PMF (Bool × Bool) := pX.bind fun x ↦ pZ.map fun z ↦ (x, z)
+  let D : Bool → Bool → ℝ := fun x y ↦ if x = y then 0 else 1
+  have hD : IsBoundedDistortion D 1 :=
+    ⟨fun x y ↦ by dsimp [D]; split_ifs <;> norm_num,
+      fun x y ↦ by dsimp [D]; split_ifs <;> norm_num⟩
+  have hP_apply : ∀ x z : Bool, (P_XZ (x, z)).toReal = (pX x).toReal * (1 / 2) := fun x z ↦ by
+    dsimp [P_XZ]; rw [tsum_eq_single x]
+    · rw [PMF.map_apply, tsum_eq_single z]
+      · simp [pZ, PMF.uniformFintype_apply, Fintype.card_bool, ENNReal.toReal_mul]
+      · intro z' hz'; simp [hz'.symm]
+    · intro x' hx'; rw [PMF.map_apply, tsum_fintype]; simp [hx'.symm]
+  have hpX_t : (pX true).toReal = 1 / 4 := by simp [pX]
+  have hpX_f : (pX false).toReal = 3 / 4 := by
+    simp [pX, ENNReal.toReal_ofReal (by positivity : (0 : ℝ) ≤ 3 / 4)]
+  have hP_fst : P_XZ.map Prod.fst = pX := by
+    dsimp [P_XZ]
+    have hconst : ∀ a : Bool, pZ.map (fun _ ↦ a) = PMF.pure a := fun a ↦ PMF.ext fun b ↦ by
+      rw [PMF.map_apply, tsum_fintype]
+      by_cases hb : b = a <;> simp [hb, pZ, ENNReal.mul_inv_cancel]
+    simp [PMF.map_bind, PMF.map_comp, Function.comp_def, hconst]
+  have hP_snd : P_XZ.map Prod.snd = pZ := by
+    dsimp [P_XZ]; simp only [PMF.map_bind, PMF.map_comp, Function.comp_def]
+    exact (PMF.bind_const pX (pZ.map id)).trans (PMF.map_id pZ)
+  have hW_const_dist : singleLetterDistortion P_XZ D (fun _ ↦ PMF.pure false) ≤ 1 / 4 := by
+    rw [singleLetterDistortion_def, Fintype.sum_prod_type]
+    simp only [Fintype.sum_bool, PMF.pure_apply, hP_apply, hpX_t, hpX_f]; dsimp [D]; norm_num
+  have hRD_zero : condRateDistortion P_XZ D (1 / 4) = 0 := by
+    rw [condRateDistortion_def]; refine le_antisymm
+      (csInf_le ⟨0, fun _ ⟨W, _, hr⟩ ↦ hr ▸ singleLetterCondMutualInfo_nonneg P_XZ W⟩
+        ⟨fun _ ↦ PMF.pure false, hW_const_dist, singleLetterCondMutualInfo_const P_XZ _⟩)
+      (le_csInf ⟨0, fun _ ↦ PMF.pure false, hW_const_dist, singleLetterCondMutualInfo_const P_XZ _⟩
+        fun _ ⟨W, _, hr⟩ ↦ hr ▸ singleLetterCondMutualInfo_nonneg P_XZ W)
+  have hf_eq_one : perceptionThreshold P_XZ D (1 / 4) = 1 := by
+    rw [perceptionThreshold_def, hRD_zero, perceptionThresholdAux_def]
+    refine le_antisymm (csInf_le ⟨0, fun _ ⟨W, _, _, hp⟩ ↦
+        hp ▸ (pmfTVDist_nonneg _ _).trans (pmfTVDist_le_asympProductTV _ _)⟩
+      ⟨fun _ ↦ PMF.pure false, (singleLetterCondMutualInfo_const P_XZ _).le, hW_const_dist, by
+        rw [singleLetterOutputPMF_const, asympProductTV_eq_one_of_ne]
+        intro h; have h1 := congrArg (fun q : PMF Bool ↦ (q true).toReal) h
+        rw [hP_fst, hpX_t] at h1; simp at h1⟩)
+      (le_csInf ⟨asympProductTV (P_XZ.map Prod.fst)
+          (singleLetterOutputPMF P_XZ (fun _ ↦ PMF.pure false)),
+        fun _ ↦ PMF.pure false, (singleLetterCondMutualInfo_const P_XZ _).le,
+        hW_const_dist, rfl⟩ ?_)
+    rintro _ ⟨W, hIW, hΔW, rfl⟩
+    have hI0 : singleLetterCondMutualInfo P_XZ W = 0 :=
+      le_antisymm hIW (singleLetterCondMutualInfo_nonneg P_XZ W)
+    rw [singleLetterCondMutualInfo_eq_zero_iff] at hI0
+    have hq_eq : ∀ z : Bool, (W (true, z) true).toReal = (W (false, z) true).toReal := fun z ↦ by
+      have hc := hI0 true true z
+      have hpc : ((P_XZ.map Prod.snd) z).toReal = 1 / 2 := by
+        rw [hP_snd]; simp [pZ, PMF.uniformFintype_apply, Fintype.card_bool]
+      simp only [hP_apply, hpX_t, hpX_f, hpc, Fintype.sum_bool] at hc; linarith
+    have hq_zero : ∀ z : Bool, (W (false, z) true).toReal = 0 := fun z ↦ by
+      have hsum1 : ∀ x z', (W (x, z') false).toReal = 1 - (W (x, z') true).toReal := fun x z' ↦ by
+        have hs := (W (x, z')).sum_toReal_eq_one; rw [Fintype.sum_bool] at hs; linarith
+      rw [singleLetterDistortion_def, Fintype.sum_prod_type] at hΔW
+      simp only [Fintype.sum_bool, hP_apply, hpX_t, hpX_f, hq_eq, hsum1] at hΔW; dsimp [D] at hΔW
+      have : 0 ≤ (W (false, false) true).toReal := ENNReal.toReal_nonneg
+      have : 0 ≤ (W (false, true) true).toReal := ENNReal.toReal_nonneg
+      cases z <;> nlinarith
+    have hout_ne : P_XZ.map Prod.fst ≠ singleLetterOutputPMF P_XZ W := by
+      intro h; have h1 := congrArg (fun q : PMF Bool ↦ (q true).toReal) h
+      rw [hP_fst, hpX_t, singleLetterOutputPMF_def, toReal_channelOutputPMF_apply,
+        Fintype.sum_prod_type] at h1
+      simp only [Fintype.sum_bool, hP_apply, hq_eq, hq_zero] at h1; norm_num at h1
+    rw [asympProductTV_eq_one_of_ne hout_ne]
+  let eB : Bool ≃ Fin 2 := ⟨fun b ↦ if b then 1 else 0, fun i ↦ i = 1,
+    fun b ↦ by cases b <;> decide, fun i ↦ by fin_cases i <;> decide⟩
+  let W_U : Bool × Bool → PMF (Fin 2) := fun xz ↦ PMF.pure (eB xz.1)
+  let W_Y : Fin 2 × Bool → PMF Bool := fun uz ↦ PMF.pure (eB.symm uz.1)
+  have hind : auxInducedChannel W_U W_Y = fun xz : Bool × Bool ↦ PMF.pure xz.1 := by
+    funext xz; rw [auxInducedChannel_def]; dsimp [W_U, W_Y]; simp
+  have hout_id : singleLetterOutputPMF P_XZ (auxInducedChannel W_U W_Y) = P_XZ.map Prod.fst := by
+    rw [hind]; ext x
+    rw [singleLetterOutputPMF_def, channelOutputPMF_def, PMF.bind_apply, PMF.map_apply]
+    exact tsum_congr fun xz ↦ by by_cases h : x = xz.1 <;> simp [h]
+  have hdist_id : singleLetterDistortion P_XZ D (auxInducedChannel W_U W_Y) ≤ 1 / 4 := by
+    rw [hind, singleLetterDistortion_def, Fintype.sum_prod_type]
+    simp only [Fintype.sum_bool, PMF.pure_apply]; dsimp [D]; norm_num
+  have hle4 : ∀ {A B : Type} [Fintype A] [Fintype B],
+      Fintype.card A = 2 → Fintype.card B = 2 → ∀ q : PMF (A × B), pmfEntropyBase 2 q ≤ 2 :=
+    fun hA hB q ↦ by
+      rw [pmfEntropyBase_def, Nat.cast_ofNat, ← pmfShannonEntropyReal_def]
+      have hle := pmfShannonEntropyReal_le_log_card q
+      rw [Fintype.card_prod, hA, hB] at hle
+      have hlog2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
+      have hlog4 : Real.log ((2 * 2 : ℕ) : ℝ) = 2 * Real.log 2 := by
+        rw [show ((2 * 2 : ℕ) : ℝ) = (2 : ℝ) ^ (2 : ℕ) by norm_num, Real.log_pow]; norm_num
+      rw [div_le_iff₀ hlog2]; linarith
+  have hIU_le : singleLetterCondMutualInfo P_XZ W_U + (1 / 10 : ℝ) ≤ 5 := by
+    rw [singleLetterCondMutualInfo_def]
+    linarith [hle4 Fintype.card_bool Fintype.card_bool P_XZ,
+      hle4 (Fintype.card_fin 2) Fintype.card_bool
+        ((channelJointPMF P_XZ W_U).map (fun xzu ↦ (xzu.2, xzu.1.2))),
+      pmfEntropyBase_nonneg 2 (P_XZ.map Prod.snd),
+      pmfEntropyBase_nonneg 2 (channelJointPMF P_XZ W_U)]
+  have hIYU_le : auxOutputCondMutualInfo P_XZ W_U W_Y + (1 / 10 : ℝ) ≤ 5 + 1 := by
+    rw [auxOutputCondMutualInfo_def, singleLetterCondMutualInfo_def]
+    linarith [hle4 (Fintype.card_fin 2) Fintype.card_bool
+        ((channelJointPMF P_XZ W_U).map (fun xzu ↦ (xzu.2, xzu.1.2))),
+      hle4 Fintype.card_bool Fintype.card_bool
+        ((channelJointPMF ((channelJointPMF P_XZ W_U).map (fun xzu ↦ (xzu.2, xzu.1.2))) W_Y).map
+          (fun xzy ↦ (xzy.2, xzy.1.2))),
+      pmfEntropyBase_nonneg 2
+        (((channelJointPMF P_XZ W_U).map (fun xzu ↦ (xzu.2, xzu.1.2))).map Prod.snd),
+      pmfEntropyBase_nonneg 2
+        (channelJointPMF ((channelJointPMF P_XZ W_U).map (fun xzu ↦ (xzu.2, xzu.1.2))) W_Y)]
+  have hmem_minus : ((5 : ℝ), (1 : ℝ), (1 / 4 : ℝ), (0 : ℝ)) ∈
+      strongMinusRegionGamma P_XZ D (1 / 10) :=
+    ⟨1, W_U, W_Y, by rw [hf_eq_one]; norm_num, by norm_num, hIU_le, hIYU_le, hdist_id,
+      by rw [hout_id, asympProductTV_self]⟩
+  refine ⟨P_XZ, D, hD, by rw [hf_eq_one]; norm_num, hmem_minus,
+    hD.isAchievableStrong_of_mem_strongMinusRegionGamma (by norm_num) hmem_minus,
+    hD.isAchievableEmpirical_of_mem_empiricalRegionGamma (by norm_num)
+      (strongMinusRegionGamma_subset_empiricalRegionGamma P_XZ D (1 / 10) hmem_minus)⟩
+
+/-- Unconditional non-vacuity witness for `IsAchievableStrongIID` on uniform `Bool × Bool` with
+Hamming distortion. -/
+theorem exists_bool_isAchievableStrongIID :
+    ∃ (P_XZ : PMF (Bool × Bool)) (D : Bool → Bool → ℝ) (R R₀ Δ «Π» : ℝ),
+      IsBoundedDistortion D 1 ∧ IsAchievableStrongIID P_XZ D R R₀ Δ «Π» := by
+  let P_XZ : PMF (Bool × Bool) := PMF.uniformFintype (Bool × Bool)
+  let D : Bool → Bool → ℝ := fun x y ↦ if x = y then 0 else 1
+  have hD : IsBoundedDistortion D 1 :=
+    ⟨fun x y ↦ by dsimp [D]; split_ifs <;> norm_num,
+      fun x y ↦ by dsimp [D]; split_ifs <;> norm_num⟩
+  let W_id : Bool × Bool → PMF Bool := fun xz ↦ PMF.pure xz.1
+  have hout : singleLetterOutputPMF P_XZ W_id = P_XZ.map Prod.fst := by
+    ext x
+    rw [singleLetterOutputPMF_def, channelOutputPMF_def, PMF.bind_apply, PMF.map_apply]
+    exact tsum_congr fun xz ↦ by by_cases h : x = xz.1 <;> simp [W_id, h]
+  have hΔ : singleLetterDistortion P_XZ D W_id ≤ 0 := by
+    rw [singleLetterDistortion_def]
+    exact (Finset.sum_eq_zero fun xz _ ↦ Finset.sum_eq_zero fun y _ ↦ by
+      by_cases h : y = xz.1 <;> simp [W_id, D, h, eq_comm]).le
+  have hPi : asympProductTV (P_XZ.map Prod.fst) (singleLetterOutputPMF P_XZ W_id) ≤ 0 := by
+    rw [hout, asympProductTV_self]
+  obtain ⟨R, R₀, hach⟩ := exists_isAchievableStrongIID_of_feasible ⟨W_id, hΔ, hPi⟩
+  exact ⟨P_XZ, D, R, R₀, 0, 0, hD, hach⟩
 
 end UnconstrainedReductions
 

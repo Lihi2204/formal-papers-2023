@@ -15,9 +15,9 @@ public import Papers.arxiv_2304_04249.Moments
 import Mathlib.Probability.Independence.Integration
 
 /-!
-# Table 1 Low-Order Moments and Eq. (p16)
+# Table 1 Low-Order Moments and Eq. (21)
 
-This module proves all nine closed-form low-order moment expansions in Table 1 and Eq. (p16)
+This module proves all nine closed-form low-order moment expansions in Table 1 and Eq. (21)
 of Ashwin K Seshadri, *"Convergent estimators of variance of a spatial mean in the presence of
 missing observations"* (`arXiv:2304.04249v1`), and defines the literal Table 1 expression
 `paperTable1ERS2Formula` for $\mathbf{E}[R S^2]$. Explicit counterexamples to the manuscript
@@ -25,7 +25,7 @@ discrepancies in Sections 2.2 and 2.3 live in `Papers.arxiv_2304_04249.MomentsEr
 
 ## Main declarations
 
-- **Table 1 low-order moments and Eq. (p16)**:
+- **Table 1 low-order moments and Eq. (21)**:
   `integral_weightedDenominator_pow_one`, `integral_weightedDenominator_sq`,
   `integral_weightedDenominator_cube`, `integral_weightedDenominator_pow_four`,
   `integral_weightedNumerator`, `integral_weightedNumerator_mul_weightedDenominator`,
@@ -37,8 +37,8 @@ discrepancies in Sections 2.2 and 2.3 live in `Papers.arxiv_2304_04249.MomentsEr
 ## Source correspondence
 
 - `manuscript_arXiv.tex` (`arXiv:2304.04249v1`):
-  - Section 2.3,  (lines 366–368) and Table 1 (lines 370–396):
-    all nine Table 1 rows, `paperTable1ERS2Formula`, and Eq. (p16).
+  - Section 2.3, Eq. (21) (lines 365–368) and Table 1 (lines 370–396):
+    all nine Table 1 rows, `paperTable1ERS2Formula`, and Eq. (21).
 
 ## Formalization Notes
 
@@ -47,14 +47,14 @@ discrepancies in Sections 2.2 and 2.3 live in `Papers.arxiv_2304_04249.MomentsEr
   (`integral_weightedNumerator_mul_weightedDenominator_sq`) has coefficient $1$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2304_04249
 
 open MeasureTheory ProbabilityTheory
 open scoped ENNReal Finset unitInterval
 
-/-! ### Helper lemmas for Table 1 and Eq. (p16) -/
+/-! ### Helper lemmas for Table 1 and Eq. (21) -/
 
 section Table1AndEq16
 
@@ -619,7 +619,7 @@ private lemma card_quad_four {ι : Type*} [DecidableEq ι] {a b c d : ι} (hab :
 
 end TupleCardHelpers
 
-/-! ### Table 1 moments and Eq. (p16) -/
+/-! ### Table 1 moments and Eq. (21) -/
 
 section Table1Results
 
@@ -930,7 +930,7 @@ theorem paperTable1ERS2Formula_def [DecidableEq ι] (β : ι → ℝ) (α : ℝ)
       α * ∑ i, β i ^ 3 * Er i +
         α ^ 2 * ((∑ p ∈ Finset.univ.offDiag, β p.1 * β p.2 ^ 2 * Er p.1) +
           ∑ p ∈ Finset.univ.offDiag, 2 * β p.1 ^ 2 * β p.2 * Er p.1) +
-        α ^ 3 * ∑ t ∈ distinctTriples ι, 2 * β t.1 * β t.2.1 * β t.2.2 * Er t.1 := rfl
+        α ^ 3 * ∑ t ∈ distinctTriples ι, 2 * β t.1 * β t.2.1 * β t.2.2 * Er t.1 := by rfl
 
 /-- Table 1, Row 7 (repaired): $\mathbf{E}[R S^2] = \alpha \sum_i \beta_i^3 \mathbf{E}[r_i] +
 \alpha^2 (\sum_{i \neq j} \beta_i \beta_j^2 \mathbf{E}[r_i] + \sum_{i \neq j} 2 \beta_i^2
@@ -1150,7 +1150,7 @@ theorem integral_weightedNumerator_sq_mul_weightedDenominator [DecidableEq ι]
     ring
   rw [hdiag, hoff, htri]
 
-/-- Equation (16): $\mathbf{E}[R^2 S^2]$ expanded into powers $\alpha^1, \alpha^2, \alpha^3,
+/-- Equation (21): $\mathbf{E}[R^2 S^2]$ expanded into powers $\alpha^1, \alpha^2, \alpha^3,
 \alpha^4$ over singleton, pair, triple, and quadruple index coincidences. -/
 theorem integral_weightedNumerator_sq_mul_weightedDenominator_sq [DecidableEq ι]
     [IsProbabilityMeasure μ] {β : ι → ℝ} {α : ℝ} {s r : ι → Ω → ℝ}

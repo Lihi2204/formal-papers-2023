@@ -9,17 +9,18 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import CslibFrontier.Computability.Machines.Turing.MultiTape.Halting.Basic
 public import CslibFrontier.Computability.Machines.Turing.MultiTape.Halting.Computable
 public import Mathlib.Computability.Halting
 public import Papers.arxiv_2311_06582.CombinatoryArray
-public import Papers.arxiv_2311_06582.HilbertTenth
+public import Papers.arxiv_2311_06582.DiophantineMPCP
 public import Papers.arxiv_2311_06582.UndecidabilityEncoding
+import CslibFrontier.Computability.Machines.Turing.MultiTape.Halting.Basic
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Halting.Partrec
 import Mathlib.Data.List.GetD
 import Mathlib.Data.Set.Card
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2311_06582.HilbertTenth
 
 /-!
 # Undecidability of Generalised Powers with Sums and Shared Free Variables (`main.tex:195-204`)
@@ -48,6 +49,7 @@ tenth problem (`hilbert_tenth_undecidable`).
 -/
 
 open Finset Turing.MultiTapeTM
+open scoped Papers.arxiv_2311_06582
 
 namespace Papers.arxiv_2311_06582
 
@@ -916,8 +918,8 @@ private theorem primrec_setExpr_var : Primrec SetExpr.var := by
     ((Primrec.of_equiv_symm (e := SetExprToken.equivSum)).comp Primrec.sumInr).of_eq fun _ => rfl
   exact (Primrec.list_cons.comp htok (Primrec.const [])).of_eq fun j => by simp
 
-/-- The Hilbert's-tenth-problem reduction `diophToGenPowerSumsFree` is primitive recursive. -/
-theorem primrec_diophToGenPowerSumsFree : Primrec diophToGenPowerSumsFree := by
+private theorem primrec_diophAtomsAllWF :
+    Primrec (fun D : DiophSystem => D.atoms.all (diophAtomWF D.numVars)) := by
   have hnv : Primrec DiophSystem.numVars :=
     Primrec.fst.comp (Primrec.of_equiv (e := DiophSystem.equivProd))
   have hatoms : Primrec DiophSystem.atoms :=
@@ -946,8 +948,16 @@ theorem primrec_diophToGenPowerSumsFree : Primrec diophToGenPowerSumsFree := by
       (hinl.comp (Primrec.fst.comp Primrec.fst) Primrec.snd).to₂
       (hinr.comp (Primrec.pair (Primrec.fst.comp Primrec.fst) Primrec.snd)).to₂).of_eq
       fun ⟨nv, a⟩ => by cases a <;> rfl
+  exact Primrec.list_all hatoms (hwfAtom.comp (hnv.comp Primrec.fst) Primrec.snd)
+
+/-- The Hilbert's-tenth-problem reduction `diophToGenPowerSumsFree` is primitive recursive. -/
+theorem primrec_diophToGenPowerSumsFree : Primrec diophToGenPowerSumsFree := by
+  have hnv : Primrec DiophSystem.numVars :=
+    Primrec.fst.comp (Primrec.of_equiv (e := DiophSystem.equivProd))
+  have hatoms : Primrec DiophSystem.atoms :=
+    Primrec.snd.comp (Primrec.of_equiv (e := DiophSystem.equivProd))
   have hwfAll : Primrec (fun D : DiophSystem => D.atoms.all (diophAtomWF D.numVars)) :=
-    Primrec.list_all hatoms (hwfAtom.comp (hnv.comp Primrec.fst) Primrec.snd)
+    primrec_diophAtomsAllWF
   have hmuls : Primrec (fun D : DiophSystem => extractMuls D.atoms) :=
     primrec_extractMuls.comp hatoms
   have hM : Primrec (fun D : DiophSystem => (extractMuls D.atoms).length) :=
@@ -1136,6 +1146,245 @@ theorem genPowerSumsFreeSat_nondegenerate_witness :
       rcases ha with rfl | rfl | rfl | rfl <;>
         simp [DiophAtom.holds_const, DiophAtom.holds_add, DiophAtom.holds_mul]
   refine ⟨diophToGenPowerSumsFree D, (diophToGenPowerSumsFree_sat_iff D).mp hD, ?_⟩
+  decide
+
+/-! ### 4. Undecidability of `P((ℕ, +, *), ℕ)` (`main.tex:173`) -/
+
+/-- Generalised power with cardinalities over `(ℕ, +, *)` and index set `ℕ`: extends
+`GenPowerCardInstance` with element multiplication constraints `f_{x} * f_{y} = f_{z}` on the
+element parameters `f`. -/
+@[ext]
+structure GenPowerCardMulInstance where
+  /-- Underlying `P((ℕ, QFLIA), ℕ)` instance. -/
+  base : GenPowerCardInstance
+  /-- Element multiplication triples `(x, y, z)` requiring `f_x * f_y = f_z`. -/
+  mulAtoms : List (ℕ × ℕ × ℕ)
+  deriving DecidableEq, Repr
+
+/-- Satisfiability of a `GenPowerCardMulInstance` in `P((ℕ, +, *), ℕ)`. -/
+@[expose] def GenPowerCardMulSat : Set GenPowerCardMulInstance :=
+  {P | ∃ (a : Fin P.base.numArrays → ℕ → ℕ) (f : Fin P.base.numParams → ℕ)
+      (extra : Fin P.base.extraVars → ℕ),
+    let S : ℕ → Set ℕ := fun r =>
+      if hr : r < P.base.setInterps.length then
+        {i : ℕ | (P.base.setInterps[r]).Holds (appendFin (fun j => a j i) f)}
+      else ∅
+    (∀ T ∈ P.base.cardExprs, (T.evalSet S).Finite) ∧
+    (∀ t ∈ P.mulAtoms, ∃ (hx : t.1 < P.base.numParams) (hy : t.2.1 < P.base.numParams)
+      (hz : t.2.2 < P.base.numParams), f ⟨t.1, hx⟩ * f ⟨t.2.1, hy⟩ = f ⟨t.2.2, hz⟩) ∧
+    let cardVals : List ℕ := P.base.cardExprs.map fun T => (T.evalSet S).ncard
+    let incVals : List ℕ := P.base.inclusions.map fun ef =>
+      by classical exact if ef.1.evalSet S ⊆ ef.2.evalSet S then 1 else 0
+    P.base.baFormula.eval (cardVals ++ incVals ++ List.ofFn f ++ List.ofFn extra) = true}
+
+/-- Tuple equivalence for `GenPowerCardInstance`. -/
+@[expose] def GenPowerCardInstance.equivTuple :
+    GenPowerCardInstance ≃
+      ((ℕ × ℕ × ℕ) × List QFLIAFormula) ×
+      ((List SetExpr × List (SetExpr × SetExpr)) × QFLIAFormula) where
+  toFun P :=
+    (((P.numArrays, P.numParams, P.extraVars), P.setInterps),
+      ((P.cardExprs, P.inclusions), P.baFormula))
+  invFun p := ⟨p.1.1.1, p.1.1.2.1, p.1.1.2.2, p.1.2, p.2.1.1, p.2.1.2, p.2.2⟩
+  left_inv P := by cases P; rfl
+  right_inv _ := rfl
+
+/-- Local `Primcodable` instance for `GenPowerCardInstance` via
+`GenPowerCardInstance.equivTuple`. -/
+local instance instPrimcodableGenPowerCardInstance : Primcodable GenPowerCardInstance :=
+  Primcodable.ofEquiv _ GenPowerCardInstance.equivTuple
+
+/-- Tuple equivalence for `GenPowerCardMulInstance`. -/
+@[expose] def GenPowerCardMulInstance.equivTuple :
+    GenPowerCardMulInstance ≃ GenPowerCardInstance × List (ℕ × ℕ × ℕ) where
+  toFun P := (P.base, P.mulAtoms)
+  invFun p := ⟨p.1, p.2⟩
+  left_inv P := by cases P; rfl
+  right_inv _ := rfl
+
+/-- Scoped `Primcodable` instance for `GenPowerCardMulInstance` via
+`GenPowerCardMulInstance.equivTuple`. -/
+scoped instance instPrimcodableGenPowerCardMulInstance : Primcodable GenPowerCardMulInstance :=
+  Primcodable.ofEquiv _ GenPowerCardMulInstance.equivTuple
+
+/-- Reduction from `DiophSystem` to `GenPowerCardMulInstance` (`P((ℕ, +, *), ℕ)`). -/
+@[expose] def diophToGenPowerCardMul (D : DiophSystem) : GenPowerCardMulInstance :=
+  if D.atoms.all (diophAtomWF D.numVars) then
+    let atomConstrs : List QFLIAFormula :=
+      D.atoms.map fun a =>
+        match a with
+        | .const v k => varEqConstQFLIA v k
+        | .add v₁ v₂ v₃ => addVarsEqQFLIA v₁ v₂ v₃
+        | .mul _ _ _ => .tt
+    { base :=
+        { numArrays := 0
+          numParams := D.numVars
+          extraVars := 0
+          setInterps := []
+          cardExprs := []
+          inclusions := []
+          baFormula := conjQFLIA atomConstrs }
+      mulAtoms := extractMuls D.atoms }
+  else
+    ⟨unsatGenPowerCard, []⟩
+
+private lemma conjQFLIA_holds_iff (l : List QFLIAFormula) {d : ℕ} (v : Fin d → ℕ) :
+    (conjQFLIA l).Holds v ↔ ∀ φ ∈ l, φ.Holds v := by
+  induction l with
+  | nil => simp [conjQFLIA]
+  | cons φ rest ih => simp [conjQFLIA, QFLIAFormula.holds_and, ih]
+
+theorem diophToGenPowerCardMul_sat_iff (D : DiophSystem) :
+    DiophSat D ↔ diophToGenPowerCardMul D ∈ GenPowerCardMulSat := by
+  by_cases hwf : D.atoms.all (diophAtomWF D.numVars) = true
+  · have hwfAll : ∀ a ∈ D.atoms, a.WellFormed D.numVars := fun a ha =>
+      (diophAtomWF_iff D.numVars a).mp (List.all_eq_true.mp hwf a ha)
+    simp only [diophToGenPowerCardMul, hwf, ↓reduceIte, GenPowerCardMulSat, Set.mem_ofPred_eq]
+    constructor
+    · rintro ⟨_, x, hx⟩
+      refine ⟨Fin.elim0, fun j => x j.1, Fin.elim0, fun _ h => by simp at h, ?_, ?_⟩
+      · intro t ht
+        obtain ⟨hx', hy', hz'⟩ := hwfAll _ ((extractMuls_mem_iff D.atoms t.1 t.2.1 t.2.2).mp ht)
+        have hm := hx (.mul t.1 t.2.1 t.2.2) ((extractMuls_mem_iff D.atoms t.1 t.2.1 t.2.2).mp ht)
+        rw [DiophAtom.holds_mul] at hm
+        exact ⟨hx', hy', hz', hm⟩
+      · simp only [List.map_nil, List.nil_append, List.ofFn_zero, List.append_nil]
+        rw [QFLIAFormula.eval_ofFn_iff, conjQFLIA_holds_iff]
+        intro φ hφ
+        obtain ⟨a, ha, rfl⟩ := List.mem_map.mp hφ
+        cases a with
+        | const v k =>
+          have hv := hwfAll _ ha; rw [DiophAtom.wellFormed_const] at hv
+          have hc := hx _ ha; rw [DiophAtom.holds_const] at hc
+          rw [varEqConstQFLIA_holds v hv k]; exact congrArg Int.ofNat hc
+        | add v₁ v₂ v₃ =>
+          obtain ⟨h1, h2, h3⟩ := (DiophAtom.wellFormed_add D.numVars v₁ v₂ v₃).mp (hwfAll _ ha)
+          have ha' := hx _ ha; rw [DiophAtom.holds_add] at ha'
+          rw [addVarsEqQFLIA_holds v₁ v₂ v₃ h1 h2 h3]; exact ha'
+        | mul _ _ _ => simp
+    · rintro ⟨_, f, _, _, hmul, hba⟩
+      refine ⟨hwfAll, fun v => if hv : v < D.numVars then f ⟨v, hv⟩ else 0, fun a ha => ?_⟩
+      simp only [List.map_nil, List.nil_append, List.ofFn_zero, List.append_nil] at hba
+      rw [QFLIAFormula.eval_ofFn_iff, conjQFLIA_holds_iff] at hba
+      cases a with
+      | const v k =>
+        have hv := hwfAll _ ha; rw [DiophAtom.wellFormed_const] at hv
+        have hf := hba _ (List.mem_map.mpr ⟨.const v k, ha, rfl⟩)
+        rw [varEqConstQFLIA_holds v hv k] at hf
+        rw [DiophAtom.holds_const]; simp only [hv, ↓reduceDIte]
+        exact Int.ofNat_inj.mp hf
+      | add v₁ v₂ v₃ =>
+        obtain ⟨h1, h2, h3⟩ := (DiophAtom.wellFormed_add D.numVars v₁ v₂ v₃).mp (hwfAll _ ha)
+        have hf := hba _ (List.mem_map.mpr ⟨.add v₁ v₂ v₃, ha, rfl⟩)
+        rw [addVarsEqQFLIA_holds v₁ v₂ v₃ h1 h2 h3] at hf
+        rw [DiophAtom.holds_add]; simp only [h1, h2, h3, ↓reduceDIte]
+        exact hf
+      | mul x y z =>
+        obtain ⟨hx, hy, hz, hxyz⟩ := hmul (x, y, z) ((extractMuls_mem_iff D.atoms x y z).mpr ha)
+        rw [DiophAtom.holds_mul]; simp only [hx, hy, hz, ↓reduceDIte]
+        exact hxyz
+  · have hfalse : D.atoms.all (diophAtomWF D.numVars) = false := Bool.eq_false_iff.mpr hwf
+    simp only [diophToGenPowerCardMul, hfalse, Bool.false_eq_true, ↓reduceIte]
+    constructor
+    · rintro ⟨hwf', _⟩
+      exact absurd (List.all_eq_true.mpr fun a ha => (diophAtomWF_iff D.numVars a).mpr (hwf' a ha))
+        hwf
+    · rintro ⟨_, _, _, _, _, hba⟩
+      exact False.elim (Bool.false_ne_true hba)
+
+theorem primrec_diophToGenPowerCardMul : Primrec diophToGenPowerCardMul := by
+  have hnv : Primrec DiophSystem.numVars :=
+    Primrec.fst.comp (Primrec.of_equiv (e := DiophSystem.equivProd))
+  have hatoms : Primrec DiophSystem.atoms :=
+    Primrec.snd.comp (Primrec.of_equiv (e := DiophSystem.equivProd))
+  have hwfAll : Primrec (fun D : DiophSystem => D.atoms.all (diophAtomWF D.numVars)) :=
+    primrec_diophAtomsAllWF
+  have hmuls : Primrec (fun D : DiophSystem => extractMuls D.atoms) :=
+    primrec_extractMuls.comp hatoms
+  have hAtomC : Primrec (fun D : DiophSystem =>
+      D.atoms.map fun a =>
+        match a with
+        | .const v k => varEqConstQFLIA v k
+        | .add v₁ v₂ v₃ => addVarsEqQFLIA v₁ v₂ v₃
+        | .mul _ _ _ => .tt) := by
+    apply Primrec.list_map hatoms
+    refine Primrec₂.mk ?_
+    have hconst : Primrec (fun p : ℕ × ℕ => varEqConstQFLIA p.1 p.2) :=
+      primrec_varEqConstQFLIA.comp Primrec.fst Primrec.snd
+    have hinr : Primrec (fun s : (ℕ × ℕ × ℕ) ⊕ (ℕ × ℕ × ℕ) =>
+        match s with
+        | .inl t => addVarsEqQFLIA t.1 t.2.1 t.2.2
+        | .inr _ => QFLIAFormula.tt) :=
+      (Primrec.sumCasesOn Primrec.id
+        (primrec_addVarsEqQFLIA.comp Primrec.snd).to₂
+        (Primrec.const QFLIAFormula.tt).to₂).of_eq fun s => by cases s <;> rfl
+    exact (Primrec.sumCasesOn ((Primrec.of_equiv (e := DiophAtom.equivSum)).comp Primrec.snd)
+      (hconst.comp Primrec.snd).to₂
+      (hinr.comp Primrec.snd).to₂).of_eq fun ⟨D, a⟩ => by cases a <;> rfl
+  have hba : Primrec (fun D : DiophSystem =>
+      conjQFLIA (D.atoms.map fun a =>
+        match a with
+        | .const v k => varEqConstQFLIA v k
+        | .add v₁ v₂ v₃ => addVarsEqQFLIA v₁ v₂ v₃
+        | .mul _ _ _ => .tt)) :=
+    primrec_conjQFLIA.comp hAtomC
+  have hbase : Primrec (fun D : DiophSystem =>
+      ({ numArrays := 0, numParams := D.numVars, extraVars := 0, setInterps := [],
+         cardExprs := [], inclusions := [],
+         baFormula := conjQFLIA (D.atoms.map fun a =>
+           match a with
+           | .const v k => varEqConstQFLIA v k
+           | .add v₁ v₂ v₃ => addVarsEqQFLIA v₁ v₂ v₃
+           | .mul _ _ _ => .tt) } : GenPowerCardInstance)) :=
+    (Primrec.of_equiv_symm (e := GenPowerCardInstance.equivTuple)).comp
+      (Primrec.pair
+        (Primrec.pair
+          (Primrec.pair (Primrec.const 0) (Primrec.pair hnv (Primrec.const 0)))
+          (Primrec.const []))
+        (Primrec.pair (Primrec.const ([], [])) hba))
+  have hgood : Primrec (fun D : DiophSystem =>
+      GenPowerCardMulInstance.equivTuple.symm
+        ({ numArrays := 0, numParams := D.numVars, extraVars := 0, setInterps := [],
+           cardExprs := [], inclusions := [],
+           baFormula := conjQFLIA (D.atoms.map fun a =>
+             match a with
+             | .const v k => varEqConstQFLIA v k
+             | .add v₁ v₂ v₃ => addVarsEqQFLIA v₁ v₂ v₃
+             | .mul _ _ _ => .tt) },
+         extractMuls D.atoms)) :=
+    (Primrec.of_equiv_symm (e := GenPowerCardMulInstance.equivTuple)).comp
+      (Primrec.pair hbase hmuls)
+  exact (Primrec.cond hwfAll hgood (Primrec.const ⟨unsatGenPowerCard, []⟩)).of_eq fun D => by
+    simp only [diophToGenPowerCardMul]
+    cases h : D.atoms.all (diophAtomWF D.numVars) <;> rfl
+
+/-- **Section 3 undecidability of `P((ℕ, +, ·), ℕ)` (`main.tex:173`)**: when the element
+structure includes multiplication `(ℕ, +, *)`, `Th_{∃*}(P(A, ℕ))` is undecidable (hence not in
+`NP`), explaining why `genPowerCard_mem_NP` instantiates `A = (ℕ, QFLIA)`. -/
+theorem genPowerCard_with_mul_undecidable :
+    ¬ ComputablePred (· ∈ GenPowerCardMulSat) := by
+  intro hdec
+  exact hilbert_tenth_undecidable
+    (ComputablePred.computable_of_manyOneReducible
+      ⟨diophToGenPowerCardMul, primrec_diophToGenPowerCardMul.to_comp,
+        diophToGenPowerCardMul_sat_iff⟩ hdec)
+
+/-- Non-degenerate witness for `GenPowerCardMulSat` (`3 * 4 = 12` and `3 + 4 = 7`). -/
+theorem genPowerCardMulSat_nondegenerate_witness :
+    ∃ P ∈ GenPowerCardMulSat, 0 < P.base.numParams ∧ 0 < P.mulAtoms.length := by
+  let D : DiophSystem :=
+    ⟨4, [.const 0 3, .const 1 4, .mul 0 1 2, .add 0 1 3]⟩
+  have hD : DiophSat D := by
+    refine ⟨?_, fun v => match v with | 0 => 3 | 1 => 4 | 2 => 12 | 3 => 7 | _ => 0, ?_⟩
+    · intro a ha
+      simp only [D, List.mem_cons, List.not_mem_nil, or_false] at ha
+      rcases ha with rfl | rfl | rfl | rfl <;>
+        simp [DiophAtom.wellFormed_const, DiophAtom.wellFormed_add, DiophAtom.wellFormed_mul, D]
+    · intro a ha
+      simp only [D, List.mem_cons, List.not_mem_nil, or_false] at ha
+      rcases ha with rfl | rfl | rfl | rfl <;>
+        simp [DiophAtom.holds_const, DiophAtom.holds_add, DiophAtom.holds_mul]
+  refine ⟨diophToGenPowerCardMul D, (diophToGenPowerCardMul_sat_iff D).mp hD, ?_⟩
   decide
 
 end

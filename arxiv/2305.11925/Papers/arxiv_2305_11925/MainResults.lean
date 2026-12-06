@@ -10,7 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2305_11925.RectangularBMetric
+public import PaperLib.Topology.MetricSpace.RectangularBMetricSpace.Basic
 public import PaperLib.Topology.MetricSpace.RectangularBMetricSpace.ControlFunction
 public import Papers.arxiv_2305_11925.Preliminaries
 public import Papers.arxiv_2305_11925.ExampleSpace
@@ -326,17 +326,23 @@ private lemma fixedPt_unique_of_cClass {X : Type*} {s : ℝ} {d : X → X → �
 
 /-- **Fixed-point theorem for $C$-class $F$-generalized weakly contractive mappings**: on a
 nonempty complete rectangular $b$-metric space $(X, d)$ with parameter $s \ge 1$, every $C$-class
-$F$-generalized weakly contractive mapping $T : X \to X$ possesses a unique fixed point $z \in X$
-such that $Tz = z$ and $\varphi(z) = 0$. -/
+$F$-generalized weakly contractive mapping $T : X \to X$ possesses a unique fixed point $z \in X$,
+and every fixed point satisfies $\varphi(z) = 0$. -/
 theorem existsUnique_fixedPt_of_isCClassGeneralizedWeakContraction {X : Type*} [Nonempty X]
     {s : ℝ} {d : X → X → ℝ} {T : X → X} {φ : X → ℝ} {ψ ϕ : ℝ → ℝ} {F : ℝ → ℝ → ℝ}
     (hd : BRectangularMetric.IsRectangularBMetric s d)
     (hcomp : BRectangularMetric.IsComplete d)
     (hT : IsCClassGeneralizedWeakContraction s d T φ ψ ϕ F) :
-    ∃! z : X, T z = z ∧ φ z = 0 := by
+    (∃! z : X, T z = z) ∧ ∀ z : X, T z = z → φ z = 0 := by
   have horbit := cClass_orbit_tendsto_zero hd hT
   rcases hT with ⟨hφ, hψ, hϕ, hF, hcontr⟩
   have hT_full : IsCClassGeneralizedWeakContraction s d T φ ψ ϕ F := ⟨hφ, hψ, hϕ, hF, hcontr⟩
+  have hφ_of_fixed : ∀ u : X, T u = u → φ u = 0 := fun u huT ↦ by
+    have h2nn : 0 ≤ 2 * φ u := by linarith [hφ.nonneg u]
+    have hineq := hcontr u u
+    simp only [huT, hd.self, mul_zero, zero_add, weakContractionMax_apply, max_self] at hineq
+    rw [show φ u + φ u = 2 * φ u by ring] at hineq
+    linarith [hψ.eq_zero_of_le_cClass_self hϕ hF h2nn hineq]
   have hs1 : 1 ≤ s := hd.one_le
   let x₀ : X := Classical.arbitrary X
   let x : ℕ → X := fun n ↦ (T^[n]) x₀
@@ -417,11 +423,11 @@ theorem existsUnique_fixedPt_of_isCClassGeneralizedWeakContraction {X : Type*} [
             max_eq_right hB_pos.le] using h1.max h2)
         hB_le fun k ↦ by simpa only [u, v, hTx] using hcontr (x (σ k)) z
       linarith
-    exact ⟨z, ⟨hzT, hφz⟩,
-      fun u ⟨huT, huφ⟩ ↦ (fixedPt_unique_of_cClass hd hT_full hzT hφz huT huφ).symm⟩
+    exact ⟨⟨z, hzT, fun u huT ↦
+      (fixedPt_unique_of_cClass hd hT_full hzT hφz huT (hφ_of_fixed u huT)).symm⟩, hφ_of_fixed⟩
   · rcases periodic_fixedPt_of_cClass hd hT_full hinj with ⟨z, hzT, hzφ⟩
-    exact ⟨z, ⟨hzT, hzφ⟩,
-      fun u ⟨huT, huφ⟩ ↦ (fixedPt_unique_of_cClass hd hT_full hzT hzφ huT huφ).symm⟩
+    exact ⟨⟨z, hzT, fun u huT ↦
+      (fixedPt_unique_of_cClass hd hT_full hzT hzφ huT (hφ_of_fixed u huT)).symm⟩, hφ_of_fixed⟩
 
 end Theorem32
 
@@ -431,7 +437,7 @@ section Corollaries
 
 /-- **Linear $C$-class weak contraction**: if $k \in (0, 1)$ and
 $s^2 d(Tx, Ty) + \varphi(Tx) + \varphi(Ty) \le k\,M(x, y)$ for all $x, y \in X$, then $T$ has a
-unique fixed point $z \in X$ with $\varphi(z) = 0$. -/
+unique fixed point $z \in X$, and every fixed point satisfies $\varphi(z) = 0$. -/
 theorem existsUnique_fixedPt_of_linear_cClass_contraction {X : Type*} [Nonempty X]
     {s k : ℝ} {d : X → X → ℝ} {T : X → X} {φ : X → ℝ}
     (hd : BRectangularMetric.IsRectangularBMetric s d)
@@ -440,7 +446,7 @@ theorem existsUnique_fixedPt_of_linear_cClass_contraction {X : Type*} [Nonempty 
     (hk : k ∈ Set.Ioo 0 1)
     (hcontr : ∀ x y : X, s ^ 2 * d (T x) (T y) + φ (T x) + φ (T y) ≤
       k * weakContractionMax d T φ x y) :
-    ∃! z : X, T z = z ∧ φ z = 0 :=
+    (∃! z : X, T z = z) ∧ ∀ z : X, T z = z → φ z = 0 :=
   existsUnique_fixedPt_of_isCClassGeneralizedWeakContraction hd hcomp
     ⟨hφ, isAlteringDistanceFun_id, isAlteringDistanceFun_id.isAnsariControlFun,
       isCClassFunction_mul_of_lt_one continuousOn_const fun _ _ ↦ hk.2,
@@ -449,7 +455,7 @@ theorem existsUnique_fixedPt_of_linear_cClass_contraction {X : Type*} [Nonempty 
 /-- **Kannan-type $C$-class weak contraction**: if $\alpha \in (0, 1 / 2)$ and
 $s^2 d(Tx, Ty) + \varphi(Tx) + \varphi(Ty) \le \alpha\bigl((d(x, Tx) + \varphi(x) + \varphi(Tx)) +
 (d(y, Ty) + \varphi(y) + \varphi(Ty))\bigr)$ for all $x, y \in X$, then $T$ has a unique fixed
-point $z \in X$ with $\varphi(z) = 0$. -/
+point $z \in X$, and every fixed point satisfies $\varphi(z) = 0$. -/
 theorem existsUnique_fixedPt_of_kannan_cClass_contraction {X : Type*} [Nonempty X]
     {s α : ℝ} {d : X → X → ℝ} {T : X → X} {φ : X → ℝ}
     (hd : BRectangularMetric.IsRectangularBMetric s d)
@@ -458,7 +464,7 @@ theorem existsUnique_fixedPt_of_kannan_cClass_contraction {X : Type*} [Nonempty 
     (hα : α ∈ Set.Ioo 0 (1 / 2))
     (hcontr : ∀ x y : X, s ^ 2 * d (T x) (T y) + φ (T x) + φ (T y) ≤
       α * ((d x (T x) + φ x + φ (T x)) + (d y (T y) + φ y + φ (T y)))) :
-    ∃! z : X, T z = z ∧ φ z = 0 := by
+    (∃! z : X, T z = z) ∧ ∀ z : X, T z = z → φ z = 0 := by
   refine existsUnique_fixedPt_of_linear_cClass_contraction (k := 2 * α) hd hcomp hφ
     ⟨by linarith [hα.1], by linarith [hα.2]⟩ fun x y ↦ ?_
   have h1 : d x (T x) + φ x + φ (T x) ≤ weakContractionMax d T φ x y :=
@@ -475,7 +481,8 @@ theorem existsUnique_fixedPt_of_kannan_cClass_contraction {X : Type*} [Nonempty 
 /-- **Reich-type $C$-class weak contraction**: if $\lambda \in (0, 1 / 3)$ and
 $s^2 d(Tx, Ty) + \varphi(Tx) + \varphi(Ty) \le \lambda\bigl((d(x, y) + \varphi(x) + \varphi(y)) +
 (d(x, Tx) + \varphi(x) + \varphi(Tx)) + (d(y, Ty) + \varphi(y) + \varphi(Ty))\bigr)$ for all
-$x, y \in X$, then $T$ has a unique fixed point $z \in X$ with $\varphi(z) = 0$. -/
+$x, y \in X$, then $T$ has a unique fixed point $z \in X$, and every fixed point satisfies
+$\varphi(z) = 0$. -/
 theorem existsUnique_fixedPt_of_reich_cClass_contraction {X : Type*} [Nonempty X]
     {s lam : ℝ} {d : X → X → ℝ} {T : X → X} {φ : X → ℝ}
     (hd : BRectangularMetric.IsRectangularBMetric s d)
@@ -484,7 +491,7 @@ theorem existsUnique_fixedPt_of_reich_cClass_contraction {X : Type*} [Nonempty X
     (hlam : lam ∈ Set.Ioo 0 (1 / 3))
     (hcontr : ∀ x y : X, s ^ 2 * d (T x) (T y) + φ (T x) + φ (T y) ≤
       lam * ((d x y + φ x + φ y) + (d x (T x) + φ x + φ (T x)) + (d y (T y) + φ y + φ (T y)))) :
-    ∃! z : X, T z = z ∧ φ z = 0 := by
+    (∃! z : X, T z = z) ∧ ∀ z : X, T z = z → φ z = 0 := by
   refine existsUnique_fixedPt_of_linear_cClass_contraction (k := 3 * lam) hd hcomp hφ
     ⟨by linarith [hlam.1], by linarith [hlam.2]⟩ fun x y ↦ ?_
   have h1 : d x y + φ x + φ y ≤ weakContractionMax d T φ x y := le_max_left _ _
@@ -504,7 +511,8 @@ theorem existsUnique_fixedPt_of_reich_cClass_contraction {X : Type*} [Nonempty X
 $\beta_1, \beta_2, \beta_3 \ge 0$ with $\beta_1 + \beta_2 + \beta_3 \le 1$, and
 $s^2 d(Tx, Ty) + \varphi(Tx) + \varphi(Ty) \le k\bigl(\beta_1(d(x, y) + \varphi(x) + \varphi(y)) +
 \beta_2(d(x, Tx) + \varphi(x) + \varphi(Tx)) + \beta_3(d(y, Ty) + \varphi(y) + \varphi(Ty))\bigr)$
-for all $x, y \in X$, then $T$ has a unique fixed point $z \in X$ with $\varphi(z) = 0$. -/
+for all $x, y \in X$, then $T$ has a unique fixed point $z \in X$, and every fixed point satisfies
+$\varphi(z) = 0$. -/
 theorem existsUnique_fixedPt_of_convex_combination_cClass_contraction {X : Type*} [Nonempty X]
     {s k β₁ β₂ β₃ : ℝ} {d : X → X → ℝ} {T : X → X} {φ : X → ℝ}
     (hd : BRectangularMetric.IsRectangularBMetric s d)
@@ -515,7 +523,7 @@ theorem existsUnique_fixedPt_of_convex_combination_cClass_contraction {X : Type*
     (hcontr : ∀ x y : X, s ^ 2 * d (T x) (T y) + φ (T x) + φ (T y) ≤
       k * (β₁ * (d x y + φ x + φ y) + β₂ * (d x (T x) + φ x + φ (T x)) +
         β₃ * (d y (T y) + φ y + φ (T y)))) :
-    ∃! z : X, T z = z ∧ φ z = 0 := by
+    (∃! z : X, T z = z) ∧ ∀ z : X, T z = z → φ z = 0 := by
   refine existsUnique_fixedPt_of_linear_cClass_contraction hd hcomp hφ hk fun x y ↦ ?_
   let M : ℝ := weakContractionMax d T φ x y
   have hM_nn : 0 ≤ M := weakContractionMax_nonneg (hd.nonneg x y) (hφ.nonneg x) (hφ.nonneg y)
@@ -537,7 +545,8 @@ theorem existsUnique_fixedPt_of_convex_combination_cClass_contraction {X : Type*
 /-- **Variable-base logarithmic $C$-class weak contraction**: if $a > 1$, $\psi \in \Phi$,
 $\phi \in \Phi_u$, and
 $\psi(s^2 d(Tx, Ty) + \varphi(Tx) + \varphi(Ty)) \le \psi(M(x, y)) \log_{a + \phi(M(x, y))}(a)$
-for all $x, y \in X$, then $T$ has a unique fixed point $z \in X$ with $\varphi(z) = 0$. -/
+for all $x, y \in X$, then $T$ has a unique fixed point $z \in X$, and every fixed point satisfies
+$\varphi(z) = 0$. -/
 theorem existsUnique_fixedPt_of_logb_cClass_contraction {X : Type*} [Nonempty X]
     {s a : ℝ} {d : X → X → ℝ} {T : X → X} {φ : X → ℝ} {ψ ϕ : ℝ → ℝ}
     (hd : BRectangularMetric.IsRectangularBMetric s d)
@@ -548,14 +557,15 @@ theorem existsUnique_fixedPt_of_logb_cClass_contraction {X : Type*} [Nonempty X]
     (hϕ : IsAnsariControlFun ϕ)
     (hcontr : ∀ x y : X, ψ (s ^ 2 * d (T x) (T y) + φ (T x) + φ (T y)) ≤
       ψ (weakContractionMax d T φ x y) * Real.logb (a + ϕ (weakContractionMax d T φ x y)) a) :
-    ∃! z : X, T z = z ∧ φ z = 0 :=
+    (∃! z : X, T z = z) ∧ ∀ z : X, T z = z → φ z = 0 :=
   existsUnique_fixedPt_of_isCClassGeneralizedWeakContraction hd hcomp
     ⟨hφ, hψ, hϕ, isCClassFunction_mul_logb_add ha, fun x y ↦ by
       simpa only [add_comm a] using hcontr x y⟩
 
 /-- **Rational $C$-class weak contraction**: if $\psi \in \Phi$, $\phi \in \Phi_u$, and
 $\psi(s^2 d(Tx, Ty) + \varphi(Tx) + \varphi(Ty)) \le \psi(M(x, y)) / (1 + \phi(M(x, y)))$
-for all $x, y \in X$, then $T$ has a unique fixed point $z \in X$ with $\varphi(z) = 0$. -/
+for all $x, y \in X$, then $T$ has a unique fixed point $z \in X$, and every fixed point satisfies
+$\varphi(z) = 0$. -/
 theorem existsUnique_fixedPt_of_div_one_add_cClass_contraction {X : Type*} [Nonempty X]
     {s : ℝ} {d : X → X → ℝ} {T : X → X} {φ : X → ℝ} {ψ ϕ : ℝ → ℝ}
     (hd : BRectangularMetric.IsRectangularBMetric s d)
@@ -565,7 +575,7 @@ theorem existsUnique_fixedPt_of_div_one_add_cClass_contraction {X : Type*} [None
     (hϕ : IsAnsariControlFun ϕ)
     (hcontr : ∀ x y : X, ψ (s ^ 2 * d (T x) (T y) + φ (T x) + φ (T y)) ≤
       ψ (weakContractionMax d T φ x y) / (1 + ϕ (weakContractionMax d T φ x y))) :
-    ∃! z : X, T z = z ∧ φ z = 0 :=
+    (∃! z : X, T z = z) ∧ ∀ z : X, T z = z → φ z = 0 :=
   existsUnique_fixedPt_of_isCClassGeneralizedWeakContraction hd hcomp
     ⟨hφ, hψ, hϕ,
       (isCClassFunction_div_one_add_rpow zero_lt_one).congr fun s _ t _ ↦ by rw [Real.rpow_one],
@@ -590,26 +600,28 @@ theorem isCClassGeneralizedWeakContraction_fourPointStepMap_linear :
 /-- Applying Theorem 3.2 to `fourPointStepMap` with `linearSixteenthGauge` yields existence and
 uniqueness of the fixed point `fourPtZero` with vanishing potential. -/
 theorem existsUnique_fixedPt_fourPointStepMap_linear :
-    (∃! z : FourPointIntervalSpace, fourPointStepMap z = z ∧ fourPointPotential z = 0) ∧
-      ∀ z : FourPointIntervalSpace, fourPointStepMap z = z → z = fourPtZero :=
-  ⟨existsUnique_fixedPt_of_isCClassGeneralizedWeakContraction
-      isRectangularBMetric_fourPointIntervalDist isComplete_fourPointIntervalDist
-      isCClassGeneralizedWeakContraction_fourPointStepMap_linear,
-    fun _ hz ↦ fourPointStepMap_eq_self_iff.mp hz⟩
+    (∃! z : FourPointIntervalSpace, fourPointStepMap z = z) ∧
+      ∀ z : FourPointIntervalSpace,
+        fourPointStepMap z = z → z = fourPtZero ∧ fourPointPotential z = 0 :=
+  have h := existsUnique_fixedPt_of_isCClassGeneralizedWeakContraction
+    isRectangularBMetric_fourPointIntervalDist isComplete_fourPointIntervalDist
+    isCClassGeneralizedWeakContraction_fourPointStepMap_linear
+  ⟨h.1, fun z hz ↦ ⟨fourPointStepMap_eq_self_iff.mp hz, h.2 z hz⟩⟩
 
 /-- Applying Theorem 2.15 to `fourPointStepMap` with the lower semicontinuous piecewise gauge
 `piecewiseSixteenthGauge` yields existence and uniqueness of the fixed point `fourPtZero` with
 vanishing potential. -/
 theorem existsUnique_fixedPt_fourPointStepMap_piecewise :
-    (∃! z : FourPointIntervalSpace, fourPointStepMap z = z ∧ fourPointPotential z = 0) ∧
-      ∀ z : FourPointIntervalSpace, fourPointStepMap z = z → z = fourPtZero :=
-  ⟨existsUnique_fixedPt_of_isGeneralizedWeakContraction
-      isRectangularBMetric_fourPointIntervalDist isComplete_fourPointIntervalDist
-      ⟨isSeqLowerSemicontinuous_fourPointPotential, isAlteringDistanceFun_threeHalvesGauge,
-        mapsTo_piecewiseSixteenthGauge, lowerSemicontinuousOn_piecewiseSixteenthGauge,
-        fun _ ht ↦ piecewiseSixteenthGauge_eq_zero_iff ht,
-        fun x y ↦ fourPointStepMap_contraction_piecewise x y⟩,
-    fun _ hz ↦ fourPointStepMap_eq_self_iff.mp hz⟩
+    (∃! z : FourPointIntervalSpace, fourPointStepMap z = z) ∧
+      ∀ z : FourPointIntervalSpace,
+        fourPointStepMap z = z → z = fourPtZero ∧ fourPointPotential z = 0 :=
+  have h := existsUnique_fixedPt_of_isGeneralizedWeakContraction
+    isRectangularBMetric_fourPointIntervalDist isComplete_fourPointIntervalDist
+    ⟨isSeqLowerSemicontinuous_fourPointPotential, isAlteringDistanceFun_threeHalvesGauge,
+      mapsTo_piecewiseSixteenthGauge, lowerSemicontinuousOn_piecewiseSixteenthGauge,
+      fun _ ht ↦ piecewiseSixteenthGauge_eq_zero_iff ht,
+      fun x y ↦ fourPointStepMap_contraction_piecewise x y⟩
+  ⟨h.1, fun z hz ↦ ⟨fourPointStepMap_eq_self_iff.mp hz, h.2 z hz⟩⟩
 
 end Example39
 

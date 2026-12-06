@@ -74,26 +74,27 @@ directed graph $U$ in `RGraph.{u}` that represents all objects and morphisms of 
 ## Source correspondence
 
 - `Ernst.tex`, Subsection 2.4:
-  - : `graphK2`, `vert1`, `vert2`, `vert1_ne_vert2`, `loopK2One`, `loopK2Two`,
+  - Definition 2.17: `graphK2`, `vert1`, `vert2`, `vert1_ne_vert2`, `loopK2One`, `loopK2Two`,
     `edgeK2OneTwo`, `edgeK2TwoOne`, `graphK2EdgeEquivFin4`, `isComplete_graphK2`,
     `not_isTournament_graphK2`, `not_isDiscrete_graphK2`, `homGraphK2Equiv`.
-  - Step 1 and Lawvere's theorem: `IsOntoForGlobalElementsOf`, `IsOntoForGlobalElements`,
-    `isOntoForGlobalElements_rgraph_iff`, `lawvere_no_onto_global_elements_cartesianClosed`,
+  - Step 1 and Lawvere's theorem (Theorem 2.19): `IsOntoForGlobalElementsOf`,
+    `IsOntoForGlobalElements`, `isOntoForGlobalElements_rgraph_iff`,
+    `lawvere_no_onto_global_elements_cartesianClosed`,
     `lawvere_no_onto_global_elements_of_isLeftAdjoint_prod`,
     `lawvere_topos_no_onto_global_elements`, `swapK2`, `swapK2_no_fixed_globalElement`,
     `swapK2_no_fixed_top_globalElement`, `no_onto_global_elements_exp_graphK2`.
-  - : `exponentialCompleteness`, `isComplete_expRGraph_graphK2`,
+  - Lemma 2.20: `exponentialCompleteness`, `isComplete_expRGraph_graphK2`,
     `uniqueCompleteEdge`, `uniqueCompleteEdge_eq`, `uniqueCompleteEdge_self`,
     `completeRGraphHomOfObj`.
-  - : `Subrgraph`, `Subrgraph.toRGraph`, `Subrgraph.incl`,
+  - Lemma 2.21: `Subrgraph`, `Subrgraph.toRGraph`, `Subrgraph.incl`,
     `closedInitialTournament`, `isTournament_closedInitialTournament`,
     `closedInitialTournament_not_iso`, `closedInitialTournament_injective`,
     `tournamentSubrgraph`, `isTournament_tournamentSubrgraph`, `tournamentSubrgraph_not_iso`,
     `tournamentSubrgraph_injective`, `tournament_lemma`.
-  - : `constRGraphHom`, `strengthenedTournamentMap`,
+  - Lemma 2.22: `constRGraphHom`, `strengthenedTournamentMap`,
     `strengthenedTournamentMap_obj`, `strengthenedTournamentMap_not_iso`,
     `strengthenedTournamentMap_injective`, `strengthenedTournament`.
-  - : `RepresentsAllRGraphs`, `retractCompleteRGraphHom`,
+  - Theorem 2.18: `RepresentsAllRGraphs`, `retractCompleteRGraphHom`,
     `exists_onto_global_elements_of_representsAllRGraphs`, `theContradiction`,
     `not_exists_representsAllRGraphs`.
 
@@ -102,7 +103,7 @@ directed graph $U$ in `RGraph.{u}` that represents all objects and morphisms of 
 None.
 -/
 
-@[expose] public section
+public section
 
 universe u v₁ u₁
 
@@ -114,13 +115,16 @@ open CategoryTheory CategoryTheory.Category CategoryTheory.Limits CategoryTheory
 
 /-- The complete two-vertex reflexive directed graph $K_2$, having vertices `vert1` (`false`) and
 `vert2` (`true`) and a unique directed edge between every ordered pair of vertices. -/
+@[expose]
 def graphK2 : RGraph.{u} :=
   ⟨ULift.{u} Bool, { Hom := fun _ _ ↦ PUnit.{u + 1}, id := fun _ ↦ PUnit.unit }⟩
 
 /-- First vertex $\mathcal{1}$ of `graphK2`. -/
+@[expose]
 def vert1 : graphK2.{u} := ULift.up false
 
 /-- Second vertex $\mathcal{2}$ of `graphK2`. -/
+@[expose]
 def vert2 : graphK2.{u} := ULift.up true
 
 /-- The two vertices `vert1` and `vert2` of `graphK2` are distinct. -/
@@ -139,15 +143,19 @@ scoped instance instUniqueGraphK2Hom (x y : graphK2.{u}) : Unique (x ⟶ y) wher
   uniq := by intro e; rcases e with ⟨⟩; rfl
 
 /-- The distinguished loop edge $l_{\mathcal{1}} : \mathcal{1} \to \mathcal{1}$ in `graphK2`. -/
+@[expose]
 def loopK2One : (vert1.{u} ⟶ vert1.{u}) := PUnit.unit
 
 /-- The distinguished loop edge $l_{\mathcal{2}} : \mathcal{2} \to \mathcal{2}$ in `graphK2`. -/
+@[expose]
 def loopK2Two : (vert2.{u} ⟶ vert2.{u}) := PUnit.unit
 
 /-- The unique directed edge $\mathcal{1} \to \mathcal{2}$ in `graphK2`. -/
+@[expose]
 def edgeK2OneTwo : (vert1.{u} ⟶ vert2.{u}) := PUnit.unit
 
 /-- The unique directed edge $\mathcal{2} \to \mathcal{1}$ in `graphK2`. -/
+@[expose]
 def edgeK2TwoOne : (vert2.{u} ⟶ vert1.{u}) := PUnit.unit
 
 /-- `loopK2One` coincides with the reflexive quiver identity loop `𝟙rq vert1`. -/
@@ -197,6 +205,7 @@ theorem not_isDiscrete_graphK2 : ¬ IsDiscrete graphK2.{u} :=
 
 /-- Canonical equivalence `(G ⟶ graphK2) ≃ (G → Bool)` identifying rgraph morphisms into $K_2$ with
 arbitrary Boolean labelings of the vertices of `G`. -/
+@[expose]
 def homGraphK2Equiv (G : RGraph.{u}) : (G ⟶ graphK2.{u}) ≃ (G → Bool) where
   toFun M v := (M.obj v).down
   invFun f :=
@@ -363,6 +372,7 @@ theorem lawvere_topos_no_onto_global_elements {C : Type u₁} [Category.{v₁} C
   lawvere_no_onto_global_elements_of_isLeftAdjoint_prod hf A
 
 /-- The vertex-permuting rgraph morphism $p_{K_2} : K_2 \to K_2$ swapping `vert1` and `vert2`. -/
+@[expose]
 def swapK2 : graphK2.{u} ⟶ graphK2.{u} where
   obj b := ULift.up (!b.down)
   map _ := PUnit.unit
@@ -440,6 +450,7 @@ theorem isComplete_expRGraph_graphK2 (G : RGraph.{u}) :
 
 /-- The unique directed edge $\prec u, v \succ : u \to v$ between any ordered pair of vertices `u`
 and `v` in a complete rgraph `K`. -/
+@[expose]
 noncomputable def uniqueCompleteEdge {K : RGraph.{u}} (hK : IsComplete K) (u v : K) : u ⟶ v :=
   (((isComplete_def K).mp hK) u v).some.default
 
@@ -457,6 +468,7 @@ theorem uniqueCompleteEdge_self {K : RGraph.{u}} (hK : IsComplete K) (u : K) :
 
 /-- Construct an rgraph morphism `G ⟶ K` into a complete rgraph `K` from an arbitrary vertex map
 `f : G → K`, sending every edge `e : u ⟶ v` of `G` to `uniqueCompleteEdge hK (f u) (f v)`. -/
+@[expose]
 noncomputable def completeRGraphHomOfObj {G K : RGraph.{u}} (hK : IsComplete K) (f : G → K) :
     G ⟶ K where
   obj := f
@@ -491,12 +503,14 @@ structure Subrgraph (H : RGraph.{u}) where
   id_mem : ∀ ⦃x : H⦄, x ∈ verts → (𝟙rq x : x ⟶ x) ∈ @edges x x
 
 /-- The underlying reflexive directed graph `RGraph.{u}` determined by a sub-rgraph `S` of `H`. -/
+@[expose]
 def Subrgraph.toRGraph {H : RGraph.{u}} (S : Subrgraph H) : RGraph.{u} :=
   ⟨{ x : H // x ∈ S.verts },
     { Hom := fun u v ↦ { e : u.1 ⟶ v.1 // e ∈ S.edges }
       id := fun u ↦ ⟨𝟙rq u.1, by exact S.id_mem u.2⟩ }⟩
 
 /-- Canonical faithful inclusion morphism `S.toRGraph ⟶ H` of a sub-rgraph `S`. -/
+@[expose]
 def Subrgraph.incl {H : RGraph.{u}} (S : Subrgraph H) : S.toRGraph ⟶ H where
   obj := Subtype.val
   map := Subtype.val
@@ -522,6 +536,7 @@ instance Subrgraph.instMonoIncl {H : RGraph.{u}} (S : Subrgraph H) : Mono S.incl
 `x : K` by `WellOrderingRel`: its vertices are `{ y : K | WellOrderingRel y x ∨ y = x }` and its
 directed edges connect `u` to `v` inside this segment precisely when
 `WellOrderingRel u v ∨ u = v`. -/
+@[expose]
 noncomputable def closedInitialTournament {K : RGraph.{u}} (hK : IsComplete K) (x : K) :
     Subrgraph K where
   verts := { y : K | WellOrderingRel y x ∨ y = x }
@@ -551,6 +566,7 @@ theorem mem_edges_closedInitialTournament_iff {K : RGraph.{u}} (hK : IsComplete 
   exact and_iff_right (uniqueCompleteEdge_eq hK e)
 
 /-- Distinguished top vertex `⟨x, Or.inr rfl⟩` of `(closedInitialTournament hK x).toRGraph`. -/
+@[expose]
 def closedInitialBasepoint {K : RGraph.{u}} (hK : IsComplete K) (x : K) :
     (closedInitialTournament hK x).toRGraph :=
   ⟨x, Or.inr rfl⟩
@@ -658,6 +674,7 @@ theorem closedInitialTournament_injective {K : RGraph.{u}} (hK : IsComplete K) :
 
 /-- Closed-initial-segment tournament sub-rgraph $Q_x$ of $K_2^G$ (`expRGraph G graphK2`)
 associated to a vertex `x : expRGraph G graphK2`. -/
+@[expose]
 noncomputable def tournamentSubrgraph (G : RGraph.{u}) (x : expRGraph G graphK2.{u}) :
     Subrgraph (expRGraph G graphK2.{u}) :=
   closedInitialTournament (isComplete_expRGraph_graphK2 G) x
@@ -695,6 +712,7 @@ theorem tournament_lemma (G : RGraph.{u}) :
 
 /-- Constant rgraph morphism `X ⟶ Y` sending every vertex of `X` to `y₀` and every directed edge of
 `X` to the distinguished loop `𝟙rq y₀`. -/
+@[expose]
 def constRGraphHom (X : RGraph.{u}) {Y : RGraph.{u}} (y₀ : Y) : X ⟶ Y where
   obj _ := y₀
   map _ := 𝟙rq y₀
@@ -730,6 +748,7 @@ theorem exists_nonIso_tournamentSubrgraphs (G : RGraph.{u}) [Nonempty G] :
 sending each vertex `x` to `(tournamentSubrgraph G x).toRGraph`, equal-endpoint edges `w = x` to
 `eqToHom`, and distinct-endpoint edges `w ≠ x` to the constant rgraph morphism at
 `closedInitialBasepoint (isComplete_expRGraph_graphK2 G) x`. -/
+@[expose]
 noncomputable def strengthenedTournamentMap (G : RGraph.{u}) :
     expRGraph G graphK2.{u} ⥤rq rgraphAsRGraph.{u} where
   obj x := (tournamentSubrgraph G x).toRGraph
@@ -867,5 +886,14 @@ theorem not_exists_representsAllRGraphs : ¬ ∃ U : RGraph.{u}, RepresentsAllRG
   rintro ⟨U, hU⟩
   obtain ⟨h₁, h₂⟩ := theContradiction hU
   exact h₁ h₂
+
+attribute [nolint defsWithUnderscore] IsOntoForGlobalElements IsOntoForGlobalElementsOf
+attribute [nolint defsWithUnderscore] RepresentsAllRGraphs Subrgraph.edges Subrgraph.incl
+attribute [nolint defsWithUnderscore] Subrgraph.toRGraph Subrgraph.verts closedInitialBasepoint
+attribute [nolint defsWithUnderscore] closedInitialTournament completeRGraphHomOfObj constRGraphHom
+attribute [nolint defsWithUnderscore] edgeK2OneTwo edgeK2TwoOne graphK2 graphK2EdgeEquivFin4
+attribute [nolint defsWithUnderscore] homGraphK2Equiv instUniqueGraphK2Hom loopK2One loopK2Two
+attribute [nolint defsWithUnderscore] retractCompleteRGraphHom strengthenedTournamentMap swapK2
+attribute [nolint defsWithUnderscore] tournamentSubrgraph uniqueCompleteEdge vert1 vert2
 
 end Papers.arxiv_2301_10952

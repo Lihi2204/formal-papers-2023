@@ -55,12 +55,11 @@ and Wang, `arXiv:2309.01080v1`:
   vector fields `∂_{x_I}` (`ContMDiffNondegenerateMetric.IsKillingField`) and abelian Bianchi type
   (`LieAlgebra.bianchiType ![0, 0, 0] = .abelian`).
 * Fiducial metric `ds₀² = dx₁² + dx₂² + dx₃²`, fiducial cell `[0, l₀]³` Lebesgue measure/integral
-  (`V₀ = l₀³`), and the diagonal Ashtekar-Barbero parametrization (`Eq. 3.3`, `\ref{Para}`).
+  (`V₀ = l₀³`), and the diagonal Ashtekar-Barbero parametrization (`Eq. 3.3`).
 * Exact vanishing of the Gauss constraint (`Eq. 2.9`) and spatial diffeomorphism constraint
   (`Eq. 2.10`) for the homogeneous diagonal Bianchi I ansatz, and exact symmetry reduction of
   `ashtekarBDTScalarConstraint` (`HamiltonianBDT.lean`) to the local scalar density
-  (`Eq. 3.10`, `\ref{SymRedHamiltonian}`) and smeared Hamiltonian (`Eq. 3.11`,
-  `\ref{FinalHamiltonian}`).
+  (`Eq. 3.10`) and smeared Hamiltonian (`Eq. 3.11`).
 * Canonical Bianchi I symplectic phase space (`BianchiIPhaseSpace`, `BianchiIMatterPhaseSpace`)
   constructed from `TauCeti.strongDualCotangentSymplecticForm`, `.rescale`, `.prod`, and
   `.transport`, proving the canonical Poisson brackets `{c̃_I, p_J} = γ δ_{IJ}`, `{φ, π_φ} = 1`,
@@ -100,13 +99,13 @@ and Wang, `arXiv:2309.01080v1`:
 ## Source correspondence
 
 * `BDT_v4.tex` (`arXiv:2309.01080v1`):
-  - Eq. (`\ref{eq3.1}`): `BianchiICoords`, `bianchiIMetric`, `bianchiIMetric_isLorentzian`,
+  - `Eq. 3.1`: `BianchiICoords`, `bianchiIMetric`, `bianchiIMetric_isLorentzian`,
     `spatialTranslationField_isKillingField`.
-  - Eqs. (`\ref{eq3.2}`)-(`\ref{Para}`): `fiducialCell`, `fiducialCell_integral_const`,
+  - `Eqs. 3.2–3.3`: `fiducialCell`, `fiducialCell_integral_const`,
     `bianchiIAbelianType`, `bianchiIConnection`, `bianchiIDensitizedTriad`.
-  - Gauss & diffeomorphism constraints (`\ref{GaussConstraint}`):
+  - Gauss & diffeomorphism constraints (`Eqs. 2.9–2.10`):
     `bianchiIGaussConstraint_eq_zero`, `bianchiIDiffeomorphismConstraint_eq_zero`.
-  - Eqs. (`\ref{1stTerm}`)-(`\ref{FinalHamiltonian}`): `bianchiIScalarDensity`,
+  - `Eqs. 3.7–3.11`: `bianchiIScalarDensity`,
     `bianchiISmearedHamiltonian`, `ashtekarBDTScalarConstraint_bianchiI_eq`.
   - Symplectic structure (`Eqs. 3.12–3.13`): `BianchiIPhaseSpace`, `bianchiISymplecticForm`,
     `poissonBracket_conn_area`, `poissonBracket_phi_piPhi`,
@@ -128,6 +127,7 @@ open scoped ContDiff Manifold
 /-! ### 1. 4D Bianchi I Lorentzian Metric and Spatial Killing Fields (`Eq. 3.1`) -/
 
 /-- Coordinate space `ℝ × EuclideanSpace ℝ (Fin 3)` (`(t, x)`) for the 4D Bianchi I spacetime. -/
+@[nolint defsWithUnderscore]
 abbrev BianchiICoords : Type := ℝ × EuclideanSpace ℝ (Fin 3)
 
 private noncomputable def bianchiIBilin (N : ℝ → ℝ) (a : Fin 3 → ℝ → ℝ)
@@ -204,9 +204,10 @@ private lemma contMDiff_bianchiIBilin {N : ℝ → ℝ} {a : Fin 3 → ℝ → �
   rw [hsymm v, hsymm w]
   rfl
 
-/-- Smooth 4D **Bianchi I Lorentzian metric** (`Eq. 3.1`, `\ref{eq3.1}`):
+/-- Smooth 4D **Bianchi I Lorentzian metric** (`Eq. 3.1`):
 `ds² = -N(t)² dt² + ∑_{I=1}^3 a_I(t)² (dx_I)²` on `ℝ × EuclideanSpace ℝ (Fin 3)` for smooth
 nonvanishing lapse `N` and directional scale factors `a_I`. -/
+@[nolint defsWithUnderscore]
 noncomputable def bianchiIMetric {N : ℝ → ℝ} {a : Fin 3 → ℝ → ℝ}
     (hN : ContDiff ℝ ∞ N) (ha : ∀ i, ContDiff ℝ ∞ (a i))
     (hN0 : ∀ t, N t ≠ 0) (ha0 : ∀ i t, a i t ≠ 0) :
@@ -311,6 +312,7 @@ theorem bianchiIMetric_apply {N : ℝ → ℝ} {a : Fin 3 → ℝ → ℝ}
   bianchiIBilin_apply N a p v w
 
 /-- Future time orientation `∂_t = (1, 0)` on the 4D Bianchi I spacetime. -/
+@[nolint defsWithUnderscore]
 noncomputable def bianchiITimeOrientation {N : ℝ → ℝ} {a : Fin 3 → ℝ → ℝ}
     (hN : ContDiff ℝ ∞ N) (ha : ∀ i, ContDiff ℝ ∞ (a i))
     (hN0 : ∀ t, N t ≠ 0) (ha0 : ∀ i t, a i t ≠ 0) :
@@ -404,6 +406,7 @@ theorem bianchiIMetric_isLorentzian {N : ℝ → ℝ} {a : Fin 3 → ℝ → ℝ
 
 /-- The `i`-th spatial coordinate translation vector field `∂_{x_i} = (0, e_i)` on
 `BianchiICoords` (`Eq. 3.1`). -/
+@[nolint defsWithUnderscore]
 noncomputable def spatialTranslationField (i : Fin 3) (p : BianchiICoords) :
     TangentSpace 𝓘(ℝ, BianchiICoords) p :=
   ((0 : ℝ), EuclideanSpace.basisFun (Fin 3) ℝ i)
@@ -512,6 +515,7 @@ theorem bianchiIMilnor_commutator_eq_zero (x y : LieAlgebra.Milnor3 0 0 0) : ⁅
 
 /-- The cubic **fiducial cell** `[0, l₀]³` (`[0, l₀] × [0, l₀] × [0, l₀]`) in the flat spatial
 manifold `EuclideanSpace ℝ (Fin 3)` (`Sec. 3.1`). -/
+@[nolint defsWithUnderscore]
 def fiducialCell (l₀ : ℝ) : Set (EuclideanSpace ℝ (Fin 3)) :=
   {x | ∀ i : Fin 3, x i ∈ Set.Icc 0 l₀}
 
@@ -550,6 +554,7 @@ theorem fiducialCell_integral_const {l₀ : ℝ} (hl₀ : 0 ≤ l₀) (c : ℝ) 
 /-- The diagonal spatial metric `q_{ab} = l₀⁻² diag(p₂ p₃ / p₁, p₁ p₃ / p₂, p₁ p₂ / p₃)` in
 coordinates (`Eq. 3.1`, `Eq. 3.3`), consistent with `√q = √(p₁ p₂ p₃) / l₀³` (`BDT_v4.tex:518`)
 and `p_I = a_J a_K l₀²`. -/
+@[nolint defsWithUnderscore]
 noncomputable def bianchiISpatialMetric (l₀ : ℝ) (p : Fin 3 → ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.diagonal
     ![p 1 * p 2 / (p 0 * l₀ ^ 2), p 0 * p 2 / (p 1 * l₀ ^ 2), p 0 * p 1 / (p 2 * l₀ ^ 2)]
@@ -592,8 +597,9 @@ theorem sqrt_bianchiISpatialMetric_det {l₀ : ℝ} (hl₀ : 0 < l₀) {p : Fin 
     Real.sqrt_div (mul_pos (mul_pos (hp 0) (hp 1)) (hp 2)).le,
     Real.sqrt_sq (pow_pos hl₀ 3).le]
 
-/-- Diagonal Bianchi I cotriad matrix `e^a_i = (p_i l₀ / √(p₁ p₂ p₃)) δ^a_i` (`Eq. 3.3`,
-`\ref{Para}`), satisfying `q⁻¹ = e * eᵀ` and `E^a_i = √q e^a_i`. -/
+/-- Diagonal Bianchi I cotriad matrix `e^a_i = (p_i l₀ / √(p₁ p₂ p₃)) δ^a_i` (`Eq. 3.3`),
+satisfying `q⁻¹ = e * eᵀ` and `E^a_i = √q e^a_i`. -/
+@[nolint defsWithUnderscore]
 noncomputable def bianchiITriadMatrix (l₀ : ℝ) (p : Fin 3 → ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   let sqrtP := Real.sqrt (p 0 * p 1 * p 2)
   Matrix.diagonal ![p 0 * l₀ / sqrtP, p 1 * l₀ / sqrtP, p 2 * l₀ / sqrtP]
@@ -648,16 +654,18 @@ theorem bianchiISpatialMetric_inv_eq_triad_mul_transpose {l₀ : ℝ} (hl₀ : l
     field_simp [hl₀, (hp 0).ne', (hp 1).ne', (hp 2).ne']; ring
 
 /-- Diagonal Bianchi I Ashtekar-Barbero connection `A^i_a = (c̃_i / l₀) δ^i_a`
-(`Eq. 3.3`, `\ref{Para}`, with `V₀^{1/3} = l₀` and `e̊^i_a = δ^i_a`). -/
+(`Eq. 3.3`, with `V₀^{1/3} = l₀` and `e̊^i_a = δ^i_a`). -/
+@[nolint defsWithUnderscore]
 noncomputable def bianchiIConnection (l₀ : ℝ) (ctilde : Fin 3 → ℝ) : Fin 3 → Fin 3 → ℝ :=
   fun i a ↦ if i = a then ctilde i / l₀ else 0
 
-/-- Diagonal Bianchi I densitized triad `E^a_j = (p_j / l₀²) δ^a_j` (`Eq. 3.3`, `\ref{Para}`,
+/-- Diagonal Bianchi I densitized triad `E^a_j = (p_j / l₀²) δ^a_j` (`Eq. 3.3`,
 with `V₀^{-2/3} √q₀ = l₀⁻²` in Cartesian coordinates where `√q₀ = 1`). -/
+@[nolint defsWithUnderscore]
 noncomputable def bianchiIDensitizedTriad (l₀ : ℝ) (p : Fin 3 → ℝ) : Fin 3 → Fin 3 → ℝ :=
   fun a j ↦ if a = j then p j / l₀ ^ 2 else 0
 
-/-- Compatibility `√q · e^a_j = E^a_j` (`Eq. 3.3`, `\ref{Para}`) between `bianchiISpatialMetric`,
+/-- Compatibility `√q · e^a_j = E^a_j` (`Eq. 3.3`) between `bianchiISpatialMetric`,
 `bianchiITriadMatrix`, and `bianchiIDensitizedTriad`. -/
 theorem sqrt_det_mul_bianchiITriadMatrix_eq {l₀ : ℝ} (hl₀ : 0 < l₀) {p : Fin 3 → ℝ}
     (hp : ∀ i, 0 < p i) (a j : Fin 3) :
@@ -683,11 +691,13 @@ theorem sqrt_det_mul_bianchiITriadMatrix_eq {l₀ : ℝ} (hl₀ : 0 < l₀) {p :
 
 /-- Diagonal Bianchi I rescaled extrinsic-curvature 1-form `\tilde{K}^i_a = A^i_a / γ`
 (since the spin connection vanishes identically: `Γ^i_a = 0`). -/
+@[nolint defsWithUnderscore]
 noncomputable def bianchiIRescaledExtCurv (γ l₀ : ℝ) (ctilde : Fin 3 → ℝ) : Fin 3 → Fin 3 → ℝ :=
   fun i a ↦ if i = a then ctilde i / (γ * l₀) else 0
 
 /-- Diagonal Bianchi I Ashtekar curvature tensor
 `F^j_{ab} = γ² ε^j_{kl} \tilde{K}^k_a \tilde{K}^l_b` (`Eq. 3.6`, using `Γ^k_a = 0`). -/
+@[nolint defsWithUnderscore]
 noncomputable def bianchiICurvature (γ l₀ : ℝ) (ctilde : Fin 3 → ℝ) :
     Fin 3 → Fin 3 → Fin 3 → ℝ :=
   fun j a b ↦ γ ^ 2 * ∑ k : Fin 3, ∑ l : Fin 3,
@@ -717,7 +727,7 @@ theorem bianchiIDiffeomorphismConstraint_eq_zero (γ l₀ : ℝ) (ctilde p : Fin
     fin_cases a <;> simp
   rw [hsum, mul_zero]
 
-/-- **First contraction identity** (`Eqs. 3.7–3.8`, `\ref{1stTerm}`): for diagonal Bianchi I triads
+/-- **First contraction identity** (`Eqs. 3.7–3.8`): for diagonal Bianchi I triads
 and rescaled extrinsic curvatures, `E^a_m E^b_n \tilde{K}^m_{[a} \tilde{K}^n_{b]}` equals
 `(c̃₁ c̃₂ p₁ p₂ + c̃₂ c̃₃ p₂ p₃ + c̃₁ c̃₃ p₁ p₃) / (γ² l₀⁶)` (here with `√q₀ = 1`). -/
 theorem bianchiI_antisymmTriadExtCurv_eq {γ l₀ : ℝ} (hγ : γ ≠ 0) (hl₀ : l₀ ≠ 0)
@@ -758,9 +768,10 @@ theorem bianchiI_traceExtCurvTriad_eq (γ l₀ : ℝ) (ctilde p : Fin 3 → ℝ)
   ring_nf
 
 /-- The symmetry-reduced **Bianchi I Brans-Dicke scalar Hamiltonian density** `ℋ`
-(`Eq. 3.10`, `\ref{SymRedHamiltonian}`, with `√q₀ = 1`):
+(`Eq. 3.10`, with `√q₀ = 1`):
 `-(1 / (l₀³ √(p₁ p₂ p₃) γ² φ)) [c̃₁ c̃₂ p₁ p₂ + c̃₂ c̃₃ p₂ p₃ + c̃₁ c̃₃ p₁ p₃ -
   (1 / (3 + 2ω)) (c̃₁ p₁ + c̃₂ p₂ + c̃₃ p₃ + γ π_φ φ)²]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def bianchiIScalarDensity (ωBD γ l₀ φ piPhi : ℝ) (ctilde p : Fin 3 → ℝ) : ℝ :=
   -(1 / (l₀ ^ 3 * Real.sqrt (p 0 * p 1 * p 2) * γ ^ 2 * φ)) *
     ((ctilde 0 * ctilde 1 * p 0 * p 1 + ctilde 1 * ctilde 2 * p 1 * p 2 +
@@ -777,10 +788,10 @@ theorem bianchiIScalarDensity_def (ωBD γ l₀ φ piPhi : ℝ) (ctilde p : Fin 
             (ctilde 0 * p 0 + ctilde 1 * p 1 + ctilde 2 * p 2 + γ * piPhi * φ) ^ 2) := by
   rfl
 
-/-- The smeared homogeneous **Bianchi I Brans-Dicke Hamiltonian constraint** `C_ℋ`
-(`Eq. 3.11`, `\ref{FinalHamiltonian}`):
+/-- The smeared homogeneous **Bianchi I Brans-Dicke Hamiltonian constraint** `C_ℋ` (`Eq. 3.11`):
 `-(N / (√(p₁ p₂ p₃) γ² φ)) [c̃₁ c̃₂ p₁ p₂ + c̃₂ c̃₃ p₂ p₃ + c̃₁ c̃₃ p₁ p₃ -
   (1 / (3 + 2ω)) (c̃₁ p₁ + c̃₂ p₂ + c̃₃ p₃ + γ π_φ φ)²]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def bianchiISmearedHamiltonian (ωBD γ N φ piPhi : ℝ) (ctilde p : Fin 3 → ℝ) : ℝ :=
   -(N / (Real.sqrt (p 0 * p 1 * p 2) * γ ^ 2 * φ)) *
     ((ctilde 0 * ctilde 1 * p 0 * p 1 + ctilde 1 * ctilde 2 * p 1 * p 2 +
@@ -804,12 +815,12 @@ with `√q = √(p₁ p₂ p₃) / l₀³`, homogeneous `φ` (`gradSqPhi = 0, la
 theorem ashtekarBDTScalarConstraint_bianchiI_eq {ωBD γ l₀ φ piPhi : ℝ} {ctilde p : Fin 3 → ℝ}
     (hγ : γ ≠ 0) (hl₀ : l₀ ≠ 0) (hφ : φ ≠ 0)
     (hpPos : 0 < p 0 * p 1 * p 2) (hβ : 3 + 2 * ωBD ≠ 0) :
-    let sqrtq := Real.sqrt (p 0 * p 1 * p 2) / l₀ ^ 3
-    let pPhi := piPhi / l₀ ^ 3
-    ashtekarBDTScalarConstraint ωBD γ φ sqrtq pPhi 0 0 (bianchiICurvature γ l₀ ctilde)
+    ashtekarBDTScalarConstraint ωBD γ φ (Real.sqrt (p 0 * p 1 * p 2) / l₀ ^ 3)
+        (piPhi / l₀ ^ 3) 0 0 (bianchiICurvature γ l₀ ctilde)
         (bianchiIDensitizedTriad l₀ p) (bianchiIRescaledExtCurv γ l₀ ctilde) =
       bianchiIScalarDensity ωBD γ l₀ φ piPhi ctilde p := by
-  intro sqrtq pPhi
+  let sqrtq : ℝ := Real.sqrt (p 0 * p 1 * p 2) / l₀ ^ 3
+  let pPhi : ℝ := piPhi / l₀ ^ 3
   have hsqrtP : Real.sqrt (p 0 * p 1 * p 2) ≠ 0 := (Real.sqrt_pos.mpr hpPos).ne'
   have hsqrtq : sqrtq ≠ 0 := div_ne_zero hsqrtP (pow_ne_zero 3 hl₀)
   let E := bianchiIDensitizedTriad l₀ p
@@ -936,7 +947,7 @@ theorem ashtekarBDTScalarConstraint_bianchiI_eq {ωBD γ l₀ φ piPhi : ℝ} {c
   ring
 
 /-- Integrating the smeared local Hamiltonian density `N · ℋ` over the fiducial cell `[0, l₀]³`
-gives `C_ℋ` (`Eq. 3.11`, `\ref{FinalHamiltonian}`). -/
+gives `C_ℋ` (`Eq. 3.11`). -/
 theorem integral_bianchiIScalarDensity_eq {l₀ : ℝ} (hl₀Pos : 0 < l₀)
     (ωBD γ N φ piPhi : ℝ) (ctilde p : Fin 3 → ℝ) :
     (∫ _ in fiducialCell l₀, N * bianchiIScalarDensity ωBD γ l₀ φ piPhi ctilde p) =
@@ -951,17 +962,20 @@ theorem integral_bianchiIScalarDensity_eq {l₀ : ℝ} (hl₀Pos : 0 < l₀)
 /-- Canonical Bianchi I Brans-Dicke phase space `((c̃_I, p_I), (φ, π_φ))` modelled on
 `(EuclideanSpace ℝ (Fin 3) × StrongDual ℝ (EuclideanSpace ℝ (Fin 3))) × (ℝ × StrongDual ℝ ℝ)`,
 where `c̃_I = z.1.1 I`, `p_I = z.1.2 (e_I)`, `φ = z.2.1`, and `π_φ = z.2.2 1`. -/
+@[nolint defsWithUnderscore]
 abbrev BianchiIPhaseSpace : Type :=
   (EuclideanSpace ℝ (Fin 3) × StrongDual ℝ (EuclideanSpace ℝ (Fin 3))) × (ℝ × StrongDual ℝ ℝ)
 
 /-- Canonical Bianchi I phase space extended with a homogeneous massless scalar matter pair
-`(Φ, P_Φ) : ℝ × StrongDual ℝ ℝ` (`Sec. 4.1`, `\ref{Ceff_final}`). -/
+`(Φ, P_Φ) : ℝ × StrongDual ℝ ℝ` (`Sec. 4.1`, `Eq. 4.3`). -/
+@[nolint defsWithUnderscore]
 abbrev BianchiIMatterPhaseSpace : Type :=
   BianchiIPhaseSpace × (ℝ × StrongDual ℝ ℝ)
 
 /-- Symplectic form on `BianchiIPhaseSpace` giving `{c̃_I, p_J} = γ δ_{IJ}` and `{φ, π_φ} = 1`
 (`Eqs. 3.12–3.13`), built from `TauCeti.strongDualCotangentSymplecticForm`, `.rescale`, and
 `.prod` by rescaling the `((c̃, p))` cotangent factor by `γ⁻¹`. -/
+@[nolint defsWithUnderscore]
 noncomputable def bianchiISymplecticForm {γ : ℝ} (hγ : γ ≠ 0) :
     SymplecticForm BianchiIPhaseSpace :=
   ((strongDualCotangentSymplecticForm (V := EuclideanSpace ℝ (Fin 3))).rescale γ⁻¹
@@ -969,12 +983,14 @@ noncomputable def bianchiISymplecticForm {γ : ℝ} (hγ : γ ≠ 0) :
 
 /-- Symplectic form on `BianchiIMatterPhaseSpace` adding the canonical scalar matter sector
 `(Φ, P_Φ)` (`Sec. 4.1`). -/
+@[nolint defsWithUnderscore]
 noncomputable def bianchiIMatterSymplecticForm {γ : ℝ} (hγ : γ ≠ 0) :
     SymplecticForm BianchiIMatterPhaseSpace :=
   (bianchiISymplecticForm hγ).prod (strongDualCotangentSymplecticForm (V := ℝ))
 
 /-- Coordinate projection extracting the `I`-th connection component `c̃_I` on `BianchiIPhaseSpace`.
 -/
+@[nolint defsWithUnderscore]
 noncomputable def coordConn (i : Fin 3) : BianchiIPhaseSpace → ℝ :=
   fun z ↦ z.1.1 i
 
@@ -984,6 +1000,7 @@ theorem coordConn_apply (i : Fin 3) (z : BianchiIPhaseSpace) : coordConn i z = z
   rfl
 
 /-- Coordinate projection extracting the `I`-th triad area `p_I` on `BianchiIPhaseSpace`. -/
+@[nolint defsWithUnderscore]
 noncomputable def coordArea (i : Fin 3) : BianchiIPhaseSpace → ℝ :=
   fun z ↦ z.1.2 (EuclideanSpace.basisFun (Fin 3) ℝ i)
 
@@ -994,6 +1011,7 @@ theorem coordArea_apply (i : Fin 3) (z : BianchiIPhaseSpace) :
   rfl
 
 /-- Coordinate projection extracting the Brans-Dicke scalar `φ` on `BianchiIPhaseSpace`. -/
+@[nolint defsWithUnderscore]
 noncomputable def coordPhi : BianchiIPhaseSpace → ℝ :=
   fun z ↦ z.2.1
 
@@ -1003,6 +1021,7 @@ theorem coordPhi_apply (z : BianchiIPhaseSpace) : coordPhi z = z.2.1 := by
   rfl
 
 /-- Coordinate projection extracting the Brans-Dicke momentum `π_φ` on `BianchiIPhaseSpace`. -/
+@[nolint defsWithUnderscore]
 noncomputable def coordPiPhi : BianchiIPhaseSpace → ℝ :=
   fun z ↦ z.2.2 1
 
@@ -1013,6 +1032,7 @@ theorem coordPiPhi_apply (z : BianchiIPhaseSpace) : coordPiPhi z = z.2.2 1 := by
 
 /-- Coordinate projection extracting the massless scalar matter field `Φ` on
 `BianchiIMatterPhaseSpace`. -/
+@[nolint defsWithUnderscore]
 noncomputable def coordMatterPhi : BianchiIMatterPhaseSpace → ℝ :=
   fun z ↦ z.2.1
 
@@ -1023,6 +1043,7 @@ theorem coordMatterPhi_apply (z : BianchiIMatterPhaseSpace) : coordMatterPhi z =
 
 /-- Coordinate projection extracting the massless scalar matter momentum `P_Φ` on
 `BianchiIMatterPhaseSpace`. -/
+@[nolint defsWithUnderscore]
 noncomputable def coordPiMatterPhi : BianchiIMatterPhaseSpace → ℝ :=
   fun z ↦ z.2.2 1
 

@@ -20,20 +20,20 @@ This module formalizes the core variational regularization estimates, a priori p
 theorems, and misfit monotonicity/limit behavior from Sections 3, 4, and 7.5 of
 `arXiv:2305.00232v1`:
 
-* Lemma `\ref{th:upardel_lemma}` (`Papers.arxiv_2305_00232.upardel_lemma`): small-parameter
+* Lemma 18 (`Papers.arxiv_2305_00232.upardel_lemma`): small-parameter
   bounds on the regularized objective
   `(‖F u - fδ‖^r + α ‖u - ubar‖₁^r)^(1/r)` and `max ‖F u - fδ‖ (α^(1/r) ‖u - ubar‖₁)` in terms
   of a bounded scale function `f₂(α)` with no-smoothness, Hölder, and logarithmic decay.
-* Theorem `\ref{th:upardel-esti}` (`Papers.arxiv_2305_00232.upardel_esti`): the fundamental
+* Theorem 5 (`Papers.arxiv_2305_00232.upardel_esti`): the fundamental
   a priori error estimate `‖u - u†‖ ≤ f₁(α) + K₁ * (δ / α^(κ a))` for `0 < α ≤ α₀` and
   `0 < δ ≤ δ₀`, proved via scale moment interpolation between `X_{-a}(G)` and `X₁(G)`.
-* Theorem `\ref{th:apriori}` (`Papers.arxiv_2305_00232.apriori_noSmoothness`,
+* Theorem 6 (`Papers.arxiv_2305_00232.apriori_noSmoothness`,
   `Papers.arxiv_2305_00232.apriori_holder`,
   `Papers.arxiv_2305_00232.apriori_holder_of_tendsto_div`,
   `Papers.arxiv_2305_00232.apriori_lowOrder`,
   `Papers.arxiv_2305_00232.apriori_lowOrder_of_tendsto_div`): convergence and convergence rates
   under a priori parameter choices in the no-smoothness, Hölder, and low-order regimes.
-* Proposition `\ref{th:misfit-behavior}` (`Papers.arxiv_2305_00232.misfit_behavior`): full
+* Proposition 7 (`Papers.arxiv_2305_00232.misfit_behavior`): full
   monotonicity and boundary limits (`α → 0⁺` and `α → ∞`) of the misfit `α ↦ ‖F (u α) - fδ‖` and
   large-parameter convergence `u α → ubar`.
 
@@ -54,33 +54,28 @@ All proofs use only the standard Lean axioms (`propext`, `Classical.choice`, `Qu
 ## Source correspondence
 
 Formalizes material from `HKP_arxiv.tex` (`arXiv:2305.00232v1`):
-* Section 7.5: Lemma `\ref{th:upardel_lemma}`.
-* Section 3: Theorems `\ref{th:upardel-esti}` and
-  `\ref{th:apriori}`.
-* Section 4: Proposition `\ref{th:misfit-behavior}`.
+* Section 7.5: Lemma 18.
+* Section 3: Theorems 5 and 6.
+* Section 4: Proposition 7.
 
 ## Formalization notes
 
-* In Theorem `\ref{th:apriori}`, item 3 (low-order smoothness, `arXiv:2305.00232v1`, Section 3,
-  lines 430--437), the linear a priori parameter choice `α(δ) ~ δ` requires the sharp exponent
-  condition `a / (a + 1) < r` (equivalently `κ * a < 1`, proved in `kappaParam_mul_a_lt_one_iff`).
-  When `0 < r ≤ a / (a + 1)`, one has `κ * a ≥ 1`, so the stability term
-  `δ / α(δ) ^ (κ * a) ~ δ ^ (1 - κ * a)` fails to converge to `0` as `δ → 0⁺`. The condition
-  `a / (a + 1) < r` holds automatically whenever `1 ≤ r`, and is added explicitly to
-  `apriori_lowOrder` and `apriori_lowOrder_of_tendsto_div` (see
-  `Papers/arxiv_2305_00232/README.md`, Formalization Notes, Item 1, and counterexamples in
-  `Papers.arxiv_2305_00232.Errata`).
-* Assumption `\ref{th:main_assump}` does not assume `u† ∈ closure (range G)`, which is
-  nevertheless required for Lemma `\ref{th:upardel_lemma}` (where the source proof at line 1542
-  begins with `Let u† ∈ closure (R(G))`), for the auxiliary-element proof and `f₁(α) → 0`
-  conclusion of Theorem `\ref{th:upardel-esti}` (`upardel_esti`), and for the small-`α` bound
-  `lim_{α → 0⁺} ‖F(u_α^δ) - fδ‖ ≤ e_r δ` in Proposition `\ref{th:misfit-behavior}`. Without
-  `u† ∈ closure (range G)`, literal Lemma `\ref{th:upardel_lemma}` and Proposition
-  `\ref{th:misfit-behavior}` (as well as the `f₁(α) → 0` version of `upardel_esti`) fail on
-  `L^∞(0, 1)` (counterexamples in `Papers.arxiv_2305_00232.ErrataNonDense`; see
-  `Papers/arxiv_2305_00232/README.md`, Formalization Notes, Item 3). In `WellPosedness.lean`
-  and `misfit_behavior`, monotonicity, limit existence, and both `α → ∞` limits hold
-  unconditionally under `MainAssumptions`, while `L ≤ erConst A.r * δ` requires
+* In Theorem 6, item 3 (low-order smoothness, `arXiv:2305.00232v1`, Section 3,
+  `HKP_arxiv.tex:430-437`), the linear a priori parameter choice `α(δ) ~ δ` requires the sharp
+  exponent condition `a / (a + 1) < r` (equivalently `κ * a < 1`, proved in
+  `kappaParam_mul_a_lt_one_iff`). When `0 < r ≤ a / (a + 1)`, one has `κ * a ≥ 1`, so the
+  stability term `δ / α(δ) ^ (κ * a) ~ δ ^ (1 - κ * a)` fails to converge to `0` as `δ → 0⁺`.
+  The condition `a / (a + 1) < r` holds automatically whenever `1 ≤ r`, and is added explicitly to
+  `apriori_lowOrder` and `apriori_lowOrder_of_tendsto_div` (see `README.md`, Formalization Notes,
+  Item 1, and counterexamples in `Papers.arxiv_2305_00232.Errata`).
+* Assumption 1 does not assume `u† ∈ closure (range G)`, which is nevertheless required for Lemma 18
+  (where the source proof at `HKP_arxiv.tex:1542` begins with `Let u† ∈ closure (R(G))`), for
+  Theorem 5 (`upardel_esti`), and for the small-`α` bound
+  `lim_{α → 0⁺} ‖F(u_α^δ) - fδ‖ ≤ e_r δ` in Proposition 7. Without `u† ∈ closure (range G)`,
+  literal Theorem 5, Lemma 18, and Proposition 7 fail on `L^∞(0, 1)` (counterexamples in
+  `Papers.arxiv_2305_00232.ErrataNonDense`; see `README.md`, Formalization Notes, Item 3). In
+  `WellPosedness.lean` and `misfit_behavior`, monotonicity, limit existence, and both `α → ∞`
+  limits hold unconditionally under `MainAssumptions`, while `L ≤ erConst A.r * δ` requires
   `u† ∈ closure (range G)`.
 -/
 
@@ -204,58 +199,58 @@ variable {X Y Z : Type*}
   [TopologicalSpace.SeparableSpace Z]
   {eZ : X ≃ₗᵢ[ℝ] StrongDual ℝ Z}
 
-/-! ### 1. Lemma `\ref{th:upardel_lemma}`: Small-Parameter Objective Bound -/
+/-! ### 1. Lemma 18: Small-Parameter Objective Bound -/
 
 private lemma upardel_lemma_aux (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ)
     {p₀ cStar cS : ℝ} (R : A.G.PosTypeRegFamily p₀ cStar cS) (hp₀ : 1 + A.a ≤ p₀)
-    (hu_dag : A.u_dag ∈ closure (A.G.range : Set X)) :
+    (hu_dag : A.uDag ∈ closure (A.G.range : Set X)) :
     let κ : ℝ := kappaParam A.r A.a
     let f₂ : ℝ → ℝ := fun α ↦
       erConst A.r *
-        (A.c_b * auxG2 A.G R A.a A.ubar A.u_dag (α ^ κ) + auxG3 A.G R A.ubar A.u_dag (α ^ κ))
+        (A.cB * auxG2 A.G R A.a A.ubar A.uDag (α ^ κ) + auxG3 A.G R A.ubar A.uDag (α ^ κ))
     ∃ α₀ : ℝ, 0 < α₀ ∧
       (∃ M : ℝ, ∀ ⦃α : ℝ⦄, 0 < α → 0 ≤ f₂ α ∧ f₂ α ≤ M) ∧
-      (∀ ⦃α δ : ℝ⦄ ⦃fδ : Y⦄ ⦃u : X⦄, 0 < α → α ≤ α₀ → 0 ≤ δ → ‖fδ - A.f_dag‖ ≤ δ →
+      (∀ ⦃α δ : ℝ⦄ ⦃fδ : Y⦄ ⦃u : X⦄, 0 < α → α ≤ α₀ → 0 ≤ δ → ‖fδ - A.fDag‖ ≤ δ →
         IsTikhonovMinimizer A.G A.F A.DF A.r α A.ubar fδ u →
           (‖A.F u - fδ‖ ^ A.r + α * A.G.posTypeScaleNorm 1 (u - A.ubar) ^ A.r) ^ (1 / A.r) ≤
             f₂ α * α ^ (κ * A.a) + erConst A.r * δ ∧
           max ‖A.F u - fδ‖ (α ^ (1 / A.r) * A.G.posTypeScaleNorm 1 (u - A.ubar)) ≤
             f₂ α * α ^ (κ * A.a) + erConst A.r * δ) ∧
       Tendsto f₂ (𝓝[>] 0) (𝓝 0) ∧
-      (∀ {p : ℝ}, 0 < p → p ≤ 1 → A.u_dag ∈ A.G.posTypeScaleSubmodule p →
+      (∀ {p : ℝ}, 0 < p → p ≤ 1 → A.uDag ∈ A.G.posTypeScaleSubmodule p →
         f₂ =O[𝓝[>] 0] fun α ↦ α ^ (κ * p)) ∧
-      (A.u_dag ∈ A.G.posTypeLogDomain → f₂ =O[𝓝[>] 0] lowOrderPhi) := by
+      (A.uDag ∈ A.G.posTypeLogDomain → f₂ =O[𝓝[>] 0] lowOrderPhi) := by
   intro κ f₂
   have hκ : 0 < κ := kappaParam_pos A.r_pos A.a_pos
   have hκa : 0 < κ * A.a := mul_pos hκ A.a_pos
   have hβ_lim : Tendsto (fun α : ℝ ↦ α ^ κ) (𝓝[>] 0) (𝓝[>] 0) := tendsto_rpow_nhdsGT_zero hκ
-  have hg2_lim : Tendsto (fun α : ℝ ↦ auxG2 A.G R A.a A.ubar A.u_dag (α ^ κ)) (𝓝[>] 0) (𝓝 0) :=
+  have hg2_lim : Tendsto (fun α : ℝ ↦ auxG2 A.G R A.a A.ubar A.uDag (α ^ κ)) (𝓝[>] 0) (𝓝 0) :=
     (auxG2_tendsto_zero A R hp₀ hu_dag).comp hβ_lim
-  have hg3_lim : Tendsto (fun α : ℝ ↦ auxG3 A.G R A.ubar A.u_dag (α ^ κ)) (𝓝[>] 0) (𝓝 0) :=
+  have hg3_lim : Tendsto (fun α : ℝ ↦ auxG3 A.G R A.ubar A.uDag (α ^ κ)) (𝓝[>] 0) (𝓝 0) :=
     (auxG3_tendsto_zero A R hu_dag).comp hβ_lim
   have hpow_lim : Tendsto (fun α : ℝ ↦ α ^ (κ * A.a)) (𝓝[>] 0) (𝓝 0) :=
     (tendsto_rpow_nhdsGT_zero hκa).mono_right nhdsWithin_le_nhds
   have hnorma_lim : Tendsto
       (fun α : ℝ ↦ A.G.posTypeScaleNorm (-A.a)
-        (auxElem A.G R A.ubar A.u_dag (α ^ κ) - A.u_dag)) (𝓝[>] 0) (𝓝 0) := by
-    have hmul : Tendsto (fun α : ℝ ↦ auxG2 A.G R A.a A.ubar A.u_dag (α ^ κ) * α ^ (κ * A.a))
+        (auxElem A.G R A.ubar A.uDag (α ^ κ) - A.uDag)) (𝓝[>] 0) (𝓝 0) := by
+    have hmul : Tendsto (fun α : ℝ ↦ auxG2 A.G R A.a A.ubar A.uDag (α ^ κ) * α ^ (κ * A.a))
         (𝓝[>] 0) (𝓝 0) := by
       simpa only [mul_zero] using hg2_lim.mul hpow_lim
     refine hmul.congr' ?_
     filter_upwards [self_mem_nhdsWithin] with α (hα : 0 < α)
-    rw [scaleNorm_neg_auxElem_sub_u_dag A.G R A.a A.ubar A.u_dag (Real.rpow_pos_of_pos hα κ),
+    rw [scaleNorm_neg_auxElem_sub_u_dag A.G R A.a A.ubar A.uDag (Real.rpow_pos_of_pos hα κ),
       ← Real.rpow_mul hα.le]
   have hev_all : ∀ᶠ α in 𝓝[>] (0 : ℝ),
-      auxElem A.G R A.ubar A.u_dag (α ^ κ) ∈ A.DF ∧
-        auxElem A.G R A.ubar A.u_dag (α ^ κ) ∈ LinearMap.range (A.G : X →ₗ[ℝ] X) ∧
-        A.G.posTypeScaleNorm (-A.a) (auxElem A.G R A.ubar A.u_dag (α ^ κ) - A.u_dag) ≤ A.c₀ := by
+      auxElem A.G R A.ubar A.uDag (α ^ κ) ∈ A.DF ∧
+        auxElem A.G R A.ubar A.uDag (α ^ κ) ∈ LinearMap.range (A.G : X →ₗ[ℝ] X) ∧
+        A.G.posTypeScaleNorm (-A.a) (auxElem A.G R A.ubar A.uDag (α ^ κ) - A.uDag) ≤ A.c₀ := by
     filter_upwards [auxElem_mem_D_eventually_kappa A R hu_dag,
       hnorma_lim.eventually (gt_mem_nhds A.c₀_pos)] with α hDα hc₀α
     exact ⟨hDα.1, hDα.2, hc₀α.le⟩
   obtain ⟨α₀, hα₀, hIoc⟩ := mem_nhdsGT_iff_exists_Ioc_subset.mp hev_all
   refine ⟨α₀, hα₀, ?_, ?_, ?_, ?_, ?_⟩
   · obtain ⟨C, _, hC⟩ := auxG_bounded A R hp₀
-    refine ⟨erConst A.r * (A.c_b * C + C), fun α hα ↦ ?_⟩
+    refine ⟨erConst A.r * (A.cB * C + C), fun α hα ↦ ?_⟩
     have hβ_pos : 0 < α ^ κ := Real.rpow_pos_of_pos hα κ
     have hbd := hC hβ_pos
     refine ⟨mul_nonneg (erConst_pos A.r).le
@@ -270,9 +265,9 @@ private lemma upardel_lemma_aux (A : MainAssumptions (X := X) (Y := Y) (Z := Z) 
   · intro α δ fδ u hα hα_le hδ hfδ hu
     have hβ_pos : 0 < α ^ κ := Real.rpow_pos_of_pos hα κ
     obtain ⟨haux_DF, haux_range, haux_c₀⟩ := hIoc ⟨hα, hα_le⟩
-    set uaux := auxElem A.G R A.ubar A.u_dag (α ^ κ)
+    set uaux := auxElem A.G R A.ubar A.uDag (α ^ κ)
     have hopt := hu.real_le A.injective_G A.r_pos hα A.ubar_mem_DF haux_DF
-      (auxElem_sub_ubar_mem_range A.G R A.ubar A.u_dag hβ_pos)
+      (auxElem_sub_ubar_mem_range A.G R A.ubar A.uDag hβ_pos)
     have hpen_eq : ∀ v : X, α * A.G.posTypeScaleNorm 1 (v - A.ubar) ^ A.r =
         (α ^ (1 / A.r) * A.G.posTypeScaleNorm 1 (v - A.ubar)) ^ A.r := fun v ↦ by
       rw [Real.mul_rpow (Real.rpow_nonneg hα.le _) (A.G.posTypeScaleNorm_nonneg 1 _),
@@ -281,16 +276,16 @@ private lemma upardel_lemma_aux (A : MainAssumptions (X := X) (Y := Y) (Z := Z) 
       add_nonneg (Real.rpow_nonneg (norm_nonneg _) _)
         (mul_nonneg hα.le (Real.rpow_nonneg (A.G.posTypeScaleNorm_nonneg 1 _) _))
     have hF_fδ : ‖A.F uaux - fδ‖ ≤
-        A.c_b * auxG2 A.G R A.a A.ubar A.u_dag (α ^ κ) * α ^ (κ * A.a) + δ := by
+        A.cB * auxG2 A.G R A.a A.ubar A.uDag (α ^ κ) * α ^ (κ * A.a) + δ := by
       have h1 := A.norm_sub_le_upper uaux haux_DF haux_range haux_c₀
-      rw [scaleNorm_neg_auxElem_sub_u_dag A.G R A.a A.ubar A.u_dag hβ_pos,
+      rw [scaleNorm_neg_auxElem_sub_u_dag A.G R A.a A.ubar A.uDag hβ_pos,
         ← Real.rpow_mul hα.le] at h1
-      have htri : ‖A.F uaux - fδ‖ ≤ ‖A.F uaux - A.f_dag‖ + ‖fδ - A.f_dag‖ := by
-        simpa only [sub_sub_sub_cancel_right] using norm_sub_le (A.F uaux - A.f_dag) (fδ - A.f_dag)
+      have htri : ‖A.F uaux - fδ‖ ≤ ‖A.F uaux - A.fDag‖ + ‖fδ - A.fDag‖ := by
+        simpa only [sub_sub_sub_cancel_right] using norm_sub_le (A.F uaux - A.fDag) (fδ - A.fDag)
       linarith
     have hpen_aux : α ^ (1 / A.r) * A.G.posTypeScaleNorm 1 (uaux - A.ubar) =
-        auxG3 A.G R A.ubar A.u_dag (α ^ κ) * α ^ (κ * A.a) := by
-      rw [scaleNorm_one_auxElem_sub_ubar A.G R A.ubar A.u_dag hβ_pos, ← Real.rpow_neg hα.le,
+        auxG3 A.G R A.ubar A.uDag (α ^ κ) * α ^ (κ * A.a) := by
+      rw [scaleNorm_one_auxElem_sub_ubar A.G R A.ubar A.uDag hβ_pos, ← Real.rpow_neg hα.le,
         mul_left_comm, ← Real.rpow_add hα,
         show 1 / A.r + -κ = κ * A.a by linarith [kappaParam_mul_a_sub_inv A.r_pos A.a_pos]]
     have hmain : (‖A.F u - fδ‖ ^ A.r + α * A.G.posTypeScaleNorm 1 (u - A.ubar) ^ A.r) ^ (1 / A.r) ≤
@@ -306,8 +301,8 @@ private lemma upardel_lemma_aux (A : MainAssumptions (X := X) (Y := Y) (Z := Z) 
             rpow_add_rpow_inv_le_erConst A.r_pos (norm_nonneg _)
               (mul_nonneg (Real.rpow_nonneg hα.le (1 / A.r)) (A.G.posTypeScaleNorm_nonneg 1 _))
         _ ≤ erConst A.r *
-              ((A.c_b * auxG2 A.G R A.a A.ubar A.u_dag (α ^ κ) * α ^ (κ * A.a) + δ) +
-                auxG3 A.G R A.ubar A.u_dag (α ^ κ) * α ^ (κ * A.a)) := by
+              ((A.cB * auxG2 A.G R A.a A.ubar A.uDag (α ^ κ) * α ^ (κ * A.a) + δ) +
+                auxG3 A.G R A.ubar A.uDag (α ^ κ) * α ^ (κ * A.a)) := by
             rw [hpen_aux]
             gcongr
             exact (erConst_pos A.r).le
@@ -318,69 +313,66 @@ private lemma upardel_lemma_aux (A : MainAssumptions (X := X) (Y := Y) (Z := Z) 
     rw [← hpen_eq u] at hmax
     exact hmax.trans hmain
   · have hsum : Tendsto
-        (fun α : ℝ ↦ A.c_b * auxG2 A.G R A.a A.ubar A.u_dag (α ^ κ) +
-          auxG3 A.G R A.ubar A.u_dag (α ^ κ)) (𝓝[>] 0) (𝓝 0) := by
-      simpa only [mul_zero, add_zero] using (hg2_lim.const_mul A.c_b).add hg3_lim
+        (fun α : ℝ ↦ A.cB * auxG2 A.G R A.a A.ubar A.uDag (α ^ κ) +
+          auxG3 A.G R A.ubar A.uDag (α ^ κ)) (𝓝[>] 0) (𝓝 0) := by
+      simpa only [mul_zero, add_zero] using (hg2_lim.const_mul A.cB).add hg3_lim
     simpa only [f₂, mul_zero] using hsum.const_mul (erConst A.r)
   · intro p hp0 hp1 hu_p
     obtain ⟨_, hO2, hO3⟩ := auxel_1_holder A R hp₀ hp0 hp1 hu_p
-    exact (((isBigO_comp_rpow_of_holder hκ hO2).const_mul_left A.c_b).add
+    exact (((isBigO_comp_rpow_of_holder hκ hO2).const_mul_left A.cB).add
       (isBigO_comp_rpow_of_holder hκ hO3)).const_mul_left (erConst A.r)
   · intro hu_log
     obtain ⟨_, hO2, hO3⟩ := auxel_1_lowOrder A R hp₀ hu_log
-    exact (((isBigO_comp_rpow_of_lowOrder hκ hO2).const_mul_left A.c_b).add
+    exact (((isBigO_comp_rpow_of_lowOrder hκ hO2).const_mul_left A.cB).add
       (isBigO_comp_rpow_of_lowOrder hκ hO3)).const_mul_left (erConst A.r)
 
-/-- **Lemma `\ref{th:upardel_lemma}`** (`arXiv:2305.00232v1`, Section 7.5;
-see `Papers/arxiv_2305_00232/README.md`,
-Formalization Notes, Item 3 for the required hypothesis `u† ∈ closure (range G)`): under
-`MainAssumptions` and `u† ∈ closure (range G)`, there exist `α₀ > 0` and a nonnegative bounded
-function `f₂ : ℝ → ℝ` on `(0, α₀]` such that for every `0 < α ≤ α₀`, `0 ≤ δ`, noisy data
-`‖fδ - f†‖ ≤ δ`, and Tikhonov minimizer `u`,
-`(‖F u - fδ‖^r + α ‖u - ubar‖₁^r)^(1/r) ≤ f₂(α) α^(κ a) + e_r δ` and
+/-- **Lemma 18** (`arXiv:2305.00232v1`, Section 7.5; see `README.md`, Formalization Notes, Item 3
+for the required hypothesis `u† ∈ closure (range G)`): under `MainAssumptions` and
+`u† ∈ closure (range G)`, there exist `α₀ > 0` and a nonnegative bounded function `f₂ : ℝ → ℝ` on
+`(0, α₀]` such that for every `0 < α ≤ α₀`, `0 ≤ δ`, noisy data `‖fδ - f†‖ ≤ δ`, and Tikhonov
+minimizer `u`, `(‖F u - fδ‖^r + α ‖u - ubar‖₁^r)^(1/r) ≤ f₂(α) α^(κ a) + e_r δ` and
 `max ‖F u - fδ‖ (α^(1/r) ‖u - ubar‖₁) ≤ f₂(α) α^(κ a) + e_r δ`, with `f₂(α) → 0` as `α → 0⁺`,
 `f₂(α) = O(α^(κ p))` when `u† ∈ X_p` (`0 < p ≤ 1`), and `f₂(α) = O(φ(α))` when
 `u† ∈ D(log G)`. -/
 theorem upardel_lemma (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ)
-    (hu_dag : A.u_dag ∈ closure (A.G.range : Set X)) :
+    (hu_dag : A.uDag ∈ closure (A.G.range : Set X)) :
     ∃ α₀ : ℝ, ∃ f₂ : ℝ → ℝ, 0 < α₀ ∧
       (∃ M : ℝ, ∀ ⦃α : ℝ⦄, 0 < α → α ≤ α₀ → 0 ≤ f₂ α ∧ f₂ α ≤ M) ∧
-      (∀ ⦃α δ : ℝ⦄ ⦃fδ : Y⦄ ⦃u : X⦄, 0 < α → α ≤ α₀ → 0 ≤ δ → ‖fδ - A.f_dag‖ ≤ δ →
+      (∀ ⦃α δ : ℝ⦄ ⦃fδ : Y⦄ ⦃u : X⦄, 0 < α → α ≤ α₀ → 0 ≤ δ → ‖fδ - A.fDag‖ ≤ δ →
         IsTikhonovMinimizer A.G A.F A.DF A.r α A.ubar fδ u →
           (‖A.F u - fδ‖ ^ A.r + α * A.G.posTypeScaleNorm 1 (u - A.ubar) ^ A.r) ^ (1 / A.r) ≤
             f₂ α * α ^ (kappaParam A.r A.a * A.a) + erConst A.r * δ ∧
           max ‖A.F u - fδ‖ (α ^ (1 / A.r) * A.G.posTypeScaleNorm 1 (u - A.ubar)) ≤
             f₂ α * α ^ (kappaParam A.r A.a * A.a) + erConst A.r * δ) ∧
       Tendsto f₂ (𝓝[>] 0) (𝓝 0) ∧
-      (∀ {p : ℝ}, 0 < p → p ≤ 1 → A.u_dag ∈ A.G.posTypeScaleSubmodule p →
+      (∀ {p : ℝ}, 0 < p → p ≤ 1 → A.uDag ∈ A.G.posTypeScaleSubmodule p →
         f₂ =O[𝓝[>] 0] fun α ↦ α ^ (kappaParam A.r A.a * p)) ∧
-      (A.u_dag ∈ A.G.posTypeLogDomain → f₂ =O[𝓝[>] 0] lowOrderPhi) := by
+      (A.uDag ∈ A.G.posTypeLogDomain → f₂ =O[𝓝[>] 0] lowOrderPhi) := by
   obtain ⟨p₀, cStar, cS, R, hp₀⟩ := exists_posTypeRegFamily_ge A
   obtain ⟨α₀, hα₀, ⟨M, hM⟩, hmain, hlim, hholder, hlog⟩ := upardel_lemma_aux A R hp₀ hu_dag
   exact ⟨α₀, _, hα₀, ⟨M, fun α hα _ ↦ hM hα⟩, hmain, hlim, hholder, hlog⟩
 
-/-! ### 2. Theorem `\ref{th:upardel-esti}`: A Priori Error Estimate -/
+/-! ### 2. Theorem 5: A Priori Error Estimate -/
 
-/-- **Theorem `\ref{th:upardel-esti}`** (`arXiv:2305.00232v1`, Section 3;
-see `Papers/arxiv_2305_00232/README.md`,
-Formalization Notes, Item 3 for the required hypothesis `u† ∈ closure (range G)`): under
-`MainAssumptions` and `u† ∈ closure (range G)`, there exist `K₁, α₀, δ₀ > 0` and a nonnegative
-bounded function `f₁ : ℝ → ℝ` on `(0, α₀]` such that for every `0 < α ≤ α₀`, `0 < δ ≤ δ₀`, noisy
-data `‖fδ - f†‖ ≤ δ`, and Tikhonov minimizer `u`,
+/-- **Theorem 5** (`arXiv:2305.00232v1`, Section 3; see `README.md`, Formalization Notes, Item 3
+for the required hypothesis `u† ∈ closure (range G)`): under `MainAssumptions` and
+`u† ∈ closure (range G)`, there exist `K₁, α₀, δ₀ > 0` and a nonnegative bounded function
+`f₁ : ℝ → ℝ` on `(0, α₀]` such that for every `0 < α ≤ α₀`, `0 < δ ≤ δ₀`, noisy data
+`‖fδ - f†‖ ≤ δ`, and Tikhonov minimizer `u`,
 `‖u - u†‖ ≤ f₁(α) + K₁ * (δ / α^(κ a))`, with `f₁(α) → 0` as `α → 0⁺`,
 `f₁(α) = O(α^(κ p))` when `u† ∈ X_p` (`0 < p ≤ 1`), and `f₁(α) = O(φ(α))` when
 `u† ∈ D(log G)`. -/
 theorem upardel_esti (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ)
-    (hu_dag : A.u_dag ∈ closure (A.G.range : Set X)) :
+    (hu_dag : A.uDag ∈ closure (A.G.range : Set X)) :
     ∃ K₁ α₀ δ₀ : ℝ, ∃ f₁ : ℝ → ℝ, 0 < K₁ ∧ 0 < α₀ ∧ 0 < δ₀ ∧
       (∃ M : ℝ, ∀ ⦃α : ℝ⦄, 0 < α → α ≤ α₀ → 0 ≤ f₁ α ∧ f₁ α ≤ M) ∧
-      (∀ ⦃α δ : ℝ⦄ ⦃fδ : Y⦄ ⦃u : X⦄, 0 < α → α ≤ α₀ → 0 < δ → δ ≤ δ₀ → ‖fδ - A.f_dag‖ ≤ δ →
+      (∀ ⦃α δ : ℝ⦄ ⦃fδ : Y⦄ ⦃u : X⦄, 0 < α → α ≤ α₀ → 0 < δ → δ ≤ δ₀ → ‖fδ - A.fDag‖ ≤ δ →
         IsTikhonovMinimizer A.G A.F A.DF A.r α A.ubar fδ u →
-          ‖u - A.u_dag‖ ≤ f₁ α + K₁ * (δ / α ^ (kappaParam A.r A.a * A.a))) ∧
+          ‖u - A.uDag‖ ≤ f₁ α + K₁ * (δ / α ^ (kappaParam A.r A.a * A.a))) ∧
       Tendsto f₁ (𝓝[>] 0) (𝓝 0) ∧
-      (∀ {p : ℝ}, 0 < p → p ≤ 1 → A.u_dag ∈ A.G.posTypeScaleSubmodule p →
+      (∀ {p : ℝ}, 0 < p → p ≤ 1 → A.uDag ∈ A.G.posTypeScaleSubmodule p →
         f₁ =O[𝓝[>] 0] fun α ↦ α ^ (kappaParam A.r A.a * p)) ∧
-      (A.u_dag ∈ A.G.posTypeLogDomain → f₁ =O[𝓝[>] 0] lowOrderPhi) := by
+      (A.uDag ∈ A.G.posTypeLogDomain → f₁ =O[𝓝[>] 0] lowOrderPhi) := by
   obtain ⟨p₀, cStar, cS, R, hp₀⟩ := exists_posTypeRegFamily_ge A
   set κ : ℝ := kappaParam A.r A.a
   have hκ : 0 < κ := kappaParam_pos A.r_pos A.a_pos
@@ -388,16 +380,16 @@ theorem upardel_esti (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ)
   have ha1 : 0 < 1 + A.a := by linarith [A.a_pos]
   let f₂ : ℝ → ℝ := fun α ↦
     erConst A.r *
-      (A.c_b * auxG2 A.G R A.a A.ubar A.u_dag (α ^ κ) + auxG3 A.G R A.ubar A.u_dag (α ^ κ))
+      (A.cB * auxG2 A.G R A.a A.ubar A.uDag (α ^ κ) + auxG3 A.G R A.ubar A.uDag (α ^ κ))
   obtain ⟨α₀', hα₀', ⟨M₂, hM₂⟩, hupardel, hf₂_lim, hf₂_holder, hf₂_log⟩ :=
     upardel_lemma_aux A R hp₀ hu_dag
   obtain ⟨c_int, hc_int_pos, hc_int⟩ := A.G.exists_posTypeScaleNorm_le_interp A.isPositiveType_G
     A.injective_G (τ₁ := -A.a) (τ₂ := 0) (τ₃ := 1) (neg_lt_zero.mpr A.a_pos) zero_lt_one
   let f₄ : ℝ → ℝ := fun α ↦
-    max (A.c_a⁻¹ * f₂ α + auxG2 A.G R A.a A.ubar A.u_dag (α ^ κ))
-      (f₂ α + auxG3 A.G R A.ubar A.u_dag (α ^ κ))
-  let K_c : ℝ := max ((erConst A.r + 1) / A.c_a) (erConst A.r)
-  let f₁ : ℝ → ℝ := fun α ↦ c_int * f₄ α + auxG1 A.G R A.ubar A.u_dag (α ^ κ)
+    max (A.cA⁻¹ * f₂ α + auxG2 A.G R A.a A.ubar A.uDag (α ^ κ))
+      (f₂ α + auxG3 A.G R A.ubar A.uDag (α ^ κ))
+  let K_c : ℝ := max ((erConst A.r + 1) / A.cA) (erConst A.r)
+  let f₁ : ℝ → ℝ := fun α ↦ c_int * f₄ α + auxG1 A.G R A.ubar A.uDag (α ^ κ)
   let K₁ : ℝ := c_int * K_c
   have hKc_pos : 0 < K_c := lt_of_lt_of_le (erConst_pos A.r) (le_max_right _ _)
   have hf₂_pow_lim : Tendsto (fun α : ℝ ↦ f₂ α * α ^ (κ * A.a)) (𝓝[>] 0) (𝓝 0) := by
@@ -408,31 +400,31 @@ theorem upardel_esti (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ)
   let α₀ : ℝ := min α₀' α₁
   let δ₀ : ℝ := A.c₁ / (2 * (erConst A.r + 1))
   have hβ_lim : Tendsto (fun α : ℝ ↦ α ^ κ) (𝓝[>] 0) (𝓝[>] 0) := tendsto_rpow_nhdsGT_zero hκ
-  have hg1_lim : Tendsto (fun α : ℝ ↦ auxG1 A.G R A.ubar A.u_dag (α ^ κ)) (𝓝[>] 0) (𝓝 0) :=
+  have hg1_lim : Tendsto (fun α : ℝ ↦ auxG1 A.G R A.ubar A.uDag (α ^ κ)) (𝓝[>] 0) (𝓝 0) :=
     (auxG1_tendsto_zero A R hu_dag).comp hβ_lim
-  have hg2_lim : Tendsto (fun α : ℝ ↦ auxG2 A.G R A.a A.ubar A.u_dag (α ^ κ)) (𝓝[>] 0) (𝓝 0) :=
+  have hg2_lim : Tendsto (fun α : ℝ ↦ auxG2 A.G R A.a A.ubar A.uDag (α ^ κ)) (𝓝[>] 0) (𝓝 0) :=
     (auxG2_tendsto_zero A R hp₀ hu_dag).comp hβ_lim
-  have hg3_lim : Tendsto (fun α : ℝ ↦ auxG3 A.G R A.ubar A.u_dag (α ^ κ)) (𝓝[>] 0) (𝓝 0) :=
+  have hg3_lim : Tendsto (fun α : ℝ ↦ auxG3 A.G R A.ubar A.uDag (α ^ κ)) (𝓝[>] 0) (𝓝 0) :=
     (auxG3_tendsto_zero A R hu_dag).comp hβ_lim
   have hleft_nn : ∀ᶠ α in 𝓝[>] (0 : ℝ),
-      0 ≤ A.c_a⁻¹ * f₂ α + auxG2 A.G R A.a A.ubar A.u_dag (α ^ κ) := by
+      0 ≤ A.cA⁻¹ * f₂ α + auxG2 A.G R A.a A.ubar A.uDag (α ^ κ) := by
     filter_upwards [self_mem_nhdsWithin] with α (hα : 0 < α)
     exact add_nonneg (mul_nonneg (inv_nonneg.mpr A.c_a_pos.le) (hM₂ hα).1)
       (auxG2_nonneg _ _ _ _ _ (Real.rpow_nonneg hα.le _))
   have hright_nn : ∀ᶠ α in 𝓝[>] (0 : ℝ),
-      0 ≤ f₂ α + auxG3 A.G R A.ubar A.u_dag (α ^ κ) := by
+      0 ≤ f₂ α + auxG3 A.G R A.ubar A.uDag (α ^ κ) := by
     filter_upwards [self_mem_nhdsWithin] with α (hα : 0 < α)
     exact add_nonneg (hM₂ hα).1 (auxG3_nonneg _ _ _ _ (Real.rpow_nonneg hα.le _))
   refine ⟨K₁, α₀, δ₀, f₁, mul_pos hc_int_pos hKc_pos, lt_min hα₀' hα₁,
     div_pos A.c₁_pos (by linarith [erConst_pos A.r]), ?_, ?_, ?_, ?_, ?_⟩
   · obtain ⟨C, _, hC⟩ := auxG_bounded A R hp₀
-    refine ⟨c_int * max (A.c_a⁻¹ * M₂ + C) (M₂ + C) + C, fun α hα _ ↦ ?_⟩
+    refine ⟨c_int * max (A.cA⁻¹ * M₂ + C) (M₂ + C) + C, fun α hα _ ↦ ?_⟩
     have hβ_pos : 0 < α ^ κ := Real.rpow_pos_of_pos hα κ
     have hbd := hC hβ_pos
     have hf₂_bd := hM₂ hα
     have hf₄_nn : 0 ≤ f₄ α := le_trans
       (add_nonneg hf₂_bd.1 (auxG3_nonneg _ _ _ _ hβ_pos.le)) (le_max_right _ _)
-    have hf₄_le : f₄ α ≤ max (A.c_a⁻¹ * M₂ + C) (M₂ + C) := max_le_max
+    have hf₄_le : f₄ α ≤ max (A.cA⁻¹ * M₂ + C) (M₂ + C) := max_le_max
       (add_le_add (mul_le_mul_of_nonneg_left hf₂_bd.2 (inv_nonneg.mpr A.c_a_pos.le)) hbd.2.1)
       (add_le_add hf₂_bd.2 hbd.2.2)
     refine ⟨add_nonneg (mul_nonneg hc_int_pos.le hf₄_nn) (auxG1_nonneg _ _ _ _ _), ?_⟩
@@ -447,11 +439,11 @@ theorem upardel_esti (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ)
       (le_max_left _ _).trans hmax
     have hpen : α ^ (1 / A.r) * A.G.posTypeScaleNorm 1 (u - A.ubar) ≤
         f₂ α * α ^ (κ * A.a) + erConst A.r * δ := (le_max_right _ _).trans hmax
-    have hF_udag : ‖A.F u - A.f_dag‖ ≤ f₂ α * α ^ (κ * A.a) + (erConst A.r + 1) * δ := by
-      have htri : ‖A.F u - A.f_dag‖ ≤ ‖A.F u - fδ‖ + ‖fδ - A.f_dag‖ := by
-        simpa only [sub_add_sub_cancel] using norm_add_le (A.F u - fδ) (fδ - A.f_dag)
+    have hF_udag : ‖A.F u - A.fDag‖ ≤ f₂ α * α ^ (κ * A.a) + (erConst A.r + 1) * δ := by
+      have htri : ‖A.F u - A.fDag‖ ≤ ‖A.F u - fδ‖ + ‖fδ - A.fDag‖ := by
+        simpa only [sub_add_sub_cancel] using norm_add_le (A.F u - fδ) (fδ - A.fDag)
       linarith
-    have hF_small : ‖A.F u - A.f_dag‖ ≤ A.c₁ := by
+    have hF_small : ‖A.F u - A.fDag‖ ≤ A.c₁ := by
       have h1 : f₂ α * α ^ (κ * A.a) < A.c₁ / 2 := hIoc₁ ⟨hα, hα_le.trans (min_le_right _ _)⟩
       have h2 : (erConst A.r + 1) * δ ≤ A.c₁ / 2 := by
         have hne : erConst A.r + 1 ≠ 0 := by linarith [erConst_pos A.r]
@@ -464,42 +456,42 @@ theorem upardel_esti (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ)
       hu.sub_mem_range A.injective_G A.r_pos hα A.ubar_mem_DF
     have hlow := A.lower_le_norm_sub u (isTikhonovMinimizer_iff.mp hu).1
       (hu.mem_range A.injective_G A.r_pos hα A.ubar_mem_DF A.ubar_mem_range) hF_small
-    set uaux := auxElem A.G R A.ubar A.u_dag (α ^ κ)
+    set uaux := auxElem A.G R A.ubar A.uDag (α ^ κ)
     set S : ℝ := f₄ α + K_c * (δ / α ^ (κ * A.a))
     have hS_pos : 0 < S := by
       have hf₄_nn : 0 ≤ f₄ α := le_trans
         (add_nonneg (hM₂ hα).1 (auxG3_nonneg _ _ _ _ hβ_pos.le)) (le_max_right _ _)
       linarith [mul_pos hKc_pos (div_pos hδ hακa_pos)]
     have hneg_diff : A.G.posTypeScaleNorm (-A.a) (u - uaux) ≤ S * α ^ (κ * A.a) := by
-      have hneg_u : A.G.posTypeScaleNorm (-A.a) (u - A.u_dag) ≤
-          (A.c_a⁻¹ * f₂ α + (erConst A.r + 1) / A.c_a * (δ / α ^ (κ * A.a))) * α ^ (κ * A.a) := by
-        have h1 : A.G.posTypeScaleNorm (-A.a) (u - A.u_dag) ≤
-            A.c_a⁻¹ * (f₂ α * α ^ (κ * A.a) + (erConst A.r + 1) * δ) := by
+      have hneg_u : A.G.posTypeScaleNorm (-A.a) (u - A.uDag) ≤
+          (A.cA⁻¹ * f₂ α + (erConst A.r + 1) / A.cA * (δ / α ^ (κ * A.a))) * α ^ (κ * A.a) := by
+        have h1 : A.G.posTypeScaleNorm (-A.a) (u - A.uDag) ≤
+            A.cA⁻¹ * (f₂ α * α ^ (κ * A.a) + (erConst A.r + 1) * δ) := by
           rw [inv_mul_eq_div, le_div_iff₀' A.c_a_pos]
           exact hlow.trans hF_udag
-        calc A.G.posTypeScaleNorm (-A.a) (u - A.u_dag)
-            ≤ A.c_a⁻¹ * (f₂ α * α ^ (κ * A.a) + (erConst A.r + 1) * δ) := h1
-          _ = (A.c_a⁻¹ * f₂ α + (erConst A.r + 1) / A.c_a * (δ / α ^ (κ * A.a))) *
+        calc A.G.posTypeScaleNorm (-A.a) (u - A.uDag)
+            ≤ A.cA⁻¹ * (f₂ α * α ^ (κ * A.a) + (erConst A.r + 1) * δ) := h1
+          _ = (A.cA⁻¹ * f₂ α + (erConst A.r + 1) / A.cA * (δ / α ^ (κ * A.a))) *
                 α ^ (κ * A.a) := by field_simp [A.c_a_pos.ne', hακa_pos.ne']
       have htri : A.G.posTypeScaleNorm (-A.a) (u - uaux) ≤
-          A.G.posTypeScaleNorm (-A.a) (u - A.u_dag) +
-            auxG2 A.G R A.a A.ubar A.u_dag (α ^ κ) * α ^ (κ * A.a) := by
-        rw [Real.rpow_mul hα.le, ← scaleNorm_neg_auxElem_sub_u_dag A.G R A.a A.ubar A.u_dag hβ_pos,
+          A.G.posTypeScaleNorm (-A.a) (u - A.uDag) +
+            auxG2 A.G R A.a A.ubar A.uDag (α ^ κ) * α ^ (κ * A.a) := by
+        rw [Real.rpow_mul hα.le, ← scaleNorm_neg_auxElem_sub_u_dag A.G R A.a A.ubar A.uDag hβ_pos,
           A.scaleNorm_neg_a_eq, A.scaleNorm_neg_a_eq, A.scaleNorm_neg_a_eq,
-          show u - uaux = (u - A.u_dag) - (uaux - A.u_dag) by abel, map_sub]
+          show u - uaux = (u - A.uDag) - (uaux - A.uDag) by abel, map_sub]
         exact norm_sub_le _ _
-      have hcoeff : A.c_a⁻¹ * f₂ α + auxG2 A.G R A.a A.ubar A.u_dag (α ^ κ) +
-          (erConst A.r + 1) / A.c_a * (δ / α ^ (κ * A.a)) ≤ S := by
-        have h1 : A.c_a⁻¹ * f₂ α + auxG2 A.G R A.a A.ubar A.u_dag (α ^ κ) ≤ f₄ α := le_max_left _ _
-        have h2 : (erConst A.r + 1) / A.c_a * (δ / α ^ (κ * A.a)) ≤ K_c * (δ / α ^ (κ * A.a)) :=
+      have hcoeff : A.cA⁻¹ * f₂ α + auxG2 A.G R A.a A.ubar A.uDag (α ^ κ) +
+          (erConst A.r + 1) / A.cA * (δ / α ^ (κ * A.a)) ≤ S := by
+        have h1 : A.cA⁻¹ * f₂ α + auxG2 A.G R A.a A.ubar A.uDag (α ^ κ) ≤ f₄ α := le_max_left _ _
+        have h2 : (erConst A.r + 1) / A.cA * (δ / α ^ (κ * A.a)) ≤ K_c * (δ / α ^ (κ * A.a)) :=
           mul_le_mul_of_nonneg_right (le_max_left _ _) (div_nonneg hδ.le hακa_pos.le)
         linarith
       calc A.G.posTypeScaleNorm (-A.a) (u - uaux)
-          ≤ (A.c_a⁻¹ * f₂ α + auxG2 A.G R A.a A.ubar A.u_dag (α ^ κ) +
-              (erConst A.r + 1) / A.c_a * (δ / α ^ (κ * A.a))) * α ^ (κ * A.a) := by linarith
+          ≤ (A.cA⁻¹ * f₂ α + auxG2 A.G R A.a A.ubar A.uDag (α ^ κ) +
+              (erConst A.r + 1) / A.cA * (δ / α ^ (κ * A.a))) * α ^ (κ * A.a) := by linarith
         _ ≤ S * α ^ (κ * A.a) := mul_le_mul_of_nonneg_right hcoeff hακa_pos.le
     have haux_sub : uaux - A.ubar ∈ LinearMap.range (A.G : X →ₗ[ℝ] X) :=
-      auxElem_sub_ubar_mem_range A.G R A.ubar A.u_dag hβ_pos
+      auxElem_sub_ubar_mem_range A.G R A.ubar A.uDag hβ_pos
     have hone_diff : A.G.posTypeScaleNorm 1 (u - uaux) ≤ S * α ^ (-κ) := by
       have hone_u : A.G.posTypeScaleNorm 1 (u - A.ubar) ≤
           (f₂ α + erConst A.r * (δ / α ^ (κ * A.a))) * α ^ (-κ) := by
@@ -518,18 +510,18 @@ theorem upardel_esti (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ)
               rw [hpow_eq, hpow_eq2]; ring
       have htri : A.G.posTypeScaleNorm 1 (u - uaux) ≤
           A.G.posTypeScaleNorm 1 (u - A.ubar) +
-            auxG3 A.G R A.ubar A.u_dag (α ^ κ) * α ^ (-κ) := by
-        rw [Real.rpow_neg hα.le, ← scaleNorm_one_auxElem_sub_ubar A.G R A.ubar A.u_dag hβ_pos,
+            auxG3 A.G R A.ubar A.uDag (α ^ κ) * α ^ (-κ) := by
+        rw [Real.rpow_neg hα.le, ← scaleNorm_one_auxElem_sub_ubar A.G R A.ubar A.uDag hβ_pos,
           show u - uaux = (u - A.ubar) - (uaux - A.ubar) by abel]
         exact A.G.posTypeScaleNorm_one_sub_le A.injective_G hu_sub haux_sub
-      have hcoeff : f₂ α + auxG3 A.G R A.ubar A.u_dag (α ^ κ) +
+      have hcoeff : f₂ α + auxG3 A.G R A.ubar A.uDag (α ^ κ) +
           erConst A.r * (δ / α ^ (κ * A.a)) ≤ S := by
-        have h1 : f₂ α + auxG3 A.G R A.ubar A.u_dag (α ^ κ) ≤ f₄ α := le_max_right _ _
+        have h1 : f₂ α + auxG3 A.G R A.ubar A.uDag (α ^ κ) ≤ f₄ α := le_max_right _ _
         have h2 : erConst A.r * (δ / α ^ (κ * A.a)) ≤ K_c * (δ / α ^ (κ * A.a)) :=
           mul_le_mul_of_nonneg_right (le_max_right _ _) (div_nonneg hδ.le hακa_pos.le)
         linarith
       calc A.G.posTypeScaleNorm 1 (u - uaux)
-          ≤ (f₂ α + auxG3 A.G R A.ubar A.u_dag (α ^ κ) +
+          ≤ (f₂ α + auxG3 A.G R A.ubar A.uDag (α ^ κ) +
               erConst A.r * (δ / α ^ (κ * A.a))) * α ^ (-κ) := by linarith
         _ ≤ S * α ^ (-κ) := mul_le_mul_of_nonneg_right hcoeff (Real.rpow_nonneg hα.le _)
     have hmem1 : u - uaux ∈ A.G.posTypeScaleSubmodule 1 := by
@@ -561,17 +553,17 @@ theorem upardel_esti (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ)
             rw [Real.mul_rpow hS_pos.le hακa_pos.le,
               Real.mul_rpow hS_pos.le (Real.rpow_nonneg hα.le _)]; ring
         _ = c_int * S := by rw [hS_prod, hα_prod, mul_one]
-    have htri_final : ‖u - A.u_dag‖ ≤ ‖u - uaux‖ + auxG1 A.G R A.ubar A.u_dag (α ^ κ) := by
-      rw [← norm_auxElem_sub_u_dag A.G R A.ubar A.u_dag (α ^ κ)]
-      simpa only [sub_add_sub_cancel] using norm_add_le (u - uaux) (uaux - A.u_dag)
-    calc ‖u - A.u_dag‖
-        ≤ c_int * S + auxG1 A.G R A.ubar A.u_dag (α ^ κ) := by linarith
+    have htri_final : ‖u - A.uDag‖ ≤ ‖u - uaux‖ + auxG1 A.G R A.ubar A.uDag (α ^ κ) := by
+      rw [← norm_auxElem_sub_u_dag A.G R A.ubar A.uDag (α ^ κ)]
+      simpa only [sub_add_sub_cancel] using norm_add_le (u - uaux) (uaux - A.uDag)
+    calc ‖u - A.uDag‖
+        ≤ c_int * S + auxG1 A.G R A.ubar A.uDag (α ^ κ) := by linarith
       _ = f₁ α + K₁ * (δ / α ^ (κ * A.a)) := by dsimp only [f₁, K₁, S]; ring
   · have hleft : Tendsto
-        (fun α : ℝ ↦ A.c_a⁻¹ * f₂ α + auxG2 A.G R A.a A.ubar A.u_dag (α ^ κ)) (𝓝[>] 0) (𝓝 0) := by
-      simpa only [mul_zero, add_zero] using (hf₂_lim.const_mul A.c_a⁻¹).add hg2_lim
+        (fun α : ℝ ↦ A.cA⁻¹ * f₂ α + auxG2 A.G R A.a A.ubar A.uDag (α ^ κ)) (𝓝[>] 0) (𝓝 0) := by
+      simpa only [mul_zero, add_zero] using (hf₂_lim.const_mul A.cA⁻¹).add hg2_lim
     have hright : Tendsto
-        (fun α : ℝ ↦ f₂ α + auxG3 A.G R A.ubar A.u_dag (α ^ κ)) (𝓝[>] 0) (𝓝 0) := by
+        (fun α : ℝ ↦ f₂ α + auxG3 A.G R A.ubar A.uDag (α ^ κ)) (𝓝[>] 0) (𝓝 0) := by
       simpa only [add_zero] using hf₂_lim.add hg3_lim
     have hf₄_lim : Tendsto f₄ (𝓝[>] 0) (𝓝 0) := by
       simpa only [f₄, max_self] using hleft.max hright
@@ -580,34 +572,34 @@ theorem upardel_esti (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ)
     obtain ⟨hO1, hO2, hO3⟩ := auxel_1_holder A R hp₀ hp0 hp1 hu_p
     have hf₂_p := hf₂_holder hp0 hp1 hu_p
     have hf₄_p : f₄ =O[𝓝[>] 0] fun α ↦ α ^ (κ * p) := isBigO_max_of_nonneg hleft_nn hright_nn
-      ((hf₂_p.const_mul_left A.c_a⁻¹).add (isBigO_comp_rpow_of_holder hκ hO2))
+      ((hf₂_p.const_mul_left A.cA⁻¹).add (isBigO_comp_rpow_of_holder hκ hO2))
       (hf₂_p.add (isBigO_comp_rpow_of_holder hκ hO3))
     exact (hf₄_p.const_mul_left c_int).add (isBigO_comp_rpow_of_holder hκ hO1)
   · intro hu_log
     obtain ⟨hO1, hO2, hO3⟩ := auxel_1_lowOrder A R hp₀ hu_log
     have hf₂_l := hf₂_log hu_log
     have hf₄_l : f₄ =O[𝓝[>] 0] lowOrderPhi := isBigO_max_of_nonneg hleft_nn hright_nn
-      ((hf₂_l.const_mul_left A.c_a⁻¹).add (isBigO_comp_rpow_of_lowOrder hκ hO2))
+      ((hf₂_l.const_mul_left A.cA⁻¹).add (isBigO_comp_rpow_of_lowOrder hκ hO2))
       (hf₂_l.add (isBigO_comp_rpow_of_lowOrder hκ hO3))
     exact (hf₄_l.const_mul_left c_int).add (isBigO_comp_rpow_of_lowOrder hκ hO1)
 
-/-! ### 3. Theorem `\ref{th:apriori}`: Convergence and Rates Under A Priori Choices -/
+/-! ### 3. Theorem 6: Convergence and Rates Under A Priori Choices -/
 
-/-- **Theorem `\ref{th:apriori}`, item 1 (no explicit smoothness)** (`arXiv:2305.00232v1`,
+/-- **Theorem 6, item 1 (no explicit smoothness)** (`arXiv:2305.00232v1`,
 Section 3): if `u† ∈ closure (range G)`, `α(δ) → 0⁺`, and `δ / α(δ)^(κ a) → 0` as `δ → 0⁺`, then
 the Tikhonov minimizers satisfy `‖u δ - u†‖ → 0` as `δ → 0⁺`. -/
 theorem apriori_noSmoothness (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ)
-    (hu_dag : A.u_dag ∈ closure (A.G.range : Set X))
+    (hu_dag : A.uDag ∈ closure (A.G.range : Set X))
     {α : ℝ → ℝ} {fδ : ℝ → Y} {u : ℝ → X}
     (hα : Tendsto α (𝓝[>] 0) (𝓝[>] 0))
     (hα_div : Tendsto (fun δ : ℝ ↦ δ / α δ ^ (kappaParam A.r A.a * A.a)) (𝓝[>] 0) (𝓝 0))
-    (hfδ : ∀ᶠ δ in 𝓝[>] (0 : ℝ), ‖fδ δ - A.f_dag‖ ≤ δ)
+    (hfδ : ∀ᶠ δ in 𝓝[>] (0 : ℝ), ‖fδ δ - A.fDag‖ ≤ δ)
     (hu : ∀ᶠ δ in 𝓝[>] (0 : ℝ),
       IsTikhonovMinimizer A.G A.F A.DF A.r (α δ) A.ubar (fδ δ) (u δ)) :
-    Tendsto (fun δ : ℝ ↦ ‖u δ - A.u_dag‖) (𝓝[>] 0) (𝓝 0) := by
+    Tendsto (fun δ : ℝ ↦ ‖u δ - A.uDag‖) (𝓝[>] 0) (𝓝 0) := by
   obtain ⟨K₁, α₀, δ₀, f₁, _, hα₀, hδ₀, _, hesti, hf₁_lim, _, _⟩ := upardel_esti A hu_dag
   have hbound : ∀ᶠ δ in 𝓝[>] (0 : ℝ),
-      ‖u δ - A.u_dag‖ ≤ f₁ (α δ) + K₁ * (δ / α δ ^ (kappaParam A.r A.a * A.a)) := by
+      ‖u δ - A.uDag‖ ≤ f₁ (α δ) + K₁ * (δ / α δ ^ (kappaParam A.r A.a * A.a)) := by
     filter_upwards [hα.eventually (Ioc_mem_nhdsGT hα₀), Ioc_mem_nhdsGT hδ₀, hfδ, hu]
       with δ hαδ hδ_mem hfδ_le hu_min
     exact hesti hαδ.1 hαδ.2 hδ_mem.1 hδ_mem.2 hfδ_le hu_min
@@ -617,20 +609,20 @@ theorem apriori_noSmoothness (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ)
       (hf₁_lim.comp hα).add (hα_div.const_mul K₁)
   exact squeeze_zero' (Eventually.of_forall fun _ ↦ norm_nonneg _) hbound hlim
 
-/-- **Theorem `\ref{th:apriori}`, item 2 (Hölder smoothness)** (`arXiv:2305.00232v1`, Section 3):
+/-- **Theorem 6, item 2 (Hölder smoothness)** (`arXiv:2305.00232v1`, Section 3):
 if `0 < p ≤ 1`, `u† ∈ X_p`, and `α(δ)` is eventually two-sided comparable to
 `δ ^ (1 / (κ (p + a)))`, then `‖u δ - u†‖ = O(δ ^ (p / (p + a)))` as `δ → 0⁺`. -/
 theorem apriori_holder (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ)
-    {p : ℝ} (hp0 : 0 < p) (hp1 : p ≤ 1) (hu_dag : A.u_dag ∈ A.G.posTypeScaleSubmodule p)
+    {p : ℝ} (hp0 : 0 < p) (hp1 : p ≤ 1) (hu_dag : A.uDag ∈ A.G.posTypeScaleSubmodule p)
     {c₁ c₂ : ℝ} (hc₁ : 0 < c₁) {α : ℝ → ℝ} {fδ : ℝ → Y} {u : ℝ → X}
     (hα : ∀ᶠ δ in 𝓝[>] (0 : ℝ),
       c₁ ≤ α δ / δ ^ (1 / (kappaParam A.r A.a * (p + A.a))) ∧
         α δ / δ ^ (1 / (kappaParam A.r A.a * (p + A.a))) ≤ c₂)
-    (hfδ : ∀ᶠ δ in 𝓝[>] (0 : ℝ), ‖fδ δ - A.f_dag‖ ≤ δ)
+    (hfδ : ∀ᶠ δ in 𝓝[>] (0 : ℝ), ‖fδ δ - A.fDag‖ ≤ δ)
     (hu : ∀ᶠ δ in 𝓝[>] (0 : ℝ),
       IsTikhonovMinimizer A.G A.F A.DF A.r (α δ) A.ubar (fδ δ) (u δ)) :
-    (fun δ : ℝ ↦ ‖u δ - A.u_dag‖) =O[𝓝[>] 0] fun δ : ℝ ↦ δ ^ (p / (p + A.a)) := by
-  have hu_cl : A.u_dag ∈ closure (A.G.range : Set X) := by
+    (fun δ : ℝ ↦ ‖u δ - A.uDag‖) =O[𝓝[>] 0] fun δ : ℝ ↦ δ ^ (p / (p + A.a)) := by
+  have hu_cl : A.uDag ∈ closure (A.G.range : Set X) := by
     rw [A.G.posTypeScaleSubmodule_of_pos hp0] at hu_dag
     exact A.G.posTypeLogDomain_subset_closure_range A.isPositiveType_G
       (A.G.range_posTypePow_le_posTypeLogDomain A.isPositiveType_G hp0 hu_dag)
@@ -675,36 +667,36 @@ theorem apriori_holder (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ)
             Real.rpow_neg hc₁.le, Real.rpow_one]; ring
       _ = K₁ * c₁ ^ (-(κ * A.a)) * δ ^ (p / (p + A.a)) := by rw [← Real.rpow_sub hδ, hq_exp]
   rw [Real.norm_of_nonneg (norm_nonneg _), Real.norm_of_nonneg (Real.rpow_nonneg hδ.le _)]
-  calc ‖u δ - A.u_dag‖
+  calc ‖u δ - A.uDag‖
       ≤ f₁ (α δ) + K₁ * (δ / α δ ^ (κ * A.a)) := hesti hαδ.1 hαδ.2 hδ_mem.1 hδ_mem.2 hfδ_le hu_min
     _ ≤ (C₁ * c₂ ^ (κ * p) + K₁ * c₁ ^ (-(κ * A.a))) * δ ^ (p / (p + A.a)) := by linarith
 
-/-- **Theorem `\ref{th:apriori}`, item 2 (asymptotic equivalence form)**: when
+/-- **Theorem 6, item 2 (asymptotic equivalence form)**: when
 `α(δ) / δ ^ (1 / (κ (p + a))) → 1` as `δ → 0⁺`, `‖u δ - u†‖ = O(δ ^ (p / (p + a)))`. -/
 theorem apriori_holder_of_tendsto_div (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ)
-    {p : ℝ} (hp0 : 0 < p) (hp1 : p ≤ 1) (hu_dag : A.u_dag ∈ A.G.posTypeScaleSubmodule p)
+    {p : ℝ} (hp0 : 0 < p) (hp1 : p ≤ 1) (hu_dag : A.uDag ∈ A.G.posTypeScaleSubmodule p)
     {α : ℝ → ℝ} {fδ : ℝ → Y} {u : ℝ → X}
     (hα : Tendsto (fun δ : ℝ ↦ α δ / δ ^ (1 / (kappaParam A.r A.a * (p + A.a)))) (𝓝[>] 0) (𝓝 1))
-    (hfδ : ∀ᶠ δ in 𝓝[>] (0 : ℝ), ‖fδ δ - A.f_dag‖ ≤ δ)
+    (hfδ : ∀ᶠ δ in 𝓝[>] (0 : ℝ), ‖fδ δ - A.fDag‖ ≤ δ)
     (hu : ∀ᶠ δ in 𝓝[>] (0 : ℝ),
       IsTikhonovMinimizer A.G A.F A.DF A.r (α δ) A.ubar (fδ δ) (u δ)) :
-    (fun δ : ℝ ↦ ‖u δ - A.u_dag‖) =O[𝓝[>] 0] fun δ : ℝ ↦ δ ^ (p / (p + A.a)) :=
+    (fun δ : ℝ ↦ ‖u δ - A.uDag‖) =O[𝓝[>] 0] fun δ : ℝ ↦ δ ^ (p / (p + A.a)) :=
   apriori_holder A hp0 hp1 hu_dag (c₁ := 1 / 2) (c₂ := 3 / 2) (by norm_num)
     (hα.eventually (Icc_mem_nhds (by norm_num) (by norm_num))) hfδ hu
 
-/-- **Theorem `\ref{th:apriori}`, item 3 (low-order smoothness)** (`arXiv:2305.00232v1`,
+/-- **Theorem 6, item 3 (low-order smoothness)** (`arXiv:2305.00232v1`,
 Section 3): if `u† ∈ D(log G)`, `a / (a + 1) < r` (equivalently `κ * a < 1`, needed for
 `δ / α(δ)^(κ a) = O(φ(δ))` when `α(δ) ~ δ`), and `α(δ)` is eventually two-sided comparable to `δ`,
 then `‖u δ - u†‖ = O(φ(δ))` as `δ → 0⁺`. -/
 theorem apriori_lowOrder (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ)
-    (hr_gt : A.a / (A.a + 1) < A.r) (hu_dag : A.u_dag ∈ A.G.posTypeLogDomain)
+    (hr_gt : A.a / (A.a + 1) < A.r) (hu_dag : A.uDag ∈ A.G.posTypeLogDomain)
     {c₁ c₂ : ℝ} (hc₁ : 0 < c₁) {α : ℝ → ℝ} {fδ : ℝ → Y} {u : ℝ → X}
     (hα : ∀ᶠ δ in 𝓝[>] (0 : ℝ), c₁ ≤ α δ / δ ∧ α δ / δ ≤ c₂)
-    (hfδ : ∀ᶠ δ in 𝓝[>] (0 : ℝ), ‖fδ δ - A.f_dag‖ ≤ δ)
+    (hfδ : ∀ᶠ δ in 𝓝[>] (0 : ℝ), ‖fδ δ - A.fDag‖ ≤ δ)
     (hu : ∀ᶠ δ in 𝓝[>] (0 : ℝ),
       IsTikhonovMinimizer A.G A.F A.DF A.r (α δ) A.ubar (fδ δ) (u δ)) :
-    (fun δ : ℝ ↦ ‖u δ - A.u_dag‖) =O[𝓝[>] 0] lowOrderPhi := by
-  have hu_cl : A.u_dag ∈ closure (A.G.range : Set X) :=
+    (fun δ : ℝ ↦ ‖u δ - A.uDag‖) =O[𝓝[>] 0] lowOrderPhi := by
+  have hu_cl : A.uDag ∈ closure (A.G.range : Set X) :=
     A.G.posTypeLogDomain_subset_closure_range A.isPositiveType_G hu_dag
   obtain ⟨K₁, α₀, δ₀, f₁, hK₁, hα₀, hδ₀, _, hesti, _, _, hf₁_log⟩ := upardel_esti A hu_cl
   set κ : ℝ := kappaParam A.r A.a
@@ -752,34 +744,34 @@ theorem apriori_lowOrder (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ)
       _ ≤ K₁ * c₁ ^ (-(κ * A.a)) * lowOrderPhi δ :=
           mul_le_mul_of_nonneg_left hpow_le_phi (mul_nonneg hK₁.le (Real.rpow_nonneg hc₁.le _))
   rw [Real.norm_of_nonneg (norm_nonneg _), Real.norm_of_nonneg hphi_pos.le]
-  calc ‖u δ - A.u_dag‖
+  calc ‖u δ - A.uDag‖
       ≤ f₁ (α δ) + K₁ * (δ / α δ ^ (κ * A.a)) := hesti hαδ.1 hαδ.2 hδ_mem.1 hδ_mem.2 hfδ_le hu_min
     _ ≤ (2 * C₁ + K₁ * c₁ ^ (-(κ * A.a))) * lowOrderPhi δ := by linarith
 
-/-- **Theorem `\ref{th:apriori}`, item 3 (asymptotic equivalence form)**: under the sharp
+/-- **Theorem 6, item 3 (asymptotic equivalence form)**: under the sharp
 condition `a / (a + 1) < r`, when `α(δ) / δ → 1` as `δ → 0⁺`, `‖u δ - u†‖ = O(φ(δ))`. -/
 theorem apriori_lowOrder_of_tendsto_div (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ)
-    (hr_gt : A.a / (A.a + 1) < A.r) (hu_dag : A.u_dag ∈ A.G.posTypeLogDomain)
+    (hr_gt : A.a / (A.a + 1) < A.r) (hu_dag : A.uDag ∈ A.G.posTypeLogDomain)
     {α : ℝ → ℝ} {fδ : ℝ → Y} {u : ℝ → X}
     (hα : Tendsto (fun δ : ℝ ↦ α δ / δ) (𝓝[>] 0) (𝓝 1))
-    (hfδ : ∀ᶠ δ in 𝓝[>] (0 : ℝ), ‖fδ δ - A.f_dag‖ ≤ δ)
+    (hfδ : ∀ᶠ δ in 𝓝[>] (0 : ℝ), ‖fδ δ - A.fDag‖ ≤ δ)
     (hu : ∀ᶠ δ in 𝓝[>] (0 : ℝ),
       IsTikhonovMinimizer A.G A.F A.DF A.r (α δ) A.ubar (fδ δ) (u δ)) :
-    (fun δ : ℝ ↦ ‖u δ - A.u_dag‖) =O[𝓝[>] 0] lowOrderPhi :=
+    (fun δ : ℝ ↦ ‖u δ - A.uDag‖) =O[𝓝[>] 0] lowOrderPhi :=
   apriori_lowOrder A hr_gt hu_dag (c₁ := 1 / 2) (c₂ := 3 / 2) (by norm_num)
     (hα.eventually (Icc_mem_nhds (by norm_num) (by norm_num))) hfδ hu
 
-/-! ### 4. Proposition `\ref{th:misfit-behavior}`: Monotonicity and Limits of the Misfit -/
+/-! ### 4. Proposition 7: Monotonicity and Limits of the Misfit -/
 
-/-- **Proposition `\ref{th:misfit-behavior}`** (`arXiv:2305.00232v1`, Section 4): for fixed
+/-- **Proposition 7** (`arXiv:2305.00232v1`, Section 4): for fixed
 `δ > 0`, noisy data `‖fδ - f†‖ ≤ δ`, and a family `u α` of Tikhonov minimizers (`α > 0`):
 1. `α ↦ ‖F (u α) - fδ‖` is monotonically nondecreasing on `(0, ∞)`.
 2. The right-hand limit `lim_{α → 0⁺} ‖F (u α) - fδ‖` exists and is at most `e_r δ`.
 3. `lim_{α → ∞} ‖F (u α) - fδ‖ = ‖F ubar - fδ‖`.
 4. `lim_{α → ∞} ‖u α - ubar‖ = 0`. -/
 theorem misfit_behavior (A : MainAssumptions (X := X) (Y := Y) (Z := Z) eZ)
-    (hu_dag : A.u_dag ∈ closure (A.G.range : Set X))
-    {δ : ℝ} (hδ : 0 < δ) {fδ : Y} (hfδ : ‖fδ - A.f_dag‖ ≤ δ)
+    (hu_dag : A.uDag ∈ closure (A.G.range : Set X))
+    {δ : ℝ} (hδ : 0 < δ) {fδ : Y} (hfδ : ‖fδ - A.fDag‖ ≤ δ)
     {u : ℝ → X} (hu : ∀ α > 0, IsTikhonovMinimizer A.G A.F A.DF A.r α A.ubar fδ (u α)) :
     MonotoneOn (fun α : ℝ ↦ ‖A.F (u α) - fδ‖) (Ioi 0) ∧
       (∃ L : ℝ, Tendsto (fun α : ℝ ↦ ‖A.F (u α) - fδ‖) (𝓝[>] 0) (𝓝 L) ∧ L ≤ erConst A.r * δ) ∧

@@ -14,6 +14,7 @@ module
 public import Papers.arxiv_2305_04624.PointSpectrum
 public import Papers.arxiv_2305_04624.ResolventBound
 
+import Papers.arxiv_2305_04624.SpectralAsymptotics
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.PSeries
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics

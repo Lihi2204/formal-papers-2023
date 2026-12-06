@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ken Trotti, "A domain splitting strategy
-   for solving PDEs", arXiv:2303.01163, https://arxiv.org/abs/2303.01163. Original paper
+   for solving PDEs", arXiv:2303.01163v1, https://arxiv.org/abs/2303.01163. Original paper
    copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -45,7 +45,8 @@ difference stencils used near domain boundaries.
   identification of the principal submatrix of `A_{ff}` on the union of holes with the
   block-diagonal operator `I ⊗ A_{(ij)}` and its explicit block-diagonal inverse.
 * `centeredFD3`, `leftBoundaryFD3`, `rightBoundaryFD3`: the centered and one-sided third-order
-  finite-difference second-derivative stencils and their exactness on cubic polynomials.
+  finite-difference second-derivative stencils and their exactness on polynomials through degree
+  `4` (and degree `5`), certifying `O(h^3)` truncation accuracy.
 
 ## Source correspondence
 
@@ -56,7 +57,7 @@ difference stencils used near domain boundaries.
     `MeshParams2D.holeSubblock_eq_matHole`, `MeshParams2D.off_hole_subblock_eq_zero`, and
     `MeshParams2D.holesBlockDiagMat`.
   * Section 3.3 (`Extension to different discretizations and PDEs`): `centeredFD3`,
-    `leftBoundaryFD3`, `rightBoundaryFD3`, and cubic polynomial exactness.
+    `leftBoundaryFD3`, `rightBoundaryFD3`, and polynomial exactness through degree `5`.
 
 ## Formalization Notes
 
@@ -630,6 +631,75 @@ polynomial `f(t) = c₀ + c₁ t + c₂ t^2 + c₃ t^3` whenever `h ≠ 0`. -/
 theorem rightBoundaryFD3_cubic (c₀ c₁ c₂ c₃ x h : ℝ) (hh : h ≠ 0) :
     rightBoundaryFD3 (fun t ↦ c₀ + c₁ * t + c₂ * t ^ 2 + c₃ * t ^ 3) x h =
       2 * c₂ + 6 * c₃ * x := by
+  simp only [rightBoundaryFD3]
+  have hh2 : 12 * h ^ 2 ≠ 0 := mul_ne_zero (by norm_num) (pow_ne_zero 2 hh)
+  field_simp [hh2]
+  ring
+
+/-- `centeredFD3` reproduces the exact second derivative `2 c₂ + 6 c₃ x + 12 c₄ x^2` on every
+quartic polynomial `f(t) = c₀ + c₁ t + c₂ t^2 + c₃ t^3 + c₄ t^4` whenever `h ≠ 0`, certifying
+at least `O(h^3)` truncation accuracy. -/
+theorem centeredFD3_quartic (c₀ c₁ c₂ c₃ c₄ x h : ℝ) (hh : h ≠ 0) :
+    centeredFD3 (fun t ↦ c₀ + c₁ * t + c₂ * t ^ 2 + c₃ * t ^ 3 + c₄ * t ^ 4) x h =
+      2 * c₂ + 6 * c₃ * x + 12 * c₄ * x ^ 2 := by
+  simp only [centeredFD3]
+  have hh2 : 12 * h ^ 2 ≠ 0 := mul_ne_zero (by norm_num) (pow_ne_zero 2 hh)
+  field_simp [hh2]
+  ring
+
+/-- `leftBoundaryFD3` reproduces the exact second derivative `2 c₂ + 6 c₃ x + 12 c₄ x^2` on
+every quartic polynomial `f(t) = c₀ + c₁ t + c₂ t^2 + c₃ t^3 + c₄ t^4` whenever `h ≠ 0`,
+certifying at least `O(h^3)` truncation accuracy. -/
+theorem leftBoundaryFD3_quartic (c₀ c₁ c₂ c₃ c₄ x h : ℝ) (hh : h ≠ 0) :
+    leftBoundaryFD3 (fun t ↦ c₀ + c₁ * t + c₂ * t ^ 2 + c₃ * t ^ 3 + c₄ * t ^ 4) x h =
+      2 * c₂ + 6 * c₃ * x + 12 * c₄ * x ^ 2 := by
+  simp only [leftBoundaryFD3]
+  have hh2 : 12 * h ^ 2 ≠ 0 := mul_ne_zero (by norm_num) (pow_ne_zero 2 hh)
+  field_simp [hh2]
+  ring
+
+/-- `rightBoundaryFD3` reproduces the exact second derivative `2 c₂ + 6 c₃ x + 12 c₄ x^2` on
+every quartic polynomial `f(t) = c₀ + c₁ t + c₂ t^2 + c₃ t^3 + c₄ t^4` whenever `h ≠ 0`,
+certifying at least `O(h^3)` truncation accuracy. -/
+theorem rightBoundaryFD3_quartic (c₀ c₁ c₂ c₃ c₄ x h : ℝ) (hh : h ≠ 0) :
+    rightBoundaryFD3 (fun t ↦ c₀ + c₁ * t + c₂ * t ^ 2 + c₃ * t ^ 3 + c₄ * t ^ 4) x h =
+      2 * c₂ + 6 * c₃ * x + 12 * c₄ * x ^ 2 := by
+  simp only [rightBoundaryFD3]
+  have hh2 : 12 * h ^ 2 ≠ 0 := mul_ne_zero (by norm_num) (pow_ne_zero 2 hh)
+  field_simp [hh2]
+  ring
+
+/-- `centeredFD3` reproduces the exact second derivative `2 c₂ + 6 c₃ x + 12 c₄ x^2 + 20 c₅ x^3`
+on every quintic polynomial `f(t) = c₀ + c₁ t + c₂ t^2 + c₃ t^3 + c₄ t^4 + c₅ t^5` whenever
+`h ≠ 0`. -/
+theorem centeredFD3_quintic (c₀ c₁ c₂ c₃ c₄ c₅ x h : ℝ) (hh : h ≠ 0) :
+    centeredFD3
+        (fun t ↦ c₀ + c₁ * t + c₂ * t ^ 2 + c₃ * t ^ 3 + c₄ * t ^ 4 + c₅ * t ^ 5) x h =
+      2 * c₂ + 6 * c₃ * x + 12 * c₄ * x ^ 2 + 20 * c₅ * x ^ 3 := by
+  simp only [centeredFD3]
+  have hh2 : 12 * h ^ 2 ≠ 0 := mul_ne_zero (by norm_num) (pow_ne_zero 2 hh)
+  field_simp [hh2]
+  ring
+
+/-- `leftBoundaryFD3` reproduces the exact second derivative
+`2 c₂ + 6 c₃ x + 12 c₄ x^2 + 20 c₅ x^3` on every quintic polynomial
+`f(t) = c₀ + c₁ t + c₂ t^2 + c₃ t^3 + c₄ t^4 + c₅ t^5` whenever `h ≠ 0`. -/
+theorem leftBoundaryFD3_quintic (c₀ c₁ c₂ c₃ c₄ c₅ x h : ℝ) (hh : h ≠ 0) :
+    leftBoundaryFD3
+        (fun t ↦ c₀ + c₁ * t + c₂ * t ^ 2 + c₃ * t ^ 3 + c₄ * t ^ 4 + c₅ * t ^ 5) x h =
+      2 * c₂ + 6 * c₃ * x + 12 * c₄ * x ^ 2 + 20 * c₅ * x ^ 3 := by
+  simp only [leftBoundaryFD3]
+  have hh2 : 12 * h ^ 2 ≠ 0 := mul_ne_zero (by norm_num) (pow_ne_zero 2 hh)
+  field_simp [hh2]
+  ring
+
+/-- `rightBoundaryFD3` reproduces the exact second derivative
+`2 c₂ + 6 c₃ x + 12 c₄ x^2 + 20 c₅ x^3` on every quintic polynomial
+`f(t) = c₀ + c₁ t + c₂ t^2 + c₃ t^3 + c₄ t^4 + c₅ t^5` whenever `h ≠ 0`. -/
+theorem rightBoundaryFD3_quintic (c₀ c₁ c₂ c₃ c₄ c₅ x h : ℝ) (hh : h ≠ 0) :
+    rightBoundaryFD3
+        (fun t ↦ c₀ + c₁ * t + c₂ * t ^ 2 + c₃ * t ^ 3 + c₄ * t ^ 4 + c₅ * t ^ 5) x h =
+      2 * c₂ + 6 * c₃ * x + 12 * c₄ * x ^ 2 + 20 * c₅ * x ^ 3 := by
   simp only [rightBoundaryFD3]
   have hh2 : 12 * h ^ 2 ≠ 0 := mul_ne_zero (by norm_num) (pow_ne_zero 2 hh)
   field_simp [hh2]

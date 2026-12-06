@@ -52,17 +52,16 @@ Tsachouridis, and Amann ("Seeing double with a multifunctional reservoir compute
 - Section `ssec:PredAnal`: `cycleRoundness`, `relRoundness`, `roundnessThreshold = 0.25`, and
   `maxRelRoundness`.
 - Section `sssec:RotateSameDir`: `orbitCBSameDir` and `orbitCB_eq_orbitCBSameDir`.
-- Appendix `ssec:SD_symm` (Eqs. (B1)–(B3), `\label{eq:uAB_Tsym}`–`\label{eq:rpmCA}`):
+- Appendix B.1 (Eqs. (B1)–(B3)):
   `antiperiodic_seeingDoubleInput_zero`, `seeingDoubleInput_add_pi_zero`,
   `seeingDoubleInput_neg_center_add_pi`, and `seeingDoubleInput_sameDir_ne_neg` (see
   formalization notes).
 
 ## Formalization notes
 
-- Appendix `ssec:SD_symm` (Eq. (B3), `\label{eq:rpmCA}` and surrounding text,
-  `arXiv:2305.05799`): For the same-direction shifted orbit `C_A^-` centered at `(-x_cen, 0)`
-  with `b_x = b_y = 5`, the source states `u_{(C_A^-)}(t) = -u_{(C_A)}(t)` at the same time `t`.
-  In fact
+- Appendix B.1 (Eq. (B3) and surrounding text, `MAIN_rev2_2.tex` lines 970–974): For the
+  same-direction shifted orbit `C_A^-` centered at `(-x_cen, 0)` with `b_x = b_y = 5`, the source
+  states `u_{(C_A^-)}(t) = -u_{(C_A)}(t)` at the same time `t`. In fact
   `seeingDoubleInput bx by_ (-xcen) (-ycen) (t + Real.pi) = -seeingDoubleInput bx by_ xcen ycen t`,
   whereas at equal times `seeingDoubleInput_sameDir_ne_neg` shows
   `seeingDoubleInput bx by_ (-xcen) (-ycen) t ≠ -seeingDoubleInput bx by_ xcen ycen t` whenever
@@ -70,7 +69,7 @@ Tsachouridis, and Amann ("Seeing double with a multifunctional reservoir compute
   `b_x = b_y = 5`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -85,22 +84,22 @@ def centerVec (xcen ycen : ℝ) : EuclideanSpace ℝ (Fin 2) :=
 /-- Unfolding identity for `centerVec`. -/
 theorem centerVec_def (xcen ycen : ℝ) :
     centerVec xcen ycen =
-      (EuclideanSpace.equiv (Fin 2) ℝ).symm (fun i ↦ if i = 0 then xcen else ycen) :=
+      (EuclideanSpace.equiv (Fin 2) ℝ).symm (fun i ↦ if i = 0 then xcen else ycen) := by
   rfl
 
 /-- Coordinate evaluation of `centerVec` at index `i`. -/
 theorem centerVec_apply (xcen ycen : ℝ) (i : Fin 2) :
-    centerVec xcen ycen i = if i = 0 then xcen else ycen :=
+    centerVec xcen ycen i = if i = 0 then xcen else ycen := by
   rfl
 
 /-- First coordinate of `centerVec xcen ycen` equals `xcen`. -/
 @[simp]
-theorem centerVec_zero (xcen ycen : ℝ) : centerVec xcen ycen 0 = xcen :=
+theorem centerVec_zero (xcen ycen : ℝ) : centerVec xcen ycen 0 = xcen := by
   rfl
 
 /-- Second coordinate of `centerVec xcen ycen` equals `ycen`. -/
 @[simp]
-theorem centerVec_one (xcen ycen : ℝ) : centerVec xcen ycen 1 = ycen :=
+theorem centerVec_one (xcen ycen : ℝ) : centerVec xcen ycen 1 = ycen := by
   rfl
 
 /-- The center vector at `(0, 0)` is the origin of `EuclideanSpace ℝ (Fin 2)`. -/
@@ -164,25 +163,25 @@ def seeingDoubleInput (bx by_ xcen ycen t : ℝ) : EuclideanSpace ℝ (Fin 2) :=
 theorem seeingDoubleInput_def (bx by_ xcen ycen t : ℝ) :
     seeingDoubleInput bx by_ xcen ycen t =
       (EuclideanSpace.equiv (Fin 2) ℝ).symm
-        (fun i ↦ if i = 0 then bx * Real.cos t + xcen else by_ * Real.sin t + ycen) :=
+        (fun i ↦ if i = 0 then bx * Real.cos t + xcen else by_ * Real.sin t + ycen) := by
   rfl
 
 /-- Coordinate evaluation of `seeingDoubleInput` at index `i`. -/
 theorem seeingDoubleInput_apply (bx by_ xcen ycen t : ℝ) (i : Fin 2) :
     seeingDoubleInput bx by_ xcen ycen t i =
-      if i = 0 then bx * Real.cos t + xcen else by_ * Real.sin t + ycen :=
+      if i = 0 then bx * Real.cos t + xcen else by_ * Real.sin t + ycen := by
   rfl
 
 /-- First coordinate of `seeingDoubleInput` equals `bx * Real.cos t + xcen`. -/
 @[simp]
 theorem seeingDoubleInput_zero (bx by_ xcen ycen t : ℝ) :
-    seeingDoubleInput bx by_ xcen ycen t 0 = bx * Real.cos t + xcen :=
+    seeingDoubleInput bx by_ xcen ycen t 0 = bx * Real.cos t + xcen := by
   rfl
 
 /-- Second coordinate of `seeingDoubleInput` equals `by_ * Real.sin t + ycen`. -/
 @[simp]
 theorem seeingDoubleInput_one (bx by_ xcen ycen t : ℝ) :
-    seeingDoubleInput bx by_ xcen ycen t 1 = by_ * Real.sin t + ycen :=
+    seeingDoubleInput bx by_ xcen ycen t 1 = by_ * Real.sin t + ycen := by
   rfl
 
 /-- `seeingDoubleInput` splits into its centered oscillation plus `centerVec xcen ycen`. -/
@@ -207,19 +206,19 @@ def seeingDoubleVelocity (bx by_ t : ℝ) : EuclideanSpace ℝ (Fin 2) :=
 theorem seeingDoubleVelocity_def (bx by_ t : ℝ) :
     seeingDoubleVelocity bx by_ t =
       (EuclideanSpace.equiv (Fin 2) ℝ).symm
-        (fun i ↦ if i = 0 then -(bx * Real.sin t) else by_ * Real.cos t) :=
+        (fun i ↦ if i = 0 then -(bx * Real.sin t) else by_ * Real.cos t) := by
   rfl
 
 /-- First coordinate of `seeingDoubleVelocity` equals `-(bx * Real.sin t)`. -/
 @[simp]
 theorem seeingDoubleVelocity_zero (bx by_ t : ℝ) :
-    seeingDoubleVelocity bx by_ t 0 = -(bx * Real.sin t) :=
+    seeingDoubleVelocity bx by_ t 0 = -(bx * Real.sin t) := by
   rfl
 
 /-- Second coordinate of `seeingDoubleVelocity` equals `by_ * Real.cos t`. -/
 @[simp]
 theorem seeingDoubleVelocity_one (bx by_ t : ℝ) :
-    seeingDoubleVelocity bx by_ t 1 = by_ * Real.cos t :=
+    seeingDoubleVelocity bx by_ t 1 = by_ * Real.cos t := by
   rfl
 
 /-- Time derivative of `seeingDoubleInput bx by_ xcen ycen` at `t` is `seeingDoubleVelocity`. -/
@@ -263,7 +262,7 @@ theorem continuous_seeingDoubleInput (bx by_ xcen ycen : ℝ) :
 def seeingDoubleTimeStep : ℝ := 0.01
 
 /-- Unfolding identity for `seeingDoubleTimeStep`. -/
-theorem seeingDoubleTimeStep_def : seeingDoubleTimeStep = 0.01 :=
+theorem seeingDoubleTimeStep_def : seeingDoubleTimeStep = 0.01 := by
   rfl
 
 /-- The sampling time step `seeingDoubleTimeStep` is strictly positive. -/
@@ -381,7 +380,7 @@ def signedAngularMomentum2D (c p v : EuclideanSpace ℝ (Fin 2)) : ℝ :=
 
 /-- Unfolding identity for `signedAngularMomentum2D`. -/
 theorem signedAngularMomentum2D_def (c p v : EuclideanSpace ℝ (Fin 2)) :
-    signedAngularMomentum2D c p v = (p 0 - c 0) * v 1 - (p 1 - c 1) * v 0 :=
+    signedAngularMomentum2D c p v = (p 0 - c 0) * v 1 - (p 1 - c 1) * v 0 := by
   rfl
 
 /-- Signed angular momentum of `seeingDoubleInput` around `centerVec xcen ycen` is identically
@@ -515,25 +514,25 @@ def orbitCBSameDir (xcen : ℝ) : Set (EuclideanSpace ℝ (Fin 2)) :=
 
 /-- Unfolding identity for `orbitC`. -/
 theorem orbitC_def (bx by_ xcen ycen : ℝ) :
-    orbitC bx by_ xcen ycen = Set.range (seeingDoubleInput bx by_ xcen ycen) :=
+    orbitC bx by_ xcen ycen = Set.range (seeingDoubleInput bx by_ xcen ycen) := by
   rfl
 
 /-- Unfolding identity for `orbitCA`. -/
-theorem orbitCA_def (xcen : ℝ) : orbitCA xcen = orbitC 5 5 xcen 0 :=
+theorem orbitCA_def (xcen : ℝ) : orbitCA xcen = orbitC 5 5 xcen 0 := by
   rfl
 
 /-- Unfolding identity for `orbitCB`. -/
-theorem orbitCB_def (xcen : ℝ) : orbitCB xcen = orbitC (-5) 5 (-xcen) 0 :=
+theorem orbitCB_def (xcen : ℝ) : orbitCB xcen = orbitC (-5) 5 (-xcen) 0 := by
   rfl
 
 /-- Unfolding identity for `orbitCBSameDir`. -/
-theorem orbitCBSameDir_def (xcen : ℝ) : orbitCBSameDir xcen = orbitC 5 5 (-xcen) 0 :=
+theorem orbitCBSameDir_def (xcen : ℝ) : orbitCBSameDir xcen = orbitC 5 5 (-xcen) 0 := by
   rfl
 
 /-- Membership characterization for `orbitC` as the range of `seeingDoubleInput`. -/
 theorem mem_orbitC_iff (bx by_ xcen ycen : ℝ) (p : EuclideanSpace ℝ (Fin 2)) :
-    p ∈ orbitC bx by_ xcen ycen ↔ ∃ t : ℝ, seeingDoubleInput bx by_ xcen ycen t = p :=
-  Iff.rfl
+    p ∈ orbitC bx by_ xcen ycen ↔ ∃ t : ℝ, seeingDoubleInput bx by_ xcen ycen t = p := by
+  exact Iff.rfl
 
 /-- Every point `seeingDoubleInput bx by_ xcen ycen t` lies on `orbitC bx by_ xcen ycen`. -/
 theorem seeingDoubleInput_mem_orbitC (bx by_ xcen ycen t : ℝ) :
@@ -808,32 +807,32 @@ def interPointNeg (xcen : ℝ) : EuclideanSpace ℝ (Fin 2) :=
 
 /-- Unfolding identity for `interPointPos`. -/
 theorem interPointPos_def (xcen : ℝ) :
-    interPointPos xcen = centerVec 0 (Real.sqrt (25 - xcen ^ 2)) :=
+    interPointPos xcen = centerVec 0 (Real.sqrt (25 - xcen ^ 2)) := by
   rfl
 
 /-- Unfolding identity for `interPointNeg`. -/
 theorem interPointNeg_def (xcen : ℝ) :
-    interPointNeg xcen = centerVec 0 (-Real.sqrt (25 - xcen ^ 2)) :=
+    interPointNeg xcen = centerVec 0 (-Real.sqrt (25 - xcen ^ 2)) := by
   rfl
 
 /-- First coordinate of `interPointPos xcen` is `0`. -/
 @[simp]
-theorem interPointPos_zero (xcen : ℝ) : interPointPos xcen 0 = 0 :=
+theorem interPointPos_zero (xcen : ℝ) : interPointPos xcen 0 = 0 := by
   rfl
 
 /-- Second coordinate of `interPointPos xcen` is `Real.sqrt (25 - xcen ^ 2)`. -/
 @[simp]
-theorem interPointPos_one (xcen : ℝ) : interPointPos xcen 1 = Real.sqrt (25 - xcen ^ 2) :=
+theorem interPointPos_one (xcen : ℝ) : interPointPos xcen 1 = Real.sqrt (25 - xcen ^ 2) := by
   rfl
 
 /-- First coordinate of `interPointNeg xcen` is `0`. -/
 @[simp]
-theorem interPointNeg_zero (xcen : ℝ) : interPointNeg xcen 0 = 0 :=
+theorem interPointNeg_zero (xcen : ℝ) : interPointNeg xcen 0 = 0 := by
   rfl
 
 /-- Second coordinate of `interPointNeg xcen` is `-Real.sqrt (25 - xcen ^ 2)`. -/
 @[simp]
-theorem interPointNeg_one (xcen : ℝ) : interPointNeg xcen 1 = -Real.sqrt (25 - xcen ^ 2) :=
+theorem interPointNeg_one (xcen : ℝ) : interPointNeg xcen 1 = -Real.sqrt (25 - xcen ^ 2) := by
   rfl
 
 private theorem sq_le_25_of_abs_le_5 {xcen : ℝ} (h : |xcen| ≤ 5) : xcen ^ 2 ≤ 25 := by
@@ -1016,17 +1015,17 @@ def maxRelRoundness (b : ℝ)
 /-- Unfolding identity for `cycleRoundness`. -/
 theorem cycleRoundness_def (c : EuclideanSpace ℝ (Fin 2))
     (S : Set (EuclideanSpace ℝ (Fin 2))) :
-    cycleRoundness c S = sSup ((fun p ↦ dist p c) '' S) - sInf ((fun p ↦ dist p c) '' S) :=
+    cycleRoundness c S = sSup ((fun p ↦ dist p c) '' S) - sInf ((fun p ↦ dist p c) '' S) := by
   rfl
 
 /-- Unfolding identity for `relRoundness`. -/
 theorem relRoundness_def (b : ℝ) (c : EuclideanSpace ℝ (Fin 2))
     (S : Set (EuclideanSpace ℝ (Fin 2))) :
-    relRoundness b c S = cycleRoundness c S / b :=
+    relRoundness b c S = cycleRoundness c S / b := by
   rfl
 
 /-- Unfolding identity for `roundnessThreshold`. -/
-theorem roundnessThreshold_def : roundnessThreshold = 0.25 :=
+theorem roundnessThreshold_def : roundnessThreshold = 0.25 := by
   rfl
 
 /-- The empirical roundness threshold `roundnessThreshold` is strictly positive. -/
@@ -1037,7 +1036,7 @@ theorem roundnessThreshold_pos : 0 < roundnessThreshold := by
 theorem maxRelRoundness_def (b : ℝ)
     (cA : EuclideanSpace ℝ (Fin 2)) (S_A : Set (EuclideanSpace ℝ (Fin 2)))
     (cB : EuclideanSpace ℝ (Fin 2)) (S_B : Set (EuclideanSpace ℝ (Fin 2))) :
-    maxRelRoundness b cA S_A cB S_B = max (relRoundness b cA S_A) (relRoundness b cB S_B) :=
+    maxRelRoundness b cA S_A cB S_B = max (relRoundness b cA S_A) (relRoundness b cB S_B) := by
   rfl
 
 private theorem bddBelow_dist_image (c : EuclideanSpace ℝ (Fin 2))

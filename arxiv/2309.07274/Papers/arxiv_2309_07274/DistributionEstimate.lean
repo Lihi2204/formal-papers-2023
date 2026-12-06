@@ -29,9 +29,9 @@ equation `-div(|∇u|^{p-2} ∇u) = f` on a bounded open set `Ω` with source `f
 (`1 < q ≤ ∞`), we construct the slab truncation test function
 `φ = (u - α)_+ - (u - β)_+ ∈ W^{1,p}_0(Ω)` for `0 ≤ α ≤ β`, establish its almost-everywhere
 pointwise bounds, weak gradient `1_{α < u < β} ∇u`, and `p`-Laplace energy identity
-`‖∇φ‖_{L^p(Ω)}^p = A_p(u, φ)`, prove the Chebyshev–Sobolev lower bound (`\label{a}`) and the
-Sobolev–Hölder upper bound (`\label{b}`), and combine the resulting superlevel estimate on `u` and
-`-u` to obtain the recursive distribution-function bound (`\label{distbound}`).
+`‖∇φ‖_{L^p(Ω)}^p = A_p(u, φ)`, prove the Chebyshev–Sobolev lower bound (Eq. (5)) and the
+Sobolev–Hölder upper bound (Eq. (6)), and combine the resulting superlevel estimate on `u` and
+`-u` to obtain the recursive distribution-function bound (Lemma 2).
 
 ## Main declarations
 
@@ -60,8 +60,10 @@ Sobolev–Hölder upper bound (`\label{b}`), and combine the resulting superleve
   `Papers.«arxiv-2309.07274».exists_absDistFun_le_finrank_ennreal`,
   `Papers.«arxiv-2309.07274».exists_absDistFun_le_finrank`,
   `Papers.«arxiv-2309.07274».exists_absDistFun_le_ennreal`,
-  `Papers.«arxiv-2309.07274».exists_absDistFun_le`: explicit and existential forms of the recursive
-  distribution-function estimate for `1 < q ≤ ∞` and real `1 < q`.
+  `Papers.«arxiv-2309.07274».exists_absDistFun_le`,
+  `Papers.«arxiv-2309.07274».not_exists_absDistFun_le_of_nonneg_omitted`: explicit, existential,
+  and counterexample forms of the recursive distribution-function estimate for `1 < q ≤ ∞` and
+  real `1 < q`.
 
 ## Source correspondence
 
@@ -71,18 +73,19 @@ Sobolev–Hölder upper bound (`\label{b}`), and combine the resulting superleve
     `Papers.«arxiv-2309.07274».value_slabTruncW1p0_nonneg_ae`,
     `Papers.«arxiv-2309.07274».value_slabTruncW1p0_le_sub_ae`,
     `Papers.«arxiv-2309.07274».gradient_slabTruncW1p0_ae`.
-  * Equation `\label{a}` (lines 133–135):
+  * Eq. (5) (lines 133–135):
     `Papers.«arxiv-2309.07274».sub_mul_measureReal_superlevel_rpow_le_slabTrunc`.
   * Line 138 (`‖∇φ‖_p^p = ∫_Ω f φ dx`):
     `Papers.«arxiv-2309.07274».norm_gradient_slabTruncW1p0_rpow_eq_pLaplacePairing`.
-  * Equation `\label{b}` (lines 141–143):
+  * Eq. (6) (lines 141–143):
     `Papers.«arxiv-2309.07274».toReal_eLpNorm_slabTrunc_rpow_le`.
-  * Lemma 2, `\label{distbound}` (lines 109–114, 144–149):
+  * Lemma 2 (lines 109–114, 144–149):
     `Papers.«arxiv-2309.07274».distBoundConst`,
     `Papers.«arxiv-2309.07274».absDistFun_le_distBoundConst_ennreal`,
     `Papers.«arxiv-2309.07274».absDistFun_le_distBoundConst`,
     `Papers.«arxiv-2309.07274».exists_absDistFun_le_ennreal`,
-    `Papers.«arxiv-2309.07274».exists_absDistFun_le`.
+    `Papers.«arxiv-2309.07274».exists_absDistFun_le`,
+    `Papers.«arxiv-2309.07274».not_exists_absDistFun_le_of_nonneg_omitted`.
 -/
 
 public section
@@ -104,6 +107,7 @@ variable {E : Type*} [MeasurableSpace E] [NormedAddCommGroup E] [InnerProductSpa
 
 /-- The slab truncation test function `φ = (u - α)_+ - (u - β)_+ ∈ W^{1,p}_0(Ω)` for `p ≠ ∞` and
 nonnegative thresholds `0 ≤ α`, `0 ≤ β`. -/
+@[nolint defsWithUnderscore]
 def slabTruncW1p0 (hp : p ≠ ∞) {α β : ℝ} (hα : 0 ≤ α) (hβ : 0 ≤ β)
     (u : W1p0 volume Ω p) : W1p0 volume Ω p :=
   ⟨W1p.posPartAbove hp hα (u : W1p volume Ω p) - W1p.posPartAbove hp hβ (u : W1p volume Ω p),
@@ -426,6 +430,7 @@ section DistributionBound
 /-- Explicit positive constant in the `p`-Poisson recursive distribution-function estimate on a
 finite-dimensional real inner product space `E`, defined in terms of Mathlib's critical Sobolev
 constant `SNormLESNormFDerivOfEqConst`. -/
+@[nolint defsWithUnderscore]
 def distBoundConst (E : Type*) [MeasurableSpace E] [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E] (p : ℝ) : ℝ :=
   max (2 * (SNormLESNormFDerivOfEqConst ℝ (volume : Measure E) p : ℝ) ^ p) 1
@@ -683,6 +688,49 @@ theorem exists_absDistFun_le {n : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin n))}
   have hfin : finrank ℝ (EuclideanSpace ℝ (Fin n)) = n := finrank_euclideanSpace_fin
   have hpn' : p < (finrank ℝ (EuclideanSpace ℝ (Fin n)) : ℝ) := by rwa [hfin]
   simpa only [hfin] using exists_absDistFun_le_finrank hp1 hpn' hΩ
+
+/-- **Necessity of `0 ≤ α` in Lemma 2 (line 110).** Omitting `0 ≤ α` makes the
+recursive distribution estimate false for every `C : ℝ` on any nonempty bounded open domain
+`Ω ⊆ ℝ^n` with `1 < p < n` and `1 < q`: taking `f = 0`, `u = 0`, `α = -2`, and `β = -1` gives
+`λ_u(-1) = m(Ω) > 0` while the right-hand side evaluates to `0`. -/
+theorem not_exists_absDistFun_le_of_nonneg_omitted {n : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin n))}
+    {p q : ℝ} [Fact (1 ≤ ENNReal.ofReal p)] (hp1 : 1 < p) (hpn : p < (n : ℝ))
+    (hΩ_ne : (Ω : Set (EuclideanSpace ℝ (Fin n))).Nonempty)
+    (hΩ_bd : Bornology.IsBounded (Ω : Set (EuclideanSpace ℝ (Fin n)))) (hq1 : 1 < q) :
+    ¬ ∃ C : ℝ, ∀ {f : EuclideanSpace ℝ (Fin n) → ℝ} {u : W1p0 volume Ω (ENNReal.ofReal p)},
+      MemLp f (ENNReal.ofReal q) (volume.restrict Ω) →
+      IsWeakPPoissonSol Ω (ENNReal.ofReal p) f u →
+      ∀ {α β : ℝ}, α < β →
+        absDistFun Ω (W1p.value (u : W1p volume Ω (ENNReal.ofReal p))) β ≤
+          (C * (eLpNorm f (ENNReal.ofReal q) (volume.restrict Ω)).toReal *
+            absDistFun Ω (W1p.value (u : W1p volume Ω (ENNReal.ofReal p))) α ^ ((q - 1) / q) /
+            (β - α) ^ (p - 1)) ^ ((n : ℝ) / ((n : ℝ) - p)) := by
+  rintro ⟨C, hC⟩
+  have hq_gt1 : 1 < q := hq1
+  have hp0 : 0 < p := zero_lt_one.trans hp1
+  have hn0 : (0 : ℝ) < (n : ℝ) := hp0.trans hpn
+  have hnp_pos : 0 < (n : ℝ) - p := sub_pos.mpr hpn
+  have hexp_ne : (n : ℝ) / ((n : ℝ) - p) ≠ 0 := (div_pos hn0 hnp_pos).ne'
+  have hzero_val :
+      ⇑(W1p.value ((0 : W1p0 volume Ω (ENNReal.ofReal p)) :
+          W1p volume Ω (ENNReal.ofReal p))) =ᵐ[volume.restrict (Ω : Set _)]
+        (0 : EuclideanSpace ℝ (Fin n) → ℝ) := by
+    have hv : W1p.value ((0 : W1p0 volume Ω (ENNReal.ofReal p)) :
+        W1p volume Ω (ENNReal.ofReal p)) = 0 := by
+      rw [Submodule.coe_zero, ← W1p.valueL_apply, map_zero]
+    rw [hv]
+    exact Lp.coeFn_zero _ _ _
+  have hbound := hC (f := (0 : EuclideanSpace ℝ (Fin n) → ℝ))
+    (u := (0 : W1p0 volume Ω (ENNReal.ofReal p))) MemLp.zero
+    (IsWeakPPoissonSol.zero Ω (ENNReal.ofReal p)) (by norm_num : (-2 : ℝ) < -1)
+  have heLp0 : eLpNorm (0 : EuclideanSpace ℝ (Fin n) → ℝ) (ENNReal.ofReal q)
+      (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin n)))) = 0 := eLpNorm_zero
+  rw [absDistFun_congr_ae hzero_val (-1), absDistFun_of_neg _ _ (by norm_num),
+    heLp0, ENNReal.toReal_zero, mul_zero, zero_mul, zero_div,
+    Real.zero_rpow hexp_ne] at hbound
+  have hvol_pos : 0 < volume.real (Ω : Set (EuclideanSpace ℝ (Fin n))) :=
+    ENNReal.toReal_pos (Ω.isOpen.measure_pos volume hΩ_ne).ne' hΩ_bd.measure_lt_top.ne
+  exact hvol_pos.not_ge hbound
 
 end DistributionBound
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bernhard Haeupler, D Ellis Hershkowitz,
-   Zihan Tan, "Parallel Greedy Spanners", arXiv:2304.08892, https://arxiv.org/abs/2304.08892.
+   Zihan Tan, "Parallel Greedy Spanners", arXiv:2304.08892v1, https://arxiv.org/abs/2304.08892.
    Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,19 +20,19 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Length-Constrained Expander Decompositions (`arXiv:2304.08892`, Section 4)
+# Length-Constrained Expander Decompositions (`arXiv:2304.08892v1`, Section 4)
 
 This module proves:
 1. The untruncated vertex-based exponential-kernel overlap and sparsity bounds corresponding to
    Claims 1–2 (`main.tex:420-450`).
 2. The repaired existence theorem for pure `ℓ`-linked `(h, s)`-length `φ`-expander decompositions
    (`exists_linked_expander_decomposition`, repairing the linkedness bound of
-   `\label{thm: linked ED}`, `main.tex:404-409`; the literal unrepaired linkedness
+   Theorem 3, `main.tex:404-409`; the literal unrepaired linkedness
    `ℓ ≤ 1 / (100 * φ * log n)` is refuted in `Counterexample.lean`).
 
 ## Main results
 
-* `Papers.«arxiv-2304.08892».exists_linked_expander_decomposition`: repaired pure `ℓ`-linked
+* `Papers.arxiv_2304_08892.exists_linked_expander_decomposition`: repaired pure `ℓ`-linked
   expander decomposition with cut slack `32 * h * s * n ^ (32 / s) * log n`.
 -/
 
@@ -48,6 +48,7 @@ variable {V : Type*}
 
 /-- Untruncated exponential distance kernel `K(u, x) = n ^ (-wdist(u, x) / L)` (or `0` when
 unreachable). -/
+@[nolint defsWithUnderscore]
 noncomputable def expKernel [Fintype V] (G : SimpleGraph V) (len : Sym2 V → ℝ)
     (L : ℝ) (u x : V) : ℝ :=
   if wdist G len u x < ⊤ then
@@ -55,11 +56,13 @@ noncomputable def expKernel [Fintype V] (G : SimpleGraph V) (len : Sym2 V → �
   else 0
 
 /-- Total kernel weight `W(u) = ∑_x K(u, x)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def expWeight [Fintype V] (G : SimpleGraph V) (len : Sym2 V → ℝ)
     (L : ℝ) (u : V) : ℝ :=
   ∑ x : V, expKernel G len L u x
 
 /-- Normalized vertex-based exponential distribution `p(u, x) = K(u, x) / W(u)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def expProb [Fintype V] (G : SimpleGraph V) (len : Sym2 V → ℝ)
     (L : ℝ) (u x : V) : ℝ :=
   expKernel G len L u x / expWeight G len L u
@@ -327,8 +330,8 @@ theorem claim1_expProb_overlap [Fintype V] {G : SimpleGraph V} {len : Sym2 V →
             exact expProb_ratio_of_wdist_le hlen hL_pos hh_pos.le hn huv x
         · simp
 
-/-- Untruncated vertex-based analogue of Claim 2 (`\label{clm: sparse wrt D}`,
-`main.tex:438-450`): for any `cap`-bounded `h`-length demand `D` and `(h * s)`-length cut `C`,
+/-- Untruncated vertex-based analogue of Claim 2 (`main.tex:438-450`):
+for any `cap`-bounded `h`-length demand `D` and `(h * s)`-length cut `C`,
 `(3 / 8) * n ^ (-32 / s) * sepDemand` is bounded by the `cap`-weighted sum of `expProb` mass
 inside `B_G(u, hs / 4)` that gets `(hs / 2)`-separated by `C`. -/
 theorem claim2_sparse_wrt_exp [Fintype V] {G : SimpleGraph V} {len : Sym2 V → ℝ}
@@ -489,7 +492,7 @@ theorem claim2_sparse_wrt_exp [Fintype V] {G : SimpleGraph V} {len : Sym2 V → 
     linarith
   linarith
 
-/-! ### 2. Repaired Theorem 3 (`\label{thm: linked ED}`): Linked Expander Decomposition -/
+/-! ### 2. Repaired Theorem 3 (`main.tex:404-409`): Linked Expander Decomposition -/
 
 private lemma expKernel_anti_graph [Fintype V] {G₁ G₂ : SimpleGraph V} (hle : G₁ ≤ G₂)
     {len : Sym2 V → ℝ} {L : ℝ} (hL : 0 < L) (hn : 2 ≤ Fintype.card V) (u x : V) :
@@ -508,7 +511,7 @@ private lemma expKernel_anti_graph [Fintype V] {G₁ G₂ : SimpleGraph V} (hle 
   · exact Real.rpow_nonneg (by linarith) _
   · exact le_rfl
 
-/-- **Repaired Theorem 3 (`\label{thm: linked ED}`, `main.tex:404-409`)**:
+/-- **Repaired Theorem 3 (`main.tex:404-409`)**:
 for every finite graph `(G, len)` on `n ≥ 2` vertices with nonnegative edge lengths, `h ≥ 1`,
 `s ≥ 100`, `φ > 0`, and `0 ≤ ℓ ≤ 1 / (64 * h * s * n ^ (32 / s) * φ * log n)`, there exists a
 pure `ℓ`-linked `(h, s)`-length `φ`-expander decomposition with cut slack

@@ -33,6 +33,7 @@ import Mathlib.Data.List.GetD
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2311_06582.Papadimitriou
 
 /-!
 # Linear Integer Arithmetic with Sum Cardinalities (`LIA^{card}`) in `NP`

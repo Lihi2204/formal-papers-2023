@@ -43,18 +43,18 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-* `\label{sec:algorithms}` (lines 1234–1253, 1302–1306): `IsLexConsistent`,
+* Section 4 (lines 1234–1253, 1302–1306): `IsLexConsistent`,
   `instIsLexConsistentPathNode`, `sortCmdFinset`.
-* `\label{alg:add-up}`, `\label{code:1}` (Section 4.1, lines 1260–1310): `lowestProperAncestor`,
+* Algorithm 1, Code 1 (Section 4.1, lines 1260–1310): `lowestProperAncestor`,
   `lowestProperAncestor_eq_some_of_parent_eq_some`, `algAddUp`, `algAddUpChase`, `algAddUp_spec`,
   `lowestProperAncestor_eq_none_of_algAddUp_eq_none`,
   `lowestProperAncestor_eq_some_of_algAddUp_eq_some`, `algAddUpChain`, `algAddUpTotalSteps_le`,
   `algAddUpTotalDiscards_le`.
-* `\label{alg:canonical}`, `\label{code:2}` (Section 4.2, lines 1314–1364): `algIsCanonical`,
+* Algorithm 2, Code 2 (Section 4.2, lines 1314–1364): `algIsCanonical`,
   `algIsCanonical_eq_true_iff`, `algCheckCanonicalSet`, `algCheckCanonicalSet_eq_true_iff`.
-* `\label{alg:ordering}`, `\label{code:3}` (Section 4.2, lines 1366–1406): `algOrderSeq`,
+* Algorithm 3, Code 3 (Section 4.2, lines 1366–1406): `algOrderSeq`,
   `isCanonicalSeq_algOrderSeq`, `algOrderCanonicalSet`, `isCanonicalSeq_algOrderCanonicalSet`.
-* `\label{def:canonical}`, `\label{eq:example}` (Section 2.4, lines 766–822):
+* Definition 3, Equation (1) (Section 2.4, lines 766–822):
   `nonCanonicalExample1`, `not_isCanonicalSet_nonCanonicalExample1`, `nonCanonicalExample2`,
   `not_isCanonicalSet_nonCanonicalExample2`, `eq_of_isCanonicalSeq_of_comparable`,
   `isCanonicalSeq_and_toFinset_eq_exampleSetE_iff`.

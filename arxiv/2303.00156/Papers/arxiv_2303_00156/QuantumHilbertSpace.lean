@@ -89,8 +89,9 @@ theorem hilbertSesqInner_eq_star_inner (x y : QuantumHilbertSpace 𝒱) :
   rw [hilbertSesqInner_def, RCLike.star_def, inner_conj_symm]
 
 @[simp]
-theorem toHilbert_zero : toHilbert (0 : SurfaceVectorSpace 𝒱) = 0 :=
-  toHilbertCLM.map_zero
+theorem toHilbert_zero : toHilbert (0 : SurfaceVectorSpace 𝒱) = 0 := by
+  change toHilbertCLM (0 : SurfaceVectorSpace 𝒱) = 0
+  exact toHilbertCLM.map_zero
 
 @[simp]
 theorem toHilbert_add (u v : SurfaceVectorSpace 𝒱) :
@@ -159,7 +160,7 @@ theorem inner_ofSurfacePiece_eq_const_rect {s : SurfacePieceSection 𝒱}
     (h₀ : (Λ : Spacetime → Spacetime) e₀ = s.frame.f₀)
     (h₁ : (Λ : Spacetime → Spacetime) e₁ = s.frame.f₁)
     (ha0 : a₀ 0 = 0) (ha1 : a₀ 1 = 0) (hb₂ : b₂ ≠ 0) (hb₃ : b₃ ≠ 0)
-    (hmQ : MeasurableSet Q) (hopen : openUnitSquare ⊆ Q) (hsub : Q ⊆ unitSquare)
+    (hopen : openUnitSquare ⊆ Q) (hsub : Q ⊆ unitSquare)
     (hS : s.surface = rectParam Λ a₀ a b₂ b₃ '' Q)
     {v : WithLp 2 (TauCeti.Complexification 𝒱)}
     (hfield : ∀ x ∈ s.surface, s.field x = v) :
@@ -175,18 +176,23 @@ theorem inner_ofSurfacePiece_eq_const_rect {s : SurfacePieceSection 𝒱}
       ext <;> simp [minkowskiInner_def, ha0, ha1]
     rw [hzero, zero_add]
   rw [ofSurfacePiece_def, inner_toHilbert, ← surfaceSesqInner_def,
-    surfaceSesqInner_elemVector_of_rect_inter h₀ h₁ ha0 ha1 hb₂ hb₃ hmQ rfl rfl
-      hs_slice hs_slice (by rw [Set.inter_self, hS])]
+    surfaceSesqInner_elemVector_elemVector rfl rfl hs_slice hs_slice, hS, Set.inter_self,
+    setIntegral_planeMeasure_sesqInner_eq_wickIntegrand_of_subset h₀ h₁ ha0 ha1 hb₂ hb₃
+      hopen hsub s.field s.field]
   have hcongr : Set.EqOn
       (fun p ↦ WithLp.sesqInner (s.field (rectParam Λ a₀ a b₂ b₃ p))
         (s.field (rectParam Λ a₀ a b₂ b₃ p)) * (‖wickIntegrand (rectParam Λ a₀ a b₂ b₃) p‖ : ℂ))
-      (fun p ↦ WithLp.sesqInner v v * (‖wickIntegrand (rectParam Λ a₀ a b₂ b₃) p‖ : ℂ)) Q := by
+      (fun p ↦ WithLp.sesqInner v v * (‖wickIntegrand (rectParam Λ a₀ a b₂ b₃) p‖ : ℂ))
+      openUnitSquare := by
     intro p hp
     dsimp only
-    have hmem : rectParam Λ a₀ a b₂ b₃ p ∈ s.surface := by rw [hS]; exact ⟨p, hp, rfl⟩
+    have hmem : rectParam Λ a₀ a b₂ b₃ p ∈ s.surface := by rw [hS]; exact ⟨p, hopen hp, rfl⟩
     rw [hfield _ hmem]
-  rw [MeasureTheory.setIntegral_congr_fun hmQ hcongr,
-    setIntegral_eq_setIntegral_unitSquare_of_subset hopen hsub]
+  rw [← setIntegral_eq_setIntegral_unitSquare_of_subset Set.Subset.rfl
+      openUnitSquare_subset_unitSquare,
+    MeasureTheory.setIntegral_congr_fun measurableSet_openUnitSquare hcongr,
+    setIntegral_eq_setIntegral_unitSquare_of_subset Set.Subset.rfl
+      openUnitSquare_subset_unitSquare]
   have hwick : (∫ p in unitSquare,
       WithLp.sesqInner v v * (‖wickIntegrand (rectParam Λ a₀ a b₂ b₃) p‖ : ℂ)) =
       WithLp.sesqInner v v * (wickAbsIntegral (rectParam Λ a₀ a b₂ b₃) : ℂ) := by
@@ -210,7 +216,7 @@ theorem inner_ofSurfacePiece_constRect_self (F : SpacelikeFrame) (Λ : LorentzGr
   intro s
   refine inner_ofSurfacePiece_eq_const_rect (s := s) (Λ := Λ) (a₀ := a₀) (a := a)
     (b₂ := b₂) (b₃ := b₃) (Q := unitSquare) ?_ ?_ ha0 ha1 hb₂ hb₃
-    measurableSet_unitSquare openUnitSquare_subset_unitSquare Set.Subset.rfl ?_ ?_
+    openUnitSquare_subset_unitSquare Set.Subset.rfl ?_ ?_
   · rw [SurfacePieceSection.constRect_frame]; exact h₀
   · rw [SurfacePieceSection.constRect_frame]; exact h₁
   · exact SurfacePieceSection.constRect_surface _ _ _ _ _ _ _ _ _ _ _ _ _
@@ -311,6 +317,59 @@ theorem not_separableSpace_quantumHilbertSpace [Nontrivial 𝒱] :
       (fun t ↦ ⟨v t, Metric.mem_ball_self hr⟩)
   exact Cardinal.not_countable_real (@Set.countable_univ ℝ hcnt)
 
+/-- When the fiber space `𝒱` is trivial (`Subsingleton 𝒱`), `QuantumHilbertSpace 𝒱` is a
+singleton (`Subsingleton`) and hence separable, showing `[Nontrivial 𝒱]` in
+`not_separableSpace_quantumHilbertSpace` is sharp. -/
+theorem separableSpace_quantumHilbertSpace_of_subsingleton [Subsingleton 𝒱] :
+    TopologicalSpace.SeparableSpace (QuantumHilbertSpace 𝒱) := by
+  have hsub_c : Subsingleton (WithLp 2 (TauCeti.Complexification 𝒱)) := by
+    refine ⟨fun z w ↦ ?_⟩
+    have hz := WithLp.complexification_eq_ofReal_add_I_smul z
+    have hw := WithLp.complexification_eq_ofReal_add_I_smul w
+    rw [Subsingleton.elim z.ofLp.re 0, Subsingleton.elim z.ofLp.im 0] at hz
+    rw [Subsingleton.elim w.ofLp.re 0, Subsingleton.elim w.ofLp.im 0] at hw
+    simp [hz, hw]
+  have hsub_v : Subsingleton (SurfaceVectorSpace 𝒱) := by
+    refine ⟨fun u v ↦ ?_⟩
+    have hu : ∀ x : SurfaceVectorSpace 𝒱, x = 0 := by
+      intro x
+      have hx : x.toAmbient ∈ surfaceSubmodule 𝒱 := x.mem_span
+      rw [surfaceSubmodule_def] at hx
+      have h0 : x.toAmbient = 0 := by
+        refine Submodule.span_induction (p := fun a _ ↦ a = 0) ?_ rfl ?_ ?_ hx
+        · rintro _ ⟨s, rfl⟩
+          have hs0 : elemVector s = 0 :=
+            elemVector_eq_zero_of_forall_eq_zero s fun y _ ↦ Subsingleton.elim _ _
+          rw [← toAmbient_elemVector]
+          exact (congrArg SurfaceVectorSpace.toAmbient hs0).trans toAmbient_zero
+        · intro a b _ _ ha hb; rw [ha, hb, add_zero]
+        · intro c a _ ha; rw [ha, smul_zero]
+      exact SurfaceVectorSpace.ext h0
+    rw [hu u, hu v]
+  have hsub_q : Subsingleton (SeparationQuotient (SurfaceVectorSpace 𝒱)) :=
+    ⟨Quotient.ind₂ fun u v ↦ congrArg SeparationQuotient.mk (hsub_v.elim u v)⟩
+  have hsub_h : Subsingleton (QuantumHilbertSpace 𝒱) := by
+    refine ⟨fun x y ↦ ?_⟩
+    refine UniformSpace.Completion.induction_on₂ x y
+      (isClosed_eq continuous_fst continuous_snd) fun u v ↦ ?_
+    exact congrArg ((↑) : SeparationQuotient (SurfaceVectorSpace 𝒱) → QuantumHilbertSpace 𝒱)
+      (hsub_q.elim u v)
+  refine ⟨⟨{0}, Set.countable_singleton 0, fun x ↦ ?_⟩⟩
+  rw [hsub_h.elim x 0]
+  exact subset_closure (Set.mem_singleton 0)
+
+/-- Exact characterization of non-separability: `QuantumHilbertSpace 𝒱` is non-separable
+if and only if `𝒱` is nontrivial. -/
+theorem not_separableSpace_quantumHilbertSpace_iff :
+    ¬ TopologicalSpace.SeparableSpace (QuantumHilbertSpace 𝒱) ↔ Nontrivial 𝒱 := by
+  constructor
+  · intro hnot
+    by_contra hnot_nt
+    rw [not_nontrivial_iff_subsingleton] at hnot_nt
+    exact hnot (separableSpace_quantumHilbertSpace_of_subsingleton)
+  · intro _
+    exact not_separableSpace_quantumHilbertSpace
+
 end QuantumHilbertSpaceProps
 
 /-! ### Multi-Piece `SurfaceSection` Embedding and `n = 2` Norm Instantiations -/
@@ -336,7 +395,7 @@ theorem toHilbert_eq_sum (σ : SurfaceSection 𝒱) :
 @[simp]
 theorem toHilbert_ofPiece (s : SurfacePieceSection 𝒱) :
     (ofPiece s).toHilbert = ofSurfacePiece s := by
-  rw [toHilbert_def, toVector_ofPiece, ofSurfacePiece_def]
+  rw [toHilbert_def, toVector_ofPiece s, ofSurfacePiece_def s]
 
 @[simp]
 theorem toHilbert_zero (S : SpacelikeSurface) :
@@ -415,7 +474,7 @@ private theorem norm_sq_ofSurfacePiece_const_rect {𝒱 : Type*} [NormedAddCommG
     {v : WithLp 2 (TauCeti.Complexification 𝒱)} (hfield : ∀ x ∈ s.surface, s.field x = v) :
     ‖ofSurfacePiece s‖ ^ 2 = |b₂| * |b₃| * ‖v‖ ^ 2 := by
   have hre := congrArg RCLike.re (inner_ofSurfacePiece_eq_const_rect h₀ h₁ ha0 ha1 hb₂ hb₃
-    measurableSet_unitSquare openUnitSquare_subset_unitSquare Set.Subset.rfl hS hfield)
+    openUnitSquare_subset_unitSquare Set.Subset.rfl hS hfield)
   simp only [RCLike.re_to_complex, Complex.ofReal_re] at hre
   rw [← inner_self_eq_norm_sq (𝕜 := ℂ), RCLike.re_to_complex, hre]
 

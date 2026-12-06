@@ -22,8 +22,8 @@ import Mathlib.Tactic.Ring
 /-!
 # Shifted Dunkl Operators and Deformed Harmonic Polynomials
 
-Formalizes Section 3.1 (`\eqref{H0}`–`\eqref{dep}`, L821–936) and Appendix B
-(`\eqref{a}`–`\eqref{delta'}`, L1656–1760) of `arXiv:2306.17677v1`: the free generalized
+Formalizes Section IV.A (Eqs. (45)–(55), L821–936) and Appendix B
+(Eqs. (B1)–(B4), L1656–1760) of `arXiv:2306.17677v1`: the free generalized
 Calogero-Moser Hamiltonian `H_0 = -\frac{1}{2} \nabla^2`, the Vandermonde similarity
 transformation to the shifted Dunkl operator `\nabla'_i` and `H'_0`, commutativity and
 equivariance of `\nabla'_i`, the deformed Leibniz rule, radial harmonicity of `r^{-2(E_0 - 1)}`,
@@ -47,8 +47,8 @@ and their linear dependence `\sum_i h_{{\bf n} + 2{\bf e}_i} = 0`.
 
 ## Source correspondence
 
-- `main.tex`, Section 3.1 (`\eqref{H0}`–`\eqref{dep}`,
-  L821–936) and Appendix B (`\eqref{a}`–`\eqref{delta'}`, L1656–1760).
+- `main.tex`, Section IV.A (Eqs. (45)–(55),
+  L821–936) and Appendix B (Eqs. (B1)–(B4), L1656–1760).
 
 ## Formalization notes
 

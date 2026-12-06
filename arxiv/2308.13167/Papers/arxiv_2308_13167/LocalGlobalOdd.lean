@@ -45,7 +45,7 @@ formalized under standard Lean axioms.
 
 ## Source correspondence (`arXiv:2308.13167v1`, `Mishra_Density.tex`)
 
-- Section 2.1.1, Proposition 2.2 (`\label{FFAresult}`, lines 173–184):
+- Section 2.1.1, Proposition 2.2 (lines 173–184):
   `containsQthPowerModAlmostAllPrimes_iff_isHyperplaneCovering`,
   `containsQthPowerModAlmostAllPrimes_iff_forall_weights_exists_ratioPow`,
   `containsQthPowerModAlmostAllPrimes_iff_forall_weights_ratioPow`,
@@ -57,7 +57,7 @@ formalized under standard Lean axioms.
 - Section 2.1.1, Proposition 2.2(2) (line 178): the source introduces $(c_j)_{j=1}^\ell \in
   \mathbb{Z}^\ell$ but omits $c_j$ inside the product $\prod_{j \in A} b_j = g^q \prod_{j \in B}
   b_j$ and states $g \in \mathbb{Z} \setminus \{0\}$ rather than $g \in \mathbb{Q}^\times$
-  (`\cite[Theorem 10.2]{Sk}`). Here
+  (Skałba, *Colloq. Math.* 102(1), Theorem 10.2). Here
   `containsQthPowerModAlmostAllPrimes_iff_forall_weights_exists_ratioPow` and
   `containsQthPowerModAlmostAllPrimes_iff_forall_weights_ratioPow` prove the sharp weighted
   equivalence over $\mathbb{Q}^\times$; the counterexamples demonstrating both repairs live in

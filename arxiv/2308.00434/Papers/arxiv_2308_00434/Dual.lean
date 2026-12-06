@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Roberto Cominetti, Valerio Dose, Marco
-   Scarsini, "Monotonicity of Equilibria in Nonatomic Congestion Games", arXiv:2308.00434 (v1),
+   Scarsini, "Monotonicity of Equilibria in Nonatomic Congestion Games", arXiv:2308.00434 (v2),
    https://arxiv.org/abs/2308.00434, DOI: https://doi.org/10.1016/j.ejor.2024.01.050. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -22,10 +22,10 @@ import Mathlib.Topology.Algebra.Monoid
 
 This module formalizes the differentiability of the optimal Beckmann value function `V(μ)` from the
 Appendix A proof of Proposition 1, the Fukushima Fenchel-dual program and its
-subdifferential/optimality derivation in Remark 11, and the social-cost non-monotonicity paradox
+subdifferential/optimality derivation in Remark 30, and the social-cost non-monotonicity paradox
 on Fisk's network from Section 2
 of Roberto Cominetti, Valerio Dose, and Marco Scarsini, *"Monotonicity of Equilibria in Nonatomic
-Congestion Games"* (`arXiv:2308.00434v1`).
+Congestion Games"* (`arXiv:2308.00434v2`).
 
 ## Main declarations
 
@@ -71,11 +71,10 @@ Congestion Games"* (`arXiv:2308.00434v1`).
 
 ## Source correspondence
 
-- Appendix A proof of Proposition 1 (`\label{pr:continuity}`, lines 1773–1797):
+- Appendix A proof of Proposition 1 (lines 1864–1940):
   `hasDerivWithinAt_minBeckmannValue`, `hasDerivAt_minBeckmannValue`,
   `hasDerivAt_minBeckmannValue_line`.
-- Section 2, Equation `\label{eq:Fukushima}` (lines 964–970) and Appendix A, Remark 11
-  (`\label{rem:dual}`, lines 1805–1845):
+- Section 2, Eq. (2.6) (lines 914–918) and Appendix A, Remark 30 (lines 1942–1981):
   `IsDualFeasible`, `resourceConjugate`, `minStrategyDualCost`, `fukushimaDual`,
   `mul_le_resourcePotential_add_resourceConjugate`, `fenchelYoung_eq_iff_of_pos`,
   `isDualFeasible_eqResourceCost`, `resourceConjugate_eqResourceCost`,
@@ -89,7 +88,7 @@ Congestion Games"* (`arXiv:2308.00434v1`).
   `flowLoad_mem_sum_smul_concaveSuperdifferential`,
   `flowLoad_mem_subdifferential_sumResourceConjugate`,
   `zero_mem_subdifferential_fukushimaDual_iff_isMinOn`, `zero_mem_subdifferential_fukushimaDual`.
-- Section 2 social-cost paradox (line 1002):
+- Section 2 social-cost paradox (Example 3, lines 956–1006):
   `fiskGame_socialCost_demand1`, `fiskGame_socialCost_demand2`, `fiskGame_socialCost_paradox`.
 
 ## Formalization Notes
@@ -196,10 +195,17 @@ theorem mem_concaveSuperdifferential_iff_mem_subdifferential_neg {R : Type*} [Fi
     g ∈ concaveSuperdifferential Θ τ ↔
       -g ∈ TauCeti.subdifferential (strategyDualPairing R) (fun τ' ↦ ((-Θ τ' : ℝ) : EReal)) τ := by
   rw [TauCeti.mem_subdifferential_coe_iff, mem_concaveSuperdifferential_iff]
-  refine forall_congr' fun τ' ↦ ?_
-  simp only [strategyDualPairing_apply, Pi.sub_apply, Pi.neg_apply, mul_neg,
-    Finset.sum_neg_distrib]
-  constructor <;> intro h <;> linarith
+  constructor
+  · intro hg τ'
+    have hτ' := hg τ'
+    simp only [strategyDualPairing_apply, Pi.sub_apply, Pi.neg_apply, mul_neg,
+      Finset.sum_neg_distrib]
+    linarith
+  · intro hg τ'
+    have hτ' := hg τ'
+    simp only [strategyDualPairing_apply, Pi.sub_apply, Pi.neg_apply, mul_neg,
+      Finset.sum_neg_distrib] at hτ'
+    linarith
 
 namespace CongestionGame
 
@@ -390,7 +396,7 @@ theorem hasDerivAt_minBeckmannValue_line [Fintype R] [Fintype H] [DecidableEq R]
       _ = |err t| := inv_mul_cancel_left₀ hpos_t.ne' _
       _ < ε := hlt
 
-/-! ### Fukushima Dual Program, Fenchel Conjugate, and Remark 11 Subdifferential Derivation -/
+/-! ### Fukushima Dual Program, Fenchel Conjugate, and Remark 30 Subdifferential Derivation -/
 
 /-- Dual feasibility of a resource dual vector `τ : R → ℝ`: for every resource `r`, the Fenchel
 conjugate objective `x ↦ τ r * x - C_r(x)` is bounded above on `[0, ∞)`. -/
@@ -399,8 +405,7 @@ def IsDualFeasible (G : CongestionGame R H) (τ : R → ℝ) : Prop :=
 
 theorem isDualFeasible_def (G : CongestionGame R H) (τ : R → ℝ) :
     G.IsDualFeasible τ ↔
-      ∀ r, BddAbove ((fun x ↦ τ r * x - G.resourcePotential r x) '' Set.Ici 0) :=
-  Iff.rfl
+      ∀ r, BddAbove ((fun x ↦ τ r * x - G.resourcePotential r x) '' Set.Ici 0) := by rfl
 
 /-- Fenchel conjugate `C_r^*(τ) = sup_{x ≥ 0} (τ x - C_r(x))` of the resource potential `C_r`
 restricted to `[0, ∞)`. -/
@@ -408,8 +413,8 @@ noncomputable def resourceConjugate (G : CongestionGame R H) (r : R) (τ : ℝ) 
   sSup ((fun x ↦ τ * x - G.resourcePotential r x) '' Set.Ici 0)
 
 theorem resourceConjugate_def (G : CongestionGame R H) (r : R) (τ : ℝ) :
-    G.resourceConjugate r τ = sSup ((fun x ↦ τ * x - G.resourcePotential r x) '' Set.Ici 0) := by
-  rfl
+    G.resourceConjugate r τ =
+      sSup ((fun x ↦ τ * x - G.resourcePotential r x) '' Set.Ici 0) := by rfl
 
 /-- Minimum dual cost `Θ_h(τ) = min_{s ∈ S^h} ∑_{r ∈ s} τ_r` of commodity `h` under resource dual
 variables `τ`. -/
@@ -418,13 +423,13 @@ def minStrategyDualCost (G : CongestionGame R H) (τ : R → ℝ) (h : H) : ℝ 
 
 theorem minStrategyDualCost_def (G : CongestionGame R H) (τ : R → ℝ) (h : H) :
     G.minStrategyDualCost τ h =
-      (G.strategies h).inf' (G.strategies_nonempty h) (fun s ↦ ∑ r ∈ s, τ r) := by
-  rfl
+      (G.strategies h).inf' (G.strategies_nonempty h) (fun s ↦ ∑ r ∈ s, τ r) := by rfl
 
 theorem minStrategyDualCost_le_sum (G : CongestionGame R H) (τ : R → ℝ) {h : H} {s : Finset R}
     (hs : s ∈ G.strategies h) :
-    G.minStrategyDualCost τ h ≤ ∑ r ∈ s, τ r :=
-  Finset.inf'_le _ hs
+    G.minStrategyDualCost τ h ≤ ∑ r ∈ s, τ r := by
+  rw [G.minStrategyDualCost_def]
+  exact Finset.inf'_le _ hs
 
 @[simp]
 theorem minStrategyDualCost_eqResourceCost [Fintype H] [DecidableEq R]
@@ -500,8 +505,8 @@ noncomputable def fukushimaDual [Fintype R] [Fintype H]
 theorem fukushimaDual_def [Fintype R] [Fintype H]
     (G : CongestionGame R H) (μ : H → ℝ) (τ : R → ℝ) :
     G.fukushimaDual μ τ =
-      (∑ r : R, G.resourceConjugate r (τ r)) - ∑ h : H, μ h * G.minStrategyDualCost τ h := by
-  rfl
+      (∑ r : R, G.resourceConjugate r (τ r)) -
+        ∑ h : H, μ h * G.minStrategyDualCost τ h := by rfl
 
 /-- Nonnegativity of the resource conjugate `C_r^*(τ_r)` for any dual-feasible `τ`. -/
 theorem resourceConjugate_nonneg (G : CongestionGame R H) {τ : R → ℝ} (hτ : G.IsDualFeasible τ)
@@ -830,7 +835,7 @@ theorem minStrategyDualCost_eq_eqCost_of_isMinOn [Fintype R] [Fintype H] [Decida
   exact G.eq_eqResourceCost_of_fukushimaDual_min_of_pos
     ((G.isEquilibriumLoad_def _ _).mpr ⟨f, hf, rfl⟩) hτ hmin hload_pos
 
-/-- Normalized strategy weights `α^h_s` for Remark 11: equal to
+/-- Normalized strategy weights `α^h_s` for Remark 30: equal to
 `f h s / μ h` when `0 < μ h`, and concentrated on an active strategy in `G.activeStrategies μ h`
 when `μ h = 0`. -/
 noncomputable def strategyNormalizedWeights [Fintype H] [DecidableEq R]
@@ -843,21 +848,20 @@ theorem strategyNormalizedWeights_def [Fintype H] [DecidableEq R]
     (G : CongestionGame R H) (μ : H → ℝ) (f : H → Finset R → ℝ) (h : H) (s : Finset R) :
     G.strategyNormalizedWeights μ f h s =
       if 0 < μ h then f h s / μ h
-      else if s = (G.activeStrategies_nonempty μ h).choose then 1 else 0 := by
-  rfl
+      else if s = (G.activeStrategies_nonempty μ h).choose then 1 else 0 := by rfl
 
 theorem strategyNormalizedWeights_of_pos [Fintype H] [DecidableEq R]
     (G : CongestionGame R H) {μ : H → ℝ} {f : H → Finset R → ℝ} {h : H}
     (hpos : 0 < μ h) (s : Finset R) :
     G.strategyNormalizedWeights μ f h s = f h s / μ h := by
-  rw [strategyNormalizedWeights_def]
+  rw [G.strategyNormalizedWeights_def]
   exact ite_eq_left_iff.mpr fun hnot ↦ False.elim (hnot hpos)
 
 theorem strategyNormalizedWeights_nonneg [Fintype H] [DecidableEq R]
     (G : CongestionGame R H) {μ : H → ℝ} {f : H → Finset R → ℝ}
     (hf : G.IsFeasibleFlow μ f) (h : H) (s : Finset R) :
     0 ≤ G.strategyNormalizedWeights μ f h s := by
-  rw [strategyNormalizedWeights_def]
+  rw [G.strategyNormalizedWeights_def]
   split_ifs
   · exact div_nonneg (hf.nonneg h s) (hf.isDemand.nonneg h)
   · exact zero_le_one
@@ -903,7 +907,7 @@ theorem mem_activeStrategies_of_strategyNormalizedWeights_pos [Finite R] [Fintyp
     rw [hch]
     exact (G.activeStrategies_nonempty μ h).choose_spec
 
-/-- Remark 11: convex decomposition of an equilibrium resource load in
+/-- Remark 30: convex decomposition of an equilibrium resource load in
 terms of commodity demands and normalized strategy indicator vectors. -/
 theorem flowLoad_eq_sum_demand_smul_strategyNormalizedWeights [Fintype H] [DecidableEq R]
     (G : CongestionGame R H) {μ : H → ℝ} {f : H → Finset R → ℝ}
@@ -925,7 +929,7 @@ theorem flowLoad_eq_sum_demand_smul_strategyNormalizedWeights [Fintype H] [Decid
     have hf0 : f h s = 0 := le_antisymm ((hf.le_demand h s).trans hμ0.le) (hf.nonneg h s)
     rw [hμ0, zero_mul, hf0]
 
-/-- Remark 11: the concave superdifferential of `τ ↦ Θ_h(τ)` equals
+/-- Remark 30: the concave superdifferential of `τ ↦ Θ_h(τ)` equals
 the convex hull of the indicator vectors `η^s` of strategies `s ∈ S^h` attaining
 `∑_{r ∈ s} τ_r = Θ_h(τ)`. -/
 theorem concaveSuperdifferential_minStrategyDualCost [Fintype R] [DecidableEq R]
@@ -1099,7 +1103,7 @@ theorem sum_strategyNormalizedWeights_mem_concaveSuperdifferential [Fintype R] [
   rw [← hlhs, ← hrhs]
   exact hsum_le
 
-/-- Remark 11: every Wardrop equilibrium load `x̂ = G.flowLoad f` decomposes
+/-- Remark 30: every Wardrop equilibrium load `x̂ = G.flowLoad f` decomposes
 as `∑_{h ∈ H} μ^h g^h` with each `g^h ∈ ∂Θ_h(G.eqResourceCost μ)`. -/
 theorem flowLoad_mem_sum_smul_concaveSuperdifferential [Fintype R] [Fintype H] [DecidableEq R]
     (G : CongestionGame R H) {μ : H → ℝ} {f : H → Finset R → ℝ}
@@ -1153,7 +1157,7 @@ theorem mem_subdifferential_sumResourceConjugate_of_nonneg [Fintype R] (G : Cong
   rw [G.resourceConjugate_cost r (hx r)]
   linarith [G.mul_le_resourcePotential_add_resourceConjugate hτ' r (hx r)]
 
-/-- Remark 11: any equilibrium load `x` at demand `μ` belongs to the
+/-- Remark 30: any equilibrium load `x` at demand `μ` belongs to the
 subdifferential `∂Φ^*(τ̂)` at `τ̂ = G.eqResourceCost μ` via `TauCeti.subdifferential`. -/
 theorem flowLoad_mem_subdifferential_sumResourceConjugate [Fintype R] [Fintype H] [DecidableEq R]
     (G : CongestionGame R H) {μ : H → ℝ} {x : R → ℝ} (hx : G.IsEquilibriumLoad μ x) :
@@ -1167,7 +1171,7 @@ theorem flowLoad_mem_subdifferential_sumResourceConjugate [Fintype R] [Fintype H
   rw [heq]
   exact G.mem_subdifferential_sumResourceConjugate_of_nonneg hx.nonneg
 
-/-- Remark 11: on the dual-feasible domain `{τ | G.IsDualFeasible τ}`, zero
+/-- Remark 30: on the dual-feasible domain `{τ | G.IsDualFeasible τ}`, zero
 subgradient optimality `0 ∈ ∂Ψ(τ)` for the Fukushima dual `Ψ` via `TauCeti.subdifferential` is
 equivalent to minimizing `G.fukushimaDual μ` over dual-feasible vectors. -/
 theorem zero_mem_subdifferential_fukushimaDual_iff_isMinOn [Fintype R] [Fintype H]
@@ -1176,10 +1180,13 @@ theorem zero_mem_subdifferential_fukushimaDual_iff_isMinOn [Fintype R] [Fintype 
       (fun τ' ↦ if G.IsDualFeasible τ' then ((G.fukushimaDual μ τ' : ℝ) : EReal) else ⊤) τ ↔
       IsMinOn (G.fukushimaDual μ) {τ' : R → ℝ | G.IsDualFeasible τ'} τ := by
   rw [mem_subdifferential_if_iff (B := strategyDualPairing R) hτ]
+  change (∀ τ', G.IsDualFeasible τ' →
+      G.fukushimaDual μ τ + strategyDualPairing R (τ' - τ) 0 ≤ G.fukushimaDual μ τ') ↔
+    IsMinOn (G.fukushimaDual μ) {τ' : R → ℝ | G.IsDualFeasible τ'} τ
   refine forall₂_congr fun τ' _ ↦ ?_
   simp [strategyDualPairing_apply]
 
-/-- Remark 11: combining `x̂ ∈ ∂Φ^*(τ̂)` and `x̂ ∈ ∂(∑_h μ^h Θ_h)(τ̂)` yields
+/-- Remark 30: combining `x̂ ∈ ∂Φ^*(τ̂)` and `x̂ ∈ ∂(∑_h μ^h Θ_h)(τ̂)` yields
 the first-order Fukushima dual optimality condition `0 ∈ ∂Ψ(τ̂)` via `TauCeti.subdifferential`. -/
 theorem zero_mem_subdifferential_fukushimaDual [Fintype R] [Fintype H] [DecidableEq R]
     (G : CongestionGame R H) {μ : H → ℝ} (hμ : IsDemand μ) :
@@ -1416,5 +1423,10 @@ theorem fiskGame_socialCost_paradox :
   · refine fin3_all ?_ ?_ ?_ <;> norm_num
   · rw [Fin.sum_univ_three, Fin.sum_univ_three]; norm_num
   · rw [fiskGame_socialCost_demand1, fiskGame_socialCost_demand2]; norm_num
+
+attribute [nolint defsWithUnderscore] strategyIndicator strategyDualPairing concaveSuperdifferential
+  CongestionGame.IsDualFeasible CongestionGame.resourceConjugate
+  CongestionGame.minStrategyDualCost CongestionGame.fukushimaDual
+  CongestionGame.strategyNormalizedWeights
 
 end Papers.arxiv_2308_00434

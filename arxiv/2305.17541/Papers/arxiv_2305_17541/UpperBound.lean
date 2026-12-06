@@ -18,12 +18,12 @@ import TauCeti.Order.Chain
 /-!
 # The Upper Bound and Sharpness Under Sparsity
 
-This module formalizes Theorem 3 (`\label{UB}`) from Section 6 (The Upper Bound) and the
+This module formalizes Theorem 3 from Section 6 (The Upper Bound) and the
 two-sided Abstract cardinality bounds of Todd Bichoupan, *"Minimal Posets with Prescribed Maximal
 Chain Cardinalities"* (`arXiv:2305.17541v1`):
 
 1. **Small-cardinality bound (`S.card ≤ 3`) and two-sided Abstract bounds**:
-   combining Theorem 1 (`\label{LB}`) with `n - 1 = Nat.clog 2 n` for `1 ≤ n ≤ 3` yields
+   combining Theorem 1 with `n - 1 = Nat.clog 2 n` for `1 ≤ n ≤ 3` yields
    `sup_add_clog_card_maxChainCardMultiset_le` and `sup_add_card_sub_one_le_of_card_le_three`,
    while combining Theorem 1 with `TrivialUpperPoset S` yields the general two-sided bounds
    `S.sup + Nat.clog 2 S.card ≤ Fintype.card P ≤ S.sup + S.card - 1` for every minimal-cardinality
@@ -34,7 +34,7 @@ Chain Cardinalities"* (`arXiv:2305.17541v1`):
    non-spine label lies in `outMinLabels M t ∪ inMaxLabels M t` (`nonSpineLabels_subset_union`),
    which combined with `chainLabel_injOn_erase` and `combined_label_card_le` from
    `UpperBoundLabels` yields the contradiction `n - 1 ≤ |L_O ∪ L_I| ≤ |X| ≤ n - 2`.
-3. **Main upper bound and sharpness (`\label{UB}`)**:
+3. **Main upper bound and sharpness (Theorem 3)**:
    `sup_add_card_sub_one_le_of_sparse`, `isMinCardPosetFor_trivialUpperPoset_of_sparse`, and the
    concrete `n = 4` joint non-vacuity witness `figSparseUBMultiset := {1, 6, 9, 10}` realized by
    `TrivialUpperPoset figSparseUBMultiset` of cardinality `13 = 10 + 4 - 1`.
@@ -56,7 +56,7 @@ Chain Cardinalities"* (`arXiv:2305.17541v1`):
 
 - `arXiv:2305.17541v1`, Abstract (`main.tex:26`):
   `IsMinCardPosetFor.card_le_sup_add_card_sub_one`, `IsMinCardPosetFor.bounds`.
-- `arXiv:2305.17541v1`, Section 6 (The Upper Bound), Theorem 3 (`\label{UB}`):
+- `arXiv:2305.17541v1`, Section 6 (The Upper Bound), Theorem 3:
   `sup_add_card_sub_one_le_of_sparse`, `isMinCardPosetFor_trivialUpperPoset_of_sparse`.
 -/
 
@@ -472,11 +472,11 @@ private theorem nonSpineLabels_subset_union {P : Type*} [PartialOrder P] [Fintyp
 
 end UpperBoundProof
 
-/-! ### Section 6 Theorem 3 (`\label{UB}`) and Non-Vacuity Witness -/
+/-! ### Section 6 Theorem 3 and Non-Vacuity Witness -/
 
 section MainTheorems
 
-/-- **Theorem 3 (`\label{UB}`)** of Bichoupan (`arXiv:2305.17541v1`):
+/-- **Theorem 3** of Bichoupan (`arXiv:2305.17541v1`):
 for any nonempty finite multiset `S` of positive integers having no repeated elements (`S.Nodup`)
 and satisfying the sparsity condition `(S.sup - a) ≥ (S.sup - b) + (S.sup - c) + S.card - 3`
 for all `a, b, c ∈ S` with `a < b < c`, every finite partial order `P` with
@@ -523,7 +523,7 @@ theorem sup_add_card_sub_one_le_of_sparse {S : Multiset ℕ} (hS : S ≠ 0)
     rw [hP] at hXcard her_card
     omega
 
-/-- Under the hypotheses of Theorem 3 (`\label{UB}`), `TrivialUpperPoset S` is a
+/-- Under the hypotheses of Theorem 3, `TrivialUpperPoset S` is a
 minimal-cardinality poset realizing `S`. -/
 theorem isMinCardPosetFor_trivialUpperPoset_of_sparse {S : Multiset ℕ} (hS : S ≠ 0)
     (hpos : ∀ x ∈ S, 0 < x) (hNodup : S.Nodup)
@@ -535,7 +535,8 @@ theorem isMinCardPosetFor_trivialUpperPoset_of_sparse {S : Multiset ℕ} (hS : S
   exact sup_add_card_sub_one_le_of_sparse hS hpos hNodup hSparse Q hQ
 
 /-- Concrete `n = 4` joint non-vacuity multiset `{1, 6, 9, 10}` satisfying all hypotheses of
-Theorem 3 (`\label{UB}`). -/
+Theorem 3. -/
+@[nolint defsWithUnderscore]
 def figSparseUBMultiset : Multiset ℕ := {1, 6, 9, 10}
 
 /-- Definitional unfolding of `figSparseUBMultiset`. -/
@@ -548,7 +549,7 @@ theorem card_trivialUpperPoset_figSparseUB :
   rw [card_trivialUpperPoset (by decide)]
   decide
 
-/-- Concrete `n = 4` joint non-vacuity witness for Theorem 3 (`\label{UB}`):
+/-- Concrete `n = 4` joint non-vacuity witness for Theorem 3:
 `TrivialUpperPoset {1, 6, 9, 10}` is a minimal-cardinality poset realizing `{1, 6, 9, 10}`
 with cardinality `13 = 10 + 4 - 1`. -/
 theorem isMinCardPosetFor_trivialUpperPoset_figSparseUB :

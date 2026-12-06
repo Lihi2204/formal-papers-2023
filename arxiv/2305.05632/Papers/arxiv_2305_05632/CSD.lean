@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Benedek Kovács, Zoltán Lóránt Nagy,
-   "Avoiding intersections of given size in finite affine spaces AG(n,2)", arXiv:2305.05632,
+   "Avoiding intersections of given size in finite affine spaces AG(n,2)", arXiv:2305.05632v3,
    https://arxiv.org/abs/2305.05632, DOI: https://doi.org/10.1016/j.jcta.2024.105959. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -20,7 +20,7 @@ import Mathlib.Tactic.Ring
 # Canonical Signed-Digit Representations and Subadditivity
 
 This module formalizes the binary digit-sum and canonical signed-digit (CSD / non-adjacent form)
-core used in `arXiv:2305.05632` under standard Lean axioms: signed-digit lists, canonical
+core used in `arXiv:2305.05632v3` under standard Lean axioms: signed-digit lists, canonical
 representations `intToCSD`, the CSD weight `csdWeight` ($s_2^*$), right-to-left binary run
 replacement, uniqueness, the nonzero block bijection, weight minimality, and subadditivity over
 finite sums.
@@ -40,11 +40,11 @@ finite sums.
 
 ## Source correspondence
 
-* `bin_sum` (`main.tex`, lines 393–394): `popcount_sum_le`.
-* `CSD_properties` (`main.tex`, lines 418–426):
+* Lemma 3.5 (`bin_sum`, `main.tex`, lines 400–401): `popcount_sum_le`.
+* Proposition 3.7 (`CSD_properties`, `main.tex`, lines 425–433):
   `natToCSDViaRuns_eq_intToCSD`, `isCSD_intToCSD`, `evalSignedDigits_intToCSD`, `isCSD_unique`,
   `csdBlockEquiv`, `csdWeight_le_signedWeight`.
-* `CSDbin_sum` (`main.tex`, lines 430–431): `csdWeight_add_le`,
+* Lemma 3.8 (`CSDbin_sum`, `main.tex`, lines 452–453): `csdWeight_add_le`,
   `csdWeight_sum_le`.
 
 ## Formalization Notes

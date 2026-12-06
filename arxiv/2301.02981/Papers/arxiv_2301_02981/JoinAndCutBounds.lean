@@ -51,31 +51,33 @@ toughness lower bounds together with their equality-case structural extractions 
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2301.02981v1`):
-- Section 1, Theorem 1.2 (`\label{thm:toughness}`, Equations `\eqref{equ:1-1}` and
-  `\eqref{equ:1-2}`, lines 137–146): `toughness_ge_gu_haemers_first`,
+- Section 1, Theorem 1.2 (Equations (1) and (2), lines 137–146): `toughness_ge_gu_haemers_first`,
   `realToughness_ge_gu_haemers_first`, `toughness_ge_gu_haemers_second`,
   `realToughness_ge_gu_haemers_second`.
-- Section 2, Fiedler's bound (line 226) and Lemma 2.6 (`\label{lem:AlgebraicConnectivity}`,
-  lines 228–230): `algebraicConnectivity_le_of_vertexConnectivity_eq`, `joinInduceComplIso`,
+- Section 2, Fiedler's bound (line 226) and Lemma 2.6 (lines 228–230):
+  `algebraicConnectivity_le_of_vertexConnectivity_eq`, `joinInduceComplIso`,
   `kmns_join_of_algebraicConnectivity_eq_vertexConnectivity`,
   `kmns_exists_join_of_algebraicConnectivity_eq_vertexConnectivity`,
   `kmns_algebraicConnectivity_and_vertexConnectivity_of_join`.
-- Section 2, Lemma 2.8 (`\label{lem:DisjointSets}`, lines 236–242): `disjoint_cut_card_bounds`,
+- Section 2, Lemma 2.8 (lines 236–242): `disjoint_cut_card_bounds`,
   `disjoint_cut_card_eq_first_imp_card_eq`, `disjoint_cut_card_eq_second_imp_card_eq`.
-- Section 3, Proof of Theorem 1.3 (`\label{thm:Main2}`, lines 375–396):
+- Section 3, Proof of Theorem 1.3 (lines 375–396):
   `exists_component_bipartition_ge_half_of_card_compl_gt`, `eq_gu_haemers_first_imp`,
   `eq_gu_haemers_second_imp_compl_card_eq_compCount`, `eq_gu_haemers_second_imp`.
 
 ## Formalization notes
 
-- **Section 2, Lemma 2.8 (`\label{lem:DisjointSets}`, lines 236–242 of `arXiv:2301.02981v1`)**:
+- **Section 2, Lemma 2.8 (lines 236–242 of `arXiv:2301.02981v1`)**:
   omits the separation hypothesis $e_{X, Y} = 0$ (`G.interedges X Y = ∅`) requiring that no edges
   of $G$ cross between $X$ and $Y$ (which holds in Section 3, line 381, where $X$ and $Y$ partition
-  the connected components of $G - S$). Without `G.interedges X Y = ∅`, both inequalities fail on
-  connected non-complete graphs (`disjointSets_literal_counterexample` and
+  the connected components of $G - S$) as well as connectedness `G.Connected` (without which, even
+  when `G.interedges X Y = ∅`, the first bound fails on edgeless graphs and the second bound's
+  $|X| = |Y|$ equality implication fails on disconnected graphs with $\mu_{n-1}^G = 0$). Without
+  `G.interedges X Y = ∅`, both inequalities fail on connected non-complete graphs
+  (`disjointSets_literal_counterexample` and
   `not_disjoint_cut_card_bounds_without_interedges_empty`); `disjoint_cut_card_bounds` proves the
   repaired statement.
-- **Section 1, Theorem 1.2 (`\eqref{equ:1-2}`, lines 143–145 of `arXiv:2301.02981v1`)**: omits
+- **Section 1, Theorem 1.2 (Equation (2), lines 143–145 of `arXiv:2301.02981v1`)**: omits
   $G \not\cong K_n$ (`G ≠ ⊤`); on complete graphs $K_n$ ($n \ge 2$), $\mu_1^{K_n} = \mu_{n-1}^{K_n}
   = n$ so $\mu_1^G - \mu_{n-1}^G = 0$. `realToughness_ge_gu_haemers_second` and
   `toughness_ge_gu_haemers_second` prove the bound for all non-complete connected graphs.
@@ -194,6 +196,7 @@ theorem vertexConnectivity_le_minDegree {V : Type*} [Fintype V] {G : SimpleGraph
 
 /-- Canonical graph isomorphism `G ≃g (G.induce S).join (G.induce Sᶜ)` when every vertex in
 `S` is adjacent in `G` to every vertex outside `S`. -/
+@[nolint defsWithUnderscore]
 noncomputable def joinInduceComplIso {V : Type*} {G : SimpleGraph V} {S : Finset V}
     (hadj : ∀ s ∈ S, ∀ u ∉ S, G.Adj s u) :
     G ≃g (G.induce (S : Set V)).join (G.induce ((S : Set V)ᶜ)) :=
@@ -485,14 +488,14 @@ theorem kmns_exists_join_of_algebraicConnectivity_eq_vertexConnectivity {V : Typ
     have hnat : S.card + (Fintype.card V - S.card) = Fintype.card V := by omega
     exact_mod_cast hnat
   have hmax_G : G.maxLapEigenvalue = (Fintype.card V : ℝ) := by
-    have heig := SimpleGraph.Iso.lapMatrixEigenvalues_eq e
+    have heig := Iso.lapMatrixEigenvalues_eq e
     have : Nonempty V := hconn.nonempty
     have : Nonempty (↑(S : Set V) ⊕ ↑((S : Set V)ᶜ)) := ⟨Sum.inl ‹Nonempty ↑(S : Set V)›.some⟩
     rw [J.maxLapEigenvalue_def] at hmax_join
     rw [G.maxLapEigenvalue_def]
     simp only [Fintype.card_pos, ↓reduceDIte] at hmax_join ⊢
     have h0 := congr_fun heig ⟨0, Fintype.card_pos⟩
-    rw [G.lapMatrixEigenvalues_def, J.lapMatrixEigenvalues_def] at h0
+    rw [lapMatrixEigenvalues_def, lapMatrixEigenvalues_def] at h0
     exact h0.trans hmax_join
   exact ⟨hκ1, hκ2, hmax_G, S, hS, hScard, hadj, ⟨e⟩, hind⟩
 

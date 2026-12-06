@@ -20,16 +20,16 @@ import TauCeti.Analysis.Matrix.PosDef
 # Infinite-Data Strict Feasibility and Convergence of Data-Driven Moment SDPs
 
 This module formalizes Sections 4.2–4.4 (`ss:analysis-feasibility`, `ss:analysis-convergence`, and
-`ss:conv-failure`) of Bramburger and Fantuzzi (`arXiv:2308.15318`), establishing almost-sure strict
-feasibility and infinite-data convergence of `MeasureSDPData` to `MeasureSDPExtended` as the
-sample size `m → ∞`:
+`ss:conv-failure`) of Bramburger and Fantuzzi (`arXiv:2308.15318v2`), establishing almost-sure
+strict feasibility and infinite-data convergence of `MeasureSDPData` to `MeasureSDPExtended` as
+the sample size `m → ∞`:
 
 1. **Almost-sure strict feasibility (Proposition 4.1)**: construction of strictly feasible points
    `y^m = (1 - B_m† B_m) ȳ + B_m† c` for all sufficiently large `m` almost surely.
 2. **Infinite-data convergence of optimal solutions (Theorem 4.3)**: compactness of the
    Archimedean moment LMI set `isCompact_momentLmiSet` and almost-sure subsequence convergence of
    `MeasureSDPData` optimizers to `MeasureSDPExtended` optimizers.
-3. **Failure counterexample without strict feasibility (Section 4.4, Eq. (22)–(23))**:
+3. **Failure counterexample without strict feasibility (Section 4.4, Eq. (4.10)–(4.11))**:
    for `f(x) = 2x - x²` on `[0, 1]` at `(k, l) = (1, 2)`, `(1, 1)` minimizes `-y₁` on the exact
    feasible set, whereas every perturbation `α y₁ - β y₂ = 0` with `β > 0` and `α / β > 1`
    collapses the feasible set to `{(0, 0)}`.
@@ -219,6 +219,26 @@ theorem ae_eventually_exists_measureSDPDataStrictlyFeasible {n d J : ℕ}
   obtain ⟨m₀, hm₀⟩ := eventually_atTop.mp hev_sfeas
   exact ⟨m₀, fun m hm ↦ ⟨_, hm₀ m hm⟩⟩
 
+/-- Sharpness of `hσ`: if any defining polynomial `S.sigma j` vanishes identically, then
+`localizingMomentMatrix S l y j.succ = 0`, so `MeasureSDPDataStrictlyFeasible` is empty. -/
+theorem not_measureSDPDataStrictlyFeasible_of_sigma_eq_zero {n d J k l m : ℕ}
+    {S : SemialgebraicArchimedeanData n d J} {j : Fin J} (hσ0 : S.sigma j = 0)
+    (x z : Fin m → Fin n → ℝ) (y : BoundedDegreeIndex (Fin n) l → ℝ) :
+    ¬ MeasureSDPDataStrictlyFeasible S k l m x z y := by
+  intro hy
+  have hpd := (measureSDPDataStrictlyFeasible_iff.mp hy).2.2 j.succ
+  have hzero : localizingMomentMatrix S l y j.succ = 0 := by
+    ext α β
+    simp [localizingMomentMatrix_apply, S.sigmaExt_succ, hσ0]
+  rw [hzero] at hpd
+  let e : BoundedDegreeIndex (Fin n) ((l - (S.sigmaExt j.succ).totalDegree) / 2) → ℝ :=
+    Pi.single ⟨0, Nat.zero_le _⟩ 1
+  have he : e ≠ 0 := fun h ↦ by
+    have := congrFun h ⟨0, Nat.zero_le _⟩
+    simp [e] at this
+  have hlt := hpd.dotProduct_mulVec_pos he
+  simp only [star_trivial, Matrix.zero_mulVec, dotProduct_zero, lt_self_iff_false] at hlt
+
 end StrictFeasibility
 
 /-! ### Infinite-data convergence of optimal solutions (Theorem 4.3) -/
@@ -226,6 +246,7 @@ end StrictFeasibility
 section InfiniteDataConvergence
 
 /-- The Archimedean moment LMI set `{y ∈ ℝ^{ℓ_x} | y₀ = 1 ∧ ∀ j, M(σⱼ y) ⪰ 0}`. -/
+@[nolint defsWithUnderscore]
 def momentLmiSet {n d J : ℕ} (S : SemialgebraicArchimedeanData n d J) (l : ℕ) :
     Set (BoundedDegreeIndex (Fin n) l → ℝ) :=
   {y | y ⟨0, Nat.zero_le _⟩ = 1 ∧
@@ -235,8 +256,8 @@ def momentLmiSet {n d J : ℕ} (S : SemialgebraicArchimedeanData n d J) (l : ℕ
 theorem momentLmiSet_def {n d J : ℕ} (S : SemialgebraicArchimedeanData n d J) (l : ℕ) :
     momentLmiSet S l =
       {y | y ⟨0, Nat.zero_le _⟩ = 1 ∧
-        ∀ j : Fin (J + 1), (localizingMomentMatrix S l y j).PosSemidef} := by
-  unfold momentLmiSet; rfl
+        ∀ j : Fin (J + 1), (localizingMomentMatrix S l y j).PosSemidef} :=
+  by rfl
 
 /-- Characterization of membership in `momentLmiSet`. -/
 @[simp, grind =] theorem mem_momentLmiSet_iff {n d J : ℕ}
@@ -461,6 +482,345 @@ theorem isCompact_momentLmiSet {n d J : ℕ} (S : SemialgebraicArchimedeanData n
     nlinarith [abs_nonneg (y β), sq_abs (y β), pow_nonneg (Nat.cast_nonneg (α := ℝ) S.R) β.1.degree]
   exact IsCompact.of_isClosed_subset (isCompact_univ_pi fun _ ↦ isCompact_Icc) hclosed hsub
 
+/-- Sharpness of `hl_even`: when `l = 3` (odd), even on `[-1, 1]` with the ball polynomial
+`σ₀(x) = 1 - x₀²`, the degree-3 moment LMI set `momentLmiSet S 3` is unbounded and hence not
+compact. -/
+theorem not_isCompact_momentLmiSet_odd (S : SemialgebraicArchimedeanData 1 2 1)
+    (hσ : S.sigma 0 = (1 : MvPolynomial (Fin 1) ℝ) - X 0 ^ 2) :
+    ¬ IsCompact (momentLmiSet S 3) := by
+  let α₃ : Fin 1 →₀ ℕ := Finsupp.single 0 3
+  have hα₃_deg : α₃.degree = 3 := by simp [α₃]
+  have hα₃ : α₃.degree ≤ 3 := hα₃_deg.le
+  have hα₃_ne : α₃ ≠ 0 := by intro h; simp [h] at hα₃_deg
+  let y : ℝ → BoundedDegreeIndex (Fin 1) 3 → ℝ :=
+    fun t α ↦ if α.1 = 0 then 1 else if α.1 = α₃ then t else 0
+  have hy_mem : ∀ t : ℝ, y t ∈ momentLmiSet S 3 := by
+    intro t
+    refine mem_momentLmiSet_iff.mpr ⟨by simp [y], fun j ↦ ?_⟩
+    cases j using Fin.cases with
+    | zero =>
+      have hhalf0 : (3 - (S.sigmaExt 0).totalDegree) / 2 = 1 := by simp [S.sigmaExt_zero]
+      refine Matrix.PosSemidef.of_dotProduct_mulVec_nonneg
+        (by rw [localizingMomentMatrix_def]; exact momentMatrix_isHermitian _ _) fun v ↦ ?_
+      rw [star_trivial]
+      have hentry : ∀ u w : BoundedDegreeIndex (Fin 1) ((3 - (S.sigmaExt 0).totalDegree) / 2),
+          localizingMomentMatrix S 3 (y t) 0 u w =
+            if u.1 = 0 ∧ w.1 = 0 then 1 else 0 := by
+        intro u w
+        have hu : u.1.degree ≤ 1 := u.2.trans_eq hhalf0
+        have hw : w.1.degree ≤ 1 := w.2.trans_eq hhalf0
+        have huw : (u.1 + w.1).degree ≤ 3 := by
+          rw [map_add Finsupp.degree]; omega
+        have hne3 : u.1 + w.1 ≠ α₃ := by
+          intro h
+          have hd := congrArg Finsupp.degree h
+          rw [map_add Finsupp.degree, hα₃_deg] at hd; omega
+        have harg : S.sigmaExt 0 * monomial (u.1 + w.1) (1 : ℝ) = monomial (u.1 + w.1) 1 :=
+          (congrArg (· * monomial (u.1 + w.1) (1 : ℝ)) S.sigmaExt_zero).trans (one_mul _)
+        rw [localizingMomentMatrix_apply, harg,
+          truncatedRieszFunctional_monomial_of_le _ huw, one_mul]
+        by_cases h0 : u.1 + w.1 = 0
+        · have hu0 : u.1 = 0 := (add_eq_zero.mp h0).1
+          have hw0 : w.1 = 0 := (add_eq_zero.mp h0).2
+          simp [y, hu0, hw0]
+        · have h' : ¬(u.1 = 0 ∧ w.1 = 0) := by
+            rintro ⟨hu0, hw0⟩
+            exact h0 (by simp [hu0, hw0])
+          simp [y, hne3, h0, h']
+      have hquad :
+          dotProduct v ((localizingMomentMatrix S 3 (y t) 0).mulVec v) =
+            (v ⟨0, Nat.zero_le _⟩) ^ 2 := by
+        simp only [dotProduct, Matrix.mulVec, hentry]
+        rw [Finset.sum_eq_single ⟨0, Nat.zero_le _⟩]
+        · simp only [true_and, ite_mul, one_mul, zero_mul]
+          rw [Finset.sum_eq_single ⟨0, Nat.zero_le _⟩]
+          · simp [sq]
+          · intro w _ hw
+            have hw0 : w.1 ≠ 0 := fun h ↦ hw (Subtype.ext h)
+            simp [hw0]
+          · intro hmem; exact False.elim (hmem (Finset.mem_univ _))
+        · intro u _ hu
+          have hu0 : u.1 ≠ 0 := fun h ↦ hu (Subtype.ext h)
+          simp [hu0]
+        · intro hmem; exact False.elim (hmem (Finset.mem_univ _))
+      rw [hquad]; exact sq_nonneg _
+    | succ i =>
+      obtain rfl : i = 0 := Fin.eq_zero i
+      have hdeg1 : (S.sigmaExt (Fin.succ 0)).totalDegree = 2 := by
+        rw [S.sigmaExt_succ, hσ]
+        refine le_antisymm ?_ ?_
+        · refine (totalDegree_sub _ _).trans (max_le (by simp) ?_)
+          exact (totalDegree_pow _ _).trans (by simp [totalDegree_X])
+        · have hcoeff :
+              ((1 : MvPolynomial (Fin 1) ℝ) - X 0 ^ 2).coeff (Finsupp.single 0 2) ≠ 0 := by
+            rw [coeff_sub, coeff_one, X_pow_eq_monomial, coeff_monomial]
+            have hne : (0 : Fin 1 →₀ ℕ) ≠ Finsupp.single 0 2 := by
+              intro h; have := congrArg Finsupp.degree h; simp at this
+            simp [hne]
+          simpa using le_totalDegree (mem_support_iff.mpr hcoeff)
+      have hhalf1 : (3 - (S.sigmaExt (Fin.succ 0)).totalDegree) / 2 = 0 := by omega
+      refine Matrix.PosSemidef.of_dotProduct_mulVec_nonneg
+        (by rw [localizingMomentMatrix_def]; exact momentMatrix_isHermitian _ _) fun v ↦ ?_
+      rw [star_trivial]
+      have hentry : ∀ u w : BoundedDegreeIndex (Fin 1)
+          ((3 - (S.sigmaExt (Fin.succ 0)).totalDegree) / 2),
+          localizingMomentMatrix S 3 (y t) (Fin.succ 0) u w = 1 := by
+        intro u w
+        have hu0 : u.1 = 0 :=
+          (Finsupp.degree_eq_zero_iff u.1).mp (Nat.le_zero.mp (u.2.trans_eq hhalf1))
+        have hw0 : w.1 = 0 :=
+          (Finsupp.degree_eq_zero_iff w.1).mp (Nat.le_zero.mp (w.2.trans_eq hhalf1))
+        have h1 : (1 : MvPolynomial (Fin 1) ℝ) = monomial 0 1 := by simp
+        have h2 : X (0 : Fin 1) ^ 2 = monomial (Finsupp.single 0 2) (1 : ℝ) :=
+          X_pow_eq_monomial
+        have hdeg0 : (0 : Fin 1 →₀ ℕ).degree ≤ 3 := by simp
+        have hdeg2 : (Finsupp.single (0 : Fin 1) 2).degree ≤ 3 := by simp
+        rw [localizingMomentMatrix_apply, hu0, hw0, add_zero, monomial_zero', map_one, mul_one,
+          S.sigmaExt_succ, hσ, map_sub]
+        nth_rw 1 [h1]
+        rw [h2, truncatedRieszFunctional_monomial_of_le _ hdeg0,
+          truncatedRieszFunctional_monomial_of_le _ hdeg2, one_mul, one_mul]
+        have hne0 : Finsupp.single (0 : Fin 1) 2 ≠ 0 := by simp
+        have hne3' : Finsupp.single (0 : Fin 1) 2 ≠ α₃ := by
+          intro h; have := congrArg Finsupp.degree h; rw [hα₃_deg] at this; simp at this
+        simp [y, hne0, hne3']
+      have huniq : ∀ u : BoundedDegreeIndex (Fin 1)
+          ((3 - (S.sigmaExt (Fin.succ 0)).totalDegree) / 2), u = ⟨0, Nat.zero_le _⟩ := by
+        intro u
+        exact Subtype.ext
+          ((Finsupp.degree_eq_zero_iff u.1).mp (Nat.le_zero.mp (u.2.trans_eq hhalf1)))
+      have hquad :
+          dotProduct v ((localizingMomentMatrix S 3 (y t) (Fin.succ 0)).mulVec v) =
+            (v ⟨0, Nat.zero_le _⟩) ^ 2 := by
+        simp only [dotProduct, Matrix.mulVec, hentry]
+        rw [Finset.sum_eq_single ⟨0, Nat.zero_le _⟩, Finset.sum_eq_single ⟨0, Nat.zero_le _⟩]
+        · ring
+        · intro w _ hw; exact False.elim (hw (huniq w))
+        · intro hmem; exact False.elim (hmem (Finset.mem_univ _))
+        · intro u _ hu; exact False.elim (hu (huniq u))
+        · intro hmem; exact False.elim (hmem (Finset.mem_univ _))
+      rw [hquad]; exact sq_nonneg _
+  intro hcomp
+  obtain ⟨B, hB⟩ := (hcomp.image (continuous_apply ⟨α₃, hα₃⟩)).isBounded.bddAbove
+  have hle : y (B + 1) ⟨α₃, hα₃⟩ ≤ B := hB ⟨y (B + 1), hy_mem (B + 1), rfl⟩
+  simp only [y, hα₃_ne, ↓reduceIte] at hle
+  linarith
+
+/-- One-dimensional Archimedean basic semialgebraic datum for `[-1, 1] ⊆ ℝ¹` defined by linear
+generators `σ₀(x) = 1 - x₀` and `σ₁(x) = 1 + x₀` with radius `R = 1`. Both generators are nonzero
+and satisfy `S.archimedean_mem`, yet `1 - x₀²` does not appear directly in `S.sigma`. -/
+@[nolint defsWithUnderscore]
+noncomputable def intervalLinearDomainData : SemialgebraicArchimedeanData 1 2 2 where
+  sigma := ![(1 : MvPolynomial (Fin 1) ℝ) - X 0, (1 : MvPolynomial (Fin 1) ℝ) + X 0]
+  deg_le j := by
+    fin_cases j
+    · exact (totalDegree_sub _ _).trans (max_le (by simp) (by simp [totalDegree_X]))
+    · exact (totalDegree_add _ _).trans (max_le (by simp) (by simp [totalDegree_X]))
+  R := 1
+  archimedean_mem := by
+    let Sgen : Set (MvPolynomial (Fin 1) ℝ) :=
+      Set.range ![(1 : MvPolynomial (Fin 1) ℝ) - X 0, (1 : MvPolynomial (Fin 1) ℝ) + X 0]
+    have h4 : (4 : MvPolynomial (Fin 1) ℝ) * (C (1 / 2 : ℝ)) ^ 2 = 1 := by
+      rw [← map_pow, show (4 : MvPolynomial (Fin 1) ℝ) = C 4 from rfl, ← map_mul]
+      norm_num
+    have hEq :
+        (((1 : ℕ) : MvPolynomial (Fin 1) ℝ) ^ 2 - ∑ i : Fin 1, X i ^ 2) =
+          ((C (1 / 2 : ℝ) * (1 - X 0)) ^ 2 * (1 + X 0) +
+            (C (1 / 2 : ℝ) * (1 - X 0)) ^ 2 * (1 + X 0)) +
+          ((C (1 / 2 : ℝ) * (1 + X 0)) ^ 2 * (1 - X 0) +
+            (C (1 / 2 : ℝ) * (1 + X 0)) ^ 2 * (1 - X 0)) := by
+      calc (((1 : ℕ) : MvPolynomial (Fin 1) ℝ) ^ 2 - ∑ i : Fin 1, X i ^ 2)
+          = (1 : MvPolynomial (Fin 1) ℝ) - X 0 ^ 2 := by simp [Finset.univ_unique]
+        _ = (4 * (C (1 / 2 : ℝ)) ^ 2) * (1 - X 0 ^ 2) := by rw [h4, one_mul]
+        _ = ((C (1 / 2 : ℝ) * (1 - X 0)) ^ 2 * (1 + X 0) +
+              (C (1 / 2 : ℝ) * (1 - X 0)) ^ 2 * (1 + X 0)) +
+            ((C (1 / 2 : ℝ) * (1 + X 0)) ^ 2 * (1 - X 0) +
+              (C (1 / 2 : ℝ) * (1 + X 0)) ^ 2 * (1 - X 0)) := by ring
+    have h0 : (1 : MvPolynomial (Fin 1) ℝ) - X 0 ∈ Sgen := ⟨0, rfl⟩
+    have h1 : (1 : MvPolynomial (Fin 1) ℝ) + X 0 ∈ Sgen := ⟨1, rfl⟩
+    have hqm := AddSubmonoid.isQuadraticModule_quadraticModuleClosure Sgen
+    have ha : (C (1 / 2 : ℝ) * (1 - X 0)) ^ 2 * (1 + X 0) ∈
+        AddSubmonoid.quadraticModuleClosure Sgen :=
+      hqm.2 _ (AddSubmonoid.subset_quadraticModuleClosure _ h1)
+    have hb : (C (1 / 2 : ℝ) * (1 + X 0)) ^ 2 * (1 - X 0) ∈
+        AddSubmonoid.quadraticModuleClosure Sgen :=
+      hqm.2 _ (AddSubmonoid.subset_quadraticModuleClosure _ h0)
+    rw [hEq]
+    exact add_mem (add_mem ha ha) (add_mem hb hb)
+
+/-- Both defining polynomials of `intervalLinearDomainData` are nonzero. -/
+theorem intervalLinearDomainData_sigma_ne_zero (j : Fin 2) :
+    intervalLinearDomainData.sigma j ≠ 0 := by
+  intro h
+  have hval := congrArg (eval (fun _ ↦ (0 : ℝ))) h
+  fin_cases j
+  · change eval (fun _ ↦ (0 : ℝ)) ((1 : MvPolynomial (Fin 1) ℝ) - X 0) = 0 at hval
+    simp at hval
+  · change eval (fun _ ↦ (0 : ℝ)) ((1 : MvPolynomial (Fin 1) ℝ) + X 0) = 0 at hval
+    simp at hval
+
+/-- Sharpness of `hball`: even when `l = 2` is even, every `S.sigma j` is nonzero, and `S` is
+Archimedean (`S.archimedean_mem` holds at higher quadratic-module degree), `momentLmiSet S 2` can
+be unbounded (hence not compact) when the ball polynomial `R² - ∑ᵢ Xᵢ²` is omitted from
+`S.sigma`. -/
+theorem not_isCompact_momentLmiSet_without_ball :
+    ¬ IsCompact (momentLmiSet intervalLinearDomainData 2) := by
+  let α₂ : Fin 1 →₀ ℕ := Finsupp.single 0 2
+  have hα₂_deg : α₂.degree = 2 := by simp [α₂]
+  have hα₂ : α₂.degree ≤ 2 := hα₂_deg.le
+  have hα₂_ne : α₂ ≠ 0 := by intro h; simp [h] at hα₂_deg
+  let y : ℝ → BoundedDegreeIndex (Fin 1) 2 → ℝ :=
+    fun t α ↦ if α.1 = 0 then 1 else if α.1 = α₂ then t else 0
+  have hy_mem : ∀ t : ℝ, 0 ≤ t → y t ∈ momentLmiSet intervalLinearDomainData 2 := by
+    intro t ht
+    refine mem_momentLmiSet_iff.mpr ⟨by simp [y], fun j ↦ ?_⟩
+    cases j using Fin.cases with
+    | zero =>
+      have hhalf0 : (2 - (intervalLinearDomainData.sigmaExt 0).totalDegree) / 2 = 1 := by
+        simp [SemialgebraicArchimedeanData.sigmaExt_zero]
+      refine Matrix.PosSemidef.of_dotProduct_mulVec_nonneg
+        (by rw [localizingMomentMatrix_def]; exact momentMatrix_isHermitian _ _) fun v ↦ ?_
+      rw [star_trivial]
+      let u0 : BoundedDegreeIndex (Fin 1)
+          ((2 - (intervalLinearDomainData.sigmaExt 0).totalDegree) / 2) := ⟨0, Nat.zero_le _⟩
+      let u1 : BoundedDegreeIndex (Fin 1)
+          ((2 - (intervalLinearDomainData.sigmaExt 0).totalDegree) / 2) :=
+        ⟨Finsupp.single 0 1, by simp⟩
+      have hne01 : u0 ≠ u1 := by
+        intro h
+        have := congrArg (fun x ↦ x.1 0) h
+        simp [u0, u1] at this
+      have hpart : ∀ u : BoundedDegreeIndex (Fin 1)
+          ((2 - (intervalLinearDomainData.sigmaExt 0).totalDegree) / 2),
+          u = u0 ∨ u = u1 := by
+        intro u
+        have hu : u.1.degree ≤ 1 := u.2.trans_eq hhalf0
+        have hu0 : u.1 0 ≤ 1 := by
+          have : u.1 0 ≤ u.1.degree := by
+            rw [Finsupp.degree_eq_sum]
+            exact Finset.single_le_sum (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ 0)
+          exact this.trans hu
+        interval_cases h0 : u.1 0
+        · left; exact Subtype.ext (Finsupp.ext fun i ↦ by fin_cases i; simp [u0, h0])
+        · right; exact Subtype.ext (Finsupp.ext fun i ↦ by fin_cases i; simp [u1, h0])
+      have hne10 : Finsupp.single (0 : Fin 1) 1 ≠ 0 := by simp
+      have hne12 : Finsupp.single (0 : Fin 1) 1 ≠ α₂ := by
+        intro h; have := congrArg (fun x ↦ x 0) h; simp [α₂] at this
+      have hentry : ∀ u w : BoundedDegreeIndex (Fin 1)
+          ((2 - (intervalLinearDomainData.sigmaExt 0).totalDegree) / 2),
+          localizingMomentMatrix intervalLinearDomainData 2 (y t) 0 u w =
+            if u = u0 ∧ w = u0 then 1 else if u = u1 ∧ w = u1 then t else 0 := by
+        intro u w
+        have huw : (u.1 + w.1).degree ≤ 2 := by
+          have hu : u.1.degree ≤ 1 := u.2.trans_eq hhalf0
+          have hw : w.1.degree ≤ 1 := w.2.trans_eq hhalf0
+          rw [map_add Finsupp.degree]; omega
+        have harg : intervalLinearDomainData.sigmaExt 0 * monomial (u.1 + w.1) (1 : ℝ) =
+            monomial (u.1 + w.1) 1 :=
+          (congrArg (· * monomial (u.1 + w.1) (1 : ℝ))
+            intervalLinearDomainData.sigmaExt_zero).trans (one_mul _)
+        rw [localizingMomentMatrix_apply, harg,
+          truncatedRieszFunctional_monomial_of_le _ huw, one_mul]
+        simp only [y]
+        rcases hpart u with rfl | rfl <;> rcases hpart w with rfl | rfl
+        · simp [u0]
+        · have hs : u0.1 + u1.1 = Finsupp.single 0 1 := zero_add _
+          simp [hs, hne10, hne12, hne01, hne01.symm]
+        · have hs : u1.1 + u0.1 = Finsupp.single 0 1 := add_zero _
+          simp [hs, hne10, hne12, hne01, hne01.symm]
+        · have heq2 : u1.1 + u1.1 = α₂ := by
+            ext; simp [u1, α₂]
+          simp [heq2, hα₂_ne, hne01.symm]
+      have hsum : ∀ f : BoundedDegreeIndex (Fin 1)
+          ((2 - (intervalLinearDomainData.sigmaExt 0).totalDegree) / 2) → ℝ,
+          (∑ u, f u) = f u0 + f u1 := by
+        intro f
+        have huniv : (Finset.univ : Finset (BoundedDegreeIndex (Fin 1) _)) = {u0, u1} := by
+          ext u
+          simp only [Finset.mem_univ, Finset.mem_insert, Finset.mem_singleton, true_iff]
+          exact hpart u
+        rw [huniv, Finset.sum_pair hne01]
+      have hquad :
+          dotProduct v ((localizingMomentMatrix intervalLinearDomainData 2 (y t) 0).mulVec v) =
+            (v u0) ^ 2 + t * (v u1) ^ 2 := by
+        simp only [dotProduct, Matrix.mulVec, hsum, hentry]
+        simp [hne01, hne01.symm]
+        ring
+      rw [hquad]
+      positivity
+    | succ i =>
+      have hdeg_pos : 1 ≤ (intervalLinearDomainData.sigmaExt i.succ).totalDegree := by
+        rw [SemialgebraicArchimedeanData.sigmaExt_succ]
+        fin_cases i
+        · have hcoeff : (intervalLinearDomainData.sigma 0).coeff (Finsupp.single 0 1) ≠ 0 := by
+            change (lcoeff ℝ (Finsupp.single 0 1)) ((1 : MvPolynomial (Fin 1) ℝ) - X 0) ≠ 0
+            rw [map_sub, lcoeff_apply, coeff_one, lcoeff_apply, coeff_X]
+            simp [eq_comm]
+          simpa using le_totalDegree (mem_support_iff.mpr hcoeff)
+        · have hcoeff : (intervalLinearDomainData.sigma 1).coeff (Finsupp.single 0 1) ≠ 0 := by
+            change (lcoeff ℝ (Finsupp.single 0 1)) ((1 : MvPolynomial (Fin 1) ℝ) + X 0) ≠ 0
+            rw [map_add, lcoeff_apply, coeff_one, lcoeff_apply, coeff_X]
+            simp [eq_comm]
+          simpa using le_totalDegree (mem_support_iff.mpr hcoeff)
+      have hhalfi : (2 - (intervalLinearDomainData.sigmaExt i.succ).totalDegree) / 2 = 0 := by
+        omega
+      refine Matrix.PosSemidef.of_dotProduct_mulVec_nonneg
+        (by rw [localizingMomentMatrix_def]; exact momentMatrix_isHermitian _ _) fun v ↦ ?_
+      rw [star_trivial]
+      have huniq : ∀ u : BoundedDegreeIndex (Fin 1)
+          ((2 - (intervalLinearDomainData.sigmaExt i.succ).totalDegree) / 2),
+          u = ⟨0, Nat.zero_le _⟩ := fun u ↦
+        Subtype.ext ((Finsupp.degree_eq_zero_iff u.1).mp (Nat.le_zero.mp (u.2.trans_eq hhalfi)))
+      have hentry : ∀ u w : BoundedDegreeIndex (Fin 1)
+          ((2 - (intervalLinearDomainData.sigmaExt i.succ).totalDegree) / 2),
+          localizingMomentMatrix intervalLinearDomainData 2 (y t) i.succ u w = 1 := by
+        intro u w
+        have hu0 : u.1 = 0 :=
+          (Finsupp.degree_eq_zero_iff u.1).mp (Nat.le_zero.mp (u.2.trans_eq hhalfi))
+        have hw0 : w.1 = 0 :=
+          (Finsupp.degree_eq_zero_iff w.1).mp (Nat.le_zero.mp (w.2.trans_eq hhalfi))
+        rw [localizingMomentMatrix_apply, hu0, hw0, add_zero, monomial_zero', map_one, mul_one,
+          SemialgebraicArchimedeanData.sigmaExt_succ]
+        have h1 : (1 : MvPolynomial (Fin 1) ℝ) = monomial 0 1 := by simp
+        have hx : X (0 : Fin 1) = monomial (Finsupp.single 0 1) (1 : ℝ) := by
+          rw [← pow_one (X (0 : Fin 1)), X_pow_eq_monomial]
+        have hdeg0 : (0 : Fin 1 →₀ ℕ).degree ≤ 2 := by simp
+        have hdeg1 : (Finsupp.single (0 : Fin 1) 1).degree ≤ 2 := by simp
+        have hne01 : Finsupp.single (0 : Fin 1) 1 ≠ 0 := by simp
+        have hne12 : Finsupp.single (0 : Fin 1) 1 ≠ α₂ := by
+          intro h; have := congrArg Finsupp.degree h; rw [hα₂_deg] at this; simp at this
+        fin_cases i
+        · change truncatedRieszFunctional (y t) ((1 : MvPolynomial (Fin 1) ℝ) - X 0) = 1
+          rw [map_sub]
+          nth_rw 1 [h1]
+          rw [hx, truncatedRieszFunctional_monomial_of_le _ hdeg0,
+            truncatedRieszFunctional_monomial_of_le _ hdeg1, one_mul, one_mul]
+          simp [y, hne01, hne12]
+        · change truncatedRieszFunctional (y t) ((1 : MvPolynomial (Fin 1) ℝ) + X 0) = 1
+          rw [map_add]
+          nth_rw 1 [h1]
+          rw [hx, truncatedRieszFunctional_monomial_of_le _ hdeg0,
+            truncatedRieszFunctional_monomial_of_le _ hdeg1, one_mul, one_mul]
+          simp [y, hne01, hne12]
+      have hquad :
+          dotProduct v
+              ((localizingMomentMatrix intervalLinearDomainData 2 (y t) i.succ).mulVec v) =
+            (v ⟨0, Nat.zero_le _⟩) ^ 2 := by
+        simp only [dotProduct, Matrix.mulVec, hentry]
+        rw [Finset.sum_eq_single ⟨0, Nat.zero_le _⟩, Finset.sum_eq_single ⟨0, Nat.zero_le _⟩]
+        · ring
+        · intro w _ hw; exact False.elim (hw (huniq w))
+        · intro hmem; exact False.elim (hmem (Finset.mem_univ _))
+        · intro u _ hu; exact False.elim (hu (huniq u))
+        · intro hmem; exact False.elim (hmem (Finset.mem_univ _))
+      rw [hquad]; exact sq_nonneg _
+  intro hcomp
+  obtain ⟨B, hB⟩ := (hcomp.image (continuous_apply ⟨α₂, hα₂⟩)).isBounded.bddAbove
+  have hle : y (max B 0 + 1) ⟨α₂, hα₂⟩ ≤ B :=
+    hB ⟨y (max B 0 + 1), hy_mem (max B 0 + 1) (by positivity), rfl⟩
+  simp only [y, hα₂_ne, ↓reduceIte] at hle
+  linarith [le_max_left B 0]
+
 private lemma strictlyFeasible_convexCombo_ext {n d J k l : ℕ}
     {S : SemialgebraicArchimedeanData n d J} {F : PolyMapData n d}
     {yOpt yFeas : BoundedDegreeIndex (Fin n) l → ℝ}
@@ -618,12 +978,13 @@ theorem ae_tendsto_subseq_isMeasureSDPDataOptimal {n d J : ℕ}
 
 end InfiniteDataConvergence
 
-/-! ### Failure counterexample without strict feasibility (Section 4.4, Eq. (22)–(23)) -/
+/-! ### Failure counterexample without strict feasibility (Section 4.4, Eq. (4.10)–(4.11)) -/
 
 section FailureCounterexample
 
 /-- Two-dimensional moment feasible region `{y = (y₁, y₂) ∈ ℝ² | y₁² ≤ y₂ ∧ y₂ ≤ y₁}` for
-`f(x) = 2x - x²` on `[0, 1]` at `(k, l) = (1, 2)` (Section 4.4, Eq. (22)–(23)). -/
+`f(x) = 2x - x²` on `[0, 1]` at `(k, l) = (1, 2)` (Section 4.4, Eq. (4.10)–(4.11)). -/
+@[nolint defsWithUnderscore]
 def failureMomentRegion : Set (ℝ × ℝ) :=
   {y | y.1 ^ 2 ≤ y.2 ∧ y.2 ≤ y.1}
 
@@ -665,7 +1026,7 @@ theorem mem_failureMomentRegion_iff_posSemidef (y : ℝ × ℝ) :
       Matrix.cons_val_zero, Matrix.cons_val_one, ↓reduceIte, one_ne_zero] at hv
     linarith
 
-/-- For the exact invariance constraint `y₁ - y₂ = 0` (Eq. (22)), `(1, 1)` is feasible and
+/-- For the exact invariance constraint `y₁ - y₂ = 0` (Eq. (4.10)), `(1, 1)` is feasible and
 minimizes `-y₁`. -/
 theorem failureMomentRegion_exact_optimal :
     ((1 : ℝ), (1 : ℝ)) ∈ failureMomentRegion ∩ {y : ℝ × ℝ | y.1 - y.2 = 0} ∧
@@ -677,7 +1038,7 @@ theorem failureMomentRegion_exact_optimal :
   nlinarith
 
 /-- For any perturbed linear constraint `α y₁ - β y₂ = 0` with `0 < β` and `1 < α / β`
-(Eq. (23)), the feasible region collapses to the singleton `{(0, 0)}`. -/
+(Eq. (4.11)), the feasible region collapses to the singleton `{(0, 0)}`. -/
 theorem failureMomentRegion_perturbed_eq_singleton {α β : ℝ} (hβ : 0 < β) (hαβ : 1 < α / β) :
     failureMomentRegion ∩ {y : ℝ × ℝ | α * y.1 - β * y.2 = 0} = {((0 : ℝ), (0 : ℝ))} := by
   ext ⟨y₁, y₂⟩
@@ -698,7 +1059,7 @@ theorem failureMomentRegion_perturbed_eq_singleton {α β : ℝ} (hβ : 0 < β) 
     exact ⟨⟨by norm_num, by norm_num⟩, by ring⟩
 
 /-- Consequently, for every perturbation `α y₁ - β y₂ = 0` with `0 < β` and `1 < α / β`, `(0, 0)`
-is the unique feasible and optimal solution of Eq. (23). -/
+is the unique feasible and optimal solution of Eq. (4.11). -/
 theorem failureMomentRegion_perturbed_optimal {α β : ℝ} (hβ : 0 < β) (hαβ : 1 < α / β) :
     ((0 : ℝ), (0 : ℝ)) ∈ failureMomentRegion ∩ {y : ℝ × ℝ | α * y.1 - β * y.2 = 0} ∧
       ∀ y ∈ failureMomentRegion ∩ {y : ℝ × ℝ | α * y.1 - β * y.2 = 0}, -(0 : ℝ) ≤ -y.1 := by

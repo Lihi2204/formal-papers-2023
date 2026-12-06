@@ -134,7 +134,8 @@ theorem CDReducesBool.of_AC0 {A B : Language Bool} (hA : A ∈ AC0) : CDReducesB
   obtain ⟨d, s, hs, hC⟩ := ConstDepth.mem_iff.1 hA
   refine ⟨d, s, fun _ => 0, hs, by fun_prop, fun n => ?_⟩
   obtain ⟨C, hCc, hCd, hCs⟩ := hC n
-  refine ⟨C.mapOp toUnboundedOracle, fun x => ?_, ?_, ?_, oracleArityAtMost_mapOp C 0⟩
+  refine ⟨C.mapOp toUnboundedOracle, fun x => ?_, ?_, ?_, oracleArityAtMost_mapOp C 0,
+    noOracleToOraclePath_mapOp C⟩
   · rw [Circuit.eval_mapOp (I := Unbounded.interpretation)]; exact hCc x
   · rw [Circuit.depth_mapOp]; exact hCd
   · rw [Circuit.size_mapOp]; exact hCs
@@ -534,7 +535,7 @@ theorem CDReduces.of_markedContextWrap {α : Type*}
         (Circuit.pi posBranch)
     let fullC : Circuit unboundedOracleSignature n 1 :=
       Unbounded.binCircuit toUnboundedOracle (.and 2) rfl validC orC
-    refine ⟨fullC, fun x => ?_, ?_, ?_, ?_⟩
+    refine ⟨fullC, fun x => ?_, ?_, ?_, ?_, ?_⟩
     · funext o; rw [Subsingleton.elim o 0, single_apply, Bool.eq_iff_iff]
       simp only [fullC, Unbounded.eval_binCircuit_and, Bool.and_eq_true, Language.slice_eq_true_iff]
       have hvalid : validC.eval (unboundedOracleInterp (encodeLang Eα L)) x 0 = true ↔
@@ -758,9 +759,16 @@ theorem CDReduces.of_markedContextWrap {α : Type*}
         (oracleArityAtMost_oneGate_query _ _
           (Nat.mul_le_mul_right Eα.width (by simp [outLen]; omega)))
         (oracleArityAtMost_mapOp _ _)
+    · refine noOracleToOraclePath_binCircuit (.and 2) rfl (noOracleToOraclePath_mapOp _) ?_
+      refine noOracleToOraclePath_comp_right (oracleFree_mapOp _)
+        (noOracleToOraclePath_pi fun pos => ?_)
+      refine noOracleToOraclePath_binCircuit (.and 2) rfl (noOracleToOraclePath_mapOp _) ?_
+      exact noOracleToOraclePath_comp_left (noOracleToOraclePath_oneGate_query _ _)
+        (oracleFree_mapOp _)
   · refine ⟨Unbounded.constCircuit toUnboundedOracle false, fun x => ?_,
       (Unbounded.depth_constCircuit_le false).trans (by decide),
-      by rw [Unbounded.size_constCircuit]; dsimp only; omega, oracleArityAtMost_mapOp _ _⟩
+      by rw [Unbounded.size_constCircuit]; dsimp only; omega, oracleArityAtMost_mapOp _ _,
+      noOracleToOraclePath_mapOp _⟩
     funext o; rw [Subsingleton.elim o 0, single_apply, Unbounded.eval_constCircuit]
     symm; rw [Bool.eq_false_iff]; intro hmem
     rw [Language.slice_eq_true_iff] at hmem

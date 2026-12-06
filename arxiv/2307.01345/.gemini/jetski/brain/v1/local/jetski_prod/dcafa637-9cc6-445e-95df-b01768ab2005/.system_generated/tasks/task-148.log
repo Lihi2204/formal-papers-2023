@@ -1,0 +1,12 @@
+✔ [8234/8256] Built TauCeti.LinearAlgebra.Matrix.Charpoly.FinTwo (1.9s)
+✔ [8236/8256] Built TauCeti.LinearAlgebra.Matrix.Commute (2.4s)
+✔ [8238/8256] Built Papers.arxiv_2307_01345.Defs (4.6s)
+✔ [8240/8256] Built TauCeti.LinearAlgebra.Matrix.Trace.FinTwo (2.0s)
+✔ [8242/8256] Built TauCeti.LinearAlgebra.Matrix.RationalCanonicalFormFinTwo (2.5s)
+✔ [8244/8256] Built Papers.arxiv_2307_01345.BaseMethods (11s)
+✔ [8246/8256] Built PaperLib.LinearAlgebra.Matrix.CompanionMatrix (4.4s)
+✔ [8248/8256] Built Papers.arxiv_2307_01345.LinearStability (4.4s)
+✔ [8250/8256] Built Papers.arxiv_2307_01345.KroneckerStability (3.4s)
+✔ [8252/8256] Built Papers.arxiv_2307_01345.GLMReformulation (44s)
+✔ [8254/8256] Built Papers.arxiv_2307_01345.Convergence (5.1s)
+Build completed successfully (8256 jobs).

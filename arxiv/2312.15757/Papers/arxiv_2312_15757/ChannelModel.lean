@@ -43,7 +43,7 @@ Section 2.A of Zhang–Liu–Wang–Chen–Quek,
 
 ## Source correspondence
 
-- `NF_MIIMO.tex` (`arXiv:2312.15757v1`, Section `\label{Section_2}`):
+- `NF_MIIMO.tex` (`arXiv:2312.15757v1`, Section 2):
   - Rayleigh distance threshold (L107): `rayleighDistance`, `rayleighDistance_pos`.
   - BS/user/scatterer 3D UPA coordinates and distance formula (Eq. `(1)`, L120–125):
     `bsAntennaCoord`, `userAntennaCoord`, `scattererCoord`, `antennaDistance_sq`,
@@ -60,7 +60,7 @@ In the scatterer model, `L` scatterers are parameterized uniformly by `Fin L`, a
 channel matrix `losChannel` is constructed directly as an `M_r × M_t` matrix.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -74,7 +74,7 @@ namespace Papers.arxiv_2312_15757
 section Geometry
 
 /-- A scatterer in 3D spherical coordinates `(r, θ, φ)` with complex path gain `β̃`. -/
-@[ext]
+@[ext, nolint defsWithUnderscore]
 structure Scatterer where
   /-- Distance `r_l` from the BS origin `(0, 0, 0)`. -/
   dist : ℝ
@@ -85,9 +85,12 @@ structure Scatterer where
   /-- Complex path gain `β̃_l`. -/
   gain : ℂ
 
+attribute [nolint defsWithUnderscore] Scatterer.dist Scatterer.azimuth Scatterer.elevation
+  Scatterer.gain
+
 /-- A multi-antenna user `U_k` specified by spherical coordinates `(r_k, θ_k, φ_k)` and LoS
 complex channel gain `β̃_k`. -/
-@[ext]
+@[ext, nolint defsWithUnderscore]
 structure UserLocation where
   /-- Distance `r_k` from the BS origin `(0, 0, 0)`. -/
   dist : ℝ
@@ -98,26 +101,32 @@ structure UserLocation where
   /-- Complex LoS gain `β̃_k`. -/
   gain : ℂ
 
+attribute [nolint defsWithUnderscore] UserLocation.dist UserLocation.azimuth UserLocation.elevation
+  UserLocation.gain
+
 /-- A 3D point represented canonically in `EuclideanSpace ℝ (Fin 3)`. -/
+@[nolint defsWithUnderscore]
 abbrev Point3D : Type := EuclideanSpace ℝ (Fin 3)
 
 /-- Construct a 3D coordinate vector `(x, y, z)` in `EuclideanSpace ℝ (Fin 3)`. -/
+@[nolint defsWithUnderscore]
 def point3D (x y z : ℝ) : Point3D :=
   WithLp.toLp 2 ![x, y, z]
 
-theorem point3D_def (x y z : ℝ) : point3D x y z = WithLp.toLp 2 ![x, y, z] := rfl
+theorem point3D_def (x y z : ℝ) : point3D x y z = WithLp.toLp 2 ![x, y, z] := by rfl
 
-@[simp] theorem point3D_apply_zero (x y z : ℝ) : point3D x y z 0 = x := rfl
-@[simp] theorem point3D_apply_one (x y z : ℝ) : point3D x y z 1 = y := rfl
-@[simp] theorem point3D_apply_two (x y z : ℝ) : point3D x y z 2 = z := rfl
+@[simp] theorem point3D_apply_zero (x y z : ℝ) : point3D x y z 0 = x := by rfl
+@[simp] theorem point3D_apply_one (x y z : ℝ) : point3D x y z 1 = y := by rfl
+@[simp] theorem point3D_apply_two (x y z : ℝ) : point3D x y z 2 = z := by rfl
 
 /-- The Rayleigh distance `2 (D_BS + D_k)^2 / λ` separating the near-field and far-field
 regions for antenna apertures `D_BS`, `D_k` and carrier wavelength `λ`. -/
+@[nolint defsWithUnderscore]
 def rayleighDistance (dBS dk wavelength : ℝ) : ℝ :=
   2 * (dBS + dk) ^ 2 / wavelength
 
 theorem rayleighDistance_def (dBS dk wavelength : ℝ) :
-    rayleighDistance dBS dk wavelength = 2 * (dBS + dk) ^ 2 / wavelength := rfl
+    rayleighDistance dBS dk wavelength = 2 * (dBS + dk) ^ 2 / wavelength := by rfl
 
 /-- Positivity of the Rayleigh distance when `0 < dBS + dk` and `0 < wavelength`. -/
 theorem rayleighDistance_pos {dBS dk wavelength : ℝ}
@@ -128,23 +137,25 @@ theorem rayleighDistance_pos {dBS dk wavelength : ℝ}
 
 /-- 3D Cartesian coordinate `s_{v,h} = (0, ṽ d, h̃ d)` of the `(v, h)` antenna element on the
 BS UPA in the `y-o-z` plane with spacing `d` (`ṽ = v`, `h̃ = h` in 0-based `Fin` indexing). -/
+@[nolint defsWithUnderscore]
 def bsAntennaCoord {mtv mth : ℕ} (d : ℝ) (vh : Fin mtv × Fin mth) : Point3D :=
   point3D 0 ((vh.1 : ℝ) * d) ((vh.2 : ℝ) * d)
 
 theorem bsAntennaCoord_def {mtv mth : ℕ} (d : ℝ) (vh : Fin mtv × Fin mth) :
-    bsAntennaCoord d vh = point3D 0 ((vh.1 : ℝ) * d) ((vh.2 : ℝ) * d) := rfl
+    bsAntennaCoord d vh = point3D 0 ((vh.1 : ℝ) * d) ((vh.2 : ℝ) * d) := by rfl
 
 @[simp] theorem bsAntennaCoord_zero {mtv mth : ℕ} (d : ℝ) (vh : Fin mtv × Fin mth) :
-    bsAntennaCoord d vh 0 = 0 := rfl
+    bsAntennaCoord d vh 0 = 0 := by rfl
 
 @[simp] theorem bsAntennaCoord_one {mtv mth : ℕ} (d : ℝ) (vh : Fin mtv × Fin mth) :
-    bsAntennaCoord d vh 1 = (vh.1 : ℝ) * d := rfl
+    bsAntennaCoord d vh 1 = (vh.1 : ℝ) * d := by rfl
 
 @[simp] theorem bsAntennaCoord_two {mtv mth : ℕ} (d : ℝ) (vh : Fin mtv × Fin mth) :
-    bsAntennaCoord d vh 2 = (vh.2 : ℝ) * d := rfl
+    bsAntennaCoord d vh 2 = (vh.2 : ℝ) * d := by rfl
 
 /-- 3D Cartesian coordinate of the `(m, n)` antenna element on user `u`'s UPA:
 `r_{m,n}^k = (r cos θ sin φ, r sin θ sin φ + m̃ d, r cos φ + ñ d)`. -/
+@[nolint defsWithUnderscore]
 def userAntennaCoord {mrv mrh : ℕ} (d : ℝ) (u : UserLocation) (mn : Fin mrv × Fin mrh) :
     Point3D :=
   point3D
@@ -158,10 +169,11 @@ theorem userAntennaCoord_def {mrv mrh : ℕ} (d : ℝ) (u : UserLocation)
       point3D
         (u.dist * Real.cos u.azimuth * Real.sin u.elevation)
         (u.dist * Real.sin u.azimuth * Real.sin u.elevation + (mn.1 : ℝ) * d)
-        (u.dist * Real.cos u.elevation + (mn.2 : ℝ) * d) := rfl
+        (u.dist * Real.cos u.elevation + (mn.2 : ℝ) * d) := by rfl
 
 /-- 3D Cartesian coordinate `r_l = (r_l cos θ_l sin φ_l, r_l sin θ_l sin φ_l, r_l cos φ_l)` of
 scatterer `s`. -/
+@[nolint defsWithUnderscore]
 def scattererCoord (s : Scatterer) : Point3D :=
   point3D
     (s.dist * Real.cos s.azimuth * Real.sin s.elevation)
@@ -173,7 +185,7 @@ theorem scattererCoord_def (s : Scatterer) :
       point3D
         (s.dist * Real.cos s.azimuth * Real.sin s.elevation)
         (s.dist * Real.sin s.azimuth * Real.sin s.elevation)
-        (s.dist * Real.cos s.elevation) := rfl
+        (s.dist * Real.cos s.elevation) := by rfl
 
 private lemma norm_sq_point3D (x y z : ℝ) : ‖point3D x y z‖ ^ 2 = x ^ 2 + y ^ 2 + z ^ 2 := by
   rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_three]
@@ -232,7 +244,7 @@ theorem antennaDistance_eq_sqrt {mtv mth mrv mrh : ℕ} (d : ℝ) (u : UserLocat
           + 2 * u.dist * Real.sin u.azimuth * Real.sin u.elevation *
               ((mn.1 : ℝ) - (vh.1 : ℝ)) * d
           + 2 * u.dist * Real.cos u.elevation * ((mn.2 : ℝ) - (vh.2 : ℝ)) * d) := by
-  rw [← antennaDistance_sq, Real.sqrt_sq (norm_nonneg _)]
+  rw [← antennaDistance_sq d u mn vh, Real.sqrt_sq (norm_nonneg _)]
 
 end Geometry
 
@@ -241,12 +253,13 @@ end Geometry
 section NearFieldChannel
 
 /-- Complex array response coefficient `exp(-j (2π/λ) dist)`. -/
+@[nolint defsWithUnderscore]
 def phaseResponse (wavelength dist : ℝ) : ℂ :=
   Complex.exp (-Complex.I * ((2 * Real.pi / wavelength * dist : ℝ) : ℂ))
 
 theorem phaseResponse_def (wavelength dist : ℝ) :
     phaseResponse wavelength dist =
-      Complex.exp (-Complex.I * ((2 * Real.pi / wavelength * dist : ℝ) : ℂ)) := rfl
+      Complex.exp (-Complex.I * ((2 * Real.pi / wavelength * dist : ℝ) : ℂ)) := by rfl
 
 @[simp]
 theorem norm_phaseResponse (wavelength dist : ℝ) :
@@ -257,6 +270,7 @@ theorem norm_phaseResponse (wavelength dist : ℝ) :
 
 /-- Near-field LoS array response vector `a_{m,n}^k(r_k, θ_k, φ_k)` across BS antennas
 `vh : Fin mtv × Fin mth`, corresponding to Eq. `(2)`. -/
+@[nolint defsWithUnderscore]
 def bsLosResponseVec {mtv mth mrv mrh : ℕ} (d wavelength : ℝ) (u : UserLocation)
     (mn : Fin mrv × Fin mrh) : (Fin mtv × Fin mth) → ℂ :=
   fun vh ↦ phaseResponse wavelength ‖userAntennaCoord d u mn - bsAntennaCoord d vh‖
@@ -264,16 +278,17 @@ def bsLosResponseVec {mtv mth mrv mrh : ℕ} (d wavelength : ℝ) (u : UserLocat
 theorem bsLosResponseVec_def {mtv mth mrv mrh : ℕ} (d wavelength : ℝ) (u : UserLocation)
     (mn : Fin mrv × Fin mrh) :
     bsLosResponseVec (mtv := mtv) (mth := mth) d wavelength u mn =
-      fun vh ↦ phaseResponse wavelength ‖userAntennaCoord d u mn - bsAntennaCoord d vh‖ := rfl
+      fun vh ↦ phaseResponse wavelength ‖userAntennaCoord d u mn - bsAntennaCoord d vh‖ := by rfl
 
 @[simp]
 theorem bsLosResponseVec_apply {mtv mth mrv mrh : ℕ} (d wavelength : ℝ) (u : UserLocation)
     (mn : Fin mrv × Fin mrh) (vh : Fin mtv × Fin mth) :
     bsLosResponseVec d wavelength u mn vh =
-      phaseResponse wavelength ‖userAntennaCoord d u mn - bsAntennaCoord d vh‖ := rfl
+      phaseResponse wavelength ‖userAntennaCoord d u mn - bsAntennaCoord d vh‖ := by rfl
 
 /-- Near-field LoS channel matrix `H_k^{LoS}` between `Fin (mtv * mth)` BS antennas and
 `Fin (mrv * mrh)` user antennas, matching Eq. `(3)`. -/
+@[nolint defsWithUnderscore]
 def losChannel (mtv mth mrv mrh : ℕ) (d wavelength : ℝ) (u : UserLocation) :
     Matrix (Fin (mrv * mrh)) (Fin (mtv * mth)) ℂ :=
   Matrix.of fun rIdx cIdx ↦
@@ -286,7 +301,7 @@ theorem losChannel_def (mtv mth mrv mrh : ℕ) (d wavelength : ℝ) (u : UserLoc
       Matrix.of fun rIdx cIdx ↦
         u.gain * phaseResponse wavelength u.dist *
           bsLosResponseVec d wavelength u (finProdFinEquiv.symm rIdx)
-            (finProdFinEquiv.symm cIdx) := rfl
+            (finProdFinEquiv.symm cIdx) := by rfl
 
 @[simp]
 theorem losChannel_apply (mtv mth mrv mrh : ℕ) (d wavelength : ℝ) (u : UserLocation)
@@ -294,17 +309,18 @@ theorem losChannel_apply (mtv mth mrv mrh : ℕ) (d wavelength : ℝ) (u : UserL
     losChannel mtv mth mrv mrh d wavelength u rIdx cIdx =
       u.gain * phaseResponse wavelength u.dist *
         bsLosResponseVec d wavelength u (finProdFinEquiv.symm rIdx)
-          (finProdFinEquiv.symm cIdx) := rfl
+          (finProdFinEquiv.symm cIdx) := by rfl
 
 /-- Every entry of `losChannel` has modulus `‖u.gain‖`. -/
 theorem norm_losChannel_apply (mtv mth mrv mrh : ℕ) (d wavelength : ℝ) (u : UserLocation)
     (rIdx : Fin (mrv * mrh)) (cIdx : Fin (mtv * mth)) :
     ‖losChannel mtv mth mrv mrh d wavelength u rIdx cIdx‖ = ‖u.gain‖ := by
-  rw [losChannel_apply, bsLosResponseVec_apply]
+  rw [losChannel_apply mtv mth mrv mrh d wavelength u rIdx cIdx, bsLosResponseVec_apply]
   simp only [norm_mul, norm_phaseResponse, mul_one]
 
 /-- User receive array response vector `a_l^k` from scatterer `s`, indexed by
 `Fin (mrv * mrh)`, matching Eq. `(5)`. -/
+@[nolint defsWithUnderscore]
 def scattererRxResponseVec (mrv mrh : ℕ) (d wavelength : ℝ) (u : UserLocation)
     (s : Scatterer) : Fin (mrv * mrh) → ℂ :=
   fun rIdx ↦
@@ -314,17 +330,18 @@ theorem scattererRxResponseVec_def (mrv mrh : ℕ) (d wavelength : ℝ) (u : Use
     (s : Scatterer) :
     scattererRxResponseVec mrv mrh d wavelength u s = fun rIdx ↦
       phaseResponse wavelength
-        ‖scattererCoord s - userAntennaCoord d u (finProdFinEquiv.symm rIdx)‖ := rfl
+        ‖scattererCoord s - userAntennaCoord d u (finProdFinEquiv.symm rIdx)‖ := by rfl
 
 @[simp]
 theorem scattererRxResponseVec_apply (mrv mrh : ℕ) (d wavelength : ℝ) (u : UserLocation)
     (s : Scatterer) (rIdx : Fin (mrv * mrh)) :
     scattererRxResponseVec mrv mrh d wavelength u s rIdx =
       phaseResponse wavelength
-        ‖scattererCoord s - userAntennaCoord d u (finProdFinEquiv.symm rIdx)‖ := rfl
+        ‖scattererCoord s - userAntennaCoord d u (finProdFinEquiv.symm rIdx)‖ := by rfl
 
 /-- BS transmit array response vector `a_l^{BS}` to scatterer `s`, indexed by
 `Fin (mtv * mth)`, matching Eq. `(6)`. -/
+@[nolint defsWithUnderscore]
 def scattererTxResponseVec (mtv mth : ℕ) (d wavelength : ℝ) (s : Scatterer) :
     Fin (mtv * mth) → ℂ :=
   fun cIdx ↦
@@ -333,16 +350,17 @@ def scattererTxResponseVec (mtv mth : ℕ) (d wavelength : ℝ) (s : Scatterer) 
 theorem scattererTxResponseVec_def (mtv mth : ℕ) (d wavelength : ℝ) (s : Scatterer) :
     scattererTxResponseVec mtv mth d wavelength s = fun cIdx ↦
       phaseResponse wavelength
-        ‖scattererCoord s - bsAntennaCoord d (finProdFinEquiv.symm cIdx)‖ := rfl
+        ‖scattererCoord s - bsAntennaCoord d (finProdFinEquiv.symm cIdx)‖ := by rfl
 
 @[simp]
 theorem scattererTxResponseVec_apply (mtv mth : ℕ) (d wavelength : ℝ) (s : Scatterer)
     (cIdx : Fin (mtv * mth)) :
     scattererTxResponseVec mtv mth d wavelength s cIdx =
       phaseResponse wavelength
-        ‖scattererCoord s - bsAntennaCoord d (finProdFinEquiv.symm cIdx)‖ := rfl
+        ‖scattererCoord s - bsAntennaCoord d (finProdFinEquiv.symm cIdx)‖ := by rfl
 
 /-- Near-field NLoS multipath channel matrix `H_k^{NLoS}` across `L` scatterers, Eq. `(4)`. -/
+@[nolint defsWithUnderscore]
 def nlosChannel (mtv mth mrv mrh L : ℕ) (d wavelength : ℝ) (u : UserLocation)
     (scatterers : Fin L → Scatterer) : Matrix (Fin (mrv * mrh)) (Fin (mtv * mth)) ℂ :=
   ∑ l : Fin L,
@@ -358,7 +376,7 @@ theorem nlosChannel_def (mtv mth mrv mrh L : ℕ) (d wavelength : ℝ) (u : User
         (scatterers l).gain •
           Matrix.vecMulVec
             (scattererRxResponseVec mrv mrh d wavelength u (scatterers l))
-            (scattererTxResponseVec mtv mth d wavelength (scatterers l)) := rfl
+            (scattererTxResponseVec mtv mth d wavelength (scatterers l)) := by rfl
 
 private lemma rank_add_le_matrix {m n : ℕ} (A B : Matrix (Fin m) (Fin n) ℂ) :
     (A + B).rank ≤ A.rank + B.rank := by
@@ -411,6 +429,7 @@ theorem rank_nlosChannel_le (mtv mth mrv mrh L : ℕ) (d wavelength : ℝ) (u : 
     _ = L := by simp
 
 /-- Total near-field MIMO channel `H_k = H_k^{LoS} + H_k^{NLoS}`, matching Eq. `(7)`. -/
+@[nolint defsWithUnderscore]
 def nearFieldChannel (mtv mth mrv mrh L : ℕ) (d wavelength : ℝ) (u : UserLocation)
     (scatterers : Fin L → Scatterer) : Matrix (Fin (mrv * mrh)) (Fin (mtv * mth)) ℂ :=
   losChannel mtv mth mrv mrh d wavelength u +
@@ -420,7 +439,7 @@ theorem nearFieldChannel_def (mtv mth mrv mrh L : ℕ) (d wavelength : ℝ) (u :
     (scatterers : Fin L → Scatterer) :
     nearFieldChannel mtv mth mrv mrh L d wavelength u scatterers =
       losChannel mtv mth mrv mrh d wavelength u +
-        nlosChannel mtv mth mrv mrh L d wavelength u scatterers := rfl
+        nlosChannel mtv mth mrv mrh L d wavelength u scatterers := by rfl
 
 end NearFieldChannel
 
@@ -429,6 +448,7 @@ end NearFieldChannel
 section FarFieldAndDoF
 
 /-- Planar-wave far-field UPA steering vector at angle `(θ, φ)` with spacing `d`. -/
+@[nolint defsWithUnderscore]
 def farFieldResponseVec (mv mh : ℕ) (d wavelength θ φ : ℝ) : Fin (mv * mh) → ℂ :=
   fun idx ↦
     let mn := finProdFinEquiv.symm idx
@@ -439,10 +459,11 @@ theorem farFieldResponseVec_def (mv mh : ℕ) (d wavelength θ φ : ℝ) :
     farFieldResponseVec mv mh d wavelength θ φ = fun idx ↦
       let mn := finProdFinEquiv.symm idx
       let proj := (mn.1 : ℝ) * d * Real.sin θ * Real.sin φ + (mn.2 : ℝ) * d * Real.cos φ
-      phaseResponse wavelength proj := rfl
+      phaseResponse wavelength proj := by rfl
 
 /-- Far-field multipath channel matrix with 1 rank-one LoS path plus `L` rank-one scatterers,
 matching the far-field baseline in Section 5 (`L581–583`). -/
+@[nolint defsWithUnderscore]
 def farFieldChannel (mtv mth mrv mrh L : ℕ) (d wavelength : ℝ) (u : UserLocation)
     (scatterers : Fin L → Scatterer) : Matrix (Fin (mrv * mrh)) (Fin (mtv * mth)) ℂ :=
   u.gain • Matrix.vecMulVec
@@ -468,13 +489,14 @@ theorem farFieldChannel_def (mtv mth mrv mrh L : ℕ) (d wavelength : ℝ) (u : 
               (farFieldResponseVec mrv mrh d wavelength
                 (scatterers l).azimuth (scatterers l).elevation)
               (farFieldResponseVec mtv mth d wavelength
-                (scatterers l).azimuth (scatterers l).elevation) := rfl
+                (scatterers l).azimuth (scatterers l).elevation) := by rfl
 
 /-- Maximal DoF `1 + L` of the far-field channel (`1` LoS mode + `L` scatterers), matching the
 Remark (`L218–222`). -/
+@[nolint defsWithUnderscore]
 def farFieldLoSDoF (L : ℕ) : ℕ := 1 + L
 
-theorem farFieldLoSDoF_def (L : ℕ) : farFieldLoSDoF L = 1 + L := rfl
+theorem farFieldLoSDoF_def (L : ℕ) : farFieldLoSDoF L = 1 + L := by rfl
 
 /-- In the far-field planar-wave model with `L` scatterers, the channel matrix rank is at most
 `1 + L = farFieldLoSDoF L`, independent of user distance `r_k`. -/
@@ -510,6 +532,7 @@ theorem rank_farFieldChannel_le (mtv mth mrv mrh L : ℕ) (d wavelength : ℝ)
 
 /-- Near-field distance-dependent spatial degrees-of-freedom formula from the Remark (`L220–221`):
 `min { 2(M_{t,v}-1)(M_{t,h}-1)(M_{r,v}-1)(M_{r,h}-1) d^4 / (λ r_k)^2 + L, M_r + L, M_t + L }`. -/
+@[nolint defsWithUnderscore]
 def nearFieldDoF (mtv mth mrv mrh L : ℕ) (d wavelength r : ℝ) : ℝ :=
   min
     (2 * ((mtv - 1 : ℕ) : ℝ) * ((mth - 1 : ℕ) : ℝ) *
@@ -521,7 +544,7 @@ theorem nearFieldDoF_def (mtv mth mrv mrh L : ℕ) (d wavelength r : ℝ) :
       min
         (2 * ((mtv - 1 : ℕ) : ℝ) * ((mth - 1 : ℕ) : ℝ) *
           ((mrv - 1 : ℕ) : ℝ) * ((mrh - 1 : ℕ) : ℝ) * d ^ 4 / (wavelength * r) ^ 2 + (L : ℝ))
-        (min ((mrv * mrh + L : ℕ) : ℝ) ((mtv * mth + L : ℕ) : ℝ)) := rfl
+        (min ((mrv * mrh + L : ℕ) : ℝ) ((mtv * mth + L : ℕ) : ℝ)) := by rfl
 
 /-- The near-field DoF is always bounded above by `M_r + L` and `M_t + L`. -/
 theorem nearFieldDoF_le_antennas_add_scatterers (mtv mth mrv mrh L : ℕ)
@@ -583,7 +606,7 @@ theorem nearFieldChannel_witness :
   let s : Fin 1 → Scatterer := fun _ ↦ ⟨5, 0, Real.pi / 2, 1⟩
   have hray : u.dist < rayleighDistance 2 1 1 := by
     rw [rayleighDistance_def]; norm_num [u]
-  have hdof : farFieldLoSDoF 1 = 2 := rfl
+  have hdof : farFieldLoSDoF 1 = 2 := by rfl
   have hrank := rank_farFieldChannel_le 2 2 2 1 1 0.5 1 u s
   refine ⟨hray, hdof, by simpa only [hdof] using hrank, ?_⟩
   have hbs0 : bsAntennaCoord (mtv := 2) (mth := 2) 0.5 (0, 0) = point3D 0 0 0 := by
@@ -625,8 +648,8 @@ theorem nearFieldChannel_witness :
         ((-10 : ℤ) : ℂ) * (2 * ↑Real.pi * Complex.I) := by
       push_cast; ring
     rw [harg, Complex.exp_int_mul_two_pi_mul_I]
-  have hzero : finProdFinEquiv.symm (0 : Fin (2 * 2)) = (0, 0) := rfl
-  have hzero2 : finProdFinEquiv.symm (0 : Fin (2 * 1)) = (0, 0) := rfl
+  have hzero : finProdFinEquiv.symm (0 : Fin (2 * 2)) = (0, 0) := by rfl
+  have hzero2 : finProdFinEquiv.symm (0 : Fin (2 * 1)) = (0, 0) := by rfl
   have hH00 : nearFieldChannel 2 2 2 1 1 0.5 1 u s 0 0 = 2 := by
     rw [nearFieldChannel_def, Matrix.add_apply, losChannel_apply, bsLosResponseVec_apply,
       nlosChannel_def, Matrix.sum_apply, Fin.sum_univ_one, Matrix.smul_apply,

@@ -70,7 +70,7 @@ None in this module (see `README.md#formalization-notes` for source discrepancie
 and Appendix C).
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory
 open scoped BigOperators Matrix
@@ -108,7 +108,7 @@ def realizedA (dyn : LinearParametricDynamics nx nu nw np) (p : Fin np → ℝ) 
 
 /-- Definitional unfolding of `realizedA`. -/
 theorem realizedA_def (dyn : LinearParametricDynamics nx nu nw np) (p : Fin np → ℝ) :
-    dyn.realizedA p = dyn.aBar + ∑ j : Fin np, p j • dyn.aTilde j := rfl
+    dyn.realizedA p = dyn.aBar + ∑ j : Fin np, p j • dyn.aTilde j := by rfl
 
 /-- Realized input matrix $B(p) = \bar{B} + \sum_{j=1}^{n_p} p_j \tilde{B}_j$. -/
 def realizedB (dyn : LinearParametricDynamics nx nu nw np) (p : Fin np → ℝ) :
@@ -117,7 +117,7 @@ def realizedB (dyn : LinearParametricDynamics nx nu nw np) (p : Fin np → ℝ) 
 
 /-- Definitional unfolding of `realizedB`. -/
 theorem realizedB_def (dyn : LinearParametricDynamics nx nu nw np) (p : Fin np → ℝ) :
-    dyn.realizedB p = dyn.bBar + ∑ j : Fin np, p j • dyn.bTilde j := rfl
+    dyn.realizedB p = dyn.bBar + ∑ j : Fin np, p j • dyn.bTilde j := by rfl
 
 /-- Realized disturbance matrix $D(p) = \bar{D} + \sum_{j=1}^{n_p} p_j \tilde{D}_j$. -/
 def realizedD (dyn : LinearParametricDynamics nx nu nw np) (p : Fin np → ℝ) :
@@ -126,22 +126,22 @@ def realizedD (dyn : LinearParametricDynamics nx nu nw np) (p : Fin np → ℝ) 
 
 /-- Definitional unfolding of `realizedD`. -/
 theorem realizedD_def (dyn : LinearParametricDynamics nx nu nw np) (p : Fin np → ℝ) :
-    dyn.realizedD p = dyn.dBar + ∑ j : Fin np, p j • dyn.dTilde j := rfl
+    dyn.realizedD p = dyn.dBar + ∑ j : Fin np, p j • dyn.dTilde j := by rfl
 
 @[simp, grind =]
 theorem realizedA_zero (dyn : LinearParametricDynamics nx nu nw np) :
     dyn.realizedA 0 = dyn.aBar := by
-  simp [realizedA_def]
+  rw [dyn.realizedA_def]; simp
 
 @[simp, grind =]
 theorem realizedB_zero (dyn : LinearParametricDynamics nx nu nw np) :
     dyn.realizedB 0 = dyn.bBar := by
-  simp [realizedB_def]
+  rw [dyn.realizedB_def]; simp
 
 @[simp, grind =]
 theorem realizedD_zero (dyn : LinearParametricDynamics nx nu nw np) :
     dyn.realizedD 0 = dyn.dBar := by
-  simp [realizedD_def]
+  rw [dyn.realizedD_def]; simp
 
 /-- Single-step open-loop state transition $x_{k+1} = A(p) x_k + B(p) u_k + D(p) w_k$. -/
 def openLoopStep (dyn : LinearParametricDynamics nx nu nw np) (p : Fin np → ℝ)
@@ -152,7 +152,7 @@ def openLoopStep (dyn : LinearParametricDynamics nx nu nw np) (p : Fin np → �
 theorem openLoopStep_def (dyn : LinearParametricDynamics nx nu nw np) (p : Fin np → ℝ)
     (x : Fin nx → ℝ) (u : Fin nu → ℝ) (w : Fin nw → ℝ) :
     dyn.openLoopStep p x u w =
-      dyn.realizedA p *ᵥ x + dyn.realizedB p *ᵥ u + dyn.realizedD p *ᵥ w := rfl
+      dyn.realizedA p *ᵥ x + dyn.realizedB p *ᵥ u + dyn.realizedD p *ᵥ w := by rfl
 
 end LinearParametricDynamics
 
@@ -178,7 +178,7 @@ def openLoopStep (dyn : AffineParametricDynamics nx nu nw np) (p : Fin np → �
 theorem openLoopStep_def (dyn : AffineParametricDynamics nx nu nw np) (p : Fin np → ℝ)
     (x : Fin nx → ℝ) (u : Fin nu → ℝ) (w : Fin nw → ℝ) :
     dyn.openLoopStep p x u w =
-      dyn.toLinearParametricDynamics.openLoopStep p x u w + dyn.dConst := rfl
+      dyn.toLinearParametricDynamics.openLoopStep p x u w + dyn.dConst := by rfl
 
 /-- Embeds `AffineParametricDynamics nx nu nw np` into `LinearParametricDynamics (nx + 1) nu nw np`
 via homogeneous state augmentation $\tilde{x}_k = [x_k^\top, 1]^\top$. -/
@@ -259,12 +259,12 @@ def eval (pol : AffineFeedbackPolicy N nx nu) (k : Fin N) (x : Fin nx → ℝ) :
 
 /-- Definitional unfolding of `AffineFeedbackPolicy.eval`. -/
 theorem eval_def (pol : AffineFeedbackPolicy N nx nu) (k : Fin N) (x : Fin nx → ℝ) :
-    pol.eval k x = pol.gain k *ᵥ x + pol.feedforward k := rfl
+    pol.eval k x = pol.gain k *ᵥ x + pol.feedforward k := by rfl
 
 @[simp, grind =]
 theorem eval_apply (pol : AffineFeedbackPolicy N nx nu) (k : Fin N) (x : Fin nx → ℝ)
     (i : Fin nu) :
-    pol.eval k x i = (pol.gain k *ᵥ x) i + pol.feedforward k i := rfl
+    pol.eval k x i = (pol.gain k *ᵥ x) i + pol.feedforward k i := by rfl
 
 instance : Zero (AffineFeedbackPolicy N nx nu) := ⟨⟨0, 0⟩⟩
 instance : Add (AffineFeedbackPolicy N nx nu) :=
@@ -276,23 +276,23 @@ instance : Neg (AffineFeedbackPolicy N nx nu) :=
 instance : SMul ℝ (AffineFeedbackPolicy N nx nu) :=
   ⟨fun c p ↦ ⟨c • p.gain, c • p.feedforward⟩⟩
 
-@[simp] theorem zero_gain : (0 : AffineFeedbackPolicy N nx nu).gain = 0 := rfl
-@[simp] theorem zero_feedforward : (0 : AffineFeedbackPolicy N nx nu).feedforward = 0 := rfl
+@[simp] theorem zero_gain : (0 : AffineFeedbackPolicy N nx nu).gain = 0 := by rfl
+@[simp] theorem zero_feedforward : (0 : AffineFeedbackPolicy N nx nu).feedforward = 0 := by rfl
 @[simp] theorem add_gain (p q : AffineFeedbackPolicy N nx nu) :
-    (p + q).gain = p.gain + q.gain := rfl
+    (p + q).gain = p.gain + q.gain := by rfl
 @[simp] theorem add_feedforward (p q : AffineFeedbackPolicy N nx nu) :
-    (p + q).feedforward = p.feedforward + q.feedforward := rfl
+    (p + q).feedforward = p.feedforward + q.feedforward := by rfl
 @[simp] theorem sub_gain (p q : AffineFeedbackPolicy N nx nu) :
-    (p - q).gain = p.gain - q.gain := rfl
+    (p - q).gain = p.gain - q.gain := by rfl
 @[simp] theorem sub_feedforward (p q : AffineFeedbackPolicy N nx nu) :
-    (p - q).feedforward = p.feedforward - q.feedforward := rfl
-@[simp] theorem neg_gain (p : AffineFeedbackPolicy N nx nu) : (-p).gain = -p.gain := rfl
+    (p - q).feedforward = p.feedforward - q.feedforward := by rfl
+@[simp] theorem neg_gain (p : AffineFeedbackPolicy N nx nu) : (-p).gain = -p.gain := by rfl
 @[simp] theorem neg_feedforward (p : AffineFeedbackPolicy N nx nu) :
-    (-p).feedforward = -p.feedforward := rfl
+    (-p).feedforward = -p.feedforward := by rfl
 @[simp] theorem smul_gain (c : ℝ) (p : AffineFeedbackPolicy N nx nu) :
-    (c • p).gain = c • p.gain := rfl
+    (c • p).gain = c • p.gain := by rfl
 @[simp] theorem smul_feedforward (c : ℝ) (p : AffineFeedbackPolicy N nx nu) :
-    (c • p).feedforward = c • p.feedforward := rfl
+    (c • p).feedforward = c • p.feedforward := by rfl
 
 instance : AddCommGroup (AffineFeedbackPolicy N nx nu) where
   add_assoc _ _ _ := ext_fields (add_assoc _ _ _) (add_assoc _ _ _)
@@ -348,20 +348,20 @@ def policyEquivEuclidean (N nx nu : ℕ) :
 @[simp, grind =]
 theorem policyEquivEuclidean_apply_gain (N nx nu : ℕ) (pol : AffineFeedbackPolicy N nx nu)
     (k : Fin N) (i : Fin nu) (j : Fin nx) :
-    policyEquivEuclidean N nx nu pol (k, Sum.inl (i, j)) = pol.gain k i j := rfl
+    policyEquivEuclidean N nx nu pol (k, Sum.inl (i, j)) = pol.gain k i j := by rfl
 
 @[simp, grind =]
 theorem policyEquivEuclidean_apply_feedforward (N nx nu : ℕ) (pol : AffineFeedbackPolicy N nx nu)
     (k : Fin N) (i : Fin nu) :
-    policyEquivEuclidean N nx nu pol (k, Sum.inr i) = pol.feedforward k i := rfl
+    policyEquivEuclidean N nx nu pol (k, Sum.inr i) = pol.feedforward k i := by rfl
 
 @[simp, grind =]
 theorem policyEquivEuclidean_symm_gain (N nx nu : ℕ) (z : PolicyVec N nx nu) (k : Fin N) :
-    ((policyEquivEuclidean N nx nu).symm z).gain k = fun i j ↦ z (k, Sum.inl (i, j)) := rfl
+    ((policyEquivEuclidean N nx nu).symm z).gain k = fun i j ↦ z (k, Sum.inl (i, j)) := by rfl
 
 @[simp, grind =]
 theorem policyEquivEuclidean_symm_feedforward (N nx nu : ℕ) (z : PolicyVec N nx nu) (k : Fin N) :
-    ((policyEquivEuclidean N nx nu).symm z).feedforward k = fun i ↦ z (k, Sum.inr i) := rfl
+    ((policyEquivEuclidean N nx nu).symm z).feedforward k = fun i ↦ z (k, Sum.inr i) := by rfl
 
 /-! ### 3. Chance Constraints, Quadratic Cost, and Covariance Steering Problem -/
 
@@ -426,16 +426,16 @@ theorem CovarianceSteeringProblem.isRegular_def {N nx nu nw np Nx Nu : ℕ}
       cs.cost.stateWeight.PosSemidef ∧ cs.cost.controlWeight.PosDef ∧
       (∀ ix, 0 ≤ cs.chance.betaX ix) ∧ (∀ iu, 0 ≤ cs.chance.betaU iu) ∧
       (∀ ix, cs.chance.deltaX ix ∈ Set.Ioc 0 1) ∧
-      (∀ iu, cs.chance.deltaU iu ∈ Set.Ioc 0 1)) := rfl
+      (∀ iu, cs.chance.deltaU iu ∈ Set.Ioc 0 1)) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem CovarianceSteeringProblem.isRegular_iff {N nx nu nw np Nx Nu : ℕ}
     (cs : CovarianceSteeringProblem N nx nu nw np Nx Nu) :
     cs.IsRegular ↔ cs.sigma0.PosSemidef ∧ cs.sigmaF.PosDef ∧
       cs.cost.stateWeight.PosSemidef ∧ cs.cost.controlWeight.PosDef ∧
       (∀ ix, 0 ≤ cs.chance.betaX ix) ∧ (∀ iu, 0 ≤ cs.chance.betaU iu) ∧
       (∀ ix, cs.chance.deltaX ix ∈ Set.Ioc 0 1) ∧
-      (∀ iu, cs.chance.deltaU iu ∈ Set.Ioc 0 1) := Iff.rfl
+      (∀ iu, cs.chance.deltaU iu ∈ Set.Ioc 0 1) := by rw [cs.isRegular_def]
 
 /-! ### 4. Stochastic Probability Space, Well-Posedness, and Stochastic Feasibility -/
 
@@ -455,7 +455,7 @@ structure StochasticSteeringEnsemble (Ω : Type*) [MeasurableSpace Ω] (N nx nw 
 
 /-- Codomain family indexing all primitive random variables $(x_0, (w_k), (p_j))$ for mutual
 independence. -/
-def EnsembleComponentType (nx nw : ℕ) {N np : ℕ} : Unit ⊕ Fin N ⊕ Fin np → Type
+@[expose] def EnsembleComponentType (nx nw : ℕ) {N np : ℕ} : Unit ⊕ Fin N ⊕ Fin np → Type
   | Sum.inl () => Fin nx → ℝ
   | Sum.inr (Sum.inl _) => Fin nw → ℝ
   | Sum.inr (Sum.inr _) => ℝ
@@ -483,7 +483,7 @@ theorem ensembleRandomFamily_def {Ω : Type*} [MeasurableSpace Ω] {N nx nw np :
     ensembleRandomFamily ens = fun idx : Unit ⊕ Fin N ⊕ Fin np ↦ match idx with
       | Sum.inl () => ens.x0
       | Sum.inr (Sum.inl k) => ens.w k
-      | Sum.inr (Sum.inr j) => ens.p j := rfl
+      | Sum.inr (Sum.inr j) => ens.p j := by rfl
 
 /-- Standing probabilistic assumptions on $(x_0, (w_k), (p_j))$:
 probability measure, measurability, second moments for $x_0$ and $w_k$, all finite moments for
@@ -517,7 +517,7 @@ theorem isWellPosedEnsemble_def {Ω : Type*} [MeasurableSpace Ω] {N nx nw np : 
       (∀ k, ProbabilityTheory.vecMean ens.prob (ens.w k) = 0) ∧
       (∀ k, ProbabilityTheory.vecCov ens.prob (ens.w k) = 1) ∧
       (∀ j, (∫ ω, ens.p j ω ∂ens.prob) = 0) ∧
-      ProbabilityTheory.iIndepFun (ensembleRandomFamily ens) ens.prob) := rfl
+      ProbabilityTheory.iIndepFun (ensembleRandomFamily ens) ens.prob) := by rfl
 
 /-- Open-loop stochastic state trajectory $(x_k)_{k=0}^N$ generated by control process $u$. -/
 def openLoopState {Ω : Type*} [MeasurableSpace Ω] {N nx nu nw np : ℕ}
@@ -531,7 +531,10 @@ def openLoopState {Ω : Type*} [MeasurableSpace Ω] {N nx nu nw np : ℕ}
 theorem openLoopState_zero {Ω : Type*} [MeasurableSpace Ω] {N nx nu nw np : ℕ}
     (dyn : LinearParametricDynamics nx nu nw np)
     (ens : StochasticSteeringEnsemble Ω N nx nw np) (u : Fin N → Ω → Fin nu → ℝ) :
-    openLoopState dyn ens u 0 = ens.x0 := by simp [openLoopState]
+    openLoopState dyn ens u 0 = ens.x0 :=
+  show Fin.induction ens.x0
+      (fun k xPrev ω ↦ dyn.openLoopStep (fun j ↦ ens.p j ω) (xPrev ω) (u k ω) (ens.w k ω)) 0 =
+      ens.x0 by simp
 
 @[simp, grind =]
 theorem openLoopState_succ {Ω : Type*} [MeasurableSpace Ω] {N nx nu nw np : ℕ}
@@ -540,7 +543,12 @@ theorem openLoopState_succ {Ω : Type*} [MeasurableSpace Ω] {N nx nu nw np : �
     (u : Fin N → Ω → Fin nu → ℝ) (k : Fin N) (ω : Ω) :
     openLoopState dyn ens u k.succ ω =
       dyn.openLoopStep (fun j ↦ ens.p j ω)
-        (openLoopState dyn ens u k.castSucc ω) (u k ω) (ens.w k ω) := by simp [openLoopState]
+        (openLoopState dyn ens u k.castSucc ω) (u k ω) (ens.w k ω) :=
+  show Fin.induction ens.x0
+      (fun k xPrev ω ↦
+        dyn.openLoopStep (fun j ↦ ens.p j ω) (xPrev ω) (u k ω) (ens.w k ω)) k.succ ω =
+      dyn.openLoopStep (fun j ↦ ens.p j ω)
+        (openLoopState dyn ens u k.castSucc ω) (u k ω) (ens.w k ω) by simp [openLoopState]
 
 /-- Closed-loop stochastic state trajectory $(x_k)_{k=0}^N$ under affine feedback policy `pol`. -/
 def closedLoopState {Ω : Type*} [MeasurableSpace Ω] {N nx nu nw np : ℕ}
@@ -555,7 +563,11 @@ def closedLoopState {Ω : Type*} [MeasurableSpace Ω] {N nx nu nw np : ℕ}
 theorem closedLoopState_zero {Ω : Type*} [MeasurableSpace Ω] {N nx nu nw np : ℕ}
     (dyn : LinearParametricDynamics nx nu nw np)
     (ens : StochasticSteeringEnsemble Ω N nx nw np) (pol : AffineFeedbackPolicy N nx nu) :
-    closedLoopState dyn ens pol 0 = ens.x0 := by simp [closedLoopState]
+    closedLoopState dyn ens pol 0 = ens.x0 :=
+  show Fin.induction ens.x0
+      (fun k xPrev ω ↦
+        dyn.openLoopStep (fun j ↦ ens.p j ω) (xPrev ω) (pol.eval k (xPrev ω)) (ens.w k ω)) 0 =
+      ens.x0 by simp
 
 @[simp, grind =]
 theorem closedLoopState_succ {Ω : Type*} [MeasurableSpace Ω] {N nx nu nw np : ℕ}
@@ -564,8 +576,14 @@ theorem closedLoopState_succ {Ω : Type*} [MeasurableSpace Ω] {N nx nu nw np : 
     (pol : AffineFeedbackPolicy N nx nu) (k : Fin N) (ω : Ω) :
     closedLoopState dyn ens pol k.succ ω =
       dyn.openLoopStep (fun j ↦ ens.p j ω) (closedLoopState dyn ens pol k.castSucc ω)
-        (pol.eval k (closedLoopState dyn ens pol k.castSucc ω)) (ens.w k ω) := by
-  simp [closedLoopState]
+        (pol.eval k (closedLoopState dyn ens pol k.castSucc ω)) (ens.w k ω) :=
+  show Fin.induction ens.x0
+      (fun k xPrev ω ↦
+        dyn.openLoopStep (fun j ↦ ens.p j ω) (xPrev ω) (pol.eval k (xPrev ω)) (ens.w k ω))
+      k.succ ω =
+      dyn.openLoopStep (fun j ↦ ens.p j ω) (closedLoopState dyn ens pol k.castSucc ω)
+        (pol.eval k (closedLoopState dyn ens pol k.castSucc ω)) (ens.w k ω) by
+    simp [closedLoopState]
 
 /-- Closed-loop stochastic control process $u_k(\omega) = L_k x_k(\omega) + v_k$. -/
 def closedLoopControl {Ω : Type*} [MeasurableSpace Ω] {N nx nu nw np : ℕ}
@@ -580,7 +598,7 @@ theorem closedLoopControl_def {Ω : Type*} [MeasurableSpace Ω] {N nx nu nw np :
     (ens : StochasticSteeringEnsemble Ω N nx nw np)
     (pol : AffineFeedbackPolicy N nx nu) (k : Fin N) (ω : Ω) :
     closedLoopControl dyn ens pol k ω =
-      pol.eval k (closedLoopState dyn ens pol k.castSucc ω) := rfl
+      pol.eval k (closedLoopState dyn ens pol k.castSucc ω) := by rfl
 
 /-- Open-loop rollout driven by `closedLoopControl` coincides with `closedLoopState`. -/
 theorem openLoopState_closedLoopControl {Ω : Type*} [MeasurableSpace Ω] {N nx nu nw np : ℕ}
@@ -588,9 +606,10 @@ theorem openLoopState_closedLoopControl {Ω : Type*} [MeasurableSpace Ω] {N nx 
     (ens : StochasticSteeringEnsemble Ω N nx nw np) (pol : AffineFeedbackPolicy N nx nu) :
     openLoopState dyn ens (closedLoopControl dyn ens pol) = closedLoopState dyn ens pol := by
   funext k
-  refine Fin.induction (by simp) (fun j ih ↦ ?_) k
+  refine Fin.induction (by simp [openLoopState_zero dyn, closedLoopState_zero dyn ens pol])
+    (fun j ih ↦ ?_) k
   ext ω i
-  simp [ih, closedLoopControl_def]
+  simp [ih, closedLoopControl_def, openLoopState_succ dyn, closedLoopState_succ dyn ens pol]
 
 /-- Expected finite-horizon quadratic cost
 $J = \mathbb{E}\left[\sum_{k=0}^{N-1} \left(x_k^\top Q x_k + u_k^\top R u_k\right)\right]$. -/
@@ -607,7 +626,7 @@ theorem stochasticCost_def {Ω : Type*} [MeasurableSpace Ω] {N nx nu nw np : �
     (x : Fin (N + 1) → Ω → Fin nx → ℝ) (u : Fin N → Ω → Fin nu → ℝ) :
     stochasticCost ens cost x u = ∑ k : Fin N, ∫ ω,
       (x k.castSucc ω ⬝ᵥ (cost.stateWeight *ᵥ x k.castSucc ω) +
-        u k ω ⬝ᵥ (cost.controlWeight *ᵥ u k ω)) ∂ens.prob := rfl
+        u k ω ⬝ᵥ (cost.controlWeight *ᵥ u k ω)) ∂ens.prob := by rfl
 
 /-- Feasibility of a control process `u` for the stochastic covariance steering problem:
 exact dynamics, state/input halfspace chance constraints, and terminal mean/covariance equality. -/
@@ -639,6 +658,6 @@ theorem isStochasticFeasible_def {Ω : Type*} [MeasurableSpace Ω] {N nx nu nw n
           ens.prob.real {ω | cs.chance.alphaU iu ⬝ᵥ u k ω ≤ cs.chance.betaU iu}) ∧
       ProbabilityTheory.vecMean ens.prob (openLoopState cs.dyn ens u (Fin.last N)) = cs.muF ∧
       ProbabilityTheory.vecCov ens.prob (openLoopState cs.dyn ens u (Fin.last N)) =
-        cs.sigmaF) := rfl
+        cs.sigmaF) := by rfl
 
 end Papers.arxiv_2303_10293

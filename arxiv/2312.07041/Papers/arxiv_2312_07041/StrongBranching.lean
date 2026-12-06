@@ -21,9 +21,8 @@ import Mathlib.Tactic.Ring
 # Probabilistic Lookahead Strong Branching Algorithm
 
 This module formalizes Section 6 ("Probabilistic Lookahead within SCIP's Strong Branching",
-Algorithm 1 `\label{alg:strongbranchinit}`) of Mexi, Shamsi, Besançon, and Le Bodic
-(`arXiv:2312.07041v1`) on top of `MixedIntegerMIP` and `ProbabilisticLookahead` under standard
-Lean axioms:
+Algorithm 1) of Mexi, Shamsi, Besançon, and Le Bodic (`arXiv:2312.07041v1`) on top of
+`MixedIntegerMIP` and `ProbabilisticLookahead` under standard Lean axioms:
 
 - **Default working-limit parameters**: `scipDefaultLookahead` (`9`),
   `scipDefaultSBLPIterBudget` (`10 ^ 6`), and `plsbDefaultLookaheadFraction` (`0.6 = 3 / 5`).
@@ -56,8 +55,8 @@ Lean axioms:
 Corresponds to `arXiv:2312.07041v1` (`dynamiclookahead.tex`):
 - Section 2: `scipDefaultLookahead` (`L = 9`),
   `scipDefaultSBLPIterBudget` (`K = 10^6`).
-- Section 6 (Algorithm 1 `\label{alg:strongbranchinit}`, weighted scoring, shifted geometric mean
-  `g_j`, `φ = 0.6`): `shiftedDualGain`, `branchScore`, `updatePseudocost`, `BranchingCandidate`,
+- Section 6 (Algorithm 1, weighted scoring, shifted geometric mean `g_j`, `φ = 0.6`):
+  `shiftedDualGain`, `branchScore`, `updatePseudocost`, `BranchingCandidate`,
   `StrongBranchingOutcome`, `strongBranchingStep`, `runProbLookaheadSB`,
   `plsbDefaultLookaheadFraction`.
 
@@ -327,7 +326,7 @@ theorem BranchingCandidate.ofMIP_gains_nonneg {m n : Type*} [Fintype n] {A : Mat
 structure StrongBranchingOutcome (V : Type*) where
   /-- Number of strong branching candidate evaluations performed. -/
   iters : ℕ
-  /-- Cumulative strong branching LP simplex iterations executed (`γ^node + ...`). -/
+  /-- Cumulative strong branching LP simplex iterations executed. -/
   lpItersTotal : ℕ
   /-- Consecutive evaluations since the last strict incumbent score improvement. -/
   noImprove : ℕ
@@ -348,12 +347,13 @@ structure StrongBranchingOutcome (V : Type*) where
   /-- Early termination reason if a `break` condition fired. -/
   stopReason : Option BranchingStopReason
 
-/-- Initial accumulator prior to inspecting any unreliable candidates, starting from node LP
-simplex count `γNode` and prior pseudocost tables. -/
-def strongBranchingInit {V : Type*} (γNode : ℕ) (initPseudo : V → ℝ × ℝ) (initCounts : V → ℕ) :
-    StrongBranchingOutcome V where
+/-- Initial accumulator prior to inspecting any unreliable candidates, starting from prior
+cumulative strong-branching LP simplex count `γSBInit` (`0` at the root or for a standalone call)
+and prior pseudocost tables. -/
+def strongBranchingInit {V : Type*} (γSBInit : ℕ) (initPseudo : V → ℝ × ℝ)
+    (initCounts : V → ℕ) : StrongBranchingOutcome V where
   iters := 0
-  lpItersTotal := γNode
+  lpItersTotal := γSBInit
   noImprove := 0
   bestVar := none
   bestScore := 0
@@ -364,39 +364,39 @@ def strongBranchingInit {V : Type*} (γNode : ℕ) (initPseudo : V → ℝ × �
   varCounts := initCounts
   stopReason := none
 
-@[simp, grind =] theorem strongBranchingInit_iters {V : Type*} (γNode : ℕ)
+@[simp, grind =] theorem strongBranchingInit_iters {V : Type*} (γSBInit : ℕ)
     (initPseudo : V → ℝ × ℝ) (initCounts : V → ℕ) :
-    (strongBranchingInit γNode initPseudo initCounts).iters = 0 := by rfl
-@[simp, grind =] theorem strongBranchingInit_lpItersTotal {V : Type*} (γNode : ℕ)
+    (strongBranchingInit γSBInit initPseudo initCounts).iters = 0 := by rfl
+@[simp, grind =] theorem strongBranchingInit_lpItersTotal {V : Type*} (γSBInit : ℕ)
     (initPseudo : V → ℝ × ℝ) (initCounts : V → ℕ) :
-    (strongBranchingInit γNode initPseudo initCounts).lpItersTotal = γNode := by rfl
-@[simp, grind =] theorem strongBranchingInit_noImprove {V : Type*} (γNode : ℕ)
+    (strongBranchingInit γSBInit initPseudo initCounts).lpItersTotal = γSBInit := by rfl
+@[simp, grind =] theorem strongBranchingInit_noImprove {V : Type*} (γSBInit : ℕ)
     (initPseudo : V → ℝ × ℝ) (initCounts : V → ℕ) :
-    (strongBranchingInit γNode initPseudo initCounts).noImprove = 0 := by rfl
-@[simp, grind =] theorem strongBranchingInit_bestVar {V : Type*} (γNode : ℕ)
+    (strongBranchingInit γSBInit initPseudo initCounts).noImprove = 0 := by rfl
+@[simp, grind =] theorem strongBranchingInit_bestVar {V : Type*} (γSBInit : ℕ)
     (initPseudo : V → ℝ × ℝ) (initCounts : V → ℕ) :
-    (strongBranchingInit γNode initPseudo initCounts).bestVar = none := by rfl
-@[simp, grind =] theorem strongBranchingInit_bestScore {V : Type*} (γNode : ℕ)
+    (strongBranchingInit γSBInit initPseudo initCounts).bestVar = none := by rfl
+@[simp, grind =] theorem strongBranchingInit_bestScore {V : Type*} (γSBInit : ℕ)
     (initPseudo : V → ℝ × ℝ) (initCounts : V → ℕ) :
-    (strongBranchingInit γNode initPseudo initCounts).bestScore = 0 := by rfl
-@[simp, grind =] theorem strongBranchingInit_bestGain {V : Type*} (γNode : ℕ)
+    (strongBranchingInit γSBInit initPseudo initCounts).bestScore = 0 := by rfl
+@[simp, grind =] theorem strongBranchingInit_bestGain {V : Type*} (γSBInit : ℕ)
     (initPseudo : V → ℝ × ℝ) (initCounts : V → ℕ) :
-    (strongBranchingInit γNode initPseudo initCounts).bestGain = 0 := by rfl
-@[simp, grind =] theorem strongBranchingInit_gains {V : Type*} (γNode : ℕ)
+    (strongBranchingInit γSBInit initPseudo initCounts).bestGain = 0 := by rfl
+@[simp, grind =] theorem strongBranchingInit_gains {V : Type*} (γSBInit : ℕ)
     (initPseudo : V → ℝ × ℝ) (initCounts : V → ℕ) :
-    (strongBranchingInit γNode initPseudo initCounts).gains = [] := by rfl
-@[simp, grind =] theorem strongBranchingInit_nonzeroCount {V : Type*} (γNode : ℕ)
+    (strongBranchingInit γSBInit initPseudo initCounts).gains = [] := by rfl
+@[simp, grind =] theorem strongBranchingInit_nonzeroCount {V : Type*} (γSBInit : ℕ)
     (initPseudo : V → ℝ × ℝ) (initCounts : V → ℕ) :
-    (strongBranchingInit γNode initPseudo initCounts).nonzeroCount = 0 := by rfl
-@[simp, grind =] theorem strongBranchingInit_pseudocosts {V : Type*} (γNode : ℕ)
+    (strongBranchingInit γSBInit initPseudo initCounts).nonzeroCount = 0 := by rfl
+@[simp, grind =] theorem strongBranchingInit_pseudocosts {V : Type*} (γSBInit : ℕ)
     (initPseudo : V → ℝ × ℝ) (initCounts : V → ℕ) :
-    (strongBranchingInit γNode initPseudo initCounts).pseudocosts = initPseudo := by rfl
-@[simp, grind =] theorem strongBranchingInit_varCounts {V : Type*} (γNode : ℕ)
+    (strongBranchingInit γSBInit initPseudo initCounts).pseudocosts = initPseudo := by rfl
+@[simp, grind =] theorem strongBranchingInit_varCounts {V : Type*} (γSBInit : ℕ)
     (initPseudo : V → ℝ × ℝ) (initCounts : V → ℕ) :
-    (strongBranchingInit γNode initPseudo initCounts).varCounts = initCounts := by rfl
-@[simp, grind =] theorem strongBranchingInit_stopReason {V : Type*} (γNode : ℕ)
+    (strongBranchingInit γSBInit initPseudo initCounts).varCounts = initCounts := by rfl
+@[simp, grind =] theorem strongBranchingInit_stopReason {V : Type*} (γSBInit : ℕ)
     (initPseudo : V → ℝ × ℝ) (initCounts : V → ℕ) :
-    (strongBranchingInit γNode initPseudo initCounts).stopReason = none := by rfl
+    (strongBranchingInit γSBInit initPseudo initCounts).stopReason = none := by rfl
 
 /-- Single iteration of Probabilistic Lookahead Strong Branching,
 returning the accumulator unchanged once `stopReason.isSome`. -/
@@ -445,7 +445,8 @@ def strongBranchingStep {V : Type*} [DecidableEq V] (Lmax : ℝ) (γMax : ℕ) (
 
 /-- Full execution of Probabilistic Lookahead Strong Branching over at most `C` fractional
 unreliable candidates with working limits `Lmax = maxLookahead L cUninit cAll` and
-`γMax = maxSBLPIters γNode K`. -/
+`γMax = maxSBLPIters γNode K` (`γNode + K`), initializing strong-branching LP iterations at
+`0`. -/
 def runProbLookaheadSB {V : Type*} [DecidableEq V] (cands : List (BranchingCandidate V))
     (C : ℕ) (L : ℝ) (cUninit cAll γNode K : ℕ) (φ : ℝ) (minNonzero : ℕ) (ε wGain G : ℝ)
     (fitLaw : List ℝ → Measure ℝ) (initPseudo : V → ℝ × ℝ) (initCounts : V → ℕ) :
@@ -453,7 +454,7 @@ def runProbLookaheadSB {V : Type*} [DecidableEq V] (cands : List (BranchingCandi
   (cands.take C).foldl
     (strongBranchingStep (maxLookahead L cUninit cAll) (maxSBLPIters γNode K) φ minNonzero ε
       wGain G fitLaw)
-    (strongBranchingInit γNode initPseudo initCounts)
+    (strongBranchingInit 0 initPseudo initCounts)
 
 /-- Definitional unfolding of `runProbLookaheadSB`. -/
 theorem runProbLookaheadSB_def {V : Type*} [DecidableEq V] (cands : List (BranchingCandidate V))
@@ -464,7 +465,7 @@ theorem runProbLookaheadSB_def {V : Type*} [DecidableEq V] (cands : List (Branch
       (cands.take C).foldl
         (strongBranchingStep (maxLookahead L cUninit cAll) (maxSBLPIters γNode K) φ minNonzero ε
           wGain G fitLaw)
-        (strongBranchingInit γNode initPseudo initCounts) := by rfl
+        (strongBranchingInit 0 initPseudo initCounts) := by rfl
 
 /-- Once `stopReason` is `some _`, `strongBranchingStep` leaves the accumulator unchanged. -/
 theorem strongBranchingStep_of_isSome {V : Type*} [DecidableEq V] (Lmax : ℝ) (γMax : ℕ)
@@ -472,6 +473,7 @@ theorem strongBranchingStep_of_isSome {V : Type*} [DecidableEq V] (Lmax : ℝ) (
     {acc : StrongBranchingOutcome V} (h : acc.stopReason.isSome) (cand : BranchingCandidate V) :
     strongBranchingStep Lmax γMax φ minNonzero ε wGain G fitLaw acc cand = acc := by
   classical
+  cases cand
   simp [strongBranchingStep, h]
 
 /-- When `acc.stopReason = none`, `strongBranchingStep` increments `iters` by `1`. -/
@@ -483,6 +485,7 @@ theorem strongBranchingStep_iters_of_none {V : Type*} [DecidableEq V] (Lmax : �
       acc.iters + 1 := by
   classical
   have hnot : ¬ acc.stopReason.isSome := by simp [h]
+  cases cand
   simp [strongBranchingStep, hnot]
 
 /-- When `acc.stopReason = none`, `strongBranchingStep` adds `cand.lpIters` to `lpItersTotal`. -/
@@ -494,6 +497,7 @@ theorem strongBranchingStep_lpItersTotal_of_none {V : Type*} [DecidableEq V] (Lm
       acc.lpItersTotal + cand.lpIters := by
   classical
   have hnot : ¬ acc.stopReason.isSome := by simp [h]
+  cases cand
   simp [strongBranchingStep, hnot]
 
 /-- When `acc.stopReason = none`, `strongBranchingStep` appends
@@ -506,6 +510,7 @@ theorem strongBranchingStep_gains_of_none {V : Type*} [DecidableEq V] (Lmax : �
       acc.gains ++ [shiftedDualGain ε cand.downGain cand.upGain] := by
   classical
   have hnot : ¬ acc.stopReason.isSome := by simp [h]
+  cases cand
   simp only [strongBranchingStep, hnot, Bool.false_eq_true, ↓reduceIte]
 
 /-- When `acc.stopReason = none`, `strongBranchingStep` increments `nonzeroCount` iff the new
@@ -518,6 +523,7 @@ theorem strongBranchingStep_nonzeroCount_of_none {V : Type*} [DecidableEq V] (Lm
       then acc.nonzeroCount + 1 else acc.nonzeroCount := by
   classical
   have hnot : ¬ acc.stopReason.isSome := by simp [h]
+  cases cand
   simp only [strongBranchingStep, hnot, Bool.false_eq_true, ↓reduceIte]
 
 /-- When `acc.stopReason = none` and the candidate strictly improves the incumbent (or is the first
@@ -587,7 +593,7 @@ theorem runProbLookaheadSB_iters_le {V : Type*} [DecidableEq V]
   rw [runProbLookaheadSB_def]
   have h := foldl_strongBranchingStep_iters_le (maxLookahead L cUninit cAll)
     (maxSBLPIters γNode K) φ minNonzero ε wGain G fitLaw (cands.take C)
-    (strongBranchingInit γNode initPseudo initCounts)
+    (strongBranchingInit 0 initPseudo initCounts)
   simpa [strongBranchingInit_iters, List.length_take, min_comm] using h
 
 private lemma foldl_strongBranchingStep_gains_nonneg {V : Type*} [DecidableEq V] (Lmax : ℝ)
@@ -719,7 +725,7 @@ theorem runProbLookaheadSB_bestScore_eq_max {V : Type*} [DecidableEq V]
   rw [runProbLookaheadSB_def] at hnone ⊢
   have h := foldl_strongBranchingStep_argmax (maxLookahead L cUninit cAll) (maxSBLPIters γNode K)
     φ minNonzero ε wGain G fitLaw (cands.take C)
-    (strongBranchingInit γNode initPseudo initCounts)
+    (strongBranchingInit 0 initPseudo initCounts)
     (by simp [strongBranchingInit_bestVar]) (by simp [strongBranchingInit_stopReason]) hnone
   exact h.1
 
@@ -787,8 +793,96 @@ theorem strongBranchingStep_continues {V : Type*} [DecidableEq V] (Lmax : ℝ) (
     (strongBranchingStep Lmax γMax φ minNonzero ε wGain G fitLaw acc cand).stopReason = none := by
   classical
   have hnot_isSome : ¬ acc.stopReason.isSome := by simp [hnot]
+  cases cand
   simp only [strongBranchingStep, hnot_isSome, Bool.false_eq_true, ↓reduceIte]
   rw [ite_eq_right (not_le.mpr hL), ite_eq_right (not_lt.mpr hlp), ite_eq_right hpl]
+
+/-- LP-iteration limit stopping lemma for `strongBranchingStep`: whenever `acc.stopReason = none`,
+the non-improving streak remains below `Lmax`, and `γMax < acc.lpItersTotal + cand.lpIters`, the
+step breaks with `some .lpIterLimit`. -/
+theorem strongBranchingStep_lpIterLimit {V : Type*} [DecidableEq V] (Lmax : ℝ) (γMax : ℕ)
+    (φ : ℝ) (minNonzero : ℕ) (ε wGain G : ℝ) (fitLaw : List ℝ → Measure ℝ)
+    (acc : StrongBranchingOutcome V) (cand : BranchingCandidate V)
+    (hnot : acc.stopReason = none)
+    (hL : ((if acc.bestVar.isNone ∨
+        acc.bestScore < branchScore wGain (shiftedDualGain ε cand.downGain cand.upGain)
+          cand.auxScore
+      then 0 else acc.noImprove + 1 : ℕ) : ℝ) < Lmax)
+    (hlp : γMax < acc.lpItersTotal + cand.lpIters) :
+    (strongBranchingStep Lmax γMax φ minNonzero ε wGain G fitLaw acc cand).stopReason =
+      some .lpIterLimit := by
+  classical
+  have hnot_isSome : ¬ acc.stopReason.isSome := by simp [hnot]
+  cases cand
+  simp only [strongBranchingStep, hnot_isSome, Bool.false_eq_true, ↓reduceIte]
+  rw [ite_eq_right (not_le.mpr hL), ite_eq_left hlp]
+
+private lemma strongBranchingStep_lpItersTotal_le_add {V : Type*} [DecidableEq V] (Lmax : ℝ)
+    (γMax : ℕ) (φ : ℝ) (minNonzero : ℕ) (ε wGain G : ℝ) (fitLaw : List ℝ → Measure ℝ)
+    (acc : StrongBranchingOutcome V) (cand : BranchingCandidate V) :
+    (strongBranchingStep Lmax γMax φ minNonzero ε wGain G fitLaw acc cand).lpItersTotal ≤
+      acc.lpItersTotal + cand.lpIters := by
+  classical
+  unfold strongBranchingStep
+  split_ifs <;> simp
+
+private lemma foldl_strongBranchingStep_lpItersTotal_le {V : Type*} [DecidableEq V] (Lmax : ℝ)
+    (γMax : ℕ) (φ : ℝ) (minNonzero : ℕ) (ε wGain G : ℝ) (fitLaw : List ℝ → Measure ℝ)
+    (cs : List (BranchingCandidate V)) (acc : StrongBranchingOutcome V) :
+    (cs.foldl (strongBranchingStep Lmax γMax φ minNonzero ε wGain G fitLaw) acc).lpItersTotal ≤
+      acc.lpItersTotal + (cs.map (·.lpIters)).sum := by
+  induction cs generalizing acc with
+  | nil => simp
+  | cons c cs ih =>
+    simp only [List.foldl_cons, List.map_cons, List.sum_cons]
+    have h1 := ih (strongBranchingStep Lmax γMax φ minNonzero ε wGain G fitLaw acc c)
+    have h2 := strongBranchingStep_lpItersTotal_le_add Lmax γMax φ minNonzero ε wGain G fitLaw acc c
+    omega
+
+/-- Cumulative strong branching LP iterations executed by `runProbLookaheadSB` are bounded above
+by the total `lpIters` of the inspected prefix `cands.take C`. -/
+theorem runProbLookaheadSB_lpItersTotal_le_sum {V : Type*} [DecidableEq V]
+    (cands : List (BranchingCandidate V)) (C : ℕ) (L : ℝ) (cUninit cAll γNode K : ℕ)
+    (φ : ℝ) (minNonzero : ℕ) (ε wGain G : ℝ) (fitLaw : List ℝ → Measure ℝ)
+    (initPseudo : V → ℝ × ℝ) (initCounts : V → ℕ) :
+    (runProbLookaheadSB cands C L cUninit cAll γNode K φ minNonzero ε wGain G fitLaw
+      initPseudo initCounts).lpItersTotal ≤ ((cands.take C).map (·.lpIters)).sum := by
+  rw [runProbLookaheadSB_def]
+  have h := foldl_strongBranchingStep_lpItersTotal_le (maxLookahead L cUninit cAll)
+    (maxSBLPIters γNode K) φ minNonzero ε wGain G fitLaw (cands.take C)
+    (strongBranchingInit 0 initPseudo initCounts)
+  simpa [strongBranchingInit_lpItersTotal] using h
+
+/-- For a single candidate `[cand]` (`1 ≤ C`, `0 < Lmax`, `0 < φ * Lmax`), `runProbLookaheadSB`
+triggers `.lpIterLimit` if and only if `γNode + K < cand.lpIters` (confirming `γNode` contributes
+to the budget `γ^max = γ^node + K` without cancelling). -/
+theorem runProbLookaheadSB_singleton_lpIterLimit_iff {V : Type*} [DecidableEq V]
+    (cand : BranchingCandidate V) {C : ℕ} (hC : 1 ≤ C) {L : ℝ} {cUninit cAll : ℕ}
+    (hL : 0 < maxLookahead L cUninit cAll) {γNode K : ℕ} {φ : ℝ}
+    (hφL : 0 < φ * maxLookahead L cUninit cAll) (minNonzero : ℕ) (ε wGain G : ℝ)
+    (fitLaw : List ℝ → Measure ℝ) (initPseudo : V → ℝ × ℝ) (initCounts : V → ℕ) :
+    (runProbLookaheadSB [cand] C L cUninit cAll γNode K φ minNonzero ε wGain G fitLaw
+      initPseudo initCounts).stopReason =
+      if γNode + K < cand.lpIters then some .lpIterLimit else none := by
+  rw [runProbLookaheadSB_def, List.take_of_length_le (by simpa using hC), List.foldl_cons,
+    List.foldl_nil]
+  let init := strongBranchingInit 0 initPseudo initCounts
+  have hnot : init.stopReason = none := rfl
+  have himp : init.bestVar.isNone ∨
+      init.bestScore < branchScore wGain (shiftedDualGain ε cand.downGain cand.upGain)
+        cand.auxScore := Or.inl rfl
+  have hL' : ((if init.bestVar.isNone ∨
+      init.bestScore < branchScore wGain (shiftedDualGain ε cand.downGain cand.upGain)
+        cand.auxScore
+      then 0 else init.noImprove + 1 : ℕ) : ℝ) < maxLookahead L cUninit cAll := by
+    rw [ite_eq_left himp]; simpa using hL
+  split_ifs with hlt
+  · exact strongBranchingStep_lpIterLimit _ _ _ _ _ _ _ _ init cand hnot hL' (by
+      simpa [init, strongBranchingInit_lpItersTotal, maxSBLPIters_apply] using hlt)
+  · refine strongBranchingStep_continues _ _ _ _ _ _ _ _ init cand hnot hL' ?_ ?_
+    · rw [strongBranchingInit_lpItersTotal, zero_add, maxSBLPIters_apply]
+      exact not_lt.mp hlt
+    · rw [ite_eq_left himp]; intro hconj; exact not_le_of_gt hφL (by simpa using hconj.1)
 
 end Algorithm1
 

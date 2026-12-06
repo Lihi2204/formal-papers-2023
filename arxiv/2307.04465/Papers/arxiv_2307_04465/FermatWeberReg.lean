@@ -20,9 +20,9 @@ import Mathlib.Analysis.Convex.Continuous
 # Regularization of Symmetric Tropical Fermat–Weber Location Problems (`arXiv:2307.04465v1`)
 
 Formalization of the symmetric tropical Fermat–Weber regularization results from Subsection 5.2
-(`\label{prop:exactRegSol}`, lines 1060–1069) and Appendix A (`Euclidean structure on \torus{n}`,
+(Proposition 28, lines 1060–1069) and Appendix A (Euclidean structure on `ℝⁿ / ℝ1`,
 lines 1492–1519) of Andrei Comăneci, *Tropical convexity in location problems*
-(`arXiv:2307.04465v1`, `main.tex`), proved with standard axioms:
+(`arXiv:2307.04465v1`, `main.tex`), proved with standard Lean axioms:
 
 1. **Euclidean transport on `ProjTorus ι`**: global minimality equivalence
    `Papers.arxiv_2307_04465.isMinOn_projTorus_iff_zeroSum`, subdifferential identification on
@@ -63,10 +63,9 @@ lines 1492–1519) of Andrei Comăneci, *Tropical convexity in location problems
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2307.04465v1`):
-* Subsection 5.2 (`\label{prop:exactRegSol}`, lines 1060–1069, specialized to
-  `symmFermatWeberObj`):
+* Subsection 5.2 (Proposition 28, lines 1060–1069, specialized to `symmFermatWeberObj`):
   `Papers.arxiv_2307_04465.exists_pos_forall_isMinOn_symmFermatWeberObj_of_hasGaugeLinearGrowth`.
-* Appendix A (`Euclidean structure on \torus{n}`, lines 1492–1519):
+* Appendix A (Euclidean structure on `ProjTorus`, lines 1492–1519):
   `Papers.arxiv_2307_04465.isMinOn_projTorus_iff_zeroSum`,
   `Papers.arxiv_2307_04465.mem_subdifferential_zeroSum_iff_mem_subdifferential_euclidean`,
   `Papers.arxiv_2307_04465.subdifferential_lift_eq_image_zeroSum`,
@@ -902,7 +901,7 @@ theorem isMinOn_symmFermatWeberObj_of_isMinOn_add_lpGauge_one {ι κ : Type*} [F
       symmFermatWeberObj v m_eps + lam * lpGauge 1 (m_eps - v₀) := hm (Set.mem_univ m_eps)
   linarith
 
-/-- Qualitative exact-regularization theorem (`Proposition 27` of
+/-- Qualitative exact-regularization theorem (`Proposition 28` of
 `arXiv:2307.04465v1`) specialized to `symmFermatWeberObj` on `ProjTorus ι` with an arbitrary
 convex regularizer having sub-linear growth. -/
 theorem exists_pos_forall_isMinOn_symmFermatWeberObj_of_hasGaugeLinearGrowth {ι κ : Type*}

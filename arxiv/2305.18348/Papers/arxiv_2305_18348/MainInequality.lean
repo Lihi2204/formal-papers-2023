@@ -42,19 +42,29 @@ $\mathrm{EReal}$ on $[0, 1]^3$).
   g(t_1, -t_2, t_3) + g(t_1, t_2, -t_3) + g(t_1, -t_2, -t_3))$.
 - `Papers.arxiv_2305_18348.gu_polyanskiy_conjecture_nine` and
   `Papers.arxiv_2305_18348.gu_polyanskiy_conjecture_nine_ereal`: resolution of Conjecture 9 of
-  Gu and Polyanskiy.
+  Gu and Polyanskiy (plus `extendedArtanh`, `extendedMobiusArtanh`, and
+  `extendedWeightedMobiusArtanh` for the closed $[0, 1]^4$ `EReal` extension).
 - `Papers.arxiv_2305_18348.main_inequality_half_witness`: non-degenerate evaluation at
   $(1/2, 1/2, 1/2)$ and $\lambda = 1/2$.
 
 ## Source correspondence
 
 Formalizes Theorem 1, Proposition 2,
-Corollary 3 (`\cite[Conjecture 9]{gu2023weak}`), and Lemma 10
+Corollary 3 (Gu–Polyanskiy Conjecture 9), and Lemma 10
 of Kunal Marwaha, *A useful inequality of inverse hyperbolic tangent*, `arXiv:2305.18348v1`.
 
 ## Formalization Notes
 
-None.
+Over $\mathbb{R}$, `Real.artanh` is totalized with `Real.artanh (±1) = 0`, so
+`gu_polyanskiy_conjecture_nine` is stated on $\lambda \in [0, 1]$ and
+$\theta_1, \theta_2, \theta_3 \in [0, 1)$. Over $\mathrm{EReal}$,
+`gu_polyanskiy_conjecture_nine_ereal` extends to the full closed domain $[0, 1]^4$ using
+`extendedArtanh` ($\mathrm{artanh}(1) = \top$, $\mathrm{artanh}(-1) = \bot$) consistently on both
+sides via `extendedWeightedMobiusArtanh` and `extendedArtanh`. At $\lambda = 0$ with some
+$\theta_i = 1$, the right-hand side uses Lean's `EReal` convention $0 \cdot \top = 0$; at
+$\lambda = 1$ with at least two $\theta_i = 1$, mixed-sign patterns with $0 / 0$ inside
+$\mathrm{artanh}$ evaluate via $0 \cdot \mathrm{extendedArtanh}(0 / 0) = 0$ while the positive
+pattern evaluates to $\top$.
 -/
 
 public section
@@ -469,35 +479,236 @@ theorem gu_polyanskiy_conjecture_nine {lam θ₁ θ₂ θ₃ : ℝ}
   rw [sum_mul_artanh_eq_quarter_sum_weightedArtanhSum]
   linarith
 
-/-- Extended-real inverse hyperbolic tangent taking value $\top$ ($+\infty$) at $x = 1$ and
-$(\mathrm{artanh}(x) : \mathrm{EReal})$ otherwise. -/
-@[expose] noncomputable def extendedArtanh (x : ℝ) : EReal :=
-  if x = 1 then ⊤ else (Real.artanh x : EReal)
+/-- Extended-real inverse hyperbolic tangent taking values $\top$ ($+\infty$) at $x = 1$,
+$\bot$ ($-\infty$) at $x = -1$, and $(\mathrm{artanh}(x) : \mathrm{EReal})$ otherwise. -/
+@[expose, nolint defsWithUnderscore] noncomputable def extendedArtanh (x : ℝ) : EReal :=
+  if x = 1 then ⊤ else if x = -1 then ⊥ else (Real.artanh x : EReal)
 
 /-- Definitional formula for `extendedArtanh`. -/
 theorem extendedArtanh_def :
-    extendedArtanh = fun x ↦ if x = 1 then (⊤ : EReal) else (Real.artanh x : EReal) := rfl
+    extendedArtanh = fun x ↦
+      if x = 1 then (⊤ : EReal) else if x = -1 then (⊥ : EReal) else (Real.artanh x : EReal) :=
+  rfl
 
 /-- Evaluation of `extendedArtanh` at `1`. -/
 @[simp, grind =]
 lemma extendedArtanh_one : extendedArtanh 1 = ⊤ := by
   simp [extendedArtanh]
 
-/-- Evaluation of `extendedArtanh` away from `1`. -/
+/-- Evaluation of `extendedArtanh` at `-1`. -/
 @[simp, grind =]
-lemma extendedArtanh_of_ne_one {x : ℝ} (hx : x ≠ 1) :
+lemma extendedArtanh_neg_one : extendedArtanh (-1) = ⊥ := by
+  simp [extendedArtanh, show (-1 : ℝ) ≠ 1 by norm_num]
+
+/-- Evaluation of `extendedArtanh` away from `1` and `-1`. -/
+lemma extendedArtanh_of_ne {x : ℝ} (hx₁ : x ≠ 1) (hx₂ : x ≠ -1) :
     extendedArtanh x = (Real.artanh x : EReal) := by
-  simp [extendedArtanh, hx]
+  simp [extendedArtanh, hx₁, hx₂]
+
+/-- Evaluation of `extendedArtanh` at `0`. -/
+@[simp, grind =]
+lemma extendedArtanh_zero : extendedArtanh 0 = 0 := by
+  rw [extendedArtanh_of_ne (by norm_num) (by norm_num), Real.artanh_zero, EReal.coe_zero]
+
+/-- Evaluation of `extendedArtanh` on $(-1, 1)$. -/
+lemma extendedArtanh_of_mem_Ioo {x : ℝ} (hx : x ∈ Ioo (-1 : ℝ) 1) :
+    extendedArtanh x = (Real.artanh x : EReal) :=
+  extendedArtanh_of_ne hx.2.ne hx.1.ne'
 
 private lemma extendedArtanh_nonneg {x : ℝ} (hx : 0 ≤ x) : 0 ≤ extendedArtanh x := by
   by_cases hx1 : x = 1
   · subst hx1; simp
-  · rw [extendedArtanh_of_ne_one hx1]
+  · rw [extendedArtanh_of_ne hx1 (by linarith)]
     exact EReal.coe_nonneg.mpr (Real.artanh_nonneg hx)
 
+/-- Extended-real $\lambda$-damped Möbius inverse hyperbolic tangent
+$F_\lambda(t_1, t_2, t_3) = \mathrm{extendedArtanh}\!\left(\frac{\lambda(t_1 + t_2 + t_3 +
+t_1 t_2 t_3)}{1 + \lambda(t_1 t_2 + t_2 t_3 + t_3 t_1)}\right)$. -/
+@[expose, nolint defsWithUnderscore]
+noncomputable def extendedMobiusArtanh (lam t₁ t₂ t₃ : ℝ) : EReal :=
+  extendedArtanh (lam * (t₁ + t₂ + t₃ + t₁ * t₂ * t₃) /
+    (1 + lam * (t₁ * t₂ + t₂ * t₃ + t₃ * t₁)))
+
+/-- Definitional formula for `extendedMobiusArtanh`. -/
+theorem extendedMobiusArtanh_def :
+    extendedMobiusArtanh = fun lam t₁ t₂ t₃ ↦
+      extendedArtanh (lam * (t₁ + t₂ + t₃ + t₁ * t₂ * t₃) /
+        (1 + lam * (t₁ * t₂ + t₂ * t₃ + t₃ * t₁))) := rfl
+
+/-- Evaluation of `extendedMobiusArtanh`. -/
+@[simp, grind =]
+lemma extendedMobiusArtanh_apply (lam t₁ t₂ t₃ : ℝ) :
+    extendedMobiusArtanh lam t₁ t₂ t₃ =
+      extendedArtanh (lam * (t₁ + t₂ + t₃ + t₁ * t₂ * t₃) /
+        (1 + lam * (t₁ * t₂ + t₂ * t₃ + t₃ * t₁))) := rfl
+
+/-- Extended-real weighted combination $G_\lambda(t_1, t_2, t_3) =
+(t_1 + t_2 + t_3 + t_1 t_2 t_3)\, F_\lambda(t_1, t_2, t_3)$ in $\mathrm{EReal}$. -/
+@[expose, nolint defsWithUnderscore]
+noncomputable def extendedWeightedMobiusArtanh (lam t₁ t₂ t₃ : ℝ) : EReal :=
+  ((t₁ + t₂ + t₃ + t₁ * t₂ * t₃ : ℝ) : EReal) * extendedMobiusArtanh lam t₁ t₂ t₃
+
+/-- Definitional formula for `extendedWeightedMobiusArtanh`. -/
+theorem extendedWeightedMobiusArtanh_def :
+    extendedWeightedMobiusArtanh = fun lam t₁ t₂ t₃ ↦
+      ((t₁ + t₂ + t₃ + t₁ * t₂ * t₃ : ℝ) : EReal) * extendedMobiusArtanh lam t₁ t₂ t₃ := rfl
+
+/-- Evaluation of `extendedWeightedMobiusArtanh`. -/
+@[simp, grind =]
+lemma extendedWeightedMobiusArtanh_apply (lam t₁ t₂ t₃ : ℝ) :
+    extendedWeightedMobiusArtanh lam t₁ t₂ t₃ =
+      ((t₁ + t₂ + t₃ + t₁ * t₂ * t₃ : ℝ) : EReal) * extendedMobiusArtanh lam t₁ t₂ t₃ := rfl
+
+private lemma extendedWeightedMobiusArtanh_zero (t₁ t₂ t₃ : ℝ) :
+    extendedWeightedMobiusArtanh 0 t₁ t₂ t₃ = 0 := by
+  simp [extendedWeightedMobiusArtanh_apply, extendedMobiusArtanh_apply]
+
+/-- On the open cube $(-1, 1)^3$ with $\lambda \in [0, 1]$, `extendedWeightedMobiusArtanh` agrees
+with the coercion of `weightedMobiusArtanh` to $\mathrm{EReal}$. -/
+theorem extendedWeightedMobiusArtanh_eq_coe {lam t₁ t₂ t₃ : ℝ}
+    (hlam : lam ∈ Icc (0 : ℝ) 1)
+    (ht₁ : t₁ ∈ Ioo (-1 : ℝ) 1) (ht₂ : t₂ ∈ Ioo (-1 : ℝ) 1) (ht₃ : t₃ ∈ Ioo (-1 : ℝ) 1) :
+    extendedWeightedMobiusArtanh lam t₁ t₂ t₃ =
+      (weightedMobiusArtanh lam t₁ t₂ t₃ : EReal) := by
+  set c : ℝ := (1 + t₁) * (1 + t₂) * (1 + t₃)
+  set d : ℝ := (1 - t₁) * (1 - t₂) * (1 - t₃)
+  have hc : 0 < c := by
+    have : 0 < 1 + t₁ := by linarith [ht₁.1]
+    have : 0 < 1 + t₂ := by linarith [ht₂.1]
+    have : 0 < 1 + t₃ := by linarith [ht₃.1]
+    positivity
+  have hd : 0 < d := by
+    have : 0 < 1 - t₁ := by linarith [ht₁.2]
+    have : 0 < 1 - t₂ := by linarith [ht₂.2]
+    have : 0 < 1 - t₃ := by linarith [ht₃.2]
+    positivity
+  have h1lam : 0 ≤ 1 - lam := sub_nonneg.mpr hlam.2
+  have hadd : 0 < (1 - lam) + lam * c := by
+    rcases eq_or_lt_of_le hlam.1 with rfl | hpos
+    · norm_num
+    · nlinarith
+  have hsub : 0 < (1 - lam) + lam * d := by
+    rcases eq_or_lt_of_le hlam.1 with rfl | hpos
+    · norm_num
+    · nlinarith
+  have hden_eq : 1 + lam * (t₁ * t₂ + t₂ * t₃ + t₃ * t₁) =
+      (1 - lam) + lam / 2 * (c + d) := by
+    dsimp only [c, d]; ring
+  have hnum_eq : lam * (t₁ + t₂ + t₃ + t₁ * t₂ * t₃) = lam / 2 * (c - d) := by
+    dsimp only [c, d]; ring
+  have hden_pos : 0 < 1 + lam * (t₁ * t₂ + t₂ * t₃ + t₃ * t₁) := by
+    rw [hden_eq]; linarith
+  have harg_lt : lam * (t₁ + t₂ + t₃ + t₁ * t₂ * t₃) /
+      (1 + lam * (t₁ * t₂ + t₂ * t₃ + t₃ * t₁)) < 1 := by
+    rw [div_lt_one hden_pos, hden_eq, hnum_eq]
+    linarith
+  have harg_gt : -1 < lam * (t₁ + t₂ + t₃ + t₁ * t₂ * t₃) /
+      (1 + lam * (t₁ * t₂ + t₂ * t₃ + t₃ * t₁)) := by
+    rw [lt_div_iff₀ hden_pos, hden_eq, hnum_eq]
+    linarith
+  rw [extendedWeightedMobiusArtanh_apply, extendedMobiusArtanh_apply,
+    extendedArtanh_of_mem_Ioo ⟨harg_gt, harg_lt⟩,
+    weightedMobiusArtanh_apply, mobiusArtanh_apply, EReal.coe_mul]
+
+private lemma extendedWeightedMobiusArtanh_nonneg {lam t₁ t₂ t₃ : ℝ}
+    (hlam : lam ∈ Icc (0 : ℝ) 1)
+    (ht₁ : t₁ ∈ Icc (-1 : ℝ) 1) (ht₂ : t₂ ∈ Icc (-1 : ℝ) 1) (ht₃ : t₃ ∈ Icc (-1 : ℝ) 1) :
+    0 ≤ extendedWeightedMobiusArtanh lam t₁ t₂ t₃ := by
+  rcases eq_or_lt_of_le hlam.1 with rfl | hlam_pos
+  · rw [extendedWeightedMobiusArtanh_zero]
+  set p : ℝ := t₁ + t₂ + t₃ + t₁ * t₂ * t₃
+  set c : ℝ := (1 + t₁) * (1 + t₂) * (1 + t₃)
+  set d : ℝ := (1 - t₁) * (1 - t₂) * (1 - t₃)
+  have hc : 0 ≤ c := by
+    have : 0 ≤ 1 + t₁ := by linarith [ht₁.1]
+    have : 0 ≤ 1 + t₂ := by linarith [ht₂.1]
+    have : 0 ≤ 1 + t₃ := by linarith [ht₃.1]
+    positivity
+  have hd : 0 ≤ d := by
+    have : 0 ≤ 1 - t₁ := by linarith [ht₁.2]
+    have : 0 ≤ 1 - t₂ := by linarith [ht₂.2]
+    have : 0 ≤ 1 - t₃ := by linarith [ht₃.2]
+    positivity
+  have hp_eq : p = (c - d) / 2 := by dsimp only [p, c, d]; ring
+  have hden_eq : 1 + lam * (t₁ * t₂ + t₂ * t₃ + t₃ * t₁) =
+      (1 - lam) + lam / 2 * (c + d) := by
+    dsimp only [c, d]; ring
+  have h1lam : 0 ≤ 1 - lam := sub_nonneg.mpr hlam.2
+  rw [extendedWeightedMobiusArtanh_apply, extendedMobiusArtanh_apply]
+  rcases lt_trichotomy p 0 with hp_neg | hp_zero | hp_pos
+  · have hd_pos : 0 < d := by linarith
+    have hden_pos : 0 < 1 + lam * (t₁ * t₂ + t₂ * t₃ + t₃ * t₁) := by
+      rw [hden_eq]; nlinarith
+    have hnum_neg : lam * p < 0 := mul_neg_of_pos_of_neg hlam_pos hp_neg
+    have harg_nonpos : lam * p / (1 + lam * (t₁ * t₂ + t₂ * t₃ + t₃ * t₁)) ≤ 0 :=
+      (div_nonpos_of_nonpos_of_nonneg hnum_neg.le hden_pos.le)
+    have harg_ne_one : lam * p / (1 + lam * (t₁ * t₂ + t₂ * t₃ + t₃ * t₁)) ≠ 1 := by
+      linarith
+    have hadd_nn : 0 ≤ (1 - lam) + lam * c := by positivity
+    have harg_ge : -1 ≤ lam * p / (1 + lam * (t₁ * t₂ + t₂ * t₃ + t₃ * t₁)) := by
+      rw [le_div_iff₀ hden_pos, hden_eq, hp_eq]
+      linarith
+    rcases eq_or_lt_of_le harg_ge with harg_eq | harg_gt
+    · rw [← harg_eq, extendedArtanh_neg_one]
+      have hneg : (p : EReal) < 0 := EReal.coe_neg'.mpr hp_neg
+      exact (EReal.mul_bot_of_neg hneg).symm ▸ le_top
+    · rw [extendedArtanh_of_ne harg_ne_one harg_gt.ne', ← EReal.coe_mul, EReal.coe_nonneg]
+      have hart_neg : Real.artanh (lam * p / (1 + lam * (t₁ * t₂ + t₂ * t₃ + t₃ * t₁))) ≤ 0 := by
+        have hpos_neg : 0 ≤ -(lam * p / (1 + lam * (t₁ * t₂ + t₂ * t₃ + t₃ * t₁))) := by
+          linarith
+        have := Real.artanh_nonneg hpos_neg
+        rw [Real.artanh_neg_eq_neg_artanh] at this
+        linarith
+      exact mul_nonneg_of_nonpos_of_nonpos hp_neg.le hart_neg
+  · simp [p] at hp_zero
+    simp [hp_zero]
+  · have hc_pos : 0 < c := by linarith
+    have hden_pos : 0 < 1 + lam * (t₁ * t₂ + t₂ * t₃ + t₃ * t₁) := by
+      rw [hden_eq]; nlinarith
+    have hnum_pos : 0 < lam * p := mul_pos hlam_pos hp_pos
+    have harg_nonneg : 0 ≤ lam * p / (1 + lam * (t₁ * t₂ + t₂ * t₃ + t₃ * t₁)) :=
+      div_nonneg hnum_pos.le hden_pos.le
+    have harg_ne_neg_one : lam * p / (1 + lam * (t₁ * t₂ + t₂ * t₃ + t₃ * t₁)) ≠ -1 := by
+      linarith
+    have hsub_nn : 0 ≤ (1 - lam) + lam * d := by positivity
+    have harg_le : lam * p / (1 + lam * (t₁ * t₂ + t₂ * t₃ + t₃ * t₁)) ≤ 1 := by
+      rw [div_le_one hden_pos, hden_eq, hp_eq]
+      linarith
+    rcases eq_or_lt_of_le harg_le with harg_eq | harg_lt
+    · rw [harg_eq, extendedArtanh_one, EReal.mul_top_of_pos (EReal.coe_pos.mpr hp_pos)]
+      exact le_top
+    · rw [extendedArtanh_of_ne harg_lt.ne harg_ne_neg_one, ← EReal.coe_mul, EReal.coe_nonneg]
+      exact mul_nonneg hp_pos.le (Real.artanh_nonneg harg_nonneg)
+
+/-- On the boundary $\lambda = 1$ with $\theta_1, \theta_2, \theta_3 \in [0, 1]$ and some
+$\theta_i = 1$, the positive-orthant term `extendedWeightedMobiusArtanh 1 θ₁ θ₂ θ₃` equals
+$\top$. -/
+theorem extendedWeightedMobiusArtanh_one_eq_top {θ₁ θ₂ θ₃ : ℝ}
+    (hθ₁ : θ₁ ∈ Icc (0 : ℝ) 1) (hθ₂ : θ₂ ∈ Icc (0 : ℝ) 1) (hθ₃ : θ₃ ∈ Icc (0 : ℝ) 1)
+    (h1 : θ₁ = 1 ∨ θ₂ = 1 ∨ θ₃ = 1) :
+    extendedWeightedMobiusArtanh 1 θ₁ θ₂ θ₃ = ⊤ := by
+  have hd : (1 - θ₁) * (1 - θ₂) * (1 - θ₃) = 0 := by
+    rcases h1 with rfl | rfl | rfl <;> ring
+  have hc : 0 < (1 + θ₁) * (1 + θ₂) * (1 + θ₃) := by
+    have : 0 < 1 + θ₁ := by linarith [hθ₁.1]
+    have : 0 < 1 + θ₂ := by linarith [hθ₂.1]
+    have : 0 < 1 + θ₃ := by linarith [hθ₃.1]
+    positivity
+  have hsum_eq : θ₁ + θ₂ + θ₃ + θ₁ * θ₂ * θ₃ =
+      ((1 + θ₁) * (1 + θ₂) * (1 + θ₃) - (1 - θ₁) * (1 - θ₂) * (1 - θ₃)) / 2 := by ring
+  have hden_eq : 1 + 1 * (θ₁ * θ₂ + θ₂ * θ₃ + θ₃ * θ₁) =
+      ((1 + θ₁) * (1 + θ₂) * (1 + θ₃) + (1 - θ₁) * (1 - θ₂) * (1 - θ₃)) / 2 := by ring
+  have hpos : 0 < θ₁ + θ₂ + θ₃ + θ₁ * θ₂ * θ₃ := by
+    rw [hsum_eq, hd, sub_zero]; positivity
+  have harg : 1 * (θ₁ + θ₂ + θ₃ + θ₁ * θ₂ * θ₃) /
+      (1 + 1 * (θ₁ * θ₂ + θ₂ * θ₃ + θ₃ * θ₁)) = 1 := by
+    rw [one_mul, hden_eq, hsum_eq, hd, add_zero, sub_zero, div_self (by positivity)]
+  rw [extendedWeightedMobiusArtanh_apply, extendedMobiusArtanh_apply, harg, extendedArtanh_one]
+  exact EReal.mul_top_of_pos (EReal.coe_pos.mpr hpos)
+
 /-- **Conjecture 9 of Gu and Polyanskiy on $[0, 1]^4$ in $\mathrm{EReal}$** (Corollary 3):
-Including the boundary $\theta_i = 1$ where $\mathrm{artanh}(1) = +\infty$, for all
-$\lambda, \theta_1, \theta_2, \theta_3 \in [0, 1]$,
+Using `extendedArtanh` ($\mathrm{artanh}(1) = \top$, $\mathrm{artanh}(-1) = \bot$) consistently on
+both sides, for all $\lambda, \theta_1, \theta_2, \theta_3 \in [0, 1]$,
 $$\frac{1}{4}\bigl(G_\lambda(\theta_1, \theta_2, \theta_3) +
 G_\lambda(\theta_1, -\theta_2, \theta_3) + G_\lambda(\theta_1, \theta_2, -\theta_3) +
 G_\lambda(\theta_1, -\theta_2, -\theta_3)\bigr)
@@ -505,14 +716,15 @@ G_\lambda(\theta_1, -\theta_2, -\theta_3)\bigr)
 theorem gu_polyanskiy_conjecture_nine_ereal {lam θ₁ θ₂ θ₃ : ℝ}
     (hlam : lam ∈ Icc (0 : ℝ) 1)
     (hθ₁ : θ₁ ∈ Icc (0 : ℝ) 1) (hθ₂ : θ₂ ∈ Icc (0 : ℝ) 1) (hθ₃ : θ₃ ∈ Icc (0 : ℝ) 1) :
-    ((1 / 4 * (weightedMobiusArtanh lam θ₁ θ₂ θ₃ + weightedMobiusArtanh lam θ₁ (-θ₂) θ₃ +
-        weightedMobiusArtanh lam θ₁ θ₂ (-θ₃) + weightedMobiusArtanh lam θ₁ (-θ₂) (-θ₃)) : ℝ) :
-        EReal) ≤
+    ((1 / 4 : ℝ) : EReal) * (extendedWeightedMobiusArtanh lam θ₁ θ₂ θ₃ +
+        extendedWeightedMobiusArtanh lam θ₁ (-θ₂) θ₃ +
+        extendedWeightedMobiusArtanh lam θ₁ θ₂ (-θ₃) +
+        extendedWeightedMobiusArtanh lam θ₁ (-θ₂) (-θ₃)) ≤
       (lam : EReal) * ((θ₁ : EReal) * extendedArtanh θ₁ +
         (θ₂ : EReal) * extendedArtanh θ₂ + (θ₃ : EReal) * extendedArtanh θ₃) := by
   by_cases h1 : θ₁ = 1 ∨ θ₂ = 1 ∨ θ₃ = 1
   · rcases eq_or_lt_of_le hlam.1 with rfl | hlam_pos
-    · simp [weightedMobiusArtanh_apply, mobiusArtanh_apply]
+    · simp
     · have hsum_top : (θ₁ : EReal) * extendedArtanh θ₁ +
           (θ₂ : EReal) * extendedArtanh θ₂ + (θ₃ : EReal) * extendedArtanh θ₃ = ⊤ := by
         have ht₁_nn : 0 ≤ (θ₁ : EReal) * extendedArtanh θ₁ :=
@@ -535,13 +747,47 @@ theorem gu_polyanskiy_conjecture_nine_ereal {lam θ₁ θ₂ θ₃ : ℝ}
       exact le_top
   · push Not at h1
     rcases h1 with ⟨hne₁, hne₂, hne₃⟩
-    rw [extendedArtanh_of_ne_one hne₁, extendedArtanh_of_ne_one hne₂,
-      extendedArtanh_of_ne_one hne₃]
+    have hθ₁' : θ₁ ∈ Ioo (-1 : ℝ) 1 := ⟨by linarith [hθ₁.1], lt_of_le_of_ne hθ₁.2 hne₁⟩
+    have hθ₂' : θ₂ ∈ Ioo (-1 : ℝ) 1 := ⟨by linarith [hθ₂.1], lt_of_le_of_ne hθ₂.2 hne₂⟩
+    have hθ₃' : θ₃ ∈ Ioo (-1 : ℝ) 1 := ⟨by linarith [hθ₃.1], lt_of_le_of_ne hθ₃.2 hne₃⟩
+    have hnθ₂' : -θ₂ ∈ Ioo (-1 : ℝ) 1 := ⟨by linarith [hθ₂'.2], by linarith [hθ₂'.1]⟩
+    have hnθ₃' : -θ₃ ∈ Ioo (-1 : ℝ) 1 := ⟨by linarith [hθ₃'.2], by linarith [hθ₃'.1]⟩
+    rw [extendedWeightedMobiusArtanh_eq_coe hlam hθ₁' hθ₂' hθ₃',
+      extendedWeightedMobiusArtanh_eq_coe hlam hθ₁' hnθ₂' hθ₃',
+      extendedWeightedMobiusArtanh_eq_coe hlam hθ₁' hθ₂' hnθ₃',
+      extendedWeightedMobiusArtanh_eq_coe hlam hθ₁' hnθ₂' hnθ₃',
+      extendedArtanh_of_mem_Ioo hθ₁', extendedArtanh_of_mem_Ioo hθ₂',
+      extendedArtanh_of_mem_Ioo hθ₃']
     have hreal := gu_polyanskiy_conjecture_nine hlam
-      ⟨hθ₁.1, lt_of_le_of_ne hθ₁.2 hne₁⟩
-      ⟨hθ₂.1, lt_of_le_of_ne hθ₂.2 hne₂⟩
-      ⟨hθ₃.1, lt_of_le_of_ne hθ₃.2 hne₃⟩
+      ⟨hθ₁.1, hθ₁'.2⟩ ⟨hθ₂.1, hθ₂'.2⟩ ⟨hθ₃.1, hθ₃'.2⟩
     exact_mod_cast hreal
+
+/-- On the singular boundary $\lambda = 1$ with $\theta_1, \theta_2, \theta_3 \in [0, 1]$ and
+some $\theta_i = 1$, the LHS of `gu_polyanskiy_conjecture_nine_ereal` equals $\top$ (not `0`). -/
+theorem gu_polyanskiy_conjecture_nine_ereal_lhs_eq_top {θ₁ θ₂ θ₃ : ℝ}
+    (hθ₁ : θ₁ ∈ Icc (0 : ℝ) 1) (hθ₂ : θ₂ ∈ Icc (0 : ℝ) 1) (hθ₃ : θ₃ ∈ Icc (0 : ℝ) 1)
+    (h1 : θ₁ = 1 ∨ θ₂ = 1 ∨ θ₃ = 1) :
+    ((1 / 4 : ℝ) : EReal) * (extendedWeightedMobiusArtanh 1 θ₁ θ₂ θ₃ +
+        extendedWeightedMobiusArtanh 1 θ₁ (-θ₂) θ₃ +
+        extendedWeightedMobiusArtanh 1 θ₁ θ₂ (-θ₃) +
+        extendedWeightedMobiusArtanh 1 θ₁ (-θ₂) (-θ₃)) = ⊤ := by
+  have hlam : (1 : ℝ) ∈ Icc (0 : ℝ) 1 := ⟨zero_le_one, le_rfl⟩
+  have hθ₁' : θ₁ ∈ Icc (-1 : ℝ) 1 := ⟨by linarith [hθ₁.1], hθ₁.2⟩
+  have hθ₂' : θ₂ ∈ Icc (-1 : ℝ) 1 := ⟨by linarith [hθ₂.1], hθ₂.2⟩
+  have hθ₃' : θ₃ ∈ Icc (-1 : ℝ) 1 := ⟨by linarith [hθ₃.1], hθ₃.2⟩
+  have hnθ₂' : -θ₂ ∈ Icc (-1 : ℝ) 1 := ⟨by linarith [hθ₂.2], by linarith [hθ₂.1]⟩
+  have hnθ₃' : -θ₃ ∈ Icc (-1 : ℝ) 1 := ⟨by linarith [hθ₃.2], by linarith [hθ₃.1]⟩
+  have h2_nn : 0 ≤ extendedWeightedMobiusArtanh 1 θ₁ (-θ₂) θ₃ :=
+    extendedWeightedMobiusArtanh_nonneg hlam hθ₁' hnθ₂' hθ₃'
+  have h3_nn : 0 ≤ extendedWeightedMobiusArtanh 1 θ₁ θ₂ (-θ₃) :=
+    extendedWeightedMobiusArtanh_nonneg hlam hθ₁' hθ₂' hnθ₃'
+  have h4_nn : 0 ≤ extendedWeightedMobiusArtanh 1 θ₁ (-θ₂) (-θ₃) :=
+    extendedWeightedMobiusArtanh_nonneg hlam hθ₁' hnθ₂' hnθ₃'
+  rw [extendedWeightedMobiusArtanh_one_eq_top hθ₁ hθ₂ hθ₃ h1,
+    EReal.top_add_of_ne_bot (ne_of_gt (lt_of_lt_of_le EReal.bot_lt_zero h2_nn)),
+    EReal.top_add_of_ne_bot (ne_of_gt (lt_of_lt_of_le EReal.bot_lt_zero h3_nn)),
+    EReal.top_add_of_ne_bot (ne_of_gt (lt_of_lt_of_le EReal.bot_lt_zero h4_nn)),
+    EReal.mul_top_of_pos (EReal.coe_pos.mpr (by norm_num))]
 
 /-! ### Non-trivial intended-domain witness -/
 

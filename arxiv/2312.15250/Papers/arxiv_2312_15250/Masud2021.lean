@@ -579,6 +579,7 @@ theorem masud2021_replay_m1_succeeds {ℓ : ℕ} (p : ProtocolPrimitives ℓ)
     (gwU : Masud2021GWUser ℓ) (seenGW : Finset (BitVec ℓ)) (m1 : Masud2021M1 ℓ)
     (skU n2 n1' : BitVec ℓ) (hbeta : m1.betaU = gwU.tempId) (hfresh : n1' ∉ seenGW) :
     (masud2021GwStep2 p gwU seenGW (replayM1 m1 n1') skU n2).isSome = true := by
+  show (masud2021GwStep2 p gwU seenGW (replayM1 m1 n1') skU n2).isSome = true
   simp [masud2021GwStep2, replayM1, hbeta, hfresh]
 
 /-- Section 3.4 (`main.tex:226-228`): Because `N_2` is not bound into `K_u^* = h(β_u ∥ K_u)`,
@@ -588,6 +589,7 @@ theorem masud2021_replay_m2_succeeds {ℓ : ℕ} (p : ProtocolPrimitives ℓ)
     (ud : Masud2021UD ℓ) (m2 : Masud2021M2 ℓ) (n3 betaSN n2' : BitVec ℓ)
     (hk : m2.kUStar = p.hash2 ud.tempId ud.secretKey) (hfresh : n2' ∉ ud.seenNonces) :
     (masud2021UdStep3 p ud (replayM2 m2 n2') n3 betaSN).isSome = true := by
+  show (masud2021UdStep3 p ud (replayM2 m2 n2') n3 betaSN).isSome = true
   simp [masud2021UdStep3, replayM2, hk, hfresh]
 
 /-- Section 3.4 (`main.tex:226-228`): Because `N_3` is not bound into `R_u^*`, replaying a
@@ -598,6 +600,7 @@ theorem masud2021_replay_m3_succeeds {ℓ : ℕ} (p : ProtocolPrimitives ℓ)
     (hrU : m3.rUStar = (gwU.response ^^^ gwU.secretKey) ^^^ skU)
     (hbeta : m3.betaSN = gwSN.tempId) (hfresh : n3' ∉ seenGW) :
     (masud2021GwStep4 p gwU gwSN seenGW (replayM3 m3 n3') skU skSN n4).isSome = true := by
+  show (masud2021GwStep4 p gwU gwSN seenGW (replayM3 m3 n3') skU skSN n4).isSome = true
   simp [masud2021GwStep4, replayM3, hrU, hbeta, hfresh]
 
 /-- Section 3.4 (`main.tex:226-228`): Because `N_4` is not bound into `K_{sn}^*`, replaying a
@@ -606,6 +609,7 @@ theorem masud2021_replay_m4_succeeds {ℓ : ℕ} (p : ProtocolPrimitives ℓ)
     (sn : Masud2021SN ℓ) (m4 : Masud2021M4 ℓ) (n5 n4' : BitVec ℓ)
     (hk : m4.kSNStar = p.hash2 sn.tempId sn.secretKey) (hfresh : n4' ∉ sn.seenNonces) :
     (masud2021SnStep5 p sn (replayM4 m4 n4') n5).isSome = true := by
+  show (masud2021SnStep5 p sn (replayM4 m4 n4') n5).isSome = true
   simp [masud2021SnStep5, replayM4, hk, hfresh]
 
 /-- Section 3.4 (`main.tex:226-228`): Because `N_5` is not bound into `R_{sn}^*`, replaying a
@@ -615,6 +619,7 @@ theorem masud2021_replay_m5_succeeds {ℓ : ℕ} (gwSN : Masud2021GWSN ℓ)
     (hrSN : m5.rSNStar = (gwSN.response ^^^ skSN) ^^^ gwSN.secretKey)
     (hfresh : n5' ∉ seenGW) :
     (masud2021GwStep5 gwSN seenGW (replayM5 m5 n5') skSN).isSome = true := by
+  show (masud2021GwStep5 gwSN seenGW (replayM5 m5 n5') skSN).isSome = true
   simp [masud2021GwStep5, replayM5, hrSN, hfresh]
 
 /-- Probabilistic replay game for Section 3.4 (`main.tex:227`): an adversary captures a valid

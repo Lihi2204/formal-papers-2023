@@ -32,7 +32,7 @@ This module formalizes Section 3 and Appendix B of Issa, Esposito, and Gastpar,
   and the radial Gaussian moment identity `integral_Ioi_pow_mul_exp_neg_sq`.
 * Closed-form evaluation `ballLeakageIntegral_two_isotropicGaussian` of the $L_2$ outer-ball
   leakage integral $h(d, 2, f, R)$ and the per-step logarithmic argument identity
-  `gaussianL2StepTerm_eq` for Theorem 2.
+  `gaussianL2StepTerm_eq` for Theorem 4 (`main.tex:311-322`).
 
 All results are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 -/
@@ -248,7 +248,7 @@ theorem integral_Ioi_pow_mul_exp_neg_sq (n : ℕ) :
   rw [h_fun] at h
   linarith
 
-/-! ### 4. Closed-Form $L_2$ Outer-Ball Leakage Integral (Theorem 2) -/
+/-! ### 4. Closed-Form $L_2$ Outer-Ball Leakage Integral (Theorem 4) -/
 
 private lemma integrableOn_radial_gaussian_term {σ : ℝ} (hσ : 0 < σ) (i : ℕ) :
     IntegrableOn (fun u : ℝ => u ^ i * Real.exp (-u ^ 2 / (2 * σ ^ 2))) (Set.Ioi 0) := by
@@ -634,7 +634,8 @@ theorem ballLeakageIntegral_two_isotropicGaussian_of_pos {d : ℕ} (hd : 1 ≤ d
     simp [hchoose]
 
 /-- Algebraic identity for the per-step $L_2$-Gaussian maximal-leakage bound argument:
-$f(0) V_2(d, R) + h(d, 2, f, R)$ matches the explicit Gamma-binomial formula in Theorem 2. -/
+$f(0) V_2(d, R) + h(d, 2, f, R)$ matches the explicit Gamma-binomial formula in Theorem 4
+(`main.tex:311-322`). -/
 theorem gaussianL2StepTerm_eq {d : ℕ} (hd : 1 ≤ d) {σ R : ℝ} (hσ : 0 < σ) (hR : 0 ≤ R) :
     isotropicGaussianDensity d σ 0 * lpBallVolume d 2 R +
         ballLeakageIntegral d 2 (isotropicGaussianDensity d σ) R =

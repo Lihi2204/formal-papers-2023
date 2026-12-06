@@ -24,82 +24,82 @@ $2^k p^2$ ($n \in \{18, 36, 200\}$), and the Section 5 finiteness conjectures fo
 ## Main declarations
 
 - **Divisibility lemmas for the $j = 2$ Case 3 equation**:
-  `Nat.dvd_two_pow_sub_one_case3_j2_int`, `Nat.succ_dvd_two_pow_add_two_case3_j2_int`,
-  `Nat.dvd_two_pow_sub_one_case3_j2`, `Nat.succ_dvd_two_pow_add_two_case3_j2`,
-  `Nat.dvd_two_pow_sub_one_and_succ_dvd_two_pow_add_two_case3_j2`,
-  `Nat.dvd_two_pow_sub_one_and_succ_dvd_two_pow_add_two_case3_j2_pos`.
+  `dvd_two_pow_sub_one_case3_j2_int`, `succ_dvd_two_pow_add_two_case3_j2_int`,
+  `dvd_two_pow_sub_one_case3_j2`, `succ_dvd_two_pow_add_two_case3_j2`,
+  `dvd_two_pow_sub_one_and_succ_dvd_two_pow_add_two_case3_j2`,
+  `dvd_two_pow_sub_one_and_succ_dvd_two_pow_add_two_case3_j2_pos`.
 - **Case 3 ($n = 36$) classification**:
-  `Nat.isTwoNearPerfectWith_one_eighteen_36`, `Nat.isTwoNearPerfect_36_prime_sq`,
-  `Nat.eq_thirty_six_of_isTwoNearPerfectWith_ordered_one_two_pow_mul_prime_sq`,
-  `Nat.eq_thirty_six_of_isTwoNearPerfectWith_one_two_pow_mul_prime_sq`,
-  `Nat.eq_thirty_six_of_isTwoNearPerfectWith_of_typeI_of_typeIII`,
-  `Nat.eq_thirty_six_of_isTwoNearPerfectWith_of_typeIII_of_typeI`.
+  `isTwoNearPerfectWith_one_eighteen_36`, `isTwoNearPerfect_36_prime_sq`,
+  `eq_thirty_six_of_isTwoNearPerfectWith_ordered_one_two_pow_mul_prime_sq`,
+  `eq_thirty_six_of_isTwoNearPerfectWith_one_two_pow_mul_prime_sq`,
+  `eq_thirty_six_of_isTwoNearPerfectWith_of_typeI_of_typeIII`,
+  `eq_thirty_six_of_isTwoNearPerfectWith_of_typeIII_of_typeI`.
 - **Case 5 ($n = 200$) classification**:
-  `Nat.isTwoNearPerfectWith_twenty_five_forty_two_hundred`, `Nat.isTwoNearPerfect_two_hundred`,
-  `Nat.eq_two_hundred_of_isTwoNearPerfectWith_odd_prime_of_typeII_of_typeIII`,
-  `Nat.eq_two_hundred_of_isTwoNearPerfectWith_of_typeII_of_typeIII`,
-  `Nat.eq_two_hundred_of_isTwoNearPerfectWith_of_typeIII_of_typeII`.
+  `isTwoNearPerfectWith_twenty_five_forty_two_hundred`, `isTwoNearPerfect_two_hundred`,
+  `eq_two_hundred_of_isTwoNearPerfectWith_odd_prime_of_typeII_of_typeIII`,
+  `eq_two_hundred_of_isTwoNearPerfectWith_of_typeII_of_typeIII`,
+  `eq_two_hundred_of_isTwoNearPerfectWith_of_typeIII_of_typeII`.
 - **Complete classification of $2$-near-perfect numbers of the form $2^k p^2$**:
-  `Nat.isTwoNearPerfectWith_two_pow_mul_prime_sq_iff`,
-  `Nat.isTwoNearPerfectWith_two_pow_mul_prime_sq_mem`,
-  `Nat.isTwoNearPerfect_two_pow_mul_prime_sq_iff`.
+  `isTwoNearPerfectWith_two_pow_mul_prime_sq_iff`,
+  `isTwoNearPerfectWith_two_pow_mul_prime_sq_mem`,
+  `isTwoNearPerfect_two_pow_mul_prime_sq_iff`.
 - **Finiteness conjectures for $2^k p^m$ ($m \ge 2$) and unconditional consequences**:
-  `Nat.TwoPowPrimePowTwoNearPerfectFiniteConjecture`,
-  `Nat.twoPowPrimePowTwoNearPerfectFiniteConjecture_iff_triples`,
-  `Nat.TwoPowPrimePowTwoNearPerfectFiniteAt`,
-  `Nat.FixedExpTwoPowPrimePowTwoNearPerfectFiniteConjecture`,
-  `Nat.TwoPowPrimePowTwoNearPerfectFiniteConjecture.fixedExp`,
-  `Nat.setOf_isTwoNearPerfect_two_pow_mul_prime_pow_zero`,
-  `Nat.twoPowPrimePowTwoNearPerfectFiniteAt_zero`,
-  `Nat.setOf_isTwoNearPerfect_two_pow_mul_prime_sq`,
-  `Nat.twoPowPrimePowTwoNearPerfectFiniteAt_two`.
+  `TwoPowPrimePowTwoNearPerfectFiniteConjecture`,
+  `twoPowPrimePowTwoNearPerfectFiniteConjecture_iff_triples`,
+  `TwoPowPrimePowTwoNearPerfectFiniteAt`,
+  `FixedExpTwoPowPrimePowTwoNearPerfectFiniteConjecture`,
+  `TwoPowPrimePowTwoNearPerfectFiniteConjecture.fixedExp`,
+  `setOf_isTwoNearPerfect_two_pow_mul_prime_pow_zero`,
+  `twoPowPrimePowTwoNearPerfectFiniteAt_zero`,
+  `setOf_isTwoNearPerfect_two_pow_mul_prime_sq`,
+  `twoPowPrimePowTwoNearPerfectFiniteAt_two`.
 
 ## Source correspondence
 
 `main.tex`:
-- Theorem 2 (`\label{Second main result power of 2 times square of a prime}`, lines 92–93 & 700):
-  `Nat.isTwoNearPerfectWith_two_pow_mul_prime_sq_mem`,
-  `Nat.isTwoNearPerfect_two_pow_mul_prime_sq_iff`,
-  `Nat.isTwoNearPerfectWith_two_pow_mul_prime_sq_iff`.
-- Lemma 10 (`\label{p divides Case III lemma}`, lines 354–361):
-  `Nat.dvd_two_pow_sub_one_case3_j2_int`, `Nat.dvd_two_pow_sub_one_case3_j2`,
-  `Nat.dvd_two_pow_sub_one_and_succ_dvd_two_pow_add_two_case3_j2`,
-  `Nat.dvd_two_pow_sub_one_and_succ_dvd_two_pow_add_two_case3_j2_pos`.
-- Lemma 11 (`\label{p+1 divides Case III lemma}`, lines 364–378):
-  `Nat.succ_dvd_two_pow_add_two_case3_j2_int`, `Nat.succ_dvd_two_pow_add_two_case3_j2`,
-  `Nat.dvd_two_pow_sub_one_and_succ_dvd_two_pow_add_two_case3_j2`,
-  `Nat.dvd_two_pow_sub_one_and_succ_dvd_two_pow_add_two_case3_j2_pos`.
-- Proposition 12 (`\label{Case III p=2 equation}`, lines 381–419):
-  `Nat.isTwoNearPerfectWith_one_eighteen_36`, `Nat.isTwoNearPerfect_36_prime_sq`,
-  `Nat.eq_thirty_six_of_isTwoNearPerfectWith_ordered_one_two_pow_mul_prime_sq`,
-  `Nat.eq_thirty_six_of_isTwoNearPerfectWith_one_two_pow_mul_prime_sq`,
-  `Nat.eq_thirty_six_of_isTwoNearPerfectWith_of_typeI_of_typeIII`,
-  `Nat.eq_thirty_six_of_isTwoNearPerfectWith_of_typeIII_of_typeI`.
-- Proposition 13 (`\label{V-1}`, lines 421–610 & 698):
-  `Nat.isTwoNearPerfectWith_twenty_five_forty_two_hundred`, `Nat.isTwoNearPerfect_two_hundred`,
-  `Nat.eq_two_hundred_of_isTwoNearPerfectWith_odd_prime_of_typeII_of_typeIII`,
-  `Nat.eq_two_hundred_of_isTwoNearPerfectWith_of_typeII_of_typeIII`,
-  `Nat.eq_two_hundred_of_isTwoNearPerfectWith_of_typeIII_of_typeII`.
-- Section 5, Conjectures 18 and 19 (lines 836–847):
-  `Nat.TwoPowPrimePowTwoNearPerfectFiniteConjecture`,
-  `Nat.twoPowPrimePowTwoNearPerfectFiniteConjecture_iff_triples`,
-  `Nat.TwoPowPrimePowTwoNearPerfectFiniteAt`,
-  `Nat.FixedExpTwoPowPrimePowTwoNearPerfectFiniteConjecture`,
-  `Nat.TwoPowPrimePowTwoNearPerfectFiniteConjecture.fixedExp`,
-  `Nat.twoPowPrimePowTwoNearPerfectFiniteAt_zero`,
-  `Nat.setOf_isTwoNearPerfect_two_pow_mul_prime_sq`,
-  `Nat.twoPowPrimePowTwoNearPerfectFiniteAt_two`.
+- Theorem 2 (`main.tex:92–93, 700`):
+  `isTwoNearPerfectWith_two_pow_mul_prime_sq_mem`,
+  `isTwoNearPerfect_two_pow_mul_prime_sq_iff`,
+  `isTwoNearPerfectWith_two_pow_mul_prime_sq_iff`.
+- Lemma 10 (`main.tex:354–361`):
+  `dvd_two_pow_sub_one_case3_j2_int`, `dvd_two_pow_sub_one_case3_j2`,
+  `dvd_two_pow_sub_one_and_succ_dvd_two_pow_add_two_case3_j2`,
+  `dvd_two_pow_sub_one_and_succ_dvd_two_pow_add_two_case3_j2_pos`.
+- Lemma 11 (`main.tex:364–378`):
+  `succ_dvd_two_pow_add_two_case3_j2_int`, `succ_dvd_two_pow_add_two_case3_j2`,
+  `dvd_two_pow_sub_one_and_succ_dvd_two_pow_add_two_case3_j2`,
+  `dvd_two_pow_sub_one_and_succ_dvd_two_pow_add_two_case3_j2_pos`.
+- Proposition 12 (`main.tex:381–419`):
+  `isTwoNearPerfectWith_one_eighteen_36`, `isTwoNearPerfect_36_prime_sq`,
+  `eq_thirty_six_of_isTwoNearPerfectWith_ordered_one_two_pow_mul_prime_sq`,
+  `eq_thirty_six_of_isTwoNearPerfectWith_one_two_pow_mul_prime_sq`,
+  `eq_thirty_six_of_isTwoNearPerfectWith_of_typeI_of_typeIII`,
+  `eq_thirty_six_of_isTwoNearPerfectWith_of_typeIII_of_typeI`.
+- Proposition 13 (`main.tex:421–698`):
+  `isTwoNearPerfectWith_twenty_five_forty_two_hundred`, `isTwoNearPerfect_two_hundred`,
+  `eq_two_hundred_of_isTwoNearPerfectWith_odd_prime_of_typeII_of_typeIII`,
+  `eq_two_hundred_of_isTwoNearPerfectWith_of_typeII_of_typeIII`,
+  `eq_two_hundred_of_isTwoNearPerfectWith_of_typeIII_of_typeII`.
+- Section 5, Conjectures 18 and 19 (`main.tex:836–847`):
+  `TwoPowPrimePowTwoNearPerfectFiniteConjecture`,
+  `twoPowPrimePowTwoNearPerfectFiniteConjecture_iff_triples`,
+  `TwoPowPrimePowTwoNearPerfectFiniteAt`,
+  `FixedExpTwoPowPrimePowTwoNearPerfectFiniteConjecture`,
+  `TwoPowPrimePowTwoNearPerfectFiniteConjecture.fixedExp`,
+  `twoPowPrimePowTwoNearPerfectFiniteAt_zero`,
+  `setOf_isTwoNearPerfect_two_pow_mul_prime_sq`,
+  `twoPowPrimePowTwoNearPerfectFiniteAt_two`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
-namespace Nat
+namespace Papers.arxiv_2310_01305
 
-open Finset
+open Nat Finset
 
 section ArithmeticHelpers
 
@@ -465,7 +465,7 @@ theorem isTwoNearPerfect_two_hundred : IsTwoNearPerfect 200 :=
 private theorem case5_subcase1_impossible {b k p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hb1 : 1 ≤ b) (hbk : b ≤ k)
     (h : IsTwoNearPerfectWith p (2 ^ b * p) (2 ^ k * p ^ 2)) : False := by
-  have hfund := h.two_pow_mul_odd_prime_sq_fundamental_int_eq hp hp2
+  have hfund := IsTwoNearPerfectWith.two_pow_mul_odd_prime_sq_fundamental_int_eq hp hp2 h
   push_cast at hfund
   obtain ⟨b', rfl⟩ : ∃ b', b = b' + 1 := ⟨b - 1, by omega⟩
   set X : ℤ := (2 : ℤ) ^ k - (2 : ℤ) ^ b' with hX_def
@@ -488,7 +488,7 @@ private theorem case5_subcase1_impossible {b k p : ℕ} (hp : p.Prime) (hp2 : p 
 private theorem case5_subcase2_impossible {b k p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hb1 : 1 ≤ b) (hbk : b ≤ k)
     (h : IsTwoNearPerfectWith p (2 ^ b * p ^ 2) (2 ^ k * p ^ 2)) : False := by
-  have hfund := h.two_pow_mul_odd_prime_sq_fundamental_int_eq hp hp2
+  have hfund := IsTwoNearPerfectWith.two_pow_mul_odd_prime_sq_fundamental_int_eq hp hp2 h
   push_cast at hfund
   set S : ℤ := ((2 : ℤ) ^ b + 1) * (p : ℤ) - ((2 : ℤ) ^ k - 1) with hS_def
   have hS_sq : S ^ 2 = (2 : ℤ) ^ b * ((2 : ℤ) ^ (2 * k - b) + (2 : ℤ) ^ (k + 1) - 1) := by
@@ -557,7 +557,7 @@ private theorem case5_subcase3_eq {b k p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     k = 3 ∧ p = 5 ∧ b = 3 := by
   have hp_odd : Odd p := hp.odd_of_ne_two hp2
   have hp3 : 3 ≤ p := by have := hp.two_le; omega
-  have hfund := h.two_pow_mul_odd_prime_sq_fundamental_int_eq hp hp2
+  have hfund := IsTwoNearPerfectWith.two_pow_mul_odd_prime_sq_fundamental_int_eq hp hp2 h
   push_cast at hfund
   by_cases hb_eq1 : b = 1
   · exfalso
@@ -648,7 +648,7 @@ private theorem case5_subcase4_impossible {b k p : ℕ} (hp : p.Prime) (hp2 : p 
     (h : IsTwoNearPerfectWith (p ^ 2) (2 ^ b * p ^ 2) (2 ^ k * p ^ 2)) : False := by
   have hp_odd : Odd p := hp.odd_of_ne_two hp2
   have hp3 : 3 ≤ p := by have := hp.two_le; omega
-  have hfund := h.two_pow_mul_odd_prime_sq_fundamental_int_eq hp hp2
+  have hfund := IsTwoNearPerfectWith.two_pow_mul_odd_prime_sq_fundamental_int_eq hp hp2 h
   push_cast at hfund
   have heq : (2 : ℤ) ^ (k + 1) * ((p : ℤ) + 1) =
       ((2 : ℤ) ^ b + 2) * (p : ℤ) ^ 2 + (p : ℤ) + 1 := by linarith
@@ -868,7 +868,7 @@ section OpenConjectures
 
 /-- Conjecture that there are only finitely many `2`-near-perfect numbers of the form
 `2 ^ k * p ^ m` with `p` prime and `2 ≤ m`. -/
-def TwoPowPrimePowTwoNearPerfectFiniteConjecture : Prop :=
+@[expose] def TwoPowPrimePowTwoNearPerfectFiniteConjecture : Prop :=
   {n : ℕ | IsTwoNearPerfect n ∧ ∃ k p m : ℕ, p.Prime ∧ 2 ≤ m ∧ n = 2 ^ k * p ^ m}.Finite
 
 theorem twoPowPrimePowTwoNearPerfectFiniteConjecture_def :
@@ -876,7 +876,7 @@ theorem twoPowPrimePowTwoNearPerfectFiniteConjecture_def :
       {n : ℕ | IsTwoNearPerfect n ∧
         ∃ k p m : ℕ, p.Prime ∧ 2 ≤ m ∧ n = 2 ^ k * p ^ m}.Finite := rfl
 
-@[simp, grind =] theorem twoPowPrimePowTwoNearPerfectFiniteConjecture_iff :
+@[grind =] theorem twoPowPrimePowTwoNearPerfectFiniteConjecture_iff :
     TwoPowPrimePowTwoNearPerfectFiniteConjecture ↔
       {n : ℕ | IsTwoNearPerfect n ∧
         ∃ k p m : ℕ, p.Prime ∧ 2 ≤ m ∧ n = 2 ^ k * p ^ m}.Finite := Iff.rfl
@@ -918,27 +918,27 @@ theorem twoPowPrimePowTwoNearPerfectFiniteConjecture_iff_triples :
 
 /-- Finiteness predicate at a fixed exponent `m`: there are only finitely many `2`-near-perfect
 numbers of the form `2 ^ k * p ^ m` with `p` prime. -/
-def TwoPowPrimePowTwoNearPerfectFiniteAt (m : ℕ) : Prop :=
+@[expose] def TwoPowPrimePowTwoNearPerfectFiniteAt (m : ℕ) : Prop :=
   {n : ℕ | IsTwoNearPerfect n ∧ ∃ k p : ℕ, p.Prime ∧ n = 2 ^ k * p ^ m}.Finite
 
 theorem twoPowPrimePowTwoNearPerfectFiniteAt_def (m : ℕ) :
     TwoPowPrimePowTwoNearPerfectFiniteAt m =
       {n : ℕ | IsTwoNearPerfect n ∧ ∃ k p : ℕ, p.Prime ∧ n = 2 ^ k * p ^ m}.Finite := rfl
 
-@[simp, grind =] theorem twoPowPrimePowTwoNearPerfectFiniteAt_iff {m : ℕ} :
+@[grind =] theorem twoPowPrimePowTwoNearPerfectFiniteAt_iff {m : ℕ} :
     TwoPowPrimePowTwoNearPerfectFiniteAt m ↔
       {n : ℕ | IsTwoNearPerfect n ∧ ∃ k p : ℕ, p.Prime ∧ n = 2 ^ k * p ^ m}.Finite := Iff.rfl
 
 /-- Conjecture that for every fixed `m ≥ 2`, there are only finitely many `2`-near-perfect numbers
 of the form `2 ^ k * p ^ m` with `p` prime. -/
-def FixedExpTwoPowPrimePowTwoNearPerfectFiniteConjecture : Prop :=
+@[expose] def FixedExpTwoPowPrimePowTwoNearPerfectFiniteConjecture : Prop :=
   ∀ m : ℕ, 2 ≤ m → TwoPowPrimePowTwoNearPerfectFiniteAt m
 
 theorem fixedExpTwoPowPrimePowTwoNearPerfectFiniteConjecture_def :
     FixedExpTwoPowPrimePowTwoNearPerfectFiniteConjecture =
       (∀ m : ℕ, 2 ≤ m → TwoPowPrimePowTwoNearPerfectFiniteAt m) := rfl
 
-@[simp, grind =] theorem fixedExpTwoPowPrimePowTwoNearPerfectFiniteConjecture_iff :
+@[grind =] theorem fixedExpTwoPowPrimePowTwoNearPerfectFiniteConjecture_iff :
     FixedExpTwoPowPrimePowTwoNearPerfectFiniteConjecture ↔
       ∀ m : ℕ, 2 ≤ m → TwoPowPrimePowTwoNearPerfectFiniteAt m := Iff.rfl
 
@@ -991,4 +991,4 @@ theorem twoPowPrimePowTwoNearPerfectFiniteAt_two : TwoPowPrimePowTwoNearPerfectF
 
 end OpenConjectures
 
-end Nat
+end Papers.arxiv_2310_01305

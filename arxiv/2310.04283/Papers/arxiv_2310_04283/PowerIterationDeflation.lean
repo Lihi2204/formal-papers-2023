@@ -41,7 +41,7 @@ Lean axioms.
 * `Papers.arxiv_2310_04283.pw_top_eig_diff_corrected`: corrected top-eigenvector bound with
   `(24 / 5) / λ_k*^2` in place of `4.8 / λ_k*` and growth factor `1 + c₀ λ_k* / 𝒯_k`.
 * `Papers.arxiv_2310_04283.counterexample_pw_top_eig_diff_missing_sq`: explicit 3-dimensional
-  counterexample showing the literal `4.8 / λ_k*` statement in `\label{lem:pw_top_eig_diff}`
+  counterexample showing the literal `4.8 / λ_k*` statement in Lemma 4.8
   fails when `λ_k* < 1`.
 
 ## Source correspondence
@@ -58,13 +58,13 @@ Lean axioms.
 
 ## Formalization Notes
 
-* In `\label{lem:pw_top_eig_diff}` (`arXiv:2310.04283v1`), the display and proof drop the square on
-  `λ_k*` when passing from `\label{lem:inner_ub_to_inner_lb}` (`2.4 / λ_k*^2`) to `4.8 / λ_k*`,
+* In Lemma 4.8 (`arXiv:2310.04283v1`), the display and proof drop the square on
+  `λ_k*` when passing from Lemma 4.7 (`2.4 / λ_k*^2`) to `4.8 / λ_k*`,
   causing the literal `4.8 / λ_k*` bound to fail for `λ_k* < 1`
   (`counterexample_pw_top_eig_diff_missing_sq`), whereas the corrected bound holds with
   `(24 / 5) / λ_k*^2` (`pw_top_eig_diff_corrected`) and `λ_k*` cancels in Theorem 4.1.
-* In `\label{lem:pw_top_eig_diff}` (`arXiv:2310.04283v1`), propagating the omitted `σ_j*`
-  numerator correction from `\label{lem:pw_mat_perturb}` changes the per-step growth factor in
+* In Lemma 4.8 (`arXiv:2310.04283v1`), propagating the omitted `σ_j*`
+  numerator correction from Lemma 4.4 changes the per-step growth factor in
   the proof from `𝒢_k = 1 + c₀ λ_k* λ_{k+1}* / 𝒯_k` to `1 + c₀ λ_k* / 𝒯_k`.
 -/
 
@@ -116,6 +116,7 @@ private theorem powerIterDeflationStep_fst_eq {d : ℕ} (S : SpectrumSetup d)
 /-- Recursive power-iteration Hotelling deflation sequence: at step `k`, `v_k` is the `t`-step
 normalized power iterate of `Σ_k = empiricalDeflation S.sigma (powerIterDeflation S x₀ t) k`
 initialized at `x₀ k`. -/
+@[nolint defsWithUnderscore]
 noncomputable def powerIterDeflation {d : ℕ} (S : SpectrumSetup d)
     (x₀ : ℕ → EuclideanSpace ℝ (Fin d)) (t k : ℕ) : EuclideanSpace ℝ (Fin d) :=
   (powerIterDeflationStep S x₀ t k).2 k
@@ -141,10 +142,11 @@ theorem norm_powerIterDeflation {d : ℕ} (S : SpectrumSetup d)
       (x₀ k) t ≠ 0) :
     ‖powerIterDeflation S x₀ t k‖ = 1 := by
   rw [powerIterDeflation_apply]
-  exact norm_powerIter _ hne (Or.inr hx₀)
+  exact norm_powerIter (empiricalDeflation S.sigma (powerIterDeflation S x₀ t) k) hne (Or.inr hx₀)
 
 /-- Paper's per-step growth constant `𝒢_k = 1 + c₀ λ_k* λ_{k+1}* / (λ_k* - λ_{k+1}*)` when
 `k + 1 < d` (and `1` otherwise). -/
+@[nolint defsWithUnderscore]
 noncomputable def powerIterGrowthConst {d : ℕ} (S : SpectrumSetup d) (c₀ : ℝ) (k : ℕ) : ℝ :=
   if h : k + 1 < d then
     1 + c₀ * (S.lamStar ⟨k, Nat.lt_of_succ_lt h⟩ * S.lamStar ⟨k + 1, h⟩) /
@@ -157,13 +159,21 @@ theorem powerIterGrowthConst_of_lt {d : ℕ} (S : SpectrumSetup d) (c₀ : ℝ) 
     powerIterGrowthConst S c₀ k =
       1 + c₀ * (S.lamStar ⟨k, Nat.lt_of_succ_lt hk⟩ * S.lamStar ⟨k + 1, hk⟩) /
         (S.lamStar ⟨k, Nat.lt_of_succ_lt hk⟩ - S.lamStar ⟨k + 1, hk⟩) := by
-  simp [powerIterGrowthConst, hk]
+  change (if h : k + 1 < d then
+      1 + c₀ * (S.lamStar ⟨k, Nat.lt_of_succ_lt h⟩ * S.lamStar ⟨k + 1, h⟩) /
+        (S.lamStar ⟨k, Nat.lt_of_succ_lt h⟩ - S.lamStar ⟨k + 1, h⟩)
+    else 1) = _
+  simp [hk]
 
 /-- Unfolding lemma for `powerIterGrowthConst` when `d ≤ k + 1`. -/
 theorem powerIterGrowthConst_of_le {d : ℕ} (S : SpectrumSetup d) (c₀ : ℝ) {k : ℕ}
     (hk : d ≤ k + 1) : powerIterGrowthConst S c₀ k = 1 := by
   have h : ¬ k + 1 < d := not_lt.mpr hk
-  simp [powerIterGrowthConst, h]
+  change (if h' : k + 1 < d then
+      1 + c₀ * (S.lamStar ⟨k, Nat.lt_of_succ_lt h'⟩ * S.lamStar ⟨k + 1, h'⟩) /
+        (S.lamStar ⟨k, Nat.lt_of_succ_lt h'⟩ - S.lamStar ⟨k + 1, h'⟩)
+    else 1) = 1
+  simp [h]
 
 /-- When `0 ≤ c₀`, `1 ≤ powerIterGrowthConst S c₀ k`. -/
 theorem one_le_powerIterGrowthConst {d : ℕ} (S : SpectrumSetup d) {c₀ : ℝ} (hc₀ : 0 ≤ c₀)
@@ -178,6 +188,7 @@ theorem one_le_powerIterGrowthConst {d : ℕ} (S : SpectrumSetup d) {c₀ : ℝ}
   · exact le_rfl
 
 /-- Paper's uniform growth constant `𝒢 = max_{k < K} 𝒢_k` (with floor `1` when `K = 0`). -/
+@[nolint defsWithUnderscore]
 noncomputable def powerIterGrowthMax {d : ℕ} (S : SpectrumSetup d) (c₀ : ℝ) (K : ℕ) : ℝ :=
   if h : 0 < K then (Finset.range K).sup' (Finset.nonempty_range_iff.mpr h.ne')
     (powerIterGrowthConst S c₀)
@@ -203,19 +214,27 @@ theorem powerIterGrowthConst_le_powerIterGrowthMax {d : ℕ} (S : SpectrumSetup 
 /-- When `K = 0`, `powerIterGrowthMax S c₀ 0 = 1`. -/
 theorem powerIterGrowthMax_zero {d : ℕ} (S : SpectrumSetup d) (c₀ : ℝ) :
     powerIterGrowthMax S c₀ 0 = 1 := by
-  simp [powerIterGrowthMax]
+  change (if h : 0 < (0 : ℕ) then
+      (Finset.range 0).sup' (Finset.nonempty_range_iff.mpr h.ne') (powerIterGrowthConst S c₀)
+    else 1) = 1
+  simp
 
 /-- For `0 < K`, `powerIterGrowthMax S c₀ K ≤ b` iff `powerIterGrowthConst S c₀ k ≤ b` for all
 `k < K`. -/
 theorem powerIterGrowthMax_le_iff {d K : ℕ} (S : SpectrumSetup d) (c₀ : ℝ) (hK : 0 < K)
     {b : ℝ} :
     powerIterGrowthMax S c₀ K ≤ b ↔ ∀ k < K, powerIterGrowthConst S c₀ k ≤ b := by
-  simp [powerIterGrowthMax, hK, Finset.sup'_le_iff]
+  have hmax : powerIterGrowthMax S c₀ K =
+      (Finset.range K).sup' (Finset.nonempty_range_iff.mpr hK.ne')
+        (powerIterGrowthConst S c₀) := by
+    simp [powerIterGrowthMax, hK]
+  rw [hmax, Finset.sup'_le_iff]
+  simp
 
 /-- Corrected per-step growth constant `𝒢'_k = 1 + c₀ * λ_k* / 𝒯_k` appearing in the tail inner
 product unrolling when `λ_j*` is not artificially kept in the numerator of the perturbed power
 iteration bound. Equals `1` when `k ≥ d`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def correctedGrowthConst {d : ℕ} (S : SpectrumSetup d) (c₀ : ℝ) (k : ℕ) : ℝ :=
   if hk : k < d then 1 + c₀ * (S.lamStar ⟨k, hk⟩ / S.eigengap ⟨k, hk⟩) else 1
 
@@ -224,7 +243,8 @@ theorem correctedGrowthConst_of_lt {d : ℕ} (S : SpectrumSetup d) (c₀ : ℝ) 
     (hk : k < d) :
     correctedGrowthConst S c₀ k =
       1 + c₀ * (S.lamStar ⟨k, hk⟩ / S.eigengap ⟨k, hk⟩) := by
-  simp [correctedGrowthConst, hk]
+  change (if hk' : k < d then 1 + c₀ * (S.lamStar ⟨k, hk'⟩ / S.eigengap ⟨k, hk'⟩) else 1) = _
+  simp [hk]
 
 /-- When `0 ≤ c₀`, `1 ≤ correctedGrowthConst S c₀ k`. -/
 theorem one_le_correctedGrowthConst {d : ℕ} (S : SpectrumSetup d) {c₀ : ℝ} (hc₀ : 0 ≤ c₀)

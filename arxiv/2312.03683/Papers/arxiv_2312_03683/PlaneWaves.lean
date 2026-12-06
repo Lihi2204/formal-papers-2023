@@ -47,12 +47,16 @@ All results are proved under standard Lean axioms.
   `tendsto_planeWaveTheta_atTop`, `tendsto_planeWaveTheta_div`,
   `tendsto_planeWaveTheta_sub_linear`: explicit Bernoulli amplitude, integral phase, slant
   asymptote, backward blow-up time for `A₀ > A_*`, and sign characterization of the phase shift.
-- `tendsto_norm_bernoulliPlaneWave_sub`, `omegaLimit_bernoulliPlaneWave_eq_rotated_orbit`,
-  `theorem_3_1_part2_omegaLimit_eq_orbit`, `theorem_3_1_part2_zero_freq_phase_counterexample`,
-  `eq_3_25_b_pos_counterexample`, `avgPower_planeWave_eq`, `tendsto_avgPower_planeWave`,
-  `unique_const_planeWave_amp`, `unique_const_planeWave_of_hasDerivAt`: convergence to the
-  limiting orbit `𝒞_*`, exact averaged-power limit, and uniqueness of the constant-amplitude
-  plane wave.
+- `bernoulliPlaneWave_hasDerivAt_perDNLSVF_of_le_criticalAmp`,
+  `bernoulliPlaneWave_hasDerivAt_perDNLSVF_of_gt_tMin`, `tendsto_norm_bernoulliPlaneWave_at_tMin`,
+  `tendsto_norm_bernoulliPlaneWave_sub`, `omegaLimit_bernoulliPlaneWave_eq_rotated_orbit`,
+  `theorem_3_1_part2_omegaLimit_eq_orbit`,
+  `theorem_3_1_part2_omegaLimit_eq_orbit_of_phase_aligned`,
+  `theorem_3_1_part2_zero_freq_phase_counterexample`, `eq_3_25_b_pos_counterexample`,
+  `avgPower_planeWave_eq`, `tendsto_avgPower_planeWave`, `unique_const_planeWave_amp`,
+  `unique_const_planeWave_of_hasDerivAt`: global `ℝ` and `(t_min, ∞)` ODE domains, backward
+  norm blow-up for `A₀ > A_*`, convergence to the limiting orbit `𝒞_*`, exact averaged-power
+  limit, and uniqueness of the constant-amplitude plane wave.
 -/
 
 public section
@@ -648,14 +652,112 @@ lemma bernoulliPlaneWave_apply {N : ℕ} (k γ δ L : ℝ) (K : ℕ) (A₀ Θ₀
             planeWaveTheta γ δ A₀ Θ₀ t) : ℝ) : ℂ)) := by
   rw [bernoulliPlaneWave_def, planeWave_apply]
 
+/-- Positivity of the Bernoulli denominator on `(t_min, ∞)` when `A₀ > A_*`. -/
+lemma planeWaveAmpDenom_pos_of_gt_tMin {γ δ A₀ t : ℝ} (hγ : 0 < γ) (hδ : δ < 0)
+    (hgt : criticalAmp γ δ < A₀)
+    (ht : -(1 / (2 * γ)) * Real.log (δ * A₀ ^ 2 / (γ + δ * A₀ ^ 2)) < t) :
+    0 < (γ + δ * A₀ ^ 2) * Real.exp (-2 * γ * t) - δ * A₀ ^ 2 := by
+  let t_min := -(1 / (2 * γ)) * Real.log (δ * A₀ ^ 2 / (γ + δ * A₀ ^ 2))
+  have hsq : criticalAmp γ δ ^ 2 < A₀ ^ 2 := by nlinarith [criticalAmp_nonneg γ δ]
+  rw [criticalAmp_sq hγ hδ] at hsq
+  have hden_neg : γ + δ * A₀ ^ 2 < 0 := by
+    have hmul : δ * A₀ ^ 2 < δ * (-γ / δ) := mul_lt_mul_of_neg_left hsq hδ
+    have hsimp : δ * (-γ / δ) = -γ := by field_simp [hδ.ne]
+    linarith
+  have hlt_exp : Real.exp (-2 * γ * t) < Real.exp (-2 * γ * t_min) :=
+    Real.exp_lt_exp.mpr (by dsimp only [t_min] at ht ⊢; nlinarith)
+  have hmul : (γ + δ * A₀ ^ 2) * Real.exp (-2 * γ * t_min) <
+      (γ + δ * A₀ ^ 2) * Real.exp (-2 * γ * t) :=
+    mul_lt_mul_of_neg_left hlt_exp hden_neg
+  have hzero := (planeWaveAmp_backward_blowup_time hγ hδ hgt).2
+  dsimp only [t_min] at hmul hzero
+  linarith
+
+/-- Backward finite-time blow-up of the Bernoulli plane wave norm when `A₀ > A_*`:
+as `t → t_min⁺`, `‖bernoulliPlaneWave ... t‖ → +∞`. -/
+theorem tendsto_norm_bernoulliPlaneWave_at_tMin {N : ℕ} [NeZero N] {k γ δ L A₀ Θ₀ : ℝ}
+    (hγ : 0 < γ) (hδ : δ < 0) (hgt : criticalAmp γ δ < A₀) (K : ℕ) :
+    let t_min := -(1 / (2 * γ)) * Real.log (δ * A₀ ^ 2 / (γ + δ * A₀ ^ 2))
+    Tendsto (fun t ↦ ‖bernoulliPlaneWave (N := N) k γ δ L K A₀ Θ₀ t‖)
+      (𝓝[>] t_min) atTop := by
+  intro t_min
+  have hA₀ : 0 < A₀ := lt_trans (criticalAmp_pos hγ hδ) hgt
+  let D : ℝ → ℝ := fun t ↦ (γ + δ * A₀ ^ 2) * Real.exp (-2 * γ * t) - δ * A₀ ^ 2
+  have hD_cont : Continuous D := by fun_prop
+  have hD_zero : D t_min = 0 := (planeWaveAmp_backward_blowup_time hγ hδ hgt).2
+  have hD_tend : Tendsto D (𝓝[>] t_min) (𝓝[>] 0) := by
+    rw [tendsto_nhdsWithin_iff]
+    refine ⟨?_, ?_⟩
+    · simpa [hD_zero] using
+        (hD_cont.continuousWithinAt (s := Set.Ioi t_min) (x := t_min)).tendsto
+    · filter_upwards [self_mem_nhdsWithin] with t ht
+      exact planeWaveAmpDenom_pos_of_gt_tMin hγ hδ hgt ht
+  have hsq_tend : Tendsto (planeWaveAmpSq γ δ A₀) (𝓝[>] t_min) atTop := by
+    have hnum : 0 < γ * A₀ ^ 2 := mul_pos hγ (sq_pos_of_pos hA₀)
+    have hsq_eq : planeWaveAmpSq γ δ A₀ = fun t ↦ (γ * A₀ ^ 2) * (D t)⁻¹ := by
+      ext t; simp [planeWaveAmpSq_def, D, div_eq_mul_inv]
+    rw [hsq_eq]
+    exact Tendsto.const_mul_atTop hnum (tendsto_inv_nhdsGT_zero.comp hD_tend)
+  have hamp_tend : Tendsto (planeWaveAmp γ δ A₀) (𝓝[>] t_min) atTop := by
+    have hamp_eq : planeWaveAmp γ δ A₀ = fun t ↦ Real.sqrt (planeWaveAmpSq γ δ A₀ t) := by
+      ext t; exact planeWaveAmp_def γ δ A₀ t
+    rw [hamp_eq]
+    exact Real.tendsto_sqrt_atTop.comp hsq_tend
+  have hnorm_eq : ∀ t : ℝ,
+      ‖bernoulliPlaneWave (N := N) k γ δ L K A₀ Θ₀ t‖ =
+        Real.sqrt (N : ℝ) * planeWaveAmp γ δ A₀ t := by
+    intro t
+    have hamp_nn : 0 ≤ planeWaveAmp γ δ A₀ t := Real.sqrt_nonneg _
+    rw [EuclideanSpace.norm_eq]
+    have hcoord : ∀ n : ZMod N,
+        ‖bernoulliPlaneWave (N := N) k γ δ L K A₀ Θ₀ t n‖ ^ 2 =
+          planeWaveAmp γ δ A₀ t ^ 2 := by
+      intro n
+      rw [bernoulliPlaneWave_apply, norm_mul, Complex.norm_real, Real.norm_of_nonneg hamp_nn,
+        mul_comm Complex.I _, Complex.norm_exp_ofReal_mul_I, mul_one]
+    simp_rw [hcoord, Finset.sum_const, Finset.card_univ, ZMod.card, nsmul_eq_mul,
+      Real.sqrt_mul (Nat.cast_nonneg N), Real.sqrt_sq hamp_nn]
+  simpa [hnorm_eq] using
+    Tendsto.const_mul_atTop (Real.sqrt_pos.mpr (Nat.cast_pos.mpr (NeZero.pos N))) hamp_tend
+
+/-- The explicit Bernoulli plane wave `w(t)` solves the periodic DNLS equation at any `t : ℝ`
+where the Bernoulli denominator `(γ + δ A₀²) exp(-2 γ t) - δ A₀²` is positive. -/
+theorem bernoulliPlaneWave_hasDerivAt_perDNLSVF_of_denom_pos {N : ℕ} [NeZero N]
+    {k γ δ L A₀ Θ₀ t : ℝ} (hL : L ≠ 0) (hγ : 0 < γ) (hδ : δ < 0) (hA₀ : 0 < A₀)
+    (hD : 0 < (γ + δ * A₀ ^ 2) * Real.exp (-2 * γ * t) - δ * A₀ ^ 2) (K : ℕ) :
+    HasDerivAt (bernoulliPlaneWave (N := N) k γ δ L K A₀ Θ₀)
+      (perDNLSVF k γ δ (bernoulliPlaneWave (N := N) k γ δ L K A₀ Θ₀ t)) t :=
+  planeWave_hasDerivAt_perDNLSVF (N := N) (k := k) hL K
+    (hasDerivAt_planeWaveAmp hγ hA₀ hD) (hasDerivAt_planeWaveTheta hγ hδ hA₀ hD)
+
+/-- When `0 < A₀ ≤ A_*`, the explicit Bernoulli plane wave `w(t)` solves the periodic DNLS
+equation globally for all `t : ℝ`. -/
+theorem bernoulliPlaneWave_hasDerivAt_perDNLSVF_of_le_criticalAmp {N : ℕ} [NeZero N]
+    {k γ δ L A₀ Θ₀ : ℝ} (hL : L ≠ 0) (hγ : 0 < γ) (hδ : δ < 0) (hA₀ : 0 < A₀)
+    (hle : A₀ ≤ criticalAmp γ δ) (K : ℕ) (t : ℝ) :
+    HasDerivAt (bernoulliPlaneWave (N := N) k γ δ L K A₀ Θ₀)
+      (perDNLSVF k γ δ (bernoulliPlaneWave (N := N) k γ δ L K A₀ Θ₀ t)) t :=
+  bernoulliPlaneWave_hasDerivAt_perDNLSVF_of_denom_pos hL hγ hδ hA₀
+    (planeWaveAmpDenom_pos_of_le_criticalAmp hγ hδ hA₀ hle t) K
+
+/-- When `A₀ > A_*`, the explicit Bernoulli plane wave `w(t)` solves the periodic DNLS equation
+on the maximal open interval `(t_min, ∞)` past the backward blow-up time `t_min < 0`. -/
+theorem bernoulliPlaneWave_hasDerivAt_perDNLSVF_of_gt_tMin {N : ℕ} [NeZero N]
+    {k γ δ L A₀ Θ₀ t : ℝ} (hL : L ≠ 0) (hγ : 0 < γ) (hδ : δ < 0)
+    (hgt : criticalAmp γ δ < A₀)
+    (ht : -(1 / (2 * γ)) * Real.log (δ * A₀ ^ 2 / (γ + δ * A₀ ^ 2)) < t) (K : ℕ) :
+    HasDerivAt (bernoulliPlaneWave (N := N) k γ δ L K A₀ Θ₀)
+      (perDNLSVF k γ δ (bernoulliPlaneWave (N := N) k γ δ L K A₀ Θ₀ t)) t :=
+  bernoulliPlaneWave_hasDerivAt_perDNLSVF_of_denom_pos hL hγ hδ
+    (lt_trans (criticalAmp_pos hγ hδ) hgt) (planeWaveAmpDenom_pos_of_gt_tMin hγ hδ hgt ht) K
+
 /-- The explicit Bernoulli plane wave `w(t)` solves the periodic DNLS equation for all `t ≥ 0`. -/
 theorem bernoulliPlaneWave_hasDerivAt_perDNLSVF {N : ℕ} [NeZero N] {k γ δ L A₀ Θ₀ t : ℝ}
     (hL : L ≠ 0) (hγ : 0 < γ) (hδ : δ < 0) (hA₀ : 0 < A₀) (ht : 0 ≤ t) (K : ℕ) :
     HasDerivAt (bernoulliPlaneWave (N := N) k γ δ L K A₀ Θ₀)
-      (perDNLSVF k γ δ (bernoulliPlaneWave (N := N) k γ δ L K A₀ Θ₀ t)) t := by
-  have hD := planeWaveAmpDenom_pos_of_nonneg (A₀ := A₀) hγ hδ ht
-  exact planeWave_hasDerivAt_perDNLSVF (N := N) (k := k) hL K
-    (hasDerivAt_planeWaveAmp hγ hA₀ hD) (hasDerivAt_planeWaveTheta hγ hδ hA₀ hD)
+      (perDNLSVF k γ δ (bernoulliPlaneWave (N := N) k γ δ L K A₀ Θ₀ t)) t :=
+  bernoulliPlaneWave_hasDerivAt_perDNLSVF_of_denom_pos hL hγ hδ hA₀
+    (planeWaveAmpDenom_pos_of_nonneg (A₀ := A₀) hγ hδ ht) K
 
 /-- The periodic DNLS semiflow `perDNLSFlow` started from the Bernoulli plane-wave initial
 datum `w(0)` coincides with `bernoulliPlaneWave` for all `t ≥ 0`. -/
@@ -944,6 +1046,25 @@ theorem theorem_3_1_part2_omegaLimit_eq_orbit {N : ℕ} [NeZero N]
     congr 1
     change t + φ₀ / ω - φ₀ / ω = t
     ring
+
+/-- Theorem 3.1, Part 2 (phase-aligned case `Θ₀ + b ∈ 2 π ℤ`, valid for all `ω̃ ∈ ℝ` including
+`ω̃ = 0`, matching the choice `Θ₀ = -b` in the proof of Theorem 3.1): the `ω`-limit set of the
+Bernoulli plane wave under `perDNLSFlow` equals the limiting orbit `𝒞_*`. -/
+theorem theorem_3_1_part2_omegaLimit_eq_orbit_of_phase_aligned {N : ℕ} [NeZero N]
+    {k γ δ L A₀ Θ₀ : ℝ} (hL : L ≠ 0) (hγ : 0 < γ) (hδ : δ < 0) (hA₀ : 0 < A₀) (K : ℕ)
+    (halign : ∃ m : ℤ, Θ₀ + planeWavePhaseShift γ δ A₀ = (m : ℝ) * (2 * Real.pi)) :
+    omegaLimit atTop (perDNLSFlow (N := N) k γ δ hγ hδ)
+        {bernoulliPlaneWave (N := N) k γ δ L K A₀ Θ₀ 0} =
+      planeWaveOrbit k L (criticalAmp γ δ) K := by
+  rw [omegaLimit_bernoulliPlaneWave_eq_rotated_orbit hL hγ hδ hA₀ K]
+  obtain ⟨m, hm⟩ := halign
+  have hexp : Complex.exp (Complex.I * ((Θ₀ : ℂ) + (planeWavePhaseShift γ δ A₀ : ℂ))) = 1 := by
+    rw [← Complex.ofReal_add, hm]
+    have hmul : Complex.I * (((m : ℝ) * (2 * Real.pi) : ℝ) : ℂ) =
+        (m : ℂ) * (2 * Real.pi * Complex.I) := by
+      push_cast; ring
+    rw [hmul, Complex.exp_int_mul_two_pi_mul_I]
+  simp [hexp]
 
 /-- Counterexample in the degenerate zero-frequency case `ω̃ = 0`, `Θ₀ = 0`: whenever the
 asymptotic phase shift `b` is not an integer multiple of `2 π`, the `ω`-limit set of the

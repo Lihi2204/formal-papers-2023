@@ -19,20 +19,20 @@ import Mathlib.Data.Matrix.Basic
 
 Section 5 examples and Section 7 problem reduction
 from *Loops with universal and semi-universal flexibility* (`arXiv:2312.06061v1`):
-- **Example 5.1** (`Table~\ref{table:16}`, `MiddleBolLoop16`): 16-element flexible middle Bol loop
+- **Example 5.1** (`Table 2`, `MiddleBolLoop16`): 16-element flexible middle Bol loop
   whose right isotope by `⟨8⟩` is middle Bol but not flexible.
 - **Example 5.2** (`WedgeExtLoop`, `WedgeExtLoopRaw`): exterior-power loop on `V × ⋀[K]^2 V`
-  (UF for repaired `-x`; non-flexible counterexample for literal `-2 • x`).
-- **Example 5.3** (`\label{ex:rb}`, `Table~\ref{suf-notMBol}`, `UFLoop32`): 32-element commutative
+  (non-flexible counterexample for literal `-2 • x`; `-x` gives UF, AAIP, and middle Bol).
+- **Example 5.3** (`Table 3`, `UFLoop32`): 32-element commutative
   UF loop without AAIP, two principal isotope classes, minimal non-middle-Bol, and universal SAIP.
-- **Section 7** (`\label{sec:problems}`, `problem1_implies_problem2`): non-Moufang SUF IP loop
+- **Section 7** (`problem1_implies_problem2`): non-Moufang SUF IP loop
   existence implies non-UF SUF loop existence.
 -/
 public section
 namespace Papers.arxiv_2312_06061
 open Loop
-/-! ### Section 5, Example 5.1 (`Table~\ref{table:16}`) -/
-/-- The 16-element flexible middle Bol loop of `Table~\ref{table:16}` on `Fin 16`, whose right
+/-! ### Section 5, Example 5.1 (`Table 2`) -/
+/-- The 16-element flexible middle Bol loop of `Table 2` on `Fin 16`, whose right
 isotope by `⟨8⟩` is middle Bol but not flexible. -/
 @[ext] structure MiddleBolLoop16 where
   /-- Underlying element index in `Fin 16`. -/
@@ -50,7 +50,7 @@ def ldivRows : Array Nat := #[0xfedcba9876543210, 0xefcdab8967452301, 0xdcfe98ba
   0x89abcdef01234567, 0x76543210efbadc98, 0x67452301feabcd89, 0x54761032cd98feba,
   0x45670123dc89efab, 0x32107654abfe98dc, 0x23016745baef89cd, 0x1032547689dcbafe,
   0x0123456798cdabef]
-/-- Multiplication table of `MiddleBolLoop16` (`Table~\ref{table:16}`). -/
+/-- Multiplication table of `MiddleBolLoop16` (`Table 2`). -/
 def mulVal (x y : Fin 16) : Fin 16 :=
   ⟨(mulRows[x.val]! >>> (4 * y.val)) &&& 15, Nat.and_lt_two_pow _ (by decide : 15 < 2 ^ 4)⟩
 /-- Left division table of `MiddleBolLoop16`. -/
@@ -164,9 +164,13 @@ private theorem extAct_sub (φ : ExtActHom K V) (x : V) (a b : ExteriorAlgebra.e
 private theorem extAct_add_arg (φ : ExtActHom K V) (x : V)
     (a b : ExteriorAlgebra.exteriorPower K 2 V) :
     extAct φ x (a + b) = extAct φ x a + extAct φ x b := map_add _ a b
+private theorem extAct_neg (φ : ExtActHom K V) (x : V)
+    (a : ExteriorAlgebra.exteriorPower K 2 V) :
+    extAct φ x (-a) = -extAct φ x a := map_neg _ a
 end ExtAct
-/-- Repaired Shelekhov exterior-power loop `V × ⋀[K]^2 V` from Example 5.2 with multiplication
-`(x, ω) * (y, η) = (x + y, ω + φ (-x) η + φ (-x) (wedge K x y))`. -/
+/-- Exponent-adjusted exterior-power loop `V × ⋀[K]^2 V` from Example 5.2 with multiplication
+`(x, ω) * (y, η) = (x + y, ω + φ (-x) η + φ (-x) (wedge K x y))` (replacing `-2 • x` by `-x`).
+This loop is universally flexible, and always satisfies AAIP and the middle Bol identity. -/
 @[ext] structure WedgeExtLoop (K V : Type*) [CommRing K] [AddCommGroup V] [Module K V]
     (φ : ExtActHom K V) where
   /-- First coordinate in the `K`-module `V`. -/
@@ -262,6 +266,68 @@ theorem isUniversallyFlexible : IsUniversallyFlexible (WedgeExtLoop K V φ) := b
     rw [wedge_add_left, wedge_add_right, wedge_self, zero_add, wedge_swap ty tx, neg_add tx ty]
     simp only [extAct_add_arg, extAct_map_zero, ← extAct_add]
     rw [show -tx + (-v.fst + -ty) = -v.fst + (-tx + -ty) by abel]; abel_nf
+private theorem leftInv_eq (p : WedgeExtLoop K V φ) :
+    leftInv p = ⟨-p.fst, -extAct φ p.fst p.snd⟩ := by
+  apply WedgeExtLoop.ext
+  · change (0 : V) - p.fst = -p.fst; abel
+  · change (0 : ExteriorAlgebra.exteriorPower K 2 V) - extAct φ (-((0 : V) - p.fst)) p.snd -
+      extAct φ (-((0 : V) - p.fst)) (wedge K ((0 : V) - p.fst) p.fst) = -extAct φ p.fst p.snd
+    simp only [show (0 : V) - p.fst = -p.fst by abel, neg_neg, wedge_neg_left, wedge_self,
+      neg_zero, extAct_map_zero, sub_zero, zero_sub]
+/-- Every `WedgeExtLoop K V φ` satisfies the antiautomorphic inverse property (AAIP), so replacing
+`-2 • x` by `-x` does not realize Example 5.2's non-AAIP claim. -/
+theorem hasAAIP : HasAAIP (WedgeExtLoop K V φ) := by
+  intro p q; rw [leftInv_eq, leftInv_eq, leftInv_eq]; apply WedgeExtLoop.ext
+  · simp only [mul_fst]; abel
+  · simp only [mul_snd, mul_fst, extAct_add_arg, extAct_neg, ← extAct_add]
+    rw [wedge_neg_left, wedge_neg_right, neg_neg, neg_neg, wedge_swap q.fst p.fst, extAct_neg]
+    rw [show p.fst + q.fst + -p.fst = q.fst by abel, add_comm p.fst q.fst]
+    abel
+/-- Every `WedgeExtLoop K V φ` is a middle Bol loop. -/
+theorem isMiddleBol : IsMiddleBol (WedgeExtLoop K V φ) := by
+  intro x y z; apply WedgeExtLoop.ext
+  · dsimp only [HMul.hMul, Mul.mul, Quasigroup.ldiv, Quasigroup.rdiv]; abel
+  · dsimp only [HMul.hMul, Mul.mul, Quasigroup.ldiv, Quasigroup.rdiv]
+    simp only [extAct_sub, extAct_add_arg, ← extAct_add]
+    have h1 : -x.fst + (y.fst + z.fst) = -(x.fst - z.fst) + y.fst := by abel
+    have h2 : -x.fst + (y.fst + z.fst + -y.fst) = -(x.fst - z.fst) := by abel
+    have hwL : wedge K x.fst (x.fst - (y.fst + z.fst)) -
+        wedge K (y.fst + z.fst) (x.fst - (y.fst + z.fst)) = 0 := by
+      simp only [sub_eq_add_neg, wedge_add_left, wedge_add_right, wedge_neg_right,
+        wedge_self, wedge_swap y.fst x.fst, wedge_swap z.fst x.fst]
+      abel
+    have hwR : -(wedge K (x.fst - z.fst) z.fst) - wedge K y.fst (x.fst - y.fst) +
+        wedge K (x.fst - z.fst) (x.fst - y.fst) = -wedge K y.fst z.fst := by
+      simp only [sub_eq_add_neg, wedge_add_left, wedge_add_right, wedge_neg_left, wedge_neg_right,
+        wedge_self, wedge_swap z.fst x.fst, wedge_swap y.fst x.fst, wedge_swap y.fst z.fst]
+      abel
+    have hL0 := congrArg (extAct φ (-x.fst)) hwL
+    rw [extAct_sub, extAct_map_zero] at hL0
+    have hR0 := congrArg (extAct φ (-(x.fst - z.fst))) hwR
+    rw [extAct_add_arg, extAct_sub, extAct_neg, extAct_neg] at hR0
+    rw [h1, h2]; apply eq_of_sub_eq_zero
+    have hcomb :
+        (x.snd +
+          (extAct φ (-(x.fst - z.fst) + y.fst) x.snd -
+            (extAct φ (-(x.fst - z.fst) + y.fst) y.snd +
+              extAct φ (-(x.fst - z.fst)) z.snd +
+              extAct φ (-(x.fst - z.fst)) (wedge K y.fst z.fst)) -
+            extAct φ (-x.fst) (wedge K (y.fst + z.fst) (x.fst - (y.fst + z.fst)))) +
+          extAct φ (-x.fst) (wedge K x.fst (x.fst - (y.fst + z.fst)))) -
+        (x.snd - extAct φ (-(x.fst - z.fst)) z.snd -
+          extAct φ (-(x.fst - z.fst)) (wedge K (x.fst - z.fst) z.fst) +
+          (extAct φ (-(x.fst - z.fst) + y.fst) x.snd -
+            extAct φ (-(x.fst - z.fst) + y.fst) y.snd -
+            extAct φ (-(x.fst - z.fst)) (wedge K y.fst (x.fst - y.fst))) +
+          extAct φ (-(x.fst - z.fst)) (wedge K (x.fst - z.fst) (x.fst - y.fst))) =
+        (extAct φ (-x.fst) (wedge K x.fst (x.fst - (y.fst + z.fst))) -
+          extAct φ (-x.fst) (wedge K (y.fst + z.fst) (x.fst - (y.fst + z.fst)))) -
+        (-extAct φ (-(x.fst - z.fst)) (wedge K (x.fst - z.fst) z.fst) -
+          extAct φ (-(x.fst - z.fst)) (wedge K y.fst (x.fst - y.fst)) +
+          extAct φ (-(x.fst - z.fst)) (wedge K (x.fst - z.fst) (x.fst - y.fst)) +
+          extAct φ (-(x.fst - z.fst)) (wedge K y.fst z.fst)) := by
+      abel
+    rw [hcomb, hL0, hR0]; abel
 end Operations
 end WedgeExtLoop
 /-- Unmodified exterior-power loop from `arXiv:2312.06061v1` line 540 using exponent `-2 • x`
@@ -360,7 +426,7 @@ theorem not_isUniversallyFlexible_real :
     ¬ IsUniversallyFlexible (WedgeExtLoopRaw ℝ (ℝ × ℝ) shelekhovHomReal) :=
   fun h ↦ not_isFlexible_real h.isFlexible
 end WedgeExtLoopRaw
-/-! ### Section 5, Example 5.3 (`\label{ex:rb}`, `Table~\ref{suf-notMBol}`) -/
+/-! ### Section 5, Example 5.3 (`Table 3`) -/
 /-- A loop `L` has the semi-automorphic inverse property (SAIP) if
 `leftInv (x * (y * x)) = leftInv x * (leftInv y * leftInv x)` for all `x, y : L`. -/
 @[expose] def HasSAIP (L : Type*) [Loop L] : Prop :=
@@ -375,8 +441,8 @@ theorem HasSAIP.of_equiv (h : HasSAIP L₁) (e : L₁ ≃* L₂) : HasSAIP L₂ 
   have hinv (t : L₁) : leftInv (e t) = e (leftInv t) := (map_leftInv e.toMonoidHom t).symm
   rw [← map_mul, ← map_mul, hinv, hinv a, hinv b, h a b, map_mul, map_mul]
 end SAIPProps
-/-- The 32-element commutative universally flexible loop of `Table~\ref{suf-notMBol}` on `Fin
-32` (0-indexed; identity `⟨0⟩` and 1-indexed element `3` is `⟨2⟩`). -/
+/-- The 32-element commutative universally flexible loop of `Table 3` on `Fin 32`
+(0-indexed; identity `⟨0⟩` and 1-indexed element `3` is `⟨2⟩`). -/
 @[ext] structure UFLoop32 where
   /-- Underlying element index in `Fin 32`. -/
   val : Fin 32
@@ -414,7 +480,7 @@ namespace UFLoop32
 @[expose] def blockEntry (q : Fin 16) (c : Bool) (x y : Fin 32) : Fin 32 :=
   let p := xor (decide (x.val % 2 = 1)) (xor (decide (y.val % 2 = 1)) c)
   ⟨2 * q.val + if p then 1 else 0, by cases p <;> simp <;> omega⟩
-/-- Multiplication table of `UFLoop32` (`Table~\ref{suf-notMBol}`). -/
+/-- Multiplication table of `UFLoop32` (`Table 3`). -/
 @[expose] def mulVal (x y : Fin 32) : Fin 32 :=
   let i : Fin 16 := ⟨x.val / 2, by omega⟩; let j : Fin 16 := ⟨y.val / 2, by omega⟩
   blockEntry (q16 i j) (cocyc i j) x y

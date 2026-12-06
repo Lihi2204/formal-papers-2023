@@ -20,40 +20,41 @@ import Mathlib.Analysis.Calculus.FDeriv.Add
 import Mathlib.Analysis.Calculus.FDeriv.Comp
 import Mathlib.Analysis.Calculus.FDeriv.Mul
 import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Tactic.Linter.Style
 import TauCeti.Analysis.Calculus.Gradient
 import TauCeti.Probability.ProbabilityMassFunction.Finite
 
 /-!
-# Direct Policy Smoothness and Normalized Occupancy Erratum (`Proposition C.1`)
+# Direct Policy Smoothness and Normalized Occupancy Erratum (`Proposition F.1`)
 
-Formalization of Appendix C.1 (`Proposition C.1`) of Donghao Ying,
+Formalization of Appendix F.1 (`Proposition F.1`) of Donghao Ying,
 Yunkai Zhang, Yuhao Ding, Alec Koppel, and Javad Lavaei, *Scalable Primal-Dual Actor-Critic Method
 for Safe Multi-Agent RL with General Utilities* (`arXiv:2305.17568v1`), covering Euclidean policy
 distance, unnormalized and normalized direct policy gradients, an explicit 2-state, 2-action
 counterexample refuting the $(1 - \gamma)^{-2}$ smoothness bound for the unnormalized occupancy
-measure, the repaired unnormalized bound, and the exact normalized Proposition C.1 bound.
+measure, the repaired unnormalized bound, and the exact normalized Proposition F.1 bound.
 
 ## Main declarations
 
 * `Papers.arxiv_2305_17568.policyVecL2Norm`, `Papers.arxiv_2305_17568.directPolicyGrad`:
   Euclidean policy distance and unnormalized direct policy gradient.
 * `Papers.arxiv_2305_17568.prop_smoothness_of_F_erratum_counterexample`: 2-state, 2-action
-  counterexample showing that the unnormalized occupancy measure violates Proposition C.1 with
+  counterexample showing that the unnormalized occupancy measure violates Proposition F.1 with
   the normalized $(1 - \gamma)^{-2}$ smoothness constant.
 * `Papers.arxiv_2305_17568.prop_smoothness_of_F_repaired`,
   `Papers.arxiv_2305_17568.prop_smoothness_of_F_normalized`: repaired unnormalized
-  Proposition C.1 and exact normalized Proposition C.1.
+  Proposition F.1 and exact normalized Proposition F.1.
 
 ## Source correspondence
 
-Corresponds to `arXiv:2305.17568v1`, Appendix C.1 (`app/appendix3.tex`, lines 21–48).
+Corresponds to `arXiv:2305.17568v1`, Appendix F.1 (`app/appendix3.tex`, lines 21–48).
 
 ## Formalization Notes
 
 - In `app/appendix3.tex`, the smoothness constant
   $\ell_F = (4\ell_{f,1}\gamma|\mathcal{A}| + \ell_{f,2}|\mathcal{A}|^{3/2}) / (1 - \gamma)^2$
   assumes the normalized occupancy measure $(1 - \gamma)\lambda^\pi$, whereas
-  `\label{eq:occupancy measure}` defines the unnormalized $\lambda^\pi$ of total mass
+  Eq. (1) (`file/2_preliminary.tex`) defines the unnormalized $\lambda^\pi$ of total mass
   $(1 - \gamma)^{-1}$. `prop_smoothness_of_F_erratum_counterexample` refutes the unnormalized
   claim with $\ell_F$, `prop_smoothness_of_F_repaired` proves the repaired unnormalized bound,
   and `prop_smoothness_of_F_normalized` recovers the exact paper constant for
@@ -637,7 +638,7 @@ private theorem ceRandPolicyValue (t : ℝ) (ht₀ : 0 ≤ t) (ht₁ : t ≤ 1) 
   · field_simp [hne, hne2]; ring
   · norm_num
 
-/-- **Erratum counterexample for Proposition C.1** (`app/appendix3.tex:33`): for the
+/-- **Erratum counterexample for Proposition F.1** (`app/appendix3.tex:33`): for the
 unnormalized occupancy measure $\lambda^\pi$ of total
 mass $(1 - \gamma)^{-1}$, there exist a 2-state, 2-action MDP with $\gamma = 19 / 20$, a linear
 utility $f$ with $\ell_{f,1} = 1$ and $\ell_{f,2} = 1 / 100$, and strictly positive policies
@@ -783,7 +784,7 @@ private theorem prop_smoothness_of_F_scaled {S A : Type*} [Fintype S] [Fintype A
   exact ⟨hglip π₁ π₂, scaledDirectGrad_taylor_bound P ρ hγ₀ hγ₁ hL f π₁ π₂
     (fun t _ ↦ hf_diff _ (hmem _)) (fun t _ ↦ hglip _ _)⟩
 
-/-- **Repaired Proposition C.1 (unnormalized $\lambda^\pi$)**:
+/-- **Repaired Proposition F.1 (unnormalized $\lambda^\pi$)**:
 under bounded and $\ell_2$-to-$\ell_\infty$ Lipschitz Euclidean gradients of $f$ on the local
 occupancy sub-simplex $\{ \lambda \ge 0 \mid \sum \lambda \le (1 - \gamma)^{-1} \}$, the
 direct-parameterization value map $\pi \mapsto f(\lambda^\pi)$ satisfies both gradient
@@ -816,7 +817,7 @@ theorem prop_smoothness_of_F_repaired {S A : Type*} [Fintype S] [Fintype A] [Non
         (fun _ ↦ ENNReal.toReal_nonneg) π).nonneg, le_rfl⟩)
     hf_diff hf_bd hf_lip π₁ π₂
 
-/-- **Exact normalized Proposition C.1**: for the normalized
+/-- **Exact normalized Proposition F.1**: for the normalized
 occupancy measure $(1 - \gamma)\lambda^\pi$ of total mass $1$, assuming bounded and
 $\ell_2$-to-$\ell_\infty$ Lipschitz gradients on the normalized simplex
 $\{\lambda \ge 0 \mid \sum \lambda \le 1\}$, both gradient Lipschitzness and the quadratic
@@ -861,5 +862,7 @@ theorem prop_smoothness_of_F_normalized {S A : Type*} [Fintype S] [Fintype A] [N
 end ErratumAndPropC1
 
 end DirectParameterization
+
+attribute [nolint defsWithUnderscore] directPolicyGrad policyVecL2Norm
 
 end Papers.arxiv_2305_17568

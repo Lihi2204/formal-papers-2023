@@ -63,6 +63,7 @@ namespace Papers.arxiv_2303_17898
 /-! ### Channel Rate and Ideal Consumption Benchmark -/
 
 /-- Single-slot AWGN channel capacity `log₂(1 + p / σ²)` in bits per channel use. -/
+@[nolint defsWithUnderscore]
 def slotRate (σSq p : ℝ) : ℝ :=
   Real.logb 2 (1 + p / σSq)
 
@@ -171,6 +172,7 @@ theorem slotRate_concaveOn {σSq : ℝ} (hσ : 0 < σSq) :
         div_le_div_of_nonneg_right hconc hlog2
 
 /-- Frame-averaged rate `(1 / N) ∑ n, log₂(1 + pₙ / σ²)` over `N` symbols. -/
+@[nolint defsWithUnderscore]
 def avgRate (N : ℕ) (σSq : ℝ) (p : Fin N → ℝ) : ℝ :=
   (∑ n : Fin N, slotRate σSq (p n)) / N
 
@@ -233,6 +235,7 @@ theorem avgRate_uniform {N activeCount : ℕ} (hle : activeCount ≤ N)
     · rfl
 
 /-- Ideal power consumption `P_cons^ideal = (1 / N) ∑ n, pₙ` (`eq:ideal_cons_model`). -/
+@[nolint defsWithUnderscore]
 def idealConsPower (N : ℕ) (p : Fin N → ℝ) : ℝ :=
   (∑ n : Fin N, p n) / N
 
@@ -288,6 +291,7 @@ theorem idealConsPower_uniform_eq {N : ℕ} (hN : 0 < N) {σSq R : ℝ}
 /-! ### Power Amplifier Models and Active Consumption `(As1)` -/
 
 /-- General PA power model `P_PA(p) = P_{PA,0} + β p^α` (`eq:PA_model`). -/
+@[nolint defsWithUnderscore]
 def paPower (pPA0 beta alpha p : ℝ) : ℝ :=
   pPA0 + beta * p ^ alpha
 
@@ -312,6 +316,7 @@ theorem paPower_concaveOn {pPA0 beta alpha : ℝ} (hβ : 0 ≤ beta)
     _ ≤ pPA0 + beta * (a * x + b * y) ^ alpha := by gcongr
 
 /-- Ideal linear PA model `P_PA^ideal(p) = p` (Section 2.1.1). -/
+@[nolint defsWithUnderscore]
 def paIdeal (p : ℝ) : ℝ := p
 
 /-- Ideal PA equals `paPower 0 1 1`. -/
@@ -319,6 +324,7 @@ theorem paIdeal_eq_paPower (p : ℝ) : paIdeal p = paPower 0 1 1 p := by
   simp [paIdeal, paPower]
 
 /-- Class A PA model `P_PA^A(p) = 2 P_sat` (Section 2.1.2). -/
+@[nolint defsWithUnderscore]
 def paClassA (pSat _p : ℝ) : ℝ := 2 * pSat
 
 /-- Class A PA equals `paPower (2 * pSat) 0 1`. -/
@@ -327,6 +333,7 @@ theorem paClassA_eq_paPower (pSat p : ℝ) :
   simp [paClassA, paPower]
 
 /-- Class B PA model `P_PA^B(p) = (4 / π) √P_sat √p` (Section 2.1.3). -/
+@[nolint defsWithUnderscore]
 def paClassB (pSat p : ℝ) : ℝ := (4 / Real.pi) * Real.sqrt pSat * Real.sqrt p
 
 /-- Class B PA equals `paPower 0 ((4 / π) * √P_sat) (1 / 2)` for `p ≥ 0`. -/
@@ -335,6 +342,7 @@ theorem paClassB_eq_paPower (pSat p : ℝ) :
   rw [paClassB, paPower_def, zero_add, Real.sqrt_eq_rpow p]
 
 /-- Envelope-tracking PA model (Section 2.1.4). -/
+@[nolint defsWithUnderscore]
 def paEnvelopeTracking (pSat etaMax a p : ℝ) : ℝ :=
   (a * pSat) / ((1 + a) * etaMax) + p / ((1 + a) * etaMax)
 
@@ -346,6 +354,7 @@ theorem paEnvelopeTracking_eq_paPower (pSat etaMax a p : ℝ) :
   ring
 
 /-- `ℓ`-way Doherty PA model (Section 2.1.5). -/
+@[nolint defsWithUnderscore]
 def paDoherty (ell pSat p : ℝ) : ℝ :=
   (4 * pSat / (ell * Real.pi)) *
     if p / pSat ≤ 1 / ell ^ 2 then Real.sqrt (p / pSat)
@@ -368,6 +377,7 @@ theorem paDoherty_one_eq_paClassB {pSat p : ℝ} (hSat : 0 < pSat)
         ring
 
 /-- Power-supply efficiency `η = (1 - σ_DC)(1 - σ_MS)(1 - σ_cool)` (`table:loss_efficiency`). -/
+@[nolint defsWithUnderscore]
 def supplyEfficiency (σDC σMS σCool : ℝ) : ℝ :=
   (1 - σDC) * (1 - σMS) * (1 - σCool)
 
@@ -379,6 +389,7 @@ theorem supplyEfficiency_table1_eq :
   norm_num
 
 /-- Load-dependent average power `P_ld = (γ / N) ∑ n, pₙ^α` (`eq:def_P_ld`). -/
+@[nolint defsWithUnderscore]
 def loadDepPower (N : ℕ) (γ α : ℝ) (p : Fin N → ℝ) : ℝ :=
   (γ / N) * ∑ n : Fin N, (p n) ^ α
 
@@ -389,6 +400,7 @@ theorem loadDepPower_def (N : ℕ) (γ α : ℝ) (p : Fin N → ℝ) :
 
 /-- Active energy `E_active` across a frame of `N` slots of duration `T` (`eq:E_active_model`),
 assuming `pₙ = 0` for `n ≥ activeCount` and `α > 0`. -/
+@[nolint defsWithUnderscore]
 def activeEnergy (N : ℕ) (T p0 γ α : ℝ) (activeCount : ℕ) (p : Fin N → ℝ) : ℝ :=
   T * (activeCount * p0 + γ * ∑ n : Fin N, (p n) ^ α)
 
@@ -409,6 +421,7 @@ theorem sum_rpow_eq_sum_lt {N activeCount : ℕ} {α : ℝ} (hα : 0 < α)
   rw [hzero n hn, Real.zero_rpow hα.ne']
 
 /-- Average consumed power `P_cons` under `(As1)` (`eq:P_cons`, `eq:P_cons_As1`). -/
+@[nolint defsWithUnderscore]
 def avgConsPower (N : ℕ) (T p0 γ α : ℝ) (eSleep : ℝ → ℝ)
     (activeCount : ℕ) (p : Fin N → ℝ) : ℝ :=
   (activeCount : ℝ) / N * p0 + loadDepPower N γ α p +
@@ -435,6 +448,7 @@ theorem avgConsPower_eq_activeEnergy_add_sleepEnergy {N : ℕ} (hN : 0 < N)
 /-! ### Sleep Energy Consumption Models `(As2)`–`(As4)` -/
 
 /-- Sleep energy `E_sleep(t) = ∫ x in 0..t, P_sleep(x)` with `E_sleep(0) = 0`. -/
+@[nolint defsWithUnderscore]
 def sleepEnergy (pSleep : ℝ → ℝ) (t : ℝ) : ℝ :=
   ∫ x in (0 : ℝ)..t, pSleep x
 
@@ -555,6 +569,7 @@ theorem sleepEnergy_concaveOn {pSleep : ℝ → ℝ} (hanti : AntitoneOn pSleep 
 
 /-- Piecewise-constant successive sleep-mode schedule condition `(As3)` on `S + 1` modes
 `0, ..., S` (mode `0` active until `T₁`, ..., mode `S` from `T_S` onward). -/
+@[nolint defsWithUnderscore]
 def IsSuccessiveSleep (S : ℕ) (thresh power : Fin (S + 1) → ℝ) : Prop :=
   thresh 0 = 0 ∧ Monotone thresh ∧ Antitone power ∧ ∀ s, 0 ≤ power s
 
@@ -565,6 +580,7 @@ theorem isSuccessiveSleep_iff (S : ℕ) (thresh power : Fin (S + 1) → ℝ) :
   rfl
 
 /-- Cumulative sleep energy `∑_{j < s} P_j (T_{j+1} - T_j)` up to threshold `T_s`. -/
+@[nolint defsWithUnderscore]
 def cumSleepEnergy (S : ℕ) (thresh power : Fin (S + 1) → ℝ) (s : Fin (S + 1)) : ℝ :=
   ∑ j : Fin S,
     if j.1 < s.1 then
@@ -613,11 +629,13 @@ theorem cumSleepEnergy_succ {S : ℕ} (thresh power : Fin (S + 1) → ℝ) (s : 
   simp_rw [hsplit, Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
 
 /-- Mode-`s` affine sleep energy tangent `L_s(t) = E_cum(s) + (t - T_s) P_s`. -/
+@[nolint defsWithUnderscore]
 def modeAffineEnergy (S : ℕ) (thresh power : Fin (S + 1) → ℝ)
     (s : Fin (S + 1)) (t : ℝ) : ℝ :=
   cumSleepEnergy S thresh power s + (t - thresh s) * power s
 
 /-- Residual sleep energy constant `Ẽ_s = E_cum(s) - T_s P_s` (Appendix `Reducing_P_sleep`). -/
+@[nolint defsWithUnderscore]
 def residualSleepEnergy (S : ℕ) (thresh power : Fin (S + 1) → ℝ)
     (s : Fin (S + 1)) : ℝ :=
   cumSleepEnergy S thresh power s - thresh s * power s
@@ -643,6 +661,7 @@ theorem modeAffineEnergy_succ_sub {S : ℕ} (thresh power : Fin (S + 1) → ℝ)
 
 /-- Piecewise-constant sleep energy `E_sleep(t)` under `(As3)`, represented as the pointwise
 minimum `min_{0 ≤ s ≤ S} (Ẽ_s + t P_s)` across sleep modes `0, ..., S`. -/
+@[nolint defsWithUnderscore]
 def piecewiseSleepEnergy (S : ℕ) (thresh power : Fin (S + 1) → ℝ) (t : ℝ) : ℝ :=
   Finset.univ.inf' Finset.univ_nonempty fun s : Fin (S + 1) ↦
     modeAffineEnergy S thresh power s t
@@ -782,6 +801,7 @@ theorem piecewiseSleepEnergy_concaveOn (S : ℕ) (thresh power : Fin (S + 1) →
 
 /-- Piecewise-constant sleep power `P_sleep(t)` selecting the deepest sleep mode `s` with
 `T_s < t` (and `P_0` for `t ≤ 0`). -/
+@[nolint defsWithUnderscore]
 def piecewiseSleepPower (S : ℕ) (thresh power : Fin (S + 1) → ℝ) (t : ℝ) : ℝ :=
   if h : ∃ s : Fin (S + 1), thresh s < t then
     power ((Finset.univ.filter fun s : Fin (S + 1) ↦ thresh s < t).max'
@@ -911,6 +931,7 @@ theorem sleepEnergy_piecewiseSleepPower_eq {S : ℕ} {thresh power : Fin (S + 1)
 
 /-- Constant sleep power consumption model `(As4)` (`eq:P_cons_As4`):
 `P_cons = (N_a / N) P_0 + (γ / N) ∑ n, pₙ^α + ((N - N_a) / N) P_sleep`. -/
+@[nolint defsWithUnderscore]
 def avgConsPowerConstSleep (N : ℕ) (p0 pSleep γ α : ℝ)
     (activeCount : ℕ) (p : Fin N → ℝ) : ℝ :=
   (activeCount : ℝ) / N * p0 + loadDepPower N γ α p +
@@ -942,6 +963,7 @@ theorem avgConsPower_constSleep_eq (N : ℕ) {T : ℝ} (hT : 0 < T)
 
 /-- Table 2 3GPP successive sleep duration thresholds `[0, 0, 6e-3, 50e-3, 1]` (in seconds,
 with `S = 4` sleep modes: no sleep, micro, light, deep, hibernating). -/
+@[nolint defsWithUnderscore]
 def table2Thresh : Fin 5 → ℝ
   | ⟨0, _⟩ => 0
   | ⟨1, _⟩ => 0
@@ -950,6 +972,7 @@ def table2Thresh : Fin 5 → ℝ
   | ⟨4, _⟩ => 1
 
 /-- Table 2 3GPP sleep mode powers `[110, 50, 25, 1, 0.1]` (in Watts, with `P_3 = 1` W). -/
+@[nolint defsWithUnderscore]
 def table2Power : Fin 5 → ℝ
   | ⟨0, _⟩ => 110
   | ⟨1, _⟩ => 50

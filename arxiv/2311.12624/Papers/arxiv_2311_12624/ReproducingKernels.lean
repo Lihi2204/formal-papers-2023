@@ -66,18 +66,18 @@ kernels (such as the Gaussian kernel on $\mathbb{R}^2$).
 
 ## Source correspondence
 
-* `main_accepted_29032024_arxiv.tex` (`\label{app:RKHS}` and
+* `main_accepted_29032024_arxiv.tex` (Appendix A and
   Section 2, line 150):
-  - Definition of RKHS (lines 434--453): `IsClassicalRKHS`, `classicalKerFun`,
+  - Definition A.1 (lines 434--453): `IsClassicalRKHS`, `classicalKerFun`,
     `isClassicalRKHS_of_rkhs`, `exists_rkhs_of_isClassicalRKHS`, `rkhs_of_isClassicalRKHS`,
     `isClassicalRKHS_iff_exists_rkhs`.
-  - Proposition `\label{prop1}` (lines 458--473): `reproducingKernel_unique`,
+  - Proposition A.1 (lines 458--473): `reproducingKernel_unique`,
     `reproducingKernel_symm`, `reproducingKernel_posSemidef`, `reproducingKernel_sum_nonneg`,
     `inner_classicalKerFun`, `prop1_reproducingKernel_properties`.
   - Variational RKHS norm characterization (line 150): `rkhs_norm_sq_eq_sSup`.
-  - Theorem `\label{thm1}` (lines 484--491): `thm1_mooreAronszajn`,
+  - Theorem A.1 (lines 484--491): `thm1_mooreAronszajn`,
     `thm1_mooreAronszajn_of_quadraticForm`, `thm1_converse_of_bounded_eval`.
-  - Theorem `\label{thm4}` and Footnote 4 (lines 499--504): `thm4_featureSpace_realization`,
+  - Theorem A.2 and Footnote 4 (lines 499--504): `thm4_featureSpace_realization`,
     `thm4_featureSpace_realization_of_posSemidef`,
     `thm4_featureSpace_realization_continuous`, `thm4_featureSpace_realization_on_subset`,
     `thm4_continuous_featureSpace_realization_on_compact`,
@@ -117,7 +117,7 @@ structure IsClassicalRKHS (H : Type*) {X : Type*}
     ∀ (f : H) (x : X) (k_x : H), (∀ y : X, k_x y = K x y) → f x = ⟪f, k_x⟫_ℝ
 
 /-- The canonical kernel section in `H` representing `y ↦ K x y`. -/
-noncomputable def classicalKerFun {H X : Type*}
+@[nolint defsWithUnderscore] noncomputable def classicalKerFun {H X : Type*}
     [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
     [FunLike H X ℝ] {K : X → X → ℝ} (hH : IsClassicalRKHS H K) (x : X) : H :=
   (hH.kerFun_mem x).choose
@@ -157,7 +157,7 @@ theorem inner_classicalKerFun_left {H X : Type*}
     [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
     [FunLike H X ℝ] {K : X → X → ℝ} (hH : IsClassicalRKHS H K) (x : X) (f : H) :
     ⟪classicalKerFun hH x, f⟫_ℝ = f x := by
-  rw [real_inner_comm, inner_classicalKerFun_right]
+  rw [real_inner_comm, inner_classicalKerFun_right hH]
 
 /-- Addition in a classical RKHS acts pointwise on underlying functions. -/
 theorem IsClassicalRKHS.add_apply {H X : Type*}
@@ -188,7 +188,7 @@ theorem inner_classicalKerFun {H X : Type*}
     [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
     [FunLike H X ℝ] {K : X → X → ℝ} (hH : IsClassicalRKHS H K) (x y : X) :
     ⟪classicalKerFun hH x, classicalKerFun hH y⟫_ℝ = K x y := by
-  rw [inner_classicalKerFun_right, classicalKerFun_apply]
+  rw [inner_classicalKerFun_right hH, classicalKerFun_apply hH]
 
 /-- A reproducing kernel is symmetric. -/
 theorem reproducingKernel_symm {H X : Type*}
@@ -756,7 +756,7 @@ scoped instance instIsSMulApplyOfRKHS {H X : Type*} [NormedAddCommGroup H]
   smul_apply f r x := by simp
 
 /-- The linear inner-product kernel on `EuclideanSpace ℝ (Fin 2)`. -/
-@[expose] noncomputable def euclideanTwoInnerKernel
+@[expose, nolint defsWithUnderscore] noncomputable def euclideanTwoInnerKernel
     (x y : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   ⟪x, y⟫_ℝ
 
@@ -779,7 +779,7 @@ instance instFactPosSemidefEuclideanTwoInner :
 
 /-- The canonical RKHS of functions on `EuclideanSpace ℝ (Fin 2)` associated to the linear
 inner-product kernel. -/
-noncomputable abbrev EuclideanTwoInnerRKHS :=
+@[nolint defsWithUnderscore] noncomputable abbrev EuclideanTwoInnerRKHS :=
   RKHS.OfKernel (TauCeti.positiveDefiniteKernelOperator euclideanTwoInnerKernel)
 
 /-- `EuclideanTwoInnerRKHS` is a classical RKHS with reproducing kernel
@@ -812,7 +812,7 @@ theorem euclideanTwoInner_witness :
     _ ≤ (‖x‖ + 1) * ‖f‖ := by gcongr; linarith
 
 /-- The Gaussian radial basis kernel on `EuclideanSpace ℝ (Fin 2)`. -/
-@[expose] noncomputable def euclideanTwoGaussianKernel
+@[expose, nolint defsWithUnderscore] noncomputable def euclideanTwoGaussianKernel
     (x y : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   Real.exp (-‖x - y‖ ^ 2 / 2)
 
@@ -864,7 +864,7 @@ instance instFactPosSemidefEuclideanTwoGaussian :
 
 /-- The canonical RKHS of functions on `EuclideanSpace ℝ (Fin 2)` associated to the Gaussian
 kernel. -/
-noncomputable abbrev EuclideanTwoGaussianRKHS :=
+@[nolint defsWithUnderscore] noncomputable abbrev EuclideanTwoGaussianRKHS :=
   RKHS.OfKernel (TauCeti.positiveDefiniteKernelOperator euclideanTwoGaussianKernel)
 
 /-- `EuclideanTwoGaussianRKHS` is a classical RKHS with reproducing kernel

@@ -17,7 +17,7 @@ import PaperLib.Probability.Combinatorics.BinomialRandomGraph.Correlation
 # External Common-Neighbor Interval Bounds (Lemma 7(a))
 
 This module establishes the union-bound estimate for external common neighbors $a_{k, S}$ in
-$G_{n, c/n}$ and proves Lemma 7(a) (`\label{lem4}`, interval bound $\sum_{k=k_1}^{k_2} a_{k, S}
+$G_{n, c/n}$ and proves Lemma 7(a) (interval bound $\sum_{k=k_1}^{k_2} a_{k, S}
 \le (1 + \varepsilon)|S|/k_1$) in Lean with standard axioms.
 
 ## Main declarations
@@ -36,7 +36,7 @@ $G_{n, c/n}$ and proves Lemma 7(a) (`\label{lem4}`, interval bound $\sum_{k=k_1}
 ## Source correspondence
 
 Corresponds to `main.tex`:
-- Section 2 (`\ref{lem4}`, lines 595–600) and Section 3.4 (Proof of Lemma 7, part (a), lines
+- Section 2 (Lemma 7, lines 595–600) and Section 3.4 (Proof of Lemma 7, part (a), lines
   679–709): `holdsWhp_sum_extCommonNbrCount_interval_le`.
 -/
 
@@ -370,12 +370,13 @@ theorem eventually_log_div_log_log_sq_le_eps_fkLower :
     rw [epsParam_sq hth.le, thetaParam_def]
     calc 4 / ℓ = 4 * 1 / ℓ := by ring
       _ ≤ 4 * ℓ₃ / ℓ := by gcongr
+  have heps_nn : 0 ≤ epsParam n := epsParam_def n ▸ Real.sqrt_nonneg _
   have heps_lb : 2 / ℓ ≤ epsParam n := by
     have h1 : (2 / ℓ) ^ 2 ≤ (epsParam n) ^ 2 := by
       calc (2 / ℓ) ^ 2 = 4 / ℓ ^ 2 := by ring
         _ ≤ 4 / ℓ := div_le_div_of_nonneg_left (by norm_num) (by linarith) (by nlinarith)
         _ ≤ (epsParam n) ^ 2 := heps2
-    exact le_of_sq_le_sq h1 (Real.sqrt_nonneg _)
+    exact le_of_sq_le_sq h1 heps_nn
   have hF_lb : L / (2 * ℓ) ≤ friezeKaronskiLower n := by
     rw [friezeKaronskiLower_def]
     calc L / (2 * ℓ) = (L / ℓ) * (1 / 2) := by ring
@@ -384,7 +385,7 @@ theorem eventually_log_div_log_log_sq_le_eps_fkLower :
   refine ⟨hll1, hlll1, ?_⟩
   calc L / ℓ ^ 2 = (2 / ℓ) * (L / (2 * ℓ)) := by field_simp [(by linarith : ℓ ≠ 0)]
     _ ≤ epsParam n * friezeKaronskiLower n :=
-        mul_le_mul heps_lb hF_lb (by positivity) (Real.sqrt_nonneg _)
+        mul_le_mul heps_lb hF_lb (by positivity) heps_nn
 
 /-- Divergence `kZeroParam n → +∞` as `n → ∞`. -/
 theorem tendsto_kZeroParam_atTop : Tendsto kZeroParam atTop atTop := by
@@ -407,7 +408,7 @@ theorem tendsto_sZeroThreshold_div_n_zero {c : ℝ} (hc : 0 < c) :
   rw [sZeroThreshold_eq_mul_epsParam_sq heps.ne']
   field_simp [hnpos.ne', hc.ne']
 
-/-! ### 2. Lemma 7(a) (`\label{lem4}` Interval Bound) -/
+/-! ### 2. Lemma 7(a) (Interval Bound) -/
 
 /-- **Lemma 7(a)**: w.h.p. uniformly over all vertex sets $S$ with $|S| \le s_0$ and all pairs
 $(k_1, k_2)$ with $k_0 < k_1 \le k_2 \le \lfloor \varepsilon \Delta \rfloor$,

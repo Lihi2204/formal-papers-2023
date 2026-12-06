@@ -28,7 +28,7 @@ canonical permutation basis $u_\eta$, and identity-coefficient tracial functiona
 
 ## Source correspondence
 
-Formalizes Definition 2.3(1) ($\mathbb{C}[\mathfrak{S}_k]$) and the tracial unit-coefficient form
+Formalizes Definition 2.4(1) ($\mathbb{C}[\mathfrak{S}_k]$) and the tracial unit-coefficient form
 of Section 2.1 of `arXiv:2307.11439v1`.
 
 ## Formalization Notes

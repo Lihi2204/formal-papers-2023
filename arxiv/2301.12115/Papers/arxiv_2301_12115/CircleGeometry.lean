@@ -57,14 +57,14 @@ open disks tangent to the central unit-diameter disk and disjoint unit-length in
 
 ## Source correspondence
 
-* Section 1 and Figure 1 (`\label{disksAndCars}`, lines 59–95): unit-diameter disks attaching
+* Section 1 and Figure 1 (lines 59–95): unit-diameter disks attaching
   externally to a central unit-diameter disk and conditioning on the first disk at `v(0) = (1, 0)ᵀ`
   to reduce to interval packing on `[1, 6]` (`unitDiamDisk`,
   `disjoint_central_unitDiamDisk_of_mem_sphere`,
   `closedBall_central_inter_eq_singleton_of_mem_sphere`,
   `disjoint_unitDiamDisk_circleVec_zero_iff`,
   `disjoint_unitDiamDisk_circleVec_iff_disjoint_Ico`).
-* Section 2.2 (`\label{eqn:v}`, lines 169–207): planar rotation
+* Section 2.2 (Equations (3)–(4), lines 169–207): planar rotation
   `Q(y)`, unit-circle parametrization `v(y)` mapping `[0, 6)` bijectively onto the unit circle in
   `ℝ²` (written `S^2` in the source), and inner product `v(y₁)ᵀ v(y₂) = cos(π(y₁ - y₂)/3)`
   (`circleBaseVec`, `circleRotMatrix`, `circleRot`, `circleVec`, `bijOn_circleVec_Ico_sphere`,

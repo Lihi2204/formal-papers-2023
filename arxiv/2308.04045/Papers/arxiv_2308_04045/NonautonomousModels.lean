@@ -56,16 +56,16 @@ Slawinska (`arXiv:2308.04045v1`) on cylinder, interval, and torus phase spaces:
 
 ## Source correspondence (`main.tex`)
 
-- Model M & Model A (`\eqref{Tdefn}`, lines 105–139; Fig. 2): `modelMMap`, `modelMVectorField`,
+- Model M & Model A (Eq. (1), lines 105–139; Fig. 2): `modelMMap`, `modelMVectorField`,
   `modelMObs`, `modelAObs`, `iterate_modelMMap`, `iterate_modelMMap_linearDrift`.
-- Model F (`\label{sec:modelswitch}`, `\eqref{Tdefn3}`, lines 141–167; Fig. 6): `fDelta`,
+- Model F (Results, "Model F", Eq. (2), lines 141–167; Fig. 6): `fDelta`,
   `fDeltaIcc`, `unitIccMeasure`, `measurePreserving_fDelta`, `measurePreserving_fDeltaIcc`,
   `volume_Icc_left_inter_preimage_fDelta_Icc_right`,
   `volume_Icc_right_inter_preimage_fDelta_Icc_left`,
   `volume_Icc_left_inter_preimage_fDelta_Icc_left`,
   `volume_Icc_right_inter_preimage_fDelta_Icc_right`, `switchingWeight`, `modelFMap`, `modelFObs`,
   `measurePreserving_modelFMap`.
-- Model F' (`\eqref{Tdefn3a}`, `\eqref{nonstationaryobs}`, lines 387, 478, 494–508):
+- Model F' (Eqs. (6)–(7), lines 387, 478, 494–508):
   `modelFPrimeMap`, `modelFPrimeObs`, `measurePreserving_modelFPrimeMap`,
   `isKoopmanEigenfunction_modelFPrimeMap_fst`, `isKoopmanEigenfunction_modelFPrimeMap_snd`,
   `isKoopmanEigenfunction_modelFPrimeMap_combo`.

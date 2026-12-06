@@ -20,19 +20,18 @@ Ulderico Dardano, Bruno Dinis, Giuseppina Terzo):
 
 - `IsSubassembly`: characterization of nonempty subsets closed under `x * s y` as subassemblies
   closed under `*`, `e`, and `s`, inducing `IsAssembly` on the `Subsemigroup`, with Clifford
-  components `B ∩ cliffordComponent f` (Proposition `\label{Theoremsubassembly}`).
-- Product subassemblies `G ×ˢ H` (Section 3 Example (6)), intersections and commutative products of
-  subassemblies (Proposition `\label{P:Intandsumassemb}`), and the repaired center subassembly
-  `center A` when nonempty (Proposition 3.5).
+  components `B ∩ cliffordComponent f` (Proposition 3.1).
+- Product subassemblies `G ×ˢ H` (Section 3 Example 3.2(6)), intersections and commutative products
+  of subassemblies (Proposition 3.3), and the repaired center subassembly `center A` when nonempty
+  (Proposition 3.5).
 - Assembly homomorphisms: automatic preservation of `e` and `s` by semigroup homomorphisms
-  (Proposition `\label{Prophom}`), image subassembly (Proposition 4.4), fiberwise group
-  homomorphisms `componentHom` and repaired componentwise injectivity/surjectivity
-  (Proposition 4.5), the assembly kernel `homKernel` and repaired injectivity criterion
-  (Corollary 4.6), and the repaired criterion for no nontrivial homomorphisms to a group
-  (Example 4.7).
+  (Proposition 4.1), image subassembly (Proposition 4.4), fiberwise group homomorphisms
+  `componentHom` and repaired componentwise injectivity/surjectivity (Proposition 4.5), the
+  assembly kernel `homKernel` and repaired injectivity criterion (Corollary 4.6), and the repaired
+  criterion for no nontrivial homomorphisms to a group (Example 4.7).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2309_11078
 
@@ -42,7 +41,7 @@ variable {A : Type*} [Semigroup A]
 
 /-- A subset `B` of an assembly `A` is a **subassembly** if it is nonempty and closed under
 `(x, y) ↦ x * s y` (equivalently, closed under `*`, `e`, and `s`). -/
-def IsSubassembly [IsAssembly A] (B : Set A) : Prop :=
+@[expose] def IsSubassembly [IsAssembly A] (B : Set A) : Prop :=
   B.Nonempty ∧ ∀ x ∈ B, ∀ y ∈ B, x * Assembly.s y ∈ B
 
 lemma isSubassembly_def [IsAssembly A] (B : Set A) :
@@ -89,6 +88,7 @@ theorem s_mem [IsAssembly A] {B : Set A} (hB : IsSubassembly B) {x : A}
   (isSubassembly_iff_closed.mp hB).2.2.2 x hx
 
 /-- View a subassembly `B` as a `Subsemigroup A`. -/
+@[expose]
 def toSubsemigroup [IsAssembly A] {B : Set A} (hB : IsSubassembly B) : Subsemigroup A where
   carrier := B
   mul_mem' := hB.mul_mem
@@ -250,7 +250,7 @@ end Subassemblies
 section Center
 
 /-- The **center** $Z(A) = \{z \in A \mid \forall a \in A,\ z a = a z\}$ of an assembly $A$. -/
-def center (A : Type*) [Semigroup A] : Set A :=
+@[expose] def center (A : Type*) [Semigroup A] : Set A :=
   {z : A | ∀ a : A, z * a = a * z}
 
 lemma center_def (A : Type*) [Semigroup A] :
@@ -384,7 +384,7 @@ theorem isSubassembly_range [IsAssembly A] [IsAssembly B] (φ : A →ₙ* B) :
 
 /-- The Clifford component `Assembly.cliffordComponent f` at an idempotent `f ∈ idempotents A`,
 packaged as a `Group` on the subtype `{x : A // x ∈ Assembly.cliffordComponent f}`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 noncomputable def cliffordComponentGroup [IsAssembly A] {f : A} (hf : f ∈ idempotents A) :
     Group (Assembly.cliffordComponent f) where
   mul x y := ⟨x.1 * y.1, by
@@ -414,6 +414,7 @@ noncomputable def cliffordComponentGroup [IsAssembly A] {f : A} (hf : f ∈ idem
 
 /-- The `f`-th component group homomorphism `φ_f : A_f →* B_{φ f}` induced by `φ : A →ₙ* B` at an
 idempotent `f ∈ idempotents A`. -/
+@[expose]
 noncomputable def componentHom [IsAssembly A] [IsAssembly B] (φ : A →ₙ* B)
     {f : A} (hf : f ∈ idempotents A) :
     let _ := cliffordComponentGroup hf
@@ -510,7 +511,7 @@ theorem surjective_iff_componentHom_surjective_of_injOn_idempotents
 /-- The **assembly kernel**
 $\mathrm{Ker}(\varphi) = \{x \in A \mid \varphi(x) \in \varphi(E(A))\}
 = \bigcup_{e \in E(A)} \{x \in A \mid \varphi(x) = \varphi(e)\}$. -/
-def homKernel (φ : A →ₙ* B) : Set A :=
+@[expose] def homKernel (φ : A →ₙ* B) : Set A :=
   {x : A | ∃ f ∈ idempotents A, φ x = φ f}
 
 lemma homKernel_def (φ : A →ₙ* B) :
@@ -544,20 +545,25 @@ theorem isSubassembly_homKernel [IsAssembly A] [IsAssembly B] (φ : A →ₙ* B)
     rw [← Assembly.e_eq_self_of_idem hg, Assembly.s_e]
   rw [map_mul, map_s, hxf, hyf, ← map_s, hsg, ← map_mul]
 
-/-- When `φ` is injective on `idempotents A`, `homKernel φ` equals
-`{x : A | φ x = φ (Assembly.e x)}`. -/
-theorem homKernel_eq_of_injOn_idempotents [IsAssembly A] [IsAssembly B] (φ : A →ₙ* B)
-    (hInj : Set.InjOn φ (idempotents A)) :
+/-- Formula before Corollary 4.6: `homKernel φ` equals `{x : A | φ x = φ (Assembly.e x)}`
+unconditionally for any assembly homomorphism `φ`. -/
+theorem homKernel_eq [IsAssembly A] [IsAssembly B] (φ : A →ₙ* B) :
     homKernel φ = {x : A | φ x = φ (Assembly.e x)} := by
   ext x
   constructor
   · rintro ⟨f, hf, hxf⟩
-    have he_eq : Assembly.e x = f := by
-      refine hInj (Assembly.e_mul_e x) hf ?_
+    have h1 : φ (Assembly.e x) = φ f := by
       rw [map_e, hxf, ← map_e, Assembly.e_eq_self_of_idem hf]
-    rw [Set.mem_ofPred_eq, he_eq, hxf]
+    exact hxf.trans h1.symm
   · intro hx
     exact ⟨Assembly.e x, Assembly.e_mul_e x, hx⟩
+
+/-- Special case of `homKernel_eq` retaining the `Set.InjOn φ (idempotents A)` hypothesis
+for backwards compatibility. -/
+theorem homKernel_eq_of_injOn_idempotents [IsAssembly A] [IsAssembly B] (φ : A →ₙ* B)
+    (_hInj : Set.InjOn φ (idempotents A)) :
+    homKernel φ = {x : A | φ x = φ (Assembly.e x)} :=
+  homKernel_eq φ
 
 /-- Repaired Corollary 4.6: an assembly homomorphism `φ : A →ₙ* B` is injective if and only if
 `homKernel φ = idempotents A` AND `φ` is injective on `idempotents A`. (Counterexample without
@@ -575,7 +581,7 @@ theorem injective_iff_homKernel_eq_idempotents [IsAssembly A] [IsAssembly B] (φ
     · exact fun hx ↦ idempotents_subset_homKernel φ hx
   · rintro ⟨hKer, hInj⟩ x y hxy
     have hker_eq : homKernel φ = {z : A | φ z = φ (Assembly.e z)} :=
-      homKernel_eq_of_injOn_idempotents φ hInj
+      homKernel_eq φ
     rw [hKer] at hker_eq
     have he_eq : Assembly.e x = Assembly.e y := by
       refine hInj (Assembly.e_mul_e x) (Assembly.e_mul_e y) ?_

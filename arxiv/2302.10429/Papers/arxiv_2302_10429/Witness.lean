@@ -44,7 +44,7 @@ discrepancy-4 Rademacher tape sequences (`tapeGrad1`, `tapeGrad2`).
 
 ## Source correspondence
 
-* Intended-domain joint satisfiability for `\label{smoothness}`,
+* Intended-domain joint satisfiability for Assumptions 4.1–4.3, Theorem 4.4,
   and Corollary 4.5 (`text/convergence_analysis.tex:4-44`): `fedSpeed_nonconvex_witness`,
   `hasBoundedStochasticGrad_tape`.
 

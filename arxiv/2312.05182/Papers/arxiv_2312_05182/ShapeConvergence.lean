@@ -9,15 +9,16 @@ module
    no endorsement by the original author is implied.
 -/
 
-public import Papers.arxiv_2312_05182.PointConnection
+public import Papers.arxiv_2312_05182.Radius
 
 import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
+import Papers.arxiv_2312_05182.PointConnection
+import Papers.arxiv_2312_05182.RadiusGrowth
 
 /-!
-# Hausdorff Shape Convergence, Hole Decay, and Theorem 1.2
+# Hausdorff Shape Convergence, Hole Decay, and Theorem 1.3
 
-This module formalizes Proposition 4.10, Lemma 4.11, and Theorem 1.2
-(`\label{thm:main_result_1}`, lines 152–158)
+This module formalizes Proposition 4.10, Lemma 4.11, and Theorem 1.3 (lines 152–158)
 of Lukas Schoug, *Scaling properties of a random Yule tree embedded in $\mathbb{R}^{\mathfrak{D}}$*
 (`arXiv:2312.05182`).
 
@@ -32,17 +33,16 @@ of Lukas Schoug, *Scaling properties of a random Yule tree embedded in $\mathbb{
   $B(0, t d)$ contains a point at distance $> \delta t$ from $\mathcal{T}_\lambda(t)$ for
   $\delta > 0$.
 - `Papers.arxiv_2312_05182.thm_main_result_1`:
-  Theorem 1.2, specializing Proposition 4.10 and Lemma 4.11 to
+  Theorem 1.3, specializing Proposition 4.10 and Lemma 4.11 to
   $B(0, 1/2)$ and $B(0, t/2)$ via Proposition 4.4.
 
 ## Source correspondence
 
 - `random_tree_mprf_revised.tex` (`arXiv:2312.05182`):
-  Theorem 1.2 (`\label{thm:main_result_1}`, lines 152–158) and Section 4.2.1
-  (`\label{sec:connection_infinity}`, lines 543–588).
+  Theorem 1.3 (lines 152–158) and Section 4.2.1 (lines 543–588).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -51,7 +51,7 @@ open scoped ENNReal InnerProductSpace NNReal Pointwise Topology
 
 namespace Papers.arxiv_2312_05182
 
-/-! ### 1. Greedy finite net, Proposition 4.10, Lemma 4.11, and Theorem 1.2 -/
+/-! ### 1. Greedy finite net, Proposition 4.10, Lemma 4.11, and Theorem 1.3 -/
 
 section ShapeConvergence
 
@@ -570,7 +570,7 @@ private lemma exists_radius_lower_bound_sub_half (D : ℕ) [NeZero D] {ε : ℝ}
   change 1 / 2 ≤ p2
   linarith
 
-/-- **Theorem 1.2**: for `D ≥ 1`,
+/-- **Theorem 1.3**: for `D ≥ 1`,
 1. $\mathcal{T}_\lambda(1) \cap B(0, 1/2) \to B(0, 1/2)$ in probability with respect to the
    Hausdorff distance as $\lambda \to \infty$;
 2. For every $\lambda > 0$, $C > 2$, $a \in (0, 1)$, and $\delta > 0$, there exists

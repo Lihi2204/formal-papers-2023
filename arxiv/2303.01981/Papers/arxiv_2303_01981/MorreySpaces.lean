@@ -15,6 +15,7 @@ public import Papers.arxiv_2303_01981.Spaces
 import Mathlib.MeasureTheory.Function.LpSeminorm.LpNorm
 import TauCeti.MeasureTheory.Function.L1Space.Integrable
 import TauCeti.MeasureTheory.Function.Lp.Norm
+import TauCeti.MeasureTheory.Measure.Haar.EuclideanSpace
 
 /-!
 # Morrey and Weak Morrey Spaces on Euclidean Space
@@ -46,7 +47,7 @@ standard Lean axioms.
 * `main.tex`, Section 1 (lines 137–149), including Remark 1.3 (lines 147–149).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Metric Set WithLp
 open scoped ENNReal NNReal Topology
@@ -65,38 +66,45 @@ section Morrey
 /-- The `p`-th power cube-based Morrey functional
 $\sup_Q |Q|^{-\kappa} \int_Q |f(y)|^p\,dy$ valued in `ℝ≥0∞`, where `Q` ranges over all
 axis-parallel cubes in `EuclideanSpace ℝ (Fin n)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def eCubeMorreyPow {n : ℕ} (f : EuclideanSpace ℝ (Fin n) → ℝ) (p κ : ℝ) : ℝ≥0∞ :=
   ⨆ (Q : Set (EuclideanSpace ℝ (Fin n))) (_ : IsAxisCube Q),
     (volume Q) ^ (-κ) * ∫⁻ y in Q, ‖f y‖ₑ ^ p ∂volume
 
 /-- The extended cube-based Morrey seminorm `(eCubeMorreyPow f p κ) ^ (1 / p)` in `ℝ≥0∞`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def eCubeMorrey {n : ℕ} (f : EuclideanSpace ℝ (Fin n) → ℝ) (p κ : ℝ) : ℝ≥0∞ :=
   (eCubeMorreyPow f p κ) ^ (1 / p)
 
 /-- The real-valued Morrey norm
 $\|f\|_{L^{p,\kappa}} = (\mathrm{eCubeMorrey}\;f\;p\;\kappa).\mathrm{toReal}$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def cubeMorreyNorm {n : ℕ} (f : EuclideanSpace ℝ (Fin n) → ℝ) (p κ : ℝ) : ℝ :=
   (eCubeMorrey f p κ).toReal
 
 /-- Membership in the Morrey space $L^{p,\kappa}(\mathbb{R}^n)$: `f` is locally integrable on
 `EuclideanSpace ℝ (Fin n)` and has finite extended Morrey seminorm `eCubeMorrey f p κ < ∞`. -/
+@[expose, nolint defsWithUnderscore]
 def MemCubeMorrey {n : ℕ} (f : EuclideanSpace ℝ (Fin n) → ℝ) (p κ : ℝ) : Prop :=
   MeasureTheory.LocallyIntegrable f volume ∧ eCubeMorrey f p κ < ∞
 
 /-- The extended weak Morrey quasinorm
 $\sup_Q \sup_{\lambda > 0} |Q|^{-\kappa/p} \lambda |\{y \in Q : |f(y)| > \lambda\}|^{1/p}$ valued
 in `ℝ≥0∞`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def eWeakCubeMorrey {n : ℕ} (f : EuclideanSpace ℝ (Fin n) → ℝ) (p κ : ℝ) : ℝ≥0∞ :=
   ⨆ (Q : Set (EuclideanSpace ℝ (Fin n))) (_ : IsAxisCube Q) (lam ∈ Set.Ioi (0 : ℝ)),
     (volume Q) ^ (-κ / p) * ENNReal.ofReal lam * (volume {y ∈ Q | lam < |f y|}) ^ (1 / p)
 
 /-- The real-valued weak Morrey quasinorm
 $\|f\|_{WL^{p,\kappa}} = (\mathrm{eWeakCubeMorrey}\;f\;p\;\kappa).\mathrm{toReal}$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def weakCubeMorreyNorm {n : ℕ} (f : EuclideanSpace ℝ (Fin n) → ℝ) (p κ : ℝ) : ℝ :=
   (eWeakCubeMorrey f p κ).toReal
 
 /-- Membership in the weak Morrey space $WL^{p,\kappa}(\mathbb{R}^n)$: `f` is `volume`-a.e.
 strongly measurable and has finite extended weak Morrey quasinorm `eWeakCubeMorrey f p κ < ∞`. -/
+@[expose, nolint defsWithUnderscore]
 def MemWeakCubeMorrey {n : ℕ} (f : EuclideanSpace ℝ (Fin n) → ℝ) (p κ : ℝ) : Prop :=
   MeasureTheory.AEStronglyMeasurable f volume ∧ eWeakCubeMorrey f p κ < ∞
 
@@ -119,7 +127,7 @@ theorem memCubeMorrey_def {n : ℕ} (f : EuclideanSpace ℝ (Fin n) → ℝ) (p 
     MemCubeMorrey f p κ = (MeasureTheory.LocallyIntegrable f volume ∧ eCubeMorrey f p κ < ∞) := rfl
 
 /-- Equivalence characterization for `MemCubeMorrey`. -/
-@[simp, grind =]
+@[grind =]
 theorem memCubeMorrey_iff {n : ℕ} {f : EuclideanSpace ℝ (Fin n) → ℝ} {p κ : ℝ} :
     MemCubeMorrey f p κ ↔ MeasureTheory.LocallyIntegrable f volume ∧ eCubeMorrey f p κ < ∞ :=
   Iff.rfl
@@ -141,7 +149,7 @@ theorem memWeakCubeMorrey_def {n : ℕ} (f : EuclideanSpace ℝ (Fin n) → ℝ)
       (MeasureTheory.AEStronglyMeasurable f volume ∧ eWeakCubeMorrey f p κ < ∞) := rfl
 
 /-- Equivalence characterization for `MemWeakCubeMorrey`. -/
-@[simp, grind =]
+@[grind =]
 theorem memWeakCubeMorrey_iff {n : ℕ} {f : EuclideanSpace ℝ (Fin n) → ℝ} {p κ : ℝ} :
     MemWeakCubeMorrey f p κ ↔
       MeasureTheory.AEStronglyMeasurable f volume ∧ eWeakCubeMorrey f p κ < ∞ := Iff.rfl

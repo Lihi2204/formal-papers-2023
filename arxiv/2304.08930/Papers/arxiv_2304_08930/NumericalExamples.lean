@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Geanina Zaharia, Diana-Rodica Munteanu, "A Method for Solving quadratic Equations in Real
-Quaternion Algebra by using Scilab software", arXiv:2304.08930,
+Quaternion Algebra by using Scilab software", arXiv:2304.08930v2,
 https://arxiv.org/abs/2304.08930. Original paper copyright (c) 2023 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -13,9 +13,9 @@ public import PaperLib.Algebra.Quaternion.QuadraticEquation
 public import Papers.arxiv_2304_08930.QuadraticFormulas
 
 /-!
-# Numerical Examples for Quaternionic Quadratic Equations (arXiv:2304.08930, Section 5)
+# Numerical Examples for Quaternionic Quadratic Equations (arXiv:2304.08930v2, Section 5)
 
-Formalizes Section 5 numerical examples from Zaharia and Munteanu (`arXiv:2304.08930`,
+Formalizes Section 5 numerical examples from Zaharia and Munteanu (`arXiv:2304.08930v2`,
 `main.tex`, lines 649–929) on `x ^ 2 + b * x + c = 0` in
 negative-parameter real division quaternion algebras `ℍ[ℝ,α,β]`: Newton–Raphson iteration for
 Example 5.4a linked to `polyNewtonIter`, coordinate-system equivalence for Example 5.5a, exact
@@ -34,7 +34,8 @@ discrepancy witnesses.
   `Papers.arxiv_2304_08930.ex54aNewtonIter_eq_cast`,
   `Papers.arxiv_2304_08930.ex5_4a_newton_iterates`,
   `Papers.arxiv_2304_08930.ex5_4a_newton_z4_approx`
-* Examples 5.4a–5.8b & errata: `Papers.arxiv_2304_08930.ex5_4a_params`–`ex5_8b_params`,
+* Examples 5.4a–5.8b & discrepancy witnesses:
+  `Papers.arxiv_2304_08930.ex5_4a_params`–`ex5_8b_params`,
   `Papers.arxiv_2304_08930.ex5_4a_roots`–`ex5_8b_roots`,
   `Papers.arxiv_2304_08930.ex5_5a_system_iff`,
   `Papers.arxiv_2304_08930.erratum_ex_5_6_c_unit_typo`,

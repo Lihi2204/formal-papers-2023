@@ -10,9 +10,9 @@ The notes below record minor missing hypotheses, convention clarifications, and 
 
 - **Source statement (`arXiv:2312.10086v1`, Section 3, Theorem 2)**: Theorem 2 states that if $(x, u)$ is a minimizer of the extended weighted generalized fractional optimal control problem (10)–(12), then there exists a costate $\lambda$ satisfying the Hamiltonian system (13) and the stationary condition (14):
   $$\frac{\partial \mathcal{H}}{\partial u}(t, x(t), \lambda(t), u(t)) = \frac{\partial L}{\partial u}(t, x(t), u(t)) + \lambda(t)\frac{\partial f}{\partial u}(t, x(t), u(t)) = 0.$$
-- **Note**: In Eq. (19) in the proof of Theorem 2, $\lambda(t)$ is chosen specifically to eliminate the coefficient $\left(\frac{\partial L}{\partial u} + \lambda \frac{\partial f}{\partial u}\right)$ of $\delta u(t)$ (i.e., $\lambda(t) = -\frac{\partial L / \partial u}{\partial f / \partial u}$), and admissible control variations $\delta u$ corresponding to state perturbations $\delta x$ are obtained implicitly from $\delta({^{R}_{a,w}D^{\alpha,\beta}} x) = \frac{\partial f}{\partial x}\delta x + \frac{\partial f}{\partial u}\delta u$. When $\partial f / \partial u(t, x(t), u(t)) = 0$ (singular control), $\lambda(t)$ need not exist and Eq. (14) can fail even for a global minimizer.
-- **Formalization repair**: `Papers.arxiv_2312_10086.necessary_optimality_ewgfocp` includes the regularity hypothesis `hreg : ∀ t ∈ Icc a b, partialU f t (x t) (u t) ≠ 0`.
-- **Counterexample (`Papers.arxiv_2312_10086.counterexample_ewgfocp_singular_control`)**: On $[0, 1]$ with $B \equiv 1$, $\alpha = 1/2$, $\beta = 1$, $w \equiv 1$, $U = \mathbb{R}$, $f(t, x, u) = u^2$, $L(t, x, u) = u$, and boundary values $x_a = x_b = 0$, the pair $(x, u) = (0, 0)$ is a global minimizer (`IsEWGFOCPMinimizer`, with objective value $0$ and $u' \equiv 0$ forced by $x'(1) = 0$), yet at $t = 0$ the stationary condition (14) requires $1 + \lambda(0) \cdot 0 = 0$, so no costate $\lambda : \mathbb{R} \to \mathbb{R}$ exists.
+- **Note**: Section 3 informally assumes the dynamic system is controllable (`main.tex`, line 300: *"assumed to be controllable"*) without defining controllability, and in Eq. (19) of the proof of Theorem 2, $\lambda(t)$ is chosen specifically to eliminate the coefficient $\left(\frac{\partial L}{\partial u} + \lambda \frac{\partial f}{\partial u}\right)$ of $\delta u(t)$ (i.e., $\lambda(t) = -\frac{\partial L / \partial u}{\partial f / \partial u}$), while admissible control variations $\delta u$ corresponding to state perturbations $\delta x$ are obtained implicitly from $\delta({^{R}_{a,w}D^{\alpha,\beta}} x) = \frac{\partial f}{\partial x}\delta x + \frac{\partial f}{\partial u}\delta u$. Because `IsEWGFOCPMinimizer` does not encode an unformalized controllability hypothesis, abnormal (singular) minimizers with $\partial f / \partial u(t, x(t), u(t)) = 0$ can violate Eq. (14).
+- **Formalization repair**: `Papers.arxiv_2312_10086.necessary_optimality_ewgfocp` includes the constraint-qualification hypothesis `hreg : ∀ t ∈ Icc a b, partialU f t (x t) (u t) ≠ 0`, which holds automatically for control-affine dynamics with non-vanishing control coefficient (in particular for $f(t, x, u) = u$ in Theorem 3).
+- **Counterexample (`Papers.arxiv_2312_10086.counterexample_ewgfocp_singular_control`)**: On $[0, 1]$ with $B \equiv 1$, $\alpha = 1/2$, $\beta = 1$, $w \equiv 1$, $U = \mathbb{R}$, $f(t, x, u) = u^2$, $L(t, x, u) = u$, and boundary values $x_a = x_b = 0$, the feasible set is the singleton $\{(0, 0)\}$ (violating controllability), so $(x, u) = (0, 0)$ is a global minimizer (`IsEWGFOCPMinimizer`), yet at $t = 0$ the stationary condition (14) requires $1 + \lambda(0) \cdot 0 = 0$, so no costate $\lambda : \mathbb{R} \to \mathbb{R}$ exists. This witnesses why `hreg` cannot be dropped from `necessary_optimality_ewgfocp` when controllability is omitted from `IsEWGFOCPMinimizer`.
 
 ---
 
@@ -42,11 +42,12 @@ The notes below record minor missing hypotheses, convention clarifications, and 
 
 ---
 
-### 5. Domain interval $[a, b]$ and regularity hypotheses (`ContDiff ℝ 1`, `B α ≠ 0`)
+### 5. Domain interval $[a, b]$, open control set $U$, and regularity hypotheses (`ContDiffOn ℝ 1`, `B α ≠ 0`)
 
 - **Interval generalization**: Remark 1 and the opening paragraph of Section 3 refer to $[0, T]$, while Eqs. (10)–(14) and Theorems 2–3 use $[a, b]$. The formalization uniformly uses an arbitrary compact interval $[a, b]$ with $a < b$.
+- **Open control set `IsOpen U`**: Section 3 explicitly assumes *"Let $U \subset \mathbb{R}$ be a given nonempty open set"* (`main.tex`, line 282); `necessary_optimality_ewgfocp` (and its Remark 2 corollaries) includes `hU : IsOpen U` explicitly, while nonemptiness of $U$ follows from the existence of an admissible control in `IsEWGFOCPMinimizer` on $[a, b]$ ($a < b$).
 - **Explicit non-vanishing normalization `B α ≠ 0`**: The normalization weights $\phi(\alpha) = (1 - \alpha)/B(\alpha)$ and $\psi(\alpha) = \alpha/B(\alpha)$ implicitly require $B(\alpha) \ne 0$; this is made explicit as `hB : B α ≠ 0` in Theorems 1–3.
-- **Continuous differentiability (`ContDiff ℝ 1`) on `L` and `f`**: Section 3 assumes $L, f$ are differentiable with respect to all their arguments (and Section 4 assumes $L$ is differentiable). To justify dominated convergence and the implicit control variation in the proof of Theorem 2 rigorously, `necessary_optimality_ewgfocp` (Theorem 2) and `weightedGenFrac_eulerLagrange` (Theorem 3) assume `ContDiff ℝ 1` regularity on `L` and `f` (along with `IsOpen U` for $U \subset \mathbb{R}$).
+- **Continuous differentiability (`ContDiffOn ℝ 1`) on $[a, b] \times \mathbb{R} \times \mathbb{R}$**: Section 3 assumes $L, f : [a, b] \times \mathbb{R} \times \mathbb{R} \to \mathbb{R}$ are differentiable with respect to all their arguments (and Section 4 assumes $L$ is differentiable). To justify dominated convergence, the implicit control variation in the proof of Theorem 2, and continuity of the costate $\lambda$ rigorously, `necessary_optimality_ewgfocp` (Theorem 2) and `weightedGenFrac_eulerLagrange` (Theorem 3) assume `ContDiffOn ℝ 1` regularity on `Icc a b ×ˢ univ ×ˢ univ`.
 
 ## Source & Attribution
 
@@ -56,7 +57,7 @@ The notes below record minor missing hypotheses, convention clarifications, and 
 - **Source**: https://arxiv.org/abs/2312.10086 (`arXiv:2312.10086v1`); DOI: https://doi.org/10.1016/j.rico.2023.100356; *Results in Control and Optimization* 14 (2024), Art. 100356, 5 pp
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Verification Scope
 
@@ -66,7 +67,6 @@ All weighted generalized fractional operators and interval Sobolev spaces are bu
 
 ## Module Organization
 
-- `Papers/arxiv_2312_10086.lean`: Top-level module re-exporting all paper modules.
 - `Papers/arxiv_2312_10086/Preliminaries.lean`: Section 2 normalization weights (`genFracPhi`, `genFracPsi`, `genFracMu`), Mittag–Leffler series representation (Eq. (2)), $L^p$–$L^q$ Hölder pairing on $[a, b]$, and weighted generalized fractional integration by parts (Theorem 1, Eqs. (8)–(9), Remark 1).
 - `Papers/arxiv_2312_10086/PontryaginMaximumPrinciple.lean`: Section 3 formulation of the Extended Weighted Generalized Fractional Optimal Control Problem (Eqs. (10)–(12)), Hamiltonian and augmented objective (Eqs. (15)–(16)), first variation (Eqs. (17)–(19)), weak Pontryagin maximum principle (Theorem 2), Caputo–Fabrizio / Atangana–Baleanu / weighted Atangana–Baleanu specializations (Remark 2), non-vacuity witness (`ewgfocp_minimizer_witness`), and singular-control counterexample (`counterexample_ewgfocp_singular_control`).
 - `Papers/arxiv_2312_10086/EulerLagrange.lean`: Section 4 weighted generalized fractional calculus of variations problem (Eqs. (23)–(24)), weighted generalized fractional Euler–Lagrange equation (Theorem 3), special-case Euler–Lagrange corollaries (Remark 3), non-vacuity witness (`fracVar_minimizer_witness`), and counterexample to the printed $\partial L/\partial x$ typographical slip (`counterexample_printed_eulerLagrange_typo`).

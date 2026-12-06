@@ -43,7 +43,7 @@ In `namespace Papers.arxiv_2305_16050`: `IsEvenInV1`, `hatDomain`, `Lambda2_even
 `first_deriv_paramG2_repaired`, `connectedGreen4_via_hatLambda2`, `second_deriv_paramG2_repaired`,
 `off_diagonal_first_deriv`, `off_diagonal_second_deriv`,
 `mixed_third_deriv_eq_two_partial2_lambda2Int`, `partial1_four_hatLambda2_eq_Lambda2Int`, and
-`parquetEquation`. See `README.md#formalization-notes` for the Case-1 repairs.
+`parquetEquation`. See `README.md#formalization-notes` for the source-discrepancy repairs.
 -/
 
 public section

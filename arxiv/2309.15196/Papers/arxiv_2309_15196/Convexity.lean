@@ -81,32 +81,23 @@ geodesic projection, metric betweenness, and sharpness witnesses:
 
 ## Formalization Notes
 
-* Formalization notes: `\label{thm:convex}` assumes connectedness of $G$ and $H$ so that finite
-  shortest-path distances $d_X$ and $d_{gH}$ are defined on all vertex pairs. Geodesic convexity
-  and isometric distance preservation of $gH$ hold unconditionally for arbitrary simple graphs `G`
-  and `H` (`isConvex_sierpinskiLayer`, `edist_sierpinskiLayer_coe`, `dist_sierpinskiLayer_coe`),
-  while both `G.Connected` and `H.Connected` are used in the connected specialization
-  `sierpinskiLayer_connected_and_isConvex` and in the integer-distance metric-interval implication
-  `fst_eq_of_dist_add_dist_sierpinskiProd`. Minor typographical omissions of $f$ in intermediate
-  displayed sums of the source proof (and $|P'|$ for $|P|$ in the final display) do not affect the
-  mathematical argument and are handled directly via parity-tracked walk shortening
-  (`exists_walk_length_lt_of_exists_fst_ne`).
+* Formalization notes: Theorem 4.1 (`main.tex:658-661`) assumes connectedness of $G$ and $H$ so
+  that finite shortest-path distances $d_X$ and $d_{gH}$ are defined on all vertex pairs. Geodesic
+  convexity and isometric distance preservation of $gH$ hold unconditionally for arbitrary simple
+  graphs `G` and `H` (`isConvex_sierpinskiLayer`, `edist_sierpinskiLayer_coe`,
+  `dist_sierpinskiLayer_coe`), while both `G.Connected` and `H.Connected` are used in the
+  connected specialization `sierpinskiLayer_connected_and_isConvex` and in the integer-distance
+  metric-interval implication `fst_eq_of_dist_add_dist_sierpinskiProd`. Minor typographical
+  omissions of $f$ in intermediate displayed sums of the source proof (and $|P'|$ for $|P|$ in the
+  final display) do not affect the mathematical argument and are handled directly via parity-tracked
+  walk shortening (`exists_walk_length_lt_of_exists_fst_ne`).
 -/
 
-@[expose] public section
-
-/-- Compatibility alias for `PaperLib.SimpleGraph.IsConvexSet`. -/
-abbrev _root_.SimpleGraph.IsConvexSet {V : Type*} (G : SimpleGraph V) (S : Set V) : Prop :=
-  PaperLib.SimpleGraph.IsConvexSet G S
-
-/-- Compatibility alias for `PaperLib.SimpleGraph.Subgraph.IsConvex`. -/
-abbrev _root_.SimpleGraph.Subgraph.IsConvex {V : Type*} {G : SimpleGraph V}
-    (H : G.Subgraph) : Prop :=
-  PaperLib.SimpleGraph.Subgraph.IsConvex H
+public section
 
 namespace Papers.arxiv_2309_15196
 
-open SimpleGraph
+open SimpleGraph PaperLib.SimpleGraph
 open scoped Papers.arxiv_2309_15196
 
 /-! ### 1. Unconditional Geodesic Convexity and Isometricity of Second-Factor Layers -/
@@ -118,7 +109,7 @@ variable {V W : Type*}
 /-- Every second-factor layer `sierpinskiLayer G H f g` ($gH$) is a geodesically convex subgraph of
 the Sierpiński product `sierpinskiProd G H f` ($G \otimes_f H$), unconditionally on `G` and `H`. -/
 theorem isConvex_sierpinskiLayer (G : SimpleGraph V) (H : SimpleGraph W) (f : V → W) (g : V) :
-    (sierpinskiLayer G H f g).IsConvex := by
+    Subgraph.IsConvex (sierpinskiLayer G H f g) := by
   refine (isInduced_sierpinskiLayer G H f g).isConvex_of_lt_length fun u v hu hv p hex ↦ ?_
   rcases u with ⟨g₁, h⟩
   rcases v with ⟨g₂, h'⟩
@@ -134,8 +125,8 @@ theorem isConvex_sierpinskiLayer (G : SimpleGraph V) (H : SimpleGraph W) (f : V 
 convex vertex set in `sierpinskiProd G H f`. -/
 theorem isConvexSet_sierpinskiLayer_verts (G : SimpleGraph V) (H : SimpleGraph W) (f : V → W)
     (g : V) :
-    (sierpinskiProd G H f).IsConvexSet {x : V × W | x.1 = g} := by
-  rw [SimpleGraph.IsConvexSet, isConvexSet_iff_isConvex_induce_top, ← sierpinskiLayer_def]
+    IsConvexSet (sierpinskiProd G H f) {x : V × W | x.1 = g} := by
+  rw [isConvexSet_iff_isConvex_induce_top, ← sierpinskiLayer_def]
   exact isConvex_sierpinskiLayer G H f g
 
 /-- Every second-factor layer `sierpinskiLayer G H f g` preserves extended shortest-path distance
@@ -156,7 +147,7 @@ theorem dist_sierpinskiLayer_coe (G : SimpleGraph V) (H : SimpleGraph W) (f : V 
 ($G \otimes_{\mathrm{id}} G$), every second-factor fiber `{x : V × V | x.1 = g}` is a geodesically
 convex vertex set. -/
 theorem isConvexSet_generalizedSierpinskiGraph_layer (G : SimpleGraph V) (g : V) :
-    (generalizedSierpinskiGraph G).IsConvexSet {x : V × V | x.1 = g} := by
+    IsConvexSet (generalizedSierpinskiGraph G) {x : V × V | x.1 = g} := by
   rw [generalizedSierpinskiGraph_def]
   exact isConvexSet_sierpinskiLayer_verts G G id g
 
@@ -299,7 +290,7 @@ theorem sierpinskiLayer_connected_and_isConvex {G : SimpleGraph V} {H : SimpleGr
     (hG : G.Connected) (hH : H.Connected) (f : V → W) (g : V) :
     (sierpinskiProd G H f).Connected ∧
       (sierpinskiLayer G H f g).Connected ∧
-      (sierpinskiLayer G H f g).IsConvex :=
+      Subgraph.IsConvex (sierpinskiLayer G H f g) :=
   ⟨connected_sierpinskiProd hG hH f, connected_sierpinskiLayer G hH f g,
     isConvex_sierpinskiLayer G H f g⟩
 
@@ -340,9 +331,9 @@ section SharpnessAndCyclicWitnesses
 distance `2` along the geodesic `(0, 0) - (0, 1) - (1, 0)` whose connecting edge passes through
 `(0, 1)` outside `{x | x.2 = 0}`. -/
 theorem not_isConvexSet_first_factor_sierpinskiProd :
-    ¬ (sierpinskiProd (cycleGraph 3) (pathGraph 3) id).IsConvexSet
+    ¬ IsConvexSet (sierpinskiProd (cycleGraph 3) (pathGraph 3) id)
       {x : Fin 3 × Fin 3 | x.2 = 0} := by
-  rw [SimpleGraph.IsConvexSet, isConvexSet_iff_support]
+  rw [isConvexSet_iff_support]
   intro hconv
   let X := sierpinskiProd (cycleGraph 3) (pathGraph 3) id
   have hadj₁ : X.Adj (0, 0) (0, 1) := Or.inl ⟨rfl, by simp [pathGraph_adj]⟩
@@ -369,9 +360,9 @@ theorem not_isConvexSet_first_factor_sierpinskiProd :
 /-- Consequently, the induced first-factor subgraph on `{x : Fin 3 × Fin 3 | x.2 = 0}` in
 `sierpinskiProd (cycleGraph 3) (pathGraph 3) id` is not geodesically convex. -/
 theorem not_isConvex_induce_first_factor_sierpinskiProd :
-    ¬ ((⊤ : (sierpinskiProd (cycleGraph 3) (pathGraph 3) id).Subgraph).induce
-      {x : Fin 3 × Fin 3 | x.2 = 0}).IsConvex := by
-  rw [SimpleGraph.Subgraph.IsConvex, ← isConvexSet_iff_isConvex_induce_top]
+    ¬ Subgraph.IsConvex ((⊤ : (sierpinskiProd (cycleGraph 3) (pathGraph 3) id).Subgraph).induce
+      {x : Fin 3 × Fin 3 | x.2 = 0}) := by
+  rw [← isConvexSet_iff_isConvex_induce_top]
   exact not_isConvexSet_first_factor_sierpinskiProd
 
 /-- Non-tree cyclic intended-domain witness on `G = cycleGraph 5` and `H = cycleGraph 4` with
@@ -379,8 +370,8 @@ theorem not_isConvex_induce_first_factor_sierpinskiProd :
 antipodal vertices `(0, 0)` and `(0, 2)` in that layer have ambient distance `2`. -/
 theorem sierpinskiLayer_cycleGraph_five_four_witness :
     ((cycleGraph 5).Connected ∧ (cycleGraph 4).Connected) ∧
-      (sierpinskiLayer (cycleGraph 5) (cycleGraph 4)
-        (fun i : Fin 5 ↦ ⟨i.1 % 4, by omega⟩) 0).IsConvex ∧
+      Subgraph.IsConvex (sierpinskiLayer (cycleGraph 5) (cycleGraph 4)
+        (fun i : Fin 5 ↦ ⟨i.1 % 4, by omega⟩) 0) ∧
       (sierpinskiProd (cycleGraph 5) (cycleGraph 4)
         (fun i : Fin 5 ↦ ⟨i.1 % 4, by omega⟩)).dist (0, 0) (0, 2) = 2 := by
   refine ⟨⟨connected_cycleGraph_add_one, connected_cycleGraph_add_one⟩,

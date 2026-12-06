@@ -41,7 +41,7 @@ import TauCeti.Probability.Density
 
 This module formalizes the 2D uniform-phase vector model, product Hankel characteristic function,
 two-dimensional Fourier–Hankel inversion, and outage/CDF/PDF laws from Section III
-(`\label{Sec:SNRStatistics}`, Eqs. (5), (7)) of Selimis, Peppas, Alexandropoulos, and Lazarakis,
+(`RISCOMMLsubmitted.tex:118-135`, Eqs. (5), (7)) of Selimis, Peppas, Alexandropoulos, and Lazarakis,
 *On the Performance Analysis of RIS-Empowered Communications Over Nakagami-$m$ Fading*
 (`arXiv:2309.11893v1`). See `Papers.arxiv_2309_11893.RPSInversionPositivity` for the Rayleigh
 witness and no-direct-link integral positivity, and `Papers.arxiv_2309_11893.RPSMoments` for the
@@ -52,7 +52,7 @@ Eq. (8) moment extraction theorems.
 - `rpsPDFIntegral` & `rpsCDFIntegral`: Single-integral PDF (Eq. (5)) and CDF (Eq. (7)).
 - `integral_rpsPDFIntegral_eq_rpsCDFIntegral`: $\int_0^\gamma f_{\gamma_R}(u)\,\mathrm{d}u =
   F_{\gamma_R}(\gamma)$ whenever $t \mapsto t\,\|H(t)\|$ is integrable on $(0, \infty)$.
-- `rpsVector` & `rpsVector_noDirect`: 2D baseband vectors with `rpsSNR = ρ * ‖V‖²`.
+- `rpsVector` & `rpsVectorNoDirect`: 2D baseband vectors with `rpsSNR = ρ * ‖V‖²`.
 - `charFun_map_polarVec2D_doubleNakagami`, `charFun_map_polarVec2D_nakagami`,
   `charFun_map_rpsVector`, `charFun_map_rpsVector_noDirect`: Exact 2D characteristic functions.
 - `radialVector_map_eq_withDensity`, `radialVector_law_of_charFun_eq`,
@@ -76,7 +76,8 @@ public section
 /-! ### Single-Integral PDF and CDF of $\gamma_R$ (Eqs. (5), (7)) -/
 
 /-- Single-integral PDF of $\gamma_R$ under isotropic phase shifts (Eq. (5)). -/
-@[expose] noncomputable def rpsPDFIntegral (ρ : ℝ) (H : ℝ → ℝ) (γ : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def rpsPDFIntegral (ρ : ℝ) (H : ℝ → ℝ) (γ : ℝ) : ℝ :=
   (1 / (2 * ρ)) * ∫ t in Ioi (0 : ℝ), t * Real.besselJ 0 (t * Real.sqrt (γ / ρ)) * H t
 
 /-- Unfolding lemma for `rpsPDFIntegral`. -/
@@ -87,7 +88,8 @@ theorem rpsPDFIntegral_def (ρ : ℝ) (H : ℝ → ℝ) (γ : ℝ) :
 
 /-- Single-integral CDF of $\gamma_R$ under isotropic phase shifts
 (Eq. (7)). -/
-@[expose] noncomputable def rpsCDFIntegral (ρ : ℝ) (H : ℝ → ℝ) (γ : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def rpsCDFIntegral (ρ : ℝ) (H : ℝ → ℝ) (γ : ℝ) : ℝ :=
   Real.sqrt (γ / ρ) * ∫ t in Ioi (0 : ℝ), Real.besselJ 1 (t * Real.sqrt (γ / ρ)) * H t
 
 /-- Unfolding lemma for `rpsCDFIntegral`. -/
@@ -206,6 +208,7 @@ theorem integral_rpsPDFIntegral_eq_rpsCDFIntegral {ρ γ : ℝ} (hρ : 0 < ρ) (
 /-! ### 2D Vector Model and Characteristic Functions -/
 
 /-- 2D Euclidean baseband channel vector with direct link in `EuclideanSpace ℝ (Fin 2)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rpsVector {Ω₀ ι : Type*} (s : Finset ι) (H G phi : ι → Ω₀ → ℝ)
     (Hd phiD : Ω₀ → ℝ) (ω : Ω₀) : EuclideanSpace ℝ (Fin 2) :=
   (∑ n ∈ s, MeasureTheory.polarVec2D (H n ω * G n ω) (phi n ω)) +
@@ -226,19 +229,20 @@ theorem rpsVector_def {Ω₀ ι : Type*} (s : Finset ι) (H G phi : ι → Ω₀
   funext (rpsVector_apply s H G phi Hd phiD)
 
 /-- 2D Euclidean baseband channel vector without a direct link in `EuclideanSpace ℝ (Fin 2)`. -/
-noncomputable def rpsVector_noDirect {Ω₀ ι : Type*} (s : Finset ι) (H G phi : ι → Ω₀ → ℝ)
+@[nolint defsWithUnderscore]
+noncomputable def rpsVectorNoDirect {Ω₀ ι : Type*} (s : Finset ι) (H G phi : ι → Ω₀ → ℝ)
     (ω : Ω₀) : EuclideanSpace ℝ (Fin 2) :=
   ∑ n ∈ s, MeasureTheory.polarVec2D (H n ω * G n ω) (phi n ω)
 
-/-- Evaluation lemma for `rpsVector_noDirect`. -/
+/-- Evaluation lemma for `rpsVectorNoDirect`. -/
 @[simp] theorem rpsVector_noDirect_apply {Ω₀ ι : Type*} (s : Finset ι) (H G phi : ι → Ω₀ → ℝ)
     (ω : Ω₀) :
-    rpsVector_noDirect s H G phi ω =
-      ∑ n ∈ s, MeasureTheory.polarVec2D (H n ω * G n ω) (phi n ω) := by rw [rpsVector_noDirect]
+    rpsVectorNoDirect s H G phi ω =
+      ∑ n ∈ s, MeasureTheory.polarVec2D (H n ω * G n ω) (phi n ω) := by rw [rpsVectorNoDirect]
 
-/-- Unfolding lemma for `rpsVector_noDirect`. -/
+/-- Unfolding lemma for `rpsVectorNoDirect`. -/
 theorem rpsVector_noDirect_def {Ω₀ ι : Type*} (s : Finset ι) (H G phi : ι → Ω₀ → ℝ) :
-    rpsVector_noDirect s H G phi = fun ω ↦
+    rpsVectorNoDirect s H G phi = fun ω ↦
       ∑ n ∈ s, MeasureTheory.polarVec2D (H n ω * G n ω) (phi n ω) :=
   funext (rpsVector_noDirect_apply s H G phi)
 
@@ -274,12 +278,12 @@ theorem rpsSNR_eq_mul_sq_norm_rpsVector {Ω₀ ι : Type*} (s : Finset ι) (ρ :
   rw [← Complex.normSq_eq_norm_sq, Complex.normSq_apply, EuclideanSpace.norm_sq_eq,
     Fin.sum_univ_two, Real.norm_eq_abs, Real.norm_eq_abs, sq_abs, sq_abs, hre, him]; ring
 
-/-- Identification of the no-direct-link RPS SNR with $\rho\,\|\mathrm{rpsVector\_noDirect}\|^2$.
+/-- Identification of the no-direct-link RPS SNR with $\rho\,\|\mathrm{rpsVectorNoDirect}\|^2$.
 -/
 theorem rpsSNR_noDirect_eq_mul_sq_norm_rpsVector {Ω₀ ι : Type*} (s : Finset ι) (ρ : ℝ)
     (H G phi : ι → Ω₀ → ℝ) (phiD : Ω₀ → ℝ) (ω : Ω₀) :
     rpsSNR s ρ (fun n ↦ H n ω) (fun n ↦ G n ω) (fun n ↦ phi n ω) 0 (phiD ω) =
-      ρ * ‖rpsVector_noDirect s H G phi ω‖ ^ 2 := by
+      ρ * ‖rpsVectorNoDirect s H G phi ω‖ ^ 2 := by
   simpa [rpsVector_apply, rpsVector_noDirect_apply] using
     rpsSNR_eq_mul_sq_norm_rpsVector s ρ H G phi (fun _ ↦ 0) phiD ω
 
@@ -310,11 +314,11 @@ private lemma aemeasurable_finset_sum {Ω₀ κ E : Type*} [MeasurableSpace Ω�
       (hV a (Finset.mem_insert_self a F')) (ih fun k hk ↦ hV k (Finset.mem_insert_of_mem hk))
     simpa only [Finset.sum_insert ha] using hadd
 
-/-- Almost-everywhere measurability of `rpsVector_noDirect`. -/
+/-- Almost-everywhere measurability of `rpsVectorNoDirect`. -/
 theorem aemeasurable_rpsVector_noDirect {Ω₀ ι : Type*} [MeasurableSpace Ω₀]
     {P : Measure Ω₀} (s : Finset ι) {H G phi : ι → Ω₀ → ℝ}
     (hH : ∀ n ∈ s, AEMeasurable (H n) P) (hG : ∀ n ∈ s, AEMeasurable (G n) P)
-    (hphi : ∀ n ∈ s, AEMeasurable (phi n) P) : AEMeasurable (rpsVector_noDirect s H G phi) P := by
+    (hphi : ∀ n ∈ s, AEMeasurable (phi n) P) : AEMeasurable (rpsVectorNoDirect s H G phi) P := by
   rw [rpsVector_noDirect_def]
   exact aemeasurable_finset_sum s fun n hn ↦ MeasureTheory.measurable_polarVec2D.comp_aemeasurable
     (((hH n hn).mul (hG n hn)).prodMk (hphi n hn))
@@ -492,7 +496,7 @@ theorem charFun_map_rpsVector {Ω₀ ι : Type*} [MeasurableSpace Ω₀] {P : Me
     (hmG n.1 n.2) (hΩH n.1 n.2) (hΩG n.1 n.2) (hH n.1 n.2) (hG n.1 n.2) (hphi n.1 n.2)
     (hindepHG n.1 n.2) (hindepHGphi n.1 n.2) ξ
 
-/-- Product Hankel characteristic function of `rpsVector_noDirect` (Eq. (5)). -/
+/-- Product Hankel characteristic function of `rpsVectorNoDirect` (Eq. (5)). -/
 theorem charFun_map_rpsVector_noDirect {Ω₀ ι : Type*} [MeasurableSpace Ω₀] {P : Measure Ω₀}
     [IsProbabilityMeasure P] (s : Finset ι) {H G phi : ι → Ω₀ → ℝ} {mH mG ΩH ΩG : ι → ℝ}
     (hmH : ∀ n ∈ s, 0 < mH n) (hmG : ∀ n ∈ s, 0 < mG n) (hΩH : ∀ n ∈ s, 0 < ΩH n)
@@ -505,12 +509,12 @@ theorem charFun_map_rpsVector_noDirect {Ω₀ ι : Type*} [MeasurableSpace Ω₀
     (hindepVec : iIndepFun (fun (n : s) ω ↦
       MeasureTheory.polarVec2D (H n.1 ω * G n.1 ω) (phi n.1 ω)) P)
     (ξ : EuclideanSpace ℝ (Fin 2)) :
-    charFun (P.map (rpsVector_noDirect s H G phi)) ξ =
-      (rpsCharacteristicHankel_noDirect s mH mG ΩH ΩG ‖ξ‖ : ℂ) := by
+    charFun (P.map (rpsVectorNoDirect s H G phi)) ξ =
+      (rpsCharacteristicHankelNoDirect s mH mG ΩH ΩG ‖ξ‖ : ℂ) := by
   classical
   let V : s → Ω₀ → EuclideanSpace ℝ (Fin 2) := fun n ω ↦
     MeasureTheory.polarVec2D (H n.1 ω * G n.1 ω) (phi n.1 ω)
-  have hsum_eq : rpsVector_noDirect s H G phi = fun ω ↦ ∑ n ∈ (Finset.univ : Finset s), V n ω := by
+  have hsum_eq : rpsVectorNoDirect s H G phi = fun ω ↦ ∑ n ∈ (Finset.univ : Finset s), V n ω := by
     ext ω i; rw [rpsVector_noDirect_apply, WithLp.ofLp_sum, WithLp.ofLp_sum,
       Finset.sum_apply, Finset.sum_apply, ← Finset.sum_coe_sort s]
   have hV_ae : ∀ n ∈ (Finset.univ : Finset s), AEMeasurable (V n) P := fun n _ ↦
@@ -631,8 +635,8 @@ theorem charFun_map_rpsVector_noDirect_of_iIndepFun {Ω₀ ι : Type*} [Measurab
     (hindep : iIndepFun (fun k : s × Fin 3 ↦ (match k.2 with
       | 0 => H k.1.1 | 1 => G k.1.1 | 2 => phi k.1.1 : Ω₀ → ℝ)) P)
     (ξ : EuclideanSpace ℝ (Fin 2)) :
-    charFun (P.map (rpsVector_noDirect s H G phi)) ξ =
-      (rpsCharacteristicHankel_noDirect s mH mG ΩH ΩG ‖ξ‖ : ℂ) := by
+    charFun (P.map (rpsVectorNoDirect s H G phi)) ξ =
+      (rpsCharacteristicHankelNoDirect s mH mG ΩH ΩG ‖ξ‖ : ℂ) := by
   classical
   let Z : s × Fin 3 → Ω₀ → ℝ := fun k ↦ match k.2 with
     | 0 => H k.1.1 | 1 => G k.1.1 | 2 => phi k.1.1
@@ -665,7 +669,7 @@ theorem charFun_map_rpsVector_noDirect_of_iIndepFun {Ω₀ ι : Type*} [Measurab
 /-! ### General 2D Fourier–Hankel Inversion and RPS Outage / CDF / PDF Laws -/
 
 private lemma aemeasurable_of_charFun_eq_radial {Ω₀ : Type*} [MeasurableSpace Ω₀]
-    {P : Measure Ω₀} [IsProbabilityMeasure P] {V : Ω₀ → EuclideanSpace ℝ (Fin 2)}
+    {P : Measure Ω₀} {V : Ω₀ → EuclideanSpace ℝ (Fin 2)}
     {H : ℝ → ℝ} (hcf : ∀ ξ : EuclideanSpace ℝ (Fin 2), charFun (P.map V) ξ = (H ‖ξ‖ : ℂ)) :
     AEStronglyMeasurable H (volume.restrict (Ioi 0)) := by
   have hcont : Continuous (fun t : ℝ ↦ (charFun (P.map V) (MeasureTheory.polarVec2D t 0)).re) :=
@@ -1013,7 +1017,7 @@ theorem rpsOutageProb_noDirect_eq_rpsCDFIntegral {Ω₀ ι : Type*} [MeasurableS
     {γ_th : ℝ} (hγ : 0 < γ_th) :
     P.real {ω | rpsSNR s ρ (fun n ↦ H n ω) (fun n ↦ G n ω) (fun n ↦ phi n ω)
         0 (phiD ω) ≤ γ_th} =
-      rpsCDFIntegral ρ (rpsCharacteristicHankel_noDirect s mH mG ΩH ΩG) γ_th := by
+      rpsCDFIntegral ρ (rpsCharacteristicHankelNoDirect s mH mG ΩH ΩG) γ_th := by
   simp_rw [rpsSNR_noDirect_eq_mul_sq_norm_rpsVector]
   exact (radialVector_law_of_charFun_eq hρ (aemeasurable_rpsVector_noDirect s
       (fun n hn ↦ (hH n hn).aemeasurable) (fun n hn ↦ (hG n hn).aemeasurable)
@@ -1036,7 +1040,7 @@ theorem rpsCDF_noDirect_eq_rpsCDFIntegral {Ω₀ ι : Type*} [MeasurableSpace Ω
       MeasureTheory.polarVec2D (H n.1 ω * G n.1 ω) (phi n.1 ω)) P) :
     (∀ γ_th > 0, cdf (P.map (fun ω ↦ rpsSNR s ρ (fun n ↦ H n ω) (fun n ↦ G n ω)
         (fun n ↦ phi n ω) 0 (phiD ω))) γ_th =
-      rpsCDFIntegral ρ (rpsCharacteristicHankel_noDirect s mH mG ΩH ΩG) γ_th) ∧
+      rpsCDFIntegral ρ (rpsCharacteristicHankelNoDirect s mH mG ΩH ΩG) γ_th) ∧
       (∀ γ_th ≤ 0, cdf (P.map (fun ω ↦ rpsSNR s ρ (fun n ↦ H n ω) (fun n ↦ G n ω)
         (fun n ↦ phi n ω) 0 (phiD ω))) γ_th = 0) := by
   have hlaw := radialVector_law_of_charFun_eq hρ (aemeasurable_rpsVector_noDirect s
@@ -1061,7 +1065,7 @@ theorem rpsSNR_noDirect_hasPDF_rpsPDFIntegral {Ω₀ ι : Type*} [MeasurableSpac
       MeasureTheory.polarVec2D (H n.1 ω * G n.1 ω) (phi n.1 ω)) P) :
     let γ : Ω₀ → ℝ := fun ω ↦ rpsSNR s ρ (fun n ↦ H n ω) (fun n ↦ G n ω)
       (fun n ↦ phi n ω) 0 (phiD ω)
-    let Hfn := rpsCharacteristicHankel_noDirect s mH mG ΩH ΩG
+    let Hfn := rpsCharacteristicHankelNoDirect s mH mG ΩH ΩG
     P.map γ = volume.withDensity
         (fun u ↦ ENNReal.ofReal (if 0 < u then rpsPDFIntegral ρ Hfn u else 0)) ∧
       HasPDF γ P volume ∧ (∀ u > 0, 0 ≤ rpsPDFIntegral ρ Hfn u) :=

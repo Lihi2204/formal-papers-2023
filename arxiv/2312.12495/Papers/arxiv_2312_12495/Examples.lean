@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pranta Sarker, Mir Lutfur Rahman, "A
    Huffman based short message service compression technique using adjacent distance array",
-   arXiv:2312.12495, https://arxiv.org/abs/2312.12495, DOI:
+   arXiv:2312.12495v1, https://arxiv.org/abs/2312.12495, DOI:
    https://doi.org/10.1504/IJICT.2022.10052558. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,7 +22,7 @@ non-degenerate active-ADA witness exercising positive and negative signed distan
 bit savings, Huffman traversal reduction, the `T = 7` vs `T = 15` threshold trade-off, and an
 unconditional counterexample to literal Equation (4), plus exact verification of the ADA
 bit-count congruences and capacity bounds for all ten rows of Tables 5 and 6
-(`arXiv:2312.12495`, Sections 3.3, 4.1–4.2, 6.1–6.2).
+(`arXiv:2312.12495v1`, Sections 3.3, 4.1–4.2, 6.1–6.2).
 
 ## Main definitions
 

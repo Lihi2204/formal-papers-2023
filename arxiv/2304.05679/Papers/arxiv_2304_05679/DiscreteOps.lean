@@ -58,13 +58,13 @@ grid `ZMod M` (`[NeZero M]`).
 ## Source correspondence
 
 * `arXiv:2304.05679v1` (`template.tex`):
-  * Section `\ref{sec2}` (–, –,
-    –): discrete operators, invariants, and summation identities.
-  * Section `\ref{sec3}` (, –,
-    ): discrete invariants and flux-pairing identity.
-  * Section `\ref{sec4}` (lines 342–362): symmetric circulant strictly diagonally dominant
-    momentum matrix `B` and its inverse `B⁻¹`.
-  * Section `\ref{Sec5.3}`: discrete third-order quantity `H^n`.
+  * Section 2 (Eqs. (2.1)–(2.3), lines 152–161; Eqs. (2.4)–(2.6), lines 176–180): discrete
+    operators, invariants, and summation identities.
+  * Section 3 (Eqs. (3.1)–(3.4), lines 257–267; Eqs. (3.5)–(3.7), lines 270–274; Eq. (3.11),
+    lines 322–325): discrete invariants and flux-pairing identity.
+  * Section 4 (lines 342–362): symmetric circulant strictly diagonally dominant momentum matrix
+    `B` and its inverse `B⁻¹`.
+  * Section 5.3 (Eq. (5.1), lines 978–980): discrete third-order quantity `H^n`.
 
 ## Formalization Notes
 

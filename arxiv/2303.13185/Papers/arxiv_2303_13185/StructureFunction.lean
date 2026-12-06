@@ -20,7 +20,7 @@ import TauCeti.Computability.Primrec.Bitwise
 # Binary Entropy Bound, Kolmogorov's Structure Function, and Sophistication
 
 Formalizes Sections 2–3 (*Двухчастные описания и структурная функция Колмогорова*,
-`\label{sec:structure}`, compiled lines 208–438) of Semenov, Shen, and Vereshchagin,
+compiled lines 208–438) of Semenov, Shen, and Vereshchagin,
 *Kolmogorov's Last Discovery? (Kolmogorov and algorithmic statistics)* (`arXiv:2303.13185v1`):
 - **Asymmetric coin / binary entropy bound**: `Papers.«arxiv-2303.13185».wordsWithOnes`,
   `Papers.«arxiv-2303.13185».card_wordsWithOnes`,

@@ -25,20 +25,19 @@ Section IV.C.1 of Lei, Tang, and Wang, *Achieving Scalable Capacity in Wireless 
 (`arXiv:2310.20227v1`), under standard Lean axioms:
 1. Multi-tier cell area and radius scaling `A_l = n / n_l = l^k` and
    `a_l = a₁ * √(A_l) = a₁ * l^(k / 2)` (`tierCellArea_eq_div`, `tierCellRadius_eq_sqrt_area`,
-   Section III.B.2, Eq. `\ref{equ:a_l}`).
+   Section III.B.2, Eq. (13)).
 2. Finiteness of the total node count across `L` tiers (`∑_{l=1}^L n_l ≤ 2 n` for `k ≥ 2`,
    `totalNodes_le_two_mul_n`) and total tier count scaling `L = Θ(n^(1 / k))` from
-   `n / L^k = Θ(1)` (`tierCount_isTheta_rpow`, Eq. `\ref{equ:L}`).
+   `n / L^k = Θ(1)` (`tierCount_isTheta_rpow`, Eq. (14)).
 3. Cumulative system resource scaling laws (Section III.B.2, lines 463–492):
    - Total bandwidth `W_tot = ∑_{l=1}^L W_l = Θ(W₁ L^(ψ + 1)) = Θ(n^((ψ + 1) / k))`
      (`totalBandwidth_bounds`, `totalBandwidth_isTheta`, `totalBandwidth_comp_isTheta`).
    - Maximum antenna count `M_max = M_L = Θ(M₁ L^υ) = Θ(n^(υ / k))`
      (`maxAntennaCount_isTheta`, `maxAntennaCount_comp_isTheta`).
    - Adjacent-tier neighbor distance ratio `d_{l+1} / d_l = (1 + 1 / l)^(k / 2)`
-     (`tierNeighborDist_ratio`, Eq. `\ref{equ:ratio_d}`) and highest-tier minimum transmit power
+     (`tierNeighborDist_ratio`, Eq. (16)) and highest-tier minimum transmit power
      scaling `P_L = Θ(L^(k α_L / 2)) = Θ(n^(α_L / 2))` (`tierMinPower_isTheta`,
-     `tierMinPower_highest_isTheta`, `tierMinPower_highest_isBigOmega`,
-     Eqs. `\ref{equ:P_l_con_ini}`, `\ref{equ:P_L_con}`).
+     `tierMinPower_highest_isTheta`, `tierMinPower_highest_isBigOmega`, Eqs. (15), (17)).
 4. $D$-hop maximum routing flow-traversal probabilities (Section III.B.3 & Section IV.C.1,
    lines 682–713):
    - Ring-averaged hop-distance probability `P_h(h_l = x) = 6 x / (n_l - 1)` in the interior
@@ -65,14 +64,12 @@ Section IV.C.1 of Lei, Tang, and Wang, *Achieving Scalable Capacity in Wireless 
 ## Source correspondence
 
 * `main.tex` (`arXiv:2310.20227v1`):
-  * Section III.B.2 (`Scaling of Network Parameters`, Table `\ref{tab:params_scaling}`,
-    `\ref{equ:a_l}`, `\ref{equ:L}`, `\ref{equ:P_l_con_ini}`, `\ref{equ:ratio_d}`,
-    `\ref{equ:P_L_con}`): `tierCellArea_eq_div`, `tierCellRadius_eq_sqrt_area`,
-    `totalNodes_le_two_mul_n`, `tierCount_isTheta_rpow_of_tierNodeCount`,
-    `tierCount_isTheta_rpow`, `totalBandwidth_bounds`, `totalBandwidth_isTheta`,
-    `totalBandwidth_comp_isTheta`, `maxAntennaCount_isTheta`, `maxAntennaCount_comp_isTheta`,
-    `tierNeighborDist_ratio`, `tierMinPower_isTheta`, `tierMinPower_highest_isTheta`,
-    `tierMinPower_highest_isBigOmega`.
+  * Section III.B.2 (`Scaling of Network Parameters`, Table I, Eqs. (13)–(17)):
+    `tierCellArea_eq_div`, `tierCellRadius_eq_sqrt_area`, `totalNodes_le_two_mul_n`,
+    `tierCount_isTheta_rpow_of_tierNodeCount`, `tierCount_isTheta_rpow`, `totalBandwidth_bounds`,
+    `totalBandwidth_isTheta`, `totalBandwidth_comp_isTheta`, `maxAntennaCount_isTheta`,
+    `maxAntennaCount_comp_isTheta`, `tierNeighborDist_ratio`, `tierMinPower_isTheta`,
+    `tierMinPower_highest_isTheta`, `tierMinPower_highest_isBigOmega`.
   * Section III.B.3 & Section IV.C.1 (`$D$-hop Maximum Routing Policy`, lines 682–713):
     `tierHopDistanceProb_of_uniform_rings`, `tierLocalFinishProb_of_uniform_rings`,
     `tierTraversalProb_eq_prod`, `tierTraversalProb_nonneg`, `tierTraversalProb_le_one`,
@@ -95,7 +92,7 @@ theorem tierCellArea_eq_div {n : ℝ} (hn : 0 < n) (k : ℝ) {l : ℕ} (_hl : 1 
   rw [tierNodeCount_def, tierCellArea_def, div_div_eq_mul_div, mul_div_cancel_left₀ _ hn.ne']
 
 /-- Tier-`l` cell radius scales as the square root of the normalized cell area:
-`a_l = a₁ * √(A_l) = a₁ * l^(k / 2)` for `l ≥ 1` (Section III.B.2, Eq. `\ref{equ:a_l}`). -/
+`a_l = a₁ * √(A_l) = a₁ * l^(k / 2)` for `l ≥ 1` (Section III.B.2, Eq. (13)). -/
 theorem tierCellRadius_eq_sqrt_area (a₁ k : ℝ) {l : ℕ} (hl : 1 ≤ l) :
     tierCellRadius a₁ k l = a₁ * Real.sqrt (tierCellArea k l) := by
   rw [tierCellRadius_def, tierCellArea_def]
@@ -159,7 +156,7 @@ theorem totalNodes_le_two_mul_n {n k : ℝ} (hn : 0 ≤ n) (hk : 2 ≤ k) {L : �
     _ = 2 * n := by ring
 
 /-- If `k > 0`, `L n ≥ 1`, and the top-tier node count `tierNodeCount n k (L n)` is `Θ(1)`, then
-the number of tiers scales as `L(n) = Θ(n^(1 / k))` (Section III.B.2, Eq. `\ref{equ:L}`). -/
+the number of tiers scales as `L(n) = Θ(n^(1 / k))` (Section III.B.2, Eq. (14)). -/
 theorem tierCount_isTheta_rpow_of_tierNodeCount {k : ℝ} (hk : 0 < k) {L : ℕ → ℕ}
     (hL : ∀ n, 1 ≤ L n)
     (hΘ : (fun n : ℕ ↦ tierNodeCount (n : ℝ) k (L n)) =Θ[atTop] (fun _ : ℕ ↦ (1 : ℝ))) :
@@ -196,7 +193,7 @@ theorem tierCount_isTheta_rpow_of_tierNodeCount {k : ℝ} (hk : 0 < k) {L : ℕ 
   simpa [tierCountReal_def] using hL_rpow.symm
 
 /-- If `k > 0`, `L n ≥ 1`, and `n / (L n)^k = Θ(1)`, then `L(n) = Θ(n^(1 / k))`
-(Section III.B.2, Eq. `\ref{equ:L}`). -/
+(Section III.B.2, Eq. (14)). -/
 theorem tierCount_isTheta_rpow {k : ℝ} (hk : 0 < k) {L : ℕ → ℕ} (hL : ∀ n, 1 ≤ L n)
     (hΘ : (fun n : ℕ ↦ (n : ℝ) / ((L n : ℝ) ^ k)) =Θ[atTop] (fun _ : ℕ ↦ (1 : ℝ))) :
     (fun n : ℕ ↦ (L n : ℝ)) =Θ[atTop] (fun n : ℕ ↦ tierCountReal (n : ℝ) k) :=
@@ -206,8 +203,9 @@ theorem tierCount_isTheta_rpow {k : ℝ} (hk : 0 < k) {L : ℕ → ℕ} (hL : �
 theorem tendsto_of_isTheta_tierCountReal {k : ℝ} (hk : 0 < k) {L : ℕ → ℕ}
     (hLΘ : (fun n : ℕ ↦ (L n : ℝ)) =Θ[atTop] (fun n : ℕ ↦ tierCountReal (n : ℝ) k)) :
     Tendsto L atTop atTop := by
-  have hrpow_top : Tendsto (fun n : ℕ ↦ tierCountReal (n : ℝ) k) atTop atTop :=
-    (tendsto_rpow_atTop (one_div_pos.mpr hk)).comp tendsto_natCast_atTop_atTop
+  have hrpow_top : Tendsto (fun n : ℕ ↦ tierCountReal (n : ℝ) k) atTop atTop := by
+    simp_rw [tierCountReal_def]
+    exact (tendsto_rpow_atTop (one_div_pos.mpr hk)).comp tendsto_natCast_atTop_atTop
   obtain ⟨c, hc, hbound⟩ := hLΘ.2.exists_pos
   have hc_top : Tendsto (fun n : ℕ ↦ c⁻¹ * tierCountReal (n : ℝ) k) atTop atTop :=
     hrpow_top.const_mul_atTop (inv_pos.mpr hc)
@@ -369,7 +367,7 @@ theorem maxAntennaCount_comp_isTheta {M₁ k : ℝ} (hM₁ : 0 < M₁) (υ : ℝ
   exact (h1.trans h2).trans (rpow_comp_isTheta_of_tierCount hLΘ υ)
 
 /-- Adjacent-tier neighbor distance ratio `d_{l+1} / d_l = (1 + 1 / l)^(k / 2)` for `d₁ > 0` and
-`l ≥ 1` (Section III.B.2, Eq. `\ref{equ:ratio_d}`). -/
+`l ≥ 1` (Section III.B.2, Eq. (16)). -/
 theorem tierNeighborDist_ratio {d₁ : ℝ} (hd₁ : 0 < d₁) (k : ℝ) {l : ℕ} (hl : 1 ≤ l) :
     tierNeighborDist d₁ k (l + 1) / tierNeighborDist d₁ k l = (1 + 1 / (l : ℝ)) ^ (k / 2) := by
   rw [tierNeighborDist_def, tierNeighborDist_def, mul_div_mul_left _ _ hd₁.ne']
@@ -380,7 +378,7 @@ theorem tierNeighborDist_ratio {d₁ : ℝ} (hd₁ : 0 < d₁) (k : ℝ) {l : �
   rw [← Real.div_rpow (by positivity) hl_pos.le, hbase]
 
 /-- Minimum required per-antenna transmit power scales as `P_L = Θ(L^(k * α_L / 2))` as `L → ∞`
-for `P₀ > 0`, `d₁ > 0`, and `C_L > 0` (Section III.B.2, Eq. `\ref{equ:P_l_con_ini}`). -/
+for `P₀ > 0`, `d₁ > 0`, and `C_L > 0` (Section III.B.2, Eq. (15)). -/
 theorem tierMinPower_isTheta {P₀ d₁ C_L : ℝ} (hP₀ : 0 < P₀) (hd₁ : 0 < d₁) (hC_L : 0 < C_L)
     (α_L k : ℝ) :
     (fun L : ℕ ↦ tierMinPower P₀ d₁ α_L C_L k L) =Θ[atTop]
@@ -401,7 +399,7 @@ theorem tierMinPower_isTheta {P₀ d₁ C_L : ℝ} (hP₀ : 0 < P₀) (hd₁ : 0
 
 /-- Composing `tierMinPower` with `L(n) = Θ(n^(1 / k))` yields
 `P_{L(n)} = Θ(n^(α_L / 2))` for `P₀ > 0`, `d₁ > 0`, `C_L > 0`, and `k > 0`
-(Section III.B.2, Eq. `\ref{equ:P_L_con}`). -/
+(Section III.B.2, Eq. (17)). -/
 theorem tierMinPower_highest_isTheta {P₀ d₁ C_L k : ℝ} (hP₀ : 0 < P₀) (hd₁ : 0 < d₁)
     (hC_L : 0 < C_L) (α_L : ℝ) (hk : 0 < k) {L : ℕ → ℕ}
     (hLΘ : (fun n : ℕ ↦ (L n : ℝ)) =Θ[atTop] (fun n : ℕ ↦ tierCountReal (n : ℝ) k)) :
@@ -420,7 +418,7 @@ theorem tierMinPower_highest_isTheta {P₀ d₁ C_L k : ℝ} (hP₀ : 0 < P₀) 
 
 /-- Highest-tier minimum required transmit power satisfies the lower asymptotic bound
 `P_{L(n)} = Ω(n^(α_L / 2))` whenever `L(n) = Θ(n^(1 / k))`
-(Section III.B.2, Eq. `\ref{equ:P_L_con}`). -/
+(Section III.B.2, Eq. (17)). -/
 theorem tierMinPower_highest_isBigOmega {P₀ d₁ C_L k : ℝ} (hP₀ : 0 < P₀) (hd₁ : 0 < d₁)
     (hC_L : 0 < C_L) (α_L : ℝ) (hk : 0 < k) {L : ℕ → ℕ}
     (hLΘ : (fun n : ℕ ↦ (L n : ℝ)) =Θ[atTop] (fun n : ℕ ↦ tierCountReal (n : ℝ) k)) :

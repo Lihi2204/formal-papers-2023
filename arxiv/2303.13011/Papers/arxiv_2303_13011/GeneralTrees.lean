@@ -24,7 +24,7 @@ Jung-Chao Ban, Wen-Guei Hu, and Guan-Yu Lai,
 
 ## Main results
 
-* **Theorem 4.3(1)** (, `tendsto_sphere_div_ball_of_growthRate`,
+* **Theorem 4.3(1)** (`tendsto_sphere_div_ball_of_growthRate`,
   `markovCayleyEntropyLimsup_gt_subshiftEntropy1D_left`,
   `markovCayleyEntropyLimsup_gt_subshiftEntropy1D_right`, `theorem_4_3_part1`):
   for any Markov-Cayley tree $\mathcal{T}_M \subseteq \mathcal{T}_2$ whose sphere-growth rate
@@ -45,7 +45,7 @@ Jung-Chao Ban, Wen-Guei Hu, and Guan-Yu Lai,
   alphabet $\mathcal{P}(\mathbb{Z}_1, X)$ (so $\log |\mathcal{P}(\mathbb{Z}_1, X)| > h(X)$), the
   strict inequalities hold unconditionally for every $2 \times 2$ Markov-Cayley tree with
   $\gamma > 1$.
-* **Theorem 4.3(2)** (, `card_markovCayleySphere_upperTriangular`,
+* **Theorem 4.3(2)** (`card_markovCayleySphere_upperTriangular`,
   `card_markovCayleyBall_upperTriangular`, `markovCayleyProjCard_upperTriangular_full_left`,
   `theorem_4_3_part2`): for the Markov-Cayley tree $\mathcal{G}_1 \subseteq \mathcal{T}_2$ with
   adjacency matrix $M = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$, we have
@@ -75,6 +75,7 @@ $h^{\mathcal{T}}(X_1 \times \dots \times X_d) = \limsup_{n \to \infty}
 \frac{\log |\mathcal{P}(\Delta_n^{\mathcal{T}}, X_1 \times \dots \times X_d)|}
 {|\Delta_n^{\mathcal{T}}|}$
 on a Markov-Cayley tree $\mathcal{T}$ (`banaxialextension.tex` line 663). -/
+@[nolint defsWithUnderscore]
 def markovCayleyEntropyLimsup {d : ℕ} {A : Type*} (M : Matrix (Fin d) (Fin d) ℕ)
     (X : Fin d → Set (ℕ → A)) : ℝ :=
   Filter.limsup (markovCayleyEntropyRatio M X) atTop
@@ -203,6 +204,7 @@ theorem subshiftEntropy1D_lt_log_wordComplexity_one_of_forbidden {A : Type*} [Fi
 /-- The **2-branching count** at level $n$ of a Markov-Cayley tree $\mathcal{T}_M \subseteq
 \mathcal{T}_2$: the number of vertices $g \in \mathcal{T}_n$ having both children
 $g f_0, g f_1 \in \mathcal{T}_{n+1}$ (`banaxialextension.tex` lines 655, 659). -/
+@[nolint defsWithUnderscore]
 def markovCayleyTwoBranchCount (M : Matrix (Fin 2) (Fin 2) ℕ) (n : ℕ) : ℕ :=
   ((markovCayleySphere M n).filter fun g ↦
     g * FreeMonoid.of 0 ∈ markovCayleySphere M (n + 1) ∧
@@ -210,6 +212,7 @@ def markovCayleyTwoBranchCount (M : Matrix (Fin 2) (Fin 2) ℕ) (n : ℕ) : ℕ 
 
 /-- The **2-branching ratio** $p_n = \frac{|\{g \in \mathcal{T}_n : g f_0, g f_1 \in
 \mathcal{T}_{n+1}\}|}{|\mathcal{T}_n|}$ at level $n$ (`banaxialextension.tex` line 655). -/
+@[nolint defsWithUnderscore]
 def markovCayleyTwoBranchRatio (M : Matrix (Fin 2) (Fin 2) ℕ) (n : ℕ) : ℝ :=
   (markovCayleyTwoBranchCount M n : ℝ) / ((markovCayleySphere M n).card : ℝ)
 
@@ -823,7 +826,7 @@ private theorem markovCayleyEntropyRatio_bddAbove {A : Type*} [Finite A]
   refine ⟨isCoboundedUnder_le_of_eventually_le atTop (Eventually.of_forall hlow),
     isBoundedUnder_of ⟨Real.log (Fintype.card A), hhi⟩⟩
 
-/-- **Theorem 4.3(1), $E \times X$ branch** (, `banaxialextension.tex`
+/-- **Theorem 4.3(1), $E \times X$ branch** (`banaxialextension.tex`
 lines 651, 655--689): if $\mathcal{T}_M \subseteq \mathcal{T}_2$ has sphere growth rate
 $\gamma = \lim_{n \to \infty} \frac{|\mathcal{T}_{n+1}|}{|\mathcal{T}_n|} > 1$, and $X \subseteq
 A^{\mathbb{N}}$ is a non-empty shift-invariant subshift with
@@ -868,7 +871,7 @@ theorem markovCayleyEntropyLimsup_gt_subshiftEntropy1D_left {A : Type*} [Finite 
     exact le_limsup_of_frequently_le hev_lb.frequently hbounds.2
   linarith
 
-/-- **Theorem 4.3(1), $X \times E$ branch** (, `banaxialextension.tex`
+/-- **Theorem 4.3(1), $X \times E$ branch** (`banaxialextension.tex`
 lines 651, 689): under the same hypotheses,
 $$h^{\mathcal{T}_M}(X \times E) > h(X).$$ -/
 theorem markovCayleyEntropyLimsup_gt_subshiftEntropy1D_right {A : Type*} [Finite A]
@@ -909,8 +912,8 @@ theorem markovCayleyEntropyLimsup_gt_subshiftEntropy1D_right {A : Type*} [Finite
     exact le_limsup_of_frequently_le hev_lb.frequently hbounds.2
   linarith
 
-/-- **Theorem 4.3(1) (General trees, $\gamma > 1$)** (,
-`banaxialextension.tex` lines 650--651): for any Markov-Cayley tree $\mathcal{T}_M \subseteq
+/-- **Theorem 4.3(1) (General trees, $\gamma > 1$)**
+(`banaxialextension.tex` lines 650--651): for any Markov-Cayley tree $\mathcal{T}_M \subseteq
 \mathcal{T}_2$ with sphere growth rate
 $\gamma = \lim_{n \to \infty} \frac{|\mathcal{T}_{n+1}|}{|\mathcal{T}_n|} > 1$,
 and any non-empty shift-invariant subshift $X \subseteq A^{\mathbb{N}}$ over a finite alphabet
@@ -1281,8 +1284,8 @@ theorem hasMarkovCayleyEntropy_upperTriangular_full_left {A : Type*} [Finite A]
     have hi_ne : ((i + 1 : ℕ) : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.succ_ne_zero i)
     exact mul_div_cancel₀ _ hi_ne
 
-/-- **Theorem 4.3(2) (General trees, $\gamma = 1$)** (,
-`banaxialextension.tex` lines 650, 652, 690--710): there exists a Markov-Cayley tree
+/-- **Theorem 4.3(2) (General trees, $\gamma = 1$)**
+(`banaxialextension.tex` lines 650, 652, 690--710): there exists a Markov-Cayley tree
 $\mathcal{T} = \mathcal{G}_1 \subseteq \mathcal{T}_2$ (with adjacency matrix
 `upperTriangularTreeMatrix`) satisfying
 $$\lim_{n \to \infty} \frac{|\mathcal{T}_{n+1}|}{|\mathcal{T}_n|} = 1$$

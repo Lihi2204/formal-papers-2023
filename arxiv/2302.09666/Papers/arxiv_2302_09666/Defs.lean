@@ -46,25 +46,25 @@ and synchronization mergers.
 
 ## Source correspondence
 
-* `\label{sec:defs}`, `\label{subsec:filesystem}` (Section 2.1): `ForestNamespace`, `parentIter`,
-  `depth`, `IsProperAncestor`, `IsAncestor`, `Comparable`, `Independent`, `parentGraph`,
+* Section 2–2.1 (lines 500–565): `ForestNamespace`, `parentIter`, `depth`,
+  `IsProperAncestor`, `IsAncestor`, `Comparable`, `Independent`, `parentGraph`,
   `isAcyclic_parentGraph`, `PathNode`, `ValType`, `NodeVal`, `HasTreeProperty`, `IsBroken`,
   `Filesystem`.
-* `\label{def:commands}` (Section 2.2, Definition 1): `Cmd`, `rmdir`, `mkdir`, `edit`,
+* Section 2.2, Definition 1 (lines 589–660): `Cmd`, `rmdir`, `mkdir`, `edit`,
   `Cmd.Applicable`, `Cmd.Breaks`, `Cmd.apply`, `execCmd`, `execSeq`, `SeqApplicable`,
   `IsNonBreaking`, `IsBreaking`, `SemEquiv`, `SemLe`, `semEquiv_create_file_then_dir`,
   `semLe_create_file_then_delete`, `not_semEquiv_create_file_then_delete`, `Cmd.inv`, `seqInv`,
   `execSeq_append_seqInv_of_seqApplicable`, `isNonBreaking_seqInv_iff`.
-* `\label{def:exec-order}` (Section 2.3, Definition 2): `Cmd.IsNull`, `Cmd.IsStructural`,
+* Section 2.3, Definition 2 (lines 688–700): `Cmd.IsNull`, `Cmd.IsStructural`,
   `Cmd.IsConstructor`, `Cmd.IsDestructor`, `Cmd.IsEdit`, `IsDestructorPair`, `IsConstructorPair`,
   `ExecOrder`, `ExecPath`, `ExecChain`, `execOrder_inv_iff`.
-* `\label{def:canonical}` (Section 2.4, Definition 3): `semEquiv_pair_of_not_parent_child`,
+* Section 2.4, Definition 3 (lines 717–763): `semEquiv_pair_of_not_parent_child`,
   `execOrder_of_isNonBreaking_pair_parent_child`, `semLe_pair_same_node`, `HonorsExecOrder`,
   `IsExecConnected`, `IsCanonicalSet`, `IsCanonicalSeq`, `SetApplicable`.
-* `\label{def:iseg}` (Definition 4): `IsInitialSegment`; `\label{subsec:refluent}` (Section 2.5):
-  `AreRefluent`, `AreJointlyRefluent`; `\label{def:merger}` (Definition 6): `IsMerger`;
-  `\label{def:conflict}` (Definition 7): `InConflict`, `IsConflictFree`; `\label{claim:1}`
-  (Section 5, Claim 1 condition): `Claim1Cond`.
+* Definition 5 (lines 837–843): `IsInitialSegment`; Section 2.5 (lines 859–869):
+  `AreRefluent`, `AreJointlyRefluent`; Definition 7 (lines 993–997): `IsMerger`;
+  Definition 8 (lines 1134–1142): `InConflict`, `IsConflictFree`; Section 5, Claim 9
+  (lines 1581–1591): `Claim1Cond`.
 
 ## Formalization Notes
 None.

@@ -58,7 +58,7 @@ Methods For Hamiltonian Systems* (`arXiv:2310.04998v1`), under standard Lean axi
   148–199, Eqs. 8–20) and Section 2.2 ("Hamiltonian Systems", lines 200–227, Eqs. 21–25).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2310_04998
 
@@ -74,7 +74,7 @@ noncomputable def continuumWaveEnergy (ut ux : ℝ → ℝ) : ℝ :=
 
 theorem continuumWaveEnergy_def (ut ux : ℝ → ℝ) :
     continuumWaveEnergy ut ux =
-      (1 / 2 : ℝ) * ∫ x in (0 : ℝ)..1, (ut x ^ 2 + ux x ^ 2) := rfl
+      (1 / 2 : ℝ) * ∫ x in (0 : ℝ)..1, (ut x ^ 2 + ux x ^ 2) := by rfl
 
 /-- Nonnegativity of the continuum wave energy $\mathcal{H}(u, v) \ge 0$. -/
 theorem continuumWaveEnergy_nonneg (ut ux : ℝ → ℝ) :
@@ -335,7 +335,7 @@ def mimeticLaplacian {N : ℕ} (D : Matrix (Fin N) (Fin (N + 1)) ℝ)
 
 theorem mimeticLaplacian_def {N : ℕ} (D : Matrix (Fin N) (Fin (N + 1)) ℝ)
     (G : Matrix (Fin (N + 1)) (Fin (N + 2)) ℝ) :
-    mimeticLaplacian D G = augmentDiv D * G := rfl
+    mimeticLaplacian D G = augmentDiv D * G := by rfl
 
 @[simp, grind =]
 theorem mimeticLaplacian_mulVec {N : ℕ} (D : Matrix (Fin N) (Fin (N + 1)) ℝ)
@@ -370,7 +370,7 @@ noncomputable def discreteWaveEnergy {N : ℕ} (q : Fin (N + 2) → ℝ) (p : Fi
 theorem discreteWaveEnergy_def {N : ℕ} (q : Fin (N + 2) → ℝ) (p : Fin (N + 1) → ℝ)
     (G : Matrix (Fin (N + 1)) (Fin (N + 2)) ℝ) (u v : Fin (N + 2) → ℝ) :
     discreteWaveEnergy q p G u v =
-      (1 / 2 : ℝ) * (quadInner q v v + quadInner p (G *ᵥ u) (G *ᵥ u)) := rfl
+      (1 / 2 : ℝ) * (quadInner q v v + quadInner p (G *ᵥ u) (G *ᵥ u)) := by rfl
 
 /-- Nonnegativity of the discrete mimetic wave energy for nonnegative quadrature weights. -/
 theorem discreteWaveEnergy_nonneg {N : ℕ} {q : Fin (N + 2) → ℝ} {p : Fin (N + 1) → ℝ}
@@ -512,11 +512,11 @@ def canonicalSymplecticForm2D (ξ₁ ξ₂ : ℝ × ℝ) : ℝ :=
   ξ₁.1 * ξ₂.2 - ξ₂.1 * ξ₁.2
 
 theorem canonicalSymplecticForm2D_def (ξ₁ ξ₂ : ℝ × ℝ) :
-    canonicalSymplecticForm2D ξ₁ ξ₂ = ξ₁.1 * ξ₂.2 - ξ₂.1 * ξ₁.2 := rfl
+    canonicalSymplecticForm2D ξ₁ ξ₂ = ξ₁.1 * ξ₂.2 - ξ₂.1 * ξ₁.2 := by rfl
 
 @[simp, grind =]
 theorem canonicalSymplecticForm2D_apply (p₁ q₁ p₂ q₂ : ℝ) :
-    canonicalSymplecticForm2D (p₁, q₁) (p₂, q₂) = p₁ * q₂ - p₂ * q₁ := rfl
+    canonicalSymplecticForm2D (p₁, q₁) (p₂, q₂) = p₁ * q₂ - p₂ * q₁ := by rfl
 
 theorem canonicalSymplecticForm2D_swap (ξ₁ ξ₂ : ℝ × ℝ) :
     canonicalSymplecticForm2D ξ₂ ξ₁ = -canonicalSymplecticForm2D ξ₁ ξ₂ := by
@@ -559,7 +559,7 @@ def discreteWaveGradV {N : ℕ} (q : Fin (N + 2) → ℝ) (v : Fin (N + 2) → �
   Matrix.diagonal q *ᵥ v
 
 theorem discreteWaveGradV_def {N : ℕ} (q : Fin (N + 2) → ℝ) (v : Fin (N + 2) → ℝ) :
-    discreteWaveGradV q v = Matrix.diagonal q *ᵥ v := rfl
+    discreteWaveGradV q v = Matrix.diagonal q *ᵥ v := by rfl
 
 @[simp, grind =]
 theorem discreteWaveGradV_apply {N : ℕ} (q : Fin (N + 2) → ℝ) (v : Fin (N + 2) → ℝ)
@@ -601,7 +601,7 @@ def discreteWaveGradU {N : ℕ} (p : Fin (N + 1) → ℝ)
 
 theorem discreteWaveGradU_def {N : ℕ} (p : Fin (N + 1) → ℝ)
     (G : Matrix (Fin (N + 1)) (Fin (N + 2)) ℝ) (u : Fin (N + 2) → ℝ) :
-    discreteWaveGradU p G u = Gᵀ *ᵥ (Matrix.diagonal p *ᵥ (G *ᵥ u)) := rfl
+    discreteWaveGradU p G u = Gᵀ *ᵥ (Matrix.diagonal p *ᵥ (G *ᵥ u)) := by rfl
 
 @[simp, grind =]
 theorem discreteWaveGradU_apply {N : ℕ} (p : Fin (N + 1) → ℝ)
@@ -745,7 +745,7 @@ def symplecticJ (m : ℕ) : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) ℝ :=
   Matrix.fromBlocks 0 1 (-1) 0
 
 theorem symplecticJ_def (m : ℕ) :
-    symplecticJ m = Matrix.fromBlocks 0 1 (-1) 0 := rfl
+    symplecticJ m = Matrix.fromBlocks 0 1 (-1) 0 := by rfl
 
 @[simp, grind =]
 theorem symplecticJ_apply_inl_inl (m : ℕ) (i j : Fin m) :
@@ -843,5 +843,8 @@ theorem semidiscrete_wave_hamiltonian_ode {N : ℕ}
         Sum.elim (q⁻¹ • discreteWaveGradU p G u) (q⁻¹ • discreteWaveGradV q v) := by
   rw [symplecticJ_mulVec, inv_q_smul_discreteWaveGradV hq v,
     inv_q_smul_discreteWaveGradU_of_mimeticBoundaryOp_eq_zero hq hB u, neg_neg, hu_ode, hv_ode]
+
+attribute [nolint defsWithUnderscore] continuumWaveEnergy mimeticLaplacian discreteWaveEnergy
+  canonicalSymplecticForm2D discreteWaveGradV discreteWaveGradU symplecticJ
 
 end Papers.arxiv_2310_04998

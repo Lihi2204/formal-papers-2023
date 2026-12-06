@@ -54,18 +54,22 @@ namespace Papers.arxiv_2307_03429
 /-! ### 1. Concrete Scale–Shape Equivariant Estimator Witness -/
 
 /-- Sample mean of `log (x j)` for a sample `x : Fin n → ℝ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def logSampleMean {n : ℕ} (x : Fin n → ℝ) : ℝ :=
   (1 / (n : ℝ)) * ∑ j : Fin n, Real.log (x j)
 
 /-- Sample variance of `log (x j)` for a sample `x : Fin n → ℝ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def logSampleVar {n : ℕ} (x : Fin n → ℝ) : ℝ :=
   (1 / (n : ℝ)) * ∑ j : Fin n, (Real.log (x j) - logSampleMean x) ^ 2
 
 /-- Closed-form log-moment scale estimator `ĉ(x) = exp(mean(log x))`. -/
+@[nolint defsWithUnderscore]
 noncomputable def logMomentScaleEst {n : ℕ} (x : Fin n → ℝ) : ℝ :=
   Real.exp (logSampleMean x)
 
 /-- Closed-form log-moment shape estimator `κ̂(x) = (std(log x))⁻¹`. -/
+@[nolint defsWithUnderscore]
 noncomputable def logMomentShapeEst {n : ℕ} (x : Fin n → ℝ) : ℝ :=
   (Real.sqrt (logSampleVar x))⁻¹
 
@@ -152,12 +156,34 @@ theorem isScaleShapeEquivariant_logMomentEst {n : ℕ} (hn : 1 ≤ n) :
       Real.sqrt_mul (sq_nonneg b⁻¹), Real.sqrt_sq (inv_nonneg.mpr hb.le),
       mul_inv, inv_inv]
 
-/-- In particular, `logMomentScaleEst` is scale-equivariant for every `n ≥ 1`. -/
+/-- In particular, `logMomentScaleEst` is scale-equivariant on positive samples for every
+`n ≥ 1`. -/
 theorem isScaleEquivariant_logMomentScaleEst {n : ℕ} (hn : 1 ≤ n) :
-    IsScaleEquivariant (@logMomentScaleEst n) :=
+    IsPosScaleEquivariant (@logMomentScaleEst n) :=
   isScaleEquivariant_of_isScaleShapeEquivariant (isScaleShapeEquivariant_logMomentEst hn)
 
+/-- Concrete scale estimator `ĉ(x) = (1 / n) ∑_j |x_j|` witnessing `IsScaleEquivariant`
+unconditionally on all of `ℝ^n`. -/
+@[nolint defsWithUnderscore]
+noncomputable def absMeanScaleEst {n : ℕ} (x : Fin n → ℝ) : ℝ :=
+  (1 / (n : ℝ)) * ∑ j : Fin n, |x j|
+
+theorem isScaleEquivariant_absMeanScaleEst {n : ℕ} :
+    IsScaleEquivariant (@absMeanScaleEst n) := by
+  intro a x ha
+  unfold absMeanScaleEst
+  have habs : (fun j : Fin n ↦ |a * x j|) = fun j : Fin n ↦ a * |x j| := by
+    ext j
+    rw [abs_mul, abs_of_pos ha]
+  simp_rw [habs, ← Finset.mul_sum]
+  ring
+
+theorem isScaleInvariantTest_absMeanScaleStandardize {n : ℕ} (ψ : (Fin n → ℝ) → ℝ) :
+    IsScaleInvariantTest (fun x ↦ ψ (scaleStandardize (@absMeanScaleEst n) x)) :=
+  isScaleInvariantTest_comp_scaleStandardize isScaleEquivariant_absMeanScaleEst ψ
+
 /-- Concrete non-degenerate 2-point sample `(1, e)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def twoPointSample (j : Fin 2) : ℝ :=
   match j with
   | 0 => 1
@@ -250,6 +276,7 @@ theorem nonvacuity_witness_twoPointSample :
 /-! ### 2. Errata Counterexample for Proposition 2.1 Without Uniqueness -/
 
 /-- Distance from `s : ℝ` to the four-point grid `{0, 1, 2, 3}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def grid0123Dist (s : ℝ) : ℝ :=
   min |s| (min |s - 1| (min |s - 2| |s - 3|))
 
@@ -271,6 +298,7 @@ private lemma grid0123Dist_three : grid0123Dist 3 = 0 := by
 
 /-- Normalizing constant `Z = ∫₀^∞ exp(-4 dist(log u, {0, 1, 2, 3})) / u du
 = 2 - (3 / 2) exp(-2)` for `errataKernelPDF`. -/
+@[nolint defsWithUnderscore]
 noncomputable def errataKernelNorm : ℝ :=
   2 - (3 / 2) * Real.exp (-2)
 
@@ -288,6 +316,7 @@ theorem errataKernelNorm_pos : 0 < errataKernelNorm := by
 at `{0, 1, 2, 3}`:
 `f₀(u) = exp(-4 * dist(log u, {0, 1, 2, 3})) / (Z * u)` for `u > 0`,
 where `Z = 2 - (3 / 2) * exp(-2)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def errataKernelPDF (u : ℝ) : ℝ :=
   if 0 < u then Real.exp (-4 * grid0123Dist (Real.log u)) / (errataKernelNorm * u) else 0
 
@@ -564,6 +593,7 @@ theorem integral_errataKernelPDF : ∫ u in Ioi (0 : ℝ), errataKernelPDF u = 1
     inv_mul_cancel₀ errataKernelNorm_pos.ne']
 
 /-- Three-point sample `(1, e, e^2)` used in the Proposition 2.1 non-uniqueness counterexample. -/
+@[nolint defsWithUnderscore]
 noncomputable def threePointSample (j : Fin 3) : ℝ :=
   match j with
   | 0 => 1

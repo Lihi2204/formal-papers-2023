@@ -22,14 +22,13 @@ import TauCeti.Probability.Independence.InfinitePi
 /-!
 # Double-Root Confluent Example and End-to-End Poisson Truncation Survival Wiring
 
-Formalization of Example 3 (`\ref{ex:double_root}`, `0 < p < 1` and boundary `p = 1`) and
-end-to-end root extraction and survival wiring for Example 4 (`m ≥ 10`, `m = 10`, `m = 15`),
-proved under standard Lean axioms (`sn-article.tex`, lines
-789–832, 876).
+Formalization of Example 3 (`0 < p < 1` and boundary `p = 1`) and end-to-end root extraction and
+survival wiring for Example 4 (`m ≥ 10`, `m = 10`, `m = 15`), proved under standard Lean axioms
+(`sn-article.tex`, lines 789–832, 876).
 
 ## Formalization Notes
 
-In `sn-article.tex` (`arXiv:2306.16897`, line 801), the `s` coefficient in the claim PGF is
+In `sn-article.tex` (`arXiv:2306.16897v1`, line 801), the `s` coefficient in the claim PGF is
 printed as `\frac{1 + p - \sqrt{1 + p}}{2p}` instead of
 `1 - \mathbb{P}(X = 0) = \frac{1 + p - \sqrt{1 - p}}{2p}` (`ex3_line801_typo_neq`), and line 792
 writes `0 < p ≤ 1` whereas strict net profit requires `0 < p < 1` (`ex3Boundary_props`).
@@ -45,10 +44,12 @@ open scoped BigOperators ENNReal Matrix MeasureTheory
 /-! ### 1. Example 3: Parametric Double-Root Confluent System (`0 < p < 1`, `m = 3`) -/
 
 /-- Claim-zero probability `P(X = 0) = (-1 + p + √(1 - p)) / (2p)` in Example 3. -/
+@[nolint defsWithUnderscore]
 def ex3ProbX0 (p : ℝ) : ℝ := (-1 + p + Real.sqrt (1 - p)) / (2 * p)
 /-- Definitional expansion of `ex3ProbX0`. -/
 theorem ex3ProbX0_def (p : ℝ) : ex3ProbX0 p = (-1 + p + Real.sqrt (1 - p)) / (2 * p) := by rfl
 /-- Double root `α = -(1 - p) / (1 - p + √(1 - p))` of the Example 3 step equation. -/
+@[nolint defsWithUnderscore]
 def ex3Root (p : ℝ) : ℂ := ((-(1 - p) / (1 - p + Real.sqrt (1 - p)) : ℝ) : ℂ)
 /-- Definitional expansion of `ex3Root`. -/
 theorem ex3Root_def (p : ℝ) :
@@ -106,6 +107,7 @@ private lemma ex3_y1_add_y3 {p : ℝ} (hp0 : 0 < p) (hp1 : p ≤ 1) :
   rw [← ENNReal.ofReal_add hp0.le (sub_nonneg.2 hp1), add_sub_cancel, ENNReal.ofReal_one]
 
 /-- Two-point claim PMF on `{0, 1}` for Example 3. -/
+@[nolint defsWithUnderscore]
 def ex3ClaimPmf (p : ℝ) (hp0 : 0 < p) (hp1 : p ≤ 1) : PMF ℕ :=
   twoPointNatPmf 0 1 (by decide) (ENNReal.ofReal (ex3ProbX0 p))
     (ENNReal.ofReal (1 - ex3ProbX0 p)) (ex3_x0_add_x1 hp0 hp1)
@@ -118,6 +120,7 @@ theorem ex3ClaimPmf_def (p : ℝ) (hp0 : 0 < p) (hp1 : p ≤ 1) :
     ex3ClaimPmf p hp0 hp1 k = if k = 0 then ENNReal.ofReal (ex3ProbX0 p)
       else if k = 1 then ENNReal.ofReal (1 - ex3ProbX0 p) else 0 := by rfl
 /-- Two-point premium PMF on `{1, 3}` for Example 3. -/
+@[nolint defsWithUnderscore]
 def ex3PremPmf (p : ℝ) (hp0 : 0 < p) (hp1 : p ≤ 1) : PMF ℕ :=
   twoPointNatPmf 1 3 (by decide) (ENNReal.ofReal p) (ENNReal.ofReal (1 - p))
     (ex3_y1_add_y3 hp0 hp1)
@@ -131,6 +134,7 @@ theorem ex3PremPmf_def (p : ℝ) (hp0 : 0 < p) (hp1 : p ≤ 1) :
     ex3PremPmf p hp0 hp1 k =
       if k = 1 then ENNReal.ofReal p else if k = 3 then ENNReal.ofReal (1 - p) else 0 := by rfl
 /-- Canonical `Measure.infinitePi` product probability space for Example 3 (`0 < p < 1`). -/
+@[nolint defsWithUnderscore]
 def ex3Measure (p : ℝ) (hp0 : 0 < p) (hp1 : p < 1) : Measure ((ℕ → ℕ) × (ℕ → ℕ)) :=
   (Measure.infinitePi fun _ : ℕ ↦ (ex3ClaimPmf p hp0 hp1.le).toMeasure).prod
     (Measure.infinitePi fun _ : ℕ ↦ (ex3PremPmf p hp0 hp1.le).toMeasure)
@@ -142,6 +146,7 @@ theorem ex3Measure_def (p : ℝ) (hp0 : 0 < p) (hp1 : p < 1) : ex3Measure p hp0 
 instance instIsProbabilityMeasureEx3Measure (p : ℝ) (hp0 : 0 < p) (hp1 : p < 1) :
     IsProbabilityMeasure (ex3Measure p hp0 hp1) := by rw [ex3Measure_def]; infer_instance
 /-- Boundary product probability space at `p = 1` for Example 3 (`X ≡ 1, Y ≡ 1`). -/
+@[nolint defsWithUnderscore]
 def ex3BoundaryMeasure : Measure ((ℕ → ℕ) × (ℕ → ℕ)) :=
   (Measure.infinitePi fun _ : ℕ ↦ (ex3ClaimPmf 1 zero_lt_one le_rfl).toMeasure).prod
     (Measure.infinitePi fun _ : ℕ ↦ (ex3PremPmf 1 zero_lt_one le_rfl).toMeasure)
@@ -153,6 +158,7 @@ theorem ex3BoundaryMeasure_def : ex3BoundaryMeasure =
 instance instIsProbabilityMeasureEx3BoundaryMeasure :
     IsProbabilityMeasure ex3BoundaryMeasure := by rw [ex3BoundaryMeasure_def]; infer_instance
 /-- Canonical claim coordinate sequence `X_n(ω) = ω.1 n` in Example 3. -/
+@[nolint defsWithUnderscore]
 def ex3ClaimSeq (n : ℕ) (ω : (ℕ → ℕ) × (ℕ → ℕ)) : ℕ := ω.1 n
 /-- Definitional expansion of `ex3ClaimSeq`. -/
 theorem ex3ClaimSeq_def : ex3ClaimSeq = fun (n : ℕ) (ω : (ℕ → ℕ) × (ℕ → ℕ)) ↦ ω.1 n := by rfl
@@ -160,6 +166,7 @@ theorem ex3ClaimSeq_def : ex3ClaimSeq = fun (n : ℕ) (ω : (ℕ → ℕ) × (�
 @[simp, grind =] theorem ex3ClaimSeq_apply (n : ℕ) (ω : (ℕ → ℕ) × (ℕ → ℕ)) :
     ex3ClaimSeq n ω = ω.1 n := by rfl
 /-- Canonical premium coordinate sequence `Y_n(ω) = ω.2 n` in Example 3. -/
+@[nolint defsWithUnderscore]
 def ex3PremSeq (n : ℕ) (ω : (ℕ → ℕ) × (ℕ → ℕ)) : ℕ := ω.2 n
 /-- Definitional expansion of `ex3PremSeq`. -/
 theorem ex3PremSeq_def : ex3PremSeq = fun (n : ℕ) (ω : (ℕ → ℕ) × (ℕ → ℕ)) ↦ ω.2 n := by rfl

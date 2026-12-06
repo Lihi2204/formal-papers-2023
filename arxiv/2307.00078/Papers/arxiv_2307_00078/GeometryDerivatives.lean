@@ -42,7 +42,7 @@ lemma along any nonzero axis (`arXiv:2307.00078v1`, Section III-A and Section IV
 - `Papers.arxiv_2307_00078.hasFDerivAt_unitLOS_dest`,
   `Papers.arxiv_2307_00078.hasFDerivAt_unitLOS_source`: exact Fréchet Jacobians of
   $\mathbf{\Delta}_{BU} = (\mathbf{p}_U - \mathbf{p}_B)/d_{BU}$, correcting the omissions and
-  sign error in `main.tex` Eqs. `(7)`–`(8)` (`\label{equ:k_nu}`, lines 570 and 572).
+  sign error in `main.tex` Eqs. `(7)`–`(8)` (lines 570 and 572).
 - `Papers.arxiv_2307_00078.orientationMatrixDeriv_skew`,
   `Papers.arxiv_2307_00078.exists_ne_zero_sum_orientationMatrixDeriv_transpose_mulVec`:
   skew-symmetry of $\mathbf{Q}(\mathbf{\Phi})^T \frac{\partial \mathbf{Q}}{\partial \Phi_k}$ and

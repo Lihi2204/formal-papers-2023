@@ -20,7 +20,7 @@ import Mathlib.NumberTheory.Harmonic.Bounds
 import Mathlib.Probability.Independence.InfinitePi
 
 /-!
-# Kernel-Based Path-Length Bounds and Erratum 2 Analysis
+# Kernel-Based Path-Length Bounds and Note 2 Analysis
 
 This module formalizes the kernel-based ambiguity set path-length bounds of Aigner et al.
 (*Data-driven Distributionally Robust Optimization over Time*, `arXiv:2304.05377v1`, Section 3.2
@@ -29,54 +29,54 @@ and Appendix A.2) with the repaired spectral factor $\sqrt{\lambda}$ in place of
 1. **Analytic path-length bounds**: `kernelPathBound`, `kernelLinearPathBound`, nonnegativity
    (`kernelPathBound_nonneg`, `kernelLinearPathBound_nonneg`), and sublinear `o(T)` growth
    (`kernelPathBound_div_tendsto_zero`).
-2. **Repaired consecutive-step bound (`\label{lemma:kernel_shrinking_difference}`)**:
+2. **Repaired consecutive-step bound (Lemma 6.9)**:
    `lemma_kernel_shrinking_difference_det` and `lemma_kernel_shrinking_difference` with the
    exact `1 / √(hM.isHermitian.minEigenvalue)` factor.
-3. **Repaired cumulative path-length bounds (`\label{lemma:all_path_lengths}` (2),
-   `\label{thm:path_length_bounds}` (2))**: `lemma_all_path_lengths_kernel`,
+3. **Repaired cumulative path-length bounds (Lemma 3.3 (2),
+   Theorem 6.11 (2))**: `lemma_all_path_lengths_kernel`,
    `thm_path_length_bounds_kernel`, `thm_path_length_bounds_kernel_infinite`, and
    `thm_path_length_bounds_kernel_iid`.
-4. **Erratum 2 counterexample**: `erratum_kernel_path_lengths_counterexample` constructs
+4. **Note 2 counterexample**: `erratum_kernel_path_lengths_counterexample` constructs
    `M = 10000 • 1` on `Fin 2` (`hM.isHermitian.minEigenvalue = 10000`, `C = 10000`) with an i.i.d.
    uniform binary stream, certifying `1 - δ` uniform containment while disproving the preprint's
    `λ`-denominator bounds at `t = 10` and `T = 10` on every sample path.
 
 ## Main declarations
 
-- `Papers.«arxiv-2304.05377».kernelPathBound`,
-  `Papers.«arxiv-2304.05377».kernelPathBound_def`,
-  `Papers.«arxiv-2304.05377».kernelPathBound_nonneg`,
-  `Papers.«arxiv-2304.05377».kernelPathBound_div_tendsto_zero`
-- `Papers.«arxiv-2304.05377».kernelLinearPathBound`,
-  `Papers.«arxiv-2304.05377».kernelLinearPathBound_def`,
-  `Papers.«arxiv-2304.05377».kernelLinearPathBound_nonneg`
-- `Papers.«arxiv-2304.05377».kernelRadius_deltaSeq_eq`,
-  `Papers.«arxiv-2304.05377».lemma_kernel_shrinking_difference_det`,
-  `Papers.«arxiv-2304.05377».lemma_kernel_shrinking_difference`
-- `Papers.«arxiv-2304.05377».lemma_all_path_lengths_kernel`,
-  `Papers.«arxiv-2304.05377».thm_path_length_bounds_kernel`,
-  `Papers.«arxiv-2304.05377».thm_path_length_bounds_kernel_infinite`,
-  `Papers.«arxiv-2304.05377».thm_path_length_bounds_kernel_iid`
-- `Papers.«arxiv-2304.05377».erratum_kernel_path_lengths_counterexample`
+- `Papers.arxiv_2304_05377.kernelPathBound`,
+  `Papers.arxiv_2304_05377.kernelPathBound_def`,
+  `Papers.arxiv_2304_05377.kernelPathBound_nonneg`,
+  `Papers.arxiv_2304_05377.kernelPathBound_div_tendsto_zero`
+- `Papers.arxiv_2304_05377.kernelLinearPathBound`,
+  `Papers.arxiv_2304_05377.kernelLinearPathBound_def`,
+  `Papers.arxiv_2304_05377.kernelLinearPathBound_nonneg`
+- `Papers.arxiv_2304_05377.kernelRadius_deltaSeq_eq`,
+  `Papers.arxiv_2304_05377.lemma_kernel_shrinking_difference_det`,
+  `Papers.arxiv_2304_05377.lemma_kernel_shrinking_difference`
+- `Papers.arxiv_2304_05377.lemma_all_path_lengths_kernel`,
+  `Papers.arxiv_2304_05377.thm_path_length_bounds_kernel`,
+  `Papers.arxiv_2304_05377.thm_path_length_bounds_kernel_infinite`,
+  `Papers.arxiv_2304_05377.thm_path_length_bounds_kernel_iid`
+- `Papers.arxiv_2304_05377.erratum_kernel_path_lengths_counterexample`
 
 ## Source correspondence
 
 Anchored to `dro_via_online_learning.tex` Section 3.2 and
 `extension.tex` Appendix A.2 (all theorems formalized under standard Lean axioms):
 
-- `lemma:kernel_shrinking_difference`: `lemma_kernel_shrinking_difference_det`,
+- Lemma 6.9: `lemma_kernel_shrinking_difference_det`,
   `lemma_kernel_shrinking_difference`
-- `lemma:all_path_lengths` (2), `thm:path_length_bounds` (2): `lemma_all_path_lengths_kernel`,
+- Lemma 3.3 (2), Theorem 6.11 (2): `lemma_all_path_lengths_kernel`,
   `thm_path_length_bounds_kernel`, `thm_path_length_bounds_kernel_infinite`,
   `thm_path_length_bounds_kernel_iid`
 
 ## Formalization notes
 
-**Erratum 2 (Kernel spectral factor $\sqrt{\lambda}$ vs. $\lambda$)**: In `extension.tex`
-`\label{lemma:kernel_shrinking_difference}`, the proof writes $\|x\|_M \ge \lambda \|x\|_2$
+**Note 2 (Kernel spectral factor $\sqrt{\lambda}$ vs. $\lambda$)**: In `extension.tex`
+Lemma 6.9, the proof writes $\|x\|_M \ge \lambda \|x\|_2$
 instead of $\sqrt{\lambda} \|x\|_2$ for $M \succ 0$ with minimum eigenvalue $\lambda$. Consequently,
-`\label{lemma:kernel_shrinking_difference}`, `\label{lemma:all_path_lengths}` (2), and
-`\label{thm:path_length_bounds}` (2) carry $1 / \lambda$ and $1 / \lambda^2$ instead of the true
+Lemma 6.9, Lemma 3.3 (2), and
+Theorem 6.11 (2) carry $1 / \lambda$ and $1 / \lambda^2$ instead of the true
 factors $1 / \sqrt{\lambda}$ and $1 / \lambda$, which fails on $M = 10000 \cdot I_2$ for all
 sample paths at $t = 10$ / $T = 10$ (`erratum_kernel_path_lengths_counterexample`).
 -/
@@ -518,7 +518,7 @@ private lemma fin2_uniform_iid_space :
 
 end KernelHelpers
 
-/-! ### 2. Kernel-Based Path-Length Bounds and Erratum 2 -/
+/-! ### 2. Kernel-Based Path-Length Bounds and Note 2 -/
 
 section KernelPathLengths
 
@@ -699,7 +699,7 @@ private lemma kernelAmbiguitySetSeq_step_l2_le {Ω S : Type*} [Fintype S] [Nonem
     linarith [hx.2, hy.2]
 
 /-- **Repaired deterministic consecutive-step bound for kernel ambiguity sets**
-(`\label{lemma:kernel_shrinking_difference}`): for any `x ∈ P_{t-1}` and `y ∈ P_t` in
+(Lemma 6.9): for any `x ∈ P_{t-1}` and `y ∈ P_t` in
 `kernelAmbiguitySetSeq M C X δ`, `‖x - y‖₂` is bounded with exact
 `1 / √hM.isHermitian.minEigenvalue` scaling. -/
 theorem lemma_kernel_shrinking_difference_det {Ω S : Type*} [Fintype S] [Nonempty S]
@@ -742,7 +742,7 @@ theorem lemma_kernel_shrinking_difference_det {Ω S : Type*} [Fintype S] [Nonemp
     · exact le_rfl
 
 /-- **Repaired probabilistic consecutive-step bound for kernel ambiguity sets**
-(`\label{lemma:kernel_shrinking_difference}`): with probability at least `1 - δ`, the repaired
+(Lemma 6.9): with probability at least `1 - δ`, the repaired
 `1 / √hM.isHermitian.minEigenvalue` consecutive-step bound holds on `kernelAmbiguitySetSeq`. -/
 theorem lemma_kernel_shrinking_difference {Ω S : Type*} [MeasurableSpace Ω] [Fintype S]
     [Nonempty S] [DecidableEq S] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -1131,7 +1131,7 @@ theorem thm_path_length_bounds_kernel_infinite {Ω S : Type*} [MeasurableSpace �
       fun pt qt hmem ↦ kernel_linear_path_le_of_mem hM hdiag X hδ0 hδ1 hT ω hmem⟩
   rw [heq, probReal_univ]; linarith
 
-/-- **Repaired kernel quadratic path-length bound** (`\label{lemma:all_path_lengths}` (2)):
+/-- **Repaired kernel quadratic path-length bound** (Lemma 3.3 (2)):
 holds with `kernelPathBound C hM.isHermitian.minEigenvalue T δ`. -/
 theorem lemma_all_path_lengths_kernel {Ω S : Type*} [MeasurableSpace Ω] [Fintype S]
     [Nonempty S] [DecidableEq S] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -1146,7 +1146,7 @@ theorem lemma_all_path_lengths_kernel {Ω S : Type*} [MeasurableSpace Ω] [Finty
   (thm_path_length_bounds_kernel_infinite hM hdiag X hδ0 hδ1).trans
     (measureReal_mono fun _ hω ↦ (hω T hT).1)
 
-/-- **Repaired joint kernel path-length bounds** (`\label{thm:path_length_bounds}` (2)):
+/-- **Repaired joint kernel path-length bounds** (Theorem 6.11 (2)):
 both `kernelPathBound` and `kernelLinearPathBound` hold with `hM.isHermitian.minEigenvalue`. -/
 theorem thm_path_length_bounds_kernel {Ω S : Type*} [MeasurableSpace Ω] [Fintype S]
     [Nonempty S] [DecidableEq S] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -1201,9 +1201,9 @@ theorem thm_path_length_bounds_kernel_iid {Ω S : Type*} [MeasurableSpace Ω] [F
   exact ⟨hω, fun pt qt hmem ↦ kernel_quad_path_le_of_mem hM hdiag X hδ0 hδ1 hT ω hmem,
     fun pt qt hmem ↦ kernel_linear_path_le_of_mem hM hdiag X hδ0 hδ1 hT ω hmem⟩
 
-/-- **Erratum 2 disproof of `λ`-denominator kernel path-length bounds**
-(`\label{lemma:kernel_shrinking_difference}`, `\label{lemma:all_path_lengths}` (2),
-`\label{thm:path_length_bounds}` (2)): on `M = 10000 • 1` over `Fin 2`
+/-- **Note 2 disproof of `λ`-denominator kernel path-length bounds**
+(Lemma 6.9, Lemma 3.3 (2),
+Theorem 6.11 (2)): on `M = 10000 • 1` over `Fin 2`
 (`hM.isHermitian.minEigenvalue = 10000`) with an i.i.d. uniform binary process
 (`pStar = ![1/2, 1/2]`, `δ = 1/2`), uniform containment holds with probability `≥ 1 - δ`, yet all
 three preprint `λ`-denominator statements (`1/λ` in the step bound of `extension.tex:269`, `1/λ^2`

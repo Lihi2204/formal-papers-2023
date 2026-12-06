@@ -22,10 +22,10 @@ import Mathlib.Analysis.Calculus.Deriv.Slope
 # Standard MILP Formulation and Water Distribution Network Hydraulics
 
 This module formalizes Section 2 (the standard mixed-integer linear programming formulation) and
-Section 2.1 (`\label{subsec:network_equations}`,
-Subsections 2.1.1–2.1.5) of Janus, Ulanicki, and Diao (`arXiv:2309.04715v1`), establishing the
-mathematical properties of the exact nonlinear hydraulic and dynamic equations of a water
-distribution network with variable-speed pumps (VSPs) and storage tanks.
+Section 2.1 (`Network Equations`, Subsections 2.1.1–2.1.5) of Janus, Ulanicki, and Diao
+(`arXiv:2309.04715v1`), establishing the mathematical properties of the exact nonlinear hydraulic
+and dynamic equations of a water distribution network with variable-speed pumps (VSPs) and storage
+tanks.
 
 ## Main declarations
 
@@ -77,28 +77,25 @@ distribution network with variable-speed pumps (VSPs) and storage tanks.
 ## Source correspondence
 
 Corresponds to `milp_scheduling_manuscript.tex`:
-- Section 2, Eq. (1), and Section 2.3.3
-  (`\label{subsubsec:lower_upper_bounds}`, binary integrality box bounds).
-- Section 2.1.1 (`\label{subsubsec:pipe_headlosses}`, Eqs. (2)–(3)).
-- Section 2.1.2 (`\label{subsubsec:mass_balance_nodes}`, Eq. (4) `\label{eq:mass_balance_nodes}`).
-- Section 2.1.3 (`\label{subsubsec:pump_power_consumption}`, Eqs. (5)–(6)
-  `\label{eq:pump_power_consumption_1}`).
-- Section 2.1.4 (`\label{subsubsec:pump_hydraulics}`, Eqs. (7)–(8)
-  `\label{eq:pump_head_n_s}`).
-- Section 2.1.5 (`\label{subsubsec:tank_model}`, Eqs. (9)–(10)
-  `\label{eq:tank_mass_balance}`).
+- Section 2, Eq. (1), and Section 2.3.3 (`Lower and upper bounds on decision variables`, binary
+  integrality box bounds Eq. (35)).
+- Section 2.1.1 (`Pipe headloss equations`, Eqs. (2)–(3)).
+- Section 2.1.2 (`Mass balance equations in nodes`, Eq. (4)).
+- Section 2.1.3 (`Pump power consumption`, Eqs. (5)–(6)).
+- Section 2.1.4 (`Pump hydraulics`, Eqs. (7)–(8)).
+- Section 2.1.5 (`Tank model`, Eqs. (9)–(10)).
 
 ## Formalization Notes
 
 None. Note that in Section 2.1.1 (line 295), for a directed link `j` from upstream node `fromNode j`
 to downstream node `toNode j` under the standard node-element incidence convention matching
-`\label{eq:mass_balance_nodes}` (`+1` at `toNode j`, `-1` at `fromNode j`), the combined transpose
+Eq. (4) (`+1` at `toNode j`, `-1` at `fromNode j`), the combined transpose
 action `(Λ_cᵀ *ᵥ h_c + Λ_fᵀ *ᵥ h_f) j` equals `h(toNode j) - h(fromNode j)` (downstream head minus
 upstream head), so Eq. (3) expresses `h(fromNode j) - h(toNode j) = R_j |q_j| q_j`
 (`isPipeHeadlossSingle_incidence_iff`).
 -/
 
-@[expose] public section
+public section
 
 open Matrix
 
@@ -155,7 +152,7 @@ theorem isClosed_mixedIntPoints {n : Type*} (S : Set n) :
   exact isClosed_iInter fun i ↦ isClosed_iInter fun _ ↦
     isClosed_range_intCast.preimage (continuous_apply i)
 
-/-- **Binary integrality characterization (`Eq. (1)` and `Eq. (30)`).** A real variable `x` lies in
+/-- **Binary integrality characterization (`Eq. (1)` and `Eq. (35)`).** A real variable `x` lies in
 the integer lattice image and satisfies `0 ≤ x ≤ 1` if and only if `Optimization.IsBinary x`
 (`x = 0 ∨ x = 1`). -/
 theorem intCast_and_mem_Icc_zero_one_iff_isBinary {x : ℝ} :
@@ -180,6 +177,7 @@ section FeasibleAndOptimal
 variable {m_ineq m_eq n : Type*} [Fintype n]
 
 /-- Linear objective functional `c ⬝ᵥ x` of a `StandardMILP`. -/
+@[expose]
 def objective (P : StandardMILP m_ineq m_eq n) (x : n → ℝ) : ℝ :=
   P.c ⬝ᵥ x
 
@@ -204,6 +202,7 @@ theorem continuous_objective (P : StandardMILP m_ineq m_eq n) :
 
 /-- Continuous LP-relaxation feasibility predicate for `P`: `ineqMat *ᵥ x ≤ ineqRhs`,
 `eqMat *ᵥ x = eqRhs`, `l ≤ x`, and `x ≤ u`. -/
+@[expose]
 def IsLPFeasible (P : StandardMILP m_ineq m_eq n) (x : n → ℝ) : Prop :=
   P.ineqMat *ᵥ x ≤ P.ineqRhs ∧ P.eqMat *ᵥ x = P.eqRhs ∧ P.l ≤ x ∧ x ≤ P.u
 
@@ -221,6 +220,7 @@ lemma isLPFeasible_iff (P : StandardMILP m_ineq m_eq n) (x : n → ℝ) :
 
 /-- Mixed-integer feasibility predicate for `P`: continuous LP
 feasibility together with `x ∈ mixedIntPoints P.intVars`. -/
+@[expose]
 def IsMILPFeasible (P : StandardMILP m_ineq m_eq n) (x : n → ℝ) : Prop :=
   P.IsLPFeasible x ∧ x ∈ mixedIntPoints P.intVars
 
@@ -255,6 +255,7 @@ theorem IsMILPFeasible.isBinary_of_bounds {P : StandardMILP m_ineq m_eq n} {x : 
     ⟨(mem_mixedIntPoints_iff.mp hx.2) i hi, hl.trans (hx.1.2.2.1 i), (hx.1.2.2.2 i).trans hu⟩
 
 /-- The LP-relaxation feasible region `{x | P.IsLPFeasible x}`. -/
+@[expose]
 def lpFeasibleSet (P : StandardMILP m_ineq m_eq n) : Set (n → ℝ) :=
   {x | P.IsLPFeasible x}
 
@@ -269,6 +270,7 @@ lemma mem_lpFeasibleSet_iff (P : StandardMILP m_ineq m_eq n) {x : n → ℝ} :
   Iff.rfl
 
 /-- The MILP feasible region `{x | P.IsMILPFeasible x}`. -/
+@[expose]
 def milpFeasibleSet (P : StandardMILP m_ineq m_eq n) : Set (n → ℝ) :=
   {x | P.IsMILPFeasible x}
 
@@ -388,7 +390,8 @@ end StandardMILP
 section PipeAndMassBalance
 
 /-- Signed quadratic Darcy–Weisbach pipe headloss characteristic `R * |q| * q`
-(`\label{subsubsec:pipe_headlosses}`, Eq. (3)). -/
+(Subsection 2.1.1, Eq. (3)). -/
+@[expose]
 def pipeHeadlossChar (R q : ℝ) : ℝ :=
   R * |q| * q
 
@@ -478,6 +481,7 @@ theorem hasDerivAt_pipeHeadlossChar (R q : ℝ) :
 
 /-- Connection-node incidence submatrix `Λ_c ∈ ℝ^{V_c × E}` extracted from the full directed
 node-element incidence matrix on `V_c ⊕ V_f`. -/
+@[expose]
 def connIncidence {V_c V_f E : Type*} [DecidableEq V_c] [DecidableEq V_f]
     (fromNode toNode : E → V_c ⊕ V_f) : Matrix V_c E ℝ :=
   Matrix.of fun v e ↦ ElectricalNetwork.directedIncidenceMatrix fromNode toNode (Sum.inl v) e
@@ -499,6 +503,7 @@ lemma connIncidence_apply {V_c V_f E : Type*} [DecidableEq V_c] [DecidableEq V_f
 
 /-- Fixed-head node incidence submatrix `Λ_f ∈ ℝ^{V_f × E}` (for tanks and reservoirs) extracted
 from the full directed node-element incidence matrix on `V_c ⊕ V_f`. -/
+@[expose]
 def fixedIncidence {V_c V_f E : Type*} [DecidableEq V_c] [DecidableEq V_f]
     (fromNode toNode : E → V_c ⊕ V_f) : Matrix V_f E ℝ :=
   Matrix.of fun v e ↦ ElectricalNetwork.directedIncidenceMatrix fromNode toNode (Sum.inr v) e
@@ -520,6 +525,7 @@ lemma fixedIncidence_apply {V_c V_f E : Type*} [DecidableEq V_c] [DecidableEq V_
 
 /-- Combined nodal head vector `V_c ⊕ V_f → ℝ` formed from connection-node heads `h_c : V_c → ℝ`
 and fixed-node heads `h_f : V_f → ℝ`. -/
+@[expose]
 def nodeHead {V_c V_f : Type*} (h_c : V_c → ℝ) (h_f : V_f → ℝ) : V_c ⊕ V_f → ℝ :=
   Sum.elim h_c h_f
 
@@ -554,6 +560,7 @@ theorem connIncidence_transpose_add_fixedIncidence_transpose_apply
 
 /-- Vector pipe headloss equation:
 `(fun j ↦ pipeHeadlossChar (R j) (q j)) + Λ_cᵀ *ᵥ h_c + Λ_fᵀ *ᵥ h_f = 0`. -/
+@[expose]
 def IsPipeHeadlossVec {V_c V_f E : Type*} [Fintype V_c] [Fintype V_f]
     (Λ_c : Matrix V_c E ℝ) (Λ_f : Matrix V_f E ℝ)
     (R q : E → ℝ) (h_c : V_c → ℝ) (h_f : V_f → ℝ) : Prop :=
@@ -577,6 +584,7 @@ lemma isPipeHeadlossVec_iff {V_c V_f E : Type*} [Fintype V_c] [Fintype V_f]
 
 /-- Single-pipe headloss equation for pipe `j : E`:
 `pipeHeadlossChar (R j) (q j) + (Λ_cᵀ *ᵥ h_c) j + (Λ_fᵀ *ᵥ h_f) j = 0`. -/
+@[expose]
 def IsPipeHeadlossSingle {V_c V_f E : Type*} [Fintype V_c] [Fintype V_f]
     (Λ_c : Matrix V_c E ℝ) (Λ_f : Matrix V_f E ℝ)
     (R q : E → ℝ) (h_c : V_c → ℝ) (h_f : V_f → ℝ) (j : E) : Prop :=
@@ -643,6 +651,7 @@ theorem isPipeHeadlossVec_incidence_iff
 
 /-- Nodal mass-balance continuity equation across all time steps:
 `∀ k, Λ_c *ᵥ q k - d k = 0`. -/
+@[expose]
 def IsNodalMassBalance {T V_c E : Type*} [Fintype E]
     (Λ_c : Matrix V_c E ℝ) (q : T → E → ℝ) (d : T → V_c → ℝ) : Prop :=
   ∀ k : T, Λ_c *ᵥ q k - d k = 0
@@ -692,6 +701,7 @@ section PumpPower
 
 /-- Unit-speed cubic pump power polynomial:
 `P(u) = a₃ u³ + a₂ u² + a₁ u + a₀` evaluated at reduced flow `u = q / (n s)`. -/
+@[expose]
 def unitSpeedPumpPower (a₃ a₂ a₁ a₀ u : ℝ) : ℝ :=
   a₃ * u ^ 3 + a₂ * u ^ 2 + a₁ * u + a₀
 
@@ -709,6 +719,7 @@ lemma unitSpeedPumpPower_zero (a₃ a₂ a₁ a₀ : ℝ) :
 /-- Pump-group power consumption scaling law for `n`
 identical parallel pumps operating at speed `s` with total group flow `q`:
 `P(q, n, s) = n s³ P(q / (n s))`. -/
+@[expose]
 noncomputable def groupPumpPowerRatio (a₃ a₂ a₁ a₀ q n s : ℝ) : ℝ :=
   n * s ^ 3 * unitSpeedPumpPower a₃ a₂ a₁ a₀ (q / (n * s))
 
@@ -719,8 +730,9 @@ lemma groupPumpPowerRatio_def (a₃ a₂ a₁ a₀ q n s : ℝ) :
   rfl
 
 /-- Homogeneous degree-3 bivariate polynomial for a single variable-speed pump (`n = 1` in
-`\label{eq:pump_power_consumption_1}`–`\label{eq:pump_power_consumption_2}`):
+Eqs. (5)–(6)):
 `P(q, s) = a₃ q³ + a₂ q² s + a₁ q s² + a₀ s³`. -/
+@[expose]
 def singlePumpPower (a₃ a₂ a₁ a₀ q s : ℝ) : ℝ :=
   a₃ * q ^ 3 + a₂ * q ^ 2 * s + a₁ * q * s ^ 2 + a₀ * s ^ 3
 
@@ -807,6 +819,7 @@ section PumpHydraulics
 
 /-- Expanded quadratic pump-group head-gain polynomial:
 `H(q, n, s) = A q² + B q n s + C n² s²`. -/
+@[expose]
 def pumpHeadPoly (A B C q n s : ℝ) : ℝ :=
   A * q ^ 2 + B * q * n * s + C * n ^ 2 * s ^ 2
 
@@ -817,6 +830,7 @@ lemma pumpHeadPoly_def (A B C q n s : ℝ) :
 
 /-- Single-pump quadratic head characteristic (`n = 1`):
 `H(q, s) = A q² + B q s + C s²`. -/
+@[expose]
 def singlePumpHead (A B C q s : ℝ) : ℝ :=
   A * q ^ 2 + B * q * s + C * s ^ 2
 
@@ -879,6 +893,7 @@ theorem strictConcaveOn_singlePumpHead {A : ℝ} (hA : A < 0) (B C s : ℝ) :
 
 /-- Positive intercept flow `q_{int}(s)` at which `singlePumpHead A B C q s = 0` for `A < 0`,
 `0 < C`, and `0 < s`: `s * (-B - √(B² - 4 A C)) / (2 A)`. -/
+@[expose]
 noncomputable def pumpInterceptFlow (A B C s : ℝ) : ℝ :=
   s * (-B - Real.sqrt (B ^ 2 - 4 * A * C)) / (2 * A)
 
@@ -990,6 +1005,7 @@ section TankDynamics
 horizon of `K > 0` steps:
 `h_t ⟨0, hK⟩ - h_init = 0` and
 `h_t k - h_t ⟨k.val - 1, _⟩ - (1 / A_t) * q_t k = 0` for all `k : Fin K` with `0 < k.val`. -/
+@[expose]
 def IsTankDynamics {K : ℕ} (hK : 0 < K) (A_t h_init : ℝ) (h_t q_t : Fin K → ℝ) : Prop :=
   (h_t ⟨0, hK⟩ - h_init = 0) ∧
     ∀ (k : Fin K) (hk : 0 < k.val),
@@ -1015,6 +1031,7 @@ lemma isTankDynamics_iff {K : ℕ} (hK : 0 < K) (A_t h_init : ℝ) (h_t q_t : Fi
 
 /-- Explicit cumulative-inflow solution trajectory for tank head over `Fin K`:
 `h_init + (1 / A_t) * ∑ m ∈ {m | 0 < m.val ∧ m ≤ k}, q_t m`. -/
+@[expose]
 noncomputable def tankHeadTrajectory {K : ℕ} (A_t h_init : ℝ) (q_t : Fin K → ℝ) (k : Fin K) : ℝ :=
   h_init + (1 / A_t) * ∑ m ∈ Finset.univ.filter (fun m : Fin K ↦ 0 < m.val ∧ m ≤ k), q_t m
 
@@ -1112,7 +1129,8 @@ theorem IsTankDynamics.last_sub_first {K : ℕ} {hK : 0 < K} {A_t h_init : ℝ}
   ring
 
 /-- Cross-sectional surface area `π (D_t / 2)²` of a cylindrical storage tank of diameter `D_t`
-(`\label{subsubsec:tank_model}` and Section 3). -/
+(Section 2.1.5 and Section 3). -/
+@[expose]
 noncomputable def cylindricalTankArea (D_t : ℝ) : ℝ :=
   Real.pi * (D_t / 2) ^ 2
 

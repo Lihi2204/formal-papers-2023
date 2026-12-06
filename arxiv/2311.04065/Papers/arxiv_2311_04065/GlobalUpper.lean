@@ -63,7 +63,7 @@ theorem yRKPlus_def (B t x : ℝ) : yRKPlus B t x = heatShootZero B t⁻¹ x := 
 theorem yRKMinus_def (B t x : ℝ) :
     yRKMinus B t x = heatShootPos B t⁻¹ (deltaUpperBound B t) x := rfl
 
-/-- Midpoint shift `d = ((ỹ_+(1/4) - ỹ_+(0)) / ((1/4) √2 B))²` in `\label{ssct:shoot}`. -/
+/-- Midpoint shift `d = ((ỹ_+(1/4) - ỹ_+(0)) / ((1/4) √2 B))²` in Section 3.4. -/
 @[expose] noncomputable def deltaMid (B t : ℝ) : ℝ :=
   ((yTildePlus B t (1 / 4) - yTildePlus B t 0) / ((1 / 4) * Real.sqrt 2 * B)) ^ 2
 
@@ -1079,7 +1079,7 @@ theorem rkError_at_zero_not_O_exp_neg_three :
 
 /-! ### 5. Boundary Layer Condition & Variation Ratio (Sec 3.5, Corollary 3.5) -/
 
-/-- Boundary-layer predicate (`\label{def:bl}`, Definition 3.4): `B * t⁻¹^{5/4} ≥ 50` or
+/-- Boundary-layer predicate (Definition 3.4): `B * t⁻¹^{5/4} ≥ 50` or
 `b * t^{1/4} > 110`. -/
 @[expose] def HasBoundaryLayer (b t : ℝ) : Prop :=
   50 ≤ scaledParam b t * t⁻¹ ^ ((5 : ℝ) / 4) ∨ 110 < b * t ^ ((1 : ℝ) / 4)

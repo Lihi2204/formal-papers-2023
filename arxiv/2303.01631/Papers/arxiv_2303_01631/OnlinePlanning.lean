@@ -12,11 +12,11 @@ module
 -/
 
 public import Papers.arxiv_2303_01631.MotionPrimitives
-public import Papers.arxiv_2303_01631.RiskBounds
 public import Papers.arxiv_2303_01631.RiskContour
 public import Papers.arxiv_2303_01631.TubeVerification
 
 import Mathlib.Probability.Moments.Variance
+import Papers.arxiv_2303_01631.RiskBounds
 
 /-!
 # Online Execution, Pruning, Binary Search, and Closed-Loop Algorithm 1 Soundness
@@ -57,30 +57,30 @@ and Williams (`arXiv:2303.01631v2`):
 
 ## Main declarations
 
-- `Papers.«arxiv-2303.01631».PrimitiveLibrary`,
-  `Papers.«arxiv-2303.01631».PrimitiveLibrary.tube`,
-  `Papers.«arxiv-2303.01631».PrimitiveLibrary.evalNominal`,
-  `Papers.«arxiv-2303.01631».selectBestFeasiblePrimitive`,
-  `Papers.«arxiv-2303.01631».selectBestFeasiblePrimitive_isSome_iff`,
-  `Papers.«arxiv-2303.01631».selectBestFeasiblePrimitive_feasible`,
-  `Papers.«arxiv-2303.01631».selectBestFeasiblePrimitive_optimal`,
-  `Papers.«arxiv-2303.01631».selectBestFeasiblePrimitive_sos_safe`.
-- `Papers.«arxiv-2303.01631».distantObstacle_subset_riskContour`,
-  `Papers.«arxiv-2303.01631».distantObstacle_subset_innerRiskContour`,
-  `Papers.«arxiv-2303.01631».ballObstaclePoly`,
-  `Papers.«arxiv-2303.01631».distantBallObstacle_subset_riskContour`,
-  `Papers.«arxiv-2303.01631».distantBallObstacle_safe`,
-  `Papers.«arxiv-2303.01631».jointSafety_of_near_and_distant`.
-- `Papers.«arxiv-2303.01631».orderedSearchStep`,
-  `Papers.«arxiv-2303.01631».orderedPrimitiveSearch`,
-  `Papers.«arxiv-2303.01631».orderedPrimitiveSearch_feasible`,
-  `Papers.«arxiv-2303.01631».orderedPrimitiveSearch_complete_of_monotone`,
-  `Papers.«arxiv-2303.01631».orderedPrimitiveSearch_complete_of_antitone`.
-- `Papers.«arxiv-2303.01631».onlineCycle_sos_collision_prob_le`,
-  `Papers.«arxiv-2303.01631».onlineCycle_sos_collision_prob_le_of_div`,
-  `Papers.«arxiv-2303.01631».algorithm1_closedLoop_soundness`,
-  `Papers.«arxiv-2303.01631».algorithm1_closedLoop_soundness_of_div`,
-  `Papers.«arxiv-2303.01631».algorithm1_onlineSelection_soundness`.
+- `Papers.arxiv_2303_01631.PrimitiveLibrary`,
+  `Papers.arxiv_2303_01631.PrimitiveLibrary.tube`,
+  `Papers.arxiv_2303_01631.PrimitiveLibrary.evalNominal`,
+  `Papers.arxiv_2303_01631.selectBestFeasiblePrimitive`,
+  `Papers.arxiv_2303_01631.selectBestFeasiblePrimitive_isSome_iff`,
+  `Papers.arxiv_2303_01631.selectBestFeasiblePrimitive_feasible`,
+  `Papers.arxiv_2303_01631.selectBestFeasiblePrimitive_optimal`,
+  `Papers.arxiv_2303_01631.selectBestFeasiblePrimitive_sos_safe`.
+- `Papers.arxiv_2303_01631.distantObstacle_subset_riskContour`,
+  `Papers.arxiv_2303_01631.distantObstacle_subset_innerRiskContour`,
+  `Papers.arxiv_2303_01631.ballObstaclePoly`,
+  `Papers.arxiv_2303_01631.distantBallObstacle_subset_riskContour`,
+  `Papers.arxiv_2303_01631.distantBallObstacle_safe`,
+  `Papers.arxiv_2303_01631.jointSafety_of_near_and_distant`.
+- `Papers.arxiv_2303_01631.orderedSearchStep`,
+  `Papers.arxiv_2303_01631.orderedPrimitiveSearch`,
+  `Papers.arxiv_2303_01631.orderedPrimitiveSearch_feasible`,
+  `Papers.arxiv_2303_01631.orderedPrimitiveSearch_complete_of_monotone`,
+  `Papers.arxiv_2303_01631.orderedPrimitiveSearch_complete_of_antitone`.
+- `Papers.arxiv_2303_01631.onlineCycle_sos_collision_prob_le`,
+  `Papers.arxiv_2303_01631.onlineCycle_sos_collision_prob_le_of_div`,
+  `Papers.arxiv_2303_01631.algorithm1_closedLoop_soundness`,
+  `Papers.arxiv_2303_01631.algorithm1_closedLoop_soundness_of_div`,
+  `Papers.arxiv_2303_01631.algorithm1_onlineSelection_soundness`.
 
 ## Source correspondence
 
@@ -95,15 +95,15 @@ In `arXiv:2303.01631v2`:
   - Distant-obstacle pruning (bullet 2, line 11): `distantObstacle_subset_riskContour`,
     `distantObstacle_subset_innerRiskContour`, `ballObstaclePoly`, `distantBallObstacle_safe`,
     `jointSafety_of_near_and_distant`.
-- Section 3.6 (`sec/method/method_6_summary.tex`, Algorithm 1 `\label{algo}`):
+- Section 3.6 (`sec/method/method_6_summary.tex`, Algorithm 1, lines 58--72):
   - Single-cycle and multi-cycle closed-loop online execution guarantees:
     `onlineCycle_sos_collision_prob_le`, `onlineCycle_sos_collision_prob_le_of_div`,
     `algorithm1_closedLoop_soundness`, `algorithm1_closedLoop_soundness_of_div`.
 
 ## Formalization notes
 
-- As noted in `Papers.«arxiv-2303.01631».RiskBounds`, Equations `\eqref{eq:N_cycle_bound_1}`--
-  `\eqref{eq:risk_allocation}` in `sec/method/method_6_summary.tex` omit the cycle-count factor
+- As noted in `Papers.arxiv_2303_01631.RiskBounds`, Eqs. (22)--(24)
+  (`sec/method/method_6_summary.tex`, lines 28--38) omit the cycle-count factor
   $N$ (and obstacle-count factor $K$ under unscaled per-obstacle thresholds) on $\Delta_o$ in the
   multi-cycle union bound. Accordingly, `algorithm1_closedLoop_soundness` assumes the repaired
   user-side budget `(M : ℝ) * (K : ℝ) * Δ_o + (M : ℝ) * Δ_tube ≤ Δ` (and
@@ -111,7 +111,7 @@ In `arXiv:2303.01631v2`:
   per-obstacle SOS thresholds `Δ_o / K`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2303_01631
 
@@ -136,35 +136,35 @@ structure PrimitiveLibrary (n m T K : ℕ) where
   /-- Online ranking costs `k ↦ J_k` (lower cost is preferred). -/
   cost : Fin K → ℝ
 
+attribute [nolint defsWithUnderscore] PrimitiveLibrary.primitives PrimitiveLibrary.trajectories
+attribute [nolint defsWithUnderscore] PrimitiveLibrary.shapeMatrices PrimitiveLibrary.cost
+
 /-- Ellipsoidal safety tube cross-section of library entry `k` at time `t`. -/
-noncomputable def PrimitiveLibrary.tube {n m T K : ℕ} (lib : PrimitiveLibrary n m T K)
-    (k : Fin K) (t : ℝ) : Set (EuclideanSpace ℝ (Fin n)) :=
+@[nolint defsWithUnderscore] noncomputable def PrimitiveLibrary.tube {n m T K : ℕ}
+    (lib : PrimitiveLibrary n m T K) (k : Fin K) (t : ℝ) : Set (EuclideanSpace ℝ (Fin n)) :=
   ellipsoidTube (lib.shapeMatrices k) (lib.trajectories k) t
 
 /-- Definitional unfolding of `PrimitiveLibrary.tube`. -/
 theorem PrimitiveLibrary.tube_def {n m T K : ℕ} (lib : PrimitiveLibrary n m T K)
     (k : Fin K) (t : ℝ) :
-    lib.tube k t = ellipsoidTube (lib.shapeMatrices k) (lib.trajectories k) t :=
-  rfl
+    lib.tube k t = ellipsoidTube (lib.shapeMatrices k) (lib.trajectories k) t := by rfl
 
 /-- Membership characterization for `PrimitiveLibrary.tube`. -/
 @[simp, grind =]
 theorem PrimitiveLibrary.mem_tube_iff {n m T K : ℕ} (lib : PrimitiveLibrary n m T K)
     (k : Fin K) (t : ℝ) (x : EuclideanSpace ℝ (Fin n)) :
-    x ∈ lib.tube k t ↔ x ∈ ellipsoidTube (lib.shapeMatrices k) (lib.trajectories k) t :=
-  Iff.rfl
+    x ∈ lib.tube k t ↔ x ∈ ellipsoidTube (lib.shapeMatrices k) (lib.trajectories k) t := by rfl
 
 /-- Nominal state evaluation `evalPolyTraj (lib.trajectories k) t` of library entry `k` at time
 `t`. -/
-noncomputable def PrimitiveLibrary.evalNominal {n m T K : ℕ} (lib : PrimitiveLibrary n m T K)
-    (k : Fin K) (t : ℝ) : EuclideanSpace ℝ (Fin n) :=
+@[nolint defsWithUnderscore] noncomputable def PrimitiveLibrary.evalNominal {n m T K : ℕ}
+    (lib : PrimitiveLibrary n m T K) (k : Fin K) (t : ℝ) : EuclideanSpace ℝ (Fin n) :=
   evalPolyTraj (lib.trajectories k) t
 
 /-- Definitional unfolding of `PrimitiveLibrary.evalNominal`. -/
 theorem PrimitiveLibrary.evalNominal_def {n m T K : ℕ} (lib : PrimitiveLibrary n m T K)
     (k : Fin K) (t : ℝ) :
-    lib.evalNominal k t = evalPolyTraj (lib.trajectories k) t :=
-  rfl
+    lib.evalNominal k t = evalPolyTraj (lib.trajectories k) t := by rfl
 
 /-- Coordinate evaluation of `PrimitiveLibrary.evalNominal`. -/
 @[simp, grind =]
@@ -175,8 +175,8 @@ lemma PrimitiveLibrary.evalNominal_apply {n m T K : ℕ} (lib : PrimitiveLibrary
 
 /-- Selects an index `k* : Fin K` minimizing `cost` over `{k : Fin K | feasible k}` when at
 least one feasible primitive exists, returning `none` otherwise. -/
-noncomputable def selectBestFeasiblePrimitive {K : ℕ} (feasible : Fin K → Prop)
-    [DecidablePred feasible] (cost : Fin K → ℝ) : Option (Fin K) :=
+@[nolint defsWithUnderscore] noncomputable def selectBestFeasiblePrimitive {K : ℕ}
+    (feasible : Fin K → Prop) [DecidablePred feasible] (cost : Fin K → ℝ) : Option (Fin K) :=
   if h : (Finset.univ.filter feasible).Nonempty then
     some (Classical.choose (Finset.exists_min_image (Finset.univ.filter feasible) cost h))
   else
@@ -189,8 +189,7 @@ theorem selectBestFeasiblePrimitive_def {K : ℕ} (feasible : Fin K → Prop)
       if h : (Finset.univ.filter feasible).Nonempty then
         some (Classical.choose (Finset.exists_min_image (Finset.univ.filter feasible) cost h))
       else
-        none :=
-  rfl
+        none := by rfl
 
 /-- `selectBestFeasiblePrimitive feasible cost` returns `some k` if and only if at least one
 primitive satisfies `feasible`. -/
@@ -385,7 +384,9 @@ theorem distantObstacle_subset_innerRiskContour {Ω : Type*} [MeasurableSpace Ω
       variance (negObstacleRV p w x t) μ ≤ Δ * (∫ ω, negObstacleRV p w x t ω ∂μ) ^ 2) :
     ellipsoidTube Q traj t ⊆ innerRiskContour μ w p Δ t := by
   intro x hx
-  have hg : MemLp (negObstacleRV p w x t) 2 μ := (hp x hx).neg
+  have hg : MemLp (negObstacleRV p w x t) 2 μ := by
+    rw [negObstacleRV_def]
+    exact (hp x hx).neg
   have hneg : (∫ ω, negObstacleRV p w x t ω ∂μ) < 0 :=
     negObstacleRV_integral_neg_of_pos μ w p x t (hp x hx) (hfar x hx)
   have hvarEq : variance (negObstacleRV p w x t) μ =
@@ -416,7 +417,7 @@ theorem distantObstacle_subset_innerRiskContour {Ω : Type*} [MeasurableSpace Ω
 /-- Uncertain Euclidean ball obstacle polynomial
 $$p(\mathbf{x}, w, t) = \sum_{i=0}^{n-1} (x_i - c_i)^2 - w_0^2$$
 centered at `c : Fin n → ℝ` with random radius `w 0`. -/
-noncomputable def ballObstaclePoly {n : ℕ} (c : Fin n → ℝ) :
+@[nolint defsWithUnderscore] noncomputable def ballObstaclePoly {n : ℕ} (c : Fin n → ℝ) :
     MvPolynomial (Fin n ⊕ Fin 1 ⊕ Unit) ℝ :=
   (∑ i : Fin n, (MvPolynomial.X (Sum.inl i) - MvPolynomial.C (c i)) ^ 2) -
     MvPolynomial.X (Sum.inr (Sum.inl 0)) ^ 2
@@ -425,7 +426,7 @@ noncomputable def ballObstaclePoly {n : ℕ} (c : Fin n → ℝ) :
 theorem ballObstaclePoly_def {n : ℕ} (c : Fin n → ℝ) :
     ballObstaclePoly c =
       (∑ i : Fin n, (MvPolynomial.X (Sum.inl i) - MvPolynomial.C (c i)) ^ 2) -
-        MvPolynomial.X (Sum.inr (Sum.inl 0)) ^ 2 := rfl
+        MvPolynomial.X (Sum.inr (Sum.inl 0)) ^ 2 := by rfl
 
 /-- Pointwise evaluation of `ballObstaclePoly c`. -/
 @[simp, grind =]
@@ -605,8 +606,8 @@ section OrderedPrimitiveBinarySearch
 `Fin K`. When `lo < hi < K`, tests `feasible` at `mid = (lo + hi) / 2` and narrows the interval
 to `(lo, mid)` if `mid` is feasible or if the right endpoint `hi` is infeasible, and to
 `(mid + 1, hi)` when `mid` is infeasible and `hi` is feasible. -/
-def orderedSearchStep {K : ℕ} (feasible : Fin K → Prop) [DecidablePred feasible]
-    (bounds : ℕ × ℕ) : ℕ × ℕ :=
+@[nolint defsWithUnderscore] def orderedSearchStep {K : ℕ} (feasible : Fin K → Prop)
+    [DecidablePred feasible] (bounds : ℕ × ℕ) : ℕ × ℕ :=
   let lo := bounds.1
   let hi := bounds.2
   if lo < hi then
@@ -641,8 +642,7 @@ theorem orderedSearchStep_def {K : ℕ} (feasible : Fin K → Prop) [DecidablePr
         else
           (lo, lo)
       else
-        (lo, hi) :=
-  rfl
+        (lo, hi) := by rfl
 
 /-- Bounds and strict interval-length decrease for `orderedSearchStep` when `lo < hi < K`. -/
 theorem orderedSearchStep_bounds {K : ℕ} (feasible : Fin K → Prop) [DecidablePred feasible]
@@ -664,8 +664,8 @@ theorem orderedSearchStep_bounds {K : ℕ} (feasible : Fin K → Prop) [Decidabl
       exact ⟨by omega, hmid, by omega⟩
 
 /-- Recursive bisection search loop over bounds `lo ≤ hi < K` using `orderedSearchStep`. -/
-def orderedSearchLoop {K : ℕ} (feasible : Fin K → Prop) [DecidablePred feasible]
-    (lo hi : ℕ) (hlo : lo ≤ hi) (hhi : hi < K) : Option (Fin K) :=
+@[nolint defsWithUnderscore] def orderedSearchLoop {K : ℕ} (feasible : Fin K → Prop)
+    [DecidablePred feasible] (lo hi : ℕ) (hlo : lo ≤ hi) (hhi : hi < K) : Option (Fin K) :=
   if hlt : lo < hi then
     let next := orderedSearchStep feasible (lo, hi)
     have hb := orderedSearchStep_bounds feasible hlt hhi
@@ -692,7 +692,7 @@ theorem orderedSearchLoop_def {K : ℕ} (feasible : Fin K → Prop) [DecidablePr
 
 /-- Binary search over an ordered library of `K` motion primitives (`Fin K`) using
 `orderedSearchStep`, returning a feasible primitive index if found. -/
-def orderedPrimitiveSearch {K : ℕ} (feasible : Fin K → Prop)
+@[nolint defsWithUnderscore] def orderedPrimitiveSearch {K : ℕ} (feasible : Fin K → Prop)
     [DecidablePred feasible] : Option (Fin K) :=
   if hK : 0 < K then
     orderedSearchLoop feasible 0 (K - 1) (Nat.zero_le _) (Nat.pred_lt hK.ne')
@@ -707,7 +707,7 @@ theorem orderedPrimitiveSearch_def {K : ℕ} (feasible : Fin K → Prop)
         orderedSearchLoop feasible 0 (K - 1) (Nat.zero_le _) (Nat.pred_lt hK.ne')
       else
         none :=
-  rfl
+  by rfl
 
 private lemma orderedSearchLoop_feasible {K : ℕ} (feasible : Fin K → Prop)
     [DecidablePred feasible] (lo hi : ℕ) (hlo : lo ≤ hi) (hhi : hi < K) {k : Fin K}
@@ -1100,7 +1100,8 @@ theorem algorithm1_closedLoop_soundness {Ω_x Ω_w : Type*}
   have hCore := algorithm1_closedLoop_core P_x P_w lib X hX w hw p t k_c hΔo hΔ0 hΔ1
     (fun c hc i ↦ ellipsoidTube_subset_riskContour_of_sos P_w (w c i) (p c i)
       (lib.shapeMatrices (k_c c)) (lib.trajectories (k_c c)) Δ_o (t₀ c) (tf c)
-      (hmom c hc i) (hsos c hc i) (hpos c hc i) (t c) (ht c hc)) hCont
+      (hmom c hc i) ((isJointSOSTubeCertificate_iff _ _ _ _ _ _ _).mp (hsos c hc) i)
+      (hpos c hc i) (t c) (ht c hc)) hCont
   obtain ⟨_, hAllocBound⟩ := riskAllocation_multiObstacle_bound hNM hΔo hΔ0 hΔ1 hAlloc
   exact hCore.trans hAllocBound
 
@@ -1134,7 +1135,8 @@ theorem algorithm1_closedLoop_soundness_strict {Ω_x Ω_w : Type*}
   have hCore := algorithm1_closedLoop_core P_x P_w lib X hX w hw p t k_c hΔo hΔ0 hΔ1
     (fun c hc i ↦ ellipsoidTube_subset_riskContour_of_sos_strict P_w (w c i) (p c i)
       (lib.shapeMatrices (k_c c)) (lib.trajectories (k_c c)) Δ_o (t₀ c) (tf c)
-      (hmom c hc i) (hsos c hc i) (hneg c hc i) (t c) (ht c hc)) hCont
+      (hmom c hc i) ((isJointSOSTubeCertificate_iff _ _ _ _ _ _ _).mp (hsos c hc) i)
+      (hneg c hc i) (t c) (ht c hc)) hCont
   obtain ⟨_, hAllocBound⟩ := riskAllocation_multiObstacle_bound hNM hΔo hΔ0 hΔ1 hAlloc
   exact hCore.trans hAllocBound
 
@@ -1170,7 +1172,8 @@ theorem algorithm1_closedLoop_soundness_of_div {Ω_x Ω_w : Type*}
   have hCore := algorithm1_closedLoop_core P_x P_w lib X hX w hw p t k_c hDivNonneg hΔ0 hΔ1
     (fun c hc i ↦ ellipsoidTube_subset_riskContour_of_sos P_w (w c i) (p c i)
       (lib.shapeMatrices (k_c c)) (lib.trajectories (k_c c)) (Δ_o / K) (t₀ c) (tf c)
-      (hmom c hc i) (hsos c hc i) (hpos c hc i) (t c) (ht c hc)) hCont
+      (hmom c hc i) ((isJointSOSTubeCertificate_iff _ _ _ _ _ _ _).mp (hsos c hc) i)
+      (hpos c hc i) (t c) (ht c hc)) hCont
   have hK : (K : ℝ) * (Δ_o / K) ≤ Δ_o := by
     rcases Nat.eq_zero_or_pos K with rfl | hKpos
     · simpa using hΔo
@@ -1253,7 +1256,7 @@ primitive `1` is SOS-safe, `feasible` is monotone, both `selectBestFeasiblePrimi
 theorem nonvacuous_onlineSelection_and_binarySearch :
     let μ := TauCeti.Probability.rademacherMeasure
     let w : Fin 1 → ℝ → Fin 1 → ℝ := fun _ ω _ ↦ (7 + ω) / 20
-    let p : Fin 1 → MvPolynomial (Fin 2 ⊕ Fin 1 ⊕ Unit) ℝ := fun _ ↦
+    let p : Fin 1 → ObstaclePoly 2 1 := fun _ ↦
       MvPolynomial.X (Sum.inl 0) ^ 2 + MvPolynomial.X (Sum.inl 1) ^ 2 -
         MvPolynomial.X (Sum.inr (Sum.inl 0)) ^ 2
     let Q : Matrix (Fin 2) (Fin 2) ℝ := (4 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)
@@ -1280,9 +1283,10 @@ theorem nonvacuous_onlineSelection_and_binarySearch :
   have hmom : ∀ (i : Fin 1) (β : Fin 1 →₀ ℕ), β.degree ≤ 2 * (p i).totalDegree →
       Integrable (fun ω ↦ ∏ j : Fin 1, w i ω j ^ β j) μ :=
     fun _ β _ ↦ rademacher_disc_moments_int β
-  have h1 : feasible 1 := fun i ↦ by
-    fin_cases i
-    exact hsos1
+  have h1 : feasible 1 :=
+    (isJointSOSTubeCertificate_iff _ _ _ _ _ _ _).mpr fun i ↦ by
+      fin_cases i
+      exact hsos1
   have hpos1 : ∀ (i : Fin 1), ∀ t ∈ Set.Icc (0 : ℝ) 1,
       ∀ x ∈ ellipsoidTube (lib.shapeMatrices 1) (lib.trajectories 1) t,
         0 < evalStateTimePoly (secondMomentPoly μ (w i) (p i)) x t := by
@@ -1405,7 +1409,7 @@ theorem nonvacuous_algorithm1_closedLoop :
     let X : ℕ → ℝ → EuclideanSpace ℝ (Fin 2) :=
       fun c ω_x ↦ WithLp.toLp 2 ![2 + (c : ℝ) + ω_x / 4, 0]
     let w : ℕ → Fin 1 → ℝ → Fin 1 → ℝ := fun _ _ ω_w _ ↦ (7 + ω_w) / 20
-    let p : ℕ → Fin 1 → MvPolynomial (Fin 2 ⊕ Fin 1 ⊕ Unit) ℝ := fun _ _ ↦
+    let p : ℕ → Fin 1 → ObstaclePoly 2 1 := fun _ _ ↦
       MvPolynomial.X (Sum.inl 0) ^ 2 + MvPolynomial.X (Sum.inl 1) ^ 2 -
         MvPolynomial.X (Sum.inr (Sum.inl 0)) ^ 2
     let t : ℕ → ℝ := fun c ↦ (c : ℝ)
@@ -1441,9 +1445,10 @@ theorem nonvacuous_algorithm1_closedLoop :
   have hsos' : ∀ c < 2, IsJointSOSTubeCertificate
       (fun i ↦ secondMomentPoly P_w (w c i) (p c i))
       (fun i ↦ firstMomentPoly P_w (w c i) (p c i))
-      (lib.shapeMatrices 0) (lib.trajectories 0) (1 / 10) 0 1 := fun _ _ i ↦ by
-    fin_cases i
-    exact hsos
+      (lib.shapeMatrices 0) (lib.trajectories 0) (1 / 10) 0 1 := fun _ _ ↦
+    (isJointSOSTubeCertificate_iff _ _ _ _ _ _ _).mpr fun i ↦ by
+      fin_cases i
+      exact hsos
   have hpos : ∀ c < 2, ∀ i : Fin 1, ∀ s ∈ Set.Icc (0 : ℝ) 1,
       ∀ x ∈ ellipsoidTube (lib.shapeMatrices 0) (lib.trajectories 0) s,
         0 < evalStateTimePoly (secondMomentPoly P_w (w c i) (p c i)) x s := by

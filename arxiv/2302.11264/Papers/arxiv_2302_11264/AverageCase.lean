@@ -16,12 +16,13 @@ import Mathlib.Analysis.PSeries
 import Mathlib.Data.Finset.Sort
 import Mathlib.MeasureTheory.Integral.Layercake
 import Mathlib.MeasureTheory.Integral.Prod
+import PaperLib.Probability.StochasticGeometry.EuclideanTour.RectangleNice
 import TauCeti.MeasureTheory.Constructions.Pi
 
 /-!
 # Average-Case $\Omega(\sqrt{n})$ X-Opt Approximation Ratio Lower Bound
 
-Formalization of Theorem `\label{thm:averagecase}` (`Average Case`, lines 841–958) of Bodo
+Formalization of Theorem 3.3 (`Average Case`, lines 841–958) of Bodo
 Manthey and Jesse van Rhijn, *"Approximation Ineffectiveness of a Tour-Untangling Heuristic"*
 (`arXiv:2302.11264v1`), under standard Lean axioms:
 
@@ -38,14 +39,14 @@ Manthey and Jesse van Rhijn, *"Approximation Ineffectiveness of a Tour-Untanglin
 ## Source correspondence
 
 * `main.tex`, Section 3 (`Average Case`, lines 841–958,
-  `arXiv:2302.11264v1`): `\label{thm:averagecase}`.
+  `arXiv:2302.11264v1`): Theorem 3.3.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Set
 open EuclideanGeometry (SegmentsNoncrossing)
@@ -1295,7 +1296,7 @@ private lemma weight_strip_ge {n k : ℕ} (hn : 10000 ≤ n) (hk : 1 ≤ k) (hk_
   linarith
 
 /-- **Average-case $\Omega(\sqrt{n})$ X-opt approximation ratio lower bound**
-(`arXiv:2302.11264v1`, Theorem `\label{thm:averagecase}`): there exists an absolute constant
+(`arXiv:2302.11264v1`, Theorem 3.3): there exists an absolute constant
 `c₀ > 0` such that for all `n ≥ 10000` points sampled independently and uniformly from `[0, 1]^2`,
 the expected worst-case X-opt approximation ratio is at least `c₀ * √n`. -/
 theorem theorem_averagecase :

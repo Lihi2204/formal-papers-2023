@@ -1261,4 +1261,7 @@ theorem crossEdgesFam_not_hasPartialChoiceFunc (hM : M.IsZFModel) (hfamM : fam �
     exact ((hfam.2 n (hJω hn)).unique hnA' hnA) ▸ hxA'
 
 
+attribute [nolint defsWithUnderscore]
+  restrictFunc g1Verts h1Edges g1Edges crossEdgesBlock crossEdgesFam
+
 end Papers.arxiv_2309_06116

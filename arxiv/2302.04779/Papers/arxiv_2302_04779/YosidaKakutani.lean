@@ -753,4 +753,8 @@ theorem not_bddAbove_yosidaKakutaniCesaro_lp {p : ℝ} (hp : 1 ≤ p) :
 
 end LpCounterexample
 
+attribute [nolint defsWithUnderscore]
+  yosidaKakutaniCesaro yosidaKakutaniTrunc yosidaKakutaniOp
+  geometricProbMeasure shiftOp expGrowthFun
+
 end Papers.arxiv_2302_04779

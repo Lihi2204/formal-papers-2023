@@ -265,7 +265,7 @@ theorem latticeEntropyRatio_fullLatticeAxialExtension {d r : ℕ} {A : Type*} (h
   have hmr : (m : ℝ) ^ r ≠ 0 := pow_ne_zero r (Nat.cast_ne_zero.mpr (by omega))
   push_cast; rw [hmd, mul_div_mul_left _ _ hmr]
 
-/-- **Theorem 3.1(1)** (, `banaxialextension.tex` lines 409--423):
+/-- **Theorem 3.1(1)** (`banaxialextension.tex` lines 409--423):
 for $r \le d$ and any shift spaces $X_1, \dots, X_{d-r} \subseteq A^{\mathbb{N}}$, the full
 $r$-axial extension $E^r \otimes_{i=1}^{d-r} X_i$ has topological entropy $h$ if and only if
 $\otimes_{i=1}^{d-r} X_i$ has topological entropy $h$. -/
@@ -280,7 +280,7 @@ theorem hasLatticeEntropy_fullLatticeAxialExtension_iff {d r : ℕ} {A : Type*} 
       latticeEntropyRatio_fullLatticeAxialExtension h X (Nat.succ_le_succ (Nat.zero_le n))
   rw [heq]
 
-/-- **Theorem 3.1(1)** (, `banaxialextension.tex` line 411):
+/-- **Theorem 3.1(1)** (`banaxialextension.tex` line 411):
 $h(E^r \otimes_{i=1}^{d-r} X_i) = h(\otimes_{i=1}^{d-r} X_i)$. -/
 theorem theorem_3_1_part1 {d r : ℕ} {A : Type*} (h : r ≤ d)
     (X : Fin (d - r) → Set (ℕ → A)) :
@@ -924,7 +924,7 @@ private theorem tendsto_pow_succ_div_card_treeBall {d : ℕ} (hd : 2 ≤ d) (r :
     rw [inv_pow, sub_div, div_self hdn_ne, one_div]
   rw [h1, ← hcard]; field_simp [hdn_ne, hcard_ne, hd1_pos.ne']
 
-/-- **Theorem 3.1(2) — `HasTreeEntropy` form** (, `banaxialextension.tex`
+/-- **Theorem 3.1(2) — `HasTreeEntropy` form** (`banaxialextension.tex`
 lines 412, 445--461): for $d \ge 2$, $1 \le r \le d$, and any shift spaces
 $X_1, \dots, X_{d-r} \subseteq A^{\mathbb{N}}$ over a finite alphabet $A$ with nonempty tree
 axial product, the full $r$-axial extension $E^r \times_{i=1}^{d-r} X_i$ has tree topological
@@ -951,7 +951,7 @@ theorem hasTreeEntropy_fullTreeAxialExtension {d r : ℕ} {A : Type*} [Finite A]
   rw [treeEntropyRatio_def, log_projCard_treeBall_fullTreeAxialExtension hd h X hne n, add_div]
   ring
 
-/-- **Theorem 3.1(2)** (, `banaxialextension.tex` line 412, $0$-indexed series):
+/-- **Theorem 3.1(2)** (`banaxialextension.tex` line 412, $0$-indexed series):
 $$h(E^r \times_{i=1}^{d-r} X_i)
   = r(d - 1) \sum_{j=0}^\infty
       \frac{\log |\mathcal{P}(\Delta_j, \times_{i=1}^{d-r} X_i)|}{d^{j+2}}.$$ -/
@@ -965,7 +965,7 @@ theorem theorem_3_1_part2 {d r : ℕ} {A : Type*} [Finite A]
             ((d : ℝ) ^ (j + 2)) :=
   (hasTreeEntropy_fullTreeAxialExtension hd hr h X hne).treeEntropy_eq
 
-/-- **Theorem 3.1(2)** (, `banaxialextension.tex` line 412, $1$-indexed series
+/-- **Theorem 3.1(2)** (`banaxialextension.tex` line 412, $1$-indexed series
 matching $\sum_{j=1}^\infty \frac{\log |\mathcal{P}(\Delta_{j-1}, \times_{i=1}^{d-r} X_i)|}
 {d^{j+1}}$). -/
 theorem theorem_3_1_part2_one_indexed {d r : ℕ} {A : Type*} [Finite A]

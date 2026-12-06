@@ -13,6 +13,7 @@ public import Papers.arxiv_2301_01708.TreeComplements
 public import PaperLib.Combinatorics.SpectralGraph.CollatzSinogowitz
 public import PaperLib.Combinatorics.SpectralGraph.SpectralOperations
 
+import Mathlib.Tactic.Linter.Style
 import PaperLib.Combinatorics.DistanceSpectrum.Barbell
 import PaperLib.Combinatorics.SimpleGraph.TreeSplitting
 
@@ -59,18 +60,17 @@ under standard Lean axioms:
 
 ## Source correspondence
 
-- Section 2 (`\label{spectral-min}`, `\label{spectral-max}`, lines 196–202):
+- Section 2, Theorems 2.3–2.4 (`24-12-22.tex`, lines 196–202):
   `SimpleGraph.IsTree.two_mul_cos_pi_div_le_adjSpectralRadius`,
   `SimpleGraph.IsTree.adjSpectralRadius_eq_two_mul_cos_pi_div_iff_nonempty_iso` (re-exported from
   `PaperLib.Combinatorics.SpectralGraph.CollatzSinogowitz`),
   `adjSpectralRadius_le_hofmeister_of_not_iso_starGraph`,
   `adjSpectralRadius_eq_hofmeister_iff_iso_treeT3_zero`.
-- Section 3 (`\label{comple-spectral-ordering}`, `\label{max-spectral-diam3}`,
-  `\label{min-spectral-diam3}`, `\label{spec-min}`, `\label{spec-max}`, `\label{spec-sym}`, and the
-  two least-eigenvalue theorems on lines 249–355): all main theorems listed above.
+- Section 3, Theorem 3.1, Corollaries 3.1–3.2, and Theorems 3.2–3.6 (`24-12-22.tex`,
+  lines 249–355): all main theorems listed above.
 -/
 
-@[expose] public section
+public section
 
 open SimpleGraph Polynomial
 open scoped Matrix
@@ -195,6 +195,7 @@ private lemma reindex_shiftedBlock_adj_treeT3 (a b : ℕ) :
 
 /-- Largest adjacency eigenvalue
 $\sqrt{\frac{a + b + 3 + \sqrt{(a + b + 3)^2 - 4(a + 1)(b + 1)}}{2}}$ of `treeT3 a b`. -/
+@[nolint defsWithUnderscore]
 noncomputable def treeT3AdjPosRoot1 (a b : ℕ) : ℝ :=
   Real.sqrt
     (((a + b + 3 : ℝ) + Real.sqrt ((a + b + 3 : ℝ) ^ 2 - 4 * (a + 1 : ℝ) * (b + 1 : ℝ))) / 2)
@@ -204,11 +205,12 @@ theorem treeT3AdjPosRoot1_def (a b : ℕ) :
     treeT3AdjPosRoot1 a b =
       Real.sqrt
         (((a + b + 3 : ℝ) +
-            Real.sqrt ((a + b + 3 : ℝ) ^ 2 - 4 * (a + 1 : ℝ) * (b + 1 : ℝ))) / 2) :=
+            Real.sqrt ((a + b + 3 : ℝ) ^ 2 - 4 * (a + 1 : ℝ) * (b + 1 : ℝ))) / 2) := by
   rfl
 
 /-- Second largest adjacency eigenvalue
 $\sqrt{\frac{a + b + 3 - \sqrt{(a + b + 3)^2 - 4(a + 1)(b + 1)}}{2}}$ of `treeT3 a b`. -/
+@[nolint defsWithUnderscore]
 noncomputable def treeT3AdjPosRoot2 (a b : ℕ) : ℝ :=
   Real.sqrt
     (((a + b + 3 : ℝ) - Real.sqrt ((a + b + 3 : ℝ) ^ 2 - 4 * (a + 1 : ℝ) * (b + 1 : ℝ))) / 2)
@@ -218,7 +220,7 @@ theorem treeT3AdjPosRoot2_def (a b : ℕ) :
     treeT3AdjPosRoot2 a b =
       Real.sqrt
         (((a + b + 3 : ℝ) -
-            Real.sqrt ((a + b + 3 : ℝ) ^ 2 - 4 * (a + 1 : ℝ) * (b + 1 : ℝ))) / 2) :=
+            Real.sqrt ((a + b + 3 : ℝ) ^ 2 - 4 * (a + 1 : ℝ) * (b + 1 : ℝ))) / 2) := by
   rfl
 
 private lemma treeT3Adj_disc_pos (a b : ℕ) :

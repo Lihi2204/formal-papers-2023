@@ -1,20 +1,25 @@
-
 module
 
 /- Source paper attribution (adapted work):
-   Adapted from Dmitry A. Pasechnyuk et al. (https://arxiv.org/abs/2307.00321); copyright (c)
-   2023 the author(s), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
-   without warranties. Modifications: formalized in Lean 4; no endorsement implied. See
-   README.md.
+   Adapted (AI-generated Lean 4 formalization) from: Dmitry A. Pasechnyuk, Michael Persiianov,
+   Pavel Dvurechensky, Alexander Gasnikov, "Algorithms for Euclidean-regularised Optimal
+   Transport", arXiv:2307.00321 (v1), https://arxiv.org/abs/2307.00321. Original paper copyright
+   (c) 2023 the author(s), licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
+   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
+   statements and proofs translated and formalized in Lean 4; no endorsement by the original
+   authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2307_00321.Common
+public import Mathlib.Basic.Real.Basic
+
+import Papers.arxiv_2307_00321.Common
 
 /-!
 # Order-Statistic Breakpoint Root Solver and Verified Linear-Time Arithmetic Complexity
 
-Provides the algebraic 1D breakpoint solver underlying `\eqref{eq:altern}` in Section 3.2 of
-Pasechnyuk–Persiianov–Dvurechensky–Gasnikov (`arXiv:2307.00321`), together with an explicitly
+Provides the algebraic 1D breakpoint solver underlying Equation (6) in Section 3.2 of
+Pasechnyuk–Persiianov–Dvurechensky–Gasnikov (`arXiv:2307.00321v1`), together with an explicitly
 operation-counted linear-time median-of-medians (BFPRT) breakpoint algorithm (`fastOrderStatRoot`)
 proved identical to `orderStatRoot` and requiring at most `O(m)` elementary `+`, `-`, `*`, `≤`
 operations and at most `1` division `/` (no built-in transcendental or sorting primitives).
@@ -33,7 +38,7 @@ operations and at most `1` division `/` (no built-in transcendental or sorting p
 
 ## Source correspondence
 
-* Section 3.2 (`\eqref{conds}`, `\eqref{eq:altern}`, Proposition 1):
+* Section 3.2 (Equations (4)–(6), Proposition 1):
   `hingeSum`, `orderStatIdx`, `orderStatRoot`, `hingeSum_orderStatRoot`, `fastOrderStatRoot`,
   `fastOrderStatRoot_val_eq`, `cost_fastOrderStatRoot`.
 
@@ -43,11 +48,8 @@ None in this module.
 -/
 
 public section
-
 noncomputable section
-
 open scoped BigOperators
-
 namespace Papers.arxiv_2307_00321
 
 /-! ### Explicit arithmetic operation counter monad -/
@@ -246,12 +248,12 @@ theorem cost_opInsertSort (xs : List ℝ) :
 
 end InsertSort
 
-/-! ### Piecewise-linear hinge sum and order-statistic root `\eqref{eq:altern}` -/
+/-! ### Piecewise-linear hinge sum and order-statistic root (Equation (6)) -/
 
 section Breakpoint
 
 /-- Piecewise-linear breakpoint objective `S(t; xs) = ∑ x ∈ xs, max 0 (t - x)`.
-For `xs = [C i j + μ j]`, `hingeSum xs (-λ) = f_i(λ)` in `\eqref{conds}`. -/
+For `xs = [C i j + μ j]`, `hingeSum xs (-λ) = f_i(λ)` in Equation (4). -/
 def hingeSum (xs : List ℝ) (t : ℝ) : ℝ :=
   (xs.map fun x ↦ max 0 (t - x)).sum
 
@@ -369,7 +371,7 @@ def orderStatIdx (xs : List ℝ) (T : ℝ) : ℕ :=
   let s := (opInsertSort xs).val
   ((Finset.Icc 1 s.length).filter (fun r ↦ hingeSum s (s.getD (r - 1) 0) ≤ T)).sup id
 
-/-- Closed-form order-statistic solution `\eqref{eq:altern}`:
+/-- Closed-form order-statistic solution (Equation (6), `main.tex:174-179`):
 `λ = -(T + ∑_{j=1}^l x_{(j)}) / l`. -/
 def orderStatRoot (xs : List ℝ) (T : ℝ) : ℝ :=
   let s := (opInsertSort xs).val
@@ -1188,7 +1190,7 @@ def fastBreakpointRec (T : ℝ) (accCnt : ℕ) (accSum : ℝ) (rem : List ℝ) :
           opNeg r
 termination_by rem.length
 
-/-- Linear-time counted breakpoint root solver matching `orderStatRoot` for `\eqref{eq:altern}`. -/
+/-- Linear-time counted breakpoint root solver matching `orderStatRoot` for Equation (6). -/
 def fastOrderStatRoot (xs : List ℝ) (T : ℝ) : OpVal ℝ :=
   if xs = [] then pure 0 else fastBreakpointRec T 0 0 xs
 

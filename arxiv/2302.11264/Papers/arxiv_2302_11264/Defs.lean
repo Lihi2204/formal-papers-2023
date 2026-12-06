@@ -75,7 +75,7 @@ Bodo Manthey and Jesse van Rhijn, *"Approximation Ineffectiveness of a Tour-Unta
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2302_11264
 
@@ -86,7 +86,7 @@ section TourLengths
 /-- A cyclic permutation `σ : Equiv.Perm (Fin n)` is a local optimum of the X-opt tour-untangling
 heuristic on `x : Fin n → EuclideanSpace ℝ (Fin 2)` if `x` is injective and every pair of
 distinct tour edges is noncrossing. -/
-def isXOptLocalOptimum {n : ℕ} (x : Fin n → EuclideanSpace ℝ (Fin 2))
+@[expose] def isXOptLocalOptimum {n : ℕ} (x : Fin n → EuclideanSpace ℝ (Fin 2))
     (σ : Equiv.Perm (Fin n)) : Prop :=
   EuclideanGeometry.IsNoncrossingTour x σ
 
@@ -106,7 +106,7 @@ theorem isXOptLocalOptimum_iff {n : ℕ} {x : Fin n → EuclideanSpace ℝ (Fin 
 /-- The worst (supremum) Euclidean length among all X-opt local optima (noncrossing Hamiltonian
 tours) on `x : Fin n → EuclideanSpace ℝ (Fin 2)` (defaulting to `0` when no noncrossing tour
 exists). -/
-noncomputable def worstXOptLength {n : ℕ} (x : Fin n → EuclideanSpace ℝ (Fin 2)) : ℝ :=
+@[expose] noncomputable def worstXOptLength {n : ℕ} (x : Fin n → EuclideanSpace ℝ (Fin 2)) : ℝ :=
   EuclideanGeometry.worstNoncrossingTourLength x
 
 /-- Definitional unfolding of `worstXOptLength`. -/
@@ -135,7 +135,7 @@ theorem worstXOptLength_le_mul_sqrt_two {n : ℕ}
 
 /-- The minimum Euclidean length of a closed Hamiltonian tour through
 `x : Fin n → EuclideanSpace ℝ (Fin 2)`. -/
-noncomputable def optimalTourLength {n : ℕ} (x : Fin n → EuclideanSpace ℝ (Fin 2)) : ℝ :=
+@[expose] noncomputable def optimalTourLength {n : ℕ} (x : Fin n → EuclideanSpace ℝ (Fin 2)) : ℝ :=
   ProbabilityTheory.euclideanTourLength x
 
 /-- Definitional unfolding of `optimalTourLength`. -/
@@ -187,7 +187,7 @@ section ApproxRatio
 
 /-- The worst-case X-opt approximation ratio `worstXOptLength x / optimalTourLength x` on
 `x : Fin n → EuclideanSpace ℝ (Fin 2)`. -/
-noncomputable def xOptApproxRatio {n : ℕ} (x : Fin n → EuclideanSpace ℝ (Fin 2)) : ℝ :=
+@[expose] noncomputable def xOptApproxRatio {n : ℕ} (x : Fin n → EuclideanSpace ℝ (Fin 2)) : ℝ :=
   worstXOptLength x / optimalTourLength x
 
 /-- Definitional unfolding of `xOptApproxRatio`. -/
@@ -255,7 +255,7 @@ theorem infDist_rectClosestIndex_le {n : ℕ} (hn : 0 < n)
 
 /-- A point in the configuration `x` minimizing Euclidean distance to boundary edge `e` of an
 axis-aligned rectangle `R`. -/
-noncomputable def rectClosestPoint {n : ℕ} (hn : 0 < n)
+@[expose] noncomputable def rectClosestPoint {n : ℕ} (hn : 0 < n)
     (R : EuclideanGeometry.PlanarBox) (x : Fin n → EuclideanSpace ℝ (Fin 2))
     (e : EuclideanGeometry.RectEdge) : EuclideanSpace ℝ (Fin 2) :=
   x (rectClosestIndex hn R x e)
@@ -285,7 +285,7 @@ theorem infDist_rectClosestPoint_le {n : ℕ} (hn : 0 < n)
 /-- A planar point configuration `x : Fin n → EuclideanSpace ℝ (Fin 2)` is *nice* for an
 axis-aligned rectangle `R` if each boundary edge of `R` has a unique closest point in `x` and
 these four closest points are pairwise distinct. -/
-def isNiceForRect {n : ℕ} (R : EuclideanGeometry.PlanarBox)
+@[expose] def isNiceForRect {n : ℕ} (R : EuclideanGeometry.PlanarBox)
     (x : Fin n → EuclideanSpace ℝ (Fin 2)) : Prop :=
   R.IsNice x
 

@@ -105,8 +105,7 @@ def spiderProj (c : SpiderConfiguration A B C a₁ b₁ a₂ b₂ a₃ b₃) : P
 
 /-- Definitional unfolding of `spiderProj`. -/
 theorem spiderProj_def (c : SpiderConfiguration A B C a₁ b₁ a₂ b₂ a₃ b₃) :
-    spiderProj c = c.X := by
-  rfl
+    spiderProj c = c.X := by rfl
 
 /-- Canonical ambient embedding $(X, P, Q, R) \in (\mathbb{R}^2)^4$. -/
 def SpiderConfiguration.toProd (c : SpiderConfiguration A B C a₁ b₁ a₂ b₂ a₃ b₃) :
@@ -115,8 +114,7 @@ def SpiderConfiguration.toProd (c : SpiderConfiguration A B C a₁ b₁ a₂ b�
 
 /-- Definitional unfolding of `SpiderConfiguration.toProd`. -/
 theorem SpiderConfiguration.toProd_def (c : SpiderConfiguration A B C a₁ b₁ a₂ b₂ a₃ b₃) :
-    c.toProd = (c.X, c.P, c.Q, c.R) := by
-  rfl
+    c.toProd = (c.X, c.P, c.Q, c.R) := by rfl
 
 /-- `SpiderConfiguration.toProd` is injective. -/
 theorem SpiderConfiguration.toProd_injective :
@@ -278,28 +276,23 @@ def rotateConfig (c : SpiderConfiguration A B C a₁ b₁ a₂ b₂ a₃ b₃) :
 
 @[simp]
 theorem rotateConfig_X (c : SpiderConfiguration A B C a₁ b₁ a₂ b₂ a₃ b₃) :
-    (rotateConfig c).X = c.X := by
-  rfl
+    (rotateConfig c).X = c.X := by rfl
 
 @[simp]
 theorem rotateConfig_P (c : SpiderConfiguration A B C a₁ b₁ a₂ b₂ a₃ b₃) :
-    (rotateConfig c).P = c.Q := by
-  rfl
+    (rotateConfig c).P = c.Q := by rfl
 
 @[simp]
 theorem rotateConfig_Q (c : SpiderConfiguration A B C a₁ b₁ a₂ b₂ a₃ b₃) :
-    (rotateConfig c).Q = c.R := by
-  rfl
+    (rotateConfig c).Q = c.R := by rfl
 
 @[simp]
 theorem rotateConfig_R (c : SpiderConfiguration A B C a₁ b₁ a₂ b₂ a₃ b₃) :
-    (rotateConfig c).R = c.P := by
-  rfl
+    (rotateConfig c).R = c.P := by rfl
 
 @[simp]
 theorem spiderProj_rotateConfig (c : SpiderConfiguration A B C a₁ b₁ a₂ b₂ a₃ b₃) :
-    spiderProj (rotateConfig c) = spiderProj c := by
-  rfl
+    spiderProj (rotateConfig c) = spiderProj c := by rfl
 
 /-- Continuity of `rotateConfig`. -/
 @[fun_prop]
@@ -323,13 +316,11 @@ def rotateHomeomorph :
 
 @[simp]
 theorem rotateHomeomorph_apply (c : SpiderConfiguration A B C a₁ b₁ a₂ b₂ a₃ b₃) :
-    rotateHomeomorph c = rotateConfig c := by
-  rfl
+    rotateHomeomorph c = rotateConfig c := by rfl
 
 @[simp]
 theorem rotateHomeomorph_symm_apply (c : SpiderConfiguration B C A a₂ b₂ a₃ b₃ a₁ b₁) :
-    rotateHomeomorph.symm c = rotateConfig (rotateConfig c) := by
-  rfl
+    rotateHomeomorph.symm c = rotateConfig (rotateConfig c) := by rfl
 
 end Topology
 

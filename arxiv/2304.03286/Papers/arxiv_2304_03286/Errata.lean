@@ -16,24 +16,30 @@ public import Papers.arxiv_2304_03286.Model
 public import Papers.arxiv_2304_03286.SensorChannel
 
 /-!
-# Source Discrepancy Counterexample for Unweighted Blind-Forager Fuel Balance
+# Source Discrepancy Counterexamples
 
-This module records a compiling counterexample on `canonicalForagerParams` showing that the
-unweighted prose fuel expression $s_0 + \epsilon \mathbb{E}_1[T]$ in Section III
-(`main.tex`, lines 352--360, omitting the Poisson encounter rate $2vr/\ell_{Re}^2$) does not solve
-$\mu V = s_0 + \epsilon V$ at the minimal viability $V(0) = \frac{s_0/\mu}{1 - v/v^\star}$
-(Eq. (10)).
-The rate-weighted identity $\mu V = s_0 + \epsilon (2vr/\ell_{Re}^2) V$ is proved in
-`Papers.arxiv_2304_03286.blindForager_fuel_balance_iff`.
+This module records compiling counterexamples for minor prose/formula typos in `main.tex`
+(`arXiv:2304.03286v2`):
+
+1. Section III (`main.tex`, lines 370--377, Eq. (11)): the unweighted prose fuel expression
+   $s_0 + \epsilon \mathbb{E}_1[T]$ (omitting the Poisson encounter rate $2vr/\ell_{Re}^2$)
+   does not solve $\mu V = s_0 + \epsilon V$ at $V(0) = \frac{s_0/\mu}{1 - v/v^\star}$.
+   The rate-weighted identity is proved in `blindForager_fuel_balance_iff`.
+2. Appendix B (`main.tex`, line 1295): the literal right-boundary reflection formula
+   $x \mapsto L - x$ for $x > L$ yields negative coordinates outside $[0, L]$, whereas the
+   reflected coordinate in $[0, L]$ is $2L - x$ (implemented in `reflectCoord`).
 
 ## Main declarations
 
 * `Papers.arxiv_2304_03286.blindForager_unweighted_fuel_balance_ne`: counterexample on
   `canonicalForagerParams` in the intermediate velocity regime `v⋆ < v < v^⋆`.
+* `Papers.arxiv_2304_03286.rightBoundary_literal_neg`: shows `L - x < 0` when `L < x`, while
+  `(reflectCoord L x n).1 ∈ Set.Icc 0 L` for `x ∈ Set.Ioc L (2 * L)`.
 
 ## Source correspondence
 
-* `main.tex`, Section III (lines 352--360, Eq. (10)); see also `README.md#formalization-notes`.
+* `main.tex`, Section III (lines 370--377, Eq. (11)) and Appendix B (line 1295); see also
+  `README.md#formalization-notes`.
 -/
 
 public section
@@ -77,5 +83,14 @@ theorem blindForager_unweighted_fuel_balance_ne :
     norm_num
   · rw [hV]
     simp
+
+/-- For `0 ≤ L` and `L < x ≤ 2 * L`, the literal Appendix B formula `L - x` lies strictly below
+`0` (outside `[0, L]`), whereas the reflected coordinate `(reflectCoord L x n).1 = 2 * L - x`
+lies in `[0, L]`. -/
+theorem rightBoundary_literal_neg {L x n : ℝ} (hL : 0 ≤ L) (hLx : L < x) (hx2L : x ≤ 2 * L) :
+    L - x < 0 ∧ (reflectCoord L x n).1 ∈ Set.Icc 0 L := by
+  refine ⟨by linarith, ?_⟩
+  rw [reflectCoord_of_gt hL hLx]
+  constructor <;> linarith
 
 end Papers.arxiv_2304_03286

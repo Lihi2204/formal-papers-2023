@@ -40,7 +40,7 @@ axioms.
 ## Source correspondence
 
 * `nncapsph2lay.tex` (`arXiv:2312.08244v1`):
-  `\label{sec:ubrdt}`, `\label{eq:ta37}`.
+  Section 2.1, Eq. (47).
 -/
 
 public section

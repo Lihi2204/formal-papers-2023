@@ -81,7 +81,8 @@ public section
 $\mathbb{E}\langle C \rangle = \frac{1}{\ln 2}\mathbb{E}\langle \ln(1 + \gamma)\rangle$
 of an instantaneous SNR random variable $\gamma$ under probability measure `P`
 (Section IV-D, `RISCOMMLsubmitted.tex:257`). -/
-@[expose] noncomputable def ergodicCapacity {Ω₀ : Type*} [MeasurableSpace Ω₀] (P : Measure Ω₀)
+@[expose, nolint defsWithUnderscore]
+noncomputable def ergodicCapacity {Ω₀ : Type*} [MeasurableSpace Ω₀] (P : Measure Ω₀)
     (γ : Ω₀ → ℝ) : ℝ :=
   (1 / Real.log 2) * ∫ ω, Real.log (1 + γ ω) ∂P
 
@@ -183,7 +184,8 @@ theorem ergodicCapacity_eq_jensen_iff {Ω₀ : Type*} [MeasurableSpace Ω₀] {P
 $\mu(1) = \mathbb{E}[\gamma]$:
 $\frac{1}{\ln 2}\left[\ln(1 + \mu(1)) - \frac{\mu(2) - \mu(1)^2}{2(1 + \mu(1))^2}\right]$
 (Section IV-D, Eq. (17), repairing $(1 + \mu(2))^2 \mapsto (1 + \mu(1))^2$). -/
-@[expose] noncomputable def ergodicCapacitySecondOrderApprox (μ₁ μ₂ : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def ergodicCapacitySecondOrderApprox (μ₁ μ₂ : ℝ) : ℝ :=
   (1 / Real.log 2) * (Real.log (1 + μ₁) - (μ₂ - μ₁ ^ 2) / (2 * (1 + μ₁) ^ 2))
 
 /-- Unfolding lemma for `ergodicCapacitySecondOrderApprox`. -/
@@ -457,7 +459,8 @@ $\frac{1}{\ln 2}\exp\!\left(\frac{1}{2\sigma_1^2}\right)
 E_1\!\left(\frac{1}{2\sigma_1^2}\right)$
 with rate $\lambda = 1/(2\sigma_1^2) = (N \rho \Omega_g \Omega_h)^{-1}$
 (Section IV-D, `RISCOMMLsubmitted.tex:267`). -/
-@[expose] noncomputable def rpsLargeNErgodicCapacity (N : ℕ) (ρ ΩH ΩG : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def rpsLargeNErgodicCapacity (N : ℕ) (ρ ΩH ΩG : ℝ) : ℝ :=
   (1 / Real.log 2) * Real.exp (rpsLargeNExpRate N ρ ΩH ΩG) *
     Real.expIntegralE1 (rpsLargeNExpRate N ρ ΩH ΩG)
 

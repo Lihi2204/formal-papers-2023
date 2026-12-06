@@ -12,6 +12,7 @@ module
    authors is implied. See README.md.
 -/
 
+public import Mathlib.Analysis.Normed.Lp.MeasurableSpace
 public import PaperLib.Analysis.Sobolev.ComplexW12.Basic
 public import PaperLib.Analysis.Sobolev.IntervalEmbedding
 public import Papers.arxiv_2304_12327.Errata
@@ -27,8 +28,9 @@ import TauCeti.Analysis.Sobolev.WeakDeriv.Lipschitz
 Formalizes the weak formulation of the dimensionless one-dimensional transdermal ethanol transport
 initial-boundary value problem on $(0, 1)$, its Gelfand triple $H^1(0, 1) \hookrightarrow L^2(0, 1)
 \hookrightarrow H^{-1}(0, 1)$, continuous Sobolev boundary trace operators at $\eta = 0$ and
-$\eta = 1$, verification of the parabolic form assumptions (**B1–B3**), joint non-vacuity on
-`ParamBox`, and the Section 7 discrepancy and sample statistics.
+$\eta = 1$, verification of the parabolic form assumptions (**B1–B3**) on compact subsets
+$Q \subseteq (0, \infty) \times (0, \infty)$ under any $L^p$ metric ($1 \le p \le \infty$), joint
+non-vacuity on `ParamBoxLp`, and the Section 7 discrepancy and sample statistics.
 
 ## Main declarations
 
@@ -43,18 +45,18 @@ $\eta = 1$, verification of the parabolic form assumptions (**B1–B3**), joint 
   `Papers.arxiv_2304_12327.transdermalInputOp`, `Papers.arxiv_2304_12327.transdermalOutputOp`,
   `Papers.arxiv_2304_12327.transdermalFormFamily`: weak-form sesquilinear form $a(\mathbf{q};
   \cdot, \cdot)$, boundary input operator $\mathbf{B}(\mathbf{q})$, boundary observation operator
-  $\mathbf{C}(\mathbf{q})$, and proof of (**B1–B3**).
-* `Papers.arxiv_2304_12327.transdermalParamBoxFamily`,
+  $\mathbf{C}(\mathbf{q})$, and proof of (**B1–B3**) for any $L^p$ metric on
+  $Q \subseteq (0, \infty) \times (0, \infty)$.
+* `Papers.arxiv_2304_12327.ParamBoxLp`, `Papers.arxiv_2304_12327.transdermalParamBoxFamily`,
   `Papers.arxiv_2304_12327.transdermal_joint_nonvacuity`,
   `Papers.arxiv_2304_12327.nodeSquaredDiscrepancy`, `Papers.arxiv_2304_12327.normDiscrepancyM`,
   `Papers.arxiv_2304_12327.normDiscrepancyN`, `Papers.arxiv_2304_12327.sampleMeanParam`,
   `Papers.arxiv_2304_12327.sampleCovMatrix`, `Papers.arxiv_2304_12327.sampleCorrelation`:
-  joint non-vacuity on `ParamBox` and Section 7.1–7.2 discrepancy and sample statistics.
+  joint non-vacuity on `ParamBoxLp` and Section 7.1–7.2 discrepancy and sample statistics.
 
 ## Source correspondence
 
-* Asserian, Luczak, and Rosen (2023), Section 1 (`\label{intro}`, `\ref{eq.1}`–`\ref{eq.5}`) and
-  Section 7.
+* Asserian, Luczak, and Rosen (2023), Section 1 (Eqs. (1)–(5)) and Section 7.
 
 ## Formalization Notes
 
@@ -140,15 +142,27 @@ theorem sobolevEval_def (ψ : TransdermalV) (t : Set.Icc (0 : ℝ) 1) :
 theorem sobolevEval_zero (t : Set.Icc (0 : ℝ) 1) : sobolevEval 0 t = 0 := by
   simp [sobolevEval]
 
+private lemma sobolev_re_add (ψ₁ ψ₂ : TransdermalV) :
+    (ψ₁ + ψ₂).re = ψ₁.re + ψ₂.re := TauCeti.W12Complex.re_add ψ₁ ψ₂
+
+private lemma sobolev_im_add (ψ₁ ψ₂ : TransdermalV) :
+    (ψ₁ + ψ₂).im = ψ₁.im + ψ₂.im := TauCeti.W12Complex.im_add ψ₁ ψ₂
+
+private lemma sobolev_re_smul (c : ℂ) (ψ : TransdermalV) :
+    (c • ψ).re = c.re • ψ.re - c.im • ψ.im := TauCeti.W12Complex.re_smul c ψ
+
+private lemma sobolev_im_smul (c : ℂ) (ψ : TransdermalV) :
+    (c • ψ).im = c.im • ψ.re + c.re • ψ.im := TauCeti.W12Complex.im_smul c ψ
+
 theorem sobolevEval_add (ψ₁ ψ₂ : TransdermalV) (t : Set.Icc (0 : ℝ) 1) :
     sobolevEval (ψ₁ + ψ₂) t = sobolevEval ψ₁ t + sobolevEval ψ₂ t := by
-  simp only [sobolevEval, TauCeti.W12Complex.re_add, TauCeti.W12Complex.im_add, map_add,
+  simp only [sobolevEval, sobolev_re_add, sobolev_im_add, map_add,
     ContinuousMap.add_apply, Complex.ofReal_add]
   ring
 
 theorem sobolevEval_smul (c : ℂ) (ψ : TransdermalV) (t : Set.Icc (0 : ℝ) 1) :
     sobolevEval (c • ψ) t = c * sobolevEval ψ t := by
-  simp only [sobolevEval, TauCeti.W12Complex.re_smul, TauCeti.W12Complex.im_smul, map_sub,
+  simp only [sobolevEval, sobolev_re_smul, sobolev_im_smul, map_sub,
     map_add, map_smul, ContinuousMap.sub_apply, ContinuousMap.add_apply,
     ContinuousMap.smul_apply, smul_eq_mul, Complex.ofReal_sub, Complex.ofReal_add,
     Complex.ofReal_mul]
@@ -314,14 +328,18 @@ private lemma transdermalGradPairing_smul_right (c : ℂ) (ψ₁ ψ₂ : Transde
     inner_sub_right, inner_add_right, inner_smul_right]
   apply Complex.ext <;> simp <;> ring
 
+private lemma gradIm_gradRe_inner_comm (ψ : TransdermalV) :
+    ⟪TauCeti.W12Complex.gradIm ψ, TauCeti.W12Complex.gradRe ψ⟫_ℝ =
+      ⟪TauCeti.W12Complex.gradRe ψ, TauCeti.W12Complex.gradIm ψ⟫_ℝ :=
+  real_inner_comm _ _
+
 /-- Self-pairing of `transdermalGradPairing` equals the sum of squared real and imaginary
 gradient norms. -/
 theorem transdermalGradPairing_self (ψ : TransdermalV) :
     transdermalGradPairing ψ ψ =
       ((‖TauCeti.W12Complex.gradRe ψ‖ ^ 2 + ‖TauCeti.W12Complex.gradIm ψ‖ ^ 2 : ℝ) : ℂ) := by
   simp only [transdermalGradPairing, real_inner_self_eq_norm_sq,
-    real_inner_comm (TauCeti.W12Complex.gradIm ψ) (TauCeti.W12Complex.gradRe ψ),
-    sub_self, Complex.ofReal_zero, mul_zero, add_zero]
+    gradIm_gradRe_inner_comm ψ, sub_self, Complex.ofReal_zero, mul_zero, add_zero]
 
 /-- Cauchy–Schwarz bound `‖transdermalGradPairing ψ₁ ψ₂‖ ≤ ‖ψ₁‖ * ‖ψ₂‖`. -/
 theorem norm_transdermalGradPairing_le (ψ₁ ψ₂ : TransdermalV) :
@@ -510,82 +528,110 @@ theorem re_transdermalForm_coercive {q : ℝ × ℝ} {q₁_min : ℝ} (hqmin : q
   have hval_nn : 0 ≤ ‖TauCeti.W12Complex.value ψ‖ ^ 2 := sq_nonneg _
   nlinarith [sq_nonneg ‖evalLeft ψ‖]
 
-/-- Lipschitz parameter continuity (**B3**) of `transdermalForm`. -/
-theorem norm_transdermalForm_sub_le (q₁ q₂ : ℝ × ℝ) (ψ₁ ψ₂ : TransdermalV) :
-    ‖transdermalForm q₁ ψ₁ ψ₂ - transdermalForm q₂ ψ₁ ψ₂‖ ≤
+/-- Lipschitz parameter continuity (**B3**) of `transdermalForm` under any $L^p$ metric on
+$\mathbb{R} \times \mathbb{R}$ ($1 \le p \le \infty$). -/
+theorem norm_transdermalForm_sub_le {p : ℝ≥0∞} [Fact (1 ≤ p)] (q₁ q₂ : WithLp p (ℝ × ℝ))
+    (ψ₁ ψ₂ : TransdermalV) :
+    ‖transdermalForm (WithLp.ofLp q₁) ψ₁ ψ₂ - transdermalForm (WithLp.ofLp q₂) ψ₁ ψ₂‖ ≤
       dist q₁ q₂ * ‖ψ₁‖ * ‖ψ₂‖ := by
-  have hdiff : transdermalForm q₁ ψ₁ ψ₂ - transdermalForm q₂ ψ₁ ψ₂ =
-      ((q₁.1 - q₂.1 : ℝ) : ℂ) * transdermalGradPairing ψ₁ ψ₂ := by
-    simp only [transdermalForm_apply, Complex.ofReal_sub]
+  have hdiff : transdermalForm (WithLp.ofLp q₁) ψ₁ ψ₂ -
+        transdermalForm (WithLp.ofLp q₂) ψ₁ ψ₂ =
+      ((q₁.fst - q₂.fst : ℝ) : ℂ) * transdermalGradPairing ψ₁ ψ₂ := by
+    simp only [transdermalForm_apply, Complex.ofReal_sub, WithLp.ofLp_fst]
     ring
-  rw [hdiff, norm_mul, Complex.norm_real, Real.norm_eq_abs, ← Real.dist_eq, Prod.dist_eq]
-  calc dist q₁.1 q₂.1 * ‖transdermalGradPairing ψ₁ ψ₂‖
-      ≤ max (dist q₁.1 q₂.1) (dist q₁.2 q₂.2) * (‖ψ₁‖ * ‖ψ₂‖) :=
-        mul_le_mul (le_max_left _ _) (norm_transdermalGradPairing_le ψ₁ ψ₂)
-          (norm_nonneg _) (le_max_of_le_left dist_nonneg)
-    _ = max (dist q₁.1 q₂.1) (dist q₁.2 q₂.2) * ‖ψ₁‖ * ‖ψ₂‖ := by ring
+  rw [hdiff, norm_mul, Complex.norm_real, Real.norm_eq_abs, ← Real.dist_eq]
+  calc dist q₁.fst q₂.fst * ‖transdermalGradPairing ψ₁ ψ₂‖
+      ≤ dist q₁ q₂ * (‖ψ₁‖ * ‖ψ₂‖) :=
+        mul_le_mul (WithLp.dist_fst_le q₁ q₂) (norm_transdermalGradPairing_le ψ₁ ψ₂)
+          (norm_nonneg _) dist_nonneg
+    _ = dist q₁ q₂ * ‖ψ₁‖ * ‖ψ₂‖ := by ring
 
 /-- Package the transdermal diffusion weak form $a(\mathbf{q}; \cdot, \cdot)$, boundary input
 $\mathbf{B}(\mathbf{q})$, and boundary observation $\mathbf{C}(\mathbf{q})$ on any nonempty
-compact subset $Q \subseteq (0, \infty) \times (0, \infty)$ into a `ParabolicFormFamily`. -/
-def transdermalFormFamily {Q : Set (ℝ × ℝ)} [CompactSpace Q]
-    (hQ_pos : Q ⊆ Set.Ioi (0 : ℝ) ×ˢ Set.Ioi (0 : ℝ)) (hQ_ne : Nonempty Q) :
+compact subset $Q \subseteq (0, \infty) \times (0, \infty)$ equipped with any $L^p$ metric
+($1 \le p \le \infty$) into a `ParabolicFormFamily`. -/
+def transdermalFormFamily {p : ℝ≥0∞} [Fact (1 ≤ p)] {Q : Set (WithLp p (ℝ × ℝ))} [CompactSpace Q]
+    (hQ_pos : ∀ q ∈ Q, 0 < q.fst ∧ 0 < q.snd) (hQ_ne : Nonempty Q) :
     ParabolicFormFamily Q TransdermalV TransdermalH transdermalGelfandTriple 1 :=
   have : Nonempty Q := hQ_ne
+  let f₁ : Q → ℝ := fun q ↦ q.1.fst
+  have hf₁ : Continuous f₁ :=
+    (WithLp.continuous_fst p ℝ ℝ).comp continuous_subtype_val
   let q_min : Q := Classical.choose
-    (isCompact_univ.exists_isMinOn Set.univ_nonempty
-      (continuous_fst.comp continuous_subtype_val).continuousOn)
-  let hq_min : IsMinOn (fun q : Q ↦ q.1.1) Set.univ q_min :=
+    (isCompact_univ.exists_isMinOn Set.univ_nonempty hf₁.continuousOn)
+  let hq_min : IsMinOn f₁ Set.univ q_min :=
     (Classical.choose_spec
-      (isCompact_univ.exists_isMinOn Set.univ_nonempty
-        (continuous_fst.comp continuous_subtype_val).continuousOn)).2
+      (isCompact_univ.exists_isMinOn Set.univ_nonempty hf₁.continuousOn)).2
   let q_max : Q := Classical.choose
-    (isCompact_univ.exists_isMaxOn Set.univ_nonempty
-      (continuous_fst.comp continuous_subtype_val).continuousOn)
-  let hq_max : IsMaxOn (fun q : Q ↦ q.1.1) Set.univ q_max :=
+    (isCompact_univ.exists_isMaxOn Set.univ_nonempty hf₁.continuousOn)
+  let hq_max : IsMaxOn f₁ Set.univ q_max :=
     (Classical.choose_spec
-      (isCompact_univ.exists_isMaxOn Set.univ_nonempty
-        (continuous_fst.comp continuous_subtype_val).continuousOn)).2
-  have hq_min_pos : 0 < q_min.1.1 := (hQ_pos q_min.2).1
-  have hq_max_pos : 0 < q_max.1.1 := (hQ_pos q_max.2).1
-  { form := fun q ↦ transdermalForm q.1
-    α₀ := q_max.1.1 + 4
+      (isCompact_univ.exists_isMaxOn Set.univ_nonempty hf₁.continuousOn)).2
+  have hq_min_pos : 0 < q_min.1.fst := (hQ_pos q_min.1 q_min.2).1
+  have hq_max_pos : 0 < q_max.1.fst := (hQ_pos q_max.1 q_max.2).1
+  { form := fun q ↦ transdermalForm (WithLp.ofLp q.1)
+    α₀ := q_max.1.fst + 4
     α₀_pos := by linarith
     bounded := fun q ψ₁ ψ₂ ↦
-      norm_transdermalForm_le (hQ_pos q.2).1.le (hq_max trivial) ψ₁ ψ₂
-    lambda₀ := min q_min.1.1 1
-    μ₀ := min q_min.1.1 1
+      norm_transdermalForm_le (hQ_pos q.1 q.2).1.le (hq_max trivial) ψ₁ ψ₂
+    lambda₀ := min q_min.1.fst 1
+    μ₀ := min q_min.1.fst 1
     μ₀_pos := lt_min hq_min_pos zero_lt_one
     coercive := fun q ψ ↦ re_transdermalForm_coercive (hq_min trivial) ψ
     continuous_param := fun q₁ q₂ ψ₁ ψ₂ ↦
       norm_transdermalForm_sub_le q₁.1 q₂.1 ψ₁ ψ₂
-    inputOp := fun q ↦ transdermalInputOp q.1
+    inputOp := fun q ↦ transdermalInputOp (WithLp.ofLp q.1)
     continuous_inputOp :=
-      (continuous_snd.comp continuous_subtype_val).smul continuous_const
-    outputOp := fun q ↦ transdermalOutputOp q.1
+      ((WithLp.continuous_snd p ℝ ℝ).comp continuous_subtype_val).smul continuous_const
+    outputOp := fun q ↦ transdermalOutputOp (WithLp.ofLp q.1)
     continuous_outputOp := continuous_const }
 
 end WeakForm
 
-/-! ### 4. Joint Non-Vacuity on `ParamBox` and Section 7 Discrepancy / Sample Statistics -/
+/-! ### 4. Joint Non-Vacuity on `ParamBoxLp` and Section 7 Discrepancy / Sample Statistics -/
 
 section NonVacuityAndStatistics
 
-/-- Instantiation of `transdermalFormFamily` on the concrete compact parameter box
-`ParamBox = [1/4, 2] × [1/4, 2]`. -/
-def transdermalParamBoxFamily :
-    ParabolicFormFamily ParamBox TransdermalV TransdermalH transdermalGelfandTriple 1 :=
-  transdermalFormFamily paramBox_subset_pos ⟨paramBoxPt₁⟩
+/-- The benchmark compact parameter box `[1/4, 2] × [1/4, 2]` viewed in `WithLp p (ℝ × ℝ)`
+under any $L^p$ metric ($1 \le p \le \infty$). -/
+abbrev ParamBoxLp (p : ℝ≥0∞) : Set (WithLp p (ℝ × ℝ)) :=
+  WithLp.equiv p (ℝ × ℝ) ⁻¹' ParamBox
 
-/-- Joint non-vacuity witness on `ParamBox`: positive coercivity and boundedness constants,
-together with a nonzero state $\psi \in H^1(0, 1; \mathbb{C})$ having strictly positive form
-energy $\mathrm{Re}\,a(\mathbf{q}; \psi, \psi) > 0$. -/
-theorem transdermal_joint_nonvacuity :
-    0 < transdermalParamBoxFamily.α₀ ∧
-      0 < transdermalParamBoxFamily.μ₀ ∧
-      ∃ ψ : TransdermalV, ψ ≠ 0 ∧ 0 < (transdermalParamBoxFamily.form paramBoxPt₁ ψ ψ).re := by
+/-- Compactness of `ParamBoxLp p` for every `p : ℝ≥0∞`. -/
+theorem isCompact_paramBoxLp (p : ℝ≥0∞) : IsCompact (ParamBoxLp p) :=
+  (WithLp.homeomorphProd p ℝ ℝ).isCompact_preimage.mpr isCompact_paramBox
+
+/-- `CompactSpace` witness for `ParamBoxLp p` for every `p : ℝ≥0∞`. -/
+theorem compactSpace_paramBoxLp (p : ℝ≥0∞) : CompactSpace (ParamBoxLp p) :=
+  isCompact_iff_compactSpace.mp (isCompact_paramBoxLp p)
+
+/-- Positivity of coordinates on `ParamBoxLp p`. -/
+theorem paramBoxLp_subset_pos (p : ℝ≥0∞) :
+    ∀ q ∈ ParamBoxLp p, 0 < q.fst ∧ 0 < q.snd := fun _ hq ↦
+  paramBox_subset_pos hq
+
+/-- Benchmark point `(1/2, 1/2)` in `ParamBoxLp p`. -/
+@[expose] def paramBoxLpPt₁ (p : ℝ≥0∞) : ParamBoxLp p :=
+  ⟨WithLp.toLp p paramBoxPt₁.1, paramBoxPt₁.2⟩
+
+/-- Instantiation of `transdermalFormFamily` on `ParamBoxLp p` for any `p` with `1 ≤ p`. -/
+def transdermalParamBoxFamily (p : ℝ≥0∞) [Fact (1 ≤ p)] :
+    ParabolicFormFamily (ParamBoxLp p) TransdermalV TransdermalH transdermalGelfandTriple 1 :=
+  @transdermalFormFamily p _ (ParamBoxLp p) (compactSpace_paramBoxLp p)
+    (paramBoxLp_subset_pos p) ⟨paramBoxLpPt₁ p⟩
+
+/-- Joint non-vacuity witness on `ParamBoxLp p` for every `p ≥ 1`: positive coercivity and
+boundedness constants, together with a nonzero state $\psi \in H^1(0, 1; \mathbb{C})$ having
+strictly positive form energy $\mathrm{Re}\,a(\mathbf{q}; \psi, \psi) > 0$. -/
+theorem transdermal_joint_nonvacuity (p : ℝ≥0∞) (hp : 1 ≤ p) :
+    let _ : Fact (1 ≤ p) := ⟨hp⟩
+    0 < (transdermalParamBoxFamily p).α₀ ∧
+      0 < (transdermalParamBoxFamily p).μ₀ ∧
+      ∃ ψ : TransdermalV, ψ ≠ 0 ∧
+        0 < ((transdermalParamBoxFamily p).form (paramBoxLpPt₁ p) ψ ψ).re := by
+  let _ : Fact (1 ≤ p) := ⟨hp⟩
   have : IsFiniteMeasure (volume.restrict (unitOpen : Set ℝ)) := ⟨by simp⟩
-  refine ⟨transdermalParamBoxFamily.α₀_pos, transdermalParamBoxFamily.μ₀_pos, ?_⟩
+  refine ⟨(transdermalParamBoxFamily p).α₀_pos, (transdermalParamBoxFamily p).μ₀_pos, ?_⟩
   let u₀ : TauCeti.W1p volume unitOpen 2 := TauCeti.W1p.const 1
   let ψ₀ : TransdermalV := TauCeti.W12Complex.mk u₀ 0
   have hrep : TauCeti.W1p.intervalRepresentativeL zero_lt_one u₀ =

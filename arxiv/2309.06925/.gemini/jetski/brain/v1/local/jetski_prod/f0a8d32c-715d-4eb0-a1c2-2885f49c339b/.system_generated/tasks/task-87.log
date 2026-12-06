@@ -1,0 +1,27 @@
+✔ [7886/7920] Built Papers.arxiv_2309_06925.Basic (3.3s)
+✔ [7888/7920] Built Papers.arxiv_2309_06925.PeriodSixWords (10s)
+✔ [7890/7920] Built Papers.arxiv_2309_06925.ThreeOneThreePeriod (10s)
+✔ [7892/7920] Built Papers.arxiv_2309_06925.TwoBarThreeBase (16s)
+✔ [7894/7920] Built Papers.arxiv_2309_06925.ZhaoLift (19s)
+✔ [7896/7920] Built Papers.arxiv_2309_06925.SingleEulerSum (20s)
+✔ [7898/7920] Built Papers.arxiv_2309_06925.BarTwoOneUnramified (11s)
+✔ [7900/7920] Built Papers.arxiv_2309_06925.ThreeOneThreeWords (6.9s)
+✔ [7902/7920] Built Papers.arxiv_2309_06925.BarTwoOneBase (12s)
+✔ [7904/7920] Built Papers.arxiv_2309_06925.BarTwoOneWords (8.9s)
+✔ [7906/7920] Built Papers.arxiv_2309_06925.ThreeOneThreeDeriv (15s)
+✔ [7908/7920] Built Papers.arxiv_2309_06925.TwoBarThree (27s)
+✔ [7910/7920] Built Papers.arxiv_2309_06925.ThreeOneThreeDerivModFive (20s)
+✔ [7912/7920] Built Papers.arxiv_2309_06925.BarTwoOneDeriv (16s)
+✔ [7914/7920] Built Papers.arxiv_2309_06925.BarTwoOne (12s)
+✔ [7916/7920] Built Papers.arxiv_2309_06925.ThreeOneThree (19s)
+✖ [7918/7920] Building Papers.arxiv_2309_06925.OneBarTwoOne (5.8s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2309_06925/OneBarTwoOne.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2309_06925/OneBarTwoOne.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2309_06925/OneBarTwoOne.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2309_06925/OneBarTwoOne.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2309_06925/OneBarTwoOne.setup.json --json
+error: Papers/arxiv_2309_06925/OneBarTwoOne.lean:545:22: Invalid field `isAlternatingParity`: The environment does not contain `MultipleZeta.SignedIndex.isAlternatingParity`, so it is not possible to project the field `isAlternatingParity` from an expression
+  x
+of type `SignedIndex`
+error: Papers/arxiv_2309_06925/OneBarTwoOne.lean:546:24: Invalid field `isAlternatingParity`: The environment does not contain `MultipleZeta.SignedIndex.isAlternatingParity`, so it is not possible to project the field `isAlternatingParity` from an expression
+  y
+of type `SignedIndex`
+Some required targets logged failures:
+- Papers.arxiv_2309_06925.OneBarTwoOne
+error: build failed

@@ -57,7 +57,7 @@ concave envelope achievability (`Remark 2`) for `arXiv:2301.11754v1`.
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -118,12 +118,14 @@ private lemma entropy2_sum_mix [Fintype U] [Fintype V] {a b : ℝ≥0} (hab : a 
 
 /-- Disjoint-union convex mixture of full-data mechanisms `W₁ : X × Y → PMF U` and
 `W₂ : X × Y → PMF V`. -/
+@[nolint defsWithUnderscore]
 def fullChannelMix (a b : ℝ≥0) (hab : a + b = 1) (W₁ : X × Y → PMF U) (W₂ : X × Y → PMF V) :
     X × Y → PMF (U ⊕ V) :=
   fun z ↦ ((W₁ z).map Sum.inl).mix hab ((W₂ z).map Sum.inr)
 
 /-- Disjoint-union convex mixture of public-data mechanisms `W₁ : Y → PMF U` and
 `W₂ : Y → PMF V`. -/
+@[nolint defsWithUnderscore]
 def publicChannelMix (a b : ℝ≥0) (hab : a + b = 1) (W₁ : Y → PMF U) (W₂ : Y → PMF V) :
     Y → PMF (U ⊕ V) :=
   fun y ↦ ((W₁ y).map Sum.inl).mix hab ((W₂ y).map Sum.inr)
@@ -277,14 +279,24 @@ lemma mutualInfo2_fullYU_mix [Finite X] [Fintype Y] [Fintype U] [Fintype V]
     fullYU_eq_fullXU_swap pXY W₁, fullYU_eq_fullXU_swap pXY W₂]
   exact mutualInfo2_fullXU_mix (pXY.map Prod.swap) hab (fun z ↦ W₁ z.swap) (fun z ↦ W₂ z.swap)
 
+private lemma publicToFull_publicChannelMix {X Y U V : Type*}
+    (a b : ℝ≥0) (hab : a + b = 1) (W₁ : Y → PMF U) (W₂ : Y → PMF V) :
+    publicToFull (X := X) (publicChannelMix a b hab W₁ W₂) =
+      fullChannelMix a b hab (publicToFull W₁) (publicToFull W₂) := by
+  funext ⟨x, y⟩
+  rw [publicToFull_apply]
+  dsimp only [publicChannelMix, fullChannelMix]
+  rw [publicToFull_apply, publicToFull_apply]
+
 /-- Privacy leakage of a disjoint-union mixture of public-data mechanisms is $a I(X; U_1) +
 b I(X; U_2)$. -/
 lemma mutualInfo2_publicXU_mix [Fintype X] [Finite Y] [Fintype U] [Fintype V]
     (pXY : PMF (X × Y)) {a b : ℝ≥0} (hab : a + b = 1)
     (W₁ : Y → PMF U) (W₂ : Y → PMF V) :
     mutualInfo2 (publicXU pXY (publicChannelMix a b hab W₁ W₂)) =
-      (a : ℝ) * mutualInfo2 (publicXU pXY W₁) + (b : ℝ) * mutualInfo2 (publicXU pXY W₂) :=
-  mutualInfo2_fullXU_mix pXY hab (publicToFull W₁) (publicToFull W₂)
+      (a : ℝ) * mutualInfo2 (publicXU pXY W₁) + (b : ℝ) * mutualInfo2 (publicXU pXY W₂) := by
+  rw [publicXU_def, publicXU_def, publicXU_def, publicToFull_publicChannelMix]
+  exact mutualInfo2_fullXU_mix pXY hab (publicToFull W₁) (publicToFull W₂)
 
 /-- Utility of a disjoint-union mixture of public-data mechanisms is $a I(Y; U_1) +
 b I(Y; U_2)$. -/
@@ -292,8 +304,9 @@ lemma mutualInfo2_publicYU_mix [Finite X] [Fintype Y] [Fintype U] [Fintype V]
     (pXY : PMF (X × Y)) {a b : ℝ≥0} (hab : a + b = 1)
     (W₁ : Y → PMF U) (W₂ : Y → PMF V) :
     mutualInfo2 (publicYU pXY (publicChannelMix a b hab W₁ W₂)) =
-      (a : ℝ) * mutualInfo2 (publicYU pXY W₁) + (b : ℝ) * mutualInfo2 (publicYU pXY W₂) :=
-  mutualInfo2_fullYU_mix pXY hab (publicToFull W₁) (publicToFull W₂)
+      (a : ℝ) * mutualInfo2 (publicYU pXY W₁) + (b : ℝ) * mutualInfo2 (publicYU pXY W₂) := by
+  rw [publicYU_def, publicYU_def, publicYU_def, publicToFull_publicChannelMix]
+  exact mutualInfo2_fullYU_mix pXY hab (publicToFull W₁) (publicToFull W₂)
 
 private lemma concaveOn_Ici_of_nnreal (f : ℝ → ℝ)
     (hf : ∀ {a b : ℝ≥0}, a + b = 1 → ∀ {ε₁ ε₂ : ℝ}, 0 ≤ ε₁ → 0 ≤ ε₂ →
@@ -491,15 +504,10 @@ theorem fullTradeoff_maximizer_eq [Fintype X] [Fintype Y] [Fintype U]
   have hW_id := mutualInfo2_id_public pXY
   let W' := fullChannelMix a b hab W (publicToFull W_id)
   have hX' : mutualInfo2 (fullXU pXY W') = ε := by
-    rw [mutualInfo2_fullXU_mix]
-    change (a : ℝ) * mutualInfo2 (fullXU pXY W) + (b : ℝ) * mutualInfo2 (publicXU pXY W_id) = ε
-    rw [hW_id.1]
+    rw [mutualInfo2_fullXU_mix, ← publicXU_def, hW_id.1]
     exact hX_eq
   have hY'_gt : fullTradeoff pXY ε < mutualInfo2 (fullYU pXY W') := by
-    rw [mutualInfo2_fullYU_mix]
-    change fullTradeoff pXY ε <
-      (a : ℝ) * mutualInfo2 (fullYU pXY W) + (b : ℝ) * mutualInfo2 (publicYU pXY W_id)
-    rw [hW_id.2, ← hW_eq]
+    rw [mutualInfo2_fullYU_mix, ← publicYU_def, hW_id.2, ← hW_eq]
     exact hY_gt
   exact hY'_gt.not_ge (le_fullTradeoff hX'.le)
 
@@ -512,8 +520,10 @@ theorem publicTradeoff_maximizer_eq [Fintype X] [Fintype Y] [Fintype U]
     mutualInfo2 (publicXU pXY W) = ε := by
   by_contra hne
   have hlt : mutualInfo2 (publicXU pXY W) < ε := lt_of_le_of_ne hW_le hne
-  have hY_lt : mutualInfo2 (publicYU pXY W) < entropy2 (jointSnd pXY) :=
-    mutualInfo2_lt_entropy_of_mutualInfo2_lt (hlt.trans_le hε1)
+  have hY_lt : mutualInfo2 (publicYU pXY W) < entropy2 (jointSnd pXY) := by
+    rw [publicYU_def]
+    rw [publicXU_def] at hlt
+    exact mutualInfo2_lt_entropy_of_mutualInfo2_lt (hlt.trans_le hε1)
   obtain ⟨a, b, hab, hX_eq, hY_gt⟩ := exists_nnreal_mix_of_lt_le hlt hε1 hY_lt
   let W_id : Y → PMF Y := fun y ↦ PMF.pure y
   have hW_id := mutualInfo2_id_public pXY
@@ -539,15 +549,10 @@ theorem strictMonoOn_fullTradeoff [Fintype X] [Fintype Y] (pXY : PMF (X × Y)) :
   have hW_id := mutualInfo2_id_public pXY
   let W' := fullChannelMix a b hab W₁ (publicToFull W_id)
   have hX' : mutualInfo2 (fullXU pXY W') = ε₂ := by
-    rw [mutualInfo2_fullXU_mix]
-    change (a : ℝ) * mutualInfo2 (fullXU pXY W₁) + (b : ℝ) * mutualInfo2 (publicXU pXY W_id) = ε₂
-    rw [hW_id.1]
+    rw [mutualInfo2_fullXU_mix, ← publicXU_def, hW_id.1]
     exact hX_eq
   have hY'_gt : fullTradeoff pXY ε₁ < mutualInfo2 (fullYU pXY W') := by
-    rw [mutualInfo2_fullYU_mix]
-    change fullTradeoff pXY ε₁ <
-      (a : ℝ) * mutualInfo2 (fullYU pXY W₁) + (b : ℝ) * mutualInfo2 (publicYU pXY W_id)
-    rw [hW_id.2, ← hY₁]
+    rw [mutualInfo2_fullYU_mix, ← publicYU_def, hW_id.2, ← hY₁]
     exact hY_gt
   exact hY'_gt.trans_le (le_fullTradeoff hX'.le)
 
@@ -556,8 +561,10 @@ theorem strictMonoOn_publicTradeoff [Fintype X] [Fintype Y] (pXY : PMF (X × Y))
     StrictMonoOn (publicTradeoff pXY) (Set.Icc 0 (mutualInfo2 pXY)) := by
   intro ε₁ hε₁ ε₂ hε₂ hlt
   obtain ⟨W₁, hX₁, hY₁⟩ := exists_publicTradeoff_maximizer pXY hε₁.1
-  have hY₁_lt : mutualInfo2 (publicYU pXY W₁) < entropy2 (jointSnd pXY) :=
-    mutualInfo2_lt_entropy_of_mutualInfo2_lt (hX₁.trans_lt (hlt.trans_le hε₂.2))
+  have hY₁_lt : mutualInfo2 (publicYU pXY W₁) < entropy2 (jointSnd pXY) := by
+    rw [publicYU_def]
+    rw [publicXU_def] at hX₁
+    exact mutualInfo2_lt_entropy_of_mutualInfo2_lt (hX₁.trans_lt (hlt.trans_le hε₂.2))
   obtain ⟨a, b, hab, hX_eq, hY_gt⟩ :=
     exists_nnreal_mix_of_lt_le (hX₁.trans_lt hlt) hε₂.2 hY₁_lt
   let W_id : Y → PMF Y := fun y ↦ PMF.pure y
@@ -575,8 +582,11 @@ theorem strictMonoOn_publicTradeoff [Fintype X] [Fintype Y] (pXY : PMF (X × Y))
 @[simp] lemma fullTradeoff_mutualInfo2 [Fintype X] [Fintype Y] (pXY : PMF (X × Y)) :
     fullTradeoff pXY (mutualInfo2 pXY) = entropy2 (jointSnd pXY) := by
   have hW_id := mutualInfo2_id_public pXY
-  exact le_antisymm (fullTradeoff_le_entropy pXY _)
-    (hW_id.2 ▸ le_fullTradeoff hW_id.1.le)
+  refine le_antisymm (fullTradeoff_le_entropy pXY _) ?_
+  rw [← hW_id.2, publicYU_def]
+  refine le_fullTradeoff ?_
+  rw [← publicXU_def]
+  exact hW_id.1.le
 
 /-- Right-endpoint value $g_{I(X; Y)}(X, Y) = H(Y)$. -/
 @[simp] lemma publicTradeoff_mutualInfo2 [Fintype X] [Fintype Y] (pXY : PMF (X × Y)) :
@@ -725,12 +735,14 @@ theorem line_le_publicTradeoff [Fintype X] [Fintype Y] (pXY : PMF (X × Y))
 
 /-- Backward-model feasible polytope for full-data perfect privacy: joint PMFs on `X × Y`
 preserving the prior marginal $p_X$. -/
+@[expose, nolint defsWithUnderscore]
 def fullPerfectPrivacyPolytope (pXY : PMF (X × Y)) : Set (PMF (X × Y)) :=
   { q : PMF (X × Y) | jointFst q = jointFst pXY }
 
 /-- Backward-model feasible polytope $\mathbb{S}_{X, Y}$ for public-data perfect privacy: PMFs
 $q \in \Delta(\mathcal{Y})$ supported in $\mathrm{supp}(Y)$ with
 $\sum_{y : p_Y(y) > 0} p_{X \mid Y}(x \mid y) q(y) = p_X(x)$ for all $x \in \mathcal{X}$. -/
+@[expose, nolint defsWithUnderscore]
 def publicPerfectPrivacyPolytope [Fintype Y] (pXY : PMF (X × Y)) : Set (PMF Y) :=
   { q : PMF Y | (∀ y : Y, jointSnd pXY y = 0 → q y = 0) ∧
     ∀ x : X, (∑ y : Y, if hy : jointSnd pXY y ≠ 0 then
@@ -1075,11 +1087,13 @@ section EnvelopeAchievability
 variable {X Y U : Type*}
 
 /-- Achievability predicate on the U-P plane under full data observation. -/
+@[nolint defsWithUnderscore]
 def IsFullAchievable [Fintype X] [Fintype Y] (pXY : PMF (X × Y)) (P : ℝ × ℝ) : Prop :=
   ∃ W : X × Y → PMF (Fin (Fintype.card (X × Y) + 3)),
     mutualInfo2 (fullXU pXY W) = P.1 ∧ mutualInfo2 (fullYU pXY W) = P.2
 
 /-- Achievability predicate on the U-P plane under public data observation. -/
+@[nolint defsWithUnderscore]
 def IsPublicAchievable [Fintype X] [Fintype Y] (pXY : PMF (X × Y)) (P : ℝ × ℝ) : Prop :=
   ∃ W : Y → PMF (Fin (Fintype.card Y + 3)),
     mutualInfo2 (publicXU pXY W) = P.1 ∧ mutualInfo2 (publicYU pXY W) = P.2
@@ -1125,8 +1139,8 @@ lemma rightmost_isPublicAchievable [Fintype X] [Fintype Y] (pXY : PMF (X × Y)) 
 lemma rightmost_isFullAchievable [Fintype X] [Fintype Y] (pXY : PMF (X × Y)) :
     IsFullAchievable pXY (mutualInfo2 pXY, entropy2 (jointSnd pXY)) := by
   rcases mutualInfo2_id_public pXY with ⟨hW1, hW2⟩
-  rw [← hW1, ← hW2]
-  exact isFullAchievable_of_channel pXY (publicToFull (fun y : Y ↦ PMF.pure y))
+  have h := isFullAchievable_of_channel pXY (publicToFull (fun y : Y ↦ PMF.pure y))
+  rwa [← publicXU_def, ← publicYU_def, hW1, hW2] at h
 
 private lemma convex_of_nnreal (S : Set (ℝ × ℝ))
     (hS : ∀ {a b : ℝ≥0}, a + b = 1 → ∀ {P₁ P₂ : ℝ × ℝ}, P₁ ∈ S → P₂ ∈ S →

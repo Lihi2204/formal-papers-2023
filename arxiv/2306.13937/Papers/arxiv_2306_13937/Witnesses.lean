@@ -12,11 +12,13 @@ module
 -/
 
 public import CslibFrontier.DataStructure.BPlusTree.Basic
-public import Papers.arxiv_2306_13937.BPlusTreeJoin
+import Papers.arxiv_2306_13937.BPlusTreeJoin
+public import Papers.arxiv_2306_13937.BPlusTreeMeta
 public import Papers.arxiv_2306_13937.BPlusTreeSplit
 public import Papers.arxiv_2306_13937.Defs
 public import Papers.arxiv_2306_13937.DiskEncoding
 public import Papers.arxiv_2306_13937.Operations
+public import Papers.arxiv_2306_13937.OperationsUniform
 
 import Mathlib.Tactic.Linarith
 
@@ -82,10 +84,10 @@ theorem fig2Graph_hasContact_iff (c : Contact (Fin 3)) :
       c = ⟨0, 1, 1⟩ ∨ c = ⟨0, 2, 3⟩ ∨ c = ⟨2, 1, 4⟩ ∨ c = ⟨0, 1, 2⟩ := by
   unfold fig2Graph fig2Contacts
   simp only [addContactsGraph_cons, addContactsGraph_nil]
-  rw [TemporalGraph.hasContact_addContact_iff _ (by omega) (by simp)]
-  rw [TemporalGraph.hasContact_addContact_iff _ (by omega) (by simp)]
-  rw [TemporalGraph.hasContact_addContact_iff _ (by omega) (by simp)]
-  rw [TemporalGraph.hasContact_addContact_iff _ (by omega) (by simp)]
+  rw [TemporalGraph.hasContact_addContact_iff _ (by omega) (by simp) c]
+  rw [TemporalGraph.hasContact_addContact_iff _ (by omega) (by simp) c]
+  rw [TemporalGraph.hasContact_addContact_iff _ (by omega) (by simp) c]
+  rw [TemporalGraph.hasContact_addContact_iff _ (by omega) (by simp) c]
   simp only [TemporalGraph.not_hasContact_empty, false_or]
   tauto
 
@@ -151,14 +153,15 @@ theorem fig2_not_connected :
 theorem fig2Disk_reconstruct_twoHop :
     let J := (reconstructJourneyDisk 2 fig2Disk 0 1 3 5).ret
     IsJourney fig2Graph 0 1 J ∧ 3 ≤ journeyDeparture J ∧
-      journeyArrival fig2Graph.latency J ≤ 5 ∧ 2 ≤ J.length ∧ J.length ≤ 3 := by
+      journeyArrival fig2Graph.latency J ≤ 5 ∧ 2 ≤ J.length ∧ J.length ≤ 3 ∧
+      (J.map Contact.src ++ [1]).Nodup := by
   have hlat : fig2Graph.latency = 1 := by
     rw [fig2Graph, latency_addContactsGraph, TemporalGraph.latency_empty]
   have hrec := (reconstructJourneyDisk_correct fig2Disk_valid
     (by omega) 2 (by decide : (0 : Fin 3) ≠ 1) (by omega : 1 ≤ 3) 5).2
     fig2Disk_canReach_twoHop.2
-  obtain ⟨hJ, hdep, harr, hlen⟩ := hrec
-  refine ⟨hJ, hdep, harr, ?_, hlen⟩
+  obtain ⟨hJ, hdep, harr, hlen, hnodup⟩ := hrec
+  refine ⟨hJ, hdep, harr, ?_, hlen, hnodup⟩
   have hlen2 : ∀ J, IsJourney fig2Graph 0 1 J → 3 ≤ journeyDeparture J → 2 ≤ J.length := by
     intro J hJ' hdep'
     cases hJ' with
@@ -305,18 +308,21 @@ theorem sampleJoin_unequalHeight_witness :
   · rw [height_sampleLeftTree, height_sampleRightLeaf] at htime
     omega
 
+private theorem sampleLeftTree_lt_sampleRightTree :
+    ∀ p ∈ sampleLeftTree.toList, ∀ q ∈ sampleRightTree.toList, p.1 < q.1 := by
+  intro p hp q hq
+  rw [toList_sampleLeftTree] at hp
+  rw [toList_sampleRightTree] at hq
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hp hq
+  rcases hp with rfl | rfl | rfl | rfl <;> rcases hq with rfl | rfl | rfl | rfl <;> omega
+
 /-- Equal-height join witness (`height 2` joined with `height 2`): produces a well-formed
 8-entry B+-tree in at most `5` pages (Theorem 4). -/
 theorem sampleJoin_equalHeight_witness :
     let out := bPlusJoinM 2 sampleLeftTree sampleRightTree
     IsWF 2 out.ret ∧ out.ret.toList.length = 8 ∧ out.time ≤ 5 := by
-  have hord : ∀ p ∈ sampleLeftTree.toList, ∀ q ∈ sampleRightTree.toList, p.1 < q.1 := by
-    intro p hp q hq
-    rw [toList_sampleLeftTree] at hp
-    rw [toList_sampleRightTree] at hq
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hp hq
-    rcases hp with rfl | rfl | rfl | rfl <;> rcases hq with rfl | rfl | rfl | rfl <;> omega
-  have hcorr := bPlusJoinM_correct sampleLeftTree_isWF sampleRightTree_isWF hord
+  have hcorr := bPlusJoinM_correct sampleLeftTree_isWF sampleRightTree_isWF
+    sampleLeftTree_lt_sampleRightTree
   have htime := time_bPlusJoinM_le 2 sampleLeftTree sampleRightTree
   refine ⟨hcorr.1, ?_, ?_⟩
   · rw [hcorr.2.1, toList_sampleLeftTree, toList_sampleRightTree]
@@ -339,13 +345,8 @@ theorem sampleSplit_interior_witness :
       (∀ p ∈ out.ret.1.toList, p.1 < 4) ∧
       (∀ p ∈ out.ret.2.toList, 4 ≤ p.1) ∧
       (out.time : ℝ) ≤ 34 * Real.logb (2 : ℝ) (8 : ℝ) + 17 := by
-  have hord : ∀ p ∈ sampleLeftTree.toList, ∀ q ∈ sampleRightTree.toList, p.1 < q.1 := by
-    intro p hp q hq
-    rw [toList_sampleLeftTree] at hp
-    rw [toList_sampleRightTree] at hq
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hp hq
-    rcases hp with rfl | rfl | rfl | rfl <;> rcases hq with rfl | rfl | rfl | rfl <;> omega
-  have hj := bPlusJoinM_correct sampleLeftTree_isWF sampleRightTree_isWF hord
+  have hj := bPlusJoinM_correct sampleLeftTree_isWF sampleRightTree_isWF
+    sampleLeftTree_lt_sampleRightTree
   set joined := (bPlusJoinM 2 sampleLeftTree sampleRightTree).ret
   have hj_wf : IsWF 2 joined := hj.1
   have hj_list : joined.toList = sampleLeftTree.toList ++ sampleRightTree.toList := hj.2.1
@@ -371,4 +372,190 @@ theorem sampleSplit_interior_witness :
   exact ⟨⟨joined, hj_wf⟩, rfl, hsp.1, hsp.2.1, hne1, hne2, hsp.2.2.1, hsp.2.2.2.1,
     hsp.2.2.2.2.1, hlog⟩
 
+/-- Leaf-chain concatenation and root-cached `MetaBPlusTree` join witness on height-2 trees. -/
+theorem sampleJoinMeta_witness :
+    let L := MetaBPlusTree.ofBPlusTree sampleLeftTree
+    let R := MetaBPlusTree.ofBPlusTree sampleRightTree
+    let outM := bPlusJoinMetaM 2 L R
+    outM.ret.Valid ∧ IsWF 2 outM.ret.tree ∧
+    outM.ret.tree.leaves = sampleLeftTree.leaves ++ sampleRightTree.leaves ∧
+    nextLeafAt outM.ret.tree (sampleLeftTree.leaves.length - 1) =
+      some (leftmostLeaf sampleRightTree) := by
+  have hm := bPlusJoinMetaM_eq_bPlusJoinM (MetaBPlusTree.valid_ofBPlusTree sampleLeftTree)
+    (MetaBPlusTree.valid_ofBPlusTree sampleRightTree) sampleLeftTree_isWF sampleRightTree_isWF
+    sampleLeftTree_lt_sampleRightTree
+  have hle := leaves_bPlusJoinM_of_two_le sampleLeftTree_isWF sampleRightTree_isWF
+    (by rw [height_sampleLeftTree]) (by rw [height_sampleRightTree])
+  refine ⟨hm.2.2.1, hm.2.2.2, ?_, ?_⟩
+  · rw [hm.1]; exact hle.1
+  · rw [hm.1]; exact hle.2.2.2
+
+/-- Concrete non-vacuity witnesses for `bPlusSplitMetaM`, `SplitUniformInput` (with `t ≤ B`),
+`maxNodePages`, and the uniform-in-`B` input bundles of `OperationsUniform`. -/
+theorem sampleSplitMeta_and_uniform_witness :
+    let joined := (bPlusJoinM 2 sampleLeftTree sampleRightTree).ret
+    let M := MetaBPlusTree.ofBPlusTree joined
+    let outM := bPlusSplitMetaM 2 4 M
+    outM.ret.1.Valid ∧ outM.ret.2.Valid ∧
+    outM.ret.1.tree.leaves.flatten ++ outM.ret.2.tree.leaves.flatten = joined.leaves.flatten ∧
+    (∃ inp : SplitUniformInput ℕ ℕ,
+      inp.t = 2 ∧ inp.B = 2 ∧ maxNodePages inp.t inp.B ≤ 2 ∧ inp.tree.tree = joined) ∧
+    (∃ inp : AddContactUniformInput, inp.n = 3 ∧ inp.τ = 4 ∧ inp.B = 2 ∧ inp.B ≤ inp.n) ∧
+    (∃ inp : IsConnectedUniformInput, inp.n = 3 ∧ inp.τ = 4 ∧ inp.B = 2 ∧ inp.B ≤ inp.n) ∧
+    (∃ inp : ReconstructJourneyUniformInput,
+      inp.n = 3 ∧ inp.τ = 4 ∧ inp.B = 2 ∧ inp.B ≤ inp.n) := by
+  have hj := bPlusJoinM_correct sampleLeftTree_isWF sampleRightTree_isWF
+    sampleLeftTree_lt_sampleRightTree
+  set joined := (bPlusJoinM 2 sampleLeftTree sampleRightTree).ret
+  have hsp := bPlusSplitMetaM_eq_bPlusSplitM 4 (MetaBPlusTree.valid_ofBPlusTree joined) hj.1
+  have hle := leaves_bPlusSplitMetaM 4 (MetaBPlusTree.valid_ofBPlusTree joined) hj.1
+  refine ⟨hsp.2.2.2.1, hsp.2.2.2.2.1, hle.1, ?_, ?_, ?_, ?_⟩
+  · exact ⟨⟨2, 2, le_rfl, le_rfl, le_rfl, by omega, ⟨joined, hj.1⟩, 4⟩,
+      rfl, rfl, maxNodePages_le_two (t := 2) (B := 2) (by decide) le_rfl, rfl⟩
+  · exact ⟨⟨3, 4, 1, 2, by omega, fig2Disk, 0, 1, 1⟩, rfl, rfl, rfl, by dsimp only; omega⟩
+  · exact ⟨⟨3, 4, 1, 2, by omega, fig2Disk, 1, 5⟩, rfl, rfl, rfl, by dsimp only; omega⟩
+  · exact ⟨⟨3, 4, 1, 2, by omega, fig2Disk, 0, 1, 3, 5⟩, rfl, rfl, rfl, by dsimp only; omega⟩
+
+/-- Non-vacuity sensitivity witness confirming `bPlusSplitMetaM` genuinely reads and propagates
+the input `MetaBPlusTree`'s cached metadata (`cachedHeight`, `leftmost`, `rightmost`) rather than
+ignoring it. -/
+theorem sampleSplitMeta_sensitive_witness :
+    bPlusSplitMetaM 2 4 ⟨sampleLeftTree, 999, [], []⟩ ≠
+      bPlusSplitMetaM 2 4 (MetaBPlusTree.ofBPlusTree sampleLeftTree) ∧
+    bPlusSplitMetaM 2 4
+        ⟨sampleLeftTree, 999, leftmostLeaf sampleLeftTree, rightmostLeaf sampleLeftTree⟩ ≠
+      bPlusSplitMetaM 2 4 (MetaBPlusTree.ofBPlusTree sampleLeftTree) := by
+  have href_meta := bPlusSplitMetaM_eq_bPlusSplitM 4
+    (MetaBPlusTree.valid_ofBPlusTree sampleLeftTree) sampleLeftTree_isWF
+  have href_ht : (bPlusSplitM 2 4 sampleLeftTree).ret.1.height ≤ sampleLeftTree.height :=
+    (bPlusSplitM_correct 4 sampleLeftTree_isWF).2.2.2.2.2.1
+  have href_le : (bPlusSplitMetaM 2 4
+      (MetaBPlusTree.ofBPlusTree sampleLeftTree)).ret.1.cachedHeight ≤ 2 := by
+    rw [href_meta.2.2.2.1.1, href_meta.1]
+    exact href_ht.trans (le_of_eq height_sampleLeftTree)
+  refine ⟨fun heq ↦ ?_, fun heq ↦ ?_⟩
+  · have h := congrArg (fun x ↦ x.ret.1.cachedHeight) heq
+    have hval : (bPlusSplitMetaM 2 4 ⟨sampleLeftTree, 999, [], []⟩).ret.1.cachedHeight = 999 :=
+      rfl
+    omega
+  · have h := congrArg (fun x ↦ x.ret.1.cachedHeight) heq
+    have hstep : (bPlusSplitMetaM 2 4
+        ⟨sampleLeftTree, 999, leftmostLeaf sampleLeftTree,
+          rightmostLeaf sampleLeftTree⟩).ret.1.cachedHeight ≥ 998 := by
+      have hlm : leftmostLeaf sampleLeftTree = [(1, 10), (2, 20)] := rfl
+      rw [bPlusSplitMetaM_cons 2 4 hlm]
+      change (bPlusSplitMetaAux 2 4 999 [(1, 10), (2, 20)] (rightmostLeaf sampleLeftTree)
+          (.node (.leaf [(1, 10), (2, 20)])
+            [(3, .leaf [(3, 30), (4, 40)])])).ret.1.cachedHeight ≥ 998
+      have hne : ([(3, BPlusTree.leaf [(3, 30), (4, 40)])].takeWhile
+          fun e ↦ decide (e.1 < 4)) ≠ [] := by decide
+      rw [bPlusSplitMetaAux_node_cons 2 4 999 [(1, 10), (2, 20)] _ _ _ hne]
+      dsimp only
+      have hdrop_eq : ([(3, BPlusTree.leaf [(3, 30), (4, 40)])].dropWhile
+          fun e ↦ decide (e.1 < 4)) = [] := rfl
+      have hlast_eq : (([(3, BPlusTree.leaf [(3, 30), (4, 40)])].takeWhile
+          fun e ↦ decide (e.1 < 4)).getLast hne).2 = .leaf [(3, 30), (4, 40)] := rfl
+      have hinit_eq : ([(3, BPlusTree.leaf [(3, 30), (4, 40)])].takeWhile
+          fun e ↦ decide (e.1 < 4)).dropLast = [] := rfl
+      rw [hdrop_eq, hlast_eq, hinit_eq, splitLeftMeta_nil, bPlusSplitMetaAux_leaf]
+      simp only [Cslib.Algorithms.Lean.TimeM.ret_bind, Cslib.Algorithms.Lean.TimeM.ret_pure]
+      let L0 : MetaBPlusTree ℕ ℕ := ⟨.leaf [(1, 10), (2, 20)], 999 - 1,
+        [(1, 10), (2, 20)], rightmostLeaf (.leaf [(1, 10), (2, 20)])⟩
+      let R0 : MetaBPlusTree ℕ ℕ :=
+        ⟨.leaf ([(3, 30), (4, 40)].takeWhile fun p ↦ decide (p.1 < 4)), 1,
+          [(3, 30), (4, 40)].takeWhile fun p ↦ decide (p.1 < 4),
+          [(3, 30), (4, 40)].takeWhile fun p ↦ decide (p.1 < 4)⟩
+      change L0.cachedHeight ≤ (bPlusJoinMetaM 2 L0 R0).ret.cachedHeight
+      exact le_cachedHeight_bPlusJoinMetaM 2 (by simp [L0]) (by decide) (by decide)
+    omega
+
+/-- Literal leaf-chain partition and `nextLeafAt` preservation witness for `bPlusSplitMetaM`. -/
+theorem sampleSplitMeta_leafChain_witness :
+    let joined := (bPlusJoinM 2 sampleLeftTree sampleRightTree).ret
+    let M := MetaBPlusTree.ofBPlusTree joined
+    let A := (bPlusSplitMetaM 2 4 M).ret.1.tree
+    let B := (bPlusSplitMetaM 2 4 M).ret.2.tree
+    ∃ (pref midTr suf midA midB : List (List (ℕ × ℕ))),
+      M.tree.leaves = pref ++ midTr ++ suf ∧
+      A.leaves = pref ++ midA ∧
+      B.leaves = midB ++ suf ∧
+      midTr.length ≤ 5 ∧
+      midA.length ≤ 2 ∧
+      midB.length ≤ 2 ∧
+      (∀ i, i + 1 < pref.length → nextLeafAt A i = nextLeafAt M.tree i) ∧
+      (∀ j, j + 1 < suf.length →
+        nextLeafAt B (midB.length + j) =
+          nextLeafAt M.tree (pref.length + midTr.length + j)) ∧
+      nextLeafAt A (A.leaves.length - 1) = none := by
+  have hj := bPlusJoinM_correct sampleLeftTree_isWF sampleRightTree_isWF
+    sampleLeftTree_lt_sampleRightTree
+  set joined := (bPlusJoinM 2 sampleLeftTree sampleRightTree).ret
+  exact (leaves_bPlusSplitMetaM 4 (MetaBPlusTree.valid_ofBPlusTree joined) hj.1).2.2.2
+
+/-- 5-page disk `LeafStore` backing `sampleLeftTree` (pages `0, 1`), `sampleRightTree`
+(pages `2, 3`), and one free page slot (`4`). -/
+@[expose] def sampleLeafStore : LeafStore ℕ ℕ :=
+  #[⟨[(1, 10), (2, 20)], some 1⟩,
+    ⟨[(3, 30), (4, 40)], none⟩,
+    ⟨[(6, 60), (7, 70)], some 3⟩,
+    ⟨[(8, 80), (9, 90)], none⟩,
+    ⟨[], none⟩]
+
+/-- Concrete witness for the explicit disk-page `next_leaf` store layer (`linkJoinLeafStoreM`
+and `splitLeafNodeM` on `sampleLeafStore`). -/
+theorem sampleLeafStore_witness :
+    let jOut := linkJoinLeafStoreM sampleLeafStore 1 2
+    let sOut := splitLeafNodeM 4 jOut.ret 1 1 4
+    jOut.time = 2 ∧
+    LeafChainRep jOut.ret [0, 1, 2, 3]
+      (bPlusJoinM 2 sampleLeftTree sampleRightTree).ret.leaves ∧
+    followLeafChain jOut.ret (some 0) 4 =
+      (bPlusJoinM 2 sampleLeftTree sampleRightTree).ret.leaves ∧
+    sOut.time = 3 ∧
+    sOut.ret[1]? = some ⟨[(3, 30)], none⟩ ∧
+    sOut.ret[4]? = some ⟨[(4, 40)], some 2⟩ ∧
+    sOut.ret[0]? = some ⟨[(1, 10), (2, 20)], some 1⟩ ∧
+    followLeafChain sOut.ret (some 2) 2 = sampleRightTree.leaves := by
+  have hlsL : sampleLeftTree.leaves = [[(1, 10), (2, 20)], [(3, 30), (4, 40)]] := by
+    simp [sampleLeftTree, leaves_node]
+  have hlsR : sampleRightTree.leaves = [[(6, 60), (7, 70)], [(8, 80), (9, 90)]] := by
+    simp [sampleRightTree, leaves_node]
+  have hrepL : LeafChainRep sampleLeafStore [0, 1] sampleLeftTree.leaves := by
+    refine ⟨by decide, by simp [hlsL], fun i h1 h2 ↦ ?_⟩
+    rcases i with _ | _ | i
+    · simp [sampleLeafStore, hlsL]
+    · simp [sampleLeafStore, hlsL]
+    · simp at h1
+  have hrepR : LeafChainRep sampleLeafStore [2, 3] sampleRightTree.leaves := by
+    refine ⟨by decide, by simp [hlsR], fun i h1 h2 ↦ ?_⟩
+    rcases i with _ | _ | i
+    · simp [sampleLeafStore, hlsR]
+    · simp [sampleLeafStore, hlsR]
+    · simp at h1
+  have hdisj : ∀ p ∈ ([0, 1] : List ℕ), ∀ q ∈ ([2, 3] : List ℕ), p ≠ q := by decide
+  have hj := linkJoinLeafStoreM_correct sampleLeftTree_isWF sampleRightTree_isWF
+    (by rw [height_sampleLeftTree]) (by rw [height_sampleRightTree]) hrepL hrepR hdisj
+  have hstore_eq : (linkJoinLeafStoreM sampleLeafStore 1 2).ret =
+      sampleLeafStore.setIfInBounds 1 ⟨[(3, 30), (4, 40)], some 2⟩ :=
+    linkJoinLeafStoreM_ret_of_some sampleLeafStore (pid := 1) (nextPid := 2) rfl
+  have hget1 : (linkJoinLeafStoreM sampleLeafStore 1 2).ret[1]? =
+      some ⟨[(3, 30), (4, 40)], some 2⟩ := by
+    rw [hstore_eq]; rfl
+  have hrepSuf : LeafChainRep (linkJoinLeafStoreM sampleLeafStore 1 2).ret
+      [2, 3] sampleRightTree.leaves := by
+    refine ⟨by decide, by simp [hlsR], fun i h1 h2 ↦ ?_⟩
+    rw [hstore_eq]
+    rcases i with _ | _ | i
+    · simp [sampleLeafStore, hlsR]
+    · simp [sampleLeafStore, hlsR]
+    · simp at h1
+  have hsz : (linkJoinLeafStoreM sampleLeafStore 1 2).ret.size = 5 := by
+    rw [hstore_eq]; rfl
+  have hsp := splitLeafNodeM_correct 4 (leftPid := 1) (rightPid := 4)
+    hget1 (by omega) (by omega) (by decide) hrepSuf rfl (by decide)
+  refine ⟨hj.1, hj.2.2.1, hj.2.2.2, hsp.1, hsp.2.1, hsp.2.2.1, ?_, hsp.2.2.2.2⟩
+  rw [hsp.2.2.2.1 0 (by decide) (by decide), hstore_eq]
+  rfl
+
 end Papers.arxiv_2306_13937
+

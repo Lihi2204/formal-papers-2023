@@ -19,17 +19,17 @@ public import Papers.arxiv_2308_00477.PartialFrames
 This module formalizes Section 4.1 and Appendix A.3 of Éric Goubault, Roman Kniazev, and Jérémy
 Ledent, *A many-sorted epistemic logic for chromatic hypergraphs* (`arXiv:2308.00477v1`), on
 canonical `Mathlib` and `PaperLib` carriers under standard Lean axioms:
-1. **Frame equivalence (Theorem 24 & Appendix A.3)**: `etaFunctor`, `kappaFunctor`, `kappaEtaIso`,
+1. **Frame equivalence (Theorem 25 & Appendix A.3)**: `etaFunctor`, `kappaFunctor`, `kappaEtaIso`,
    `etaKappaIso`, and `partialEpistemicFrameEquivalence`.
 2. **Concrete correspondence on $H_1$ (Section 4.1, Figure 4, `colored_hyp_simplex.tikz`)**:
    7 worlds (`card_kappaObj_exampleH1_world`), `kappaObj_exampleH1_rel_iff`, 4 alive worlds per
-   agent (`card_kappaObj_exampleH1_aliveWorld`), and `unique_kappaObj_exampleH1_equivClass`.
-3. **Model equivalence (Corollary 25)**: `etaModel`, `kappaModel`, `WorldFormula` knowledge laws,
+   agent (`card_kappaObj_exampleH1_aliveWorld`), and `uniqueKappaObjExampleH1EquivClass`.
+3. **Model equivalence (Corollary 26)**: `etaModel`, `kappaModel`, `WorldFormula` knowledge laws,
    generalized `partialEpistemicModelEquivalenceOfIsEmpty` for `[∀ a : A, IsEmpty (Ap a)]`, and
    `partialEpistemicModelEquivalence` for `fun _ : A => Empty`.
-4. **Case-1 source erratum disproofs (`arxiv.tex:391, 871, 890`)**: refutations showing Theorem 24
-   and Corollary 25 yield equivalences rather than strict isomorphisms (`kappaObj_non_injective`,
-   `exists_etaObj_kappaObj_ne`, `kappaFunctor_comp_etaFunctor_ne_id`,
+4. **Equivalence vs. strict isomorphism disproofs (`arxiv.tex:391, 871, 890`)**: refutations showing
+   Theorem 25 and Corollary 26 yield equivalences rather than strict isomorphisms
+   (`kappaObj_non_injective`, `exists_etaObj_kappaObj_ne`, `kappaFunctor_comp_etaFunctor_ne_id`,
    `kappaModel_non_injective_of_isEmpty`, `exists_etaModel_kappaModel_ne`,
    `kappaModelFunctor_comp_etaModelFunctor_ne_id`), plus `kappaModel_collapses_nonempty_ap`.
 
@@ -37,7 +37,7 @@ canonical `Mathlib` and `PaperLib` carriers under standard Lean axioms:
 - `Papers.arxiv_2308_00477.etaObj`, `etaFunctor`, `kappaObj`, `kappaFunctor`,
   `partialEpistemicFrameEquivalence`
 - `Papers.arxiv_2308_00477.card_kappaObj_exampleH1_world`,
-  `card_kappaObj_exampleH1_aliveWorld`, `unique_kappaObj_exampleH1_equivClass`
+  `card_kappaObj_exampleH1_aliveWorld`, `uniqueKappaObjExampleH1EquivClass`
 - `Papers.arxiv_2308_00477.etaModel`, `kappaModel`,
   `partialEpistemicModelEquivalenceOfIsEmpty`, `partialEpistemicModelEquivalence`
 - `Papers.arxiv_2308_00477.kappaObj_non_injective`, `kappaFunctor_comp_etaFunctor_ne_id`,
@@ -45,16 +45,16 @@ canonical `Mathlib` and `PaperLib` carriers under standard Lean axioms:
   `kappaModel_collapses_nonempty_ap`
 
 ## Source correspondence
-- `\label{prop:kripke-hypergraph}` (Theorem 24 & Appendix A.3) ↔ `etaFunctor`, `kappaFunctor`,
+- Section 4.1, Theorem 25 & Appendix A.3 (`arxiv.tex:871–874, 1233`) ↔ `etaFunctor`, `kappaFunctor`,
   `kappaObj_etaObj`, `kappaEtaIso`, `etaKappaIso`, `partialEpistemicFrameEquivalence`
-- `\label{fig:frames-hypergraphs}` (Figure 4) ↔ `card_kappaObj_exampleH1_world`,
+- Section 4.1, Figure 4 (`arxiv.tex:842–855`) ↔ `card_kappaObj_exampleH1_world`,
   `kappaObj_exampleH1_rel_iff`, `kappaObj_exampleH1_rel_self_iff`,
-  `card_kappaObj_exampleH1_aliveWorld`, `unique_kappaObj_exampleH1_equivClass`
-- `\label{prop:kripke-hypergraph-2}` (Corollary 25) ↔ `etaModel`, `kappaModel`,
+  `card_kappaObj_exampleH1_aliveWorld`, `uniqueKappaObjExampleH1EquivClass`
+- Section 4.1, Corollary 26 (`arxiv.tex:890–892`) ↔ `etaModel`, `kappaModel`,
   `partialEpistemicModelEquivalenceOfIsEmpty`, `partialEpistemicModelEquivalence`
 
 ## Formalization Notes
-- `arxiv.tex:391, 871, 890` (`arXiv:2308.00477v1`, Theorem 24 & Corollary 25): state an
+- `arxiv.tex:391, 871, 890` (`arXiv:2308.00477v1`, Theorem 25 & Corollary 26): state an
   "isomorphism" of categories (matching `arxiv.tex:391`, while `arxiv.tex:857` writes "equivalence
   of categories"). Since `kappaObj` forgets `View a`, `kappaObj` and `kappaModel` are
   non-injective on objects and `kappaFunctor ⋙ etaFunctor ≠ 𝟭 _` for `[Nonempty A]`.
@@ -87,7 +87,9 @@ $\mathrm{pr}_a(w) = [w]_a$ whenever $w \sim_a w$. -/
     let _ := Classical.propDecidable (M.rel a w w)
     if h : M.rel a w w then some (M.mkEquivClass a w h) else none
   proj_surj a c := Quotient.inductionOn c fun ⟨w, hw⟩ => ⟨w, by dsimp; split_ifs; rfl⟩
-  exists_proj_isSome w := let ⟨a, hw⟩ := M.exists_rel_self w; ⟨a, by dsimp; split_ifs; rfl⟩
+  exists_proj_isSome w :=
+    let ⟨a, hw⟩ := M.exists_rel_self w
+    ⟨a, by dsimp; split_ifs with h <;> first | rfl | exact absurd hw h⟩
 
 @[simp, grind =] theorem etaObj_edge (M : PartialEpistemicFrame.{u, v} A) :
     (etaObj M).Edge = M.World := rfl
@@ -97,13 +99,15 @@ $\mathrm{pr}_a(w) = [w]_a$ whenever $w \sim_a w$. -/
 /-- When $w \sim_a w$ in $\mathcal{M}$, $\mathrm{pr}_a(w)$ in $\eta(\mathcal{M})$ is $[w]_a$. -/
 theorem etaObj_proj_of_rel_self (M : PartialEpistemicFrame.{u, v} A) (a : A) (w : M.World)
     (hw : M.rel a w w) : (etaObj M).proj a w = some (M.mkEquivClass a w hw) := by
-  dsimp [etaObj]; split_ifs; rfl
+  dsimp [etaObj]; split_ifs
+  exact congrArg some (rfl : M.mkEquivClass a w hw = M.mkEquivClass a w hw)
 
 /-- When $w \not\sim_a w$ in $\mathcal{M}$, $\mathrm{pr}_a(w)$ in $\eta(\mathcal{M})$ is
 `none`. -/
 theorem etaObj_proj_of_not_rel_self (M : PartialEpistemicFrame.{u, v} A) (a : A) (w : M.World)
     (hw : ¬ M.rel a w w) : (etaObj M).proj a w = none := by
-  dsimp [etaObj]; split_ifs; rfl
+  dsimp [etaObj]; split_ifs
+  exact (rfl : (none : Option (M.EquivClass a)) = none)
 
 /-- Characterization of `(etaObj M).proj a w = some c`. -/
 theorem etaObj_proj_eq_some_iff (M : PartialEpistemicFrame.{u, v} A) (a : A) (w : M.World)
@@ -165,7 +169,7 @@ hyperedges, and $e \sim_a e'$ iff $e$ and $e'$ share an `a`-colored vertex. -/
 @[expose, reducible] def kappaObj (H : ChromaticHypergraph.{u, v} A) :
     PartialEpistemicFrame.{u, v} A where
   World := H.Edge
-  rel a e e' := ∃ v : H.View a, H.proj a e = some v ∧ H.proj a e' = some v
+  setRel a := {p | ∃ v : H.View a, H.proj a p.1 = some v ∧ H.proj a p.2 = some v}
   rel_symm _ := fun ⟨v, he, he'⟩ => ⟨v, he', he⟩
   rel_trans _ := fun ⟨v, h₁, h₂⟩ ⟨_, h₂', h₃⟩ =>
     ⟨v, h₁, Option.some.inj (h₂'.symm.trans h₂) ▸ h₃⟩
@@ -177,7 +181,8 @@ hyperedges, and $e \sim_a e'$ iff $e$ and $e'$ share an `a`-colored vertex. -/
 @[simp, grind =] theorem kappaObj_world (H : ChromaticHypergraph.{u, v} A) :
     (kappaObj H).World = H.Edge := rfl
 @[simp] theorem kappaObj_rel_iff (H : ChromaticHypergraph.{u, v} A) (a : A) (e e' : H.Edge) :
-    (kappaObj H).rel a e e' ↔ ∃ v : H.View a, H.proj a e = some v ∧ H.proj a e' = some v := Iff.rfl
+    (kappaObj H).rel a e e' ↔ ∃ v : H.View a, H.proj a e = some v ∧ H.proj a e' = some v :=
+  ⟨fun ⟨v, he, he'⟩ => ⟨v, he, he'⟩, fun ⟨v, he, he'⟩ => ⟨v, he, he'⟩⟩
 
 /-- Action of $\kappa$ on morphisms of chromatic hypergraphs. -/
 def kappaMap {H H' : ChromaticHypergraph.{u, v} A} (f : H ⟶ H') : kappaObj H ⟶ kappaObj H' where
@@ -203,12 +208,13 @@ def kappaMap {H H' : ChromaticHypergraph.{u, v} A} (f : H ⟶ H') : kappaObj H �
 /-- For every partial epistemic frame $\mathcal{M}$, $\kappa(\eta(\mathcal{M})) = \mathcal{M}$. -/
 theorem kappaObj_etaObj (M : PartialEpistemicFrame.{u, v} A) : kappaObj (etaObj M) = M := by
   cases M with
-  | mk World rel rel_symm rel_trans exists_rel_self =>
+  | mk World setRel rel_symm rel_trans exists_rel_self =>
     have hrel : (kappaObj (etaObj
-        ⟨World, rel, rel_symm, rel_trans, exists_rel_self⟩)).rel = rel := by
-      funext a w w'
-      exact propext (etaObj_proj_eq_some_and_eq_some_iff
-        ⟨World, rel, rel_symm, rel_trans, exists_rel_self⟩ a w w')
+        ⟨World, setRel, rel_symm, rel_trans, exists_rel_self⟩)).setRel = setRel := by
+      funext a
+      ext ⟨w, w'⟩
+      exact etaObj_proj_eq_some_and_eq_some_iff
+        ⟨World, setRel, rel_symm, rel_trans, exists_rel_self⟩ a w w'
     dsimp [kappaObj] at hrel ⊢; congr
 
 /-- The canonical isomorphism $\kappa(\eta(\mathcal{M})) \cong \mathcal{M}$. -/
@@ -260,13 +266,13 @@ noncomputable def viewToEquivClass (H : ChromaticHypergraph.{u, v} A) (a : A)
     (v : H.View a) : (kappaObj H).EquivClass a :=
   let e := (H.proj_surj a v).choose
   have he : H.proj a e = some v := (H.proj_surj a v).choose_spec
-  (kappaObj H).mkEquivClass a e ⟨v, he, he⟩
+  have hw : (kappaObj H).rel a e e := ⟨v, he, he⟩
+  (kappaObj H).mkEquivClass a e hw
 
 theorem viewToEquivClass_eq_mkEquivClass (H : ChromaticHypergraph.{u, v} A) (a : A)
     {e : H.Edge} {v : H.View a} (he : H.proj a e = some v) (hw : (kappaObj H).rel a e e) :
-    viewToEquivClass H a v = (kappaObj H).mkEquivClass a e hw := by
-  dsimp only [viewToEquivClass]; rw [PartialEpistemicFrame.mkEquivClass_eq_iff]
-  exact ⟨v, (H.proj_surj a v).choose_spec, he⟩
+    viewToEquivClass H a v = (kappaObj H).mkEquivClass a e hw :=
+  Quotient.sound ⟨v, (H.proj_surj a v).choose_spec, he⟩
 
 @[simp, grind =] theorem equivClassToView_viewToEquivClass (H : ChromaticHypergraph.{u, v} A)
     (a : A) (v : H.View a) : equivClassToView H a (viewToEquivClass H a v) = v := by
@@ -310,7 +316,7 @@ noncomputable def etaKappaIso (H : ChromaticHypergraph.{u, v} A) :
     (etaKappaIso H).inv.mapEdge = _root_.id := by rw [etaKappaIso.eq_def]
 
 /-- The categorical equivalence between partial epistemic frames and chromatic hypergraphs
-(Theorem 24). -/
+(Theorem 25). -/
 noncomputable def partialEpistemicFrameEquivalence :
     PartialEpistemicFrame.{u, v} A ≌ ChromaticHypergraph.{u, v} A where
   functor := etaFunctor
@@ -341,19 +347,25 @@ theorem kappaObj_exampleH1_rel_self_iff (ag : ThreeAgent) (e : (kappaObj example
     (kappaObj exampleH1).rel ag e e ↔ ag ∈ e.1 := by
   rw [kappaObj_exampleH1_rel_iff, and_self]
 
+/-- Local decidability of `(kappaObj exampleH1).rel` for `card_kappaObj_exampleH1_aliveWorld`. -/
+local instance instDecidableRelKappaObjExampleH1 (ag : ThreeAgent)
+    (e e' : (kappaObj exampleH1).World) :
+    Decidable ((kappaObj exampleH1).rel ag e e') :=
+  decidable_of_iff (ag ∈ e.1 ∧ ag ∈ e'.1) (kappaObj_exampleH1_rel_iff ag e e').symm
+
 /-- For each agent $a, b, c$, the domain of $\sim_{\mathrm{ag}}$ in $\kappa(H_1)$ has 4 worlds. -/
 theorem card_kappaObj_exampleH1_aliveWorld (ag : ThreeAgent) :
     Fintype.card ((kappaObj exampleH1).AliveWorld ag) = 4 := by
   cases ag <;> decide
 
 /-- For each agent $a, b, c$, $\kappa(H_1)$ has a unique equivalence class. -/
-@[instance_reducible] noncomputable def unique_kappaObj_exampleH1_equivClass (ag : ThreeAgent) :
+@[instance_reducible] noncomputable def uniqueKappaObjExampleH1EquivClass (ag : ThreeAgent) :
     Unique ((kappaObj exampleH1).EquivClass ag) :=
   (etaKappaViewEquiv exampleH1 ag).unique
 
 end ExampleH1Correspondence
 
-/-! ### Section 4.1: Partial Epistemic Models and Model Equivalence (Corollary 25) -/
+/-! ### Section 4.1: Partial Epistemic Models and Model Equivalence (Corollary 26) -/
 
 section ModelEquivalence
 
@@ -515,7 +527,7 @@ noncomputable def etaKappaModelIsoOfIsEmpty {Ap : A → Type w₁} [hAp : ∀ a 
   rw [etaKappaModelIsoOfIsEmpty.eq_def]; exact etaKappaIso_inv_mapEdge M.toChromaticHypergraph
 
 /-- Equivalence between partial epistemic models and chromatic hypergraph models for any
-`[∀ a : A, IsEmpty (Ap a)]` (Corollary 25). -/
+`[∀ a : A, IsEmpty (Ap a)]` (Corollary 26). -/
 noncomputable def partialEpistemicModelEquivalenceOfIsEmpty
     {Ap : A → Type w₁} [∀ a : A, IsEmpty (Ap a)] :
     PartialEpistemicModel.{u, v, w₂} A ApE ≌
@@ -594,7 +606,7 @@ noncomputable def etaKappaModelIso
     (etaKappaModelIso M).inv.mapEdge = _root_.id := by rw [etaKappaModelIso.eq_def]; simp
 
 /-- Equivalence between partial epistemic models and chromatic hypergraph models with
-`Ap := fun _ => Empty` (Corollary 25). -/
+`Ap := fun _ => Empty` (Corollary 26). -/
 noncomputable def partialEpistemicModelEquivalence :
     PartialEpistemicModel.{u, v, w₂} A ApE ≌
       ChromaticHypergraphModel.{u, v, 0, w₂} A (fun _ => Empty) ApE where
@@ -605,9 +617,9 @@ noncomputable def partialEpistemicModelEquivalence :
 
 end ModelEquivalence
 
-/-! ### Case-1 Erratum Disproofs: Equivalence vs. Strict Isomorphism (`arxiv.tex:391, 871, 890`) -/
+/-! ### Equivalence vs. Strict Isomorphism Disproofs (`arxiv.tex:391, 871, 890`) -/
 
-section ErrataDisproofs
+section StrictIsomorphismDisproofs
 
 variable {A : Type u} {Ap : A → Type w₁} {ApE : Type w₂}
 
@@ -632,12 +644,15 @@ theorem flipTrueFalseLeft_ne_right (A : Type u) [Nonempty A] :
 
 theorem kappaObj_flipTrueFalseLeft_eq_right (A : Type u) [Nonempty A] :
     kappaObj (flipTrueFalseLeft.{u, v} A) = kappaObj (flipTrueFalseRight.{u, v} A) := by
-  have hrel : (kappaObj (flipTrueFalseLeft.{u, v} A)).rel =
-      (kappaObj (flipTrueFalseRight.{u, v} A)).rel := by
-    funext a e e'; apply propext; constructor
-    · rintro ⟨v, he, he'⟩; obtain rfl := Option.some.inj (he.trans he'.symm)
+  have hrel : (kappaObj (flipTrueFalseLeft.{u, v} A)).setRel =
+      (kappaObj (flipTrueFalseRight.{u, v} A)).setRel := by
+    funext a; ext ⟨e, e'⟩; constructor
+    · rintro ⟨v, he, he'⟩
+      dsimp only at he he'
+      obtain rfl := Option.some.inj (he.trans he'.symm)
       exact ⟨⟨!e.down⟩, rfl, rfl⟩
     · rintro ⟨v, he, he'⟩
+      dsimp only at he he'
       have hbang := congrArg ULift.down (Option.some.inj (he.trans he'.symm))
       have hee' : e = e' := by
         rcases e with ⟨_ | _⟩ <;> rcases e' with ⟨_ | _⟩ <;> first | rfl | cases hbang
@@ -753,7 +768,7 @@ theorem kappaModelFunctor_comp_etaModelFunctor_ne_id [Nonempty A] :
   exact hne (congrArg (fun F : ChromaticHypergraphModel.{u, v, 0, w₂} A (fun _ => Empty) ApE ⥤ _ =>
     F.obj M) hId)
 
-/-- Necessity of empty agent atomic propositions in Corollary 25: if some `Ap a₀` is nonempty,
+/-- Necessity of empty agent atomic propositions in Corollary 26: if some `Ap a₀` is nonempty,
 then there is a single-edge model `M` with `etaModel (kappaModel M)` not isomorphic to `M`. -/
 theorem kappaModel_collapses_nonempty_ap (hAp : ∃ a : A, Nonempty (Ap a)) :
     ∃ M : ChromaticHypergraphModel.{u, v, w₁, w₂} A Ap ApE,
@@ -769,6 +784,6 @@ theorem kappaModel_collapses_nonempty_ap (hAp : ∃ a : A, Nonempty (Ap a)) :
     e.inv.map_valAgent a₀ p₀ (Set.mem_univ (PUnit.unit : PUnit.{v + 1}))
   rw [etaModel_valAgent] at hmem; exact hmem
 
-end ErrataDisproofs
+end StrictIsomorphismDisproofs
 
 end Papers.arxiv_2308_00477

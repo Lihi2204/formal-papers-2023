@@ -19,7 +19,7 @@ import Mathlib.Tactic.Ring
 /-!
 # The $\mathfrak{S}_k$-Circular Limit of Random Tensor Flattenings
 
-Limiting $\mathfrak{S}_k$-covariances (`\eqref{Formule0}`–`\eqref{Formule3}`), centeredness,
+Limiting $\mathfrak{S}_k$-covariances (Eqs. (2.12), (2.9)–(2.11)), centeredness,
 the full noncrossing pairing reduction, asymptotic
 $\mathfrak{S}_k$-circularity of random tensor flattenings, and the main convergence theorem.
 
@@ -28,8 +28,8 @@ $\mathfrak{S}_k$-circularity of random tensor flattenings, and the main converge
 - `condExp_withStar_mul_incl_mul_withStar_of_convergesInSkDist`,
   `limitCondExp_mul_incl_mul_star`, `limitCondExp_star_mul_incl_mul`,
   `limitCondExp_mul_incl_mul`, `limitCondExp_star_mul_incl_mul_star`: $\mathfrak{S}_k$-covariance
-  formulas (`\eqref{Formule1}`–`\eqref{Formule3}` and the `(star, star)` case).
-- `limitCanonicalState_withStar_mul`: limiting scalar covariance (`\eqref{Formule0}`).
+  formulas (Eqs. (2.9)–(2.11) and the `(star, star)` case).
+- `limitCanonicalState_withStar_mul`: limiting scalar covariance (Eq. (2.12)).
 - `isSkCentered_of_convergesInSkDist`, `isSkCentered_limitGen`: centeredness ($L = 1$).
 - `pairingContribWeight`, `pairingContribWeight_eq_unitCoeff_ncExtension`,
   `loomLemma_canonicalState`, `loomLemma_limitCondExp`: full pairing expansion.
@@ -38,9 +38,9 @@ $\mathfrak{S}_k$-circularity of random tensor flattenings, and the main converge
 
 ## Source correspondence
 
-Formalizes Section `\ref{Sec:ProofCov}`, Lemma `\label{LoomLemma}`, the conclusion of
-Section `\ref{Sec:ProofCirc}`, and Theorem `\label{MainTh1}`
-(`\eqref{Formule0}`–`\eqref{Formule3}`) of `arXiv:2307.11439v1`.
+Formalizes Section 4, Lemma 5.12, the conclusion of
+Section 5, and Theorem 2.15
+(Eqs. (2.12), (2.9)–(2.11)) of `arXiv:2307.11439v1`.
 
 ## Formalization Notes
 
@@ -124,7 +124,7 @@ theorem condExp_withStar_mul_incl_mul_withStar_of_convergesInSkDist
   rw [coeff_condExp_withStar_mul_incl_mul_withStar_of_convergesInSkDist hM hconv σ σ' ε ε' η η']
 
 /-- Unified $\mathfrak{S}_k$-covariance formula in `limitSkProbSpace hk hM`
-(`\eqref{Formule1}`–`\eqref{Formule3}` and the `(star, star)` case). -/
+(Eqs. (2.9)–(2.11) and the `(star, star)` case). -/
 theorem limitCondExp_withStar_mul_incl_mul_withStar
     {Ω : ℕ → Type*} [∀ N, MeasurableSpace (Ω N)] {μ : ∀ N, Measure (Ω N)}
     {k : ℕ} (hk : 1 ≤ k) {M : ∀ N, Ω N → (Fin (2 * k) → Fin N) → ℂ} {c : ℝ} {c' : ℂ}
@@ -189,7 +189,7 @@ private lemma sum_permGluing_right_eq_dite {k : ℕ} (σ τ : Equiv.Perm (Fin (2
     have hne : σ ≠ permGluing η η' * τ := fun hσ ↦ h ⟨η', hσ⟩
     simp [hne]
 
-/-- $\mathfrak{S}_k$-covariance formula `\eqref{Formule1}`:
+/-- $\mathfrak{S}_k$-covariance formula Eq. (2.9):
 $\mathcal{E}(m_\sigma u_\eta m_{\sigma'}^*) = c u_{\eta'}$ when
 $\sigma = (\eta' \sqcup \eta)\sigma'$ and $0$ otherwise. -/
 theorem limitCondExp_mul_incl_mul_star {Ω : ℕ → Type*} [∀ N, MeasurableSpace (Ω N)]
@@ -206,7 +206,7 @@ theorem limitCondExp_mul_incl_mul_star {Ω : ℕ → Type*} [∀ N, MeasurableSp
     Bool.false_eq_true, ↓reduceIte, one_mul, mul_one] at hcov
   rw [hcov, sum_permGluing_left_eq_dite]
 
-/-- $\mathfrak{S}_k$-covariance formula `\eqref{Formule2}`:
+/-- $\mathfrak{S}_k$-covariance formula Eq. (2.10):
 $\mathcal{E}(m_\sigma^* u_\eta m_{\sigma'}) = c u_{\eta'}$ when
 $\sigma = (\eta \sqcup \eta')\sigma'$ and $0$ otherwise. -/
 theorem limitCondExp_star_mul_incl_mul {Ω : ℕ → Type*} [∀ N, MeasurableSpace (Ω N)]
@@ -234,7 +234,7 @@ private lemma swapPerm_mul_eq_iff {k : ℕ} (σ τ : Equiv.Perm (Fin (2 * k))) :
   ⟨fun h ↦ by rw [← h, ← mul_assoc, swapPerm_mul_self, one_mul],
    fun h ↦ by rw [h, ← mul_assoc, swapPerm_mul_self, one_mul]⟩
 
-/-- $\mathfrak{S}_k$-covariance formula `\eqref{Formule3}`:
+/-- $\mathfrak{S}_k$-covariance formula Eq. (2.11):
 $\mathcal{E}(m_\sigma u_\eta m_{\sigma'}) = c' u_{\eta'}$ if
 $\sigma = \tau(\eta \sqcup \eta')\sigma'$ and $0$ otherwise. -/
 theorem limitCondExp_mul_incl_mul {Ω : ℕ → Type*} [∀ N, MeasurableSpace (Ω N)]
@@ -279,7 +279,7 @@ theorem limitCondExp_star_mul_incl_mul_star {Ω : ℕ → Type*} [∀ N, Measura
   rw [hcov]
   simpa only [mul_assoc] using hres
 
-/-- Limiting scalar covariance (`\eqref{Formule0}`, all 4 signs) for any `(S, m)` satisfying
+/-- Limiting scalar covariance (Eq. (2.12), all 4 signs) for any `(S, m)` satisfying
 `ConvergesInSkDist`. -/
 theorem canonicalState_withStar_mul_of_convergesInSkDist
     {Ω : ℕ → Type*} [∀ N, MeasurableSpace (Ω N)] {μ : ∀ N, Measure (Ω N)}
@@ -299,7 +299,7 @@ theorem canonicalState_withStar_mul_of_convergesInSkDist
   rw [SkProbSpace.canonicalState_def, unitCoeff_def, h]
   simp only [pairTwistMatch_iff, permGluing_one, one_mul]
 
-/-- Limiting scalar covariance (`\eqref{Formule0}`) in `limitSkProbSpace hk hM`. -/
+/-- Limiting scalar covariance (Eq. (2.12)) in `limitSkProbSpace hk hM`. -/
 theorem limitCanonicalState_withStar_mul {Ω : ℕ → Type*} [∀ N, MeasurableSpace (Ω N)]
     {μ : ∀ N, Measure (Ω N)} {k : ℕ} (hk : 1 ≤ k)
     {M : ∀ N, Ω N → (Fin (2 * k) → Fin N) → ℂ} {c : ℝ} {c' : ℂ}
@@ -410,7 +410,7 @@ theorem pairingContribWeight_eq_zero_of_not_isPairing (k : ℕ) {L : ℕ} [NeZer
 
 /-- Decomposition of the limiting scalar state
 $\phi(\prod_\ell m_{\sigma_\ell}^{\varepsilon_\ell})$ over noncrossing pair partitions
-$\mathrm{NC}_2(L)$ (`\label{LoomLemma}`, fiberwise reduction). -/
+$\mathrm{NC}_2(L)$ (Lemma 5.12, fiberwise reduction). -/
 theorem canonicalState_prod_eq_sum_pairingContribWeight {Ω : ℕ → Type*}
     [∀ N, MeasurableSpace (Ω N)] {μ : ∀ N, Measure (Ω N)} {k L : ℕ} [NeZero L] (hk : 1 ≤ k)
     {M : ∀ N, Ω N → (Fin (2 * k) → Fin N) → ℂ} {c : ℝ} {c' : ℂ}
@@ -617,7 +617,7 @@ private lemma ncExtension_opValCumulant_update_sum {k n : ℕ} {A : Type*} [Ring
     rw [Finset.sum_insert hx, Finset.sum_insert hx,
       ncExtension_opValCumulant_update_add, ih]
 
-/-- Full `\label{LoomLemma}` identity for `pairingContribWeight`: for all $L \ge 1$ and every
+/-- Full Lemma 5.12 identity for `pairingContribWeight`: for all $L \ge 1$ and every
 noncrossing pairing $\xi \in \mathrm{NC}_2(L)$, `pairingContribWeight k σ ε ξ c c'` equals
 $\phi(\mathcal{K}_\xi(m_{\sigma_1}^{\varepsilon_1}, \dots, m_{\sigma_L}^{\varepsilon_L}))$. -/
 theorem pairingContribWeight_eq_unitCoeff_ncExtension {Ω : ℕ → Type*}
@@ -1422,11 +1422,11 @@ theorem isSkCircular_of_convergesInSkDist {Ω : ℕ → Type*} [∀ N, Measurabl
     (fun ℓ ↦ (x ℓ).1) (fun ℓ ↦ (x ℓ).2) b, ← limitSkProbSpace_incl hk hM]
   exact (isSkCircular_iff _ _).1 (isSkCircular_limitGen hk hM) L hL x b
 
-/-- Main theorem (`\label{MainTh1}` of `arXiv:2307.11439v1`): under `IsRandomTensorModel`, the
+/-- Main theorem (Theorem 2.15 of `arXiv:2307.11439v1`): under `IsRandomTensorModel`, the
 tensor flattenings converge in $\mathfrak{S}_k^*$-distribution to a centered
 $\mathfrak{S}_k$-circular family `limitGen k` in `limitSkProbSpace hk hM`, satisfying the
-exact $\mathfrak{S}_k$-covariance and scalar covariance formulas `\eqref{Formule0}`–
-`\eqref{Formule3}`. -/
+exact $\mathfrak{S}_k$-covariance and scalar covariance formulas Eqs. (2.12) and
+(2.9)–(2.11). -/
 theorem mainTh1_skCircularLimit {Ω : ℕ → Type*} [∀ N, MeasurableSpace (Ω N)]
     {μ : ∀ N, Measure (Ω N)} {k : ℕ} (hk : 1 ≤ k)
     {M : ∀ N, Ω N → (Fin (2 * k) → Fin N) → ℂ} {c : ℝ} {c' : ℂ}

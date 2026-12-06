@@ -25,10 +25,10 @@ import TauCeti.MeasureTheory.Integral.Scheffe
 /-!
 # Integral Representation of Strictly Stable Laws in Form ``C''
 
-This module formalizes Appendix A of `arXiv:2303.12488`, proving the
+This module formalizes Appendix A of `arXiv:2303.12488v1`, proving the
 Fourier-inversion formulas for the probability density and Zolotarev's definite-integral
 representation for the cumulative
-distribution function (`\label{corol:SSL_cdf}` Items 1 and 3, and the evaluation at `x = 0`),
+distribution function (Appendix A, Corollary 2 Items 1 and 3, and the evaluation at `x = 0`),
 complementing the `\alpha = 1` generalized
 Cauchy closed form (`Papers.arxiv_2303_12488.stableFormCCDF_one_eq_arctan` in `CauchyExpansion`).
 
@@ -48,36 +48,36 @@ Cauchy closed form (`Papers.arxiv_2303_12488.stableFormCCDF_one_eq_arctan` in `C
   `x = 0` for `(\alpha, \theta) = (1, \pm 1)`.
 * `Papers.arxiv_2303_12488.stableFormCCDF_eq_zolotarevCDFPos`,
   `Papers.arxiv_2303_12488.stableFormCCDF_eq_zolotarevCDF`: Zolotarev's integral representation
-  for `\alpha \ne 1` and `x > 0` / `x \ne 0` (`\label{corol:SSL_cdf}` Item 1).
+  for `\alpha \ne 1` and `x > 0` / `x \ne 0` (Appendix A, Corollary 2 Item 1).
 * `Papers.arxiv_2303_12488.stableFormCCDF_zero`: value `G(0, \alpha, \theta) = (1 - \theta) / 2`
-  across the full admissible parameter region (`\label{corol:SSL_cdf}` Item 3).
+  across the full admissible parameter region (Appendix A, Corollary 2 Item 3).
 
 ## Source correspondence
 
 * `cdf_x2inf_eng.tex` (`arXiv:2303.12488v1`):
-  * `\label{lem:Inverse}`, `\label{eq:InverseFormula}`:
+  * Appendix A, Lemma 1:
     `Papers.arxiv_2303_12488.integrable_stableFormCCharFun`,
     `Papers.arxiv_2303_12488.stableFormCPDF_eq_re_integral`,
     `Papers.arxiv_2303_12488.stableFormCPDF_eq_halfLine_re_integral`,
     `Papers.arxiv_2303_12488.stableFormCPDF_eq_halfLine_re_integral_neg_theta`.
-  * `\label{corol:SSL_cdf}` Item 1:
+  * Appendix A, Corollary 2 Item 1:
     `Papers.arxiv_2303_12488.stableFormCCDF_eq_zolotarevCDFPos`,
     `Papers.arxiv_2303_12488.stableFormCCDF_eq_zolotarevCDF`.
-  * `\label{corol:SSL_cdf}` Item 3:
+  * Appendix A, Corollary 2 Item 3:
     `Papers.arxiv_2303_12488.stableFormCCDF_zero`.
 
 ## Formalization Notes
 
-* In `\label{lem:Inverse}` (`cdf_x2inf_eng.tex`, lines 493–502), the inversion lemma is stated for
+* In Appendix A, Lemma 1 (`cdf_x2inf_eng.tex`, lines 493–502), the inversion lemma is stated for
   all admissible `(\alpha, \theta)`, whereas at the deterministic boundary
   `(\alpha, \theta) = (1, \pm 1)` the characteristic function has unit modulus everywhere and is not
   Lebesgue integrable (`not_integrable_stableFormCCharFun_one_one`,
-  `not_integrable_stableFormCCharFun_one_neg_one`); the half-line inversion formulas therefore
-  require `\alpha \ne 1 \lor |\theta| < 1`.
-* In `\label{corol:SSL_cdf}` Item 2 (`\label{eq:G(x)_a=1}`, lines 521–524), the formula divides by
+  `not_integrable_stableFormCCharFun_one_neg_one`); the full-line and half-line inversion
+  formulas therefore require `\alpha \ne 1 \lor |\theta| < 1`.
+* In Appendix A, Corollary 2 Item 2 (`cdf_x2inf_eng.tex`, lines 521–524), the formula divides by
   `\cos(\pi\theta/2)`, which vanishes at the deterministic endpoints `\theta = \pm 1`; the law
   there is a Dirac point mass at `\pm 1` (`stableFormCCDF_one_one_zero`,
-  `stableFormCCDF_one_neg_one_zero`), so `\label{eq:G(x)_a=1}` requires `|\theta| < 1`.
+  `stableFormCCDF_one_neg_one_zero`), so the arctangent formula requires `|\theta| < 1`.
 -/
 
 public section
@@ -117,18 +117,19 @@ private lemma integrable_cexp_mul_stableFormCCharFun {α θ lam : ℝ} (hα : α
   dsimp only
   rw [charFun_stableFormCMeasure hα hθ hlam]
 
-/-- Full-line Fourier inversion formula for `stableFormCPDF`. -/
+/-- Full-line Fourier inversion formula for `stableFormCPDF` away from `(α, θ) = (1, ±1)`. -/
 theorem stableFormCPDF_eq_re_integral {α θ lam : ℝ} (hα : α ∈ Ioc 0 2)
-    (hθ : |θ| ≤ min 1 (2 / α - 1)) (hlam : 0 < lam) (x : ℝ) :
+    (hθ : |θ| ≤ min 1 (2 / α - 1)) (hlam : 0 < lam) (hreg : α ≠ 1 ∨ |θ| < 1) (x : ℝ) :
     stableFormCPDF α θ lam x = (2 * Real.pi)⁻¹ * (∫ t : ℝ,
       Complex.exp (-((t : ℂ) * (x : ℂ) * Complex.I)) * stableFormCCharFun α θ lam t).re := by
+  have _ := (formCScale_pos_iff hα hθ hlam).mpr hreg
   rw [stableFormCPDF_def, Measure.charFunDensity_def]
   congr 2
   refine integral_congr_ae (ae_of_all _ fun t ↦ ?_)
   dsimp only
   rw [charFun_stableFormCMeasure hα hθ hlam]
 
-/-- Half-line Fourier inversion formula (`\label{eq:InverseFormula}`, second branch) for
+/-- Half-line Fourier inversion formula (Appendix A, Lemma 1, second branch) for
 `stableFormCPDF`. -/
 theorem stableFormCPDF_eq_halfLine_re_integral {α θ lam : ℝ} (hα : α ∈ Ioc 0 2)
     (hθ : |θ| ≤ min 1 (2 / α - 1)) (hlam : 0 < lam) (hreg : α ≠ 1 ∨ |θ| < 1) (x : ℝ) :
@@ -159,12 +160,12 @@ theorem stableFormCPDF_eq_halfLine_re_integral {α θ lam : ℝ} (hα : α ∈ I
     refine setIntegral_congr_fun measurableSet_Ioi fun t _ ↦ hconj t
   have hsum : (∫ t : ℝ, f t).re = 2 * (∫ t in Ioi (0 : ℝ), f t).re := by
     rw [hsplit, hleft, Complex.add_re, Complex.conj_re]; ring
-  rw [stableFormCPDF_eq_re_integral hα hθ hlam x]
+  rw [stableFormCPDF_eq_re_integral hα hθ hlam hreg x]
   change (2 * Real.pi)⁻¹ * (∫ t : ℝ, f t).re = Real.pi⁻¹ * (∫ t in Ioi (0 : ℝ), f t).re
   rw [hsum]
   field_simp
 
-/-- Conjugate half-line Fourier inversion formula (`\label{eq:InverseFormula}`, first branch) for
+/-- Conjugate half-line Fourier inversion formula (Appendix A, Lemma 1, first branch) for
 `stableFormCPDF`. -/
 theorem stableFormCPDF_eq_halfLine_re_integral_neg_theta {α θ lam : ℝ} (hα : α ∈ Ioc 0 2)
     (hθ : |θ| ≤ min 1 (2 / α - 1)) (hlam : 0 < lam) (hreg : α ≠ 1 ∨ |θ| < 1) (x : ℝ) :
@@ -179,7 +180,7 @@ theorem stableFormCPDF_eq_halfLine_re_integral_neg_theta {α θ lam : ℝ} (hα 
   refine setIntegral_congr_fun measurableSet_Ioi fun t _ ↦ ?_
   congr 2; push_cast; ring
 
-/-- Boundary non-integrability witness for `\label{lem:Inverse}`: at `(\alpha, \theta) = (1, 1)`,
+/-- Boundary non-integrability witness for Appendix A, Lemma 1: at `(\alpha, \theta) = (1, 1)`,
 `stableFormCCharFun` has unit modulus everywhere and is not integrable on `ℝ`. -/
 theorem not_integrable_stableFormCCharFun_one_one (lam : ℝ) :
     ¬ Integrable (stableFormCCharFun 1 1 lam) := by
@@ -191,7 +192,7 @@ theorem not_integrable_stableFormCCharFun_one_one (lam : ℝ) :
   · exact one_ne_zero hzero
   · exact absurd (measure_lt_top (volume : Measure ℝ) univ) (by simp)
 
-/-- Boundary non-integrability witness for `\label{lem:Inverse}`: at `(\alpha, \theta) = (1, -1)`,
+/-- Boundary non-integrability witness for Appendix A, Lemma 1: at `(\alpha, \theta) = (1, -1)`,
 `stableFormCCharFun` has unit modulus everywhere and is not integrable on `ℝ`. -/
 theorem not_integrable_stableFormCCharFun_one_neg_one (lam : ℝ) :
     ¬ Integrable (stableFormCCharFun 1 (-1) lam) := by
@@ -203,12 +204,12 @@ theorem not_integrable_stableFormCCharFun_one_neg_one (lam : ℝ) :
   · exact one_ne_zero hzero
   · exact absurd (measure_lt_top (volume : Measure ℝ) univ) (by simp)
 
-/-- Boundary witness for `\label{eq:G(x)_a=1}` at `(\alpha, \theta) = (1, 1)`. -/
+/-- Boundary witness for Appendix A, Corollary 2 Item 2 at `(\alpha, \theta) = (1, 1)`. -/
 theorem stableFormCCDF_one_one_zero : stableFormCCDF 1 1 1 0 = 0 := by
   rw [stableFormCCDF_def, stableFormCMeasure_one_one one_pos, cdf_dirac]
   norm_num
 
-/-- Boundary witness for `\label{eq:G(x)_a=1}` at `(\alpha, \theta) = (1, -1)`. -/
+/-- Boundary witness for Appendix A, Corollary 2 Item 2 at `(\alpha, \theta) = (1, -1)`. -/
 theorem stableFormCCDF_one_neg_one_zero : stableFormCCDF 1 (-1) 1 0 = 1 := by
   rw [stableFormCCDF_def, stableFormCMeasure_one_neg_one one_pos, cdf_dirac]
   norm_num
@@ -1157,7 +1158,8 @@ private lemma integral_stableFormCPDF_eq_one {α θ : ℝ} (hα : α ∈ Ioc 0 2
     (hθ : |θ| ≤ min 1 (2 / α - 1)) :
     ∫ y : ℝ, stableFormCPDF α θ 1 y = 1 := by
   have _ := isProbabilityMeasure_stableFormCMeasure hα hθ one_pos
-  have hint : Integrable (stableFormCPDF α θ 1) := integrable_stableFormCPDF α θ 1
+  have hint : Integrable (stableFormCPDF α θ 1) :=
+    integrable_stableFormCPDF hα hθ one_pos (Or.inl hα1)
   have hcdf_lim : Tendsto (fun n : ℕ ↦ stableFormCCDF α θ 1 (n : ℝ)) atTop (𝓝 1) := by
     have hcdf : (fun n : ℕ ↦ stableFormCCDF α θ 1 (n : ℝ)) =
         fun n : ℕ ↦ cdf (stableFormCMeasure α θ 1) (n : ℝ) :=
@@ -1200,8 +1202,8 @@ theorem tendsto_stableFormCCDF_radial {α θ x : ℝ} (hα : α ∈ Ioo 0 2) (h�
   have hpdf_lim : ∀ y : ℝ,
       Tendsto (fun n ↦ stableFormCPDF α (θn n) 1 y) atTop (𝓝 (stableFormCPDF α θ 1 y)) := by
     intro y
-    simp_rw [stableFormCPDF_eq_re_integral hα' (hθn_adm _) one_pos y,
-      stableFormCPDF_eq_re_integral hα' hθ one_pos y]
+    simp_rw [stableFormCPDF_eq_re_integral hα' (hθn_adm _) one_pos (Or.inl hα1) y,
+      stableFormCPDF_eq_re_integral hα' hθ one_pos (Or.inl hα1) y]
     refine tendsto_const_nhds.mul (Complex.continuous_re.continuousAt.tendsto.comp ?_)
     refine tendsto_integral_of_dominated_convergence (fun t : ℝ ↦ Real.exp (-c * |t| ^ α))
       (fun n ↦ (integrable_cexp_mul_stableFormCCharFun hα' (hθn_adm n) one_pos (Or.inl hα1) y).1)
@@ -1237,7 +1239,8 @@ theorem tendsto_stableFormCCDF_radial {α θ x : ℝ} (hα : α ∈ Ioo 0 2) (h�
   have hscheffe : Tendsto (fun n ↦
       ∫ y : ℝ, ‖stableFormCPDF α (θn n) 1 y - stableFormCPDF α θ 1 y‖) atTop (𝓝 0) :=
     MeasureTheory.tendsto_integral_norm_sub_of_tendsto_integral
-      (fun n ↦ integrable_stableFormCPDF α (θn n) 1) (integrable_stableFormCPDF α θ 1)
+      (fun n ↦ integrable_stableFormCPDF hα' (hθn_adm n) one_pos (Or.inl hα1))
+      (integrable_stableFormCPDF hα' hθ one_pos (Or.inl hα1))
       (fun n ↦ ae_of_all _ fun y ↦ stableFormCPDF_nonneg _ _ _ _) (ae_of_all _ hpdf_lim)
       (by
         simp_rw [integral_stableFormCPDF_eq_one hα' hα1 (hθn_adm _),
@@ -1247,10 +1250,11 @@ theorem tendsto_stableFormCCDF_radial {α θ x : ℝ} (hα : α ∈ Ioo 0 2) (h�
     (squeeze_zero (fun _ ↦ norm_nonneg _) (fun n ↦ ?_) hscheffe)
   rw [stableFormCCDF_eq_integral hα' (hθn_adm n) one_pos (Or.inl hα1) x,
     stableFormCCDF_eq_integral hα' hθ one_pos (Or.inl hα1) x,
-    ← integral_sub (integrable_stableFormCPDF α (θn n) 1).integrableOn
-      (integrable_stableFormCPDF α θ 1).integrableOn]
+    ← integral_sub (integrable_stableFormCPDF hα' (hθn_adm n) one_pos (Or.inl hα1)).integrableOn
+      (integrable_stableFormCPDF hα' hθ one_pos (Or.inl hα1)).integrableOn]
   exact (norm_integral_le_integral_norm _).trans (setIntegral_le_integral
-    ((integrable_stableFormCPDF α (θn n) 1).sub (integrable_stableFormCPDF α θ 1)).norm
+    ((integrable_stableFormCPDF hα' (hθn_adm n) one_pos (Or.inl hα1)).sub
+      (integrable_stableFormCPDF hα' hθ one_pos (Or.inl hα1))).norm
     (ae_of_all _ fun _ ↦ norm_nonneg _))
 
 private lemma tendsto_zolotarevCDFPos_radial {α θ x : ℝ} (hα : α ∈ Ioo 0 2) (hα1 : α ≠ 1)

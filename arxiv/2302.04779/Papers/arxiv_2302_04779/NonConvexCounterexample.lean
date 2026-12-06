@@ -67,17 +67,17 @@ $(1 + \|x - y\|^2 \cdot 1^{-2}) \omega(f, 1) = 10$.
 
 Sorin G. Gal and Constantin P. Niculescu, *Quantitative estimates of convergence in nonlinear
 operator extensions of Korovkin's theorems* (`arXiv:2302.04779v1`), Section 3:
-- Modulus-of-continuity definition and convention $\omega(f, 0) = 0$ preceding `\label{lem2}`:
+- Modulus-of-continuity definition and convention $\omega(f, 0) = 0$ preceding Lemma 2:
   `Papers.arxiv_2302_04779.modulusOfContinuity_eq_sSup`,
   `Papers.arxiv_2302_04779.modulusOfContinuity_zero`.
-- Convexity requirement for `\label{lem2}`:
+- Convexity requirement for Lemma 2:
   `Papers.arxiv_2302_04779.uShapePoly_not_dilation_bound`,
   `Papers.arxiv_2302_04779.uShapePoly_counterexample_lemma2`,
   `Papers.arxiv_2302_04779.not_forall_compact_lemma2`.
 
 ## Formalization Notes
 
-In `arXiv:2302.04779v1`, Section 3, `\label{lem2}` states the inequality
+In `arXiv:2302.04779v1`, Section 3, Lemma 2 states the inequality
 $|f(x) - f(y)| \le (1 + \|x - y\|^2 \delta^{-2}) \omega(f, \delta)$ for an arbitrary compact
 subset $K \subseteq \mathbb{R}^N$, $f \in C(K, \mathbb{R})$, $x, y \in K$, and $\delta > 0$, citing
 the subadditive dilation bound $\omega(f, \lambda \delta) \le (1 + \lambda) \omega(f, \delta)$ from
@@ -476,5 +476,8 @@ theorem not_forall_compact_lemma2 :
   exact uShapePoly_counterexample_lemma2
     (h 2 uShapeSet isCompact_uShapeSet uShapeSet_nonempty isPathConnected_uShapeSet
       uShapeSet_coord_nonneg uShapePoly uShapeTopLeft uShapeOrigin 1 zero_lt_one)
+
+attribute [nolint defsWithUnderscore]
+  uShapeBottom uShapeRight uShapeTop uShapeSet uShapeOrigin uShapeTopLeft uShapePoly
 
 end Papers.arxiv_2302_04779

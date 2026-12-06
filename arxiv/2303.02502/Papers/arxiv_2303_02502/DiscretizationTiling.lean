@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Félix del Teso, María Medina, Pablo Ochoa,
    "Higher-order asymptotic expansions and finite difference schemes for the fractional
-   p-Laplacian", arXiv:2303.02502, https://arxiv.org/abs/2303.02502, DOI:
+   p-Laplacian", arXiv:2303.02502v1, https://arxiv.org/abs/2303.02502, DOI:
    https://doi.org/10.1007/s00208-023-02748-x. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -46,14 +46,14 @@ on `EuclideanSpace ℝ (Fin d)` under standard Lean axioms.
 ## Source correspondence
 
 * `2023-03-04-OrdersMVP.tex` (`arXiv:2303.02502v1`):
-  `\label{subsec:disc}`, `\label{estT2}`.
+  Subsection 2.2 (lines 481–490), Lemma 4.1 (lines 1172–1183), and Lemma 4.3 (lines 1259–1266).
 
 ## Formalization notes
 
 * Standing regularity `φ ∈ C_b^4(B_R(x₀)) ∩ L^∞(ℝ^d)` alone does not yield the global `O(h)` /
-  `O(h^{p-1})` tail quadrature rate in `\label{estT1}` without global Lipschitz regularity outside
+  `O(h^{p-1})` tail quadrature rate in Lemma 4.2 without global Lipschitz regularity outside
   `B_R(x₀)`, and in the subquadratic range `1 < p < 2` the `O(r^{p+d-1} h)` shell rate in
-  `\label{lem:ballorig}` requires non-vanishing gradient (`0 < gradInfNorm`). Both counterexamples,
+  Lemma 4.1 requires non-vanishing gradient (`0 < gradInfNorm`). Both counterexamples,
   repaired sharp estimates, and a continuous-only `o_h(1)` exterior bound are proved here.
 -/
 
@@ -423,7 +423,7 @@ private theorem setIntegral_gridCube_zero_eq_symm (h : ℝ)
       hmp.setIntegral_preimage_emb (MeasurableEquiv.neg _).measurableEmbedding]
   rw [integral_add hg hg_neg, heq]; ring
 
-/-- Symmetrized cube-center difference identity (`\eqref{difTilde}`) for
+/-- Symmetrized cube-center difference identity (Eq. (4.1)) for
 `tilingBallIntegral p φ h r x - discreteBallSum p φ h r x`. -/
 theorem tilingBallIntegral_sub_discreteBallSum_eq {p h r : ℝ} (hh : 0 < h)
     {φ : EuclideanSpace ℝ (Fin d) → ℝ} {x : EuclideanSpace ℝ (Fin d)}

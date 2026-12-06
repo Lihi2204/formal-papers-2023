@@ -10,21 +10,21 @@ Formalization of Wenxiong Chen and Lingwei Ma, *"Gibbons' conjecture for entire 
 - **Source**: https://arxiv.org/abs/2304.07888 (`arXiv:2304.07888v1`); DOI: https://doi.org/10.1142/s0219199724500305; *Communications in Contemporary Mathematics* (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) section are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Repairs
 
 Every definition, construction, counterexample, lemma, theorem, remark, and corollary in `main.tex` has been formalized in Lean 4 on canonical `EuclideanSpace ℝ (Fin n)` and `FractionalHeat.masterOperator` carriers under standard Lean axioms, incorporating the source repairs and genuine-carrier counterexamples documented in [Formalization Notes](#formalization-notes):
 
 - **Lemma 2.1**: the unguarded claim of a cutoff-independent constant $C_0(n, s)$ over all $\eta \in C_0^\infty(B_1(0) \times (-1, 1))$ with values in $[0, 1]$ is refuted by parabolic dilation (`Papers.arxiv_2304_07888.not_exists_uniform_cutoff_bound`, `Papers.arxiv_2304_07888.not_exists_uniform_compact_cutoff_bound`) and repaired via explicit $C^{2,1}$ derivative bounds (`Papers.arxiv_2304_07888.abs_masterOperator_cutoff_le_of_deriv_bounds`) and fixed-cutoff boundedness (`Papers.arxiv_2304_07888.exists_masterOperator_bound_of_smooth_cutoff`).
-- **Theorem 1.1 & Section 4 Step 2**: the general non-autonomous statement omits uniform-in-$t$ boundedness and equicontinuity of $f(t, \cdot)$ on $[-1, 1]$ (counterexamples `unboundedTimeF`, `fastTimeU`, `periodicSpikeU` in `Papers/arxiv-2304.07888/AsymptoticWitnesses.lean`). Adding those two hypotheses yields the repaired theorem `Papers.arxiv_2304_07888.gibbons_conjecture_master_equation`, which implies the unamended autonomous statement `Papers.arxiv_2304_07888.gibbons_conjecture_master_equation_autonomous` and the De Giorgi nonlinearity specialization `Papers.arxiv_2304_07888.gibbons_conjecture_deGiorgi` ($f(u) = u - u^3$).
-- **Dimension $n \ge 1$ uniformity**: Section 4 Step 2's sliding proof in `Papers/arxiv-2304.07888/SlidingMonotonicity.lean` handles all $n \ge 1$ uniformly without relying on the $n \ge 2$ condition $|x'| > r$ in `main.tex:1229-1239`.
+- **Theorem 1.1 & Section 4 Step 2**: the general non-autonomous statement omits uniform-in-$t$ boundedness and equicontinuity of $f(t, \cdot)$ on $[-1, 1]$ (refuted in Section 4 Step 2 by `not_tendsto_f_sub_of_continuous_tailNonincreasing`, `not_strict_sup_neg_of_tendstoUniformlyLastCoord`, `not_arzela_ascoli_subseq_of_tendstoUniformlyLastCoord`, and `not_uniform_lam_continuity_on_slab_times_univ` for `unboundedTimeF`, `fastTimeU`, and `periodicSpikeU` in `Papers/arxiv_2304_07888/AsymptoticWitnesses.lean`). Adding those two hypotheses yields the repaired theorem `Papers.arxiv_2304_07888.gibbons_conjecture_master_equation` (continuity in $t$ is not needed once they hold), which implies the unamended autonomous statement `Papers.arxiv_2304_07888.gibbons_conjecture_master_equation_autonomous` and the De Giorgi nonlinearity specialization `Papers.arxiv_2304_07888.gibbons_conjecture_deGiorgi` ($f(u) = u - u^3$).
+- **Dimension $n \ge 1$ uniformity**: Section 4 Step 2's sliding proof in `Papers/arxiv_2304_07888/SlidingMonotonicity.lean` handles all $n \ge 1$ uniformly without relying on the $n \ge 2$ condition $|x'| > r$ in `main.tex:1229-1239`.
 
 ## Module Inventory
 
 ### Paper Modules (`Papers.arxiv_2304_07888`)
 
-Imported via [Papers/arxiv-2304.07888.lean](Papers/arxiv_2304_07888/):
+Organized as standalone modules under [Papers/arxiv_2304_07888/](Papers/arxiv_2304_07888/):
 
 | Module | Main Results Formalized | Source Mapping |
 | :--- | :--- | :--- |
@@ -39,7 +39,7 @@ Imported via [Papers/arxiv-2304.07888.lean](Papers/arxiv_2304_07888/):
 | `HalfSpaceWitness` | Explicit $s = 1/2$ upper half-space witness `halfSpaceWitnessU` / `halfSpaceWitnessF` and `corollary_1_5_nonvacuity` | `main.tex:590-606`, `943-993` |
 | `AsymptoticWitnesses` | Explicit entire $s = 1/2$ solution `(gibbonsWitnessU, gibbonsWitnessF)` and Step 2 non-compactness counterexamples (`unboundedTimeF`, `fastTimeU`, `periodicSpikeU`) | `main.tex:447-468`, `1097-1280` |
 | `SlidingMonotonicity` | Section 4 Steps 1 & 2 directional and vertical sliding monotonicity (`slideDiff_nonpos_of_large`, `slideDiff_nonpos`, `slideDiff_neg`, `vertSlideDiff_neg`, `strictMono_lastCoord_of_masterEquation`) | `main.tex:1024-1378`, Figs. 4--5 |
-| `GibbonsConjecture` | Section 4 Step 3 angular limit (`oneDimSymmetry_of_masterEquation`), Theorem 1.1 (`gibbons_conjecture_master_equation`, `gibbons_conjecture_master_equation_autonomous`), Remark 1.1 (`gibbons_conjecture_deGiorgi`), non-vacuity (`gibbons_conjecture_master_equation_nonvacuity`) | `main.tex:447-472`, `1369-1378` |
+| `GibbonsConjecture` | Section 4 Step 3 angular limit (`oneDimSymmetry_of_masterEquation`), Theorem 1.1 (`gibbons_conjecture_master_equation`, `gibbons_conjecture_master_equation_autonomous`), Remark 1.1 (`gibbons_conjecture_deGiorgi_nonlinearity`, `gibbons_conjecture_deGiorgi`), non-vacuity (`gibbons_conjecture_master_equation_nonvacuity`) | `main.tex:447-472`, `1369-1378` |
 
 ### Reusable `PaperLib` Modules
 
@@ -88,7 +88,7 @@ remains in $C_0^\infty(B_1(0) \times (-1, 1))$ and takes values in $[0, 1]$, yet
 \]
 Hence no constant $C_0(n, s)$ independent of $\eta$ can hold (even within the class of compactly supported smooth cutoffs on $B_1(0) \times (-1, 1)$ taking values in $[0, 1]$).
 
-- **Formalized refutations**: `Papers.arxiv_2304_07888.not_exists_uniform_cutoff_bound` and `Papers.arxiv_2304_07888.not_exists_uniform_compact_cutoff_bound` (`Papers/arxiv-2304.07888/CutoffBounds.lean`).
+- **Formalized refutations**: `Papers.arxiv_2304_07888.not_exists_uniform_cutoff_bound` and `Papers.arxiv_2304_07888.not_exists_uniform_compact_cutoff_bound` (`Papers/arxiv_2304_07888/CutoffBounds.lean`).
 
 ### Repair
 The argument in `main.tex:729-779` implicitly bounds $|\eta(x, t) - \eta(x, \tau)| \le M_t |t - \tau|$ and $\|D_x^2 \eta\| \le M_{xx}$. Explicitly recording these derivative bounds yields:
@@ -104,18 +104,18 @@ The argument in `main.tex:729-779` implicitly bounds $|\eta(x, t) - \eta(x, \tau
 
 ### Issue in Source
 Theorem 1.1 assumes only that $f(t, u)$ is jointly continuous on $\mathbb{R} \times [-1, 1]$ and tail-nonincreasing in $u$ on $[-1, -1 + \delta] \cup [1 - \delta, 1]$ for each fixed $t \in \mathbb{R}$, without uniform-in-$t$ boundedness of $|f(t, u)|$ on $\mathbb{R} \times [-1, 1]$ or uniform equicontinuity of $\{u \mapsto f(t, u) : t \in \mathbb{R}\}$ on $[-1, 1]$. Step 2 of Section 4 uses both missing properties:
-1. **Equicontinuity of $f(t, \cdot)$ in `(Main10)` (`main.tex:1165-1174`)**: to pass from $u(x^k, t_k) - u(x^k + \lambda_0 \nu, t_k) \to 0$ (with possibly unbounded $|t_k| \to \infty$) to $f(t_k, u(x^k, t_k)) - f(t_k, u(x^k + \lambda_0 \nu, t_k)) \to 0$.
-2. **Global uniform continuity of $u$ and Arzelà–Ascoli on translates (`main.tex:1178-1193`, `(Main13)`, `(Main16)`, `1262-1280`)**: to extract a uniformly convergent subsequence of $u_k(x, t) = u(x + \bar{x}^k, t + \bar{t}_k)$ and ensure uniform continuity of $u$ on $\mathbb{R}^n \times \mathbb{R}$ when sliding $\lambda_0$ down to $\lambda_0 - \varepsilon$. In the absence of global boundedness of $(\partial_t - \Delta)^s u = f(t, u)$, neither property follows from the standing hypotheses on $u$ and $f$.
+1. **Equicontinuity of $f(t, \cdot)$ in Eq. (5.11) (`main.tex:1163-1175`)**: to pass from $u(x^k, t_k) - u(x^k + \lambda_0 \nu, t_k) \to 0$ (with possibly unbounded $|t_k| \to \infty$) to $f(t_k, u(x^k, t_k)) - f(t_k, u(x^k + \lambda_0 \nu, t_k)) \to 0$.
+2. **Global uniform continuity of $u$ and Arzelà–Ascoli on translates (`main.tex:1178-1193`, Eq. (5.14), Eq. (5.17), `1262-1280`)**: to extract a uniformly convergent subsequence of $u_k(x, t) = u(x + \bar{x}^k, t + \bar{t}_k)$ and ensure uniform continuity of $u$ on $\mathbb{R}^n \times \mathbb{R}$ when sliding $\lambda_0$ down to $\lambda_0 - \varepsilon$. In the absence of global boundedness of $(\partial_t - \Delta)^s u = f(t, u)$, neither property follows from the standing hypotheses on $u$ and $f$.
 
 ### Explicit Counterexamples
 - **`unboundedTimeF` (`Papers.arxiv_2304_07888.not_tendsto_f_sub_of_continuous_tailNonincreasing`)**: $f(t, u) = (1 + t^2)(u - u^3)$ is continuous on $\mathbb{R} \times [-1, 1]$ and tail-nonincreasing with $\delta = 1/4$, yet taking $t_k = k$, $a_k = (1 + k^2)^{-1}$, $b_k = 0$ gives $a_k - b_k \to 0$ while $f(t_k, a_k) - f(t_k, b_k) \to 1 \neq 0$.
-- **`fastTimeU` (`Papers.arxiv_2304_07888.not_strict_sup_neg_of_tendstoUniformlyLastCoord`, `Papers.arxiv_2304_07888.not_arzela_ascoli_subseq_of_tendstoUniformlyLastCoord`)**: $u(x, t) = \frac{2}{\pi} \arctan((1 + t^2) x_n)$ belongs to $C^\infty(\mathbb{R}^n \times \mathbb{R})$, satisfies $|u| \le 1$, converges uniformly to $\pm 1$ as $x_n \to \pm\infty$, and satisfies $w_\lambda < 0$ everywhere for $\lambda > 0$, yet $\sup_{|x_n| \le a} w_\lambda = 0$ and the time-translates $(x, t) \mapsto u(x, t + k + 5)$ admit no uniformly convergent subsequence on $\overline{B_2(0)} \times [-4, -1]$.
-- **`periodicSpikeU` (`Papers.arxiv_2304_07888.not_uniform_lam_continuity_on_slab_times_univ`)**: an explicit globally $C^\infty$ bounded profile satisfying uniform convergence $\lim_{x_n \to \pm\infty} u(x', x_n, t) = \pm 1$ and $\sup_{|x_n| \le 2} w_1 < 0$, yet attaining strictly positive values of $w_\lambda$ inside $\{|x_n| \le 2\} \times \mathbb{R}$ for every $\lambda \in (0, 1)$, refuting the uniform continuity of $\lambda \mapsto \sup_{|x_n| \le a} w_\lambda$ asserted in `(Main16)` (`main.tex:1264-1279`) without global uniform continuity of $u$.
+- **`fastTimeU` (`Papers.arxiv_2304_07888.not_strict_sup_neg_of_tendstoUniformlyLastCoord`, `Papers.arxiv_2304_07888.not_arzela_ascoli_subseq_of_tendstoUniformlyLastCoord`)**: $u(x, t) = \frac{2}{\pi} \arctan((1 + t^2) x_n)$ belongs to $C^\infty(\mathbb{R}^n \times \mathbb{R})$, satisfies $|u| \le 1$, converges uniformly to $\pm 1$ as $x_n \to \pm\infty$, and satisfies $w_\lambda < 0$ everywhere for $\lambda > 0$, yet $\sup_{|x_n| \le a} w_\lambda = 0$ and the time-translates $(x, t) \mapsto u(x, t + k + 5)$ admit no uniformly convergent subsequence on $B_2(0) \times (-4, -1)$.
+- **`periodicSpikeU` (`Papers.arxiv_2304_07888.not_uniform_lam_continuity_on_slab_times_univ`)**: an explicit globally $C^\infty$ bounded profile satisfying uniform convergence $\lim_{x_n \to \pm\infty} u(x', x_n, t) = \pm 1$ and $\sup_{|x_n| \le 2} w_1 < 0$, yet attaining strictly positive values of $w_\lambda$ inside $\{|x_n| \le 2\} \times \mathbb{R}$ for every $\lambda \in (0, 1)$, refuting the uniform continuity of $\lambda \mapsto \sup_{|x_n| \le a} w_\lambda$ asserted in Eq. (5.17) (`main.tex:1264-1279`) without global uniform continuity of $u$.
 
-(All three counterexamples live in `Papers/arxiv-2304.07888/AsymptoticWitnesses.lean`.)
+(All three counterexample constructions live in `Papers/arxiv_2304_07888/AsymptoticWitnesses.lean`.)
 
 ### Repair
-Theorem 1.1 (`Papers.arxiv_2304_07888.gibbons_conjecture_master_equation` in `Papers/arxiv-2304.07888/GibbonsConjecture.lean`, plus `slideDiff_nonpos` and `slideDiff_neg` in `Papers/arxiv-2304.07888/SlidingMonotonicity.lean`) is repaired by adding the two missing uniform-in-$t$ hypotheses on $f$:
+Theorem 1.1 (`Papers.arxiv_2304_07888.gibbons_conjecture_master_equation` in `Papers/arxiv_2304_07888/GibbonsConjecture.lean`, plus `slideDiff_nonpos` and `slideDiff_neg` in `Papers/arxiv_2304_07888/SlidingMonotonicity.lean`) is repaired by replacing joint continuity of $f$ in $(t, u)$ with the two missing uniform-in-$t$ hypotheses on $f$ (continuity in $t$ is not needed once these hold):
 1. $f$ is bounded on $\mathbb{R} \times [-1, 1]$ (`BddAbove ((fun q ↦ |f q.1 q.2|) '' (Set.univ ×ˢ Set.Icc (-1 : ℝ) 1))`), which guarantees global boundedness of $(\partial_t - \Delta)^s u$ and hence global parabolic uniform continuity of $u$ and equicontinuity of its space-time translates (`PaperLib/Analysis/PDE/MasterTemporalRegularity.lean`);
 2. $\{u \mapsto f(t, u) : t \in \mathbb{R}\}$ is uniformly equicontinuous on $[-1, 1]$ (`UniformEquicontinuousOn f (Set.Icc (-1 : ℝ) 1)`).
 
@@ -133,10 +133,10 @@ Rather than taking $|y'| > r$, one directly restricts the nonnegative symmetric 
 \[
   K_2 \coloneqq \overline{B_R(0)} \times [-R^2, -2],
 \]
-on which $\eta_k(q_1 + \bar{x}^k, q_2 + \bar{t}_k) = 0$ identically because $q_2 \le -2$ and $\bar{t}_k < t_k + 1$ imply $q_2 + \bar{t}_k < t_k - 1$. The resulting proof in `Papers/arxiv-2304.07888/SlidingMonotonicity.lean` holds uniformly for every $n \ge 1$ (`[NeZero n]`) and produces $u_\infty(q) = u_\infty(q_1 + \lambda_0 \nu, q_2)$ throughout the interior $B_R(0) \times (-R^2, -2)$, yielding the desired periodicity contradiction at $t = -3$.
+on which $\eta_k(q_1 + \bar{x}^k, q_2 + \bar{t}_k) = 0$ identically because $q_2 \le -2$ and $\bar{t}_k < t_k + 1$ imply $q_2 + \bar{t}_k < t_k - 1$. The resulting proof in `Papers/arxiv_2304_07888/SlidingMonotonicity.lean` holds uniformly for every $n \ge 1$ (`[NeZero n]`) and produces $u_\infty(q) = u_\infty(q_1 + \lambda_0 \nu, q_2)$ throughout the interior $B_R(0) \times (-R^2, -2)$, yielding the desired periodicity contradiction at $t = -3$.
 
 ---
 
 ### 4. Minor Typo (`main.tex:1045`)
 
-`main.tex:1045` states `"for sufficiently large $\tau$"`; in context (introducing the sliding shift $x^\lambda = x + \lambda \nu$ and proving `(Main5)` for $\lambda \ge 2a/\nu_n$), this refers to $\lambda$ (`slideDiff_nonpos_of_large` in `Papers/arxiv-2304.07888/SlidingMonotonicity.lean`).
+`main.tex:1045` states `"for sufficiently large $\tau$"`; in context (introducing the sliding shift $x^\lambda = x + \lambda \nu$ and proving Eq. (5.6) for $\lambda \ge 2a/\nu_n$), this refers to $\lambda$ (`slideDiff_nonpos_of_large` in `Papers/arxiv_2304_07888/SlidingMonotonicity.lean`).

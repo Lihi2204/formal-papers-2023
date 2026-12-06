@@ -808,11 +808,8 @@ theorem planeMeasure_spacelikeRect_eq {F : SpacelikeFrame} {S : Set Spacetime}
         rw [ha_eq, hadd]
         congr 1
         ext i; fin_cases i <;> simp [affineRectParam_apply, ha0, ha1, hd01.1, hd01.2] <;> linarith
-    have hS₀_rect : IsSpacelikeRectSet F S₀ := by
-      rw [isSpacelikeRectSet_def]
-      exact ⟨Λ, a₀, a, b₂, b₃, openUnitSquare, ha0, ha1, hb₂, hb₃, measurableSet_openUnitSquare,
-        Set.Subset.rfl, openUnitSquare_subset_unitSquare, h₀, h₁, rfl⟩
-    have hmS₀ : MeasurableSet S₀ := hS₀_rect.measurableSet
+    have hmS₀ : MeasurableSet S₀ :=
+      measurableSet_rectImage_of_measurableSet h₀ h₁ ha0 ha1 hb₂ hb₃ measurableSet_openUnitSquare
     rw [planeMeasure_eq_map_of_lorentz F c Λ h₀ h₁,
       Measure.map_apply (measurable_sliceEmbeddingOf Λ c) hmS₀, hpre, volume_fin2_Ioo,
       max_sub_min_eq_abs, max_sub_min_eq_abs,
@@ -991,5 +988,116 @@ theorem integrableOn_planeMeasure_rect_iff {E : Type*} [NormedAddCommGroup E] [N
       (rectAffineMap_inj hb₂ hb₃ Λ a₀ a).injOn]
   simp_rw [det_rectAffineLin, abs_mul, rectAffineMap_comp_eq h₀ h₁ a₀ a ha0 ha1 b₂ b₃]
   exact integrable_smul_iff hne _
+
+/-- Any `IsSpacelikeRectSet F S` agrees with a Borel-measurable open rectangle `S₀ ⊆ S` outside a
+null set for every `planeMeasure F' c`. -/
+theorem IsSpacelikeRectSet.exists_measurable_ae_eq {F : SpacelikeFrame} {S : Set Spacetime}
+    (hS : IsSpacelikeRectSet F S) :
+    ∃ S₀ : Set Spacetime, S₀ ⊆ S ∧ MeasurableSet S₀ ∧
+      ∀ (F' : SpacelikeFrame) (c : ℝ × ℝ),
+        planeMeasure F' c (S \ S₀) = 0 ∧
+        (S : Set Spacetime) =ᵐ[planeMeasure F' c] S₀ := by
+  obtain ⟨Λ, a₀, a, b₂, b₃, S₀, S₁, ha0, ha1, hb2, hb3, h₀, h₁, _, _, hS₀S, hSS₁, hmS₀,
+    _, x₀, x₁, x₂, x₃, v₀, v₁, v₂, v₃, hcov⟩ := hS.exists_measurable_sandwich
+  refine ⟨S₀, hS₀S, hmS₀, fun F' c ↦ ?_⟩
+  have hfin : ∀ (x v : Spacetime),
+      planeMeasure F' c ((fun t ↦ x + t) '' (Submodule.span ℝ {v} : Set Spacetime)) = 0 :=
+    fun x v ↦ planeMeasure_eq_zero_of_lt_finrank F' c
+      (lt_of_le_of_lt (finrank_span_le_card (R := ℝ) ({v} : Set Spacetime)) (by simp))
+      Set.Subset.rfl
+  have hdiff : planeMeasure F' c (S₁ \ S₀) = 0 := by
+    refine measure_mono_null hcov ?_
+    exact measure_union_null
+      (measure_union_null (measure_union_null (hfin x₀ v₀) (hfin x₁ v₁)) (hfin x₂ v₂))
+      (hfin x₃ v₃)
+  have hSdiff : planeMeasure F' c (S \ S₀) = 0 :=
+    measure_mono_null (Set.sdiff_subset_sdiff_left hSS₁) hdiff
+  refine ⟨hSdiff, ?_⟩
+  rw [MeasureTheory.ae_eq_set]
+  exact ⟨hSdiff, measure_mono_null (Set.sdiff_eq_empty.mpr hS₀S).subset measure_empty⟩
+
+/-- Every `IsSpacelikeRectSet` is null-measurable with respect to `planeMeasure F' c` for all
+frames `F'` and slice coordinates `c`. -/
+theorem IsSpacelikeRectSet.nullMeasurableSet {F : SpacelikeFrame} {S : Set Spacetime}
+    (hS : IsSpacelikeRectSet F S) (F' : SpacelikeFrame) (c : ℝ × ℝ) :
+    NullMeasurableSet S (planeMeasure F' c) :=
+  hS.measurableSet fun x v ↦ planeMeasure_eq_zero_of_lt_finrank F' c
+    (lt_of_le_of_lt (finrank_span_le_card (R := ℝ) ({v} : Set Spacetime)) (by simp))
+    Set.Subset.rfl
+
+private theorem volume_openUnitSquare_aux : MeasureTheory.volume openUnitSquare = 1 := by
+  let e := (MeasurableEquiv.toLp 2 (Fin 2 → ℝ)).symm
+  have he : MeasurePreserving e volume volume :=
+    EuclideanSpace.volume_preserving_symm_measurableEquiv_toLp (Fin 2)
+  have hm : MeasurableSet (Set.univ.pi fun _ : Fin 2 ↦ Set.Ioo (0 : ℝ) 1) :=
+    MeasurableSet.univ_pi fun _ ↦ measurableSet_Ioo
+  have hpre : openUnitSquare = e ⁻¹' (Set.univ.pi fun _ : Fin 2 ↦ Set.Ioo (0 : ℝ) 1) := by
+    ext p
+    simp only [mem_openUnitSquare_iff, Set.mem_preimage, Set.mem_pi, Set.mem_univ,
+      forall_true_left, e, MeasurableEquiv.toLp_symm_apply]
+    exact ⟨fun h i ↦ by fin_cases i <;> [exact h.1; exact h.2], fun h ↦ ⟨h 0, h 1⟩⟩
+  rw [hpre, he.measure_preimage hm.nullMeasurableSet, Real.volume_pi_Ioo, Fin.prod_univ_two]
+  simp
+
+private theorem ae_eq_openUnitSquare_of_subset {Q : Set (EuclideanSpace ℝ (Fin 2))}
+    (hopen : openUnitSquare ⊆ Q) (hsub : Q ⊆ unitSquare) :
+    (Q : Set (EuclideanSpace ℝ (Fin 2))) =ᵐ[volume] openUnitSquare := by
+  have hdiff : MeasureTheory.volume (unitSquare \ openUnitSquare) = 0 := by
+    rw [MeasureTheory.measure_sdiff openUnitSquare_subset_unitSquare
+        measurableSet_openUnitSquare.nullMeasurableSet
+        (by rw [volume_openUnitSquare_aux]; exact ENNReal.one_ne_top),
+      volume_unitSquare, volume_openUnitSquare_aux, tsub_self]
+  rw [MeasureTheory.ae_eq_set]
+  exact ⟨measure_mono_null (Set.sdiff_subset_sdiff_left hsub) hdiff,
+    measure_mono_null (Set.sdiff_eq_empty.mpr hopen).subset measure_empty⟩
+
+/-- Bochner set integral over any partial-boundary planar rectangular piece
+`openUnitSquare ⊆ Q ⊆ unitSquare` with respect to `planeMeasure` (without assuming `Q` is
+Borel-measurable). -/
+theorem setIntegral_planeMeasure_rect_of_subset {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {F : SpacelikeFrame} {Λ : LorentzGroup4}
+    (h₀ : (Λ : Spacetime → Spacetime) e₀ = F.f₀)
+    (h₁ : (Λ : Spacetime → Spacetime) e₁ = F.f₁)
+    {a₀ a : Spacetime} (ha0 : a₀ 0 = 0) (ha1 : a₀ 1 = 0)
+    {b₂ b₃ : ℝ} (hb₂ : b₂ ≠ 0) (hb₃ : b₃ ≠ 0)
+    {Q : Set (EuclideanSpace ℝ (Fin 2))}
+    (hopen : openUnitSquare ⊆ Q) (hsub : Q ⊆ unitSquare)
+    (h : Spacetime → E) :
+    ∫ x in (fun x ↦ (Λ : Spacetime → Spacetime) x + a) ''
+        (affineRectParam a₀ (b₂ • e₂) (b₃ • e₃) '' Q),
+        h x ∂(planeMeasure F (frameCoord F a)) =
+      (|b₂| * |b₃|) •
+        ∫ p in Q,
+          h ((Λ : Spacetime → Spacetime) (affineRectParam a₀ (b₂ • e₂) (b₃ • e₃) p) + a) := by
+  let S := (fun x ↦ (Λ : Spacetime → Spacetime) x + a) ''
+    (affineRectParam a₀ (b₂ • e₂) (b₃ • e₃) '' Q)
+  let S₀ := (fun x ↦ (Λ : Spacetime → Spacetime) x + a) ''
+    (affineRectParam a₀ (b₂ • e₂) (b₃ • e₃) '' openUnitSquare)
+  have hS₀_sub : S₀ ⊆ S := Set.image_mono (Set.image_mono hopen)
+  have hae_S : (S : Set Spacetime) =ᵐ[planeMeasure F (frameCoord F a)] S₀ := by
+    have hfin : ∀ (x v : Spacetime),
+        planeMeasure F (frameCoord F a)
+          ((fun t ↦ x + t) '' (Submodule.span ℝ {v} : Set Spacetime)) = 0 :=
+      fun x v ↦ planeMeasure_eq_zero_of_lt_finrank F (frameCoord F a)
+        (lt_of_le_of_lt (finrank_span_le_card (R := ℝ) ({v} : Set Spacetime)) (by simp))
+        Set.Subset.rfl
+    have hdiff1 : planeMeasure F (frameCoord F a)
+        ((fun x ↦ (Λ : Spacetime → Spacetime) x + a) ''
+            (affineRectParam a₀ (b₂ • e₂) (b₃ • e₃) '' unitSquare) \ S₀) = 0 := by
+      obtain ⟨y₀, y₁, y₂, y₃, w₀, w₁, w₂, w₃, hcovu⟩ :=
+        rectImage_sdiff_open_subset_four_lines Λ a₀ a b₂ b₃
+      refine measure_mono_null hcovu ?_
+      exact measure_union_null
+        (measure_union_null (measure_union_null (hfin y₀ w₀) (hfin y₁ w₁)) (hfin y₂ w₂))
+        (hfin y₃ w₃)
+    have hS_sub_unit : S ⊆ (fun x ↦ (Λ : Spacetime → Spacetime) x + a) ''
+        (affineRectParam a₀ (b₂ • e₂) (b₃ • e₃) '' unitSquare) :=
+      Set.image_mono (Set.image_mono hsub)
+    rw [MeasureTheory.ae_eq_set]
+    exact ⟨measure_mono_null (Set.sdiff_subset_sdiff_left hS_sub_unit) hdiff1,
+      measure_mono_null (Set.sdiff_eq_empty.mpr hS₀_sub).subset measure_empty⟩
+  rw [MeasureTheory.setIntegral_congr_set hae_S,
+    setIntegral_planeMeasure_rect h₀ h₁ ha0 ha1 hb₂ hb₃ measurableSet_openUnitSquare h,
+    MeasureTheory.setIntegral_congr_set (ae_eq_openUnitSquare_of_subset hopen hsub).symm]
 
 end Papers.arxiv_2303_00156

@@ -13,10 +13,10 @@ module
 -/
 
 public import Papers.arxiv_2304_04499.Defs
-public import Papers.arxiv_2304_04499.LocalClustering
-public import Papers.arxiv_2304_04499.EnergyAndPositivity
-public import Papers.arxiv_2304_04499.LowerBound
 public import Mathlib.MeasureTheory.Function.EssSup
+import Papers.arxiv_2304_04499.LocalClustering
+import Papers.arxiv_2304_04499.EnergyAndPositivity
+import Papers.arxiv_2304_04499.LowerBound
 import PaperLib.MeasureTheory.Function.BoundedLowerOscillation.Basic
 import Papers.arxiv_2304_04499.SubcubeCover
 

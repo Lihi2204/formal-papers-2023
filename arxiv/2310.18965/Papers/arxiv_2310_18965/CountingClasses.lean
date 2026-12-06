@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tomoyuki Yamakami, "Power of Counting by
-   Nonuniform Families of Polynomial-Size Finite Automata", arXiv:2310.18965,
+   Nonuniform Families of Polynomial-Size Finite Automata", arXiv:2310.18965v1,
    https://arxiv.org/abs/2310.18965, DOI: https://doi.org/10.1016/j.ic.2025.105372. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -27,7 +27,7 @@ import Papers.arxiv_2310_18965.UniqueDisjointnessSep
 /-!
 # Section 4 (Part 1): Counting Complexity Classes `1U`, `1SP`, `1C_=`, and `1P`
 
-This module formalizes Sections 4.1–4.3 of `arXiv:2310.18965`:
+This module formalizes Sections 4.1–4.3 of `arXiv:2310.18965v1`:
 
 * Basic containments and `1P = co-1P`.
 * **Lemma 4.1 (`lemma_4_1_parity_complement`)**: `1⊕ = co-1⊕` and `1SP = co-1SP`.
@@ -176,7 +176,8 @@ lemma Class1SP_subset_Class1Parity {Sym : Type*} : Class1SP Sym ⊆ Class1Parity
 
 /-! ### 2. Lemma 4.1 (`1⊕ = co-1⊕`, `1SP = co-1SP`) and Lemma 4.2 (`1C_=` closure) -/
 
-/-- **Lemma 4.1 (`\label{parity-complement}`, line 863)**: `1⊕ = co-1⊕` and `1SP = co-1SP`. -/
+/-- **Lemma 4.1 (`counting-nfa-2023-web-posting-ver01.tex:863`)**:
+`1⊕ = co-1⊕` and `1SP = co-1SP`. -/
 theorem lemma_4_1_parity_complement {Sym : Type*} :
     Class1Parity Sym = coClass (Class1Parity Sym) ∧
     Class1SP Sym = coClass (Class1SP Sym) := by
@@ -230,8 +231,8 @@ lemma Class1SP_subset_Class1CEqual {Sym : Type*} : Class1SP Sym ⊆ Class1CEqual
   have h2 := Class1SP_subset_coClass_Class1CEqual h1
   simpa [mem_coClass_iff] using h2
 
-/-- **Lemma 4.2 (`\label{cequal-closure}`, line 877)**: `1C_=` is closed under intersection and
-`co-1C_=` is closed under union. -/
+/-- **Lemma 4.2 (`counting-nfa-2023-web-posting-ver01.tex:877`)**: `1C_=` is closed under
+intersection and `co-1C_=` is closed under union. -/
 theorem lemma_4_2_cequal_closure {Sym : Type*} :
     (∀ L ∈ Class1CEqual Sym, ∀ K ∈ Class1CEqual Sym, interFamily L K ∈ Class1CEqual Sym) ∧
     (∀ L ∈ coClass (Class1CEqual Sym), ∀ K ∈ coClass (Class1CEqual Sym),
@@ -272,7 +273,7 @@ theorem lemma_4_2_cequal_closure {Sym : Type*} :
 
 /-! ### 3. Proposition 4.3 (`1U ⊊ 1SP`), Corollary 4.5, and `L_sp` Formalization Note -/
 
-/-- **Proposition 4.3 (`\label{oneu-vs-oneparity}`, line 903)**: `1U ⊊ 1SP`. -/
+/-- **Proposition 4.3 (`counting-nfa-2023-web-posting-ver01.tex:903`)**: `1U ⊊ 1SP`. -/
 theorem proposition_4_3_oneu_vs_onesp :
     (∀ (Sym : Type) [Fintype Sym] [Nonempty Sym], Class1U Sym ⊆ Class1SP Sym) ∧
     (∃ (Sym : Type) (_ : Fintype Sym) (_ : Nonempty Sym), Class1U Sym ≠ Class1SP Sym) := by
@@ -283,7 +284,7 @@ theorem proposition_4_3_oneu_vs_onesp :
     _ = Class1U Sym := heq.symm
     _ ⊆ Class1N Sym := Class1U_subset_Class1N
 
-/-- **Corollary 4.5 (`\label{1N-vs-1SP}`, line 960)**: `1SP ⊈ 1N`. -/
+/-- **Corollary 4.5 (`counting-nfa-2023-web-posting-ver01.tex:960`)**: `1SP ⊈ 1N`. -/
 theorem corollary_4_5_1N_vs_1SP :
     ∃ (Sym : Type) (_ : Fintype Sym) (_ : Nonempty Sym), ¬ (Class1SP Sym ⊆ Class1N Sym) := by
   rcases theorem_4_4_separate_co_oneu with ⟨Sym, hF, hN, hnot⟩
@@ -553,9 +554,9 @@ lemma exists_span_subset_le_card {α : Type*} {d : ℕ}
             simp only [c0]
             linarith
 
-/-- **Lemma 4.10 (`\label{property-1cequal}`, line 1028) — Counterexample to literal unguarded
-statement**: omitting the promise hypothesis `x ++ y ∈ (L n).yes ∪ (L n).no` makes the literal
-statement false even for a 1-state zero-gap family `L ∈ 1C_=` with `no = ∅`. -/
+/-- **Lemma 4.10 (`counting-nfa-2023-web-posting-ver01.tex:1028`) — Counterexample to literal
+unguarded statement**: omitting the promise hypothesis `x ++ y ∈ (L n).yes ∪ (L n).no` makes the
+literal statement false even for a 1-state zero-gap family `L ∈ 1C_=` with `no = ∅`. -/
 theorem lemma_4_10_property_1cequal_counterexample :
     ∃ L : PromiseFamily Bool, L ∈ Class1CEqual Bool ∧
       ∀ p : Polynomial ℕ, ∃ (n m l : ℕ) (_ : l ≤ m - 1) (z : List Bool),
@@ -620,7 +621,7 @@ theorem lemma_4_10_property_1cequal_counterexample :
     · exact hy_ne_z (by simpa [z, hy_len] using hrep)
     · exact hne rfl
 
-/-- **Lemma 4.10 (`\label{property-1cequal}`, line 1028) — Sharp repaired statement**:
+/-- **Lemma 4.10 (`counting-nfa-2023-web-posting-ver01.tex:1028`) — Sharp repaired statement**:
 for every `L ∈ 1C_=` over `[Finite Σ]`, there is a polynomial `p` such that for all `n, m, l` with
 `l ≤ m` and `z : List Σ`, there is a subset `S ⊆ A = { x ∈ Σ^{m-l} | x ++ z ∈ L_n^(+) }` of size
 `|S| ≤ p(n)` such that for any `y : List Σ` with `∀ w ∈ S, w ++ y ∈ L_n^(+)`, we have
@@ -1109,7 +1110,7 @@ lemma exists_poly_add_one_lt_two_pow (p : Polynomial ℕ) :
   obtain ⟨n, hn⟩ := hpow2 d C
   exact ⟨n, lt_of_le_of_lt (Nat.add_le_add_right (hCd n) 1) hn⟩
 
-/-- **Theorem 4.6 (`\label{N-vs-cequal}`, line 975)**:
+/-- **Theorem 4.6 (`counting-nfa-2023-web-posting-ver01.tex:975`)**:
 `(1) 1N ⊊ co-1C_= ∧ co-1N ⊊ 1C_=` and `(2) 1N ⊈ 1C_=`. -/
 theorem theorem_4_6_N_vs_cequal :
     (∀ (Sym : Type) [Fintype Sym] [Nonempty Sym],
@@ -1183,7 +1184,7 @@ theorem theorem_4_6_N_vs_cequal :
       _ ⊆ coClass (Class1CEqual Sym) := Class1SP_subset_coClass_Class1CEqual
       _ = Class1N Sym := heq'.symm
 
-/-- **Corollary 4.7 (`\label{Cequal-complement}`, line 984)**: `1C_=` is not closed under
+/-- **Corollary 4.7 (`counting-nfa-2023-web-posting-ver01.tex:984`)**: `1C_=` is not closed under
 complementation (`1C_= ≠ co-1C_=`). -/
 theorem corollary_4_7_cequal_complement :
     ∃ (Sym : Type) (_ : Fintype Sym) (_ : Nonempty Sym),
@@ -1191,7 +1192,7 @@ theorem corollary_4_7_cequal_complement :
   rcases theorem_4_6_N_vs_cequal.2.2 with ⟨Sym, hF, hN, hnot⟩
   exact ⟨Sym, hF, hN, fun heq ↦ hnot (Class1N_subset_coClass_Class1CEqual.trans heq.symm.subset)⟩
 
-/-- **Proposition 4.8 (`\label{onesp-vs-onecequal}`, line 994)**:
+/-- **Proposition 4.8 (`counting-nfa-2023-web-posting-ver01.tex:994`)**:
 `1SP ⊊ co-1C_=` and `1SP ⊊ 1C_=`. -/
 theorem proposition_4_8_onesp_vs_onecequal :
     (∀ (Sym : Type) [Fintype Sym] [Nonempty Sym],
@@ -1229,7 +1230,7 @@ lemma Class1CEqual_subset_Class1P {Sym : Type*} : Class1CEqual Sym ⊆ Class1P S
   · rw [OneNFA.gap_gapSquare, (hM n).1 x hx]
     norm_num
 
-/-- **Proposition 4.9 (`\label{onecequal-vs-onep}`, line 1006)**: `1C_= ⊊ 1P`. -/
+/-- **Proposition 4.9 (`counting-nfa-2023-web-posting-ver01.tex:1006`)**: `1C_= ⊊ 1P`. -/
 theorem proposition_4_9_onecequal_vs_onep :
     (∀ (Sym : Type) [Fintype Sym] [Nonempty Sym], Class1CEqual Sym ⊆ Class1P Sym) ∧
     (∃ (Sym : Type) (_ : Fintype Sym) (_ : Nonempty Sym), Class1CEqual Sym ≠ Class1P Sym) := by

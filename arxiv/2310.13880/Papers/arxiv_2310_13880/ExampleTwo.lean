@@ -71,6 +71,7 @@ noncomputable section
 section ExampleTwo
 
 /-- The parametrized quartic polynomial `X ^ 4 - t * X ^ 3 - X ^ 2 + t * X + 1 : ℚ[X]`. -/
+@[nolint defsWithUnderscore]
 def quarticD4Poly (t : ℤ) : ℚ[X] :=
   X ^ 4 - C (t : ℚ) * X ^ 3 - X ^ 2 + C (t : ℚ) * X + 1
 

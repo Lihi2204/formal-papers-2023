@@ -37,7 +37,7 @@ hierarchy (`MomentHierarchy`) from Coale and Anistratov (`arXiv:2308.15375v1`, S
 ## Source correspondence
 
 - `jmc-dya-nbte-podpg-Arxiv.tex` (`arXiv:2308.15375v1`, Section 4,
-  lines 283–576): non-vacuity instantiation of `\label{bte_mg}`–`\label{grey_meb}`.
+  lines 283–576): non-vacuity instantiation of Eq. (1)–Eq. (34).
 
 ## Source notes
 

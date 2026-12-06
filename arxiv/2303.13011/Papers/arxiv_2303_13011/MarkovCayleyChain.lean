@@ -42,6 +42,7 @@ open scoped BigOperators
 namespace Papers.arxiv_2303_13011
 
 /-- Scoped decidable equality on `FreeMonoid (Fin d)` induced by list equality. -/
+@[nolint defsWithUnderscore]
 scoped instance instDecidableEqFreeMonoidFin {d : ℕ} : DecidableEq (FreeMonoid (Fin d)) :=
   fun u v ↦ decidable_of_iff (u.toList = v.toList) FreeMonoid.ext_iff.symm
 
@@ -180,6 +181,7 @@ theorem mem_markovCayleyBall_of_mul {d : ℕ} {M : Matrix (Fin d) (Fin d) ℕ} {
 /-- The set of maximal $f_c$-chain roots inside the $n$-ball $\Delta_n^{\mathcal{T}_M}$ of a
 Markov-Cayley tree: words $u \in \Delta_n^{\mathcal{T}_M}$ whose last letter is not $c$
 (`banaxialextension.tex` lines 587--595, 612--615, 656--659, 690--694). -/
+@[nolint defsWithUnderscore]
 def markovCayleyChainRoots {d : ℕ} (M : Matrix (Fin d) (Fin d) ℕ) (c : Fin d) (n : ℕ) :
     Finset (FreeMonoid (Fin d)) :=
   (markovCayleyBall M n).filter fun u ↦ u.toList.getLast? ≠ some c
@@ -194,6 +196,7 @@ theorem mem_markovCayleyChainRoots {d : ℕ} {M : Matrix (Fin d) (Fin d) ℕ} {c
 
 /-- The length of the maximal $f_c$-chain $\{u f_c^k \in \Delta_n^{\mathcal{T}_M} : k \ge 0\}$
 starting at $u$ inside $\Delta_n^{\mathcal{T}_M}$. -/
+@[nolint defsWithUnderscore]
 def markovCayleyChainLen {d : ℕ} (M : Matrix (Fin d) (Fin d) ℕ) (c : Fin d) (n : ℕ)
     (u : FreeMonoid (Fin d)) : ℕ :=
   ((Finset.range (n + 1)).filter fun k ↦

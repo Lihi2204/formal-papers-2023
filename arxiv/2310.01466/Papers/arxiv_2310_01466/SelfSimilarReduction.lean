@@ -33,16 +33,17 @@ Sections 1, 2.1, and 2.2 of Barna and Mátyás (`arXiv:2310.01466v1`).
 
 - **Governing PDEs and self-similar ODE**:
   - `IsLinearDiffusionSol`: pointwise classical solution predicate for
-    $\partial_t C(x,t) = D \, \partial_{xx} C(x,t)$.
+    $\partial_t C(x,t) = D \, \partial_{xx} C(x,t)$ (Eq. (1)).
   - `IsPowerLawDiffusionSol`: pointwise classical solution predicate for
-    $\rho c_p \, \partial_t C(x,t) = \partial_x (a \, C(x,t)^n \, \partial_x C(x,t))$.
+    $\rho c_p \, \partial_t C(x,t) = \partial_x (a \, C(x,t)^n \, \partial_x C(x,t))$
+    (Eqs. (2)–(5), (7)).
   - `isPowerLawDiffusionSol_iff_expanded`: expanded product-rule form
     $\rho c_p \, \partial_t C = a (n C^{n-1} C_x^2 + C^n C_{xx})$.
-  - `IsSelfSimilarPowerLawODE`: pointwise reduced ODE predicate.
+  - `IsSelfSimilarPowerLawODE`: pointwise reduced ODE predicate (Eq. (11)).
   - `selfSimilarAnsatz`, `isPowerLawDiffusionSol_selfSimilarAnsatz_iff`: equivalence between
     the power-law diffusion PDE and `IsSelfSimilarPowerLawODE` under the scaling balance
-    $\alpha = (1 - 2\beta)/n$ (–).
-- **Constant-diffusivity (`n = 0`) explicit solutions (Section 2.2)**:
+    $\alpha = (1 - 2\beta)/n$ (Eqs. (6)–(11)).
+- **Constant-diffusivity (`n = 0`) explicit solutions (Subsection 2.2, Eqs. (12)–(14))**:
   - `gaussianDiffusionSol`, `isLinearDiffusionSol_gaussianDiffusionSol`.
   - `evenHermiteDiffusionSol`, `evenHermiteDiffusionSol_eq_neg_two_mul_deriv2_gaussian`,
     `isLinearDiffusionSol_evenHermiteDiffusionSol`.
@@ -51,14 +52,13 @@ Sections 1, 2.1, and 2.2 of Barna and Mátyás (`arXiv:2310.01466v1`).
 
 ## Source correspondence
 
-* `non-linear-diffusion-5h.tex`, Section 1, Section 2,
-  Subsection 2.1, and Subsection 2.2 (`n = 0` explicit
-  solutions).
+* `non-linear-diffusion-5h.tex`, Section 1 (lines 55–126), Section 2 (lines 128–262),
+  Subsection 2.1 (lines 264–310), and Subsection 2.2 (lines 314–335).
 
 ## Formalization Notes
 
 * None in this module; see `README.md#formalization-notes` for discrepancies in
-  Subsection 2.3.
+  Subsections 2.3 and 2.4.
 -/
 
 public section

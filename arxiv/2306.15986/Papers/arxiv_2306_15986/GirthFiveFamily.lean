@@ -148,6 +148,7 @@ private lemma treeArc_no_four_cycle {d x₁ x₂ y₁ y₂ : ℕ} (hd : 2 ≤ d)
 
 /-- Explicit infinite family of simple graphs on `Fin (10 * (n + 2) + 5)` (order
 $p_n = 10n + 25$) that are super edge-magic of size $2p_n - 5$ and girth $5$. -/
+@[nolint defsWithUnderscore]
 def girthFiveSuperEdgeMagicGraph (n : ℕ) : SimpleGraph (Fin (10 * (n + 2) + 5)) :=
   let d := n + 2
   SimpleGraph.fromRel fun u v ↦

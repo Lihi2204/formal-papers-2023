@@ -21,24 +21,23 @@ import Papers.arxiv_2302_08896.LaplacianProperties
 Concrete `FiniteWeightedDigraph` constructions for `arXiv:2302.08896v1` under standard Lean
 axioms:
 
-1. `counterexample_lemma45_lemma52_lemma53_thm54`: 4-vertex QSC digraph (`0 → 1`, `0 → 2`,
+1. `counterexample_lemma44_lemma51_lemma52_thm53`: 4-vertex QSC digraph (`0 → 1`, `0 → 2`,
    `2 ↔ 3`) with boundary `Vb = {0, 1}` and retained set `α = {0, 1}` whose eliminated block on
-   `{2, 3}` is singular (counterexample to unguarded Lemma 4.5(2), Lemma 5.2, Lemma 5.3, and
-   Theorem 5.4(2)).
-2. `counterexample_theorem48`: 4-vertex QSC digraph (`0 → 1, 2`, `1, 2 → 3`) with `α = {1, 2, 3}`,
-   where `eliminatedBlock` is invertible yet eliminating the root `0` destroys QSC.
+   `{2, 3}` is singular and whose retained power extractions are not determined by `(θ_α, P_{v,αᶜ})`
+   (counterexample to unguarded Lemma 4.4(2), Lemma 5.1, Lemma 5.2, and Theorem 5.3(2)).
+2. `counterexample_theorem47`: 4-vertex QSC digraph (`0 → 1, 2`, `1, 2 → 3`) with `α = {1, 2, 3}`,
+   where `eliminatedBlock` is invertible yet eliminating the root `0` destroys QSC (counterexample
+   to unguarded Theorem 4.7).
 3. `symmetric_weightedLaplacian_witness`: unit bidirected `Fin 2` network (`0 ↔ 1`) with a
-   symmetric nonzero weighted Laplacian (clarifying Theorem 4.1(1) and Theorem 4.6).
-4. Paper worked networks (`weightedLaplacian`, `convLaplacian`, `realizedWeightedDigraph`, and
-   `schurComplementOf`): `fourBusNetwork` (Section 4.1–4.2), `fourCycleNetwork` (Section 4.3),
-   `eightBusTheorem46Network` (Section 4.3, Fig. `\ref{theorem4_6example}`), `ieee5Network`
-   (Section 5.2, Fig. `\ref{IEEE5-reduced}`), and `ieee9Network` (Section 5.2,
-   Fig. `\ref{IEEE9-reduced}`).
+   symmetric nonzero weighted Laplacian (clarifying Theorem 4.1(1) and Theorem 4.5).
+4. Paper worked networks (`weightedLaplacian`, `convLaplacian`, and `schurComplementOf`):
+   `fourBusNetwork` (Section 4.1–4.2), `fourCycleNetwork` (Section 4.3), `ieee5Network`
+   (Section 5.2, Fig. 12 (IEEE-5)), and `ieee9Network` (Section 5.2, Fig. 13 (IEEE-9)).
 
 ## Source correspondence
 
-`templateArxiv.tex` (`arXiv:2302.08896v1`): Sections 4.1–4.3 and
-5.2; see `README.md#formalization-notes` for errata details.
+`templateArxiv.tex` (`arXiv:2302.08896v1`): Sections 4.1–4.3 and 5.2; see
+`README.md#formalization-notes` for formalization notes.
 -/
 
 public section
@@ -139,6 +138,7 @@ private def qscSinkCycleAdj (u v : Fin 4) : Bool :=
 
 /-- Quasi-strongly connected 4-vertex digraph with source `0`, sink `1`, and closed eliminated
 cycle `{2, 3}`, all with unit edge weights. -/
+@[nolint defsWithUnderscore]
 def qscSinkCycleCounterexample : FiniteWeightedDigraph (Fin 4) :=
   mkUnitDigraph qscSinkCycleAdj (by decide)
 
@@ -150,10 +150,12 @@ theorem qscSinkCycleCounterexample_adj (u v : Fin 4) :
   change qscSinkCycleAdj u v = true ↔ _
   simp [qscSinkCycleAdj, Bool.or_eq_true, Bool.and_eq_true, beq_iff_eq, or_assoc]
 
-/-- Joint counterexample showing that quasi-strong connectivity together with retaining all sink
-and source boundary vertices does not guarantee invertibility of `eliminatedBlock` when the
-eliminated subgraph contains a closed directed cycle. -/
-theorem counterexample_lemma45_lemma52_lemma53_thm54 :
+/-- Joint counterexample to unguarded `Lemma 4.4(2)`, `Lemma 5.1`, `Lemma 5.2`, and
+`Theorem 5.3(2)` (`templateArxiv.tex:490-497,879-881,910-912,954-969`):
+quasi-strong connectivity together with retaining all sink and source boundary vertices does not
+guarantee invertibility of `eliminatedBlock` when the eliminated subgraph contains a closed
+directed cycle, nor does `(θ_α, P_{v,αᶜ})` determine `P_{v,α}`. -/
+theorem counterexample_lemma44_lemma51_lemma52_thm53 :
     qscSinkCycleCounterexample.digraph.IsQuasiStronglyConnected ∧
     sinkSet qscSinkCycleCounterexample.digraph = ({1} : Set (Fin 4)) ∧
     sourceSet qscSinkCycleCounterexample.digraph = ({0} : Set (Fin 4)) ∧
@@ -165,7 +167,15 @@ theorem counterexample_lemma45_lemma52_lemma53_thm54 :
     (eliminatedBlock qscSinkCycleCounterexample.weightedLaplacian
       ({0, 1} : Finset (Fin 4))).det = 0 ∧
     ¬ IsUnit (eliminatedBlock qscSinkCycleCounterexample.weightedLaplacian
-      ({0, 1} : Finset (Fin 4))) := by
+      ({0, 1} : Finset (Fin 4))) ∧
+    (∃ θ₁ θ₂ : Fin 4 → ℝ,
+      (∀ i ∈ ({0, 1} : Finset (Fin 4)), θ₁ i = θ₂ i) ∧
+      (∀ j ∉ ({0, 1} : Finset (Fin 4)),
+        (qscSinkCycleCounterexample.weightedLaplacian *ᵥ θ₁) j =
+          (qscSinkCycleCounterexample.weightedLaplacian *ᵥ θ₂) j) ∧
+      ∃ i ∈ ({0, 1} : Finset (Fin 4)),
+        (qscSinkCycleCounterexample.weightedLaplacian *ᵥ θ₁) i ≠
+          (qscSinkCycleCounterexample.weightedLaplacian *ᵥ θ₂) i) := by
   have hqsc : qscSinkCycleCounterexample.digraph.IsQuasiStronglyConnected := by
     refine ⟨0, fun v ↦ ?_⟩
     fin_cases v
@@ -209,13 +219,51 @@ theorem counterexample_lemma45_lemma52_lemma53_thm54 :
   have hdet0 : M.det = 0 := by
     by_contra hne
     exact hnotunit (M.isUnit_iff_isUnit_det.mpr (isUnit_iff_ne_zero.mpr hne))
-  exact ⟨hqsc, hsink, hsrc, hvalid, hpart, hdet0, hnotunit⟩
+  have hnonid : ∃ θ₁ θ₂ : Fin 4 → ℝ,
+      (∀ i ∈ ({0, 1} : Finset (Fin 4)), θ₁ i = θ₂ i) ∧
+      (∀ j ∉ ({0, 1} : Finset (Fin 4)),
+        (qscSinkCycleCounterexample.weightedLaplacian *ᵥ θ₁) j =
+          (qscSinkCycleCounterexample.weightedLaplacian *ᵥ θ₂) j) ∧
+      ∃ i ∈ ({0, 1} : Finset (Fin 4)),
+        (qscSinkCycleCounterexample.weightedLaplacian *ᵥ θ₁) i ≠
+          (qscSinkCycleCounterexample.weightedLaplacian *ᵥ θ₂) i := by
+    let θ₁ : Fin 4 → ℝ := fun _ ↦ 0
+    let θ₂ : Fin 4 → ℝ := fun i ↦ if i = 2 ∨ i = 3 then 1 else 0
+    refine ⟨θ₁, θ₂, fun i hi ↦ ?_, fun j hj ↦ ?_, ⟨0, by decide, ?_⟩⟩
+    · fin_cases i <;> simp at hi <;> simp [θ₁, θ₂]
+    · fin_cases j <;> simp at hj <;>
+        simp [θ₁, θ₂, Matrix.mulVec, dotProduct, Fin.sum_univ_four, qscSinkCycleCounterexample,
+          mkUnitDigraph_weightedLaplacian_apply, qscSinkCycleAdj]
+    · simp [θ₁, θ₂, Matrix.mulVec, dotProduct, Fin.sum_univ_four, qscSinkCycleCounterexample,
+        mkUnitDigraph_weightedLaplacian_apply, qscSinkCycleAdj]
+  exact ⟨hqsc, hsink, hsrc, hvalid, hpart, hdet0, hnotunit, hnonid⟩
+
+/-- Legacy-named alias of the first seven conjuncts of
+`counterexample_lemma44_lemma51_lemma52_thm53` (for `Lemma 4.4(2)`, `Lemma 5.1`, `Lemma 5.2`,
+and `Theorem 5.3(2)`). -/
+theorem counterexample_lemma45_lemma52_lemma53_thm54 :
+    qscSinkCycleCounterexample.digraph.IsQuasiStronglyConnected ∧
+    sinkSet qscSinkCycleCounterexample.digraph = ({1} : Set (Fin 4)) ∧
+    sourceSet qscSinkCycleCounterexample.digraph = ({0} : Set (Fin 4)) ∧
+    IsValidRetainedSet ({0, 1} : Finset (Fin 4)) ({0, 1} : Finset (Fin 4)) ∧
+    (∀ v : Fin 4,
+      v ∈ sinkSet qscSinkCycleCounterexample.digraph ∨
+        v ∈ sourceSet qscSinkCycleCounterexample.digraph ↔
+      v ∈ ({0, 1} : Finset (Fin 4))) ∧
+    (eliminatedBlock qscSinkCycleCounterexample.weightedLaplacian
+      ({0, 1} : Finset (Fin 4))).det = 0 ∧
+    ¬ IsUnit (eliminatedBlock qscSinkCycleCounterexample.weightedLaplacian
+      ({0, 1} : Finset (Fin 4))) := by
+  rcases counterexample_lemma44_lemma51_lemma52_thm53 with
+    ⟨h1, h2, h3, h4, h5, h6, h7, _⟩
+  exact ⟨h1, h2, h3, h4, h5, h6, h7⟩
 
 private def qscElimRootAdj (u v : Fin 4) : Bool :=
   (u == 0 && v == 1) || (u == 0 && v == 2) || (u == 1 && v == 3) || (u == 2 && v == 3)
 
 /-- Quasi-strongly connected 4-vertex digraph rooted at `0` with edges `0 → 1`, `0 → 2`, `1 → 3`,
 and `2 → 3` (all unit weights). -/
+@[nolint defsWithUnderscore]
 def qscElimRootCounterexample : FiniteWeightedDigraph (Fin 4) :=
   mkUnitDigraph qscElimRootAdj (by decide)
 
@@ -227,10 +275,10 @@ theorem qscElimRootCounterexample_adj (u v : Fin 4) :
   change qscElimRootAdj u v = true ↔ _
   simp [qscElimRootAdj, Bool.or_eq_true, Bool.and_eq_true, beq_iff_eq, or_assoc]
 
-/-- Counterexample showing that eliminating the unique root `0` of a quasi-strongly connected
-digraph can preserve invertibility of `eliminatedBlock` while destroying quasi-strong connectivity
-in the Kron-reduced graph. -/
-theorem counterexample_theorem48 :
+/-- Counterexample to unguarded `Theorem 4.7` (`templateArxiv.tex:725-727`): eliminating the
+unique root `0` of a quasi-strongly connected digraph can preserve invertibility of
+`eliminatedBlock` while destroying quasi-strong connectivity in the Kron-reduced graph. -/
+theorem counterexample_theorem47 :
     qscElimRootCounterexample.digraph.IsQuasiStronglyConnected ∧
     IsUnit (eliminatedBlock qscElimRootCounterexample.weightedLaplacian
       ({1, 2, 3} : Finset (Fin 4))) ∧
@@ -290,11 +338,22 @@ theorem counterexample_theorem48 :
     exact (by decide : (1 : Fin 4) ≠ 2) (congrArg Subtype.val (hr1.symm.trans hr2))
   exact ⟨hqsc, isUnit_of_right_inv hmul, hnot_qsc⟩
 
+/-- Legacy-named alias of `counterexample_theorem47`. -/
+theorem counterexample_theorem48 :
+    qscElimRootCounterexample.digraph.IsQuasiStronglyConnected ∧
+    IsUnit (eliminatedBlock qscElimRootCounterexample.weightedLaplacian
+      ({1, 2, 3} : Finset (Fin 4))) ∧
+    ¬ (realizedWeightedDigraph (schurComplementOf
+        qscElimRootCounterexample.weightedLaplacian
+        ({1, 2, 3} : Finset (Fin 4)))).digraph.IsQuasiStronglyConnected :=
+  counterexample_theorem47
+
 end Counterexamples
 
 section SymmetricWitness
 
 /-- Bidirected 2-vertex digraph (`0 ↔ 1`) with unit edge weights. -/
+@[nolint defsWithUnderscore]
 def symmetricTwoCycle : FiniteWeightedDigraph (Fin 2) :=
   mkUnitDigraph (fun u v : Fin 2 ↦ u != v) (by decide)
 
@@ -332,6 +391,7 @@ private def fourBusWeight (u v : Fin 4) : ℝ :=
 
 /-- The 4-bus lossless DC power flow network with edges
 `(0, 2) : 1`, `(0, 3) : 2`, `(3, 2) : 3`, `(2, 1) : 4`, and `(3, 1) : 5`. -/
+@[nolint defsWithUnderscore]
 def fourBusNetwork : FiniteWeightedDigraph (Fin 4) :=
   mkWeightedDigraph fourBusAdj (by decide) fourBusWeight fun i j h ↦ by
     fin_cases i <;> fin_cases j <;> simp [fourBusAdj, fourBusWeight] at h ⊢
@@ -363,6 +423,7 @@ private def fourCycleAdj (u v : Fin 4) : Bool :=
   (u == 0 && v == 1) || (u == 1 && v == 2) || (u == 2 && v == 3) || (u == 3 && v == 0)
 
 /-- Directed 4-cycle `0 → 1 → 2 → 3 → 0` with unit edge weights. -/
+@[nolint defsWithUnderscore]
 def fourCycleNetwork : FiniteWeightedDigraph (Fin 4) :=
   mkUnitDigraph fourCycleAdj (by decide)
 
@@ -411,7 +472,8 @@ private def ieee5Adj (u v : Fin 5) : Bool :=
   (u == 0 && (v == 1 || v == 2)) || (u == 1 && (v == 2 || v == 3 || v == 4)) ||
   (u == 2 && v == 3) || (u == 3 && v == 4)
 
-/-- IEEE-5 test feeder directed graph with unit edge weights (`Fig. \ref{IEEE5-reduced}`). -/
+/-- IEEE-5 test feeder directed graph with unit edge weights (`Fig. 12 (IEEE-5)`). -/
+@[nolint defsWithUnderscore]
 def ieee5Network : FiniteWeightedDigraph (Fin 5) :=
   mkUnitDigraph ieee5Adj (by decide)
 
@@ -466,7 +528,8 @@ private def ieee9Adj (u v : Fin 9) : Bool :=
   (u == 3 && (v == 4 || v == 5)) || (u == 6 && (v == 4 || v == 7)) ||
   (u == 8 && (v == 5 || v == 7))
 
-/-- IEEE-9 test feeder directed graph with unit edge weights (`Fig. \ref{IEEE9-reduced}`). -/
+/-- IEEE-9 test feeder directed graph with unit edge weights (`Fig. 13 (IEEE-9)`). -/
+@[nolint defsWithUnderscore]
 def ieee9Network : FiniteWeightedDigraph (Fin 9) :=
   mkUnitDigraph ieee9Adj (by decide)
 

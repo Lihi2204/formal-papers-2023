@@ -18,21 +18,21 @@ public import Papers.arxiv_2303_13171.BrownianBridgeProjection
 # Lower Bounds for Exact Asymptotic Error Behaviour (Section 3, Theorem 2)
 
 This module formalizes the conditional Brownian bridge lower bounds and Theorem 2
-(`\label{sec:lower_bound}`, equations `(15)`–`(21)`) of Łukasz Stępień,
+(Section 3, equations `(16)`–`(24)`) of Łukasz Stępień,
 *Adaptive step-size control for global approximation of SDEs driven by countably dimensional Wiener
 process* (`arXiv:2303.13171v1`, submitted 2023-03-23) under standard Lean axioms:
 
 1. **Master conditional Brownian bridge lower bounds**: establishes
    `l2ProcessNorm_eulerProcess_sub_measurable_ge` and `l2ProcessNorm_sol_sub_measurable_ge` for
    arbitrary jointly Borel measurable reconstructors of discrete Wiener evaluations.
-2. **Individual-method and uniform-parameter lower bounds (Theorem 2)**: proves equations `(17)`
-   (`err_lower_est_1`), `(18)` (`liminf_cost_err_noneq_gt`), `(19)` (`proof_lower_bound_noneq`),
+2. **Individual-method and uniform-parameter lower bounds (Theorem 2)**: proves equations `(18)`
+   (`err_lower_est_1`), `(19)` (`liminf_cost_err_noneq_gt`), `(20)` (`proof_lower_bound_noneq`),
    `liminf_cost_err_eq_gt`, `proof_lower_bound_eq`, and the sharp uniform-parameter infimum lower
    bounds `th_AC_noneq_uniform_inf` and `th_AC_eq_uniform_inf`.
 
 See `Papers.arxiv_2303_13171.PointwiseInfCounterexample` and `README.md#formalization-notes`
 for sharp counterexamples demonstrating why unrestricted pointwise-in-$n$ infima over non-uniform
-$n_0(\overline{X})$ thresholds fail `(20)` and `(21)`.
+$n_0(\overline{X})$ thresholds fail `(23)` and `(24)`.
 
 ## Main declarations
 
@@ -49,21 +49,21 @@ $n_0(\overline{X})$ thresholds fail `(20)` and `(21)`.
 ## Source correspondence
 
 * `main.tex` (`arXiv:2303.13171v1`, lines 375–487):
-  * `\label{eq:euler_minus_cond}`, `\label{eq:err_lower_est_1}`:
+  * Eqs. `(16)`, `(18)`:
     `l2ProcessNorm_eulerProcess_sub_measurable_ge`, `err_lower_est_1`.
-  * `\label{eq:err_lower_est_2}`, `\label{eq:proof_lower_bound_noneq}`:
+  * Eqs. `(19)`, `(20)`:
     `liminf_cost_err_noneq_gt`, `proof_lower_bound_noneq`.
-  * `\label{eq:err_lower_est_3}`, `\label{eq:proof_lower_bound_eq}`:
+  * Eqs. `(21)`, `(22)`:
     `liminf_cost_err_eq_gt`, `proof_lower_bound_eq`.
-  * Theorem 2:
+  * Theorem 2 (Eqs. `(23)`–`(24)`):
     `th_AC_noneq_uniform_inf`, `th_AC_eq_uniform_inf`.
 
 ## Formalization Notes
 
-See `README.md#formalization-notes` for Theorem 2 (`\label{th:AC_noneq}`,
-`main.tex:462-471`): in `\label{eq:bar_kn}` (`main.tex:343`), the threshold $n_0(\overline{X})$
+See `README.md#formalization-notes` for Theorem 2 (Eqs. `(23)`–`(24)`,
+`main.tex:462-471`): in Eq. `(13)` (`main.tex:343`), the threshold $n_0(\overline{X})$
 depends on the method $\overline{X}$, so an unrestricted pointwise-in-$n$ infimum over all
-$\overline{X} \in \chi_{noneq}^{\bar{M}}$ (or $\chi_{eq}^{\bar{M}}$) violates `(20)` and `(21)` on
+$\overline{X} \in \chi_{noneq}^{\bar{M}}$ (or $\chi_{eq}^{\bar{M}}$) violates `(23)` and `(24)` on
 concrete admissible SDE coefficients (see `PointwiseInfCounterexample.lean`). Both individual-method
 lower bounds (`proof_lower_bound_noneq`, `proof_lower_bound_eq`) and uniform-parameter
 pointwise-infimum lower bounds (`th_AC_noneq_uniform_inf`, `th_AC_eq_uniform_inf`) hold
@@ -519,10 +519,9 @@ private lemma inv_auxMeshCount_le {k : ℕ} (hk : 4 ≤ k) :
     _ = 2 * (k : ℝ) ^ (-(3 / 4 : ℝ)) := by
         rw [Real.rpow_neg hk_pos.le]; field_simp
 
-/-- Equation `(17)` (`\label{eq:err_lower_est_1}`, `main.tex:414-421`): for any admissible method
-`alg ∈ \chi_{noneq}`, with augmented partition
-`\widetilde{\Delta}_n = \bar{\Delta}_n \cup \Delta_{m_n}^{eq}`, there exist constants `D₁, D₂ > 0`
-independent of `n` and `alg` such that
+/-- Equation `(18)` (`main.tex:414-421`): for any admissible method `alg ∈ \chi_{noneq}`, with
+augmented partition `\widetilde{\Delta}_n = \bar{\Delta}_n \cup \Delta_{m_n}^{eq}`, there exist
+constants `D₁, D₂ > 0` independent of `n` and `alg` such that
 `‖X - alg.eval n‖₂ ≥ ((1/6) ∑ ‖σ^{M_n}(t̃_j)‖^2 (Δt̃_j)^2)^(1/2) - D₁ / m_n - D₂ * δ(M_n)`. -/
 theorem err_lower_est_1 {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {ℱ : Filtration ℝ≥0 mΩ} {W : ℕ → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
@@ -957,7 +956,7 @@ private lemma uniform_step_err_lower_eq {Ω : Type*} {mΩ : MeasurableSpace Ω}
   dsimp only [err_eq]
   linarith [hmul_base, hbridge_eq, hsqrt_sub, hpen_mesh, hpen_trunc, hexp_pen]
 
-/-- Equation `(18)` (`\label{eq:err_lower_est_2}`, `main.tex:435`): unconditional `liminf`-style
+/-- Equation `(19)` (`main.tex:435`): unconditional `liminf`-style
 lower bound for every `alg ∈ \chi_{noneq}`: for every `L < constNoneq T σ` (when `σ ≢ 0`),
 eventually `L < (alg.M n)^(-1/2) * (methodCost T σ alg n)^(1/2) * ‖X - alg.eval n‖₂`. -/
 theorem liminf_cost_err_noneq_gt {Ω : Type*} {mΩ : MeasurableSpace Ω}
@@ -984,7 +983,7 @@ theorem liminf_cost_err_noneq_gt {Ω : Type*} {mΩ : MeasurableSpace Ω}
   have hstep := hlow alg rfl (hbd n hn₀).1 (hbd n hn₀).2
   linarith
 
-/-- Equation `(19)` (`\label{eq:proof_lower_bound_noneq}`, `main.tex:444`): for every admissible
+/-- Equation `(20)` (`main.tex:444`): for every admissible
 method `alg ∈ \chi_{noneq}` and non-degenerate `σ ≢ 0`,
 `M_n^(1/2) * constNoneq T σ ⪅ (methodCost T σ alg n)^(1/2) * ‖X - alg.eval n‖₂`. -/
 theorem proof_lower_bound_noneq {Ω : Type*} {mΩ : MeasurableSpace Ω}
@@ -1036,7 +1035,7 @@ theorem proof_lower_bound_noneq {Ω : Type*} {mΩ : MeasurableSpace Ω}
   rw [hcancel] at hmul
   linarith
 
-/-- Equation `\label{eq:err_lower_est_3}` (`main.tex:450`): `liminf` lower bound for every
+/-- Equation `(21)` (`main.tex:450`): `liminf` lower bound for every
 equidistant method `alg ∈ \chi_{eq}`. -/
 theorem liminf_cost_err_eq_gt {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {ℱ : Filtration ℝ≥0 mΩ} {W : ℕ → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
@@ -1066,7 +1065,7 @@ theorem liminf_cost_err_eq_gt {Ω : Type*} {mΩ : MeasurableSpace Ω}
   have hstep := hlow alg rfl (hbd n hn₀).1 (hbd n hn₀).2 (hn₁_eq n hn₁)
   linarith
 
-/-- Equation `(21)` / `\label{eq:proof_lower_bound_eq}` (`main.tex:457`): for every equidistant
+/-- Equation `(22)` (`main.tex:457`): for every equidistant
 admissible method `alg ∈ \chi_{eq}` and non-degenerate `σ ≢ 0`,
 `M_n^(1/2) * constEq T σ ⪅ (methodCost T σ alg n)^(1/2) * ‖X - alg.eval n‖₂`. -/
 theorem proof_lower_bound_eq {Ω : Type*} {mΩ : MeasurableSpace Ω}
@@ -1119,10 +1118,10 @@ theorem proof_lower_bound_eq {Ω : Type*} {mΩ : MeasurableSpace Ω}
   rw [hcancel] at hmul
   linarith
 
-/-- **Theorem 2 (`\label{th:AC_lower}`, `\label{th:AC_noneq}` — sharp uniform-parameter infimum
-form)**: over any nonempty subclass `S` of admissible methods with fixed truncation sequence
-`M ∈ admissibleTruncations δ` and uniform step-window constants `(Cbar₁, Cbar₂, n₀)`, the pointwise
-infimum `⨅ alg ∈ S, (methodCost ...)^(1/2) * ‖X - alg.eval n‖₂` satisfies `(20)`. -/
+/-- **Theorem 2 (Eq. `(23)` — sharp uniform-parameter infimum form)**: over any nonempty subclass
+`S` of admissible methods with fixed truncation sequence `M ∈ admissibleTruncations δ` and uniform
+step-window constants `(Cbar₁, Cbar₂, n₀)`, the pointwise infimum
+`⨅ alg ∈ S, (methodCost ...)^(1/2) * ‖X - alg.eval n‖₂` satisfies `(23)`. -/
 theorem th_AC_noneq_uniform_inf {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {ℱ : Filtration ℝ≥0 mΩ} {W : ℕ → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
     (hW : IsNormalCylindricalBrownian ℱ W P) {T C₁ C₂ : ℝ} {δ : ℕ → ℝ}
@@ -1189,10 +1188,9 @@ theorem th_AC_noneq_uniform_inf {Ω : Type*} {mΩ : MeasurableSpace Ω}
   filter_upwards [ha_pos, hlow_ev r hr] with n ha hgt
   exact (lt_div_iff₀ ha).mpr hgt
 
-/-- **Theorem 2 (`\label{th:AC_lower}`, `\label{th:AC_eq}` — sharp uniform-parameter infimum
-form)**: over any nonempty subclass `S` of equidistant admissible methods with fixed truncation
-sequence `M ∈ admissibleTruncations δ` and uniform thresholds `(Cbar₁, Cbar₂, n₀, n₁)`, the
-pointwise infimum satisfies `(21)`. -/
+/-- **Theorem 2 (Eq. `(24)` — sharp uniform-parameter infimum form)**: over any nonempty subclass
+`S` of equidistant admissible methods with fixed truncation sequence `M ∈ admissibleTruncations δ`
+and uniform thresholds `(Cbar₁, Cbar₂, n₀, n₁)`, the pointwise infimum satisfies `(24)`. -/
 theorem th_AC_eq_uniform_inf {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {ℱ : Filtration ℝ≥0 mΩ} {W : ℕ → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
     (hW : IsNormalCylindricalBrownian ℱ W P) {T C₁ C₂ : ℝ} {δ : ℕ → ℝ}

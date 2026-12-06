@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Félix del Teso, María Medina, Pablo Ochoa,
    "Higher-order asymptotic expansions and finite difference schemes for the fractional
-   p-Laplacian", arXiv:2303.02502, https://arxiv.org/abs/2303.02502, DOI:
+   p-Laplacian", arXiv:2303.02502v1, https://arxiv.org/abs/2303.02502, DOI:
    https://doi.org/10.1007/s00208-023-02748-x. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -30,23 +30,23 @@ threshold `p = 2 / (1 - s)`.
 
 ## Main declarations
 
-* `abs_tilingTailIntegral_sub_discreteTailSumInt_le`: repaired `\label{estT1}` under global
+* `abs_tilingTailIntegral_sub_discreteTailSumInt_le`: repaired Lemma 4.2 under global
   Lipschitz regularity (`LipschitzWith L_φ φ`) without logarithmic losses.
 * `abs_discreteTailSumInt_sub_discreteTailSumMid_le`: `|I_2|` comparison between
   `discreteTailSumInt` and `discreteTailSumMid`.
-* `abs_tilingTailIntegral_sub_discreteTailSumMid_le`: repaired `\label{estT2}` under global
+* `abs_tilingTailIntegral_sub_discreteTailSumMid_le`: repaired Lemma 4.3 under global
   Lipschitz regularity (`LipschitzWith L_φ φ`) without logarithmic losses.
 
 ## Source correspondence
 
 * `2023-03-04-OrdersMVP.tex` (`arXiv:2303.02502v1`):
-  `\label{estT1}` (lines 1214–1257) and `\label{estT2}` (lines 1259–1294).
+  Lemma 4.2 (lines 1214–1257) and Lemma 4.3 (lines 1259–1294).
 
 ## Formalization notes
 
-* `\label{estT1}` and `\label{estT2}` omit the global Lipschitz hypothesis required when
+* Lemma 4.2 and Lemma 4.3 omit the global Lipschitz hypothesis required when
   `p ≥ 2 / (1 - s)` (`not_estT1_without_global_lipschitz`), and the `O(h r^{p - 1 - s p})` shell
-  rate in `\label{estT1}` for `1 < p < 2` requires non-vanishing gradient
+  rate in Lemma 4.2 for `1 < p < 2` requires non-vanishing gradient
   (`not_tailIntegral_sub_tilingTailIntegral_without_noncrit`). Avoiding the spurious `log(1 / r)`
   loss at `p = 2 / (1 - s)` requires cube symmetrization on `gridCube h 0` when `2 ≤ p`.
 -/
@@ -657,8 +657,8 @@ private theorem inner_cube_pt_one_two_le (hd : 1 ≤ d) {s p : ℝ} (hs₀ : 0 <
       rw [Real.mul_rpow (by positivity) hh0.le] at h1
       exact ((abs_pLaplaceVec_sub_le_of_le_two hp1 hp2 _ _).trans
         (mul_le_mul_of_nonneg_left h1 (by positivity))).trans_eq (by ring)
-    have hmem : yα + z ∈ gridCube h α := fun i ↦ by
-      have hzi := hz i
+    have hmem : yα + z ∈ gridCube h α := mem_gridCube_iff.mpr fun i ↦ by
+      have hzi := mem_gridCube_iff.mp hz i
       simp only [Pi.zero_apply, Int.cast_zero, mul_zero, zero_sub, zero_add] at hzi
       rw [PiLp.add_apply, gridPoint_apply]
       exact ⟨by linarith [hzi.1], by linarith [hzi.2]⟩
@@ -934,8 +934,8 @@ private theorem outer_cube_int_error_le (hd : 1 ≤ d) {s p : ℝ} (hs₀ : 0 < 
             (Real.mul_rpow hL₁_nn hh0.le)
           exact ((abs_pLaplaceVec_sub_le_of_le_two hp hp_lt2.le _ _).trans
             (mul_le_mul_of_nonneg_left h1 (by positivity))).trans_eq (by ring)
-      have hmem : yα + z ∈ gridCube h α.1 := fun i ↦ by
-        have hzi := hz i
+      have hmem : yα + z ∈ gridCube h α.1 := mem_gridCube_iff.mpr fun i ↦ by
+        have hzi := mem_gridCube_iff.mp hz i
         simp only [Pi.zero_apply, Int.cast_zero, mul_zero, zero_sub, zero_add] at hzi
         rw [PiLp.add_apply, gridPoint_apply]
         exact ⟨by linarith [hzi.1], by linarith [hzi.2]⟩

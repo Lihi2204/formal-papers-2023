@@ -73,7 +73,7 @@ Gain Graphs* (`arXiv:2307.05718v1`):
 
 ## Source correspondence
 
-* `arXiv:2307.05718v1`, Section 4, Figure 3 (`\label{fig4}`, lines 274--299):
+* `arXiv:2307.05718v1`, Section 4, Figure 3 (lines 274--299):
   `witnessFig3`, `witnessFig3DistMatrix`, `witnessFig3AbsDistMatrix`,
   `charpoly_witnessFig3DistMatrix_eq`, `charpoly_witnessFig3DistMatrix_eq_prod_linear`.
 
@@ -88,7 +88,7 @@ Gain Graphs* (`arXiv:2307.05718v1`):
   `Papers.arxiv_2307_05718.fig3PaperProd_ne_charpoly`).
 -/
 
-@[expose] public section
+public section
 
 open Matrix Polynomial SimpleGraph
 open scoped Finset

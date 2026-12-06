@@ -19,14 +19,14 @@ import Mathlib.MeasureTheory.Constructions.Pi
 /-!
 # Regression Model and Null Hypothesis of No Effect
 
-Formalizes the regression setup and null hypothesis of Section 2 (`\label{sec:problem}`,
-Equation `\eqref{null}`) of Ciszewski, Söhl, Leenen, van Trigt, and
+Formalizes the regression setup and null hypothesis of Section 2.1–2.2 (`main.tex`,
+lines 139–276, Eq. (1)) of Ciszewski, Söhl, Leenen, van Trigt, and
 Jongbloed (`arXiv:2305.02685v1`):
 
 - For a predictor space $\mathcal{X}$, response $Y : \Omega \to \mathbb{R}$, and function class
   $\mathcal{F} \subseteq (\mathcal{X} \to \mathbb{R})$, `evalFamily` packages the family
   $(f(x))_{f \in \mathcal{F}} \in \mathbb{R}^{\mathcal{F}}$, and `RegressionNullHypothesis`
-  formalizes Equation `\eqref{null}`:
+  formalizes Eq. (1):
   $$H_0 : Y \perp (f(X))_{f \in \mathcal{F}}.$$
 - `regressionNullHypothesis_iff_forall_finTuple`: equivalence between $H_0$ and independence of
   $Y$ from all finite tuples $(f_1(X), \dots, f_k(X))$ via Dynkin's $\pi$-$\lambda$ theorem.
@@ -44,7 +44,7 @@ Jongbloed (`arXiv:2305.02685v1`):
 - `main.tex` (`arXiv:2305.02685v1`):
   - Section 2.1: `indepFun_evalFamily_of_indepFun`,
     `condExp_regression_eq_ae`, `regressionNullHypothesis_of_const_add_noise`.
-  - Section 2.2, Equation `\eqref{null}`: `evalFamily`, `RegressionNullHypothesis`,
+  - Section 2.2, Eq. (1): `evalFamily`, `RegressionNullHypothesis`,
     `regressionNullHypothesis_iff_forall_finTuple`, `regressionNullHypothesis_union_const`,
     `RegressionNullHypothesis.of_indepFun`,
     `regressionNullHypothesis_iff_indepFun_of_comap_eq`.
@@ -55,7 +55,7 @@ None for the definitions and statements in this module. See `README.md#formaliza
 the conditioning discrepancy in Propositions 1 and 2 (`PermutationInvariance.lean`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2305_02685
 
@@ -67,7 +67,7 @@ variable {𝒳 : Type*}
 
 /-- Evaluation map sending a predictor point $x \in \mathcal{X}$ to the indexed family
 $(f(x))_{f \in \mathcal{F}} \in \mathbb{R}^{\mathcal{F}}$. -/
-def evalFamily (ℱ : Set (𝒳 → ℝ)) (x : 𝒳) (f : ℱ) : ℝ :=
+@[expose, nolint defsWithUnderscore] def evalFamily (ℱ : Set (𝒳 → ℝ)) (x : 𝒳) (f : ℱ) : ℝ :=
   f.1 x
 
 lemma evalFamily_def (ℱ : Set (𝒳 → ℝ)) (x : 𝒳) :
@@ -81,6 +81,7 @@ lemma evalFamily_apply (ℱ : Set (𝒳 → ℝ)) (x : 𝒳) (f : ℱ) :
 
 /-- Finite-tuple evaluation sending $x \in \mathcal{X}$ to $(f_1(x), \dots, f_k(x)) \in
 \mathbb{R}^k$ for a $k$-tuple $f : \mathrm{Fin}\,k \to \mathcal{F}$. -/
+@[expose, nolint defsWithUnderscore]
 def evalFinTuple (ℱ : Set (𝒳 → ℝ)) {k : ℕ} (fs : Fin k → ℱ) (x : 𝒳) (i : Fin k) : ℝ :=
   (fs i).1 x
 
@@ -94,7 +95,7 @@ lemma evalFinTuple_apply (ℱ : Set (𝒳 → ℝ)) {k : ℕ} (fs : Fin k → �
   rfl
 
 /-- Set of all constant functions $\mathcal{X} \to \mathbb{R}$. -/
-def constFunctions (𝒳 : Type*) : Set (𝒳 → ℝ) :=
+@[expose, nolint defsWithUnderscore] def constFunctions (𝒳 : Type*) : Set (𝒳 → ℝ) :=
   {g | ∃ c : ℝ, g = fun _ ↦ c}
 
 lemma constFunctions_def :
@@ -126,8 +127,9 @@ section NullHypothesis
 
 variable {Ω 𝒳 : Type*} [MeasurableSpace Ω]
 
-/-- Null hypothesis $H_0$ of no effect for function class $\mathcal{F}$ (Equation `\eqref{null}`
+/-- Null hypothesis $H_0$ of no effect for function class $\mathcal{F}$ (Eq. (1)
 of `arXiv:2305.02685v1`): $Y$ is independent of the indexed family $(f(X))_{f \in \mathcal{F}}$. -/
+@[expose, nolint defsWithUnderscore]
 def RegressionNullHypothesis (ℱ : Set (𝒳 → ℝ)) (X : Ω → 𝒳) (Y : Ω → ℝ)
     (μ : Measure Ω) : Prop :=
   IndepFun Y (fun ω ↦ evalFamily ℱ (X ω)) μ

@@ -28,56 +28,58 @@ import TauCeti.GroupTheory.Amenable.Subgroup
 This module formalizes the entropic characterizations of locally finite groups among countable
 amenable groups from Raymond's *Shifts of Finite Type on Locally Finite Groups*
 (`main.tex`, `arXiv:2304.07582`) under standard Lean axioms,
-completing Theorem II (`\label{thmII}`), the negative witness for local typicality on Grigorchuk's
+completing Theorem II, the negative witness for local typicality on Grigorchuk's
 first group, the affirmative answer to Barbieri's Question 3.19, and the Section 5 reduction of
 removing local typicality from Theorem II(d).
 
 ## Main declarations
 
-* `Papers.«arxiv-2304.07582».isAtypical_grigorchukGroup`, `not_isTypical_grigorchukGroup`,
-  `not_isLocallyTypical_grigorchukGroup`, and `hasFoelnerSets_of_isLocallyFinite`: atypicality and
+* `Papers.arxiv_2304_07582.isAtypical_grigorchukGroup`,
+  `Papers.arxiv_2304_07582.not_isTypical_grigorchukGroup`,
+  `Papers.arxiv_2304_07582.not_isLocallyTypical_grigorchukGroup`, and
+  `Papers.arxiv_2304_07582.hasFoelnerSets_of_isLocallyFinite`: atypicality and
   non-local-typicality of `GrigorchukGroup` under standard Lean axioms, and counting-measure Følner
   sets for locally finite groups.
-* `Papers.«arxiv-2304.07582».eq_singleton_fixed_of_topEntropy_eq_zero`,
-  `exists_isOfFiniteType_topEntropy_eq_zero_one_lt_enatCard_of_not_isLocallyFinite`, and
-  `exists_isOfFiniteType_topEntropy_eq_zero_one_lt_natCard_of_fg`: Section 4.2.1 zero-entropy SFT
-  characterization of locally finite groups (`\label{2_0_ent}`).
-* `Papers.«arxiv-2304.07582».isEntropyMinimal_of_isLocallyFinite` and
-  `exists_isOfFiniteType_not_isEntropyMinimal_of_not_isLocallyFinite`: Section 4.2.2
-  entropy-minimality characterization of locally finite groups.
+* `Papers.arxiv_2304_07582.eq_singleton_fixed_of_topEntropy_eq_zero`,
+  `exists_isOfFiniteType_topEntropy_eq_zero_one_lt_enatCard_of_not_isLocallyFinite`,
+  and `Papers.arxiv_2304_07582.exists_isOfFiniteType_topEntropy_eq_zero_one_lt_natCard_of_fg`:
+  Section 4.2.1 zero-entropy SFT characterization of locally finite groups (Lemmas 4.12--4.13).
+* `Papers.arxiv_2304_07582.isEntropyMinimal_of_isLocallyFinite` and
+  `Papers.arxiv_2304_07582.exists_isOfFiniteType_not_isEntropyMinimal_of_not_isLocallyFinite`:
+  Section 4.2.2 entropy-minimality characterization of locally finite groups (Lemmas 4.14--4.15).
 * `exists_isOfFiniteType_two_isMeasureOfMaximalEntropy_of_not_isLocallyFinite`:
-  Section 4.2.4 converse constructing two distinct measures of maximal entropy on a `Bool`-SFT over
-  any non-locally-finite group (paired with `LocallyFiniteMME.lean`).
-* `Papers.«arxiv-2304.07582».isLocallyFinite_tfae_entropy` and
-  `isLocallyFinite_tfae_entropy_of_amenable`: universe-polymorphic five-way `List.TFAE`
-  characterization across `(G : Type u)` and `(A : Type v)` (`\label{thmII}`).
-* `Papers.«arxiv-2304.07582».exists_sft_no_zero_entropy_subSFT_of_isLocallyFinite`,
-  `exists_countable_amenable_sft_no_zero_entropy_subSFT`,
-  `isLocallyFinite_of_sftEntropySet_subset_ratLogSet_of_forall_fg_torsion`,
-  `theoremII_witness_multiplicative_finsupp_zmod_two`, and
-  `theoremII_witness_not_locallyFinite_multiplicative_int`: Barbieri's Question 3.19, the Section 5
-  torsion-subgroup reduction, and intended-domain witnesses.
+  Section 4.2.4 converse (Lemma 4.21) constructing two distinct measures of maximal entropy on a
+  `Bool`-SFT over any non-locally-finite group (paired with `LocallyFiniteMME.lean`).
+* `Papers.arxiv_2304_07582.isLocallyFinite_tfae_entropy` and
+  `Papers.arxiv_2304_07582.isLocallyFinite_tfae_entropy_of_amenable`: universe-polymorphic five-way
+  `List.TFAE` characterization across `(G : Type u)` and `(A : Type v)` (Theorem II).
+* `Papers.arxiv_2304_07582.exists_sft_no_zero_entropy_subSFT_of_isLocallyFinite`,
+  `Papers.arxiv_2304_07582.exists_countable_amenable_sft_no_zero_entropy_subSFT`,
+  `Papers.arxiv_2304_07582.isLocallyFinite_of_sftEntropySet_subset_ratLogSet_of_forall_fg_torsion`,
+  `Papers.arxiv_2304_07582.theoremII_witness_multiplicative_finsupp_zmod_two`, and
+  `Papers.arxiv_2304_07582.theoremII_witness_not_locallyFinite_multiplicative_int`: Barbieri's
+  Question 3.19, the Section 5 torsion-subgroup reduction, and intended-domain witnesses.
 
 ## Source correspondence
 
 * `main.tex` (`arXiv:2304.07582`):
-  - Section 1, lines 62--74 (`\label{thmII}`) and Section 4.2, lines 936--950:
+  - Section 1, Theorem II (lines 62--74) and Section 4.2 (lines 936--950):
     `hasFoelnerSets_of_isLocallyFinite`, `isLocallyFinite_tfae_entropy`,
     `isLocallyFinite_tfae_entropy_of_amenable`.
-  - Section 1, lines 78--83 and Section 5 (`\label{FR}`), lines 1123--1124 (Barbieri Question 3.19):
+  - Section 1, lines 78--83 and Section 5 (Final Remarks, lines 1123--1124, Barbieri Question 3.19):
     `exists_sft_no_zero_entropy_subSFT_of_isLocallyFinite`,
     `exists_countable_amenable_sft_no_zero_entropy_subSFT`.
-  - Section 2.1 (`\label{DEF}`, line 109) and Section 4.2.3 (`\label{LF-sft_ent}`, lines
-    1047--1056): `isAtypical_grigorchukGroup`, `not_isTypical_grigorchukGroup`,
+  - Section 2.1 (Definitions and Notation, line 109) and Section 4.2.3 (lines 1047--1056):
+    `isAtypical_grigorchukGroup`, `not_isTypical_grigorchukGroup`,
     `not_isLocallyTypical_grigorchukGroup`.
-  - Section 4.2.1, lines 952--976 (`\label{2_0_ent}`): `eq_singleton_fixed_of_topEntropy_eq_zero`,
+  - Section 4.2.1, Lemmas 4.12--4.13 (lines 952--976): `eq_singleton_fixed_of_topEntropy_eq_zero`,
     `exists_isOfFiniteType_topEntropy_eq_zero_one_lt_enatCard_of_not_isLocallyFinite`,
     `exists_isOfFiniteType_topEntropy_eq_zero_one_lt_natCard_of_fg`.
-  - Section 4.2.2, lines 978--999: `isEntropyMinimal_of_isLocallyFinite`,
+  - Section 4.2.2, Lemmas 4.14--4.15 (lines 978--999): `isEntropyMinimal_of_isLocallyFinite`,
     `exists_isOfFiniteType_not_isEntropyMinimal_of_not_isLocallyFinite`.
-  - Section 4.2.4, lines 1110--1119 (`[\ref{II:mme} \implies \ref{II:lf}]`):
+  - Section 4.2.4, Lemma 4.21 (Theorem II(e) => II(a), lines 1110--1119):
     `exists_isOfFiniteType_two_isMeasureOfMaximalEntropy_of_not_isLocallyFinite`.
-  - Section 5 (`\label{FR}`), lines 1130--1138:
+  - Section 5 (Final Remarks, lines 1130--1138):
     `isLocallyFinite_of_sftEntropySet_subset_ratLogSet_of_forall_fg_torsion`.
 
 ## Formalization notes
@@ -86,7 +88,7 @@ removing local typicality from Theorem II(d).
   explicitly allows $G$-shifts defined by forbidden patterns (and hence $G$-SFTs) to be empty, while
   lines 72, 380, 946, and 1085 assert existence of a unique Borel probability measure of maximal
   entropy for every $G$-SFT without restricting to nonempty $G$-SFTs (unlike Theorem II(b) at line
-  66 and Definition `\ref{DEF:top_ent}` at line 318). Because `(⊥ : MulSubshift Bool G)` is of
+  66 and Definition 2.15 at line 318). Because `(⊥ : MulSubshift Bool G)` is of
   finite type yet supports no probability measure (`not_exists_isMeasureOfMaximalEntropy_bot` in
   `LocallyFiniteMME.lean`), condition (e) in `isLocallyFinite_tfae_entropy` and
   `isLocallyFinite_tfae_entropy_of_amenable` includes `(X : Set (G → A)).Nonempty`.
@@ -215,10 +217,9 @@ end AlphabetTransport
 
 section ZeroEntropySFT
 
-/-- **Lemma `[\ref{thmII}\ref{II:lf} \implies \ref{thmII}\ref{II:0_ent}]` (`main.tex` lines
-955--964)**: over a locally finite group `G` and finite discrete inhabited alphabet `A`, every
-nonempty subshift of finite type `X : MulSubshift A G` with `X.topEntropy = 0` consists of a single
-shift-fixed configuration. -/
+/-- **Lemma 4.12 (Theorem II(a) => II(b), `main.tex` lines 955--964)**: over a locally finite group
+`G` and finite discrete inhabited alphabet `A`, every nonempty subshift of finite type
+`X : MulSubshift A G` with `X.topEntropy = 0` consists of a single shift-fixed configuration. -/
 theorem eq_singleton_fixed_of_topEntropy_eq_zero {A G : Type*}
     [Group G] [TauCeti.Group.IsLocallyFinite G]
     [TopologicalSpace A] [DiscreteTopology A] [Finite A] [Inhabited A]
@@ -274,11 +275,10 @@ private lemma exists_twoPoint_freeExtension_of_not_isLocallyFinite {G : Type*} [
   exact ⟨X, hx0, hx1, isOfFiniteType_freeExtension (twoPointSubshift_isOfFiniteType (H := H)),
     hXent⟩
 
-/-- **Lemma `\label{2_0_ent}` (`[\ref{thmII}\ref{II:0_ent} \implies \ref{thmII}\ref{II:lf}]`,
-`main.tex` lines 967--976)**: over any group `G` that is not locally finite, there exists a nonempty
-`Bool`-subshift of finite type `X` with `X.topEntropy = 0` containing at least two distinct
-configurations (`Nontrivial X` and `1 < ENat.card X`, avoiding `Nat.card` totalization to `0` when
-`H ≤ G` has infinite index). -/
+/-- **Lemma 4.13 (Theorem II(b) => II(a), `main.tex` lines 967--976)**: over any group `G` that is
+not locally finite, there exists a nonempty `Bool`-subshift of finite type `X` with
+`X.topEntropy = 0` containing at least two distinct configurations (`Nontrivial X` and
+`1 < ENat.card X`, avoiding `Nat.card` totalization to `0` when `H ≤ G` has infinite index). -/
 theorem exists_isOfFiniteType_topEntropy_eq_zero_one_lt_enatCard_of_not_isLocallyFinite
     {G : Type*} [Group G] (hG : ¬ TauCeti.Group.IsLocallyFinite G) :
     ∃ X : MulSubshift Bool G,
@@ -342,9 +342,9 @@ private lemma exists_freeExtension_of_hasWindow_subset {A G : Type*} [Group G]
   refine ⟨?_, fun hp ↦ ⟨pull p, ⟨p, hp, rfl⟩, hmap hp⟩⟩
   rintro ⟨_, ⟨q, hq, rfl⟩, rfl⟩; rwa [hmap hq]
 
-/-- **Lemma `[\ref{thmII}\ref{II:lf} \implies \ref{thmII}\ref{II:ent_min}]` (`main.tex` lines
-981--991)**: over a locally finite group `G` and finite discrete inhabited alphabet `A`, every
-subshift of finite type `X : MulSubshift A G` is entropy minimal. -/
+/-- **Lemma 4.14 (Theorem II(a) => II(c), `main.tex` lines 981--991)**: over a locally finite group
+`G` and finite discrete inhabited alphabet `A`, every subshift of finite type `X : MulSubshift A G`
+is entropy minimal. -/
 theorem isEntropyMinimal_of_isLocallyFinite {A G : Type*}
     [Group G] [TauCeti.Group.IsLocallyFinite G]
     [TopologicalSpace A] [DiscreteTopology A] [Finite A] [Inhabited A]
@@ -407,9 +407,9 @@ private lemma exists_not_isEntropyMinimal_of_equiv_bool {G A : Type*} [Group G]
   refine ⟨X, ⟨c₀, hc₀⟩, isOfFiniteType_mapAlphabetSubshift eA hX₀sft, fun hmin ↦ ?_⟩
   linarith [MulSubshift.isEntropyMinimal_iff.mp hmin Z ⟨c₀, rfl⟩ hZlt]
 
-/-- **Lemma `[\ref{thmII}\ref{II:ent_min} \implies \ref{thmII}\ref{II:lf}]` (`main.tex` lines
-994--999)**: over any group `G` that is not locally finite, there exists a nonempty `Bool`-subshift
-of finite type that is not entropy minimal. -/
+/-- **Lemma 4.15 (Theorem II(c) => II(a), `main.tex` lines 994--999)**: over any group `G` that is
+not locally finite, there exists a nonempty `Bool`-subshift of finite type that is not entropy
+minimal. -/
 theorem exists_isOfFiniteType_not_isEntropyMinimal_of_not_isLocallyFinite {G : Type*} [Group G]
     (hG : ¬ TauCeti.Group.IsLocallyFinite G) :
     ∃ X : MulSubshift Bool G,
@@ -462,9 +462,9 @@ private lemma exists_two_isMeasureOfMaximalEntropy_of_equiv_bool {G A : Type*} [
     exact one_ne_zero hval
   exact ⟨X, ⟨fun _ ↦ eA false, hy0⟩, hXsft, Measure.dirac x₀, Measure.dirac x₁, hne, hmme₀, hmme₁⟩
 
-/-- **Lemma `[\ref{II:mme} \implies \ref{II:lf}]` (`main.tex` lines 1112--1119)**: over any group
-`G` that is not locally finite, there exists a nonempty `Bool`-subshift of finite type admitting at
-least two distinct measures of maximal entropy. -/
+/-- **Lemma 4.21 (Theorem II(e) => II(a), `main.tex` lines 1112--1119)**: over any group `G` that is
+not locally finite, there exists a nonempty `Bool`-subshift of finite type admitting at least two
+distinct measures of maximal entropy. -/
 theorem exists_isOfFiniteType_two_isMeasureOfMaximalEntropy_of_not_isLocallyFinite {G : Type*}
     [Group G] (hG : ¬ TauCeti.Group.IsLocallyFinite G) :
     ∃ X : MulSubshift Bool G,
@@ -504,7 +504,7 @@ private lemma topEntropy_twoPointSubshift_of_hasFoelnerSets {G : Type*} [Group G
       (tendsto_natCast_atTop_atTop.comp hF.tendsto_card_atTop_of_infinite)
   exact tendsto_nhds_unique htend hzero
 
-/-- **Theorem II (`\label{thmII}`, `main.tex` lines 62--74 & 936--948)** in terms of
+/-- **Theorem II (`main.tex` lines 62--74 & 936--948)** in terms of
 `TauCeti.HasFoelnerSets G`: for a countable group `G : Type u` admitting counting-measure Følner
 sets and any alphabet universe `v`, local finiteness of `G` is equivalent to each of:
 1. every nonempty zero-entropy `G`-SFT over a finite discrete inhabited alphabet `A : Type v` being
@@ -584,7 +584,7 @@ theorem isLocallyFinite_tfae_entropy.{u, v} (G : Type u) [Group G] [Countable G]
     exact hne ((huniq μ₁ hμ₁).trans (huniq μ₂ hμ₂).symm)
   tfae_finish
 
-/-- **Theorem II (`\label{thmII}`, `main.tex` lines 62--74 & 936--948)** for discrete amenable
+/-- **Theorem II (`main.tex` lines 62--74 & 936--948)** for discrete amenable
 groups: for a countable discrete topological group `G : Type u` satisfying `TauCeti.Amenable G` and
 any alphabet universe `v`, local finiteness of `G` is equivalent to the four entropic and
 measure-theoretic conditions on `G`-SFTs. -/

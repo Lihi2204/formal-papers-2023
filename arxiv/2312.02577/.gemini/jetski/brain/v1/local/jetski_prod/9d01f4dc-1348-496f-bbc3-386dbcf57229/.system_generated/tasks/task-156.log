@@ -1,0 +1,27 @@
+✖ [7942/7950] Building Papers.arxiv_2312_02577.BakerDavenport (6.3s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2312_02577/BakerDavenport.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2312_02577/BakerDavenport.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2312_02577/BakerDavenport.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2312_02577/BakerDavenport.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2312_02577/BakerDavenport.setup.json --json
+error: Papers/arxiv_2312_02577/BakerDavenport.lean:148:4: `simp` already closes the goal
+
+Hint: Use `simp` instead of `simpa`:
+  [apply] simp
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+error: Papers/arxiv_2312_02577/BakerDavenport.lean:184:4: Tactic `decide` failed to reduce
+  @decide ((17 / 12).den = 12) (instDecidableEqNat (17 / 12).den 12)
+to `true` or `false`.
+
+After unfolding the instances `instDecidableEqNat` and `Nat.decEq`, reduction got stuck at
+  (17 / 12).den.beq 12
+✖ [7944/7950] Building Papers.arxiv_2312_02577.LucasNumber (6.3s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2312_02577/LucasNumber.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2312_02577/LucasNumber.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2312_02577/LucasNumber.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2312_02577/LucasNumber.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2312_02577/LucasNumber.setup.json --json
+error: Papers/arxiv_2312_02577/LucasNumber.lean:234:33: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ↑1 - 1
+in the target expression
+  Real.goldenRatio ^ (1 - 1) ≤ ↑1
+
+case one
+⊢ Real.goldenRatio ^ (1 - 1) ≤ ↑1
+Some required targets logged failures:
+- Papers.arxiv_2312_02577.BakerDavenport
+- Papers.arxiv_2312_02577.LucasNumber
+error: build failed

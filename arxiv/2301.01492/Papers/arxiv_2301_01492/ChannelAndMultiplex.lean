@@ -76,7 +76,7 @@ variance discrepancy) of Pavel Loskot, "A Pulse-Shape Binary Multiplex Modulatio
   `Papers.«arxiv-2301.01492».alternatingPilotData_noise_variance`,
   `Papers.«arxiv-2301.01492».nyquist_repetition_noise_variance`,
   `Papers.«arxiv-2301.01492».psbm_repetition_noise_variance`, and
-  `Papers.«arxiv-2301.01492».spreading_correlator_noise_variance`: General Eq. (37) correlated-noise
+  `Papers.«arxiv-2301.01492».spreading_correlator_noise_variance`: General Eq. (20) correlated-noise
   contiguous sum variance `(2 * N - 1) * σw ^ 2`, general stride-2 weighted noise variance
   `(∑ n < N, ‖c n‖ ^ 2) * σw ^ 2`, and exact noise variances for alternating pilot-data combining
   (`(N + 1) * σw ^ 2`), Nyquist repetition combining (`N * σw ^ 2`), PSBM repetition combining
@@ -98,38 +98,40 @@ variance discrepancy) of Pavel Loskot, "A Pulse-Shape Binary Multiplex Modulatio
 
 From `main3.tex` (`arXiv:2301.01492v1`):
 
-* Section 3, Eqs. (17)–(18): `multipathTapResponse`, `multipath_matched_filter_decomposition`,
-  `multipath_matched_filter_isi_decomposition`.
-* Section 3, threshold ISI count `ISI(μ)` (lines 305–320): `multipathTapResponse_single_path_symm`,
-  `isiCountFin`, `isiCountFin_even_of_symm`, `multipath_isiCountFin_even`,
-  `psbm_multipathTapResponse_eq`, `psbm_isi_set_eq`, `psbm_isiCountFin_eq_two`.
-* Section 4, Eq. (23): `psbm_awgn_matched_filter`.
-* Section 4, Eq. (37) and FIR noise displays (lines 394–410): `firNoise`, `firNoise_mean_zero`,
-  `firNoise_autocorr`, `firNoise_uncorrelated_of_two_le_abs_sub`, `firNoise_sum_telescope`,
-  `firNoise_sum_variance`, `firNoise_sum_variance_real`,
+* Section 3, Eqs. (13)–(14) (`main3.tex:278–296`): `multipathTapResponse`,
+  `multipath_matched_filter_decomposition`, `multipath_matched_filter_isi_decomposition`.
+* Section 3, threshold ISI count `ISI(μ)` (Eq. (15), `main3.tex:305–320`):
+  `multipathTapResponse_single_path_symm`, `isiCountFin`, `isiCountFin_even_of_symm`,
+  `multipath_isiCountFin_even`, `psbm_multipathTapResponse_eq`, `psbm_isi_set_eq`,
+  `psbm_isiCountFin_eq_two`.
+* Section 4, Eq. (19) (`main3.tex:381–389`): `psbm_awgn_matched_filter`.
+* Section 4, Eqs. (20)–(22) and FIR noise displays (`main3.tex:394–410`): `firNoise`,
+  `firNoise_mean_zero`, `firNoise_autocorr`, `firNoise_uncorrelated_of_two_le_abs_sub`,
+  `firNoise_sum_telescope`, `firNoise_sum_variance`, `firNoise_sum_variance_real`,
   `firNoise_sum_variance_gt_uncorrelated`, `twoPilot_noise_sum_variance`, and
   `correlated_noise_sum_variance`.
-* Section 4.2–4.3 (lines 515–539, 564–577): `correlated_noise_stride2_weighted_variance`,
+* Section 4.2–4.3 (`main3.tex:515–539`, `564–577`): `correlated_noise_stride2_weighted_variance`,
   `alternatingPilotData_noise_variance`, `nyquist_repetition_noise_variance`,
   `psbm_repetition_noise_variance`, and `spreading_correlator_noise_variance`.
-* Section 4, Eq. (34) (with `2 * k - 1` / `2 * k` substream indexing matching Fig. 3) and
-  Section 4.1: `multiplexStreams`, `multiplexStreams_odd`, `multiplexStreams_even`,
-  `psbm_multiplex_odd`, `psbm_multiplex_even`, `sic_odd_recovery`, `sic_even_recovery`.
+* Section 4, Eq. (23) (`main3.tex:417–421`, with `2 * k - 1` / `2 * k` substream indexing
+  matching Fig. 3) and Section 4.1: `multiplexStreams`, `multiplexStreams_odd`,
+  `multiplexStreams_even`, `psbm_multiplex_odd`, `psbm_multiplex_even`, `sic_odd_recovery`,
+  `sic_even_recovery`.
 
 ## Source statement notes
 
-In `arXiv:2301.01492v1` (Section 4.3, `main3.tex` line 576), the spreading correlator SNR is
+In `arXiv:2301.01492v1` (Section 4.3, `main3.tex:576`), the spreading correlator SNR is
 claimed to scale as $\gamma \propto N^2 / (2N - 1)$ on the ground that the combined noise variance
 grows as $2N - 1$. However, the stream-1 and stream-2 correlators sample the received sequence at
 stride $2$ (`2 * n` and `2 * n + 1`), so adjacent correlator noise samples are separated by $2$
-symbol periods and are uncorrelated under Eq. (37). Consequently, for unit-energy spreading codes
+symbol periods and are uncorrelated under Eq. (20). Consequently, for unit-energy spreading codes
 ($\sum_{n < N} |c_1(n)|^2 = N$), the exact correlator noise variance is $N \sigma_w^2$ and the SNR
 scales as $N^2 / N = N$ (`spreading_correlator_noise_variance`,
 `erratum_spreading_snr_variance_discrepancy`, and concrete probability-space witness
 `erratum_spreading_snr_variance_witness`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2301_01492
 

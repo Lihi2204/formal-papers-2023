@@ -29,9 +29,9 @@ concrete counterexample witnesses for Discrepancies 1 and 2 of `arXiv:2302.10429
    - At `η_l = 2, λ = 1, K = 2`, `proxWeightSum 2 1 2 = 0` despite `η_l ≤ 2λ` and `K ≥ λ / η_l`.
    - At `η_l = 2, λ = 1, K = 1`, `proxWeightSum 2 1 1 = 2 > 1` so `γ⁻¹ = 1 / 2 < 1`.
    - At `η_l = 3 / 2, λ = 1, K = 1` (`γ = 3 / 2 > 0`) on `F_0(x) = ‖x‖^2 / 2` with exact
-     deterministic gradients, `\label{true_global_update}` fails at `t = 1` (`9 / 4` vs. `-31 / 8`)
+     deterministic gradients, Lemma C.4 fails at `t = 1` (`9 / 4` vs. `-31 / 8`)
      in both conditional-expectation and integral forms.
-2. **Local-update variance constant in `\label{global_update}`**:
+2. **Local-update variance constant in Lemma C.5**:
    - On `F_0(x) = ‖x‖^2 / 2` at `x^0 = 0`, `η_l = λ = 1 / 100`, `K = 1`, `α = 1`, `ρ = 1 / √6`,
      both independent two-coin Rademacher noise (`Bool × Bool`) and shared single-coin noise
      (`Bool`) yield `0` on the left-hand side and a strictly negative right-hand side (`-P / 6 < 0`
@@ -64,8 +64,7 @@ concrete counterexample witnesses for Discrepancies 1 and 2 of `arXiv:2302.10429
 
 Verifies concrete counterexamples on `EuclideanSpace ℝ (Fin 1)` for Discrepancies 1 and 2 in
 `arXiv:2302.10429v1`: (1) `η_l ≤ 2λ` vs. `η_l ≤ λ` in weight-positivity and
-`\label{true_global_update}`, and (2) variance constant `P(12 σ_g^2 + σ_l^2)` in
-`\label{global_update}`.
+Lemma C.4, and (2) variance constant `P(12 σ_g^2 + σ_l^2)` in Lemma C.5.
 -/
 
 public section
@@ -302,7 +301,7 @@ theorem counterexample_global_update_two_lambda :
     · rw [show proxWeightSum (3 / 2) 1 1 = 3 / 2 from hγ] at hqa ⊢
       rw [hg0, hg1, hqa]; norm_num
 
-/-- Filtered conditional-expectation and integral counterexample to `\label{true_global_update}`
+/-- Filtered conditional-expectation and integral counterexample to Lemma C.4
 under `λ < η_l ≤ 2λ`: on `(PUnit, Measure.dirac PUnit.unit)` with constant `⊤` filtration,
 `quadClient` (`L = 1`, `σ_g = 0`), `σ_l = 0`, `η_l = 3 / 2`, `lam = 1`, `K = 1`, `α = 0`, `ρ = 0`,
 `x0 = unitBasisVec`, all `HasBoundedStochasticGrad` and step-size hypotheses (`η_l ≤ 2 * lam`,
@@ -387,7 +386,7 @@ theorem counterexample_true_global_update_condExp :
       integral_const, probReal_univ, one_smul] at h_int
     exact h_not (by simpa [one_div] using h_int)
 
-/-! ### Discrepancy 2: Local-update variance constant in `\label{global_update}` -/
+/-! ### Discrepancy 2: Local-update variance constant in Lemma C.5 -/
 
 /-- Closed-loop two-coin base stochastic gradient sequence on `quadClient` at
 `η_l = 1 / 100, lam = 1 / 100, α = 1, K = 1, x0 = 0`, adding Rademacher noise from `ω.1`. -/
@@ -651,7 +650,7 @@ theorem hasBoundedStochasticGrad_twoCoin (ρ : ℝ) :
       rw [condExp_const (fun _ _ ↦ MeasurableSet.of_discrete) (0 : ℝ)]
       exact Filter.Eventually.of_forall fun _ ↦ by norm_num
 
-/-- Filtered conditional-expectation and integral counterexample to `\label{global_update}`'s
+/-- Filtered conditional-expectation and integral counterexample to Lemma C.5's
 `P * (12 * σ_g ^ 2 + σ_l ^ 2)` bound: on `(Bool × Bool, twoCoinMeasure)` with
 `twoCoinFiltration`, `quadClient` (`L = 1`, `σ_g = 0`), `σ_l = 1`, `η_l = lam = 1 / 100`, `K = 1`,
 `α = 1`, `ρ = 1 / √6`, all smoothness, heterogeneity, `HasBoundedStochasticGrad`, and step-size

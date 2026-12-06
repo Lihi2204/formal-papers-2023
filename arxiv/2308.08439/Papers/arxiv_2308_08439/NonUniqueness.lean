@@ -53,7 +53,7 @@ $a_2 < 2\pi / 5$ in the complementary delay region $S_2$).
 
 ## Source correspondence
 
-* `DiracTwoDelays.tex` (`arXiv:2308.08439v1`), Section 3 (`\label{400}`, and Remark 3.1, lines
+* `DiracTwoDelays.tex` (`arXiv:2308.08439v1`), Section 3 (Eq. (3.11) and Remark 3.1, lines
   677–822).
 
 ## Formalization Notes

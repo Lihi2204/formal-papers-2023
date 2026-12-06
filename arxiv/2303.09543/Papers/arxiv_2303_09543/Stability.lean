@@ -69,7 +69,7 @@ delays.
   solutions matching the flow $\phi_t(y_0)$.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Metric Real Set
 open scoped Topology
@@ -79,6 +79,7 @@ namespace Papers.arxiv_2303_09543
 section Definitions
 
 /-- The **proportional-delay function** $\tau(t) = (1 - q) t$ realizing $q t$ as $t - \tau(t)$. -/
+@[expose, nolint defsWithUnderscore]
 def propDelayTau (q t : ℝ) : ℝ := (1 - q) * t
 lemma propDelayTau_def (q t : ℝ) : propDelayTau q t = (1 - q) * t := rfl
 @[simp, grind =] lemma propDelayTau_apply (q t : ℝ) : propDelayTau q t = (1 - q) * t := rfl
@@ -96,6 +97,7 @@ theorem propDelayTau_zero (q : ℝ) : propDelayTau q 0 = 0 := by simp [propDelay
 
 /-- An **equilibrium point** $y^*$ of $y'(t) = f(y(t), y(t - \tau(t)))$, defined by
 $f(y^*, y^*) = 0$. -/
+@[expose, nolint defsWithUnderscore]
 def IsDdeEquilibrium (f : ℝ → ℝ → ℝ) (yStar : ℝ) : Prop := f yStar yStar = 0
 lemma isDdeEquilibrium_def (f : ℝ → ℝ → ℝ) (yStar : ℝ) :
     IsDdeEquilibrium f yStar = (f yStar yStar = 0) := rfl
@@ -104,6 +106,7 @@ lemma isDdeEquilibrium_def (f : ℝ → ℝ → ℝ) (yStar : ℝ) :
 
 /-- Local Lipschitz continuity of $f(u, v)$ on the closed square
 $\{(u, v) : |u - y^*| \le r_0,\; |v - y^*| \le r_0\}$ with constant $L \ge 0$. -/
+@[expose, nolint defsWithUnderscore]
 def IsLocalLipschitzAt (f : ℝ → ℝ → ℝ) (yStar r₀ L : ℝ) : Prop :=
   0 < r₀ ∧ 0 ≤ L ∧ ∀ u₁ v₁ u₂ v₂,
     |u₁ - yStar| ≤ r₀ → |v₁ - yStar| ≤ r₀ → |u₂ - yStar| ≤ r₀ → |v₂ - yStar| ≤ r₀ →
@@ -120,6 +123,7 @@ lemma isLocalLipschitzAt_def (f : ℝ → ℝ → ℝ) (yStar r₀ L : ℝ) :
 /-- A trajectory $y \colon \mathbb{R} \to \mathbb{R}$ is a **solution on $[t_0, t_1)$** of
 $y'(t) = f(y(t), y(t - \tau(t)))$ if $y$ is continuous on $(-\infty, t_0] \cup (t_0, t_1)$ and
 satisfies $y'(t) = f(y(t), y(t - \tau(t)))$ on $(t_0, t_1)$. -/
+@[expose, nolint defsWithUnderscore]
 def IsTimeDepDdeSolOn (f : ℝ → ℝ → ℝ) (τ : ℝ → ℝ) (t₀ t₁ : ℝ) (y : ℝ → ℝ) : Prop :=
   ContinuousOn y (Iic t₀ ∪ Ioo t₀ t₁) ∧
     ∀ t ∈ Ioo t₀ t₁, HasDerivAt y (f (y t) (y (t - τ t))) t
@@ -139,6 +143,7 @@ theorem isTimeDepDdeSolOn_const_of_isDdeEquilibrium {f : ℝ → ℝ → ℝ} {y
 /-- A trajectory $y \colon \mathbb{R} \to \mathbb{R}$ is a **global solution on $[t_0, \infty)$**
 of $y'(t) = f(y(t), y(t - \tau(t)))$ if $y$ is continuous on $\mathbb{R}$ and satisfies
 $y'(t) = f(y(t), y(t - \tau(t)))$ for every $t > t_0$. -/
+@[expose, nolint defsWithUnderscore]
 def IsGlobalTimeDepDdeSol (f : ℝ → ℝ → ℝ) (τ : ℝ → ℝ) (t₀ : ℝ) (y : ℝ → ℝ) : Prop :=
   Continuous y ∧ ∀ t ∈ Ioi t₀, HasDerivAt y (f (y t) (y (t - τ t))) t
 lemma isGlobalTimeDepDdeSol_def (f : ℝ → ℝ → ℝ) (τ : ℝ → ℝ) (t₀ : ℝ) (y : ℝ → ℝ) :
@@ -157,6 +162,7 @@ theorem IsGlobalTimeDepDdeSol.isTimeDepDdeSolOn {f : ℝ → ℝ → ℝ} {τ : 
 exists $\delta > 0$ such that every solution $y$ on $[t_0, \bar{t})$ with
 $|y(s) - y^*| < \delta$ for $s \le t_0$ satisfies $|y(t) - y^*| < \varepsilon$ on
 $[t_0, \bar{t})$. -/
+@[expose, nolint defsWithUnderscore]
 def IsFiniteTimeDdeStableOn (f : ℝ → ℝ → ℝ) (τ : ℝ → ℝ) (yStar t₀ tBar : ℝ) : Prop :=
   ∀ ε > 0, ∃ δ > 0, ∀ y : ℝ → ℝ, IsTimeDepDdeSolOn f τ t₀ tBar y →
     (∀ s ≤ t₀, |y s - yStar| < δ) → ∀ t ∈ Ico t₀ tBar, |y t - yStar| < ε
@@ -174,6 +180,7 @@ lemma isFiniteTimeDdeStableOn_def (f : ℝ → ℝ → ℝ) (τ : ℝ → ℝ) (
 initial histories admit global solutions on $[t_0, \infty)$ (matching the flow $\phi_t(y_0)$ of
 Definition 5.1), and every global solution starting near $y^*$ remains near $y^*$ for all
 $t \ge t_0$. -/
+@[expose, nolint defsWithUnderscore]
 def IsDdeLyapunovStable (f : ℝ → ℝ → ℝ) (τ : ℝ → ℝ) (yStar t₀ : ℝ) : Prop :=
   (∃ δ_ex > 0, ∀ y₀ : ℝ, |y₀ - yStar| < δ_ex →
     ∃ z : ℝ → ℝ, IsGlobalTimeDepDdeSol f τ t₀ z ∧ ∀ s ≤ t₀, z s = y₀) ∧
@@ -193,6 +200,7 @@ lemma isDdeLyapunovStable_def (f : ℝ → ℝ → ℝ) (τ : ℝ → ℝ) (ySta
         (∀ s ≤ t₀, |y s - yStar| < δ) → ∀ t ≥ t₀, |y t - yStar| < ε) := Iff.rfl
 
 /-- **Asymptotic stability** of an equilibrium $y^*$ at initial time $t_0$. -/
+@[expose, nolint defsWithUnderscore]
 def IsDdeAsympStable (f : ℝ → ℝ → ℝ) (τ : ℝ → ℝ) (yStar t₀ : ℝ) : Prop :=
   IsDdeLyapunovStable f τ yStar t₀ ∧
     ∃ δ₀ > 0, ∀ y : ℝ → ℝ, IsGlobalTimeDepDdeSol f τ t₀ y →
@@ -576,6 +584,7 @@ section CharacteristicRoots
 /-- The **scalar delay characteristic quasi-polynomial**
 $\Delta(\lambda) = \lambda - a - b e^{-\lambda \tau^*}$ for $y'(t) = a y(t) + b y(t - \tau^*)$,
 defined directly as `ODE.hayesCharFun`. -/
+@[nolint defsWithUnderscore]
 noncomputable abbrev scalarDelayCharPoly (a b τStar : ℝ) (lam : ℂ) : ℂ :=
   ODE.hayesCharFun a b τStar lam
 

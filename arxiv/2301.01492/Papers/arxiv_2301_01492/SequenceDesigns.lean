@@ -75,7 +75,7 @@ formalized in `Papers.«arxiv-2301.01492».RademacherAndDPSK`.
 
 From `main3.tex` (`arXiv:2301.01492v1`):
 
-- Section 4 (`\label{eq:23}`, `\label{eq:34}`) and Section 4.2:
+- Section 4, Eq. (19) (`main3.tex:381–389`), Eq. (23) (`main3.tex:417–421`), and Section 4.2:
   `psbmNoiselessSample`, `psbmSample`, `fadingPsbmSample`, zero-symbol separator decoupling,
   pilot-data sub-sequences, `alternatingPilotDataSeq`, and repetition diversity.
 - Section 4.3 (deterministic spreading):

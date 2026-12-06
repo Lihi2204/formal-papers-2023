@@ -84,7 +84,7 @@ Section 1.2 of the Giesekus LAOS harmonic-balance paper (`arXiv:2301.11131v1`).
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2301_11131
 
@@ -113,19 +113,19 @@ noncomputable def stepShearDamping (α γ : ℝ) : ℝ :=
 theorem stepShearDenom_def (α lam γ t : ℝ) :
     stepShearDenom α lam γ t =
       1 + 2 * α ^ 2 * γ ^ 2 * (1 - Real.cosh (t / lam)) * Real.exp (-t / lam) +
-        α * γ ^ 2 * (1 - Real.exp (-t / lam)) :=
+        α * γ ^ 2 * (1 - Real.exp (-t / lam)) := by
   rfl
 
 theorem linearRelaxModulus_def (G lam t : ℝ) :
-    linearRelaxModulus G lam t = G * Real.exp (-t / lam) :=
+    linearRelaxModulus G lam t = G * Real.exp (-t / lam) := by
   rfl
 
 theorem stepShearRelaxModulus_def (G α lam γ t : ℝ) :
-    stepShearRelaxModulus G α lam γ t = G * Real.exp (-t / lam) / stepShearDenom α lam γ t :=
+    stepShearRelaxModulus G α lam γ t = G * Real.exp (-t / lam) / stepShearDenom α lam γ t := by
   rfl
 
 theorem stepShearDamping_def (α γ : ℝ) :
-    stepShearDamping α γ = (1 + α * (1 - α) * γ ^ 2)⁻¹ :=
+    stepShearDamping α γ = (1 + α * (1 - α) * γ ^ 2)⁻¹ := by
   rfl
 
 /-- Exact algebraic factorization of `stepShearDenom` in terms of $1 - e^{-t/\lambda}$. -/
@@ -303,17 +303,17 @@ noncomputable def stepShearSigma12 (G α lam γ t : ℝ) : ℝ :=
 theorem stepShearSigma11_def (G α lam γ t : ℝ) :
     stepShearSigma11 G α lam γ t =
       G * γ ^ 2 * (1 - α * (1 - Real.exp (-t / lam))) * Real.exp (-t / lam) /
-        stepShearDenom α lam γ t :=
+        stepShearDenom α lam γ t := by
   rfl
 
 theorem stepShearSigma22_def (G α lam γ t : ℝ) :
     stepShearSigma22 G α lam γ t =
       -G * γ ^ 2 * (α * (1 - Real.exp (-t / lam))) * Real.exp (-t / lam) /
-        stepShearDenom α lam γ t :=
+        stepShearDenom α lam γ t := by
   rfl
 
 theorem stepShearSigma12_def (G α lam γ t : ℝ) :
-    stepShearSigma12 G α lam γ t = γ * stepShearRelaxModulus G α lam γ t :=
+    stepShearSigma12 G α lam γ t = γ * stepShearRelaxModulus G α lam γ t := by
   rfl
 
 @[simp]
@@ -566,32 +566,32 @@ theorem stepShearMatrix_def (G α lam γ t : ℝ) :
         | 0, 1 => stepShearSigma12 G α lam γ t
         | 1, 0 => stepShearSigma12 G α lam γ t
         | 1, 1 => stepShearSigma22 G α lam γ t
-        | _, _ => 0 :=
+        | _, _ => 0 := by
   rfl
 
 theorem stepShearFactorMatrix_def (G α lam γ t : ℝ) :
     stepShearFactorMatrix G α lam γ t =
-      1 + (α / G * (1 - Real.exp (-t / lam))) • stepShearMatrix G α lam γ 0 :=
+      1 + (α / G * (1 - Real.exp (-t / lam))) • stepShearMatrix G α lam γ 0 := by
   rfl
 
 @[simp] theorem stepShearMatrix_apply_00 (G α lam γ t : ℝ) :
-    stepShearMatrix G α lam γ t 0 0 = stepShearSigma11 G α lam γ t := rfl
+    stepShearMatrix G α lam γ t 0 0 = stepShearSigma11 G α lam γ t := by rfl
 @[simp] theorem stepShearMatrix_apply_01 (G α lam γ t : ℝ) :
-    stepShearMatrix G α lam γ t 0 1 = stepShearSigma12 G α lam γ t := rfl
+    stepShearMatrix G α lam γ t 0 1 = stepShearSigma12 G α lam γ t := by rfl
 @[simp] theorem stepShearMatrix_apply_02 (G α lam γ t : ℝ) :
-    stepShearMatrix G α lam γ t 0 2 = 0 := rfl
+    stepShearMatrix G α lam γ t 0 2 = 0 := by rfl
 @[simp] theorem stepShearMatrix_apply_10 (G α lam γ t : ℝ) :
-    stepShearMatrix G α lam γ t 1 0 = stepShearSigma12 G α lam γ t := rfl
+    stepShearMatrix G α lam γ t 1 0 = stepShearSigma12 G α lam γ t := by rfl
 @[simp] theorem stepShearMatrix_apply_11 (G α lam γ t : ℝ) :
-    stepShearMatrix G α lam γ t 1 1 = stepShearSigma22 G α lam γ t := rfl
+    stepShearMatrix G α lam γ t 1 1 = stepShearSigma22 G α lam γ t := by rfl
 @[simp] theorem stepShearMatrix_apply_12 (G α lam γ t : ℝ) :
-    stepShearMatrix G α lam γ t 1 2 = 0 := rfl
+    stepShearMatrix G α lam γ t 1 2 = 0 := by rfl
 @[simp] theorem stepShearMatrix_apply_20 (G α lam γ t : ℝ) :
-    stepShearMatrix G α lam γ t 2 0 = 0 := rfl
+    stepShearMatrix G α lam γ t 2 0 = 0 := by rfl
 @[simp] theorem stepShearMatrix_apply_21 (G α lam γ t : ℝ) :
-    stepShearMatrix G α lam γ t 2 1 = 0 := rfl
+    stepShearMatrix G α lam γ t 2 1 = 0 := by rfl
 @[simp] theorem stepShearMatrix_apply_22 (G α lam γ t : ℝ) :
-    stepShearMatrix G α lam γ t 2 2 = 0 := rfl
+    stepShearMatrix G α lam γ t 2 2 = 0 := by rfl
 
 /-- Symmetry of the $3 \times 3$ step-shear extra-stress tensor `stepShearMatrix`. -/
 @[simp]

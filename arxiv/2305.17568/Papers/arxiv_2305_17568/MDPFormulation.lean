@@ -17,14 +17,15 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Combinatorics.SimpleGraph.Metric
 public import Mathlib.Probability.ProbabilityMassFunction.Constructions
 
+import Mathlib.Tactic.Linter.Style
 import TauCeti.Probability.ProbabilityMassFunction.Finite
 
 /-!
 # Multi-Agent Constrained Markov Decision Processes with General Utilities
 
 Formalization of the decentralized Safe Multi-Agent Constrained Markov Decision Process (CMDP)
-formulation with general utilities from Section 2, Section 5, Appendix A, Appendix C.1, and
-Appendix E of Donghao Ying, Yunkai Zhang, Yuhao Ding, Alec Koppel, and Javad Lavaei, *Scalable
+formulation with general utilities from Section 2, Section 5, Appendix C, Appendix F.1, and
+Appendix H of Donghao Ying, Yunkai Zhang, Yuhao Ding, Alec Koppel, and Javad Lavaei, *Scalable
 Primal-Dual Actor-Critic Method for Safe Multi-Agent RL with General Utilities*
 (`arXiv:2305.17568v1`).
 
@@ -68,21 +69,21 @@ Corresponds to `arXiv:2305.17568v1`:
   `FactorizedPolicy`, `globalOccupancy`, `localOccupancy`, `SafeMARLProblem`,
   `SafeMARLProblem.globalObjective`, `SafeMARLProblem.constraintValue`,
   `SafeMARLProblem.lagrangian`, `SafeMARLProblem.IsFeasible`, `SafeMARLProblem.IsSaddlePoint`.
-- Appendix A: `linearUtility`,
+- Appendix C: `linearUtility`,
   `standardCMDP_value_eq`, `apprenticeshipUtility`, `feasibilityConstraintUtility`,
   `entropyUtility`.
-- Appendix C.1: `occupancyPolytope`,
+- Appendix F.1 (Eq. (45)): `occupancyPolytope`,
   `convex_occupancyPolytope`, `isCompact_occupancyPolytope`, `localOccupancyPolytope`,
   `localOccupancySubsimplex`, `occupancyPolytope_paper_eq_erratum_counterexample`.
-- Section 5 and Appendix E: `l2ConstraintUtility`,
+- Section 5 and Appendix H: `l2ConstraintUtility`,
   `lineGraph`, `syntheticLocalTransition`, `syntheticCMDP`, `syntheticSafeMARL`,
   `wirelessSafeMARL`.
 
 ## Formalization Notes
 
-- In `app/appendix3.tex`, the global occupancy polytope is written with
+- In `app/appendix3.tex` (Eq. (45)), the global occupancy polytope is written with
   Bellman flow right-hand side $(1 - \gamma) \cdot \rho(s)$, whereas
-  `\label{eq:occupancy measure}` defines the unnormalized occupancy measure $\lambda^\pi$ of
+  Eq. (1) (`file/2_preliminary.tex`) defines the unnormalized occupancy measure $\lambda^\pi$ of
   total mass $(1 - \gamma)^{-1}$, whose Bellman flow right-hand side is $\rho(s)$.
   `occupancyPolytope` uses the exact $\rho(s)$ Bellman flow equation, and
   `occupancyPolytope_paper_eq_erratum_counterexample` exhibits a nontrivial 2-agent binary CMDP
@@ -367,13 +368,13 @@ def MultiAgentCMDP.globalTransition [∀ i, Fintype (S i)] [∀ i, Fintype (A i)
 /-- Definitional evaluation of `MultiAgentCMDP.globalTransition`. -/
 theorem MultiAgentCMDP.globalTransition_def [∀ i, Fintype (S i)] [∀ i, Fintype (A i)]
     (mdp : MultiAgentCMDP n S A) (s s' : GlobalState S) (a : GlobalAction A) :
-    mdp.globalTransition s a s' = ∏ i : Fin n, mdp.localTransition i s a (s' i) := (rfl)
+    mdp.globalTransition s a s' = ∏ i : Fin n, mdp.localTransition i s a (s' i) := by rfl
 
 /-- Product evaluation formula for `MultiAgentCMDP.globalTransition`. -/
 @[simp]
 theorem MultiAgentCMDP.globalTransition_apply [∀ i, Fintype (S i)] [∀ i, Fintype (A i)]
     (mdp : MultiAgentCMDP n S A) (s s' : GlobalState S) (a : GlobalAction A) :
-    mdp.globalTransition s a s' = ∏ i : Fin n, mdp.localTransition i s a (s' i) := (rfl)
+    mdp.globalTransition s a s' = ∏ i : Fin n, mdp.localTransition i s a (s' i) := by rfl
 
 /-- Local randomized Markov policy $\pi^i : \mathcal{S} \to \Delta(\mathcal{A}_i)$ for agent
 $i$. -/
@@ -544,7 +545,7 @@ def globalOccupancy (mdp : MultiAgentCMDP n S A) (π : FactorizedPolicy S A) :
 theorem globalOccupancy_def (mdp : MultiAgentCMDP n S A) (π : FactorizedPolicy S A) :
     globalOccupancy mdp π =
       ProbabilityTheory.policyOccupancyFlow mdp.globalTransition mdp.discount_nonneg
-        mdp.discount_lt_one (fun s ↦ (mdp.initDist s).toReal) (globalPolicy π) := (rfl)
+        mdp.discount_lt_one (fun s ↦ (mdp.initDist s).toReal) (globalPolicy π) := by rfl
 
 /-- Pointwise evaluation formula for `globalOccupancy` at a joint state-action pair. -/
 theorem globalOccupancy_apply (mdp : MultiAgentCMDP n S A) (π : FactorizedPolicy S A)
@@ -553,7 +554,7 @@ theorem globalOccupancy_apply (mdp : MultiAgentCMDP n S A) (π : FactorizedPolic
       ProbabilityTheory.stateOccupancy mdp.globalTransition mdp.discount_nonneg
         mdp.discount_lt_one (fun s ↦ (mdp.initDist s).toReal) (globalPolicy π) sa.1 *
         (globalPolicy π sa.1 sa.2).toReal := by
-  rw [globalOccupancy, ProbabilityTheory.policyOccupancyFlow_apply]
+  rw [globalOccupancy_def mdp, ProbabilityTheory.policyOccupancyFlow_apply]
 
 /-- Discounted global state occupancy measure
 $d^\pi(s) = (1 - \gamma) \sum_{a \in \mathcal{A}} \lambda^\pi(s, a) = (1 - \gamma)\,\rho_\pi(s)$,
@@ -570,7 +571,7 @@ theorem discountedStateOccupancy_def (mdp : MultiAgentCMDP n S A) (π : Factoriz
     discountedStateOccupancy mdp π s =
       (1 - mdp.discount) *
         ProbabilityTheory.stateOccupancy mdp.globalTransition mdp.discount_nonneg
-          mdp.discount_lt_one (fun s' ↦ (mdp.initDist s').toReal) (globalPolicy π) s := (rfl)
+          mdp.discount_lt_one (fun s' ↦ (mdp.initDist s').toReal) (globalPolicy π) s := by rfl
 
 /-- Local discounted state-action occupancy measure
 $\lambda_i^\pi(s_i, a_i) = \sum_{s_{-i}, a_{-i}} \lambda^\pi(s, a)$ for agent $i$. -/
@@ -585,13 +586,13 @@ theorem localOccupancy_def (mdp : MultiAgentCMDP n S A) (π : FactorizedPolicy S
     localOccupancy mdp π i si ai =
       ∑ sa : GlobalState S × GlobalAction A,
         @ite ℝ (sa.1 i = si ∧ sa.2 i = ai) (Classical.propDecidable _)
-          (globalOccupancy mdp π sa) 0 := (rfl)
+          (globalOccupancy mdp π sa) 0 := by rfl
 
 /-- `localOccupancy` coincides with `marginalizeOccupancy` applied to `globalOccupancy`. -/
 theorem localOccupancy_eq_marginalizeOccupancy (mdp : MultiAgentCMDP n S A)
     (π : FactorizedPolicy S A) (i : Fin n) (si : S i) (ai : A i) :
     localOccupancy mdp π i si ai = marginalizeOccupancy i (globalOccupancy mdp π) (si, ai) :=
-  (rfl)
+  by rfl
 
 /-- Clean `Finset.sum` unfolding of `localOccupancy` under `DecidableEq`. -/
 theorem localOccupancy_apply_eq_sum (mdp : MultiAgentCMDP n S A) (π : FactorizedPolicy S A)
@@ -612,7 +613,7 @@ def localStateOccupancy (mdp : MultiAgentCMDP n S A) (π : FactorizedPolicy S A)
 theorem localStateOccupancy_def (mdp : MultiAgentCMDP n S A) (π : FactorizedPolicy S A)
     (i : Fin n) (si : S i) :
     localStateOccupancy mdp π i si =
-      (1 - mdp.discount) * ∑ ai : A i, localOccupancy mdp π i si ai := (rfl)
+      (1 - mdp.discount) * ∑ ai : A i, localOccupancy mdp π i si ai := by rfl
 
 /-- Action-marginalization identity $d^\pi(s) = (1 - \gamma) \sum_a \lambda^\pi(s, a)$. -/
 theorem discountedStateOccupancy_eq_one_sub_mul_sum (mdp : MultiAgentCMDP n S A)
@@ -679,7 +680,7 @@ def occupancyPolytope (mdp : MultiAgentCMDP n S A) :
 theorem occupancyPolytope_def (mdp : MultiAgentCMDP n S A) :
     occupancyPolytope mdp =
       {lam | ProbabilityTheory.IsBellmanOccupancyFlow mdp.globalTransition mdp.discount
-        (fun s ↦ (mdp.initDist s).toReal) lam} := (rfl)
+        (fun s ↦ (mdp.initDist s).toReal) lam} := by rfl
 
 /-- Membership characterization of `occupancyPolytope`. -/
 @[simp]
@@ -917,7 +918,7 @@ def localOccupancyPolytope (mdp : MultiAgentCMDP n S A) (i : Fin n) :
 
 /-- Definitional unfolding of `localOccupancyPolytope`. -/
 theorem localOccupancyPolytope_def (mdp : MultiAgentCMDP n S A) (i : Fin n) :
-    localOccupancyPolytope mdp i = marginalizeOccupancy i '' occupancyPolytope mdp := (rfl)
+    localOccupancyPolytope mdp i = marginalizeOccupancy i '' occupancyPolytope mdp := by rfl
 
 /-- Membership characterization of `localOccupancyPolytope`. -/
 @[simp]
@@ -1214,14 +1215,14 @@ def SafeMARLProblem.globalObjective (mdp : MultiAgentCMDP n S A)
 theorem SafeMARLProblem.globalObjective_def (mdp : MultiAgentCMDP n S A)
     (prob : SafeMARLProblem n S A) (π : FactorizedPolicy S A) :
     prob.globalObjective mdp π =
-      (1 / (n : ℝ)) * ∑ i : Fin n, prob.f i (fun p ↦ localOccupancy mdp π i p.1 p.2) := (rfl)
+      (1 / (n : ℝ)) * ∑ i : Fin n, prob.f i (fun p ↦ localOccupancy mdp π i p.1 p.2) := by rfl
 
 /-- Expression of `SafeMARLProblem.globalObjective` via `marginalizeOccupancy`. -/
 theorem SafeMARLProblem.globalObjective_eq_sum_marginalizeOccupancy (mdp : MultiAgentCMDP n S A)
     (prob : SafeMARLProblem n S A) (π : FactorizedPolicy S A) :
     prob.globalObjective mdp π =
       (1 / (n : ℝ)) * ∑ i : Fin n, prob.f i (marginalizeOccupancy i (globalOccupancy mdp π)) :=
-  (rfl)
+  by rfl
 
 /-- Local constraint value $G_i(\pi) = g_i(\lambda_i^\pi)$. -/
 def SafeMARLProblem.constraintValue (mdp : MultiAgentCMDP n S A)
@@ -1231,13 +1232,13 @@ def SafeMARLProblem.constraintValue (mdp : MultiAgentCMDP n S A)
 /-- Definitional unfolding of `SafeMARLProblem.constraintValue`. -/
 theorem SafeMARLProblem.constraintValue_def (mdp : MultiAgentCMDP n S A)
     (prob : SafeMARLProblem n S A) (π : FactorizedPolicy S A) (i : Fin n) :
-    prob.constraintValue mdp π i = prob.g i (fun p ↦ localOccupancy mdp π i p.1 p.2) := (rfl)
+    prob.constraintValue mdp π i = prob.g i (fun p ↦ localOccupancy mdp π i p.1 p.2) := by rfl
 
 /-- Expression of `SafeMARLProblem.constraintValue` via `marginalizeOccupancy`. -/
 theorem SafeMARLProblem.constraintValue_eq_marginalizeOccupancy (mdp : MultiAgentCMDP n S A)
     (prob : SafeMARLProblem n S A) (π : FactorizedPolicy S A) (i : Fin n) :
     prob.constraintValue mdp π i =
-      prob.g i (marginalizeOccupancy i (globalOccupancy mdp π)) := (rfl)
+      prob.g i (marginalizeOccupancy i (globalOccupancy mdp π)) := by rfl
 
 /-- Lagrangian function
 $\mathcal{L}(\pi, \mu) = F(\pi) + \frac{1}{n} \sum_{i=1}^n \mu_i G_i(\pi)$. -/
@@ -1250,7 +1251,7 @@ theorem SafeMARLProblem.lagrangian_def (mdp : MultiAgentCMDP n S A)
     (prob : SafeMARLProblem n S A) (π : FactorizedPolicy S A) (μ : Fin n → ℝ) :
     prob.lagrangian mdp π μ =
       prob.globalObjective mdp π +
-        (1 / (n : ℝ)) * ∑ i : Fin n, μ i * prob.constraintValue mdp π i := (rfl)
+        (1 / (n : ℝ)) * ∑ i : Fin n, μ i * prob.constraintValue mdp π i := by rfl
 
 /-- Per-agent average decomposition of the Lagrangian:
 $\mathcal{L}(\pi, \mu) = \frac{1}{n} \sum_{i=1}^n
@@ -1261,8 +1262,9 @@ theorem SafeMARLProblem.lagrangian_eq_avg (mdp : MultiAgentCMDP n S A)
       (1 / (n : ℝ)) * ∑ i : Fin n,
         (prob.f i (fun p ↦ localOccupancy mdp π i p.1 p.2) +
           μ i * prob.constraintValue mdp π i) := by
-  simp only [SafeMARLProblem.lagrangian, SafeMARLProblem.globalObjective,
-    SafeMARLProblem.constraintValue, ← mul_add, ← Finset.sum_add_distrib]
+  simp only [SafeMARLProblem.lagrangian_def mdp prob,
+    SafeMARLProblem.globalObjective_def mdp prob, SafeMARLProblem.constraintValue,
+    ← mul_add, ← Finset.sum_add_distrib]
 
 /-- Primal feasibility predicate $G_i(\pi) \ge 0$ for all $i \in \mathcal{N}$. -/
 def SafeMARLProblem.IsFeasible (mdp : MultiAgentCMDP n S A)
@@ -1272,7 +1274,7 @@ def SafeMARLProblem.IsFeasible (mdp : MultiAgentCMDP n S A)
 /-- Definitional unfolding of `SafeMARLProblem.IsFeasible`. -/
 theorem SafeMARLProblem.isFeasible_def (mdp : MultiAgentCMDP n S A)
     (prob : SafeMARLProblem n S A) (π : FactorizedPolicy S A) :
-    prob.IsFeasible mdp π = ∀ i : Fin n, 0 ≤ prob.constraintValue mdp π i := (rfl)
+    prob.IsFeasible mdp π = ∀ i : Fin n, 0 ≤ prob.constraintValue mdp π i := by rfl
 
 /-- Characterization of `SafeMARLProblem.IsFeasible`. -/
 @[simp] theorem SafeMARLProblem.isFeasible_iff {mdp : MultiAgentCMDP n S A}
@@ -1298,7 +1300,7 @@ theorem SafeMARLProblem.isSaddlePoint_def {Θ : Type*} (mdp : MultiAgentCMDP n S
         (∀ θ ∈ ThetaSet,
           prob.lagrangian mdp (π θ) μstar ≤ prob.lagrangian mdp (π θstar) μstar) ∧
         (∀ μ, (∀ i, μ i ∈ Set.Icc 0 μMax) →
-          prob.lagrangian mdp (π θstar) μstar ≤ prob.lagrangian mdp (π θstar) μ)) := (rfl)
+          prob.lagrangian mdp (π θstar) μstar ≤ prob.lagrangian mdp (π θstar) μ)) := by rfl
 
 /-- Characterization of `SafeMARLProblem.IsSaddlePoint`. -/
 @[simp] theorem SafeMARLProblem.isSaddlePoint_iff {Θ : Type*} {mdp : MultiAgentCMDP n S A}
@@ -1478,5 +1480,17 @@ theorem wirelessSafeMARL_def (n : ℕ) {S A : Fin n → Type*} [∀ i, Fintype (
       ((1 - gamma) ^ 2 / 2) * (∑ ai : A i, (∑ si : S i, lam (si, ai)) ^ 2) - cThreshold := (rfl)
 
 end GeneralUtilityProblem
+
+attribute [nolint defsWithUnderscore] FactorizedPolicy GlobalAction GlobalState LocalPolicy
+  MultiAgentCMDP.discount MultiAgentCMDP.globalTransition MultiAgentCMDP.graph
+  MultiAgentCMDP.initDist MultiAgentCMDP.localTransition SafeMARLProblem.IsFeasible
+  SafeMARLProblem.IsSaddlePoint SafeMARLProblem.constraintValue SafeMARLProblem.f
+  SafeMARLProblem.g SafeMARLProblem.globalObjective SafeMARLProblem.lagrangian SubAction SubState
+  apprenticeshipUtility discountedStateOccupancy entropyUtility feasibilityConstraintUtility
+  globalOccupancy globalPolicy kHopComplement kHopNeighbors l2ConstraintUtility lineGraph
+  linearUtility localOccupancy localOccupancyPolytope localOccupancySubsimplex
+  localStateOccupancy marginalizeOccupancy marginalizeOccupancyLinearMap occupancyPolytope
+  projAction projState spliceAction spliceState syntheticCMDP syntheticLocalTransition
+  syntheticSafeMARL wirelessSafeMARL
 
 end Papers.arxiv_2305_17568

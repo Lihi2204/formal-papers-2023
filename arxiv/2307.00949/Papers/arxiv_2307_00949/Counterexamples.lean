@@ -1078,6 +1078,59 @@ theorem counterexample_literal_alg_real_phi_prop :
     · rw [Instance.density_eq_div, hfv1, Finset.card_singleton] at hQ'gt
       norm_num at hQ'gt
 
+/-- Non-vacuity witness for `lemma_invariant`: on `literalFillInstance`, at
+`st = RealignState.init C`, `IsRealignStep C st` holds, `V = TimeInterval.full 6` is a valley
+with `crit(V) = 3 ≥ 2` and `critProc st V ≥ 1`, and `lemma_invariant` yields Invariants 1–3
+non-vacuously. -/
+example :
+    ∃ (C : CriticalSetFamily literalFillInstance) (st : RealignState literalFillInstance)
+      (V : TimeInterval literalFillInstance.horizon),
+      IsRealignStep C st ∧ C.IsValley V ∧ 2 ≤ C.critInterval V ∧ 1 ≤ critProc st V ∧
+      Invariant1 C st ∧ Invariant2 C st ∧ Invariant3 C st := by
+  obtain ⟨C⟩ := exists_critical_set_family literalFillInstance literalFillInstance_feasible
+  have htf := theorem_feasibility literalFillInstance literalFillInstance_feasible
+  have hbc := literalFill_busyCount_unique htf.1
+  let st := RealignState.init C
+  let V := TimeInterval.full literalFillInstance.horizon
+  have hst : IsRealignStep C st := isRealignStep_init C
+  have hcritV : 2 ≤ C.critInterval V := by
+    have hmax : 3 ≤ maxBusyCount (pltrSchedule literalFillInstance).busyPattern :=
+      (le_maxBusyCount_iff (k := 3) (by decide)).mpr ⟨(5 : Fin 7), by rw [hbc 5]; decide⟩
+    rw [C.critInterval_full htf.2.1]; omega
+  let B : TimeInterval literalFillInstance.horizon := ⟨(5 : Fin 7), (6 : Fin 7), by decide⟩
+  have hB : IsBusyInterval (st.busy (2 : Fin 3)) B := by
+    refine ⟨fun t ht ↦ ?_, fun _ ↦ ?_, fun h ↦ by simp [B] at h⟩
+    · rw [TimeInterval.mem_toFinset_iff] at ht
+      have h56 : t = (5 : Fin 7) ∨ t = (6 : Fin 7) := by
+        fin_cases t <;> simp_all [B, Fin.le_def]
+      simp only [st, RealignState.init_busy, augPattern_eq_true_iff]
+      rcases h56 with rfl | rfl
+      · exact Or.inl ((htf.2.1.busy_iff_lt_busyCount (2 : Fin 3) (5 : Fin 7)).mpr
+          (by rw [hbc 5]; decide))
+      · exact Or.inl ((htf.2.1.busy_iff_lt_busyCount (2 : Fin 3) (6 : Fin 7)).mpr
+          (by rw [hbc 6]; decide))
+    · simp only [st, RealignState.init_busy]
+      have h4 : ∀ h, (⟨B.lo.val - 1, h⟩ : Fin 7) = (4 : Fin 7) :=
+        fun _ ↦ Fin.ext (by simp [B])
+      rw [h4 _, Bool.eq_false_iff]; intro h
+      rw [augPattern_eq_true_iff] at h
+      rcases h with h | ⟨_, _, heq⟩
+      · have := (htf.2.1.busy_iff_lt_busyCount (2 : Fin 3) (4 : Fin 7)).mp h
+        rw [hbc 4] at this; exact absurd this (by decide)
+      · have hcrit4 := C.crit_sub_one_le_busyCount (4 : Fin 7)
+        rw [hbc 4, ← heq] at hcrit4
+        exact absurd hcrit4 (by decide)
+  have hkV : 1 ≤ critProc st V :=
+    le_trans (by decide) (le_critProc_of_eligible (k := 3) ⟨⟨by decide, by decide⟩,
+      by simp [st, RealignState.init_curProc],
+      fun _ h ↦ by simp [st, RealignState.init_closedOn] at h,
+      B, hB, fun s _ ↦ by simp [V]⟩)
+  exact ⟨C, st, V, hst, C.isValley_full, hcritV, hkV,
+    lemma_invariant literalFillInstance_feasible C hst⟩
+
+attribute [nolint defsWithUnderscore]
+  critOneInstance literalFillInstance literalRealignDown literalFill literalRealign
+
 end Papers.arxiv_2307_00949
 
 end

@@ -10,6 +10,7 @@ module
 -/
 
 public import Papers.arxiv_2306_05371.AssociatedLaguerreRep
+public import Papers.arxiv_2306_05371.BivariateHypergeom
 
 import PaperLib.Analysis.OrthogonalPolynomials.Laguerre.Basic
 import PaperLib.Analysis.SpecialFunctions.Hypergeometric.Balanced
@@ -35,14 +36,14 @@ Ahbli, *New results on the associated Meixner, Charlier, Laguerre, and Krawtchou
   `Papers.«arxiv-2306.05371».tsum_assocLaguerrePoly_genFun`,
   `Papers.«arxiv-2306.05371».hasSum_assocLaguerrePoly_genFun_of_nonneg`: Humbert $\Phi_1$
   generating function for $\mathscr{L}_n^{(\alpha)}(x; \gamma)$ on $|t| < 1/2$ (Proposition 4.1,
-  `\eqref{gen_ALP_1}`).
+  `(4.5)`).
 * `Papers.«arxiv-2306.05371».hasSum_genLaguerre_genFun`,
   `Papers.«arxiv-2306.05371».tsum_genLaguerre_genFun`: classical Laguerre generating function on
-  $|t| < 1$ (`\eqref{gener_LP}`).
+  $|t| < 1$ (`(4.6)`).
 * `Papers.«arxiv-2306.05371».hasSum_weighted_genLaguerre`,
   `Papers.«arxiv-2306.05371».tsum_weighted_genLaguerre`,
   `Papers.«arxiv-2306.05371».hasSum_weighted_genLaguerre_self`: weighted Laguerre generating
-  function in terms of Humbert's $\Phi_1$ (Corollary 4.1, `\eqref{Cor_gener_ALP_1}`) and its
+  function in terms of Humbert's $\Phi_1$ (Corollary 4.1, `(4.7)`) and its
   $\gamma = \alpha$ Kummer ${}_1F_1$ specialization.
 * `Papers.«arxiv-2306.05371».eval_assocLaguerrePoly_eq_sum_genLaguerre_mul_of_ne_zero`,
   `Papers.«arxiv-2306.05371».eval_assocLaguerrePoly_eq_sum_genLaguerre_mul`: Askey–Wimp bilinear
@@ -52,8 +53,8 @@ Ahbli, *New results on the associated Meixner, Charlier, Laguerre, and Krawtchou
 ## Source correspondence
 
 Source file: `main.tex` (`arXiv:2306.05371v1`):
-* Section 4 (Proposition 4.1 `\eqref{gen_ALP_1}`–`\eqref{gener_LP}`, Askey–Wimp connection
-  formula, Corollary 4.1 `\eqref{Cor_gener_ALP_1}`, lines 503–520) and Section 7 proof of
+* Section 4 (Proposition 4.1 `(4.5)`–`(4.6)`, Askey–Wimp connection
+  formula, Corollary 4.1 `(4.7)`, lines 503–520) and Section 7 proof of
   Proposition 4.1 (lines 809–845).
 
 -/
@@ -505,10 +506,10 @@ private lemma tsum_swap_triple_lag (F : ℕ → ℕ → ℕ → ℝ)
     (hsum_jk.tsum_prod).symm
   rw [hleft_prod, hright_prod, hswap1]
 
-/-! ### Section 4.3: Humbert $\Phi_1$ Generating Function for ALPs (`\eqref{gen_ALP_1}`) -/
+/-! ### Section 4.3: Humbert $\Phi_1$ Generating Function for ALPs (`(4.5)`) -/
 
 /-- Generating function for the associated Laguerre polynomials in terms of Humbert's confluent
-hypergeometric function $\Phi_1$ (Proposition 4.1, `\eqref{gen_ALP_1}`): for $|t| < 1/2$ and
+hypergeometric function $\Phi_1$ (Proposition 4.1, `(4.5)`): for $|t| < 1/2$ and
 $\gamma + 1 + k \ne 0$ ($\forall k \in \mathbb{N}$),
 $\sum_{n=0}^\infty t^n \mathscr{L}_n^{(\alpha)}(x; \gamma) =
 (1 - t)^{-\gamma - \alpha - 1} \exp\left(\frac{x t}{t - 1}\right)
@@ -556,7 +557,7 @@ theorem hasSum_assocLaguerrePoly_genFun {α γ : ℝ} (x : ℝ) {t : ℝ}
   rwa [hn_eq, ← hlim_eq]
 
 /-- `tsum` form of the Humbert $\Phi_1$ generating function for associated Laguerre polynomials
-(Proposition 4.1, `\eqref{gen_ALP_1}`). -/
+(Proposition 4.1, `(4.5)`). -/
 theorem tsum_assocLaguerrePoly_genFun {α γ : ℝ} (x : ℝ) {t : ℝ}
     (hγ : ∀ k : ℕ, γ + 1 + (k : ℝ) ≠ 0) (ht : |t| < 1 / 2) :
     (∑' n : ℕ, t ^ n * (assocLaguerrePoly ℝ α γ n).eval x) =
@@ -572,7 +573,7 @@ theorem hasSum_assocLaguerrePoly_genFun_of_nonneg {α γ : ℝ} (x : ℝ) {t : �
         humbertPhi1 γ (γ + α) (γ + 1) (t / (t - 1)) (-x * t / (t - 1))) :=
   hasSum_assocLaguerrePoly_genFun x (fun k ↦ by positivity) ht
 
-/-! ### Section 4.4: Classical Laguerre Generating Function (`\eqref{gener_LP}`) -/
+/-! ### Section 4.4: Classical Laguerre Generating Function (`(4.6)`) -/
 
 private lemma eval_genLaguerre_eq_sum_pochhammer {K : Type*} [Field K] [CharZero K]
     (α x : K) (n : ℕ) :
@@ -675,7 +676,7 @@ private lemma summable_norm_genLaguerre_genFun {α : ℝ} (x : ℝ) {t : ℝ} (h
     (summable_norm_laguerreBivarTerm α x ht)).congr fun n ↦ ?_
   congr 1; exact sum_laguerreBivarTerm_diag α x t n
 
-/-- Classical Laguerre generating function (`\eqref{gener_LP}`), valid for all $\alpha, x \in
+/-- Classical Laguerre generating function (`(4.6)`), valid for all $\alpha, x \in
 \mathbb{R}$ and $|t| < 1$:
 $\sum_{n=0}^\infty t^n L_n^{(\alpha)}(x) =
 (1 - t)^{-\alpha - 1} \exp\left(\frac{x t}{t - 1}\right)$. -/
@@ -708,7 +709,7 @@ theorem hasSum_genLaguerre_genFun {α : ℝ} (x : ℝ) {t : ℝ} (ht : |t| < 1) 
     simp_rw [hrow_sum, tsum_mul_left, Real.exp_eq_exp_ℝ, NormedSpace.exp_eq_tsum_div]
   rwa [hn_eq, hsum_eq] at hdiag
 
-/-- `tsum` form of the classical Laguerre generating function (`\eqref{gener_LP}`). -/
+/-- `tsum` form of the classical Laguerre generating function (`(4.6)`). -/
 theorem tsum_genLaguerre_genFun {α : ℝ} (x : ℝ) {t : ℝ} (ht : |t| < 1) :
     (∑' n : ℕ, t ^ n * (Polynomial.genLaguerre ℝ α n).eval x) =
       (1 - t) ^ (-α - 1) * Real.exp (x * t / (t - 1)) :=
@@ -739,7 +740,7 @@ private lemma gamma_div_add_eq_poch_ratio_lag {K : Type*} [Field K] {γ : K}
 end WeightedLaguerreHelpers
 
 /-- Weighted Laguerre generating function in terms of Humbert's $\Phi_1$ (Corollary 4.1,
-`\eqref{Cor_gener_ALP_1}`), valid for all $\alpha, \gamma, x \in \mathbb{R}$ with
+`(4.7)`), valid for all $\alpha, \gamma, x \in \mathbb{R}$ with
 $\gamma + n \ne 0$ ($\forall n \in \mathbb{N}$) and $|t| < 1/2$:
 $\sum_{n=0}^\infty \frac{\gamma}{\gamma + n} L_n^{(\alpha)}(x) t^n =
 (1 - t)^{-\gamma} \Phi_1\left[\gamma, \gamma - \alpha; \gamma + 1; \frac{t}{t - 1},
@@ -841,7 +842,7 @@ theorem hasSum_weighted_genLaguerre {α γ : ℝ} (x : ℝ) {t : ℝ}
   rwa [hn_eq, hsum_eq] at hdiag
 
 /-- `tsum` form of the weighted Laguerre generating function (Corollary 4.1,
-`\eqref{Cor_gener_ALP_1}`). -/
+`(4.7)`). -/
 theorem tsum_weighted_genLaguerre {α γ : ℝ} (x : ℝ) {t : ℝ}
     (hγ : ∀ n : ℕ, γ + (n : ℝ) ≠ 0) (ht : |t| < 1 / 2) :
     (∑' n : ℕ, γ / (γ + (n : ℝ)) * (Polynomial.genLaguerre ℝ α n).eval x * t ^ n) =
@@ -849,7 +850,7 @@ theorem tsum_weighted_genLaguerre {α γ : ℝ} (x : ℝ) {t : ℝ}
         humbertPhi1 γ (γ - α) (γ + 1) (t / (t - 1)) (x * t / (t - 1)) :=
   (hasSum_weighted_genLaguerre x hγ ht).tsum_eq
 
-/-- Special case $\gamma = \alpha$ of Corollary 4.1 (`\eqref{Cor_gener_ALP_1}`), reducing
+/-- Special case $\gamma = \alpha$ of Corollary 4.1 (`(4.7)`), reducing
 Humbert's $\Phi_1$ to Kummer's confluent hypergeometric function ${}_1F_1(\alpha; \alpha + 1;
 x t / (t - 1))$:
 $\sum_{n=0}^\infty \frac{\alpha}{\alpha + n} L_n^{(\alpha)}(x) t^n =

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zachary Morrison, Benjamin P. Russo,
    Yingzhao Lian, Rushikesh Kamalapurkar, "Fault Detection via Occupation Kernel Principal
-   Component Analysis", arXiv:2303.11138 (v1), https://arxiv.org/abs/2303.11138, DOI:
+   Component Analysis", arXiv:2303.11138 (v2), https://arxiv.org/abs/2303.11138, DOI:
    https://doi.org/10.1109/LCSYS.2023.3287568. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -18,7 +18,7 @@ public import Papers.arxiv_2303_11138.OKPCA
 
 This module formalizes compiling Lean 4 counterexamples on genuine reproducing kernel Hilbert spaces
 and Euclidean spaces, together with sharp repaired statements, for three mathematical statements
-in the compiled source `main.tex` (`arXiv:2303.11138v1`) of
+in the compiled source `main.tex` (`arXiv:2303.11138v2`) of
 Morrison, Russo, Lian, and Kamalapurkar, *Fault Detection via Occupation Kernel Principal Component
 Analysis*.
 
@@ -30,14 +30,14 @@ Analysis*.
   `Papers.arxiv_2303_11138.errataConstNegOnePath`: constant continuous trajectories on $[0, 1]$ in
   $\mathbb{R}$.
 * `Papers.arxiv_2303_11138.erratum1_centeredOccGram_uncentered_covOp_counterexample`:
-  counterexample in `RKHS.AffineLinearRKHS` showing that for an uncentered trajectory family
+  counterexample in `AffineLinearRKHS` showing that for an uncentered trajectory family
   $\Gamma = \{\gamma_1, \gamma_2\}$, an eigenvector $\alpha$ of the centered occupation-kernel
   Gram matrix $\tilde{K}_\Gamma$ with positive eigenvalue $\lambda_K = 1/2$ does not reconstruct
   an eigenfunction of the uncentered trajectory covariance operator `trajectoryCovOp`, together
   with the sharp repair for `centeredTrajectoryCovOp` with eigenvalue $\lambda_K / M = 1/4$.
 * `Papers.arxiv_2303_11138.erratum2_okpca_normalization_counterexample_and_repair`,
   `Papers.arxiv_2303_11138.erratum2_kpca_normalization_counterexample`: counterexamples in
-  `RKHS.AffineLinearRKHS` ($M = 4$) and `EuclideanSpace ℝ (Fin 1)` showing that normalizing
+  `AffineLinearRKHS` ($M = 4$) and `EuclideanSpace ℝ (Fin 1)` showing that normalizing
   eigenvectors of $K \alpha = \lambda M \alpha$ (or $\tilde{K}_\Gamma \alpha = \lambda M \alpha$)
   by $\lambda \|\alpha\|^2 = 1$ using the covariance eigenvalue $\lambda$ rather than the Gram
   eigenvalue $\lambda_K = \lambda M$ produces vectors of squared norm $M = 4 \ne 1$ and negative
@@ -50,19 +50,19 @@ Analysis*.
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2303.11138v1`) and companion code
+From `main.tex` (`arXiv:2303.11138v2`) and companion code
 `code/OKPCA/lib/OKPCAReconstructionError.m`:
 
-* Section 3, Proposition 2 (`main.tex:148-158`) vs Definition 5 (`main.tex:137-141`):
+* Section 3, Proposition 2 (`main.tex:151-161`) vs Definition 5 (`main.tex:141-144`):
   `erratum1_centeredOccGram_uncentered_covOp_counterexample`, repaired by
   `centeredTrajectoryCovOp_eigenfunction_of_centeredOccGram`.
-* Section 2.2 (`main.tex:106-108`), Proposition 2 (`main.tex:149-157`), and
+* Section 2.2 (`main.tex:107-112`), Proposition 2 (`main.tex:151-161`), and
   `OKPCAReconstructionError.m:65-68`:
   `erratum2_okpca_normalization_counterexample_and_repair`,
   `erratum2_kpca_normalization_counterexample`, repaired by
   `centeredTrajectoryCovOp_eigenfunction_of_centeredOccGram`,
   `orthonormal_and_eigenfunctions_okpcaPrincipalVectors`, and `okpcaReconstructionError_nonneg`.
-* Section 2.1 (`main.tex:76`) and Section 2.2 (`main.tex:94`):
+* Section 2.1 (`main.tex:83`) and Section 2.2 (`main.tex:98`):
   `erratum3_zero_eigenvalue_eigenvector_not_in_span`, repaired by
   `mem_span_of_pointwiseCovOp_apply_eq` and `mem_span_of_kpcaCovOp_apply_eq`.
 
@@ -72,20 +72,21 @@ From `main.tex` (`arXiv:2303.11138v1`) and companion code
   (`propext`, `Classical.choice`, `Quot.sound`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
 namespace Papers.arxiv_2303_11138
 
 open PaperLib
-open scoped Real InnerProductSpace ComplexOrder Matrix
+open scoped Real InnerProductSpace ComplexOrder _root_.Matrix
 
 /-! ### Constant Trajectories and Affine-Linear RKHS Helpers -/
 
 section ConstantPaths
 
 /-- Constant continuous trajectory `t ↦ c` on `[0, 1]` in `ℝ`. -/
+@[expose]
 def errataConstPath (c : ℝ) : C(Set.Icc (0 : ℝ) 1, ℝ) where
   toFun _ := c
   continuous_toFun := continuous_const
@@ -107,45 +108,45 @@ def errataConstZeroPath : C(Set.Icc (0 : ℝ) 1, ℝ) :=
 def errataConstNegOnePath : C(Set.Icc (0 : ℝ) 1, ℝ) :=
   errataConstPath (-1)
 
-private abbrev affineLinearCont : ∀ g : RKHS.AffineLinearRKHS, Continuous g :=
-  RKHS.continuous_of_continuous_kernel RKHS.continuous_kernel_affineLinearRKHS
+private abbrev affineLinearCont : ∀ g : AffineLinearRKHS, Continuous g :=
+  RKHS.continuous_of_continuous_kernel continuous_kernel_affineLinearRKHS
 
 private lemma trajOccupationKernel_errataConstPath_apply (c x : ℝ) :
-    trajOccupationKernel RKHS.AffineLinearRKHS affineLinearCont zero_le_one
+    trajOccupationKernel AffineLinearRKHS affineLinearCont zero_le_one
       (errataConstPath c) x = x * c + 1 := by
   rw [trajOccupationKernel_apply_eqOn (γ₀ := fun _ : ℝ ↦ c) affineLinearCont zero_le_one
     (errataConstPath c) (fun _ _ ↦ rfl)]
   have hcongr :
-      ∫ _ in (0 : ℝ)..1, RKHS.kernel RKHS.AffineLinearRKHS x c 1 =
+      ∫ _ in (0 : ℝ)..1, RKHS.kernel AffineLinearRKHS x c 1 =
         ∫ _ in (0 : ℝ)..1, (x * c + 1) :=
-    intervalIntegral.integral_congr fun _ _ ↦ RKHS.kernel_affineLinearRKHS_apply x c
+    intervalIntegral.integral_congr fun _ _ ↦ kernel_affineLinearRKHS_apply x c
   rw [hcongr, intervalIntegral.integral_const, sub_zero, smul_eq_mul, one_mul]
 
 private lemma inner_trajOccupationKernel_errataConstPath (c₁ c₂ : ℝ) :
-    ⟪trajOccupationKernel RKHS.AffineLinearRKHS affineLinearCont zero_le_one
+    ⟪trajOccupationKernel AffineLinearRKHS affineLinearCont zero_le_one
         (errataConstPath c₁),
-      trajOccupationKernel RKHS.AffineLinearRKHS affineLinearCont zero_le_one
+      trajOccupationKernel AffineLinearRKHS affineLinearCont zero_le_one
         (errataConstPath c₂)⟫_ℝ = c₁ * c₂ + 1 := by
   rw [inner_trajOccupationKernel_eq_double_integral affineLinearCont zero_le_one]
   have hcongr :
       (∫ τ in (0 : ℝ)..1, ∫ t in (0 : ℝ)..1,
-        RKHS.kernel RKHS.AffineLinearRKHS
+        RKHS.kernel AffineLinearRKHS
           (errataConstPath c₁ (Set.projIcc 0 1 zero_le_one τ))
           (errataConstPath c₂ (Set.projIcc 0 1 zero_le_one t)) 1) =
         ∫ _ in (0 : ℝ)..1, ∫ _ in (0 : ℝ)..1, (c₁ * c₂ + 1) := by
     refine intervalIntegral.integral_congr fun _ _ ↦ ?_
     refine intervalIntegral.integral_congr fun _ _ ↦ ?_
-    exact RKHS.kernel_affineLinearRKHS_apply c₁ c₂
+    exact kernel_affineLinearRKHS_apply c₁ c₂
   rw [hcongr]
   simp [intervalIntegral.integral_const]
 
 private lemma occGramMatrix_errataConstPath {M : ℕ} (c : Fin M → ℝ) (i j : Fin M) :
-    occGramMatrix RKHS.AffineLinearRKHS affineLinearCont zero_le_one
+    occGramMatrix AffineLinearRKHS affineLinearCont zero_le_one
       (fun k ↦ errataConstPath (c k)) i j = c i * c j + 1 := by
   rw [occGramMatrix_apply, inner_trajOccupationKernel_errataConstPath]
 
 private lemma gram_trajOccupationKernel_errataConstPath {M : ℕ} (c : Fin M → ℝ) (i j : Fin M) :
-    Matrix.gram ℝ (fun k ↦ trajOccupationKernel RKHS.AffineLinearRKHS affineLinearCont
+    Matrix.gram ℝ (fun k ↦ trajOccupationKernel AffineLinearRKHS affineLinearCont
       zero_le_one (errataConstPath (c k))) i j = c i * c j + 1 := by
   rw [Matrix.gram_apply, inner_trajOccupationKernel_errataConstPath]
 
@@ -156,7 +157,7 @@ end ConstantPaths
 section Erratum1
 
 private lemma centeredOccGramMatrix_errataTwo (i j : Fin 2) :
-    centeredOccGramMatrix RKHS.AffineLinearRKHS affineLinearCont zero_le_one
+    centeredOccGramMatrix AffineLinearRKHS affineLinearCont zero_le_one
       ![errataConstOnePath, errataConstZeroPath] i j =
       if i = j then 1 / 4 else -(1 / 4) := by
   have hpath :
@@ -168,7 +169,7 @@ private lemma centeredOccGramMatrix_errataTwo (i j : Fin 2) :
     Matrix.cons_val_one]
   fin_cases i <;> fin_cases j <;> norm_num
 
-/-- **Erratum 1 counterexample and sharp repair**: in `RKHS.AffineLinearRKHS`
+/-- **Erratum 1 counterexample and sharp repair**: in `AffineLinearRKHS`
 (`K(x, y) = x * y + 1`) on `[0, 1]`, for the uncentered two-trajectory family
 `Γ = ![errataConstOnePath, errataConstZeroPath]` and `α = ![1, -1]`:
 1. `α` is an eigenvector of the centered occupation-kernel Gram matrix `centeredOccGramMatrix`
@@ -180,9 +181,9 @@ private lemma centeredOccGramMatrix_errataTwo (i j : Fin 2) :
    eigenfunction of the **centered** trajectory covariance operator `centeredTrajectoryCovOp` with
    eigenvalue `(1 / 2) / 2 = 1 / 4`. -/
 theorem erratum1_centeredOccGram_uncentered_covOp_counterexample :
-    let H := RKHS.AffineLinearRKHS
+    let H := AffineLinearRKHS
     let hc : ∀ g : H, Continuous g :=
-      RKHS.continuous_of_continuous_kernel RKHS.continuous_kernel_affineLinearRKHS
+      RKHS.continuous_of_continuous_kernel continuous_kernel_affineLinearRKHS
     let Γ : Fin 2 → C(Set.Icc (0 : ℝ) 1, ℝ) := ![errataConstOnePath, errataConstZeroPath]
     let α : Fin 2 → ℝ := ![1, -1]
     let v : H := ∑ i : Fin 2, α i • trajOccupationKernel H hc zero_le_one (Γ i)
@@ -257,7 +258,7 @@ end Erratum1
 section Erratum2
 
 private lemma gram_errataFour (i j : Fin 4) :
-    Matrix.gram ℝ (fun k ↦ trajOccupationKernel RKHS.AffineLinearRKHS affineLinearCont
+    Matrix.gram ℝ (fun k ↦ trajOccupationKernel AffineLinearRKHS affineLinearCont
       zero_le_one (![errataConstOnePath, errataConstOnePath, errataConstNegOnePath,
         errataConstNegOnePath] k)) i j =
       if (i.1 < 2 ↔ j.1 < 2) then 2 else 0 := by
@@ -270,7 +271,7 @@ private lemma gram_errataFour (i j : Fin 4) :
   fin_cases i <;> fin_cases j <;> dsimp only <;> norm_num
 
 private lemma centeredOccGramMatrix_errataFour (i j : Fin 4) :
-    centeredOccGramMatrix RKHS.AffineLinearRKHS affineLinearCont zero_le_one
+    centeredOccGramMatrix AffineLinearRKHS affineLinearCont zero_le_one
       ![errataConstOnePath, errataConstOnePath, errataConstNegOnePath, errataConstNegOnePath]
       i j =
       if (i.1 < 2 ↔ j.1 < 2) then 1 else -1 := by
@@ -283,7 +284,7 @@ private lemma centeredOccGramMatrix_errataFour (i j : Fin 4) :
   simp only [Fin.sum_univ_four, occGramMatrix_errataConstPath]
   fin_cases i <;> fin_cases j <;> dsimp only <;> norm_num
 
-/-- **Erratum 2 OKPCA counterexample and sharp repair**: in `RKHS.AffineLinearRKHS` on `[0, 1]`
+/-- **Erratum 2 OKPCA counterexample and sharp repair**: in `AffineLinearRKHS` on `[0, 1]`
 with `M = 4` trajectories `Γ₄ = ![errataConstOnePath, errataConstOnePath, errataConstNegOnePath,
 errataConstNegOnePath]`:
 1. `α_paper = ![1 / 2, 1 / 2, -(1 / 2), -(1 / 2)]` satisfies
@@ -298,9 +299,9 @@ errataConstNegOnePath]`:
    with `orthonormal_and_eigenfunctions_okpcaPrincipalVectors` and
    `okpcaReconstructionError_nonneg`). -/
 theorem erratum2_okpca_normalization_counterexample_and_repair :
-    let H := RKHS.AffineLinearRKHS
+    let H := AffineLinearRKHS
     let hc : ∀ g : H, Continuous g :=
-      RKHS.continuous_of_continuous_kernel RKHS.continuous_kernel_affineLinearRKHS
+      RKHS.continuous_of_continuous_kernel continuous_kernel_affineLinearRKHS
     let Γ₄ : Fin 4 → C(Set.Icc (0 : ℝ) 1, ℝ) :=
       ![errataConstOnePath, errataConstOnePath, errataConstNegOnePath, errataConstNegOnePath]
     let α_paper : Fin 4 → ℝ := ![1 / 2, 1 / 2, -(1 / 2), -(1 / 2)]

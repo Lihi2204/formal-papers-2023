@@ -58,16 +58,16 @@ explicit `α = 1` remainder bounds under `1 + N⁻¹ ≤ x`, and counterexamples
 ## Source correspondence
 
 * `cdf_x2inf_eng.tex` (`arXiv:2303.12488v1`):
-  * `\label{theor:pdfExpansion}`, `\label{eq:g_NInf}` at `α = 1`:
+  * Section 2, Theorem 1, Eq. (3) at `α = 1`:
     `Papers.arxiv_2303_12488.hasSum_stableFormCPDF_one`,
     `Papers.arxiv_2303_12488.abs_stableFormCPDF_one_sub_sum_le`.
-  * `\label{theor:cdfExpansion}`, `\label{eq:RG_NInf}` at
-    `α = 1`: `Papers.arxiv_2303_12488.abs_one_sub_stableFormCCDF_one_sub_sum_le`,
+  * Section 2, Theorem 2, Eq. (6) at `α = 1`:
+    `Papers.arxiv_2303_12488.abs_one_sub_stableFormCCDF_one_sub_sum_le`,
     `Papers.arxiv_2303_12488.abs_stableFormCCDF_one_sub_series_le`.
-  * `\label{corol:cdfConverg}` Item 2:
+  * Section 2, Corollary 1 Item 2:
     `Papers.arxiv_2303_12488.hasSum_one_sub_stableFormCCDF_one`,
     `Papers.arxiv_2303_12488.hasSum_stableFormCCDF_one_eq_series`.
-  * `\label{corol:SSL_cdf}` Item 2:
+  * Appendix A, Corollary 2 Item 2:
     `Papers.arxiv_2303_12488.stableFormCCDF_one_eq_arctan`.
   * Remark 1: `Papers.arxiv_2303_12488.stableFormCCDF_one_eq_arctan_reduced`,
     `Papers.arxiv_2303_12488.cauchyInvCDF`, `Papers.arxiv_2303_12488.cauchyInvCDFBranch`,
@@ -77,19 +77,19 @@ explicit `α = 1` remainder bounds under `1 + N⁻¹ ≤ x`, and counterexamples
 
 ## Formalization Notes
 
-* `\label{theor:pdfExpansion}` and `\label{theor:cdfExpansion}` (`\label{eq:RG_NInf}`,
+* Theorem 1 and Theorem 2 (Eq. (6),
   `arXiv:2303.12488v1`, lines 56–83) state the remainder bounds for all `x > 0`, whereas the
   proof uses the asymptotic limit `\tau / x \to 0`. At `α = 1`, the bounds hold for `1 ≤ N` and
   `1 + N⁻¹ ≤ x`, and fail near `x = 1`: `not_cdfRemainderBound_one_near_one` (`θ = 99 / 100`,
   `N = 2`, `x = 1`) and `not_pdfRemainderBound_one_near_one` (`θ = 9 / 10`, `N = 1`, `x = 1`).
-* `\label{corol:SSL_cdf}` Item 2 (`\label{eq:G(x)_a=1}`, line 521) states the arctangent formula
+* Appendix A, Corollary 2 Item 2 (line 521) states the arctangent formula
   for `-1 ≤ θ ≤ 1`, whereas `cos (π * θ / 2) = 0` at `θ = ±1` (Dirac point masses). The series
-  `\label{eq:G_a=1}` still holds for all `|θ| ≤ 1` and `1 < |x|` since all sine terms vanish.
-* Remark 1 (`\label{eq:G(y)+_a=1}`, line 295) restricts `G^{(+)}(y, 1, θ)` to `y ≥ 0`; across
+  Eq. (15) still holds for all `|θ| ≤ 1` and `1 < |x|` since all sine terms vanish.
+* Remark 1 (Eq. (23), line 295) restricts `G^{(+)}(y, 1, θ)` to `y ≥ 0`; across
   `y = 0` it jumps by `1` (`not_continuousAt_cauchyInvCDF_zero`), so smoothness and Taylor
   expansion around `0` apply on `Ico 0 1` or on the smooth branch `cauchyInvCDFBranch` on
   `Ioo (-1) 1`.
-* Remark 1 (`\label{eq:G(+)_nder_y=0}`, line 336) omits the leading minus sign from line 334,
+* Remark 1 (Eq. (26), line 336) omits the leading minus sign from line 334,
   printing `(n - 1)! * (-1) ^ (n - 1) / π * sin (...)` rather than
   `-(n - 1)! * (-1) ^ (n - 1) / π * sin (...)`. Line 343 omits `π⁻¹` in `1 / 2 + arctan (∞) = 1`,
   and lines 345, 351, and 355 omit `n` inside `sin (π / 2 * n * (1 + θ))`.
@@ -669,7 +669,7 @@ theorem iteratedDeriv_cauchyInvCDFBranch_zero {θ : ℝ} (hθ : |θ| < 1) {n : �
   field_simp [pow_ne_zero n hsin_pos.ne', Real.pi_ne_zero]
 
 /-- Right-sided `n`-th derivative of `cauchyInvCDF θ` at `y = 0` for `1 ≤ n`
-(`\label{eq:G(+)_nder_y=0}` corrected with the leading minus sign). -/
+(Eq. (26) corrected with the leading minus sign). -/
 theorem iteratedDerivWithin_cauchyInvCDF_zero {θ : ℝ} (hθ : |θ| < 1) {n : ℕ} (hn : 1 ≤ n) :
     iteratedDerivWithin n (cauchyInvCDF θ) (Ico 0 1) 0 =
       -((n - 1)! : ℝ) * (-1 : ℝ) ^ (n - 1) / π * Real.sin (π / 2 * (n : ℝ) * (1 + θ)) := by
@@ -906,7 +906,7 @@ theorem abs_one_sub_stableFormCCDF_one_sub_sum_le {θ x : ℝ} (hθ : |θ| < 1) 
   field_simp [Real.pi_ne_zero, Nat.cast_ne_zero.mpr (by omega : N ≠ 0),
     Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero (N - 1))]
 
-/-- Two-sided `α = 1` CDF remainder bound (`\label{eq:G(x)}` + `\label{eq:RG_NInf}`): for
+/-- Two-sided `α = 1` CDF remainder bound (Eqs. (4) and (6)): for
 `|θ| < 1`, `1 ≤ N`, and `1 + N⁻¹ ≤ |x|`. -/
 theorem abs_stableFormCCDF_one_sub_series_le {θ x : ℝ} (hθ : |θ| < 1) {N : ℕ} (hN : 1 ≤ N)
     (hx : 1 + (N : ℝ)⁻¹ ≤ |x|) :

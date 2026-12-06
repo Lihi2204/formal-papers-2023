@@ -48,23 +48,23 @@ biological model with biased movements.
 
 ## Source correspondence
 
-Formalizes definitions and foundational properties from `arXiv:2304.02305`
+Formalizes definitions and foundational properties from `arXiv:2304.02305v1`
 (`BCM5-arxiv-april2023.tex`):
-- Assumptions `\eqref{eq:condition}`, `(f)`, `(D)`, `(g)`: `IsForwardBackwardBistable`.
-- Wavefront equations `\eqref{e:bvs}`, `\eqref{e:ODE}`: `IsWavefront`, `admissibleSpeeds`,
+- Assumptions Eq. (1.4), `(f)`, `(D)`, `(g)`: `IsForwardBackwardBistable`.
+- Wavefront equations Eqs. (1.2), (1.3): `IsWavefront`, `admissibleSpeeds`,
   `IsWavefront.hasDerivAt_flux_of_D_ne_zero`, `IsWavefront.distributional_ode`,
   `IsWavefront.shift`.
-- Singular first-order BVP `\eqref{e:P}`: `IsSingularBVP`, `IsSingularBVP.hasDerivAt_of_mem`.
-- Difference quotient `\eqref{e:dq}`, integral mean, `\eqref{e:deltaDelta}`, and
-  Remark `\ref{r:lhswith f concava}` (`\eqref{e:pozz1}`, `\eqref{e:pozz2}`):
+- Singular first-order BVP Eq. (3.13): `IsSingularBVP`, `IsSingularBVP.hasDerivAt_of_mem`.
+- Difference quotient Eq. (3.3), integral mean, Eq. (3.4), and
+  Remark 3.1 (Eqs. (3.8), (3.9)):
   `diffQuot`, `intMeanDiffQuot`, `exists_intMeanDiffQuot_eq_diffQuot`,
   `sSup_intMeanDiffQuot_le_sSup_diffQuot`, `sSup_sqrt_intMeanDiffQuot_le_sSup_sqrt_diffQuot`,
   `sInf_diffQuot_eq_of_strictConcaveOn`, `sSup_diffQuot_eq_of_strictConcaveOn`,
   `sInf_diffQuot_sub_sSup_diffQuot_pos_of_strictConcaveOn`.
-- Biological model coefficients `\eqref{e:coeffs f}`--`\eqref{e:coeffs g}`,
-  parameters `\eqref{e:alphabeta}`, `\eqref{e:gamma}`, `\eqref{e:restr1-1}`--`\eqref{e:restr1-3}`,
-  `\eqref{e:def-cd}`, `\eqref{e:omegadad}`, `\eqref{e:notation}`, `\eqref{e:Df1}`--`\eqref{e:Df3}`,
-  and `\eqref{e:deltaphiphi0}`.
+- Biological model coefficients Eqs. (2.10)–(2.12),
+  parameters Eqs. (2.13), (2.14), (2.15)–(2.17),
+  (2.18), (2.19), (4.1), (4.2)–(4.4),
+  and Eq. (4.5).
 
 ## Formalization notes
 
@@ -85,6 +85,7 @@ namespace Papers.arxiv_2304_02305
 and `C¹([0, 1])` coefficients `f`, `D`, `g`:
 - `D > 0` on `[0, α) ∪ (β, 1]` and `D < 0` on `(α, β)`;
 - `g < 0` on `(0, γ)`, `g > 0` on `(γ, 1)`, and `g(0) = g(γ) = g(1) = 0`. -/
+@[nolint defsWithUnderscore]
 def IsForwardBackwardBistable (α γ β : ℝ) (f D g : ℝ → ℝ) : Prop :=
   0 < α ∧ α < γ ∧ γ < β ∧ β < 1 ∧
   ContDiffOn ℝ 1 f (Icc 0 1) ∧
@@ -298,6 +299,7 @@ end GeneralFramework
 /-- A decreasing wavefront profile `φ : ℝ → ℝ` with wave speed `c` for the
 reaction-diffusion-convection equation `(D(φ) φ')' + (c - f'(φ)) φ' + g(φ) = 0`
 subject to `φ(-∞) = 1` and `φ(+∞) = 0`. -/
+@[nolint defsWithUnderscore]
 def IsWavefront (f D g : ℝ → ℝ) (c : ℝ) (φ : ℝ → ℝ) : Prop :=
   Continuous φ ∧
   Antitone φ ∧
@@ -341,6 +343,7 @@ lemma isWavefront_iff {f D g : ℝ → ℝ} {c : ℝ} {φ : ℝ → ℝ} :
   Iff.rfl
 
 /-- The set of admissible speeds `c` for which a decreasing wavefront exists. -/
+@[nolint defsWithUnderscore]
 def admissibleSpeeds (f D g : ℝ → ℝ) : Set ℝ :=
   {c | ∃ φ, IsWavefront f D g c φ}
 
@@ -536,6 +539,7 @@ end WavefrontAPI
 `z(φ) = (f(φ) - f(0)) - c φ - ∫₀^φ (D(σ) g(σ) / z(σ)) dσ`,
 with `z` continuous on `[0, 1]`, vanishing at `{0, α, β, 1}`, negative on `(0, α) ∪ (β, 1)`,
 and positive on `(α, β)`. -/
+@[nolint defsWithUnderscore]
 def IsSingularBVP (α β : ℝ) (f D g : ℝ → ℝ) (c : ℝ) (z : ℝ → ℝ) : Prop :=
   ContinuousOn z (Icc 0 1) ∧
   z 0 = 0 ∧ z α = 0 ∧ z β = 0 ∧ z 1 = 0 ∧
@@ -636,6 +640,7 @@ theorem IsSingularBVP.hasDerivAt_of_mem {α γ β : ℝ} {f D g : ℝ → ℝ} {
 
 /-- The difference quotient `δ(F, φ₀)(φ) = (F(φ) - F(φ₀)) / (φ - φ₀)`, extended continuously
 at `φ = φ₀` by `deriv F φ₀`. -/
+@[nolint defsWithUnderscore]
 def diffQuot (F : ℝ → ℝ) (φ₀ φ : ℝ) : ℝ :=
   if φ = φ₀ then deriv F φ₀ else (F φ - F φ₀) / (φ - φ₀)
 
@@ -655,6 +660,7 @@ lemma diffQuot_of_ne (F : ℝ → ℝ) {φ₀ φ : ℝ} (h : φ ≠ φ₀) :
 /-- The integral mean of the difference quotient
 `Δ(F, φ₀)(φ) = (φ - φ₀)⁻¹ ∫_{φ₀}^{φ} δ(F, φ₀)(ψ) dψ`, extended continuously at `φ = φ₀`
 by `deriv F φ₀`. -/
+@[nolint defsWithUnderscore]
 def intMeanDiffQuot (F : ℝ → ℝ) (φ₀ φ : ℝ) : ℝ :=
   if φ = φ₀ then deriv F φ₀ else (∫ ψ in φ₀..φ, diffQuot F φ₀ ψ) / (φ - φ₀)
 
@@ -1006,6 +1012,7 @@ end DiffQuotAPI
 
 /-- Convective flux `f(u) = -(C_i D_i + C_g D_g) u (1 - u)² - C_g D_g u (1 - u)` of the
 two-group biased-movement model. -/
+@[nolint defsWithUnderscore]
 def modelF (Ci Cg Di Dg u : ℝ) : ℝ :=
   -(Ci * Di + Cg * Dg) * u * (1 - u) ^ 2 - Cg * Dg * u * (1 - u)
 
@@ -1015,6 +1022,7 @@ lemma modelF_def (Ci Cg Di Dg u : ℝ) :
   rfl
 
 /-- Diffusivity `D(u) = D_i (1 - 4u + 3u²) + D_g (4u - 3u²)` of the two-group model. -/
+@[nolint defsWithUnderscore]
 def modelD (Di Dg u : ℝ) : ℝ :=
   Di * (1 - 4 * u + 3 * u ^ 2) + Dg * (4 * u - 3 * u ^ 2)
 
@@ -1025,6 +1033,7 @@ lemma modelD_def (Di Dg u : ℝ) :
 
 /-- Reaction term `g(u) = λ_g u (1 - u) + (λ_i - λ_g - (k_i - k_g)) u (1 - u)² - k_g u` of the
 two-group model. -/
+@[nolint defsWithUnderscore]
 def modelG (lamI lamG kI kG u : ℝ) : ℝ :=
   lamG * u * (1 - u) + (lamI - lamG - (kI - kG)) * u * (1 - u) ^ 2 - kG * u
 
@@ -1035,6 +1044,7 @@ lemma modelG_def (lamI lamG kI kG u : ℝ) :
   rfl
 
 /-- Auxiliary root parameter `ω = √((D_i - 4 D_g) / (D_i - D_g))`. -/
+@[nolint defsWithUnderscore]
 def modelOmega (Di Dg : ℝ) : ℝ :=
   Real.sqrt ((Di - 4 * Dg) / (Di - Dg))
 
@@ -1044,6 +1054,7 @@ lemma modelOmega_def (Di Dg : ℝ) :
   rfl
 
 /-- Lower diffusivity zero `α = (2 - ω) / 3`. -/
+@[nolint defsWithUnderscore]
 def modelAlpha (Di Dg : ℝ) : ℝ :=
   2 / 3 - modelOmega Di Dg / 3
 
@@ -1053,6 +1064,7 @@ lemma modelAlpha_def (Di Dg : ℝ) :
   rfl
 
 /-- Upper diffusivity zero `β = (2 + ω) / 3`. -/
+@[nolint defsWithUnderscore]
 def modelBeta (Di Dg : ℝ) : ℝ :=
   2 / 3 + modelOmega Di Dg / 3
 
@@ -1062,6 +1074,7 @@ lemma modelBeta_def (Di Dg : ℝ) :
   rfl
 
 /-- Net decay rate `r_i = k_i - λ_i` of isolated individuals. -/
+@[nolint defsWithUnderscore]
 def modelRi (kI lamI : ℝ) : ℝ :=
   kI - lamI
 
@@ -1071,6 +1084,7 @@ lemma modelRi_def (kI lamI : ℝ) :
   rfl
 
 /-- Allee threshold `γ = r_i / (r_i + λ_g)`. -/
+@[nolint defsWithUnderscore]
 def modelGamma (rI lamG : ℝ) : ℝ :=
   rI / (rI + lamG)
 
@@ -1080,6 +1094,7 @@ lemma modelGamma_def (rI lamG : ℝ) :
   rfl
 
 /-- Dimensionless bias ratio `s = C_i / |C_g|`. -/
+@[nolint defsWithUnderscore]
 def modelS (Ci Cg : ℝ) : ℝ :=
   Ci / |Cg|
 
@@ -1089,6 +1104,7 @@ lemma modelS_def (Ci Cg : ℝ) :
   rfl
 
 /-- Dimensionless diffusivity ratio `d = D_i / D_g`. -/
+@[nolint defsWithUnderscore]
 def modelRatioD (Di Dg : ℝ) : ℝ :=
   Di / Dg
 
@@ -1098,6 +1114,7 @@ lemma modelRatioD_def (Di Dg : ℝ) :
   rfl
 
 /-- Dimensionless rate ratio `μ = r_i / λ_g`. -/
+@[nolint defsWithUnderscore]
 def modelMu (rI lamG : ℝ) : ℝ :=
   rI / lamG
 
@@ -1107,6 +1124,7 @@ lemma modelMu_def (rI lamG : ℝ) :
   rfl
 
 /-- Dimensionless grouped parameter `E_g = |C_g| √(D_g / λ_g)`. -/
+@[nolint defsWithUnderscore]
 def modelEg (Cg Dg lamG : ℝ) : ℝ :=
   |Cg| * Real.sqrt (Dg / lamG)
 
@@ -1116,6 +1134,7 @@ lemma modelEg_def (Cg Dg lamG : ℝ) :
   rfl
 
 /-- Shorthand coefficient `p = C_i D_i + C_g D_g`. -/
+@[nolint defsWithUnderscore]
 def modelP (Ci Cg Di Dg : ℝ) : ℝ :=
   Ci * Di + Cg * Dg
 
@@ -1125,6 +1144,7 @@ lemma modelP_def (Ci Cg Di Dg : ℝ) :
   rfl
 
 /-- Shorthand coefficient `q = C_g D_g`. -/
+@[nolint defsWithUnderscore]
 def modelQ (Cg Dg : ℝ) : ℝ :=
   Cg * Dg
 
@@ -1136,6 +1156,7 @@ lemma modelQ_def (Cg Dg : ℝ) :
 /-- Admissibility conditions on the eight biological model parameters:
 `C_g < 0`, `D_i > 4 D_g > 0`, `r_i = k_i - λ_i > 0`, `k_g = 0`, `λ_g > 0`, and
 `(1 - ω) / (2 + ω) < λ_g / r_i < (1 + ω) / (2 - ω)`. -/
+@[nolint defsWithUnderscore]
 def IsModelAdmissible (_Ci Cg Di Dg lamI lamG kI kG : ℝ) : Prop :=
   Cg < 0 ∧ 0 < Dg ∧ 4 * Dg < Di ∧
   0 < modelRi kI lamI ∧ kG = 0 ∧ 0 < lamG ∧

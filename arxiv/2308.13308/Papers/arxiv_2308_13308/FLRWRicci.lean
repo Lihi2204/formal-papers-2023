@@ -11,12 +11,12 @@ module
    original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2308_13308.Defs
-public import Papers.arxiv_2308_13308.AdaptedCalculus
-public import Papers.arxiv_2308_13308.Curvature
 public import Papers.arxiv_2308_13308.RicciCurvature
 public import Papers.arxiv_2308_13308.FLRWBase
 
+import Papers.arxiv_2308_13308.Defs
+import Papers.arxiv_2308_13308.AdaptedCalculus
+import Papers.arxiv_2308_13308.Curvature
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Comp
@@ -43,7 +43,7 @@ decompositions (`R_{νρ}`, `S_{bc}`, `R`, `S`, `ℛ`) appear in
 
 ## Source correspondence
 
-* `apssamp.tex` (Section 5 `\label{secFRW}`, Eqs. (457)--(460), (494)): 4D FLRW base Ricci tensor
+* `apssamp.tex` (Section 5, Eqs. (457)--(460), (494)): 4D FLRW base Ricci tensor
   `K_{νρ}` and base Ricci scalar `K`.
 
 ## Formalization Notes

@@ -77,7 +77,7 @@ Differential Equations with Proportional Delay* (`arXiv:2303.09543v1`):
 ## Source correspondence
 
 * `Manuscript.tex`:
-  - Section 2 (`\label{Preliminaries}`): `riemannLiouvilleIntegral_zero_def`,
+  - Section 2 (Preliminaries and Notations): `riemannLiouvilleIntegral_zero_def`,
     `caputoDeriv_zero_def`, `caputoDerivGeneral`, `caputoDerivGeneral_self`,
     `caputoDerivGeneral_of_ne`, `caputoDerivGeneral_one_of_ne_one`,
     `riemannLiouvilleIntegral_rpow_zero`, `riemannLiouvilleIntegral_rpow_zero_of_nonneg`,
@@ -101,7 +101,7 @@ Differential Equations with Proportional Delay* (`arXiv:2303.09543v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2303_09543
 
@@ -128,6 +128,7 @@ lemma caputoDeriv_zero_def (α : ℝ) (f : ℝ → ℝ) (t : ℝ) :
 /-- General $m$-th order left-sided Caputo fractional derivative anchored at $0$:
 $({}^C D_{0^+}^\alpha f)(t) = f^{(m)}(t)$ for $\alpha = m$ and
 $({}^C D_{0^+}^\alpha f)(t) = (I_{0^+}^{m - \alpha} f^{(m)})(t)$ for $m - 1 < \alpha < m$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def caputoDerivGeneral (m : ℕ) (α : ℝ) (f : ℝ → ℝ) (t : ℝ) : ℝ :=
   if α = (m : ℝ) then iteratedDeriv m f t else MeasureTheory.caputoDerivOrder m α 0 f t
 
@@ -330,6 +331,7 @@ theorem multinomial_eq_factorial_div {n : ℕ} (l : Fin n → ℕ) :
 /-- Multi-parameter Mittag-Leffler function
 $E_{(\alpha_1, \dots, \alpha_n), \beta}(z_1, \dots, z_n)$ anchored to the shared library carrier
 `Real.multiMittagLeffler`. -/
+@[nolint defsWithUnderscore]
 noncomputable abbrev multiMittagLeffler {n : ℕ} (α : Fin n → ℝ) (β : ℝ) (z : Fin n → ℝ) : ℝ :=
   Real.multiMittagLeffler α β z
 
@@ -353,6 +355,7 @@ theorem multiMittagLeffler_zero {n : ℕ} (α : Fin n → ℝ) (β : ℝ) :
 
 /-- The rectangle $R = \{(t, u, v) \in \mathbb{R}^3 \mid |t| \le a,\ |u - y_0| \le b,\
 |v - y_0| \le b\}$ on which the right-hand side $f(t, y(t), y(qt))$ is defined. -/
+@[expose, nolint defsWithUnderscore]
 def propDelayRect (a b y₀ : ℝ) : Set (ℝ × ℝ × ℝ) :=
   {p | |p.1| ≤ a ∧ |p.2.1 - y₀| ≤ b ∧ |p.2.2 - y₀| ≤ b}
 
@@ -375,6 +378,7 @@ theorem isClosed_propDelayRect (a b y₀ : ℝ) : IsClosed (propDelayRect a b y�
 
 /-- Predicate asserting that $\phi : \mathbb{R} \to \mathbb{R}$ solves the proportional-delay
 initial value problem $y'(t) = f(t, y(t), y(qt))$, $y(0) = y_0$ on $I \subseteq \mathbb{R}$. -/
+@[expose, nolint defsWithUnderscore]
 def IsPropDelayIVPSolOn (f : ℝ → ℝ → ℝ → ℝ) (q y₀ : ℝ) (I : Set ℝ) (φ : ℝ → ℝ) : Prop :=
   0 ∈ I ∧ φ 0 = y₀ ∧ ContinuousOn φ I ∧
     ∀ t ∈ I, HasDerivWithinAt φ (f t (φ t) (φ (q * t))) I t
@@ -388,6 +392,7 @@ lemma isPropDelayIVPSolOn_iff {f : ℝ → ℝ → ℝ → ℝ} {q y₀ : ℝ} {
 
 /-- Predicate asserting that $\phi : \mathbb{R} \to \mathbb{R}$ solves the Volterra integral
 equation $y(t) = y_0 + \int_0^t f(x, y(x), y(qx))\,\mathrm{d}x$ on $I \subseteq \mathbb{R}$. -/
+@[expose, nolint defsWithUnderscore]
 def IsPropDelayIntegralSolOn (f : ℝ → ℝ → ℝ → ℝ) (q y₀ : ℝ) (I : Set ℝ) (φ : ℝ → ℝ) : Prop :=
   0 ∈ I ∧ ContinuousOn φ I ∧
     ∀ t ∈ I, φ t = y₀ + ∫ x in (0 : ℝ)..t, f x (φ x) (φ (q * x))
@@ -534,6 +539,7 @@ theorem isPropDelayIVPSolOn_iff_integral_Icc {T q y₀ : ℝ}
 
 /-- Successive approximation sequence $\phi_k$ defined by $\phi_0(t) = y_0$ and
 $\phi_{k+1}(t) = y_0 + \int_0^t f(x, \phi_k(x), \phi_k(qx))\,\mathrm{d}x$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def propDelayApprox (f : ℝ → ℝ → ℝ → ℝ) (q y₀ : ℝ) : ℕ → ℝ → ℝ
   | 0, _ => y₀
   | k + 1, t =>

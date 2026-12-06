@@ -78,7 +78,7 @@ Byrne–Ong–Sadeghi–Vellambi, *Preferential Pliable Index Coding* (`arXiv:23
 None in Section III or Appendix A.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2305_06577
 
@@ -108,7 +108,7 @@ def LinearPPICODCode.padZeros {F : Type*} [Semiring F] {ℓ ℓ' : ℕ}
 
 @[simp] theorem LinearPPICODCode.padZeros_decodeChoice {F : Type*} [Semiring F] {ℓ ℓ' : ℕ}
     (C : prob.LinearPPICODCode F ℓ) (h : ℓ ≤ ℓ') :
-    (C.padZeros prob h).decodeChoice = C.decodeChoice := rfl
+    (C.padZeros prob h).decodeChoice = C.decodeChoice := by simp [LinearPPICODCode.padZeros]
 
 /-- Pad a general PPICOD code of length `ℓ` with `ℓ' - ℓ` zero coordinates (`ℓ ≤ ℓ'`). -/
 def GeneralCode.padZeros {F : Type*} [Zero F] {ℓ ℓ' : ℕ}
@@ -124,7 +124,7 @@ def GeneralCode.padZeros {F : Type*} [Zero F] {ℓ ℓ' : ℕ}
 
 @[simp] theorem GeneralCode.padZeros_decodeChoice {F : Type*} [Zero F] {ℓ ℓ' : ℕ}
     (C : prob.GeneralCode F ℓ) (h : ℓ ≤ ℓ') :
-    (C.padZeros prob h).decodeChoice = C.decodeChoice := rfl
+    (C.padZeros prob h).decodeChoice = C.decodeChoice := by simp [GeneralCode.padZeros]
 
 /-- Monotonicity of `IsAchievable` in the code length `ℓ ≤ ℓ'`. -/
 theorem IsAchievable.of_le {F : Type*} [Semiring F] {ℓ ℓ' : ℕ} {s : ℝ}
@@ -268,7 +268,7 @@ def LinearPPICODCode.ofReceivers (F : Type*) [Semiring F] (D : Fin n → Fin m)
 achievable over any semiring `F`. -/
 theorem isAchievable_receivers_count (F : Type*) [Semiring F] {D : Fin n → Fin m}
     (hD : prob.IsValidDecodingChoice D) : prob.IsAchievable F n (prob.satisfactionMetric D) :=
-  ⟨LinearPPICODCode.ofReceivers prob F D hD, rfl⟩
+  ⟨LinearPPICODCode.ofReceivers prob F D hD, by simp [LinearPPICODCode.ofReceivers]⟩
 
 /-- Any achievable satisfaction metric `s` is achievable at code length `n`. -/
 theorem isAchievable_receivers_count_of_isAchievableSatisfaction {F : Type*} [Semiring F] {s : ℝ}
@@ -288,7 +288,7 @@ def LinearPPICODCode.ofMessages (F : Type*) [Semiring F] (D : Fin n → Fin m)
 achievable over any semiring `F`. -/
 theorem isAchievable_messages_count (F : Type*) [Semiring F] {D : Fin n → Fin m}
     (hD : prob.IsValidDecodingChoice D) : prob.IsAchievable F m (prob.satisfactionMetric D) :=
-  ⟨LinearPPICODCode.ofMessages prob F D hD, rfl⟩
+  ⟨LinearPPICODCode.ofMessages prob F D hD, by simp [LinearPPICODCode.ofMessages]⟩
 
 /-- Any achievable satisfaction metric `s` is achievable at code length `m`. -/
 theorem isAchievable_messages_count_of_isAchievableSatisfaction {F : Type*} [Semiring F] {s : ℝ}
@@ -497,12 +497,12 @@ end PPICODProblem
 
 /-- The `2 × 5` preference matrix `P` from Equation (7) (, line 308):
 row 0 is `[2, ∞, 1, ∞, 2]` and row 1 is `[∞, 1, 2, 1, ∞]`. -/
-def examplePPICODMatrix : Matrix (Fin 2) (Fin 5) (WithTop ℝ) :=
+@[expose] def examplePPICODMatrix : Matrix (Fin 2) (Fin 5) (WithTop ℝ) :=
   Matrix.of ![![(2 : WithTop ℝ), ⊤, 1, ⊤, 2], ![⊤, 1, 2, 1, ⊤]]
 
 /-- The `2`-receiver, `5`-message PPICOD instance from Equation (7)
 (, lines 303–310). -/
-def examplePPICOD : PPICODProblem 2 5 where
+@[expose] def examplePPICOD : PPICODProblem 2 5 where
   P := examplePPICODMatrix
   exists_unknown i := by fin_cases i <;> exact ⟨2, by decide⟩
 
@@ -800,7 +800,7 @@ variable {n m : ℕ} (prob : PPICODProblem n m)
 
 /-- The underlying undirected Mathlib `SimpleGraph (Fin n ⊕ Fin m)` of a PPICOD problem on the
 disjoint union of receivers `Fin n` (`Sum.inl`) and messages `Fin m` (`Sum.inr`). -/
-def simpleGraph : SimpleGraph (Fin n ⊕ Fin m) where
+@[expose] def simpleGraph : SimpleGraph (Fin n ⊕ Fin m) where
   Adj a b := match a, b with
     | Sum.inl u, Sum.inr v => v ∉ prob.sideInfo u
     | Sum.inr v, Sum.inl u => v ∉ prob.sideInfo u

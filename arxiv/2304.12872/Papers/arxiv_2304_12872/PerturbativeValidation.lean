@@ -24,11 +24,12 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import PaperLib.Combinatorics.SimpleGraph.HammingGraph
+import PaperLib.Combinatorics.SpectralGraph.PrincipalRatio
 
 /-!
 # Appendix A: Second-Order Validation of the Perturbative Expansions
 
-This module formalizes Appendix A (`\label{app:val}`, L491–L505) of Braida–Martiel–Todinca
+This module formalizes Appendix A (L491–L505) of Braida–Martiel–Todinca
 (`arXiv:2304.12872`), computing the second-order Rayleigh–Schrödinger perturbative energy
 corrections for:
 
@@ -42,9 +43,10 @@ corrections for:
    `|E_gs^(2)| / |E_gs^(0)| = 2 / d²` (`< 1` for `d ≥ 2`, `= 1 / 8` for `d = 4`).
 3. **Local-minima subspace (A.3, L502–L504)**: boundary-conductance identity
    `d_avg(loc) = n - φ(loc)` and `λ₀(loc) ≥ n - φ(loc)`, a formalization-note counterexample
-   (`counterexample_secondOrderLoc_bound`) on `Q_3` / `C_6` showing that L504's unscaled bound
-   `|E_fs^(2)| ≤ φ(loc) / min_x |E_fs - E_x|` omits the Cauchy–Schwarz neighborhood-multiplicity
-   factor `M = max_{x ∉ locSet} |N_{G_loc}(x)| ≤ n`, and the sharp repaired bound
+   (`counterexample_secondOrderLoc_bound`, `counterexample_secondOrderLoc_standing_hypotheses`) on
+   `Q_3` / `C_6` showing that L504's unscaled bound `|E_fs^(2)| ≤ φ(loc) / min_x |E_fs - E_x|`
+   omits the Cauchy–Schwarz neighborhood-multiplicity factor
+   `M = max_{x ∉ locSet} |N_{G_loc}(x)| ≤ n`, and the sharp repaired bound
    `|E_fs^(2)| ≤ M · φ(loc) / δ` (which recovers L504 whenever `M ≤ 1`).
 
 ## Main definitions
@@ -65,9 +67,11 @@ corrections for:
 * `Papers.arxiv_2304_12872.secondOrderGround_regular_bipartite`: `E_gs^(2) = -n / d` and ratio
   `2 / d²`.
 * `Papers.arxiv_2304_12872.locAvgDegree_eq_card_sub_conductanceLoc`: `d_avg(loc) = n - φ(loc)`.
-* `Papers.arxiv_2304_12872.counterexample_secondOrderLoc_bound` and
-  `Papers.arxiv_2304_12872.abs_secondOrderLoc_le_maxNeighbor_mul_conductance`: counterexample
-  and sharp Cauchy–Schwarz repair for L503–L504.
+* `Papers.arxiv_2304_12872.counterexample_secondOrderLoc_bound`,
+  `Papers.arxiv_2304_12872.counterexample_secondOrderLoc_standing_hypotheses`,
+  `Papers.arxiv_2304_12872.abs_secondOrderLoc_le_maxNeighbor_mul_conductance`, and
+  `Papers.arxiv_2304_12872.abs_secondOrderLoc_le_conductance_of_maxNeighbor_le_one`:
+  counterexample and sharp Cauchy–Schwarz repair for L503–L504.
 -/
 
 public section
@@ -802,7 +806,6 @@ theorem abs_secondOrderLoc_le_maxNeighbor_mul_conductance {E : (ι → Bool) →
           (M : ℝ) * ((S.card : ℝ) * (1 / (Nat.card (locSet E E_fs) : ℝ))) :=
         mul_le_mul_of_nonneg_right hS_le (by positivity)
       exact hcs.trans (h1.trans h2)
-    have hden_pos : 0 < |E_fs - E x| := lt_of_lt_of_le hδ (hgap x hx)
     calc
       (∑ y ∈ S, ψ y) ^ 2 / |E_fs - E x|
           ≤ (∑ y ∈ S, ψ y) ^ 2 / δ :=
@@ -870,6 +873,22 @@ theorem abs_secondOrderLoc_le_maxNeighbor_mul_conductance {E : (ι → Bool) →
       rw [← Nat.cast_sum, hdouble]
     _ = (M : ℝ) * conductanceLoc E E_fs / δ := by
       rw [conductanceLoc]; ring
+
+/-- Specialization of `abs_secondOrderLoc_le_maxNeighbor_mul_conductance` to `M = 1`, recovering
+Appendix A.3's stated bound `|E_fs^(2)| ≤ φ(loc) / δ` whenever every outside state `x ∉ locSet`
+has at most one hypercube neighbor in `locSet`. -/
+theorem abs_secondOrderLoc_le_conductance_of_maxNeighbor_le_one {E : (ι → Bool) → ℝ} {E_fs : ℝ}
+    {ψ : (ι → Bool) → ℝ} {δ : ℝ}
+    (hne : (locSet E E_fs).Nonempty)
+    (hsupp : ∀ x : ι → Bool, x ∉ locSet E E_fs → ψ x = 0)
+    (hamp : ∀ y : ι → Bool, y ∈ locSet E E_fs →
+      (ψ y) ^ 2 ≤ 1 / (Nat.card (locSet E E_fs) : ℝ))
+    (hδ : 0 < δ)
+    (hgap : ∀ x : ι → Bool, x ∉ locSet E E_fs → δ ≤ |E_fs - E x|)
+    (hM1 : ∀ x : ι → Bool, x ∉ locSet E E_fs →
+      Nat.card {y : ι → Bool // (indexedHypercubeGraph ι).Adj x y ∧ y ∈ locSet E E_fs} ≤ 1) :
+    |secondOrderLoc E E_fs ψ| ≤ conductanceLoc E E_fs / δ := by
+  simpa using abs_secondOrderLoc_le_maxNeighbor_mul_conductance hne hsupp hamp hδ hgap hM1
 
 /-- Concrete `3`-qubit cost function on `Q_3` witnessing the counterexample to Appendix A.3
 (L503–L504): `E(000) = 0`, `E = 1` on the `6`-cycle `C_6` (`2`-regular `G_loc`), and `E(111) = 100`.
@@ -1073,6 +1092,207 @@ theorem counterexample_secondOrderLoc_bound :
   refine ⟨hcard_loc, hcond, hunit, hgap, hE2_val, ?_⟩
   rw [hcond, hE2_val]
   norm_num
+
+/-- **Formalization Note 3 (Standing hypotheses of the `Q_3` / `C_6` counterexample)**:
+The counterexample `(appendixA3CounterexampleEnergy, appendixA3UniformState)` satisfies every
+standing assumption of Section 3 and Appendix A.3 (L503–L504):
+1. `IsUniqueGroundAndFirstExcited E (fun _ ↦ false) 1` (unique ground state `000`, degenerate
+   first excited space at `E_fs = 1`).
+2. `G_loc` is `2`-regular (`C_6`), so `λ₀(G_loc) = 2`.
+3. `ψ` is supported on `locSet` with uniform amplitude `(ψ y)² = 1 / 6 = 1 / |V(G_loc)|`,
+   satisfies `H_1 ψ = 1 • ψ` and `⟨ψ | H_0 | ψ⟩ = -λ₀(G_loc) = -2`.
+4. `|1 - E 000| = 1`, so `δ = 1` is the exact minimum `min_{x ∉ locSet} |E_fs - E x|`.
+5. The repaired bound holds with `M = 3`: `|E_fs^(2)| ≤ 3 · φ(loc) / 1`. -/
+theorem counterexample_secondOrderLoc_standing_hypotheses :
+    let E := appendixA3CounterexampleEnergy
+    let ψ := appendixA3UniformState
+    IsUniqueGroundAndFirstExcited E (fun _ ↦ false) 1 ∧
+    (∀ [Fintype (locSet E 1)] [DecidableRel (locGraph E 1).Adj] (y : locSet E 1),
+      (locGraph E 1).degree y = 2) ∧
+    (∀ x : Fin 3 → Bool, x ∉ locSet E 1 → ψ x = 0) ∧
+    (∀ y : Fin 3 → Bool, y ∈ locSet E 1 → (ψ y) ^ 2 = 1 / 6) ∧
+    targetHamiltonian E *ᵥ ψ = (1 : ℝ) • ψ ∧
+    lambdaLoc E 1 = 2 ∧
+    ψ ⬝ᵥ (initialHamiltonian (Fin 3) *ᵥ ψ) = -lambdaLoc E 1 ∧
+    |1 - E (fun _ ↦ false)| = 1 ∧
+    |secondOrderLoc E 1 ψ| ≤ (3 : ℝ) * conductanceLoc E 1 / 1 := by
+  classical
+  let E := appendixA3CounterexampleEnergy
+  let ψ := appendixA3UniformState
+  have hne01 : (fun _ : Fin 3 ↦ true) ≠ (fun _ ↦ false) := by decide
+  have hloc_iff : ∀ x : Fin 3 → Bool,
+      x ∈ locSet E 1 ↔ x ≠ (fun _ ↦ false) ∧ x ≠ (fun _ ↦ true) := by
+    intro x
+    rw [mem_locSet_iff]
+    dsimp only [E, appendixA3CounterexampleEnergy]
+    by_cases h0 : x = fun _ ↦ false
+    · simp [h0]
+    · by_cases h1 : x = fun _ ↦ true
+      · simp only [h1, hne01, ↓reduceIte]
+        constructor
+        · intro h100; norm_num at h100
+        · rintro ⟨_, hc⟩; exact (hc rfl).elim
+      · simp [h0, h1]
+  have hspec : IsUniqueGroundAndFirstExcited E (fun _ ↦ false) 1 := by
+    refine ⟨?_, ?_, ?_⟩
+    · simp [E, appendixA3CounterexampleEnergy]
+    · intro x hx
+      dsimp only [E, appendixA3CounterexampleEnergy]
+      by_cases h1 : x = fun _ ↦ true
+      · simp only [h1, hne01, ↓reduceIte]; norm_num
+      · simp only [hx, h1, ↓reduceIte, le_refl]
+    · let e₀ : Fin 3 → Bool := Function.update (fun _ ↦ false) ⟨0, by decide⟩ true
+      let e₁ : Fin 3 → Bool := Function.update (fun _ ↦ false) ⟨1, by decide⟩ true
+      have he01 : e₀ ≠ e₁ := by decide
+      have he0_val : E e₀ = 1 := by
+        have h0 : e₀ ≠ fun _ ↦ false := by decide
+        have h1 : e₀ ≠ fun _ ↦ true := by decide
+        simp [E, appendixA3CounterexampleEnergy, h0, h1]
+      have he1_val : E e₁ = 1 := by
+        have h0 : e₁ ≠ fun _ ↦ false := by decide
+        have h1 : e₁ ≠ fun _ ↦ true := by decide
+        simp [E, appendixA3CounterexampleEnergy, h0, h1]
+      exact ⟨e₀, e₁, he01, he0_val, he1_val⟩
+  have hreg2 : ∀ [Fintype (locSet E 1)] [DecidableRel (locGraph E 1).Adj] (y : locSet E 1),
+      (locGraph E 1).degree y = 2 := by
+    intro _ _ y
+    have hbij : (locGraph E 1).degree y =
+        (Finset.univ.filter fun j : Fin 3 ↦
+          Function.update y.1 j (!y.1 j) ∈ locSet E 1).card := by
+      rw [← card_neighborFinset_eq_degree]
+      symm
+      refine Finset.card_bij (fun j hj ↦
+          ⟨Function.update y.1 j (!y.1 j), (mem_filter.mp hj).2⟩) ?_ ?_ ?_
+      · intro j hj
+        rw [mem_neighborFinset, locGraph_adj]
+        exact indexedHypercubeGraph_adj_iff_exists_update_not.mpr ⟨j, rfl⟩
+      · intro j₁ _ j₂ _ heq
+        by_contra hne_j
+        have hc := congrFun (congrArg Subtype.val heq) j₁
+        dsimp only at hc
+        rw [Function.update_self, Function.update_of_ne hne_j] at hc
+        exact Bool.not_ne_self _ hc
+      · intro z hz
+        rw [mem_neighborFinset, locGraph_adj] at hz
+        obtain ⟨j, hj⟩ := indexedHypercubeGraph_adj_iff_exists_update_not.mp hz
+        refine ⟨j, mem_filter.mpr ⟨mem_univ j, ?_⟩, Subtype.ext hj.symm⟩
+        rw [← hj]
+        exact z.2
+    rw [hbij]
+    have hdec : ∀ u : Fin 3 → Bool, (u ≠ (fun _ ↦ false) ∧ u ≠ (fun _ ↦ true)) →
+        (Finset.univ.filter fun j : Fin 3 ↦
+          Function.update u j (!u j) ≠ (fun _ ↦ false) ∧
+          Function.update u j (!u j) ≠ (fun _ ↦ true)).card = 2 := by decide
+    have hy_prop := (hloc_iff y.1).mp y.2
+    have hcard_eq : (Finset.univ.filter fun j : Fin 3 ↦
+        Function.update y.1 j (!y.1 j) ∈ locSet E 1).card =
+        (Finset.univ.filter fun j : Fin 3 ↦
+          Function.update y.1 j (!y.1 j) ≠ (fun _ ↦ false) ∧
+          Function.update y.1 j (!y.1 j) ≠ (fun _ ↦ true)).card := by
+      congr 1; ext j; simp [hloc_iff]
+    rw [hcard_eq]
+    exact hdec y.1 hy_prop
+  have hsupp : ∀ x : Fin 3 → Bool, x ∉ locSet E 1 → ψ x = 0 := by
+    intro x hx
+    rw [hloc_iff] at hx
+    have h01 : x = (fun _ ↦ false) ∨ x = (fun _ ↦ true) := by tauto
+    simp [ψ, appendixA3UniformState, h01]
+  have hamp : ∀ y : Fin 3 → Bool, y ∈ locSet E 1 → (ψ y) ^ 2 = 1 / 6 := by
+    intro y hy
+    obtain ⟨h0, h1⟩ := (hloc_iff y).mp hy
+    simp only [ψ, appendixA3UniformState, h0, h1, or_self, ↓reduceIte]
+    rw [div_pow, one_pow, Real.sq_sqrt (by norm_num)]
+  have hH1 : targetHamiltonian E *ᵥ ψ = (1 : ℝ) • ψ := by
+    funext x
+    rw [targetHamiltonian_mulVec_apply, Pi.smul_apply, smul_eq_mul, one_mul]
+    by_cases hx : x ∈ locSet E 1
+    · rw [(mem_locSet_iff E 1 x).mp hx, one_mul]
+    · rw [hsupp x hx, mul_zero]
+  have hlam : lambdaLoc E 1 = 2 := by
+    rw [lambdaLoc_eq_adjSpectralRadius]
+    have : Nonempty (locSet E 1) := hspec.locSet_nonempty.to_subtype
+    exact_mod_cast adjSpectralRadius_eq_of_isRegularOfDegree (G := locGraph E 1) (d := 2) hreg2
+  have hH0 : ψ ⬝ᵥ (initialHamiltonian (Fin 3) *ᵥ ψ) = -lambdaLoc E 1 := by
+    rw [hlam]
+    have hterm : ∀ y : Fin 3 → Bool,
+        ψ y * (initialHamiltonian (Fin 3) *ᵥ ψ) y =
+          if y ∈ locSet E 1 then (-2 : ℝ) * (1 / 6 : ℝ) else 0 := by
+      intro y
+      by_cases hy : y ∈ locSet E 1
+      · simp only [hy, ↓reduceIte]
+        rw [initialHamiltonian_mulVec_apply]
+        have hnb_bij : ∑ j : Fin 3, ψ (Function.update y j (!y j)) =
+            ∑ z ∈ (indexedHypercubeGraph (Fin 3)).neighborFinset y, ψ z := by
+          refine Finset.sum_bij (fun j _ ↦ Function.update y j (!y j)) ?_ ?_ ?_ (fun _ _ ↦ rfl)
+          · intro j _
+            exact (mem_neighborFinset _ _ _).mpr
+              (indexedHypercubeGraph_adj_iff_exists_update_not.mpr ⟨j, rfl⟩)
+          · intro j₁ _ j₂ _ heq
+            by_contra hne_j
+            have hc := congrFun heq j₁
+            rw [Function.update_self, Function.update_of_ne hne_j] at hc
+            exact Bool.not_ne_self _ hc
+          · intro z hz
+            obtain ⟨j, hj⟩ := indexedHypercubeGraph_adj_iff_exists_update_not.mp
+              ((mem_neighborFinset _ _ _).mp hz)
+            exact ⟨j, mem_univ j, hj.symm⟩
+        rw [hnb_bij]
+        have hsplit := Finset.sum_filter_add_sum_filter_not
+          ((indexedHypercubeGraph (Fin 3)).neighborFinset y) (fun z ↦ z ∈ locSet E 1) ψ
+        have hout0 : ∑ z ∈ (indexedHypercubeGraph (Fin 3)).neighborFinset y |>.filter
+            (fun z ↦ z ∉ locSet E 1), ψ z = 0 :=
+          Finset.sum_eq_zero fun z hz ↦ hsupp z (mem_filter.mp hz).2
+        have hin_card : ((indexedHypercubeGraph (Fin 3)).neighborFinset y |>.filter
+            (fun z ↦ z ∈ locSet E 1)).card = 2 := by
+          have hdeg := hreg2 ⟨y, hy⟩
+          rw [← card_neighborFinset_eq_degree] at hdeg
+          rw [← hdeg]
+          symm
+          refine Finset.card_bij (fun z _ ↦ z.1) ?_ ?_ ?_
+          · intro z hz
+            rw [mem_neighborFinset, locGraph_adj] at hz
+            exact mem_filter.mpr ⟨(mem_neighborFinset _ _ _).mpr hz, z.2⟩
+          · intro z₁ _ z₂ _ heq; exact Subtype.ext heq
+          · intro z hz
+            rw [mem_filter, mem_neighborFinset] at hz
+            exact ⟨⟨z, hz.2⟩, (mem_neighborFinset _ _ _).mpr
+              (by rw [locGraph_adj]; exact hz.1), rfl⟩
+        have hin_sum : ∑ z ∈ (indexedHypercubeGraph (Fin 3)).neighborFinset y |>.filter
+            (fun z ↦ z ∈ locSet E 1), ψ z = 2 * ψ y := by
+          have hconst : ∀ z ∈ (indexedHypercubeGraph (Fin 3)).neighborFinset y |>.filter
+              (fun z ↦ z ∈ locSet E 1), ψ z = ψ y := by
+            intro z hz
+            have hz_loc := (mem_filter.mp hz).2
+            obtain ⟨hz0, hz1⟩ := (hloc_iff z).mp hz_loc
+            obtain ⟨hy0, hy1⟩ := (hloc_iff y).mp hy
+            simp [ψ, appendixA3UniformState, hz0, hz1, hy0, hy1]
+          rw [Finset.sum_congr rfl hconst, Finset.sum_const, hin_card, nsmul_eq_mul]
+          norm_num
+        have hsum_eq : ∑ z ∈ (indexedHypercubeGraph (Fin 3)).neighborFinset y, ψ z = 2 * ψ y := by
+          linarith
+        rw [hsum_eq]
+        have hsq := hamp y hy
+        calc
+          ψ y * -(2 * ψ y) = -2 * (ψ y) ^ 2 := by ring
+          _ = -2 * (1 / 6) := by rw [hsq]
+      · simp only [hy, ↓reduceIte, hsupp y hy, zero_mul]
+    simp only [dotProduct]
+    rw [Finset.sum_congr rfl fun y _ ↦ hterm y, ← Finset.sum_filter]
+    have hcard_loc : (Finset.univ.filter fun y : Fin 3 → Bool ↦ y ∈ locSet E 1).card = 6 := by
+      have hfilt : (Finset.univ.filter fun y : Fin 3 → Bool ↦ y ∈ locSet E 1) =
+          Finset.univ \ ({(fun _ : Fin 3 ↦ false), (fun _ : Fin 3 ↦ true)} :
+            Finset (Fin 3 → Bool)) := by
+        ext x; simp [hloc_iff]
+      rw [hfilt]; decide
+    rw [Finset.sum_const, hcard_loc, nsmul_eq_mul]
+    norm_num
+  have hE0_gap : |1 - E (fun _ ↦ false)| = 1 := by
+    simp [E, appendixA3CounterexampleEnergy]
+  have hce := counterexample_secondOrderLoc_bound
+  have hrep : |secondOrderLoc E 1 ψ| ≤ (3 : ℝ) * conductanceLoc E 1 / 1 := by
+    rw [hce.2.1, hce.2.2.2.2.1]
+    norm_num
+  exact ⟨hspec, hreg2, hsupp, hamp, hH1, hlam, hH0, hE0_gap, hrep⟩
 
 end LocalMinimaSecondOrder
 

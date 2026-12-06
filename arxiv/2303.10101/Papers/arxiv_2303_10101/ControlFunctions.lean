@@ -48,15 +48,16 @@ Section 3.1 (preliminaries) of Jan Rolfes, Robert Schüler, and Marc Christian Z
 ## Source correspondence
 
 - Section 3.1 (`sn-article.tex`, lines 348–413, 444–479, 522–530):
-  `\eqref{prob:original}`, control functions definition, Lipschitz example, canonical
-  Proposition, Definition `\ref{def:k_order_eps_net}`.
+  Eq. (3) (`prob:original`), control functions definition (Definition 3.1), Lipschitz example,
+  canonical Proposition 3.2, Definition 3.6 (`def:k_order_eps_net`).
 
 ## Formalization Notes
 
-None for these Section 3.1 definitions and propositions.
+- In Definition 3.1 (`sn-article.tex:369`), item 4 literally writes "for all $p \in A$";
+  `IsControlFamily` formalizes the intended varying point $p' \in A$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2303_10101
 
@@ -99,7 +100,7 @@ private theorem exists_config_convexHull_ge_polarization {f : ℝ → ℝ} (hf :
   choose ω' hω'K hω'dist using hproj
   refine ⟨multisetOfFn ω', multisetOfFn_mem_multisetConfig hω'K, ?_⟩
   refine le_polarization hAne fun p hpA ↦ ?_
-  refine (polarization_le_potential hf.2.2 hpA C).trans ?_
+  refine (polarization_le_potential (fun _ ht ↦ hf.nonneg ht) hpA C).trans ?_
   conv_lhs => rw [← hω]
   rw [potential_ofFn, potential_ofFn]
   refine Finset.sum_le_sum fun i _ ↦ ?_
@@ -121,28 +122,32 @@ theorem isGreatest_maxPolarization {f : ℝ → ℝ} (hf : IsRadialKernel f)
   let S : Set (Fin N → EuclideanSpace ℝ (Fin n)) := Set.pi Set.univ fun _ ↦ K
   have hSne : S.Nonempty := ⟨fun _ ↦ hKne.some, fun _ _ ↦ hKne.some_mem⟩
   have hScpt : IsCompact S := isCompact_univ_pi fun _ ↦ hKcpt
-  have hcont := continuous_polarization_ofFn hf.continuousOn hf.2.2 hAne hAcpt N
+  have hcont := continuous_polarization_ofFn hf.continuousOn (fun _ ht ↦ hf.nonneg ht) hAne hAcpt N
   obtain ⟨ω₀, hω₀S, hω₀max⟩ := hScpt.exists_isMaxOn hSne hcont.continuousOn
   let C₀ := multisetOfFn ω₀
   have hC₀_mem : C₀ ∈ multisetConfig K N := multisetOfFn_mem_multisetConfig fun i ↦ hω₀S i trivial
   have hmax_K : IsGreatest (polarization f A '' multisetConfig K N) (polarization f A C₀) := by
     refine ⟨mem_image_of_mem _ hC₀_mem, ?_⟩
-    rintro _ ⟨C, ⟨hCcard, hCK⟩, rfl⟩
+    rintro _ ⟨C, hCK_mem, rfl⟩
+    obtain ⟨hCcard, hCK⟩ := mem_multisetConfig.1 hCK_mem
     obtain ⟨ω, hω⟩ := exists_multisetOfFn_eq C
     subst hCcard
     have hωS : ω ∈ S := fun i _ ↦ hCK (ω i) (hω ▸ mem_multisetOfFn.2 ⟨i, rfl⟩)
     simpa [C₀, hω] using hω₀max hωS
   have hmax_univ :
       IsGreatest (polarization f A '' multisetConfig Set.univ N) (polarization f A C₀) := by
-    refine ⟨mem_image_of_mem _ ⟨hC₀_mem.1, fun _ _ ↦ Set.mem_univ _⟩, ?_⟩
-    rintro _ ⟨C, ⟨hCcard, _⟩, rfl⟩
+    refine ⟨mem_image_of_mem _ (mem_multisetConfig.2
+      ⟨(mem_multisetConfig.1 hC₀_mem).1, fun _ _ ↦ Set.mem_univ _⟩), ?_⟩
+    rintro _ ⟨C, hCuniv, rfl⟩
+    obtain ⟨hCcard, _⟩ := mem_multisetConfig.1 hCuniv
     obtain ⟨C', hC', hle⟩ := exists_config_convexHull_ge_polarization hf hAne hAcpt C hCcard
     exact hle.trans (hmax_K.2 (mem_image_of_mem _ hC'))
   refine ⟨C₀, hC₀_mem, hmax_K, hmax_univ, ?_⟩
+  rw [maxPolarization_def]
   exact hmax_univ.csSup_eq.symm
 
-/-- Feasible set for the semi-infinite reformulation \eqref{prob:original}: pairs $(x, C)$ with
-$C \in \multibinom{\mathrm{conv}(A)}{N}$ and $x \le U_{f, A}(p, C)$ for all $p \in A$. -/
+/-- Feasible set for the semi-infinite reformulation Eq. (3) (`prob:original`): pairs $(x, C)$
+with $C \in \multibinom{\mathrm{conv}(A)}{N}$ and $x \le U_{f, A}(p, C)$ for all $p \in A$. -/
 def sipFeasible (f : ℝ → ℝ) (A : Set (EuclideanSpace ℝ (Fin n))) (N : ℕ) :
     Set (ℝ × Multiset (EuclideanSpace ℝ (Fin n))) :=
   {q | q.2 ∈ multisetConfig (convexHull ℝ A) N ∧ ∀ p ∈ A, q.1 ≤ potential f p q.2}
@@ -161,8 +166,9 @@ theorem isGreatest_sip {f : ℝ → ℝ} (hf : IsRadialKernel f)
   obtain ⟨C₀, hC₀_mem, _, _, hC₀_eq⟩ := isGreatest_maxPolarization hf hAne hAcpt N
   refine ⟨⟨(maxPolarization f A N, C₀), ⟨hC₀_mem, fun p hp ↦ ?_⟩, rfl⟩, ?_⟩
   · rw [← hC₀_eq]
-    exact polarization_le_potential hf.2.2 hp C₀
-  · rintro _ ⟨⟨x, C⟩, ⟨⟨hCcard, _⟩, hx_le⟩, rfl⟩
+    exact polarization_le_potential (fun _ ht ↦ hf.nonneg ht) hp C₀
+  · rintro _ ⟨⟨x, C⟩, ⟨hC_mem, hx_le⟩, rfl⟩
+    have hCcard := (mem_multisetConfig.1 hC_mem).1
     have hx_pol : x ≤ polarization f A C := le_polarization hAne hx_le
     exact hx_pol.trans (polarization_le_maxPolarization hf hAne hCcard)
 
@@ -252,7 +258,7 @@ noncomputable def canonicalControlHat (f : ℝ → ℝ)
 
 theorem canonicalControlHat_def (f : ℝ → ℝ) (c p : EuclideanSpace ℝ (Fin n)) (x : ℝ) :
     canonicalControlHat f c p x =
-      if x < -dist c p then f 0 - f (dist c p) else |f (dist c p + x) - f (dist c p)| := rfl
+      if x < -dist c p then f 0 - f (dist c p) else |f (dist c p + x) - f (dist c p)| := by rfl
 
 /-- Canonical local control function $g_{c, p}(\varepsilon) = \max(\hat{g}_{c, p}(\varepsilon),
 \hat{g}_{c, p}(-\varepsilon))$ from the Section 3.1 Proposition. -/
@@ -262,7 +268,7 @@ noncomputable def canonicalControl (f : ℝ → ℝ)
 
 theorem canonicalControl_def (f : ℝ → ℝ) (c p : EuclideanSpace ℝ (Fin n)) (ε : ℝ) :
     canonicalControl f c p ε =
-      max (canonicalControlHat f c p ε) (canonicalControlHat f c p (-ε)) := rfl
+      max (canonicalControlHat f c p ε) (canonicalControlHat f c p (-ε)) := by rfl
 
 @[simp]
 theorem canonicalControl_zero (f : ℝ → ℝ) (c p : EuclideanSpace ℝ (Fin n)) :

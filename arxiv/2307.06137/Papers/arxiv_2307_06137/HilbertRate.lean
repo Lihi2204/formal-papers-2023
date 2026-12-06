@@ -26,15 +26,14 @@ import TauCeti.Probability.Distributions.Gaussian.Moments
 /-!
 # Hilbert-Space Empirical Least-Squares Prediction Error Bounds
 
-Formalization and sharp corrections of Theorem `\label{thm:pred_error_hilbert}`
-(`draft_arXiv.tex:1211-1222`) under standard Lean axioms (`propext`, `Classical.choice`,
-`Quot.sound`).
+Formalization and sharp corrections of Theorem 3 (`draft_arXiv.tex:1211-1222`, Appendix A) under
+standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
 
 - **Empirical norm, least-squares risk, and weighted evaluation**:
   `hilbertEmpNormSq`, `hilbertEmpNorm`, `hilbertLsqRisk`, `hilbertEmpBall`, `hilbertEvalLinear`.
-- **Counterexamples to literal `thm:pred_error_hilbert`**:
+- **Counterexamples to literal Theorem 3**:
   - `errata_pred_error_hilbert_uncentered_fixed_counterexample`: fixed compact
     (convex-union-`{0}`) class showing that the uncentered ball $\mathcal{B}_n(\delta; \mathcal{G})$
     around `0` can have $J(\delta_n) = 0$ while the least-squares error stays bounded below by
@@ -52,8 +51,7 @@ Formalization and sharp corrections of Theorem `\label{thm:pred_error_hilbert}`
 
 ## Source correspondence
 
-- Appendix A.2 (`\label{thm:pred_error_hilbert}`, `draft_arXiv.tex:1211-1222`): counterexamples and
-  sharp Forms A and B.
+- Appendix A (Theorem 3, `draft_arXiv.tex:1211-1222`): counterexamples and sharp Forms A and B.
 -/
 
 public section
@@ -73,7 +71,8 @@ variable {𝒳 𝒴 : Type*}
 
 /-- Empirical squared $L^2$-norm $n^{-1} \sum_{i=1}^n \|g(x_i)\|_{\mathcal{Y}}^2$ ($0$ when
 $n = 0$). -/
-@[expose] def hilbertEmpNormSq [NormedAddCommGroup 𝒴] {n : ℕ} (x : Fin n → 𝒳) (g : 𝒳 → 𝒴) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+def hilbertEmpNormSq [NormedAddCommGroup 𝒴] {n : ℕ} (x : Fin n → 𝒳) (g : 𝒳 → 𝒴) : ℝ :=
   (n : ℝ)⁻¹ * ∑ i : Fin n, ‖g (x i)‖ ^ 2
 
 /-- Definitional expansion of `hilbertEmpNormSq`. -/
@@ -81,7 +80,8 @@ theorem hilbertEmpNormSq_def [NormedAddCommGroup 𝒴] {n : ℕ} (x : Fin n → 
     hilbertEmpNormSq x g = (n : ℝ)⁻¹ * ∑ i : Fin n, ‖g (x i)‖ ^ 2 := rfl
 
 /-- Empirical $L^2$-norm $\sqrt{n^{-1} \sum_{i=1}^n \|g(x_i)\|_{\mathcal{Y}}^2}$. -/
-@[expose] def hilbertEmpNorm [NormedAddCommGroup 𝒴] {n : ℕ} (x : Fin n → 𝒳) (g : 𝒳 → 𝒴) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+def hilbertEmpNorm [NormedAddCommGroup 𝒴] {n : ℕ} (x : Fin n → 𝒳) (g : 𝒳 → 𝒴) : ℝ :=
   Real.sqrt (hilbertEmpNormSq x g)
 
 /-- Definitional expansion of `hilbertEmpNorm`. -/
@@ -89,7 +89,8 @@ theorem hilbertEmpNorm_def [NormedAddCommGroup 𝒴] {n : ℕ} (x : Fin n → �
     hilbertEmpNorm x g = Real.sqrt (hilbertEmpNormSq x g) := rfl
 
 /-- Empirical least-squares risk $n^{-1} \sum_{i=1}^n \|Y_i - g(x_i)\|_{\mathcal{Y}}^2$. -/
-@[expose] def hilbertLsqRisk [NormedAddCommGroup 𝒴] {n : ℕ} (x : Fin n → 𝒳) (Y : Fin n → 𝒴)
+@[expose, nolint defsWithUnderscore]
+def hilbertLsqRisk [NormedAddCommGroup 𝒴] {n : ℕ} (x : Fin n → 𝒳) (Y : Fin n → 𝒴)
     (g : 𝒳 → 𝒴) : ℝ :=
   (n : ℝ)⁻¹ * ∑ i : Fin n, ‖Y i - g (x i)‖ ^ 2
 
@@ -100,7 +101,8 @@ theorem hilbertLsqRisk_def [NormedAddCommGroup 𝒴] {n : ℕ} (x : Fin n → �
 
 /-- Empirical $\delta$-ball $\mathcal{B}_n(\delta; \mathcal{G}) = \{g \in \mathcal{G} :
 \|g\|_n \le \delta\}$. -/
-@[expose] def hilbertEmpBall [NormedAddCommGroup 𝒴] {n : ℕ} (x : Fin n → 𝒳) (δ : ℝ)
+@[expose, nolint defsWithUnderscore]
+def hilbertEmpBall [NormedAddCommGroup 𝒴] {n : ℕ} (x : Fin n → 𝒳) (δ : ℝ)
     (𝒢 : Set (𝒳 → 𝒴)) : Set (𝒳 → 𝒴) :=
   {g ∈ 𝒢 | hilbertEmpNorm x g ≤ δ}
 
@@ -191,7 +193,8 @@ theorem hilbertEmpNorm_eq_empiricalL2Dist {n : ℕ} (x : Fin n → 𝒳) (f g : 
 
 /-- Weighted evaluation linear map $g \mapsto (n^{-1/2} g(x_i))_{i=1}^n$ into
 $\ell^2(\mathrm{Fin}\,n; \mathcal{Y})$, whose $\ell^2$-norm equals `hilbertEmpNorm x g`. -/
-@[expose] def hilbertEvalLinear [NormedAddCommGroup 𝒴] [InnerProductSpace ℝ 𝒴] {n : ℕ}
+@[expose, nolint defsWithUnderscore]
+def hilbertEvalLinear [NormedAddCommGroup 𝒴] [InnerProductSpace ℝ 𝒴] {n : ℕ}
     (x : Fin n → 𝒳) : (𝒳 → 𝒴) →ₗ[ℝ] PiLp 2 (fun _ : Fin n ↦ 𝒴) where
   toFun g := WithLp.toLp 2 (fun i : Fin n ↦ (Real.sqrt (n : ℝ))⁻¹ • g (x i))
   map_add' g h := by
@@ -243,7 +246,7 @@ theorem hilbertEmpNorm_triangle [NormedAddCommGroup 𝒴] [InnerProductSpace ℝ
 
 end EmpiricalNorm
 
-/-! ### 2. Counterexamples Refuting Literal Theorem `\label{thm:pred_error_hilbert}` -/
+/-! ### 2. Counterexamples Refuting Literal Theorem 3 (`draft_arXiv.tex:1211-1222`) -/
 
 section Counterexamples
 
@@ -355,7 +358,7 @@ private lemma proj_Icc_10_11_sq_le (y c : ℝ) (hc : c ∈ Set.Icc (10 : ℝ) 11
       have : y - 11 ≤ y - c := by linarith
       nlinarith
 
-/-- **Uncentered-ball erratum counterexample (`thm:pred_error_hilbert`)**: on $\mathcal{X} =
+/-- **Uncentered-ball counterexample (Theorem 3, `draft_arXiv.tex:1211-1222`)**: on $\mathcal{X} =
 \mathrm{Fin}\,1$, $x_i = 0$, $\mathcal{Y} = \mathbb{R}$, with fixed regression function $g_0 \equiv
 10$, fixed compact class $\mathcal{G} = \{0\} \cup \{g : g(0) \in [10, 11]\}$ (union of `{0}` and a
 compact convex set), $\delta_k = (k+1)^{-1}$, and i.i.d. $\mathcal{N}(0, 1)$ noise, the uncentered
@@ -542,13 +545,14 @@ theorem errata_pred_error_hilbert_uncentered_fixed_counterexample :
       exact hrate_le.trans_lt hω
     linarith [h_lower k, measureReal_mono hsub (measure_ne_top (μ k) _), htail k]
 
-/-- **Non-star-shaped centered counterexample (`thm:pred_error_hilbert`)**: even after centering
-around $g_0 \equiv 0$, on $\mathcal{X} = \mathbb{N}$, $x_i = i$, $\mathcal{Y} = \mathbb{R}$,
-with fixed class $\mathcal{G} = \{0\} \cup \{g : \mathbb{N} \to \mathbb{R} \mid \forall t,\,
-g(t) \in \{-1, 1\}\}$ (not star-shaped at $0$), $\delta_k = (2\sqrt{k+1})^{-1}$, and i.i.d.
-$\mathcal{N}(0, 1)$ noise, the centered empirical ball $\mathcal{B}_n(\delta_k; \mathcal{G} -
-g_0)$ equals $\{0\}$ with Dudley integral $0 \le \sqrt{n}\delta_k^2$, yet the global
-least-squares estimator $\hat{g}_k \in \mathcal{G}$ satisfies $\|\hat{g}_k - g_0\|_n = 1$ with
+/-- **Non-star-shaped centered counterexample (Theorem 3, `draft_arXiv.tex:1211-1222`)**: even
+after centering around $g_0 \equiv 0$, on $\mathcal{X} = \mathbb{N}$, $x_i = i$,
+$\mathcal{Y} = \mathbb{R}$, with fixed class
+$\mathcal{G} = \{0\} \cup \{g : \mathbb{N} \to \mathbb{R} \mid \forall t,\, g(t) \in \{-1, 1\}\}$
+(not star-shaped at $0$), $\delta_k = (2\sqrt{k+1})^{-1}$, and i.i.d. $\mathcal{N}(0, 1)$ noise,
+the centered empirical ball $\mathcal{B}_n(\delta_k; \mathcal{G} - g_0)$ equals $\{0\}$ with
+Dudley integral $0 \le \sqrt{n}\delta_k^2$, yet the global least-squares estimator
+$\hat{g}_k \in \mathcal{G}$ satisfies $\|\hat{g}_k - g_0\|_n = 1$ with
 probability tending to $1$, refuting $\|\hat{g}_k - g_0\|_n = O_P(\delta_k)$. -/
 theorem errata_pred_error_hilbert_non_starshaped_counterexample :
     ∃ (Ω : ℕ → Type) (_ : ∀ k, MeasurableSpace (Ω k)) (μ : ∀ k, Measure (Ω k))

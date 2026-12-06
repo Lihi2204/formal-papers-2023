@@ -31,10 +31,11 @@ Systems* (`arXiv:2310.04998v1`), under standard Lean axioms:
      $v_0(x) = 0$, with strict positivity of the continuum wave Hamiltonian
      $\mathcal{H}(u_0, v_0) > 0$ (`continuumWaveEnergy_waveExample1_pos`).
    - Joint non-vacuity witness (`wave_mimetic_symplectic_joint_witness`) instantiating the
-     fourth-order Corbino–Castillo mimetic spatial operators (`N = 8`), positive quadrature
-     weights, discrete wave energy, Relaxation Runge–Kutta conservation, and fourth-order
-     symplectic integrators (`forestRuthStep`, `pefrlParamStep`, `comp4Step`) simultaneously on
-     non-degenerate initial data.
+     fourth-order Corbino–Castillo mimetic spatial operators (`N = 12`), positive quadrature
+     weights, non-empty interior duality range (`6 ≤ k ≤ N - 5`), discrete wave energy,
+     Relaxation Runge–Kutta conservation, and fourth-order symplectic integrators
+     (`forestRuthStep`, `pefrlParamStep`, `comp4Step`) simultaneously on non-degenerate initial
+     data.
 2. **Section 4.2 (Example 2 — 1D Nonlinear Shallow Water Equations, lines 333–357, Eqs. 37–38)**:
    - Continuum shallow-water mass $\int_a^b \eta\,\mathrm{d}x$ and Hamiltonian
      $\mathcal{H}_{SW}(\eta, u) = \frac{1}{2}\int_a^b [g \eta^2 + (D + \eta) u^2]\,\mathrm{d}x$,
@@ -44,8 +45,11 @@ Systems* (`arXiv:2310.04998v1`), under standard Lean axioms:
    - Explicit counterexample (`exists_shallowWaterEnergy_literalEq37_not_conserved`) showing that
      the literal printed momentum equation $u_t + g(\nabla \cdot u) + (u \cdot \nabla)u = 0$ in
      Eq. (37) fails to conserve $\mathcal{H}_{SW}$.
-   - Semi-discrete mimetic shallow-water system (Eq. 38) and exact discrete mass conservation
-     $\frac{\mathrm{d}}{\mathrm{d}t}\langle \mathbf{1}, \mathbf{e}\rangle_{Q_4} = 0$
+   - Coupled semi-discrete mimetic shallow-water system (Eq. 38) on
+     $\hat{\mathcal{C}} \times \mathcal{N} = \mathbb{R}^{N+2} \times \mathbb{R}^{N+1}$
+     (`shallowWaterDiscreteEtaRhs`, `shallowWaterDiscreteURhs`, `shallowWaterDiscreteRhs`),
+     lake-at-rest equilibrium (`shallowWaterDiscreteRhs_const_zero`), and exact discrete mass
+     conservation $\frac{\mathrm{d}}{\mathrm{d}t}\langle \mathbf{1}, \mathbf{e}\rangle_{Q_4} = 0$
      (`hasDerivAt_discreteShallowWaterMass_corbino4_eq_zero`).
    - Strict depth positivity and positive Hamiltonian for Example 2's Gaussian initial condition
      $\eta_0(x) = 1 + 0.1\exp(-x^2)$, $u_0(x) = 0$, $D = g = 1$ on $[-30, 30]$
@@ -63,6 +67,8 @@ Systems* (`arXiv:2310.04998v1`), under standard Lean axioms:
   `Papers.«arxiv-2310.04998».exists_shallowWaterEnergy_literalEq37_not_conserved`
 - `Papers.«arxiv-2310.04998».shallowWaterDiscreteEtaRhs`,
   `Papers.«arxiv-2310.04998».shallowWaterDiscreteURhs`,
+  `Papers.«arxiv-2310.04998».shallowWaterDiscreteRhs`,
+  `Papers.«arxiv-2310.04998».shallowWaterDiscreteRhs_const_zero`,
   `Papers.«arxiv-2310.04998».hasDerivAt_discreteShallowWaterMass_corbino4_eq_zero`,
   `Papers.«arxiv-2310.04998».shallowWaterExample2Eta0`,
   `Papers.«arxiv-2310.04998».shallowWaterExample2U0`,
@@ -76,7 +82,7 @@ Systems* (`arXiv:2310.04998v1`), under standard Lean axioms:
   shallow-water momentum pressure-gradient term.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2310_04998
 
@@ -90,14 +96,22 @@ noncomputable def waveExample1U0 (x : ℝ) : ℝ :=
   Real.exp (-100 * (x - 1 / 2) ^ 2)
 
 theorem waveExample1U0_def (x : ℝ) :
-    waveExample1U0 x = Real.exp (-100 * (x - 1 / 2) ^ 2) := rfl
+    waveExample1U0 x = Real.exp (-100 * (x - 1 / 2) ^ 2) := by rfl
 
 /-- Zero initial velocity $v_0(x) = 0$ from Section 4.1 (line 304). -/
 def waveExample1V0 (_x : ℝ) : ℝ := 0
 
+theorem waveExample1V0_def (x : ℝ) : waveExample1V0 x = 0 := by rfl
+
+@[simp, grind =]
+theorem waveExample1V0_apply (x : ℝ) : waveExample1V0 x = 0 := by rfl
+
 /-- Spatial derivative $u_{0,x}(x) = -200(x - 0.5)\exp(-100(x - 0.5)^2)$ of `waveExample1U0`. -/
 noncomputable def waveExample1Ux0 (x : ℝ) : ℝ :=
   -200 * (x - 1 / 2) * Real.exp (-100 * (x - 1 / 2) ^ 2)
+
+theorem waveExample1Ux0_def (x : ℝ) :
+    waveExample1Ux0 x = -200 * (x - 1 / 2) * Real.exp (-100 * (x - 1 / 2) ^ 2) := by rfl
 
 /-- Strict positivity of the Gaussian initial displacement $u_0(x) > 0$. -/
 theorem waveExample1U0_pos (x : ℝ) : 0 < waveExample1U0 x :=
@@ -139,12 +153,12 @@ theorem continuumWaveEnergy_waveExample1_pos :
   exact intervalIntegral.integral_pos zero_lt_one hcont.continuousOn
     (fun x hx ↦ hnonneg x (Ioc_subset_Icc_self hx)) ⟨0, by simp, hpos0⟩
 
-/-- Joint non-vacuity witness on a genuine fourth-order Corbino–Castillo grid (`N = 8`) with
-Gaussian-sampled initial displacement and non-trivial velocity: all standing hypotheses of the
-mimetic operators, discrete wave Hamiltonian, RRK step, and fourth-order symplectic splitting
-integrators hold simultaneously. -/
+/-- Joint non-vacuity witness on a genuine fourth-order Corbino–Castillo grid (`N = 12`, so that the
+interior layer `6 ≤ k ≤ N - 5 = 7` is non-empty) with Gaussian-sampled initial displacement and
+non-trivial velocity: all standing hypotheses of the mimetic operators, discrete wave Hamiltonian,
+RRK step, and fourth-order symplectic splitting integrators hold simultaneously. -/
 theorem wave_mimetic_symplectic_joint_witness :
-    let N : ℕ := 8
+    let N : ℕ := 12
     let u₀ : Fin (N + 2) → ℝ := fun k ↦ waveExample1U0 (extCellNode N k)
     let v₀ : Fin (N + 2) → ℝ := fun k ↦ waveExample1Ux0 (extCellNode N k)
     (∀ k, 0 < corbinoQuadQ4 N k) ∧
@@ -152,9 +166,13 @@ theorem wave_mimetic_symplectic_joint_witness :
     0 < discreteWaveEnergy (corbinoQuadQ4 N) (corbinoQuadP4 N) (corbinoGrad4 N) u₀ v₀ ∧
     HasInteriorDuality (staggeredQuadQ2 N) (staggeredQuadP2 N)
       (staggeredDiv2 N) (staggeredGrad2 N) ∧
+    (∃ k : Fin (N + 2), 6 ≤ k.1 ∧ k.1 ≤ N - 5) ∧
     (∀ (k : Fin (N + 2)), 6 ≤ k.1 → k.1 ≤ N - 5 → ∀ (j : Fin (N + 1)),
       mimeticBoundaryOp (corbinoQuadQ4 N) (corbinoQuadP4 N)
         (corbinoDiv4 N) (corbinoGrad4 N) k j = 0) ∧
+    (∃ fHat : Fin (N + 2) → ℝ, fHat ≠ 0 ∧
+      (∀ k : Fin (N + 2), k.1 < 6 → fHat k = 0) ∧
+      (∀ k : Fin (N + 2), N - 5 < k.1 → fHat k = 0)) ∧
     (∀ (v : Fin (N + 1) → ℝ) (fHat : Fin (N + 2) → ℝ),
       (∀ k : Fin (N + 2), k.1 < 6 → fHat k = 0) →
       (∀ k : Fin (N + 2), N - 5 < k.1 → fHat k = 0) →
@@ -174,7 +192,12 @@ theorem wave_mimetic_symplectic_joint_witness :
   intro N u₀ v₀
   refine ⟨corbinoQuadQ4_pos (by decide), corbinoQuadP4_pos (by decide), ?_,
     hasInteriorDuality_staggered2 (by decide),
+    ⟨⟨6, by omega⟩, by decide, by decide⟩,
     fun k hkL hkR j ↦ mimeticBoundaryOp_corbino4_interior (by decide) k hkL hkR j,
+    ⟨fun k ↦ if k.1 = 6 then 1 else 0,
+      fun h ↦ (one_ne_zero : (1 : ℝ) ≠ 0) (by simpa using congrFun h (⟨6, by omega⟩ : Fin (N + 2))),
+      fun k hk ↦ by simp [show k.1 ≠ 6 by omega],
+      fun k hk ↦ by simp [show k.1 ≠ 6 by omega]⟩,
     fun v fHat hfL hfR ↦ quadInner_corbinoDiv4_eq_neg_of_interior_support (by decide) v hfL hfR,
     not_isSymplecticTableau_of_isExplicit rk4Tableau_isExplicit ⟨0, by simp⟩,
     fun dt ↦ forestRuthStep_neg_self _ _ dt _,
@@ -207,7 +230,7 @@ noncomputable def shallowWaterMass (a b : ℝ) (η : ℝ → ℝ) : ℝ :=
   ∫ x in a..b, η x
 
 theorem shallowWaterMass_def (a b : ℝ) (η : ℝ → ℝ) :
-    shallowWaterMass a b η = ∫ x in a..b, η x := rfl
+    shallowWaterMass a b η = ∫ x in a..b, η x := by rfl
 
 /-- Continuum 1D shallow-water Hamiltonian $\mathcal{H}_{SW}(\eta, u) = \frac{1}{2} \int_a^b
 \left(g \eta(x)^2 + (D + \eta(x)) u(x)^2\right) \mathrm{d}x$ (Section 4.2, line 338). -/
@@ -216,7 +239,7 @@ noncomputable def shallowWaterEnergy (a b D g : ℝ) (η u : ℝ → ℝ) : ℝ 
 
 theorem shallowWaterEnergy_def (a b D g : ℝ) (η u : ℝ → ℝ) :
     shallowWaterEnergy a b D g η u =
-      (1 / 2 : ℝ) * ∫ x in a..b, (g * η x ^ 2 + (D + η x) * u x ^ 2) := rfl
+      (1 / 2 : ℝ) * ∫ x in a..b, (g * η x ^ 2 + (D + η x) * u x ^ 2) := by rfl
 
 /-- Nonnegativity of `shallowWaterEnergy` when $a \le b$, $g \ge 0$, and total water depth
 $D + \eta(x) \ge 0$ on $[a, b]$. -/
@@ -468,6 +491,15 @@ theorem exists_shallowWaterEnergy_literalEq37_not_conserved :
       (∀ x ∈ Icc (0 : ℝ) 1, HasDerivAt (u 0) (ux 0 x) x) ∧
       (∀ x ∈ Icc (0 : ℝ) 1, ηt 0 x = -((1 + η 0 x) * ux 0 x + ηx 0 x * u 0 x)) ∧
       (∀ x ∈ Icc (0 : ℝ) 1, ut 0 x = -(1 * ux 0 x + u 0 x * ux 0 x)) ∧
+      (∀ s ∈ Icc (-1 : ℝ) 1, ∀ x ∈ Icc (0 : ℝ) 1,
+        HasDerivAt (fun τ ↦ η τ x) (ηt s x) s ∧
+        HasDerivAt (fun τ ↦ u τ x) (ut s x) s) ∧
+      ContinuousOn (Function.uncurry η) (Icc (-1 : ℝ) 1 ×ˢ Icc (0 : ℝ) 1) ∧
+      ContinuousOn (Function.uncurry ηt) (Icc (-1 : ℝ) 1 ×ˢ Icc (0 : ℝ) 1) ∧
+      ContinuousOn (Function.uncurry u) (Icc (-1 : ℝ) 1 ×ˢ Icc (0 : ℝ) 1) ∧
+      ContinuousOn (Function.uncurry ut) (Icc (-1 : ℝ) 1 ×ˢ Icc (0 : ℝ) 1) ∧
+      ContinuousOn (ηx 0) (Icc (0 : ℝ) 1) ∧
+      ContinuousOn (ux 0) (Icc (0 : ℝ) 1) ∧
       ¬ HasDerivAt (fun s ↦ shallowWaterEnergy 0 1 1 1 (η s) (u s)) 0 0 := by
   let η : ℝ → ℝ → ℝ := fun s x ↦ x + s * (-((1 + x) * (1 - 2 * x) + x * (1 - x)))
   let ηt : ℝ → ℝ → ℝ := fun _ x ↦ -((1 + x) * (1 - 2 * x) + x * (1 - x))
@@ -490,8 +522,28 @@ theorem exists_shallowWaterEnergy_literalEq37_not_conserved :
       ring
     · dsimp [ux]
       ring
+  have hη_t : ∀ s ∈ Icc (-1 : ℝ) 1, ∀ x ∈ Icc (0 : ℝ) 1,
+      HasDerivAt (fun τ ↦ η τ x) (ηt s x) s := fun s _ x _ ↦ by
+    simpa [η, ηt] using
+      ((hasDerivAt_id s).mul_const (-((1 + x) * (1 - 2 * x) + x * (1 - x)))).const_add x
+  have hu_t : ∀ s ∈ Icc (-1 : ℝ) 1, ∀ x ∈ Icc (0 : ℝ) 1,
+      HasDerivAt (fun τ ↦ u τ x) (ut s x) s := fun s _ x _ ↦ by
+    simpa [u, ut] using
+      ((hasDerivAt_id s).mul_const (-((1 - 2 * x) + x * (1 - x) * (1 - 2 * x)))).const_add
+        (x * (1 - x))
+  have hη_cont : ContinuousOn (Function.uncurry η) (Icc (-1 : ℝ) 1 ×ˢ Icc (0 : ℝ) 1) := by
+    dsimp [η, Function.uncurry]; fun_prop
+  have hηt_cont : ContinuousOn (Function.uncurry ηt) (Icc (-1 : ℝ) 1 ×ˢ Icc (0 : ℝ) 1) := by
+    dsimp [ηt, Function.uncurry]; fun_prop
+  have hu_cont : ContinuousOn (Function.uncurry u) (Icc (-1 : ℝ) 1 ×ˢ Icc (0 : ℝ) 1) := by
+    dsimp [u, Function.uncurry]; fun_prop
+  have hut_cont : ContinuousOn (Function.uncurry ut) (Icc (-1 : ℝ) 1 ×ˢ Icc (0 : ℝ) 1) := by
+    dsimp [ut, Function.uncurry]; fun_prop
+  have hηx_cont : ContinuousOn (ηx 0) (Icc (0 : ℝ) 1) := by dsimp [ηx]; fun_prop
+  have hux_cont : ContinuousOn (ux 0) (Icc (0 : ℝ) 1) := by dsimp [ux]; fun_prop
   refine ⟨η, ηt, ηx, u, ut, ux, ?_, ?_, fun x _ ↦ hη0_deriv x, fun x _ ↦ hu0_deriv x,
-    ?_, ?_, ?_⟩
+    ?_, ?_, fun s hs x hx ↦ ⟨hη_t s hs x hx, hu_t s hs x hx⟩,
+    hη_cont, hηt_cont, hu_cont, hut_cont, hηx_cont, hux_cont, ?_⟩
   · intro x hx
     dsimp [η]
     linarith [hx.1]
@@ -511,19 +563,14 @@ theorem exists_shallowWaterEnergy_literalEq37_not_conserved :
       (fun x _ ↦ hu0_deriv x)
       (fun x _ ↦ by dsimp [η, ηt, ηx, u, ux]; ring)
       (fun x _ ↦ by dsimp [u, ut, ux]; ring)
-      (fun s _ x _ ↦ by
-        simpa [η, ηt] using
-          ((hasDerivAt_id s).mul_const (-((1 + x) * (1 - 2 * x) + x * (1 - x)))).const_add x)
-      (fun s _ x _ ↦ by
-        simpa [u, ut] using
-          ((hasDerivAt_id s).mul_const (-((1 - 2 * x) + x * (1 - x) * (1 - 2 * x)))).const_add
-            (x * (1 - x)))
-      (by dsimp [η, Function.uncurry]; fun_prop)
-      (by dsimp [ηt, Function.uncurry]; fun_prop)
-      (by dsimp [u, Function.uncurry]; fun_prop)
-      (by dsimp [ut, Function.uncurry]; fun_prop)
-      (by dsimp [ηx]; fun_prop)
-      (by dsimp [ux]; fun_prop)
+      (fun s hs x hx ↦ hη_t s (by simpa using hs) x hx)
+      (fun s hs x hx ↦ hu_t s (by simpa using hs) x hx)
+      (by simpa using hη_cont)
+      (by simpa using hηt_cont)
+      (by simpa using hu_cont)
+      (by simpa using hut_cont)
+      hηx_cont
+      hux_cont
     have huniq := hlit.unique h0
     have hpos : 0 < ∫ x in (0 : ℝ)..1,
         1 * (1 + η 0 x) * u 0 x * (ηx 0 x - ux 0 x) := by
@@ -554,12 +601,84 @@ noncomputable def shallowWaterDiscreteEtaRhs {N : ℕ}
     (e : Fin (N + 2) → ℝ) (u : Fin (N + 1) → ℝ) : Fin (N + 2) → ℝ :=
   -(augmentDiv D_mat *ᵥ fun j : Fin (N + 1) ↦ (D_depth + (staggeredInterpG2 N *ᵥ e) j) * u j)
 
+theorem shallowWaterDiscreteEtaRhs_def {N : ℕ}
+    (D_mat : Matrix (Fin N) (Fin (N + 1)) ℝ) (D_depth : ℝ)
+    (e : Fin (N + 2) → ℝ) (u : Fin (N + 1) → ℝ) :
+    shallowWaterDiscreteEtaRhs D_mat D_depth e u =
+      -(augmentDiv D_mat *ᵥ
+        fun j : Fin (N + 1) ↦ (D_depth + (staggeredInterpG2 N *ᵥ e) j) * u j) := by rfl
+
+@[simp, grind =]
+theorem shallowWaterDiscreteEtaRhs_apply {N : ℕ}
+    (D_mat : Matrix (Fin N) (Fin (N + 1)) ℝ) (D_depth : ℝ)
+    (e : Fin (N + 2) → ℝ) (u : Fin (N + 1) → ℝ) :
+    shallowWaterDiscreteEtaRhs D_mat D_depth e u =
+      -(augmentDiv D_mat *ᵥ
+        fun j : Fin (N + 1) ↦ (D_depth + (staggeredInterpG2 N *ᵥ e) j) * u j) := by rfl
+
 /-- Repaired semi-discrete mimetic shallow-water velocity RHS
-$-g \mathbf{G} \mathbf{e} - \mathbf{u} \odot (\mathbf{G}\mathbf{u})$ (Eq. 38). -/
+$-g \mathbf{G} \mathbf{e} - \mathbf{u} \odot (\mathbf{G} I_D \mathbf{u})$ on nodal velocity
+$\mathbf{u} \in \mathbb{R}^{N+1}$ and extended cell elevation $\mathbf{e} \in \mathbb{R}^{N+2}$
+(Section 4.2, Eq. 38). -/
 noncomputable def shallowWaterDiscreteURhs {N : ℕ} (g : ℝ)
     (G_mat : Matrix (Fin (N + 1)) (Fin (N + 2)) ℝ)
-    (e u : Fin (N + 2) → ℝ) : Fin (N + 1) → ℝ :=
-  -(g • (G_mat *ᵥ e)) - fun j ↦ (staggeredInterpG2 N *ᵥ u) j * (G_mat *ᵥ u) j
+    (e : Fin (N + 2) → ℝ) (u : Fin (N + 1) → ℝ) : Fin (N + 1) → ℝ :=
+  -(g • (G_mat *ᵥ e)) - fun j ↦ u j * (G_mat *ᵥ (staggeredInterpD2 N *ᵥ u)) j
+
+theorem shallowWaterDiscreteURhs_def {N : ℕ} (g : ℝ)
+    (G_mat : Matrix (Fin (N + 1)) (Fin (N + 2)) ℝ)
+    (e : Fin (N + 2) → ℝ) (u : Fin (N + 1) → ℝ) :
+    shallowWaterDiscreteURhs g G_mat e u =
+      -(g • (G_mat *ᵥ e)) - fun j ↦ u j * (G_mat *ᵥ (staggeredInterpD2 N *ᵥ u)) j := by rfl
+
+@[simp, grind =]
+theorem shallowWaterDiscreteURhs_apply {N : ℕ} (g : ℝ)
+    (G_mat : Matrix (Fin (N + 1)) (Fin (N + 2)) ℝ)
+    (e : Fin (N + 2) → ℝ) (u : Fin (N + 1) → ℝ) :
+    shallowWaterDiscreteURhs g G_mat e u =
+      -(g • (G_mat *ᵥ e)) - fun j ↦ u j * (G_mat *ᵥ (staggeredInterpD2 N *ᵥ u)) j := by rfl
+
+/-- Coupled semi-discrete mimetic shallow-water ODE right-hand side on
+$\hat{\mathcal{C}} \times \mathcal{N} = \mathbb{R}^{N+2} \times \mathbb{R}^{N+1}$
+(Section 4.2, Eq. 38). -/
+noncomputable def shallowWaterDiscreteRhs {N : ℕ} (D_depth g : ℝ)
+    (D_mat : Matrix (Fin N) (Fin (N + 1)) ℝ)
+    (G_mat : Matrix (Fin (N + 1)) (Fin (N + 2)) ℝ)
+    (z : (Fin (N + 2) → ℝ) × (Fin (N + 1) → ℝ)) :
+    (Fin (N + 2) → ℝ) × (Fin (N + 1) → ℝ) :=
+  (shallowWaterDiscreteEtaRhs D_mat D_depth z.1 z.2,
+   shallowWaterDiscreteURhs g G_mat z.1 z.2)
+
+theorem shallowWaterDiscreteRhs_def {N : ℕ} (D_depth g : ℝ)
+    (D_mat : Matrix (Fin N) (Fin (N + 1)) ℝ)
+    (G_mat : Matrix (Fin (N + 1)) (Fin (N + 2)) ℝ)
+    (z : (Fin (N + 2) → ℝ) × (Fin (N + 1) → ℝ)) :
+    shallowWaterDiscreteRhs D_depth g D_mat G_mat z =
+      (shallowWaterDiscreteEtaRhs D_mat D_depth z.1 z.2,
+       shallowWaterDiscreteURhs g G_mat z.1 z.2) := by rfl
+
+@[simp, grind =]
+theorem shallowWaterDiscreteRhs_apply {N : ℕ} (D_depth g : ℝ)
+    (D_mat : Matrix (Fin N) (Fin (N + 1)) ℝ)
+    (G_mat : Matrix (Fin (N + 1)) (Fin (N + 2)) ℝ)
+    (z : (Fin (N + 2) → ℝ) × (Fin (N + 1) → ℝ)) :
+    shallowWaterDiscreteRhs D_depth g D_mat G_mat z =
+      (shallowWaterDiscreteEtaRhs D_mat D_depth z.1 z.2,
+       shallowWaterDiscreteURhs g G_mat z.1 z.2) := by rfl
+
+/-- Lake-at-rest steady-state equilibrium for the fourth-order Corbino–Castillo coupled
+semi-discrete shallow-water system: any constant surface elevation $\mathbf{e} \equiv c$ with zero
+nodal velocity $\mathbf{u} = \mathbf{0}$ is an exact equilibrium for all $N \ge 8$. -/
+theorem shallowWaterDiscreteRhs_const_zero {N : ℕ} (hN : 8 ≤ N) (D_depth g c : ℝ) :
+    shallowWaterDiscreteRhs D_depth g (corbinoDiv4 N) (corbinoGrad4 N) (fun _ ↦ c, 0) =
+      (0, 0) := by
+  refine Prod.ext ?_ (funext fun j ↦ ?_)
+  · simp [shallowWaterDiscreteRhs, shallowWaterDiscreteEtaRhs,
+      show (fun _ : Fin (N + 1) ↦ (0 : ℝ)) = 0 from rfl]
+  · have hgrad : (corbinoGrad4 N *ᵥ fun _ ↦ c) j = 0 := by
+      simpa [Polynomial.eval_C] using
+        corbinoGrad4_mulVec_poly4 hN (Polynomial.C c) (by simp) j
+    simp [shallowWaterDiscreteRhs, shallowWaterDiscreteURhs, hgrad]
 
 /-- Exact discrete mass conservation $\frac{\mathrm{d}}{\mathrm{d}t}\langle \mathbf{1},
 \mathbf{e}(t)\rangle_{Q_4} = 0$ for the fourth-order Corbino–Castillo semi-discrete shallow-water
@@ -584,8 +703,16 @@ theorem hasDerivAt_discreteShallowWaterMass_corbino4_eq_zero {N : ℕ} (hN : 8 �
 noncomputable def shallowWaterExample2Eta0 (x : ℝ) : ℝ :=
   1 + (1 / 10 : ℝ) * Real.exp (-(x ^ 2))
 
+theorem shallowWaterExample2Eta0_def (x : ℝ) :
+    shallowWaterExample2Eta0 x = 1 + (1 / 10 : ℝ) * Real.exp (-(x ^ 2)) := by rfl
+
 /-- Example 2 initial velocity $u_0(x) = 0$ (line 342). -/
 def shallowWaterExample2U0 (_x : ℝ) : ℝ := 0
+
+theorem shallowWaterExample2U0_def (x : ℝ) : shallowWaterExample2U0 x = 0 := by rfl
+
+@[simp, grind =]
+theorem shallowWaterExample2U0_apply (x : ℝ) : shallowWaterExample2U0 x = 0 := by rfl
 
 /-- Strict depth positivity $1 + \eta_0(x) > 2 > 0$ for Example 2 ($D = 1$). -/
 theorem shallowWaterExample2_depth_pos (x : ℝ) :
@@ -617,5 +744,9 @@ theorem shallowWaterEnergy_shallowWaterExample2_pos :
     positivity
   exact intervalIntegral.integral_pos (by norm_num) hcont.continuousOn
     (fun x hx ↦ hnn x (Ioc_subset_Icc_self hx)) ⟨0, by norm_num, h0⟩
+
+attribute [nolint defsWithUnderscore] waveExample1U0 waveExample1V0 waveExample1Ux0
+  shallowWaterMass shallowWaterEnergy shallowWaterDiscreteEtaRhs shallowWaterDiscreteURhs
+  shallowWaterDiscreteRhs shallowWaterExample2Eta0 shallowWaterExample2U0
 
 end Papers.arxiv_2310_04998

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Roberto Cominetti, Valerio Dose, Marco
-   Scarsini, "Monotonicity of Equilibria in Nonatomic Congestion Games", arXiv:2308.00434 (v1),
+   Scarsini, "Monotonicity of Equilibria in Nonatomic Congestion Games", arXiv:2308.00434 (v2),
    https://arxiv.org/abs/2308.00434, DOI: https://doi.org/10.1016/j.ejor.2024.01.050. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -14,12 +14,12 @@ module
 public import Papers.arxiv_2308_00434.SeriesParallelBypass
 
 /-!
-# Series-Parallel Walk Decomposition and Routing Conditions for Theorem 11
+# Series-Parallel Walk Decomposition and Routing Conditions for Theorem 27
 
 This module establishes the series-parallel directed walk decomposition API, the routing conditions
-(ii) and (iii) of Theorem 11, and the path-splicing equivalence of Remark 10 from Section 5 of
+(ii) and (iii) of Theorem 27, and the path-splicing equivalence of Remark 29 from Section 5 of
 Roberto Cominetti, Valerio Dose, and Marco Scarsini,
-*"Monotonicity of Equilibria in Nonatomic Congestion Games"* (`arXiv:2308.00434v1`).
+*"Monotonicity of Equilibria in Nonatomic Congestion Games"* (`arXiv:2308.00434v2`).
 
 ## Main declarations
 
@@ -33,12 +33,12 @@ Roberto Cominetti, Valerio Dose, and Marco Scarsini,
   `Papers.arxiv_2308_00434.ConstrainedRoutingGame.HasEdgeExchangeClosure`,
   `Papers.arxiv_2308_00434.ConstrainedRoutingGame.HasPathSplicingClosure`,
   `ConstrainedRoutingGame.hasPathSplicingClosure_iff_hasEdgeExchangeClosure`:
-  the routing conditions (ii) and (iii) of Theorem 11 and their path-splicing equivalence
-  (Remark 10).
+  the routing conditions (ii) and (iii) of Theorem 27 and their path-splicing equivalence
+  (Remark 29).
 
 ## Source correspondence
 
-- Section 5: Theorem 11 conditions (i)–(iii) and Remark 10 (path-splicing characterization).
+- Section 5: Theorem 27 conditions (i)–(iii) and Remark 29 (path-splicing characterization).
 -/
 
 public section
@@ -50,7 +50,7 @@ open CongestionGame
 attribute [local instance] Classical.propDecidable
 universe u v
 
-/-! ### Series-Parallel Routing Conditions (ii) and (iii) of Theorem 11 -/
+/-! ### Series-Parallel Routing Conditions (ii) and (iii) of Theorem 27 -/
 
 section SeriesParallelWalks
 
@@ -428,7 +428,7 @@ namespace ConstrainedRoutingGame
 
 variable {V E H : Type*}
 
-/-- Theorem 11, condition (ii): for every commodity `h`, all feasible routes in `R.routes h`
+/-- Theorem 27, condition (ii): for every commodity `h`, all feasible routes in `R.routes h`
 visit the same sequence of vertices `walkVertices R.graph (R.origin h) p`. -/
 def HasFixedVertexSequence [DecidableEq E] (R : ConstrainedRoutingGame V E H) : Prop :=
   ∀ h : H, ∀ p₁ ∈ R.routes h, ∀ p₂ ∈ R.routes h,
@@ -437,9 +437,9 @@ def HasFixedVertexSequence [DecidableEq E] (R : ConstrainedRoutingGame V E H) : 
 theorem hasFixedVertexSequence_def [DecidableEq E] (R : ConstrainedRoutingGame V E H) :
     R.HasFixedVertexSequence ↔
       ∀ h : H, ∀ p₁ ∈ R.routes h, ∀ p₂ ∈ R.routes h,
-        walkVertices R.graph (R.origin h) p₁ = walkVertices R.graph (R.origin h) p₂ := Iff.rfl
+        walkVertices R.graph (R.origin h) p₁ = walkVertices R.graph (R.origin h) p₂ := by rfl
 
-/-- Theorem 11, condition (iii): for every commodity `h`, two feasible routes `p₁, p₂ ∈ R.routes h`,
+/-- Theorem 27, condition (iii): for every commodity `h`, two feasible routes `p₁, p₂ ∈ R.routes h`,
 and edges `e₁` (at index `i` of `p₁`) and `e₂` (at index `j` of `p₂`) connecting the same
 ordered vertex pair `(u, v)`, replacing `e₁` by `e₂` in `p₁` yields a route in `R.routes h`. -/
 def HasEdgeExchangeClosure [DecidableEq E] (R : ConstrainedRoutingGame V E H) : Prop :=
@@ -455,9 +455,9 @@ theorem hasEdgeExchangeClosure_def [DecidableEq E] (R : ConstrainedRoutingGame V
         ∀ (i : Fin p₁.length) (j : Fin p₂.length),
           R.graph.src p₁[i] = R.graph.src p₂[j] →
           R.graph.tgt p₁[i] = R.graph.tgt p₂[j] →
-          p₁.set i.1 p₂[j] ∈ R.routes h := Iff.rfl
+          p₁.set i.1 p₂[j] ∈ R.routes h := by rfl
 
-/-- Remark 10 splicing condition: for every commodity `h` and any two feasible routes
+/-- Remark 29 splicing condition: for every commodity `h` and any two feasible routes
 `p₁, p₂ ∈ R.routes h`, if `p₁ = a₁ ++ b₁` and `p₂ = a₂ ++ b₂` share an intermediate vertex `v`
 at the split (`a₁` ends at `v` and `a₂` ends at `v`), then the spliced path `a₁ ++ b₂` also belongs
 to `R.routes h`. -/
@@ -480,7 +480,7 @@ theorem hasPathSplicingClosure_def [DecidableEq E] (R : ConstrainedRoutingGame V
           IsDirectedWalk R.graph v (R.destination h) b₁ →
           IsDirectedWalk R.graph (R.origin h) v a₂ →
           IsDirectedWalk R.graph v (R.destination h) b₂ →
-          a₁ ++ b₂ ∈ R.routes h := Iff.rfl
+          a₁ ++ b₂ ∈ R.routes h := by rfl
 
 private theorem walk_dst_at {G : DirectedMultigraph V E} {O D : V} {p : List E}
     (hw : IsDirectedWalk G O D p) (k : ℕ) (hk : k ≤ p.length) :
@@ -564,8 +564,8 @@ private theorem set_mem_routes_of_splicing [DecidableEq E]
     p₁.set i p₂[i] ∈ R.routes h := by
   have hO : R.origin h = O := hOD.origin_eq h
   have hD : R.destination h = D := hOD.destination_eq h
-  have hw₁ : IsDirectedWalk R.graph O D p₁ := hO ▸ hD ▸ (R.routes_isDirectedPath h p₁ hp₁).1
-  have hw₂ : IsDirectedWalk R.graph O D p₂ := hO ▸ hD ▸ (R.routes_isDirectedPath h p₂ hp₂).1
+  have hw₁ : IsDirectedWalk R.graph O D p₁ := hO ▸ hD ▸ (R.routes_isDirectedPath h p₁ hp₁).walk
+  have hw₂ : IsDirectedWalk R.graph O D p₂ := hO ▸ hD ▸ (R.routes_isDirectedPath h p₂ hp₂).walk
   have hWV : walkVertices R.graph O p₁ = walkVertices R.graph O p₂ := by
     simpa [hO] using hii h p₁ hp₁ p₂ hp₂
   obtain ⟨ha₁, hb₁⟩ := walk_dst_at hw₁ i hi.le
@@ -655,8 +655,8 @@ private theorem splice_suffix_of_exchange [DecidableEq E]
         have hidx_lt_q : idx < q.length := by omega
         have hO : R.origin h = O := hOD.origin_eq h
         have hD : R.destination h = D := hOD.destination_eq h
-        have hwq := hO ▸ hD ▸ (R.routes_isDirectedPath h q hq_mem).1
-        have hw₂ := hO ▸ hD ▸ (R.routes_isDirectedPath h p₂ hp₂).1
+        have hwq := hO ▸ hD ▸ (R.routes_isDirectedPath h q hq_mem).walk
+        have hw₂ := hO ▸ hD ▸ (R.routes_isDirectedPath h p₂ hp₂).walk
         have hWVq₂ : walkVertices R.graph O q = walkVertices R.graph O p₂ := by
           simpa [hO] using hii h q hq_mem p₂ hp₂
         have hsd_q := walk_elem_src_dst hwq hidx_lt_q
@@ -686,7 +686,7 @@ private theorem splice_suffix_of_exchange [DecidableEq E]
         rw [h0]; simpa using hp₂
     · exact ih hp₁ hp₂ hlen n (Nat.lt_succ_iff.mp hlt)
 
-/-- Remark 10: On a series-parallel constrained routing game satisfying condition (ii)
+/-- Remark 29: On a series-parallel constrained routing game satisfying condition (ii)
 (`HasFixedVertexSequence`), condition (iii) (`HasEdgeExchangeClosure`) is equivalent to path
 splicing closure (`HasPathSplicingClosure`). -/
 theorem hasPathSplicingClosure_iff_hasEdgeExchangeClosure [DecidableEq E]
@@ -699,8 +699,8 @@ theorem hasPathSplicingClosure_iff_hasEdgeExchangeClosure [DecidableEq E]
   · intro hsplic h p₁ hp₁ p₂ hp₂ i j hsrc hdst
     have hO : R.origin h = O := hOD.origin_eq h
     have hD : R.destination h = D := hOD.destination_eq h
-    have hw₁ : IsDirectedWalk R.graph O D p₁ := hO ▸ hD ▸ (R.routes_isDirectedPath h p₁ hp₁).1
-    have hw₂ : IsDirectedWalk R.graph O D p₂ := hO ▸ hD ▸ (R.routes_isDirectedPath h p₂ hp₂).1
+    have hw₁ : IsDirectedWalk R.graph O D p₁ := hO ▸ hD ▸ (R.routes_isDirectedPath h p₁ hp₁).walk
+    have hw₂ : IsDirectedWalk R.graph O D p₂ := hO ▸ hD ▸ (R.routes_isDirectedPath h p₂ hp₂).walk
     have hWV : walkVertices R.graph O p₁ = walkVertices R.graph O p₂ := by
       simpa [hO] using hii h p₁ hp₁ p₂ hp₂
     have hnd₁ : (walkVertices R.graph O p₁).Nodup :=
@@ -730,7 +730,7 @@ theorem hasPathSplicingClosure_iff_hasEdgeExchangeClosure [DecidableEq E]
   · intro hexch h p₁ hp₁ p₂ hp₂ a₁ b₁ a₂ b₂ v hp₁_eq hp₂_eq ha₁ _ ha₂ _
     have hO : R.origin h = O := hOD.origin_eq h
     have hD : R.destination h = D := hOD.destination_eq h
-    have hw₁ : IsDirectedWalk R.graph O D p₁ := hO ▸ hD ▸ (R.routes_isDirectedPath h p₁ hp₁).1
+    have hw₁ : IsDirectedWalk R.graph O D p₁ := hO ▸ hD ▸ (R.routes_isDirectedPath h p₁ hp₁).walk
     have hWV : walkVertices R.graph O p₁ = walkVertices R.graph O p₂ := by
       simpa [hO] using hii h p₁ hp₁ p₂ hp₂
     have hnd₁ : (walkVertices R.graph O p₁).Nodup :=
@@ -753,6 +753,9 @@ theorem hasPathSplicingClosure_iff_hasEdgeExchangeClosure [DecidableEq E]
     simpa [htake₁, hdrop₂] using hmain
 
 end ConstrainedRoutingGame
+
+attribute [nolint defsWithUnderscore] ConstrainedRoutingGame.HasFixedVertexSequence
+  ConstrainedRoutingGame.HasEdgeExchangeClosure ConstrainedRoutingGame.HasPathSplicingClosure
 
 end Papers.arxiv_2308_00434
 

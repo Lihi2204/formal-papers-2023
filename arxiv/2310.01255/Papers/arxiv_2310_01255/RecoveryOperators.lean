@@ -45,11 +45,8 @@ of Brown, Bendall, Boutle, Melvin, and Shipway (`arXiv:2310.01255`).
 
 ## Source correspondence
 
-- Section 3, Properties 1, 2, 9 (`\ref{prop:reversibility}`,
-  `\ref{prop:steady-state}`, `\ref{prop:accuracy}`).
-- Section 4, Requirements 1–2 (`\ref{req:simple reversibility}`,
-  `\ref{req:zero preservation}`), Eqs. (`\ref{def:B}`), (`\ref{eqn:general reversibility proof}`),
-  and (`\ref{eqn:map_tendencies}`).
+- Section 3, Properties 1, 2, 9.
+- Section 4, Requirements 1–2, Eqs. (14), (15), and (17).
 
 ## Formalization Notes
 
@@ -82,20 +79,20 @@ theorem recoveryProlongation_apply (A : Vf →ₗ[R] Vc) (I R_op : Vc →ₗ[R] 
     recoveryProlongation A I R_op x = R_op x - I (A (R_op x)) + I x :=
   rfl
 
-/-- Zero preservation (`\ref{req:zero preservation}`): a linear restriction operator maps the zero
+/-- Zero preservation (Requirement 2, Section 4): a linear restriction operator maps the zero
 field to zero. -/
 theorem restriction_zero (A : Vf →ₗ[R] Vc) : A 0 = 0 :=
   map_zero A
 
-/-- Zero preservation (`\ref{req:zero preservation}`): the recovery prolongation operator maps the
+/-- Zero preservation (Requirement 2, Section 4): the recovery prolongation operator maps the
 zero field to zero. -/
 theorem recoveryProlongation_zero (A : Vf →ₗ[R] Vc) (I R_op : Vc →ₗ[R] Vf) :
     recoveryProlongation A I R_op 0 = 0 :=
   map_zero _
 
-/-- Reversibility (`\ref{prop:reversibility}`, Eq. `\ref{eqn:general reversibility proof}`): if
+/-- Reversibility (Property 1, Eq. (15)): if
 the restriction operator `A` is a left inverse to the identification operator `I`
-(`\ref{req:simple reversibility}`, $\mathcal{A}[\mathcal{I}[\bm{X}]] = \bm{X}$), then `A` is
+(Requirement 1, $\mathcal{A}[\mathcal{I}[\bm{X}]] = \bm{X}$), then `A` is
 also a left inverse to `recoveryProlongation A I R_op`. -/
 theorem recoveryProlongation_reversibility {A : Vf →ₗ[R] Vc} {I : Vc →ₗ[R] Vf}
     (hAI : ∀ y : Vc, A (I y) = y) (R_op : Vc →ₗ[R] Vf) (x : Vc) :
@@ -109,7 +106,7 @@ theorem comp_recoveryProlongation_eq_id {A : Vf →ₗ[R] Vc} {I : Vc →ₗ[R] 
   ext x
   exact recoveryProlongation_reversibility (fun y => LinearMap.congr_fun hAI y) R_op x
 
-/-- Accuracy preservation (`\ref{prop:accuracy}`): whenever `R_op x` reproduces a target fine
+/-- Accuracy preservation (Property 9, Section 3): whenever `R_op x` reproduces a target fine
 field `xExact` whose restriction `A xExact` equals `x`, the recovery correction vanishes and
 `recoveryProlongation A I R_op x` equals `xExact`. -/
 theorem recoveryProlongation_exact_of_reproduction {A : Vf →ₗ[R] Vc} {I R_op : Vc →ₗ[R] Vf}
@@ -146,7 +143,7 @@ theorem paramIncrement_eq_zero_of_fixed {P : Vd → Vd} {x : Vd} (hP : P x = x) 
   rw [paramIncrement_def, hP, sub_self]
 
 /-- Tendency-mapping update for a physical parametrisation $\widehat{\mathcal{P}}$ computed on a
-finer mesh `Vf` than the dynamical core `Vd` (Eq. `\ref{eqn:map_tendencies}`, left):
+finer mesh `Vf` than the dynamical core `Vd` (Eq. (17), left):
 $\bm{X}^{n+1} = \bm{X}^n + \mathcal{A}[\Delta\widehat{\mathcal{P}}[\mathcal{B}[\bm{X}^n]]]$. -/
 @[expose]
 def finePhysicsStep (A : Vf → Vd) (B : Vd → Vf) (Pf : Vf → Vf) (x : Vd) : Vd :=
@@ -157,7 +154,7 @@ theorem finePhysicsStep_def (A : Vf → Vd) (B : Vd → Vf) (Pf : Vf → Vf) (x 
   rfl
 
 /-- Tendency-mapping update for a physical parametrisation $\overline{\mathcal{P}}$ computed on a
-coarser mesh `Vbar` than the dynamical core `Vd` (Eq. `\ref{eqn:map_tendencies}`, right):
+coarser mesh `Vbar` than the dynamical core `Vd` (Eq. (17), right):
 $\bm{X}^{n+1} = \bm{X}^n + \mathcal{B}[\Delta\overline{\mathcal{P}}[\mathcal{A}[\bm{X}^n]]]$. -/
 @[expose]
 def coarsePhysicsStep (A : Vd → Vbar) (B : Vbar → Vd) (Pc : Vbar → Vbar) (x : Vd) : Vd :=
@@ -167,7 +164,7 @@ theorem coarsePhysicsStep_def (A : Vd → Vbar) (B : Vbar → Vd) (Pc : Vbar →
     coarsePhysicsStep A B Pc x = x + B (paramIncrement Pc (A x)) :=
   rfl
 
-/-- Steady-state preservation (`\ref{prop:steady-state}`) for fine-mesh physics: if
+/-- Steady-state preservation (Property 2, Section 3) for fine-mesh physics: if
 $\widehat{\mathcal{P}}[\mathcal{B}[\bm{X}^n]] = \mathcal{B}[\bm{X}^n]$ and
 $\mathcal{A}[\bm{0}] = \bm{0}$, then $\bm{X}^{n+1} = \bm{X}^n$. -/
 theorem finePhysicsStep_steady_state {A : Vf → Vd} {B : Vd → Vf} {Pf : Vf → Vf} {x : Vd}
@@ -175,7 +172,7 @@ theorem finePhysicsStep_steady_state {A : Vf → Vd} {B : Vd → Vf} {Pf : Vf �
     finePhysicsStep A B Pf x = x := by
   rw [finePhysicsStep_def, paramIncrement_eq_zero_of_fixed hPf, hA0, add_zero]
 
-/-- Steady-state preservation (`\ref{prop:steady-state}`) for coarse-mesh physics: if
+/-- Steady-state preservation (Property 2, Section 3) for coarse-mesh physics: if
 $\overline{\mathcal{P}}[\mathcal{A}[\bm{X}^n]] = \mathcal{A}[\bm{X}^n]$ and
 $\mathcal{B}[\bm{0}] = \bm{0}$, then $\bm{X}^{n+1} = \bm{X}^n$. -/
 theorem coarsePhysicsStep_steady_state {A : Vd → Vbar} {B : Vbar → Vd} {Pc : Vbar → Vbar} {x : Vd}

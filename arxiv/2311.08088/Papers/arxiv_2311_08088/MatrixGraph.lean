@@ -50,19 +50,19 @@ Formalization in Lean 4 under standard Lean axioms of Appendices A–B of
 
 ## Source correspondence
 
-* Appendix A: Fact 1 (`\label{Fact:congruence}`: `posSemidef_transpose_mul_mul`,
-  `posDef_transpose_mul_mul_iff`), Fact 2 (`\label{Fact:Duality}`: `dualization_strict_iff`,
-  `dualization_nonstrict_iff`, `matrixInertia_eq_of_dualization_lhs`), Fact 3 (`\label{Fact:psd}`:
-  `posSemidef_fromBlocks_of_ge`, `posDef_fromBlocks_of_gt`), Haynsworth inertia
-  (`haynsworth_inertia₁₁`, `haynsworth_inertia₂₂`), and Loewner inversion
-  (`posSemidef_inv_sub_inv_iff`, `posDef_inv_sub_inv_iff`, `neg_posDef_and_posDef_inv_iff`).
-* Appendix B: Fact 4 (`\label{fact:Laplacian}`: `laplacian_isSymm`, `laplacian_posSemidef`,
+* Appendix A: Fact 2 (`posSemidef_transpose_mul_mul`, `posDef_transpose_mul_mul_iff`), Fact 3
+  (Dualization Lemma: `dualization_strict_iff`, `dualization_nonstrict_iff`,
+  `matrixInertia_eq_of_dualization_lhs`), Fact 4 (`posSemidef_fromBlocks_of_ge`,
+  `posDef_fromBlocks_of_gt`), Haynsworth inertia (`haynsworth_inertia₁₁`,
+  `haynsworth_inertia₂₂`), and Loewner inversion (`posSemidef_inv_sub_inv_iff`,
+  `posDef_inv_sub_inv_iff`, `neg_posDef_and_posDef_inv_iff`).
+* Appendix B: Fact 5 (Laplacian properties: `laplacian_isSymm`, `laplacian_posSemidef`,
   `laplacian_mulVec_ones`, `laplacian_ascEigenvalues_zero`, `laplacian_ascEigenvalues_one_pos_iff`),
-  Fact 5 (`laplacian_lyapunov_one`), Proposition 3 (`\label{lem:laplacianflow}`:
-  `extendedLaplacian_lyapunov`), Fact 6 (`\label{fact:Laplacianpseudo}`: `laplacian_pinv_isSymm`,
+  Fact 6 (`laplacian_lyapunov_one`), Proposition 3 (extended Laplacian flow:
+  `extendedLaplacian_lyapunov`), Fact 7 (Laplacian pseudoinverse: `laplacian_pinv_isSymm`,
   `laplacian_pinv_posSemidef`, `laplacian_pinv_mulVec_ones`, `laplacian_pinv_mul_self`,
-  `laplacian_mul_pinv`), Fact 7 (`\label{FactRegLaplacian}`: `inv_laplacian_add_allOnes`), and
-  Lemma 7 (`\label{Fact:Laplacianbound}`: `laplacian_le_two_mul_degreeMatrix`,
+  `laplacian_mul_pinv`), Fact 8 (regularized Laplacian: `inv_laplacian_add_allOnes`), and
+  Lemma 6 (`laplacian_le_two_mul_degreeMatrix`,
   `laplacian_pinv_add_allOnes_ge_inv_three_degreeMatrix`, `kronLap_le_two_mul_kronDeg`,
   `kronLap_pinv_add_ge_inv_three_kronDeg`).
 
@@ -73,7 +73,7 @@ symmetric `2 × 2` block matrix; see `README.md#formalization-notes` for the swa
 inertia note).
 -/
 
-@[expose] public section
+public section
 
 open Matrix
 open scoped Kronecker Matrix
@@ -90,10 +90,10 @@ theorem posSemidef_iff_isSymm_real [Fintype n] {A : Matrix n n ℝ} :
 theorem posDef_iff_isSymm_real [Fintype n] {A : Matrix n n ℝ} :
     A.PosDef ↔ A.IsSymm ∧ ∀ ⦃x : n → ℝ⦄, x ≠ 0 → 0 < x ⬝ᵥ (A *ᵥ x) := by
   simp [posDef_iff_dotProduct_mulVec, star_trivial, Matrix.isHermitian_iff_isSymm]
-theorem posSemidef_transpose_mul_mul [Fintype n] [Finite m] {A : Matrix n n ℝ}
+theorem posSemidef_transpose_mul_mul [Fintype n] {A : Matrix n n ℝ}
     (hA : A.PosSemidef) (B : Matrix n m ℝ) : (Bᵀ * A * B).PosSemidef := by
   simpa only [conjTranspose_eq_transpose_of_trivial] using hA.conjTranspose_mul_mul_same B
-theorem posSemidef_mul_mul_transpose [Fintype n] [Finite m] {A : Matrix n n ℝ}
+theorem posSemidef_mul_mul_transpose [Fintype n] {A : Matrix n n ℝ}
     (hA : A.PosSemidef) (B : Matrix m n ℝ) : (B * A * Bᵀ).PosSemidef := by
   simpa only [conjTranspose_eq_transpose_of_trivial] using hA.mul_mul_conjTranspose_same B
 theorem posDef_transpose_mul_mul_iff_injective [Fintype m] [Fintype n] {A : Matrix n n ℝ}
@@ -191,12 +191,12 @@ theorem posDef_fromBlocks₂₂_iff [Finite m] [Fintype n] [DecidableEq n]
     rw [Equiv.sumComm_apply, fromBlocks_submatrix_sum_swap_sum_swap, transpose_transpose]
   rw [← posDef_submatrix_equiv_self (Equiv.sumComm n m), hre, posDef_fromBlocks₁₁_iff,
     transpose_transpose]
-theorem posSemidef_fromBlocks₁₁_iff [Fintype m] [Finite n] [DecidableEq m]
+theorem posSemidef_fromBlocks₁₁_iff [Fintype m] [DecidableEq m]
     {A : Matrix m m ℝ} {B : Matrix m n ℝ} {D : Matrix n n ℝ} (hA : A.PosDef) :
     (fromBlocks A B Bᵀ D).PosSemidef ↔ (D - Bᵀ * A⁻¹ * B).PosSemidef := by
   let _ : Invertible A := hA.isUnit.invertible
   simpa only [conjTranspose_eq_transpose_of_trivial] using PosDef.fromBlocks₁₁ B D hA
-theorem posSemidef_fromBlocks₂₂_iff [Finite m] [Fintype n] [DecidableEq n]
+theorem posSemidef_fromBlocks₂₂_iff [Fintype n] [DecidableEq n]
     {A : Matrix m m ℝ} {B : Matrix m n ℝ} {D : Matrix n n ℝ} (hD : D.PosDef) :
     (fromBlocks A B Bᵀ D).PosSemidef ↔ (A - B * D⁻¹ * Bᵀ).PosSemidef := by
   let _ : Invertible D := hD.isUnit.invertible
@@ -224,11 +224,11 @@ theorem neg_posDef_fromBlocks₂₂_iff [Finite m] [Fintype n] [DecidableEq n]
   rw [neg_fromBlocks_eq, posDef_fromBlocks₂₂_iff]
   exact ⟨fun ⟨hD, hS⟩ ↦ ⟨hD, by rwa [neg_schur₂₂_eq hD]⟩,
     fun ⟨hD, hS⟩ ↦ ⟨hD, by rwa [← neg_schur₂₂_eq hD]⟩⟩
-theorem neg_posSemidef_fromBlocks₁₁_iff [Fintype m] [Finite n] [DecidableEq m]
+theorem neg_posSemidef_fromBlocks₁₁_iff [Fintype m] [DecidableEq m]
     {A : Matrix m m ℝ} {B : Matrix m n ℝ} {D : Matrix n n ℝ} (hA : (-A).PosDef) :
     (-(fromBlocks A B Bᵀ D)).PosSemidef ↔ (-(D - Bᵀ * A⁻¹ * B)).PosSemidef := by
   rw [neg_fromBlocks_eq, posSemidef_fromBlocks₁₁_iff hA, ← neg_schur₁₁_eq hA]
-theorem neg_posSemidef_fromBlocks₂₂_iff [Finite m] [Fintype n] [DecidableEq n]
+theorem neg_posSemidef_fromBlocks₂₂_iff [Fintype n] [DecidableEq n]
     {A : Matrix m m ℝ} {B : Matrix m n ℝ} {D : Matrix n n ℝ} (hD : (-D).PosDef) :
     (-(fromBlocks A B Bᵀ D)).PosSemidef ↔ (-(A - B * D⁻¹ * Bᵀ)).PosSemidef := by
   rw [neg_fromBlocks_eq, posSemidef_fromBlocks₂₂_iff hD, ← neg_schur₂₂_eq hD]
@@ -358,6 +358,7 @@ end LoewnerBlockAndInverse
 section BlockDiagProdAndKronecker
 variable {V m n p : Type*}
 /-- Product-indexed block-diagonal matrix `blockDiagProd M` on `(V × m) × (V × n)`. -/
+@[expose, nolint defsWithUnderscore]
 def blockDiagProd {R : Type*} [Zero R] [DecidableEq V] (M : V → Matrix m n R) :
     Matrix (V × m) (V × n) R := Matrix.of fun (i, a) (j, b) ↦ if i = j then M i a b else 0
 theorem blockDiagProd_def {R : Type*} [Zero R] [DecidableEq V] (M : V → Matrix m n R) :
@@ -480,9 +481,9 @@ theorem fromBlocks_blockDiagProd_inv [Fintype V] [Fintype m] [Fintype p]
     · simpa [fromBlocks_multiply, Pi.add_apply, Matrix.one_apply] using
         congrFun₂ (hinv i) (Sum.inr a) (Sum.inr b)
   exact ⟨isUnit_iff_exists_inv.mpr ⟨_, hmul⟩, inv_eq_right_inv hmul⟩
-theorem posSemidef_kronecker_one [Finite m] [Finite n] [DecidableEq m] {A : Matrix n n ℝ}
+theorem posSemidef_kronecker_one [DecidableEq m] {A : Matrix n n ℝ}
     (hA : A.PosSemidef) : (A ⊗ₖ (1 : Matrix m m ℝ)).PosSemidef := hA.kronecker PosSemidef.one
-theorem posDef_kronecker_one [Finite m] [Finite n] [DecidableEq m] {A : Matrix n n ℝ}
+theorem posDef_kronecker_one [DecidableEq m] {A : Matrix n n ℝ}
     (hA : A.PosDef) : (A ⊗ₖ (1 : Matrix m m ℝ)).PosDef := hA.kronecker PosDef.one
 theorem inv_kronecker_one [Fintype m] [Fintype n] [DecidableEq m] [DecidableEq n]
     {A : Matrix n n ℝ} (hA : IsUnit A) :
@@ -508,6 +509,7 @@ end BlockDiagProdAndKronecker
 section InertiaAndEigenvalues
 variable {m n p : Type*} [Fintype m] [Fintype n] [Fintype p]
 /-- Inertia triple `(n_neg, n_zero, n_pos)` of a real symmetric matrix. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def matrixInertia [DecidableEq n] (A : Matrix n n ℝ) : ℕ × ℕ × ℕ :=
   (_root_.sigNeg A.toQuadraticForm',
     Fintype.card n - _root_.sigNeg A.toQuadraticForm' - _root_.sigPos A.toQuadraticForm',
@@ -670,6 +672,7 @@ theorem isUnit_iff_matrixInertia [DecidableEq n] {A : Matrix n n ℝ} (hAs : A.I
     det_diagonal, isUnit_iff_ne_zero, Finset.prod_ne_zero_iff]
   simp [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
 /-- Eigenvalues of a real Hermitian matrix sorted in nondecreasing order. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def ascEigenvalues [DecidableEq n] {A : Matrix n n ℝ} (hA : A.IsHermitian)
     (i : Fin (Fintype.card n)) : ℝ := hA.eigenvalues₀ i.rev
 theorem ascEigenvalues_def [DecidableEq n] {A : Matrix n n ℝ} (hA : A.IsHermitian)
@@ -677,11 +680,13 @@ theorem ascEigenvalues_def [DecidableEq n] {A : Matrix n n ℝ} (hA : A.IsHermit
 theorem ascEigenvalues_mono [DecidableEq n] {A : Matrix n n ℝ} (hA : A.IsHermitian) :
     Monotone (ascEigenvalues hA) := fun _ _ hij ↦ hA.eigenvalues₀_antitone (Fin.rev_le_rev.mpr hij)
 /-- Minimum eigenvalue of a nonempty real Hermitian matrix. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def minEigenvalue [DecidableEq n] [Nonempty n] {A : Matrix n n ℝ}
     (hA : A.IsHermitian) : ℝ := ascEigenvalues hA ⟨0, Fintype.card_pos⟩
 theorem minEigenvalue_def [DecidableEq n] [Nonempty n] {A : Matrix n n ℝ} (hA : A.IsHermitian) :
     minEigenvalue hA = ascEigenvalues hA ⟨0, Fintype.card_pos⟩ := rfl
 /-- Maximum eigenvalue of a nonempty real Hermitian matrix. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def maxEigenvalue [DecidableEq n] [Nonempty n] {A : Matrix n n ℝ}
     (hA : A.IsHermitian) : ℝ := hA.eigenvalues₀ ⟨0, Fintype.card_pos⟩
 theorem maxEigenvalue_def [DecidableEq n] [Nonempty n] {A : Matrix n n ℝ} (hA : A.IsHermitian) :
@@ -1019,6 +1024,7 @@ section GraphTheory
 variable {V m : Type*}
 
 /-- Weighted adjacency matrix of a simple graph `G` with edge weights `w`. -/
+@[expose, nolint defsWithUnderscore]
 def weightedAdjMatrix (G : SimpleGraph V) [DecidableRel G.Adj] (w : V → V → ℝ) :
     Matrix V V ℝ := Matrix.of fun i j ↦ if G.Adj i j then w i j else 0
 theorem weightedAdjMatrix_def (G : SimpleGraph V) [DecidableRel G.Adj] (w : V → V → ℝ) :
@@ -1050,6 +1056,7 @@ theorem isStronglyConnected_weightedAdjMatrix_iff [Nonempty V] (G : SimpleGraph 
     | nil => exact .refl
     | cons hs _ ih => exact .head ((hadj _ _).mpr hs) ih
 /-- Diagonal degree matrix `D = diag(A.outWeight)`. -/
+@[expose, nolint defsWithUnderscore]
 def degreeMatrix [Fintype V] [DecidableEq V] (A : Matrix V V ℝ) : Matrix V V ℝ :=
   Matrix.diagonal A.outWeight
 theorem degreeMatrix_def [Fintype V] [DecidableEq V] (A : Matrix V V ℝ) :
@@ -1057,6 +1064,7 @@ theorem degreeMatrix_def [Fintype V] [DecidableEq V] (A : Matrix V V ℝ) :
 @[simp, grind =] theorem degreeMatrix_apply [Fintype V] [DecidableEq V] (A : Matrix V V ℝ)
     (i j : V) : degreeMatrix A i j = if i = j then A.outWeight i else 0 := rfl
 /-- Minimum weighted out-degree across vertices (`0` if `V` is empty). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def minDegree [Fintype V] (A : Matrix V V ℝ) : ℝ :=
   let _ := Classical.propDecidable (Nonempty V)
   if h : Nonempty V then Finset.univ.inf' (@Finset.univ_nonempty V _ h) A.outWeight else 0
@@ -1070,6 +1078,7 @@ theorem minDegree_le_outWeight [Fintype V] (A : Matrix V V ℝ) (i : V) :
   · exact Finset.inf'_le A.outWeight (Finset.mem_univ i)
   · exact absurd ⟨i⟩ hne
 /-- All-ones matrix `1_{V × V}` over `ℝ`. -/
+@[expose, nolint defsWithUnderscore]
 def allOnesMatrix (V : Type*) : Matrix V V ℝ := Matrix.of fun _ _ ↦ 1
 theorem allOnesMatrix_def (V : Type*) : allOnesMatrix V = Matrix.of fun _ _ ↦ (1 : ℝ) := rfl
 @[simp, grind =] theorem allOnesMatrix_apply (V : Type*) (i j : V) : allOnesMatrix V i j = 1 := rfl
@@ -1084,6 +1093,7 @@ theorem allOnesMatrix_mul_self [Fintype V] :
     allOnesMatrix V * allOnesMatrix V = (Fintype.card V : ℝ) • allOnesMatrix V := by
   ext i j; simp [Matrix.mul_apply, allOnesMatrix_apply]
 /-- Orthogonal projector `I - (1/|V|) 1 1ᵀ` onto vectors orthogonal to the all-ones vector. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def centeringProj (V : Type*) [Fintype V] [DecidableEq V] : Matrix V V ℝ :=
   1 - (Fintype.card V : ℝ)⁻¹ • allOnesMatrix V
 theorem centeringProj_def [Fintype V] [DecidableEq V] :
@@ -1408,7 +1418,7 @@ theorem laplacian_pinv_add_allOnes_ge_inv_three_degreeMatrix [Nontrivial V]
       mul_nonsing_inv _ ((isUnit_iff_isUnit_det _).mp (posDef_degreeMatrix hnn hconn).isUnit)]),
     one_div] at hinv; exact hinv
 /-- Kronecker-lifted upper bound `L ⊗ I ⪯ 2 (D ⊗ I)`. -/
-theorem kronLap_le_two_mul_kronDeg [Finite m] [DecidableEq m]
+theorem kronLap_le_two_mul_kronDeg [DecidableEq m]
     {A : Matrix V V ℝ} (hnn : A.IsNonnegWeightMatrix) (hsym : A.IsSymm) :
     ((2 : ℝ) • (degreeMatrix A ⊗ₖ (1 : Matrix m m ℝ)) -
       (A.outLaplacian ⊗ₖ (1 : Matrix m m ℝ))).PosSemidef := by

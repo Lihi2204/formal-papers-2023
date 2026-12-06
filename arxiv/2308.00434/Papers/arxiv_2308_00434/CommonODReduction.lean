@@ -35,8 +35,8 @@ Valerio Dose, and Marco Scarsini, *"Monotonicity of Equilibria in Nonatomic Cong
 
 ## Source correspondence
 
-- Section 5 (`sc:beyond-singleton`): super-source/super-sink common-OD construction and
-  parallel-link subnetwork characterization.
+- Section 5 (`MonoFlows20240107.tex:1479–1490, 1789–1797`): super-source/super-sink common-OD
+  construction and parallel-link subnetwork characterization.
 -/
 
 public section
@@ -102,14 +102,35 @@ def toCommonOD {V E H : Type*} [DecidableEq E] [DecidableEq H]
   routes_nonempty h := (R.routes_nonempty h).image (commonODRoute h)
   routes_isDirectedPath h q hq := by
     rcases Finset.mem_image.mp hq with ⟨p, hp, rfl⟩
-    obtain ⟨hw, hnd⟩ := R.routes_isDirectedPath h p hp
+    have hdp := R.routes_isDirectedPath h p hp
+    rw [isDirectedPath_def] at hdp ⊢
+    rcases hdp with ⟨hw, hnd⟩
     refine ⟨IsDirectedWalk.cons _ _ rfl rfl ((hw.map liftVertex Sum.inl
       (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)).append
       (IsDirectedWalk.cons _ [] rfl rfl (IsDirectedWalk.nil superD))), ?_⟩
-    rw [commonODRoute, List.nodup_cons]
-    refine ⟨by simp, (hnd.map Sum.inl_injective).append (List.nodup_singleton _)
-      fun x hx₁ hx₂ ↦ ?_⟩
-    rcases List.mem_map.mp hx₁ with ⟨_, _, rfl⟩; simp at hx₂
+    have hnd_map : (p.map (liftVertex ∘ R.graph.tgt)).Nodup := by
+      rw [walkVertices_def, List.nodup_cons] at hnd
+      rw [← List.map_map]
+      exact hnd.2.map fun _ _ h ↦ Option.some.inj (Option.some.inj h)
+    rw [commonODRoute, walkVertices_def, List.map_cons, List.map_append, List.map_map,
+      List.map_singleton]
+    change (superO :: liftVertex (R.origin h) ::
+      (p.map (liftVertex ∘ R.graph.tgt) ++ [superD])).Nodup
+    rw [List.nodup_cons, List.nodup_cons]
+    refine ⟨by simp [superO, liftVertex, superD],
+      ⟨fun hmem ↦ ?_, hnd_map.append (List.nodup_singleton _) fun x hx₁ hx₂ ↦ ?_⟩⟩
+    · rcases List.mem_append.mp hmem with h1 | h2
+      · rcases List.mem_map.mp h1 with ⟨e, he, heq⟩
+        have hinj : liftVertex (R.graph.tgt e) = liftVertex (R.origin h) := heq
+        have htg : R.graph.tgt e = R.origin h := Option.some.inj (Option.some.inj hinj)
+        rw [walkVertices_def, List.nodup_cons] at hnd
+        exact hnd.1 (htg ▸ List.mem_map_of_mem he)
+      · simp [liftVertex, superD] at h2
+    · simp only [List.mem_singleton] at hx₂; subst hx₂
+      rcases List.mem_map.mp hx₁ with ⟨_, _, h⟩; simp [liftVertex, superD] at h
+  routes_ne_nil h q hq := by
+    rcases Finset.mem_image.mp hq with ⟨p, _, rfl⟩
+    simp [commonODRoute]
   routes_toFinset_injOn h q₁ hq₁ q₂ hq₂ hfin := by
     rcases Finset.mem_image.mp hq₁ with ⟨p₁, hp₁, rfl⟩
     rcases Finset.mem_image.mp hq₂ with ⟨p₂, hp₂, rfl⟩
@@ -253,7 +274,7 @@ theorem hasFixedVertexSequence_and_hasEdgeExchangeClosure_iff_hasParallelLinkSub
   rw [hasParallelLinkSubnetwork_def]; intro h; obtain ⟨p₀, hp₀⟩ := R.routes_nonempty h
   let k := p₀.length; let vs := walkVertices R.graph (R.origin h) p₀
   have hO := hOD.origin_eq h; have hD := hOD.destination_eq h
-  have hw₀' := (R.routes_isDirectedPath h p₀ hp₀).1
+  have hw₀' := (R.routes_isDirectedPath h p₀ hp₀).walk
   have hnd : vs.Nodup := by
     dsimp [vs]; rw [hO]; exact hSP.walkVertices_nodup (fun _ _ ↦ Set.mem_univ _) (hO ▸ hD ▸ hw₀')
   have hlen_eq : ∀ p ∈ R.routes h, p.length = k := fun p hp ↦ by
@@ -267,7 +288,7 @@ theorem hasFixedVertexSequence_and_hasEdgeExchangeClosure_iff_hasParallelLinkSub
       Finset.mem_image.mpr ⟨⟨p, hp⟩, Finset.mem_attach _ _, rfl⟩⟩, fun ⟨hp_len, hp_mem⟩ ↦ ?_⟩⟩
   · rcases Finset.mem_image.mp he with ⟨⟨q, hq⟩, _, rfl⟩
     obtain ⟨hs, hd⟩ :=
-      walk_elem_src_dst' (R.routes_isDirectedPath h q hq).1 (by rw [hlen_eq q hq]; exact i.2)
+      walk_elem_src_dst' (R.routes_isDirectedPath h q hq).walk (by rw [hlen_eq q hq]; exact i.2)
     have hwv := hii h q hq p₀ hp₀
     exact ⟨hs.trans (List.getElem_of_eq hwv _), hd.trans (List.getElem_of_eq hwv _)⟩
   · have hstep : ∀ m ≤ k, p.take m ++ p₀.drop m ∈ R.routes h := fun m ↦ by
@@ -279,9 +300,9 @@ theorem hasFixedVertexSequence_and_hasEdgeExchangeClosure_iff_hasParallelLinkSub
         rcases Finset.mem_image.mp (hp_mem ⟨m, hm_lt⟩) with ⟨⟨r, hr⟩, _, hr_eq⟩
         have hr_len := hlen_eq r hr; have hwv_qr := hii h q hq r hr
         obtain ⟨hsq, hdq⟩ :=
-          walk_elem_src_dst' (R.routes_isDirectedPath h q hq).1 (hq_len.symm ▸ hm_lt)
+          walk_elem_src_dst' (R.routes_isDirectedPath h q hq).walk (hq_len.symm ▸ hm_lt)
         obtain ⟨hsr, hdr⟩ :=
-          walk_elem_src_dst' (R.routes_isDirectedPath h r hr).1 (hr_len.symm ▸ hm_lt)
+          walk_elem_src_dst' (R.routes_isDirectedPath h r hr).walk (hr_len.symm ▸ hm_lt)
         have hset : q.set m r[m] ∈ R.routes h := hiii h q hq r hr ⟨m, by omega⟩ ⟨m, by omega⟩
           (hsq.trans ((List.getElem_of_eq hwv_qr _).trans hsr.symm))
           (hdq.trans ((List.getElem_of_eq hwv_qr _).trans hdr.symm))
@@ -308,5 +329,9 @@ theorem hasParallelLinkSubnetwork_iff_hasFixedVertexSequence_and_hasPathSplicing
       ⟨h₁, (R.hasPathSplicingClosure_iff_hasEdgeExchangeClosure hOD hSP h₁).mp h₂⟩⟩
 
 end ConstrainedRoutingGame
+
+attribute [nolint defsWithUnderscore] superO superD
+  ConstrainedRoutingGame.toCommonOD ConstrainedRoutingGame.toCommonODEquiv
+  ConstrainedRoutingGame.HasParallelLinkSubnetwork
 
 end Papers.arxiv_2308_00434

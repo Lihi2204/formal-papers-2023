@@ -30,7 +30,7 @@ Every BMRS (and every interpretation) can be transformed into an equivalent BMRS
 1. Every primitive boolean call has the form `γ(x)`, `min(x)`, or `max(x)`.
 2. Every recursive call has the form `f(x)`, `f(S x)`, or `f(P x)`.
 3. Index-valued `if-then-else` expressions are eliminated first (clarifying Section 6.1,
-   where index terms can also contain conditionals from Figure `fig:terms`).
+   where index terms can also contain conditionals from Figure 1).
 
 The transformation preserves exact big-step semantics, `WellDefined`, `Strict`, `transduction`,
 `IsPredBMRS`, `IsSuccBMRS`, and finiteness of the recursive function set.

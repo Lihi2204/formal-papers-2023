@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Javad Mashreghi, William Verreault,
-   "Nonlinear expansions in reproducing kernel Hilbert spaces", arXiv:2310.01269,
+   "Nonlinear expansions in reproducing kernel Hilbert spaces", arXiv:2310.01269v1,
    https://arxiv.org/abs/2310.01269, DOI: https://doi.org/10.1007/s43670-023-00069-3. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -17,8 +17,8 @@ public import PaperLib.Analysis.Complex.WeightedHardy.ReproducingKernel
 /-!
 # Nonlinear Expansions in Reproducing Kernel Hilbert Spaces
 
-Formalization of Section 2 (`\label{S:expansion-rkhs}`, lines 137--276) of Javad Mashreghi and
-William Verreault, *Nonlinear expansions in reproducing kernel Hilbert spaces* (`arXiv:2310.01269`).
+Formalization of Section 2 (`main.tex:137-276`) of Javad Mashreghi and William Verreault,
+*Nonlinear expansions in reproducing kernel Hilbert spaces* (`arXiv:2310.01269v1`).
 
 Given a complex scalar reproducing kernel Hilbert space `H` over `X` (`RKHS ℂ H X ℂ`) and a
 multiplier sequence `φ : ℕ → X → ℂ` in the closed unit ball of the multiplier algebra
@@ -56,22 +56,22 @@ prove the two convergence theorems in `H`, and instantiate the result on the cla
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2310.01269`, Section 2):
-- `\label{E:def-PQ}` (lines 139--143): `rkhsP`, `rkhsQ`.
-- Lines 144--148 (prose idempotence remark): `rkhsP_idempotent_of_adjoint_kerFun`,
+In `main.tex` (`arXiv:2310.01269v1`, Section 2):
+- Equation (2.1) (`main.tex:139-143`): `rkhsP`, `rkhsQ`.
+- `main.tex:144-148` (prose idempotence remark): `rkhsP_idempotent_of_adjoint_kerFun`,
   `rkhsP_idempotent_iff`, `rkhsQ_idempotent_iff_rkhsP`, `rkhsP_idempotent_counterexample`.
-- `\label{E:step0-rkhs}` (line 156): `rkhs_step0`.
-- `\label{E:step1-rkhs}`--`\label{E:step4-rkhs}` (lines 163--175) and line 201:
+- Equation (2.2) (`main.tex:156`): `rkhs_step0`.
+- Equations (2.3)--(2.6) (`main.tex:163-175`) and `main.tex:201`:
   `rkhs_step1`, `rkhs_step2`, `rkhs_step3`, `rkhs_step4`, `rkhs_partial_expansion`.
-- `\label{T:conv-1-rkhs}` (lines 182--249): `rkhs_conv_one`.
-- `\label{T:conv-2-rkhs}` (lines 262--276): `rkhs_conv_two`.
+- Theorem 2.7 (`main.tex:182-249`): `rkhs_conv_one`.
+- Theorem 2.9 (`main.tex:262-276`): `rkhs_conv_two`.
 
 ## Formalization Notes
 
-In `main.tex` (lines 144--148), the prose claims that `P_φ` and
-`Q_φ` are projections if and only if `M_φ^* (φ k_x) = k_x` for every `x ∈ X`. While the
-condition is sufficient (`rkhsP_idempotent_of_adjoint_kerFun`), necessity fails whenever `M_φ` is
-not injective (for instance, `φ = ![1, 0]` on `EuclideanSpace ℂ (Fin 2)`, formalized in
+In `main.tex:144-148`, the prose claims that `P_φ` and `Q_φ` are projections if and only if
+`M_φ^* (φ k_x) = k_x` for every `x ∈ X`. While the condition is sufficient
+(`rkhsP_idempotent_of_adjoint_kerFun`), necessity fails whenever `M_φ` is not injective (for
+instance, `φ = ![1, 0]` on `EuclideanSpace ℂ (Fin 2)`, formalized in
 `rkhsP_idempotent_counterexample`). The exact equivalence is `M_φ M_φ^* M_φ k_x = M_φ k_x`
 for every `x ∈ X` (`rkhsP_idempotent_iff`). All results run under standard Lean axioms only.
 -/
@@ -714,8 +714,8 @@ private lemma tendsto_adjoint_rkhsPartialProd {φ : ℕ → X → ℂ}
   · simp_rw [RKHS.adjoint_multiplierOp_kerFun]
     exact ((continuous_star.tendsto _).comp (hlim x)).smul tendsto_const_nhds
 
-/-- First RKHS convergence theorem (`T:conv-1-rkhs`): if `‖M_{φ_n}‖ ≤ 1` for all `n` and the
-partial products `Φ_n = rkhsPartialProd φ n` converge pointwise to `0`, then
+/-- First RKHS convergence theorem (Theorem 2.7, `main.tex:182-196`): if `‖M_{φ_n}‖ ≤ 1` for all
+`n` and the partial products `Φ_n = rkhsPartialProd φ n` converge pointwise to `0`, then
 `∑_{n=0}^{∞} Φ_n Q_{φ_n} M_{Φ_n}^* f = f` in `H`. -/
 theorem rkhs_conv_one {φ : ℕ → X → ℂ}
     (hφ : ∀ n, RKHS.IsMultiplier H (φ n))
@@ -857,9 +857,9 @@ private lemma norm_apply_sq_le_re_inner_of_isPositive_le_one {D : H →L[ℂ] H}
           exact mul_le_mul_of_nonneg_right ha_le hc_nn
     exact le_of_mul_le_mul_left h4 hsq_pos
 
-/-- Second RKHS convergence theorem (`T:conv-2-rkhs`): if `‖M_{φ_n}‖ ≤ 1` for all `n` and the
-partial products `Φ_n = rkhsPartialProd φ n` converge pointwise to a multiplier `Φlim` of `H`,
-then `f = Φlim M_{Φlim}^* f + ∑_{n=0}^{∞} Φ_n Q_{φ_n} M_{Φ_n}^* f` in `H`. -/
+/-- Second RKHS convergence theorem (Theorem 2.9, `main.tex:262-276`): if `‖M_{φ_n}‖ ≤ 1` for all
+`n` and the partial products `Φ_n = rkhsPartialProd φ n` converge pointwise to a multiplier `Φlim`
+of `H`, then `f = Φlim M_{Φlim}^* f + ∑_{n=0}^{∞} Φ_n Q_{φ_n} M_{Φ_n}^* f` in `H`. -/
 theorem rkhs_conv_two {φ : ℕ → X → ℂ}
     (hφ : ∀ n, RKHS.IsMultiplier H (φ n))
     (hnorm : ∀ n, ‖RKHS.multiplierOp H (hφ n)‖ ≤ 1)

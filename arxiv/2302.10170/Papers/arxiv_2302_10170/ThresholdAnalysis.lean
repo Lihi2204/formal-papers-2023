@@ -16,11 +16,12 @@ public import PaperLib.InformationTheory.Coding.CoveringRate
 public import PaperLib.InformationTheory.Entropy.SourceCoding
 public import Papers.arxiv_2302_10170.CompressedErrorHARQ
 
+import TauCeti.InformationTheory.Hamming
+
 /-!
 # Optimal Sparsity Threshold and Chase Combining Analysis
 
-This module formalizes Appendix A (`Appendix.tex`, ,
-, , Equations (6)–(9)) of Ankireddy et al.,
+This module formalizes Appendix A (`Appendix.tex`, Equations (6)–(9)) of Ankireddy et al.,
 *"Compressed Error HARQ: Feedback Communication on Noise-Asymmetric Channels"*
 (`arXiv:2302.10170v1`):
 
@@ -36,12 +37,16 @@ This module formalizes Appendix A (`Appendix.tex`, ,
    (`bernoulliErrorEntropy`), bridge to `Real.qaryEntropyBase 2` and to the base-$2$ Shannon
    entropy `pmfEntropyBase 2` of the $K$-fold i.i.d. Bernoulli($\tau$) product PMF
    `PMF.pi (fun _ : Fin K ↦ bernoulliBitPMF τ h0 h1)`, lowest FEC rate
-   $R_i = H(\mathbf{e}^{(i)}) / N$ (`ceHarqLowestFecRate`), and strict monotonicity on $[0, 1/2]$.
+   $R_i = H(\mathbf{e}^{(i)}) / N$ (`ceHarqLowestFecRate`), continuity, and strict monotonicity
+   on $[0, 1/2]$.
 3. **Analytical optimal sparsity threshold $\tau_i^\star$** (`Appendix.tex` line 26):
    favourable sparsity set `ceHarqFavorableSparsitySet`, optimal threshold
-   `optimalSparsityThreshold`, downward closure, and analytical optimality theorem
-   `mem_ceHarqFavorableSparsitySet_of_ceHarqSelectMode`.
-4. **Grid search threshold selection** (`Appendix.tex` lines 28–30, ):
+   `optimalSparsityThreshold`, downward closure, analytical optimality
+   (`mem_ceHarqFavorableSparsitySet_of_ceHarqSelectMode`,
+   `ceHarqSelectMode_optimalSparsityThreshold_iff`), and formal justifications for restricting
+   $\tau \in [0, 1/2]$ and using `sSup` instead of `max`
+   (`one_mem_unrestricted_favorable_of_nonempty`, `ceHarqFavorableSparsitySet_no_max`).
+4. **Grid search threshold selection** (`Appendix.tex` lines 28–30):
    the 21-point candidate grid $\{0, 0.005, \dots, 0.1\} = \{\frac{5 k}{1000} \mid k \in
    \mathrm{Fin}\,21\}$ (`gridSearchThresholdCandidate`, `gridSearchThresholdGrid`) and grid-optimal
    threshold selection (`gridSearchBestThreshold`) minimizing simulated decoding error probability.
@@ -56,11 +61,16 @@ This module formalizes Appendix A (`Appendix.tex`, ,
   `Papers.arxiv_2302_10170.ceHarqLowestFecRate`, `Papers.arxiv_2302_10170.bernoulliBitPMF`,
   `Papers.arxiv_2302_10170.pmfEntropyBase_pi_bernoulliBitPMF`,
   `Papers.arxiv_2302_10170.bernoulliErrorEntropy_eq_mul_qaryEntropyBase`,
-  `Papers.arxiv_2302_10170.ceHarqLowestFecRate_eq_phyRate_mul_qaryEntropyBase`
+  `Papers.arxiv_2302_10170.ceHarqLowestFecRate_eq_phyRate_mul_qaryEntropyBase`,
+  `Papers.arxiv_2302_10170.continuous_ceHarqLowestFecRate`
 * `Papers.arxiv_2302_10170.ceHarqFavorableSparsitySet`,
   `Papers.arxiv_2302_10170.optimalSparsityThreshold`,
   `Papers.arxiv_2302_10170.mem_ceHarqFavorableSparsitySet_of_le`,
-  `Papers.arxiv_2302_10170.mem_ceHarqFavorableSparsitySet_of_ceHarqSelectMode`
+  `Papers.arxiv_2302_10170.mem_ceHarqFavorableSparsitySet_of_ceHarqSelectMode`,
+  `Papers.arxiv_2302_10170.one_mem_unrestricted_favorable_of_nonempty`,
+  `Papers.arxiv_2302_10170.optimalSparsityThreshold_not_mem`,
+  `Papers.arxiv_2302_10170.ceHarqFavorableSparsitySet_no_max`,
+  `Papers.arxiv_2302_10170.ceHarqSelectMode_optimalSparsityThreshold_iff`
 * `Papers.arxiv_2302_10170.gridSearchThresholdCandidate`,
   `Papers.arxiv_2302_10170.gridSearchThresholdGrid`,
   `Papers.arxiv_2302_10170.gridSearchBestThreshold`,
@@ -69,8 +79,7 @@ This module formalizes Appendix A (`Appendix.tex`, ,
 
 ## Source correspondence
 
-* `Appendix.tex`, Appendix A (, ,
-  , lines 2–30):
+* `Appendix.tex`, Appendix A (lines 2–30):
   - Equation (6) (line 9): `chaseCombiningSnr`, `chaseCombiningSnr_one`,
     `chaseCombiningSnr_strictMono`.
   - Equation (7) (line 15): `harqMaxSnr`.
@@ -79,20 +88,34 @@ This module formalizes Appendix A (`Appendix.tex`, ,
   - Equation (9) (lines 18–24): `bernoulliErrorEntropy`, `ceHarqLowestFecRate`,
     `bernoulliBitPMF`, `pmfEntropyBase_pi_bernoulliBitPMF`,
     `bernoulliErrorEntropy_eq_mul_qaryEntropyBase`,
-    `ceHarqLowestFecRate_eq_phyRate_mul_qaryEntropyBase`.
+    `ceHarqLowestFecRate_eq_phyRate_mul_qaryEntropyBase`, `continuous_ceHarqLowestFecRate`.
   - Analytical optimal threshold $\tau_i^\star$ (line 26): `ceHarqFavorableSparsitySet`,
     `optimalSparsityThreshold`, `mem_ceHarqFavorableSparsitySet_of_le`,
-    `mem_ceHarqFavorableSparsitySet_of_ceHarqSelectMode`.
+    `mem_ceHarqFavorableSparsitySet_of_ceHarqSelectMode`,
+    `one_mem_unrestricted_favorable_of_nonempty`, `optimalSparsityThreshold_not_mem`,
+    `ceHarqFavorableSparsitySet_no_max`, `ceHarqSelectMode_optimalSparsityThreshold_iff`.
   - Grid search threshold selection (lines 28–30): `gridSearchThresholdCandidate`,
     `gridSearchThresholdGrid`, `gridSearchBestThreshold`,
     `gridSearchBestThreshold_mem_gridSearchThresholdGrid`, `gridSearchBestThreshold_le`.
 
 ## Formalization Notes
 
-None.
+* `Appendix.tex` (line 26) defines $\tau_i^\star$ as the "maximum value of sparsity $\tau_i$ such
+  that $P_e(S_i, R_i) < P_e(S_H, R)$". Two clarifications are mathematically required and proved
+  explicitly:
+  1. **Symmetry domain $\tau \in [0, 1/2]$**: Since $H_2(\tau) = H_2(1 - \tau)$
+     (`ceHarqLowestFecRate_one_sub`), without restricting to $[0, 1/2]$ every favourable $\tau$ has
+     symmetric image $1 - \tau \in [1/2, 1]$, and $\tau = 1$ ($R_i = 0$) satisfies the strict
+     inequality whenever the favourable set is nonempty and $P_e(S_i, \cdot)$ is monotone
+     (`one_mem_unrestricted_favorable_of_nonempty`).
+  2. **Supremum `sSup` vs. `max`**: Because $P_e(S_i, R_i) < P_e(S_H, R)$ is a strict inequality,
+     under continuity of $R \mapsto P_e(S_i, R)$ and $P_e(S_H, R) \le P_e(S_i, K/N)$ (which holds
+     for $1 < i \le D$ whenever $P_e$ is antitone in SNR), the favourable set is half-open on the
+     right and has no maximum element (`ceHarqFavorableSparsitySet_no_max`), so `sSup` is
+     strictly necessary.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -112,7 +135,7 @@ def chaseCombiningSnr (S : ℝ) (i : ℕ) : ℝ := S + 10 * Real.logb 10 (i : �
 
 /-- Definitional unfolding of `chaseCombiningSnr`. -/
 lemma chaseCombiningSnr_def (S : ℝ) (i : ℕ) :
-    chaseCombiningSnr S i = S + 10 * Real.logb 10 (i : ℝ) := rfl
+    chaseCombiningSnr S i = S + 10 * Real.logb 10 (i : ℝ) := by rfl
 
 /-- **Equation (7)** (`Appendix.tex` line 15): maximum possible effective SNR achieved by
 conventional HARQ over a maximum of $D$ rounds, $S_H = S + 10 \log_{10} D$. -/
@@ -120,11 +143,11 @@ def harqMaxSnr (S : ℝ) (D : ℕ) : ℝ := S + 10 * Real.logb 10 (D : ℝ)
 
 /-- Definitional unfolding of `harqMaxSnr`. -/
 lemma harqMaxSnr_def (S : ℝ) (D : ℕ) :
-    harqMaxSnr S D = S + 10 * Real.logb 10 (D : ℝ) := rfl
+    harqMaxSnr S D = S + 10 * Real.logb 10 (D : ℝ) := by rfl
 
 /-- `harqMaxSnr S D` coincides with `chaseCombiningSnr S D`. -/
 lemma harqMaxSnr_eq_chaseCombiningSnr (S : ℝ) (D : ℕ) :
-    harqMaxSnr S D = chaseCombiningSnr S D := rfl
+    harqMaxSnr S D = chaseCombiningSnr S D := by rfl
 
 /-- **Equation (8)** (`Appendix.tex` line 16): maximum possible effective SNR achieved by CE-HARQ
 starting from round $i$ up to the maximum number of rounds $D$,
@@ -134,11 +157,11 @@ def ceHarqRoundMaxSnr (S : ℝ) (D i : ℕ) : ℝ :=
 
 /-- Definitional unfolding of `ceHarqRoundMaxSnr`. -/
 lemma ceHarqRoundMaxSnr_def (S : ℝ) (D i : ℕ) :
-    ceHarqRoundMaxSnr S D i = S + 10 * Real.logb 10 ((D - i + 1 : ℕ) : ℝ) := rfl
+    ceHarqRoundMaxSnr S D i = S + 10 * Real.logb 10 ((D - i + 1 : ℕ) : ℝ) := by rfl
 
 /-- `ceHarqRoundMaxSnr S D i` coincides with `chaseCombiningSnr S (D - i + 1)`. -/
 lemma ceHarqRoundMaxSnr_eq_chaseCombiningSnr (S : ℝ) (D i : ℕ) :
-    ceHarqRoundMaxSnr S D i = chaseCombiningSnr S (D - i + 1) := rfl
+    ceHarqRoundMaxSnr S D i = chaseCombiningSnr S (D - i + 1) := by rfl
 
 @[simp, grind =] theorem chaseCombiningSnr_one (S : ℝ) :
     chaseCombiningSnr S 1 = S := by simp [chaseCombiningSnr_def]
@@ -204,7 +227,7 @@ def bernoulliErrorEntropy (K : ℕ) (τ : ℝ) : ℝ :=
 /-- Definitional unfolding of `bernoulliErrorEntropy`. -/
 lemma bernoulliErrorEntropy_def (K : ℕ) (τ : ℝ) :
     bernoulliErrorEntropy K τ =
-      -(K : ℝ) * (τ * Real.logb 2 τ + (1 - τ) * Real.logb 2 (1 - τ)) := rfl
+      -(K : ℝ) * (τ * Real.logb 2 τ + (1 - τ) * Real.logb 2 (1 - τ)) := by rfl
 
 /-- Lowest FEC rate $R_i = H(\mathbf{e}^{(i)}) / N$ achievable by CE-HARQ in round $i$ for a
 length-$K$ error vector of sparsity $\tau$ transmitted over $N$ channel uses (`Appendix.tex`
@@ -213,11 +236,12 @@ def ceHarqLowestFecRate (K N : ℕ) (τ : ℝ) : ℝ := bernoulliErrorEntropy K 
 
 /-- Definitional unfolding of `ceHarqLowestFecRate`. -/
 lemma ceHarqLowestFecRate_def (K N : ℕ) (τ : ℝ) :
-    ceHarqLowestFecRate K N τ = bernoulliErrorEntropy K τ / (N : ℝ) := rfl
+    ceHarqLowestFecRate K N τ = bernoulliErrorEntropy K τ / (N : ℝ) := by rfl
 
 /-- `ceHarqLowestFecRate K N τ` is `ceHarqEffectiveRate (bernoulliErrorEntropy K τ) N`. -/
 lemma ceHarqLowestFecRate_eq_ceHarqEffectiveRate (K N : ℕ) (τ : ℝ) :
-    ceHarqLowestFecRate K N τ = ceHarqEffectiveRate (bernoulliErrorEntropy K τ) N := rfl
+    ceHarqLowestFecRate K N τ = ceHarqEffectiveRate (bernoulliErrorEntropy K τ) N := by
+  rw [ceHarqLowestFecRate_def, ceHarqEffectiveRate_def]
 
 /-- Bridge to `Real.qaryEntropyBase 2 τ`: the i.i.d. error entropy `bernoulliErrorEntropy K τ`
 equals $K \cdot H_2(\tau)$. -/
@@ -246,18 +270,18 @@ def bernoulliBitPMF (τ : ℝ) (h0 : 0 ≤ τ) (h1 : τ ≤ 1) : PMF (ZMod 2) :=
 /-- Definitional unfolding of `bernoulliBitPMF`. -/
 lemma bernoulliBitPMF_def (τ : ℝ) (h0 : 0 ≤ τ) (h1 : τ ≤ 1) :
     (bernoulliBitPMF τ h0 h1 : ZMod 2 → ℝ≥0∞) =
-      fun x : ZMod 2 ↦ if x = 0 then ENNReal.ofReal (1 - τ) else ENNReal.ofReal τ := rfl
+      fun x : ZMod 2 ↦ if x = 0 then ENNReal.ofReal (1 - τ) else ENNReal.ofReal τ := by rfl
 
 /-- Pointwise evaluation of `bernoulliBitPMF τ h0 h1`. -/
 @[grind =] lemma bernoulliBitPMF_apply (τ : ℝ) (h0 : 0 ≤ τ) (h1 : τ ≤ 1) (x : ZMod 2) :
     bernoulliBitPMF τ h0 h1 x =
-      if x = 0 then ENNReal.ofReal (1 - τ) else ENNReal.ofReal τ := rfl
+      if x = 0 then ENNReal.ofReal (1 - τ) else ENNReal.ofReal τ := by rfl
 
 @[simp, grind =] lemma bernoulliBitPMF_apply_zero (τ : ℝ) (h0 : 0 ≤ τ) (h1 : τ ≤ 1) :
-    bernoulliBitPMF τ h0 h1 0 = ENNReal.ofReal (1 - τ) := rfl
+    bernoulliBitPMF τ h0 h1 0 = ENNReal.ofReal (1 - τ) := by rfl
 
 @[simp, grind =] lemma bernoulliBitPMF_apply_one (τ : ℝ) (h0 : 0 ≤ τ) (h1 : τ ≤ 1) :
-    bernoulliBitPMF τ h0 h1 1 = ENNReal.ofReal τ := rfl
+    bernoulliBitPMF τ h0 h1 1 = ENNReal.ofReal τ := by rfl
 
 /-- Under the $K$-fold i.i.d. Bernoulli($\tau$) product distribution on `Fin K → ZMod 2`, the
 probability mass of any error vector $\mathbf{e} \in \{0, 1\}^K$ is
@@ -405,6 +429,22 @@ theorem ceHarqLowestFecRate_monoOn (K N : ℕ) :
   rw [ceHarqLowestFecRate_def, ceHarqLowestFecRate_def]
   exact div_le_div_of_nonneg_right (bernoulliErrorEntropy_monoOn K hx hy hxy) (Nat.cast_nonneg N)
 
+/-- `bernoulliErrorEntropy K` is continuous on $\mathbb{R}$. -/
+theorem continuous_bernoulliErrorEntropy (K : ℕ) : Continuous (bernoulliErrorEntropy K) := by
+  have heq : bernoulliErrorEntropy K =
+      fun τ ↦ ((K : ℝ) / Real.log 2) * (Real.negMulLog τ + Real.negMulLog (1 - τ)) := by
+    ext τ
+    simp only [bernoulliErrorEntropy_def, Real.negMulLog_def, Real.logb]
+    ring
+  rw [heq]
+  exact continuous_const.mul
+    (Real.continuous_negMulLog.add
+      (Real.continuous_negMulLog.comp (continuous_const.sub continuous_id)))
+
+/-- `ceHarqLowestFecRate K N` is continuous on $\mathbb{R}$. -/
+theorem continuous_ceHarqLowestFecRate (K N : ℕ) : Continuous (ceHarqLowestFecRate K N) :=
+  (continuous_bernoulliErrorEntropy K).div_const (N : ℝ)
+
 end BernoulliErrorEntropy
 
 /-! ### Section 3: Analytical Optimal Sparsity Threshold $\tau_i^\star$ (`Appendix.tex` line 26) -/
@@ -424,22 +464,25 @@ lemma ceHarqFavorableSparsitySet_def (Pe : ℝ → ℝ → ℝ) (S : ℝ) (K N D
     ceHarqFavorableSparsitySet Pe S K N D i =
       {τ ∈ Set.Icc 0 (1 / 2) |
         Pe (ceHarqRoundMaxSnr S D i) (ceHarqLowestFecRate K N τ) <
-          Pe (harqMaxSnr S D) (ceHarqPhyRate K N)} := rfl
+          Pe (harqMaxSnr S D) (ceHarqPhyRate K N)} := by rfl
 
-@[simp, grind =] lemma mem_ceHarqFavorableSparsitySet_iff {Pe : ℝ → ℝ → ℝ} {S : ℝ}
+@[grind =] lemma mem_ceHarqFavorableSparsitySet_iff {Pe : ℝ → ℝ → ℝ} {S : ℝ}
     {K N D i : ℕ} {τ : ℝ} :
     τ ∈ ceHarqFavorableSparsitySet Pe S K N D i ↔
       (0 ≤ τ ∧ τ ≤ 1 / 2) ∧
         Pe (ceHarqRoundMaxSnr S D i) (ceHarqLowestFecRate K N τ) <
-          Pe (harqMaxSnr S D) (ceHarqPhyRate K N) := Iff.rfl
+          Pe (harqMaxSnr S D) (ceHarqPhyRate K N) := by rfl
 
 /-- Every favourable sparsity lies in $[0, 1 / 2]$. -/
 theorem ceHarqFavorableSparsitySet_subset_Icc (Pe : ℝ → ℝ → ℝ) (S : ℝ) (K N D i : ℕ) :
-    ceHarqFavorableSparsitySet Pe S K N D i ⊆ Set.Icc 0 (1 / 2) := fun _ hτ ↦ hτ.1
+    ceHarqFavorableSparsitySet Pe S K N D i ⊆ Set.Icc 0 (1 / 2) := by
+  intro _ hτ
+  exact hτ.1
 
 /-- `ceHarqFavorableSparsitySet Pe S K N D i` is bounded above by $1 / 2$. -/
 theorem bddAbove_ceHarqFavorableSparsitySet (Pe : ℝ → ℝ → ℝ) (S : ℝ) (K N D i : ℕ) :
-    BddAbove (ceHarqFavorableSparsitySet Pe S K N D i) := ⟨1 / 2, fun _ hτ ↦ hτ.1.2⟩
+    BddAbove (ceHarqFavorableSparsitySet Pe S K N D i) := by
+  exact ⟨1 / 2, fun _ hτ ↦ hτ.1.2⟩
 
 /-- **Optimal sparsity threshold $\tau_i^\star$** (`Appendix.tex` line 26): the supremum of error
 sparsities $\tau_i \in [0, 1 / 2]$ for which $P_e(S_i, R_i) < P_e(S_H, R)$. -/
@@ -449,7 +492,7 @@ def optimalSparsityThreshold (Pe : ℝ → ℝ → ℝ) (S : ℝ) (K N D i : ℕ
 /-- Definitional unfolding of `optimalSparsityThreshold`. -/
 lemma optimalSparsityThreshold_def (Pe : ℝ → ℝ → ℝ) (S : ℝ) (K N D i : ℕ) :
     optimalSparsityThreshold Pe S K N D i =
-      sSup (ceHarqFavorableSparsitySet Pe S K N D i) := rfl
+      sSup (ceHarqFavorableSparsitySet Pe S K N D i) := by rfl
 
 /-- Every favourable sparsity $\tau \in \mathrm{ceHarqFavorableSparsitySet}$ is at most the optimal
 sparsity threshold $\tau_i^\star$. -/
@@ -526,6 +569,112 @@ theorem mem_ceHarqFavorableSparsitySet_of_ceHarqSelectMode
   exact mem_ceHarqFavorableSparsitySet_of_lt_optimalSparsityThreshold hPe
     (ceHarqSparsity_nonneg e) hlt
 
+/-- **Symmetry of the BER condition under $\tau \mapsto 1 - \tau$**: every favourable sparsity
+$\tau \in [0, 1/2]$ has symmetric partner $1 - \tau \in [1/2, 1]$ satisfying the identical strict
+inequality $P_e(S_i, R_i(1 - \tau)) < P_e(S_H, R)$, demonstrating why restricting to $[0, 1/2]$
+is necessary. -/
+theorem favorable_one_sub_of_mem_ceHarqFavorableSparsitySet
+    {Pe : ℝ → ℝ → ℝ} {S : ℝ} {K N D i : ℕ} {τ : ℝ}
+    (hτ : τ ∈ ceHarqFavorableSparsitySet Pe S K N D i) :
+    (1 - τ) ∈ Set.Icc (1 / 2 : ℝ) 1 ∧
+      Pe (ceHarqRoundMaxSnr S D i) (ceHarqLowestFecRate K N (1 - τ)) <
+        Pe (harqMaxSnr S D) (ceHarqPhyRate K N) := by
+  refine ⟨⟨by linarith [hτ.1.2], by linarith [hτ.1.1]⟩, ?_⟩
+  rw [ceHarqLowestFecRate_one_sub]
+  exact hτ.2
+
+/-- Whenever `ceHarqFavorableSparsitySet` is nonempty and $R \mapsto P_e(S_i, R)$ is monotone,
+$\tau = 1$ (zero rate $R_i = 0$) satisfies $P_e(S_i, R_i(1)) < P_e(S_H, R)$, so an unrestricted
+maximum over $[0, 1]$ would degenerate to $\tau = 1$. -/
+theorem one_mem_unrestricted_favorable_of_nonempty
+    {Pe : ℝ → ℝ → ℝ} {S : ℝ} {K N D i : ℕ}
+    (hPe : Monotone (Pe (ceHarqRoundMaxSnr S D i)))
+    (hne : (ceHarqFavorableSparsitySet Pe S K N D i).Nonempty) :
+    Pe (ceHarqRoundMaxSnr S D i) (ceHarqLowestFecRate K N 1) <
+      Pe (harqMaxSnr S D) (ceHarqPhyRate K N) := by
+  obtain ⟨τ, hτ⟩ := hne
+  have h0 : (0 : ℝ) ∈ ceHarqFavorableSparsitySet Pe S K N D i :=
+    mem_ceHarqFavorableSparsitySet_of_le hPe le_rfl hτ.1.1 hτ
+  rw [ceHarqLowestFecRate_one, ← ceHarqLowestFecRate_zero K N]
+  exact h0.2
+
+/-- Under continuity of $R \mapsto P_e(S_i, R)$ and $P_e(S_H, R) \le P_e(S_i, K / N)$ (which holds
+for $1 < i \le D$ whenever $P_e$ is antitone in SNR), `optimalSparsityThreshold` does not belong
+to `ceHarqFavorableSparsitySet`. -/
+theorem optimalSparsityThreshold_not_mem
+    {Pe : ℝ → ℝ → ℝ} {S : ℝ} {K N D i : ℕ}
+    (hPeCont : Continuous (Pe (ceHarqRoundMaxSnr S D i)))
+    (hPeHalf : Pe (harqMaxSnr S D) (ceHarqPhyRate K N) ≤
+      Pe (ceHarqRoundMaxSnr S D i) (ceHarqLowestFecRate K N (1 / 2))) :
+    optimalSparsityThreshold Pe S K N D i ∉ ceHarqFavorableSparsitySet Pe S K N D i := by
+  intro hmem
+  set τStar := optimalSparsityThreshold Pe S K N D i
+  have hne_half : τStar ≠ 1 / 2 := by
+    intro heq
+    have hlt := hmem.2
+    rw [heq] at hlt
+    exact (not_lt_of_ge hPeHalf) hlt
+  have hlt_half : τStar < 1 / 2 := lt_of_le_of_ne hmem.1.2 hne_half
+  have hcont : Continuous (fun τ ↦ Pe (ceHarqRoundMaxSnr S D i) (ceHarqLowestFecRate K N τ)) :=
+    hPeCont.comp (continuous_ceHarqLowestFecRate K N)
+  have hopen : IsOpen {τ : ℝ |
+      Pe (ceHarqRoundMaxSnr S D i) (ceHarqLowestFecRate K N τ) <
+        Pe (harqMaxSnr S D) (ceHarqPhyRate K N)} :=
+    isOpen_lt hcont continuous_const
+  obtain ⟨ε, hε_pos, hball⟩ := Metric.isOpen_iff.mp hopen τStar hmem.2
+  let τ' := min (1 / 2 : ℝ) (τStar + ε / 2)
+  have hτStar_lt : τStar < τ' := lt_min hlt_half (by linarith)
+  have hτ'_mem_Icc : τ' ∈ Set.Icc (0 : ℝ) (1 / 2) :=
+    ⟨hmem.1.1.trans hτStar_lt.le, min_le_left _ _⟩
+  have hτ'_ball : τ' ∈ Metric.ball τStar ε := by
+    rw [Metric.mem_ball, Real.dist_eq, abs_of_pos (sub_pos.mpr hτStar_lt)]
+    have hle : τ' ≤ τStar + ε / 2 := min_le_right _ _
+    linarith
+  have hτ'_fav : τ' ∈ ceHarqFavorableSparsitySet Pe S K N D i :=
+    ⟨hτ'_mem_Icc, hball hτ'_ball⟩
+  exact (not_le_of_gt hτStar_lt) (le_optimalSparsityThreshold_of_mem hτ'_fav)
+
+/-- **Non-existence of a maximum favourable sparsity**: whenever `ceHarqFavorableSparsitySet` is
+nonempty, $R \mapsto P_e(S_i, R)$ is continuous, and $P_e(S_H, R) \le P_e(S_i, K / N)$, the set
+`ceHarqFavorableSparsitySet` has no maximum element, justifying `sSup` in `optimalSparsityThreshold`
+instead of `max`. -/
+theorem ceHarqFavorableSparsitySet_no_max
+    {Pe : ℝ → ℝ → ℝ} {S : ℝ} {K N D i : ℕ}
+    (hPeCont : Continuous (Pe (ceHarqRoundMaxSnr S D i)))
+    (hPeHalf : Pe (harqMaxSnr S D) (ceHarqPhyRate K N) ≤
+      Pe (ceHarqRoundMaxSnr S D i) (ceHarqLowestFecRate K N (1 / 2))) :
+    ¬ ∃ τMax ∈ ceHarqFavorableSparsitySet Pe S K N D i,
+      ∀ τ ∈ ceHarqFavorableSparsitySet Pe S K N D i, τ ≤ τMax := by
+  rintro ⟨τMax, hτMax_mem, hτMax_ge⟩
+  have heq : optimalSparsityThreshold Pe S K N D i = τMax :=
+    le_antisymm (csSup_le ⟨τMax, hτMax_mem⟩ hτMax_ge)
+      (le_optimalSparsityThreshold_of_mem hτMax_mem)
+  exact optimalSparsityThreshold_not_mem hPeCont hPeHalf (heq ▸ hτMax_mem)
+
+/-- **Exact iff characterization of the optimal threshold selection rule**: for $0 < K$, if
+$R \mapsto P_e(S_i, R)$ is monotone and continuous and
+$P_e(S_H, R) \le P_e(S_i, K / N)$, then `ceHarqSelectMode` at `optimalSparsityThreshold` selects
+`.compressedError` if and only if $\tau_i = |\mathbf{e}| / K$ belongs to
+`ceHarqFavorableSparsitySet`. -/
+theorem ceHarqSelectMode_optimalSparsityThreshold_iff
+    {Pe : ℝ → ℝ → ℝ} {S : ℝ} {K N D i : ℕ} (hK : 0 < K)
+    (hPeMono : Monotone (Pe (ceHarqRoundMaxSnr S D i)))
+    (hPeCont : Continuous (Pe (ceHarqRoundMaxSnr S D i)))
+    (hPeHalf : Pe (harqMaxSnr S D) (ceHarqPhyRate K N) ≤
+      Pe (ceHarqRoundMaxSnr S D i) (ceHarqLowestFecRate K N (1 / 2)))
+    (e : Fin K → ZMod 2) :
+    ceHarqSelectMode (optimalSparsityThreshold Pe S K N D i) e = .compressedError ↔
+      ceHarqSparsity e ∈ ceHarqFavorableSparsitySet Pe S K N D i := by
+  constructor
+  · exact mem_ceHarqFavorableSparsitySet_of_ceHarqSelectMode hK hPeMono
+  · intro hmem
+    have hle : ceHarqSparsity e ≤ optimalSparsityThreshold Pe S K N D i :=
+      le_optimalSparsityThreshold_of_mem hmem
+    have hne : ceHarqSparsity e ≠ optimalSparsityThreshold Pe S K N D i := by
+      intro heq
+      exact optimalSparsityThreshold_not_mem hPeCont hPeHalf (heq ▸ hmem)
+    exact (ceHarqSelectMode_eq_compressedError_iff_sparsity_lt hK).mpr (lt_of_le_of_ne hle hne)
+
 end OptimalSparsityThreshold
 
 /-! ### Section 4: Grid Search Threshold Selection (`Appendix.tex` lines 28–30) -/
@@ -533,13 +682,12 @@ end OptimalSparsityThreshold
 section GridSearchThreshold
 
 /-- $k$-th candidate sparsity threshold $\tau_k = \frac{5 k}{1000} = 0.005 k$ for $k \in
-\{0, 1, \dots, 20\}$, spanning $[0, 0.1]$ in steps of $0.005$ (`Appendix.tex` lines 28–30,
-). -/
+\{0, 1, \dots, 20\}$, spanning $[0, 0.1]$ in steps of $0.005$ (`Appendix.tex` lines 28–30). -/
 def gridSearchThresholdCandidate (k : Fin 21) : ℝ := (5 * (k.val : ℝ)) / 1000
 
 /-- Definitional unfolding of `gridSearchThresholdCandidate`. -/
 lemma gridSearchThresholdCandidate_def (k : Fin 21) :
-    gridSearchThresholdCandidate k = (5 * (k.val : ℝ)) / 1000 := rfl
+    gridSearchThresholdCandidate k = (5 * (k.val : ℝ)) / 1000 := by rfl
 
 @[simp, grind =] theorem gridSearchThresholdCandidate_zero :
     gridSearchThresholdCandidate 0 = 0 := by
@@ -592,7 +740,7 @@ def gridSearchThresholdGrid : Finset ℝ :=
 
 /-- Definitional unfolding of `gridSearchThresholdGrid`. -/
 lemma gridSearchThresholdGrid_def :
-    gridSearchThresholdGrid = Finset.univ.image gridSearchThresholdCandidate := rfl
+    gridSearchThresholdGrid = Finset.univ.image gridSearchThresholdCandidate := by rfl
 
 /-- Characterization of membership in `gridSearchThresholdGrid`. -/
 theorem mem_gridSearchThresholdGrid_iff {τ : ℝ} :
@@ -623,8 +771,8 @@ theorem gridSearchThresholdGrid_subset_Icc {τ : ℝ} (hτ : τ ∈ gridSearchTh
   obtain ⟨k, rfl⟩ := mem_gridSearchThresholdGrid_iff.mp hτ
   exact gridSearchThresholdCandidate_mem_Icc k
 
-/-- **Grid-search optimal sparsity threshold** (`Appendix.tex` lines 28–30,
-): the candidate threshold in $\{0, 0.005, \dots, 0.1\}$ minimizing the
+/-- **Grid-search optimal sparsity threshold** (`Appendix.tex` lines 28–30):
+the candidate threshold in $\{0, 0.005, \dots, 0.1\}$ minimizing the
 Monte Carlo simulated decoding error probability `blerSim` for a given SNR and coding rate. -/
 def gridSearchBestThreshold (blerSim : ℝ → ℝ) : ℝ :=
   gridSearchThresholdCandidate
@@ -636,13 +784,13 @@ lemma gridSearchBestThreshold_def (blerSim : ℝ → ℝ) :
     gridSearchBestThreshold blerSim =
       gridSearchThresholdCandidate
         (Classical.choose (Finset.exists_min_image Finset.univ
-          (fun k : Fin 21 ↦ blerSim (gridSearchThresholdCandidate k)) Finset.univ_nonempty)) :=
+          (fun k : Fin 21 ↦ blerSim (gridSearchThresholdCandidate k)) Finset.univ_nonempty)) := by
   rfl
 
 /-- `gridSearchBestThreshold blerSim` belongs to the 21-point grid `gridSearchThresholdGrid`. -/
 theorem gridSearchBestThreshold_mem_gridSearchThresholdGrid (blerSim : ℝ → ℝ) :
-    gridSearchBestThreshold blerSim ∈ gridSearchThresholdGrid :=
-  mem_gridSearchThresholdGrid_iff.mpr ⟨_, rfl⟩
+    gridSearchBestThreshold blerSim ∈ gridSearchThresholdGrid := by
+  exact mem_gridSearchThresholdGrid_iff.mpr ⟨_, rfl⟩
 
 /-- `gridSearchBestThreshold blerSim` lies in the search interval $[0, 0.1]$. -/
 theorem gridSearchBestThreshold_mem_Icc (blerSim : ℝ → ℝ) :

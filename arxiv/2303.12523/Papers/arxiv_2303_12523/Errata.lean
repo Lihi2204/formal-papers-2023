@@ -363,9 +363,9 @@ theorem cauchyFive_joint_witness :
       cauchyE2 5 = MvPolynomial.X 0 ^ 2 + MvPolynomial.X 0 * MvPolynomial.X 1 +
         MvPolynomial.X 1 ^ 2 ∧
       cauchyE3 5 = granvilleGenerator ℤ + MvPolynomial.rename Fin.castSucc (cauchyE2 5) ∧
-      cauchyE3_bCoeff 5 0 = 1 ∧
-      cauchyE3_bCoeff 5 1 = cauchyE2 5 ∧
-      cauchyE3_bCoeff 5 1 + (MvPolynomial.X 0 * MvPolynomial.X 1) * cauchyE3_bCoeff 5 0 =
+      cauchyE3BCoeff 5 0 = 1 ∧
+      cauchyE3BCoeff 5 1 = cauchyE2 5 ∧
+      cauchyE3BCoeff 5 1 + (MvPolynomial.X 0 * MvPolynomial.X 1) * cauchyE3BCoeff 5 0 =
         (MvPolynomial.X 0 + MvPolynomial.X 1) ^ 2 := by
   have hp5 : Nat.Prime 5 := by decide
   have hexp : cauchyExp 5 = 1 := by
@@ -392,9 +392,9 @@ theorem cauchyFive_joint_witness :
     have hfac := cauchyE2_eq_factorization hp5 (by decide)
     rw [hfac, hexp, pow_one, cauchyPoly₂_def, hC5, hexp, Polynomial.homogenize_one, pow_zero,
       mul_one]
-  have ha0 : cauchyE3_bCoeff 5 0 = 1 := cauchyE3_bCoeff_zero hp5 (by decide)
-  have ha1 : cauchyE3_bCoeff 5 1 = cauchyE2 5 := cauchyE3_bCoeff_last hp5 (by decide)
-  have hadd : cauchyE3_bCoeff 5 1 + (MvPolynomial.X 0 * MvPolynomial.X 1) * cauchyE3_bCoeff 5 0 =
+  have ha0 : cauchyE3BCoeff 5 0 = 1 := cauchyE3_bCoeff_zero hp5 (by decide)
+  have ha1 : cauchyE3BCoeff 5 1 = cauchyE2 5 := cauchyE3_bCoeff_last hp5 (by decide)
+  have hadd : cauchyE3BCoeff 5 1 + (MvPolynomial.X 0 * MvPolynomial.X 1) * cauchyE3BCoeff 5 0 =
       (MvPolynomial.X 0 + MvPolynomial.X 1) ^ 2 := by
     rw [ha1, ha0, hE2]
     ring

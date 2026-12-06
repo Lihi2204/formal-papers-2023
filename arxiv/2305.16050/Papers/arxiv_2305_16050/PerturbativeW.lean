@@ -74,7 +74,8 @@ coupled Schwinger relations underlying Appendix C (`sec:appendix_concreteExample
 
 ## Formalization Notes
 
-See `README.md#formalization-notes` for the Case-1 correction `1/16 → 1/12` in `Fig. 1` row 2.
+See `README.md#formalization-notes` for the combinatorial correction `1/16 → 1/12` in `Fig. 1`
+row 2.
 -/
 
 public section

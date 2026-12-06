@@ -15,7 +15,7 @@ public import Papers.arxiv_2304_04249.UniformStirling
 /-!
 # Exact Low-Order Uniform-Weight Moments and Multi-Site Witnesses
 
-Formalization of Section 3 (Table 2 and Eqs. –) of Ashwin K
+Formalization of Section 3 (Table 2 and Eqs. (22)–(24)) of Ashwin K
 Seshadri, *"Convergent estimators of variance of a spatial mean in the presence of missing
 observations"* (`arXiv:2304.04249v1`), together with explicit Bernoulli product-space witnesses and
 a standing-assumption-compliant counterexample to the unmerged expectation-factoring steps in
@@ -40,13 +40,13 @@ Section 3.1.
 ## Source correspondence
 
 - `manuscript_arXiv.tex` (`arXiv:2304.04249v1`, lines 398–457):
-  Section 3 (– and Table 2). General Stirling moment formulas and
+  Section 3 (Eqs. (22)–(24) and Table 2). General Stirling moment formulas and
   Tables 3–7 (Section 3.1, lines 461–937) live in `Papers.arxiv_2304_04249.UniformStirling`.
 
 ## Formalization Notes
 
-- Equations – (lines 604–609) and
-  – (lines 704–711) in `arXiv:2304.04249v1` pull $\mathbf{E} s_i$
+- Equations (30)–(31) (lines 604–609) and
+  Equations (34)–(35) (lines 704–711) in `arXiv:2304.04249v1` pull $\mathbf{E} s_i$
   (resp. $\mathbf{E} s_i^2$ and $\mathbf{E} s_i \mathbf{E} s_j$) outside
   $\mathbf{E}[s_1^{l_1} \cdots s_N^{l_N} s_i]$ (resp.
   $\mathbf{E}[s_1^{l_1} \cdots s_N^{l_N} s_i^2]$ and
@@ -56,7 +56,7 @@ Section 3.1.
   and $\mathbf{E}[R^2 S] = 5/16 \ne 3/16$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2304_04249
 

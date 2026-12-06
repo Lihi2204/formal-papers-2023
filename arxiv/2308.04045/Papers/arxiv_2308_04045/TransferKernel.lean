@@ -36,8 +36,8 @@ import TauCeti.LinearAlgebra.Matrix.PerronFrobenius.Positive
 This module formalizes from `arXiv:2308.04045v1` the $L^2(\mu)$ Koopman/transfer adjoint duality,
 the data-driven variable-bandwidth Gaussian kernel `S` and Markov transition matrix `P`,
 Perron–Frobenius spectral localization and unique stationary distributions, disconnected two-regime
-block spectral separation, and an end-to-end pipeline witness connecting all four modules of
-`Papers.«arxiv-2308.04045»`.
+block spectral separation, and an end-to-end pipeline witness connecting the modules of
+`Papers.arxiv_2308_04045`.
 
 ## Main declarations
 
@@ -63,7 +63,7 @@ block spectral separation, and an end-to-end pipeline witness connecting all fou
 - Abstract Koopman/transfer operators (lines 254–256): `transferL2`,
   `inner_koopmanL2CLM_eq_transferL2`, `transferL2_eq_koopmanL2CLM_inv`,
   `transferL2_eigenfunction_of_koopman_eigenfunction`.
-- Kernel `S` and Markov matrix `P` (`\eqref{Seqn}`, `\eqref{Peqn}`, lines 265–282):
+- Kernel `S` and Markov matrix `P` (Eqs. (4)–(5), lines 265–282):
   `kthNeighborDist`, `kernelMatrix`, `kernelMatrix_transpose_eq_self_of_zero`, `transitionMatrix`,
   `transitionMatrix_mem_rowStochastic`, `transitionMatrix_mulVec_one`,
   `transitionMatrix_eq_one_of_norm_eq_one`, `existsUnique_stationaryDist_transitionMatrix`.

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Owusu Adu, Daniel Keliher, "Optimal
-   transport for some symmetric, multidimensional integer partitions", arXiv:2310.10474,
+   transport for some symmetric, multidimensional integer partitions", arXiv:2310.10474v1,
    https://arxiv.org/abs/2310.10474. Original paper copyright (c) 2023 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,15 +11,19 @@ module
 -/
 
 public import Papers.arxiv_2310_10474.OptimalTransport
+public import TauCeti.MeasureTheory.OptimalTransport.Monge
+
+import TauCeti.MeasureTheory.OptimalTransport.Wasserstein.KantorovichRubinstein
 
 /-!
 # Main Optimal Transport Theorems and Self-Symmetry Characterization
 
-This module formalizes Section 4 (`\label{sec:proof}`) and Example 4.1 / Figure 4
-(`\label{fig:thmex}`) of Daniel Owusu Adu and Daniel Keliher, *"Optimal transport for some
-symmetric, multidimensional integer partitions"* (`arXiv:2310.10474`), providing sharp repaired
-optimality theorems under the involution and unit-band hypotheses, Monge/Kantorovich map and
-discrete-plan formulations, and the unconditional characterization of $\sigma$-self-symmetry.
+This module formalizes Section 4 and Example 4.1 / Figure 4 of Daniel Owusu Adu and
+Daniel Keliher, *"Optimal transport for some symmetric, multidimensional integer partitions"*
+(`arXiv:2310.10474v1`), providing sharp repaired optimality theorems under the involution and
+unit-band hypotheses, sharp one-sided `W₁` optimality theorems for transpositions,
+Monge/Kantorovich map and discrete-plan formulations, and the unconditional characterization of
+$\sigma$-self-symmetry.
 
 ## Main declarations
 
@@ -43,6 +47,11 @@ discrete-plan formulations, and the unconditional characterization of $\sigma$-s
      `piecewiseSymmPlan_optimal_of_unitBand`,
      `wassersteinEDist_sq_eq_of_unitBand`, `wassersteinEDist_one_eq_of_unitBand`,
      `isOptimalCoupling_piecewiseSymmMap_of_swap_unitDiff`.
+   - `wassersteinEDist_one_eq_of_swap_oneSided`,
+     `isOptimalCoupling_euclid_piecewiseSymmMap_of_swap_oneSided`,
+     `isKantorovichOptimalTransportMap_euclid_piecewiseSymmMap_of_swap_oneSided`,
+     `isMongeMinimizer_euclid_piecewiseSymmMap_of_swap_oneSided`,
+     `piecewiseSymmPlan_euclid_optimal_of_swap_oneSided`.
 3. **Unconditional characterization of $\sigma$-self-symmetry**:
    - `isSelfSymmetric_zero`, `isSelfSymmetric_iff_wassersteinEDist_eq_zero`,
      `isSelfSymmetric_iff_wassersteinEDist_sq_eq_zero`,
@@ -53,26 +62,30 @@ discrete-plan formulations, and the unconditional characterization of $\sigma$-s
 
 ## Source correspondence
 
-- Section 4 (`\label{sec:proof}`), Theorem 4.1 (`\label{thm:main}`):
+- Section 4, Theorem 4.1:
   `piecewiseSymmMap`, `piecewiseSymmEquiv`, `piecewiseSymmPlan`,
   `hasLaw_piecewiseSymmMap_of_involution`, `isOptimalCoupling_piecewiseSymmMap_of_unitBand`,
   `isKantorovichOptimalTransportMap_piecewiseSymmMap_of_unitBand`,
   `isMongeMinimizer_piecewiseSymmMap_of_unitBand`, `piecewiseSymmPlan_optimal_of_unitBand`,
   `wassersteinEDist_sq_eq_of_unitBand`, `wassersteinEDist_one_eq_of_unitBand`,
-  `isOptimalCoupling_piecewiseSymmMap_of_swap_unitDiff`.
-- Section 4, Theorem 4.2 (`\label{cor:main}`):
+  `isOptimalCoupling_piecewiseSymmMap_of_swap_unitDiff`,
+  `wassersteinEDist_one_eq_of_swap_oneSided`,
+  `isOptimalCoupling_euclid_piecewiseSymmMap_of_swap_oneSided`,
+  `isKantorovichOptimalTransportMap_euclid_piecewiseSymmMap_of_swap_oneSided`,
+  `isMongeMinimizer_euclid_piecewiseSymmMap_of_swap_oneSided`,
+  `piecewiseSymmPlan_euclid_optimal_of_swap_oneSided`.
+- Section 4, Theorem 4.2:
   `isSelfSymmetric_zero`, `isSelfSymmetric_iff_wassersteinEDist_eq_zero`,
   `isSelfSymmetric_iff_wassersteinEDist_sq_eq_zero`,
   `isSelfSymmetric_iff_exists_zero_cost_partitionTransportPlan`.
-- Section 4, Example 4.1 & Figure 4 (`\label{fig:thmex}`):
+- Section 4, Example 4.1 & Figure 4:
   `example41_piecewiseSymmMap_optimal`, `example41_wassersteinEDist_sq_eq`,
   `example41_wassersteinEDist_one_eq`, `intendedDomainWitness_selfSymmetric`.
 
-See `Counterexamples.lean` for formal counterexamples to the unamended claims of Theorem 4.1
-(`\label{thm:main}`).
+See `Counterexamples.lean` for formal counterexamples to the unamended claims of Theorem 4.1.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -86,6 +99,7 @@ namespace Papers.arxiv_2310_10474
 /-- The piecewise symmetry map on $\mathbb{R}^{m+1}$ associated with $\sigma \in S_{m+1}$ and
 $\pi \in \mathcal{P}_m(n)$, acting as the identity on the common cell corners of $\pi$ and
 $\mathrm{sym}_\sigma(\pi)$ and as the coordinate-permutation isometry $T_\sigma$ elsewhere. -/
+@[expose]
 def piecewiseSymmMap {m n : ℕ} (σ : Equiv.Perm (Fin (m + 1))) (π : MultiDimPartition m n) :
     EuclideanSpace ℝ (Fin (m + 1)) → EuclideanSpace ℝ (Fin (m + 1)) := by
   classical
@@ -154,6 +168,7 @@ theorem measurable_piecewiseSymmMap {m n : ℕ} (σ : Equiv.Perm (Fin (m + 1)))
 
 /-- The cell-level piecewise symmetry map on $\mathbb{N}^{m+1}$, fixing cells in
 `π.diagram.cells ∩ (symmPartition σ π).diagram.cells` and applying `permCellEquiv σ` elsewhere. -/
+@[expose]
 def piecewiseSymmCell {m n : ℕ} (σ : Equiv.Perm (Fin (m + 1))) (π : MultiDimPartition m n)
     (c : Fin (m + 1) → ℕ) : Fin (m + 1) → ℕ :=
   if c ∈ π.diagram.cells ∩ (symmPartition σ π).diagram.cells
@@ -229,6 +244,7 @@ theorem piecewiseSymmCell_involutive_on {m n : ℕ}
 
 /-- When $\sigma^2 = 1$, `piecewiseSymmCell σ π` restricts to a bijection between the cells of
 $\pi$ and the cells of $\mathrm{sym}_\sigma(\pi)$. -/
+@[expose]
 def piecewiseSymmEquiv {m n : ℕ} (σ : Equiv.Perm (Fin (m + 1))) (hσ : σ * σ = 1)
     (π : MultiDimPartition m n) :
     π.diagram.cells ≃ (symmPartition σ π).diagram.cells where
@@ -286,6 +302,7 @@ theorem hasLaw_piecewiseSymmMap_of_involution {m n : ℕ}
 /-- When $\sigma^2 = 1$ and $n \ge 1$, the discrete permutation transport plan
 `piecewiseSymmPlan σ hσ π : PartitionTransportPlan π (symmPartition σ π)` induced by
 `piecewiseSymmEquiv σ hσ π`. -/
+@[expose]
 def piecewiseSymmPlan {m n : ℕ} [NeZero n]
     (σ : Equiv.Perm (Fin (m + 1))) (hσ : σ * σ = 1) (π : MultiDimPartition m n) :
     PartitionTransportPlan π (symmPartition σ π) where
@@ -696,6 +713,237 @@ theorem isOptimalCoupling_piecewiseSymmMap_of_swap_unitDiff {m n : ℕ} [NeZero 
     · have hreal : (c a : ℝ) - (c b : ℝ) = -1 := by exact_mod_cast h
       rw [hreal]
       norm_num
+
+private lemma lipschitzWith_one_coord_diff_div_sqrt_two {m : ℕ} (a b : Fin (m + 1)) :
+    LipschitzWith 1 (fun x : EuclideanSpace ℝ (Fin (m + 1)) ↦ (x b - x a) / Real.sqrt 2) := by
+  by_cases hab : a = b
+  · subst hab
+    simpa using ((LipschitzWith.const (0 : ℝ)).weaken (by norm_num) :
+      LipschitzWith 1 (fun _ : EuclideanSpace ℝ (Fin (m + 1)) ↦ (0 : ℝ)))
+  · rw [lipschitzWith_iff_dist_le_mul]
+    intro x y
+    rw [NNReal.coe_one, one_mul, Real.dist_eq]
+    have hsq_le :
+        ((x b - x a) / Real.sqrt 2 - (y b - y a) / Real.sqrt 2) ^ 2 ≤ dist x y ^ 2 := by
+      have hdiv :
+          (x b - x a) / Real.sqrt 2 - (y b - y a) / Real.sqrt 2 =
+            ((x b - y b) - (x a - y a)) / Real.sqrt 2 := by
+        ring
+      rw [hdiv, div_pow, Real.sq_sqrt (by norm_num), EuclideanSpace.dist_sq_eq]
+      have hcross : ((x b - y b) - (x a - y a)) ^ 2 ≤
+          2 * ((x a - y a) ^ 2 + (x b - y b) ^ 2) := by
+        nlinarith [sq_nonneg ((x a - y a) + (x b - y b))]
+      have hpair : (x a - y a) ^ 2 + (x b - y b) ^ 2 ≤
+          ∑ i : Fin (m + 1), dist (x i) (y i) ^ 2 := by
+        have hsub :
+            ∑ i ∈ ({a, b} : Finset (Fin (m + 1))), dist (x i) (y i) ^ 2 ≤
+              ∑ i : Fin (m + 1), dist (x i) (y i) ^ 2 :=
+          Finset.sum_le_univ_sum_of_nonneg (fun _ ↦ sq_nonneg _)
+        rwa [Finset.sum_pair hab, Real.dist_eq, sq_abs, Real.dist_eq, sq_abs] at hsub
+      linarith
+    exact abs_le.2 (abs_le_of_sq_le_sq' hsq_le dist_nonneg)
+
+private lemma wassersteinEDist_one_ge_of_swap_le {m n : ℕ}
+    (a b : Fin (m + 1)) (π : MultiDimPartition m n)
+    (hle : ∀ c ∈ π.diagram.cells \ (symmPartition (Equiv.swap a b) π).diagram.cells,
+      c a ≤ c b) :
+    ENNReal.ofReal
+        ((∑ c ∈ π.diagram.cells \ (symmPartition (Equiv.swap a b) π).diagram.cells,
+          dist (cellPoint c) (symmLinearIso m (Equiv.swap a b) (cellPoint c))) / n) ≤
+      TauCeti.wassersteinEDist 1 (partitionMeasure π)
+        (partitionMeasure (symmPartition (Equiv.swap a b) π)) := by
+  let σ : Equiv.Perm (Fin (m + 1)) := Equiv.swap a b
+  have hσ : σ * σ = 1 := Equiv.swap_mul_self a b
+  let φ : EuclideanSpace ℝ (Fin (m + 1)) → ℝ := fun x ↦ (x b - x a) / Real.sqrt 2
+  have hLip : LipschitzWith 1 φ := lipschitzWith_one_coord_diff_div_sqrt_two a b
+  have hint1 : Integrable φ (partitionMeasure π) := by
+    rw [partitionMeasure_def, MeasureTheory.uniformProbMeasure_def]
+    exact MeasureTheory.integrable_finiteProbMeasure _ _ φ
+  have hint2 : Integrable φ (partitionMeasure (symmPartition σ π)) := by
+    rw [partitionMeasure_def, MeasureTheory.uniformProbMeasure_def]
+    exact MeasureTheory.integrable_finiteProbMeasure _ _ φ
+  have hdual := TauCeti.ofReal_integral_sub_integral_le_wassersteinEDist_one hLip hint1 hint2
+  have hI1 : ∫ x, φ x ∂partitionMeasure π =
+      (n : ℝ)⁻¹ * ∑ c : π.diagram.cells, φ (cellPoint c.1) := by
+    rw [partitionMeasure_def, MeasureTheory.integral_uniformProbMeasure,
+      Fintype.card_coe, ← MultidimYoungDiagram.volume_def, π.volume_eq, smul_eq_mul]
+  have hI2 : ∫ x, φ x ∂partitionMeasure (symmPartition σ π) =
+      (n : ℝ)⁻¹ *
+        ∑ c : π.diagram.cells, φ (cellPoint (piecewiseSymmEquiv σ hσ π c).1) := by
+    rw [partitionMeasure_def, MeasureTheory.integral_uniformProbMeasure,
+      Fintype.card_coe, ← MultidimYoungDiagram.volume_def, (symmPartition σ π).volume_eq,
+      smul_eq_mul]
+    congr 1
+    exact (Fintype.sum_equiv (piecewiseSymmEquiv σ hσ π)
+      (fun c ↦ φ (cellPoint (piecewiseSymmEquiv σ hσ π c).1))
+      (fun d ↦ φ (cellPoint d.1)) (fun _ ↦ rfl)).symm
+  have hsub :
+      ∫ x, φ x ∂partitionMeasure π - ∫ x, φ x ∂partitionMeasure (symmPartition σ π) =
+        (∑ c ∈ π.diagram.cells \ (symmPartition σ π).diagram.cells,
+          dist (cellPoint c) (symmLinearIso m σ (cellPoint c))) / n := by
+    rw [hI1, hI2, ← mul_sub, ← Finset.sum_sub_distrib,
+      sum_piecewiseSymmEquiv_cell σ hσ π (fun x y ↦ φ x - φ y) (fun _ ↦ sub_self _),
+      inv_mul_eq_div]
+    congr 1
+    refine Finset.sum_congr rfl fun c hc ↦ ?_
+    by_cases hab : a = b
+    · subst hab
+      simp [σ]
+    · have hdist :
+          dist (cellPoint c) (symmLinearIso m σ (cellPoint c)) =
+            Real.sqrt 2 * ((c b : ℝ) - (c a : ℝ)) := by
+        rw [← Real.sqrt_sq dist_nonneg, dist_sq_symmLinearIso_swap_eq a b hab c,
+          show 2 * ((c a : ℝ) - (c b : ℝ)) ^ 2 = 2 * ((c b : ℝ) - (c a : ℝ)) ^ 2 by ring,
+          Real.sqrt_mul (by norm_num),
+          Real.sqrt_sq (sub_nonneg.2 (Nat.cast_le.2 (hle c hc)))]
+      have hφ :
+          φ (cellPoint c) - φ (symmLinearIso m σ (cellPoint c)) =
+            Real.sqrt 2 * ((c b : ℝ) - (c a : ℝ)) := by
+        simp only [φ, symmLinearIso_apply, cellPoint_apply, σ, Equiv.swap_inv,
+          Equiv.swap_apply_left, Equiv.swap_apply_right]
+        have hsqrt_ne : Real.sqrt 2 ≠ 0 := (Real.sqrt_pos.2 (by norm_num)).ne'
+        have hsq : Real.sqrt 2 * Real.sqrt 2 = 2 := Real.mul_self_sqrt (by norm_num)
+        field_simp [hsqrt_ne]
+        nlinarith [hsq]
+      rw [hφ, hdist]
+  rwa [hsub] at hdual
+
+/-- **Sharp `1`-Wasserstein Value for One-Sided Transpositions**: when
+$\sigma = \mathrm{swap}\;a\;b$ and $\pi \setminus \mathrm{sym}_\sigma(\pi)$ is one-sided
+(either $c_a \le c_b$ for all moved cells or $c_b \le c_a$ for all moved cells),
+$W_1(\delta_\pi, \delta_{\mathrm{sym}_\sigma(\pi)})$ equals the average Euclidean displacement
+of `piecewiseSymmMap σ π`. -/
+theorem wassersteinEDist_one_eq_of_swap_oneSided {m n : ℕ} [NeZero n]
+    (a b : Fin (m + 1)) (π : MultiDimPartition m n)
+    (hside :
+      (∀ c ∈ π.diagram.cells \ (symmPartition (Equiv.swap a b) π).diagram.cells, c a ≤ c b) ∨
+      (∀ c ∈ π.diagram.cells \ (symmPartition (Equiv.swap a b) π).diagram.cells, c b ≤ c a)) :
+    TauCeti.wassersteinEDist 1 (partitionMeasure π)
+        (partitionMeasure (symmPartition (Equiv.swap a b) π)) =
+      ENNReal.ofReal
+        ((∑ c ∈ π.diagram.cells \ (symmPartition (Equiv.swap a b) π).diagram.cells,
+          dist (cellPoint c) (symmLinearIso m (Equiv.swap a b) (cellPoint c))) / n) := by
+  refine le_antisymm
+    (wassersteinEDist_one_le_piecewiseSymmMap_of_involution (Equiv.swap a b)
+      (Equiv.swap_mul_self a b) π) ?_
+  rcases hside with hle | hge
+  · exact wassersteinEDist_one_ge_of_swap_le a b π hle
+  · simpa only [Equiv.swap_comm b a] using
+      wassersteinEDist_one_ge_of_swap_le b a π (by simpa only [Equiv.swap_comm a b] using hge)
+
+/-- **Sharp `1`-Wasserstein Optimality for One-Sided Transpositions**: for Euclidean distance
+cost `euclidCost (m + 1)` alone with $\sigma = \mathrm{swap}\;a\;b$, one-sidedness of
+$\pi \setminus \mathrm{sym}_\sigma(\pi)$ suffices for `piecewiseSymmMap (Equiv.swap a b) π` to
+induce an optimal coupling. -/
+theorem isOptimalCoupling_euclid_piecewiseSymmMap_of_swap_oneSided {m n : ℕ} [NeZero n]
+    (a b : Fin (m + 1)) (π : MultiDimPartition m n)
+    (hside :
+      (∀ c ∈ π.diagram.cells \ (symmPartition (Equiv.swap a b) π).diagram.cells, c a ≤ c b) ∨
+      (∀ c ∈ π.diagram.cells \ (symmPartition (Equiv.swap a b) π).diagram.cells, c b ≤ c a)) :
+    TauCeti.IsOptimalCoupling (euclidCost (m + 1))
+      (TauCeti.graphPlan (piecewiseSymmMap (Equiv.swap a b) π) (partitionMeasure π))
+      (partitionMeasure π) (partitionMeasure (symmPartition (Equiv.swap a b) π)) := by
+  let σ : Equiv.Perm (Fin (m + 1)) := Equiv.swap a b
+  have hσ : σ * σ = 1 := Equiv.swap_mul_self a b
+  have hcoup :
+      TauCeti.IsCoupling
+        (TauCeti.graphPlan (piecewiseSymmMap σ π) (partitionMeasure π))
+        (partitionMeasure π) (partitionMeasure (symmPartition σ π)) := by
+    rw [← inducedBijectionCoupling_piecewiseSymmEquiv σ hσ π]
+    exact isCoupling_inducedBijectionCoupling π (symmPartition σ π) (piecewiseSymmEquiv σ hσ π)
+  refine ⟨hcoup, le_antisymm ?_ (TauCeti.transportCost_le_lintegral hcoup (euclidCost (m + 1)))⟩
+  rw [lintegral_euclidCost_piecewiseSymmMap σ hσ π, transportCost_euclidCost_eq,
+    wassersteinEDist_one_eq_of_swap_oneSided a b π hside]
+
+/-- Kantorovich optimal transport map formulation of the sharp one-sided `1`-Wasserstein
+optimality theorem for transpositions. -/
+theorem isKantorovichOptimalTransportMap_euclid_piecewiseSymmMap_of_swap_oneSided
+    {m n : ℕ} [NeZero n] (a b : Fin (m + 1)) (π : MultiDimPartition m n)
+    (hside :
+      (∀ c ∈ π.diagram.cells \ (symmPartition (Equiv.swap a b) π).diagram.cells, c a ≤ c b) ∨
+      (∀ c ∈ π.diagram.cells \ (symmPartition (Equiv.swap a b) π).diagram.cells, c b ≤ c a)) :
+    TauCeti.IsKantorovichOptimalTransportMap (euclidCost (m + 1))
+      (partitionMeasure π) (partitionMeasure (symmPartition (Equiv.swap a b) π))
+      (piecewiseSymmMap (Equiv.swap a b) π) :=
+  (TauCeti.isKantorovichOptimalTransportMap_iff_isOptimalCoupling_graphPlan
+    (hasLaw_piecewiseSymmMap_of_involution (Equiv.swap a b) (Equiv.swap_mul_self a b) π)
+    (continuous_euclidCost (m + 1)).measurable.aemeasurable).mpr
+    (isOptimalCoupling_euclid_piecewiseSymmMap_of_swap_oneSided a b π hside)
+
+/-- Monge minimizer formulation of the sharp one-sided `1`-Wasserstein optimality theorem for
+transpositions. -/
+theorem isMongeMinimizer_euclid_piecewiseSymmMap_of_swap_oneSided {m n : ℕ} [NeZero n]
+    (a b : Fin (m + 1)) (π : MultiDimPartition m n)
+    (hside :
+      (∀ c ∈ π.diagram.cells \ (symmPartition (Equiv.swap a b) π).diagram.cells, c a ≤ c b) ∨
+      (∀ c ∈ π.diagram.cells \ (symmPartition (Equiv.swap a b) π).diagram.cells, c b ≤ c a)) :
+    TauCeti.IsMongeMinimizer (euclidCost (m + 1))
+      (partitionMeasure π) (partitionMeasure (symmPartition (Equiv.swap a b) π))
+      (piecewiseSymmMap (Equiv.swap a b) π) :=
+  (isKantorovichOptimalTransportMap_euclid_piecewiseSymmMap_of_swap_oneSided
+    a b π hside).isMongeMinimizer
+
+/-- Discrete Kantorovich matrix formulation of the sharp one-sided `1`-Wasserstein optimality
+theorem for transpositions. -/
+theorem piecewiseSymmPlan_euclid_optimal_of_swap_oneSided {m n : ℕ} [NeZero n]
+    (a b : Fin (m + 1)) (π : MultiDimPartition m n)
+    (hside :
+      (∀ c ∈ π.diagram.cells \ (symmPartition (Equiv.swap a b) π).diagram.cells, c a ≤ c b) ∨
+      (∀ c ∈ π.diagram.cells \ (symmPartition (Equiv.swap a b) π).diagram.cells, c b ≤ c a))
+    (B : PartitionTransportPlan π (symmPartition (Equiv.swap a b) π)) :
+    (piecewiseSymmPlan (Equiv.swap a b) (Equiv.swap_mul_self a b) π).cost
+        (fun q ↦ dist (cellPoint q.1.1) (cellPoint q.2.1)) ≤
+      B.cost (fun q ↦ dist (cellPoint q.1.1) (cellPoint q.2.1)) := by
+  let σ : Equiv.Perm (Fin (m + 1)) := Equiv.swap a b
+  have hσ : σ * σ = 1 := Equiv.swap_mul_self a b
+  have hcostA :
+      (piecewiseSymmPlan σ hσ π).cost (fun q ↦ dist (cellPoint q.1.1) (cellPoint q.2.1)) =
+        (∑ c ∈ π.diagram.cells \ (symmPartition σ π).diagram.cells,
+          dist (cellPoint c) (symmLinearIso m σ (cellPoint c))) / n := by
+    rw [piecewiseSymmPlan_cost, sum_piecewiseSymmEquiv_cell σ hσ π dist dist_self]
+  let x : π.diagram.cells → EuclideanSpace ℝ (Fin (m + 1)) := fun c ↦ cellPoint c.1
+  let y : (symmPartition σ π).diagram.cells → EuclideanSpace ℝ (Fin (m + 1)) :=
+    fun c ↦ cellPoint c.1
+  let W : π.diagram.cells → (symmPartition σ π).diagram.cells → ℝ :=
+    fun c₁ c₂ ↦ B.toRealFun (c₁, c₂)
+  let γ := MeasureTheory.discreteCouplingMeasure x y W
+  have hγ : TauCeti.IsCoupling γ (partitionMeasure π) (partitionMeasure (symmPartition σ π)) := by
+    have hcard₁ : Fintype.card π.diagram.cells = n := by
+      rw [Fintype.card_coe, ← MultidimYoungDiagram.volume_def, π.volume_eq]
+    have hcard₂ : Fintype.card (symmPartition σ π).diagram.cells = n := by
+      rw [Fintype.card_coe, ← MultidimYoungDiagram.volume_def, (symmPartition σ π).volume_eq]
+    have h1 : partitionMeasure π = MeasureTheory.finiteProbMeasure x (fun _ ↦ (n : ℝ)⁻¹) := by
+      rw [partitionMeasure_def, MeasureTheory.uniformProbMeasure_def, hcard₁]
+    have h2 : partitionMeasure (symmPartition σ π) =
+        MeasureTheory.finiteProbMeasure y (fun _ ↦ (n : ℝ)⁻¹) := by
+      rw [partitionMeasure_def, MeasureTheory.uniformProbMeasure_def, hcard₂]
+    rw [h1, h2]
+    exact MeasureTheory.isCoupling_discreteCouplingMeasure x y
+      (isDiscreteCoupling_partitionTransportPlan B)
+  have hlint : ∫⁻ z, edist z.1 z.2 ^ (1 : ℝ≥0∞).toReal ∂γ =
+      ENNReal.ofReal (B.cost (fun q ↦ dist (cellPoint q.1.1) (cellPoint q.2.1))) := by
+    simp only [ENNReal.toReal_one, ENNReal.rpow_one, γ,
+      MeasureTheory.lintegral_discreteCouplingMeasure]
+    rw [B.cost_def, Fintype.sum_prod_type, ENNReal.ofReal_sum_of_nonneg
+      (fun c₁ _ ↦ Finset.sum_nonneg fun c₂ _ ↦ mul_nonneg dist_nonneg (B.toRealFun_nonneg _))]
+    refine Finset.sum_congr rfl fun c₁ _ ↦ ?_
+    rw [ENNReal.ofReal_sum_of_nonneg
+      (fun c₂ _ ↦ mul_nonneg dist_nonneg (B.toRealFun_nonneg _))]
+    refine Finset.sum_congr rfl fun c₂ _ ↦ ?_
+    rw [mul_comm (dist _ _), ENNReal.ofReal_mul (B.toRealFun_nonneg _), edist_dist]
+  have hw := TauCeti.wassersteinEDist_rpow_le_lintegral
+    (X := EuclideanSpace ℝ (Fin (m + 1))) measurable_edist one_ne_zero ENNReal.one_ne_top hγ
+  rw [ENNReal.toReal_one, ENNReal.rpow_one] at hw
+  have hof :
+      ENNReal.ofReal
+          ((piecewiseSymmPlan σ hσ π).cost (fun q ↦ dist (cellPoint q.1.1) (cellPoint q.2.1))) ≤
+        ENNReal.ofReal (B.cost (fun q ↦ dist (cellPoint q.1.1) (cellPoint q.2.1))) := by
+    rw [hcostA, ← wassersteinEDist_one_eq_of_swap_oneSided a b π hside]
+    exact hw.trans_eq hlint
+  have hnonneg : 0 ≤ B.cost (fun q ↦ dist (cellPoint q.1.1) (cellPoint q.2.1)) := by
+    rw [B.cost_def]
+    exact Finset.sum_nonneg fun q _ ↦ mul_nonneg dist_nonneg (B.toRealFun_nonneg q)
+  exact (ENNReal.ofReal_le_ofReal_iff hnonneg).1 hof
 
 /-! ### 3. Unconditional characterization of $\sigma$-self-symmetry -/
 

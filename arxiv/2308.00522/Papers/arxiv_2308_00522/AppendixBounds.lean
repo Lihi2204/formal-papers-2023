@@ -52,11 +52,11 @@ per-round `roundAdaptiveDirection` bound, rollout `‖g_a^t‖^2` bound, and clo
 
 See `README.md#formalization-notes` for `mul_norm_sq_le_norm_hadamard_vecSqrt_sq`, the
 repaired noise-sum coefficient in `sum_Icc_fedLADALocalRollout_m_sub_eq`, and the repaired
-constant `constC2_repaired` (without the spurious `G_ϑ^2` factor) in
+constant `constC2Repaired` (without the spurious `G_ϑ^2` factor) in
 `fedLADALocalRollout_drift_le`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2308_00522
 
@@ -83,7 +83,7 @@ private lemma sum_vHat_sub_eq_roundStep_v (cfg : FedLADAParams)
     (g_t : Fin m → ℕ → EuclideanSpace ℝ (Fin d)) :
     (1 / (S_t.card : ℝ)) *
         (∑ i ∈ S_t, ∑ j : Fin d,
-          ((fedLADALocalRollout cfg st.x st.v st.g_a (g_t i) cfg.K).vHat j - st.v j)) =
+          ((fedLADALocalRollout cfg st.x st.v st.ga (g_t i) cfg.K).vHat j - st.v j)) =
       ∑ j : Fin d, ((fedLADARoundStep cfg S_t st g_t).v j - st.v j) := by
   have hS_pos : (0 : ℝ) < S_t.card := Nat.cast_pos.mpr hS.card_pos
   rw [Finset.sum_comm, Finset.mul_sum]
@@ -185,27 +185,27 @@ theorem r1_decomposition_le (η_eff : ℝ) (d_0 δ_ϑ : EuclideanSpace ℝ (Fin 
 bounds the squared norm of the preconditioner drift
 `(1 / (|S_t| * K)) • ∑_{i ∈ S_t} ∑_{τ=1}^K m_{i,τ}^t ⊙ (ϑ_{i,τ}^t - ϑ_{i,0}^t)` by
 `(G_g^2 / ε_v^4) * ∑ j, ((v^{t+1})_j - (v^t)_j)`. -/
-theorem delta_t_bound (cfg : FedLADAParams) (hK : 0 < cfg.K) (hε : 0 < cfg.ε_v)
+theorem delta_t_bound (cfg : FedLADAParams) (hK : 0 < cfg.K) (hε : 0 < cfg.εv)
     {S_t : Finset (Fin m)} (hS : S_t.Nonempty)
     (st : FedLADAGlobalState d)
-    (hv : ∀ j : Fin d, cfg.ε_v ^ 2 ≤ st.v j)
+    (hv : ∀ j : Fin d, cfg.εv ^ 2 ≤ st.v j)
     (g_t : Fin m → ℕ → EuclideanSpace ℝ (Fin d))
     {G_g : ℝ}
     (hm_bound : ∀ i ∈ S_t, ∀ τ ∈ Finset.Icc 1 cfg.K,
-      linfNorm (fedLADALocalRollout cfg st.x st.v st.g_a (g_t i) τ).m ≤ G_g) :
+      linfNorm (fedLADALocalRollout cfg st.x st.v st.ga (g_t i) τ).m ≤ G_g) :
     ‖(1 / ((S_t.card : ℝ) * (cfg.K : ℝ))) •
         ∑ i ∈ S_t, ∑ τ ∈ Finset.Icc 1 cfg.K,
-          hadamard (fedLADALocalRollout cfg st.x st.v st.g_a (g_t i) τ).m
-            ((fedLADALocalRollout cfg st.x st.v st.g_a (g_t i) τ).vartheta -
-              (fedLADALocalRollout cfg st.x st.v st.g_a (g_t i) 0).vartheta)‖ ^ 2 ≤
-      G_g ^ 2 / cfg.ε_v ^ 4 *
+          hadamard (fedLADALocalRollout cfg st.x st.v st.ga (g_t i) τ).m
+            ((fedLADALocalRollout cfg st.x st.v st.ga (g_t i) τ).vartheta -
+              (fedLADALocalRollout cfg st.x st.v st.ga (g_t i) 0).vartheta)‖ ^ 2 ≤
+      G_g ^ 2 / cfg.εv ^ 4 *
         ∑ j : Fin d, ((fedLADARoundStep cfg S_t st g_t).v j - st.v j) := by
   have hS_pos : (0 : ℝ) < S_t.card := Nat.cast_pos.mpr hS.card_pos
   have hK_pos : (0 : ℝ) < cfg.K := Nat.cast_pos.mpr hK
-  let loc := fun i τ ↦ fedLADALocalRollout cfg st.x st.v st.g_a (g_t i) τ
+  let loc := fun i τ ↦ fedLADALocalRollout cfg st.x st.v st.ga (g_t i) τ
   have hterm : ∀ i ∈ S_t, ∀ τ ∈ Finset.Icc 1 cfg.K,
       ‖hadamard (loc i τ).m ((loc i τ).vartheta - (loc i 0).vartheta)‖ ^ 2 ≤
-        G_g ^ 2 / cfg.ε_v ^ 4 * ∑ j : Fin d, ((loc i cfg.K).vHat j - st.v j) := by
+        G_g ^ 2 / cfg.εv ^ 4 * ∑ j : Fin d, ((loc i cfg.K).vHat j - st.v j) := by
     intro i hi τ hτ
     have hτ_le : τ ≤ cfg.K := (Finset.mem_Icc.mp hτ).2
     have h1 : ‖hadamard (loc i τ).m ((loc i τ).vartheta - (loc i 0).vartheta)‖ ^ 2 ≤
@@ -220,24 +220,24 @@ theorem delta_t_bound (cfg : FedLADAParams) (hK : 0 < cfg.K) (hε : 0 < cfg.ε_v
               (pow_le_pow_left₀ (linfNorm_nonneg _) (hm_bound i hi τ hτ) 2) (sq_nonneg _)
         _ = G_g ^ 2 * ‖(loc i τ).vartheta - (loc i 0).vartheta‖ ^ 2 := mul_comm _ _
     have h2 : ‖(loc i τ).vartheta - (loc i 0).vartheta‖ ^ 2 ≤
-        ∑ j : Fin d, ((loc i cfg.K).vHat j - st.v j) / cfg.ε_v ^ 4 := by
+        ∑ j : Fin d, ((loc i cfg.K).vHat j - st.v j) / cfg.εv ^ 4 := by
       rw [norm_sq_eq_sum]
       refine Finset.sum_le_sum fun j _ ↦ ?_
       simp only [PiLp.sub_apply, FedLADALocalState.vartheta_apply]
       have hv0 : (loc i 0).vHat j = st.v j := rfl
       rw [hv0]
       have hmono_τ : st.v j ≤ (loc i τ).vHat j :=
-        fedLADALocalRollout_vHat_ge_of_init cfg st.x st.v st.g_a (g_t i) (st.v j) le_rfl τ
+        fedLADALocalRollout_vHat_ge_of_init cfg st.x st.v st.ga (g_t i) (st.v j) le_rfl τ
       have hmono_K : (loc i τ).vHat j ≤ (loc i cfg.K).vHat j :=
-        fedLADALocalRollout_vHat_mono cfg st.x st.v st.g_a (g_t i) hτ_le j
+        fedLADALocalRollout_vHat_mono cfg st.x st.v st.ga (g_t i) hτ_le j
       exact (inv_sqrt_sub_sq_le_div_pow_four hε (hv j) hmono_τ).trans
         (div_le_div_of_nonneg_right (by linarith) (by positivity))
     rw [← Finset.sum_div] at h2
     calc
       ‖hadamard (loc i τ).m ((loc i τ).vartheta - (loc i 0).vartheta)‖ ^ 2
-        ≤ G_g ^ 2 * ((∑ j : Fin d, ((loc i cfg.K).vHat j - st.v j)) / cfg.ε_v ^ 4) :=
+        ≤ G_g ^ 2 * ((∑ j : Fin d, ((loc i cfg.K).vHat j - st.v j)) / cfg.εv ^ 4) :=
           h1.trans (mul_le_mul_of_nonneg_left h2 (sq_nonneg G_g))
-      _ = G_g ^ 2 / cfg.ε_v ^ 4 * ∑ j : Fin d, ((loc i cfg.K).vHat j - st.v j) := by ring
+      _ = G_g ^ 2 / cfg.εv ^ 4 * ∑ j : Fin d, ((loc i cfg.K).vHat j - st.v j) := by ring
   rw [norm_smul, Real.norm_eq_abs, mul_pow, sq_abs]
   have houter :
       ‖∑ i ∈ S_t, ∑ τ ∈ Finset.Icc 1 cfg.K,
@@ -268,15 +268,15 @@ theorem delta_t_bound (cfg : FedLADAParams) (hK : 0 < cfg.K) (hε : 0 < cfg.ε_v
   have hsum_le :
       (∑ i ∈ S_t, ∑ τ ∈ Finset.Icc 1 cfg.K,
           ‖hadamard (loc i τ).m ((loc i τ).vartheta - (loc i 0).vartheta)‖ ^ 2) ≤
-        (cfg.K : ℝ) * (G_g ^ 2 / cfg.ε_v ^ 4) *
+        (cfg.K : ℝ) * (G_g ^ 2 / cfg.εv ^ 4) *
           ∑ i ∈ S_t, ∑ j : Fin d, ((loc i cfg.K).vHat j - st.v j) := by
     calc
       (∑ i ∈ S_t, ∑ τ ∈ Finset.Icc 1 cfg.K,
           ‖hadamard (loc i τ).m ((loc i τ).vartheta - (loc i 0).vartheta)‖ ^ 2)
         ≤ ∑ i ∈ S_t, ∑ _τ ∈ Finset.Icc 1 cfg.K,
-            (G_g ^ 2 / cfg.ε_v ^ 4 * ∑ j : Fin d, ((loc i cfg.K).vHat j - st.v j)) :=
+            (G_g ^ 2 / cfg.εv ^ 4 * ∑ j : Fin d, ((loc i cfg.K).vHat j - st.v j)) :=
           Finset.sum_le_sum fun i hi ↦ Finset.sum_le_sum fun τ hτ ↦ hterm i hi τ hτ
-      _ = (cfg.K : ℝ) * (G_g ^ 2 / cfg.ε_v ^ 4) *
+      _ = (cfg.K : ℝ) * (G_g ^ 2 / cfg.εv ^ 4) *
             ∑ i ∈ S_t, ∑ j : Fin d, ((loc i cfg.K).vHat j - st.v j) := by
           simp only [Finset.sum_const, Nat.card_Icc, Nat.add_sub_cancel, nsmul_eq_mul]
           rw [← Finset.mul_sum, ← Finset.mul_sum]
@@ -287,14 +287,14 @@ theorem delta_t_bound (cfg : FedLADAParams) (hK : 0 < cfg.K) (hε : 0 < cfg.ε_v
           hadamard (loc i τ).m ((loc i τ).vartheta - (loc i 0).vartheta)‖ ^ 2
       ≤ (1 / ((S_t.card : ℝ) * (cfg.K : ℝ))) ^ 2 *
           ((S_t.card : ℝ) * (cfg.K : ℝ) *
-            ((cfg.K : ℝ) * (G_g ^ 2 / cfg.ε_v ^ 4) *
+            ((cfg.K : ℝ) * (G_g ^ 2 / cfg.εv ^ 4) *
               ∑ i ∈ S_t, ∑ j : Fin d, ((loc i cfg.K).vHat j - st.v j))) := by
         refine mul_le_mul_of_nonneg_left ?_ (sq_nonneg _)
         exact houter.trans (mul_le_mul_of_nonneg_left hsum_le (by positivity))
-    _ = (G_g ^ 2 / cfg.ε_v ^ 4) *
+    _ = (G_g ^ 2 / cfg.εv ^ 4) *
           ((1 / (S_t.card : ℝ)) * ∑ i ∈ S_t, ∑ j : Fin d, ((loc i cfg.K).vHat j - st.v j)) := by
         field_simp [hS_pos.ne', hK_pos.ne']
-    _ = G_g ^ 2 / cfg.ε_v ^ 4 *
+    _ = G_g ^ 2 / cfg.εv ^ 4 *
           ∑ j : Fin d, ((fedLADARoundStep cfg S_t st g_t).v j - st.v j) := by
         rw [sum_vHat_sub_eq_roundStep_v cfg hS st g_t]
 
@@ -502,32 +502,32 @@ theorem ga_norm_sq_recursion_le {α Gc : ℝ}
   nlinarith
 
 /-- **Appendix B.2.3 (`R₃` bound, `src/appendix.tex:548-559`)**. -/
-theorem r3_bound (cfg : FedLADAParams) (hK : 0 < cfg.K) (hε : 0 < cfg.ε_v)
+theorem r3_bound (cfg : FedLADAParams) (hK : 0 < cfg.K) (hε : 0 < cfg.εv)
     {η_eff : ℝ} (hη : 0 ≤ η_eff)
     {S_t : Finset (Fin m)} (hS : S_t.Nonempty)
     (st : FedLADAGlobalState d)
-    (hv : ∀ j : Fin d, cfg.ε_v ^ 2 ≤ st.v j)
+    (hv : ∀ j : Fin d, cfg.εv ^ 2 ≤ st.v j)
     (g_t : Fin m → ℕ → EuclideanSpace ℝ (Fin d))
     (grad_z : EuclideanSpace ℝ (Fin d))
     {G_g : ℝ} (hG : 0 ≤ G_g)
     (hgrad : linfNorm grad_z ≤ G_g)
     (hm_bound : ∀ i ∈ S_t, ∀ τ ∈ Finset.Icc 1 cfg.K,
-      linfNorm (fedLADALocalRollout cfg st.x st.v st.g_a (g_t i) τ).m ≤ G_g) :
+      linfNorm (fedLADALocalRollout cfg st.x st.v st.ga (g_t i) τ).m ≤ G_g) :
     ⟪grad_z,
         -η_eff •
           ((1 / ((S_t.card : ℝ) * (cfg.K : ℝ))) •
             ∑ i ∈ S_t, ∑ τ ∈ Finset.Icc 1 cfg.K,
-              hadamard (fedLADALocalRollout cfg st.x st.v st.g_a (g_t i) τ).m
-                ((fedLADALocalRollout cfg st.x st.v st.g_a (g_t i) τ).vartheta -
-                  (fedLADALocalRollout cfg st.x st.v st.g_a (g_t i) 0).vartheta))⟫ ≤
-      (η_eff * G_g ^ 2 / (2 * cfg.ε_v ^ 3)) *
+              hadamard (fedLADALocalRollout cfg st.x st.v st.ga (g_t i) τ).m
+                ((fedLADALocalRollout cfg st.x st.v st.ga (g_t i) τ).vartheta -
+                  (fedLADALocalRollout cfg st.x st.v st.ga (g_t i) 0).vartheta))⟫ ≤
+      (η_eff * G_g ^ 2 / (2 * cfg.εv ^ 3)) *
         ∑ j : Fin d, ((fedLADARoundStep cfg S_t st g_t).v j - st.v j) := by
   have hS_pos : (0 : ℝ) < S_t.card := Nat.cast_pos.mpr hS.card_pos
   have hK_pos : (0 : ℝ) < cfg.K := Nat.cast_pos.mpr hK
-  let loc := fun i τ ↦ fedLADALocalRollout cfg st.x st.v st.g_a (g_t i) τ
+  let loc := fun i τ ↦ fedLADALocalRollout cfg st.x st.v st.ga (g_t i) τ
   have hterm : ∀ i ∈ S_t, ∀ τ ∈ Finset.Icc 1 cfg.K,
       -⟪grad_z, hadamard (loc i τ).m ((loc i τ).vartheta - (loc i 0).vartheta)⟫ ≤
-        G_g ^ 2 / (2 * cfg.ε_v ^ 3) * ∑ j : Fin d, ((loc i cfg.K).vHat j - st.v j) := by
+        G_g ^ 2 / (2 * cfg.εv ^ 3) * ∑ j : Fin d, ((loc i cfg.K).vHat j - st.v j) := by
     intro i hi τ hτ
     have hτ_le : τ ≤ cfg.K := (Finset.mem_Icc.mp hτ).2
     rw [inner_eq_sum, ← Finset.sum_neg_distrib]
@@ -535,7 +535,7 @@ theorem r3_bound (cfg : FedLADAParams) (hK : 0 < cfg.K) (hε : 0 < cfg.ε_v)
       (∑ j : Fin d, -(grad_z j * hadamard (loc i τ).m
           ((loc i τ).vartheta - (loc i 0).vartheta) j))
         ≤ ∑ j : Fin d,
-            G_g ^ 2 * (((loc i cfg.K).vHat j - st.v j) / (2 * cfg.ε_v ^ 3)) := by
+            G_g ^ 2 * (((loc i cfg.K).vHat j - st.v j) / (2 * cfg.εv ^ 3)) := by
           refine Finset.sum_le_sum fun j _ ↦ ?_
           simp only [hadamard_apply, PiLp.sub_apply]
           have habs1 : |grad_z j| ≤ G_g := (abs_apply_le_linfNorm grad_z j).trans hgrad
@@ -543,11 +543,11 @@ theorem r3_bound (cfg : FedLADAParams) (hK : 0 < cfg.K) (hε : 0 < cfg.ε_v)
             (abs_apply_le_linfNorm (loc i τ).m j).trans (hm_bound i hi τ hτ)
           have hv0 : (loc i 0).vHat j = st.v j := rfl
           have hmono_τ : st.v j ≤ (loc i τ).vHat j :=
-            fedLADALocalRollout_vHat_ge_of_init cfg st.x st.v st.g_a (g_t i) (st.v j) le_rfl τ
+            fedLADALocalRollout_vHat_ge_of_init cfg st.x st.v st.ga (g_t i) (st.v j) le_rfl τ
           have hmono_K : (loc i τ).vHat j ≤ (loc i cfg.K).vHat j :=
-            fedLADALocalRollout_vHat_mono cfg st.x st.v st.g_a (g_t i) hτ_le j
+            fedLADALocalRollout_vHat_mono cfg st.x st.v st.ga (g_t i) hτ_le j
           have habs3 : |(loc i τ).vartheta j - (loc i 0).vartheta j| ≤
-              ((loc i cfg.K).vHat j - st.v j) / (2 * cfg.ε_v ^ 3) := by
+              ((loc i cfg.K).vHat j - st.v j) / (2 * cfg.εv ^ 3) := by
             simp only [FedLADALocalState.vartheta_apply, hv0]
             exact (abs_inv_sqrt_sub_le_div_two_mul_pow_three hε (hv j) hmono_τ).trans
               (div_le_div_of_nonneg_right (by linarith) (by positivity))
@@ -567,7 +567,7 @@ theorem r3_bound (cfg : FedLADAParams) (hK : 0 < cfg.K) (hε : 0 < cfg.ε_v)
             exact mul_le_mul habs1 habs2 (abs_nonneg _) hG
           exact hle_abs.trans
             (mul_le_mul hprod12 habs3 (abs_nonneg _) (sq_nonneg G_g))
-      _ = G_g ^ 2 / (2 * cfg.ε_v ^ 3) * ∑ j : Fin d, ((loc i cfg.K).vHat j - st.v j) := by
+      _ = G_g ^ 2 / (2 * cfg.εv ^ 3) * ∑ j : Fin d, ((loc i cfg.K).vHat j - st.v j) := by
           rw [← Finset.mul_sum, ← Finset.sum_div]
           ring
   rw [inner_smul_right, inner_smul_right, inner_sum]
@@ -588,17 +588,17 @@ theorem r3_bound (cfg : FedLADAParams) (hK : 0 < cfg.K) (hε : 0 < cfg.ε_v)
           -⟪grad_z, hadamard (loc i τ).m ((loc i τ).vartheta - (loc i 0).vartheta)⟫
       ≤ (η_eff / ((S_t.card : ℝ) * (cfg.K : ℝ))) *
           ∑ i ∈ S_t, ∑ _τ ∈ Finset.Icc 1 cfg.K,
-            (G_g ^ 2 / (2 * cfg.ε_v ^ 3) *
+            (G_g ^ 2 / (2 * cfg.εv ^ 3) *
               ∑ j : Fin d, ((loc i cfg.K).vHat j - st.v j)) :=
         mul_le_mul_of_nonneg_left
           (Finset.sum_le_sum fun i hi ↦ Finset.sum_le_sum fun τ hτ ↦ hterm i hi τ hτ)
           (by positivity)
-    _ = (η_eff * G_g ^ 2 / (2 * cfg.ε_v ^ 3)) *
+    _ = (η_eff * G_g ^ 2 / (2 * cfg.εv ^ 3)) *
           ((1 / (S_t.card : ℝ)) * ∑ i ∈ S_t, ∑ j : Fin d, ((loc i cfg.K).vHat j - st.v j)) := by
         simp only [Finset.sum_const, Nat.card_Icc, Nat.add_sub_cancel, nsmul_eq_mul,
           ← Finset.mul_sum]
         field_simp [hS_pos.ne', hK_pos.ne']
-    _ = (η_eff * G_g ^ 2 / (2 * cfg.ε_v ^ 3)) *
+    _ = (η_eff * G_g ^ 2 / (2 * cfg.εv ^ 3)) *
           ∑ j : Fin d, ((fedLADARoundStep cfg S_t st g_t).v j - st.v j) := by
         rw [sum_vHat_sub_eq_roundStep_v cfg hS st g_t]
 
@@ -695,9 +695,9 @@ and `8 * G_ϑ^2 * (σ_g^2 + σ_u^2)`. -/
 theorem norm_roundAdaptiveDirection_sq_le (cfg : FedLADAParams)
     (hK : 0 < cfg.K) (hβ₁0 : 0 ≤ cfg.β₁) (hβ₁1 : cfg.β₁ ≤ 1)
     (hβ₂0 : 0 ≤ cfg.β₂) (hβ₂1 : cfg.β₂ ≤ 1)
-    {G_g G_ϑ σ_g σ_u : ℝ} (hε : 0 < cfg.ε_v) (hεG : cfg.ε_v ≤ G_g) (hGϑ : 1 / cfg.ε_v ≤ G_ϑ)
+    {G_g G_ϑ σ_g σ_u : ℝ} (hε : 0 < cfg.εv) (hεG : cfg.εv ≤ G_g) (hGϑ : 1 / cfg.εv ≤ G_ϑ)
     {S_t : Finset (Fin m)} (hS : S_t.Nonempty) (st : FedLADAGlobalState d)
-    (hv_low : ∀ j : Fin d, cfg.ε_v ^ 2 ≤ st.v j)
+    (hv_low : ∀ j : Fin d, cfg.εv ^ 2 ≤ st.v j)
     (hv_high : ∀ j : Fin d, st.v j ≤ G_g ^ 2)
     (g_t : Fin m → ℕ → EuclideanSpace ℝ (Fin d))
     (hg_linf : ∀ i ∈ S_t, ∀ s ∈ Finset.Icc 1 cfg.K, linfNorm (g_t i s) ≤ G_g)
@@ -706,12 +706,12 @@ theorem norm_roundAdaptiveDirection_sq_le (cfg : FedLADAParams)
     (hmStep : ∀ i n, mBar i (n + 1) = cfg.β₁ • mBar i n + (1 - cfg.β₁) • u i (n + 1))
     (hu_norm : ∀ i ∈ S_t, ∀ k, ‖u i k‖ ^ 2 ≤ 2 * (σ_g ^ 2 + σ_u ^ 2)) :
     ‖roundAdaptiveDirection cfg S_t st g_t‖ ^ 2 ≤
-      2 * (d : ℝ) * G_g ^ 4 / cfg.ε_v ^ 4 +
+      2 * (d : ℝ) * G_g ^ 4 / cfg.εv ^ 4 +
         4 * G_ϑ ^ 2 / ((S_t.card : ℝ) * (cfg.K : ℝ)) ^ 2 *
           ‖∑ i ∈ S_t, ∑ s ∈ Finset.Icc 1 cfg.K,
             (1 - cfg.β₁ ^ (cfg.K - s + 1)) • (g_t i s - u i s)‖ ^ 2 +
         8 * G_ϑ ^ 2 * (σ_g ^ 2 + σ_u ^ 2) := by
-  let loc := fun i τ ↦ fedLADALocalRollout cfg st.x st.v st.g_a (g_t i) τ
+  let loc := fun i τ ↦ fedLADALocalRollout cfg st.x st.v st.ga (g_t i) τ
   let ϑ₀ := invSqrt st.v
   let d₀ := (1 / ((S_t.card : ℝ) * (cfg.K : ℝ))) •
     ∑ i ∈ S_t, ∑ τ ∈ Finset.Icc 1 cfg.K, hadamard (loc i τ).m ϑ₀
@@ -746,11 +746,11 @@ theorem norm_roundAdaptiveDirection_sq_le (cfg : FedLADAParams)
     simp
   have hm_linf : ∀ i ∈ S_t, ∀ τ ∈ Finset.Icc 1 cfg.K, linfNorm (loc i τ).m ≤ G_g := by
     intro i hi τ hτ
-    refine (linfNorm_fedLADALocalRollout_m_le cfg hβ₁0 hβ₁1 st.x st.v st.g_a (g_t i)
+    refine (linfNorm_fedLADALocalRollout_m_le cfg hβ₁0 hβ₁1 st.x st.v st.ga (g_t i)
       (hε.le.trans hεG) τ fun s hs ↦ hg_linf i hi s ?_).2
     exact Finset.mem_Icc.mpr ⟨(Finset.mem_Icc.mp hs).1,
       (Finset.mem_Icc.mp hs).2.trans (Finset.mem_Icc.mp hτ).2⟩
-  have hδ : ‖δ_ϑ‖ ^ 2 ≤ (d : ℝ) * G_g ^ 4 / cfg.ε_v ^ 4 := by
+  have hδ : ‖δ_ϑ‖ ^ 2 ≤ (d : ℝ) * G_g ^ 4 / cfg.εv ^ 4 := by
     have h1 := delta_t_bound cfg hK hε hS st hv_low g_t hm_linf
     have hv_next_le : ∀ j : Fin d, (fedLADARoundStep cfg S_t st g_t).v j ≤ G_g ^ 2 := by
       intro j
@@ -760,7 +760,7 @@ theorem norm_roundAdaptiveDirection_sq_le (cfg : FedLADAParams)
         1 / (S_t.card : ℝ) * ∑ i ∈ S_t, (loc i cfg.K).vHat j
           ≤ 1 / (S_t.card : ℝ) * ∑ _i ∈ S_t, G_g ^ 2 := by
             refine mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun i hi ↦ ?_) (by positivity)
-            exact (fedLADALocalRollout_vHat_le_of_init cfg hβ₂0 hβ₂1 st.x st.v st.g_a (g_t i)
+            exact (fedLADALocalRollout_vHat_le_of_init cfg hβ₂0 hβ₂1 st.x st.v st.ga (g_t i)
               (hv_high j) cfg.K fun s hs ↦
                 (sq_apply_le_linfNorm_sq (g_t i s) j).trans
                   (pow_le_pow_left₀ (linfNorm_nonneg _) (hg_linf i hi s hs) 2)).2
@@ -770,15 +770,15 @@ theorem norm_roundAdaptiveDirection_sq_le (cfg : FedLADAParams)
       calc
         ∑ j : Fin d, ((fedLADARoundStep cfg S_t st g_t).v j - st.v j)
           ≤ ∑ _j : Fin d, G_g ^ 2 :=
-            Finset.sum_le_sum fun j _ ↦ by linarith [hv_next_le j, sq_nonneg cfg.ε_v, hv_low j]
+            Finset.sum_le_sum fun j _ ↦ by linarith [hv_next_le j, sq_nonneg cfg.εv, hv_low j]
         _ = (d : ℝ) * G_g ^ 2 := by simp
     calc
       ‖δ_ϑ‖ ^ 2
-        ≤ G_g ^ 2 / cfg.ε_v ^ 4 *
+        ≤ G_g ^ 2 / cfg.εv ^ 4 *
             ∑ j : Fin d, ((fedLADARoundStep cfg S_t st g_t).v j - st.v j) := h1
-      _ ≤ G_g ^ 2 / cfg.ε_v ^ 4 * ((d : ℝ) * G_g ^ 2) :=
+      _ ≤ G_g ^ 2 / cfg.εv ^ 4 * ((d : ℝ) * G_g ^ 2) :=
           mul_le_mul_of_nonneg_left hv_sum (by positivity)
-      _ = (d : ℝ) * G_g ^ 4 / cfg.ε_v ^ 4 := by ring
+      _ = (d : ℝ) * G_g ^ 4 / cfg.εv ^ 4 := by ring
   have hϑ₀_linf : linfNorm ϑ₀ ≤ G_ϑ := by
     have h0 := fedLADALocalRollout_vartheta_bounds
       (st := fedLADALocalInit st.x st.v) hε hεG hv_low hv_high
@@ -810,7 +810,7 @@ theorem norm_roundAdaptiveDirection_sq_le (cfg : FedLADAParams)
             (1 - cfg.β₁ ^ (cfg.K - s + 1)) • (g_t i s - u i s)) ϑ₀ := by
       rw [← sum_hadamard]
       refine Finset.sum_congr rfl fun i _ ↦ ?_
-      rw [sum_hadamard, sum_Icc_fedLADALocalRollout_m_sub_eq cfg st.x st.v st.g_a
+      rw [sum_hadamard, sum_Icc_fedLADALocalRollout_m_sub_eq cfg st.x st.v st.ga
         (g_t i) (mBar i) (u i) (hm0 i) (hmStep i) cfg.K]
     rw [hinner, hadamard_smul_left]
   have hnoise_bound :
@@ -845,9 +845,9 @@ theorem norm_roundAdaptiveDirection_sq_le (cfg : FedLADAParams)
             ‖∑ i ∈ S_t, ∑ s ∈ Finset.Icc 1 cfg.K,
               (1 - cfg.β₁ ^ (cfg.K - s + 1)) • (g_t i s - u i s)‖ ^ 2) +
           2 * (2 * G_ϑ ^ 2 * (σ_g ^ 2 + σ_u ^ 2))) +
-        2 * ((d : ℝ) * G_g ^ 4 / cfg.ε_v ^ 4) := by
+        2 * ((d : ℝ) * G_g ^ 4 / cfg.εv ^ 4) := by
         linarith [hnoise_bound, hmBar_bound, hδ]
-    _ = 2 * (d : ℝ) * G_g ^ 4 / cfg.ε_v ^ 4 +
+    _ = 2 * (d : ℝ) * G_g ^ 4 / cfg.εv ^ 4 +
           4 * G_ϑ ^ 2 / ((S_t.card : ℝ) * (cfg.K : ℝ)) ^ 2 *
             ‖∑ i ∈ S_t, ∑ s ∈ Finset.Icc 1 cfg.K,
               (1 - cfg.β₁ ^ (cfg.K - s + 1)) • (g_t i s - u i s)‖ ^ 2 +
@@ -856,33 +856,33 @@ theorem norm_roundAdaptiveDirection_sq_le (cfg : FedLADAParams)
 /-- **Rollout-level uniform bound on `‖g_a^t‖^2`** (`src/appendix.tex:506-532`). -/
 theorem fedLADARollout_g_a_norm_sq_le (cfg : FedLADAParams)
     {S : ℕ} (hS_pos : 0 < S) (hK : 0 < cfg.K)
-    (hηg : cfg.η_g ≠ 0) (hηl : cfg.η_l ≠ 0)
+    (hηg : cfg.ηg ≠ 0) (hηl : cfg.ηl ≠ 0)
     (hβ₁0 : 0 ≤ cfg.β₁) (hβ₁1 : cfg.β₁ ≤ 1)
     (hβ₂0 : 0 ≤ cfg.β₂) (hβ₂1 : cfg.β₂ ≤ 1)
     (hα0 : 0 ≤ cfg.α) (hα1 : cfg.α ≤ 1)
     {G_g G_ϑ σ_l σ_g σ_u : ℝ}
-    (hε : 0 < cfg.ε_v) (hεG : cfg.ε_v ≤ G_g) (hGϑ : 1 / cfg.ε_v ≤ G_ϑ)
+    (hε : 0 < cfg.εv) (hεG : cfg.εv ≤ G_g) (hGϑ : 1 / cfg.εv ≤ G_ϑ)
     (S_seq : ℕ → Finset (Fin m)) (hS_ne : ∀ t, (S_seq t).Nonempty)
     (x₀ : EuclideanSpace ℝ (Fin d))
     (g : ℕ → Fin m → ℕ → EuclideanSpace ℝ (Fin d))
     (hg_linf : ∀ t i k, linfNorm (g t i k) ≤ G_g)
     (hg_norm : ∀ t i k, ‖g t i k‖ ^ 2 ≤ 2 * (σ_g ^ 2 + σ_u ^ 2)) (t : ℕ) :
-    ‖(fedLADARollout cfg S_seq x₀ g t).g_a‖ ^ 2 ≤
-      constGc_appendix d S cfg.K cfg.β₁ G_g cfg.ε_v G_ϑ σ_l σ_g σ_u := by
-  let Gc := constGc_appendix d S cfg.K cfg.β₁ G_g cfg.ε_v G_ϑ σ_l σ_g σ_u
+    ‖(fedLADARollout cfg S_seq x₀ g t).ga‖ ^ 2 ≤
+      constGcAppendix d S cfg.K cfg.β₁ G_g cfg.εv G_ϑ σ_l σ_g σ_u := by
+  let Gc := constGcAppendix d S cfg.K cfg.β₁ G_g cfg.εv G_ϑ σ_l σ_g σ_u
   have hS_real : (0 : ℝ) < S := Nat.cast_pos.mpr hS_pos
   have hK_real : (0 : ℝ) < cfg.K := Nat.cast_pos.mpr hK
   have hGc_ge : 4 * G_ϑ ^ 2 * (σ_g ^ 2 + σ_u ^ 2) ≤ Gc := by
     dsimp only [Gc]
     rw [constGc_appendix_def]
-    have h1 : 0 ≤ 2 * (d : ℝ) * G_g ^ 4 / cfg.ε_v ^ 4 := by positivity
+    have h1 : 0 ≤ 2 * (d : ℝ) * G_g ^ 4 / cfg.εv ^ 4 := by positivity
     have h2 : 0 ≤ 2 * cfg.β₁ ^ 2 * G_ϑ ^ 2 * σ_l ^ 2 / ((S : ℝ) * (cfg.K : ℝ)) := by positivity
     linarith
   have hGc_nonneg : 0 ≤ Gc := le_trans (by positivity) hGc_ge
-  have hinit_zero : ‖(fedLADARollout cfg S_seq x₀ g 0).g_a‖ ^ 2 = 0 := by
+  have hinit_zero : ‖(fedLADARollout cfg S_seq x₀ g 0).ga‖ ^ 2 = 0 := by
     rw [fedLADARollout_zero, fedLADAGlobalInit_g_a, norm_zero, sq, mul_zero]
   refine (ga_norm_sq_recursion_le hα1 hGc_nonneg
-    (fun n ↦ ‖(fedLADARollout cfg S_seq x₀ g n).g_a‖ ^ 2) hinit_zero (fun n ↦ ?_) t).2
+    (fun n ↦ ‖(fedLADARollout cfg S_seq x₀ g n).ga‖ ^ 2) hinit_zero (fun n ↦ ?_) t).2
   rw [fedLADARollout_succ]
   refine (norm_fedLADARoundStep_g_a_sq_le cfg hηg hηl hK.ne' hα0 hα1 (hS_ne n) _ _).trans ?_
   refine add_le_add_left (mul_le_mul_of_nonneg_left ?_ hα0) _
@@ -891,18 +891,18 @@ theorem fedLADARollout_g_a_norm_sq_le (cfg : FedLADAParams)
   have hcard_Icc : (Finset.Icc 1 cfg.K).card = cfg.K := by simp
   let st_n := fedLADARollout cfg S_seq x₀ g n
   have hnorm := norm_average_double_sum_sq_le (S_seq n) (Finset.Icc 1 cfg.K) (hS_ne n) hIcc_ne
-    (fun i τ ↦ hadamard (fedLADALocalRollout cfg st_n.x st_n.v st_n.g_a (g n i) τ).m
-      (fedLADALocalRollout cfg st_n.x st_n.v st_n.g_a (g n i) τ).vartheta)
+    (fun i τ ↦ hadamard (fedLADALocalRollout cfg st_n.x st_n.v st_n.ga (g n i) τ).m
+      (fedLADALocalRollout cfg st_n.x st_n.v st_n.ga (g n i) τ).vartheta)
     fun i _ τ _ ↦ by
-      let loc_i := fedLADALocalRollout cfg st_n.x st_n.v st_n.g_a (g n i) τ
+      let loc_i := fedLADALocalRollout cfg st_n.x st_n.v st_n.ga (g n i) τ
       have hm_sq : ‖loc_i.m‖ ^ 2 ≤ 2 * (σ_g ^ 2 + σ_u ^ 2) :=
-        fedLADALocalRollout_m_norm_sq_le cfg hβ₁0 hβ₁1 st_n.x st_n.v st_n.g_a (g n i)
+        fedLADALocalRollout_m_norm_sq_le cfg hβ₁0 hβ₁1 st_n.x st_n.v st_n.ga (g n i)
           (hg_norm n i) τ
-      have hv_low : ∀ j : Fin d, cfg.ε_v ^ 2 ≤ loc_i.vHat j := fun j ↦
-        fedLADALocalRollout_vHat_ge_of_init cfg st_n.x st_n.v st_n.g_a (g n i) (cfg.ε_v ^ 2)
+      have hv_low : ∀ j : Fin d, cfg.εv ^ 2 ≤ loc_i.vHat j := fun j ↦
+        fedLADALocalRollout_vHat_ge_of_init cfg st_n.x st_n.v st_n.ga (g n i) (cfg.εv ^ 2)
           (fedLADARollout_v_ge_eps_sq cfg S_seq hS_ne x₀ g n j) τ
       have hv_high : ∀ j : Fin d, loc_i.vHat j ≤ G_g ^ 2 := fun j ↦
-        (fedLADALocalRollout_vHat_le_of_init cfg hβ₂0 hβ₂1 st_n.x st_n.v st_n.g_a (g n i)
+        (fedLADALocalRollout_vHat_le_of_init cfg hβ₂0 hβ₂1 st_n.x st_n.v st_n.ga (g n i)
           (fedLADARollout_v_le_sq cfg hβ₂0 hβ₂1 hε.le hεG S_seq hS_ne x₀ g hg_linf n j) τ
           fun s _ ↦ (sq_apply_le_linfNorm_sq (g n i s) j).trans
             (pow_le_pow_left₀ (linfNorm_nonneg _) (hg_linf n i s) 2)).2
@@ -922,18 +922,18 @@ theorem fedLADARollout_g_a_norm_sq_le (cfg : FedLADAParams)
 
 /-- **Rollout-level local drift bound `ε_k^t ≤ m K (C₂' η_l^2 ‖g_a^t‖^2 + C₃ η_l^2 σ^2)`**
 (`src/appendix.tex:362-453`): deterministic closed-loop version using
-`drift_bound_of_abstract_recursions` and `constC2_repaired` (without requiring `1 ≤ G_ϑ`). -/
+`drift_bound_of_abstract_recursions` and `constC2Repaired` (without requiring `1 ≤ G_ϑ`). -/
 theorem fedLADALocalRollout_drift_le (cfg : FedLADAParams)
     (hK : 2 ≤ cfg.K)
     (hβ₁0 : 0 ≤ cfg.β₁) (hβ₁1 : cfg.β₁ ≤ 1)
     (hβ₂0 : 0 ≤ cfg.β₂) (hβ₂1 : cfg.β₂ ≤ 1)
     (hα0 : 0 ≤ cfg.α) (hα1 : cfg.α ≤ 1)
     {G_g G_ϑ L σ_l σ_g σ_u a γ : ℝ}
-    (hε : 0 < cfg.ε_v) (hεG : cfg.ε_v ≤ G_g)
-    (hGϑ : 1 / cfg.ε_v ≤ G_ϑ)
+    (hε : 0 < cfg.εv) (hεG : cfg.εv ≤ G_g)
+    (hGϑ : 1 / cfg.εv ≤ G_ϑ)
     (ha : 0 < a) (hγ : 0 ≤ γ)
     (st : FedLADAGlobalState d)
-    (hv_low : ∀ j : Fin d, cfg.ε_v ^ 2 ≤ st.v j)
+    (hv_low : ∀ j : Fin d, cfg.εv ^ 2 ≤ st.v j)
     (hv_high : ∀ j : Fin d, st.v j ≤ G_g ^ 2)
     (gradF_loc : Fin m → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (hlinf : ∀ i x, linfNorm (gradF_loc i x) ≤ G_g)
@@ -943,22 +943,22 @@ theorem fedLADALocalRollout_drift_le (cfg : FedLADAParams)
     (hden : 1 / 2 ≤ 1 - 4 * γ * (1 - cfg.β₁) * G_ϑ ^ 2 * L ^ 2)
     (hp : (1 + a) / (1 - 4 * γ * (1 - cfg.β₁) * G_ϑ ^ 2 * L ^ 2) ≤
       1 + 1 / ((cfg.K : ℝ) - 1))
-    (hcond : conditionEquation cfg.β₁ G_ϑ L a cfg.α cfg.η_l γ)
+    (hcond : conditionEquation cfg.β₁ G_ϑ L a cfg.α cfg.ηl γ)
     {k : ℕ} (hk : k ≤ cfg.K) :
     let g_i := fun i : Fin m ↦
-      closedLoopFeedback cfg st.x st.v st.g_a (fun _ x ↦ gradF_loc i x)
+      closedLoopFeedback cfg st.x st.v st.ga (fun _ x ↦ gradF_loc i x)
     let loc := fun (i : Fin m) (τ : ℕ) ↦
-      fedLADALocalRollout cfg st.x st.v st.g_a (g_i i) τ
+      fedLADALocalRollout cfg st.x st.v st.ga (g_i i) τ
     (∑ i : Fin m, ∑ n ∈ Finset.range k, ‖(loc i (n + 1)).x - st.x‖ ^ 2) ≤
       (m : ℝ) * (cfg.K : ℝ) *
-        (constC2_repaired cfg.α a cfg.K * cfg.η_l ^ 2 * ‖st.g_a‖ ^ 2 +
-          constC3 cfg.α cfg.β₁ a cfg.K G_ϑ * cfg.η_l ^ 2 * constSigmaSq σ_l σ_g σ_u) := by
+        (constC2Repaired cfg.α a cfg.K * cfg.ηl ^ 2 * ‖st.ga‖ ^ 2 +
+          constC3 cfg.α cfg.β₁ a cfg.K G_ϑ * cfg.ηl ^ 2 * constSigmaSq σ_l σ_g σ_u) := by
   intro g_i loc
   have hloc_zero : ∀ i : Fin m, loc i 0 = fedLADALocalInit st.x st.v := fun i ↦
-    fedLADALocalRollout_zero cfg st.x st.v st.g_a (g_i i)
+    fedLADALocalRollout_zero cfg st.x st.v st.ga (g_i i)
   have hloc_succ : ∀ (i : Fin m) (s : ℕ),
-      loc i (s + 1) = fedLADALocalStep cfg st.g_a (loc i s) (g_i i (s + 1)) := fun i s ↦
-    fedLADALocalRollout_succ cfg st.x st.v st.g_a (g_i i) s
+      loc i (s + 1) = fedLADALocalStep cfg st.ga (loc i s) (g_i i (s + 1)) := fun i s ↦
+    fedLADALocalRollout_succ cfg st.x st.v st.ga (g_i i) s
   have hg_eq : ∀ (i : Fin m) (n : ℕ), g_i i (n + 1) = gradF_loc i (loc i n).x := by
     intro i n
     dsimp only [g_i, loc]
@@ -993,29 +993,29 @@ theorem fedLADALocalRollout_drift_le (cfg : FedLADAParams)
     refine Finset.sum_le_sum fun i _ ↦ ?_
     rw [Finset.sum_range_succ]
     linarith [sq_nonneg ‖(loc i (n + 1)).x - st.x‖]
-  let D₁ := (1 - cfg.α) * (1 + 1 / a) * cfg.η_l ^ 2 * ‖st.g_a‖ ^ 2
+  let D₁ := (1 - cfg.α) * (1 + 1 / a) * cfg.ηl ^ 2 * ‖st.ga‖ ^ 2
   let D₂ := 4 * (1 - cfg.β₁) * G_ϑ ^ 2 * constSigmaSq σ_l σ_g σ_u
   have hstep_ε : ∀ τ : ℕ, τ < k →
       ε (τ + 1) ≤ (1 + a) * ε τ +
-        cfg.α * (1 + 1 / a) * cfg.η_l ^ 2 * S_mom (τ + 1) +
+        cfg.α * (1 + 1 / a) * cfg.ηl ^ 2 * S_mom (τ + 1) +
         ((m : ℝ) * ((τ + 1 : ℕ) : ℝ)) * D₁ := by
     intro τ _
     have hpoint : ∀ (i : Fin m) (s : ℕ),
         ‖(loc i (s + 1)).x - st.x‖ ^ 2 ≤
           (1 + a) * ‖(loc i s).x - st.x‖ ^ 2 +
-            cfg.α * (1 + 1 / a) * cfg.η_l ^ 2 *
+            cfg.α * (1 + 1 / a) * cfg.ηl ^ 2 *
               ‖hadamard (loc i (s + 1)).m (loc i (s + 1)).vartheta‖ ^ 2 + D₁ := by
       intro i s
       rw [hloc_succ i s]
-      exact eps_k_step_le cfg ha hα0 hα1 st.x st.g_a (g_i i (s + 1)) (loc i s)
+      exact eps_k_step_le cfg ha hα0 hα1 st.x st.ga (g_i i (s + 1)) (loc i s)
     calc
       ε (τ + 1)
         ≤ ∑ i : Fin m, ∑ s ∈ Finset.range (τ + 1),
             ((1 + a) * ‖(loc i s).x - st.x‖ ^ 2 +
-              cfg.α * (1 + 1 / a) * cfg.η_l ^ 2 *
+              cfg.α * (1 + 1 / a) * cfg.ηl ^ 2 *
                 ‖hadamard (loc i (s + 1)).m (loc i (s + 1)).vartheta‖ ^ 2 + D₁) :=
           Finset.sum_le_sum fun i _ ↦ Finset.sum_le_sum fun s _ ↦ hpoint i s
-      _ = (1 + a) * ε τ + cfg.α * (1 + 1 / a) * cfg.η_l ^ 2 * S_mom (τ + 1) +
+      _ = (1 + a) * ε τ + cfg.α * (1 + 1 / a) * cfg.ηl ^ 2 * S_mom (τ + 1) +
             ((m : ℝ) * ((τ + 1 : ℕ) : ℝ)) * D₁ := by
           simp only [S_mom, Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_const,
             Finset.card_univ, Fintype.card_fin, Finset.card_range, nsmul_eq_mul]
@@ -1033,18 +1033,18 @@ theorem fedLADALocalRollout_drift_le (cfg : FedLADAParams)
       intro i s
       have hv_pos : ∀ j : Fin d, 0 < (loc i s).vHat j := fun j ↦
         (sq_pos_of_pos hε).trans_le
-          (fedLADALocalRollout_vHat_ge_of_init cfg st.x st.v st.g_a (g_i i) _ (hv_low j) s)
-      have hv_low_succ : ∀ j : Fin d, cfg.ε_v ^ 2 ≤ (loc i (s + 1)).vHat j := fun j ↦
-        fedLADALocalRollout_vHat_ge_of_init cfg st.x st.v st.g_a (g_i i) _ (hv_low j) (s + 1)
+          (fedLADALocalRollout_vHat_ge_of_init cfg st.x st.v st.ga (g_i i) _ (hv_low j) s)
+      have hv_low_succ : ∀ j : Fin d, cfg.εv ^ 2 ≤ (loc i (s + 1)).vHat j := fun j ↦
+        fedLADALocalRollout_vHat_ge_of_init cfg st.x st.v st.ga (g_i i) _ (hv_low j) (s + 1)
       have hv_high_succ : ∀ j : Fin d, (loc i (s + 1)).vHat j ≤ G_g ^ 2 := fun j ↦
-        (fedLADALocalRollout_vHat_le_of_init cfg hβ₂0 hβ₂1 st.x st.v st.g_a (g_i i)
+        (fedLADALocalRollout_vHat_le_of_init cfg hβ₂0 hβ₂1 st.x st.v st.ga (g_i i)
           (hv_high j) (s + 1) fun r _ ↦ (sq_apply_le_linfNorm_sq (g_i i r) j).trans
             (pow_le_pow_left₀ (linfNorm_nonneg _) (hlinf i _) 2)).2
       have hϑ_succ :
-          linfNorm (fedLADALocalStep cfg st.g_a (loc i s) (g_i i (s + 1))).vartheta ≤ G_ϑ := by
+          linfNorm (fedLADALocalStep cfg st.ga (loc i s) (g_i i (s + 1))).vartheta ≤ G_ϑ := by
         rw [← hloc_succ i s]
         exact (fedLADALocalRollout_vartheta_bounds hε hεG hv_low_succ hv_high_succ).2.trans hGϑ
-      have h1 := s_k_step_le cfg hβ₁0 hβ₁1 st.g_a (g_i i (s + 1))
+      have h1 := s_k_step_le cfg hβ₁0 hβ₁1 st.ga (g_i i (s + 1))
         (gradF_loc i (loc i s).x) (gradF_loc i st.x) (globalGrad gradF_loc st.x)
         (loc i s).x st.x (loc i s) hv_pos hϑ_succ
         (hLip i (loc i s).x st.x) (hHet i st.x) (hGlob st.x)

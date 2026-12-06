@@ -21,7 +21,7 @@ paper.
      `setLE1` ($a \le b \implies b^0 \le_1 a^0$) in
      `Papers.arxiv_2308_11350.elemNeg_anti_setLE1` (`Negation.lean`).
 
-2. **Theorem 3.4 (`\label{th2}`, `main.tex:264-275`)**:
+2. **Theorem 3.4 (`main.tex:264-275`)**:
    - *Source text*: States that on a bounded poset $(P, \le, 0, 1)$ satisfying the ACC,
      $x^0 = \mathrm{Max}\{y \in P \mid L(x, y) = 0\}$ for all $x \in P$ is equivalent to conditions
      (P1) $x^0$ is an antichain, (P2) $L(x, y) = 0$ for all $y \in x^0$, and
@@ -37,7 +37,7 @@ paper.
      `Papers.arxiv_2308_11350.eq_elemNeg_iff_negOperatorConditions` (and for subset operators via
      `Papers.arxiv_2308_11350.eq_elemNeg_of_setNegOperatorConditions`) in `Negation.lean`.
 
-3. **Theorem 4.1(vii) (`\label{th3}`, `main.tex:351`)**:
+3. **Theorem 4.1(vii) (`main.tex:351`)**:
    - *Source text*: For a bounded poset satisfying the ACC and a nonempty subset $A \subseteq P$,
      "$1 \to A = A$, especially $1 \to a = a$."
    - *Note*: By Definition (I) (`main.tex:310`), $\{1\} \to A = \mathrm{Max}\{y \in P \mid
@@ -74,7 +74,7 @@ paper.
 - **Source**: https://arxiv.org/abs/2308.11350 (`arXiv:2308.11350v1`); arXiv math.LO (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
@@ -103,4 +103,3 @@ repaired with compiling counterexamples in `## Formalization Notes`.
 - `Papers/arxiv_2308_11350/ImplicationExamples.lean`: Examples 4.2 (Fig. 3), 5.3 (Fig. 4), and
   5.11, plus nontrivial equivalence relations on `Fig4Poset` jointly satisfying `HasSubstConj` and
   `HasSubstImp`.
-- `Papers/arxiv_2308_11350.lean`: top-level umbrella module re-exporting all modules above.

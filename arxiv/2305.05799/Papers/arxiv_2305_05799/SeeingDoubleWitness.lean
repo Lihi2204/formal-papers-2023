@@ -14,8 +14,6 @@ public import PaperLib.Dynamics.Flow.EchoState
 public import Papers.arxiv_2305_05799.OrbitGeometry
 public import Papers.arxiv_2305_05799.RidgeAndRC
 public import Papers.arxiv_2305_05799.SeeingDouble
-public import Papers.arxiv_2305_05799.SeeingDoubleTrapping
-public import Papers.arxiv_2305_05799.Witnesses
 
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
@@ -23,6 +21,8 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Papers.arxiv_2305_05799.SeeingDoubleTrapping
+import Papers.arxiv_2305_05799.Witnesses
 
 /-!
 # Concrete Seeing-Double Coexisting Counter-Rotating Limit-Cycle Witness
@@ -46,7 +46,7 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`) for Flynn, Tsachouridis, an
 
 ## Source correspondence (`MAIN_rev2_2.tex`)
 
-* `\label{sec:SD_Experiment}`, `\label{ssec:SD_symm}`: `witness_seeingDoubleSolution`.
+* Sec. III.A (lines 298–322), Appendix B.1 (lines 950–982): `witness_seeingDoubleSolution`.
 
 ## Formalization notes
 
@@ -581,7 +581,7 @@ private lemma isCompact_sdKA : IsCompact sdKA := by
 private lemma sdInitA_mem_sdKA : sdInitA ∈ sdKA := by
   obtain ⟨hds_pos, _, _, _⟩ := sdDeltaS_spec
   obtain ⟨hroot_lo, hroot_hi, -⟩ := sdBistableRoot_spec
-  have hcube : sdInitA ∈ unitCube 7 := fun i ↦ by
+  have hcube : sdInitA ∈ unitCube 7 := mem_unitCube.mpr fun i ↦ by
     fin_cases i
     · simp [sdInitA]; norm_num
     · simp [sdInitA]; norm_num
@@ -618,13 +618,13 @@ private lemma sdKA_trapping_and_interior {r₀ : EuclideanSpace ℝ (Fin 7)} (hr
     have hpi_deriv : ∀ s ≥ 0, HasDerivAt (fun t ↦ r t i) (sdField (r s) i) s := fun s hs ↦
       pi.hasFDerivAt.comp_hasDerivAt s (hr_deriv s hs)
     have hhi := le_and_lt_of_hasDerivAt_neg_on_eq (y := fun t ↦ r t i) (B := 1) hpi_cont hpi_deriv
-      (by rw [hr0]; exact (abs_le.mp (hr₀_cube i)).2)
+      (by rw [hr0]; exact (abs_le.mp (mem_unitCube.mp hr₀_cube i)).2)
       (fun s _ heq ↦ by
         rw [sdField, closedLoopField_sd_apply, heq]
         linarith [Real.tanh_lt_one (sdPreTanh (r s) i)])
     have hlo := le_and_lt_of_hasDerivAt_neg_on_eq (y := fun t ↦ -(r t i)) (B := 1) hpi_cont.neg
       (fun s hs ↦ (hpi_deriv s hs).neg)
-      (by rw [hr0]; linarith [(abs_le.mp (hr₀_cube i)).1])
+      (by rw [hr0]; linarith [(abs_le.mp (mem_unitCube.mp hr₀_cube i)).1])
       (fun s _ heq ↦ by
         rw [sdField, closedLoopField_sd_apply]
         linarith [Real.neg_one_lt_tanh (sdPreTanh (r s) i)])
@@ -703,7 +703,7 @@ private lemma sdKA_trapping_and_interior {r₀ : EuclideanSpace ℝ (Fin 7)} (hr
         dsimp [gA] at heq; linarith
       have hpos := (sd_blockA_estimates (hs_all s hs)).1 heq'
       linarith)
-  refine ⟨fun t ht ↦ ⟨fun i ↦ (hcube_step i).1 t ht, hs_all t ht, hB_step.1 t ht,
+  refine ⟨fun t ht ↦ ⟨mem_unitCube.mpr fun i ↦ (hcube_step i).1 t ht, hs_all t ht, hB_step.1 t ht,
       by have h := hA_lo.1 t ht; dsimp [gA] at h; linarith, hA_hi.1 t ht⟩, ?_⟩
   let Uopen : Set (EuclideanSpace ℝ (Fin 7)) :=
     openUnitCube 7 ∩ {x | |x 6 - sdBistableRoot| < sdDeltaS} ∩
@@ -724,7 +724,7 @@ private lemma sdKA_trapping_and_interior {r₀ : EuclideanSpace ℝ (Fin 7)} (hr
     ⟨openUnitCube_subset_unitCube hx1, le_of_lt hx2, le_of_lt hx3, le_of_lt hx4, le_of_lt hx5⟩
   have hAlo1 : (19 / 200 : ℝ) ^ 2 < sdXA (r 1) ^ 2 + sdYA (r 1) ^ 2 := by
     have h := hA_lo.2 1 zero_lt_one; dsimp [gA] at h; linarith
-  have hmem1 : r 1 ∈ Uopen := ⟨⟨⟨⟨fun i ↦ (hcube_step i).2 1 zero_lt_one,
+  have hmem1 : r 1 ∈ Uopen := ⟨⟨⟨⟨mem_openUnitCube.mpr fun i ↦ (hcube_step i).2 1 zero_lt_one,
       hs_strict 1 zero_lt_one⟩, hB_step.2 1 zero_lt_one⟩, hAlo1⟩,
       hA_hi.2 1 zero_lt_one⟩
   exact mem_interior.mpr ⟨Uopen, hU_sub, hU_open, hmem1⟩
@@ -817,7 +817,7 @@ private lemma signedAngularMomentum2D_pos_of_mem_sdKA {r : EuclideanSpace ℝ (F
     have hXB_v : |sdXB (sdField r)| ≤ 11 / 2000 :=
       (sq_le_sq₀ (abs_nonneg _) (by norm_num)).mp
         (by rw [sq_abs]; nlinarith [sq_nonneg (sdYB (sdField r))])
-    have hr6_abs : |r 6| ≤ 1 := hr_cube 6
+    have hr6_abs : |r 6| ≤ 1 := mem_unitCube.mp hr_cube 6
     have hden_pos : 0 < 4 * sdBistableRoot ^ 2 := by positivity
     have hq_v : |r 6 * sdField r 6 / (4 * sdBistableRoot ^ 2)| ≤ 1 / 1000 := by
       rw [abs_div, abs_mul, abs_of_pos hden_pos, div_le_iff₀ hden_pos]
@@ -1181,7 +1181,8 @@ theorem witness_seeingDoubleSolution :
         rw [← sq_abs (50 * R - 5)]; exact pow_le_pow_left₀ (abs_nonneg _) habs 2
       exact ⟨q, hq_mem,
         (dist_triangle (psiHat sdWout r) (vec2 (50 * sdXA r) (50 * sdYA r)) q).trans (by linarith)⟩
-    · rintro _ ⟨α, rfl⟩
+    · rw [orbitCA_def, orbitC_def]
+      rintro _ ⟨α, rfl⟩
       obtain ⟨r₀, hr₀_SA⟩ := hSA_attr.nonempty
       have hinv : ∀ t ≥ 0, sdFlow t r₀ ∈ sdKA := fun t ht ↦
         hSA_sub_KA (hSA_attr.isInvariant t hr₀_SA)
@@ -1206,9 +1207,10 @@ theorem witness_seeingDoubleSolution :
         (vec2 (50 * sdXA (sdFlow t r₀)) (50 * sdYA (sdFlow t r₀)))
         (seeingDoubleInput 5 5 0 0 α)).trans (by linarith)
   have hrecA : IsAttractorReconstruction rcDecayRate 32 sdM sdWin sdWout (orbitCA 0) SA
-      sdInitA (1 / 2) :=
-    ⟨hSA_attr, hSA_cube, hKA_basin sdInitA_mem_sdKA, orbitCA_nonempty 0,
-      isBounded_orbitC 5 5 0 0, hdist_SA⟩
+      sdInitA (1 / 2) := by
+    rw [isAttractorReconstruction_iff]
+    exact ⟨hSA_attr, hSA_cube, hKA_basin sdInitA_mem_sdKA, orbitCA_nonempty 0,
+      by rw [orbitCA_def]; exact isBounded_orbitC 5 5 0 0, hdist_SA⟩
   let SB : Set (EuclideanSpace ℝ (Fin 7)) := sdTau '' SA
   let rInitB : EuclideanSpace ℝ (Fin 7) := sdTau sdInitA
   have hSB_cube : SB ⊆ unitCube 7 := by
@@ -1259,9 +1261,10 @@ theorem witness_seeingDoubleSolution :
     rw [himg_SB, ← sdReflectY_image_orbitCA_zero, Metric.hausdorffDist_image isometry_sdReflectY]
     exact hdist_SA
   have hrecB : IsAttractorReconstruction rcDecayRate 32 sdM sdWin sdWout (orbitCB 0) SB
-      rInitB (1 / 2) :=
-    ⟨hSB_attr, hSB_cube, hKB_basin ⟨sdInitA, sdInitA_mem_sdKA, rfl⟩, orbitCB_nonempty 0,
-      isBounded_orbitC (-5) 5 (-0) 0, hdist_SB⟩
+      rInitB (1 / 2) := by
+    rw [isAttractorReconstruction_iff]
+    exact ⟨hSB_attr, hSB_cube, hKB_basin ⟨sdInitA, sdInitA_mem_sdKA, rfl⟩, orbitCB_nonempty 0,
+      by rw [orbitCB_def]; exact isBounded_orbitC (-5) 5 (-0) 0, hdist_SB⟩
   have hround : maxRelRoundness 5 (centerVec 0 0) (psiHat sdWout '' SA)
       (centerVec (-0) 0) (psiHat sdWout '' SB) < roundnessThreshold :=
     maxRelRoundness_lt_roundnessThreshold_of_hausdorffDist_lt hSA_attr.nonempty hrecA.isBounded_proj
@@ -1279,8 +1282,9 @@ theorem witness_seeingDoubleSolution :
     simp only [sdReflectY_def, vec2_zero, vec2_one, sub_zero] at hpos ⊢
     linarith
   have hSD : IsSeeingDoubleSolution rcDecayRate 32 sdM sdWin sdWout 0 SA SB sdInitA rInitB
-      (1 / 2) :=
-    ⟨rcDecayRate_pos, hdisj, hrecA, hrecB, hround, hangA, hangB⟩
+      (1 / 2) := by
+    rw [isSeeingDoubleSolution_def]
+    exact ⟨rcDecayRate_pos, hdisj, hrecA, hrecB, hround, hangA, hangB⟩
   exact ⟨sdM, sdWin, sdWout, SA, SB, sdInitA, rInitB, sdM_ne_zero, realSpectralRadius_sdM_pos,
     readoutSquare_sdWout_ne_zero, sdWin_row_spec, hSD, hSD.to_isMultifunctionalRC,
     hSD.not_hasGlobalESP⟩

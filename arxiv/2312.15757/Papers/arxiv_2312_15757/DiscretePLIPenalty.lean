@@ -48,7 +48,7 @@ exact maximizer `Γ_k^* = (μ ln 2)⁻¹ F_k⁻¹`, and satisfy the exact stream
 matrices are column-masked (`W_k T_k = W_k`, `frobenius_sq_sub_eq_streamwise_of_masked`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -63,6 +63,7 @@ section PenaltyReformulation
 
 /-- Exact quadratic penalty objective of problem `(P3.1)` in Eq. `(32a)`:
 `wmmseObjective - (β μ / (2ϱ)) ∑_{k=1}^K ‖Wbar_k T_k - P W_k‖_F^2`. -/
+@[nolint defsWithUnderscore]
 def pliExactPenaltyObj {K mr mt Ts : ℕ} (H : Fin K → Matrix (Fin mr) (Fin mt) ℂ)
     (Wbar : Fin K → Matrix (Fin mt) (Fin mr) ℂ)
     (Γ Z : Fin K → Matrix (Fin mr) (Fin mr) ℂ)
@@ -82,7 +83,7 @@ theorem pliExactPenaltyObj_def {K mr mt Ts : ℕ} (H : Fin K → Matrix (Fin mr)
     (σSq μ β pRF pA ϱ : ℝ) :
     pliExactPenaltyObj H Wbar Γ Z sel P W σSq μ β pRF pA ϱ =
       wmmseObjective H Wbar Γ Z sel σSq μ β pRF pA -
-        β * μ / (2 * ϱ) * ∑ k : Fin K, ‖Wbar k * binaryDiagMatrix (sel k) - P * W k‖ ^ 2 := rfl
+        β * μ / (2 * ϱ) * ∑ k : Fin K, ‖Wbar k * binaryDiagMatrix (sel k) - P * W k‖ ^ 2 := by rfl
 
 private lemma mul_binaryDiagMatrix_entry_pen {mt mr : ℕ} (W : Matrix (Fin mt) (Fin mr) ℂ)
     (sel : Fin mr → Fin 2) (m : Fin mt) (j : Fin mr) :
@@ -123,6 +124,7 @@ theorem frobenius_sq_sub_eq_streamwise_of_masked {mt mr Ts : ℕ}
 
 /-- Streamwise penalty surrogate objective of problem `(P3.2)` in Eq. `(34a)`:
 `wmmseObjective - (β μ / (2ϱ)) ∑_{k=1}^K ∑_{j=1}^{M_r} T_k^{[j,j]} ‖w̄_{j,k} - P w_{j,k}‖^2`. -/
+@[nolint defsWithUnderscore]
 def pliSurrogateObj {K mr mt Ts : ℕ} (H : Fin K → Matrix (Fin mr) (Fin mt) ℂ)
     (Wbar : Fin K → Matrix (Fin mt) (Fin mr) ℂ)
     (Γ Z : Fin K → Matrix (Fin mr) (Fin mr) ℂ)
@@ -146,7 +148,7 @@ theorem pliSurrogateObj_def {K mr mt Ts : ℕ} (H : Fin K → Matrix (Fin mr) (F
       wmmseObjective H Wbar Γ Z sel σSq μ β pRF pA -
         β * μ / (2 * ϱ) *
           ∑ k : Fin K, ∑ j : Fin mr, ((sel k j : ℕ) : ℝ) *
-            (∑ m : Fin mt, ‖Wbar k m j - (P * W k) m j‖ ^ 2) := rfl
+            (∑ m : Fin mt, ‖Wbar k m j - (P * W k) m j‖ ^ 2) := by rfl
 
 /-- When every baseband matrix satisfies `W_k T_k = W_k`, the surrogate objective `(P3.2)` equals
 the exact penalty objective `(P3.1)` identically. -/

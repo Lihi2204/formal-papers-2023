@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matilde Lalin, Anwesh Ray, "On the
-   distribution of eigenvalues in families of Cayley graphs", arXiv:2303.11822,
+   distribution of eigenvalues in families of Cayley graphs", arXiv:2303.11822v2,
    https://arxiv.org/abs/2303.11822, DOI: https://doi.org/10.1007/s40879-024-00763-z. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -54,7 +54,7 @@ its display) via a measure pushforward bridge
 theorem in `ℝ≥0∞`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped BigOperators ENNReal Topology
@@ -66,7 +66,7 @@ namespace Papers.arxiv_2303_11822
 section HalfBox
 
 /-- The half-open `k`-dimensional box `B_k = [0, 1 / 2)^k ⊂ ℝ^k`. -/
-noncomputable def halfBox (k : ℕ) : Set (Fin k → ℝ) :=
+@[expose, nolint defsWithUnderscore] noncomputable def halfBox (k : ℕ) : Set (Fin k → ℝ) :=
   Set.univ.pi fun _ ↦ Set.Ico (0 : ℝ) (1 / 2)
 
 /-- Definitional unfolding of `halfBox`. -/
@@ -94,6 +94,7 @@ theorem volume_real_halfBox (k : ℕ) : volume.real (halfBox k) = (2 : ℝ)⁻¹
   norm_num
 
 /-- The cosine-sum subset `B_k(I) = {x ∈ B_k | ∑ i, cos(2π x i) ∈ I}`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def halfBoxInterval (k : ℕ) (I : Set ℝ) : Set (Fin k → ℝ) :=
   {x ∈ halfBox k | (∑ i : Fin k, Real.cos (2 * Real.pi * x i)) ∈ I}
 
@@ -174,7 +175,7 @@ private lemma deltaENN_eq_zero_of_notMem_Ioc {u : ℝ} (hu : u ∉ Set.Ioc (-1 :
 
 /-- Extended-nonnegative `k`-fold convolution `δ^(k)(u)` integrated over `[-1, 1]^(k - 1)`
 (`0` when `k = 0`). -/
-noncomputable def deltaConvENN (k : ℕ) (u : ℝ) : ℝ≥0∞ :=
+@[expose, nolint defsWithUnderscore] noncomputable def deltaConvENN (k : ℕ) (u : ℝ) : ℝ≥0∞ :=
   if k = 0 then 0
   else
     ∫⁻ v : Fin (k - 1) → ℝ,
@@ -197,7 +198,7 @@ lemma deltaConvENN_def (k : ℕ) (u : ℝ) :
           ∂(Measure.pi fun _ : Fin (k - 1) ↦ volume.restrict (Set.Icc (-1 : ℝ) 1)) := rfl
 
 /-- Real-valued `k`-fold convolution density `δ^(k)(u)` (`(deltaConvENN k u).toReal`). -/
-noncomputable def deltaConv (k : ℕ) (u : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def deltaConv (k : ℕ) (u : ℝ) : ℝ :=
   (deltaConvENN k u).toReal
 
 /-- Definitional unfolding of `deltaConv`. -/
@@ -294,16 +295,8 @@ theorem deltaConv_eq_integral (k : ℕ) (hk : 1 ≤ k) (u : ℝ) :
   have hdelta_eq : deltaConvENN k u = ∫⁻ v, ENNReal.ofReal (g v) ∂μ := by
     simp only [deltaConvENN_def, show k ≠ 0 by omega, ↓reduceIte]
     exact lintegral_congr fun v ↦ (hofReal v).symm
-  rw [deltaConv_def, hdelta_eq]
-  by_cases htop : (∫⁻ v, ENNReal.ofReal (g v) ∂μ) = ⊤
-  · have hnot : ¬ Integrable g μ := by
-      intro hgi
-      have hfin : (∫⁻ v, ENNReal.ofReal (g v) ∂μ) < ⊤ :=
-        (hasFiniteIntegral_iff_ofReal (Eventually.of_forall hg_nonneg)).mp hgi.2
-      exact htop.not_lt hfin
-    rw [htop, ENNReal.toReal_top, integral_undef hnot]
-  · have hfin : (∫⁻ v, ENNReal.ofReal (g v) ∂μ) < ⊤ := lt_top_iff_ne_top.mpr htop
-    rw [← integral_eq_lintegral_of_nonneg_ae (Eventually.of_forall hg_nonneg)
+  rw [deltaConv_def, hdelta_eq,
+    ← integral_eq_lintegral_of_nonneg_ae (Eventually.of_forall hg_nonneg)
       hg_meas.aestronglyMeasurable]
 
 end ArcsineDensity

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted from: Clinton T. Conley, Jan Grebík, and Oleg Pikhurko,
-   "Local version of Vizing's theorem for multi-graphs", arXiv:2306.04173v1,
+   "Local version of Vizing's theorem for multi-graphs", arXiv:2306.04173v2,
    https://arxiv.org/abs/2306.04173 (J. Graph Theory, https://doi.org/10.1002/jgt.23155).
    Copyright (c) 2023-2024 Clinton T. Conley, Jan Grebík, and Oleg Pikhurko,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/,
@@ -24,7 +24,7 @@ import Mathlib.Topology.Instances.Discrete
 Concrete instantiations of the main theorems and
 unconditional non-degenerate joint-hypothesis witnesses for every local predicate and theorem
 (`lm:GoodShift`, `th:FanEq`, `cl:Delta`) in Clinton T. Conley, Jan Grebík, and Oleg Pikhurko,
-*"Local version of Vizing's theorem for multi-graphs"* (`arXiv:2306.04173v1`), strictly isolated
+*"Local version of Vizing's theorem for multi-graphs"* (`arXiv:2306.04173v2`), strictly isolated
 in `namespace Papers.arxiv_2306_04173`.
 
 ## Main declarations

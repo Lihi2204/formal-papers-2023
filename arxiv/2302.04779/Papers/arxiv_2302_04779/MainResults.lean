@@ -71,15 +71,15 @@ operator extensions of Korovkin's theorems* (`arXiv:2302.04779v1`):
 
 ## Formalization Notes
 
-1. Qualitative Theorem 1 (`\label{thm1}`, `forall_tendsto_norm_sub_zero_iff_testSet`) holds
+1. Qualitative Theorem 1 (`forall_tendsto_norm_sub_zero_iff_testSet`) holds
    unconditionally for every compact subset $K \subseteq \mathbb{R}_+^N$ without `Convex ℝ K` via
    uniform continuity on compact `K` (`norm_apply_mul_one_sub_le_of_quad_bound`), whereas the
    quantitative deduction in Remark 1 (`tendsto_of_testSet_of_convex`) uses Theorem 2 and thus
    requires `Convex ℝ K` and `[Nonempty X]`.
-2. In Remark 1 (`\label{rem1}`, lines 518–526), $\Delta$ is written with
+2. In Remark 1 (lines 518–526), $\Delta$ is written with
    $(\sum_{k=1}^N A(-\mathrm{pr}_k))^2$ and line 525 omits the square in
    $T_n(\sum_{k=1}^N \mathrm{pr}_k^2)$; the algebraic identity requires the sum of squares
-   $\sum_{k=1}^N (A(-\mathrm{pr}_k))^2$ matching `\eqref{hypA}` in Theorem 1, as formalized in
+   $\sum_{k=1}^N (A(-\mathrm{pr}_k))^2$ matching Eq. (1.2) in Theorem 1, as formalized in
    `korovkinQuadExpr_eq_decomp`.
 -/
 
@@ -385,6 +385,7 @@ section Corollary1
 /-- Univariate Korovkin modulus scale
 $\|T(e_2) A(1) - 2 T(-e_1) A(-e_1) + T(1) A(e_2)\|^{1/2}$ attached to operators
 $T, A : C([0, 1], \mathbb{R}) \to C([0, 1], \mathbb{R})$, where $e_k(t) = t^k$. -/
+@[nolint defsWithUnderscore]
 noncomputable def korovkinModulusScaleIcc01 (T A : C(I, ℝ) → C(I, ℝ)) : ℝ :=
   ‖T (unitIntervalMonomial 2) * A 1 -
       (2 : ℝ) • (T (-unitIntervalMonomial 1) * A (-unitIntervalMonomial 1)) +

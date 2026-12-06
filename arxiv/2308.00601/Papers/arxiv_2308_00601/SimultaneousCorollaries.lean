@@ -27,7 +27,9 @@ sense of Williamson's Theorem"* (`arXiv:2308.00601`, 2023-07-05):
 * Positive semidefinite simultaneous Williamson diagonalization (`simul2`, with counterexample
   on nested-prefix indexing and repaired statement, plus symplectic-kernel property).
 * Non-simultaneous Jordanizability of a Jordan block `J_n` and `J_n^2` (`n ≥ 3`).
-* Orthosymplectic Williamson diagonalization iff `[J, M] = 0` (Corollary `3.4`).
+* Orthosymplectic Williamson diagonalization iff `[J, M] = 0` (Corollary `3.4`:
+  `orthosymplectic_williamson_iff_commute_symplecticJ` and
+  `orthosymplectic_williamson_symplecticEigenvalues_iff`).
 * Commutator preservation `[J A^s, J B^s] = 0` for commuting positive definite `A, B` with
   `[J A, J B] = 0`.
 * Simultaneous Williamson diagonalization of weighted matrix geometric means `A #_t B`.

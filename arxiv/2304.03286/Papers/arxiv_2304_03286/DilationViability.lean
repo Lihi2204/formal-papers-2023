@@ -13,11 +13,11 @@ module
 -/
 
 public import PaperLib.Analysis.SpecialFunctions.IncompleteEllipticIntegral
-public import Papers.arxiv_2304_03286.Model
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 public import Mathlib.Analysis.Real.Sqrt
+import Papers.arxiv_2304_03286.Model
 import Mathlib.Analysis.Asymptotics.Lemmas
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
@@ -26,9 +26,9 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Geometric Dilation and the Viability Plateau Lower Bound
 
-This module formalizes the geometric mistargeting analysis of Appendix C (Equations (17)--(18),
-and Figure 6) and the resulting expected dilation, asymptotic regimes, and viability plateau lower
-bound of Section III (Equations (6)--(9)) of
+This module formalizes the geometric mistargeting analysis of Appendix D (Equations (19)--(21),
+and Figure 7) and the resulting expected dilation, asymptotic regimes, and viability plateau lower
+bound of Section III (Equations (6)--(10)) of
 *Semantic Information in a model of Resource Gathering Agents* (`arXiv:2304.03286v2`).
 
 ## Main declarations
@@ -37,17 +37,17 @@ bound of Section III (Equations (6)--(9)) of
   `Papers.arxiv_2304_03286.scrambledTravelDist_spec`: path length
   $y \cos \theta - \sqrt{r^2 - y^2 \sin^2 \theta}$ to first enter the collection disk of radius $r$
   around a resource at distance $y > r$ under angular misalignment $\theta$, together with its
-  circle-intersection and minimality properties (Appendix C, Figure 6).
+  circle-intersection and minimality properties (Appendix D, Figure 7).
 * `Papers.arxiv_2304_03286.angularDilation`,
   `Papers.arxiv_2304_03286.scrambledTravelDist_eq_add_dilation`,
   `Papers.arxiv_2304_03286.angularDilation_nonneg`: angular dilation factor $\lambda(\theta)$
-  (Appendix C, Equation (17)).
+  (Appendix D, Equation (19)).
 * `Papers.arxiv_2304_03286.expectedDilationByNoise`,
   `Papers.arxiv_2304_03286.expectedDilation`,
   `Papers.arxiv_2304_03286.expectedDilationByNoise_eq_intervalAverage`,
   `Papers.arxiv_2304_03286.expectedDilation_eq_expectedDilationByNoise`: expected dilation
   averaged uniformly over $[-\pi\eta, \pi\eta]$ expressed via Legendre's incomplete elliptic
-  integral of the second kind (Appendix C, Equation (18); Section III, Equation (6)).
+  integral of the second kind (Appendix D, Equation (21); Section III, Equation (6)).
 * `Papers.arxiv_2304_03286.expectedDilationByNoise_nonneg`,
   `Papers.arxiv_2304_03286.expectedDilationByNoise_mono_y`,
   `Papers.arxiv_2304_03286.maxDilation`: nonnegativity, monotonicity in resource distance
@@ -60,14 +60,14 @@ bound of Section III (Equations (6)--(9)) of
   `Papers.arxiv_2304_03286.viabilityLowerBoundRHS`,
   `Papers.arxiv_2304_03286.one_sub_maxDilation_eq_viabilityLowerBoundRHS`,
   `Papers.arxiv_2304_03286.viabilityLowerBoundRHS_le_rescaledViabilityRatio`: rescaled viability
-  ratio $(1 + \lambda^{\max})^{-1}$ and its explicit lower bound above the semantic threshold
-  (Section III, Equation (9)).
+  ratio $(1 + \lambda^{\max})^{-1}$ (Equation (9)) and its explicit lower bound above the semantic
+  threshold (Section III, Equation (10)).
 
 ## Source correspondence
 
-* `main.tex` (Section III and Appendix C):
-  - Appendix C, Figure 6: `scrambledTravelDist`, `scrambledTravelDist_spec`.
-  - Appendix C, Equations (17)--(18): `angularDilation`,
+* `main.tex` (Section III and Appendix D):
+  - Appendix D, Figure 7: `scrambledTravelDist`, `scrambledTravelDist_spec`.
+  - Appendix D, Equations (19)--(21): `angularDilation`,
     `scrambledTravelDist_eq_add_dilation`, `angularDilation_nonneg`,
     `expectedDilationByNoise`, `expectedDilationByNoise_eq_intervalAverage`.
   - Section III, Equation (6): `expectedDilation`,
@@ -76,7 +76,7 @@ bound of Section III (Equations (6)--(9)) of
   - Section III, Equations (7)--(8):
     `expectedDilationByNoise_small_noise_asymptotics`,
     `expectedDilation_near_collection_asymptotics`.
-  - Section III, Equation (9):
+  - Section III, Equations (9)--(10):
     `rescaledViabilityRatio`, `viabilityLowerBoundRHS`,
     `one_sub_maxDilation_eq_viabilityLowerBoundRHS`,
     `viabilityLowerBoundRHS_le_rescaledViabilityRatio`.
@@ -93,7 +93,7 @@ namespace Papers.arxiv_2304_03286
 
 /-- Distance traveled by a mistargeted agent along its heading ray to first reach the collection
 radius `r` of a resource at distance `y` and misalignment angle `θ`
-(Appendix C, Figure 6). -/
+(Appendix D, Figure 7). -/
 def scrambledTravelDist (y r θ : ℝ) : ℝ :=
   y * Real.cos θ - Real.sqrt (r ^ 2 - y ^ 2 * Real.sin θ ^ 2)
 
@@ -114,7 +114,7 @@ private lemma sin_sq_bound_of_mul_abs_sin_le {y r θ : ℝ} (hy : 0 ≤ y) (hr :
     y ^ 2 * Real.sin θ ^ 2 = (y * |Real.sin θ|) ^ 2 := by rw [mul_pow, sq_abs]
     _ ≤ r ^ 2 := h1
 
-/-- Geometric characterization of `scrambledTravelDist y r θ` (Appendix C, Figure 6):
+/-- Geometric characterization of `scrambledTravelDist y r θ` (Appendix D, Figure 7):
 for `0 < r < y`, `|θ| ≤ π / 2`, and `y * |sin θ| ≤ r`, `t = scrambledTravelDist y r θ` is
 nonnegative, lies on the collection circle `(y sin θ)² + (y cos θ - t)² = r²`, and is minimal
 among all `t' ≥ 0` on that circle. -/
@@ -162,7 +162,7 @@ theorem scrambledTravelDist_spec {y r θ : ℝ} (hr : 0 < r) (hry : r < y)
     linarith
 
 /-- Angular dilation factor `λ(θ)` measuring the fractional extra travel distance incurred by
-angular misalignment `θ` (Appendix C, Equation (17)). -/
+angular misalignment `θ` (Appendix D, Equation (19)). -/
 def angularDilation (y r θ : ℝ) : ℝ :=
   r / y - 1 + Real.cos θ - Real.sqrt ((r / y) ^ 2 - Real.sin θ ^ 2)
 
@@ -173,7 +173,7 @@ theorem angularDilation_def (y r θ : ℝ) :
   rfl
 
 /-- Decomposition of the mistargeted travel distance into the unscrambled distance `y - r` plus
-the dilated increment `angularDilation y r θ * y` (Appendix C, Equation (17)). -/
+the dilated increment `angularDilation y r θ * y` (Appendix D, Equation (19)). -/
 theorem scrambledTravelDist_eq_add_dilation {y r θ : ℝ} (hy : 0 < y) :
     scrambledTravelDist y r θ = (y - r) + angularDilation y r θ * y := by
   rw [scrambledTravelDist, angularDilation]
@@ -250,7 +250,7 @@ theorem angularDilation_nonneg {y r θ : ℝ} (hr : 0 < r) (hry : r < y)
   exact nonneg_of_mul_nonneg_left hmul_nonneg hy
 
 /-- Expected angular dilation `𝔼_η[λ]` for noise strength `η` and resource distance `y`
-(Appendix C, Equation (18)). -/
+(Appendix D, Equation (21)). -/
 def expectedDilationByNoise (y r η : ℝ) : ℝ :=
   r / y - 1 + Real.sin (Real.pi * η) / (Real.pi * η) -
     (r / y) * (Real.incompleteEllipticE (Real.pi * η) ((y / r) ^ 2) / (Real.pi * η))
@@ -291,7 +291,7 @@ private lemma abs_sin_le_div_of_abs_le_arcsin {r y θ : ℝ} (hr : 0 < r) (hry :
 
 /-- Uniform angular average of `angularDilation y r θ` over `[-π η, π η]` equals
 `expectedDilationByNoise y r η` in the sub-critical regime `0 < η ≤ arcsin(r / y) / π`
-(Appendix C, Equations (17)--(18)). -/
+(Appendix D, Equations (19)--(21)). -/
 theorem expectedDilationByNoise_eq_intervalAverage {y r η : ℝ} (hr : 0 < r) (hry : r < y)
     (hη0 : 0 < η) (hηc : η ≤ Real.arcsin (r / y) / Real.pi) :
     (2 * Real.pi * η)⁻¹ * ∫ θ in (-Real.pi * η)..(Real.pi * η), angularDilation y r θ =
@@ -381,7 +381,7 @@ theorem expectedDilationByNoise_eq_intervalAverage {y r η : ℝ} (hr : 0 < r) (
   field_simp [hφ_ne]
 
 /-- Equivalence between the transfer-entropy parameterization `expectedDilation y r T` (Eq. (6))
-and the noise-strength parameterization `expectedDilationByNoise y r (2 ^ (-T))` (Eq. (18)). -/
+and the noise-strength parameterization `expectedDilationByNoise y r (2 ^ (-T))` (Eq. (21)). -/
 theorem expectedDilation_eq_expectedDilationByNoise (y r T : ℝ) :
     expectedDilation y r T = expectedDilationByNoise y r ((2 : ℝ) ^ (-T)) := by
   rw [expectedDilation, expectedDilationByNoise]
@@ -695,19 +695,19 @@ theorem expectedDilation_near_collection_asymptotics {r T : ℝ} (hr : 0 < r) (h
   rw [heval0, sub_zero, smul_eq_mul]
   ring
 
-/-- Rescaled viability ratio `V(𝒯) / V_actual = (1 + λ^max)⁻¹` (Section III). -/
+/-- Rescaled viability ratio `V(𝒯) / V_actual = (1 + λ^max)⁻¹` (Section III, Equation (9)). -/
 def rescaledViabilityRatio (r R T : ℝ) : ℝ :=
   (1 + maxDilation r R T)⁻¹
 
 /-- Analytical lower bound expression on the rescaled viability plateau above the semantic
-threshold `𝒯^c` (Section III, Equation (9)). -/
+threshold `𝒯^c` (Section III, Equation (10)). -/
 def viabilityLowerBoundRHS (r R T Tc : ℝ) : ℝ :=
   2 - r / R + ((2 : ℝ) ^ (T - Tc) / Real.arcsin (r / R)) *
     ((r / R) * Real.incompleteEllipticE (Real.arcsin (r / R) / (2 : ℝ) ^ (T - Tc))
       ((R / r) ^ 2) - Real.sin (Real.arcsin (r / R) / (2 : ℝ) ^ (T - Tc)))
 
 /-- Exact algebraic identity `1 - λ^max = viabilityLowerBoundRHS r R T Tc` at the semantic
-threshold `Tc = log₂ π - log₂ arcsin(r / R)` (Section III, Equation (9)). -/
+threshold `Tc = log₂ π - log₂ arcsin(r / R)` (Section III, Equation (10)). -/
 theorem one_sub_maxDilation_eq_viabilityLowerBoundRHS {r R T Tc : ℝ} (hr : 0 < r) (hrR : r < R)
     (hTc : Tc = Real.logb 2 Real.pi - Real.logb 2 (Real.arcsin (r / R))) :
     1 - maxDilation r R T = viabilityLowerBoundRHS r R T Tc := by
@@ -743,7 +743,7 @@ theorem one_sub_maxDilation_eq_viabilityLowerBoundRHS {r R T Tc : ℝ} (hr : 0 <
 
 /-- Viability plateau lower bound `viabilityLowerBoundRHS r R T Tc ≤ (1 + λ^max)⁻¹` above the
 semantic threshold `Tc ≤ T` for `0 < r < R`
-(Section III, Equation (9)). -/
+(Section III, Equation (10)). -/
 theorem viabilityLowerBoundRHS_le_rescaledViabilityRatio {r R T Tc : ℝ} (hr : 0 < r) (hrR : r < R)
     (hTc : Tc = Real.logb 2 Real.pi - Real.logb 2 (Real.arcsin (r / R))) (hT : Tc ≤ T) :
     viabilityLowerBoundRHS r R T Tc ≤ rescaledViabilityRatio r R T := by

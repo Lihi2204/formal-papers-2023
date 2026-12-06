@@ -66,9 +66,9 @@ Muñoz (`arXiv:2305.15532v1`), built directly on `Mathlib` and `TauCeti` carrier
 
 * `KdV-KdV-Boundary-time-dep-delay.tex` (`arXiv:2305.15532v1`):
   * Uncontrolled energy $E_0$: Section 1.2 (`kineticEnergy`).
-  * Spaces $X_0$, $H$, $\mathcal{B}$, and total energy $E(t)$ (`\label{eq:En}`): Section 1.3
+  * Spaces $X_0$, $H$, $\mathcal{B}$, and total energy $E(t)$ (Eq. (1.8)): Section 1.3
     (`PairL2`, `PhaseSpace`, `BourgainSpace`, `totalEnergy`).
-  * Weighted inner product (`\label{inner}`): Section 2.1 (`delayInner`, `WeightedPhaseSpace`).
+  * Weighted inner product (Eq. (2.3)): Section 2.1 (`delayInner`, `WeightedPhaseSpace`).
 -/
 
 public section
@@ -1030,8 +1030,7 @@ def derivPart {L T : ℝ} (u : BourgainSpace L T) :
 
 /-- Definitional formula for `derivPart`. -/
 theorem derivPart_def {L T : ℝ} (u : BourgainSpace L T) :
-    u.derivPart = (pairH1DerivL L).compLpL 2 (volume.restrict (Ioo (0 : ℝ) T)) u.h1Part := by
-  rfl
+    u.derivPart = (pairH1DerivL L).compLpL 2 (volume.restrict (Ioo (0 : ℝ) T)) u.h1Part := by rfl
 
 /-- Extensionality for `BourgainSpace L T`: equality of `contPart` and `h1Part` suffices. -/
 @[ext]

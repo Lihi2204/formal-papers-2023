@@ -865,7 +865,7 @@ theorem counterexample_lem_cons_and_lb_exp_at_w_succ :
   set A_star := wccPolicy M 3 𝒩
   set E₀ : Set (PathSpace Bool) := {ω | ∀ j ∈ Finset.Icc 1 3, A_star.act j ω = 0}
   obtain ⟨hsupp, hA1c, _, _, _⟩ := counterexModel_assumptions
-  have hWin : WindowExploreSet 3 2 𝒩 := periodicExploreSet_isWindowExploreSet (by omega)
+  have hWin : WindowExploreSet 3 2 𝒩 := periodicExploreSet_isWindowExploreSet (by omega) (by omega)
   have hSamp : SamplingUpperOnly 3 2 𝒩 :=
     ⟨fun _ h ↦ by
       rw [show 𝒩 = periodicExploreSet 3 2 from rfl, periodicExploreSet_def] at h

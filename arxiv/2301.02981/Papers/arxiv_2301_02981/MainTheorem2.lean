@@ -84,8 +84,8 @@ for `arXiv:2301.02981v1` under standard Lean axioms:
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2301.02981v1`):
-- Section 1, Theorem 1.3 (`\label{thm:Main2}`, Equations `\eqref{equ:1-1}` and `\eqref{equ:1-2}`,
-  lines 149–153) and Section 3 proof of Theorem 1.3 (lines 371–397):
+- Section 1, Theorem 1.3 (Equations (1) and (2), lines 149–153) and Section 3 proof of
+  Theorem 1.3 (lines 371–397):
   `toughness_eq_gu_haemers_first_iff`, `realToughness_eq_gu_haemers_first_iff`,
   `realToughness_eq_gu_haemers_second_iff`, `toughness_eq_gu_haemers_second_iff`,
   `toughness_eq_gu_haemers_first_iff_second`, `toughness_eq_gu_haemers_bounds_iff`.
@@ -99,7 +99,7 @@ Corresponds to `main.tex` (`arXiv:2301.02981v1`):
 
 In `arXiv:2301.02981v1`, Section 1, Corollary 1.1 (lines 156–159), the upper bound
 $\mu_{n-1}^G \le \frac{\tau_G}{\tau_G + 1} \mu_1^G$ and its extremal characterization are derived
-from Equation `\eqref{equ:1-2}` ($\tau_G \ge \mu_{n-1}^G / (\mu_1^G - \mu_{n-1}^G)$), where finite
+from Equation (2) ($\tau_G \ge \mu_{n-1}^G / (\mu_1^G - \mu_{n-1}^G)$), where finite
 toughness ($G \not\cong K_n$, so $\mu_1^G > \mu_{n-1}^G$) is tacit; for non-complete connected
 graphs (`G ≠ ⊤`), `algebraicConnectivity_eq_realToughness_div_add_one_mul_maxLap_iff` establishes
 the exact stated characterization $G \cong H \vee (n - \delta) K_1$ with $1 \le \delta \le n - 2$.

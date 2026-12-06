@@ -68,13 +68,13 @@ is established in the companion linear-estimates module.
 ## Source correspondence
 
 * `KdV-KdV-Boundary-time-dep-delay.tex` (`arXiv:2305.15532v1`):
-  * Proposition 2.3 (`\label{pr:Diss}`, eq. (2.10) `\label{eq:EnDiss3}`, line 504):
+  * Proposition 2.3 (Eq. (2.10), line 504):
     `not_hasDerivWithinAt_totalEnergy_phiMatrix_of_const_delay`.
-  * Proposition 2.4 (`\label{pr:Kato}`, eq. (2.15) `\label{eq:Kato4}`, lines 584--588):
+  * Proposition 2.4 (Eq. (2.15), lines 584--588):
     `exists_classical_delay_norm_sq_gt_linear_observability`.
-  * Proposition 2.4 (`\label{pr:Kato}`, eq. (2.12) `\label{eq:Katotr0}`, lines 542--547):
+  * Proposition 2.4 (Eq. (2.12), lines 542--547):
     `exists_classical_trace_integral_gt_unweighted_norm_sq`.
-  * Proposition 2.4 (`\label{pr:Kato}`, eq. (2.11) `\label{eq:Kato1}`, lines 524--540):
+  * Proposition 2.4 (Eq. (2.11), lines 524--540):
     `exists_classical_unweighted_norm_sq_gt_initial`.
   * See `README.md` (`## Formalization Notes`) for details of the statement discrepancies.
 -/

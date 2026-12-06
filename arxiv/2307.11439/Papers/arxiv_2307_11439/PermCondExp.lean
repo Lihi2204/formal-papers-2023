@@ -37,9 +37,9 @@ asymptotic unitality and trace preservation, and the left/right action on tensor
 
 ## Source correspondence
 
-Formalizes Definition `\label{OVstructure}`, Lemma `\label{PrelimBasic1}`,
-Lemma `\label{PrelimBasic2}` (`\eqref{CE}`, `\eqref{EtoTrace}`), and the finite-$N$ part of
-Lemma `\label{MainLemma}` of `arXiv:2307.11439v1`.
+Formalizes Definition 2.2, Lemma 2.3,
+Lemma 2.5 (Eq. (2.2), Eq. (2.4)), and the finite-$N$ part of
+Lemma 2.16 of `arXiv:2307.11439v1`.
 
 ## Formalization Notes
 

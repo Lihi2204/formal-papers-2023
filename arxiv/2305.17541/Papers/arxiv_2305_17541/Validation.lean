@@ -34,22 +34,28 @@ Maximal Chain Cardinalities"* (`arXiv:2305.17541v1`):
   weights and bit-lengths, polynomial degrees, and entrywise coefficients.
 
 All theorems in this module hold under standard Lean axioms. See
-`Papers/arxiv-2305.17541/ValidationErrata.lean` for Section 7 erratum witnesses.
+`Papers/arxiv_2305_17541/ValidationErrata.lean` for Section 7 erratum witnesses.
 
 ## Main declarations
 
-- `Papers.«arxiv-2305.17541».instFintypeWalkWeight`,
-  `Papers.«arxiv-2305.17541».compressedWalkEquivMaximalChain`
-- `Papers.«arxiv-2305.17541».sum_Iic_compressedPolyAdjMatrix_pow_apply_coeff_eq_card`,
-  `Papers.«arxiv-2305.17541».sum_minimalElements_maximalElements_compressedPolyAdjMatrix_pow_coeff`
-- `Papers.«arxiv-2305.17541».validationPolyZero_apply_coeff_eq_card`,
-  `Papers.«arxiv-2305.17541».sum_minimalElements_maximalElements_validationPolyZero_coeff`,
-  `Papers.«arxiv-2305.17541».validationPolyZero_coeff_eq_zero_of_sup_le`,
-  `Papers.«arxiv-2305.17541».validationPolyZero_natDegree_lt_sup`
-- `Papers.«arxiv-2305.17541».validationPoly_apply_coeff_eq_card_of_pos`,
-  `Papers.«arxiv-2305.17541».sum_minimalElements_maximalElements_validationPoly_coeff_of_pos`,
-  `Papers.«arxiv-2305.17541».sum_minimalElements_maximalElements_validationPoly_coeff_of_one_notMem`
-- `Papers.«arxiv-2305.17541».compressedValidationCertificate_bounds`
+- `Papers.arxiv_2305_17541.instFintypeWalkWeight`,
+  `Papers.arxiv_2305_17541.compressedWalkEquivMaximalChain`
+- `Papers.arxiv_2305_17541.sum_Iic_compressedPolyAdjMatrix_pow_apply_coeff_eq_card`,
+  `Papers.arxiv_2305_17541.sum_minimalElements_maximalElements_compressedPolyAdjMatrix_pow_coeff`
+- `Papers.arxiv_2305_17541.validationPolyZero_apply_coeff_eq_card`,
+  `Papers.arxiv_2305_17541.sum_minimalElements_maximalElements_validationPolyZero_coeff`,
+  `Papers.arxiv_2305_17541.validationPolyZero_coeff_eq_zero_of_sup_le`,
+  `Papers.arxiv_2305_17541.validationPolyZero_natDegree_lt_sup`
+- `Papers.arxiv_2305_17541.validationPoly_apply_coeff_eq_card_of_pos`,
+  `Papers.arxiv_2305_17541.sum_minimalElements_maximalElements_validationPoly_coeff_of_pos`,
+  `Papers.arxiv_2305_17541.sum_minimalElements_maximalElements_validationPoly_coeff_of_one_notMem`
+- `Papers.arxiv_2305_17541.compressedValidationCertificate_bounds`,
+  `Papers.arxiv_2305_17541.compressedPolyAdjMatrix_pow_apply_eval_one_le`,
+  `Papers.arxiv_2305_17541.compressedPolyAdjMatrix_pow_apply_support_card_le`,
+  `Papers.arxiv_2305_17541.compressedPolyAdjMatrix_pow_apply_coeff_le`,
+  `Papers.arxiv_2305_17541.validationPolyZero_apply_eval_one_le`,
+  `Papers.arxiv_2305_17541.validationPolyZero_apply_support_card_le`,
+  `Papers.arxiv_2305_17541.compressedValidationCertificate_sparse_bounds`
 
 ## Source correspondence
 
@@ -67,6 +73,7 @@ section ValidationPolynomial
 
 /-- Fintype instance on fixed-weight directed walks in `compressedStepDigraph M`, obtained via
 the walk-length bound `p.length ≤ walkWeight M p`. -/
+@[nolint defsWithUnderscore]
 noncomputable instance instFintypeWalkWeight {P : Type*} [PartialOrder P] [Fintype P]
     (M : Finset P) (u v : CompressedVertex M) (l : ℕ) :
     Fintype
@@ -117,6 +124,7 @@ private lemma arrowWalk_exists_cons_of_vertices_length_ge_two {V : Type*} {D : D
 any `M ∈ maximalChains P`, and any `l : ℕ`, sending a minimal-to-maximal walk `p` in
 `compressedStepDigraph M` of weight `l` to `walkToChain M p` defines a bijection onto the
 maximal chains of `P` having cardinality `l + 1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def compressedWalkEquivMaximalChain {P : Type*} [PartialOrder P] [Fintype P]
     {M : Finset P} (hM : M ∈ maximalChains P) (l : ℕ) :
     (Σ (u : minimalElements (CompressedVertex M)) (v : maximalElements (CompressedVertex M)),
@@ -748,6 +756,281 @@ theorem compressedValidationCertificate_bounds {P : Type*}
     have hcnt : Multiset.count (l + 1) S ≤ S.card := Multiset.count_le_card (l + 1) S
     dsimp only [L₀] at hle_sum hsum_eq
     omega
+
+/-! ### Sparse-Support Bounds on Intermediate Matrix Powers `A ^ k` and `L₀` -/
+
+private def arrowWalkAppend {V : Type*} {D : Digraph V} {u v : V}
+    (p : TauCeti.ArrowWalk D.AdjHom u v) :
+    ∀ {w : V}, TauCeti.ArrowWalk D.AdjHom v w → TauCeti.ArrowWalk D.AdjHom u w
+  | _, .nil _ => p
+  | _, .cons q e => (arrowWalkAppend p q).cons e
+
+private lemma arrowWalk_vertices_ne_nil {V : Type*} {D : Digraph V} {u v : V}
+    (q : TauCeti.ArrowWalk D.AdjHom u v) : q.vertices ≠ [] := by
+  cases q <;> simp
+
+private lemma arrowWalk_vertices_head? {V : Type*} {D : Digraph V} {u v : V}
+    (q : TauCeti.ArrowWalk D.AdjHom u v) : q.vertices.head? = some u := by
+  let _ : Quiver V := ⟨D.AdjHom⟩
+  induction q with
+  | nil => simp
+  | cons q e ih =>
+    rw [TauCeti.ArrowWalk.vertices_cons, List.concat_eq_append,
+      List.head?_append_of_ne_nil _ (arrowWalk_vertices_ne_nil q), ih]
+
+private lemma arrowWalkAppend_vertices {V : Type*} {D : Digraph V} {u v w : V}
+    (p : TauCeti.ArrowWalk D.AdjHom u v) (q : TauCeti.ArrowWalk D.AdjHom v w) :
+    (arrowWalkAppend p q).vertices = p.vertices ++ q.vertices.tail := by
+  let _ : Quiver V := ⟨D.AdjHom⟩
+  induction q with
+  | nil => simp [arrowWalkAppend]
+  | cons q e ih =>
+    simp only [arrowWalkAppend, TauCeti.ArrowWalk.vertices_cons, ih, List.concat_eq_append]
+    rw [List.tail_append_of_ne_nil (arrowWalk_vertices_ne_nil q), List.append_assoc]
+
+private lemma arrowWalkAppend_injective_mid {V : Type*} {D : Digraph V} {u₀ u v v₀ : V}
+    (p₁ : TauCeti.ArrowWalk D.AdjHom u₀ u) (p₂ : TauCeti.ArrowWalk D.AdjHom v v₀) :
+    Function.Injective (fun q : TauCeti.ArrowWalk D.AdjHom u v ↦
+      arrowWalkAppend (arrowWalkAppend p₁ q) p₂) := by
+  intro q₁ q₂ h
+  apply TauCeti.ArrowWalk.vertices_injective
+  have hv := congrArg TauCeti.ArrowWalk.vertices h
+  simp only [arrowWalkAppend_vertices, List.append_assoc, List.append_cancel_right_eq,
+    List.append_cancel_left_eq] at hv
+  have hhd₁ : q₁.vertices.head? = some u := arrowWalk_vertices_head? q₁
+  have hhd₂ : q₂.vertices.head? = some u := arrowWalk_vertices_head? q₂
+  cases h₁ : q₁.vertices with
+  | nil => simp [h₁] at hhd₁
+  | cons x₁ xs₁ =>
+    cases h₂ : q₂.vertices with
+    | nil => simp [h₂] at hhd₂
+    | cons x₂ xs₂ =>
+      simp only [h₁, List.head?_cons, Option.some.injEq] at hhd₁
+      simp only [h₂, List.head?_cons, Option.some.injEq] at hhd₂
+      simp only [h₁, h₂, List.tail_cons] at hv
+      rw [hhd₁, hhd₂, hv]
+
+private lemma arrowWalk_split_of_mem_vertices {V : Type*} {D : Digraph V} {a : V} :
+    ∀ {b : V} (p : TauCeti.ArrowWalk D.AdjHom a b) {u : V}, u ∈ p.vertices →
+      Nonempty (TauCeti.ArrowWalk D.AdjHom a u) ∧ Nonempty (TauCeti.ArrowWalk D.AdjHom u b)
+  | _, .nil _, u, hu => by
+    simp only [TauCeti.ArrowWalk.vertices_nil, List.mem_singleton] at hu
+    subst hu
+    exact ⟨⟨.nil _⟩, ⟨.nil _⟩⟩
+  | _, .cons q e, u, hu => by
+    simp only [TauCeti.ArrowWalk.vertices_cons, List.concat_eq_append, List.mem_append,
+      List.mem_singleton] at hu
+    rcases hu with hq | rfl
+    · obtain ⟨⟨p₁⟩, ⟨p₂⟩⟩ := arrowWalk_split_of_mem_vertices q hq
+      exact ⟨⟨p₁⟩, ⟨p₂.cons e⟩⟩
+    · exact ⟨⟨q.cons e⟩, ⟨.nil _⟩⟩
+
+private lemma exists_walk_from_minimal_and_to_maximal {P : Type*} [PartialOrder P] [Fintype P]
+    {M : Finset P} (hM : M ∈ maximalChains P) (u : CompressedVertex M) :
+    ∃ (u₀ : minimalElements (CompressedVertex M)) (v₀ : maximalElements (CompressedVertex M)),
+      Nonempty (TauCeti.ArrowWalk (compressedStepDigraph M).AdjHom u₀.1 u) ∧
+      Nonempty (TauCeti.ArrowWalk (compressedStepDigraph M).AdjHom u v₀.1) := by
+  classical
+  have hchain : IsChain (· ≤ ·) (({u.1} : Finset P) : Set P) := by simp
+  obtain ⟨C, hC_max, hC_sub⟩ := exists_mem_maximalChains_subset hchain
+  have hCne : C.Nonempty := ⟨u.1, hC_sub (Finset.mem_singleton_self u.1)⟩
+  have hl : C.card - 1 + 1 = C.card := Nat.sub_add_cancel (Finset.card_pos.mpr hCne)
+  obtain ⟨⟨u₀, v₀, p, _⟩, hp⟩ :=
+    (compressedWalkEquivMaximalChain hM (C.card - 1)).surjective ⟨C, hC_max, hl.symm⟩
+  have hC_eq : walkToChain M p = C := congrArg Subtype.val hp
+  have hu_C : u.1 ∈ C := hC_sub (Finset.mem_singleton_self u.1)
+  have hu_inter :
+      u.1 ∈ (walkToChain M p : Set P) ∩
+        ((compressedSpine M ∪ (Finset.univ \ M) : Finset P) : Set P) := by
+    rw [hC_eq]; exact ⟨hu_C, u.2⟩
+  rw [(walkToChain_spec hM p).2.2.2.2] at hu_inter
+  obtain ⟨w, hw_mem, hwu⟩ := hu_inter
+  have hwu_eq : w = u := Subtype.ext hwu
+  subst hwu_eq
+  obtain ⟨hpre, hpost⟩ := arrowWalk_split_of_mem_vertices p hw_mem
+  exact ⟨u₀, v₀, hpre, hpost⟩
+
+private lemma walkToChain_min_max_injective {P : Type*} [PartialOrder P] [Fintype P]
+    {M : Finset P} (hM : M ∈ maximalChains P)
+    {u₀ : minimalElements (CompressedVertex M)} {v₀ : maximalElements (CompressedVertex M)} :
+    Function.Injective (fun p : TauCeti.ArrowWalk (compressedStepDigraph M).AdjHom u₀.1 v₀.1 ↦
+      walkToChain M p) := by
+  intro p₁ p₂ hC
+  dsimp only at hC
+  have hw_eq : walkWeight M p₁ = walkWeight M p₂ := by
+    have h1 := (walkToChain_spec hM p₁).2.2.2.1
+    have h2 := (walkToChain_spec hM p₂).2.2.2.1
+    rw [hC] at h1
+    omega
+  let l := walkWeight M p₁
+  let e := compressedWalkEquivMaximalChain hM l
+  have h₂ :
+      (⟨u₀, v₀, ⟨p₁, rfl⟩⟩ :
+          Σ (u : minimalElements (CompressedVertex M)) (v : maximalElements (CompressedVertex M)),
+            {p : TauCeti.ArrowWalk (compressedStepDigraph M).AdjHom u.1 v.1 //
+              walkWeight M p = l}) =
+        ⟨u₀, v₀, ⟨p₂, hw_eq.symm⟩⟩ :=
+    e.injective (Subtype.ext hC)
+  cases h₂
+  rfl
+
+private lemma finsetWalkLength_card_le_card_maximalChains {P : Type*} [PartialOrder P] [Fintype P]
+    {M : Finset P} (hM : M ∈ maximalChains P) (k : ℕ) (u v : CompressedVertex M) :
+    ((compressedStepDigraph M).finsetWalkLength k u v).card ≤ (maximalChains P).card := by
+  classical
+  obtain ⟨u₀, v₀, ⟨p_pre⟩, _⟩ := exists_walk_from_minimal_and_to_maximal hM u
+  obtain ⟨_, v₁, _, ⟨p_post⟩⟩ := exists_walk_from_minimal_and_to_maximal hM v
+  let φ : TauCeti.ArrowWalk (compressedStepDigraph M).AdjHom u v → Finset P :=
+    fun q ↦ walkToChain M (arrowWalkAppend (arrowWalkAppend p_pre q) p_post)
+  have hφ_inj : Function.Injective φ :=
+    (walkToChain_min_max_injective hM).comp (arrowWalkAppend_injective_mid p_pre p_post)
+  refine Finset.card_le_card_of_injOn φ (fun q _ ↦ ?_) (fun q₁ _ q₂ _ h ↦ hφ_inj h)
+  let e := compressedWalkEquivMaximalChain hM
+    (walkWeight M (arrowWalkAppend (arrowWalkAppend p_pre q) p_post))
+  exact (e ⟨u₀, v₁, ⟨_, rfl⟩⟩).2.1
+
+private lemma support_card_le_eval_one (f : Polynomial ℕ) : f.support.card ≤ f.eval 1 := by
+  rw [Polynomial.eval_eq_sum]
+  calc
+    f.support.card = ∑ _l ∈ f.support, 1 := by simp
+    _ ≤ ∑ l ∈ f.support, f.coeff l * 1 ^ l := by
+      refine Finset.sum_le_sum fun l hl ↦ ?_
+      rw [Polynomial.mem_support_iff] at hl
+      simp only [one_pow, mul_one]
+      exact Nat.pos_of_ne_zero hl
+    _ = f.sum fun e a ↦ a * 1 ^ e := rfl
+
+private lemma coeff_le_eval_one (f : Polynomial ℕ) (l : ℕ) : f.coeff l ≤ f.eval 1 := by
+  by_cases hl : l ∈ f.support
+  · rw [Polynomial.eval_eq_sum]
+    change f.coeff l ≤ ∑ j ∈ f.support, f.coeff j * 1 ^ j
+    simpa only [one_pow, mul_one] using
+      Finset.single_le_sum (f := fun j ↦ f.coeff j * 1 ^ j) (fun _ _ ↦ Nat.zero_le _) hl
+  · simp only [Polynomial.mem_support_iff, not_not] at hl
+    rw [hl]
+    exact Nat.zero_le _
+
+/-- For every entry `(u, v)` and every step `k : ℕ`, the walk-weight sum
+`((compressedPolyAdjMatrix M ^ k) u v).eval 1` is at most `S.card = (maxChainCardMultiset P).card`.
+-/
+theorem compressedPolyAdjMatrix_pow_apply_eval_one_le {P : Type*} [PartialOrder P] [Fintype P]
+    [DecidableEq P] {M : Finset P} (hM : M ∈ maximalChains P) (k : ℕ)
+    (u v : CompressedVertex M) :
+    ((compressedPolyAdjMatrix M ^ k) u v).eval 1 ≤ (maxChainCardMultiset P).card := by
+  rw [compressedPolyAdjMatrix_pow_apply_eq_sum, ← Polynomial.coe_evalRingHom, map_sum]
+  simp only [Polynomial.coe_evalRingHom, Polynomial.eval_monomial, one_pow, mul_one,
+    Finset.sum_const, smul_eq_mul, card_maxChainCardMultiset]
+  exact finsetWalkLength_card_le_card_maximalChains hM k u v
+
+/-- For every entry `(u, v)` and every step `k : ℕ`, the sparse support of `(A ^ k) u v` has
+cardinality at most `(maxChainCardMultiset P).card`. -/
+theorem compressedPolyAdjMatrix_pow_apply_support_card_le {P : Type*} [PartialOrder P]
+    [Fintype P] [DecidableEq P] {M : Finset P} (hM : M ∈ maximalChains P) (k : ℕ)
+    (u v : CompressedVertex M) :
+    ((compressedPolyAdjMatrix M ^ k) u v).support.card ≤ (maxChainCardMultiset P).card :=
+  (support_card_le_eval_one _).trans (compressedPolyAdjMatrix_pow_apply_eval_one_le hM k u v)
+
+/-- For every entry `(u, v)`, step `k : ℕ`, and degree `l : ℕ`,
+`((compressedPolyAdjMatrix M ^ k) u v).coeff l ≤ (maxChainCardMultiset P).card`. -/
+theorem compressedPolyAdjMatrix_pow_apply_coeff_le {P : Type*} [PartialOrder P] [Fintype P]
+    [DecidableEq P] {M : Finset P} (hM : M ∈ maximalChains P) (k l : ℕ)
+    (u v : CompressedVertex M) :
+    ((compressedPolyAdjMatrix M ^ k) u v).coeff l ≤ (maxChainCardMultiset P).card :=
+  (coeff_le_eval_one _ l).trans (compressedPolyAdjMatrix_pow_apply_eval_one_le hM k u v)
+
+/-- For every entry `(u, v)` of `L₀`, the total walk count `(L₀ u v).eval 1` is at most
+`(maxChainCardMultiset P).card`. -/
+theorem validationPolyZero_apply_eval_one_le {P : Type*} [PartialOrder P] [Fintype P]
+    [DecidableEq P] {M : Finset P} (hM : M ∈ maximalChains P) (u v : CompressedVertex M) :
+    let n := (maxChainCardMultiset P).card
+    let L₀ := ∑ k ∈ Finset.Iic (3 * n - 1), (compressedPolyAdjMatrix M) ^ k
+    (L₀ u v).eval 1 ≤ (maxChainCardMultiset P).card := by
+  classical
+  dsimp only
+  set n := (maxChainCardMultiset P).card
+  obtain ⟨u₀, _, ⟨p_pre⟩, _⟩ := exists_walk_from_minimal_and_to_maximal hM u
+  obtain ⟨_, v₁, _, ⟨p_post⟩⟩ := exists_walk_from_minimal_and_to_maximal hM v
+  let φ : TauCeti.ArrowWalk (compressedStepDigraph M).AdjHom u v → Finset P :=
+    fun q ↦ walkToChain M (arrowWalkAppend (arrowWalkAppend p_pre q) p_post)
+  have hφ_inj : Function.Injective φ :=
+    (walkToChain_min_max_injective hM).comp (arrowWalkAppend_injective_mid p_pre p_post)
+  have hsum_eq :
+      ((∑ k ∈ Finset.Iic (3 * n - 1), (compressedPolyAdjMatrix M) ^ k) u v).eval 1 =
+        ((Finset.Iic (3 * n - 1)).biUnion
+          (fun k ↦ (compressedStepDigraph M).finsetWalkLength k u v)).card := by
+    rw [Matrix.sum_apply, ← Polynomial.coe_evalRingHom, map_sum]
+    simp_rw [Polynomial.coe_evalRingHom, compressedPolyAdjMatrix_pow_apply_eq_sum,
+      ← Polynomial.coe_evalRingHom, map_sum, Polynomial.coe_evalRingHom,
+      Polynomial.eval_monomial, one_pow, mul_one, Finset.sum_const, smul_eq_mul, mul_one]
+    rw [Finset.card_biUnion]
+    intro k₁ _ k₂ _ hk
+    refine Finset.disjoint_left.mpr fun q hq₁ hq₂ ↦ hk ?_
+    rw [Digraph.mem_finsetWalkLength_iff] at hq₁ hq₂
+    exact hq₁.symm.trans hq₂
+  rw [hsum_eq]
+  change ((Finset.Iic (3 * n - 1)).biUnion _).card ≤ (maxChainCardMultiset P).card
+  rw [card_maxChainCardMultiset]
+  refine Finset.card_le_card_of_injOn φ (fun q _ ↦ ?_) (fun q₁ _ q₂ _ h ↦ hφ_inj h)
+  let e := compressedWalkEquivMaximalChain hM
+    (walkWeight M (arrowWalkAppend (arrowWalkAppend p_pre q) p_post))
+  exact (e ⟨u₀, v₁, ⟨_, rfl⟩⟩).2.1
+
+/-- For every entry `(u, v)` of `L₀`, the sparse support `(L₀ u v).support` has cardinality at
+most `(maxChainCardMultiset P).card`. -/
+theorem validationPolyZero_apply_support_card_le {P : Type*} [PartialOrder P] [Fintype P]
+    [DecidableEq P] {M : Finset P} (hM : M ∈ maximalChains P) (u v : CompressedVertex M) :
+    let n := (maxChainCardMultiset P).card
+    let L₀ := ∑ k ∈ Finset.Iic (3 * n - 1), (compressedPolyAdjMatrix M) ^ k
+    (L₀ u v).support.card ≤ (maxChainCardMultiset P).card :=
+  (support_card_le_eval_one _).trans (validationPolyZero_apply_eval_one_le hM u v)
+
+/-- **Sparse-Support Certificate Bounds on Intermediate Powers `A ^ k` and `L₀`**: packages the
+polynomial-in-`multisetBitSize S` vertex, cutoff, edge-weight, degree, sparse support cardinality,
+and entrywise coefficient bounds across all intermediate powers `(compressedPolyAdjMatrix M) ^ k`
+and `L₀`. -/
+theorem compressedValidationCertificate_sparse_bounds {P : Type*}
+    [PartialOrder P] [Fintype P] [DecidableEq P] {S : Multiset ℕ}
+    (hS : S ≠ 0) (hpos : ∀ x ∈ S, 0 < x) (hPS : maxChainCardMultiset P = S)
+    (hPcard : Fintype.card P ≤ S.sup + S.card - 1) {M : Finset P}
+    (hM : M ∈ maximalChains P) (hMcard : M.card = S.sup) :
+    let L₀ := ∑ k ∈ Finset.Iic (3 * S.card - 1), (compressedPolyAdjMatrix M) ^ k
+    Fintype.card (CompressedVertex M) ≤ 3 * multisetBitSize S - 1 ∧
+      (∀ k : ℕ, ∀ u v : CompressedVertex M,
+        ((compressedPolyAdjMatrix M ^ k) u v).support.card ≤ S.card ∧
+        ((compressedPolyAdjMatrix M ^ k) u v).eval 1 ≤ S.card ∧
+        (∀ l ∈ ((compressedPolyAdjMatrix M ^ k) u v).support, l < S.sup) ∧
+        (∀ l : ℕ, ((compressedPolyAdjMatrix M ^ k) u v).coeff l ≤ S.card)) ∧
+      (∀ u v : CompressedVertex M,
+        (L₀ u v).support.card ≤ S.card ∧
+        (L₀ u v).eval 1 ≤ S.card ∧
+        (∀ l ∈ (L₀ u v).support, l < S.sup) ∧
+        (∀ l : ℕ, (L₀ u v).coeff l ≤ S.card)) := by
+  have hm_pos : 0 < S.sup := hpos S.sup (sup_mem_of_ne_zero hS)
+  have hMne : M.Nonempty := Finset.card_pos.mp (hMcard ▸ hm_pos)
+  let _ : Nonempty P := ⟨hMne.choose⟩
+  have hcert := compressedValidationCertificate_bounds hS hpos hPS hPcard hM hMcard
+  refine ⟨hcert.1, fun k u v ↦ ?_, fun u v ↦ ?_⟩
+  · refine ⟨?_, ?_, fun l hl ↦ ?_, fun l ↦ ?_⟩
+    · rw [← hPS]; exact compressedPolyAdjMatrix_pow_apply_support_card_le hM k u v
+    · rw [← hPS]; exact compressedPolyAdjMatrix_pow_apply_eval_one_le hM k u v
+    · rw [Polynomial.mem_support_iff] at hl
+      by_contra hlt
+      apply hl
+      exact compressedPolyAdjMatrix_pow_apply_coeff_eq_zero_of_sup_le hM k
+        (hPS ▸ le_of_not_gt hlt) u v
+    · rw [← hPS]; exact compressedPolyAdjMatrix_pow_apply_coeff_le hM k l u v
+  · refine ⟨?_, ?_, fun l hl ↦ ?_, fun l ↦ ?_⟩
+    · rw [← hPS]; exact validationPolyZero_apply_support_card_le hM u v
+    · rw [← hPS]; exact validationPolyZero_apply_eval_one_le hM u v
+    · rw [Polynomial.mem_support_iff] at hl
+      by_contra hlt
+      apply hl
+      simp_rw [Matrix.sum_apply, coeff_finset_sum]
+      exact Finset.sum_eq_zero fun k _ ↦
+        compressedPolyAdjMatrix_pow_apply_coeff_eq_zero_of_sup_le hM k
+          (hPS ▸ le_of_not_gt hlt) u v
+    · exact (coeff_le_eval_one _ l).trans
+        (by rw [← hPS]; exact validationPolyZero_apply_eval_one_le hM u v)
 
 end ValidationPolynomial
 

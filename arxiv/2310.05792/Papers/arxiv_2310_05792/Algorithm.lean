@@ -63,8 +63,8 @@ Read against `arXiv:2310.05792v1`:
   `dfoTrajectoryMeasure`, `dfoTheta`, `dfoState`, `dfoDir`, `dfoInnerZ`, `dfoInnerTheta`,
   `dfoGradEst`, `dfoEpochSum`, `dfoTheta_succ`, `dfoState_succ`,
   `dfo_uniform_stop_expectation`, `dfo_uniform_stop_expectation_prod`.
-* `proof_outline.tex`, `\label{lem:decomposition}` (Lemma 4.1), line 33 (`{\cal A}(t)`), and
-  `\eqref{eq:aa}`, together with `appendix.tex`, Section B (`\label{ap:decompose}`, lines 17–69)
+* `proof_outline.tex`, Lemma 4.1 (lines 5–26), line 33 (`{\cal A}(t)`), and
+  lines 36–40, together with `appendix.tex`, Appendix B (lines 17–69)
   and lines 130–135: `gradNormSqSum`, `avgGradNormSq`, `termI1`, `termI2`, `termI3`, `termI4`,
   `epochBiasDelta`, `gradNormSqSum_le_sum_four_terms_of_integrable`,
   `gradNormSqSum_le_sum_four_terms`, `termI2_eq_neg_sum_inner_epochBiasDelta`,

@@ -30,27 +30,26 @@ This module constructs the canonical spatially-correlated Nakagami-$m$ port-gain
 measure `fasBranchPortMeasure` for a $K$-port fluid antenna branch (`Section II` and
 `Section III.A` of `Main.tex`, `arXiv:2309.08441v1`) and its
 $M$-branch product law `mgcPortMeasure`, connecting the sample-level maximum and sum channel gains
-`fasGain`, `mgcBranchGain`, and `mgcFasGain` (`\eqref{eq1}`–`\eqref{eq4}`) directly to the exact
-integral expressions `nonDiversityFASOP` (`\eqref{eq5}`), `branchFASCDF` (`\eqref{eq7}`), and
-Brennan's multi-branch simplex integral (`\eqref{eqs8}`).
+`fasGain`, `mgcBranchGain`, and `mgcFasGain` (Eqs. (1)–(4)) directly to the exact
+integral expressions `nonDiversityFASOP` (Eq. (5)), `branchFASCDF` (Eq. (7)), and
+Brennan's multi-branch simplex integral (Eq. (8)).
 
 ## Main declarations
 
 * `Papers.arxiv_2309_08441.fasSNR_div_eq`, `Papers.arxiv_2309_08441.mgcFasSNR_div_eq`:
-  received SNR formulas in terms of transmit power `P` and AWGN power `N₀` (`\eqref{eq2}`,
-  `\eqref{eq4}`).
+  received SNR formulas in terms of transmit power `P` and AWGN power `N₀` (Eq. (2), Eq. (4)).
 * `Papers.arxiv_2309_08441.fasCondPortMeasure`, `Papers.arxiv_2309_08441.fasBranchPortMeasure`,
   `Papers.arxiv_2309_08441.isProbabilityMeasure_fasBranchPortMeasure`: joint $K$-port power-gain
   probability law induced by a reference Nakagami-$m$ envelope and conditionally independent scaled
   noncentral chi-squared port gains.
 * `Papers.arxiv_2309_08441.cdf_fasGain_fasBranchPortMeasure`,
   `Papers.arxiv_2309_08441.nonDiversityOutageProb_eq_nonDiversityFASOP`: exact identities showing
-  that the probabilistic CDF of `fasGain` equals `branchFASCDF` (`\eqref{eq7}`) and the exact
-  non-diversity outage probability equals `nonDiversityFASOP` (`\eqref{eq5}`).
+  that the probabilistic CDF of `fasGain` equals `branchFASCDF` (Eq. (7)) and the exact
+  non-diversity outage probability equals `nonDiversityFASOP` (Eq. (5)).
 * `Papers.arxiv_2309_08441.mgcSimplex`, `Papers.arxiv_2309_08441.mgcSimplex_eq_iteratedBounds`,
   `Papers.arxiv_2309_08441.cdf_mgcFasGain_eq_setIntegral_simplex`,
   `Papers.arxiv_2309_08441.mgcOutageProb_eq_cdf_mgcFasGain`: Brennan's simplex integral formula
-  for the exact MGC-FAS CDF of arbitrarily correlated branches (`\eqref{eqs8}`) and its outage
+  for the exact MGC-FAS CDF of arbitrarily correlated branches (Eq. (8)) and its outage
   probability scaling relation (`Main.tex:250`).
 * `Papers.arxiv_2309_08441.mgcPortMeasure`,
   `Papers.arxiv_2309_08441.isProbabilityMeasure_mgcPortMeasure`,
@@ -61,10 +60,10 @@ Brennan's multi-branch simplex integral (`\eqref{eqs8}`).
 ## Source correspondence
 
 * `Main.tex` (`arXiv:2309.08441v1`):
-  - `\eqref{eq1}`–`\eqref{eq4}`: `fasSNR_div_eq`, `mgcFasSNR_div_eq`.
-  - `\eqref{eq5}`, `\eqref{eq7}`: `fasBranchPortMeasure`, `cdf_fasGain_fasBranchPortMeasure`,
+  - Eqs. (1)–(4): `fasSNR_div_eq`, `mgcFasSNR_div_eq`.
+  - Eq. (5), Eq. (7): `fasBranchPortMeasure`, `cdf_fasGain_fasBranchPortMeasure`,
     `nonDiversityOutageProb_eq_nonDiversityFASOP`.
-  - `\eqref{eqs8}`, `Main.tex:250`: `mgcSimplex`, `mgcSimplex_eq_iteratedBounds`,
+  - Eq. (8), `Main.tex:250`: `mgcSimplex`, `mgcSimplex_eq_iteratedBounds`,
     `cdf_mgcFasGain_eq_setIntegral_simplex`, `mgcOutageProb_eq_cdf_mgcFasGain`.
 
 ## Formalization Notes
@@ -81,26 +80,27 @@ open scoped Topology Interval NNReal ENNReal BigOperators
 
 namespace Papers.arxiv_2309_08441
 
-/-! ### Transmit-power / AWGN received SNR identities (`\eqref{eq2}`, `\eqref{eq4}`) -/
+/-! ### Transmit-power / AWGN received SNR identities (Eq. (2), Eq. (4)) -/
 
 /-- Transmit-power / noise-power form of the non-diversity received SNR:
-`γ = (P / N₀) * |g_FAS| = P * |g_FAS| / N₀` (`\eqref{eq2}`). -/
+`γ = (P / N₀) * |g_FAS| = P * |g_FAS| / N₀` (Eq. (2)). -/
 theorem fasSNR_div_eq (Ptx N0 gFAS : ℝ) :
     fasSNR (Ptx / N0) gFAS = Ptx * |gFAS| / N0 := by
   rw [fasSNR_def, div_mul_eq_mul_div]
 
 /-- Transmit-power / noise-power form of the MGC-FAS received SNR:
-`γ^MGC = (P / N₀) * |g_FAS^MGC| = P * |g_FAS^MGC| / N₀` (`\eqref{eq4}`). -/
+`γ^MGC = (P / N₀) * |g_FAS^MGC| = P * |g_FAS^MGC| / N₀` (Eq. (4)). -/
 theorem mgcFasSNR_div_eq (Ptx N0 gMGC : ℝ) :
     mgcFasSNR (Ptx / N0) gMGC = Ptx * |gMGC| / N0 := by
   rw [mgcFasSNR_def, div_mul_eq_mul_div]
 
-/-! ### Correlated Nakagami-$m$ FAS port-gain probability law (`\eqref{eq5}`, `\eqref{eq7}`) -/
+/-! ### Correlated Nakagami-$m$ FAS port-gain probability law (Eq. (5), Eq. (7)) -/
 
 /-- Conditional single-port gain law at port `k : Fin K` given reference envelope `r : ℝ`:
 port `⟨0, hK⟩` takes deterministic squared-envelope gain `r ^ 2`, while each port `k ≠ ⟨0, hK⟩`
 follows a scaled noncentral chi-squared distribution with `2 * m` degrees of freedom and
 noncentrality `2 * m * μ_k^2 * r^2 / (Ω_0^2 * (1 - μ_k^2))`. -/
+@[nolint defsWithUnderscore]
 def fasSingleCondMeasure {K : ℕ} (hK : 0 < K) (m : ℝ) (Ω μSq : Fin K → ℝ)
     (k : Fin K) (r : ℝ) : Measure ℝ :=
   if 0 < m then
@@ -169,6 +169,7 @@ private lemma measurable_fasSingleCondMeasure {K : ℕ} (hK : 0 < K) (m : ℝ)
   · exact measurable_const
 
 /-- Conditional $K$-port joint power-gain law given reference envelope `r : ℝ`. -/
+@[nolint defsWithUnderscore]
 def fasCondPortMeasure {K : ℕ} (hK : 0 < K) (m : ℝ) (Ω μSq : Fin K → ℝ) (r : ℝ) :
     Measure (Fin K → ℝ) :=
   Measure.pi fun k : Fin K ↦ fasSingleCondMeasure hK m Ω μSq k r
@@ -200,7 +201,8 @@ private lemma measurable_fasCondPortMeasure {K : ℕ} (hK : 0 < K) (m : ℝ) (Ω
 
 /-- Canonical $K$-port correlated Nakagami-$m$ FAS power-gain probability law on `Fin K → ℝ`,
 obtained by mixing `fasCondPortMeasure` over the reference-port envelope
-`R₀ ~ nakagamiMeasure m ((Ω 0)^2)` (`\eqref{eq5}`, `\eqref{eq7}`). -/
+`R₀ ~ nakagamiMeasure m ((Ω 0)^2)` (Eq. (5), Eq. (7)). -/
+@[nolint defsWithUnderscore]
 def fasBranchPortMeasure (K : ℕ) (m : ℝ) (Ω μSq : Fin K → ℝ) : Measure (Fin K → ℝ) :=
   if hK : 0 < K then
     if 0 < m ∧ 0 < Ω ⟨0, hK⟩ then
@@ -276,8 +278,8 @@ private lemma fasSingleCondMeasure_real_Icc {K : ℕ} (hK : 0 < K) {m : ℝ} (hm
   rw [Real.marcumQReal_def, ite_eq_left hm, ite_eq_right (not_le.mpr hb_pos), sub_sub_cancel,
     hncp_eq, hb_sq]
 
-/-- **Exact FAS branch CDF theorem (`\eqref{eq7}`)**: under `fasBranchPortMeasure K m Ω μSq`,
-the maximum port power gain `fasGain` (`\eqref{eq1}`) has cumulative distribution function equal
+/-- **Exact FAS branch CDF theorem (Eq. (7))**: under `fasBranchPortMeasure K m Ω μSq`,
+the maximum port power gain `fasGain` (Eq. (1)) has cumulative distribution function equal
 on all of `ℝ` to `branchFASCDF K m Ω μSq`. -/
 theorem cdf_fasGain_fasBranchPortMeasure {K : ℕ} (hK : 0 < K) {m : ℝ} (hm : 0 < m)
     {Ω μSq : Fin K → ℝ} (hΩ : ∀ k, 0 < Ω k) (hμ0 : ∀ k, 0 ≤ μSq k) (hμ1 : ∀ k, μSq k < 1)
@@ -414,8 +416,8 @@ theorem cdf_fasGain_fasBranchPortMeasure {K : ℕ} (hK : 0 < K) {m : ℝ} (hm : 
     dsimp only [prodM, i₀] at hΩ2m_ne ⊢
     field_simp [hG_ne, hΩ2m_ne]
 
-/-- **Exact non-diversity FAS outage probability theorem (`\eqref{eq1}`, `\eqref{eq2}`,
-`\eqref{eq5}`)**: under `fasBranchPortMeasure L m Ω μSq` and `0 < γBar`, the exact outage
+/-- **Exact non-diversity FAS outage probability theorem (Eq. (1), Eq. (2),
+Eq. (5))**: under `fasBranchPortMeasure L m Ω μSq` and `0 < γBar`, the exact outage
 probability `{ω | fasSNR γBar (fasGain ω) ≤ γTh}` equals `nonDiversityFASOP L m Ω μSq γBar γTh`. -/
 theorem nonDiversityOutageProb_eq_nonDiversityFASOP {L : ℕ} (hL : 0 < L) {m : ℝ} (hm : 0 < m)
     {Ω μSq : Fin L → ℝ} (hΩ : ∀ k, 0 < Ω k) (hμ0 : ∀ k, 0 ≤ μSq k) (hμ1 : ∀ k, μSq k < 1)
@@ -433,10 +435,11 @@ theorem nonDiversityOutageProb_eq_nonDiversityFASOP {L : ℕ} (hL : 0 < L) {m : 
     cdf_fasGain_fasBranchPortMeasure hL hm hΩ hμ0 hμ1,
     nonDiversityFASOP_eq_branchFASCDF L m Ω μSq hγBar]
 
-/-! ### Brennan's exact MGC-FAS simplex integral (`\eqref{eqs8}`, `Main.tex:250`) -/
+/-! ### Brennan's exact MGC-FAS simplex integral (Eq. (8), `Main.tex:250`) -/
 
 /-- Nonnegative $M$-dimensional simplex `{u | (∀ j, 0 ≤ u j) ∧ ∑ j, u j ≤ x}` supporting the
-iterated Brennan MGC-FAS CDF integral (`\eqref{eqs8}`). -/
+iterated Brennan MGC-FAS CDF integral (Eq. (8)). -/
+@[nolint defsWithUnderscore]
 def mgcSimplex (M : ℕ) (x : ℝ) : Set (Fin M → ℝ) :=
   {u | (∀ j : Fin M, 0 ≤ u j) ∧ ∑ j : Fin M, u j ≤ x}
 
@@ -446,7 +449,7 @@ theorem mgcSimplex_def (M : ℕ) (x : ℝ) :
   rfl
 
 /-- Equivalence between `mgcSimplex M x` and the iterated integration limits
-`0 ≤ x_M ≤ x`, `0 ≤ x_{M-1} ≤ x - x_M`, ..., `0 ≤ x_1 ≤ x - ∑_{i=2}^M x_i` of `\eqref{eqs8}`
+`0 ≤ x_M ≤ x`, `0 ≤ x_{M-1} ≤ x - x_M`, ..., `0 ≤ x_1 ≤ x - ∑_{i=2}^M x_i` of Eq. (8)
 (`Main.tex:243-246`) for `0 < M`. -/
 theorem mgcSimplex_eq_iteratedBounds {M : ℕ} (hM : 0 < M) (x : ℝ) :
     mgcSimplex M x =
@@ -475,7 +478,7 @@ theorem mgcSimplex_eq_iteratedBounds {M : ℕ} (hM : 0 < M) (x : ℝ) :
     rw [hfilter, Finset.add_sum_erase _ _ (Finset.mem_univ j₀)] at hj₀
     exact hj₀
 
-/-- **Brennan's exact MGC-FAS CDF simplex integral (`\eqref{eqs8}`)**: on any probability space
+/-- **Brennan's exact MGC-FAS CDF simplex integral (Eq. (8))**: on any probability space
 `(Ω₀, P)`, if `g : Ω₀ → Fin M → Fin K → ℝ` has measurable port gains and the correlated branch-gain
 vector `fun ω j ↦ mgcBranchGain (g ω) j` admits joint probability density `f : (Fin M → ℝ) → ℝ`,
 then for every `x : ℝ`, the exact CDF of `mgcFasGain (g ω)` equals `∫ u in mgcSimplex M x, f u`. -/
@@ -555,6 +558,7 @@ theorem mgcOutageProb_eq_cdf_mgcFasGain {M K : ℕ}
 /-- Canonical $M$-branch product port-gain measure on `Fin M → Fin K → ℝ`, modeling $M$ mutually
 independent sub-FAS tubes whose $K$ ports within tube `j` follow the spatially-correlated
 Nakagami-`m_j` law `fasBranchPortMeasure K (m j) (Ω j) (μSq j)`. -/
+@[nolint defsWithUnderscore]
 def mgcPortMeasure {M : ℕ} (K : ℕ) (m : Fin M → ℝ) (Ω μSq : Fin M → Fin K → ℝ) :
     Measure (Fin M → Fin K → ℝ) :=
   Measure.pi fun j : Fin M ↦ fasBranchPortMeasure K (m j) (Ω j) (μSq j)
@@ -607,7 +611,7 @@ theorem map_mgcBranchGain_mgcPortMeasure {M : ℕ} (K : ℕ) (m : Fin M → ℝ)
   rw [← heval, Measure.map_map hmeas_fas (measurable_pi_apply j), hcomp]
 
 /-- Under `mgcPortMeasure`, branch `j`'s gain has exact CDF `branchFASCDF K (m j) (Ω j) (μSq j)`
-(`\eqref{eq7}`). -/
+(Eq. (7)). -/
 theorem cdf_mgcBranchGain_mgcPortMeasure {M K : ℕ} (hK : 0 < K) {m : Fin M → ℝ}
     {Ω μSq : Fin M → Fin K → ℝ} {j : Fin M} (hm : 0 < m j)
     (hΩ : ∀ k, 0 < Ω j k) (hμ0 : ∀ k, 0 ≤ μSq j k) (hμ1 : ∀ k, μSq j k < 1) (x : ℝ) :

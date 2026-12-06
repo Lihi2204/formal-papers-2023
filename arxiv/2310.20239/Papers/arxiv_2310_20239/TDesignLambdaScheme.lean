@@ -51,26 +51,23 @@ the complement `2-(7, 4, 2)` biplane under standard Lean axioms, for Cheng--Wan-
 ## Source correspondence
 
 - Section VII general `λ ≥ 1` `t`-design PDA and MDS load reduction, Eqs. (43)--(46)
-  (`\label{section-lambda>1-th1}`, lines 1756--1930): `occRank`,
-  `tDesignLambdaCandidatePDA`, `tDesignLambda_exists_isPDA`, `tDesignLambda_macc_mds_achievable`,
-  `not_isMACCAchievable_unrepaired_lambda_eq46`.
+  (lines 1756--1930): `occRank`, `tDesignLambdaCandidatePDA`, `tDesignLambda_exists_isPDA`,
+  `tDesignLambda_macc_mds_achievable`, `not_isMACCAchievable_unrepaired_lambda_eq46`.
 - Section VII Remark 2 comparing `λ = 1` and `λ > 1` (lines 1932--1936):
   `tDesignLoad_lambda_eq_mul`, `tDesignLambdaLoad_of_isTDesign_eq_mul`, `replicateUsersMACCScheme`,
   `replicated_tDesign_macc_achievable`, `not_exists_isTDesign_two_seven_four_one`.
-- Section III.A Example 2 (`\label{exam-1-t-design}`, lines 530--545), Section IV.C Sketch 1
-  (`\label{subsect-sketch-1}`, lines 1102--1276), and Section VII biplane example (lines
-  1766--1878): `fanoBlocks`, `ag23Blocks`, `fano_sketch1_exists_isPDA`,
-  `fano_sketch1_sharedLink_achievable`, `fano_sketch1_codedGain_eq`,
+- Section III.A Example 2 (lines 530--545), Section IV.C Sketch 1 (lines 1102--1276), and
+  Section VII biplane example (lines 1766--1878): `fanoBlocks`, `ag23Blocks`,
+  `fano_sketch1_exists_isPDA`, `fano_sketch1_sharedLink_achievable`, `fano_sketch1_codedGain_eq`,
   `fano_sketch1_macc_achievable`, `fanoComplBlocks`, `fanoCompl_exists_isPDA`,
   `fanoCompl_sharedLink_achievable`, `fanoCompl_macc_achievable`.
 
 ## Formalization Notes
 
 - On `fanoBlocks`, `(M, R) = (0, 0)` is unachievable (`not_isMACCAchievable_fano_zero_zero`),
-  refuting the un-repaired `μ = 0` endpoint of Theorem 1 (`\label{th-PDA-SS}`, Eq. (13)
-  `\label{eq-load}`, lines 872--883) on an explicit `L > t` design
-  (`not_isMACCAchievable_unrepaired_fano_convexHull`).
-- In Section VII, Eq. (46) (`\label{eq-load-lambda}`, lines 1921--1930), counting all `S'`
+  refuting the un-repaired `μ = 0` endpoint of Theorem 1, Eq. (13) (lines 872--883) on an
+  explicit `L > t` design (`not_isMACCAchievable_unrepaired_fano_convexHull`).
+- In Section VII, Eq. (46) (lines 1921--1930), counting all `S'`
   subsets `S` with `t + 1 ≤ |S ∩ B| < t + g` as valid MDS-eliminated labels holds
   unconditionally when `g = 1` (`Ico 1 1 = ∅`), and for `g ≥ 2` requires `L < t + g` or pairwise
   `|B₁ ∩ B₂| ≤ t` (`tDesignLambda_macc_mds_achievable`). Without this condition, Eq. (46) evaluates
@@ -88,6 +85,7 @@ open Finset
 
 /-- Occurrence rank counting blocks `B' ∈ B_set` strictly preceding `B` under `eB` that contain `R`
 and are disjoint from `D`. -/
+@[nolint defsWithUnderscore]
 noncomputable def occRank {X : Type*} [DecidableEq X] (B_set : Finset (Finset X))
     (eB : B_set ≃ Fin #B_set) (D R : Finset X) (B : B_set) : ℕ :=
   #(Finset.univ.filter fun B' : B_set ↦ eB B' < eB B ∧ R ⊆ B'.1 ∧ Disjoint D B'.1)
@@ -111,6 +109,7 @@ theorem occRank_lt_lam {X : Type*} [Fintype X] [DecidableEq X] {t Γ L lam : ℕ
 
 /-- Candidate user-delivery array `Q` for a general-index `t-(Γ, L, lam)`-design, pairing each
 disjoint union `D ∪ B(T)` with its occurrence rank in `Fin lam`. -/
+@[nolint defsWithUnderscore]
 noncomputable def tDesignLambdaCandidatePDA {X : Type*} [Fintype X] [DecidableEq X]
     {t Γ L lam : ℕ} (g : ℕ) {B_set : Finset (Finset X)} (hB : B_set.IsTDesign t Γ L lam) :
     Matrix (TDesignRow X g L t) B_set (PDAEntry ({S : Finset X // #S = t + g} × Fin lam)) :=
@@ -406,6 +405,7 @@ theorem tDesignLambda_exists_isPDA {X : Type*} [Fintype X] {t Γ L lam g : ℕ}
 
 /-- Subtype of valid `(S, r)` message pairs for general-index `t`-design MDS compression,
 satisfying `r < lam - #(B_set.filter (S ⊆ ·))`. -/
+@[nolint defsWithUnderscore]
 abbrev TDesignLambdaValidMsg {X : Type*} [DecidableEq X] (B_set : Finset (Finset X))
     (t g lam : ℕ) : Type _ :=
   {m : {S : Finset X // #S = t + g} × Fin lam // m.2.1 < lam - #(B_set.filter (m.1.1 ⊆ ·))}
@@ -432,6 +432,7 @@ private theorem card_tDesignLambdaValidMsg {X : Type*} [Fintype X] [DecidableEq 
 
 /-- Normalized transmission load formula for a general-index `t-(Γ, L, lam)`-design MACC scheme
 with `K` users and node-replication parameter `g`. -/
+@[nolint defsWithUnderscore]
 noncomputable def tDesignLambdaLoad (Γ L t lam K g : ℕ) : ℝ :=
   ((lam : ℝ) * (Γ.choose (t + g) : ℝ) -
     (lam : ℝ) * ∑ i ∈ Finset.Ico 1 g, (L.choose (t + i) : ℝ) * ((Γ - L).choose (g - i) : ℝ) -
@@ -558,6 +559,7 @@ theorem tDesignLambda_macc_mds_achievable {X : Type*} [Fintype X] [DecidableEq X
 
 /-- Simple `2-(10, 7, 56)` design (`K = 120` blocks) on `Fin 10`, witnessing negative `R` in
 un-repaired Eq. (46) at `g = 3`. -/
+@[nolint defsWithUnderscore]
 def completeTwoTenSevenBlocks : Finset (Finset (Fin 10)) :=
   (Finset.univ : Finset (Fin 10)).powersetCard 7
 
@@ -641,6 +643,7 @@ private def replicateDeliverAux {L K Γ N F : ℕ} {X usr A : Type*} [Fintype X]
 /-- User-replicated `(L, lam * K, Γ, N, F)` MACC scheme obtained by grouping `lam` copies of `S`
 on the replicated access topology `fun p : Fin lam × usr ↦ B p.2`, keeping node placement unchanged
 and delivering the `lam` user groups sequentially. -/
+@[nolint defsWithUnderscore]
 noncomputable def replicateUsersMACCScheme {L K Γ N F lam : ℕ} {X usr A : Type*}
     [Fintype X] [Fintype usr] {B : usr → Finset X} (hlam : 0 < lam) (a₀ : A)
     (S : MACCScheme L K Γ N F B A) :
@@ -718,6 +721,7 @@ private lemma card_blocks_eq_of_filter_empty {V : Type*} {B_set : Finset (Finset
 
 /-- Fano plane `2-(7, 3, 1)` block design on `Fin 7` (zero-indexed from `{1..7}` as `0..6`):
 `{{0, 1, 3}, {1, 2, 4}, {2, 3, 5}, {3, 4, 6}, {4, 5, 0}, {5, 6, 1}, {6, 0, 2}}`. -/
+@[nolint defsWithUnderscore]
 def fanoBlocks : Finset (Finset (Fin 7)) :=
   {{0, 1, 3}, {1, 2, 4}, {2, 3, 5}, {3, 4, 6}, {4, 5, 0}, {5, 6, 1}, {6, 0, 2}}
 
@@ -748,6 +752,7 @@ theorem not_isMACCAchievable_unrepaired_fano_convexHull :
   not_isMACCAchievable_unrepaired_tDesign_convexHull isTDesign_fanoBlocks
 
 /-- Affine plane `AG(2, 3)` `2-(9, 3, 1)` block design on `Fin 9` (zero-indexed from `{1..9}`). -/
+@[nolint defsWithUnderscore]
 def ag23Blocks : Finset (Finset (Fin 9)) :=
   {{0, 3, 6}, {1, 4, 7}, {2, 5, 8}, {0, 1, 2}, {3, 4, 5}, {6, 7, 8},
    {0, 5, 7}, {1, 3, 8}, {2, 4, 6}, {0, 4, 8}, {1, 5, 6}, {2, 3, 7}}
@@ -958,6 +963,7 @@ theorem fano_sketch1_macc_achievable :
   rwa [show ((1 : ℕ) : ℝ) / ((7 : ℕ) : ℝ) * ((7 : ℕ) : ℝ) = 1 by norm_num, ht, card_fanoBlocks] at h
 
 /-- Complement biplane `2-(7, 4, 2)` block design on `Fin 7` (zero-indexed from `{1..7}`). -/
+@[nolint defsWithUnderscore]
 def fanoComplBlocks : Finset (Finset (Fin 7)) :=
   {{0, 1, 2, 4}, {1, 2, 3, 5}, {2, 3, 4, 6}, {3, 4, 5, 0},
    {4, 5, 6, 1}, {5, 6, 0, 2}, {6, 0, 1, 3}}

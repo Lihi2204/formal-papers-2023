@@ -58,12 +58,12 @@ Corresponds to `manuscript.tex` (`arXiv:2302.07542`, Section 3.1):
 * Section 3.1 (lines 431, 450–459): `scaledMutationRate`, `scaledEmbeddedGeneratorMatrix`,
   `isMarkovGenerator_scaledEmbeddedGeneratorMatrix`, and the reversible/stationary CTMC semigroup
   theorems for `IsScaledBoundaryDetailedBalance`.
-* Section 3.1 (`\label{prop:statapprox}`, lines 467–569):
+* Section 3.1 (Proposition 1, lines 467–569):
   `approxNorm`, `approxBoundaryProb`, `scaledInteriorKernel`, `approxInteriorDensity`,
   `tendsto_nat_mul_wfGreen_interior`, `nat_mul_integral_wfGreen_sub_isBigO`,
   `boundaryDetailedBalance_sub_scaled_isBigO`, `stationaryNorm_scaled_sub_approxNorm_isBigO`,
   `prop_one_boundary_approx`, `prop_one_interior_approx`.
-* Section 3.1 (`\label{rm:neutral_evolution}`, lines 511–529): `approxNorm_neutral`,
+* Section 3.1 (Remark 3, lines 511–529): `approxNorm_neutral`,
   `nat_mul_integral_wfGreen_zero_sub_isBigO`,
   `stationaryNorm_scaled_sub_approxNorm_neutral_isBigO`.
 
@@ -72,7 +72,7 @@ Corresponds to `manuscript.tex` (`arXiv:2302.07542`, Section 3.1):
 None in the statements proved in this module.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Set Filter Topology Asymptotics
 open scoped BigOperators
@@ -127,7 +127,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 
 /-- Matrix representation of the scaled embedded continuous-time Markov chain generator
 $\mathcal{H} = (h_{uv})$ on $\mathcal{V}$. -/
-noncomputable def scaledEmbeddedGeneratorMatrix (lam gamma : V → V → ℝ) : Matrix V V ℝ :=
+@[expose] noncomputable def scaledEmbeddedGeneratorMatrix (lam gamma : V → V → ℝ) : Matrix V V ℝ :=
   Matrix.of (scaledEmbeddedGenerator lam gamma)
 
 @[simp]
@@ -198,7 +198,7 @@ section StationaryApproximation
 
 /-- Rescaled mutation speed $\lambda_{uv} / x = N \lambda_{uv}$ at initial frequency $x = 1 / N$
 (Section 3, line 431). -/
-def scaledMutationRate {V : Type*} (lam : V → V → ℝ) (N : ℝ) (u v : V) : ℝ :=
+@[expose] def scaledMutationRate {V : Type*} (lam : V → V → ℝ) (N : ℝ) (u v : V) : ℝ :=
   N * lam u v
 
 @[simp]
@@ -210,7 +210,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 /-- Large-$N$ approximate normalization constant
 $\Omega_N = 1 + 2 \sum_{u, v \in \mathcal{V}} \eta_u \lambda_{uv} (1 + \ln N + K_{\gamma_{uv}})$
 (`eq:OmegaN`). -/
-noncomputable def approxNorm (lam gamma : V → V → ℝ) (eta : V → ℝ) (N : ℝ) : ℝ :=
+@[expose] noncomputable def approxNorm (lam gamma : V → V → ℝ) (eta : V → ℝ) (N : ℝ) : ℝ :=
   1 + 2 * ∑ u : V, ∑ v ∈ Finset.univ.erase u,
     eta u * lam u v * (1 + Real.log N + selectionSkewIntegral (gamma u v))
 
@@ -221,7 +221,7 @@ lemma approxNorm_def (lam gamma : V → V → ℝ) (eta : V → ℝ) (N : ℝ) :
 
 /-- Approximate stationary boundary probability $\mu_N(u, u, 0) = \eta_u / \Omega_N$
 (`prop:statapprox`, line 474). -/
-noncomputable def approxBoundaryProb (eta : V → ℝ) (OmegaN : ℝ) (u : V) : ℝ :=
+@[expose] noncomputable def approxBoundaryProb (eta : V → ℝ) (OmegaN : ℝ) (u : V) : ℝ :=
   eta u / OmegaN
 
 omit [Fintype V] [DecidableEq V] in
@@ -231,7 +231,7 @@ lemma approxBoundaryProb_def (eta : V → ℝ) (OmegaN : ℝ) (u : V) :
 /-- Scaled interior Green kernel $\frac{\omega_\gamma (1 - e^{-2\gamma(1-y)})}{2\gamma y(1-y)}$
 for $\gamma \ne 0$, extended continuously at $\gamma = 0$ by $1 / y$
 (`prop:statapprox`, line 482 and `rm:neutral_evolution`, line 519). -/
-noncomputable def scaledInteriorKernel (gamma y : ℝ) : ℝ :=
+@[expose] noncomputable def scaledInteriorKernel (gamma y : ℝ) : ℝ :=
   if gamma = 0 then 1 / y
   else (scaledFixationFactor gamma * (1 - Real.exp (-2 * gamma * (1 - y)))) /
     (2 * gamma * y * (1 - y))
@@ -244,7 +244,7 @@ lemma scaledInteriorKernel_def (gamma y : ℝ) :
 
 /-- Approximate stationary polymorphic density $\mu_N(u, v, y)$ for $u \ne v$ and $y \in (0, 1)$
 (`prop:statapprox`, lines 480–486). -/
-noncomputable def approxInteriorDensity (lam gamma : V → V → ℝ) (eta : V → ℝ)
+@[expose] noncomputable def approxInteriorDensity (lam gamma : V → V → ℝ) (eta : V → ℝ)
     (OmegaN N : ℝ) (u v : V) (y : ℝ) : ℝ :=
   if u = v then 0
   else (2 * eta u * lam u v / OmegaN) *

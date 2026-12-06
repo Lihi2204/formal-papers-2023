@@ -30,8 +30,8 @@ Lean axioms on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers:
   semicontinuous, coercive `EReal`-valued functional on a proper normed space is bounded below by a
   finite real constant.
 - `Papers.arxiv_2306_07614.tiBPALM_lemma33`: boundedness of iterates, nonemptiness of
-  `TauCeti.omegaLimitSet`, objective and benefit convergence along cluster subsequences, and
-  limiting criticality `ω(z_k) ⊆ criticalSet L`.
+  `PaperLib.Optimization.omegaLimitSet`, objective and benefit convergence along cluster
+  subsequences, and limiting criticality `ω(z_k) ⊆ criticalSet L`.
 - `Papers.arxiv_2306_07614.tiBPALM_theorem31`: verification of `(H1)`–`(H3)` for `benefitFun L`,
   finite length `Summable (fun k ↦ ‖z (k + 1) - z k‖)`, and global convergence to a critical point
   under `HasKLPropertyAt`.
@@ -574,8 +574,9 @@ private lemma tendsto_snd_of_tiBPALM_subseq
 
 /-- Lemma 3.3: Under coercivity of `L`, repaired Assumption 3.1, and
 `2 * (α₁ + α₂) < min (θ₁ - L₁⁺) (θ₂ - L₂⁺)`:
-(i) the sequence `{z k}` is bounded and its cluster set `TauCeti.omegaLimitSet z` is nonempty;
-(ii) for every `zTilde ∈ TauCeti.omegaLimitSet z` and every convergent subsequence
+(i) the sequence `{z k}` is bounded and its cluster set
+`PaperLib.Optimization.omegaLimitSet z` is nonempty;
+(ii) for every `zTilde ∈ PaperLib.Optimization.omegaLimitSet z` and every convergent subsequence
 `z (σ j) → zTilde` with `StrictMono σ`, `L (z (σ j)) → L zTilde`,
 `H (z (σ j), z (σ j - 1), z (σ j - 2)) → H (zTilde, zTilde, zTilde)`, and
 `zTilde ∈ criticalSet L`. -/
@@ -597,8 +598,8 @@ theorem tiBPALM_lemma33 [ProperSpace X] [ProperSpace Y]
     let H := benefitFun L α₁ α₂
     let z : ℕ → TwoBlockSpace X Y := fun k ↦ twoBlockMk (x k) (y k)
     let u : ℕ → ThreeStepSpace (TwoBlockSpace X Y) := twoStepTripleSeq (z 0) (z 0) z
-    Bornology.IsBounded (Set.range z) ∧ (TauCeti.omegaLimitSet z).Nonempty ∧
-      ∀ zTilde ∈ TauCeti.omegaLimitSet z, ∀ σ : ℕ → ℕ, StrictMono σ →
+    Bornology.IsBounded (Set.range z) ∧ (PaperLib.Optimization.omegaLimitSet z).Nonempty ∧
+      ∀ zTilde ∈ PaperLib.Optimization.omegaLimitSet z, ∀ σ : ℕ → ℕ, StrictMono σ →
         Tendsto (fun j ↦ z (σ j)) atTop (𝓝 zTilde) →
           Tendsto (fun j ↦ L (z (σ j))) atTop (𝓝 (L zTilde)) ∧
             Tendsto (fun j ↦ H (u (σ j))) atTop (𝓝 (H (threeStepMk zTilde zTilde zTilde))) ∧
@@ -633,7 +634,7 @@ theorem tiBPALM_lemma33 [ProperSpace X] [ProperSpace Y]
       rw [EReal.coe_le_coe_iff] at h10; linarith
     refine (Metric.isBounded_closedBall (x := (0 : TwoBlockSpace X Y)) (r := max R 0)).subset ?_
     rintro _ ⟨k, rfl⟩; rw [Metric.mem_closedBall, dist_zero_right]; exact hz_norm k
-  have hne_omega : (TauCeti.omegaLimitSet z).Nonempty := by
+  have hne_omega : (PaperLib.Optimization.omegaLimitSet z).Nonempty := by
     obtain ⟨x₀, _, σ, hσ, hlim⟩ := hbdd.isCompact_closure.tendsto_subseq
       (fun k ↦ subset_closure (Set.mem_range_self k))
     exact ⟨x₀, mem_omegaLimitSet_iff_subseq.2 ⟨σ, hσ, hlim⟩⟩
@@ -849,10 +850,10 @@ theorem tiBPALM_lemma33 [ProperSpace X] [ProperSpace Y]
 `2 * (α₁ + α₂) < min (θ₁ - L₁⁺) (θ₂ - L₂⁺)`, letting `L := twoBlockObj f Q g`,
 `H := benefitFun L α₁ α₂`, and `z k := twoBlockMk (x k) (y k)`:
 1. `(H1)` and `(H2)` hold for `H`, and `(H3)` holds at `threeStepMk zTilde zTilde zTilde` for every
-   cluster point `zTilde ∈ TauCeti.omegaLimitSet z`;
-2. for any cluster point `zStar ∈ TauCeti.omegaLimitSet z` at which `H` satisfies the KL property
-   `HasKLPropertyAt H (threeStepMk zStar zStar zStar)`, the sequence `{z k}` has finite length
-   (`Summable (fun k ↦ ‖z (k + 1) - z k‖)`), `z k → zStar`,
+   cluster point `zTilde ∈ PaperLib.Optimization.omegaLimitSet z`;
+2. for any cluster point `zStar ∈ PaperLib.Optimization.omegaLimitSet z` at which `H` satisfies
+   the KL property `HasKLPropertyAt H (threeStepMk zStar zStar zStar)`, the sequence `{z k}` has
+   finite length (`Summable (fun k ↦ ‖z (k + 1) - z k‖)`), `z k → zStar`,
    `threeStepMk zStar zStar zStar ∈ criticalSet H`, and `zStar ∈ criticalSet L`. -/
 theorem tiBPALM_theorem31 [ProperSpace X] [ProperSpace Y]
     {f : X → EReal} {Q : TwoBlockSpace X Y → ℝ} {g : Y → EReal}
@@ -880,10 +881,10 @@ theorem tiBPALM_theorem31 [ProperSpace X] [ProperSpace Y]
     let a : ℝ := (ρ - 2 * (α₁ + α₂)) / 2
     SatisfiesH1 H a (z 0) (z 0) z ∧
       (∃ b : ℝ, SatisfiesH2 H b (z 0) (z 0) z) ∧
-      (TauCeti.omegaLimitSet z).Nonempty ∧
-      (∀ zTilde ∈ TauCeti.omegaLimitSet z,
+      (PaperLib.Optimization.omegaLimitSet z).Nonempty ∧
+      (∀ zTilde ∈ PaperLib.Optimization.omegaLimitSet z,
         SatisfiesH3 H (threeStepMk zTilde zTilde zTilde) (z 0) (z 0) z) ∧
-      (∀ zStar ∈ TauCeti.omegaLimitSet z,
+      (∀ zStar ∈ PaperLib.Optimization.omegaLimitSet z,
         HasKLPropertyAt H (threeStepMk zStar zStar zStar) →
           Summable (fun k : ℕ ↦ ‖z (k + 1) - z k‖) ∧
           Tendsto z atTop (𝓝 zStar) ∧
@@ -977,7 +978,7 @@ theorem tiBPALM_theorem31 [ProperSpace X] [ProperSpace Y]
           linarith
       _ = b * (stepNormDiff (z 0) (z 0) z (k + 2) + stepNormDiff (z 0) (z 0) z (k + 1) +
             stepNormDiff (z 0) (z 0) z k) := by dsimp only [b]; ring
-  have hH3 : ∀ zTilde ∈ TauCeti.omegaLimitSet z,
+  have hH3 : ∀ zTilde ∈ PaperLib.Optimization.omegaLimitSet z,
       SatisfiesH3 H (threeStepMk zTilde zTilde zTilde) (z 0) (z 0) z := fun zTilde hzTilde ↦ by
     obtain ⟨σ, hσ, hσ_lim⟩ := mem_omegaLimitSet_iff_subseq.1 hzTilde
     have hu_lim : Tendsto (fun j ↦ u (σ j)) atTop (𝓝 (threeStepMk zTilde zTilde zTilde)) := by

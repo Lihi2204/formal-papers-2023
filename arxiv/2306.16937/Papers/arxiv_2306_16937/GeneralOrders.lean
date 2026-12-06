@@ -41,20 +41,19 @@ to general binary relations `R : (Fin m → ℝ) → (Fin m → ℝ) → Prop`:
 
 ## Main declarations
 
-- `ProbabilityTheory.VectorMDP.relWhiteSet`, `ProbabilityTheory.VectorMDP.relWhitePreSet`,
-  `ProbabilityTheory.VectorMDP.IsRelWhiteSolution`,
-  `ProbabilityTheory.VectorMDP.HasRelPropertyP`.
-- `ProbabilityTheory.VectorMDP.IsDeterministic.hasRelPropertyP`,
-  `ProbabilityTheory.VectorMDP.relWhiteSet_eq_relMaximalElements_of_hasRelPropertyP`.
-- `ProbabilityTheory.VectorMDP.IsDeterministic.relWhiteSet_eq_relMaximalElements_of_c2`,
-  `ProbabilityTheory.VectorMDP.IsDeterministic.isRelWhiteSolution_of_c2`.
-- `ProbabilityTheory.VectorMDP.IsDeterministic.relWhiteSet_eq_relMaximalElements_of_c1_repaired`,
-  `ProbabilityTheory.VectorMDP.IsDeterministic.isRelWhiteSolution_of_c1_repaired`.
-- `ProbabilityTheory.VectorMDP.c1CounterexampleRel`,
-  `ProbabilityTheory.VectorMDP.c1CounterexampleMDP`,
-  `ProbabilityTheory.VectorMDP.c1CounterexampleMDP_isDeterministic`,
-  `ProbabilityTheory.VectorMDP.c1_literal_conditions_hold`,
-  `ProbabilityTheory.VectorMDP.c1_literal_counterexample`.
+In `namespace Papers.arxiv_2306_16937`:
+
+- `VectorMDP.relWhiteSet`, `VectorMDP.relWhitePreSet`, `VectorMDP.IsRelWhiteSolution`,
+  `VectorMDP.HasRelPropertyP`.
+- `VectorMDP.IsDeterministic.hasRelPropertyP`,
+  `VectorMDP.relWhiteSet_eq_relMaximalElements_of_hasRelPropertyP`.
+- `VectorMDP.IsDeterministic.relWhiteSet_eq_relMaximalElements_of_c2`,
+  `VectorMDP.IsDeterministic.isRelWhiteSolution_of_c2`.
+- `VectorMDP.IsDeterministic.relWhiteSet_eq_relMaximalElements_of_c1_repaired`,
+  `VectorMDP.IsDeterministic.isRelWhiteSolution_of_c1_repaired`.
+- `VectorMDP.c1CounterexampleRel`, `VectorMDP.c1CounterexampleMDP`,
+  `VectorMDP.c1CounterexampleMDP_isDeterministic`, `VectorMDP.c1_literal_conditions_hold`,
+  `VectorMDP.c1_literal_counterexample`.
 
 ## Source correspondence
 
@@ -82,13 +81,13 @@ to general binary relations `R : (Fin m → ℝ) → (Fin m → ℝ) → Prop`:
   antisymmetry suffices (`relWhiteSet_eq_relMaximalElements_of_c1_repaired`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
 open scoped BigOperators Topology
 
-namespace ProbabilityTheory
+namespace Papers.arxiv_2306_16937
 
 namespace VectorMDP
 
@@ -98,7 +97,7 @@ variable {S A : Type*} {m N : ℕ} [Fintype S] [TopologicalSpace A]
 variable (M : VectorMDP S A m N)
 
 /-- Auxiliary backward solver for relation-parametric White equations in remaining steps `r`. -/
-def relWhiteSetAux (R : (Fin m → ℝ) → (Fin m → ℝ) → Prop) : ℕ → ℕ → S → Set (Fin m → ℝ)
+@[expose] def relWhiteSetAux (R : (Fin m → ℝ) → (Fin m → ℝ) → Prop) : ℕ → ℕ → S → Set (Fin m → ℝ)
   | 0, _, s => {M.terminalReward s}
   | r + 1, t, s =>
     if ht : t < N - 1 then
@@ -106,6 +105,7 @@ def relWhiteSetAux (R : (Fin m → ℝ) → (Fin m → ℝ) → Prop) : ℕ → 
     else {M.terminalReward s}
 
 /-- Canonical solution `U_t(s)` to White's equations for a binary relation `R`. -/
+@[expose]
 def relWhiteSet (R : (Fin m → ℝ) → (Fin m → ℝ) → Prop) (t : Fin N) (s : S) : Set (Fin m → ℝ) :=
   M.relWhiteSetAux R (N - 1 - t.val) t.val s
 
@@ -114,7 +114,7 @@ lemma relWhiteSet_def (R : (Fin m → ℝ) → (Fin m → ℝ) → Prop) (t : Fi
     M.relWhiteSet R t s = M.relWhiteSetAux R (N - 1 - t.val) t.val s := rfl
 
 /-- Relation-parametric pre-Pareto backup set `F_t(s)`. -/
-def relWhitePreSet (R : (Fin m → ℝ) → (Fin m → ℝ) → Prop) (t : Fin (N - 1)) (s : S) :
+@[expose] def relWhitePreSet (R : (Fin m → ℝ) → (Fin m → ℝ) → Prop) (t : Fin (N - 1)) (s : S) :
     Set (Fin m → ℝ) :=
   M.whiteBellmanSet (M.relWhiteSet R (M.succEpoch t)) t s
 
@@ -153,7 +153,7 @@ lemma relWhiteSet_subset_relWhitePreSet (R : (Fin m → ℝ) → (Fin m → ℝ)
   exact Order.relMaximalElements_subset R _
 
 /-- Predicate asserting that `U` solves the relation-parametric White equations for `R`. -/
-def IsRelWhiteSolution (R : (Fin m → ℝ) → (Fin m → ℝ) → Prop)
+@[expose] def IsRelWhiteSolution (R : (Fin m → ℝ) → (Fin m → ℝ) → Prop)
     (U : (t : Fin N) → S → Set (Fin m → ℝ)) : Prop :=
   (∀ s, U M.lastEpoch s = {M.terminalReward s}) ∧
     ∀ (t : Fin (N - 1)) (s : S),
@@ -208,7 +208,7 @@ theorem IsRelWhiteSolution.eq_relWhiteSet {R : (Fin m → ℝ) → (Fin m → �
   funext fun t ↦ funext fun s ↦ M.isRelWhiteSolution_eq_aux hU (N - 1 - t.val) t.val t.isLt rfl s
 
 /-- Relation-parametric Markovian backup feasibility predicate for a binary relation `R`. -/
-def HasRelPropertyP (R : (Fin m → ℝ) → (Fin m → ℝ) → Prop) : Prop :=
+@[expose] def HasRelPropertyP (R : (Fin m → ℝ) → (Fin m → ℝ) → Prop) : Prop :=
   ∀ (t : Fin (N - 1)) (s : S), M.relWhitePreSet R t s ⊆ M.markovReturnSet (M.epochCast t) s
 
 /-- Definitional unfolding of `VectorMDP.HasRelPropertyP`. -/
@@ -616,7 +616,7 @@ section C1LiteralErratum
 
 /-- Preorder on `ℝ^2` comparing only the first coordinate (`x 0 ≤ y 0`): transitive, closed upper
 sections, translation and nonnegative-scaling monotonic, yet non-antisymmetric. -/
-def c1CounterexampleRel (y x : Fin 2 → ℝ) : Prop :=
+@[expose] def c1CounterexampleRel (y x : Fin 2 → ℝ) : Prop :=
   x 0 ≤ y 0
 
 /-- Definitional unfolding of `VectorMDP.c1CounterexampleRel`. -/
@@ -629,7 +629,7 @@ lemma c1CounterexampleRel_iff {y x : Fin 2 → ℝ} :
     c1CounterexampleRel y x ↔ x 0 ≤ y 0 := Iff.rfl
 
 /-- Stage reward function for `c1CounterexampleMDP`. -/
-def c1Reward (t : Fin 2) (s a : Fin 2) : Fin 2 → ℝ :=
+@[expose] def c1Reward (t : Fin 2) (s a : Fin 2) : Fin 2 → ℝ :=
   if t = 0 ∧ s = 0 ∧ a = 0 then ![2, 0]
   else if t = 1 ∧ s = 1 ∧ a = 0 then ![1, 0]
   else if t = 1 ∧ s = 1 ∧ a = 1 then ![1, 1]
@@ -644,7 +644,7 @@ lemma c1Reward_def (t : Fin 2) (s a : Fin 2) :
       else ![0, 0]) := rfl
 
 /-- Transition probability function for `c1CounterexampleMDP`. -/
-def c1Transition (t : Fin 2) (s a j : Fin 2) : ℝ :=
+@[expose] def c1Transition (t : Fin 2) (s a j : Fin 2) : ℝ :=
   if t = 0 ∧ s = 0 ∧ a = 1 then (if j = 1 then 1 else 0)
   else (if j = 0 then 1 else 0)
 
@@ -656,7 +656,7 @@ lemma c1Transition_def (t : Fin 2) (s a j : Fin 2) :
 
 /-- Concrete `3`-epoch, `2`-state, `2`-action, `2`-objective deterministic vector MDP witnessing
 failure of the relation-parametric White equations for non-antisymmetric preorders. -/
-def c1CounterexampleMDP : VectorMDP (Fin 2) (Fin 2) 2 3 where
+@[expose] def c1CounterexampleMDP : VectorMDP (Fin 2) (Fin 2) 2 3 where
   horizon_ge := by omega
   state_nonempty := ⟨0⟩
   avail _ := Set.univ
@@ -813,4 +813,4 @@ end C1LiteralErratum
 
 end VectorMDP
 
-end ProbabilityTheory
+end Papers.arxiv_2306_16937

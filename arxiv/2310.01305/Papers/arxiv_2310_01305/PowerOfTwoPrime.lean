@@ -24,100 +24,100 @@ axioms.
 ## Main declarations
 
 - **Section 1 background predicates and bridges**:
-  - Multiply-perfect numbers: `Nat.IsMultiplyPerfectWith`, `Nat.isMultiplyPerfectWith_def`,
-    `Nat.isMultiplyPerfectWith_iff`, `Nat.IsMultiplyPerfect`, `Nat.isMultiplyPerfect_def`,
-    `Nat.isMultiplyPerfect_iff`, `Nat.isMultiplyPerfect_iff_exists`,
-    `Nat.Perfect.isMultiplyPerfectWith_two`, `Nat.isMultiplyPerfectWith_two_iff_perfect`,
-    `Nat.Perfect.isMultiplyPerfect`, `Nat.isMultiplyPerfectWith_three_one_hundred_twenty`,
-    `Nat.isMultiplyPerfect_one_hundred_twenty`, `Nat.not_isMultiplyPerfect_twelve`.
-  - Quasiperfect numbers: `Nat.IsQuasiperfect`, `Nat.isQuasiperfect_def`,
-    `Nat.isQuasiperfect_iff`, `Nat.isQuasiperfect_iff_isKNearPerfectWith_one`,
-    `Nat.IsQuasiperfect.isKNearPerfect_one`.
-  - Pollack–Shevelev $1$-near-perfect families: `Nat.pollack_shevelev_family_one`,
-    `Nat.pollack_shevelev_family_two`, `Nat.pollack_shevelev_family_three`, and witness
-    `Nat.isKNearPerfectWith_one_four_twelve`.
+  - Multiply-perfect numbers: `IsMultiplyPerfectWith`, `isMultiplyPerfectWith_def`,
+    `isMultiplyPerfectWith_iff`, `IsMultiplyPerfect`, `isMultiplyPerfect_def`,
+    `isMultiplyPerfect_iff`, `isMultiplyPerfect_iff_exists`,
+    `Perfect.isMultiplyPerfectWith_two`, `isMultiplyPerfectWith_two_iff_perfect`,
+    `Perfect.isMultiplyPerfect`, `isMultiplyPerfectWith_three_one_hundred_twenty`,
+    `isMultiplyPerfect_one_hundred_twenty`, `not_isMultiplyPerfect_twelve`.
+  - Quasiperfect numbers: `IsQuasiperfect`, `isQuasiperfect_def`,
+    `isQuasiperfect_iff`, `isQuasiperfect_iff_isKNearPerfectWith_one`,
+    `IsQuasiperfect.isKNearPerfect_one`.
+  - Pollack–Shevelev $1$-near-perfect families: `pollack_shevelev_family_one`,
+    `pollack_shevelev_family_two`, `pollack_shevelev_family_three`, and witness
+    `isKNearPerfectWith_one_four_twelve`.
   - Prime-power $\sigma_1$ closed form in $\mathbb{N}$:
-    `Nat.sigma_one_prime_pow_mul_pred`, `Nat.pred_dvd_pow_succ_sub_one_of_prime`,
-    `Nat.sigma_one_prime_pow_eq_div_nat`, `Nat.sigma_one_two_pow_mul_odd_prime` (together with
+    `sigma_one_prime_pow_mul_pred`, `pred_dvd_pow_succ_sub_one_of_prime`,
+    `sigma_one_prime_pow_eq_div_nat`, `sigma_one_two_pow_mul_odd_prime` (together with
     `ArithmeticFunction.isMultiplicative_sigma`, `ArithmeticFunction.sigma_one_apply_prime_pow`,
     and `Nat.sigma_one_prime_pow_eq_div_rat`).
 - **Section 2 — $2$-near-perfect numbers of the form $2^k p$**:
-  - Divisor-sum equation and parity: `Nat.IsTwoNearPerfectWith.ne_two_of_two_pow_mul`,
-    `Nat.IsTwoNearPerfectWith.one_le_exp_of_two_pow_mul_prime`,
-    `Nat.IsTwoNearPerfectWith.two_pow_mul_prime_add_eq`,
-    `Nat.IsTwoNearPerfectWith.two_pow_mul_prime_eq_sub`,
-    `Nat.IsTwoNearPerfectWith.two_pow_mul_prime_int_eq`,
-    `Nat.isTwoNearPerfectWith_two_pow_mul_odd_prime_iff_add_eq`,
-    `Nat.IsTwoNearPerfectWith.two_pow_mul_prime_even_iff_even`,
-    `Nat.IsTwoNearPerfectWith.two_pow_mul_prime_odd_iff_odd`.
+  - Divisor-sum equation and parity: `IsTwoNearPerfectWith.ne_two_of_two_pow_mul`,
+    `IsTwoNearPerfectWith.one_le_exp_of_two_pow_mul_prime`,
+    `IsTwoNearPerfectWith.two_pow_mul_prime_add_eq`,
+    `IsTwoNearPerfectWith.two_pow_mul_prime_eq_sub`,
+    `IsTwoNearPerfectWith.two_pow_mul_prime_int_eq`,
+    `isTwoNearPerfectWith_two_pow_mul_odd_prime_iff_add_eq`,
+    `IsTwoNearPerfectWith.two_pow_mul_prime_even_iff_even`,
+    `IsTwoNearPerfectWith.two_pow_mul_prime_odd_iff_odd`.
   - Main classification, exact rational fraction forms, converse constructors, and equivalence:
-    `Nat.isTwoNearPerfectWith_two_pow_mul_prime_classification`,
-    `Nat.IsTwoNearPerfectWith.two_pow_mul_prime_cases`,
-    `Nat.IsTwoNearPerfectWith.two_pow_mul_prime_case_three_eq_rat`,
-    `Nat.IsTwoNearPerfectWith.two_pow_mul_prime_case_four_eq_rat`,
-    `Nat.isTwoNearPerfectWith_two_pow_mul_prime_of_mersenne`,
-    `Nat.isTwoNearPerfectWith_two_pow_mul_mersenne`,
-    `Nat.isTwoNearPerfectWith_two_pow_mul_prime_of_case_two`,
-    `Nat.isTwoNearPerfectWith_two_pow_mul_prime_of_case_two_sub`,
-    `Nat.isTwoNearPerfectWith_two_pow_mul_prime_of_case_three`,
-    `Nat.isTwoNearPerfectWith_two_pow_mul_prime_of_case_three_div`,
-    `Nat.isTwoNearPerfectWith_two_pow_mul_prime_of_case_three_rat`,
-    `Nat.isTwoNearPerfectWith_two_pow_mul_prime_of_case_four`,
-    `Nat.isTwoNearPerfectWith_two_pow_mul_prime_of_case_four_div`,
-    `Nat.isTwoNearPerfectWith_two_pow_mul_prime_of_case_four_rat`,
-    `Nat.isTwoNearPerfectWith_two_pow_mul_prime_iff`,
-    `Nat.isTwoNearPerfect_two_pow_mul_prime_iff`.
+    `isTwoNearPerfectWith_two_pow_mul_prime_classification`,
+    `IsTwoNearPerfectWith.two_pow_mul_prime_cases`,
+    `IsTwoNearPerfectWith.two_pow_mul_prime_case_three_eq_rat`,
+    `IsTwoNearPerfectWith.two_pow_mul_prime_case_four_eq_rat`,
+    `isTwoNearPerfectWith_two_pow_mul_prime_of_mersenne`,
+    `isTwoNearPerfectWith_two_pow_mul_mersenne`,
+    `isTwoNearPerfectWith_two_pow_mul_prime_of_case_two`,
+    `isTwoNearPerfectWith_two_pow_mul_prime_of_case_two_sub`,
+    `isTwoNearPerfectWith_two_pow_mul_prime_of_case_three`,
+    `isTwoNearPerfectWith_two_pow_mul_prime_of_case_three_div`,
+    `isTwoNearPerfectWith_two_pow_mul_prime_of_case_three_rat`,
+    `isTwoNearPerfectWith_two_pow_mul_prime_of_case_four`,
+    `isTwoNearPerfectWith_two_pow_mul_prime_of_case_four_div`,
+    `isTwoNearPerfectWith_two_pow_mul_prime_of_case_four_rat`,
+    `isTwoNearPerfectWith_two_pow_mul_prime_iff`,
+    `isTwoNearPerfect_two_pow_mul_prime_iff`.
   - Concrete intended-domain witnesses across all four families ($n = 12, 56, 40, 48, 352, 96$):
-    `Nat.isTwoNearPerfectWith_two_sq_mul_three`,
-    `Nat.isTwoNearPerfectWith_one_seven_fifty_six`, `Nat.isTwoNearPerfect_fifty_six`,
-    `Nat.isTwoNearPerfectWith_two_eight_forty`, `Nat.isTwoNearPerfect_forty`,
-    `Nat.isTwoNearPerfectWith_four_twenty_four_forty_eight`,
-    `Nat.isTwoNearPerfectWith_sixteen_twelve_forty_eight`, `Nat.isTwoNearPerfect_forty_eight`,
-    `Nat.isTwoNearPerfectWith_eight_forty_four_three_hundred_fifty_two`,
-    `Nat.isTwoNearPerfect_three_hundred_fifty_two`,
-    `Nat.isTwoNearPerfectWith_twelve_forty_eight_ninety_six`,
-    `Nat.isTwoNearPerfect_ninety_six`.
+    `isTwoNearPerfectWith_two_sq_mul_three`,
+    `isTwoNearPerfectWith_one_seven_fifty_six`, `isTwoNearPerfect_fifty_six`,
+    `isTwoNearPerfectWith_two_eight_forty`, `isTwoNearPerfect_forty`,
+    `isTwoNearPerfectWith_four_twenty_four_forty_eight`,
+    `isTwoNearPerfectWith_sixteen_twelve_forty_eight`, `isTwoNearPerfect_forty_eight`,
+    `isTwoNearPerfectWith_eight_forty_four_three_hundred_fifty_two`,
+    `isTwoNearPerfect_three_hundred_fifty_two`,
+    `isTwoNearPerfectWith_twelve_forty_eight_ninety_six`,
+    `isTwoNearPerfect_ninety_six`.
 
 ## Source correspondence
 
 - `arXiv:2310.01305v1`, Section 1 (Introduction):
-  - Multiply-perfect and quasiperfect definitions and bridges (pp. 1–2):
-    `Nat.IsMultiplyPerfectWith`, `Nat.IsMultiplyPerfect`, `Nat.isMultiplyPerfect_iff_exists`,
-    `Nat.isMultiplyPerfectWith_two_iff_perfect`,
-    `Nat.isMultiplyPerfectWith_three_one_hundred_twenty`,
-    `Nat.IsQuasiperfect`, `Nat.isQuasiperfect_iff_isKNearPerfectWith_one` (alongside
+  - Multiply-perfect and quasiperfect definitions and bridges (`main.tex:56, 62`):
+    `IsMultiplyPerfectWith`, `IsMultiplyPerfect`, `isMultiplyPerfect_iff_exists`,
+    `isMultiplyPerfectWith_two_iff_perfect`,
+    `isMultiplyPerfectWith_three_one_hundred_twenty`,
+    `IsQuasiperfect`, `isQuasiperfect_iff_isKNearPerfectWith_one` (alongside
     `Nat.IsKNearPerfectWith`, `Nat.IsKNearPerfect`, `Nat.isKNearPerfect_zero_iff_perfect`,
     `Nat.not_isKNearPerfect_seventy`, and `Nat.WeirdNumbersEvenConjecture` in
     `PaperLib.NumberTheory.ArithmeticFunction.NearPerfect`).
-  - Pollack–Shevelev families (1)–(3) of $1$-near-perfect numbers (p. 2):
-    `Nat.pollack_shevelev_family_one`, `Nat.pollack_shevelev_family_two`,
-    `Nat.pollack_shevelev_family_three`, `Nat.isKNearPerfectWith_one_four_twelve`.
-  - Lemma 3: `ArithmeticFunction.isMultiplicative_sigma`,
+  - Pollack–Shevelev families (1)–(3) of $1$-near-perfect numbers (`main.tex:65–71`):
+    `pollack_shevelev_family_one`, `pollack_shevelev_family_two`,
+    `pollack_shevelev_family_three`, `isKNearPerfectWith_one_four_twelve`.
+  - Lemma 3 (`main.tex:96–102`): `ArithmeticFunction.isMultiplicative_sigma`,
     `Nat.Coprime.sigma_one_mul`, `ArithmeticFunction.sigma_one_apply_prime_pow`,
-    `Nat.sigma_one_prime_pow_eq_div_rat`, `Nat.sigma_one_prime_pow_mul_pred`,
-    `Nat.pred_dvd_pow_succ_sub_one_of_prime`, `Nat.sigma_one_prime_pow_eq_div_nat`.
+    `Nat.sigma_one_prime_pow_eq_div_rat`, `sigma_one_prime_pow_mul_pred`,
+    `pred_dvd_pow_succ_sub_one_of_prime`, `sigma_one_prime_pow_eq_div_nat`.
 - `arXiv:2310.01305v1`, Section 2 (Proof of Theorem 1):
-  - Equation (3) and divisor parity:
-    `Nat.IsTwoNearPerfectWith.two_pow_mul_prime_add_eq`,
-    `Nat.IsTwoNearPerfectWith.two_pow_mul_prime_eq_sub`,
-    `Nat.IsTwoNearPerfectWith.two_pow_mul_prime_int_eq`,
-    `Nat.IsTwoNearPerfectWith.two_pow_mul_prime_even_iff_even`.
-  - Theorem 1:
-    `Nat.isTwoNearPerfectWith_two_pow_mul_prime_classification`,
-    `Nat.IsTwoNearPerfectWith.two_pow_mul_prime_cases`,
-    `Nat.isTwoNearPerfectWith_two_pow_mul_prime_iff`,
-    `Nat.isTwoNearPerfect_two_pow_mul_prime_iff`.
+  - Equation (3) and divisor parity (`main.tex:123–126`):
+    `IsTwoNearPerfectWith.two_pow_mul_prime_add_eq`,
+    `IsTwoNearPerfectWith.two_pow_mul_prime_eq_sub`,
+    `IsTwoNearPerfectWith.two_pow_mul_prime_int_eq`,
+    `IsTwoNearPerfectWith.two_pow_mul_prime_even_iff_even`.
+  - Theorem 1 (`main.tex:83–90`):
+    `isTwoNearPerfectWith_two_pow_mul_prime_classification`,
+    `IsTwoNearPerfectWith.two_pow_mul_prime_cases`,
+    `isTwoNearPerfectWith_two_pow_mul_prime_iff`,
+    `isTwoNearPerfect_two_pow_mul_prime_iff`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
-namespace Nat
+namespace Papers.arxiv_2310_01305
 
-open Finset
+open Nat Finset
 open scoped ArithmeticFunction.sigma
 
 /-! ### Section 1: Multiply-Perfect and Quasiperfect Numbers -/
@@ -125,14 +125,14 @@ open scoped ArithmeticFunction.sigma
 section BackgroundPredicates
 
 /-- A natural number `n` is `m`-multiply-perfect if `0 < n` and `σ 1 n = m * n`. -/
-def IsMultiplyPerfectWith (m n : ℕ) : Prop :=
+@[expose] def IsMultiplyPerfectWith (m n : ℕ) : Prop :=
   0 < n ∧ σ 1 n = m * n
 deriving Decidable
 
 theorem isMultiplyPerfectWith_def (m n : ℕ) :
     IsMultiplyPerfectWith m n = (0 < n ∧ σ 1 n = m * n) := rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isMultiplyPerfectWith_iff {m n : ℕ} :
     IsMultiplyPerfectWith m n ↔ 0 < n ∧ σ 1 n = m * n := Iff.rfl
 
@@ -144,14 +144,14 @@ theorem IsMultiplyPerfectWith.sigma_one_eq {m n : ℕ} (h : IsMultiplyPerfectWit
     σ 1 n = m * n := h.2
 
 /-- A natural number `n` is multiply-perfect if `0 < n` and `n ∣ σ 1 n`. -/
-def IsMultiplyPerfect (n : ℕ) : Prop :=
+@[expose] def IsMultiplyPerfect (n : ℕ) : Prop :=
   0 < n ∧ n ∣ σ 1 n
 deriving Decidable
 
 theorem isMultiplyPerfect_def (n : ℕ) :
     IsMultiplyPerfect n = (0 < n ∧ n ∣ σ 1 n) := rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isMultiplyPerfect_iff {n : ℕ} :
     IsMultiplyPerfect n ↔ 0 < n ∧ n ∣ σ 1 n := Iff.rfl
 
@@ -182,7 +182,7 @@ theorem isMultiplyPerfectWith_two_iff_perfect {n : ℕ} :
 
 /-- Every perfect number is multiply-perfect. -/
 theorem Perfect.isMultiplyPerfect {n : ℕ} (h : n.Perfect) : IsMultiplyPerfect n :=
-  isMultiplyPerfect_iff_exists.mpr ⟨2, h.isMultiplyPerfectWith_two⟩
+  isMultiplyPerfect_iff_exists.mpr ⟨2, Perfect.isMultiplyPerfectWith_two h⟩
 
 /-- The number `120` is `3`-multiply-perfect (`σ 1 120 = 360 = 3 * 120`). -/
 theorem isMultiplyPerfectWith_three_one_hundred_twenty : IsMultiplyPerfectWith 3 120 := by
@@ -199,14 +199,14 @@ theorem not_isMultiplyPerfect_twelve : ¬ IsMultiplyPerfect 12 := by
   decide
 
 /-- A natural number `n` is quasiperfect if `0 < n` and `σ 1 n = 2 * n + 1`. -/
-def IsQuasiperfect (n : ℕ) : Prop :=
+@[expose] def IsQuasiperfect (n : ℕ) : Prop :=
   0 < n ∧ σ 1 n = 2 * n + 1
 deriving Decidable
 
 theorem isQuasiperfect_def (n : ℕ) :
     IsQuasiperfect n = (0 < n ∧ σ 1 n = 2 * n + 1) := rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isQuasiperfect_iff {n : ℕ} :
     IsQuasiperfect n ↔ 0 < n ∧ σ 1 n = 2 * n + 1 := Iff.rfl
 
@@ -371,7 +371,7 @@ theorem IsTwoNearPerfectWith.one_le_exp_of_two_pow_mul_prime (hp : p.Prime)
 theorem IsTwoNearPerfectWith.two_pow_mul_prime_add_eq (hp : p.Prime)
     (h : IsTwoNearPerfectWith d₁ d₂ (2 ^ k * p)) :
     p + d₁ + d₂ + 1 = 2 ^ (k + 1) := by
-  have hp2 : p ≠ 2 := h.ne_two_of_two_pow_mul
+  have hp2 : p ≠ 2 := IsTwoNearPerfectWith.ne_two_of_two_pow_mul h
   have h1 : IsTwoNearPerfectWith d₁ d₂ (2 ^ k * p ^ 1) := by simpa using h
   have heq := h1.two_pow_mul_odd_prime_pow_equiv_eq hp hp2
   have hlt := h1.prime_lt_two_pow_succ hp hp2
@@ -383,7 +383,7 @@ theorem IsTwoNearPerfectWith.two_pow_mul_prime_add_eq (hp : p.Prime)
 theorem IsTwoNearPerfectWith.two_pow_mul_prime_eq_sub (hp : p.Prime)
     (h : IsTwoNearPerfectWith d₁ d₂ (2 ^ k * p)) :
     p = 2 ^ (k + 1) - 1 - d₁ - d₂ := by
-  have := h.two_pow_mul_prime_add_eq hp
+  have := IsTwoNearPerfectWith.two_pow_mul_prime_add_eq hp h
   omega
 
 /-- Integer divisor-sum equation `(p : ℤ) = 2 ^ (k + 1) - 1 - d₁ - d₂` for a `2`-near-perfect
@@ -392,7 +392,7 @@ theorem IsTwoNearPerfectWith.two_pow_mul_prime_int_eq (hp : p.Prime)
     (h : IsTwoNearPerfectWith d₁ d₂ (2 ^ k * p)) :
     (p : ℤ) = (2 : ℤ) ^ (k + 1) - 1 - (d₁ : ℤ) - (d₂ : ℤ) := by
   have heq : ((p + d₁ + d₂ + 1 : ℕ) : ℤ) = ((2 ^ (k + 1) : ℕ) : ℤ) :=
-    congr_arg Nat.cast (h.two_pow_mul_prime_add_eq hp)
+    congr_arg Nat.cast (IsTwoNearPerfectWith.two_pow_mul_prime_add_eq hp h)
   push_cast at heq
   linarith
 
@@ -403,7 +403,7 @@ theorem isTwoNearPerfectWith_two_pow_mul_odd_prime_iff_add_eq (hp : p.Prime) (hp
       d₁ ∈ (2 ^ k * p).divisors ∧ d₂ ∈ (2 ^ k * p).divisors ∧ d₁ ≠ d₂ ∧
         p + d₁ + d₂ + 1 = 2 ^ (k + 1) := by
   refine ⟨fun h ↦ ⟨h.left_mem_divisors, h.right_mem_divisors, h.ne,
-    h.two_pow_mul_prime_add_eq hp⟩, fun ⟨hd₁, hd₂, hne, heq⟩ ↦ ?_⟩
+    IsTwoNearPerfectWith.two_pow_mul_prime_add_eq hp h⟩, fun ⟨hd₁, hd₂, hne, heq⟩ ↦ ?_⟩
   have h1 : IsTwoNearPerfectWith d₁ d₂ (2 ^ k * p ^ 1) := by
     rw [isTwoNearPerfectWith_two_pow_mul_odd_prime_pow_iff_equiv_eq hp hp2]
     refine ⟨by simpa using hd₁, by simpa using hd₂, hne, ?_⟩
@@ -416,13 +416,13 @@ theorem isTwoNearPerfectWith_two_pow_mul_odd_prime_iff_add_eq (hp : p.Prime) (hp
 theorem IsTwoNearPerfectWith.two_pow_mul_prime_even_iff_even (hp : p.Prime)
     (h : IsTwoNearPerfectWith d₁ d₂ (2 ^ k * p)) : Even d₁ ↔ Even d₂ := by
   have h1 : IsTwoNearPerfectWith d₁ d₂ (2 ^ k * p ^ 1) := by simpa using h
-  exact h1.even_iff_even_of_odd hp h.ne_two_of_two_pow_mul odd_one
+  exact h1.even_iff_even_of_odd hp (IsTwoNearPerfectWith.ne_two_of_two_pow_mul h) odd_one
 
 /-- Odd-parity form of `IsTwoNearPerfectWith.two_pow_mul_prime_even_iff_even`. -/
 theorem IsTwoNearPerfectWith.two_pow_mul_prime_odd_iff_odd (hp : p.Prime)
     (h : IsTwoNearPerfectWith d₁ d₂ (2 ^ k * p)) : Odd d₁ ↔ Odd d₂ := by
   have h1 : IsTwoNearPerfectWith d₁ d₂ (2 ^ k * p ^ 1) := by simpa using h
-  exact h1.odd_iff_odd_of_odd hp h.ne_two_of_two_pow_mul odd_one
+  exact h1.odd_iff_odd_of_odd hp (IsTwoNearPerfectWith.ne_two_of_two_pow_mul h) odd_one
 
 private lemma odd_divisor_two_pow_mul_prime {d : ℕ} (hp : p.Prime)
     (hd : d ∈ (2 ^ k * p).divisors) (hodd : ¬ Even d) : d = 1 ∨ d = p := by
@@ -467,9 +467,10 @@ theorem isTwoNearPerfectWith_two_pow_mul_prime_classification {n d₁ d₂ k p :
         p = (2 ^ (k + 1) - 1) / (1 + 2 ^ a + 2 ^ b) ∧
         ({d₁, d₂} : Finset ℕ) = {2 ^ a * p, 2 ^ b * p}) := by
   subst hn
-  have hp2 : p ≠ 2 := h.ne_two_of_two_pow_mul
-  have heq : p + d₁ + d₂ + 1 = 2 ^ (k + 1) := h.two_pow_mul_prime_add_eq hp
-  have hpar : Even d₁ ↔ Even d₂ := h.two_pow_mul_prime_even_iff_even hp
+  have hp2 : p ≠ 2 := IsTwoNearPerfectWith.ne_two_of_two_pow_mul h
+  have heq : p + d₁ + d₂ + 1 = 2 ^ (k + 1) :=
+    IsTwoNearPerfectWith.two_pow_mul_prime_add_eq hp h
+  have hpar : Even d₁ ↔ Even d₂ := IsTwoNearPerfectWith.two_pow_mul_prime_even_iff_even hp h
   have h2k_gt : 1 < 2 ^ k := Nat.one_lt_two_pow hk.ne'
   by_cases he₁ : Even d₁
   · have he₂ : Even d₂ := hpar.mp he₁
@@ -531,7 +532,7 @@ theorem IsTwoNearPerfectWith.two_pow_mul_prime_cases (hp : p.Prime)
         p = (2 ^ (k + 1) - 1) / (1 + 2 ^ a + 2 ^ b) ∧
         ({d₁, d₂} : Finset ℕ) = {2 ^ a * p, 2 ^ b * p}) :=
   isTwoNearPerfectWith_two_pow_mul_prime_classification h rfl hp
-    (h.one_le_exp_of_two_pow_mul_prime hp)
+    (IsTwoNearPerfectWith.one_le_exp_of_two_pow_mul_prime hp h)
 
 /-- Exact rational quotient formula `(p : ℚ) = (2 ^ (k + 1) - 2 ^ a - 1) / (1 + 2 ^ b)` for a
 `2`-near-perfect number `2 ^ k * p` (`p` prime) with omitted divisors `2 ^ a` and `2 ^ b * p`. -/
@@ -539,7 +540,7 @@ theorem IsTwoNearPerfectWith.two_pow_mul_prime_case_three_eq_rat {a b : ℕ} (hp
     (h : IsTwoNearPerfectWith (2 ^ a) (2 ^ b * p) (2 ^ k * p)) :
     (p : ℚ) = ((2 : ℚ) ^ (k + 1) - (2 : ℚ) ^ a - 1) / (1 + (2 : ℚ) ^ b) := by
   have heq : ((p + 2 ^ a + 2 ^ b * p + 1 : ℕ) : ℚ) = ((2 ^ (k + 1) : ℕ) : ℚ) :=
-    congr_arg Nat.cast (h.two_pow_mul_prime_add_eq hp)
+    congr_arg Nat.cast (IsTwoNearPerfectWith.two_pow_mul_prime_add_eq hp h)
   push_cast at heq
   rw [eq_div_iff (by positivity)]
   linarith
@@ -551,7 +552,7 @@ theorem IsTwoNearPerfectWith.two_pow_mul_prime_case_four_eq_rat {a b : ℕ} (hp 
     (h : IsTwoNearPerfectWith (2 ^ a * p) (2 ^ b * p) (2 ^ k * p)) :
     (p : ℚ) = ((2 : ℚ) ^ (k + 1) - 1) / (1 + (2 : ℚ) ^ a + (2 : ℚ) ^ b) := by
   have heq : ((p + 2 ^ a * p + 2 ^ b * p + 1 : ℕ) : ℚ) = ((2 ^ (k + 1) : ℕ) : ℚ) :=
-    congr_arg Nat.cast (h.two_pow_mul_prime_add_eq hp)
+    congr_arg Nat.cast (IsTwoNearPerfectWith.two_pow_mul_prime_add_eq hp h)
   push_cast at heq
   rw [eq_div_iff (by positivity)]
   linarith
@@ -731,7 +732,7 @@ theorem isTwoNearPerfectWith_two_pow_mul_prime_iff (hp : p.Prime) :
           (1 + 2 ^ a + 2 ^ b) ∣ (2 ^ (k + 1) - 1) ∧
           p = (2 ^ (k + 1) - 1) / (1 + 2 ^ a + 2 ^ b) ∧
           ({d₁, d₂} : Finset ℕ) = {2 ^ a * p, 2 ^ b * p}) := by
-  refine ⟨fun h ↦ h.two_pow_mul_prime_cases hp, ?_⟩
+  refine ⟨fun h ↦ IsTwoNearPerfectWith.two_pow_mul_prime_cases hp h, ?_⟩
   rintro (⟨hp_eq, hpair⟩ | ⟨a, b, ha, hab, hbk, heq, -, hpair⟩ |
     ⟨a, b, ha, hak, -, hbk, heq, -, -, hpair⟩ | ⟨a, b, -, hab, hbk, heq, -, -, hpair⟩)
   · exact isTwoNearPerfectWith_of_pair_eq
@@ -753,7 +754,8 @@ theorem isTwoNearPerfect_two_pow_mul_prime_iff (hp : p.Prime) :
         (∃ a b : ℕ, 1 ≤ a ∧ a < b ∧ b ≤ k ∧ p * (1 + 2 ^ a + 2 ^ b) = 2 ^ (k + 1) - 1) := by
   rw [isTwoNearPerfect_iff]
   refine ⟨fun ⟨d₁, d₂, h⟩ ↦ ?_, ?_⟩
-  · rcases h.two_pow_mul_prime_cases hp with ⟨hp_eq, -⟩ | ⟨a, b, ha, hab, hbk, heq, -⟩ |
+  · rcases IsTwoNearPerfectWith.two_pow_mul_prime_cases hp h with
+      ⟨hp_eq, -⟩ | ⟨a, b, ha, hab, hbk, heq, -⟩ |
       ⟨a, b, ha, hak, hb, hbk, heq, -⟩ | ⟨a, b, ha, hab, hbk, heq, -⟩
     · exact Or.inl hp_eq
     · exact Or.inr (Or.inl ⟨a, b, ha, hab, hbk, heq⟩)
@@ -842,4 +844,4 @@ theorem isTwoNearPerfect_ninety_six : IsTwoNearPerfect 96 :=
 
 end ConcreteWitnesses
 
-end Nat
+end Papers.arxiv_2310_01305

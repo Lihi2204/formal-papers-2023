@@ -53,7 +53,7 @@ the source manuscript.
 
 ## Formalization Notes
 
-In `Manuscript.tex:391-424` (`\label{eq1}` and `\label{lemmaeq1}`), replacing
+In `Manuscript.tex:391-424` (Lemmas 4.1 and 4.2), replacing
 `∑_{k = m + 1}^n a_k` by `χ ∑_{k = m + 1}^n k⁻¹ + O(1)` requires boundedness of the partial sums
 `∑_{k < n} (a_k - χ / (k + 1))`. Without that hypothesis, `logPerturbSeq` satisfies `a_n > 0`
 and `(n + 1) a_n → 1` while `not_seqAsymp_logPerturbSeq` and `not_seqAsymp_range_logPerturbSeq`

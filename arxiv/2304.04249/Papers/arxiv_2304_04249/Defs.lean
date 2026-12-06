@@ -39,26 +39,27 @@ missing observations"* (`arXiv:2304.04249v1`).
 ## Source correspondence
 
 - `manuscript_arXiv.tex` (`arXiv:2304.04249v1`):
-  - Section 1,  (lines 74–92): `weightedNumerator`, `weightedDenominator`,
+  - Section 1, Eq. (1) (lines 74–92): `weightedNumerator`, `weightedDenominator`,
     `spatialMean`, `ratioMap`.
-  - Section 2.1, ,  (lines 160–188): `IsBernoulliIndicator`,
+  - Section 2.1, Eqs. (3)–(4) (lines 160–188): `IsBernoulliIndicator`,
     `taylorTermA`, `taylorTermB`, `taylorTermC`, `taylorTermC_eq`.
-  - Section 2.2, ,  (lines 298–316): `secondOrderTaylor`,
+  - Section 2.2, Eqs. (14)–(15) (lines 298–316): `secondOrderTaylor`,
     `secondOrderVarMomentFormula`, `paperEq15Formula`.
-  - Section 3 (lines 398–405) and Simplifications,  (lines 1058–1065):
+  - Section 3 (lines 398–405) and Simplifications, Eq. (49) (lines 1058–1065):
     `uniformWeight`, `spatialVariance`.
 
 ## Formalization Notes
 
-- Equation  in `manuscript_arXiv.tex` (Section 2.2,
-  lines 308–310) omits the term $-2 \frac{\mathbf{E}R}{(\mathbf{E}S)^5}
+- Equation (15) in `manuscript_arXiv.tex` (Section 2.2,
+  lines 307–311) omits the term $-2 \frac{\mathbf{E}R}{(\mathbf{E}S)^5}
   \mathbf{E}[(R - \mathbf{E}R)(S - \mathbf{E}S)^3]$ from the variance of the second-order Taylor
   approximation. Both the exact expression `secondOrderVarMomentFormula` and the literal
-  manuscript expression `paperEq15Formula` are defined here; the discrepancy identity and explicit
-  counterexample are proved in `Papers.arxiv-2304.04249.Moments`.
+  manuscript expression `paperEq15Formula` are defined here; the discrepancy identity is proved in
+  `Papers.arxiv_2304_04249.Moments` and the explicit counterexample in
+  `Papers.arxiv_2304_04249.MomentsErrata`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2304_04249
 
@@ -78,12 +79,12 @@ def weightedNumerator (β : ι → ℝ) (s r : ι → Ω → ℝ) (ω : Ω) : �
 
 /-- Definitional equation for `weightedNumerator`. -/
 theorem weightedNumerator_def (β : ι → ℝ) (s r : ι → Ω → ℝ) :
-    weightedNumerator β s r = fun ω ↦ ∑ i, β i * s i ω * r i ω := rfl
+    weightedNumerator β s r = fun ω ↦ ∑ i, β i * s i ω * r i ω := by rfl
 
 /-- Evaluation of `weightedNumerator` at a sample point $\omega$. -/
 @[simp, grind =]
 theorem weightedNumerator_apply (β : ι → ℝ) (s r : ι → Ω → ℝ) (ω : Ω) :
-    weightedNumerator β s r ω = ∑ i, β i * s i ω * r i ω := rfl
+    weightedNumerator β s r ω = ∑ i, β i * s i ω * r i ω := by rfl
 
 /-- Weighted sum of reporting indicators $S(\omega) = \sum_{i \in \iota} \beta_i s_i(\omega)$. -/
 def weightedDenominator (β : ι → ℝ) (s : ι → Ω → ℝ) (ω : Ω) : ℝ :=
@@ -91,12 +92,12 @@ def weightedDenominator (β : ι → ℝ) (s : ι → Ω → ℝ) (ω : Ω) : �
 
 /-- Definitional equation for `weightedDenominator`. -/
 theorem weightedDenominator_def (β : ι → ℝ) (s : ι → Ω → ℝ) :
-    weightedDenominator β s = fun ω ↦ ∑ i, β i * s i ω := rfl
+    weightedDenominator β s = fun ω ↦ ∑ i, β i * s i ω := by rfl
 
 /-- Evaluation of `weightedDenominator` at a sample point $\omega$. -/
 @[simp, grind =]
 theorem weightedDenominator_apply (β : ι → ℝ) (s : ι → Ω → ℝ) (ω : Ω) :
-    weightedDenominator β s ω = ∑ i, β i * s i ω := rfl
+    weightedDenominator β s ω = ∑ i, β i * s i ω := by rfl
 
 /-- Evaluating `weightedNumerator` on the zero observation field yields $0$. -/
 theorem weightedNumerator_zero_right (β : ι → ℝ) (s : ι → Ω → ℝ) (ω : Ω) :
@@ -142,12 +143,12 @@ noncomputable def spatialMean (β : ι → ℝ) (s r : ι → Ω → ℝ) (ω : 
 
 /-- Definitional equation for `spatialMean`. -/
 theorem spatialMean_def (β : ι → ℝ) (s r : ι → Ω → ℝ) :
-    spatialMean β s r = fun ω ↦ weightedNumerator β s r ω / weightedDenominator β s ω := rfl
+    spatialMean β s r = fun ω ↦ weightedNumerator β s r ω / weightedDenominator β s ω := by rfl
 
 /-- Evaluation of `spatialMean` at a sample point $\omega$. -/
 @[simp, grind =]
 theorem spatialMean_apply (β : ι → ℝ) (s r : ι → Ω → ℝ) (ω : Ω) :
-    spatialMean β s r ω = weightedNumerator β s r ω / weightedDenominator β s ω := rfl
+    spatialMean β s r ω = weightedNumerator β s r ω / weightedDenominator β s ω := by rfl
 
 /-- If the denominator $S(\omega)$ vanishes, then `spatialMean` evaluates to $0$. -/
 theorem spatialMean_eq_zero_of_denominator_eq_zero {β : ι → ℝ} {s r : ι → Ω → ℝ} {ω : Ω}
@@ -166,15 +167,15 @@ theorem spatialMean_const {β : ι → ℝ} {s : ι → Ω → ℝ} {c : ℝ} {�
 noncomputable def ratioMap (p : ℝ × ℝ) : ℝ := p.1 / p.2
 
 /-- Definitional equation for `ratioMap`. -/
-theorem ratioMap_def : ratioMap = fun p : ℝ × ℝ ↦ p.1 / p.2 := rfl
+theorem ratioMap_def : ratioMap = fun p : ℝ × ℝ ↦ p.1 / p.2 := by rfl
 
 /-- Evaluation of `ratioMap` at a pair $(R, S)$. -/
 @[simp, grind =]
-theorem ratioMap_apply (p : ℝ × ℝ) : ratioMap p = p.1 / p.2 := rfl
+theorem ratioMap_apply (p : ℝ × ℝ) : ratioMap p = p.1 / p.2 := by rfl
 
 /-- Factorization of `spatialMean` through `ratioMap`. -/
 theorem spatialMean_eq_ratioMap (β : ι → ℝ) (s r : ι → Ω → ℝ) (ω : Ω) :
-    spatialMean β s r ω = ratioMap (weightedNumerator β s r ω, weightedDenominator β s ω) := rfl
+    spatialMean β s r ω = ratioMap (weightedNumerator β s r ω, weightedDenominator β s ω) := by rfl
 
 end SpatialMean
 
@@ -185,12 +186,12 @@ noncomputable def uniformWeight (ι : Type*) [Fintype ι] (_ : ι) : ℝ := (Fin
 
 /-- Definitional equation for `uniformWeight`. -/
 theorem uniformWeight_def (ι : Type*) [Fintype ι] :
-    uniformWeight ι = fun _ ↦ (Fintype.card ι : ℝ)⁻¹ := rfl
+    uniformWeight ι = fun _ ↦ (Fintype.card ι : ℝ)⁻¹ := by rfl
 
 /-- Evaluation of `uniformWeight` at an index $i \in \iota$. -/
 @[simp, grind =]
 theorem uniformWeight_apply (ι : Type*) [Fintype ι] (i : ι) :
-    uniformWeight ι i = (Fintype.card ι : ℝ)⁻¹ := rfl
+    uniformWeight ι i = (Fintype.card ι : ℝ)⁻¹ := by rfl
 
 /-- Specialization of `uniformWeight` to `Fin N`. -/
 theorem uniformWeight_fin (N : ℕ) (i : Fin N) :
@@ -234,7 +235,7 @@ def IsBernoulliIndicator (μ : Measure Ω) (α : ℝ) (X : Ω → ℝ) : Prop :=
   AEMeasurable X μ ∧ (∀ᵐ ω ∂μ, X ω = 0 ∨ X ω = 1) ∧ ∫ ω, X ω ∂μ = α
 
 /-- Definitional characterization of `IsBernoulliIndicator`. -/
-@[simp, grind =]
+@[grind =]
 theorem isBernoulliIndicator_iff (μ : Measure Ω) (α : ℝ) (X : Ω → ℝ) :
     IsBernoulliIndicator μ α X ↔
       AEMeasurable X μ ∧ (∀ᵐ ω ∂μ, X ω = 0 ∨ X ω = 1) ∧ ∫ ω, X ω ∂μ = α :=
@@ -501,12 +502,12 @@ def boolIndicator {ι : Type*} (i : ι) (ω : ι → Bool) : ℝ :=
 
 /-- Definitional equation for `boolIndicator`. -/
 theorem boolIndicator_def {ι : Type*} (i : ι) :
-    boolIndicator i = fun ω : ι → Bool ↦ if ω i then 1 else 0 := rfl
+    boolIndicator i = fun ω : ι → Bool ↦ if ω i then 1 else 0 := by rfl
 
 /-- Evaluation of `boolIndicator` at a configuration $\omega$. -/
 @[simp, grind =]
 theorem boolIndicator_apply {ι : Type*} (i : ι) (ω : ι → Bool) :
-    boolIndicator i ω = if ω i then 1 else 0 := rfl
+    boolIndicator i ω = if ω i then 1 else 0 := by rfl
 
 /-- Each `boolIndicator i` is measurable with respect to the product $\sigma$-algebra on
 $\iota \to \mathrm{Bool}$. -/
@@ -561,13 +562,13 @@ noncomputable def taylorTermA (mR mS R S : ℝ) (n : ℕ) : ℝ :=
 /-- Definitional equation for `taylorTermA`. -/
 theorem taylorTermA_def (mR mS R S : ℝ) (n : ℕ) :
     taylorTermA mR mS R S n =
-      (-1 : ℝ) ^ n * (1 / mS) ^ (n + 1) * (R - mR) * (S - mS) ^ n := rfl
+      (-1 : ℝ) ^ n * (1 / mS) ^ (n + 1) * (R - mR) * (S - mS) ^ n := by rfl
 
 /-- Evaluation of `taylorTermA`. -/
 @[simp, grind =]
 theorem taylorTermA_apply (mR mS R S : ℝ) (n : ℕ) :
     taylorTermA mR mS R S n =
-      (-1 : ℝ) ^ n * (1 / mS) ^ (n + 1) * (R - mR) * (S - mS) ^ n := rfl
+      (-1 : ℝ) ^ n * (1 / mS) ^ (n + 1) * (R - mR) * (S - mS) ^ n := by rfl
 
 /-- Degree-$0$ evaluation of `taylorTermA`. -/
 theorem taylorTermA_zero (mR mS R S : ℝ) :
@@ -581,12 +582,12 @@ noncomputable def taylorTermB (mR mS S : ℝ) (n : ℕ) : ℝ :=
 
 /-- Definitional equation for `taylorTermB`. -/
 theorem taylorTermB_def (mR mS S : ℝ) (n : ℕ) :
-    taylorTermB mR mS S n = (-1 : ℝ) ^ n * (mR / mS ^ (n + 1)) * (S - mS) ^ n := rfl
+    taylorTermB mR mS S n = (-1 : ℝ) ^ n * (mR / mS ^ (n + 1)) * (S - mS) ^ n := by rfl
 
 /-- Evaluation of `taylorTermB`. -/
 @[simp, grind =]
 theorem taylorTermB_apply (mR mS S : ℝ) (n : ℕ) :
-    taylorTermB mR mS S n = (-1 : ℝ) ^ n * (mR / mS ^ (n + 1)) * (S - mS) ^ n := rfl
+    taylorTermB mR mS S n = (-1 : ℝ) ^ n * (mR / mS ^ (n + 1)) * (S - mS) ^ n := by rfl
 
 /-- Degree-$0$ evaluation of `taylorTermB`. -/
 theorem taylorTermB_zero (mR mS S : ℝ) :
@@ -599,12 +600,12 @@ noncomputable def taylorTermC (mR mS R S : ℝ) (n : ℕ) : ℝ :=
 
 /-- Definitional equation for `taylorTermC`. -/
 theorem taylorTermC_def (mR mS R S : ℝ) (n : ℕ) :
-    taylorTermC mR mS R S n = taylorTermA mR mS R S n + taylorTermB mR mS S n := rfl
+    taylorTermC mR mS R S n = taylorTermA mR mS R S n + taylorTermB mR mS S n := by rfl
 
 /-- Evaluation of `taylorTermC`. -/
 @[simp, grind =]
 theorem taylorTermC_apply (mR mS R S : ℝ) (n : ℕ) :
-    taylorTermC mR mS R S n = taylorTermA mR mS R S n + taylorTermB mR mS S n := rfl
+    taylorTermC mR mS R S n = taylorTermA mR mS R S n + taylorTermB mR mS S n := by rfl
 
 /-- Simplified closed form $c_n = (-1)^n (R / m_S^{n+1}) (S - m_S)^n$ (independent of $m_R$). -/
 theorem taylorTermC_eq (mR mS R S : ℝ) (n : ℕ) :
@@ -627,14 +628,14 @@ noncomputable def secondOrderTaylor (mR mS R S : ℝ) : ℝ :=
 theorem secondOrderTaylor_def (mR mS R S : ℝ) :
     secondOrderTaylor mR mS R S =
       mR / mS + (R - mR) / mS - (mR / mS ^ 2) * (S - mS) +
-        (mR / mS ^ 3) * (S - mS) ^ 2 - (1 / mS ^ 2) * (R - mR) * (S - mS) := rfl
+        (mR / mS ^ 3) * (S - mS) ^ 2 - (1 / mS ^ 2) * (R - mR) * (S - mS) := by rfl
 
 /-- Evaluation of `secondOrderTaylor`. -/
 @[simp, grind =]
 theorem secondOrderTaylor_apply (mR mS R S : ℝ) :
     secondOrderTaylor mR mS R S =
       mR / mS + (R - mR) / mS - (mR / mS ^ 2) * (S - mS) +
-        (mR / mS ^ 3) * (S - mS) ^ 2 - (1 / mS ^ 2) * (R - mR) * (S - mS) := rfl
+        (mR / mS ^ 3) * (S - mS) ^ 2 - (1 / mS ^ 2) * (R - mR) * (S - mS) := by rfl
 
 /-- Decomposition of `secondOrderTaylor` as $b_0 + a_0 + b_1 + a_1 + b_2$. -/
 theorem secondOrderTaylor_eq_taylorTerms (mR mS R S : ℝ) :
@@ -675,7 +676,7 @@ theorem secondOrderVarMomentFormula_def
       (1 / mS ^ 4) * mR2S2 - (1 / mS ^ 4) * mRS ^ 2 - (4 / mS ^ 3) * mR2S + (4 / mS ^ 2) * mR2
         - 2 * (mR / mS ^ 5) * mRS3 + 2 * (mR / mS ^ 5) * mS2 * mRS + 8 * (mR / mS ^ 4) * mRS2
         - 8 * (mR / mS ^ 3) * mRS + (mR ^ 2 / mS ^ 6) * mS4 - (mR ^ 2 / mS ^ 6) * mS2 ^ 2
-        - 4 * (mR ^ 2 / mS ^ 5) * mS3 + 4 * (mR ^ 2 / mS ^ 4) * mS2 := rfl
+        - 4 * (mR ^ 2 / mS ^ 5) * mS3 + 4 * (mR ^ 2 / mS ^ 4) * mS2 := by rfl
 
 /-- Literal second-order variance formula stated in Section 2.2 of the source manuscript (omitting
 the cross-moment term $-2 (\mathbf{E}R / (\mathbf{E}S)^5) \mathbf{E}[(R - \mathbf{E}R)(S -
@@ -692,7 +693,7 @@ theorem paperEq15Formula_def (mR mS mR2 mS2 mRS mR2S mRS2 mS3 mR2S2 mS4 : ℝ) :
       -6 * (mR ^ 2 / mS ^ 2) + (4 / mS ^ 2) * mR2 + 10 * (mR ^ 2 / mS ^ 4) * mS2
         - (1 / mS ^ 4) * mRS ^ 2 - (mR ^ 2 / mS ^ 6) * mS2 ^ 2 + 2 * (mR / mS ^ 4) * mRS2
         - (4 / mS ^ 3) * mR2S - 6 * (mR ^ 2 / mS ^ 5) * mS3 + (mR ^ 2 / mS ^ 6) * mS4
-        + (1 / mS ^ 4) * mR2S2 + 2 * (mR * mRS / mS ^ 3) * (mS2 / mS ^ 2 - 1) := rfl
+        + (1 / mS ^ 4) * mR2S2 + 2 * (mR * mRS / mS ^ 3) * (mS2 / mS ^ 2 - 1) := by rfl
 
 /-- Exact algebraic discrepancy between `secondOrderVarMomentFormula` and `paperEq15Formula` when
 $m_S \neq 0$, matching $-2 (m_R / m_S^5) \mathbf{E}[(R - m_R)(S - m_S)^3]$. -/
@@ -715,7 +716,7 @@ noncomputable def spatialVariance {ι : Type*} [Fintype ι] (r : ι → ℝ) : �
 /-- Definitional equation for `spatialVariance`. -/
 theorem spatialVariance_def {ι : Type*} [Fintype ι] (r : ι → ℝ) :
     spatialVariance r =
-      (Fintype.card ι : ℝ)⁻¹ * (∑ i, r i ^ 2) - ((Fintype.card ι : ℝ)⁻¹ * ∑ i, r i) ^ 2 := rfl
+      (Fintype.card ι : ℝ)⁻¹ * (∑ i, r i ^ 2) - ((Fintype.card ι : ℝ)⁻¹ * ∑ i, r i) ^ 2 := by rfl
 
 /-- On any nonempty finite index set, `spatialVariance r` equals the average squared deviation
 from the spatial mean. -/

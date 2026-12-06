@@ -830,18 +830,21 @@ public theorem rom_force_cr_2_of_sep {A : DetMemAlg} {L : ℝ} {I₁ I₂ I₃ :
 
 /-! ### Lemmas 5.1 & 5.2: Always-Replace & Never-Replace Algorithms (`main.tex:681-693`) -/
 
-/-- Always-replace algorithm on length-`L` intervals (`main.tex:679`): always accepts any arriving
-length-`L` interval (replacing all conflicting intervals). -/
+/-- Always-replace algorithm on length-`L` intervals (`main.tex:679`): whenever an arriving
+length-`L` interval conflicts with at least one interval currently in `S`, it is accepted
+(replacing all conflicting intervals). -/
 public def IsAlwaysReplace (A : DetMemAlg) (L : ℝ) : Prop :=
   ∀ (S : Finset HalfOpenInterval) (I : HalfOpenInterval),
-    IsFeasible S → (∀ J ∈ S, J.length = L) → I.length = L → A.accept I S = true
+    IsFeasible S → (∀ J ∈ S, J.length = L) → I.length = L →
+    (∃ J ∈ S, J.Conflicts I) → A.accept I S = true
 
 /-- Characterization of `IsAlwaysReplace`. -/
 public theorem isAlwaysReplace_iff (A : DetMemAlg) (L : ℝ) :
     IsAlwaysReplace A L ↔
       ∀ (S : Finset HalfOpenInterval) (I : HalfOpenInterval),
-        IsFeasible S → (∀ J ∈ S, J.length = L) → I.length = L → A.accept I S = true :=
-  Iff.rfl
+        IsFeasible S → (∀ J ∈ S, J.length = L) → I.length = L →
+        (∃ J ∈ S, J.Conflicts I) → A.accept I S = true := by
+  constructor <;> intro h S I hS hlen hl hc <;> exact h S I hS hlen hl hc
 
 /-- Never-replace algorithm on length-`L` intervals (`main.tex:679`): never accepts an arriving
 length-`L` interval that conflicts with any interval currently in `S`. -/
@@ -855,8 +858,8 @@ public theorem isNeverReplace_iff (A : DetMemAlg) (L : ℝ) :
     IsNeverReplace A L ↔
       ∀ (S : Finset HalfOpenInterval) (I : HalfOpenInterval),
         IsFeasible S → (∀ J ∈ S, J.length = L) → I.length = L →
-        (∃ J ∈ S, J.Conflicts I) → A.accept I S = false :=
-  Iff.rfl
+        (∃ J ∈ S, J.Conflicts I) → A.accept I S = false := by
+  constructor <;> intro h S I hS hlen hl hc <;> exact h S I hS hlen hl hc
 
 /-- Concrete central interval `I₁ = [0, L)` in the 3-interval random-order configuration. -/
 public noncomputable def cfgI1 (L : ℝ) (hL : 0 < L) : HalfOpenInterval := ⟨0, L, hL⟩
@@ -903,6 +906,75 @@ public theorem cfg_props {L α β : ℝ} (hL : 0 < L)
     HalfOpenInterval.not_conflicts_of_finish_le_start (by unfold cfgI2 cfgI3; linarith)
   exact ⟨hl1, hl2, hl3, hlc, hov2, hrc, hov3, hc12, hc13, hdisj⟩
 
+/-- If `A` rejects a length-`L` interval `I₁` into `∅`, then the singleton instance `[I₁]` forces
+random-order competitive ratio `≥ 2` (in fact `∞`) both in expectation and with probability `1`. -/
+public theorem rom_reject_empty_cr_2 {A : DetMemAlg} {L : ℝ} {I₁ : HalfOpenInterval}
+    (hl1 : I₁.length = L) (hrej0 : A.accept I₁ ∅ = false) :
+    (∀ c : ℝ, c < 2 → ∃ inst : List HalfOpenInterval,
+      numDistinctLengths inst = 1 ∧ (∀ I ∈ inst, I.length = L) ∧
+      c * randomOrderExpectedSize A inst < (optSize inst : ℝ)) ∧
+    (∀ p : ℝ, p < 1 → ∃ inst : List HalfOpenInterval,
+      numDistinctLengths inst = 1 ∧ (∀ I ∈ inst, I.length = L) ∧
+      1 ≤ optSize inst ∧
+      ENNReal.ofReal p ≤
+        (randomOrderPMF A inst).toOuterMeasure {S | 2 * S.card ≤ optSize inst}) := by
+  classical
+  have hrun1 : ∀ σ : Equiv.Perm (Fin [I₁].length), A.run (permuteList [I₁] σ) = ∅ := by
+    intro σ
+    have hperm : permuteList [I₁] σ = [I₁] := by
+      apply List.ext_getElem (by simp)
+      intro i hi1 _
+      have hi0 : i = 0 := by simp at hi1; omega
+      subst hi0
+      rw [getElem_permuteList]
+      have h0 : (σ ⟨0, by simp⟩).1 = 0 := by
+        have hlt : (σ ⟨0, by simp⟩).1 < 1 := (σ ⟨0, by simp⟩).2
+        exact Nat.lt_one_iff.mp hlt
+      change [I₁][(σ ⟨0, by simp⟩).1] = [I₁][0]
+      simp only [h0]
+    rw [hperm, DetMemAlg.run_eq, DetMemAlg.runFrom_cons, A.step_of_accept_false hrej0,
+      DetMemAlg.runFrom_nil]
+  have hopt1 : optSize [I₁] = 1 := by
+    apply le_antisymm
+    · obtain ⟨S, hS, hcard⟩ := exists_opt_isFeasibleFor [I₁]
+      rw [← hcard]
+      have hsub : S ⊆ {I₁} := fun J hJ ↦
+        Finset.mem_singleton.mpr (List.mem_singleton.mp (hS.mem hJ))
+      exact le_trans (Finset.card_le_card hsub) (by simp)
+    · have hfe : IsFeasibleFor [I₁] {I₁} :=
+        IsFeasibleFor.mk (fun J hJ ↦ List.mem_singleton.mpr (Finset.mem_singleton.mp hJ))
+          (isFeasible_singleton _)
+      have h := card_le_optSize_of_isFeasibleFor hfe
+      simpa using h
+  have hlen1 : numDistinctLengths [I₁] = 1 := by
+    have hs : distinctLengths [I₁] = {L} := by
+      ext x; rw [mem_distinctLengths_iff, Finset.mem_singleton]
+      exact ⟨fun ⟨I, hI, hEq⟩ ↦ hEq ▸ (List.mem_singleton.mp hI) ▸ hl1,
+        fun h ↦ ⟨I₁, List.mem_singleton_self _, h ▸ hl1⟩⟩
+    rw [numDistinctLengths_eq, hs, Finset.card_singleton]
+  have hallL : ∀ I ∈ ([I₁] : List HalfOpenInterval), I.length = L := by
+    intro I hI; rw [List.mem_singleton.mp hI]; exact hl1
+  constructor
+  · intro c _
+    refine ⟨[I₁], hlen1, hallL, ?_⟩
+    have hexp0 : randomOrderExpectedSize A [I₁] = 0 := by
+      rw [randomOrderExpectedSize_eq_avg]
+      simp [hrun1]
+    rw [hexp0, hopt1]; norm_num
+  · intro p hp
+    refine ⟨[I₁], hlen1, hallL, by omega, ?_⟩
+    have hprob1 := randomOrderProb_ge_of_subset A [I₁]
+      (P := fun S ↦ 2 * S.card ≤ optSize [I₁])
+      (G := Finset.univ)
+      (fun σ _ ↦ by rw [hrun1 σ]; simp)
+    have hcard_pos : (0 : ℝ) < (Fintype.card (Equiv.Perm (Fin [I₁].length)) : ℝ) :=
+      Nat.cast_pos.mpr Fintype.card_pos
+    have hdiv1 : ((Finset.univ : Finset (Equiv.Perm (Fin [I₁].length))).card : ℝ) /
+        (Fintype.card (Equiv.Perm (Fin [I₁].length)) : ℝ) = 1 := by
+      rw [Finset.card_univ, div_self (ne_of_gt hcard_pos)]
+    rw [hdiv1] at hprob1
+    exact le_trans (ENNReal.ofReal_le_ofReal (le_of_lt hp)) hprob1
+
 /-- Lemma 5.1 (`main.tex:681-686`): every always-replace algorithm has random-order competitive
 ratio at least `2` on single-length instances (both in expectation and w.h.p.). -/
 public theorem lemma_always_replace_cr_2 {A : DetMemAlg} {L : ℝ} (hL : 0 < L)
@@ -912,51 +984,109 @@ public theorem lemma_always_replace_cr_2 {A : DetMemAlg} {L : ℝ} (hL : 0 < L)
       c * randomOrderExpectedSize A inst < (optSize inst : ℝ)) ∧
     (∀ p : ℝ, p < 1 → ∃ inst : List HalfOpenInterval,
       numDistinctLengths inst = 1 ∧ (∀ I ∈ inst, I.length = L) ∧
-      optSize inst = 2 ∧
-      ENNReal.ofReal p ≤ (randomOrderPMF A inst).toOuterMeasure {S | S.card ≤ 1}) := by
+      1 ≤ optSize inst ∧
+      ENNReal.ofReal p ≤
+        (randomOrderPMF A inst).toOuterMeasure {S | 2 * S.card ≤ optSize inst}) := by
   let I₁ := cfgI1 L hL
   let I₂ := cfgI2 L (L / 4) hL
   let I₃ := cfgI3 L (L / 4) hL
   obtain ⟨hl1, hl2, hl3, _, _, _, _, h12, h13, h23⟩ :=
     cfg_props hL (α := L / 4) (β := L / 4) (by linarith) (by linarith) (by linarith) (by linarith)
       (by linarith)
-  have hfinal : ∀ xs : List HalfOpenInterval, (∀ I ∈ xs, I = I₁ ∨ I = I₂ ∨ I = I₃) →
-      ∀ c : ℕ, 1 ≤ c → (A.run (xs ++ List.replicate c I₁)).card ≤ 1 := by
-    intro xs hxs c hc
-    have hrep : List.replicate c I₁ = I₁ :: List.replicate (c - 1) I₁ := by
-      cases c with
-      | zero => omega
-      | succ k => simp [List.replicate_succ]
-    rw [hrep, DetMemAlg.run_append, DetMemAlg.runFrom_cons]
-    have hfe := A.run_isFeasibleFor xs
-    have hlen_S : ∀ J ∈ A.run xs, J.length = L := by
-      intro J hJ
-      rcases hxs J (hfe.mem hJ) with rfl | rfl | rfl <;> assumption
-    have hacc : A.accept I₁ (A.run xs) = true := hAR (A.run xs) I₁ hfe.feasible hlen_S hl1
-    have hstep : A.step (A.run xs) I₁ = {I₁} := by
-      rw [A.step_of_accept_true hacc]
-      ext J
-      rw [mem_takeInterval_iff, Finset.mem_singleton]
-      constructor
-      · rintro (rfl | ⟨hJS, hnc⟩)
-        · rfl
-        · rcases hxs J (hfe.mem hJS) with rfl | rfl | rfl
-          · exact absurd (HalfOpenInterval.conflicts_self I₁) hnc
-          · exact absurd h12.symm hnc
-          · exact absurd h13.symm hnc
-      · rintro rfl; exact Or.inl rfl
-    rw [hstep, runFrom_replicate_singleton, Finset.card_singleton]
-  apply rom_force_cr_2_of_sep hl1 hl2 hl3 h12 h13 h23
-  · intro a b c _ _ hc
-    exact hfinal (List.replicate a I₁ ++ [I₂] ++ List.replicate b I₁ ++ [I₃]) (by
-      intro I hI
-      simp only [List.mem_append, List.mem_replicate, List.mem_singleton] at hI
-      rcases hI with (((⟨_, rfl⟩ | rfl) | ⟨_, rfl⟩) | rfl) <;> tauto) c hc
-  · intro a b c _ _ hc
-    exact hfinal (List.replicate a I₁ ++ [I₃] ++ List.replicate b I₁ ++ [I₂]) (by
-      intro I hI
-      simp only [List.mem_append, List.mem_replicate, List.mem_singleton] at hI
-      rcases hI with (((⟨_, rfl⟩ | rfl) | ⟨_, rfl⟩) | rfl) <;> tauto) c hc
+  by_cases hacc0 : A.accept I₁ ∅ = true
+  · have hstep0 : A.step ∅ I₁ = {I₁} := by
+      rw [A.step_of_accept_true hacc0]
+      ext J; rw [mem_takeInterval_iff, Finset.mem_singleton]; simp
+    have hstep_ne : ∀ (S : Finset HalfOpenInterval) (x : HalfOpenInterval),
+        S.Nonempty → (A.step S x).Nonempty := by
+      intro S x hS
+      by_cases hacc : A.accept x S = true
+      · rw [A.step_of_accept_true hacc]
+        exact ⟨x, (mem_takeInterval_iff S x x).mpr (Or.inl rfl)⟩
+      · rw [A.step_of_accept_false (Bool.eq_false_iff.mpr hacc)]
+        exact hS
+    have hrunFrom_ne : ∀ (S : Finset HalfOpenInterval) (xs : List HalfOpenInterval),
+        S.Nonempty → (A.runFrom S xs).Nonempty := by
+      intro S xs hS
+      induction xs generalizing S with
+      | nil => simpa [DetMemAlg.runFrom_nil] using hS
+      | cons x rest ih =>
+        rw [DetMemAlg.runFrom_cons]
+        exact ih _ (hstep_ne S x hS)
+    have hfinal : ∀ (a : ℕ) (tail : List HalfOpenInterval), 1 ≤ a →
+        (∀ I ∈ tail, I = I₁ ∨ I = I₂ ∨ I = I₃) →
+        ∀ c : ℕ, 1 ≤ c →
+          (A.run ((List.replicate a I₁ ++ tail) ++ List.replicate c I₁)).card ≤ 1 := by
+      intro a tail ha htail c hc
+      set xs := List.replicate a I₁ ++ tail
+      have hxs : ∀ I ∈ xs, I = I₁ ∨ I = I₂ ∨ I = I₃ := by
+        intro I hI
+        rw [List.mem_append, List.mem_replicate] at hI
+        rcases hI with ⟨_, rfl⟩ | ht
+        · exact Or.inl rfl
+        · exact htail I ht
+      have hne_xs : (A.run xs).Nonempty := by
+        have hrep_a : List.replicate a I₁ = I₁ :: List.replicate (a - 1) I₁ := by
+          cases a with
+          | zero => omega
+          | succ k => simp [List.replicate_succ]
+        rw [DetMemAlg.run_eq, show xs = List.replicate a I₁ ++ tail from rfl, hrep_a,
+          List.cons_append, DetMemAlg.runFrom_cons, hstep0]
+        exact hrunFrom_ne {I₁} _ (Finset.singleton_nonempty _)
+      have hrep : List.replicate c I₁ = I₁ :: List.replicate (c - 1) I₁ := by
+        cases c with
+        | zero => omega
+        | succ k => simp [List.replicate_succ]
+      rw [hrep, DetMemAlg.run_append, DetMemAlg.runFrom_cons]
+      have hfe := A.run_isFeasibleFor xs
+      have hlen_S : ∀ J ∈ A.run xs, J.length = L := by
+        intro J hJ
+        rcases hxs J (hfe.mem hJ) with rfl | rfl | rfl <;> assumption
+      have hconf : ∃ J ∈ A.run xs, J.Conflicts I₁ := by
+        obtain ⟨J₀, hJ₀⟩ := hne_xs
+        refine ⟨J₀, hJ₀, ?_⟩
+        rcases hxs J₀ (hfe.mem hJ₀) with rfl | rfl | rfl
+        · exact HalfOpenInterval.conflicts_self I₁
+        · exact h12.symm
+        · exact h13.symm
+      have hacc : A.accept I₁ (A.run xs) = true := hAR (A.run xs) I₁ hfe.feasible hlen_S hl1 hconf
+      have hstep : A.step (A.run xs) I₁ = {I₁} := by
+        rw [A.step_of_accept_true hacc]
+        ext J
+        rw [mem_takeInterval_iff, Finset.mem_singleton]
+        constructor
+        · rintro (rfl | ⟨hJS, hnc⟩)
+          · rfl
+          · rcases hxs J (hfe.mem hJS) with rfl | rfl | rfl
+            · exact absurd (HalfOpenInterval.conflicts_self I₁) hnc
+            · exact absurd h12.symm hnc
+            · exact absurd h13.symm hnc
+        · rintro rfl; exact Or.inl rfl
+      rw [hstep, runFrom_replicate_singleton, Finset.card_singleton]
+    have hres := rom_force_cr_2_of_sep (A := A) hl1 hl2 hl3 h12 h13 h23
+      (fun a b c ha _ hc ↦ by
+        simp only [List.append_assoc]
+        simpa [List.append_assoc] using
+          hfinal a ([I₂] ++ List.replicate b I₁ ++ [I₃]) ha (by
+            intro I hI
+            simp only [List.mem_append, List.mem_singleton, List.mem_replicate] at hI
+            rcases hI with (rfl | ⟨_, rfl⟩) | rfl <;> tauto) c hc)
+      (fun a b c ha _ hc ↦ by
+        simp only [List.append_assoc]
+        simpa [List.append_assoc] using
+          hfinal a ([I₃] ++ List.replicate b I₁ ++ [I₂]) ha (by
+            intro I hI
+            simp only [List.mem_append, List.mem_singleton, List.mem_replicate] at hI
+            rcases hI with (rfl | ⟨_, rfl⟩) | rfl <;> tauto) c hc)
+    refine ⟨hres.1, fun p hp ↦ ?_⟩
+    obtain ⟨inst, hnd, hlen, hopt2, hprob⟩ := hres.2 p hp
+    refine ⟨inst, hnd, hlen, by omega, ?_⟩
+    refine le_trans hprob ((randomOrderPMF A inst).toOuterMeasure.mono ?_)
+    intro S hS
+    change 2 * S.card ≤ optSize inst
+    change S.card ≤ 1 at hS
+    omega
+  · exact rom_reject_empty_cr_2 hl1 (Bool.eq_false_iff.mpr hacc0)
 
 /-- Lemma 5.2 (`main.tex:688-693`): every never-replace algorithm has random-order competitive
 ratio at least `2` on single-length instances (both in expectation and w.h.p.). -/
@@ -1032,64 +1162,7 @@ public theorem lemma_never_replace_cr_2 {A : DetMemAlg} {L : ℝ} (hL : 0 < L)
     change 2 * S.card ≤ optSize inst
     change S.card ≤ 1 at hS
     omega
-  · -- If `A.accept I₁ ∅ = false`, `[I₁]` alone gives `OPT = 1` and `|ALG| = 0`.
-    have hrej0 : A.accept I₁ ∅ = false := Bool.eq_false_iff.mpr hacc0
-    have hrun1 : ∀ σ : Equiv.Perm (Fin [I₁].length), A.run (permuteList [I₁] σ) = ∅ := by
-      intro σ
-      have hperm : permuteList [I₁] σ = [I₁] := by
-        apply List.ext_getElem (by simp)
-        intro i hi1 _
-        have hi0 : i = 0 := by simp at hi1; omega
-        subst hi0
-        rw [getElem_permuteList]
-        have h0 : (σ ⟨0, by simp⟩).1 = 0 := by
-          have hlt : (σ ⟨0, by simp⟩).1 < 1 := (σ ⟨0, by simp⟩).2
-          exact Nat.lt_one_iff.mp hlt
-        change [I₁][(σ ⟨0, by simp⟩).1] = [I₁][0]
-        simp only [h0]
-      rw [hperm, DetMemAlg.run_eq, DetMemAlg.runFrom_cons, A.step_of_accept_false hrej0,
-        DetMemAlg.runFrom_nil]
-    have hopt1 : optSize [I₁] = 1 := by
-      apply le_antisymm
-      · obtain ⟨S, hS, hcard⟩ := exists_opt_isFeasibleFor [I₁]
-        rw [← hcard]
-        have hsub : S ⊆ {I₁} := fun J hJ ↦
-          Finset.mem_singleton.mpr (List.mem_singleton.mp (hS.mem hJ))
-        exact le_trans (Finset.card_le_card hsub) (by simp)
-      · have hfe : IsFeasibleFor [I₁] {I₁} :=
-          IsFeasibleFor.mk (fun J hJ ↦ List.mem_singleton.mpr (Finset.mem_singleton.mp hJ))
-            (isFeasible_singleton _)
-        have h := card_le_optSize_of_isFeasibleFor hfe
-        simpa using h
-    have hlen1 : numDistinctLengths [I₁] = 1 := by
-      classical
-      have hs : distinctLengths [I₁] = {L} := by
-        ext x; rw [mem_distinctLengths_iff, Finset.mem_singleton]
-        exact ⟨fun ⟨I, hI, hEq⟩ ↦ hEq ▸ (List.mem_singleton.mp hI) ▸ hl1,
-          fun h ↦ ⟨I₁, List.mem_singleton_self _, h ▸ hl1⟩⟩
-      rw [numDistinctLengths_eq, hs, Finset.card_singleton]
-    have hallL : ∀ I ∈ ([I₁] : List HalfOpenInterval), I.length = L := by
-      intro I hI; rw [List.mem_singleton.mp hI]; exact hl1
-    constructor
-    · intro c _
-      refine ⟨[I₁], hlen1, hallL, ?_⟩
-      have hexp0 : randomOrderExpectedSize A [I₁] = 0 := by
-        rw [randomOrderExpectedSize_eq_avg]
-        simp [hrun1]
-      rw [hexp0, hopt1]; norm_num
-    · intro p hp
-      refine ⟨[I₁], hlen1, hallL, by omega, ?_⟩
-      have hprob1 := randomOrderProb_ge_of_subset A [I₁]
-        (P := fun S ↦ 2 * S.card ≤ optSize [I₁])
-        (G := Finset.univ)
-        (fun σ _ ↦ by rw [hrun1 σ]; simp)
-      have hcard_pos : (0 : ℝ) < (Fintype.card (Equiv.Perm (Fin [I₁].length)) : ℝ) :=
-        Nat.cast_pos.mpr Fintype.card_pos
-      have hdiv1 : ((Finset.univ : Finset (Equiv.Perm (Fin [I₁].length))).card : ℝ) /
-          (Fintype.card (Equiv.Perm (Fin [I₁].length)) : ℝ) = 1 := by
-        rw [Finset.card_univ, div_self (ne_of_gt hcard_pos)]
-      rw [hdiv1] at hprob1
-      exact le_trans (ENNReal.ofReal_le_ofReal (le_of_lt hp)) hprob1
+  · exact rom_reject_empty_cr_2 hl1 (Bool.eq_false_iff.mpr hacc0)
 
 
 end Papers.arxiv_2303_06127

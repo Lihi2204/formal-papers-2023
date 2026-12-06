@@ -27,20 +27,21 @@ public import Papers.arxiv_2311_06568.Defs
 /-!
 # Gödelian Sentences and Soundness
 
-This module formalizes Section 5 (, specifically Subsections 5.2.1–5.2.3) of
+This module formalizes Section 5 (specifically Subsections 5.2.1–5.2.3) of
 Kaave Lajevardi and Saeed Salehi, *On a fallacy concerning I-am-unprovable sentences: what to take
 home from Gödel's introduction* (`arXiv:2311.06568v1`):
 
-1. **Lemma**: if `peanoTheory ⊆ P.theory`, `P.theory ⊨ᵇ τ`, and
-   `IsGodelianSentence P γ`, then `IsGodelianSentence P (τ ⊓ γ)`.
-2. **Theorem**: for any arithmetically presented theory `P` extending `peanoTheory`,
-   `P.theory` is sound in `ℕ` (`ℕ ⊨ P.theory`) if and only if every Gödelian sentence `γ` of `P` is
-   true in `ℕ` (`∀ γ, IsGodelianSentence P γ → ℕ ⊨ γ`).
+1. **Lemma**: if `P` satisfies HBL derivability conditions 1 and 2 (`P.theory ⊨ᵇ σ → P.theory ⊨ᵇ
+   substNumeral P.provSigma1Formula (encodeSentence σ)` and modus ponens inside `Pr_P`),
+   `P.theory ⊨ᵇ τ`, and `IsGodelianSentence P γ`, then `IsGodelianSentence P (τ ⊓ γ)`.
+2. **Theorem**: for any arithmetically presented theory `P` satisfying HBL 1, HBL 2, and admitting
+   a Gödelian sentence, `P.theory` is sound in `ℕ` (`ℕ ⊨ P.theory`) if and only if every Gödelian
+   sentence `γ` of `P` is true in `ℕ` (`∀ γ, IsGodelianSentence P γ → ℕ ⊨ γ`). Specializations
+   (`*_of_robinsonQ`, `*_of_peano`) are also provided.
 3. **Coexistence of True and False Gödelian Sentences (Subsection 5.2.1)**: every syntactically
-   consistent, unsound `P` extending `peanoTheory` simultaneously admits a true Gödelian sentence
-   `γ_true` (`ℕ ⊨ γ_true`) and a false Gödelian sentence `γ_false` (`¬ (ℕ ⊨ γ_false)`) that are
-   provably equivalent in `P.theory` (`P.theory ⊨ᵇ (γ_true ⇔ γ_false)`), instantiated non-vacuously
-   on `PA + ¬Con(PA)`.
+   consistent, unsound `P` whose theory entails `robinsonQ` and satisfies HBL 2 simultaneously
+   admits a true Gödelian sentence `γ₁` (`ℕ ⊨ γ₁`) and a false Gödelian sentence `γ₂`
+   (`¬ (ℕ ⊨ γ₂)`) that are provably equivalent in `P.theory` (`P.theory ⊨ᵇ (γ₁ ⇔ γ₂)`).
 4. **Standard-Model Biconditional Criterion (Subsection 5.2.3(ii), Lajevardi–Salehi 2021 Theorem
    3.3)**: if `P` extends `robinsonQ` (`∀ σ ∈ robinsonQ, P.theory ⊨ᵇ σ`), `IsGodelianSentence P G`,
    and the defining biconditional also holds in `ℕ`
@@ -50,13 +51,12 @@ home from Gödel's introduction* (`arXiv:2311.06568v1`):
 ## Main declarations
 
 - `Papers.arxiv_2311_06568.IsGodelianSentence.inf_of_models`:
-  Section 5.2.2 Lemma (`IsGodelianSentence P (τ ⊓ γ)` when `P.theory ⊨ᵇ τ` and
-  `IsGodelianSentence P γ`).
+  Section 5.2.2 Lemma (`IsGodelianSentence P (τ ⊓ γ)` under HBL 1 and HBL 2).
 - `Papers.arxiv_2311_06568.models_nat_iff_forall_isGodelianSentence`:
   Section 5.2.2 Theorem (`ℕ ⊨ P.theory ↔ ∀ γ, IsGodelianSentence P γ → ℕ ⊨ γ`).
 - `Papers.arxiv_2311_06568.exists_true_and_false_godelianSentence`:
   Subsection 5.2.1 coexistence of `P`-equivalent true and false Gödelian sentences for consistent
-  unsound extensions of `peanoTheory`.
+  unsound theories entailing `robinsonQ` and HBL 2.
 - `Papers.arxiv_2311_06568.realize_godelian_iff_consistent_of_realize_iff`,
   `Papers.arxiv_2311_06568.exists_diagonal_godelian_iff_consistent`:
   Subsection 5.2.3(ii) (Lajevardi–Salehi 2021 Theorem 3.3 and diagonal-lemma automaticity).
@@ -64,16 +64,23 @@ home from Gödel's introduction* (`arXiv:2311.06568v1`):
 ## Source correspondence
 
 - Specification file: `main.tex`
--  (Section 5.2.1): `exists_true_and_false_godelianSentence`.
--  (Section 5.2.2 Lemma): `IsGodelianSentence.inf_of_models`.
--  (Section 5.2.2 Theorem): `models_nat_iff_forall_isGodelianSentence`.
--  (Section 5.2.3(ii)):
+- Section 5.2.1: `exists_true_and_false_godelianSentence`.
+- Section 5.2.2 Lemma 1: `IsGodelianSentence.inf_of_models`.
+- Section 5.2.2 Theorem 1: `models_nat_iff_forall_isGodelianSentence`.
+- Section 5.2.3(ii):
   `realize_godelian_iff_consistent_of_realize_iff`,
   `exists_diagonal_godelian_iff_consistent`.
 
 ## Formalization Notes
 
-None.
+- Section 5.2.2 Lemma 1 (`IsGodelianSentence.inf_of_models`) and Theorem 1
+  (`models_nat_iff_forall_isGodelianSentence`) are stated directly under Löb's derivability
+  conditions HBL 1 and HBL 2 (plus existence of a Gödelian sentence for Theorem 1), without any
+  `peanoTheory` inclusion assumption; `*_of_robinsonQ` and `*_of_peano` specializations are
+  provided alongside.
+- Section 5.2.1 (`exists_true_and_false_godelianSentence`) assumes only `robinsonQ` entailment
+  and HBL 2 (alongside consistency and unsoundness), with
+  `exists_true_and_false_godelianSentence_of_peano` as a specialization.
 -/
 
 public section
@@ -88,11 +95,54 @@ open PaperLib.FirstOrder.Language.Theory
 
 /-! ### 1. Section 5.2.2 Lemma and Theorem: Soundness iff Collective Truth of Gödelian Sentences -/
 
-/-- **Section 5.2.2 Lemma**: if `peanoTheory ⊆ P.theory`, `τ` is `P`-provable (`P.theory ⊨ᵇ τ`),
-and `γ` is a Gödelian sentence of `P` (`IsGodelianSentence P γ`), then `τ ⊓ γ` is a Gödelian
-sentence of `P` as well (`IsGodelianSentence P (τ ⊓ γ)`). -/
+private lemma models_robinsonQ_of_models_peano {T : Language.arithmetic.Theory}
+    (hPA : ∀ σ ∈ peanoTheory, T ⊨ᵇ σ) :
+    ∀ σ ∈ robinsonQ, T ⊨ᵇ σ := fun σ hσ ↦
+  Theory.models_sentence_iff.mpr fun M ↦ by
+    have hMPA : ↑M ⊨ peanoTheory := (Theory.model_iff peanoTheory).mpr fun α hα ↦
+      (hPA α hα).realize_sentence M
+    have hMpaMinus : ↑M ⊨ paMinusTheory := hMPA.mono paMinusTheory_subset_peanoTheory
+    have _ : ↑M ⊨ robinsonQ := models_robinsonQ_of_models_paMinusTheory M
+    exact Theory.realize_sentence_of_mem robinsonQ hσ
+
+/-- HBL Derivability Condition 1 for `P.provSigma1Formula` whenever `P.theory` entails
+`robinsonQ`. -/
+theorem hbl1_of_models_robinsonQ {P : ArithTheoryPresentation}
+    (hQ : ∀ σ ∈ robinsonQ, P.theory ⊨ᵇ σ) {σ : Language.arithmetic.Sentence}
+    (hσ : P.theory ⊨ᵇ σ) :
+    P.theory ⊨ᵇ substNumeral P.provSigma1Formula (encodeSentence σ) :=
+  Theory.models_sentence_iff.mpr fun M ↦ by
+    have _ : ↑M ⊨ robinsonQ := (Theory.model_iff robinsonQ).mpr fun α hα ↦
+      (hQ α hα).realize_sentence M
+    exact (P.models_robinsonQ_provSigma1Formula_of_models hσ).realize_sentence
+      (Theory.ModelType.of robinsonQ ↑M)
+
+/-- HBL Derivability Condition 2 for `P.provSigma1Formula` whenever `P.theory` entails
+`peanoTheory`. -/
+theorem hbl2_of_models_peano {P : ArithTheoryPresentation}
+    (hPA : ∀ σ ∈ peanoTheory, P.theory ⊨ᵇ σ) {σ τ : Language.arithmetic.Sentence} :
+    P.theory ⊨ᵇ
+      (substNumeral P.provSigma1Formula (encodeSentence (σ ⟹ τ)) ⟹
+        substNumeral P.provSigma1Formula (encodeSentence σ) ⟹
+        substNumeral P.provSigma1Formula (encodeSentence τ)) :=
+  Theory.models_sentence_iff.mpr fun M ↦ by
+    have _ : ↑M ⊨ peanoTheory := (Theory.model_iff peanoTheory).mpr fun α hα ↦
+      (hPA α hα).realize_sentence M
+    exact (P.models_provSigma1Formula_mp (σ := σ) (τ := τ)).realize_sentence
+      (Theory.ModelType.of peanoTheory ↑M)
+
+/-- **Section 5.2.2 Lemma (Lemma 1)**: if `P` satisfies HBL derivability conditions 1 and 2, `τ`
+is `P`-provable (`P.theory ⊨ᵇ τ`), and `γ` is a Gödelian sentence of `P` (`IsGodelianSentence P γ`),
+then `τ ⊓ γ` is a Gödelian sentence of `P` as well (`IsGodelianSentence P (τ ⊓ γ)`). -/
 theorem IsGodelianSentence.inf_of_models {P : ArithTheoryPresentation}
-    (hsub : peanoTheory ⊆ P.theory) {τ γ : Language.arithmetic.Sentence}
+    (hHBL1 : ∀ {σ : Language.arithmetic.Sentence},
+      (P.theory ⊨ᵇ σ) → P.theory ⊨ᵇ substNumeral P.provSigma1Formula (encodeSentence σ))
+    (hHBL2 : ∀ {σ ρ : Language.arithmetic.Sentence},
+      P.theory ⊨ᵇ
+        (substNumeral P.provSigma1Formula (encodeSentence (σ ⟹ ρ)) ⟹
+          substNumeral P.provSigma1Formula (encodeSentence σ) ⟹
+          substNumeral P.provSigma1Formula (encodeSentence ρ)))
+    {τ γ : Language.arithmetic.Sentence}
     (hτ : P.theory ⊨ᵇ τ) (hγ : IsGodelianSentence P γ) :
     IsGodelianSentence P (τ ⊓ γ) := by
   have himp1 : P.theory ⊨ᵇ ((τ ⊓ γ) ⟹ γ) := Theory.models_sentence_iff.mpr fun M ↦ by
@@ -102,28 +152,14 @@ theorem IsGodelianSentence.inf_of_models {P : ArithTheoryPresentation}
     have hMτ : M ⊨ τ := hτ.realize_sentence M
     rw [Sentence.realize_imp, Sentence.realize_inf]
     exact fun hMγ ↦ ⟨hMτ, hMγ⟩
-  have hprov1_pa : peanoTheory ⊨ᵇ
-      substNumeral P.provSigma1Formula (encodeSentence ((τ ⊓ γ) ⟹ γ)) := by
-    have hq := P.models_robinsonQ_provSigma1Formula_of_models himp1
-    refine Theory.models_sentence_iff.mpr fun M ↦ ?_
-    have hMpaMinus : ↑M ⊨ paMinusTheory := (M.is_model).mono paMinusTheory_subset_peanoTheory
-    have _ : ↑M ⊨ robinsonQ := models_robinsonQ_of_models_paMinusTheory M
-    exact hq.realize_sentence (Theory.ModelType.of robinsonQ ↑M)
-  have hprov2_pa : peanoTheory ⊨ᵇ
-      substNumeral P.provSigma1Formula (encodeSentence (γ ⟹ (τ ⊓ γ))) := by
-    have hq := P.models_robinsonQ_provSigma1Formula_of_models himp2
-    refine Theory.models_sentence_iff.mpr fun M ↦ ?_
-    have hMpaMinus : ↑M ⊨ paMinusTheory := (M.is_model).mono paMinusTheory_subset_peanoTheory
-    have _ : ↑M ⊨ robinsonQ := models_robinsonQ_of_models_paMinusTheory M
-    exact hq.realize_sentence (Theory.ModelType.of robinsonQ ↑M)
+  have hprov1 := hHBL1 himp1
+  have hprov2 := hHBL1 himp2
   rw [isGodelianSentence_iff] at hγ ⊢
   refine Theory.models_sentence_iff.mpr fun M ↦ ?_
-  have hMPA : ↑M ⊨ peanoTheory := (M.is_model).mono hsub
-  let MPA : peanoTheory.ModelType := Theory.ModelType.of peanoTheory ↑M
-  have hmp1 := (P.models_provSigma1Formula_mp (σ := τ ⊓ γ) (τ := γ)).realize_sentence MPA
-  have hmp2 := (P.models_provSigma1Formula_mp (σ := γ) (τ := τ ⊓ γ)).realize_sentence MPA
-  have hp1 := hprov1_pa.realize_sentence MPA
-  have hp2 := hprov2_pa.realize_sentence MPA
+  have hmp1 := (hHBL2 (σ := τ ⊓ γ) (ρ := γ)).realize_sentence M
+  have hmp2 := (hHBL2 (σ := γ) (ρ := τ ⊓ γ)).realize_sentence M
+  have hp1 := hprov1.realize_sentence M
+  have hp2 := hprov2.realize_sentence M
   simp only [Sentence.realize_imp] at hmp1 hmp2
   have hprov_iff :
       (↑M ⊨ substNumeral P.provSigma1Formula (encodeSentence (τ ⊓ γ))) ↔
@@ -136,19 +172,35 @@ theorem IsGodelianSentence.inf_of_models {P : ArithTheoryPresentation}
   exact ⟨fun ⟨_, hg⟩ ↦ fun hc ↦ (hMγ.mp hg) (hprov_iff.mp hc),
     fun hnc ↦ ⟨hMτ, hMγ.mpr fun hc ↦ hnc (hprov_iff.mpr hc)⟩⟩
 
-/-- **Section 5.2.2 Theorem**: for any arithmetically presented theory `P` extending `peanoTheory`,
-`P.theory` is sound in `ℕ` (`ℕ ⊨ P.theory`) if and only if every Gödelian sentence of `P` is true
-in `ℕ`. -/
+/-- **Section 5.2.2 Lemma (Peano Arithmetic Specialization)**: if `P.theory` entails
+`peanoTheory`, `P.theory ⊨ᵇ τ`, and `IsGodelianSentence P γ`, then
+`IsGodelianSentence P (τ ⊓ γ)`. -/
+theorem IsGodelianSentence.inf_of_models_of_peano {P : ArithTheoryPresentation}
+    (hPA : ∀ σ ∈ peanoTheory, P.theory ⊨ᵇ σ) {τ γ : Language.arithmetic.Sentence}
+    (hτ : P.theory ⊨ᵇ τ) (hγ : IsGodelianSentence P γ) :
+    IsGodelianSentence P (τ ⊓ γ) :=
+  hγ.inf_of_models (hbl1_of_models_robinsonQ (models_robinsonQ_of_models_peano hPA))
+    (hbl2_of_models_peano hPA) hτ
+
+/-- **Section 5.2.2 Theorem (Theorem 1)**: for any arithmetically presented theory `P` satisfying
+HBL derivability conditions 1 and 2 and possessing at least one Gödelian sentence, `P.theory` is
+sound in `ℕ` (`ℕ ⊨ P.theory`) if and only if every Gödelian sentence of `P` is true in `ℕ`. -/
 theorem models_nat_iff_forall_isGodelianSentence {P : ArithTheoryPresentation}
-    (hsub : peanoTheory ⊆ P.theory) :
+    (hHBL1 : ∀ {σ : Language.arithmetic.Sentence},
+      (P.theory ⊨ᵇ σ) → P.theory ⊨ᵇ substNumeral P.provSigma1Formula (encodeSentence σ))
+    (hHBL2 : ∀ {σ ρ : Language.arithmetic.Sentence},
+      P.theory ⊨ᵇ
+        (substNumeral P.provSigma1Formula (encodeSentence (σ ⟹ ρ)) ⟹
+          substNumeral P.provSigma1Formula (encodeSentence σ) ⟹
+          substNumeral P.provSigma1Formula (encodeSentence ρ)))
+    (hdiag : ∃ γ : Language.arithmetic.Sentence, IsGodelianSentence P γ) :
     (ℕ ⊨ P.theory) ↔ ∀ γ : Language.arithmetic.Sentence, IsGodelianSentence P γ → ℕ ⊨ γ := by
   constructor
   · intro hsound γ hγ
     have _ : ℕ ⊨ P.theory := hsound
     have hunprov : ¬ (P.theory ⊨ᵇ γ) := fun hmod ↦ by
-      have hq := P.models_robinsonQ_provSigma1Formula_of_models hmod
       have hprov_nat : ℕ ⊨ substNumeral P.provSigma1Formula (encodeSentence γ) :=
-        hq.realize_sentence ℕ
+        (hHBL1 hmod).realize_sentence ℕ
       have hiff_nat : ℕ ⊨ (γ ⇔ ∼(substNumeral P.provSigma1Formula (encodeSentence γ))) :=
         (isGodelianSentence_iff.mp hγ).realize_sentence ℕ
       rw [Sentence.realize_iff, Sentence.realize_not] at hiff_nat
@@ -166,19 +218,38 @@ theorem models_nat_iff_forall_isGodelianSentence {P : ArithTheoryPresentation}
     by_contra hfalse
     have hτ : P.theory ⊨ᵇ τ := Theory.models_sentence_iff.mpr fun M ↦
       Theory.realize_sentence_of_mem P.theory hτ_mem
-    obtain ⟨γ, _, hQ⟩ := exists_robinsonQ_diagonal_fixedPoint_isArithPi (n := 1) (by decide)
-      P.isArithPi_one_not_provSigma1Formula
-    have hγ : IsGodelianSentence P γ := by
-      rw [isGodelianSentence_iff_saysAboutSelf, saysAboutSelf_iff]
-      refine Theory.models_sentence_iff.mpr fun M ↦ ?_
-      have hMPA : ↑M ⊨ peanoTheory := (M.is_model).mono hsub
-      have hMpaMinus : ↑M ⊨ paMinusTheory := hMPA.mono paMinusTheory_subset_peanoTheory
-      have _ : ↑M ⊨ robinsonQ := models_robinsonQ_of_models_paMinusTheory M
-      exact hQ.realize_sentence (Theory.ModelType.of robinsonQ ↑M)
-    have hinf : IsGodelianSentence P (τ ⊓ γ) := hγ.inf_of_models hsub hτ
+    obtain ⟨γ, hγ⟩ := hdiag
+    have hinf : IsGodelianSentence P (τ ⊓ γ) := hγ.inf_of_models hHBL1 hHBL2 hτ
     have htrue : ℕ ⊨ (τ ⊓ γ) := hall (τ ⊓ γ) hinf
     rw [Sentence.realize_inf] at htrue
     exact hfalse htrue.1
+
+/-- **Section 5.2.2 Theorem (`robinsonQ` + HBL 2 Specialization)**: if `P.theory` entails
+`robinsonQ` and satisfies HBL 2, then `ℕ ⊨ P.theory ↔ ∀ γ, IsGodelianSentence P γ → ℕ ⊨ γ`. -/
+theorem models_nat_iff_forall_isGodelianSentence_of_robinsonQ {P : ArithTheoryPresentation}
+    (hQ : ∀ σ ∈ robinsonQ, P.theory ⊨ᵇ σ)
+    (hHBL2 : ∀ {σ ρ : Language.arithmetic.Sentence},
+      P.theory ⊨ᵇ
+        (substNumeral P.provSigma1Formula (encodeSentence (σ ⟹ ρ)) ⟹
+          substNumeral P.provSigma1Formula (encodeSentence σ) ⟹
+          substNumeral P.provSigma1Formula (encodeSentence ρ))) :
+    (ℕ ⊨ P.theory) ↔ ∀ γ : Language.arithmetic.Sentence, IsGodelianSentence P γ → ℕ ⊨ γ := by
+  obtain ⟨γ, _, hQdiag⟩ := exists_robinsonQ_diagonal_fixedPoint_isArithPi (n := 1) (by decide)
+    P.isArithPi_one_not_provSigma1Formula
+  have hγ : IsGodelianSentence P γ := isGodelianSentence_iff_saysAboutSelf.mpr <|
+    saysAboutSelf_iff.mpr <| Theory.models_sentence_iff.mpr fun M ↦ by
+      have _ : ↑M ⊨ robinsonQ := (Theory.model_iff robinsonQ).mpr fun σ hσ ↦
+        (hQ σ hσ).realize_sentence M
+      exact hQdiag.realize_sentence (Theory.ModelType.of robinsonQ ↑M)
+  exact models_nat_iff_forall_isGodelianSentence (hbl1_of_models_robinsonQ hQ) hHBL2 ⟨γ, hγ⟩
+
+/-- **Section 5.2.2 Theorem (Peano Arithmetic Specialization)**: if `P.theory` entails
+`peanoTheory`, then `ℕ ⊨ P.theory ↔ ∀ γ, IsGodelianSentence P γ → ℕ ⊨ γ`. -/
+theorem models_nat_iff_forall_isGodelianSentence_of_peano {P : ArithTheoryPresentation}
+    (hPA : ∀ σ ∈ peanoTheory, P.theory ⊨ᵇ σ) :
+    (ℕ ⊨ P.theory) ↔ ∀ γ : Language.arithmetic.Sentence, IsGodelianSentence P γ → ℕ ⊨ γ :=
+  models_nat_iff_forall_isGodelianSentence_of_robinsonQ (models_robinsonQ_of_models_peano hPA)
+    (hbl2_of_models_peano hPA)
 
 /-! ### 2. Subsection 5.2.3(ii): Lajevardi–Salehi (2021) Theorem 3.3 and Subsection 5.2.1 -/
 
@@ -237,24 +308,24 @@ theorem exists_diagonal_godelian_iff_consistent (P : ArithTheoryPresentation)
     realize_godelian_iff_consistent_of_realize_iff hQ hgodel hnat_iff⟩
 
 /-- **Coexistence of `P`-Equivalent True and False Gödelian Sentences (Subsection 5.2.1)**: if `P`
-extends `peanoTheory`, is syntactically consistent, and is unsound (`¬ (ℕ ⊨ P.theory)`), then `P`
-simultaneously possesses a true Gödelian sentence `γ₁` (`ℕ ⊨ γ₁`) and a false Gödelian sentence
-`γ₂` (`¬ (ℕ ⊨ γ₂)`) that are provably equivalent in `P.theory` (`P.theory ⊨ᵇ (γ₁ ⇔ γ₂)`). -/
+entails `robinsonQ`, satisfies HBL 2, is syntactically consistent, and is unsound
+(`¬ (ℕ ⊨ P.theory)`), then `P` simultaneously possesses a true Gödelian sentence `γ₁` (`ℕ ⊨ γ₁`)
+and a false Gödelian sentence `γ₂` (`¬ (ℕ ⊨ γ₂)`) that are provably equivalent in `P.theory`
+(`P.theory ⊨ᵇ (γ₁ ⇔ γ₂)`). -/
 theorem exists_true_and_false_godelianSentence {P : ArithTheoryPresentation}
-    (hsub : peanoTheory ⊆ P.theory) (hcons : IsSyntacticallyConsistent P.theory)
-    (hunsound : ¬ (ℕ ⊨ P.theory)) :
+    (hQ : ∀ σ ∈ robinsonQ, P.theory ⊨ᵇ σ)
+    (hHBL2 : ∀ {σ ρ : Language.arithmetic.Sentence},
+      P.theory ⊨ᵇ
+        (substNumeral P.provSigma1Formula (encodeSentence (σ ⟹ ρ)) ⟹
+          substNumeral P.provSigma1Formula (encodeSentence σ) ⟹
+          substNumeral P.provSigma1Formula (encodeSentence ρ)))
+    (hcons : IsSyntacticallyConsistent P.theory) (hunsound : ¬ (ℕ ⊨ P.theory)) :
     ∃ γ₁ γ₂ : Language.arithmetic.Sentence,
       IsGodelianSentence P γ₁ ∧
       IsGodelianSentence P γ₂ ∧
       (P.theory ⊨ᵇ (γ₁ ⇔ γ₂)) ∧
       (ℕ ⊨ γ₁) ∧
       ¬ (ℕ ⊨ γ₂) := by
-  have hQ : ∀ σ ∈ robinsonQ, P.theory ⊨ᵇ σ := fun σ hσ ↦
-    Theory.models_sentence_iff.mpr fun M ↦ by
-      have hMPA : ↑M ⊨ peanoTheory := (M.is_model).mono hsub
-      have hMpaMinus : ↑M ⊨ paMinusTheory := hMPA.mono paMinusTheory_subset_peanoTheory
-      have _ : ↑M ⊨ robinsonQ := models_robinsonQ_of_models_paMinusTheory M
-      exact Theory.realize_sentence_of_mem robinsonQ hσ
   obtain ⟨γ₁, _, hg₁, _, hiff_cons⟩ := exists_diagonal_godelian_iff_consistent P hQ
   have ht₁ : ℕ ⊨ γ₁ := hiff_cons.mpr hcons
   have hex_false : ∃ τ ∈ P.theory, ¬ (ℕ ⊨ τ) := by
@@ -264,7 +335,8 @@ theorem exists_true_and_false_godelianSentence {P : ArithTheoryPresentation}
   obtain ⟨τ, hτ_mem, hτ_false⟩ := hex_false
   have hτ_prov : P.theory ⊨ᵇ τ := Theory.models_sentence_iff.mpr fun M ↦
     Theory.realize_sentence_of_mem P.theory hτ_mem
-  have hg₂ : IsGodelianSentence P (τ ⊓ γ₁) := hg₁.inf_of_models hsub hτ_prov
+  have hg₂ : IsGodelianSentence P (τ ⊓ γ₁) :=
+    hg₁.inf_of_models (hbl1_of_models_robinsonQ hQ) hHBL2 hτ_prov
   have heq : P.theory ⊨ᵇ (γ₁ ⇔ (τ ⊓ γ₁)) := Theory.models_sentence_iff.mpr fun M ↦ by
     have hMτ : M ⊨ τ := hτ_prov.realize_sentence M
     rw [Sentence.realize_iff, Sentence.realize_inf]
@@ -273,5 +345,20 @@ theorem exists_true_and_false_godelianSentence {P : ArithTheoryPresentation}
     rw [Sentence.realize_inf]
     exact fun h ↦ hτ_false h.1
   exact ⟨γ₁, τ ⊓ γ₁, hg₁, hg₂, heq, ht₁, hf₂⟩
+
+/-- **Coexistence of `P`-Equivalent True and False Gödelian Sentences (Peano Arithmetic
+Specialization)**: if `P.theory` entails `peanoTheory`, is syntactically consistent, and is
+unsound, then `P` admits `P`-equivalent true and false Gödelian sentences. -/
+theorem exists_true_and_false_godelianSentence_of_peano {P : ArithTheoryPresentation}
+    (hPA : ∀ σ ∈ peanoTheory, P.theory ⊨ᵇ σ) (hcons : IsSyntacticallyConsistent P.theory)
+    (hunsound : ¬ (ℕ ⊨ P.theory)) :
+    ∃ γ₁ γ₂ : Language.arithmetic.Sentence,
+      IsGodelianSentence P γ₁ ∧
+      IsGodelianSentence P γ₂ ∧
+      (P.theory ⊨ᵇ (γ₁ ⇔ γ₂)) ∧
+      (ℕ ⊨ γ₁) ∧
+      ¬ (ℕ ⊨ γ₂) :=
+  exists_true_and_false_godelianSentence (models_robinsonQ_of_models_peano hPA)
+    (hbl2_of_models_peano hPA) hcons hunsound
 
 end Papers.arxiv_2311_06568

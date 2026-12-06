@@ -30,55 +30,54 @@ decompositions use left cosets `G ⧸ H` and left coset choice functions `ζ : G
 
 ## Main declarations
 
-* `Papers.«arxiv-2304.07582».IsLeftCosetChoice`, `Papers.«arxiv-2304.07582».cosetShift`,
-  `Papers.«arxiv-2304.07582».freeExtensionHomeomorph`, and
-  `Papers.«arxiv-2304.07582».freeExtensionHomeomorph_cosetShift`: left coset choice functions,
+* `Papers.arxiv_2304_07582.IsLeftCosetChoice`, `Papers.arxiv_2304_07582.cosetShift`,
+  `Papers.arxiv_2304_07582.freeExtensionHomeomorph`, and
+  `Papers.arxiv_2304_07582.freeExtensionHomeomorph_cosetShift`: left coset choice functions,
   the induced `G`-action on `(G ⧸ H) → (H → A)`, and its homeomorphic conjugacy with `(G → A,
   mulShift)`.
-* `Papers.«arxiv-2304.07582».freeExtension`,
-  `Papers.«arxiv-2304.07582».coe_freeExtension_eq_image_homeomorph`,
-  `Papers.«arxiv-2304.07582».freeExtensionHomeomorph_image_pi_eq`,
-  `Papers.«arxiv-2304.07582».freeExtension_comapMulEquiv_topEquiv`,
-  `Papers.«arxiv-2304.07582».freeExtension_sInf`, and
-  `Papers.«arxiv-2304.07582».freeExtension_iInf`: canonical free extension `freeExtension Y :
+* `Papers.arxiv_2304_07582.freeExtension`,
+  `Papers.arxiv_2304_07582.coe_freeExtension_eq_image_homeomorph`,
+  `Papers.arxiv_2304_07582.freeExtensionHomeomorph_image_pi_eq`,
+  `Papers.arxiv_2304_07582.freeExtension_comapMulEquiv_topEquiv`,
+  `Papers.arxiv_2304_07582.freeExtension_sInf`, and
+  `Papers.arxiv_2304_07582.freeExtension_iInf`: canonical free extension `freeExtension Y :
   MulSubshift A G` of `Y : MulSubshift A H`, identification with the `freeExtensionHomeomorph`
   image of `Y^(G ⧸ H)`, independence of `ζ`, full-group specialization, and arbitrary intersection
   commutation.
-* `Papers.«arxiv-2304.07582».cosetSlice`, `Papers.«arxiv-2304.07582».sum_card_cosetSlice`,
-  `Papers.«arxiv-2304.07582».admissibleBlocksFreeExtensionEquiv`,
-  `Papers.«arxiv-2304.07582».natCard_admissibleBlocks_freeExtension_eq_prod`, and
-  `Papers.«arxiv-2304.07582».natCard_admissibleBlocks_freeExtension_map`: coset-slice partition of
+* `Papers.arxiv_2304_07582.cosetSlice`, `Papers.arxiv_2304_07582.sum_card_cosetSlice`,
+  `Papers.arxiv_2304_07582.admissibleBlocksFreeExtensionEquiv`,
+  `Papers.arxiv_2304_07582.natCard_admissibleBlocks_freeExtension_eq_prod`, and
+  `Papers.arxiv_2304_07582.natCard_admissibleBlocks_freeExtension_map`: coset-slice partition of
   finite windows `F : Finset G` and product factorization of admissible block cardinalities.
-* `Papers.«arxiv-2304.07582».freeExtensionOfLE` and
-  `Papers.«arxiv-2304.07582».freeExtension_freeExtensionOfLE`: free extension along subgroup
+* `Papers.arxiv_2304_07582.freeExtensionOfLE` and
+  `Papers.arxiv_2304_07582.freeExtension_freeExtensionOfLE`: free extension along subgroup
   inclusions `K ≤ H ≤ G` and the iterated extension tower law.
-* `Papers.«arxiv-2304.07582».topEntropy_freeExtension` and
-  `Papers.«arxiv-2304.07582».topEntropy_freeExtensionOfLE`: topological entropy invariance under
+* `Papers.arxiv_2304_07582.topEntropy_freeExtension` and
+  `Papers.arxiv_2304_07582.topEntropy_freeExtensionOfLE`: topological entropy invariance under
   free extensions for nonempty base subshifts over finite alphabets.
-* `Papers.«arxiv-2304.07582».evenIntSubgroup`,
-  `Papers.«arxiv-2304.07582».exists_isLeftCosetChoice_evenIntSubgroup`,
-  `Papers.«arxiv-2304.07582».exists_not_isLeftCosetChoice_evenIntSubgroup`, and
-  `Papers.«arxiv-2304.07582».topEntropy_freeExtension_constBoolSubshift_evenIntSubgroup`: positive
+* `Papers.arxiv_2304_07582.evenIntSubgroup`,
+  `Papers.arxiv_2304_07582.exists_isLeftCosetChoice_evenIntSubgroup`,
+  `Papers.arxiv_2304_07582.exists_not_isLeftCosetChoice_evenIntSubgroup`, and
+  `Papers.arxiv_2304_07582.topEntropy_freeExtension_constBoolSubshift_evenIntSubgroup`: positive
   and negative witnesses on `evenIntSubgroup ≤ Multiplicative ℤ`.
 
 ## Source correspondence
 
 * `main.tex` (`arXiv:2304.07582`):
-  - Section 3.1, lines 395--430 & `\label{FE:cons_conj}` (lines 433--472): `IsLeftCosetChoice`,
-    `isLeftCosetChoice_out`, `cosetShift`, `freeExtensionHomeomorph`,
+  - Section 3.1, Definitions 3.1--3.3 (lines 395--430) and Theorem 3.4 (lines 433--472):
+    `IsLeftCosetChoice`, `isLeftCosetChoice_out`, `cosetShift`, `freeExtensionHomeomorph`,
     `freeExtensionHomeomorph_cosetShift`.
-  - Section 3.1, `\label{FE:unique_ext}` (lines 476--490): `coe_freeExtension_eq_image_homeomorph`,
+  - Section 3.1, Lemma 3.5 (lines 476--490): `coe_freeExtension_eq_image_homeomorph`,
     `freeExtensionHomeomorph_image_pi_eq`.
-  - Section 3.1, `\label{FE:defn}` (lines 494--500): `freeExtension`, `mem_freeExtension_iff`,
+  - Section 3.1, Definition 3.6 (lines 494--500): `freeExtension`, `mem_freeExtension_iff`,
     `freeExtension_comapMulEquiv_topEquiv`.
-  - Section 3.2, `\label{FE:entropy}` (lines 508--513): `cosetSlice`, `sum_card_cosetSlice`,
+  - Section 3.2, Proposition 3.7 (lines 508--513): `cosetSlice`, `sum_card_cosetSlice`,
     `admissibleBlocksFreeExtensionEquiv`, `natCard_admissibleBlocks_freeExtension_eq_prod`,
     `natCard_admissibleBlocks_freeExtension_map`, `topEntropy_freeExtension`,
     `topEntropy_freeExtensionOfLE`.
-  - Section 3.2, `\label{FE:mult_ext}` (lines 517--530): `freeExtensionOfLE`,
+  - Section 3.2, Lemma 3.8 (lines 517--530): `freeExtensionOfLE`,
     `freeExtension_freeExtensionOfLE`.
-  - Section 3.2, `\label{FE:intersect}` (lines 534--551): `freeExtension_sInf`,
-    `freeExtension_iInf`.
+  - Section 3.2, Lemma 3.9 (lines 534--551): `freeExtension_sInf`, `freeExtension_iInf`.
 
 -/
 

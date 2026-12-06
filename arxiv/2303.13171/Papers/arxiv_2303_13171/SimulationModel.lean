@@ -25,7 +25,7 @@ import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 /-!
 # Benchmark Infinite-Dimensional SDE Models and Section 5.2 Analysis
 
-This module formalizes Section 5.2 (`main.tex:822-899`, equations `(43)`–`(47)`) of Łukasz Stępień,
+This module formalizes Section 5.2 (`main.tex:822-899`, equations `(53)`–`(57)`) of Łukasz Stępień,
 *Adaptive step-size control for global approximation of SDEs driven by countably dimensional Wiener
 process* (`arXiv:2303.13171v1`, submitted 2023-03-23) under standard Lean axioms, and instantiates
 multiple independent non-trivial coefficient models satisfying `DriftHypotheses` and
@@ -35,12 +35,12 @@ multiple independent non-trivial coefficient models satisfying `DriftHypotheses`
    - Drift $a(t, x) = (t + 2)(x - 1)$, proved to satisfy
      `DriftHypotheses T (T + 2) simDrift` for every $T > 0$ (`driftHypotheses_simDrift`).
    - Countably-infinite-dimensional diffusion $\sigma_k(t) = (e^{2t} + 2) / ((k + 1)^p
-     \sqrt{\log(k + 1)})$ (`\label{eq:sim_sig}`, $p > 1/2$, indexed at $0$-based $i = k - 1$ so
+     \sqrt{\log(k + 1)})$ (Eq. (54), $p > 1/2$, indexed at $0$-based $i = k - 1$ so
      $k + 1 = i + 2$), with exact norm formula $\|\sigma(t)\|_{\ell^2} = (e^{2t} + 2)\gamma_p$
-     (`norm_simDiffusion`), improper exponential-integral tail bound `\label{eq:gamma_integral}`
+     (`norm_simDiffusion`), improper exponential-integral tail bound Eq. (55)
      (`simDiffusion_norm_sub_projL2_sq_le_integral`), exact integer-order upper incomplete gamma
-     identity `\label{eq:incomplete_gamma}` (`incompleteGamma_nat_eq`), counterexample
-     `exists_exp_integral_gt_incompleteGamma_one` showing that the integral in `(45)` is
+     identity Eq. (56) (`incompleteGamma_nat_eq`), counterexample
+     `exists_exp_integral_gt_incompleteGamma_one` showing that the integral in `(55)` is
      $\Gamma(0, x) = E_1(x)$ rather than $\Gamma(1, x) = e^{-x}$ when $(2p - 1)\log(l + 1)$ is
      small, sharp large-$M$ tail bound `simDiffusion_norm_sub_projL2_le_of_one_le`, and global
      `DiffusionHypotheses` instance `diffusionHypotheses_simDiffusion` for all $T > 0$ and
@@ -82,9 +82,9 @@ multiple independent non-trivial coefficient models satisfying `DriftHypotheses`
 ## Source correspondence
 
 * `main.tex` (`arXiv:2303.13171v1`, lines 822–899):
-  * `\label{eq:sim_a}`: `simDrift`, `driftHypotheses_simDrift`.
-  * `\label{eq:sim_sig}`: `simBasisVec`, `simDiffusion`, `diffusionHypotheses_simDiffusion`.
-  * `\label{eq:gamma_integral}`, `\label{eq:incomplete_gamma}`:
+  * Eq. (53): `simDrift`, `driftHypotheses_simDrift`.
+  * Eq. (54): `simBasisVec`, `simDiffusion`, `diffusionHypotheses_simDiffusion`.
+  * Eqs. (55)–(56):
     `simDiffusion_norm_sub_projL2_sq_le_integral`, `incompleteGamma_nat_eq`,
     `exists_exp_integral_gt_incompleteGamma_one`, `simDiffusion_norm_sub_projL2_le_of_one_le`.
   * Closed-form constants and simulation parameters (`main.tex:855-873`):
@@ -94,7 +94,7 @@ multiple independent non-trivial coefficient models satisfying `DriftHypotheses`
 ## Formalization Notes
 
 See `README.md#formalization-notes` for `main.tex:847-853`: the integral
-$\int_x^\infty e^{-v} v^{-1}\,\mathrm{d}v$ in `\eqref{eq:gamma_integral}` is the exponential
+$\int_x^\infty e^{-v} v^{-1}\,\mathrm{d}v$ in Eq. `(55)` is the exponential
 integral $\Gamma(0, x) = E_1(x)$ rather than $\Gamma(1, x) = e^{-x}$
 (`exists_exp_integral_gt_incompleteGamma_one`); it satisfies $E_1(x) \le e^{-x} / x$, yielding the
 exact bound `(e^{2T} + 2)(l + 1)^{1/2 - p}` whenever $(2p - 1)\log(l + 1) \ge 1$ and the global
@@ -109,7 +109,7 @@ open scoped ENNReal NNReal
 
 namespace Papers.arxiv_2303_13171
 
-/-! ### Section 1: Benchmark SDE coefficients from Section 5.2 (`\label{eq:sim_a}`–`(46)`) -/
+/-! ### Section 1: Benchmark SDE coefficients from Section 5.2 (Eqs. `(53)`–`(56)`) -/
 
 private lemma summable_seqL2_sq (u : SeqL2) :
     Summable (fun i : ℕ ↦ ‖(u : SeqL2) i‖ ^ (2 : ℝ)) := by
@@ -136,7 +136,7 @@ private lemma hasDerivAt_exp_neg (u : ℝ) :
   have hd : HasDerivAt (fun x : ℝ ↦ -x) (-1) u := (hasDerivAt_id' u).neg
   exact hd.exp.congr_deriv (by ring)
 
-/-- Section 5.2 drift coefficient $a(t, x) = (t + 2)(x - 1)$ (`\label{eq:sim_a}`,
+/-- Section 5.2 drift coefficient $a(t, x) = (t + 2)(x - 1)$ (Eq. (53),
 `main.tex:828`). -/
 def simDrift (t x : ℝ) : ℝ :=
   (t + 2) * (x - 1)
@@ -198,7 +198,7 @@ theorem driftHypotheses_simDrift {T : ℝ} (hT : 0 < T) :
 
 /-- Spatial-basis coordinate sequence
 $b_i(p) = ((i + 2)^p \sqrt{\log(i + 2)})^{-1}$ (`i = 0, 1, ...`, corresponding to `1`-indexed
-$k = i + 1$ in `\label{eq:sim_sig}`, `main.tex:832`). -/
+$k = i + 1$ in Eq. (54), `main.tex:832`). -/
 noncomputable def simBasisCoeff (p : ℝ) (i : ℕ) : ℝ :=
   1 / (((i : ℝ) + 2) ^ p * Real.sqrt (Real.log ((i : ℝ) + 2)))
 
@@ -335,7 +335,7 @@ theorem simGamma_pos {p : ℝ} (hp : 1 / 2 < p) : 0 < simGamma hp := by
   exact (simBasisCoeff_pos p 0).ne' hc0
 
 /-- Section 5.2 diffusion coefficient $\sigma(t) = (e^{2t} + 2) b(p) \in \ell^2(\mathbb{R})$
-(`\label{eq:sim_sig}`, `main.tex:832`). -/
+(Eq. (54), `main.tex:832`). -/
 noncomputable def simDiffusion {p : ℝ} (hp : 1 / 2 < p) (t : ℝ) : SeqL2 :=
   (Real.exp (2 * t) + 2) • simBasisVec hp
 
@@ -380,7 +380,7 @@ private lemma norm_simBasisVec_sub_projL2_sq_le {p : ℝ} (hp : 1 / 2 < p) (M : 
     _ ≤ ((M : ℝ) + 1) ^ (-(2 * p - 1)) / ((2 * p - 1) * Real.log ((M : ℝ) + 2)) :=
         sum_simBasisCoeff_sq_tail_le hp M N
 
-/-- Equation `(45)` (`\label{eq:gamma_integral}`, `main.tex:845`): for every `M ≥ 1` and
+/-- Equation `(55)` (`main.tex:845`): for every `M ≥ 1` and
 `t ∈ [0, T]`, the squared truncation residual is bounded by the exponential integral
 `(e^{2T} + 2)^2 * ∫_{x_M}^∞ e^{-v} v^{-1} dv` with `x_M = (2p - 1) log(M + 1)`. -/
 theorem simDiffusion_norm_sub_projL2_sq_le_integral {T p : ℝ} (hp : 1 / 2 < p)
@@ -566,7 +566,7 @@ private lemma hasDerivAt_gammaPolySum (m : ℕ) (v : ℝ) :
     have hfac : (m.factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero m)
     field_simp [hm1, hfac]
 
-/-- Equation `(46)` (`\label{eq:incomplete_gamma}`, `main.tex:849`): exact closed form of the upper
+/-- Equation `(56)` (`main.tex:849`): exact closed form of the upper
 incomplete gamma integral $\Gamma(s, x) = \int_x^\infty v^{s - 1} e^{-v}\,\mathrm{d}v =
 (s - 1)! \, e^{-x} \sum_{k = 0}^{s - 1} x^k / k!$ for every integer $s \ge 1$ and $x \ge 0$. -/
 theorem incompleteGamma_nat_eq {s : ℕ} (hs : 1 ≤ s) {x : ℝ} (hx : 0 ≤ x) :
@@ -622,7 +622,7 @@ theorem incompleteGamma_nat_eq {s : ℕ} (hs : 1 ≤ s) {x : ℝ} (hx : 0 ≤ x)
   dsimp only [F, poly]
   ring
 
-/-- Counterexample to identifying the exponential integral in `\eqref{eq:gamma_integral}` with
+/-- Counterexample to identifying the exponential integral in Eq. `(55)` with
 $\Gamma(1, (2p - 1)\log(l + 1))$ (`main.tex:847-850`): under standard Lean axioms, there exist
 $p > 1 / 2$ and $l > 1$ such that $\int_{(2p-1)\log(l+1)}^\infty e^{-v} v^{-1}\,\mathrm{d}v >
 \Gamma(1, (2p - 1)\log(l + 1)) = e^{-(2p-1)\log(l+1)}$. -/

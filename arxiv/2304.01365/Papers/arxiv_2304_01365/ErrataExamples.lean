@@ -21,7 +21,7 @@ This module formalizes concrete Lean counterexamples on genuine `Thresholds`, `B
 measurement-matrix carriers verifying the three statement discrepancies documented in
 `README.md#formalization-notes` for `arXiv:2304.01365v1`:
 
-1. **Theorem 1 (`sec_limits.tex`, lines 3–10, `\label{LB_fix}` and `\label{LB_variable}`)**:
+1. **Theorem 1 (`sec_limits.tex`, lines 3–10)**:
    - `errata_LB_fix_counterexample`: without $2\ell \le n$, on $n = 7, \ell = 5, s = 2,
      \underline{\eta} = (1, 2)$, the $1 \times 7$ matrix $[1, 1, 0, 0, 0, 0, 0]$ solves
      $B(7, 5, (1, 2))$, so $m^*_{B(7, 5, (1, 2))} \le 1 < 2 = \max(\lceil \log_3 3 \rceil,
@@ -49,7 +49,7 @@ measurement-matrix carriers verifying the three statement discrepancies document
      finite-$h$ factor is $2 + 4/2^h = 4$).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2304_01365
 
@@ -281,5 +281,8 @@ theorem errata_Optimal_SQGT_scheme_counterexample :
     change max (Nat.clog 3 22) ((21 + 2 * 3 - 1) / (2 * 3)) = 4
     rw [hclog22]; decide
   exact ⟨hT4.1, by omega, hlb, by omega⟩
+
+attribute [nolint defsWithUnderscore] errataThresholds7 errataMatrix1x7 errataThresholds1
+  errataMatrix0x1 errataThresholds25 errataThresholds20 errataThresholds42
 
 end Papers.arxiv_2304_01365

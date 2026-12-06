@@ -430,6 +430,7 @@ theorem constAStar_le_constAStar_one {s : ℕ} (hs : 1 ≤ s) :
     rw [h1]
 
 /-- Monotone upper envelope of `constAStar` over dimensions `≥ max s 1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def constAStarEnvelope (s : ℕ) : ℝ :=
   sSup (constAStar '' Set.Ici (max s 1))
 
@@ -471,6 +472,7 @@ theorem constAStarEnvelope_le_942 {s : ℕ} (hs : 2 ≤ s) : constAStarEnvelope 
     (constAStarEnvelope_two_eq.le.trans constAStar_two_le_942)
 
 /-- Monotone upper envelope of `constAExt` over dimensions `≥ max s 1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def constAExtEnvelope (s : ℕ) : ℝ :=
   sSup (constAExt '' Set.Ici (max s 1))
 

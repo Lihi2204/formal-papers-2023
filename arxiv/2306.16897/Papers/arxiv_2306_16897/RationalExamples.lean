@@ -120,11 +120,13 @@ section Example1
 private lemma ex1_half_add_half : (1 / 2 : ℝ≥0∞) + 1 / 2 = 1 := by
   rw [← ENNReal.add_div]; norm_num; exact ENNReal.div_self (by norm_num) (by norm_num)
 /-- Two-point uniform PMF on `{0, 1}` with weights `1 / 2`. -/
+@[nolint defsWithUnderscore]
 def ex1Pmf : PMF ℕ := twoPointNatPmf 0 1 (by decide) (1 / 2) (1 / 2) ex1_half_add_half
 /-- Evaluation formula for `ex1Pmf`. -/
 @[simp] theorem ex1Pmf_apply (k : ℕ) :
     ex1Pmf k = if k = 0 then (1 / 2 : ℝ≥0∞) else if k = 1 then 1 / 2 else 0 := by rfl
 /-- Canonical product probability measure for Ex. 1 (`X_n, θ_n` i.i.d. uniform `{0, 1}`). -/
+@[nolint defsWithUnderscore]
 def ex1Measure : Measure ((ℕ → ℕ) × (ℕ → ℕ)) :=
   (Measure.infinitePi fun _ : ℕ ↦ ex1Pmf.toMeasure).prod
     (Measure.infinitePi fun _ : ℕ ↦ ex1Pmf.toMeasure)
@@ -135,6 +137,7 @@ theorem ex1Measure_def : ex1Measure = (Measure.infinitePi fun _ : ℕ ↦ ex1Pmf
 instance instIsProbabilityMeasureEx1Measure : IsProbabilityMeasure ex1Measure := by
   rw [ex1Measure_def]; infer_instance
 /-- Claim sequence `X_n` in Example 1. -/
+@[nolint defsWithUnderscore]
 def ex1ClaimSeq (n : ℕ) (ω : (ℕ → ℕ) × (ℕ → ℕ)) : ℕ := ω.1 n
 /-- Definitional expansion of `ex1ClaimSeq`. -/
 theorem ex1ClaimSeq_def : ex1ClaimSeq = fun n ω ↦ ω.1 n := by rfl
@@ -142,6 +145,7 @@ theorem ex1ClaimSeq_def : ex1ClaimSeq = fun n ω ↦ ω.1 n := by rfl
 @[simp] theorem ex1ClaimSeq_apply (n : ℕ) (ω : (ℕ → ℕ) × (ℕ → ℕ)) :
     ex1ClaimSeq n ω = ω.1 n := by rfl
 /-- Inter-arrival sequence `θ_n` in Example 1. -/
+@[nolint defsWithUnderscore]
 def ex1ThetaSeq (n : ℕ) (ω : (ℕ → ℕ) × (ℕ → ℕ)) : ℕ := ω.2 n
 /-- Definitional expansion of `ex1ThetaSeq`. -/
 theorem ex1ThetaSeq_def : ex1ThetaSeq = fun n ω ↦ ω.2 n := by rfl
@@ -149,6 +153,7 @@ theorem ex1ThetaSeq_def : ex1ThetaSeq = fun n ω ↦ ω.2 n := by rfl
 @[simp] theorem ex1ThetaSeq_apply (n : ℕ) (ω : (ℕ → ℕ) × (ℕ → ℕ)) :
     ex1ThetaSeq n ω = ω.2 n := by rfl
 /-- Integer premium step sequence `Y_n = 2 θ_n` in Example 1. -/
+@[nolint defsWithUnderscore]
 def ex1PremSeq (n : ℕ) (ω : (ℕ → ℕ) × (ℕ → ℕ)) : ℕ := 2 * ω.2 n
 /-- Definitional expansion of `ex1PremSeq`. -/
 theorem ex1PremSeq_def : ex1PremSeq = fun n ω ↦ 2 * ω.2 n := by rfl
@@ -257,6 +262,7 @@ theorem ex1_step_vals :
       show Finset.Icc (-2 : ℤ) (-1) = {-2, -1} by decide]; simp [f2, f1]; norm_num⟩
 
 /-- Unique interior step-equation root `α = 1 - √2` in Example 1. -/
+@[nolint defsWithUnderscore]
 def ex1Root : ℂ := ((1 - Real.sqrt 2 : ℝ) : ℂ)
 /-- Definitional expansion of `ex1Root`. -/
 theorem ex1Root_def : ex1Root = ((1 - Real.sqrt 2 : ℝ) : ℂ) := by rfl
@@ -414,6 +420,7 @@ end Example1
 /-! ### 2. Example 2: Geometric Claims and Binomial Premiums (`p = 1/2, m = 4`) -/
 section Example2
 /-- Parameter `p = 1 / 2` in `unitInterval` for Example 2. -/
+@[nolint defsWithUnderscore]
 def ex2Half : unitInterval := ⟨1 / 2, by norm_num, by norm_num⟩
 /-- Definitional expansion of `ex2Half`. -/
 theorem ex2Half_def : ex2Half = ⟨1 / 2, by norm_num, by norm_num⟩ := by rfl
@@ -422,6 +429,7 @@ theorem ex2Half_def : ex2Half = ⟨1 / 2, by norm_num, by norm_num⟩ := by rfl
 private lemma ex2Half_ne_zero : ex2Half ≠ 0 := fun h ↦ by
   have h0 := congrArg Subtype.val h; rw [ex2Half_coe] at h0; norm_num at h0
 /-- Canonical product probability measure for Ex. 2 (`Geometric(1/2)` and `Binomial(4,1/2)`). -/
+@[nolint defsWithUnderscore]
 def ex2Measure : Measure ((ℕ → ℕ) × (ℕ → ℕ)) :=
   (Measure.infinitePi fun _ : ℕ ↦ geometricMeasure ex2Half).prod
     (Measure.infinitePi fun _ : ℕ ↦ binomial 4 ex2Half)
@@ -433,6 +441,7 @@ theorem ex2Measure_def : ex2Measure =
 instance instIsProbabilityMeasureEx2Measure : IsProbabilityMeasure ex2Measure := by
   rw [ex2Measure_def]; infer_instance
 /-- Claim sequence `X_n` in Example 2. -/
+@[nolint defsWithUnderscore]
 def ex2ClaimSeq (n : ℕ) (ω : (ℕ → ℕ) × (ℕ → ℕ)) : ℕ := ω.1 n
 /-- Definitional expansion of `ex2ClaimSeq`. -/
 theorem ex2ClaimSeq_def : ex2ClaimSeq = fun n ω ↦ ω.1 n := by rfl
@@ -440,6 +449,7 @@ theorem ex2ClaimSeq_def : ex2ClaimSeq = fun n ω ↦ ω.1 n := by rfl
 @[simp] theorem ex2ClaimSeq_apply (n : ℕ) (ω : (ℕ → ℕ) × (ℕ → ℕ)) :
     ex2ClaimSeq n ω = ω.1 n := by rfl
 /-- Premium sequence `Y_n ~ Binomial(4, 1 / 2)` in Example 2. -/
+@[nolint defsWithUnderscore]
 def ex2PremSeq (n : ℕ) (ω : (ℕ → ℕ) × (ℕ → ℕ)) : ℕ := ω.2 n
 /-- Definitional expansion of `ex2PremSeq`. -/
 theorem ex2PremSeq_def : ex2PremSeq = fun n ω ↦ ω.2 n := by rfl
@@ -576,6 +586,7 @@ theorem ex2_roots_count :
       ex2_model_laws.2.2.2.2.2.2.2.2 (by rw [ex2_expectations.2.2]; norm_num) h1_pos
 
 /-- The quartic polynomial `16 X^4 - 15 X^3 - 11 X^2 - 5 X - 1` in Example 2. -/
+@[nolint defsWithUnderscore]
 def ex2Quartic : Polynomial ℝ :=
   16 * Polynomial.X ^ 4 - 15 * Polynomial.X ^ 3 - 11 * Polynomial.X ^ 2 - 5 * Polynomial.X - 1
 /-- Definitional expansion of `ex2Quartic`. -/
@@ -958,6 +969,7 @@ theorem ex2_survGenFun_eq {α : Fin 3 → ℂ} {α₄ : ℝ} (hα₄ : 1 < α₄
     (sub_ne_zero.2 fun h ↦ by linarith [real_lt_one_of_norm_lt (h ▸ hs)])
 
 /-- Numerator polynomial of the rational generating function `Ξ(s)` in Example 2. -/
+@[nolint defsWithUnderscore]
 def ex2SurvNumPoly : Polynomial ℂ :=
   (Polynomial.C 2 - Polynomial.X) *
     ∑ i ∈ Finset.range 4, Polynomial.C (walkMaxPmf ex2Measure ex2ClaimSeq ex2PremSeq i : ℂ) *

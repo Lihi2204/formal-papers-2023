@@ -73,6 +73,7 @@ namespace Papers.arxiv_2305_17541
 section InOutEdges
 
 /-- An *in-edge* of a subset `A ⊆ P` is a covering pair `y ⋖ x` with `y ∉ A` and `x ∈ A`. -/
+@[nolint defsWithUnderscore]
 def IsInEdge (P : Type*) [Preorder P] (A : Set P) (y x : P) : Prop :=
   x ∈ A ∧ y ∉ A ∧ y ⋖ x
 
@@ -88,6 +89,7 @@ theorem isInEdge_iff {P : Type*} [Preorder P] {A : Set P} {y x : P} :
   Iff.rfl
 
 /-- An *out-edge* of a subset `A ⊆ P` is a covering pair `x ⋖ y` with `x ∈ A` and `y ∉ A`. -/
+@[nolint defsWithUnderscore]
 def IsOutEdge (P : Type*) [Preorder P] (A : Set P) (x y : P) : Prop :=
   x ∈ A ∧ y ∉ A ∧ x ⋖ y
 
@@ -199,6 +201,7 @@ private noncomputable def chainSubtypeLinearOrder {P : Type*} [PartialOrder P] (
       toDecidableLE := Classical.decRel _ }
 
 /-- Canonical strictly monotone enumeration `Fin M.card ↪o P` of a finite chain `M : Finset P`. -/
+@[nolint defsWithUnderscore]
 noncomputable def chainOrderEmb {P : Type*} [PartialOrder P] (M : Finset P)
     (hM : IsChain (· ≤ ·) (M : Set P)) : Fin M.card ↪o P := by
   let instLO := chainSubtypeLinearOrder M hM

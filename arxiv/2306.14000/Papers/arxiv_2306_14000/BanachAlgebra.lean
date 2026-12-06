@@ -85,13 +85,13 @@ Operators on the Real Line* (`main.tex`, `arXiv:2306.14000`):
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2306.14000`):
-  * `\eqref{map}` (`\label{map}`, lines 122–131): `hausdorffSymbol`,
+* `main.tex` (`arXiv:2306.14000v1`):
+  * Eq. (4) (`main.tex:122-131`): `hausdorffSymbol`,
     `hausdorffSymbolMat`, `hausdorffSymbol_mul`,
     `hausdorffSymbol_injective`, `hausdorffSymbolMat_injective`.
-  * `\label{lm1}` (lines 145–155): `norm_hausdorffSymbol`,
+  * Lemma 1 (`main.tex:145-155`): `norm_hausdorffSymbol`,
     `isometry_hausdorffSymbol`.
-  * `\label{thm1}` (lines 159–233): `hausdorffSubalgebra`,
+  * Theorem 2 (`main.tex:159-233`): `hausdorffSubalgebra`,
     `hausdorffAlgebraSet_comm`, `hausdorffSubalgebra_mul_comm`,
     `hausdorffSubalgebra_no_left_identity`,
     `one_notMem_hausdorffAlgebraSet`,
@@ -128,7 +128,8 @@ theorem truePhiPos_eq_fourierC₀Angle (a : ℝ → ℝ) (ha : IsAdmissibleScale
     (truePhiPos K a hK ha.measurable ha.ae_ne_zero hK_int : ℝ →ᵇ ℂ) =
       (fourierC₀Angle (pushforwardKernelPos a ha K hK hK_int)).toBCF := by
   ext s
-  rw [truePhiPos_apply, ZeroAtInftyContinuousMap.toBCF_apply, fourierC₀Angle_pushforwardKernelPos]
+  rw [truePhiPos_apply, ZeroAtInftyContinuousMap.toBCF_apply,
+    fourierC₀Angle_pushforwardKernelPos a ha]
 
 /-- Agreement between the bounded continuous negative Mellin symbol component `truePhiNeg` and the
 `toBCF` coercion of the angular Fourier transform of `pushforwardKernelNeg`. -/
@@ -137,7 +138,8 @@ theorem truePhiNeg_eq_fourierC₀Angle (a : ℝ → ℝ) (ha : IsAdmissibleScale
     (truePhiNeg K a hK ha.measurable ha.ae_ne_zero hK_int : ℝ →ᵇ ℂ) =
       (fourierC₀Angle (pushforwardKernelNeg a ha K hK hK_int)).toBCF := by
   ext s
-  rw [truePhiNeg_apply, ZeroAtInftyContinuousMap.toBCF_apply, fourierC₀Angle_pushforwardKernelNeg]
+  rw [truePhiNeg_apply, ZeroAtInftyContinuousMap.toBCF_apply,
+    fourierC₀Angle_pushforwardKernelNeg a ha]
 
 /-- Positive-half-line Mellin symbol component $\widetilde{\varphi}_+$ as an element of
 `C₀(ℝ, ℂ)`. -/
@@ -183,34 +185,34 @@ theorem truePhiNegC₀_apply (a : ℝ → ℝ) (ha : IsAdmissibleScale a) (K : �
   exact fourierC₀Angle_pushforwardKernelNeg a ha K hK hK_int s
 
 @[simp]
-theorem trueSymbolC₀_apply (a : ℝ → ℝ) (ha : IsAdmissibleScale a) (K : ℝ → ℂ)
+theorem trueSymbolC₀_apply (a : ℝ → ℝ) (_ha : IsAdmissibleScale a) (K : ℝ → ℂ)
     (hK : Measurable K) (hK_int : HasHausdorffWeight K a) (s : ℝ) :
-    trueSymbolC₀ a ha K hK hK_int s =
-      circulantMat (truePhiPosC₀ a ha K hK hK_int s) (truePhiNegC₀ a ha K hK hK_int s) := by
+    trueSymbolC₀ a _ha K hK hK_int s =
+      circulantMat (truePhiPosC₀ a _ha K hK hK_int s) (truePhiNegC₀ a _ha K hK hK_int s) := by
   rw [trueSymbolC₀]
   exact circulantC₀_apply _ _ s
 
 @[simp]
-theorem trueSymbolMatC₀_apply (a : ℝ → ℝ) (ha : IsAdmissibleScale a) (K : ℝ → ℂ)
+theorem trueSymbolMatC₀_apply (a : ℝ → ℝ) (_ha : IsAdmissibleScale a) (K : ℝ → ℂ)
     (hK : Measurable K) (hK_int : HasHausdorffWeight K a) (i j : Fin 2) (s : ℝ) :
-    trueSymbolMatC₀ a ha K hK hK_int i j s =
-      if i = j then truePhiPosC₀ a ha K hK hK_int s else truePhiNegC₀ a ha K hK hK_int s := by
+    trueSymbolMatC₀ a _ha K hK hK_int i j s =
+      if i = j then truePhiPosC₀ a _ha K hK hK_int s else truePhiNegC₀ a _ha K hK hK_int s := by
   rw [trueSymbolMatC₀, mat2C0StarAlgEquiv_apply, trueSymbolC₀_apply, circulantMat_apply]
 
 /-- Identification of `truePhiPosC₀` as the angular Fourier transform of
 `pushforwardKernelPos`. -/
-theorem truePhiPosC₀_eq_fourierC₀Angle (a : ℝ → ℝ) (ha : IsAdmissibleScale a)
+theorem truePhiPosC₀_eq_fourierC₀Angle (a : ℝ → ℝ) (_ha : IsAdmissibleScale a)
     (K : ℝ → ℂ) (hK : Measurable K) (hK_int : HasHausdorffWeight K a) :
-    truePhiPosC₀ a ha K hK hK_int =
-      fourierC₀Angle (pushforwardKernelPos a ha K hK hK_int) := by
+    truePhiPosC₀ a _ha K hK hK_int =
+      fourierC₀Angle (pushforwardKernelPos a _ha K hK hK_int) := by
   rw [truePhiPosC₀]
 
 /-- Identification of `truePhiNegC₀` as the angular Fourier transform of
 `pushforwardKernelNeg`. -/
-theorem truePhiNegC₀_eq_fourierC₀Angle (a : ℝ → ℝ) (ha : IsAdmissibleScale a)
+theorem truePhiNegC₀_eq_fourierC₀Angle (a : ℝ → ℝ) (_ha : IsAdmissibleScale a)
     (K : ℝ → ℂ) (hK : Measurable K) (hK_int : HasHausdorffWeight K a) :
-    truePhiNegC₀ a ha K hK hK_int =
-      fourierC₀Angle (pushforwardKernelNeg a ha K hK hK_int) := by
+    truePhiNegC₀ a _ha K hK hK_int =
+      fourierC₀Angle (pushforwardKernelNeg a _ha K hK hK_int) := by
   rw [truePhiNegC₀]
 
 @[simp]
@@ -235,23 +237,23 @@ theorem toBCF_trueSymbolC₀ (a : ℝ → ℝ) (ha : IsAdmissibleScale a) (K : �
     (trueSymbolC₀ a ha K hK hK_int).toBCF =
       trueSymbolBCF K a hK ha.measurable ha.ae_ne_zero hK_int := by
   ext s i j
-  rw [ZeroAtInftyContinuousMap.toBCF_apply, trueSymbolC₀_apply, trueSymbolBCF_apply,
+  rw [ZeroAtInftyContinuousMap.toBCF_apply, trueSymbolC₀_apply a ha, trueSymbolBCF_apply,
     circulantMat_apply, circulantMat_apply]
-  simp only [truePhiPosC₀_apply, truePhiNegC₀_apply, truePhiPos_apply, truePhiNeg_apply]
+  simp only [truePhiPosC₀_apply a ha, truePhiNegC₀_apply a ha, truePhiPos_apply, truePhiNeg_apply]
 
 /-- The positive `C₀` symbol component of `hausdorffOp K a ...` belongs to
 `wienerSubalgebraAngle`. -/
-theorem truePhiPosC₀_mem_wienerSubalgebraAngle (a : ℝ → ℝ) (ha : IsAdmissibleScale a)
+theorem truePhiPosC₀_mem_wienerSubalgebraAngle (a : ℝ → ℝ) (_ha : IsAdmissibleScale a)
     (K : ℝ → ℂ) (hK : Measurable K) (hK_int : HasHausdorffWeight K a) :
-    truePhiPosC₀ a ha K hK hK_int ∈ wienerSubalgebraAngle := by
+    truePhiPosC₀ a _ha K hK hK_int ∈ wienerSubalgebraAngle := by
   rw [truePhiPosC₀]
   exact fourierC₀Angle_mem_wienerSubalgebraAngle _
 
 /-- The negative `C₀` symbol component of `hausdorffOp K a ...` belongs to
 `wienerSubalgebraAngle`. -/
-theorem truePhiNegC₀_mem_wienerSubalgebraAngle (a : ℝ → ℝ) (ha : IsAdmissibleScale a)
+theorem truePhiNegC₀_mem_wienerSubalgebraAngle (a : ℝ → ℝ) (_ha : IsAdmissibleScale a)
     (K : ℝ → ℂ) (hK : Measurable K) (hK_int : HasHausdorffWeight K a) :
-    truePhiNegC₀ a ha K hK hK_int ∈ wienerSubalgebraAngle := by
+    truePhiNegC₀ a _ha K hK hK_int ∈ wienerSubalgebraAngle := by
   rw [truePhiNegC₀]
   exact fourierC₀Angle_mem_wienerSubalgebraAngle _
 
@@ -268,36 +270,36 @@ theorem mellinSplitEquiv_conj_hausdorffOp_eq_matrixMulOp (a : ℝ → ℝ)
 /-- The positive `C₀` symbol component of a `pullbackKernel a ha kPos kNeg` equals
 `fourierC₀Angle kPos`. -/
 @[simp]
-theorem truePhiPosC₀_pullbackKernel (a : ℝ → ℝ) (ha : IsAdmissibleScale a)
+theorem truePhiPosC₀_pullbackKernel (a : ℝ → ℝ) (_ha : IsAdmissibleScale a)
     (kPos kNeg : L1ConvStarAlgebra ℝ) :
-    truePhiPosC₀ a ha (pullbackKernel a ha kPos kNeg)
-        (measurable_pullbackKernel a ha kPos kNeg)
-        (hasHausdorffWeight_pullbackKernel a ha kPos kNeg) =
+    truePhiPosC₀ a _ha (pullbackKernel a _ha kPos kNeg)
+        (measurable_pullbackKernel a _ha kPos kNeg)
+        (hasHausdorffWeight_pullbackKernel a _ha kPos kNeg) =
       fourierC₀Angle kPos := by
   rw [truePhiPosC₀, pushforwardKernelPos_pullbackKernel]
 
 /-- The negative `C₀` symbol component of a `pullbackKernel a ha kPos kNeg` equals
 `fourierC₀Angle kNeg`. -/
 @[simp]
-theorem truePhiNegC₀_pullbackKernel (a : ℝ → ℝ) (ha : IsAdmissibleScale a)
+theorem truePhiNegC₀_pullbackKernel (a : ℝ → ℝ) (_ha : IsAdmissibleScale a)
     (kPos kNeg : L1ConvStarAlgebra ℝ) :
-    truePhiNegC₀ a ha (pullbackKernel a ha kPos kNeg)
-        (measurable_pullbackKernel a ha kPos kNeg)
-        (hasHausdorffWeight_pullbackKernel a ha kPos kNeg) =
+    truePhiNegC₀ a _ha (pullbackKernel a _ha kPos kNeg)
+        (measurable_pullbackKernel a _ha kPos kNeg)
+        (hasHausdorffWeight_pullbackKernel a _ha kPos kNeg) =
       fourierC₀Angle kNeg := by
   rw [truePhiNegC₀, pushforwardKernelNeg_pullbackKernel]
 
 /-- The full `C₀` matrix symbol of a `pullbackKernel a ha kPos kNeg` equals
 `circulantC₀ (fourierC₀Angle kPos) (fourierC₀Angle kNeg)`. -/
 @[simp]
-theorem trueSymbolC₀_pullbackKernel (a : ℝ → ℝ) (ha : IsAdmissibleScale a)
+theorem trueSymbolC₀_pullbackKernel (a : ℝ → ℝ) (_ha : IsAdmissibleScale a)
     (kPos kNeg : L1ConvStarAlgebra ℝ) :
-    trueSymbolC₀ a ha (pullbackKernel a ha kPos kNeg)
-        (measurable_pullbackKernel a ha kPos kNeg)
-        (hasHausdorffWeight_pullbackKernel a ha kPos kNeg) =
+    trueSymbolC₀ a _ha (pullbackKernel a _ha kPos kNeg)
+        (measurable_pullbackKernel a _ha kPos kNeg)
+        (hasHausdorffWeight_pullbackKernel a _ha kPos kNeg) =
       circulantC₀ (fourierC₀Angle kPos) (fourierC₀Angle kNeg) := by
   ext s i j
-  rw [trueSymbolC₀_apply, circulantC₀_apply, truePhiPosC₀_pullbackKernel,
+  rw [trueSymbolC₀_apply a _ha, circulantC₀_apply, truePhiPosC₀_pullbackKernel,
     truePhiNegC₀_pullbackKernel]
 
 /-- Equality of generalized Hausdorff operators generated by `pullbackKernel` pairs is equivalent
@@ -440,11 +442,11 @@ def hausdorffSubalgebra (a : ℝ → ℝ) (ha : IsAdmissibleScale a) :
   star_mem' h := star_mem_hausdorffAlgebraSet ha h
 
 @[simp]
-theorem coe_hausdorffSubalgebra (a : ℝ → ℝ) (ha : IsAdmissibleScale a) :
-    ((hausdorffSubalgebra a ha : NonUnitalStarSubalgebra ℂ
+theorem coe_hausdorffSubalgebra (a : ℝ → ℝ) (_ha : IsAdmissibleScale a) :
+    ((hausdorffSubalgebra a _ha : NonUnitalStarSubalgebra ℂ
       (Lp ℂ 2 (volume : Measure ℝ) →L[ℂ] Lp ℂ 2 (volume : Measure ℝ))) :
       Set (Lp ℂ 2 (volume : Measure ℝ) →L[ℂ] Lp ℂ 2 (volume : Measure ℝ))) =
-      hausdorffAlgebraSet a ha.measurable ha.ae_ne_zero := by
+      hausdorffAlgebraSet a _ha.measurable _ha.ae_ne_zero := by
   rw [hausdorffSubalgebra]
   rfl
 
@@ -452,7 +454,7 @@ theorem coe_hausdorffSubalgebra (a : ℝ → ℝ) (ha : IsAdmissibleScale a) :
 theorem mem_hausdorffSubalgebra_iff (a : ℝ → ℝ) (ha : IsAdmissibleScale a)
     (T : Lp ℂ 2 (volume : Measure ℝ) →L[ℂ] Lp ℂ 2 (volume : Measure ℝ)) :
     T ∈ hausdorffSubalgebra a ha ↔ T ∈ hausdorffAlgebraSet a ha.measurable ha.ae_ne_zero := by
-  rw [← SetLike.mem_coe, coe_hausdorffSubalgebra]
+  rw [← SetLike.mem_coe, coe_hausdorffSubalgebra a ha]
 
 /-- Multiplication in `hausdorffSubalgebra a ha` is commutative. -/
 theorem hausdorffSubalgebra_mul_comm (a : ℝ → ℝ) (ha : IsAdmissibleScale a)
@@ -675,7 +677,7 @@ theorem hausdorffSymbol_pullbackKernel (a : ℝ → ℝ) (ha : IsAdmissibleScale
           (mem_hausdorffSubalgebra_iff a ha _).mpr
             (hausdorffOp_mem_hausdorffAlgebraSet _ a _ ha.measurable ha.ae_ne_zero _)⟩ =
       circulantC₀ (fourierC₀Angle kPos) (fourierC₀Angle kNeg) := by
-  rw [hausdorffSymbol_hausdorffOp, trueSymbolC₀_pullbackKernel]
+  rw [hausdorffSymbol_hausdorffOp a ha, trueSymbolC₀_pullbackKernel]
 
 /-- Multiplicativity of `hausdorffSymbol a ha`. -/
 theorem hausdorffSymbol_mul (a : ℝ → ℝ) (ha : IsAdmissibleScale a)
@@ -727,9 +729,9 @@ def hausdorffSymbolMat (a : ℝ → ℝ) (ha : IsAdmissibleScale a) :
   mat2C0StarAlgEquiv.toNonUnitalStarAlgHom.comp (hausdorffSymbol a ha)
 
 /-- Compatibility between `hausdorffSymbolMat` and `hausdorffSymbol` via `mat2C0StarAlgEquiv`. -/
-theorem hausdorffSymbol_mat_eq (a : ℝ → ℝ) (ha : IsAdmissibleScale a)
-    (T : hausdorffSubalgebra a ha) :
-    hausdorffSymbolMat a ha T = mat2C0StarAlgEquiv (hausdorffSymbol a ha T) := by
+theorem hausdorffSymbol_mat_eq (a : ℝ → ℝ) (_ha : IsAdmissibleScale a)
+    (T : hausdorffSubalgebra a _ha) :
+    hausdorffSymbolMat a _ha T = mat2C0StarAlgEquiv (hausdorffSymbol a _ha T) := by
   rw [hausdorffSymbolMat]
   rfl
 
@@ -743,7 +745,7 @@ theorem hausdorffSymbolMat_hausdorffOp (a : ℝ → ℝ) (ha : IsAdmissibleScale
           (mem_hausdorffSubalgebra_iff a ha _).mpr
             (hausdorffOp_mem_hausdorffAlgebraSet K a hK ha.measurable ha.ae_ne_zero hK_int)⟩ =
       trueSymbolMatC₀ a ha K hK hK_int := by
-  rw [hausdorffSymbol_mat_eq, hausdorffSymbol_hausdorffOp, trueSymbolMatC₀]
+  rw [hausdorffSymbol_mat_eq a ha, hausdorffSymbol_hausdorffOp, trueSymbolMatC₀]
 
 /-- `hausdorffSymbolMat a ha` is injective. -/
 theorem hausdorffSymbolMat_injective (a : ℝ → ℝ) (ha : IsAdmissibleScale a) :

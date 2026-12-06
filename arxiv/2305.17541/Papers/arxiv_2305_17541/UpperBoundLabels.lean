@@ -45,7 +45,7 @@ Chain Cardinalities"* (`arXiv:2305.17541v1`):
 
 ## Source correspondence
 
-- `arXiv:2305.17541v1`, Section 6 (The Upper Bound), proof of Theorem 3 (`\label{UB}`):
+- `arXiv:2305.17541v1`, Section 6 (The Upper Bound), proof of Theorem 3:
   injectivity of chain labels `(i, j)` and injective endpoint map `L_O ∪ L_I → X`.
 -/
 
@@ -61,6 +61,7 @@ section ChainLabels
 
 /-- The canonical `(outIdx, inIdx)` label of a maximal chain `C` relative to a spine `M`
 enumerated by `t : Fin m ↪o P`. -/
+@[nolint defsWithUnderscore]
 noncomputable def chainLabel {P : Type*} [PartialOrder P] {m : ℕ}
     (M : Finset P) (t : Fin m ↪o P) (C : Finset P) : ℕ × ℕ :=
   (chainOutIndex M t C, chainInIndex M t C)
@@ -190,6 +191,7 @@ end ChainLabels
 section EndpointInjection
 
 /-- Set of canonical `(outIdx, inIdx)` labels of all non-spine maximal chains `C ≠ M`. -/
+@[nolint defsWithUnderscore]
 noncomputable def nonSpineLabels {P : Type*} [PartialOrder P] [Fintype P] [DecidableEq P]
     {m : ℕ} (M : Finset P) (t : Fin m ↪o P) : Finset (ℕ × ℕ) :=
   ((maximalChains P).erase M).image (chainLabel M t)
@@ -203,6 +205,7 @@ lemma nonSpineLabels_def {P : Type*} [PartialOrder P] [Fintype P] [DecidableEq P
 
 /-- Subset `L_O` of `nonSpineLabels M t` consisting of labels `(i, j)` with minimal second
 coordinate `j` for each fixed first coordinate `i`. -/
+@[nolint defsWithUnderscore]
 noncomputable def outMinLabels {P : Type*} [PartialOrder P] [Fintype P] [DecidableEq P]
     {m : ℕ} (M : Finset P) (t : Fin m ↪o P) : Finset (ℕ × ℕ) :=
   (nonSpineLabels M t).filter fun p ↦ ∀ q ∈ nonSpineLabels M t, q.1 = p.1 → ¬ q.2 < p.2
@@ -217,6 +220,7 @@ lemma outMinLabels_def {P : Type*} [PartialOrder P] [Fintype P] [DecidableEq P]
 
 /-- Subset `L_I` of `nonSpineLabels M t` consisting of labels `(i, j)` with maximal first
 coordinate `i` for each fixed second coordinate `j`. -/
+@[nolint defsWithUnderscore]
 noncomputable def inMaxLabels {P : Type*} [PartialOrder P] [Fintype P] [DecidableEq P]
     {m : ℕ} (M : Finset P) (t : Fin m ↪o P) : Finset (ℕ × ℕ) :=
   (nonSpineLabels M t).filter fun p ↦ ∀ q ∈ nonSpineLabels M t, q.2 = p.2 → ¬ p.1 < q.1

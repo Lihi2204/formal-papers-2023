@@ -21,10 +21,10 @@ public import PaperLib.NumberTheory.ExplicitPrimeAbundancy.ZetaLogDeriv
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
 public import Mathlib.Analysis.Asymptotics.Defs
-public import Papers.arxiv_2303_09510.TwistedRightLine
 
 import PaperLib.NumberTheory.LFunctions.DirichletSmoothedEquiv
 import PaperLib.NumberTheory.ExplicitPrimeAbundancy.ZetaLeftLine
+import Papers.arxiv_2303_09510.TwistedRightLine
 import Mathlib.Analysis.Calculus.BumpFunction.Basic
 import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
@@ -60,12 +60,12 @@ disproof of the unguarded threshold in the source corollary under standard Lean 
 
 ## Source correspondence
 
-* `RHvsGRH_II-v3.tex`, Section 3: `\label{thm:vonMangoldt-twist}` and
-  `\label{cor:vonMangoldt-twist}`.
+* `RHvsGRH_II-v3.tex`, Section 3: Theorem 3.1 (`RHvsGRH_II-v3.tex:345-355`) and Corollary 3.2
+  (`RHvsGRH_II-v3.tex:544-553`).
 
 ## Formalization Notes
 
-* **Erratum 3**: The source paper states the threshold
+* **Corollary 3.2 (`RHvsGRH_II-v3.tex:544-553`)**: The source paper states the threshold
   `X > 100 * ξ⁻¹` without a lower bound such as `X ≥ 2`. When `ξ > 100`, we have
   `100 * ξ⁻¹ < 1`, so `X = 1` satisfies `X > 100 * ξ⁻¹`, making the right-hand side
   `C * 1 ^ (1 / 2) * (Real.log 1) ^ 2 = 0`. Choosing `ξ ∈ (100, 200)` with `4 * π * ξ` avoiding
@@ -553,7 +553,7 @@ private lemma norm_zero_and_prime_shift_le {ξ : ℝ} (hξ : 0 < ξ) :
   refine ⟨C_z + C_p, by positivity, fun t₀ ht₀ T T' hT hTlo hThi ↦ ?_⟩
   linarith [hz t₀ ht₀ T T' hT hTlo hThi, hp T T' hT hTlo hThi]
 
-/-! ### Section 2: Main theorem, smoothed corollary, Big-O bounds, and Erratum 3 disproof -/
+/-! ### Section 2: Main theorem, smoothed corollary, Big-O bounds, and literal-threshold disproof -/
 
 /-- **Twisted von Mangoldt explicit duality**: for every
 `ξ > 0` and every `T ≥ 100`, the twisted sum over zeta zeros `0 < Im ρ ≤ T` plus the twisted
@@ -933,7 +933,7 @@ private lemma norm_smooth_twist_integral_le {ξ u₁ u₂ X C_thm : ℝ} (hξ : 
           X ^ (1 / 2 : ℝ) * (Real.log X) ^ 2 := by
         rw [intervalIntegral.integral_mul_const]; ring
 
-/-- **Smoothed twisted von Mangoldt duality** (`\label{cor:vonMangoldt-twist}`, repaired threshold):
+/-- **Smoothed twisted von Mangoldt duality** (Corollary 3.2, repaired threshold):
 for any `ξ > 0`, any smooth compactly supported test function `B` on `(0, ∞)`, and every
 `X ≥ max 2 (100 * ξ⁻¹)`, the smoothed zero sum plus smoothed twisted prime sum is
 `O_{ξ, B}(X ^ (1 / 2) * (log X) ^ 2)`. -/
@@ -1138,11 +1138,11 @@ theorem cor_vonMangoldt_twist_isBigO_half_add {ξ : ℝ} (hξ : 0 < ξ)
       _ = (4 / ε ^ 2) * X ^ ((1 / 2 : ℝ) + ε) := by rw [← Real.rpow_add hX_pos]
   exact hO.trans hpoly
 
-/-- **Erratum 3 refutation under standard Lean axioms**: the literal source corollary with
-unguarded threshold `100 * ξ⁻¹ < X` is false. Choosing `ξ ∈ (100, 200)` with `4 * π * ξ` avoiding
-zeta-zero ordinates and a smooth bump `B ∈ C_c^∞(ℝ_{>0})` supported near `2` with `B 2 = 1` gives
-at `X = 1 > 100 * ξ⁻¹` a vanishing zero sum and a prime sum of norm `Real.log 2 > 0`, whereas
-`C * 1 ^ (1 / 2) * (Real.log 1) ^ 2 = 0`. -/
+/-- **Disproof of literal Corollary 3.2 threshold under standard Lean axioms**: the literal source
+corollary with unguarded threshold `100 * ξ⁻¹ < X` is false. Choosing `ξ ∈ (100, 200)` with
+`4 * π * ξ` avoiding zeta-zero ordinates and a smooth bump `B ∈ C_c^∞(ℝ_{>0})` supported near `2`
+with `B 2 = 1` gives at `X = 1 > 100 * ξ⁻¹` a vanishing zero sum and a prime sum of norm
+`Real.log 2 > 0`, whereas `C * 1 ^ (1 / 2) * (Real.log 1) ^ 2 = 0`. -/
 theorem cor_vonMangoldt_twist_literal_false :
     ¬ ∀ {ξ : ℝ}, 0 < ξ → ∀ {B : ℝ → ℂ}, ContDiff ℝ ∞ B →
         HasCompactSupport B → tsupport B ⊆ Set.Ioi 0 →

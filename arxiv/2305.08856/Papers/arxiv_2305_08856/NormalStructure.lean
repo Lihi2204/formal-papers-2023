@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: L. Benítez-Babilonia, R. Felipe, L. Rubio,
    "Some results of fixed point of non-expansive mappings on asymmetric spaces",
-   arXiv:2305.08856, https://arxiv.org/abs/2305.08856. Public domain dedication under CC0 1.0
+   arXiv:2305.08856v1, https://arxiv.org/abs/2305.08856. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -16,22 +16,22 @@ import Mathlib.Order.Zorn
 /-!
 # Section 4: Normal Structure and Minimal $T$-Invariant Sets in Asymmetric Normed Spaces
 
-This module formalizes Section 4 (`\label{Sec4}`, `main.tex:428–492`) of L. Benítez-Babilonia,
+This module formalizes Section 4 (`main.tex:428–492`) of L. Benítez-Babilonia,
 R. Felipe, and L. Rubio, *Some results of fixed point of non-expansive mappings on asymmetric
 spaces* (`arXiv:2305.08856v1`) on top of `Metric.AsymmetricNorm` and `WeakTopologyAndMazur`:
 
 - Asymmetric diameter `asymmetricDiam`, boundedness `IsAsymmetricBounded`, $f$- and $b$-boundedness
   `IsForwardBounded` / `IsBackwardBounded`, and their equivalences (`main.tex:432–441`).
 - Forward and backward radii `forwardRadius` / `backwardRadius`, diametral points and sets, and
-  **Definition 4.1** (`\label{sn}`, `main.tex:443–462`): forward normal structure
+  **Definition 10** (`main.tex:443–462`): forward normal structure
   `HasForwardNormalStructure`.
-- $T$-invariance `IsTInvariant` and **Definition 4.2** (`\label{def31}`, `main.tex:464–468`):
+- $T$-invariance `IsTInvariant` and **Definition 11** (`main.tex:464–468`):
   minimal $T$-invariant sets `IsMinimalTInvariant`.
-- **Proposition 4.3** (`\label{minimal}`, `main.tex:471–480`): Counterexample refuting the literal
-  statement (`not_proposition_minimal_in_general`, `not_forall_proposition_minimal`) together with
+- **Proposition 4** (`main.tex:471–480`): Counterexample refuting the literal statement
+  (`not_proposition_minimal_in_general`, `not_forall_proposition_minimal`) together with
   the sharp repair under $f$-convergence $\Rightarrow$ $b$-convergence
   (`exists_minimalTInvariant_of_forwardImpBackward`).
-- **Lemma 4.4** (`\label{mch}`, `main.tex:482–491`): `K = cl^f(conv(T(K)))` for minimal
+- **Lemma 1** (`main.tex:482–491`): `K = cl^f(conv(T(K)))` for minimal
   $T$-invariant sets (`IsMinimalTInvariant.eq_forwardClosure_convexHull_image`).
 -/
 
@@ -48,7 +48,7 @@ variable {X : Type*} [AddCommGroup X] [Module ℝ X]
 /-! ### Diameter, boundedness, $f$-boundedness, and $b$-boundedness -/
 
 /-- The asymmetric diameter $\mathrm{Diam}(K) = \sup\{\|v - u| : u, v \in K\}$
-(`\label{diametro}`, `main.tex:432–435`). -/
+(Eq. (17), `main.tex:432–435`). -/
 def asymmetricDiam (p : Metric.AsymmetricNorm X) (K : Set X) : ℝ :=
   sSup {r : ℝ | ∃ u ∈ K, ∃ v ∈ K, r = p (v - u)}
 
@@ -190,7 +190,7 @@ theorem IsForwardBounded.isAsymmetricBounded_of_forwardImpBackward
 
 /-! ### Forward/backward radius, diametral points, and forward normal structure -/
 
-/-- The forward radius $r_u^f(K) = \sup\{\|v - u| : v \in K\}$ (`\label{radios}`,
+/-- The forward radius $r_u^f(K) = \sup\{\|v - u| : v \in K\}$ (Eq. (18),
 `main.tex:445`). -/
 def forwardRadius (p : Metric.AsymmetricNorm X) (u : X) (K : Set X) : ℝ :=
   sSup {r : ℝ | ∃ v ∈ K, r = p (v - u)}
@@ -198,7 +198,7 @@ def forwardRadius (p : Metric.AsymmetricNorm X) (u : X) (K : Set X) : ℝ :=
 theorem forwardRadius_def (p : Metric.AsymmetricNorm X) (u : X) (K : Set X) :
     forwardRadius p u K = sSup {r : ℝ | ∃ v ∈ K, r = p (v - u)} := by rfl
 
-/-- The backward radius $r_u^b(K) = \sup\{\|u - v| : v \in K\}$ (`\label{radios}`,
+/-- The backward radius $r_u^b(K) = \sup\{\|u - v| : v \in K\}$ (Eq. (18),
 `main.tex:446`). -/
 def backwardRadius (p : Metric.AsymmetricNorm X) (u : X) (K : Set X) : ℝ :=
   sSup {r : ℝ | ∃ v ∈ K, r = p (u - v)}
@@ -267,7 +267,7 @@ theorem isForwardDiametralSet_def (p : Metric.AsymmetricNorm X) (D : Set X) :
 @[simp] theorem isForwardDiametralSet_iff {p : Metric.AsymmetricNorm X} {D : Set X} :
     IsForwardDiametralSet p D ↔ ∀ u ∈ D, IsForwardDiametralPoint p D u := by exact Iff.rfl
 
-/-- **Definition 4.1** (`\label{sn}`, `main.tex:456–461`): A convex subset $K \subseteq X$ has
+/-- **Definition 10** (`main.tex:456–461`): A convex subset $K \subseteq X$ has
 *forward normal structure* if every convex bounded subset $H \subseteq K$ with
 $\mathrm{Diam}(H) > 0$ contains a forward non-diametral point $u \in H$ (i.e.
 $r_u^f(H) < \mathrm{Diam}(H)$). -/
@@ -285,7 +285,7 @@ theorem hasForwardNormalStructure_def (p : Metric.AsymmetricNorm X) (K : Set X) 
       Convex ℝ K ∧ ∀ H ⊆ K, Convex ℝ H → IsAsymmetricBounded p H → 0 < asymmetricDiam p H →
         ∃ u ∈ H, forwardRadius p u H < asymmetricDiam p H := by exact Iff.rfl
 
-/-- Remark following Definition 4.1 (`main.tex:462`): if $K$ has forward normal structure, then
+/-- Remark following Definition 10 (`main.tex:462`): if $K$ has forward normal structure, then
 every convex bounded forward diametral subset $D \subseteq K$ is a subsingleton. -/
 theorem HasForwardNormalStructure.subsingleton_of_isForwardDiametralSet
     {p : Metric.AsymmetricNorm X} {K D : Set X} (hns : HasForwardNormalStructure p K)
@@ -316,7 +316,7 @@ theorem isTInvariant_iff_mapsTo {T : X → X} {D : Set X} :
     IsTInvariant T D ↔ Set.MapsTo T D D :=
   Set.image_subset_iff
 
-/-- **Definition 4.2** (`\label{def31}`, `main.tex:466–468`): A nonempty, $f$-closed, convex,
+/-- **Definition 11** (`main.tex:466–468`): A nonempty, $f$-closed, convex,
 $T$-invariant subset $K \subseteq X$ is *minimal $T$-invariant* if it has no proper nonempty,
 $f$-closed, convex, $T$-invariant subset. -/
 def IsMinimalTInvariant (p : Metric.AsymmetricNorm X) (T : X → X) (K : Set X) : Prop :=
@@ -335,7 +335,7 @@ theorem isMinimalTInvariant_def (p : Metric.AsymmetricNorm X) (T : X → X) (K :
         ∀ D ⊆ K, D.Nonempty → IsForwardClosed p.quasiMetric D → Convex ℝ D →
           IsTInvariant T D → D = K := by exact Iff.rfl
 
-/-! ### Proposition 4.3: Disproof of literal statement & sharp repair -/
+/-! ### Proposition 4: Disproof of literal statement & sharp repair -/
 
 /-- The asymmetric normed space $(\mathbb{R}, \|\cdot|_u)$ is $f$-Banach. -/
 theorem isForwardBanach_upperAsymmetricNorm : IsForwardBanach Metric.upperAsymmetricNorm := by
@@ -400,8 +400,8 @@ theorem not_exists_nonempty_isForwardClosed_subset_Iic_upperAsymmetricNorm (a : 
   have hle : a + 1 ≤ a := hDa hmem
   linarith
 
-/-- Counterexample refuting the literal statement of **Proposition 4.3** (`\label{minimal}`,
-`main.tex:471–480`): on the $f$-Banach space $(\mathbb{R}, \|\cdot|_u)$, $K = (-\infty, 0]$ is
+/-- Counterexample refuting the literal statement of **Proposition 4**
+(`main.tex:471–480`): on the $f$-Banach space $(\mathbb{R}, \|\cdot|_u)$, $K = (-\infty, 0]$ is
 nonempty, convex, weakly $f$-compact, and invariant under $Tx = x - 1$, yet $K$ contains no
 minimal $T$-invariant subset, and the decreasing chain $D_n = (-\infty, -n]$ of nonempty convex
 weakly $f$-compact $T$-invariant subsets of $K$ has empty intersection. -/
@@ -445,8 +445,8 @@ theorem not_proposition_minimal_in_general :
     obtain ⟨n, hn⟩ := exists_nat_gt (-x)
     exact ⟨n, by linarith⟩
 
-/-- Universal negation of the literal statement of **Proposition 4.3** (`\label{minimal}`,
-`main.tex:471–480`). -/
+/-- Universal negation of the literal statement of **Proposition 4**
+(`main.tex:471–480`). -/
 theorem not_forall_proposition_minimal :
     ¬ (∀ (X : Type) [AddCommGroup X] [Module ℝ X] (p : Metric.AsymmetricNorm X)
       (K : Set X) (T : X → X), IsForwardBanach p → K.Nonempty → Convex ℝ K →
@@ -456,7 +456,7 @@ theorem not_forall_proposition_minimal :
   obtain ⟨hban, hne, hconv, hwc, hinv, hnot, _, _, _⟩ := not_proposition_minimal_in_general
   exact hnot (h ℝ Metric.upperAsymmetricNorm (Set.Iic 0) (fun x ↦ x - 1) hban hne hconv hwc hinv)
 
-/-- **Sharp Repair of Proposition 4.3** (`\label{minimal}`, `main.tex:471–480`): if
+/-- **Sharp Repair of Proposition 4** (`main.tex:471–480`): if
 $f$-convergence implies $b$-convergence in $(X, p)$ and $K \subseteq X$ is nonempty, convex,
 weakly $f$-compact, and $T$-invariant, then there exists a minimal $T$-invariant subset
 $D \subseteq K$. (Under these hypotheses, $f$-completeness is not required.) -/
@@ -499,9 +499,9 @@ theorem exists_minimalTInvariant_of_forwardImpBackward (p : Metric.AsymmetricNor
   have hEP : E ∈ P := ⟨hED.trans hDK, hEne, hEcl, hEconv, hET⟩
   exact Subset.antisymm hED (hDmin.2 hEP hED)
 
-/-! ### Lemma 4.4 -/
+/-! ### Lemma 1 -/
 
-/-- **Lemma 4.4** (`\label{mch}`, `main.tex:482–491`): If $K$ is a minimal $T$-invariant subset of
+/-- **Lemma 1** (`main.tex:482–491`): If $K$ is a minimal $T$-invariant subset of
 an asymmetric normed space $(X, p)$, then $K = \mathrm{cl}^f(\mathrm{conv}(T(K)))$. -/
 theorem IsMinimalTInvariant.eq_forwardClosure_convexHull_image {p : Metric.AsymmetricNorm X}
     {T : X → X} {K : Set X} (hK : IsMinimalTInvariant p T K) :

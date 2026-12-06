@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pranta Sarker, Mir Lutfur Rahman, "A
    Huffman based short message service compression technique using adjacent distance array",
-   arXiv:2312.12495, https://arxiv.org/abs/2312.12495, DOI:
+   arXiv:2312.12495v1, https://arxiv.org/abs/2312.12495, DOI:
    https://doi.org/10.1504/IJICT.2022.10052558. Original paper copyright (c) 2023 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -19,7 +19,7 @@ public import Mathlib.Basic.Real.Basic
 
 Core definitions and abstraction-preserving semantic API for the Huffman-based short message
 service (SMS) compression technique using an adjacent distance array (ADA) from Sarker and Rahman
-(`arXiv:2312.12495`, Sections 3.1, 4.1–4.2, 5.1–5.2, and 6.1–6.2).
+(`arXiv:2312.12495v1`, Sections 3.1, 4.1–4.2, 5.1–5.2, and 6.1–6.2).
 
 ## Main definitions
 

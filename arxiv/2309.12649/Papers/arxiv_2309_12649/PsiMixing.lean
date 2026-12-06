@@ -13,15 +13,15 @@ public import Papers.arxiv_2309_12649.KernelVariation
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 /-!
-# $\psi$-Mixing Coefficients of Rényi-Type Maps (`Theorem \ref{th.4.2}`)
+# $\psi$-Mixing Coefficients of Rényi-Type Maps (`Theorem 4.2`)
 
 Definitions of the $\psi$-mixing coefficients $\psi_\mu(n)$ and $\psi_{\overline{\rho}_N}(n)$,
-boundedness above, and the main mixing bounds and identities (`Theorem \ref{th.4.2}`):
+boundedness above, and the main mixing bounds and identities (`Theorem 4.2`):
 
 1. **$\psi$-mixing coefficients** (`renyiPsiMixing`, `renyiExtPsiMixing`): definitions of
    $\psi_\mu(n)$ on $(I, \mathcal{B}_I)$ and $\psi_{\overline{\rho}_N}(n)$ on
    $(I^2, \mathcal{B}^2_I)$.
-2. **Main bounds and identities (`Theorem \ref{th.4.2}`)**:
+2. **Main bounds and identities (`Theorem 4.2`)**:
    - $\psi_{\rho^t_N}(n) \le \frac{\varepsilon_{N, n} + \varepsilon_{N, n + 1}}{1 -
      \varepsilon_{N, n + 1}}$ for all $t \in I$ and $n \ge 1$
      (`renyiPsiMixing_renyiCondMeasure_le`);
@@ -47,7 +47,7 @@ boundedness above, and the main mixing bounds and identities (`Theorem \ref{th.4
 In `arXiv:2309.12649v1`:
 - Section 4, eq. `(4.1)` (lines 787–794) and lines 1110–1122: `renyiPsiMixing`,
   `renyiExtPsiMixing`.
-- Section 4, `Theorem \ref{th.4.2}`, eqs. `(4.7)`–`(4.12)` (lines 1025–1149):
+- Section 4, `Theorem 4.2`, eqs. `(4.7)`–`(4.12)` (lines 1025–1149):
   `abs_renyiCondMeasure_real_inter_sub_mul_le`,
   `abs_renyiCondMeasure_real_inter_sub_mul_cond_le`,
   `renyiPsiMixing_renyiCondMeasure_le`, `renyiPsiMixing_renyiMeasure_eq`,
@@ -74,6 +74,7 @@ under a measure $\mu$ on $(I, \mathcal{B}_I)$:
 $$\psi_\mu(n) = \sup \left\{ \left|\frac{\mu(A \cap B)}{\mu(A)\mu(B)} - 1\right| :
 k \ge 1,\ A \in \mathcal{B}^k_1,\ B \in \mathcal{B}^\infty_{k+n},\ \mu(A) > 0,\ \mu(B) > 0
 \right\}.$$ -/
+@[nolint defsWithUnderscore]
 def renyiPsiMixing (N : ℕ) (μ : Measure I) (n : ℕ) : ℝ :=
   sSup { r : ℝ | ∃ (k : ℕ) (A B : Set I), 1 ≤ k ∧
     MeasurableSet[renyiPastSigma N k] A ∧
@@ -96,6 +97,7 @@ $$\psi_{\overline{\rho}_N}(n) = \sup \left\{
 k \in \mathbb{Z},\ \overline{A} \in \sigma(\overline{a}_l : l \le k),\
 \overline{B} \in \sigma(\overline{a}_l : l \ge k + n),\
 \overline{\rho}_N(\overline{A}) > 0,\ \overline{\rho}_N(\overline{B}) > 0 \right\}.$$ -/
+@[nolint defsWithUnderscore]
 def renyiExtPsiMixing (N n : ℕ) : ℝ :=
   sSup { r : ℝ | ∃ (k : ℤ) (A B : Set (I × I)),
     MeasurableSet[renyiExtPastSigma N k] A ∧
@@ -112,7 +114,7 @@ theorem renyiExtPsiMixing_def (N n : ℕ) :
         r = |(renyiExtMeasure N).real (A ∩ B) /
           ((renyiExtMeasure N).real A * (renyiExtMeasure N).real B) - 1| } := by rfl
 
-/-! ### 2. Disintegration Bounds and `Theorem \ref{th.4.2}` -/
+/-! ### 2. Disintegration Bounds and `Theorem 4.2` -/
 
 private lemma hasSum_measureReal_iUnion {α ι : Type*} [MeasurableSpace α] [Countable ι]
     {μ : Measure α} [IsFiniteMeasure μ] {s : ι → Set α} (hs : ∀ i, MeasurableSet (s i))
@@ -488,7 +490,7 @@ theorem bddAbove_renyiPsiMixing_cond {N n : ℕ} (hN : 2 ≤ N) (hn : 1 ≤ n) (
         ((renyiCondMeasure N t).real A * (renyiCondMeasure N t).real B) - 1| } :=
   ⟨_, upperBound_renyiPsiMixing_cond hN hn t⟩
 
-/-- `Theorem \ref{th.4.2}`, eq. `(4.7)` (lines 1028–1030): for every $2 \le N$, $1 \le n$, and
+/-- `Theorem 4.2`, eq. `(4.7)` (lines 1028–1030): for every $2 \le N$, $1 \le n$, and
 $t \in I$,
 $$\psi_{\rho^t_N}(n) \le \frac{\varepsilon_{N, n} + \varepsilon_{N, n + 1}}
 {1 - \varepsilon_{N, n + 1}}.$$ -/
@@ -649,7 +651,7 @@ private lemma renyiMeasure_cylinder_inter_preimage_eq_integral {N k : ℕ} (hN :
   rw [measureReal_congr hae, renyiExtMeasure_real_prod_univ hN
     ((measurableSet_renyiCylinder N w).inter (((measurable_renyiMap N).iterate k) hA))]
 
-/-- `Theorem \ref{th.4.2}`, eq. `(4.8)` (lines 1034–1036): for every $2 \le N$ and $1 \le n$,
+/-- `Theorem 4.2`, eq. `(4.8)` (lines 1034–1036): for every $2 \le N$ and $1 \le n$,
 $$\psi_{\rho_N}(n) = \varepsilon_{N, n}.$$ -/
 theorem renyiPsiMixing_renyiMeasure_eq {N n : ℕ} (hN : 2 ≤ N) (hn : 1 ≤ n) :
     renyiPsiMixing N (renyiMeasure N) n = renyiFutureError N n := by
@@ -983,7 +985,7 @@ theorem bddAbove_renyiExtPsiMixing {N n : ℕ} (hN : 2 ≤ N) (hn : 1 ≤ n) :
         ((renyiExtMeasure N).real A * (renyiExtMeasure N).real B) - 1| } :=
   ⟨_, upperBound_renyiExtPsiMixing hN hn⟩
 
-/-- `Theorem \ref{th.4.2}` / `Corollary \ref{cor.4.3}` (lines 1110–1118, 1194–1196):
+/-- `Theorem 4.2` / `Corollary 4.3` (lines 1110–1118, 1194–1196):
 the $\psi$-mixing coefficients of the doubly infinite sequence $(\overline{a}_l)_{l \in \mathbb{Z}}$
 under $\overline{\rho}_N$ equal those of $(a_n)_{n \in \mathbb{N}_+}$ under $\rho_N$. -/
 theorem renyiExtPsiMixing_eq_renyiPsiMixing {N n : ℕ} (hN : 2 ≤ N) (hn : 1 ≤ n) :

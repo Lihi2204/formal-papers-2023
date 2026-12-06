@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Félix del Teso, María Medina, Pablo Ochoa,
    "Higher-order asymptotic expansions and finite difference schemes for the fractional
-   p-Laplacian", arXiv:2303.02502, https://arxiv.org/abs/2303.02502, DOI:
+   p-Laplacian", arXiv:2303.02502v1, https://arxiv.org/abs/2303.02502, DOI:
    https://doi.org/10.1007/s00208-023-02748-x. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -61,18 +61,18 @@ Taylor decompositions over any finite-dimensional real inner product space `E`.
 ## Source correspondence
 
 * `2023-03-04-OrdersMVP.tex` (`arXiv:2303.02502v1`):
-  * `\label{defDy}`, `\label{grad phi ineq}`:
+  * Eq. (3.1) (line 576), Lemma 3.1 / Eq. (3.2) (lines 600–609):
     `pv_setAverage_grad_direction_rpow_le`,
     `pv_integral_grad_direction_rpow_div_norm_le`,
     `integral_annulus_pLaplaceVec_div_norm_eq_half_symm`.
-  * `\label{lem:niceidentity}`, `\label{J2}`:
+  * Lemma 3.2 / Eqs. (3.3)–(3.4) (lines 638–651):
     `integral_ball_hessian_div_norm_eq_classicalPLaplacian`,
     `tendsto_annulus_hessian_div_norm_eq_classicalPLaplacian`,
     `asympExpPLapConst_mul_sphere_hessian_div_eq_classicalPLaplacian`,
     `asympExpPLapBall_hessian_div_rpow_eq_classicalPLaplacian`,
     `hessian_pv_and_meanValue_eq_classicalPLaplacian`.
-  * Quadratic-cone complement geometry and integral bridges underlying `\label{Approx p greater
-    4}`, and `\label{theo_p34}`:
+  * Quadratic-cone complement geometry and integral bridges underlying Lemma 3.3 (lines 696–701)
+    and Theorem 3.7 (lines 903–913):
     `gradQuadCone`, `measureReal_uniformSphereMeasure_abs_inner_le`,
     `integral_norm_rpow_ball_sdiff_gradQuadCone_le`,
     `integrableOn_and_pv_sub_classicalPLaplacian_le_of_pointwise`,
@@ -84,7 +84,7 @@ Taylor decompositions over any finite-dimensional real inner product space `E`.
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -295,12 +295,12 @@ def gradQuadCone (K₀ : ℝ) (v : E) : Set E :=
 
 /-- Unfolding lemma for `gradQuadCone`. -/
 theorem gradQuadCone_def (K₀ : ℝ) (v : E) :
-    gradQuadCone K₀ v = {y : E | K₀ * ‖y‖ ^ 2 < |⟪v, y⟫_ℝ|} := rfl
+    gradQuadCone K₀ v = {y : E | K₀ * ‖y‖ ^ 2 < |⟪v, y⟫_ℝ|} := by rfl
 
 /-- Membership characterization of `gradQuadCone`. -/
 @[simp, grind =]
 theorem mem_gradQuadCone_iff {K₀ : ℝ} {v y : E} :
-    y ∈ gradQuadCone K₀ v ↔ K₀ * ‖y‖ ^ 2 < |⟪v, y⟫_ℝ| := Iff.rfl
+    y ∈ gradQuadCone K₀ v ↔ K₀ * ‖y‖ ^ 2 < |⟪v, y⟫_ℝ| := by rfl
 
 /-- The origin never belongs to `gradQuadCone K₀ v`. -/
 theorem zero_notMem_gradQuadCone (K₀ : ℝ) (v : E) : (0 : E) ∉ gradQuadCone K₀ v := by
@@ -376,7 +376,7 @@ theorem sphereCapConst_def (E : Type*) [NormedAddCommGroup E] [InnerProductSpace
     sphereCapConst E =
       if 2 ≤ Module.finrank ℝ E then
         2 * Real.sqrt 2 / ProbabilityTheory.beta (1 / 2) (((Module.finrank ℝ E : ℝ) - 1) / 2)
-      else 1 := rfl
+      else 1 := by rfl
 
 /-- Positivity of `sphereCapConst E`. -/
 theorem sphereCapConst_pos (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℝ E] :
@@ -583,7 +583,7 @@ def coneComplBallConst (β : ℝ) : ℝ :=
 theorem coneComplBallConst_def (β : ℝ) :
     coneComplBallConst E β =
       ((volume : Measure E).toSphere.real Set.univ * sphereCapConst E) /
-        ((Module.finrank ℝ E : ℝ) + 1 + β) := rfl
+        ((Module.finrank ℝ E : ℝ) + 1 + β) := by rfl
 
 /-- Positivity of `coneComplBallConst E β` for `1 ≤ dim E` and `-dim E < β`. -/
 theorem coneComplBallConst_pos (hd : 1 ≤ Module.finrank ℝ E) {β : ℝ}

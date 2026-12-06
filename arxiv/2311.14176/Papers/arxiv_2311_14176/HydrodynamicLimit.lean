@@ -445,7 +445,8 @@ theorem counterexample_hdl_oscillatory_continuous :
     lt_of_le_of_lt (mul_le_of_le_one_left (by positivity) hnorm_le1) hCN_lt1
   linarith
 
-private lemma exists_torusHeatKernel_sup_and_lipschitz_of_ge (d : ℕ) {s₀ : ℝ} (hs₀ : 0 < s₀) :
+/-- Uniform supremum and Lipschitz bounds on `UnitAddTorus.torusHeatKernel d s` for `s ≥ s₀ > 0`. -/
+theorem exists_torusHeatKernel_sup_and_lipschitz_of_ge (d : ℕ) {s₀ : ℝ} (hs₀ : 0 < s₀) :
     ∃ M_K > 0, ∃ L_K > 0, ∀ {s : ℝ}, s₀ ≤ s →
       (∀ u : UnitAddTorus (Fin d), |UnitAddTorus.torusHeatKernel d s u| ≤ M_K) ∧
       (∀ x y : EuclideanSpace ℝ (Fin d),

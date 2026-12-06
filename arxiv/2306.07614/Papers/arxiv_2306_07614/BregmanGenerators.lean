@@ -55,6 +55,7 @@ open scoped Gradient NNReal RealInnerProductSpace Topology
 /-! ### Positive orthant and coordinatewise helpers -/
 
 /-- The open positive orthant `{x ∈ ℝ^m | ∀ i, 0 < x_i}`. -/
+@[nolint defsWithUnderscore]
 def posOrthant (m : ℕ) : Set (EuclideanSpace ℝ (Fin m)) := {x | ∀ i : Fin m, 0 < x i}
 
 /-- Definitional unfolding of `posOrthant`. -/
@@ -101,6 +102,7 @@ private lemma hasGradientAt_sum_coord {m : ℕ} (g : Fin m → ℝ → ℝ) (g' 
 /-! ### Kullback–Leibler, Itakura–Saito, and Euclidean Bregman potentials -/
 
 /-- Kullback–Leibler Bregman generator `φ₁(x) = μ ∑_i x_i log x_i`. -/
+@[nolint defsWithUnderscore]
 noncomputable def klBregmanGen {m : ℕ} (μ : ℝ) (x : EuclideanSpace ℝ (Fin m)) : ℝ :=
   μ * ∑ i : Fin m, x i * Real.log (x i)
 
@@ -207,6 +209,7 @@ theorem image_klBregmanGen_posOrthant_ne_univ {m : ℕ} (hm : 1 ≤ m) {μ : ℝ
   simp only [Set.mem_Ici] at hmem; linarith
 
 /-- Itakura–Saito Bregman generator `φ₂(x) = -μ ∑_i log x_i`. -/
+@[nolint defsWithUnderscore]
 noncomputable def isBregmanGen {m : ℕ} (μ : ℝ) (x : EuclideanSpace ℝ (Fin m)) : ℝ :=
   -μ * ∑ i : Fin m, Real.log (x i)
 
@@ -217,8 +220,11 @@ theorem isBregmanGen_def {m : ℕ} (μ : ℝ) (x : EuclideanSpace ℝ (Fin m)) :
 @[simp, grind =] theorem isBregmanGen_zero_left {m : ℕ} (x : EuclideanSpace ℝ (Fin m)) :
     isBregmanGen 0 x = 0 := by simp [isBregmanGen_def]
 
-@[simp, grind =] theorem isBregmanGen_zero_right {m : ℕ} (μ : ℝ) :
-    isBregmanGen μ (0 : EuclideanSpace ℝ (Fin m)) = 0 := by simp [isBregmanGen_def]
+/-- In zero dimension (`m = 0`), `isBregmanGen μ` vanishes at `0` by empty summation
+(for `m ≥ 1`, `0 ∉ posOrthant m` lies outside `dom φ₂`). -/
+theorem isBregmanGen_zero_right {m : ℕ} (hm : m = 0) (μ : ℝ) :
+    isBregmanGen μ (0 : EuclideanSpace ℝ (Fin m)) = 0 := by
+  subst hm; simp [isBregmanGen_def]
 
 /-- On `posOrthant m`, `isBregmanGen μ` has gradient `(-μ / x_i)_i`. -/
 theorem hasGradientAt_isBregmanGen {m : ℕ} (μ : ℝ) {x : EuclideanSpace ℝ (Fin m)}
@@ -268,6 +274,7 @@ theorem image_isBregmanGen_posOrthant {m : ℕ} (hm : 1 ≤ m) {μ : ℝ} (hμ :
   field_simp [hμ, hm_ne]
 
 /-- Scaled Euclidean Bregman generator `φ₃(x) = (μ / 2) ‖x‖^2`. -/
+@[nolint defsWithUnderscore]
 noncomputable def euclidBregmanGen {m : ℕ} (μ : ℝ) (x : EuclideanSpace ℝ (Fin m)) : ℝ :=
   (μ / 2) * ‖x‖ ^ 2
 
@@ -522,6 +529,7 @@ theorem strongConvexOn_Icc_isBregmanGen {m : ℕ} {μ a B : ℝ} (hμ : 0 < μ)
 /-! ### Box constraint, generator regularity at `μ = 36`, splitting, and subproblems -/
 
 /-- The compact box constraint set `C = [1, 3]^m`. -/
+@[nolint defsWithUnderscore]
 def qfpBox (m : ℕ) : Set (EuclideanSpace ℝ (Fin m)) :=
   {x | ∀ i : Fin m, x i ∈ Set.Icc (1 : ℝ) 3}
 

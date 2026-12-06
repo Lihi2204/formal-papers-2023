@@ -24,7 +24,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 /-!
 # Section 4 Initial Gyrophase Placement and Solov'ev Tokamak Equilibrium
 
-Formalization of Section 4 initial particle state placement (`\label{eq:initialization}`, Eq. (53))
+Formalization of Section 4 initial particle state placement (Eq. (53))
 and Section 4.4 Solov'ev Grad–Shafranov tokamak equilibrium fields (Eq. (59)) from Ricketson and
 Chacón (`arXiv:2312.00730v1`), reusing the canonical cylindrical-coordinate and poloidal
 stream-swirl PDE framework `PaperLib.Analysis.PDE.AxisymmetricEuler` (`TauCeti.PDE`).
@@ -47,11 +47,11 @@ stream-swirl PDE framework `PaperLib.Analysis.PDE.AxisymmetricEuler` (`TauCeti.P
   $\mathbf{E} \perp \mathbf{B}$, and non-degeneracy at the Section 4.4 ITER radial offset
   $r = 1.2$.
 
-## Source correspondence & errata
+## Source correspondence
 
 `paperdraftFLR.tex` (`arXiv:2312.00730v1`): Section 4
-(`\label{eq:initialization}`, lines 663–674) and Section 4.4 (Solov'ev equilibrium, Eq. (59),
-lines 778–792). Source discrepancies: None.
+(Eq. (53), lines 663–674) and Section 4.4 (Solov'ev equilibrium, Eq. (59),
+lines 778–792).
 -/
 
 public section
@@ -63,7 +63,7 @@ open scoped RealInnerProductSpace
 
 /-! ### Section 4: Initial Gyrocenter Placement -/
 
-/-- Section 4 particle initialization `\label{eq:initialization}` (Eq. (53)). -/
+/-- Section 4 particle initialization (Eq. (53)). -/
 noncomputable def initState (B ω : ℝ) : ParticleState where
   x := B⁻¹ • (Real.cos ω • EuclideanSpace.basisFun (Fin 3) ℝ 0 -
     Real.sin ω • EuclideanSpace.basisFun (Fin 3) ℝ 1)

@@ -54,7 +54,7 @@ one-dimensional heat-conduction equation with Stefan-Boltzmann radiation.
   (`Papers.arxiv_2311_04065.biquad_printed_numerator_neg_witness`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2311_04065
 
@@ -64,7 +64,7 @@ open scoped Topology
 /-! ### Reduced transcendental equation and fixed point of `c ↦ tanh (Λ * c)` -/
 
 /-- Right-hand side `c * (1 - c * tanh (Λ * c)) / (c - tanh (Λ * c))` of the reduced equation. -/
-noncomputable def transRhs (Λ c : ℝ) : ℝ :=
+@[expose] noncomputable def transRhs (Λ c : ℝ) : ℝ :=
   c * (1 - c * Real.tanh (Λ * c)) / (c - Real.tanh (Λ * c))
 
 /-- Definitional unfolding of `transRhs`. -/
@@ -612,12 +612,12 @@ private lemma le_transSol_of_transRhs_le {ζ Λ c : ℝ} (hΛ : 0 < Λ) (hζ : 1
 /-! ### General hyperbolic bounds for `1 < Λ` -/
 
 /-- Explicit lower bound `c_-(ζ, Λ) = tanh (Λ c₀(Λ) + artanh (c₀(Λ) / ζ))` for `transSol ζ Λ`. -/
-noncomputable def transSolLower (ζ Λ : ℝ) : ℝ :=
+@[expose] noncomputable def transSolLower (ζ Λ : ℝ) : ℝ :=
   Real.tanh (Λ * tanhFixedPt Λ + Real.artanh (tanhFixedPt Λ / ζ))
 
 /-- Explicit upper bound `c_+(ζ, Λ) = tanh (Λ c₀(Λ) + artanh(ζ⁻¹) / (1 - Λ / cosh(Λ c₀(Λ))²))`
 for `transSol ζ Λ`. -/
-noncomputable def transSolUpper (ζ Λ : ℝ) : ℝ :=
+@[expose] noncomputable def transSolUpper (ζ Λ : ℝ) : ℝ :=
   Real.tanh (Λ * tanhFixedPt Λ + Real.artanh ζ⁻¹ / (1 - Λ / Real.cosh (Λ * tanhFixedPt Λ) ^ 2))
 
 /-- Definitional unfolding of `transSolLower`. -/
@@ -751,11 +751,11 @@ theorem transSolLower_lt_transSolUpper {ζ Λ : ℝ} (hΛ : 1 < Λ) (hζ : 1 < �
 /-! ### Simplified hyperbolic bounds for `5 ≤ Λ` and `1 < ζ ≤ exp Λ` -/
 
 /-- Simplified lower bound `c_-(ζ, Λ) = tanh (Λ tanh Λ + artanh (tanh Λ / ζ))`. -/
-noncomputable def transSolLowerLarge (ζ Λ : ℝ) : ℝ :=
+@[expose] noncomputable def transSolLowerLarge (ζ Λ : ℝ) : ℝ :=
   Real.tanh (Λ * Real.tanh Λ + Real.artanh (Real.tanh Λ / ζ))
 
 /-- Simplified upper bound eliminating `c₀(Λ)` for `5 ≤ Λ` and `1 < ζ ≤ exp Λ`. -/
-noncomputable def transSolUpperLarge (ζ Λ : ℝ) : ℝ :=
+@[expose] noncomputable def transSolUpperLarge (ζ Λ : ℝ) : ℝ :=
   Real.tanh ((Real.artanh ζ⁻¹ + Λ * (Real.sinh (2 * Λ) - 2 * Λ) / (2 * Real.cosh Λ ^ 2)) /
     (1 - Λ / Real.cosh Λ ^ 2))
 
@@ -955,7 +955,7 @@ theorem tanh_div_approx {x : ℝ} (hx : x ∈ Ioc (0 : ℝ) (3 / 2)) :
 
 /-- Repaired biquadratic bound `c_ρ(ζ, Λ)` solving `(ζ - 1) / Λ = (ζ - c²) (1 - ρ Λ² c²)`
 with numerator `1 + ζ (Λ - 1)` (`= Λ ζ - (ζ - 1)`). -/
-noncomputable def transSolBiquad (ρ ζ Λ : ℝ) : ℝ :=
+@[expose] noncomputable def transSolBiquad (ρ ζ Λ : ℝ) : ℝ :=
   Real.sqrt (2 * ((1 + ζ * (Λ - 1)) / Λ) /
     ((1 + ρ * ζ * Λ ^ 2) + Real.sqrt ((1 - ρ * ζ * Λ ^ 2) ^ 2 + 4 * ρ * Λ * (ζ - 1))))
 
@@ -1076,7 +1076,7 @@ theorem biquad_printed_numerator_neg_witness :
 /-! ### Five-parameter transcendental equation and Möbius reduction -/
 
 /-- Möbius transformation `C = 2 z₀ c / ((β + α) - (β - α) c)` relating `C` to `c`. -/
-noncomputable def genTransC (z₀ α β c : ℝ) : ℝ := 2 * z₀ * c / ((β + α) - (β - α) * c)
+@[expose] noncomputable def genTransC (z₀ α β c : ℝ) : ℝ := 2 * z₀ * c / ((β + α) - (β - α) * c)
 
 /-- Definitional unfolding of `genTransC`. -/
 theorem genTransC_def (z₀ α β c : ℝ) :
@@ -1179,20 +1179,20 @@ theorem exp_le_genTrans_iff_transRhs_le {z₀ z₁ L α β c : ℝ} (hz₀ : 0 <
   exact exp_le_trans_iff_transRhs_le hζ_gt hc.1 ht
 
 /-- Reduced ratio parameter `ζ_-` for the five-parameter lower bound `C_-`. -/
-noncomputable def genTransZetaLower (z₀ z₁ L α β : ℝ) : ℝ :=
+@[expose] noncomputable def genTransZetaLower (z₀ z₁ L α β : ℝ) : ℝ :=
   (z₁ + (β - α) * z₀ / (2 * β) * tanhFixedPt (z₀ / β * L)) /
     (z₀ + (β - α) * z₀ / (2 * β) * tanhFixedPt (z₀ / β * L))
 
 /-- Reduced ratio parameter `ζ_+` for the five-parameter upper bound `C_+`. -/
-noncomputable def genTransZetaUpper (z₀ z₁ α β : ℝ) : ℝ :=
+@[expose] noncomputable def genTransZetaUpper (z₀ z₁ α β : ℝ) : ℝ :=
   (z₁ + (β - α) * z₀ / (2 * α)) / (z₀ + (β - α) * z₀ / (2 * α))
 
 /-- Explicit lower envelope parameter `C_-` via `transSolLower` and `genTransC`. -/
-noncomputable def genTransLower (z₀ z₁ L α β : ℝ) : ℝ :=
+@[expose] noncomputable def genTransLower (z₀ z₁ L α β : ℝ) : ℝ :=
   genTransC z₀ α β (transSolLower (genTransZetaLower z₀ z₁ L α β) (z₀ / β * L))
 
 /-- Explicit upper envelope parameter `C_+` via `transSolUpper` and `genTransC`. -/
-noncomputable def genTransUpper (z₀ z₁ L α β : ℝ) : ℝ :=
+@[expose] noncomputable def genTransUpper (z₀ z₁ L α β : ℝ) : ℝ :=
   genTransC z₀ α β (transSolUpper (genTransZetaUpper z₀ z₁ α β) (z₀ / α * L))
 
 /-- Definitional unfolding of `genTransZetaLower`. -/

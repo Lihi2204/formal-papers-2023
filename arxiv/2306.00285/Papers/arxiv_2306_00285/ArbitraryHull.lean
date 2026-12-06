@@ -18,9 +18,11 @@ Source paper attribution (adapted work):
 -/
 
 public import PaperLib.InformationTheory.Coding.Hull
-public import Papers.arxiv_2306_00285.GramRankAndLCD
-public import Papers.arxiv_2306_00285.MatrixMinors
-public import Papers.arxiv_2306_00285.Preliminaries
+public import Mathlib.Data.ZMod.Basic
+
+import Papers.arxiv_2306_00285.GramRankAndLCD
+import Papers.arxiv_2306_00285.Preliminaries
+import Papers.arxiv_2306_00285.MatrixMinors
 
 /-!
 # Linear Codes with Arbitrary Hull Dimension (`arXiv:2306.00285v1`, Section 3)
@@ -32,7 +34,7 @@ canonical `TauCeti.LinearCode F ι` and `Matrix` carriers under standard Lean ax
 
 ## Source correspondence (`main.tex`, Section 3)
 
-* Lemma 3.1 (`\label{lemma1}`, lines 218–233): `mul_transpose_mul_diagonal_eq_add`,
+* Lemma 3.1 (lines 218–233): `mul_transpose_mul_diagonal_eq_add`,
   `mul_transpose_mul_diagonal_eq_add_diagonal`, `mul_transpose_mul_diagonal_eq_add_single`,
   `hullDim_le_unitDiagScale_add_one_of_eq_one_of_ne`,
   `hullDim_unitDiagScale_le_add_one_of_eq_one_of_ne`,
@@ -40,10 +42,10 @@ canonical `TauCeti.LinearCode F ι` and `Matrix` carriers under standard Lean ax
   `abs_hullDim_unitDiagScale_sub_le_one_of_eq_one_of_ne`,
   `natAbs_hullDim_unitDiagScale_sub_le_one_of_eq_one_of_ne`,
   `hullDim_unitDiagScale_update_one_bounds`, `hullDim_unitDiagScale_one_fromCols_bounds`.
-* Lemma 3.2 (`\label{lemma2}`, lines 235–245): `exists_unitDiagScale_hullDim_eq_sub_one`,
+* Lemma 3.2 (lines 235–245): `exists_unitDiagScale_hullDim_eq_sub_one`,
   `exists_unitDiagScale_hullDim_eq_sub_one_nat`, `exists_isMonomialEquivalent_hullDim_eq_sub_one`.
-* Theorem 3.3 (`\label{theorm31}`, lines 248–254) & Corollary 3.4 (`\label{corollaryself}`,
-  lines 257–259): `exists_unitDiagScale_hullDim_eq`, `exists_isMonomialEquivalent_hullDim_eq`,
+* Theorem 3.3 (lines 248–254) & Corollary 3.4 (lines 257–259):
+  `exists_unitDiagScale_hullDim_eq`, `exists_isMonomialEquivalent_hullDim_eq`,
   `exists_unitDiagScale_hullDim_eq_of_isSelfOrthogonal`,
   `exists_isMonomialEquivalent_hullDim_eq_of_isSelfOrthogonal`,
   `exists_unitDiagScale_hullDim_eq_of_isSelfDual`,
@@ -154,7 +156,7 @@ theorem mul_transpose_mul_diagonal_eq_add_single [DecidableEq ι]
     show (fun j ↦ (a j : F) ^ 2 - 1) = Pi.single i₀ ((a i₀ : F) ^ 2 - 1) from
       funext fun j ↦ by by_cases hj : j = i₀ <;> simp [hj, ha j]]
 
-/-- **Lemma 3.1 (lower hull bound)** (`\label{lemma1}`, `main.tex:218–233`):
+/-- **Lemma 3.1 (lower hull bound)** (`main.tex:218–233`):
 if `a : ι → Fˣ` equals `1` outside `i₀ : ι`, then `C.hullDim ≤ (C.unitDiagScale a).hullDim + 1`. -/
 theorem hullDim_le_unitDiagScale_add_one_of_eq_one_of_ne
     (C : TauCeti.LinearCode F ι) (i₀ : ι) (a : ι → Fˣ) (ha : ∀ i ≠ i₀, a i = 1) :
@@ -177,7 +179,7 @@ theorem hullDim_le_unitDiagScale_add_one_of_eq_one_of_ne
     simpa only [Submodule.finrank_unitDiagScale] using (C.unitDiagScale a).hullDim_le_finrank
   omega
 
-/-- **Lemma 3.1 (upper hull bound)** (`\label{lemma1}`, `main.tex:218–233`):
+/-- **Lemma 3.1 (upper hull bound)** (`main.tex:218–233`):
 if `a : ι → Fˣ` equals `1` outside `i₀ : ι`, then `(C.unitDiagScale a).hullDim ≤ C.hullDim + 1`. -/
 theorem hullDim_unitDiagScale_le_add_one_of_eq_one_of_ne
     (C : TauCeti.LinearCode F ι) (i₀ : ι) (a : ι → Fˣ) (ha : ∀ i ≠ i₀, a i = 1) :
@@ -186,7 +188,7 @@ theorem hullDim_unitDiagScale_le_add_one_of_eq_one_of_ne
     hullDim_le_unitDiagScale_add_one_of_eq_one_of_ne (C.unitDiagScale a) i₀ a⁻¹
       fun i hi ↦ by simp [ha i hi]
 
-/-- **Lemma 3.1** (`\label{lemma1}`, `main.tex:218–233`):
+/-- **Lemma 3.1** (`main.tex:218–233`):
 if `a : ι → Fˣ` differs from `1` in at most coordinate `i₀ : ι`, then
 `C.hullDim - 1 ≤ (C.unitDiagScale a).hullDim ≤ C.hullDim + 1`. -/
 theorem hullDim_unitDiagScale_bounds_of_eq_one_of_ne
@@ -223,8 +225,8 @@ theorem hullDim_unitDiagScale_update_one_bounds [DecidableEq ι]
   hullDim_unitDiagScale_bounds_of_eq_one_of_ne C i₀ (Function.update 1 i₀ α) fun i hi ↦ by
     simp [hi]
 
-/-- **Lemma 3.1 (systematic generator matrix `G = [I_k : P]` form)** (`\label{lemma1}`,
-`main.tex:218–233`): for a linear code `C : TauCeti.LinearCode F (κ ⊕ ν)` with systematic generator
+/-- **Lemma 3.1 (systematic generator matrix `G = [I_k : P]` form)**
+(`main.tex:218–233`): for a linear code `C : TauCeti.LinearCode F (κ ⊕ ν)` with systematic generator
 matrix `G = Matrix.fromCols (1 : Matrix κ κ F) P` and any single systematic coordinate `i : κ`
 scaled by `α : Fˣ`, `C.hullDim - 1 ≤ (C.unitDiagScale a).hullDim ≤ C.hullDim + 1`. -/
 theorem hullDim_unitDiagScale_one_fromCols_bounds
@@ -295,7 +297,7 @@ private theorem exists_le_and_eq_of_step_le_add_one
     · have hlast := hstep m (Nat.lt_succ_self m)
       exact ⟨m + 1, le_rfl, by omega⟩
 
-/-- **Lemma 3.2** (`\label{lemma2}`, `main.tex:235–245`): over any finite field `F` with
+/-- **Lemma 3.2** (`main.tex:235–245`): over any finite field `F` with
 `3 < Fintype.card F`, if `1 ≤ C.hullDim`, then there exists `a : ι → Fˣ` such that
 `(C.unitDiagScale a).hullDim = C.hullDim - 1`. -/
 theorem exists_unitDiagScale_hullDim_eq_sub_one
@@ -328,7 +330,7 @@ theorem exists_unitDiagScale_hullDim_eq_sub_one
       (j := C.hullDim - 1) hstep (by omega) (by omega)
   exact ⟨u t, hft⟩
 
-/-- **Lemma 3.2 (`ℕ`-subtraction form)** (`\label{lemma2}`, `main.tex:235–245`): over any finite
+/-- **Lemma 3.2 (`ℕ`-subtraction form)** (`main.tex:235–245`): over any finite
 field `F` with `3 < Fintype.card F` and any linear code `C` (using `a = 1` when `C.hullDim = 0`),
 there exists `a : ι → Fˣ` such that `(C.unitDiagScale a).hullDim = C.hullDim - 1`. -/
 theorem exists_unitDiagScale_hullDim_eq_sub_one_nat
@@ -338,7 +340,7 @@ theorem exists_unitDiagScale_hullDim_eq_sub_one_nat
   · exact ⟨1, by rw [Submodule.unitDiagScale_one, h0]⟩
   · exact exists_unitDiagScale_hullDim_eq_sub_one hF (Nat.one_le_iff_ne_zero.mpr h0)
 
-/-- Monomial-equivalence form of **Lemma 3.2** (`\label{lemma2}`, `main.tex:235–245`). -/
+/-- Monomial-equivalence form of **Lemma 3.2** (`main.tex:235–245`). -/
 theorem exists_isMonomialEquivalent_hullDim_eq_sub_one
     (hF : 3 < Fintype.card F) {C : TauCeti.LinearCode F ι} (hC : 1 ≤ C.hullDim) :
     ∃ C' : TauCeti.LinearCode F ι,
@@ -356,7 +358,7 @@ private theorem exists_unitDiagScale_hullDim_eq_sub
     obtain ⟨a₂, ha₂⟩ := exists_unitDiagScale_hullDim_eq_sub_one hF hpos
     exact ⟨a₁ * a₂, by rw [← Submodule.unitDiagScale_mul, ha₂, ha₁]; omega⟩
 
-/-- **Theorem 3.3** (`\label{theorm31}`, `main.tex:248–254`): over any finite field `F` with
+/-- **Theorem 3.3** (`main.tex:248–254`): over any finite field `F` with
 `3 < Fintype.card F`, for any linear code `C` and any `j ≤ C.hullDim`, there exists `a : ι → Fˣ`
 with `(C.unitDiagScale a).hullDim = j` preserving dimension and minimum Hamming distance. -/
 theorem exists_unitDiagScale_hullDim_eq [DecidableEq F]
@@ -368,7 +370,7 @@ theorem exists_unitDiagScale_hullDim_eq [DecidableEq F]
   obtain ⟨a, ha⟩ := exists_unitDiagScale_hullDim_eq_sub hF C (C.hullDim - j) (Nat.sub_le _ _)
   exact ⟨a, by omega, C.finrank_unitDiagScale a, C.hammingMinDist_unitDiagScale a⟩
 
-/-- Monomial-equivalence form of **Theorem 3.3** (`\label{theorm31}`, `main.tex:248–254`). -/
+/-- Monomial-equivalence form of **Theorem 3.3** (`main.tex:248–254`). -/
 theorem exists_isMonomialEquivalent_hullDim_eq [DecidableEq F]
     (hF : 3 < Fintype.card F) (C : TauCeti.LinearCode F ι) {j : ℕ} (hj : j ≤ C.hullDim) :
     ∃ C' : TauCeti.LinearCode F ι,
@@ -378,8 +380,7 @@ theorem exists_isMonomialEquivalent_hullDim_eq [DecidableEq F]
   obtain ⟨a, hdim_hull, hdim, hdist⟩ := exists_unitDiagScale_hullDim_eq hF C hj
   exact ⟨C.unitDiagScale a, C.isMonomialEquivalent_unitDiagScale a, hdim_hull, hdim, hdist⟩
 
-/-- **Corollary 3.4 (self-orthogonal case, unit-scaling form)** (`\label{corollaryself}`,
-`main.tex:257–259`). -/
+/-- **Corollary 3.4 (self-orthogonal case, unit-scaling form)** (`main.tex:257–259`). -/
 theorem exists_unitDiagScale_hullDim_eq_of_isSelfOrthogonal [DecidableEq F]
     (hF : 3 < Fintype.card F) {C : TauCeti.LinearCode F ι} (hC : C.IsSelfOrthogonal)
     {j : ℕ} (hj : j ≤ Module.finrank F C) :
@@ -389,8 +390,7 @@ theorem exists_unitDiagScale_hullDim_eq_of_isSelfOrthogonal [DecidableEq F]
         ((C.unitDiagScale a : Set (ι → F))).hammingMinDist = (C : Set (ι → F)).hammingMinDist :=
   exists_unitDiagScale_hullDim_eq hF C (by rwa [hC.hullDim_eq_finrank])
 
-/-- **Corollary 3.4 (self-orthogonal case, monomial-equivalence form)** (`\label{corollaryself}`,
-`main.tex:257–259`). -/
+/-- **Corollary 3.4 (self-orthogonal case, monomial-equivalence form)** (`main.tex:257–259`). -/
 theorem exists_isMonomialEquivalent_hullDim_eq_of_isSelfOrthogonal [DecidableEq F]
     (hF : 3 < Fintype.card F) {C : TauCeti.LinearCode F ι} (hC : C.IsSelfOrthogonal)
     {j : ℕ} (hj : j ≤ Module.finrank F C) :
@@ -400,8 +400,7 @@ theorem exists_isMonomialEquivalent_hullDim_eq_of_isSelfOrthogonal [DecidableEq 
         (C' : Set (ι → F)).hammingMinDist = (C : Set (ι → F)).hammingMinDist :=
   exists_isMonomialEquivalent_hullDim_eq hF C (by rwa [hC.hullDim_eq_finrank])
 
-/-- **Corollary 3.4 (self-dual case, unit-scaling form)** (`\label{corollaryself}`,
-`main.tex:257–259`). -/
+/-- **Corollary 3.4 (self-dual case, unit-scaling form)** (`main.tex:257–259`). -/
 theorem exists_unitDiagScale_hullDim_eq_of_isSelfDual [DecidableEq F]
     (hF : 3 < Fintype.card F) {C : TauCeti.LinearCode F ι} (hC : C.IsSelfDual)
     {j : ℕ} (hj : j ≤ Module.finrank F C) :
@@ -411,8 +410,7 @@ theorem exists_unitDiagScale_hullDim_eq_of_isSelfDual [DecidableEq F]
         ((C.unitDiagScale a : Set (ι → F))).hammingMinDist = (C : Set (ι → F)).hammingMinDist :=
   exists_unitDiagScale_hullDim_eq_of_isSelfOrthogonal hF hC.isSelfOrthogonal hj
 
-/-- **Corollary 3.4 (self-dual case, monomial-equivalence form)** (`\label{corollaryself}`,
-`main.tex:257–259`). -/
+/-- **Corollary 3.4 (self-dual case, monomial-equivalence form)** (`main.tex:257–259`). -/
 theorem exists_isMonomialEquivalent_hullDim_eq_of_isSelfDual [DecidableEq F]
     (hF : 3 < Fintype.card F) {C : TauCeti.LinearCode F ι} (hC : C.IsSelfDual)
     {j : ℕ} (hj : j ≤ Module.finrank F C) :

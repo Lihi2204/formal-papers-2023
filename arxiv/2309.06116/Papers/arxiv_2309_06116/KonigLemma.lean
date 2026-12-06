@@ -316,7 +316,7 @@ theorem hasZFWalkLen_def (V E k u v : ZFSet.{u}) : HasZFWalkLen V E k u v =
       ∀ m ∈ k, ∀ a ∈ V, ∀ b ∈ V,
         ZFSet.pair m a ∈ s → ZFSet.pair (insert m m) b ∈ s → ({a, b} : ZFSet.{u}) ∈ E) := by rfl
 
-@[simp, grind =] theorem hasZFWalkLen_iff : HasZFWalkLen V E k u v ↔
+@[grind =] theorem hasZFWalkLen_iff : HasZFWalkLen V E k u v ↔
     ∃ s, ZFSet.IsFunc (insert k k) V s ∧ ZFSet.pair ∅ u ∈ s ∧ ZFSet.pair k v ∈ s ∧
       ∀ m ∈ k, ∀ a ∈ V, ∀ b ∈ V,
         ZFSet.pair m a ∈ s → ZFSet.pair (insert m m) b ∈ s → ({a, b} : ZFSet.{u}) ∈ E := by rfl
@@ -1484,5 +1484,7 @@ theorem konig_implies_satisfiesCountableACFin (hM : M.IsZFModel)
 theorem satisfiesKonigRayChoice_iff_satisfiesCountableACFin (hM : M.IsZFModel) :
     SatisfiesKonigRayChoice M ↔ SatisfiesCountableACFin M :=
   ⟨konig_implies_satisfiesCountableACFin hM, satisfiesCountableACFin_implies_konig hM⟩
+
+attribute [nolint defsWithUnderscore] HasZFWalkLen bfsLayer
 
 end Papers.arxiv_2309_06116

@@ -6,11 +6,11 @@ invasion*, `arXiv:2310.19933v2` (`arXiv:2310.19933`).
 
 ## Formalization Notes
 
-The notes below record five mathematical statement and derivation discrepancies encountered while
-formalizing the compiled source `Arxiv_Final.tex`
-(`arXiv:2310.19933v2`, `arXiv:2310.19933`, dated 2024-01-29). All referenced counterexamples and
-amended theorems live in `namespace Papers.arxiv_2310_19933` and compile under standard Lean
-axioms.
+The notes below record five mathematical statement and derivation discrepancies and one discrete
+time-step convention clarification encountered while formalizing the compiled source
+`Arxiv_Final.tex` (`arXiv:2310.19933v2`, `arXiv:2310.19933`, dated 2024-01-29). All referenced
+counterexamples and amended theorems live in `namespace Papers.arxiv_2310_19933` and compile under
+standard Lean axioms.
 
 ### 1. Nonnegativity vs. Strict Positivity of Total Haptotactic Movement Probability
 
@@ -21,10 +21,10 @@ axioms.
 
 ### 2. Haptotactic Spatial Concentration and the Carrying-Capacity Bound $\rho_i^k \le \rho_{\mathrm{max}}$
 
-- **Source location**: `Arxiv_Final.tex`, Section 2.1.4, Eq. (2.9)–(2.10), lines 239–248 (`arXiv:2310.19933v2`).
-- **Note**: From the fact that $P_{B_{i,j}}^k = 0$ whenever $\rho_i^k \ge \rho_{\mathrm{max}}$, lines 239–248 conclude that the initial bound $\max_{i \in \mathbb{Z}} \rho_i^0 \le \rho_{\mathrm{max}}$ (Eq. (2.9)) implies $\rho_i^k \le \rho_{\mathrm{max}}$ for all $(k, i) \in \mathbb{N}_0 \times \mathbb{Z}$ (Eq. (2.10)). While cell division indeed ceases at $\rho_i^k \ge \rho_{\mathrm{max}}$, biased haptotactic migration up a non-constant ECM gradient ($0 \le E_i^0 \le E_{\mathrm{max}}$) transports existing cells from $x_{i \pm 1}$ into a local ECM maximum $x_i$, so the discrete mass-balance update Eq. (A.1) can produce $\rho_0^1 > \rho_{\mathrm{max}}$ in a single step despite zero division.
-- **Lean counterexample**: `ibCellMasterStep_exceeds_rhoMax_counterexample` (`Papers/arxiv_2310_19933/IndividualBased.lean`, constructed on the quadratic model $Y = 1$, $\mu(y) = y^2$, $r(y) = 1 - y^2$, $\rho_{\mathrm{max}} = E_{\mathrm{max}} = 1$ satisfying all probability and initial bounds of Section 2, yielding $\rho_0^1 = 14749 / 12800 > 1$).
-- **Amended statements**: `cellDivProb_eq_zero_of_ge_rhoMax` (cessation of division for $\rho \ge \rho_{\mathrm{max}}$) and `ibProlifRandWalk_density_le_rhoMax` (global preservation of $\rho_i^k \le \rho_{\mathrm{max}}$ for all $(k, i)$ under spatially uniform ECM — zero haptotactic drift — and $\tau \alpha \le 1$) in `Papers/arxiv_2310_19933/IndividualBased.lean`.
+- **Source location**: `Arxiv_Final.tex`, Section 2.1.4, Eq. (2.9)–(2.10), lines 239–248, and Appendix A.1.1, Eq. (A.1), lines 612–623 (`arXiv:2310.19933v2`).
+- **Note**: From the fact that $P_{B_{i,j}}^k = 0$ whenever $\rho_i^k \ge \rho_{\mathrm{max}}$, lines 239–248 conclude that the initial bound $\max_{i \in \mathbb{Z}} \rho_i^0 \le \rho_{\mathrm{max}}$ (Eq. (2.9)) implies $\rho_i^k \le \rho_{\mathrm{max}}$ for all $(k, i) \in \mathbb{N}_0 \times \mathbb{Z}$ (Eq. (2.10)). While cell division indeed ceases at $\rho_i^k \ge \rho_{\mathrm{max}}$, biased haptotactic migration up a non-constant ECM gradient ($0 \le E_i^0 \le E_{\mathrm{max}}$) transports existing cells from $x_{i \pm 1}$ into a local ECM maximum $x_i$, so the discrete mass-balance update Eq. (A.1) can produce $\rho_0^1 > \rho_{\mathrm{max}}$ in a single step despite zero division. Moreover, even under spatially uniform ECM ($E_i^k \equiv E_{\mathrm{max}}$, where haptotactic movement probabilities vanish), the post-motility proliferation ordering of Eq. (A.1) (`ibCellMasterStep`, which multiplies incoming density at target site $x_i$ by $1 + \tau R(y_j, \rho_i^k)$ evaluated at the pre-step density $\rho_i^k$) can also produce $\rho_0^1 > \rho_{\mathrm{max}}$ when cells diffuse into a sparser site ($\rho_0^0 = 0 < \rho_{\pm 1}^0 = \rho_{\mathrm{max}}$). Replacing that ordering with `ibProlifRandWalkStep`—which applies proliferation at each source site $(x_{i'}, y_{j'})$ *before* unbiased phenotypic and spatial random walk (an $O(\tau)$ reordering of Eq. (A.1) even at $\eta = 0$ with the same continuum limit)—restores global carrying-capacity invariance.
+- **Lean counterexamples**: `ibCellMasterStep_exceeds_rhoMax_counterexample` (non-uniform ECM peak yielding $\rho_0^1 = 14749 / 12800 > 1$) and `ibCellMasterStep_uniform_ecm_exceeds_rhoMax_counterexample` (spatially uniform ECM $E \equiv 1$ yielding $\rho_0^1 = 531 / 400 > 1$) in `Papers/arxiv_2310_19933/IndividualBased.lean`, both on the quadratic model $Y = 1$, $\mu(y) = y^2$, $r(y) = 1 - y^2$, $\rho_{\mathrm{max}} = E_{\mathrm{max}} = 1$ satisfying all probability and initial bounds.
+- **Amended statements**: `cellDivProb_eq_zero_of_ge_rhoMax` (cessation of division for $\rho \ge \rho_{\mathrm{max}}$) and `ibProlifRandWalk_density_le_rhoMax` (global preservation of $\rho_i^k \le \rho_{\mathrm{max}}$ for all $(k, i)$ under spatially uniform ECM, the source-first operator reordering `ibProlifRandWalkStep`, and $\tau \alpha \le 1$) in `Papers/arxiv_2310_19933/IndividualBased.lean`.
 
 ### 3. Omitted Proliferation Factor $\alpha$ in the Asymptotic Phenotype Transport and Travelling-Wave Equations
 
@@ -48,6 +48,12 @@ axioms.
 - **Note**: Because phenotypic transitions in Eq. (A.2) are symmetric in $y \pm \Delta_y$ (equal weights $\beta / 2$), the six $\Delta_y \partial_y n$ terms in Eq. (A.4) (lines 706–709) cancel identically in pairs. In Eq. (A.5) (line 741) through line 883, however, a sign-flipped residual term $-(\beta \Delta_y \Delta_x / \tau) [\eta \mu / (2 E_{\mathrm{max}}) \partial_x E] \partial_y n$ is carried forward; under the scaling Eq. (3.1) with $\beta = 1$ and $\Delta_x = \Delta_y$, that uncancelled term converges to $-\chi(y) \partial_x E \, \partial_y n \ne 0$ rather than $0$. Because the true Taylor jet coefficient of $\partial_y n$ in Eq. (A.2) is identically zero, the final continuum PIDE Eq. (A.14)–(A.15) (Eq. (1.2)$_1$) holds without change under Eq. (3.1).
 - **Lean counterexample**: `der5_spurious_dy_term_limit_counterexample` (`Papers/arxiv_2310_19933/ContinuumLimit.lean`).
 - **Amended statements**: `contMasterJet_dy_coeff_eq_zero`, `tendsto_contMasterDiffQuot`, and `tendsto_contMasterResidual_zero` (`Papers/arxiv_2310_19933/ContinuumLimit.lean`).
+
+### 6. Section 5.1.1 Time-Step Clock Convention ($\tau$ vs. $\tau / \varepsilon$) in Numerical Set-Up
+
+- **Source location**: `Arxiv_Final.tex`, Section 5.1.1, lines 473–485 (`arXiv:2310.19933v2`).
+- **Note**: Line 473 introduces the rescaled time grid $t_k \to t_k / \varepsilon = k \tau / \varepsilon$ (step $\tau / \varepsilon$ in the unrescaled clock), whereas line 482 chooses $\theta = (2\tau / \Delta_x^2)\varepsilon^2$, $\eta = (2 E_{\mathrm{max}} \tau / \Delta_x^2)\varepsilon$, and $\beta = (2\tau / \Delta_y^2)\varepsilon^2$ with $\tau = \Delta_x^2 / 2$ (line 485) so that Eq. (3.1) and Eq. (4.1) hold with unrescaled IB time-step $\tau$. On the tested schedule $\varepsilon \in \{10^{-2}, 5 \times 10^{-3}, 10^{-3}\}$, cell proliferation satisfies the probability bound $s \alpha \le 1$ under both $s = \tau / \varepsilon$ (`simProlifRandWalk_density_le_simInitialRhoMax`) and $s = \tau$ (`simProlifRandWalk_unrescaled_density_le_simInitialRhoMax`), whereas the explicit-Euler MDE step Eq. (2.12) with $D_M = \varepsilon$ satisfies the parabolic-decay CFL condition $\tau (2\varepsilon / \Delta_x^2 + \kappa_M) \le 1$ under unrescaled $\tau$ (`simMde_nonneg_of_seq`) and violates CFL under $\tau / \varepsilon$ for every $\varepsilon > 0$ (`simMde_rescaled_cfl_fails`) in `Papers/arxiv_2310_19933/NumericalSetup.lean`.
+
 
 ## Source & Attribution
 
@@ -78,11 +84,12 @@ megatheorems and zero conditional open-conjecture hypotheses.
   parameter/initial-condition set-up) are formalized.
 - **Formalization notes and statement discrepancies**: Five statement and derivation discrepancies
   in `arXiv:2310.19933v2` (boundary/uniform-ECM vanishing of haptotactic movement probabilities,
-  haptotactic spatial concentration above `ρMax`, an omitted proliferation scale factor `α` in the
-  phenotype-differentiated Hamilton–Jacobi and transport equations, interiority and uniform
-  non-degeneracy conditions for invading travelling-wave fronts, and an algebraic cancellation in
-  the Appendix A Taylor expansion) are documented with compiling counterexamples and sharp repaired
-  theorems in `## Formalization Notes`.
+  haptotactic and post-motility spatial concentration above `ρMax`, an omitted proliferation scale
+  factor `α` in the phenotype-differentiated Hamilton–Jacobi and transport equations, interiority
+  and uniform non-degeneracy conditions for invading travelling-wave fronts, and an algebraic
+  cancellation in the Appendix A Taylor expansion) together with the Section 5.1.1 time-step
+  clock convention (`τ` vs. `τ / ε`) are documented with compiling counterexamples and sharp
+  repaired theorems in `## Formalization Notes`.
 
 ## Section-to-Module Mapping
 
@@ -93,5 +100,4 @@ megatheorems and zero conditional open-conjecture hypotheses.
 | Sec. 3 & Appendix A (Eq. (3.1), Eq. (A.1)–(A.15), Remark 2) | `Papers/arxiv_2310_19933/ContinuumLimit.lean` | Parabolic scaling regime (`IsContinuumScalingRegime`), 9-point continuum-evaluated master operator (`contMasterRHS`), bivariate Taylor jet cancellation, rigorous difference-quotient limits for the cell PIDE, MDE PDE, and ECM ODE, and slice-support inclusion |
 | Sec. 4.2 (Eq. (4.3)–(4.10)) | `Papers/arxiv_2310_19933/AsymptoticWKB.lean` | Real-phase WKB ansatz (`wkbAnsatz`), exact equivalence with viscous Hamilton–Jacobi PDE (`rescaledPide_wkbAnsatz_iff_isViscousWkbHJAt`), leading-order Hamilton–Jacobi limit, maximum constraint `u(t, x, yBar) = 0`, weak Dirac convergence in `MeasureTheory.FiniteMeasure ℝ` (`tendsto_wkb_finiteMeasure_dirac`), leading-order MDE/ECM limits, and repaired dominant-phenotype transport equation (`dominantPhenotype_transport_eq`) |
 | Sec. 4.3 (Eq. (4.11)–(4.18)) | `Papers/arxiv_2310_19933/TravellingWave.lean` | Moving-frame coordinate `z = x - c * t`, travelling-wave Hamilton–Jacobi equivalence, vanishing of `deriv EP` on `Function.support ρP`, rear bulk limit `ρP → ρMax`, monotonicity `yBarP' > 0` and `ρP' < 0`, unique invading front edge `ℓ ∈ ℝ` with `Function.support ρP = Set.Iio ℓ` (`tw_unique_front_edge_and_profiles`), and quadratic invading-front witness |
-| Sec. 5.1 (Eq. (5.4) and simulation parameter schedule) | `Papers/arxiv_2310_19933/NumericalSetup.lean` | Rescaled IB–continuum parameter bridge (`rescaledParameters_continuum_bridge`), joint probability and CFL admissibility across `ε ∈ {10⁻², 5 × 10⁻³, 10⁻³}` (`simParameters_admissible_for_all_eps`), and Gaussian-localized initial cell counts attaining a strictly positive global density maximum at `i = 0` |
-| Root export | `Papers/arxiv_2310_19933.lean` | Re-exports all six modules under `namespace Papers.arxiv_2310_19933` |
+| Sec. 5.1 (Eq. (5.4) and simulation parameter schedule) | `Papers/arxiv_2310_19933/NumericalSetup.lean` | Rescaled IB–continuum parameter bridge (`rescaledParameters_continuum_bridge`), joint probability and CFL admissibility across `ε ∈ {10⁻², 5 × 10⁻³, 10⁻³}` (`simParameters_admissible_for_all_eps`, `simMde_rescaled_cfl_fails`), and Gaussian-localized initial cell counts attaining a strictly positive global density maximum at `i = 0` |

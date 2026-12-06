@@ -13,14 +13,13 @@ module
 public import Papers.arxiv_2310_20220.SubspaceSpectrum
 
 /-!
-# Quadratic Eigenvalue Roots and Regime Analysis (`Figures 1 & 2` and `Assumption 4.2`)
+# Quadratic Eigenvalue Roots and Regime Analysis (`Figures 1 & 2` and `Assumption 4.3`)
 
-This module formalizes the second half of Section 4.1 (`\label{subset1}`, including
-`Eqs. (4.2)–(4.4)`, `Figures 1 & 2`, and `Assumption 4.2`) of Ide and Narimatsu
-(`arXiv:2310.20220`):
+This module formalizes the second half of Section 4.1 (including `Eqs. (8)–(10)`, `Figures 1 & 2`,
+and `Assumption 4.3`) of Ide and Narimatsu (`arXiv:2310.20220v1`):
 - quadratic eigenvalues `μ_{±m}` (`CRWPath.rootPlus`, `CRWPath.rootMinus`) and eigenvectors
   `u_{±m} = a_m + μ_{±m} b_m` (`CRWPath.modeEigVecPlus`, `CRWPath.modeEigVecMinus`),
-- discriminant condition `CRWPath.SatisfiesDiscBounds` (`Assumption 4.2`),
+- discriminant condition `CRWPath.SatisfiesDiscBounds` (`Assumption 4.3`),
 - sharp open-interval localizations (`Fig. 1` for `ν_2 > 0` and `Fig. 2` for `ν_2 < 0`) and
   pairwise distinctness of all `2n` roots `{μ_{±m} : m < n}` from each other, from `1`, and
   from `ν_2`.
@@ -28,11 +27,11 @@ This module formalizes the second half of Section 4.1 (`\label{subset1}`, includ
 ## Main declarations
 
 - `Papers.arxiv_2310_20220.CRWPath.rootPlus`, `CRWPath.rootMinus`: Quadratic eigenvalues
-  `μ_{±m}` (`Eq. (4.3)`).
+  `μ_{±m}` (`Eq. (9)`).
 - `Papers.arxiv_2310_20220.CRWPath.modeEigVecPlus`, `CRWPath.modeEigVecMinus`: Eigenvectors
   `u_{±m}` of `U`.
 - `Papers.arxiv_2310_20220.CRWPath.SatisfiesDiscBounds`: Discriminant condition
-  (`Assumption 4.2`).
+  (`Assumption 4.3`).
 - `Papers.arxiv_2310_20220.CRWPath.nu2_pos_root_intervals`,
   `Papers.arxiv_2310_20220.CRWPath.nu2_neg_posEig_root_intervals`,
   `Papers.arxiv_2310_20220.CRWPath.nu2_neg_negEig_root_intervals`: Exact root intervals
@@ -40,20 +39,20 @@ This module formalizes the second half of Section 4.1 (`\label{subset1}`, includ
 
 ## Source correspondence
 
-Corresponds to `main.tex` (lines 274–445):
-- `\label{eigenequ}`, `\label{kaitokeisu}` (lines 274–304):
+Corresponds to `main.tex` (Section 4.1, lines 274–445):
+- `Eqs. (8)–(10)` (lines 274–304):
   `CRWPath.rootPlus`, `CRWPath.rootMinus`, `CRWPath.modeEigVecPlus`, `CRWPath.modeEigVecMinus`.
-- `\label{nu2sei}` (`Fig. 1`, lines 307–363): `CRWPath.nu2_pos_root_intervals`.
-- `\label{nu2fu}` (`Fig. 2`, lines 366–436): `CRWPath.nu2_neg_posEig_root_intervals`,
+- `Fig. 1` (lines 307–363): `CRWPath.nu2_pos_root_intervals`.
+- `Fig. 2` (lines 366–436): `CRWPath.nu2_neg_posEig_root_intervals`,
   `CRWPath.nu2_neg_negEig_root_intervals`.
-- `\label{assump2}` (lines 439–441): `CRWPath.SatisfiesDiscBounds`.
+- `Assumption 4.3` (lines 439–441): `CRWPath.SatisfiesDiscBounds`.
 
 ## Formalization Notes
 
 None in this module.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators Matrix
 
@@ -65,17 +64,29 @@ namespace CRWPath
 
 variable {n : ℕ} (w : CRWPath n)
 
-/-- Discriminant `(1 - ν_2)^2 λ_m^2 + 4 ν_2` of `Eq. (4.2)`. -/
+/-- Discriminant `(1 - ν_2)^2 λ_m^2 + 4 ν_2` of `Eq. (8)`. -/
 def rootDisc (m : Fin (n + 1)) : ℝ :=
   (1 - w.nu2Const) ^ 2 * (w.jacobiEigVal m) ^ 2 + 4 * w.nu2Const
 
-/-- Upper quadratic root `μ_{+m}` in `Eq. (4.3)`. -/
+/-- Definitional expansion of `CRWPath.rootDisc`. -/
+theorem rootDisc_def (m : Fin (n + 1)) :
+    w.rootDisc m = (1 - w.nu2Const) ^ 2 * (w.jacobiEigVal m) ^ 2 + 4 * w.nu2Const := by rfl
+
+/-- Upper quadratic root `μ_{+m}` in `Eq. (9)`. -/
 def rootPlus (m : Fin (n + 1)) : ℝ :=
   ((1 - w.nu2Const) * w.jacobiEigVal m + Real.sqrt (w.rootDisc m)) / 2
 
-/-- Lower quadratic root `μ_{-m}` in `Eq. (4.3)`. -/
+/-- Definitional expansion of `CRWPath.rootPlus`. -/
+theorem rootPlus_def (m : Fin (n + 1)) :
+    w.rootPlus m = ((1 - w.nu2Const) * w.jacobiEigVal m + Real.sqrt (w.rootDisc m)) / 2 := by rfl
+
+/-- Lower quadratic root `μ_{-m}` in `Eq. (9)`. -/
 def rootMinus (m : Fin (n + 1)) : ℝ :=
   ((1 - w.nu2Const) * w.jacobiEigVal m - Real.sqrt (w.rootDisc m)) / 2
+
+/-- Definitional expansion of `CRWPath.rootMinus`. -/
+theorem rootMinus_def (m : Fin (n + 1)) :
+    w.rootMinus m = ((1 - w.nu2Const) * w.jacobiEigVal m - Real.sqrt (w.rootDisc m)) / 2 := by rfl
 
 /-- Eigenvector `u_{+m} = a_m + μ_{+m} b_m` of `U` (line 290 of `main.tex`). -/
 def modeEigVecPlus (m : Fin (n + 1)) : StateSpace n :=
@@ -83,7 +94,7 @@ def modeEigVecPlus (m : Fin (n + 1)) : StateSpace n :=
 
 /-- Definitional expansion of `CRWPath.modeEigVecPlus`. -/
 theorem modeEigVecPlus_def (m : Fin (n + 1)) :
-    w.modeEigVecPlus m = w.modeVecA m + w.rootPlus m • w.modeVecB m := rfl
+    w.modeEigVecPlus m = w.modeVecA m + w.rootPlus m • w.modeVecB m := by rfl
 
 /-- Eigenvector `u_{-m} = a_m + μ_{-m} b_m` of `U` (line 290 of `main.tex`). -/
 def modeEigVecMinus (m : Fin (n + 1)) : StateSpace n :=
@@ -91,9 +102,9 @@ def modeEigVecMinus (m : Fin (n + 1)) : StateSpace n :=
 
 /-- Definitional expansion of `CRWPath.modeEigVecMinus`. -/
 theorem modeEigVecMinus_def (m : Fin (n + 1)) :
-    w.modeEigVecMinus m = w.modeVecA m + w.rootMinus m • w.modeVecB m := rfl
+    w.modeEigVecMinus m = w.modeVecA m + w.rootMinus m • w.modeVecB m := by rfl
 
-/-- **Assumption 4.2 & Regime Hypothesis of Theorem 4.3**:
+/-- **Assumption 4.3 & Regime Hypothesis of Theorem 4.4**:
 Either `ν_2 > 0`, or `ν_2 < 0` and every eigenvalue `λ_m` of `B` satisfies
 `√(-4 ν_2) / (1 - ν_2) < |λ_m| ≤ 1`. -/
 def SatisfiesDiscBounds : Prop :=
@@ -101,6 +112,14 @@ def SatisfiesDiscBounds : Prop :=
     (w.nu2Const < 0 ∧ ∀ m : Fin (n + 1),
       Real.sqrt (-4 * w.nu2Const) / (1 - w.nu2Const) < |w.jacobiEigVal m| ∧
         |w.jacobiEigVal m| ≤ 1)
+
+/-- Definitional characterization of `CRWPath.SatisfiesDiscBounds`. -/
+theorem satisfiesDiscBounds_def :
+    w.SatisfiesDiscBounds ↔
+      0 < w.nu2Const ∨
+        (w.nu2Const < 0 ∧ ∀ m : Fin (n + 1),
+          Real.sqrt (-4 * w.nu2Const) / (1 - w.nu2Const) < |w.jacobiEigVal m| ∧
+            |w.jacobiEigVal m| ≤ 1) := by rfl
 
 theorem rootDisc_pos (hb : w.SatisfiesDiscBounds) (m : Fin (n + 1)) :
     0 < w.rootDisc m := by
@@ -151,12 +170,12 @@ theorem rootMinus_sq (hb : w.SatisfiesDiscBounds) (m : Fin (n + 1)) :
           4 * w.nu2Const) / 4 := by ring
     _ = 0 := by rw [hsq]; dsimp [rootDisc]; ring
 
-/-- Vieta sum relation `μ_{-m} + μ_{+m} = (1 - ν_2) λ_m` (`Eq. (4.4)`). -/
+/-- Vieta sum relation `μ_{-m} + μ_{+m} = (1 - ν_2) λ_m` (`Eq. (10)`). -/
 theorem rootMinus_add_rootPlus (m : Fin (n + 1)) :
     w.rootMinus m + w.rootPlus m = (1 - w.nu2Const) * w.jacobiEigVal m := by
   dsimp [rootMinus, rootPlus]; ring
 
-/-- Vieta product relation `μ_{-m} μ_{+m} = -ν_2` (`Eq. (4.4)`). -/
+/-- Vieta product relation `μ_{-m} μ_{+m} = -ν_2` (`Eq. (10)`). -/
 theorem rootMinus_mul_rootPlus (hb : w.SatisfiesDiscBounds) (m : Fin (n + 1)) :
     w.rootMinus m * w.rootPlus m = -w.nu2Const := by
   have hd := (w.rootDisc_pos hb m).le
@@ -252,7 +271,7 @@ theorem nu2_pos_root_intervals (hpos : 0 < w.nu2Const) {m : Fin (n + 1)} (hm : m
   have hp_gt_nu : w.nu2Const < w.rootPlus m := by nlinarith
   exact ⟨⟨hm_gt_neg1, hm_lt_nnu⟩, ⟨hp_gt_nu, hp_lt_1⟩⟩
 
-/-- **Figure 2 (`\label{nu2fu}`, positive-`λ_m` branch)**: When `ν_2 < 0`, `SatisfiesDiscBounds`,
+/-- **Figure 2 (positive-`λ_m` branch)**: When `ν_2 < 0`, `SatisfiesDiscBounds`,
 and `0 < λ_m < 1`, we have `μ_{-m} ∈ (-ν_2, √(-ν_2))` and `μ_{+m} ∈ (√(-ν_2), 1)`. -/
 theorem nu2_neg_posEig_root_intervals (hb : w.SatisfiesDiscBounds) (hneg : w.nu2Const < 0)
     {m : Fin (n + 1)} (hm : m.1 < n) (hlam_pos : 0 < w.jacobiEigVal m) :
@@ -295,7 +314,7 @@ theorem nu2_neg_posEig_root_intervals (hb : w.SatisfiesDiscBounds) (hneg : w.nu2
   have hp_gt_s : Real.sqrt (-w.nu2Const) < w.rootPlus m := by nlinarith
   exact ⟨⟨hm_gt_nnu, hm_lt_s⟩, ⟨hp_gt_s, hp_lt_1⟩⟩
 
-/-- **Figure 2 (`\label{nu2fu}`, negative-`λ_m` branch)**: When `ν_2 < 0`, `SatisfiesDiscBounds`,
+/-- **Figure 2 (negative-`λ_m` branch)**: When `ν_2 < 0`, `SatisfiesDiscBounds`,
 and `-1 < λ_m < 0`, we have `μ_{-m} ∈ (-1, -√(-ν_2))` and `μ_{+m} ∈ (-√(-ν_2), ν_2)`. -/
 theorem nu2_neg_negEig_root_intervals (hb : w.SatisfiesDiscBounds) (hneg : w.nu2Const < 0)
     {m : Fin (n + 1)} (hm : m.1 < n) (hlam_neg : w.jacobiEigVal m < 0) :

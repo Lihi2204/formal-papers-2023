@@ -23,7 +23,7 @@ import Mathlib.Tactic.Positivity
 # Finite-Horizon Vector-Valued Markov Decision Processes
 
 This module introduces the foundational carriers and operators for finite-horizon vector-valued
-Markov decision processes (`ProbabilityTheory.VectorMDP`):
+Markov decision processes (`Papers.arxiv_2306_16937.VectorMDP`):
 
 - **Process model**: finite nonempty state space `S`, ambient topological action space `A` with
   nonempty compact available action sets `avail s`, horizon `N ≥ 2` (0-indexed epochs `t : Fin N`,
@@ -46,39 +46,42 @@ Markov decision processes (`ProbabilityTheory.VectorMDP`):
 
 ## Main declarations
 
-- `ProbabilityTheory.VectorMDP`, `ProbabilityTheory.VectorMDP.availAction`,
-  `ProbabilityTheory.VectorMDP.transitionPMF`.
-- `ProbabilityTheory.StateHistory`, `ProbabilityTheory.VectorMDP.MarkovRule`,
-  `ProbabilityTheory.VectorMDP.MarkovPolicy`, `ProbabilityTheory.VectorMDP.HistoryRule`,
-  `ProbabilityTheory.VectorMDP.HistoryPolicy`, `ProbabilityTheory.VectorMDP.toHistoryPolicy`.
-- `ProbabilityTheory.VectorMDP.historyTrajPMF`,
-  `ProbabilityTheory.VectorMDP.historyExpectedReward`,
-  `ProbabilityTheory.VectorMDP.markovExpectedReward`,
-  `ProbabilityTheory.VectorMDP.markovReturnSet`,
-  `ProbabilityTheory.VectorMDP.historyReturnSet`.
-- `ProbabilityTheory.VectorMDP.whiteBellmanSet`, `ProbabilityTheory.VectorMDP.whiteSet`,
-  `ProbabilityTheory.VectorMDP.whitePreSet`, `ProbabilityTheory.VectorMDP.IsWhiteSolution`.
-- `ProbabilityTheory.VectorMDP.historyWhiteBellmanSet`,
-  `ProbabilityTheory.VectorMDP.historyWhiteSet`,
-  `ProbabilityTheory.VectorMDP.historyWhitePreSet`,
-  `ProbabilityTheory.VectorMDP.IsHistoryWhiteSolution`.
-- `ProbabilityTheory.VectorMDP.HasPropertyP`, `ProbabilityTheory.VectorMDP.HasPropertyP'`,
-  `ProbabilityTheory.VectorMDP.IsDeterministic`.
+- `Papers.arxiv_2306_16937.VectorMDP`, `Papers.arxiv_2306_16937.VectorMDP.availAction`,
+  `Papers.arxiv_2306_16937.VectorMDP.transitionPMF`.
+- `Papers.arxiv_2306_16937.StateHistory`, `Papers.arxiv_2306_16937.VectorMDP.MarkovRule`,
+  `Papers.arxiv_2306_16937.VectorMDP.MarkovPolicy`, `Papers.arxiv_2306_16937.VectorMDP.HistoryRule`,
+  `Papers.arxiv_2306_16937.VectorMDP.HistoryPolicy`,
+  `Papers.arxiv_2306_16937.VectorMDP.toHistoryPolicy`.
+- `Papers.arxiv_2306_16937.VectorMDP.historyTrajPMF`,
+  `Papers.arxiv_2306_16937.VectorMDP.historyExpectedReward`,
+  `Papers.arxiv_2306_16937.VectorMDP.markovExpectedReward`,
+  `Papers.arxiv_2306_16937.VectorMDP.markovReturnSet`,
+  `Papers.arxiv_2306_16937.VectorMDP.historyReturnSet`.
+- `Papers.arxiv_2306_16937.VectorMDP.whiteBellmanSet`,
+  `Papers.arxiv_2306_16937.VectorMDP.whiteSet`, `Papers.arxiv_2306_16937.VectorMDP.whitePreSet`,
+  `Papers.arxiv_2306_16937.VectorMDP.IsWhiteSolution`.
+- `Papers.arxiv_2306_16937.VectorMDP.historyWhiteBellmanSet`,
+  `Papers.arxiv_2306_16937.VectorMDP.historyWhiteSet`,
+  `Papers.arxiv_2306_16937.VectorMDP.historyWhitePreSet`,
+  `Papers.arxiv_2306_16937.VectorMDP.IsHistoryWhiteSolution`.
+- `Papers.arxiv_2306_16937.VectorMDP.HasPropertyP`,
+  `Papers.arxiv_2306_16937.VectorMDP.HasPropertyP'`,
+  `Papers.arxiv_2306_16937.VectorMDP.IsDeterministic`.
 
 ## Source correspondence
 
-- `main.tex` (Introduction, Eqs. (1)–(5), Eqs. (8)–(9);
-  Section 4 Assumption 1; Section 5 Eqs. (18)–(24) and Proposition 3):
+- `main.tex` (Introduction, Eqs. (1)–(6), Eqs. (9)–(10);
+  Section 4 Assumption 1; Section 5 Eqs. (19)–(26) and Proposition 3):
   - Eqs. (1)–(3): `VectorMDP.markovExpectedReward`, `VectorMDP.markovExpectedReward_step`,
     `VectorMDP.markovExpectedReward_lastEpoch`, `VectorMDP.markovReturnSet`.
-  - Eqs. (4)–(5): `VectorMDP.whiteBellmanSet`, `VectorMDP.whiteSet`, `VectorMDP.IsWhiteSolution`,
-    `VectorMDP.IsWhiteSolution.eq_whiteSet`.
-  - Eqs. (8)–(9): `VectorMDP.whitePreSet`, `VectorMDP.HasPropertyP`.
+  - Eqs. (5)–(6) (cited as `(4)` and `(5)` in prose): `VectorMDP.whiteBellmanSet`,
+    `VectorMDP.whiteSet`, `VectorMDP.IsWhiteSolution`, `VectorMDP.IsWhiteSolution.eq_whiteSet`.
+  - Eqs. (9)–(10): `VectorMDP.whitePreSet`, `VectorMDP.HasPropertyP`.
   - Assumption 1: `VectorMDP.IsDeterministic`.
   - Proposition 3: `VectorMDP.toHistoryPolicy_injective`,
     `VectorMDP.range_toHistoryPolicy_ssubset`,
     `VectorMDP.range_toHistoryPolicy_eq_univ_of_horizon_eq_two`.
-  - Eqs. (19)–(24): `VectorMDP.historyTrajPMF`, `VectorMDP.historyExpectedReward`,
+  - Eqs. (19)–(26): `VectorMDP.historyTrajPMF`, `VectorMDP.historyExpectedReward`,
     `VectorMDP.historyExpectedReward_eq_integral`, `VectorMDP.historyExpectedReward_step`,
     `VectorMDP.historyExpectedReward_lastEpoch`, `VectorMDP.historyReturnSet`,
     `VectorMDP.historyWhiteSet`, `VectorMDP.historyWhitePreSet`, `VectorMDP.HasPropertyP'`.
@@ -90,13 +93,13 @@ inclusion unconditionally and strict inclusion for `N ≥ 3`, `|S| ≥ 2`, and s
 action set).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
 open scoped BigOperators ENNReal Topology
 
-namespace ProbabilityTheory
+namespace Papers.arxiv_2306_16937
 
 /-- State histories of length `k + 1` at 0-indexed epoch `k`. -/
 abbrev StateHistory (S : Type*) (k : ℕ) : Type _ := Fin (k + 1) → S
@@ -106,23 +109,23 @@ section HistoryHelpers
 variable {S : Type*} {N : ℕ}
 
 /-- Prefix `ω |_{0..k}` of a full state trajectory `ω : Fin N → S`. -/
-def historyPrefix (k : ℕ) (hk : k < N) (ω : Fin N → S) : StateHistory S k :=
+@[expose] def historyPrefix (k : ℕ) (hk : k < N) (ω : Fin N → S) : StateHistory S k :=
   fun i ↦ ω ⟨i.val, by omega⟩
 
-/-- Definitional unfolding of `ProbabilityTheory.historyPrefix`. -/
+/-- Definitional unfolding of `historyPrefix`. -/
 lemma historyPrefix_def (k : ℕ) (hk : k < N) (ω : Fin N → S) :
     historyPrefix k hk ω = fun i ↦ ω ⟨i.val, by omega⟩ := rfl
 
-/-- Evaluation of `ProbabilityTheory.historyPrefix`. -/
+/-- Evaluation of `historyPrefix`. -/
 @[simp, grind =]
 lemma historyPrefix_apply (k : ℕ) (hk : k < N) (ω : Fin N → S) (i : Fin (k + 1)) :
     historyPrefix k hk ω i = ω ⟨i.val, by omega⟩ := rfl
 
 /-- Padding a partial state history `h : StateHistory S t.val` to a full trajectory `Fin N → S`. -/
-def padHistory (t : Fin N) (h : StateHistory S t.val) : Fin N → S :=
+@[expose] def padHistory (t : Fin N) (h : StateHistory S t.val) : Fin N → S :=
   fun i ↦ if hi : i.val ≤ t.val then h ⟨i.val, Nat.lt_succ_of_le hi⟩ else h (Fin.last t.val)
 
-/-- Definitional unfolding of `ProbabilityTheory.padHistory`. -/
+/-- Definitional unfolding of `padHistory`. -/
 lemma padHistory_def (t : Fin N) (h : StateHistory S t.val) :
     padHistory t h =
       fun i ↦ if hi : i.val ≤ t.val then h ⟨i.val, Nat.lt_succ_of_le hi⟩ else h (Fin.last t.val) :=
@@ -182,11 +185,11 @@ variable (M : VectorMDP S A m N)
 abbrev availAction (s : S) : Type _ := {a : A // a ∈ M.avail s}
 
 /-- Compactness of each available action subtype `M.availAction s`. -/
-instance instCompactSpaceAvailAction (s : S) : CompactSpace (M.availAction s) :=
+scoped instance instCompactSpaceAvailAction (s : S) : CompactSpace (M.availAction s) :=
   isCompact_iff_compactSpace.mp (M.avail_compact s)
 
 /-- Nonemptiness of each available action subtype `M.availAction s`. -/
-instance instNonemptyAvailAction (s : S) : Nonempty (M.availAction s) :=
+scoped instance instNonemptyAvailAction (s : S) : Nonempty (M.availAction s) :=
   (M.avail_nonempty s).to_subtype
 
 /-- The terminal epoch `N - 1` as an element of `Fin N`. -/
@@ -222,7 +225,7 @@ lemma fin_eq_epochCast_or_lastEpoch (t : Fin N) :
   · right; apply Fin.ext; change t.val = N - 1; have hN := t.isLt; omega
 
 /-- Transition probability mass function on `S` induced by `M.transition t s a.1`. -/
-def transitionPMF (t : Fin (N - 1)) (s : S) (a : M.availAction s) : PMF S :=
+@[expose] def transitionPMF (t : Fin (N - 1)) (s : S) (a : M.availAction s) : PMF S :=
   PMF.ofFintype (fun j ↦ ENNReal.ofReal (M.transition t s a.1 j)) <| by
     rw [← ENNReal.ofReal_sum_of_nonneg (fun j _ ↦ M.transition_nonneg t s a.1 j a.2),
       M.transition_sum_one t s a.1 a.2, ENNReal.ofReal_one]
@@ -243,7 +246,7 @@ lemma transitionPMF_toReal (t : Fin (N - 1)) (s : S) (a : M.availAction s) (j : 
 
 /-- Deterministic dynamics predicate: at every decision epoch, state, and available action,
 some next state occurs with probability `1`. -/
-def IsDeterministic : Prop :=
+@[expose] def IsDeterministic : Prop :=
   ∀ (t : Fin (N - 1)) (s : S) (a : M.availAction s), ∃ sPlus : S, M.transition t s a.1 sPlus = 1
 
 /-- Definitional unfolding of `VectorMDP.IsDeterministic`. -/
@@ -295,7 +298,7 @@ abbrev HistoryRule (t : Fin (N - 1)) : Type _ :=
 abbrev HistoryPolicy : Type _ := (t : Fin (N - 1)) → M.HistoryRule t
 
 /-- Canonical embedding of Markovian policies `P_W` into state-history policies `P`. -/
-def toHistoryPolicy (π : M.MarkovPolicy) : M.HistoryPolicy :=
+@[expose] def toHistoryPolicy (π : M.MarkovPolicy) : M.HistoryPolicy :=
   fun t h ↦ π t (h (Fin.last t.val))
 
 /-- Definitional unfolding of `VectorMDP.toHistoryPolicy`. -/
@@ -399,7 +402,7 @@ variable {S A : Type*} {m N : ℕ} [Fintype S] [TopologicalSpace A]
 variable (M : VectorMDP S A m N)
 
 /-- One-step trajectory transition PMF at decision epoch `k : Fin (N - 1)`. -/
-def stepTrajPMF (π : M.HistoryPolicy) (k : Fin (N - 1)) (ω : Fin N → S) :
+@[expose] def stepTrajPMF (π : M.HistoryPolicy) (k : Fin (N - 1)) (ω : Fin N → S) :
     PMF (Fin N → S) :=
   (M.transitionPMF k (ω (M.epochCast k)) (π k (historyPrefix k.val (M.epochCast k).isLt ω))).map
     (fun j ↦ Function.update ω (M.succEpoch k) j)
@@ -412,7 +415,7 @@ lemma stepTrajPMF_def (π : M.HistoryPolicy) (k : Fin (N - 1)) (ω : Fin N → S
         (fun j ↦ Function.update ω (M.succEpoch k) j) := rfl
 
 /-- Auxiliary `r`-step trajectory distribution starting from epoch `t` and prefix trajectory `ω`. -/
-def historyTrajPMFAux (π : M.HistoryPolicy) : ℕ → ℕ → (Fin N → S) → PMF (Fin N → S)
+@[expose] def historyTrajPMFAux (π : M.HistoryPolicy) : ℕ → ℕ → (Fin N → S) → PMF (Fin N → S)
   | _, 0, ω => PMF.pure ω
   | t, r + 1, ω =>
     if ht : t < N - 1 then
@@ -421,7 +424,7 @@ def historyTrajPMFAux (π : M.HistoryPolicy) : ℕ → ℕ → (Fin N → S) →
 
 /-- Conditional trajectory distribution `PMF (Fin N → S)` under history policy `π` from epoch `t`
 given observed history `h : StateHistory S t.val`. -/
-def historyTrajPMF (π : M.HistoryPolicy) (t : Fin N) (h : StateHistory S t.val) :
+@[expose] def historyTrajPMF (π : M.HistoryPolicy) (t : Fin N) (h : StateHistory S t.val) :
     PMF (Fin N → S) :=
   M.historyTrajPMFAux π t.val (N - 1 - t.val) (padHistory t h)
 
@@ -572,7 +575,7 @@ lemma historyTrajPMF_step (π : M.HistoryPolicy) (t : Fin (N - 1)) (h : StateHis
       exact (Fin.snoc_castSucc (α := fun _ ↦ S) j h ⟨i.val, Nat.lt_succ_of_le hi_le⟩).symm
 
 /-- Cumulative vector reward accrued along trajectory `ω` from 0-indexed epoch `t` onward. -/
-def pathReward (π : M.HistoryPolicy) (t : ℕ) (ω : Fin N → S) : Fin m → ℝ :=
+@[expose] def pathReward (π : M.HistoryPolicy) (t : ℕ) (ω : Fin N → S) : Fin m → ℝ :=
   (∑ k : Fin (N - 1), if t ≤ k.val then
     M.reward k (ω (M.epochCast k)) (π k (historyPrefix k.val (M.epochCast k).isLt ω)).1 else 0) +
   M.terminalReward (ω M.lastEpoch)
@@ -625,7 +628,7 @@ lemma pathReward_step (π : M.HistoryPolicy) (t : Fin (N - 1)) (ω : Fin N → S
 
 /-- Expected total vector reward `u_t^π(h_t)` for using history policy `π` from epoch `t` onward
 given observed state history `h : StateHistory S t.val`. -/
-def historyExpectedReward (π : M.HistoryPolicy) (t : Fin N) (h : StateHistory S t.val) :
+@[expose] def historyExpectedReward (π : M.HistoryPolicy) (t : Fin N) (h : StateHistory S t.val) :
     Fin m → ℝ :=
   ∑ ω : Fin N → S, (M.historyTrajPMF π t h ω).toReal • M.pathReward π t.val ω
 
@@ -777,7 +780,7 @@ theorem historyExpectedReward_congr_tail (t : Fin N) {π₁ π₂ : M.HistoryPol
 
 /-- Expected total vector reward `u_t^π(s)` for using Markovian policy `π` from epoch `t` onward
 starting at state `s : S`. -/
-def markovExpectedReward (π : M.MarkovPolicy) (t : Fin N) (s : S) : Fin m → ℝ :=
+@[expose] def markovExpectedReward (π : M.MarkovPolicy) (t : Fin N) (s : S) : Fin m → ℝ :=
   M.historyExpectedReward (M.toHistoryPolicy π) t (fun _ ↦ s)
 
 /-- Definitional unfolding of `VectorMDP.markovExpectedReward`. -/
@@ -863,7 +866,7 @@ variable {S A : Type*} {m N : ℕ} [Fintype S] [TopologicalSpace A]
 variable (M : VectorMDP S A m N)
 
 /-- Set `V_t(s)` of Markovian policy returns from epoch `t` and state `s`. -/
-def markovReturnSet (t : Fin N) (s : S) : Set (Fin m → ℝ) :=
+@[expose] def markovReturnSet (t : Fin N) (s : S) : Set (Fin m → ℝ) :=
   Set.range (fun π : M.MarkovPolicy ↦ M.markovExpectedReward π t s)
 
 /-- Definitional unfolding of `VectorMDP.markovReturnSet`. -/
@@ -877,7 +880,7 @@ lemma mem_markovReturnSet_iff {t : Fin N} {s : S} {v : Fin m → ℝ} :
   Iff.rfl
 
 /-- Set `V'_t(h_t)` of history-dependent policy returns from epoch `t` given history `h`. -/
-def historyReturnSet (t : Fin N) (h : StateHistory S t.val) : Set (Fin m → ℝ) :=
+@[expose] def historyReturnSet (t : Fin N) (h : StateHistory S t.val) : Set (Fin m → ℝ) :=
   Set.range (fun π : M.HistoryPolicy ↦ M.historyExpectedReward π t h)
 
 /-- Definitional unfolding of `VectorMDP.historyReturnSet`. -/
@@ -898,7 +901,7 @@ theorem markovReturnSet_subset_historyReturnSet (t : Fin N) (h : StateHistory S 
   exact ⟨M.toHistoryPolicy π, M.historyExpectedReward_toHistoryPolicy t π h⟩
 
 /-- One-step Bellman backup set `⋃_{a ∈ A_s} ({R_t(s, a)} ⊕ ∑_j p_t(j | s, a) U(j))`. -/
-def whiteBellmanSet (U : S → Set (Fin m → ℝ)) (t : Fin (N - 1)) (s : S) :
+@[expose] def whiteBellmanSet (U : S → Set (Fin m → ℝ)) (t : Fin (N - 1)) (s : S) :
     Set (Fin m → ℝ) :=
   {w | ∃ (a : M.availAction s) (v : S → Fin m → ℝ),
     (∀ j, v j ∈ U j) ∧ w = M.reward t s a.1 + ∑ j : S, M.transition t s a.1 j • v j}
@@ -916,7 +919,7 @@ lemma mem_whiteBellmanSet_iff {U : S → Set (Fin m → ℝ)} {t : Fin (N - 1)} 
       (∀ j, v j ∈ U j) ∧ w = M.reward t s a.1 + ∑ j : S, M.transition t s a.1 j • v j := Iff.rfl
 
 /-- Auxiliary recursive solver for White's vector Bellman equations in remaining steps `r`. -/
-def whiteSetAux : ℕ → ℕ → S → Set (Fin m → ℝ)
+@[expose] def whiteSetAux : ℕ → ℕ → S → Set (Fin m → ℝ)
   | 0, _, s => {M.terminalReward s}
   | r + 1, t, s =>
     if ht : t < N - 1 then
@@ -924,7 +927,7 @@ def whiteSetAux : ℕ → ℕ → S → Set (Fin m → ℝ)
     else {M.terminalReward s}
 
 /-- Canonical solution `U_t(s)` to White's vector Bellman equations. -/
-def whiteSet (t : Fin N) (s : S) : Set (Fin m → ℝ) :=
+@[expose] def whiteSet (t : Fin N) (s : S) : Set (Fin m → ℝ) :=
   M.whiteSetAux (N - 1 - t.val) t.val s
 
 /-- Definitional unfolding of `VectorMDP.whiteSet`. -/
@@ -932,7 +935,7 @@ lemma whiteSet_def (t : Fin N) (s : S) :
     M.whiteSet t s = M.whiteSetAux (N - 1 - t.val) t.val s := rfl
 
 /-- Pre-Pareto one-step Markovian Bellman backup set `F_t(s)`. -/
-def whitePreSet (t : Fin (N - 1)) (s : S) : Set (Fin m → ℝ) :=
+@[expose] def whitePreSet (t : Fin (N - 1)) (s : S) : Set (Fin m → ℝ) :=
   M.whiteBellmanSet (M.whiteSet (M.succEpoch t)) t s
 
 /-- Definitional unfolding of `VectorMDP.whitePreSet`. -/
@@ -968,7 +971,7 @@ lemma whiteSet_subset_whitePreSet (t : Fin (N - 1)) (s : S) :
   exact fun _ hx ↦ hx.1
 
 /-- Predicate asserting that `U` solves White's system of vector Bellman equations. -/
-def IsWhiteSolution (U : (t : Fin N) → S → Set (Fin m → ℝ)) : Prop :=
+@[expose] def IsWhiteSolution (U : (t : Fin N) → S → Set (Fin m → ℝ)) : Prop :=
   (∀ s, U M.lastEpoch s = {M.terminalReward s}) ∧
     ∀ (t : Fin (N - 1)) (s : S),
       U (M.epochCast t) s = Order.maximalElements (M.whiteBellmanSet (U (M.succEpoch t)) t s)
@@ -1017,7 +1020,7 @@ theorem IsWhiteSolution.eq_whiteSet {U : (t : Fin N) → S → Set (Fin m → �
 
 /-- Markovian backup feasibility predicate (`F_t(s) ⊆ V_t(s)` for all decision epochs `t` and
 states `s`). -/
-def HasPropertyP : Prop :=
+@[expose] def HasPropertyP : Prop :=
   ∀ (t : Fin (N - 1)) (s : S), M.whitePreSet t s ⊆ M.markovReturnSet (M.epochCast t) s
 
 /-- Definitional unfolding of `VectorMDP.HasPropertyP`. -/
@@ -1033,6 +1036,7 @@ lemma hasPropertyP_iff :
   Iff.rfl
 
 /-- History-dependent one-step Bellman backup operator `F'_t(h_t)`. -/
+@[expose]
 def historyWhiteBellmanSet {t : Fin (N - 1)} (U' : StateHistory S (t.val + 1) → Set (Fin m → ℝ))
     (h : StateHistory S t.val) : Set (Fin m → ℝ) :=
   {w | ∃ (a : M.availAction (h (Fin.last t.val))) (v : S → Fin m → ℝ),
@@ -1061,7 +1065,7 @@ lemma mem_historyWhiteBellmanSet_iff {t : Fin (N - 1)}
             ∑ j : S, M.transition t (h (Fin.last t.val)) a.1 j • v j := Iff.rfl
 
 /-- Auxiliary recursive solver for history-dependent White equations in remaining steps `r`. -/
-def historyWhiteSetAux : (r t : ℕ) → StateHistory S t → Set (Fin m → ℝ)
+@[expose] def historyWhiteSetAux : (r t : ℕ) → StateHistory S t → Set (Fin m → ℝ)
   | 0, t, h => {M.terminalReward (h (Fin.last t))}
   | r + 1, t, h =>
     if ht : t < N - 1 then
@@ -1070,7 +1074,7 @@ def historyWhiteSetAux : (r t : ℕ) → StateHistory S t → Set (Fin m → ℝ
     else {M.terminalReward (h (Fin.last t))}
 
 /-- Canonical solution `U'_t(h_t)` to the history-dependent White equations. -/
-def historyWhiteSet (t : Fin N) (h : StateHistory S t.val) : Set (Fin m → ℝ) :=
+@[expose] def historyWhiteSet (t : Fin N) (h : StateHistory S t.val) : Set (Fin m → ℝ) :=
   M.historyWhiteSetAux (N - 1 - t.val) t.val h
 
 /-- Definitional unfolding of `VectorMDP.historyWhiteSet`. -/
@@ -1078,7 +1082,7 @@ lemma historyWhiteSet_def (t : Fin N) (h : StateHistory S t.val) :
     M.historyWhiteSet t h = M.historyWhiteSetAux (N - 1 - t.val) t.val h := rfl
 
 /-- History-dependent pre-Pareto backup set `F'_t(h_t)`. -/
-def historyWhitePreSet (t : Fin (N - 1)) (h : StateHistory S t.val) : Set (Fin m → ℝ) :=
+@[expose] def historyWhitePreSet (t : Fin (N - 1)) (h : StateHistory S t.val) : Set (Fin m → ℝ) :=
   M.historyWhiteBellmanSet (M.historyWhiteSet (M.succEpoch t)) h
 
 /-- Definitional unfolding of `VectorMDP.historyWhitePreSet`. -/
@@ -1117,6 +1121,7 @@ lemma historyWhiteSet_subset_historyWhitePreSet (t : Fin (N - 1)) (h : StateHist
   exact fun _ hx ↦ hx.1
 
 /-- Predicate asserting that `U'` solves the history-dependent White equations. -/
+@[expose]
 def IsHistoryWhiteSolution (U' : (t : Fin N) → StateHistory S t.val → Set (Fin m → ℝ)) : Prop :=
   (∀ h : StateHistory S M.lastEpoch.val,
       U' M.lastEpoch h = {M.terminalReward (h (Fin.last M.lastEpoch.val))}) ∧
@@ -1175,7 +1180,7 @@ theorem IsHistoryWhiteSolution.eq_historyWhiteSet
 
 /-- History-dependent backup feasibility predicate (`F'_t(h_t) ⊆ V'_t(h_t)` for all `t` and
 `h_t`). -/
-def HasPropertyP' : Prop :=
+@[expose] def HasPropertyP' : Prop :=
   ∀ (t : Fin (N - 1)) (h : StateHistory S t.val),
     M.historyWhitePreSet t h ⊆ M.historyReturnSet (M.epochCast t) h
 
@@ -1196,4 +1201,4 @@ end WhiteEquations
 
 end VectorMDP
 
-end ProbabilityTheory
+end Papers.arxiv_2306_16937

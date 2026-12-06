@@ -53,21 +53,21 @@ Mahler's transference theorem (`ZLattice.mahler_pseudocompound_transference`).
 ## Source correspondence
 
 Corresponds to Section 2 of `arXiv:2301.01646v1` (`main.tex` lines 256–365):
-* `\label{def:pseudo_compound}` (`\eqref{eq:pseudo_compound}`): `EuclideanSpace.coordBox`,
+* Definition 3 (Eq. (6), `main.tex` lines 266–276): `EuclideanSpace.coordBox`,
   `EuclideanSpace.pseudocompoundWeights`, `EuclideanSpace.pseudocompound`
   (from `PaperLib.NumberTheory.GeometryOfNumbers.PseudocompoundTransference`).
-* `\label{t:mahler_reformulated}`: `ZLattice.mahler_pseudocompound_transference`
+* Theorem 1 (`main.tex` lines 286–294): `ZLattice.mahler_pseudocompound_transference`
   (from `PaperLib.NumberTheory.GeometryOfNumbers.PseudocompoundTransference`).
-* `\eqref{eq:lattices_arbitrary_nm}`: `primalLatticeMatrix`, `dualLatticeMatrix`,
+* Eq. (7) (`main.tex` lines 301–315): `primalLatticeMatrix`, `dualLatticeMatrix`,
   `primalLattice`, `dualLattice`, `covolume_primalLattice`,
   `covolume_dualLattice`, `dual_primalLattice_eq`.
-* `\eqref{eq:t_gamma_family_arbitrary_nm}`: `dysonPrimalBox`.
-* `\eqref{eq:s_delta_family_arbitrary_nm}`: `dysonDualBox`.
-* `\eqref{eq:omega_vs_parallelepipeds_arbitrary_nm}`:
+* Eq. (8) (`main.tex` lines 318–325): `dysonPrimalBox`.
+* Eq. (9) (`main.tex` lines 326–334): `dysonDualBox`.
+* Eq. (10) (`main.tex` lines 336–341):
   `diophantineExponent_eq_iSup_dysonPrimalBox`,
   `diophantineExponent_transpose_eq_iSup_dysonDualBox`.
-* `\eqref{eq:Q_is_P_star_arbitrary_nm}`: `dysonDualBox_eq_pseudocompound`.
-* `\eqref{eq:dyson_transference}`: `dyson_transference_transpose_le`,
+* Eq. (11) (`main.tex` lines 343–347): `dysonDualBox_eq_pseudocompound`.
+* Eq. (4) (`main.tex` lines 241–243, 354–364): `dyson_transference_transpose_le`,
   `dyson_transference`.
 
 ## Formalization Notes

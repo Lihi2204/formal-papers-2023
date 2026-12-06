@@ -22,9 +22,9 @@ public import Papers.arxiv_2304_05377.Convergence
 # Instantiated Dynamic Regret Bounds and Convergence across Ambiguity Sets
 
 This module instantiates the general online robust optimization regret theorems of
-`OnlineRegret.lean` (`Th:Regret_bound`, `Th:Regret_bound3`, `thm:regret_conv`) with the explicit
+`OnlineRegret.lean` (Theorem 3.1, Theorem 6.10, Corollary 3.2) with the explicit
 quadratic and linear path-length bounds formalized in `PathLengths.lean`, `PathLengthsL2.lean`, and
-`PathLengthsKernel.lean` (`lemma:all_path_lengths`, `thm:path_length_bounds`), yielding end-to-end
+`PathLengthsKernel.lean` (Lemma 3.3, Theorem 6.11), yielding end-to-end
 regret bounds and asymptotic convergence for all three data-driven ambiguity-set families in Aigner
 et al. (*Data-driven Distributionally Robust Optimization over Time*, `arXiv:2304.05377v1`,
 Sections 2.4 and 3.1–3.2):
@@ -48,38 +48,38 @@ Sections 2.4 and 3.1–3.2):
 
 ## Main declarations
 
-- `Papers.«arxiv-2304.05377».th_regret_bound_l2`,
-  `Papers.«arxiv-2304.05377».th_regret_bound3_l2`,
-  `Papers.«arxiv-2304.05377».thm_regret_conv_l2`,
-  `Papers.«arxiv-2304.05377».exists_thm_regret_conv_l2`
-- `Papers.«arxiv-2304.05377».th_regret_bound_kernel`,
-  `Papers.«arxiv-2304.05377».th_regret_bound3_kernel`,
-  `Papers.«arxiv-2304.05377».thm_regret_conv_kernel`,
-  `Papers.«arxiv-2304.05377».exists_thm_regret_conv_kernel`
-- `Papers.«arxiv-2304.05377».th_regret_bound_ci`,
-  `Papers.«arxiv-2304.05377».th_regret_bound3_ci`,
-  `Papers.«arxiv-2304.05377».thm_regret_conv_ci`,
-  `Papers.«arxiv-2304.05377».exists_thm_regret_conv_ci`
-- `Papers.«arxiv-2304.05377».lemma_shrinking_difference_ci_seq`,
-  `Papers.«arxiv-2304.05377».lemma_all_path_lengths_ci_seq`,
-  `Papers.«arxiv-2304.05377».thm_path_length_bounds_ci_seq`,
-  `Papers.«arxiv-2304.05377».thm_path_length_bounds_ci_seq_infinite`,
-  `Papers.«arxiv-2304.05377».th_regret_bound_ci_seq`,
-  `Papers.«arxiv-2304.05377».th_regret_bound3_ci_seq`,
-  `Papers.«arxiv-2304.05377».thm_regret_conv_ci_seq`,
-  `Papers.«arxiv-2304.05377».exists_thm_regret_conv_ci_seq`,
-  `Papers.«arxiv-2304.05377».lem_conv_of_distr_ci_seq`,
-  `Papers.«arxiv-2304.05377».thm_asymp_consis_ci_seq`,
-  `Papers.«arxiv-2304.05377».thm_asymp_consis_shift_ci_seq`,
-  `Papers.«arxiv-2304.05377».thm_soln_conv_ci_seq`,
-  `Papers.«arxiv-2304.05377».thm_soln_conv_shift_ci_seq`
+- `Papers.arxiv_2304_05377.th_regret_bound_l2`,
+  `Papers.arxiv_2304_05377.th_regret_bound3_l2`,
+  `Papers.arxiv_2304_05377.thm_regret_conv_l2`,
+  `Papers.arxiv_2304_05377.exists_thm_regret_conv_l2`
+- `Papers.arxiv_2304_05377.th_regret_bound_kernel`,
+  `Papers.arxiv_2304_05377.th_regret_bound3_kernel`,
+  `Papers.arxiv_2304_05377.thm_regret_conv_kernel`,
+  `Papers.arxiv_2304_05377.exists_thm_regret_conv_kernel`
+- `Papers.arxiv_2304_05377.th_regret_bound_ci`,
+  `Papers.arxiv_2304_05377.th_regret_bound3_ci`,
+  `Papers.arxiv_2304_05377.thm_regret_conv_ci`,
+  `Papers.arxiv_2304_05377.exists_thm_regret_conv_ci`
+- `Papers.arxiv_2304_05377.lemma_shrinking_difference_ci_seq`,
+  `Papers.arxiv_2304_05377.lemma_all_path_lengths_ci_seq`,
+  `Papers.arxiv_2304_05377.thm_path_length_bounds_ci_seq`,
+  `Papers.arxiv_2304_05377.thm_path_length_bounds_ci_seq_infinite`,
+  `Papers.arxiv_2304_05377.th_regret_bound_ci_seq`,
+  `Papers.arxiv_2304_05377.th_regret_bound3_ci_seq`,
+  `Papers.arxiv_2304_05377.thm_regret_conv_ci_seq`,
+  `Papers.arxiv_2304_05377.exists_thm_regret_conv_ci_seq`,
+  `Papers.arxiv_2304_05377.lem_conv_of_distr_ci_seq`,
+  `Papers.arxiv_2304_05377.thm_asymp_consis_ci_seq`,
+  `Papers.arxiv_2304_05377.thm_asymp_consis_shift_ci_seq`,
+  `Papers.arxiv_2304_05377.thm_soln_conv_ci_seq`,
+  `Papers.arxiv_2304_05377.thm_soln_conv_shift_ci_seq`
 
 ## Source correspondence
 
 Anchored to `data_driven_dro_v2.tex` Section 2.4,
-`dro_via_online_learning.tex` Sections 3.1–3.2 (`Th:Regret_bound`, `thm:regret_conv`,
-`lemma:all_path_lengths`), and `extension.tex` Appendices A.1–A.2 (`lem:conv_of_distr`,
-`thm:asymp_consis`, `thm:soln_conv`, `Th:Regret_bound3`, `thm:path_length_bounds`), all proved
+`dro_via_online_learning.tex` Sections 3.1–3.2 (Theorem 3.1, Corollary 3.2,
+Lemma 3.3), and `extension.tex` Appendices A.1–A.2 (Lemma 6.4,
+Theorem 2.2, Theorem 2.3, Theorem 6.10, Theorem 6.11), all proved
 under standard Lean axioms:
 
 - $\ell_2$-norm regret and convergence: `th_regret_bound_l2`, `th_regret_bound3_l2`,
@@ -174,7 +174,7 @@ theorem th_regret_bound_l2 {Ω χ S : Type*} [MeasurableSpace Ω] [Fintype S] [N
     (l2PathBound_nonneg S hδ0 hδ1 hT) hη hSeq
     (lemma_all_path_lengths_l2 Xobs hδ0 hδ1 hT)
 
-/-- Instantiated linear dynamic regret bound (`Th:Regret_bound3`) for $\ell_2$-norm ambiguity sets
+/-- Instantiated linear dynamic regret bound (Theorem 6.10) for $\ell_2$-norm ambiguity sets
 `l2AmbiguitySetSeq Xobs δ` using `l2LinearPathBound S δ T`. -/
 theorem th_regret_bound3_l2 {Ω χ S : Type*} [MeasurableSpace Ω] [Fintype S] [Nonempty S]
     [DecidableEq S] {μ : Measure Ω} [IsProbabilityMeasure μ] {f : χ → S → ℝ} {X : Set χ}
@@ -196,7 +196,7 @@ theorem th_regret_bound3_l2 {Ω χ S : Type*} [MeasurableSpace Ω] [Fintype S] [
     (l2LinearPathBound_nonneg S δ T) hη hSeq
     ((thm_path_length_bounds_l2 Xobs hδ0 hδ1 hT).trans (measureReal_mono fun _ hω ↦ hω.2))
 
-/-- Convergence of dynamic regret (`thm:regret_conv`) for $\ell_2$-norm ambiguity sets
+/-- Convergence of dynamic regret (Corollary 3.2) for $\ell_2$-norm ambiguity sets
 `l2AmbiguitySetSeq Xobs δ`. -/
 theorem thm_regret_conv_l2 {Ω χ S : Type*} [MeasurableSpace Ω] [Fintype S] [Nonempty S]
     [DecidableEq S] {μ : Measure Ω} [IsProbabilityMeasure μ] {f : χ → S → ℝ} {X : Set χ}
@@ -276,7 +276,7 @@ theorem th_regret_bound_kernel {Ω χ S : Type*} [MeasurableSpace Ω] [Fintype S
     (kernelPathBound_nonneg hC hM.minEigenvalue_pos hδ0 hδ1 hT) hη hSeq
     (lemma_all_path_lengths_kernel hM hdiag Xobs hδ0 hδ1 hT)
 
-/-- Instantiated linear dynamic regret bound (`Th:Regret_bound3`) for kernel-based ambiguity sets
+/-- Instantiated linear dynamic regret bound (Theorem 6.10) for kernel-based ambiguity sets
 `kernelAmbiguitySetSeq M C Xobs δ` using the repaired `kernelLinearPathBound`. -/
 theorem th_regret_bound3_kernel {Ω χ S : Type*} [MeasurableSpace Ω] [Fintype S] [Nonempty S]
     [DecidableEq S] {μ : Measure Ω} [IsProbabilityMeasure μ] {f : χ → S → ℝ} {X : Set χ}
@@ -302,7 +302,7 @@ theorem th_regret_bound3_kernel {Ω χ S : Type*} [MeasurableSpace Ω] [Fintype 
     ((thm_path_length_bounds_kernel hM hdiag Xobs hδ0 hδ1 hT).trans
       (measureReal_mono fun _ hω ↦ hω.2))
 
-/-- Convergence of dynamic regret (`thm:regret_conv`) for kernel-based ambiguity sets
+/-- Convergence of dynamic regret (Corollary 3.2) for kernel-based ambiguity sets
 `kernelAmbiguitySetSeq M C Xobs δ`. -/
 theorem thm_regret_conv_kernel {Ω χ S : Type*} [MeasurableSpace Ω] [Fintype S] [Nonempty S]
     [DecidableEq S] {μ : Measure Ω} [IsProbabilityMeasure μ] {f : χ → S → ℝ} {X : Set χ}
@@ -387,7 +387,7 @@ theorem th_regret_bound_ci {Ω χ S : Type*} [MeasurableSpace Ω] [Fintype S]
     (ciPathBound_nonneg S hδ0 hδ1 hT) hη hSeq
     (lemma_all_path_lengths_ci hpStar hδ0 hδ1 hT hmeas hPt)
 
-/-- Instantiated linear dynamic regret bound (`Th:Regret_bound3`) for confidence-interval ambiguity
+/-- Instantiated linear dynamic regret bound (Theorem 6.10) for confidence-interval ambiguity
 sets `ciAmbiguitySet (pHat t ω) δ t` using the repaired `ciLinearPathBound S δ T`. -/
 theorem th_regret_bound3_ci {Ω χ S : Type*} [MeasurableSpace Ω] [Fintype S]
     {μ : Measure Ω} [IsProbabilityMeasure μ] {f : χ → S → ℝ} {X : Set χ}
@@ -414,7 +414,7 @@ theorem th_regret_bound3_ci {Ω χ S : Type*} [MeasurableSpace Ω] [Fintype S]
     ((thm_path_length_bounds_ci hpStar hδ0 hδ1 hT hmeas hPt).trans
       (measureReal_mono fun _ hω ↦ hω.2))
 
-/-- Convergence of dynamic regret (`thm:regret_conv`) for confidence-interval ambiguity sets
+/-- Convergence of dynamic regret (Corollary 3.2) for confidence-interval ambiguity sets
 `ciAmbiguitySet (pHat t ω) δ t` under per-round containment guarantees `1 - deltaSeq δ t`. -/
 theorem thm_regret_conv_ci {Ω χ S : Type*} [MeasurableSpace Ω] [Fintype S]
     {μ : Measure Ω} [IsProbabilityMeasure μ] {f : χ → S → ℝ} {X : Set χ}
@@ -602,7 +602,7 @@ private lemma ci_shrinking_diff_seq_step_le {Ω S : Type*} [Fintype S] [Decidabl
       linarith
 
 /-- **Unconditional consecutive distance bound for empirical confidence-interval sets**
-`ciAmbiguitySetSeq X δ` (`\label{lemma:shrinking_difference}`): holds deterministically on every
+`ciAmbiguitySetSeq X δ` (Lemma 6.6): holds deterministically on every
 sample path `ω` without any finite-sample containment assumption. -/
 theorem lemma_shrinking_difference_ci_seq {Ω S : Type*} [MeasurableSpace Ω] [Fintype S]
     [DecidableEq S] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -638,7 +638,7 @@ theorem lemma_shrinking_difference_ci_seq {Ω S : Type*} [MeasurableSpace Ω] [F
   linarith
 
 /-- **Unconditional quadratic path-length bound for empirical confidence-interval sets**
-`ciAmbiguitySetSeq X δ` (`\label{lemma:all_path_lengths}`, item 1). -/
+`ciAmbiguitySetSeq X δ` (Lemma 3.3, item 1). -/
 theorem lemma_all_path_lengths_ci_seq {Ω S : Type*} [MeasurableSpace Ω] [Fintype S]
     [DecidableEq S] {μ : Measure Ω} [IsProbabilityMeasure μ]
     (X : ℕ → Ω → S) {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1) {T : ℕ} (hT : 1 ≤ T) :
@@ -663,7 +663,7 @@ theorem lemma_all_path_lengths_ci_seq {Ω S : Type*} [MeasurableSpace Ω] [Finty
   linarith
 
 /-- **Unconditional joint path-length bounds for empirical confidence-interval sets**
-`ciAmbiguitySetSeq X δ` (`\label{thm:path_length_bounds}`, item 1). -/
+`ciAmbiguitySetSeq X δ` (Theorem 6.11, item 1). -/
 theorem thm_path_length_bounds_ci_seq {Ω S : Type*} [MeasurableSpace Ω] [Fintype S]
     [DecidableEq S] {μ : Measure Ω} [IsProbabilityMeasure μ]
     (X : ℕ → Ω → S) {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1) {T : ℕ} (hT : 1 ≤ T) :
@@ -768,7 +768,7 @@ theorem th_regret_bound_ci_seq {Ω χ S : Type*} [MeasurableSpace Ω] [Fintype S
     (ciPathBound_nonneg S hδ0 hδ1 hT) hη hSeq
     (lemma_all_path_lengths_ci_seq Xobs hδ0 hδ1 hT)
 
-/-- Unconditional linear dynamic regret bound (`Th:Regret_bound3`) for empirical confidence-interval
+/-- Unconditional linear dynamic regret bound (Theorem 6.10) for empirical confidence-interval
 ambiguity sets `ciAmbiguitySetSeq Xobs δ` using the repaired `ciLinearPathBound S δ T`. -/
 theorem th_regret_bound3_ci_seq {Ω χ S : Type*} [MeasurableSpace Ω] [Fintype S] [Nonempty S]
     [DecidableEq S] {μ : Measure Ω} [IsProbabilityMeasure μ] {f : χ → S → ℝ} {X : Set χ}
@@ -790,7 +790,7 @@ theorem th_regret_bound3_ci_seq {Ω χ S : Type*} [MeasurableSpace Ω] [Fintype 
     (ciLinearPathBound_nonneg S δ T) hη hSeq
     ((thm_path_length_bounds_ci_seq Xobs hδ0 hδ1 hT).trans (measureReal_mono fun _ hω ↦ hω.2))
 
-/-- Unconditional convergence of dynamic regret (`thm:regret_conv`) for empirical
+/-- Unconditional convergence of dynamic regret (Corollary 3.2) for empirical
 confidence-interval ambiguity sets `ciAmbiguitySetSeq Xobs δ`. -/
 theorem thm_regret_conv_ci_seq {Ω χ S : Type*} [MeasurableSpace Ω] [Fintype S] [Nonempty S]
     [DecidableEq S] {μ : Measure Ω} [IsProbabilityMeasure μ] {f : χ → S → ℝ} {X : Set χ}
@@ -840,7 +840,7 @@ theorem exists_thm_regret_conv_ci_seq {Ω χ S : Type*} [MeasurableSpace Ω] [To
     (fun hG hf hη hSeq ↦ thm_regret_conv_ci_seq Xobs hX_ne hG hf hδ0 hδ1 hη hSeq)
 
 /-- Unconditional almost-sure convergence of `ciAmbiguitySetSeq Xobs δ` to `{pStar}` on an i.i.d.
-observation stream (`\label{lem:conv_of_distr}`), deduced without finite-sample Gaussian
+observation stream (Lemma 6.4), deduced without finite-sample Gaussian
 containment hypotheses from almost-sure empirical convergence (`lem_conv_of_distr_l2`) and
 vanishing confidence-interval width (`tendsto_ciAmbRadius_deltaSeq`). -/
 theorem lem_conv_of_distr_ci_seq {Ω S : Type*} [MeasurableSpace Ω] [Fintype S]
@@ -942,7 +942,7 @@ theorem tendsto_droOptVal_of_nonempty_of_tendsto_ambRadiusToTrue {χ S : Type*} 
     constructor <;> linarith
   exact eventually_atTop.mp hev
 
-/-- Unconditional asymptotic consistency (`\label{thm:asymp_consis}`) for empirical
+/-- Unconditional asymptotic consistency (Theorem 2.2) for empirical
 confidence-interval ambiguity sets `ciAmbiguitySetSeq Xobs δ` on an i.i.d. observation stream. -/
 theorem thm_asymp_consis_ci_seq {Ω χ S : Type*} [MeasurableSpace Ω]
     [Fintype S] [DecidableEq S] [MeasurableSpace S] [MeasurableSingletonClass S]
@@ -1038,7 +1038,7 @@ theorem isMinOn_of_mapClusterPt_of_tendsto_ambRadiusToTrue {χ S : Type*} [Topol
   rw [soOptVal_def]
   exact csInf_le hbdd_g ⟨y, hy, rfl⟩
 
-/-- Unconditional convergence of optimal solutions (`\label{thm:soln_conv}`) for empirical
+/-- Unconditional convergence of optimal solutions (Theorem 2.3) for empirical
 confidence-interval ambiguity sets `ciAmbiguitySetSeq Xobs δ` on an i.i.d. observation stream. -/
 theorem thm_soln_conv_ci_seq {Ω χ S : Type*} [MeasurableSpace Ω] [TopologicalSpace χ] [T2Space χ]
     [Fintype S] [DecidableEq S] [MeasurableSpace S] [MeasurableSingletonClass S]
@@ -1061,7 +1061,7 @@ theorem thm_soln_conv_ci_seq {Ω χ S : Type*} [MeasurableSpace Ω] [Topological
     (eventually_atTop.mpr ⟨1, fun t ht ↦ (hx_min ω t ht).1⟩)
     (eventually_atTop.mpr ⟨1, fun t ht ↦ (hx_min ω t ht).2⟩) hxStar
 
-/-- Shifted-index unconditional convergence of optimal solutions (`\label{thm:soln_conv}`) for
+/-- Shifted-index unconditional convergence of optimal solutions (Theorem 2.3) for
 `ciAmbiguitySetSeq Xobs δ` along `IsDroOverTimeSeq`. -/
 theorem thm_soln_conv_shift_ci_seq {Ω χ S : Type*} [MeasurableSpace Ω] [TopologicalSpace χ]
     [T2Space χ] [Fintype S] [DecidableEq S] [MeasurableSpace S] [MeasurableSingletonClass S]

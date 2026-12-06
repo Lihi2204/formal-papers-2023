@@ -136,6 +136,18 @@ theorem areParamInvolutionPairs_iff {v₁ v'₁ v₂ v'₂ v₃ v'₃ : Fin 2 �
     AreParamInvolutionPairs v₁ v'₁ v₂ v'₂ v₃ v'₃ ↔
       (paramInvolutionMatrix v₁ v'₁ v₂ v'₂ v₃ v'₃).det = 0 := by rfl
 
+/-- **Cyclic Determinantal Formula for `paramInvolutionMatrix`**:
+`(paramInvolutionMatrix v₁ v'₁ v₂ v'₂ v₃ v'₃).det` equals
+`-(detFinTwo v₁ v'₂ * detFinTwo v₂ v'₃ * detFinTwo v₃ v'₁ +`
+`detFinTwo v'₁ v₂ * detFinTwo v'₂ v₃ * detFinTwo v'₃ v₁)`. -/
+theorem paramInvolutionMatrix_det_eq (v₁ v'₁ v₂ v'₂ v₃ v'₃ : Fin 2 → K) :
+    (paramInvolutionMatrix v₁ v'₁ v₂ v'₂ v₃ v'₃).det =
+      -(detFinTwo v₁ v'₂ * detFinTwo v₂ v'₃ * detFinTwo v₃ v'₁ +
+        detFinTwo v'₁ v₂ * detFinTwo v'₂ v₃ * detFinTwo v'₃ v₁) := by
+  rw [paramInvolutionMatrix_def, det_fin_three]
+  simp only [detFinTwo_def, Matrix.of_apply, Matrix.cons_val]
+  ring
+
 /-- **Fundamental Algebraic Identity for Projective Line Involutions**:
 The cross-multiplied difference between `cr(v₁, v₂, v₃, v'₃)` and `cr(v'₁, v'₂, v'₃, v₃)` factors
 as `detFinTwo v₃ v'₃ * (paramInvolutionMatrix v₁ v'₁ v₂ v'₂ v₃ v'₃).det`. -/
@@ -148,28 +160,27 @@ theorem detFinTwo_crossRatio_involution_factor (v₁ v'₁ v₂ v'₂ v₃ v'₃
   ring
 
 /-- Three pairs of points `(P₁, P'₁), (P₂, P'₂), (P₃, P'₃) : Fin 3 → K` form **pencil involution
-pairs** from a center `O : Fin 3 → K` if the pencil of lines from `O` satisfies the cross-ratio
-involution identity `cr_O(P₁, P₂, P₃, P'₃) = cr_O(P'₁, P'₂, P'₃, P₃)` in cross-multiplied form. -/
+pairs** from a center `O : Fin 3 → K` if the pencil of lines from `O` satisfies the symmetric
+determinantal involution identity
+`det[O, P₁, P'₂] * det[O, P₂, P'₃] * det[O, P₃, P'₁] =`
+`det[O, P'₁, P₂] * det[O, P'₂, P₃] * det[O, P₁, P'₃]`.
+Unlike the cross-multiplied cross-ratio equation, this vanishes if and only if
+`(paramInvolutionMatrix).det = 0` in any transversal basis of the pencil at `O`, so it does not
+degenerate when `P₃ = P'₃` (or `P₁ = P'₁`, `P₂ = P'₂`). -/
 def ArePencilInvolutionPairs (O P₁ P'₁ P₂ P'₂ P₃ P'₃ : Fin 3 → K) : Prop :=
-  Matrix.det ![O, P₁, P₃] * Matrix.det ![O, P₂, P'₃] *
-    (Matrix.det ![O, P'₁, P₃] * Matrix.det ![O, P'₂, P'₃]) =
-  Matrix.det ![O, P₁, P'₃] * Matrix.det ![O, P₂, P₃] *
-    (Matrix.det ![O, P'₁, P'₃] * Matrix.det ![O, P'₂, P₃])
+  Matrix.det ![O, P₁, P'₂] * Matrix.det ![O, P₂, P'₃] * Matrix.det ![O, P₃, P'₁] =
+    Matrix.det ![O, P'₁, P₂] * Matrix.det ![O, P'₂, P₃] * Matrix.det ![O, P₁, P'₃]
 
 theorem arePencilInvolutionPairs_def (O P₁ P'₁ P₂ P'₂ P₃ P'₃ : Fin 3 → K) :
     ArePencilInvolutionPairs O P₁ P'₁ P₂ P'₂ P₃ P'₃ =
-      (Matrix.det ![O, P₁, P₃] * Matrix.det ![O, P₂, P'₃] *
-        (Matrix.det ![O, P'₁, P₃] * Matrix.det ![O, P'₂, P'₃]) =
-      Matrix.det ![O, P₁, P'₃] * Matrix.det ![O, P₂, P₃] *
-        (Matrix.det ![O, P'₁, P'₃] * Matrix.det ![O, P'₂, P₃])) := by rfl
+      (Matrix.det ![O, P₁, P'₂] * Matrix.det ![O, P₂, P'₃] * Matrix.det ![O, P₃, P'₁] =
+        Matrix.det ![O, P'₁, P₂] * Matrix.det ![O, P'₂, P₃] * Matrix.det ![O, P₁, P'₃]) := by rfl
 
 @[simp, grind =]
 theorem arePencilInvolutionPairs_iff {O P₁ P'₁ P₂ P'₂ P₃ P'₃ : Fin 3 → K} :
     ArePencilInvolutionPairs O P₁ P'₁ P₂ P'₂ P₃ P'₃ ↔
-      Matrix.det ![O, P₁, P₃] * Matrix.det ![O, P₂, P'₃] *
-        (Matrix.det ![O, P'₁, P₃] * Matrix.det ![O, P'₂, P'₃]) =
-      Matrix.det ![O, P₁, P'₃] * Matrix.det ![O, P₂, P₃] *
-        (Matrix.det ![O, P'₁, P'₃] * Matrix.det ![O, P'₂, P₃]) := by rfl
+      Matrix.det ![O, P₁, P'₂] * Matrix.det ![O, P₂, P'₃] * Matrix.det ![O, P₃, P'₁] =
+        Matrix.det ![O, P'₁, P₂] * Matrix.det ![O, P'₂, P₃] * Matrix.det ![O, P₁, P'₃] := by rfl
 
 /-- `ArePencilInvolutionPairs` is invariant under arbitrary scalar rescaling of all seven points. -/
 theorem arePencilInvolutionPairs_smul {O P₁ P'₁ P₂ P'₂ P₃ P'₃ : Fin 3 → K}
@@ -179,7 +190,7 @@ theorem arePencilInvolutionPairs_smul {O P₁ P'₁ P₂ P'₂ P₃ P'₃ : Fin 
       (c₃ • P₃) (c'₃ • P'₃) := by
   rw [arePencilInvolutionPairs_iff] at h ⊢
   simp only [det_smul_row3]
-  linear_combination (cO ^ 4 * c₁ * c'₁ * c₂ * c'₂ * c₃ ^ 2 * c'₃ ^ 2) * h
+  linear_combination (cO ^ 3 * c₁ * c'₁ * c₂ * c'₂ * c₃ * c'₃) * h
 
 /-- Plücker syzygy changing the center `O` to `O'` for two points `P, Q` on a line `l`:
 `(l ⬝ᵥ O) * det[O', P, Q] = (l ⬝ᵥ O') * det[O, P, Q]`. -/
@@ -215,41 +226,31 @@ theorem desargues_involution_universal_identity (A' B' C' D l : Fin 3 → K) :
   set dAB := Matrix.det ![D, A', B']
   set dBC := Matrix.det ![D, B', C']
   set dCA := Matrix.det ![D, C', A']
-  have hUW : Matrix.det ![D, (B' ⨯₃ C') ⨯₃ l, (A' ⨯₃ B') ⨯₃ l] =
-      -lB * (lA * dBC + lB * dCA + lC * dAB) := by
-    simp only [lA, lB, lC, dAB, dBC, dCA, cross_cross_line, det_row3,
+  have hUY : Matrix.det ![D, (B' ⨯₃ C') ⨯₃ l, (D ⨯₃ B') ⨯₃ l] = -lB * lD * dBC := by
+    simp only [lB, lD, dBC, cross_cross_line, det_row3,
       Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
     ring
   have hVZ : Matrix.det ![D, (A' ⨯₃ C') ⨯₃ l, (D ⨯₃ C') ⨯₃ l] = lC * lD * dCA := by
     simp only [lC, lD, dCA, cross_cross_line, det_row3,
       Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
     ring
-  have hXW : Matrix.det ![D, (D ⨯₃ A') ⨯₃ l, (A' ⨯₃ B') ⨯₃ l] = lD * lA * dAB := by
+  have hWX : Matrix.det ![D, (A' ⨯₃ B') ⨯₃ l, (D ⨯₃ A') ⨯₃ l] = -lA * lD * dAB := by
     simp only [lA, lD, dAB, cross_cross_line, det_row3,
       Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
     ring
-  have hYZ : Matrix.det ![D, (D ⨯₃ B') ⨯₃ l, (D ⨯₃ C') ⨯₃ l] = lD ^ 2 * dBC := by
-    simp only [lD, dBC, cross_cross_line, det_row3,
+  have hXV : Matrix.det ![D, (D ⨯₃ A') ⨯₃ l, (A' ⨯₃ C') ⨯₃ l] = -lA * lD * dCA := by
+    simp only [lA, lD, dCA, cross_cross_line, det_row3,
+      Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
+    ring
+  have hYW : Matrix.det ![D, (D ⨯₃ B') ⨯₃ l, (A' ⨯₃ B') ⨯₃ l] = lB * lD * dAB := by
+    simp only [lB, lD, dAB, cross_cross_line, det_row3,
       Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
     ring
   have hUZ : Matrix.det ![D, (B' ⨯₃ C') ⨯₃ l, (D ⨯₃ C') ⨯₃ l] = -lC * lD * dBC := by
     simp only [lC, lD, dBC, cross_cross_line, det_row3,
       Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
     ring
-  have hVW : Matrix.det ![D, (A' ⨯₃ C') ⨯₃ l, (A' ⨯₃ B') ⨯₃ l] =
-      -lA * (lA * dBC + lB * dCA + lC * dAB) := by
-    simp only [lA, lB, lC, dAB, dBC, dCA, cross_cross_line, det_row3,
-      Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
-    ring
-  have hXZ : Matrix.det ![D, (D ⨯₃ A') ⨯₃ l, (D ⨯₃ C') ⨯₃ l] = -lD ^ 2 * dCA := by
-    simp only [lD, dCA, cross_cross_line, det_row3,
-      Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
-    ring
-  have hYW : Matrix.det ![D, (D ⨯₃ B') ⨯₃ l, (A' ⨯₃ B') ⨯₃ l] = lD * lB * dAB := by
-    simp only [lB, lD, dAB, cross_cross_line, det_row3,
-      Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
-    ring
-  rw [hUW, hVZ, hXW, hYZ, hUZ, hVW, hXZ, hYW]
+  rw [hUY, hVZ, hWX, hXV, hYW, hUZ]
   ring
 
 /-- Three points on the standard Veronese conic `(s^2, s t, t^2)` have determinant equal to the
@@ -278,8 +279,8 @@ theorem det_cross_veronese_chords (v₁ v'₁ v₂ v'₂ v₃ v'₃ : Fin 2 → 
   simp only [veronese_def, detFinTwo_def, cross_apply, Matrix.of_apply, Matrix.cons_val]
   ring
 
-/-- On the Veronese conic, the pencil involution cross-ratio difference from `O = veronese(v₀)`
-factors in terms of `det(paramInvolutionMatrix)`. -/
+/-- On the Veronese conic, the pencil involution difference from `O = veronese(v₀)`
+factors directly in terms of `det(paramInvolutionMatrix)` without any `detFinTwo v₃ v'₃` factor. -/
 theorem pencilInvolution_diff_veronese (v₀ v₁ v'₁ v₂ v'₂ v₃ v'₃ : Fin 2 → K) :
     let O := veronese (v₀ 0) (v₀ 1)
     let U := veronese (v₁ 0) (v₁ 1)
@@ -288,19 +289,14 @@ theorem pencilInvolution_diff_veronese (v₀ v₁ v'₁ v₂ v'₂ v₃ v'₃ : 
     let Y := veronese (v'₂ 0) (v'₂ 1)
     let W := veronese (v₃ 0) (v₃ 1)
     let Z := veronese (v'₃ 0) (v'₃ 1)
-    Matrix.det ![O, U, W] * Matrix.det ![O, V, Z] *
-      (Matrix.det ![O, X, W] * Matrix.det ![O, Y, Z]) -
-    Matrix.det ![O, U, Z] * Matrix.det ![O, V, W] *
-      (Matrix.det ![O, X, Z] * Matrix.det ![O, Y, W]) =
-    (detFinTwo v₀ v₁ * detFinTwo v₀ v'₁ * detFinTwo v₀ v₂ * detFinTwo v₀ v'₂ *
-      detFinTwo v₀ v₃ ^ 2 * detFinTwo v₀ v'₃ ^ 2) *
-      (detFinTwo v₃ v'₃ * (paramInvolutionMatrix v₁ v'₁ v₂ v'₂ v₃ v'₃).det) := by
+    Matrix.det ![O, U, Y] * Matrix.det ![O, V, Z] * Matrix.det ![O, W, X] -
+      Matrix.det ![O, X, V] * Matrix.det ![O, Y, W] * Matrix.det ![O, U, Z] =
+    -(detFinTwo v₀ v₁ * detFinTwo v₀ v'₁ * detFinTwo v₀ v₂ * detFinTwo v₀ v'₂ *
+      detFinTwo v₀ v₃ * detFinTwo v₀ v'₃) *
+      (paramInvolutionMatrix v₁ v'₁ v₂ v'₂ v₃ v'₃).det := by
   dsimp only
-  simp only [det_veronese_three]
-  linear_combination
-    (detFinTwo v₀ v₁ * detFinTwo v₀ v'₁ * detFinTwo v₀ v₂ * detFinTwo v₀ v'₂ *
-      detFinTwo v₀ v₃ ^ 2 * detFinTwo v₀ v'₃ ^ 2) *
-      detFinTwo_crossRatio_involution_factor v₁ v'₁ v₂ v'₂ v₃ v'₃
+  simp only [det_veronese_three, paramInvolutionMatrix_det_eq, detFinTwo_def]
+  ring
 
 end CommRingIdentities
 
@@ -398,6 +394,49 @@ theorem areParamInvolutionPairs_iff_crossRatio_eq
   · intro hcr
     exact (mul_eq_zero.mp (by linear_combination hcr - hfac)).resolve_left h₃
 
+/-- In any transversal basis `(Q, R)` of the pencil at `O` (`Matrix.det ![O, Q, R] ≠ 0`),
+`ArePencilInvolutionPairs O P₁ P'₁ P₂ P'₂ P₃ P'₃` is equivalent to `AreParamInvolutionPairs`
+of the projected coordinates `v(P) = ![Matrix.det ![O, P, R], Matrix.det ![O, Q, P]]`, with no
+degeneracy when `P₃ = P'₃`. -/
+theorem arePencilInvolutionPairs_iff_areParamInvolutionPairs
+    {O Q R P₁ P'₁ P₂ P'₂ P₃ P'₃ : Fin 3 → K} (hOQR : Matrix.det ![O, Q, R] ≠ 0) :
+    ArePencilInvolutionPairs O P₁ P'₁ P₂ P'₂ P₃ P'₃ ↔
+      AreParamInvolutionPairs
+        ![Matrix.det ![O, P₁, R], Matrix.det ![O, Q, P₁]]
+        ![Matrix.det ![O, P'₁, R], Matrix.det ![O, Q, P'₁]]
+        ![Matrix.det ![O, P₂, R], Matrix.det ![O, Q, P₂]]
+        ![Matrix.det ![O, P'₂, R], Matrix.det ![O, Q, P'₂]]
+        ![Matrix.det ![O, P₃, R], Matrix.det ![O, Q, P₃]]
+        ![Matrix.det ![O, P'₃, R], Matrix.det ![O, Q, P'₃]] := by
+  have hdet2 : ∀ A B : Fin 3 → K,
+      detFinTwo ![Matrix.det ![O, A, R], Matrix.det ![O, Q, A]]
+        ![Matrix.det ![O, B, R], Matrix.det ![O, Q, B]] =
+        Matrix.det ![O, Q, R] * Matrix.det ![O, A, B] := by
+    intro A B
+    simp only [detFinTwo_def, det_row3, Matrix.cons_val]
+    ring
+  rw [arePencilInvolutionPairs_iff, areParamInvolutionPairs_iff, paramInvolutionMatrix_det_eq,
+    hdet2, hdet2, hdet2, hdet2, hdet2, hdet2, ← sub_eq_zero]
+  have hrel :
+      -(Matrix.det ![O, Q, R] * Matrix.det ![O, P₁, P'₂] *
+          (Matrix.det ![O, Q, R] * Matrix.det ![O, P₂, P'₃]) *
+          (Matrix.det ![O, Q, R] * Matrix.det ![O, P₃, P'₁]) +
+        Matrix.det ![O, Q, R] * Matrix.det ![O, P'₁, P₂] *
+          (Matrix.det ![O, Q, R] * Matrix.det ![O, P'₂, P₃]) *
+          (Matrix.det ![O, Q, R] * Matrix.det ![O, P'₃, P₁])) =
+      -(Matrix.det ![O, Q, R]) ^ 3 *
+        (Matrix.det ![O, P₁, P'₂] * Matrix.det ![O, P₂, P'₃] * Matrix.det ![O, P₃, P'₁] -
+          Matrix.det ![O, P'₁, P₂] * Matrix.det ![O, P'₂, P₃] * Matrix.det ![O, P₁, P'₃]) := by
+    have hswap : Matrix.det ![O, P'₃, P₁] = -Matrix.det ![O, P₁, P'₃] := by
+      rw [det_row3, det_row3]; ring
+    rw [hswap]; ring
+  rw [hrel]
+  constructor
+  · intro h
+    rw [h, mul_zero]
+  · intro h
+    exact (mul_eq_zero.mp h).resolve_left (neg_ne_zero.mpr (pow_ne_zero 3 hOQR))
+
 /-- For six points on a line `l`, `ArePencilInvolutionPairs O` is independent of the choice of
 center `O ∉ l` (`dotProduct l O ≠ 0`). -/
 theorem arePencilInvolutionPairs_iff_of_mem_line {l O O' P₁ P'₁ P₂ P'₂ P₃ P'₃ : Fin 3 → K}
@@ -407,45 +446,37 @@ theorem arePencilInvolutionPairs_iff_of_mem_line {l O O' P₁ P'₁ P₂ P'₂ P
     (h₃ : dotProduct l P₃ = 0) (h'₃ : dotProduct l P'₃ = 0) :
     ArePencilInvolutionPairs O P₁ P'₁ P₂ P'₂ P₃ P'₃ ↔
       ArePencilInvolutionPairs O' P₁ P'₁ P₂ P'₂ P₃ P'₃ := by
-  have h13 := dotProduct_mul_det_eq_of_mem_line (O := O) (O' := O') h₁ h₃
+  have h12' := dotProduct_mul_det_eq_of_mem_line (O := O) (O' := O') h₁ h'₂
   have h23' := dotProduct_mul_det_eq_of_mem_line (O := O) (O' := O') h₂ h'₃
-  have h1'3 := dotProduct_mul_det_eq_of_mem_line (O := O) (O' := O') h'₁ h₃
-  have h2'3' := dotProduct_mul_det_eq_of_mem_line (O := O) (O' := O') h'₂ h'₃
-  have h13' := dotProduct_mul_det_eq_of_mem_line (O := O) (O' := O') h₁ h'₃
-  have h23 := dotProduct_mul_det_eq_of_mem_line (O := O) (O' := O') h₂ h₃
-  have h1'3' := dotProduct_mul_det_eq_of_mem_line (O := O) (O' := O') h'₁ h'₃
+  have h31' := dotProduct_mul_det_eq_of_mem_line (O := O) (O' := O') h₃ h'₁
+  have h1'2 := dotProduct_mul_det_eq_of_mem_line (O := O) (O' := O') h'₁ h₂
   have h2'3 := dotProduct_mul_det_eq_of_mem_line (O := O) (O' := O') h'₂ h₃
+  have h13' := dotProduct_mul_det_eq_of_mem_line (O := O) (O' := O') h₁ h'₃
   rw [arePencilInvolutionPairs_iff, arePencilInvolutionPairs_iff]
   have hrel :
-      (dotProduct l O) ^ 4 *
-        (Matrix.det ![O', P₁, P₃] * Matrix.det ![O', P₂, P'₃] *
-          (Matrix.det ![O', P'₁, P₃] * Matrix.det ![O', P'₂, P'₃]) -
-        Matrix.det ![O', P₁, P'₃] * Matrix.det ![O', P₂, P₃] *
-          (Matrix.det ![O', P'₁, P'₃] * Matrix.det ![O', P'₂, P₃])) =
-      (dotProduct l O') ^ 4 *
-        (Matrix.det ![O, P₁, P₃] * Matrix.det ![O, P₂, P'₃] *
-          (Matrix.det ![O, P'₁, P₃] * Matrix.det ![O, P'₂, P'₃]) -
-        Matrix.det ![O, P₁, P'₃] * Matrix.det ![O, P₂, P₃] *
-          (Matrix.det ![O, P'₁, P'₃] * Matrix.det ![O, P'₂, P₃])) := by
-    calc (dotProduct l O) ^ 4 * _
-        = (dotProduct l O * Matrix.det ![O', P₁, P₃]) *
+      (dotProduct l O) ^ 3 *
+        (Matrix.det ![O', P₁, P'₂] * Matrix.det ![O', P₂, P'₃] * Matrix.det ![O', P₃, P'₁] -
+          Matrix.det ![O', P'₁, P₂] * Matrix.det ![O', P'₂, P₃] * Matrix.det ![O', P₁, P'₃]) =
+      (dotProduct l O') ^ 3 *
+        (Matrix.det ![O, P₁, P'₂] * Matrix.det ![O, P₂, P'₃] * Matrix.det ![O, P₃, P'₁] -
+          Matrix.det ![O, P'₁, P₂] * Matrix.det ![O, P'₂, P₃] * Matrix.det ![O, P₁, P'₃]) := by
+    calc (dotProduct l O) ^ 3 * _
+        = (dotProduct l O * Matrix.det ![O', P₁, P'₂]) *
             (dotProduct l O * Matrix.det ![O', P₂, P'₃]) *
-            ((dotProduct l O * Matrix.det ![O', P'₁, P₃]) *
-              (dotProduct l O * Matrix.det ![O', P'₂, P'₃])) -
-          (dotProduct l O * Matrix.det ![O', P₁, P'₃]) *
-            (dotProduct l O * Matrix.det ![O', P₂, P₃]) *
-            ((dotProduct l O * Matrix.det ![O', P'₁, P'₃]) *
-              (dotProduct l O * Matrix.det ![O', P'₂, P₃])) := by ring
+            (dotProduct l O * Matrix.det ![O', P₃, P'₁]) -
+          (dotProduct l O * Matrix.det ![O', P'₁, P₂]) *
+            (dotProduct l O * Matrix.det ![O', P'₂, P₃]) *
+            (dotProduct l O * Matrix.det ![O', P₁, P'₃]) := by ring
       _ = _ := by
-          rw [h13, h23', h1'3, h2'3', h13', h23, h1'3', h2'3]
+          rw [h12', h23', h31', h1'2, h2'3, h13']
           ring
   constructor
   · intro h
     rw [← sub_eq_zero] at h ⊢
-    exact (mul_eq_zero.mp (by rw [hrel, h, mul_zero])).resolve_left (pow_ne_zero 4 hO)
+    exact (mul_eq_zero.mp (by rw [hrel, h, mul_zero])).resolve_left (pow_ne_zero 3 hO)
   · intro h'
     rw [← sub_eq_zero] at h' ⊢
-    exact (mul_eq_zero.mp (by rw [← hrel, h', mul_zero])).resolve_left (pow_ne_zero 4 hO')
+    exact (mul_eq_zero.mp (by rw [← hrel, h', mul_zero])).resolve_left (pow_ne_zero 3 hO')
 
 /-- **Fact (A) — Desargues' Involution Theorem** (`hagge_en.tex`, Section 1, line 80):
 If the three pairs of opposite sides `(B'C', DA')`, `(A'C', DB')`, `(A'B', DC')` of a quadrangle
@@ -566,56 +597,50 @@ theorem concurrent_chords_of_conic_involution (h2 : (2 : K) ≠ 0)
     hO_eq, hU_eq, hX_eq, hV_eq, hY_eq, hW_eq, hZ_eq] at hinv
   simp only [det_smul_row3, det_mulVec_rows] at hinv
   have hscale :
-      c₀ * c₁ * c₃ * (P.det *
-        Matrix.det ![veronese (v₀ 0) (v₀ 1), veronese (v₁ 0) (v₁ 1), veronese (v₃ 0) (v₃ 1)]) *
+      c₀ * c₁ * c'₂ * (P.det *
+        Matrix.det ![veronese (v₀ 0) (v₀ 1), veronese (v₁ 0) (v₁ 1), veronese (v'₂ 0) (v'₂ 1)]) *
       (c₀ * c₂ * c'₃ * (P.det *
         Matrix.det ![veronese (v₀ 0) (v₀ 1), veronese (v₂ 0) (v₂ 1), veronese (v'₃ 0) (v'₃ 1)])) *
-      (c₀ * c'₁ * c₃ * (P.det *
-        Matrix.det ![veronese (v₀ 0) (v₀ 1), veronese (v'₁ 0) (v'₁ 1), veronese (v₃ 0) (v₃ 1)]) *
-      (c₀ * c'₂ * c'₃ * (P.det *
-        Matrix.det ![veronese (v₀ 0) (v₀ 1), veronese (v'₂ 0) (v'₂ 1),
-          veronese (v'₃ 0) (v'₃ 1)]))) -
-      c₀ * c₁ * c'₃ * (P.det *
-        Matrix.det ![veronese (v₀ 0) (v₀ 1), veronese (v₁ 0) (v₁ 1), veronese (v'₃ 0) (v'₃ 1)]) *
-      (c₀ * c₂ * c₃ * (P.det *
-        Matrix.det ![veronese (v₀ 0) (v₀ 1), veronese (v₂ 0) (v₂ 1), veronese (v₃ 0) (v₃ 1)])) *
-      (c₀ * c'₁ * c'₃ * (P.det *
-        Matrix.det ![veronese (v₀ 0) (v₀ 1), veronese (v'₁ 0) (v'₁ 1),
-          veronese (v'₃ 0) (v'₃ 1)]) *
+      (c₀ * c₃ * c'₁ * (P.det *
+        Matrix.det ![veronese (v₀ 0) (v₀ 1), veronese (v₃ 0) (v₃ 1), veronese (v'₁ 0) (v'₁ 1)])) -
+      c₀ * c'₁ * c₂ * (P.det *
+        Matrix.det ![veronese (v₀ 0) (v₀ 1), veronese (v'₁ 0) (v'₁ 1), veronese (v₂ 0) (v₂ 1)]) *
       (c₀ * c'₂ * c₃ * (P.det *
-        Matrix.det ![veronese (v₀ 0) (v₀ 1), veronese (v'₂ 0) (v'₂ 1),
-          veronese (v₃ 0) (v₃ 1)]))) =
-      (c₀ ^ 4 * c₁ * c'₁ * c₂ * c'₂ * c₃ ^ 2 * c'₃ ^ 2 * P.det ^ 4) *
+        Matrix.det ![veronese (v₀ 0) (v₀ 1), veronese (v'₂ 0) (v'₂ 1), veronese (v₃ 0) (v₃ 1)])) *
+      (c₀ * c₁ * c'₃ * (P.det *
+        Matrix.det ![veronese (v₀ 0) (v₀ 1), veronese (v₁ 0) (v₁ 1), veronese (v'₃ 0) (v'₃ 1)])) =
+      -(c₀ ^ 3 * c₁ * c'₁ * c₂ * c'₂ * c₃ * c'₃ * P.det ^ 3) *
         (detFinTwo v₀ v₁ * detFinTwo v₀ v'₁ * detFinTwo v₀ v₂ * detFinTwo v₀ v'₂ *
-          detFinTwo v₀ v₃ ^ 2 * detFinTwo v₀ v'₃ ^ 2) *
-        (detFinTwo v₃ v'₃ * (paramInvolutionMatrix v₁ v'₁ v₂ v'₂ v₃ v'₃).det) := by
+          detFinTwo v₀ v₃ * detFinTwo v₀ v'₃) *
+        (paramInvolutionMatrix v₁ v'₁ v₂ v'₂ v₃ v'₃).det := by
     linear_combination
-      (c₀ ^ 4 * c₁ * c'₁ * c₂ * c'₂ * c₃ ^ 2 * c'₃ ^ 2 * P.det ^ 4) *
+      (c₀ ^ 3 * c₁ * c'₁ * c₂ * c'₂ * c₃ * c'₃ * P.det ^ 3) *
         pencilInvolution_diff_veronese v₀ v₁ v'₁ v₂ v'₂ v₃ v'₃
   rw [hscale] at hinv
-  have hcoef1 : c₀ ^ 4 * c₁ * c'₁ * c₂ * c'₂ * c₃ ^ 2 * c'₃ ^ 2 * P.det ^ 4 ≠ 0 :=
-    mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero
-      (pow_ne_zero 4 hc₀) hc₁) hc'₁) hc₂) hc'₂) (pow_ne_zero 2 hc₃)) (pow_ne_zero 2 hc'₃))
-      (pow_ne_zero 4 hPdet)
+  have hcoef1 : -(c₀ ^ 3 * c₁ * c'₁ * c₂ * c'₂ * c₃ * c'₃ * P.det ^ 3) ≠ 0 :=
+    neg_ne_zero.mpr (mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero
+      (mul_ne_zero (mul_ne_zero (pow_ne_zero 3 hc₀) hc₁) hc'₁) hc₂) hc'₂) hc₃) hc'₃)
+      (pow_ne_zero 3 hPdet))
   have hcoef2 : detFinTwo v₀ v₁ * detFinTwo v₀ v'₁ * detFinTwo v₀ v₂ * detFinTwo v₀ v'₂ *
-      detFinTwo v₀ v₃ ^ 2 * detFinTwo v₀ v'₃ ^ 2 ≠ 0 :=
+      detFinTwo v₀ v₃ * detFinTwo v₀ v'₃ ≠ 0 :=
     mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero
-      h01 h01') h02) h02') (pow_ne_zero 2 h03)) (pow_ne_zero 2 h03')
-  have hcore : detFinTwo v₃ v'₃ * (paramInvolutionMatrix v₁ v'₁ v₂ v'₂ v₃ v'₃).det = 0 :=
+      h01 h01') h02) h02') h03) h03'
+  have hcore : (paramInvolutionMatrix v₁ v'₁ v₂ v'₂ v₃ v'₃).det = 0 :=
     (mul_eq_zero.mp hinv).resolve_left (mul_ne_zero hcoef1 hcoef2)
   rw [areConcurrent_iff, hU_eq, hX_eq, hV_eq, hY_eq, hW_eq, hZ_eq]
   simp only [map_smul, LinearMap.smul_apply, smul_smul, crossProduct_mulVec]
   rw [det_smul_row3, det_mulVec_rows, det_cross_veronese_chords]
   linear_combination
     (c₁ * c'₁ * (c₂ * c'₂) * (c₃ * c'₃) * P.adjugateᵀ.det *
-      detFinTwo v₁ v'₁ * detFinTwo v₂ v'₂) * hcore
+      detFinTwo v₁ v'₁ * detFinTwo v₂ v'₂ * detFinTwo v₃ v'₃) * hcore
 
 /-- **Fact (B) — Frégier's Conic Involution Theorem (Equivalence Form)** (`hagge_en.tex`,
 Section 1, line 82):
 For six points `U, V, W, X, Y, Z` on a nondegenerate symmetric conic `M` over a field `K` with
-`(2 : K) ≠ 0` such that `U ≠ X` and `V ≠ Y` (`U ⨯₃ X ≠ 0`, `V ⨯₃ Y ≠ 0`) and a base point
-`O` on `M` distinct from `U, V, W, X, Y, Z`, the three lines `UX`, `VY`, `WZ` are concurrent if
-and only if `(U, X)`, `(V, Y)`, `(W, Z)` are pairs of an involution on `M`. -/
+`(2 : K) ≠ 0` such that `U ≠ X`, `V ≠ Y`, and `W ≠ Z`
+(`U ⨯₃ X ≠ 0`, `V ⨯₃ Y ≠ 0`, `W ⨯₃ Z ≠ 0`) and a base point `O` on `M` distinct from
+`U, V, W, X, Y, Z`, the three lines `UX`, `VY`, `WZ` are concurrent if and only if
+`(U, X)`, `(V, Y)`, `(W, Z)` are pairs of an involution on `M`. -/
 theorem fregier_conic_involution_iff (h2 : (2 : K) ≠ 0)
     {M : Matrix (Fin 3) (Fin 3) K} (hMsym : M.IsSymm) (hMdet : M.det ≠ 0)
     {O U V W X Y Z : Fin 3 → K}
@@ -623,7 +648,7 @@ theorem fregier_conic_involution_iff (h2 : (2 : K) ≠ 0)
     (hX : IsOnConic M X) (hY : IsOnConic M Y) (hZ : IsOnConic M Z)
     (hUO : U ⨯₃ O ≠ 0) (hVO : V ⨯₃ O ≠ 0) (hWO : W ⨯₃ O ≠ 0)
     (hXO : X ⨯₃ O ≠ 0) (hYO : Y ⨯₃ O ≠ 0) (hZO : Z ⨯₃ O ≠ 0)
-    (hUX : U ⨯₃ X ≠ 0) (hVY : V ⨯₃ Y ≠ 0) :
+    (hUX : U ⨯₃ X ≠ 0) (hVY : V ⨯₃ Y ≠ 0) (hWZ : W ⨯₃ Z ≠ 0) :
     AreConcurrent (U ⨯₃ X) (V ⨯₃ Y) (W ⨯₃ Z) ↔
       ArePencilInvolutionPairs O U X V Y W Z := by
   refine ⟨fun hconc ↦ ?_,
@@ -668,8 +693,7 @@ theorem fregier_conic_involution_iff (h2 : (2 : K) ≠ 0)
     exact ⟨hcA, hcB, (veronese_crossProduct_ne_zero_iff hvA hvB).mp hver_ne⟩
   obtain ⟨hc₁, hc'₁, h11'⟩ := hpair_ne hU_eq hX_eq hUX
   obtain ⟨hc₂, hc'₂, h22'⟩ := hpair_ne hV_eq hY_eq hVY
-  obtain ⟨hc₃, _, _⟩ := hpair_ne hW_eq hO_eq hWO
-  obtain ⟨hc'₃, _, _⟩ := hpair_ne hZ_eq hO_eq hZO
+  obtain ⟨hc₃, hc'₃, h33'⟩ := hpair_ne hW_eq hZ_eq hWZ
   have hadj_det : P.adjugateᵀ.det ≠ 0 := by
     rw [Matrix.det_transpose, det_adjugate]
     simp only [Fintype.card_fin, Nat.add_one_sub_one]
@@ -679,25 +703,25 @@ theorem fregier_conic_involution_iff (h2 : (2 : K) ≠ 0)
   rw [det_smul_row3, det_mulVec_rows, det_cross_veronese_chords] at hconc
   have hcoef :
       c₁ * c'₁ * (c₂ * c'₂) * (c₃ * c'₃) * (P.adjugateᵀ.det *
-        (detFinTwo v₁ v'₁ * detFinTwo v₂ v'₂)) ≠ 0 :=
+        (detFinTwo v₁ v'₁ * detFinTwo v₂ v'₂ * detFinTwo v₃ v'₃)) ≠ 0 :=
     mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero hc₁ hc'₁) (mul_ne_zero hc₂ hc'₂))
-      (mul_ne_zero hc₃ hc'₃)) (mul_ne_zero hadj_det (mul_ne_zero h11' h22'))
-  have hcore : detFinTwo v₃ v'₃ * (paramInvolutionMatrix v₁ v'₁ v₂ v'₂ v₃ v'₃).det = 0 := by
+      (mul_ne_zero hc₃ hc'₃)) (mul_ne_zero hadj_det (mul_ne_zero (mul_ne_zero h11' h22') h33'))
+  have hcore : (paramInvolutionMatrix v₁ v'₁ v₂ v'₂ v₃ v'₃).det = 0 := by
     have hmul :
         (c₁ * c'₁ * (c₂ * c'₂) * (c₃ * c'₃) * (P.adjugateᵀ.det *
-          (detFinTwo v₁ v'₁ * detFinTwo v₂ v'₂))) *
-        (detFinTwo v₃ v'₃ * (paramInvolutionMatrix v₁ v'₁ v₂ v'₂ v₃ v'₃).det) = 0 := by
+          (detFinTwo v₁ v'₁ * detFinTwo v₂ v'₂ * detFinTwo v₃ v'₃))) *
+        (paramInvolutionMatrix v₁ v'₁ v₂ v'₂ v₃ v'₃).det = 0 := by
       linear_combination hconc
     exact (mul_eq_zero.mp hmul).resolve_left hcoef
   rw [arePencilInvolutionPairs_iff, ← sub_eq_zero,
     hO_eq, hU_eq, hX_eq, hV_eq, hY_eq, hW_eq, hZ_eq]
   simp only [det_smul_row3, det_mulVec_rows]
   linear_combination
-    (c₀ ^ 4 * c₁ * c'₁ * c₂ * c'₂ * c₃ ^ 2 * c'₃ ^ 2 * P.det ^ 4) *
-      pencilInvolution_diff_veronese v₀ v₁ v'₁ v₂ v'₂ v₃ v'₃ +
-    (c₀ ^ 4 * c₁ * c'₁ * c₂ * c'₂ * c₃ ^ 2 * c'₃ ^ 2 * P.det ^ 4 *
+    (c₀ ^ 3 * c₁ * c'₁ * c₂ * c'₂ * c₃ * c'₃ * P.det ^ 3) *
+      pencilInvolution_diff_veronese v₀ v₁ v'₁ v₂ v'₂ v₃ v'₃ -
+    (c₀ ^ 3 * c₁ * c'₁ * c₂ * c'₂ * c₃ * c'₃ * P.det ^ 3 *
       (detFinTwo v₀ v₁ * detFinTwo v₀ v'₁ * detFinTwo v₀ v₂ * detFinTwo v₀ v'₂ *
-        detFinTwo v₀ v₃ ^ 2 * detFinTwo v₀ v'₃ ^ 2)) * hcore
+        detFinTwo v₀ v₃ * detFinTwo v₀ v'₃)) * hcore
 
 end FieldProjectiveInvolution
 
@@ -750,6 +774,21 @@ theorem fregier_conic_involution_witness_rat :
   · rw [arePencilInvolutionPairs_iff]
     simp [det_row3, veronese_def]
     norm_num
+
+/-- Non-degeneracy check for `ArePencilInvolutionPairs` when `P₃ = P'₃`:
+for the involution `(1, 1) ↔ (1, -1)` and `(2, 1) ↔ (-2, 1)` on the Veronese conic, the point
+`veronese 1 2` is not a fixed point, so `ArePencilInvolutionPairs` evaluates to `False`. -/
+example :
+    let U : Fin 3 → ℚ := veronese 1 1
+    let X : Fin 3 → ℚ := veronese 1 (-1)
+    let V : Fin 3 → ℚ := veronese 2 1
+    let Y : Fin 3 → ℚ := veronese (-2) 1
+    let W : Fin 3 → ℚ := veronese 1 2
+    ¬ ArePencilInvolutionPairs (veronese (0 : ℚ) 1) U X V Y W W := by
+  dsimp only
+  rw [arePencilInvolutionPairs_iff]
+  simp [det_row3, veronese_def]
+  norm_num
 
 end RationalWitnesses
 

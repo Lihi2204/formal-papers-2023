@@ -1,15 +1,5 @@
 module
 
-/- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Hui Ouyang, "Alternating Subgradient
-   Methods for Convex-Concave Saddle-Point Problems", arXiv:2305.15653,
-   https://arxiv.org/abs/2305.15653. Original paper copyright (c) 2023 the author(s), licensed
-   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-   statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
--/
-
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Hui Ouyang,
@@ -48,7 +38,8 @@ of Hui Ouyang, *Alternating Subgradient Methods for Convex-Concave Saddle-Point 
   `Papers.arxiv_2305_15653.exists_lassoLiteralDual_not_saddlePoint`,
   `Papers.arxiv_2305_15653.lassoSplit_strong_duality`,
   `Papers.arxiv_2305_15653.isSaddlePointOn_lassoSplitLagrangian`,
-  `Papers.arxiv_2305_15653.minimax_lassoSplitLagrangian`.
+  `Papers.arxiv_2305_15653.minimax_lassoSplitLagrangian`,
+  `Papers.arxiv_2305_15653.exists_nontrivial_lassoSplit_primal_dual_optimal`.
 - **Subgradient oracle and explicit alternating step**:
   `Papers.arxiv_2305_15653.coordSign`,
   `Papers.arxiv_2305_15653.mem_hilbertSubdiff_l1Norm_coordSign`,
@@ -86,7 +77,7 @@ Anchored to `ccspp_subgradient.tex` (`arXiv:2305.15653v1`):
   `isSaddlePointOn_lassoSplitLagrangian`, `minimax_lassoSplitLagrangian`).
 -/
 
-@[expose] public section
+public section
 
 open Set BigOperators Optimization
 open scoped InnerProductSpace Matrix
@@ -104,10 +95,11 @@ private lemma biSup_univ_eq' {α β : Type*} [CompleteLattice β] (g : α → β
 section LassoSplitExample
 
 /-- The $\ell_1$-norm `l1Norm x = ∑ i : Fin n, |x i|` on `EuclideanSpace ℝ (Fin n)`. -/
+@[nolint defsWithUnderscore]
 def l1Norm {n : ℕ} (x : EuclideanSpace ℝ (Fin n)) : ℝ := ∑ i : Fin n, |x i|
 
 /-- Definitional unfolding of `l1Norm`. -/
-theorem l1Norm_def {n : ℕ} (x : EuclideanSpace ℝ (Fin n)) : l1Norm x = ∑ i : Fin n, |x i| := rfl
+theorem l1Norm_def {n : ℕ} (x : EuclideanSpace ℝ (Fin n)) : l1Norm x = ∑ i : Fin n, |x i| := by rfl
 
 @[simp] theorem l1Norm_zero (n : ℕ) : l1Norm (0 : EuclideanSpace ℝ (Fin n)) = 0 := by
   simp [l1Norm_def]
@@ -144,6 +136,7 @@ private lemma l1Norm_single_one {n : ℕ} (j : Fin n) :
   · intro hj; exact absurd (Finset.mem_univ j) hj
 
 /-- Lagrangian of `min {(1 / 2) * ‖u‖ ^ 2 + γ * l1Norm x : u = A x - b}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def lassoSplitLagrangian {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (γ : ℝ)
     (xu : WithLp 2 (EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m)))
@@ -156,7 +149,7 @@ theorem lassoSplitLagrangian_def {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (γ : ℝ) :
     lassoSplitLagrangian A b γ = fun xu y ↦
       (1 / 2) * ‖xu.snd‖ ^ 2 + γ * l1Norm xu.fst +
-        ⟪y, WithLp.toLp 2 (A *ᵥ xu.fst.ofLp) - b - xu.snd⟫_ℝ := rfl
+        ⟪y, WithLp.toLp 2 (A *ᵥ xu.fst.ofLp) - b - xu.snd⟫_ℝ := by rfl
 
 @[simp, grind =] theorem lassoSplitLagrangian_apply {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (γ : ℝ)
@@ -164,7 +157,7 @@ theorem lassoSplitLagrangian_def {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (y : EuclideanSpace ℝ (Fin m)) :
     lassoSplitLagrangian A b γ xu y =
       (1 / 2) * ‖xu.snd‖ ^ 2 + γ * l1Norm xu.fst +
-        ⟪y, WithLp.toLp 2 (A *ᵥ xu.fst.ofLp) - b - xu.snd⟫_ℝ := rfl
+        ⟪y, WithLp.toLp 2 (A *ᵥ xu.fst.ofLp) - b - xu.snd⟫_ℝ := by rfl
 
 private lemma euclidean_inner_mulVec_eq_transpose {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (x : EuclideanSpace ℝ (Fin n)) (y : EuclideanSpace ℝ (Fin m)) :
@@ -229,19 +222,21 @@ theorem concaveOn_lassoSplitLagrangian_right {m n : ℕ} (A : Matrix (Fin m) (Fi
   rw [ht']; linarith
 
 /-- Dual feasible set `{y : EuclideanSpace ℝ (Fin m) | ∀ j : Fin n, |(Aᵀ *ᵥ y.ofLp) j| ≤ γ}`. -/
+@[nolint defsWithUnderscore]
 def lassoDualFeasibleSet {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (γ : ℝ) :
     Set (EuclideanSpace ℝ (Fin m)) := {y | ∀ j : Fin n, |(Aᵀ *ᵥ y.ofLp) j| ≤ γ}
 
 /-- Definitional unfolding of `lassoDualFeasibleSet`. -/
 theorem lassoDualFeasibleSet_def {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (γ : ℝ) :
-    lassoDualFeasibleSet A γ = {y | ∀ j : Fin n, |(Aᵀ *ᵥ y.ofLp) j| ≤ γ} := rfl
+    lassoDualFeasibleSet A γ = {y | ∀ j : Fin n, |(Aᵀ *ᵥ y.ofLp) j| ≤ γ} := by rfl
 
-@[simp, grind =] theorem mem_lassoDualFeasibleSet_iff {m n : ℕ} {A : Matrix (Fin m) (Fin n) ℝ}
+@[grind =] theorem mem_lassoDualFeasibleSet_iff {m n : ℕ} {A : Matrix (Fin m) (Fin n) ℝ}
     {γ : ℝ} {y : EuclideanSpace ℝ (Fin m)} :
-    y ∈ lassoDualFeasibleSet A γ ↔ ∀ j : Fin n, |(Aᵀ *ᵥ y.ofLp) j| ≤ γ := Iff.rfl
+    y ∈ lassoDualFeasibleSet A γ ↔ ∀ j : Fin n, |(Aᵀ *ᵥ y.ofLp) j| ≤ γ := by exact Iff.rfl
 
 /-- Classical membership decidability for `lassoDualFeasibleSet`. -/
-noncomputable instance instDecidablePredMemLassoDualFeasibleSet {m n : ℕ}
+@[nolint defsWithUnderscore]
+noncomputable local instance instDecidablePredMemLassoDualFeasibleSet {m n : ℕ}
     (A : Matrix (Fin m) (Fin n) ℝ) (γ : ℝ) : DecidablePred (· ∈ lassoDualFeasibleSet A γ) :=
   Classical.decPred _
 
@@ -369,6 +364,7 @@ theorem iInf_lassoSplitLagrangian {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     linarith
 
 /-- Primal optimality for `min {(1 / 2) * ‖u‖ ^ 2 + γ * l1Norm x : u = A x - b}`. -/
+@[nolint defsWithUnderscore]
 def IsLassoSplitPrimalOptimal {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (γ : ℝ) (xStar : EuclideanSpace ℝ (Fin n))
     (uStar : EuclideanSpace ℝ (Fin m)) : Prop :=
@@ -382,17 +378,19 @@ theorem isLassoSplitPrimalOptimal_def {m n : ℕ} (A : Matrix (Fin m) (Fin n) �
     (uStar : EuclideanSpace ℝ (Fin m)) :
     IsLassoSplitPrimalOptimal A b γ xStar uStar =
       (uStar = WithLp.toLp 2 (A *ᵥ xStar.ofLp) - b ∧ ∀ x u, u = WithLp.toLp 2 (A *ᵥ x.ofLp) - b →
-        (1 / 2) * ‖uStar‖ ^ 2 + γ * l1Norm xStar ≤ (1 / 2) * ‖u‖ ^ 2 + γ * l1Norm x) := rfl
+        (1 / 2) * ‖uStar‖ ^ 2 + γ * l1Norm xStar ≤ (1 / 2) * ‖u‖ ^ 2 + γ * l1Norm x) := by rfl
 
-@[simp, grind =] theorem isLassoSplitPrimalOptimal_iff {m n : ℕ} {A : Matrix (Fin m) (Fin n) ℝ}
+@[grind =] theorem isLassoSplitPrimalOptimal_iff {m n : ℕ} {A : Matrix (Fin m) (Fin n) ℝ}
     {b : EuclideanSpace ℝ (Fin m)} {γ : ℝ} {xStar : EuclideanSpace ℝ (Fin n)}
     {uStar : EuclideanSpace ℝ (Fin m)} :
     IsLassoSplitPrimalOptimal A b γ xStar uStar ↔
       uStar = WithLp.toLp 2 (A *ᵥ xStar.ofLp) - b ∧ ∀ x u, u = WithLp.toLp 2 (A *ᵥ x.ofLp) - b →
-        (1 / 2) * ‖uStar‖ ^ 2 + γ * l1Norm xStar ≤ (1 / 2) * ‖u‖ ^ 2 + γ * l1Norm x := Iff.rfl
+        (1 / 2) * ‖uStar‖ ^ 2 + γ * l1Norm xStar ≤ (1 / 2) * ‖u‖ ^ 2 + γ * l1Norm x := by
+  exact Iff.rfl
 
 /-- Repaired dual optimality (`(D₃')`):
 `max {-⟪b, y⟫_ℝ - (1 / 2) * ‖y‖ ^ 2 : y ∈ lassoDualFeasibleSet A γ}`. -/
+@[nolint defsWithUnderscore]
 def IsLassoDualOptimal {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (γ : ℝ) (yStar : EuclideanSpace ℝ (Fin m)) : Prop :=
   yStar ∈ lassoDualFeasibleSet A γ ∧ ∀ y ∈ lassoDualFeasibleSet A γ,
@@ -403,15 +401,16 @@ theorem isLassoDualOptimal_def {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (γ : ℝ) (yStar : EuclideanSpace ℝ (Fin m)) :
     IsLassoDualOptimal A b γ yStar =
       (yStar ∈ lassoDualFeasibleSet A γ ∧ ∀ y ∈ lassoDualFeasibleSet A γ,
-        -⟪b, y⟫_ℝ - (1 / 2) * ‖y‖ ^ 2 ≤ -⟪b, yStar⟫_ℝ - (1 / 2) * ‖yStar‖ ^ 2) := rfl
+        -⟪b, y⟫_ℝ - (1 / 2) * ‖y‖ ^ 2 ≤ -⟪b, yStar⟫_ℝ - (1 / 2) * ‖yStar‖ ^ 2) := by rfl
 
-@[simp, grind =] theorem isLassoDualOptimal_iff {m n : ℕ} {A : Matrix (Fin m) (Fin n) ℝ}
+@[grind =] theorem isLassoDualOptimal_iff {m n : ℕ} {A : Matrix (Fin m) (Fin n) ℝ}
     {b : EuclideanSpace ℝ (Fin m)} {γ : ℝ} {yStar : EuclideanSpace ℝ (Fin m)} :
     IsLassoDualOptimal A b γ yStar ↔
       yStar ∈ lassoDualFeasibleSet A γ ∧ ∀ y ∈ lassoDualFeasibleSet A γ,
-        -⟪b, y⟫_ℝ - (1 / 2) * ‖y‖ ^ 2 ≤ -⟪b, yStar⟫_ℝ - (1 / 2) * ‖yStar‖ ^ 2 := Iff.rfl
+        -⟪b, y⟫_ℝ - (1 / 2) * ‖y‖ ^ 2 ≤ -⟪b, yStar⟫_ℝ - (1 / 2) * ‖yStar‖ ^ 2 := by exact Iff.rfl
 
 /-- Literal dual optimality (`(D₃)` as printed with `+ (1 / 2) * ‖y‖ ^ 2`). -/
+@[nolint defsWithUnderscore]
 def IsLassoLiteralDualOptimal {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (γ : ℝ) (yStar : EuclideanSpace ℝ (Fin m)) : Prop :=
   yStar ∈ lassoDualFeasibleSet A γ ∧ ∀ y ∈ lassoDualFeasibleSet A γ,
@@ -422,13 +421,13 @@ theorem isLassoLiteralDualOptimal_def {m n : ℕ} (A : Matrix (Fin m) (Fin n) �
     (b : EuclideanSpace ℝ (Fin m)) (γ : ℝ) (yStar : EuclideanSpace ℝ (Fin m)) :
     IsLassoLiteralDualOptimal A b γ yStar =
       (yStar ∈ lassoDualFeasibleSet A γ ∧ ∀ y ∈ lassoDualFeasibleSet A γ,
-        -⟪b, y⟫_ℝ + (1 / 2) * ‖y‖ ^ 2 ≤ -⟪b, yStar⟫_ℝ + (1 / 2) * ‖yStar‖ ^ 2) := rfl
+        -⟪b, y⟫_ℝ + (1 / 2) * ‖y‖ ^ 2 ≤ -⟪b, yStar⟫_ℝ + (1 / 2) * ‖yStar‖ ^ 2) := by rfl
 
-@[simp, grind =] theorem isLassoLiteralDualOptimal_iff {m n : ℕ} {A : Matrix (Fin m) (Fin n) ℝ}
+@[grind =] theorem isLassoLiteralDualOptimal_iff {m n : ℕ} {A : Matrix (Fin m) (Fin n) ℝ}
     {b : EuclideanSpace ℝ (Fin m)} {γ : ℝ} {yStar : EuclideanSpace ℝ (Fin m)} :
     IsLassoLiteralDualOptimal A b γ yStar ↔
       yStar ∈ lassoDualFeasibleSet A γ ∧ ∀ y ∈ lassoDualFeasibleSet A γ,
-        -⟪b, y⟫_ℝ + (1 / 2) * ‖y‖ ^ 2 ≤ -⟪b, yStar⟫_ℝ + (1 / 2) * ‖yStar‖ ^ 2 := Iff.rfl
+        -⟪b, y⟫_ℝ + (1 / 2) * ‖y‖ ^ 2 ≤ -⟪b, yStar⟫_ℝ + (1 / 2) * ‖yStar‖ ^ 2 := by exact Iff.rfl
 
 /-- **Counterexample to the literal `+ (1 / 2) * ‖y‖ ^ 2` dual objective**: on `m = 1, n = 1` with
 `A = 1`, `b = 0`, `γ = 1 > 0`, `xStar = 0`, `uStar = 0`, and `yStar = 1`, both
@@ -612,6 +611,71 @@ theorem minimax_lassoSplitLagrangian {m n : ℕ} {A : Matrix (Fin m) (Fin n) ℝ
   simp only [biInf_univ_eq', biSup_univ_eq'] at hmaximin hminimax
   exact ⟨hmaximin, hminimax⟩
 
+/-- **Non-vacuity witness for repaired Example 2.2(iii)**: on `m = 2, n = 2` with `A = 1`,
+`b = (2, -2)`, `γ = 1 > 0`, `xStar = (1, -1)`, `uStar = (-1, 1)`, and `yStar = (-1, 1)`,
+both `IsLassoSplitPrimalOptimal` and the repaired `IsLassoDualOptimal` hold jointly on nonzero
+vectors. -/
+theorem exists_nontrivial_lassoSplit_primal_dual_optimal :
+    ∃ (A : Matrix (Fin 2) (Fin 2) ℝ) (b : EuclideanSpace ℝ (Fin 2)) (γ : ℝ)
+      (xStar : EuclideanSpace ℝ (Fin 2)) (uStar yStar : EuclideanSpace ℝ (Fin 2)),
+      0 < γ ∧ A ≠ 0 ∧ b ≠ 0 ∧ xStar ≠ 0 ∧ uStar ≠ 0 ∧ yStar ≠ 0 ∧
+      IsLassoSplitPrimalOptimal A b γ xStar uStar ∧
+      IsLassoDualOptimal A b γ yStar := by
+  let A : Matrix (Fin 2) (Fin 2) ℝ := 1
+  let b : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![2, -2]
+  let xStar : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![1, -1]
+  let uStar : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![-1, 1]
+  let yStar : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![-1, 1]
+  have hb0 : b ≠ 0 := by
+    intro h; have := congrArg (fun v : EuclideanSpace ℝ (Fin 2) ↦ v 0) h; norm_num [b] at this
+  have hx0 : xStar ≠ 0 := by
+    intro h; have := congrArg (fun v : EuclideanSpace ℝ (Fin 2) ↦ v 0) h; norm_num [xStar] at this
+  have hu0 : uStar ≠ 0 := by
+    intro h; have := congrArg (fun v : EuclideanSpace ℝ (Fin 2) ↦ v 0) h; norm_num [uStar] at this
+  have hy0 : yStar ≠ 0 := by
+    intro h; have := congrArg (fun v : EuclideanSpace ℝ (Fin 2) ↦ v 0) h; norm_num [yStar] at this
+  refine ⟨A, b, 1, xStar, uStar, yStar, zero_lt_one, one_ne_zero, hb0, hx0, hu0, hy0, ?_, ?_⟩
+  · refine ⟨by ext i; fin_cases i <;> norm_num [A, b, xStar, uStar], fun x u hu ↦ ?_⟩
+    have hu_eq : ∀ i : Fin 2, u i = x i - b i := fun i ↦ by
+      have := congrArg (fun v : EuclideanSpace ℝ (Fin 2) ↦ v i) hu
+      simpa [A] using this
+    have hu0_sq : ‖uStar‖ ^ 2 = 2 := by
+      rw [← real_inner_self_eq_norm_sq, PiLp.inner_apply]
+      simp [Fin.sum_univ_two, uStar]; norm_num
+    have hl1_xStar : l1Norm xStar = 2 := by
+      simp [l1Norm_def, Fin.sum_univ_two, xStar]; norm_num
+    have hu_sq : ‖u‖ ^ 2 = (x 0 - 2) ^ 2 + (x 1 + 2) ^ 2 := by
+      rw [← real_inner_self_eq_norm_sq, PiLp.inner_apply, Fin.sum_univ_two]
+      have h0 := hu_eq 0; have h1 := hu_eq 1
+      simp only [b, Matrix.cons_val_zero, Matrix.cons_val_one] at h0 h1
+      change u 0 * u 0 + u 1 * u 1 = (x 0 - 2) ^ 2 + (x 1 + 2) ^ 2
+      rw [h0, h1]
+      ring
+    have hl1_x : l1Norm x = |x 0| + |x 1| := by simp [l1Norm_def, Fin.sum_univ_two]
+    have h0_ge := le_abs_self (x 0)
+    have h1_ge := neg_le_abs (x 1)
+    rw [hu0_sq, hl1_xStar, hu_sq, hl1_x]
+    nlinarith [sq_nonneg (x 0 - 1), sq_nonneg (x 1 + 1)]
+  · refine ⟨fun j ↦ by fin_cases j <;> norm_num [A, yStar], fun y hy ↦ ?_⟩
+    have hy0_abs : |y 0| ≤ 1 := by simpa [A] using hy 0
+    have hy1_abs : |y 1| ≤ 1 := by simpa [A] using hy 1
+    have hy0_le : -1 ≤ y 0 := (abs_le.mp hy0_abs).1
+    have hy1_le : y 1 ≤ 1 := (abs_le.mp hy1_abs).2
+    have hby : ⟪b, y⟫_ℝ = 2 * y 0 - 2 * y 1 := by
+      rw [PiLp.inner_apply, Fin.sum_univ_two]
+      simp [b]; ring
+    have hy_sq : ‖y‖ ^ 2 = y 0 ^ 2 + y 1 ^ 2 := by
+      rw [← real_inner_self_eq_norm_sq, PiLp.inner_apply, Fin.sum_univ_two]
+      simp [sq]
+    have hbyStar : ⟪b, yStar⟫_ℝ = -4 := by
+      rw [PiLp.inner_apply, Fin.sum_univ_two]
+      simp [b, yStar]; norm_num
+    have hyStar_sq : ‖yStar‖ ^ 2 = 2 := by
+      rw [← real_inner_self_eq_norm_sq, PiLp.inner_apply, Fin.sum_univ_two]
+      simp [yStar]; norm_num
+    rw [hby, hy_sq, hbyStar, hyStar_sq]
+    nlinarith [sq_nonneg (y 0 + 1), sq_nonneg (y 1 - 1)]
+
 end LassoSplitExample
 
 /-! ### 2. Subgradient oracle and explicit alternating step (Example 3.1) -/
@@ -620,12 +684,13 @@ section LassoSplitSubgradient
 
 /-- Coordinatewise sign vector `coordSign x ∈ EuclideanSpace ℝ (Fin n)` taking values `1`, `0`, or
 `-1` according to the sign of `x i`. -/
+@[nolint defsWithUnderscore]
 noncomputable def coordSign {n : ℕ} (x : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 fun i ↦ if 0 < x i then (1 : ℝ) else if x i = 0 then 0 else -1
 
 /-- Definitional unfolding of `coordSign`. -/
 theorem coordSign_def {n : ℕ} (x : EuclideanSpace ℝ (Fin n)) :
-    coordSign x = WithLp.toLp 2 fun i ↦ if 0 < x i then (1 : ℝ) else if x i = 0 then 0 else -1 :=
+    coordSign x = WithLp.toLp 2 fun i ↦ if 0 < x i then (1 : ℝ) else if x i = 0 then 0 else -1 := by
   rfl
 
 @[simp] theorem coordSign_apply_pos {n : ℕ} {x : EuclideanSpace ℝ (Fin n)} {i : Fin n}
@@ -659,6 +724,7 @@ theorem mem_hilbertSubdiff_l1Norm_coordSign {n : ℕ} (x : EuclideanSpace ℝ (F
     linarith [le_abs_self (z i)]
 
 /-- `x`-component subgradient `Aᵀ y + γ • coordSign x` of `lassoSplitLagrangian`. -/
+@[nolint defsWithUnderscore]
 noncomputable def lassoSplitSubgradX {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (γ : ℝ)
     (x : EuclideanSpace ℝ (Fin n)) (y : EuclideanSpace ℝ (Fin m)) : EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 (Aᵀ *ᵥ y.ofLp) + γ • coordSign x
@@ -666,17 +732,19 @@ noncomputable def lassoSplitSubgradX {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ
 /-- Definitional unfolding of `lassoSplitSubgradX`. -/
 theorem lassoSplitSubgradX_def {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (γ : ℝ)
     (x : EuclideanSpace ℝ (Fin n)) (y : EuclideanSpace ℝ (Fin m)) :
-    lassoSplitSubgradX A γ x y = WithLp.toLp 2 (Aᵀ *ᵥ y.ofLp) + γ • coordSign x := rfl
+    lassoSplitSubgradX A γ x y = WithLp.toLp 2 (Aᵀ *ᵥ y.ofLp) + γ • coordSign x := by rfl
 
 /-- `u`-component gradient `-y + u` of `lassoSplitLagrangian`. -/
+@[nolint defsWithUnderscore]
 def lassoSplitSubgradU {m : ℕ} (u y : EuclideanSpace ℝ (Fin m)) : EuclideanSpace ℝ (Fin m) :=
   -y + u
 
 /-- Definitional unfolding of `lassoSplitSubgradU`. -/
 theorem lassoSplitSubgradU_def {m : ℕ} (u y : EuclideanSpace ℝ (Fin m)) :
-    lassoSplitSubgradU u y = -y + u := rfl
+    lassoSplitSubgradU u y = -y + u := by rfl
 
 /-- `y`-component gradient `-A x + u + b` of `-lassoSplitLagrangian`. -/
+@[nolint defsWithUnderscore]
 noncomputable def lassoSplitSubgradY {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (x : EuclideanSpace ℝ (Fin n))
     (u : EuclideanSpace ℝ (Fin m)) : EuclideanSpace ℝ (Fin m) :=
@@ -686,7 +754,7 @@ noncomputable def lassoSplitSubgradY {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ
 theorem lassoSplitSubgradY_def {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (x : EuclideanSpace ℝ (Fin n))
     (u : EuclideanSpace ℝ (Fin m)) :
-    lassoSplitSubgradY A b x u = -WithLp.toLp 2 (A *ᵥ x.ofLp) + u + b := rfl
+    lassoSplitSubgradY A b x u = -WithLp.toLp 2 (A *ᵥ x.ofLp) + u + b := by rfl
 
 /-- For `0 ≤ γ`, `(lassoSplitSubgradX A γ x y, lassoSplitSubgradU u y)` and
 `lassoSplitSubgradY A b x u` belong to the saddle subdifferential of `lassoSplitLagrangian A b γ`

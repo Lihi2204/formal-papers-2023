@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tomoyuki Yamakami, "Power of Counting by
-   Nonuniform Families of Polynomial-Size Finite Automata", arXiv:2310.18965,
+   Nonuniform Families of Polynomial-Size Finite Automata", arXiv:2310.18965v1,
    https://arxiv.org/abs/2310.18965, DOI: https://doi.org/10.1016/j.ic.2025.105372. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -24,7 +24,7 @@ import PaperLib.Computability.CommunicationComplexity.UniqueDisjointness
 /-!
 # Theorem 4.4 (`co-1U ⊈ 1N`) and Consequence `1D ≠ 1N`
 
-This module formalizes **Theorem 4.4 (`\label{separate-co-oneu}`, line 933)** via the
+This module formalizes **Theorem 4.4 (`counting-nfa-2023-web-posting-ver01.tex:933`)** via the
 unique-intersection promise family `L_UI` over `Fin 3` (`0`, `1`, `#`) and the Kaibel–Weltge
 rectangle covering lower bound from
 `PaperLib.Computability.CommunicationComplexity.UniqueDisjointness`. It also records the
@@ -646,7 +646,7 @@ private lemma exists_poly_lt_three_div_two_pow (p : Polynomial ℕ) :
   obtain ⟨n, hn⟩ := hgrow d C
   exact ⟨n, lt_of_le_of_lt (Nat.mul_le_mul_right _ (hCd n)) hn⟩
 
-/-- **Theorem 4.4 (`\label{separate-co-oneu}`, line 933)**: `co-1U ⊈ 1N`. -/
+/-- **Theorem 4.4 (`counting-nfa-2023-web-posting-ver01.tex:933`)**: `co-1U ⊈ 1N`. -/
 theorem theorem_4_4_separate_co_oneu :
     ∃ (Sym : Type) (_ : Fintype Sym) (_ : Nonempty Sym),
       ¬ (coClass (Class1U Sym) ⊆ Class1N Sym) := by

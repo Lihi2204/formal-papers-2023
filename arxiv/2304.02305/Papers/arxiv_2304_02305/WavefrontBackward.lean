@@ -42,11 +42,11 @@ negative derivative wherever `D(φ(ξ)) ≠ 0`, is strictly decreasing on `ℝ`,
 
 ## Source correspondence
 
-Formalizes the monotonicity remark and backward reduction from Section 3 (`\label{s:tools}`) of
-`BCM5-arxiv-april2023.tex` (`arXiv:2304.02305`):
-- Remark `\ref{r:phi-dec}`: `IsWavefront.mem_Ioo`, `IsWavefront.deriv_neg_of_D_ne_zero`,
+Formalizes the monotonicity remark and backward reduction from Section 3 of
+`BCM5-arxiv-april2023.tex` (`arXiv:2304.02305v1`):
+- Remark 3.2: `IsWavefront.mem_Ioo`, `IsWavefront.deriv_neg_of_D_ne_zero`,
   `IsWavefront.strictAnti`.
-- Theorem `\ref{t:solvability}` (backward direction): `IsWavefront.exists_isSingularBVP`.
+- Theorem 3.1 (backward direction): `IsWavefront.exists_isSingularBVP`.
 
 ## Formalization notes
 

@@ -12,7 +12,7 @@
 
 ## Overview & Scope
 
-This directory contains a complete Lean 4 formalization of `main.tex` (`arXiv:2306.17677v1`, Sections 1–4 and Appendices A–B; Section 5 is summary prose) proved entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero external axiomatized theorems.
+This directory contains a complete Lean 4 formalization of `main.tex` (`arXiv:2306.17677v1`, Sections II–V and Appendices A–B; Section I is introduction and Section VI is conclusion prose) proved entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero external axiomatized theorems.
 
 All operators (Dunkl operators $\nabla_i$, exchange matrices $S_{ij}$, creation/annihilation operators $a_i^\pm$, symplectic generators $E_{ij}, F_{ij}^\pm$, angular momentum $L_{ij}$, conformal generators $K_\pm, K_3$ and rotated $K'_\pm, K'_3$, Liouville integrals $I_n$ and descendants $I_{n,l}$) are modeled faithfully in the associative algebra `Module.End K (SmoothMap (configOpens N) K)` (aliased as `SmoothConfigFun N K` / `ConfigOp N K`) of smooth functions on the real $A_{N-1}$ hyperplane complement
 $$U_N = \{ x : \mathrm{Fin}\,N \to \mathbb{R} \mid \mathrm{Function.Injective}\,x \},$$
@@ -27,13 +27,13 @@ Fifteen localized typographical, sign, coefficient, or index-range discrepancies
 | [`ConfigSpace.lean`](Papers/arxiv_2306_17677/ConfigSpace.lean) | Preliminaries | Hyperplane complement $U_N$, `SmoothMap (configOpens N) K`, $\partial_i$, $x_i$, $(x_i-x_j)^{-1}$, $s_{ij}$, `polyToSmooth` |
 | [`ConfigFunctions.lean`](Papers/arxiv_2306_17677/ConfigFunctions.lean) | Preliminaries | $r^2$, $r\partial_r$, $\partial^2$, Gaussian $e^{-r^2/2}$, Vandermonde weight $\phi$, $r^a$, $P(r^2)$ compositions |
 | [`FormalAdjoint.lean`](Papers/arxiv_2306_17677/FormalAdjoint.lean) | Hermitian conjugation | Formal $L^2(U_N, dx)$ adjoints on $C_c^\infty(U_N, \mathbb{C})$ via divergence/swap invariance |
-| [`DunklAlgebra.lean`](Papers/arxiv_2306_17677/DunklAlgebra.lean) | Section 1 (L221–442) | $\nabla_i$, $S_{ij}$, $S$, $H$, $a_i^\pm$, $A^\pm$, Fock eigenstates $\|0\rangle$, $\|{\bf n}\rangle$, $\|{\bf k}\rangle_{\mathrm{sym}}$, L435 repair |
-| [`SymplecticAlgebra.lean`](Papers/arxiv_2306_17677/SymplecticAlgebra.lean) | Sections 2.1–2.3 (L476–710) | $E_{ij}, F_{ij}^\pm, L_{ij}, I_{ij}, H_\Omega$, $u(N)$ Casimir, crossing relation, all $[F,F^+]$ / $[F,E]$ / $[F,L]$ identities |
-| [`ConformalSubalgebra.lean`](Papers/arxiv_2306_17677/ConformalSubalgebra.lean) | Section 2.4 (L712–809) | $sl(2,\mathbb{R}) \cong so(1,2)$ basis $K_\pm, K_3, K_1, K_2$, `IsSl2Triple`, $K^2 \leftrightarrow H_\Omega$, mixed Weyl–conformal brackets |
-| [`DeformedHarmonics.lean`](Papers/arxiv_2306_17677/DeformedHarmonics.lean) | Section 3.1 & App. B (L821–936, L1656–1760) | Free $H_0$, shifted $\nabla'_i$ and $H'_0$, deformed Leibniz rule, $r^{2(1-E_0)}$ harmonicity, $h_{\bf n}$, $h_{\bf k}^{\mathrm{sym}}$, Eq. (55) |
-| [`Wavefunctions.lean`](Papers/arxiv_2306_17677/Wavefunctions.lean) | Sections 3.2–3.3 (L937–1234) | $H_\Omega(\phi h_{\bf n})$, radial similarity Eq. (59), $\Psi_{{\bf n},k}$, $\Psi^{\mathrm{sym}}_{\bf k}$, Laguerre recurrences, conformal ladders |
+| [`DunklAlgebra.lean`](Papers/arxiv_2306_17677/DunklAlgebra.lean) | Section II (L221–442) | $\nabla_i$, $S_{ij}$, $S$, $H$, $a_i^\pm$, $A^\pm$, Fock eigenstates $\|0\rangle$, $\|{\bf n}\rangle$, $\|{\bf k}\rangle_{\mathrm{sym}}$, L435 repair |
+| [`SymplecticAlgebra.lean`](Papers/arxiv_2306_17677/SymplecticAlgebra.lean) | Sections III.A–III.C (L476–710) | $E_{ij}, F_{ij}^\pm, L_{ij}, I_{ij}, H_\Omega$, $u(N)$ Casimir, crossing relation, all $[F,F^+]$ / $[F,E]$ / $[F,L]$ identities |
+| [`ConformalSubalgebra.lean`](Papers/arxiv_2306_17677/ConformalSubalgebra.lean) | Section III.D (L712–809) | $sl(2,\mathbb{R}) \cong so(1,2)$ basis $K_\pm, K_3, K_1, K_2$, `IsSl2Triple`, $K^2 \leftrightarrow H_\Omega$, mixed Weyl–conformal brackets |
+| [`DeformedHarmonics.lean`](Papers/arxiv_2306_17677/DeformedHarmonics.lean) | Section IV.A & App. B (L821–936, L1656–1760) | Free $H_0$, shifted $\nabla'_i$ and $H'_0$, deformed Leibniz rule, $r^{2(1-E_0)}$ harmonicity, $h_{\bf n}$, $h_{\bf k}^{\mathrm{sym}}$, Eq. (55) |
+| [`Wavefunctions.lean`](Papers/arxiv_2306_17677/Wavefunctions.lean) | Sections IV.B–IV.C (L937–1234) | $H_\Omega(\phi h_{\bf n})$, radial similarity Eq. (59), $\Psi_{{\bf n},k}$, $\Psi^{\mathrm{sym}}_{\bf k}$, Laguerre recurrences, conformal ladders |
 | [`WeylOrdering.lean`](Papers/arxiv_2306_17677/WeylOrdering.lean) | Appendix A (L1616–1654) | General noncommutative Weyl product $(a^l b^k)_W$, binomial theorem, inner-derivation formula |
-| [`IntegralsWeyl.lean`](Papers/arxiv_2306_17677/IntegralsWeyl.lean) | Section 4 (L1235–1557) | Rotated $sl(2,\mathbb{R})$ ($K'_\pm, K'_3$), $\exp(\theta\,\mathrm{ad}_{K_1})$, $I_n$, $I_{n,l}$, Weyl formula, product multiplets $I^{n_1,n_2}_{n_1+n_2-2k}$, $I^{1,1}_0$ |
+| [`IntegralsWeyl.lean`](Papers/arxiv_2306_17677/IntegralsWeyl.lean) | Section V (L1235–1557) | Rotated $sl(2,\mathbb{R})$ ($K'_\pm, K'_3$), $\exp(\theta\,\mathrm{ad}_{K_1})$, $I_n$, $I_{n,l}$, Weyl formula, product multiplets $I^{n_1,n_2}_{n_1+n_2-2k}$, $I^{1,1}_0$ |
 
 ## Canonical Upstream Dependencies
 
@@ -117,7 +117,7 @@ All items below refer to the compiled text of `arXiv:2306.17677v1` (`main.tex`).
     - Sharp repair: `Papers.arxiv_2306_17677.prodMultipletIntegral_two_right` and `Papers.arxiv_2306_17677.prodMultipletIntegral_two_right_angular` (`IntegralsWeyl.lean`).
 
 15. **Sign of the component singlet $I^{1,1}_0(i,j)$ (`main.tex:1550-1554`, L1551–1553)**:
-    With $I_1 = \nabla_i, I_{1,1} = -x_i, I'_1 = \nabla_j, I'_{1,1} = -x_j$, expanding $\frac{1}{2}\{I_{1,1}, I'_1\} - \frac{1}{2}\{I_1, I'_{1,1}\}$ gives $x_j \nabla_i - x_i \nabla_j = +\imath L_{ij}$ rather than $-\imath L_{ij}$.
+    At Eq. (23) (`main.tex:540`), `arXiv:2306.17677v1` defines $L_{ij} = +\imath (E_{ij} - E_{ji}) = +\imath (x_i \nabla_j - x_j \nabla_i)$ (formalized by `Papers.arxiv_2306_17677.dunklAngMom`). With $I_1 = \nabla_i, I_{1,1} = -x_i, I'_1 = \nabla_j, I'_{1,1} = -x_j$, expanding $\frac{1}{2}\{I_{1,1}, I'_1\} - \frac{1}{2}\{I_1, I'_{1,1}\}$ gives $x_j \nabla_i - x_i \nabla_j = +\imath L_{ij}$ rather than $-\imath L_{ij}$ (whereas the printed $-\imath L_{ij}$ at `main.tex:1553` corresponds to the opposite sign convention $L_{ij} = -\imath(E_{ij} - E_{ji})$; all quadratic and vanishing-commutator identities such as $H_\Omega$, $L^2$, $[H, L_{ij}]=0$, $[H_\Omega, L_{ij}]=0$, $[K_\alpha, L_{ij}]=0$, and $[H_0, L_{ij}]=0$ are invariant under the sign choice).
     - Disproof: `Papers.arxiv_2306_17677.erratum_L1551_singlet_sign_disproof` (`IntegralsWeyl.lean`, $N \ge 2$, $i = 0, j = 1$, all $g \in \mathbb{C}$).
     - Sharp repair: `Papers.arxiv_2306_17677.componentSinglet_eq_dunklAngMom` (`IntegralsWeyl.lean`).
 

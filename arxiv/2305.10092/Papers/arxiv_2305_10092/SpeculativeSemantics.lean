@@ -204,7 +204,7 @@ theorem SpecState.withFences_fences {Var : Type u} {SortOf : Var → Type v} {Lo
 def specInit {Var : Type u} {SortOf : Var → Type v} {Loc : Type w}
     (P : Program Var SortOf Loc) (B : Set Loc) (s : SpecState Var SortOf Loc) : Prop :=
   ∃ s₀ : ProgramState Var SortOf Loc,
-    P.init s₀ ∧ s.vars = s₀.vars ∧ s.pc = s₀.pc.toSpecPC ∧ s.spec = 0 ∧
+    s₀ ∈ P.init ∧ s.vars = s₀.vars ∧ s.pc = s₀.pc.toSpecPC ∧ s.spec = 0 ∧
       ∀ i : Loc, s.fences i = true ↔ i ∈ B
 
 /-- Bad-state predicate `Bad̂(X̂) := (pc = ⊥)` (`main.tex:784`). -/
@@ -322,7 +322,7 @@ def specLTS {Var : Type u} {SortOf : Var → Type v} {Loc : Type w}
 def specTS {Var : Type u} {SortOf : Var → Type v} {Loc : Type w}
     (P : Program Var SortOf Loc) (vinst : Set Loc) (k : WithTop ℕ) (B : Set Loc) :
     TransitionSystem (SpecState Var SortOf Loc) where
-  init := specInit P B
+  init := { s | specInit P B s }
   lts := specLTS P vinst k
 
 /-- Literal unfenced-assertion variant of `specLTS` matching the verbatim formula `main.tex:773`
@@ -349,7 +349,7 @@ def specLTSUnfenced {Var : Type u} {SortOf : Var → Type v} {Loc : Type w}
 def specTSUnfenced {Var : Type u} {SortOf : Var → Type v} {Loc : Type w}
     (P : Program Var SortOf Loc) (vinst : Set Loc) (k : WithTop ℕ) (B : Set Loc) :
     TransitionSystem (SpecState Var SortOf Loc) where
-  init := specInit P B
+  init := { s | specInit P B s }
   lts := specLTSUnfenced P vinst k
 
 /-!
@@ -466,6 +466,7 @@ theorem specTS_fences_of_execution {π : List (SpecState Var SortOf Loc)}
   | zero =>
     have hi := hex.head_init
     rw [List.head_eq_getElem] at hi
+    change specInit P B _ at hi
     rcases hi with ⟨_, _, _, _, _, hf⟩
     exact hf
   | succ t ih =>
@@ -578,6 +579,7 @@ theorem specTS_spec_eq_zero_of_vinst_reachable {s : SpecState Var SortOf Loc}
   rcases hr with ⟨n, hn⟩
   induction hn with
   | init hinit =>
+    change specInit P B _ at hinit
     rcases hinit with ⟨_, _, _, _, hsp, _⟩
     exact hsp
   | mono _ ih => exact ih hpc
@@ -611,6 +613,7 @@ theorem specTS_mem_vinst_of_check_reachable {s : SpecState Var SortOf Loc}
   rcases hr with ⟨n, hn⟩
   induction hn with
   | init hinit =>
+    change specInit P B _ at hinit
     rcases hinit with ⟨s₀, _, _, hpc0, _, _⟩
     cases h : s₀.pc <;> simp only [h, PC.toSpecPC] at hpc0 <;> rw [hpc0] at hpc <;> cases hpc
   | mono _ ih => exact ih hpc
@@ -673,7 +676,7 @@ def simRel {Var : Type u} {SortOf : Var → Type v} {Loc : Type w} (B : Set Loc)
 `specTS P vinst k B`. -/
 theorem simRel_init {Var : Type u} {SortOf : Var → Type v} {Loc : Type w}
     (P : Program Var SortOf Loc) (B : Set Loc) {s₀ : ProgramState Var SortOf Loc}
-    (hinit : P.init s₀) :
+    (hinit : s₀ ∈ P.init) :
     ∃ shat₀, specInit P B shat₀ ∧ simRel B s₀ shat₀ := by
   classical
   refine ⟨⟨s₀.vars, s₀.pc.toSpecPC, 0, fun i ↦ decide (i ∈ B)⟩, ?_, ?_⟩
@@ -941,6 +944,7 @@ theorem specTS_reachable_toProgramState_of_spec_zero {Var : Type u} {SortOf : Va
   rcases hr with ⟨n, hn⟩
   induction hn with
   | @init s₁ hinit =>
+    change specInit P B _ at hinit
     rcases hinit with ⟨s₀, h0, hv, hpc, _, _⟩
     have heq : s₁.toProgramState = s₀ := by
       apply ProgramState.ext
@@ -978,6 +982,7 @@ theorem lemma_gspec {Var : Type u} {SortOf : Var → Type v} {Loc : Type w}
   have h0 : π[0].spec = 0 := by
     have hi := hex.head_init
     rw [List.head_eq_getElem] at hi
+    change specInit P B _ at hi
     rcases hi with ⟨_, _, _, _, hsp, _⟩
     exact hsp
   have hlast_pos : 0 < (π.getLast hex.ne_nil).spec := by
@@ -1245,6 +1250,8 @@ theorem lemma_soundness {Var : Type u} {SortOf : Var → Type v} {Loc : Type w} 
       have hi₁ := hex₁.head_init
       have hi₂ := hex₂.head_init
       rw [List.head_eq_getElem] at hi₁ hi₂
+      change specInit P B _ at hi₁
+      change specInit P B _ at hi₂
       rcases hi₁ with ⟨s₁, hs₁_init, hv₁, hpc₁, _, _⟩
       rcases hi₂ with ⟨s₂, hs₂_init, hv₂, hpc₂, _, _⟩
       have heq₁ : π₁[0].toProgramState = s₁ := by

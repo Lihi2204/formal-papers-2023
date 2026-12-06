@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: L. Benítez-Babilonia, R. Felipe, L. Rubio,
    "Some results of fixed point of non-expansive mappings on asymmetric spaces",
-   arXiv:2305.08856, https://arxiv.org/abs/2305.08856. Public domain dedication under CC0 1.0
+   arXiv:2305.08856v1, https://arxiv.org/abs/2305.08856. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -21,18 +21,17 @@ This module formalizes the second part of Section 5 (`main.tex:584–752`) of L.
 R. Felipe, and L. Rubio, *Some results of fixed point of non-expansive mappings on asymmetric
 spaces* (`arXiv:2305.08856v1`), under standard Lean axioms:
 
-- **Theorem 5.5** (`\label{res2}`, `main.tex:586–606`): Schauder-type fixed point theorem on
-  nonempty $f$-compact convex sets (`exists_fixedPoint_schauder_type`).
-- **Theorem 5.6** (`\label{Teo3}`, `main.tex:610–632`): Fixed point theorem when $(T - I)(K)$ is
-  $f$-closed (`exists_fixedPoint_of_isForwardClosed_sub_id`).
-- **Lemma 5.7** (`\label{SAPF}`, `main.tex:635–664`): Existence of a fixed-point
-  $f$-approximating sequence (`IsFixedPointForwardApproxSeq`,
-  `exists_fixedPointForwardApproxSeq`).
-- **Lemma 5.8** (`\label{GK}`, `main.tex:668–735`): Goebel-Karlovitz type lemma for minimal
-  $T$-invariant sets (`tendsto_asymmetricDiam_of_isMinimalTInvariant`), proved using compactness
-  in $\tau_w^f$ under standard Lean axioms.
-- **Theorem 5.9** (`\label{Kirk}`, `main.tex:737–752`): Kirk-type fixed point theorem for
-  $f$-non-expansive mappings on weakly $f$-compact convex sets with forward normal structure
+- **Theorem 5** (`main.tex:586–606`): Schauder-type fixed point theorem on nonempty $f$-compact
+  convex sets (`exists_fixedPoint_schauder_type`).
+- **Theorem 6** (`main.tex:610–632`): Fixed point theorem when $(T - I)(K)$ is $f$-closed
+  (`exists_fixedPoint_of_isForwardClosed_sub_id`).
+- **Lemma 2** (`main.tex:635–664`): Existence of a fixed-point $f$-approximating sequence
+  (`IsFixedPointForwardApproxSeq`, `exists_fixedPointForwardApproxSeq`).
+- **Lemma 3** (`main.tex:668–735`): Goebel-Karlovitz type lemma for minimal $T$-invariant sets
+  (`tendsto_asymmetricDiam_of_isMinimalTInvariant`), proved using compactness in $\tau_w^f$ under
+  standard Lean axioms.
+- **Theorem 7** (`main.tex:737–752`): Kirk-type fixed point theorem for $f$-non-expansive
+  mappings on weakly $f$-compact convex sets with forward normal structure
   (`exists_fixedPoint_kirk_type`).
 -/
 
@@ -105,9 +104,9 @@ private theorem exists_strictMono_of_forall_exists {P : ℕ → Prop}
     | succ m => exact hfP (φ m + 1)
   exact ⟨φ, hmono, hP⟩
 
-/-! ### Theorem 5.5: Schauder-type theorem -/
+/-! ### Theorem 5: Schauder-type theorem -/
 
-/-- **Theorem 5.5** (`\label{res2}`, `main.tex:586–606`, Schauder-type theorem): if $K \subseteq X$
+/-- **Theorem 5** (`main.tex:586–606`, Schauder-type theorem): if $K \subseteq X$
 is a nonempty $f$-compact convex subset of an asymmetric normed space $(X, p)$, $T : K \to K$ is
 $f$-non-expansive, and $f$-convergence implies $b$-convergence, then $T$ has a fixed point in
 $K$. -/
@@ -158,7 +157,7 @@ theorem exists_fixedPoint_schauder_type (p : Metric.AsymmetricNorm X) {K : Set X
   have heq : u = T u := ForwardConvergesTo.unique_of_forwardImpBackward hfb hTsub hTsub'
   exact ⟨u, huK, heq.symm⟩
 
-/-! ### Theorem 5.6 and Lemma 5.7 -/
+/-! ### Theorem 6 and Lemma 2 -/
 
 private theorem exists_sub_id_forwardConvergesTo_zero (p : Metric.AsymmetricNorm X)
     (hban : IsForwardBanach p) {K : Set X} (hKne : K.Nonempty) (hKconv : Convex ℝ K)
@@ -188,7 +187,7 @@ private theorem exists_sub_id_forwardConvergesTo_zero (p : Metric.AsymmetricNorm
   rw [hsub, p.map_smul_of_nonneg (by positivity)]
   exact mul_le_mul_of_nonneg_left htri (by positivity)
 
-/-- **Theorem 5.6** (`\label{Teo3}`, `main.tex:610–632`): let $(X, p)$ be an $f$-Banach space and
+/-- **Theorem 6** (`main.tex:610–632`): let $(X, p)$ be an $f$-Banach space and
 $K \subseteq X$ be nonempty, $f$-closed, $f$-bounded, and convex. If $T : K \to K$ is
 $f$-non-expansive, $(T - I)(K)$ is $f$-closed, and $f$-convergence implies $b$-convergence, then
 $T$ has a fixed point in $K$. -/
@@ -206,7 +205,7 @@ theorem exists_fixedPoint_of_isForwardClosed_sub_id (p : Metric.AsymmetricNorm X
   exact ⟨z, hzK, sub_eq_zero.mp hz0⟩
 
 /-- A sequence $\{x_n\} \subset K$ is a *fixed-point $f$-approximating sequence* for $T$ in $K$
-(`\label{SAPF}`, `main.tex:638–641`) if $\|x_n - T x_n| \to 0$. -/
+(Eq. (23), `main.tex:638–641`) if $\|x_n - T x_n| \to 0$. -/
 def IsFixedPointForwardApproxSeq (p : Metric.AsymmetricNorm X) (K : Set X) (T : X → X)
     (x : ℕ → X) : Prop :=
   (∀ n, x n ∈ K) ∧ Tendsto (fun n ↦ p (x n - T (x n))) atTop (𝓝 0)
@@ -221,7 +220,7 @@ theorem isFixedPointForwardApproxSeq_def (p : Metric.AsymmetricNorm X) (K : Set 
     IsFixedPointForwardApproxSeq p K T x ↔
       (∀ n, x n ∈ K) ∧ Tendsto (fun n ↦ p (x n - T (x n))) atTop (𝓝 0) := by exact Iff.rfl
 
-/-- **Lemma 5.7** (`\label{SAPF}`, `main.tex:635–664`): under $f$-Banach completeness and
+/-- **Lemma 2** (`main.tex:635–664`): under $f$-Banach completeness and
 $f$-convergence $\Rightarrow$ $b$-convergence, every $f$-non-expansive self-map $T : K \to K$ on
 a nonempty, convex, $f$-closed, $f$-bounded set $K$ admits a fixed-point $f$-approximating
 sequence. -/
@@ -238,7 +237,7 @@ theorem exists_fixedPointForwardApproxSeq (p : Metric.AsymmetricNorm X) (hban : 
   refine ⟨x, hxK, ?_⟩
   simpa [Metric.AsymmetricNorm.quasiMetric_apply, sub_eq_add_neg, add_comm] using hback
 
-/-! ### Lemma 5.8: Goebel-Karlovitz type lemma -/
+/-! ### Lemma 3: Goebel-Karlovitz type lemma -/
 
 private theorem gk_levelSet_props (p : Metric.AsymmetricNorm X) {K : Set X} {T : X → X}
     {x : ℕ → X} (hTne : IsForwardNonexpansiveOn p.quasiMetric K T)
@@ -522,11 +521,11 @@ private theorem gk_subseq_limit_eq_diam (p : Metric.AsymmetricNorm X) {K : Set X
       (Eventually.of_forall fun m ↦ le_asymmetricDiam hKbdd hy₀ (happrox.1 (φ m)))
   · exact asymmetricDiam_le_of_forall ⟨y₀, hy₀⟩ fun u hu v hv ↦ (hFK.symm ▸ hv).2 u hu
 
-/-- **Lemma 5.8** (`\label{GK}`, `main.tex:668–735`, Goebel-Karlovitz type lemma): if $K$ is a
+/-- **Lemma 3** (`main.tex:668–735`, Goebel-Karlovitz type lemma): if $K$ is a
 weakly $f$-compact, $f$-bounded, minimal $T$-invariant subset for an $f$-non-expansive map $T$ in
 an asymmetric normed space where $f$-convergence implies $b$-convergence, and $\{x_n\}$ is a
 fixed-point $f$-approximating sequence for $T$ in $K$, then $\|x_n - y| \to \mathrm{Diam}(K)$ for
-all $y \in K$. (Note: $f$-completeness is only needed via Lemma 5.7 to produce $\{x_n\}$.) -/
+all $y \in K$. (Note: $f$-completeness is only needed via Lemma 2 to produce $\{x_n\}$.) -/
 theorem tendsto_asymmetricDiam_of_isMinimalTInvariant (p : Metric.AsymmetricNorm X) {K : Set X}
     {T : X → X} {x : ℕ → X} (hKwc : IsWeaklyForwardCompact p K) (hKbd : IsForwardBounded p K)
     (hTne : IsForwardNonexpansiveOn p.quasiMetric K T)
@@ -550,9 +549,9 @@ theorem tendsto_asymmetricDiam_of_isMinimalTInvariant (p : Metric.AsymmetricNorm
   obtain ⟨N, hN⟩ := Metric.tendsto_atTop.mp hslim ε hε
   exact not_lt_of_ge (hφε (ψ N)) (hN N le_rfl)
 
-/-! ### Theorem 5.9: Kirk-type theorem -/
+/-! ### Theorem 7: Kirk-type theorem -/
 
-/-- **Theorem 5.9** (`\label{Kirk}`, `main.tex:737–752`, Kirk-type theorem): let $(X, p)$ be an
+/-- **Theorem 7** (`main.tex:737–752`, Kirk-type theorem): let $(X, p)$ be an
 $f$-Banach space in which $f$-convergence implies $b$-convergence, and let $K \subseteq X$ be
 nonempty, convex, $f$-bounded, weakly $f$-compact, and have forward normal structure. Then every
 $f$-non-expansive mapping $T : K \to K$ has a fixed point in $K$. (Note: $f$-closedness of $K$

@@ -38,18 +38,18 @@ submultiplicativity, orthogonal projection norm splitting, and Householder coord
 
 ## Main declarations
 
-- `Papers.«arxiv-2301.11678».tensorToRealTensor`,
-  `Papers.«arxiv-2301.11678».finiteDimensional_tensor`,
-  `Papers.«arxiv-2301.11678».frobInner`, `Papers.«arxiv-2301.11678».frobNorm`.
-- `Papers.«arxiv-2301.11678».opNorm_le_frobNorm`,
-  `Papers.«arxiv-2301.11678».frobNorm_le_sqrt_pow_mul_opNorm`,
-  `Papers.«arxiv-2301.11678».frobInner_tensorAllMatMul_of_mem_unitaryGroup`,
-  `Papers.«arxiv-2301.11678».frobNorm_tensorAllMatMul_le`,
-  `Papers.«arxiv-2301.11678».frobNorm_tensorMatMul_le`.
-- `Papers.«arxiv-2301.11678».frobInner_outerProd_vecTensor`,
-  `Papers.«arxiv-2301.11678».frobInner_symmetrize_outerProd_vecTensor`,
-  `Papers.«arxiv-2301.11678».frobNorm_sq_orthComplProj_split`,
-  `Papers.«arxiv-2301.11678».exists_householder_unitary_mulVec_single`.
+- `Papers.arxiv_2301_11678.tensorToRealTensor`,
+  `Papers.arxiv_2301_11678.finiteDimensional_tensor`,
+  `Papers.arxiv_2301_11678.frobInner`, `Papers.arxiv_2301_11678.frobNorm`.
+- `Papers.arxiv_2301_11678.opNorm_le_frobNorm`,
+  `Papers.arxiv_2301_11678.frobNorm_le_sqrt_pow_mul_opNorm`,
+  `Papers.arxiv_2301_11678.frobInner_tensorAllMatMul_of_mem_unitaryGroup`,
+  `Papers.arxiv_2301_11678.frobNorm_tensorAllMatMul_le`,
+  `Papers.arxiv_2301_11678.frobNorm_tensorMatMul_le`.
+- `Papers.arxiv_2301_11678.frobInner_outerProd_vecTensor`,
+  `Papers.arxiv_2301_11678.frobInner_symmetrize_outerProd_vecTensor`,
+  `Papers.arxiv_2301_11678.frobNorm_sq_orthComplProj_split`,
+  `Papers.arxiv_2301_11678.exists_householder_unitary_mulVec_single`.
 
 ## Source correspondence
 

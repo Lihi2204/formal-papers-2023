@@ -10,6 +10,8 @@ module
    original authors is implied. See README.md.
 -/
 
+public import PaperLib.Geometry.Manifold.WhitneyTopology.Basic
+public import PaperLib.Geometry.Manifold.WhitneyTopology.CriticalPoint
 public import Papers.arxiv_2301_01553.CriticalPointLemma
 public import Papers.arxiv_2301_01553.ExhaustionFamily
 
@@ -19,7 +21,7 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 /-!
 # Open Neighborhood $\mathscr{U}$ and Critical-Point Density (Step 2)
 
-This module formalizes Step 2 of the proof of Theorem 2.2 (`\label{thm:main_a}`) in Shunsuke
+This module formalizes Step 2 of the proof of Theorem 2.2 in Shunsuke
 Ichiki, *"Non-density of $C^0$-stable mappings on non-compact manifolds"* (`arXiv:2301.01553v1`),
 building the $2$-jet open neighborhood $\mathscr{U} \subseteq C^\infty(N, P)$ (`openU`) of $f$
 and proving Lemma 3.1 (`lemma_3_1`).
@@ -49,7 +51,7 @@ and proving Lemma 3.1 (`lemma_3_1`).
 ## Source correspondence
 
 - `main.tex`:
-  - Section 3, STEP 2 (`\label{eq:o}`, `\label{eq:u}`, `\label{thm:u}`):
+  - Section 3, STEP 2 ($O_\alpha$, $\mathscr{U}$, Lemma 3.1):
     `ExhaustionBumpFamily.chartJetOpen`, `ExhaustionBumpFamily.openO`,
     `ExhaustionBumpFamily.openU`, `ExhaustionBumpFamily.lemma_3_1`.
 -/
@@ -638,7 +640,7 @@ private lemma isOpen_chartCoordOpen (D : ExhaustionBumpFamily IN IP N P) (α : �
     isOpen_setOf_bilinear_posDef.preimage hhess_cont
   exact hopen_a.inter (hopen_b.inter hopen_c)
 
-/-- The open subset $O_\alpha \subseteq J^2(N, P)$ from `\label{eq:o}`. -/
+/-- The open subset $O_\alpha \subseteq J^2(N, P)$ from Section 3, Step 2. -/
 noncomputable def chartJetOpen [T2Space P] (D : ExhaustionBumpFamily IN IP N P) (α : ℕ) :
     Set (Manifold.JetSpace IN IP N P 2) :=
   Manifold.jetChartOpen
@@ -750,14 +752,14 @@ private lemma jetExt_mem_chartJetOpen_iff [T2Space P] (D : ExhaustionBumpFamily 
   · rintro ⟨hq, hgq, hcond⟩
     exact ⟨⟨hq, hgq⟩, (hbridge hq hgq).mpr hcond⟩
 
-/-- Characterization of $2$-jet membership in `chartJetOpen α` (`\label{eq:o}`): for any smooth
+/-- Characterization of $2$-jet membership in `chartJetOpen α` (Section 3, Step 2): for any smooth
 map $g \in C^\infty(N, P)$ mapping $U_\alpha$ into $V$ and any $q \in N$, $j^2 g(q) \in O_\alpha$
-if and only if $q \in U_\alpha$ and the $0$-, $1$-, and $2$-jet conditions of `\label{eq:o}` hold
+if and only if $q \in U_\alpha$ and the $0$-, $1$-, and $2$-jet conditions of Section 3, Step 2 hold
 in the coordinate charts $(U_\alpha, \varphi_\alpha)$ and $(V, \psi)$. -/
 theorem mem_chartJetOpen_jetExt_iff [T2Space P] (D : ExhaustionBumpFamily IN IP N P)
     (α : ℕ) {g : C^∞⟮IN, N; IP, P⟯} (hgV : ∀ y ∈ D.U α, g y ∈ D.V) (q : N) :
     Manifold.jetExt IN IP 2 g q ∈ D.chartJetOpen α ↔
-      ∃ hq : q ∈ D.U α,
+      (∃ hq : q ∈ D.U α,
         let idx : Fin (Module.finrank ℝ F) :=
           ⟨Module.finrank ℝ F - 1, Nat.sub_lt D.one_le_finrank_target Nat.one_pos⟩
         let fp : EuclideanSpace ℝ (Fin (Module.finrank ℝ E)) → ℝ :=
@@ -769,7 +771,7 @@ theorem mem_chartJetOpen_jetExt_iff [T2Space P] (D : ExhaustionBumpFamily IN IP 
         √(∑ i : Fin (Module.finrank ℝ E),
           (fderiv ℝ fp x (EuclideanSpace.single i 1) -
             fderiv ℝ gp x (EuclideanSpace.single i 1)) ^ 2) < D.r α / 2 ∧
-        (hessianMatrix gp x).PosDef := by
+        (hessianMatrix gp x).PosDef) := by
   rw [D.jetExt_mem_chartJetOpen_iff]
   refine exists_congr fun hq ↦ ?_
   dsimp only
@@ -809,7 +811,7 @@ theorem isOpen_openO [T2Space P] (D : ExhaustionBumpFamily IN IP N P) : IsOpen D
     ((D.isOpen_avoidClosureU'.prod D.V.isOpen).preimage Manifold.continuous_jetProj)
 
 /-- The open neighborhood $\mathscr{U} = \{ g \in C^\infty(N, P) \mid j^2 g(N) \subseteq O \}$
-from `\label{eq:u}`. -/
+from Section 3, Step 2. -/
 @[expose]
 noncomputable def openU [T2Space P] (D : ExhaustionBumpFamily IN IP N P) :
     Set C^∞⟮IN, N; IP, P⟯ :=
@@ -1018,7 +1020,7 @@ private lemma exists_rat_vec_avoiding_finset (D : ExhaustionBumpFamily IN IP N P
   · exact Finset.mem_image.mpr ⟨α, hαS, rfl⟩
   · simpa [Metric.mem_ball, dist_eq_norm] using hw_in.1
 
-/-- **Lemma 3.1 (`\label{thm:u}`).** For every smooth map $g \in \mathscr{U}$, we have
+/-- **Lemma 3.1.** For every smooth map $g \in \mathscr{U}$, we have
 $g(N) \subseteq V$ and there exists a sequence $\{q_\alpha'\}_{\alpha \in \mathbb{N}}$ in $N$ such
 that each $q_\alpha' \in U_\alpha'$ is a topologically critical point of $g$ and
 $\{g(q_\alpha') \mid \alpha \in \mathbb{N}\}$ is dense in $V$. -/

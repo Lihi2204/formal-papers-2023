@@ -60,11 +60,11 @@ $dH/dt = 0$ via the decomposition $K_1 + K_2 + K_3 = 0$.
 ## Source correspondence
 
 * `arXiv:2304.05679v1` (`template.tex`):
-  * Section `\ref{sec1}` (lines 116–120): statement of the third-order invariant $H$ for
+  * Section 1 (lines 116–120): statement of the third-order invariant $H$ for
     $\sigma = 1, \Omega = 0$.
-  * Appendix (lines 1011–1088): hyperbolic system `\eqref{eqA.1a}`–`\eqref{eqA.1b}`, nonlocal
-    potentials `\eqref{eqA.3}`, reformulation `\eqref{eqA.4}`, and conservation proof
-    `\eqref{eqA.5}` via $K_1 + K_2 + K_3 = 0$.
+  * Appendix (lines 1011–1088): hyperbolic system (lines 1017–1020), nonlocal potentials
+    Eq. (6.1) (lines 1027–1029), reformulation Eq. (6.2) (lines 1031–1033), and conservation
+    proof Eq. (6.3) (lines 1037–1045) via $K_1 + K_2 + K_3 = 0$.
 
 ## Formalization Notes
 

@@ -51,10 +51,10 @@ Random Utility Model* (`arXiv:2303.05888v1`) inside `Papers.«arxiv-2303.05888»
 
 Compiled source `Robust_RUM_March_2023_copy.tex`
 (`arXiv:2303.05888v1`):
-* Sec. 2 (`\label{sec:RUM_CV}`): `\label{SSF}`, WDZ theorem, `\label{W_MNL}`, `\label{MNL_Choice}`,
-  `\label{eq:gev_choiceprob}`.
-* Sec. 3.1: Prop. 1 (`\label{phi_properties}`).
-* Sec. 3.2: Lemma 1 (`\label{lem:surplus}`), Corollary 1 (`ρ = 0`).
+* Sec. 2 (The Random Utility Model): Eq. (2), WDZ theorem, Eq. (3), Eq. (4),
+  and GEV choice probabilities.
+* Sec. 3.1: Prop. 1.
+* Sec. 3.2: Lemma 1, Corollary 1 (`ρ = 0`).
 -/
 
 public section
@@ -338,7 +338,7 @@ end ClassicalRUM
 /-! ### Section 2 (continued): Multinomial Logit (MNL) and GEV Models -/
 section MNLandGEV
 
-/-- Closed-form multinomial logit (MNL) social surplus `\label{W_MNL}`:
+/-- Closed-form multinomial logit (MNL) social surplus (Sec. 2, Eq. (3)):
 `W(u) = η log(∑_j exp(u_j / η)) + η γ`. -/
 def mnlSurplus {J : ℕ} (η : ℝ) (u : EuclideanSpace ℝ (Fin (J + 1))) : ℝ :=
   η * Real.log (∑ j : Fin (J + 1), Real.exp (u j / η)) + η * Real.eulerMascheroniConstant
@@ -346,7 +346,7 @@ theorem mnlSurplus_def {J : ℕ} (η : ℝ) (u : EuclideanSpace ℝ (Fin (J + 1)
     mnlSurplus η u = η * Real.log (∑ j : Fin (J + 1), Real.exp (u j / η)) +
       η * Real.eulerMascheroniConstant := by rfl
 
-/-- Closed-form multinomial logit (MNL) choice probability `\label{MNL_Choice}`:
+/-- Closed-form multinomial logit (MNL) choice probability (Sec. 2, Eq. (4)):
 `p_j(u) = exp(u_j / η) / ∑_l exp(u_l / η)`. -/
 def mnlChoiceProb {J : ℕ} (η : ℝ) (u : EuclideanSpace ℝ (Fin (J + 1))) (j : Fin (J + 1)) : ℝ :=
   Real.exp (u j / η) / ∑ l : Fin (J + 1), Real.exp (u l / η)
@@ -398,7 +398,7 @@ private lemma map_sup_add_pi_gumbelMeasure {J : ℕ} {η : ℝ} (hη : 0 < η)
     rw [← hexp_c, ← Real.exp_add]; congr 1; ring, neg_mul]
 
 /-- When `ε` has i.i.d. `Gumbel(0, η)` entries (`η > 0`), `rumSurplus F u = mnlSurplus η u`
-(`\label{W_MNL}`). -/
+(Sec. 2, Eq. (3)). -/
 theorem rumSurplus_gumbel_eq_mnlSurplus {J : ℕ} {η : ℝ} (hη : 0 < η)
     (u : EuclideanSpace ℝ (Fin (J + 1))) :
     rumSurplus ((Measure.pi fun _ : Fin (J + 1) ↦ TauCeti.Probability.gumbelMeasure 0 η).map
@@ -416,7 +416,7 @@ theorem rumSurplus_gumbel_eq_mnlSurplus {J : ℕ} {η : ℝ} (hη : 0 < η)
   rw [hmap_int, map_sup_add_pi_gumbelMeasure hη u,
     TauCeti.Probability.integral_id_gumbelMeasure hη _, mnlSurplus_def]
 
-/-- Gradient of the MNL surplus function (`\label{MNL_Choice}`):
+/-- Gradient of the MNL surplus function (Sec. 2, Eq. (4)):
 `∇ W_MNL(u) = (exp(u_j / η) / ∑_l exp(u_l / η))_j`. -/
 theorem hasGradientAt_mnlSurplus {J : ℕ} {η : ℝ} (hη : 0 < η)
     (u : EuclideanSpace ℝ (Fin (J + 1))) :
@@ -463,7 +463,7 @@ theorem gevSurplus_def {J : ℕ} (G : (Fin (J + 1) → ℝ) → ℝ) (η : ℝ)
     gevSurplus G η u =
       η * Real.log (G (fun j ↦ Real.exp (u j))) + η * Real.eulerMascheroniConstant := by rfl
 
-/-- GEV choice probability formula `\label{eq:gev_choiceprob}`:
+/-- GEV choice probability formula (Sec. 2):
 `p_j(u) = η (∂G(e^u)/∂x_j) · e^{u_j} / G(e^u)`. -/
 def gevChoiceProb {J : ℕ} (G : (Fin (J + 1) → ℝ) → ℝ) (η : ℝ)
     (u : EuclideanSpace ℝ (Fin (J + 1))) (j : Fin (J + 1)) : ℝ :=
@@ -474,7 +474,7 @@ theorem gevChoiceProb_def {J : ℕ} (G : (Fin (J + 1) → ℝ) → ℝ) (η : �
     gevChoiceProb G η u j = η * fderiv ℝ G (fun l ↦ Real.exp (u l)) (Pi.single j 1) *
       Real.exp (u j) / G (fun l ↦ Real.exp (u l)) := by rfl
 
-/-- Gradient identity for GEV social surplus (`\label{eq:gev_choiceprob}`). -/
+/-- Gradient identity for GEV social surplus (Sec. 2). -/
 theorem hasGradientAt_gevSurplus {J : ℕ} {G : (Fin (J + 1) → ℝ) → ℝ} (η : ℝ)
     (u : EuclideanSpace ℝ (Fin (J + 1)))
     (hG_diff : DifferentiableAt ℝ G (fun l ↦ Real.exp (u l)))
@@ -518,7 +518,7 @@ end MNLandGEV
 
 section PhiDivProperties
 
-/-- Bridge between `phiDivergence` and `InformationTheory.fDiv` (`\label{Phi_Definition}`). -/
+/-- Bridge between `phiDivergence` and `InformationTheory.fDiv` (Sec. 3.1, Def. 1). -/
 theorem phiDivergence_eq_fDiv_of_real {α : Type*} [MeasurableSpace α] {f : ℝ → ℝ}
     (hf : ConvexOn ℝ (Set.Ioi 0) f) (hf1 : f 1 = 0) (hnonneg : ∀ t > 0, 0 ≤ f t)
     (hcont0 : Tendsto f (𝓝[>] 0) (𝓝 (f 0)))
@@ -532,19 +532,19 @@ theorem phiDivergence_eq_fDiv_of_real {α : Type*} [MeasurableSpace α] {f : ℝ
       rw [ite_eq_left_iff.mpr (fun h ↦ False.elim (h ENNReal.toReal_nonneg)), erealToENNReal_coe]
   · rw [phiDivergence_of_not_ac _ hGF, InformationTheory.fDiv_of_not_ac f hGF]
 
-/-- Proposition 1 (nonnegativity, `\label{phi_properties}`): `0 ≤ D_φ(G ‖ F)`. -/
+/-- Proposition 1 (nonnegativity, Sec. 3.1): `0 ≤ D_φ(G ‖ F)`. -/
 theorem phiDivergence_nonneg {α : Type*} [MeasurableSpace α] (φ : ℝ → EReal) (G F : Measure α) :
     0 ≤ phiDivergence φ G F := bot_le
 
-/-- Proposition 1 (vanishing on the diagonal, `\label{phi_properties}`): `D_φ(F ‖ F) = 0`. -/
+/-- Proposition 1 (vanishing on the diagonal, Sec. 3.1): `D_φ(F ‖ F) = 0`. -/
 theorem phiDivergence_self {α : Type*} [MeasurableSpace α] {φ : ℝ → EReal} (h1 : φ 1 = 0)
     (F : Measure α) [SigmaFinite F] : phiDivergence φ F F = 0 := by
   rw [phiDivergence_of_ac φ Measure.AbsolutelyContinuous.rfl]
   refine (lintegral_congr_ae (g := 0) ?_).trans lintegral_zero
   filter_upwards [F.rnDeriv_self] with x hx using by simp [hx, h1]
 
-/-- Proposition 1 (strict zero characterization for real-represented generators,
-`\label{phi_properties}`): under `HasStrictSupportingLineAtOne f`, `D_φ(G ‖ F) = 0 ↔ G = F`. -/
+/-- Proposition 1 (strict zero characterization for real-represented generators, Sec. 3.1):
+under `HasStrictSupportingLineAtOne f`, `D_φ(G ‖ F) = 0 ↔ G = F`. -/
 theorem phiDivergence_eq_zero_iff_of_real {α : Type*} [MeasurableSpace α] {f : ℝ → ℝ}
     (hf : ConvexOn ℝ (Set.Ioi 0) f) (hf1 : f 1 = 0) (hnonneg : ∀ t > 0, 0 ≤ f t)
     (hcont0 : Tendsto f (𝓝[>] 0) (𝓝 (f 0)))
@@ -554,9 +554,8 @@ theorem phiDivergence_eq_zero_iff_of_real {α : Type*} [MeasurableSpace α] {f :
   rw [phiDivergence_eq_fDiv_of_real hf hf1 hnonneg hcont0 G F,
     InformationTheory.fDiv_eq_zero_iff hf hf1 hstrict G F]
 
-/-- Proposition 1 (strict zero characterization for general `IsPhiDivGen φ`,
-`\label{phi_properties}`): when `t ↦ (φ t).toReal` admits a strict supporting line at `1`,
-`D_φ(G ‖ F) = 0 ↔ G = F`. -/
+/-- Proposition 1 (strict zero characterization for general `IsPhiDivGen φ`, Sec. 3.1):
+when `t ↦ (φ t).toReal` admits a strict supporting line at `1`, `D_φ(G ‖ F) = 0 ↔ G = F`. -/
 theorem phiDivergence_eq_zero_iff_of_isPhiDivGen {α : Type*} [MeasurableSpace α]
     {φ : ℝ → EReal} (hφ : IsPhiDivGen φ)
     (hstrict : InformationTheory.HasStrictSupportingLineAtOne (fun t ↦ (φ t).toReal))
@@ -616,44 +615,168 @@ theorem phiDivergence_eq_zero_iff_of_isPhiDivGen {α : Type*} [MeasurableSpace �
   exact (Measure.withDensity_rnDeriv_eq G F hGF).symm.trans
     ((withDensity_congr_ae hrn_eq_one).trans withDensity_one)
 
-/-- Proposition 1 (joint convexity, `\label{phi_properties}`). -/
-theorem phiDivergence_smul_add_smul_le_add {α : Type*} [MeasurableSpace α] {f : ℝ → ℝ}
-    (hf : ConvexOn ℝ (Set.Ioi 0) f) (hf1 : f 1 = 0) (hnonneg : ∀ t > 0, 0 ≤ f t)
-    (hcont0 : Tendsto f (𝓝[>] 0) (𝓝 (f 0)))
+private lemma ac_left_of_nnreal_smul_add {α : Type*} [MeasurableSpace α]
+    {ν₁ ν₂ : Measure α} {a b : ℝ≥0} (ha : a ≠ 0) :
+    ν₁ ≪ a • ν₁ + b • ν₂ :=
+  (Measure.absolutelyContinuous_smul (ENNReal.coe_ne_zero.2 ha)).trans
+    (Measure.absolutelyContinuous_of_le fun _ ↦ by
+      rw [add_apply, Measure.coe_nnreal_smul]; exact le_self_add)
+
+private lemma ac_right_of_nnreal_smul_add {α : Type*} [MeasurableSpace α]
+    {ν₁ ν₂ : Measure α} {a b : ℝ≥0} (hb : b ≠ 0) :
+    ν₂ ≪ a • ν₁ + b • ν₂ :=
+  add_comm (a • ν₁) (b • ν₂) ▸ ac_left_of_nnreal_smul_add hb
+
+private lemma rnDeriv_smul_add_toReal_ae {α : Type*} [MeasurableSpace α]
+    (ν₁ ν₂ : Measure α) [SigmaFinite ν₁] [SigmaFinite ν₂] (a b : ℝ≥0) :
+    let ρ := a • ν₁ + b • ν₂
+    ∀ᵐ x ∂ρ, (a : ℝ) * (ν₁.rnDeriv ρ x).toReal + b * (ν₂.rnDeriv ρ x).toReal = 1 := by
+  intro ρ
+  filter_upwards [Measure.rnDeriv_add' (a • ν₁) (b • ν₂) ρ,
+    Measure.rnDeriv_smul_left' ν₁ ρ a, Measure.rnDeriv_smul_left' ν₂ ρ b, ρ.rnDeriv_self,
+    Measure.rnDeriv_lt_top ν₁ ρ, Measure.rnDeriv_lt_top ν₂ ρ] with
+    x hadd hν₁ hν₂ hself h1lt h2lt
+  simp only [Pi.add_apply, Pi.smul_apply, ENNReal.smul_def, smul_eq_mul] at hadd hν₁ hν₂
+  simp only [Measure.coe_nnreal_smul] at hadd hν₁ hν₂
+  have h1 : (a : ℝ≥0∞) * ν₁.rnDeriv ρ x + (b : ℝ≥0∞) * ν₂.rnDeriv ρ x = 1 := by
+    rw [← hν₁, ← hν₂, ← hadd]; simpa only [ρ, Measure.coe_nnreal_smul] using hself
+  have h1' := congrArg ENNReal.toReal h1
+  rwa [ENNReal.toReal_add (ENNReal.mul_ne_top ENNReal.coe_ne_top h1lt.ne)
+    (ENNReal.mul_ne_top ENNReal.coe_ne_top h2lt.ne),
+    ENNReal.toReal_mul, ENNReal.toReal_mul, ENNReal.coe_toReal, ENNReal.coe_toReal,
+    ENNReal.toReal_one] at h1'
+
+private lemma erealToENNReal_phi_convex_combo {φ : ℝ → EReal} (hφ : IsPhiDivGen φ)
+    {w₁ w₂ r₁ r₂ : ℝ} (hw₁ : 0 ≤ w₁) (hw₂ : 0 ≤ w₂) (hw : w₁ + w₂ = 1) :
+    erealToENNReal (φ (w₁ * r₁ + w₂ * r₂)) ≤
+      ENNReal.ofReal w₁ * erealToENNReal (φ r₁) +
+        ENNReal.ofReal w₂ * erealToENNReal (φ r₂) := by
+  rcases eq_or_lt_of_le hw₁ with rfl | hw₁_pos
+  · have hw₂_eq : w₂ = 1 := by linarith
+    subst hw₂_eq
+    simp
+  rcases eq_or_lt_of_le hw₂ with rfl | hw₂_pos
+  · have hw₁_eq : w₁ = 1 := by linarith
+    subst hw₁_eq
+    simp
+  rcases eq_or_ne (φ r₁) ⊤ with hr₁_top | hr₁_ne
+  · rw [hr₁_top, erealToENNReal_top, ENNReal.mul_top (ENNReal.ofReal_pos.mpr hw₁_pos).ne',
+      top_add]
+    exact le_top
+  rcases eq_or_ne (φ r₂) ⊤ with hr₂_top | hr₂_ne
+  · rw [hr₂_top, erealToENNReal_top, ENNReal.mul_top (ENNReal.ofReal_pos.mpr hw₂_pos).ne',
+      add_top]
+    exact le_top
+  have hr₁_bot : φ r₁ ≠ ⊥ := ne_of_gt ((EReal.bot_lt_coe 0).trans_le (hφ.nonneg r₁))
+  have hr₂_bot : φ r₂ ≠ ⊥ := ne_of_gt ((EReal.bot_lt_coe 0).trans_le (hφ.nonneg r₂))
+  have h1_mem : (r₁, (φ r₁).toReal) ∈ { p : ℝ × ℝ | φ p.1 ≤ p.2 } := by
+    simp [EReal.coe_toReal hr₁_ne hr₁_bot]
+  have h2_mem : (r₂, (φ r₂).toReal) ∈ { p : ℝ × ℝ | φ p.1 ≤ p.2 } := by
+    simp [EReal.coe_toReal hr₂_ne hr₂_bot]
+  have hcombo := hφ.convex_epigraph h1_mem h2_mem hw₁ hw₂ hw
+  simp only [Set.mem_ofPred_eq, Prod.smul_mk, Prod.mk_add_mk, smul_eq_mul] at hcombo
+  have hmono := erealToENNReal_mono (hφ.nonneg _) hcombo
+  rw [erealToENNReal_coe, ENNReal.ofReal_add (mul_nonneg hw₁ (EReal.toReal_nonneg (hφ.nonneg r₁)))
+    (mul_nonneg hw₂ (EReal.toReal_nonneg (hφ.nonneg r₂))),
+    ENNReal.ofReal_mul hw₁, ENNReal.ofReal_mul hw₂] at hmono
+  refine hmono.trans_eq ?_
+  rw [erealToENNReal_def, ite_eq_right hr₁_ne, erealToENNReal_def, ite_eq_right hr₂_ne]
+
+/-- Proposition 1 (joint convexity, Sec. 3.1): for an arbitrary generator
+`φ` satisfying `IsPhiDivGen φ`, `D_φ` is jointly convex in `(G, F)`. -/
+theorem phiDivergence_smul_add_smul_le_add {α : Type*} [MeasurableSpace α] {φ : ℝ → EReal}
+    (hφ : IsPhiDivGen φ)
     (G₁ G₂ F₁ F₂ : Measure α) [IsProbabilityMeasure G₁] [IsProbabilityMeasure G₂]
     [IsProbabilityMeasure F₁] [IsProbabilityMeasure F₂] {a b : ℝ≥0} (hab : a + b = 1) :
-    phiDivergence (fun t ↦ if 0 ≤ t then (f t : EReal) else ⊤)
-        (a • G₁ + b • G₂) (a • F₁ + b • F₂) ≤
-      (a : ℝ≥0∞) * phiDivergence (fun t ↦ if 0 ≤ t then (f t : EReal) else ⊤) G₁ F₁ +
-        (b : ℝ≥0∞) * phiDivergence (fun t ↦ if 0 ≤ t then (f t : EReal) else ⊤) G₂ F₂ := by
+    phiDivergence φ (a • G₁ + b • G₂) (a • F₁ + b • F₂) ≤
+      (a : ℝ≥0∞) * phiDivergence φ G₁ F₁ + (b : ℝ≥0∞) * phiDivergence φ G₂ F₂ := by
+  rcases eq_or_ne a 0 with rfl | ha
+  · simp [show b = 1 by simpa using hab]
+  rcases eq_or_ne b 0 with rfl | hb
+  · simp [show a = 1 by simpa using hab]
+  by_cases hGF₁ : G₁ ≪ F₁; swap
+  · rw [phiDivergence_of_not_ac φ hGF₁, ENNReal.mul_top (ENNReal.coe_ne_zero.2 ha), top_add]
+    exact le_top
+  by_cases hGF₂ : G₂ ≪ F₂; swap
+  · rw [phiDivergence_of_not_ac φ hGF₂, ENNReal.mul_top (ENNReal.coe_ne_zero.2 hb), add_top]
+    exact le_top
+  set F : Measure α := a • F₁ + b • F₂
+  set G : Measure α := a • G₁ + b • G₂
   have hab' : (a : ℝ≥0∞) + (b : ℝ≥0∞) = 1 := by exact_mod_cast hab
-  have _ : IsProbabilityMeasure (a • G₁ + b • G₂) := ⟨by simp [hab']⟩
-  have _ : IsProbabilityMeasure (a • F₁ + b • F₂) := ⟨by simp [hab']⟩
-  rw [phiDivergence_eq_fDiv_of_real hf hf1 hnonneg hcont0, phiDivergence_eq_fDiv_of_real hf hf1
-    hnonneg hcont0, phiDivergence_eq_fDiv_of_real hf hf1 hnonneg hcont0]
-  exact InformationTheory.fDiv_smul_add_smul_le_add hf hf1 G₁ G₂ F₁ F₂ hab
+  have _ : IsProbabilityMeasure G := ⟨by simp [G, hab']⟩
+  have _ : IsProbabilityMeasure F := ⟨by simp [F, hab']⟩
+  have hF₁F : F₁ ≪ F := ac_left_of_nnreal_smul_add ha
+  have hF₂F : F₂ ≪ F := ac_right_of_nnreal_smul_add hb
+  have hGF : G ≪ F :=
+    ((hGF₁.trans hF₁F).smul_left a).add_left ((hGF₂.trans hF₂F).smul_left b)
+  have h_ae : ∀ᵐ x ∂F,
+      erealToENNReal (φ (G.rnDeriv F x).toReal) ≤
+        (a : ℝ≥0∞) * (F₁.rnDeriv F x * erealToENNReal (φ (G₁.rnDeriv F₁ x).toReal)) +
+          (b : ℝ≥0∞) * (F₂.rnDeriv F x * erealToENNReal (φ (G₂.rnDeriv F₂ x).toReal)) := by
+    filter_upwards [Measure.rnDeriv_add' (a • G₁) (b • G₂) F,
+      Measure.rnDeriv_smul_left' G₁ F a, Measure.rnDeriv_smul_left' G₂ F b,
+      Measure.rnDeriv_mul_rnDeriv (κ := F) hGF₁, Measure.rnDeriv_mul_rnDeriv (κ := F) hGF₂,
+      rnDeriv_smul_add_toReal_ae F₁ F₂ a b, Measure.rnDeriv_lt_top F₁ F,
+      Measure.rnDeriv_lt_top F₂ F, Measure.rnDeriv_lt_top G₁ F, Measure.rnDeriv_lt_top G₂ F] with
+      x hG_add hG₁_smul hG₂_smul hchain₁ hchain₂ hv_sum h1lt h2lt hu1lt hu2lt
+    simp only [Pi.add_apply, Pi.smul_apply, Pi.mul_apply, ENNReal.smul_def, smul_eq_mul]
+      at hG_add hG₁_smul hG₂_smul hchain₁ hchain₂
+    simp only [Measure.coe_nnreal_smul] at hG_add hG₁_smul hG₂_smul
+    have hmix : (G.rnDeriv F x).toReal =
+        ((a : ℝ) * (F₁.rnDeriv F x).toReal) * (G₁.rnDeriv F₁ x).toReal +
+          ((b : ℝ) * (F₂.rnDeriv F x).toReal) * (G₂.rnDeriv F₂ x).toReal := by
+      dsimp only [G]
+      rw [hG_add, hG₁_smul, hG₂_smul,
+        ENNReal.toReal_add (ENNReal.mul_ne_top ENNReal.coe_ne_top hu1lt.ne)
+          (ENNReal.mul_ne_top ENNReal.coe_ne_top hu2lt.ne),
+        ENNReal.toReal_mul, ENNReal.toReal_mul, ENNReal.coe_toReal, ENNReal.coe_toReal,
+        ← hchain₁, ← hchain₂, ENNReal.toReal_mul, ENNReal.toReal_mul]
+      ring
+    have hpt := erealToENNReal_phi_convex_combo hφ
+      (r₁ := (G₁.rnDeriv F₁ x).toReal) (r₂ := (G₂.rnDeriv F₂ x).toReal)
+      (mul_nonneg a.coe_nonneg ENNReal.toReal_nonneg)
+      (mul_nonneg b.coe_nonneg ENNReal.toReal_nonneg) hv_sum
+    refine (hmix ▸ hpt).trans_eq ?_
+    rw [ENNReal.ofReal_mul a.coe_nonneg, ENNReal.ofReal_mul b.coe_nonneg,
+      ENNReal.ofReal_coe_nnreal, ENNReal.ofReal_coe_nnreal,
+      ENNReal.ofReal_toReal h1lt.ne, ENNReal.ofReal_toReal h2lt.ne, mul_assoc, mul_assoc]
+  rw [phiDivergence_of_ac φ hGF, phiDivergence_of_ac φ hGF₁, phiDivergence_of_ac φ hGF₂]
+  have hm1 : Measurable (fun x ↦ erealToENNReal (φ (G₁.rnDeriv F₁ x).toReal)) :=
+    measurable_erealToENNReal.comp
+      (hφ.closed_lsc.measurable.comp (G₁.measurable_rnDeriv F₁).ennreal_toReal)
+  have hm2 : Measurable (fun x ↦ erealToENNReal (φ (G₂.rnDeriv F₂ x).toReal)) :=
+    measurable_erealToENNReal.comp
+      (hφ.closed_lsc.measurable.comp (G₂.measurable_rnDeriv F₂).ennreal_toReal)
+  have hm1_mul :
+      Measurable (fun x ↦ F₁.rnDeriv F x * erealToENNReal (φ (G₁.rnDeriv F₁ x).toReal)) :=
+    (F₁.measurable_rnDeriv F).mul hm1
+  have hm2_mul :
+      Measurable (fun x ↦ F₂.rnDeriv F x * erealToENNReal (φ (G₂.rnDeriv F₂ x).toReal)) :=
+    (F₂.measurable_rnDeriv F).mul hm2
+  refine (lintegral_mono_ae h_ae).trans_eq ?_
+  rw [lintegral_add_left (hm1_mul.const_mul _),
+    lintegral_const_mul _ hm1_mul, lintegral_const_mul _ hm2_mul,
+    lintegral_rnDeriv_mul hF₁F hm1.aemeasurable, lintegral_rnDeriv_mul hF₂F hm2.aemeasurable]
 
-/-- Proposition 1 (convexity in first argument, `\label{phi_properties}`). -/
-theorem phiDivergence_mix_left_le {α : Type*} [MeasurableSpace α] {f : ℝ → ℝ}
-    (hf : ConvexOn ℝ (Set.Ioi 0) f) (hf1 : f 1 = 0) (hnonneg : ∀ t > 0, 0 ≤ f t)
-    (hcont0 : Tendsto f (𝓝[>] 0) (𝓝 (f 0))) (G₁ G₂ F : Measure α) [IsProbabilityMeasure G₁]
+/-- Proposition 1 (convexity in first argument, Sec. 3.1): for an arbitrary
+generator `φ` satisfying `IsPhiDivGen φ`, `D_φ(· ‖ F)` is convex. -/
+theorem phiDivergence_mix_left_le {α : Type*} [MeasurableSpace α] {φ : ℝ → EReal}
+    (hφ : IsPhiDivGen φ) (G₁ G₂ F : Measure α) [IsProbabilityMeasure G₁]
     [IsProbabilityMeasure G₂] [IsProbabilityMeasure F] {a b : ℝ≥0} (hab : a + b = 1) :
-    phiDivergence (fun t ↦ if 0 ≤ t then (f t : EReal) else ⊤) (a • G₁ + b • G₂) F ≤
-      (a : ℝ≥0∞) * phiDivergence (fun t ↦ if 0 ≤ t then (f t : EReal) else ⊤) G₁ F +
-        (b : ℝ≥0∞) * phiDivergence (fun t ↦ if 0 ≤ t then (f t : EReal) else ⊤) G₂ F := by
+    phiDivergence φ (a • G₁ + b • G₂) F ≤
+      (a : ℝ≥0∞) * phiDivergence φ G₁ F + (b : ℝ≥0∞) * phiDivergence φ G₂ F := by
   simpa only [← add_smul, hab, one_smul] using
-    phiDivergence_smul_add_smul_le_add hf hf1 hnonneg hcont0 G₁ G₂ F F hab
+    phiDivergence_smul_add_smul_le_add hφ G₁ G₂ F F hab
 
-/-- Proposition 1 (convexity in second argument, `\label{phi_properties}`). -/
-theorem phiDivergence_mix_right_le {α : Type*} [MeasurableSpace α] {f : ℝ → ℝ}
-    (hf : ConvexOn ℝ (Set.Ioi 0) f) (hf1 : f 1 = 0) (hnonneg : ∀ t > 0, 0 ≤ f t)
-    (hcont0 : Tendsto f (𝓝[>] 0) (𝓝 (f 0))) (G F₁ F₂ : Measure α) [IsProbabilityMeasure G]
+/-- Proposition 1 (convexity in second argument, Sec. 3.1): for an arbitrary
+generator `φ` satisfying `IsPhiDivGen φ`, `D_φ(G ‖ ·)` is convex. -/
+theorem phiDivergence_mix_right_le {α : Type*} [MeasurableSpace α] {φ : ℝ → EReal}
+    (hφ : IsPhiDivGen φ) (G F₁ F₂ : Measure α) [IsProbabilityMeasure G]
     [IsProbabilityMeasure F₁] [IsProbabilityMeasure F₂] {a b : ℝ≥0} (hab : a + b = 1) :
-    phiDivergence (fun t ↦ if 0 ≤ t then (f t : EReal) else ⊤) G (a • F₁ + b • F₂) ≤
-      (a : ℝ≥0∞) * phiDivergence (fun t ↦ if 0 ≤ t then (f t : EReal) else ⊤) G F₁ +
-        (b : ℝ≥0∞) * phiDivergence (fun t ↦ if 0 ≤ t then (f t : EReal) else ⊤) G F₂ := by
+    phiDivergence φ G (a • F₁ + b • F₂) ≤
+      (a : ℝ≥0∞) * phiDivergence φ G F₁ + (b : ℝ≥0∞) * phiDivergence φ G F₂ := by
   simpa only [← add_smul, hab, one_smul] using
-    phiDivergence_smul_add_smul_le_add hf hf1 hnonneg hcont0 G G F₁ F₂ hab
+    phiDivergence_smul_add_smul_le_add hφ G G F₁ F₂ hab
 
 end PhiDivProperties
 /-! ### Section 3.2: Basic Properties of the DRO Surplus (Lemma 1 and Corollary 1) -/
@@ -680,7 +803,7 @@ theorem rumSurplus_le_droSurplus {J : ℕ} {φ : ℝ → EReal} (h1 : φ 1 = 0)
   exact le_biSup (fun G ↦ ((∫ ε, surplusKernel u ε ∂G : ℝ) : EReal))
     (mem_feasibleDroSet_self h1 hF ρ)
 
-/-- **Lemma 1 (i)** (`\label{lem:surplus}`): translation equivariance of `W^{DRO}`,
+/-- **Lemma 1 (i)** (Sec. 3.2): translation equivariance of `W^{DRO}`,
 `W^{DRO}(u + c e) = W^{DRO}(u) + c`. -/
 theorem droSurplus_add_smul_ones {J : ℕ} {φ : ℝ → EReal} (hφ : IsPhiDivGen φ)
     {F : Measure (EuclideanSpace ℝ (Fin (J + 1)))} (hF : IsRumNominal F) (ρ : ℝ)
@@ -716,7 +839,7 @@ theorem droSurplus_add_smul_ones {J : ℕ} {φ : ℝ → EReal} (hφ : IsPhiDivG
       exact (add_le_add_left hsup ((c : ℝ) : EReal)).trans_eq
         (by rw [← EReal.coe_add]; congr 1; ring)
 
-/-- **Lemma 1 (ii)** (`\label{lem:surplus}`): monotonicity of `W^{DRO}` in `u`. -/
+/-- **Lemma 1 (ii)** (Sec. 3.2): monotonicity of `W^{DRO}` in `u`. -/
 theorem droSurplus_mono {J : ℕ} (φ : ℝ → EReal) (F : Measure (EuclideanSpace ℝ (Fin (J + 1))))
     (ρ : ℝ) {u v : EuclideanSpace ℝ (Fin (J + 1))} (huv : ∀ j, v j ≤ u j) :
     droSurplus φ F ρ v ≤ droSurplus φ F ρ u := by
@@ -726,7 +849,7 @@ theorem droSurplus_mono {J : ℕ} (φ : ℝ → EReal) (F : Measure (EuclideanSp
     ((integrable_surplusKernel_iff_zero G u).2 hG.2) fun ε ↦ surplusKernel_mono huv)).trans
     (le_biSup (fun G ↦ ((∫ ε, surplusKernel u ε ∂G : ℝ) : EReal)) hG)
 
-/-- **Lemma 1 (iii)** (`\label{lem:surplus}`): coordinatewise expectation lower bound
+/-- **Lemma 1 (iii)** (Sec. 3.2): coordinatewise expectation lower bound
 `u_j + E_F[ε_j] ≤ W^{DRO}(u)` for every alternative `j`. -/
 theorem coord_expectation_le_droSurplus {J : ℕ} {φ : ℝ → EReal} (hφ : IsPhiDivGen φ)
     {F : Measure (EuclideanSpace ℝ (Fin (J + 1)))} (hF : IsRumNominal F) (ρ : ℝ)
@@ -741,7 +864,7 @@ theorem coord_expectation_le_droSurplus {J : ℕ} {φ : ℝ → EReal} (hφ : Is
       (integrable_surplusKernel_of_isRumNominal hF u) (fun ε ↦ le_surplusKernel u ε j)
   exact (EReal.coe_le_coe_iff.mpr hle).trans (rumSurplus_le_droSurplus hφ.map_one hF ρ u)
 
-/-- **Lemma 1 (iv)** (`\label{lem:surplus}`): convexity of `W^{DRO}` in `u`. -/
+/-- **Lemma 1 (iv)** (Sec. 3.2): convexity of `W^{DRO}` in `u`. -/
 theorem droSurplus_convex_combo_le {J : ℕ} (φ : ℝ → EReal)
     (F : Measure (EuclideanSpace ℝ (Fin (J + 1)))) (ρ : ℝ) (u v : EuclideanSpace ℝ (Fin (J + 1)))
     {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hab : a + b = 1) :
@@ -794,5 +917,8 @@ theorem droSurplus_zero_eq_rumSurplus {J : ℕ} {φ : ℝ → EReal} (hφ : IsPh
   subst hGF; rw [rumSurplus_apply]
 
 end DROSurplusProps
+
+attribute [nolint defsWithUnderscore] mnlSurplus mnlChoiceProb gevSurplus gevChoiceProb
+
 end Papers.arxiv_2303_05888
 end

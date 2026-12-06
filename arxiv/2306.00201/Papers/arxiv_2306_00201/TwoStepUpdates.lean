@@ -34,7 +34,7 @@ standard linearized FTRL (`z_t = g_t`) in the surrogate dual objectives `H_t` an
 * `Papers.«arxiv-2306.00201».twoStepFakeNext`, `Papers.«arxiv-2306.00201».twoStepFakeCurr`:
   fake-step primal predictors `∇ ψ_{t+1,V}^\star(θ_t - g_t)` and `∇ ψ_{t,V}^\star(θ_t - g_t)`.
 * `Papers.«arxiv-2306.00201».IsTwoStepHUpdate`, `Papers.«arxiv-2306.00201».IsTwoStepHPrimeUpdate`:
-  two-step Mirror-Prox update predicates (`\label{eq:two_step_h}`, `\label{eq:two_step_hprime}`).
+  two-step Mirror-Prox update predicates (Eqs. `(9)`–`(10)`).
 * `Papers.«arxiv-2306.00201».isSmoothWrt_restrictedConj`,
   `Papers.«arxiv-2306.00201».restrictedConj_sub_le_of_isSmoothWrt`,
   `Papers.«arxiv-2306.00201».inner_add_le_lossConj_sub_of_isSmoothWrt`:
@@ -57,8 +57,8 @@ standard linearized FTRL (`z_t = g_t`) in the surrogate dual objectives `H_t` an
 
 ## Source correspondence (`twostep.tex`, `arXiv:2306.00201v1`)
 
-* `\label{eq:two_step_h}` (`twostep.tex:7-10`): `twoStepFakeNext`, `IsTwoStepHUpdate`.
-* `\label{eq:two_step_hprime}` (`twostep.tex:12-15`): `twoStepFakeCurr`, `IsTwoStepHPrimeUpdate`.
+* Eq. `(9)` (`twostep.tex:7-10`): `twoStepFakeNext`, `IsTwoStepHUpdate`.
+* Eq. `(10)` (`twostep.tex:12-15`): `twoStepFakeCurr`, `IsTwoStepHPrimeUpdate`.
 * Theorem 5.1 (`twostep.tex:21-23`, proof `twostep.tex:25-53`):
   `restrictedConj_sub_le_of_isSmoothWrt`, `inner_add_le_lossConj_sub_of_isSmoothWrt`,
   `giftrlH_twoStep_le`, `giftrlHEReal_twoStep_le`, `giftrlDelta_twoStep_nonneg`,
@@ -70,7 +70,7 @@ In `twostep.tex` (`arXiv:2306.00201v1`; see
 `Papers/arxiv-2306.00201/README.md`), line 22 states:
 "Assume $\psi_t(\bx)$ proper, closed, and $\lambda_t$-strongly convex with respect to $\|\cdot\|$.
 Assume $\ell_t(\bx)$ closed and $\lambda_t$-smooth w.r.t. $\|\cdot\|_\star$ for all $t$. Then,
-using \eqref{eq:two_step_h} and assuming $\lambda_{t+1}\geq L_t$, we have
+using Eq. `(9)` and assuming $\lambda_{t+1}\geq L_t$, we have
 $H_t(\bz_t)\leq H_t(\bg_t)$."
 This statement contains two discrepancies:
 1. Smoothness of `ℓ_t` is stated with respect to the **dual** norm `‖·‖_⋆` rather than the
@@ -87,7 +87,7 @@ a dual-norm pair `(p, q)` with `0 < L ≤ λ_{t+1}` places both quadratic terms 
 `q` and restores Theorem 5.1.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open Filter Set Topology
@@ -102,7 +102,8 @@ section TwoStepDefs
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
 
 /-- Fake-step primal predictor `x'_{t+1} = ∇ ψ_{t+1,V}^\star(θ_t - g_t)` using the next
-regularizer `ψ (t + 1)` (`\label{eq:two_step_h}`). -/
+regularizer `ψ (t + 1)` (Eq. `(9)`, `twostep.tex:7-10`). -/
+@[expose, nolint defsWithUnderscore]
 def twoStepFakeNext (ψ : ℕ → E → ℝ) (V : Set E) (zSeq gSeq : ℕ → E) (t : ℕ) : E :=
   gradient (restrictedConj (ψ (t + 1)) V) (giftrlTheta zSeq t - gSeq t)
 
@@ -120,7 +121,8 @@ theorem twoStepFakeNext_apply (ψ : ℕ → E → ℝ) (V : Set E) (zSeq gSeq : 
   rfl
 
 /-- Fake-step primal predictor `x'_t = ∇ ψ_{t,V}^\star(θ_t - g_t)` using the current
-regularizer `ψ t` (`\label{eq:two_step_hprime}`). -/
+regularizer `ψ t` (Eq. `(10)`, `twostep.tex:12-15`). -/
+@[expose, nolint defsWithUnderscore]
 def twoStepFakeCurr (ψ : ℕ → E → ℝ) (V : Set E) (zSeq gSeq : ℕ → E) (t : ℕ) : E :=
   gradient (restrictedConj (ψ t) V) (giftrlTheta zSeq t - gSeq t)
 
@@ -138,7 +140,8 @@ theorem twoStepFakeCurr_apply (ψ : ℕ → E → ℝ) (V : Set E) (zSeq gSeq : 
   rfl
 
 /-- Two-step Mirror-Prox update condition `z_t ∈ ∂ℓ_t(∇ ψ_{t+1,V}^\star(θ_t - g_t))` for the
-surrogate objective `H_t` (`\label{eq:two_step_h}`). -/
+surrogate objective `H_t` (Eq. `(9)`, `twostep.tex:7-10`). -/
+@[expose, nolint defsWithUnderscore]
 def IsTwoStepHUpdate (ψ : ℕ → E → ℝ) (V : Set E) (ℓ : ℕ → E → ℝ)
     (zSeq gSeq : ℕ → E) (t : ℕ) : Prop :=
   zSeq t ∈ TauCeti.subdifferential (innerₗ E) (fun w ↦ (ℓ t w : EReal))
@@ -162,7 +165,8 @@ theorem isTwoStepHUpdate_iff {ψ : ℕ → E → ℝ} {V : Set E} {ℓ : ℕ →
   Iff.rfl
 
 /-- Two-step Mirror-Prox update condition `z_t ∈ ∂ℓ_t(∇ ψ_{t,V}^\star(θ_t - g_t))` for the
-surrogate objective `H'_t` (`\label{eq:two_step_hprime}`). -/
+surrogate objective `H'_t` (Eq. `(10)`, `twostep.tex:12-15`). -/
+@[expose, nolint defsWithUnderscore]
 def IsTwoStepHPrimeUpdate (ψ : ℕ → E → ℝ) (V : Set E) (ℓ : ℕ → E → ℝ)
     (zSeq gSeq : ℕ → E) (t : ℕ) : Prop :=
   zSeq t ∈ TauCeti.subdifferential (innerₗ E) (fun w ↦ (ℓ t w : EReal))
@@ -477,7 +481,7 @@ theorem giftrlHPrime_twoStep_le_norm {lam_t L : ℝ} {ψ : ℕ → E → ℝ} {V
 
 end TwoStepMain
 
-/-! ### Concrete intended-domain instantiations and erratum counterexamples -/
+/-! ### Concrete intended-domain instantiations and source-discrepancy counterexamples -/
 
 section ConcreteWitness
 
@@ -664,8 +668,8 @@ theorem twoStep_concrete_strict_improvement :
   refine ⟨hg, hz_h, hz_h, hlt, ?_⟩
   rw [giftrlDelta_def]; linarith
 
-/-- **Erratum counterexample 1 (`twostep.tex:22`, swapped dual norm)**: on `E = ℝ` with the
-non-Euclidean dual-norm pair `p(v) = (1 / 2) |v|` and `q(v) = 2 |v|`, `V = Set.univ`,
+/-- **Source-discrepancy counterexample 1 (`twostep.tex:22`, swapped dual norm)**: on `E = ℝ`
+with the non-Euclidean dual-norm pair `p(v) = (1 / 2) |v|` and `q(v) = 2 |v|`, `V = Set.univ`,
 `ψ t w = (1 / 8) w ^ 2` (`1`-strongly convex w.r.t. `p`), and `ℓ t w = 2 w ^ 2` (`1`-smooth
 w.r.t. the **dual** norm `q`, as stated literally in `twostep.tex:22`, with `λ = L = 1`), the
 two-step Mirror-Prox update at `t = 0`, `x 0 = 1` gives `gSeq 0 = 4` and `zSeq 0 = -64`, yielding
@@ -711,10 +715,10 @@ theorem counterexample_twoStep_swapped_norm :
     convexOn_mul_sq (by norm_num), isSmoothWrt_mul_sq (by norm_num),
     hg, hz_h, hz_h, hlt, hlt, not_le.2 hlt⟩
 
-/-- **Erratum counterexample 2 (`twostep.tex:22`, smoothness exceeding `λ_{t+1}`)**: on `E = ℝ`
-with Euclidean norm, `V = Set.univ`, `ψ t w = (1 / 2) w ^ 2` (`λ = 1`), and `ℓ t w = 2 w ^ 2`
-(`L = 4 > 1 = λ`, so `ℓ` is `4`-smooth rather than `1`-smooth), the two-step Mirror-Prox update
-at `t = 0`, `x 0 = 1` gives `gSeq 0 = 4` and `zSeq 0 = -16`, yielding
+/-- **Source-discrepancy counterexample 2 (`twostep.tex:22`, smoothness exceeding `λ_{t+1}`)**:
+on `E = ℝ` with Euclidean norm, `V = Set.univ`, `ψ t w = (1 / 2) w ^ 2` (`λ = 1`), and
+`ℓ t w = 2 w ^ 2` (`L = 4 > 1 = λ`, so `ℓ` is `4`-smooth rather than `1`-smooth), the two-step
+Mirror-Prox update at `t = 0`, `x 0 = 1` gives `gSeq 0 = 4` and `zSeq 0 = -16`, yielding
 `H_0(g_0) = 10 < 160 = H_0(z_0)` and refuting `H_t(z_t) ≤ H_t(g_t)` without `λ_{t+1} ≥ L_t`. -/
 theorem counterexample_twoStep_smoothness_exceeds_lambda :
     let ψ : ℕ → ℝ → ℝ := fun _ w ↦ (1 / 2 : ℝ) * w ^ 2

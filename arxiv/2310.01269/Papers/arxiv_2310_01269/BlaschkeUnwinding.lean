@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Javad Mashreghi, William Verreault,
-   "Nonlinear expansions in reproducing kernel Hilbert spaces", arXiv:2310.01269,
+   "Nonlinear expansions in reproducing kernel Hilbert spaces", arXiv:2310.01269v1,
    https://arxiv.org/abs/2310.01269, DOI: https://doi.org/10.1007/s43670-023-00069-3. Original
    paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -21,8 +21,9 @@ import Mathlib.Analysis.Complex.CauchyIntegral
 /-!
 # Blaschke Unwinding Series in $H^2(\mathbb{D})$ (Non-Blaschke Sequences)
 
-Formalizes Sections 5.1--5.2 (`\label{Blaschke-section}`, lines 477--555) of Javad Mashreghi and
-William Verreault, *Nonlinear expansions in reproducing kernel Hilbert spaces* (`arXiv:2310.01269`):
+Formalizes Sections 5.1--5.2 (`main.tex:477-555`) of Javad Mashreghi and
+William Verreault, *Nonlinear expansions in reproducing kernel Hilbert spaces*
+(`arXiv:2310.01269v1`):
 
 1. The single-factor Blaschke element `paperBlaschkeFactor` ($b_\lambda(z) = (\lambda - z) /
    (1 - \bar\lambda z)$), its linear relation `paperBlaschke_cauchyKernel_linear` with the Szegő
@@ -35,8 +36,8 @@ William Verreault, *Nonlinear expansions in reproducing kernel Hilbert spaces* (
    functions via a uniform Cauchy integral estimate.
 
 First-stage finite Blaschke factorization, Blaschke-sequence model-space
-decompositions, and the Erratum #3 counterexample and sharp repair for
-`Cor:hp-non-blaschke` appear in `Papers.arxiv_2310_01269.BlaschkeModelSpace`.
+decompositions, and the counterexample and sharp repair for Corollary 5.8
+appear in `Papers.arxiv_2310_01269.BlaschkeModelSpace`.
 
 ## Main declarations
 
@@ -64,10 +65,10 @@ decompositions, and the Erratum #3 counterexample and sharp repair for
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2310.01269`, Sections 5.1--5.2):
-- Lines 480--499: `paperBlaschkeFactor`, `paperBlaschke_cauchyKernel_linear`,
-  `hardyQ_paperBlaschkeFactor`.
-- `\label{Cor:hp-blaschke}`, `\label{E:dec-f-ortho1}` (lines 505--555):
+In `main.tex` (`arXiv:2310.01269v1`, Sections 5.1--5.2):
+- `main.tex:480-499` (Equation (5.1)): `paperBlaschkeFactor`,
+  `paperBlaschke_cauchyKernel_linear`, `hardyQ_paperBlaschkeFactor`.
+- Corollary 5.2, Equations (5.3)--(5.4) (`main.tex:505-555`):
   `tendsto_blaschkeSeqPartialProd_zero`, `hardy_dec_ortho_nonBlaschke`,
   `takenakaMalmquist_orthonormal`, `blaschke_unwinding_nonBlaschke`.
 
@@ -333,7 +334,7 @@ private lemma hardyAnalyticToeplitz_eq_toeplitz (p : ℝ) [Fact (1 ≤ p)] (hp :
     toeplitz_toHardyMultiplierLp p hp b (hdiff := hdiff) (hbdd := hbdd),
     mulOp_apply_of_mem hdiff hbdd f hz]
 
-/-- **Equation `(E:proj-kb)`** (`main.tex`, line 498): for $\lambda \in \mathbb{D}$ and
+/-- **Equation (5.1)** (`main.tex:498`): for $\lambda \in \mathbb{D}$ and
 $f \in H^2(\mathbb{D})$, $Q_{b_\lambda} f = (1 - |\lambda|^2) f(\lambda) k_\lambda$. -/
 theorem hardyQ_paperBlaschkeFactor (lam : ℂ) (hlam : lam ∈ Metric.ball (0 : ℂ) 1)
     (f : DiskHardySpace 2) :
@@ -525,7 +526,7 @@ theorem tendsto_blaschkeSeqPartialProd_zero {lam : ℕ → ℂ}
     _ = Real.exp (-c * ∑ k ∈ Finset.range n, (1 - ‖lam k‖)) := by
         rw [← Finset.mul_sum]
 
-/-- **Equation `(E:dec-f-ortho1)`** (`main.tex`, line 532): orthogonal Takenaka–Malmquist
+/-- **Equation (5.4)** (`main.tex:532`): orthogonal Takenaka–Malmquist
 expansion in $H^2(\mathbb{D})$ for a non-Blaschke sequence $(\lambda_n)$. -/
 theorem hardy_dec_ortho_nonBlaschke {lam : ℕ → ℂ} {hlam : ∀ n, lam n ∈ Metric.ball (0 : ℂ) 1}
     (hdiv : ¬ Summable (fun n ↦ 1 - ‖lam n‖)) (f : DiskHardySpace 2) :
@@ -968,7 +969,7 @@ private lemma norm_hardyCoAnalyticToeplitz_entire_le {F : ℂ → ℂ} (hF : Dif
   exact (norm_tsum_le_tsum_norm hsum_norm).trans
     ((hasSum_le hterm_le hsum_norm.hasSum hgeo))
 
-/-- **Corollary `Cor:hp-blaschke` (`E:our-B-rep`, `main.tex`, lines 505--552)**: if $(\lambda_n)$
+/-- **Corollary 5.2** (Equation (5.3), `main.tex:505-552`): if $(\lambda_n)$
 is a non-Blaschke sequence in $\mathbb{D}$ ($\sum_n (1 - |\lambda_n|) = \infty$) and $F$ is entire,
 then the Blaschke unwinding series converges in $H^2(\mathbb{D})$ to `entireToDiskHardyTwo F hF`. -/
 theorem blaschke_unwinding_nonBlaschke {lam : ℕ → ℂ} {hlam : ∀ n, lam n ∈ Metric.ball (0 : ℂ) 1}
